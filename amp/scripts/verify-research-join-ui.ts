@@ -37,6 +37,7 @@ import { secureChromium } from "../browser-security.mjs";
 import { registerAnalyticsRoutes } from "../src/analytics/routes";
 import { registerFamilyRoutes } from "../src/family/routes";
 import { dataUse, effectiveAt } from "../src/policy/data-use";
+import { registerParentFollowupRoutes } from "../src/parent-followup/routes";
 import { researchConsent } from "../src/research/join-terms";
 import { registerResearchJoinRoutes } from "../src/research/join-routes";
 import { registerSchoolRoutes } from "../src/schools/routes";
@@ -86,6 +87,8 @@ const accounts = await createAccounts(
     // A fresh secret each run: nothing here outlives the process.
     AMP_ACCOUNTS_SECRET: randomBytes(32).toString("hex"),
     NODE_ENV: "development",
+    // Sign-ups are recorded, as in production; no mail job runs here.
+    AMP_PARENT_FOLLOWUP: "enabled",
   } as unknown as NodeJS.ProcessEnv),
 );
 const authenticate = refuseStudentTokens(accountsAuth(accounts));
@@ -102,6 +105,12 @@ await registerSchoolRoutes(app, {
   services: { secret: accounts.config.secret, origin },
 });
 await registerAnalyticsRoutes(app, { pool: db, authenticate });
+await registerParentFollowupRoutes(app, {
+  pool: db,
+  origin,
+  authenticate,
+  enabled: true,
+});
 // No mail: the company mailbox's notice is not part of this walk.
 await registerResearchJoinRoutes(app, {
   pool: db,
@@ -491,6 +500,20 @@ try {
       await agree(page, tag);
       await page.waitForURL((address) => address.pathname === "/start/parent");
       await recorded(account, tag);
+      // The sign-up is recorded, with the ad's campaign and no opt-in: this
+      // sign-up screen shows no email line.
+      const signup = await db.query(
+        "SELECT notice_version,newsletter,new_account,campaign FROM amp_parent_followups WHERE 'amp|'||user_id=$1",
+        [account],
+      );
+      check(
+        `${tag} the sign-up is recorded`,
+        signup.rows[0]?.notice_version === "account-signup-v1" &&
+          signup.rows[0].newsletter === false &&
+          signup.rows[0].new_account === true &&
+          signup.rows[0].campaign?.campaign === "research-search",
+        signup.rows,
+      );
       // Each step carries the ad's campaign, through the sign-up.
       await page.evaluate(async () => {
         const analytics = await import("/src/web/lib/analytics.ts" as string);

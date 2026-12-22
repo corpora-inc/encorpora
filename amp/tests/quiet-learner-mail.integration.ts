@@ -14,7 +14,7 @@ import type { Pool } from "pg";
 import { runPipelineCommand } from "../src/acquisition/pipeline.js";
 import {
   followupStages,
-  type AutomaticStage,
+  type FollowupSwitch,
 } from "../src/parent-followup/contracts.js";
 import { FREE_ONLINE_PROBLEMS } from "../src/learning/free-allowance.js";
 import {
@@ -39,7 +39,7 @@ import {
   withSchema,
 } from "./helpers/automatic-mail.js";
 
-const ALL: readonly AutomaticStage[] = followupStages({
+const ALL: readonly FollowupSwitch[] = followupStages({
   AMP_PARENT_FOLLOWUP_STAGES:
     "welcome,nudge,first_result,progress,trial_end,come_back,quiet_workbook,after_trial",
 });
@@ -143,7 +143,7 @@ const handSent = (pool: Pool, email: string, ago: string) =>
       intentKey: `weekly-${randomUUID()}`,
     }),
   );
-const both = async (pool: Pool, stages: readonly AutomaticStage[] = ALL) => ({
+const both = async (pool: Pool, stages: readonly FollowupSwitch[] = ALL) => ({
   ...(await planFollowups(pool, { stages })),
   ...(await planReminders(pool, { stages })),
 });

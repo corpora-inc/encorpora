@@ -261,7 +261,7 @@ test("the reminders' words: they report and invite, one button, the learner's na
   const reminders = previews.filter(({ id }) =>
     /-(come-back|quiet-workbook|after-trial)-/.test(id),
   );
-  assert.equal(reminders.length, 14);
+  assert.equal(reminders.length, 16);
   for (const { id, email } of reminders) {
     const all = `${email.subject}\n${email.text}`;
     // No loss framing, guilt, streak talk or judging the learner.

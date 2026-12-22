@@ -7,14 +7,22 @@ import {
   ACQUISITION_INTENTS,
   DEFAULT_STAGES,
   POSSIBLY_A_CHILD,
-  TEMPLATE_VERSIONS,
+  VARIANT_TEMPLATES,
   WEEKLY_PREFIX,
   isReminder,
+  rowSwitch,
   type AutomaticStage,
+  type FollowupSwitch,
   type MailPersona,
 } from "./contracts.js";
 import { FREE_ONLINE_PROBLEMS } from "../learning/free-allowance.js";
-import { INVOICE_STARTED, LAST_ACTIVITY, PURCHASED } from "./audience.js";
+import {
+  INVOICE_STARTED,
+  LAST_ACTIVITY,
+  PURCHASED,
+  STUDY_ONLY,
+} from "./audience.js";
+import { HOLDOUT_REASON, heldOut } from "./holdout.js";
 import {
   OffersUnavailable,
   serverOffers,
@@ -141,9 +149,15 @@ const HAND_OR_WEEKLY = `(m.channel<>'app' OR m.intent_key LIKE '${WEEKLY_PREFIX}
  *   hand follow-up or reply), the nudge's own rule for hand mail;
  * - `hand_since`: a hand message sent or reserved after the row's moment
  *   (the free-start-finished note's send);
- * - `invoice_started`: an education-funds invoice started (audience.ts). */
+ * - `invoice_started`: an education-funds invoice started (audience.ts);
+ * - `study_only`: access through the AMP study alone (audience.ts).
+ * A variant's row (contracts.ts `VARIANT_TEMPLATES`) reads them too. */
 async function withReminderFacts(db: Pool | PoolClient, row: Row) {
-  if (!isReminder(row.stage)) return row;
+  if (
+    !isReminder(row.stage) &&
+    rowSwitch(row.stage, row.template_version) === row.stage
+  )
+    return row;
   const facts = (
     await db.query(
       `SELECT
@@ -152,7 +166,8 @@ async function withReminderFacts(db: Pool | PoolClient, row: Row) {
            AND m.status='sent' AND m.sent_at>now()-interval '3 days') AS recent_hand,
          EXISTS(SELECT 1 FROM amp_acquisition_messages m WHERE m.user_id=o.user_id AND ${HAND_OR_WEEKLY}
            AND m.status IN ('sent','sending') AND COALESCE(m.sent_at,m.claimed_at)>o.moment_at) AS hand_since,
-         ${INVOICE_STARTED("'amp|'||o.user_id", "p.email")} AS invoice_started
+         ${INVOICE_STARTED("'amp|'||o.user_id", "p.email")} AS invoice_started,
+         ${STUDY_ONLY("'amp|'||o.user_id")} AS study_only
        FROM amp_parent_followup_outbox o JOIN amp_parent_followups p ON p.user_id=o.user_id
        WHERE o.id=$1`,
       [row.id],
@@ -161,26 +176,31 @@ async function withReminderFacts(db: Pool | PoolClient, row: Row) {
   return { ...row, ...facts };
 }
 
+/** Whether a quiet reminder goes to its account as a study member's: the
+ * switch is on and the study is the account's only access. Practice and
+ * workbooks have no limit there, so what is left of the free start neither
+ * stops the note nor is named in it. */
+const asStudyMember = (row: Row, stages: readonly FollowupSwitch[]) =>
+  (row.stage === "come_back" || row.stage === "quiet_workbook") &&
+  stages.includes("study_reminders") &&
+  row.study_only === true;
+
 /** Why a row may not send, or null. The order is the order a reviewer asks.
  * `stages` are the stages switched on (`followupStages`): a row of any
  * other stage stops as `stage-off`, whatever approval its template has. */
 export function stopReason(
   row: Row,
   live: boolean,
-  stages: readonly AutomaticStage[] = DEFAULT_STAGES,
+  stages: readonly FollowupSwitch[] = DEFAULT_STAGES,
 ): string | null {
   const persona = row.persona as MailPersona;
   const stage = row.stage as string;
   if (row.category === "internal") return "not-a-prospect";
   // A row of a template that is no longer the stage's (the rejected v1s)
   // never sends, whatever approval it has.
-  if (
-    !row.template_version ||
-    stage === "reminder" ||
-    row.template_version !== TEMPLATE_VERSIONS[stage as AutomaticStage]
-  )
-    return "retired";
-  if (!stages.includes(stage as AutomaticStage)) return "stage-off";
+  const running = rowSwitch(stage, row.template_version);
+  if (!running) return "retired";
+  if (!stages.includes(running)) return "stage-off";
   if (row.has_contact && !live) return "founder-managed";
   if (!row.has_contact) return "no-contact";
   if (row.undeliverable) return row.undeliverable as string;
@@ -201,7 +221,19 @@ export function stopReason(
   if (row.possibly_child) return "possibly-a-child";
   if (row.intent_taken)
     return stage === "welcome" ? "already-welcomed" : "already-sent";
-  if (stage === "nudge") {
+  // It says the account is in the study: not once it has left.
+  if (running === "welcome_study" && !row.study_only) return "not-in-study";
+  if (running === "next_day") {
+    if (persona === "tutor" || persona === "teacher" || persona === "school")
+      return "not-for-persona";
+    if (!row.learner) return "learner-deleted";
+    if (row.answered_since) return "answered-since";
+    // Practice is paused: no next problem is ready.
+    if (!row.purchased && row.learner_free_used >= FREE_ONLINE_PROBLEMS)
+      return "free-start-finished";
+    if (row.recent_hand) return "recent-mail";
+  }
+  if (running === "nudge") {
     if (persona === "school") return "not-for-persona";
     if (row.first_result_queued) return "first-result-reached";
     if (
@@ -234,22 +266,23 @@ export function stopReason(
   // paid (docs/parent-signup.md, "Reminders"). Their facts come from
   // `withReminderFacts`; the cap is read under the address's lock.
   if (isReminder(stage)) {
+    const study = asStudyMember(row, stages);
     if (persona === "tutor" || persona === "teacher" || persona === "school")
       return "not-for-persona";
     if (!row.learner) return "learner-deleted";
-    if (row.purchased) return "purchased";
+    if (row.purchased && !study) return "purchased";
     if (row.category && row.category !== "prospect") return "not-a-prospect";
     if (stage === "after_trial") {
       if (row.invoice_started) return "invoice-started";
       if (row.hand_since) return "hand-message-since";
     } else {
       if (row.answered_since) return "answered-since";
-      if (row.learner_free_used >= FREE_ONLINE_PROBLEMS)
+      if (!study && row.learner_free_used >= FREE_ONLINE_PROBLEMS)
         return "free-start-finished";
       if (row.recent_hand) return "recent-mail";
       // Never a button that fails: the workbook note goes only while the
       // learner has a free workbook to print (learning/free-allowance.ts).
-      if (stage === "quiet_workbook" && row.free_workbooks_used >= 5)
+      if (stage === "quiet_workbook" && !study && row.free_workbooks_used >= 5)
         return "no-workbook-left";
     }
   }
@@ -281,8 +314,11 @@ async function compose(
   /** The plans on sale, read before the transaction (`deliverParentFollowup`),
    * or why they could not be; null when they were not read. */
   read: PlanOffers | OffersUnavailable | null,
+  stages: readonly FollowupSwitch[],
 ): Promise<FollowupMail> {
   const stage = row.stage as AutomaticStage;
+  const running = rowSwitch(row.stage, row.template_version);
+  const study = asStudyMember(row, stages);
   const persona = (row.persona ?? null) as MailPersona;
   const firstName = clearFirstName(row.account_name);
   // The free start, the scholarship, the funds and the plan lines are sales
@@ -359,9 +395,10 @@ async function compose(
         ...note,
         progress: numbers ? await learnerProgress(db, row.learner) : null,
         next: numbers ? await nextSkill(db, row.learner) : null,
-        freeLeft: numbers
-          ? Math.max(0, FREE_ONLINE_PROBLEMS - row.learner_free_used)
-          : null,
+        freeLeft:
+          numbers && !study
+            ? Math.max(0, FREE_ONLINE_PROBLEMS - row.learner_free_used)
+            : null,
       };
     else {
       // How to pay, with a price: never without one, as at the free start's
@@ -397,10 +434,14 @@ async function compose(
         numbers && !own && !row.learner_name_pending
           ? clearFirstName(row.learner_name)
           : null,
-      workbooksLeft: numbers ? Math.max(0, 5 - row.free_workbooks_used) : null,
+      workbooksLeft:
+        numbers && !study ? Math.max(0, 5 - row.free_workbooks_used) : null,
+      ...(study ? { study } : {}),
       workbookUrl: new URL(`/learners/${row.learner}/workbooks`, config.origin)
         .href,
     };
+  } else if (running === "welcome_study" || running === "next_day") {
+    content = { stage: running, firstName };
   } else if (stage === "welcome") {
     content = {
       stage,
@@ -632,7 +673,7 @@ export async function settleRow(
  * row with the row's stage (the job's line counts them by stage). */
 export interface DeliveryOptions {
   live?: boolean;
-  stages?: readonly AutomaticStage[];
+  stages?: readonly FollowupSwitch[];
   offers?: OffersReader;
   tally?: (stage: string, delivery: Delivery) => void;
 }
@@ -649,7 +690,7 @@ const OFFER_STAGES: readonly AutomaticStage[] = [
  * is due or no such stage is on. */
 async function offersIfDue(
   pool: Pool,
-  stages: readonly AutomaticStage[],
+  stages: readonly FollowupSwitch[],
   offers: OffersReader,
 ): Promise<PlanOffers | OffersUnavailable | null> {
   const on = OFFER_STAGES.filter((stage) => stages.includes(stage));
@@ -742,7 +783,8 @@ async function deliverOne(
     ]);
     // A reminder also reads how many messages the person had lately: the
     // cap (`MAIL_CAP`) stops it, under the same lock, before any wait.
-    const reminder = isReminder(row.stage);
+    const nextDay = row.template_version === VARIANT_TEMPLATES.next_day.version;
+    const reminder = isReminder(row.stage) || nextDay;
     const ledger = (
       await db.query(
         `SELECT mail.last_at,mail.in_flight,${reminder ? "mail.recent," : ""}now() AS now,
@@ -771,9 +813,20 @@ async function deliverOne(
       await db.query("COMMIT");
       return { deferred: wait.reason };
     }
+    // Held out here, past every stop and wait and before anything is
+    // composed or recorded, so both halves are the same accounts but for the
+    // note: none of it reaches the ledger.
+    if (nextDay && heldOut(row.template_version, row.user_id)) {
+      await db.query(
+        "UPDATE amp_parent_followup_outbox SET stopped_at=now(),stopped_reason=$2,lease_until=NULL WHERE id=$1",
+        [row.id, HOLDOUT_REASON],
+      );
+      await db.query("COMMIT");
+      return { stopped: HOLDOUT_REASON };
+    }
     let mail: FollowupMail;
     try {
-      mail = row.payload ?? (await compose(db, config, row, read));
+      mail = row.payload ?? (await compose(db, config, row, read, stages));
     } catch (error) {
       // The plans on sale could not be read, or nothing is on sale: the row
       // waits and asks again, and stops `window-ended` at its own deadline.

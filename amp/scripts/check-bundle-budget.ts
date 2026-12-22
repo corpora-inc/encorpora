@@ -124,8 +124,13 @@ const budget = {
    * and the class's rewards report routes, Settings' check of the class's
    * experience read before it loads the rewards section, and the rule that
    * a route that found nothing keeps the not-found title. Every screen, its
-   * loader and its words load with its route. */
-  entryJs: 302.5 * KB + 836,
+   * loader and its words load with its route.
+   * 2026-12-22: 310,608 B, +68 B over main's 310,540 B (aee955fb4), 12 B
+   * over the limit: the `landing_view` event and `research_join`'s `stop`
+   * step with the name of the question left open, in the one event
+   * vocabulary (analytics/events.ts), and the signed-out landing that
+   * sends `landing_view` once a tab (lib/SignedOutLanding.tsx). */
+  entryJs: 302.5 * KB + 836 + 12,
   /** The pitch's light entry: React, the pitch and its measurement, no app
    * (2026-11-15: 152 KB). Round qa/2026-12-03: 159.9 KB (163,705 B), +1.4 KB
    * for "Try it free" and the visit it resumes. receipt-reimbursement-ready:
@@ -145,8 +150,11 @@ const budget = {
    * second host (features/practice/PracticeProblem.tsx) and the arcade's
    * games wired to it: within 160.5 KB, so the budget stays.
    * 2026-12-22: +64 B: each of a class's screens has a page title of its
-   * own (WCAG 2.4.2), made where every route's title is. */
-  pitchJs: 160.5 * KB + 64,
+   * own (WCAG 2.4.2), made where every route's title is.
+   * 2026-12-22: 164,445 B, +37 B over main's 164,408 B (aee955fb4), 29 B
+   * over the limit: `landing_view` and `research_join`'s `stop` step in
+   * that same vocabulary. */
+  pitchJs: 160.5 * KB + 64 + 29,
   /** The global stylesheets, render-blocking everywhere (57 KB). */
   entryCss: 60 * KB,
   /** Pathways' own code; the 3D map (three.js) loads only when chosen. */

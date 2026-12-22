@@ -21,12 +21,16 @@ import {
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import type { JoinApplication } from "../../../../research/join-terms";
-import { track } from "../../../lib/analytics";
+import { track, trackOnce } from "../../../lib/analytics";
 import { qk } from "../../../lib/keys";
 import { holdApplication } from "../join-draft";
 import { PilotScreen } from "../PilotScreen";
 
-vi.mock("../../../lib/analytics", () => ({ track: vi.fn() }));
+vi.mock("../../../lib/analytics", () => ({
+  track: vi.fn(),
+  trackOnce: vi.fn(),
+  landingProps: () => ({}),
+}));
 
 let router: ReturnType<typeof makeRouter>;
 function makeRouter() {
@@ -43,11 +47,11 @@ function makeRouter() {
 }
 
 /** The page as a signed-out visitor sees it. */
-async function open() {
+async function open(session: object | null = null) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false, staleTime: Infinity } },
   });
-  client.setQueryData(qk.session(), null);
+  client.setQueryData(qk.session(), session);
   router = makeRouter();
   render(
     <QueryClientProvider client={client}>
@@ -111,6 +115,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   vi.mocked(track).mockClear();
+  vi.mocked(trackOnce).mockClear();
 });
 
 test("before any answer, I am is the only question and nothing can be sent", async () => {
@@ -244,4 +249,72 @@ test("a whole application sends with the same events as before", async () => {
   await act(() => new Promise((done) => setTimeout(done, 0)));
   expect(steps()).toEqual(["start", "apply"]);
   expect(router.state.location.pathname).toBe("/sign-up");
+});
+
+/** Where the application was left: the question each `stop` names. */
+const stops = () =>
+  vi
+    .mocked(track)
+    .mock.calls.filter(
+      ([event, props]) =>
+        event === "research_join" &&
+        (props as { step: string }).step === "stop",
+    )
+    .map(([, props]) => (props as { question?: string }).question);
+const leave = () => fireEvent(window, new Event("pagehide"));
+
+test("leaving a started application names the question it stopped at, once each", async () => {
+  const card = await open();
+  leave();
+  expect(stops()).toEqual([]);
+
+  choose(card, "I am", "Parent");
+  leave();
+  leave();
+  expect(stops()).toEqual(["learners"]);
+
+  fireEvent.change(card.querySelector("input[inputmode=numeric]")!, {
+    target: { value: "2" },
+  });
+  // Moving on inside the app counts as leaving too.
+  cleanup();
+  expect(stops()).toEqual(["learners", "grades"]);
+  expect(
+    JSON.stringify(vi.mocked(track).mock.calls.map(([, props]) => props)),
+  ).not.toMatch(/parent"|"2"/);
+});
+
+test("answered but not sent stops at Continue; sent, it never stopped", async () => {
+  holdApplication(parentAnswers);
+  const card = await open();
+  choose(card, "I am", "Educator");
+  leave();
+  expect(stops()).toEqual(["continue"]);
+
+  vi.mocked(track).mockClear();
+  fireEvent.click(continueButton(card));
+  await act(() => new Promise((done) => setTimeout(done, 0)));
+  leave();
+  cleanup();
+  expect(steps()).toEqual(["apply"]);
+});
+
+test("a learner under 18 sends nothing more on leaving", async () => {
+  const card = await open();
+  choose(card, "I am", "Learner");
+  choose(card, "Your age", "13–17");
+  leave();
+  cleanup();
+  expect(steps()).toEqual(["start", "ask-parent"]);
+});
+
+test("the study's page records its landing for a signed-out visitor only", async () => {
+  await open();
+  expect(vi.mocked(trackOnce).mock.calls).toEqual([
+    ["landing", "landing_view", {}],
+  ]);
+  cleanup();
+  vi.mocked(trackOnce).mockClear();
+  await open({ accountId: "amp|someone", token: "t" });
+  expect(trackOnce).not.toHaveBeenCalled();
 });

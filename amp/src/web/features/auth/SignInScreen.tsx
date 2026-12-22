@@ -3,7 +3,6 @@ import { track as trackAuth, googleSignupContext } from "../../lib/analytics";
 import { entryCapture } from "../../lib/openai-acquisition";
 import {
   isPitchEntry,
-  signupNotice,
   type PitchEntry,
 } from "../../../parent-followup/contracts";
 import styles from "./Auth.module.css";
@@ -40,12 +39,12 @@ import {
 } from "./ProviderButtons";
 import { socialCopyFor, socialErrorMessage } from "./social-copy";
 import { passkeysAvailable, signUpWithPasskey } from "./passkey";
-import { lookUpSignInMethods, methodList } from "./sign-in-methods";
 import {
-  continuationSearch,
-  continuationUrl,
-  fundedAttribution,
-} from "../../lib/funded-entry";
+  lookUpSignInMethods,
+  methodList,
+  type SignInMethod,
+} from "./sign-in-methods";
+import { continuationSearch, continuationUrl } from "../../lib/funded-entry";
 import { useInvitedEmail } from "../school/invited-email";
 import { useAuthDraft, type AuthLeaving, type MethodHint } from "./draft";
 import { authMove } from "../../app/auth-links";
@@ -56,7 +55,12 @@ import {
   signUpIntent,
 } from "../../lib/program-choice";
 import { noteTermsShown } from "../../lib/terms-shown";
-import { recordPendingIntent, recordSignupIntent } from "./signup-intent";
+import {
+  recordPendingIntent,
+  recordSignupIntent,
+  signupCampaign,
+  signupRecord,
+} from "./signup-intent";
 import { LoadingScreen } from "../../ui/LoadingScreen";
 import { useBrowserHandoff } from "./OpenInBrowser";
 import { Form } from "../../ui/Form";
@@ -308,7 +312,7 @@ export function SignInScreen() {
   const program = carry.program ?? chosenProgram() ?? undefined;
   const freeEntry = carry.return === "free-practice" || !!intent.free;
   const pitchEntry = isPitchEntry(entry) ? entry : undefined;
-  // Every pitch path is a parent signup, so it records the same intent.
+  // Every pitch path is a parent signup: the same screen and email line.
   const signupEntry = freeEntry || !!pitchEntry;
   const pitchCopy =
     step === "create" && pitchEntry ? pitchCreate[pitchEntry] : undefined;
@@ -426,20 +430,25 @@ export function SignInScreen() {
       document.removeEventListener("visibilitychange", visible);
     };
   }, [pending, handoffReady]);
-  // The parent's sign-up intent, recorded on the way (never waited on for
-  // long, never a reason to stop): ./signup-intent.ts.
-  async function prepareFreeSignup() {
-    if (!signupEntry || !followupEnabled) return;
+  // The sign-up intent, recorded on the way (never waited on for long,
+  // never a reason to stop), whatever page sent the person here:
+  // ./signup-intent.ts.
+  async function prepareSignup() {
+    if (!followupEnabled) return;
+    const record = signupRecord({
+      emailLine: signupEntry,
+      creating: step === "create",
+      back: carry.return,
+    });
+    if (!record) return;
     await recordSignupIntent(
       {
-        notice: signupNotice,
+        ...record,
         analytics: googleSignupContext(),
-        // Opted in by default; every email carries a one-click unsubscribe.
-        newsletter: true,
         entry,
         program,
         // The ad's labels, from the continuation or the tab's arrival.
-        campaign: fundedAttribution({ ...arrivalLabels(), ...carry }),
+        campaign: signupCampaign({ ...arrivalLabels(), ...carry }),
       },
       entryCapture,
     );
@@ -674,7 +683,7 @@ export function SignInScreen() {
     if (stalled) return void enter(stalled.session);
     void run(async () => {
       if (step === "sign-in") {
-        await prepareFreeSignup();
+        await prepareSignup();
         const result = await accountClient.signIn.email({
           ...signInReturn,
           email: email.trim(),
@@ -698,7 +707,7 @@ export function SignInScreen() {
         await done();
       } else if (step === "create") {
         if (await offerAccountMethods(email.trim())) return;
-        await prepareFreeSignup();
+        await prepareSignup();
         const result = await accountClient.signUp.email({
           name: "",
           email: email.trim(),
@@ -759,7 +768,7 @@ export function SignInScreen() {
     if (stalled) return void enter(stalled.session);
     const startedAt = performance.now();
     void run(async () => {
-      await prepareFreeSignup();
+      await prepareSignup();
       const result = await signUpWithPasskey(
         email.trim(),
         freeEntry ? { program } : undefined,
@@ -788,7 +797,7 @@ export function SignInScreen() {
     setHandoffReady(false);
     setError("");
     void run(async () => {
-      await prepareFreeSignup();
+      await prepareSignup();
       await measureAuth(
         "social",
         async () => {
@@ -863,7 +872,7 @@ export function SignInScreen() {
   }, [googleArrival]);
   const signInWithPasskey = () =>
     void run(async () => {
-      await prepareFreeSignup();
+      await prepareSignup();
       fail(await (await passkeyAccountClient()).signIn.passkey());
       await done();
     });

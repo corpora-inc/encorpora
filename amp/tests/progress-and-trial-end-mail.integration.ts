@@ -11,7 +11,7 @@ import { randomUUID } from "node:crypto";
 import type { Pool } from "pg";
 import {
   followupStages,
-  type AutomaticStage,
+  type FollowupSwitch,
 } from "../src/parent-followup/contracts.js";
 import { FREE_ONLINE_PROBLEMS } from "../src/learning/free-allowance.js";
 import {
@@ -34,7 +34,7 @@ import {
   withSchema,
 } from "./helpers/automatic-mail.js";
 
-const ALL: readonly AutomaticStage[] = followupStages({
+const ALL: readonly FollowupSwitch[] = followupStages({
   AMP_PARENT_FOLLOWUP_STAGES: "welcome,nudge,first_result,progress,trial_end",
 });
 

@@ -24,11 +24,15 @@ import { pilotPage as page } from "../../../research/report";
 import { authReturn } from "../../app/auth-links";
 import { AppError } from "../../lib/AppError";
 import { CAMPAIGN_NAMES } from "../../../analytics/campaign-names";
-import type { RESEARCH_JOIN_STEPS } from "../../../analytics/events";
+import type {
+  RESEARCH_JOIN_QUESTIONS,
+  RESEARCH_JOIN_STEPS,
+} from "../../../analytics/events";
 import { track } from "../../lib/analytics";
 import { measurementOptOut } from "../../lib/funded-entry";
 import { arrivalLabels } from "../../lib/program-choice";
 import { meOptions } from "../../lib/query";
+import { SignedOutLanding } from "../../lib/SignedOutLanding";
 import { forSession, useSession, useSessionQuery } from "../../lib/session";
 import { Button } from "../../ui/Button";
 import { Checkbox } from "../../ui/Checkbox";
@@ -60,6 +64,7 @@ import styles from "./Pilot.module.css";
 export function PilotScreen() {
   return (
     <ResearchFrame>
+      <SignedOutLanding />
       <div className={styles.column}>
         <div className={styles.intro}>
           <h1 className={styles.title}>{page.title}</h1>
@@ -94,13 +99,22 @@ export function PilotScreen() {
   );
 }
 
+type JoinQuestion = (typeof RESEARCH_JOIN_QUESTIONS)[number];
 /** A step of joining, with the ad campaign this tab arrived from: a known
- * campaign only, and none under a privacy opt-out (GPC). */
-function trackJoin(step: (typeof RESEARCH_JOIN_STEPS)[number]) {
+ * campaign only, and none under a privacy opt-out (GPC). A `stop` names the
+ * question it stopped at, never an answer. */
+function trackJoin(
+  step: (typeof RESEARCH_JOIN_STEPS)[number],
+  question?: JoinQuestion,
+) {
   const campaign = measurementOptOut()
     ? undefined
     : CAMPAIGN_NAMES.find((name) => name === arrivalLabels().utm_campaign);
-  track("research_join", { step, ...(campaign ? { campaign } : {}) });
+  track("research_join", {
+    step,
+    ...(question ? { question } : {}),
+    ...(campaign ? { campaign } : {}),
+  });
 }
 
 /** Which step the card shows: the application, the sharing choice (signed
@@ -285,6 +299,15 @@ function Agree({
 }
 
 type Field = "role" | "age" | "learners" | "bands" | "setting" | "place";
+/** The questions after "I am", in the order they are asked, as a `stop`
+ * names them. */
+const QUESTIONS: readonly (readonly [Field, JoinQuestion])[] = [
+  ["age", "age"],
+  ["learners", "learners"],
+  ["bands", "grades"],
+  ["setting", "setting"],
+  ["place", "state"],
+];
 type Band = keyof typeof pilotBands;
 type Test = keyof typeof pilotTests;
 /** The states by name, with outside the US last. */
@@ -358,6 +381,39 @@ function ApplicationForm({
   /** Continue waits faintly until every required answer is in. */
   const waiting = Object.keys(missing).length > 0;
 
+  // Where a started application is left, once per question. Under 18, the
+  // page sends them to a parent and says nothing more.
+  const sent = useRef(false);
+  const stoppedAt = useRef<JoinQuestion | null>(null);
+  const at: JoinQuestion | null =
+    !role || minor
+      ? null
+      : (QUESTIONS.find(([field]) => missing[field])?.[1] ?? "continue");
+  useEffect(() => {
+    stoppedAt.current = at;
+  }, [at]);
+  useEffect(() => {
+    let told: JoinQuestion | null = null;
+    const left = () => {
+      const question = stoppedAt.current;
+      if (!started.current || sent.current || !question || question === told)
+        return;
+      told = question;
+      trackJoin("stop", question);
+    };
+    const hidden = () => {
+      if (document.visibilityState === "hidden") left();
+    };
+    // Capture: before the event queue's own last send (lib/analytics.ts).
+    window.addEventListener("pagehide", left, true);
+    document.addEventListener("visibilitychange", hidden, true);
+    return () => {
+      window.removeEventListener("pagehide", left, true);
+      document.removeEventListener("visibilitychange", hidden, true);
+      left();
+    };
+  }, []);
+
   function submit(event: FormEvent) {
     event.preventDefault();
     setErrors(missing);
@@ -395,6 +451,7 @@ function ApplicationForm({
     }
     const application = parsed.data as JoinApplication;
     holdApplication(application);
+    sent.current = true;
     trackJoin("apply");
     if (signedIn) onSent(application);
     else void navigate(authReturn("sign-up", "research"));

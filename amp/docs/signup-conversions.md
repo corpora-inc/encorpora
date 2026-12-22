@@ -16,6 +16,41 @@ Validate OpenAI payloads with `validate_only` before enabling a destination. Met
 
 Provider references: [OpenAI supported events](https://developers.openai.com/ads/supported-events), [OpenAI Conversions API](https://developers.openai.com/ads/conversions-api), [Meta customer information](https://developers.facebook.com/documentation/ads-commerce/conversions-api/parameters/customer-information-parameters/), and [Meta test events](https://developers.facebook.com/documentation/ads-commerce/conversions-api/using-the-api#testEvents).
 
+## Which sign-ups are recorded
+
+The sign-up screen records an intent before it makes an account
+(`POST /api/v1/parent-followup/intent`; `src/web/features/auth/signup-intent.ts`).
+The intent binds the browser's ad journey to the new account. Without it the
+account still gets its follow-up row, but no journey, so the signup and the
+account's milestones can never be eligible. Every sign-up records one, whatever
+page sent the person: the pitch, the study (`return=research`), `/schools`, a
+comparison, an invoice, a place's link or a plain `/sign-up`.
+
+| Sign-up screen | Notice recorded | Newsletter opt-in |
+| --- | --- | --- |
+| shows the email line (the pitch, `return=free-practice`) | `free-parent-account-v2` | yes |
+| does not show it (every other way in) | `account-signup-v1` | no; the server refuses one |
+
+Three ways in record nothing: a family's approval, a school's invitation and a
+return to Security. On the sign-in screen only the pitch's intent is recorded, as before.
+
+An `account-signup-v1` intent applies only to an account it finds new. When a
+person with an account signs in from the sign-up screen, their row, opt-in and
+attribution stay as they were, and no conversion follows. Global Privacy Control
+drops the intent's labels and its journey, and a provider withdrawal deletes the
+click, as for any sign-up.
+
+Someone who follows an ad to the study, creates an account and joins is one
+signup and one `study_joined`, each to its own conversion action and each once.
+`/schools` does not itself keep an ad click (docs/ad-click-attribution.md), so a
+sign-up from it is eligible only when the browser holds a click from a page
+that does.
+
+The intent also keeps the arrival's campaign label when the campaign has no
+funding program (`arrivalCampaignSchema`, `src/parent-followup/contracts.ts`), in
+the follow-up row's `campaign`. Funded attribution still reads only funded
+campaigns, and no label goes to an ad provider.
+
 ## GA4 signup key event
 
 The web signup context uses the existing Google tag's client and session IDs
