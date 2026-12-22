@@ -24,6 +24,8 @@ import { cellLevel, cellPad, cellsOf, cellTexts, cellType, frameAt, largestGrid,
 import { SolidView, type SolidPart } from "./solid-view";
 import { Matrices, readEquation, readTerms, sameTerms, tokenTex, EM as MATRIX_EM, type MatrixInput, type Place as MatrixPlace } from "./matrix";
 import { MatricesView } from "./matrix-view";
+import { NetworkView } from "./network-view";
+import type { NetAction } from "./network";
 import { countHold, countRun, DRIFT, groupLayout, groupOf, IN_CELL, ThingsModel, type CountRun, type GroupLayout, type Seat } from "./things";
 import { TapeModel } from "./tape";
 import { FOOT, TapeView, type TapePart } from "./tape-view";
@@ -100,6 +102,8 @@ export function sheerSide(pts: readonly (readonly [number, number])[], up: numbe
 export function highlightHeld(t0: number, end: number): number {
   return Math.min(t0 + EMPH_IN + 0.02, end + 0.04);
 }
+/** How strongly a highlight that starts at t0 and lets go at `end` shows at t. */
+const lightAt = (t0: number, end: number, t: number) => (t < end + 0.06 ? ease((t - t0) / EMPH_IN) : 1 - ease((t - end - 0.06) / EMPH_OUT));
 const svgNS = "http://www.w3.org/2000/svg";
 const svg = (tag: string, cls?: string) => {
   const e = document.createElementNS(svgNS, tag);
@@ -186,6 +190,7 @@ const DEFAULT_DUR: Record<string, number> = {
   partition: 1.5, shade: 1.3,
   slice: 1.6, lean: 1.6, fill: 1.8,
   multiply: 1.3, swap: 1.2, negate: 0.7, divide: 0.8,
+  take: 0.7, skip: 0.5, reverse: 1,
   arrive: 0.5, count: 0.5, send: 0.9, leave: 0.45,
   problem: 0.45, write: 0.75, text: 0.45, term: 0.45, watch: 0.45, answer: 0.6, clear: 0.4, scene: 0.9,
   strike: 0.6, header: 0.45,
@@ -231,7 +236,7 @@ const SETUP = 0.01;
 const JUMP = 0.05;
 /**
  * A shot's setup: an action in its first beat with no `at` word that only sets the state the shot
- * opens in. Hiding, showing, tinting or dimming parts, a jump of points (a move of JUMP or less), and clearing the
+ * opens in. Hiding, showing, tinting or dimming parts, a decision about a network's link, a jump of points (a move of JUMP or less), and clearing the
  * board. The shot begins, and starts to fade in, half a second before that beat's first word, so
  * setup timed from the beat would be seen to happen: a bar's title showing and then vanishing, the
  * last shot's board still beside the new figure. Setup takes effect at the shot's own start
@@ -245,6 +250,8 @@ function opening(a: Action, beat: number, hasFig: boolean): "figure" | "board" |
   // with no figure coming in, the old work has nothing to sit beside: it stays until the new column's first line
   if (a.do === "clear") return hasFig ? "board" : undefined;
   if (a.do === "hide" || a.do === "show" || a.do === "tint" || a.do === "dim") return "figure";
+  // what a network's shot opens with already decided
+  if (a.do === "take" || a.do === "skip" || a.do === "reverse") return "figure";
   if (a.do === "move" && a.dur !== undefined && a.dur <= JUMP) return "figure";
   return undefined;
 }
@@ -391,6 +398,7 @@ type MatrixPart = Extract<Part, { matrix: unknown }>;
 /** An entry on its way from an equation on the board to its place in a matrix. */
 type Arrival = { line: string; t0: number; dur: number; id: string; place: MatrixPlace; tex: string; /** The letter whose coefficient it is; none for the constant. */ letter?: string };
 const MATRIX_ACTS = ["multiply", "swap", "negate", "divide"];
+type NetworkPart = Extract<Part, { network: unknown }>;
 type BarPart = Extract<Part, { bar: string }>;
 type BarView = {
   p: BarPart;
@@ -522,6 +530,7 @@ function nudgeLabel(el: HTMLElement, dx: number, dy: number) {
  * rides is travelling), takes no part: it passes over the others, and what it
  * rests on is settled where it lands. An axis number never moves off its tick:
  * a label it meets takes the whole push, so the numbers keep one baseline.
+ * A network's names and weights stay on their dots and links the same way.
  */
 function separateLabels(root: HTMLElement) {
   const els = [...root.querySelectorAll<HTMLElement>(".film-label")].filter((el) => {
@@ -571,7 +580,7 @@ function separateLabels(root: HTMLElement) {
   }
 }
 /** An axis number stays on its tick, and a matrix's entry in its column. */
-const STAYS = (el: HTMLElement) => el.classList.contains("film-axis-num") || el.classList.contains("film-matrix-text");
+const STAYS = (el: HTMLElement) => el.classList.contains("film-axis-num") || el.classList.contains("film-matrix-text") || el.classList.contains("film-net-label");
 type Box4 = { l: number; t: number; r: number; b: number };
 const boxesMeet = (a: Box4, b: Box4, gap: number) =>
   Math.min(a.r, b.r) - Math.max(a.l, b.l) > gap && Math.min(a.b, b.b) - Math.max(a.t, b.t) > gap;
@@ -902,7 +911,7 @@ class GeoStage {
   layer: SVGGElement;
   viewRect: SVGElement;
   labels: HTMLElement;
-  parts: { p: Part; el: SVGElement; shadow?: SVGElement; side?: SVGElement; sideCut?: SVGElement; html?: HTMLElement; extra?: SVGElement[]; extraHtml?: HTMLElement[]; blocks?: BlocksView; table?: TableView; mosaic?: MosaicView; bar?: BarView; tape?: TapeView; cells?: CellsView; solid?: SolidView; matrix?: boolean; a0: number }[] = [];
+  parts: { p: Part; el: SVGElement; shadow?: SVGElement; side?: SVGElement; sideCut?: SVGElement; html?: HTMLElement; extra?: SVGElement[]; extraHtml?: HTMLElement[]; blocks?: BlocksView; table?: TableView; mosaic?: MosaicView; bar?: BarView; tape?: TapeView; cells?: CellsView; solid?: SolidView; matrix?: boolean; net?: NetworkView; a0: number }[] = [];
   /** Each tape's plan, then its elements, by the part's id. */
   tapes = new Map<string, TapeModel>();
   tapeViews = new Map<string, TapeView>();
@@ -915,6 +924,8 @@ class GeoStage {
   barShades = new Map<string, BarShade[]>();
   /** Each solid's plan and elements, by the part's id. */
   solids = new Map<string, SolidView>();
+  /** Each network's plan and elements, by the part's id. */
+  nets = new Map<string, NetworkView>();
   /** What an action asked for that the figure cannot do; the film reports each under its shot. */
   issues: string[] = [];
   /** Each place-value chart's model, by the part's id. */
@@ -1028,6 +1039,10 @@ class GeoStage {
       for (const n of [p.at, p.slice?.beside]) if (n && !geo.points[n]) throw new Error(`solid ${p.id}: no point named ${n}.`);
       this.solids.set(p.id, new SolidView(p, { svg, div, tex, num: (v) => fmtNum(v, 2), emph: emphInk, ink: INK, fill: FILL }, this.labels));
     }
+    for (const p of geo.parts) if ("network" in p) {
+      if (p.at && !geo.points[p.at]) throw new Error(`network ${p.id}: no point named ${p.at}.`);
+      this.nets.set(p.id, new NetworkView(p, { svg, div, tex, prose, ink: INK, fill: FILL, glow: lightAt }, this.labels));
+    }
     const thingParts = geo.parts.filter((p): p is ThingsPart => "things" in p);
     if (thingParts.length) {
       const cells = new Map(this.grids().map((g) => [g.id, g.grid[0] * g.grid[1]]));
@@ -1075,6 +1090,9 @@ class GeoStage {
       v.from = prevTo;
       prevTo = v.to;
     }
+    // dots and type keep their size in pixels, so a network is planned at the smallest scale the shot shows
+    const smallest = [this.view0, ...this.views.map((v) => v.to)].map((v) => this.px(0, v)).sort((a, b) => a.s - b.s)[0]!;
+    for (const n of this.nets.values()) n.plan((d) => smallest.map(this.netPlace(n, d, 0)));
     for (const p of geo.parts) this.build(p);
     const laid = [...this.solids.values()].filter((v) => v.p.slice?.beside).map((v) => ({ v, y: this.base(v.p.slice!.beside!)[1], h: v.spare!.h }));
     for (const a of laid) a.v.spare!.h = Math.max(...laid.filter((b) => Math.abs(a.y - b.y) < 1e-9).map((b) => b.h));
@@ -1116,7 +1134,13 @@ class GeoStage {
       const { x, y, w, h } = this.matrixBox(0, true), pad = 0.035 * Math.max(w, h);
       return [x - pad, y - pad, x + w + pad, y + h + pad];
     }
-    const pts = Object.keys(this.geo.points).filter((k) => !this.riders.has(k)).map((k) => this.base(k));
+    // a point beside a network's dot is placed in pixels, once the view is known; the network's own extent covers it
+    const onNet = (k: string) => { const d = this.geo.points[k]!; return !Array.isArray(d) && "anchor" in d && this.nets.has(d.anchor[0]); };
+    const pts = Object.keys(this.geo.points).filter((k) => !this.riders.has(k) && !onNet(k)).map((k) => this.base(k));
+    for (const n of this.nets.values()) {
+      const c: P = n.p.at ? this.base(n.p.at) : [0, 0];
+      for (const q of n.extent()) pts.push([c[0] + q[0], c[1] + q[1]]);
+    }
     for (const g of this.grids()) {
       const a = this.base(g.at), [cw, ch] = cellSize(g);
       pts.push(a, [a[0] + g.grid[0] * cw, a[1] - g.grid[1] * ch]);
@@ -1273,7 +1297,12 @@ class GeoStage {
     const { at, size } = this.matrixAt(t);
     return { px: (q: P) => map([at[0] + q[0] * size, at[1] + q[1] * size]), u: size * s };
   }
-  /** A named point of a table, a mosaic or a matrix. */
+  /** Where a network's dot is, in the figure's units. */
+  netPlace(n: NetworkView, dot: string, t: number): P {
+    const c: P = n.p.at ? this.at(n.p.at, t) : [0, 0], q = n.model.dot(dot)!.at;
+    return [c[0] + q[0], c[1] + q[1]];
+  }
+  /** A named point of a table, a mosaic, a matrix, a bar, a solid or a network. */
   anchorAt(id: string, name: string, t: number, still = false): P {
     const p = this.geo.parts.find((x) => x.id === id);
     if (!p) throw new Error(`anchor: no part is named ${id}`);
@@ -1287,7 +1316,14 @@ class GeoStage {
     }
     const solid = this.solids.get(id);
     if (solid) { const a = still ? this.base(solid.p.at) : this.at(solid.p.at, t), q = solid.anchor(name, still ? 0 : t); return [a[0] + q[0], a[1] + q[1]]; }
-    throw new Error(`anchor: ${id} is not a table, matrix, mosaic, bar, tape or solid`);
+    const net = this.nets.get(id);
+    if (net) {
+      // planned in pixels, where a dot has its size; back to the figure's units
+      const { map } = this.px(t, still ? this.view0 : undefined), o = map([0, 0]), u = map([1, 1]);
+      const q = net.anchor(name, (d) => map(this.netPlace(net, d, still ? 0 : t)));
+      return [(q[0] - o[0]) / (u[0] - o[0]), (q[1] - o[1]) / (u[1] - o[1])];
+    }
+    throw new Error(`anchor: ${id} is not a table, matrix, mosaic, bar, tape, solid or network`);
   }
   /** The circle part a point turns on. */
   circleOf(id: string) {
@@ -1428,8 +1464,29 @@ class GeoStage {
     const dirs = (p.labels ?? []).filter((l) => l.on === on || l.on.startsWith(on + ".")).map((l) => l.dir ?? "n");
     return zoomView(m.boxOf(target, t), dirs);
   }
+  /**
+   * A network plans its own actions, and lengthens a walk to its own pace. What
+   * is left of the action for the figure's other parts comes back, or null.
+   */
+  netEntry(e: Entry): Action | null {
+    const a = e.a as any, own = a.do === "take" || a.do === "skip" || a.do === "reverse" || a.do === "walk";
+    if (!this.nets.size && !own) return e.a;
+    if (a.target === undefined) return e.a;
+    const at = { t0: e.t0, dur: e.dur, end: e.highlightEnd ?? e.beatEnd, set: a.dur !== undefined };
+    const rest: string[] = [];
+    for (const n of Array.isArray(a.target) ? a.target as string[] : [a.target as string]) {
+      const [id, ...sub] = n.split(".");
+      const net = this.nets.get(id!), group = net ? [] : [...this.nets.values()].filter((x) => (x.p as NetworkPart).group === n);
+      if (!net && own) throw new Error(`${a.do} "${n}": no network is named ${id}.`);
+      if (net && !own && !["show", "hide", "draw", "highlight", "tint"].includes(a.do)) throw new Error(`${a.do} "${n}": ${id} is a network. Its links are taken, skipped and reversed, its dots and regions tinted, and a marker walks it; move it whole by its "at" point.`);
+      for (const x of net ? [net] : group) e.dur = x.model.apply({ ...a, target: sub.join(".") } as NetAction, at);
+      if (!net && (!group.length || this.geo.parts.some((q) => q.group === n && !("network" in q)))) rest.push(n);
+    }
+    return rest.length ? { ...a, target: Array.isArray(a.target) ? rest : rest[0] } as Action : null;
+  }
   addEntry(e: Entry) {
-    const a = e.a as any;
+    const a = this.netEntry(e) as any;
+    if (!a) return;
     const list = (x: string | string[]) => (Array.isArray(x) ? x : [x]);
     // a matrix's own actions were planned before the figure was laid out (planMatrices)
     if (MATRIX_ACTS.includes(a.do) || (a.do === "send" && list(a.to).some((x) => this.matrices?.mats.has(x.split(".")[0]!)))) return;
@@ -1748,7 +1805,7 @@ class GeoStage {
     const lists = [this.fades.get(part.id) ?? [], part.group ? (this.fades.get(part.group) ?? []) : []].flat();
     // a chart's frame (names, point) is there from the start; its pieces have their own fades.
     // A table or a mosaic works out its own cells' and slabs' visibility.
-    return this.fadeState(lists, !!part.start || "blocks" in part || "table" in part || "mosaic" in part || "bar" in part || "tape" in part || "things" in part || "matrix" in part || isSolid(part), t);
+    return this.fadeState(lists, !!part.start || "blocks" in part || "table" in part || "mosaic" in part || "bar" in part || "tape" in part || "things" in part || "matrix" in part || "network" in part || isSolid(part), t);
   }
   /** The state of something named by a path: fades on it or on anything it is part of. */
   chainState(ids: string[], start: boolean, t: number) {
@@ -1833,6 +1890,12 @@ class GeoStage {
       v.build();
       this.layer.appendChild(v.g);
       entry.el = v.g; entry.solid = v; entry.extraHtml = v.labels;
+      this.parts.push(entry); return;
+    }
+    if ("network" in p) {
+      const net = this.nets.get(p.id)!;
+      this.layer.appendChild(net.g);
+      entry.el = net.g; entry.net = net; entry.extraHtml = net.labels;
       this.parts.push(entry); return;
     }
     if ("bar" in p) {
@@ -2407,6 +2470,7 @@ class GeoStage {
     for (const m of this.tapes.values()) if (m.steps.some((x) => hit(x.t0, x.dur))) return true;
     for (const list of this.fades.values()) if (list.some((f) => f.kind === "draw" && hit(f.t0, f.dur))) return true;
     for (const v of this.solids.values()) if (v.model.spans().some((s) => hit(s.t0, s.dur))) return true;
+    for (const n of this.nets.values()) if (n.model.movingAt(t)) return true;
     // arriving, leaving and flying are motion. A light is a highlight, not motion.
     if (this.thingsModel?.movingAt(t)) return true;
     return false;
@@ -2458,6 +2522,12 @@ class GeoStage {
       if (e.tape) {
         const v = e.tape, tp = p as TapePart;
         v.draw(t, map(this.at(tp.tape, t)), s / v.scale, this.opacity(p, t).o, (ids, start) => this.chainState(ids, start, t));
+        continue;
+      }
+      if (e.net) {
+        const net = e.net;
+        net.draw(t, (d) => map(this.netPlace(net, d, t)));
+        for (const m of net.problems) this.tableIssues.add(m);
         continue;
       }
       if ("things" in p || e.matrix) continue;
@@ -4630,13 +4700,13 @@ class Board {
 
 // ------------------------------------------------------------------ the film
 /** Actions whose middle moments a shot's frame must also hold (`lockFrames`). */
-const FIT_MOTION = new Set(["move", "slide", "turn", "flip", "glide", "view", "zoom", "split", "join", "draw", "partition", "shade", "cut", "slice", "lean", "fill", ...MATRIX_ACTS]);
+const FIT_MOTION = new Set(["move", "slide", "turn", "flip", "glide", "view", "zoom", "split", "join", "draw", "partition", "shade", "cut", "slice", "lean", "fill", "take", "walk", ...MATRIX_ACTS]);
 /** An app figure mounted into a shot's card (film/example.tsx): how to draw it at t, and what its checks found. */
 export type FigureMount = { seek?: (t: number) => void; issues?: string[]; notes?: string[] };
 /** How long a shot takes to fade in when it dissolves over the one before, and to fade out when the next begins (see `Film.seek`). */
 const DISSOLVE_IN = 0.6, FADE_OUT = 0.3;
 /** Figure actions that change how a part looks, not only whether it shows. Moves and glides change points, compared by place. */
-const RESHAPES = new Set(["turn", "flip", "slide", "cut", "split", "join", "zoom", "given", "partition", "shade", "copy", "grow", "tint", "dim", "slice", "lean", "fill", ...MATRIX_ACTS]);
+const RESHAPES = new Set(["turn", "flip", "slide", "cut", "split", "join", "zoom", "given", "partition", "shade", "copy", "grow", "tint", "dim", "slice", "lean", "fill", "take", "skip", "reverse", "walk", ...MATRIX_ACTS]);
 const THING_ACTS = new Set(["arrive", "count", "send", "leave"]);
 /** The ids of the parts a shot's actions, up to time t, have changed beyond showing, hiding or lighting them. */
 function reshaped(g: GeoStage, list: Entry[], t: number) {
@@ -5100,7 +5170,7 @@ export class Film {
       let l = Infinity, top = Infinity, r = -Infinity, b = -Infinity;
       for (const e of geo.parts) {
         if (geo.opacity(e.p, t).o < 0.05) continue;
-        for (const el of [e.el, e.html, ...(e.extra ?? []), ...(e.blocks || e.table || e.mosaic || e.bar || e.tape || e.solid || e.matrix ? (e.extraHtml ?? []) : [])]) {
+        for (const el of [e.el, e.html, ...(e.extra ?? []), ...(e.blocks || e.table || e.mosaic || e.bar || e.tape || e.solid || e.matrix || e.net ? (e.extraHtml ?? []) : [])]) {
           if (!el || (el as HTMLElement).style.display === "none" || Number((el as HTMLElement).style.opacity || 1) < 0.05) continue;
           const q = el.getBoundingClientRect();
           if (!q.width && !q.height) continue;

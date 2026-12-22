@@ -18,6 +18,21 @@ Custom points use mathematical coordinates. Parts have IDs. Parts with start:tru
 are initially visible; other parts appear with show/draw actions. Actions target
 these IDs. The schema documents grids, counters, blocks, bars, tapes, tables, mosaics,
 segments, polygons, circles, vectors, plots, axes, labels and their actions.
+A network part draws dots joined by links (graphs, trees, inputs to outputs):
+{"id":"g","network":{"A":[-6,0],"B":[0,4],"C":[0,-4],"D":[6,0]},
+ "links":[["A","B",2],["B","D",6],["A","C",6],["C","D",4]],"start":true}
+network is placed dots as above, a list (a ring; hub adds a middle dot), a list of
+lists (columns, with heads), or "tree" with branches [2,2,2] (dots root, 1, 2, 11, 12;
+more {"11":2} splits a leaf later). links also takes "ring", "hub" and "all". arrows:true
+makes links one-way. Names: g.A, g.AB (g.20-27 when a name is not one letter), g.from.A,
+g.level.2, g.dots, g.links. These looks last: take a link (thick), skip a link (faint),
+tint a dot or a region (fill), reverse arrows, and walk a marker along a path:
+{"do":"take","target":"g.AB","at":"two"}  {"do":"skip","target":"g.AC","at":"loop"}
+{"do":"tint","target":"g.A","fill":"accent-fill","at":"start"}
+{"do":"walk","target":"g","path":["A","B","D"],"at":"walk"}
+draw g.from.11 grows a leaf's branches. Limits: 32 dots, 45 links, 16 dots across.
+A label beside a dot sits at a point {"anchor":["g","by:A"]}, dir "c". A weight is a
+label, not a length to scale. For a large case, draw a small one and count on the board.
 Available example-figure part names are in each problem type in facts.json. Components and their
 implementation are readable in runtime/amp/film; schema.ts is the JSON contract.
 

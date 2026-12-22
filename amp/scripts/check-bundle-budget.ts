@@ -200,8 +200,9 @@ const budget = {
    * for its columns; 349.3 KB, a grid's own cells, tint, dim and a search's
    * frame (film/cells.ts); 363.1 KB, solids that are cut, leaned, layered and
    * filled (film/solid.ts and film/solid-view.ts, 13.8 KB); 376.0 KB, matrices and
-   * their arithmetic (film/matrix.ts and film/matrix-view.ts, 13.2 KB). */
-  libraryFilmJs: 376.5 * KB,
+   * their arithmetic (film/matrix.ts and film/matrix-view.ts, 13.2 KB);
+   * 387.0 KB, networks (film/network.ts and film/network-view.ts, 11.0 KB). */
+  libraryFilmJs: 387.5 * KB,
   /** Its stylesheet (film.css, live.css): 2026-12-05, 5.4 KB;
    * 2026-12-21, 6.0 KB with the kit's new parts (matrices 0.15 KB). */
   libraryFilmCss: 6.2 * KB,

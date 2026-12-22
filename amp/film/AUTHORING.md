@@ -501,6 +501,7 @@ Parts:
 | `grid` | `[columns, rows]`, `at` (its top-left corner), `size` (one cell, or `[w, h]`), `fill`, `ink`: a ten-frame is `[5, 2]`, a bar split into equal parts `[n, 1]`, an array, a hundred chart. `cells`, `text`, `later`, `fills`: see "Numbered cells, and colour that stays" |
 | `counters` | A grid's id, `n`, `from` (first cell), `shape` (`round`, or `square` for the second addend as the app shows it), `ink`. Each counter is its own point and part, `id1`, `id2`, ...; showing `id` shows them all |
 | `solid` | A prism, pyramid, cylinder, cone, double cone, sphere or hemisphere from its true dimensions, that is cut, leaned, layered or filled. See "A solid" |
+| `network` | Dots joined by links: placed, in a ring, in columns, or a tree; weights, arrows, regions. See "A network" |
 | `things` | A kind of real thing (`apple`, `duck`, ...), `n`, `at` or `in` (a grid), `arrange`, `slots`, `size`, `count`. See "Things to count" |
 
 Fills: `accent-fill`, `warm-fill`, `gold-fill`, `blue-fill`, `violet-fill`, `paper`, `none`. Inks: `ink`, `muted`, `accent`, `warm`, `gold`, `blue`, `violet`.
@@ -676,6 +677,51 @@ Give a solid its real dimensions and the kit draws it as the app does, with hidd
 Names to show, hide or highlight: `k`, `k.base`, `k.top`, `k.side`, `k.layer.3` (from the bottom), `k.slice`, `k.flat`, `k.above`, `k.level`, `k.axis`, and each measure in `dims`. A light turns lines gold; `"ink": "own"` keeps their colour. `tint` works on `k` and `k.slice`. Move a solid by moving its `at` point. A filled solid is not also cut, and a leaned or layered one is cut level: use a second solid. Leave about half a solid's width between two that are cut, for the plane around each.
 
 The examples are in `fixtures/solid/`: a cone's four sections with the angles beside it, and a pyramid and a cone with equal slices.
+
+### A network: dots, links and trees
+
+Stops and trails, one-way arrows, who plays whom, inputs matched to outputs, a tree of questions. Name the dots and the links; the kit places them, bends a link that would cross a dot or lie on its twin, and finds a clear spot for each weight. Use it when the lesson is about what is joined to what. Weights are labels: a link's length on screen says nothing about its number.
+
+```json
+{ "figure": { "points": {}, "parts": [
+    { "id": "g", "network": { "A": [-6, 0], "B": [0, 4.6], "C": [0, -4.6], "D": [6, 0] },
+      "links": [["A", "B", 2], ["B", "D", 6], ["A", "C", 6], ["C", "D", 4], ["A", "D", 12]],
+      "regions": { "loop": ["A", "B", "D", "C"] }, "start": true } ] },
+  "beats": [
+    { "say": "Start with the shortest, two.", "do": [ { "do": "take", "target": "g.AB", "at": "two" } ] },
+    { "say": "This six would only close a loop, so skip it.", "do": [
+      { "do": "tint", "target": "g.loop", "fill": "gold-fill", "at": "loop" }, { "do": "skip", "target": "g.AC", "at": "skip" } ] } ] }
+```
+
+Four ways to say where the dots are:
+
+| `network` | Picture |
+|---|---|
+| `{"A": [-4, 0], ...}` | Placed: your own points |
+| `["A", "B", "C"]` | A ring, clockwise from the top. `"hub": "M"` puts one more dot in the middle. With `"layout": "tree"`, a tree: the first name is the root, and your links say the rest |
+| `[["20", "21"], ["27", "28"]]` | Columns, left to right: inputs and outputs, students and projects. `"heads": ["Inputs", "Outputs"]` titles them |
+| `"tree"` with `"branches": [2, 2, 2]` | A tree the kit names: `root`, its branches `1` and `2`, theirs `11`, `12`, ... `"choices": ["\\text{yes}", "\\text{no}"]` labels each split, on every level with room for them. `"more": {"111": 2}` splits a leaf again later, in room kept from the start |
+
+- **Links** are `[from, to]` or `[from, to, weight]` (a number or TeX). Shorthands go in the same list: `"ring"` (each dot to the next, closed), `"hub"` (the middle to each), `"all"` (every pair; in columns, every pair of neighbours). `"arrows": true` makes them one-way. A second link between the same two dots needs its own name, `{ "id": "hill", "link": ["A", "B", 3] }`, and is drawn apart from the first; `bend` (such as `0.3` or `-0.3`) bows a link yourself.
+- **Names**: a dot `g.A`; a link `g.AB` when both names are single letters, otherwise `g.20-27`; its weight `g.AB.w`; a region `g.loop`; `g.dots`, `g.links`, `g.weights`; `g.from.A` and `g.to.A` (the links out of and into a dot; without arrows, all its links); `g.level.2` (a tree's dots, the root is level 0); `g.walk`.
+- **Size**: `w` and `h` (default 12 by 11) size a layout the kit makes; `at` names its middle point. `names` puts TeX in place of a name, or `""` for a plain dot. Names that fit go inside the dots; otherwise all of them go beside.
+- **Beside a dot**: a point `{ "anchor": ["g", "by:A"] }` sits on the free side of dot A. Put a count or a distance there with a `label` (`"dir": "c"`). `["g", "A"]`, `["g", "AB"]` and `["g", "loop"]` are the middles of a dot, a link and a region.
+
+Decisions stay on screen until you change them:
+
+| Action | What stays |
+|---|---|
+| `{ "do": "take", "target": "g.AB" }` | The link, thick, drawn from its first dot (`g.BA` draws it from B). `ink` picks the colour |
+| `{ "do": "skip", "target": "g.AC" }` | The link, faint and dashed. A later `take` brings it back |
+| `{ "do": "tint", "target": ["g.A", "g.loop"], "fill": "accent-fill" }` | The colour of a dot or region; `"none"` clears it |
+| `{ "do": "walk", "target": "g", "path": ["A", "C", "D"] }` | A marker on D and its trail. A walk that starts where the last one ended goes on with that trail, so say one leg at a time; a walk from anywhere else clears it, unless the old one has `"keep": true`. `hide` `g.walk` removes both |
+| `{ "do": "reverse", "target": "g.links" }` | The arrows, turned around. Links keep their names |
+
+`show`, `hide`, `draw` and `highlight` work on every name. Drawing or taking a hidden link brings in the dots it reaches, so `{ "do": "draw", "target": "t.from.111" }` grows a leaf into a question with its new leaves. A highlight leaves the part its own colour and lights a gold band around it (`ink` picks another). `"later": ["CD"]` holds a dot or link back when the rest is shown. In a shot's first beat, `take`, `skip`, `tint` and `reverse` without an `at` are how the shot opens, already done: carry the last shot's decisions over that way.
+
+At most 32 dots and 45 links, and about 16 dots across. For 17 stops all linked, or 35 leaves, draw a small case and count the large one on the board. The kit reports what is too crowded, a link it cannot route around a dot, and a weight with no clear place.
+
+`fixtures/network/` holds two short examples: the cheapest links that join four stops, and a tree whose leaves split. A film with a network needs a `lesson-film-v6` player.
 
 ### Counting
 
