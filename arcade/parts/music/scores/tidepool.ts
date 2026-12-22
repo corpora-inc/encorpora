@@ -77,7 +77,7 @@ export const SCORE = defineScore({
     // Late in a game the tune is answered by itself, a bar behind and an octave down.
     canon: { part: "double", of: "tune", voice: "harp", in: "play", after: 12, octave: -1, level: -19, over: { progress: 0.45 }, pan: -0.3 },
     far: { part: "line", voice: "harp", in: "play", plan: ".. glint . ... glint-2 . .. tide%+4 ...", octave: 1, level: -21, over: { intensity: 0.45 }, pan: -0.3 },
-    whale: { part: "figure", voice: "whale", in: "title play", sections: "deep", phrase: ".:12 0:7 4~:17 .:12 2:9 0~:15 .:24", vary: 0, steady: true, level: -17 },
+    whale: { part: "figure", voice: "whale", in: "title play", sections: "deep", phrase: ".:12 0:7 4~:17 .:12 2:9 0~:15 .:24", vary: 0, steady: true, octave: 1, level: -21 },
     drops: { part: "drops", voice: "drop", in: "title play problem cove ebb", every: 22, grid: 2, notes: "c2 c3 c4 c5 c6", octave: 1, level: -18, pan: 0.3 },
     glass: { part: "drops", voice: "tine", in: "problem ebb", every: 14, grid: 4, notes: "c1:4 c2:4 c3:4 c4:4", octave: 1, level: -21 },
   },
