@@ -7,9 +7,9 @@ import { EGG } from "../sim/kinds.ts"
 import { drawBody, drawHat, drawPortrait, type HatId, SPRITE_SPAN } from "./creatures.ts"
 import { ABOVE, BELOW, type Layout, SIDE } from "./layout.ts"
 
-export const GLASS_IDS = ["clear", "honey", "frost", "starry", "rainbow", "mint", "rose", "sea", "amber", "night", "gold", "dragon"] as const
+export const GLASS_IDS = ["clear", "honey", "frost", "starry", "rainbow", "mint", "rose", "sea", "amber", "night", "gold", "dragon", "coral", "lime", "plum", "lagoon", "moonstone", "opal"] as const
 export type GlassId = (typeof GLASS_IDS)[number]
-export const TRAIL_IDS = ["sparkle", "hearts", "bubbles", "comet", "rainbow", "petals", "snow", "stars", "confetti", "leaves", "lightning", "dragonfire"] as const
+export const TRAIL_IDS = ["sparkle", "hearts", "bubbles", "comet", "rainbow", "petals", "snow", "stars", "confetti", "leaves", "lightning", "dragonfire", "notes", "clovers", "moons", "paws"] as const
 export type TrailId = (typeof TRAIL_IDS)[number]
 
 const TAU = Math.PI * 2
@@ -244,6 +244,12 @@ const GLASS: Record<GlassId, GlassLook> = {
   amber: { tint: "rgba(200, 80, 10, 0.32)", edge: "rgba(245, 140, 50, 0.7)", shine: "rgba(255,225,180,0.6)", rim: "rgba(255, 165, 80, 0.95)" },
   night: { tint: "rgba(20, 10, 60, 0.55)", edge: "rgba(110, 90, 210, 0.75)", shine: "rgba(190,180,255,0.5)", rim: "rgba(150, 130, 245, 0.95)" },
   gold: { tint: "rgba(255, 205, 60, 0.2)", edge: "rgba(255, 207, 74, 0.95)", shine: "rgba(255,250,215,0.75)", rim: "rgba(255, 225, 120, 1)" },
+  coral: { tint: "rgba(255, 120, 100, 0.26)", edge: "rgba(255, 165, 145, 0.75)", shine: "rgba(255,255,255,0.6)", rim: "rgba(255, 165, 145, 0.95)" },
+  lime: { tint: "rgba(170, 230, 50, 0.26)", edge: "rgba(200, 245, 100, 0.75)", shine: "rgba(255,255,255,0.6)", rim: "rgba(200, 245, 100, 0.95)" },
+  plum: { tint: "rgba(150, 60, 170, 0.26)", edge: "rgba(195, 120, 220, 0.75)", shine: "rgba(255,255,255,0.6)", rim: "rgba(195, 120, 220, 0.95)" },
+  lagoon: { tint: "rgba(20, 190, 180, 0.26)", edge: "rgba(90, 230, 215, 0.75)", shine: "rgba(255,255,255,0.6)", rim: "rgba(90, 230, 215, 0.95)" },
+  moonstone: { tint: "rgba(200, 205, 240, 0.26)", edge: "rgba(225, 230, 255, 0.75)", shine: "rgba(255,255,255,0.6)", rim: "rgba(225, 230, 255, 0.95)" },
+  opal: { tint: "rgba(235, 200, 255, 0.26)", edge: "rgba(255, 240, 255, 0.75)", shine: "rgba(255,255,255,0.6)", rim: "rgba(255, 240, 255, 0.95)" },
   dragon: { tint: "rgba(255, 90, 60, 0.2)", edge: "rgba(255, 120, 80, 0.8)", shine: "rgba(255,230,190,0.6)", rim: "rgba(255, 180, 90, 0.95)" },
 }
 
@@ -346,7 +352,7 @@ export function jarLayers(jar: Jar, glass: GlassId, scale: number): JarLayers {
   f.stroke()
   tracePath(f, pts, s, -0.05)
   f.lineWidth = WALL * s
-  if (glass === "rainbow") {
+  if (glass === "rainbow" || glass === "opal") {
     const rb = f.createLinearGradient(0, 0, jar.width * s, jar.depth * s)
     for (const [i, c] of ["#ff8aa0", "#ffd36a", "#8af0a8", "#7ad0ff", "#c69bff"].entries()) rb.addColorStop(i / 4, c)
     f.strokeStyle = rb

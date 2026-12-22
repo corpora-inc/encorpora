@@ -397,7 +397,7 @@ for (const config of [
   test(`wallet ${config.wallet ? "on" : "off"}, problems ${config.problems ? "on" : "off"}: everything can be had by play alone`, async () => {
     const { seam } = await ready({ ...config, balance: 0 })
     for (const id of JAR_IDS) seam.save.stars[id] = 2 ** 12 - 1
-    seam.save.streak.days = 60
+    seam.save.streak.days = 90
     seam.save.met = 2 ** KINDS.length - 1
     for (const id of JAR_IDS) seam.save.dragons[id] = 5
     seam.save.merges = 30_000

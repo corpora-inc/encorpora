@@ -39,6 +39,12 @@ export const ITEMS: readonly Item[] = [
   { shelf: "glass", id: "night", name: "Night glass", earn: { dragons: 14 }, sku: null },
   { shelf: "glass", id: "gold", name: "Gold glass", earn: { merges: 20000 }, sku: null },
   { shelf: "glass", id: "dragon", name: "Dragon glass", earn: { stars: 50 }, sku: null },
+  { shelf: "glass", id: "coral", name: "Coral glass", earn: { days: 29 }, sku: null },
+  { shelf: "glass", id: "lime", name: "Lime glass", earn: { days: 43 }, sku: null },
+  { shelf: "glass", id: "plum", name: "Plum glass", earn: { days: 57 }, sku: null },
+  { shelf: "glass", id: "lagoon", name: "Lagoon glass", earn: { days: 71 }, sku: null },
+  { shelf: "glass", id: "moonstone", name: "Moonstone glass", earn: { days: 78 }, sku: null },
+  { shelf: "glass", id: "opal", name: "Opal glass", earn: { days: 86 }, sku: null },
   { shelf: "trail", id: "sparkle", name: "Sparkles", earn: null, sku: null },
   { shelf: "trail", id: "hearts", name: "Hearts", earn: { merges: 150 }, sku: "trail-hearts" },
   { shelf: "trail", id: "bubbles", name: "Bubbles", earn: { stars: 3 }, sku: "trail-bubbles" },
@@ -51,6 +57,10 @@ export const ITEMS: readonly Item[] = [
   { shelf: "trail", id: "leaves", name: "Leaves", earn: { merges: 13500 }, sku: null },
   { shelf: "trail", id: "lightning", name: "Lightning", earn: { stars: 30 }, sku: null },
   { shelf: "trail", id: "dragonfire", name: "Dragon fire", earn: { dragons: 30 }, sku: null },
+  { shelf: "trail", id: "notes", name: "Music notes", earn: { days: 22 }, sku: null },
+  { shelf: "trail", id: "clovers", name: "Clovers", earn: { days: 36 }, sku: null },
+  { shelf: "trail", id: "moons", name: "Moons", earn: { days: 50 }, sku: null },
+  { shelf: "trail", id: "paws", name: "Paw prints", earn: { days: 64 }, sku: null },
 ]
 
 /** Every sku the game sells: game.json must declare exactly these. */

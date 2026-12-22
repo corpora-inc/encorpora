@@ -87,12 +87,12 @@ export function drawJarScene(g: CanvasRenderingContext2D, jar: Jar, w: number, h
   return s
 }
 
-/** One flake, star, petal, leaf, paper or bolt of a trail, in play and on its swatch. */
-export function trailShape(g: CanvasRenderingContext2D, trail: TrailId, x: number, y: number, r: number, i: number): void {
+/** One flake, star, petal, note or paw of a trail, in play and on its swatch: the `i`th, whose colour goes by its number. */
+export function trailShape(g: CanvasRenderingContext2D, trail: TrailId, x: number, y: number, r: number, i: number, turn = i * 1.3): void {
   const TAU = Math.PI * 2
   g.save()
   g.translate(x, y)
-  g.rotate(i * 1.3)
+  g.rotate(turn)
   if (trail === "snow") {
     g.strokeStyle = "#f2fbff"
     g.lineWidth = r * 0.28
@@ -132,8 +132,46 @@ export function trailShape(g: CanvasRenderingContext2D, trail: TrailId, x: numbe
   } else if (trail === "confetti") {
     g.fillStyle = ["#ff5f6d", "#4cc3ff", "#ffe45c", "#5fe08a", "#c79bff"][i % 5] as string
     g.fillRect(-r * 0.9, -r * 0.45, r * 1.8, r * 0.9)
+  } else if (trail === "clovers") {
+    g.fillStyle = i % 2 ? "#5fe08a" : "#35b96a"
+    g.beginPath()
+    for (let k = 0; k < 4; k++) {
+      const a = (k / 4) * TAU
+      g.moveTo(Math.cos(a) * r * 0.5 + r * 0.5, Math.sin(a) * r * 0.5)
+      g.arc(Math.cos(a) * r * 0.5, Math.sin(a) * r * 0.5, r * 0.5, 0, TAU)
+    }
+    g.fill()
+  } else if (trail === "moons") {
+    g.fillStyle = i % 2 ? "#fff6c8" : "#cdd8ff"
+    g.beginPath()
+    g.arc(0, 0, r, -Math.PI * 0.6, Math.PI * 0.6, false)
+    g.quadraticCurveTo(r * 0.45, 0, r * Math.cos(Math.PI * 0.6), -r * Math.sin(Math.PI * 0.6))
+    g.fill()
+  } else if (trail === "paws") {
+    g.rotate(-turn + (i % 2 ? 0.3 : -0.3))
+    g.fillStyle = "#ffd9b0"
+    g.beginPath()
+    g.ellipse(0, r * 0.3, r * 0.6, r * 0.5, 0, 0, TAU)
+    g.fill()
+    for (const x of [-0.65, 0, 0.65]) {
+      g.beginPath()
+      g.arc(x * r, -r * (x === 0 ? 0.65 : 0.4), r * 0.27, 0, TAU)
+      g.fill()
+    }
+  } else if (trail === "notes") {
+    g.rotate(-turn + Math.sin(i) * 0.2)
+    g.fillStyle = ["#ff9ac4", "#8fd8ff", "#ffe45c"][i % 3] as string
+    g.beginPath()
+    g.ellipse(-r * 0.3, r * 0.7, r * 0.5, r * 0.36, -0.3, 0, TAU)
+    g.fill()
+    g.fillRect(r * 0.02, -r, r * 0.2, r * 1.7)
+    g.beginPath()
+    g.moveTo(r * 0.02, -r)
+    g.quadraticCurveTo(r * 0.8, -r * 0.7, r * 0.75, 0)
+    g.quadraticCurveTo(r * 0.55, -r * 0.4, r * 0.02, -r * 0.45)
+    g.fill()
   } else {
-    g.rotate(-i * 1.3)
+    g.rotate(-turn)
     g.fillStyle = i % 2 ? "#fff6a8" : "#8fd8ff"
     g.beginPath()
     g.moveTo(r * 0.3, -r * 1.2)
@@ -177,7 +215,7 @@ export function paintTrail(g: CanvasRenderingContext2D, trail: TrailId, r: numbe
       g.beginPath()
       g.arc(x - size * 0.35, y - size * 0.35, size * 0.22, 0, Math.PI * 2)
       g.fill()
-    } else if (trail === "snow" || trail === "stars" || trail === "petals" || trail === "leaves" || trail === "confetti" || trail === "lightning") {
+    } else if (trail === "snow" || trail === "stars" || trail === "petals" || trail === "leaves" || trail === "confetti" || trail === "lightning" || trail === "notes" || trail === "clovers" || trail === "moons" || trail === "paws") {
       trailShape(g, trail, x, y, size * 1.25, i)
     } else if (trail === "comet" || trail === "dragonfire") {
       const flame = g.createRadialGradient(x, y, 0, x, y, size * 1.5)

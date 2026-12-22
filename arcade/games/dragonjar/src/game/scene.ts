@@ -525,7 +525,7 @@ export class Scene {
       else if (trail === "comet") p.add(Kind.Flame, x, y, (Math.random() - 0.5) * 0.4, -0.4, 0.4, 0.16, Math.random() < 0.5 ? "#ffb347" : "#ff6a3d", 0)
       else if (trail === "rainbow") p.add(Kind.Spark, x, y, 0, -0.3, 0.5, 0.11, RAINBOW[Math.floor(this.time * 12) % RAINBOW.length] as string, 0)
       else if (trail === "dragonfire") p.add(Kind.Flame, x, y, (Math.random() - 0.5) * 0.4, -0.4, 0.45, 0.18, ["#ff5f3d", "#35c98a", "#9db4ff", "#b48bff"][Math.floor(this.time * 9) % 4] as string, 0)
-      else if (trail !== "sparkle") p.shape((g, rot) => trailShape(g, trail, 0, 0, 0.15, rot), x, y, (Math.random() - 0.5) * 0.9, trail === "lightning" ? 0 : -0.5, trail === "lightning" ? 0.3 : 0.75)
+      else if (trail !== "sparkle") p.shape(((i) => (g, rot) => trailShape(g, trail, 0, 0, 0.15, i, rot))(Math.floor(Math.random() * 30)), x, y, (Math.random() - 0.5) * 0.9, trail === "lightning" ? 0 : -0.5, trail === "lightning" ? 0.3 : 0.75)
       else p.add(Kind.Glint, x, y, (Math.random() - 0.5) * 0.4, -0.3, 0.45, 0.07, Math.random() < 0.5 ? "#fff6c8" : "#ffffff", 0)
     }
   }

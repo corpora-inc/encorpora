@@ -127,10 +127,10 @@ the jar during a run is the same chain, with the run's biggest ringed.
 
 ## Wardrobe
 
-Eleven hats the creatures wear, eleven glasses and eleven trails behind a falling
+Eleven hats the creatures wear, seventeen glasses and fifteen trails behind a falling
 creature, besides the ones every child starts with. Every one is earned by
 play: stars, merges, pages of the Book, days won, or dragons hatched. Points
-buy the first thirteen sooner (`skus`, priced by the host); the other twenty are
+buy the first thirteen sooner (`skus`, priced by the host); the other thirty are
 never sold. Nothing worn changes how the jar plays. A gift on the run's card
 every second run gives the next one when its problem is solved; once all are
 given, it gives a power for the next run. The run's card names what is new.
