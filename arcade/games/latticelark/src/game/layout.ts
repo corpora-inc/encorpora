@@ -214,7 +214,7 @@ export function homeLayout(w: number, h: number, inset: Insets, n: Size): HomeLa
   const edge = edgeOf(Math.min(W, H))
   const pad = clamp(Math.min(W, H) * 0.025, 6, 28)
   if (W > H * 1.08) {
-    const size = Math.min(H - 2 * (edge + pad) - H * 0.12, W * 0.48, 600)
+    const size = Math.min(H - 2 * (edge + pad) - H * (H < 430 ? 0.15 : 0.12), W * 0.48, 600)
     const colW = Math.min(W - size - 2 * edge - pad * 4, 460)
     const total = size + 2 * edge + colW + pad * 3
     const x = X + (W - total) / 2
@@ -232,8 +232,9 @@ export function homeLayout(w: number, h: number, inset: Insets, n: Size): HomeLa
     const sizes = rect(x, y, colW, sizesH)
     y += sizesH + gap
     const s = clamp(size * 0.34, 74, 190)
-    const by = Y + (H - size) / 2 + H * 0.055
-    return { wide: true, logo, play, sizes, tiles: rect(x, y, colW, tilesH), board: { x: bx, y: by, cell: size / n, n, size, edge }, lark: { x: bx + size * 0.76, y: by - edge + 1, s: Math.min(s, by - Y + size * 0.1) }, badge: rect(0, 0, 0, 0) }
+    // The bird stands on the frame with its whole head in sight.
+    const by = H < 430 ? Y + H - size - edge - pad : Y + (H - size) / 2 + H * 0.055
+    return { wide: true, logo, play, sizes, tiles: rect(x, y, colW, tilesH), board: { x: bx, y: by, cell: size / n, n, size, edge }, lark: { x: bx + size * 0.76, y: by - edge + 1, s: Math.min(s, (by - edge - Y) * 0.94) }, badge: rect(0, 0, 0, 0) }
   }
   const logoH = clamp(H * 0.11, 50, 118)
   const tilesH = clamp(H * 0.13, 70, 98)

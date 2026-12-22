@@ -62,6 +62,7 @@ for (const [w, h, i] of FRAMES) {
       list.forEach((a, x) => {
         for (const c of list.slice(x + 1)) assert.ok(apart(a, c), `home ${w}x${h}: ${JSON.stringify([a, c])}`)
       })
+      assert.ok(home.lark.y - home.lark.s >= i.top - 1 && home.lark.s >= 40, `home ${w}x${h}: the bird's head, ${JSON.stringify(home.lark)}`)
       assert.ok(home.play.h >= 56 && home.sizes.h >= MIN && home.tiles.h >= 60)
     }
   })

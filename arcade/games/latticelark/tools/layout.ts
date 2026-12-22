@@ -369,7 +369,9 @@ async function main(): Promise<void> {
     for (let i = 0; i < 200; i++) {
       await click(".tool.hint")
       const words = await game().evaluate(() => document.querySelector(".bubble")?.textContent ?? "")
-      if (/share|rest of/.test(words)) break
+      if (/share| and .*go in/.test(words)) break
+      // Solved without one: another puzzle.
+      if ((await test$<State & { left: number }>("state()")).left < 6) await test$('start(9, "plain", 4)')
     }
     await sweep("hint, where")
     await click(".tool.hint")
