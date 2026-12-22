@@ -36,9 +36,10 @@ export function layout({ w, h, inset }: Room, owls: number, cards: number): Layo
   const owlX = wide ? x + bar.w : x
   const owlW = wide ? W - bar.w * (owls === 3 && W < 700 ? 1 : 2) : W
   const each = Math.min(owlW / owls, 300)
-  const r = Math.min(owlH * 0.4, each * 0.3)
+  // Room over the head for tufts and hats.
+  const r = Math.min(owlH * 0.36, each * 0.3)
   const mid = owlX + owlW / 2
-  const seats = Array.from({ length: owls }, (_, i) => ({ x: mid + (i - (owls - 1) / 2) * each, y: top + owlH * 0.5, r }))
+  const seats = Array.from({ length: owls }, (_, i) => ({ x: mid + (i - (owls - 1) / 2) * each, y: top + owlH * 0.58, r }))
 
   const table: Box = { x: x + W / 2 - Math.min(W, 720) / 2, y: top + owlH, w: Math.min(W, 720), h: midH }
   const cw = Math.min(118, (midH - 10) / RATIO, W * 0.24)
@@ -50,7 +51,7 @@ export function layout({ w, h, inset }: Room, owls: number, cards: number): Layo
   const signR = Math.min(cw * 0.42, 44)
   const size = Math.min(104, (table.w - 32) / 4, midH - 4)
   // Five cards' room at the least, so what is left does not swell as the hand empties.
-  const spec = { ratio: RATIO, most: 124, least: 46, touch: 46, lift: 0.11 }
+  const spec = { ratio: RATIO, most: Math.max(124, Math.min(152, H * 0.18)), least: 46, touch: 46, lift: 0.11 }
   const five = layHand(5, handRoom, spec)
   const names = [0, 1, 2, 3].map((i): Box => ({ x: cx + (i - 2) * (size + 8) + 4, y: cy - size / 2, w: size, h: size }))
   return {

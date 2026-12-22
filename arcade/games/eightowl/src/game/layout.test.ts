@@ -23,6 +23,8 @@ test("at every size, with every hand and every number of owls: all of it is in t
           // The middle of what shows of a card is that card.
           assert.equal(touched(at.hand.boxes, b.x + Math.min(b.w, 44) / 2, b.y + b.h / 2), i, where)
         })
+        // As it is drawn, arc and all.
+        for (const c of at.hand.spots) assert.ok(c.y + (c.w * 1.4) / 2 <= frame.y + frame.h + 3, `${where}: a card hangs out`)
         for (const b of at.names) {
           within(b, "a suit")
           assert.ok(b.w >= 60, where)

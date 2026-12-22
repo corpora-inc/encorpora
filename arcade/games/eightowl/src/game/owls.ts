@@ -3,20 +3,20 @@
 
 import { CREAM, dot, type G, INK, oval, SERIF, slab } from "./cards.ts"
 
-type Build = { readonly body: string; readonly wing: string; readonly face: string; readonly belly: string; readonly eye: string; readonly tuft: "none" | "short" | "long" | "curl"; readonly wide: number; readonly tall: number; readonly wears: string }
+type Build = { readonly body: string; readonly wing: string; readonly face: string; readonly belly: string; readonly eye: string; readonly tuft: "none" | "short" | "long" | "curl"; readonly wide: number; readonly tall: number; readonly wears: string; /** The shape of the face. */ readonly mask: "moons" | "heart" | "hood"; /** How big the eyes are, and how the lids sit: sleepy, stern, or wide. */ readonly eyes: number; readonly lid: "wide" | "sleepy" | "stern"; readonly beak: string }
 const BUILDS: readonly Build[] = [
-  { body: "#e8dcc4", wing: "#cdbb98", face: "#fff7e6", belly: "#fff7e6", eye: "#ffb52e", tuft: "none", wide: 0.82, tall: 0.78, wears: "shell" },
-  { body: "#8a5a34", wing: "#69401f", face: "#e9c99a", belly: "#c08d5a", eye: "#ffc83d", tuft: "short", wide: 1, tall: 0.92, wears: "leaf" },
-  { body: "#c9482f", wing: "#9c3120", face: "#ffd9c4", belly: "#f0906f", eye: "#ffe17a", tuft: "none", wide: 0.95, tall: 0.86, wears: "spots" },
-  { body: "#3f6f8f", wing: "#2a506b", face: "#dcecf2", belly: "#8fb8cc", eye: "#ffd05a", tuft: "short", wide: 1.02, tall: 0.96, wears: "scarf" },
-  { body: "#d9a53a", wing: "#b07f1f", face: "#fff0c2", belly: "#f3d27e", eye: "#7fbf4d", tuft: "curl", wide: 0.92, tall: 0.94, wears: "flower" },
-  { body: "#4c4a52", wing: "#33313a", face: "#d8c8b4", belly: "#7a7480", eye: "#ff8a3a", tuft: "short", wide: 1.12, tall: 0.95, wears: "apron" },
-  { body: "#7b6a9c", wing: "#594a78", face: "#ece4f6", belly: "#b3a5cf", eye: "#ffd46e", tuft: "long", wide: 0.88, tall: 1.05, wears: "specs" },
-  { body: "#b7702a", wing: "#8d5118", face: "#ffe3ae", belly: "#e8b05a", eye: "#fff0a0", tuft: "none", wide: 1.14, tall: 0.92, wears: "stripes" },
-  { body: "#5f7d74", wing: "#43605a", face: "#d5e8df", belly: "#93b5aa", eye: "#8ff0e0", tuft: "long", wide: 1, tall: 1, wears: "crystal" },
-  { body: "#eef2f7", wing: "#c6d0de", face: "#ffffff", belly: "#dfe6ef", eye: "#7cc4ff", tuft: "none", wide: 0.98, tall: 1.02, wears: "snow" },
-  { body: "#8f2f5a", wing: "#6b1e41", face: "#ffd9e4", belly: "#c96a92", eye: "#ffe08a", tuft: "curl", wide: 0.9, tall: 1.08, wears: "ribbon" },
-  { body: "#33405f", wing: "#222c45", face: "#c9d2e6", belly: "#66759c", eye: "#fff3b8", tuft: "long", wide: 1.18, tall: 1.12, wears: "crown" },
+  { body: "#e8dcc4", wing: "#cdbb98", face: "#fff7e6", belly: "#fff7e6", eye: "#ffb52e", tuft: "none", wide: 0.82, tall: 0.78, wears: "shell", mask: "moons", eyes: 1.12, lid: "wide", beak: "#f0a23a" },
+  { body: "#8a5a34", wing: "#69401f", face: "#e9c99a", belly: "#c08d5a", eye: "#ffc83d", tuft: "short", wide: 1, tall: 0.92, wears: "leaf", mask: "moons", eyes: 0.9, lid: "stern", beak: "#4a3a2a" },
+  { body: "#c9482f", wing: "#9c3120", face: "#ffd9c4", belly: "#f0906f", eye: "#ffe17a", tuft: "none", wide: 0.95, tall: 0.86, wears: "spots", mask: "hood", eyes: 1.08, lid: "wide", beak: "#2a2a34" },
+  { body: "#3f6f8f", wing: "#2a506b", face: "#dcecf2", belly: "#8fb8cc", eye: "#ffd05a", tuft: "short", wide: 1.02, tall: 0.96, wears: "scarf", mask: "moons", eyes: 0.84, lid: "sleepy", beak: "#e8932e" },
+  { body: "#d9a53a", wing: "#b07f1f", face: "#fff0c2", belly: "#f3d27e", eye: "#7fbf4d", tuft: "curl", wide: 0.92, tall: 0.94, wears: "flower", mask: "heart", eyes: 0.86, lid: "wide", beak: "#e88a5a" },
+  { body: "#4c4a52", wing: "#33313a", face: "#d8c8b4", belly: "#7a7480", eye: "#ff8a3a", tuft: "short", wide: 1.12, tall: 0.95, wears: "apron", mask: "hood", eyes: 0.8, lid: "stern", beak: "#c9b48a" },
+  { body: "#7b6a9c", wing: "#594a78", face: "#ece4f6", belly: "#b3a5cf", eye: "#ffd46e", tuft: "long", wide: 0.88, tall: 1.05, wears: "specs", mask: "moons", eyes: 0.78, lid: "sleepy", beak: "#4a4060" },
+  { body: "#b7702a", wing: "#8d5118", face: "#ffe3ae", belly: "#e8b05a", eye: "#fff0a0", tuft: "none", wide: 1.14, tall: 0.92, wears: "stripes", mask: "hood", eyes: 0.96, lid: "wide", beak: "#7a4a1a" },
+  { body: "#5f7d74", wing: "#43605a", face: "#d5e8df", belly: "#93b5aa", eye: "#8ff0e0", tuft: "long", wide: 1, tall: 1, wears: "crystal", mask: "moons", eyes: 1, lid: "stern", beak: "#d8e8a0" },
+  { body: "#eef2f7", wing: "#c6d0de", face: "#ffffff", belly: "#dfe6ef", eye: "#7cc4ff", tuft: "none", wide: 0.98, tall: 1.02, wears: "snow", mask: "heart", eyes: 0.74, lid: "sleepy", beak: "#f0b0a0" },
+  { body: "#8f2f5a", wing: "#6b1e41", face: "#ffd9e4", belly: "#c96a92", eye: "#ffe08a", tuft: "curl", wide: 0.9, tall: 1.08, wears: "ribbon", mask: "heart", eyes: 0.94, lid: "wide", beak: "#ffd46e" },
+  { body: "#33405f", wing: "#222c45", face: "#c9d2e6", belly: "#66759c", eye: "#fff3b8", tuft: "long", wide: 1.18, tall: 1.12, wears: "crown", mask: "moons", eyes: 0.92, lid: "stern", beak: "#d9a53a" },
 ]
 
 export type Pose = {
@@ -109,21 +109,59 @@ export function drawOwl(g: G, id: number, r: number, p: Pose = REST): void {
   }
   const fy = top + 0.46
   const er = 0.27 * Math.min(1, b.wide * 1.02)
-  for (const s of [-1, 1]) {
-    dot(g, s * er * 0.98, fy, er * 1.12, b.face)
-  }
+  if (b.mask === "heart") {
+    // A barn owl's: one white heart, edged.
+    g.beginPath()
+    g.moveTo(0, fy - er * 0.7)
+    g.bezierCurveTo(er * 0.7, fy - er * 1.9, er * 2.7, fy - er * 0.7, er * 1.75, fy + er * 0.7)
+    g.quadraticCurveTo(er, fy + er * 1.6, 0, fy + er * 1.95)
+    g.quadraticCurveTo(-er, fy + er * 1.6, -er * 1.75, fy + er * 0.7)
+    g.bezierCurveTo(-er * 2.7, fy - er * 0.7, -er * 0.7, fy - er * 1.9, 0, fy - er * 0.7)
+    g.closePath()
+    g.fillStyle = b.face
+    g.fill()
+    g.lineWidth = 0.04
+    g.strokeStyle = b.wing
+    g.stroke()
+    g.strokeStyle = INK
+  } else if (b.mask === "hood") {
+    // One wide band, like goggles.
+    slab(g, -er * 2.12, fy - er * 1.02, er * 4.24, er * 2.1, er * 0.95)
+    g.fillStyle = b.face
+    g.fill()
+  } else for (const s of [-1, 1]) dot(g, s * er * 0.98, fy, er * 1.12, b.face)
   for (const s of [-1, 1]) {
     const x = s * er * 0.98
     if (p.open > 0.08) {
       g.save()
       g.translate(x, fy)
-      g.scale(1, p.open)
+      g.scale(b.eyes, p.open * b.eyes)
       dot(g, 0, 0, er * 0.8, b.eye)
       g.lineWidth = 0.04
       g.stroke()
       dot(g, p.look[0] * er * 0.3, p.look[1] * er * 0.3, er * 0.44, INK)
       dot(g, p.look[0] * er * 0.3 - er * 0.14, p.look[1] * er * 0.3 - er * 0.16, er * 0.14, "#ffffff")
+      if (b.lid === "sleepy") {
+        g.beginPath()
+        g.arc(0, 0, er * 0.84, Math.PI * 1.06, Math.PI * 1.94)
+        g.closePath()
+        g.fillStyle = b.wing
+        g.fill()
+        g.stroke()
+      }
       g.restore()
+      if (b.lid === "stern") {
+        // Brows that meet low: grand, not cross.
+        g.beginPath()
+        g.moveTo(x - s * er * 0.86, fy - er * 0.64)
+        g.quadraticCurveTo(x, fy - er * 1.04, x + s * er * 1.1, fy - er * 1.2)
+        g.quadraticCurveTo(x, fy - er * 0.7, x - s * er * 0.86, fy - er * 0.64)
+        g.closePath()
+        g.fillStyle = b.wing
+        g.fill()
+        g.lineWidth = 0.035
+        g.stroke()
+      }
     } else {
       g.lineWidth = 0.055
       g.beginPath()
@@ -136,7 +174,7 @@ export function drawOwl(g: G, id: number, r: number, p: Pose = REST): void {
   g.lineTo(0.075, fy + 0.1)
   g.lineTo(0, fy + 0.27)
   g.closePath()
-  g.fillStyle = "#e8932e"
+  g.fillStyle = b.beak
   g.fill()
   g.lineWidth = 0.04
   g.stroke()

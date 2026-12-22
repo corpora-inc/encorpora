@@ -2,6 +2,7 @@ import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 import { test } from "node:test"
 
+import { parseManifest } from "../../../../kit/src/manifest.ts"
 import { careerFaults } from "../../../../parts/career/index.ts"
 import { Rng } from "../../../../parts/rng/index.ts"
 import { saveFaults } from "../../../../parts/save/index.ts"
@@ -124,8 +125,10 @@ test("a career, tapping only Play: something new in each of the first ten sessio
   assert.ok(rates.every((r) => r > 0.45 && r < 0.75), String(rates))
 })
 
-test("game.json sells exactly what the wardrobe does, and the theme is whole", () => {
+test("game.json is one the host takes, and sells exactly what the wardrobe does; the theme is whole", () => {
   const read = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8")
+  const manifest = parseManifest(JSON.parse(read("game.json")))
+  assert.ok(manifest.ok, JSON.stringify(manifest))
   assert.deepEqual(Object.keys((JSON.parse(read("game.json")) as { skus: object }).skus).sort(), [...WARDROBE.skus].sort())
   assert.deepEqual(missingTokens(read("src/style.css")), [])
 })

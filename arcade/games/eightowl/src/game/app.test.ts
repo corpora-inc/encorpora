@@ -103,7 +103,12 @@ test("time up in the middle: the round is there next time, card for card", async
   const hook = await first.start()
   const round = hook.round()
   const can = playable(round.state, 0).find((c) => !isOwl(c))
-  if (can === undefined) hook.table.takeOne()
+  if (hook.table.mustTake) hook.table.takeOne()
+  else if (can === undefined) {
+    // Only an eight fits.
+    hook.table.picking = playable(round.state, 0)[0] as number
+    hook.table.name(0)
+  }
   else {
     hook.table.focus = [...(round.state.hands[0] as number[])].sort((a, b) => a - b).indexOf(can)
     hook.table.key("go")
@@ -118,6 +123,18 @@ test("time up in the middle: the round is there next time, card for card", async
   assert.match(second.page.one(".play")?.textContent ?? "", /Go on/)
   second.page.one(".play")?.click()
   assert.deepEqual(second.hook().round().moves, round.moves)
+})
+
+test("when a round ends no card is left lying where it is not", async () => {
+  for (let i = 0; i < 6; i++) {
+    const { frames, start } = open()
+    const hook = await start()
+    hook.win()
+    frames(1.2)
+    const { hands, pile } = hook.round().state
+    const on = DECK.all.filter((c) => hook.table.shows(c))
+    assert.ok(on.every((c) => (hands[0] as number[]).includes(c) || pile.slice(-4).includes(c)), String(on))
+  }
 })
 
 test("Enter held from the title starts one round, and lays nothing", async () => {
@@ -191,6 +208,10 @@ test("a drag up lays it, a drag that goes nowhere puts it back", async () => {
 })
 
 test("an eight asks for a suit; Escape or a tap beside puts it back; the keys choose one", async () => {
+  for (let tries = 0; tries < 20; tries++) if (await namesOne()) return
+  assert.fail("no eight came")
+})
+async function namesOne(): Promise<boolean> {
   const { page, frames, start } = open()
   const { table, round } = await start()
   // Until the child holds an eight on their own turn with cards to spare.
@@ -222,7 +243,7 @@ test("an eight asks for a suit; Escape or a tap beside puts it back; the keys ch
         page.press("Enter")
         assert.equal(round().moves[before], `c${hand[k]}>2`)
         assert.equal(round().state.suit, 2)
-        return
+        return true
       }
       // Never the last but one: take what comes.
       round().play(playable(s, 0).length > 0 && hand.length > 3 ? `c${playable(s, 0)[0]}` : s.took ? `c${playable(s, 0)[0]}` : "take")
@@ -230,8 +251,8 @@ test("an eight asks for a suit; Escape or a tap beside puts it back; the keys ch
     }
     untilMine(frames, round())
   }
-  assert.fail("no eight came")
-})
+  return false
+}
 
 test("nothing fits: the stock is the thing to touch, and it can be touched; when something fits it gives nothing", async () => {
   let took = false
@@ -283,6 +304,7 @@ test("every page opens and closes, in both schemes, with a full save, and turnin
   page.one(".play")?.click()
   frames(12)
   hook().full()
+  assert.equal(hook().round().state.hands[0]?.length, 12)
   Object.assign(globalThis.window, { innerWidth: 568, innerHeight: 276 })
   state.settings = { ...state.settings, scheme: "dark", reducedMotion: true }
   emit("settings")

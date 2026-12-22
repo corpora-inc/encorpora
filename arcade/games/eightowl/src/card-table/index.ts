@@ -57,6 +57,10 @@ export class CardTable {
   has(card: number): boolean {
     return this.sprites.has(card)
   }
+  /** On its way off the table. */
+  isLeaving(card: number): boolean {
+    return this.sprites.get(card)?.leaving ?? false
+  }
   /** Where a card is now, for a spark or a word over it. */
   where(card: number): { readonly x: number; readonly y: number } | null {
     const s = this.sprites.get(card)
@@ -225,8 +229,14 @@ export function layHand(n: number, room: Box, spec: HandSpec): HandLayout {
     const down = Math.max(spec.touch + lift, h * 0.46)
     return { w, h, lift, rows, down, tall: h + lift + (rows - 1) * down }
   }
-  let p = plan(spec.most)
-  for (let w = spec.most; w > spec.least && (p.tall > room.h || p.w > room.w); w -= 2) p = plan(w - 2)
+  // Six to a row while that leaves a card worth looking at; then as many rows as make it bigger.
+  const biggest = (least: number, rows: number) => {
+    let p = plan(spec.most)
+    for (let w = spec.most; w > least && (p.tall > room.h || p.w > room.w || p.rows > rows); w -= 2) p = plan(Math.max(least, w - 2))
+    return p
+  }
+  const few = biggest(spec.least, Math.ceil(n / 6))
+  const p = few.w >= spec.least * 1.25 && few.tall <= room.h ? few : biggest(spec.least, n)
   const { w, h, lift, rows, down } = p
   const spots: Spot[] = []
   const boxes: Box[] = []
@@ -240,8 +250,10 @@ export function layHand(n: number, room: Box, spec: HandSpec): HandLayout {
     for (let c = 0; c < k; c++) {
       const off = c - (k - 1) / 2
       const turn = rows === 1 ? off * 0.012 : 0
+      // A little of a fan's arc, where there is room for it.
+      const arc = rows === 1 && k > 1 ? (off / ((k - 1) / 2)) ** 2 * Math.min(8, Math.max(0, (room.h - p.tall) / 2)) : 0
       const x = x0 + c * step
-      spots.push({ x, y: y + (rows === 1 ? Math.abs(off) * Math.abs(off) * 0.5 : 0), w, turn, up: true })
+      spots.push({ x, y: y + arc, w, turn, up: true })
       boxes.push({ x: x - w / 2, y: y - h / 2 - (r === 0 ? lift : 0), w: c === k - 1 ? w : Math.min(w, step), h: r === rows - 1 ? h + (r === 0 ? lift : 0) : down - (r === 0 ? 0 : lift) })
     }
   }

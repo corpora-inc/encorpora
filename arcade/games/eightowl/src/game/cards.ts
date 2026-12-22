@@ -88,29 +88,30 @@ export function drawSuit(g: G, suit: number, r: number, color: string = SUIT_INK
       g.stroke()
       break
     case 2:
-      // A feather, notched.
-      g.rotate(0.6)
+      // A feather: long, split along one edge, on a bare quill.
+      g.rotate(0.62)
       g.beginPath()
-      g.moveTo(0, -1.08)
-      g.bezierCurveTo(0.72, -0.6, 0.56, 0.3, 0.1, 0.62)
-      g.lineTo(-0.1, 0.62)
-      g.bezierCurveTo(-0.56, 0.3, -0.72, -0.6, 0, -1.08)
+      g.moveTo(0.14, -1.16)
+      g.bezierCurveTo(0.66, -0.66, 0.52, 0.1, 0.14, 0.6)
+      g.lineTo(-0.14, 0.6)
+      g.lineTo(-0.4, 0.3)
+      g.lineTo(-0.17, 0.26)
+      g.lineTo(-0.52, -0.1)
+      g.lineTo(-0.22, -0.12)
+      g.lineTo(-0.54, -0.46)
+      g.bezierCurveTo(-0.46, -0.84, -0.2, -1.06, 0.14, -1.16)
       g.closePath()
       g.fill()
-      g.lineWidth = 0.17
+      g.lineWidth = 0.15
       g.beginPath()
       g.moveTo(0, 0.5)
-      g.lineTo(0, 1.05)
+      g.quadraticCurveTo(-0.02, 0.9, -0.12, 1.16)
       g.stroke()
       g.strokeStyle = paper
-      g.lineWidth = 0.11
+      g.lineWidth = 0.1
       g.beginPath()
-      g.moveTo(0, -0.62)
-      g.lineTo(0, 0.5)
-      g.moveTo(0, 0.1)
-      g.lineTo(0.46, -0.2)
-      g.moveTo(0, 0.36)
-      g.lineTo(-0.44, 0.04)
+      g.moveTo(0.1, -0.76)
+      g.quadraticCurveTo(0.08, 0, 0, 0.58)
       g.stroke()
       break
     default:

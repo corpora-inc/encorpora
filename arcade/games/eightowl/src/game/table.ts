@@ -146,6 +146,10 @@ export class Table {
   get dealing(): boolean {
     return (this.playing?.round.moves.length ?? 0) === 0 && this.cards.moving
   }
+  /** Whether a card lies on the table or in the hand, for a test. */
+  shows(card: number): boolean {
+    return this.cards.has(card)
+  }
   introduce(power: Power): void {
     this.intro = power
     this.introT = 0
@@ -315,6 +319,8 @@ export class Table {
       else {
         const seat = s.hands.findIndex((h) => h.includes(card))
         if (seat <= 0) this.cards.leave(card, this.at.stock)
+        // Whatever way it got there, no card stays on the table that is not on it.
+        else if (!this.cards.isLeaving(card)) this.cards.leave(card, this.seatSpot(seat))
       }
     }
   }
@@ -604,7 +610,8 @@ export class Table {
   /** The place itself, painted once for each size. */
   private scene(g: G, place: number): void {
     const { w, h } = this.room
-    const key = `${place} ${w} ${h} ${this.scale} ${this.day}`
+    const { table } = this.at
+    const key = [place, w, h, this.scale, this.day, table.x, table.y, table.w, table.h].join(" ")
     if (this.back?.key !== key) {
       const canvas = this.back?.canvas ?? document.createElement("canvas")
       canvas.width = Math.max(1, Math.round(w * this.scale))
@@ -612,7 +619,7 @@ export class Table {
       const c = canvas.getContext("2d")
       if (!c) throw new Error("eightowl: no canvas for a place")
       c.setTransform(this.scale, 0, 0, this.scale, 0, 0)
-      drawPlace(c, place, w, h, this.at.table, this.day)
+      drawPlace(c, place, w, h, table, this.day)
       this.back = { key, canvas }
     }
     g.drawImage(this.back.canvas, 0, 0, w, h)
@@ -664,6 +671,14 @@ export class Table {
     const now = this.calm ? 0 : this.t
     this.scene(g, p.sitting.place)
     drawDrift(g, p.sitting.place, w, h, this.t, this.calm, this.share)
+    // The light the child chose, between the owls.
+    const [one, two] = [at.owls[at.owls.length - 2], at.owls.at(-1)]
+    if (two) {
+      g.save()
+      g.translate(one ? (one.x + two.x) / 2 : Math.min(w - 30, two.x + two.r * 2.5), two.y - two.r * 0.55)
+      drawLight(g, this.looks.lamp, Math.min(20, two.r * 0.36), now)
+      g.restore()
+    }
     this.drawSeats(g, s, now)
     this.drawPiles(g, s, now)
     // The child's own light: along the hand, while it is their turn.
@@ -874,7 +889,7 @@ export class Table {
       if (b) to = { x: b.x + b.w * 0.6, y: b.y + b.h * 0.72 }
     } else if (best) {
       const c = this.cards.where(best.card)
-      if (c) to = { x: c.x + this.at.hand.w * 0.12, y: c.y + this.at.hand.w * 0.25 }
+      if (c) to = { x: c.x - this.at.hand.w * 0.2, y: c.y + this.at.hand.w * 0.2 }
     } else if (this.mustTake) to = { x: this.at.stock.x + this.at.stock.w * 0.15, y: this.at.stock.y + this.at.stock.w * 0.3 }
     if (!to) return
     const tap = this.calm ? 0 : Math.abs(Math.sin(now * 3.2)) * 12

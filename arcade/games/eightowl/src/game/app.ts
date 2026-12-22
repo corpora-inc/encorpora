@@ -8,9 +8,9 @@ import { Governor, runLoop, Waits } from "../../../../parts/loop/index.ts"
 import { Rng } from "../../../../parts/rng/index.ts"
 import { take, wireHost } from "../../../../parts/seam/index.ts"
 import { cardActions, cardTitle, clockText, closeButton, endRows, fill, fitWordmark, h, homeFoot, icon, level, lookCard, menuSheet, momentCard, pager, playButton, points, progressBar, resultCard, Shell, syncOffer, tabs, tile, titleRooms, topbar, wordmark } from "../../../../parts/shell/index.ts"
-import { OWLS, PLACES } from "../core/places.ts"
-import { childMove, wonBy } from "../core/round.ts"
-import { DECK, lay, moves, type Move, type Power, POWER_LIST, POWERS } from "../core/rules.ts"
+import { homeSitting, OWLS, PLACES, tableOf } from "../core/places.ts"
+import { childMove, roundFrom, wonBy } from "../core/round.ts"
+import { DECK, HAND_MOST, lay, type Move, moves, play, type Power, POWER_LIST, POWERS, start, winner } from "../core/rules.ts"
 import { keepsOf, nextPlace, placesOpen, wayOn } from "../save.ts"
 import { WARDROBE } from "../wardrobe.ts"
 import { drawBack, drawFace, drawPower, INK } from "./cards.ts"
@@ -80,7 +80,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     if (round.mine && moves(round.state)[0] === "rest") waits.after(0.9, () => make("rest"), "rest")
   }
 
-  const begin = (next: () => Playing & { readonly resumed?: boolean }) => seam.startRound(() => {
+  const sit = (next: () => Playing & { readonly resumed?: boolean }) => seam.startRound(() => {
     waits.cancel()
     seam.dropOffer()
     const now = next()
@@ -100,8 +100,8 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     if (!now.resumed) for (let i = 0; i < 5; i++) waits.after(i * 0.11, () => sound.deal(), `deal${i}`)
   })
   const looks = () => ({ back: seam.rack.wearing("back"), lamp: seam.rack.wearing("lamp") })
-  const playNext = () => begin(() => seam.goOn(seed()))
-  const playAt = (place: number) => begin(() => {
+  const playNext = () => sit(() => seam.goOn(seed()))
+  const playAt = (place: number) => sit(() => {
     seam.save.going = []
     return seam.sit(place, seed())
   })
@@ -493,14 +493,26 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     table,
     /** The fullest a table gets: a wing of twelve, three owls, or a suit to name. */
     full: () => {
-      const round = playing?.round
-      if (!round) return
-      for (let i = 0; i < 60 && round.over === null && (round.state.hands[0]?.length ?? 0) < 12; i++) {
-        if (round.mine && moves(round.state).includes("take")) round.play("take")
-        else if (round.mine) round.play(moves(round.state)[0] as Move)
-        else round.tick(9, 4)
+      if (!playing) return
+      const sitting = homeSitting(PLACES.length - 1)
+      for (let seed = 1; seed < 400; seed++) {
+        let state = start(tableOf(sitting), seed)
+        const made: Move[] = []
+        while (made.length < 200 && winner(state) === null && (state.seat !== 0 || (state.hands[0]?.length ?? 0) < HAND_MOST)) {
+          const can = moves(state)
+          const m = can.includes("take") ? "take" : (can[0] as Move)
+          made.push(m)
+          state = play(state, m)
+        }
+        if (state.seat !== 0 || state.hands[0]?.length !== HAND_MOST || winner(state) !== null) continue
+        const round = roundFrom(sitting, { seed, side: 0, ease: 0, moves: made, undone: 0, hints: 0 })
+        if (!round) continue
+        playing = { sitting, round }
+        table.begin(playing, true)
+        resize()
+        return
       }
-      resize()
+      throw new Error("no seed fills a wing here")
     },
     pick: (on: boolean) => {
       table.picking = on ? (playing?.round.state.hands[0]?.[0] ?? null) : null
