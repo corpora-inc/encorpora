@@ -1413,6 +1413,44 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
   let stuckWords = ""
   let stuckWhy: "stuck" | "lost" = "stuck"
 
+  /** What a choice does, in a picture: a card taken back, Burr digging, a fresh hand. */
+  const choice = (what: "back" | "dig" | "deal") =>
+    icon(
+      36,
+      (g, s) => {
+        const back = (x: number, y: number, w: number, turn: number) => {
+          g.save()
+          g.translate(x * s, y * s)
+          g.rotate(turn)
+          g.translate((-w * s) / 2, -w * s * 0.71)
+          drawBack(g, seam.wearing("back"), w * s, w * s * 1.42, dark())
+          g.restore()
+        }
+        if (what === "dig") {
+          const b = new Burr()
+          b.hat = seam.wearing("hat")
+          b.do("dig")
+          b.update(0.6)
+          b.draw(g, s * 0.54, s * 0.94, s * 0.8, dark())
+        } else if (what === "deal") for (const [x, a] of [[0.32, -0.35], [0.5, 0], [0.68, 0.35]] as const) back(x, 0.52 + Math.abs(a) * 0.12, 0.4, a)
+        else {
+          back(0.66, 0.54, 0.46, 0.12)
+          g.strokeStyle = "#3a1f04"
+          g.lineWidth = s * 0.075
+          g.lineCap = "round"
+          g.lineJoin = "round"
+          g.beginPath()
+          g.moveTo(s * 0.36, s * 0.5)
+          g.lineTo(s * 0.06, s * 0.5)
+          g.moveTo(s * 0.18, s * 0.36)
+          g.lineTo(s * 0.05, s * 0.5)
+          g.lineTo(s * 0.18, s * 0.64)
+          g.stroke()
+        }
+      },
+      "choice",
+    )
+
   function showStuck(why: "stuck" | "lost", again = false): void {
     const g = game
     if (!g) return
@@ -1449,12 +1487,12 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
           "div",
           { class: "actions" },
           back
-            ? h("button", { class: "primary", on: () => goBack(clear) }, ic("undo", 26), h("span", { text: "Back to an open path" }))
+            ? h("button", { class: "primary", on: () => goBack(clear) }, choice("back"), h("span", { text: "Back to an open path" }))
             : g.canUndo
-              ? h("button", { class: "primary", on: () => goBack(g.moves.length - 1) }, ic("undo", 26), h("span", { text: "Take one back" }))
+              ? h("button", { class: "primary", on: () => goBack(g.moves.length - 1) }, choice("back"), h("span", { text: "Take one back" }))
               : null,
-          why === "stuck" && !digMissed && seam.canDig(g) ? h("button", { class: "offer", label: "Burr digs out three cards: solve a problem", on: () => void takeDig() }, ic("dig", 26), h("span", { text: "Burr digs out three" })) : null,
-          h("button", { class: `${back || g.canUndo ? "secondary" : "primary"} new-deal`, on: () => nextDeal() }, ic("deal", 24), h("span", { text: "New deal" })),
+          why === "stuck" && !digMissed && seam.canDig(g) ? h("button", { class: "offer", label: "Burr digs out three cards: solve a problem", on: () => void takeDig() }, choice("dig"), h("span", { text: "Burr digs out three" })) : null,
+          h("button", { class: `${back || g.canUndo ? "secondary" : "primary"} new-deal`, on: () => nextDeal() }, choice("deal"), h("span", { text: "New deal" })),
         ),
       ),
     )

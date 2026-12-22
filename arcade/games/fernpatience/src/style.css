@@ -547,6 +547,9 @@ button:disabled {
 .tab-icon {
   --s: 24px;
 }
+.choice {
+  --s: 34px;
+}
 .mood-icon {
   --s: 24px;
 }
