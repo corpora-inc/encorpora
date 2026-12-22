@@ -91,7 +91,9 @@ export class Input {
     const kd = (e: KeyboardEvent) => {
       this.keys.add(e.key.toLowerCase())
       this.anyPress = true
-      if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(e.key.toLowerCase())) e.preventDefault()
+      // Space on a button is that button's press: preventing it would undo it.
+      const onButton = e.key === " " && e.target instanceof HTMLButtonElement
+      if (!onButton && ["arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(e.key.toLowerCase())) e.preventDefault()
     }
     const ku = (e: KeyboardEvent) => this.keys.delete(e.key.toLowerCase())
     const blur = () => this.keys.clear()
@@ -128,6 +130,13 @@ export class Input {
     if (!this.keys.has(k)) return false
     this.keys.delete(k)
     return true
+  }
+
+  /** Let go of everything: every key, and the finger on the stick. */
+  release(): void {
+    this.keys.clear()
+    this.pointerId = null
+    this.stick.active = false
   }
 
   update(dt: number): void {

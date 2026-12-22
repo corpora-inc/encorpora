@@ -76,6 +76,7 @@
   background: rgba(120, 190, 255, 0.10);
 }
 .hz-xpfill {
+  display: block;
   height: 100%;
   width: 0%;
   background: linear-gradient(90deg, #35ffd6, #6ff0ff 55%, #d8fbff);
@@ -145,6 +146,7 @@
   overflow: hidden;
 }
 .hz-lifefill {
+  display: block;
   height: 100%;
   width: 100%;
   background: linear-gradient(90deg, #ff5f7a, #ff9c6a 70%, #ffd2a0);

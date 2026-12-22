@@ -23,6 +23,7 @@ import { integrate, worldFromScreen, type Diver } from "../core/motion.ts"
 import { detectTier, tier, TierGovernor, type Tier, type TierName } from "../core/tiers.ts"
 import { Renderer, SHAPE } from "../gfx/renderer.ts"
 import { BEHAVIOUR, ENEMIES, E_INDEX, hpScale, speedScale, targetPopulation } from "./enemies.ts"
+import { contactHarm, shotHarm } from "./damage.ts"
 import { bloomScale, clusterDeaths, type Death, type FxBudget, fxBudget, shareBudget } from "./effects.ts"
 import { Feel } from "./feel.ts"
 import {
@@ -106,6 +107,8 @@ export class Game {
    */
   private moment: { id: number; at: number; then: () => void } | null = null
   private moments = 0
+  /** RISE AGAIN was chosen and the host's problem is up: nothing else can be. */
+  private asking = false
   /** The host shows the time left in its own bar: no clock of ours beside it. */
   private hostClock = false
   /** The arcade's opening shoal has come this run. */
@@ -234,7 +237,11 @@ export class Game {
   private debug = false
   private reduced = false
 
-  constructor(root: HTMLElement, host: Host, shell: Shell, play: PlayHost | null = null) {
+  /** `made`: a headless game's own renderer, screens and seed (`headless.ts`). */
+  constructor(
+    root: HTMLElement, host: Host, shell: Shell, play: PlayHost | null = null,
+    made: { readonly renderer?: Renderer; readonly ui?: Overlay; readonly seed?: number } = {},
+  ) {
     this.root = root
     this.host = host
     this.play = play
@@ -253,12 +260,12 @@ export class Game {
     this.T = tier(name)
     this.fx = fxBudget(this.T)
     this.gov = new TierGovernor(name)
-    this.r = new Renderer(this.canvas, this.T.maxInstances)
+    this.r = made.renderer ?? new Renderer(this.canvas, this.T.maxInstances)
     this.applyTier(this.T)
     this.allocate(this.T)
 
     this.input = new Input(this.canvas)
-    this.ui = new Overlay(root, shell, play !== null)
+    this.ui = made.ui ?? new Overlay(root, shell, play !== null)
     this.wireUi()
 
     // How to play. The title card carries three lines of hint and then it is
@@ -324,7 +331,7 @@ export class Game {
       reducedMotion: this.reduced,
     })
 
-    let seed = (Date.now() ^ 0x9e3779b9) >>> 0
+    let seed = ((made.seed ?? Date.now()) ^ 0x9e3779b9) >>> 0
     this.rng = () => {
       seed = (seed + 0x6d2b79f5) >>> 0
       let t = seed
@@ -376,7 +383,7 @@ export class Game {
       this.beginRound()
     }
     this.ui.onRestart = () => {
-      if (this.play && (this.mode !== "over" || this.play.over)) return
+      if (this.play && (this.mode !== "over" || this.play.over || this.asking)) return
       // From the fallen panel with the revive still on offer: the run counts
       // as it stood. Diving again is free and immediate either way.
       if (this.play) this.closeRun("fell")
@@ -571,7 +578,7 @@ export class Game {
         this.timeScale += (this.timeScaleTarget - this.timeScale) * Math.min(1, frame * 9)
         this.acc += frame
         let steps = 0
-        while (this.acc >= STEP && steps < 4) {
+        while (this.acc >= STEP && steps < 4 && (this.mode === "play" || this.mode === "core")) {
           this.step(STEP)
           this.acc -= STEP
           steps++
@@ -589,7 +596,8 @@ export class Game {
     // A level earned inside a CORE, a RIFT or another panel of cards opens here
     // — on the first frame the game is back in ordinary play — and never in the
     // middle of the step that earned it. See `levelup.ts`.
-    if (!reading && this.levels.take(this.mode)) this.levelUp()
+    // And never over the farewell: the last gems still count, and deal nothing.
+    if (!reading && this.finale <= 0 && this.levels.take(this.mode)) this.levelUp()
 
     // Every creature slain counts at once, written at most once a frame.
     if (this.kills !== this.shownKills) {
@@ -619,7 +627,11 @@ export class Game {
       if (!this.play && (this.mode === "play" || this.mode === "paused")) this.ui.onTogglePause()
     }
     if (this.mode === "title" || this.mode === "over") {
-      if (this.input.pressed("enter") || this.input.pressed(" ")) {
+      // Both are read, so neither is left waiting for the next screen. A button
+      // in focus hears the key itself: acting on it here too would do two things.
+      const enter = this.input.pressed("enter")
+      const space = this.input.pressed(" ")
+      if ((enter || space) && !this.focused()) {
         if (this.mode === "title") this.ui.onStart()
         else this.ui.onRestart()
       }
@@ -632,6 +644,12 @@ export class Game {
       if (this.seal && this.input.pressed("4")) void this.takeSeal()
     }
     this.input.takeAnyPress()
+  }
+
+  /** One of this game's own buttons has the keyboard. */
+  private focused(): boolean {
+    const at = document.activeElement
+    return at !== null && at.tagName === "BUTTON" && this.root.contains(at)
   }
 
   private retier(name: TierName): void {
@@ -1346,13 +1364,13 @@ export class Game {
     E.pool.kill(i)
   }
 
-  private hurt(amount: number): void {
+  /** A shot that lands. Contact is a rate and goes through `contact`. */
+  private hurt(amount: number, harm = shotHarm(amount, this.build.stats.armor)): void {
     if (this.invuln > 0 || this.mode !== "play") return
     // Under stress the diver stays in the swarm for as long as frames are timed.
     if (this.stressed) return
     const s = this.build.stats
-    const dmg = Math.max(1, amount - s.armor)
-    s.hp -= dmg
+    s.hp -= harm
     if (this.hurtCd <= 0) {
       this.hurtCd = 0.24
       this.audio.hurt()
@@ -1393,7 +1411,7 @@ export class Game {
         }
       }
     }
-    if (touch > 0) this.hurt(touch * dt)
+    if (touch > 0) this.hurt(touch, contactHarm(touch, dt, this.build.stats.armor))
   }
 
   /* ------------------------------------------------------------------ gems */
@@ -2414,6 +2432,8 @@ export class Game {
     this.held = on
     this.root.classList.toggle("hz-held", on)
     cancelAnimationFrame(this.raf)
+    // A finger or a key let go while the host's sheet was up is never heard.
+    if (on) this.input.release()
     if (!on) {
       this.lastT = performance.now()
       this.acc = 0
@@ -2496,9 +2516,11 @@ export class Game {
   }
 
   private async askRevive(): Promise<void> {
-    if (!this.play || this.mode !== "over" || !this.roundOpen || this.revives > 0) return
+    if (!this.play || this.mode !== "over" || !this.roundOpen || this.revives > 0 || this.asking) return
     this.ui.holdRevive()
+    this.asking = true
     const result = await this.play.offer("revive")
+    this.asking = false
     // Time ran out while the problem was up: the run is counted, nothing more to say.
     if (!this.roundOpen || this.play.over) return
     this.report({ name: "seal", kind: "revive", step: result.outcome })
@@ -2758,6 +2780,7 @@ export class Game {
    */
   private startFinale(): void {
     this.dropMoment()
+    this.levels.clear()
     if (this.mode === "over") {
       // Fallen, with the revive still on offer: count the run as it stood.
       const { news } = this.closeRun("fell")

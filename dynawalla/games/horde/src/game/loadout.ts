@@ -8,6 +8,8 @@
  * products, and choosing badly costs you the next thirty seconds.
  */
 
+import { MAX_ARMOR } from "./damage.ts"
+
 export type WeaponKey = "splinter" | "halo" | "arc" | "pulse" | "swarm" | "lance" | "spore"
 
 export type Weapon = {
@@ -37,6 +39,7 @@ export type Stats = {
   critMul: number
   regenPer10s: number
   xpPct: number
+  /** Per cent of all harm turned away, up to `MAX_ARMOR`. */
   armor: number
 }
 
@@ -409,10 +412,10 @@ export function rollCards(
     {
       weight: 11,
       make: () => ({
-        id: "p-armor", kind: "passive", title: "PLATING", tag: "−2 DAMAGE TAKEN",
-        before: `${s.armor}`, after: `${s.armor + 2}`,
-        head: `${s.armor + 2}`, sub: "ARMOUR", rarity: 1, hue: PASSIVE_HUE,
-        apply: () => { s.armor += 2 },
+        id: "p-armor", kind: "passive", title: "PLATING", tag: "−10% DAMAGE",
+        before: `${s.armor}%`, after: `${s.armor + 10}%`,
+        head: `${s.armor + 10}%`, sub: "ARMOUR", rarity: 1, hue: PASSIVE_HUE,
+        apply: () => { s.armor += 10 },
       }),
     },
     {
@@ -425,7 +428,8 @@ export function rollCards(
       }),
     },
   ]
-  offers.push(...passives)
+  // PLATING is not dealt once it can turn away no more.
+  offers.push(...(s.armor < MAX_ARMOR ? passives : passives.filter((o) => o.make().id !== "p-armor")))
 
   if (s.hp < s.maxHp * 0.7) {
     offers.push({
