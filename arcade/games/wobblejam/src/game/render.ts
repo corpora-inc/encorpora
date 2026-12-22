@@ -205,6 +205,7 @@ export class Renderer {
     items.sort((a, b) => a.depth - b.depth)
     for (const it of items) it.draw()
 
+    this.showThrough(g, scene)
     if (arena.spoon > 0) this.spoon(g, view, state, arena)
     crowd.air(view, scene.time, scene.calm)
     this.starBeam(g, scene)
@@ -547,6 +548,27 @@ export class Renderer {
     g.lineTo(px - s * 1.05, py)
     g.closePath()
     g.fill()
+  }
+
+  /** In a crowd, the child's critter shows faintly through whoever stands in front of it: it is never lost. */
+  private showThrough(g: CanvasRenderingContext2D, scene: Scene): void {
+    const { state, view } = scene
+    const me = scene.hasChild ? state.cs[scene.child] : undefined
+    if (!me || !inPlay(me)) return
+    const [mx, my] = project(view, me.x, me.y)
+    const r = me.r * view.scale
+    const hidden = state.cs.some((c) => {
+      if (c === me || !inPlay(c)) return false
+      const [px, py] = project(view, c.x, c.y)
+      const tall = (2.4 * c.r + c.stack.length * 0.12) * view.scale
+      return py > my && Math.abs(px - mx) < r + c.r * view.scale * 0.6 && py - tall < my - r * 0.4
+    })
+    if (!hidden) return
+    g.save()
+    g.globalAlpha = 0.5
+    const look = scene.looks[me.id] as Look
+    drawCritter(g, look, { ...restPose(scene.time), mood: me.dizzy > 0 ? "dizzy" : me.charge > 0 ? "fierce" : "happy", face: toAxes(view.turned, me.fx, me.fy)[0], charge: Math.min(1, me.charge / CHARGE_FULL) }, mx, my, r)
+    g.restore()
   }
 
   /** The child, out of Splash Out: afloat in a bubble, swelling as it draws breath. */

@@ -165,7 +165,9 @@ export function buildLineup(save: SaveData, choice: Choice, seed: number): Lineu
     for (const [i, r] of draw(Math.min(4, met.length), met).entries()) add(r, i + 1, rankOf(save, r))
   } else {
     // Until a first real win, a smaller field.
-    const n = Math.min(met.length, roll("full", 0.15) ? 7 : save.rounds <= 1 || early ? 2 : save.rounds === 2 ? 3 : save.rounds < 8 ? 4 : 5)
+    // Two rivals fewer for a child who keeps losing: a smaller field is a kinder one, and looks like any other.
+    const fewer = save.rounds >= 5 ? Math.round(Math.max(0, assist) * 2.4) : 0
+    const n = Math.min(met.length, roll("full", 0.15) ? 7 : save.rounds <= 1 || early ? 2 : save.rounds === 2 ? 3 : Math.max(2, (save.rounds < 8 ? 4 : 5) - fewer))
     for (const [i, r] of draw(n, met).entries()) add(r, i + 1, rankOf(save, r))
   }
 

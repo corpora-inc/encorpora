@@ -180,7 +180,7 @@ export class Round {
           if (big) {
             this.sound.rush()
             this.sound.quicken()
-            this.hooks.call("Gold rush!", "gold")
+            this.hooks.call(words.draw("rush"), "gold")
           }
           break
         case "end":
@@ -300,13 +300,13 @@ export class Round {
         case "stomp":
           this.fx.ring(e.x, e.y, 0.5, 18, "#ff6a5a", 0.4, 7)
           this.fx.burst("dust", e.x, e.y, 0.1, 18, ["#ffffff", "#e9d9c0"], 5, 0.8)
-          this.fx.word("STOMP!", e.x, e.y, 3.5, "#ff9a8a", true)
+          this.fx.word(words.draw("stomp"), e.x, e.y, 3.5, "#ff9a8a", true)
           if (!this.calm()) this.shake = Math.min(1, this.shake + 0.7)
           this.sound.stomp()
           break
         case "whomp":
           this.fx.burst("spark", e.x, e.y, 0.6, 6, ["#ffb03a", "#ffffff"], 3, 2)
-          this.fx.word("WHOMP!", e.x, e.y, 2, "#ffd0a0")
+          this.fx.word(words.draw("whomp"), e.x, e.y, 2, "#ffd0a0")
           this.sound.whomp()
           break
         case "thud":
@@ -314,7 +314,7 @@ export class Round {
           break
         case "gust":
           this.sound.gust(e.phase)
-          if (e.phase === 1 && big) this.hooks.call("Wind!")
+          if (e.phase === 1 && big) this.hooks.call(words.draw("wind"))
           break
         case "flip":
           this.sound.flip()
@@ -329,7 +329,7 @@ export class Round {
         case "soon":
           if (big) {
             this.sound.soon(e.kind)
-            this.hooks.call(e.kind === "rain" ? "Jelly rain!" : e.kind === "star" ? "Big gold jelly!" : "Squeeze!", e.kind === "star" ? "gold" : "good")
+            this.hooks.call(words.draw(e.kind), e.kind === "star" ? "gold" : "good")
           }
           break
         case "happen":
@@ -351,7 +351,7 @@ export class Round {
         case "block":
           this.fx.burst("spark", e.x, e.y, 1, 12, ["#bfe9ff", "#ffffff"], 4, 3)
           this.fx.pow(e.x, e.y, 1.6, 0.8, "#bfe9ff", 0.4)
-          this.fx.word("CLANG!", e.x, e.y, 2, "#bfe9ff", true)
+          this.fx.word(words.draw("clang"), e.x, e.y, 2, "#bfe9ff", true)
           this.renderer.cheer(e.x, e.y, 0.8)
           if (e.a === me || this.onScreen(e.x, e.y)) this.hold = Math.max(this.hold, 0.08)
           this.sound.clang()
