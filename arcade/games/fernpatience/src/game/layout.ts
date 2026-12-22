@@ -186,8 +186,10 @@ export function columnOffsets(l: Layout, count: number, down: number): number[] 
   const under = Math.min(down, Math.max(0, count - 1))
   const open = Math.max(0, count - 1 - under)
   let a = Math.max(4, l.w * 0.1)
-  // Airy while there is room, down to the bare strip when there is not.
-  let b = l.strip * 1.3
+  // A tall table spreads its open cards, so each is a larger place to press: as far
+  // as a common long column (six hidden, nine open) still fits. Then down to the
+  // bare strip when there is no room.
+  let b = Math.max(l.strip * 1.3, Math.min(l.strip * 1.9, (room - 6 * a) / 8))
   const needs = () => under * a + open * b
   if (needs() > room) b = Math.max(l.strip, open > 0 ? (room - under * a) / open : b)
   if (needs() > room) a = Math.max(2.5, under > 0 ? (room - open * b) / under : a)

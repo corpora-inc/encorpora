@@ -1052,7 +1052,10 @@ export class TableView {
     const b = this.rectOf(to)
     if (!cards || !b) return
     const first = this.cards[cards[0] as number] as Card
-    const top = to < WASTE && (s.cols[to] as number[]).length > 0 ? l.strip * 1.1 : 0
+    // The ghost lands just where the cards would.
+    const lands = to < WASTE && (s.cols[to] as number[]).length > 0
+    const top = lands ? (columnOffsets(l, (s.cols[to] as number[]).length + n, s.down[to] as number)[(s.cols[to] as number[]).length] as number) - (b.y - (l.cols[to] as { y: number }).y) : 0
+    const each = cards.map((id) => (this.cards[id] as Card).ty - first.ty)
     this.ring(g, { x: first.tx, y: first.ty, w: l.w, h: (this.cards[cards[cards.length - 1] as number] as Card).ty - first.ty + l.h }, 0.3 + glow * 0.7)
     this.ring(g, b, 0.2 + 0.6 * glow)
     if (this.calm) return
@@ -1064,7 +1067,7 @@ export class TableView {
     g.globalAlpha = 0.86 * Math.min(1, q * 8) * Math.min(1, (1 - q) * 6)
     for (const [i, id] of cards.entries()) {
       const sprite = this.deck.face(suitOf(s.v, id), id % 13)
-      g.drawImage(sprite, x - this.deck.pad, y - this.deck.pad + i * l.strip, sprite.width / this.dpr, sprite.height / this.dpr)
+      g.drawImage(sprite, x - this.deck.pad, y - this.deck.pad + (each[i] as number), sprite.width / this.dpr, sprite.height / this.dpr)
     }
     // Burr's paw shows the way.
     g.translate(x + l.w * 0.66, y + l.h * 0.62)

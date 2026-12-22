@@ -121,6 +121,38 @@ try {
     await hand.page.context().close()
   }
 
+  // A careless hand: takes a card anywhere on it and lets go anywhere over its place, a third of a card off, high or low.
+  {
+    const hand = await open(320, 568, true)
+    await hand.game().evaluate(`fernpatienceTest.deal({ variant: "classic", mood: "gentle", seed: ${pools.classic.gentle[2]} })`)
+    const width = await hand.game().evaluate<number>("fernpatienceTest.spots()[0].w")
+    let made = 0
+    let missed = 0
+    let roll = 7
+    const off = (reach: number) => {
+      roll = (roll * 16807) % 2147483647
+      return ((roll / 2147483647) * 2 - 1) * reach
+    }
+    for (let i = 0; i < 260 && missed < 6; i++) {
+      const before = await hand.seen()
+      if (!before || before.won || before.screen !== "play") break
+      if (await hand.game().evaluate<boolean>("document.querySelector('.finish:not([hidden])') !== null")) break
+      const a = await hand.ready()
+      if (a.move < 0) {
+        await hand.down({ x: a.from.x + off(width * 0.4), y: a.from.y + off(width * 0.4) })
+        await hand.up()
+      } else await drag(hand, { from: { x: a.from.x + off(width * 0.35), y: a.from.y + off(6) }, to: { x: a.to.x + off(width * 0.35), y: a.to.y + off(width * 0.35) } }, 3 + (i % 6))
+      const after = await hand.seen()
+      if (after && after.moves === before.moves + 1 && after.last === a.move) made++
+      else {
+        missed++
+        console.log(`        careless move ${a.move}: made ${after?.last}, ${after?.moves} moves (${before.moves} before)`)
+      }
+    }
+    say(missed === 0 && made > 20, `320x568 careless finger: ${made} moves by hand, ${missed} missed`)
+    await hand.page.context().close()
+  }
+
   // The things hands do.
   const hand = await open(390, 844, true)
   await hand.game().evaluate(`fernpatienceTest.deal({ variant: "classic", mood: "gentle", seed: 116 })`)

@@ -75,3 +75,11 @@ test("the finish button and the top of the play stay in thumb's reach", () => {
   for (const b of l.buttons) assert.ok(b.w >= 44 && b.h >= 44 && b.y > 844 * 0.8)
   assert.ok(l.finish.y > 844 * 0.6)
 })
+
+test("a phone upright spreads its cards: every open card of a common column is a place a thumb can press", () => {
+  for (const [W, H, inset, least] of [[390, 844, { top: 47, right: 0, bottom: 34, left: 0 }, 38], [320, 568, { ...none, top: 20 }, 26]] as const) {
+    const l = layoutFor(W, H, inset, variant("classic"))
+    const off = columnOffsets(l, 9, 3)
+    for (let i = 4; i < 9; i++) assert.ok((off[i] as number) - (off[i - 1] as number) >= least, `${W}x${H}: ${((off[i] as number) - (off[i - 1] as number)).toFixed(1)} px`)
+  }
+})

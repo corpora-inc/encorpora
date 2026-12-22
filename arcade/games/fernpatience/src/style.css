@@ -1004,7 +1004,7 @@ button:disabled {
     column-gap: 24px;
   }
   .logo {
-    font-size: min(8.4vw, 21vh, 104px);
+    font-size: min(7.5vw, 21vh, 104px);
     grid-column: 1;
     align-self: end;
   }
@@ -1208,5 +1208,34 @@ button:disabled {
   }
   .mood-line {
     font-size: 16px;
+  }
+}
+
+/* A tablet upright: two wide columns, so the pictures grow and a price has its own corner. */
+@media (min-width: 700px) and (max-aspect-ratio: 1/1) {
+  .find-art,
+  .swatch-art {
+    --s: clamp(80px, 13.5vh, 170px);
+  }
+  .few .swatch-art {
+    --s: clamp(90px, 18vh, 230px);
+  }
+  .swatch.priced .swatch-art {
+    margin-right: 0;
+  }
+}
+@media (min-width: 700px) and (min-height: 600px) {
+  .swatch .meter-text {
+    font-size: 14px;
+    line-height: 22px;
+  }
+  .swatch .meter {
+    height: 22px;
+  }
+  .swatch .price {
+    height: 30px;
+    font-size: 16px;
+    top: 10px;
+    right: 10px;
   }
 }
