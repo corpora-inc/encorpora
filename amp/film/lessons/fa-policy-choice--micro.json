@@ -1,0 +1,1325 @@
+{
+  "id": "fa-policy-choice--micro",
+  "title": "When does the better coverage pay off?",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -40,
+          -120,
+          880,
+          860
+        ],
+        "points": {
+          "T0": [
+            0,
+            850
+          ],
+          "LB": [
+            0,
+            520
+          ],
+          "LP": [
+            0,
+            310
+          ],
+          "be1": [
+            0,
+            430
+          ],
+          "be2": [
+            0,
+            430
+          ],
+          "be3": [
+            0,
+            520
+          ],
+          "be4": [
+            0,
+            520
+          ],
+          "pe1": [
+            0,
+            220
+          ],
+          "pe2": [
+            70,
+            220
+          ],
+          "pe3": [
+            70,
+            310
+          ],
+          "pe4": [
+            0,
+            310
+          ],
+          "pr1": [
+            70,
+            220
+          ],
+          "pr2": [
+            70,
+            220
+          ],
+          "pr3": [
+            70,
+            310
+          ],
+          "pr4": [
+            70,
+            310
+          ],
+          "pcA": [
+            470,
+            205
+          ],
+          "pcB": [
+            470,
+            325
+          ],
+          "bcA": [
+            750,
+            415
+          ],
+          "bcB": [
+            750,
+            535
+          ],
+          "PEND": [
+            470,
+            265
+          ],
+          "GAPL": [
+            400,
+            475
+          ],
+          "tieA": [
+            470,
+            0
+          ],
+          "tieB": [
+            470,
+            560
+          ],
+          "ov1": [
+            470,
+            430
+          ],
+          "ov2": [
+            750,
+            430
+          ],
+          "ov3": [
+            750,
+            520
+          ],
+          "ov4": [
+            470,
+            520
+          ],
+          "d0": [
+            0,
+            220
+          ],
+          "d70": [
+            70,
+            220
+          ],
+          "d470": [
+            470,
+            220
+          ],
+          "CAP": [
+            850,
+            30
+          ]
+        },
+        "parts": [
+          {
+            "id": "t",
+            "table": true,
+            "at": "T0",
+            "corner": "Policy",
+            "head": [
+              "Premium",
+              "Deductible"
+            ],
+            "rows": [
+              {
+                "label": "Basic",
+                "cells": [
+                  "$740$",
+                  "$750$"
+                ]
+              },
+              {
+                "label": "Plus",
+                "cells": [
+                  "$810$",
+                  "$400$"
+                ]
+              }
+            ],
+            "cell": [
+              300,
+              76
+            ],
+            "labelW": 250,
+            "size": "m"
+          },
+          {
+            "id": "ax",
+            "axes": true,
+            "y": false,
+            "xrange": [
+              0,
+              850
+            ],
+            "step": 50,
+            "every": 100,
+            "size": "m"
+          },
+          {
+            "id": "nameB",
+            "label": "\\text{Basic}",
+            "at": "LB",
+            "dir": "ne",
+            "size": "m"
+          },
+          {
+            "id": "nameP",
+            "label": "\\text{Plus}",
+            "at": "LP",
+            "dir": "ne",
+            "size": "m"
+          },
+          {
+            "id": "extra",
+            "poly": [
+              "pe1",
+              "pe2",
+              "pe3",
+              "pe4"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "solid": true
+          },
+          {
+            "id": "plusR",
+            "poly": [
+              "pr1",
+              "pr2",
+              "pr3",
+              "pr4"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "solid": true
+          },
+          {
+            "id": "basicR",
+            "poly": [
+              "be1",
+              "be2",
+              "be3",
+              "be4"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "solid": true
+          },
+          {
+            "id": "dExtra",
+            "dim": [
+              "d0",
+              "d70"
+            ],
+            "side": "s",
+            "tex": "\\$70",
+            "ink": "gold"
+          },
+          {
+            "id": "dPlus",
+            "dim": [
+              "d70",
+              "d470"
+            ],
+            "side": "s",
+            "tex": "\\$400",
+            "ink": "blue"
+          },
+          {
+            "id": "plusCap",
+            "seg": [
+              "pcA",
+              "pcB"
+            ],
+            "ink": "warm",
+            "w": 5
+          },
+          {
+            "id": "plusEnd",
+            "label": "70+400=470",
+            "at": "PEND",
+            "dir": "e",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "gap",
+            "label": "\\text{needs \\$70 more}",
+            "at": "GAPL",
+            "dir": "e",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "tie",
+            "seg": [
+              "tieA",
+              "tieB"
+            ],
+            "ink": "accent",
+            "w": 4,
+            "dash": true
+          },
+          {
+            "id": "basicCap",
+            "seg": [
+              "bcA",
+              "bcB"
+            ],
+            "ink": "warm",
+            "w": 5
+          },
+          {
+            "id": "over",
+            "poly": [
+              "ov1",
+              "ov2",
+              "ov3",
+              "ov4"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "sheer": true
+          },
+          {
+            "id": "dOver",
+            "dim": [
+              "ov1",
+              "ov2"
+            ],
+            "side": "s",
+            "tex": "\\$280",
+            "ink": "accent"
+          },
+          {
+            "id": "cap",
+            "label": "\\text{paid beyond }\\$740",
+            "at": "CAP",
+            "dir": "nw",
+            "size": "s",
+            "ink": "muted"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Two car insurance policies. Basic: seven hundred forty a year, seven hundred fifty dollar deductible. Plus: eight hundred ten, four hundred dollar deductible. At what damage do the yearly costs tie?",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "problem",
+              "text": "Each policy pays all damage above its deductible on one covered repair. At what damage amount do the owners' total yearly costs tie?"
+            },
+            {
+              "do": "show",
+              "target": "t.row.0"
+            },
+            {
+              "do": "show",
+              "target": "t.row.1",
+              "at": "Basic"
+            },
+            {
+              "do": "highlight",
+              "target": "t.cell.1.1",
+              "at": "seven",
+              "until": "fifty"
+            },
+            {
+              "do": "highlight",
+              "target": "t.cell.1.2",
+              "at": "fifty",
+              "until": "Plus"
+            },
+            {
+              "do": "show",
+              "target": "t.row.2",
+              "at": "Plus"
+            },
+            {
+              "do": "highlight",
+              "target": "t.cell.2.1",
+              "at": "eight",
+              "until": "four"
+            },
+            {
+              "do": "highlight",
+              "target": "t.cell.2.2",
+              "at": "four",
+              "until": "At"
+            },
+            {
+              "do": "show",
+              "target": "ax",
+              "at": "damage"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The premium is the price of the policy for one year.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "highlight",
+              "target": "t.col.1",
+              "at": "premium"
+            },
+            {
+              "do": "term",
+              "word": "Premium",
+              "meaning": "the price of the policy for one year",
+              "at": "premium"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The owner pays the first dollars of a repair, up to the deductible. The company pays the rest.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "t.col.2",
+              "at": "deductible"
+            },
+            {
+              "do": "term",
+              "word": "Deductible",
+              "meaning": "the owner pays the first dollars of a repair, up to this amount",
+              "at": "first"
+            }
+          ],
+          "pause": 0.83
+        },
+        {
+          "speaker": "teacher",
+          "say": "A yearly total is premium plus the owner's share. With Plus, a nine hundred dollar repair costs the owner four hundred.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "At what damage do the yearly totals tie?"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{Total}=\\text{premium}+\\text{share}",
+              "fresh": true,
+              "at": "premium"
+            },
+            {
+              "do": "highlight",
+              "target": "t.cell.2.2",
+              "at": "Plus"
+            },
+            {
+              "do": "text",
+              "text": "Plus, repair $\\text{\\textdollar}900$: owner $\\text{\\textdollar}400$.",
+              "at": "nine"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Both owners pay at least Basic's seven hundred forty: set it aside. Each bar is what an owner pays beyond it. Plus costs seventy more, so its bar starts at seventy.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear",
+              "at": "set"
+            },
+            {
+              "do": "text",
+              "text": "Set aside the $\\text{\\textdollar}740$ both pay.",
+              "at": "set"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "t.cell.1.1",
+                "t.cell.2.1"
+              ],
+              "at": "seven",
+              "until": "Each"
+            },
+            {
+              "do": "show",
+              "target": [
+                "nameB",
+                "nameP",
+                "cap"
+              ],
+              "at": "bar"
+            },
+            {
+              "do": "write",
+              "tex": "810-740=70",
+              "at": "Plus"
+            },
+            {
+              "do": "draw",
+              "target": "extra",
+              "at": "seventy"
+            },
+            {
+              "do": "show",
+              "target": "dExtra",
+              "at": "starts"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now let the damage grow. Under both deductibles, each owner pays every dollar: the bars grow together.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "plusR",
+                "basicR"
+              ],
+              "at": "grow"
+            },
+            {
+              "do": "move",
+              "points": {
+                "pr2": [
+                  320,
+                  220
+                ],
+                "pr3": [
+                  320,
+                  310
+                ],
+                "be2": [
+                  250,
+                  430
+                ],
+                "be3": [
+                  250,
+                  520
+                ]
+              },
+              "at": "grow",
+              "dur": 3.4
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "plusR",
+                "basicR"
+              ],
+              "at": "together"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "At four hundred dollars of damage, Plus reaches its deductible. Its bar stops at seventy plus four hundred: four hundred seventy.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "move",
+              "points": {
+                "pr2": [
+                  470,
+                  220
+                ],
+                "pr3": [
+                  470,
+                  310
+                ],
+                "be2": [
+                  400,
+                  430
+                ],
+                "be3": [
+                  400,
+                  520
+                ]
+              },
+              "at": "At",
+              "dur": 2.4
+            },
+            {
+              "do": "highlight",
+              "target": "t.cell.2.2",
+              "at": "deductible",
+              "until": "stops"
+            },
+            {
+              "do": "show",
+              "target": "plusCap",
+              "at": "stops"
+            },
+            {
+              "do": "show",
+              "target": "dPlus",
+              "at": "plus",
+              "nth": 2
+            },
+            {
+              "do": "write",
+              "tex": "70+400=470",
+              "at": "plus",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "plusEnd",
+              "at": "seventy",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Basic's bar is the damage: four hundred, still growing. It needs seventy more to catch up.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "show",
+              "target": "gap",
+              "at": "seventy"
+            },
+            {
+              "do": "highlight",
+              "target": "basicR",
+              "at": "bar",
+              "until": "It"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "At four hundred seventy dollars of damage, the ends line up: both owners pay the same. That is the tie.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "hide",
+              "target": "gap",
+              "at": "At"
+            },
+            {
+              "do": "move",
+              "points": {
+                "be2": [
+                  470,
+                  430
+                ],
+                "be3": [
+                  470,
+                  520
+                ]
+              },
+              "at": "At",
+              "dur": 1.8
+            },
+            {
+              "do": "draw",
+              "target": "tie",
+              "at": "line"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{Tie at } \\$470 \\text{ of damage}",
+              "at": "tie"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The easy way, with *d* dollars of damage: seven hundred forty plus *d* equals eight hundred ten plus four hundred, twelve hundred ten. So *d* is four hundred seventy.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear",
+              "at": "seven"
+            },
+            {
+              "do": "write",
+              "tex": "740+d=810+400",
+              "fresh": true,
+              "at": "seven"
+            },
+            {
+              "do": "highlight",
+              "target": "basicR",
+              "at": "seven",
+              "until": "equals"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "extra",
+                "plusR"
+              ],
+              "at": "eight",
+              "until": "twelve"
+            },
+            {
+              "do": "write",
+              "tex": "740+d=1210",
+              "at": "twelve"
+            },
+            {
+              "do": "write",
+              "tex": "d=470",
+              "note": "-740",
+              "at": "So"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Below four hundred seventy, Basic costs less; above it, Plus does. Basic's bar grows to its seven hundred fifty deductible and stops too.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Below $\\text{\\textdollar}470$: Basic costs less.",
+              "at": "Below"
+            },
+            {
+              "do": "text",
+              "text": "Above $\\text{\\textdollar}470$: Plus costs less.",
+              "at": "above"
+            },
+            {
+              "do": "move",
+              "points": {
+                "be2": [
+                  750,
+                  430
+                ],
+                "be3": [
+                  750,
+                  520
+                ]
+              },
+              "at": "grows",
+              "dur": 2.6
+            },
+            {
+              "do": "highlight",
+              "target": "t.cell.1.2",
+              "at": "deductible",
+              "until": "stops"
+            },
+            {
+              "do": "show",
+              "target": "basicCap",
+              "at": "stops"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Basic sticks out two hundred eighty. Both bars have stopped, so on any repair of seven hundred fifty dollars or more, Plus saves two hundred eighty.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "hide",
+              "target": "plusEnd",
+              "at": "sticks"
+            },
+            {
+              "do": "draw",
+              "target": "over",
+              "at": "sticks"
+            },
+            {
+              "do": "show",
+              "target": "dOver",
+              "at": "sticks"
+            },
+            {
+              "do": "write",
+              "tex": "750-470=280",
+              "fresh": true,
+              "at": "two"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "plusCap",
+                "basicCap"
+              ],
+              "at": "Both",
+              "until": "saves"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{Damage} \\ge \\$750:\\ \\text{Plus saves } \\$280",
+              "at": "saves"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -24,
+          -72,
+          528,
+          516
+        ],
+        "points": {
+          "T0": [
+            0,
+            510
+          ],
+          "LB": [
+            0,
+            310
+          ],
+          "LP": [
+            0,
+            194
+          ],
+          "be1": [
+            0,
+            256
+          ],
+          "be2": [
+            0,
+            256
+          ],
+          "be3": [
+            0,
+            310
+          ],
+          "be4": [
+            0,
+            310
+          ],
+          "pe1": [
+            0,
+            140
+          ],
+          "pe2": [
+            60,
+            140
+          ],
+          "pe3": [
+            60,
+            194
+          ],
+          "pe4": [
+            0,
+            194
+          ],
+          "pr1": [
+            60,
+            140
+          ],
+          "pr2": [
+            60,
+            140
+          ],
+          "pr3": [
+            60,
+            194
+          ],
+          "pr4": [
+            60,
+            194
+          ],
+          "pcA": [
+            260,
+            131
+          ],
+          "pcB": [
+            260,
+            203
+          ],
+          "bcA": [
+            450,
+            247
+          ],
+          "bcB": [
+            450,
+            319
+          ],
+          "ov1": [
+            260,
+            256
+          ],
+          "ov2": [
+            450,
+            256
+          ],
+          "ov3": [
+            450,
+            310
+          ],
+          "ov4": [
+            260,
+            310
+          ],
+          "d0": [
+            0,
+            140
+          ],
+          "d60": [
+            60,
+            140
+          ],
+          "d260": [
+            260,
+            140
+          ],
+          "CAP": [
+            500,
+            18
+          ]
+        },
+        "parts": [
+          {
+            "id": "t",
+            "table": true,
+            "at": "T0",
+            "corner": "Policy",
+            "head": [
+              "Premium",
+              "Deductible"
+            ],
+            "rows": [
+              {
+                "label": "Basic",
+                "cells": [
+                  "$600$",
+                  "$450$"
+                ]
+              },
+              {
+                "label": "Plus",
+                "cells": [
+                  "$660$",
+                  "$200$"
+                ]
+              }
+            ],
+            "cell": [
+              180,
+              41
+            ],
+            "labelW": 150,
+            "size": "m"
+          },
+          {
+            "id": "ax",
+            "axes": true,
+            "y": false,
+            "xrange": [
+              0,
+              500
+            ],
+            "step": 50,
+            "every": 100,
+            "size": "m"
+          },
+          {
+            "id": "nameB",
+            "label": "\\text{Basic}",
+            "at": "LB",
+            "dir": "ne",
+            "size": "m"
+          },
+          {
+            "id": "nameP",
+            "label": "\\text{Plus}",
+            "at": "LP",
+            "dir": "ne",
+            "size": "m"
+          },
+          {
+            "id": "extra",
+            "poly": [
+              "pe1",
+              "pe2",
+              "pe3",
+              "pe4"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "solid": true
+          },
+          {
+            "id": "plusR",
+            "poly": [
+              "pr1",
+              "pr2",
+              "pr3",
+              "pr4"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "solid": true
+          },
+          {
+            "id": "basicR",
+            "poly": [
+              "be1",
+              "be2",
+              "be3",
+              "be4"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "solid": true
+          },
+          {
+            "id": "dExtra",
+            "dim": [
+              "d0",
+              "d60"
+            ],
+            "side": "s",
+            "tex": "\\$60",
+            "ink": "gold"
+          },
+          {
+            "id": "dPlus",
+            "dim": [
+              "d60",
+              "d260"
+            ],
+            "side": "s",
+            "tex": "\\$200",
+            "ink": "blue"
+          },
+          {
+            "id": "plusCap",
+            "seg": [
+              "pcA",
+              "pcB"
+            ],
+            "ink": "warm",
+            "w": 5
+          },
+          {
+            "id": "basicCap",
+            "seg": [
+              "bcA",
+              "bcB"
+            ],
+            "ink": "warm",
+            "w": 5
+          },
+          {
+            "id": "over",
+            "poly": [
+              "ov1",
+              "ov2",
+              "ov3",
+              "ov4"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "sheer": true
+          },
+          {
+            "id": "dOver",
+            "dim": [
+              "ov1",
+              "ov2"
+            ],
+            "side": "s",
+            "tex": "\\$190",
+            "ink": "accent"
+          },
+          {
+            "id": "cap",
+            "label": "\\text{paid beyond }\\$600",
+            "at": "CAP",
+            "dir": "nw",
+            "size": "s",
+            "ink": "muted"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "New numbers. Basic: six hundred a year, four hundred fifty dollar deductible. Plus: six hundred sixty, two hundred dollar deductible. On two thousand seven hundred fifty dollars of damage, how much does Plus save?",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "Basic: 600 dollars a year, deductible 450 dollars. Plus: 660 dollars a year, deductible 200 dollars. On 2750 dollars of damage, how much does Plus save for the year?"
+            },
+            {
+              "do": "show",
+              "target": "t.row.0"
+            },
+            {
+              "do": "show",
+              "target": [
+                "t.row.1",
+                "nameB"
+              ],
+              "at": "Basic"
+            },
+            {
+              "do": "show",
+              "target": [
+                "t.row.2",
+                "nameP"
+              ],
+              "at": "Plus"
+            },
+            {
+              "do": "show",
+              "target": [
+                "ax",
+                "cap"
+              ],
+              "at": "damage"
+            },
+            {
+              "do": "highlight",
+              "target": "t.cell.1.1",
+              "at": "Basic",
+              "until": "four"
+            },
+            {
+              "do": "highlight",
+              "target": "t.cell.1.2",
+              "at": "four",
+              "until": "Plus"
+            },
+            {
+              "do": "highlight",
+              "target": "t.cell.2.1",
+              "at": "Plus",
+              "until": "two"
+            },
+            {
+              "do": "highlight",
+              "target": "t.cell.2.2",
+              "at": "two",
+              "until": "damage"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Plus costs sixty more. The damage is past both deductibles, so both bars stop.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "write",
+              "tex": "660-600=60",
+              "at": "sixty"
+            },
+            {
+              "do": "draw",
+              "target": "extra",
+              "at": "sixty"
+            },
+            {
+              "do": "show",
+              "target": "dExtra",
+              "at": "more"
+            },
+            {
+              "do": "show",
+              "target": [
+                "plusR",
+                "basicR"
+              ],
+              "at": "both",
+              "nth": 2
+            },
+            {
+              "do": "move",
+              "points": {
+                "pr2": [
+                  260,
+                  140
+                ],
+                "pr3": [
+                  260,
+                  194
+                ],
+                "be2": [
+                  450,
+                  256
+                ],
+                "be3": [
+                  450,
+                  310
+                ]
+              },
+              "at": "both",
+              "nth": 2,
+              "dur": 2.2
+            },
+            {
+              "do": "show",
+              "target": [
+                "plusCap",
+                "basicCap"
+              ],
+              "at": "stop"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Plus is sixty plus two hundred: two hundred sixty. Basic is four hundred fifty.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "show",
+              "target": "dPlus",
+              "at": "two"
+            },
+            {
+              "do": "write",
+              "tex": "60+200=260",
+              "at": "sixty",
+              "nth": 2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "extra",
+                "plusR"
+              ],
+              "at": "Plus",
+              "until": "Basic"
+            },
+            {
+              "do": "highlight",
+              "target": "basicR",
+              "at": "Basic"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Basic sticks out four hundred fifty minus two hundred sixty: Plus saves one hundred ninety dollars. The twenty seven fifty only told us both bars stopped.",
+          "pause": 2.4,
+          "do": [
+            {
+              "do": "draw",
+              "target": "over",
+              "at": "sticks"
+            },
+            {
+              "do": "show",
+              "target": "dOver",
+              "at": "sticks"
+            },
+            {
+              "do": "clear",
+              "at": "minus"
+            },
+            {
+              "do": "write",
+              "tex": "450-260=190",
+              "fresh": true,
+              "at": "minus"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{Plus saves } \\$190",
+              "at": "saves"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "plusCap",
+                "basicCap"
+              ],
+              "at": "twenty"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The tie: low deductible plus extra price, if it is under the high deductible. Below it, the cheaper policy costs less. Past both deductibles, the saving is what sticks out.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Tie: low deductible $+$ extra price",
+              "at": "tie"
+            },
+            {
+              "do": "text",
+              "text": "Below the tie: the cheaper policy.",
+              "at": "Below"
+            },
+            {
+              "do": "text",
+              "text": "Saving: what sticks out.",
+              "at": "Past"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "extra",
+                "plusR"
+              ],
+              "at": "low",
+              "until": "Below"
+            },
+            {
+              "do": "highlight",
+              "target": "over",
+              "at": "sticks"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
