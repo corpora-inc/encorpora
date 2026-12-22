@@ -128,6 +128,38 @@ test("a damaged match is refused, not played on", () => {
   for (const moves of [[4, 4], [77], [0, 3, 1, 4, 2, 5]]) assert.equal(Match.from(THREE, idler(), { seed: 1, side: 0, ease: 0, moves, undone: 0, hints: 0 }), null, String(moves))
 })
 
+/** Three in a row on a board with a stone on it, and either side may begin. */
+const STONE: Record<string, number> = { mill: 4, pond: 0 }
+const VARIED: typeof THREE = {
+  ...THREE,
+  start: (seed, about) => {
+    const s = THREE.start(seed)
+    return { ...s, turn: about?.begins ?? 0, cells: s.cells.map((c, i) => (i === STONE[about?.board ?? ""] ? 1 : c)) }
+  },
+}
+test("who began and on which board are in the save, and it goes on there", () => {
+  const match = new Match(VARIED, null, { seed: 3, side: 0, begins: 1, board: "mill" })
+  assert.equal(match.play(4), false)
+  match.play(8)
+  const kept = readMatch<number>(JSON.parse(JSON.stringify(match.data())), 400, ["mill", "pond"])
+  assert.deepEqual(kept, { seed: 3, side: 0, ease: 0, begins: 1, board: "mill", moves: [8], undone: 0, hints: 0 })
+  const again = Match.from(VARIED, null, kept as MatchData<number>) as Match<Board, number>
+  assert.deepEqual(again.state, match.state)
+  assert.deepEqual(again.about, { begins: 1, board: "mill" })
+  again.undo()
+  assert.equal(again.state.turn, 1)
+  assert.equal(readMatch({ ...kept, board: "moon" }, 400, ["mill", "pond"]), null, "a board there is none of")
+  assert.equal(readMatch({ ...kept, board: undefined }, 400, ["mill"]), null)
+  assert.deepEqual(readMatch({ ...kept, begins: 7, board: 9 }), { seed: 3, side: 0, ease: 0, moves: [8], undone: 0, hints: 0 })
+})
+test("a match of one board says nothing of it, and every position of it can be told afterwards", () => {
+  const match = fresh(null)
+  for (const m of [0, 4, 8]) match.play(m)
+  assert.deepEqual(Object.keys(match.data()).sort(), ["ease", "hints", "moves", "seed", "side", "undone"])
+  assert.equal(match.history.length, 4)
+  assert.deepEqual([match.history[0], match.history.at(-1)], [THREE.start(7), match.state])
+})
+
 test("two children at one screen take turns, and take back one move at a time", () => {
   const match = fresh(null)
   assert.ok(match.play(0) && match.play(1) && match.play(2))

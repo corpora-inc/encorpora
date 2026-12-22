@@ -25,8 +25,8 @@ export const otherSide = (side: Side): Side => (side === 0 ? 1 : 0)
  * is a number or a short text, so a match is kept as the list of its moves.
  */
 export type TurnRules<S, M extends number | string> = {
-  /** The same seed, the same start: chance goes here and nowhere else. */
-  readonly start: (seed: number) => S
+  /** The same seed, the same start: chance goes here and nowhere else. `about`: who begins, and which board, as the match was begun with. */
+  readonly start: (seed: number, about?: MatchAbout) => S
   readonly turn: (s: S) => Side
   /** Every move there is; none only when it is over. A side with nothing to do passes: make that a move. */
   readonly moves: (s: S) => readonly M[]
@@ -52,8 +52,15 @@ export type Opponent<S, M> = {
   readonly mind: (s: S, about: { readonly rng: Rng; readonly ease: number }) => Thinker<M>
 }
 
+/** What a match is of, kept with it: rules made anew for each game would have to be kept beside it. */
+export type MatchAbout = {
+  /** Who begins, where it is not always the same side. */
+  readonly begins?: Side
+  /** Which board, garden or table: a short name of yours. */
+  readonly board?: string
+}
 /** A match in a save. */
-export type MatchData<M extends number | string> = {
+export type MatchData<M extends number | string> = MatchAbout & {
   readonly seed: number
   /** The child's side. */
   readonly side: Side
@@ -64,12 +71,13 @@ export type MatchData<M extends number | string> = {
   readonly hints: number
 }
 
-export type MatchStart = { readonly seed: number; readonly side: Side; readonly ease?: number }
+export type MatchStart = MatchAbout & { readonly seed: number; readonly side: Side; readonly ease?: number }
 
 export class Match<S, M extends number | string> {
   readonly seed: number
   readonly side: Side
   readonly ease: number
+  readonly about: MatchAbout
   /** Moves taken back, and hints given: for a game that marks a win won alone. */
   undone = 0
   hints = 0
@@ -90,7 +98,8 @@ export class Match<S, M extends number | string> {
     this.seed = start.seed >>> 0
     this.side = start.side
     this.ease = start.ease ?? 0
-    this.states = [rules.start(this.seed)]
+    this.about = aboutOf(start.begins, start.board)
+    this.states = [rules.start(this.seed, this.about)]
   }
 
   /** Pick a match up. `null`: these moves cannot be played (a damaged save, or rules that have changed). */
@@ -104,11 +113,15 @@ export class Match<S, M extends number | string> {
   /** Put it down. Keep it after every move; it is small. */
   data(): MatchData<M> {
     const { seed, side, ease, undone, hints } = this
-    return { seed, side, ease, moves: [...this.log], undone, hints }
+    return { seed, side, ease, ...this.about, moves: [...this.log], undone, hints }
   }
 
   get state(): S {
     return this.states.at(-1) as S
+  }
+  /** Every state so far, the start first: for what is told of a match when it is over. */
+  get history(): readonly S[] {
+    return this.states
   }
   get moves(): readonly M[] {
     return this.log
@@ -209,13 +222,16 @@ export class Match<S, M extends number | string> {
   }
 }
 
-/** A match from a save, or `null`. Whether its moves can be played `Match.from` says. */
-export function readMatch<M extends number | string>(v: unknown, most = 400): MatchData<M> | null {
+const aboutOf = (begins: unknown, board: unknown): MatchAbout => ({ ...(begins === 0 || begins === 1 ? { begins } : {}), ...(typeof board === "string" && board.length <= 40 ? { board } : {}) })
+
+/** A match from a save, or `null`. Whether its moves can be played `Match.from` says. `boards`: the ones there are; a match on any other is `null`. */
+export function readMatch<M extends number | string>(v: unknown, most = 400, boards: readonly string[] | null = null): MatchData<M> | null {
   const o = readObject(v)
   const moves = o?.["moves"]
   if (!o || !Array.isArray(moves) || moves.length > most) return null
   if (!moves.every((m) => (typeof m === "number" && Number.isFinite(m)) || (typeof m === "string" && m.length <= 24))) return null
-  return { seed: readInt(o["seed"], 0xffffffff), side: o["side"] === 1 ? 1 : 0, ease: readInt(o["ease"], EASE_MOST), moves: moves as M[], undone: readInt(o["undone"], 9999), hints: readInt(o["hints"], 9999) }
+  if (boards && !boards.includes(o["board"] as string)) return null
+  return { ...aboutOf(o["begins"], o["board"]), seed: readInt(o["seed"], 0xffffffff), side: o["side"] === 1 ? 1 : 0, ease: readInt(o["ease"], EASE_MOST), moves: moves as M[], undone: readInt(o["undone"], 9999), hints: readInt(o["hints"], 9999) }
 }
 
 // ─── An opponent who eases ───────────────────────────────────────────────────
