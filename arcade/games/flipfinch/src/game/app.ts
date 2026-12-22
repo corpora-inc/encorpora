@@ -301,16 +301,20 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     g.lineWidth = Math.max(2, s * 0.045)
     g.stroke()
     finch(-s * 0.58, s * 0.06, skipped.mine, 1, 0)
-    // Barred.
-    for (const [color, wide] of [[LINE, 0.15], ["#e2562b", 0.085]] as const) {
-      g.strokeStyle = color
-      g.lineWidth = s * wide
-      g.lineCap = "round"
-      for (const way of [-1, 1]) {
+    // Asleep behind two boards: this one waits.
+    for (const dy of [0.2, 0.46]) {
+      g.beginPath()
+      g.roundRect(x - s * 1.02, y + s * (dy - 0.07), s * 0.88, s * 0.15, s * 0.04)
+      g.fillStyle = "#b9743f"
+      g.fill()
+      g.strokeStyle = LINE
+      g.lineWidth = Math.max(1.5, s * 0.03)
+      g.stroke()
+      g.fillStyle = LINE
+      for (const dx of [-0.96, -0.24]) {
         g.beginPath()
-        g.moveTo(x - s * 0.92, y - way * s * 0.36)
-        g.lineTo(x - s * 0.24, y + way * s * 0.42)
-        g.stroke()
+        g.arc(x + s * dx, y + s * (dy + 0.005), s * 0.018, 0, 7)
+        g.fill()
       }
     }
     const hop = calm() ? 0 : Math.abs(Math.sin((1.9 - skipped.left) * 5))
@@ -694,7 +698,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     const feat = FEATS.findIndex((f) => f.id === id)
     const row = (art: HTMLElement, name: string, what: string) => h("div", { class: "news" }, art, h("span", {}, h("strong", { text: name }), h("em", { text: what })))
     if (kind === "bird") return row(rivalArt(id as RivalId, 44), rivalOf(id as RivalId).name, "a new bird to meet")
-    if (kind === "place") return row(mark("lattice", 34), gardenName(id as Parameters<typeof gardenName>[0]), "a new tower")
+    if (kind === "place") return row(plan(id as Parameters<typeof gardenName>[0], 38), gardenName(id as Parameters<typeof gardenName>[0]), "a new tower")
     if (kind === "feat") return row(featherArt(feat, 36), FEATS[feat]?.name ?? "", FEATS[feat]?.say ?? "")
     if (kind === "gold") return row(featherArt(feat, 36), FEATS[feat]?.name ?? "", "is gold now")
     return row(lookArt(kind as Shelf, id, 44), WARDROBE.find(kind as Shelf, id)?.name ?? "", "a new look")
@@ -741,6 +745,18 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     shell.moment("moment", (skip) => momentCard({ good, word: gift ? `${gift.name}!` : good ? "They sing for you!" : "The basket stays shut", art, secondsAdded, clock: () => mark("clock", 18), skip }), 1.7, () => showCard(true))
   }
 
+  /** A tower in small: its shape, its bricked-up places and its nests, for a child who does not read its name. */
+  const plan = (id: Parameters<typeof gardenName>[0], size: number) => icon(size, (c, s) => {
+    const { board } = deal(id, 1)
+    const d = s / Math.max(board.w, board.h)
+    c.translate((s - d * board.w) / 2, (s - d * board.h) / 2)
+    c.fillStyle = "#a9552c"
+    c.fillRect(0, 0, d * board.w, d * board.h)
+    for (const cell of board.perches) {
+      c.fillStyle = board.nest[cell] ? "#ffd24a" : "#fbe6c8"
+      c.fillRect((cell % board.w) * d + d * 0.12, Math.floor(cell / board.w) * d + d * 0.12, d * 0.76, d * 0.76)
+    }
+  }, "plan")
   /** What a win came to: an egg for winning, one for no help, one for winning by a quarter of the tower. */
   const eggs = (n: number, size: number) => h("span", { class: "eggs", label: `${n} of 3 eggs`, attrs: { role: "img" } }, ...[0, 1, 2].map((i) => icon(size, (c, s) => {
     c.beginPath()
@@ -768,7 +784,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
         shell,
         { cls: `stop${n > 0 ? " won" : ""}`, open, chosen: open && i === next, label: open ? `${said}${n > 0 ? `, won, ${n} of 3 eggs` : seam.isGoing(i) ? ", left half way" : ""}` : `${said}, locked`, on: () => start(i) },
         open ? rivalArt(of.rival, 58) : mark("lock", 26),
-        h("span", { class: "stop-name", text: gardenName(of.garden) }),
+        h("span", { class: "stop-name" }, wild ? null : plan(of.garden, 20), h("span", { text: gardenName(of.garden) })),
         n > 0 ? h("span", { class: "stop-mark" }, eggs(n, 15)) : seam.isGoing(i) ? h("span", { class: "stop-mark half" }, mark("again", 18, LINE)) : null,
       )
     })
@@ -850,12 +866,21 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       return
     }
     if (shell.name !== "play") return
+    // The picture of a passed turn is in front: a touch puts it away, and does nothing under it.
+    if (skipped && !flock.busy) {
+      if (act.kind === "press") skipped = null
+      return
+    }
     if (!hands.hand(act) && act.kind === "press") flock.hurry()
   })
   shell.keys({
     playing: () => shell.name === "play",
     play: (event, onButton) => {
       const { key } = event
+      if (skipped && !flock.busy && key !== "Escape") {
+        skipped = null
+        return true
+      }
       if (key === "h" || key === "H") askHint()
       else if (key === "u" || key === "U" || key === "Backspace") undo()
       else if (onButton && (key === " " || key === "Enter")) return false

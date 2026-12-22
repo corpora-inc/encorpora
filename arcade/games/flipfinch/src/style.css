@@ -502,7 +502,16 @@ body {
 .level .rival-art {
   --s: min(58cqh, 60cqw, 96px);
 }
+.plan {
+  display: block;
+  flex: none;
+  width: var(--s, var(--n));
+  height: var(--s, var(--n));
+}
 .stop-name {
+  display: flex;
+  align-items: center;
+  gap: 5px;
   font-size: 14px;
   line-height: 1.1;
   font-weight: 700;

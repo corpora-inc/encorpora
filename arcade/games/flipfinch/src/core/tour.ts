@@ -66,7 +66,7 @@ export const birdsMet = (won: Won): RivalId[] => RIVALS.map((r) => r.id).filter(
 export const gardensOpen = (won: Won): GardenId[] => GARDENS.map((g) => g.id).filter((id) => openStops(won).some((s) => s.garden === id))
 
 /** Gardens past the end of the tour, and how many wins out there open each: a new one every few visits, to the hundredth. */
-export const FAR: readonly { readonly garden: GardenId; readonly wins: number }[] = (["wheel", "sieve", "eggs", "steps", "pair", "wings", "crowd", "sun", "arrow", "market", "moon", "palace"] as const).map((garden, i) => ({ garden, wins: i * 6 }))
+export const FAR: readonly { readonly garden: GardenId; readonly wins: number }[] = (["wheel", "sieve", "eggs", "steps", "pair", "wings", "crowd", "sun", "arrow", "market", "moon", "palace"] as const).map((garden, i) => ({ garden, wins: i * 8 }))
 export const farOpen = (won: Won, wilds: number): GardenId[] => (stopsWon(won) < TOUR.length ? [] : FAR.filter((f) => wilds >= f.wins).map((f) => f.garden))
 
 /**

@@ -186,6 +186,28 @@ test("every garden is drawn and played to its card, and the card leads on", asyn
   assert.deepEqual(wrong, [])
 })
 
+test("when the child has nowhere to land it is shown, and the bird waits until it has been seen", async () => {
+  const { settle, frames, hook } = open()
+  await settle()
+  for (let i = 0; i < 60; i++) {
+    hook().start(i % 12)
+    const match = hook().match()
+    for (let k = 0; k < 900 && match.over === null; k++) {
+      if (match.mine) hook().move()
+      frames(0.1)
+      const s = match.state
+      if (!s.passed || s.turn === match.side) continue
+      const n = match.moves.length
+      frames(1.2)
+      assert.equal(match.moves.length, n)
+      frames(6)
+      assert.ok(match.moves.length > n)
+      return
+    }
+  }
+  assert.fail("nobody was passed over in sixty matches")
+})
+
 test("the menu, and every page from the title and back", async () => {
   const { page, settle, of } = open()
   await settle()
