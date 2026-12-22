@@ -122,6 +122,10 @@ type Dive = {
   clearT: number
   /** Seconds left of the hush as a guardian comes: the water slows, the diver hardly does. */
   hush: number
+  /** What the child had when it began: `keepDive` counts from here. */
+  readonly had: Progress
+  /** Lights this dive has already handed over. */
+  earned: number
 }
 
 type Drifter = { type: number; x: number; y: number; vx: number; vy: number; phase: number; size: number }
@@ -2702,7 +2706,7 @@ export class Game {
     return {
       stage, water, tides: new Tides(water.rule, stage.depth, this.rng), tough: toughness(stage.depth, stage.water), mercy: mercy(this.progress.deep),
       wish: makeWish(stage, deep.wishes, this.lastWish, this.rng), wished: false, cleared: false, guardAt: GUARD_AT, guards: 0,
-      lit: {}, gems: 0, cores: 0, burst: 0, bestBurst: 0, burstT: 0, unhurt: 0, bestUnhurt: 0, chimes: 0, clearT: 0, hush: 0,
+      lit: {}, gems: 0, cores: 0, burst: 0, bestBurst: 0, burstT: 0, unhurt: 0, bestUnhurt: 0, chimes: 0, clearT: 0, hush: 0, had: this.progress, earned: 0,
     }
   }
 
@@ -2776,6 +2780,7 @@ export class Game {
       this.ui.setWish(d.wish.says, have, d.wish.goal)
       if (have >= d.wish.goal) {
         d.wished = true
+        this.keepDive(false)
         this.audio.wish()
         this.ui.say("WISH GRANTED", "", "#ffe08a")
       }
@@ -2833,6 +2838,7 @@ export class Game {
     this.ui.say(first ? "THIS DEPTH IS CLEAR" : name, first ? `${name} ${this.words.say("home")}` : this.words.say("home"), "#ffd166")
     if (first) {
       d.clearT = 6
+      this.keepDive(false)
       this.audio.cleared()
     }
   }
@@ -3113,6 +3119,8 @@ export class Game {
         // A run may have ended before the save arrived: its numbers and the
         // save's are the same child's, so neither is dropped.
         this.progress = mergeProgress(this.progress, loaded)
+        // A dive begun before the save arrived counts from the save too.
+        if (this.dive && this.roundOpen) this.dive = { ...this.dive, had: mergeProgress(this.dive.had, loaded) }
         this.atTitle()
         this.showTitleInfo()
       })
@@ -3182,17 +3190,42 @@ export class Game {
     // time-up the host takes nothing more about play.
     this.report({ name: "run-ended", seconds: Math.round(this.runT), level: this.level, slain: this.kills, ending })
     this.play.endRound(this.kills)
+    this.lastWish = this.dive?.wish.kind ?? null
+    return { news: this.keepDive(true) }
+  }
+
+  /**
+   * Keep what this dive has brought so far. Always worked out from what the
+   * child had when it began, so it can be kept as often as something happens
+   * (a depth cleared, a wish, the fall, the end) and nothing counts twice: a
+   * child who closes the game on the fallen card loses nothing.
+   */
+  private keepDive(over: boolean): News[] {
+    const d = this.dive
     // A stress run is a measurement, not a child's run: it earns nothing.
-    if (this.stressed) return { news: [] }
-    const record = recordRun(this.progress, { slain: this.kills, seconds: this.runT, level: this.level })
-    const d = this.dive as Dive
-    const dived = recordDive(this.deep, {
+    if (!this.play || !d || this.stressed) return []
+    const had = d.had
+    const was = had.deep ?? freshDeep()
+    const record = recordRun(had, { slain: this.kills, seconds: this.runT, level: this.level })
+    const dived = recordDive(was, {
       water: d.stage.water, depth: d.stage.depth, seconds: this.runT, cleared: d.cleared, wish: d.wished, lit: d.lit,
     })
-    this.lastWish = d.wish.kind
-    // A water chosen on the map was for that dive: the next is offered anew.
-    this.water = null
-    this.progress = { ...record.progress, deep: dived.deep }
+    // Still swimming: whether this dive was short is not known yet.
+    const deep = over ? dived.deep : { ...dived.deep, short: d.cleared ? 0 : was.short, tries: d.cleared ? 0 : was.tries }
+    // Whatever was chosen on the shelf since the dive began stands. A light just earned is handed over once.
+    const now = this.deep
+    const start = record.earned.length > d.earned ? record.progress.start : this.progress.start
+    d.earned = record.earned.length
+    this.progress = { ...record.progress, start, deep: { ...deep, diver: now.diver, trail: now.trail, picks: now.picks } }
+    this.store()
+    const news: News[] = [...dived.news]
+    for (const name of record.earned) news.unshift({ kind: "depth", id: name, says: `${name} DIVES WITH YOU NOW` })
+    if (record.newBest) news.push({ kind: "depth", id: "best", says: "YOUR BRIGHTEST DIVE" })
+    return news
+  }
+
+  private store(): void {
+    if (!this.play) return
     this.play.progress
       .store(this.progress)
       .then((kept) => {
@@ -3201,10 +3234,6 @@ export class Game {
         this.showTitleInfo()
       })
       .catch((err: unknown) => console.error("[horde] the save was not kept", err))
-    const news: News[] = [...dived.news]
-    for (const name of record.earned) news.unshift({ kind: "depth", id: name, says: `${name} DIVES WITH YOU NOW` })
-    if (record.newBest) news.push({ kind: "depth", id: "best", says: "YOUR BRIGHTEST DIVE" })
-    return { news }
   }
 
   private runStats(): { label: string; value: string }[] {
@@ -3220,6 +3249,8 @@ export class Game {
     const d = this.dive
     if (!d) return
     this.fellAt = 0
+    // A water chosen on the map was for this dive: the next is offered anew.
+    this.water = null
     this.ui.setWater(d.water.name, d.stage.depth)
     this.ui.setWish(d.wish.says, 0, d.wish.goal)
     this.ui.say(this.words.say("opening"), (this.deep.cleared[d.stage.water] ?? 0) === 0 ? d.water.line.toUpperCase() : `${d.water.name}, DEPTH ${d.stage.depth}`, "#9fe8ff", 1500)
@@ -3230,14 +3261,8 @@ export class Game {
   private keepDeep(deep: Deep): void {
     if (!this.play) return
     this.audio.press()
-    this.progress = { ...this.progress, deep }
-    this.play.progress
-      .store(this.progress)
-      .then((kept) => {
-        this.progress = mergeProgress(this.progress, kept)
-        this.showTitleInfo()
-      })
-      .catch((err: unknown) => console.error("[horde] the choice was not kept", err))
+    this.progress = { ...this.progress, deep: { ...deep, picks: deep.picks + 1 } }
+    this.store()
     this.showTitleInfo()
   }
 
@@ -3264,7 +3289,8 @@ export class Game {
       return
     }
     this.report({ name: "seal", kind: "revive", step: "offered" })
-    this.ui.showOver(this.runStats(), line, { news: [], revive: true, again: "DIVE AGAIN" })
+    // Kept and told now: the news is not behind the problem.
+    this.ui.showOver(this.runStats(), line, { news: this.keepDive(true), revive: true, again: "DIVE AGAIN" })
   }
 
   private async askRevive(): Promise<void> {

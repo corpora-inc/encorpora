@@ -30,6 +30,8 @@ export type Headless = {
   readonly told: Told
   readonly reports: PlayReport[]
   readonly rounds: (string | number)[]
+  /** The save as the host holds it. */
+  kept(): Progress
   /** What the next offer answers. */
   answer: Offered
   emit<K extends keyof PlayEvents>(event: K, data: PlayEvents[K]): void
@@ -90,6 +92,7 @@ export function headless(options: {
   const game = new Game(fakeElement(w, h) as unknown as HTMLElement, host, shell, options.arcade === false ? null : play, { ui, renderer, seed: options.seed ?? 1 })
   return Object.assign(out, {
     game, told, reports, rounds,
+    kept: () => progress,
     emit: (event: string, data: unknown) => { for (const fn of listeners.get(event) ?? []) fn(data as never) },
   }) as Headless
 }

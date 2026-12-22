@@ -1,6 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
+import { type Deep, freshDeep } from "../../../../dynawalla/games/horde/src/game/deep.ts"
 import { freshProgress, mergeProgress, type Progress, recordRun } from "../../../../dynawalla/games/horde/src/game/progress.ts"
 import type { Arcade, Json, LoadResult, ProblemResult, Save, StoreResult } from "../../../kit/src/index.ts"
 import { hostFor, offered, playFor, ProgressStore, playSettings, score } from "./adapter.ts"
@@ -270,4 +271,25 @@ test("a run that ends before the save loads keeps both: the late load is merged,
   assert.deepEqual(late.progress.best, { slain: 300, seconds: 500, level: 12 })
   assert.ok(late.progress.runs >= 1)
   assert.equal(cloud.kept()?.best.seconds, 500)
+})
+
+test("a child who wore SHELLY can go back to LUMI, and from CORAL to BUBBLES, on this device and the next", async () => {
+  const cloud = server()
+  const store = new ProgressStore(cloud.saves())
+  await store.load()
+  let mine: Progress = { ...freshProgress(), deep: { ...freshDeep(), cleared: [3, 0, 0, 0, 0, 0], wishes: 5 } }
+  // As the game does it: choose, store, and take back what the store kept.
+  const choose = async (pick: Partial<Deep>) => {
+    const deep = mine.deep as Deep
+    mine = { ...mine, deep: { ...deep, ...pick, picks: deep.picks + 1 } }
+    mine = mergeProgress(mine, await store.store(mine))
+  }
+  await choose({ diver: "shelly", trail: "coral" })
+  assert.equal(mine.deep?.diver, "shelly")
+  await choose({ diver: "lumi" })
+  await choose({ trail: "bubbles" })
+  assert.deepEqual([mine.deep?.diver, mine.deep?.trail], ["lumi", "bubbles"])
+  const next = new ProgressStore(cloud.saves())
+  const there = mergeProgress(freshProgress(), await next.load())
+  assert.deepEqual([there.deep?.diver, there.deep?.trail], ["lumi", "bubbles"])
 })

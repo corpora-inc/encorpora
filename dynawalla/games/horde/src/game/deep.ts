@@ -77,13 +77,15 @@ export type Deep = {
   readonly wishes: number
   readonly diver: DiverId
   readonly trail: string
+  /** How often a diver or a trail was chosen: of two saves, the one chosen in more often knows best. */
+  readonly picks: number
   /** Short dives in a row: what `mercy` reads. */
   readonly short: number
   /** Dives in a row that cleared nothing: what `nextStage` reads. */
   readonly tries: number
 }
 
-export const freshDeep = (): Deep => ({ v: 1, cleared: WATERS.map(() => 0), lit: {}, wishes: 0, diver: "lumi", trail: "bubbles", short: 0, tries: 0 })
+export const freshDeep = (): Deep => ({ v: 1, cleared: WATERS.map(() => 0), lit: {}, wishes: 0, diver: "lumi", trail: "bubbles", picks: 0, short: 0, tries: 0 })
 
 const whole = (v: unknown, max: number): number => (typeof v === "number" && Number.isFinite(v) && v > 0 ? Math.min(max, Math.floor(v)) : 0)
 
@@ -100,6 +102,7 @@ export function readDeep(data: unknown): Deep {
     wishes: whole(d["wishes"], 1e6),
     diver: "lumi",
     trail: "bubbles",
+    picks: whole(d["picks"], 1e9),
     short: whole(d["short"], 99),
     tries: whole(d["tries"], 999),
   }
@@ -115,7 +118,7 @@ function chosen(d: Deep, diver: unknown, trail: unknown): Deep {
   }
 }
 
-/** Two devices: the larger of every count, and `mine`'s choices. */
+/** Two devices: the larger of every count, and the later choices; `mine` when they are as late. */
 export function mergeDeep(mine: Deep, theirs: Deep): Deep {
   const keys = new Set([...Object.keys(mine.lit), ...Object.keys(theirs.lit)])
   const merged: Deep = {
@@ -124,7 +127,8 @@ export function mergeDeep(mine: Deep, theirs: Deep): Deep {
     lit: Object.fromEntries([...keys].map((k) => [k, Math.max(mine.lit[k] ?? 0, theirs.lit[k] ?? 0)])),
     wishes: Math.max(mine.wishes, theirs.wishes),
   }
-  return chosen(merged, mine.diver === "lumi" ? theirs.diver : mine.diver, mine.trail === "bubbles" ? theirs.trail : mine.trail)
+  const choice = theirs.picks > mine.picks ? theirs : mine
+  return chosen({ ...merged, picks: choice.picks }, choice.diver, choice.trail)
 }
 
 export const divers = (d: Deep): readonly Diver[] => DIVERS.filter((x) => clearsOf(d.cleared) >= x.at)

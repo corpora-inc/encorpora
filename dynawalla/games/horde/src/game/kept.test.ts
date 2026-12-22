@@ -17,6 +17,7 @@ test("swim away from a guardian for as long as you like: it comes after you, no 
   g.ui.onStart()
   g.build.stats.hp = g.build.stats.maxHp = 1e7
   g.build.weapons.length = 0
+  g.shoaled = g.burst = true
   g.guardianComes(1)
   const [i] = guardians(g) as [number]
   g.E.hp[i] = 100
@@ -26,4 +27,64 @@ test("swim away from a guardian for as long as you like: it comes after you, no 
   assert.deepEqual(guardians(g), [i], "the guardian was thrown away")
   assert.equal(g.E.hp[i], 100)
   assert.ok(Math.hypot(g.E.x[i] - g.px, g.E.y[i] - g.py) < (g.halfW + g.halfH) * 1.9)
+})
+
+function clearedAndFallen(offers: boolean) {
+  const h = headless({ seed: 4, offers })
+  const g = inside(h)
+  g.ui.onStart()
+  g.runT = 90
+  g.guardianComes(1)
+  g.slay(guardians(g)[0])
+  return { h, g, saved: () => h.kept().deep }
+}
+
+test("a depth is kept the moment the screen says it is clear, and the dive when the diver falls", () => {
+  const { h, g, saved } = clearedAndFallen(true)
+  assert.equal(saved()?.cleared[0], 1, "closing now would lose the depth")
+  g.kills = 77
+  g.invuln = 0
+  g.hurt(1e6)
+  g.step(1 / 60)
+  assert.equal(g.roundOpen, true, "RISE AGAIN is still on offer")
+  assert.equal(h.kept().slain, g.kills)
+  assert.equal(saved()?.lit["queen"], 1)
+  // The news is on the card at once, not behind the problem.
+  const extras = h.told.last("showOver")?.[2] as { news: { says: string }[]; revive: boolean }
+  assert.equal(extras.revive, true)
+  assert.ok(extras.news.some((n) => n.says === "KELP WOOD IS OPEN"))
+})
+
+test("kept five times over, a dive is counted once", () => {
+  const { h, g } = clearedAndFallen(true)
+  g.kills = 60
+  g.keepDive(false)
+  g.keepDive(false)
+  g.invuln = 0
+  g.hurt(1e6)
+  g.ui.onRestart()
+  assert.equal(h.kept().runs, 1)
+  assert.equal(h.kept().slain, 60)
+  assert.equal(h.kept().deep?.cleared[0], 1)
+  assert.equal(h.kept().deep?.lit["queen"], 1)
+})
+
+test("a wish is kept when it is granted", () => {
+  const h = headless({ seed: 4 })
+  const g = inside(h)
+  g.ui.onStart()
+  g.dive = { ...g.dive, wish: { kind: "gems", key: "", goal: 1, says: "GATHER 1 GEM" }, gems: 1 }
+  g.waterStep(1 / 60, 0)
+  assert.equal(h.kept().deep?.wishes, 1)
+  assert.equal(h.kept().deep?.short, 0, "a dive still going is not yet a short one")
+})
+
+test("with RISE AGAIN on offer, the map still chooses the next dive", () => {
+  const { g } = clearedAndFallen(true)
+  g.progress = { ...g.progress, deep: { ...g.progress.deep, cleared: [3, 1, 0, 0, 0, 0] } }
+  g.invuln = 0
+  g.hurt(1e6)
+  g.ui.onChooseWater(1)
+  g.ui.onRestart()
+  assert.equal(g.dive.stage.water, 1)
 })
