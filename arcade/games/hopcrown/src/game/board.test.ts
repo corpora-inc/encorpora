@@ -20,7 +20,7 @@ function pond(text: string, rules: Rules = AMERICAN) {
   const made: Move[] = []
   const touched: string[] = []
   const layout = computeLayout(390, 844, { top: 0, right: 0, bottom: 0, left: 0 }, rules.size)
-  const view = new BoardView(layout, themeOf("morning", false), { mine: FROG_SKINS["leaf"] as Skin, theirs: TOAD_SKINS.dabble, crown: "gold" }, new Fx(), new Sound(() => null, () => false), rules, {
+  const view = new BoardView(layout, themeOf("morning", false), { mine: FROG_SKINS["leaf"] as Skin, theirs: TOAD_SKINS.dabble, crown: "gold" }, new Fx(), new Sound(null), rules, {
     onMove: (m) => made.push(m),
     onHop: () => {},
     onCrown: () => {},

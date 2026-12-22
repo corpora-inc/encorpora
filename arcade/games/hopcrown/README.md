@@ -191,8 +191,11 @@ new in the very first. Upstream and the daily puzzle do not run out.
 - **Score**: `src/game/scene.ts` says which states a score is told (title, shelf,
   calm, thinking, puzzle, tension, danger, forced, multihop, crowning, win, loss,
   draw, card, problem, end), with the pond worn and how tight the game is.
-  `Sound.scene` receives it each frame, and `Sound.onCue` hears every action with
-  its weight and its step of the pond's scale.
+  `Sound.scene` receives it each frame and tells the score, Nine Ponds
+  (`arcade/parts/music/scores/hopcrown.ts`): a tune, a scale and a pace for each
+  pond, tighter as frogs go, darker when the child is behind. Every action is a
+  sound or a flourish of the score; the croaks and the rivals' voices are made
+  here (`src/game/sound.ts`) and join its mix.
 - **Stress**: `settings.stress` fills the pond and both logs, sets the frogs
   singing and sends one hopping across through petals and spray, on and on.
 
@@ -205,8 +208,7 @@ new in the very first. Upstream and the daily puzzle do not run out.
 - `src/save.ts`, `src/wardrobe.ts`: the save, and what is earned and how.
 - `src/game/`: what is seen and heard. `app.ts` the screens and turns,
   `board.ts` the pond in play, `frogs.ts` and `captains.ts` the characters,
-  `scenery.ts`, `themes.ts`, `fx.ts`, `title.ts`, `layout.ts`, `sound.ts`
-  (synthesised), `icons.ts`, `pictures.ts`, `scene.ts`, and `seam.ts`.
+  `scenery.ts`, `themes.ts`, `fx.ts`, `title.ts`, `layout.ts`, `sound.ts`, `icons.ts`, `pictures.ts`, `scene.ts`, and `seam.ts`.
 
 Frogs use every other square only, so a pad is drawn and felt 1.3 squares
 across: 48 px on a phone 320 wide. The child's frogs are always the bright

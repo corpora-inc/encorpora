@@ -42,6 +42,8 @@ export type Scene = {
   readonly pond: string
   /** 0 calm, 1 the last frogs. */
   readonly tension: number
+  /** A frog of the child's is one row from its crown. */
+  readonly crowning?: boolean
 }
 export const QUIET_SCENE: Scene = { state: "title", pond: "morning", tension: 0 }
 
@@ -62,6 +64,12 @@ export function tensionOf(match: Match): number {
   const half = match.rules.size / 2
   const near = match.board.some((v, i) => (v === 1 && i >= half && i < half * 2) || (v === -1 && i >= match.board.length - half * 2 && i < match.board.length - half)) ? 0.2 : 0
   return Math.min(1, gone * 0.6 + last + near)
+}
+
+/** A frog of the child's waits one row from the far bank. */
+export const nearCrown = (match: Match): boolean => {
+  const half = match.rules.size / 2
+  return match.rules.goal !== "lose" && match.board.slice(half, half * 2).some((v) => v === 1)
 }
 
 export type Facts = {

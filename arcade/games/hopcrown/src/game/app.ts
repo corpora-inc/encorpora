@@ -32,7 +32,7 @@ import { FEAT_ICONS, type IconName, svg } from "./icons.ts"
 import { type Insets, type Layout, computeLayout, type Rect } from "./layout.ts"
 import { paintBackdrop, paintLog, paintPad, reeds } from "./scenery.ts"
 import { drawPicture, type Picture } from "./pictures.ts"
-import { stateOf, tensionOf } from "./scene.ts"
+import { nearCrown, stateOf, tensionOf } from "./scene.ts"
 import { type Haul, type OfferAnswer, Seam } from "./seam.ts"
 import { Sound } from "./sound.ts"
 import { type Theme, themeOf } from "./themes.ts"
@@ -76,10 +76,7 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
   if (!context) throw new Error("hopcrown needs a 2D canvas")
   const g: CanvasRenderingContext2D = context
 
-  const sound = new Sound(
-    () => arcade.audio(),
-    () => arcade.settings.sound,
-  )
+  const sound = Sound.of(arcade)
   const seam = new Seam(arcade)
   const format = (n: number) => new Intl.NumberFormat(arcade.settings.locale).format(n)
   const dice = new Rng(Date.now() % 1_000_000_007)
@@ -211,7 +208,6 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
   }
 
   const refreshLook = () => {
-    sound.setPond(seam.wearing("ponds"))
     view.theme = theme()
     view.dark = dark()
     view.looks = looks()
@@ -1974,8 +1970,8 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
       state: stateOf({ screen, asking: seam.isAsking, match, puzzle: puzzle !== null, thinking: thought !== null, forced: view.called.length > 0, moment: momentIs }),
       pond: seam.wearing("ponds"),
       tension: match ? tensionOf(match) : 0,
-    })
-    sound.update(dt, screen === "play" ? (thought ? 0.55 : 0.75) : 1)
+      crowning: match !== null && nearCrown(match),
+    }, dt)
     pilot(dt)
     think(dt)
     thinkHint()
