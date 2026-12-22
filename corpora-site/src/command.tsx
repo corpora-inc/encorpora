@@ -229,7 +229,7 @@ export function CommandPage({ config }: { config: SiteConfig }) {
         <h2>An example.</h2>
         <p>
           The Navy’s Hospital Corpsman manual, the public 2000 edition, as a
-          module: 16 chapters, 565 ideas and 4,930 items. Corpora built it from
+          module: 16 chapters, 565 ideas and 4,929 items. Corpora built it from
           the public manual. The Navy has not reviewed or endorsed it.
         </p>
         <h2>Where it stands.</h2>
