@@ -975,7 +975,17 @@ button:disabled {
 
 /* ─── Small phones ──────────────────────────────────────────────────────── */
 
+.page-head h2 {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+}
 @media (max-width: 350px) {
+  .page-head h2 {
+    font-size: 17px;
+    line-height: 1.05;
+    white-space: normal;
+  }
   .bar h1 {
     font-size: 21px;
   }
@@ -1313,6 +1323,15 @@ button:disabled {
     height: 23px;
   }
   .pictogram {
+    --s: 46px;
+  }
+  .find-art {
+    --s: 40px;
+  }
+  .game-row:has(.game-wins) .game-line {
+    display: none;
+  }
+  .won-card .pressed-art {
     --s: 46px;
   }
 }

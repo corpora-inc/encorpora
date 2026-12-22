@@ -955,7 +955,8 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
                 on: () => openFind(f),
               },
               portrait(f, state, 84),
-              h("span", { class: "find-name", text: state === 0 ? "?" : f.name }),
+              // The page already says whose page it is.
+              h("span", { class: "find-name", text: state === 0 ? "?" : f.name.replace(/ (leaf|feather)$/, "") }),
             )
           }),
         ),
