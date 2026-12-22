@@ -47,6 +47,8 @@ const WINS = [[0, 2, 4, 5, 7, 9, 10], [0, 4, 2, 5, 4, 7, 10], [5, 4, 5, 7, 9, 7,
 const LOSSES = [[5, 4, 2, 3], [4, 5, 3, 2], [3, 5, 4, 3], [5, 3, 4, 2]] as const
 const SHARES = [[2, 4, 2, 5], [4, 2, 5, 4], [2, 5, 4, 5]] as const
 const GIFTS = [[0, 1, 2, 3, 4, 5, 6, 7], [0, 2, 1, 3, 2, 4, 5, 7], [7, 5, 6, 4, 5, 7, 8, 10]] as const
+const HINTS = [[4, 6], [4, 7], [2, 6], [5, 6]] as const
+const DEWS = [[1, 3, 5, 7], [1, 5, 3, 7], [7, 5, 6, 3]] as const
 const SOFTS = [[3, 1], [2, 1], [4, 2]] as const
 
 export class Sound {
@@ -230,7 +232,8 @@ export class Sound {
     this.cue("pull")
     const t = this.now()
     if (t === null) return
-    this.tone("sine", 240, 620, t, 0.09, 0.2)
+    const cork = 0.92 + Math.random() * 0.16
+    this.tone("sine", 240 * cork, 620 * cork, t, 0.09, 0.2)
     for (let i = 0; i < 4; i++) this.tone("sine", 200 - i * 14, 110, t + 0.13 + i * 0.045, 0.07, 0.16)
   }
 
@@ -238,7 +241,7 @@ export class Sound {
     this.cue("dew")
     const t = this.now()
     if (t === null) return
-    for (let i = 0; i < 4; i++) this.tine(scale(84, i * 2 + 1), t + i * 0.05, 0.05, 0.6)
+    for (const [i, s] of this.way("dew", DEWS).entries()) this.tine(scale(84, s), t + i * 0.05, 0.05, 0.6)
   }
 
   undo(): void {
@@ -253,8 +256,7 @@ export class Sound {
     this.cue("hint")
     const t = this.now()
     if (t === null) return
-    this.tine(scale(74, 4), t, 0.08, 0.6)
-    this.tine(scale(74, 6), t + 0.09, 0.08, 0.7)
+    for (const [i, s] of this.way("hint", HINTS).entries()) this.tine(scale(74, s), t + i * 0.09, 0.08, 0.65)
   }
 
   /** The i-th place of a finished row, `row` up the trellis: the notes climb or fall as the row does. */

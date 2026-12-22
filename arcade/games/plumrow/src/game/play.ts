@@ -1116,6 +1116,12 @@ export class PlayView {
       this.pointer = -1
       const to = at(e)
       if (e.pointerType !== "mouse") this.aiming = false
+      if (drop && to && this.interactive && this.holder === "theirs") {
+        // Not their turn yet: the next fruit will hang where they pressed.
+        this.aimCol = to.col
+        this.aimPop = false
+        this.sound.aim(to.col)
+      }
       if (!drop || !to || !this.canAim) return
       this.let(to.col, to.pop)
     }

@@ -46,7 +46,9 @@ color.
   drop that saves you. Each has exactly one right first move, proven by a full
   search of every reply. After those the game makes its own without end, and every
   tenth of them hangs a lantern on the title's trellis. A
-  wrong drop comes back out; try as often as you like.
+  wrong drop comes back out; try as often as you like. What is asked is drawn as
+  fruit: as many of yours as there are drops, or three of theirs and one of yours
+  in the way.
 - **Today's puzzle**: made on the device from the date, the same for everyone.
   Short ones early in the week, the longest on Sunday.
 - **Harvest run**: one animal after another, stronger and stronger, every

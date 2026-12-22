@@ -387,6 +387,13 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
 
   const askText = (p: Puzzle) => (p.kind === "save" ? "Only one drop saves you" : p.n === 1 ? "Win with one drop" : `Win in ${p.n} drops`)
 
+  const fruitPip = (kind: "mine" | "theirs", size: number, spent = false) => icon(size, (g, s) => {
+    g.globalAlpha = spent ? 0.28 : 1
+    drawFruit(g, looks().fruit, kind, s / 2, s * 0.54, s * 0.96)
+  }, "pip")
+  /** What a puzzle asks, without words: so many of yours, or three of theirs with yours in the way. */
+  const asked = (p: Puzzle, size: number): HTMLElement[] => (p.kind === "save" ? (["theirs", "theirs", "theirs", "mine"] as const) : Array.from({ length: p.n }, () => "mine" as const)).map((kind) => fruitPip(kind, size))
+
   const refreshSign = (wrong = false) => {
     if (!puzzle) return
     const { m, day, index } = puzzle
@@ -395,10 +402,7 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
     signEl.replaceChildren(
       h("div", { class: "sign-name", text: day ? "Today's puzzle" : `Puzzle ${format(index + 1)}` }),
       h("div", { class: "sign-ask", text: askText(m.puzzle) }),
-      h("div", { class: "pips", label: `${m.left} left` }, ...Array.from({ length: total }, (_, i) => icon(20, (g, s) => {
-        g.globalAlpha = i < used ? 0.28 : 1
-        drawFruit(g, looks().fruit, "mine", s / 2, s * 0.54, s * 0.96)
-      }, "pip"))),
+      h("div", { class: "pips", label: `${m.left} left` }, ...(m.puzzle.kind === "save" ? asked(m.puzzle, 20) : Array.from({ length: total }, (_, i) => fruitPip("mine", 20, i < used)))),
     )
     signEl.classList.toggle("no", wrong)
   }
@@ -900,7 +904,7 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
       body = h("div", { class: "grid numbers" }, ...list.map((p, i) => {
         const index = from + i
         const got = save.solved[index] === "1"
-        return h("button", { class: `number${got ? " got" : ""}${index === next ? " next" : ""}`, label: `Puzzle ${index + 1}: ${askText(p)}${got ? ", solved" : ""}`, on: () => openPuzzle(index) }, h("span", { class: "number-n", text: String(index + 1) }), got ? ic("blossom", 16) : h("span", { class: "number-ask", text: p.kind === "save" ? "save" : `in ${p.n}` }))
+        return h("button", { class: `number${got ? " got" : ""}${index === next ? " next" : ""}`, label: `Puzzle ${index + 1}: ${askText(p)}${got ? ", solved" : ""}`, on: () => openPuzzle(index) }, h("span", { class: "number-n", text: String(index + 1) }), got ? ic("blossom", 16) : h("span", { class: "number-ask" }, ...asked(p, p.kind === "save" ? 11 : 13)))
       }))
     } else {
       findExtra()

@@ -1130,6 +1130,10 @@ button:not(:disabled):active {
 .number-ask {
   font-size: 13px;
   line-height: 16px;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   color: var(--soft);
 }
 .number.got {
