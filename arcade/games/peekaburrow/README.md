@@ -196,6 +196,7 @@ opens the menu.
 ## Checks
 
     npm test          rules, hills and friends with simulated children, a hundred visits, save, seam, layout, lines
+    npm run full-save a save with every field away from a new child's, for the check's `reload` rule
     npm run accept    the arcade check's rules, then tools/layout.ts and tools/play.ts
 
 `tools/layout.ts` walks every screen at ten frame sizes, each with that

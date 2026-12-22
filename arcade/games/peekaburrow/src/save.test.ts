@@ -1,6 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
+import { fullSave } from "./full.ts"
 import { Game } from "./core/game.ts"
 import { HILLS } from "./core/hills.ts"
 import { SETS, sizeOf } from "./core/pictures.ts"
@@ -157,4 +158,12 @@ test("three hills in a row with one daisy, and the next is dealt smaller; it com
   const ref = { mode: "hill", index: 46, moon: false, seed: 3, gentle: true } as const
   keepGame(s, { ref, game: new Game((HILLS[3] as (typeof HILLS)[number]).setup).toData(), mind: null })
   assert.deepEqual(readSave(JSON.parse(JSON.stringify(s))).kept[0]?.ref, ref)
+})
+
+test("the full save has every field away from a new child's, and comes back from the host as it went", () => {
+  const full = JSON.parse(JSON.stringify(fullSave())) as Record<string, unknown>
+  const fresh = JSON.parse(JSON.stringify(emptySave())) as Record<string, unknown>
+  for (const [field, was] of Object.entries(fresh)) if (field !== "v") assert.notDeepEqual(full[field], was, `${field} is as a new child has it`)
+  assert.deepEqual(JSON.parse(JSON.stringify(readSave(full))), full)
+  assert.deepEqual(JSON.parse(JSON.stringify(mergeSaves(emptySave(), readSave(full)))).day, full["day"])
 })

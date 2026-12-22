@@ -17,6 +17,7 @@
     "lint": "biome lint . && node ../../kit/bin/rules.ts .",
     "test": "node --test \"src/**/*.test.ts\" \"tools/**/*.test.ts\"",
     "career": "node tools/career.ts",
+    "full-save": "node tools/full-save.ts",
     "typecheck": "tsc --noEmit"
   },
   "nx": {
