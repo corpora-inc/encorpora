@@ -5,6 +5,7 @@ import { test } from "node:test"
 
 import { BOOK_SIZE, bookCount, emptySave, goalSet, JAR_KEYS, jarOpen, type Kept, mergeSaves, readSave, recordDaily, daysMet, easeOf, keptJar, SAVE_VERSION, totalStars } from "./save.ts"
 import { SAVE_MAX_BYTES } from "../../../kit/src/contract.ts"
+import { fullSave, MAY_CHANGE } from "./full.ts"
 import { Game } from "./sim/game.ts"
 import { jarById, JARS } from "./sim/jars.ts"
 import { Pilot } from "./sim/pilot.ts"
@@ -221,4 +222,12 @@ test("a few short runs in a row, and only then, make the parasol kinder", () => 
   assert.ok(easeOf(save) > 0.5)
   save.short = 9
   assert.equal(easeOf(save), 1)
+})
+
+test("the full save has every field away from a new child's, and reads back as it was", () => {
+  const full = fullSave() as Record<string, unknown>
+  const empty = emptySave() as Record<string, unknown>
+  for (const field of Object.keys(empty)) if (field !== "v") assert.notDeepEqual(full[field], empty[field], field)
+  for (const field of MAY_CHANGE) assert.ok(field in full, field)
+  assert.deepEqual(readSave(JSON.parse(JSON.stringify(full))), full)
 })

@@ -301,8 +301,10 @@ async function main(): Promise<void> {
     await sweep("full jar")
     await awake()
     await host$(`set({ next: "declined" })`)
+    // The card that comes back looks just like the one that asked: mark the old one, and wait for the new.
+    await game().evaluate(() => document.querySelector(".revive-card")?.setAttribute("data-asked", ""))
     await game().click(".revive-card .offer")
-    await game().waitForSelector(".revive-card .offer", { timeout: 5_000 })
+    await game().waitForSelector(".revive-card:not([data-asked]) .offer", { timeout: 5_000 })
     await awake()
     // Right: the moment, held by the host's pause while it is measured, then the run goes on.
     await host$(`set({ next: "correct" })`)

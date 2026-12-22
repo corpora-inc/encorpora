@@ -39,6 +39,8 @@ export type Mate = { readonly look: DragonLook; readonly age: 0 | 1 | 2 | 3 }
 
 /** Its height on the rim, in jar units, by age. */
 const MATE_SIZE = [1.7, 2, 2.25, 2.45] as const
+/** Seconds between the sounds of landings, at least. */
+const LAND_GAP = 0.12
 /** How long the fly-past of every dragon takes, in seconds. */
 const PARADE = 3.4
 /** How long its trick's flight takes. */
@@ -89,6 +91,8 @@ export class Scene {
   /** Where the title's dragon is. */
   private readonly titleDragon = { x: 0, y: 0, face: 1 }
   private hopIn = 1.5
+  /** When a landing last sounded. */
+  private landedAt = -1
   /** Arrivals not used yet: all of them before any again. */
   private arrivals: Manner[] = []
   private habitIn = 2
@@ -364,7 +368,11 @@ export class Scene {
             v.sqy = e.ny
           }
         }
-        if (e.speed > 3.2) this.sound.land(Math.max(0, e.tier), e.speed)
+        // A pile settling is a few soft plops, not a rattle: each ends before many more begin.
+        if (e.speed > 3.2 && this.time - this.landedAt >= LAND_GAP) {
+          this.landedAt = this.time
+          this.sound.land(Math.max(0, e.tier), e.speed)
+        }
         if (e.speed > 8 && e.tier >= 4) p.burst(e.x, e.y + radiusOf(e.tier) * 0.8, "rgba(255,255,255,0.8)", 4, 2.5, 0.06)
         break
       }

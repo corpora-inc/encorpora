@@ -255,6 +255,7 @@ a convex jar is a few hundred lines, and its tests hold it to stillness.
 ## Tools
 
     node tools/runs.ts [seeds]     run length, biggest kind and score, for four pilots, in every jar
+    npm run --silent full-save     a save with every field set, for the check's `reload`
     npm run --silent career        what is new, session by session, as the check reads it
     node tools/career.ts --table [style] [sessions] [minutes]   the same as a table, for any pilot
     node tools/runs.ts career [n]  runs until a child's first dragon, through the nest, for n children of each kind
