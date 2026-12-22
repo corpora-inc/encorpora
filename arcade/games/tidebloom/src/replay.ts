@@ -1,31 +1,21 @@
 // A pool already won, played again: the same pool with a new deal, so it is a
-// new puzzle. The careful player has won it inside its three-shell line, with
-// no tide, before anyone sees it. The teaching pools keep their own hands, and
-// so do the open-sea pools, which are puzzles to perfect.
+// new puzzle. The careful player has won each deal inside the pool's
+// three-shell line, with no tide (`tools/deals.ts`, kept in `deals.json`). The
+// teaching pools keep their own hands, and so do the open-sea pools, which are
+// puzzles to perfect.
 
-import { Game, type Setup } from "./core/game.ts"
+import DEALS from "./core/deals.json" with { type: "json" }
+import type { Setup } from "./core/game.ts"
 import { type LevelRef, levelSetup } from "./core/levels.ts"
-import { carefulMove } from "./core/players.ts"
-import { Rng } from "./core/rng.ts"
 
-/** Pieces placed looking for a deal, all told, before the pool's own is used again: it happens inside a tap. */
-const PIECES = 90
+/** A pool with its hands dealt from another seed. */
+export const dealSetup = (level: LevelRef, seed: number): Setup => ({ ...levelSetup(level), seed, script: [] })
 
-export function replaySetup(level: LevelRef, seed: number): Setup {
-  if (level.data.teach || level.data.fixed || level.budget === null) return levelSetup(level)
-  const rng = new Rng(seed)
-  let left = PIECES
-  while (left > 0) {
-    const deal = 1 + rng.int(0x7ffffffe)
-    const setup = () => ({ ...levelSetup(level), seed: deal, script: [] })
-    const g = new Game(setup())
-    while (!g.over && g.tides === 0 && g.moves < level.budget) {
-      const m = carefulMove(g)
-      if (!m) break
-      g.playAhead(m[0], m[1], m[2])
-      left -= 1
-    }
-    if (g.over === "won" && g.tides === 0) return setup()
-  }
-  return levelSetup(level)
+export const dealsOf = (level: LevelRef): readonly number[] => (DEALS as Record<string, readonly number[]>)[String(level.number)] ?? []
+
+/** The pool with one of its proven deals; `turn` goes through them, whatever number it is. */
+export function replaySetup(level: LevelRef, turn: number): Setup {
+  const deals = dealsOf(level)
+  const seed = deals[Math.abs(Math.floor(turn)) % Math.max(1, deals.length)]
+  return seed === undefined ? levelSetup(level) : dealSetup(level, seed)
 }

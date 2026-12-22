@@ -12,8 +12,8 @@ import { LEVELS, type LevelRef, shellsFor } from "../core/levels.ts"
 import { carefulMove, carelessMove } from "../core/players.ts"
 import { Rng } from "../core/rng.ts"
 import { POOLS } from "../core/shapes.ts"
-import { replaySetup } from "../replay.ts"
-import { friendsFreed, readSave } from "../save.ts"
+import { dealsOf, replaySetup } from "../replay.ts"
+import { friendsFreed, readSave, recordWin } from "../save.ts"
 import { Desk } from "./desk.ts"
 import { ready } from "./fake.ts"
 import { Seam } from "./seam.ts"
@@ -224,21 +224,31 @@ test("treasures come to the cove by friends freed, and are told once", async () 
   assert.deepEqual(told.map((t) => t.key), ["castle", "mirror", "anchor", "lantern"])
 })
 
-test("a pool already won is dealt anew, and the careful player has won that deal in its line", () => {
-  for (const n of [5, 12, 20, 27]) {
+test("a pool already won is dealt anew: two dozen first hands, each won by the careful player in the pool's line", async () => {
+  for (const l of LEVELS) {
+    if (l.data.teach || l.data.fixed) continue
     const hands = new Set<string>()
-    for (let seed = 1; seed <= 6; seed++) {
-      const game = new Game(replaySetup(level(n), seed))
+    const deals = dealsOf(l).length
+    assert.ok(deals >= 24, `level ${l.number}`)
+    for (let turn = 0; turn < deals; turn++) {
+      const game = new Game(replaySetup(l, turn))
       hands.add(game.tray.join())
       while (!game.over) {
         const m = carefulMove(game)
         assert.ok(m)
         game.playAhead(m[0], m[1], m[2])
       }
-      assert.equal(shellsFor(level(n), game.moves, game.tides), 3)
+      assert.equal(shellsFor(l, game.moves, game.tides), 3, `level ${l.number}, deal ${turn}`)
     }
-    assert.ok(hands.size >= 4, `level ${n}: ${hands.size} first hands of 6`)
+    assert.equal(hands.size, deals)
   }
+  const { desk, seam } = await table()
+  recordWin(seam.save, 7, 2, 20)
+  const seen = Array.from({ length: 24 }, () => {
+    desk.startLevel(level(8), true)
+    return desk.game?.tray.join()
+  })
+  assert.equal(new Set(seen).size, 24, "none again until all have been")
 })
 
 test("a pool only looked at takes no other's place", async () => {

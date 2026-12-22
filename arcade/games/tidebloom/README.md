@@ -43,7 +43,8 @@ setting up clears that come one after another, not just taking each one.
   it).
 
   A pool already won is dealt anew when played again, and the careful player
-  has won that deal within its line first (`src/replay.ts`). Teaching pools and
+  has won each of its two dozen deals within its line (`src/replay.ts`,
+  `tools/deals.ts`). Teaching pools and
   the open sea keep their own deal. Play opens the next pool, then the first
   one short of three shells, then endless.
 - **Endless**: opens after level 3. Hands are always fair. From 300 points,

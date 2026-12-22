@@ -40,6 +40,7 @@ export class Desk {
   private treasures: Treasure[] = []
   /** The looks had when this pool began: what is new since is told on its card. */
   private had: ReadonlySet<Item> = new Set()
+  private deal: number | null = null
   /** This pool was put away before and carried on. */
   private carried = false
   private readonly seed: () => number
@@ -69,7 +70,7 @@ export class Desk {
     const kept = levelWaiting(this.seam.save, level.number)
     if (!fresh && kept && this.resume(kept)) return
     const again = won(this.seam.save, level.index)
-    this.begin({ kind: "level", level }, new Game(again ? replaySetup(level, this.seed()) : levelSetup(level)))
+    this.begin({ kind: "level", level }, new Game(again ? replaySetup(level, this.nextDeal()) : levelSetup(level)))
   }
 
   startEndless(fresh = false): void {
@@ -136,6 +137,12 @@ export class Desk {
   }
 
   // ─── A move ────────────────────────────────────────────────────────────────
+
+  /** The next of a won pool's deals: started anywhere, and none twice until all have been. */
+  private nextDeal(): number {
+    this.deal = this.deal === null ? this.seed() : this.deal + 1
+    return this.deal
+  }
 
   /** Count again what the child has: a pool begins, or the save has come at last. */
   recount(): void {
