@@ -21,6 +21,7 @@ import { Rng } from "../../../parts/rng/index.ts"
 | [`shell`](#shell) | The screens every game has: structure and behavior, no look. |
 | [`layout-tool`](#layout-tool) | Every screen measured at every size. |
 | [`career`](#career) | A hundred sessions simulated: what is new, and when. |
+| [`grid`](#grid) | A board of cells on any screen: where it goes, what a finger means, a cursor for the keys, marks told apart by shape. |
 | [`turns`](#turns) | A match of two: moves, take-back, an opponent that takes its time and eases, put down and picked up. |
 | [`search`](#search) | How that opponent thinks: one dial, mistakes from a seed, never a missed frame. A hint that never loses. |
 
@@ -270,6 +271,43 @@ the kit's `careerReport` ([`../kit/src/career.ts`](../kit/src/career.ts)), which
 is what the check's `career` rule reads; `careerTable` is the table for the
 README.
 
+### grid
+
+`fitGrid({ cols, rows, area, frame, most })` is the largest board a room will
+hold; `area` is `playRooms(...).area`. `cellRect`, `centerOf` and `cellAt` go
+from cells to pixels and back. A cell is a number, along the rows from the top
+left. To choose the rows and columns for so many things, `bestGrid` in `shell`
+first.
+
+`GridHands` turns touches and keys into looks and acts:
+
+```ts
+const hands = new GridHands({ grid: () => grid, live: () => match.mine, allowed: (cell) => can(cell), on: "lift", tell })
+listen(arcade, shell.canvas, (act) => hands.hand(act))
+shell.keys({ playing, play: (event) => hands.key(event), back })
+```
+
+- `on`: act at the `press` (a light to hit), where the finger will `lift` (a
+  piece to place), or along a whole `stroke` (squares to fill in). `grabs`:
+  what is picked up and carried; two taps still move it.
+- A cell under 44 px makes the board `tight`: eight across at 320 wide. A touch
+  then only looks (`asks` is true) and a second one, a finger's width about the
+  chosen cell, acts. Draw the chosen mark when `hands.chosen` is not `null`, or
+  the child will think the first tap was lost.
+- Keys: the arrows and WASD move the cursor, Enter and Space act once. The first
+  key shows the cursor before anything is done.
+- Call `letGo()` when the position changes under the hand: the other side's
+  move, a menu, a card. A pause does it by itself.
+- `gridMarks({ ink, edge })` draws a cursor (corners), an allowed cell (a dot)
+  and a chosen one (a ring): three shapes, each in two tones that must be 3 to 1
+  apart, so one of them shows on any ground. Draw marks of your own by the same
+  two rules.
+- `gridTouch(grid)` is `arcadeTest.touch` for the layout tool, and `sayCell` the
+  words for a child who listens.
+
+It is for boards whose every cell is a place. One that uses every other square
+(checkers) has targets larger than its cells, and wants its own hit test.
+
 ### turns
 
 Say what your rules are: `start(seed)`, `turn`, `moves`, `play`, `over`. A state
@@ -360,7 +398,7 @@ Cut from what these games already have. "From" is the best place to start.
 | `second-chance` | After a lost match, back to the latest turn that was not yet lost. | plumrow `game/match.ts` (`secondChance`) |
 | `solver` | Proof that a deal can be won, kept beside it. | fernpatience `core/solver.ts`; tidebloom `core/solver.ts` |
 | `card-table` | Cards picked up, dragged, fanned and dropped forgivingly. | fernpatience `game/table.ts`, `game/drop.ts`, `game/layout.ts` |
-| `grid` | Cells, lines, shapes that fit, what clears. | tidebloom `core/grid.ts`, `core/shapes.ts`, `core/dealer.ts` |
+| `shapes` | Pieces of several cells over `grid`: what fits, what clears. | tidebloom `core/grid.ts`, `core/shapes.ts`, `core/dealer.ts` |
 | `logic-grid` | A puzzle with one answer, made, graded, hinted by the easiest next step. | latticelark `core/maker.ts`, `core/solve.ts`, `core/teach.ts` |
 | `memory` | A mind that notices, forgets and muddles: opponents and simulated children. | peekaburrow `core/mind.ts` |
 | `physics-round` | Circles that fall, stack and settle in a jar. | dragonjar `sim/physics.ts` |
