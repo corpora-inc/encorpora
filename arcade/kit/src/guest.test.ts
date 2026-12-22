@@ -105,6 +105,13 @@ test("a frame that throws is logged and the loop goes on; one that always throws
   stop()
   run(5)
   assert.equal(steps, 1_010, "a stopped loop ran on")
+  // Words that never repeat are no way round it.
+  arcade.loop(() => {
+    throw new Error(`no tile ${at}`)
+  })
+  const before = errors.mock.callCount()
+  run(2_000)
+  assert.ok(errors.mock.callCount() - before <= 30, `${errors.mock.callCount() - before} lines more`)
 })
 
 test("outside a host, connect resolves null and says why in the console", async (t) => {

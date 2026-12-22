@@ -317,7 +317,7 @@ jobs:
           # DEEPSWARM (arcade/games/deepswarm) builds the Dynawalla horde game
           # and the shared pack modules it imports by path, so a change to
           # either runs the arcade's acceptance check on it.
-          set_output arcade '^(arcade/|dynawalla/packs/sdk/(src/|package\.json$)|dynawalla/games/horde/|dynawalla/packs/shared/)'
+          set_output arcade '^(arcade/|amp/src/arcade-kit/|dynawalla/packs/sdk/(src/|package\.json$)|dynawalla/games/horde/|dynawalla/packs/shared/)'
           # Which games `arcade-accept` accepts: the changed ones, or every one
           # when what they share changed (arcade_games.py says what that is).
           # An edit to the arcade's own jobs here tries them on every game.

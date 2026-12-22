@@ -67,7 +67,7 @@ const BROKEN: readonly (readonly [Rule, RegExp])[] = [
   ["soak", /^the heap grew by \d+(\.\d)? MB in \d+ s, from [\d.]+ MB to [\d.]+ MB; at most \d+ MB$/m],
   ["reload", /^started again: hat was "red" and is "none" again$/m],
   ["held", /^Space held for 5 s from the title did [2-9] things; one press is one act \(tapped, it did 1\)$/m],
-  ["pilot", /^the pilot ended 0 rounds in \d+ s; at least 2$/m],
+  ["pilot", /^the pilot ended 0 rounds in \d+ s; at least 1$/m],
   ["career", /^12 sessions in a row with nothing new, after session 20; fewer than 10 before session 50$/],
 ]
 
@@ -93,6 +93,14 @@ test("a game that sends the speaker more than it can play fails sound, and only 
   const report = await runCheck({ gameDir: fixture("sound-clip"), only: ["sound"], playSeconds: SHORT })
   assert.match(report.results[0]?.problems.join("\n") ?? "", /^\d+ samples clipped: more is sent to the speaker than it can play/)
   assert.doesNotMatch(report.results[0]?.problems.join("\n") ?? "", /silent/)
+})
+
+test("a loss random play could never show is caught by the game's full save", { timeout: 240_000 }, async () => {
+  const report = await runCheck({ gameDir: fixture("reload-full"), only: ["reload"], playSeconds: SHORT })
+  const [result] = report.results
+  assert.equal(result?.ok, false, "a hat lost at every load passed")
+  assert.match(result?.problems.join("\n") ?? "", /^started again: hat was "red" and is "none"$/m)
+  assert.match(result?.detail ?? "", /^the game's full save: 2 of 2 fields differ/)
 })
 
 test("a game played before its save has loaded, and stored over it, fails reload for that alone", { timeout: 240_000 }, async () => {

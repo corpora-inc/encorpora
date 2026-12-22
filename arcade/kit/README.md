@@ -92,8 +92,9 @@ as a child would, and starts again. It must
   the game and not a film of it;
 - take a child's time (a move a second or so, never a move a frame), so its
   sound, its frames and its memory are those of play;
-- begin and end two rounds or more in 90 seconds, each with a score. A game
-  whose rounds are longer plays short ones or starts near their end;
+- end its rounds, each with a score, in about the time `roundSeconds` says: the
+  check watches for two and a half of them, 90 seconds at least and six minutes
+  at most;
 - keep going for as long as it is left, through whatever opens as it goes;
 - obey `pause`, `time-up`, sound and reduced motion as ever, and give way for
   nothing else: no choice may wait for a person.

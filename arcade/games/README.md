@@ -122,6 +122,30 @@ nothing it does counts.
     node ../../check/bin/play.ts . --mode pilot       watch it: stills, sound, messages
     npm run dev, then ?pilot=1                         the same, live
 
+## A full save
+
+The check starts a game again from a save and looks for anything lost
+(`reload`). What random play happens to choose is little, so a game prints a
+save of its own with every field away from what a new child has: a coat bought
+and worn, a level reached, a streak, a run half played. `package.json` has
+`"full-save": "node tools/full-save.ts"`, and the tool prints only this:
+
+```ts
+import { emptySave } from "../src/save.ts"
+
+const save = { ...emptySave(), coat: "oak", own: ["oak", "ash"], runs: 12, best: 340 }
+console.log(JSON.stringify({ save, mayChange: ["resume", "daily.date"] }))
+```
+
+`mayChange` names what one short visit may alter in any way: a game in progress,
+a day, a seed. A name covers everything inside it. Any other number may only
+grow, a list may only gain, and the rest must come back as it was. A field left
+as a new child has it is named in the report, since losing it would not show.
+
+To try the two rules about saves and held keys on one game:
+
+    node ../../check/bin/check.ts . --only reload,held
+
 ## The simulated career
 
 Something new must keep coming ([the bar](../QUALITY.md), line 6). A game shows

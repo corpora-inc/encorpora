@@ -34,6 +34,8 @@ export type Break =
   | "soak"
   /** Loads its save over with a new child's hat. */
   | "reload"
+  /** The same fault in a hat no random play could win: only a full save shows it. */
+  | "reload-full"
   /** Plays, and stores, before its save has loaded. */
   | "reload-slow"
   /** Takes every repeat of a held key for a press; its rounds last a second. */
@@ -100,7 +102,7 @@ export async function startFixture(broken: Break): Promise<void> {
     const result = await arcade.saves.load()
     if (result.ok && result.save && !(broken === "reload-slow" && playing)) {
       revision = result.save.revision
-      save = { ...save, ...(result.save.data as typeof save), ...(broken === "reload" ? { hat: "none" } : {}) }
+      save = { ...save, ...(result.save.data as typeof save), ...(broken === "reload" || broken === "reload-full" ? { hat: "none" } : {}) }
     }
     loaded = true
     if (wanted) begin()
@@ -134,7 +136,7 @@ export async function startFixture(broken: Break): Promise<void> {
     started = t
     if (broken !== "time-up") arcade.round.end(ran)
     // Five seconds of a round wins the hat; a round cut short wins nothing.
-    save = { rounds: save.rounds + 1, hat: ran >= 5 ? "red" : save.hat }
+    save = { rounds: save.rounds + 1, hat: ran >= 5 && broken !== "reload-full" ? "red" : save.hat }
     void store()
   }
 

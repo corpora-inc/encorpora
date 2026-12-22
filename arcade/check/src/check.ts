@@ -15,10 +15,10 @@ import { clippingInFrame, drawLoadInFrame, frameTimesInFrame, workInFrame } from
 import { career } from "./career.ts"
 import { controlsInFrame } from "./controls.ts"
 import { type Hands, handsOn } from "./hands.ts"
-import { judgeMonkey, judgePilot, judgeSoak, judgeSound, judgeTargets, PLAY_LIMITS } from "./judge.ts"
+import { judgeMonkey, judgePilot, judgeSoak, judgeSound, judgeTargets, PLAY_LIMITS, pilotSeconds } from "./judge.ts"
 import { type Mode, type Played, type PlayOptions, play, rejoin } from "./play.ts"
 import { seeded } from "./random.ts"
-import { fieldsOf, lost } from "./reload.ts"
+import { changed, fieldsOf, fullSave, lost, untried } from "./reload.ts"
 import { buildAside, type Session, sleep, type Stand, startStand, until } from "./stand.ts"
 
 export const RULES = [
@@ -117,7 +117,6 @@ export async function runCheck(options: {
 }): Promise<Report> {
   const gameDir = resolve(options.gameDir)
   const say = options.log ?? (() => {})
-  const playSeconds = options.playSeconds ?? { monkey: PLAY_LIMITS.monkeySeconds, pilot: PLAY_LIMITS.pilotSeconds }
   const wanted = new Set<Rule>(options.only && options.only.length > 0 ? options.only : RULES)
   const out = join(gameDir, ".check")
   mkdirSync(out, { recursive: true })
@@ -126,6 +125,7 @@ export async function runCheck(options: {
 
   say("reading game.json")
   const read = readManifest(gameDir)
+  const playSeconds = options.playSeconds ?? { monkey: PLAY_LIMITS.monkeySeconds, pilot: pilotSeconds(read.manifest?.roundSeconds ?? 0) }
   const results = new Map<Rule, Result>()
   const record = (rule: Rule, finding: Finding & { partial?: string }, blocked = false) => {
     if (!wanted.has(rule)) return
@@ -698,7 +698,7 @@ export async function runCheck(options: {
           say("letting the game play itself")
           // Its own first tap is never made: a gesture is what lets sound start.
           piloted = await probe("pilot", "pilot", { seconds: playSeconds.pilot, record: true, memoryAt: [PLAY_LIMITS.soakFromSeconds] })
-          record("pilot", judgePilot(piloted.summary))
+          record("pilot", judgePilot(piloted.summary, manifest.roundSeconds, playSeconds.pilot))
         }, false)
     }
 
@@ -742,11 +742,16 @@ export async function runCheck(options: {
     if (wanted.has("reload") && !results.has("reload")) {
       await part(["reload"], async () => {
         if (!manifest.saves) return record("reload", { ok: true, detail: "the game keeps no save", problems: [] })
-        if (kept === null) return record("reload", { ok: true, detail: "the random play brought about no save to try", problems: [] })
-        const first: Json = kept
-        say("saving, starting again and saving again")
+        const declared = fullSave(gameDir)
+        const full = declared.full
+        const first: Json | null = full?.save ?? kept
+        if (first === null || declared.problems.length > 0) {
+          const why = "the random play brought about no save to try, and the game prints no full one"
+          return record("reload", { ok: true, detail: "", problems: declared.problems, partial: `reload: not judged, ${why}` })
+        }
+        say(`saving, starting again and saving again${full ? ", with the game's full save" : ""}`)
         /** Start with `save` (none for a new child), do the least that makes the game store, and read what it stored. */
-        const again = async (save: Json | null, slow: boolean): Promise<{ stored: Json | null; errors: string[] }> => {
+        const again = async (save: Json | null, slow: boolean): Promise<{ stored: Json | null; played: boolean; errors: string[] }> => {
           const session = await open(slow ? { loadDelay: String(PLAY_LIMITS.slowLoadMs) } : {}, phone)
           const stores = () => gameCalls(session, "save.store")
           if (save !== null) {
@@ -757,14 +762,19 @@ export async function runCheck(options: {
           const before = await stores()
           const stored = async () => (await stores()) > before
           if (slow) {
-            // Play, before the host has answered.
-            await press(session, "mouse", phone)
-            await sleep(PLAY_LIMITS.slowLoadMs + 1_500)
+            // Play, before the host has answered: the title may not listen at once, so again and again.
+            const answered = Date.now() + PLAY_LIMITS.slowLoadMs
+            while (Date.now() < answered && (await begun(session)) === 0) {
+              await press(session, "mouse", phone)
+              await sleep(150)
+            }
+            await sleep(Math.max(0, answered - Date.now()) + 1_500)
           } else {
             await sleep(1_500)
             if (!(await stored())) await startPlay(session, phone)
             await sleep(1_000)
           }
+          const played = (await begun(session)) > 0
           await session.page.evaluate(() => window.devhost.timeUp())
           await until(3_000, stored)
           await sleep(500)
@@ -772,22 +782,33 @@ export async function runCheck(options: {
           const did = await stored()
           const errors = [...session.errors]
           await close(session)
-          return { stored: did ? (JSON.parse(text) as Json) : null, errors }
+          return { stored: did ? (JSON.parse(text) as Json) : null, played, errors }
         }
-        const fresh = await again(null, false)
+        const fresh = (await again(null, false)).stored
         const problems: string[] = []
-        const tried: string[] = []
+        const notJudged: string[] = []
         for (const [name, slow] of [["started again", false], [`played before a load that took ${PLAY_LIMITS.slowLoadMs / 1000} s`, true]] as const) {
-          const { stored, errors } = await again(first, slow)
+          const { stored, played, errors } = await again(first, slow)
           problems.push(...errors.map((error) => `${name}: ${error}`))
-          if (stored === null) tried.push(`${name}: it stored nothing`)
+          if (stored === null) notJudged.push(`${name}: ${played ? "a round was played and nothing stored" : "no round began and nothing was stored"}`)
           else {
-            tried.push(name)
-            const gone = lost(first, stored, fresh.stored)
+            const gone = full ? changed(full, stored) : lost(first, stored, fresh)
             problems.push(...gone.slice(0, 8).map((field) => `${name}: ${field}`), ...(gone.length > 8 ? [`${name}: and ${gone.length - 8} fields more`] : []))
           }
         }
-        record("reload", { ok: problems.length === 0, detail: `${fieldsOf(first).size} fields; ${tried.join("; ")}`, problems })
+        const all = fieldsOf(first)
+        const blank = fieldsOf(fresh)
+        const differ = [...all].filter(([path, value]) => JSON.stringify(value) !== JSON.stringify(blank.get(path))).length
+        if (fresh === null) notJudged.push("a new child's visit stored nothing to compare with")
+        const same = full && fresh !== null ? untried(full, fresh) : []
+        if (same.length > 0) notJudged.push(`the full save holds a new child's value in ${same.slice(0, 6).join(", ")}${same.length > 6 ? ` and ${same.length - 6} more` : ""}`)
+        if (!full) notJudged.push(`only ${differ} of ${all.size} fields differed from a new child's (random play chose them): print a full save`)
+        record("reload", {
+          ok: problems.length === 0,
+          detail: `${full ? "the game's full save" : "the random play's save"}: ${differ} of ${all.size} fields differ from a new child's`,
+          problems,
+          ...(notJudged.length > 0 ? { partial: `reload: ${notJudged.join("; ")}` } : {}),
+        })
       })
     }
 
@@ -811,6 +832,7 @@ export async function runCheck(options: {
               screen: (await session.game.frame.evaluate(controlsInFrame)).map((control) => control.label.replace(/\d+/g, "#")).join("|"),
             })
             let last = await read()
+            let before = last.screen
             let count = 0
             let pressing = true
             const pressed = (held ? hands.hold(key, PLAY_LIMITS.heldMs) : hands.key(key).then(() => sleep(PLAY_LIMITS.heldMs))).finally(() => {
@@ -820,7 +842,14 @@ export async function runCheck(options: {
               await sleep(150)
               const now = await read()
               if (now.asked > last.asked) count += now.asked - last.asked
-              else if (!now.open && !last.open && now.screen !== last.screen) count++
+              else if (!now.open && !last.open && now.screen !== last.screen) {
+                // Buttons may arrive one by one: a screen counts once it has held still for two looks.
+                const settled = now.screen === before
+                before = now.screen
+                if (!settled) continue
+                count++
+              }
+              before = now.screen
               last = now
             }
             await pressed

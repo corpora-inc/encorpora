@@ -594,8 +594,9 @@ function makeClient(connect: Connect, port: MessagePort): Arcade {
     loop(step) {
       let stopped = false
       let last: number | null = null
-      /** How often each error has come: said the first time, then the 2nd, 4th, 8th... */
-      const thrown = new Map<string, number>()
+      let thrown = 0
+      /** The errors already said, by their words: a few, since words can hold a number that never repeats. */
+      const said = new Set<string>()
       const frame = (at: number) => {
         if (stopped || over) return
         if (paused) last = null
@@ -606,10 +607,11 @@ function makeClient(connect: Connect, port: MessagePort): Arcade {
             step(dt)
           } catch (error) {
             const what = String(error)
-            const times = (thrown.get(what) ?? 0) + 1
-            thrown.set(what, times)
+            thrown++
+            const first = !said.has(what) && said.size < 10
+            if (first) said.add(what)
             // A frame that throws every time would fill the console sixty times a second.
-            if (Number.isInteger(Math.log2(times))) console.error(`[arcade] the game's frame threw (${times === 1 ? "the first time" : `${times} times now`}); the loop goes on`, error)
+            if (first || Number.isInteger(Math.log2(thrown))) console.error(`[arcade] the game's frame threw (${thrown === 1 ? "the first time" : `${thrown} times now`}); the loop goes on`, error)
           }
         }
         requestAnimationFrame(frame)

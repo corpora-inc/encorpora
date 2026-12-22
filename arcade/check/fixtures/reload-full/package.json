@@ -1,0 +1,11 @@
+{
+  "name": "@corpora/arcade-fixture-reload-full",
+  "version": "0.0.0",
+  "private": true,
+  "license": "BUSL-1.1",
+  "type": "module",
+  "description": "A fixture: a hat that every load takes off.",
+  "scripts": {
+    "full-save": "node full-save.ts"
+  }
+}

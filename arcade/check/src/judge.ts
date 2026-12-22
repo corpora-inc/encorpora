@@ -28,8 +28,11 @@ export const PLAY_LIMITS = {
   /** How long a key is held, and how long a slow host takes to answer a load. */
   heldMs: 5_000,
   slowLoadMs: 1_500,
-  pilotSeconds: 90,
-  pilotRounds: 2,
+  /** How long a pilot is watched: by the length of its rounds, between these. */
+  pilotLeast: 90,
+  pilotMost: 360,
+  /** The least of that time spent with a round open. */
+  pilotShare: 0.4,
 } as const
 
 const seconds = (at: number) => `${at.toFixed(0)} s`
@@ -117,16 +120,30 @@ export function judgeSoak(summary: Summary): Finding {
   }
 }
 
-export function judgePilot(summary: Summary): Finding {
+/** How long a pilot is watched: two and a half of the game's own rounds, within reason. */
+export const pilotSeconds = (roundSeconds: number) => Math.min(PLAY_LIMITS.pilotMost, Math.max(PLAY_LIMITS.pilotLeast, Math.ceil(roundSeconds * 2.5)))
+
+/** Rounds that must end in that time: two where two fit, one where one does, none where a round outlasts it. */
+export const pilotRounds = (roundSeconds: number, watched: number) => (watched >= roundSeconds * 2.5 ? 2 : watched >= roundSeconds * 1.2 ? 1 : 0)
+
+export function judgePilot(summary: Summary, roundSeconds: number, watched: number): Finding {
   const { rounds } = summary
-  const scored = rounds.scores.filter((score) => score !== null).length
-  const least = PLAY_LIMITS.pilotRounds
+  const scored = rounds.scores.filter((score) => score !== null)
+  const least = pilotRounds(roundSeconds, watched)
+  const share = rounds.playSeconds / Math.max(1, summary.seconds)
   return {
     ok: true,
-    detail: `${rounds.begun} rounds begun, ${rounds.ended} ended in ${seconds(summary.seconds)}; scores ${rounds.scores.map((score) => score ?? "none").join(", ") || "none"}`,
+    detail: `${rounds.begun} rounds begun, ${rounds.ended} ended in ${seconds(summary.seconds)}, ${(share * 100).toFixed(0)}% of it in play (a round is ${roundSeconds} s); scores ${rounds.scores.map((score) => score ?? "none").join(", ") || "none"}`,
     problems: [
       ...broken(summary),
-      ...(rounds.ended < least ? [`the pilot ended ${rounds.ended} rounds in ${seconds(summary.seconds)}; at least ${least}`] : scored < least ? [`only ${scored} of the pilot's ${rounds.ended} rounds ended with a score`] : []),
+      ...(rounds.ended < least
+        ? [`the pilot ended ${rounds.ended} rounds in ${seconds(summary.seconds)}; at least ${least}`]
+        : scored.length < least
+          ? [`only ${scored.length} of the pilot's ${rounds.ended} rounds ended with a score`]
+          : least > 0 && !scored.some((score) => score > 0)
+            ? ["every round the pilot played ended with 0: it does not play as a child would"]
+            : []),
+      ...(share < PLAY_LIMITS.pilotShare ? [`the pilot was in play for ${(share * 100).toFixed(0)}% of the time; at least ${PLAY_LIMITS.pilotShare * 100}%`] : []),
     ],
   }
 }
