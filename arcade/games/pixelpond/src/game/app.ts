@@ -14,7 +14,7 @@ import { cardActions, cardSaid, cardTitle, clockText, closeButton, endRows, fill
 import { clueOf, type Line, linesOf } from "../core/logic.ts"
 import { facing, FIRST, LARGE, MIDDLE, type Picture, PICTURES, SMALL } from "../core/pictures.ts"
 import { type PondId, pondAt, PONDS } from "../core/ponds.ts"
-import { EMPTY, type Hint, LILY, PEBBLE, type Round, STILL } from "../core/round.ts"
+import { EMPTY, type Hint, LILY, PEBBLE, pictureFor, type Round, STILL } from "../core/round.ts"
 import { WILD_SIZES, wildId } from "../core/wild.ts"
 import { metCount, PEBBLED, playId, TAUGHT } from "../save.ts"
 import { WARDROBE } from "../wardrobe.ts"
@@ -67,6 +67,8 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   let beds: Bed[] = []
   let tool: Tool = "pad"
   let stroke = newStroke()
+  /** The keys are moving the cursor. */
+  let keyed = false
   let hint: Hint | null = null
   /** What the hand shows in the first two ponds, and a line lit for a child who has long done nothing in the next few. */
   let lesson: Hint | null = null
@@ -133,7 +135,9 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     tell: (act: GridAct) => {
       if (act.kind === "act") touch(act.cell, tool)
       else if (act.kind === "look") {
-        sound.step(act.cell)
+        // A mouse that only passes over is silent.
+        if (act.asks) sound.lift(panOf(act.cell))
+        else if (keyed) sound.step(act.cell)
         describe(act.cell)
       }
     },
@@ -492,7 +496,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   type Swimmer = { readonly picture: Picture; readonly y: number; readonly speed: number; readonly size: number; readonly from: number }
   let swimmers: Swimmer[] = []
   function gather(): void {
-    const met = PICTURES.filter((p) => (seam.save.met[p.id] ?? 0) > 0)
+    const met = [...seam.save.friends.slice(0, 5).flatMap((id) => pictureFor(id) ?? []), ...PICTURES.filter((p) => (seam.save.met[p.id] ?? 0) > 0)]
     const off = seam.save.rounds * 3
     const some = met.length <= 4 ? met : Array.from({ length: 4 }, (_, i) => met[(off + i * 5) % met.length] as Picture).filter((p, i, all) => all.indexOf(p) === i)
     swimmers = some.map((picture, i) => ({ picture, y: 0.24 + ((i * 0.377 + 0.1) % 0.62), speed: 13 + ((i * 7) % 11), size: 58 + picture.rows.length * 5, from: i * 0.31 }))
@@ -648,6 +652,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       bits.update(dt)
       if (!round || shell.name !== "play") return
       sound.feel(round.share, busy)
+      showTime()
       if (!pilot || !live()) return
       act += dt
       if (act < 0.55) return
@@ -714,11 +719,15 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     refreshHud()
     resize()
   })
+  /** The host's bar shows the time; a host that does not, gets it here. */
+  function showTime(): void {
+    const left = arcade.settings.hostClock || arcade.clock.remaining === null ? "" : clockText(arcade.clock.remaining)
+    if (hudLeft.textContent !== left) hudLeft.textContent = left
+  }
   let lit = 0
   function refreshHud(): void {
     if (!round) return
-    // The host's bar shows the time; a host that does not, gets it here.
-    hudLeft.textContent = arcade.settings.hostClock || arcade.clock.remaining === null ? "" : clockText(arcade.clock.remaining)
+    showTime()
     if (lit !== round.glow || hudFlies.children.length === 0) hudFlies.replaceChildren(flies(round.glow, 34))
     lit = round.glow
     // The first two ponds are planted and nothing else: no tools to choose from yet.
@@ -754,9 +763,18 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       menuSheet(
         "Pixelpond",
         shell.button("primary", { on: () => shell.closeSheet() }, h("span", { text: "Keep going" })),
+        round.n > 3 ? shell.button("secondary", { on: another }, mark("stranger", 24), h("span", { text: "Someone else" })) : null,
         shell.button("secondary", { on: showHome }, mark("home", 22), h("span", { text: "Home" })),
       ),
     )
+  }
+
+  /** A child who is tired of this one meets a stranger no larger; this one waits. */
+  function another(): void {
+    if (!round) return
+    const { wilds } = seam.save
+    const stranger = wildId(wilds + 1, round.n > 8 ? 8 : 5)
+    start(stranger === round.picture.id ? wildId(wilds + 2, 5) : stranger)
   }
 
   let last: { readonly won: Won; readonly picture: Picture; readonly line: string; readonly news: readonly string[] } | null = null
@@ -853,22 +871,24 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   // ─── Pages ─────────────────────────────────────────────────────────────────
 
   const PAGES = { small: [...FIRST, ...SMALL], middle: MIDDLE, large: LARGE } as const
-  type Page = keyof typeof PAGES
+  type Page = keyof typeof PAGES | "friends"
   let page: Page = "small"
   function showBook(which: Page): void {
     leave()
     page = which
     sound.to("shelf")
     const { met } = seam.save
-    const cells = PAGES[which].map((p) => {
-      const best = met[p.id] ?? 0
-      return level(shell, { cls: "leafing", open: best > 0, chosen: false, label: best > 0 ? `${p.name}, ${best} of 3 fireflies. Play again` : "Not met yet", on: () => start(p.id) }, best > 0 ? creatureArt(p, 90) : icon(60, (c, s) => {
+    const pictures = which === "friends" ? seam.save.friends.flatMap((id) => pictureFor(id) ?? []) : PAGES[which]
+    const cells = pictures.map((p) => {
+      // A stranger once met is a friend, however it went.
+      const best = which === "friends" ? 3 : (met[p.id] ?? 0)
+      return level(shell, { cls: "leafing", open: best > 0, chosen: false, label: best > 0 ? `${p.name}${which === "friends" ? "" : `, ${best} of 3 fireflies`}. Play again` : "Not met yet", on: () => start(p.id) }, best > 0 ? creatureArt(p, 90) : icon(60, (c, s) => {
         c.globalAlpha = 0.5
         drawMark(c, "stranger", s, "#8fa2b8")
-      }, "icon ask"), best > 0 ? flies(best, 16) : null)
+      }, "icon ask"), best > 0 && which !== "friends" ? flies(best, 16) : null)
     })
     const n = { small: 5, middle: 8, large: 10 }
-    shell.show("book", topbar(tabs(shell, "sizes", (Object.keys(PAGES) as Page[]).map((id) => ({ id, label: `${n[id]} by ${n[id]}`, content: [sizeArt(n[id], 24), String(n[id])] })), which, showBook), close()), fill("", h("div", { class: `book n${cells.length}` }, ...cells)))
+    shell.show("book", topbar(tabs<Page>(shell, "sizes", [...(Object.keys(PAGES) as (keyof typeof PAGES)[]).map((id) => ({ id, label: `${n[id]} by ${n[id]}`, content: [sizeArt(n[id], 24), String(n[id])] })), ...(seam.save.friends.length > 0 ? [{ id: "friends" as const, label: "Strangers met", content: [mark("stranger", 28)] }] : [])], which, showBook), close()), fill("", h("div", { class: `book n${which === "friends" ? 14 : cells.length}` }, ...cells)))
   }
   /** A size, drawn as a few of its squares. */
   const sizeArt = (n: number, size: number) => icon(size, (c, s) => {
@@ -958,7 +978,9 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
         lifted()
         return true
       }
+      keyed = true
       const used = hands.key(event)
+      keyed = false
       lifted()
       return used
     },

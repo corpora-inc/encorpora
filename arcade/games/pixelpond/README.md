@@ -34,7 +34,8 @@ The second pond is shown the same way; the tools come with the third.
 - **A gentle start**: after a pond that went hard, the next begins with some of
   what logic proves already planted. A good one takes one step of that back.
 - **Put down and picked up**: every stroke is kept. The last four ponds left half
-  done wait, and Play goes to the newest first.
+  done wait, and Play goes to the newest first. The menu has "Someone else" for a
+  child who is tired of this one: a stranger no larger, while this one waits.
 
 Keys: arrows move, Space or Enter plants, X puts a pebble, H is the hint.
 
@@ -51,7 +52,8 @@ with a search that shares nothing with it.
 
 **Strangers** (`src/core/wild.ts`) are made from a seed, in three sizes, and held
 to the same proof as they are made: 200 of each size in the tests. A seed is the
-same creature for ever, because saves hold it.
+same creature for ever, because saves hold it. The last fourteen met have a page in
+the book.
 
 ## What is new, and when
 

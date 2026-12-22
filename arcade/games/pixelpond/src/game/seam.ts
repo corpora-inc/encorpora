@@ -6,7 +6,7 @@ import { type Item, Rack } from "../../../../parts/wardrobe/index.ts"
 import { opened } from "../core/ponds.ts"
 import { pictureFor, Round } from "../core/round.ts"
 import { readWild } from "../core/wild.ts"
-import { type SaveData, SAVE } from "../save.ts"
+import { FRIENDS, type SaveData, SAVE } from "../save.ts"
 import { WARDROBE } from "../wardrobe.ts"
 
 /** Ponds between baskets. */
@@ -52,7 +52,10 @@ export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.j
     const had = this.opened()
     const wild = readWild(picture.id)
     const first = wild ? wild.seed > save.wilds : (save.met[picture.id] ?? 0) === 0
-    if (wild) save.wilds = Math.max(save.wilds, wild.seed)
+    if (wild) {
+      save.wilds = Math.max(save.wilds, wild.seed)
+      save.friends = [picture.id, ...save.friends.filter((id) => id !== picture.id)].slice(0, FRIENDS)
+    }
     else save.met[picture.id] = Math.max(save.met[picture.id] ?? 0, glow)
     save.rounds += 1
     save.glow += glow

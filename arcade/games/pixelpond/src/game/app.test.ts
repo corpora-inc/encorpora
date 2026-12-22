@@ -4,7 +4,8 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
-import type { Json, LoadResult } from "../../../../kit/src/index.ts"
+import type { Json, LoadResult, Settings } from "../../../../kit/src/index.ts"
+import { Rng } from "../../../../parts/rng/index.ts"
 import type { Rect } from "../../../../parts/shell/index.ts"
 import { fakeArcade } from "../../../../parts/seam/fake.ts"
 import { FakeElement, fakePage } from "../../../../parts/shell/page.ts"
@@ -14,13 +15,13 @@ import { startGame } from "./app.ts"
 
 type Hook = { win: () => void; start: (id: string) => void; state: () => { cells: string; id: string; hint: Hint | null; box: Rect | null; tight: boolean } }
 
-function open(load?: Promise<LoadResult>, save?: SaveData) {
+function open(load?: Promise<LoadResult>, save?: SaveData, settings: Partial<Settings> = {}) {
   const page = fakePage()
   // Drawing goes nowhere; whatever is made of the pen is another pen.
   const pen: unknown = new Proxy(() => {}, { get: (_, k) => (k === "width" ? 10 : () => pen), set: () => true, apply: () => pen })
   FakeElement.prototype.getContext = () => pen as null
   Object.assign(globalThis, { ResizeObserver: class { observe() {} }, getComputedStyle: () => ({ fontSize: "40px" }) })
-  const fake = fakeArcade()
+  const fake = fakeArcade({ settings })
   if (load) fake.arcade.saves.load = () => load
   if (save) fake.answers.load.push({ ok: true, save: { data: save as unknown as Json, revision: 1 } })
   startGame(fake.arcade, page.root)
@@ -206,4 +207,70 @@ test("every page opens, and a basket is opened and shown", async () => {
   assert.ok(page.one(".moment-card"))
   frames(3)
   assert.ok(page.one(".met-card"))
+  // The stranger is a friend now, with a page in the book.
+  page.all("button").find((b) => b.getAttribute("aria-label") === "Home")?.click()
+  page.one(".tile.book")?.click()
+  page.all(".tab")[3]?.click()
+  assert.equal(page.all(".leafing").length, 1)
+})
+
+test("tired of this one: someone else comes, no larger, and this one waits", async () => {
+  const { page, settle, hook, drag } = open(undefined, later())
+  await settle()
+  page.one(".play")?.click()
+  drag([10, 14])
+  const press = (text: string) => page.all("button").find((b) => b.textContent === text)?.click()
+  page.one(".menu-btn")?.click()
+  press("Someone else")
+  assert.equal(hook().state().id, "w1x5")
+  page.one(".menu-btn")?.click()
+  press("Home")
+  page.one(".play")?.click()
+  assert.equal(hook().state().id, "minnow")
+  assert.equal(hook().state().cells.slice(10, 15), "11111")
+})
+
+test("it plays itself for the checks: ponds begin, end with a score, and the next begins", async () => {
+  const { settle, frames, of } = open(undefined, undefined, { pilot: true })
+  await settle()
+  for (let i = 0; i < 150; i++) {
+    frames(1)
+    if (i % 10 === 0) await settle()
+  }
+  assert.ok(of("round.end").length >= 5, `${of("round.end").length} ponds`)
+  assert.ok(of("round.end").every((c) => c.input === 3))
+})
+
+test("random hands: no error, no pond that cannot be gone on with, and a pond always begins again", async () => {
+  for (let seed = 1; seed <= 6; seed++) {
+    const rng = new Rng(seed)
+    const { page, settle, hook, drag, frames, emit, state } = open(undefined, later({ rests: seed % 4, rounds: 10 * seed, met: { spark: 3, koi: 2, otter: 1 } }))
+    await settle()
+    for (let i = 0; i < 700; i++) {
+      const roll = rng.next()
+      const n = hook().state().cells.length
+      if (roll < 0.35 && n > 0) drag(Array.from({ length: 1 + rng.int(4) }, () => rng.int(n)), rng.chance(0.5) ? "touch" : "mouse")
+      else if (roll < 0.6) rng.pick(page.all("button:not(:disabled)"))?.click()
+      else if (roll < 0.8) page.press(rng.pick(["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " ", "Enter", "x", "h", "Escape"]))
+      else if (roll < 0.83) {
+        emit("pause")
+        if (n > 0) drag([0, 1])
+        emit("resume")
+      } else frames(rng.next() * 2)
+      if (i % 20 === 0) await settle()
+      assert.equal(state.over, false)
+    }
+    page.press("Escape")
+    for (let k = 0; k < 40 && hook().state().id === ""; k++) {
+      const next = page.one(".play") ?? page.one("button.primary") ?? page.one(".moment-card") ?? page.one(".close-x")
+      next?.click()
+      await settle()
+      frames(0.5)
+    }
+    assert.notEqual(hook().state().id, "", `seed ${seed}`)
+    if (page.one(".menu")) page.press("Escape")
+    hook().win()
+    frames(4)
+    assert.ok(page.one(".met-card"), `seed ${seed}`)
+  }
 })

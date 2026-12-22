@@ -32,7 +32,7 @@ async function ready(options: FakeOptions = {}) {
 
 test("everything a child has is there on the next visit", async () => {
   // A new field in the save goes here too, away from its default: the test says so if it is forgotten.
-  const full: SaveData = { ...SAVE.empty(), met: { spark: 3, koi: 1 }, wilds: 4, rounds: 12, glow: 30, ease: 2, rests: 2, koi: 1, seen: 3, news: ["pond:plum"], own: ["pad-moon"], gifts: ["pad:ember"], pad: "ember", open: [{ id: "frog", cells: "1".padEnd(25, "0"), slips: 1, leans: 2 }, { id: "w5x8", cells: "2".padEnd(64, "0"), slips: 0, leans: 0 }] }
+  const full: SaveData = { ...SAVE.empty(), met: { spark: 3, koi: 1 }, wilds: 4, friends: ["w4x8", "w2x5"], rounds: 12, glow: 30, ease: 2, rests: 2, koi: 1, seen: 3, news: ["pond:plum"], own: ["pad-moon"], gifts: ["pad:ember"], pad: "ember", open: [{ id: "frog", cells: "1".padEnd(25, "0"), slips: 1, leans: 2 }, { id: "w5x8", cells: "2".padEnd(64, "0"), slips: 0, leans: 0 }] }
   assert.deepEqual(saveFaults(SAVE, full), [])
   assert.deepEqual(await twoVisits(full, (arcade) => new Seam(arcade)), full)
 })

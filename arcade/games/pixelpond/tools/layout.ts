@@ -5,6 +5,7 @@
 
 import { walkGame } from "../../../parts/layout-tool/index.ts"
 import { LARGE, MIDDLE, SMALL } from "../src/core/pictures.ts"
+import { wildId } from "../src/core/wild.ts"
 import { SAVE, TAUGHT } from "../src/save.ts"
 
 const later = SAVE.empty()
@@ -13,6 +14,8 @@ later.rounds = 97
 later.glow = 150
 later.rests = 2
 later.koi = 3
+later.wilds = 14
+later.friends = Array.from({ length: 14 }, (_, i) => wildId(14 - i, i % 2 ? 8 : 10))
 later.seen = TAUGHT
 later.news = ["pond:deep", "pad:shell"]
 
@@ -37,6 +40,8 @@ await walkGame({ dir: new URL("..", import.meta.url), name: "layout", query: "re
   await w.sweep("title, later")
   await w.tap(".tile.book")
   await w.sweep("book")
+  await w.tap(".tab:last-child")
+  await w.sweep("book, strangers met")
   await w.key("Escape")
   await w.tap(".tile.strangers")
   await w.sweep("strangers")

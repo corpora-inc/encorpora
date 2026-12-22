@@ -29,9 +29,13 @@ export type Hint = { readonly kind: "pad" | "still" | "lift"; readonly cell: num
 /** A game put down, to be picked up. */
 export type Kept = { readonly id: string; readonly cells: string; readonly slips: number; readonly leans: number }
 
-export const pictureFor = (id: string): Picture | null => {
+const made = new Map<string, Picture>()
+export function pictureFor(id: string): Picture | null {
   const w = readWild(id)
-  return w ? wild(w.seed, w.n) : pictureOf(id)
+  if (!w) return pictureOf(id)
+  const had = made.get(id) ?? wild(w.seed, w.n)
+  made.set(id, had)
+  return had
 }
 
 /** Slips and squares done by the hint that still leave three fireflies, and two. */

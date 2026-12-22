@@ -10,6 +10,9 @@ export const TAUGHT = 1
 /** The pebble has been tried: its button stops beckoning. */
 export const PEBBLED = 2
 
+/** Strangers the book has room for. */
+export const FRIENDS = 14
+
 export const SAVE = defineSave({
   version: 1,
   fields: {
@@ -17,6 +20,8 @@ export const SAVE = defineSave({
     met: table(PICTURES.map((p) => p.id), tally(3)),
     /** Strangers met: the next one is made from this number. */
     wilds: tally(99_999),
+    /** The last of them, the newest first: they have a page in the book. */
+    friends: keys(FRIENDS),
     rounds: tally(),
     /** Fireflies in all. */
     glow: tally(),
