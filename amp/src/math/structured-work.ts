@@ -1228,6 +1228,9 @@ function partsFollow(
   // Each part changes by the same kind of move; unchanged parts may stay.
   let changed = 0;
   let reasonOnly = false;
+  // Whether some part makes the very move that was named.
+  let named = false;
+  const signed = move === "add" || move === "subtract";
   for (let i = 0; i < prev.length; i++) {
     const a = prev[i]!,
       b = next[i]!;
@@ -1236,37 +1239,33 @@ function partsFollow(
     changed++;
     // Each part of "x − 2 = 0 or x + 3 = 0" may need its own sign: one
     // reason names adding or subtracting (or multiplying or dividing) for all.
-    const family: Move[] =
-      prev.length > 1 && (move === "add" || move === "subtract")
+    const family: readonly Move[] =
+      prev.length > 1 && signed
         ? ["add", "subtract"]
         : prev.length > 1 && (move === "multiply" || move === "divide")
           ? ["multiply", "divide"]
           : [move];
+    const written = partMoves(a, b, positive);
     // t = d/r is d/r = t: the move may be written with its sides swapped,
     // and the symmetric property need not be a line of its own.
-    const verdicts = family.map((m) => partMove(a, b, m, positive));
-    if (verdicts.includes("ok")) continue;
-    if (move !== "symmetric")
-      verdicts.push(...family.map((m) => partMove(a, turned(b), m, positive)));
-    if (verdicts.includes("ok")) continue;
-    if (!verdicts.includes("reason")) return "move";
-    reasonOnly = true;
+    const swapped = partMoves(a, turned(b), positive);
+    if (!written.size && !swapped.size) return "move";
+    const kinds = new Set(written);
+    // −x < −4 to x > 4 changes every sign: a division by −1. Read from the
+    // other side it equals adding x + 4, which is not the move it shows.
+    const scaled = written.has("multiply") || written.has("divide");
+    if (move !== "symmetric" && !(signed && scaled))
+      for (const kind of swapped) kinds.add(kind);
+    if (kinds.has(move)) named = true;
+    if (!family.some((kind) => kinds.has(kind))) reasonOnly = true;
   }
   if (!changed) return "move";
-  return reasonOnly ? "reason" : "ok";
+  // "Add" needs a part that adds: x + 5 = 0 or x + 4 = 0 only subtracts.
+  return reasonOnly || (signed && !named) ? "reason" : "ok";
 }
-/** One part of a line: "ok" for a valid move of this kind, "reason" for a
- * valid move of another kind, "move" for a change no move explains. */
-function partMove(
-  a: Relation,
-  b: Relation,
-  move: Move,
-  positive: readonly string[],
-): "ok" | "reason" | "move" {
-  const kinds = validMoves(a, b, sideRF(a), sideRF(b), positive);
-  if (!kinds.size) return "move";
-  return kinds.has(move) ? "ok" : "reason";
-}
+/** The kinds of move that turn one part of a line into another. */
+const partMoves = (a: Relation, b: Relation, positive: readonly string[]) =>
+  validMoves(a, b, sideRF(a), sideRF(b), positive);
 /** Every move that turns relation a into relation b. */
 export function validMoves(
   a: Relation,
@@ -1310,7 +1309,14 @@ export function validMoves(
     return out;
   }
   // Symmetric: the sides trade places and the sign is read the other way.
-  if (b.op === flipOp(a.op) && rfEq(A.L, B.R) && rfEq(A.R, B.L))
+  // A side that is also expanded, combined or factored is another move.
+  if (
+    b.op === flipOp(a.op) &&
+    rfEq(A.L, B.R) &&
+    rfEq(A.R, B.L) &&
+    sameSide(a.left, b.right!) &&
+    sameSide(a.right!, b.left)
+  )
     out.add("symmetric");
   // Adding the same nonzero amount to both sides keeps the sign.
   if (a.op === b.op) {
@@ -1356,6 +1362,10 @@ function pieces(n: Node): string[] {
 }
 const samePieces = (a: Node, b: Node) =>
   JSON.stringify(pieces(a)) === JSON.stringify(pieces(b));
+/** Two sides of equal value that are written alike: the same terms or factors
+ * in any order, or one number written two ways (0.5 and 1/2). */
+const sameSide = (a: Node, b: Node) =>
+  samePieces(a, b) || (literal(a) && literal(b));
 /** A single number written out: 5, −4, 3/4, −3/4, 2.5 (fractions in
  * lowest terms). */
 function literal(n: Node): boolean {

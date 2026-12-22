@@ -419,4 +419,34 @@ test("reading a line from its other side never lets the wrong reason through", (
   assert.ok(step("x+6=0 or x-1=0", "1=x or x=-6", "subtract"));
   assert.ok(!step("x+6=0 or x-1=0", "x=-1 or x=6", "subtract"));
   assert.ok(!step("x+6=0 or x-1=0", "x-1=0 or x+6=0", "subtract"));
+  // Changing every sign is multiplying or dividing by -1. Read from the other
+  // side it looks like adding both sides, but nobody made that move.
+  for (const [a, b] of [
+    ["-x<-4", "x>4"],
+    ["-x>=2", "x<=-2"],
+    ["-x=-4", "x=4"],
+    ["-2x=6", "2x=-6"],
+    ["1-x=0", "x-1=0"],
+    ["-x=1 or -x=2", "x=-1 or x=-2"],
+  ] as const) {
+    for (const move of ["add", "subtract"] as const)
+      assert.ok(!step(a, b, move), `${a} to ${b} by ${move}`);
+    assert.ok(step(a, b, "divide"), `${a} to ${b}`);
+    assert.ok(step(a, b, "multiply"), `${a} to ${b}`);
+  }
+  assert.ok(step("-x<-4", "4<x", "divide"));
+  assert.ok(step("-x<-4", "4<x", "add"), "add x and 4 to both sides");
+  assert.ok(step("x-4=9", "13=x", "add"));
+  // One of the parts has to make the named move.
+  assert.ok(!step("x+5=0 or x+4=0", "x=-5 or x=-4", "add"));
+  assert.ok(step("x+5=0 or x+4=0", "x=-5 or x=-4", "subtract"));
+  assert.ok(!step("x-5=0 or x-4=0", "x=5 or x=4", "subtract"));
+  assert.ok(step("x-5=0 or x+4=0", "x=5 or x=-4", "add"));
+  assert.ok(step("x-5=0 or x+4=0", "x=5 or x=-4", "subtract"));
+  // The symmetric property only trades the sides.
+  assert.ok(!step("6(x+3)+8=20", "20=6x+18+8", "symmetric"));
+  assert.ok(!step("2x+3x=10", "10=5x", "symmetric"));
+  assert.ok(!step("x^2+5x-6=0", "0=(x+6)(x-1)", "symmetric"));
+  assert.ok(step("6(x+3)+8=20", "20=6(x+3)+8", "symmetric"));
+  assert.ok(step("x+2=5", "5=2+x", "symmetric"));
 });
