@@ -263,7 +263,7 @@ test("every screen draws, in every bed, with and without motion", async () => {
 
 test("something new for another bed puts a bud on the way there, and a tap goes to it", async () => {
   const save = fullSave()
-  const o = await open({ save: { ...save, fresh: ["seed:3:1"] } })
+  const o = await open({ save: { ...save, pots: save.pots.map((p) => ({ ...p, ways: [0, 0, 0, 0, 0] })), fresh: ["seed:3:1"] } })
   o.play()
   assert.ok(o.page.one(".tool.place.fresh"))
   o.page.one(".tool.place")?.click()
@@ -336,4 +336,14 @@ test("the second tap of a double tap on Play, or on a pot, changes nothing in th
       }
       assert.deepEqual(await tune(), save.pots[0]?.tune, `${way} at ${c}, ${r}`)
     }
+})
+
+test("a guest's round draws its own tune on the bed, and the duet is kept", async () => {
+  const save = fullSave()
+  const o = await open({ save: { ...save, guest: 5, duets: {} } })
+  o.play()
+  o.draw("tune", [[1, 4]])
+  o.frames(26)
+  await o.settle()
+  assert.equal(o.stored<SaveData>()?.duets["meadow"], "10", "the cave's dancer has sung in the meadow")
 })

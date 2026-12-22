@@ -159,8 +159,40 @@ export function drawPetal(g: G, look: Look, r: number, turn: number): void {
 /** How a dancer holds itself. Lengths are shares of its height. */
 export type Pose = { readonly x: number; readonly y: number; readonly turn: number; readonly tall: number; readonly arms: number; readonly step: number; readonly asleep: boolean; /** -1 to 1: a spin seen from the side. */ readonly face: number }
 const STILL: Pose = { x: 0, y: 0, turn: 0, tall: 1, arms: 0, step: 0, asleep: false, face: 1 }
+/** Five ways to move: how high, how far it leans, how much its arms say, and how quick on its feet. */
+const MANNER = [
+  { lift: 1.15, lean: 1, arms: 1, quick: 1 },
+  { lift: 0.55, lean: 1.5, arms: 0.7, quick: 0.5 },
+  { lift: 0.85, lean: 0.8, arms: 1.5, quick: 1 },
+  { lift: 0.8, lean: 1.2, arms: 1.1, quick: 2 },
+  { lift: 1.35, lean: 0.7, arms: 1.7, quick: 0.5 },
+] as const
+/**
+ * A dance as this dancer does it. Four phrases of eight beats: as it is, the
+ * other way round, with a skip in it, and low with its arms up; so what is seen
+ * all day is not one step.
+ */
+export function poseOf(dance: Dance | null, t: number, calm: boolean, who = 0): Pose {
+  const m = MANNER[who] ?? MANNER[0]
+  const plain = stepOf(dance, dance === "spin" || dance === "tumble" || dance === "bow" ? t : t * m.quick, calm)
+  if (calm || dance === null) return plain
+  const phrase = Math.floor(t / 8) % 4
+  const skip = phrase === 2 ? Math.abs(Math.sin(t * Math.PI)) * 0.08 : 0
+  const way = phrase === 1 ? -1 : 1
+  const whole = dance === "tumble" || dance === "spin"
+  return {
+    ...plain,
+    x: plain.x * way,
+    y: plain.y * (dance === "tumble" ? 1 : m.lift) + skip * m.lift,
+    turn: plain.turn * way * (whole ? 1 : m.lean),
+    face: plain.face,
+    tall: plain.tall * (phrase === 3 && !whole ? 0.94 : 1),
+    arms: Math.max(-1, Math.min(1, plain.arms * m.arms + (phrase === 3 ? 0.5 : 0))),
+    step: plain.step * way,
+  }
+}
 /** Each dance at a moment. `t`: beats. `calm`: a held pose for each, and no motion. */
-export function poseOf(dance: Dance | null, t: number, calm: boolean): Pose {
+function stepOf(dance: Dance | null, t: number, calm: boolean): Pose {
   if (dance === null) return { ...STILL, asleep: true, tall: calm ? 0.9 : 0.9 + 0.025 * Math.sin(t * 1.4) }
   const wave = (n = 1) => (calm ? 1 : Math.sin(t * Math.PI * n))
   const up = calm ? 0.5 : Math.abs(Math.sin(t * Math.PI))

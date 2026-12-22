@@ -54,11 +54,21 @@ export type Pot = {
   /** 0 slow, 1 as it is, 2 quick. */
   water: number
   wind: string
+  /** The instrument and the ground last chosen in each bed, as seed * 3 + ground: going round the beds comes back to them. */
+  ways: number[]
   /** What was in the bed before it was raked, tune then drums. Empty: it was not. */
   raked: number[]
 }
 const bare = () => new Array<number>(COLS).fill(0)
-export const newPot = (id: number, bed = 0): Pot => ({ id, bed, tune: bare(), drums: bare(), seed: 0, ground: 0, water: 1, wind: "still", raked: [] })
+export const newPot = (id: number, bed = 0): Pot => ({ id, bed, tune: bare(), drums: bare(), seed: 0, ground: 0, water: 1, wind: "still", ways: BEDS.map(() => 0), raked: [] })
+/** To another bed, with the instrument and the ground it had there last. */
+export function move(pot: Pot, bed: number): void {
+  pot.ways[pot.bed] = pot.seed * 3 + pot.ground
+  pot.bed = bed
+  const way = pot.ways[bed] ?? 0
+  pot.seed = Math.floor(way / 3)
+  pot.ground = way % 3
+}
 /** The first bed a child ever sees has two flowers in it, so that the light has something to say. */
 export function firstPot(id: number): Pot {
   const pot = newPot(id)

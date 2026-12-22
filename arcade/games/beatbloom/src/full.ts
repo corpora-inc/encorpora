@@ -15,6 +15,7 @@ export function fullSave(): SaveData {
     ground: (i + 1) % 3,
     water: (i + 2) % 3,
     wind: ["mirror", "canon", "slow", "back", "climb", "quick", "ripple", "still", "canon"][i] as string,
+    ways: [8, 1, 0, 4, 2],
     raked: i === 2 ? [1, 0, 0, 2, 0, 0, 0, 4, 1, 0, 0, 0, 1, 0, 0, 0] : [],
   }))
   save.grown = AT[24] as number
@@ -23,6 +24,7 @@ export function fullSave(): SaveData {
   save.rests = 3
   save.fresh = ["wind:ripple", "guest:2"]
   save.dances = { meadow: "7f", bronze: "2b", monsoon: "5" }
+  save.duets = { meadow: "6", cave: "1" }
   save.guest = 2
   save.seen = 1
   save.own = ["nothing"]

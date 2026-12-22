@@ -24,6 +24,7 @@ export function readPot(v: unknown): Pot | null {
     ground: readInt(o["ground"], 2),
     water: o["water"] === undefined ? 1 : readInt(o["water"], 2),
     wind: windOf(String(o["wind"])).id,
+    ways: readInts(o["ways"], BEDS.length, 8),
     raked,
   }
 }
@@ -46,6 +47,8 @@ export const SAVE = defineSave({
     fresh: keys(),
     /** The dances each dancer has found, a bit each. */
     dances: book(BEDS.map((b) => b.id)),
+    /** Who has sung in which bed: by bed, a bit for each guest. */
+    duets: book(BEDS.map((b) => b.id)),
     /** The guest at every bed: 0 nobody, else its bed and one. */
     guest: tally(BEDS.length),
     seen: flags(),
@@ -54,4 +57,6 @@ export const SAVE = defineSave({
 })
 export type SaveData = SaveOf<typeof SAVE>
 
-export const dancesOf = (s: SaveData, bed: number): number => Number.parseInt(s.dances[BEDS[bed]?.id ?? ""] ?? "0", 16) & (2 ** DANCES.length - 1)
+const page = (book: Readonly<Record<string, string>>, bed: number, most: number): number => Number.parseInt(book[BEDS[bed]?.id ?? ""] ?? "0", 16) & (2 ** most - 1)
+export const dancesOf = (s: SaveData, bed: number): number => page(s.dances, bed, DANCES.length)
+export const duetsOf = (s: SaveData, bed: number): number => page(s.duets, bed, BEDS.length)

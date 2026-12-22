@@ -3,10 +3,10 @@
 import type { Arcade } from "../../../../kit/src/index.ts"
 import { bookAdd } from "../../../../parts/save/index.ts"
 import { type Granted, type NamesOf, Seam as HostSeam, type SeamOptions } from "../../../../parts/seam/index.ts"
-import { BEDS, bedOf, firstPot, flowers, newPot, type Pot } from "../core/bed.ts"
+import { BEDS, bedOf, firstPot, flowers, newPot, type Pot, type Tune } from "../core/bed.ts"
 import { type Dance, DANCES, danceOf, danced } from "../core/dance.ts"
 import { keyOf, ORDER, overnight, type Shed, shed, type Thing, things, upTo } from "../core/grow.ts"
-import { dancesOf, POTS, pots, SAVE, type SaveData } from "../save.ts"
+import { dancesOf, duetsOf, POTS, pots, SAVE, type SaveData } from "../save.ts"
 
 /** Things that come up between one packet and the next. */
 export const PACKET_EVERY = 2
@@ -18,9 +18,11 @@ export type PacketAnswer = Granted<Thing | null>
 
 export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.json")>> {
   /** This visit, for the end card. */
-  readonly visit = { tunes: new Set<number>(), dances: 0, things: 0 }
+  readonly visit = { tunes: new Set<number>(), dances: 0, things: 0, duets: 0 }
   /** The bed as it was when the light last crossed it whole. */
   private heard = ""
+  /** Every shape heard in this visit: the same one again is not something made. */
+  private readonly shapes = new Set<string>()
   /** The garden has grown in the night: once a visit. */
   private woke = false
   constructor(arcade: Arcade, options: SeamOptions = {}) {
@@ -76,13 +78,13 @@ export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.j
     while (this.save.pots.some((p) => p.id === id))
     return id
   }
-  private sung = (p: Pot): string => JSON.stringify([p.id, p.bed, p.tune, p.drums])
+  private sung = (p: Pot): string => JSON.stringify([p.id, p.bed, p.tune, p.drums, p.wind])
 
   // ─── Growing ───────────────────────────────────────────────────────────────
 
   /**
-   * The light has crossed the whole bed. If it is not the bed it was, the
-   * garden grows by one, and something may come up; and the dancer may have
+   * The light has crossed the whole bed. If it is a tune, or a wind on one,
+   * not heard yet in this visit, the garden grows by one, and something may come up; and the dancer may have
    * found a dance. All of it is in the save when this returns.
    */
   round(): { readonly thing: Thing | null; readonly dance: Dance | null } {
@@ -95,12 +97,14 @@ export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.j
     const { cols, id } = bedOf(pot.bed)
     if (flowers(pot.tune, cols) + flowers(pot.drums, cols) >= ENOUGH) {
       const before = upTo(this.save.grown, this.save.gifts)
-      if (!this.woke) {
+      const made = !this.shapes.has(sung)
+      this.shapes.add(sung)
+      if (made && !this.woke) {
         this.woke = true
         this.save.grown = overnight(this.save.grown, this.save.nights)
         this.save.nights += 1
       }
-      this.save.grown += 1
+      if (made) this.save.grown += 1
       this.visit.tunes.add(pot.id)
       const thing = upTo(this.save.grown, this.save.gifts) > before ? (ORDER[before] as Thing) : null
       if (thing) this.came(thing)
@@ -148,6 +152,27 @@ export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.j
   packetWaits(): boolean {
     if (!this.onOffer && this.hasMore) this.offer("chest")
     return this.onOffer && this.hasMore
+  }
+
+  /** The tune the guest sings: the last the child left in the guest's own bed. `null`: there is none yet, and it only dances. */
+  get song(): Tune | null {
+    const from = this.save.guest - 1
+    const { pot } = this
+    if (from < 0 || !pot || from === pot.bed) return null
+    return this.save.pots.find((p) => p !== pot && p.bed === from && flowers(p.tune, bedOf(from).cols) >= ENOUGH)?.tune ?? null
+  }
+  /** A guest has sung its round over the child's bed. True the first time for these two. */
+  sang(): boolean {
+    const { pot, song } = this
+    if (!pot || !song || flowers(pot.tune, bedOf(pot.bed).cols) < ENOUGH) return false
+    if (!bookAdd(this.save.duets, bedOf(pot.bed).id, this.save.guest - 1)) return false
+    this.visit.duets += 1
+    void this.store()
+    return true
+  }
+  /** Who has sung in a bed, of the four who could. */
+  heardIn(bed: number): number {
+    return duetsOf(this.save, bed)
   }
 
   /** The dancer who comes along: nobody, then each guest in turn. */

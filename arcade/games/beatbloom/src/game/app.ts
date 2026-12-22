@@ -12,14 +12,15 @@ import type { Touchable } from "../../../../parts/layout-tool/measure.ts"
 import { Governor, runLoop, Waits } from "../../../../parts/loop/index.ts"
 import { take, wireHost } from "../../../../parts/seam/index.ts"
 import { cardTitle, clockText, closeButton, endRows, fill, fitWordmark, h, homeFoot, icon, momentCard, playButton, playRooms, resultCard, Shell, syncOffer, tile, titleRooms, topbar, turnButton, wordmark } from "../../../../parts/shell/index.ts"
-import { BEDS, bedOf, COLS, DRUMS, flowers, has, isBare, type Kind, type Pot, put, rake, ROWS, rowsIn, rowsOf, Stroke } from "../core/bed.ts"
+import { BEDS, bedOf, COLS, DRUMS, flowers, has, isBare, type Kind, move, type Pot, put, rake, ROWS, rowsIn, rowsOf, Stroke } from "../core/bed.ts"
 import { type Dance, DANCES, danced, danceOf, example, wishOf } from "../core/dance.ts"
 import { nearness, nextOf, type Thing } from "../core/grow.ts"
-import { gust, windOf } from "../core/winds.ts"
+import { windOf } from "../core/winds.ts"
 import { dancesOf } from "../save.ts"
 import { block, drawDancer, drawDrum, drawFlower, drawMark, drawPetal, drawPlace, lookOf, type Mark, poseOf } from "./art.ts"
 import { cellFor, type Plot, plot, squareAt } from "./layout.ts"
 import { type PacketAnswer, Seam } from "./seam.ts"
+import { type Growing, guestSings, VERSE, windIn } from "./sequencer.ts"
 import { BedSound } from "./sound.ts"
 
 type Screen = "home" | "pots" | "friends" | "play" | "moment" | "end"
@@ -52,6 +53,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   /** Where the light is: columns into the round, and which round. Kept here when nothing sounds. */
   let light = { col: 0, turn: 0 }
   let lastCol = -1
+  let lastTurn = 0
   /** Beats since the start, for whoever dances. */
   let beats = 0
   let showing: Kind = "tune"
@@ -166,7 +168,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       dance = next
       since = 0
     }
-    sound.grow(pot, Math.min(1, (flowers(pot.tune, cols) + flowers(pot.drums, cols)) / (cols * 2)))
+    sound.grow(pot, Math.min(1, (flowers(pot.tune, cols) + flowers(pot.drums, cols)) / (cols * 2)), seam.song)
     syncRake()
   }
 
@@ -181,6 +183,13 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   function crossed(): void {
     if (shell.name !== "play" || arcade.over) return
     const { thing, dance: first } = seam.round()
+    // The round just over was the guest's.
+    if (light.turn % VERSE === 0 && lastTurn % VERSE === VERSE - 1 && seam.sang()) {
+      cheer.hit(-0.3)
+      sound.dance()
+      const at = place?.stage
+      if (at) burst(at.x + at.w * 0.7, at.y + at.h * 0.5, 24, 14)
+    }
     const stage = place?.stage
     if (first) {
       found = { dance: first, left: 2.6 }
@@ -212,6 +221,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     if (col === lastCol) return
     if (col < lastCol) crossed()
     lastCol = col
+    lastTurn = light.turn
     reach(col)
   }
 
@@ -260,7 +270,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     const as = seam.pot ? danceOf(seam.pot.tune, seam.pot.drums, bedOf(bedNow()).cols) : "sway"
     g.save()
     g.translate(cx, floor)
-    drawDancer(g, bedNow(), s, poseOf(as === null ? "sway" : as, beats, calm()))
+    drawDancer(g, bedNow(), s, poseOf(as === null ? "sway" : as, beats, calm(), bedNow()))
     g.restore()
     row(6, s * 0.16, s * 0.12, 0)
   }
@@ -322,7 +332,22 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   function drawWind(l: ReturnType<typeof look>, pot: Pot, grid: Grid, cols: number): void {
     const { tall } = place as Plot
     const unit = Math.min(grid.cw, grid.ch)
-    for (const p of gust(windOf(pot.wind), pot.tune, cols, light.turn)) {
+    const { song } = seam
+    const g0: Growing = { ...pot, guest: song }
+    // In the guest's round its own tune lies on the bed, as small flowers from where it came.
+    if (song && guestSings(g0, light.turn)) {
+      for (let col = 0; col < cols; col++)
+        for (const row of rowsIn(song[col] ?? 0)) {
+          const { x, y } = centerOf(grid, cellFor(grid, tall, col, row))
+          const near = Math.max(0, 1 - Math.abs(light.col - col - 0.4) / 1.2)
+          g.save()
+          g.globalAlpha = 0.5 + 0.5 * near
+          g.translate(x + grid.cw * 0.24, y - grid.ch * 0.22)
+          drawFlower(g, look(seam.save.guest - 1), (pot.seed + 2) % 3, row, unit * (0.17 + 0.07 * near))
+          g.restore()
+        }
+    }
+    for (const p of windIn(g0, cols, light.turn)) {
       const late = light.col - p.at
       // Off the top of the bed is an octave on: it is drawn at the edge.
       const row = Math.max(-0.35, Math.min(ROWS - 0.65, p.row))
@@ -353,12 +378,12 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     const s = Math.min(stage.h * (over && beside ? 0.55 : 0.88), stage.w * (beside && !over ? 0.44 : guest === null ? 0.7 : 0.42), 250)
     const floor = stage.y + stage.h - 6
     const cx = stage.x + stage.w * (beside && !over ? 0.27 : guest === null ? 0.5 : 0.32)
-    const pose = poseOf(dance, beats, calm())
+    const pose = poseOf(dance, beats, calm(), pot.bed)
     const stand = (who: number, x: number, size: number) => {
       g.save()
       g.translate(x, floor)
       g.scale(cheer.x, cheer.y)
-      drawDancer(g, who, size, pose)
+      drawDancer(g, who, size, who === pot.bed ? pose : poseOf(dance, beats, calm(), who))
       g.restore()
     }
     if (guest !== null && !(beside && !over)) stand(guest, stage.x + stage.w * 0.72, s * 0.84)
@@ -511,7 +536,8 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       if (clock.textContent !== left) clock.textContent = left
       if (news) news.left -= dt
       if (news && news.left <= 0) news = null
-      if (found) found.left -= dt
+      // It waits its turn: one sign at a time over the dancer's head.
+      if (found && !news) found.left -= dt
       if (found && found.left <= 0) found = null
       for (const list of [jump.tune, jump.drums]) for (const s of list) s.update(dt, calm())
       cheer.update(dt, calm())
@@ -579,7 +605,8 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     seam.endRound(score())
     showHome()
   }
-  const score = () => (seam.pot ? flowers(seam.pot.tune, COLS) + flowers(seam.pot.drums, COLS) : 0)
+  /** What was found in this visit. A full bed is not worth more than a sparse one. */
+  const score = () => seam.visit.dances + seam.visit.things + seam.visit.duets
   const keep = () => {
     if (seam.pot) void seam.store()
   }
@@ -634,10 +661,8 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
         sound.wind(shed.winds.indexOf(pot.wind))
       }),
       shed.beds.length > 1 && tool("place", bedOf(bed).name, placeArt(bed, 40), shed.beds.some((b) => b !== bed && seam.isFreshBed(b)), () => {
-        pot.bed = nextOf(shed.beds, bed, (b) => seam.isFreshBed(b))
+        move(pot, nextOf(shed.beds, bed, (b) => seam.isFreshBed(b)))
         seam.tried(`bed:${pot.bed}`)
-        pot.seed = shed.seeds(pot.bed).includes(pot.seed) ? pot.seed : 0
-        pot.ground = shed.grounds(pot.bed).includes(pot.ground) ? pot.ground : 0
         lastCol = -1
         light = { col: 0, turn: 0 }
         sound.to(pot.bed, "play", pot.water)
@@ -760,7 +785,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
         c.translate(s * 0.5, s * 0.94)
         drawDancer(c, i, s * 0.8, poseOf("hop", 0, true))
       }, "portrait")
-      const steps = h("span", { class: "steps" }, ...DANCES.map((d) => (danced(got, d) ? mark(`dance-${d}`, 22, dark() ? "#ffd98a" : "#b3283f") : h("i", { class: "not-yet" }))))
+      const steps = h("span", { class: "steps" }, ...DANCES.map((d) => (danced(got, d) ? mark(`dance-${d}`, 22, dark() ? "#ffd98a" : "#b3283f") : h("i", { class: "not-yet" }))), ...(may ? BEDS.flatMap((_, at) => (((seam.heardIn(at) >> i) & 1) === 1 ? [placeArt(at, 22)] : [])) : []))
       return shell.button(`friend${along ? " along" : ""}${may && seam.isFresh(`guest:${i}`) ? " fresh" : ""}`, { label: met ? `${b.dancer}: ${n} of ${DANCES.length} dances${along ? ", comes along" : ""}` : "Someone not met yet", disabled: !may, on: () => {
         seam.save.guest = along ? 0 : i + 1
         seam.tried(`guest:${i}`)
@@ -774,11 +799,11 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   function showEnd(): void {
     letGo()
     const { visit } = seam
-    const rows = endRows([{ art: mark("flowers", 30), text: "Tunes", n: visit.tunes.size }, { art: mark("friends", 30), text: "New dances", n: visit.dances }, { art: mark("sprout", 30), text: "Came up", n: visit.things }].filter((r) => r.n > 0), format)
+    const rows = endRows([{ art: mark("flowers", 30), text: "Tunes", n: visit.tunes.size }, { art: mark("friends", 30), text: "New dances", n: visit.dances }, { art: mark("friends", 30), text: "New duets", n: visit.duets }, { art: mark("sprout", 30), text: "Came up", n: visit.things }].filter((r) => r.n > 0), format)
     shell.show("end", resultCard("end-card", [icon(130, (c, s) => {
       c.translate(s / 2, s * 0.96)
       drawDancer(c, bedNow(), s * 0.9, poseOf(null, 0, true))
-    }), cardTitle("Your garden is kept"), ...rows], []))
+    }), cardTitle(arcade.saves.available ? "Your garden is kept" : "Good night, garden"), ...rows], []))
   }
 
   // ─── Hands ─────────────────────────────────────────────────────────────────
@@ -821,6 +846,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     cheer.hit(0.4)
     since = 7.5
     seam.nextGuest()
+    changed()
     sound.press()
   }
   /** An arrow over the edge of one bed goes to the other, across the notes and never along the time. */
