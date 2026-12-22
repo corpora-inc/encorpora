@@ -1,0 +1,1839 @@
+{
+  "id": "pcx-model-window--micro",
+  "title": "When does the tank run out of room?",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -2.8,
+          -0.8,
+          11.6,
+          12.6
+        ],
+        "points": {
+          "L0": [
+            0,
+            0
+          ],
+          "L1": [
+            0,
+            1
+          ],
+          "L2": [
+            0,
+            2
+          ],
+          "L3": [
+            0,
+            3
+          ],
+          "L4": [
+            0,
+            4
+          ],
+          "L5": [
+            0,
+            5
+          ],
+          "L6": [
+            0,
+            6
+          ],
+          "L7": [
+            0,
+            7
+          ],
+          "L8": [
+            0,
+            8
+          ],
+          "L9": [
+            0,
+            9
+          ],
+          "L10": [
+            0,
+            10
+          ],
+          "L11": [
+            0,
+            11
+          ],
+          "R0": [
+            4,
+            0
+          ],
+          "R1": [
+            4,
+            1
+          ],
+          "R2": [
+            4,
+            2
+          ],
+          "R3": [
+            4,
+            3
+          ],
+          "R4": [
+            4,
+            4
+          ],
+          "R5": [
+            4,
+            5
+          ],
+          "R6": [
+            4,
+            6
+          ],
+          "R7": [
+            4,
+            7
+          ],
+          "R8": [
+            4,
+            8
+          ],
+          "R9": [
+            4,
+            9
+          ],
+          "R10": [
+            4,
+            10
+          ],
+          "R11": [
+            4,
+            11
+          ],
+          "M1": [
+            2,
+            2.5
+          ],
+          "M2": [
+            2,
+            3.5
+          ],
+          "M3": [
+            2,
+            4.5
+          ],
+          "M4": [
+            2,
+            5.5
+          ],
+          "M5": [
+            2,
+            6.5
+          ],
+          "M6": [
+            2,
+            7.5
+          ],
+          "M7": [
+            2,
+            8.5
+          ],
+          "M8": [
+            2,
+            9.5
+          ],
+          "M9": [
+            2,
+            10.5
+          ],
+          "N9": [
+            2,
+            11
+          ],
+          "T": [
+            6.0,
+            11.4
+          ],
+          "G1": [
+            6.9,
+            1.0
+          ],
+          "G2": [
+            10.9,
+            1.0
+          ],
+          "G3": [
+            10.9,
+            2.0
+          ],
+          "G4": [
+            6.9,
+            2.0
+          ],
+          "GL": [
+            8.9,
+            1.0
+          ],
+          "S1": [
+            3.7,
+            10.9
+          ],
+          "S2": [
+            4.45,
+            10.45
+          ],
+          "S3": [
+            4.75,
+            8.6
+          ],
+          "S4": [
+            4.85,
+            4.5
+          ],
+          "S5": [
+            4.95,
+            0.15
+          ]
+        },
+        "parts": [
+          {
+            "id": "w1",
+            "poly": [
+              "L0",
+              "R0",
+              "R1",
+              "L1"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "w": 1,
+            "group": "start"
+          },
+          {
+            "id": "w2",
+            "poly": [
+              "L1",
+              "R1",
+              "R2",
+              "L2"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "w": 1,
+            "group": "start"
+          },
+          {
+            "id": "s1",
+            "poly": [
+              "L2",
+              "R2",
+              "R3",
+              "L3"
+            ],
+            "fill": "accent-fill",
+            "ink": "ink",
+            "w": 1
+          },
+          {
+            "id": "s2",
+            "poly": [
+              "L3",
+              "R3",
+              "R4",
+              "L4"
+            ],
+            "fill": "accent-fill",
+            "ink": "ink",
+            "w": 1
+          },
+          {
+            "id": "s3",
+            "poly": [
+              "L4",
+              "R4",
+              "R5",
+              "L5"
+            ],
+            "fill": "accent-fill",
+            "ink": "ink",
+            "w": 1
+          },
+          {
+            "id": "s4",
+            "poly": [
+              "L5",
+              "R5",
+              "R6",
+              "L6"
+            ],
+            "fill": "accent-fill",
+            "ink": "ink",
+            "w": 1
+          },
+          {
+            "id": "s5",
+            "poly": [
+              "L6",
+              "R6",
+              "R7",
+              "L7"
+            ],
+            "fill": "accent-fill",
+            "ink": "ink",
+            "w": 1
+          },
+          {
+            "id": "s6",
+            "poly": [
+              "L7",
+              "R7",
+              "R8",
+              "L8"
+            ],
+            "fill": "accent-fill",
+            "ink": "ink",
+            "w": 1
+          },
+          {
+            "id": "s7",
+            "poly": [
+              "L8",
+              "R8",
+              "R9",
+              "L9"
+            ],
+            "fill": "accent-fill",
+            "ink": "ink",
+            "w": 1
+          },
+          {
+            "id": "s8",
+            "poly": [
+              "L9",
+              "R9",
+              "R10",
+              "L10"
+            ],
+            "fill": "accent-fill",
+            "ink": "ink",
+            "w": 1
+          },
+          {
+            "id": "s9",
+            "poly": [
+              "L10",
+              "R10",
+              "R11",
+              "L11"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 2,
+            "sheer": true
+          },
+          {
+            "id": "n1",
+            "label": "1",
+            "at": "M1",
+            "dir": "c",
+            "size": "m"
+          },
+          {
+            "id": "n2",
+            "label": "2",
+            "at": "M2",
+            "dir": "c",
+            "size": "m"
+          },
+          {
+            "id": "n3",
+            "label": "3",
+            "at": "M3",
+            "dir": "c",
+            "size": "m"
+          },
+          {
+            "id": "n4",
+            "label": "4",
+            "at": "M4",
+            "dir": "c",
+            "size": "m"
+          },
+          {
+            "id": "n5",
+            "label": "5",
+            "at": "M5",
+            "dir": "c",
+            "size": "m"
+          },
+          {
+            "id": "n6",
+            "label": "6",
+            "at": "M6",
+            "dir": "c",
+            "size": "m"
+          },
+          {
+            "id": "n7",
+            "label": "7",
+            "at": "M7",
+            "dir": "c",
+            "size": "m"
+          },
+          {
+            "id": "n8",
+            "label": "8",
+            "at": "M8",
+            "dir": "c",
+            "size": "m"
+          },
+          {
+            "id": "n9",
+            "label": "9",
+            "at": "M9",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "spill",
+            "curve": [
+              "S1",
+              "S2",
+              "S3",
+              "S4",
+              "S5"
+            ],
+            "ink": "blue",
+            "w": 5
+          },
+          {
+            "id": "wallL",
+            "seg": [
+              "L0",
+              "L10"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "group": "tank"
+          },
+          {
+            "id": "wallB",
+            "seg": [
+              "L0",
+              "R0"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "group": "tank"
+          },
+          {
+            "id": "wallR",
+            "seg": [
+              "R0",
+              "R10"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "group": "tank"
+          },
+          {
+            "id": "rim",
+            "seg": [
+              "L10",
+              "R10"
+            ],
+            "ink": "warm",
+            "w": 2,
+            "dash": true,
+            "extend": [
+              0.5,
+              0.5
+            ]
+          },
+          {
+            "id": "lab0",
+            "label": "0\\text{ L}",
+            "at": "L0",
+            "dir": "w",
+            "ink": "muted"
+          },
+          {
+            "id": "lab8",
+            "label": "8\\text{ L}",
+            "at": "L2",
+            "dir": "w"
+          },
+          {
+            "id": "lab16",
+            "label": "16\\text{ L}",
+            "at": "L4",
+            "dir": "w",
+            "ink": "muted"
+          },
+          {
+            "id": "lab40",
+            "label": "40\\text{ L}",
+            "at": "L10",
+            "dir": "w",
+            "ink": "warm",
+            "size": "m"
+          },
+          {
+            "id": "f44",
+            "label": "\\text{forecast: }44\\text{ L}",
+            "at": "N9",
+            "dir": "n",
+            "ink": "warm",
+            "size": "m"
+          },
+          {
+            "id": "room",
+            "dim": [
+              "R2",
+              "R10"
+            ],
+            "side": "e",
+            "tex": "32\\text{ L}"
+          },
+          {
+            "id": "t",
+            "table": true,
+            "at": "T",
+            "corner": "Minute",
+            "head": [
+              "Liters"
+            ],
+            "rows": [
+              {
+                "label": "0",
+                "cells": [
+                  "8"
+                ]
+              },
+              {
+                "label": "2",
+                "cells": [
+                  "16"
+                ]
+              }
+            ],
+            "cell": [
+              2.6,
+              1.3
+            ],
+            "labelW": 2.8,
+            "size": "l"
+          },
+          {
+            "id": "legend",
+            "poly": [
+              "G1",
+              "G2",
+              "G3",
+              "G4"
+            ],
+            "fill": "accent-fill",
+            "ink": "ink",
+            "w": 1
+          },
+          {
+            "id": "legendL",
+            "label": "1\\text{ minute} = 4\\text{ L}",
+            "at": "GL",
+            "dir": "s",
+            "size": "m"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A tank holds at most forty liters. Extend the table's trend at a constant rate. At which whole minute does the forecast first exceed capacity?",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "problem",
+              "text": "A tank holds at most 40 liters. Extend the table's trend at a constant rate. At which whole minute does the forecast first exceed capacity?"
+            },
+            {
+              "do": "draw",
+              "target": "tank",
+              "at": "tank"
+            },
+            {
+              "do": "draw",
+              "target": "rim",
+              "at": "forty"
+            },
+            {
+              "do": "show",
+              "target": "lab40",
+              "at": "forty"
+            },
+            {
+              "do": "show",
+              "target": "t",
+              "at": "table's"
+            },
+            {
+              "do": "highlight",
+              "target": "rim",
+              "at": "exceed"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "In plain words: when does the forecast stop fitting in the tank?",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "text",
+              "text": "When does the forecast stop fitting in the tank?",
+              "at": "plain"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "rim",
+                "lab40"
+              ],
+              "at": "fitting"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Capacity is the most the tank can hold: forty liters, up to the rim. A forecast is what the model predicts for a minute nobody measured.",
+          "pause": 0.72,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "term",
+              "word": "Capacity",
+              "meaning": "the most the tank can hold, up to the rim",
+              "at": "Capacity"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "rim",
+                "lab40"
+              ],
+              "at": "forty",
+              "until": "forecast"
+            },
+            {
+              "do": "term",
+              "word": "Forecast",
+              "meaning": "what the model predicts for a minute nobody measured",
+              "at": "forecast"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The table's measurements: eight liters at minute zero, sixteen at minute two. Eight more in two minutes: four liters each minute, one slab. After *m* minutes, eight plus four *m*.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "First whole minute over the 40 L capacity?"
+            },
+            {
+              "do": "show",
+              "target": [
+                "start",
+                "lab0",
+                "lab8"
+              ],
+              "at": "eight"
+            },
+            {
+              "do": "highlight",
+              "target": "t.row.1",
+              "at": "eight",
+              "until": "sixteen"
+            },
+            {
+              "do": "highlight",
+              "target": "t.row.2",
+              "at": "sixteen",
+              "until": "more"
+            },
+            {
+              "do": "write",
+              "tex": "16-8=8\\text{ L in 2 min}",
+              "at": "more"
+            },
+            {
+              "do": "write",
+              "tex": "8\\div 2=4\\text{ L/min}",
+              "fresh": true,
+              "at": "four"
+            },
+            {
+              "do": "show",
+              "target": [
+                "legend",
+                "legendL"
+              ],
+              "at": "slab"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{amount}=8+4m",
+              "fresh": true,
+              "id": "model1",
+              "at": "After"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Eight liters are already in, so the room is forty minus eight: thirty-two liters. Not forty divided by four: that counts the starting water as empty room.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "start",
+              "at": "already",
+              "until": "room"
+            },
+            {
+              "do": "show",
+              "target": "room",
+              "at": "room"
+            },
+            {
+              "do": "write",
+              "tex": "40-8=32\\text{ L of room}",
+              "at": "minus"
+            },
+            {
+              "do": "write",
+              "tex": "40\\div 4=10",
+              "id": "wrong",
+              "fresh": true,
+              "at": "Not"
+            },
+            {
+              "do": "highlight",
+              "target": "start",
+              "at": "starting",
+              "until": "empty"
+            },
+            {
+              "do": "strike",
+              "target": "wrong",
+              "at": "empty"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Fill a minute at a time. One, two: sixteen, as the table says. Three, four, five, six, seven, eight.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "s1",
+                "n1"
+              ],
+              "at": "One"
+            },
+            {
+              "do": "show",
+              "target": [
+                "s2",
+                "n2"
+              ],
+              "at": "two"
+            },
+            {
+              "do": "show",
+              "target": "lab16",
+              "at": "sixteen"
+            },
+            {
+              "do": "highlight",
+              "target": "t.row.2",
+              "at": "sixteen",
+              "until": "Three"
+            },
+            {
+              "do": "show",
+              "target": [
+                "s3",
+                "n3"
+              ],
+              "at": "Three"
+            },
+            {
+              "do": "show",
+              "target": [
+                "s4",
+                "n4"
+              ],
+              "at": "four"
+            },
+            {
+              "do": "show",
+              "target": [
+                "s5",
+                "n5"
+              ],
+              "at": "five"
+            },
+            {
+              "do": "show",
+              "target": [
+                "s6",
+                "n6"
+              ],
+              "at": "six"
+            },
+            {
+              "do": "show",
+              "target": [
+                "s7",
+                "n7"
+              ],
+              "at": "seven"
+            },
+            {
+              "do": "show",
+              "target": [
+                "s8",
+                "n8"
+              ],
+              "at": "eight"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "How many fours fit in thirty-two? Eight. The eighth slab ends exactly at the rim: forty liters. Full is allowed: at most forty includes forty.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear",
+              "at": "Eight"
+            },
+            {
+              "do": "write",
+              "tex": "32\\div 4=8\\text{ slabs}",
+              "at": "Eight"
+            },
+            {
+              "do": "highlight",
+              "target": "s8",
+              "at": "eighth",
+              "until": "Full"
+            },
+            {
+              "do": "write",
+              "tex": "8+4(8)=40\\le 40",
+              "at": "rim"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "rim",
+                "lab40"
+              ],
+              "at": "Full"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "But the forecast does not know there is a rim. A ninth slab: four times nine, plus eight, is forty-four. The extra spills over; the tank stays at forty.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "hide",
+              "target": "room"
+            },
+            {
+              "do": "show",
+              "target": [
+                "s9",
+                "n9"
+              ],
+              "at": "ninth"
+            },
+            {
+              "do": "write",
+              "tex": "8+4(9)=44>40",
+              "at": "four"
+            },
+            {
+              "do": "show",
+              "target": "f44",
+              "at": "forty-four"
+            },
+            {
+              "do": "draw",
+              "target": "spill",
+              "at": "spills"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "rim",
+                "lab40"
+              ],
+              "at": "stays"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The quick way: eight plus four *m* over forty means four *m* over thirty-two, so *m* is over eight. The first whole minute over: nine.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "8+4m>40",
+              "fresh": true,
+              "at": "eight"
+            },
+            {
+              "do": "write",
+              "tex": "4m>32",
+              "note": "-8",
+              "at": "means"
+            },
+            {
+              "do": "write",
+              "tex": "m>8",
+              "note": "\\div 4",
+              "at": "so"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{minute } 9",
+              "at": "nine"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "s9",
+                "n9"
+              ],
+              "at": "nine"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -2.8,
+          -0.8,
+          11.9,
+          13.3
+        ],
+        "points": {
+          "L0": [
+            0,
+            0
+          ],
+          "R0": [
+            4,
+            0
+          ],
+          "L1": [
+            0,
+            1.75
+          ],
+          "L2": [
+            0,
+            2.75
+          ],
+          "L3": [
+            0,
+            3.75
+          ],
+          "L4": [
+            0,
+            4.75
+          ],
+          "L5": [
+            0,
+            5.75
+          ],
+          "L6": [
+            0,
+            6.75
+          ],
+          "L7": [
+            0,
+            7.75
+          ],
+          "L8": [
+            0,
+            8.75
+          ],
+          "L9": [
+            0,
+            9.75
+          ],
+          "L10": [
+            0,
+            10.75
+          ],
+          "L11": [
+            0,
+            11.75
+          ],
+          "R1": [
+            4,
+            1.75
+          ],
+          "R2": [
+            4,
+            2.75
+          ],
+          "R3": [
+            4,
+            3.75
+          ],
+          "R4": [
+            4,
+            4.75
+          ],
+          "R5": [
+            4,
+            5.75
+          ],
+          "R6": [
+            4,
+            6.75
+          ],
+          "R7": [
+            4,
+            7.75
+          ],
+          "R8": [
+            4,
+            8.75
+          ],
+          "R9": [
+            4,
+            9.75
+          ],
+          "R10": [
+            4,
+            10.75
+          ],
+          "R11": [
+            4,
+            11.75
+          ],
+          "LC": [
+            0,
+            11.5833
+          ],
+          "RC": [
+            4,
+            11.5833
+          ],
+          "M1": [
+            2,
+            2.25
+          ],
+          "M2": [
+            2,
+            3.25
+          ],
+          "M3": [
+            2,
+            4.25
+          ],
+          "M4": [
+            2,
+            5.25
+          ],
+          "M5": [
+            2,
+            6.25
+          ],
+          "M6": [
+            2,
+            7.25
+          ],
+          "M7": [
+            2,
+            8.25
+          ],
+          "M8": [
+            2,
+            9.25
+          ],
+          "M9": [
+            2,
+            10.25
+          ],
+          "T": [
+            6.9,
+            10.4
+          ],
+          "G1": [
+            7.1,
+            1.0
+          ],
+          "G2": [
+            11.1,
+            1.0
+          ],
+          "G3": [
+            11.1,
+            2.0
+          ],
+          "G4": [
+            7.1,
+            2.0
+          ],
+          "GL": [
+            9.1,
+            1.0
+          ]
+        },
+        "parts": [
+          {
+            "id": "w1",
+            "poly": [
+              "L0",
+              "R0",
+              "R1",
+              "L1"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "w": 1,
+            "group": "start"
+          },
+          {
+            "id": "s1",
+            "poly": [
+              "L1",
+              "R1",
+              "R2",
+              "L2"
+            ],
+            "fill": "accent-fill",
+            "ink": "ink",
+            "w": 1,
+            "group": "slabs"
+          },
+          {
+            "id": "s2",
+            "poly": [
+              "L2",
+              "R2",
+              "R3",
+              "L3"
+            ],
+            "fill": "accent-fill",
+            "ink": "ink",
+            "w": 1,
+            "group": "slabs"
+          },
+          {
+            "id": "s3",
+            "poly": [
+              "L3",
+              "R3",
+              "R4",
+              "L4"
+            ],
+            "fill": "accent-fill",
+            "ink": "ink",
+            "w": 1,
+            "group": "slabs"
+          },
+          {
+            "id": "s4",
+            "poly": [
+              "L4",
+              "R4",
+              "R5",
+              "L5"
+            ],
+            "fill": "accent-fill",
+            "ink": "ink",
+            "w": 1,
+            "group": "slabs"
+          },
+          {
+            "id": "s5",
+            "poly": [
+              "L5",
+              "R5",
+              "R6",
+              "L6"
+            ],
+            "fill": "accent-fill",
+            "ink": "ink",
+            "w": 1,
+            "group": "slabs"
+          },
+          {
+            "id": "s6",
+            "poly": [
+              "L6",
+              "R6",
+              "R7",
+              "L7"
+            ],
+            "fill": "accent-fill",
+            "ink": "ink",
+            "w": 1,
+            "group": "slabs"
+          },
+          {
+            "id": "s7",
+            "poly": [
+              "L7",
+              "R7",
+              "R8",
+              "L8"
+            ],
+            "fill": "accent-fill",
+            "ink": "ink",
+            "w": 1,
+            "group": "slabs"
+          },
+          {
+            "id": "s8",
+            "poly": [
+              "L8",
+              "R8",
+              "R9",
+              "L9"
+            ],
+            "fill": "accent-fill",
+            "ink": "ink",
+            "w": 1,
+            "group": "slabs"
+          },
+          {
+            "id": "s9",
+            "poly": [
+              "L9",
+              "R9",
+              "R10",
+              "L10"
+            ],
+            "fill": "accent-fill",
+            "ink": "ink",
+            "w": 1,
+            "group": "slabs"
+          },
+          {
+            "id": "s10",
+            "poly": [
+              "L10",
+              "R10",
+              "R11",
+              "L11"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 2,
+            "sheer": true
+          },
+          {
+            "id": "n1",
+            "label": "1",
+            "at": "M1",
+            "dir": "c"
+          },
+          {
+            "id": "n2",
+            "label": "2",
+            "at": "M2",
+            "dir": "c"
+          },
+          {
+            "id": "n3",
+            "label": "3",
+            "at": "M3",
+            "dir": "c"
+          },
+          {
+            "id": "n4",
+            "label": "4",
+            "at": "M4",
+            "dir": "c"
+          },
+          {
+            "id": "n5",
+            "label": "5",
+            "at": "M5",
+            "dir": "c"
+          },
+          {
+            "id": "n6",
+            "label": "6",
+            "at": "M6",
+            "dir": "c"
+          },
+          {
+            "id": "n7",
+            "label": "7",
+            "at": "M7",
+            "dir": "c"
+          },
+          {
+            "id": "n8",
+            "label": "8",
+            "at": "M8",
+            "dir": "c"
+          },
+          {
+            "id": "n9",
+            "label": "9",
+            "at": "M9",
+            "dir": "c"
+          },
+          {
+            "id": "wallL",
+            "seg": [
+              "L0",
+              "LC"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "group": "tank"
+          },
+          {
+            "id": "wallB",
+            "seg": [
+              "L0",
+              "R0"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "group": "tank"
+          },
+          {
+            "id": "wallR",
+            "seg": [
+              "R0",
+              "RC"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "group": "tank"
+          },
+          {
+            "id": "rim",
+            "seg": [
+              "LC",
+              "RC"
+            ],
+            "ink": "warm",
+            "w": 2,
+            "dash": true,
+            "extend": [
+              0.5,
+              0.5
+            ]
+          },
+          {
+            "id": "lab0",
+            "label": "0\\text{ L}",
+            "at": "L0",
+            "dir": "w",
+            "ink": "muted"
+          },
+          {
+            "id": "lab21",
+            "label": "21\\text{ L}",
+            "at": "L1",
+            "dir": "w"
+          },
+          {
+            "id": "lab129",
+            "label": "129\\text{ L}",
+            "at": "L10",
+            "dir": "w",
+            "ink": "accent",
+            "size": "m"
+          },
+          {
+            "id": "lab139",
+            "label": "139\\text{ L}",
+            "at": "LC",
+            "dir": "nw",
+            "ink": "warm",
+            "size": "m"
+          },
+          {
+            "id": "lab141",
+            "label": "141\\text{ L}",
+            "at": "R11",
+            "dir": "ne",
+            "ink": "warm",
+            "size": "m"
+          },
+          {
+            "id": "room",
+            "dim": [
+              "R1",
+              "RC"
+            ],
+            "side": "e",
+            "tex": "118\\text{ L}"
+          },
+          {
+            "id": "gap",
+            "dim": [
+              "R10",
+              "RC"
+            ],
+            "side": "e",
+            "tex": "10\\text{ L}"
+          },
+          {
+            "id": "t",
+            "table": true,
+            "at": "T",
+            "corner": "Minute",
+            "head": [
+              "Liters"
+            ],
+            "rows": [
+              {
+                "label": "0",
+                "cells": [
+                  "21"
+                ]
+              },
+              {
+                "label": "3",
+                "cells": [
+                  "57"
+                ]
+              }
+            ],
+            "cell": [
+              2.2,
+              1.0
+            ],
+            "labelW": 2.4,
+            "size": "l"
+          },
+          {
+            "id": "legend",
+            "poly": [
+              "G1",
+              "G2",
+              "G3",
+              "G4"
+            ],
+            "fill": "accent-fill",
+            "ink": "ink",
+            "w": 1
+          },
+          {
+            "id": "legendL",
+            "label": "1\\text{ minute} = 12\\text{ L}",
+            "at": "GL",
+            "dir": "s",
+            "size": "m"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A new tank holds at most one hundred thirty-nine liters. Extend the table's trend at a constant rate. What does the model predict at the last whole minute whose forecast fits?",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "A tank holds at most 139 liters. Extend the table's trend at a constant rate. How many liters does the model predict at the last whole minute when its forecast fits?"
+            },
+            {
+              "do": "draw",
+              "target": "tank",
+              "at": "tank"
+            },
+            {
+              "do": "draw",
+              "target": "rim",
+              "at": "hundred"
+            },
+            {
+              "do": "show",
+              "target": "lab139",
+              "at": "hundred"
+            },
+            {
+              "do": "show",
+              "target": "t",
+              "at": "table's"
+            },
+            {
+              "do": "text",
+              "text": "The biggest forecast that still fits.",
+              "at": "last"
+            },
+            {
+              "do": "highlight",
+              "target": "rim",
+              "at": "fits"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Twenty-one at minute zero, fifty-seven at minute three: thirty-six in three minutes, so twelve each minute. The model: twenty-one plus twelve *m*.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Last forecast that fits in 139 L?"
+            },
+            {
+              "do": "highlight",
+              "target": "t.row.1",
+              "at": "zero",
+              "until": "three"
+            },
+            {
+              "do": "show",
+              "target": [
+                "start",
+                "lab0",
+                "lab21"
+              ],
+              "at": "zero"
+            },
+            {
+              "do": "highlight",
+              "target": "t.row.2",
+              "at": "three",
+              "until": "so"
+            },
+            {
+              "do": "write",
+              "tex": "57-21=36\\text{ L in 3 min}"
+            },
+            {
+              "do": "write",
+              "tex": "36\\div 3=12\\text{ L/min}",
+              "fresh": true,
+              "at": "twelve"
+            },
+            {
+              "do": "show",
+              "target": [
+                "legend",
+                "legendL"
+              ],
+              "at": "twelve"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{amount}=21+12m",
+              "fresh": true,
+              "at": "model"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The room above the starting water: one hundred thirty-nine minus twenty-one, one hundred eighteen liters.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "start",
+              "at": "starting",
+              "until": "minus"
+            },
+            {
+              "do": "show",
+              "target": "room",
+              "at": "room"
+            },
+            {
+              "do": "clear",
+              "at": "minus"
+            },
+            {
+              "do": "write",
+              "tex": "139-21=118\\text{ L of room}",
+              "at": "minus"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "How many twelves fit in that room? Count them: one, two, three, four, five, six, seven, eight, nine.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "room",
+              "at": "twelves",
+              "until": "Count"
+            },
+            {
+              "do": "show",
+              "target": [
+                "s1",
+                "n1"
+              ],
+              "at": "one"
+            },
+            {
+              "do": "show",
+              "target": [
+                "s2",
+                "n2"
+              ],
+              "at": "two"
+            },
+            {
+              "do": "show",
+              "target": [
+                "s3",
+                "n3"
+              ],
+              "at": "three"
+            },
+            {
+              "do": "show",
+              "target": [
+                "s4",
+                "n4"
+              ],
+              "at": "four"
+            },
+            {
+              "do": "show",
+              "target": [
+                "s5",
+                "n5"
+              ],
+              "at": "five"
+            },
+            {
+              "do": "show",
+              "target": [
+                "s6",
+                "n6"
+              ],
+              "at": "six"
+            },
+            {
+              "do": "show",
+              "target": [
+                "s7",
+                "n7"
+              ],
+              "at": "seven"
+            },
+            {
+              "do": "show",
+              "target": [
+                "s8",
+                "n8"
+              ],
+              "at": "eight"
+            },
+            {
+              "do": "show",
+              "target": [
+                "s9",
+                "n9"
+              ],
+              "at": "nine"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Nine slabs take one hundred eight liters. Ten are left: too few for another twelve.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "write",
+              "tex": "9\\times 12=108",
+              "at": "take"
+            },
+            {
+              "do": "hide",
+              "target": "room",
+              "at": "Ten"
+            },
+            {
+              "do": "show",
+              "target": "gap",
+              "at": "Ten"
+            },
+            {
+              "do": "write",
+              "tex": "118-108=10<12",
+              "at": "Ten"
+            },
+            {
+              "do": "highlight",
+              "target": "gap",
+              "at": "few"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A tenth slab would make one hundred forty-one liters: over the rim, so that forecast cannot be true.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "show",
+              "target": "s10",
+              "at": "tenth"
+            },
+            {
+              "do": "write",
+              "tex": "21+12(10)=141>139",
+              "at": "make"
+            },
+            {
+              "do": "show",
+              "target": "lab141",
+              "at": "make"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "s10",
+                "rim"
+              ],
+              "at": "rim"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the last forecast that fits is at minute nine: twenty-one plus one hundred eight, one hundred twenty-nine liters.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "hide",
+              "target": "gap"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "s9",
+                "n9"
+              ],
+              "at": "nine"
+            },
+            {
+              "do": "write",
+              "tex": "21+12(9)=129\\le 139",
+              "at": "plus"
+            },
+            {
+              "do": "show",
+              "target": "lab129",
+              "at": "hundred",
+              "nth": 2
+            },
+            {
+              "do": "answer",
+              "tex": "129\\text{ L}",
+              "at": "hundred",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The model is possible only while start plus rate times minutes stays within capacity. The last minute that fits is one before the first minute over.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Where a straight-line model holds"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{start}+\\text{rate}\\times m\\le\\text{capacity}",
+              "fresh": true,
+              "at": "start"
+            },
+            {
+              "do": "highlight",
+              "target": "start",
+              "at": "start",
+              "until": "rate"
+            },
+            {
+              "do": "highlight",
+              "target": "slabs",
+              "at": "rate",
+              "until": "capacity"
+            },
+            {
+              "do": "highlight",
+              "target": "rim",
+              "at": "capacity",
+              "until": "last"
+            },
+            {
+              "do": "text",
+              "text": "Last minute that fits = first minute over − 1",
+              "at": "last"
+            },
+            {
+              "do": "highlight",
+              "target": "s9",
+              "at": "fits",
+              "until": "first"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "s10",
+                "rim"
+              ],
+              "at": "over"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
