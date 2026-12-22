@@ -199,10 +199,12 @@ const budget = {
    * 342.2 KB, the tape part (film/tape.ts and film/tape-view.ts); 3.2 KB more
    * for its columns; 349.3 KB, a grid's own cells, tint, dim and a search's
    * frame (film/cells.ts); 363.1 KB, solids that are cut, leaned, layered and
-   * filled (film/solid.ts and film/solid-view.ts, 13.8 KB). */
-  libraryFilmJs: 363.6 * KB,
-  /** Its stylesheet (film.css, live.css): 2026-12-05, 5.4 KB. */
-  libraryFilmCss: 6 * KB,
+   * filled (film/solid.ts and film/solid-view.ts, 13.8 KB); 376.0 KB, matrices and
+   * their arithmetic (film/matrix.ts and film/matrix-view.ts, 13.2 KB). */
+  libraryFilmJs: 376.5 * KB,
+  /** Its stylesheet (film.css, live.css): 2026-12-05, 5.4 KB;
+   * 2026-12-21, 6.0 KB with the kit's new parts (matrices 0.15 KB). */
+  libraryFilmCss: 6.2 * KB,
   /** The library's search script (web/library-search.ts: the search over
    * a page and the search screen, with its engine), loaded when a visitor
    * reaches for search, never before: 2026-12-08, 5.8 KB. */
