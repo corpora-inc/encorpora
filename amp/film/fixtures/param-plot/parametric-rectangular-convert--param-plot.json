@@ -1,0 +1,179 @@
+{
+  "id": "parametric-rectangular-convert--param-plot",
+  "title": "The path that t draws",
+  "cast": {
+    "teacher": {},
+    "learner": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -5.2,
+          -2,
+          3.2,
+          6.2
+        ],
+        "points": {
+          "C": [
+            -1,
+            2
+          ],
+          "P": {
+            "on": "path",
+            "t": 0
+          },
+          "R": [
+            -4.9,
+            5.7
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 1,
+            "every": 3,
+            "start": true
+          },
+          {
+            "id": "path",
+            "plot": {
+              "x": "3cos(t)-1",
+              "y": "3sin(t)+2"
+            },
+            "from": 0,
+            "to": "2pi",
+            "upto": "P",
+            "ink": "accent",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "rad",
+            "seg": [
+              "C",
+              "P"
+            ],
+            "ink": "warm",
+            "w": 7
+          },
+          {
+            "id": "l3",
+            "label": "\\cw{3}",
+            "at": "rad",
+            "dir": "nw",
+            "far": 0.6
+          },
+          {
+            "id": "dP",
+            "dot": "P",
+            "ink": "gold",
+            "r": 13,
+            "start": true
+          },
+          {
+            "id": "dC",
+            "dot": "C",
+            "ink": "ink",
+            "r": 11
+          },
+          {
+            "id": "lC",
+            "label": "(-1,2)",
+            "at": "C",
+            "dir": "s",
+            "far": 0.8
+          },
+          {
+            "id": "now",
+            "label": "\\cg{t=@t}",
+            "at": "R",
+            "of": "P",
+            "dir": "e",
+            "far": 0,
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "As t runs, the point moves. x and y each follow their own rule. What path does it draw?",
+          "do": [
+            {
+              "do": "problem",
+              "text": "$x=3\\cos t-1$ and $y=3\\sin t+2$ for $0\\le t<2\\pi$. Which equation describes the path?"
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "t": "2pi",
+              "at": "moves",
+              "dur": 5
+            },
+            {
+              "do": "highlight",
+              "target": "path",
+              "at": "path"
+            }
+          ]
+        },
+        {
+          "speaker": "learner",
+          "say": "A circle. The center is negative one, two, and the radius is three.",
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "dC",
+                "lC"
+              ],
+              "at": "center"
+            },
+            {
+              "do": "draw",
+              "target": "rad",
+              "at": "radius"
+            },
+            {
+              "do": "show",
+              "target": "l3",
+              "at": "three"
+            },
+            {
+              "do": "write",
+              "tex": "\\cos t=\\tfrac{x+1}{3}",
+              "fresh": true,
+              "at": "center"
+            },
+            {
+              "do": "write",
+              "tex": "\\sin t=\\tfrac{y-2}{3}",
+              "fresh": true,
+              "at": "two"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Square both and add. Cosine squared plus sine squared is one, so t is gone.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\cos^2t+\\sin^2t=1",
+              "fresh": true,
+              "at": "Cosine"
+            },
+            {
+              "do": "answer",
+              "tex": "(x+1)^2+(y-2)^2=9",
+              "at": "gone"
+            }
+          ],
+          "pause": 1
+        }
+      ]
+    }
+  ]
+}

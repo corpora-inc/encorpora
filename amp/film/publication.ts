@@ -7,6 +7,7 @@ import { templates } from "../src/math/engine";
 import { semanticFigureSchema, type SemanticFigure } from "../src/math/contracts";
 import { scriptSchema, type Part, type Script } from "./schema";
 import { displayScript } from "./letters";
+import { needsParam } from "./param";
 import { APPROVED, requireVoices, resolveCast, templateOf, voiceBindings } from "./cast";
 import {
   FILM_CAPABILITY,
@@ -24,6 +25,7 @@ const NEEDS_V6 = ["tape", "matrix", "network", "cards"];
 const V6_ACTIONS = new Set(["tint", "dim"]);
 const v6Part = (p: Part): boolean =>
   NEEDS_V6.some((part) => part in p) ||
+  needsParam(p) ||
   // a solid names its kind; a polygon tile's `"solid": true` is older
   ("solid" in p && typeof p.solid === "string") || ("grid" in p && (p.cells !== undefined || p.fills !== undefined));
 /** Whether a shot uses anything of v6: a part, an action, or a grid named by its cells or restricted. */

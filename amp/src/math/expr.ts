@@ -2,6 +2,11 @@
  * y = f(x) from a plain expression: numbers, x, + - * / ^, parentheses, implied
  * multiplication (2x, 3(x+1), x(x-2)), pi, e, and sqrt abs sin cos tan exp ln log.
  * No eval: a small parser builds the function.
+ *
+ * `variable` names what the expression is written in, when that is not x: "t"
+ * for a path, ["t", "theta"] for a polar curve, [] for a constant. Such an
+ * expression must put a function's input in parentheses: sin(2t), not sin 2t,
+ * which would read as sin(2)·t.
  */
 type Fn = (x: number) => number;
 const FUNCS: Record<string, (v: number) => number> = {
@@ -15,7 +20,9 @@ const FUNCS: Record<string, (v: number) => number> = {
   log: Math.log10,
 };
 
-export function compile(src: string): Fn {
+export function compile(src: string, variable: string | readonly string[] = "x"): Fn {
+  const names = typeof variable === "string" ? [variable] : variable;
+  const strict = variable !== "x";
   const toks = src
     .replace(/\s+/g, "")
     .match(/\d+\.?\d*|\.\d+|[a-z]+|[-+*/^()]/gi);
@@ -89,15 +96,19 @@ export function compile(src: string): Fn {
       return () => v;
     }
     const w = t.toLowerCase();
-    if (w === "x") return (x) => x;
+    if (names.includes(w)) return (x) => x;
     if (w === "pi") return () => Math.PI;
     if (w === "e") return () => Math.E;
     const fn = FUNCS[w];
     if (fn) {
+      if (strict && peek() !== "(")
+        throw new Error(`Put the input of ${w} in parentheses in "${src}": ${w}(2${names[0] ?? "pi"}), and (${w}(${names[0] ?? "pi"}))^2 for a square`);
       const arg = peek() === "(" ? atom() : power();
       return (x) => fn(arg(x));
     }
-    throw new Error(`Unknown name "${t}" in "${src}"`);
+    throw new Error(
+      `Unknown name "${t}" in "${src}"${strict ? `. It may use ${[...names, "pi", "e", ...Object.keys(FUNCS)].join(", ")}; write a product of names with *, like ${names[0] ?? "pi"}*sin(${names[0] ?? "pi"})` : ""}`,
+    );
   };
   const f = sum();
   if (i !== toks.length)
