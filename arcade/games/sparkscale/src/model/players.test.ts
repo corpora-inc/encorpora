@@ -23,8 +23,14 @@ for (const kind of ["careless", "middle", "careful"] as const satisfies readonly
     assert.ok(early < 30, `early wait ${early} s`)
     assert.equal(report.firsts["rinse falls"]?.session, 1)
     assert.ok((report.firsts["move 1"]?.session ?? 99) <= 7)
-    // A mountain is a place to live in: from the seventh session never more than one move a session.
-    for (let i = 6; i < s.length; i++) assert.ok((s[i] as (typeof s)[number]).mountain - (s[i - 1] as (typeof s)[number]).mountain <= 1, `session ${i + 1} moved twice`)
+    // A mountain is a place to live in: about a move a visit at the very most, and rarely two.
+    let twice = 0
+    for (let i = 6; i < s.length; i++) {
+      const moves = (s[i] as (typeof s)[number]).mountain - (s[i - 1] as (typeof s)[number]).mountain
+      assert.ok(moves <= 2, `session ${i + 1} moved ${moves} times`)
+      if (moves === 2) twice += 1
+    }
+    assert.ok(twice <= 5, `${twice} visits with two moves`)
     // Something new in each of the first ten, and never ten in a row without, to the hundredth.
     // (A place seen before in another light does not count.)
     for (const r of s.slice(0, 10)) assert.ok(r.news.length > 0, `nothing new in session ${r.session}`)

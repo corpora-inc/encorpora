@@ -555,24 +555,33 @@ const EMBER: DragonLook = { body: "#f26a3d", belly: "#ffd08a", wing: "#c8402a", 
 const FROST: DragonLook = { body: "#7fd3f5", belly: "#e9fbff", wing: "#4aa4d6", horn: "#ffffff", feature: "crystal" }
 
 export function paintTwist(g: CanvasRenderingContext2D, s: number, icon: TwistIcon): void {
-  if (typeof icon === "number") return paintStation(g, s, icon)
+  if (typeof icon === "number") {
+    paintStation(g, s, icon)
+    return
+  }
   switch (icon) {
     case "otter":
-      return paintOtter(g, s)
+      paintOtter(g, s)
+      return
     case "geyser":
-      return paintGeyser(g, s, 0)
+      paintGeyser(g, s, 0)
+      return
     case "visitor":
-      return paintDragon(g, s, { body: "#ffcc33", belly: "#fff2b0", wing: "#e6a400", horn: "#ffffff", feature: "gem" }, "wow")
+      paintDragon(g, s, { body: "#ffcc33", belly: "#fff2b0", wing: "#e6a400", horn: "#ffffff", feature: "gem" }, "wow")
+      return
     case "rush":
       drawDragon(g, s * 0.34, s * 0.9, s * 0.56, FROST, { f: 1, t: 0.4, mood: "happy", soot: 0, flap: 0, shine: 0, squash: 1 })
       drawDragon(g, s * 0.68, s * 0.9, s * 0.56, EMBER, { f: 1, t: 0.4, mood: "happy", soot: 0, flap: 0, shine: 0, squash: 1 })
       return
     case "splash":
-      return paintDrops(g, s)
+      paintDrops(g, s)
+      return
     case "away":
-      return paintNest(g, s, null)
+      paintNest(g, s, null)
+      return
     case "garden":
-      return paintWing(g, s, 0)
+      paintWing(g, s, 0)
+      return
     default: {
       const p = pearl()
       g.drawImage(p, s * 0.08, s * 0.4, s * 0.46, s * 0.46)
@@ -612,7 +621,8 @@ export function paintCharm(g: CanvasRenderingContext2D, s: number, id: string): 
       drawOtter(g, s * 0.5, s * 0.98, s * 0.66, { f: 1, t: 0.3, working: false, towel: "#f2c03a", cheer: 0 })
       return
     case "rocks":
-      return paintGeyser(g, s, 1)
+      paintGeyser(g, s, 1)
+      return
     case "lantern":
       g.drawImage(glow("#ffb04a"), 0, 0, s, s)
       g.fillStyle = "#ff7a4a"
@@ -624,7 +634,8 @@ export function paintCharm(g: CanvasRenderingContext2D, s: number, id: string): 
       g.fillRect(s * 0.36, s * 0.78, s * 0.28, s * 0.07)
       return
     case "rush":
-      return paintTwist(g, s, "rush")
+      paintTwist(g, s, "rush")
+      return
     case "paws":
       g.strokeStyle = "#4fc6b0"
       g.lineWidth = s * 0.05
@@ -637,11 +648,14 @@ export function paintCharm(g: CanvasRenderingContext2D, s: number, id: string): 
       drawOtter(g, s * 0.62, s * 0.94, s * 0.8, { f: 1, t: 0.3, working: true, towel: "#4fc6b0", cheer: 0.5 })
       return
     case "warm":
-      return paintNest(g, s, { ...EMBER, id: "ember" } as unknown as Species)
+      paintNest(g, s, { ...EMBER, id: "ember" } as unknown as Species)
+      return
     case "nest":
-      return paintNest(g, s, null)
+      paintNest(g, s, null)
+      return
     default:
-      return paintDrops(g, s)
+      paintDrops(g, s)
+      return
   }
 }
 

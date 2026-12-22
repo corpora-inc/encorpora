@@ -8,7 +8,7 @@
 import { COMMONS, commonsAt, friendship, guestsOf, SPECIES, type Species, sparkling, speciesById } from "../model/dragons.ts"
 import { GEYSERS, STATIONS } from "../model/economy.ts"
 import { short } from "../model/numbers.ts"
-import { SCRUBS, SLEEPER_AT } from "../model/places.ts"
+import { SCRUBS, SLEEPER_AT, starsUp } from "../model/places.ts"
 import { awake, loosePart, type Rates, type State } from "../model/state.ts"
 import { found, nextWing, roofSeats, WINGS } from "../model/wings.ts"
 import { type Eave, type Rect, drawBathhouse, drawCliff, drawGarden, drawSky } from "./backdrop.ts"
@@ -960,7 +960,7 @@ export class Scene {
     const H = this.full.h
     g.setTransform(1, 0, 0, 1, 0, 0)
     const flags = input.state.mountain
-    g.drawImage(this.cached(`sky:${input.look}:${flags}`, () => drawSky(pal, W * dpr, H * dpr, flags, input.look)), 0, 0)
+    g.drawImage(this.cached(`sky:${input.look}:${flags}:${input.state.moon}`, () => drawSky(pal, W * dpr, H * dpr, flags, input.look, starsUp(flags, input.state.moon))), 0, 0)
     g.setTransform(dpr, 0, 0, dpr, 0, 0)
     this.drawDrift(g, pal)
     for (let a = 0; a < 4; a++) {
@@ -2026,7 +2026,7 @@ export class Scene {
     const st = this.lastInput?.state
     if (!st) return []
     const out: { hit: Hit; x: number; y: number }[] = []
-    if (st.festival > 0) this.fireworks.forEach((f, index) => f.live && f.age >= 0 && out.push({ hit: { kind: "firework", index }, x: f.x, y: f.y }))
+    if (st.festival > 0) for (const [index, f] of this.fireworks.entries()) if (f.live && f.age >= 0) out.push({ hit: { kind: "firework", index }, x: f.x, y: f.y })
     if (this.area === 0) {
       if (st.visitor) out.push({ hit: { kind: "visitor" }, x: this.visitorPos().x, y: this.visitorPos().y - this.dragonSize * 0.6 })
       if (st.crate && this.lastInput?.crate) out.push({ hit: { kind: "crate" }, x: this.cratePos().x, y: this.cratePos().y - this.cratePos().s })

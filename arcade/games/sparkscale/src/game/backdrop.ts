@@ -3,6 +3,7 @@
 // into bitmaps, then copied each frame.
 
 import { ROOFS, type Palette } from "./theme.ts"
+import type { Stars } from "../model/places.ts"
 import { paintLandmark, paintProp } from "./looks.ts"
 import { glow, mix, withAlpha } from "./sprites.ts"
 
@@ -64,7 +65,7 @@ function ridge(g: CanvasRenderingContext2D, w: number, base: number, height: num
 }
 
 /** The sky and mountains behind every area, `w`×`h` device pixels. */
-export function drawSky(pal: Palette, w: number, h: number, flags: number, look = "ember"): HTMLCanvasElement {
+export function drawSky(pal: Palette, w: number, h: number, flags: number, look = "ember", stars: readonly Stars[] = []): HTMLCanvasElement {
   const [c, g] = canvas(w, h)
   const sky = g.createLinearGradient(0, 0, 0, h)
   sky.addColorStop(0, pal.skyTop)
@@ -80,6 +81,27 @@ export function drawSky(pal: Palette, w: number, h: number, flags: number, look 
     const s = r() < 0.08 ? 2.2 : 1.2
     g.fillRect(r() * w, y, s, s)
   }
+  // The star pictures the Sleeper hung, in rows across the upper sky; the newest is brightest.
+  const day = look.includes(":")
+  stars.forEach((pic, k) => {
+    const n = 5
+    const box = Math.min(w / (n + 0.6), h * 0.11)
+    const px = w * 0.03 + ((k % n) * (w * 0.94)) / n
+    const py = h * 0.13 + Math.floor(k / n) * box * 1.05
+    const bright = k === stars.length - 1 ? 1 : 0.6
+    const ink = day ? "#5a5a9a" : "#ffffff"
+    g.strokeStyle = withAlpha(ink, 0.35 * bright)
+    g.lineWidth = Math.max(1, box * 0.012)
+    g.beginPath()
+    for (const [a, b] of pic.at) g.lineTo(px + a * box * 0.85, py + b * box * 0.85)
+    g.stroke()
+    for (const [a, b] of pic.at) {
+      g.fillStyle = withAlpha(day ? ink : "#fff6c8", bright)
+      g.beginPath()
+      g.arc(px + a * box * 0.85, py + b * box * 0.85, Math.max(1.2, box * 0.026), 0, Math.PI * 2)
+      g.fill()
+    }
+  })
   // The moon.
   const m = Math.min(w, h)
   const mx = w * 0.8
@@ -378,7 +400,7 @@ export function drawBathhouse(pal: Palette, roof: string, fullW: number, h: numb
     ? [[0.93, 0.2], [0.06, 0.42], [0.94, 0.5], [0.05, 0.68], [0.93, 0.78], [0.6, 0.94], [0.94, 0.95]]
     : [[0.22, 0.3], [0.5, 0.95], [0.4, 0.3], [0.68, 0.3], [0.97, 0.6], [0.22, 0.97], [0.76, 0.97]]
   const ps = Math.min(w * 0.11, deckH * 0.13)
-  spots.forEach(([px, py], k) => paintProp(g, place, light, x0 + w * (px as number), deckTop + deckH * (py as number), ps * (0.8 + (k % 3) * 0.15), k, pal))
+  for (const [k, [px, py]] of spots.entries()) paintProp(g, place, light, x0 + w * (px as number), deckTop + deckH * (py as number), ps * (0.8 + (k % 3) * 0.15), k, pal)
   g.save()
   g.translate(x0, 0)
   if (grand >= 9) {

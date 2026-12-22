@@ -22,7 +22,7 @@ import { goalProgress, goalText } from "../model/goals.ts"
 import { nameAt, short, stepOf } from "../model/numbers.ts"
 import { type Card, CARDS, cardsOf, hasCard } from "../model/cards.ts"
 import { awake, bundleOf, loosePart, scrubSleeper } from "../model/state.ts"
-import { mountainLook, mountainName, placeAt, SLEEPER_AT } from "../model/places.ts"
+import { mountainLook, mountainName, placeAt, SLEEPER_AT, starsUp } from "../model/places.ts"
 import {
   awayEarnings,
   type BuyId,
@@ -1497,7 +1497,9 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
     const bringsGuest = guest ? { name: guest.name, icon: picture(18, "keep-pic", (g, sz) => paintDragon(g, sz, guest, "happy", false)) } : null
     const place = placeAt(next, s.moon)
     const twist = h("p", { class: "move-line twist" }, picture(26, "twist-pic", (g, sz) => paintTwist(g, sz, place.icon)), h("span", { text: place.text }))
-    const newThere = brings ?? bringsWing ?? bringsGuest
+    const nextStars = starsUp(next, s.moon)
+    const bringsStars = s.moon > 0 && nextStars.length === next - s.moon && nextStars.length > 0 ? { name: "a picture in the stars", icon: picture(18, "keep-pic", (g, sz) => starShape(g, sz / 2, sz / 2, sz * 0.4, "#e8b020")) } : null
+    const newThere = brings ?? bringsWing ?? bringsGuest ?? bringsStars
     const newLine = newThere ? h("span", { class: "keep new" }, newThere.icon, h("span", { text: `New: ${newThere.name}` })) : null
     if (!canMove(s)) {
       const need = moveEarned(s.mountain, s.run.toll)
@@ -1588,6 +1590,9 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
     buildCard()
     layout()
     toast(`Welcome to ${nameOf(st().mountain)}!`, "big")
+    const stars = starsUp(st().mountain, st().moon)
+    const hung = stars[stars.length - 1]
+    if (hung && stars.length === st().mountain - st().moon) toast(`New stars tonight: ${hung.name}`, "big")
     if (st().mountain >= SLEEPER_AT && !awake(st())) toast("Something big is on the ridge...", "big")
   }
 

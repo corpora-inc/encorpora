@@ -40,7 +40,7 @@ import {
   startSession,
   tick,
 } from "./state.ts"
-import { MOON, PLACES, placeAt, SLEEPER_PARTS } from "./places.ts"
+import { MOON, PLACES, placeAt, SLEEPER_PARTS, starsUp } from "./places.ts"
 import { emptySave, readSave, writeSave } from "./save.ts"
 import { earned, ITEMS } from "./wardrobe.ts"
 import { foundWings, WINGS } from "./wings.ts"
@@ -104,8 +104,9 @@ export function haves(s: State): string[] {
   for (const c of cardsOf(s.book)) out.push(`postcard ${c.id}`)
   for (const i of ITEMS) if (i.earn && earned(s, i.earn)) out.push(`decor ${i.shelf} ${i.id}`)
   for (const w of foundWings(s.mountain)) out.push(`garden ${w.name}`)
-  SLEEPER_PARTS.slice(0, s.great).forEach((p) => out.push(`the Sleeper's ${p}`))
+  for (const p of SLEEPER_PARTS.slice(0, s.great)) out.push(`the Sleeper's ${p}`)
   if (s.great >= SLEEPER_PARTS.length) out.push("the Sleeper wakes")
+  for (const c of starsUp(s.mountain, s.moon)) out.push(`stars: ${c.name}`)
   return out
 }
 
