@@ -101,11 +101,11 @@ function build<A extends typeof axes | typeof axes20>(
     },
     variant: (m) => m.thing[1],
     render: (m, chosen) => {
-      const [unknown, word] = (
-        "form" in chosen
-          ? chosen.form.split("-")
-          : [chosen.unknown, chosen.word]
-      ) as [string, "more" | "fewer"];
+      const drawn: Record<string, string> = chosen;
+      const [unknown, word] = (drawn.form?.split("-") ?? [
+        drawn.unknown,
+        drawn.word,
+      ]) as [string, "more" | "fewer"];
       const ax = { unknown, word, setting: chosen.setting };
       const { small, gap, large } = m;
       const [one, many] = m.thing;
