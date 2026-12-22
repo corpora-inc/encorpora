@@ -16,6 +16,10 @@ const ease = (t: number) => t * t * (3 - 2 * t)
 export class Burr {
   hat = "none"
   calm = false
+  /** Someone sits on Burr's back: no rolling, no curling up. */
+  carrying = false
+  /** How far off the ground Burr is now, in Burr's own heights. */
+  lift = 0
   private t = 0
   private act: Act | null = null
   private at = 0
@@ -29,7 +33,8 @@ export class Burr {
     return this.act !== null
   }
 
-  do(act: Act): void {
+  do(wish: Act): void {
+    const act = this.carrying && (wish === "roll" || wish === "curl" || wish === "duck" || wish === "nap") ? "look" : wish
     if (this.calm && act !== "sniff" && act !== "look" && act !== "curl" && act !== "nap") {
       this.act = "look"
     } else this.act = act
@@ -127,6 +132,7 @@ export class Burr {
       ly = -0.3 * wave(p)
     }
 
+    this.lift = hop
     g.save()
     g.translate(x + sway * size, y)
     // Its shadow stays on the ground.
@@ -153,6 +159,16 @@ export class Burr {
       }
       g.globalAlpha = 1
     }
+  }
+
+  /** Burr rolled up, `r` round, its middle at (x, y). */
+  drawBall(g: G, x: number, y: number, r: number, spin: number): void {
+    g.save()
+    g.translate(x, y)
+    g.scale(r / 45, r / 45)
+    g.translate(0, 39)
+    this.ball(g, spin, false)
+    g.restore()
   }
 
   /** The coat of prickles: a dome of points, three rows deep. */

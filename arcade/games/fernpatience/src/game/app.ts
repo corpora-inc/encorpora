@@ -11,6 +11,7 @@
 import type { Arcade } from "../../../../kit/src/index.ts"
 import { dailyDeal } from "../core/deals.ts"
 import { FINDS, type Find, PAGES } from "../core/finds.ts"
+import { GUESTS, type Guest } from "../core/guests.ts"
 import { type Deal, Game, type Mood, MOODS } from "../core/game.ts"
 import { Mind } from "../core/mind.ts"
 import { looks as looksOf } from "../core/players.ts"
@@ -19,7 +20,7 @@ import { canMove, countOf, DIG, DRAW, deal as dealState, fromOf, HOME, homeCount
 import { finish as finishMoves } from "../core/tap.ts"
 import { VARIANTS, variant, type VariantId } from "../core/variants.ts"
 import { type Moment, Voice } from "../core/voice.ts"
-import { findsFound, goldFound, today, totalPlayed } from "../save.ts"
+import { findsFound, goldFound, today, totalPlayed, totalWins } from "../save.ts"
 import { type Earn, findItem, type Item, itemKey, type Look, progress, type Shelf } from "../wardrobe.ts"
 import { drawBack } from "./backs.ts"
 import { Burr } from "./burr.ts"
@@ -283,6 +284,8 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
     guiding = false
     streak = 0
     turnedOver = false
+    hosted = false
+    dropIn = Math.random() < 0.5 ? 6 + Math.floor(Math.random() * 24) : Number.POSITIVE_INFINITY
     toldRun = 0
     // The first games, and the first of each new patience, show the way when a child waits.
     guided = totalPlayed(seam.save) < 2 || seam.save.played[g.deal.variant] === 0
@@ -418,6 +421,19 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
     sound.scene({ state, patience: s?.v.id ?? null, home: s ? homeCount(s) / 52 : 0 })
   }
 
+  /** One guest in a deal at most: someone new when they are due, else now and then one who has come before. */
+  let hosted = false
+  let dropIn = Number.POSITIVE_INFINITY
+  function callGuest(): void {
+    if (!game || finishing) return
+    const who = seam.guest()
+    const old = who ? null : game.home >= dropIn ? seam.oldGuest() : null
+    if (!who && !old) return
+    hosted = true
+    view.welcome((who ?? old) as Guest)
+    if (who) later(1.2, () => (roomToSpeak() ? show(`${/^[aeiou]/i.test(who.name) ? "An" : "A"} ${who.name.toLowerCase()}!`) : undefined))
+  }
+
   // ─── Moves ─────────────────────────────────────────────────────────────────
 
   let toldRun = 0
@@ -447,6 +463,7 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
     view.showHint(null)
     wantHint = null
     if (step.recycled) turnedOver = true
+    if ((step.home > 0 || (s.v.family === "spider" && g.moves.length > 9)) && !hosted && !view.hosting) callGuest()
     if (step.home > 0 || step.runs > 0 || (m >= 0 && toOf(m) < WASTE && liftable(s, toOf(m)) > 5)) streak++
     else if (m !== DRAW) streak = 0
     // The picture and the sound, at once.
@@ -639,8 +656,12 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
     seam.offerAfterWin()
     view.burr.do("cheer")
     later(0.75, () => {
-      sound.win()
-      view.startFlourish(seam.wearing("flourish") as FlourishKind, () => {
+      // Now and then Burr has ideas of its own.
+      const wins = totalWins(seam.save)
+      const own = !view.calm && (wins === 2 || (wins > 2 && Math.random() < 1 / 7))
+      if (!own) sound.win()
+      view.startFlourish(own || test.roll ? "roll" : (seam.wearing("flourish") as FlourishKind), () => {
+        if (own) sound.win()
         if (!arcade.over) showWon()
       })
     })
@@ -1500,6 +1521,10 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
     /** The pilot stops where the finish button shows, however slow the script watching it. */
     rest?: boolean
     relayout?: () => void
+    /** Every finale is Burr's own. */
+    roll?: boolean
+    /** Someone comes to see Burr now. */
+    guest?: (id: number) => void
     /** Whether a card lies anywhere but in its place. */
     astray?: () => boolean
     /** Whether the screen takes a press yet. */
@@ -1514,6 +1539,7 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
   const test: Test = holder.fernpatienceTest ?? {}
   holder.fernpatienceTest = test
   test.relayout = () => resize()
+  test.guest = (id) => view.welcome(GUESTS[id] as Guest)
   test.astray = () => view.moving
   test.settled = () => settle.settled(performance.now())
   test.deal = (d) => startDeal(d)

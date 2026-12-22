@@ -12,18 +12,24 @@
 // enough. Anywhere else, it glides home.
 
 import type { Game } from "../core/game.ts"
+import type { Guest } from "../core/guests.ts"
 import { CELL, canMove, countOf, DIG, DRAW, fromOf, HOME, leadOf, liftable, move, type State, suitOf, toOf, WASTE } from "../core/rules.ts"
 import { tapMove } from "../core/tap.ts"
 import { Burr } from "./burr.ts"
-import { cardRadius, type Deck, makeDeck, paintCard, RANK_SIZE } from "./faces.ts"
+import { cardRadius, cardShape, type Deck, makeDeck, paintCard, RANK_SIZE } from "./faces.ts"
 import { dropGoal, type Goal } from "./drop.ts"
 import { drawThing, FLOURISH_SECONDS, type FlourishKind, pose } from "./flourish.ts"
+import { drawGuest } from "./guests-art.ts"
+import { ballAt, caughtAt, ROLL_SECONDS, rollPose, SHAKES, STANDS } from "./roll.ts"
 import { columnOffsets, type Insets, type Layout, layoutFor, type Rect } from "./layout.ts"
 import { paintSlot, paintTable, tone } from "./scenery.ts"
 import type { Sound } from "./sound.ts"
 import { drawSuit, type G, INK, litInk, RANK_NAMES, roundRect, SUIT_NAMES } from "./suits.ts"
 
 const STOCK = 20
+/** Seconds a guest takes to come or go, and when it goes. */
+const COMES = 1.1
+const STAYS = 15
 
 /** Two taps on one spot closer than this are one wish: nobody has seen the card underneath yet. */
 const DOUBLE_TAP = 420
@@ -128,7 +134,8 @@ export class TableView {
   private ribbons = [0, 0, 0, 0]
   private lastTap = { t: -1e9, x: 0, y: 0 }
   private clock = 0
-  private flourish: { kind: FlourishKind; t: number; done: () => void; sung: number } | null = null
+  private flourish: { kind: FlourishKind | "roll"; t: number; done: () => void; sung: number; caught: readonly number[]; stood: boolean } | null = null
+  private guest: { who: Guest; t: number; hop: number } | null = null
   private title: { rect: Rect; art: HTMLCanvasElement[]; t: number } | null = null
   private stressing = 0
   /** Set when something changed that a still frame must show. */
@@ -210,6 +217,8 @@ export class TableView {
     this.hint = null
     this.pair = null
     this.chosen = null
+    this.guest = null
+    this.burr.carrying = false
     this.bits = []
     this.game = game
     this.shown = null
@@ -407,6 +416,7 @@ export class TableView {
     this.on.touch()
     const b = this.layout.burr
     if (x > b.x && x < b.x + b.w && y > b.y && y < b.y + b.h + 8) {
+      if (this.guest && this.guest.hop <= 0) this.guest.hop = 1
       this.on.tickle()
       return
     }
@@ -716,10 +726,12 @@ export class TableView {
 
   // ─── The flourish and the title ────────────────────────────────────────────
 
-  startFlourish(kind: FlourishKind, done: () => void): void {
+  startFlourish(kind: FlourishKind | "roll", done: () => void): void {
     this.release()
+    this.guest = null
+    this.burr.carrying = false
     this.hint = null
-    this.flourish = { kind, t: 0, done, sung: 0 }
+    this.flourish = { kind, t: 0, done, sung: 0, caught: kind === "roll" ? this.cards.map((_, i) => caughtAt(i, this.W, this.H)) : [], stood: false }
     for (const c of this.cards) {
       c.x = c.tx
       c.y = c.ty
@@ -743,6 +755,43 @@ export class TableView {
     this.sound.around()
   }
   private shuffling = false
+
+  // ─── A guest on Burr's back ────────────────────────────────────────────────
+
+  /** Someone comes, sits a while and goes. */
+  welcome(who: Guest): void {
+    this.guest = { who, t: 0, hop: 0 }
+    this.burr.carrying = true
+    this.burr.do("look")
+    this.sound.guest(who.id, who.flies)
+  }
+
+  get hosting(): boolean {
+    return this.guest !== null
+  }
+
+  private drawGuest(g: G, behind: boolean): void {
+    const v = this.guest
+    if (!v || v.who.flies === behind) return
+    const b = this.layout.burr
+    const tall = b.h * 0.94
+    const size = Math.max(22, tall * 0.42)
+    const inn = Math.min(1, v.t / COMES)
+    const out = Math.max(0, Math.min(1, (v.t - STAYS) / COMES))
+    const k = Math.min(inn, 1 - out)
+    const e = k * k * (3 - 2 * k)
+    const seat = { x: b.x + b.w / 2 + tall * 0.12, y: b.y + b.h - tall * (0.76 + this.burr.lift) - Math.abs(Math.sin(v.hop * Math.PI)) * size * 0.5 }
+    g.save()
+    if (this.calm) {
+      g.globalAlpha = k
+      drawGuest(g, v.who.shape, seat.x, seat.y, size, 0)
+    } else if (v.who.flies) {
+      const side = out > 0 ? -1 : 1
+      const far = 1 - e
+      drawGuest(g, v.who.shape, seat.x + side * far * this.W * 0.6, seat.y - Math.sin(e * Math.PI) * size - far * size * 2 + Math.sin(v.t * 9) * far * 8, size, v.t)
+    } else drawGuest(g, v.who.shape, seat.x, seat.y + (1 - e) * tall * 0.62, size, v.t)
+    g.restore()
+  }
 
   /** The title's picture: a hand of cards and Burr, in this part of the screen. */
   setTitle(rect: Rect): void {
@@ -774,7 +823,7 @@ export class TableView {
         g.shadowBlur = 9 * this.dpr
         g.shadowOffsetY = 3 * this.dpr
         g.fillStyle = "#fff"
-        roundRect(g, 0, 0, w, h, cardRadius(w))
+        cardShape(g, suit, w, h)
         g.fill()
         g.restore()
         paintCard(g, suit, rank, w, h, RANK_SIZE(w), this.dark)
@@ -837,8 +886,30 @@ export class TableView {
         for (let i = 0; i < 4; i++) this.puff(i)
       }
     }
+    const v = this.guest
+    if (v) {
+      v.t += dt
+      v.hop = Math.max(0, v.hop - dt * 2.6)
+      if (v.t > STAYS + COMES) {
+        this.guest = null
+        this.burr.carrying = false
+        this.stale = true
+      }
+    }
     const f = this.flourish
-    if (f) {
+    if (f?.kind === "roll") {
+      f.t += dt
+      while (f.sung < 52 && f.caught.filter((t) => t <= f.t).length > f.sung) this.sound.caught(f.sung++)
+      if (!f.stood && f.t >= STANDS) {
+        f.stood = true
+        this.burr.do("stretch")
+      }
+      if (f.t - dt < SHAKES && f.t >= SHAKES) {
+        this.burr.do("shake")
+        this.sound.around()
+      }
+      if (f.t >= ROLL_SECONDS) this.endFlourish()
+    } else if (f) {
       f.t += this.calm ? dt * 1.7 : dt
       const sing = Math.floor(f.t / 0.13)
       if (sing > f.sung && f.t < 2.1) {
@@ -953,7 +1024,7 @@ export class TableView {
 
   /** Whether anything but the slow life of the place is moving. */
   get lively(): boolean {
-    return this.stale || this.held !== null || this.flourish !== null || this.hint !== null || this.pair !== null || this.bits.length > 0 || this.burr.busy || this.stressing > 0 || (this.title !== null && this.title.t < 1.5) || this.cards.some((c) => c.wait > 0 || c.vx !== 0 || c.vy !== 0 || c.face !== c.tface || c.shake > 0)
+    return this.stale || (this.guest !== null && (this.guest.t < COMES || this.guest.t > STAYS || this.guest.hop > 0)) || this.held !== null || this.flourish !== null || this.hint !== null || this.pair !== null || this.bits.length > 0 || this.burr.busy || this.stressing > 0 || (this.title !== null && this.title.t < 1.5) || this.cards.some((c) => c.wait > 0 || c.vx !== 0 || c.vy !== 0 || c.face !== c.tface || c.shake > 0)
   }
 
   draw(): void {
@@ -970,11 +1041,17 @@ export class TableView {
     }
     const l = this.layout
     if (this.flourish) {
-      this.drawFlourish(g, this.flourish)
+      if (this.flourish.kind === "roll") {
+        this.drawRoll(g, this.flourish)
+        return
+      }
+      this.drawFlourish(g, { kind: this.flourish.kind, t: this.flourish.t })
       this.burr.draw(g, l.burr.x + l.burr.w / 2, l.burr.y + l.burr.h, l.burr.h * 0.94, this.dark)
       return
     }
+    this.drawGuest(g, true)
     this.burr.draw(g, l.burr.x + l.burr.w / 2, l.burr.y + l.burr.h, l.burr.h * 0.94, this.dark)
+    this.drawGuest(g, false)
     const s = this.game?.state
     if (!s || !this.deck) return
     const held = this.held ? new Set(this.held.cards) : null
@@ -1245,6 +1322,40 @@ export class TableView {
       }
       g.restore()
     }
+  }
+
+  /** Burr rolls over the cards and wears them (`roll.ts`). */
+  private drawRoll(g: G, f: { t: number; caught: readonly number[] }): void {
+    if (!this.deck || !this.game) return
+    const { deck, W, H } = this
+    const l = this.layout
+    const v = this.game.state.v
+    const ball = ballAt(f.t, W, H)
+    const one = (i: number, want: boolean) => {
+      const c = this.cards[i] as Card
+      const p = rollPose(i, f.t, f.caught[i] ?? 0, c.tx + l.w / 2, c.ty + l.h / 2, W, H)
+      if (p.caught !== want || p.alpha <= 0) return
+      g.save()
+      g.globalAlpha = p.alpha
+      g.translate(p.x, p.y)
+      g.rotate(p.turn)
+      const k = p.scale * Math.min(1, (ball.r * 1.25) / l.w)
+      g.scale(k, k)
+      const sprite = deck.face(suitOf(v, i), i % 13)
+      g.drawImage(sprite, -l.w / 2 - deck.pad, -l.h / 2 - deck.pad, sprite.width / this.dpr, sprite.height / this.dpr)
+      g.restore()
+    }
+    for (let i = 0; i < 52; i++) one(i, false)
+    if (!ball.curled) for (let i = 0; i < 52; i++) one(i, true)
+    if (ball.here) {
+      g.fillStyle = this.dark ? "rgba(0,0,0,0.35)" : "rgba(50,45,20,0.24)"
+      g.beginPath()
+      g.ellipse(ball.x, ball.ground, ball.r * 1.05, ball.r * 0.14, 0, 0, Math.PI * 2)
+      g.fill()
+      if (ball.curled) this.burr.drawBall(g, ball.x, ball.ground - ball.r, ball.r, ball.spin)
+      else this.burr.draw(g, ball.x, ball.ground, ball.r * 2.35, this.dark)
+    }
+    if (ball.curled) for (let i = 0; i < 52; i++) one(i, true)
   }
 
   /** Where a script should press and let go to make a move by hand. */

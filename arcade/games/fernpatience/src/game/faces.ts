@@ -26,7 +26,8 @@ export const cardRadius = (w: number) => Math.max(4, w * 0.105)
 
 /** The rank and the suit in the top strip. */
 function corner(g: G, suit: number, rank: number, w: number, index: number): void {
-  const pad = Math.max(2.5, w * 0.065)
+  // Clear of a cut corner.
+  const pad = Math.max(3.5, w * 0.085)
   const text = RANKS[rank] as string
   g.fillStyle = INK[suit] as string
   g.textBaseline = "alphabetic"
@@ -125,22 +126,44 @@ function body(g: G, suit: number, rank: number, w: number, h: number, index: num
   for (const [x, y] of spots) drawSuit(g, suit, w / 2 + x * bw, cy + y * bh, mark)
 }
 
+/**
+ * The outline of a card says its family before its colour does: warm cards have
+ * round corners, cool ones have theirs cut straight. It shows in the top strip
+ * of a covered card, in grey, and at arm's length.
+ */
+function outline(g: G, x: number, y: number, w: number, h: number, warm: boolean): void {
+  if (warm) {
+    roundRect(g, x, y, w, h, cardRadius(w) * 1.35)
+    return
+  }
+  const c = Math.max(5, w * 0.13)
+  g.beginPath()
+  g.moveTo(x + c, y)
+  g.lineTo(x + w - c, y)
+  g.lineTo(x + w, y + c)
+  g.lineTo(x + w, y + h - c)
+  g.lineTo(x + w - c, y + h)
+  g.lineTo(x + c, y + h)
+  g.lineTo(x, y + h - c)
+  g.lineTo(x, y + c)
+  g.closePath()
+}
+
 function paper(g: G, w: number, h: number, warm: boolean, dark: boolean): void {
-  const r = cardRadius(w)
-  // Warm suits lie on cream, cool ones on a paper with a breath of green: the family shows before the mark is read.
-  const tones = dark ? (warm ? ["#f6ead6", "#ecdcc3"] : ["#e3ece2", "#d2dfd6"]) : warm ? ["#fffaf0", "#f8ecd8"] : ["#f7fcf6", "#e2efe6"]
+  // Warm suits lie on pale cream, cool ones on a paper of dew-green a good step darker: two greys where there is no colour.
+  const tones = dark ? (warm ? ["#fbf0dc", "#f2e2c8"] : ["#c3d6cd", "#b3c9bf"]) : warm ? ["#fffaf0", "#fbefdb"] : ["#cfe3d8", "#bfd6ca"]
   const wash = g.createLinearGradient(0, 0, w * 0.4, h)
   wash.addColorStop(0, tones[0] as string)
   wash.addColorStop(1, tones[1] as string)
   g.fillStyle = wash
-  roundRect(g, 0, 0, w, h, r)
+  outline(g, 0, 0, w, h, warm)
   g.fill()
   g.strokeStyle = dark ? "rgba(20, 24, 20, 0.55)" : "rgba(60, 50, 30, 0.42)"
   g.lineWidth = 1
-  roundRect(g, 0.5, 0.5, w - 1, h - 1, r - 0.5)
+  outline(g, 0.5, 0.5, w - 1, h - 1, warm)
   g.stroke()
   g.strokeStyle = "rgba(255, 255, 255, 0.75)"
-  roundRect(g, 1.5, 1.5, w - 3, h - 3, r - 1.5)
+  outline(g, 1.5, 1.5, w - 3, h - 3, warm)
   g.stroke()
 }
 
@@ -157,15 +180,21 @@ function sheet(w: number, h: number, pad: number, dpr: number, paint: (g: G) => 
 }
 
 /** A soft shadow under what is painted next. */
-function shade(g: G, w: number, h: number, dpr: number, dark: boolean): void {
+function shade(g: G, w: number, h: number, dpr: number, dark: boolean, warm: boolean | null = null): void {
   g.save()
   g.shadowColor = dark ? "rgba(0, 0, 0, 0.5)" : "rgba(40, 34, 14, 0.38)"
   g.shadowBlur = Math.max(2, w * 0.05) * dpr
   g.shadowOffsetY = Math.max(0.8, w * 0.016) * dpr
   g.fillStyle = "#fff"
-  roundRect(g, 0, 0, w, h, cardRadius(w))
+  if (warm === null) roundRect(g, 0, 0, w, h, cardRadius(w))
+  else outline(g, 0, 0, w, h, warm)
   g.fill()
   g.restore()
+}
+
+/** A card's shape on its own, for a shadow under it. */
+export function cardShape(g: G, suit: number, w: number, h: number): void {
+  outline(g, 0, 0, w, h, (suit & 1) === 0)
 }
 
 /** One card painted at any size (the title, the book, the shop). */
@@ -188,7 +217,7 @@ export function makeDeck(w: number, h: number, index: number, dpr: number, back:
       let c = faces.get(key)
       if (!c) {
         c = sheet(w, h, pad, dpr, (g) => {
-          shade(g, w, h, dpr, dark)
+          shade(g, w, h, dpr, dark, (suit & 1) === 0)
           paintCard(g, suit, rank, w, h, index, dark)
         })
         faces.set(key, c)
