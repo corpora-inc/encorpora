@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import type { PlaceGroup } from "../../spaces/places";
+import { placeGroups, type PlaceGroup } from "../../spaces/places";
 import { launches, onlyLaunch } from "../destination";
 
 const me = (over: Record<string, unknown> = {}) =>
@@ -106,4 +106,61 @@ test("one place: `/` opens it (onlyLaunch), a parent with one family never meets
   // A level to practice at is a choice, never a place: own practice alone
   // is still one place.
   expect(onlyLaunch(me(), [groups[2]!], null)?.path).toBe("me");
+});
+
+/* A teacher with one class, as `/me` and the places read say it (the shape
+   tests/starter.integration.ts asserts): a place, own practice on offer and
+   no learner. Where they land never reads `setup`: an open first run, left
+   by a class made before a class start closed it, opens the same class. */
+test("a teacher with one class: sign-in opens the class, and `/` offers it first, first run open or done", () => {
+  const org = "7c1f0c7e-3d1b-4b56-9d55-0d6a3f1f2a10";
+  const klass = "2f0f6a53-8a0e-4c57-b2b1-5a7c0f6f3b21";
+  const places = {
+    orgs: [
+      {
+        id: org,
+        kind: "school",
+        name: "Birchwood Elementary",
+        parentId: null,
+        roles: ["admin"],
+        solo: true,
+        opens: "class",
+        only: { id: klass, name: "Grade 7 Math" },
+      },
+    ],
+    schools: [],
+    classes: [
+      {
+        id: klass,
+        orgId: org,
+        orgName: "Birchwood Elementary",
+        name: "Grade 7 Math",
+        role: "teacher",
+      },
+    ],
+    more: false,
+  } as never;
+  for (const done of [false, true]) {
+    const teacher = me({
+      setup: { persona: "teacher", done },
+      staffOf: [{ orgId: org, orgName: "Birchwood Elementary", role: "admin" }],
+      adultPractice: { eligible: true, learner: null },
+    });
+    const all = launches(teacher, placeGroups(teacher, places), null);
+    // What a sign-in opens (`homeDestination` takes the first): the class.
+    expect(all[0]).toMatchObject({
+      name: "Grade 7 Math",
+      action: "Open",
+      path: `school/${org}/classes/${klass}/today`,
+    });
+    // Their own practice is on offer too, so the bare `/` is the launcher
+    // with the class first, not a hop of its own.
+    expect(all.map((launch) => launch.name)).toEqual([
+      "Grade 7 Math",
+      "Practice yourself",
+    ]);
+    expect(onlyLaunch(teacher, placeGroups(teacher, places), null)).toBeNull();
+    // Never the first question.
+    expect(all.some((launch) => launch.id === "start")).toBe(false);
+  }
 });
