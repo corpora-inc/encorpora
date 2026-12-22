@@ -177,7 +177,7 @@ export const TROPHIES: readonly { readonly id: TrophyId; readonly name: string; 
   { id: "hat-trick", name: "Hat trick", how: "Win 3 rounds in a row" },
   { id: "pinner", name: "Pinner", how: "Pin 10 towers" },
   { id: "tall", name: "Tall order", how: "Carry 25 at once" },
-  { id: "sky-high", name: "Sky high", how: "Carry 60 at once" },
+  { id: "sky-high", name: "Sky high", how: "Carry 75 at once" },
   { id: "gold-rush", name: "Gold rush", how: "Grab 20 gold jellies" },
   { id: "every-arena", name: "Globetrotter", how: "Win in every arena" },
   { id: "buddies", name: "Team jam", how: "Win a Buddies round" },
@@ -398,7 +398,7 @@ export function recordRound(save: SaveData, summary: RoundSummary, owned: Readon
   award("hat-trick", save.streak >= 3)
   award("pinner", t.pins >= 10)
   award("tall", t.best >= 25)
-  award("sky-high", t.best >= 60)
+  award("sky-high", t.best >= 75)
   award("gold-rush", t.golds >= 20)
   award("every-arena", ARENA_ORDER.every((id) => (save.arenas[id]?.w ?? 0) > 0))
   award("buddies", won && state.cfg.mode === "buddies")

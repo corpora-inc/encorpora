@@ -208,6 +208,85 @@ test("a child comes back to everything it chose and earned: save, load, save aga
   assert.deepEqual([seam.wearing("coat"), seam.wearing("tray"), seam.wearing("topper")], ["gold", "leaf", "candle"])
 })
 
+test("a load that failed never costs the child its save: when the host hands it back, it is what counts", async () => {
+  const s = lived()
+  const fake = fakeArcade()
+  fake.answers.load.push({ ok: false, code: "unavailable" } as LoadResult)
+  fake.answers.store.push({ ok: false, code: "stale", save: { data: JSON.parse(JSON.stringify(s)) as Json, revision: 9 } })
+  const seam = new Seam(fake.arcade, { wait: () => Promise.resolve() })
+  const error = console.error
+  console.error = () => {}
+  try {
+    await seam.load()
+  } finally {
+    console.error = error
+  }
+  seam.choose("zoomies")
+  await seam.settled()
+  const stored = fake.of("save.store").at(-1) as { input: { data: unknown; base: number } }
+  assert.equal(stored.input.base, 9)
+  assert.deepEqual(stored.input.data, { ...s, perk: "zoomies" })
+})
+
+test("a win the host could not keep at once is tried again, without waiting for the next round", async () => {
+  const { seam, of, answers } = await ready()
+  answers.store.push({ ok: false, code: "unavailable" }, { ok: false, code: "unavailable" })
+  const error = console.error
+  console.error = () => {}
+  try {
+    rounds(seam, 1)
+    await seam.settled()
+  } finally {
+    console.error = error
+  }
+  assert.equal(of("save.store").length, 3)
+  assert.equal((of("save.store").at(-1) as { input: { data: { wins: number } } }).input.data.wins, 1)
+})
+
+test("a save too large to keep lets the round left part-way go, never the career", async () => {
+  const { seam, of, answers } = await ready()
+  answers.store.push({ ok: false, code: "too-large" })
+  const error = console.error
+  console.error = () => {}
+  try {
+    seam.save.stars = 12
+    seam.hold({ v: 1, big: true })
+    await seam.settled()
+  } finally {
+    console.error = error
+  }
+  const last = (of("save.store").at(-1) as { input: { data: { stars: number; held: unknown } } }).input.data
+  assert.deepEqual([last.stars, last.held], [12, null])
+})
+
+test("every reward is on its way to the host before the child is shown it: the friend, the rematch, the daily, the crate", async () => {
+  const { seam, of, answers } = await ready()
+  const last = () => (of("save.store").at(-1) as { input: { data: { friends: number; nemesis: string; daily: { best: number; day: string }; gifts: string[]; stars: number } } }).input.data
+  // Each returns what a card is drawn from: by then the store has been asked for, with the reward in it.
+  seam.beginRound()
+  const duel = summary(9, "duel")
+  duel.state.cs.pop()
+  const news = seam.finishRound(duel, true)
+  await Promise.resolve()
+  await Promise.resolve()
+  assert.equal(news.friend, "gobbo")
+  assert.equal(last().friends, 1)
+  seam.endRound(9)
+  await seam.settled()
+  seam.beginRound()
+  seam.finishRound({ ...summary(2, "daily"), day: "2027-01-05" }, true)
+  await seam.settled()
+  assert.deepEqual([last().nemesis, last().daily.day, last().daily.best], ["fizz", "2027-01-05", 2])
+  seam.endRound(2)
+  rounds(seam, CRATE_EVERY)
+  await seam.settled()
+  seam.offerAfterRound()
+  answers.ask.push({ outcome: "correct", secondsAdded: 0 })
+  const crate = await seam.ask("chest")
+  assert.ok(crate?.gift)
+  assert.ok(last().gifts.includes(itemKey(crate.gift)), "stored by the time the card is drawn")
+})
+
 test("what a child changed before the load came is kept, and only that", async () => {
   const s = lived()
   const fake = fakeArcade()
