@@ -25,7 +25,7 @@ under the windsock and one at the garden's edge. On the swap itself everyone lea
   the level that has it first.
 - **Powers**: four in a line leave a jelly with a breeze that clears its row or
   its column, five or a corner one with a whirl that clears all about it. Two
-  powers may always change places, and both go off. Shown when the first is made. Shown when the first is made. Shown when the first is made.
+  powers may always change places, and both go off. Shown when the first is made. Shown when the first is made. Shown when the first is made. Shown when the first is made.
 - **Hands**: drag one onto the next (one stroke is one swap, however long), or
   tap two, or arrows and Space, then an arrow for the way. A swap that makes
   nothing slides back and costs nothing. A swap asked for while others still
@@ -78,7 +78,7 @@ A test holds each garden after the first to blind at least 20 below careless.
 | Garden | Swaps given | blind | careless | middling | careful |
 | --- | --- | --- | --- | --- | --- |
 | Dandelion Down | 6 to 25 | 54 | 91 | 97 | 96 |
-| Kite Hill | 14 to 57 | 40 | 79 | 93 | 87 |
+| Kite Hill | 14 to 49 | 35 | 78 | 93 | 87 |
 | Nap Terrace | 8 to 20 | 36 | 76 | 86 | 89 |
 | Basket Orchard | 14 to 26 | 51 | 78 | 84 | 84 |
 | Woolly Morning | 8 to 28 | 32 | 86 | 94 | 94 |
@@ -87,7 +87,7 @@ A test holds each garden after the first to blind at least 20 below careless.
 | Lantern Dusk | 6 to 16 | 32 | 74 | 87 | 88 |
 | Cloud Harbor | 6 to 15 | 37 | 78 | 89 | 93 |
 | Moon Meadow | 6 to 26 | 38 | 77 | 85 | 89 |
-| Past the last | 6 to 57 | 35 | 73 | 84 | 86 |
+| Past the last | 6 to 53 | 35 | 72 | 84 | 86 |
 
 What planning for the wind is worth: a careful child on seven tenths of the swaps,
 in a hundred (`no` judges every swap as in still air, `now` sees the gust on its
@@ -96,7 +96,7 @@ own swap, `saves` keeps a match for it).
 | Garden | no | now | saves |
 | --- | --- | --- | --- |
 | Dandelion Down | 84 | 94 | 90 |
-| Kite Hill | 74 | 78 | 75 |
+| Kite Hill | 72 | 77 | 71 |
 | Nap Terrace | 31 | 51 | 56 |
 | Basket Orchard | 44 | 59 | 59 |
 | Woolly Morning | 39 | 50 | 51 |
@@ -142,7 +142,7 @@ is not counted as new.
 | 10 | 4 | 6 | 5 | 14 | 5 | 27 | 12 |
 | 20 | 7 | 6 | 8 | 19 | 7 | 51 | 13 |
 | 50 | 10 | 6 | 10 | 25 | 8 | 132 | 12 |
-| 100 | 10 | 6 | 10 | 30 | 8 | 258 | 5 |
+| 100 | 10 | 6 | 10 | 30 | 8 | 257 | 5 |
 
 The longest wait for something new: 24 sessions.
 

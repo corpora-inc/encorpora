@@ -105,7 +105,7 @@ function recipe(place: number, i: number): Recipe {
   const base = { shape, kinds: 5, gust: 4 }
   switch (place) {
     case 1:
-      return { ...base, kites: 2, tied: true, mist: ["sides", "foot", "corners", "bands"][i % 4] as string, kinds: i < 5 ? 4 : 5 }
+      return { ...base, kites: 2, tied: true, ...(i === 2 || i === 4 || i === 7 ? {} : { mist: ["sides", "foot", "corners", "bands"][i % 4] as string }), kinds: i < 5 || i === 7 ? 4 : 5 }
     case 2:
       return { ...base, sleepers: 3 + (i >> 2), deep: i % 2 === 1, tied: true, mist: ["corners", "sides", "foot"][i % 3] as string }
     case 3:
