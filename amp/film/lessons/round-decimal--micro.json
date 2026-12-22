@@ -1,0 +1,268 @@
+{
+  "id": "round-decimal--micro",
+  "title": "Round to the nearer neighbor",
+  "cast": { "teacher": {} },
+  "shots": [
+    {
+      "figure": {
+        "view": [-1.4, -1.6, 11.4, 10.3],
+        "points": {
+          "A1l": [-0.8, 9], "A1m": [5, 9], "A1r": [10.8, 9],
+          "T1a": [0, 9], "T1b": [10, 9], "H1": [5, 9], "H1d": [5, 8.45], "H1u": [5, 9.55],
+          "N19": [9, 9], "X31": [1, 9], "P1": [9.62, 9],
+          "Z1a": [9, 7.75], "Z1b": [0, 5.85], "Z2a": [10, 7.75], "Z2b": [10, 5.85],
+          "A2l": [-0.8, 5], "A2m": [5, 5], "A2r": [10.8, 5],
+          "T2a": [0, 5], "T2b": [10, 5], "H2": [5, 5], "H2d": [5, 4.45], "H2u": [5, 5.55],
+          "Q6": [6, 5], "Q7": [7, 5], "P2": [6.2, 5],
+          "Z3a": [6, 2.55], "Z3b": [0, 1.95], "Z4a": [7, 2.55], "Z4b": [10, 1.95],
+          "A3l": [-0.8, 0], "A3m": [5, 0], "A3r": [10.8, 0],
+          "T3a": [0, 0], "T3b": [10, 0], "H3": [5, 0], "H3d": [5, -0.55], "H3u": [5, 0.55],
+          "P3": [2, 0]
+        },
+        "parts": [
+          { "id": "l1a", "vector": ["A1m", "A1l"], "w": 4, "start": true, "group": "line1" },
+          { "id": "l1b", "vector": ["A1m", "A1r"], "w": 4, "start": true, "group": "line1" },
+          { "id": "t1", "seg": ["T1a", "T1b"], "w": 4, "ticks": 1, "tickAt": [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1], "start": true, "group": "line1" },
+          { "id": "lo1", "seg": ["T1a", "H1"], "ink": "accent", "w": 10 },
+          { "id": "hi1", "seg": ["H1", "T1b"], "ink": "warm", "w": 10 },
+          { "id": "tn", "dim": ["T1a", "X31"], "side": "n", "tex": "0.1", "ink": "accent" },
+          { "id": "pc1", "seg": ["N19", "T1b"], "ink": "gold", "w": 14 },
+          { "id": "h1", "seg": ["H1d", "H1u"], "ink": "gold", "w": 4, "group": "half1" },
+          { "id": "h1l", "label": "3.5", "at": "H1d", "dir": "s", "group": "half1" },
+          { "id": "n3", "label": "3", "at": "T1a", "dir": "s", "far": 1.2, "size": "l", "start": true },
+          { "id": "n4", "label": "4", "at": "T1b", "dir": "s", "far": 1.2, "size": "l", "start": true },
+          { "id": "n40", "label": "4.0", "at": "T1b", "dir": "se", "size": "l" },
+          { "id": "n39", "label": "3.9", "at": "N19", "dir": "sw", "size": "l" },
+          { "id": "d1", "dot": "P1", "ink": "warm", "r": 11 },
+          { "id": "d1l", "label": "3.962", "at": "P1", "dir": "n", "ink": "warm", "size": "l" },
+
+          { "id": "z1", "seg": ["Z1a", "Z1b"], "ink": "muted", "w": 2, "dash": true, "group": "zoom1" },
+          { "id": "z2", "seg": ["Z2a", "Z2b"], "ink": "muted", "w": 2, "dash": true, "group": "zoom1" },
+          { "id": "l2a", "vector": ["A2m", "A2l"], "w": 4, "group": "line2" },
+          { "id": "l2b", "vector": ["A2m", "A2r"], "w": 4, "group": "line2" },
+          { "id": "t2", "seg": ["T2a", "T2b"], "w": 4, "ticks": 1, "tickAt": [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1], "group": "line2" },
+          { "id": "lo2", "seg": ["T2a", "H2"], "ink": "accent", "w": 10 },
+          { "id": "hi2", "seg": ["H2", "T2b"], "ink": "warm", "w": 10 },
+          { "id": "pc2", "seg": ["Q6", "Q7"], "ink": "gold", "w": 14 },
+          { "id": "h2", "seg": ["H2d", "H2u"], "ink": "gold", "w": 4, "group": "half2" },
+          { "id": "h2l", "label": "3.95", "at": "H2d", "dir": "s", "size": "l", "group": "half2" },
+          { "id": "m39", "label": "3.9", "at": "T2a", "dir": "s", "far": 1.2, "size": "l" },
+          { "id": "m40", "label": "4.0", "at": "T2b", "dir": "s", "far": 1.2, "size": "l" },
+          { "id": "d2", "dot": "P2", "ink": "warm", "r": 11 },
+          { "id": "d2l", "label": "3.962", "at": "P2", "dir": "n", "ink": "warm", "size": "l" },
+
+          { "id": "z3", "seg": ["Z3a", "Z3b"], "ink": "muted", "w": 2, "dash": true, "group": "zoom2" },
+          { "id": "z4", "seg": ["Z4a", "Z4b"], "ink": "muted", "w": 2, "dash": true, "group": "zoom2" },
+          { "id": "l3a", "vector": ["A3m", "A3l"], "w": 4, "group": "line3" },
+          { "id": "l3b", "vector": ["A3m", "A3r"], "w": 4, "group": "line3" },
+          { "id": "t3", "seg": ["T3a", "T3b"], "w": 4, "ticks": 1, "tickAt": [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1], "group": "line3" },
+          { "id": "lo3", "seg": ["T3a", "H3"], "ink": "accent", "w": 10 },
+          { "id": "hi3", "seg": ["H3", "T3b"], "ink": "warm", "w": 10 },
+          { "id": "h3", "seg": ["H3d", "H3u"], "ink": "gold", "w": 4, "group": "half3" },
+          { "id": "h3l", "label": "3.965", "at": "H3d", "dir": "s", "size": "l", "group": "half3" },
+          { "id": "k396", "label": "3.96", "at": "T3a", "dir": "s", "far": 1.2, "size": "l" },
+          { "id": "k397", "label": "3.97", "at": "T3b", "dir": "s", "far": 1.2, "size": "l" },
+          { "id": "d3", "dot": "P3", "ink": "accent", "r": 11 },
+          { "id": "d3l", "label": "3.962", "at": "P3", "dir": "n", "ink": "accent", "size": "l" }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Rounding a number means swapping it for the nearest simpler number. Here is three point nine six two, on a number line from three to four.",
+          "do": [
+            { "do": "term", "word": "Round", "meaning": "swap a number for the nearest simpler number", "at": "Rounding" },
+            { "do": "show", "target": ["d1", "d1l"], "at": "Here" },
+            { "do": "highlight", "target": ["n3", "n4"], "at": "three", "nth": 2 }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "The halfway point between three and four is three and a half. Our number is past it, nearer to four. So to the nearest whole number, it rounds to four.",
+          "do": [
+            { "do": "show", "target": "half1", "at": "halfway" },
+            { "do": "text", "text": "Halfway point: exactly in the middle.", "at": "halfway" },
+            { "do": "draw", "target": ["lo1", "hi1"], "at": "half", "dur": 1 },
+            { "do": "highlight", "target": ["hi1", "d1"], "ink": "own", "at": "past" },
+            { "do": "write", "tex": "3.962 \\to 4", "note": "\\text{to the nearest whole number}", "at": "rounds" }
+          ],
+          "pause": 1.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now our problem: round it to the nearest tenth. A tenth is one of ten equal parts of a whole: these ten small steps.",
+          "do": [
+            { "do": "clear" },
+            { "do": "header", "text": "Round 3.962 to the nearest tenth." },
+            { "do": "dim", "target": ["half1", "lo1", "hi1"], "at": "problem" },
+            { "do": "text", "text": "A tenth, $0.1$, is one of ten equal parts of a whole.", "at": "tenth", "nth": 1 },
+            { "do": "highlight", "target": "t1", "ink": "accent", "at": "ten", "nth": 1 },
+            { "do": "show", "target": "tn", "at": "steps" }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Three point nine six two is three and nine tenths, plus a bit. So it lies between three point nine and the next tenth up. Nine tenths and one more tenth make ten tenths, a whole, so the next tenth is four point oh.",
+          "do": [
+            { "do": "show", "target": "n39", "at": "nine", "nth": 2 },
+            { "do": "draw", "target": "pc1", "at": "lies", "dur": 0.8 },
+            { "do": "write", "tex": "3.9 + 0.1 = 4.0", "at": "Nine", "nth": 4 },
+            { "do": "hide", "target": "n4", "at": "four" },
+            { "do": "show", "target": "n40", "at": "four" },
+            { "do": "write", "tex": "3.9 < 3.962 < 4.0", "fresh": true, "at": "four" }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Zoom in on that one tenth. Stretched out, it splits into ten hundredths.",
+          "do": [
+            { "do": "hide", "target": "half1", "at": "Zoom" },
+            { "do": "draw", "target": "zoom1", "at": "Zoom", "dur": 1 },
+            { "do": "draw", "target": "line2", "at": "Stretched", "dur": 1.2 },
+            { "do": "show", "target": ["m39", "m40"], "at": "Stretched" },
+            { "do": "highlight", "target": "t2", "ink": "own", "at": "hundredths" }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Halfway is three point nine five. On the left half, numbers are nearer to three point nine. On the right half, nearer to four point oh.",
+          "do": [
+            { "do": "show", "target": "half2", "at": "Halfway" },
+            { "do": "draw", "target": "lo2", "at": "left", "dur": 1 },
+            { "do": "highlight", "target": "m39", "at": "nine", "nth": 2 },
+            { "do": "draw", "target": "hi2", "at": "right", "dur": 1 },
+            { "do": "highlight", "target": "m40", "at": "four" }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Our number lands past halfway, on the four point oh side.",
+          "do": [
+            { "do": "show", "target": ["d2", "d2l"], "at": "lands" },
+            { "do": "highlight", "target": "hi2", "ink": "own", "at": "side" }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "So, to the nearest tenth, three point nine six two rounds to four point oh. Keep the zero: it shows the tenths place.",
+          "do": [
+            { "do": "answer", "tex": "3.962 \\to 4.0", "at": "rounds" },
+            { "do": "highlight", "target": "n40", "at": "four" },
+            { "do": "highlight", "target": "m40", "at": "zero" }
+          ],
+          "pause": 1.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "The quick way: look at the next digit, just right of the tenths. Here it is six. Five to nine means the right half, so round up. Zero to four, round down. Five or more, raise the score; four or less, let it rest.",
+          "do": [
+            { "do": "clear" },
+            { "do": "text", "text": "Quick way: look at the next digit." },
+            { "do": "write", "tex": "3.9\\cw{6}2", "at": "six" },
+            { "do": "highlight", "target": "hi2", "ink": "own", "at": "Five", "until": "Zero" },
+            { "do": "text", "text": "$6$ is five or more: round up to $4.0$.", "at": "up" },
+            { "do": "highlight", "target": "lo2", "ink": "own", "at": "Zero", "until": "raise" },
+            { "do": "text", "text": "Five or more, raise the score. Four or less, let it rest.", "at": "raise" }
+          ],
+          "pause": 1.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Same number, to the nearest hundredth. Zoom once more, between three point nine six and three point nine seven.",
+          "do": [
+            { "do": "clear" },
+            { "do": "header", "text": "Round 3.962 to the nearest hundredth." },
+            { "do": "draw", "target": "pc2", "at": "Zoom", "dur": 0.8 },
+            { "do": "draw", "target": "zoom2", "at": "Zoom", "dur": 1 },
+            { "do": "draw", "target": "line3", "at": "between", "dur": 1.2 },
+            { "do": "show", "target": ["k396", "k397"], "at": "between" },
+            { "do": "write", "tex": "3.96 < 3.962 < 3.97", "at": "Zoom" }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Halfway is three point nine six five. Our number falls short of it, so this time it rounds down, to three point nine six. The next digit, two, agrees.",
+          "do": [
+            { "do": "show", "target": "half3", "at": "Halfway" },
+            { "do": "draw", "target": ["lo3", "hi3"], "at": "Halfway", "dur": 1 },
+            { "do": "show", "target": ["d3", "d3l"], "at": "falls" },
+            { "do": "write", "tex": "3.962 < 3.965", "fresh": true, "at": "short" },
+            { "do": "highlight", "target": "lo3", "ink": "own", "at": "down" },
+            { "do": "answer", "tex": "3.962 \\to 3.96", "at": "down" },
+            { "do": "text", "text": "Next digit $2$: round down.", "at": "agrees" }
+          ],
+          "pause": 1.6
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [-1.4, -2.3, 11.4, 2.9],
+        "points": {
+          "S": [-0.8, 0], "M": [5, 0], "E": [10.8, 0],
+          "U0": [0, 0], "U10": [10, 0], "Hd": [5, -0.55], "Hu": [5, 0.55]
+        },
+        "parts": [
+          { "id": "la", "vector": ["M", "S"], "w": 4, "start": true },
+          { "id": "lb", "vector": ["M", "E"], "w": 4, "start": true },
+          { "id": "tk", "seg": ["U0", "U10"], "w": 4, "ticks": 1, "tickAt": [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1], "start": true },
+          { "id": "lo", "seg": ["U0", "M"], "ink": "accent", "w": 10 },
+          { "id": "hi", "seg": ["M", "U10"], "ink": "warm", "w": 10 },
+          { "id": "hm", "seg": ["Hd", "Hu"], "ink": "gold", "w": 4 },
+          { "id": "a24", "label": "2.4", "at": "U0", "dir": "s", "far": 1.2, "size": "l", "start": true },
+          { "id": "a25", "label": "2.5", "at": "U10", "dir": "s", "far": 1.2, "size": "l", "start": true },
+          { "id": "dm", "dot": "M", "ink": "warm", "r": 12 },
+          { "id": "dml", "label": "2.45", "at": "Hd", "dir": "s", "ink": "warm", "size": "l" },
+          { "id": "dl", "dim": ["U0", "M"], "side": "n", "tex": "0.05", "far": 1.4 },
+          { "id": "dr", "dim": ["M", "U10"], "side": "n", "tex": "0.05", "far": 1.4 }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Last, round two point four five to the nearest tenth. It sits exactly on the halfway point, as far from two point four as from two point five.",
+          "do": [
+            { "do": "clear" },
+            { "do": "header", "text": "Round 2.45 to the nearest tenth." },
+            { "do": "write", "tex": "2.4 < 2.45 < 2.5", "at": "two" },
+            { "do": "show", "target": ["dm", "dml", "hm"], "at": "sits" },
+            { "do": "draw", "target": ["lo", "hi"], "at": "halfway", "dur": 1 },
+            { "do": "show", "target": ["dl", "dr"], "at": "far" },
+            { "do": "write", "tex": "2.45 - 2.4 = 2.5 - 2.45", "fresh": true, "at": "far" }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "For a tie, the rule is: round up. So it rounds to two point five. That is why the rhyme says five or more.",
+          "do": [
+            { "do": "text", "text": "Exactly halfway: round up.", "at": "tie" },
+            { "do": "highlight", "target": "hi", "ink": "own", "at": "up" },
+            { "do": "answer", "tex": "2.45 \\to 2.5", "at": "So" },
+            { "do": "highlight", "target": "a25", "at": "two" }
+          ],
+          "pause": 1.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Rounding always means choosing the nearer neighbor. Find the two neighbors at the place you are asked for, and the halfway point between them. Below halfway, round down. Halfway or past, round up.",
+          "do": [
+            { "do": "clear" },
+            { "do": "header", "text": "Rounding: choose the nearer neighbor." },
+            { "do": "text", "text": "1. Find the two neighbors at the place asked for.", "at": "neighbor" },
+            { "do": "text", "text": "2. Find the halfway point between them.", "at": "halfway" },
+            { "do": "text", "text": "3. Below halfway, round down. Halfway or past, round up.", "at": "Below" }
+          ],
+          "pause": 2
+        }
+      ]
+    }
+  ]
+}

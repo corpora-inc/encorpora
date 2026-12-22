@@ -1,0 +1,1568 @@
+{
+  "id": "fd-resource-mix--micro",
+  "title": "Which mix earns the most?",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "stretch": true,
+        "view": [
+          -4,
+          -4,
+          36,
+          25
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "XE": [
+            33,
+            0
+          ],
+          "YE": [
+            0,
+            24
+          ],
+          "H": [
+            0,
+            14
+          ],
+          "C": [
+            20,
+            4
+          ],
+          "S": [
+            22,
+            0
+          ],
+          "X28": [
+            28,
+            0
+          ],
+          "Ba": [
+            11.25,
+            21.5
+          ],
+          "Bb": [
+            23.6,
+            -3.2
+          ],
+          "Bm": [
+            16,
+            12
+          ],
+          "Ha": [
+            -3,
+            15.5
+          ],
+          "Hb": [
+            31,
+            -1.5
+          ],
+          "Hm": [
+            14,
+            7
+          ],
+          "LB": [
+            16.6,
+            10.8
+          ],
+          "LH": [
+            23.2,
+            3.4
+          ],
+          "G": [
+            14.5,
+            22.5
+          ],
+          "GT": [
+            23.25,
+            22.5
+          ],
+          "T": [
+            10,
+            5
+          ],
+          "P": [
+            0,
+            14
+          ],
+          "Z": [
+            21,
+            2
+          ],
+          "N14": [
+            -0.2,
+            13.6
+          ],
+          "VH": [
+            0.9,
+            14.9
+          ],
+          "VS": [
+            17.4,
+            1.3
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 2,
+            "every": 100,
+            "xrange": [
+              0,
+              32
+            ],
+            "yrange": [
+              0,
+              23
+            ],
+            "start": true
+          },
+          {
+            "id": "xv",
+            "vector": [
+              "O",
+              "XE"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "yv",
+            "vector": [
+              "O",
+              "YE"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "xt",
+            "label": "x\\ \\text{stools}",
+            "at": "XE",
+            "dir": "s",
+            "start": true
+          },
+          {
+            "id": "yt",
+            "label": "y\\ \\text{shelves}",
+            "at": "YE",
+            "dir": "e",
+            "start": true
+          },
+          {
+            "id": "region",
+            "poly": [
+              "O",
+              "S",
+              "C",
+              "H"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 2
+          },
+          {
+            "id": "b1",
+            "vector": [
+              "Bm",
+              "Ba"
+            ],
+            "ink": "wood",
+            "w": 5,
+            "group": "bline"
+          },
+          {
+            "id": "b2",
+            "vector": [
+              "Bm",
+              "Bb"
+            ],
+            "ink": "wood",
+            "w": 5,
+            "group": "bline"
+          },
+          {
+            "id": "lb",
+            "label": "\\text{boards: } 2x+y=44",
+            "at": "LB",
+            "dir": "e",
+            "ink": "wood",
+            "halo": true,
+            "group": "bline"
+          },
+          {
+            "id": "h1",
+            "vector": [
+              "Hm",
+              "Ha"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "group": "hline"
+          },
+          {
+            "id": "h2",
+            "vector": [
+              "Hm",
+              "Hb"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "group": "hline"
+          },
+          {
+            "id": "lh",
+            "label": "\\begin{array}{l}\\text{hours:}\\\\ x+2y=28\\end{array}",
+            "at": "LH",
+            "dir": "ne",
+            "ink": "blue",
+            "halo": true,
+            "group": "hline"
+          },
+          {
+            "id": "pile",
+            "grid": [
+              5,
+              2
+            ],
+            "at": "G",
+            "size": [
+              3.5,
+              2.4
+            ],
+            "cells": [
+              "3",
+              "3",
+              "3",
+              "3",
+              "3",
+              "3",
+              "3",
+              "3",
+              "3",
+              "3"
+            ],
+            "fills": [
+              "wood",
+              "wood",
+              "wood",
+              "wood",
+              "wood",
+              "wood",
+              "wood",
+              "wood",
+              "wood",
+              "wood"
+            ],
+            "ink": "wood",
+            "text": "m"
+          },
+          {
+            "id": "pt",
+            "label": "\\text{unused boards}",
+            "at": "GT",
+            "dir": "n",
+            "ink": "wood",
+            "halo": true
+          },
+          {
+            "id": "n14",
+            "label": "14",
+            "at": "N14",
+            "dir": "w",
+            "group": "hline"
+          },
+          {
+            "id": "eH",
+            "seg": [
+              "H",
+              "C"
+            ],
+            "ink": "blue",
+            "w": 10
+          },
+          {
+            "id": "eB",
+            "seg": [
+              "C",
+              "S"
+            ],
+            "ink": "wood",
+            "w": 10
+          },
+          {
+            "id": "cO",
+            "dot": "O",
+            "ink": "accent",
+            "r": 10,
+            "group": "corners"
+          },
+          {
+            "id": "cS",
+            "dot": "S",
+            "ink": "accent",
+            "r": 10,
+            "group": "corners"
+          },
+          {
+            "id": "cC",
+            "dot": "C",
+            "ink": "accent",
+            "r": 10,
+            "group": "corners"
+          },
+          {
+            "id": "cH",
+            "dot": "H",
+            "ink": "accent",
+            "r": 10,
+            "group": "corners"
+          },
+          {
+            "id": "dT",
+            "dot": "T",
+            "ink": "violet",
+            "r": 14
+          },
+          {
+            "id": "lT",
+            "label": "(10,\\,5)",
+            "at": "T",
+            "dir": "ne",
+            "ink": "violet",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "dP",
+            "dot": "P",
+            "ink": "warm",
+            "r": 16
+          },
+          {
+            "id": "p126",
+            "label": "\\$126",
+            "at": "P",
+            "dir": "ne",
+            "ink": "warm",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "p129",
+            "label": "\\$129",
+            "at": "P",
+            "dir": "ne",
+            "ink": "warm",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "p132",
+            "label": "\\$132",
+            "at": "P",
+            "dir": "ne",
+            "ink": "warm",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "p156",
+            "label": "\\$156",
+            "at": "P",
+            "dir": "ne",
+            "ink": "warm",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "p144",
+            "label": "\\$144",
+            "at": "P",
+            "dir": "w",
+            "ink": "warm",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "vO",
+            "label": "\\$0",
+            "at": "O",
+            "dir": "ne",
+            "ink": "warm",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "vH",
+            "label": "\\$126",
+            "at": "VH",
+            "dir": "ne",
+            "ink": "warm",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "vS",
+            "label": "\\$132",
+            "at": "VS",
+            "dir": "c",
+            "ink": "warm",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "lC",
+            "label": "(20,\\,4)",
+            "at": "C",
+            "dir": "sw",
+            "size": "l",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A shop makes stools and shelves. A stool takes two boards and one hour, and earns six dollars. A shelf takes one board and two hours, and earns nine. With forty-four boards and twenty-eight hours, how many stools give the most profit?",
+          "pause": 1.18,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "xv",
+                "xt"
+              ],
+              "at": "stools",
+              "until": "shelves"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "yv",
+                "yt"
+              ],
+              "at": "shelves",
+              "until": "stool"
+            },
+            {
+              "do": "text",
+              "text": "Stool: 2 boards, 1 hour, earns 6 dollars",
+              "at": "stool"
+            },
+            {
+              "do": "text",
+              "text": "Shelf: 1 board, 2 hours, earns 9 dollars",
+              "at": "shelf"
+            },
+            {
+              "do": "problem",
+              "text": "With 44 boards and 28 hours, how many stools should the shop make for the most profit?",
+              "at": "With"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "xv",
+                "xt"
+              ],
+              "at": "stools",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A plan is a point: *x* stools, *y* shelves. Ten stools and five shelves use twenty-five boards and twenty hours, and earn one hundred five dollars.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "\\begin{array}{l}\\text{Stool: 2 boards, 1 hr, }\\$6\\\\\\text{Shelf: 1 board, 2 hr, }\\$9\\end{array}",
+              "label": "44 boards, 28 hours: how many stools?"
+            },
+            {
+              "do": "text",
+              "text": "A plan is a point $(x,\\,y)$: $x$ stools, $y$ shelves.",
+              "at": "point"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "xv",
+                "xt"
+              ],
+              "at": "stools",
+              "until": "shelves"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "yv",
+                "yt"
+              ],
+              "at": "shelves",
+              "until": "Ten"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dT",
+                "lT"
+              ],
+              "at": "Ten"
+            },
+            {
+              "do": "write",
+              "tex": "2\\cdot 10+5=25\\text{ boards}",
+              "fresh": true,
+              "at": "twenty-five"
+            },
+            {
+              "do": "write",
+              "tex": "10+2\\cdot 5=20\\text{ hours}",
+              "fresh": true,
+              "at": "hours"
+            },
+            {
+              "do": "write",
+              "tex": "6\\cdot 10+9\\cdot 5=105\\text{ dollars}",
+              "fresh": true,
+              "at": "hundred"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A plan uses two *x* plus *y* boards and *x* plus two *y* hours. Each limit keeps plans on or under its line. Plans under both make the feasible region. Its straight edges meet at corners.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "dT",
+                "lT"
+              ]
+            },
+            {
+              "do": "clear",
+              "at": "boards"
+            },
+            {
+              "do": "write",
+              "tex": "2x+y\\le 44\\text{ boards}",
+              "at": "boards"
+            },
+            {
+              "do": "draw",
+              "target": "bline",
+              "at": "boards"
+            },
+            {
+              "do": "write",
+              "tex": "x+2y\\le 28\\text{ hours}",
+              "fresh": true,
+              "at": "hours"
+            },
+            {
+              "do": "draw",
+              "target": "hline",
+              "at": "hours"
+            },
+            {
+              "do": "draw",
+              "target": "region",
+              "at": "feasible"
+            },
+            {
+              "do": "term",
+              "word": "Feasible region",
+              "meaning": "the plans within both limits",
+              "at": "feasible"
+            },
+            {
+              "do": "highlight",
+              "target": "region",
+              "ink": "own",
+              "at": "edges",
+              "until": "corners"
+            },
+            {
+              "do": "show",
+              "target": "corners",
+              "at": "corners"
+            },
+            {
+              "do": "term",
+              "word": "Corner",
+              "meaning": "where two edges meet",
+              "at": "corners"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A shelf earns more, so guess all shelves: fourteen use the twenty-eight hours and earn one hundred twenty-six dollars.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "show",
+              "target": "dP",
+              "at": "all"
+            },
+            {
+              "do": "highlight",
+              "target": "hline",
+              "ink": "own",
+              "at": "hours",
+              "until": "earn"
+            },
+            {
+              "do": "clear",
+              "at": "fourteen"
+            },
+            {
+              "do": "write",
+              "tex": "28\\div 2=14\\text{ shelves}",
+              "at": "fourteen"
+            },
+            {
+              "do": "write",
+              "tex": "14\\times 9=126\\text{ dollars}",
+              "at": "earn"
+            },
+            {
+              "do": "show",
+              "target": "p126",
+              "at": "earn"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "But they use only fourteen boards. Thirty boards sit unused, here in stacks of three.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "write",
+              "tex": "44-14=30\\text{ unused}",
+              "at": "Thirty"
+            },
+            {
+              "do": "show",
+              "target": [
+                "pile",
+                "pt"
+              ],
+              "at": "unused"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The hours ran out, not the boards. A shelf's two hours could make two stools: twelve dollars, not nine. So trade: three dollars more. The stools take four boards, the shelf frees one: one stack per trade.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "hline",
+              "ink": "own",
+              "at": "hours",
+              "until": "shelf's"
+            },
+            {
+              "do": "clear",
+              "at": "twelve"
+            },
+            {
+              "do": "write",
+              "tex": "-9+12=+3\\text{ dollars}",
+              "at": "twelve"
+            },
+            {
+              "do": "show",
+              "target": "eH",
+              "at": "trade"
+            },
+            {
+              "do": "hide",
+              "target": "p126",
+              "at": "trade"
+            },
+            {
+              "do": "move",
+              "points": {
+                "P": [
+                  2,
+                  13
+                ]
+              },
+              "at": "trade",
+              "dur": 1.4
+            },
+            {
+              "do": "show",
+              "target": "p129",
+              "at": "more"
+            },
+            {
+              "do": "write",
+              "tex": "4-1=3\\text{ boards}",
+              "fresh": true,
+              "at": "frees"
+            },
+            {
+              "do": "highlight",
+              "target": "pile.10",
+              "at": "frees",
+              "until": "stack"
+            },
+            {
+              "do": "dim",
+              "target": "pile.10",
+              "at": "stack"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Each trade adds three. Ten stacks make ten trades; then the boards run out at a corner: twenty stools, four shelves, one hundred fifty-six dollars.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "hide",
+              "target": "p129",
+              "at": "Each"
+            },
+            {
+              "do": "move",
+              "points": {
+                "P": [
+                  4,
+                  12
+                ]
+              },
+              "at": "Each",
+              "dur": 1.2
+            },
+            {
+              "do": "show",
+              "target": "p132",
+              "at": "three"
+            },
+            {
+              "do": "dim",
+              "target": "pile.9",
+              "at": "three"
+            },
+            {
+              "do": "write",
+              "tex": "30\\div 3=10\\text{ trades}",
+              "fresh": true,
+              "at": "Ten"
+            },
+            {
+              "do": "highlight",
+              "target": "pile",
+              "ink": "own",
+              "at": "stacks",
+              "until": "boards"
+            },
+            {
+              "do": "hide",
+              "target": "p132",
+              "at": "boards"
+            },
+            {
+              "do": "move",
+              "points": {
+                "P": [
+                  20,
+                  4
+                ]
+              },
+              "at": "boards",
+              "dur": 2.4
+            },
+            {
+              "do": "dim",
+              "target": "pile.1-8",
+              "at": "run"
+            },
+            {
+              "do": "show",
+              "target": "lC",
+              "at": "twenty"
+            },
+            {
+              "do": "write",
+              "tex": "126+10\\cdot 3=156",
+              "fresh": true,
+              "at": "fifty-six"
+            },
+            {
+              "do": "show",
+              "target": "p156",
+              "at": "fifty-six"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Past it, one more stool costs two shelves: gain six, lose eighteen. The profit falls, so stop at the corner.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "6\\cdot 20+9\\cdot 4=156",
+              "fresh": true,
+              "at": "Past"
+            },
+            {
+              "do": "show",
+              "target": "eB",
+              "at": "Past"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "p156",
+                "lC"
+              ],
+              "at": "costs"
+            },
+            {
+              "do": "move",
+              "points": {
+                "P": [
+                  21,
+                  2
+                ]
+              },
+              "at": "costs",
+              "dur": 1.4
+            },
+            {
+              "do": "write",
+              "tex": "6\\cdot 21+9\\cdot 2=144",
+              "fresh": true,
+              "at": "gain"
+            },
+            {
+              "do": "show",
+              "target": "p144",
+              "at": "falls"
+            },
+            {
+              "do": "hide",
+              "target": "p144",
+              "at": "stop"
+            },
+            {
+              "do": "move",
+              "points": {
+                "P": [
+                  20,
+                  4
+                ]
+              },
+              "at": "stop",
+              "dur": 1
+            },
+            {
+              "do": "show",
+              "target": [
+                "p156",
+                "lC"
+              ],
+              "at": "corner"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The easy way skips the walk: price every corner. Making nothing earns zero, all shelves one hundred twenty-six, twenty-two stools one hundred thirty-two.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "The easy way: price every corner with $6x+9y$.",
+              "at": "easy"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "dP",
+                "p156",
+                "lC"
+              ],
+              "at": "easy"
+            },
+            {
+              "do": "highlight",
+              "target": "corners",
+              "ink": "warm",
+              "at": "every",
+              "until": "Making"
+            },
+            {
+              "do": "show",
+              "target": "vO",
+              "at": "zero"
+            },
+            {
+              "do": "write",
+              "tex": "9\\cdot 14=126",
+              "fresh": true,
+              "at": "twenty-six"
+            },
+            {
+              "do": "show",
+              "target": "vH",
+              "at": "twenty-six"
+            },
+            {
+              "do": "write",
+              "tex": "6\\cdot 22=132",
+              "fresh": true,
+              "at": "thirty-two"
+            },
+            {
+              "do": "show",
+              "target": "vS",
+              "at": "thirty-two"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The last corner is where the lines cross. Double the boards equation, take away the hours one: three *x* is sixty, so *x* is twenty and *y* is four. One hundred fifty-six is the most: make twenty stools.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "bline",
+                "hline"
+              ],
+              "ink": "own",
+              "at": "cross",
+              "until": "Double"
+            },
+            {
+              "do": "clear",
+              "at": "Double"
+            },
+            {
+              "do": "header",
+              "off": true,
+              "at": "Double"
+            },
+            {
+              "do": "write",
+              "tex": "4x+2y=88",
+              "note": "\\times 2",
+              "fresh": true,
+              "at": "Double"
+            },
+            {
+              "do": "write",
+              "tex": "x+2y=28",
+              "fresh": true,
+              "at": "hours"
+            },
+            {
+              "do": "write",
+              "tex": "3x=60",
+              "at": "sixty"
+            },
+            {
+              "do": "write",
+              "tex": "x=20",
+              "at": "twenty"
+            },
+            {
+              "do": "write",
+              "tex": "y=44-40=4",
+              "fresh": true,
+              "at": "four"
+            },
+            {
+              "do": "show",
+              "target": "dP",
+              "at": "twenty"
+            },
+            {
+              "do": "show",
+              "target": "p156",
+              "at": "fifty-six"
+            },
+            {
+              "do": "highlight",
+              "target": "p156",
+              "at": "most",
+              "until": "make"
+            },
+            {
+              "do": "answer",
+              "tex": "20\\text{ stools}",
+              "at": "twenty",
+              "nth": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "stretch": true,
+        "view": [
+          -4,
+          -4,
+          34,
+          25
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "XE": [
+            31,
+            0
+          ],
+          "YE": [
+            0,
+            24
+          ],
+          "H": [
+            0,
+            17
+          ],
+          "C": [
+            10,
+            12
+          ],
+          "S": [
+            16,
+            0
+          ],
+          "Ba": [
+            4.6,
+            22.8
+          ],
+          "Bb": [
+            17.6,
+            -3.2
+          ],
+          "Bm": [
+            8,
+            16
+          ],
+          "Ha": [
+            -3,
+            18.5
+          ],
+          "Hb": [
+            30,
+            2
+          ],
+          "Hm": [
+            16,
+            9
+          ],
+          "LB": [
+            5.7,
+            21.2
+          ],
+          "LH": [
+            25,
+            4.5
+          ],
+          "P": [
+            0,
+            17
+          ],
+          "Q": [
+            4,
+            6
+          ],
+          "N17": [
+            -0.2,
+            16.6
+          ],
+          "L438": [
+            3.3,
+            18.7
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 2,
+            "every": 100,
+            "xrange": [
+              0,
+              30
+            ],
+            "yrange": [
+              0,
+              23
+            ],
+            "start": true
+          },
+          {
+            "id": "xv",
+            "vector": [
+              "O",
+              "XE"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "yv",
+            "vector": [
+              "O",
+              "YE"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "xt",
+            "label": "x\\ \\text{stools}",
+            "at": "XE",
+            "dir": "s",
+            "start": true
+          },
+          {
+            "id": "yt",
+            "label": "y\\ \\text{shelves}",
+            "at": "YE",
+            "dir": "e",
+            "start": true
+          },
+          {
+            "id": "region",
+            "poly": [
+              "O",
+              "S",
+              "C",
+              "H"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 2
+          },
+          {
+            "id": "b1",
+            "vector": [
+              "Bm",
+              "Ba"
+            ],
+            "ink": "wood",
+            "w": 5,
+            "group": "bline"
+          },
+          {
+            "id": "b2",
+            "vector": [
+              "Bm",
+              "Bb"
+            ],
+            "ink": "wood",
+            "w": 5,
+            "group": "bline"
+          },
+          {
+            "id": "lb",
+            "label": "\\text{boards: } 2x+y=32",
+            "at": "LB",
+            "dir": "e",
+            "ink": "wood",
+            "halo": true,
+            "group": "bline"
+          },
+          {
+            "id": "h1",
+            "vector": [
+              "Hm",
+              "Ha"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "group": "hline"
+          },
+          {
+            "id": "h2",
+            "vector": [
+              "Hm",
+              "Hb"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "group": "hline"
+          },
+          {
+            "id": "lh",
+            "label": "\\text{hours: } x+2y=34",
+            "at": "LH",
+            "dir": "ne",
+            "ink": "blue",
+            "halo": true,
+            "group": "hline"
+          },
+          {
+            "id": "n17",
+            "label": "17",
+            "at": "N17",
+            "dir": "w",
+            "group": "hline"
+          },
+          {
+            "id": "eH",
+            "seg": [
+              "H",
+              "C"
+            ],
+            "ink": "blue",
+            "w": 10
+          },
+          {
+            "id": "cO",
+            "dot": "O",
+            "ink": "accent",
+            "r": 10,
+            "group": "corners"
+          },
+          {
+            "id": "cS",
+            "dot": "S",
+            "ink": "accent",
+            "r": 10,
+            "group": "corners"
+          },
+          {
+            "id": "cC",
+            "dot": "C",
+            "ink": "accent",
+            "r": 10,
+            "group": "corners"
+          },
+          {
+            "id": "cH",
+            "dot": "H",
+            "ink": "accent",
+            "r": 10,
+            "group": "corners"
+          },
+          {
+            "id": "dP",
+            "dot": "P",
+            "ink": "warm",
+            "r": 16
+          },
+          {
+            "id": "p442",
+            "label": "\\$442",
+            "at": "P",
+            "dir": "ne",
+            "ink": "warm",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "p438",
+            "label": "\\$438",
+            "at": "L438",
+            "dir": "c",
+            "ink": "warm",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "p422",
+            "label": "\\$422",
+            "at": "P",
+            "dir": "e",
+            "ink": "warm",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "dQ",
+            "dot": "Q",
+            "ink": "violet",
+            "r": 14
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "New prices: a stool earns eleven dollars and a shelf twenty-six, with thirty-two boards and thirty-four hours. What is the most profit?",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "\\begin{array}{l}\\text{Stool: 2 boards, 1 hr, }\\$11\\\\\\text{Shelf: 1 board, 2 hr, }\\$26\\end{array}",
+              "label": "32 boards, 34 hours: maximum profit?"
+            },
+            {
+              "do": "problem",
+              "text": "With 32 boards and 34 hours, what is the maximum profit?",
+              "at": "thirty-two"
+            },
+            {
+              "do": "draw",
+              "target": "bline",
+              "at": "thirty-two"
+            },
+            {
+              "do": "draw",
+              "target": "hline",
+              "at": "thirty-four"
+            },
+            {
+              "do": "draw",
+              "target": "region",
+              "at": "most"
+            },
+            {
+              "do": "show",
+              "target": "corners",
+              "at": "most"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "All shelves: seventeen of them, for four hundred forty-two dollars. Now one trade: lose twenty-six, gain twenty-two. The profit goes down four.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "show",
+              "target": "dP",
+              "at": "shelves"
+            },
+            {
+              "do": "write",
+              "tex": "34\\div 2=17\\text{ shelves}",
+              "at": "seventeen"
+            },
+            {
+              "do": "write",
+              "tex": "17\\times 26=442",
+              "at": "forty-two"
+            },
+            {
+              "do": "show",
+              "target": "p442",
+              "at": "forty-two"
+            },
+            {
+              "do": "show",
+              "target": "eH",
+              "at": "trade"
+            },
+            {
+              "do": "hide",
+              "target": "p442",
+              "at": "trade"
+            },
+            {
+              "do": "move",
+              "points": {
+                "P": [
+                  2,
+                  16
+                ]
+              },
+              "at": "trade",
+              "dur": 1.4
+            },
+            {
+              "do": "write",
+              "tex": "-26+22=-4\\text{ dollars}",
+              "at": "lose"
+            },
+            {
+              "do": "show",
+              "target": "p438",
+              "at": "down"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So each trade along the hours edge loses, down to four hundred twenty-two at the far corner. Stay at all shelves, fifteen boards spare: four hundred forty-two dollars.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Each trade on the hours edge: $-4$",
+              "at": "each"
+            },
+            {
+              "do": "highlight",
+              "target": "eH",
+              "ink": "own",
+              "at": "edge",
+              "until": "Stay"
+            },
+            {
+              "do": "hide",
+              "target": "p438",
+              "at": "down"
+            },
+            {
+              "do": "move",
+              "points": {
+                "P": [
+                  10,
+                  12
+                ]
+              },
+              "at": "down",
+              "dur": 1.6
+            },
+            {
+              "do": "write",
+              "tex": "11\\cdot 10+26\\cdot 12=422",
+              "fresh": true,
+              "at": "twenty-two"
+            },
+            {
+              "do": "show",
+              "target": "p422",
+              "at": "far"
+            },
+            {
+              "do": "hide",
+              "target": "p422",
+              "at": "Stay"
+            },
+            {
+              "do": "move",
+              "points": {
+                "P": [
+                  0,
+                  17
+                ]
+              },
+              "at": "Stay",
+              "dur": 1.2
+            },
+            {
+              "do": "show",
+              "target": "p442",
+              "at": "shelves"
+            },
+            {
+              "do": "write",
+              "tex": "32-17=15\\text{ spare}",
+              "fresh": true,
+              "at": "fifteen"
+            },
+            {
+              "do": "answer",
+              "tex": "\\$442",
+              "at": "four",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "From inside, more of anything earns more, out to an edge. Along an edge, each step gains or loses the same. So the best plan is always at a corner: price them all, take the largest.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "show",
+              "target": "dQ",
+              "at": "inside"
+            },
+            {
+              "do": "move",
+              "points": {
+                "Q": [
+                  4,
+                  15
+                ]
+              },
+              "at": "more",
+              "dur": 1.4
+            },
+            {
+              "do": "highlight",
+              "target": "eH",
+              "ink": "own",
+              "at": "Along",
+              "until": "So"
+            },
+            {
+              "do": "move",
+              "points": {
+                "Q": [
+                  0,
+                  17
+                ]
+              },
+              "at": "step",
+              "dur": 1.4
+            },
+            {
+              "do": "clear",
+              "at": "So"
+            },
+            {
+              "do": "text",
+              "text": "The best plan is always at a corner.",
+              "at": "best"
+            },
+            {
+              "do": "highlight",
+              "target": "corners",
+              "ink": "warm",
+              "at": "corner",
+              "hold": "shot"
+            },
+            {
+              "do": "text",
+              "text": "Price every corner; take the largest.",
+              "at": "price"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
