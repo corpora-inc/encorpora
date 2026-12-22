@@ -110,7 +110,9 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     160,
   )
 
-  const pond = () => match?.pond ?? (shell.name === "home" ? playPond(seam.save) : seam.save.pond)
+  /** Where Play goes: the game left in the middle, or the next. */
+  const onward = () => seam.save.game?.pond ?? playPond(seam.save)
+  const pond = () => match?.pond ?? onward()
   const look = (): PondLook => LOOKS[pond()] as PondLook
   const bloom = () => seam.rack.wearing("bloom") as BloomId
   const splash = (x: number, y: number, r: number, kind: "drop" | "petal" = "drop", n = 9) => {
@@ -579,7 +581,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     clear()
     sound.to("title")
     const s = seam.save
-    const at = seam.isLoaded ? playPond(s) : 0
+    const at = seam.isLoaded ? onward() : 0
     shell.show(
       "home",
       wordmark("Tictoad"),
@@ -595,7 +597,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
 
   const left = h("div", { class: "hud-left" })
   /** From the title, before the save has come: the pond is chosen once it has. */
-  const playNext = () => seam.whenLoaded(() => start(seam.save.game?.pond ?? playPond(seam.save)))
+  const playNext = () => seam.whenLoaded(() => start(onward()))
   const start = (i: number) => seam.startRound(() => {
     clear()
     seam.dropOffer()
