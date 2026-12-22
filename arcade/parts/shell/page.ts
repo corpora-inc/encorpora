@@ -1,0 +1,195 @@
+// Just enough of a page for tests of screens, with no browser: elements,
+// attributes, classes, focus, clicks and keys. It lays nothing out; give an
+// element a `spot` to say where it is. For tests only.
+//
+//     const page = fakePage()
+//     const shell = new Shell(arcade, page.root, ...)
+//     page.press("ArrowDown")
+
+type Listener = (event: FakeEvent) => void
+export type FakeEvent = { type: string; key: string; target: FakeElement; metaKey: boolean; ctrlKey: boolean; altKey: boolean; prevented: boolean; stopped: boolean; preventDefault(): void; stopPropagation(): void }
+
+/** One simple selector: `tag`, `.class`, `[attr]`, `:not(:disabled)`, joined. */
+function matches(el: FakeElement, selector: string): boolean {
+  if (selector.includes(":not(:disabled)") && el.disabled) return false
+  const bare = selector.replace(":not(:disabled)", "")
+  const tag = /^[a-z]+/.exec(bare)?.[0]
+  if (tag && el.tagName !== tag.toUpperCase()) return false
+  for (const [, cls] of bare.matchAll(/\.([a-z0-9-]+)/g)) if (!el.classList.contains(cls as string)) return false
+  for (const [, attr] of bare.matchAll(/\[([a-z-]+)\]/g)) if (!el.attributes.has(attr as string)) return false
+  return true
+}
+
+export class FakeElement {
+  readonly tagName: string
+  readonly attributes = new Map<string, string>()
+  readonly dataset: Record<string, string> = {}
+  readonly style: Record<string, unknown> & { setProperty(k: string, v: string): void }
+  readonly listeners = new Map<string, Listener[]>()
+  children: FakeElement[] = []
+  parentElement: FakeElement | null = null
+  className = ""
+  text = ""
+  disabled = false
+  type = ""
+  tabIndex = 0
+  width = 0
+  height = 0
+  clientWidth = 0
+  clientHeight = 0
+  offsetWidth = 0
+  spot = { left: 0, top: 0, width: 0, height: 0 }
+  constructor(tag: string) {
+    this.tagName = tag.toUpperCase()
+    const style: Record<string, unknown> = {}
+    this.style = Object.assign(style, {
+      setProperty: (k: string, v: string) => {
+        style[k] = v
+      },
+    })
+  }
+  get hidden(): boolean {
+    return this.attributes.has("hidden")
+  }
+  set hidden(on: boolean) {
+    this.toggleAttribute("hidden", on)
+  }
+  get textContent(): string {
+    return this.text + this.children.map((c) => c.textContent).join("")
+  }
+  set textContent(text: string) {
+    this.children = []
+    this.text = text
+  }
+  get isConnected(): boolean {
+    let el: FakeElement = this
+    while (el.parentElement) el = el.parentElement
+    return el.attributes.has("data-root")
+  }
+  readonly classList = {
+    contains: (c: string) => this.className.split(" ").includes(c),
+    toggle: (c: string, on: boolean) => {
+      this.className = [...this.className.split(" ").filter((x) => x && x !== c), ...(on ? [c] : [])].join(" ")
+    },
+    add: (c: string) => this.classList.toggle(c, true),
+    remove: (c: string) => this.classList.toggle(c, false),
+  }
+  setAttribute(k: string, v: string): void {
+    this.attributes.set(k, v)
+  }
+  getAttribute(k: string): string | null {
+    return this.attributes.get(k) ?? null
+  }
+  removeAttribute(k: string): void {
+    this.attributes.delete(k)
+  }
+  toggleAttribute(k: string, on: boolean): void {
+    if (on) this.attributes.set(k, "")
+    else this.attributes.delete(k)
+  }
+  append(...nodes: (FakeElement | string)[]): void {
+    this.insert(nodes, this.children.length)
+  }
+  prepend(...nodes: (FakeElement | string)[]): void {
+    this.insert(nodes, 0)
+  }
+  private insert(nodes: (FakeElement | string)[], at: number): void {
+    const made = nodes.map((n) => {
+      const el = typeof n === "string" ? Object.assign(new FakeElement("span"), { text: n }) : n
+      el.parentElement = this
+      return el
+    })
+    this.children.splice(at, 0, ...made)
+  }
+  remove(): void {
+    const from = this.parentElement
+    if (from) from.children = from.children.filter((c) => c !== this)
+    this.parentElement = null
+  }
+  replaceChildren(...nodes: (FakeElement | string)[]): void {
+    for (const c of [...this.children]) c.remove()
+    this.append(...nodes)
+  }
+  querySelectorAll(selector: string): FakeElement[] {
+    const any = selector.split(",").map((s) => s.trim())
+    return this.children.flatMap((c) => [...(any.some((s) => matches(c, s)) ? [c] : []), ...c.querySelectorAll(selector)])
+  }
+  querySelector(selector: string): FakeElement | null {
+    return this.querySelectorAll(selector)[0] ?? null
+  }
+  addEventListener(type: string, listener: Listener): void {
+    this.listeners.set(type, [...(this.listeners.get(type) ?? []), listener])
+  }
+  getBoundingClientRect() {
+    return this.spot
+  }
+  getContext(): null {
+    return null
+  }
+  focus(): void {
+    ;(globalThis as unknown as { document: { activeElement: FakeElement } }).document.activeElement = this
+  }
+  click(): void {
+    if (!this.disabled) send(this, "click")
+  }
+}
+class FakeButton extends FakeElement {}
+
+function send(target: FakeElement, type: string, more: Partial<FakeEvent> = {}, last: readonly Listener[] = []): FakeEvent {
+  const event: FakeEvent = {
+    type,
+    key: "",
+    target,
+    metaKey: false,
+    ctrlKey: false,
+    altKey: false,
+    prevented: false,
+    stopped: false,
+    preventDefault() {
+      this.prevented = true
+    },
+    stopPropagation() {
+      this.stopped = true
+    },
+    ...more,
+  }
+  for (let el: FakeElement | null = target; el && !event.stopped; el = el.parentElement) for (const l of el.listeners.get(type) ?? []) l(event)
+  if (!event.stopped) for (const l of last) l(event)
+  return event
+}
+
+/** Puts `document` and `window` in place for the tests of one file. */
+export function fakePage() {
+  const heard = new Map<string, Listener[]>()
+  const make = (tag: string) => (tag === "button" ? new FakeButton(tag) : new FakeElement(tag))
+  const html = make("html")
+  html.setAttribute("data-root", "")
+  const root = make("div")
+  html.append(root)
+  const document = { createElement: make, documentElement: html, activeElement: null as FakeElement | null }
+  Object.assign(globalThis, {
+    document,
+    window: { innerWidth: 390, innerHeight: 844, addEventListener: (type: string, l: Listener) => heard.set(type, [...(heard.get(type) ?? []), l]) },
+    HTMLElement: FakeElement,
+    HTMLButtonElement: FakeButton,
+  })
+  return {
+    root: root as unknown as HTMLElement,
+    html,
+    get focused(): FakeElement | null {
+      return document.activeElement
+    },
+    /** A key, where the focus is. A focused button is pressed by Enter and Space, as a browser does. */
+    press(key: string, more: Partial<FakeEvent> = {}): FakeEvent {
+      const target = document.activeElement?.isConnected ? document.activeElement : html
+      const event = send(target, "keydown", { key, ...more }, heard.get("keydown") ?? [])
+      if (!event.prevented && target instanceof FakeButton && (key === "Enter" || key === " ")) target.click()
+      return event
+    },
+    touch(): void {
+      send(html, "pointerdown", {}, heard.get("pointerdown") ?? [])
+    },
+    all: (selector: string) => root.querySelectorAll(selector),
+    one: (selector: string) => root.querySelector(selector),
+  }
+}

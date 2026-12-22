@@ -1,0 +1,8 @@
+{
+  "name": "encorpora/arcade/parts",
+  "targets": {
+    "build": {
+      "cache": true
+    }
+  }
+}

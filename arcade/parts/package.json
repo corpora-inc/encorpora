@@ -1,0 +1,24 @@
+{
+  "name": "@corpora/arcade-parts",
+  "version": "1.0.0",
+  "private": true,
+  "license": "BUSL-1.1",
+  "type": "module",
+  "description": "What every arcade game needs, as small tested parts a game imports by path.",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "scripts": {
+    "postinstall": "node bin/tools.ts",
+    "lint": "biome lint . && node ../kit/bin/rules.ts .",
+    "test": "node --test \"*/*.test.ts\"",
+    "typecheck": "tsc --noEmit",
+    "build": "node bin/new-game.ts --check"
+  },
+  "nx": {
+    "includedScripts": []
+  }
+}

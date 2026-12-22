@@ -1,0 +1,245 @@
+// The game's side of the host, apart from the screens. No DOM. A game extends
+// `Seam` with what its own play does to the save, and cannot get these wrong:
+//
+//   * The game is whole with points or problems off.
+//   * A purchase is never lost. Where the host has a record of what was
+//     bought, that record is what the child owns. Where it has none, the save
+//     is stored after a spend until kept, and no spend is offered meanwhile.
+//     No spend is offered where saves are not kept.
+//   * One round is open at a time, and none is left open when time is up.
+//   * A problem is an offer. It is asked only while the host would show one,
+//     never in the grace, one at a time. An offer not taken stays on offer.
+//   * After a problem the game shows what it meant (`take`).
+//   * Nothing is reported once time is up.
+//
+// `./store.ts` keeps the save; `./host.ts` carries the host's events;
+// `./fake.ts` is the host for a game's own tests.
+
+import type { Arcade, AwardResult, ProblemOutcome, ProblemReason } from "../../kit/src/index.ts"
+import type { Bought } from "../wardrobe/index.ts"
+import { Store, type StoreSpec } from "./store.ts"
+
+export { type HostHandlers, wearSettings, wireHost } from "./host.ts"
+export { Store, type StoreSpec } from "./store.ts"
+
+/** The names a game declared. `NamesOf<typeof import("../game.json")>` reads them from the manifest, so a misspelt sku does not compile. */
+export type Names = { skus: string; awards: string; events: string }
+export type NamesOf<M extends { skus: object; awards: object; events: object }> = {
+  skus: keyof M["skus"] & string
+  awards: keyof M["awards"] & string
+  events: keyof M["events"] & string
+}
+
+export type OfferSpec = {
+  /** Offered on a card after this many rests, and it waits there until taken (`offer`). Left out: asked at the moment itself (a second chance). */
+  readonly every?: number
+}
+export type Answer = {
+  readonly outcome: ProblemOutcome
+  /** Time the host added. Show it as time ("+1:00"). */
+  readonly secondsAdded: number
+}
+
+export type SeamSpec<S> = Omit<StoreSpec<S>, "wait"> & {
+  readonly offers: Readonly<Partial<Record<ProblemReason, OfferSpec>>>
+  /** The declared event an answered or declined offer is reported as, with `reason` and `outcome`; `null` for none. */
+  readonly offerEvent: string | null
+}
+export type SeamOptions = { readonly wait?: (ms: number) => Promise<void> }
+
+export class Seam<S extends { own: string[]; seen: number }, N extends Names = Names> {
+  protected readonly arcade: Arcade
+  private readonly spec: SeamSpec<S>
+  private readonly keeper: Store<S>
+  private roundOpen = false
+  private rests = 0
+  private buying = false
+  /** The host is showing a problem. */
+  asking = false
+  /** The offer on the card, not yet taken. */
+  pending: ProblemReason | null = null
+
+  constructor(arcade: Arcade, spec: SeamSpec<S>, options: SeamOptions = {}) {
+    this.arcade = arcade
+    this.spec = spec
+    this.keeper = new Store(arcade, { ...spec, ...(options.wait ? { wait: options.wait } : {}) })
+  }
+
+  // ─── The save ──────────────────────────────────────────────────────────────
+
+  get save(): S {
+    return this.keeper.data
+  }
+  set save(next: S) {
+    this.keeper.data = next
+  }
+  /** Once, at the start. Whether there was one. */
+  load(): Promise<boolean> {
+    return this.keeper.load()
+  }
+  get isLoaded(): boolean {
+    return this.keeper.loaded
+  }
+  store(): Promise<void> {
+    return this.keeper.store()
+  }
+  settled(): Promise<void> {
+    return this.keeper.settled()
+  }
+  /** Something shown once: a bit of `save.seen`. */
+  seen(bit: number): boolean {
+    return (this.save.seen & bit) !== 0
+  }
+  see(bit: number): void {
+    if (this.seen(bit)) return
+    this.save.seen |= bit
+    void this.store()
+  }
+
+  // ─── Rounds and reports ────────────────────────────────────────────────────
+
+  get over(): boolean {
+    return this.arcade.over
+  }
+  beginRound(): void {
+    if (this.arcade.over || this.roundOpen) return
+    this.arcade.round.begin()
+    this.roundOpen = true
+  }
+  /** Ending one that is not open does nothing. */
+  endRound(score: number): void {
+    if (!this.roundOpen) return
+    this.arcade.round.end(score)
+    this.roundOpen = false
+  }
+  get inRound(): boolean {
+    return this.roundOpen
+  }
+  /** A declared event; dropped quietly once time is up. */
+  report(name: N["events"], fields: Readonly<Record<string, number | string>>): void {
+    if (!this.arcade.over) this.arcade.report(name, fields)
+  }
+  /** Claim a declared award. The host owns the amount and how often. */
+  async award(name: N["awards"]): Promise<AwardResult> {
+    if (this.arcade.over) return { ok: false, code: "unavailable" }
+    try {
+      return await this.arcade.wallet.award(name)
+    } catch (error) {
+      console.error(`[${this.spec.game}] the award ${name} could not be claimed`, error)
+      return { ok: false, code: "unavailable" }
+    }
+  }
+
+  // ─── Offers ────────────────────────────────────────────────────────────────
+
+  get canAsk(): boolean {
+    return this.arcade.problems.available && !this.arcade.over && !this.arcade.clock.grace && !this.asking
+  }
+  /** A round is done and the game is at a rest: one nearer the next offer. */
+  rested(): void {
+    this.rests += 1
+  }
+  /** On the card after a round: the offer, if it is due and could be asked. */
+  offer(reason: ProblemReason): ProblemReason | null {
+    this.pending = null
+    const every = this.spec.offers[reason]?.every
+    if (every === undefined) throw new Error(`"${reason}" is asked at once (ask), not offered: give it "every" to offer it`)
+    if (!this.canAsk || this.rests < every) return null
+    this.rests = 0
+    this.pending = reason
+    return reason
+  }
+  /** Whether the offer on the card can be taken now: show it only while this is true. */
+  get onOffer(): boolean {
+    return this.pending !== null && this.canAsk
+  }
+  dropOffer(): void {
+    this.pending = null
+  }
+
+  /**
+   * Ask the host for a problem. `null`: nothing could be asked. Prefer
+   * `take`, which will not let the answer go unshown.
+   */
+  async askHost(reason: ProblemReason): Promise<Answer | null> {
+    const spec = this.spec.offers[reason]
+    if (!spec) throw new Error(`the seam was not told of "${reason}"`)
+    if (spec.every !== undefined && this.pending !== reason) return null
+    if (!this.canAsk) return null
+    this.asking = true
+    let answer: Answer = { outcome: "unavailable", secondsAdded: 0 }
+    try {
+      const { outcome, secondsAdded } = await this.arcade.problems.ask(reason)
+      answer = { outcome, secondsAdded: Math.max(0, secondsAdded) }
+    } catch (error) {
+      console.error(`[${this.spec.game}] the problem could not be asked`, error)
+    } finally {
+      this.asking = false
+    }
+    if (answer.outcome !== "unavailable" && this.spec.offerEvent) this.report(this.spec.offerEvent, { reason, outcome: answer.outcome })
+    if (spec.every !== undefined && answered(answer)) this.pending = null
+    return answer
+  }
+
+  // ─── Money ─────────────────────────────────────────────────────────────────
+
+  get balance(): number | null {
+    return this.arcade.wallet.balance
+  }
+  price(sku: string): number | null {
+    return this.arcade.wallet.price(sku)
+  }
+  /** The skus this child owns: the host's record where it can say, else the save's. */
+  owned(): ReadonlySet<string> {
+    const wallet = this.arcade.wallet
+    return new Set(wallet.ownedKnown ? wallet.owned : this.save.own)
+  }
+  get canSpend(): boolean {
+    return this.arcade.wallet.balance !== null && this.arcade.saves.available && this.keeper.loaded && !this.arcade.over && !this.buying && this.keeper.owing === 0
+  }
+  async spend(sku: N["skus"]): Promise<Bought> {
+    if (!this.canSpend) return "unavailable"
+    this.buying = true
+    try {
+      const result = await this.arcade.wallet.spend(sku)
+      if (!result.ok) return result.code
+      if (!this.save.own.includes(sku)) this.save.own.push(sku)
+      if (!this.arcade.wallet.ownedKnown) this.keeper.owe(sku)
+      void this.store()
+      return "bought"
+    } catch (error) {
+      console.error(`[${this.spec.game}] the spend on ${sku} failed`, error)
+      return "unavailable"
+    } finally {
+      this.buying = false
+    }
+  }
+
+  /** Time is up: called by `wireHost` after the game's own. */
+  timeUp(): void {
+    this.endRound(0)
+    this.pending = null
+  }
+}
+
+/** The child answered: right or wrong, something happened in the game. */
+export const answered = (answer: Answer | null): answer is Answer => answer?.outcome === "correct" || answer?.outcome === "incorrect"
+
+/**
+ * Take an offer, and show what came of it. `ask` is the seam's or the game's
+ * own ask (one that also gives the gift). Both ends must be given:
+ *
+ *   `meant`  the child answered. Show what it meant in the game, a moment, then
+ *            go on: never the screen you asked from. Its change is on screen
+ *            before the host resumes.
+ *   `back`   nothing happened (declined, or not to be had). The screen as it
+ *            was, with every choice on it one that works.
+ *
+ * Neither is called once time is up: the end card has the screen.
+ */
+export async function take<A extends Answer>(seam: { readonly over: boolean }, ask: () => Promise<A | null>, show: { readonly meant: (answer: A) => void; readonly back: () => void }): Promise<void> {
+  const answer = await ask()
+  if (seam.over) return
+  if (answer !== null && answered(answer)) show.meant(answer)
+  else show.back()
+}
