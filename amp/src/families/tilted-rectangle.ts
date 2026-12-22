@@ -32,4 +32,7 @@ export const family = {
       extent: "partial",
     },
   ],
+  archetypeLinks: {
+    "tilted-rectangle": ["coordinate.polygon-measure"],
+  },
 } satisfies ContentFamily;

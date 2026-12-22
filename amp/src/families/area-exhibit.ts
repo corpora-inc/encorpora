@@ -37,4 +37,8 @@ export const family = {
       extent: "partial",
     },
   ],
+  archetypeLinks: {
+    "exhibit-same-perimeter": ["measure.rectangle-constraints"],
+    "exhibit-same-area": ["measure.rectangle-constraints"],
+  },
 } satisfies ContentFamily;
