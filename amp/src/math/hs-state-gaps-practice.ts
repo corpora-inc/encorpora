@@ -1,3 +1,4 @@
+import { coneCut, polarCurve } from "./trig-walkthroughs";
 import { withArticle } from "./agreement";
 import type { GeneratedProblem, TemplateMetadata } from "./contracts";
 import {
@@ -1289,19 +1290,48 @@ function polarCase(r: Random): Draft {
     const a = r(2, 8);
     const s = pick(r, ["-", ""] as const);
     const fn = pick(r, ["sin", "cos"] as const);
+    const lineIndex = r(0, 3);
+    const lineTex = (
+      [
+        "\\frac{\\pi}{6}",
+        "\\frac{\\pi}{4}",
+        "\\frac{\\pi}{3}",
+        "\\frac{2\\pi}{3}",
+      ] as const
+    )[lineIndex]!;
+    const n = r(2, 5);
+    const cardioidSign = r(0, 1) ? "+" : "-";
+    const loopSign = r(0, 1) ? "+" : "-";
+    const loopB = a + r(1, 4);
     const eq: Record<(typeof TYPES)[number]["key"], string> = {
       "pole-circle": `r = ${a}`,
       "axis-circle": `r = ${s}${a} ${trig(fn, 1)}`,
-      line: `\\theta = ${pick(r, ["\\frac{\\pi}{6}", "\\frac{\\pi}{4}", "\\frac{\\pi}{3}", "\\frac{2\\pi}{3}"] as const)}`,
-      rose: `r = ${a} ${trig(fn, r(2, 5))}`,
-      cardioid: `r = ${a} ${r(0, 1) ? "+" : "-"} ${a} ${trig(fn, 1)}`,
-      loop: `r = ${a} ${r(0, 1) ? "+" : "-"} ${a + r(1, 4)} ${trig(fn, 1)}`,
+      line: `\\theta = ${lineTex}`,
+      rose: `r = ${a} ${trig(fn, n)}`,
+      cardioid: `r = ${a} ${cardioidSign} ${a} ${trig(fn, 1)}`,
+      loop: `r = ${a} ${loopSign} ${loopB} ${trig(fn, 1)}`,
+    };
+    const diagram = {
+      "pole-circle": () => polarCurve(a, 0, fn),
+      "axis-circle": () => polarCurve(0, s === "-" ? -a : a, fn),
+      line: () =>
+        polarCurve(
+          0,
+          0,
+          fn,
+          1,
+          [Math.PI / 6, Math.PI / 4, Math.PI / 3, (2 * Math.PI) / 3][lineIndex],
+        ),
+      rose: () => polarCurve(0, a, fn, n),
+      cardioid: () => polarCurve(a, cardioidSign === "-" ? -a : a, fn),
+      loop: () => polarCurve(a, loopSign === "-" ? -loopB : loopB, fn),
     };
     const others = shuffle(
       r,
       TYPES.filter((x) => x.key !== t.key),
     );
     return {
+      walkthrough: diagram[t.key](),
       prompt: `Which description matches the graph of ${M(eq[t.key])}?`,
       answer: "",
       hint: `Look at how $\\theta$ appears in ${M(eq[t.key])}. A constant $r$, a constant $\\theta$, $r$ equal to a trigonometric function of $\\theta$, and $r$ equal to a constant plus a trigonometric term each give a different family.`,
@@ -1356,6 +1386,7 @@ function polarCase(r: Random): Draft {
       },
     ];
     return {
+      walkthrough: polarCurve(0, sign === "-" ? -a : a, fn, n),
       prompt: `How many petals does the graph of ${M(`r = ${sign}${a} ${trig(fn, n)}`)} have?`,
       answer: "",
       hint: `The count depends only on the multiplier ${n} of $\\theta$: look at whether it is odd or even. The coefficient ${a} does not change the count.`,
@@ -1377,6 +1408,7 @@ function polarCase(r: Random): Draft {
       const fn = pick(r, ["sin", "cos"] as const);
       const sign = pick(r, ["-", ""] as const);
       return {
+        walkthrough: polarCurve(0, sign === "-" ? -a : a, fn, n),
         prompt: `What is the greatest distance from the pole to a point on the graph of ${M(`r = ${sign}${a} ${trig(fn, n)}`)}?`,
         answer: "",
         hint: `The trigonometric factor ranges from $-1$ to $1$, and $r$ is ${sign}${a} times it. Distance from the pole is $|r|$, so find the largest $|r|$ can be.`,
@@ -1422,6 +1454,7 @@ function polarCase(r: Random): Draft {
     const s = pick(r, ["+", "-"] as const);
     const small = Math.abs(a - b);
     return {
+      walkthrough: polarCurve(a, s === "-" ? -b : b, fn),
       prompt: `What is the greatest distance from the pole to a point on the graph of ${M(`r = ${a} ${s} ${b}${trig(fn, 1)}`)}?`,
       answer: "",
       hint: `The term $${b}\\${fn}\\theta$ ranges from $-${b}$ to $${b}$. Decide which end of that range makes $|r|$ largest when added to ${a}.`,
@@ -1460,6 +1493,7 @@ function polarCase(r: Random): Draft {
   const VERT = "The line $\\theta=\\frac{\\pi}{2}$ (the $y$-axis)";
   const correct = fn === "cos" ? AXIS : VERT;
   return {
+    walkthrough: polarCurve(a, s === "-" ? -b : b, fn),
     prompt: `The graph of ${M(`r = ${a} ${s} ${b}${trig(fn, 1)}`)} is symmetric about which of these?`,
     answer: "",
     hint: `Test a symmetry of ${M(`r = ${a} ${s} ${b}${trig(fn, 1)}`)} by replacing $\\theta$ with $-\\theta$ (reflection in the polar axis) or with $\\pi-\\theta$ (reflection in the line $\\theta=\\frac{\\pi}{2}$) and see whether the equation stays the same.`,
@@ -1521,6 +1555,7 @@ function coneCase(r: Random): Draft {
     const cls = pick(r, [0, 1, 1, 2, 3, 3] as const);
     const beta = betaFor(cls);
     return {
+      walkthrough: coneCut(alpha, beta),
       prompt: `${setup} A plane that does not pass through the vertex cuts the cone at ${beta}° to the axis. What curve is the intersection?`,
       answer: "",
       hint: `The side angle is ${alpha}° and the plane's angle with the axis is ${beta}°. Compare the two angles: a plane steeper than the sides, as steep as them, or flatter than them cuts different curves.`,
@@ -1566,6 +1601,7 @@ function coneCase(r: Random): Draft {
       "A plane steeper than the sides, such as one parallel to the axis, cuts both nappes in two open branches: a hyperbola.",
     ];
     return {
+      walkthrough: coneCut(45, [90, 65, 45, 0][c.cls], false, true),
       prompt: `${c.text} What curve is the intersection?`,
       answer: "",
       hint: `Decide whether the plane is perpendicular to the axis, parallel to a side line, or steeper than the sides, and whether the curve is closed or has two branches.`,
@@ -1620,6 +1656,7 @@ function coneCase(r: Random): Draft {
       },
     ];
     return {
+      walkthrough: coneCut(alpha, beta, true),
       prompt: `${setup} A plane passes through the vertex and makes an angle of ${beta}° with the axis. What is the intersection?`,
       answer: "",
       hint: `The plane passes through the vertex, so the section is a degenerate conic. Compare the plane's angle ${beta}° with the side angle ${alpha}°.`,
@@ -1637,6 +1674,7 @@ function coneCase(r: Random): Draft {
   const lab = (b: number) => `${b}°`;
   const verb = ["a circle", "an ellipse", "a parabola", "a hyperbola"][target]!;
   return {
+    walkthrough: coneCut(alpha, betas[target]),
     prompt: `${setup} A plane that does not pass through the vertex cuts the cone. ${planeAngle} For which value of $\\beta$ is the intersection ${verb}?`,
     answer: "",
     hint: `Compare each choice with the side angle ${alpha}°. The angle that equals it, exceeds it, is smaller than it, or is $90^\\circ$ each gives a different curve.`,

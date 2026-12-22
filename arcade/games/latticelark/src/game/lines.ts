@@ -44,7 +44,7 @@ export const LINES = {
 export const START: Readonly<Record<string, readonly string[]>> = {
   plain: ["Each row, column and box wants one of each.", "A fresh bed to plant.", "New lattice, new tune.", "The buds are listening."],
   cross: ["The two diagonals want one of each, too.", "Mind the diagonals. They count here."],
-  patch: ["The boxes went for a wander. Follow the colours.", "Each patch wants one of each."],
+  patch: ["Odd boxes here. Follow the colours.", "Each patch wants one of each."],
   panes: ["Four windows here want one of each, too.", "Mind the windows. They count here."],
 }
 

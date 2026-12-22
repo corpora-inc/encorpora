@@ -4,33 +4,7 @@ import { AppError } from "../../lib/AppError";
 import { request } from "../../lib/api";
 import { dataUse } from "../../../policy/data-use";
 import { invalidateAccount, refreshMe } from "../../lib/query";
-import type { PilotInterest } from "../../../research/pilot";
 import type { JoinRequest } from "../../../research/join-terms";
-
-const messages: Record<string, string> = {
-  too_many_requests: "Too many sign-ups from here just now. Try again later.",
-  invalid_pilot_signup: "Check the details and try again.",
-  pilot_signup_unavailable: "That didn’t save. Try again in a minute.",
-  request_origin_invalid: "Reload the page and try again.",
-};
-
-/** The pilot interest list on `/research/pilot`, for a page loaded before
- * joining replaced it. */
-export async function joinPilotList(signup: PilotInterest) {
-  try {
-    await request("/research/pilot", z.unknown(), { body: signup });
-  } catch (error) {
-    const code = error instanceof AppError ? (error.code ?? "") : "";
-    throw new AppError(
-      error instanceof AppError ? error.kind : "network",
-      messages[code] ??
-        (error instanceof AppError
-          ? error.message
-          : "That didn’t send. Check your connection and try again."),
-      true,
-    );
-  }
-}
 
 const studyState = z.object({
   study: z.string(),

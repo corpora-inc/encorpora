@@ -1,57 +1,24 @@
-# IAP store notifications (RTDN / ASSN) — wiring & runbook
+# Store notifications
 
-Server-side handling of subscription lifecycle events (renewal, cancel, grace,
-on-hold, refund/revoke) lives in the verify lambda:
-`POST /google-notifications` (Google RTDN) and `POST /apple-notifications`
-(Apple ASSN V2), at `https://dzxrs4szm7.execute-api.us-east-2.amazonaws.com/prod`.
-The handlers dedupe, re-fetch authoritative state, extend entitlement, credit
-partner renewals, and claw back on refund/revoke.
+The stores tell the verify Lambda when a subscription renews, lapses or is refunded:
 
-## Google RTDN — WIRED & VERIFIED ✅
+- Google (real-time developer notifications): `POST /google-notifications`
+- Apple (App Store Server Notifications, version 2): `POST /apple-notifications`
 
-Terraform (`rtdn.tf`) created, on the existing topic `projects/corpora1/topics/play-billing-notifications`:
-- an **authenticated push subscription** → `…/prod/google-notifications`,
-- a push OIDC identity `rtdn-push-invoker@corpora1.iam.gserviceaccount.com`,
-- `roles/iam.serviceAccountTokenCreator` for the Pub/Sub service agent.
+The base URL is in [terraform/README.md](terraform/README.md). The handlers (`terraform/lambda/verify_purchase.js`) skip duplicates, ask the store for the current state, extend the entitlement, credit partner renewals and reverse them on a refund.
 
-The secret `corpan/content-packs/verify` has `google.pubsubAudience` +
-`google.pubsubServiceAccount`, so the handler verifies the push OIDC token
-(fail-closed). Validated end-to-end on 2026-06-19: a published test message was
-delivered, OIDC-verified, and processed (`test notification OK`).
+## Google
 
-**You should still confirm (one-time, UI):** Play Console → Monetization setup →
-Real-time developer notifications → Topic = `projects/corpora1/topics/play-billing-notifications`
-(the topic already grants Google Play publisher, so this is likely already set) →
-click **Send test notification** and confirm a `[google-notification]` line in
-CloudWatch `/aws/lambda/corpan-verify-purchase`.
+`terraform/rtdn.tf` creates a Pub/Sub push subscription that signs its requests. The Lambda rejects a push it cannot verify, so the secret `corpan/content-packs/verify` must have `google.pubsubAudience` and `google.pubsubServiceAccount`.
 
-## Apple ASSN V2 — HANDLER READY, needs the URL set ⚠️
+In Play Console, open Monetization setup → Real-time developer notifications. The topic must be the Terraform output `rtdn_topic_for_play_console`. **Send test notification** should put a `[google-notification]` line in the CloudWatch log `/aws/lambda/corpan-verify-purchase`.
 
-The handler verifies the JWS against the Apple root CAs (G2+G3, in the secret),
-tries both Production & Sandbox, and requires `apple.appAppleId` (6746082061) —
-all now configured. There is **no ASC API to set the notification URL**, so:
+## Apple
 
-**You must do (one-time, ASC UI):** App Store Connect → app **Corpán** → App
-Information → **App Store Server Notifications** → set **Production Server URL**
-*and* **Sandbox Server URL** to:
-`https://dzxrs4szm7.execute-api.us-east-2.amazonaws.com/prod/apple-notifications`
-(Version 2). Then use Apple's "request a test notification" if available and
-confirm an `[apple-notification]` line in CloudWatch.
+The Lambda verifies Apple's signature. The secret must have `apple.rootCerts` and `apple.appAppleId`. Apple has no API to set the notification URL: in App Store Connect, open the app → App Information → App Store Server Notifications, and set the production and sandbox URLs to the `/apple-notifications` address, version 2. A delivery puts an `[apple-notification]` line in the same log.
 
-## Alerts
+## Alarm
 
-`observability.tf` adds a CloudWatch alarm on verify/notification error log
-markers → SNS topic `corpan-iap-alerts` → email `skylar.saveland@gmail.com`.
-**Confirm the SNS subscription** via the email Amazon sent after `terraform apply`.
+`terraform/observability.tf` raises an alarm on handler errors and mails the address in the `alert_email` variable. The address must confirm the subscription in the mail Amazon sends after the first apply.
 
-## Re-apply
-
-```
-cd corpan/infra/terraform
-export $(grep -v '^#' ~/.env | xargs)   # AWS admin
-export AWS_ACCESS_KEY_ID="$AWS_ACCESS_KEY" AWS_SECRET_ACCESS_KEY="$AWS_SECRET_ACCESS_KEY"
-export GOOGLE_APPLICATION_CREDENTIALS=/home/skyl/secrets/gcp.json GOOGLE_CLOUD_PROJECT=corpora1
-terraform apply
-```
-Secret values (`apple.rootCerts`, `apple.appAppleId`, `google.pubsub*`) are NOT
-in Terraform (the secret is `ignore_changes`); they were merged via the AWS CLI.
+Field formats and how renewals are credited: [RENEWAL_ATTRIBUTION_SETUP.md](RENEWAL_ATTRIBUTION_SETUP.md).

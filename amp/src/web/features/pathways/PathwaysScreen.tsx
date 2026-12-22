@@ -48,7 +48,7 @@ import {
   useSearchActions,
   useSiteSearch,
 } from "../search/SiteSearch";
-import { strandNames } from "../../BirthYearPrompt";
+import { strandNames } from "../../lib/curriculum-names";
 import { lazyRouteComponent } from "../../lib/lazy-route-component";
 import { PathwayPlan } from "./PathwayPlan";
 import { AreaKey } from "./AreaKey";

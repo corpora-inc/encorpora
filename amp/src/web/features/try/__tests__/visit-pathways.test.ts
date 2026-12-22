@@ -27,6 +27,7 @@ const result: VisitResultData = {
       algebra: estimate(3, 0, 1, 5),
     },
   },
+  next: null,
   upNext: "Two-step word problems",
   upNextArea: "number",
   answers: [

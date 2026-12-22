@@ -47,6 +47,8 @@ export class Stage {
   play: Play | null = null
   /** The bird is off the frame (a menu covers the garden). */
   birdShown = true
+  /** Menus stand in the garden without the board. */
+  boardShown = true
   board: Board = { x: 0, y: 0, cell: 1, n: 4, size: 4, edge: 1 }
   /** A finger on the board: where, and for how long. */
   press: { x: number; y: number; held: number; touch: boolean; slid: boolean } | null = null
@@ -370,7 +372,7 @@ export class Stage {
     g.setTransform(1, 0, 0, 1, 0, 0)
     g.drawImage(this.scene.c, 0, 0)
     const play = this.play
-    if (play) {
+    if (play && this.boardShown) {
       const b = this.board
       const m = b.edge * 4
       g.drawImage(this.marks.c, Math.round((b.x - m) * dpr), Math.round((b.y - m) * dpr))

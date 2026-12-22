@@ -1,3 +1,4 @@
+import { ledger } from "./discrete-visual";
 import { withArticle } from "./agreement";
 import { article } from "./agreement";
 import type { GeneratedProblem, TemplateMetadata } from "./contracts";
@@ -86,6 +87,7 @@ type Built = {
   variant: string;
   prompt: string;
   scene?: Scene;
+  walkthrough?: Scene;
   hint: string;
   explanation: string[];
   correct: string;
@@ -421,12 +423,26 @@ function compoundGrowth(r: Random): Built {
       const formula = r(0, 1) === 1;
       return {
         variant,
+        walkthrough: ledger(
+          "Balances rounded to dollars",
+          "Year",
+          ["Periods", "Balance"],
+          [0, 1, t].map((y) => [
+            String(y),
+            n * y,
+            Math.round(P * (1 + rr / n) ** (n * y)),
+          ]),
+          [
+            `Count ${n} compounding period${n === 1 ? "" : "s"} for each year.`,
+            "Use the full rate per period in the power. Only round the displayed balances.",
+          ],
+        ),
         prompt: `${money(P)} is deposited at ${pct}% annual interest, compounded ${name}. ${formula ? "Use $A=P(1+r/n)^{nt}$. " : ""}What is the balance after ${t} years, rounded to the nearest dollar?`,
         hint: `Use the rate for one compounding period, not the annual rate, and count how many periods occur in ${t} years.`,
         explanation: [
           `The annual rate is $r=${rr}$, compounding ${n} time${n === 1 ? "" : "s"} per year, for $t=${t}$ years: $n=${n}$.`,
-          `The rate per period is $r/n=${rr}/${n}=${+(rr / n).toFixed(6)}$, and there are $nt=${n * t}$ periods.`,
-          `$A=${P}(1+${+(rr / n).toFixed(6)})^{${n * t}}\\approx${Math.round(A)}$ dollars.`,
+          `The rate per period is $r/n=\\frac{${rr}}{${n}}$, and there are $nt=${n * t}$ periods. Keep the exact rate until the last step.`,
+          `$A=${P}\\left(1+\\frac{${rr}}{${n}}\\right)^{${n * t}}\\approx${Math.round(A)}$ dollars.`,
         ],
         correct: money(A),
         wrong: [
@@ -467,6 +483,20 @@ function compoundGrowth(r: Random): Built {
       const formula = r(0, 1) === 1;
       return {
         variant,
+        walkthrough: ledger(
+          "Continuous growth in dollars",
+          "Year",
+          ["Exponent", "Balance"],
+          [0, 1, t].map((y) => [
+            String(y),
+            (rr * y).toFixed(2),
+            Math.round(P * Math.exp(rr * y)),
+          ]),
+          [
+            `Multiply the rate ${rr} by elapsed years to get the exponent.`,
+            "Multiply the starting amount by $e$ raised to each exponent. Round balances to whole dollars.",
+          ],
+        ),
         prompt: `${money(P)} is deposited at ${pct}% annual interest, compounded continuously. ${formula ? "Use $A=Pe^{rt}$. " : ""}What is the balance after ${t} years, rounded to the nearest dollar?`,
         hint: `Continuous compounding uses $e$ raised to rate × time. Write the rate as a decimal and multiply by ${t} before using the exponential.`,
         explanation: [
@@ -513,6 +543,20 @@ function compoundGrowth(r: Random): Built {
     const L = (e: string) => math(e);
     return {
       variant,
+      walkthrough: ledger(
+        "One yearly growth factor",
+        "Years",
+        [monthly ? "Months" : "Quarters", "Factor"],
+        [
+          ["0", 0, 1],
+          ["1/2", per / 2, "√" + year],
+          ["1", per, year],
+        ],
+        [
+          `A full year contains ${per} ${unit}s. Divide the count by ${per} to find years.`,
+          "The half-year factor must multiply by itself to give the yearly factor.",
+        ],
+      ),
       prompt: `A value ${verb} ${g}% each year, so $V(t)=${V}(${year})^{t}$ with $t$ in years. Which model gives the same values using $m$, the number of ${unit}s since the start?`,
       hint: `One ${unit} is $1/${per}$ of a year. In $V(t)=${V}(${year})^{t}$, how should the exponent change so that $m$ ${unit}s equals $m/${per}$ years?`,
       explanation: [
@@ -559,6 +603,20 @@ function compoundGrowth(r: Random): Built {
       ).toFixed(1);
       return {
         variant,
+        walkthrough: ledger(
+          "Repeated changes",
+          monthly ? "Months" : "Quarters",
+          ["Factor", "Change"],
+          [
+            ["0", 1, "0%"],
+            ["1", 1 + (s * p) / 100, (growth ? "+" : "−") + p + "%"],
+            [String(per), factor.toFixed(5), (growth ? "+" : "−") + ans + "%"],
+          ],
+          [
+            `Apply the one-${unit} factor ${per} times for a year. The annual factor is shown to five decimal places.`,
+            "Subtract 1 from the full factor and express the change as a percent.",
+          ],
+        ),
         prompt: `A quantity ${growth ? "increases" : "decreases"} by ${p}% each ${unit}, with each change applied to the previous ${unit}'s value. By what percent does it ${growth ? "increase" : "decrease"} over one year? Round to the nearest tenth of a percent.`,
         hint: `One year contains ${per} ${unit}s. Write the factor for ${article(p)} ${p}% ${growth ? "increase" : "decrease"} in one ${unit}, repeat it ${per} times, then convert the yearly factor to a percent change.`,
         explanation: [
@@ -607,6 +665,19 @@ function compoundGrowth(r: Random): Built {
   const fmt = (v: number) => `${+v.toFixed(3)}`;
   return {
     variant,
+    walkthrough: ledger(
+      "Count the applications of interest",
+      "Years",
+      ["Periods", "Rate"],
+      [
+        ["1", n, pPer + "%"],
+        ["2", 2 * n, pPer + "%"],
+      ],
+      [
+        `The exponent counts ${n} periods each year.`,
+        `Each factor of ${factor} raises the balance by ${pPer}%. Multiply that rate by ${n} to get the stated annual rate.`,
+      ],
+    ),
     prompt: `The balance of an account is $B(t)=${P}(${factor})^{${n}t}$, where $t$ is in years. Which statement describes the account?`,
     hint: `The exponent $${n}t$ counts compounding periods. The factor inside the parentheses is $1+r/n$ for one period.`,
     explanation: [
@@ -1634,6 +1705,7 @@ export function advancedMathGapCase(
     variant: built.variant,
     correctLabel: built.correct,
     problem: assemble(template, seed, r, {
+      ...(built.walkthrough ? { walkthrough: built.walkthrough } : {}),
       prompt: built.prompt,
       ...(built.scene
         ? { figure: { kind: "scene" as const, scene: built.scene } }

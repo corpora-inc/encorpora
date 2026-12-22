@@ -147,6 +147,22 @@ let templateVersion: number | null = null;
 export function generatingVersion(): number | null {
   return templateVersion;
 }
+/** Lessons can use the exact givens of a classic workbook problem with a
+ * newer solved diagram. Reprinting the problem itself must keep its bytes.
+ * This scope, like withTemplateVersion, is synchronous and re-entrant. */
+let drawingLesson = false;
+export function withLessonWalkthroughs<T>(draw: () => T): T {
+  const previous = drawingLesson;
+  drawingLesson = true;
+  try {
+    return draw();
+  } finally {
+    drawingLesson = previous;
+  }
+}
+export function walkthroughSince(version: number): boolean {
+  return drawingLesson || templateVersion == null || templateVersion >= version;
+}
 /** Learner wording introduced at `version` is on at that version and later.
  * A direct generator call leaves the version unset and uses the current wording. */
 export function wordingSince(version: number): boolean {

@@ -1,0 +1,3435 @@
+{
+  "id": "fd-logic-gates--micro",
+  "title": "When is exactly one signal on?",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -2.2,
+          -1.6,
+          4.6,
+          4.4
+        ],
+        "points": {
+          "GP": [
+            0,
+            3
+          ],
+          "GQ": [
+            0,
+            1.6
+          ],
+          "GL": [
+            0,
+            0.2
+          ],
+          "Plab": [
+            -0.25,
+            2.5
+          ],
+          "Qlab": [
+            -0.25,
+            1.1
+          ],
+          "Llab": [
+            -0.25,
+            -0.3
+          ],
+          "c1a": [
+            -0.08,
+            3.15
+          ],
+          "c1b": [
+            1.08,
+            3.15
+          ],
+          "c1c": [
+            1.08,
+            -0.95
+          ],
+          "c1d": [
+            -0.08,
+            -0.95
+          ],
+          "c1top": [
+            0.5,
+            3.15
+          ],
+          "Rule": [
+            2,
+            -1.3
+          ]
+        },
+        "parts": [
+          {
+            "id": "band1",
+            "poly": [
+              "c1a",
+              "c1b",
+              "c1c",
+              "c1d"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "sheer": true
+          },
+          {
+            "id": "gp",
+            "grid": [
+              4,
+              1
+            ],
+            "at": "GP",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "gq",
+            "grid": [
+              4,
+              1
+            ],
+            "at": "GQ",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "gl",
+            "grid": [
+              4,
+              1
+            ],
+            "at": "GL",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "lOff",
+            "counters": "gl",
+            "n": 4,
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "pA",
+            "counters": "gp",
+            "n": 1,
+            "from": 1,
+            "ink": "blue"
+          },
+          {
+            "id": "pB",
+            "counters": "gp",
+            "n": 1,
+            "from": 3,
+            "ink": "blue"
+          },
+          {
+            "id": "qA",
+            "counters": "gq",
+            "n": 2,
+            "from": 2,
+            "ink": "violet"
+          },
+          {
+            "id": "lOn",
+            "counters": "gl",
+            "n": 2,
+            "from": 1,
+            "ink": "gold"
+          },
+          {
+            "id": "pName",
+            "label": "P",
+            "at": "Plab",
+            "dir": "w",
+            "size": "l",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "qName",
+            "label": "Q",
+            "at": "Qlab",
+            "dir": "w",
+            "size": "l",
+            "ink": "violet",
+            "start": true
+          },
+          {
+            "id": "lName",
+            "label": "\\text{XOR lamp}",
+            "at": "Llab",
+            "dir": "w",
+            "size": "m",
+            "ink": "gold",
+            "start": true
+          },
+          {
+            "id": "xorRule",
+            "label": "\\text{on: exactly one signal on}",
+            "at": "Rule",
+            "dir": "c",
+            "size": "m",
+            "ink": "gold"
+          },
+          {
+            "id": "oneReading",
+            "label": "\\text{one reading}",
+            "at": "c1top",
+            "dir": "n",
+            "size": "m",
+            "ink": "gold"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Across fifty readings, *P* is on fourteen times, *Q* is on twenty-seven times, and both are on four times. In how many readings is the ex-or gate on?",
+          "pause": 1,
+          "do": [
+            {
+              "do": "problem",
+              "text": "Across 50 readings, $P$ is on 14 times, $Q$ is on 27 times, and both are on 4 times. In how many readings is XOR, $P \\oplus Q$, on?"
+            },
+            {
+              "do": "highlight",
+              "target": "pName",
+              "at": "P",
+              "until": "Q"
+            },
+            {
+              "do": "highlight",
+              "target": "qName",
+              "at": "Q",
+              "until": "both"
+            },
+            {
+              "do": "highlight",
+              "target": "lName",
+              "at": "gate"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A gate watches two signals, *P* and *Q*, and runs a lamp. A reading is one look at both signals: one column here.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "pA",
+                "pB",
+                "qA"
+              ],
+              "at": "watches"
+            },
+            {
+              "do": "show",
+              "target": [
+                "band1",
+                "oneReading"
+              ],
+              "at": "reading"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Ex-or is short for exclusive or: the lamp is on when exactly one signal is on. *P* on alone: lamp on. *Q* on alone: lamp on.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "band1",
+                "oneReading"
+              ],
+              "at": "short"
+            },
+            {
+              "do": "highlight",
+              "target": "pA1",
+              "at": "P",
+              "until": "Q"
+            },
+            {
+              "do": "show",
+              "target": "lOn1",
+              "at": "lamp",
+              "nth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "qA1",
+              "at": "Q"
+            },
+            {
+              "do": "show",
+              "target": "lOn2",
+              "at": "lamp",
+              "nth": 3
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Both on: dark. Neither on: dark too. Remember it as: one or the other, but not both.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "pB1",
+                "qA2",
+                "lOff3"
+              ],
+              "at": "Both",
+              "until": "Neither"
+            },
+            {
+              "do": "highlight",
+              "target": "lOff4",
+              "at": "Neither",
+              "until": "Remember"
+            },
+            {
+              "do": "show",
+              "target": "xorRule",
+              "at": "Remember"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -2.2,
+          0.2,
+          11.6,
+          16.2
+        ],
+        "points": {
+          "C0a": [
+            -0.1,
+            15.05
+          ],
+          "C0b": [
+            10.1,
+            15.05
+          ],
+          "C0c": [
+            10.1,
+            12.55
+          ],
+          "C0d": [
+            -0.1,
+            12.55
+          ],
+          "C1a": [
+            -0.1,
+            12.05
+          ],
+          "C1b": [
+            10.1,
+            12.05
+          ],
+          "C1c": [
+            10.1,
+            9.55
+          ],
+          "C1d": [
+            -0.1,
+            9.55
+          ],
+          "C2a": [
+            -0.1,
+            9.05
+          ],
+          "C2b": [
+            10.1,
+            9.05
+          ],
+          "C2c": [
+            10.1,
+            6.55
+          ],
+          "C2d": [
+            -0.1,
+            6.55
+          ],
+          "C3a": [
+            -0.1,
+            6.05
+          ],
+          "C3b": [
+            10.1,
+            6.05
+          ],
+          "C3c": [
+            10.1,
+            3.55
+          ],
+          "C3d": [
+            -0.1,
+            3.55
+          ],
+          "C4a": [
+            -0.1,
+            3.05
+          ],
+          "C4b": [
+            10.1,
+            3.05
+          ],
+          "C4c": [
+            10.1,
+            0.55
+          ],
+          "C4d": [
+            -0.1,
+            0.55
+          ],
+          "P0a": [
+            0,
+            14.9
+          ],
+          "P0b": [
+            10,
+            14.9
+          ],
+          "P0c": [
+            10,
+            14.3
+          ],
+          "P0d": [
+            0,
+            14.3
+          ],
+          "P1a": [
+            0,
+            11.9
+          ],
+          "P1b": [
+            4,
+            11.9
+          ],
+          "P1c": [
+            4,
+            11.3
+          ],
+          "P1d": [
+            0,
+            11.3
+          ],
+          "Q1a": [
+            4,
+            11.2
+          ],
+          "Q1b": [
+            10,
+            11.2
+          ],
+          "Q1c": [
+            10,
+            10.6
+          ],
+          "Q1d": [
+            4,
+            10.6
+          ],
+          "Q2a": [
+            0,
+            8.2
+          ],
+          "Q2b": [
+            10,
+            8.2
+          ],
+          "Q2c": [
+            10,
+            7.6
+          ],
+          "Q2d": [
+            0,
+            7.6
+          ],
+          "Q3a": [
+            0,
+            5.2
+          ],
+          "Q3b": [
+            10,
+            5.2
+          ],
+          "Q3c": [
+            10,
+            4.6
+          ],
+          "Q3d": [
+            0,
+            4.6
+          ],
+          "Q4a": [
+            0,
+            2.2
+          ],
+          "Q4b": [
+            1,
+            2.2
+          ],
+          "Q4c": [
+            1,
+            1.6
+          ],
+          "Q4d": [
+            0,
+            1.6
+          ],
+          "PL": [
+            5,
+            14.6
+          ],
+          "QL": [
+            5,
+            7.9
+          ],
+          "Ba": [
+            0,
+            11.97
+          ],
+          "Bb": [
+            4,
+            11.97
+          ],
+          "Bc": [
+            4,
+            9.62
+          ],
+          "Bd": [
+            0,
+            9.62
+          ],
+          "N4a": [
+            7,
+            5.97
+          ],
+          "N4b": [
+            10,
+            5.97
+          ],
+          "N4c": [
+            10,
+            3.62
+          ],
+          "N4d": [
+            7,
+            3.62
+          ],
+          "N5a": [
+            0,
+            2.97
+          ],
+          "N5b": [
+            10,
+            2.97
+          ],
+          "N5c": [
+            10,
+            0.62
+          ],
+          "N5d": [
+            0,
+            0.62
+          ],
+          "L1": [
+            0.5,
+            13
+          ],
+          "L2": [
+            1.5,
+            13
+          ],
+          "L3": [
+            2.5,
+            13
+          ],
+          "L4": [
+            3.5,
+            13
+          ],
+          "L5": [
+            4.5,
+            13
+          ],
+          "L6": [
+            5.5,
+            13
+          ],
+          "L7": [
+            6.5,
+            13
+          ],
+          "L8": [
+            7.5,
+            13
+          ],
+          "L9": [
+            8.5,
+            13
+          ],
+          "L10": [
+            9.5,
+            13
+          ],
+          "L11": [
+            0.5,
+            10
+          ],
+          "L12": [
+            1.5,
+            10
+          ],
+          "L13": [
+            2.5,
+            10
+          ],
+          "L14": [
+            3.5,
+            10
+          ],
+          "L15": [
+            4.5,
+            10
+          ],
+          "L16": [
+            5.5,
+            10
+          ],
+          "L17": [
+            6.5,
+            10
+          ],
+          "L18": [
+            7.5,
+            10
+          ],
+          "L19": [
+            8.5,
+            10
+          ],
+          "L20": [
+            9.5,
+            10
+          ],
+          "L21": [
+            0.5,
+            7
+          ],
+          "L22": [
+            1.5,
+            7
+          ],
+          "L23": [
+            2.5,
+            7
+          ],
+          "L24": [
+            3.5,
+            7
+          ],
+          "L25": [
+            4.5,
+            7
+          ],
+          "L26": [
+            5.5,
+            7
+          ],
+          "L27": [
+            6.5,
+            7
+          ],
+          "L28": [
+            7.5,
+            7
+          ],
+          "L29": [
+            8.5,
+            7
+          ],
+          "L30": [
+            9.5,
+            7
+          ],
+          "L31": [
+            0.5,
+            4
+          ],
+          "L32": [
+            1.5,
+            4
+          ],
+          "L33": [
+            2.5,
+            4
+          ],
+          "L34": [
+            3.5,
+            4
+          ],
+          "L35": [
+            4.5,
+            4
+          ],
+          "L36": [
+            5.5,
+            4
+          ],
+          "L37": [
+            6.5,
+            4
+          ],
+          "L38": [
+            7.5,
+            4
+          ],
+          "L39": [
+            8.5,
+            4
+          ],
+          "L40": [
+            9.5,
+            4
+          ],
+          "L41": [
+            0.5,
+            1
+          ],
+          "L42": [
+            1.5,
+            1
+          ],
+          "L43": [
+            2.5,
+            1
+          ],
+          "L44": [
+            3.5,
+            1
+          ],
+          "L45": [
+            4.5,
+            1
+          ],
+          "L46": [
+            5.5,
+            1
+          ],
+          "L47": [
+            6.5,
+            1
+          ],
+          "L48": [
+            7.5,
+            1
+          ],
+          "L49": [
+            8.5,
+            1
+          ],
+          "L50": [
+            9.5,
+            1
+          ],
+          "Plab": [
+            -0.3,
+            14.6
+          ],
+          "Qlab": [
+            -0.3,
+            13.9
+          ],
+          "Llab": [
+            -0.3,
+            13
+          ],
+          "E10": [
+            10.3,
+            13
+          ],
+          "E20": [
+            10.3,
+            10
+          ],
+          "E30": [
+            10.3,
+            7
+          ],
+          "E40": [
+            10.3,
+            4
+          ],
+          "E50": [
+            10.3,
+            1
+          ],
+          "TopL": [
+            5,
+            15.2
+          ],
+          "NA": [
+            5,
+            14.6
+          ],
+          "NQ": [
+            5,
+            7.9
+          ],
+          "NOv": [
+            2,
+            10.9
+          ],
+          "NNone": [
+            5,
+            2.55
+          ]
+        },
+        "parts": [
+          {
+            "id": "card0",
+            "poly": [
+              "C0a",
+              "C0b",
+              "C0c",
+              "C0d"
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "card1",
+            "poly": [
+              "C1a",
+              "C1b",
+              "C1c",
+              "C1d"
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "card2",
+            "poly": [
+              "C2a",
+              "C2b",
+              "C2c",
+              "C2d"
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "card3",
+            "poly": [
+              "C3a",
+              "C3b",
+              "C3c",
+              "C3d"
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "card4",
+            "poly": [
+              "C4a",
+              "C4b",
+              "C4c",
+              "C4d"
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "d1",
+            "dot": "L1",
+            "r": 16,
+            "ink": "muted",
+            "group": "dark",
+            "start": true
+          },
+          {
+            "id": "d2",
+            "dot": "L2",
+            "r": 16,
+            "ink": "muted",
+            "group": "dark",
+            "start": true
+          },
+          {
+            "id": "d3",
+            "dot": "L3",
+            "r": 16,
+            "ink": "muted",
+            "group": "dark",
+            "start": true
+          },
+          {
+            "id": "d4",
+            "dot": "L4",
+            "r": 16,
+            "ink": "muted",
+            "group": "dark",
+            "start": true
+          },
+          {
+            "id": "d5",
+            "dot": "L5",
+            "r": 16,
+            "ink": "muted",
+            "group": "dark",
+            "start": true
+          },
+          {
+            "id": "d6",
+            "dot": "L6",
+            "r": 16,
+            "ink": "muted",
+            "group": "dark",
+            "start": true
+          },
+          {
+            "id": "d7",
+            "dot": "L7",
+            "r": 16,
+            "ink": "muted",
+            "group": "dark",
+            "start": true
+          },
+          {
+            "id": "d8",
+            "dot": "L8",
+            "r": 16,
+            "ink": "muted",
+            "group": "dark",
+            "start": true
+          },
+          {
+            "id": "d9",
+            "dot": "L9",
+            "r": 16,
+            "ink": "muted",
+            "group": "dark",
+            "start": true
+          },
+          {
+            "id": "d10",
+            "dot": "L10",
+            "r": 16,
+            "ink": "muted",
+            "group": "dark",
+            "start": true
+          },
+          {
+            "id": "d11",
+            "dot": "L11",
+            "r": 16,
+            "ink": "muted",
+            "group": "dark",
+            "start": true
+          },
+          {
+            "id": "d12",
+            "dot": "L12",
+            "r": 16,
+            "ink": "muted",
+            "group": "dark",
+            "start": true
+          },
+          {
+            "id": "d13",
+            "dot": "L13",
+            "r": 16,
+            "ink": "muted",
+            "group": "dark",
+            "start": true
+          },
+          {
+            "id": "d14",
+            "dot": "L14",
+            "r": 16,
+            "ink": "muted",
+            "group": "dark",
+            "start": true
+          },
+          {
+            "id": "d15",
+            "dot": "L15",
+            "r": 16,
+            "ink": "muted",
+            "group": "dark",
+            "start": true
+          },
+          {
+            "id": "d16",
+            "dot": "L16",
+            "r": 16,
+            "ink": "muted",
+            "group": "dark",
+            "start": true
+          },
+          {
+            "id": "d17",
+            "dot": "L17",
+            "r": 16,
+            "ink": "muted",
+            "group": "dark",
+            "start": true
+          },
+          {
+            "id": "d18",
+            "dot": "L18",
+            "r": 16,
+            "ink": "muted",
+            "group": "dark",
+            "start": true
+          },
+          {
+            "id": "d19",
+            "dot": "L19",
+            "r": 16,
+            "ink": "muted",
+            "group": "dark",
+            "start": true
+          },
+          {
+            "id": "d20",
+            "dot": "L20",
+            "r": 16,
+            "ink": "muted",
+            "group": "dark",
+            "start": true
+          },
+          {
+            "id": "d21",
+            "dot": "L21",
+            "r": 16,
+            "ink": "muted",
+            "group": "dark",
+            "start": true
+          },
+          {
+            "id": "d22",
+            "dot": "L22",
+            "r": 16,
+            "ink": "muted",
+            "group": "dark",
+            "start": true
+          },
+          {
+            "id": "d23",
+            "dot": "L23",
+            "r": 16,
+            "ink": "muted",
+            "group": "dark",
+            "start": true
+          },
+          {
+            "id": "d24",
+            "dot": "L24",
+            "r": 16,
+            "ink": "muted",
+            "group": "dark",
+            "start": true
+          },
+          {
+            "id": "d25",
+            "dot": "L25",
+            "r": 16,
+            "ink": "muted",
+            "group": "dark",
+            "start": true
+          },
+          {
+            "id": "d26",
+            "dot": "L26",
+            "r": 16,
+            "ink": "muted",
+            "group": "dark",
+            "start": true
+          },
+          {
+            "id": "d27",
+            "dot": "L27",
+            "r": 16,
+            "ink": "muted",
+            "group": "dark",
+            "start": true
+          },
+          {
+            "id": "d28",
+            "dot": "L28",
+            "r": 16,
+            "ink": "muted",
+            "group": "dark",
+            "start": true
+          },
+          {
+            "id": "d29",
+            "dot": "L29",
+            "r": 16,
+            "ink": "muted",
+            "group": "dark",
+            "start": true
+          },
+          {
+            "id": "d30",
+            "dot": "L30",
+            "r": 16,
+            "ink": "muted",
+            "group": "dark",
+            "start": true
+          },
+          {
+            "id": "d31",
+            "dot": "L31",
+            "r": 16,
+            "ink": "muted",
+            "group": "dark",
+            "start": true
+          },
+          {
+            "id": "d32",
+            "dot": "L32",
+            "r": 16,
+            "ink": "muted",
+            "group": "dark",
+            "start": true
+          },
+          {
+            "id": "d33",
+            "dot": "L33",
+            "r": 16,
+            "ink": "muted",
+            "group": "dark",
+            "start": true
+          },
+          {
+            "id": "d34",
+            "dot": "L34",
+            "r": 16,
+            "ink": "muted",
+            "group": "dark",
+            "start": true
+          },
+          {
+            "id": "d35",
+            "dot": "L35",
+            "r": 16,
+            "ink": "muted",
+            "group": "dark",
+            "start": true
+          },
+          {
+            "id": "d36",
+            "dot": "L36",
+            "r": 16,
+            "ink": "muted",
+            "group": "dark",
+            "start": true
+          },
+          {
+            "id": "d37",
+            "dot": "L37",
+            "r": 16,
+            "ink": "muted",
+            "group": "dark",
+            "start": true
+          },
+          {
+            "id": "d38",
+            "dot": "L38",
+            "r": 16,
+            "ink": "muted",
+            "group": "dark",
+            "start": true
+          },
+          {
+            "id": "d39",
+            "dot": "L39",
+            "r": 16,
+            "ink": "muted",
+            "group": "dark",
+            "start": true
+          },
+          {
+            "id": "d40",
+            "dot": "L40",
+            "r": 16,
+            "ink": "muted",
+            "group": "dark",
+            "start": true
+          },
+          {
+            "id": "d41",
+            "dot": "L41",
+            "r": 16,
+            "ink": "muted",
+            "group": "dark",
+            "start": true
+          },
+          {
+            "id": "d42",
+            "dot": "L42",
+            "r": 16,
+            "ink": "muted",
+            "group": "dark",
+            "start": true
+          },
+          {
+            "id": "d43",
+            "dot": "L43",
+            "r": 16,
+            "ink": "muted",
+            "group": "dark",
+            "start": true
+          },
+          {
+            "id": "d44",
+            "dot": "L44",
+            "r": 16,
+            "ink": "muted",
+            "group": "dark",
+            "start": true
+          },
+          {
+            "id": "d45",
+            "dot": "L45",
+            "r": 16,
+            "ink": "muted",
+            "group": "dark",
+            "start": true
+          },
+          {
+            "id": "d46",
+            "dot": "L46",
+            "r": 16,
+            "ink": "muted",
+            "group": "dark",
+            "start": true
+          },
+          {
+            "id": "d47",
+            "dot": "L47",
+            "r": 16,
+            "ink": "muted",
+            "group": "dark",
+            "start": true
+          },
+          {
+            "id": "d48",
+            "dot": "L48",
+            "r": 16,
+            "ink": "muted",
+            "group": "dark",
+            "start": true
+          },
+          {
+            "id": "d49",
+            "dot": "L49",
+            "r": 16,
+            "ink": "muted",
+            "group": "dark",
+            "start": true
+          },
+          {
+            "id": "d50",
+            "dot": "L50",
+            "r": 16,
+            "ink": "muted",
+            "group": "dark",
+            "start": true
+          },
+          {
+            "id": "u1",
+            "dot": "L1",
+            "r": 16,
+            "ink": "gold",
+            "group": "lA"
+          },
+          {
+            "id": "u2",
+            "dot": "L2",
+            "r": 16,
+            "ink": "gold",
+            "group": "lA"
+          },
+          {
+            "id": "u3",
+            "dot": "L3",
+            "r": 16,
+            "ink": "gold",
+            "group": "lA"
+          },
+          {
+            "id": "u4",
+            "dot": "L4",
+            "r": 16,
+            "ink": "gold",
+            "group": "lA"
+          },
+          {
+            "id": "u5",
+            "dot": "L5",
+            "r": 16,
+            "ink": "gold",
+            "group": "lA"
+          },
+          {
+            "id": "u6",
+            "dot": "L6",
+            "r": 16,
+            "ink": "gold",
+            "group": "lA"
+          },
+          {
+            "id": "u7",
+            "dot": "L7",
+            "r": 16,
+            "ink": "gold",
+            "group": "lA"
+          },
+          {
+            "id": "u8",
+            "dot": "L8",
+            "r": 16,
+            "ink": "gold",
+            "group": "lA"
+          },
+          {
+            "id": "u9",
+            "dot": "L9",
+            "r": 16,
+            "ink": "gold",
+            "group": "lA"
+          },
+          {
+            "id": "u10",
+            "dot": "L10",
+            "r": 16,
+            "ink": "gold",
+            "group": "lA"
+          },
+          {
+            "id": "u11",
+            "dot": "L11",
+            "r": 16,
+            "ink": "gold",
+            "group": "lOv"
+          },
+          {
+            "id": "u12",
+            "dot": "L12",
+            "r": 16,
+            "ink": "gold",
+            "group": "lOv"
+          },
+          {
+            "id": "u13",
+            "dot": "L13",
+            "r": 16,
+            "ink": "gold",
+            "group": "lOv"
+          },
+          {
+            "id": "u14",
+            "dot": "L14",
+            "r": 16,
+            "ink": "gold",
+            "group": "lOv"
+          },
+          {
+            "id": "u15",
+            "dot": "L15",
+            "r": 16,
+            "ink": "gold",
+            "group": "lQ"
+          },
+          {
+            "id": "u16",
+            "dot": "L16",
+            "r": 16,
+            "ink": "gold",
+            "group": "lQ"
+          },
+          {
+            "id": "u17",
+            "dot": "L17",
+            "r": 16,
+            "ink": "gold",
+            "group": "lQ"
+          },
+          {
+            "id": "u18",
+            "dot": "L18",
+            "r": 16,
+            "ink": "gold",
+            "group": "lQ"
+          },
+          {
+            "id": "u19",
+            "dot": "L19",
+            "r": 16,
+            "ink": "gold",
+            "group": "lQ"
+          },
+          {
+            "id": "u20",
+            "dot": "L20",
+            "r": 16,
+            "ink": "gold",
+            "group": "lQ"
+          },
+          {
+            "id": "u21",
+            "dot": "L21",
+            "r": 16,
+            "ink": "gold",
+            "group": "lQ"
+          },
+          {
+            "id": "u22",
+            "dot": "L22",
+            "r": 16,
+            "ink": "gold",
+            "group": "lQ"
+          },
+          {
+            "id": "u23",
+            "dot": "L23",
+            "r": 16,
+            "ink": "gold",
+            "group": "lQ"
+          },
+          {
+            "id": "u24",
+            "dot": "L24",
+            "r": 16,
+            "ink": "gold",
+            "group": "lQ"
+          },
+          {
+            "id": "u25",
+            "dot": "L25",
+            "r": 16,
+            "ink": "gold",
+            "group": "lQ"
+          },
+          {
+            "id": "u26",
+            "dot": "L26",
+            "r": 16,
+            "ink": "gold",
+            "group": "lQ"
+          },
+          {
+            "id": "u27",
+            "dot": "L27",
+            "r": 16,
+            "ink": "gold",
+            "group": "lQ"
+          },
+          {
+            "id": "u28",
+            "dot": "L28",
+            "r": 16,
+            "ink": "gold",
+            "group": "lQ"
+          },
+          {
+            "id": "u29",
+            "dot": "L29",
+            "r": 16,
+            "ink": "gold",
+            "group": "lQ"
+          },
+          {
+            "id": "u30",
+            "dot": "L30",
+            "r": 16,
+            "ink": "gold",
+            "group": "lQ"
+          },
+          {
+            "id": "u31",
+            "dot": "L31",
+            "r": 16,
+            "ink": "gold",
+            "group": "lQ"
+          },
+          {
+            "id": "u32",
+            "dot": "L32",
+            "r": 16,
+            "ink": "gold",
+            "group": "lQ"
+          },
+          {
+            "id": "u33",
+            "dot": "L33",
+            "r": 16,
+            "ink": "gold",
+            "group": "lQ"
+          },
+          {
+            "id": "u34",
+            "dot": "L34",
+            "r": 16,
+            "ink": "gold",
+            "group": "lQ"
+          },
+          {
+            "id": "u35",
+            "dot": "L35",
+            "r": 16,
+            "ink": "gold",
+            "group": "lQ"
+          },
+          {
+            "id": "u36",
+            "dot": "L36",
+            "r": 16,
+            "ink": "gold",
+            "group": "lQ"
+          },
+          {
+            "id": "u37",
+            "dot": "L37",
+            "r": 16,
+            "ink": "gold",
+            "group": "lQ"
+          },
+          {
+            "id": "u38",
+            "dot": "L38",
+            "r": 16,
+            "ink": "gold",
+            "group": "lEnd"
+          },
+          {
+            "id": "u39",
+            "dot": "L39",
+            "r": 16,
+            "ink": "gold",
+            "group": "lEnd"
+          },
+          {
+            "id": "u40",
+            "dot": "L40",
+            "r": 16,
+            "ink": "gold",
+            "group": "lEnd"
+          },
+          {
+            "id": "u41",
+            "dot": "L41",
+            "r": 16,
+            "ink": "gold",
+            "group": "lEnd"
+          },
+          {
+            "id": "pBar0",
+            "poly": [
+              "P0a",
+              "P0b",
+              "P0c",
+              "P0d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue"
+          },
+          {
+            "id": "pBar1",
+            "poly": [
+              "P1a",
+              "P1b",
+              "P1c",
+              "P1d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue"
+          },
+          {
+            "id": "qBar1",
+            "poly": [
+              "Q1a",
+              "Q1b",
+              "Q1c",
+              "Q1d"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet"
+          },
+          {
+            "id": "qBar2",
+            "poly": [
+              "Q2a",
+              "Q2b",
+              "Q2c",
+              "Q2d"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet"
+          },
+          {
+            "id": "qBar3",
+            "poly": [
+              "Q3a",
+              "Q3b",
+              "Q3c",
+              "Q3d"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet"
+          },
+          {
+            "id": "qBar4",
+            "poly": [
+              "Q4a",
+              "Q4b",
+              "Q4c",
+              "Q4d"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet"
+          },
+          {
+            "id": "band",
+            "poly": [
+              "Ba",
+              "Bb",
+              "Bc",
+              "Bd"
+            ],
+            "fill": "none",
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "none4",
+            "poly": [
+              "N4a",
+              "N4b",
+              "N4c",
+              "N4d"
+            ],
+            "fill": "none",
+            "ink": "muted",
+            "w": 3,
+            "group": "nbox"
+          },
+          {
+            "id": "none5",
+            "poly": [
+              "N5a",
+              "N5b",
+              "N5c",
+              "N5d"
+            ],
+            "fill": "none",
+            "ink": "muted",
+            "w": 3,
+            "group": "nbox"
+          },
+          {
+            "id": "pNum",
+            "label": "14",
+            "at": "PL",
+            "dir": "c",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "qNum",
+            "label": "27",
+            "at": "QL",
+            "dir": "c",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "pName",
+            "label": "P",
+            "at": "Plab",
+            "dir": "w",
+            "size": "m",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "qName",
+            "label": "Q",
+            "at": "Qlab",
+            "dir": "w",
+            "size": "m",
+            "ink": "violet",
+            "start": true
+          },
+          {
+            "id": "lName",
+            "label": "\\text{XOR}",
+            "at": "Llab",
+            "dir": "w",
+            "size": "s",
+            "ink": "gold",
+            "start": true
+          },
+          {
+            "id": "all",
+            "label": "\\text{50 readings, 10 to a row}",
+            "at": "TopL",
+            "dir": "n",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "e10",
+            "label": "10",
+            "at": "E10",
+            "dir": "e",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "e20",
+            "label": "20",
+            "at": "E20",
+            "dir": "e",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "e30",
+            "label": "30",
+            "at": "E30",
+            "dir": "e",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "e40",
+            "label": "40",
+            "at": "E40",
+            "dir": "e",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "e50",
+            "label": "50",
+            "at": "E50",
+            "dir": "e",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "dimA",
+            "label": "10\\text{ alone}",
+            "at": "NA",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue",
+            "halo": true
+          },
+          {
+            "id": "dimOv",
+            "label": "4",
+            "at": "NOv",
+            "dir": "c",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "dimQ",
+            "label": "23\\text{ alone}",
+            "at": "NQ",
+            "dir": "c",
+            "size": "m",
+            "ink": "violet",
+            "halo": true
+          },
+          {
+            "id": "dimNone",
+            "label": "13\\text{ neither}",
+            "at": "NNone",
+            "dir": "c",
+            "size": "m",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Here are all fifty readings, sorted so the ones where *P* is on sit together. *P*'s bar covers fourteen. As a first guess, light every lamp under a bar.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "50 readings: $P$ on 14, $Q$ on 27, both on 4",
+              "label": "How many readings is XOR on?"
+            },
+            {
+              "do": "text",
+              "text": "First guess: light every lamp under a bar.",
+              "at": "guess"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "pBar0",
+                "pBar1",
+                "pNum"
+              ],
+              "at": "bar"
+            },
+            {
+              "do": "show",
+              "target": [
+                "lA",
+                "lOv"
+              ],
+              "at": "light"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Lay *Q*'s twenty-seven right after it, as if no reading had both on, and forty-one lamps light up.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "draw",
+              "target": [
+                "qBar1",
+                "qBar2",
+                "qBar3",
+                "qBar4",
+                "qNum"
+              ],
+              "at": "twenty-seven"
+            },
+            {
+              "do": "show",
+              "target": [
+                "lQ",
+                "lEnd"
+              ],
+              "at": "forty-one"
+            },
+            {
+              "do": "write",
+              "tex": "14 + 27 = 41",
+              "note": "\\text{if none had both on}",
+              "at": "forty-one"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "But both are on four times. Those four readings are inside *P*'s fourteen, and inside *Q*'s twenty-seven too: forty-one counts each of them twice. So *Q*'s bar slides back over *P*'s until four readings are shared, and its far end pulls back four. Those four end lamps were never readings with *Q* on, so they go dark.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "lOv",
+              "at": "four",
+              "until": "fourteen"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "pBar0",
+                "pBar1"
+              ],
+              "at": "fourteen",
+              "until": "twenty-seven"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "qBar1",
+                "qBar2",
+                "qBar3",
+                "qBar4"
+              ],
+              "at": "twenty-seven",
+              "until": "twice"
+            },
+            {
+              "do": "text",
+              "text": "The 4 are counted twice.",
+              "at": "twice"
+            },
+            {
+              "do": "move",
+              "points": {
+                "Q1a": [
+                  0,
+                  11.2
+                ],
+                "Q1d": [
+                  0,
+                  10.6
+                ],
+                "Q3b": [
+                  7,
+                  5.2
+                ],
+                "Q3c": [
+                  7,
+                  4.6
+                ],
+                "Q4b": [
+                  0,
+                  2.2
+                ],
+                "Q4c": [
+                  0,
+                  1.6
+                ]
+              },
+              "at": "slides",
+              "dur": 2.5
+            },
+            {
+              "do": "hide",
+              "target": "qBar4",
+              "at": "pulls",
+              "dur": 0.3
+            },
+            {
+              "do": "hide",
+              "target": "lEnd",
+              "at": "slides",
+              "dur": 2.5
+            },
+            {
+              "do": "highlight",
+              "target": "qBar3",
+              "at": "never",
+              "until": "dark"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Under the overlap, four lamps go dark. Both signals are on there, and ex-or wants exactly one.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "show",
+              "target": "band",
+              "at": "overlap"
+            },
+            {
+              "do": "hide",
+              "target": "lOv",
+              "at": "dark",
+              "dur": 0.8
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "pBar1",
+                "qBar1"
+              ],
+              "at": "Both",
+              "until": "wants"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So forty-one minus four: thirty-seven readings have *P* or *Q* on. Ex-or also drops the four with both on: thirty-seven minus four, thirty-three.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "write",
+              "tex": "41 - 4 = 37",
+              "note": "P\\text{ or }Q\\text{ on}",
+              "fresh": true,
+              "at": "thirty-seven"
+            },
+            {
+              "do": "highlight",
+              "target": "band",
+              "at": "both",
+              "until": "thirty-three"
+            },
+            {
+              "do": "write",
+              "tex": "37 - 4 = 33",
+              "note": "\\text{XOR}",
+              "at": "thirty-three"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Check it by what is still lit. *P* alone: fourteen minus four, ten. *Q* alone: twenty-seven minus four, twenty-three.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear",
+              "at": "fourteen"
+            },
+            {
+              "do": "write",
+              "tex": "14 - 4 = 10",
+              "note": "P\\text{ alone}",
+              "at": "fourteen"
+            },
+            {
+              "do": "hide",
+              "target": "pNum",
+              "at": "fourteen"
+            },
+            {
+              "do": "show",
+              "target": "dimA",
+              "at": "ten"
+            },
+            {
+              "do": "highlight",
+              "target": "lA",
+              "at": "ten",
+              "until": "Q"
+            },
+            {
+              "do": "write",
+              "tex": "27 - 4 = 23",
+              "note": "Q\\text{ alone}",
+              "fresh": true,
+              "at": "twenty-seven"
+            },
+            {
+              "do": "hide",
+              "target": "qNum",
+              "at": "twenty-seven"
+            },
+            {
+              "do": "show",
+              "target": "dimQ",
+              "at": "twenty-three"
+            },
+            {
+              "do": "highlight",
+              "target": "lQ",
+              "at": "twenty-three"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Ten plus twenty-three: ex-or is on in thirty-three readings, the same answer.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "lA",
+                "lQ"
+              ],
+              "at": "plus"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dimA",
+                "dimQ"
+              ],
+              "at": "same"
+            },
+            {
+              "do": "answer",
+              "tex": "10 + 23 = 33\\text{ readings}",
+              "at": "Ten"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The seventeen dark lamps are dark for two different reasons: four have both signals on, and thirteen have neither.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "show",
+              "target": "dimOv",
+              "at": "four"
+            },
+            {
+              "do": "show",
+              "target": [
+                "nbox",
+                "dimNone"
+              ],
+              "at": "thirteen"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -2.2,
+          3.2,
+          11.6,
+          16.2
+        ],
+        "points": {
+          "C0a": [
+            -0.1,
+            15.05
+          ],
+          "C0b": [
+            10.1,
+            15.05
+          ],
+          "C0c": [
+            10.1,
+            12.55
+          ],
+          "C0d": [
+            -0.1,
+            12.55
+          ],
+          "C1a": [
+            -0.1,
+            12.05
+          ],
+          "C1b": [
+            10.1,
+            12.05
+          ],
+          "C1c": [
+            10.1,
+            9.55
+          ],
+          "C1d": [
+            -0.1,
+            9.55
+          ],
+          "C2a": [
+            -0.1,
+            9.05
+          ],
+          "C2b": [
+            10.1,
+            9.05
+          ],
+          "C2c": [
+            10.1,
+            6.55
+          ],
+          "C2d": [
+            -0.1,
+            6.55
+          ],
+          "C3a": [
+            -0.1,
+            6.05
+          ],
+          "C3b": [
+            8.1,
+            6.05
+          ],
+          "C3c": [
+            8.1,
+            3.55
+          ],
+          "C3d": [
+            -0.1,
+            3.55
+          ],
+          "P0a": [
+            0,
+            14.9
+          ],
+          "P0b": [
+            10,
+            14.9
+          ],
+          "P0c": [
+            10,
+            14.3
+          ],
+          "P0d": [
+            0,
+            14.3
+          ],
+          "P1a": [
+            0,
+            11.9
+          ],
+          "P1b": [
+            4,
+            11.9
+          ],
+          "P1c": [
+            4,
+            11.3
+          ],
+          "P1d": [
+            0,
+            11.3
+          ],
+          "Q0a": [
+            9,
+            14.2
+          ],
+          "Q0b": [
+            10,
+            14.2
+          ],
+          "Q0c": [
+            10,
+            13.6
+          ],
+          "Q0d": [
+            9,
+            13.6
+          ],
+          "Q1a": [
+            0,
+            11.2
+          ],
+          "Q1b": [
+            10,
+            11.2
+          ],
+          "Q1c": [
+            10,
+            10.6
+          ],
+          "Q1d": [
+            0,
+            10.6
+          ],
+          "Q2a": [
+            0,
+            8.2
+          ],
+          "Q2b": [
+            3,
+            8.2
+          ],
+          "Q2c": [
+            3,
+            7.6
+          ],
+          "Q2d": [
+            0,
+            7.6
+          ],
+          "B0a": [
+            9,
+            14.97
+          ],
+          "B0b": [
+            10,
+            14.97
+          ],
+          "B0c": [
+            10,
+            12.62
+          ],
+          "B0d": [
+            9,
+            12.62
+          ],
+          "B1a": [
+            0,
+            11.97
+          ],
+          "B1b": [
+            4,
+            11.97
+          ],
+          "B1c": [
+            4,
+            9.62
+          ],
+          "B1d": [
+            0,
+            9.62
+          ],
+          "E2a": [
+            3,
+            8.97
+          ],
+          "E2b": [
+            10,
+            8.97
+          ],
+          "E2c": [
+            10,
+            6.62
+          ],
+          "E2d": [
+            3,
+            6.62
+          ],
+          "E3a": [
+            0,
+            5.97
+          ],
+          "E3b": [
+            8,
+            5.97
+          ],
+          "E3c": [
+            8,
+            3.62
+          ],
+          "E3d": [
+            0,
+            3.62
+          ],
+          "L1": [
+            0.5,
+            13
+          ],
+          "L2": [
+            1.5,
+            13
+          ],
+          "L3": [
+            2.5,
+            13
+          ],
+          "L4": [
+            3.5,
+            13
+          ],
+          "L5": [
+            4.5,
+            13
+          ],
+          "L6": [
+            5.5,
+            13
+          ],
+          "L7": [
+            6.5,
+            13
+          ],
+          "L8": [
+            7.5,
+            13
+          ],
+          "L9": [
+            8.5,
+            13
+          ],
+          "L10": [
+            9.5,
+            13
+          ],
+          "L11": [
+            0.5,
+            10
+          ],
+          "L12": [
+            1.5,
+            10
+          ],
+          "L13": [
+            2.5,
+            10
+          ],
+          "L14": [
+            3.5,
+            10
+          ],
+          "L15": [
+            4.5,
+            10
+          ],
+          "L16": [
+            5.5,
+            10
+          ],
+          "L17": [
+            6.5,
+            10
+          ],
+          "L18": [
+            7.5,
+            10
+          ],
+          "L19": [
+            8.5,
+            10
+          ],
+          "L20": [
+            9.5,
+            10
+          ],
+          "L21": [
+            0.5,
+            7
+          ],
+          "L22": [
+            1.5,
+            7
+          ],
+          "L23": [
+            2.5,
+            7
+          ],
+          "L24": [
+            3.5,
+            7
+          ],
+          "L25": [
+            4.5,
+            7
+          ],
+          "L26": [
+            5.5,
+            7
+          ],
+          "L27": [
+            6.5,
+            7
+          ],
+          "L28": [
+            7.5,
+            7
+          ],
+          "L29": [
+            8.5,
+            7
+          ],
+          "L30": [
+            9.5,
+            7
+          ],
+          "L31": [
+            0.5,
+            4
+          ],
+          "L32": [
+            1.5,
+            4
+          ],
+          "L33": [
+            2.5,
+            4
+          ],
+          "L34": [
+            3.5,
+            4
+          ],
+          "L35": [
+            4.5,
+            4
+          ],
+          "L36": [
+            5.5,
+            4
+          ],
+          "L37": [
+            6.5,
+            4
+          ],
+          "L38": [
+            7.5,
+            4
+          ],
+          "Plab": [
+            -0.3,
+            14.6
+          ],
+          "Qlab": [
+            -0.3,
+            13.9
+          ],
+          "Llab": [
+            -0.3,
+            13
+          ],
+          "E10": [
+            10.3,
+            13
+          ],
+          "E20": [
+            10.3,
+            10
+          ],
+          "E30": [
+            10.3,
+            7
+          ],
+          "E38": [
+            8.3,
+            4
+          ],
+          "TopL": [
+            5,
+            15.2
+          ],
+          "PL": [
+            5,
+            14.6
+          ],
+          "QL": [
+            5,
+            10.9
+          ],
+          "NA": [
+            4.5,
+            14.6
+          ],
+          "NQ": [
+            7,
+            10.9
+          ],
+          "NOv": [
+            2,
+            10.9
+          ],
+          "NNone": [
+            6.5,
+            8.55
+          ]
+        },
+        "parts": [
+          {
+            "id": "card0",
+            "poly": [
+              "C0a",
+              "C0b",
+              "C0c",
+              "C0d"
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "card1",
+            "poly": [
+              "C1a",
+              "C1b",
+              "C1c",
+              "C1d"
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "card2",
+            "poly": [
+              "C2a",
+              "C2b",
+              "C2c",
+              "C2d"
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "card3",
+            "poly": [
+              "C3a",
+              "C3b",
+              "C3c",
+              "C3d"
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "d1",
+            "dot": "L1",
+            "r": 16,
+            "ink": "muted",
+            "group": "dark",
+            "start": true
+          },
+          {
+            "id": "d2",
+            "dot": "L2",
+            "r": 16,
+            "ink": "muted",
+            "group": "dark",
+            "start": true
+          },
+          {
+            "id": "d3",
+            "dot": "L3",
+            "r": 16,
+            "ink": "muted",
+            "group": "dark",
+            "start": true
+          },
+          {
+            "id": "d4",
+            "dot": "L4",
+            "r": 16,
+            "ink": "muted",
+            "group": "dark",
+            "start": true
+          },
+          {
+            "id": "d5",
+            "dot": "L5",
+            "r": 16,
+            "ink": "muted",
+            "group": "dark",
+            "start": true
+          },
+          {
+            "id": "d6",
+            "dot": "L6",
+            "r": 16,
+            "ink": "muted",
+            "group": "dark",
+            "start": true
+          },
+          {
+            "id": "d7",
+            "dot": "L7",
+            "r": 16,
+            "ink": "muted",
+            "group": "dark",
+            "start": true
+          },
+          {
+            "id": "d8",
+            "dot": "L8",
+            "r": 16,
+            "ink": "muted",
+            "group": "dark",
+            "start": true
+          },
+          {
+            "id": "d9",
+            "dot": "L9",
+            "r": 16,
+            "ink": "muted",
+            "group": "dark",
+            "start": true
+          },
+          {
+            "id": "d10",
+            "dot": "L10",
+            "r": 16,
+            "ink": "muted",
+            "group": "dark",
+            "start": true
+          },
+          {
+            "id": "d11",
+            "dot": "L11",
+            "r": 16,
+            "ink": "muted",
+            "group": "dark",
+            "start": true
+          },
+          {
+            "id": "d12",
+            "dot": "L12",
+            "r": 16,
+            "ink": "muted",
+            "group": "dark",
+            "start": true
+          },
+          {
+            "id": "d13",
+            "dot": "L13",
+            "r": 16,
+            "ink": "muted",
+            "group": "dark",
+            "start": true
+          },
+          {
+            "id": "d14",
+            "dot": "L14",
+            "r": 16,
+            "ink": "muted",
+            "group": "dark",
+            "start": true
+          },
+          {
+            "id": "d15",
+            "dot": "L15",
+            "r": 16,
+            "ink": "muted",
+            "group": "dark",
+            "start": true
+          },
+          {
+            "id": "d16",
+            "dot": "L16",
+            "r": 16,
+            "ink": "muted",
+            "group": "dark",
+            "start": true
+          },
+          {
+            "id": "d17",
+            "dot": "L17",
+            "r": 16,
+            "ink": "muted",
+            "group": "dark",
+            "start": true
+          },
+          {
+            "id": "d18",
+            "dot": "L18",
+            "r": 16,
+            "ink": "muted",
+            "group": "dark",
+            "start": true
+          },
+          {
+            "id": "d19",
+            "dot": "L19",
+            "r": 16,
+            "ink": "muted",
+            "group": "dark",
+            "start": true
+          },
+          {
+            "id": "d20",
+            "dot": "L20",
+            "r": 16,
+            "ink": "muted",
+            "group": "dark",
+            "start": true
+          },
+          {
+            "id": "d21",
+            "dot": "L21",
+            "r": 16,
+            "ink": "muted",
+            "group": "dark",
+            "start": true
+          },
+          {
+            "id": "d22",
+            "dot": "L22",
+            "r": 16,
+            "ink": "muted",
+            "group": "dark",
+            "start": true
+          },
+          {
+            "id": "d23",
+            "dot": "L23",
+            "r": 16,
+            "ink": "muted",
+            "group": "dark",
+            "start": true
+          },
+          {
+            "id": "d24",
+            "dot": "L24",
+            "r": 16,
+            "ink": "muted",
+            "group": "dark",
+            "start": true
+          },
+          {
+            "id": "d25",
+            "dot": "L25",
+            "r": 16,
+            "ink": "muted",
+            "group": "dark",
+            "start": true
+          },
+          {
+            "id": "d26",
+            "dot": "L26",
+            "r": 16,
+            "ink": "muted",
+            "group": "dark",
+            "start": true
+          },
+          {
+            "id": "d27",
+            "dot": "L27",
+            "r": 16,
+            "ink": "muted",
+            "group": "dark",
+            "start": true
+          },
+          {
+            "id": "d28",
+            "dot": "L28",
+            "r": 16,
+            "ink": "muted",
+            "group": "dark",
+            "start": true
+          },
+          {
+            "id": "d29",
+            "dot": "L29",
+            "r": 16,
+            "ink": "muted",
+            "group": "dark",
+            "start": true
+          },
+          {
+            "id": "d30",
+            "dot": "L30",
+            "r": 16,
+            "ink": "muted",
+            "group": "dark",
+            "start": true
+          },
+          {
+            "id": "d31",
+            "dot": "L31",
+            "r": 16,
+            "ink": "muted",
+            "group": "dark",
+            "start": true
+          },
+          {
+            "id": "d32",
+            "dot": "L32",
+            "r": 16,
+            "ink": "muted",
+            "group": "dark",
+            "start": true
+          },
+          {
+            "id": "d33",
+            "dot": "L33",
+            "r": 16,
+            "ink": "muted",
+            "group": "dark",
+            "start": true
+          },
+          {
+            "id": "d34",
+            "dot": "L34",
+            "r": 16,
+            "ink": "muted",
+            "group": "dark",
+            "start": true
+          },
+          {
+            "id": "d35",
+            "dot": "L35",
+            "r": 16,
+            "ink": "muted",
+            "group": "dark",
+            "start": true
+          },
+          {
+            "id": "d36",
+            "dot": "L36",
+            "r": 16,
+            "ink": "muted",
+            "group": "dark",
+            "start": true
+          },
+          {
+            "id": "d37",
+            "dot": "L37",
+            "r": 16,
+            "ink": "muted",
+            "group": "dark",
+            "start": true
+          },
+          {
+            "id": "d38",
+            "dot": "L38",
+            "r": 16,
+            "ink": "muted",
+            "group": "dark",
+            "start": true
+          },
+          {
+            "id": "u24",
+            "dot": "L24",
+            "r": 16,
+            "ink": "gold",
+            "group": "nor"
+          },
+          {
+            "id": "u25",
+            "dot": "L25",
+            "r": 16,
+            "ink": "gold",
+            "group": "nor"
+          },
+          {
+            "id": "u26",
+            "dot": "L26",
+            "r": 16,
+            "ink": "gold",
+            "group": "nor"
+          },
+          {
+            "id": "u27",
+            "dot": "L27",
+            "r": 16,
+            "ink": "gold",
+            "group": "nor"
+          },
+          {
+            "id": "u28",
+            "dot": "L28",
+            "r": 16,
+            "ink": "gold",
+            "group": "nor"
+          },
+          {
+            "id": "u29",
+            "dot": "L29",
+            "r": 16,
+            "ink": "gold",
+            "group": "nor"
+          },
+          {
+            "id": "u30",
+            "dot": "L30",
+            "r": 16,
+            "ink": "gold",
+            "group": "nor"
+          },
+          {
+            "id": "u31",
+            "dot": "L31",
+            "r": 16,
+            "ink": "gold",
+            "group": "nor"
+          },
+          {
+            "id": "u32",
+            "dot": "L32",
+            "r": 16,
+            "ink": "gold",
+            "group": "nor"
+          },
+          {
+            "id": "u33",
+            "dot": "L33",
+            "r": 16,
+            "ink": "gold",
+            "group": "nor"
+          },
+          {
+            "id": "u34",
+            "dot": "L34",
+            "r": 16,
+            "ink": "gold",
+            "group": "nor"
+          },
+          {
+            "id": "u35",
+            "dot": "L35",
+            "r": 16,
+            "ink": "gold",
+            "group": "nor"
+          },
+          {
+            "id": "u36",
+            "dot": "L36",
+            "r": 16,
+            "ink": "gold",
+            "group": "nor"
+          },
+          {
+            "id": "u37",
+            "dot": "L37",
+            "r": 16,
+            "ink": "gold",
+            "group": "nor"
+          },
+          {
+            "id": "u38",
+            "dot": "L38",
+            "r": 16,
+            "ink": "gold",
+            "group": "nor"
+          },
+          {
+            "id": "pBar0",
+            "poly": [
+              "P0a",
+              "P0b",
+              "P0c",
+              "P0d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue"
+          },
+          {
+            "id": "pBar1",
+            "poly": [
+              "P1a",
+              "P1b",
+              "P1c",
+              "P1d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue"
+          },
+          {
+            "id": "qBar0",
+            "poly": [
+              "Q0a",
+              "Q0b",
+              "Q0c",
+              "Q0d"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet"
+          },
+          {
+            "id": "qBar1",
+            "poly": [
+              "Q1a",
+              "Q1b",
+              "Q1c",
+              "Q1d"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet"
+          },
+          {
+            "id": "qBar2",
+            "poly": [
+              "Q2a",
+              "Q2b",
+              "Q2c",
+              "Q2d"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet"
+          },
+          {
+            "id": "band0",
+            "poly": [
+              "B0a",
+              "B0b",
+              "B0c",
+              "B0d"
+            ],
+            "fill": "none",
+            "ink": "ink",
+            "w": 3,
+            "group": "band"
+          },
+          {
+            "id": "band1",
+            "poly": [
+              "B1a",
+              "B1b",
+              "B1c",
+              "B1d"
+            ],
+            "fill": "none",
+            "ink": "ink",
+            "w": 3,
+            "group": "band"
+          },
+          {
+            "id": "bare2",
+            "poly": [
+              "E2a",
+              "E2b",
+              "E2c",
+              "E2d"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "sheer": true,
+            "group": "bare"
+          },
+          {
+            "id": "bare3",
+            "poly": [
+              "E3a",
+              "E3b",
+              "E3c",
+              "E3d"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "sheer": true,
+            "group": "bare"
+          },
+          {
+            "id": "pNum",
+            "label": "14",
+            "at": "PL",
+            "dir": "c",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "qNum",
+            "label": "14",
+            "at": "QL",
+            "dir": "c",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "pName",
+            "label": "P",
+            "at": "Plab",
+            "dir": "w",
+            "size": "m",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "qName",
+            "label": "Q",
+            "at": "Qlab",
+            "dir": "w",
+            "size": "m",
+            "ink": "violet",
+            "start": true
+          },
+          {
+            "id": "lName",
+            "label": "\\text{NOR}",
+            "at": "Llab",
+            "dir": "w",
+            "size": "s",
+            "ink": "gold",
+            "start": true
+          },
+          {
+            "id": "all",
+            "label": "\\text{38 readings, 10 to a row}",
+            "at": "TopL",
+            "dir": "n",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "e10",
+            "label": "10",
+            "at": "E10",
+            "dir": "e",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "e20",
+            "label": "20",
+            "at": "E20",
+            "dir": "e",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "e30",
+            "label": "30",
+            "at": "E30",
+            "dir": "e",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "e38",
+            "label": "38",
+            "at": "E38",
+            "dir": "e",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "dimA",
+            "label": "9\\text{ alone}",
+            "at": "NA",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue",
+            "halo": true
+          },
+          {
+            "id": "dimOv",
+            "label": "5",
+            "at": "NOv",
+            "dir": "c",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "dimQ",
+            "label": "9\\text{ alone}",
+            "at": "NQ",
+            "dir": "c",
+            "size": "m",
+            "ink": "violet",
+            "halo": true
+          },
+          {
+            "id": "dimNone",
+            "label": "15\\text{ neither}",
+            "at": "NNone",
+            "dir": "c",
+            "size": "m",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Same picture, a new gate. Nor means not or: the hook sign means not, and the vee means or. Its lamp is on only when neither signal is on. The N in nor is the N in neither.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "38 readings: $P$ on 14, $Q$ on 14, both on 5",
+              "label": "How many readings is NOR on?"
+            },
+            {
+              "do": "highlight",
+              "target": "lName",
+              "at": "gate",
+              "until": "means"
+            },
+            {
+              "do": "term",
+              "word": "NOR",
+              "meaning": "$\\neg(P \\lor Q)$ is on when neither signal is on",
+              "at": "means"
+            },
+            {
+              "do": "highlight",
+              "target": "dark",
+              "at": "lamp",
+              "until": "neither"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "card0",
+                "card1",
+                "card2",
+                "card3"
+              ],
+              "at": "neither",
+              "until": "N"
+            },
+            {
+              "do": "highlight",
+              "target": "lName",
+              "at": "N"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Thirty-eight readings. *P* is on fourteen times, *Q* is on fourteen times, and both are on five. Lay the bars so five are shared: nine alone, five shared, nine alone.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "draw",
+              "target": [
+                "pBar0",
+                "pBar1",
+                "pNum"
+              ],
+              "at": "fourteen"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "qBar0",
+                "qBar1",
+                "qBar2",
+                "qNum"
+              ],
+              "at": "fourteen",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": [
+                "band0",
+                "band1"
+              ],
+              "at": "five"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "pNum",
+                "qNum"
+              ],
+              "at": "Lay"
+            },
+            {
+              "do": "clear",
+              "at": "nine"
+            },
+            {
+              "do": "write",
+              "tex": "14 - 5 = 9",
+              "at": "nine"
+            },
+            {
+              "do": "show",
+              "target": "dimA",
+              "at": "nine"
+            },
+            {
+              "do": "show",
+              "target": "dimOv",
+              "at": "shared",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "dimQ",
+              "at": "nine",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Together the bars cover nine plus five plus nine, twenty-three readings. The nor lamp lights only over the bare strip: thirty-eight minus twenty-three, fifteen readings.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "pBar0",
+                "pBar1",
+                "qBar0",
+                "qBar1",
+                "qBar2"
+              ],
+              "at": "cover",
+              "until": "nor"
+            },
+            {
+              "do": "show",
+              "target": "nor",
+              "at": "bare"
+            },
+            {
+              "do": "write",
+              "tex": "38 - (9 + 5 + 9) = 15",
+              "fresh": true,
+              "at": "thirty-eight"
+            },
+            {
+              "do": "show",
+              "target": "dimNone",
+              "at": "fifteen"
+            },
+            {
+              "do": "answer",
+              "tex": "15\\text{ readings}",
+              "at": "fifteen"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So lay one bar over the other. Exactly one: each bar without the shared part. Neither: what no bar covers.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Lay one bar over the other."
+            },
+            {
+              "do": "text",
+              "text": "Exactly one, $P \\oplus Q$: each bar without the shared part.",
+              "at": "Exactly"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dimA",
+                "dimQ"
+              ],
+              "at": "bar",
+              "nth": 2,
+              "until": "Neither"
+            },
+            {
+              "do": "text",
+              "text": "Neither, $\\neg(P \\lor Q)$: what no bar covers.",
+              "at": "Neither"
+            },
+            {
+              "do": "show",
+              "target": [
+                "bare2",
+                "bare3"
+              ],
+              "at": "covers"
+            },
+            {
+              "do": "highlight",
+              "target": "nor",
+              "at": "covers"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

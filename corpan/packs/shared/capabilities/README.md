@@ -34,7 +34,7 @@ non-React consumer must add those deps and pays the §2.5 budget.
     npm run lint:css       # §2.4 prefix/viewport-unit lint
     npm run size           # §2.5 min+gzip budgets (probe bundles)
     npm run harness:pronounce        # bare harness on 0.0.0.0:5199
-    npm run harness:squeeze          #   → http://spark-f62c:5199/
+    npm run harness:squeeze
     npm run harness:segment-player
 
 Rules (§2.4/§3.2): no Tailwind, one owned CSS prefix per module,

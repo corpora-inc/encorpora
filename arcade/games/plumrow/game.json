@@ -1,0 +1,185 @@
+{
+  "schema": 1,
+  "id": "plumrow",
+  "version": "0.1.0",
+  "title": "Plumrow",
+  "pitch": {
+    "child": "Drop your plums, make four in a row, and beat every animal in the orchard!",
+    "adult": "Four in a row against nine orchard animals, from a sleepy dormouse to a very strong owl. Five twists, 120 proven puzzles and one each day."
+  },
+  "play": "rounds",
+  "categories": [
+    "strategy",
+    "puzzle",
+    "calm"
+  ],
+  "bands": [
+    "k-2",
+    "3-5",
+    "6-8"
+  ],
+  "math": false,
+  "contentNotes": [],
+  "roundSeconds": 120,
+  "inputs": {
+    "touch": true,
+    "mouse": true,
+    "keyboard": true
+  },
+  "saves": true,
+  "multiplayer": "none",
+  "stage": "internal",
+  "orientation": "any",
+  "problems": [
+    "chest",
+    "revive"
+  ],
+  "skus": {
+    "fruit-apple": {
+      "price": 150
+    },
+    "fruit-berry": {
+      "price": 200
+    },
+    "fruit-citrus": {
+      "price": 250
+    },
+    "fruit-nut": {
+      "price": 350
+    },
+    "fruit-lantern": {
+      "price": 800
+    },
+    "trellis-white": {
+      "price": 100
+    },
+    "trellis-bamboo": {
+      "price": 150
+    },
+    "trellis-birch": {
+      "price": 250
+    },
+    "trellis-copper": {
+      "price": 300
+    },
+    "trellis-moonwood": {
+      "price": 900
+    },
+    "orchard-blossom": {
+      "price": 200
+    },
+    "orchard-harvest": {
+      "price": 250
+    },
+    "orchard-firefly": {
+      "price": 400
+    },
+    "orchard-frost": {
+      "price": 600
+    }
+  },
+  "awards": {},
+  "events": {
+    "game": {
+      "who": {
+        "type": "enum",
+        "values": [
+          "nodkin",
+          "pipwick",
+          "mumble",
+          "bristlenub",
+          "thumpkin",
+          "hazelnip",
+          "brockle",
+          "russetail",
+          "hoolow"
+        ]
+      },
+      "twist": {
+        "type": "enum",
+        "values": [
+          "classic",
+          "cones",
+          "pull",
+          "wild",
+          "wide",
+          "mix"
+        ]
+      },
+      "result": {
+        "type": "enum",
+        "values": [
+          "won",
+          "lost",
+          "shared"
+        ]
+      },
+      "moves": {
+        "type": "integer",
+        "min": 0,
+        "max": 200
+      }
+    },
+    "run": {
+      "length": {
+        "type": "integer",
+        "min": 0,
+        "max": 9999
+      }
+    },
+    "puzzle": {
+      "kind": {
+        "type": "enum",
+        "values": [
+          "win",
+          "save"
+        ]
+      },
+      "number": {
+        "type": "integer",
+        "min": 1,
+        "max": 1000000
+      },
+      "tries": {
+        "type": "integer",
+        "min": 1,
+        "max": 99
+      }
+    },
+    "daily": {
+      "tries": {
+        "type": "integer",
+        "min": 1,
+        "max": 99
+      },
+      "streak": {
+        "type": "integer",
+        "min": 1,
+        "max": 9999
+      }
+    },
+    "offer": {
+      "reason": {
+        "type": "enum",
+        "values": [
+          "chest",
+          "revive"
+        ]
+      },
+      "outcome": {
+        "type": "enum",
+        "values": [
+          "correct",
+          "incorrect",
+          "declined",
+          "unavailable"
+        ]
+      }
+    }
+  },
+  "stress": true,
+  "media": {
+    "image": "media/card.webp"
+  },
+  "burn": "standard"
+}

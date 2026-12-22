@@ -201,3 +201,37 @@ test("invalid, missing, failed and rate-limited requests are never public-cachea
     await limited.close();
   }
 });
+
+test("Pathways investigations reach the public lesson without teacher solutions", async () => {
+  const server = app();
+  try {
+    const first = await server.inject({
+      url: "/api/v1/problem-lessons/compare-representations",
+    });
+    assert.equal(first.statusCode, 200);
+    const { investigations, lesson } = first.json();
+    assert.ok(investigations.length >= 2);
+    assert.equal(
+      investigations[0].title,
+      "What happened between measurements?",
+    );
+    assert.match(investigations[0].prompt, /tank/);
+    for (const item of investigations) {
+      assert.deepEqual(Object.keys(item).sort(), [
+        "checks",
+        "course",
+        "prompt",
+        "title",
+      ]);
+      assert.ok(item.checks.length);
+    }
+    assert.equal(lesson.investigations, undefined);
+    const early = await server.inject({
+      url: "/api/v1/problem-lessons/count-objects",
+    });
+    assert.equal(early.statusCode, 200);
+    assert.equal(early.json().investigations, undefined);
+  } finally {
+    await server.close();
+  }
+});

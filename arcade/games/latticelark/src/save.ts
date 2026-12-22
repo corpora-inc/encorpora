@@ -14,7 +14,12 @@ export type Slot = "4" | "6" | "9" | "d4" | "d6" | "d9"
 export const SLOTS: readonly Slot[] = ["4", "6", "9", "d4", "d6", "d9"]
 
 /** A puzzle left open: what names it, and the board. */
-export type Open = { kind: Kind; turn: number; salt: number; date: string; at: number; game: GameData }
+export type Open = { kind: Kind; turn: number; salt: number; date: string; at: number; game: GameData; /** It was put aside once: its turn has passed. */ late?: boolean }
+/** What names one puzzle of the child's own walk. */
+export const openId = (o: Pick<Open, "kind" | "turn" | "salt">): string => `${o.kind.size}-${o.salt}-${o.turn}`
+/** Puzzles left half done for another kind wait here, the latest first. */
+export const ASIDE_MAX = 6
+export const GONE_MAX = 24
 
 export type Prefs = {
   size: Size
@@ -48,6 +53,9 @@ export type SaveData = {
   pics: string
   prefs: Prefs
   open: Partial<Record<Slot, Open>>
+  aside: Open[]
+  /** Puzzles that waited and were then won or given up: they do not come back from another device. */
+  gone: string[]
 }
 
 export const emptySave = (salt = 0): SaveData => ({
@@ -67,6 +75,8 @@ export const emptySave = (salt = 0): SaveData => ({
   pics: "flowers",
   prefs: { size: 4, tier: {}, pattern: {}, pics: true, tell: false, auto: false },
   open: {},
+  aside: [],
+  gone: [],
 })
 
 const obj = (v: unknown): Record<string, unknown> => (typeof v === "object" && v !== null && !Array.isArray(v) ? (v as Record<string, unknown>) : {})
@@ -83,7 +93,7 @@ function readOpen(v: unknown): Open | null {
   const kind = KINDS.find((x) => x.size === k["size"] && x.pattern === k["pattern"] && x.tier === k["tier"])
   const g = obj(o["game"])
   if (!kind || typeof g["v"] !== "string") return null
-  return { kind, turn: int(o["turn"]), salt: int(o["salt"], 0xffffffff), date: day(o["date"]), at: int(o["at"], 1e15), game: g as unknown as GameData }
+  return { kind, turn: int(o["turn"]), salt: int(o["salt"], 0xffffffff), date: day(o["date"]), at: int(o["at"], 1e15), game: g as unknown as GameData, ...(o["late"] === true ? { late: true } : {}) }
 }
 
 /** Whatever came back from the host, as a save. Anything unreadable is dropped, never thrown on. */
@@ -123,12 +133,14 @@ export function readSave(data: unknown): SaveData {
     const o = readOpen(open[slot])
     if (o && `${o.date ? "d" : ""}${o.kind.size}` === slot) save.open[slot] = o
   }
+  if (Array.isArray(d["aside"])) save.aside = d["aside"].map(readOpen).filter((o): o is Open => o !== null && !o.date).slice(0, ASIDE_MAX)
+  save.gone = words(d["gone"]).slice(-GONE_MAX)
   return save
 }
 
 /** Two saves of one child (another device saved first): the better of each, the choices of `mine`. */
 export function mergeSaves(mine: SaveData, theirs: SaveData): SaveData {
-  const out: SaveData = { ...mine, salt: theirs.salt || mine.salt, turn: {}, wins: {}, open: {} }
+  const out: SaveData = { ...mine, salt: theirs.salt || mine.salt, turn: {}, wins: {}, open: {}, aside: [], gone: [...new Set([...mine.gone, ...theirs.gone])].slice(-GONE_MAX) }
   for (const n of SIZES) out.turn[n] = Math.max(mine.turn[n] ?? 0, theirs.turn[n] ?? 0)
   for (const key of new Set([...Object.keys(mine.wins), ...Object.keys(theirs.wins)])) out.wins[key] = Math.max(mine.wins[key] ?? 0, theirs.wins[key] ?? 0)
   out.solo = Math.max(mine.solo, theirs.solo)
@@ -145,10 +157,17 @@ export function mergeSaves(mine: SaveData, theirs: SaveData): SaveData {
   out.seen = mine.seen | theirs.seen
   for (const slot of SLOTS) {
     // The later of the two, unless a newer puzzle has been started or it has since been won.
-    const list = [mine.open[slot], theirs.open[slot]].filter((o): o is Open => o !== undefined && (o.date ? o.date === out.daily.date || o.date > out.daily.date : o.turn === (out.turn[o.kind.size] ?? 0)))
+    const list = [mine.open[slot], theirs.open[slot]].filter((o): o is Open => o !== undefined && (o.date ? o.date === out.daily.date || o.date > out.daily.date : o.late ? !out.gone.includes(openId(o)) : o.turn === (out.turn[o.kind.size] ?? 0)))
     const latest = list.sort((x, y) => y.at - x.at)[0]
     if (latest && !(latest.date && latest.date === out.daily.date && out.daily.done & (1 << SIZES.indexOf(latest.kind.size)))) out.open[slot] = latest
   }
+  const here = new Set(Object.values(out.open).map(openId))
+  for (const o of [...mine.aside, ...theirs.aside].sort((x, y) => y.at - x.at)) {
+    if (here.has(openId(o)) || out.gone.includes(openId(o))) continue
+    here.add(openId(o))
+    out.aside.push(o)
+  }
+  out.aside.length = Math.min(out.aside.length, ASIDE_MAX)
   return out
 }
 

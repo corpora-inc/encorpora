@@ -6,8 +6,9 @@ import {
   shuffle,
   type Random,
 } from "./distribution-practice";
+import { niceStep } from "./quadratic-scenes";
 import { f, graph, table } from "./scene/author";
-import { fromRoots, polynomialWindow } from "./polynomial-scenes";
+import { fromRoots, polynomialWindow, zerosGraph } from "./polynomial-scenes";
 
 const choice = {
   version: 1 as const,
@@ -98,6 +99,7 @@ type Spec = {
   explanation: string[];
   correct: string;
   wrong: Wrong[];
+  walkthrough?: GeneratedProblem["walkthrough"];
   figure?: Parameters<typeof assemble>[3]["figure"];
 };
 /** Exactly one correct label and three distinct wrong labels, each with feedback. */
@@ -120,6 +122,7 @@ function finish(
     hint: spec.hint,
     explanation: spec.explanation,
     ...(spec.figure ? { figure: spec.figure } : {}),
+    ...(spec.walkthrough ? { walkthrough: spec.walkthrough } : {}),
     choices: [
       { label: spec.correct, correct: true },
       ...wrong.slice(0, 3).map((w) => ({ ...w })),
@@ -214,6 +217,43 @@ export function polynomialBehaviorCase(seed: string) {
   const a = r(1, 3) * sign(r);
   const degree = mult.reduce((s, m) => s + m, 0);
   const poly = `P(x)=${lead(a)}${roots.map((z, i) => factor(z, mult[i]!)).join("")}`;
+  // The graph of one polynomial need not attain the theoretical maximum
+  // number of turns. Only draw it when the question concerns this curve.
+  const graphOfFactors = () => {
+    const factors = roots.flatMap((z, i) => Array<number>(mult[i]!).fill(z));
+    // A graph is useful only if the signs between consecutive zeros can
+    // be distinguished. At the midpoint require enough height for the
+    // curve to separate from the axis on the narrowest drawing.
+    const valueAt = (x: number) =>
+      factors.reduce((y, root) => y * (x - root), a);
+    if (degree <= 6) {
+      const window = polynomialWindow(fromRoots(a, factors), roots);
+      const legible = roots
+        .slice(1)
+        .every(
+          (root, i) =>
+            Math.abs(valueAt((root + roots[i]!) / 2)) >= window.y[1] / 10,
+        );
+      if (legible) return zerosGraph(a, factors);
+    }
+    // For a shallow turn or a degree beyond the curve renderer's range,
+    // tabulate the actual signs on either side of each integer root.
+    const side = (x: number) => (valueAt(x) > 0 ? "+" : "−");
+    return table({
+      corner: "Zero",
+      columns: ["Left", "Right", "Graph"],
+      rows: roots.map((root) => {
+        const left = side(root - 0.5);
+        const right = side(root + 0.5);
+        return {
+          label: String(root),
+          cells: [left, right, left === right ? "Touches" : "Crosses"],
+        };
+      }),
+    }).scene({
+      title: "Sign of the polynomial just left and right of each zero",
+    });
+  };
   const degreeHint = `Add the exponents of the factors in $${poly}$ to find the degree, and note the sign of the leading coefficient $${a}$.`;
   const flipSign: Wrong = {
     label: endText(degree, -a),
@@ -235,6 +275,7 @@ export function polynomialBehaviorCase(seed: string) {
       variant,
       degree,
       problem: finish(meta, seed, r, {
+        walkthrough: graphOfFactors(),
         prompt: `Let $${poly}$. Which description of the end behavior of the graph is correct?`,
         hint: degreeHint,
         explanation: [
@@ -318,10 +359,28 @@ export function polynomialBehaviorCase(seed: string) {
       variant,
       degree: d,
       problem: finish(meta, seed, r, {
+        walkthrough: table({
+          corner: "End",
+          columns: ["Power", "Term", "Graph"],
+          rows: [-1, 1].map((side) => {
+            const power = side ** d;
+            const rising = c * power > 0;
+            return {
+              label: side < 0 ? "Left" : "Right",
+              cells: [
+                power > 0 ? "+" : "−",
+                rising ? "+" : "−",
+                rising ? "Up" : "Down",
+              ],
+            };
+          }),
+        }).scene({
+          title: "Signs of the highest power and the leading term at each end",
+        }),
         prompt: `Let $P(x)=${termsText(terms)}$. Which description of the end behavior of the graph is correct?`,
         hint: `Find the term of $P(x)=${termsText(terms)}$ with the highest exponent; only that term controls the ends.`,
         explanation: [
-          `The highest exponent is ${d}, so the leading term is $${c}x^{${d}}$, whatever order the terms are written in.`,
+          `The highest exponent is ${d}, so the leading term is $${lead(c)}x^{${d}}$, whatever order the terms are written in.`,
           `The degree, the highest power, is ${d}, which is ${d % 2 === 0 ? "even" : "odd"}. The coefficient $${c}$ is ${c > 0 ? "positive" : "negative"}.`,
           ...endRules(d, c),
           `So the graph ${lowerFirst(endText(d, c))}.`,
@@ -367,6 +426,7 @@ export function polynomialBehaviorCase(seed: string) {
     variant,
     degree,
     problem: finish(meta, seed, r, {
+      walkthrough: graphOfFactors(),
       prompt: `Let $${poly}$. Choose the description that matches the graph's end behavior and its behavior at each zero.`,
       hint: `For each factor in $${poly}$, look at its exponent: an odd exponent and an even exponent act differently at the zero. Then add the exponents and check the sign of $${a}$ for the ends.`,
       explanation: [
@@ -415,6 +475,35 @@ type Rational = {
   den: number[];
   hole?: number;
 };
+// Retain the common factor. Dropping it would incorrectly fill the hole.
+// The reduced expression determines the height of its open circle.
+function rationalGraph({ a, b, num, den, hole }: Rational) {
+  const common = hole === undefined ? [] : [hole];
+  const valueAt = (roots: number[], x: number) =>
+    roots.reduce((value, root) => value * (x - root), 1);
+  // A narrow branch can lie entirely outside a fixed-height window.
+  // Include the midpoint of each branch as well as the removable hole.
+  const bounds = [-6, ...[...den].sort((l, r) => l - r), 6];
+  const samples = bounds.slice(1).map((x, i) => (x + bounds[i]!) / 2);
+  if (hole !== undefined) samples.push(hole);
+  const heights = samples.map((x) =>
+    Math.abs((a * valueAt(num, x)) / (b * valueAt(den, x))),
+  );
+  const step = niceStep(2 * Math.max(6, 1.25 * Math.max(...heights)), 10);
+  const top = 5 * step;
+  return graph({ x: [-6, 6], y: [-top, top], grid: [1, step], tick: [1, step] })
+    .curve(
+      f.rational(
+        fromRoots(a, [...num, ...common]),
+        fromRoots(b, [...den, ...common]),
+      ),
+      {
+        features: ["holes", "asymptotes", "zeros"],
+      },
+    )
+    .scene({ title: "The rational function and its excluded inputs" });
+}
+
 function rationalText(f: Rational) {
   const holeFactor = f.hole === undefined ? [] : [factor(f.hole)];
   const part = (c: number, roots: number[]) => {
@@ -441,7 +530,7 @@ export function rationalFunctionCase(seed: string) {
   const result = (f: Rational, spec: Spec) => ({
     variant,
     f,
-    problem: finish(meta, seed, r, spec),
+    problem: finish(meta, seed, r, { ...spec, walkthrough: rationalGraph(f) }),
   });
 
   if (variant === 2) {

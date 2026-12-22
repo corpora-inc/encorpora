@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useState, type CSSProperties, type ReactNode } from "react";
 import type { ProgressRecord } from "../../schools/teacher-contracts";
 import { gradeName } from "../../learning/level-check";
-import { strandNames } from "../BirthYearPrompt";
+import { strandNames } from "../lib/curriculum-names";
 import { bands, bandLabel, type MapSkill } from "../features/pathways/model";
 import { skillCatalogOptions } from "../lib/learning-view";
 import { Sheet } from "../ui/Sheet";

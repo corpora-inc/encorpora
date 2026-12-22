@@ -1,0 +1,88 @@
+{
+ "games": 200,
+ "steps": [
+  {
+   "up": "pipwick",
+   "down": "nodkin",
+   "win": 80,
+   "loss": 20
+  },
+  {
+   "up": "mumble",
+   "down": "pipwick",
+   "win": 67,
+   "loss": 33
+  },
+  {
+   "up": "bristlenub",
+   "down": "mumble",
+   "win": 69,
+   "loss": 30
+  },
+  {
+   "up": "thumpkin",
+   "down": "bristlenub",
+   "win": 73,
+   "loss": 19
+  },
+  {
+   "up": "hazelnip",
+   "down": "thumpkin",
+   "win": 58,
+   "loss": 29
+  },
+  {
+   "up": "brockle",
+   "down": "hazelnip",
+   "win": 72,
+   "loss": 16
+  },
+  {
+   "up": "russetail",
+   "down": "brockle",
+   "win": 77,
+   "loss": 19
+  },
+  {
+   "up": "hoolow",
+   "down": "russetail",
+   "win": 100,
+   "loss": 0
+  }
+ ],
+ "children": {
+  "careless": [
+   74,
+   35,
+   27,
+   8,
+   1,
+   1,
+   0,
+   0,
+   0
+  ],
+  "middle": [
+   99,
+   91,
+   88,
+   64,
+   31,
+   16,
+   20,
+   9,
+   3
+  ],
+  "careful": [
+   100,
+   98,
+   95,
+   85,
+   62,
+   49,
+   14,
+   10,
+   0
+  ]
+ }
+}

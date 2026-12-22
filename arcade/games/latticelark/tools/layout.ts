@@ -247,6 +247,17 @@ async function main(): Promise<void> {
       for (const size of SIZES) {
         await frameAt(size)
         const problems = await game().evaluate(measure, { minTarget: MIN_TARGET, inset: size.inset })
+        // The card after a puzzle never lies on the board it is about.
+        const card = await game().evaluate(() => {
+          const r = document.querySelector(".card.won, .end-card")?.getBoundingClientRect()
+          return r ? { x: r.left, y: r.top, right: r.right, bottom: r.bottom } : null
+        })
+        if (card) {
+          const b = await test$<Board>("board()")
+          const side = b.cell * b.n
+          const over = Math.min(Math.min(card.right, b.x + side) - Math.max(card.x, b.x), Math.min(card.bottom, b.y + side) - Math.max(card.y, b.y))
+          if (over > 1) problems.push(`card     covers ${over.toFixed(0)} px of the board`)
+        }
         await page.screenshot({ path: join(SHOTS, `${screen.replace(/[^a-z0-9]+/g, "-")}-${size.w}x${size.h}.png`) })
         report(`${screen.padEnd(20)} ${`${size.w}x${size.h}`.padEnd(9)}`, problems)
       }
@@ -338,6 +349,20 @@ async function main(): Promise<void> {
     await sweep("play 6x6 patches")
     await test$('start(9, "panes", 4)')
     await sweep("play 9x9 windows")
+    // Whatever the bird says stays inside its bubble.
+    for (const size of SIZES) {
+      await frameAt(size)
+      const out = await game().evaluate(() => {
+        const t = (globalThis as unknown as { latticelarkTest: { lines(): string[]; say(text: string): void } }).latticelarkTest
+        return t.lines().filter((line) => {
+          t.say(line)
+          const box = (document.querySelector(".bubble") as HTMLElement).clientHeight
+          return (document.querySelector(".bubble .words") as HTMLElement).offsetHeight > box
+        })
+      })
+      report(`${"every line said".padEnd(20)} ${`${size.w}x${size.h}`.padEnd(9)}`, out.map((l) => `bubble   "${l}" is taller than its bubble`))
+    }
+    await frameAt(first)
     // The longest hint: a step that rules numbers out, in both its stages.
     await test$('start(9, "plain", 4)')
     for (let i = 0; i < 200; i++) {
@@ -373,9 +398,12 @@ async function main(): Promise<void> {
     await sweep("won, egg")
     for (const outcome of ["declined", "correct"] as const) {
       await host$(`set({ next: "${outcome}" })`)
+      if (outcome === "declined") await game().evaluate(() => document.querySelector(".card.won")?.setAttribute("data-same", ""))
       await click(".card .offer")
       if (outcome === "declined") {
+        await page.waitForTimeout(500)
         await see(".card .offer")
+        if (!(await game().evaluate(() => document.querySelector(".card.won")?.hasAttribute("data-same")))) failures.push("declined: the card was built again")
         await sweep("won, declined")
         continue
       }

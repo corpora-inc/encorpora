@@ -139,3 +139,27 @@ test("a plant for every kind of puzzle, each with its own name, growing in four 
   for (const k of KINDS) assert.ok(PLANTS.some((p) => p.key === kindKey(k)))
   assert.deepEqual([0, 1, 3, 4, 11, 12, 29, 30].map(stageOf), [0, 1, 1, 2, 2, 3, 3, 4])
 })
+
+test("a puzzle left half done waits, survives a reload, and once won does not come back", () => {
+  const s = emptySave(7)
+  s.turn[9] = 2
+  s.aside = [{ ...openOf(large, 1, 30), late: true }, { ...openOf(small, 0, 20), late: true }]
+  const back = readSave(copy(s))
+  assert.deepEqual(back, s)
+  assert.equal(mergeSaves(emptySave(1), back).aside.length, 2, "a reload keeps both")
+  // Taken up again: its turn has passed, and it is still open after a reload.
+  back.open["9"] = back.aside.shift() as Open
+  assert.equal(mergeSaves(emptySave(1), readSave(copy(back))).open["9"]?.turn, 1)
+  assert.equal(mergeSaves(back, s).aside.length, 1, "open here, waiting there: once, not twice")
+  // Won on this device; the other still has it waiting.
+  delete back.open["9"]
+  back.gone = ["9-7-1"]
+  assert.deepEqual(mergeSaves(back, s).aside.map((o) => o.kind.size), [4])
+  // Many are cut to the latest, and never too large for the host.
+  const many = emptySave(7)
+  many.aside = Array.from({ length: 30 }, (_, i) => ({ ...openOf(large, i, i), late: true }))
+  const merged = mergeSaves(many, emptySave(1))
+  assert.equal(merged.aside.length, 6)
+  assert.equal(merged.aside[0]?.turn, 29)
+  assert.ok(JSON.stringify(merged).length < 16_000)
+})

@@ -10,10 +10,6 @@ const Replay = lazy(() =>
   import("./WorkReplay").then((module) => ({ default: module.WorkReplay })),
 );
 
-/** A `?skill=` from the address bar, or nothing. */
-export const workSkill = (raw: unknown) =>
-  typeof raw === "string" && /^[\w.:-]{1,100}$/.test(raw) ? raw : undefined;
-
 export function WorkReplaySlot(props: Parameters<typeof Replay>[0]) {
   return (
     <Suspense

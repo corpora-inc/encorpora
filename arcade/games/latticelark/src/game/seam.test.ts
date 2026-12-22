@@ -240,6 +240,23 @@ test("an open puzzle is kept, a won one is cleared, and the next of its size is 
   assert.equal(seam.save.open["9"], undefined)
 })
 
+test("a half-done puzzle put aside is taken up again, and won without moving the walk on", async () => {
+  const { seam, of } = await ready()
+  seam.keep("9", { kind: large, turn: 0, salt: 7, date: "" }, playOf(large))
+  seam.setAside("9")
+  assert.equal(seam.turn(9), 1)
+  await seam.settled()
+  assert.equal(lastStored(of)?.aside.length, 1)
+  const waits = seam.waiting(large)
+  assert.ok(waits)
+  seam.takeUp(waits)
+  assert.equal(seam.save.aside.length, 0)
+  seam.keep("9", { kind: large, turn: 0, salt: 7, date: "" }, playOf(large))
+  win(seam, large)
+  assert.equal(seam.turn(9), 1, "the next puzzle was never seen: it is not skipped")
+  assert.deepEqual(seam.save.gone, ["9-7-0"])
+})
+
 // ─── Rounds ──────────────────────────────────────────────────────────────────
 
 test("a puzzle is one round: begun once, ended with its squares, reported", async () => {

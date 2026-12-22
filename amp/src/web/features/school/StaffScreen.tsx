@@ -24,7 +24,8 @@ import {
   staffOptions,
 } from "./api";
 import { OrgFrame } from "./OrgFrame";
-import { CopyButton, FormNote, PageHead, roleNames } from "./parts";
+import { CopyButton } from "../../ui/CopyButton";
+import { FormNote, PageHead, roleNames } from "./parts";
 import styles from "./School.module.css";
 import { compareClassNames } from "./sort";
 import { Form } from "../../ui/Form";

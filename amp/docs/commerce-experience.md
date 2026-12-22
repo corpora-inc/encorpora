@@ -2,17 +2,14 @@
 
 AMP sells a learning relationship: a parent can see what one learner can practice, what the learner has mastered, what access costs, and what happens when access ends. Payment screens belong in the parent area. Practice must not interrupt a child with prices, billing failures, marketplace applications or requests to ask a parent to pay.
 
-This document defines the intended experience and its release acceptance. The repository includes an optional annual Stripe server adapter, a channel-independent commerce ledger and a research inventory of funding programs. It does not establish approved ESA vendor/SKU listings, a completed parent purchase UI, native store billing or a public-launch-ready family lifecycle.
+This document holds the rules for the purchase experience. The screens are in [the web architecture](architecture/web-app.md#pay-an-overlay-over-the-screen-it-opens-from); card payments are in [Stripe](stripe.md) and education funds in [funded purchases](funded-purchases.md).
 
 ## Choosing access
 
-A parent sees the released curriculum coverage, included printable materials, supported devices and annual term before a price. “K–12” must not imply unavailable topics. Coverage links show what is available, what has been reviewed, and what is outside the offering. Do not promise a perfect SAT score or guaranteed mastery.
-
-The offer identifies one learner, one annual license, the actual price and currency, applicable tax treatment, whether it renews, the renewal date or date calculation, and the cancellation/refund policy. “Annual” is a term, not a disguised monthly installment. If a monthly equivalent is shown, the actual annual charge is at least as prominent. Download retention rights must be decided and displayed; entitlement expiry and permission to retain an already downloaded book are separate questions.
-
-A learner with current access gets an “Access through [date]” summary and a parent billing-management action. Do not offer a second overlapping license as the default. Multiple learners get separate explicit rows with names, terms, and prices; the parent never discovers an extra learner charge at the payment provider. The implemented Stripe adapter purchases one learner at a time; a family cart requires a separately tested fulfillment policy.
-
-The choice between card payment and education funding must not imply that every family qualifies for funding. Education funding starts with a state/program selector, the program's actual operating status, and whether Corpora's vendor, SKU and payment route are approved. Unapproved channels show a preparation checklist and support contact, not a funded checkout button. A platform logo is not approval evidence.
+- The offer names one learner, the plan (annual or monthly), the actual price and currency, tax, renewal and the refund policy. A monthly equivalent never outshines the annual charge.
+- A learner with current access sees when it ends and a way to manage billing, never an offer to buy an overlapping license.
+- A parent never discovers a charge for another learner at the payment provider.
+- An education-fund route appears only for an enabled offer. Eligibility is never implied, and a platform's logo is not evidence of approval.
 
 ## Asking
 
@@ -47,8 +44,6 @@ Account recovery must restore the same parent, learners and subscriptions. An em
 6. **Delayed confirmation:** Preserve the account and learner. Explain that payment confirmation can be delayed and provide a safe reference, support contact and “Check again.” Do not invite the parent to pay a second time.
 7. **Expired checkout:** Explain that the payment session expired before completion and offer a new session. The server must confirm expiry and close the old reservation before creating another purchase.
 8. **Uncertain creation:** If an external request may have succeeded but cannot be safely retried, present a support/reconciliation state. The adapter stops automatic creation after the idempotency safety window; uncertainty must not turn into a duplicate charge.
-
-The server adapter provides Checkout, portal and durable payment reconciliation. The parent UI, receipt presentation, status polling and replacement-subscription recovery described here require implementation and browser acceptance before release.
 
 ## Education funding states
 
@@ -89,9 +84,7 @@ Record which case applied with the refund. Parents read the rule in the guarante
 
 ## Native purchases
 
-An iOS or Android purchase must use the applicable store purchase route when required, with server verification, durable transaction identity, renewal/refund notifications, restoration, and account linking. Display store-managed subscriptions and the correct store management action. A browser subscription must not masquerade as a restored store purchase. Do not create a second subscription because a parent changed devices or platforms.
-
-The native shell does not implement store purchases or a complete native authentication flow. Native purchase buttons, restore controls and subscription marketing must remain unavailable until those flows pass real sandbox acceptance on supported devices. Store review, signing, products and release account setup are separate operational requirements.
+The native preview sells nothing: no store purchase, restore control or subscription marketing.
 
 ## Error recovery and support
 
@@ -100,20 +93,3 @@ Every recoverable screen retains learner and purchase context, explains the next
 Keyboard focus stays on the changed status or next action after a transition. Status text is announced once to assistive technology. Buttons have visible focus, adequate target sizes and readable contrast; status must not depend on color. Screens work at 200% text scaling and in a narrow phone viewport. Payment forms belong in the parent flow and must not displace an active learner's problem or answer dock.
 
 Support can locate a purchase with an opaque reference and authenticated parent context. A support reply states what was verified, what action was taken, and when to check again. The operator interface needs event age, retry status, source order, learner binding, grant dates and refund state; it must not require unrestricted access to payment or learner records. Alerts cover delayed fulfillment and failed reconciliation, not merely server uptime.
-
-## Release acceptance
-
-A release candidate must demonstrate all applicable journeys with test merchant/store/program credentials and synthetic families:
-
-- Two clicks, a timed-out request, refresh, second device and duplicate webhook each result in one intended purchase and one grant per paid invoice.
-- Returning before the webhook shows processing; returning after it shows confirmed access; closing the browser does not lose fulfillment.
-- A current learner license prevents accidental overlapping checkout. Sibling selection cannot grant the wrong learner or reveal another family's data.
-- Missing or withdrawn consent blocks a new purchase; withdrawal does not block cancellation or confirmed refund reconciliation. The concurrent withdrawal/purchase case is tested at the transaction boundary.
-- Paid renewal grants exactly the verified next term. Failed renewal does not remove the current paid term. Cancellation shows the retained access date and prevents unintended renewal.
-- Full refund before payment delivery never grants temporary access. Refund after activation revokes exactly that invoice. Pending and partial refunds follow the displayed policy.
-- Each supported ESA program demonstrates its own approval, delivery, payment and refund sequence against the actual approved SKU and contract. Unsupported routes cannot be selected as if available.
-- Screens remain understandable with keyboard-only navigation, screen reader status announcements, reduced motion, large text and supported phone dimensions. Purchase confirmation does not become an unsolicited learner celebration.
-- Support recovers an uncertain purchase without a duplicate charge, and operations can detect a stalled worker before parents discover missing access.
-- Native purchase release includes device sandbox purchase, restore, renewal, refund, cancellation, account recovery and cross-device entitlement tests. Passing web tests does not satisfy native acceptance.
-
-Each supported route requires recorded acceptance evidence and an operational owner. A passing ledger test, approved product application, successful hosted checkout, or attractive screenshot alone is not completion of the family experience.

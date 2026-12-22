@@ -32,7 +32,7 @@ export type PlayLayout = {
 
 export const MIN = 44
 /** The largest a square is worth making. */
-const MAX_CELL: Readonly<Record<Size, number>> = { 4: 132, 6: 108, 9: 84 }
+const MAX_CELL: Readonly<Record<Size, number>> = { 4: 168, 6: 122, 9: 90 }
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v))
 const rect = (x: number, y: number, w: number, h: number): Rect => ({ x, y, w, h })
 /** The frame round the squares. */
@@ -239,7 +239,7 @@ export function homeLayout(w: number, h: number, inset: Insets, n: Size): HomeLa
   const gap = clamp(H * 0.014, 5, 20)
   const colW = Math.min(W - pad * 2, 560)
   const x = X + (W - colW) / 2
-  const perch = clamp(H * 0.075, 30, 90)
+  const perch = clamp(H * 0.09, 50, 104)
   const room = H - logoH - tilesH - playH - sizesH - gap * 5 - perch - pad
   const size = Math.min(W * 0.84, room - 2 * edge, 560)
   const slack = Math.max(0, room - size - 2 * edge)
@@ -252,5 +252,5 @@ export function homeLayout(w: number, h: number, inset: Insets, n: Size): HomeLa
   y += playH + gap
   const sizes = rect(x, y, colW, sizesH)
   y += sizesH + gap
-  return { wide: false, logo, board, lark: { x: board.x + size * 0.74, y: board.y - edge + 1, s: perch * 1.55 }, play, sizes, tiles: rect(x, y, colW, tilesH), badge: rect(0, 0, 0, 0) }
+  return { wide: false, logo, board, lark: { x: board.x + size * 0.74, y: board.y - edge + 1, s: perch * 1.22 }, play, sizes, tiles: rect(x, y, colW, tilesH), badge: rect(0, 0, 0, 0) }
 }

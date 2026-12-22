@@ -252,6 +252,9 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
     const words = h("span", { class: "words" }, ...parts.map((p) => (/^\{\d\}$/.test(p) ? token(Number(p[1])) : p)))
     el.bubble.replaceChildren(words, ...(dots ? [h("span", { class: "dots", attrs: { "aria-hidden": "true" } }, ...[1, 2, 3].map((i) => h("i", { class: i <= dots ? "on" : "" })))] : []))
     el.bubble.setAttribute("aria-label", text.replace(/\{(\d)\}/g, (_, d: string) => nameOf(Number(d))))
+    // On a small frame a long line takes smaller letters rather than leave its bubble.
+    el.bubble.classList.remove("small")
+    if (words.offsetHeight > el.bubble.clientHeight - 4) el.bubble.classList.add("small")
     el.bubble.classList.add("on")
     bubbleFor = seconds
     sinceLine = 0
@@ -269,6 +272,10 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
 
   const setScreen = (next: Screen, ...children: (HTMLElement | null)[]) => {
     screen = next
+    closeSheet()
+    const menu = next === "choose" || next === "today" || next === "garden" || next === "nest"
+    if (menu && stage.boardShown) stage.fx.clear()
+    stage.boardShown = !menu
     screenEl.hidden = false
     screenEl.className = `screen ${next}`
     screenEl.replaceChildren(...children.filter((c): c is HTMLElement => c !== null))
@@ -284,6 +291,7 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
   const begin = (c: Omit<Current, "filledBefore" | "song">, back: boolean) => {
     if (arcade.over) return
     closeSheet()
+    if (current) seam.endRound(Math.max(0, current.play.filled - current.filledBefore))
     seam.endRound(0)
     sound.hush()
     current = { ...c, filledBefore: c.play.filled, song: makeSong(hashSeed(c.puzzle.givens.join("")), c.play.shape.units.length) }
@@ -297,6 +305,7 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
     hideBubble()
     stage.pics = picsFor(c.play.shape.n)
     stage.birdShown = true
+    stage.boardShown = true
     stage.tell = seam.save.prefs.tell
     stage.setPlay(c.play)
     if (seam.save.prefs.auto && !back) c.play.fillNotes()
@@ -320,12 +329,31 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
     seam.keep(current.slot, { kind: current.puzzle.kind, turn: current.turn, salt: current.salt, date: current.date }, current.play)
   }
 
-  const fresh = (kind: Kind) => {
+  /** A square filled or a note made: worth keeping when another puzzle is chosen. */
+  const begun = (o: Open): boolean => {
+    const p = deal(o.kind, o.turn, o.salt)
+    const play = new Play(p.shape, p.givens, p.solution)
+    const empty = play.filled
+    return play.restore(o.game) && (play.filled > empty || (!seam.save.prefs.auto && play.note.some((n) => n !== 0)))
+  }
+  /** A puzzle of this kind: the one that waits, half done, or (`another`) always a new one. Nothing begun is lost. */
+  const fresh = (kind: Kind, another = false) => {
     const slot = String(kind.size) as Slot
-    if (seam.save.open[slot]) seam.drop(slot)
+    const now = seam.save.open[slot]
+    if (now) {
+      if (!another && kindKey(now.kind) === kindKey(kind) && carryOn(slot)) return
+      if (begun(now)) seam.setAside(slot)
+      else seam.drop(slot)
+    }
+    const kept = another ? undefined : seam.waiting(kind)
     seam.save.prefs.size = kind.size
     seam.save.prefs.pattern[kind.size] = kind.pattern
     seam.save.prefs.tier[kind.size] = kind.tier
+    if (kept) {
+      seam.takeUp(kept)
+      if (carryOn(slot)) return
+      seam.drop(slot)
+    }
     const turn = seam.turn(kind.size)
     const salt = seam.save.salt
     const puzzle = deal(kind, turn, salt)
@@ -669,6 +697,10 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
   // ─── Choose ────────────────────────────────────────────────────────────────
 
   let choice: Kind = { size: 4, pattern: "plain", tier: 1 }
+  const halfDone = (k: Kind): boolean => {
+    const o = openAt(k.size)
+    return (o !== undefined && kindKey(o.kind) === kindKey(k)) || seam.waiting(k) !== undefined
+  }
   function showChoose(keepChoice = false): void {
     hideHud()
     stage.birdShown = false
@@ -701,11 +733,10 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
       )
     })
     const tiers = tiersOf(size, choice.pattern).map((t) =>
-      h("button", { class: `option tier${choice.tier === t ? " on" : ""}`, label: `${STRENGTH[t]}, strength ${t}`, attrs: { "data-tier": String(t), "aria-pressed": String(choice.tier === t) }, on: () => change({ tier: t }, `[data-tier="${t}"]`) }, buds(t), h("span", { class: "option-name", text: STRENGTH[t] as string })),
+      h("button", { class: `option tier${choice.tier === t ? " on" : ""}`, label: `${STRENGTH[t]}, strength ${t}${halfDone({ ...choice, tier: t }) ? ", one open" : ""}`, attrs: { "data-tier": String(t), "aria-pressed": String(choice.tier === t) }, on: () => change({ tier: t }, `[data-tier="${t}"]`) }, buds(t), h("span", { class: "option-name", text: STRENGTH[t] as string }), halfDone({ ...choice, tier: t }) ? h("i", { class: "open-dot" }) : null),
     )
     const pics = seam.save.prefs.pics
-    const open = openAt(size)
-    const same = open && kindKey(open.kind) === kindKey(choice)
+    const same = halfDone(choice)
     setScreen(
       "choose",
       h("div", { class: "bar" }, h("div", { class: "seg", attrs: { role: "group", "aria-label": "Size" } }, ...SIZES.map((n) => h("button", { class: `seg-btn${n === size ? " on" : ""}`, text: sizeText(n), label: `${n} by ${n}`, attrs: { "data-size": String(n), "aria-pressed": String(n === size) }, on: () => change({ size: n }, `[data-size="${n}"]`) }))), close(() => showHome())),
@@ -733,7 +764,7 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
                 h("span", { class: `face-side${pics ? "" : " on"}` }, numeral(3)),
               )
             : null,
-          h("button", { class: "primary go", on: () => (same ? playSize(size) : fresh(choice)) }, ic("play"), h("span", { text: same ? "Continue" : "Play" })),
+          h("button", { class: "primary go", on: () => fresh(choice) }, ic("play"), h("span", { text: same ? "Continue" : "Play" })),
         ),
       ),
     )
@@ -816,14 +847,16 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
   const fitBeds = (grid: HTMLElement) => {
     const w = grid.clientWidth
     const hh = grid.clientHeight
-    let best = { cols: 5, side: 0 }
+    let best = { cols: 5, side: 0, worth: 0 }
     for (let cols = 4; cols <= 12; cols++) {
       const rows = Math.ceil(PLANTS.length / cols)
       const side = Math.min((w - 4 * (cols - 1)) / cols, (hh - 4 * (rows - 1)) / rows)
-      if (side > best.side) best = { cols, side }
+      // Whole rows look planted; a last row of two looks left over.
+      const worth = side * (PLANTS.length % cols === 0 ? 1.12 : 1)
+      if (worth > best.worth) best = { cols, side, worth }
     }
     grid.style.setProperty("--cols", String(best.cols))
-    grid.style.setProperty("--side", `${Math.floor(Math.min(best.side, 128))}px`)
+    grid.style.setProperty("--side", `${Math.floor(Math.min(best.side, 164))}px`)
   }
 
   function openPlant(p: Plant): void {
@@ -973,7 +1006,7 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
         ),
         chips.length > 0 ? h("div", { class: "chips" }, ...chips.map(([, i]) => h("span", { class: "chip-new", label: `New: ${i.name}` }, itemPic(i, 30, "chip-pic"), h("span", { text: i.name })))) : null,
         answer && answer.seeds > 0 ? h("div", { class: "chips" }, h("span", { class: "chip-new" }, ic("seed"), h("span", { text: `+${answer.seeds}` }))) : null,
-        seam.egg && seam.canAsk ? h("button", { class: "offer", on: () => void hatch() }, icon(40, (g, s) => paintEgg(g, s, 0, true), "egg-pic"), h("span", { text: "Hatch the egg" })) : null,
+        seam.egg ? h("button", { class: "offer", attrs: seam.canAsk ? {} : { hidden: "" }, on: () => void hatch() }, icon(40, (g, s) => paintEgg(g, s, 0, true), "egg-pic"), h("span", { text: "Hatch the egg" })) : null,
         h(
           "div",
           { class: "card-actions" },
@@ -987,14 +1020,23 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
     if (!again) for (let i = 0; i < 3; i++) stage.fx.petals(stage.board.x + stage.board.size * (0.2 + i * 0.3), stage.board.y + stage.board.size * 0.3, 4, 9, ["#ffc247", "#ff7f9b", "#ffffff"], i * 0.12)
   }
 
+  /** Only the egg comes and goes with the host's problems; the card itself stays as it is. */
+  const syncOffer = () => {
+    const offer = screenEl.querySelector<HTMLButtonElement>(".offer")
+    if (!offer || seam.busy) return
+    const away = !seam.canAsk
+    if (away && document.activeElement === offer) screenEl.querySelector<HTMLButtonElement>("button.primary")?.focus({ preventScroll: true })
+    offer.hidden = away
+  }
+
   let momentLeft = -1
   let momentThen: (() => void) | null = null
   async function hatch(): Promise<void> {
     const answer = await seam.hatch()
     if (arcade.over || !won) return
     if (!answer || answer.outcome === "declined" || answer.outcome === "unavailable") {
-      // Nothing happened: the card as it was, the egg on it while a problem can be asked.
-      showResult(true)
+      // Nothing happened: the card is not touched, the egg on it while a problem can be asked.
+      syncOffer()
       return
     }
     won.answer = answer
@@ -1028,10 +1070,11 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
 
   function showEnd(): void {
     const v = seam.visit
-    const row = (name: IconName, label: string, value: string) => h("div", { class: "end-row" }, ic(name), h("span", { class: "end-label", text: label }), h("strong", { text: value }))
-    const rows = [v.won > 0 ? row("flower", "Puzzles", format(v.won)) : null, v.seeds > 0 ? row("seed", "Seeds", `+${format(v.seeds)}`) : null, v.squares > 0 ? row("choose", "Squares filled", format(v.squares)) : null]
-    const kept = Object.keys(seam.save.open).length > 0 && arcade.saves.available
+    const row = (name: IconName, label: string, value: string) => h("div", { class: "end-row" }, h("strong", {}, ic(name), h("span", { text: value })), h("span", { class: "end-label", text: label }))
+    const rows = [v.won > 0 ? row("flower", "Puzzles", format(v.won)) : null, v.seeds > 0 ? row("seed", "Seeds", `+${format(v.seeds)}`) : null, v.squares > 0 ? row("choose", "Squares", format(v.squares)) : null]
+    const kept = Object.keys(seam.save.open).length + seam.save.aside.length > 0 && arcade.saves.available
     setScreen("end", h("div", { class: "card end-card" }, h("div", { class: "card-title", text: "Time’s up!" }), h("div", { class: "end-rows" }, ...rows), h("div", { class: "end-next", text: kept ? "Your place is kept for next time." : "The garden will be here." })))
+    arrange()
   }
 
   // ─── The sheet ─────────────────────────────────────────────────────────────
@@ -1104,7 +1147,7 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
             })
           : null,
         h("button", { class: "secondary", on: () => restart() }, ic("again"), h("span", { text: "Start again" })),
-        date ? null : h("button", { class: "secondary", on: () => fresh(puzzle.kind) }, ic("next"), h("span", { text: "Another one" })),
+        date ? null : h("button", { class: "secondary", on: () => fresh(puzzle.kind, true) }, ic("next"), h("span", { text: "Another one" })),
         h("button", { class: "secondary", on: () => leave(() => showHome()) }, ic("home"), h("span", { text: "Home" })),
       ),
       h("button", { class: "primary", on: () => closeSheet() }, ic("play"), h("span", { text: "Play on" })),
@@ -1347,21 +1390,29 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
     }
     const right = play.solution[guideGoal] as number
     // First the square, then its key.
+    // The hand stays inside the empty square it points at, and under the face of a key: it hides nothing that is needed.
     let to: { x: number; y: number }
+    const cell = stage.board.cell
+    const inCell = (c: number) => {
+      const m = stage.cellMiddle(c)
+      return { x: m.x, y: m.y - cell * 0.12 }
+    }
+    let k = Math.max(0.6, Math.min(1.5, (cell * 0.6) / 54))
     if (stage.chosen >= 0 && !play.val[stage.chosen]) {
       const key = layout?.keys[(play.solution[stage.chosen] as number) - 1]
       if (!key) return
-      to = { x: key.x + key.w / 2, y: key.y + key.h * 0.6 }
-    } else if (stage.hand === right || stage.hand === 0) to = stage.cellMiddle(guideGoal)
+      to = { x: key.x + key.w / 2, y: key.y + key.h * 0.8 }
+      k = Math.max(k, 0.8)
+    } else if (stage.hand === right || stage.hand === 0) to = inCell(guideGoal)
     else {
-      const cell = play.val.findIndex((v, c) => v === 0 && play.solution[c] === stage.hand)
-      if (cell < 0) return
-      to = stage.cellMiddle(cell)
+      const free = play.val.findIndex((v, c) => v === 0 && play.solution[c] === stage.hand)
+      if (free < 0) return
+      to = inCell(free)
     }
     guideT += dt
-    const tap = stage.calm ? 0 : Math.max(0, Math.sin(guideT * 3.4)) * 9
+    const tap = stage.calm ? 0 : Math.max(0, Math.sin(guideT * 3.4)) * 6 * k
     handEl.hidden = false
-    handEl.style.transform = `translate(${to.x - 10}px, ${to.y + 2 + tap}px)`
+    handEl.style.transform = `translate(${to.x - 21 * k}px, ${to.y - 3 * k + tap}px) scale(${k})`
   }
 
   // ─── The loop ──────────────────────────────────────────────────────────────
@@ -1402,11 +1453,6 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
     if (screen === "moment" && momentLeft > 0) {
       momentLeft -= dt
       if (momentLeft <= 0) momentThen?.()
-    }
-    if (screen === "choose" || screen === "today" || screen === "nest") {
-      // A menu covers the garden: nothing under it needs drawing.
-      lastFrameAt = 0
-      return
     }
     if (screen === "home") {
       demoIn -= dt
@@ -1495,7 +1541,7 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
     if (screen === "nest" || screen === "choose") again()
   })
   arcade.on("problems", () => {
-    if (screen === "result") showResult(true)
+    if (screen === "result") syncOffer()
   })
   arcade.on("warning", (seconds) => {
     if (seconds === 60 && screen === "play" && !hintNow) say("A minute left. I will keep your place.", 5)
@@ -1544,7 +1590,7 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
         if (grid) fitBeds(grid)
       }
     },
-    start: (size: Size, pattern: Pattern, tier: Tier) => fresh({ size, pattern, tier }),
+    start: (size: Size, pattern: Pattern, tier: Tier) => fresh({ size, pattern, tier }, true),
     today: (size: Size) => playToday(size),
     board: (): Probe => ({ x: stage.board.x, y: stage.board.y, cell: stage.board.cell, n: stage.board.n }),
     state: () => ({ screen, chosen: stage.chosen, hand: stage.hand, pencil, left: current?.play.left ?? -1, val: [...(current?.play.val ?? [])], note: [...(current?.play.note ?? [])], solution: [...(current?.play.solution ?? [])], givens: [...(current?.play.givens ?? [])], hint: hintStep, locked, egg: seam.egg, seeds: seam.save.seeds }),
@@ -1554,6 +1600,9 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
       if (!play) return
       for (let c = 0; c < play.shape.cells && play.left > leaving; c++) if (!play.val[c]) after(play.put(c, play.solution[c] as number))
     },
+    /** Everything the bird may say. */
+    lines: (): string[] => [...Object.values(LINES).flat(), ...Object.values(START).flat()].map((l) => l.replace("{d}", "{8}")),
+    say: (text: string) => say(text, 9),
     glass: () => {
       if (stage.press) stage.press.held = 1
     },

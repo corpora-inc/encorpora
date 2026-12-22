@@ -1,11 +1,13 @@
+import { eventRegions, payoffTable } from "./scene/chance-walkthroughs";
 import { withArticle } from "./agreement";
 import { createHash } from "node:crypto";
 import type { GeneratedProblem, TemplateMetadata } from "./contracts";
-import { chooseAxes, defineAxis } from "./variation/axes";
+import { chooseAxes, defineAxis, walkthroughSince } from "./variation/axes";
 
 type Random = (low: number, high: number) => number;
 type Rational = { n: number; d: number };
 type Case = {
+  walkthrough?: GeneratedProblem["walkthrough"];
   prompt: string;
   answer: Rational;
   explanation: string[];
@@ -518,6 +520,7 @@ function meanOfDistribution(r: Random): Case {
     const unweighted = q(distinctSum, distinct.length);
     const shownList = list(sections.map(String));
     return {
+      walkthrough: payoffTable(prizes, counts, 0),
       prompt: `A spinner has ${n} equal sections showing ${shownList}. Imagine ${n} spins, one landing in each section. What is the mean of those ${n} results? This mean is the mean of the probability distribution.`,
       answer,
       explanation: [
@@ -720,7 +723,8 @@ function unionDeviceCase(r: Random, task: string): Case {
   const has = (xs: (number | string)[]) =>
     `${xs.length === 1 ? "outcome" : "outcomes"} ${list(xs.map(String))}`;
   const verb = cube ? "shows" : "lands on";
-  const phrase = (e: Event) => e.text.slice(`the ${device.name} ${verb} `.length);
+  const phrase = (e: Event) =>
+    e.text.slice(`the ${device.name} ${verb} `.length);
   const explanation = [
     `Event $A$ has ${has(a)}, so $P(A) = ${qtex(pA)}$.`,
     `Event $B$ has ${has(b)}, so $P(B) = ${qtex(pB)}$.`,
@@ -762,6 +766,7 @@ function unionDeviceCase(r: Random, task: string): Case {
     prompt,
     answer,
     explanation,
+    walkthrough: eventRegions(m, a.length, b.length, overlap.length, "either"),
     hint: `There are ${m} equally likely outcomes. List the outcomes in $A$ and in $B$. Which are in both? Count those once.`,
     tags: [task, cube ? "cube" : "spinner", `sections-${m}`],
   };
@@ -844,6 +849,13 @@ function independentCase(r: Random, task = "standard"): Case {
     if (answerText(answer) !== answerText(q(favorable.length, pairs.length)))
       throw new Error("Pair enumeration disagrees");
     return {
+      walkthrough: eventRegions(
+        m * n,
+        countA * n,
+        countB * m,
+        countA * countB,
+        "either",
+      ),
       prompt: `${firstIntro}, and ${two === coin ? coin.intro : spinner.intro}. The two results are independent. Event $A$: ${A.text}. Event $B$: ${B.text}. What is the probability that $A$ or $B$ happens (or both)?`,
       answer,
       hint: `The ${one.name} has ${m} equally likely results and the ${two.name} has ${n}. Find each event's chance. Independence lets you multiply to find the overlap, which adding would count twice.`,
@@ -907,6 +919,14 @@ function independentCase(r: Random, task = "standard"): Case {
     answer,
     explanation,
     hint,
+    walkthrough: eventRegions(
+      m * n,
+      countA * n,
+      countB * m,
+      countA * countB,
+      question === 0 ? "both" : question === 1 ? "neither" : "either",
+      ["First event", "Second event"],
+    ),
     tags: [
       ["both", "neither", "at-least-one"][question]!,
       ["cube-spinner", "cube-coin", "spinner-coin"][pair]!,
@@ -977,6 +997,7 @@ function expectedCase(r: Random, task = "standard"): Case {
     prompt,
     answer,
     explanation,
+    walkthrough: payoffTable(all, allCounts, cost),
     hint: `Each of the ${n} equal sections has probability 1/${n}. Multiply each payoff by its probability and add${net ? `, then subtract the cost of ${amount(cost)} once` : ""}.`,
     tags: [
       net ? "net" : "payout",
@@ -1051,6 +1072,10 @@ export function combinatoricsPrintCase(
             : labels[id]!,
       },
     },
+    // The version 1 workbook stores the case without a solved scene.
+    ...(c.walkthrough && walkthroughSince(2)
+      ? { walkthrough: c.walkthrough }
+      : {}),
     answer: answerText(c.answer),
     explanation: [...(OPENERS[id] ?? []), ...c.explanation],
     hint: c.hint,

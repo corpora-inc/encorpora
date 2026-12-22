@@ -1,7 +1,6 @@
 import styles from "./Try.module.css";
 
-/** What an offer holds, one checked line each: the visit's result and the
- * sign-up after it say it the same way. */
+/** What an offer holds, one checked line each (the visit's result). */
 export function Checklist({ items }: { items: readonly string[] }) {
   return (
     <ul className={styles.checklist}>

@@ -400,6 +400,10 @@ button:disabled {
     opacity 130ms ease-out,
     transform 160ms cubic-bezier(0.2, 1.4, 0.5, 1);
 }
+.bubble.small {
+  font-size: 13px;
+  line-height: 1.1;
+}
 .bubble .words {
   flex: 1;
   min-width: 0;
@@ -443,6 +447,7 @@ button:disabled {
   width: 46px;
   height: 54px;
   pointer-events: none;
+  transform-origin: 0 0;
   will-change: transform;
   filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.35));
 }
@@ -471,9 +476,6 @@ button:disabled {
 .screen.choose,
 .screen.today,
 .screen.nest {
-  background:
-    radial-gradient(70% 46% at 82% -4%, color-mix(in srgb, var(--sky2) 80%, transparent), transparent),
-    linear-gradient(var(--sky0), var(--sky1) 48%, color-mix(in srgb, var(--hill) 55%, var(--sky1)) 78%, var(--hill));
   animation: rise 170ms ease-out;
 }
 @keyframes rise {
@@ -926,10 +928,7 @@ button:disabled {
 }
 
 /* The garden */
-.screen.garden {
-  background: linear-gradient(transparent 30%, color-mix(in srgb, var(--hill) 62%, transparent));
-}
-.screen.garden .bar-title {
+.bar .bar-title {
   flex: 0 1 auto;
   margin-right: auto;
   height: 40px;
@@ -1023,7 +1022,8 @@ button:disabled {
     inset 0 0 0 2px color-mix(in srgb, var(--wood2) 60%, transparent),
     0 18px 40px -10px rgba(0, 0, 0, 0.5);
 }
-.screen.result {
+.screen.result,
+.screen.end {
   justify-content: flex-end;
   align-items: center;
 }
@@ -1044,12 +1044,14 @@ button:disabled {
     transform: translateY(40px);
   }
 }
-.wide .screen.result {
+.wide .screen.result,
+.wide .screen.end {
   justify-content: center;
   align-items: flex-start;
   padding-left: var(--card-x);
 }
-.wide .card.won {
+.wide .card.won,
+.wide .end-card {
   width: var(--card-w);
   max-width: none;
 }
@@ -1147,8 +1149,7 @@ button:disabled {
   width: 6px;
   height: 8px;
 }
-.screen.moment,
-.screen.end {
+.screen.moment {
   justify-content: center;
   align-items: center;
 }
@@ -1172,25 +1173,26 @@ button:disabled {
   font-weight: 900;
 }
 .end-card {
-  width: min(330px, 100%);
-  padding: 22px 22px 20px;
+  width: min(460px, 100%);
+  padding: 12px 14px 13px;
   display: grid;
-  gap: 12px;
+  gap: 9px;
   text-align: center;
 }
 .end-card .card-title {
-  font-size: 28px;
+  font-size: 24px;
 }
 .end-rows {
   display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
   gap: 7px;
 }
 .end-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  height: 40px;
-  padding: 0 14px;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  height: 54px;
   border-radius: 13px;
   background: var(--pane-alt);
 }
@@ -1198,10 +1200,12 @@ button:disabled {
   color: var(--vine);
 }
 .end-label {
-  flex: 1;
-  text-align: left;
+  font-size: 13.5px;
 }
 .end-row strong {
+  display: flex;
+  align-items: center;
+  gap: 5px;
   font-size: 19px;
 }
 .end-next {
@@ -1555,5 +1559,60 @@ button:disabled {
   }
   .day-kind {
     font-size: 17px;
+  }
+}
+@media (max-width: 359px) {
+  .option-name {
+    font-size: 12px;
+  }
+}
+/* Room to be generous: a laptop, a large tablet on its side. */
+@media (min-width: 1100px) and (min-height: 700px) {
+  .choose-body,
+  .today-body {
+    max-width: 1080px;
+  }
+  .nest-body {
+    max-width: 1160px;
+  }
+  .patterns .option {
+    min-height: 27vh;
+    --s: 17vh;
+  }
+  .tiers .option {
+    min-height: 15vh;
+  }
+  .go {
+    min-height: 78px;
+    font-size: 26px;
+  }
+  .choose-body .option-name {
+    font-size: 20px;
+  }
+  .goods {
+    min-height: 27vh;
+    --s: 15vh;
+  }
+  .worn {
+    width: 320px;
+    --s: 290px;
+  }
+  .day-card {
+    height: 15vh;
+    --s: 11vh;
+  }
+  .day-size {
+    font-size: 28px;
+  }
+  .dates {
+    grid-auto-rows: 7vh;
+  }
+  .date {
+    font-size: 17px;
+    --s: 40px;
+  }
+  .end-card {
+    padding: 22px;
+    gap: 14px;
   }
 }

@@ -71,7 +71,7 @@ death line, so a chain of revives ends by itself rather than by a rule.
 ```sh
 npm install
 npm run dev            # http://127.0.0.1:4310
-npm test               # 36 tests, no browser needed
+npm test               # no browser needed
 npm run tsc
 npm run build:pack     # what installs on a tablet: pack.html only, no stub host
 ```

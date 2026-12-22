@@ -32,6 +32,8 @@ export type HeldVisit = {
   entries: VisitEntry[];
   /** The problem on screen, unanswered: as served, and sealed. */
   open: { served: unknown; sealed: string; index: number } | null;
+  /** The problem its result named, sealed: practice opens on it once kept. */
+  next?: string;
 };
 
 const began = (nonce: string) => parseInt(nonce.split(".")[1] ?? "", 36) * 1000;
@@ -79,6 +81,7 @@ export function heldVisit(now = Date.now()): HeldVisit | null {
       nonce: visit.nonce,
       entries: visit.entries,
       open: visit.open ?? null,
+      ...(typeof visit.next === "string" ? { next: visit.next } : {}),
     };
   } catch (error) {
     console.warn("A stored visit couldn't be read; it is cleared", error);

@@ -46,6 +46,7 @@ import { skillDifficulty } from "./mixed-practice";
 import { SKIP_USES_FREE_PROBLEM } from "../learning/skip";
 import { isTrialAccount, trialLimits } from "./trials";
 import { isSchoolAccount, studentBearer } from "../schools/principal.js";
+import { investigationsFor } from "../curriculum/course-investigations";
 import { hasProblemLesson, problemLesson } from "../content/problem-lessons";
 import { lessons } from "../content/lessons";
 import { publicationFile, unpublishedLessonIds } from "./publications";
@@ -344,6 +345,7 @@ function routes(app: FastifyInstance, options: AppOptions) {
     let cached = lessonCache.get(cacheKey);
     if (!cached) {
       cached = publicJson({
+        investigations: investigationsFor(templateId),
         lesson: {
           ...problemLesson(templateId, "library"),
           ...(film ? { film } : {}),

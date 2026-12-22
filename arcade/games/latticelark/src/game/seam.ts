@@ -15,10 +15,10 @@
 
 import type { Arcade, Json, ProblemOutcome } from "../../../../kit/src/index.ts"
 import { findItem, has, haveKeys, type Item, ITEMS, itemKey, nextGift, patternOpen, type Shelf } from "../catalog.ts"
-import type { Kind } from "../core/bank.ts"
+import { type Kind, kindKey } from "../core/bank.ts"
 import type { Play } from "../core/play.ts"
 import type { Pattern } from "../core/shape.ts"
-import { emptySave, mergeSaves, type Open, readSave, recordWin, type SaveData, type Slot, type Won } from "../save.ts"
+import { ASIDE_MAX, emptySave, GONE_MAX, mergeSaves, type Open, openId, readSave, recordWin, type SaveData, type Slot, type Won } from "../save.ts"
 
 /** Work done between eggs, counted in seeds: about three small puzzles or one large one. */
 export const EGG_EVERY = 8
@@ -158,15 +158,38 @@ export class Seam {
   // ─── Puzzles left open ─────────────────────────────────────────────────────
 
   keep(slot: Slot, puzzle: Pick<Open, "kind" | "turn" | "salt" | "date">, play: Play): void {
-    this.save.open[slot] = { ...puzzle, at: Date.now(), game: play.toData() }
+    this.save.open[slot] = { ...puzzle, at: Date.now(), game: play.toData(), ...(this.save.open[slot]?.late ? { late: true } : {}) }
     void this.store()
   }
   /** Give a puzzle up for another: the next of its size. */
   drop(slot: Slot): void {
     const open = this.save.open[slot]
     delete this.save.open[slot]
-    if (!open?.date) this.nextTurn(slot)
+    if (open?.late) this.finished(open)
+    else if (!open?.date) this.nextTurn(slot)
     void this.store()
+  }
+  /** Half done, and another is wanted: it waits. */
+  setAside(slot: Slot): void {
+    const open = this.save.open[slot]
+    if (!open || open.date) return
+    delete this.save.open[slot]
+    if (!open.late) this.nextTurn(slot)
+    this.save.aside = [{ ...open, late: true }, ...this.save.aside].slice(0, ASIDE_MAX)
+    void this.store()
+  }
+  /** The latest puzzle of this kind that waits. */
+  waiting(kind: Kind): Open | undefined {
+    return this.save.aside.find((o) => kindKey(o.kind) === kindKey(kind))
+  }
+  /** Put it back where its size is played. */
+  takeUp(o: Open): void {
+    this.save.aside = this.save.aside.filter((x) => x !== o)
+    this.save.open[String(o.kind.size) as Slot] = o
+    void this.store()
+  }
+  private finished(o: Open): void {
+    this.save.gone = [...this.save.gone, openId(o)].slice(-GONE_MAX)
   }
   private nextTurn(slot: Slot): void {
     this.save.turn[slot] = (this.save.turn[slot] ?? 0) + 1
@@ -196,8 +219,10 @@ export class Seam {
     const before = haveKeys(this.save, this.owned())
     const solo = play.helped === 0
     const won = recordWin(this.save, kind, solo, date)
+    const open = this.save.open[slot]
     delete this.save.open[slot]
-    if (!date) this.nextTurn(slot)
+    if (open?.late) this.finished(open)
+    else if (!date) this.nextTurn(slot)
     const after = haveKeys(this.save, this.owned())
     this.visit.won += 1
     this.visit.seeds += won.seeds
@@ -210,6 +235,10 @@ export class Seam {
 
   // ─── The egg ───────────────────────────────────────────────────────────────
 
+  /** A problem is on the screen. */
+  get busy(): boolean {
+    return this.asking
+  }
   get canAsk(): boolean {
     return this.arcade.problems.available && !this.arcade.over && !this.arcade.clock.grace && !this.asking
   }

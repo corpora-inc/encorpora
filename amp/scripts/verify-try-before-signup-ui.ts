@@ -457,16 +457,14 @@ try {
     await visit(page, "3rd to 5th grade", { returning: true, screens: true });
     await page.getByRole("button", { name: "Create a free account" }).click();
     await page.waitForURL(`${origin}/sign-up`);
-    // Sign-up says what the account keeps, not "Try AMP free" again: the
-    // answers as the result showed them, the list, and the study.
+    // Sign-up shows what the account keeps, not "Try AMP free" again: the
+    // answers as the result showed them, that it is free, and the study.
     await page
       .getByRole("heading", { name: "Keep your starting point" })
       .waitFor();
     const pitch = page.locator("[data-keep-signup]");
-    await pitch.getByText("Starting point set").waitFor();
+    await pitch.getByText("Free, no card needed").waitFor();
     await pitch.getByRole("img", { name: "8 answers, 5 right" }).waitFor();
-    await pitch.getByText("These 8 answers, kept").waitFor();
-    await pitch.getByText("Practice picks up right here").waitFor();
     await pitch
       .getByRole("link", { name: "Or join the AMP study: full AMP, free" })
       .waitFor();
