@@ -89,11 +89,17 @@ export function paintLandmark(g: CanvasRenderingContext2D, id: string, x: number
   switch (id) {
     case "ember":
     case "lava": {
-      // A cone with a glowing mouth.
-      poly(g, dark, -s * 0.6, 0, -s * 0.14, -s * 0.8, s * 0.14, -s * 0.8, s * 0.6, 0)
-      g.drawImage(glow("#ff8a3a"), -s * 0.4, -s * 1.25, s * 0.8, s * 0.8)
-      ell(g, 0, -s * 0.8, s * 0.14, s * 0.035, "#ffb04a")
-      if (id === "lava") for (const k of [-1, 0.4]) poly(g, "#ff7a2a", k * s * 0.05, -s * 0.8, k * s * 0.05 + s * 0.05, -s * 0.8, k * s * 0.3 + s * 0.07, -s * 0.2, k * s * 0.3, -s * 0.2)
+      // A cone with a lit side, a glowing mouth and warm streaks down it.
+      g.drawImage(glow("#ff8a3a"), -s * 0.32, -s * 1.12, s * 0.64, s * 0.64)
+      poly(g, mix(pal.far, "#ffffff", 0.1), -s * 0.75, s * 0.1, -s * 0.12, -s * 0.8, s * 0.12, -s * 0.8, s * 0.75, s * 0.1)
+      poly(g, dark, s * 0.02, s * 0.1, s * 0.04, -s * 0.76, s * 0.12, -s * 0.8, s * 0.75, s * 0.1)
+      ell(g, 0, -s * 0.8, s * 0.12, s * 0.026, "#ffd07a")
+      const long = id === "lava" ? 1 : 0.55
+      for (const [dx, h] of [
+        [-0.05, 0.5],
+        [0.05, 0.34],
+      ] as const)
+        poly(g, "#ff7a2a", (dx - 0.02) * s, -s * 0.79, (dx + 0.02) * s, -s * 0.79, (dx * (1 + 3 * h) + 0.015) * s, -s * (0.79 - h * long), (dx * (1 + 3 * h) - 0.015) * s, -s * (0.79 - h * long))
       break
     }
     case "frost":

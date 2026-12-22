@@ -119,6 +119,54 @@ async function main(): Promise<void> {
       await still("greeted")
       await f.evaluate("window.sparkscale.close()")
 
+      // Keys held down: one press, one act; and a card that opens does not hear them.
+      await f.evaluate("(() => { const s = window.sparkscale.state(); s.run.gl = [1, 0, 0]; s.run.gf = [0, 0, 0]; s.life.eruptions = 0; window.sparkscale.refresh(); window.sparkscale.area(1) })()")
+      await page.waitForTimeout(600)
+      await f.evaluate("window.sparkscale.point('geyser')")
+      const hold = async (key: string, times: number) => {
+        for (let i = 0; i < times; i++) {
+          await page.keyboard.down(key)
+          await page.waitForTimeout(25)
+        }
+        await page.keyboard.up(key)
+      }
+      const fill = await f.evaluate("window.sparkscale.state().run.gf[0]")
+      await hold("Space", 40)
+      const burst = await f.evaluate("[window.sparkscale.state().life.eruptions, window.sparkscale.state().run.gf[0]]")
+      check(burst[0] === 0 && burst[1] - fill < 0.5, `Space held on a geyser is one splash (${burst[0]} bursts, ${Math.round((burst[1] - fill) * 100)}% fuller)`)
+      await f.evaluate("window.sparkscale.area(0)")
+      await f.evaluate("(() => { window.sparkscale.state().run.earned = 1e60 })()")
+      const mountain = await f.evaluate("window.sparkscale.state().mountain")
+      await f.focus(".move-bar")
+      await hold("Enter", 30)
+      check((await f.evaluate("window.sparkscale.state().mountain")) === mountain && (await f.$(".move-card")) !== null, "Enter held on the move opens its card and goes no further")
+      await f.evaluate("window.sparkscale.close()")
+      if (!touch) {
+        // A mouse held on a buy button goes on buying, also just after a click elsewhere.
+        await page.mouse.click(300, 600)
+        await purse("1e60")
+        const b = await (await f.$(".buy")).boundingBox()
+        const had = await f.evaluate("window.sparkscale.seam.visit.bought")
+        await page.mouse.move(b.x + 40, b.y + 20)
+        await page.mouse.down()
+        await page.waitForTimeout(1800)
+        await page.mouse.up()
+        const after = await f.evaluate("window.sparkscale.seam.visit.bought")
+        await page.waitForTimeout(500)
+        const still2 = await f.evaluate("window.sparkscale.seam.visit.bought")
+        check(after - had >= 4 && still2 === after, `a mouse held on a button buys again and stops when lifted (${after - had}, then ${still2 - after})`)
+      }
+      // A real press on the crate opens its card, and the same press chooses nothing on it.
+      await f.evaluate("(() => { window.sparkscale.state().crate = true })()")
+      await page.waitForTimeout(400)
+      const crate = await f.evaluate("window.sparkscale.where('crate')")
+      if (touch) await page.touchscreen.tap(crate.x, crate.y)
+      else await page.mouse.click(crate.x, crate.y)
+      await page.waitForTimeout(500)
+      check((await f.$(".crate-card")) !== null && (await page.evaluate("window.devhost.state().paused.length")) === 0, `one ${by} on the crate opens its card and nothing more`)
+      await still("crate")
+      await f.evaluate("window.sparkscale.close()")
+
       // The Sleeper, scrubbed.
       await f.evaluate(late(16))
       await f.evaluate("window.sparkscale.area(1)")

@@ -2099,6 +2099,10 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
       cursor = scene.targets().find((t) => t.hit.kind === kind)?.hit ?? null
       canvas.focus({ preventScroll: true })
     },
+    where: (kind: Hit["kind"]) => {
+      const at = scene.targets().find((t) => t.hit.kind === kind)
+      return at ? { x: at.x, y: at.y } : null
+    },
     card: (id: string) => {
       const c = CARDS.find((x) => x.id === id)
       if (c) showCard(c, true)

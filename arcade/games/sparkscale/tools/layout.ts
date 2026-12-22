@@ -318,6 +318,8 @@ async function main(): Promise<void> {
     await hook("close()")
     await game().evaluate(`(() => { window.sparkscale.state().crate = true; window.sparkscale.sheet("crate") })()`)
     await host$(`set({ next: "incorrect" })`)
+    // A card from the scene takes no taps in its first moments.
+    await page.waitForTimeout(450)
     await game().click(".crate-card .primary", { force: true })
     await game().waitForSelector(".moment-card.soft")
     await host$("pause()")

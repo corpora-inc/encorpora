@@ -71,7 +71,7 @@ wings, a chimney, a pagoda top, bunting, gold roofs, a great gate.
   geysers is breathing. Splashes scrub its soot off, one part on each
   mountain: tail, wing, back, neck, horns, face. Then it wakes, and the next
   move is to the Moon. On every mountain after, one more picture hangs in the
-  stars (sixteen of them).
+  stars (twenty-four of them).
 - **Postcards** (`cards.ts`): a visitor greeted often enough writes home. Four
   cards from each of eight, a small story in pictures, kept in the Dragon Book.
 - **Goals**: three at a time in the ribbon under the purse, sized to the
