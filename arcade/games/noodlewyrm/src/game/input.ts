@@ -8,6 +8,9 @@ import type { Dir } from "../core/run.ts"
 
 /** A swipe is this long before it is one. */
 export const STROKE_PX = 22
+/** A finger lifted sooner has flicked, if it ended this far from where it began. */
+const FLICK_PX = 8
+const wayOf = (dx: number, dy: number): Dir => (Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 1 : 3) : dy > 0 ? 2 : 0)
 
 type Finger = { x: number; y: number; ax: number; ay: number; told: Dir | null; pad: boolean }
 export class Steering {
@@ -38,7 +41,10 @@ export class Steering {
     if (!f.pad) this.move(f, act.x, act.y)
     if (act.kind === "release") {
       this.fingers.delete(act.id)
-      if (act.as === "tap" && !f.pad && f.told === null) this.tapped(act.x, act.y)
+      if (f.pad || f.told !== null) return
+      if (act.as === "tap") this.tapped(act.x, act.y)
+      // More than a tap and less than a stroke: a short flick, and it turns.
+      else if (Math.max(Math.abs(act.dx), Math.abs(act.dy)) >= FLICK_PX) this.tell(wayOf(act.dx, act.dy), false)
     }
   }
   private move(f: Finger, x: number, y: number): void {
@@ -59,7 +65,7 @@ export class Steering {
     }
     const [dx, dy] = [x - f.ax, y - f.ay]
     if (Math.max(Math.abs(dx), Math.abs(dy)) < STROKE_PX) return
-    const dir: Dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 1 : 3) : dy > 0 ? 2 : 0
+    const dir = wayOf(dx, dy)
     f.ax = x
     f.ay = y
     if (dir === f.told) return

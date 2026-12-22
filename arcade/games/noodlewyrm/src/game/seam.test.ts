@@ -9,7 +9,7 @@ import { Child, CHILDREN, playRun } from "../core/child.ts"
 import { GARDENS } from "../core/gardens.ts"
 import { Run } from "../core/run.ts"
 import { fullSave } from "../full.ts"
-import { nextGarden, SAVE, wishList } from "../save.ts"
+import { gardenOpen, nextGarden, SAVE, wishList } from "../save.ts"
 import { WARDROBE } from "../wardrobe.ts"
 import { POT_EVERY, Seam } from "./seam.ts"
 
@@ -81,6 +81,17 @@ test("Play goes to a garden never seen first, and then round all that are open",
   for (const [i, g] of GARDENS.entries()) assert.equal(been.indexOf(i), g.opens, g.name)
   assert.ok(been.every((g, i) => i === 0 || i === 1 || g !== been[i - 1]), "no garden twice running once there are two")
   assert.equal(new Set(been.slice(-8)).size, 8)
+})
+
+test("never pressing does not open the gardens; steering without care does, on time", async () => {
+  const { seam } = await ready()
+  for (let i = 0; i < 60; i++) {
+    seam.beginRound()
+    seam.begin()
+    seam.finish(playRun(seam.specFor(nextGarden(seam.save), i + 1), null))
+  }
+  const open = GARDENS.filter((_, i) => gardenOpen(seam.save, i)).length
+  assert.ok(open >= 2 && open <= 4, `${open} open to a child who never pressed in twenty visits`)
 })
 
 test("a guest not met wishes first, and those not met take turns", () => {

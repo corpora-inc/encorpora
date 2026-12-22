@@ -2,7 +2,7 @@
 
 import { Rng } from "../../../../parts/rng/index.ts"
 import { CELLS } from "./gardens.ts"
-import { cellsOf, KNOTS } from "./knots.ts"
+import { pathFor } from "./guide.ts"
 import { type Dir, Run, type RunSpec } from "./run.ts"
 
 export type Care = {
@@ -18,11 +18,13 @@ export type Care = {
   readonly plans: boolean
   /** How often, when it could, it begins to draw what is wished for. */
   readonly draws: number
+  /** How often a stroke of it goes wrong. */
+  readonly errs: number
 }
 export const CHILDREN = {
-  careless: { looks: 0.4, slow: 0.42, sees: 0.55, fidgets: 0.12, plans: false, draws: 0 },
-  middling: { looks: 0.68, slow: 0.3, sees: 0.86, fidgets: 0.03, plans: false, draws: 0.02 },
-  careful: { looks: 0.92, slow: 0.2, sees: 0.99, fidgets: 0, plans: true, draws: 0.05 },
+  careless: { looks: 0.4, slow: 0.42, sees: 0.55, fidgets: 0.12, plans: false, draws: 0.02, errs: 0.2 },
+  middling: { looks: 0.68, slow: 0.3, sees: 0.86, fidgets: 0.03, plans: false, draws: 0.03, errs: 0.08 },
+  careful: { looks: 0.92, slow: 0.2, sees: 0.99, fidgets: 0, plans: true, draws: 0.05, errs: 0 },
 } satisfies Record<string, Care>
 
 export class Child {
@@ -42,15 +44,16 @@ export class Child {
     const { care, rng } = this
     if (this.script.length > 0) {
       const d = this.script.shift() as Dir
-      if (!run.blocked(d)) return d
+      if (rng.next() >= care.errs && !run.blocked(d)) return d
       this.script = []
     }
     if (rng.next() < care.fidgets) return rng.int(4) as Dir
     if (rng.next() > care.looks * Math.min(1, run.stepSeconds / care.slow)) return null
     if (run.wish !== null && rng.next() < care.draws) {
-      const knot = KNOTS[run.wish] as (typeof KNOTS)[number]
-      if (run.length >= cellsOf(knot)) {
-        this.script = drawing(knot.draw, run.dir, rng.next() < 0.5)
+      // It does not know whether the wyrm is long enough: the game must.
+      const path = pathFor(run, run.wish)
+      if (path) {
+        this.script = path.dirs.slice(path.lead)
         return null
       }
     }

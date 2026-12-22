@@ -1,8 +1,8 @@
 // Shapes a long body can draw. The one idea that makes this game its own: a
 // guest at the rim wishes for a noodle shape, and the wyrm draws it by going
 // that way. A shape is read from the turns along the body, the newest first:
-// S straight on, A one way, B the other. Turned round or mirrored it is the
-// same shape.
+// S straight on, A one way, B the other. Turned round, mirrored or begun
+// at its other end it is the same shape.
 
 export type Knot = {
   readonly id: string
@@ -19,7 +19,7 @@ export type Knot = {
 const rounds = (unit: string, turns: number): string[] => [...unit].map((_, i) => unit.repeat(9).slice(i, i + turns))
 
 export const KNOTS: readonly Knot[] = [
-  { id: "pull", name: "Long pull", guest: "Stilt", comes: 1, draw: "SSSSS" },
+  { id: "shoe", name: "Horseshoe", guest: "Stilt", comes: 1, draw: "SAAS" },
   { id: "hook", name: "Hook", guest: "Honka", comes: 3, draw: "SSSAAS" },
   { id: "stairs", name: "Stairs", guest: "Bristle", comes: 6, draw: "ABABAB", also: ["BABABA"] },
   { id: "bowl", name: "Bowl", guest: "Mossback", comes: 11, draw: "SSASSASS" },
@@ -35,7 +35,9 @@ export const KNOTS: readonly Knot[] = [
 export const cellsOf = (k: Knot): number => k.draw.length + 2
 const mirror = (s: string) => s.replace(/[AB]/g, (c) => (c === "A" ? "B" : "A"))
 const back = (s: string) => [...s].reverse().join("")
-const FORMS: readonly ReadonlySet<string>[] = KNOTS.map((k) => new Set([k.draw, ...(k.also ?? [])].flatMap((d) => [back(d), mirror(back(d))])))
+/** Every way to draw a shape, tail to head: as its picture has it, from its other end, begun at another corner; and each in a mirror. */
+const FORMS: readonly (readonly string[])[] = KNOTS.map((k) => [...new Set([k.draw, back(k.draw), ...(k.also ?? []), ...(k.also ?? []).map(back)].flatMap((d) => [d, mirror(d)]))])
+export const formsOf = (k: number): readonly string[] => FORMS[k] as readonly string[]
 
 /** `moves`: which way each cell of the body was entered, the head's first; 0 up, 1 right, 2 down, 3 left. */
 export function turnsOf(moves: readonly number[], most = 12): string {
@@ -43,31 +45,28 @@ export function turnsOf(moves: readonly number[], most = 12): string {
   for (let i = 0; i + 1 < moves.length && out.length < most; i++) out += ["S", "A", "X", "B"][((moves[i] as number) - (moves[i + 1] as number) + 4) % 4]
   return out
 }
-/** Whether the front of the body is this shape now. */
+/** Whether the front of the body is this shape now, from either end, turned or mirrored. */
 export function isKnot(k: number, moves: readonly number[]): boolean {
   const n = (KNOTS[k] as Knot).draw.length
-  const turns = turnsOf(moves, n)
-  return turns.length === n && (FORMS[k] as ReadonlySet<string>).has(turns)
+  const turns = back(turnsOf(moves, n))
+  return turns.length === n && formsOf(k).includes(turns)
 }
-/** How many cells of the shape the front of the body has drawn so far: its picture fills in as the wyrm goes. */
-export function drawnOf(k: number, moves: readonly number[]): number {
+export type Drawn = { readonly cells: number; /** It is being drawn from the end where the picture has its head. */ readonly fromHead: boolean }
+/** How much of the shape the front of the body has drawn so far: its picture fills in as the wyrm goes. */
+export function drawnOf(k: number, moves: readonly number[]): Drawn {
   const { draw } = KNOTS[k] as Knot
-  for (let n = draw.length; n > 0; n--) {
-    const want = back(draw.slice(0, n))
-    const turns = turnsOf(moves, n)
-    // Straight on is the start of anything: it counts once a turn has been made, or where straight is the shape.
-    if ((turns === want || turns === mirror(want)) && (/[AB]/.test(want) || !/[AB]/.test(draw))) return n + 2
+  const turns = turnsOf(moves, draw.length)
+  for (let n = turns.length; n > 0; n--) {
+    const done = back(turns.slice(0, n))
+    // Straight on is the start of anything: it counts once a turn has been made.
+    if (!/[AB]/.test(done)) return { cells: 0, fromHead: false }
+    const form = formsOf(k).find((f) => f.startsWith(done))
+    if (form !== undefined) {
+      const there = back(draw)
+      return { cells: n + 2, fromHead: draw !== form && draw !== mirror(form) && (there === form || there === mirror(form)) }
+    }
   }
-  return 0
-}
-/** The way that goes on with a shape already begun; `null`: not begun, or done. */
-export function nextOf(k: number, moves: readonly number[]): number | null {
-  const { draw } = KNOTS[k] as Knot
-  const turns = drawnOf(k, moves) - 2
-  const next = draw[turns]
-  if (turns <= 0 || next === undefined) return null
-  const flipped = turnsOf(moves, turns) !== back(draw.slice(0, turns))
-  return ((moves[0] as number) + (next === "S" ? 0 : (next === "A") !== flipped ? 1 : 3)) % 4
+  return { cells: 0, fromHead: false }
 }
 /** The cells of a shape from its tail, for its picture. */
 export function pathOf(k: number): readonly (readonly [number, number])[] {

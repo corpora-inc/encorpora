@@ -226,6 +226,11 @@ export class Run {
     this.moves.length = this.body.length
     this.grow = 0
     this.dizzy = DIZZY
+    // Too short now for what is wished for: the guest goes, and comes again when it can be drawn.
+    if (this.wish !== null && !this.fits(this.wish)) {
+      this.wish = null
+      this.wishAt = this.steps + DIZZY + 2
+    }
     // It looks for a way on by itself: straight, then the side with more room.
     const way = this.moves[0] as Dir
     const ways = [way, ((way + 1) % 4) as Dir, ((way + 3) % 4) as Dir]
@@ -289,7 +294,7 @@ export class Run {
     }
     if (garden.drifts && this.steps % 3 === 0) for (const b of this.bites) if (this.far(b.cell, this.head) > 2) this.shift(b, 1)
     if (this.friend) this.wander(this.friend)
-    if (this.wish !== null && this.steps - this.wished > PATIENCE && this.wishes.length > 1 && drawnOf(this.wish, this.moves) === 0) this.ask(this.wish)
+    if (this.wish !== null && drawnOf(this.wish, this.moves).cells === 0 && this.steps - this.wished > (this.freshFits && this.wish !== this.wishes[0] ? PATIENCE / 3 : PATIENCE) && this.wishes.length > 1) this.ask(this.wish)
     else if (this.wish === null && this.steps >= this.wishAt) this.ask(this.met.at(-1))
   }
   private shift(b: Bite, d: Dir): void {
@@ -310,11 +315,20 @@ export class Run {
     // A bun for the child, where its tail was.
     if (this.steps % 11 === 0 && this.isFree(tail) && this.bites.filter((b) => b.kind === "bun").length < 2) this.bites.push({ cell: tail, kind: "bun", born: this.steps })
   }
-  /** The next wish: one the wyrm is long enough for, or soon will be, and not `last` again. The first of a run is the first on the list. */
+  /** Whether the wyrm is long enough to draw it now, all of it. */
+  private fits(k: number): boolean {
+    return cellsOf(KNOTS[k] as (typeof KNOTS)[number]) <= this.body.length
+  }
+  /** The first on the list, not yet drawn in this run, could be now. */
+  private get freshFits(): boolean {
+    const [first] = this.wishes
+    return first !== undefined && !this.met.includes(first) && this.fits(first)
+  }
+  /** The next wish: always one that can be drawn at this length, and not `last` again. The first on the list comes before any other until it is drawn. */
   private ask(last: number | undefined): void {
-    const can = this.wishes.filter((k) => cellsOf(KNOTS[k] as (typeof KNOTS)[number]) <= this.body.length + 2 && (k !== last || this.wishes.length === 1))
+    const can = this.wishes.filter((k) => this.fits(k) && (k !== last || this.wishes.length === 1))
     if (can.length === 0) return
     this.wished = this.steps
-    this.wish = last === undefined ? (can[0] as number) : (can[this.want.int(can.length)] as number)
+    this.wish = this.freshFits && this.wishes[0] !== last ? (this.wishes[0] as number) : (can[this.want.int(can.length)] as number)
   }
 }

@@ -20,6 +20,11 @@ test("every title is true of the run it is said of", () => {
   }
 })
 
+test("one guest who wished three times is one guest", () => {
+  const fresh = new Fresh(4)
+  for (let i = 0; i < 40; i++) assert.equal(titleOf(done({ met: [0, 0, 0] }), fresh), "Stilt got a wish")
+})
+
 test("a dozen and more, never one twice running, however short the run", () => {
   assert.ok(LINES.length >= 12)
   const fresh = new Fresh(4)

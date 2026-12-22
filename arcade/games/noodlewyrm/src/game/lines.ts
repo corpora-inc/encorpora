@@ -7,6 +7,8 @@ import type { Done } from "./seam.ts"
 
 export type Line = { readonly text: string; readonly when: (d: Done) => boolean }
 const tide = (d: Done) => d.by === "tide"
+/** Guests, not wishes: one may have wished three times. */
+const guests = (d: Done) => new Set(d.met).size
 export const LINES: readonly Line[] = [
   { text: "The soup lifts you out", when: tide },
   { text: "Every lantern is lit", when: tide },
@@ -23,14 +25,14 @@ export const LINES: readonly Line[] = [
   { text: "Hardly room for the soup", when: (d) => d.long >= 60 },
   { text: "A belly full of dumplings", when: (d) => d.eaten >= 12 },
   { text: "You ate and ate", when: (d) => d.eaten >= 20 },
-  { text: "Two guests are happy", when: (d) => d.met.length === 2 },
-  { text: "All the guests clap", when: (d) => d.met.length >= 3 },
+  { text: "Two guests are happy", when: (d) => guests(d) === 2 },
+  { text: "A rim full of happy guests", when: (d) => guests(d) >= 3 },
 ]
 /** The title of a card: a best, a guest who got a wish, or a line that is true. */
 export function titleOf(d: Done, fresh: Fresh): string {
   if (d.best) return "Your longest here!"
   const [knot] = d.met
-  if (d.met.length === 1 && knot !== undefined) return `${KNOTS[knot]?.guest} got a wish`
+  if (guests(d) === 1 && knot !== undefined) return `${KNOTS[knot]?.guest} got a wish`
   return fresh.from(LINES.filter((l) => l.when(d)).map((l) => l.text))
 }
 /** What a new thing is called on a card. */

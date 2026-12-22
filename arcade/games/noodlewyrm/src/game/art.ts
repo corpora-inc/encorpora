@@ -568,7 +568,7 @@ export function drawBite(g: G, kind: BiteKind, r: number, t: number): void {
 // ─── Shapes and guests ───────────────────────────────────────────────────────
 
 /** The picture of a shape, as a noodle, in a w by h box. `done`: how many of its cells are drawn already. */
-export function drawKnot(g: G, k: number, w: number, h: number, done = 0): void {
+export function drawKnot(g: G, k: number, w: number, h: number, done = 0, fromHead = false): void {
   const plain = pathOf(k)
   const spread = (i: 0 | 1) => Math.max(...plain.map((c) => c[i])) - Math.min(...plain.map((c) => c[i]))
   // Turned on its side where that fits the room better: it is the same shape any way round.
@@ -582,7 +582,7 @@ export function drawKnot(g: G, k: number, w: number, h: number, done = 0): void 
   const all = cells.map((_, i) => at(i))
   g.lineCap = g.lineJoin = "round"
   const run = (to: number, color: string, wide: number) => {
-    line(g, all.slice(0, to))
+    line(g, fromHead ? all.slice(-to) : all.slice(0, to))
     g.strokeStyle = color
     g.lineWidth = c * wide
     g.stroke()
@@ -590,6 +590,8 @@ export function drawKnot(g: G, k: number, w: number, h: number, done = 0): void 
   run(all.length, INK, 0.66)
   run(all.length, "#fff4d8", 0.42)
   if (done > 1) run(done, "#ff8a1f", 0.42)
+  // A dot for each cell: how long each side is can be counted.
+  for (const [x, y] of all) dot(g, x, y, c * 0.085, INK)
   // Its head: which end is the front.
   const [hx, hy] = at(all.length - 1)
   dot(g, hx, hy, c * 0.44, INK)

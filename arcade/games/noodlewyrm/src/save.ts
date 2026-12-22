@@ -41,7 +41,7 @@ export const SEEN = { steer: 1 } as const
 
 export const wishesMet = (s: SaveData): number => s.knots.reduce((a, b) => a + b, 0)
 export const guestsMet = (s: SaveData): number => s.knots.filter((n) => n > 0).length
-export const gardenOpen = (s: SaveData, i: number): boolean => s.runs >= (GARDENS[i]?.opens ?? Number.POSITIVE_INFINITY)
+export const gardenOpen = (s: SaveData, i: number): boolean => s.runs >= (GARDENS[i]?.opens ?? Number.POSITIVE_INFINITY) && s.eaten >= (GARDENS[i]?.eats ?? 0)
 export const pepperOpen = (s: SaveData): boolean => s.runs >= PEPPER_AT
 export const isHot = (s: SaveData): boolean => pepperOpen(s) && s.heat === "hot"
 /** Where Play leads: a garden never played; else the one after the last, round and round. */

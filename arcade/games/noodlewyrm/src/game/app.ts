@@ -12,7 +12,8 @@ import { take, wireHost } from "../../../../parts/seam/index.ts"
 import { cardActions, cardTitle, closeButton, endRows, fill, fitWordmark, h, homeFoot, icon, level, lookCard, menuSheet, momentCard, playButton, points, resultCard, Shell, syncOffer, tabs, tile, titleRooms, topbar, wordmark } from "../../../../parts/shell/index.ts"
 import { Child, CHILDREN } from "../core/child.ts"
 import { CELLS, type Garden, GARDENS, SIZE } from "../core/gardens.ts"
-import { drawnOf, KNOTS, nextOf } from "../core/knots.ts"
+import { Guide } from "../core/guide.ts"
+import { drawnOf, KNOTS } from "../core/knots.ts"
 import { type Bite, type Dir, LANTERNS, LEAST, type Event as Happening, opposite, Run } from "../core/run.ts"
 import { gardenOpen, guestsMet, isHot, nextGarden, pepperOpen, SEEN } from "../save.ts"
 import { type Shelf, WARDROBE } from "../wardrobe.ts"
@@ -29,6 +30,9 @@ const WAYS: Readonly<Record<string, Dir>> = { up: 0, right: 1, down: 2, left: 3 
 const NOTE: PopStyle = { font: "900 {px} ui-rounded, system-ui, sans-serif", fill: "#fff6e2", edge: INK, edgeWidth: 0.26 }
 /** A run with no turn for this many steps smells the dumplings: a trail from the nearest. */
 const LOST_STEPS = 16
+/** How long the wyrm waits at a turn of the first wish, and how many times a run it does so for nobody. */
+const HOLD_S = 2.4
+const HOLDS = 3
 
 export function startGame(arcade: Arcade, root: HTMLElement): void {
   const waits = new Waits()
@@ -70,6 +74,11 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   let thanks: { knot: number; t: number } | null = null
   let wishAge = 0
   let wave = 0
+  /** The way to draw what a guest never met wishes for. */
+  const guide = new Guide()
+  /** At a turn of the very first wish the wyrm waits for the child, a little, and not for ever. */
+  let held = 0
+  let holds = 0
   const pressed = [0, 0, 0, 0]
   const squash = new Squash(380, 0.32)
   const shake = new Shake({ most: 7, turn: 0.01, fade: 0.45 })
@@ -139,7 +148,8 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     if (shell.name === "play" && run) {
       drawPads(run)
       drawWish(run)
-      if (wantsHand(run)) drawTeacher(run)
+      if (wantsHand(run)) drawTeacher(wayTo(run))
+      else if (firstWish(run) && run.queue.length === 0) drawTeacher(guide.turn(run))
     }
     bits.draw(g)
     pops.draw(g, W, 6)
@@ -192,6 +202,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       drawWhirl(g, p.x * c, p.y * c, c * 0.52 * pulse, calm() ? 0 : time)
     }
     if (soup.dark) drawNight(now)
+    if (now === run) drawPath()
     if (lost(now) || wantsHand(now)) drawTrail(now)
     if (now.friend) drawFriend(now)
     for (const b of now.bites) drawOne(b, now)
@@ -248,6 +259,58 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   }
   /** As the eye sees it, never round the edge: a hint that points away from the dumpling teaches nothing. */
   const seenFar = (a: number, b: number) => Math.abs(centre(a).x - centre(b).x) + Math.abs(centre(a).y - centre(b).y)
+  /** The path of a new guest's shape: a pale noodle under the soup, with its turns as arrows. It goes as the wyrm comes along it. */
+  function drawPath(): void {
+    const { path, at } = guide
+    if (!path || !run || run.over) return
+    const c = field.c
+    // From the head, so that it joins the wyrm; in stretches, where it goes round the edge.
+    const from = centre(run.head)
+    g.lineCap = g.lineJoin = "round"
+    for (const [color, wide] of [[INK, 0.4], ["#fffdf4", 0.26]] as const) {
+      let last = from
+      g.beginPath()
+      g.moveTo(from.x * c, from.y * c)
+      path.cells.forEach((cell, i) => {
+        if (i < at) return
+        const p = centre(cell)
+        if (Math.hypot(p.x - last.x, p.y - last.y) < 1.1) g.lineTo(p.x * c, p.y * c)
+        else g.moveTo(p.x * c, p.y * c)
+        last = p
+      })
+      g.strokeStyle = color
+      g.lineWidth = c * wide
+      g.stroke()
+    }
+    path.cells.forEach((cell, i) => {
+      if (i < at) return
+      const p = centre(cell)
+      const way = path.dirs[i + 1]
+      const turns = way !== undefined && way !== path.dirs[i]
+      g.save()
+      g.translate(p.x * c, p.y * c)
+      if (turns) {
+        g.rotate((way * Math.PI) / 2)
+        g.beginPath()
+        g.arc(0, 0, c * 0.36, 0, 7)
+        g.fillStyle = "#c2482f"
+        g.fill()
+        g.beginPath()
+        g.moveTo(-c * 0.15, c * 0.06)
+        g.lineTo(0, -c * 0.14)
+        g.lineTo(c * 0.15, c * 0.06)
+        g.strokeStyle = "#fffdf4"
+        g.lineWidth = c * 0.12
+        g.stroke()
+      } else {
+        g.beginPath()
+        g.arc(0, 0, c * (i === path.cells.length - 1 ? 0.26 : 0.09), 0, 7)
+        g.fillStyle = i === path.cells.length - 1 ? "#ff8a1f" : INK
+        g.fill()
+      }
+      g.restore()
+    })
+  }
   function nearest(now: Run): Bite | null {
     return now.bites.reduce<Bite | null>((a, b) => (a && seenFar(a.cell, now.head) <= seenFar(b.cell, now.head) ? a : b), null)
   }
@@ -308,7 +371,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     g.save()
     g.translate(0, lift)
     // Which part of the wish is on it now.
-    const gilt = mine && thanks && thanks.t > 0.6 ? (KNOTS[thanks.knot]?.draw.length ?? 0) * PER + PER : mine && now.wish !== null ? drawnOf(now.wish, now.moves) * PER - PER : 0
+    const gilt = mine && thanks && thanks.t > 0.6 ? (KNOTS[thanks.knot]?.draw.length ?? 0) * PER + PER : mine && now.wish !== null ? drawnOf(now.wish, now.moves).cells * PER - PER : 0
     for (const s of line.stretches) {
       drawBody(g, noodle, s.pts.map((p) => ({ x: p.x * c, y: p.y * c })), PER, c * 0.62, { t: time, calm: calm(), from: s.from, total: line.total, bulges, glow: SOUPS[now.garden.id]?.dark ?? false, gilt: gilt > PER * 2 ? gilt : 0 })
     }
@@ -355,8 +418,8 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   }
 
   function drawPads(now: Run): void {
-    // For a guest never met, the pad that goes on with the shape is lit: how a wish is drawn.
-    const call = wantsHand(now) ? wayTo(now) : now.wish !== null && seam.save.knots[now.wish] === 0 ? nextOf(now.wish, now.moves) : null
+    // For a guest never met, the pad for the next turn of the path on the soup is lit: how a wish is drawn.
+    const call = wantsHand(now) ? wayTo(now) : now.queue.length === 0 ? guide.turn(now) : null
     view.pads.forEach((r, i) => {
       g.save()
       g.translate(r.x + r.w / 2, r.y + r.h / 2)
@@ -390,13 +453,16 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     g.restore()
     const [kw, kh] = tall ? [w - 24, hh - r * 2.7 - 14] : [w - r * 2.8 - 12, hh - 16]
     g.translate(tall ? -kw / 2 : -w / 2 + r * 2.8, tall ? hh / 2 - kh - 10 : -kh / 2)
-    drawKnot(g, knot, kw, kh, thanks ? 99 : drawnOf(knot, now.moves))
+    const drawn = drawnOf(knot, now.moves)
+    drawKnot(g, knot, kw, kh, thanks ? 99 : drawn.cells, !thanks && drawn.fromHead)
     g.restore()
   }
 
   // ─── The first lesson ─────────────────────────────────────────────────────
 
   const wantsHand = (now: Run) => now === run && !seam.seen(SEEN.steer) && now.eaten > 0 && !now.over && !pilot && turnNeeded(now)
+  /** Nobody's wish has ever come true: this one is shown stroke by stroke. */
+  const firstWish = (now: Run) => now === run && guestsMet(seam.save) === 0 && !pilot
   const lost = (now: Run) => now === run && quiet >= LOST_STEPS && !now.over
   const turnNeeded = (now: Run) => wayTo(now) !== now.heading
   /** The way to press for the nearest dumpling: for the first lesson only. */
@@ -411,8 +477,8 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     }
     return ways.reduce((a, d) => (far(d) < far(a) ? d : a))
   }
-  function drawTeacher(now: Run): void {
-    const r = view.pads[wayTo(now)]
+  function drawTeacher(way: Dir | null): void {
+    const r = way === null ? undefined : view.pads[way]
     if (!r) return
     const dip = calm() ? 0 : Math.max(0, Math.sin(time * 7)) * 8
     g.save()
@@ -550,10 +616,20 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   function advance(now: Run, dt: number): void {
     if (now.over) return
     // A turn that waits brings the next cell sooner: the wyrm is never late for a child.
-    phase += (dt / span) * (now.queue.length > 0 ? 1.9 : 1)
+    // One turn, and only a little for a child whose wyrm is slow.
+    phase += (dt / span) * (now.queue.length === 1 ? (now.spec.pace >= 3 ? 1.6 : 1.3) : 1)
     if (eating && phase > 0.55) swallow(now)
     if (phase < 1) return
     if (eating) swallow(now)
+    if (firstWish(now) && holds < HOLDS && guide.turn(now) !== null && now.queue.length === 0) {
+      held += dt
+      if (held < HOLD_S) {
+        phase = 1
+        return
+      }
+      holds += 1
+    }
+    held = 0
     phase = Math.min(0.5, phase - 1)
     const by = now === run ? pilot : demoChild
     const d = by?.press(now) ?? null
@@ -567,6 +643,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       if (now.wish !== null && now.wish !== from) wishAge = 0
       quiet += 1
       sound.feel(now.length, now.tide)
+      guide.follow(now, now.wish !== null && seam.save.knots[now.wish] === 0 && !now.met.includes(now.wish) ? now.wish : null)
       happen(now, events)
     }
   }
@@ -618,6 +695,8 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     wave = 0
     wishAge = 0
     quiet = turned = 0
+    guide.follow(demo, null)
+    held = holds = 0
     pops.clear()
     bits.clear()
   }
@@ -660,7 +739,8 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     ready = first && garden > 0 ? 1.5 : 0.35
     sound.to(run.garden.dark ? "moon" : "play")
     shell.hud.replaceChildren(h("div", { class: "bar" }, shell.button("round-btn menu-btn", { label: "Menu", on: openMenu }, mark("menu", 24)), h("div", { class: "hud-mid" }, h("div", { class: "hud-title" }, mark("long", 26, "#fff6e2"), count, run.hot ? mark("pepper", 24) : null), place)))
-    shell.play("play")
+    // The second tap of a double tap on Play is not a turn.
+    shell.play("play", { settle: true })
     resize()
     refreshHud()
     pops.add(run.garden.name, field.x + (SIZE / 2) * field.c, field.y + field.c * 3, Math.min(30, W * 0.066), NOTE, { big: true })
@@ -843,10 +923,10 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       const best = (hot ? s.hotBest : s.best)[i] ?? 0
       return level(
         shell,
-        { cls: "garden", open, chosen: open && i === nextGarden(s), label: open ? `${of.name}${best > 0 ? `, longest ${best}` : ""}` : `${of.name}, opens after ${of.opens - s.runs} more runs`, on: () => start(i) },
+        { cls: "garden", open, chosen: open && i === nextGarden(s), label: open ? `${of.name}${best > 0 ? `, longest ${best}` : ""}` : `${of.name}, opens after ${s.eaten < of.eats ? `${of.eats - s.eaten} more dumplings` : `${of.opens - s.runs} more runs`}`, on: () => start(i) },
         icon(92, (c, size) => paintGarden(c, of, size), "icon garden-art"),
         h("span", { class: "garden-name", text: of.name }),
-        open ? (best > 0 ? h("span", { class: "garden-best" }, mark("long", 18), h("span", { text: format(best) })) : null) : h("span", { class: "garden-best" }, mark("lock", 16), mark("runs", 18), h("span", { text: `${s.runs}/${of.opens}` })),
+        open ? (best > 0 ? h("span", { class: "garden-best" }, mark("long", 18), h("span", { text: format(best) })) : null) : h("span", { class: "garden-best" }, mark("lock", 16), mark(s.eaten < of.eats ? "bite" : "runs", 18), h("span", { text: s.eaten < of.eats ? `${s.eaten}/${of.eats}` : `${s.runs}/${of.opens}` })),
       )
     })
     const peppers = pepperOpen(s)
@@ -992,6 +1072,17 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     run: () => run,
     view: () => view,
     /** The pad the hand is on, if it is there. */
+    guide: () => guide,
+    /** A wish at the rim, for a picture of it: grown long enough by play. */
+    wish: () => {
+      const child = new Child(CHILDREN.careful, 2)
+      for (let i = 0; run && !run.over && run.wish === null && i < 400; i++) {
+        const d = child.press(run)
+        if (d !== null) run.turn(d)
+        run.step()
+        guide.follow(run, run.wish)
+      }
+    },
     lesson: () => (run && wantsHand(run) ? wayTo(run) : null),
     start,
     /** The run's own end, at once. */

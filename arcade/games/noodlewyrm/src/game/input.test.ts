@@ -62,6 +62,15 @@ test("a pad turns as it is pressed, once, and sliding off it turns nothing more"
   }
 })
 
+test("a short flick turns, and once: nothing between a tap and a swipe is lost", () => {
+  for (const [dx, dy, dir] of [[1, 0, 1], [-1, 0, 3], [0, 1, 2], [0, -1, 0]] as const) for (const long of [15, 17, 19, 21, 23, 26]) {
+    const { told, taps, stroke } = hands()
+    stroke([[150, 200], [150 + dx * long, 200 + dy * long]], 500)
+    assert.deepEqual(told, [dir], `${long} px`)
+    assert.equal(taps.length, 0)
+  }
+})
+
 test("a tap beside the wyrm is a tap, and not a swipe", () => {
   const { told, taps, stroke } = hands()
   stroke([[100, 200], [104, 203]], 100)

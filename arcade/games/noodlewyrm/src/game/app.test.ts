@@ -9,13 +9,14 @@ import { fakeArcade, type FakeOptions } from "../../../../parts/seam/fake.ts"
 import { FakeElement, fakePage } from "../../../../parts/shell/page.ts"
 import { Child, CHILDREN } from "../core/child.ts"
 import { GARDENS } from "../core/gardens.ts"
+import type { Guide } from "../core/guide.ts"
 import type { Run } from "../core/run.ts"
 import { fullSave } from "../full.ts"
-import type { SaveData } from "../save.ts"
+import { SAVE, type SaveData } from "../save.ts"
 import { startGame } from "./app.ts"
 import type { View } from "./view.ts"
 
-type Hook = { win: () => void; start: (garden: number) => void; run: () => Run | null; view: () => View; lesson: () => number | null }
+type Hook = { win: () => void; start: (garden: number) => void; run: () => Run | null; view: () => View; lesson: () => number | null; guide: () => Guide; wish: () => void }
 
 function open(load?: Promise<LoadResult>, options: FakeOptions = {}, [innerWidth, innerHeight]: readonly [number, number] = [390, 844]) {
   const page = fakePage()
@@ -217,4 +218,47 @@ test("the first lesson never points away from the dumpling, however near it is r
       frames(0.2)
     }
   }
+})
+
+test("a double tap on Play is one press: the wyrm goes on as it was", async () => {
+  for (const size of [[320, 568], [390, 844], [568, 276], [1280, 800]] as const) {
+    const { page, settle, run, hook, canvas, frames } = open(undefined, {}, size)
+    await settle()
+    // On the title anywhere in the bowl plays: twice in one place, where a pad or the soup then is.
+    for (const r of [...hook().view().pads, { x: size[0] / 2, y: size[1] / 2, w: 0, h: 0 }].slice(0, 1)) {
+      const at = { x: r.x + r.w / 2, y: r.y + r.h / 2 }
+      page.tap(canvas, at)
+      await settle()
+      frames(0.12)
+      page.tap(canvas, at)
+      assert.equal(run().heading, 1, size.join("x"))
+      assert.deepEqual(run().queue, [])
+    }
+  }
+})
+
+test("the very first wish: the wyrm waits at each turn for the child, who presses what is lit and is given it", async () => {
+  const { page, settle, run, hook, frames, stored } = open(Promise.resolve(saved({ ...SAVE.empty(), runs: 1, eaten: 20, seen: 1 })))
+  await settle()
+  hook().start(0)
+  hook().wish()
+  assert.equal(run().wish, 0)
+  const KEYS = ["ArrowUp", "ArrowRight", "ArrowDown", "ArrowLeft"] as const
+  for (let i = 0; i < 200 && run().met.length === 0; i++) {
+    const { steps, bumps } = run()
+    const way = hook().guide().turn(run())
+    if (way !== null) {
+      // A slow child: more than a step goes by, and the turn is still there.
+      frames(0.3)
+      frames(0.3)
+      frames(0.3)
+      assert.ok(run().steps - steps <= 1)
+      if (hook().guide().turn(run()) === way) page.press(KEYS[way])
+    }
+    frames(0.05)
+    assert.equal(run().bumps, bumps)
+  }
+  assert.deepEqual(run().met, [0])
+  await settle()
+  assert.equal(stored<SaveData>()?.knots[0], 1)
 })

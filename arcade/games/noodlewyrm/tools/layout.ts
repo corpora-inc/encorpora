@@ -16,6 +16,12 @@ await walkGame({ dir: new URL("..", import.meta.url), name: "layout", query: "re
   await w.host("pause()")
   await w.sweep("in play")
   await w.host("resume()")
+  // The first wish: a guest at the rim, the path on the soup, the hand on a pad.
+  await w.test("T.wish()")
+  await w.rest(200)
+  await w.host("pause()")
+  await w.sweep("in play, with a wish")
+  await w.host("resume()")
   await w.tap(".menu-btn")
   await w.see(".sheet:not([hidden])")
   await w.sweep("menu")

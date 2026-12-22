@@ -1,9 +1,11 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
+import { childTable, type Mind, type Play, playChildren, thinkingPays } from "../../../../parts/children/index.ts"
 import { Rng } from "../../../../parts/rng/index.ts"
 import { Child, CHILDREN, drawing, playRun } from "./child.ts"
 import { CELLS, type Garden, GARDENS, SIZE } from "./gardens.ts"
+import { Guide } from "./guide.ts"
 import { cellsOf, isKnot, KNOTS } from "./knots.ts"
 import { type Dir, DIZZY, LEAST, opposite, QUEUE, Run, type RunSpec } from "./run.ts"
 
@@ -179,7 +181,7 @@ test("a careless child still grows; care grows longer; and no thought at all is 
   }
   for (const of of GARDENS) {
     const still = mean(of, () => null)
-    const noise = mean(of, (s) => new Child({ looks: 0, slow: 1, sees: 0, fidgets: 0.6, plans: false, draws: 0 }, s))
+    const noise = mean(of, (s) => new Child({ looks: 0, slow: 1, sees: 0, fidgets: 0.6, plans: false, draws: 0, errs: 0 }, s))
     const [careless, middling, careful] = (["careless", "middling", "careful"] as const).map((who) => mean(of, (s) => new Child(CHILDREN[who], s))) as [number, number, number]
     assert.ok(careless >= LEAST + 6, `${of.id}: careless ${careless}`)
     assert.ok(careless > still && careless > noise, `${of.id}: ${still} ${noise} ${careless}`)
@@ -203,5 +205,93 @@ test("from every bump, with any body, there is a way on", () => {
       for (let i = 0; i <= DIZZY && !run.over; i++) run.step()
       assert.ok(run.over || run.head !== head, `${of.id} ${seed}: stuck`)
     }
+  }
+})
+
+/** Goes along the path from the moment the wish is asked: a child who tries at once. */
+function eager(run: Run, knots: ReadonlySet<number>, seen: (e: { knot: number; steps: number; length: number }) => void): void {
+  const guide = new Guide()
+  const child = new Child({ ...CHILDREN.careful, draws: 0 }, run.spec.seed)
+  let asked: number | null = null
+  let since = 0
+  while (!run.over) {
+    guide.follow(run, run.wish !== null && knots.has(run.wish) ? run.wish : null)
+    const d = guide.path ? (guide.path.dirs[guide.at] as Dir) : child.press(run)
+    if (d !== null) run.turn(d)
+    const { wish, bumps } = run
+    if (wish !== asked) since = 0
+    asked = wish
+    since += 1
+    const laid = guide.path !== null
+    const met = run.step().find((e) => e.kind === "wish")
+    if (laid) assert.equal(run.bumps, bumps, `${run.garden.id} ${run.spec.seed}: the path led to a bump`)
+    if (met?.kind === "wish") seen({ knot: met.knot, steps: since, length: run.length })
+  }
+}
+
+test("a wish is asked only when the wyrm can draw all of it, and never stands when it cannot", () => {
+  for (const of of GARDENS) for (let seed = 1; seed <= 25; seed++) {
+    const run = new Run({ garden: of, seed, pace: 0, wishes: ALL })
+    const child = new Child([CHILDREN.careless, CHILDREN.middling, CHILDREN.careful][seed % 3] as typeof CHILDREN.careful, seed)
+    while (!run.over) {
+      const d = child.press(run)
+      if (d !== null) run.turn(d)
+      run.step()
+      if (run.wish !== null) assert.ok(run.length >= cellsOf(KNOTS[run.wish] as (typeof KNOTS)[number]), `${of.id} ${seed}: ${KNOTS[run.wish]?.id} at ${run.length}`)
+    }
+  }
+})
+
+test("a child who draws the wish the moment it is asked, by the path, is given it, in every garden; and is never led into a bump", () => {
+  for (const [k, knot] of KNOTS.entries()) for (const of of GARDENS) {
+    let quick = 0
+    let runs = 0
+    for (let seed = 1; seed <= 6; seed++) {
+      const got: number[] = []
+      eager(new Run({ garden: of, seed, pace: 0, wishes: [k], hot: seed % 2 === 0 }), new Set([k]), (e) => got.push(e.steps))
+      runs += 1
+      if ((got[0] ?? 99) <= knot.draw.length + 24) quick += 1
+    }
+    assert.ok(quick >= runs - 2, `${knot.id} in ${of.id}: ${quick} of ${runs}`)
+  }
+})
+
+test("the first guest's shape is not had by going straight, nor for nothing", () => {
+  for (const of of GARDENS) for (let seed = 1; seed <= 20; seed++) assert.deepEqual(playRun({ garden: of, seed, pace: 0, wishes: [0] }, null).met, [], of.id)
+})
+
+test("thinking pays in every garden: no press, one key held, all of them in turn, stairs or rows for ever do worse than a careless child", () => {
+  const stairs = (every: number) => (): Mind<number> => {
+    let n = 0
+    return () => (n++ % every === 0 ? ((n / every) % 2 < 1 ? 2 : 1) : 4)
+  }
+  // Along a row, one down, along the next: every cell in the end, with no thought at all.
+  const rows = (every: number) => (): Mind<number> => {
+    let n = 0
+    return () => [2, 1][n++ % every] ?? 4
+  }
+  for (const of of GARDENS) {
+    const table = playChildren<number>({
+      name: of.name,
+      games: 16,
+      most: 2000,
+      hold: 1,
+      tricks: { "stairs of eleven": stairs(11), "stairs of three": stairs(3), "rows of ten": rows(10), "rows of eleven": rows(11), "rows of twelve": rows(12) },
+      start: (seed): Play<number> => {
+        const run = new Run({ garden: of, seed, pace: 0, wishes: ALL })
+        const mind = new Child(CHILDREN.careful, seed)
+        return {
+          moves: () => (run.over ? [] : [4, 0, 1, 2, 3]),
+          play: (m) => {
+            if (m < 4) run.turn(m as Dir)
+            run.step()
+          },
+          think: () => mind.press(run) ?? 4,
+          outcome: () => ({ wins: 0, progress: run.longest / CELLS, rewards: run.longest }),
+        }
+      },
+    })
+    if (process.env["TABLE"]) console.log(childTable(table))
+    thinkingPays(table, { by: 12, measure: "rewards" })
   }
 })
