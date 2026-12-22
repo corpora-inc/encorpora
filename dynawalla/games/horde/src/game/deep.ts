@@ -43,21 +43,22 @@ export const TRAILS: readonly Trail[] = [
   { id: "bubbles", name: "BUBBLES", at: 0, col: [0.40, 0.85, 1.0] },
   { id: "mint", name: "MINT", at: 1, col: [0.35, 1.0, 0.70] },
   { id: "coral", name: "CORAL", at: 4, col: [1.0, 0.45, 0.40] },
-  { id: "lemon", name: "LEMON", at: 8, col: [1.0, 0.92, 0.30] },
-  { id: "violet", name: "VIOLET", at: 13, col: [0.70, 0.45, 1.0] },
-  { id: "rose", name: "ROSE", at: 19, col: [1.0, 0.45, 0.75] },
-  { id: "ember", name: "EMBER", at: 26, col: [1.0, 0.55, 0.15] },
-  { id: "frost", name: "FROST", at: 34, col: [0.80, 0.95, 1.0] },
-  { id: "moss", name: "MOSS", at: 43, col: [0.55, 0.85, 0.25] },
-  { id: "ruby", name: "RUBY", at: 53, col: [1.0, 0.18, 0.32] },
-  { id: "pearl", name: "PEARL", at: 64, col: [1.0, 0.96, 0.88] },
-  { id: "rainbow", name: "RAINBOW", at: 76, col: [1.0, 1.0, 1.0] },
+  { id: "lemon", name: "LEMON", at: 9, col: [1.0, 0.92, 0.30] },
+  { id: "violet", name: "VIOLET", at: 16, col: [0.70, 0.45, 1.0] },
+  { id: "rose", name: "ROSE", at: 25, col: [1.0, 0.45, 0.75] },
+  { id: "ember", name: "EMBER", at: 36, col: [1.0, 0.55, 0.15] },
+  { id: "frost", name: "FROST", at: 50, col: [0.80, 0.95, 1.0] },
+  { id: "moss", name: "MOSS", at: 66, col: [0.55, 0.85, 0.25] },
+  { id: "ruby", name: "RUBY", at: 84, col: [1.0, 0.18, 0.32] },
+  { id: "pearl", name: "PEARL", at: 104, col: [1.0, 0.96, 0.88] },
+  { id: "rainbow", name: "RAINBOW", at: 126, col: [1.0, 1.0, 1.0] },
 ]
 
-/** How many of one kind lights each of its five lanterns in the book. */
-const LANTERNS = [1, 60, 400, 1500, 4000]
-const RARE = [1, 25, 150, 600, 1800]
-const GUARDS = [1, 4, 10, 22, 45]
+/** How many of one kind lights each of its lanterns in the book. */
+export const LAMPS = 8
+const LANTERNS = [1, 60, 250, 700, 1600, 3200, 6000, 10_000]
+const RARE = [1, 20, 80, 220, 500, 1000, 1900, 3400]
+const GUARDS = [1, 3, 6, 10, 16, 24, 35, 50]
 const COMMON = new Set(["drifter", "darter", "sidle", "sporeling"])
 
 export function lanternsAt(key: string): readonly number[] {
@@ -78,9 +79,11 @@ export type Deep = {
   readonly trail: string
   /** Short dives in a row: what `mercy` reads. */
   readonly short: number
+  /** Dives in a row that cleared nothing: what `nextStage` reads. */
+  readonly tries: number
 }
 
-export const freshDeep = (): Deep => ({ v: 1, cleared: WATERS.map(() => 0), lit: {}, wishes: 0, diver: "lumi", trail: "bubbles", short: 0 })
+export const freshDeep = (): Deep => ({ v: 1, cleared: WATERS.map(() => 0), lit: {}, wishes: 0, diver: "lumi", trail: "bubbles", short: 0, tries: 0 })
 
 const whole = (v: unknown, max: number): number => (typeof v === "number" && Number.isFinite(v) && v > 0 ? Math.min(max, Math.floor(v)) : 0)
 
@@ -98,6 +101,7 @@ export function readDeep(data: unknown): Deep {
     diver: "lumi",
     trail: "bubbles",
     short: whole(d["short"], 99),
+    tries: whole(d["tries"], 999),
   }
   return chosen(read, d["diver"], d["trail"])
 }
@@ -149,6 +153,7 @@ export function recordDive(d: Deep, dive: Dive): { readonly deep: Deep; readonly
     lit,
     cleared: d.cleared.map((n, i) => (i === dive.water && dive.cleared ? Math.max(n, dive.depth) : n)),
     wishes: d.wishes + (dive.wish ? 1 : 0),
+    tries: dive.cleared ? 0 : d.tries + 1,
     short: dive.cleared || dive.seconds >= SHORT * 2 ? 0 : dive.seconds < SHORT ? d.short + 1 : Math.max(0, d.short - 1),
   }
   const news: News[] = []

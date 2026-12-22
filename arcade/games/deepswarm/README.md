@@ -1,7 +1,66 @@
 # DEEPSWARM in the arcade
 
-The Dynawalla game in `dynawalla/games/horde`, played in the arcade. Nothing
-of the game is copied here: this directory is the seam.
+A small bright fish swims; its light shines by itself; a whole sea of sleepy
+creatures wakes. The game is in `dynawalla/games/horde`, and is played there
+too, as its own first self. Nothing of it is copied here: this directory is
+the seam, the measurements and the career. What only the arcade has (below) is
+in that package and is never reached from Dynawalla.
+
+## A dive
+
+- **Six waters**, each with its own floor, its own creatures and its own way:
+  the reef is calm, the kelp has a current, the ship has treasure, the vents
+  have rings that rise, the ice slides, the deep is dark
+  (`horde/src/game/waters.ts`).
+- **A guardian** comes a minute in. Send it home and that depth is cleared;
+  the dive goes on for as long as the light lasts, with visitors. Waters open
+  at 1, 3, 6, 10 and 15 depths cleared, and each always has one depth more.
+  After two dives that clear nothing, another water is offered.
+- **Twenty-one creatures** with faces, names and manners, drawn by the sprite
+  shader (`horde/src/gfx/looks.ts`), and kept in the book with eight
+  lanterns each.
+- **Eleven lights.** Cards are a picture, a name, one plain change and how far
+  it has grown (`deck.ts`). `deck.test.ts` reads the words off each card, takes
+  it in the real game, and measures.
+- **Six divers** by depths cleared, each better at one thing and worse at
+  another; **twelve trails** by wishes. A **wish** is one small aim a dive.
+  None of it is bought.
+- **Harm** is what each creature declares, a second, times the depth
+  (`damage.ts`, `harm.test.ts`). After two short dives in a row the sea is
+  quietly gentler until a good one (`mercy` in `deep.ts`).
+- Words come from bags of a dozen (`words.ts`): none again until the rest.
+
+## The career
+
+`npm run measure` plays the real game with three simulated children in every
+water at two depths and writes `src/measured.json`. `npm run career` works a
+middling child's hundred sessions out from that, through the game's own save
+and rules; `src/career.test.ts` holds it, and this table.
+
+| Session | water | depth | creature | lantern | light | diver | trail | New since |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 2 | 2 | 14 | 13 | 3 | 2 | 2 | 35 |
+| 5 | 5 | 10 | 20 | 40 | 6 | 4 | 4 | 51 |
+| 10 | 6 | 18 | 21 | 61 | 8 | 5 | 5 | 35 |
+| 20 | 6 | 28 | 21 | 77 | 9 | 6 | 7 | 30 |
+| 50 | 6 | 45 | 21 | 94 | 10 | 6 | 11 | 39 |
+| 100 | 6 | 64 | 21 | 109 | 10 | 6 | 12 | 35 |
+
+The longest wait for something new: 3 sessions.
+
+A careless child waits at most 9 sessions for something new before the
+fiftieth, a careful one 3. These are simulated children: four dives in each
+place at depths 1 and 4, and depths past 4 are drawn on from those, a little
+harder each. In the first water a careless child's dives last about 100
+seconds.
+
+## For a composer
+
+`horde/src/core/score.ts` is the one place play says what a score needs, heard
+through `Audio.listen`: the state (title, shelf, calm, rising, danger,
+guardian, core, cards, problem, fallen, revived, cleared, surfaced, with the
+water and depth) and every action with its weight and pitch. The game makes the
+action sounds; it has a drone and no music yet.
 
 | File | What it is |
 |---|---|
@@ -9,6 +68,8 @@ of the game is copied here: this directory is the seam.
 | `src/adapter.ts` | The kit, as the game's two surfaces: its Dynawalla `Host`, and the `PlayHost` of its arcade mode (`horde/src/play.ts`). |
 | `src/adapter.test.ts` | The seam's tests: outcomes, rounds, events, stale saves. |
 | `game.json` | The manifest. |
+| `src/career.ts`, `src/measured.json` | A hundred sessions, from dives measured in the real game. |
+| `tools/` | `measure`, `career`. |
 | `media/` | The card image and clip, captured from real play. |
 
 The game is built from `horde/src/arcade.ts`, which never imports
@@ -21,14 +82,15 @@ area from the host's settings, and may not ship `env()`.
 |---|---|
 | `settings` | Sound, reduced motion (no shake, no flash, no zoom), light (the sunlit shallows) or dark, and the safe area. `hostClock`: the host's bar shows the time left, so the centre clock is not drawn (unmetered, it shows the run's own time). |
 | `pause`, `resume` | Nothing steps, draws or animates; the kit suspends the sound. |
-| `clock`, `warning`, `time-up` | The centre clock shows play time left, where the host's bar does not. At 60 s a banner; at 10 s the swarm stops coming. In the grace a last wave of light clears the water and the run is counted. At time-up, a still results card. |
-| `round` | A run is a round. Its score is everything slain. |
+| `clock`, `warning`, `time-up` | The centre clock shows play time left, where the host's bar does not. At 10 s the swarm stops coming, and the game says the water grows calm. In the grace a last wave of light clears the water, no cards are dealt, and the run is counted. At time-up, a still results card. |
+| `round` | A run is a round. Its score is everything woken. |
 | `problems.ask("chest")` | Every third upgrade deals a sealed card. Choosing it asks for a problem. On return the cards are gone at once and a moment says what it meant: right, the cache bursts open and shows the rare card it gave (1.3 s), then play; wrong, it stays sealed (1 s), then the three plain cards are dealt again without it. Any time the host added shows as `+1:00`. A tap or Enter ends a moment sooner. Declined, the four cards are as they were and the seal can still be opened. If the host could not show one after all (`unavailable`), the card becomes a cache to keep. `horde/src/game/returns.ts` plans every case. |
 | `problems.ask("revive")` | Once a run, beside DIVE AGAIN on the fallen card. Right: the card goes, the light rises (1.1 s), then the revive bursts out. Wrong: the dark holds (1 s), then the card again with the run counted and DIVE AGAIN. Declined or `unavailable`: RISE AGAIN stays on offer while the host can show a problem, and goes when it cannot. |
 | `problems.available` false | The sealed card is a cache to keep: it fills over 30 s of survival and opens by itself. |
-| `saves` | Best run, lifetime total, and the bonus weapons that total earns (one starts each dive beside SPLINTER). Every store is merged with the last state known (loaded, stored, or found stale on the server) to the larger of every number, and the merged state goes back to the game, so a device that played on with old numbers never writes them over another's. |
+| `saves` | Best run, lifetime total, the bonus lights that total earns (one starts each dive beside SPLINTER), and `deep`: depths cleared, creatures woken, wishes, and the diver and trail chosen. A save from before `deep` loads with every number it had. Every store is merged with the last state known (loaded, stored, or found stale on the server) to the larger of every number, and the merged state goes back to the game, so a device that played on with old numbers never writes them over another's. |
 | `report` | `run-ended` and `seal`, as `game.json` declares them. A seal's `step` is what happened: `opened`, `shut` (wrong), `declined`, or `unavailable` when the host could not show a problem after all. |
-| `settings.stress` | Declared (`"stress": true`). The water as the late game fills it, at once: the escalation clock starts seven paced minutes in (the late creature mix and toughness), the whole target population spawns at once so the water is full from the first frame, the diver carries HALO, ARC, PULSE and SWARM and cannot be hurt, and every upgrade is taken at once, so nothing stops the swarm while the check times frames. Such a run saves nothing, and the host counts nothing from it. |
+| `settings.stress` | Declared (`"stress": true`). The water as the late game fills it, at once: the escalation clock starts seven paced minutes in (the late creature mix and toughness), the whole target population spawns at once so the water is full from the first frame, every kind of creature comes at once, the diver carries HALO, ARC, PULSE and SWARM and cannot be hurt, and every upgrade is taken at once, so nothing stops the swarm while the check times frames. Such a run saves nothing, and the host counts nothing from it. |
+| `settings.pilot` | Declared (`"pilot": true`). A middling child plays by itself (`horde/src/game/pilot.ts`), falls, and dives again. |
 | `audio()` | The game's one audio context. |
 
 ## Holding the frame rate

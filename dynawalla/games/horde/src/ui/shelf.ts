@@ -3,7 +3,7 @@
  * (with their trails and first lights), and the book of creatures. Everything
  * not found yet is there as a shape, with what would bring it.
  */
-import { type Deep, DIVERS, divers, lanterns, TRAILS, trails } from "../game/deep.ts"
+import { type Deep, DIVERS, divers, LAMPS, lanterns, TRAILS, trails } from "../game/deep.ts"
 import type { WeaponKey } from "../game/loadout.ts"
 import { clearsOf, isOpen, KINDS, opensAt, WATERS } from "../game/waters.ts"
 import { BOOK_ART, CLOSE_ART, lightArt, MAP_ART } from "./icons.ts"
@@ -237,7 +237,7 @@ export class Shelf {
       if (!met) pic.classList.add("hz-unmet")
       const lamps = el("div", "hz-lamps")
       const on = lanterns(k.key, lit)
-      for (let n = 0; n < 5; n++) lamps.appendChild(el("i", n < on ? "hz-lit" : ""))
+      for (let n = 0; n < LAMPS; n++) lamps.appendChild(el("i", n < on ? "hz-lit" : ""))
       b.append(pic, el("b", "", met ? k.name : "???"), el("span", "", met ? k.manner : "Out there somewhere"), lamps)
       grid.appendChild(b)
     }

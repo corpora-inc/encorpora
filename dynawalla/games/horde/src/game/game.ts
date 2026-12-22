@@ -2670,7 +2670,7 @@ export class Game {
   private stage(): Stage {
     const cleared = this.deep.cleared
     if (this.water !== null && isOpen(cleared, this.water)) return { water: this.water, depth: (cleared[this.water] ?? 0) + 1 }
-    return nextStage(cleared)
+    return nextStage(cleared, this.deep.tries)
   }
 
   private newDive(): Dive {

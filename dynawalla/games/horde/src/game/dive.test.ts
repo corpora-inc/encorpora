@@ -2,7 +2,7 @@
 // guardian does what it is for. Rules first, then the real game.
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { DIVERS, freshDeep, lanternsAt, mercy, mergeDeep, readDeep, recordDive, TRAILS } from "./deep.ts"
+import { DIVERS, freshDeep, LAMPS, lanternsAt, mercy, mergeDeep, readDeep, recordDive, TRAILS } from "./deep.ts"
 import { E_INDEX, ENEMIES } from "./enemies.ts"
 import { headless, inside } from "./headless.ts"
 import { freshProgress, mergeProgress, readProgress, recordRun } from "./progress.ts"
@@ -44,6 +44,18 @@ test("clearing what is offered opens every water in turn, and there is always a 
     cleared[s.water] = s.depth
   }
   assert.deepEqual(order, [0, 1, 2, 3, 4, 5])
+})
+
+test("a child stuck at one depth is offered another water, then comes back", () => {
+  const cleared = [1, 1, 0, 0, 0, 0]
+  const offered = Array.from({ length: 8 }, (_, tries) => nextStage(cleared, tries).water)
+  assert.equal(offered[0], offered[1])
+  assert.notEqual(offered[1], offered[2])
+  assert.equal(new Set(offered).size, 2, "both open waters, and only those")
+  let d = { ...freshDeep(), cleared }
+  for (let i = 0; i < 2; i++) d = recordDive(d, { water: offered[0] as number, depth: 2, seconds: 90, cleared: false, wish: false, lit: {} }).deep as typeof d
+  assert.equal(d.tries, 2)
+  assert.equal(recordDive(d, { water: 0, depth: 2, seconds: 90, cleared: true, wish: false, lit: {} }).deep.tries, 0)
 })
 
 test("a save from before the waters loads with every number it had", () => {
@@ -201,5 +213,8 @@ test("divers trade one thing for another, and their words are true in the water"
 test("what is collected keeps coming a long way out", () => {
   assert.ok((DIVERS.at(-1)?.at ?? 0) >= 20)
   assert.ok((TRAILS.at(-1)?.at ?? 0) >= 70)
-  for (const k of KINDS) assert.equal(lanternsAt(k.key).length, 5)
+  for (const k of KINDS) {
+    assert.equal(lanternsAt(k.key).length, LAMPS)
+    assert.ok(lanternsAt(k.key).every((n, i, all) => i === 0 || n > (all[i - 1] as number)))
+  }
 })

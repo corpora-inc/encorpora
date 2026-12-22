@@ -99,15 +99,18 @@ export const isOpen = (cleared: readonly number[], water: number): boolean => cl
 /**
  * The dive to offer next: the newest water first, then one depth more in each
  * of the others, so places take turns and nobody is sent down one hole.
+ * `tries` is how many dives in a row cleared nothing: after every two, the
+ * offer moves on to another water, and comes back round in time.
  */
-export function nextStage(cleared: readonly number[]): Stage {
-  for (let round = 0; round < 400; round++) {
+export function nextStage(cleared: readonly number[], tries = 0): Stage {
+  const order: number[] = []
+  for (let round = 0; round < 1200 && order.length < WATERS.length; round++) {
     for (let water = Math.min(round, WATERS.length - 1); water >= 0; water--) {
-      const depth = round - water + 1
-      if (isOpen(cleared, water) && (cleared[water] ?? 0) < depth) return { water, depth: (cleared[water] ?? 0) + 1 }
+      if (!order.includes(water) && isOpen(cleared, water) && (cleared[water] ?? 0) < round - water + 1) order.push(water)
     }
   }
-  return { water: 0, depth: (cleared[0] ?? 0) + 1 }
+  const water = order[Math.floor(tries / 2) % Math.max(1, order.length)] ?? 0
+  return { water, depth: (cleared[water] ?? 0) + 1 }
 }
 
 /** How much more there is of everything at a depth. The first is 1 throughout. */

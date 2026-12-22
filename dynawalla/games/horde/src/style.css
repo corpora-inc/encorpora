@@ -1225,8 +1225,8 @@
 .hz-tile.hz-chosen, .hz-chipbtn.hz-chosen, .hz-dot.hz-chosen { border-color: #ffd166; }
 .hz-locked { opacity: 0.8; cursor: default; }
 .hz-unmet { filter: brightness(0) opacity(0.45); }
-.hz-lamps { display: flex; gap: 5px; margin-top: auto; padding-top: 5px; }
-.hz-lamps i { width: 10px; height: 10px; border-radius: 50%; border: 2px solid rgba(255, 220, 130, 0.5); }
+.hz-lamps { display: flex; gap: 4px; margin-top: auto; padding-top: 5px; }
+.hz-lamps i { width: 9px; height: 9px; border-radius: 50%; border: 2px solid rgba(255, 220, 130, 0.5); }
 .hz-lamps i.hz-lit { background: #ffd166; border-color: #ffe9a8; box-shadow: 0 0 8px #ffb03a; }
 .hz-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .hz-sheet .hz-chipbtn { display: inline-flex; align-items: center; gap: 8px; min-width: 48px; justify-content: center; border-width: 3px; border-radius: 14px; }
