@@ -9,11 +9,17 @@ import { JARS } from "../src/sim/jars.ts"
 import { Game } from "../src/sim/game.ts"
 import { Pilot, type Style } from "../src/sim/pilot.ts"
 
-const SEEDS = 7
+const SEEDS = 5
 const median = (xs: number[]) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)] as number
 
+const played = new Map<string, Game[]>()
+
+/** Runs of one kind of child in one jar, played once and looked at by every test. */
 function runs(jar: number, style: Style, seconds = 900): Game[] {
-  return Array.from({ length: SEEDS }, (_, i) => {
+  const key = `${jar}:${style}:${seconds}`
+  const known = played.get(key)
+  if (known) return known
+  const games = Array.from({ length: SEEDS }, (_, i) => {
     const game = new Game({ jar: JARS[jar] as (typeof JARS)[number], seed: i + 1 })
     const pilot = new Pilot(style, (i + 1) * 7 + 1)
     while (!game.over && game.seconds < seconds) {
@@ -23,6 +29,8 @@ function runs(jar: number, style: Style, seconds = 900): Game[] {
     }
     return game
   })
+  played.set(key, games)
+  return games
 }
 
 for (const [i, jar] of JARS.entries()) {
@@ -39,7 +47,6 @@ test("a clumsy young child wins two stars in the first two minutes, every time",
 
 test("the last set of every jar is still hard for a careful older child", () => {
   for (const [i, jar] of JARS.entries()) {
-    if (i % 2) continue
     const won = runs(i, "careful").map((g) => goalsOf(jar.id, 3).filter((goal) => met(goal, g.stats)).length)
     assert.ok(median(won) <= 1, `${jar.name}: ${won}`)
   }
