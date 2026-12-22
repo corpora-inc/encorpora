@@ -15,7 +15,7 @@ import { type Deal, Game, type Mood, MOODS } from "../core/game.ts"
 import { Mind } from "../core/mind.ts"
 import { looks as looksOf } from "../core/players.ts"
 import { Rng } from "../core/rng.ts"
-import { canMove, countOf, DIG, DRAW, deal as dealState, fromOf, HOME, legalMoves, liftable, rankOf, suitOf, type State, toOf, WASTE, warm } from "../core/rules.ts"
+import { canMove, countOf, DIG, DRAW, deal as dealState, fromOf, HOME, homeCount, legalMoves, liftable, rankOf, suitOf, type State, toOf, WASTE, warm } from "../core/rules.ts"
 import { finish as finishMoves } from "../core/tap.ts"
 import { VARIANTS, variant, type VariantId } from "../core/variants.ts"
 import { type Moment, Voice } from "../core/voice.ts"
@@ -31,6 +31,7 @@ import { type Insets, layoutFor } from "./layout.ts"
 import { paintTable } from "./scenery.ts"
 import { type Harvest, type OfferAnswer, Seam, type ShopItem } from "./seam.ts"
 import { Sound } from "./sound.ts"
+import { dealState as playState, type PlayState } from "./score.ts"
 import { Settle } from "./settle.ts"
 import type { G } from "./suits.ts"
 import { TableView } from "./table.ts"
@@ -280,6 +281,9 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
     wantHint = null
     idle = 0
     guiding = false
+    streak = 0
+    turnedOver = false
+    toldRun = 0
     // The first games, and the first of each new patience, show the way when a child waits.
     guided = totalPlayed(seam.save) < 2 || seam.save.played[g.deal.variant] === 0
     screen = "play"
@@ -399,6 +403,19 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
     const text = arcade.settings.hostClock || remaining === null ? null : clockText(remaining)
     clockEl.hidden = text === null
     if (text !== null && clockEl.textContent !== text) clockEl.textContent = text
+    tellScore()
+  }
+
+  /** Moves lately that brought a card home or made a long run longer. */
+  let streak = 0
+  let turnedOver = false
+
+  /** Say where play stands, for whoever plays the music (`score.ts`). */
+  function tellScore(): void {
+    const s = game?.state ?? null
+    const off: Partial<Record<Screen, PlayState>> = { home: "title", games: "shelf", today: "shelf", book: "shelf", style: "shelf", stuck: "stuck", moment: "problem", won: "won", end: "end" }
+    const state = off[screen] ?? (s === null || game?.won ? "won" : finishing ? "flying" : playState(s, turnedOver || s.stock.length === 0, streak))
+    sound.scene({ state, patience: s?.v.id ?? null, home: s ? homeCount(s) / 52 : 0 })
   }
 
   // ─── Moves ─────────────────────────────────────────────────────────────────
@@ -429,6 +446,9 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
     guiding = false
     view.showHint(null)
     wantHint = null
+    if (step.recycled) turnedOver = true
+    if (step.home > 0 || step.runs > 0 || (m >= 0 && toOf(m) < WASTE && liftable(s, toOf(m)) > 5)) streak++
+    else if (m !== DRAW) streak = 0
     // The picture and the sound, at once.
     if (m === DRAW) {
       if (step.recycled) {
@@ -778,6 +798,7 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
     screenEl.className = `screen ${next}${same ? " same" : ""}${dimmed ? " dimmed" : ""}`
     screenEl.replaceChildren(...children.filter((c): c is HTMLElement => c !== null))
     focus(screenEl.querySelector<HTMLButtonElement>("button.primary"))
+    tellScore()
   }
 
   const closeX = (on: () => void) => h("button", { class: "round close-x", label: "Close", on }, ic("close"))
