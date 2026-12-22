@@ -1,5 +1,5 @@
 {
-  "name": "encorpora/arcade/games/starter",
+  "name": "encorpora/arcade/parts/starter",
   "targets": {
     "build": {
       "cache": true,

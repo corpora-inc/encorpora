@@ -34,7 +34,7 @@ export function newGame(id: string, title: string, games = GAMES): string {
     for (const name of readdirSync(at)) {
       const path = join(at, name)
       if (statSync(path).isDirectory()) rename(path)
-      else if (TEXT.has(extname(name))) writeFileSync(path, readFileSync(path, "utf8").replace(/\bStarter\b/g, () => title).replace(/\bstarter\b/g, id))
+      else if (TEXT.has(extname(name))) writeFileSync(path, readFileSync(path, "utf8").replace(/arcade\/parts\/starter/g, () => `arcade/games/${id}`).replace(/\bStarter\b/g, () => title).replace(/\bstarter\b/g, id))
     }
   }
   rename(dir)
