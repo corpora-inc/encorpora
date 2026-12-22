@@ -14,8 +14,8 @@ import { payState, usePayStore, type CheckoutKind } from "./store";
  * confirmation, or on the plan again after leaving Stripe (its back link or
  * the browser's Back: both land on that same overlay).
  * (Stripe's own `session_id` isn't used: the server's checkout id is.) Null
- * when it names no learner this account can see (another device's
- * enrollment checkout, which names none): the caller's own screen then.
+ * when it names no learner this account can see (a plan bought before any
+ * learner): the caller's own screen then.
  */
 export async function stripeReturnTarget(
   session: AuthSession,
@@ -31,10 +31,10 @@ export async function stripeReturnTarget(
   if (search.billing === "account") return null;
   const open = payState(session.accountId).checkout;
   const opened = open?.kind === kind ? open : undefined;
-  // A learner checkout records its learner; an enrollment checkout names
-  // none until it is claimed, so only this tab knows who it was for.
+  // The checkout's own learner, from the server, on any device. An enrollment
+  // from before those named one: only the tab that opened it knows.
   const recorded =
-    kind === "learner" && purchaseId
+    purchaseId
       ? await purchaseLearner(session, purchaseId).catch((error) => {
           console.error("The checkout's learner wasn't found", error);
           return null;

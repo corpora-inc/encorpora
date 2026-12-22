@@ -13,11 +13,15 @@ import type { PayLearner } from "./context";
  * the parent is asked (WhoIsItFor.tsx).
  */
 
-type Purchase = { id: string; learnerId?: string | null };
+type Purchase = {
+  id: string;
+  learnerId?: string | null;
+  intendedLearnerId?: string | null;
+};
 
-/** The learner a purchase was bought for: the one the server gave it to, or
- * the one this tab opened its checkout for. Null when neither says, or when
- * that learner can't take it any more (deleted, or has access already). */
+/** The learner a purchase was bought for: the one the server gave it to, the
+ * one its checkout named, or, for a checkout from before those named one, the
+ * one this tab opened it for. Null when none says, or when that learner can't take it any more (deleted, or has access already). */
 export function planHolder(
   me: SignedInMe,
   purchase: Purchase | null | undefined,
@@ -25,8 +29,9 @@ export function planHolder(
   if (!purchase) return null;
   if (purchase.learnerId) return liveLearner(me, purchase.learnerId) ?? null;
   const returned = payState(me.account.id).returned;
-  const learner =
-    returned?.kind === "enrollment" && returned.checkoutId === purchase.id
+  const learner = purchase.intendedLearnerId
+    ? liveLearner(me, purchase.intendedLearnerId)
+    : returned?.kind === "enrollment" && returned.checkoutId === purchase.id
       ? liveLearner(me, returned.learnerId)
       : undefined;
   return learner && !learner.hasAccess ? learner : null;

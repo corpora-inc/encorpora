@@ -254,7 +254,13 @@ function EnrollmentCheckout() {
   const offer = plans.find((entry) => entry.interval === interval) ?? plans[0]!;
   // Keep an abandoned checkout until the parent picks another plan; the
   // server closes its Stripe session when a new plan is requested.
-  const resume = open?.url && open.interval === offer.interval ? safeCheckout(open.url) : null;
+  // One opened for another learner is never resumed for this one.
+  const resume =
+    open?.url &&
+    open.interval === offer.interval &&
+    (learner.simulation || open.intendedLearnerId === learner.id)
+      ? safeCheckout(open.url)
+      : null;
   const digest = view.noticeDigest;
   const busy = checkout.isPending || checkout.isSuccess;
   return (
@@ -301,6 +307,7 @@ function EnrollmentCheckout() {
                 requestId,
                 offer,
                 noticeDigest: digest,
+                learnerId: learner.simulation ? undefined : learner.id,
                 renewRequestId: () => (requests.current[offer.interval] = crypto.randomUUID()),
               },
               {

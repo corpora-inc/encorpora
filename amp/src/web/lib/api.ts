@@ -107,6 +107,8 @@ const messages: Record<string, string> = {
     "This payment is no longer active, so it can't be given to a learner. Open billing to review it.",
   paid_license_requires_reconciliation:
     "This payment needs a billing review before access starts. Contact support; you won't be charged again.",
+  plan_bought_for_another:
+    "This plan was bought for another learner. Open their page to see it.",
   license_already_assigned:
     "This plan already belongs to another learner. Open practice to continue.",
   learner_already_licensed:
