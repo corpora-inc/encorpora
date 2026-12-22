@@ -8,6 +8,14 @@ const authoredConnections: (Omit<SkillConnection, "skillId" | "direction"> & {
   to: string;
 })[] = [
   {
+    from: "dilations-similarity",
+    to: "slope",
+    kind: "application",
+    explanation:
+      "Scaling a right triangle's horizontal and vertical changes by the same factor preserves their ratio. This explains why triangles along one straight line give the same slope.",
+    templateIds: ["slope-triangle-statements"],
+  },
+  {
     from: "whole-number-equality",
     to: "one-step-equations",
     kind: "extension",
@@ -24,28 +32,12 @@ const authoredConnections: (Omit<SkillConnection, "skillId" | "direction"> & {
     templateIds: ["piecewise-evaluate"],
   },
   {
-    from: "triangle-law-proofs",
-    to: "oblique-triangles",
-    kind: "application",
-    explanation:
-      "The altitude derivation of the laws of sines and cosines shows which measurements each law needs. Solving an oblique triangle applies the matching law to those measurements.",
-    templateIds: ["triangle-law-reasoning"],
-  },
-  {
     from: "model-quantities",
     to: "linear-equation-modeling",
     kind: "application",
     explanation:
       "A linear equation for a situation needs defined quantities first: a variable with units for each changing quantity, and a rate in dependent unit per independent unit.",
     templateIds: ["model-quantity-roles", "linear-model-equation"],
-  },
-  {
-    from: "dilations-similarity",
-    to: "slope",
-    kind: "application",
-    explanation:
-      "Scaling a right triangle's horizontal and vertical changes by the same factor preserves their ratio. This explains why triangles along one straight line give the same slope.",
-    templateIds: ["slope-triangle-statements"],
   },
   {
     from: "slope",
@@ -113,14 +105,6 @@ const authoredConnections: (Omit<SkillConnection, "skillId" | "direction"> & {
     templateIds: ["sinusoid-parameters"],
   },
   {
-    from: "trigonometric-equations",
-    to: "periodic-modeling",
-    kind: "application",
-    explanation:
-      "Setting a sinusoidal model equal to a value and solving gives the times at which the modeled quantity reaches that value.",
-    templateIds: ["sinusoid-model"],
-  },
-  {
     from: "periodic-modeling",
     to: "parametric-models",
     kind: "extension",
@@ -129,8 +113,8 @@ const authoredConnections: (Omit<SkillConnection, "skillId" | "direction"> & {
     templateIds: ["sinusoid-model"],
   },
   {
-    from: "oblique-triangles",
-    to: "trigonometric-area",
+    from: "trigonometric-area",
+    to: "oblique-triangles",
     kind: "related",
     explanation:
       "The height used to count triangles in the ambiguous case is b sin A, the same product that appears in the area formula one half ab sin C.",
@@ -151,14 +135,6 @@ const authoredConnections: (Omit<SkillConnection, "skillId" | "direction"> & {
     explanation:
       "The inputs that make a denominator zero are the holes and vertical asymptotes of the graph. They are also the excluded values that must be checked when solving a rational equation.",
     templateIds: ["rational-equation-check"],
-  },
-  {
-    from: "nonlinear-intersection-reading",
-    to: "graphical-equation-solving",
-    kind: "extension",
-    explanation:
-      "Reading shared points of a line and a parabola extends to any equation f(x) = g(x): the solutions are the inputs where the two outputs match. A table of values locates them.",
-    templateIds: ["graphical-solution-table"],
   },
   {
     from: "graphical-equation-solving",
@@ -204,15 +180,12 @@ const authoredConnections: (Omit<SkillConnection, "skillId" | "direction"> & {
 
 // from | to | kind | explanation | evidence template (a problem family of either endpoint)
 const connectionTable = `
-compare-small-groups|compare-numerals|extension|Pairing objects shows which group has more. The same comparison is recorded by which numeral is greater.|greater-numeral
-compare-two-digit|compare-three-digit|extension|Compare the largest place first, and move to the next place only when digits match. Three-digit numbers add a hundreds place to that rule.|compare-three-digit
 compare-three-digit|large-place-value|extension|The same left-to-right place comparison works for any number of digits.|compare-multidigit
 facts-within-5|addition-facts|extension|Instant recall of small facts is the base for related addition and subtraction facts up to 20.|related-subtraction
 multiple-addends|whole-add-subtract|extension|Adding several numbers by place value is the same regrouping used to add larger multidigit numbers.|add-multidigit
 mental-tens-hundreds|powers-of-ten|extension|Shifting a value by ten or one hundred in place value becomes multiplying and dividing by powers of ten.|multiply-power-of-ten
 addition-facts|multiplication-meaning|application|Repeated addition of equal groups gives a multiplication total, so fluent sums make equal-group totals easier.|equal-tray-total
 money-values|decimal-arithmetic|application|Dollars and cents are hundredths of a dollar. Adding money is adding decimals aligned by place.|decimal-addition
-missing-factor|one-step-equations|extension|An unknown factor in a fact is a one-step equation. A letter can stand for the unknown number.|one-step-equation
 fraction-model|decimal-fractions|related|A tenths or hundredths grid is a fraction model whose whole is divided into ten or one hundred equal parts.|decimal-grid-read
 fraction-comparison|compare-decimals|related|Decimals are fractions with denominators of ten or one hundred. Comparing tenths and hundredths is comparing fractions.|compare-decimals-hundredths
 fraction-comparison|unit-rates|related|Choosing the better buy compares two quotients, in the same way as comparing two fractions.|better-buy
@@ -241,8 +214,6 @@ absolute-value-equations|piecewise-functions|extension|The absolute value functi
 triangle-construction|congruence-criteria|application|Three given sides or angles that fix a triangle's shape are the conditions behind the congruence criteria.|triangle-congruence-criteria
 signed-data-summaries|statistical-summary-comparison|extension|Median and range of one data set extend to comparing groups, including how outliers move the center.|outlier-center-shift
 qualitative-graphs|piecewise-functions|extension|A graph with rising, flat and falling sections is a function with a different rule on each section.|piecewise-reading
-formula-rearrangement|symbolic-linear-constraints|extension|Solving a formula for one variable extends to solving equations whose coefficients are letters.|literal-equation-solve
-linear-equation-modeling|systems-modeling|extension|One linear model extends to two models compared together, where the solution is when they agree.|system-model-value
 linear-equation-modeling|regression-interpretation|application|A fitted line is a linear model, with slope as a rate and intercept as a starting value.|regression-line-predict
 arithmetic-sequences|growth-comparison|related|An arithmetic sequence adds a constant each step and a geometric sequence multiplies. Comparing them shows linear against exponential growth.|linear-or-exponential
 quadratic-minimum|nonlinear-equation-modeling|application|The vertex of a parabola gives the greatest or least value of a quadratic model, such as maximum height.|quadratic-context-model
@@ -254,13 +225,11 @@ sequence-sums|exponential-equations|application|Finding how many terms are neede
 scientific-notation|logarithms|related|Scientific notation writes numbers as powers of ten, and a base-ten logarithm is that exponent.|log-exponential-form
 elimination-proof|matrix-systems|application|Adding multiples of one equation to another in elimination is the row operation used to solve systems with matrices.|elimination-equivalent
 symbolic-linear-constraints|matrix-systems|application|Whether a parameter gives one, none or infinitely many solutions is decided by the same conditions that decide matrix systems.|parameter-solution-count
-inequality-regions|systems-modeling|application|The overlap of half-plane regions is the set of feasible choices in a constrained model.|constraint-feasible
 cross-representation-comparison|growth-comparison|extension|Comparing functions in different forms extends to asking which kind of growth eventually exceeds the other.|linear-or-exponential
 growth-comparison|model-validation|application|Choosing between linear and exponential models by how the data grow is part of checking whether a model fits.|linear-or-exponential
 slope-proofs|tangent-construction|application|A tangent is perpendicular to the radius at the point of tangency, and perpendicular lines have slopes whose product is -1.|perpendicular-slopes
 segment-division|vectors|extension|A point that divides a segment in a ratio is the start point plus that fraction of the vector between the endpoints.|segment-partition
 dilation-properties|solid-volume-models|application|A scale factor k multiplies lengths by k and volumes by k cubed, which models scaled solids.|similar-solid-volume
-dilation-properties|circle-similarity|application|A dilation maps one circle onto any other, so all circles are similar.|dilation-measure
 complementary-trigonometry|geometric-modeling|application|Complementary angle relations let one trig ratio find a height or distance in a modeling problem.|complementary-trig
 probability-addition|expected-value|application|Mutually exclusive outcomes add, so the probability of a set of outcomes is the sum of their probabilities in an expected value.|expected-value
 probability-multiplication|decision-strategies|application|Along a decision tree, probabilities multiply along each path to find the chance of each payoff.|multiplication-rule-probability
@@ -353,18 +322,16 @@ parabola-locus|conic-sections|extension|A parabola is the points equally far fro
 conic-sections|parametric-models|related|A circle or ellipse can be traced by x = h + a cos t, y = k + b sin t, which satisfies the conic's standard equation because cos² t + sin² t = 1.|conic-standard-form
 line-angle-proofs|geometric-constructions|application|Points equidistant from two endpoints lie on the perpendicular bisector. That fact is why arcs of equal radius from both endpoints construct it.|line-angle-proof-reasons
 triangle-proofs|coordinate-proofs|application|The midsegment and median facts can be checked with coordinates: a midsegment has half the vector of the side it is parallel to.|triangle-theorem-consequences
-parallelogram-proofs|coordinate-proofs|application|Bisecting diagonals and congruent rectangle diagonals become coordinate tests: compare midpoints of diagonals and diagonal lengths.|parallelogram-property-consequences
 polygon-symmetries|transformation-constructions|extension|A symmetry is a rotation or reflection that maps a figure onto itself. Mapping a figure onto a different position uses compositions of the same transformations.|polygon-symmetry-counts
 transformation-constructions|circle-similarity|application|Mapping one circle onto another uses a translation followed by a dilation, which is a composition chosen like any other figure-to-image sequence.|circle-dilation-scaling
 inscribed-polygons|triangle-circles|extension|The circle through the vertices of a regular inscribed polygon is its circumscribed circle, the circle whose center is where the perpendicular bisectors of the sides meet.|inscribed-polygon-reasoning
 triangle-circles|tangent-construction|related|The incircle of a triangle is tangent to all three sides, and each radius to a point of tangency is perpendicular to that side.|tangent-circle-computation
 tangent-construction|circle-equations|application|The tangent at a point of a circle is perpendicular to the radius to that point, so its slope is the negative reciprocal of the radius slope.|tangent-circle-computation
-solid-volume-models|density-modeling|application|Mass is density times volume, so a solid's volume formula gives the mass of a rod or block of known density.|density-context
 density-modeling|geometric-design|related|Mass is density times volume, and the cost of painting a wall is a price per square meter times the painted area. Both multiply a rate per unit by a measured amount, which is how a design is priced.|geometric-design-constraint
 geometric-design|nonlinear-equation-modeling|extension|The area of a three-sided fenced garden, width times (fence minus two widths), is a quadratic constraint model with a greatest value.|geometric-design-constraint
 cavalieri-principle|solid-volume-models|application|Equal cross-sections show that an oblique solid has the volume of the right solid with the same base and perpendicular height.|cavalieri-volume-reasoning
 sections-and-revolutions|solid-volume-models|application|A rotated rectangle, right triangle or semicircle sweeps out a cylinder, cone or sphere, whose volume formula gives the volume.|section-revolution-solid
-similarity-theorems|pythagorean-theorem|related|The two leg relations of a right triangle with its altitude add to give the Pythagorean theorem.|similarity-theorem-length
+pythagorean-theorem|similarity-theorems|related|The two leg relations of a right triangle with its altitude add to give the Pythagorean theorem.|similarity-theorem-length
 `;
 
 function parseConnectionTable(table: string): typeof authoredConnections {

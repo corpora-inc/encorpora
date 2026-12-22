@@ -29,13 +29,14 @@ test("a missed skill is repaired near its own level", () => {
     "graph-links", // reading pairs of stops, grade 4
     "logical-arguments", // comparing implications, Algebra I
     "matrix-data", // reading rows and columns of a table, grade 8
+    "model-validation", // residuals of a fitted line, Algebra I
     "network-optimization", // comparing route lengths, Algebra I
     "paired-records", // counting in a list, grade 1
     "pcx-model-constraints", // the turning point of a parabola, Algebra I
     "pcx-rate-patterns", // average rates of change, Algebra I
     "permutations-combinations", // when order matters, Algebra I
+    "qualitative-graphs", // reading a point on a graph, grade 5
     "rational-exponents", // exponent laws and roots, grade 8
-    "seat-allocation", // a share of a total, grade 6
     "set-equivalence", // finite sets, grade 7, and remainders, grade 6
     "simulation-model-checks", // probability and sampling, grade 7
     "voting-methods", // first choices and approvals, Algebra I
@@ -169,6 +170,12 @@ const needed: readonly [skill: string, needs: string, use: string][] = [
   ["logarithms", "rational-exponents", "takes the logarithm of a root"],
   ["circle-theorems", "pythagorean-theorem", "finds a tangent length"],
   ["triangle-proofs", "line-angle-proofs", "cites alternate interior angles"],
+  ["special-right-triangles", "similarity-proofs", "scales one triangle"],
+  ["slope-proofs", "slope", "compares two slopes"],
+  ["irrational-numbers", "approximate-roots", "tells exact roots from others"],
+  ["polynomial-zeros", "quadratic-equations", "solves the quadratic left over"],
+  ["arrays", "three-addends", "adds equal rows"],
+  ["line-plots", "categorical-data", "counts marks in a display"],
 ];
 test("a skill lists the earlier idea its problems use", () => {
   for (const [skill, needs, use] of needed)
