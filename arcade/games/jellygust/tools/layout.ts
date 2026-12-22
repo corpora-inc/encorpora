@@ -12,7 +12,7 @@ later.suns.fill(0, 78)
 later.seeds = 420
 later.rounds = 160
 later.chain = 12
-later.seen = 63
+later.seen = 4095
 later.rests = 9
 // The card at its fullest.
 later.news = ["place:8", "find:21"]

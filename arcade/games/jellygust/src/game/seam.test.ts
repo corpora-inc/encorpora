@@ -52,7 +52,7 @@ const full: SaveData = {
   own: ["kite-star"],
   gifts: ["kite:fish"],
   kite: "fish",
-  left: [{ n: 4, seed: 99, extra: 2, swaps: [1, 8, 30] }],
+  left: [{ rule: 2, n: 4, seed: 99, extra: 2, swaps: [1, 8, 30] }],
   news: ["find:3"],
 }
 
@@ -74,7 +74,7 @@ test("a level put down is picked up as it was, swap for swap", async () => {
 })
 test("a level left in a save that no longer fits is dealt anew", async () => {
   const { seam } = await ready()
-  seam.save.left = [{ n: 0, seed: 3, extra: 0, swaps: [0, 0, 0, 0, 0, 0] }]
+  seam.save.left = [{ rule: 2, n: 0, seed: 3, extra: 0, swaps: [0, 0, 0, 0, 0, 0] }]
   assert.equal(seam.open(0, 8).seed, 8)
   assert.deepEqual(seam.save.left, [])
 })
@@ -144,6 +144,28 @@ test("a basket comes every few levels, over visits, and a right answer gives the
   assert.equal(seam.onOffer, true)
   assert.ok((await seam.openBasket())?.given)
   assert.equal(seam.onOffer, false)
+})
+test("with every kite here a basket still brings something: seeds toward the next find", async () => {
+  const { seam, win } = await ready()
+  seam.save.gifts = WARDROBE.items.map((i) => `kite:${i.id}`)
+  for (let i = 0; i < BASKET_EVERY; i++) win(i)
+  const { seeds } = seam.save
+  assert.equal((await seam.openBasket())?.given, "seeds")
+  assert.equal(seam.save.seeds, seeds + 9)
+})
+test("a level that goes on with a second wind is one level, and no jelly is counted twice", async () => {
+  const { seam, swap, of } = await ready()
+  const board = swap(41, 3, 2)
+  seam.beginRound()
+  seam.runOut(board)
+  board.given = 99
+  const before = board.freed
+  const [a, b] = board.hint()
+  board.play(a, b)
+  seam.beginRound()
+  seam.runOut(board)
+  assert.deepEqual([seam.visit.levels, seam.visit.freed, seam.save.rounds], [1, board.freed, 1])
+  assert.deepEqual(of("round.end").map((c) => c.input), [before, board.freed - before])
 })
 test("with points and problems off the game is whole", async () => {
   const { seam, of, win } = await ready({ wallet: false, problems: false })

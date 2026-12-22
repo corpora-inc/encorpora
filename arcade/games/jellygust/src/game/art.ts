@@ -333,6 +333,49 @@ export function drawSleeper(g: G, r: number, layers: number, t: number, awake = 
   g.restore()
 }
 
+/** A bell on a post, with the jelly it rings for on it. */
+export function drawBell(g: G, kind: number, r: number, t: number): void {
+  g.save()
+  path(g, [-r * 0.94, r * 0.96], [-r * 0.94, -r * 0.9], [r * 0.94, -r * 0.9], [r * 0.94, r * 0.96])
+  stroke(g, INK, r * 0.17)
+  g.translate(0, -r * 0.86)
+  g.rotate(Math.sin(t * 2) * 0.07)
+  dot(g, 0, r * 1.62, r * 0.17, INK)
+  g.beginPath()
+  g.moveTo(0, 0)
+  g.quadraticCurveTo(r * 0.52, r * 0.02, r * 0.58, r * 0.8)
+  g.lineTo(r * 0.84, r * 1.5)
+  g.lineTo(-r * 0.84, r * 1.5)
+  g.lineTo(-r * 0.58, r * 0.8)
+  g.quadraticCurveTo(-r * 0.52, r * 0.02, 0, 0)
+  both(g, "#f0dfae", r * 0.09)
+  g.translate(0, r * 0.88)
+  drawJelly(g, kind, r * 0.5, 0, CALM)
+  g.restore()
+}
+/** A seed clock: a round white head, that only the wind can take. `gone` 0 to 1: its seeds fly off. */
+export function drawClock(g: G, r: number, t: number, gone = 0, way = 1): void {
+  g.save()
+  g.beginPath()
+  g.moveTo(0, r * 0.98)
+  g.quadraticCurveTo(r * 0.1, r * 0.5, 0, -r * 0.1)
+  stroke(g, INK, r * 0.2)
+  stroke(g, "#4fa045", r * 0.1)
+  for (let i = 0; i < 12; i++) {
+    const a = (i * TAU) / 12 + Math.sin(t) * 0.05
+    const off = gone * r * (2 + (i % 4))
+    const [x, y] = [Math.cos(a) * r * 0.72 + off * way, -r * 0.14 + Math.sin(a) * r * 0.72 - off * 0.2]
+    if (gone === 0) {
+      path(g, [0, -r * 0.14], [x, y])
+      stroke(g, INK, r * 0.05)
+    }
+    dot(g, x, y, r * 0.2, INK)
+    dot(g, x, y, r * 0.13, "#ffffff")
+  }
+  dot(g, 0, -r * 0.14, r * 0.17, "#8a5a3b")
+  g.restore()
+}
+
 /** A kite about 0, 0. Each is another thing in the air, not another color. */
 export function drawKite(g: G, id: KiteId, r: number, t: number): void {
   const w = r * 0.085
@@ -1130,6 +1173,12 @@ export function drawMark(g: G, name: Mark, s: number, color: string): void {
 
 /** The windsock: limp in still air, fuller each swap, straight out when the gust is next. `dir` is where it will blow. */
 export function drawSock(g: G, s: number, until: number, every: number, dir: number, t: number): void {
+  // The way it will blow, from the first swap of the count: an arrow under the sock.
+  const [mid, at, long] = [s * 0.6, s * 0.86, s * 0.24 * (dir < 0 ? -1 : 1)]
+  for (const [color, w] of [[INK, 0.15], ["#8fd0f5", 0.075]] as const) {
+    path(g, [mid - long, at], [mid + long, at], [mid + long * 0.45, at - s * 0.12], [mid + long, at], [mid + long * 0.45, at + s * 0.12])
+    stroke(g, color, s * w)
+  }
   const full = every === 0 ? 0 : 1 - until / Math.max(1, every - 1)
   g.save()
   g.translate(s / 2, s * 0.24)

@@ -5,7 +5,7 @@ import type { Level } from "../core/levels.ts"
 
 export const WORDS = {
   /** A chain of three links. */
-  three: ["Tumble!", "And again!", "One more!", "Down they come!", "Roly-poly!", "It goes on!", "Hop, hop, hop!", "Another!", "Whoops, more!", "Still going!", "Wobble on!", "Plip, plop, plip!"],
+  three: ["Tumble!", "And again!", "One more!", "Here they come!", "Roly-poly!", "It goes on!", "Hop, hop, hop!", "Another!", "Whoops, more!", "Still going!", "Wobble on!", "Plip, plop, plip!"],
   /** Of four or five. */
   four: ["What a tumble!", "On and on!", "Hold on tight!", "Look at them go!", "Up the ladder!", "Up another rung!", "They will not stop!", "Such a chain!", "Listen to that!", "More and more!", "Jelly weather!", "Round they go!"],
   /** Of six or more. */
@@ -21,6 +21,8 @@ const DONE = {
   mist: ["The mist is gone!", "No more mist!", "All clear!", "Now we can see!"],
   kite: ["Safely down!", "Down it comes!", "Back on the grass!", "Hold the string!"],
   sleeper: ["Everyone is up!", "Good morning!", "Wide awake!", "Up they get!"],
+  bell: ["Ding-dong!", "Every bell rang!", "What a peal!"],
+  clock: ["Off they fly!", "The wind took them all!", "Seeds everywhere!"],
   basket: ["A full basket!", "Filled to the brim!", "That is all of them!", "In they go!"],
   any: ["Just right!", "All done here!", "You did it!", "Lovely!", "There!", "Every bit of it!"],
 } as const
@@ -30,6 +32,8 @@ export const doneLines = (level: Level): readonly string[] => [
   ...(level.mist.some((m) => m > 0) ? DONE.mist : []),
   ...(level.kites.length > 0 ? DONE.kite : []),
   ...(level.sleepers.length > 0 ? DONE.sleeper : []),
+  ...(level.bells.length > 0 ? DONE.bell : []),
+  ...(level.clocks.length > 0 ? DONE.clock : []),
   ...(level.basket ? DONE.basket : []),
 ]
 export const CARDS = {
@@ -39,7 +43,7 @@ export const CARDS = {
   shut: "The basket stays shut",
   still: "The air stays still",
   blows: "The wind is back!",
-  noKite: "Sunshine!",
+  seeds: "Seeds for the garden!",
   end: "Good night, garden",
   beyond: "Past the last garden",
 } as const

@@ -16,6 +16,14 @@ export const CELLS = COLS * ROWS
 /** What is not a jelly but stands among them. Jellies are 0 to 5. */
 export const KITE = 7
 export const SLEEPER = 8
+/** A seed clock: only a gust along its row takes it. */
+export const CLOCK = 9
+/** A bell: it rings for a match of its own kind beside it. Its `power` is that kind. */
+export const BELL = 10
+/** What stands where it is while others fall past. */
+const FAST = new Set([SLEEPER, CLOCK, BELL])
+/** Links after which a chain is let end: past anything ever met by chance. */
+const LONGEST = 24
 /** A jelly may carry a power: a breeze along its row, one along its column, or a whirl about it. */
 export const ALONG = 1
 export const UPDOWN = 2
@@ -35,6 +43,8 @@ export type Step = {
   readonly mist: readonly { readonly cell: number; readonly left: number }[]
   /** Sleepers a match beside them stirred. `left` 0: awake, and away. */
   readonly stirred: readonly { readonly cell: number; readonly left: number; readonly id: number }[]
+  /** Seed clocks blown, and bells rung. */
+  readonly gone: readonly { readonly cell: number; readonly id: number; readonly kind: number }[]
   readonly landed: readonly { readonly cell: number; readonly piece: Piece }[]
   readonly slides: readonly { readonly id: number; readonly from: number; readonly to: number }[]
   /** Blown or fallen in: `back` cells beyond the end of its lane. */
@@ -43,10 +53,20 @@ export type Step = {
 export type Played = {
   readonly wind: Wind
   readonly steps: readonly Step[]
+  /** Dusk came over one more cell: none of it was lifted by this swap. */
+  readonly crept: number | null
   /** No swap was left, so everyone changed places: where each is now. */
   readonly shuffled: readonly (Piece | null)[] | null
 }
-export type Left = { readonly mist: number; readonly kites: number; readonly sleepers: number; readonly basket: number }
+export type Left = { readonly mist: number; readonly kites: number; readonly sleepers: number; readonly basket: number; readonly bells: number; readonly clocks: number }
+export type Foreseen = {
+  readonly goals: number
+  readonly cleared: number
+  readonly power: number
+  /** Mist lifted where few matches reach: by an edge or a hedge. */
+  readonly rare: number
+  readonly hit: readonly number[]
+}
 type Group = { readonly cells: readonly number[]; readonly kind: number; readonly flat: boolean }
 
 export const colAt = (c: number): number => c % COLS
@@ -95,6 +115,8 @@ export class Board {
     this.basket = level.basket?.count ?? 0
     this.at = this.floor.map(() => null)
     for (const s of level.sleepers) this.at[s.cell] = this.piece(SLEEPER, s.deep ? 2 : 1)
+    for (const b of level.bells) this.at[b.cell] = this.piece(BELL, b.kind)
+    for (const c of level.clocks) this.at[c] = this.piece(CLOCK)
     for (const k of level.kites) this.at[k] = this.piece(KITE)
     const open = this.floor.flatMap((f, c) => (f && !this.at[c] ? [c] : []))
     this.deal(open, stream(seed, "deal"))
@@ -141,14 +163,13 @@ export class Board {
   // ─── What is so ────────────────────────────────────────────────────────────
 
   get left(): Left {
-    return { mist: this.mist.filter((m) => m > 0).length, kites: this.count(KITE), sleepers: this.count(SLEEPER), basket: this.basket }
+    return { mist: this.mist.filter((m) => m > 0).length, kites: this.count(KITE), sleepers: this.count(SLEEPER), basket: this.basket, bells: this.count(BELL), clocks: this.count(CLOCK) }
   }
   private count(kind: number): number {
     return this.at.filter((p) => p?.kind === kind).length
   }
   get won(): boolean {
-    const { mist, kites, sleepers, basket } = this.left
-    return mist + kites + sleepers + basket === 0
+    return Object.values(this.left).every((n) => n === 0)
   }
   get movesLeft(): number {
     return Math.max(0, this.given - this.used)
@@ -213,7 +234,7 @@ export class Board {
   }
   private loose(c: number): boolean {
     const p = this.at[c]
-    return p !== null && p !== undefined && p.kind !== SLEEPER
+    return p !== null && p !== undefined && !FAST.has(p.kind)
   }
   private swapped<T>(a: number, b: number, look: () => T): T {
     const [x, y] = [this.at[a] ?? null, this.at[b] ?? null]
@@ -239,30 +260,37 @@ export class Board {
     return PAIRS.filter(([a, b]) => this.allows(a, b))
   }
 
-  /** What anyone looking can see a swap do, before anything falls. */
-  foresee(a: number, b: number): { readonly goals: number; readonly cleared: number; readonly power: number; /** Mist lifted where few matches reach: by an edge or a hedge. */ readonly rare: number } {
+  /**
+   * What anyone looking can see a swap do, before anything falls. `calm`: as a
+   * child sees it who has not thought of the wind.
+   */
+  foresee(a: number, b: number, wind: Wind = this.wind): Foreseen {
     return this.swapped(a, b, () => {
       const groups = this.groups()
       const cells = groups.flatMap((g) => g.cells)
       const both = (this.at[a] as Piece).power > 0 && (this.at[b] as Piece).power > 0
-      const { hit } = this.fire(both ? [a, b, ...cells] : cells)
+      const { hit } = this.fire(this.blown(both ? [a, b, ...cells] : cells, wind))
       const { basket } = this.level
       let goals = 0
       let rare = 0
-      const stirred = new Set<number>()
+      const near = new Set<number>()
       for (const c of hit) {
         if ((this.mist[c] ?? 0) > 0) {
           goals += 1
           if (around(c).filter((n) => this.floor[n]).length < 4) rare += 1
         }
-        if (basket && this.basket > 0 && this.at[c]?.kind === basket.kind) goals += 1
-        for (const n of [c, ...around(c)]) if (this.at[n]?.kind === SLEEPER) stirred.add(n)
+        if (this.at[c]?.kind === CLOCK && wind !== 0) goals += 2
+        for (const n of [c, ...around(c)]) if (this.at[n]?.kind === SLEEPER) near.add(n)
         for (let up = c - COLS; up >= 0 && this.floor[up]; up -= COLS) if (this.at[up]?.kind === KITE) goals += 1.5
+      }
+      for (const g of groups) {
+        if (basket && this.basket > 0 && g.kind === basket.kind) goals += g.cells.length
+        for (const n of new Set(g.cells.flatMap(around))) if (this.at[n]?.kind === BELL && this.at[n]?.power === g.kind) goals += 2
       }
       // A kite moved down by the swap itself.
       if (rowAt(a) !== rowAt(b) && this.at[Math.max(a, b)]?.kind === KITE) goals += 1.5
       const cleared = [...hit].filter((c) => (this.at[c]?.kind ?? KITE) < KITE).length
-      return { goals: goals + stirred.size * 2, rare, cleared, power: groups.filter((g) => g.cells.length > 3).length }
+      return { goals: goals + near.size * 2, rare, cleared, power: groups.filter((g) => g.cells.length > 3).length, hit: [...hit] }
     })
   }
 
@@ -286,6 +314,12 @@ export class Board {
 
   // ─── A swap, and what comes of it ──────────────────────────────────────────
 
+  /** A gust takes the whole row of every jelly the swap matched: a match that stands takes three rows, one that lies takes one. */
+  private blown(cells: readonly number[], wind: Wind): number[] {
+    if (wind === 0 || cells.length === 0) return [...cells]
+    const rows = new Set(cells.map(rowAt))
+    return [...cells, ...this.floor.flatMap((f, c) => (f && rows.has(rowAt(c)) && !cells.includes(c) ? [c] : []))]
+  }
   /** Everything those cells take with them, powers setting off powers. */
   private fire(cells: readonly number[]): { readonly hit: Set<number>; readonly fired: { cell: number; power: number }[] } {
     const hit = new Set<number>()
@@ -315,6 +349,7 @@ export class Board {
     const steps: Step[] = []
     let first: number[] = x.power > 0 && y.power > 0 ? [a, b] : []
     let chain = 0
+    let lifted = false
     for (;;) {
       const groups = this.groups()
       const landed = this.at.flatMap((p, cell) => (p?.kind === KITE && this.lands(cell) ? [{ cell, piece: p }] : []))
@@ -325,7 +360,7 @@ export class Board {
         const cell = g.cells.find((c) => steps.length === 0 && (c === a || c === b)) ?? (g.cells[g.cells.length >> 1] as number)
         return [{ cell, piece: { id: (this.at[cell] as Piece).id, kind: g.kind, power: g.cells.length > 4 ? WHIRL : g.flat ? ALONG : UPDOWN } }]
       })
-      const { hit, fired } = this.fire([...first, ...groups.flatMap((g) => g.cells)])
+      const { hit, fired } = this.fire(this.blown([...first, ...groups.flatMap((g) => g.cells)], steps.length === 0 ? wind : 0))
       first = []
       const cleared: { cell: number; piece: Piece }[] = []
       const mist: { cell: number; left: number }[] = []
@@ -338,10 +373,18 @@ export class Board {
           this.mist[c] = (this.mist[c] as number) - 1
           mist.push({ cell: c, left: this.mist[c] as number })
         }
-        if (this.level.basket?.kind === p.kind) this.basket = Math.max(0, this.basket - 1)
         this.freed += 1
         if (!made.some((m) => m.cell === c)) cleared.push({ cell: c, piece: p })
       }
+      if (mist.length > 0) lifted = true
+      // The basket takes what was matched as its own, not what a breeze swept up.
+      for (const g of groups) if (g.kind === this.level.basket?.kind) this.basket = Math.max(0, this.basket - g.cells.length)
+      const gone: { cell: number; id: number; kind: number }[] = []
+      this.at.forEach((p, cell) => {
+        if (p?.kind === CLOCK && wind !== 0 && steps.length === 0 && hit.has(cell)) gone.push({ cell, id: p.id, kind: CLOCK })
+        if (p?.kind === BELL && groups.some((g) => g.kind === p.power && g.cells.some((c) => around(c).includes(cell)))) gone.push({ cell, id: p.id, kind: BELL })
+      })
+      for (const { cell } of gone) this.at[cell] = null
       for (const { cell } of cleared) this.at[cell] = null
       for (const m of made) this.at[m.cell] = m.piece
       const stirred = [...near].map((cell) => {
@@ -351,10 +394,21 @@ export class Board {
         return { cell, left, id: s.id }
       })
       for (const { cell } of landed) this.at[cell] = null
-      steps.push({ chain, cleared, made, fired, mist, stirred, landed, ...this.fall(wind) })
+      steps.push({ chain, cleared, made, fired, mist, stirred, gone, landed, ...this.fall(wind) })
+      if (steps.length >= LONGEST) break
     }
     this.best = Math.max(this.best, chain)
-    return { wind, steps, shuffled: !this.won && this.moves().length === 0 ? this.shuffle() : null }
+    const crept = this.level.creeps && !lifted && !this.won ? this.creep() : null
+    return { wind, steps, crept, shuffled: !this.won && (this.groups().length > 0 || this.moves().length === 0) ? this.shuffle() : null }
+  }
+
+  /** Dusk spreads to a cell beside it, when a swap has lifted none. */
+  private creep(): number | null {
+    const next = this.mist.flatMap((m, c) => (m === 0 && this.floor[c] && this.loose(c) && around(c).some((n) => (this.mist[n] ?? 0) > 0) ? [c] : []))
+    if (next.length === 0 || !this.mist.some((m) => m > 0)) return null
+    const c = next[this.falls.int(next.length)] as number
+    this.mist[c] = 1
+    return c
   }
 
   /** The ways things fall, each from where they come to rest back to where they come in. */
@@ -362,12 +416,12 @@ export class Board {
     const lanes: number[][] = []
     const lines =
       wind === 0
-        ? Array.from({ length: COLS }, (_, x) => Array.from({ length: ROWS }, (__, i) => (ROWS - 1 - i) * COLS + x))
+        ? Array.from({ length: COLS }, (_, x) => Array.from({ length: ROWS }, (__, i) => (this.level.floats ? i : ROWS - 1 - i) * COLS + x))
         : Array.from({ length: ROWS }, (_, y) => Array.from({ length: COLS }, (__, i) => y * COLS + (wind > 0 ? COLS - 1 - i : i)))
     for (const line of lines) {
       let lane: number[] = []
       for (const c of line) {
-        if (this.floor[c] && this.at[c]?.kind !== SLEEPER) lane.push(c)
+        if (this.floor[c] && !FAST.has(this.at[c]?.kind ?? -1)) lane.push(c)
         else {
           lanes.push(lane)
           lane = []

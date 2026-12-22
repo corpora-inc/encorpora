@@ -5,7 +5,7 @@ import { type Granted, type NamesOf, Seam as HostSeam, type SeamOptions } from "
 import { type Item, itemKey, Rack } from "../../../../parts/wardrobe/index.ts"
 import { Board, pairOf } from "../core/board.ts"
 import { FINDS, grown, SEEDS } from "../core/finds.ts"
-import { LEVELS, type Level, levelOf, placeOf } from "../core/levels.ts"
+import { LEVELS, type Level, levelOf, placeOf, RULE } from "../core/levels.ts"
 import { easeOf, left, nextLevel, SAVE, type SaveData, totalSuns } from "../save.ts"
 import { WARDROBE } from "../wardrobe.ts"
 
@@ -15,7 +15,7 @@ export const BASKET_EVERY = 4
 export const SECOND_WIND = 5
 
 /** Things met for the first time, each a bit of `save.seen`: shown before the level that has it. */
-export const TWISTS = ["gust", "kite", "sleeper", "basket", "wool", "deep"] as const
+export const TWISTS = ["gust", "kite", "sleeper", "basket", "wool", "deep", "bell", "clock", "dusk", "float", "power"] as const
 export type Twist = (typeof TWISTS)[number]
 export function twistsOf(level: Level): Twist[] {
   const has: Record<Twist, boolean> = {
@@ -25,6 +25,12 @@ export function twistsOf(level: Level): Twist[] {
     basket: level.basket !== null,
     wool: level.mist.some((m) => m > 1),
     deep: level.sleepers.some((s) => s.deep),
+    bell: level.bells.length > 0,
+    clock: level.clocks.length > 0,
+    dusk: level.creeps,
+    float: level.floats,
+    // Shown when the first one is made (the board tells).
+    power: false,
   }
   return TWISTS.filter((t) => has[t])
 }
@@ -54,18 +60,18 @@ export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.j
     const was = this.save.left.find((l) => l.n === n)
     const board = was && Board.replay(levelOf(n), was.seed, was.extra, was.swaps)
     if (board && !board.over) return board
-    this.save.left = left.drop(this.save.left, { n, seed: 0, extra: 0, swaps: [] })
+    this.save.left = left.drop(this.save.left, { rule: RULE, n, seed: 0, extra: 0, swaps: [] })
     return new Board(levelOf(n), seed, easeOf(this.save))
   }
   /** After every swap: the level can be put down now, and nothing is lost. */
   keep(board: Board, a: number, b: number): void {
     const { n } = board.level
     const was = this.save.left.find((l) => l.n === n && l.seed === board.seed)
-    this.save.left = left.put(this.save.left, { n, seed: board.seed, extra: board.given - board.level.budget, swaps: [...(was?.swaps ?? []), pairOf(a, b)] })
+    this.save.left = left.put(this.save.left, { rule: RULE, n, seed: board.seed, extra: board.given - board.level.budget, swaps: [...(was?.swaps ?? []), pairOf(a, b)] })
     void this.store()
   }
   drop(board: Board): void {
-    this.save.left = left.drop(this.save.left, { n: board.level.n, seed: 0, extra: 0, swaps: [] })
+    this.save.left = left.drop(this.save.left, { rule: RULE, n: board.level.n, seed: 0, extra: 0, swaps: [] })
     void this.store()
   }
 
@@ -105,15 +111,21 @@ export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.j
   }
   private played(board: Board, seeds: number): void {
     const s = this.save
-    s.rounds += 1
+    // A board that went on with a second wind has been counted once: only what came since is new.
+    const before = this.freedBefore.get(board)
+    if (before === undefined) {
+      s.rounds += 1
+      this.visit.levels += 1
+    }
     s.seeds += seeds
     s.chain = Math.max(s.chain, board.best)
-    this.visit.levels += 1
-    this.visit.freed += board.freed
+    this.visit.freed += board.freed - (before ?? 0)
   }
+  private readonly freedBefore = new WeakMap<Board, number>()
   private close(board: Board): void {
     this.drop(board)
-    this.endRound(board.freed)
+    this.endRound(board.freed - (this.freedBefore.get(board) ?? 0))
+    this.freedBefore.set(board, board.freed)
   }
   /** What a change brought that is new. */
   private news(change: () => void): string[] {
@@ -131,9 +143,20 @@ export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.j
     void this.store()
   }
 
-  /** The basket on the card: a problem, and the next kite, given on the answer. */
-  openBasket(): Promise<Granted<Item | null> | null> {
-    return this.askFor("chest", { right: () => this.rack.gift(), wrong: () => null })
+  /** The basket on the card: a problem, and the next kite, given on the answer. When every kite is here, seeds: they bring the next find nearer, or bring it. */
+  openBasket(): Promise<Granted<Item | "seeds"> | null> {
+    return this.askFor<Item | "seeds">("chest", {
+      right: () => {
+        const kite = this.rack.gift()
+        if (kite) return kite
+        const s = this.save
+        s.news = [...new Set([...s.news, ...this.news(() => {
+          s.seeds += SEEDS.basket
+        })])]
+        return "seeds"
+      },
+      wrong: () => "seeds",
+    })
   }
   /** A second wind for a level that ran out: the same board goes on. It is kept on the answer. */
   secondWind(board: Board, swaps: readonly number[]): Promise<Granted<boolean> | null> {
@@ -141,7 +164,7 @@ export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.j
       right: () => {
         board.given += SECOND_WIND
         this.save.lost = Math.max(0, this.save.lost - 1)
-        this.save.left = left.put(this.save.left, { n: board.level.n, seed: board.seed, extra: board.given - board.level.budget, swaps })
+        this.save.left = left.put(this.save.left, { rule: RULE, n: board.level.n, seed: board.seed, extra: board.given - board.level.budget, swaps })
         return true
       },
       wrong: () => false,

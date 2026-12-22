@@ -11,13 +11,13 @@ import { Governor, runLoop, Waits } from "../../../../parts/loop/index.ts"
 import { Fresh, Rng } from "../../../../parts/rng/index.ts"
 import { take, wireHost } from "../../../../parts/seam/index.ts"
 import { badge, cardActions, cardTitle, closeButton, collection, clockText, endRows, fill, fitWordmark, h, homeFoot, howTo, icon, level, menuSheet, momentCard, pager, playButton, playRooms, progressBar, type Rect, resultCard, Shell, syncOffer, tile, titleRooms, topbar, wordmark } from "../../../../parts/shell/index.ts"
-import { beside, type Board, COLS, colAt, KITE, type Left, ROWS, rowAt, SLEEPER, type Swap } from "../core/board.ts"
+import { BELL, beside, type Board, CLOCK, COLS, colAt, KITE, type Left, ROWS, rowAt, SLEEPER, type Swap } from "../core/board.ts"
 import { CHILDREN, choose } from "../core/children.ts"
 import { FINDS, grown, growing } from "../core/finds.ts"
 import { EACH, LEVELS, PLACES, placeOf } from "../core/levels.ts"
 import { levelOpen, nextLevel, totalSuns } from "../save.ts"
 import { type KiteId, WARDROBE } from "../wardrobe.ts"
-import { CALM, drawFind, drawIsland, drawJelly, drawKite, drawMark, drawMist, drawSky, drawSleeper, drawSock, INK, JELLIES, type Mark, SKIES } from "./art.ts"
+import { CALM, drawBell, drawClock, drawFind, drawIsland, drawJelly, drawKite, drawMark, drawMist, drawSky, drawSleeper, drawSock, INK, JELLIES, type Mark, SKIES } from "./art.ts"
 import { LESSON, paintTwist, SAID } from "./lesson.ts"
 import { bitOf, MIST_SEEN, Seam, type Twist, twistsOf } from "./seam.ts"
 import { Sound } from "./sound.ts"
@@ -85,7 +85,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
 
   const stage = new Stage({
     link: (step) => {
-      const { chain, cleared, made, fired, mist, stirred, landed } = step
+      const { chain, cleared, made, fired, mist, stirred, landed, gone } = step
       const cells = [...cleared, ...made]
       if (cells.length > 0) sound.link(chain, cells.length, pan(cells[cells.length >> 1]?.cell ?? 0))
       if (made.length > 0) sound.power(chain)
@@ -96,16 +96,17 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
         stage.show = seam.seen(MIST_SEEN) ? 0.5 : 2.6
         seam.see(MIST_SEEN)
       }
-      if (landed.length > 0) sound.kite()
+      if (landed.length > 0 || gone.some((x) => x.kind === CLOCK)) sound.kite()
+      if (gone.some((x) => x.kind === BELL)) sound.power(4)
       const awake = stirred.filter((s) => s.left === 0)
       if (awake.length > 0) sound.wake(awake.length)
       else if (stirred.length > 0) sound.stir()
       stage.burst(grid, step)
-      if (chain >= 2) {
+      if (chain >= 2 && cells.length > 0) {
         const { x, y } = centerOf(grid, cells[cells.length >> 1]?.cell ?? 14)
         stage.pops.add(`×${chain}`, x, y, grid.cw * Math.min(1, 0.5 + chain * 0.07), POP, { key: "chain" })
       }
-      const words = chain === 3 ? WORDS.three : chain === 4 ? WORDS.four : chain === 6 ? WORDS.six : null
+      const words = cells.length === 0 ? null : chain === 3 ? WORDS.three : chain === 4 ? WORDS.four : chain === 6 ? WORDS.six : null
       if (words) stage.pops.add(lines.from(words), grid.outer.x + grid.outer.w / 2, grid.outer.y + grid.outer.h * 0.36, grid.cw * 0.62, POP, { big: true })
       refreshHud()
     },
@@ -122,6 +123,12 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
         end()
         return
       }
+      // The first breeze or whirl is explained where it stands.
+      if (board?.at.some((p) => p !== null && p.kind < KITE && p.power > 0) && !seam.seen(bitOf("power")) && !shell.sheetOpen && shell.name === "play") {
+        queued = null
+        showTwist(["power"])
+        return
+      }
       const next = queued
       queued = null
       if (next) swap(...next)
@@ -132,7 +139,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   const live = () => shell.name === "play" && board !== null && !board.over && !shell.sheetOpen
   const loose = (cell: number) => {
     const p = board?.at[cell]
-    return p !== null && p !== undefined && p.kind !== SLEEPER
+    return p !== null && p !== undefined && p.kind < SLEEPER
   }
   const hands: GridHands = new GridHands(
     {
@@ -185,7 +192,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   )
   const say = (cell: number) => {
     const p = board?.at[cell]
-    const what = !p ? "hedge" : p.kind === KITE ? "kite" : p.kind === SLEEPER ? "someone asleep" : (JELLIES[p.kind]?.name ?? "")
+    const what = !p ? "hedge" : p.kind === KITE ? "kite" : p.kind === SLEEPER ? "someone asleep" : p.kind === CLOCK ? "a seed clock" : p.kind === BELL ? `a bell for ${JELLIES[p.power]?.name}` : (JELLIES[p.kind]?.name ?? "")
     shell.canvas.setAttribute("aria-label", sayCell(grid, cell, `${what}${(board?.mist[cell] ?? 0) > 0 ? ", in mist" : ""}`))
   }
 
@@ -446,6 +453,8 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
         goal("kites", l.kites.length > 0, () => kiteArt(kite(), 28), "Kites"),
         goal("sleepers", l.sleepers.length > 0, () => middle(28, 0.4, (c, r) => drawSleeper(c, r, 1, 0.2)), "Sleepers"),
         goal("basket", l.basket !== null, () => middle(28, 0.4, (c, r) => drawJelly(c, l.basket?.kind ?? 0, r, 0, CALM)), JELLIES[l.basket?.kind ?? 0]?.name ?? ""),
+        goal("bells", l.bells.length > 0, () => middle(28, 0.4, (c, r) => drawBell(c, l.bells[0]?.kind ?? 0, r, 0)), "Bells"),
+        goal("clocks", l.clocks.length > 0, () => middle(28, 0.4, (c, r) => drawClock(c, r, 0)), "Seed clocks"),
       ].filter((x) => x !== null),
     )
     seen = left
@@ -457,12 +466,12 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     vane.hidden = until === null
     if (until !== null) {
       const way = board.nextWind
-      vane.setAttribute("aria-label", until === 0 ? `The wind blows ${way > 0 ? "right" : "left"} with this swap` : `The wind comes in ${until + 1} swaps`)
+      vane.setAttribute("aria-label", until === 0 ? `The wind blows ${way > 0 ? "right" : "left"} with this swap` : `The wind blows ${way > 0 ? "right" : "left"} in ${until + 1} swaps`)
       vane.className = `vane${until === 0 ? " now" : ""}`
       vane.replaceChildren(icon(56, (c, s) => drawSock(c, s, until, l.gust, way, 0)), h("span", { class: "puffs" }, ...Array.from({ length: l.gust - 1 }, (_, i) => h("i", { class: i < l.gust - 1 - until ? "on" : "" }))))
     }
-    const all = [...l.mist].filter((m) => m > 0).length + l.kites.length + l.sleepers.length + (l.basket?.count ?? 0)
-    const some = left.mist + left.kites + left.sleepers + left.basket
+    const all = [...l.mist].filter((m) => m > 0).length + l.kites.length + l.sleepers.length + (l.basket?.count ?? 0) + l.bells.length + l.clocks.length
+    const some = Object.values(left).reduce((a, b) => a + b, 0)
     sound.feel(all === 0 ? 1 : 1 - some / all, until === null ? 0 : until === 0 ? 1 : until === 1 ? 0.5 : 0)
     // The host's bar shows the time; a host that does not, gets it here.
     clock.textContent = arcade.settings.hostClock || arcade.clock.remaining === null ? "" : clockText(arcade.clock.remaining)
@@ -552,6 +561,8 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       some(left.mist, () => middle(40, 0.94, (c, r) => drawMist(c, r, 1, 1, 0, 1))),
       some(left.kites, () => kiteArt(kite(), 40)),
       some(left.sleepers, () => middle(40, 0.4, (c, r) => drawSleeper(c, r, 1, 0.2))),
+      some(left.bells, () => middle(40, 0.4, (c, r) => drawBell(c, l.bells[0]?.kind ?? 0, r, 0))),
+      some(left.clocks, () => middle(40, 0.4, (c, r) => drawClock(c, r, 0))),
       some(left.basket, () => middle(40, 0.4, (c, r) => drawJelly(c, l.basket?.kind ?? 0, r, 0, CALM))))
   }
   const refreshOffer = () => {
@@ -569,11 +580,12 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
         sound.to("play")
         refreshOffer()
       },
-      meant: ({ outcome, given: gift, secondsAdded }) => {
+      meant: ({ outcome, given, secondsAdded }) => {
         sound.to("play")
         const good = outcome === "correct"
+        const gift = good && given !== "seeds" ? given : null
         if (good) sound.gift()
-        shell.moment("moment", (skip) => momentCard({ good, word: gift ? gift.name : good ? CARDS.noKite : CARDS.shut, art: gift ? kiteArt(gift.id as KiteId, 130) : mark(good ? "sun" : "basket", 110, good ? "#ef9a1a" : "#a8743a"), secondsAdded, clock: () => mark("clock", 18), skip }), 1.7, () => showCard(true))
+        shell.moment("moment", (skip) => momentCard({ good, word: gift ? gift.name : good ? CARDS.seeds : CARDS.shut, art: gift ? kiteArt(gift.id as KiteId, 130) : mark(good ? "seed" : "basket", 110, good ? "#5b54a0" : "#a8743a"), secondsAdded, clock: () => mark("clock", 18), skip }), 1.7, () => showCard(true))
       },
     })
   }

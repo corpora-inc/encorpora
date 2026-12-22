@@ -4,9 +4,9 @@
 
 import { ease, Particles, Pops, Spring, Squash } from "../../../../parts/fx/index.ts"
 import { cellRect, centerOf, type Grid, gridMarks } from "../../../../parts/grid/index.ts"
-import { ALONG, type Board, CELLS, COLS, colAt, KITE, type Piece, type Played, rowAt, ROWS, SLEEPER, type Step, type Swap, UPDOWN, WHIRL, type Wind } from "../core/board.ts"
+import { ALONG, BELL, type Board, CLOCK, CELLS, COLS, colAt, KITE, type Piece, type Played, rowAt, ROWS, SLEEPER, type Step, type Swap, UPDOWN, WHIRL, type Wind } from "../core/board.ts"
 import type { KiteId } from "../wardrobe.ts"
-import { drawHedge, drawJelly, drawKite, drawMist, drawSleeper, INK, JELLIES, SKIES } from "./art.ts"
+import { drawBell, drawClock, drawHedge, drawJelly, drawKite, drawMist, drawSleeper, INK, JELLIES, SKIES } from "./art.ts"
 
 type G = CanvasRenderingContext2D
 type Way = "fall" | "swap" | "hop"
@@ -24,7 +24,7 @@ type Actor = {
   readonly squash: Squash
   /** On its way out: 0 to 1, and how. */
   leaving: number | null
-  how: "pop" | "land" | "wake"
+  how: "pop" | "land" | "wake" | "ring" | "blow"
   /** Seconds it is still glad. */
   glad: number
 }
@@ -139,9 +139,10 @@ export class Stage {
     board.at.forEach((p, c) => {
       if (!p) return
       const a = this.actor(p, colAt(c), rowAt(c))
-      if (this.calm || p.kind === SLEEPER) return
-      a.y -= ROWS + 1
-      a.door = [colAt(c), -0.5]
+      if (this.calm || p.kind >= SLEEPER) return
+      const over = board.level.floats ? 1 : -1
+      a.y += (ROWS + 1) * over
+      a.door = [colAt(c), over < 0 ? -0.5 : ROWS - 0.5]
       this.send(a, c, 0.42, "fall", colAt(c) * 0.035 + (ROWS - rowAt(c)) * 0.02)
     })
     this.lean.jump(0)
@@ -183,7 +184,7 @@ export class Stage {
   }
 
   /** Play what the rules said came of a swap. */
-  play(a: number, b: number, { steps, wind, shuffled }: Played): void {
+  play(a: number, b: number, { steps, wind, shuffled, crept }: Played): void {
     this.hint = null
     const find = (cell: number) => [...this.actors.values()].find((x) => x.leaving === null && x.to[0] === colAt(cell) && x.to[1] === rowAt(cell))
     const [x, y] = [find(a), find(b)]
@@ -193,10 +194,14 @@ export class Stage {
     const run = (i: number) => {
       const step = steps[i]
       if (!step) {
+        // Dusk comes over one more cell.
+        if (crept !== null) this.mist[crept] = { layers: 1, show: 1 }
         if (shuffled) this.mix(shuffled)
         else this.on.done()
         return
       }
+      // The gust takes whole rows.
+      if (i === 0 && wind !== 0) for (const row of new Set(step.cleared.map((c) => rowAt(c.cell)))) this.beams.push({ cell: row * COLS + 2, power: ALONG, t: 0 })
       const fall = this.link(step, wind)
       this.on.link(step)
       this.later(Math.max(0.2, this.on.inTime(TIMING.pop + fall + TIMING.rest)), () => run(i + 1))
@@ -206,6 +211,7 @@ export class Stage {
   private link(step: Step, wind: Wind): number {
     for (const { piece } of step.cleared) this.leave(piece.id, "pop")
     for (const { piece } of step.landed) this.leave(piece.id, "land")
+    for (const { id, kind } of step.gone) this.leave(id, kind === BELL ? "ring" : "blow")
     for (const s of step.stirred) {
       const a = this.actors.get(s.id)
       if (!a) continue
@@ -234,7 +240,7 @@ export class Stage {
         this.send(a, s.to, fallFor(Math.abs(colAt(s.to) - colAt(s.from)) + Math.abs(rowAt(s.to) - rowAt(s.from))), "fall")
       }
       for (const f of step.fresh) {
-        const [dx, dy] = wind === 0 ? [0, -f.back] : [-wind * f.back, 0]
+        const [dx, dy] = wind === 0 ? [0, this.board?.level.floats ? f.back : -f.back] : [-wind * f.back, 0]
         const a = this.actor(f.piece, colAt(f.from) + dx, rowAt(f.from) + dy)
         a.door = [colAt(f.from), rowAt(f.from)]
         this.send(a, f.to, fallFor(Math.abs(colAt(f.to) - a.x) + Math.abs(rowAt(f.to) - a.y)), "fall")
@@ -428,7 +434,11 @@ export class Stage {
     const r = s * 0.4
     let [x, y] = [a.x, a.y]
     let size = 1
-    if (a.door) size = Math.max(0, Math.min(1, 1.25 - Math.max(Math.abs(x - a.door[0]) * Number(Math.abs(a.from[0] - a.door[0]) > 0.1), a.door[1] - y)))
+    if (a.door) {
+      // How far it still is on the outer side of its door.
+      const out = (now: number, door: number, from: number) => Math.max(0, (now - door) * Math.sign(from - door))
+      size = Math.max(0, Math.min(1, 1.25 - Math.max(out(x, a.door[0], a.from[0]), out(y, a.door[1], a.from[1]))))
+    }
     if (size <= 0) return
     const { held, hint } = this
     const cell = Math.round(a.x) + Math.round(a.y) * COLS
@@ -455,7 +465,11 @@ export class Stage {
         size *= 1 + Math.sin(k * Math.PI) * 0.35
         spin = this.calm ? 0 : Math.sin(k * 14) * 0.2
         g.globalAlpha = Math.min(1, (1 - k) * 3)
-      } else {
+      } else if (a.how === "ring") {
+        spin = this.calm ? 0 : Math.sin(k * 22) * 0.4 * (1 - k)
+        g.globalAlpha = Math.min(1, (1 - k) * 3)
+      } else if (a.how === "blow") g.globalAlpha = Math.min(1, (1 - k) * 2)
+      else {
         y -= ease.out(k) * 1.1
         size *= 1 + Math.sin(k * Math.PI) * 0.4
         g.globalAlpha = Math.min(1, (1 - k) * 3)
@@ -463,7 +477,7 @@ export class Stage {
     }
     g.translate(grid.box.x + (x + 0.5) * grid.cw, grid.box.y + (y + 0.5) * grid.ch)
     // They lean from the foot, all together, when the wind is about to come.
-    if (a.piece.kind !== SLEEPER) {
+    if (a.piece.kind < SLEEPER) {
       const sway = this.lean.value * (1 + (this.calm ? 0 : Math.sin(t * 13 + a.piece.id) * 0.22))
       g.transform(1, 0, -sway, 1, 0, 0)
       g.translate(sway * r * 0.7, 0)
@@ -472,6 +486,8 @@ export class Stage {
     g.scale(a.squash.x * size, a.squash.y * size)
     const { kind, power, id } = a.piece
     if (kind === KITE) drawKite(g, this.kite, r * 1.08, t + id)
+    else if (kind === BELL) drawBell(g, power, r, t + id)
+    else if (kind === CLOCK) drawClock(g, r, t + id, a.leaving ?? 0, this.streak?.wind ?? 1)
     else if (kind === SLEEPER) drawSleeper(g, r, power, t + id, a.leaving !== null)
     else {
       const [gx, gy] = this.gaze ?? [Math.sin(t * 0.5 + id) * 3 + x, Math.cos(t * 0.37 + id * 2) * 3 + y]
@@ -538,10 +554,12 @@ export class Stage {
         g.arc(x, y - cw * 0.18, cw * 0.18, Math.PI / 2, streak.wind > 0 ? -2.4 : 5.5, streak.wind > 0)
         g.stroke()
       }
-    } else if (board.wind !== 0 && !board.over && !this.busy) {
-      const { wind } = board
-      const slip = this.calm ? 0.5 : (t * 1.6) % 1
-      for (const row of [1, 2.5, 4]) for (const n of [0, 1]) {
+    } else if (board.nextWind !== 0 && !board.over && !this.busy) {
+      // From the first swap of the count they stand at the side it will come from, one and still; two that move when it is now.
+      const wind = board.nextWind
+      const now = board.wind !== 0
+      const slip = this.calm || !now ? 0.5 : (t * 1.6) % 1
+      for (const row of now ? [1, 2.5, 4] : [2.5]) for (const n of now ? [0, 1] : [0]) {
         // Inside the frame, on the smallest phone too.
         const x = (wind > 0 ? Math.max(outer.x, cw * 0.08) : outer.x + outer.w - cw * 0.08) + wind * (n * cw * 0.24 + slip * cw * 0.12 + cw * 0.17)
         const y = grid.box.y + (row + 0.5) * grid.ch

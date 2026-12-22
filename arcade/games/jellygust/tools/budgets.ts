@@ -22,7 +22,7 @@ if (process.argv.includes("--check")) {
     console.log(`| ${name} | ${Math.min(...given)} to ${Math.max(...given)} | ${won.join(" | ")} |`)
   }
 } else {
-  const share = (n: number) => (n < 4 ? 0.92 : n < EACH ? 0.84 : Math.max(0.58, 0.8 - (0.22 * n) / LEVELS))
+  const share = (n: number) => (n < 4 ? 0.92 : n < EACH ? 0.84 : n < LEVELS ? 0.78 - (0.08 * n) / LEVELS : 0.7)
   const list = Array.from({ length: LEVELS + ROUND }, (_, n) => {
     const used = Array.from({ length: GAMES }, (__, s) => playLevel(n, 1000 + s, CHILDREN.careless, 0, 300).used).sort((a, b) => a - b)
     return Math.max(6, used[Math.floor(used.length * share(n))] as number)

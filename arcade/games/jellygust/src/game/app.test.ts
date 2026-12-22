@@ -5,6 +5,7 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 
 import type { Json, LoadResult } from "../../../../kit/src/index.ts"
+import { Rng } from "../../../../parts/rng/index.ts"
 import { fakeArcade } from "../../../../parts/seam/fake.ts"
 import { FakeElement, fakePage } from "../../../../parts/shell/page.ts"
 import { type Board, COLS, colAt, PAIRS } from "../core/board.ts"
@@ -24,6 +25,9 @@ function open(load?: Promise<LoadResult> | Partial<SaveData>, size: readonly [nu
   const fake = fakeArcade()
   if (load instanceof Promise) fake.arcade.saves.load = () => load
   else if (load) fake.answers.load.push({ ok: true, save: { data: { ...SAVE.empty(), ...load } as unknown as Json, revision: 1 } })
+  // The same deals every time: a lucky first swap would finish the first level.
+  const chance = new Rng(11)
+  Math.random = () => chance.next()
   startGame(fake.arcade, page.root)
   const settle = () => new Promise((resolve) => setImmediate(resolve))
   const hook = () => (globalThis as unknown as { arcadeTest: Hook }).arcadeTest
@@ -46,7 +50,7 @@ function open(load?: Promise<LoadResult> | Partial<SaveData>, size: readonly [nu
 }
 const inside = (page: ReturnType<typeof fakePage>, outer: string, inner: string) => page.one(outer)?.querySelector(inner) ?? null
 /** All twists seen, so that no picture stands before the play. */
-const KNOWN = { seen: 63 }
+const KNOWN = { seen: 4095 }
 
 test("Play tapped before the save has come starts the child's own level, once it has", async () => {
   let release: (r: LoadResult) => void = () => {}

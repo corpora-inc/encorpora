@@ -2,18 +2,18 @@
 
 import { choice, defineSave, flags, kept, keys, readInt, readObject, type SaveOf, tallies, tally } from "../../../parts/save/index.ts"
 import { PAIRS } from "./core/board.ts"
-import { LEVELS } from "./core/levels.ts"
+import { LEVELS, RULE } from "./core/levels.ts"
 
 /** A level in the middle: the seed and the swaps are the whole of it. */
-export type Left = { readonly n: number; readonly seed: number; readonly extra: number; readonly swaps: readonly number[] }
+export type Left = { readonly rule: number; readonly n: number; readonly seed: number; readonly extra: number; readonly swaps: readonly number[] }
 export const left = kept<Left>({
   max: 4,
   same: (a, b) => a.n === b.n,
   read: (v) => {
     const o = readObject(v)
     const swaps = o?.["swaps"]
-    if (!o || !Array.isArray(swaps) || swaps.length > 200) return null
-    return { n: readInt(o["n"], 1e6), seed: readInt(o["seed"], 2 ** 31), extra: readInt(o["extra"], 99), swaps: swaps.map((s) => readInt(s, PAIRS.length - 1)) }
+    if (!o || !Array.isArray(swaps) || swaps.length > 200 || o["rule"] !== RULE) return null
+    return { rule: RULE, n: readInt(o["n"], 1e6), seed: readInt(o["seed"], 2 ** 31), extra: readInt(o["extra"], 99), swaps: swaps.map((s) => readInt(s, PAIRS.length - 1)) }
   },
 })
 

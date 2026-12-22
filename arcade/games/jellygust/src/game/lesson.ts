@@ -3,18 +3,23 @@
 
 import { ease } from "../../../../parts/fx/index.ts"
 import type { KiteId } from "../wardrobe.ts"
-import { CALM, drawJelly, drawKite, drawMark, drawMist, drawSleeper, drawSock, INK } from "./art.ts"
+import { CALM, drawBell, drawClock, drawJelly, drawKite, drawMark, drawMist, drawSleeper, drawSock, INK } from "./art.ts"
 import type { Twist } from "./seam.ts"
 
 type G = CanvasRenderingContext2D
 export const LESSON = { w: 240, h: 160, seconds: 4.2 } as const
 /** What a child who listens is told. */
 export const SAID: Readonly<Record<Twist, string>> = {
-  gust: "When the windsock is full, the wind blows with your swap, and jellies fall sideways.",
+  gust: "When the windsock is full, the wind takes the whole row of every jelly you match, and others blow in.",
   kite: "Clear the jellies under the kite, and it comes down to the grass.",
   sleeper: "Make a match beside a sleeper to wake it.",
   basket: "Match these jellies to fill the basket.",
   wool: "Thick mist lifts after two matches.",
+  bell: "A bell rings for a match of its own jelly beside it.",
+  clock: "Only the wind takes a seed clock: match in its row when the windsock is full.",
+  dusk: "Dusk spreads after a swap that lifts none of it.",
+  float: "Here everything floats up.",
+  power: "Four in a line leave a breeze. Match it, and its whole line goes. Two of them may change places.",
   deep: "A sleeper under a blanket wakes after two matches beside it.",
 }
 
@@ -56,14 +61,24 @@ export function paintTwist(g: G, twist: Twist, kite: KiteId, t: number): void {
     case "gust": {
       const full = Math.floor(part(t, 0, 0.36) * 3.99)
       at(g, 4, 0, () => drawSock(g, 62, 3 - full, 4, 1, s))
-      const y = h * 0.7
-      const pop = part(t, 0.42, 0.5)
-      const go = ease.inOut(part(t, 0.54, 0.74))
-      // Three go; the two beside them slide with the wind, and three blow in.
-      for (const x of [2, 3, 4]) jelly(2, 22 + x * 49, y, pop)
-      jelly(0, 22 + (0 + go * 3) * 49, y)
-      jelly(1, 22 + (1 + go * 3) * 49, y)
-      for (const [i, k] of [5, 3, 0].entries()) if (go > 0) jelly(k, 22 + (i - 3 + go * 3) * 49, y)
+      const pop = part(t, 0.42, 0.52)
+      const go = ease.inOut(part(t, 0.54, 0.76))
+      // Three that stand: their three rows go, and three more blow in.
+      const k = 0.72
+      for (const [j, row] of [[3, 2, 1], [5, 2, 0], [1, 2, 4]].entries()) {
+        const y = 60 + j * 38
+        for (let i = 0; i < 5; i++) {
+          const kind = i === 2 ? 2 : (row[i % 3 === 2 ? 0 : i % 3] as number)
+          at(g, 74 + i * 38, y, () => {
+            g.scale(k * (1 - pop), k * (1 - pop))
+            if (pop < 1) drawJelly(g, kind, r, 0, { ...CALM, t: s, glad: pop > 0 })
+          })
+          if (go > 0) at(g, 74 + (i - 5 + go * 5) * 38, y, () => {
+            g.scale(k, k)
+            drawJelly(g, (i * 2 + j) % 6, r, 0, { ...CALM, t: s })
+          })
+        }
+      }
       if (t > 0.4 && t < 0.8) {
         g.strokeStyle = "#ffffff"
         g.lineWidth = 5
@@ -111,6 +126,64 @@ export function paintTwist(g: G, twist: Twist, kite: KiteId, t: number): void {
       for (const x of [-1, 0, 1]) {
         jelly(3, mid + x * 52, h / 2, one)
         if (t > 0.42) jelly(0, mid + x * 52, h / 2 - 60 * (1 - ease.in(part(t, 0.42, 0.5))), two)
+      }
+      break
+    }
+    case "bell": {
+      const pop = part(t, 0.34, 0.44)
+      const ring = part(t, 0.44, 0.7)
+      for (const y of [-1, 0, 1]) jelly(2, mid + 34, h / 2 + y * 48, pop)
+      at(g, mid - 28, h / 2, () => {
+        g.rotate(Math.sin(ring * 25) * 0.3 * (1 - ring))
+        drawBell(g, 2, r * 1.2, s)
+      })
+      if (t > 0.7) at(g, mid + 18, h / 2 - 17, () => drawMark(g, "check", 34, INK))
+      break
+    }
+    case "clock": {
+      const full = Math.floor(part(t, 0, 0.36) * 3.99)
+      at(g, 4, 0, () => drawSock(g, 62, 3 - full, 4, 1, s))
+      const pop = part(t, 0.44, 0.52)
+      for (const x of [0, 1, 2]) jelly(0, 34 + x * 46, h * 0.72, pop)
+      if (t < 0.76) at(g, w - 44, h * 0.72, () => drawClock(g, r * 1.2, s, part(t, 0.52, 0.76)))
+      else at(g, w - 62, h * 0.6, () => drawMark(g, "check", 34, INK))
+      break
+    }
+    case "dusk": {
+      const [one, two] = [part(t, 0.2, 0.3), part(t, 0.66, 0.76)]
+      for (const x of [-1, 0, 1]) {
+        // A match away from it, and it spreads; a match on it, and it goes.
+        if (x === -1 || t > 0.4) at(g, mid + x * 52, h * 0.7, () => {
+          if (x < 1 && two < 1) drawMist(g, 50, 1, 1 - two, s, x)
+        })
+        jelly(5, mid + x * 52, h * 0.7, two)
+        jelly(1, mid + x * 52, h * 0.27, one)
+      }
+      break
+    }
+    case "float": {
+      const pop = part(t, 0.26, 0.36)
+      const up = ease.in(part(t, 0.4, 0.62))
+      for (const x of [-1, 0, 1]) {
+        jelly(3, mid + x * 48, 34, pop)
+        jelly((x + 4) % 3, mid + x * 48, h - 38 - (h - 72) * up)
+      }
+      break
+    }
+    case "power": {
+      const one = part(t, 0.2, 0.3)
+      const two = part(t, 0.6, 0.7)
+      for (const x of [0, 1, 2, 3]) if (x !== 1) jelly(0, 48 + x * 48, h / 2, one)
+      if (two < 1) at(g, 96, h / 2, () => drawJelly(g, 0, r * (1 - two), one > 0 ? 1 : 0, { ...CALM, t: s }))
+      if (t > 0.42) for (const x of [0, 2, 3]) jelly(x === 3 ? 4 : 0, 48 + x * 48, h / 2, two)
+      if (two > 0 && t < 0.86) {
+        g.strokeStyle = "#ffffff"
+        g.lineWidth = 22 * (1 - part(t, 0.6, 0.86))
+        g.lineCap = "round"
+        g.beginPath()
+        g.moveTo(20, h / 2)
+        g.lineTo(w - 20, h / 2)
+        g.stroke()
       }
       break
     }
