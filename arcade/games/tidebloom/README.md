@@ -172,13 +172,6 @@ How many new things so far, and the last few of them:
 
 | Session | Careless | Middle | Careful |
 |---:|---|---|---|
-| 1 | 15: goal Splash 8 lines, friend Turtle hatchling, treasure Sand castle | 18: treasure Sand castle, look pool:lagoon, place Coral Garden | 23: look pieces:moonstone, friend Sea slug, treasure Mermaid's mirror |
-| 5 | 32: friend Sea lion pup, friend Octopus, friend Garden eel | 44: friend Moon jelly, friend Lanternfish, friend Anglerfish | 47: friend Anglerfish, look pieces:gold, friend Glow squid |
-| 10 | 51: friend Narwhal calf, goal 2 lines at once, goal Score 500 | 55: place Shipwreck Sound, look pieces:gold, treasure Lost barrel | 58: treasure Lost barrel, look pieces:opal, place Icy Inlet |
-| 20 | 59: goal Find a pearl, treasure Moon crystal, place Icy Inlet | 67: treasure Coral arch, look pieces:opal, place Whale Road | 71: friend Shimmering sea lion pup, friend Shimmering sculpin, treasure Brass telescope |
-| 50 | 87: goal Swell ×5, treasure Tiny submarine, goal Score 1,000 | 93: goal Find 6 pearls, goal Swell ×6, goal Wash 15 barnacles | 102: goal Cut 12 kelp, goal Score 10,000, treasure Little lighthouse |
-| 100 | 102: treasure Little lighthouse, goal Wake 12 friends, goal 3 lines at once | 109: goal 4 lines at once, friend Shimmering sea slug, goal Wake 16 friends | 114: goal Swell ×8, friend Shimmering octopus, goal Cut 16 kelp |
-| longest with nothing new | 14 (after 86) | 10 (after 90) | 22 (after 78) |
 
 ## The code
 
