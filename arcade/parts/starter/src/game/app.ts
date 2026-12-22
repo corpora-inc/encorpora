@@ -97,7 +97,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     const { x, y, r } = at(i)
     for (let k = sparks.many(10, 3); k > 0; k--) sparks.add("spark", x, y, (Math.random() - 0.5) * r * 4, -Math.random() * r * 3, 0.5, r * 0.04)
     refreshHud()
-    if (round.over) waits.after(0.6, finish, "finish")
+    if (round.over) finish()
   }
 
   // ─── Size, quality, the loop ───────────────────────────────────────────────
@@ -130,7 +130,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
         if (round.update(dt)) {
           sound.out()
           refreshHud()
-          if (round.over) waits.after(0.6, finish, "finish")
+          if (round.over) finish()
         }
       }
       // On the title the lamps breathe by themselves.
@@ -155,18 +155,19 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     shell.show(
       "home",
       wordmark("Starter"),
-      homeFoot(playButton(shell, { art: mark("play", 26, "#ffffff"), text: "Play", sub: `Level ${n + 1}`, on: () => start(n) }), [
-        tile(shell, { id: "levels", art: mark("grid", 34), name: "Levels", sub: totalStars(seam.save) > 0 ? `${totalStars(seam.save)} stars` : null, on: showLevels }),
-        tile(shell, { id: "looks", art: mark("lamp", 34), name: "Lamps", on: showLooks }),
+      homeFoot(playButton(shell, { art: mark("play", 26, "#ffffff"), text: "Play", sub: `Level ${n + 1}`, on: playNext }), [
+        tile(shell, { id: "levels", art: mark("grid", 34), name: "Levels", sub: totalStars(seam.save) > 0 ? `${totalStars(seam.save)} stars` : null, on: () => seam.whenLoaded(showLevels) }),
+        tile(shell, { id: "looks", art: mark("lamp", 34), name: "Lamps", on: () => seam.whenLoaded(showLooks) }),
       ]),
     )
     resize()
-    if (pilot) waits.after(1.5, () => start(nextLevel(seam.save)), "pilot")
+    if (pilot) waits.after(1.5, playNext, "pilot")
   }
 
   const left = h("div", { class: "hud-left" })
-  function start(i: number): void {
-    if (arcade.over) return
+  /** From the title, before the save has come: the level is chosen once it has. */
+  const playNext = () => seam.whenLoaded(() => start(nextLevel(seam.save)))
+  const start = (i: number) => seam.startRound(() => {
     waits.cancel()
     seam.dropOffer()
     round = new Round(i + 1, Math.floor(Math.random() * 2 ** 31))
@@ -174,8 +175,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     shell.play("play")
     resize()
     refreshHud()
-    seam.beginRound()
-  }
+  })
   function refreshHud(): void {
     if (!round) return
     // The host's bar shows the time; a host that does not, gets it here.
@@ -200,13 +200,22 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   }
 
   let last: { stars: 0 | 1 | 2 | 3; level: number } | null = null
+  /** The round is over and the lamps say so: it is kept now, and the card comes when the last light has been seen. */
   function finish(): void {
-    if (!round || arcade.over) return
-    last = { stars: seam.finish(round), level: round.level }
-    if (last.stars > 0) sound.win()
-    else sound.soft()
-    showCard(false)
-    if (pilot) waits.after(3, () => start(nextLevel(seam.save)), "pilot")
+    const done = round
+    if (!done || arcade.over) return
+    seam.win(
+      () => seam.finish(done),
+      (stars) => {
+        last = { stars, level: done.level }
+        waits.after(0.6, () => {
+          if (stars > 0) sound.win()
+          else sound.soft()
+          showCard(false)
+          if (pilot) waits.after(3, playNext, "pilot")
+        }, "finish")
+      },
+    )
   }
   function showCard(still: boolean): void {
     if (!last) return
@@ -232,7 +241,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   const refreshOffer = () => syncOffer(shell.el.querySelector(".round-card .card-side"), seam.onOffer, () => shell.button("offer", { on: () => void openBox() }, mark("box", 30), h("span", { text: "Open the box" })))
 
   const openBox = () => take(seam, () => seam.openBox(), { back: refreshOffer, meant: showMoment })
-  function showMoment({ outcome, gift, secondsAdded }: BoxAnswer): void {
+  function showMoment({ outcome, given: gift, secondsAdded }: BoxAnswer): void {
     const good = outcome === "correct"
     if (good) sound.win()
     else sound.soft()
@@ -285,7 +294,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
 
   listen(arcade, shell.canvas, (act) => {
     if (act.kind !== "press") return
-    if (shell.name === "home") start(nextLevel(seam.save))
+    if (shell.name === "home") playNext()
     else if (shell.name === "play") press(lampAt(act.x, act.y))
   })
   const MOVE: Readonly<Record<Way, readonly [number, number]>> = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] }

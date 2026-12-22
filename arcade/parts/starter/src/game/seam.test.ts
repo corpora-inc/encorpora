@@ -2,9 +2,11 @@ import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 import { test } from "node:test"
 
-import { fakeArcade, type FakeOptions } from "../../../../parts/seam/fake.ts"
+import { fakeArcade, type FakeOptions, twoVisits } from "../../../../parts/seam/fake.ts"
+import { saveFaults } from "../../../../parts/save/index.ts"
 import { missingTokens } from "../../../../parts/shell/tokens.ts"
 import { CHILDREN, playRound } from "../core/rules.ts"
+import { SAVE } from "../save.ts"
 import { WARDROBE } from "../wardrobe.ts"
 import { BOX_EVERY, Seam } from "./seam.ts"
 
@@ -19,6 +21,13 @@ async function ready(options: FakeOptions = {}) {
   return { ...fake, seam, play }
 }
 
+test("everything a child has is there on the next visit", async () => {
+  // A new field in the save goes here too, away from its default: the test says so if it is forgotten.
+  const full = { ...SAVE.empty(), stars: SAVE.empty().stars.map((_, i) => i % 4), rounds: 12, rests: 2, seen: 1, own: ["lamp-moon"], gifts: ["lamp:ember"], lamp: "ember" }
+  assert.deepEqual(saveFaults(SAVE, full), [])
+  assert.deepEqual(await twoVisits(full, (arcade) => new Seam(arcade)), full)
+})
+
 test("a round is kept, reported and ended with its score", async () => {
   const { seam, of, play } = await ready()
   const stars = play(1)
@@ -31,7 +40,7 @@ test("a box comes every few rounds, and a right answer gives the next look", asy
   const { seam, play } = await ready()
   for (let i = 1; i <= BOX_EVERY; i++) play(i)
   assert.equal(seam.onOffer, true)
-  assert.ok((await seam.openBox())?.gift)
+  assert.ok((await seam.openBox())?.given)
   assert.equal(seam.onOffer, false)
 })
 

@@ -9,6 +9,8 @@ export const SAVE = defineSave({
     /** The best of each level, 0 to 3. */
     stars: tallies(LEVELS, 3),
     rounds: tally(),
+    /** Rounds since a box was last opened (the seam's `keepRests`). */
+    rests: tally(99),
     seen: flags(),
     own: keys(),
     gifts: keys(),

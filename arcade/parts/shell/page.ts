@@ -80,6 +80,9 @@ export class FakeElement {
   getAttribute(k: string): string | null {
     return this.attributes.get(k) ?? null
   }
+  hasAttribute(k: string): boolean {
+    return this.attributes.has(k)
+  }
   removeAttribute(k: string): void {
     this.attributes.delete(k)
   }

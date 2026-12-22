@@ -30,6 +30,7 @@ import { join } from "node:path"
 import { fileURLToPath } from "node:url"
 
 import { startDevhost } from "../../devhost/src/server.ts"
+import { SETTLE_MS } from "../input/index.ts"
 import { type Insets, measure } from "./measure.ts"
 
 const PLAYWRIGHT = fileURLToPath(new URL("../../check/node_modules/playwright/index.mjs", import.meta.url))
@@ -169,7 +170,11 @@ export async function walkGame(options: WalkOptions, script: (walk: Walk) => Pro
         console.log(`  ${ok ? "ok  " : "FAIL"}  ${what}${ok || !more ? "" : `: ${more}`}`)
         if (!ok) failures.push(what)
       },
-      tap: (selector) => game().click(selector, { force: true }),
+      tap: async (selector) => {
+        // As a child who has seen the screen: a quicker second tap in one place falls (../input, `Settle`).
+        await page.waitForTimeout(SETTLE_MS)
+        await game().click(selector, { force: true })
+      },
       see: async (selector, seconds = 10) => {
         await game().waitForSelector(selector, { timeout: seconds * 1000 })
       },
