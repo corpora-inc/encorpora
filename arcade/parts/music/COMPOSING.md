@@ -212,8 +212,11 @@ sky, gaps in the middle, lines that start and stop. Then listen, or have
 someone listen, in the room, with "On a piano's twelve" to hear what the ratios
 do, and for ten minutes, not one.
 
-Test it: `defineScore` refuses a wrong name or a bar that does not add up, so a
-test that imports the score is a test of its notation.
+Test it: `node --test arcade/parts/music/scores.test.ts` holds every file in
+`scores/` to what can be told without hearing: the notation, every note and
+every sound of the hand in tune, no bar three times running, no hole, a problem
+calmer than play, every layer heard somewhere, and no two scores alike on paper.
+It opens no browser.
 
 ## 10. Write it down
 
