@@ -349,7 +349,7 @@ export const sayCell = (g: Grid, cell: number, what: string): string => `row ${r
 // ─── Marks ───────────────────────────────────────────────────────────────────
 
 /** The part of a canvas the marks need. */
-type Pen = Pick<CanvasRenderingContext2D, "save" | "restore" | "beginPath" | "moveTo" | "lineTo" | "arc" | "stroke" | "fill" | "closePath"> & { lineWidth: number; lineCap: CanvasLineCap; lineJoin: CanvasLineJoin; strokeStyle: string | CanvasGradient | CanvasPattern; fillStyle: string | CanvasGradient | CanvasPattern }
+export type Pen = Pick<CanvasRenderingContext2D, "save" | "restore" | "beginPath" | "moveTo" | "lineTo" | "arc" | "stroke" | "fill" | "closePath"> & { lineWidth: number; lineCap: CanvasLineCap; lineJoin: CanvasLineJoin; strokeStyle: string | CanvasGradient | CanvasPattern; fillStyle: string | CanvasGradient | CanvasPattern }
 
 const HEX = /^#[0-9a-f]{6}$/i
 /** How far apart two colors are in lightness, 1 to 21 (WCAG). Both "#rrggbb". */

@@ -22,6 +22,7 @@ import { Rng } from "../../../parts/rng/index.ts"
 | [`layout-tool`](#layout-tool) | Every screen measured at every size. |
 | [`career`](#career) | A hundred sessions simulated: what is new, and when. |
 | [`grid`](#grid) | A board of cells on any screen: where it goes, what a finger means, a cursor for the keys, marks told apart by shape. |
+| [`deck`](#deck) | Cards by your own names, a deal from a seed, piles, what each may see; a hand on any screen, played by tap, drag or key. |
 | [`turns`](#turns) | A match of two: moves, take-back, an opponent that takes its time and eases, put down and picked up. |
 | [`search`](#search) | How that opponent thinks: one dial, mistakes from a seed, never a missed frame. A hint that never loses. |
 
@@ -308,6 +309,56 @@ shell.keys({ playing, play: (event) => hands.key(event), back })
 It is for boards whose every cell is a place. One that uses every other square
 (checkers) has targets larger than its cells, and wants its own hit test.
 
+### deck
+
+Cards, and nothing of any one game. A card is a number; its suits and ranks are
+names of yours.
+
+```ts
+const DECK = defineDeck({ suits: ["moon", "acorn"], ranks: ["1", "2", "3"], copies: 2, extras: ["storm"] })
+const { hands, stock } = deal(stream(seed, "deal").shuffle([...DECK.all]), 3, 5)
+```
+
+- Two ways to keep a table. A game with its own state uses `deal`, `draw` (makes
+  the stock again from what was played) and `sorted`. A game of piles uses
+  `Table`: named piles, some cards face down, with `carry`, `turnUp` and
+  `turnOver`. They keep the cards, not the rules: ask your rules first.
+- Undo, and a game put down and picked up, are `Match` in `turns`: no table is
+  ever changed, and `writeMove` and `readMove` make a move a short text. A
+  patience is a `Match` with `null` for the opponent. `readMatch` takes 400
+  moves unless told; a long patience tells it more.
+- `seenBy` is the table as one player sees it: how many cards another holds, and
+  not which. Give a mind that and never the table. `guess` fills the hidden
+  places by chance, for a mind that looks ahead.
+- Test that `cardsOn(table)` is the whole deck after every move.
+
+`fitHand({ count, area, ratio, most, fan })` places a hand. Each card shows 44 px
+or more; a long hand draws together, then stands in rows, and never scrolls. Up
+to twenty cards fit half of the play on every screen the check uses. Past what
+fits it is `tight`, and a touch looks before a second one plays. Draw the suit
+and rank in the part that shows: `step` wide and `rowStep` high, from the top
+left. A card leans about the middle of its foot (`transform-origin: 50% 100%`).
+
+```ts
+const fingers = new Fingers({ hand: () => hand, cards: () => cards, live: () => match.mine, allowed, over, tell })
+listen(arcade, shell.canvas, (act) => fingers.hand(act))
+shell.keys({ playing, play: (event) => fingers.key(event), back })
+```
+
+- A tap plays, once. A finger that slides along the hand looks from card to
+  card. One that goes up carries the card, and `over` says which place is under
+  it. Left and right move the cursor, up and down go between rows, Enter and
+  Space play once.
+- Draw each card standing up by `fingers.up(card)`: that is how it is hit, and
+  how what may be played is seen without color. `cardMarks({ ink, edge })` adds
+  a point over it, a line round the cursor and two round the chosen.
+- Call `letGo()` when the table changes under the hand.
+- `fitBacks` is another player's hand from behind. `handTouch` is for
+  `arcadeTest.touch`, and `sayCard` for a child who listens.
+
+It lays out a hand, not columns of a patience: those, and a drop that forgives,
+are `card-table` below.
+
 ### turns
 
 Say what your rules are: `start(seed)`, `turn`, `moves`, `play`, `over`. A state
@@ -394,10 +445,9 @@ Cut from what these games already have. "From" is the best place to start.
 | Part | Holds | From |
 |---|---|---|
 | `ladder` | Opponents over `search` measured against each other and against simulated children, and the dial set from it. | plumrow `tools/ladder.ts`; hopcrown `core/players.ts` |
-| `deck` | Cards, piles, a legal move, undo, where a tap sends a card. | fernpatience `core/rules.ts`, `core/tap.ts` |
 | `second-chance` | After a lost match, back to the latest turn that was not yet lost. | plumrow `game/match.ts` (`secondChance`) |
 | `solver` | Proof that a deal can be won, kept beside it. | fernpatience `core/solver.ts`; tidebloom `core/solver.ts` |
-| `card-table` | Cards picked up, dragged, fanned and dropped forgivingly. | fernpatience `game/table.ts`, `game/drop.ts`, `game/layout.ts` |
+| `card-table` | A patience over `deck`: columns that draw together to fit, a run lifted as one, a forgiving drop, where a tap sends a card. | fernpatience `core/tap.ts`, `game/table.ts`, `game/drop.ts`, `game/layout.ts` |
 | `shapes` | Pieces of several cells over `grid`: what fits, what clears. | tidebloom `core/grid.ts`, `core/shapes.ts`, `core/dealer.ts` |
 | `logic-grid` | A puzzle with one answer, made, graded, hinted by the easiest next step. | latticelark `core/maker.ts`, `core/solve.ts`, `core/teach.ts` |
 | `memory` | A mind that notices, forgets and muddles: opponents and simulated children. | peekaburrow `core/mind.ts` |
