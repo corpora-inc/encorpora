@@ -237,6 +237,8 @@ export class TableView {
 
   /** The game changed: every card sets off for its place. */
   sync(pull = 25, stagger = 0): void {
+    // Changed by something other than this hand (undo, the draw key, a second finger): what it holds may be another card now.
+    if (this.held) this.release()
     this.place(false, pull, stagger)
     this.stale = true
   }
