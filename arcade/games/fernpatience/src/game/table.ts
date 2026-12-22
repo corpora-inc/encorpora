@@ -25,6 +25,9 @@ import { drawSuit, type G, INK, litInk, RANK_NAMES, roundRect, SUIT_NAMES } from
 
 const STOCK = 20
 
+/** Two taps on one spot closer than this are one wish: nobody has seen the card underneath yet. */
+const DOUBLE_TAP = 420
+
 type Card = {
   x: number
   y: number
@@ -63,6 +66,8 @@ type Held = {
   vy: number
   last: number
   dragging: boolean
+  /** The second tap of a double tap, unless it becomes a drag. */
+  readonly echo: boolean
   /** What is left of the way from where the card was (in flight, or under the finger) to where the hand has it. */
   ox: number
   oy: number
@@ -395,8 +400,8 @@ export class TableView {
     const hit = this.pick(x, y)
     if (!hit) return
     const now = performance.now()
-    // The second tap of a habit double tap would move the card that was under the first.
-    if (now - this.lastTap.t < 210 && Math.hypot(x - this.lastTap.x, y - this.lastTap.y) < 14 && hit.place !== STOCK) return
+    // The second tap of a double tap would send off the card that was under the first. It may still be the start of a drag.
+    const echo = now - this.lastTap.t < DOUBLE_TAP && Math.hypot(x - this.lastTap.x, y - this.lastTap.y) < 22
     if (hit.place === STOCK) {
       this.hint = null
       this.on.play(DRAW)
@@ -433,6 +438,7 @@ export class TableView {
       vy: 0,
       last: now,
       dragging: false,
+      echo,
       ox: lead.x - lead.tx,
       oy: lead.y - lead.ty,
       rise: 0,
@@ -524,6 +530,8 @@ export class TableView {
       this.stale = true
       return
     }
+    this.stale = true
+    if (h.echo) return
     this.lastTap = { t: performance.now(), x: h.sx, y: h.sy }
     this.tap(h.from, h.n)
   }
@@ -963,7 +971,7 @@ export class TableView {
       g.globalAlpha = 0.9
       g.drawImage(this.deck.lifted, lead.x - pad, lead.y - pad, l.w + pad * 2, l.h + pad * 2 + (end.y - lead.y))
       g.globalAlpha = 1
-      for (const id of h.cards) this.drawCard(g, id, this.cards[id] as Card, 0, h.dragging ? 1.035 : 1.05)
+      for (const id of h.cards) this.drawCard(g, id, this.cards[id] as Card, 0, h.dragging ? 1.035 : h.echo ? 1 : 1.05)
     }
     this.drawBits(g)
     if (this.keys && this.interactive) this.drawCursor(g, s)

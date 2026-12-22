@@ -169,8 +169,9 @@ try {
   }
 
   // Double taps, quick and slow; and two taps meant as two.
-  for (const gap of [120, 250, 320, 390]) {
+  for (const gap of [120, 250, 320, 370]) {
     let extra = 0
+    const gaps: number[] = []
     await deal()
     for (let i = 0; i < 12; i++) {
       const a = await card()
@@ -181,10 +182,12 @@ try {
       await wait(Math.max(0, gap - 15))
       await tap(a.from)
       const real = (await ask<number>("globalThis.second")) - first
-      if (((await seen())?.moves ?? 0) - n > 1 && real < 420) extra++
+      // This machine may be slower than the hand it plays.
+      if (real < 410) gaps.push(real)
+      if (((await seen())?.moves ?? 0) - n > 1 && real < 410) extra++
       await wait(500)
     }
-    say(extra === 0, `a double tap ${gap} ms apart is one move (${extra} of 12 made another)`)
+    say(extra === 0 && gaps.length > 0, `a double tap about ${gap} ms apart is one move (${extra} of ${gaps.length} made another; ${Math.round(Math.min(...gaps))} to ${Math.round(Math.max(...gaps))} ms)`)
   }
 
   // The menu.
