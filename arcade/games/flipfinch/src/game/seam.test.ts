@@ -146,3 +146,14 @@ test("game.json sells what the wardrobe does and names every bird and garden, an
   assert.deepEqual(game.events.match.garden.values, GARDENS.map((x) => x.id))
   assert.deepEqual(missingTokens(read("src/style.css")), [])
 })
+
+test("who there is to meet and where come first on the card, before what was found", async () => {
+  const { seam } = await ready()
+  for (let i = 0; i < 8; i++) {
+    seam.beginRound()
+    seam.finish(through(seam.sit(seam.next, i)))
+    const first = seam.save.news.map((k) => /^(bird|place):/.test(k))
+    assert.deepEqual(first, [...first].sort((a, b) => Number(b) - Number(a)))
+  }
+  assert.ok(seam.save.news.some((k) => k.startsWith("bird:")))
+})
