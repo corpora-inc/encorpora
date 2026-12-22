@@ -191,12 +191,7 @@ function card(
 }
 
 const oneCard = (h: Half, feedback?: string) =>
-  card(
-    [[h]],
-    [h],
-    `A ${drawn(h)}, shaded ${way(h)} the line.`,
-    feedback,
-  );
+  card([[h]], [h], `A ${drawn(h)}, shaded ${way(h)} the line.`, feedback);
 function systemCard(
   first: Half,
   second: Half,
@@ -226,9 +221,10 @@ function systemCard(
 /** 0 compared with the constant, in the way the inequality is printed. */
 function originSentence(h: Half): string {
   const ok = holds(h, 0, 0);
-  const at = h.tex.startsWith("y ") && h.a !== 0
-    ? `$0 ${texOp[h.op]} ${h.c / h.b}$`
-    : `$0 ${texOp[h.op]} ${h.c}$`;
+  const at =
+    h.tex.startsWith("y ") && h.a !== 0
+      ? `$0 ${texOp[h.op]} ${h.c / h.b}$`
+      : `$0 ${texOp[h.op]} ${h.c}$`;
   return `Test $(0, 0)$ in $${h.tex}$. It gives ${at}, which is ${ok ? "true" : "false"}, so its solutions are on the side ${ok ? "with" : "away from"} $(0, 0)$.`;
 }
 const styleSentence = (h: Half) =>

@@ -19,7 +19,12 @@ export const ruleDomainRangeContent = workContent([
     ],
     intuition:
       "Some steps in a rule have limits. A number squared, such as $5^2 = 25$ or $(-5)^2 = 25$, is never negative. An absolute value, written $|x|$, is a distance from 0, so it is never negative either. That limits what can come out. A square root, written $\\sqrt{x}$, asks which number, 0 or more, was squared to get $x$. No real number squares to a negative number. That limits what can go in.",
-    terms: ["domain", ["range-function", "The outputs, written with $y$."], "radicand", "absolute-value"],
+    terms: [
+      "domain",
+      ["range-function", "The outputs, written with $y$."],
+      "radicand",
+      "absolute-value",
+    ],
     method: [
       "Decide which set you need. The domain is about inputs, $x$. The range is about outputs, $y$.",
       "For the domain, look for something that can fail. The number under a square root or fourth root must be 0 or more. Write that as an inequality and solve it.",
@@ -40,7 +45,8 @@ export const ruleDomainRangeContent = workContent([
         "For $f$, the square $(x + 1)^2$ is 0 or more. Times $-3$ it is 0 or less. Adding 4 makes every output 4 or less.",
         "The output 4 is reached at $x = -1$, where the square is 0. So the range is $y \\le 4$.",
       ],
-      answer: "The domain of $g$ is $x \\le 3$. The range of $f$ is $y \\le 4$.",
+      answer:
+        "The domain of $g$ is $x \\le 3$. The range of $f$ is $y \\le 4$.",
     },
     methodTitle: "Look for what is never negative",
     methodText: [
