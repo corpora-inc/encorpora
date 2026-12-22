@@ -103,6 +103,7 @@ export function choiceSurface(
   r: Random,
   s: {
     prompt: string;
+    walkthrough?: GeneratedProblem["walkthrough"];
     options: ChoiceOption[];
     hint: string;
     explanation: string[];
@@ -131,6 +132,7 @@ export function choiceSurface(
     answer,
     hint: s.hint,
     explanation: s.explanation,
+    ...(s.walkthrough ? { walkthrough: s.walkthrough } : {}),
     choiceFeedback,
   };
 }

@@ -769,7 +769,7 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
           "div",
           { class: "animal-main" },
           h("div", { class: "animal-head" }, face(a.id, 96, true, "happy"), h("div", { class: "animal-words" }, h("div", { class: "animal-name", text: a.name }), h("div", { class: "animal-about", text: a.about }), w > 0 ? h("div", { class: "animal-won", text: w === 1 ? "Won once" : `Won ${format(w)} times` }) : null)),
-          h("div", { class: "goals" }, goal(WON, "Win"), goal(WON_SECOND, "Win second"), goal(WON_ALONE, "Win alone")),
+          h("div", { class: "goals" }, goal(WON, "Win"), goal(WON_SECOND, "Win second"), goal(WON_ALONE, "No help")),
         ),
         h(
           "div",
@@ -1001,7 +1001,7 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
     const row = (art: HTMLElement, text: string) => rows.push(h("div", { class: "news" }, art, h("span", { text })))
     if (answer?.gift) row(ic("basket-open", 30), `${answer.gift.name}: yours now`)
     else if (answer?.lantern) row(ic("lantern", 30), "A lantern for your orchard")
-    for (const [bit, text] of [[WON, "A blossom for winning"], [WON_SECOND, "A blossom for winning second"], [WON_ALONE, "A blossom for winning alone"]] as const) if (news.blossoms & bit) row(ic("blossom", 28), text)
+    for (const [bit, text] of [[WON, "A blossom for winning"], [WON_SECOND, "A blossom for winning second"], [WON_ALONE, "A blossom for winning with no help"]] as const) if (news.blossoms & bit) row(ic("blossom", 28), text)
     if (news.ribbon && match) row(ic("ribbon", 28), `${match.animal.name}'s ribbon: ${twistOf(news.ribbon)?.name ?? ""}`)
     for (const i of news.jars) row(icon(30, (g, s) => paintJar(g, s / 2, s * 0.54, s * 0.94, JARS[i]?.jam ?? "#c2355b")), JARS[i]?.name ?? "")
     for (const i of news.gold) row(icon(30, (g, s) => paintJar(g, s / 2, s * 0.54, s * 0.94, JARS[i]?.jam ?? "#c2355b", true, true)), `${JARS[i]?.name ?? ""}: a gold lid`)

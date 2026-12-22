@@ -20,7 +20,7 @@ export const guide: CourseGuide = {
     {
       semester: 1,
       title: "Links and conflicts",
-      question: "When does a list of pairs force a third time slot?",
+      question: "How many time slots do the clubs need?",
       review: ["sort-and-count", "addition-within-100"],
       templateIds: ids(
         "fd-link-count dm-vertex-degree dm-degree-total fd-directed-links fd-arc-table fd-reachable fd-conflict-plan fd-bipartite fd-color-ring fd-planar-faces dm-edge-trails fd-circuit",

@@ -168,7 +168,7 @@ import {
   LessonPause,
   useLessonPrint,
 } from "../features/lessons/LessonPrint";
-import { strandNames } from "../BirthYearPrompt";
+import { strandNames } from "../lib/curriculum-names";
 import { logAhead } from "../lib/ahead";
 type Catalog = {
   templates: TemplateMetadata[];
@@ -188,39 +188,6 @@ type Catalog = {
   /** The free practice before the paywall (`AMP_FREE_PROBLEMS`). */
   trial?: { free: number; placement: number };
 };
-// Copying typeset math gives its plain text, not KaTeX's internal markup.
-addEventListener("copy", (event) => {
-  const selection = getSelection();
-  if (!selection || selection.isCollapsed || !event.clipboardData) return;
-  const fragment = selection.getRangeAt(0).cloneContents();
-  if (!fragment.querySelector(".katex")) return;
-  fragment
-    .querySelectorAll<HTMLElement>(".math[data-plain]")
-    .forEach((math) => math.replaceWith(math.dataset.plain ?? ""));
-  fragment.querySelectorAll(".katex-html").forEach((html) => html.remove());
-  fragment
-    .querySelectorAll(".katex-mathml annotation")
-    .forEach((annotation) => annotation.remove());
-  event.clipboardData.setData(
-    "text/plain",
-    (fragment.textContent ?? "").replace(/\s+/g, " ").trim(),
-  );
-  event.preventDefault();
-});
-// Focus rings follow the input in use (see theme.css).
-addEventListener(
-  "pointerdown",
-  () => (document.documentElement.dataset.input = "pointer"),
-  true,
-);
-addEventListener(
-  "keydown",
-  (event) => {
-    if (!["Shift", "Control", "Alt", "Meta"].includes(event.key))
-      document.documentElement.dataset.input = "keyboard";
-  },
-  true,
-);
 if (nativeRuntime) clearInitialConsentChallenge();
 // Leaving Family lands on "/", which mounts this screen anew: the focus owed
 // to the menu button outlives the screen that asked for it.

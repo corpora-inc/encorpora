@@ -25,8 +25,8 @@ color.
   a child who keeps losing to one of the first three, it grows a little sleepier
   (`ease`). Each speaks in its own words (over 200 lines in all, a line said
   is not said again until the others have been) and its own voice.
-- **Blossoms**: three from each animal: win; win when it starts; win alone
-  (no hint, no undo, no ladybirds).
+- **Blossoms**: three from each animal: win; win when it starts; win with no help
+  (no hint, no undo, ladybirds off).
 - **Help**: undo and hints are free. Ladybirds, an option that is on at first,
   sit on each place where a row would be finished next: green for yours, red
   for theirs.
@@ -94,7 +94,8 @@ tests hold the ladder to its order.
 | Russetail | 77% | 0% | 9% | 10% |
 | Hoolow | 100% | 0% | 3% | 0% |
 
-(200 games each; 40 where the owl plays. The rest are lost or shared.)
+(200 games each; 40 where the owl plays. The rest are lost or shared. Every game
+is played from a seed, so the tool gives these same numbers each time.)
 
 ## How it thinks
 

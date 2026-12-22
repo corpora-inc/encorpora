@@ -1,4 +1,4 @@
-import { createContext, useContext } from "react";
+import { createContext } from "react";
 import { segments } from "../../content/math-segments";
 import { linkProse } from "../../glossary/scan";
 import type {
@@ -30,8 +30,6 @@ export type GlossaryBlockValue = {
 export const GlossaryBlockContext = createContext<GlossaryBlockValue | null>(
   null,
 );
-
-export const useGlossary = () => useContext(GlossaryContext);
 
 /** The terms a text links, in order, keeping only those with a card. */
 export function termIdsIn(text: string, glossary: GlossaryValue): TermId[] {

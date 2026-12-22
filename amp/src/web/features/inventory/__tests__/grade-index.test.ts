@@ -322,7 +322,7 @@ test("Discrete spans existing levels and lists only its own problem types on sha
   );
   expect(new Set(course.map((s) => s.skill.id)).size).toBe(45);
   const ids = course.flatMap((s) => s.types.map((t) => t.id)).sort();
-  expect(ids.length).toBe(104);
+  expect(ids.length).toBe(109);
   expect(ids).toEqual(
     templates
       .map((t) => t.id)
