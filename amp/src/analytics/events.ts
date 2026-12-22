@@ -235,14 +235,28 @@ export const ASK_TARGETS = ["plans", "pay", "schools"] as const;
 export const SCHOOL_DOOR_STEPS = ["quote", "study", "start", "sent"] as const;
 /** Joining the study from `/research/pilot` (docs/research-join.md): the
  * application started (its first answer), sent on to the account step, back
- * signed in at the data-sharing step, agreed, or a learner under 18 sent to
- * a parent. The first answer after is `first_answer` (activation). */
+ * signed in at the data-sharing step, agreed, a learner under 18 sent to a
+ * parent, or the application left before it was sent (`stop`, with the
+ * question it stopped at). The first answer after is `first_answer`
+ * (activation). */
 export const RESEARCH_JOIN_STEPS = [
   "start",
   "apply",
   "account",
   "agree",
   "ask-parent",
+  "stop",
+] as const;
+/** Where a study application stopped: its first required question still
+ * unanswered, or `continue` with every one answered. A question's name,
+ * never its answer. */
+export const RESEARCH_JOIN_QUESTIONS = [
+  "age",
+  "learners",
+  "grades",
+  "setting",
+  "state",
+  "continue",
 ] as const;
 /** How "Choose your plan" was opened: the menu, an ask, Settings' plan, or
  * the pause (the retired Plans page's `plans_view` said the same). */
@@ -353,10 +367,15 @@ export const funnelPropsSchemas = {
   /** A step of joining the study, with the ad campaign the tab arrived from
    * (a known one only), so joins split by source even when the visitor's
    * first touch was another. Never an answer to the application. */
-  research_join: z.strictObject({
-    step: z.enum(RESEARCH_JOIN_STEPS),
-    campaign: z.enum(CAMPAIGN_NAMES).optional(),
-  }),
+  research_join: z
+    .strictObject({
+      step: z.enum(RESEARCH_JOIN_STEPS),
+      question: z.enum(RESEARCH_JOIN_QUESTIONS).optional(),
+      campaign: z.enum(CAMPAIGN_NAMES).optional(),
+    })
+    .refine((p) => (p.step === "stop") === (p.question !== undefined), {
+      message: "Only a stop names its question",
+    }),
   /** A first-run screen shown, or its step done, with the persona when the
    * screen belongs to one ("What brings you to AMP?" and email confirmation
    * come before or outside a persona). */

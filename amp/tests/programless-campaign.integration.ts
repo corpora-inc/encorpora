@@ -144,7 +144,11 @@ test(
         // 3. A new parent account from that browser, then verified.
         const intent = await createSignupIntent(
           pool,
-          { newsletter: false, notice: signupNotice },
+          {
+            newsletter: false,
+            notice: signupNotice,
+            campaign: { campaign, source: "google", medium: "cpc" },
+          },
           cookie,
         );
         await pool.query(
@@ -161,7 +165,8 @@ test(
           [
             {
               program: null,
-              campaign: null,
+              // The arrival's label, with no program.
+              campaign: { campaign, source: "google", medium: "cpc" },
               new_account: true,
               account_id: "amp|searcher",
             },

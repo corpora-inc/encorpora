@@ -1,6 +1,11 @@
 import { gaSignupContextSchema } from "../analytics/ga-signup-context.js";
 import { z } from "zod";
 import { fundedCampaignSchema } from "../analytics/funded-campaign.js";
+import {
+  CAMPAIGN_MEDIA,
+  CAMPAIGN_SOURCES,
+  PROGRAMLESS_CAMPAIGN_NAMES,
+} from "../analytics/campaign-names.js";
 /** What a parent chose on the signed-out pitch. A choice, not an ad label:
  * it routes the parent after sign-in even when measurement is declined. */
 export const pitchEntries = [
@@ -23,24 +28,40 @@ export const signupNotice = "free-parent-account-v2";
  * The account's first intent later fills in its attribution
  * (repository.ts `completeSignup`). */
 export const accountNotice = "account-default-v1";
+/** A sign-up on a screen that showed no email line (the study, /schools, a
+ * place's link, a plain /sign-up). It carries the attribution and never a
+ * newsletter opt-in, and applies only to an account it finds new
+ * (repository.ts `completeSignup`). */
+export const quietSignupNotice = "account-signup-v1";
+/** The arrival's label when its campaign has no funding program. Kept with
+ * the sign-up; funded attribution reads only `fundedCampaignSchema`. */
+export const arrivalCampaignSchema = z.strictObject({
+  campaign: z.enum(PROGRAMLESS_CAMPAIGN_NAMES),
+  source: z.enum(CAMPAIGN_SOURCES).optional(),
+  medium: z.enum(CAMPAIGN_MEDIA).optional(),
+});
 export const signupEntrySchema = z.enum([
   "openai-math-path",
   "openai-math-plans",
   ...pitchEntries,
 ]);
-export const signupIntentSchema = z.strictObject({
+const signupIntentFields = z.strictObject({
   program: z.enum(["ar-efa", "az-esa", "nh-efa"]).optional(),
-  campaign: fundedCampaignSchema.optional(),
+  campaign: z.union([fundedCampaignSchema, arrivalCampaignSchema]).optional(),
   newsletter: z.boolean(),
   analytics: z.optional(gaSignupContextSchema),
   entry: signupEntrySchema.optional(),
   // Pages loaded before a deploy still send the notice they showed.
-  notice: z.enum([explicitNewsletterNotice, signupNotice]),
+  notice: z.enum([explicitNewsletterNotice, signupNotice, quietSignupNotice]),
   /** Sent after the account was created: the intent couldn't be recorded
    * before sign-up (web/features/auth/signup-intent.ts), which never waits
    * on it. The account still counts as new if made just before. */
   late: z.literal(true).optional(),
 });
+export const signupIntentSchema = signupIntentFields.refine(
+  (intent) => intent.notice !== quietSignupNotice || !intent.newsletter,
+  { message: "An opt-in needs the email line on the screen" },
+);
 export type SignupIntent = z.infer<typeof signupIntentSchema>;
 /** `reminder` is the retired next-day stage: rows queued before automatic
  * mail stop unsent. The planner queues the others, each only while it is

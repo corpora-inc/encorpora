@@ -3,6 +3,7 @@ import { Link, useLoaderData } from "@tanstack/react-router";
 import { knownAuthConfig } from "../../auth-config";
 import { authConfigOptions } from "../../lib/query";
 import { useSessionOrNull } from "../../lib/session";
+import { SignedOutLanding } from "../../lib/SignedOutLanding";
 import type { ReactNode } from "react";
 import { buttonClass } from "../../ui/Button";
 import { SCOPE_CSV, SCOPE_PDF } from "./api";
@@ -110,6 +111,7 @@ export function SchoolsScreen() {
   const summary = useLoaderData({ from: "/schools" });
   return (
     <PublicFrame>
+      <SignedOutLanding />
       <main className={styles.main}>
         <section className={styles.hero} aria-labelledby="schools-title">
           <h1 id="schools-title" className={styles.title}>
