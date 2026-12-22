@@ -149,3 +149,13 @@ test("served problems: a mixed number is right only for its own value", () => {
     }
   assert.ok(right >= 20);
 });
+
+test("the input asks for another form before any request, as the server would", () => {
+  const x = problem("3").public;
+  assert.equal(acceptedAnswer("x = 3", x), true);
+  assert.equal(acceptedAnswer("y = 3", x), false);
+  assert.equal(acceptedAnswer("2 3/5", x), true);
+  const decimal = problem("2.6", { label: "Decimal" }).public;
+  assert.equal(acceptedAnswer("2 3/5", decimal), false);
+  assert.equal(acceptedAnswer("2.6", decimal), true);
+});

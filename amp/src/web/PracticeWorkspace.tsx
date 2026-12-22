@@ -1320,7 +1320,7 @@ export function PracticeWorkspace(props: Props) {
             if (
               marking
                 ? normalizeUnitSquareMarking(response) === null
-                : !acceptedAnswer(response)
+                : !acceptedAnswer(response, problem)
             )
               return setAnswerError(
                 marking
