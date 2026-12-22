@@ -1450,11 +1450,15 @@ test(
         "INSERT INTO amp_learners(id,account_id,name,birth_year) VALUES('ada',$1,'Ada',$2)",
         [account, new Date().getUTCFullYear() - 14],
       );
+      const offer = {
+        ...testFundingOffer,
+        documentPolicy: "named-student-invoice" as const,
+      };
       const app = Fastify();
       try {
         await registerFundingPurchaseRoutes(app, {
           pool: f.pool,
-          offers: [testFundingOffer],
+          offers: [offer],
           authenticate: async () => account,
           cardPaymentConfirming: (accountId, learnerId) =>
             cardPaymentConfirming(f.billing, accountId, learnerId),
@@ -1464,8 +1468,8 @@ test(
             method: "POST",
             url: "/api/v1/funding/invoices",
             payload: {
-              offerId: testFundingOffer.id,
-              offerRevision: testFundingOffer.revision,
+              offerId: offer.id,
+              offerRevision: offer.revision,
               parentEmail: "dana@example.com",
               studentBillingName: "Ada Example",
               idempotencyKey: randomUUID(),
