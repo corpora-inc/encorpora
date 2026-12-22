@@ -11,8 +11,10 @@ import { LEVELS } from "./core/levels.ts"
 /** One level: shells (0: never won), fewest moves to win. */
 export type LevelRecord = { s: number; m: number }
 
+export type LevelResume = { mode: "level"; level: number; game: GameData }
+
 export type Resume =
-  | { mode: "level"; level: number; game: GameData }
+  | LevelResume
   | { mode: "endless"; seed: number; game: GameData }
   /** `seed` and `par` make that day's pool again whatever today is; a save from before version 2 has neither. */
   | { mode: "daily"; date: string; seed?: number; par?: number; game: GameData }
@@ -47,6 +49,8 @@ export type SaveData = {
   splash: string
   pools: Pools
   last: Mode | null
+  /** Other levels left part way, the newest first: the map carries them on. */
+  aside: LevelResume[]
 }
 
 export const START_PEARLS = 3
@@ -70,7 +74,11 @@ export const emptySave = (): SaveData => ({
   splash: "bubbles",
   pools: { level: null, endless: null, daily: null },
   last: null,
+  aside: [],
 })
+
+/** Levels kept part way beside the last one. */
+export const ASIDE_MOST = 5
 
 const int = (v: unknown, max = 1e9) => (typeof v === "number" && Number.isFinite(v) ? Math.max(0, Math.min(max, Math.floor(v))) : 0)
 const str = (v: unknown, fallback: string) => (typeof v === "string" && /^[a-z0-9-]{1,32}$/.test(v) ? v : fallback)
@@ -150,6 +158,8 @@ export function readSave(data: unknown): SaveData {
     save.pools[resume.mode] = resume
     save.last = resume.mode
   }
+  const aside = d["aside"]
+  if (Array.isArray(aside)) save.aside = aside.map(readResume).filter((r): r is LevelResume => r?.mode === "level").slice(0, ASIDE_MOST)
   const last = d["last"]
   if (last === "level" || last === "endless" || last === "daily") save.last = save.pools[last] ? last : null
   return save
@@ -196,12 +206,20 @@ export function mergeSaves(mine: SaveData, theirs: SaveData, base?: SaveData): S
   out.pools = { level: pool("level"), endless: pool("endless"), daily: pool("daily") }
   const last = base ? choose(mine.last, theirs.last, base.last) : (mine.last ?? theirs.last)
   out.last = last && out.pools[last] ? last : null
+  out.aside = choose(mine.aside, theirs.aside, base?.aside)
   return out
 }
 
-/** The pool Continue opens: the last one left, or any other still waiting. */
+/** The pool Continue opens: the last one left, or else a level part way. A run or a day's pool from before waits behind its own button. */
 export function waiting(save: SaveData): Resume | null {
-  return (save.last && save.pools[save.last]) || save.pools.level || save.pools.daily || save.pools.endless
+  return (save.last && save.pools[save.last]) || save.pools.level
+}
+
+/** A level left part way, if this one was. */
+export function levelWaiting(save: SaveData, level: number): LevelResume | null {
+  const last = save.pools.level
+  if (last?.mode === "level" && last.level === level) return last
+  return save.aside.find((r) => r.level === level) ?? null
 }
 
 /** A level won: keep the best. Whether the shells went up. */

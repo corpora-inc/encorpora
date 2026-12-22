@@ -257,6 +257,34 @@ test("a pool only looked at takes no other's place", async () => {
   assert.equal(seam.save.pools.level, null)
 })
 
+test("levels left part way each wait on the map; Continue opens the last, and never a run from before", async () => {
+  const { desk, seam } = await table()
+  desk.startEndless()
+  move(desk)
+  const at = new Map<number, unknown>()
+  for (const n of [6, 7, 8]) {
+    desk.startLevel(level(n))
+    move(desk)
+    at.set(n, desk.game?.toData())
+  }
+  desk.leave()
+  for (const n of [6, 8, 7]) {
+    desk.startLevel(level(n))
+    assert.deepEqual(desk.game?.toData(), at.get(n), `level ${n}`)
+    desk.leave()
+  }
+  desk.startLevel(level(8))
+  playOut(desk)
+  desk.leave()
+  assert.deepEqual([seam.save.pools.level, ...seam.save.aside].flatMap((r) => (r?.mode === "level" ? [r.level] : [])).sort(), [6, 7])
+  desk.playNext()
+  desk.startLevel(level(1))
+  playOut(desk)
+  assert.ok(seam.save.pools.level, "winning one in a single move lets no other go")
+  desk.playNext()
+  assert.equal(desk.current?.kind, "level", "the run waits behind its own button")
+})
+
 test("starting again is the same pool from its start; an endless run is finished first", async () => {
   const { desk, seam } = await table()
   desk.startLevel(level(6))

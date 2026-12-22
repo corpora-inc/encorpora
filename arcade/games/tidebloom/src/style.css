@@ -599,6 +599,17 @@ button:disabled {
   place-items: center;
   box-sizing: border-box;
 }
+.level-waiting {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--sun);
+}
 .shells {
   display: flex;
   gap: 2px;

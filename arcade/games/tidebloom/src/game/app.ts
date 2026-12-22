@@ -17,7 +17,7 @@ import { carefulMove, carelessMove, middleMove } from "../core/players.ts"
 import { Rng } from "../core/rng.ts"
 import { POOLS } from "../core/shapes.ts"
 import { type Treasure, TREASURES, treasuresAt } from "../core/treasures.ts"
-import { endlessOpen, friendsFound, friendsFreed, glowsFound, levelOpen, nextLevelIndex, OPEN_AFTER, today, totalShells, waiting } from "../save.ts"
+import { endlessOpen, friendsFound, friendsFreed, glowsFound, levelOpen, levelWaiting, nextLevelIndex, OPEN_AFTER, today, totalShells, waiting } from "../save.ts"
 import { type Earn, type Item, nearness, type Shelf } from "../wardrobe.ts"
 import { drawCreature } from "./creatures-art.ts"
 import { coveScene } from "./cove.ts"
@@ -591,7 +591,8 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
       grid.append(
         h(
           "button",
-          { class: `level${open ? "" : " locked"}${rec?.s ? " done" : ""}`, disabled: !open, on: () => startLevel(level), label: `Level ${level.number}: ${level.data.name}` },
+          { class: `level${open ? "" : " locked"}${rec?.s ? " done" : ""}`, disabled: !open, on: () => startLevel(level), label: `Level ${level.number}: ${level.data.name}${levelWaiting(save, level.number) ? ", carry on" : ""}` },
+          levelWaiting(save, level.number) ? h("span", { class: "level-waiting", attrs: { "aria-hidden": "true" } }, ic("play", 14)) : null,
           h("span", { class: "level-num", text: String(level.number) }),
           thumbnail(level),
           open ? shellRow(rec?.s ?? 0, 16) : ic("lock", 20, "icon level-lock"),
@@ -1088,7 +1089,7 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
     if (v.shells > 0) lines.push(row("shell", "Shells", `+${v.shells}`))
     if (v.friends > 0) lines.push(row("cove", "Friends freed", `+${v.friends}`))
     if (v.best > 0) lines.push(row("endless", "Endless", format(v.best)))
-    const saved = waiting(seam.save) !== null
+    const saved = desk.waits
     setScreen(
       "end",
       h(

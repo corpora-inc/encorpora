@@ -20,7 +20,7 @@ import { GOAL_PEARLS } from "../core/goals.ts"
 import type { LevelRef } from "../core/levels.ts"
 import type { Mode } from "../core/game.ts"
 import { type Treasure, treasuresAt } from "../core/treasures.ts"
-import { addFriend, copySave, dropFriend, emptySave, friendsFreed, meetGoal, mergeSaves, readSave, recordDaily, recordWin, type Resume, type SaveData, turnGoals } from "../save.ts"
+import { addFriend, ASIDE_MOST, copySave, dropFriend, emptySave, friendsFreed, meetGoal, mergeSaves, readSave, recordDaily, recordWin, type Resume, type SaveData, turnGoals } from "../save.ts"
 import { findItem, has, type Item, ITEMS, itemKey, nextGift, type Shelf } from "../wardrobe.ts"
 
 export type Offer = "chest" | "revive"
@@ -181,10 +181,24 @@ export class Seam {
   /** A pool in progress into the save, or out of it. */
   keep(mode: Mode, pool: Resume | null): void {
     const { save } = this
+    const before = save.pools[mode]
+    // Another level part way is put aside, not lost.
+    if (pool?.mode === "level") {
+      if (before?.mode === "level" && before.level !== pool.level) save.aside = [before, ...save.aside]
+      save.aside = save.aside.filter((r) => r.level !== pool.level).slice(0, ASIDE_MOST)
+    }
     save.pools[mode] = pool
     if (pool) save.last = mode
     else if (save.last === mode) save.last = null
     void this.store()
+  }
+
+  /** A level part way is let go, wherever it was kept; the others stay. */
+  forget(level: number): void {
+    const { save } = this
+    save.aside = save.aside.filter((r) => r.level !== level)
+    if (save.pools.level?.mode === "level" && save.pools.level.level === level) this.keep("level", null)
+    else void this.store()
   }
 
   // ─── Rounds ────────────────────────────────────────────────────────────────
@@ -235,7 +249,7 @@ export class Seam {
     const result = recordWin(this.save, level.index, shells, moves)
     const pearls = shells
     this.save.pearls = Math.min(9999, this.save.pearls + pearls)
-    this.keep("level", null)
+    this.forget(level.number)
     this.visit.won += 1
     this.visit.shells += result.newShells
     void this.store()

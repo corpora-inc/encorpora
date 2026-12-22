@@ -107,7 +107,7 @@ setting up clears that come one after another, not just taking each one.
   play earns it.
 - **Saves**: one small JSON document (`src/save.ts`), version 2, read
   defensively; a version 1 save loads whole. It keeps a pool in progress of
-  each kind. The host's save is the base and only what this visit did is laid
+  each kind, and up to five other levels left part way (marked on the map). The host's save is the base and only what this visit did is laid
   over it, so what a visit does not touch comes back as it was.
 - **Pilot**: `settings.pilot` plays as the middling child, levels and endless.
 - **Reports**: `level-finished`, `endless-run`, `daily`, `offer`.

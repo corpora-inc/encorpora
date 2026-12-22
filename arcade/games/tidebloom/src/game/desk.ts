@@ -16,7 +16,7 @@ import { LEVELS, type LevelRef, levelSetup, shellsFor } from "../core/levels.ts"
 import { POOLS } from "../core/shapes.ts"
 import type { Treasure } from "../core/treasures.ts"
 import { replaySetup } from "../replay.ts"
-import { endlessOpen, nextLevelIndex, type Resume, waiting, won } from "../save.ts"
+import { endlessOpen, levelWaiting, nextLevelIndex, type Resume, waiting, won } from "../save.ts"
 import { type Item, ITEMS } from "../wardrobe.ts"
 import type { Seam } from "./seam.ts"
 
@@ -63,8 +63,8 @@ export class Desk {
 
   /** A level: carried on where it was left, else from its start; one already won is dealt anew. */
   startLevel(level: LevelRef, fresh = false): void {
-    const kept = this.seam.save.pools.level
-    if (!fresh && kept?.mode === "level" && kept.level === level.number && this.resume(kept)) return
+    const kept = levelWaiting(this.seam.save, level.number)
+    if (!fresh && kept && this.resume(kept)) return
     const again = won(this.seam.save, level.index)
     this.begin({ kind: "level", level }, new Game(again ? replaySetup(level, this.seed()) : levelSetup(level)))
   }
@@ -100,7 +100,8 @@ export class Desk {
     const made = this.open(kept)
     if (!made?.game.restore(kept.game)) {
       console.warn(`[tidebloom] a kept ${kept.mode} pool could not be opened; a new one takes its place`)
-      this.seam.keep(kept.mode, null)
+      if (kept.mode === "level") this.seam.forget(kept.level)
+      else this.seam.keep(kept.mode, null)
       return false
     }
     this.begin(made.current, made.game)
@@ -175,6 +176,11 @@ export class Desk {
     this.keep()
   }
 
+  /** Whether the pool on the table waits in the save for another visit. */
+  get waits(): boolean {
+    return this.game !== null && this.game.moves > 0 && this.game.over !== "won" && this.summary === null
+  }
+
   get canUndo(): boolean {
     return this.game !== null && this.game.over !== "won" && this.summary === null && this.game.canUndo() && this.seam.save.pearls >= 1
   }
@@ -188,7 +194,8 @@ export class Desk {
     game.undo()
     this.seam.unbank(friends.slice(game.friends.length), pearls - game.pearls)
     // Back at the start there is nothing to come back to.
-    if (game.moves === 0 && this.current) this.seam.keep(this.current.kind, null)
+    if (game.moves === 0 && this.current?.kind === "level") this.seam.forget(this.current.level.number)
+    else if (game.moves === 0 && this.current) this.seam.keep(this.current.kind, null)
     else this.keep()
     return true
   }
@@ -257,7 +264,8 @@ export class Desk {
 
   private startAfresh(start: () => void): void {
     this.seam.endRound(0)
-    if (this.current) this.seam.keep(this.current.kind, null)
+    if (this.current?.kind === "level") this.seam.forget(this.current.level.number)
+    else if (this.current) this.seam.keep(this.current.kind, null)
     this.game = null
     start()
   }

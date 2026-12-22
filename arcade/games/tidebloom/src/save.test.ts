@@ -29,6 +29,7 @@ test("a save round-trips through JSON", () => {
   save.pools.level = { mode: "level", level: 5, game: game.toData() }
   save.pools.daily = { mode: "daily", date: "2027-01-06", seed: 77, par: 12, game: game.toData() }
   save.last = "level"
+  save.aside = [{ mode: "level", level: 9, game: game.toData() }]
   const back = readSave(JSON.parse(JSON.stringify(save)))
   assert.deepEqual(back, save)
 })
