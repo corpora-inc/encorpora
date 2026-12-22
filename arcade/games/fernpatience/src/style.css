@@ -1097,6 +1097,9 @@ button:disabled {
   .game-line {
     font-size: 12.5px;
   }
+  .swatch-art {
+    --s: clamp(44px, 9.2vh, 90px);
+  }
 }
 
 /* ─── Wide: a phone on its side, a tablet, a laptop ─────────────────────── */
@@ -1267,6 +1270,28 @@ button:disabled {
     grid-row: 1 / 3;
     margin: 0;
     --s: min(40vh, 130px);
+  }
+  /* A thing not open yet: its picture on the left, all there is to say on the right. */
+  .locked-card {
+    width: min(100%, 520px);
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 6px 18px;
+    text-align: left;
+    padding-right: 64px;
+  }
+  .locked-card > canvas {
+    grid-row: 1 / 5;
+    margin: 0;
+    --s: min(46vh, 150px);
+  }
+  .locked-card > :not(canvas, .close-x) {
+    grid-column: 2;
+  }
+  .locked-card .buy {
+    padding-left: 10px;
+    padding-right: 10px;
   }
   .find-card h2 {
     align-self: end;
