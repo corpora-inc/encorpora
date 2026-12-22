@@ -12,7 +12,8 @@ games share a system *and* a meter, and no two share a signature.
 | [`stone-garden`](scores/stones.ts) | a demonstration: free to take with a new tonic and tune | Just slendro; pelog of harmonics 12 to 21 when it tightens | 264 Hz | 58, four beats of four, a gong every four bars | the gong cycle; interlocking bonang | paired bronze keys, gongs, flute, plucked siter, hand drum | Stone on stone with a bronze key under it |
 | [`jelly-nine`](scores/wobblejam.ts) | for `wobblejam` | Quarter-comma meantone, never retuned, so held fifths wobble; Lydian at home, a mode and key for each arena (up 5/4, down 8/9, up 4/3, up 9/8 with a second of 76 cents) | 226.4 Hz | 138, nine as 2+2+2+3 | ours, after the karsilama; rubber strings in seven across it | tuba, clarinet, rubber strings, concertina, glass, tin and slapstick | A boing that falls more than an octave; on a pin it stops on the chord's root |
 | [`steam-and-bronze`](scores/sparkscale.ts) | for `sparkscale` | Just slendro from its third key (7/6 4/3 3/2 12/7), chords of 6:7:9 and 14:18:21; pelog of harmonics 13 to 21 at the geysers and the festival | 238 Hz | 76, two beats of four, a gong every eight bars | none; kettles in ten and fourteen against eight | gongs, kettles, paired bronze, wood, zither, hum, steam whistle, water | A kettle gong for each dragon that pays, lower the bigger |
-| [`red-rock-reel`](scores/flip-canyon.ts) | for `flip-canyon` | Pythagorean Mixolydian, never retuned, open fifths; Dorian up 9/8 in the snow, Lydian up 4/3 on the moon, up 32/27 in the wild | 142.6 Hz | 116, four beats of four, up to 10% quicker with the wheels | country train beat; a jaw harp in ten against sixteen | flat-top guitar, banjo roll, fiddle, jaw harp, bass, slide steel, whistle, iron bar | A string slid up to the fifth for every flip, down to it for a front flip |
+| [`red-rock-reel`](scores/flip-canyon.ts) | for `flip-canyon` | Pythagorean Mixolydian, never retuned, open fifths; Dorian up 9/8 in the snow, Lydian up 4/3 on the moon, up 32/27 in the wild | 150.9 Hz | 116, four beats of four, up to 10% quicker with the wheels | country train beat; a jaw harp in ten against sixteen | flat-top guitar, banjo roll, fiddle, jaw harp, bass, slide steel, whistle, iron bar | A string slid up to the fifth for every flip, down to it for a front flip |
+| [`paper-road`](scores/foldfox.ts) | for `foldfox` | Ryukyu in pure fifths (81/64 4/3 3/2 243/128), never retuned, over open fourths and fifths; a key and a tune for each land (1/1, up 9/8, down 3/4, up 4/3) | 252 Hz | 126, four beats of four | ours: barrel drum, wooden slats off the beat, a paper brush; a zither in ten against sixteen | picked lute, bass, bamboo flute, bamboo bars, zither, glass beads, barrel and hand drum, slats, paper | A crisp crease of paper on the fourth beat of every other bar, and on every fold |
 
 ## Games that still make their own
 
@@ -22,7 +23,6 @@ one moves here it is given something of its own.
 | Game | Today |
 |---|---|
 | `dragonjar`, `wobblejam`, `glowvine`, `flip-canyon`, `tidebloom` | Major pentatonic on a piano's twelve, sines (C4, E4, G4, various, E4) |
-| `foldfox` | Major pentatonic, marimba, 108 to 136, five keys |
 | `plumrow` | Major pentatonic, thumb piano, a key for each orchard |
 | `hopcrown` | A scale of five for each pond, slow |
 | `latticelark` | Birds, each with a mode of its own |
