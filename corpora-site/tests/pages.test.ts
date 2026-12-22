@@ -219,3 +219,23 @@ test("the notice and terms carry the data-use policy, its date and its history",
   for (const words of [dataUse.terms.paragraph, effectiveLabel])
     assert.ok(terms.includes(words), words);
 });
+
+test("the notice names the free games' one cookie and what a visit from them turns off", () => {
+  const html = renderToStaticMarkup(
+    createElement(Page, {
+      route: "/legal/privacy/",
+      config: configSchema.parse({}),
+    }),
+  );
+  const section = html
+    .split("<h2>Free games without an account</h2>")[1]!
+    .split("<h2>")[0]!;
+  // 16 CFR 312.4(d)(3): the operation the identifier serves, and the means
+  // that keep it from any other use.
+  assert.ok(section.includes("They set one cookie, named GCLB"));
+  assert.ok(section.includes("We use it only for that routing."));
+  assert.ok(section.includes("No cookie is written to the logs."));
+  assert.ok(!section.includes("no cookies"));
+  // The word from-games.ts looks for.
+  assert.ok(section.includes("#from-games"));
+});

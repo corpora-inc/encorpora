@@ -52,6 +52,8 @@ Production mode requires the two URLs, operator contacts, privacy details, and t
 
 Production engagement uses fixed page categories and actions, with a build-compiled allowlist of public page paths and titles for Google Analytics. Workbook downloads and video starts/completions are measured without learner records or form contents. Browser validation uses Zod Mini to keep server validation machinery out of the public bundle.
 
+A page opened with the fragment `#from-games` (a link from AMP’s free games, which are made for children) loads no analytics, reads or creates no visitor identifier and sends no attribution, nor do later pages in that tab. `src/from-games.ts` keeps the flag in session storage and every measurement script asks it first; the privacy notice describes it, and `npm run test:ui` checks it. A new measurement script must ask it too.
+
 ## Validation
 
 ```sh
