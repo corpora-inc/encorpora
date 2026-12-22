@@ -32,8 +32,8 @@ export const RIVALS: readonly Rival[] = [
   { id: "wicket", name: "Wicket", kind: "wagtail", manner: "runs for the corners, by any road", taste: { birds: 7, room: 0, safe: 70, beside: 0 }, dial: 0.3, counts: 0, pace: [0.4, 0.4] },
   { id: "rosehip", name: "Rosehip", kind: "robin", manner: "likes plenty of places to go", taste: { birds: 3, room: 10, safe: 20, beside: 0 }, dial: 0.44, counts: 0, pace: [0.5, 0.5] },
   { id: "bossun", name: "Bossun", kind: "magpie", manner: "keeps what cannot be taken", taste: { birds: 3, room: 3, safe: 110, beside: 25 }, dial: 0.64, counts: 5, pace: [0.5, 0.6] },
-  { id: "tansy", name: "Tansy", kind: "hen", manner: "takes few, and waits", taste: { birds: -2, room: 10, safe: 70, beside: 25 }, dial: 0.76, counts: 6, pace: [0.7, 0.6] },
-  { id: "quill", name: "Quill", kind: "heron", manner: "stands still and looks far", taste: WISE, dial: 0.88, counts: 8, pace: [0.9, 0.7] },
+  { id: "tansy", name: "Tansy", kind: "hen", manner: "takes few, and waits", taste: { birds: -2, room: 10, safe: 70, beside: 25 }, dial: 0.58, counts: 6, pace: [0.7, 0.6] },
+  { id: "quill", name: "Quill", kind: "heron", manner: "stands still and looks far", taste: WISE, dial: 0.84, counts: 8, pace: [0.9, 0.7] },
   { id: "soot", name: "Soot", kind: "raven", manner: "remembers every garden", taste: WISE, dial: 1, counts: 9, pace: [0.8, 0.6] },
 ]
 export const rivalOf = (id: RivalId): Rival => RIVALS.find((r) => r.id === id) as Rival

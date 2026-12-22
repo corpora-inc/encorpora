@@ -314,8 +314,9 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     const down = calm() ? 0 : Math.max(0, Math.sin(time * 3.2)) * grid.cw * 0.16
     const u = Math.max(30, grid.cw * 0.62) / 24
     g.save()
-    g.translate(x + 2 * u, y + 5 * u + grid.cw * 0.16 - down)
-    g.rotate(-0.28)
+    // From the side, so that whoever turns is still seen.
+    g.translate(x + 5 * u, y + 4 * u + grid.cw * 0.1 - down)
+    g.rotate(-0.75)
     g.scale(u, u)
     g.lineJoin = "round"
     g.beginPath()

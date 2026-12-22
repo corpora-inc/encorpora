@@ -5,7 +5,7 @@ import { type Career, simulateVisits } from "../../../../parts/career/index.ts"
 import { type ChildId, childMove } from "../core/rivals.ts"
 import { birdsMet, gardensOpen, stopsWon } from "../core/tour.ts"
 import { FEATS } from "../core/feats.ts"
-import { goldFeats } from "../save.ts"
+import { GOLD } from "../save.ts"
 import { WARDROBE } from "../wardrobe.ts"
 import { Seam } from "./seam.ts"
 
@@ -34,9 +34,10 @@ export const live = (child: ChildId, sessions: number, salt = 0): Promise<Career
       garden: gardensOpen(save.won),
       stop: stopsWon(save.won),
       feather: FEATS.filter((_, i) => (save.feats[i] ?? 0) > 0).map((f) => f.id),
-      gold: goldFeats(save),
+      gold: FEATS.filter((_, i) => (save.feats[i] ?? 0) >= GOLD).map((f) => f.id),
       look: [...WARDROBE.keys(save, new Set())],
       won: save.wins,
     }),
-    notNews: ["won"],
+    // A garden won is a win: counted, and not called new.
+    notNews: ["won", "stop"],
   })

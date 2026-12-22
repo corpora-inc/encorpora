@@ -12,12 +12,12 @@ export const WARDROBE = defineWardrobe<SaveData, Measure, Shelf>({
   shelves: {
     coat: [
       { id: "marigold", name: "Marigold" },
-      { id: "petal", name: "Petal", earn: { games: 4 } },
-      { id: "mint", name: "Mint", earn: { feathers: 7 } },
+      { id: "petal", name: "Petal", earn: { games: 12 } },
+      { id: "mint", name: "Mint", earn: { games: 15 } },
       { id: "snow", name: "Snowcap", earn: { stops: 12 } },
-      { id: "lemon", name: "Lemon", earn: { feathers: 13 } },
-      { id: "dawn", name: "Dawn", earn: { stops: 30 } },
-      { id: "sky", name: "Sky", earn: { games: 30 } },
+      { id: "lemon", name: "Lemon", earn: { games: 30 } },
+      { id: "dawn", name: "Dawn", earn: { feathers: 18 } },
+      { id: "sky", name: "Sky", earn: { games: 24 } },
       { id: "berry", name: "Berry", earn: { games: 114 } },
       { id: "gilt", name: "Gilt", earn: { golds: 12 } },
     ],

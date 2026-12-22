@@ -118,5 +118,5 @@ export class Flock {
 /** How a turning bird is drawn: how wide it is seen, how high it hops, how far its wing is out. */
 export function turnPose(turn: number | null, calm: boolean): { readonly wide: number; readonly up: number; readonly wing: number } {
   if (turn === null || turn < 0 || calm) return { wide: 1, up: 0, wing: 0 }
-  return { wide: Math.max(0.06, Math.abs(Math.cos(turn * Math.PI))), up: Math.sin(turn * Math.PI), wing: ease.inOut(Math.sin(turn * Math.PI)) }
+  return { wide: Math.max(0.16, Math.abs(Math.cos(turn * Math.PI))), up: Math.sin(turn * Math.PI), wing: ease.inOut(Math.sin(turn * Math.PI)) }
 }

@@ -4,8 +4,8 @@
   "version": "0.1.0",
   "title": "Flipfinch",
   "pitch": {
-    "child": "Catch their birds between two of yours, and watch them flip to your feather!",
-    "adult": "A flip-to-capture board game against eight birds with manners, from a duckling who splashes anywhere to a raven who looks far ahead. Boards from 4x4 to 8x8, with a hint that never gives a losing move while there is a better one."
+    "child": "Catch their birds between two of yours, and flip them to your feather!",
+    "adult": "A flip-to-capture board game against eight birds with manners, on boards from 4x4 to 8x8, with free hints and take-backs."
   },
   "play": "rounds",
   "categories": [

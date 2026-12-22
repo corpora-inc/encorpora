@@ -122,7 +122,7 @@ test("a basket comes every few matches, and a right answer gives the next look, 
 
 test("with points and problems off the game is whole", async () => {
   const { seam, of } = await ready({ wallet: false, problems: false })
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < 12; i++) {
     seam.beginRound()
     seam.finish(through(seam.sit(seam.next, i)))
   }
