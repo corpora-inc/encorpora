@@ -1160,6 +1160,7 @@
 .hz-tabart { display: grid; place-items: center; width: 32px; height: 32px; }
 .hz-tabart .hz-art, .hz-tabart .hz-portrait { width: 32px; height: 32px; }
 .hz-tab.hz-fresh::after {
+  --dw-safe-exempt: "corner of .hz-tab, which is position:relative inside a panel that pays the safe area";
   content: "";
   position: absolute;
   top: -5px;
@@ -1296,7 +1297,7 @@
   border: 3px solid var(--hue);
   color: var(--hue);
 }
-.hz-badge { position: absolute; right: -7px; bottom: -5px; display: block; width: 44%; height: 44%; padding: 4px; border-radius: 50%; background: var(--hue); color: #04142c; }
+.hz-badge { --dw-safe-exempt: "corner of .hz-pic-art, which is position:relative inside a card inside .hz-picks"; position: absolute; right: -7px; bottom: -5px; display: block; width: 44%; height: 44%; padding: 4px; border-radius: 50%; background: var(--hue); color: #04142c; }
 .hz-badge svg { display: block; width: 100%; height: 100%; }
 .hz-pic-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: clamp(2px, 0.6vh, 6px); align-items: flex-start; }
 .hz-pic .hz-card-title { padding: 0; font-size: clamp(14px, 4.4vw, 21px); letter-spacing: 0.06em; white-space: normal; }
