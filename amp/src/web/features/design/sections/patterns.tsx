@@ -18,8 +18,8 @@ import {
 import { AxisEnds, CurveFacts } from "../../school/standing/parts";
 import { curveOf } from "../../../../schools/standing-curve";
 import { gridFor, random } from "../../../../schools/standing-math";
+import { CopyButton } from "../../../ui/CopyButton";
 import {
-  CopyButton,
   FormNote,
   GradePicker as SchoolGradePicker,
   PageHead,

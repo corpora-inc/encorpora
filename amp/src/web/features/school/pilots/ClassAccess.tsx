@@ -1,6 +1,6 @@
 import { reportError } from "../../../lib/report-error";
 import { useQuery } from "@tanstack/react-query";
-import { CopyButton } from "../parts";
+import { CopyButton } from "../../../ui/CopyButton";
 import {
   useEffect,
   useRef,
@@ -375,9 +375,6 @@ export function recheckRemaining(
   if (!Number.isFinite(at) || !Number.isFinite(server)) return null;
   return at - server - (now - year.receivedAt);
 }
-
-/** Practice is over for this class. */
-export const practiceEnded = (view: AccessView) => view.kind === "ended";
 
 /** Starting practice: at once when the class is authorized, else through
  * the authorization sheet (a class that arrived from a roster sync). */

@@ -1,9 +1,8 @@
 import type { PilotState } from "../../../../schools/pilot-contracts";
 
-/** A pilot runs this many days from the teacher's first class, then this
- * many days of grace (`src/schools/pilots.ts`). */
+/** A pilot runs this many days from the teacher's first class, then has
+ * its days of grace (`src/schools/pilots.ts`). */
 export const PILOT_DAYS = 30;
-export const GRACE_DAYS = 14;
 
 /** Where a school class stands on practice, as the screens show it. */
 export type AccessView =
