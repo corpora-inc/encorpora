@@ -1,9 +1,16 @@
 import { createDatabasePool } from "../src/server/database.js";
 import { followupConfiguration } from "../src/parent-followup/mail.js";
-import { followupStages } from "../src/parent-followup/contracts.js";
+import {
+  followupStages,
+  weeklySwitchedOn,
+} from "../src/parent-followup/contracts.js";
 import { deliverDue, resendTransport } from "../src/parent-followup/worker.js";
 import { planDue } from "../src/parent-followup/planner.js";
 import { readBack, resendLookup } from "../src/parent-followup/readback.js";
+import { runWeekly } from "../src/parent-followup/weekly/delivery.js";
+/** The job is stopped four minutes after it starts; the weekly offers no copy
+ * past three, so the last one's answer is always recorded. */
+const WEEKLY_UNTIL = Date.now() + (180 - process.uptime()) * 1000;
 const config = followupConfiguration(process.env);
 // The stages switched on: the three that went live unless
 // AMP_PARENT_FOLLOWUP_STAGES names others (docs/parent-signup.md, "Which
@@ -31,6 +38,32 @@ try {
     stages,
     byStage,
   });
+  // AMP Weekly after the automatic notes (docs/weekly-mail.md): off unless the
+  // stages name it. Its trouble never holds back the notes or read-back.
+  let weekly = null;
+  try {
+    const on = weeklySwitchedOn(process.env);
+    // A refused key or sender (`halted`) would refuse the weekly too. Off, it
+    // sends nothing and only closes what was queued.
+    if (!on || !run.halted)
+      weekly = await runWeekly(pool, config, resendTransport(config), {
+        on,
+        until: WEEKLY_UNTIL,
+      });
+    if (weekly?.failed) process.exitCode = 1;
+  } catch (error) {
+    console.error(
+      JSON.stringify({
+        event: "weekly-failed",
+        severity: "ERROR",
+        error: error instanceof Error ? error.name : "unknown",
+        // An issue's file names itself; a database fault keeps its detail.
+        message:
+          error instanceof Error && !("code" in error) ? error.message : null,
+      }),
+    );
+    process.exitCode = 1;
+  }
   // Then read back bounces and complaints (readback.ts): after sending, so a
   // slow or failing lookup never holds a send back.
   let readback = null;
@@ -54,6 +87,7 @@ try {
       remindersFailed,
       ...run,
       byStage,
+      weekly,
       readback,
     }),
   );
