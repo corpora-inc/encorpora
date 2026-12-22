@@ -465,6 +465,11 @@ body {
 .short .gold-why {
   display: none;
 }
+@media (max-height: 345px) {
+  .short .card.hill .met .chip:nth-child(n + 2) {
+    display: none;
+  }
+}
 .friend-keeps {
   display: flex;
   justify-content: center;
