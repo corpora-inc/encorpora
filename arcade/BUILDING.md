@@ -122,6 +122,8 @@ Then the shelf: what is new to the fiftieth session, the words, the pilot.
 ### What is fair
 
 - **Not thinking wins.** Holding gas finished every level; blind tapping flew further than a careful child; scattered drops scored like planned ones. Write the mindless player first, and hold it below the learner. (Flip Canyon; Glowvine, [`fair.test.ts`](games/glowvine/src/fair.test.ts); Dragonjar, [`curve.test.ts`](games/dragonjar/tools/curve.test.ts).)
+- **Nor do Enter alone, one swipe along every row, or a trick of the keys.** The tests that did play a mindless child played one that taps, and it was the weakest of them. `playChildren` in [`children`](parts/README.md#children) plays the tapper, the key-holder, the sweeper and, with a clock, each thing held down, against a careless and a careful child. `thinkingPays(table, { by, measure })` fails unless thinking beats the best of them. Do it for each stage, for an opponent as far eased as it goes, and play the tapper through the career. (Tictoad, Pixelpond, Flipfinch, Eightowl.)
+- **The hint plays the game for a child who waits.** The hand came after a few still seconds, every move, and showed the best one; or the button did, with no end to it. Show a move that does not lose and is not the best (`guide`, or `teach` where there is no search), so many in a game, and unasked only to a child who has been losing (`Hints`, in [`search`](parts/README.md#search)). `hintDoesNotPlay(table, { below, measure })` holds whoever takes every hint below the child who thinks. (Tictoad, Pixelpond, Flipfinch.)
 - **There is a place with no way out.** A minute of random taps passed; stopping gently at an edge stuck for good. Try to leave from every resting place. (Flip Canyon, [`deadends.test.ts`](games/flip-canyon/src/deadends.test.ts).)
 - **A card does nothing, or not what it says.** Measure the number each card changes, in play. (Deepswarm, [`deck.test.ts`](../dynawalla/games/horde/src/game/deck.test.ts).)
 - **"Tower saved!", and a fifth of it was missing.** Give back exactly what was there when it was lost. (Wobblejam, [`fair.test.ts`](games/wobblejam/src/sim/fair.test.ts).)
@@ -164,7 +166,8 @@ Then the shelf: what is new to the fiftieth session, the words, the pilot.
 - Time up 0, 0.1, 0.4 and 0.8 s after a win, and under an answer's card: it is
   kept.
 - Every level or deal can be won, or says that it cannot.
-- Three simulated children and a mindless one, with the numbers in the README.
+- `playChildren` at every stage, with `thinkingPays`, `hintDoesNotPlay` if there
+  is a hint, and `firstIsKind` at the first; `childTable` in the README.
 - `careerFaults` is empty, for a career run with `simulateVisits`.
 - A dozen of each frequent line, and none that names an amount.
 - `game.json` sells exactly what the wardrobe does.

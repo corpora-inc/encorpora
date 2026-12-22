@@ -20,11 +20,12 @@ import { Rng } from "../../../parts/rng/index.ts"
 | [`fx`](#fx) | Springs, tweens, a shake, particles, numbers that pop. |
 | [`shell`](#shell) | The screens every game has: structure and behavior, no look. |
 | [`layout-tool`](#layout-tool) | Every screen measured at every size. |
+| [`children`](#children) | Simulated children, the mindless with them, over many seeds: thinking pays, the hint does not play, the first stage is kind. |
 | [`career`](#career) | A hundred sessions simulated: what is new, and when. |
 | [`grid`](#grid) | A board of cells on any screen: where it goes, what a finger means, a cursor for the keys, marks told apart by shape. |
 | [`deck`](#deck) | Cards by your own names, a deal from a seed, piles, what each may see; a hand on any screen, played by tap, drag or key. |
 | [`turns`](#turns) | A match of two: moves, take-back, an opponent that takes its time and eases, put down and picked up. |
-| [`search`](#search) | How that opponent thinks: one dial, mistakes from a seed, never a missed frame. A hint that never loses. |
+| [`search`](#search) | How that opponent thinks: one dial, mistakes from a seed, never a missed frame. A hint that teaches and does not play. |
 
 ## Start a game
 
@@ -256,6 +257,52 @@ game's. Move the pieces too: `rooms.ts` is a starting point, not a rule.
 the screen at ten sizes (`measure.ts`). The game puts `relayout()` and `touch()`
 (what it draws to be touched) on `globalThis.arcadeTest`.
 
+### children
+
+What a game rewards, asked of children who tap, hold Enter, take every hint, or
+think. Most games were found to pay for no thought at all, and nothing had
+tried. Give it one game as a child meets it, a `Play`:
+
+```ts
+const start = (seed: number): Play<Move> => ({
+  moves,    // all that can be done now, in the order of the keys; none when it is over
+  play,     // do it, and let the rest happen, up to the next choice
+  outcome,  // { wins, progress, rewards }
+  think,    // what a child who thinks does, by what can be seen
+  hint,     // what the game shows whoever takes all its help; null when it shows none
+})
+const table = playChildren({ name: "The Stump", games: 100, most: 200, start })
+thinkingPays(table, { by: 0.15, measure: "wins" })
+hintDoesNotPlay(table, { below: 0.1, measure: "wins" })
+firstIsKind(table, { least: 0.5, measure: "wins" })   // for the first stage
+```
+
+| Child | What it does |
+|---|---|
+| tapper | anything that can be done, at random |
+| key-holder | the first thing, every time: Enter and no more |
+| sweeper | one thing after another, along the row |
+| holds 1, holds 2 | with a clock: one thing for the whole game |
+| hint-taker | what the hint shows; with none, it taps |
+| careless | thinks a little over half the time, and taps the rest |
+| careful | what `think` says |
+
+- **A match:** `ofMatch(RULES, match, { think, hint })`.
+- **A puzzle:** a move is whatever is done at once. A stroke over five squares is
+  one move, as a list; put the stroke along the whole open row first, or the
+  swipe that finishes a puzzle blind is never tried.
+- **A clock:** `play` is one step with that thing held, and `think` is called each
+  step. Say `hold`, the steps a thumb keeps to one thing, about a fifth of a
+  second.
+- `tricks` are cheap ways of your own. They count as mindless.
+- `hint` goes through the game's own `Hints` (in `search`), so that it runs out
+  here as it does in play. Someone who waits takes every hint: that is this child.
+- Try every stage, and an opponent as far eased as it goes. The assertions throw
+  with the table. Do not lower `by` to pass: change what is rewarded.
+- `mindOf(name, rng)` is one child's way of choosing: play the tapper through
+  `simulateVisits` too, for a game may hold it back in a round and open
+  everything to it in a month.
+
 ### career
 
 `simulateVisits({ sessions, open, play, had })` opens the game again for every
@@ -380,7 +427,11 @@ const match = Match.from(RULES, owl, kept) ?? new Match(RULES, owl, { seed, side
   far to ease the next match: nothing for a first loss, a step for each after,
   and a win takes back one step. It is there tomorrow.
 - A side may move twice running; one with nothing to do passes, and a pass is a
-  move.
+  move. Or let `turn` stay with the side that can move.
+- Who begins and which board: `new Match(RULES, owl, { seed, side: 0, begins: 1,
+  board: "mill" })`. They are given to `start` and kept in `data()`. Give
+  `readMatch` the list of boards there are, and a match on another is `null`.
+- `match.history` is every position so far, for what is told at the end.
 
 ### search
 
@@ -388,7 +439,7 @@ Give the rules a `key` and a `judge` and they can be thought about:
 
 ```ts
 const owl = rival(RULES, { skill: skillAt(0.8, { depth: 8, nodes: 20_000 }, UNIT), unit: UNIT, pace: [0.7, 0.3] })
-const hint = advise(RULES, match.state, { depth: 20, nodes: 60_000 })
+const hint = guide(RULES, match.state, { depth: 8, nodes: 20_000 }, rng)
 ```
 
 `skillAt` is one dial, 0 to 1, over how far it looks, how much it misjudges and
@@ -403,7 +454,28 @@ the clock every 24 of them. Only a device too slow for the opponent's
 `patience` plays sooner than it would have. Start near 20,000 positions, and
 time it on a phone.
 
-`advise` has no dial. It never gives a move it knows to lose while there is
+Three more things a `Skill` may have. `sees: { own: 0.8, theirs: 0.5 }`: how
+often it sees the move that finishes the game, its own and the child's; a small
+opponent does not see the row of two. `gentle`: it never leaves the child lost
+while there is another move. `poor`: it plays badly by its nature, and easing
+leaves it alone, for noise would make it better. `eased` never makes anything in
+a character better.
+
+**The hint teaches.** The best move, shown to whoever waits, is the game playing
+itself. `guide` gives a move that does not lose and is not the best. Its
+`hint().kind` says what to do with it:
+
+- `good`: show the move.
+- `only`: every other move loses. Show what threatens, not the move.
+- `lost`: say nothing of it.
+
+`teach(scores, rng, loses)` is the same for a game with no search: any moves,
+each with what it is worth. `Hints({ most, rest, wait })` says how many in a game,
+and when: `ask()` for the button, `waited(dt, losing)` for the hand that comes by
+itself, and only to a child who has been losing. Call `moved()` after each move,
+and keep `data()` with the game. Then prove it: `hintDoesNotPlay` in `children`.
+
+`advise` is the best move, and has no dial. It never gives a move it knows to lose while there is
 another, and where the game can be followed to its end it never loses one that
 is not lost. `sure()` says what is known ("wins", "holds" or only "best"):
 praise no more than that.
