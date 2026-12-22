@@ -124,11 +124,12 @@ export async function runCheck(options: {
   say("reading game.json")
   const read = readManifest(gameDir)
   const results = new Map<Rule, Result>()
-  const record = (rule: Rule, finding: Finding & { partial?: string }) => {
+  const record = (rule: Rule, finding: Finding & { partial?: string }, blocked = false) => {
     if (!wanted.has(rule)) return
     const met = finding.ok && finding.problems.length === 0
-    // A game that has not taken on the bar yet hears what it would fail.
-    const reported = !met && BAR_RULES.has(rule) && read.manifest?.bar !== true
+    // A game that has not taken on the bar yet hears what it would fail. One
+    // that does not build has met nothing: that fails whatever was asked.
+    const reported = !met && !blocked && BAR_RULES.has(rule) && read.manifest?.bar !== true
     if (reported) {
       const count = finding.problems.length
       results.set(rule, { rule, ok: true, detail: finding.detail, problems: finding.problems, partial: `${rule}: ${count} problem${count === 1 ? "" : "s"} reported, not failed: ${finding.problems[0]?.split("\n")[0] ?? "see the detail"} (game.json has no "bar": true)` })
@@ -138,7 +139,7 @@ export async function runCheck(options: {
     results.set(rule, { rule, ok, detail: finding.detail, problems: finding.problems, ...(finding.partial ? { partial: finding.partial } : {}) })
   }
   const blockAll = (why: string) => {
-    for (const rule of wanted) if (!results.has(rule)) record(rule, { ok: false, detail: "", problems: [why] })
+    for (const rule of wanted) if (!results.has(rule)) record(rule, { ok: false, detail: "", problems: [why] }, true)
   }
   const finish = (): Report => ({
     game: gameDir,
