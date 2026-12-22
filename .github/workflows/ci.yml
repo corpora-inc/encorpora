@@ -2532,7 +2532,8 @@ jobs:
     name: arcade · accept ${{ matrix.game }}
     needs: changes
     if: needs.changes.outputs.arcade == 'true' && needs.changes.outputs.arcade_games != '[]'
-    timeout-minutes: 25
+    # A runner has no GPU: a game that draws a great deal takes twice the others.
+    timeout-minutes: 60
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false

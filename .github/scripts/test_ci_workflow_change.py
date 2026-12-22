@@ -87,7 +87,7 @@ def test_a_job_that_needs_another_gated_job_selects_both_areas():
 
 
 def test_a_job_that_reads_which_games_changed_is_the_arcades_not_amps():
-    edited = edit_job(WORKFLOW, 'arcade-accept', '    timeout-minutes: 25\n', '    timeout-minutes: 26\n')
+    edited = edit_job(WORKFLOW, 'arcade-accept', '    timeout-minutes: 60\n', '    timeout-minutes: 61\n')
     assert affected(WORKFLOW, edited) == ({'arcade'}, False)
 
 
