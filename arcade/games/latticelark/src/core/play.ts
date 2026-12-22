@@ -319,7 +319,7 @@ export function explain(shape: Shape, val: readonly number[], step: Step): Hint 
       return hint("Only one number fits in here.", [cell], `All the others are taken. It is ${d}.`, step.because.filter((c) => val[c]))
     }
     case "locked":
-      return hint(`Look for ${d} in this ${word(0)}.`, unit(0).cells, `It must be here, so not in the rest of the ${word(1)}.`, step.because)
+      return hint(`Look for ${d} in this ${word(0)}.`, unit(0).cells, `${d} must be here, so not in the rest of the ${word(1)}.`, step.because)
     case "pair":
       return hint("Two squares here share two numbers.", unit(0).cells, `${d} live here, so nowhere else in the ${word(0)}.`, step.because)
     case "triple":

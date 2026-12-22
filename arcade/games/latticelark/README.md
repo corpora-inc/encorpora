@@ -14,7 +14,9 @@ guess.
 
 - **Sizes**: 4×4, 6×6 and 9×9, one tap on the title. Each keeps its own puzzle
   open, so a 9×9 waits while a 4×4 is played; a puzzle survives a reload and
-  the end of time.
+  the end of time. One left half done for another of its size waits too (the
+  last six): Choose marks its strength with a dot, and playing that kind again
+  brings it back.
 - **Strengths**: Seed, Sprout, Bud, Bloom, Briar. A strength is the hardest
   technique the puzzle needs (below), not a guess from the number of givens.
 - **Patterns**: boxes; diagonals (both must hold each number once); patches
@@ -116,7 +118,7 @@ patterns. Points buy a thing sooner (`skus`, priced by the host).
   worn at once, or seeds when all are given. Missed: "Still asleep. Next
   time!" Either answer shows for under two seconds, a tap skips it, and the
   card comes back with every choice live. Declined or unavailable, the card is
-  as it was, the egg still on it. Nothing is asked inside a puzzle.
+  not even drawn again, and the egg is still on it. Nothing is asked inside a puzzle.
 - **Clock**: none when `settings.hostClock`; otherwise a small one.
 - **Wallet**: prices come from the host, spends go through it, and what is
   owned comes from the host's record when it has one.

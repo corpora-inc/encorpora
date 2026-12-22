@@ -95,7 +95,7 @@ function Card({
           <dd>{number(student.minutes)}</dd>
         </div>
         <div>
-          <dt>Skills earned</dt>
+          <dt>Skills shown this term</dt>
           <dd>{number(student.objectivesGained)}</dd>
         </div>
         <div>
@@ -108,7 +108,9 @@ function Card({
         </div>
       </dl>
       <p className={styles.note}>
-        Final grades are decided by {host.decider}. AMP measures growth and time
+        Skills shown this term are new ones near the working level, counted as
+        the grade counts them, not every skill ever earned. Final grades are
+        decided by {host.decider}. AMP measures growth and time
         on task, and its evidence is available from {host.decider} on request.
       </p>
       {print && <div className={styles.cardPrint}>{print}</div>}

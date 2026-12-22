@@ -20,6 +20,7 @@ import {
   localDate,
   workbookMessage,
 } from "./model";
+import { offerRequestId } from "./offer-id";
 import styles from "./FirstWorkbook.module.css";
 
 /** The first workbook's length: the day screen's own default. */
@@ -46,24 +47,30 @@ export function useFirstWorkbook(
   const client = useQueryClient();
   const [date] = useState(localDate);
   const [paper] = useState(defaultPaper);
-  const [requestId] = useState(() => crypto.randomUUID());
+  const history = useQuery({
+    ...workbookHistoryOptions(session, learnerId, date),
+    enabled: enabled && !none,
+  });
+  // The same offer on every load until one is made (offer-id.ts).
   const input = {
     date,
     minutes: FIRST_MINUTES,
     paper,
     choices: defaultWorkbookChoices,
-    requestId,
+    requestId: offerRequestId(
+      learnerId,
+      date,
+      none ? 0 : (history.data?.workbooks.length ?? 0),
+    ),
   } as const;
-  const history = useQuery({
-    ...workbookHistoryOptions(session, learnerId, date),
-    enabled: enabled && !none,
-  });
   // A download puts the one it made here, read or not.
   const made = fresh ? (issued ?? undefined) : history.data?.workbooks[0];
   const preview = useQuery({
     ...workbookPreviewOptions(session, learnerId, input),
     enabled: enabled && (none || history.isSuccess) && !made,
-    staleTime: Infinity,
+    // Its id stays the same all day, so ask again each time the card shows:
+    // answers given since the last look are in the one it would make.
+    staleTime: 0,
     refetchOnWindowFocus: false,
   });
   const download = useMutation({

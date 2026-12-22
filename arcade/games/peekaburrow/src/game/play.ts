@@ -1,0 +1,1026 @@
+// The hill in play: what the canvas shows, and what a touch or a key does to
+// it. The rules answer at once (core/game.ts); this only shows what they
+// said, so a fast child never waits: a door can be opened while the last pair
+// is still hopping home, while a miss is still open, while doors are walking.
+//
+// Nothing here uses a timer: everything runs on `update(dt)`, which the kit's
+// loop calls, so a host pause stops all of it.
+
+import { drawFolk, drawPaws, type Mood } from "../art/folk.ts"
+import type { G } from "../art/pen.ts"
+import { drawPic, stands } from "../art/pictures.ts"
+import type { Game, Stir, Turned } from "../core/game.ts"
+import type { Look } from "../core/hills.ts"
+import { type Folk, FOLK, type Pic, picKey, shuffle } from "../core/pictures.ts"
+import { Rng } from "../core/rng.ts"
+import { Fx, type Welcome } from "./fx.ts"
+import { cellCenter, type Insets, type Layout, layoutFor, titleLayout } from "./layout.ts"
+import { arch, drawBed, drawBunting, drawDoor, drawRoom, type Palette, paintHill, paletteOf, type Scheme } from "./scene.ts"
+import type { Sound } from "./sound.ts"
+
+export const YOURS = "#e2485f"
+export const THEIRS = "#2f9c98"
+
+type Door = {
+  x: number
+  y: number
+  /** How open: 0 shut to 1, and where it is going. */
+  o: number
+  want: 0 | 1
+  /** Seconds left of a glimpse: open for a moment, then shut. */
+  glimpse: number
+  mood: Mood
+  /** 0 to 1: the room gone dark. */
+  dark: number
+  /** Growing out of the hill at the start. */
+  up: number
+  state: "door" | "hop" | "home" | "bed"
+  hop: number
+  hopTo: number
+  walk: number
+  fromX: number
+  fromY: number
+  toX: number
+  toY: number
+  bounce: number
+  shake: number
+  /** Which paint. */
+  tone: number
+  blink: number
+}
+
+export type Hooks = {
+  readonly onTurned: (t: Turned) => void
+  readonly onStir: (s: Stir) => void
+  /** On a night hill, the first room of the turn has gone dark. */
+  readonly onDim: () => void
+}
+export type Looks = { readonly doors: string; readonly hill: string; readonly welcome: Welcome }
+export type Stage = { readonly look: Look; readonly host: number; readonly demo?: boolean; readonly stress?: boolean }
+
+const OPEN_S = 0.2
+/** How long a miss is open to look at. A tap ends it sooner. */
+export const MISS_S = 1.8
+/** A petal let go, or a lantern put out, over the door that did it. */
+const LOSS_S = 1.5
+const HOP_WAIT = 0.36
+const HOP_S = 0.46
+const WALK_S = 1.05
+const DIM_AFTER = 1.5
+
+const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2)
+const back = (t: number) => 1 + 2.2 * (t - 1) ** 3 + 1.2 * (t - 1) ** 2
+
+export class PlayView {
+  readonly fx = new Fx()
+  layout: Layout
+  calm = false
+  scheme: Scheme = "light"
+  /** Whether a touch opens doors: false while a friend plays, or a card is up. */
+  interactive = false
+  /** The cell the keys are on; shown once a key is used. */
+  focus = 0
+  focusShown = false
+  /** A friend's paw, on the way to a door. */
+  paw: { x: number; y: number; card: number; t: number; folk: number; r?: number } | null = null
+  /** The teaching hand: which card, if any. */
+  hand: number | null = null
+
+  private readonly canvas: HTMLCanvasElement
+  private readonly g: G
+  private readonly sound: Sound
+  private readonly hooks: Hooks
+  private readonly looks: () => Looks
+  private game: Game | null = null
+  private stage: Stage = { look: "meadow", host: 0 }
+  private doors: Door[] = []
+  private miss: { cards: readonly number[]; t: number } | null = null
+  private matches: { cards: readonly number[]; t: number; by: 0 | 1 }[] = []
+  private stirs: { stir: Stir; t: number }[] = []
+  private hello = 0
+  /** Which card is drawn at each cell: the rules are ahead of it while doors wait to walk. */
+  private drawn: number[] = []
+  /** Doors the wind is holding open. */
+  private holding: readonly number[] = []
+  private loss: { x: number; y: number; t: number; paint: (g: G, t: number) => void } | null = null
+  private firstOpen = 0
+  private light = { x: 0, y: 0, tx: 0, ty: 0 }
+  private time = 0
+  private dpr = 1
+  private inset: Insets = { top: 0, right: 0, bottom: 0, left: 0 }
+  private back: HTMLCanvasElement | null = null
+  private ghost: { canvas: HTMLCanvasElement; t: number } | null = null
+  private shade: HTMLCanvasElement | null = null
+  private readonly sprites = new Map<string, HTMLCanvasElement>()
+  private demoClock = 0
+  private flakeClock = 0
+
+  constructor(canvas: HTMLCanvasElement, g: G, sound: Sound, hooks: Hooks, looks: () => Looks) {
+    this.canvas = canvas
+    this.g = g
+    this.sound = sound
+    this.hooks = hooks
+    this.looks = looks
+    this.layout = layoutFor(390, 700, this.inset, 6)
+  }
+
+  // ─── Setting out ───────────────────────────────────────────────────────────
+
+  setGame(game: Game, stage: Stage): void {
+    this.fade()
+    this.game = game
+    this.stage = stage
+    this.miss = null
+    this.matches = []
+    this.stirs = []
+    this.paw = null
+    this.hand = null
+    this.loss = null
+    this.holding = []
+    this.drawn = [...game.cardAt]
+    this.firstOpen = 0
+    this.demoClock = 0.5
+    this.fx.clear()
+    this.back = null
+    this.fit()
+    // The four paints in equal shares, dealt apart from the pictures.
+    const paints = shuffle(game.at.map((_, i) => i), new Rng(game.setup.seed ^ 0x2545f491))
+    this.doors = game.at.map((cell, card) => {
+      const p = cellCenter(this.layout, cell)
+      const d: Door = { x: p.x, y: p.y, o: 0, want: 0, glimpse: 0, mood: "open", dark: 0, up: this.calm ? 1 : -0.035 * cell * Math.min(1, 14 / game.at.length), state: "door", hop: 0, hopTo: card, walk: 0, fromX: p.x, fromY: p.y, toX: p.x, toY: p.y, bounce: 0, shake: 0, tone: (paints[card] as number) % 4, blink: Math.random() * 4 }
+      return d
+    })
+    // Pairs already home: the last of each group is the home, the others are gardens.
+    game.done.forEach((by, card) => {
+      if (by > 0) (this.doors[card] as Door).state = card % game.setup.group === game.setup.group - 1 ? "home" : "bed"
+    })
+    this.hello = !stage.demo && game.turns === 0 && game.open.length === 0 ? game.setup.hello : 0
+    if (this.hello > 0) for (const d of this.doors) d.glimpse = this.hello + 0.35
+    this.focus = 0
+    while (this.focus < game.at.length - 1 && game.done[game.cardAt[this.focus] as number]) this.focus += 1
+    this.light.tx = this.light.x = this.layout.board.x + this.layout.board.w / 2
+    this.light.ty = this.light.y = this.layout.board.y + this.layout.board.h / 2
+  }
+
+  /** What is on screen now melts into what comes next. */
+  fade(): void {
+    if (!this.game || this.canvas.width < 2) return
+    const c = document.createElement("canvas")
+    c.width = this.canvas.width
+    c.height = this.canvas.height
+    c.getContext("2d")?.drawImage(this.canvas, 0, 0)
+    this.ghost = { canvas: c, t: 0 }
+  }
+
+  resize(dpr: number, inset: Insets): void {
+    this.dpr = dpr
+    this.inset = inset
+    this.fit()
+    this.sprites.clear()
+    this.back = null
+    this.ghost = null
+    this.loss = null
+    if (!this.game) return
+    this.drawn = [...this.game.cardAt]
+    this.doors.forEach((d, card) => {
+      const p = cellCenter(this.layout, (this.game as Game).at[card] as number)
+      d.x = d.toX = p.x
+      d.y = d.toY = p.y
+      d.walk = 0
+    })
+  }
+  private fit(): void {
+    const w = this.canvas.clientWidth || window.innerWidth
+    const h = this.canvas.clientHeight || window.innerHeight
+    const before = this.layout
+    this.layout = this.stage.demo ? titleLayout(w, h, this.inset) : layoutFor(w, h, this.inset, this.game?.setup.cells ?? 6)
+    if (before.dw !== this.layout.dw || before.w !== w) this.sprites.clear()
+  }
+  /** The looks changed: paint everything again. */
+  repaint(): void {
+    this.sprites.clear()
+    this.back = null
+  }
+  /** Coming back to the title: its doors have their own places. */
+  stageChanged(): void {
+    this.back = null
+  }
+  get titleCells(): number {
+    const w = this.canvas.clientWidth || window.innerWidth
+    const h = this.canvas.clientHeight || window.innerHeight
+    const l = titleLayout(w, h, this.inset)
+    return l.cols * l.rows
+  }
+
+  // ─── Opening ───────────────────────────────────────────────────────────────
+
+  /** Open a door for whoever's turn it is. */
+  open(card: number): boolean {
+    const g = this.game
+    if (!g || !g.canOpen(card)) return false
+    this.closeMiss()
+    this.hello = 0
+    // The rest of a good morning, or a gust, is over once someone knocks.
+    for (const d of this.doors) d.glimpse = 0
+    const t = g.openDoor(card)
+    if (!t) return false
+    const d = this.doors[card] as Door
+    d.want = 1
+    d.mood = "open"
+    d.dark = 0
+    this.light.tx = d.x
+    this.light.ty = d.y
+    this.sound.knock()
+    this.fx.dust(d.x, d.y + this.layout.dh / 2, this.layout.dw)
+    if (t.pic.set === "folk" || t.pic.set === "hats") this.sound.voice(t.pic.set === "folk" ? t.pic.i : FOLK.indexOf((["mole", "rabbit", "fox", "bear"] as const)[Math.floor(t.pic.i / 9)] as Folk))
+    if (t.cards.length === 1) this.firstOpen = 0
+    if (t.kind === "match") {
+      this.matches.push({ cards: t.cards, t: 0, by: t.by })
+      for (const c of t.cards) {
+        const m = this.doors[c] as Door
+        m.mood = "happy"
+        m.dark = 0
+      }
+    } else if (t.kind === "miss") this.miss = { cards: t.cards, t: 0 }
+    const wait = t.kind === "miss" ? MISS_S + 0.25 : HOP_WAIT + HOP_S + 0.15
+    for (const stir of t.stirs) this.stirs.push({ stir, t: wait })
+    this.hooks.onTurned(t)
+    return true
+  }
+
+  private closeMiss(): void {
+    if (!this.miss) return
+    const g = this.game as Game
+    for (const c of this.miss.cards) {
+      const d = this.doors[c] as Door
+      if (!g.open.includes(c)) d.want = 0
+    }
+    this.miss = null
+    this.sound.shut()
+    // What the hill was waiting to do, it does now.
+    for (const s of this.stirs) s.t = Math.min(s.t, 0.12)
+  }
+
+  /** Doors blown or yawned open for a moment. */
+  glimpse(cards: readonly number[], seconds: number): void {
+    for (const c of cards) {
+      const d = this.doors[c] as Door
+      if (d.state !== "door") continue
+      d.glimpse = Math.max(d.glimpse, seconds)
+      if (d.o === 0) d.mood = "open"
+    }
+  }
+  /** Whether everything shown has settled. */
+  get settled(): boolean {
+    return this.matches.length === 0 && this.stirs.length === 0 && !this.miss && this.doors.every((d) => d.state !== "hop" && d.walk <= 0)
+  }
+  get missShowing(): boolean {
+    return this.miss !== null
+  }
+
+  /** How far below a door's middle its touch area goes: to the end of its ledge, not into what lies under the hill. */
+  get foot(): number {
+    const { ch, dh } = this.layout
+    return dh / 2 + Math.max(2, (ch - dh) * 0.28)
+  }
+  hit(x: number, y: number): number | null {
+    const g = this.game
+    if (!g) return null
+    const { cw, ch } = this.layout
+    let best: number | null = null
+    let near = Number.POSITIVE_INFINITY
+    this.doors.forEach((d, card) => {
+      if (g.done[card]) return
+      const dx = Math.abs(x - d.x) / (cw / 2)
+      const dy = Math.abs(y - d.y) / (ch / 2)
+      if (dx > 1.02 || dy > 1.04 || y - d.y > this.foot) return
+      const far = dx * dx + dy * dy
+      if (far < near) {
+        near = far
+        best = card
+      }
+    })
+    return best
+  }
+  touch(x: number, y: number): boolean {
+    this.focusShown = false
+    const card = this.hit(x, y)
+    if (card === null) return false
+    this.focus = this.drawn.indexOf(card)
+    if (this.open(card)) return true
+    // Already open: it gives a little wriggle back.
+    ;(this.doors[card] as Door).bounce = 1
+    return false
+  }
+  hover(x: number, y: number): void {
+    this.light.tx = x
+    this.light.ty = y
+  }
+
+  /** The arrows walk from door to door, skipping homes; Enter or Space knocks. */
+  key(key: string): boolean {
+    const g = this.game
+    if (!g) return false
+    const step: Record<string, readonly [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1], a: [-1, 0], d: [1, 0], w: [0, -1], s: [0, 1] }
+    const move = step[key]
+    if (move) {
+      if (!this.focusShown) {
+        this.focusShown = true
+        if (!g.done[this.drawn[this.focus] as number]) {
+          this.look()
+          return true
+        }
+      }
+      const { cols, rows } = this.layout
+      const fx = this.focus % cols
+      const fy = Math.floor(this.focus / cols)
+      let best = -1
+      let cost = Number.POSITIVE_INFINITY
+      for (let cell = 0; cell < cols * rows; cell++) {
+        if (cell === this.focus || g.done[this.drawn[cell] as number]) continue
+        const dx = (cell % cols) - fx
+        const dy = Math.floor(cell / cols) - fy
+        const along = dx * move[0] + dy * move[1]
+        if (along <= 0) continue
+        const aside = Math.abs(dx * move[1]) + Math.abs(dy * move[0])
+        const c = along + aside * 2.6
+        if (c < cost) {
+          cost = c
+          best = cell
+        }
+      }
+      if (best >= 0) {
+        this.focus = best
+        this.sound.step()
+      }
+      this.look()
+      return true
+    }
+    if (key === "Enter" || key === " ") {
+      this.focusShown = true
+      const card = this.drawn[this.focus] as number
+      if (g.done[card]) {
+        const next = g.closed()[0]
+        if (next !== undefined) this.focus = this.drawn.indexOf(next)
+        return true
+      }
+      if (!this.open(card)) (this.doors[card] as Door).bounce = 1
+      return true
+    }
+    return false
+  }
+  private look(): void {
+    const p = cellCenter(this.layout, this.focus)
+    this.light.tx = p.x
+    this.light.ty = p.y
+  }
+  cellAt(cell: number): { x: number; y: number } {
+    return cellCenter(this.layout, cell)
+  }
+  /** What a slip cost, shown over the door that did it, where the child is looking. */
+  lose(card: number, paint: (g: G, t: number) => void): void {
+    const d = this.doors[card] as Door
+    const { dw, dh, w } = this.layout
+    const r = Math.max(15, dw * 0.24)
+    this.loss = { x: Math.max(r + 4, Math.min(w - r - 4, d.x)), y: Math.max(this.inset.top + r, d.y - dh * 0.5 - r * 0.35), t: 0, paint }
+  }
+  doorAt(card: number): { x: number; y: number } {
+    const d = this.doors[card] as Door
+    return { x: d.x, y: d.y }
+  }
+
+  // ─── Time ──────────────────────────────────────────────────────────────────
+
+  update(dt: number): void {
+    const g = this.game
+    this.time += dt
+    if (this.ghost) {
+      this.ghost.t += dt / 0.32
+      if (this.ghost.t >= 1) this.ghost = null
+    }
+    if (!g) return
+    const { dw, dh } = this.layout
+    if (this.stage.demo) this.demo(dt)
+    if (this.stage.stress) this.stress(dt)
+    if (this.miss) {
+      this.miss.t += dt
+      if (this.miss.t > 0.32) for (const c of this.miss.cards) (this.doors[c] as Door).mood = "oops"
+      if (this.miss.t >= MISS_S) this.closeMiss()
+    }
+    for (const m of [...this.matches]) {
+      m.t += dt
+      if (m.t < HOP_WAIT) continue
+      this.matches.splice(this.matches.indexOf(m), 1)
+      const home = m.cards.at(-1) as number
+      for (const c of m.cards) {
+        const d = this.doors[c] as Door
+        if (c === home) continue
+        d.state = "hop"
+        d.hop = 0
+        d.hopTo = home
+      }
+      this.sound.hop()
+    }
+    for (const s of [...this.stirs]) {
+      s.t -= dt
+      if (s.t > 0) continue
+      this.stirs.splice(this.stirs.indexOf(s), 1)
+      this.begin(s.stir)
+    }
+    if (g.setup.twists.night && g.open.length > 0) {
+      const first = this.doors[g.open[0] as number] as Door
+      this.firstOpen += dt
+      if (this.firstOpen > DIM_AFTER) {
+        if (first.dark === 0) {
+          this.sound.dim()
+          this.hooks.onDim()
+        }
+        first.dark = Math.min(1, first.dark + dt * 4)
+      }
+    }
+    if (this.hello > 0) this.hello -= dt
+    if (this.loss) {
+      this.loss.t += dt / LOSS_S
+      if (this.loss.t >= 1) this.loss = null
+    }
+    if (this.holding.length > 0) this.holding = this.holding.filter((c) => g.held.includes(c))
+    const speed = dt / (this.calm ? 0.12 : OPEN_S)
+    for (const [card, d] of this.doors.entries()) {
+      if (d.up < 1) d.up = Math.min(1, d.up + dt / 0.34)
+      if (d.glimpse > 0 && d.up >= 1) d.glimpse -= dt
+      const want = d.want === 1 || this.holding.includes(card) || (d.glimpse > 0.0001 && d.up >= 1) ? 1 : 0
+      if (d.o < want) d.o = Math.min(1, d.o + speed)
+      else if (d.o > want) {
+        d.o = Math.max(0, d.o - speed * 0.95)
+        if (d.o === 0) d.dark = 0
+      }
+      if (d.bounce > 0) d.bounce = Math.max(0, d.bounce - dt * 2.6)
+      d.blink -= dt
+      if (d.blink < -0.13) d.blink = 1.6 + Math.random() * 3.4
+      if (d.walk > 0) {
+        d.walk = Math.max(0, d.walk - dt / (this.calm ? 0.6 : WALK_S))
+        const t = ease(1 - d.walk)
+        d.x = d.fromX + (d.toX - d.fromX) * t
+        d.y = d.fromY + (d.toY - d.fromY) * t
+        if (d.walk === 0) this.fx.dust(d.x, d.y + dh / 2, dw)
+      }
+      if (d.state === "hop") {
+        d.hop += dt / (this.calm ? 0.3 : HOP_S)
+        if (d.hop < 1) continue
+        d.state = "bed"
+        const home = this.doors[d.hopTo] as Door
+        if (home.state === "home") continue
+        home.state = "home"
+        home.bounce = 1
+        this.fx.welcome(this.looks().welcome, home.x, home.y, dw)
+      }
+    }
+    if (this.paw) {
+      const p = this.paw
+      p.t += dt
+      const to = this.doors[p.card] as Door
+      // To the door to knock; then up to the corner of its frame, out of the way of who looks out.
+      const open = to.want === 1 || to.o > 0
+      const r = open ? Math.max(11, dw * 0.19) : dw * 0.34
+      const k = Math.min(1, dt * (open ? 16 : 7))
+      p.r = (p.r ?? r) + (r - (p.r ?? r)) * k
+      p.x += (Math.min(this.layout.w - r - 2, open ? to.x + dw * 0.52 : to.x + dw * 0.1) - p.x) * k
+      p.y += (open ? to.y - dh * 0.54 : to.y + dh * 0.22) * k - p.y * k
+    }
+    const k = Math.min(1, dt * 9)
+    this.light.x += (this.light.tx - this.light.x) * k
+    this.light.y += (this.light.ty - this.light.y) * k
+    const extra = this.palette().extra
+    if ((extra === "snow" || extra === "petals") && !this.calm) {
+      this.flakeClock += dt * this.fx.budget
+      if (this.flakeClock > (extra === "snow" ? 0.13 : 0.4)) {
+        this.flakeClock = 0
+        this.fx.flake(Math.random() * this.layout.w, -8, extra === "petals")
+      }
+    }
+    this.fx.update(dt)
+  }
+
+  private begin(stir: Stir): void {
+    const g = this.game as Game
+    if (stir.kind === "swap") {
+      // Every door not where the rules have it by now, should a second trade have come before the first was shown.
+      const going = g.at.flatMap((cell, c) => (this.drawn[cell] === c ? [] : [c]))
+      this.drawn = [...g.cardAt]
+      if (going.length === 0) return
+      for (const c of going) {
+        const d = this.doors[c] as Door
+        const to = cellCenter(this.layout, g.at[c] as number)
+        Object.assign(d, { fromX: d.x, fromY: d.y, toX: to.x, toY: to.y, walk: 1 })
+      }
+      this.sound.walk()
+    } else {
+      const cards = stir.cards.filter((c) => g.done[c] === 0 && !g.open.includes(c))
+      if (stir.stay) this.holding = g.held
+      else this.glimpse(cards, 1.25)
+      this.fx.gust(this.layout.w, this.layout.board.y, this.layout.board.y + this.layout.board.h)
+      this.sound.wind()
+    }
+    this.hooks.onStir(stir)
+  }
+
+  /** The title: neighbors look out, wave, and go in again. */
+  private demo(dt: number): void {
+    this.demoClock -= dt
+    if (this.demoClock > 0) return
+    this.demoClock = 0.55 + Math.random() * 0.7
+    const shut = this.doors.flatMap((d, i) => (d.o === 0 && d.glimpse <= 0 ? [i] : []))
+    if (shut.length <= this.doors.length * 0.45) return
+    const card = shut[Math.floor(Math.random() * shut.length)] as number
+    const d = this.doors[card] as Door
+    d.glimpse = 2.2 + Math.random() * 1.6
+    d.mood = Math.random() < 0.35 ? "happy" : "open"
+  }
+  /** The heaviest hill there is: thirty-six doors opening, walking, and a welcome every moment, at night. */
+  private stress(dt: number): void {
+    this.demoClock -= dt
+    if (this.demoClock > 0) return
+    this.demoClock = 0.25
+    for (let i = 0; i < 12; i++) (this.doors[Math.floor(Math.random() * this.doors.length)] as Door).glimpse = 0.5
+    for (let i = 0; i < 3; i++) {
+      const d = this.doors[Math.floor(Math.random() * this.doors.length)] as Door
+      this.fx.welcome("petals", d.x, d.y, this.layout.dw)
+    }
+    const a = this.doors[Math.floor(Math.random() * 18)] as Door
+    const b = this.doors[18 + Math.floor(Math.random() * 18)] as Door
+    if (a.walk > 0 || b.walk > 0) return
+    Object.assign(a, { fromX: a.x, fromY: a.y, toX: b.x, toY: b.y, walk: 1 })
+    Object.assign(b, { fromX: b.x, fromY: b.y, toX: a.fromX, toY: a.fromY, walk: 1 })
+  }
+
+  // ─── Drawing ───────────────────────────────────────────────────────────────
+
+  private get night(): boolean {
+    return this.game?.setup.twists.night === true
+  }
+  private palette(): Palette {
+    return paletteOf(this.looks().hill, this.night ? "dark" : this.scheme)
+  }
+
+  /** A picture kept, painted once: w by h, its middle at the canvas's middle. */
+  private sprite(key: string, w: number, h: number, paint: (g: G) => void): HTMLCanvasElement {
+    const kept = this.sprites.get(key)
+    if (kept) return kept
+    const c = document.createElement("canvas")
+    c.width = Math.max(1, Math.ceil(w * this.dpr))
+    c.height = Math.max(1, Math.ceil(h * this.dpr))
+    const g = c.getContext("2d")
+    if (g) {
+      g.scale(this.dpr, this.dpr)
+      g.translate(w / 2, h / 2)
+      paint(g)
+    }
+    this.sprites.set(key, c)
+    return c
+  }
+
+  /** Whoever stands with the light behind: an outline, all one color. */
+  private outline(pic: Pic, r: number): HTMLCanvasElement {
+    return this.sprite(`outline ${picKey(pic)} ${r.toFixed(1)}`, r * 2.5, r * 2.5, (g) => {
+      drawPic(g, pic, r, "open")
+      g.globalCompositeOperation = "source-in"
+      g.fillStyle = "#43304f"
+      g.fillRect(-r * 1.25, -r * 1.25, r * 2.5, r * 2.5)
+      g.globalCompositeOperation = "source-over"
+    })
+  }
+
+  private pic(pic: Pic, mood: Mood, r: number): HTMLCanvasElement {
+    const faces = pic.set === "folk" || pic.set === "hats"
+    return this.sprite(`pic ${picKey(pic)} ${faces ? mood : ""} ${r.toFixed(1)}`, r * 2.5, r * 2.5, (g) => drawPic(g, pic, r, mood))
+  }
+
+  draw(): void {
+    const g = this.g
+    const game = this.game
+    const l = this.layout
+    g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0)
+    if (!game) return
+    if (!this.back) {
+      const c = document.createElement("canvas")
+      c.width = this.canvas.width
+      c.height = this.canvas.height
+      const b = c.getContext("2d", { alpha: false })
+      if (b) {
+        b.setTransform(this.dpr, 0, 0, this.dpr, 0, 0)
+        paintHill(b, l, { palette: this.palette(), look: this.stage.look, scheme: this.night ? "dark" : this.scheme, seed: (game.setup.seed % 9973) + 3, holes: true })
+      }
+      this.back = c
+    }
+    g.save()
+    g.setTransform(1, 0, 0, 1, 0, 0)
+    g.drawImage(this.back, 0, 0)
+    g.restore()
+
+    this.doors.forEach((d, card) => {
+      if (d.state === "bed" || d.state === "hop") this.drawBed(d, card)
+    })
+    this.doors.forEach((d, card) => {
+      if (d.state === "door" && d.walk <= 0) this.drawDoor(d, card)
+      else if (d.state === "home") this.drawHome(d, card)
+    })
+    this.doors.forEach((d, card) => {
+      if (d.state === "door" && d.walk > 0) this.drawDoor(d, card)
+    })
+    if (this.night) {
+      this.drawNight()
+      // Who looks out is seen in the room's own light, the same behind every door: only the hill is dim.
+      this.doors.forEach((d, card) => {
+        if (d.state === "home") this.drawHome(d, card)
+        else if (d.state === "door" && d.o > 0) {
+          g.globalAlpha = d.o
+          this.drawDoor(d, card)
+          g.globalAlpha = 1
+        }
+      })
+    }
+    this.doors.forEach((d, card) => {
+      if (d.state === "hop") this.drawHop(d, card)
+    })
+    if (this.focusShown && this.interactive) this.drawFocus()
+    this.fx.draw(g)
+    if (this.paw) this.drawPaw(this.paw)
+    if (this.handShown) this.drawHand(this.hand as number)
+    if (this.loss) {
+      const { x, y, t, paint } = this.loss
+      const r = Math.max(15, l.dw * 0.24)
+      g.save()
+      g.translate(x, y - (this.calm ? 0 : Math.min(1, t * 6) * r * 0.2))
+      const k = r * (this.calm ? 1 : back(Math.min(1, t * 7)))
+      g.scale(k, k)
+      g.globalAlpha = Math.min(1, (1 - t) * 5)
+      paint(g, t)
+      g.restore()
+    }
+    if (this.ghost) {
+      g.save()
+      g.setTransform(1, 0, 0, 1, 0, 0)
+      g.globalAlpha = 1 - ease(this.ghost.t)
+      g.drawImage(this.ghost.canvas, 0, 0, this.canvas.width, this.canvas.height)
+      g.restore()
+    }
+  }
+
+  private drawBed(d: Door, card: number): void {
+    const { dw, dh } = this.layout
+    const grow = d.state === "hop" ? Math.min(1, d.hop) : 1
+    const kind = card % 3
+    const s = this.sprite(`bed ${kind}`, dw * 1.4, dh * 1.35, (g) => drawBed(g, dw, dh, kind, this.palette()))
+    const g = this.g
+    g.globalAlpha = grow
+    g.drawImage(s, d.x - dw * 0.7, d.y - dh * 0.675, dw * 1.4, dh * 1.35)
+    g.globalAlpha = 1
+  }
+
+  private drawDoor(d: Door, card: number): void {
+    const g = this.g
+    const game = this.game as Game
+    const { dh } = this.layout
+    if (d.up <= 0) return
+    const rise = d.up < 1 ? back(d.up) : 1
+    let y = d.y
+    if (d.walk > 0) {
+      const step = this.calm ? 0 : Math.abs(Math.sin(this.time * 13 + card)) * dh * 0.07
+      this.drawFeet(d, step)
+      y -= dh * 0.09 + step
+    }
+    g.save()
+    g.translate(d.x, y + dh / 2)
+    if (d.bounce > 0) g.rotate(Math.sin(d.bounce * 14) * 0.045 * d.bounce)
+    g.scale(rise, rise)
+    g.translate(0, -dh / 2)
+    if (d.o > 0) this.drawInside(d, game.pics[card] as Pic, card)
+    this.drawLeaf(d)
+    g.restore()
+  }
+
+  /** The room and who is in it. */
+  private drawInside(d: Door, pic: Pic, card: number): void {
+    const g = this.g
+    const { dw, dh } = this.layout
+    const room = this.sprite("room", dw, dh, (q) => drawRoom(q, dw, dh, this.night))
+    g.drawImage(room, -dw / 2, -dh / 2, dw, dh)
+    g.save()
+    g.beginPath()
+    arch(g, 0, 0, dw, dh)
+    g.clip()
+    const pop = d.o >= 1 ? 1 : back(d.o)
+    const sway = this.calm ? 0 : Math.sin(this.time * 2.6 + card * 1.7)
+    const faces = stands(pic)
+    const r = dw * (faces ? 0.45 : 0.36)
+    const mood: Mood = d.mood === "open" && d.blink < 0 ? "blink" : d.mood
+    // Found, the lamp is lit and there they are.
+    const s = this.game?.setup.twists.shadow && card % 2 === 0 && d.mood !== "happy" ? this.outline(pic, r) : this.pic(pic, mood, r)
+    const glad = d.mood === "happy" && !this.calm ? Math.abs(Math.sin(this.time * 9 + card)) * dh * 0.05 : 0
+    const y = dh * (faces ? 0.1 : 0) + (1 - pop) * dh * 0.55 - glad + sway * dh * 0.008
+    if (!faces) {
+      const paws = this.sprite("paws", dw * 1.15, dw * 1.15, (q) => {
+        q.scale(dw * 0.46, dw * 0.46)
+        drawPaws(q, FOLK[this.stage.host] as Folk)
+      })
+      g.drawImage(paws, -dw * 0.575, y + dh * 0.5 - dw * 1.065, dw * 1.15, dw * 1.15)
+    }
+    g.rotate(sway * 0.018)
+    g.drawImage(s, -r * 1.25, y - r * 1.25, r * 2.5, r * 2.5)
+    g.rotate(-sway * 0.018)
+    if (d.dark > 0) {
+      g.fillStyle = `rgba(30,18,54,${d.dark})`
+      g.fillRect(-dw, -dh, dw * 2, dh * 2)
+      if (d.dark >= 1) {
+        // Someone is there. Who was it?
+        const shut = d.blink < 0
+        g.fillStyle = "#ffe9a6"
+        for (const s2 of [-1, 1]) {
+          g.beginPath()
+          g.ellipse(s2 * dw * 0.13, 0, dw * 0.06, shut ? dw * 0.008 : dw * 0.075, 0, 0, Math.PI * 2)
+          g.fill()
+        }
+      }
+    }
+    g.restore()
+    g.save()
+    g.beginPath()
+    arch(g, 0, 0, dw, dh)
+    g.lineWidth = Math.max(1.4, dw * 0.035)
+    g.strokeStyle = "#3b2420"
+    g.stroke()
+    g.restore()
+  }
+
+  /** The door itself, turning on its hinges: drawn in strips, taller as it comes toward you. */
+  private drawLeaf(d: Door): void {
+    const g = this.g
+    const { dw, dh } = this.layout
+    const style = this.looks().doors
+    const w = dw * 1.06
+    const h = dh * 1.04
+    const s = this.sprite(`door ${style} ${d.tone}`, w, h, (q) => drawDoor(q, style, d.tone, dw, dh))
+    if (d.o <= 0) {
+      g.drawImage(s, -w / 2, -h / 2, w, h)
+      return
+    }
+    const a = ease(d.o) * 1.72
+    const cos = Math.cos(a)
+    const sin = Math.sin(a)
+    const n = 9
+    const sw = s.width / n
+    for (let i = 0; i < n; i++) {
+      const u0 = i / n
+      const u1 = (i + 1) / n
+      const grow = 1 + 0.2 * ((u0 + u1) / 2) * sin
+      const x0 = -w / 2 + w * u0 * cos
+      const x1 = -w / 2 + w * u1 * cos
+      const left = Math.min(x0, x1)
+      const width = Math.abs(x1 - x0) + 0.6
+      if (cos >= 0) g.drawImage(s, i * sw, 0, sw, s.height, left, (-h / 2) * grow, width, h * grow)
+    }
+    if (cos < 0) {
+      // Past square on: the back of the door, plain wood, one smooth shape.
+      g.beginPath()
+      g.moveTo(-w / 2, h * 0.48)
+      for (let i = 0; i <= 14; i++) {
+        const u = i / 14
+        const round = 0.44 * (1 - Math.sqrt(Math.max(0, 1 - (2 * u - 1) ** 2)))
+        g.lineTo(-w / 2 + w * u * cos, h * (-0.5 + round) * (1 + 0.2 * u * sin))
+      }
+      g.lineTo(-w / 2 + w * cos, h * 0.48 * (1 + 0.2 * sin))
+      g.closePath()
+      g.fillStyle = "#94603f"
+      g.fill()
+      g.strokeStyle = "#3b2420"
+      g.lineWidth = Math.max(1.4, dw * 0.032)
+      g.lineJoin = "round"
+      g.stroke()
+      return
+    }
+    // Its edge, seen as it turns.
+    const edge = -w / 2 + w * cos
+    g.strokeStyle = "#3b2420"
+    g.lineWidth = Math.max(1.6, dw * 0.04)
+    g.lineCap = "round"
+    g.beginPath()
+    g.moveTo(edge, -h * 0.17 * (1 + 0.2 * sin))
+    g.lineTo(edge, h * 0.48 * (1 + 0.2 * sin))
+    g.stroke()
+  }
+
+  private drawFeet(d: Door, step: number): void {
+    const g = this.g
+    const { dw, dh } = this.layout
+    const t = Math.sin(this.time * 13)
+    g.fillStyle = "rgba(30,15,45,0.22)"
+    g.beginPath()
+    g.ellipse(d.x, d.y + dh * 0.52, dw * 0.45, dw * 0.09, 0, 0, Math.PI * 2)
+    g.fill()
+    for (const s of [-1, 1]) {
+      const lift = Math.max(0, s * t) * dh * 0.07
+      const x = d.x + s * dw * 0.2
+      const foot = d.y + dh * 0.5 - lift
+      g.strokeStyle = "#3b2420"
+      g.lineWidth = Math.max(2, dw * 0.055)
+      g.beginPath()
+      g.moveTo(x, d.y + dh * 0.38 - step)
+      g.lineTo(x, foot)
+      g.stroke()
+      g.fillStyle = "#e08a3a"
+      g.beginPath()
+      g.ellipse(x + dw * 0.04, foot, dw * 0.12, dw * 0.06, 0, 0, Math.PI * 2)
+      g.fill()
+      g.lineWidth = Math.max(1.2, dw * 0.025)
+      g.stroke()
+    }
+  }
+
+  private drawHome(d: Door, card: number): void {
+    const g = this.g
+    const game = this.game as Game
+    const { dw, dh } = this.layout
+    const pic = game.pics[card] as Pic
+    const n = game.setup.group
+    const by = game.done[card] as number
+    const w = dw * 1.3
+    const h = dh * 1.24
+    const s = this.sprite(`home ${picKey(pic)} ${by} ${n}`, w, h, (q) => {
+      drawRoom(q, dw, dh, this.night)
+      q.save()
+      q.beginPath()
+      arch(q, 0, 0, dw, dh)
+      q.clip()
+      const faces = stands(pic)
+      const r = dw * (n === 2 ? (faces ? 0.33 : 0.27) : faces ? 0.27 : 0.22)
+      const spots = n === 2 ? [[-0.2, 0.14], [0.2, 0.2]] : [[-0.27, 0.22], [0.27, 0.22], [0, 0.04]]
+      if (n === 3) spots.reverse()
+      for (const [x, y] of spots as [number, number][]) {
+        q.save()
+        q.translate(x * dw, y * dh + (faces ? dh * 0.04 : 0))
+        drawPic(q, pic, r, "happy")
+        q.restore()
+      }
+      q.restore()
+      q.beginPath()
+      arch(q, 0, 0, dw, dh)
+      q.lineWidth = Math.max(1.4, dw * 0.035)
+      q.strokeStyle = "#3b2420"
+      q.stroke()
+      drawBunting(q, dw, dh, by === 2 ? THEIRS : YOURS)
+    })
+    const b = d.bounce > 0 && !this.calm ? Math.sin((1 - d.bounce) * Math.PI) * 0.12 * d.bounce : 0
+    const sway = this.calm ? 0 : Math.sin(this.time * 1.7 + card) * 0.006
+    g.save()
+    g.translate(d.x, d.y + dh / 2)
+    g.scale(1 + b, 1 + b + sway)
+    g.drawImage(s, -w / 2, -dh / 2 - h / 2, w, h)
+    g.restore()
+  }
+
+  /** On the way to the neighbor's, in one big hop. */
+  private drawHop(d: Door, card: number): void {
+    const g = this.g
+    const { dw, dh } = this.layout
+    const home = this.doors[d.hopTo] as Door
+    const pic = (this.game as Game).pics[card] as Pic
+    const t = Math.min(1, d.hop)
+    const dist = Math.hypot(home.x - d.x, home.y - d.y)
+    const x = d.x + (home.x - d.x) * t
+    const r = dw * 0.44
+    // Never out of the top of the frame: a hop along the first row is a low one.
+    const sky = Math.max(dh * 0.1, Math.min(d.y, home.y) - this.inset.top - r * 1.05)
+    const y = d.y + (home.y - d.y) * t - Math.sin(t * Math.PI) * Math.min(dh * 1.1, dist * 0.34 + dh * 0.25, sky)
+    g.save()
+    g.translate(x, y)
+    if (!this.calm) g.rotate(Math.sin(t * Math.PI * 2) * 0.22 * Math.sign(home.x - d.x || 1))
+    const k = 1 - t * 0.25
+    g.scale(k * (1 - Math.sin(t * Math.PI) * 0.06), k * (1 + Math.sin(t * Math.PI) * 0.08))
+    g.drawImage(this.pic(pic, "happy", r), -r * 1.25, -r * 1.25, r * 2.5, r * 2.5)
+    g.restore()
+  }
+
+  private drawNight(): void {
+    const l = this.layout
+    const k = 0.4
+    if (!this.shade) this.shade = document.createElement("canvas")
+    const c = this.shade
+    const w = Math.ceil(l.w * k)
+    const h = Math.ceil(l.h * k)
+    if (c.width !== w || c.height !== h) {
+      c.width = w
+      c.height = h
+    }
+    const s = c.getContext("2d")
+    if (!s) return
+    s.globalCompositeOperation = "source-over"
+    s.clearRect(0, 0, w, h)
+    s.fillStyle = "rgba(14,9,40,0.5)"
+    s.fillRect(0, 0, w, h)
+    s.globalCompositeOperation = "destination-out"
+    const lamp = (x: number, y: number, r: number, a: number) => {
+      const glow = s.createRadialGradient(x * k, y * k, 0, x * k, y * k, r * k)
+      glow.addColorStop(0, `rgba(0,0,0,${a})`)
+      glow.addColorStop(0.55, `rgba(0,0,0,${a * 0.72})`)
+      glow.addColorStop(1, "rgba(0,0,0,0)")
+      s.fillStyle = glow
+      s.fillRect((x - r) * k, (y - r) * k, r * 2 * k, r * 2 * k)
+    }
+    const flick = this.calm ? 1 : 1 + Math.sin(this.time * 7) * 0.015 + Math.sin(this.time * 11.3) * 0.012
+    lamp(this.light.x, this.light.y, l.dw * 2.5 * flick, 0.95)
+    for (const d of this.doors) {
+      if (d.state === "home") lamp(d.x, d.y, l.dw * 1.05, 0.95)
+      else if (d.state === "door" && d.o > 0.3 && d.dark < 1) lamp(d.x, d.y, l.dw * 1.05, 1 - d.dark)
+    }
+    this.g.drawImage(c, 0, 0, l.w, l.h)
+    // Warm light on what the lantern shows.
+    const warm = this.g.createRadialGradient(this.light.x, this.light.y, 0, this.light.x, this.light.y, l.dw * 2.2)
+    warm.addColorStop(0, "rgba(255,190,90,0.2)")
+    warm.addColorStop(1, "rgba(255,170,70,0)")
+    this.g.fillStyle = warm
+    this.g.fillRect(this.light.x - l.dw * 2.2, this.light.y - l.dw * 2.2, l.dw * 4.4, l.dw * 4.4)
+  }
+
+  private drawFocus(): void {
+    const g = this.g
+    const { dw, dh } = this.layout
+    const p = cellCenter(this.layout, this.focus)
+    const pulse = this.calm ? 0 : Math.sin(this.time * 5) * dw * 0.012
+    for (const [c, w] of [["#3b2420", 0.115], ["#ffffff", 0.062]] as const) {
+      g.beginPath()
+      arch(g, p.x, p.y - dw * 0.01, dw * 1.22 + pulse, dh * 1.17 + pulse)
+      g.lineWidth = Math.max(c === "#ffffff" ? 3 : 6, dw * w)
+      g.strokeStyle = c
+      g.stroke()
+    }
+  }
+
+  /** Where the friend's badge is, all of it. */
+  get badge(): { x: number; y: number; r: number } | null {
+    return this.paw ? { x: this.paw.x, y: this.paw.y, r: this.paw.r ?? this.layout.dw * 0.34 } : null
+  }
+  /** The hand shows only where it hides no one: not during a miss, and not across an open door. */
+  get handShown(): boolean {
+    if (this.hand === null || !this.interactive || this.hello > 0 || this.miss) return false
+    const at = this.doors[this.hand] as Door
+    const { dw, dh } = this.layout
+    return this.doors.every((d) => d.o === 0 || Math.abs(d.x - at.x) > dw * 0.8 || d.y > at.y + dh * 1.3 || d.y < at.y - dh * 0.5)
+  }
+
+  private drawPaw(p: { x: number; y: number; t: number; folk: number; r?: number }): void {
+    const g = this.g
+    const size = this.layout.dw * 0.3
+    const r = (p.r ?? size * 1.15) / 1.15
+    const s = this.sprite(`paw ${p.folk}`, size * 2.8, size * 2.8, (q) => {
+      q.scale(size, size)
+      drawFolk(q, FOLK[p.folk] as Folk, "think")
+    })
+    g.save()
+    g.translate(p.x, p.y + (this.calm ? 0 : Math.sin(this.time * 8) * r * 0.08))
+    g.fillStyle = THEIRS
+    g.beginPath()
+    g.arc(0, 0, r * 1.22, 0, Math.PI * 2)
+    g.fill()
+    g.lineWidth = Math.max(2, r * 0.13)
+    g.strokeStyle = "#fffaf0"
+    g.stroke()
+    g.beginPath()
+    g.arc(0, 0, r * 1.15, 0, Math.PI * 2)
+    g.clip()
+    g.drawImage(s, -r * 1.4 * 0.86, -r * 1.4 * 0.8, r * 2.8 * 0.86, r * 2.8 * 0.86)
+    g.restore()
+  }
+
+  private drawHand(card: number): void {
+    const g = this.g
+    const { dw, dh } = this.layout
+    const d = this.doors[card] as Door
+    const press = this.calm ? 0.5 : (Math.sin(this.time * 4.4) + 1) / 2
+    const s = Math.max(26, dw * 0.42)
+    // Rings from the knock, then a finger.
+    g.lineWidth = Math.max(2, s * 0.09)
+    g.strokeStyle = `rgba(255,255,255,${0.95 * press})`
+    g.beginPath()
+    g.arc(d.x, d.y + dh * 0.1, s * (0.75 - press * 0.3), 0, Math.PI * 2)
+    g.stroke()
+    g.save()
+    g.translate(d.x + s * 0.04, d.y + dh * 0.12 + (1 - press) * s * 0.35)
+    g.rotate(-0.25)
+    g.fillStyle = "#fff6e6"
+    g.strokeStyle = "#3b2420"
+    g.lineWidth = Math.max(1.8, s * 0.075)
+    g.lineJoin = "round"
+    g.beginPath()
+    g.moveTo(-s * 0.13, s * 0.1)
+    g.arc(0, 0, s * 0.14, Math.PI, 0)
+    g.lineTo(s * 0.14, s * 0.55)
+    g.quadraticCurveTo(s * 0.6, s * 0.5, s * 0.62, s * 0.85)
+    g.quadraticCurveTo(s * 0.62, s * 1.4, s * 0.16, s * 1.42)
+    g.quadraticCurveTo(-s * 0.25, s * 1.42, -s * 0.48, s * 0.88)
+    g.quadraticCurveTo(-s * 0.4, s * 0.66, -s * 0.14, s * 0.84)
+    g.closePath()
+    g.fill()
+    g.stroke()
+    g.restore()
+  }
+}
