@@ -4,7 +4,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
-import { Music, rehearse, Workshop } from "./index.ts"
+import { Music, Player, rehearse, Workshop } from "./index.ts"
 import type { ScoreSpec } from "./score.ts"
 import { SCORE as chase } from "./scores/chase.ts"
 import { SCORE as stones } from "./scores/stones.ts"
@@ -70,7 +70,7 @@ function playing() {
       tick(music)
     }
   }
-  return { ...fake, music, run, off: () => (sound = false) }
+  return { ...fake, music, run, off: () => void (sound = false), on: () => void (sound = true) }
 }
 
 test("held: nothing more is written, whatever the game asks; then it goes on with no burst", () => {
@@ -209,4 +209,83 @@ test("what a score keeps in memory is bounded, and rehearsal finds what play ask
     shop.work(Number.POSITIVE_INFINITY)
     assert.ok(shop.size < 24e6, `${s.id}: ${(shop.size / 1e6).toFixed(1)} MB`)
   }
+})
+
+/** A gain as the standard has it: what was asked of it, and its value at any moment. */
+function automation() {
+  type Asked = { kind: "set" | "ramp" | "target"; v: number; t: number; tau: number }
+  let asked: Asked[] = []
+  const add = (kind: Asked["kind"]) => (v: number, t: number, tau = 0) => {
+    asked.push({ kind, v, t, tau })
+    asked.sort((a, b) => a.t - b.t)
+  }
+  return {
+    value: 1,
+    setValueAtTime: add("set"),
+    linearRampToValueAtTime: add("ramp"),
+    setTargetAtTime: add("target"),
+    cancelScheduledValues(t: number) {
+      asked = asked.filter((a) => a.t < t)
+    },
+    at(t: number): number {
+      let v = 1
+      let from = 0
+      let toward: Asked | null = null
+      const drift = (to: number) => (toward ? toward.v + (v - toward.v) * Math.exp(-(to - from) / toward.tau) : v)
+      for (const a of asked) {
+        if (a.kind === "ramp") {
+          if (a.t > t) return v + ((a.v - v) * (t - from)) / (a.t - from)
+          v = a.v
+        } else {
+          if (a.t > t) break
+          v = a.kind === "set" ? a.v : drift(a.t)
+        }
+        toward = a.kind === "target" ? a : null
+        from = a.t
+      }
+      return drift(t)
+    },
+  }
+}
+
+test("a slow voice let go while it is still coming up turns there, with no step in it", () => {
+  const { ctx } = fakeContext()
+  const shop = new Workshop(tidepool.voices)
+  const player = new Player(ctx, tidepool as unknown as ScoreSpec, shop)
+  shop.want("choir", 220)
+  shop.work(Number.POSITIVE_INFINITY)
+  const gains: ReturnType<typeof automation>[] = []
+  const plain = ctx.createGain.bind(ctx)
+  ctx.createGain = () => {
+    const g = automation()
+    gains.push(g)
+    return Object.assign(plain(), { gain: g }) as unknown as GainNode
+  }
+  const note = { kind: "music", time: 1, seconds: 4, voice: "choir", layer: "choir", freq: 220, gain: 0.5, touch: 0.6, pan: 0 } as const
+  // The choir takes 1.3 s to rise: let go in the middle of it, after it, and twice.
+  for (const lets of [[1.6], [2.8], [1.6, 1.7]]) {
+    gains.length = 0
+    player.play([note])
+    const g = gains[0] as ReturnType<typeof automation>
+    for (const at of lets) player.release("choir", at, at === 1.6 && lets.length === 2 ? 2 : 0.5)
+    const first = lets[0] as number
+    assert.ok(g.at(first) > 0.15, `at ${first} it is at ${g.at(first)}`)
+    for (let t = 1.01; t < 4; t += 0.001) assert.ok(Math.abs(g.at(t) - g.at(t - 0.001)) < 0.01, `a step at ${t.toFixed(3)}, let go at ${lets}`)
+    assert.ok(g.at(3.6) < 0.01)
+    player.release(null, 6, 0.1)
+  }
+})
+
+test("with sound off no instrument is made; with sound on again it begins", () => {
+  const p = playing()
+  p.off()
+  const waiting = p.music.report.left
+  for (let i = 0; i < 100; i++) tick(p.music)
+  assert.equal(p.music.report.bytes, 0)
+  assert.equal(p.music.report.left, waiting)
+  p.on()
+  for (let i = 0; i < 400 && p.music.beat() === null; i++) tick(p.music)
+  assert.ok(p.music.beat())
+  assert.ok(p.music.report.bytes > 0)
+  p.music.stop()
 })

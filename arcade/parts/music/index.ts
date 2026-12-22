@@ -28,7 +28,7 @@ const PATIENCE = 1.5
 /** Notes at once. Past this the quietest and oldest is let go. */
 const VOICES = 48
 
-type Live = { readonly layer: string; readonly gain: GainNode; readonly source: AudioBufferSourceNode; readonly loud: number; readonly start: number; end: number; readonly kind: Note["kind"] }
+type Live = { readonly layer: string; readonly gain: GainNode; readonly source: AudioBufferSourceNode; readonly loud: number; readonly start: number; /** When it has come up in full. */ up: number; end: number; readonly kind: Note["kind"] }
 
 /** Makes voices ahead of need, a slice at a time. Knows no clock and no context. */
 export class Workshop {
@@ -253,7 +253,7 @@ export class Player {
     this.turn = (this.turn + 0.618) % 1
     source.start(t, p.loop ? this.turn * buffer.duration : 0)
     source.stop(end)
-    const live: Live = { layer: n.layer, gain, source, loud: n.gain, start: t, end, kind: n.kind }
+    const live: Live = { layer: n.layer, gain, source, loud: n.gain, start: t, up: t + attack, end, kind: n.kind }
     this.live.add(live)
     source.onended = () => {
       this.live.delete(live)
@@ -291,6 +291,9 @@ export class Player {
     }
     if (v.end <= end) return
     v.gain.gain.cancelScheduledValues(at)
+    // Still rising: the rise itself has just been taken away, so it goes on to where it would have been, and turns there.
+    if (at < v.up) v.gain.gain.linearRampToValueAtTime((v.loud * (at - v.start)) / (v.up - v.start), at)
+    v.up = 0
     v.gain.gain.setTargetAtTime(0, at, seconds / 5)
     v.source.stop(end)
     v.end = end
@@ -384,7 +387,7 @@ export class Music<S extends string, C extends string, E extends string> {
   }
   private wait(ms: number): void {
     this.timer = setTimeout(() => {
-      this.wait(!this.begun && (this.rehearsal || this.shop.left > 0) ? MAKING_MS : EVERY_MS)
+      this.wait(this.source.enabled() && !this.begun && (this.rehearsal || this.shop.left > 0) ? MAKING_MS : EVERY_MS)
       this.tick()
     }, ms)
     // Under a test there is nothing to keep alive for.
@@ -515,6 +518,8 @@ export class Music<S extends string, C extends string, E extends string> {
   }
 
   private tick(): void {
+    // Nobody would hear it: a child who plays with the sound off pays nothing for it.
+    if (!this.source.enabled()) return
     const ctx = this.running()
     // Before anything sounds there is time to make instruments; in play, a little at a time.
     const calm = !ctx || !this.begun
