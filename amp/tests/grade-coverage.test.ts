@@ -313,17 +313,17 @@ test("the bar for each grade of the catalog: two thirds of its skills", () => {
   const expected: [size: number, need: number, areas: number][] = [
     [17, 12, 3], // K
     [18, 12, 3],
-    [22, 15, 3],
-    [27, 18, 3],
+    [21, 14, 3],
+    [28, 19, 3],
     [23, 16, 3],
     [18, 12, 3],
     [27, 18, 3],
     [22, 15, 3],
     [20, 14, 3],
-    [32, 22, 3], // Algebra 1
+    [34, 23, 3], // Algebra 1
     [39, 26, 2], // Geometry: geometry, and data and probability
-    [36, 24, 3], // Algebra 2
-    [42, 28, 3], // Precalculus and upper-level discrete mathematics
+    [35, 24, 3], // Algebra 2
+    [41, 28, 3], // Precalculus and upper-level discrete mathematics
   ];
   expected.forEach(([size, need, broad], grade) => {
     const own = real.filter(
