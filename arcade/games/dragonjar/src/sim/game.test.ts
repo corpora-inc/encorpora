@@ -516,3 +516,21 @@ test("a day never asks for a Wyrmling under a twist that puts it out of reach", 
     assert.deepEqual(fair(twist.id, goal), goal)
   }
 })
+
+test("two by two stays two by two after a break", () => {
+  const pairs = TWISTS.find((t) => t.id === "pairs")?.twist ?? null
+  for (const drops of [3, 4]) {
+    const serve = (g: Game) => {
+      g.cooldown = 0
+      const tier = "tier" in g.current ? g.current.tier : -1
+      g.drop()
+      return tier
+    }
+    const game = new Game({ jar: pantry, seed: 6, twist: pairs })
+    const first = Array.from({ length: drops }, () => serve(game))
+    const again = new Game({ jar: pantry, seed: 1, twist: pairs })
+    again.resume(JSON.parse(JSON.stringify(game.keep())))
+    const all = [...first, ...Array.from({ length: 12 - drops }, () => serve(again))]
+    for (let i = 0; i < 12; i += 2) assert.equal(all[i], all[i + 1], all.join(" "))
+  }
+})

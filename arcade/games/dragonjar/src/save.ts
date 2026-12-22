@@ -177,6 +177,7 @@ function readKept(v: unknown): Kept | null {
       match: int(g["match"], 1e4),
       eye: int(g["eye"], MATCH_MOST),
       merged: g["merged"] === true,
+      paired: g["paired"] !== false,
       revives: int(g["revives"], 9),
       over: g["over"] === true,
       stats: {

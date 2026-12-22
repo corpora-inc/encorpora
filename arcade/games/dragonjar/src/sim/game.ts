@@ -138,6 +138,8 @@ export type KeptJar = {
   readonly match: number
   readonly eye: number
   readonly merged: boolean
+  /** With pairs: the second of two has been served. */
+  readonly paired: boolean
   readonly revives: number
   readonly over: boolean
   readonly stats: Stats
@@ -860,6 +862,7 @@ export class Game {
       match: this.match,
       eye: this.eye,
       merged: this.mergedSinceDrop,
+      paired: this.paired,
       revives: this.revives,
       over: this.over,
       stats: { ...this.stats, made: [...this.stats.made] },
@@ -892,6 +895,7 @@ export class Game {
     this.match = kept.match
     this.eye = kept.eye
     this.mergedSinceDrop = kept.merged
+    this.paired = kept.paired
     this.dropsMade = kept.stats.drops
     this.revives = kept.revives
     this.over = kept.over
