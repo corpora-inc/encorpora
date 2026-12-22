@@ -129,7 +129,7 @@ export function paintIcon(g: Ctx, name: IconName, s: number, color = INK): void 
       break
     }
     case "hint":
-      blossom(g, s * 0.5, s * 0.42, s * 0.34, "#ffffff", "#ffb92e")
+      blossom(g, s * 0.5, s * 0.42, s * 0.36, "#ff9cc2", "#ffc845")
       line(g, s, 0.075, () => {
         g.moveTo(s * 0.5, s * 0.74)
         g.quadraticCurveTo(s * 0.52, s * 0.86, s * 0.44, s * 0.96)
@@ -271,15 +271,27 @@ export function paintIcon(g: Ctx, name: IconName, s: number, color = INK): void 
       line(g, s, 0.09, () => {
         g.moveTo(s * 0.06, s * 0.3)
         g.quadraticCurveTo(s * 0.5, s * 0.16, s * 0.94, s * 0.24)
-      }, "#8a5a35")
-      drawFruit(g, plum, "mine", s * 0.34, s * 0.48, s * 0.34)
-      drawFruit(g, plum, "theirs", s * 0.68, s * 0.6, s * 0.34)
-      line(g, s, 0.05, () => {
-        for (const x of [0.14, 0.86]) {
-          g.moveTo(s * x, s * 0.5)
-          g.lineTo(s * x, s * 0.74)
+      }, "#a8703f")
+      for (const [x, y, turn, tone] of [[0.16, 0.25, -0.9, "#6aa53d"], [0.4, 0.2, -2.1, "#8cc152"], [0.6, 0.19, -0.7, "#6aa53d"], [0.86, 0.23, -2.2, "#8cc152"]] as const) {
+        g.save()
+        g.translate(s * x, s * y)
+        g.rotate(turn)
+        g.fillStyle = tone
+        g.beginPath()
+        g.ellipse(s * 0.09, 0, s * 0.11, s * 0.055, 0, 0, Math.PI * 2)
+        g.fill()
+        g.restore()
+      }
+      drawFruit(g, plum, "mine", s * 0.33, s * 0.5, s * 0.38)
+      drawFruit(g, plum, "theirs", s * 0.68, s * 0.68, s * 0.38)
+      line(g, s, 0.045, () => {
+        for (const [x, y, k] of [[0.33, 0.5, 1], [0.68, 0.68, 1]] as const) {
+          g.moveTo(s * (x - 0.25), s * (y - 0.1 * k))
+          g.quadraticCurveTo(s * (x - 0.3), s * y, s * (x - 0.25), s * (y + 0.1))
+          g.moveTo(s * (x + 0.25), s * (y - 0.1 * k))
+          g.quadraticCurveTo(s * (x + 0.3), s * y, s * (x + 0.25), s * (y + 0.1))
         }
-      }, "rgba(255, 255, 255, 0.8)")
+      }, "#ffc845")
       break
     case "blossom":
       blossom(g, s / 2, s / 2, s * 0.48, "#ff9cc2", "#ffd257")

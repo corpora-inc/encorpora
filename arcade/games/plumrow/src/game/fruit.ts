@@ -325,9 +325,9 @@ function dewdrop(g: Ctx): void {
 }
 
 function pineCone(g: Ctx): void {
-  g.fillStyle = "#5d3d24"
+  g.fillStyle = "#6e4526"
   g.beginPath()
-  g.ellipse(0, 0.02, 0.35, 0.44, 0, 0, TAU)
+  g.ellipse(0, 0.02, 0.37, 0.46, 0, 0, TAU)
   g.fill()
   for (let row = 0; row < 6; row++) {
     const y = -0.32 + row * 0.13
@@ -335,13 +335,13 @@ function pineCone(g: Ctx): void {
     const n = 2 + Math.round(half * 8)
     for (let k = 0; k < n; k++) {
       const x = n === 1 ? 0 : -half + ((k + (row % 2) * 0.5) / (n - 0.5)) * half * 2
-      g.fillStyle = row % 2 ? "#9a6b40" : "#87592f"
+      g.fillStyle = row % 2 ? "#dcae74" : "#c08a50"
       g.beginPath()
       g.moveTo(x - 0.08, y - 0.02)
       g.quadraticCurveTo(x, y - 0.09, x + 0.08, y - 0.02)
       g.quadraticCurveTo(x, y + 0.12, x - 0.08, y - 0.02)
       g.fill()
-      round(g, 0.02, 0.014, "#d3a56e", x, y + 0.03)
+      round(g, 0.02, 0.014, "#fbe3b4", x, y + 0.03)
     }
   }
 }

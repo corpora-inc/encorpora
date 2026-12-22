@@ -28,6 +28,9 @@ export type Layout = {
   readonly pad: number
 }
 
+/** How far an animal stands up over the trellis, so the fruit in hand passes under its chin. */
+export const upOf = (purpose: Purpose) => (purpose === "home" ? 0.55 : 0.34)
+
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v))
 
 export type Purpose = "play" | "home"
@@ -42,6 +45,7 @@ export function place(w: number, h: number, inset: Insets, cols: number, rows: n
   const H = bottom - top
   const wide = W > H * 1.08
   const home = purpose === "home"
+  const up = upOf(purpose)
   const pullH = pulls ? 46 : 0
 
   if (!wide) {
@@ -55,12 +59,12 @@ export function place(w: number, h: number, inset: Insets, cols: number, rows: n
     const f = cell * FRAME
     const free = H - hudH - headH - pullH - bh - f * 2.2 - pad
     // Spare height goes to the animal first, then evenly round the trellis.
-    const r = Math.min(free / (RAIL + TALL + 0.05), W * (home ? 0.15 : 0.165), 128)
-    const spare = Math.max(0, free - r * (RAIL + TALL + 0.05))
+    const r = Math.min(free / (RAIL + up + TALL + 0.05), W * (home ? 0.15 : 0.165), 128)
+    const spare = Math.max(0, free - r * (RAIL + up + TALL + 0.05))
     const by = top + headH + (free - spare) + spare * (home ? 0.5 : 0.55)
     const bx = left + (W - bw) / 2
     const ax = home ? w / 2 : left + Math.max(r * 1.45, W * 0.27)
-    const ay = by - f * 0.6 - r * RAIL
+    const ay = by - f * 0.6 - r * (RAIL + up)
     const bubbleX = ax + r * 1.5
     return {
       w,
@@ -80,7 +84,7 @@ export function place(w: number, h: number, inset: Insets, cols: number, rows: n
 
   const f0 = FRAME
   // At home the animals lean over the top, as upright; in play the trellis has the height.
-  const over = home ? 2.15 : 1.02
+  const over = home ? 2.45 : 1.02
   const share = home ? 0.52 : 0.62
   const cell = Math.min((H - pullH) / (rows + over + f0 * 1.4), (W * share) / (cols + f0 * 2.6), 122)
   const bw = cell * cols
@@ -90,9 +94,9 @@ export function place(w: number, h: number, inset: Insets, cols: number, rows: n
   const bx = home ? right - bw - f * 1.4 - Math.max(0, (W * share - bw - f * 2.6) / 2) : left + side + f * 1.3
   const used = cell * over + bh + f * 1.4 + pullH
   const by = top + (H - used) / 2 + cell * over
-  const r = home ? Math.min((cell * over) / (RAIL + TALL), 120) : Math.min(side / 2.5, H / 4.4, 150)
+  const r = home ? Math.min((cell * over) / (RAIL + up + TALL), 120) : Math.min(side / 2.5, H / 4.4, 150)
   const ax = home ? bx + bw / 2 : left + side * 0.46
-  const ay = home ? by - f * 0.6 - r * RAIL : bottom - r * 1.62
+  const ay = home ? by - f * 0.6 - r * (RAIL + up) : bottom - r * 1.62
   const bubbleW = Math.min(side - pad * 0.5, 330)
   return {
     w,

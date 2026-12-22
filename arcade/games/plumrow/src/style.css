@@ -102,7 +102,8 @@ button {
 button:focus {
   outline: none;
 }
-button:focus-visible {
+/* The ring is for keys: a finger or a mouse has no use for it. */
+:root[data-keys] button:focus {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
@@ -261,16 +262,17 @@ button:not(:disabled):active {
     0 3px 0 #2f9fb4;
 }
 .hud-label {
-  flex: 1;
+  flex: 0 1 auto;
+  margin-right: auto;
   min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   justify-content: center;
+  padding: 5px 13px 6px;
+  border-radius: 15px;
   color: #fffdf4;
-  text-shadow:
-    0 1px 2px rgba(20, 30, 20, 0.75),
-    0 0 10px rgba(20, 40, 20, 0.55);
+  background: rgba(67, 38, 79, 0.72);
   line-height: 1.15;
 }
 .hud-name {
@@ -308,8 +310,8 @@ button:not(:disabled):active {
   align-items: center;
   text-align: center;
   margin-bottom: auto;
+  margin-right: 0;
   max-width: 100%;
-  padding-top: 6px;
 }
 #app.wide .hud .menu {
   order: 5;
@@ -771,6 +773,11 @@ button:not(:disabled):active {
   --shape: 0.78;
   --most: 200px;
 }
+@media (max-aspect-ratio: 3/5) {
+  .animals {
+    --shape: 0.66;
+  }
+}
 @media (min-aspect-ratio: 11/10) {
   .animals {
     --cols: 5;
@@ -819,6 +826,7 @@ button:not(:disabled):active {
   box-sizing: border-box;
   padding: calc(var(--top) + 8px) calc(var(--right) + 8px) calc(var(--bottom) + 8px) calc(var(--left) + 8px);
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   place-items: center;
   background: var(--veil);
 }
@@ -1259,7 +1267,7 @@ button:not(:disabled):active {
   .looks-grid {
     --cols: 6;
     --rows: 1;
-    --shape: 0.8;
+    --shape: 0.62;
     --most: 200px;
   }
 }

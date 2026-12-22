@@ -290,13 +290,20 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
   }
   const startRun = () => {
     if (arcade.over || !runOpen(seam.save)) return
+    const kept = seam.save.resume
+    if (kept?.mode === "run") {
+      resume(kept)
+      return
+    }
     if (seam.save.run.seed === 0) seam.startRun(fresh())
     const { at, seed } = seam.save.run
     const step = runStep(at, seed)
     begin(new Match({ mode: "run", ...step, seed: (seed + at) % 0x7fffffff, side: (at % 2) as Side }), "hello")
   }
 
-  const resume = (r: Resume) => begin(new Match(r), "again")
+  function resume(r: Resume): void {
+    begin(new Match(r), "again")
+  }
 
   const playNext = () => {
     if (arcade.over) return
@@ -347,7 +354,10 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
       maker: dailyMaker(date),
       got: (p) => {
         daily = { date, puzzle: p }
-        if (screen === "home" && !sheetOpen) showHome()
+        const tile = screenEl.querySelector<HTMLButtonElement>(".today-tile")
+        if (!tile) return
+        tile.disabled = false
+        if (seam.save.daily.date !== date) tile.append(h("span", { class: "tile-dot", attrs: { "aria-hidden": "true" } }))
       },
     }
   }
@@ -536,7 +546,7 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
     refreshHud()
   }
   function useHint(): void {
-    if (screen !== "play") return
+    if (screen !== "play" || match?.start.mode === "run") return
     if (match?.mine) {
       const move = match.hint()
       view.hint = { col: move & 15, pop: kindOf(move) === 1 }
@@ -840,7 +850,7 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
       body = h("div", { class: "grid numbers" }, ...list.map((p, i) => {
         const index = from + i
         const got = save.solved[index] === "1"
-        return h("button", { class: `number${got ? " got" : ""}${index === next ? " next" : ""}`, label: `Puzzle ${index + 1}: ${askText(p)}${got ? ", solved" : ""}`, on: () => openPuzzle(index) }, h("span", { class: "number-n", text: String(index + 1) }), got ? ic("blossom", 16) : h("span", { class: "number-ask", text: p.kind === "save" ? "!" : `in ${p.n}` }))
+        return h("button", { class: `number${got ? " got" : ""}${index === next ? " next" : ""}`, label: `Puzzle ${index + 1}: ${askText(p)}${got ? ", solved" : ""}`, on: () => openPuzzle(index) }, h("span", { class: "number-n", text: String(index + 1) }), got ? ic("blossom", 16) : h("span", { class: "number-ask", text: p.kind === "save" ? "save" : `in ${p.n}` }))
       }))
     } else {
       findExtra()
@@ -1012,8 +1022,8 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
     const offer = seam.pending === "chest" && seam.canAsk ? h("button", { class: "offer basket", on: () => void takeBasket() }, ic("basket-shut", 34), h("span", { text: "Open the picnic basket" })) : null
     let rows = newsRows(e)
     // The best few; the rest are waiting where they live.
-    const more = rows.length - 4
-    if (more > 1) rows = [...rows.slice(0, 4), h("div", { class: "news more" }, h("span", { text: `and ${more} more` }))]
+    const more = rows.length - 3
+    if (more > 1) rows = [...rows.slice(0, 3), h("div", { class: "news more" }, h("span", { text: `and ${more} more` }))]
     const button = (cls: string, name: IconName, label: string, on: () => void, text = true) => h("button", { class: `${cls}${text ? "" : " round"}`, label, on }, ic(name, 22, cls === "primary" ? "#43264f" : ink()), text ? h("span", { text: label }) : null)
     const actions: HTMLElement[] = []
     let title = e.title
@@ -1177,7 +1187,9 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
     else hurry()
   })
 
+  window.addEventListener("pointerdown", () => document.documentElement.removeAttribute("data-keys"), { capture: true })
   window.addEventListener("keydown", (event) => {
+    document.documentElement.setAttribute("data-keys", "")
     if (arcade.over || arcade.paused) return
     const onButton = event.target instanceof HTMLButtonElement
     const press = event.key === " " || event.key === "Enter"
@@ -1449,6 +1461,7 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
   arcade.on("time-up", () => {
     // A game in progress is kept and comes back next visit; its round ends here.
     if (match && !match.over) seam.keepResume(match.resume())
+    else if (match?.start.mode === "run" && match.pos.result === 1 - match.side) seam.endRun()
     seam.endRound(0)
     seam.timeUp()
     moment = null
@@ -1474,11 +1487,18 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
     seam.beginRound()
     return
   }
-  showHome()
+  // The title waits a moment for the save, so it does not change under a child's eyes.
+  let shown = false
+  const open = () => {
+    if (arcade.over || (shown && screen !== "home")) return
+    shown = true
+    dress()
+    showHome()
+  }
   void (async () => {
-    if ((await seam.load()) && screen === "home") {
-      dress()
-      showHome()
-    }
+    const late = setTimeout(open, 700)
+    const changed = await seam.load()
+    clearTimeout(late)
+    if (!shown || changed) open()
   })().catch((error: unknown) => console.error("[plumrow] could not load the save", error))
 }

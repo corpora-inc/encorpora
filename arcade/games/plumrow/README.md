@@ -52,7 +52,7 @@ color.
   by night. Earned by play (blossoms, jars, puzzles, ribbons, the longest run,
   days of today's puzzle); points buy one sooner; a picnic basket (a problem
   solved) gives the next. With every look given, a basket holds a lantern for
-  the title's tree.
+  the title's trellis.
 
 ## What is new, and when
 

@@ -8,7 +8,7 @@ import { Rng } from "../core/rng.ts"
 import { drawAnimal, type Mood, type Pose, RAIL } from "./critters.ts"
 import { drawDrift, Fx } from "./fx.ts"
 import { drawFruit, type FruitSet, type Kind } from "./fruit.ts"
-import { type Insets, type Layout, place, type Purpose } from "./layout.ts"
+import { type Insets, type Layout, place, type Purpose, upOf } from "./layout.ts"
 import { type OrchardLook, paintOrchard } from "./scenery.ts"
 import { blossom, roundRect } from "./shapes.ts"
 import type { Sound } from "./sound.ts"
@@ -445,7 +445,7 @@ export class PlayView {
     this.t += dt
     const { cell, board } = this.layout
     const { fruit } = this.looks()
-    this.rise = Math.min(1, this.rise + dt * (this.calm ? 20 : 2.6))
+    if (this.pos) this.rise = Math.min(1, this.rise + dt * (this.calm ? 20 : 2.6))
     this.grown = Math.min(1, this.grown + dt * (this.calm ? 20 : 7))
     this.shake = Math.max(0, this.shake - dt * 3.2)
     this.nudge = Math.max(0, this.nudge - dt * 2.6)
@@ -561,7 +561,6 @@ export class PlayView {
     g.drawImage(this.bg, 0, 0)
     g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0)
     if (!this.calm) drawDrift(g, dark ? orchard.drift.dark : orchard.drift.light, this.t, this.w, this.h, this.richness)
-    if (this.purpose === "home" && lanterns > 0) this.drawLanterns(Math.min(14, lanterns))
     this.drawAnimals()
     g.setTransform(1, 0, 0, 1, 0, 0)
     g.drawImage(this.back, 0, 0)
@@ -573,6 +572,7 @@ export class PlayView {
     g.drawImage(this.front, 0, 0)
     g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0)
     if (l.pull) this.drawPulls()
+    if (this.purpose === "home" && lanterns > 0) this.drawLanterns(Math.min(21, lanterns))
     this.drawFinish()
     this.drawHand()
     for (const q of this.gone) {
@@ -595,15 +595,17 @@ export class PlayView {
 
   private drawLanterns(count: number): void {
     const { g } = this
-    const y0 = this.insets.top + 6
-    const dip = Math.min(46, this.h * 0.05)
-    const at = (k: number): [number, number] => [this.w * k, y0 + Math.sin(Math.PI * k) * dip]
+    const { board, cell } = this.layout
+    const y0 = board.y + board.h + cell * 0.04
+    const dip = cell * 0.16
+    // Draped along the foot of the trellis.
+    const at = (k: number): [number, number] => [board.x + board.w * k, y0 + Math.abs(Math.sin(Math.PI * 3 * k)) * dip]
     g.strokeStyle = "rgba(70, 44, 26, 0.7)"
     g.lineWidth = 1.5
     g.beginPath()
-    for (let i = 0; i <= 20; i++) g.lineTo(...at(i / 20))
+    for (let i = 0; i <= 36; i++) g.lineTo(...at(i / 36))
     g.stroke()
-    const s = clamp(Math.min(this.w, this.h) * 0.018, 6, 12)
+    const s = clamp(cell * 0.12, 4, 11)
     for (let i = 0; i < count; i++) {
       const [x, y] = at((i + 0.5) / count)
       const sway = this.calm ? 0 : Math.sin(this.t * 1.4 + i * 1.9) * 0.12
@@ -640,7 +642,7 @@ export class PlayView {
       g.save()
       // Behind the fence or the trellis: nothing shows below the ground there.
       g.beginPath()
-      g.rect(0, 0, this.w, y + r * (this.layout.wide && this.purpose === "play" ? 3 : RAIL + 0.6))
+      g.rect(0, 0, this.w, y + r * (this.layout.wide && this.purpose === "play" ? 3 : RAIL + 0.7))
       g.clip()
     } else g.save()
     if (this.purpose === "home") {
@@ -651,7 +653,7 @@ export class PlayView {
         if (!animal) continue
         const s = k === 0 ? -1 : 1
         const small = r * 0.76
-        drawAnimal(g, animal.id, x + s * spread, y + (r - small) * RAIL + drop * 1.3, small, { ...this.pose, mood: animal.id === "nodkin" ? "sleepy" : "calm", lookX: -s * 0.4, t: this.calm ? 0 : this.t + s * 1.3, talk: 0 })
+        drawAnimal(g, animal.id, x + s * spread, y + (r - small) * (RAIL + upOf("home")) + drop * 1.3, small, { ...this.pose, mood: animal.id === "nodkin" ? "sleepy" : "calm", lookX: -s * 0.4, t: this.calm ? 0 : this.t + s * 1.3, talk: 0 })
       }
     }
     drawAnimal(g, this.who, x, y + drop - hop, r, this.pose)
@@ -720,7 +722,7 @@ export class PlayView {
     const cellAt = pos.landing(col)
     if (cellAt >= 0 && !this.aimPop && !this.hint?.pop && this.holder === "mine") {
       const [x, y] = this.center(col, cellAt % this.rows)
-      g.globalAlpha = 0.42
+      g.globalAlpha = 0.5
       this.sprite(this.hand === "wild" ? "wild" : "mine", x, y, 0.94)
       g.globalAlpha = 1
     }

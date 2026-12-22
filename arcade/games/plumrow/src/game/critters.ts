@@ -113,6 +113,9 @@ function eye(g: Ctx, pose: Pose, side: -1 | 1, x: number, y: number, r: number, 
   const down = Math.max(mood === "sleepy" ? 0.52 : mood === "sly" ? 0.36 : mood === "think" ? 0.2 : mood === "glum" ? 0.3 : 0, blink)
   if (down > 0.02) {
     const tilt = mood === "sly" ? side * 0.28 : mood === "glum" ? -side * 0.26 : 0
+    g.beginPath()
+    g.ellipse(x + dx * 0.4, y + dy * 0.4, r * 1.22 * wide, r * 1.3 * wide, 0, 0, TAU)
+    g.clip()
     g.translate(x, y)
     g.rotate(tilt)
     g.fillStyle = style.lid
