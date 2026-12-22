@@ -1,0 +1,409 @@
+{
+  "id": "pcx-log-fit--micro",
+  "title": "Every doubling adds the same",
+  "cast": { "teacher": {} },
+  "shots": [
+    {
+      "figure": {
+        "view": [-4.4, -3.2, 10.2, 10.6],
+        "points": {
+          "Rt": [-2.6, 9.6], "Rx": [-2.6, 6], "Rg": [-2.6, 3], "Rl": [-2.6, 0],
+          "T1": [0, 9.6], "X1": [0, 6], "G1": [0, 3], "L1": [0, 0],
+          "T2": [1.5, 9.6], "X2": [1.5, 6], "G2": [3, 3], "L2": [1.5, 0],
+          "T4": [6, 9.6], "X4": [6, 6], "G4": [6, 3], "L4": [6, 0],
+          "T8": [7.5, 9.6], "X8": [7.5, 6], "G8": [9, 3], "L8": [7.5, 0],
+          "q1": [2.1, 6.9], "q2": [4.5, 8.4], "q3": [6.9, 6.9],
+          "u1": [0.4, 6.9], "u2": [1.5, 8.1], "u3": [2.6, 6.9],
+          "v1": [3.4, 6.9], "v2": [4.5, 8.1], "v3": [5.6, 6.9],
+          "w1": [6.4, 6.9], "w2": [7.5, 8.1], "w3": [8.6, 6.9],
+          "d1": [0.45, -0.8], "d2": [1.5, -1.5], "d3": [2.55, -0.8],
+          "e1": [3.45, -0.8], "e2": [4.5, -1.5], "e3": [5.55, -0.8],
+          "f1": [6.45, -0.8], "f2": [7.5, -1.5], "f3": [8.55, -0.8]
+        },
+        "parts": [
+          { "id": "rowT", "label": "\\text{time } t", "at": "Rt", "dir": "c", "size": "m", "ink": "muted", "start": true },
+          { "id": "rowX", "label": "t+1", "at": "Rx", "dir": "c", "size": "m", "ink": "blue" },
+          { "id": "rowG", "label": "\\ln(t+1)", "at": "Rg", "dir": "c", "size": "m", "ink": "violet" },
+          { "id": "rowL", "label": "\\text{reading}", "at": "Rl", "dir": "c", "size": "m", "ink": "warm", "start": true },
+
+          { "id": "lg1", "label": "0", "at": "G1", "dir": "c", "size": "m", "ink": "violet" },
+          { "id": "lg2", "label": "\\ln 2", "at": "G2", "dir": "c", "size": "m", "ink": "violet" },
+          { "id": "lg4", "label": "2\\ln 2", "at": "G4", "dir": "c", "size": "m", "ink": "violet" },
+          { "id": "lg8", "label": "3\\ln 2", "at": "G8", "dir": "c", "size": "m", "ink": "violet" },
+          { "id": "rdq", "label": "?", "at": "L1", "dir": "c", "size": "xl", "ink": "accent" },
+
+          { "id": "tm1", "label": "0", "at": "T1", "dir": "c", "size": "l", "ink": "muted" },
+          { "id": "tm2", "label": "1", "at": "T2", "dir": "c", "size": "l", "ink": "muted", "flies": true },
+          { "id": "tm4", "label": "3", "at": "T4", "dir": "c", "size": "l", "ink": "muted" },
+          { "id": "tm8", "label": "7", "at": "T8", "dir": "c", "size": "l", "ink": "muted", "flies": true },
+
+          { "id": "in1", "label": "1", "at": "X1", "dir": "c", "size": "xl", "ink": "blue" },
+          { "id": "in2", "label": "2", "at": "X2", "dir": "c", "size": "xl", "ink": "blue", "flies": true },
+          { "id": "in4", "label": "4", "at": "X4", "dir": "c", "size": "xl", "ink": "blue" },
+          { "id": "in8", "label": "8", "at": "X8", "dir": "c", "size": "xl", "ink": "blue", "flies": true },
+
+          { "id": "rd1", "label": "16", "at": "L1", "dir": "c", "size": "xl", "ink": "accent" },
+          { "id": "rd2", "label": "21", "at": "L2", "dir": "c", "size": "xl", "ink": "warm", "flies": true },
+          { "id": "rd4", "label": "26", "at": "L4", "dir": "c", "size": "xl", "ink": "warm" },
+          { "id": "rd8", "label": "31", "at": "L8", "dir": "c", "size": "xl", "ink": "warm", "flies": true },
+
+          { "id": "arc4", "curve": ["q1", "q2", "q3"], "ink": "muted", "w": 3 },
+          { "id": "lab4", "label": "\\times 4", "at": "q2", "dir": "s", "size": "m", "ink": "muted" },
+
+          { "id": "a12", "curve": ["u1", "u2", "u3"], "ink": "blue", "w": 3 },
+          { "id": "m12", "label": "\\times 2", "at": "u2", "dir": "s", "size": "m", "ink": "blue" },
+          { "id": "a24", "curve": ["v1", "v2", "v3"], "ink": "blue", "w": 3 },
+          { "id": "m24", "label": "\\times 2", "at": "v2", "dir": "s", "size": "m", "ink": "blue" },
+          { "id": "a48", "curve": ["w1", "w2", "w3"], "ink": "blue", "w": 3 },
+          { "id": "m48", "label": "\\times 2", "at": "w2", "dir": "s", "size": "m", "ink": "blue" },
+
+          { "id": "b12", "curve": ["d1", "d2", "d3"], "ink": "warm", "w": 3 },
+          { "id": "p12", "label": "+5", "at": "d2", "dir": "s", "size": "m", "ink": "warm" },
+          { "id": "b24", "curve": ["e1", "e2", "e3"], "ink": "warm", "w": 3 },
+          { "id": "p24", "label": "+5", "at": "e2", "dir": "s", "size": "m", "ink": "warm" },
+          { "id": "b48", "curve": ["f1", "f2", "f3"], "ink": "warm", "w": 3 },
+          { "id": "p48", "label": "+5", "at": "f2", "dir": "s", "size": "m", "ink": "warm" }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A meter follows this rule, with time *t* in hours. It reads twenty-one at time one and thirty-one at time seven. What did it read at time zero?",
+          "do": [
+            { "do": "header", "tex": "L(t)=a+b\\ln(t+1)", "label": "The meter's rule. Find L(0).", "keep": true },
+            { "do": "highlight", "target": "rowT", "at": "hours", "until": "reads" },
+            { "do": "problem", "text": "$L(1)=21,\\quad L(7)=31$", "at": "reads" },
+            { "do": "show", "target": ["tm2", "rd2"], "at": "reads" },
+            { "do": "show", "target": ["tm8", "rd8"], "at": "seven" }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Here *a* is the starting level, and *b* multiplies the log. But look closely: the log never sees *t*. It sees *t* plus one.",
+          "do": [
+            { "do": "highlight", "target": "rowL", "at": "starting", "until": "But" },
+            { "do": "highlight", "target": ["tm2", "tm8"], "at": "never", "until": "plus" },
+            { "do": "show", "target": "rowX", "at": "closely" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So add one to each time: one gives two, and seven gives eight.",
+          "do": [
+            { "do": "show", "target": "in2", "at": "two" },
+            { "do": "show", "target": "in8", "at": "eight" }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "At time zero, *t* plus one is one, and the natural log of one is zero. So L of zero is just *a*: the number we want.",
+          "do": [
+            { "do": "move", "points": { "T2": [3, 9.6], "X2": [3, 6], "L2": [3, 0] }, "at": "At" },
+            { "do": "show", "target": "tm1", "at": "zero" },
+            { "do": "show", "target": "in1", "at": "one", "nth": 2 },
+            { "do": "show", "target": ["rowG", "lg1"], "at": "log" },
+            { "do": "write", "tex": "L(0)=a+b\\ln 1=a", "at": "So" },
+            { "do": "show", "target": "rdq", "at": "number" }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "A tempting guess: spread the ten evenly over six hours, one and two-thirds per hour, and step back one hour from twenty-one. That is about nineteen point three. Hold that guess.",
+          "do": [
+            { "do": "highlight", "target": ["tm2", "tm8"], "at": "six", "until": "step" },
+            { "do": "highlight", "target": "rd2", "at": "step", "until": "That" },
+            { "do": "write", "id": "slip", "tex": "21-\\tfrac{10}{6}\\approx 19.33", "fresh": true, "at": "That" },
+            { "do": "highlight", "target": "rdq", "at": "Hold" }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "A natural log turns doubling into adding, so count doublings of *t* plus one. Two doubles to four, and four doubles to eight: two doublings.",
+          "do": [
+            { "do": "draw", "target": ["arc4", "lab4"], "at": "count" },
+            { "do": "hide", "target": ["arc4", "lab4"], "at": "Two" },
+            { "do": "move", "points": { "T8": [9, 9.6], "X8": [9, 6], "L8": [9, 0] }, "at": "Two" },
+            { "do": "show", "target": ["in4", "tm4"], "at": "four" },
+            { "do": "draw", "target": ["a24", "m24"], "at": "four" },
+            { "do": "draw", "target": ["a48", "m48"], "at": "eight" }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "One halving back from two is one: time zero. So the row reads one, two, four, eight.",
+          "do": [
+            { "do": "draw", "target": ["a12", "m12"], "at": "back" },
+            { "do": "highlight", "target": ["tm1", "in1", "rdq"], "at": "zero", "until": "So" },
+            { "do": "highlight", "target": ["in1", "in2", "in4", "in8"], "ink": "own", "at": "reads" }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Why does that work? The natural log of four is two natural logs of two, and of eight, three.",
+          "do": [
+            { "do": "show", "target": "lg2", "at": "Why" },
+            { "do": "highlight", "target": ["in4", "m12", "m24"], "at": "four", "until": "and" },
+            { "do": "show", "target": "lg4", "at": "two" },
+            { "do": "highlight", "target": ["in8", "m48"], "at": "eight", "until": "three" },
+            { "do": "show", "target": "lg8", "at": "three" }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "So each doubling of *t* plus one adds the same amount to the reading: *b* times the natural log of two. Call that one step.",
+          "do": [
+            { "do": "draw", "target": ["b24", "b48"], "at": "same" },
+            { "do": "highlight", "target": ["b24", "b48"], "at": "step" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two steps carry the reading from twenty-one to thirty-one, a climb of ten. So one step is five.",
+          "do": [
+            { "do": "highlight", "target": ["rd2", "rd8"], "at": "carry", "until": "So" },
+            { "do": "write", "tex": "b\\ln 2=(31-21)\\div 2=5", "fresh": true, "at": "climb" },
+            { "do": "show", "target": ["p24", "p48"], "at": "five" }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Twenty-one plus five is twenty-six, right under the four. Five more makes thirty-one. It checks.",
+          "do": [
+            { "do": "show", "target": "rd4", "at": "under" },
+            { "do": "highlight", "target": "rd8", "at": "checks" }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now take one step back from twenty-one. Twenty-one minus five is sixteen. At time zero, the meter read sixteen.",
+          "do": [
+            { "do": "draw", "target": ["b12", "p12"], "at": "back" },
+            { "do": "hide", "target": "rdq", "at": "minus" },
+            { "do": "show", "target": "rd1", "at": "minus" },
+            { "do": "answer", "tex": "L(0)=a=21-5=16", "at": "minus" },
+            { "do": "highlight", "target": ["rd1", "tm1", "in1"], "at": "meter", "hold": 1 }
+          ],
+          "pause": 1.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the guess was wrong. Two hours, one to three, and four hours, three to seven, each added five. Count doublings, not hours.",
+          "do": [
+            { "do": "strike", "target": "slip", "at": "wrong" },
+            { "do": "highlight", "target": ["tm2", "tm4", "p24"], "at": "Two", "until": "four" },
+            { "do": "highlight", "target": ["tm4", "tm8", "p48"], "at": "four", "until": "Count" },
+            { "do": "highlight", "target": ["m24", "m48"], "ink": "own", "at": "Count" }
+          ],
+          "pause": 1.2
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [-1.6, -1.0, 10.4, 12.0],
+        "points": {
+          "Rt": [0, 11], "Rx": [3, 11], "Rl": [6.6, 11],
+          "T1": [0, 0], "X1": [3, 0], "L1": [6.6, 0],
+          "T2": [0, 1.8], "X2": [3, 1.8], "L2": [6.6, 1.8],
+          "T4": [0, 3.6], "X4": [3, 3.6], "L4": [6.6, 3.6],
+          "T8": [0, 5.4], "X8": [3, 5.4], "L8": [6.6, 5.4],
+          "T16": [0, 7.2], "X16": [3, 7.2], "L16": [6.6, 7.2],
+          "T32": [0, 9], "X32": [3, 9], "L32": [6.6, 9],
+          "u1": [3.9, 1.45], "u2": [4.4, 0.9], "u3": [3.9, 0.35],
+          "v1": [3.9, 3.25], "v2": [4.4, 2.7], "v3": [3.9, 2.15],
+          "w1": [3.9, 5.05], "w2": [4.4, 4.5], "w3": [3.9, 3.95],
+          "y1": [3.9, 6.85], "y2": [4.4, 6.3], "y3": [3.9, 5.75],
+          "z1": [3.9, 8.65], "z2": [4.4, 8.1], "z3": [3.9, 7.55],
+          "d1": [7.85, 1.45], "d2": [8.35, 0.9], "d3": [7.85, 0.35],
+          "e1": [7.85, 3.25], "e2": [8.35, 2.7], "e3": [7.85, 2.15],
+          "f1": [7.85, 5.05], "f2": [8.35, 4.5], "f3": [7.85, 3.95],
+          "g1": [7.85, 6.85], "g2": [8.35, 6.3], "g3": [7.85, 5.75],
+          "h1": [7.85, 8.65], "h2": [8.35, 8.1], "h3": [7.85, 7.55]
+        },
+        "parts": [
+          { "id": "rowT", "label": "\\text{time } t", "at": "Rt", "dir": "c", "size": "m", "ink": "muted", "start": true },
+          { "id": "rowX", "label": "t+1", "at": "Rx", "dir": "c", "size": "m", "ink": "blue", "start": true },
+          { "id": "rowL", "label": "\\text{reading}", "at": "Rl", "dir": "c", "size": "m", "ink": "warm", "start": true },
+
+          { "id": "tm1", "label": "0", "at": "T1", "dir": "c", "size": "l", "ink": "muted" },
+          { "id": "tm2", "label": "1", "at": "T2", "dir": "c", "size": "l", "ink": "muted" },
+          { "id": "tm4", "label": "3", "at": "T4", "dir": "c", "size": "l", "ink": "muted" },
+          { "id": "tm8", "label": "7", "at": "T8", "dir": "c", "size": "l", "ink": "muted" },
+          { "id": "tm16", "label": "15", "at": "T16", "dir": "c", "size": "l", "ink": "muted" },
+          { "id": "tm32", "label": "31", "at": "T32", "dir": "c", "size": "l", "ink": "muted" },
+
+          { "id": "in1", "label": "1", "at": "X1", "dir": "c", "size": "l", "ink": "blue" },
+          { "id": "in2", "label": "2", "at": "X2", "dir": "c", "size": "l", "ink": "blue" },
+          { "id": "in4", "label": "4", "at": "X4", "dir": "c", "size": "l", "ink": "blue" },
+          { "id": "in8", "label": "8", "at": "X8", "dir": "c", "size": "l", "ink": "blue" },
+          { "id": "in16", "label": "16", "at": "X16", "dir": "c", "size": "l", "ink": "blue" },
+          { "id": "in32", "label": "32", "at": "X32", "dir": "c", "size": "l", "ink": "blue" },
+
+          { "id": "rdq", "label": "?", "at": "L1", "dir": "c", "size": "l", "ink": "accent" },
+          { "id": "rd1", "label": "10", "at": "L1", "dir": "c", "size": "l", "ink": "accent" },
+          { "id": "rd2", "label": "17", "at": "L2", "dir": "c", "size": "l", "ink": "warm" },
+          { "id": "rd4", "label": "24", "at": "L4", "dir": "c", "size": "l", "ink": "warm" },
+          { "id": "rd8", "label": "31", "at": "L8", "dir": "c", "size": "l", "ink": "warm" },
+          { "id": "rd16", "label": "38", "at": "L16", "dir": "c", "size": "l", "ink": "warm" },
+          { "id": "rd32", "label": "45", "at": "L32", "dir": "c", "size": "l", "ink": "warm" },
+
+          { "id": "a12", "curve": ["u1", "u2", "u3"], "ink": "blue", "w": 3 },
+          { "id": "m12", "label": "\\times 2", "at": "u2", "dir": "e", "size": "s", "ink": "blue" },
+          { "id": "a24", "curve": ["v1", "v2", "v3"], "ink": "blue", "w": 3 },
+          { "id": "m24", "label": "\\times 2", "at": "v2", "dir": "e", "size": "s", "ink": "blue" },
+          { "id": "a48", "curve": ["w1", "w2", "w3"], "ink": "blue", "w": 3 },
+          { "id": "m48", "label": "\\times 2", "at": "w2", "dir": "e", "size": "s", "ink": "blue" },
+          { "id": "a816", "curve": ["y1", "y2", "y3"], "ink": "blue", "w": 3 },
+          { "id": "m816", "label": "\\times 2", "at": "y2", "dir": "e", "size": "s", "ink": "blue" },
+          { "id": "a1632", "curve": ["z1", "z2", "z3"], "ink": "blue", "w": 3 },
+          { "id": "m1632", "label": "\\times 2", "at": "z2", "dir": "e", "size": "s", "ink": "blue" },
+
+          { "id": "b12", "curve": ["d1", "d2", "d3"], "ink": "warm", "w": 3 },
+          { "id": "p12", "label": "+7", "at": "d2", "dir": "e", "size": "m", "ink": "warm" },
+          { "id": "b24", "curve": ["e1", "e2", "e3"], "ink": "warm", "w": 3 },
+          { "id": "p24", "label": "+7", "at": "e2", "dir": "e", "size": "m", "ink": "warm" },
+          { "id": "b48", "curve": ["f1", "f2", "f3"], "ink": "warm", "w": 3 },
+          { "id": "p48", "label": "+7", "at": "f2", "dir": "e", "size": "m", "ink": "warm" },
+          { "id": "b816", "curve": ["g1", "g2", "g3"], "ink": "warm", "w": 3 },
+          { "id": "p816", "label": "+7", "at": "g2", "dir": "e", "size": "m", "ink": "warm" },
+          { "id": "b1632", "curve": ["h1", "h2", "h3"], "ink": "warm", "w": 3 },
+          { "id": "p1632", "label": "+7", "at": "h2", "dir": "e", "size": "m", "ink": "warm" }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Another meter, same rule: thirty-eight at time fifteen, and forty-five at time thirty-one. Add one: sixteen and thirty-two. One doubling, worth seven.",
+          "do": [
+            { "do": "clear" },
+            { "do": "problem", "text": "$\\begin{gathered}L(15)=38\\\\ L(31)=45\\end{gathered}$", "at": "Another" },
+            { "do": "show", "target": ["tm16", "rd16"], "at": "fifteen" },
+            { "do": "show", "target": ["tm32", "rd32"], "at": "forty-five" },
+            { "do": "show", "target": ["in16", "in32"], "at": "sixteen" },
+            { "do": "draw", "target": ["a1632", "m1632"], "at": "doubling" },
+            { "do": "draw", "target": ["b1632", "p1632"], "at": "worth" },
+            { "do": "write", "tex": "b\\ln 2=45-38=7", "at": "worth" }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Time zero means *t* plus one is one. Halve back from sixteen: eight, four, two, one. Four doublings.",
+          "do": [
+            { "do": "show", "target": ["tm1", "rdq"], "at": "zero" },
+            { "do": "show", "target": ["in8", "tm8"], "at": "eight" },
+            { "do": "draw", "target": ["a816", "m816"], "at": "eight" },
+            { "do": "show", "target": ["in4", "tm4"], "at": "four" },
+            { "do": "draw", "target": ["a48", "m48"], "at": "four" },
+            { "do": "show", "target": ["in2", "tm2"], "at": "two" },
+            { "do": "draw", "target": ["a24", "m24"], "at": "two" },
+            { "do": "show", "target": "in1", "at": "one", "nth": 3 },
+            { "do": "draw", "target": ["a12", "m12"], "at": "one", "nth": 3 },
+            { "do": "highlight", "target": ["m12", "m24", "m48", "m816"], "ink": "own", "at": "four", "nth": 2 }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the reading steps down seven at a time: thirty-one, twenty-four, seventeen, ten. Thirty-eight minus four sevens is ten.",
+          "do": [
+            { "do": "draw", "target": ["b816", "p816", "rd8"], "at": "thirty-one" },
+            { "do": "draw", "target": ["b48", "p48", "rd4"], "at": "twenty-four" },
+            { "do": "draw", "target": ["b24", "p24", "rd2"], "at": "seventeen" },
+            { "do": "hide", "target": "rdq", "at": "ten" },
+            { "do": "draw", "target": ["b12", "p12", "rd1"], "at": "ten" },
+            { "do": "answer", "tex": "L(0)=38-4\\cdot 7=10", "at": "minus" },
+            { "do": "highlight", "target": ["rd1", "tm1"], "at": "minus" }
+          ],
+          "pause": 1.6
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [-4.2, -3.0, 9.6, 9.8],
+        "points": {
+          "Rt": [-2.7, 8.6], "Rx": [-2.7, 4], "Rl": [-2.7, 0],
+          "T2": [0, 8.6], "X2": [0, 4], "L2": [0, 0],
+          "T4": [4, 8.6], "X4": [4, 4], "L4": [4, 0],
+          "T8": [8, 8.6], "X8": [8, 4], "L8": [8, 0],
+          "v1": [0.5, 4.9], "v2": [2, 6.3], "v3": [3.5, 4.9],
+          "w1": [4.5, 4.9], "w2": [6, 6.3], "w3": [7.5, 4.9],
+          "e1": [0.6, -0.8], "e2": [2, -1.5], "e3": [3.4, -0.8],
+          "f1": [4.6, -0.8], "f2": [6, -1.5], "f3": [7.4, -0.8]
+        },
+        "parts": [
+          { "id": "rowT", "label": "\\text{time } t", "at": "Rt", "dir": "c", "size": "m", "ink": "muted", "start": true },
+          { "id": "rowX", "label": "t+1", "at": "Rx", "dir": "c", "size": "m", "ink": "blue", "start": true },
+          { "id": "rowL", "label": "\\text{reading}", "at": "Rl", "dir": "c", "size": "m", "ink": "warm", "start": true },
+          { "id": "tm2", "label": "1", "at": "T2", "dir": "c", "size": "l", "ink": "muted" },
+          { "id": "tm4", "label": "3", "at": "T4", "dir": "c", "size": "l", "ink": "muted" },
+          { "id": "tm8", "label": "7", "at": "T8", "dir": "c", "size": "l", "ink": "muted" },
+          { "id": "in2", "label": "2", "at": "X2", "dir": "c", "size": "xl", "ink": "blue" },
+          { "id": "in4", "label": "4", "at": "X4", "dir": "c", "size": "xl", "ink": "blue" },
+          { "id": "in8", "label": "8", "at": "X8", "dir": "c", "size": "xl", "ink": "blue" },
+          { "id": "rd2", "label": "17", "at": "L2", "dir": "c", "size": "xl", "ink": "warm" },
+          { "id": "rd4", "label": "27", "at": "L4", "dir": "c", "size": "xl", "ink": "warm" },
+          { "id": "rd8", "label": "37", "at": "L8", "dir": "c", "size": "xl", "ink": "warm" },
+          { "id": "a24", "curve": ["v1", "v2", "v3"], "ink": "blue", "w": 3 },
+          { "id": "m24", "label": "\\times 2", "at": "v2", "dir": "s", "size": "m", "ink": "blue" },
+          { "id": "a48", "curve": ["w1", "w2", "w3"], "ink": "blue", "w": 3 },
+          { "id": "m48", "label": "\\times 2", "at": "w2", "dir": "s", "size": "m", "ink": "blue" },
+          { "id": "b24", "curve": ["e1", "e2", "e3"], "ink": "warm", "w": 3 },
+          { "id": "p24", "label": "+10", "at": "e2", "dir": "s", "size": "m", "ink": "warm" },
+          { "id": "b48", "curve": ["f1", "f2", "f3"], "ink": "warm", "w": 3 },
+          { "id": "p48", "label": "+10", "at": "f2", "dir": "s", "size": "m", "ink": "warm" }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now find *b*, to the nearest whole number. This meter reads seventeen at time one and thirty-seven at time seven. Add one: two and eight. Two doublings climb twenty, so each adds ten.",
+          "do": [
+            { "do": "clear" },
+            { "do": "header", "tex": "L(t)=a+b\\ln(t+1)", "label": "The meter's rule. Find b.", "keep": true },
+            { "do": "problem", "text": "$L(1)=17,\\quad L(7)=37$", "at": "find" },
+            { "do": "show", "target": ["tm2", "rd2"], "at": "seventeen" },
+            { "do": "show", "target": ["tm8", "rd8"], "at": "seven" },
+            { "do": "show", "target": "in2", "at": "two" },
+            { "do": "show", "target": "in8", "at": "eight" },
+            { "do": "show", "target": ["in4", "tm4"], "at": "doublings" },
+            { "do": "draw", "target": ["a24", "m24", "a48", "m48"], "at": "doublings" },
+            { "do": "draw", "target": ["b24", "p24", "b48", "p48", "rd4"], "at": "ten" }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "So *b* times the natural log of two is ten. Divide both sides by the natural log of two: ten over about zero point six nine three is fourteen point four. Rounded, fourteen.",
+          "do": [
+            { "do": "write", "id": "bl2", "tex": "b\\ln 2=(37-17)\\div 2=10", "at": "So" },
+            { "do": "highlight", "target": ["b24", "p24"], "ink": "own", "at": "ten", "until": "Divide" },
+            { "do": "highlight", "target": "bl2", "at": "Divide", "until": "fourteen" },
+            { "do": "answer", "tex": "b=\\tfrac{10}{\\ln 2}\\approx 14.43\\approx 14", "at": "fourteen" }
+          ],
+          "pause": 1.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "So add one to the time, then count doublings. Each doubling of *t* plus one adds the same amount to the reading.",
+          "do": [
+            { "do": "text", "text": "Each doubling of $t+1$ adds $b\\ln 2$.", "at": "Each" },
+            { "do": "highlight", "target": ["a24", "m24", "a48", "m48"], "at": "doubling", "until": "adds" },
+            { "do": "highlight", "target": ["b24", "p24", "b48", "p48"], "at": "adds" }
+          ],
+          "pause": 2.0
+        }
+      ]
+    }
+  ]
+}
