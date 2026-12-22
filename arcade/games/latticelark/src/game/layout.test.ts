@@ -46,8 +46,8 @@ for (const [w, h, i] of FRAMES) {
         all.forEach((a, x) => {
           for (const c of all.slice(x + 1)) if (c !== l.bubble && a !== l.bubble) assert.ok(apart(a, c), `${at}: ${JSON.stringify([a, c])}`)
         })
-        for (const r of [...buttons, board, ...(l.clock ? [l.clock] : [])]) assert.ok(apart(r, l.bubble), `${at}: the bubble and ${JSON.stringify(r)}`)
-        assert.ok(l.bubble.w >= (clock ? 104 : 128), `${at}: the bubble is ${l.bubble.w.toFixed(0)} wide`)
+        for (const r of [...buttons, board, ...(l.clock && Math.min(w, h) > 700 ? [l.clock] : [])]) assert.ok(apart(r, l.bubble), `${at}: the bubble and ${JSON.stringify(r)}`)
+        assert.ok(l.bubble.w >= 128, `${at}: the bubble is ${l.bubble.w.toFixed(0)} wide`)
         assert.ok(l.lark.y - l.lark.s >= i.top - l.lark.s * 0.14, `${at}: the lark's head`)
         // The squares: 44 px wherever the frame has room for it, else as large as the frame's short side allows.
         const short = Math.min(w - i.left - i.right, h - i.top - i.bottom)

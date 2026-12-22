@@ -211,6 +211,11 @@ export function appPageTitle(
   if (Object.hasOwn(appScreenTitles, clean)) return appScreenTitles[clean];
   const family = familyScreenTitle(clean);
   if (family) return `${family} | AMP`;
+  // A class's screens by their address, never the class's name: each has a
+  // title of its own (WCAG 2.4.2).
+  const leaf = /^\/school\/[^/]+\/classes\/[^/]+\/([a-z])([^/]*)/.exec(clean);
+  if (leaf)
+    return `${leaf[1]!.toUpperCase()}${leaf[2]!.replace("-", " ")} | AMP for Schools`;
   const category = [
     [/^\/sign-in(?:\/|$)/, "Sign In"],
     [/^\/family(?:\/|$)/, "Your Family"],

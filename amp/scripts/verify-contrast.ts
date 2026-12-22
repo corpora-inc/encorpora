@@ -4,6 +4,8 @@ import { secureChromium } from "../browser-security.mjs";
  * at 390 and 1280 px, and measures every visible text node against its
  * effective background (axe color-contrast plus a direct measurement, with
  * hover/active/focus forced on every control through the DevTools protocol).
+ * Axe's other WCAG 2.2 A and AA rules run on the same screens; what the
+ * report already records as open (accessibility-known.ts) passes.
  *
  *   npx tsx scripts/verify-contrast.ts  report only (artifacts/contrast/)
  *   npm run test:contrast               fail on any violation
@@ -32,6 +34,7 @@ import {
   contrastPartition,
 } from "./contrast-partition";
 import { openHome } from "./launcher";
+import { isKnownAxeFinding } from "./accessibility-known";
 
 const pairs = contrastPartition(process.argv.slice(2));
 const url = process.env.AMP_TEST_DATABASE_URL;
@@ -288,10 +291,24 @@ async function record(
     await cdp.send("CSS.forcePseudoState", { nodeId, forcedPseudoClasses: [] });
   }
   const axe = await new AxeBuilder({ page })
-    .withRules(["color-contrast"])
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
     .analyze();
   for (const v of axe.violations)
     for (const node of v.nodes) {
+      if (v.id !== "color-contrast") {
+        if (!isKnownAxeFinding(v.id, node.html))
+          push("axe", [
+            {
+              target: `${v.id}: ${String(node.target[0])}`,
+              text: node.html.slice(0, 160),
+              ratio: 0,
+              required: 0,
+              fg: "",
+              bg: "",
+            },
+          ]);
+        continue;
+      }
       const data = node.any[0]?.data as
         | {
             contrastRatio?: number;

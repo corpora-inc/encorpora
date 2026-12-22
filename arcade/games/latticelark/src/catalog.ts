@@ -18,7 +18,7 @@ export const ITEMS: readonly Item[] = [
   item("bird", "finch", "Goldfinch", { seeds: 60 }),
   item("bird", "kingfisher", "Kingfisher", { plants: 10 }),
   item("bird", "owl", "Owlet", { days: 10 }),
-  item("bird", "hummingbird", "Hummingbird", { seeds: 420 }),
+  item("bird", "hummingbird", "Colibri", { seeds: 420 }),
   item("bird", "nightingale", "Nightingale", { plants: 22 }),
   item("bird", "sunbird", "Sunbird", { seeds: 950 }),
   item("garden", "morning", "Morning", null),

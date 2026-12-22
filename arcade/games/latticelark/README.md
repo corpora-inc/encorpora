@@ -101,7 +101,7 @@ ahead. For the nine-year-old:
 | 1 to 3 | fruit pictures, the wren, diagonals, the first beds, the orchard |
 | 5 to 8 | the glasshouse, the goldfinch, patches, the kingfisher, the night sky |
 | 10 to 20 | the first grand plant, little creatures, the owlet, windows |
-| 20 to 50 | frost, the hummingbird, the nightingale; ten more blooms |
+| 20 to 50 | frost, the colibri, the nightingale; ten more blooms |
 | 50 to 70 | lanterns, rose dusk, the first golden plant |
 | 100 | the sunbird (950 seeds), more golden beds |
 

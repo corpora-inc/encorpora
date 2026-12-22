@@ -152,7 +152,11 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
     }
     const l = playLayout(w, hh, insets(), n, !arcade.settings.hostClock && arcade.clock.remaining !== null)
     layout = l
-    stage.place(l.board, l.lark)
+    root.classList.toggle("wide", l.wide)
+    if (screen === "play") {
+      glide = null
+      stage.place(l.board, l.lark)
+    } else clearCard(l, false)
     root.classList.toggle("wide", l.wide)
     if (l.wide) {
       const left = l.board.x + l.board.size + l.board.edge
@@ -160,6 +164,44 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
       rs.setProperty("--card-w", `${Math.max(250, l.menu.x + l.menu.w - left - 8)}px`)
     }
     placeHud()
+  }
+
+  /** The board moves up, and is a little smaller if it must be, so that the card under it hides none of it. */
+  type Place = { board: PlayLayout["board"]; lark: PlayLayout["lark"] }
+  let glide: { from: Place; to: Place; t: number } | null = null
+  function clearCard(l: PlayLayout, slowly: boolean): void {
+    const card = screenEl.querySelector<HTMLElement>(".card")
+    let to: Place = { board: l.board, lark: l.lark }
+    if (card && !l.wide) {
+      const b = l.board
+      const top = insets().top
+      const floor = card.offsetTop - b.edge - 6
+      if (b.y + b.size > floor) {
+        const size = Math.min(b.size, floor - top - b.edge - 46)
+        const y = Math.min(b.y, floor - size)
+        const s = Math.min(l.lark.s, (y - b.edge - top) * 1.04)
+        to = { board: { ...b, x: b.x + (b.size - size) / 2, y, size, cell: size / b.n }, lark: { ...l.lark, x: Math.max(l.lark.x, b.x + (b.size - size) / 2 + s * 0.4), y: y - b.edge + 1, s } }
+      }
+    }
+    const from: Place = { board: stage.board, lark: stage.lark }
+    if (slowly && !stage.calm && (from.board.y !== to.board.y || from.board.size !== to.board.size)) glide = { from, to, t: 0 }
+    else {
+      glide = null
+      stage.place(to.board, to.lark)
+    }
+  }
+  const gliding = (dt: number) => {
+    if (!glide) return
+    glide.t = Math.min(1, glide.t + dt / 0.26)
+    const { from, to } = glide
+    const e = 1 - (1 - glide.t) ** 3
+    const mix = (a: number, b: number) => a + (b - a) * e
+    const size = mix(from.board.size, to.board.size)
+    stage.place(
+      { ...to.board, x: mix(from.board.x, to.board.x), y: mix(from.board.y, to.board.y), size, cell: size / to.board.n },
+      { x: mix(from.lark.x, to.lark.x), y: mix(from.lark.y, to.lark.y), s: mix(from.lark.s, to.lark.s) },
+    )
+    if (glide.t >= 1) glide = null
   }
 
   // ─── What is on the screen in play ─────────────────────────────────────────
@@ -217,6 +259,7 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
       el[name].classList.toggle("bare", r.w < 92)
       el[name].classList.toggle("tall", r.h > r.w * 1.3)
     }
+    fitWords()
   }
 
   const refresh = () => {
@@ -252,15 +295,24 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
     const words = h("span", { class: "words" }, ...parts.map((p) => (/^\{\d\}$/.test(p) ? token(Number(p[1])) : p)))
     el.bubble.replaceChildren(words, ...(dots ? [h("span", { class: "dots", attrs: { "aria-hidden": "true" } }, ...[1, 2, 3].map((i) => h("i", { class: i <= dots ? "on" : "" })))] : []))
     el.bubble.setAttribute("aria-label", text.replace(/\{(\d)\}/g, (_, d: string) => nameOf(Number(d))))
-    // On a small frame a long line takes smaller letters rather than leave its bubble.
-    el.bubble.classList.remove("small")
-    if (words.offsetHeight > el.bubble.clientHeight - 4) el.bubble.classList.add("small")
     el.bubble.classList.add("on")
+    fitWords()
     bubbleFor = seconds
     sinceLine = 0
   }
+  /** On a small frame a long line takes smaller letters rather than leave its bubble, and the clock's place while it is said. */
+  function fitWords(): void {
+    const on = el.bubble.classList.contains("on")
+    const l = layout
+    hud.classList.toggle("talking", on && l?.clock != null && l.bubble.x + l.bubble.w > l.clock.x)
+    const words = el.bubble.querySelector<HTMLElement>(".words")
+    if (!on || !words) return
+    el.bubble.style.fontSize = ""
+    for (let px = 14; px >= 12 && words.offsetHeight > el.bubble.clientHeight - 2; px--) el.bubble.style.fontSize = `${px}px`
+  }
   function hideBubble(): void {
     bubbleFor = 0
+    hud.classList.remove("talking")
     el.bubble.classList.remove("on")
   }
   const line = (from: keyof typeof LINES, chance = 1, gap = 5) => {
@@ -1017,6 +1069,7 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
         ),
       ),
     )
+    if (layout) clearCard(layout, true)
     if (!again) for (let i = 0; i < 3; i++) stage.fx.petals(stage.board.x + stage.board.size * (0.2 + i * 0.3), stage.board.y + stage.board.size * 0.3, 4, 9, ["#ffc247", "#ff7f9b", "#ffffff"], i * 0.12)
   }
 
@@ -1026,7 +1079,9 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
     if (!offer || seam.busy) return
     const away = !seam.canAsk
     if (away && document.activeElement === offer) screenEl.querySelector<HTMLButtonElement>("button.primary")?.focus({ preventScroll: true })
+    if (offer.hidden === away) return
     offer.hidden = away
+    if (layout) clearCard(layout, true)
   }
 
   let momentLeft = -1
@@ -1482,6 +1537,7 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
         }
       }
     }
+    gliding(dt)
     if (stressed) stage.stress(dt)
     stage.update(dt)
     stage.draw()

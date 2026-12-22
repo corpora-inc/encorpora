@@ -143,8 +143,10 @@ const budget = {
    * page's painted copy to the app (docs/seo.md, "First paint").
    * 2026-12-18: 164,333 B with practice's problem surface shared by a
    * second host (features/practice/PracticeProblem.tsx) and the arcade's
-   * games wired to it: within 160.5 KB, so the budget stays. */
-  pitchJs: 160.5 * KB,
+   * games wired to it: within 160.5 KB, so the budget stays.
+   * 2026-12-22: +64 B: each of a class's screens has a page title of its
+   * own (WCAG 2.4.2), made where every route's title is. */
+  pitchJs: 160.5 * KB + 64,
   /** The global stylesheets, render-blocking everywhere (57 KB). */
   entryCss: 60 * KB,
   /** Pathways' own code; the 3D map (three.js) loads only when chosen. */

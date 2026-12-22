@@ -69,7 +69,13 @@ export function practiceTime(entry: Interval): string | null {
 export function intervalDetail(text: string, ahead = false) {
   return ahead
     ? ({ "aria-hidden": true, "data-ahead": "" } as const)
-    : ({ tabIndex: 0, "aria-label": text, "data-tip": text } as const);
+    : ({
+        // An image with a name: a bare box may not carry one (WCAG 4.1.2).
+        role: "img",
+        tabIndex: 0,
+        "aria-label": text,
+        "data-tip": text,
+      } as const);
 }
 
 /** Right answers as a whole percent of the problems answered; null before

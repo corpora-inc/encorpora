@@ -400,9 +400,8 @@ button:disabled {
     opacity 130ms ease-out,
     transform 160ms cubic-bezier(0.2, 1.4, 0.5, 1);
 }
-.bubble.small {
-  font-size: 13px;
-  line-height: 1.1;
+.hud.talking .clock {
+  visibility: hidden;
 }
 .bubble .words {
   flex: 1;
@@ -785,7 +784,7 @@ button:disabled {
   gap: 8px;
 }
 .patterns {
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 .patterns .option {
   min-height: clamp(96px, 18vh, 168px);
@@ -999,11 +998,11 @@ button:disabled {
 }
 .goods-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
 }
 .goods-grid.g6 {
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 .goods {
   --s: clamp(44px, 9vh, 92px);
@@ -1327,7 +1326,7 @@ button:disabled {
   font-size: 20px;
   font-weight: 900;
   line-height: 1.1;
-  padding-right: 48px;
+  margin-right: 48px;
   min-height: 44px;
   display: flex;
   align-items: center;
@@ -1430,11 +1429,12 @@ button:disabled {
   }
   .worn {
     flex: none;
-    width: 128px;
+    width: 162px;
     --s: min(108px, 28vh);
   }
   .goods-grid {
     flex: 1;
+    min-width: 0;
     gap: 7px;
   }
   .goods {

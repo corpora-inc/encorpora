@@ -60,7 +60,7 @@ export class Stage {
   private readonly scene = layer()
   private readonly lattice = layer()
   private readonly marks = layer()
-  private lark = { x: 0, y: 0, s: 50 }
+  lark = { x: 0, y: 0, s: 50 }
   private pop = new Float32Array(81)
   private shine = new Float32Array(81)
   private shineWait = new Float32Array(81)

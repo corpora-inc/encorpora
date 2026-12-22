@@ -32,13 +32,15 @@ export type PlayLayout = {
 
 export const MIN = 44
 /** The largest a square is worth making. */
-const MAX_CELL: Readonly<Record<Size, number>> = { 4: 168, 6: 122, 9: 90 }
+const MAX_CELL: Readonly<Record<Size, number>> = { 4: 132, 6: 108, 9: 84 }
+/** Beside its keys, on a wide frame, a small board may be larger. */
+const MAX_WIDE: Readonly<Record<Size, number>> = { 4: 168, 6: 122, 9: 90 }
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v))
 const rect = (x: number, y: number, w: number, h: number): Rect => ({ x, y, w, h })
 /** The frame round the squares. */
 const edgeOf = (short: number) => clamp(short * 0.018, 5, 16)
 
-/** The words stop short of whatever stands beside them. */
+/** The words stop short of whatever stands beside them. On a small frame that is not the clock: it steps aside while they are said. */
 const beside = (b: Rect, ...others: (Rect | null)[]): Rect => {
   let right = b.x + b.w
   for (const o of others) if (o && o.y < b.y + b.h + 3 && o.y + o.h > b.y - 3) right = Math.min(right, o.x - 6)
@@ -125,7 +127,7 @@ function tallLayout(X: number, Y: number, W: number, H: number, n: Size, clock: 
     menu,
     clock: time,
     lark: { x: larkX, y: board.y - edge + 1, s },
-    bubble: beside(rect(bx, roomy ? board.y - edge - bh - Math.max(8, (top - bh) * 0.35) : topY, bw, bh), time),
+    bubble: beside(rect(bx, roomy ? board.y - edge - bh - Math.max(8, (top - bh) * 0.35) : topY, bw, bh), roomy ? time : null),
     keys,
     erase,
     undo: tools[0] as Rect,
@@ -136,9 +138,10 @@ function tallLayout(X: number, Y: number, W: number, H: number, n: Size, clock: 
 
 function wideLayout(X: number, Y: number, W: number, H: number, n: Size, clock: boolean): PlayLayout {
   const edge = edgeOf(Math.min(W, H))
-  const pad = clamp(H * 0.02, 5, 28)
+  // A phone on its side: every px of its short side goes to the squares.
+  const pad = H < 430 ? 2 : clamp(H * 0.02, 5, 28)
   const gap = clamp(H * 0.014, 5, 14)
-  const size = Math.min(H - 2 * (edge + pad), W * 0.6, MAX_CELL[n] * n)
+  const size = Math.min(H - 2 * (edge + pad), W * 0.6, MAX_WIDE[n] * n)
   const cell = size / n
   const outer = size + 2 * edge
   const between = clamp(W * 0.03, 8, 56)
@@ -159,7 +162,7 @@ function wideLayout(X: number, Y: number, W: number, H: number, n: Size, clock: 
   const bx = larkX + s * 0.5
   const bubbleRight = px + panelW
   const bh = low ? 50 : 72
-  const bubble = beside(rect(bx, low ? py : py + top - bh - 12, bubbleRight - bx, bh), menu, time)
+  const bubble = beside(rect(bx, low ? py : py + top - bh - 12, bubbleRight - bx, bh), menu, low ? null : time)
   const y = py + top + gap
   const rest = panelH - top - gap
   let keysX = px

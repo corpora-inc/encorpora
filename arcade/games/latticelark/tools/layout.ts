@@ -247,6 +247,7 @@ async function main(): Promise<void> {
       for (const size of SIZES) {
         await frameAt(size)
         const problems = await game().evaluate(measure, { minTarget: MIN_TARGET, inset: size.inset })
+        await page.waitForTimeout(20)
         // The card after a puzzle never lies on the board it is about.
         const card = await game().evaluate(() => {
           const r = document.querySelector(".card.won, .end-card")?.getBoundingClientRect()
