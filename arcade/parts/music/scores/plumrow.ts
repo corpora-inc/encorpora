@@ -59,6 +59,7 @@ const homeOf = (id: Orchard) => {
 
 export const SCORE = defineScore({
   id: "five-orchards",
+  problem: "asking",
   title: "Five Orchards",
   about: "Four in a row under fruit trees. A soft baiao: guitar, viola, accordion, fife, a triangle and a deep drum, on five pure notes that take a different one for home in each orchard.",
   ...homeOf("morning"),
@@ -166,3 +167,5 @@ export const SCORE = defineScore({
 
 /** The score as a child's orchard has it. An id not known is the morning. */
 export const orchard = (id: string): typeof SCORE => (Object.hasOwn(ORCHARDS, id) ? defineScore({ ...SCORE, ...homeOf(id as Orchard) }) : SCORE)
+/** Every orchard, for the tests: each is a score of its own. */
+export const ALL: readonly (typeof SCORE)[] = Object.keys(ORCHARDS).map(orchard)

@@ -218,6 +218,8 @@ export type ScoreSpec<S extends string = string, C extends string = string, E ex
   readonly motifs: Readonly<Record<string, string>>
   readonly sections: Readonly<Record<string, Section>>
   readonly states: Readonly<Record<S, State<NoInfer<S>, NoInfer<V>>>>
+  /** The state for a problem on the screen, where it is not called "problem": it is held to being calmer than play. */
+  readonly problem?: NoInfer<S>
   readonly layers: Readonly<Record<string, Layer<NoInfer<V>>>>
   readonly cues: Readonly<Record<C, Cue<NoInfer<S>, NoInfer<V>>>>
   readonly sounds: Readonly<Record<E, Sound<NoInfer<V>>>>
@@ -261,6 +263,7 @@ export function defineScore<S extends string, C extends string, E extends string
     }
   }
   const seen = new Set<string>()
+  if (!Object.hasOwn(spec.states, spec.problem ?? "problem")) bad("problem", "no state for a problem on the screen: call one \"problem\", or name it here")
   for (const [name, l] of Object.entries<Layer>(spec.layers)) {
     const where = `layer ${name}`
     seen.add(name)

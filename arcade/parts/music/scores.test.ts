@@ -6,8 +6,9 @@ import { readdirSync } from "node:fs"
 import { test } from "node:test"
 
 import { Conductor, type Event, type Note } from "./conductor.ts"
-import { type Field, ladder } from "./harmony.ts"
+import { type Field, field, ladder } from "./harmony.ts"
 import { rehearse, Workshop } from "./index.ts"
+import { chords } from "./notation.ts"
 import type { ScoreSpec } from "./score.ts"
 
 const notes = (events: readonly Event[]) => events.filter((e): e is Note => "voice" in e)
@@ -15,11 +16,13 @@ const cents = (freq: number, f: Field) => 1200 * Math.log2(freq / f.tonic)
 /** How far a pitch is from the nearest of some rungs, in any octave. */
 const off = (c: number, rungs: readonly number[], period: number) => Math.min(...rungs.map((r) => Math.abs(((((c - r) % period) + period * 1.5) % period) - period / 2)))
 
-const all: ScoreSpec[] = []
+/** Each with the file it is from: what one file holds may share a tonic and a scale. */
+const all: { readonly file: string; readonly s: ScoreSpec }[] = []
 for (const file of readdirSync(new URL("./scores/", import.meta.url)).filter((f) => f.endsWith(".ts") && !f.endsWith(".test.ts")).sort()) {
-  test(`scores/${file}`, async (t) => {
-    const { SCORE: s } = (await import(`./scores/${file}`)) as { SCORE: ScoreSpec }
-    all.push(s)
+  // A file may hold several (`ALL`): an orchard, a world, each with its own home and pace.
+  const { SCORE, ALL = [SCORE] } = (await import(`./scores/${file}`)) as { SCORE: ScoreSpec; ALL?: readonly ScoreSpec[] }
+  for (const [i, s] of ALL.entries()) test(`scores/${file}${ALL.length > 1 ? `, ${i + 1} of ${ALL.length}` : ""}`, async (t) => {
+    all.push({ file, s })
     const looping = Object.keys(s.states).filter((x) => s.states[x]?.next === undefined)
     const play = Object.keys(s.states)[1] as string
 
@@ -49,6 +52,25 @@ for (const file of readdirSync(new URL("./scores/", import.meta.url)).filter((f)
           for (const n of made) if (n.freq !== null) assert.ok(off(cents(n.freq, c.at(n.time)), ladder(c.at(n.time), spec.on), c.at(n.time).scale.period) < 0.02, `${state}: ${name}`)
         }
       }
+    })
+
+    await t.test("every cue is in tune, in every state", () => {
+      for (const state of looping)
+        for (const [name, cue] of Object.entries(s.cues)) {
+          const c = new Conductor(s, 5)
+          c.start(0, state)
+          c.advance(4)
+          const own = cue.chord === undefined ? undefined : chords(cue.chord)[0]?.[0]
+          for (const n of notes(c.cue(name, 4.1))) {
+            if (n.freq === null) continue
+            const f = c.at(n.time)
+            const tones = own ? field(f.tonic, f.scale, own, s.pure).tones : f.tones
+            // One with a chord of its own keeps to the key it began in.
+            const keys = [f, c.at(4.1)]
+            const ok = keys.some((k) => off(cents(n.freq as number, k), [...k.scale.cents, ...ladder(k, "scale"), ...tones.map((x) => x.cents)], k.scale.period) < 0.02)
+            assert.ok(ok, `${state}: ${name} at ${n.time.toFixed(2)}`)
+          }
+        }
     })
 
     await t.test("no bar three times running in five minutes, few heard before, and no hole in it", () => {
@@ -92,14 +114,13 @@ for (const file of readdirSync(new URL("./scores/", import.meta.url)).filter((f)
         }
         assert.ok(end > 100, `${state} falls silent`)
       }
-      if (!s.states["problem"]) return
       const busy = (state: string) => {
         const c = new Conductor(s, 8)
         c.set({ intensity: 0.6 })
         c.start(0, state)
         return notes(c.advance(90)).length
       }
-      assert.ok(busy("problem") < busy(play) * 0.75, "a problem on the screen, and the music as busy as play")
+      assert.ok(busy(s.problem ?? "problem") < busy(play) * 0.75, "a problem on the screen, and the music as busy as play")
     })
 
     await t.test("every layer is heard somewhere", () => {
@@ -130,8 +151,9 @@ for (const file of readdirSync(new URL("./scores/", import.meta.url)).filter((f)
 }
 
 test("no two scores share a tonic, or a scale and a meter and nearly a tempo", () => {
-  for (const [i, a] of all.entries())
-    for (const b of all.slice(i + 1)) {
+  for (const [i, { file, s: a }] of all.entries())
+    for (const { file: other, s: b } of all.slice(i + 1)) {
+      if (file === other) continue
       assert.notEqual(a.id, b.id)
       assert.notEqual(a.tonic, b.tonic, `${a.id} and ${b.id} are both on ${a.tonic} Hz`)
       const same = a.scale.name === b.scale.name && a.meter.groups.join() === b.meter.groups.join() && Math.abs(a.bpm / b.bpm - 1) < 0.1

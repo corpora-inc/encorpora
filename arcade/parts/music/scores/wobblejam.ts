@@ -62,6 +62,7 @@ const floating: Groove = {
 
 export const SCORE = defineScore({
   id: "jelly-nine",
+  problem: "offer",
   title: "The Jelly Nine",
   about: "A wobbling band for a bonking game. Quarter-comma meantone, a lopsided dance in nine, tuba, rubber strings, clarinet, concertina and slapstick; a key, a mode and a front player for each arena.",
   tonic: 226.4,
