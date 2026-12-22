@@ -4,8 +4,8 @@
       "id": "deepswarm",
       "title": "DEEPSWARM",
       "pitch": {
-        "child": "Steer a glowing diver through the deep and outlast a swarm of sea creatures.",
-        "adult": "Survival action: steer a diver whose light fires by itself; sea creatures burst into light. No reading needed. Caches and one revive are optional."
+        "child": "Dive with a small bright fish and wake a whole sea of sleepy creatures.",
+        "adult": "Survival action: steer a diver whose light shines by itself. Six waters, guardians, a book of creatures. No reading needed; caches and one revive are optional."
       },
       "play": "rounds",
       "categories": [
@@ -70,7 +70,7 @@
       "title": "Flip Canyon",
       "pitch": {
         "child": "Drive a bouncy buggy, fly off jumps, flip, and land on your wheels.",
-        "adult": "Short side-view driving levels: two buttons, real physics, flips and landings. 24 levels in three worlds; best runs race beside you as ghosts."
+        "adult": "Short side-view driving levels: two buttons, real physics, flips and landings. 24 levels, then new canyons without end. Best runs race beside you as ghosts."
       },
       "play": "levels",
       "categories": [
@@ -133,7 +133,7 @@
       "title": "Glowvine",
       "pitch": {
         "child": "Hold to swing on glowing flowers, let go to fly. Catch moon drops!",
-        "adult": "One-button swinging: hold to catch a glowing bloom, let go to fly. 15 levels in three worlds, an endless mode with a best distance, and a wardrobe."
+        "adult": "One-button swinging: hold to catch a bloom, let go to fly. 40 levels in eight worlds, a new garden every night, an endless mode, and a wardrobe."
       },
       "play": "levels",
       "categories": [
@@ -196,7 +196,7 @@
       "title": "Tidebloom",
       "pitch": {
         "child": "Fill a line in the tide pool to splash it and free sleepy sea friends!",
-        "adult": "A block-placement puzzle in tide pools: fill rows and columns to wash them away. 32 levels in four worlds, endless, a daily pool, a cove of 24 friends."
+        "adult": "A block-placement puzzle in tide pools: fill rows and columns to wash them away. 80 pools in ten places, endless, a daily pool, a cove of 24 friends."
       },
       "play": "levels",
       "categories": [
@@ -227,7 +227,7 @@
       "title": "Wobblejam",
       "pitch": {
         "child": "Stack wobbly jellies, bonk towers into walls. Tallest tower at the bell wins!",
-        "adult": "An arena game against bot rivals: stack a jelly tower, bonk others to spill theirs. Five arenas, four modes, a daily challenge, a rivals book."
+        "adult": "Stack a jelly tower and bonk the bot rivals' towers. Five arenas, six ways to play, a daily challenge, rivals to befriend and a cup with no end."
       },
       "play": "rounds",
       "categories": [
