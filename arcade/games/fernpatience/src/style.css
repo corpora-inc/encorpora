@@ -1371,3 +1371,14 @@ button:disabled {
     display: none;
   }
 }
+
+/* The menu's four in two rows where there is little height. */
+@media (max-height: 430px) and (min-aspect-ratio: 1/1) {
+  .menu-card {
+    width: min(100%, 520px);
+  }
+  .menu-card .actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+}

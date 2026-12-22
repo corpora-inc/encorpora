@@ -1,3 +1,6 @@
+import { TRIAL_WORKBOOKS_MAX } from "./free-limits.js";
+
+export { TRIAL_WORKBOOKS_MAX };
 /** Free workbooks: the first at the age-based starting point, then one more
  * every `TRIAL_WORKBOOK_EVERY` problems used, up to `TRIAL_WORKBOOKS_MAX`.
  * "Used" is the free meter's count (answers, and skips while
@@ -5,7 +8,6 @@
  * server enforces the count when a workbook is made; the screens read it to
  * offer only a workbook that will succeed. */
 export const TRIAL_WORKBOOK_EVERY = 20;
-export const TRIAL_WORKBOOKS_MAX = 5;
 
 export type TrialWorkbookAllowance = {
   /** Workbooks this trial can earn in all, within its free problems. */

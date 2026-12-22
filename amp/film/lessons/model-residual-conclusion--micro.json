@@ -1,0 +1,496 @@
+{
+  "id": "model-residual-conclusion--micro",
+  "title": "Read the residuals",
+  "cast": {"teacher": {}},
+  "shots": [
+    {
+      "figure": {
+        "view": [-0.9, -4, 8.4, 48],
+        "stretch": true,
+        "points": {
+          "LA": [0.5, 8.5], "LB": [7.5, 43.5],
+          "L1": [1, 11], "L2": [2, 16], "L3": [3, 21], "L4": [4, 26], "L5": [5, 31], "L6": [6, 36], "L7": [7, 41],
+          "D1": [1, 6], "D2": [2, 16], "D3": [3, 24], "D4": [4, 30], "D5": [5, 34], "D6": [6, 36], "D7": [7, 36],
+          "XL": [8, 0], "YL": [0, 46], "RP": [6.2, 45]
+        },
+        "parts": [
+          {"id": "axesFull", "axes": true, "step": 1, "every": 1, "ystep": 5, "yevery": 10, "xrange": [0, 7.8], "yrange": [0, 46], "size": "m", "start": true},
+          {"id": "axesX", "axes": true, "y": false, "step": 1, "every": 1, "xrange": [0, 7.8], "size": "m"},
+          {"id": "xName", "label": "\\text{week}", "at": "XL", "dir": "n", "size": "s", "start": true},
+          {"id": "rpName", "label": "\\text{residual plot}", "at": "RP", "dir": "c", "ink": "muted", "size": "m"},
+          {"id": "yName", "label": "\\text{cm}", "at": "YL", "dir": "e", "size": "s"},
+          {"id": "line", "seg": ["LA", "LB"], "ink": "blue", "w": 3},
+          {"id": "s1", "seg": ["L1", "D1"], "ink": "warm", "w": 3, "group": "sticks"},
+          {"id": "s2", "seg": ["L2", "D2"], "ink": "warm", "w": 3, "group": "sticks"},
+          {"id": "s3", "seg": ["L3", "D3"], "ink": "warm", "w": 3, "group": "sticks"},
+          {"id": "s4", "seg": ["L4", "D4"], "ink": "warm", "w": 3},
+          {"id": "s5", "seg": ["L5", "D5"], "ink": "warm", "w": 3, "group": "sticks"},
+          {"id": "s6", "seg": ["L6", "D6"], "ink": "warm", "w": 3, "group": "sticks"},
+          {"id": "s7", "seg": ["L7", "D7"], "ink": "warm", "w": 3, "group": "sticks"},
+          {"id": "arch", "curve": ["D1", "D2", "D3", "D4", "D5", "D6", "D7"], "ink": "violet", "w": 3},
+          {"id": "d1", "dot": "D1", "ink": "accent", "group": "dots"},
+          {"id": "d2", "dot": "D2", "ink": "accent", "group": "dots"},
+          {"id": "d3", "dot": "D3", "ink": "accent", "group": "dots"},
+          {"id": "d4", "dot": "D4", "ink": "accent", "group": "dots"},
+          {"id": "d5", "dot": "D5", "ink": "accent", "group": "dots"},
+          {"id": "d6", "dot": "D6", "ink": "accent", "group": "dots"},
+          {"id": "d7", "dot": "D7", "ink": "accent", "group": "dots"},
+          {"id": "p4", "dot": "L4", "ink": "blue", "r": 0.8},
+          {"id": "q1", "dot": "L1", "ink": "blue", "r": 0.8, "group": "preds"},
+          {"id": "q2", "dot": "L2", "ink": "blue", "r": 0.8, "group": "preds"},
+          {"id": "q3", "dot": "L3", "ink": "blue", "r": 0.8, "group": "preds"},
+          {"id": "q4", "dot": "L4", "ink": "blue", "r": 0.8, "group": "preds"},
+          {"id": "q5", "dot": "L5", "ink": "blue", "r": 0.8, "group": "preds"},
+          {"id": "q6", "dot": "L6", "ink": "blue", "r": 0.8, "group": "preds"},
+          {"id": "q7", "dot": "L7", "ink": "blue", "r": 0.8, "group": "preds"},
+          {"id": "pred4", "label": "26", "at": "L4", "dir": "se", "ink": "blue", "size": "m"},
+          {"id": "obs4", "label": "30", "at": "D4", "dir": "n", "ink": "accent", "size": "m"},
+          {"id": "calc4", "label": "30 - 26 = 4", "at": "s4", "dir": "w", "far": 1.5, "ink": "warm", "size": "m"},
+          {"id": "r1", "label": "-5", "at": "D1", "dir": "e", "ink": "warm", "size": "m", "flies": true, "group": "rs"},
+          {"id": "r2", "label": "0", "at": "D2", "dir": "n", "ink": "warm", "size": "m", "flies": true, "group": "rs"},
+          {"id": "r3", "label": "3", "at": "D3", "dir": "n", "ink": "warm", "size": "m", "flies": true, "group": "rs"},
+          {"id": "r4", "label": "4", "at": "D4", "dir": "n", "ink": "warm", "size": "m", "flies": true, "group": "rs"},
+          {"id": "r5", "label": "3", "at": "D5", "dir": "n", "ink": "warm", "size": "m", "flies": true, "group": "rs"},
+          {"id": "r6", "label": "0", "at": "D6", "dir": "n", "ink": "warm", "size": "m", "flies": true, "group": "rs"},
+          {"id": "r7", "label": "-5", "at": "D7", "dir": "e", "ink": "warm", "size": "m", "flies": true, "group": "rs"}
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "This model, *y* hat equals five *x* plus six, predicts a seedling's height in centimeters after *x* weeks. The hat means predicted.",
+          "pause": 0.4,
+          "do": [
+            {"do": "header", "tex": "\\hat y = 5x + 6", "label": "Seedling height (cm), week x"},
+            {"do": "show", "target": "yName", "at": "predicts"},
+            {"do": "draw", "target": "line", "at": "predicts"},
+            {"do": "highlight", "target": "line", "at": "hat", "nth": 2}
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The dots are what the plant really measured, weeks one to seven: observed heights.",
+          "pause": 0.3,
+          "do": [
+            {"do": "show", "target": "dots", "at": "dots"},
+            {"do": "highlight", "target": "dots", "at": "observed"}
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A residual is what the model missed by: observed minus predicted.",
+          "pause": 0.3,
+          "do": [
+            {"do": "problem", "text": "A residual is observed − predicted. Is a straight line a good model for these seedlings?", "at": "residual"},
+            {"do": "highlight", "target": "dots", "at": "observed", "until": "predicted"},
+            {"do": "highlight", "target": "line", "at": "predicted"}
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Do the residuals say a straight line is a good model for these seedlings?",
+          "pause": 0.8,
+          "do": [
+            {"do": "highlight", "target": "line", "at": "straight", "until": "seedlings"},
+            {"do": "highlight", "target": "dots", "at": "seedlings"}
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "In week four the line predicts twenty-six. The plant measured thirty. Thirty minus twenty-six is four: the residual is this stick, from the line up to the dot.",
+          "pause": 0.8,
+          "do": [
+            {"do": "show", "target": ["p4", "pred4"], "at": "predicts"},
+            {"do": "highlight", "target": "d4", "at": "measured"},
+            {"do": "show", "target": "obs4", "at": "measured"},
+            {"do": "show", "target": "calc4", "at": "Thirty"},
+            {"do": "draw", "target": "s4", "at": "stick"},
+            {"do": "highlight", "target": "s4", "at": "stick"}
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Each week the line predicts five more: eleven, sixteen, twenty-one, and on. The same subtraction gives every week its stick.",
+          "pause": 0.4,
+          "do": [
+            {"do": "hide", "target": ["p4", "pred4", "obs4", "calc4"], "at": "Each"},
+            {"do": "show", "target": "q1", "at": "eleven"},
+            {"do": "show", "target": "q2", "at": "sixteen"},
+            {"do": "show", "target": "q3", "at": "twenty-one"},
+            {"do": "show", "target": ["q4", "q5", "q6", "q7"], "at": "on"},
+            {"do": "draw", "target": "sticks", "at": "subtraction"},
+            {"do": "show", "target": "rs", "at": "stick"}
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Above the line is positive, below is negative.",
+          "pause": 0.3,
+          "do": [
+            {"do": "hide", "target": "preds", "at": "Above"},
+            {"do": "highlight", "target": ["s3", "s4", "s5"], "at": "Above", "until": "below"},
+            {"do": "highlight", "target": ["s1", "s7"], "at": "below"}
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "People often add the residuals to judge a fit. Add them up: zero. It looks like a good fit. But look again.",
+          "pause": 0.6,
+          "do": [
+            {"do": "write", "tex": "-5+0+3+4+3+0-5", "id": "sumwork", "fresh": true, "at": "Add"},
+            {"do": "write", "tex": "\\text{total} = 0", "id": "sum", "at": "zero"},
+            {"do": "highlight", "target": ["s1", "s2", "s3", "s4", "s5", "s6", "s7"], "at": "Add", "until": "looks"},
+            {"do": "highlight", "target": "dots", "at": "looks", "until": "But"},
+            {"do": "highlight", "target": "line", "at": "fit"}
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Tip the line until it lies level, and keep every stick attached. This is a residual plot: only the residuals are left.",
+          "pause": 1.0,
+          "do": [
+            {"do": "hide", "target": ["axesFull", "yName"], "at": "Tip"},
+            {"do": "show", "target": "axesX", "at": "Tip"},
+            {"do": "show", "target": "rpName", "at": "residual"},
+            {"do": "move", "points": {
+              "LA": [0.5, 26], "LB": [7.5, 26],
+              "L1": [1, 26], "L2": [2, 26], "L3": [3, 26], "L4": [4, 26], "L5": [5, 26], "L6": [6, 26], "L7": [7, 26],
+              "D1": [1, 21], "D2": [2, 26], "D3": [3, 29], "D4": [4, 30], "D5": [5, 29], "D6": [6, 26], "D7": [7, 21]
+            }, "at": "level", "dur": 2.5}
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Draw every stick three times as long. The numbers stay the same; only the picture grows.",
+          "pause": 0.8,
+          "do": [
+            {"do": "move", "points": {
+              "D1": [1, 11], "D3": [3, 35], "D4": [4, 38], "D5": [5, 35], "D7": [7, 11]
+            }, "at": "Draw", "dur": 1.8},
+            {"do": "highlight", "target": "rs", "at": "numbers", "until": "only"}
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Below at the start, above in the middle, below again at the end. The residuals stand in an arch.",
+          "pause": 1.6,
+          "do": [
+            {"do": "highlight", "target": ["s1", "d1"], "at": "start", "until": "middle"},
+            {"do": "highlight", "target": ["s3", "s4", "s5", "d3", "d4", "d5"], "at": "middle", "until": "again"},
+            {"do": "highlight", "target": ["s7", "d7"], "at": "end", "until": "residuals"},
+            {"do": "draw", "target": "arch", "at": "arch", "dur": 1.4}
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Tip the line back, and the arch becomes a bend. The seedling was slowing down, and a straight line never slows down.",
+          "pause": 0.8,
+          "do": [
+            {"do": "show", "target": ["axesFull", "yName"], "at": "Tip"},
+            {"do": "hide", "target": ["axesX", "rpName"], "at": "Tip"},
+            {"do": "move", "points": {
+              "LA": [0.5, 8.5], "LB": [7.5, 43.5],
+              "L1": [1, 11], "L2": [2, 16], "L3": [3, 21], "L4": [4, 26], "L5": [5, 31], "L6": [6, 36], "L7": [7, 41],
+              "D1": [1, 6], "D2": [2, 16], "D3": [3, 24], "D4": [4, 30], "D5": [5, 34], "D6": [6, 36], "D7": [7, 36]
+            }, "at": "Tip", "dur": 2.2},
+            {"do": "highlight", "target": "arch", "ink": "own", "at": "bend", "until": "straight"},
+            {"do": "highlight", "target": "line", "at": "straight"}
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the residuals say: the line misses a curve, so try a curved model.",
+          "pause": 2,
+          "do": [
+            {"do": "highlight", "target": ["s1", "s3", "s4", "s5", "s7"], "at": "residuals", "until": "curved"},
+            {"do": "answer", "tex": "\\text{No: try a curved model}", "at": "curved"}
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The total was zero, and the line still missed a curve. Don't read the total. Read the shape.",
+          "pause": 1.2,
+          "do": [
+            {"do": "highlight", "target": ["s1", "s3", "s4", "s5", "s7"], "at": "total", "until": "missed"},
+            {"do": "highlight", "target": "arch", "ink": "own", "at": "curve"}
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [-0.9, -4, 8.4, 48],
+        "stretch": true,
+        "points": {
+          "LA": [0.5, 20.5], "LB": [7.5, 41.5],
+          "L1": [1, 22], "L2": [2, 25], "L3": [3, 28], "L4": [4, 31], "L5": [5, 34], "L6": [6, 37], "L7": [7, 40],
+          "D1": [1, 23], "D2": [2, 24], "D3": [3, 27], "D4": [4, 32], "D5": [5, 34], "D6": [6, 36], "D7": [7, 41],
+          "XL": [8, 0], "YL": [0, 46]
+        },
+        "parts": [
+          {"id": "axesFull", "axes": true, "step": 1, "every": 1, "ystep": 5, "yevery": 10, "xrange": [0, 7.8], "yrange": [0, 46], "size": "m", "start": true},
+          {"id": "axesX", "axes": true, "y": false, "step": 1, "every": 1, "xrange": [0, 7.8], "size": "m"},
+          {"id": "xName", "label": "\\text{hour}", "at": "XL", "dir": "n", "size": "s", "start": true},
+          {"id": "yName", "label": "\\text{cm}", "at": "YL", "dir": "e", "size": "s", "start": true},
+          {"id": "line", "seg": ["LA", "LB"], "ink": "blue", "w": 3},
+          {"id": "s1", "seg": ["L1", "D1"], "ink": "warm", "w": 3, "group": "sticks"},
+          {"id": "s2", "seg": ["L2", "D2"], "ink": "warm", "w": 3, "group": "sticks"},
+          {"id": "s3", "seg": ["L3", "D3"], "ink": "warm", "w": 3, "group": "sticks"},
+          {"id": "s4", "seg": ["L4", "D4"], "ink": "warm", "w": 3, "group": "sticks"},
+          {"id": "s5", "seg": ["L5", "D5"], "ink": "warm", "w": 3, "group": "sticks"},
+          {"id": "s6", "seg": ["L6", "D6"], "ink": "warm", "w": 3, "group": "sticks"},
+          {"id": "s7", "seg": ["L7", "D7"], "ink": "warm", "w": 3, "group": "sticks"},
+          {"id": "d1", "dot": "D1", "ink": "accent", "group": "dots"},
+          {"id": "d2", "dot": "D2", "ink": "accent", "group": "dots"},
+          {"id": "d3", "dot": "D3", "ink": "accent", "group": "dots"},
+          {"id": "d4", "dot": "D4", "ink": "accent", "group": "dots"},
+          {"id": "d5", "dot": "D5", "ink": "accent", "group": "dots"},
+          {"id": "d6", "dot": "D6", "ink": "accent", "group": "dots"},
+          {"id": "d7", "dot": "D7", "ink": "accent", "group": "dots"},
+          {"id": "r1", "label": "1", "at": "D1", "dir": "n", "ink": "warm", "size": "m", "flies": true, "group": "rs"},
+          {"id": "r2", "label": "-1", "at": "D2", "dir": "s", "ink": "warm", "size": "m", "flies": true, "group": "rs"},
+          {"id": "r3", "label": "-1", "at": "D3", "dir": "s", "ink": "warm", "size": "m", "flies": true, "group": "rs"},
+          {"id": "r4", "label": "1", "at": "D4", "dir": "n", "ink": "warm", "size": "m", "flies": true, "group": "rs"},
+          {"id": "r5", "label": "0", "at": "D5", "dir": "n", "ink": "warm", "size": "m", "flies": true, "group": "rs"},
+          {"id": "r6", "label": "-1", "at": "D6", "dir": "s", "ink": "warm", "size": "m", "flies": true, "group": "rs"},
+          {"id": "r7", "label": "1", "at": "D7", "dir": "n", "ink": "warm", "size": "m", "flies": true, "group": "rs"}
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now *y* hat equals three *x* plus nineteen predicts snow depth in centimeters after *x* hours of a storm. Is the line a reasonable model?",
+          "pause": 0.5,
+          "do": [
+            {"do": "clear"},
+            {"do": "header", "tex": "\\hat y = 3x + 19", "label": "Snow depth (cm), hour x", "keep": true},
+            {"do": "draw", "target": "line", "at": "predicts"},
+            {"do": "show", "target": "dots", "at": "snow"},
+            {"do": "draw", "target": "sticks", "at": "storm"},
+            {"do": "problem", "text": "Residuals, hours 1 to 7: $1, -1, -1, 1, 0, -1, 1$ Is the line a reasonable model?", "at": "Is"}
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Same steps: lay the line level, then draw each stick three times as long, as we did for the seedling.",
+          "pause": 0.6,
+          "do": [
+            {"do": "hide", "target": ["axesFull", "yName"], "at": "lay"},
+            {"do": "show", "target": "axesX", "at": "lay"},
+            {"do": "move", "points": {
+              "LA": [0.5, 31], "LB": [7.5, 31],
+              "L1": [1, 31], "L2": [2, 31], "L3": [3, 31], "L4": [4, 31], "L5": [5, 31], "L6": [6, 31], "L7": [7, 31],
+              "D1": [1, 32], "D2": [2, 30], "D3": [3, 30], "D4": [4, 32], "D5": [5, 31], "D6": [6, 30], "D7": [7, 32]
+            }, "at": "level", "dur": 2},
+            {"do": "move", "points": {
+              "D1": [1, 34], "D2": [2, 28], "D3": [3, 28], "D4": [4, 34], "D6": [6, 28], "D7": [7, 34]
+            }, "at": "draw", "dur": 1.4}
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Even stretched, each misses by one centimeter or less, on snow over twenty centimeters deep. Small.",
+          "pause": 0.4,
+          "do": [
+            {"do": "highlight", "target": "sticks", "at": "stretched", "until": "snow"},
+            {"do": "text", "text": "Misses of 1 cm or less: small.", "at": "Small"}
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Stretch them three times more to look closer: one, minus one, minus one, one, zero, minus one, one. Up and down with no pattern: no shape.",
+          "pause": 0.8,
+          "do": [
+            {"do": "move", "points": {
+              "D1": [1, 40], "D2": [2, 22], "D3": [3, 22], "D4": [4, 40], "D6": [6, 22], "D7": [7, 40]
+            }, "at": "Stretch", "dur": 1.4},
+            {"do": "show", "target": "rs", "at": "one"},
+            {"do": "highlight", "target": "dots", "at": "Up", "until": "no", "untilNth": 2}
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So yes: the line is a reasonable model for hours one to seven.",
+          "pause": 2,
+          "do": [
+            {"do": "answer", "tex": "\\text{Reasonable model for hours 1 to 7}", "at": "reasonable"}
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [-1.6, -10, 33.5, 122],
+        "stretch": true,
+        "points": {
+          "B1": [0.5, 0], "B2": [7.5, 0], "B3": [7.5, 110], "B4": [0.5, 110],
+          "D1": [1, 23], "D2": [2, 24], "D3": [3, 27], "D4": [4, 32], "D5": [5, 34], "D6": [6, 36], "D7": [7, 41],
+          "P": {"on": "model", "x": 7},
+          "S7": [7, 40], "S9": [9, 46], "S30": [30, 46], "G0": [30, 0], "G1": [30, 118], "EX": [19, 20],
+          "XL": [32, 0], "YL": [0, 118]
+        },
+        "parts": [
+          {"id": "axes", "axes": true, "step": 1, "every": 5, "ystep": 10, "yevery": 20, "xrange": [0, 31], "yrange": [0, 118], "size": "m", "start": true},
+          {"id": "xName", "label": "\\text{hour}", "at": "XL", "dir": "n", "size": "s", "start": true},
+          {"id": "yName", "label": "\\text{cm}", "at": "YL", "dir": "e", "size": "s", "start": true},
+          {"id": "band", "poly": ["B1", "B2", "B3", "B4"], "fill": "gold-fill", "sheer": true},
+          {"id": "model", "plot": "3*x+19", "from": 0, "to": 30, "ink": "blue", "w": 3, "start": true},
+          {"id": "d1", "dot": "D1", "ink": "accent", "group": "dots", "start": true},
+          {"id": "d2", "dot": "D2", "ink": "accent", "group": "dots", "start": true},
+          {"id": "d3", "dot": "D3", "ink": "accent", "group": "dots", "start": true},
+          {"id": "d4", "dot": "D4", "ink": "accent", "group": "dots", "start": true},
+          {"id": "d5", "dot": "D5", "ink": "accent", "group": "dots", "start": true},
+          {"id": "d6", "dot": "D6", "ink": "accent", "group": "dots", "start": true},
+          {"id": "d7", "dot": "D7", "ink": "accent", "group": "dots", "start": true},
+          {"id": "guide30", "seg": ["G0", "G1"], "ink": "muted", "w": 2, "dash": true},
+          {"id": "rider", "dot": "P", "ink": "blue"},
+          {"id": "readout", "label": "\\hat y = @y", "at": "P", "dir": "nw", "ink": "blue", "size": "m"},
+          {"id": "extraName", "label": "\\text{extrapolation}", "at": "EX", "dir": "c", "ink": "muted", "size": "m"},
+          {"id": "calc30", "label": "3(30) + 19 = 109", "at": "P", "dir": "nw", "ink": "blue", "size": "m"},
+          {"id": "stop1", "seg": ["S7", "S9"], "ink": "violet", "w": 3, "dash": true, "group": "stop"},
+          {"id": "stop2", "seg": ["S9", "S30"], "ink": "violet", "w": 3, "dash": true, "group": "stop"},
+          {"id": "stopLabel", "label": "3(9) + 19 = 46", "at": "stop2", "dir": "s", "ink": "violet", "size": "m"}
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A report uses the line to predict the snow at hour thirty. Can these small residuals show that prediction is reliable?",
+          "pause": 0.8,
+          "do": [
+            {"do": "clear"},
+            {"do": "problem", "text": "Residuals, hours 1 to 7: $1, -1, -1, 1, 0, -1, 1$ Is the line's prediction for hour 30 reliable?", "at": "report"},
+            {"do": "highlight", "target": "dots", "at": "residuals"}
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "All our evidence lives here, from hour one to hour seven.",
+          "pause": 0.5,
+          "do": [
+            {"do": "show", "target": "band", "at": "evidence"},
+            {"do": "highlight", "target": "dots", "at": "evidence"}
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Ride the line out to hour thirty. Past seven: no dots, no sticks. The line says three times thirty plus nineteen: one hundred nine centimeters.",
+          "pause": 0.8,
+          "do": [
+            {"do": "draw", "target": "guide30", "at": "thirty"},
+            {"do": "show", "target": ["rider", "readout"], "at": "Ride"},
+            {"do": "glide", "point": "P", "x": 30, "at": "out", "dur": 3.5},
+            {"do": "highlight", "target": "band", "at": "Past", "until": "says"},
+            {"do": "hide", "target": "readout", "at": "says"},
+            {"do": "show", "target": "calc30", "at": "says"}
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "But if the storm stops at hour nine, the snow stays at three times nine plus nineteen: forty-six. The data fit both stories.",
+          "pause": 0.8,
+          "do": [
+            {"do": "draw", "target": "stop", "at": "stops"},
+            {"do": "show", "target": "stopLabel", "at": "stays"},
+            {"do": "highlight", "target": "band", "at": "both"}
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Predicting far outside the data is called extrapolation. There are no data past hour seven, so these residuals cannot show it is reliable.",
+          "pause": 2,
+          "do": [
+            {"do": "show", "target": "extraName", "at": "Predicting"},
+            {"do": "highlight", "target": "extraName", "at": "extrapolation"},
+            {"do": "answer", "tex": "\\text{No: no data past hour 7}", "at": "cannot"}
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [-0.6, -6.6, 8.4, 9],
+        "points": {
+          "A0": [0.5, 3.5], "A8": [7.5, 3.5],
+          "A1": [1, 3.5], "A2": [2, 3.5], "A3": [3, 3.5], "A4": [4, 3.5], "A5": [5, 3.5], "A6": [6, 3.5], "A7": [7, 3.5],
+          "a1": [1, 1], "a2": [2, 3.5], "a3": [3, 5], "a4": [4, 5.5], "a5": [5, 5], "a6": [6, 3.5], "a7": [7, 1],
+          "B0": [0.5, -2.5], "B8": [7.5, -2.5],
+          "B1": [1, -2.5], "B2": [2, -2.5], "B3": [3, -2.5], "B4": [4, -2.5], "B5": [5, -2.5], "B6": [6, -2.5], "B7": [7, -2.5],
+          "b1": [1, -2], "b2": [2, -3], "b3": [3, -3], "b4": [4, -2], "b5": [5, -2.5], "b6": [6, -3], "b7": [7, -2],
+          "TA": [4, 6.6], "TB": [4, -3.5]
+        },
+        "parts": [
+          {"id": "lineA", "seg": ["A0", "A8"], "ink": "blue", "w": 3, "start": true, "group": "plotA"},
+          {"id": "sa1", "seg": ["A1", "a1"], "ink": "warm", "w": 3, "start": true, "group": "plotA"},
+          {"id": "sa3", "seg": ["A3", "a3"], "ink": "warm", "w": 3, "start": true, "group": "plotA"},
+          {"id": "sa4", "seg": ["A4", "a4"], "ink": "warm", "w": 3, "start": true, "group": "plotA"},
+          {"id": "sa5", "seg": ["A5", "a5"], "ink": "warm", "w": 3, "start": true, "group": "plotA"},
+          {"id": "sa7", "seg": ["A7", "a7"], "ink": "warm", "w": 3, "start": true, "group": "plotA"},
+          {"id": "da1", "dot": "a1", "ink": "accent", "start": true, "group": "plotA"},
+          {"id": "da2", "dot": "a2", "ink": "accent", "start": true, "group": "plotA"},
+          {"id": "da3", "dot": "a3", "ink": "accent", "start": true, "group": "plotA"},
+          {"id": "da4", "dot": "a4", "ink": "accent", "start": true, "group": "plotA"},
+          {"id": "da5", "dot": "a5", "ink": "accent", "start": true, "group": "plotA"},
+          {"id": "da6", "dot": "a6", "ink": "accent", "start": true, "group": "plotA"},
+          {"id": "da7", "dot": "a7", "ink": "accent", "start": true, "group": "plotA"},
+          {"id": "nameA", "label": "\\text{a shape}", "at": "TA", "dir": "n", "size": "m"},
+          {"id": "lineB", "seg": ["B0", "B8"], "ink": "blue", "w": 3, "start": true, "group": "plotB"},
+          {"id": "sb1", "seg": ["B1", "b1"], "ink": "warm", "w": 3, "start": true, "group": "plotB"},
+          {"id": "sb2", "seg": ["B2", "b2"], "ink": "warm", "w": 3, "start": true, "group": "plotB"},
+          {"id": "sb3", "seg": ["B3", "b3"], "ink": "warm", "w": 3, "start": true, "group": "plotB"},
+          {"id": "sb4", "seg": ["B4", "b4"], "ink": "warm", "w": 3, "start": true, "group": "plotB"},
+          {"id": "sb6", "seg": ["B6", "b6"], "ink": "warm", "w": 3, "start": true, "group": "plotB"},
+          {"id": "sb7", "seg": ["B7", "b7"], "ink": "warm", "w": 3, "start": true, "group": "plotB"},
+          {"id": "db1", "dot": "b1", "ink": "accent", "start": true, "group": "plotB"},
+          {"id": "db2", "dot": "b2", "ink": "accent", "start": true, "group": "plotB"},
+          {"id": "db3", "dot": "b3", "ink": "accent", "start": true, "group": "plotB"},
+          {"id": "db4", "dot": "b4", "ink": "accent", "start": true, "group": "plotB"},
+          {"id": "db5", "dot": "b5", "ink": "accent", "start": true, "group": "plotB"},
+          {"id": "db6", "dot": "b6", "ink": "accent", "start": true, "group": "plotB"},
+          {"id": "db7", "dot": "b7", "ink": "accent", "start": true, "group": "plotB"},
+          {"id": "nameB", "label": "\\text{no shape}", "at": "TB", "dir": "s", "size": "m"}
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "So, to read residuals: lay the line flat, and keep only the residuals.",
+          "pause": 1.0,
+          "do": [
+            {"do": "clear"},
+            {"do": "header", "text": "Read the residuals"},
+            {"do": "text", "text": "1. Lay the line flat: keep only the residuals.", "at": "lay"}
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A total of zero tells you nothing: read the shape.",
+          "pause": 1.0,
+          "do": [
+            {"do": "text", "text": "2. A total of zero tells you nothing: read the shape.", "at": "total"}
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A shape means try another model.",
+          "pause": 1.0,
+          "do": [
+            {"do": "show", "target": "nameA", "at": "shape"},
+            {"do": "highlight", "target": "plotA", "at": "shape"},
+            {"do": "text", "text": "3. A shape: try another model.", "at": "shape"}
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "No shape means the line fits, but only as far as the data go.",
+          "pause": 2.5,
+          "do": [
+            {"do": "show", "target": "nameB", "at": "shape"},
+            {"do": "highlight", "target": "plotB", "at": "shape"},
+            {"do": "text", "text": "4. No shape: it fits, but only as far as the data go.", "at": "fits"}
+          ]
+        }
+      ]
+    }
+  ]
+}
