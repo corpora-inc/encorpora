@@ -76,3 +76,23 @@ test("an account with a place goes to it, answers held or not", async () => {
     "/home-place",
   );
 });
+
+/* The first-run record decides, not what exists (`me.setup`, owned by the
+   server). A class start closes it, and migration 0201 closed the ones left
+   open before that: an educator whose class is saved goes to the class. */
+test("an educator with a class goes to it once their first run is closed", async () => {
+  const teacher = (done: boolean) =>
+    me({
+      next: "practice",
+      setup: { persona: "teacher", done },
+      staffOf: [{ orgId: "o", orgName: "Birchwood Elementary", role: "admin" }],
+    } as Partial<SignedInMe>);
+  expect(await joinedDestination(session, teacher(true), "educator")).toBe(
+    "/home-place",
+  );
+  // Left open (a class made before a class start closed it): the first
+  // question again, which is why those records were closed.
+  expect(await joinedDestination(session, teacher(false), "educator")).toBe(
+    "/start",
+  );
+});
