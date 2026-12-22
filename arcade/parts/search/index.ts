@@ -9,10 +9,13 @@
 //   `Skill`, `skillAt`, `eased`, `choose`
 //                  one dial from a careless player to the best there is, and
 //                  how a character errs
-//   `rival`        an `Opponent` for a `Match`; `advise` a hint for the child
+//   `rival`        an `Opponent` for a `Match`; `advise` the best move, to show
+//   `./teach.ts`   a hint that leaves the child something to find
 
 import type { Rng } from "../rng/index.ts"
 import { EASE_MOST, type Opponent, type Side, type Thinker, type TurnRules } from "../turns/index.ts"
+
+export * from "./teach.ts"
 
 export type SearchGame<S, M extends number | string> = TurnRules<S, M> & {
   /**
@@ -252,6 +255,16 @@ export type Skill = {
   readonly blur: number
   /** How often it moves without looking, 0 to 1. */
   readonly slip: number
+  /**
+   * How often it sees that a move finishes the game: its own, and the one the
+   * other side would answer with. A small child does not see the row of two,
+   * which is not the same as judging it badly. Always, if left out.
+   */
+  readonly sees?: { readonly own: number; readonly theirs: number }
+  /** Never a move that leaves the child lost, while there is another. */
+  readonly gentle?: boolean
+  /** It plays badly by its nature (its `judge` is upside down): noise would make it better, so it is never eased. */
+  readonly poor?: boolean
 }
 
 /**
@@ -270,11 +283,18 @@ export function skillAt(dial: number, best: { readonly depth: number; readonly n
     slip: 0.4 * (1 - d) ** 2,
   }
 }
-/** The same character with its mind wandering a little: `ease` steps from `easeOf` in `../turns`. */
+/** The same character with its mind wandering a little: `ease` steps from `easeOf` in `../turns`. Nothing in it is ever better than before. */
 export function eased(skill: Skill, ease: number, unit: number): Skill {
   const e = Math.max(0, Math.min(EASE_MOST, ease))
-  if (e === 0) return skill
-  return { depth: Math.max(1, skill.depth - Math.floor(e / 2)), nodes: Math.max(60, Math.round(skill.nodes / (1 + e * 0.5))), blur: skill.blur + e * unit * 0.2, slip: Math.min(0.65, skill.slip + e * 0.06) }
+  if (e === 0 || skill.poor) return skill
+  return {
+    ...skill,
+    depth: Math.min(skill.depth, Math.max(1, skill.depth - Math.floor(e / 2))),
+    nodes: Math.min(skill.nodes, Math.max(60, Math.round(skill.nodes / (1 + e * 0.5)))),
+    blur: skill.blur + e * unit * 0.2,
+    slip: Math.max(skill.slip, Math.min(0.65, skill.slip + e * 0.06)),
+    ...(skill.sees ? { sees: { own: skill.sees.own * (1 - e * 0.08), theirs: skill.sees.theirs * (1 - e * 0.08) } } : {}),
+  }
 }
 
 /** The move this character makes of what was found. The mistakes are the seed's: the same match, the same mistakes. */
@@ -298,6 +318,35 @@ export function choose<M>(scores: readonly Scored<M>[], skill: Pick<Skill, "blur
   return best.move
 }
 
+/**
+ * What this character makes of the scores before it chooses. What it did not
+ * see looks like any other move, so it may still be made, by luck. The scores
+ * must all be exact (`margin: Infinity`).
+ */
+export function seenAs<S, M extends number | string>(game: TurnRules<S, M>, s: S, scores: readonly Scored<M>[], skill: Pick<Skill, "sees" | "gentle">, rng: Rng): readonly Scored<M>[] {
+  const me = game.turn(s)
+  let out = scores
+  if (skill.gentle) {
+    const kind = out.filter((x) => x.score < PROVEN)
+    if (kind.length > 0) out = kind
+  }
+  const { sees } = skill
+  if (!sees) return out
+  const missesOwn = !rng.chance(sees.own)
+  const missesTheirs = !rng.chance(sees.theirs)
+  const finishes = (at: S, m: M, side: Side) => game.over(game.play(at, m)) === side
+  const unseen = (x: Scored<M>) => {
+    if (missesOwn && x.score >= PROVEN) return finishes(s, x.move, me)
+    if (!missesTheirs || x.score > -PROVEN) return false
+    const next = game.play(s, x.move)
+    return game.over(next) === null && game.turn(next) !== me && game.moves(next).some((m) => finishes(next, m, me === 0 ? 1 : 0))
+  }
+  const hidden = new Set(out.filter(unseen))
+  const plain = out.filter((x) => !hidden.has(x))
+  if (hidden.size === 0) return out
+  return out.map((x) => (hidden.has(x) ? { move: x.move, score: plain.length > 0 ? rng.pick(plain).score : 0 } : x)).sort((a, b) => b.score - a.score)
+}
+
 /** An opponent for a `Match`. */
 export function rival<S, M extends number | string>(game: SearchGame<S, M>, who: { readonly skill: Skill; readonly unit: number; readonly pace: readonly [number, number]; readonly patience?: number }): Opponent<S, M> {
   return {
@@ -306,8 +355,8 @@ export function rival<S, M extends number | string>(game: SearchGame<S, M>, who:
     mind: (s, { rng, ease }): Thinker<M> => {
       const skill = eased(who.skill, ease, who.unit)
       // Who sees every move about as well weighs them all; a sharp one only those near the best.
-      const search = new Search(game, s, { depth: skill.depth, nodes: skill.nodes, margin: skill.blur * 3 })
-      return { think: (ms, clock) => search.think(ms, clock), decide: () => choose(search.scores, skill, rng), looking: () => search.considering as M }
+      const search = new Search(game, s, { depth: skill.depth, nodes: skill.nodes, margin: skill.sees || skill.gentle ? Number.POSITIVE_INFINITY : skill.blur * 3 })
+      return { think: (ms, clock) => search.think(ms, clock), decide: () => choose(seenAs(game, s, search.scores, skill, rng), skill, rng), looking: () => search.considering as M }
     },
   }
 }
@@ -319,7 +368,8 @@ export type Advice<M> = Thinker<M> & {
   readonly sure: () => "wins" | "holds" | "best"
 }
 /**
- * A hint for the child: the best move there is within the budget. It has no
+ * The best move there is within the budget, to show a child. Shown to whoever
+ * waits, it plays the game: `guide` in ./teach.ts is the one to begin with. It has no
  * dial and makes no mistake. It never gives a move it knows to lose while
  * there is another; and where the game can be followed to its end it never
  * loses one that is not lost. Finished in full before it speaks: `patience`
