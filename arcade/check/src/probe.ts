@@ -109,7 +109,9 @@ export function clippingInFrame(insets: { top: number; right: number; bottom: nu
     if (style.display === "none" || style.visibility === "hidden" || Number(style.opacity) === 0) continue
     const box = el.getBoundingClientRect()
     if (box.width === 0 || box.height === 0) continue
-    const interactive = el.matches("button, a[href], input, select, textarea, [role=button], [tabindex]:not([tabindex='-1'])")
+    // A canvas over the whole frame is the stage, even one that takes the keyboard's focus.
+    const stage = el.tagName === "CANVAS" && box.width >= width - 1 && box.height >= height - 1
+    const interactive = !stage && el.matches("button, a[href], input, select, textarea, [role=button], [tabindex]:not([tabindex='-1'])")
     const ownText = Array.from(el.childNodes).some((node) => node.nodeType === Node.TEXT_NODE && (node.textContent ?? "").trim() !== "")
     if (!interactive && !ownText) continue
     // Something to touch must clear the notch and the host's chrome; text must at least be on screen.

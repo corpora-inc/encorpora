@@ -47,6 +47,8 @@ export async function startFixture(broken: Break): Promise<void> {
   if (broken === "reduced-motion" && arcade.settings.reducedMotion) throw new Error("this game cannot draw without motion")
 
   const canvas = document.createElement("canvas")
+  // Focusable, as a game played with keys may be: still the stage, not a control.
+  canvas.tabIndex = 0
   root.replaceChildren(canvas)
   if (broken === "viewports") {
     const button = document.createElement("button")
