@@ -1,0 +1,180 @@
+// The game itself, on a page with no browser: what a quick child, a held key,
+// a tap in the wrong place and a host that runs out of time do to it.
+
+import assert from "node:assert/strict"
+import { test } from "node:test"
+
+import type { Json, LoadResult } from "../../../../kit/src/index.ts"
+import { centerOf, type Grid } from "../../../../parts/grid/index.ts"
+import { fakeArcade } from "../../../../parts/seam/fake.ts"
+import { FakeElement, fakePage } from "../../../../parts/shell/page.ts"
+import type { Match } from "../../../../parts/turns/index.ts"
+import type { State } from "../core/board.ts"
+import { SAVE, type SaveData } from "../save.ts"
+import { startGame } from "./app.ts"
+
+type Hook = { start: (stop: number) => void; move: () => void; match: () => Match<State, number>; grid: () => Grid }
+
+function open(load?: Promise<LoadResult>) {
+  const page = fakePage()
+  // Drawing goes nowhere, but every number given to it is a number.
+  const wrong: string[] = []
+  const g: unknown = new Proxy(() => {}, {
+    get: (_, name) => (...args: unknown[]) => {
+      if (args.some((a) => typeof a === "number" && !Number.isFinite(a))) wrong.push(String(name))
+      return { width: 10, addColorStop: () => {} }
+    },
+    set: () => true,
+  })
+  FakeElement.prototype.getContext = () => g as null
+  Object.assign(globalThis, { ResizeObserver: class { observe() {} }, getComputedStyle: () => ({ fontSize: "40px" }) })
+  const fake = fakeArcade()
+  if (load) fake.arcade.saves.load = () => load
+  startGame(fake.arcade, page.root)
+  const settle = () => new Promise((resolve) => setImmediate(resolve))
+  const hook = () => (globalThis as unknown as { arcadeTest: Hook }).arcadeTest
+  /** Play on until it is over, or for so many moves of the child's. */
+  const play = (moves = 99) => {
+    const { match } = { match: hook().match() }
+    for (let i = 0; i < 4000 && match.over === null && moves > 0; i++) {
+      if (match.mine) {
+        const n = match.moves.length
+        hook().move()
+        if (match.moves.length > n) moves -= 1
+      }
+      fake.frames(0.1)
+    }
+    return match
+  }
+  return { ...fake, page, settle, hook, play, wrong }
+}
+const later = (change: (s: SaveData) => void) => {
+  const save = SAVE.empty()
+  change(save)
+  return save as unknown as Json
+}
+
+test("Play tapped before the save has come goes on with the child's own match, once it has", async () => {
+  let release: (r: LoadResult) => void = () => {}
+  const { page, of, settle, stored, hook } = open(new Promise((resolve) => (release = resolve)))
+  page.one(".play")?.click()
+  await settle()
+  assert.equal(of("round.begin").length, 0)
+  release({ ok: true, save: { data: later((s) => {
+    s.won = s.won.map((_, i) => (i < 6 ? 1 : 0))
+    s.games = 12
+    s.coat = "petal"
+  }), revision: 3 } })
+  await settle()
+  assert.equal(of("round.begin").length, 1)
+  assert.equal(hook().match().state.board.text, "..../..../..../....", "the seventh stop")
+  assert.ok(!stored<SaveData>() || stored<SaveData>()?.coat === "petal")
+})
+
+test("the last bird down and time up a moment later: the match is kept", async () => {
+  for (const wait of [0, 0.1, 0.4, 0.8]) {
+    const { page, of, settle, stored, emit, frames, play, wrong } = open()
+    await settle()
+    page.one(".play")?.click()
+    assert.notEqual(play().over, null)
+    frames(wait)
+    emit("time-up")
+    await settle()
+    assert.equal(stored<SaveData>()?.games, 1, `${wait} s`)
+    assert.equal(of("round.end").length, 1)
+    assert.ok(page.one(".end-card"))
+    assert.deepEqual(wrong, [])
+  }
+})
+
+test("time up in the middle: the match is there tomorrow, as it stood", async () => {
+  const { page, settle, stored, emit, play } = open()
+  await settle()
+  page.one(".play")?.click()
+  const match = play(3)
+  emit("time-up")
+  await settle()
+  assert.deepEqual(stored<SaveData>()?.going[0]?.match.moves, [...match.moves])
+})
+
+test("Enter held from the title starts one match, and moves nothing after it", async () => {
+  const { page, of, settle, frames, hook } = open()
+  await settle()
+  page.press("Enter")
+  for (let i = 0; i < 30; i++) page.press("Enter", { repeat: true })
+  frames(1)
+  for (let i = 0; i < 30; i++) page.press("Enter", { repeat: true })
+  assert.equal(of("round.begin").length, 1)
+  assert.equal(hook().match().moves.length, 0)
+})
+
+test("with keys alone: the arrows walk, Enter lands, h asks for a hint and u takes back", async () => {
+  const { page, settle, frames, hook } = open()
+  await settle()
+  page.one(".play")?.click()
+  frames(0.5)
+  const match = hook().match()
+  for (let tries = 0; tries < 60 && match.moves.length === 0; tries++) {
+    page.press(tries % 4 === 3 ? "ArrowDown" : Math.floor(tries / 4) % 2 === 0 ? "ArrowRight" : "ArrowLeft")
+    page.press("Enter")
+  }
+  assert.equal(match.moves.length, 1)
+  page.press("u")
+  assert.deepEqual([match.moves.length, match.undone], [0, 1])
+  frames(0.5)
+  page.press("h")
+  frames(3)
+  assert.equal(match.hints, 1)
+})
+
+test("a tap lands a bird once; a double tap does not make two moves; a tap where nobody can land costs nothing", async () => {
+  const { page, settle, frames, hook } = open()
+  await settle()
+  page.one(".play")?.click()
+  frames(1)
+  const { match, grid } = { match: hook().match(), grid: hook().grid() }
+  const canvas = page.one(".stage") as FakeElement
+  const no = match.state.board.perches.find((c) => !match.state.moves.includes(c)) as number
+  page.tap(canvas, centerOf(grid, no))
+  assert.equal(match.moves.length, 0)
+  const yes = centerOf(grid, match.state.moves[0] as number)
+  page.tap(canvas, yes)
+  page.tap(canvas, yes)
+  assert.equal(match.moves.length, 1)
+})
+
+test("every garden is drawn and played to its card, and the card leads on", async () => {
+  const { page, of, settle, frames, hook, play, wrong } = open(Promise.resolve({ ok: true, save: { data: later((s) => {
+    s.won.fill(2)
+    s.won[3] = 0
+  }), revision: 0 } }))
+  await settle()
+  for (const stop of [1, 3, 11, 12, 16, 17, 22]) {
+    hook().start(stop)
+    play(stop === 1 || stop === 3 ? 99 : 4)
+    frames(6)
+    if (stop === 1 || stop === 3) {
+      assert.ok(page.one(".match-card"), `stop ${stop}`)
+      assert.equal(page.all(".primary").length, 1)
+    }
+  }
+  assert.equal(of("round.begin").length, 7)
+  assert.deepEqual(wrong, [])
+})
+
+test("the menu, and every page from the title and back", async () => {
+  const { page, settle, of } = open()
+  await settle()
+  for (const id of ["map", "feathers", "looks"]) {
+    page.one(`.tile.${id}`)?.click()
+    assert.ok(page.one(".topbar"), id)
+    for (const cls of [".leaf", ".turn", ".tab"]) page.all(cls).at(-1)?.click()
+    page.one(".close-x")?.click()
+    assert.ok(page.one(".play"))
+  }
+  page.one(".play")?.click()
+  page.one(".menu-btn")?.click()
+  page.all("button").find((b) => b.textContent === "Start again")?.click()
+  assert.equal(of("round.begin").length, 2)
+  assert.equal(page.all("button").filter((b) => b.textContent === "Start again").length, 0)
+})

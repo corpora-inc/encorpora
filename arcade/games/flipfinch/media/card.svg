@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360" role="img" aria-labelledby="title">
+  <title id="title">Flipfinch</title>
+  <rect width="640" height="360" fill="#26303a"/>
+  <g fill="#3d4a57">
+    <circle cx="200" cy="110" r="44"/><circle cx="320" cy="110" r="44"/><circle cx="440" cy="110" r="44"/>
+    <circle cx="200" cy="250" r="44"/><circle cx="440" cy="250" r="44"/>
+  </g>
+  <circle cx="320" cy="250" r="50" fill="#f2efe6"/>
+</svg>
