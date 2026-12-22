@@ -6,12 +6,12 @@ import { type Career, simulate } from "../../../parts/career/index.ts"
 import { eased, FRIENDS, friendById, matchSetup } from "./core/friends.ts"
 import { THINGS, thingsFor } from "./core/garden.ts"
 import type { Game } from "./core/game.ts"
-import { dailyHill, daisiesFor, dealt, type Hill, hillAt, LANTERNS, PER_WORLD, walkSetup, WORLDS } from "./core/hills.ts"
+import { dailyHill, daisiesFor, dealt, gentler, type Hill, hillAt, LANTERNS, PER_WORLD, walkSetup, WORLDS } from "./core/hills.ts"
 import { FOLK, SETS, sizeOf } from "./core/pictures.ts"
 import { CHILDREN, playAlone, playMatch } from "./core/players.ts"
 import { TIER_NAMES, tierOf } from "./core/village.ts"
 import { Seam } from "./game/seam.ts"
-import { bookCount, friendOpen, goldAt, type Next, nextHill, nextPlay, opened, type SaveData, today } from "./save.ts"
+import { bookCount, findsItLong, friendOpen, goldAt, type Next, nextHill, nextPlay, opened, type SaveData, today } from "./save.ts"
 import { haveKeys } from "./wardrobe.ts"
 
 /** Seconds a turn takes a child: two doors, and a look at what is behind them. */
@@ -36,8 +36,8 @@ function had(s: SaveData) {
     look: [...haveKeys(s, new Set())],
     thing: THINGS.slice(0, thingsFor(s.flowers)) as readonly string[],
     book: SETS.filter((x) => bookCount(s, x.id) === sizeOf(x)).map((x) => x.name),
-    // From an upstairs on: each is another sort of house to see.
-    house: FOLK.flatMap((f, i) => TIER_NAMES.slice(3, tierOf(s.village[i] ?? 0)).map((t) => `${f}: ${t}`)),
+    // From the garden on: what grows there, and all after it, is each family's own. A child is told as it comes.
+    house: FOLK.flatMap((f, i) => TIER_NAMES.slice(2, tierOf(s.village[i] ?? 0)).map((t) => `${f}: ${t}`)),
     golden: WORLDS.flatMap((w, i) => [false, true].filter((moon) => s.gold.slice(goldAt(i * PER_WORLD, moon), goldAt(i * PER_WORLD, moon) + PER_WORLD).every(Boolean)).map((moon) => `${w.name}${moon ? " by moonlight" : ""}`)),
     hills: s.day.filter(Boolean).length + s.moon.filter(Boolean).length,
   }
@@ -92,7 +92,7 @@ export async function career(options: { visits?: number; child?: keyof typeof CH
       return turns * TURN_S
     }
     const hill = hillAt(n.index, n.moon) as Hill
-    const g = playAlone(dealt(hill.setup, seed), who, seed)
+    const g = playAlone(dealt(findsItLong(s(), n.index, n.moon) ? gentler(hill.setup) : hill.setup, seed), who, seed)
     settle(g, hill.index % FOLK.length)
     seam.finishHill(hill, daisiesFor(hill.setup, g.slips), g.slips)
     return g.turns * TURN_S

@@ -452,6 +452,15 @@ body {
     transform: scale(1.04, 0.95);
   }
 }
+.gold-why {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.gold-why canvas {
+  margin: -10px 0;
+}
 .friend-keeps {
   display: flex;
   justify-content: center;

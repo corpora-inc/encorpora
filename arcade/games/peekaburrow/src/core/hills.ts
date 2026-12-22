@@ -174,6 +174,10 @@ export const hillAt = (index: number, moon: boolean) => (moon ? MOON_HILLS : HIL
 /** A hill is dealt anew each time it is played; its pictures and doings stay its own. */
 export const dealt = (setup: Setup, seed: number): Setup => ({ ...setup, seed })
 
+const fewer = (cells: number) => (cells >= 32 ? 24 : cells >= 26 ? 20 : cells >= 20 ? 16 : cells)
+/** The same hill with fewer doors and less alike behind them, for a child finding hills long. */
+export const gentler = (setup: Setup): Setup => (setup.group === 2 && setup.cells >= 20 ? { ...setup, cells: fewer(setup.cells), near: Math.max(0, setup.near - 1) as Near } : setup)
+
 export const PETALS = 9
 /** Slips allowed for three daisies and for two. Finishing is always worth one. */
 export function allowance(setup: Setup): { three: number; two: number } {

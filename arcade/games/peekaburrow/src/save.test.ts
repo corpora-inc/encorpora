@@ -4,7 +4,7 @@ import { test } from "node:test"
 import { Game } from "./core/game.ts"
 import { HILLS } from "./core/hills.ts"
 import { SETS, sizeOf } from "./core/pictures.ts"
-import { addToBook, bookCount, bookHas, bookTotal, emptySave, friendOpen, hillOpen, KEPT, keepGame, keptGame, mergeSaves, nextHill, nextPlay, totalGold, readSave, recordDaily, type SaveData, totalDaisies } from "./save.ts"
+import { addToBook, bookCount, bookHas, bookTotal, emptySave, friendOpen, hillOpen, KEPT, keepGame, keptGame, mergeSaves, findsItLong, nextHill, nextPlay, totalGold, readSave, recordDaily, type SaveData, totalDaisies } from "./save.ts"
 
 test("a save read back is the save; anything damaged is dropped, never thrown on", () => {
   const s = emptySave()
@@ -147,4 +147,14 @@ test("Play leads on: mostly hills, and friends, today's hill and the walk among 
   s.friends["dabble"] = { w: 1, l: 0, y: 1, run: 0 }
   s.plays = 1
   assert.deepEqual(nextPlay(s), { mode: "friend", who: "velvet", yard: "small" }, "the friend just met")
+})
+
+test("three hills in a row with one daisy, and the next is dealt smaller; it comes back as it was dealt", () => {
+  const s = emptySave()
+  s.day.fill(1, 0, 40)
+  s.day[37] = 2
+  assert.ok(findsItLong(s, 30, false) && !findsItLong(s, 39, false) && !findsItLong(s, 2, false) && !findsItLong(s, 30, true))
+  const ref = { mode: "hill", index: 46, moon: false, seed: 3, gentle: true } as const
+  keepGame(s, { ref, game: new Game((HILLS[3] as (typeof HILLS)[number]).setup).toData(), mind: null })
+  assert.deepEqual(readSave(JSON.parse(JSON.stringify(s))).kept[0]?.ref, ref)
 })

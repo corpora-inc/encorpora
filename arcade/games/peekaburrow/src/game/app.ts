@@ -22,12 +22,12 @@ import { type Errand, errandText } from "../core/errands.ts"
 import { eased, FRIENDS, type Friend, folkIndex, friendById, matchSetup, YARDS, type YardId } from "../core/friends.ts"
 import { type Doing, flowersToThing, gardenOf, isLoved, loves, outToday, thingName, whereIs } from "../core/garden.ts"
 import { Game, type Setup, type Stir, type Turned } from "../core/game.ts"
-import { dailyHill, daisiesFor, dealt, type Hill, hillAt, LANTERNS, type Look, PER_WORLD, petalsLeft, walkSetup, WORLDS } from "../core/hills.ts"
+import { dailyHill, daisiesFor, dealt, gentler, type Hill, hillAt, LANTERNS, type Look, PER_WORLD, petalsLeft, walkSetup, WORLDS } from "../core/hills.ts"
 import { Mind } from "../core/mind.ts"
 import { CHILDREN } from "../core/players.ts"
 import { type Folk, FOLK, type Pic, SETS, setOf, sizeOf } from "../core/pictures.ts"
 import { aboutFolk, familyName, nextTier, TIER_NAMES, tierOf } from "../core/village.ts"
-import { bookCount, bookFound, bookHas, bookTotal, familiesIn, friendOpen, goldAt, hillOpen, moonOpen, type Next, nextHill, nextPlay, opened, OPENS, keptGame, newestGame, type Ref, type Resume, sameGame, today, totalDaisies } from "../save.ts"
+import { bookCount, bookFound, bookHas, bookTotal, familiesIn, findsItLong, friendOpen, goldAt, hillOpen, moonOpen, type Next, nextHill, nextPlay, opened, OPENS, keptGame, newestGame, type Ref, type Resume, sameGame, today, totalDaisies } from "../save.ts"
 import { type Item, progressOf, type Shelf } from "../wardrobe.ts"
 import { Fx, type Welcome } from "./fx.ts"
 import { cellCenter, layoutFor, titleLayout } from "./layout.ts"
@@ -256,7 +256,7 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
     if (ref.mode === "hill") {
       const hill = hillAt(ref.index, ref.moon)
       if (!hill) return null
-      return { setup: dealt(hill.setup, ref.seed), current: { ref, name: hill.name, look: (WORLDS[hill.world] as (typeof WORLDS)[number]).look, host: helpNext(ref.seed), hill, friend: null } }
+      return { setup: dealt(ref.gentle ? gentler(hill.setup) : hill.setup, ref.seed), current: { ref, name: hill.name, look: (WORLDS[hill.world] as (typeof WORLDS)[number]).look, host: helpNext(ref.seed), hill, friend: null } }
     }
     if (ref.mode === "walk") {
       const setup = walkSetup(ref.seed, ref.stage, ref.lanterns)
@@ -355,7 +355,7 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
     else if (n.mode === "daily") startDaily()
     else startWalk()
   }
-  const startHill = (index: number, moon: boolean) => goOn({ mode: "hill", index, moon, seed: freshSeed() })
+  const startHill = (index: number, moon: boolean) => goOn({ mode: "hill", index, moon, seed: freshSeed(), ...(findsItLong(seam.save, index, moon) ? { gentle: true as const } : {}) })
   const startWalk = () => goOn({ ...WALK, seed: freshSeed(), was: seam.save.walk.best })
   const startDaily = () => goOn({ mode: "daily", date: today() })
   const startMatch = (who: string, yard: YardId) => {
@@ -788,7 +788,12 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
       if (fresh && k.gold) waits.after(0.95, () => sound.gold(), "gold")
       if (k.gold) {
         if (fresh) saidOnCard = lines.gold()
-        main.push(cardSaid(saidOnCard))
+        // Why they are golden: he was never woken.
+        main.push(h("div", { class: "gold-why" }, icon(54, (g, s) => {
+          g.translate(s / 2, s * 0.56)
+          g.scale(s * 0.46, s * 0.46)
+          drawNod(g, "asleep")
+        }), cardSaid(saidOnCard)))
       }
     } else if (k.kind === "match") {
       const f = c.friend as Friend

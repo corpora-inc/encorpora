@@ -17,6 +17,9 @@ the three daisies in the bar; a hill is never lost, and finishing keeps at least
 one daisy. The allowance for each grows with the hill and is tighter by
 moonlight (`allowance` in `src/core/hills.ts`).
 
+A child who has won one daisy on each of the last three hills is dealt the next with
+fewer doors, less alike (`gentler` in `src/core/hills.ts`): nobody says so.
+
 **Coming back** is as fair as starting. A hill left for another day, or for
 another game, is come back to with every door as it was, and nothing looked
 behind before counts against anyone: a friend has forgotten too. On another day
@@ -101,17 +104,17 @@ differ in a feature, never in color alone.
 
 What is new, and when, for a middling eight-year-old who only ever presses Play, ten
 minutes a visit (`src/career.ts`, at 3.2 seconds a turn). Hills and daisies are not
-counted as news. `src/career.test.ts` fails if a young or a middling child has a visit
+counted as news; `house` counts a family's garden and all that is built after it. `src/career.test.ts` fails if a young or a middling child has a visit
 with nothing new in the first ten, or eight in a row before the fiftieth.
 
 | Session | way | world | friend | beaten | look | thing | book | house | golden | hills | New since |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | 3 | 2 | 2 | 2 | 10 | 2 | 0 | 0 | 0 | 10 | 18 |
-| 5 | 3 | 4 | 6 | 6 | 14 | 6 | 2 | 1 | 0 | 30 | 21 |
-| 10 | 4 | 7 | 6 | 11 | 15 | 9 | 8 | 5 | 0 | 52 | 23 |
-| 20 | 4 | 12 | 6 | 19 | 17 | 15 | 9 | 15 | 0 | 94 | 32 |
-| 50 | 4 | 16 | 6 | 21 | 20 | 33 | 11 | 46 | 0 | 128 | 60 |
-| 100 | 4 | 16 | 6 | 21 | 21 | 48 | 11 | 73 | 5 | 128 | 48 |
+| 5 | 3 | 4 | 6 | 6 | 14 | 6 | 2 | 7 | 0 | 30 | 27 |
+| 10 | 4 | 7 | 6 | 11 | 15 | 9 | 8 | 16 | 0 | 52 | 28 |
+| 20 | 4 | 12 | 6 | 19 | 17 | 15 | 9 | 32 | 0 | 94 | 38 |
+| 50 | 4 | 16 | 6 | 21 | 20 | 33 | 11 | 66 | 0 | 128 | 63 |
+| 100 | 4 | 16 | 6 | 21 | 21 | 48 | 11 | 93 | 5 | 128 | 48 |
 
 The longest wait for something new: 5 sessions.
 

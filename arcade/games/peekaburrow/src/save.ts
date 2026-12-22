@@ -14,7 +14,7 @@ import { FOLK, type SetId, SETS, sizeOf } from "./core/pictures.ts"
 
 /** What is being played, enough to deal it again. */
 export type Ref =
-  | { mode: "hill"; index: number; moon: boolean; seed: number }
+  | { mode: "hill"; index: number; moon: boolean; seed: number; /** Dealt with fewer doors (`gentler`). */ gentle?: true }
   | { mode: "walk"; seed: number; stage: number; pairs: number; lanterns: number; /** The best before this walk set out. */ was: number }
   | { mode: "daily"; date: string }
   | { mode: "friend"; who: string; yard: YardId; seed: number; first: 0 | 1 }
@@ -36,7 +36,7 @@ function readRef(v: unknown): Ref | null {
   if (r["mode"] === "hill") {
     const index = r["index"]
     if (typeof index !== "number" || !Number.isInteger(index) || index < 0 || index >= HILLS.length) return null
-    return { mode: "hill", index, moon: r["moon"] === true, seed }
+    return { mode: "hill", index, moon: r["moon"] === true, seed, ...(r["gentle"] === true ? { gentle: true as const } : {}) }
   }
   if (r["mode"] === "walk") return { mode: "walk", seed, stage: readInt(r["stage"], 9999), pairs: readInt(r["pairs"], 1e6), lanterns: Math.max(1, readInt(r["lanterns"], LANTERNS)), was: readInt(r["was"], 1e6) }
   if (r["mode"] === "daily") {
@@ -184,6 +184,12 @@ export function nextPlay(s: SaveData, day = today()): Next {
     if (opened(s, "walk") && s.plays % 8 === 7) return { mode: "walk" }
   }
   return { mode: "hill", ...nextHill(s) }
+}
+
+/** Whether the three hills before this one were each won with a single daisy: then this one is dealt smaller. Nobody says so. */
+export function findsItLong(s: SaveData, index: number, moon: boolean): boolean {
+  const before = (moon ? s.moon : s.day).slice(Math.max(0, index - 3), index)
+  return before.length === 3 && before.every((n) => n === 1)
 }
 
 /** Hills done to open friends, today's hill, and the lantern walk. */

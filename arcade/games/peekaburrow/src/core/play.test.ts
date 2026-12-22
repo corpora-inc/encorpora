@@ -5,7 +5,7 @@ import { test } from "node:test"
 
 import { errandText, firstErrands, nextErrand, progress } from "./errands.ts"
 import { eased, FRIENDS, matchSetup, type YardId } from "./friends.ts"
-import { allowance, daisiesFor, dailyHill, dealt, HILLS, LANTERNS, MOON_HILLS, petalsLeft, walkSetup, WORLDS } from "./hills.ts"
+import { allowance, daisiesFor, dailyHill, dealt, gentler, HILLS, LANTERNS, MOON_HILLS, petalsLeft, walkSetup, WORLDS } from "./hills.ts"
 import { Game } from "./game.ts"
 import { best, value } from "./mind.ts"
 import { CHILDREN, type Child, playAlone, playMatch } from "./players.ts"
@@ -174,5 +174,12 @@ test("a hill named for a thing has that thing on it", () => {
   for (const h of [...HILLS, ...MOON_HILLS]) {
     if (h.setup.star === undefined) continue
     for (let seed = 1; seed < 12; seed++) assert.ok(new Game(dealt(h.setup, seed)).pics.some((p) => p.i === h.setup.star), h.name)
+  }
+})
+
+test("for a young child who finds hills long, every hill fits a sitting", () => {
+  for (const h of [...HILLS, ...MOON_HILLS]) {
+    const turns = Array.from({ length: 41 }, (_, i) => playAlone(dealt(gentler(h.setup), i * 91 + 7), CHILDREN.young, i).turns).sort((a, b) => a - b)[20] as number
+    assert.ok(turns <= 50, `${h.name}: ${turns} turns`)
   }
 })
