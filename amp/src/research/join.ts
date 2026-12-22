@@ -14,7 +14,7 @@ import type { FamilyRepository } from "../family/repository.js";
 import { bindAdClickToStudyJoin } from "../advertising/click-evidence.js";
 import { failureShape } from "../server/failure-shape.js";
 import { JoinError } from "./join-error.js";
-import { endDataUse } from "./data-use.js";
+import { barDataUse } from "./data-use.js";
 import { endConsent, enrollParticipant, ownLearners } from "./participants.js";
 import {
   JOIN_STUDY,
@@ -190,7 +190,7 @@ export async function stopSharingUnder18(
   if (birthYear <= year - 19) return false;
   // The standing use rests on the account holder being an adult too, by the
   // terms or by their yes (docs/data-use.md).
-  await endDataUse(families, accountId);
+  await barDataUse(families, accountId);
   const sharing = await families.pool.query(
     "SELECT 1 FROM amp_research_consents WHERE account_id=$1 AND study=$2 AND withdrawn_at IS NULL",
     [accountId, JOIN_STUDY],

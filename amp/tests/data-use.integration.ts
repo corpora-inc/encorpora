@@ -1,12 +1,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
+import { readFile } from "node:fs/promises";
 import { strFromU8, unzipSync } from "fflate";
 import { Pool } from "pg";
 import { migrate } from "../scripts/migrate.js";
 import { assertTestDatabaseTarget } from "../scripts/test-database-preflight.js";
 import { FamilyRepository } from "../src/family/repository.js";
 import { DATA_USE_STUDY, dataUse } from "../src/policy/data-use.js";
+import { changeOwnStart, startAdultPractice } from "../src/account/adult.js";
+import { enrollParticipant } from "../src/research/participants.js";
 import {
   dataUseState,
   RESEARCH_NOTICES,
@@ -27,7 +30,7 @@ import { studyId, studyIdKeyFrom } from "../src/research/study-id.js";
    who is in a standing-study extract, and from when. */
 
 const HOUR = 3_600_000;
-const EFFECTIVE = Date.parse("2026-12-22T00:00:00-05:00");
+const EFFECTIVE = Date.parse(`${dataUse.effective}T00:00:00-05:00`);
 const BEFORE = new Date(EFFECTIVE - 30 * 24 * HOUR);
 const AFTER = new Date(EFFECTIVE + HOUR);
 const thisYear = new Date().getUTCFullYear();
@@ -37,6 +40,13 @@ const YES = { on: true, version: dataUse.version };
 const NO = { on: false };
 const NOTICE = "fixture-states-research";
 const key = studyIdKeyFrom({ AMP_RESEARCH_ID_KEY: "fixture-key-".repeat(4) });
+
+/** Four characters of a workbook code. */
+const codePart = () =>
+  Array.from(
+    { length: 4 },
+    () => "ABCDEFGHJKMNPQRSTVWXYZ"[Math.floor(Math.random() * 22)],
+  ).join("");
 
 async function fixture(t: test.TestContext) {
   const url = process.env.AMP_TEST_DATABASE_URL!;
@@ -100,6 +110,67 @@ async function fixture(t: test.TestContext) {
       "INSERT INTO amp_parent_consents(account_id,policy_version,verification_method,evidence_reference) VALUES($1,$2,'manual','fixture')",
       [owner, version],
     );
+  /** Records of every kind before, at and after the first one an extract may
+   * hold for this learner, each told apart by its value. */
+  const seedAround = async (id: string, study: string = DATA_USE_STUDY) => {
+    const floor = `(SELECT COALESCE(records_from,enrolled_at) FROM amp_research_participants WHERE study='${study}' AND learner_id=$1)`;
+    const day = `(${floor} AT TIME ZONE amp_learner_zone($1))::date`;
+    for (const [i, when, days] of [
+      [1, "before", -2],
+      [2, "at", 0],
+      [3, "after", 2],
+    ] as const) {
+      const problemId = randomUUID();
+      const at = `${floor}+interval '${days} days'`;
+      await pool.query(
+        `INSERT INTO amp_instances(id,learner_id,content,created_at) VALUES($2,$1,$3,${at})`,
+        [
+          id,
+          problemId,
+          { public: { id: problemId, skillId: "x", templateId: when } },
+        ],
+      );
+      await pool.query(
+        `INSERT INTO amp_attempts(id,learner_id,problem_id,request_id,outcome,created_at) VALUES($2,$1,$3,$4,$5::jsonb||jsonb_build_object('createdAt',${at}),${at})`,
+        [
+          id,
+          randomUUID(),
+          problemId,
+          randomUUID(),
+          { correct: true, skillId: "x", templateId: when },
+        ],
+      );
+      await pool.query(
+        `INSERT INTO amp_workbooks(id,learner_id,workbook_date,number,minutes,paper,spec,code,created_at)
+         VALUES($2,$1,${day}+(${days}),${i},30,'letter','{"version":2,"sections":[]}',$3,${at})`,
+        [id, randomUUID(), `${codePart()}-${codePart()}`],
+      );
+      await pool.query(
+        `INSERT INTO amp_adult_checkins(learner_id,"at",role,kind) VALUES($1,${at},'parent','${["view", "assign", "score"][i - 1]}')`,
+        [id],
+      );
+      await pool.query(
+        `INSERT INTO amp_active_days(learner_id,day,surface,active_ms) VALUES($1,${day}+(${days}),'practice',${i}11000)`,
+        [id],
+      );
+      await pool.query(
+        `INSERT INTO amp_help_days(learner_id,day,kind,opened) VALUES($1,${day}+(${days}),'hint',${i})`,
+        [id],
+      );
+      // The last is the day before the last problem: the level it shows.
+      await pool.query(
+        `INSERT INTO amp_level_days(learner_id,day,frontier,policy_version) VALUES($1,${day}+(${Math.min(days, 1)}),$2,'fixture')`,
+        [
+          id,
+          {
+            expected: 3,
+            overall: { level: i + 0.25, sd: 0.4, answered: 40 },
+            strands: {},
+          },
+        ],
+      );
+    }
+  };
   /** Problems served per participant of an extract, by study ID. */
   const extract = async (
     study: string = DATA_USE_STUDY,
@@ -116,12 +187,19 @@ async function fixture(t: test.TestContext) {
       const parts: Uint8Array[] = [];
       for await (const chunk of chunks) parts.push(chunk);
       const files = unzipSync(Buffer.concat(parts));
-      const ids = (name: string) =>
-        strFromU8(files[name]!)
+      const rowsOf = (name: string) => {
+        const [header, ...lines] = strFromU8(files[name]!)
           .trimEnd()
-          .split("\r\n")
-          .slice(1)
-          .map((line) => line.split(",")[0]!);
+          .split("\r\n");
+        return lines.map(
+          (line) =>
+            Object.fromEntries(
+              line.split(",").map((cell, i) => [header!.split(",")[i], cell]),
+            ) as Record<string, string>,
+        );
+      };
+      const ids = (name: string) =>
+        rowsOf(name).map((row) => row.study_learner_id!);
       const answers = ids("answers.csv");
       const served = new Map(
         ids("participants.csv").map((id) => [
@@ -129,15 +207,71 @@ async function fixture(t: test.TestContext) {
           answers.filter((other) => other === id).length,
         ]),
       );
-      return (learnerId: string) =>
-        served.get(studyId(key, study, "learner", learnerId)) ?? null;
+      const idOf = (learnerId: string) =>
+        studyId(key, study, "learner", learnerId);
+      return Object.assign(
+        (learnerId: string) => {
+          const id = idOf(learnerId);
+          // Whoever is not a participant is in no file at all.
+          if (!served.has(id))
+            for (const [name, data] of Object.entries(files))
+              assert.ok(!strFromU8(data).includes(id), `${name} holds them`);
+          return served.get(id) ?? null;
+        },
+        {
+          /** What each file holds of one learner's `seedAround` records. */
+          held: (learnerId: string) => {
+            const mine = (name: string) =>
+              rowsOf(name).filter(
+                (row) => row.study_learner_id === idOf(learnerId),
+              );
+            const total = (column: string) =>
+              mine("weekly_activity.csv").reduce(
+                (sum, row) => sum + Number(row[column]),
+                0,
+              );
+            return {
+              answers: mine("answers.csv")
+                .filter((row) => row.template_id !== "x")
+                .map((row) => [row.template_id, row.learner_level]),
+              workbooks: mine("workbooks.csv").map((row) => row.number),
+              checkins: mine("adult_checkins.csv").map((row) => row.kind),
+              answered: total("answers"),
+              seconds: total("active_seconds"),
+              hints: total("hints_opened"),
+            };
+          },
+        },
+      );
     } finally {
       client.release();
     }
   };
   const families = new FamilyRepository(pool, false);
-  return { pool, families, account, learner, problem, consent, extract };
+  return {
+    pool,
+    families,
+    account,
+    learner,
+    problem,
+    consent,
+    extract,
+    seedAround,
+  };
 }
+/** From the floor on in every file. A day's time and help start the first
+ * whole day after it, and a level only from such a day. */
+const FROM_FLOOR = {
+  answers: [
+    ["at", ""],
+    ["after", "3.25"],
+  ],
+  workbooks: ["2", "3"],
+  checkins: ["assign", "score"],
+  answered: 2,
+  seconds: 311,
+  hints: 3,
+};
 const run = (
   name: string,
   body: (f: Awaited<ReturnType<typeof fixture>>) => Promise<void>,
@@ -236,8 +370,20 @@ run(
       ask: false,
       childrenWait: false,
     });
+    await f.seedAround(trial);
+    assert.deepEqual((await f.extract()).held(trial), FROM_FLOOR);
     await setDataUse(f.families, owner, NO);
     assert.equal((await f.extract())(teen), null);
+    // On again: still from the day it opened, for a learner here already and
+    // for one who arrives later.
+    await setDataUse(f.families, owner, YES);
+    assert.deepEqual((await f.extract()).held(trial), FROM_FLOOR);
+    const late = await f.learner(`trial:${randomUUID()}`, BEFORE, TEEN);
+    await f.pool.query("UPDATE amp_learners SET account_id=$1 WHERE id=$2", [
+      owner,
+      late,
+    ]);
+    assert.equal((await f.extract())(late), 0);
     // The date itself.
     for (const [at, granted] of [
       [EFFECTIVE - 1, 0],
@@ -386,32 +532,27 @@ run(
       moved,
     ]);
     assert.equal((await f.extract())(moved), 0);
-    const classId = randomUUID();
-    const client = await f.pool.connect();
-    try {
-      // The approval alone, without the tutor's family around it.
-      await client.query("SET session_replication_role=replica");
-      await client.query(
-        `INSERT INTO amp_family_approvals(id,family_account_id,class_id,lookup_hash,secret_hash,expires_at,account_id,approved_at,person_id)
-       VALUES($1,'amp|tutor',$2,$3,'x',now(),$4,now(),$5)`,
-        [randomUUID(), classId, randomUUID(), parent, person],
-      );
-      await client.query("SET session_replication_role=DEFAULT");
-    } finally {
-      client.release();
-    }
+    // The tutor's class, its approval and its roster are deleted: the day
+    // the student joined this account outlives them.
+    await f.pool.query("DELETE FROM amp_org_roles WHERE person_id=$1", [
+      person,
+    ]);
+    await f.pool.query("DELETE FROM amp_people WHERE id=$1", [person]);
     await setDataUse(f.families, parent, NO);
     await setDataUse(f.families, parent, YES);
     assert.equal((await f.extract())(moved), 0);
-    await f.problem(moved, new Date(Date.now() + HOUR));
-    assert.equal((await f.extract())(moved), 1);
+    await f.seedAround(moved);
+    assert.deepEqual((await f.extract()).held(moved), FROM_FLOOR);
   },
 );
 
 run("the pilot and the standing use never change each other", async (f) => {
   const owner = await f.account(AFTER);
   const teen = await f.learner(owner, BEFORE, TEEN);
-  await f.problem(teen, new Date(Date.now() + 48 * HOUR));
+  await f.problem(
+    teen,
+    new Date(Math.max(Date.now(), AFTER.getTime()) + 48 * HOUR),
+  );
   const join = () =>
     joinStudy(f.families, owner, {
       application: {
@@ -433,8 +574,122 @@ run("the pilot and the standing use never change each other", async (f) => {
   await setDataUse(f.families, owner, YES);
   await stopSharing(f.families, owner);
   assert.equal((await f.extract("rr3"))(teen), null);
-  assert.equal((await f.extract())(teen), 2);
-  // A holder who may be under 18 is not the adult either rests on.
-  await stopSharingUnder18(f.families, owner, thisYear - 15);
-  assert.equal((await f.extract())(teen), null);
+  assert.equal((await f.extract())(teen), 1, "still from the day it opened");
+});
+
+run("the pilot's extract on the same records is as it was", async (f) => {
+  const owner = await f.account(BEFORE);
+  const teen = await f.learner(owner, BEFORE, TEEN);
+  await enrollParticipant(f.pool, { study: "rr3", learnerId: teen });
+  await f.seedAround(teen, "rr3");
+  assert.deepEqual((await f.extract("rr3")).held(teen), {
+    ...FROM_FLOOR,
+    // The pilot's level is the latest before the problem's day.
+    answers: [
+      ["at", "1.25"],
+      ["after", "3.25"],
+    ],
+  });
+});
+
+for (const [name, opened, age] of [
+  ["an older account", BEFORE, 15],
+  ["an account under the terms", AFTER, 15],
+  ["an older account, under 13", BEFORE, 11],
+] as const)
+  run(`${name}: its holder's own age stops it for good`, async (f) => {
+    const owner = await f.account(opened);
+    const own = await f.learner(owner, opened, null, { adult: true });
+    if (opened === BEFORE) await setDataUse(f.families, owner, YES);
+    assert.equal((await f.extract())(own), 1);
+    const birthYear = thisYear - age;
+    const change = changeOwnStart(f.families, owner, { birthYear });
+    if (age < 13) await assert.rejects(change);
+    else await change;
+    const barred = async () => {
+      assert.equal((await f.extract())(own), null);
+      assert.equal(await dataUseState(f.pool, owner), null, "no ask or switch");
+      await assert.rejects(
+        setDataUse(f.families, owner, YES),
+        (e: unknown) => e instanceof JoinError && e.statusCode === 403,
+      );
+    };
+    await barred();
+    // Kept once, with no age, and no later year undoes it.
+    await stopSharingUnder18(f.families, owner, birthYear);
+    await stopSharingUnder18(f.families, owner, thisYear - 40);
+    await barred();
+    const { rows } = await f.pool.query(
+      "SELECT to_jsonb(c)::text AS row FROM amp_research_consents c WHERE account_id=$1 AND basis='barred'",
+      [owner],
+    );
+    assert.equal(rows.length, 1);
+    assert.ok(!rows[0].row.includes(String(birthYear)));
+  });
+
+run(
+  "an older account's holder who gives a minor's year is never asked",
+  async (f) => {
+    const owner = await f.account(BEFORE);
+    await startAdultPractice(f.families, owner, {
+      birthYear: thisYear - 15,
+      timezone: "UTC",
+    });
+    assert.equal(await dataUseState(f.pool, owner), null);
+  },
+);
+
+run("the migration dates transfers made before it", async (f) => {
+  const parent = await f.account(BEFORE);
+  const approved = await f.learner(parent, BEFORE, TEEN);
+  const untraced = await f.learner(parent, BEFORE, TEEN);
+  const always = await f.learner(parent, BEFORE, TEEN);
+  const personId = randomUUID();
+  const client = await f.pool.connect();
+  try {
+    // The rows alone, without the tutor's class around them.
+    await client.query("SET session_replication_role=replica");
+    await client.query(
+      "INSERT INTO amp_people(id,tenant_id,given_name,handle,learner_id,timezone) VALUES($1,$1,'Fixture','fixture',$2,'UTC')",
+      [personId, approved],
+    );
+    await client.query(
+      `INSERT INTO amp_family_approvals(id,family_account_id,class_id,lookup_hash,secret_hash,expires_at,account_id,approved_at,person_id)
+       VALUES($1,'amp|tutor',$1,'x','x',now(),$2,$3,$4)`,
+      [randomUUID(), parent, new Date(BEFORE.getTime() + 24 * HOUR), personId],
+    );
+    await client.query("SET session_replication_role=DEFAULT");
+  } finally {
+    client.release();
+  }
+  // Its class is gone; the learner's label still says a school made it.
+  await f.pool.query(
+    "UPDATE amp_learners SET identity_scope='school:gone' WHERE id=$1",
+    [untraced],
+  );
+  const sql = await readFile(
+    new URL("../migrations/0197-data-use.sql", import.meta.url),
+    "utf8",
+  );
+  const backfill = sql.match(/UPDATE amp_learners l[^;]*;/)![0];
+  const before = Date.now() - 60_000;
+  await f.pool.query(backfill);
+  const since = async (id: string) =>
+    (
+      await f.pool.query<{ at: Date | null }>(
+        "SELECT account_since AS at FROM amp_learners WHERE id=$1",
+        [id],
+      )
+    ).rows[0]!.at;
+  assert.equal(
+    (await since(approved))?.getTime(),
+    BEFORE.getTime() + 24 * HOUR,
+  );
+  assert.ok((await since(untraced))!.getTime() > before);
+  assert.equal(await since(always), null);
+  await setDataUse(f.families, parent, YES);
+  const extract = await f.extract();
+  assert.equal(extract(approved), 0);
+  assert.equal(extract(untraced), 0);
+  assert.equal(extract(always), 1);
 });

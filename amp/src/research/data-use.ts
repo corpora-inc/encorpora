@@ -34,8 +34,14 @@ export type DataUseState = {
   childrenWait: boolean;
 };
 
-/** Null for an account this doesn't apply to: a school's, or one with no
- * learner of its own and nothing recorded. */
+/** SQL: the account's holder gave an age under 18, so it can't agree: both
+ * bases rest on an adult (docs/data-use.md). */
+export const barredSql = (account: string) =>
+  `EXISTS(SELECT 1 FROM amp_research_consents barred
+     WHERE barred.account_id=${account} AND barred.study='${DATA_USE_STUDY}' AND barred.basis='barred')`;
+
+/** Null for an account this doesn't apply to: a school's, one that can't
+ * agree, or one with no learner of its own and nothing recorded. */
 export async function dataUseState(
   db: Database,
   accountId: string,
@@ -44,12 +50,13 @@ export async function dataUseState(
   const row = (
     await db.query<{
       staff: boolean;
+      barred: boolean;
       learners: boolean;
       children_wait: boolean;
       basis: string | null;
       in_force: boolean | null;
     }>(
-      `SELECT ${schoolStaffOnlySql("$1")} AS staff,
+      `SELECT ${schoolStaffOnlySql("$1")} AS staff,${barredSql("$1")} AS barred,
          EXISTS(SELECT 1 FROM amp_learners l WHERE l.account_id=$1 AND l.deleted_at IS NULL AND NOT l.simulation) AS learners,
          EXISTS(SELECT 1 FROM amp_learners l WHERE l.account_id=$1 AND l.deleted_at IS NULL AND NOT l.simulation
              AND NOT l.adult AND NOT ${pastCoppaAgeSql("l.birth_year")})
@@ -63,7 +70,8 @@ export async function dataUseState(
       [accountId, DATA_USE_STUDY],
     )
   ).rows[0]!;
-  if (row.staff || (!row.learners && row.basis === null)) return null;
+  if (row.staff || row.barred || (!row.learners && row.basis === null))
+    return null;
   const on = row.in_force === true;
   return {
     on,
@@ -83,7 +91,8 @@ export const dataUseRequest = z.discriminatedUnion("on", [
 
 /** An adult's answer, from the ask or the switch, in one transaction under
  * the account's lock. A yes enrols the account's learners, earlier records
- * included (`covers_from`). A no ends what is in force, or, with nothing
+ * included (`covers_from`); on an account opened under the terms, from the
+ * day it opened, as the notice says. A no ends what is in force, or, with nothing
  * recorded, is kept so the ask isn't shown again. Repeating an answer changes
  * nothing. */
 export async function setDataUse(
@@ -98,9 +107,12 @@ export async function setDataUse(
     const before = await dataUseState(client, accountId);
     if (!before) throw new JoinError(403, "join_unavailable");
     if (input.on && !before.on) {
-      const consent = await client.query<{ id: string }>(
+      const consent = await client.query<{ id: string; covers_from: string }>(
         `INSERT INTO amp_research_consents(account_id,study,version,basis,covers_from)
-         VALUES($1,$2,$3,'choice','-infinity') RETURNING id`,
+         VALUES($1,$2,$3,'choice',COALESCE(
+           (SELECT max(t.covers_from) FROM amp_research_consents t
+             WHERE t.account_id=$1 AND t.study=$2 AND t.basis='terms'),'-infinity'))
+         RETURNING id,covers_from::text`,
         [accountId, DATA_USE_STUDY, dataUse.version],
       );
       // A learner added later is enrolled as they are added (0197's trigger).
@@ -109,7 +121,7 @@ export async function setDataUse(
           study: DATA_USE_STUDY,
           learnerId,
           consentRef: `research-consent:${consent.rows[0]!.id}`,
-          coversFrom: "-infinity",
+          coversFrom: consent.rows[0]!.covers_from,
         });
     } else if (!input.on && before.on)
       await endConsent(client, { study: DATA_USE_STUDY, accountId });
@@ -123,17 +135,19 @@ export async function setDataUse(
   });
 }
 
-/** Ends the standing use when it is in force; records nothing otherwise. */
-export async function endDataUse(
+/** The holder gave an age under 18: research use ends, and this account can't
+ * agree again. Only that is kept, never the age. */
+export async function barDataUse(
   families: FamilyRepository,
   accountId: string,
 ) {
-  const on = await families.pool.query(
-    "SELECT 1 FROM amp_research_consents WHERE account_id=$1 AND study=$2 AND withdrawn_at IS NULL",
-    [accountId, DATA_USE_STUDY],
-  );
-  if (!on.rowCount) return;
-  await families.transaction(accountId, (client) =>
-    endConsent(client, { study: DATA_USE_STUDY, accountId }),
-  );
+  if (!accountId.startsWith("amp|")) return;
+  await families.transaction(accountId, async (client) => {
+    await endConsent(client, { study: DATA_USE_STUDY, accountId });
+    await client.query(
+      `INSERT INTO amp_research_consents(account_id,study,version,basis,withdrawn_at)
+       SELECT $1,$2,$3,'barred',now() WHERE NOT ${barredSql("$1")}`,
+      [accountId, DATA_USE_STUDY, dataUse.version],
+    );
+  });
 }

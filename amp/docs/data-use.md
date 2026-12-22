@@ -11,20 +11,22 @@ A learner is in `--study amp` when all of these hold (`src/research/export.ts`, 
 1. **A family's or an adult's own account.** Never a student owned by a `school:` account, whose school's agreement applies ([34 CFR 99.31](https://www.ecfr.gov/current/title-34/subtitle-A/part-99/subpart-D/section-99.31)); never a school staff account (a staff role in a real school and no child of its own); never a practice profile, a demo student or a deleted learner.
 2. **Research use is on.** An adult can turn it off at any time in Account, Privacy. Off is also a parent's right to refuse further use ([16 CFR 312.6(a)(2)](https://www.ecfr.gov/current/title-16/chapter-I/subchapter-C/part-312/section-312.6)).
 3. **A basis.** One of:
-   - `terms`: the account opened on or after the effective date, under terms that say so. Records count from the moment it opened.
-   - `choice`: an adult said yes in AMP. Earlier records count too.
+   - `terms`: the account opened on or after the effective date, under terms that say so. Records count from the moment it opened, and still do after research use is turned off and on.
+   - `choice`: an adult on an account opened earlier said yes in AMP. Earlier records count too.
 
    An older account that has not said yes contributes nothing. Applying a changed policy to information collected under the earlier one, without consent, is an unfair practice (FTC Act section 5(a), [15 U.S.C. 45(a)](https://www.law.cornell.edu/uscode/text/15/45); In re Gateway Learning Corp., FTC File No. 042 3047, complaint paragraph 13 (2004); FTC, Protecting Consumer Privacy in an Era of Rapid Change (2012): affirmative express consent before using data in a materially different manner than claimed when it was collected).
-4. **A child who may be under 13:** only while verified parental consent is in force ([16 CFR 312.5(a)(1)](https://www.ecfr.gov/current/title-16/chapter-I/subchapter-C/part-312/section-312.5)), and only when the parent was told of this use: by the ask, to which an adult said yes, or by the direct notice they consented under ([16 CFR 312.4(c)(1)(iii)](https://www.ecfr.gov/current/title-16/chapter-I/subchapter-C/part-312/section-312.4)). `RESEARCH_NOTICES` (`src/research/data-use.ts`) lists the notice versions whose text states it. It is empty, so today only a yes includes such a child; the terms basis alone never does. Without verified consent the records are held under 16 CFR 312.5(c)(7) for internal operations, which section 312.2 limits: measuring and improving AMP inside Corpora is within them, a file leaving Corpora is not.
+4. **A child who may be under 13:** only while verified parental consent is in force ([16 CFR 312.5(a)(1)](https://www.ecfr.gov/current/title-16/chapter-I/subchapter-C/part-312/section-312.5)), and only when the parent was told of this use: by the ask, to which an adult said yes, or by the direct notice they consented under ([16 CFR 312.4(c)(1)(iii)](https://www.ecfr.gov/current/title-16/chapter-I/subchapter-C/part-312/section-312.4)). `RESEARCH_NOTICES` (`src/research/data-use.ts`) lists the notice versions whose text states it. It is empty, so today only a yes includes such a child; the terms basis alone never does. Without verified consent the records are held under 16 CFR 312.5(c)(7) to support AMP's internal operations. Section 312.2 defines those by purpose, measuring and improving how AMP works among them, and the records may not be used or disclosed "for any other purpose". A researcher's own study of how people learn is another purpose, so these children are in no research file. A service provider running AMP for Corpora, such as its host, supports internal operations and is not a research disclosure.
 5. **De-identified,** as [the export](research-export.md) does it: study IDs and instructional weeks; no names, emails, birth dates or account IDs. The notice commits that AMP does not try to identify anyone, and a researcher agrees in writing not to try ([the agreement](research-data-agreement.md)). Those are the three conditions of the FTC's 2012 report.
 
-A learner who came from a school's or another family's class starts at the day they joined this account: earlier records were made under the school's agreement.
+A learner who came from a school's or another family's class starts at the day they joined this account: earlier records were made under the school's agreement. That day is on the learner (`amp_learners.account_since`), so deleting the class doesn't lose it.
+
+The floor holds in every file. Time and help start the first whole day after it, and an answer's `learner_level` comes only from such a day, empty until there is one. A level is worked out from all of a learner's answers, so later levels still reflect earlier practice.
 
 ## Where it is kept
 
 Migration 0197 extends the pilot's tables:
 
-- `amp_research_consents`: `basis` (`terms`, `choice`, or `declined`, a no that is kept so the ask is not shown again) and `covers_from`, the earliest record covered.
+- `amp_research_consents`: `basis` (`terms`; `choice`; `declined`, a no that is kept so the ask is not shown again; or `barred`, below) and `covers_from`, the earliest record covered.
 - `amp_research_participants`: `records_from`, the first record of that learner an extract may hold. Null, as on every pilot row, means `enrolled_at`.
 
 A trigger on `amp_auth_users`, the one table every AMP account is a row of, records the `terms` basis as the account is created. The trigger of 0177 enrols each learner as they are added.
@@ -35,8 +37,8 @@ An account opened earlier sees one card, once, on the family's Today or the adul
 
 Account, Privacy, "Practice records and research" has the switch (`features/privacy/DataUsePanel.tsx`). Both send `POST /api/v1/research/data-use`. Turning it off withdraws the account's learners from `amp` and leaves the pilot and its free access alone; stopping the pilot leaves this alone.
 
-An account holder whose own birth year shows they may be under 18 is not the adult that either basis rests on, so giving that year ends the standing use as it ends the pilot's.
+An account holder whose own birth year shows they may be under 18 is not the adult that either basis rests on, so giving that year ends the standing use as it ends the pilot's, and for good: the account gets a `barred` row, with no age in it, and then has no ask and no switch, the server refuses a yes, and no extract holds anyone on it.
 
 ## Changing the words
 
-A change to any word is a new `version`. A new version or effective date also needs a migration that replaces `amp_research_grant_terms_basis()`, which holds both; `tests/data-use.test.ts` fails until they agree. A material change does not reach records already collected without a new yes. The effective date must not come before the site and the app both show the words.
+A change to any word is a new `version`. A new version or effective date also needs a migration that replaces `amp_research_grant_terms_basis()`, which holds both; `tests/data-use.test.ts` fails until they agree. A material change does not reach records already collected without a new yes. The effective date must not be earlier than the day both the notice on the site and the line on the sign-up screen are live: the trigger goes by when an account opened and can't tell which page it was made from.

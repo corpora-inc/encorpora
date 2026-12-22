@@ -28,7 +28,7 @@ import { pastCoppaAgeSql } from "../privacy/coppa-age.js";
 import { DATA_USE_STUDY } from "../policy/data-use.js";
 import { schoolStaffOnlySql } from "../schools/staff-account.js";
 import { recordedConsentActiveSql } from "../server/account-access.js";
-import { RESEARCH_NOTICES } from "./data-use.js";
+import { barredSql, RESEARCH_NOTICES } from "./data-use.js";
 import { studyIdMapper, type StudyIdKey } from "./study-id.js";
 
 export const EXTRACT_BATCH = 1000;
@@ -92,10 +92,11 @@ const STANDING_CONSENT = `
   JOIN amp_research_consents use ON use.account_id=l.account_id AND use.study=r.study AND use.withdrawn_at IS NULL`;
 /** A family's or an adult's own account only. A school's students
  * (`school:`) follow the school's agreement (34 CFR 99.31), and its staff
- * accounts are the school's. */
+ * accounts are the school's. Never one whose holder gave an age under 18:
+ * owning a practice of one's own doesn't make its owner an adult. */
 const STANDING_ACCOUNT = `
     AND r.account_id=l.account_id AND l.account_id LIKE 'amp|%' AND NOT l.simulation
-    AND NOT ${schoolStaffOnlySql("l.account_id")}`;
+    AND NOT ${schoolStaffOnlySql("l.account_id")} AND NOT ${barredSql("l.account_id")}`;
 /** A child who may be under 13: verified consent, and the parent told of the
  * research use, by the ask they said yes to or by the direct notice they
  * consented under, which must say how AMP intends to use the information
@@ -120,6 +121,9 @@ const helpKind = (name: string) =>
  * name, in the order the codebook gives. */
 const queriesOf = (
   PARTICIPANTS: string,
+  /** The standing study's level comes only from a whole day after the floor:
+   * an earlier one is a record from before it. The pilot's is unchanged. */
+  levelFloor: string,
 ): Record<Exclude<ExtractFileName, "skills.csv">, string> => ({
   "participants.csv": `${PARTICIPANTS}
     SELECT p.learner_id,p.account_id,${CURRENT_WEEK} AS current_week
@@ -160,7 +164,7 @@ const queriesOf = (
     LEFT JOIN amp_attempts a ON a.problem_id=i.id
     LEFT JOIN LATERAL (
       SELECT d.overall_level FROM amp_level_days d
-      WHERE d.learner_id=p.learner_id AND d.day<(i.created_at AT TIME ZONE p.zone)::date
+      WHERE d.learner_id=p.learner_id AND d.day<(i.created_at AT TIME ZONE p.zone)::date${levelFloor}
       ORDER BY d.day DESC LIMIT 1
     ) lvl ON true
     ORDER BY p.learner_id,i.created_at,i.id`,
@@ -323,7 +327,10 @@ export function researchExtract(options: {
         "SET LOCAL idle_in_transaction_session_timeout='10min'",
       );
       for (const [name, sql] of Object.entries(
-        queriesOf(participantsOf(study)),
+        queriesOf(
+          participantsOf(study),
+          study === DATA_USE_STUDY ? " AND d.day>p.enrolled_day" : "",
+        ),
       ) as [Exclude<ExtractFileName, "skills.csv">, string][]) {
         const header = headerOf(name);
         const entry = new Entry(zip, name);

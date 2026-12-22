@@ -12,10 +12,12 @@
 /** The standing study's code, as the export names it (`--study amp`). */
 export const DATA_USE_STUDY = "amp";
 
-/** The first day an account opens under these terms (Eastern time). */
-const effective = "2026-12-22";
+/** The first day an account opens under these terms (Eastern time). Never
+ * earlier than the day both the notice and the sign-up line are live: the
+ * server can't tell which page an account was made from. */
+const effective = "2026-12-24";
 
-/** "December 22, 2026". */
+/** "December 24, 2026". */
 export const effectiveLabel = new Intl.DateTimeFormat("en-US", {
   month: "long",
   day: "numeric",
