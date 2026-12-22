@@ -43,8 +43,8 @@ export class Turning {
     return stale
   }
 
-  /** Enter or Space. True if it was meant for the screen before. */
-  key(now: number): boolean {
-    return now - this.at < SETTLE
+  /** Enter or Space. True if it was meant for the screen before, or is only still held: one press does one thing. */
+  key(now: number, held = false): boolean {
+    return held || now - this.at < SETTLE
   }
 }

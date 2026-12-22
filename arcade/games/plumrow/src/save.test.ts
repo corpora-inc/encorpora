@@ -5,7 +5,7 @@ import { test } from "node:test"
 import { ANIMALS } from "./core/animals.ts"
 import { Match } from "./game/match.ts"
 import { PACK } from "./core/puzzles.ts"
-import { basketOpen, blossoms, dayBefore, emptySave, markSolved, mergeSaves, met, nextAnimal, nextPuzzle, readSave, recordDaily, twistOpen } from "./save.ts"
+import { basketOpen, blossoms, dayBefore, emptySave, markSolved, mergeSaves, met, nextAnimal, nextPuzzle, readSave, recordDaily, type SaveData, takeUp, twistOpen } from "./save.ts"
 import { findItem, GIFT_ORDER, ITEMS, SKUS } from "./wardrobe.ts"
 
 test("a save goes out and comes back the same, and is small", () => {
@@ -115,4 +115,26 @@ test("a game of Five in a row kept from before its trellis had five rows is play
   const now = new Match({ mode: "game", who: "nodkin", twist: "wide", seed: 3, side: 0, moves: [4] })
   assert.equal(now.pos.h, 5)
   assert.equal(readSave(JSON.parse(JSON.stringify({ resume: now.resume() }))).resume?.boards, 2)
+})
+
+test("everything a child has comes through a load, field by field", () => {
+  const kept = emptySave()
+  for (const [i, a] of ANIMALS.entries()) kept.animals[a.id] = { b: 1 + (i % 7), w: 3 + i, l: 2, s: 1, r: 1 + i }
+  for (const id of ["cones", "pull", "wild", "wide", "mix"] as const) {
+    kept.twists[id] = 7
+    kept.alone[id] = 3
+  }
+  kept.jars = kept.jars.map((_, i) => i + 1)
+  kept.solved = `101${kept.solved.slice(3)}`
+  Object.assign(kept, {
+    more: 4, daily: { date: "2026-12-20", streak: 3, days: 8 }, run: { at: 0, seed: 9, best: 5, runs: 2, lost: true }, lanterns: 2, games: 60, own: ["fruit-apple"], gifts: ["trellis:white"],
+    baskets: 3, since: 2, seen: 1, ladybirds: false, start: "them", fruit: "apple", trellis: "white", orchard: "frost",
+    resume: { mode: "game", who: "mumble", twist: "wide", seed: 3, side: 1, moves: [4], helped: true, revived: true, taken: true, ease: 4, boards: 2 },
+    held: { mode: "run", who: "nodkin", twist: "classic", seed: 9, side: 0, moves: [3, 3], helped: false, revived: false },
+  } satisfies Partial<SaveData>)
+  const fresh = emptySave()
+  for (const key of Object.keys(kept) as (keyof SaveData)[]) if (key !== "v") assert.notDeepEqual(kept[key], fresh[key], `the test sets ${key}`)
+  const read = readSave(JSON.parse(JSON.stringify(kept)))
+  assert.deepEqual(read, kept)
+  assert.deepEqual(takeUp(emptySave(), read), kept)
 })

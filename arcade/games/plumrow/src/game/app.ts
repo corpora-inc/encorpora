@@ -114,7 +114,7 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
     if (fell && event.detail > 0) fall(event)
   }, { capture: true })
   window.addEventListener("keydown", (event) => {
-    if ((event.key === "Enter" || event.key === " ") && turning.key(performance.now())) fall(event)
+    if ((event.key === "Enter" || event.key === " ") && turning.key(performance.now(), event.repeat)) fall(event)
   }, { capture: true })
 
   // ─── Size ──────────────────────────────────────────────────────────────────

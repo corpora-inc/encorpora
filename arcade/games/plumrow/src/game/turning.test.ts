@@ -26,6 +26,7 @@ test("nor does a key held or struck twice", () => {
   t.turned(1000)
   assert.equal(t.key(1200), true)
   assert.equal(t.key(1000 + SETTLE), false)
+  assert.equal(t.key(9000, true), true, "held through one card and the next, it presses nothing")
 })
 
 test("what is asked before the save has come waits for it: the last thing asked, once", () => {
