@@ -29,7 +29,7 @@
 //     jump-land, respawn, spring, boost, plank, checkpoint, latch, choose   sound(name, { weight, degree })
 //                        degree for checkpoint: which one it is, 0 to 3 and round again; else 0
 //   the engine, tyres and wind go on as they are, at a third of their level, into music.desk()?.effects;
-//   the engine's idle at 71.3 Hz (half the tonic) puts it in key
+//   the engine's idle at 75.5 Hz (half the tonic) puts it in key
 
 import { countryTrain, halfTime } from "../book/grooves.ts"
 import { dorian, lydian, mixolydian } from "../book/modes.ts"
@@ -42,7 +42,7 @@ export const SCORE = defineScore({
   id: "red-rock-reel",
   title: "Red Rock Reel",
   about: "A string band at speed. Pythagorean Mixolydian on a train beat, flat-top, banjo roll, fiddle, jaw harp and steel; open fifths, a mode for each world, and a string slid up to the fifth for every flip.",
-  tonic: 142.6,
+  tonic: 150.9,
   scale: tuned(mixolydian, PYTHAGOREAN),
   pure: false,
   meter: meter(4, 4, 4, 4),
@@ -65,9 +65,9 @@ export const SCORE = defineScore({
     // The dinner triangle's cousin: a bar of iron on a string.
     iron: struck({ rings: [[1, 1, 1.4], [2.74, 0.36, 0.6], [5.38, 0.22, 0.25], [8.9, 0.08, 0.1]], around: 860, beater: [4400, 2, 0.1], rough: 10, pair: 1.3, bright: 18, room: 0.35 }),
     brush: shaken({ at: 2900, q: 0.6, long: 0.055, seeds: 34, room: 0.06 }),
-    snare: skin({ tune: 213.9, head: "plain", t60: 0.13, drop: 1.5, edge: 0.7, slap: [2500, 14, 1.1], room: 0.12 }),
-    kick: skin({ tune: 71.3, head: "plain", t60: 0.3, drop: 7, edge: 0.06, slap: [1500, 4, 0.4] }),
-    wood: struck({ rings: [[1, 1, 0.09], [2.52, 0.45, 0.05], [4.3, 0.2, 0.03]], around: 427.8, fixed: 427.8, beater: [1700, 4, 0.35], room: 0.16 }),
+    snare: skin({ tune: 226.4, head: "plain", t60: 0.13, drop: 1.5, edge: 0.7, slap: [2500, 14, 1.1], room: 0.12 }),
+    kick: skin({ tune: 75.45, head: "plain", t60: 0.3, drop: 7, edge: 0.06, slap: [1500, 4, 0.4] }),
+    wood: struck({ rings: [[1, 1, 0.09], [2.52, 0.45, 0.05], [4.3, 0.2, 0.03]], around: 452.7, fixed: 452.7, beater: [1700, 4, 0.35], room: 0.16 }),
     dust: air({ partials: [], wide: 0, breath: 1, breathAt: [1900, 1.3], body: [], spread: 0.7, attack: 0.02, release: 0.3, room: 0.1 }),
   },
 
