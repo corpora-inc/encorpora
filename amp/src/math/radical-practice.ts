@@ -369,6 +369,9 @@ function binomialCase(
     bottom = p * p - n;
     labels = [];
     if (bottom < 1 || root(n)[0] !== 1 || q(k, bottom).d > 3) continue;
+    // A top equal to the cleared bottom leaves the conjugate itself as the
+    // answer, and the hint names the conjugate.
+    if (k === bottom) continue;
     const plusRoot = p * p + n;
     labels = [
       { value: text(expression(q(k * p, bottom), q(-s * k, bottom), n)) },

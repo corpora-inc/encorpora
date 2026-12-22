@@ -11,7 +11,12 @@ import {
   generateTransformationClause,
   transformationClauseFamilies,
 } from "./clause-transformation-practice";
-import { chooseAxes, defineAxis, versionGatedAxes } from "./variation/axes";
+import {
+  chooseAxes,
+  defineAxis,
+  versionGatedAxes,
+  wordingSince,
+} from "./variation/axes";
 import { random } from "./clause-support";
 
 import { finish, rng } from "./number-geometry-clause-kit";
@@ -464,7 +469,8 @@ export const clauseRevisions: Readonly<Record<string, number>> = {
   "complementary-trig": 1,
   // 3: a circle in tenths, and the sum of two grid sets.
   // 4: those tasks agree with a count of 1.
-  "decimal-grid-read": 2,
+  // 5: a length to convert is drawn less often than a shaded decimal.
+  "decimal-grid-read": 3,
   // 4: coordinate labels are typeset. The clause family itself arrived earlier.
   "transformation-image": 1,
   // 3: a number-line choice is described with its fraction.
@@ -554,7 +560,10 @@ export function withClauseVariants(
     const selected = chooseAxes(id, seed, {
       clause: defineAxis("clause", values, {
         legacy: "legacy",
-        weights: [2, ...families.map(() => 3)],
+        weights:
+          id === "decimal-grid-read" && wordingSince(5)
+            ? [4, 1]
+            : [2, ...families.map(() => 3)],
         since: meta.version - (clauseRevisions[id] ?? 0),
         needs: Object.fromEntries(
           values.slice(1).map((v) => [v, "scenes-v1" as const]),

@@ -256,7 +256,9 @@ function braces(ctx: ClauseCtx) {
     seed: ctx.seed,
     task: ctx.task,
     skillId: "numerical-expressions",
-    prompt: `Evaluate $${expression}$.`,
+    // No full stop: the engine drops one from the current version only, and
+    // version 2 was printed without it.
+    prompt: `Evaluate $${expression}$`,
     response: { kind: "number", label: "Value" },
     answer: String(value),
     hint: `Parentheses, brackets and braces all mean the same thing: make this one number. Start at (${left}+${right}).`,

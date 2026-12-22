@@ -206,7 +206,9 @@ export function generateAlgebraProblem(
       // Version 1 also drew 1, -1 and a group with nothing added.
       while (wordingSince(2) && Math.abs(a) === 1) a = nz(6);
       while (wordingSince(2) && !b) b = r(-8, 8);
-      prompt = `Solve $${a}(x ${signed(b)}) = ${c}$.`;
+      // No full stop: the engine drops one from the current version only, and
+      // version 1 was printed without it.
+      prompt = `Solve $${a}(x ${signed(b)}) = ${c}$`;
       answer = fraction(c - a * b, a);
       label = "x";
       hint = `Undo the multiplication by ${a} first: divide both sides of $${a}(x ${signed(b)}) = ${c}$ by ${a}.`;
