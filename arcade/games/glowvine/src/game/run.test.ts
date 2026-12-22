@@ -14,10 +14,7 @@ import { FURS, GLOWS, HATS } from "./theme.ts"
 const FRAME: Frame = { width: 390, height: 800, safeTop: 56, safeBottom: 0 }
 
 function fly(kind: RunKind, seconds: number, seed = 3) {
-  const sound = new Sound(
-    () => null,
-    () => false,
-  )
+  const sound = new Sound(null)
   const states: StageState[] = []
   const actions: StageAction[] = []
   sound.stage.listener = { state: (s) => states.push(s), action: (a) => actions.push(a) }

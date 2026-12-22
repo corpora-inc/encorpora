@@ -28,6 +28,9 @@ export type RunKind =
   | { readonly kind: "stress"; readonly seed: number }
 
 export type RunHooks = {
+  /** The lantern is reached. */
+  onArrive(run: Run): void
+  /** The arrival has been seen: time for the card. */
   onFinish(run: Run): void
   /** Endless: Bobbin fell; the run waits for `revive()` or its end. */
   onFall(run: Run): void
@@ -40,7 +43,7 @@ export type RunHooks = {
   onCheckpoint(run: Run): void
 }
 
-export const noHooks: RunHooks = { onFinish() {}, onFall() {}, onDrop() {}, onBerry() {}, onCall() {}, onCheckpoint() {}, onPop() {} }
+export const noHooks: RunHooks = { onArrive() {}, onFinish() {}, onFall() {}, onDrop() {}, onBerry() {}, onCall() {}, onCheckpoint() {}, onPop() {} }
 
 export type Settings = { readonly calm: () => boolean }
 
@@ -254,7 +257,6 @@ export class Run {
     this.camera.follow(frame, dt, hx, hy, this.sim.vx, this.sim.vy, calm)
     this.feel(dt, hx, hy)
     this.particles.update(step, GRAVITY * 0.25)
-    if (!this.piloted) this.sound.wind(this.sim.mode === "air" || this.sim.mode === "swing" ? Math.hypot(this.sim.vx, this.sim.vy) : 0)
     if (this.finishedAt >= 0 && this.time - this.finishedAt > 1.7) {
       this.finishedAt = -1
       this.hooks.onFinish(this)
@@ -269,15 +271,16 @@ export class Run {
   /** What a score should know of the moment. */
   private tellStage(): void {
     const s = this.sim
-    const stage = this.sound.stage
+    const { stage } = this.sound
+    const length = s.world.finish?.x ?? 1200
+    const where = { look: this.placeAt(s.x), progress: Math.min(1, Math.max(0, (s.x - this.origin) / length)) }
     if (s.mode === "done") {
-      if (this.finishedAt >= 0) stage.state("lantern")
-    }
-    else if (s.mode === "popped" || s.mode === "fallen") stage.state("fall")
-    else if (s.mode === "air" && s.y < 3.5 && s.vy < -3 && s.target() === null) stage.state("danger")
-    else if (s.sweetRun >= 3 || s.chain >= 8) stage.state("streak", Math.min(1, Math.max(s.sweetRun / 10, s.chain / 30)))
-    else if (this.kind.kind === "endless" && this.metres > 300) stage.state("rush", Math.min(1, this.metres / 1200))
-    else stage.state("calm")
+      if (this.finishedAt >= 0) stage.state("lantern", 0, where)
+    } else if (s.mode === "popped" || s.mode === "fallen") stage.state("fall", 0, where)
+    else if (s.mode === "air" && s.y < 3.5 && s.vy < -3 && s.target() === null) stage.state("danger", 0, where)
+    else if (s.sweetRun >= 3 || s.chain >= 8) stage.state("streak", Math.min(1, Math.max(s.sweetRun / 10, s.chain / 30)), where)
+    else if (this.kind.kind === "endless" && this.metres > 300) stage.state("rush", Math.min(1, this.metres / 1200), where)
+    else stage.state("calm", 0, where)
   }
 
   /** Turn one thing that happened into feel. */
@@ -423,7 +426,10 @@ export class Run {
         if (f) p.burst(P.confetti, f.x + 1.6, f.y, 40, 10, 1.6, 0.35, ["#ffd25c", "#ff7fb0", "#6ff3ff", "#b48cff", "#7cf5c4"], 0.5)
         this.setMood("happy", 9)
         this.finishedAt = this.time
-        if (!quiet) this.sound.arrive(this.song.map((n) => n.step))
+        if (!quiet) {
+          this.hooks.onArrive(this)
+          this.sound.arrive(this.song.map((n) => n.step))
+        }
         break
       }
     }

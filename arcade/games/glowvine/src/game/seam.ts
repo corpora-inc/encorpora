@@ -72,7 +72,6 @@ export class Seam {
   private draining: Promise<void> | null = null
   private readonly unkept = new Set<string>()
   private roundOpen = false
-  private sinceChest = 0
   private asking = false
   private buying = false
   /** The offer on the results card, not yet taken. */
@@ -245,10 +244,10 @@ export class Seam {
     this.save.night = { day, d: (night.day === day ? night.d : 0) | drops, done: true }
     this.visit.finished += 1
     this.bank(berries)
+    this.save.pod += 1
     void this.store()
     if (!this.arcade.over) this.arcade.report("tonight", { drops: bitCount(drops), seconds: Math.min(3600, Math.round((ticks / TICK_HZ) * 10) / 10) })
     this.endRound(bitCount(drops))
-    this.sinceChest += 1
     return first
   }
 
@@ -260,12 +259,12 @@ export class Seam {
     this.visit.finished += 1
     this.visit.drops += result.newDrops
     this.bank(berries)
+    this.save.pod += 1
     void this.store()
     if (!this.arcade.over) {
       this.arcade.report("level-finished", { level: level.number, drops: bitCount(drops), seconds: Math.min(3600, Math.round((ticks / TICK_HZ) * 10) / 10) })
     }
     this.endRound(bitCount(drops))
-    this.sinceChest += 1
     return { newDrops: result.newDrops, bestTime: result.bestTime, firstFinish, gold: result.gold }
   }
 
@@ -296,8 +295,7 @@ export class Seam {
   /** After a finish: a chest every few levels, if problems can be asked. */
   offerAfterFinish(): Offer | null {
     this.pending = null
-    if (!this.canAsk() || this.sinceChest < CHEST_EVERY) return null
-    this.sinceChest = 0
+    if (!this.canAsk() || this.save.pod < CHEST_EVERY) return null
     this.pending = "chest"
     return "chest"
   }
@@ -327,6 +325,11 @@ export class Seam {
       console.error("[glowvine] the problem could not be asked", error)
     } finally {
       this.asking = false
+    }
+    // The pod waits, visit after visit, until it is opened; asked and answered, the count begins again.
+    if (kind === "chest" && outcome !== "unavailable") {
+      this.save.pod = 0
+      void this.store()
     }
     if (outcome !== "unavailable" && !this.arcade.over) this.arcade.report("offer", { reason: kind, outcome })
     let gift: Item | null = null

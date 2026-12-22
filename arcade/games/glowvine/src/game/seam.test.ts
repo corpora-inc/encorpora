@@ -6,7 +6,7 @@ import { test } from "node:test"
 
 import type { Arcade, ArcadeEvents, Json, LoadResult, ProblemResult, SpendResult, StoreResult } from "../../../../kit/src/index.ts"
 import { LEVELS, type LevelRef } from "../levels.ts"
-import { emptySave, recordFinish } from "../save.ts"
+import { emptySave, readSave, recordFinish } from "../save.ts"
 import { GIFT_ORDER, ITEMS, itemKey, SKUS } from "../wardrobe.ts"
 import { CHEST_BERRIES, CHEST_EVERY, REVIVES_PER_RUN, Seam } from "./seam.ts"
 
@@ -438,4 +438,18 @@ test("a finished level played again does not take the place kept in an unfinishe
   assert.equal(seam.save.at?.level, 1)
   seam.finishLevel(level(1), 0, 0, 800)
   assert.equal(seam.save.at?.level, 1)
+})
+
+test("the seed pod's count is kept from visit to visit, and the pod waits until it is opened", async () => {
+  const { seam } = await ready()
+  seam.finishLevel(level(1), 0, 0, 900)
+  seam.finishLevel(level(2), 0, 0, 900)
+  assert.equal(readSave(JSON.parse(JSON.stringify(seam.save))).pod, 2)
+  seam.finishLevel(level(3), 0, 0, 900)
+  assert.equal(seam.offerAfterFinish(), "chest")
+  seam.dropOffer()
+  seam.finishLevel(level(4), 0, 0, 900)
+  assert.equal(seam.offerAfterFinish(), "chest", "passed by, it is still there")
+  await seam.ask("chest")
+  assert.equal(seam.save.pod, 0)
 })

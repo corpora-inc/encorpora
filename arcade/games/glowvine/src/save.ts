@@ -36,6 +36,8 @@ export type SaveData = {
   night: { day: string; d: number; done: boolean }
   /** Where a level was left. */
   at: Place | null
+  /** Lanterns reached since the last seed pod was opened. */
+  pod: number
   /** Items the child has been shown are theirs. */
   known: string[]
 }
@@ -46,7 +48,7 @@ export type SaveData = {
  * (`knowOld` in wardrobe.ts), so nothing old is called new.
  */
 
-export const emptySave = (): SaveData => ({ v: 2, lv: {}, berries: 0, best: 0, runs: 0, own: [], gifts: [], fur: "cream", hat: "sprout", glow: "honey", chests: 0, seen: 0, trail: "dust", nights: 0, night: { day: "", d: 0, done: false }, at: null, known: [] })
+export const emptySave = (): SaveData => ({ v: 2, lv: {}, berries: 0, best: 0, runs: 0, own: [], gifts: [], fur: "cream", hat: "sprout", glow: "honey", chests: 0, seen: 0, trail: "dust", nights: 0, night: { day: "", d: 0, done: false }, at: null, pod: 0, known: [] })
 
 const int = (v: unknown, max = 1e9) => (typeof v === "number" && Number.isFinite(v) ? Math.max(0, Math.min(max, Math.floor(v))) : 0)
 const str = (v: unknown, fallback: string) => (typeof v === "string" && /^[a-z0-9-]{1,32}$/.test(v) ? v : fallback)
@@ -82,6 +84,7 @@ export function readSave(data: unknown): SaveData {
   const night = d["night"] as Record<string, unknown> | null | undefined
   if (typeof night === "object" && night !== null && typeof night["day"] === "string" && /^\d{4}-\d\d-\d\d$/.test(night["day"])) save.night = { day: night["day"], d: int(night["d"], 7), done: night["done"] === true }
   save.at = readPlace(d["at"])
+  save.pod = int(d["pod"], 1000)
   save.known = strs(d["known"], 200)
   return save
 }
@@ -123,6 +126,7 @@ export function mergeSaves(mine: SaveData, theirs: SaveData): SaveData {
   if (theirs.night.day > mine.night.day) out.night = { ...theirs.night }
   else if (theirs.night.day === mine.night.day) out.night = { day: mine.night.day, d: mine.night.d | theirs.night.d, done: mine.night.done || theirs.night.done }
   out.known = [...new Set([...mine.known, ...theirs.known])]
+  out.pod = Math.max(mine.pod, theirs.pod)
   // A place in a level is where this child last was here; one from elsewhere only when there is none.
   out.at = mine.at ?? theirs.at
   return out

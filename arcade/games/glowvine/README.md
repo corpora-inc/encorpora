@@ -52,8 +52,8 @@ holds it.
   drops, berries, metres in Endless, golden lanterns, or nights in the garden.
   Points buy many of them sooner (`skus`, priced by the host). What play earns
   is shown on the card that earned it, with a tap to wear it, and marked in
-  the wardrobe until seen. A seed pod, offered after every third level
-  finished, gives the next one when its problem is solved.
+  the wardrobe until seen. A seed pod, offered once three lanterns are
+  reached and kept until it is opened, gives the next one when its problem is solved.
 
 ## A hundred sessions
 
@@ -71,12 +71,22 @@ without something new before the fiftieth.
 | 50 | 90 | glow: rainbow, glow: aurora, hat: crown, fur: gold, fur: twilight, trail: moons, glow: candy, hat: earmuffs, fur: peach |
 | 100 | 98 | trail: comets, trail: confetti, glow: ocean, fur: snow, fur: opal, glow: sunset, hat: halo, glow: firework |
 
+## Its sound
+
+The score is `Moonvine` (`arcade/parts/music/scores/glowvine.ts`), played by the
+arcade's music engine: a night garden on the harmonics of one low string, its
+own mode for each place. It thickens with a run of sweet releases, thins after
+a fall, and darkens low over the mist. Each catch plays the next step of a tune.
+A sweet release slides up to a note that hangs in the air, and the next catch
+answers it: that is the sound of this game. `src/game/score.test.ts` holds what
+play says to it.
+
 ## The seam with AMP
 
 - **Rounds**: a level is one round, and its score is the moon drops taken
   (0 to 3). An endless run is one round, and its score is the metres flown.
-- **Problems**: `chest` is the seed pod on the results card after every third
-  level or garden finished. `revive` is "Float back up" after a fall in endless. Neither
+- **Problems**: `chest` is the seed pod on the results card once three
+  lanterns have been reached, and waits there until it is opened. `revive` is "Float back up" after a fall in endless. Neither
   is asked in the middle of a swing. Every outcome gets about a second of the
   game's own card, which a tap skips, and then play goes on: "A gift!",
   "Up you float!", "Next time!", "The pod sleeps", "No bubbles now". The
@@ -120,7 +130,7 @@ without something new before the fiftieth.
 - `src/game/`: what is seen and heard. `app.ts` holds the screens, `run.ts` a
   run (fixed step, events into particles and sound, Bobbin's pose and
   squash), `render.ts` the canvas, `backdrop.ts` the land behind, `calls.ts`
-  what is called out, `sound.ts` the synthesised sounds, `score.ts` what a
+  what is called out, `sound.ts` what is heard, `score.ts` what the
   score is told of play (states, and each action with its pitch), and
   `seam.ts` the save, rounds, offers and the shop (tested against a fake
   `Arcade` in `seam.test.ts`).

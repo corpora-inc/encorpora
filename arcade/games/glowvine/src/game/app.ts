@@ -6,6 +6,8 @@
 // against a fake Arcade; this file draws them.
 
 import type { Arcade } from "../../../../kit/src/index.ts"
+import { Music } from "../../../../parts/music/index.ts"
+import { SCORE } from "../../../../parts/music/scores/glowvine.ts"
 import { LEVELS, LEVELS_PER_WORLD, type LevelRef, waysOf, WORLDS } from "../levels.ts"
 import { ENDLESS_AFTER, endlessOpen, levelOpen, nextLevelIndex, type Place, tonightOpen, TONIGHT_AFTER, totalDrops, totalGold } from "../save.ts"
 import { SWEET_MAX_DEG, SWEET_MIN_DEG, SWEET_MIN_SPEED, TICK_HZ } from "../sim/sim.ts"
@@ -17,6 +19,7 @@ import type { Frame } from "./camera.ts"
 import { dropRow, h, timeText } from "./dom.ts"
 import { drawHero, type HeroLook, restPose } from "./hero.ts"
 import { Hud } from "./hud.ts"
+import { Player } from "./score.ts"
 import { createButton } from "./input.ts"
 import { drawDrop, glowSprite } from "./render.ts"
 import { noHooks, Run, type RunHooks, type RunKind } from "./run.ts"
@@ -51,14 +54,9 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
   if (!context) throw new Error("glowvine needs a 2D canvas")
   const ctx: CanvasRenderingContext2D = context
 
-  const sound = new Sound(
-    () => arcade.audio(),
-    () => arcade.settings.sound,
-  )
-  const silent = new Sound(
-    () => null,
-    () => false,
-  )
+  const music = Music.of(arcade, SCORE)
+  const sound = new Sound(new Player(music, () => arcade.over))
+  const silent = new Sound(null)
   const seam = new Seam(arcade)
   const settings = { calm: () => arcade.settings.reducedMotion }
   const format = (n: number) => new Intl.NumberFormat(arcade.settings.locale).format(n)
@@ -184,7 +182,10 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
   // ─── Runs ──────────────────────────────────────────────────────────────────
 
   const hooks: RunHooks = {
-    onFinish: () => onLevelFinished(),
+    onArrive: (r) => keepFinish(r),
+    onFinish: () => {
+      if (!arcade.over) showResults()
+    },
     onFall: () => onFell(),
     onDrop: (drop) => {
       hud.drop(drop.index)
@@ -282,14 +283,13 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
     }
     run = null
     hud.hide()
-    sound.hush()
     if (to === "map") showMap()
     else showHome()
   }
 
-  function onLevelFinished(): void {
-    const r = run
-    if (!r || (r.kind.kind !== "level" && r.kind.kind !== "night")) return
+  /** The lantern is reached: the finish is kept that instant, before the card that shows it. */
+  function keepFinish(r: Run): void {
+    if (r.banked || (r.kind.kind !== "level" && r.kind.kind !== "night")) return
     const s = r.sim
     const drops = s.dropsTaken
     const ticks = s.endTick - s.startTick
@@ -306,16 +306,12 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
       lastLevel = { level, drops, berries: s.berriesTaken, ticks, bestTime: result.bestTime, gold: result.gold, song: r.song, items: seam.news(), answer: null }
       lastNight = null
     }
-    if (arcade.over) return
-    seam.offerAfterFinish()
-    sound.hush()
-    showResults()
+    if (!arcade.over) seam.offerAfterFinish()
   }
 
   function onFell(): void {
     const r = run
     if (r?.kind.kind !== "endless" || arcade.over) return
-    sound.hush()
     if (seam.canRevive(r.revives)) showRevive()
     else endRun()
   }
@@ -585,7 +581,7 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
           h("span", { class: nightOpen ? `icon night-icon${flown ? " flown" : ""}` : "icon lock" }),
           h("span", { class: "tile-text", text: nightOpen ? "Tonight" : `Level ${TONIGHT_AFTER}` }),
         ),
-        h("button", { class: "tile", label: isNew ? "Wardrobe, something new" : "Wardrobe", on: () => showWardrobe() }, h("span", { class: "icon hat-icon" }), h("span", { class: "tile-text", text: "Wardrobe" }), isNew ? h("span", { class: "new-dot", attrs: { "aria-hidden": "true" } }) : null),
+        h("button", { class: "tile", label: isNew ? "Wardrobe, something new" : "Wardrobe", on: () => showWardrobe() }, h("span", { class: "icon hat-icon" }), h("span", { class: "tile-text", text: "Dress up" }), isNew ? h("span", { class: "new-dot", attrs: { "aria-hidden": "true" } }) : null),
       ),
     )
   }
@@ -1028,7 +1024,6 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
     if (screen !== "play" || !run || run.sim.mode === "done" || arcade.over || menuOpen) return
     menuOpen = true
     button.release()
-    sound.hush()
     menuEl.hidden = false
     const endless = run.kind.kind !== "level"
     menuEl.replaceChildren(
@@ -1201,7 +1196,6 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
   })
   arcade.on("pause", () => {
     button.release()
-    sound.hush()
     document.documentElement.setAttribute("data-paused", "")
   })
   arcade.on("resume", () => {
@@ -1213,24 +1207,17 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
       r.banked = true
       const s = r.sim
       bankBerries(r)
-      if (r.kind.kind === "level" && s.mode === "done" && seam.inRound) {
-        seam.finishLevel(r.kind.level, s.dropsTaken, 0, s.endTick - s.startTick, s.falls + fallsBefore)
-      } else if (r.kind.kind === "night" && s.mode === "done" && seam.inRound) {
-        seam.finishNight(r.kind.day, s.dropsTaken, 0, s.endTick - s.startTick)
-      } else {
-        // The drops were kept as they were taken, and the pad to go on from as it was reached.
-        keepPlace(r)
-        if (r.kind.kind === "endless" && seam.inRound) seam.finishRun(r.metres, 0, r.revives)
-        else if (r.kind.kind === "level" && s.started && seam.save.at?.level !== r.kind.level.index) {
-          seam.place({ level: r.kind.level.index, perch: 0, drops: s.dropsTaken, berries: 0, ticks: 0, falls: s.falls })
-        }
+      // The drops were kept as they were taken, the pad to go on from as it was reached, a finish as it was made.
+      keepPlace(r)
+      if (r.kind.kind === "endless" && seam.inRound) seam.finishRun(r.metres, 0, r.revives)
+      else if (r.kind.kind === "level" && s.started && seam.save.at?.level !== r.kind.level.index) {
+        seam.place({ level: r.kind.level.index, perch: 0, drops: s.dropsTaken, berries: 0, ticks: 0, falls: s.falls })
       }
     }
     seam.endRound(0)
     seam.timeUp()
     closeMenu()
     button.release()
-    sound.hush()
     hud.hide()
     if (r && screen === "play") {
       r.scenery = true
@@ -1249,6 +1236,7 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
     begin({ kind: "stress", seed: 4242 })
     return
   }
+  music.start("title")
   showHome()
 
   void (async () => {

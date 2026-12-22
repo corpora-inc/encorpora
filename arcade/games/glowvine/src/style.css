@@ -1006,7 +1006,7 @@ button:disabled {
   height: 7px;
   border-radius: 50%;
   background: var(--soft);
-  margin-bottom: calc(var(--up) * 30px);
+  margin-bottom: calc(var(--up) * var(--rise, 30px));
 }
 .song-note.sweet {
   background: var(--honey);
@@ -1256,7 +1256,28 @@ button:disabled {
   .result-card:not(.end-card) {
     flex-direction: row;
     max-width: 100%;
-    gap: 20px;
+    gap: 16px;
+    padding: 12px 16px;
+  }
+  .screen.results {
+    padding-right: calc(var(--right) + var(--pad));
+  }
+  .result-main {
+    flex: 0 1 auto;
+    min-width: 0;
+    gap: 6px;
+  }
+  .result-side {
+    flex: none;
+    gap: 8px;
+  }
+  .result-card .chip-stat {
+    padding: 4px 10px;
+    font-size: 14px;
+  }
+  .song {
+    height: 26px;
+    --rise: 18px;
   }
   .end-card {
     gap: 6px;
