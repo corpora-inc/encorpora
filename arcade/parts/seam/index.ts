@@ -130,7 +130,8 @@ export class Seam<S extends { own: string[]; seen: number }, N extends Names = N
   win<W>(keep: () => W, show: (won: W) => void): void {
     const won = keep()
     void this.store()
-    show(won)
+    // Ending the last round of the visit may itself have brought the end card.
+    if (!this.arcade.over) show(won)
   }
 
   // ─── Rounds and reports ────────────────────────────────────────────────────

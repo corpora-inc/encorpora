@@ -407,6 +407,20 @@ test("rounds toward an offer add up over visits, one a day; shown and not taken 
   assert.throws(() => new Seam(fakeArcade().arcade, { game: "g", save: kind, offers: {}, offerEvent: null, keepRests: true }), /rests/)
 })
 
+test("a win that ends the visit is kept, and leaves the end card the screen", async () => {
+  const { seam, state, stored } = await ready()
+  seam.beginRound()
+  seam.win(
+    () => {
+      seam.finish(0, 3)
+      state.over = true
+    },
+    () => assert.fail("the end card has the screen"),
+  )
+  await seam.settled()
+  assert.equal(stored<Save>()?.stars[0], 3)
+})
+
 test("a win is on its way to the host before the screen says it", async () => {
   const { seam, stored, emit, of } = await ready()
   seam.beginRound()
