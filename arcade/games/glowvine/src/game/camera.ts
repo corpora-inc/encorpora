@@ -83,7 +83,7 @@ export class Camera {
     const halfH = frame.height / ppm / 2
     if (hx > this.x + halfW * 0.7) this.x = hx - halfW * 0.7
     // Going forward, always the vine's reach ahead on screen: the next bloom is never a surprise.
-    const ahead = Math.min(RANGE + 1.2, halfW * 1.6)
+    const ahead = Math.min(RANGE + 2 + Math.max(0, Math.min(1.6, (vx - 10) * 0.2)), halfW * 1.68)
     if (vx > 0 && this.x < hx + ahead - halfW) {
       this.x = hx + ahead - halfW
       this.vx = Math.max(this.vx, vx)

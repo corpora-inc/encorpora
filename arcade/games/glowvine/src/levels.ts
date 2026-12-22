@@ -267,7 +267,7 @@ const dropBreeze = (gap = 13): Beat[] => [["draft", gap / 2, 2.6], ["drop", gap 
 /** Detour: a moon drop past a ring, where the push carries. */
 const dropRing = (gap = 13): Beat[] => [["hoop", gap * 0.42, 10, 2], ["drop", gap * 0.42 + 3.4, 12.5], ["bloom", gap, 13]]
 /** Detour: a moon drop high in the moonlight. */
-const dropMoon = (gap = 16): Beat[] => [["moon", gap / 2, 12, gap * 0.42, 7.5], ["drop", gap / 2, 16.5], ["bloom", gap, 13]]
+const dropMoon = (gap = 16, y = 15): Beat[] => [["moon", gap / 2, 12, gap * 0.42, 7.5], ["drop", gap / 2, y], ["bloom", gap, 13]]
 /** Detour: a moon drop on a snapdragon's throw. */
 const dropSnap = (): Beat[] => [["fling", 8.5, 12], ["drop", 7.5, 13.6], ["bloom", 14, 12.5]]
 
@@ -697,7 +697,7 @@ export const WORLDS: readonly WorldData[] = [
       course("Kite Weather", [...calm(2), ...breezes(2, 13, [13, 14]), ...stairs(3, 14, -0.7), ...dropBreeze(), ...pad(), ...breezes(2, 14), ...drifts(2, 0, 2, 3), ...dropHigh(9, 16), ...pad(), ...breezes(3, 13, [12.5, 14]), ...calm(3, [13, 12]), ...pad(), ...drifts(2, 2, 0, 3.2), ...dropBranch(), ...breezes(2), ...finale(15)], FINISH_GAP),
       course("Windy Puffs", [...calm(2), ...puffs(2), ...breezes(2), ...puffs(2, [13, 12.5]), ...dropBreeze(), ...pad(), ...puffs(3, [12.5, 13, 13.5]), ...breezes(2, 13.5), ...dropLow(9, 5), ...pad(), ...breezes(2), ...puffs(3, [13, 12.5]), ...pad(), ...calm(1), ...dropBranch(), ...breezes(2), ...puffs(2, [12.5]), ...finale(14)], FINISH_GAP),
       course("Thistle Down", [...calm(3), ...brambles(2), ...breezes(2), ...brambles(2), ...dropBetween(), ...pad(), ...breezes(2, 13.5), ...brambles(3, true), ...dropBreeze(), ...pad(), ...capHop(3), ...breezes(2), ...brambles(2), ...pad(), ...calm(2), ...breezes(2), ...dropHigh(9, 15.5), ...calm(1), ...finale(14)], FINISH_GAP),
-      course("The Big Blow", [...calm(2, [12, 13], { gap: 9 }), ...breezes(3, 14), ...dropBreeze(14), ...pad(), ...drifts(2, 2, 1.5, 3.2), ...breezes(2, 13.5), ...puffs(2), ...dropBetween(), ...pad(), ...gates(2, 4.5, 18.5), ...breezes(3, 13, [12.5, 14]), ...pad(), ...spinners(2), ...breezes(2), ...dropBranch(), ...calm(2), ...finale(15)], FINISH_GAP),
+      course("The Big Blow", [...calm(2, [12, 13], { gap: 9 }), ...breezes(3, 14), ...dropBreeze(), ...pad(), ...drifts(2, 2, 1.5, 3.2), ...breezes(2, 13.5), ...puffs(2), ...dropBetween(), ...pad(), ...gates(2, 4.5, 18.5), ...breezes(3, 13, [12.5, 14]), ...pad(), ...calm(2), ...breezes(2), ...dropBranch(), ...calm(2), ...finale(15)], FINISH_GAP),
     ],
   },
   {
@@ -734,7 +734,7 @@ export const WORLDS: readonly WorldData[] = [
       // Moonlight: Bobbin hardly weighs a thing.
       course("Soft as Snow", [...calm(3), ...floats(2), ...calm(2), ...dropMoon(), ...pad(), ...floats(2), ...calm(3, [12, 13]), ...dropLow(9, 5), ...pad(), ...calm(1), ...floats(3), ...pad(), ...calm(1), ...dropMoon(), ...calm(2), ...finale(14)], FINISH_GAP),
       course("Moon Puddles", [...calm(2), ...floats(2, 15), ...capHop(3), ...dropMoon(), ...pad(), ...floats(1), ...capHop(3.2), ...calm(2), ...floats(2), ...dropHigh(9, 15.5), ...pad(), ...capHop(2.8), ...floats(2), ...pad(), ...calm(2), ...floats(1), ...dropBranch(), ...calm(1), ...finale(14)], FINISH_GAP),
-      course("Slow Puffs", [...calm(2), ...puffs(2), ...floats(2), ...dropMoon(), ...pad(), ...puffs(3, [13, 12.5, 13.5]), ...floats(2), ...dropLow(9, 5), ...pad(), ...floats(1), ...puffs(3), ...floats(1), ...pad(), ...calm(1), ...puffs(2), ...dropBranch(), ...calm(2), ...finale(15)], FINISH_GAP),
+      course("Slow Puffs", [...calm(2), ...puffs(2), ...floats(2), ...dropMoon(16, 16.5), ...pad(), ...puffs(3, [13, 12.5, 13.5]), ...floats(2), ...dropLow(9, 5), ...pad(), ...floats(1), ...puffs(3), ...floats(1), ...pad(), ...calm(1), ...puffs(2), ...dropBranch(), ...calm(2), ...finale(15)], FINISH_GAP),
       course("Icicle Gate", [...calm(2), ...gates(2, 4.5, 18.5), ...floats(2), ...brambles(2), ...dropBetween(), ...pad(), ...floats(2), ...gates(3, 5, 18), ...dropMoon(), ...pad(), ...spinners(2), ...floats(2), ...pad(), ...brambles(2, true), ...floats(1), ...dropHigh(9, 15.5), ...calm(1), ...finale(14)], FINISH_GAP),
       course("Floating Home", [...calm(2, [12, 13], { gap: 9 }), ...floats(2, 17), ...snaps(1), ...dropMoon(), ...pad(), ...rings(2), ...floats(2), ...breezes(2), ...dropBetween(), ...pad(), ...drifts(3, 2, 1.5, 3.2), ...floats(2), ...pad(), ...rings(1), ...snaps(1), ...dropBranch(), ...calm(2), ...finale(15)], FINISH_GAP),
     ],

@@ -210,7 +210,7 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
     berriesBefore = from?.berries ?? 0
     fallsBefore = from?.falls ?? 0
     if (from) run.sim.resumeAt(from.perch, from.drops, from.berries, from.ticks)
-    if (arcade.settings.pilot) run.flySelf(++pilotRuns * 7, pilotRuns % 2 === 0)
+    if (arcade.settings.pilot) run.flySelf(++pilotRuns * 7, pilotRuns <= 2)
     run.particles.budget = effects
     if (kind.kind === "endless") run.best = seam.save.best
     run.snapCamera(frame)
@@ -1137,12 +1137,13 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
     pilotWait += dt
     if (pilotWait < 2.2) return
     pilotWait = 0
-    if (screen === "home") startEndless()
+    // Two levels, then an endless flight, over and over.
+    if (pilotRuns > 0 && pilotRuns % 3 === 2 && screen !== "home") startEndless()
     else if (screen === "revive") endRun()
     else if (screen === "results" && lastLevel) {
       const after = LEVELS[lastLevel.level.index + 1]
       if (after) startLevel(after)
-      else showHome()
+      else startEndless()
     } else startLevel(nextUp())
   }
 

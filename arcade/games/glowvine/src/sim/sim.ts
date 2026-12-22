@@ -124,12 +124,15 @@ export type SimOptions = {
   /** Levels respawn at the last perch; endless stops at `fallen` and lets the game decide. */
   readonly respawn: boolean
   readonly grower?: Grower | null
+  /** `false`: no kindness after falls. The solver tries thousands of falls in one world, and must leave it as it is. */
+  readonly kind?: boolean
 }
 
 export class Sim {
   readonly world: World
   readonly respawns: boolean
   private readonly grower: Grower | null
+  private readonly kind: boolean
 
   tick = 0
   /** Seconds of world time: moving things follow it. */
@@ -186,6 +189,7 @@ export class Sim {
   constructor(world: World, options: SimOptions) {
     this.world = world
     this.respawns = options.respawn
+    this.kind = options.kind ?? true
     this.grower = options.grower ?? null
     const start = world.perches[0]
     this.placeAt(start ? start.x : 0, start ? start.y : 8)
@@ -576,7 +580,7 @@ export class Sim {
   /** Every third fall from one pad, the place that keeps catching Bobbin turns kind. */
   private help(why: "thorn" | "mist", th: Thorn | null): void {
     this.stuck += 1
-    if (!this.respawns || this.stuck % HELP_EVERY !== 0) return
+    if (!this.kind || !this.respawns || this.stuck % HELP_EVERY !== 0) return
     if (why === "thorn" && th) {
       for (const o of this.world.thorns) if (Math.abs(o.bx - th.bx) < 0.5) o.asleep = true
       this.events.push({ k: "help", what: "sleep", x: this.x, y: this.y })
