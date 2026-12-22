@@ -40,6 +40,21 @@ export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.j
     s.yard = yard
     return setupFor(yard, s.wins[yard] ?? 0, s.lost[yard] ?? 0, s.met as RivalId[], seed)
   }
+  /** What the round in hand has brought and is kept already. */
+  private kept: { readonly round: Scuffle; hits: number; snow: number } | null = null
+  /** At each hit and each parcel: a page that closes takes nothing back. */
+  bank(round: Scuffle): void {
+    if (this.kept?.round !== round) this.kept = { round, hits: 0, snow: 0 }
+    const snow = round.score + round.parcels * 3
+    const more = round.score - this.kept.hits
+    if (snow === this.kept.snow) return
+    this.save.hits += more
+    this.visit.hits += more
+    this.save.snow += snow - this.kept.snow
+    this.kept.hits = round.score
+    this.kept.snow = snow
+    void this.store()
+  }
   /** One of the two on the card. */
   build(piece: PieceId): boolean {
     if (!toBuild(this.save).includes(piece)) return false
@@ -69,10 +84,11 @@ export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.j
     const winner = round.over ?? 2
     const looks = this.looks()
     const open = YARDS.map((_, i) => yardOpen(s, i))
-    const snow = round.score + round.parcels * 3 + (winner === 1 ? 5 : winner === 3 ? 3 : 1)
+    this.bank(round)
+    const prize = winner === 1 ? 5 : winner === 3 ? 3 : 1
+    const snow = round.score + round.parcels * 3 + prize
     s.rounds[yard] = (s.rounds[yard] ?? 0) + 1
-    s.hits += round.score
-    s.snow += snow
+    s.snow += prize
     if (winner === 1) {
       s.wins[yard] = (s.wins[yard] ?? 0) + 1
       // A win takes back one step here. Where a child is stuck stays as easy as it has become.
@@ -91,7 +107,6 @@ export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.j
     this.tellLooks(looks)
     this.visit.rounds += 1
     this.visit.wins += winner === 1 ? 1 : 0
-    this.visit.hits += round.score
     void this.store()
     this.report("round-over", { yard: yard + 1, result: winner === 1 ? "won" : winner === 2 ? "lost" : "shared" })
     this.endRound(round.score)
@@ -103,10 +118,7 @@ export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.j
   /** Left, or cut short by the time: the hits still count, and nobody has lost. */
   leave(round: Scuffle): void {
     if (round.over !== null) return
-    this.save.hits += round.score
-    this.save.snow += round.score + round.parcels * 3
-    this.visit.hits += round.score
-    if (round.score + round.parcels > 0) void this.store()
+    this.bank(round)
     this.endRound(round.score)
   }
 

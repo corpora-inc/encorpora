@@ -146,6 +146,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
         case "hit": {
           const who = (s.rivals[e.who] as Scuffle["rivals"][number]).kind.id
           sound.hit(s.score, e.size, pan(e.x))
+          seam.bank(s)
           burst(e.x, e.y, e.size, 16)
           if (e.size === 3) shake.add(0.5)
           say(e.how === "bough" ? HEAP : e.size === 3 ? BIG : HIT, e.x, e.y + 8, e.size === 3 ? 7 : 5.6, POP, "hit")
@@ -194,6 +195,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
           break
         case "parcel":
           sound.parcel()
+          seam.bank(s)
           for (let i = bits.many(14, 4); i > 0; i--) bits.add("spark", px(e.x), py(e.y), (Math.random() - 0.5) * view.k * 40, -Math.random() * view.k * 26, 0.8, view.k * 1.5)
           say(PARCEL, e.x, e.y + 5, 5.6)
           break

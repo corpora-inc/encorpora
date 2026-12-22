@@ -338,3 +338,19 @@ test("the last yards are still hard for a careful child, and ease for one who lo
     assert.ok(eased > Math.min(0.96, not + 0.1), `${who}: ${eased} against ${not}`)
   }
 })
+
+test("at 320 wide a finger may be a tap's wander off, any way, and an aim still finds a friend who stands", async () => {
+  const { fromPull, giveFor, pullFor } = await import("../game/aim.ts")
+  const most = pullFor(320, 568)
+  const k = most / FASTEST
+  for (const spot of [0, 1, 2] as const)
+    for (const [ex, ey] of [[13, 0], [-13, 0], [0, 13], [0, -13]] as const) {
+      const s = new Scuffle({ ...plain, rivals: [{ kind: "hare", spot }] })
+      const r = s.rivals[0] as (typeof s.rivals)[number]
+      Object.assign(r, { doing: "up", left: 99, up: 1 })
+      const v = lob(HAND, bodyOf(r), 1.25, 0)
+      s.pack()
+      s.hurl(s.bend(fromPull(-v.x * k + ex, v.y * k + ey, most, false), giveFor(3, 0)))
+      assert.ok(until(s, (h) => h.kind === "hit"), `spot ${spot}, ${ex} ${ey} px off`)
+    }
+})

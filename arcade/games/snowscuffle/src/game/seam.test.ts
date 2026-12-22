@@ -99,6 +99,20 @@ test("snow builds the fort: a child picks one of two, and one nobody picked goes
   assert.equal(piecesDue(snowFor(PIECES.length - 1)), PIECES.length)
 })
 
+test("a hit is kept as it lands, and counted once however the round ends", async () => {
+  const { seam, stored } = await ready()
+  seam.beginRound()
+  const s = new Scuffle(seam.open(0, 1))
+  s.score = 2
+  seam.bank(s)
+  await seam.settled()
+  assert.deepEqual([stored<SaveData>()?.hits, stored<SaveData>()?.snow], [2, 2])
+  s.score = 5
+  s.over = 1
+  seam.finish(0, s, new Tally())
+  assert.deepEqual([seam.save.hits, seam.save.snow], [5, 10])
+})
+
 test("leaving a round half played keeps its hits, and is no loss", async () => {
   const { seam, of } = await ready()
   seam.beginRound()
