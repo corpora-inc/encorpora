@@ -200,7 +200,7 @@ const made = (rows: Record<string, number>, stuck = 0): Table => ({
 test("thinking must beat the best of the mindless, not their average, and a careless child must beat them too", () => {
   const ask = { by: 0.2, measure: "wins" } as const
   thinkingPays(made({ tapper: 0.2, "key-holder": 0.4, careless: 0.5, careful: 0.7 }), ask)
-  assert.throws(() => thinkingPays(made({ tapper: 0.2, "key-holder": 0.6, careless: 0.65, careful: 0.7 }), ask), /the key-holder, with no thought at all, 0.6[^]*\| careful \| 70%/)
+  assert.throws(() => thinkingPays(made({ tapper: 0.2, "key-holder": 0.6, careless: 0.65, careful: 0.7 }), ask), /the key-holder, with no thought at all, 0.6[\s\S]*\| careful \| 70%/)
   assert.throws(() => thinkingPays(made({ tapper: 0.4, careless: 0.4, careful: 0.7 }), ask), /careless child who is learning 0.4/)
   assert.throws(() => thinkingPays(made({ tapper: 0.2, careless: 0.5, careful: 0.7 }, 0.03), ask), /never came to the end of 3 games/)
   assert.throws(() => thinkingPays(made({ tapper: 0.2 }), ask), /no careful played/)
