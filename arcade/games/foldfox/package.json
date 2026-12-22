@@ -13,6 +13,7 @@
     "build": "vite build",
     "accept": "node ../../check/bin/check.ts . && node tools/layout.ts",
     "layout": "node tools/layout.ts",
+    "career": "node tools/career.ts",
     "lint": "biome lint . && node ../../kit/bin/rules.ts .",
     "test": "node --test \"src/**/*.test.ts\"",
     "typecheck": "tsc --noEmit"

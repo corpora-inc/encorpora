@@ -24,8 +24,8 @@ export interface View {
   project(x: number, y: number, z: number): boolean
 }
 
-export type EdgeKind = "fence" | "lamp" | "pier" | "pole" | "shard"
-export type SetKind = "bunting" | "lanterns" | "fish" | "ice-arches" | "star-arches"
+export type EdgeKind = "fence" | "lamp" | "pier" | "pole" | "shard" | "lattice" | "kelp" | "puff"
+export type SetKind = "bunting" | "lanterns" | "fish" | "ice-arches" | "star-arches" | "bubbles" | "rainbow"
 export type RoadKind = "grain" | "cobble" | "planks" | "ice" | "glow"
 export type CartSkin = "hay" | "lantern" | "barrel" | "snowball" | "comet"
 
@@ -36,6 +36,9 @@ export const LANDS: readonly { edge: EdgeKind; set: SetKind; setEvery: number; r
   { edge: "pier", set: "fish", setEvery: 38, road: "planks", cart: "barrel", stream: false },
   { edge: "pole", set: "ice-arches", setEvery: 150, road: "ice", cart: "snowball", stream: false },
   { edge: "shard", set: "star-arches", setEvery: 70, road: "glow", cart: "comet", stream: false },
+  { edge: "lattice", set: "bunting", setEvery: 58, road: "grain", cart: "barrel", stream: false },
+  { edge: "kelp", set: "bubbles", setEvery: 13, road: "grain", cart: "hay", stream: false },
+  { edge: "puff", set: "rainbow", setEvery: 90, road: "ice", cart: "lantern", stream: false },
 ]
 
 /** Half the track's width, as the renderer draws it. */
@@ -158,14 +161,14 @@ export function drawRoadDetail(v: View, landAt: (z: number) => number, paletteAt
       const s = v.ps
       const cx = v.px
       const cy = v.py
-      if (land.edge === "pier") {
+      if (land.edge === "pier" || land.edge === "kelp") {
         // Foam on the water, rocking.
         const bob = Math.sin(time * 2.2 + zz) * 0.12 * s
         g.moveTo(cx - 0.6 * s, cy + bob)
         g.lineTo(cx, cy - 0.16 * s + bob)
         g.lineTo(cx + 0.6 * s, cy + bob)
         g.closePath()
-      } else if (land.edge === "pole") {
+      } else if (land.edge === "pole" || land.edge === "puff") {
         g.moveTo(cx - 0.5 * s, cy)
         g.quadraticCurveTo(cx, cy - 0.45 * s, cx + 0.5 * s, cy)
         g.closePath()
@@ -188,7 +191,7 @@ export function drawRoadDetail(v: View, landAt: (z: number) => number, paletteAt
   }
   const scatter = LANDS[here]?.edge
   g.fillStyle =
-    scatter === "pier" ? "rgba(255,255,255,0.75)" : scatter === "pole" ? "rgba(255,255,255,0.95)" : scatter === "shard" ? "#fff3b0" : scatter === "lamp" ? mix(p.side[0], "#3a1f30", 0.35) : mix(p.side[0], "#1f5a24", 0.35)
+    scatter === "pier" ? "rgba(255,255,255,0.75)" : scatter === "kelp" ? "rgba(255,255,255,0.28)" : scatter === "puff" ? "rgba(255,255,255,0.8)" : scatter === "lattice" ? mix(p.side[0], "#5a2418", 0.35) : scatter === "pole" ? "rgba(255,255,255,0.95)" : scatter === "shard" ? "#fff3b0" : scatter === "lamp" ? mix(p.side[0], "#3a1f30", 0.35) : mix(p.side[0], "#1f5a24", 0.35)
   g.fill()
 }
 
@@ -290,6 +293,58 @@ export function drawEdge(v: View, kind: EdgeKind, side: number, z: number, h: nu
     g.beginPath()
     g.ellipse(bx, by, 0.5 * s, 0.16 * s, 0, 0, Math.PI * 2)
     g.fill()
+  } else if (kind === "lattice") {
+    // A red lacquer rail, folded.
+    if (!v.project(x, 0, z)) return
+    const bx = v.px
+    const by = v.py
+    const s = v.ps
+    g.strokeStyle = "#b8324a"
+    g.lineCap = "butt"
+    g.lineWidth = Math.max(1, 0.15 * s)
+    g.beginPath()
+    g.moveTo(bx, by)
+    g.lineTo(bx, by - 1.05 * s)
+    if (v.project(x, 0.95, z + 4)) {
+      const ex = v.px
+      const ey = v.py
+      g.moveTo(bx, by - 0.95 * s)
+      g.lineTo(ex, ey)
+      v.project(x, 0.2, z + 4)
+      g.moveTo(bx, by - 0.95 * s)
+      g.lineTo(v.px, v.py)
+    }
+    g.stroke()
+    g.fillStyle = "#ffd86b"
+    g.fillRect(bx - 0.13 * s, by - 1.2 * s, 0.26 * s, 0.2 * s)
+  } else if (kind === "kelp") {
+    if (!v.project(x, 0, z)) return
+    const s = v.ps
+    const bx = v.px
+    const by = v.py
+    const sway = Math.sin(time * 1.8 + z) * 0.22 * s
+    const tall = (1 + (h % 4) * 0.22) * s
+    g.fillStyle = h % 2 === 0 ? "#ff8fa3" : "#3fc18a"
+    g.beginPath()
+    g.moveTo(bx - 0.18 * s, by)
+    g.quadraticCurveTo(bx - 0.3 * s, by - tall * 0.5, bx + sway, by - tall)
+    g.quadraticCurveTo(bx + 0.34 * s, by - tall * 0.5, bx + 0.18 * s, by)
+    g.closePath()
+    g.fill()
+  } else if (kind === "puff") {
+    // A little cloud with a gold post in it.
+    if (!v.project(x, 0, z)) return
+    const s = v.ps
+    const bx = v.px
+    const by = v.py + Math.sin(time * 1.6 + z) * 0.04 * s
+    g.fillStyle = "#e8b93c"
+    g.fillRect(bx - 0.05 * s, by - 1.1 * s, 0.1 * s, 1.1 * s)
+    g.fillStyle = h % 2 === 0 ? "#ffffff" : "#ffe9f3"
+    g.beginPath()
+    g.arc(bx - 0.28 * s, by - 0.14 * s, 0.24 * s, 0, Math.PI * 2)
+    g.arc(bx + 0.28 * s, by - 0.14 * s, 0.22 * s, 0, Math.PI * 2)
+    g.arc(bx, by - 0.28 * s, 0.32 * s, 0, Math.PI * 2)
+    g.fill()
   } else {
     // A crystal shard that glows.
     if (!v.project(x, 0, z)) return
@@ -342,6 +397,38 @@ function lantern(g: Ctx, x: number, y: number, r: number, color: string, t: numb
 
 // ─── Set pieces across the road ──────────────────────────────────────────────
 
+/** Bubbles that climb beside the road, one a place, never over the lanes. */
+function drawBubble(v: View, z: number, h: number, time: number): void {
+  const side = h % 2 === 0 ? -1 : 1
+  const y = ((time * (0.7 + (h % 5) * 0.12) + h * 0.37) % 6) + 0.2
+  if (!v.project(side * (TRACK_HALF + 1.4 + (h % 4) * 0.7) + Math.sin(time * 2 + h) * 0.2, y, z)) return
+  const g = v.g
+  const r = (0.16 + (h % 3) * 0.08) * v.ps
+  g.fillStyle = "rgba(230,255,250,0.3)"
+  g.strokeStyle = "rgba(255,255,255,0.85)"
+  g.lineWidth = Math.max(1, r * 0.14)
+  g.beginPath()
+  g.arc(v.px, v.py, r, 0, Math.PI * 2)
+  g.fill()
+  g.stroke()
+}
+
+/** A rainbow over the whole road, its feet beside it. */
+function drawRainbow(v: View, z: number): void {
+  const g = v.g
+  if (!v.project(0, 0, z)) return
+  const s = v.ps
+  const cx = v.px
+  const cy = v.py
+  g.lineWidth = Math.max(1, 0.3 * s)
+  for (const [i, color] of ["#ff7a90", "#ffc247", "#7be08a", "#5fb8ff", "#a98bff"].entries()) {
+    g.strokeStyle = color
+    g.beginPath()
+    g.ellipse(cx, cy, (TRACK_HALF + 2.8 - i * 0.29) * s, (7.4 - i * 0.29) * s, 0, Math.PI, 0)
+    g.stroke()
+  }
+}
+
 /** A string across the road between two tall poles, hung with flags or lanterns. */
 function drawString(v: View, z: number, lanterns: boolean, time: number): void {
   const g = v.g
@@ -360,6 +447,10 @@ function drawString(v: View, z: number, lanterns: boolean, time: number): void {
   v.project(X, top, z)
   const r1x = v.px
   const r1y = v.py
+  // Close to the camera it would cross the runner and what is ahead: it fades out of the way.
+  const depth = z - v.camZ
+  if (depth < 13) return
+  g.globalAlpha = Math.min(g.globalAlpha, (depth - 13) / 7)
   g.strokeStyle = lanterns ? "#4a2f3a" : "#f4ead8"
   g.lineWidth = Math.max(1, 0.16 * s)
   g.beginPath()
@@ -486,6 +577,8 @@ export function drawSet(v: View, kind: SetKind, z: number, h: number, time: numb
   if (kind === "bunting") drawString(v, z, false, time)
   else if (kind === "lanterns") drawString(v, z, true, time)
   else if (kind === "fish") drawFish(v, z, h, time)
+  else if (kind === "bubbles") drawBubble(v, z, h, time)
+  else if (kind === "rainbow") drawRainbow(v, z)
   else if (kind === "ice-arches") drawArch(v, z, false, time)
   else drawArch(v, z, true, time)
 }

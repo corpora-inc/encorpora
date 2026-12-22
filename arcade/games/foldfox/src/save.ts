@@ -2,11 +2,11 @@
 // version or another device never breaks the game), merged when two devices
 // both saved, and always well under the kit's 32 KB.
 
-import { type Mission, type MissionKind, startingMissions } from "./missions.ts"
+import { type Mission, type MissionKind, MISSION_KINDS, startingMissions } from "./missions.ts"
 import type { Move } from "./sim/physics.ts"
-import { ANIMALS, type AnimalId, PALS, type PalId, PAPERS, type PaperId, SKUS, TRAILS, type TrailId } from "./wardrobe.ts"
+import { ALL_PIECES, ANIMALS, type AnimalId, earnedBefore, keyOf, PALS, type PalId, PAPERS, type PaperId, SKUS, TRAILS, type TrailId } from "./wardrobe.ts"
 
-export const SAVE_VERSION = 1
+export const SAVE_VERSION = 2
 /** Gifts held for a paper-plane start, at most. */
 export const MAX_HEADS = 3
 
@@ -37,7 +37,24 @@ export type SaveData = {
   biome: number
   /** Pal pieces found ever. */
   pals: number
+  /** Metres run ever, and sheets folded ever. */
+  total: number
+  folds: number
+  /** Metres of a typical run lately: sizes the missions. */
+  typ: number
+  /** Quiet help after short runs, 0 to 1. */
+  ease: number
+  /** Lands run in, one bit each, and the one the last run began in (-1: none yet). */
+  seen: number
+  from: number
+  /** Pieces play has earned, by name: once earned, always kept. */
+  got: string[]
 }
+
+/** A new child starts with some help; good runs take it away. */
+const NEW_EASE = 0.6
+/** Lands there are, for the bits of `seen`. */
+const LAND_COUNT = 8
 
 export function emptySave(): SaveData {
   return {
@@ -57,6 +74,13 @@ export function emptySave(): SaveData {
     planes: 0,
     biome: 0,
     pals: 0,
+    total: 0,
+    folds: 0,
+    typ: 200,
+    ease: NEW_EASE,
+    seen: 1,
+    from: -1,
+    got: [],
   }
 }
 
@@ -74,7 +98,7 @@ export function learn(save: SaveData, move: Move): boolean {
   return true
 }
 
-const KINDS: readonly MissionKind[] = ["hops", "ducks", "stars", "distance", "starsTotal", "roof", "powers", "planesTotal", "biome", "near", "streak", "carts", "runs", "pals"]
+const KINDS = MISSION_KINDS
 
 const int = (v: unknown, lo: number, hi: number, fallback: number): number => {
   if (typeof v !== "number" || !Number.isFinite(v)) return fallback
@@ -87,14 +111,17 @@ function readMission(v: unknown): Mission | null {
   if (typeof o.k !== "string" || !KINDS.includes(o.k as MissionKind)) return null
   const t = int(o.t, 1, 1_000_000, 0)
   if (t === 0) return null
-  return { k: o.k as MissionKind, t, p: int(o.p, 0, t, 0), d: o.d === true }
+  return { k: o.k as MissionKind, t, p: int(o.p, 0, t, 0), d: o.d === true, ...(typeof o.r === "number" ? { r: int(o.r, 0, 1000, 0) } : {}) }
 }
+
+const KEYS: ReadonlySet<string> = new Set(ALL_PIECES.map(keyOf))
 
 /** Whatever came back from the host, as a save: unknown fields dropped, numbers clamped. */
 export function readSave(data: unknown): SaveData {
   const save = emptySave()
   if (!data || typeof data !== "object") return save
   const o = data as Record<string, unknown>
+  const old = int(o.v, 0, 1e6, 1) < 2
   save.best = int(o.best, 0, 1e9, 0)
   save.far = int(o.far, 0, 1e7, 0)
   save.stars = int(o.stars, 0, 1e9, 0)
@@ -107,9 +134,26 @@ export function readSave(data: unknown): SaveData {
   save.planes = int(o.planes, 0, 1e7, 0)
   save.biome = int(o.biome, 0, 1e5, 0)
   save.pals = int(o.pals, 0, 1e6, 0)
+  save.total = int(o.total, 0, 1e9, 0)
+  save.folds = int(o.folds, 0, 1e7, 0)
+  save.typ = int(o.typ, 50, 20_000, 200)
+  save.ease = typeof o.ease === "number" && Number.isFinite(o.ease) ? Math.max(0, Math.min(1, o.ease)) : NEW_EASE
+  save.seen = int(o.seen, 0, 2 ** LAND_COUNT - 1, 0) | 1
+  save.from = int(o.from, -1, LAND_COUNT - 1, -1)
+  if (Array.isArray(o.got)) save.got = [...new Set(o.got.filter((k): k is string => typeof k === "string" && KEYS.has(k)))]
+  if (old && save.runs > 0) {
+    // From the first version: what was earned is kept, and what it did not count is taken from what it did.
+    save.got = earnedBefore(save)
+    save.total = Math.max(save.far, Math.round(save.stars * 6))
+    save.folds = save.planes
+    save.typ = Math.max(120, Math.min(1500, Math.round(save.far * 0.5)))
+    save.ease = save.far < 400 ? NEW_EASE : 0
+    save.seen = 2 ** (Math.min(4, save.biome) + 1) - 1
+  }
   if (Array.isArray(o.missions)) {
     const list = o.missions.map(readMission).filter((m): m is Mission => m !== null)
-    if (list.length === 3) save.missions = list
+    // A row of stars now means one with no gaps: the first version's long counts are no longer in reach.
+    if (list.length === 3) save.missions = list.map((m) => (old && m.k === "streak" ? { ...m, t: Math.min(m.t, 12) } : m))
   }
   if (o.look && typeof o.look === "object") {
     const l = o.look as Record<string, unknown>
@@ -151,5 +195,12 @@ export function mergeSaves(a: SaveData, b: SaveData): SaveData {
     planes: Math.max(a.planes, b.planes),
     biome: Math.max(a.biome, b.biome),
     pals: Math.max(a.pals, b.pals),
+    total: Math.max(a.total, b.total),
+    folds: Math.max(a.folds, b.folds),
+    typ: lead.typ,
+    ease: lead.ease,
+    seen: a.seen | b.seen,
+    from: lead.from,
+    got: [...new Set([...a.got, ...b.got])],
   }
 }

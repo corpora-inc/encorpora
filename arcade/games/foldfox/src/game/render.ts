@@ -5,10 +5,10 @@
 
 import { type Biome, BIOMES, mix, type Palette, paletteOf } from "../biomes.ts"
 import { ARCH_LOW, BLOCK_H, CART_H, cartZ, HEDGE_H, laneX, type Obstacle, OBST_HALF_W, WALL_H } from "../sim/physics.ts"
-import { BIOME_LEN, biomeAt, BIOMES as BIOME_COUNT, type PowerKind } from "../sim/track.ts"
-import type { World } from "../sim/world.ts"
+import { BIOME_LEN, biomeAt, type PowerKind, type Sheet } from "../sim/track.ts"
+import { FOLDS, type World } from "../sim/world.ts"
 import type { AnimalId, PalId, TrailId } from "../wardrobe.ts"
-import { decorSprites, drawPal, drawPowerIcon, drawRunner, type PaperLook, palPiece, poly, type Pose, powerSprite, star } from "./art.ts"
+import { decorSprites, drawForm, type Mood, drawPal, drawPowerIcon, drawRunner, drawSheet, type PaperLook, palPiece, poly, type Pose, powerSprite, star } from "./art.ts"
 import { CONFETTI, Particles, PUFF, SPARK } from "./particles.ts"
 import { Air, drawEdge, drawRails, drawRoadDetail, drawSet, hash, LANDS, streamAt, type View } from "./scenery.ts"
 
@@ -35,6 +35,9 @@ export type SceneInput = {
   readonly dt: number
   /** Seconds since the crash, or -1. */
   readonly crashed: number
+  /** The runner turns to look at us, and how it feels. */
+  readonly face?: Mood | null
+  readonly wave?: number
   /** The scene sits behind a card: dimmed, no screen effects. */
   readonly dim: boolean
 }
@@ -50,6 +53,7 @@ const K_GATE = 5
 const K_EDGE = 6
 const K_SET = 7
 const K_RAILS = 8
+const K_SHEET = 9
 
 /** Floating words (a near miss's bonus) and rings (a star taken), in the world. */
 type Label = { text: string; x: number; y: number; z: number; t: number; color: string }
@@ -92,6 +96,12 @@ export class Renderer implements View {
   private lean = 0
   private phase = 0
   private trailT = 0
+  /** The land at a depth, in this run's order. */
+  private land: (z: number) => number = () => 0
+  // The fold under way: how many are made, and how far the last has gone over.
+  private folds = 0
+  private turn = 1
+  private lastForm: "plane" | "boat" | "hopper" | null = null
   private readonly items: Item[] = []
   private itemCount = 0
   private vignette: HTMLCanvasElement | null = null
@@ -160,6 +170,7 @@ export class Renderer implements View {
     const r = w.runner
     const dt = input.dt
     const calm = input.calm
+    this.land = (z) => w.landAt(z)
 
     // Camera: behind, a little lag sideways, rising with the runner (all the way up on a plane).
     const targetX = r.x * 0.55
@@ -192,8 +203,8 @@ export class Renderer implements View {
     this.drawGround(input)
     drawRoadDetail(
       this,
-      (z) => biomeAt(z) % BIOME_COUNT,
-      (z) => paletteOf(biomeAt(z) % BIOME_COUNT, input.scheme),
+      (z) => this.land(z),
+      (z) => paletteOf(this.land(z), input.scheme),
       input.time,
       this.detail,
     )
@@ -202,7 +213,7 @@ export class Renderer implements View {
     this.drawParticles(input)
     this.drawMarks(input)
     g.setTransform(1, 0, 0, 1, 0, 0)
-    this.air.draw(this, here % BIOME_COUNT, w.status === "running" ? w.speed * w.timeScale : 0, input.dim ? 0 : dt, input.time, calm, this.detail)
+    this.air.draw(this, this.land(r.z), w.status === "running" ? w.speed * w.timeScale : 0, input.dim ? 0 : dt, input.time, calm, this.detail)
     if (!calm && !input.dim) this.drawSpeedLines(input)
     if (!input.dim) this.drawPowerGlow(input)
     this.drawVignette()
@@ -214,7 +225,7 @@ export class Renderer implements View {
       this.flash = Math.max(0, this.flash - dt * 3)
     }
     if (input.dim) {
-      g.fillStyle = "rgba(24,18,48,0.38)"
+      g.fillStyle = "rgba(24,18,48,0.46)"
       g.fillRect(0, 0, this.W, this.H)
     }
   }
@@ -242,7 +253,7 @@ export class Renderer implements View {
   private drawSky(input: SceneInput, absBiome: number): void {
     const g = this.g
     const r = input.world.runner
-    const cur = absBiome % BIOME_COUNT
+    const cur = this.land(r.z)
     const into = r.z - absBiome * BIOME_LEN
     // Cross-fade over the first stretch of a new land.
     const t = absBiome > 0 ? Math.min(1, into / 60) : 1
@@ -252,7 +263,7 @@ export class Renderer implements View {
       g.globalAlpha = alpha
       g.drawImage(sky, Math.max(-this.W * 0.5, Math.min(0, shift)), 0)
     }
-    if (t < 1) drawOne((absBiome - 1 + BIOME_COUNT * 100) % BIOME_COUNT, 1)
+    if (t < 1) drawOne(this.land(absBiome * BIOME_LEN - 1), 1)
     drawOne(cur, t)
     g.globalAlpha = 1
   }
@@ -263,7 +274,7 @@ export class Renderer implements View {
     const g = this.g
     const W = this.W
     const H = this.H
-    const p0 = paletteOf(biomeAt(input.world.runner.z) % BIOME_COUNT, input.scheme)
+    const p0 = paletteOf(this.land(input.world.runner.z), input.scheme)
     // Below the horizon, the side colour of the land here.
     g.fillStyle = p0.side[0]
     g.fillRect(-20, this.hy - 2, W + 40, H - this.hy + 40)
@@ -298,7 +309,7 @@ export class Renderer implements View {
       const yb = cy[i + 1] as number
       if (yb < this.hy - 2) continue
       const zFar = bounds[bounds.length - 1 - i] as number
-      const biome = biomeAt(zFar) % BIOME_COUNT
+      const biome = this.land(zFar)
       const p = paletteOf(biome, input.scheme)
       const odd = Math.round(zFar / BAND) % 2 === 0
       const quad = (j0: number, j1: number, color: string) => {
@@ -316,7 +327,7 @@ export class Renderer implements View {
       if (water) {
         quad(0, 2, odd ? "#5bb8e8" : "#4aa8dc")
         quad(7, 9, odd ? "#5bb8e8" : "#4aa8dc")
-      } else if (odd || biome !== (biomeAt(input.world.runner.z) % BIOME_COUNT)) {
+      } else if (odd || biome !== this.land(input.world.runner.z)) {
         quad(0, 1, odd ? p.side[1] : p.side[0])
         quad(8, 9, odd ? p.side[1] : p.side[0])
       }
@@ -407,21 +418,22 @@ export class Renderer implements View {
     // Close at the road's edge, every 4 m each side: these whip past and sell the speed.
     const near = this.camZ + (this.detail < 1 ? 45 : 70)
     for (let z = Math.ceil(z0 / 4) * 4; z <= near; z += 4) {
-      if (LANDS[biomeAt(z) % BIOME_COUNT]?.stream && streamAt(z)) continue
+      if (LANDS[this.land(z)]?.stream && streamAt(z)) continue
       for (const side of [-1, 1]) this.push(z, K_EDGE, null, side, hash(Math.round(z) * 3 + side))
     }
     // Set pieces: bunting, lantern strings, leaping fish, ice and star arches, each land its own.
     const zs = z0
     for (let b = biomeAt(zs); b <= biomeAt(z1); b++) {
-      const land = LANDS[b % BIOME_COUNT]
+      const which = this.land(b * BIOME_LEN + 1)
+      const land = LANDS[which]
       if (!land) continue
       const start = b * BIOME_LEN + 30
       const end = (b + 1) * BIOME_LEN - 20
       const every = land.setEvery
       for (let z = start + Math.max(0, Math.ceil((zs - start) / every)) * every; z <= Math.min(end, z1); z += every) {
         if (land.set === "ice-arches") {
-          for (let i = 0; i < 6; i++) if (z + i * 4 >= zs && z + i * 4 <= z1) this.push(z + i * 4, K_SET, null, b % BIOME_COUNT, i)
-        } else this.push(z, K_SET, null, b % BIOME_COUNT, hash(Math.round(z)))
+          for (let i = 0; i < 6; i++) if (z + i * 4 >= zs && z + i * 4 <= z1) this.push(z + i * 4, K_SET, null, which, i)
+        } else this.push(z, K_SET, null, which, hash(Math.round(z)))
       }
       if (land.stream) {
         for (let z = Math.floor(Math.max(zs, b * BIOME_LEN) / 150) * 150 + 84; z <= Math.min(end, z1); z += 150) if (z + 6 >= zs && z >= b * BIOME_LEN) this.push(z, K_RAILS, null, z, z + 6)
@@ -430,6 +442,7 @@ export class Renderer implements View {
     // A gate into each new land.
     const g0 = Math.ceil(z0 / BIOME_LEN)
     for (let b = g0; b * BIOME_LEN <= z1; b++) if (b > 0) this.push(b * BIOME_LEN, K_GATE, null, b)
+    for (const sheet of w.track.sheets) if (!sheet.taken && sheet.z >= z0 && sheet.z <= z1) this.push(sheet.z, K_SHEET, sheet)
     this.push(r.z, K_RUNNER, null)
     const list = this.items
     const count = this.itemCount
@@ -459,12 +472,13 @@ export class Renderer implements View {
       else if (it.kind === K_DECOR) this.drawDecor(it.z, it.a, it.b, input)
       else if (it.kind === K_GATE) this.drawGate(it.z, it.a, input)
       else if (it.kind === K_EDGE) {
-        const land = LANDS[biomeAt(it.z) % BIOME_COUNT]
-        if (land) drawEdge(this, land.edge, it.a, it.z, it.b, paletteOf(biomeAt(it.z) % BIOME_COUNT, input.scheme), input.time)
+        const land = LANDS[this.land(it.z)]
+        if (land) drawEdge(this, land.edge, it.a, it.z, it.b, paletteOf(this.land(it.z), input.scheme), input.time)
       } else if (it.kind === K_SET) {
         const land = LANDS[it.a]
         if (land) drawSet(this, land.set, it.z, it.b, input.time)
-      } else if (it.kind === K_RAILS) drawRails(this, it.a, it.b)
+      } else if (it.kind === K_SHEET) this.drawHanging(it.ref as Sheet, input)
+      else if (it.kind === K_RAILS) drawRails(this, it.a, it.b)
       else {
         g.globalAlpha = 1
         this.drawRunner(input)
@@ -526,7 +540,7 @@ export class Renderer implements View {
   }
 
   private paletteAt(z: number, scheme: "light" | "dark"): { p: Palette; b: Biome } {
-    const i = biomeAt(z) % BIOME_COUNT
+    const i = this.land(z)
     return { p: paletteOf(i, scheme), b: BIOMES[i] as Biome }
   }
 
@@ -578,8 +592,8 @@ export class Renderer implements View {
     } else if (o.kind === "wall") {
       this.shadow(x, 0, o.z + o.len * 0.5, hw * 1.15, 1.2)
       this.drawWall(b, p, x, o)
-    } else if (o.kind === "cart" && (LANDS[biomeAt(o.z) % BIOME_COUNT]?.cart ?? "lantern") !== "lantern") {
-      this.drawRoller(LANDS[biomeAt(o.z) % BIOME_COUNT]?.cart ?? "hay", p, x, cartZ(o, input.world.runner.z), o, input)
+    } else if (o.kind === "cart" && (LANDS[this.land(o.z)]?.cart ?? "lantern") !== "lantern") {
+      this.drawRoller(LANDS[this.land(o.z)]?.cart ?? "hay", p, x, cartZ(o, input.world.runner.z), o, input)
     } else if (o.kind === "cart") {
       const z = cartZ(o, input.world.runner.z)
       this.shadow(x, 0, z + o.len * 0.5, hw, 1.2)
@@ -678,9 +692,12 @@ export class Renderer implements View {
       const s = this.ps
       const r = 0.85 * s
       g.fillStyle = "#ffffff"
+      g.strokeStyle = "#35588f"
+      g.lineWidth = Math.max(1.5, 0.07 * s)
       g.beginPath()
       g.arc(this.px, this.py, r, 0, Math.PI * 2)
       g.fill()
+      g.stroke()
       g.fillStyle = "rgba(120,150,210,0.35)"
       g.beginPath()
       g.arc(this.px + r * 0.25, this.py + r * 0.2, r * 0.8, -0.3, 2.2)
@@ -960,7 +977,7 @@ export class Renderer implements View {
   }
 
   private drawDecor(z: number, x: number, h: number, input: SceneInput): void {
-    const biome = biomeAt(z) % BIOME_COUNT
+    const biome = this.land(z)
     const b = BIOMES[biome] as Biome
     const kind = b.decor[h % b.decor.length] ?? "tree"
     const list = decorSprites(biome, input.scheme, kind)
@@ -976,7 +993,7 @@ export class Renderer implements View {
 
   private drawGate(z: number, index: number, input: SceneInput): void {
     const g = this.g
-    const biome = index % BIOME_COUNT
+    const biome = this.land(index * BIOME_LEN + 1)
     const p = paletteOf(biome, input.scheme)
     for (const side of [-1, 1]) this.box(side * 4.6 - 0.3, side * 4.6 + 0.3, 0, 6.8, z, z + 0.6, p.arch[1], mix(p.arch[1], "#ffffff", 0.3), mix(p.arch[1], "#000000", 0.25))
     this.box(-4.9, 4.9, 5.4, 6.6, z, z + 0.4, p.arch[0], mix(p.arch[0], "#ffffff", 0.3), mix(p.arch[0], "#000000", 0.2))
@@ -1036,10 +1053,22 @@ export class Renderer implements View {
       lean: this.lean,
       squash: this.squash,
       crumple: crumple > 0 ? Math.max(0.01, crumple) : 0,
+      fall: FALLS[w.crashedInto?.kind ?? "hedge"],
       plane: w.flying,
       time: input.time,
     }
-    drawRunner(g, this.px, this.py, s, input.look.animal, input.look.paper, pose)
+    const form = w.status === "running" && crumple === 0 ? w.form : null
+    if (w.folding) {
+      this.drawFolding(input, this.px, this.py, s, pose)
+      return
+    }
+    if (form !== this.lastForm) {
+      this.lastForm = form
+      this.folds = 0
+      this.turn = 1
+    }
+    if (form === "boat" || form === "hopper") drawForm(g, form, this.px, this.py, s, input.look.animal, input.look.paper, pose)
+    else drawRunner(g, this.px, this.py, s, input.look.animal, input.look.paper, input.face ? { ...pose, face: input.face, wave: input.wave ?? 0 } : pose)
     g.globalAlpha = 1
 
     // The crane's guard circles; the fan turns by the shoulder; gold shimmers.
@@ -1075,6 +1104,69 @@ export class Renderer implements View {
     this.emitTrail(input)
   }
 
+  /** A sheet hung across the road on a line between two poles, waiting to be folded. */
+  private drawHanging(sheet: Sheet, input: SceneInput): void {
+    const g = this.g
+    const sway = Math.sin(input.time * 2.2 + sheet.z) * 0.08
+    const line: [number, number][] = []
+    for (const side of [-1, 1]) {
+      if (!this.project(side * 3.9, 0, sheet.z)) return
+      const [bx, by, s] = [this.px, this.py, this.ps]
+      this.project(side * 3.9, 4.3, sheet.z)
+      line.push([this.px, this.py])
+      g.strokeStyle = "#fff4dc"
+      g.lineCap = "round"
+      g.lineWidth = Math.max(1.5, 0.16 * s)
+      g.beginPath()
+      g.moveTo(bx, by)
+      g.lineTo(this.px, this.py)
+      g.stroke()
+    }
+    const [a, b] = line as [[number, number], [number, number]]
+    g.strokeStyle = "rgba(60,40,70,0.8)"
+    g.lineWidth = Math.max(1, 0.05 * this.ps)
+    g.beginPath()
+    g.moveTo(a[0], a[1])
+    g.quadraticCurveTo((a[0] + b[0]) / 2, a[1] + 0.5 * this.ps, b[0], b[1])
+    g.stroke()
+    if (!this.project(sway, 2.75, sheet.z)) return
+    const s = this.ps
+    g.fillStyle = `rgba(255,255,255,${0.22 + 0.1 * Math.sin(input.time * 4)})`
+    g.beginPath()
+    g.arc(this.px, this.py, 1.9 * s, 0, Math.PI * 2)
+    g.fill()
+    g.save()
+    g.translate(this.px, this.py)
+    g.rotate(sway * 0.6)
+    drawSheet(g, 1.2 * s, input.look.paper, [], 1, FOLDS[sheet.form][0], input.time)
+    g.scale(s / 40, s / 40)
+    drawPowerIcon(g, sheet.form, 20)
+    g.restore()
+  }
+
+  /** The fold: the runner turns round to us, holding up the sheet the child is folding. */
+  private drawFolding(input: SceneInput, x: number, y: number, s: number, pose: Pose): void {
+    const g = this.g
+    const f = input.world.folding
+    if (!f) return
+    if (f.step !== this.folds) {
+      this.folds = f.step
+      this.turn = f.step === 0 ? 1 : 0
+    }
+    this.turn = Math.min(1, this.turn + input.dt * (input.calm ? 8 : 4.5))
+    const float = input.calm ? 0 : Math.sin(input.time * 3) * 0.05
+    const cy = y - (2.75 + float) * s
+    g.fillStyle = "rgba(255,255,255,0.28)"
+    g.beginPath()
+    g.arc(x, cy, 1.75 * s, 0, Math.PI * 2)
+    g.fill()
+    drawRunner(g, x, y, s, input.look.animal, input.look.paper, { ...pose, slide: 0, air: false, squash: 1, crumple: 0, plane: false, lean: 0, face: f.step === 0 ? "wow" : "happy", wave: 1 })
+    g.save()
+    g.translate(x, cy)
+    drawSheet(g, 1.15 * s, input.look.paper, FOLDS[f.form].slice(0, f.step), this.turn, this.turn >= 1 ? f.want : null, input.time)
+    g.restore()
+  }
+
   /** The paper pal: beside the runner, on the side with more room, bobbing. */
   private drawCompanion(input: SceneInput): void {
     const id = input.look.pal
@@ -1082,16 +1174,16 @@ export class Renderer implements View {
     const r = input.world.runner
     const want = r.lane === 2 ? -1.25 : 1.25
     this.palX += (want - this.palX) * Math.min(1, input.dt * 3)
-    // The whale swims high and wide, out of the way of what is ahead.
+    // It keeps just behind the runner's shoulder, low, so it never covers what is ahead; the whale swims high and wide.
     const big = id === "whale"
     const bob = Math.sin(input.time * (big ? 1.6 : 3.2)) * (big ? 0.2 : 0.14)
-    const y = r.y + (big ? 3.6 : 1.75) + bob
-    if (!this.project(r.x + this.palX * (big ? 2.1 : 1), y, r.z + (big ? -0.5 : 0.4))) return
+    const y = r.y + (big ? 3.6 : 0.62) + bob
+    if (!this.project(r.x + this.palX * (big ? 2.1 : 1), y, r.z + (big ? -0.5 : -0.9))) return
     const g = this.g
     g.save()
     g.translate(this.px, this.py)
     if (this.palX < 0) g.scale(-1, 1)
-    drawPal(g, id, this.ps * (big ? 0.8 : 0.55), input.time)
+    drawPal(g, id, this.ps * (big ? 0.8 : 0.44), input.time)
     g.restore()
   }
 
@@ -1104,7 +1196,7 @@ export class Renderer implements View {
       this.dustT -= input.dt
       if (this.dustT <= 0) {
         this.dustT = 0.045
-        const dust = biomeAt(r.z) % BIOME_COUNT === 3 ? "rgba(255,255,255,0.85)" : "rgba(235,215,185,0.75)"
+        const dust = this.land(r.z) === 3 ? "rgba(255,255,255,0.85)" : "rgba(235,215,185,0.75)"
         this.particles.add(PUFF, r.x + (Math.random() - 0.5) * 0.7, r.support + 0.08, r.z - 0.5, (Math.random() - 0.5) * 1.5, 0.8, -3, 0.4, 0.17, dust, 0)
       }
     }
@@ -1121,6 +1213,12 @@ export class Renderer implements View {
     if (trail === "confetti") this.particles.add(CONFETTI, x, y, z, (Math.random() - 0.5) * 3, 2, -3, 0.9, 0.11, CONFETTI_COLORS[(Math.random() * 5) | 0] as string, 6)
     else if (trail === "petals") this.particles.add(CONFETTI, x, y, z, (Math.random() - 0.5) * 2, 1, -2, 1.2, 0.1, Math.random() < 0.5 ? "#ffb3cf" : "#ffe0ec", 2)
     else if (trail === "sparkle") this.particles.add(SPARK, x, y, z, (Math.random() - 0.5) * 1.5, 1.5, -2, 0.7, 0.07, Math.random() < 0.5 ? "#ffffff" : "#bfe6ff", 1)
+    else if (trail === "leaves") this.particles.add(CONFETTI, x, y, z, (Math.random() - 0.5) * 2, 1.2, -2, 1.1, 0.13, (["#e8833a", "#f2b01e", "#b8452a"] as const)[(Math.random() * 3) | 0] as string, 3)
+    else if (trail === "bubbles") this.particles.add(PUFF, x, y, z, (Math.random() - 0.5) * 1.2, 1.4, -2, 0.9, 0.09, Math.random() < 0.5 ? "rgba(210,250,255,0.95)" : "rgba(255,225,250,0.95)", 0)
+    else if (trail === "comet") {
+      this.particles.add(SPARK, r.x, r.y + 0.6, z, (Math.random() - 0.5) * 0.6, 0.2, -4, 0.7, 0.12, "#fff3b0", 0)
+      this.particles.add(PUFF, r.x, r.y + 0.6, z, 0, 0, -3, 0.45, 0.13, "rgba(255,150,90,0.8)", 0)
+    }
     else if (trail === "ribbon") {
       const hue = (input.time * 120) % 360
       this.particles.add(PUFF, r.x, r.y + 0.6, z, 0, 0, -1, 0.5, 0.16, `hsl(${hue} 90% 65%)`, 0)
@@ -1340,6 +1438,8 @@ export class Renderer implements View {
   }
 }
 
+const FALLS = { hedge: "ball", arch: "flat", wall: "pleat", cart: "tumble", block: "pleat" } as const
+
 const CONFETTI_COLORS = ["#ff6b6b", "#ffd23f", "#4fb3ff", "#7be08a", "#ff7aa8"]
 
 
@@ -1466,6 +1566,17 @@ function paintSky(g: Ctx, W: number, H: number, hy: number, b: Biome, p: Palette
       } else if (kind === "sea") {
         g.lineTo(x - step * 0.5, base - hgt * 0.25)
         g.lineTo(x, base - hgt * 0.1)
+      } else if (kind === "mesas") {
+        g.lineTo(x - step * 0.85, base - hgt * 1.1)
+        g.lineTo(x - step * 0.25, base - hgt * 1.1)
+        g.lineTo(x - step * 0.1, base - hgt * 0.35)
+        g.lineTo(x, base - hgt * 0.3)
+      } else if (kind === "reef") {
+        g.lineTo(x - step * 0.75, base - hgt * 0.9)
+        g.lineTo(x - step * 0.6, base - hgt * 0.4)
+        g.lineTo(x - step * 0.4, base - hgt * 1.25)
+        g.lineTo(x - step * 0.2, base - hgt * 0.5)
+        g.lineTo(x, base - hgt * 0.7)
       } else if (kind === "peaks") {
         g.lineTo(x - step * 0.5, base - hgt * 1.4)
         g.lineTo(x, base - hgt * 0.3)
@@ -1639,7 +1750,7 @@ function landmarks(g: Ctx, W: number, hy: number, b: Biome, p: Palette, unit: nu
       g.quadraticCurveTo(x + unit * 0.6, y - unit * 1.2, x + unit * 1.6, y - unit * 0.6)
     }
     g.stroke()
-  } else {
+  } else if (b.farKind === "clouds") {
     // Ribbons of light, and a ringed world.
     for (const [y0, c] of [
       [0.2, "rgba(120,255,200,0.16)"],

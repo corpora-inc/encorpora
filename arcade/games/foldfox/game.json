@@ -23,8 +23,10 @@
   "skus": {
     "animal-frog": { "price": 300 },
     "animal-bunny": { "price": 300 },
+    "animal-bear": { "price": 400 },
     "animal-penguin": { "price": 450 },
     "animal-tiger": { "price": 600 },
+    "animal-raccoon": { "price": 900 },
     "animal-dragon": { "price": 1500 },
     "paper-sky": { "price": 120 },
     "paper-mint": { "price": 120 },
@@ -32,11 +34,19 @@
     "paper-stripes": { "price": 180 },
     "paper-washi": { "price": 240 },
     "paper-news": { "price": 240 },
+    "paper-leaf": { "price": 300 },
+    "paper-map": { "price": 400 },
     "paper-night": { "price": 600 },
+    "paper-marble": { "price": 700 },
+    "paper-rainbow": { "price": 800 },
     "paper-gold": { "price": 900 },
+    "paper-galaxy": { "price": 1200 },
     "trail-confetti": { "price": 150 },
     "trail-petals": { "price": 200 },
+    "trail-leaves": { "price": 250 },
     "trail-sparkle": { "price": 300 },
+    "trail-bubbles": { "price": 350 },
+    "trail-comet": { "price": 450 },
     "trail-ribbon": { "price": 600 }
   },
   "awards": {},
@@ -54,6 +64,7 @@
     }
   },
   "stress": true,
+  "pilot": true,
   "media": { "image": "media/card.webp", "clip": "media/clip.webm" },
   "burn": "standard"
 }

@@ -7,6 +7,7 @@ import {
   airTime,
   BLOCK_H,
   HALF_D,
+  jumpSpeed,
   laneX,
   type Move,
   newRunner,
@@ -20,7 +21,19 @@ import {
   supportAt,
   TICK,
 } from "./physics.ts"
-import { BIOMES, biomeAt, type Item, type PowerKind, type Star, Track } from "./track.ts"
+import { biomeAt, type Form, type Item, type PowerKind, type Sheet, type Star, Track } from "./track.ts"
+
+/** Everything that runs for a while: power-ups, and what a sheet was folded into. */
+export type Timed = PowerKind | Form
+export const TIMED: readonly Timed[] = ["plane", "boat", "hopper", "fan", "gold"]
+export const isForm = (kind: Timed): kind is Form => kind === "plane" || kind === "boat" || kind === "hopper"
+
+/** The swipes that fold each shape, in order. */
+export const FOLDS: Record<Form, readonly [Action, Action]> = {
+  plane: ["left", "right"],
+  boat: ["jump", "left"],
+  hopper: ["slide", "jump"],
+}
 
 export type WorldEvent =
   | { readonly type: "jump" }
@@ -29,7 +42,7 @@ export type WorldEvent =
   | { readonly type: "lane"; readonly dir: -1 | 1 }
   | { readonly type: "star"; readonly streak: number; readonly x: number; readonly y: number; readonly z: number; readonly pulled: boolean }
   | { readonly type: "power"; readonly kind: PowerKind; readonly x: number; readonly y: number; readonly z: number }
-  | { readonly type: "power-end"; readonly kind: PowerKind }
+  | { readonly type: "power-end"; readonly kind: Timed }
   | { readonly type: "crash"; readonly obstacle: Obstacle }
   | { readonly type: "guard"; readonly obstacle: Obstacle }
   | { readonly type: "bump"; readonly obstacle: Obstacle }
@@ -38,6 +51,13 @@ export type WorldEvent =
   | { readonly type: "cleared"; readonly kind: "hedge" | "arch" }
   | { readonly type: "biome"; readonly index: number }
   | { readonly type: "taught"; readonly move: Move }
+  /** A sheet reached: the child folds it. Then each fold, and the shape it makes. */
+  | { readonly type: "sheet"; readonly form: Form }
+  | { readonly type: "fold"; readonly step: number }
+  | { readonly type: "folded"; readonly form: Form }
+  /** The boat goes through something, the hopper springs off something. */
+  | { readonly type: "smash"; readonly obstacle: Obstacle }
+  | { readonly type: "boing"; readonly obstacle: Obstacle }
   /** A move that does nothing now: a lesson or a fold asks for another. */
   | { readonly type: "wobble" }
 
@@ -52,17 +72,32 @@ export type RunCounts = {
   planes: number
   roof: number
   carts: number
+  /** The land it is in, by index. */
   biome: number
+  /** Gates into another land run through. */
+  gates: number
+  /** Lands run in, one bit each. */
+  seen: number
+  folds: number
+  smashes: number
+  boings: number
+  /** Stars taken one after another, with no pause between. */
   streak: number
   bestStreak: number
   /** Pal pieces found. */
   pals: number
 }
 
-export const emptyCounts = (): RunCounts => ({ stars: 0, hops: 0, ducks: 0, near: 0, lanes: 0, powers: 0, planes: 0, roof: 0, carts: 0, biome: 0, streak: 0, bestStreak: 0, pals: 0 })
+export const emptyCounts = (): RunCounts => ({ stars: 0, hops: 0, ducks: 0, near: 0, lanes: 0, powers: 0, planes: 0, roof: 0, carts: 0, biome: 0, gates: 0, seen: 0, folds: 0, smashes: 0, boings: 0, streak: 0, bestStreak: 0, pals: 0 })
 
 /** How long each power-up lasts, seconds. The crane's guard lasts until it is used. */
-export const POWER_TIME: Record<PowerKind, number> = { plane: 6.5, fan: 9, gold: 10, crane: 0 }
+export const POWER_TIME: Record<Timed, number> = { plane: 6.5, boat: 8, hopper: 9, fan: 9, gold: 10, crane: 0 }
+/** How much quicker the hopper leaves the ground: high enough to clear anything. */
+export const SPRING = 1.72
+/** Stars a smash or a boing shakes loose. */
+export const LOOSE = 2
+/** Seconds without a star that end a chain of them. */
+export const CHAIN = 1.1
 export const FLY_Y = 4.3
 /** How far ahead the fan pulls stars from, metres. */
 export const FAN_REACH = 26
@@ -85,6 +120,13 @@ export type WorldOptions = {
   readonly multiplier?: number
   /** Where it starts (stress starts deep). */
   readonly from?: number
+  /** Quiet help for a child whose runs have been short, 0 to 1. */
+  readonly ease?: number
+  /** What sheets may fold into; none, no sheets. */
+  readonly forms?: readonly Form[]
+  /** The lands the road passes through, in order, and which of them it starts in. */
+  readonly lands?: readonly number[]
+  readonly startLand?: number
 }
 
 export class World {
@@ -101,13 +143,15 @@ export class World {
   /** Time runs this much slower in a teaching moment. */
   timeScale = 1
   /** Seconds left of each timed power-up. */
-  readonly power: Record<PowerKind, number> = { plane: 0, fan: 0, gold: 0, crane: 0 }
+  readonly power: Record<Timed, number> = { plane: 0, boat: 0, hopper: 0, fan: 0, gold: 0, crane: 0 }
   /** The crane's guard is up. */
   guard = false
   /** Seconds in which nothing is solid. */
   ghost = 0
   /** What a teaching moment is asking for now, or null. */
   teaching: { readonly move: Move; readonly dir: -1 | 0 | 1; readonly obstacle: Obstacle } | null = null
+  /** A sheet being folded: time stands still, and the next swipe it wants. */
+  folding: { readonly form: Form; readonly want: Action; readonly step: number } | null = null
   readonly events: WorldEvent[] = []
   readonly revives: number[] = []
 
@@ -119,6 +163,11 @@ export class World {
   private passedTo: number
   private lastLane = { from: 1, at: -10 }
   private biome = 0
+  private readonly lands: readonly number[]
+  private readonly landFrom: number
+  private lastStar = -10
+  /** Time comes back slowly after the host's pause. */
+  private waking = false
   private flyY: number | null = null
   private justTaught: Move | null = null
   /** The right move, pressed before its spot in a teaching moment: done at the spot. */
@@ -134,11 +183,14 @@ export class World {
     this.multiplier = options.multiplier ?? 1
     this.learned = new Set(options.learned ?? [])
     const intro = this.stress || this.learned.size >= 3 ? [] : (["hop-row", "duck-row", "side-step", "ramp-up"] as const).filter((id) => !this.learned.has(moveOf(id)))
-    this.track = new Track(options.seed, { intro, from: this.start, noItems: this.stress, noPals: this.stress || (options.invincible ?? false) })
+    this.track = new Track(options.seed, { intro, from: this.start, noItems: this.stress, noPals: this.stress || (options.invincible ?? false), ease: options.ease ?? 0, forms: this.invincible ? [] : (options.forms ?? []) })
     this.runner = newRunner(this.start, 1)
     this.passedTo = this.start
+    this.lands = options.lands ?? [0, 1, 2, 3, 4]
+    this.landFrom = Math.max(0, this.lands.indexOf(options.startLand ?? this.lands[0] ?? 0))
     this.biome = biomeAt(this.start)
-    this.counts.biome = this.biome
+    this.counts.biome = this.landAt(this.start)
+    this.counts.seen = 1 << this.counts.biome
     if (options.headStart) this.takePower("plane", POWER_TIME.plane + 2)
     if (this.stress) {
       this.power.fan = 1e9
@@ -153,7 +205,7 @@ export class World {
   }
 
   get speed(): number {
-    return speedAt(this.runner.z)
+    return speedAt(this.runner.z, this.track.ease)
   }
 
   get score(): number {
@@ -164,14 +216,58 @@ export class World {
     return this.flyY !== null
   }
 
+  /** The land at a depth. */
+  landAt(z: number): number {
+    return this.lands[(this.landFrom + biomeAt(z)) % this.lands.length] ?? 0
+  }
+
   get biomeIndex(): number {
-    return this.biome % BIOMES
+    return this.landAt(this.runner.z)
+  }
+
+  /** The folded shape it goes as now, if any. */
+  get form(): Form | null {
+    return this.power.plane > 0 ? "plane" : this.power.boat > 0 ? "boat" : this.power.hopper > 0 ? "hopper" : null
   }
 
   /** A move from the child. Held a moment if it cannot happen yet. */
   input(action: Action): void {
     if (this.status !== "running") return
+    if (this.folding) {
+      this.fold(action)
+      return
+    }
     if (!this.apply(action)) this.buffered = { action, until: this.time + BUFFER }
+  }
+
+  /** One swipe of a fold: the right one creases the paper, any other is a wobble. */
+  private fold(action: Action): void {
+    const f = this.folding
+    if (!f) return
+    if (action !== f.want) {
+      this.events.push({ type: "wobble" })
+      return
+    }
+    this.events.push({ type: "fold", step: f.step })
+    const next = FOLDS[f.form][f.step + 1]
+    if (next) {
+      this.folding = { form: f.form, want: next, step: f.step + 1 }
+      return
+    }
+    this.folding = null
+    this.counts.folds += 1
+    this.events.push({ type: "folded", form: f.form })
+    this.takePower(f.form, POWER_TIME[f.form])
+    this.ghost = Math.max(this.ghost, 0.8)
+    this.timeScale = 0.25
+    this.buffered = null
+  }
+
+  /** After the host's pause: time comes back over about a second, so nobody lands in a wall. */
+  wake(): void {
+    if (this.status !== "running") return
+    this.timeScale = Math.min(this.timeScale, 0.08)
+    this.waking = true
   }
 
   private apply(action: Action): boolean {
@@ -199,7 +295,7 @@ export class World {
     }
     const lane = r.lane
     const grounded = r.grounded
-    const ok = act(r, action, this.speed)
+    const ok = act(r, action, this.speed, this.power.hopper > 0 ? SPRING : 1)
     if (!ok) return false
     if (action === "left" || action === "right") {
       this.lastLane = { from: lane, at: this.time }
@@ -213,9 +309,9 @@ export class World {
 
   /** Advance by dt seconds of the frame. */
   update(dt: number): void {
-    if (this.status !== "running") return
+    if (this.status !== "running" || this.folding) return
     this.acc += Math.min(dt, 0.1) * this.timeScale
-    while (this.acc >= TICK && this.status === "running") {
+    while (this.acc >= TICK && this.status === "running" && !this.folding) {
       this.acc -= TICK
       this.tick()
     }
@@ -246,7 +342,7 @@ export class World {
     }
 
     // Power-ups wear off.
-    for (const kind of ["plane", "fan", "gold"] as const) {
+    for (const kind of TIMED) {
       if (this.power[kind] <= 0) continue
       this.power[kind] -= TICK
       if (this.power[kind] <= 0) {
@@ -254,12 +350,13 @@ export class World {
         if (kind === "plane") {
           this.flyY = null
           r.vy = 0
-          this.ghost = Math.max(this.ghost, 1.6)
         }
+        if (isForm(kind)) this.ghost = Math.max(this.ghost, 1.6)
         this.events.push({ type: "power-end", kind })
       }
     }
-    if (this.ghost > 0) this.ghost = Math.max(0, this.ghost - TICK)
+    // Safety never runs out inside something, nor right in front of it.
+    if (this.ghost > 0 && (this.ghost > TICK || this.clearHere(speed))) this.ghost = Math.max(0, this.ghost - TICK)
 
     const wasGrounded = r.grounded
     const vyBefore = r.vy
@@ -280,7 +377,27 @@ export class World {
       this.events.push({ type: "bump", obstacle: hit.bump })
     }
     if (hit.crash) {
-      if (this.guard) {
+      const o = hit.crash
+      const low = o.kind === "hedge" || o.kind === "arch" || o.kind === "cart"
+      if (this.power.boat > 0 && low) {
+        o.broken = true
+        this.counts.smashes += 1
+        this.counts.stars += LOOSE
+        this.events.push({ type: "smash", obstacle: o })
+      } else if (this.power.hopper > 0 && !r.grounded) {
+        o.broken = true
+        r.vy = jumpSpeed(speed) * 1.3
+        this.counts.boings += 1
+        this.counts.stars += LOOSE
+        this.events.push({ type: "boing", obstacle: o })
+      } else if (this.power.boat > 0 || this.power.hopper > 0) {
+        // The shape takes the knock and comes unfolded.
+        const kind = this.power.boat > 0 ? "boat" : "hopper"
+        this.power[kind] = 0
+        o.broken = true
+        this.ghost = Math.max(this.ghost, 1.2)
+        this.events.push({ type: "guard", obstacle: o }, { type: "power-end", kind })
+      } else if (this.guard) {
         this.guard = false
         hit.crash.broken = true
         this.ghost = Math.max(this.ghost, 0.8)
@@ -297,14 +414,44 @@ export class World {
     if (r.grounded && r.support >= BLOCK_H - 0.01) this.counts.roof += speed * TICK
     this.collect()
     this.passObstacles()
+    this.reachSheet()
 
     const biome = biomeAt(r.z)
     if (biome !== this.biome) {
       this.biome = biome
-      this.counts.biome = Math.max(this.counts.biome, biome)
-      this.events.push({ type: "biome", index: biome % BIOMES })
+      const land = this.landAt(r.z)
+      this.counts.biome = land
+      this.counts.gates += 1
+      this.counts.seen |= 1 << land
+      this.events.push({ type: "biome", index: land })
     }
     this.track.forget(r.z)
+  }
+
+  /** Whether nothing solid is around the runner, or about to be, in its lane. */
+  private clearHere(speed: number): boolean {
+    const r = this.runner
+    for (const o of this.track.near(r.z - HALF_D - 0.1, r.z + HALF_D + speed * 0.3)) {
+      if (o.broken || o.kind === "block") continue
+      if (Math.abs(r.x - laneX(o.lane)) < OBST_HALF_W + 0.3 || o.lane === r.lane) return false
+    }
+    return true
+  }
+
+  /** A sheet hangs across every lane: reaching it is folding it, unless already in a shape. */
+  private reachSheet(): void {
+    const r = this.runner
+    for (const s of this.track.sheets as Sheet[]) {
+      if (s.z > r.z + 0.6) break
+      if (s.taken) continue
+      s.taken = true
+      if (this.form !== null || s.z < r.z - 3) continue
+      this.folding = { form: s.form, want: FOLDS[s.form][0], step: 0 }
+      this.teaching = null
+      this.held = null
+      this.events.push({ type: "sheet", form: s.form })
+      return
+    }
   }
 
   // ─── Stars and power-ups ─────────────────────────────────────────────────
@@ -341,7 +488,8 @@ export class World {
     }
     const n = this.power.gold > 0 ? 2 : 1
     this.counts.stars += n
-    this.counts.streak += 1
+    this.counts.streak = this.time - this.lastStar > CHAIN ? 1 : this.counts.streak + 1
+    this.lastStar = this.time
     this.counts.bestStreak = Math.max(this.counts.bestStreak, this.counts.streak)
     this.events.push({ type: "star", streak: this.counts.streak, x: laneX(s.lane), y: s.y, z: s.z, pulled })
   }
@@ -353,11 +501,12 @@ export class World {
     this.takePower(item.kind, POWER_TIME[item.kind])
   }
 
-  private takePower(kind: PowerKind, seconds: number): void {
+  private takePower(kind: Timed, seconds: number): void {
     if (kind === "crane") {
       this.guard = true
       return
     }
+    if (isForm(kind)) for (const other of ["boat", "hopper"] as const) this.power[other] = 0
     this.power[kind] = Math.max(this.power[kind], seconds)
     if (kind === "plane") {
       this.counts.planes += 1
@@ -420,7 +569,7 @@ export class World {
     const r = this.runner
     let want = 1
     this.teaching = null
-    if (this.status === "running" && this.flyY === null && !this.invincible) {
+    if (this.status === "running" && this.form === null && !this.invincible) {
       const speed = this.speed
       for (const o of this.track.near(r.z, r.z + speed * 1.2 + 4)) {
         if (!o.teach || o.teach === "ramp" || this.learned.has(o.teach) || o.broken || this.answered.has(o.id)) continue
@@ -438,10 +587,13 @@ export class World {
       }
     }
     // Back to full speed quickly once taught.
-    const rate = want > this.timeScale ? 4 : 30
+    const rate = want > this.timeScale ? (this.waking ? 2 : 4) : 30
     this.timeScale += (want - this.timeScale) * Math.min(1, dt * rate)
     if (want === 0 && this.timeScale < 0.02) this.timeScale = 0
-    if (want === 1 && this.timeScale > 0.98) this.timeScale = 1
+    if (want === 1 && this.timeScale > 0.98) {
+      this.timeScale = 1
+      this.waking = false
+    }
     if (this.justTaught) {
       this.events.push({ type: "taught", move: this.justTaught })
       this.justTaught = null

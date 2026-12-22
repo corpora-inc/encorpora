@@ -3,10 +3,12 @@
 // earned by play; where the host keeps a wallet, its points open one sooner.
 // Pals are only found: a piece of one lies on a risky line in each land.
 
+import type { Form } from "./sim/track.ts"
+
 export type Shelf = "animals" | "papers" | "trails" | "pals"
 
-/** How play earns a piece: fold rank, stars ever grabbed, the furthest run, or pal pieces found. */
-export type Earn = { readonly rank: number } | { readonly stars: number } | { readonly far: number } | { readonly pals: number }
+/** How play earns a piece: fold rank, stars ever grabbed, metres ever run, sheets ever folded, or pal pieces found. */
+export type Earn = { readonly rank: number } | { readonly stars: number } | { readonly total: number } | { readonly folds: number } | { readonly pals: number }
 
 export type Piece = {
   readonly id: string
@@ -17,50 +19,84 @@ export type Piece = {
   readonly earn: Earn | null
 }
 
-export type AnimalId = "fox" | "frog" | "bunny" | "penguin" | "tiger" | "dragon"
-export type PaperId = "own" | "sky" | "mint" | "dots" | "stripes" | "washi" | "news" | "night" | "gold"
-export type TrailId = "none" | "confetti" | "petals" | "sparkle" | "ribbon"
-export type PalId = "none" | "butterfly" | "bird" | "fish" | "owl" | "whale"
+export type AnimalId = "fox" | "frog" | "bunny" | "penguin" | "tiger" | "dragon" | "bear" | "raccoon"
+export type PaperId = "own" | "sky" | "mint" | "dots" | "stripes" | "washi" | "news" | "night" | "gold" | "map" | "marble" | "leaf" | "rainbow" | "galaxy"
+export type TrailId = "none" | "confetti" | "petals" | "sparkle" | "ribbon" | "leaves" | "bubbles" | "comet"
+export type PalId = "none" | "butterfly" | "bird" | "fish" | "owl" | "whale" | "bee" | "jelly" | "dragonlet"
 
 export const ANIMALS: readonly (Piece & { readonly id: AnimalId })[] = [
   { id: "fox", shelf: "animals", name: "Fox", sku: null, earn: null },
-  { id: "frog", shelf: "animals", name: "Frog", sku: "animal-frog", earn: { rank: 2 } },
-  { id: "bunny", shelf: "animals", name: "Bunny", sku: "animal-bunny", earn: { rank: 4 } },
-  { id: "penguin", shelf: "animals", name: "Penguin", sku: "animal-penguin", earn: { rank: 7 } },
-  { id: "tiger", shelf: "animals", name: "Tiger", sku: "animal-tiger", earn: { rank: 10 } },
-  { id: "dragon", shelf: "animals", name: "Dragon", sku: "animal-dragon", earn: { rank: 15 } },
+  { id: "frog", shelf: "animals", name: "Frog", sku: "animal-frog", earn: { rank: 1 } },
+  { id: "bunny", shelf: "animals", name: "Bunny", sku: "animal-bunny", earn: { rank: 3 } },
+  { id: "bear", shelf: "animals", name: "Bear", sku: "animal-bear", earn: { rank: 6 } },
+  { id: "penguin", shelf: "animals", name: "Penguin", sku: "animal-penguin", earn: { rank: 10 } },
+  { id: "tiger", shelf: "animals", name: "Tiger", sku: "animal-tiger", earn: { rank: 15 } },
+  { id: "raccoon", shelf: "animals", name: "Raccoon", sku: "animal-raccoon", earn: { rank: 22 } },
+  { id: "dragon", shelf: "animals", name: "Dragon", sku: "animal-dragon", earn: { rank: 30 } },
 ]
 
 export const PAPERS: readonly (Piece & { readonly id: PaperId })[] = [
   { id: "own", shelf: "papers", name: "Classic", sku: null, earn: null },
-  { id: "sky", shelf: "papers", name: "Sky", sku: "paper-sky", earn: { stars: 150 } },
-  { id: "mint", shelf: "papers", name: "Mint", sku: "paper-mint", earn: { stars: 400 } },
-  { id: "dots", shelf: "papers", name: "Dots", sku: "paper-dots", earn: { stars: 800 } },
-  { id: "stripes", shelf: "papers", name: "Stripes", sku: "paper-stripes", earn: { stars: 1300 } },
-  { id: "washi", shelf: "papers", name: "Blossom", sku: "paper-washi", earn: { stars: 2000 } },
-  { id: "news", shelf: "papers", name: "Newsprint", sku: "paper-news", earn: { stars: 2800 } },
-  { id: "night", shelf: "papers", name: "Night", sku: "paper-night", earn: { stars: 4000 } },
-  { id: "gold", shelf: "papers", name: "Gold", sku: "paper-gold", earn: { stars: 6000 } },
+  { id: "sky", shelf: "papers", name: "Sky", sku: "paper-sky", earn: { stars: 120 } },
+  { id: "mint", shelf: "papers", name: "Mint", sku: "paper-mint", earn: { stars: 500 } },
+  { id: "dots", shelf: "papers", name: "Dots", sku: "paper-dots", earn: { stars: 1200 } },
+  { id: "stripes", shelf: "papers", name: "Stripes", sku: "paper-stripes", earn: { stars: 2400 } },
+  { id: "washi", shelf: "papers", name: "Blossom", sku: "paper-washi", earn: { stars: 4200 } },
+  { id: "news", shelf: "papers", name: "Newsprint", sku: "paper-news", earn: { stars: 6500 } },
+  { id: "leaf", shelf: "papers", name: "Leaf", sku: "paper-leaf", earn: { stars: 9500 } },
+  { id: "map", shelf: "papers", name: "Old map", sku: "paper-map", earn: { stars: 13000 } },
+  { id: "night", shelf: "papers", name: "Night", sku: "paper-night", earn: { stars: 17500 } },
+  { id: "marble", shelf: "papers", name: "Marble", sku: "paper-marble", earn: { stars: 23000 } },
+  { id: "rainbow", shelf: "papers", name: "Rainbow", sku: "paper-rainbow", earn: { stars: 30000 } },
+  { id: "gold", shelf: "papers", name: "Gold", sku: "paper-gold", earn: { stars: 44000 } },
+  { id: "galaxy", shelf: "papers", name: "Galaxy", sku: "paper-galaxy", earn: { stars: 64000 } },
 ]
 
 export const TRAILS: readonly (Piece & { readonly id: TrailId })[] = [
   { id: "none", shelf: "trails", name: "None", sku: null, earn: null },
-  { id: "confetti", shelf: "trails", name: "Confetti", sku: "trail-confetti", earn: { far: 500 } },
-  { id: "petals", shelf: "trails", name: "Petals", sku: "trail-petals", earn: { far: 1000 } },
-  { id: "sparkle", shelf: "trails", name: "Sparkle", sku: "trail-sparkle", earn: { far: 2000 } },
-  { id: "ribbon", shelf: "trails", name: "Ribbon", sku: "trail-ribbon", earn: { far: 3500 } },
+  { id: "confetti", shelf: "trails", name: "Confetti", sku: "trail-confetti", earn: { folds: 5 } },
+  { id: "petals", shelf: "trails", name: "Petals", sku: "trail-petals", earn: { folds: 20 } },
+  { id: "leaves", shelf: "trails", name: "Leaves", sku: "trail-leaves", earn: { folds: 45 } },
+  { id: "sparkle", shelf: "trails", name: "Sparkle", sku: "trail-sparkle", earn: { folds: 80 } },
+  { id: "bubbles", shelf: "trails", name: "Bubbles", sku: "trail-bubbles", earn: { folds: 125 } },
+  { id: "comet", shelf: "trails", name: "Comet", sku: "trail-comet", earn: { folds: 180 } },
+  { id: "ribbon", shelf: "trails", name: "Ribbon", sku: "trail-ribbon", earn: { folds: 250 } },
 ]
 
 export const PALS: readonly (Piece & { readonly id: PalId })[] = [
   { id: "none", shelf: "pals", name: "None", sku: null, earn: null },
   { id: "butterfly", shelf: "pals", name: "Butterfly", sku: null, earn: { pals: 3 } },
-  { id: "bird", shelf: "pals", name: "Songbird", sku: null, earn: { pals: 8 } },
-  { id: "fish", shelf: "pals", name: "Sky fish", sku: null, earn: { pals: 15 } },
-  { id: "owl", shelf: "pals", name: "Owl", sku: null, earn: { pals: 24 } },
-  { id: "whale", shelf: "pals", name: "Whale", sku: null, earn: { pals: 35 } },
+  { id: "bird", shelf: "pals", name: "Songbird", sku: null, earn: { pals: 10 } },
+  { id: "bee", shelf: "pals", name: "Bumblebee", sku: null, earn: { pals: 22 } },
+  { id: "fish", shelf: "pals", name: "Sky fish", sku: null, earn: { pals: 40 } },
+  { id: "owl", shelf: "pals", name: "Owl", sku: null, earn: { pals: 65 } },
+  { id: "jelly", shelf: "pals", name: "Jellyfish", sku: null, earn: { pals: 95 } },
+  { id: "whale", shelf: "pals", name: "Whale", sku: null, earn: { pals: 130 } },
+  { id: "dragonlet", shelf: "pals", name: "Little dragon", sku: null, earn: { pals: 170 } },
 ]
 
+/** Lands beyond the first five, by index: each joins the road after this many metres ever run. */
+export const LANDS_AT: readonly { readonly land: number; readonly total: number }[] = [
+  { land: 5, total: 15_000 },
+  { land: 6, total: 45_000 },
+  { land: 7, total: 90_000 },
+]
+
+/** The shapes a sheet may fold into, each after this many folds. */
+export const FORMS_AT: readonly { readonly form: Form; readonly folds: number }[] = [
+  { form: "plane", folds: 0 },
+  { form: "boat", folds: 2 },
+  { form: "hopper", folds: 8 },
+]
+
+/** The lands on the road, in order. */
+export const landsAt = (total: number): number[] => [0, 1, 2, 3, 4, ...LANDS_AT.filter((l) => total >= l.total).map((l) => l.land)]
+export const formsAt = (folds: number): Form[] => FORMS_AT.filter((f) => folds >= f.folds).map((f) => f.form)
+
 export const SHELVES: Record<Shelf, readonly Piece[]> = { animals: ANIMALS, papers: PAPERS, trails: TRAILS, pals: PALS }
+
+/** A piece's name in a save: ids repeat between shelves. */
+export const keyOf = (p: Piece): string => `${p.shelf}:${p.id}`
 
 export const ALL_PIECES: readonly Piece[] = [...ANIMALS, ...PAPERS, ...TRAILS, ...PALS]
 
@@ -75,17 +111,50 @@ export function nextPal(found: number): { readonly pal: (typeof PALS)[number]; r
   return null
 }
 
+/**
+ * What play earned under the first version's terms. A child who had a piece
+ * keeps it, whatever the terms are now.
+ */
+export function earnedBefore(old: { readonly rank: number; readonly stars: number; readonly far: number; readonly pals: number }): string[] {
+  const table: readonly [string, number, number][] = [
+    ["animals:frog", old.rank, 2],
+    ["animals:bunny", old.rank, 4],
+    ["animals:penguin", old.rank, 7],
+    ["animals:tiger", old.rank, 10],
+    ["animals:dragon", old.rank, 15],
+    ["papers:sky", old.stars, 150],
+    ["papers:mint", old.stars, 400],
+    ["papers:dots", old.stars, 800],
+    ["papers:stripes", old.stars, 1300],
+    ["papers:washi", old.stars, 2000],
+    ["papers:news", old.stars, 2800],
+    ["papers:night", old.stars, 4000],
+    ["papers:gold", old.stars, 6000],
+    ["trails:confetti", old.far, 500],
+    ["trails:petals", old.far, 1000],
+    ["trails:sparkle", old.far, 2000],
+    ["trails:ribbon", old.far, 3500],
+    ["pals:butterfly", old.pals, 3],
+    ["pals:bird", old.pals, 8],
+    ["pals:fish", old.pals, 15],
+    ["pals:owl", old.pals, 24],
+    ["pals:whale", old.pals, 35],
+  ]
+  return table.filter(([, have, need]) => have >= need).map(([key]) => key)
+}
+
 /** Every sku the game sells, as in game.json. */
 export const SKUS: readonly string[] = ALL_PIECES.flatMap((p) => (p.sku ? [p.sku] : []))
 
-export type Progress = { readonly rank: number; readonly stars: number; readonly far: number; readonly pals: number }
+export type Progress = { readonly rank: number; readonly stars: number; readonly total: number; readonly folds: number; readonly pals: number }
 
 export function earned(earn: Earn | null, p: Progress): boolean {
   if (earn === null) return true
   if ("rank" in earn) return p.rank >= earn.rank
   if ("stars" in earn) return p.stars >= earn.stars
   if ("pals" in earn) return p.pals >= earn.pals
-  return p.far >= earn.far
+  if ("folds" in earn) return p.folds >= earn.folds
+  return p.total >= earn.total
 }
 
 /** Each animal's own colours: body, belly, accent. */
@@ -96,4 +165,6 @@ export const ANIMAL_COLORS: Record<AnimalId, readonly [string, string, string]> 
   penguin: ["#2f3d5c", "#ffffff", "#ffb03b"],
   tiger: ["#ffa632", "#fff1dd", "#2a1d1a"],
   dragon: ["#2fbfa5", "#ffe58a", "#1d4f5c"],
+  bear: ["#a8714a", "#f3dcc0", "#4a2e20"],
+  raccoon: ["#8d93a6", "#f4f5fa", "#2c2f3f"],
 }

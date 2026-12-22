@@ -3,7 +3,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
-import { checkLive, endRun, type Mission, MAX_RANK, missionIcon, missionText, multiplierOf, newMission, progressOf, shownAfterRun, startingMissions } from "./missions.ts"
+import { checkLive, endRun, type Mission, MAX_RANK, MISSION_KINDS, missionIcon, missionText, multiplierOf, newMission, progressOf, shownAfterRun, startingMissions, tire } from "./missions.ts"
 import { emptyCounts } from "./sim/world.ts"
 
 test("a new player starts with three easy, different missions", () => {
@@ -43,29 +43,45 @@ test("one-run missions start again each run; running totals carry over", () => {
   )
 })
 
-test("new missions differ from the ones held, grow with experience, and stay in reach", () => {
-  for (let done = 0; done < 200; done += 7) {
-    for (let seed = 1; seed < 40; seed++) {
-      const others = startingMissions().slice(0, 2)
-      const m = newMission(seed, done, others)
-      assert.ok(!others.some((o) => o.k === m.k), "unlike the others")
-      assert.ok(m.t >= 1)
-      assert.ok(missionText(m).length > 0)
-      assert.ok(missionIcon(m.k).startsWith("i-"))
-      if (m.k === "biome") assert.ok(m.t <= 4, "a land that exists")
-      if (m.k === "distance") assert.ok(m.t <= 6000)
+test("new missions differ from the ones held and the one before, and fit the child's own runs", () => {
+  for (const typ of [120, 300, 900, 3000]) {
+    for (let done = 0; done < 100; done += 7) {
+      for (let seed = 1; seed < 40; seed++) {
+        const others = startingMissions().slice(0, 2)
+        const m = newMission(seed, { typ, done, forms: 1 + (done > 5 ? 2 : 0) }, others, "distance")
+        assert.ok(!others.some((o) => o.k === m.k) && m.k !== "distance", "unlike the others")
+        assert.ok(m.t >= 1)
+        assert.ok(missionText(m).length > 0 && missionText(m).length <= 40, missionText(m))
+        assert.ok(missionIcon(m.k).startsWith("i-"))
+      }
     }
   }
-  const early = newMission(1, 0, []).t
-  const sameKindLater = (() => {
-    const kind = newMission(1, 0, []).k
-    for (let seed = 1; seed < 500; seed++) {
-      const m = newMission(seed, 60, [])
-      if (m.k === kind) return m.t
-    }
-    return early
-  })()
-  assert.ok(sameKindLater >= early)
+  for (let seed = 1; seed < 400; seed++) {
+    const m = newMission(seed, { typ: 300, done: 30, forms: 3 }, [])
+    if (m.k === "distance") assert.ok(m.t <= 400, `a child who runs 300 m is asked for ${m.t}`)
+    if (m.k === "biome") assert.equal(m.t, 1)
+  }
+})
+
+test("shapes a child has not met are never asked for", () => {
+  for (let seed = 1; seed < 300; seed++) {
+    const m = newMission(seed, { typ: 400, done: 40, forms: 1 }, [])
+    assert.ok(m.k !== "smash" && m.k !== "boing")
+  }
+})
+
+test("a mission held long comes down to the child, and one that never moves gives way", () => {
+  const m: Mission = { k: "distance", t: 2000, p: 0, d: false }
+  const gone = Array.from({ length: 10 }, () => tire(m))
+  assert.ok(m.t < 1200, String(m.t))
+  assert.deepEqual(gone.indexOf(true), 9)
+  const kept: Mission = { k: "starsTotal", t: 400, p: 390, d: false }
+  for (let i = 0; i < 20; i++) assert.equal(tire(kept), false, "one under way stays")
+  assert.ok(kept.t > 390)
+})
+
+test("one of a thing is one", () => {
+  for (const k of MISSION_KINDS) assert.ok(!/\b1 \w+s\b/.test(missionText({ k, t: 1, p: 0, d: false }).replace("stars", "")), missionText({ k, t: 1, p: 0, d: false }))
 })
 
 test("rank multiplies the score and stops at its top", () => {
