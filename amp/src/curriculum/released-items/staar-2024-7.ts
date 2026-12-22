@@ -77,10 +77,12 @@ export const staar2024Grade7 = defineLedger(
       archetypeIds: ["measure.volume"],
       demand:
         "Find the volume of a pyramid with a triangular base from its base area and height",
-      status: "partial",
-      templateIds: ["solid-volume-context", "prism-volume-edges"],
+      status: "covered",
+      templateIds: ["solid-volume-context"],
       limitations:
-        "solid-volume-context uses pyramid volumes with a base given; a base that is itself a triangle to be measured is not practiced.",
+        "solid-volume-context (pyramid) finds the volume of a pyramid whose base is a right triangle with stated legs, so the area of the base comes first.",
+      labeledBy: "agent:types-to-date-relabel",
+      labeledAt: "2026-12-22",
     },
     {
       item: { number: "5", page: "rationale PDF p.5" },
@@ -215,10 +217,12 @@ export const staar2024Grade7 = defineLedger(
       archetypeIds: ["measure.circle"],
       demand:
         "Find the radius of a circle from its area of about 28.26 square centimeters",
-      status: "partial",
+      status: "covered",
       templateIds: ["circle-area-coefficient"],
       limitations:
-        "circle-area-coefficient finds an exact area from a radius or diameter; recovering the radius from an area with 3.14 is not practiced.",
+        "circle-area-coefficient (inverse) finds a radius from an area, with 3.14 for pi or as a multiple of pi, by entry; the choices are plain numbers.",
+      labeledBy: "agent:types-to-date-relabel",
+      labeledAt: "2026-12-22",
     },
     {
       item: { number: "15", page: "rationale PDF p.15" },
@@ -450,10 +454,12 @@ export const staar2024Grade7 = defineLedger(
       archetypeIds: ["measure.circle"],
       demand:
         "Choose the expression that gives pi from a circle with radius ten inches and its circumference",
-      status: "partial",
-      templateIds: ["circle-circumference-coefficient"],
+      status: "covered",
+      templateIds: ["pi-as-ratio"],
       limitations:
-        "circle-circumference-coefficient finds a circumference from a radius or diameter; writing pi as a ratio of circumference to diameter is not practiced.",
+        "pi-as-ratio chooses the ratio that equals pi, circumference to diameter, and divides a measured circumference by the diameter found from a radius.",
+      labeledBy: "agent:types-to-date-relabel",
+      labeledAt: "2026-12-22",
     },
     {
       item: { number: "34", page: "rationale PDF p.34" },

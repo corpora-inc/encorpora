@@ -37,10 +37,12 @@ export const satPractice9 = defineLedger(
       archetypeIds: ["measure.area"],
       demand:
         "Find a missing side of a triangle from its perimeter and the other two sides",
-      status: "partial",
-      templateIds: ["rectangle-missing-border-side"],
+      status: "covered",
+      templateIds: ["polygon-perimeter"],
       limitations:
-        "rectangle-missing-border-side recovers a side from a perimeter only for rectangles (elementary band); no template gives a triangle perimeter.",
+        "polygon-perimeter (missing side) gives the perimeter and the other sides of a triangle or another polygon and asks for the remaining side, by entry.",
+      labeledBy: "agent:types-to-date-relabel",
+      labeledAt: "2026-12-22",
     },
     {
       section: "Math module 1",
@@ -586,10 +588,15 @@ export const satPractice9 = defineLedger(
       archetypeIds: ["percent.change"],
       demand:
         "Express a percent increase as the multiplier relating new and old amounts",
-      status: "partial",
-      templateIds: ["percent-change-final"],
+      status: "covered",
+      templateIds: [
+        "percent-change-multiplier-form",
+        "percent-change-multiplier-entry",
+      ],
       limitations:
-        "percent-change-final uses the multiplier internally to compute a value; no template asks for the multiplier itself with rate-only distractors.",
+        "percent-change-multiplier-form chooses the expression, such as 1.12w, for an amount after a percent increase, with the rate alone and the decrease as other choices; percent-change-multiplier-entry enters the multiplier.",
+      labeledBy: "agent:types-to-date-relabel",
+      labeledAt: "2026-12-22",
     },
     {
       section: "Math module 2",
@@ -612,10 +619,12 @@ export const satPractice9 = defineLedger(
       archetypeIds: ["function.value-meaning"],
       demand:
         "Interpret a statement that a nonlinear model's output at a given input is approximately a value, in context",
-      status: "missing",
-      templateIds: [],
+      status: "partial",
+      templateIds: ["composition-expression"],
       limitations:
-        "No template interprets a function-notation statement (input and output with units) in context; structure-meaning interprets coefficients only.",
+        "composition-expression asks what a value such as T(h(7)) means in a story; no type interprets a statement that a model's output at one input is about a stated number.",
+      labeledBy: "agent:types-to-date-relabel",
+      labeledAt: "2026-12-22",
     },
     {
       section: "Math module 2",

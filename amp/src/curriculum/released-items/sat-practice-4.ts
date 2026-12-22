@@ -158,9 +158,11 @@ export const satPractice4 = defineLedger(
       demand:
         "Choose the linear model y = a + bx for a scatterplot from the slope's sign and the intercept",
       status: "partial",
-      templateIds: ["nonlinear-data-model", "trend-line-predict"],
+      templateIds: ["trend-line-equation", "trend-line-fit"],
       limitations:
-        "nonlinear-data-model compares linear, quadratic and exponential candidates by squared residuals from listed pairs; trend-line-predict computes a prediction. Neither matches a plotted cloud to a linear equation by intercept and slope sign.",
+        "trend-line-equation chooses the equation by the signs of the slope and the intercept, but always with the line of best fit drawn; trend-line-fit places a line through a cloud. Choosing the equation from the points alone is not practiced.",
+      labeledBy: "agent:types-to-date-relabel",
+      labeledAt: "2026-12-22",
     },
     {
       section: "Math module 1",

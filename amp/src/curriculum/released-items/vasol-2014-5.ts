@@ -306,9 +306,11 @@ export const vasolGrade5 = defineLedger(
       demand:
         "Choose the measure closest to a drawn obtuse angle with no protractor",
       status: "partial",
-      templateIds: ["protractor-reading", "angle-classify"],
+      templateIds: ["angle-benchmark-estimate", "protractor-reading"],
       limitations:
-        "protractor-reading measures an angle against a drawn protractor and angle-classify names its kind; estimating a measure among choices is not practiced.",
+        "angle-benchmark-estimate chooses the nearest benchmark for a drawn angle among 30, 45, 60, 90 and 180 degrees; no obtuse measure between 90 and 180 is ever the answer.",
+      labeledBy: "agent:types-to-date-relabel",
+      labeledAt: "2026-12-22",
     },
     {
       item: { number: "23", page: "PDF p.29" },

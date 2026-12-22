@@ -59,10 +59,12 @@ export const staar2024Grade8 = defineLedger(
       standards: ["TEKS.8.2.5.G"],
       archetypeIds: ["function.identify"],
       demand: "Choose the graph that does not show y as a function of x",
-      status: "partial",
-      templateIds: ["relation-function-choice"],
+      status: "covered",
+      templateIds: ["graph-is-function"],
       limitations:
-        "relation-function-choice identifies a relation given by pairs; a graph with one input matched to two outputs is not practiced.",
+        "graph-is-function chooses, among four drawn graphs, by whether any input has two outputs; it asks for the one graph that is a function, where the item asks for the one that is not.",
+      labeledBy: "agent:types-to-date-relabel",
+      labeledAt: "2026-12-22",
     },
     {
       item: { number: "4", page: "rationale PDF p.4" },
@@ -72,9 +74,11 @@ export const staar2024Grade8 = defineLedger(
       demand:
         "Predict the minutes to read a ninety-page report from a scatterplot",
       status: "partial",
-      templateIds: ["trend-line-predict"],
+      templateIds: ["trend-line-fit", "trend-line-read"],
       limitations:
-        "trend-line-predict finds a trend line's slope from two marked points to predict; drawing a line of best fit through a scatterplot is not practiced.",
+        "trend-line-fit places a line of best fit through a scatterplot and trend-line-read reads a prediction from a line already drawn; predicting from the points alone, both steps in one problem, is not practiced.",
+      labeledBy: "agent:types-to-date-relabel",
+      labeledAt: "2026-12-22",
     },
     {
       item: { number: "5", page: "rationale PDF p.5" },
@@ -95,9 +99,11 @@ export const staar2024Grade8 = defineLedger(
       archetypeIds: ["measure.scale", "triangle.relationships"],
       demand: "Choose the true proportion for two similar quadrilaterals",
       status: "partial",
-      templateIds: ["similar-triangles-side"],
+      templateIds: ["aa-similarity", "similar-triangles-side"],
       limitations:
-        "similar-triangles-side finds a side of a similar triangle by entry; choosing the proportion for similar quadrilaterals is not practiced.",
+        "aa-similarity chooses the true proportion of corresponding sides for two similar triangles; similar quadrilaterals are not practiced.",
+      labeledBy: "agent:types-to-date-relabel",
+      labeledAt: "2026-12-22",
     },
     {
       item: { number: "7", page: "rationale PDF p.7" },
@@ -218,10 +224,7 @@ export const staar2024Grade8 = defineLedger(
       demand:
         "Find the difference between the balances of two accounts after four years",
       status: "covered",
-      templateIds: [
-        "interest-compare-years-grade-8",
-        "interest-compare-years",
-      ],
+      templateIds: ["interest-compare-years-grade-8", "interest-compare-years"],
       limitations:
         "interest-compare-years-grade-8 compares simple and compound interest at one rate, including a half percent, and can round the compound balance once from A = P(1 + r)^t. It asks for the balance gap or the interest gap.",
     },
@@ -504,9 +507,11 @@ export const staar2024Grade8 = defineLedger(
       demand:
         "Predict the cookies eaten for forty-five guests from a scatterplot",
       status: "partial",
-      templateIds: ["trend-line-predict"],
+      templateIds: ["trend-line-fit", "trend-line-read"],
       limitations:
-        "trend-line-predict finds a trend line's slope from two marked points to predict; drawing a line through a scatterplot is not practiced.",
+        "trend-line-fit places a line of best fit through a scatterplot and trend-line-read reads a prediction from a line already drawn; predicting from the points alone, both steps in one problem, is not practiced.",
+      labeledBy: "agent:types-to-date-relabel",
+      labeledAt: "2026-12-22",
     },
     {
       item: { number: "40", page: "rationale PDF p.40" },
