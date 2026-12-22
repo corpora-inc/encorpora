@@ -1,3 +1,4 @@
+import { eventRegions, groupShares } from "./scene/chance-walkthroughs";
 import { article, isAre } from "./agreement";
 import type { GeneratedProblem, TemplateMetadata } from "./contracts";
 import { chooseAxes, defineAxis } from "./variation/axes";
@@ -1968,6 +1969,15 @@ function independenceCase(r: Random, task = "standard"): SatGeometryDataCase {
         return {
           tag,
           draft: {
+            walkthrough: eventRegions(
+              N,
+              nA,
+              nB,
+              both,
+              "both",
+              ["Yes to 1", "Yes to 2"],
+              "expected",
+            ),
             prompt: `A survey asked ${N} people two questions. ${nA} people answered Yes to question 1 and ${nB} answered Yes to question 2. If the answers to the two questions are independent, how many people are expected to answer Yes to both?`,
             answer: "",
             hint: `Write the share answering Yes to each question as a fraction of ${N}. For independent events the share answering both is the product of those two shares; then convert back to a count.`,
@@ -2008,6 +2018,15 @@ function independenceCase(r: Random, task = "standard"): SatGeometryDataCase {
       return {
         tag,
         draft: {
+          walkthrough: eventRegions(
+            100,
+            pa,
+            pb,
+            joint,
+            "both",
+            ["A", "B"],
+            "percent",
+          ),
           prompt: `Events $A$ and $B$ are independent. $P(A)=${pa}\\%$ and $P(B)=${pb}\\%$. What is $P(A\\text{ and }B)$?`,
           answer: "",
           hint: `Independence means knowing one event gives no information about the other. Write $P(A)=${pa}\\%$ and $P(B)=${pb}\\%$ as decimals and use the product rule for independent events.`,
@@ -2045,6 +2064,7 @@ function independenceCase(r: Random, task = "standard"): SatGeometryDataCase {
     return {
       tag,
       draft: {
+        walkthrough: groupShares(X.letter, [[`Group ${Y.letter}`, p]]),
         prompt: `In a survey of ${c.group}, let $${c.A.letter}$ be the event that a randomly selected respondent ${c.A.one}, and let $${c.B.letter}$ be the event that the respondent ${c.B.one}. It is known that $P(${X.letter}\\mid ${Y.letter})=${p / 100}$. Which statement correctly interprets this probability?`,
         answer: "",
         hint: `In $P(${X.letter}\\mid ${Y.letter})$, the event after the bar is the condition: first restrict attention to the respondents for whom $${Y.letter}$ is true. Then ask what share of that restricted group has $${X.letter}$; the given probability is ${p / 100}.`,

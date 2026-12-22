@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { gradeName, measured } from "../../../learning/level-check";
-import { strandNames } from "../../BirthYearPrompt";
+import { strandNames } from "../../lib/curriculum-names";
 import type { AuthSession } from "../../auth";
 import { meOptions } from "../../lib/query";
 import { useSessionOrNull } from "../../lib/session";
@@ -92,30 +92,5 @@ export function RecapLine({
     <p className={styles.recap} aria-live="polite">
       {recap ?? " "}
     </p>
-  );
-}
-
-/** What continuing includes, said plainly: the same for a child and an
- * adult, with the family's second parent for a child. */
-export function Included({ forChild }: { forChild: boolean }) {
-  const items = [
-    "Unlimited practice that adapts with every answer, from counting to precalculus",
-    `Printable workbooks made from ${forChild ? "their" : "your"} progress, with answer keys`,
-    "A lesson and a worked explanation for every skill",
-    forChild
-      ? "Both parents practice free, each at their own level"
-      : "Your levels and record, area by area",
-  ];
-  return (
-    <ul className={styles.included} aria-label="What continuing includes">
-      {items.map((item) => (
-        <li key={item}>
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="m5 12.5 4.5 4.5L19 7.5" />
-          </svg>
-          <span>{item}</span>
-        </li>
-      ))}
-    </ul>
   );
 }

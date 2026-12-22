@@ -279,53 +279,6 @@ button.danger:focus-visible {
   outline: 3px solid var(--color-focus-ring);
   outline-offset: 2px;
 }
-/* Copy, in one size whatever it says. */
-button.copy {
-  position: relative;
-  display: inline-grid;
-  min-height: var(--target-size);
-  padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-control);
-  background: transparent;
-  color: var(--color-primary);
-  font: inherit;
-  font-weight: 650;
-  line-height: 1.25;
-  white-space: nowrap;
-  cursor: pointer;
-}
-button.copy:hover:not(:disabled) {
-  filter: none;
-  background: var(--color-secondary);
-}
-button.copy:focus-visible {
-  outline: 3px solid var(--color-focus-ring);
-  outline-offset: 2px;
-}
-button.copy[data-done="copied"] {
-  border-color: var(--color-success-accent);
-  background: var(--color-success);
-  color: var(--color-on-success);
-}
-/* The primary copy keeps the primary button's look, with the same stacked
-   label so Copied never changes its width. */
-button.copyPrimary {
-  display: inline-grid;
-}
-.copySizer,
-.copyText {
-  grid-area: 1 / 1;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  text-align: center;
-}
-.copySizer {
-  visibility: hidden;
-}
-
 /* The invitation: a narrow Page's column (InviteScreen). */
 .inviteCard {
   gap: var(--space-5);

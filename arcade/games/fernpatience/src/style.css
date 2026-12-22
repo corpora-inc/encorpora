@@ -1282,6 +1282,10 @@ button:disabled {
   .style .bar {
     grid-area: 1 / 1;
   }
+  .style .bar h1 {
+    flex: none;
+    margin-right: auto;
+  }
   .style .segments {
     grid-area: 1 / 1;
     place-self: center;

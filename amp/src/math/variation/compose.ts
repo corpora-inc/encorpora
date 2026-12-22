@@ -31,6 +31,8 @@ import {
 
 /** Everything a family renders from its model for one instance. */
 export interface Surface {
+  /** Private solved diagram for a lesson example. */
+  walkthrough?: GeneratedProblem["walkthrough"];
   prompt: string;
   response: ProblemResponse;
   answer: string;
@@ -130,6 +132,7 @@ export function generateVaried<A extends AxisSet, M>(
         answer: s.answer,
         hint: s.hint,
         explanation: s.explanation,
+        ...(s.walkthrough ? { walkthrough: s.walkthrough } : {}),
         ...(s.choiceFeedback ? { choiceFeedback: s.choiceFeedback } : {}),
         ...(s.workGrading ? { workGrading: s.workGrading } : {}),
         variant: { id: family.variant(model), axes: axisRecord(axes) },

@@ -1,3 +1,6 @@
+import { LessonPart } from "../../../content/LessonSheet";
+import { MathText } from "../../MathText";
+import { Disclosure } from "../../ui/Disclosure";
 import { useEffect } from "react";
 import { LessonFailure } from "./LessonRecovery";
 import { useQuery } from "@tanstack/react-query";
@@ -31,12 +34,39 @@ export default function SkillLesson({
       />
     );
   if (!lesson.data) return <LessonWait />;
+  const { investigations } = lesson.data;
   // Its title and its film are the layer's head (LessonDialog), over it.
   return (
     <ProblemLesson
       lesson={lesson.data.lesson}
       help={PATHWAYS_HELP}
       film={false}
-    />
+    >
+      {investigations?.length ? (
+        <LessonPart label="Investigate on your own">
+          <p>
+            Work on paper or in a spreadsheet. Show how you reached your
+            conclusion.
+          </p>
+          {investigations.map(({ course, title, prompt, checks }) => (
+            <Disclosure key={templateId + course + title} summary={title}>
+              <strong>{course}</strong>
+              <p>
+                <MathText text={prompt} />
+              </p>
+              <Disclosure summary="Check your reasoning">
+                <ul>
+                  {checks.map((check) => (
+                    <li key={check}>
+                      <MathText text={check} />
+                    </li>
+                  ))}
+                </ul>
+              </Disclosure>
+            </Disclosure>
+          ))}
+        </LessonPart>
+      ) : null}
+    </ProblemLesson>
   );
 }

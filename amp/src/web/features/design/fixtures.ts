@@ -11,7 +11,6 @@ import type {
 } from "../../../schools/teacher-contracts";
 import type { WorkbookSummary } from "../../../workbook/contracts";
 import type { Frontier } from "../../../learning/frontier";
-import type { TrendPoint } from "../../../learning/level-check";
 import type { AnswerSkill } from "../practice/answer-pathways";
 
 const uuid = (n: number) =>
@@ -391,15 +390,6 @@ export const frontier: Frontier = {
     data: { level: 4.4, sd: 1.4, answered: 0, independent: 0 },
   },
 };
-
-export const trend: TrendPoint[] = [
-  { answered: 0, level: 4, sd: 1.6 },
-  { answered: 20, level: 4.6, sd: 1.1 },
-  { answered: 40, level: 4.2, sd: 0.8 },
-  { answered: 60, level: 4.5, sd: 0.6 },
-  { answered: 80, level: 4.3, sd: 0.45 },
-  { answered: 100, level: 4.4, sd: 0.35 },
-];
 
 const day = (offset: number) =>
   new Date(Date.UTC(2026, 10, 10) - offset * 86_400_000)

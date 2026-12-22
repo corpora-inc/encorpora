@@ -22,6 +22,7 @@ import { z } from "zod";
 import { request } from "../../lib/api";
 import { fundedPrograms, type FundedProgramSlug } from "../../lib/funded-entry";
 import { Button, buttonClass } from "../../ui/Button";
+import { copyText } from "../../ui/copy";
 import { Segmented } from "../../ui/Segmented";
 import { TextField } from "../../ui/TextField";
 import styles from "./InvoiceForm.module.css";
@@ -160,13 +161,11 @@ function InvoiceScreen({ slug }: { slug: FundedProgramSlug }) {
     }
   }
   async function copy(value: string, label: string) {
-    try {
-      await navigator.clipboard.writeText(value);
-      setCopied(`${label} copied`);
-    } catch (failure) {
-      console.warn("The clipboard refused the copy", failure);
-      setCopied("Select and copy the text above.");
-    }
+    setCopied(
+      (await copyText(value, "the copy"))
+        ? `${label} copied`
+        : "Select and copy the text above.",
+    );
   }
   if (!program)
     return (

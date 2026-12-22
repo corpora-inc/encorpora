@@ -295,7 +295,7 @@ async function main(): Promise<void> {
     await click(".stuck-card .new-deal")
     for (let i = 0; i < 2; i++) {
       await table()
-      await inGame("(fernpatienceTest.pace = 0.02, fernpatienceTest.pilot = 'solver')")
+      await inGame(`(fernpatienceTest.rest = ${i === 0}, fernpatienceTest.pace = 0.02, fernpatienceTest.pilot = 'solver')`)
       if (i === 0) {
         await game().waitForSelector(".finish:not([hidden])", { timeout: 60_000 })
         await inGame("(fernpatienceTest.pilot = null)")

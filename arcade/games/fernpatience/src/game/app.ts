@@ -1335,6 +1335,8 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
   type Test = {
     pilot?: Pilot
     pace?: number
+    /** The pilot stops where the finish button shows, however slow the script watching it. */
+    rest?: boolean
     relayout?: () => void
     aim?: () => { from: { x: number; y: number }; to: { x: number; y: number }; move: number } | null
     deal?: (d: Deal) => void
@@ -1358,7 +1360,7 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
   const pilotRng = new Rng(7)
   let pilotClock = 0
   const runPilot = (dt: number) => {
-    if (!test.pilot || screen !== "play" || !game || finishing || sheetOpen) return
+    if (!test.pilot || screen !== "play" || !game || finishing || sheetOpen || (test.rest && canFinish)) return
     pilotClock += dt
     if (pilotClock < (test.pace ?? 0.12)) return
     pilotClock = 0
