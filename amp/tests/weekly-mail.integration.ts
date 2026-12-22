@@ -282,6 +282,8 @@ test("who is held, and who is not", options, () =>
       welcomed: "welcomed-recently",
       welcoming: "welcome-first",
       new: "welcome-first",
+      stopped: "possibly-a-child",
+      switched: "possibly-a-child",
     };
     const reached = [
       "plain",
@@ -290,6 +292,7 @@ test("who is held, and who is not", options, () =>
       "teacher",
       "replied",
       "myself",
+      "parent",
     ];
     await readers(pool, ...Object.keys(held), ...reached);
     const q = (sql: string, ...values: unknown[]) => pool.query(sql, values);
@@ -375,7 +378,18 @@ test("who is held, and who is not", options, () =>
        VALUES (gen_random_uuid(),'replied','r','reply',now()-interval '9 days','{}')`,
     );
 
+    // "I'm learning for myself", the birth year asked, and no practice of
+    // their own set up: one stopped there, one went on as a parent and added
+    // a child. The first choice is the one on record.
+    await persona(pool, "stopped", "myself", false);
+    await persona(pool, "switched", "myself", false);
+    await persona(pool, "switched", "parent");
+    await learner(pool, "switched");
+    // Learning for themselves, set up; and a parent from the start.
     await persona(pool, "myself", "myself");
+    await learner(pool, "myself", { adult: true });
+    await persona(pool, "parent", "parent");
+    await learner(pool, "parent");
 
     const count = await weeklyCount(pool, "2026-01-06");
     const expected: Record<string, number> = {};
@@ -384,14 +398,30 @@ test("who is held, and who is not", options, () =>
     assert.deepEqual(count.held, expected);
     assert.equal(count.send, reached.length);
     assert.equal(count.replied, 1);
-    assert.equal(count.possiblyAChild, 1);
-    assert.deepEqual(count.copies, { "no program, no answers yet": 6 });
+    assert.deepEqual(count.copies, { "no program, no answers yet": 7 });
     assert.doesNotMatch(JSON.stringify(count), /@/, "numbers only");
     assert.deepEqual(await rows(pool), {}, "counting queues nothing");
 
     const sent = await run(pool);
     assert.deepEqual(sent.to, reached.map(address).sort());
   }),
+);
+
+test(
+  "a copy already queued is held by an answer given before it leaves",
+  options,
+  () =>
+    withSchema(async (pool) => {
+      await readers(pool, "a", "b");
+      await run(pool, { limit: 1 });
+      const [[id]] = Object.entries(await rows(pool)).filter(
+        ([, state]) => state === "queued",
+      ) as [[string, string]];
+      await persona(pool, id, "myself", false);
+      const rest = await run(pool);
+      assert.deepEqual(rest.to, []);
+      assert.deepEqual(rest.stopped, { "possibly-a-child": 1 });
+    }),
 );
 
 test("a hold that comes after the issue is queued still holds", options, () =>
@@ -559,12 +589,16 @@ test(
       await planFollowups(pool);
       await drain(pool);
       await backdateSends(pool, "10 days");
+      // Each has their own practice set up, so the issue reaches them.
+      const learners = {
+        near: await learner(pool, "near", { adult: true }),
+        far: await learner(pool, "far", { adult: true }),
+      };
       assert.equal((await run(pool)).sent, 2);
       // One had it 5 hours ago, the other 4 days ago; both quiet since.
       await backdateSends(pool, "5 hours", "near");
       await backdateSends(pool, "4 days", "far");
-      for (const id of ["near", "far"]) {
-        const learnerId = await learner(pool, id, { adult: true });
+      for (const learnerId of Object.values(learners)) {
         await answer(pool, learnerId, 10, "73 hours");
         await pool.query(
           "UPDATE amp_learners SET free_online_used=10 WHERE id=$1",

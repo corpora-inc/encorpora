@@ -42,6 +42,7 @@ issue is queued and again right before each copy leaves.
 | `internal`          | classified `internal`, or an address of our own                                                                                    |
 | `email-changed`     | the account's address changed since it signed up                                                                                   |
 | `student`           | rostered through a school org (California SOPIPA, Bus. & Prof. Code 22584(b)(1))                                                   |
+| `possibly-a-child`  | first chose "I'm learning for myself" and has no practice of its own: the test the automatic notes use (`POSSIBLY_A_CHILD`)        |
 | `already-sent`      | any record of this issue for the account, or for its address                                                                       |
 | `welcomed-recently` | welcomed in the last 3 days                                                                                                        |
 | `welcome-first`     | the automatic welcome is still to come                                                                                             |
