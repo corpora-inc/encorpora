@@ -1,3 +1,4 @@
+import { CHECKPOINTS } from "../../../learning/checkpoints";
 import { useQuery } from "@tanstack/react-query";
 import { practiceMinutes } from "../../lib/practice-minutes";
 import { fundingRecordsOptions } from "../funding/records";
@@ -690,9 +691,13 @@ export function FamilyTodayScreen() {
     );
   // The key to the bars, once, right over the first of them.
   const keyed = children.find((child) => boards.has(child.id))?.id;
-  // A new family (no child has a plan yet) opens on its children; a family
-  // with a plan opens on what the day asks of the parent.
-  const onTrial = children.every((child) => !child.access.hasAccess);
+  // A new family (no plan, and no child at the first checkpoint yet) opens on
+  // its children; after that the day opens on what it asks of the parent.
+  const isNew = children.every(
+    (child) =>
+      !child.access.hasAccess &&
+      (child.access.freeAllowance?.problems.used ?? 0) < CHECKPOINTS[0],
+  );
   const feed = entries.length > 0 && (
     <section aria-labelledby="family-feed">
       <h2 id="family-feed" className={styles.sectionTitle}>
@@ -807,7 +812,7 @@ export function FamilyTodayScreen() {
           ) : (
             <div className={dash.layout}>
               {live}
-              {!onTrial && feed}
+              {!isNew && feed}
               <section aria-labelledby="family-kids" className={dash.kids}>
                 <div className={dash.kidsHead}>
                   <h2 id="family-kids" className={dash.kidsTitle}>
@@ -881,7 +886,7 @@ export function FamilyTodayScreen() {
                 </ul>
                 {children.length > 1 && <ForAllKids place={place} />}
               </section>
-              {onTrial && feed}
+              {isNew && feed}
               {board && (
                 <FamilyWeekSummary
                   dashboard={board}

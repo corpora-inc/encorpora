@@ -1,3 +1,4 @@
+import { VISIT_ANSWERS } from "../../../../learning/visit-start";
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, expect, test } from "vitest";
 import { FREE_ONLINE_PROBLEMS } from "../../../../learning/free-allowance";
@@ -64,6 +65,6 @@ test("both ways are there while the result loads", () => {
 test("a free account is said with the limits the server counts by", () => {
   show(result);
   screen.getByText(
-    `${FREE_ONLINE_PROBLEMS} problems and ${TRIAL_WORKBOOKS_MAX} workbooks, free. No card.`,
+    `${FREE_ONLINE_PROBLEMS - VISIT_ANSWERS} more problems and ${TRIAL_WORKBOOKS_MAX} workbooks, free. No card.`,
   );
 });

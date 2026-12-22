@@ -1,4 +1,8 @@
-import { FREE_LINE } from "./free-line";
+import {
+  FREE_ONLINE_PROBLEMS,
+  TRIAL_WORKBOOKS_MAX,
+} from "../../../learning/free-limits";
+import { VISIT_ANSWERS } from "../../../learning/visit-start";
 
 /*
  * What a visit's result offers, and what the sign-up after it says of it (docs/parent-signup.md, "Keeping it"). Each line is a fact
@@ -23,8 +27,8 @@ import { FREE_LINE } from "./free-line";
 /** A free account. */
 export const keepOffer = {
   action: "Create a free account",
-  /** What it holds (its limits: learning/free-limits.ts). */
-  free: FREE_LINE,
+  /** What it still holds: the visit's own answers count among its problems. */
+  free: `${FREE_ONLINE_PROBLEMS - VISIT_ANSWERS} more problems and ${TRIAL_WORKBOOKS_MAX} workbooks, free. No\u00a0card.`,
 } as const;
 
 /** The AMP study (`/research/pilot`). */
