@@ -279,3 +279,17 @@ html:has(body > #film), body:has(> #film) { margin: 0; width: 1920px; height: 10
   letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-muted-text);
 }
 .film-stack-pointline { justify-self: center; width: 0; border-left: 0.03em dashed var(--color-muted-text); opacity: 0.7; z-index: 0; }
+
+/* A solid: faces, edges in front and behind, a cutting plane and its slice, a liquid, measuring lines. */
+.film-solid-face { stroke: none; stroke-linejoin: round; }
+.film-solid-edge, .film-solid-hidden, .film-solid-axis, .film-solid-cells, .film-solid-dim-line, .film-solid-cut-line, .film-solid-cut-chord, .film-solid-plane-line { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.film-solid-hidden { stroke-dasharray: 11 11; }
+.film-solid-axis { stroke: var(--color-muted-text); stroke-dasharray: 20 10 3 10; }
+.film-solid-dim-line { stroke: var(--color-figure-ink); }
+.film-solid-plane { fill: var(--color-info); fill-opacity: 0.5; stroke: var(--color-info-accent); stroke-width: 3; stroke-linejoin: round; }
+.film-solid-plane-line { stroke: var(--color-info-accent); }
+.film-solid-cut { fill-rule: evenodd; stroke: none; }
+.film-solid-cut-chord { stroke-width: 3; stroke-dasharray: 9 9; }
+.film-solid-surface { stroke-width: 3; }
+.film-solid-lit { fill: var(--color-figure-gold-fill); fill-opacity: 0.72; stroke: var(--color-figure-gold); stroke-width: 7; stroke-linejoin: round; fill-rule: evenodd; }
+.film-solid-label { font-size: 46px; color: var(--color-figure-ink); }

@@ -34,6 +34,23 @@ angle or sweep; highlight is only for a moment. dim sets something back for good
 frames a run of cells and dims the rest; the next given slides the frame (binary search),
 and target "s" releases it. Keep cells large: about 10 columns of two-digit numbers.
 
+A solid part draws a prism, pyramid, cylinder, cone, double-cone, sphere or hemisphere
+from its true dimensions (w,d,h or r,h; "area" of the base may replace w or r). Never
+build ellipses by hand. Two solids in one figure share one scale:
+{"id":"p","solid":"pyramid","at":"P","area":54,"h":6,"dims":{"h":"6","tip":"@t"},"later":["tip"],
+ "slice":{"beside":"Q","tex":"@A"},"start":true}
+{"do":"slice","target":"p","h":2,"at":"Cut"}   cuts it and lays the slice flat at Q, to scale
+slice again to move the plane; "deg":45 tilts it (its angle with the axis; 90 is level).
+{"do":"partition","target":"c","into":20} layers (a box also takes [3,3,3]);
+{"do":"lean","target":"c","by":4} pushes the top sideways, layers and heights unchanged;
+{"do":"fill","target":"k","to":41} pours to a height, or "share":0.33 of the volume.
+dims labels: r, dia, w, d, h, slant, cut, tip, level. Live numbers in them: @h cut height,
+@t to the tip, @r, @w, @A slice area, @p area over pi, @l level, @v volume, @b angle.
+Conic sections: a double-cone with "alpha":39 (side to axis), beside a second one with
+"side":true, whose dims alpha and beta show the true angles; slice both together, near
+the tip. Also "tip":"down" (a cup), "bore":"cone" (cylinder minus cone), names p.base,
+p.top, p.side, p.layer.3, p.slice, p.flat, p.above. Stack: a point {"anchor":["b","top"]}.
+
 Work-column actions include problem, write, text, term, stack, column, answer,
 clear, overview and recap. clear starts a new work column; overview can display
 the columns. An action's at field matches a word in that beat's say; nth selects

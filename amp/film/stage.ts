@@ -21,6 +21,7 @@ import {
   tableRegion, type Given, type MosaicSpec, type TableSpec,
 } from "./table";
 import { cellLevel, cellPad, cellsOf, cellTexts, cellType, frameAt, largestGrid, MIN_CELL, MIN_CELL_TYPE, runOf, tintName, tintPaint, type Cols, type Tint } from "./cells";
+import { SolidView, type SolidPart } from "./solid-view";
 import { countHold, countRun, DRIFT, groupLayout, groupOf, IN_CELL, ThingsModel, type CountRun, type GroupLayout, type Seat } from "./things";
 import { TapeModel } from "./tape";
 import { FOOT, TapeView, type TapePart } from "./tape-view";
@@ -181,6 +182,7 @@ const DEFAULT_DUR: Record<string, number> = {
   show: 0.4, hide: 0.35, draw: 0.8, highlight: 0.3, move: 1.2, turn: 2.2, flip: 2.2, slide: 1.1, view: 1.3,
   cut: 1.0, split: 0.9, join: 1.4, zoom: 1.4, given: 0.7, tint: 0.45, dim: 0.45,
   partition: 1.5, shade: 1.3,
+  slice: 1.6, lean: 1.6, fill: 1.8,
   arrive: 0.5, count: 0.5, send: 0.9, leave: 0.45,
   problem: 0.45, write: 0.75, text: 0.45, term: 0.45, watch: 0.45, answer: 0.6, clear: 0.4, scene: 0.9,
   strike: 0.6, header: 0.45,
@@ -320,7 +322,7 @@ const gridSize = (g: Grid): Cols => ({ cols: g.grid[0], rows: g.grid[1] });
 /** A dimmed part or cell: plainly set aside, still readable. */
 const DIMMED = 0.35;
 /** The parts a tint can paint whole. A table and a grid are also tinted by the cell. */
-const TINTED = ["poly", "circle", "angle", "sweep", "grid", "table"];
+const TINTED = ["poly", "circle", "angle", "sweep", "solid", "grid", "table"];
 /** A grid whose cells say something or are named one by one: a text, a tint and a ring per cell, an outline over the tints, and the frame of a `given`. */
 type CellsView = {
   cells: { n: number; text?: HTMLElement; tint?: SVGElement; ring?: SVGElement }[];
@@ -372,6 +374,8 @@ type BlocksView = {
   labels: { spec: NonNullable<Blocks["labels"]>[number]; el: HTMLElement }[];
 };
 type TablePart = Extract<Part, { table: true }>;
+/** A solid part; a `poly` may be drawn `solid` too, as a tile. */
+const isSolid = (p: Part): p is Extract<Part, { solid: string }> & SolidPart => "solid" in p && typeof p.solid === "string";
 type BarPart = Extract<Part, { bar: string }>;
 type BarView = {
   p: BarPart;
@@ -881,12 +885,14 @@ class GeoStage {
   layer: SVGGElement;
   viewRect: SVGElement;
   labels: HTMLElement;
-  parts: { p: Part; el: SVGElement; shadow?: SVGElement; side?: SVGElement; sideCut?: SVGElement; html?: HTMLElement; extra?: SVGElement[]; extraHtml?: HTMLElement[]; blocks?: BlocksView; table?: TableView; mosaic?: MosaicView; bar?: BarView; tape?: TapeView; cells?: CellsView; a0: number }[] = [];
+  parts: { p: Part; el: SVGElement; shadow?: SVGElement; side?: SVGElement; sideCut?: SVGElement; html?: HTMLElement; extra?: SVGElement[]; extraHtml?: HTMLElement[]; blocks?: BlocksView; table?: TableView; mosaic?: MosaicView; bar?: BarView; tape?: TapeView; cells?: CellsView; solid?: SolidView; a0: number }[] = [];
   /** Each tape's plan, then its elements, by the part's id. */
   tapes = new Map<string, TapeModel>();
   tapeViews = new Map<string, TapeView>();
   barCuts = new Map<string, BarCut[]>();
   barShades = new Map<string, BarShade[]>();
+  /** Each solid's plan and elements, by the part's id. */
+  solids = new Map<string, SolidView>();
   /** What an action asked for that the figure cannot do; the film reports each under its shot. */
   issues: string[] = [];
   /** Each place-value chart's model, by the part's id. */
@@ -996,6 +1002,10 @@ class GeoStage {
       if (geo.stretch) throw new Error(`tape ${p.id}: a stretched graph has no one scale for lengths. Give the tape a figure of its own.`);
       this.tapes.set(p.id, new TapeModel(p.id, p.rows, p.limits, p.upright));
     }
+    for (const p of geo.parts) if (isSolid(p)) {
+      for (const n of [p.at, p.slice?.beside]) if (n && !geo.points[n]) throw new Error(`solid ${p.id}: no point named ${n}.`);
+      this.solids.set(p.id, new SolidView(p, { svg, div, tex, num: (v) => fmtNum(v, 2), emph: emphInk, ink: INK, fill: FILL }, this.labels));
+    }
     const thingParts = geo.parts.filter((p): p is ThingsPart => "things" in p);
     if (thingParts.length) {
       const cells = new Map(this.grids().map((g) => [g.id, g.grid[0] * g.grid[1]]));
@@ -1038,6 +1048,8 @@ class GeoStage {
       prevTo = v.to;
     }
     for (const p of geo.parts) this.build(p);
+    const laid = [...this.solids.values()].filter((v) => v.p.slice?.beside).map((v) => ({ v, y: this.base(v.p.slice!.beside!)[1], h: v.spare!.h }));
+    for (const a of laid) a.v.spare!.h = Math.max(...laid.filter((b) => Math.abs(a.y - b.y) < 1e-9).map((b) => b.h));
     // things paint above every other part: a frame, a plate or a line never covers one
     if (this.thingLayer) this.layer.appendChild(this.thingLayer);
     this.size = (Math.abs(this.view0[2]! - this.view0[0]!)) / box.w;
@@ -1084,6 +1096,15 @@ class GeoStage {
       const a = this.base(p.at!);
       // a live count sits under the group: about one thing's height
       pts.push(a, [a[0] + layout.w, a[1] - layout.h - (p.count ? layout.thing : 0)]);
+    }
+    // labels keep their size in pixels: room for them at about the scale the picture will have
+    const spread = (k: 0 | 1, list: P[]) => Math.max(...list.map((p) => p[k])) - Math.min(...list.map((p) => p[k]));
+    const bare = [...this.solids.values()].flatMap((v) => { const { own, flat } = v.extent(Infinity), a = this.base(v.p.at), b = flat ? this.base(v.p.slice!.beside!) : a; return [...own.map((q): P => [a[0] + q[0], a[1] + q[1]]), ...(flat ?? []).map((q): P => [b[0] + q[0], b[1] + q[1]])]; });
+    const scale = bare.length ? 0.7 * Math.min(this.box.w / spread(0, [...pts, ...bare]), this.box.h / spread(1, [...pts, ...bare])) : 1;
+    for (const v of this.solids.values()) {
+      const { own, flat } = v.extent(scale), a = this.base(v.p.at);
+      for (const q of own) pts.push([a[0] + q[0], a[1] + q[1]]);
+      if (flat) { const b = this.base(v.p.slice!.beside!); for (const q of flat) pts.push([b[0] + q[0], b[1] + q[1]]); }
     }
     for (const p of this.geo.parts) {
       if ("bar" in p) {
@@ -1142,7 +1163,9 @@ class GeoStage {
       const a = still ? this.base(p.tape) : this.at(p.tape, t), q = this.tapeViews.get(id)!.anchor(name, t);
       return [a[0] + q[0], a[1] + q[1]];
     }
-    throw new Error(`anchor: ${id} is not a table, mosaic, bar or tape`);
+    const solid = this.solids.get(id);
+    if (solid) { const a = still ? this.base(solid.p.at) : this.at(solid.p.at, t), q = solid.anchor(name, still ? 0 : t); return [a[0] + q[0], a[1] + q[1]]; }
+    throw new Error(`anchor: ${id} is not a table, mosaic, bar, tape or solid`);
   }
   /** The circle part a point turns on. */
   circleOf(id: string) {
@@ -1291,11 +1314,18 @@ class GeoStage {
       if (!this.thingsModel) throw new Error(`"${a.do}" acts on things, but this figure has no things part.`);
       // the plan owns the timing: one thing after another, or each on its counted word
       e.dur = this.thingsModel.apply(a, { t0: e.t0, beatEnd: e.hold ?? e.beatEnd, run: e.run });
+    } else if (a.do === "slice" || a.do === "lean" || a.do === "fill" || (a.do === "partition" && this.solids.has(a.target))) {
+      for (const n of list(a.target)) {
+        const v = this.solids.get(n);
+        if (!v) throw new Error(`${a.do} "${n}": no solid has that name.`);
+        if (a.do === "partition" && (a.into === undefined || a.name !== undefined || a.rest !== undefined)) throw new Error(`partition ${n}: a solid is parted "into" equal layers. "size", "name" and "rest" belong to a tape's piece.`);
+        v.model.apply(a, { t0: e.t0, dur: e.dur });
+      }
     } else if (a.do === "partition" || a.do === "shade") {
       const p = this.geo.parts.find(x => x.id === a.target);
       if (!p || !("bar" in p)) throw new Error(`${a.do}: ${a.target} is not a bar.`);
       if (a.do === "partition") {
-        if (a.into === undefined || a.name !== undefined || a.rest !== undefined) throw new Error(`partition ${a.target}: a bar is cut "into" equal parts. "size", "name" and "rest" belong to a tape's piece.`);
+        if (typeof a.into !== "number" || a.name !== undefined || a.rest !== undefined) throw new Error(`partition ${a.target}: a bar is cut "into" equal parts. "size", "name" and "rest" belong to a tape's piece.`);
         if (!this.barCuts.has(p.id)) this.barCuts.set(p.id, []);
         this.barCuts.get(p.id)!.push({ t0: e.t0, dur: e.dur, into: a.into });
       } else {
@@ -1412,6 +1442,7 @@ class GeoStage {
           const ok = m && (m[1] === "row" ? Number(m[2]) <= p.rows.length : m[1] === "col" ? Number(m[2]) <= p.head.length : Number(m[2]) <= p.rows.length && Number(m[3]!) <= p.head.length);
           if (!ok) throw new Error(`${a.do} "${n}": a table has ${id}.row.r (0 is the header row), ${id}.col.c (0 is the labels) and ${id}.cell.r.c; this one has ${p.rows.length} rows and ${p.head.length} columns.`);
         }
+        if (sub) this.solids.get(id!)?.model.check(a.do, sub);
         if (p && "mosaic" in p && sub) {
           const m = sub.match(/^(slab|part|name)\.(\d+)$/);
           const ok = sub === "parts" || sub === "guide" || (m && Number(m[2]) >= 1 && Number(m[2]) <= p.groups.length);
@@ -1443,7 +1474,10 @@ class GeoStage {
       if (a.do === "split") {
         if (!a.into || a.n !== undefined) throw new Error(`split "${a.target}": a tape's piece splits "into" named amounts, like { "fee": 41, "left": "rest" }.`);
         m.split(a.target, a.into, e.t0, e.dur);
-      } else if (a.do === "partition") m.partition(a.target, a, e.t0, e.dur);
+      } else if (a.do === "partition") {
+        if (Array.isArray(a.into)) throw new Error(`partition "${a.target}": a tape's piece is cut "into" one number of equal parts. Three numbers part a solid box.`);
+        m.partition(a.target, a, e.t0, e.dur);
+      }
       else if (a.do === "grow") m.grow(a.target, a, e.t0, e.dur);
       else if (a.do === "copy") {
         m.copy(a.target, a.to, a, e.t0, e.dur);
@@ -1500,6 +1534,7 @@ class GeoStage {
       if (!ok) throw new Error(`tint "${target}": a table has ${id}.row.r (0 is the header row), ${id}.col.c (0 is the labels) and ${id}.cell.r.c; this one has ${p.rows.length} rows and ${p.head.length} columns.`);
       return [target];
     }
+    if (sub === "slice" && this.solids.has(id!)) return [target];
     const hit = sub ? [] : this.geo.parts.filter((x) => x.id === id || x.group === id);
     if (!hit.some((x) => TINTED.some((k) => k in x)))
       throw new Error(`tint "${target}": ${hit.length ? "it has no fill to colour" : "no part or group has that name"}. A tint paints a grid's or a table's cells (s.6, s.8-14, t.row.1), or a whole ${TINTED.slice(0, -2).join(", ")} or grid.`);
@@ -1576,7 +1611,7 @@ class GeoStage {
     const lists = [this.fades.get(part.id) ?? [], part.group ? (this.fades.get(part.group) ?? []) : []].flat();
     // a chart's frame (names, point) is there from the start; its pieces have their own fades.
     // A table or a mosaic works out its own cells' and slabs' visibility.
-    return this.fadeState(lists, !!part.start || "blocks" in part || "table" in part || "mosaic" in part || "bar" in part || "tape" in part || "things" in part, t);
+    return this.fadeState(lists, !!part.start || "blocks" in part || "table" in part || "mosaic" in part || "bar" in part || "tape" in part || "things" in part || isSolid(part), t);
   }
   /** The state of something named by a path: fades on it or on anything it is part of. */
   chainState(ids: string[], start: boolean, t: number) {
@@ -1654,6 +1689,13 @@ class GeoStage {
       v.build();
       this.layer.appendChild(v.g);
       entry.el = v.g; entry.tape = v; entry.extraHtml = v.html;
+      this.parts.push(entry); return;
+    }
+    if (isSolid(p)) {
+      const v = this.solids.get(p.id)!;
+      v.build();
+      this.layer.appendChild(v.g);
+      entry.el = v.g; entry.solid = v; entry.extraHtml = v.labels;
       this.parts.push(entry); return;
     }
     if ("bar" in p) {
@@ -2220,6 +2262,7 @@ class GeoStage {
     for (const shades of this.barShades.values()) if (shades.some((c) => hit(c.t0, c.dur))) return true;
     for (const m of this.tapes.values()) if (m.steps.some((x) => hit(x.t0, x.dur))) return true;
     for (const list of this.fades.values()) if (list.some((f) => f.kind === "draw" && hit(f.t0, f.dur))) return true;
+    for (const v of this.solids.values()) if (v.model.spans().some((s) => hit(s.t0, s.dur))) return true;
     // arriving, leaving and flying are motion. A light is a highlight, not motion.
     if (this.thingsModel?.movingAt(t)) return true;
     return false;
@@ -2266,6 +2309,7 @@ class GeoStage {
       const { p } = e;
       if (e.table) { this.drawTable(e.table, e.el, t, map, s); continue; }
       if (e.mosaic) { this.drawMosaic(e.mosaic, e.el, t, map, s); continue; }
+      if (e.solid) { this.drawSolid(e.solid, t, map); continue; }
       if (e.bar) { this.drawBar(e.bar, e.el, t, map, s); continue; }
       if (e.tape) {
         const v = e.tape, tp = p as TapePart;
@@ -2731,6 +2775,16 @@ class GeoStage {
     const tl = map([b.x, b.y + b.h]);
     const [w, h] = this.pxSize(b, map, s);
     return roundRect(tl[0], tl[1], w, h, r);
+  }
+  /** A solid sets its own elements; the stage lends it its place, its fades and its tints. */
+  drawSolid(v: SolidView, t: number, map: (p: P) => P) {
+    const { p } = v, names = (list: string[]) => list.flatMap((n) => (n ? [`${p.id}.${n}`] : [p.id, ...(p.group ? [p.group] : [])]));
+    v.draw(t, {
+      map, at: this.at(p.at, t), beside: p.slice?.beside ? this.at(p.slice.beside, t) : undefined,
+      state: (list, start) => this.chainState(names(list), start, t),
+      tint: (base, list) => this.tinted(base, names(list), t),
+    });
+    for (const m of v.problems) this.tableIssues.add(m);
   }
   /** The bar and its two aligned scales. Tick positions never move to accommodate text. */
   drawBar(v: BarView, g: SVGElement, t: number, map: (p: P) => P, s: number) {
@@ -4431,13 +4485,13 @@ class Board {
 
 // ------------------------------------------------------------------ the film
 /** Actions whose middle moments a shot's frame must also hold (`lockFrames`). */
-const FIT_MOTION = new Set(["move", "slide", "turn", "flip", "glide", "view", "zoom", "split", "join", "draw", "partition", "shade", "cut"]);
+const FIT_MOTION = new Set(["move", "slide", "turn", "flip", "glide", "view", "zoom", "split", "join", "draw", "partition", "shade", "cut", "slice", "lean", "fill"]);
 /** An app figure mounted into a shot's card (film/example.tsx): how to draw it at t, and what its checks found. */
 export type FigureMount = { seek?: (t: number) => void; issues?: string[]; notes?: string[] };
 /** How long a shot takes to fade in when it dissolves over the one before, and to fade out when the next begins (see `Film.seek`). */
 const DISSOLVE_IN = 0.6, FADE_OUT = 0.3;
 /** Figure actions that change how a part looks, not only whether it shows. Moves and glides change points, compared by place. */
-const RESHAPES = new Set(["turn", "flip", "slide", "cut", "split", "join", "zoom", "given", "partition", "shade", "copy", "grow", "tint", "dim"]);
+const RESHAPES = new Set(["turn", "flip", "slide", "cut", "split", "join", "zoom", "given", "partition", "shade", "copy", "grow", "tint", "dim", "slice", "lean", "fill"]);
 const THING_ACTS = new Set(["arrive", "count", "send", "leave"]);
 /** The ids of the parts a shot's actions, up to time t, have changed beyond showing, hiding or lighting them. */
 function reshaped(g: GeoStage, list: Entry[], t: number) {
@@ -4836,7 +4890,7 @@ export class Film {
       let l = Infinity, top = Infinity, r = -Infinity, b = -Infinity;
       for (const e of geo.parts) {
         if (geo.opacity(e.p, t).o < 0.05) continue;
-        for (const el of [e.el, e.html, ...(e.extra ?? []), ...(e.blocks || e.table || e.mosaic || e.bar || e.tape ? (e.extraHtml ?? []) : [])]) {
+        for (const el of [e.el, e.html, ...(e.extra ?? []), ...(e.blocks || e.table || e.mosaic || e.bar || e.tape || e.solid ? (e.extraHtml ?? []) : [])]) {
           if (!el || (el as HTMLElement).style.display === "none" || Number((el as HTMLElement).style.opacity || 1) < 0.05) continue;
           const q = el.getBoundingClientRect();
           if (!q.width && !q.height) continue;

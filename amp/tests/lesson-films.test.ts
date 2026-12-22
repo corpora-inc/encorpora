@@ -941,6 +941,7 @@ test("a bill film requires v5, including a bill in the template's example figure
 /** Figure parts that arrived with v6, each in the least figure that holds one. */
 const v6Parts: Record<string, unknown> = {
   tape: { id: "m", tape: "O", w: 4, start: true, rows: [{ id: "a", pieces: [{ id: "x", n: 1 }] }] },
+  solid: { id: "k", solid: "cone", at: "O", r: 3, h: 6, start: true },
 };
 for (const [name, part] of Object.entries(v6Parts))
   test(`a film with a ${name} part requires v6, whatever else it holds`, () => {
@@ -969,6 +970,12 @@ test("a film that names a grid's cells or tints is published for v6 players only
   assert.equal(filmForClient(v6, FILM_CAPABILITY), v6);
   for (const older of [undefined, "future-unsupported", "lesson-film-v1", "lesson-film-v2", "lesson-film-v3", "lesson-film-v4", "lesson-film-v5"])
     assert.equal(filmForClient(v6, older), undefined, String(older));
+});
+
+test("a polygon drawn as a solid tile needs no newer player", () => {
+  const points = { A: [0, 0], B: [1, 0], C: [0, 1] };
+  const tile = { points, parts: [{ id: "t", poly: ["A", "B", "C"], solid: true, start: true }] };
+  assert.equal(filmCapability(scriptSchema.parse({ ...script, shots: [{ beats: script.shots[0]!.beats.map((x: { say: string }) => ({ say: x.say })), figure: tile }] })), "lesson-film-v2");
 });
 
 test("the server sends a bill film only to v5 and later clients and separates the cached answers", async () => {
