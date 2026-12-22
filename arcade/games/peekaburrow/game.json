@@ -1,0 +1,183 @@
+{
+  "schema": 1,
+  "id": "peekaburrow",
+  "version": "0.1.0",
+  "title": "Peekaburrow",
+  "pitch": {
+    "child": "Knock on the burrow doors, find who matches, and move them in together!",
+    "adult": "A memory-match game on a hillside of doors: 96 hills, friends to play against, an endless lantern walk, a daily hill, and a village that grows."
+  },
+  "play": "levels",
+  "categories": [
+    "puzzle",
+    "calm"
+  ],
+  "bands": [
+    "k-2",
+    "3-5",
+    "6-8"
+  ],
+  "math": false,
+  "contentNotes": [],
+  "roundSeconds": 120,
+  "inputs": {
+    "touch": true,
+    "mouse": true,
+    "keyboard": true
+  },
+  "saves": true,
+  "multiplayer": "none",
+  "stage": "internal",
+  "orientation": "any",
+  "problems": [
+    "chest",
+    "revive"
+  ],
+  "skus": {
+    "doors-oak": {
+      "price": 120
+    },
+    "doors-toadstool": {
+      "price": 200
+    },
+    "doors-gingham": {
+      "price": 250
+    },
+    "doors-glass": {
+      "price": 400
+    },
+    "doors-moon": {
+      "price": 500
+    },
+    "doors-gold": {
+      "price": 900
+    },
+    "doors-starry": {
+      "price": 700
+    },
+    "hill-autumn": {
+      "price": 150
+    },
+    "hill-blossom": {
+      "price": 200
+    },
+    "hill-snow": {
+      "price": 300
+    },
+    "hill-lavender": {
+      "price": 400
+    },
+    "hill-aurora": {
+      "price": 600
+    },
+    "hill-dawn": {
+      "price": 500
+    },
+    "welcome-bubbles": {
+      "price": 100
+    },
+    "welcome-leaves": {
+      "price": 120
+    },
+    "welcome-notes": {
+      "price": 120
+    },
+    "welcome-stars": {
+      "price": 200
+    },
+    "welcome-butterflies": {
+      "price": 400
+    }
+  },
+  "awards": {},
+  "events": {
+    "hill-finished": {
+      "hill": {
+        "type": "integer",
+        "min": 1,
+        "max": 48
+      },
+      "moon": {
+        "type": "enum",
+        "values": [
+          "no",
+          "yes"
+        ]
+      },
+      "daisies": {
+        "type": "integer",
+        "min": 1,
+        "max": 3
+      },
+      "slips": {
+        "type": "integer",
+        "min": 0,
+        "max": 999
+      }
+    },
+    "walk": {
+      "pairs": {
+        "type": "integer",
+        "min": 0,
+        "max": 100000
+      }
+    },
+    "daily": {
+      "daisies": {
+        "type": "integer",
+        "min": 1,
+        "max": 3
+      },
+      "slips": {
+        "type": "integer",
+        "min": 0,
+        "max": 999
+      }
+    },
+    "match": {
+      "friend": {
+        "type": "enum",
+        "values": [
+          "dabble",
+          "velvet",
+          "nibble",
+          "bumble",
+          "clover",
+          "russet",
+          "moonwit"
+        ]
+      },
+      "result": {
+        "type": "enum",
+        "values": [
+          "won",
+          "lost",
+          "tied"
+        ]
+      }
+    },
+    "offer": {
+      "reason": {
+        "type": "enum",
+        "values": [
+          "chest",
+          "revive"
+        ]
+      },
+      "outcome": {
+        "type": "enum",
+        "values": [
+          "correct",
+          "incorrect",
+          "declined",
+          "unavailable"
+        ]
+      }
+    }
+  },
+  "stress": true,
+  "media": {
+    "image": "media/card.webp"
+  },
+  "burn": "standard"
+}

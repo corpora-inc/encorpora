@@ -1,0 +1,301 @@
+// The rules. Doors on a hillside, a picture behind each; open two (or three)
+// alike in one turn and they move in together. Pure and deterministic from a
+// seed; the picture and the time belong to the view.
+//
+// What is counted is a *slip*: opening a wrong door when a door you, or your
+// friend, had already opened held the one you wanted. Looking somewhere new
+// is never a slip, so luck does not decide the daisies. A glimpse (the good
+// morning at the start, Nod's yawn, a gust) does not count as having looked.
+
+import { choose, type Near, type Pic, type SetId, shuffle } from "./pictures.ts"
+import { Rng } from "./rng.ts"
+
+export type Twists = {
+  /** After every so many turns, doors trade places: two of them, or three in a ring. */
+  readonly swap?: { readonly every: number; readonly size: 2 | 3 }
+  /** After every so many turns, a gust blows two doors open for a moment. */
+  readonly gust?: number
+  /** The first room of a turn goes dark after a moment. */
+  readonly night?: boolean
+}
+
+export type Setup = {
+  readonly cells: number
+  readonly group: 2 | 3
+  readonly set: SetId
+  readonly near: Near
+  readonly twists: Twists
+  /** Seconds of good morning at the start: every door open. */
+  readonly hello: number
+  readonly seed: number
+  /** Lanterns to begin with: each slip puts one out. `null`: slips only cost daisies. */
+  readonly lanterns: number | null
+  /** Played in turns with a friend. */
+  readonly versus: boolean
+}
+
+/** What the hill does after a turn. */
+export type Stir = { readonly kind: "swap"; readonly cards: readonly number[] } | { readonly kind: "gust"; readonly cards: readonly number[] }
+
+export type Turned = {
+  readonly card: number
+  readonly pic: Pic
+  readonly by: 0 | 1
+  /** more: the turn goes on. match: these move in together. miss: they close again. */
+  readonly kind: "more" | "match" | "miss"
+  /** Every door of this turn, in the order opened. */
+  readonly cards: readonly number[]
+  readonly slip: boolean
+  readonly stirs: readonly Stir[]
+  readonly over: Over | null
+  /** Whose turn it is now. */
+  readonly turn: 0 | 1
+}
+
+export type Over = "done" | "dark"
+
+export type GameData = {
+  at: number[]
+  done: number[]
+  seen: number[]
+  turns: number
+  slips: number
+  streak: number
+  bestStreak: number
+  lanterns: number | null
+  scores: [number, number]
+  turn: 0 | 1
+  relit: boolean
+  naps: number
+  dry: number
+  rng: number
+}
+
+/** Matches Nod sleeps through before he can be woken again. */
+export const NAP = 4
+
+export class Game {
+  readonly setup: Setup
+  /** The picture of each card (two or three cards share one). */
+  readonly pics: readonly Pic[]
+  readonly mateOf: readonly number[]
+  /** Where each card is, and which card is where. */
+  readonly at: number[]
+  readonly cardAt: number[]
+  /** 0: in play. 1: moved in by you. 2: by your friend. */
+  readonly done: number[]
+  readonly seen: boolean[]
+  open: number[] = []
+  turns = 0
+  slips = 0
+  streak = 0
+  bestStreak = 0
+  lanterns: number | null
+  scores: [number, number] = [0, 0]
+  turn: 0 | 1 = 0
+  relit = false
+  /** Matches until Nod can be woken: 0 is awake enough. */
+  naps = 0
+  /** Turns since the last match. */
+  dry = 0
+  over: Over | null = null
+  private readonly rng: Rng
+
+  constructor(setup: Setup) {
+    if (setup.cells % setup.group !== 0) throw new Error(`${setup.cells} doors do not part into ${setup.group}s`)
+    this.setup = setup
+    this.rng = new Rng(setup.seed)
+    const kinds = setup.cells / setup.group
+    const pics = choose(setup.set, kinds, setup.near, this.rng)
+    this.pics = Array.from({ length: setup.cells }, (_, c) => pics[Math.floor(c / setup.group)] as Pic)
+    this.mateOf = Array.from({ length: setup.cells }, (_, c) => Math.floor(c / setup.group))
+    this.cardAt = shuffle(Array.from({ length: setup.cells }, (_, c) => c), this.rng)
+    this.at = new Array<number>(setup.cells).fill(0)
+    this.cardAt.forEach((card, cell) => {
+      this.at[card] = cell
+    })
+    this.done = new Array<number>(setup.cells).fill(0)
+    this.seen = new Array<boolean>(setup.cells).fill(false)
+    this.lanterns = setup.lanterns
+  }
+
+  get groups(): number {
+    return this.setup.cells / this.setup.group
+  }
+  /** Pairs (or threes) moved in. */
+  get found(): number {
+    let n = 0
+    for (const d of this.done) if (d > 0) n += 1
+    return n / this.setup.group
+  }
+  get left(): number {
+    return this.groups - this.found
+  }
+
+  canOpen(card: number): boolean {
+    return this.over === null && card >= 0 && card < this.done.length && this.done[card] === 0 && !this.open.includes(card)
+  }
+
+  /** Cards still in play and closed. */
+  closed(): number[] {
+    const out: number[] = []
+    for (let c = 0; c < this.done.length; c++) if (this.done[c] === 0 && !this.open.includes(c)) out.push(c)
+    return out
+  }
+
+  openDoor(card: number): Turned | null {
+    if (!this.canOpen(card)) return null
+    const by = this.turn
+    const pic = this.pics[card] as Pic
+    const first = this.open[0]
+    const wanted = first === undefined ? null : (this.mateOf[first] as number)
+    // Could it have been known? Judged before this door counts as seen.
+    const known = wanted !== null && this.closed().some((c) => this.mateOf[c] === wanted && this.seen[c] === true)
+    this.open.push(card)
+    this.seen[card] = true
+    const cards = [...this.open]
+    if (wanted === null || (this.mateOf[card] === wanted && cards.length < this.setup.group)) {
+      return { card, pic, by, kind: "more", cards, slip: false, stirs: [], over: null, turn: this.turn }
+    }
+    this.open = []
+    this.turns += 1
+    if (this.mateOf[card] === wanted) {
+      for (const c of cards) this.done[c] = by + 1
+      this.scores[by] += 1
+      this.streak += 1
+      this.dry = 0
+      this.bestStreak = Math.max(this.bestStreak, by === 0 ? this.streak : 0)
+      if (this.naps > 0) this.naps -= 1
+      if (this.left === 0) this.over = "done"
+      return { card, pic, by, kind: "match", cards, slip: false, stirs: this.stir(cards), over: this.over, turn: this.turn }
+    }
+    this.streak = 0
+    this.dry += 1
+    const slip = known && by === 0
+    if (slip) {
+      this.slips += 1
+      if (this.lanterns !== null) {
+        this.lanterns -= 1
+        if (this.lanterns <= 0) this.over = "dark"
+      }
+    }
+    if (this.setup.versus) this.turn = by === 0 ? 1 : 0
+    return { card, pic, by, kind: "miss", cards, slip, stirs: this.stir(cards), over: this.over, turn: this.turn }
+  }
+
+  /** The hill's own doings, due after some turns. Never the doors just opened. */
+  private stir(just: readonly number[]): Stir[] {
+    if (this.over) return []
+    const out: Stir[] = []
+    const { swap, gust } = this.setup.twists
+    const free = () => this.closed().filter((c) => !just.includes(c))
+    if (swap && this.turns % swap.every === 0) {
+      // Doors already looked behind, if there are any: a swap no one could notice is no fun.
+      const list = shuffle(free(), this.rng).sort((a, b) => Number(this.seen[b]) - Number(this.seen[a]))
+      if (list.length > swap.size) {
+        const ring = list.slice(0, swap.size)
+        const cells = ring.map((c) => this.at[c] as number)
+        ring.forEach((c, i) => {
+          const cell = cells[(i + 1) % cells.length] as number
+          this.at[c] = cell
+          this.cardAt[cell] = c
+        })
+        out.push({ kind: "swap", cards: ring })
+      }
+    }
+    // A long while with no match, played for daisies only: the wind is kind, and shows a whole group.
+    if (!this.setup.versus && this.lanterns === null && this.dry >= 4 + Math.ceil(this.left / 3)) {
+      const kind = this.mateOf[this.rng.pick(free().length > 0 ? free() : this.closed())]
+      const cards = this.closed().filter((c) => this.mateOf[c] === kind)
+      this.dry = 0
+      out.push({ kind: "gust", cards })
+    } else if (gust && this.turns % gust === 0) {
+      const list = shuffle(free(), this.rng)
+      if (list.length > 3) out.push({ kind: "gust", cards: list.slice(0, 2) })
+    }
+    return out
+  }
+
+  get canWake(): boolean {
+    return this.over === null && this.naps === 0 && !this.setup.versus && this.closed().length > 0
+  }
+
+  /** Nod yawns and four doors blow open: always a whole pair among them, the open door's mate first. */
+  wake(): number[] {
+    if (!this.canWake) return []
+    const closed = shuffle(this.closed(), this.rng)
+    const first = this.open[0]
+    const kind = first !== undefined ? (this.mateOf[first] as number) : (this.mateOf[closed[0] as number] as number)
+    const show = closed.filter((c) => this.mateOf[c] === kind)
+    for (const c of closed) {
+      if (show.length >= Math.min(closed.length, 4)) break
+      if (!show.includes(c)) show.push(c)
+    }
+    this.naps = NAP
+    return shuffle(show, this.rng)
+  }
+
+  /** Lanterns out, and then lit again: the walk goes on. */
+  relight(lanterns: number): void {
+    if (this.over !== "dark") return
+    this.over = null
+    this.relit = true
+    this.lanterns = lanterns
+  }
+
+  toData(): GameData {
+    return {
+      at: [...this.at],
+      done: [...this.done],
+      seen: this.seen.map(Number),
+      turns: this.turns,
+      slips: this.slips,
+      streak: this.streak,
+      bestStreak: this.bestStreak,
+      lanterns: this.lanterns,
+      scores: [...this.scores],
+      turn: this.turn,
+      relit: this.relit,
+      naps: this.naps,
+      dry: this.dry,
+      rng: this.rng.state,
+    }
+  }
+
+  /** Put a kept game back. False, and nothing changed, if it does not fit this hill. */
+  restore(data: unknown): boolean {
+    if (typeof data !== "object" || data === null) return false
+    const d = data as Record<string, unknown>
+    const n = this.setup.cells
+    const list = (v: unknown, max: number): number[] | null => (Array.isArray(v) && v.length === n && v.every((x) => Number.isInteger(x) && x >= 0 && x <= max) ? (v as number[]) : null)
+    const at = list(d["at"], n - 1)
+    const done = list(d["done"], 2)
+    const seen = list(d["seen"], 1)
+    if (!at || !done || !seen || new Set(at).size !== n) return false
+    for (let c = 0; c < n; c += this.setup.group) for (let k = 1; k < this.setup.group; k++) if (done[c] !== done[c + k]) return false
+    if (done.every((x) => x > 0)) return false
+    const int = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? Math.max(0, Math.floor(v)) : 0)
+    if (this.setup.lanterns !== null && int(d["lanterns"]) < 1) return false
+    at.forEach((cell, card) => {
+      this.at[card] = cell
+      this.cardAt[cell] = card
+      this.done[card] = done[card] as number
+      this.seen[card] = seen[card] === 1
+    })
+    this.turns = int(d["turns"])
+    this.slips = int(d["slips"])
+    this.streak = int(d["streak"])
+    this.bestStreak = int(d["bestStreak"])
+    this.lanterns = this.setup.lanterns === null ? null : Math.min(9, int(d["lanterns"]))
+    const mine = done.filter((x) => x === 1).length / this.setup.group
+    this.scores = [mine, this.found - mine]
+    this.turn = this.setup.versus && d["turn"] === 1 ? 1 : 0
+    this.relit = d["relit"] === true
+    this.naps = Math.min(NAP, int(d["naps"]))
+    this.dry = int(d["dry"])
+    this.rng.state = int(d["rng"]) >>> 0
+    this.open = []
+    this.over = null
+    return true
+  }
+}

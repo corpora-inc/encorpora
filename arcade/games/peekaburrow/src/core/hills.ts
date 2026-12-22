@@ -1,0 +1,181 @@
+// The hills: six worlds of eight, each bringing one thing in and then mixing
+// it with what came before; the same forty-eight again by moonlight, harder;
+// the lantern walk, which has no end; and today's hill, made from the date.
+
+import type { Setup, Twists } from "./game.ts"
+import { FOLK, type Near, type SetId } from "./pictures.ts"
+import { hashSeed, Rng } from "./rng.ts"
+
+export type Look = "meadow" | "bramble" | "ridge" | "hollow" | "terrace" | "moor"
+export type World = { readonly name: string; readonly look: Look }
+
+export const WORLDS: readonly World[] = [
+  { name: "Dandelion Down", look: "meadow" },
+  { name: "Bramble Bank", look: "bramble" },
+  { name: "Breezy Ridge", look: "ridge" },
+  { name: "Lantern Hollow", look: "hollow" },
+  { name: "Triplet Terrace", look: "terrace" },
+  { name: "Muddle Moor", look: "moor" },
+]
+export const PER_WORLD = 8
+
+type Row = readonly [name: string, cells: number, set: SetId, near: Near, twists?: Twists, hello?: number]
+const swap = (every: number, size: 2 | 3 = 2) => ({ swap: { every, size } })
+const night = { night: true } as const
+
+const ROWS: readonly (readonly Row[])[] = [
+  [
+    ["Good Morning", 6, "folk", 0, {}, 2.2],
+    ["Breakfast", 6, "pantry", 0, {}, 1.6],
+    ["Four Up, Two Down", 8, "folk", 0, {}, 2],
+    ["The Attic", 12, "attic", 0, {}, 2.4],
+    ["Washing Day", 12, "socks", 0],
+    ["New Neighbors", 12, "folk", 0],
+    ["Picnic", 16, "pantry", 0, {}, 2.6],
+    ["Dandelion Clocks", 16, "folk", 0],
+  ],
+  [
+    ["Snail Mail", 12, "snails", 0],
+    ["Kettle On", 12, "tea", 1],
+    ["Hat Day", 12, "hats", 1],
+    ["Blackberries", 16, "pantry", 0],
+    ["Toadstool Ring", 16, "caps", 1],
+    ["Same Mole, New Hat", 16, "hats", 2],
+    ["Odd Socks", 20, "socks", 1],
+    ["Bramble Fair", 20, "attic", 0],
+  ],
+  [
+    ["First Gust", 12, "attic", 0, { gust: 2 }],
+    ["Trading Places", 12, "folk", 0, swap(3)],
+    ["Kite Weather", 16, "attic", 0, { gust: 3 }],
+    ["Moth and Breeze", 16, "moths", 1, swap(4)],
+    ["Round and Round", 16, "folk", 0, swap(4, 3)],
+    ["Post in the Wind", 20, "snails", 1, { gust: 3 }],
+    ["Door to Door", 20, "pantry", 0, swap(3)],
+    ["The Big Blow", 24, "folk", 0, { ...swap(4, 3), gust: 5 }],
+  ],
+  [
+    ["Lights Out", 12, "folk", 0, night],
+    ["Moth Lamp", 12, "moths", 1, night],
+    ["Midnight Feast", 16, "pantry", 0, night],
+    ["Mole Moods", 16, "moods", 1],
+    ["Glow Caps", 16, "caps", 2, night],
+    ["Night Tea", 20, "tea", 1, night],
+    ["Sleepwalkers", 20, "folk", 0, { ...night, ...swap(4) }],
+    ["Long Dark Hill", 24, "attic", 0, night],
+  ],
+  [
+    ["Three of a Kind", 9, "folk", 0, {}, 2.4],
+    ["Three Cherries", 12, "pantry", 0, {}, 2.6],
+    ["Three Drums", 12, "attic", 0],
+    ["Third Sock", 15, "socks", 0],
+    ["Triple Hats", 18, "hats", 1],
+    ["Three Bears", 18, "folk", 0, { gust: 4 }],
+    ["Tea for Three", 24, "tea", 1],
+    ["Full Terrace", 24, "folk", 0, swap(5)],
+  ],
+  [
+    ["Near Twins", 20, "socks", 3],
+    ["Whose Hat?", 24, "hats", 3],
+    ["Misty Moths", 24, "moths", 2, swap(4)],
+    ["Which Mole?", 24, "moods", 2],
+    ["Marsh Lights", 30, "caps", 1, night],
+    ["Snail Parade", 30, "snails", 2, { gust: 4 }],
+    ["Whole Village", 36, "folk", 0, swap(5)],
+    ["The Great Muddle", 36, "hats", 2, { ...swap(4, 3), gust: 6 }],
+  ],
+]
+
+export type Hill = {
+  /** 0 to 47; `moon`: the same hill by moonlight. */
+  readonly index: number
+  readonly moon: boolean
+  readonly number: number
+  readonly world: number
+  readonly name: string
+  readonly setup: Setup
+}
+
+const BIGGER: Record<number, number> = { 6: 12, 8: 12, 9: 12, 12: 16, 15: 18, 16: 20, 18: 24, 20: 24, 24: 30, 30: 36, 36: 36 }
+
+function make(index: number, moon: boolean): Hill {
+  const world = Math.floor(index / PER_WORLD)
+  const [name, cells, set, near, twists = {}, hello = 0] = (ROWS[world] as readonly Row[])[index % PER_WORLD] as Row
+  const group = world === 4 ? 3 : 2
+  const seed = hashSeed(`${moon ? "moon" : "hill"} ${index}`)
+  let setup: Setup = { cells, group, set, near, twists, hello, seed, lanterns: null, versus: false }
+  if (moon) {
+    // By moonlight: more doors, nearer twins, and one more thing going on.
+    let big = BIGGER[cells] ?? cells
+    if (group === 3 && big % 3 !== 0) big = 18
+    const extra: Twists = twists.night ? (twists.swap ? { gust: 4 } : swap(5)) : index % 3 === 2 && !twists.swap ? swap(4) : night
+    setup = { ...setup, cells: big, near: Math.min(3, near + 1) as Near, twists: { ...twists, ...extra }, hello: 0 }
+  }
+  return { index, moon, number: index + 1, world, name, setup }
+}
+
+export const HILLS: readonly Hill[] = Array.from({ length: WORLDS.length * PER_WORLD }, (_, i) => make(i, false))
+export const MOON_HILLS: readonly Hill[] = HILLS.map((h) => make(h.index, true))
+export const hillAt = (index: number, moon: boolean) => (moon ? MOON_HILLS : HILLS)[index]
+
+/** A hill is dealt anew each time it is played; its pictures and doings stay its own. */
+export const dealt = (setup: Setup, seed: number): Setup => ({ ...setup, seed })
+
+/** Slips allowed for three daisies and for two. Finishing is always worth one. */
+export function allowance(setup: Setup): { three: number; two: number } {
+  const pairs = setup.cells / setup.group
+  const busy = (setup.twists.swap ? 1.35 : 1) * (setup.twists.night ? 1.15 : 1) * (setup.group === 3 ? 1.5 : 1) * (setup.near >= 2 ? 1.2 : 1)
+  // Small hills are held in mind whole; the count to hold grows faster than the hill.
+  const three = Math.max(1, Math.round((pairs * pairs * busy) / 55 + pairs * 0.1))
+  return { three, two: Math.max(three + 2, Math.round(three * 2.4)) }
+}
+export function daisiesFor(setup: Setup, slips: number): 1 | 2 | 3 {
+  const a = allowance(setup)
+  return slips <= a.three ? 3 : slips <= a.two ? 2 : 1
+}
+
+// ─── The lantern walk ────────────────────────────────────────────────────────
+
+export const LANTERNS = 5
+const WALK_CELLS = [6, 8, 12, 12, 16, 16, 20, 20, 24, 24, 30, 30, 36] as const
+
+/** The hill at this step of a walk. `lanterns`: how many are still lit. */
+export function walkSetup(seed: number, stage: number, lanterns: number): Setup {
+  const rng = new Rng((seed ^ Math.imul(stage + 1, 0x9e3779b1)) >>> 0)
+  const cells = WALK_CELLS[Math.min(stage, WALK_CELLS.length - 1)] as number
+  const easy: SetId[] = ["folk", "pantry", "attic"]
+  const all: SetId[] = ["folk", "pantry", "attic", "snails", "moths", "socks", "caps", "tea", "hats", "moods"]
+  const set = rng.pick(stage < 2 ? easy : all)
+  const near = Math.min(3, Math.floor(stage / 3)) as Near
+  let twists: Twists = {}
+  if (stage >= 2) {
+    const roll = rng.int(stage >= 7 ? 5 : 4)
+    twists = roll === 0 ? {} : roll === 1 ? swap(4) : roll === 2 ? night : roll === 3 ? { gust: 3 } : { ...night, ...swap(5, 3) }
+  }
+  return { cells, group: 2, set, near, twists, hello: 0, seed: rng.int(0xffffffff), lanterns, versus: false }
+}
+
+// ─── Today's hill ────────────────────────────────────────────────────────────
+
+const DAYS = ["Quiet Sunday", "Market Monday", "Triplet Tuesday", "Windy Wednesday", "Twin Thursday", "Night-light Friday", "Swap Saturday"] as const
+
+/** One hill for everyone on that date. The day of the week sets what it is about. */
+export function dailyHill(date: string): { name: string; look: Look; setup: Setup; host: number } {
+  const seed = hashSeed(`today ${date}`)
+  const rng = new Rng(seed)
+  const [y, m, d] = date.split("-").map(Number) as [number, number, number]
+  const day = new Date(Date.UTC(y, m - 1, d)).getUTCDay()
+  const pick = (...sets: SetId[]) => rng.pick(sets)
+  const base = { hello: 0, seed: rng.int(0xffffffff), lanterns: null, versus: false } as const
+  const kinds: (() => Setup)[] = [
+    () => ({ ...base, cells: 16, group: 2, set: pick("folk", "pantry", "attic"), near: 0, twists: {}, hello: 2 }),
+    () => ({ ...base, cells: 20, group: 2, set: pick("pantry", "tea", "snails"), near: 1, twists: {} }),
+    () => ({ ...base, cells: 18, group: 3, set: pick("folk", "attic", "socks", "hats"), near: 1, twists: {} }),
+    () => ({ ...base, cells: 20, group: 2, set: pick("folk", "moths", "attic"), near: 1, twists: { gust: 3 } }),
+    () => ({ ...base, cells: 20, group: 2, set: pick("socks", "hats", "moods", "caps", "tea"), near: 3, twists: {} }),
+    () => ({ ...base, cells: 20, group: 2, set: pick("folk", "caps", "moths", "pantry"), near: 1, twists: night }),
+    () => ({ ...base, cells: 20, group: 2, set: pick("folk", "snails", "attic", "pantry"), near: 1, twists: swap(3, rng.int(2) === 0 ? 2 : 3) }),
+  ]
+  const looks: Look[] = ["meadow", "bramble", "terrace", "ridge", "moor", "hollow", "ridge"]
+  return { name: DAYS[day] as string, look: looks[day] as Look, setup: (kinds[day] as () => Setup)(), host: rng.int(FOLK.length) }
+}
