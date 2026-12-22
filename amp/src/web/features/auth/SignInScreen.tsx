@@ -12,7 +12,7 @@ import { Button } from "../../ui/Button";
 import { TextField } from "../../ui/TextField";
 import { Toast } from "../../ui/Toast";
 import { useLocation, useNavigate } from "@tanstack/react-router";
-import { authConfigOptions } from "../../lib/query";
+import { authConfigOptions, sendTermsShown } from "../../lib/query";
 import { useLoggedError } from "../../feedback";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -54,6 +54,7 @@ import {
   keepSignUpIntent,
   signUpIntent,
 } from "../../lib/program-choice";
+import { noteTermsShown } from "../../lib/terms-shown";
 import { recordPendingIntent, recordSignupIntent } from "./signup-intent";
 import { LoadingScreen } from "../../ui/LoadingScreen";
 import { useBrowserHandoff } from "./OpenInBrowser";
@@ -425,7 +426,7 @@ export function SignInScreen() {
     const session = await measureAuth("session", accessSession);
     if (!session) throw new Error("Sign-in didn’t finish. Please try again.");
     notifyAccountSessionChanged(session);
-    await recordPendingIntent();
+    await Promise.all([recordPendingIntent(), sendTermsShown(session)]);
     // Signed in: why this tab signed up has been recorded.
     keepSignUpIntent(null);
     await continueAfterSignIn(session);
@@ -779,6 +780,10 @@ export function SignInScreen() {
       await done();
     });
   const showProviders = step === "sign-in" || step === "create";
+  const showsTerms = !!config && showProviders;
+  useEffect(() => {
+    if (showsTerms) noteTermsShown();
+  }, [showsTerms]);
   // The sign-in methods didn't load (a dropped connection, a blocker): a
   // working screen that says so and tries again, never a dead end.
   if (!config)
@@ -1245,8 +1250,17 @@ export function SignInScreen() {
         </div>
         {signupEntry && showProviders && followupEnabled && (
           <p className={styles.fineprint} data-signup-email-notice>
-            We’ll email you about AMP. Unsubscribe anytime.{" "}
-            <a href="https://corpora.inc/legal/privacy/">Privacy</a>
+            We’ll email you about AMP. Unsubscribe anytime.
+          </p>
+        )}
+        {/* Either screen can open an account (a provider's button does on
+            both), and an account opens under the terms it showed
+            (docs/data-use.md; lib/terms-shown.ts carries them). */}
+        {showProviders && (
+          <p className={styles.fineprint} data-signup-terms>
+            By creating an account, you agree to the{" "}
+            <a href="https://corpora.inc/legal/terms/">Terms</a> and{" "}
+            <a href="https://corpora.inc/legal/privacy/">Privacy notice</a>.
           </p>
         )}
       </section>

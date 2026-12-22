@@ -4,6 +4,7 @@ import { reportError } from "../../lib/report-error";
 import { Button } from "../../ui/Button";
 import styles from "./BillingPage.module.css";
 
+export const PRIVACY_NOTICE = "https://corpora.inc/legal/privacy/";
 export const legalDocuments = [
   { id: "terms", name: "Terms of use" },
   { id: "privacy", name: "Privacy policy" },

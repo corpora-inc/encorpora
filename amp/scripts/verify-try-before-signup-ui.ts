@@ -726,12 +726,12 @@ try {
       await db.query(
         `SELECT
            (SELECT count(*)::int FROM amp_research_consents
-             WHERE account_id=$1 AND withdrawn_at IS NULL) AS sharing,
+             WHERE study='rr3' AND account_id=$1 AND withdrawn_at IS NULL) AS sharing,
            (SELECT count(*)::int FROM amp_access_gifts
              WHERE account_id=$1 AND source='research') AS gifts,
            (SELECT count(*)::int FROM amp_research_participants p
              JOIN amp_learners l ON l.id=p.learner_id
-             WHERE l.account_id=$1 AND p.withdrawn_at IS NULL) AS enrolled`,
+             WHERE p.study='rr3' AND l.account_id=$1 AND p.withdrawn_at IS NULL) AS enrolled`,
         [account],
       )
     ).rows[0];

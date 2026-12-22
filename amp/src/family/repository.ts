@@ -1043,7 +1043,7 @@ export class FamilyRepository {
           ],
           [
             "research-sharing",
-            "SELECT jsonb_build_object('study',study,'version',version,'role',role,'agreedAt',consented_at,'stoppedAt',withdrawn_at) AS value FROM amp_research_consents WHERE account_id=$1 ORDER BY consented_at,id",
+            "SELECT jsonb_build_object('study',study,'version',version,'basis',basis,'role',role,'agreedAt',consented_at,'stoppedAt',withdrawn_at) AS value FROM amp_research_consents WHERE account_id=$1 ORDER BY consented_at,id",
           ],
         );
       if (

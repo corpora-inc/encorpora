@@ -2,6 +2,8 @@
 
 `/research/pilot` is the way into the pilot study (RR-3, study code `rr3`): a person applies, makes or signs in to a free account, chooses to share practice records, gets study access, and lands where any new account starts. It replaced the interest list (#2499), which took a name and an address and did nothing else.
 
+This is the pilot. The standing research use of practice records, study code `amp`, has its own basis, ask and switch ([data use](data-use.md)); an account can be in both, either or neither, and stopping one never changes the other. The under-18 stop below ends both.
+
 ## The page
 
 The application starts on the first screen (founder, 2026-12-18): the title, one line ("Learners in the study use AMP free, starting today."), then the card with the application's first question, "I am", in full view at 320 × 568 and wider. What the study measures, when testing begins, what taking part means and the way in for a whole school follow the card: under it on a phone and a tablet, beside it from 1100 px. The card comes first in the markup too, so a keyboard and a screen reader meet it in the order it is seen. The words are `pilotPage` in `src/research/report.ts`; `features/research/__tests__/pilot-first-screen.test.tsx` checks the order on the prerendered first paint.

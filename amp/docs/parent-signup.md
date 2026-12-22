@@ -30,7 +30,7 @@ Funnel events: `visit_start` (the start), `visit_answer` (count 1–8), `visit_r
 
 ## Email choices
 
-The signup page shows one line under the form: “We’ll email you about AMP. Unsubscribe anytime.” with a link to the privacy policy. Signing up, or signing in from that page without an earlier follow-up record, opts the parent in to the welcome email, one come-back nudge, the first-session note and occasional math problems, tips, videos and AMP news. There is no checkbox. The intent records notice `free-parent-account-v2`; records from the earlier unchecked-box page keep `free-parent-account-v1`. Opting in does not start a bulk mailing or grant a scholarship. A scholarship invitation requires an actual license grant.
+The signup page shows one line under the form: “We’ll email you about AMP. Unsubscribe anytime.” Under it, on the sign-up and sign-in screens alike (a provider's button can open an account on both), is “By creating an account, you agree to the Terms and Privacy notice.”, each a link; an account opens under those terms ([data use](data-use.md)). Signing up, or signing in from that page without an earlier follow-up record, opts the parent in to the welcome email, one come-back nudge, the first-session note and occasional math problems, tips, videos and AMP news. There is no checkbox. The intent records notice `free-parent-account-v2`; records from the earlier unchecked-box page keep `free-parent-account-v1`. Opting in does not start a bulk mailing or grant a scholarship. A scholarship invitation requires an actual license grant.
 
 A later sign-in never re-subscribes a parent who unsubscribed. Only an explicit v1 checkbox opt-in, sent by a page loaded before the change, can do that.
 

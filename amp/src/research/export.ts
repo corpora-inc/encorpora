@@ -25,7 +25,10 @@ import {
 } from "./codebook.js";
 import { assertStudyCode } from "./participants.js";
 import { pastCoppaAgeSql } from "../privacy/coppa-age.js";
+import { DATA_USE_STUDY } from "../policy/data-use.js";
+import { schoolStaffOnlySql } from "../schools/staff-account.js";
 import { recordedConsentActiveSql } from "../server/account-access.js";
+import { barredSql, RESEARCH_NOTICES } from "./data-use.js";
 import { studyIdMapper, type StudyIdKey } from "./study-id.js";
 
 export const EXTRACT_BATCH = 1000;
@@ -59,18 +62,50 @@ export type ExtractManifest = {
  * is a disclosure, and the adult's data-sharing choice is a checkbox, which
  * the privacy notice says does not by itself establish that consent. The
  * account's own adult and a learner 13 or older by birth year are in on the
- * choice alone (docs/research-join.md). */
-const PARTICIPANTS = `WITH p AS MATERIALIZED (
-  SELECT r.learner_id,r.account_id,r.enrolled_at,z.zone,
-    (r.enrolled_at AT TIME ZONE z.zone)::date AS enrolled_day
+ * choice alone (docs/research-join.md). The standing study asks more
+ * (`STANDING_*` below). */
+const participantsOf = (study: string) => {
+  const standing = study === DATA_USE_STUDY;
+  // The standing study starts at the first covered record; the pilot's rows
+  // have no `records_from` and start at enrolment.
+  return `WITH p AS MATERIALIZED (
+  SELECT r.learner_id,r.account_id,s.at AS enrolled_at,z.zone,
+    (s.at AT TIME ZONE z.zone)::date AS enrolled_day
   FROM amp_research_participants r
   JOIN amp_learners l ON l.id=r.learner_id AND l.deleted_at IS NULL
-  CROSS JOIN LATERAL (SELECT amp_learner_zone(r.learner_id) AS zone) z
-  WHERE r.study=$1 AND r.withdrawn_at IS NULL AND r.enrolled_at<=now()
+  CROSS JOIN LATERAL (SELECT COALESCE(r.records_from,r.enrolled_at) AS at) s
+  CROSS JOIN LATERAL (SELECT amp_learner_zone(r.learner_id) AS zone) z${standing ? STANDING_CONSENT : ""}
+  WHERE r.study=$1 AND r.withdrawn_at IS NULL AND r.enrolled_at<=now()${standing ? STANDING_ACCOUNT : ""}
     AND (l.adult OR ${pastCoppaAgeSql("l.birth_year")}
       OR EXISTS(SELECT 1 FROM amp_parent_consents c
-        WHERE c.account_id=l.account_id AND ${recordedConsentActiveSql("c")}))
+        WHERE c.account_id=l.account_id AND ${recordedConsentActiveSql("c")}${standing ? STANDING_NOTICE : ""}))
 )`;
+};
+
+/** The standing study (docs/data-use.md): the account's consent is in force,
+ * by the terms it opened under or by an adult's yes. Records collected under
+ * an earlier promise need that yes (FTC Act section 5(a), 15 U.S.C. 45(a);
+ * In re Gateway Learning Corp., FTC File No. 042 3047, complaint para. 13
+ * (2004)); src/research/data-use.ts gives the terms basis only to an account
+ * whose sign-up screen showed those terms. */
+const STANDING_CONSENT = `
+  JOIN amp_research_consents use ON use.account_id=l.account_id AND use.study=r.study AND use.withdrawn_at IS NULL`;
+/** A family's or an adult's own account only. A school's students
+ * (`school:`) follow the school's agreement (34 CFR 99.31), and its staff
+ * accounts are the school's. Never one whose holder gave an age under 18:
+ * owning a practice of one's own doesn't make its owner an adult. */
+const STANDING_ACCOUNT = `
+    AND r.account_id=l.account_id AND l.account_id LIKE 'amp|%' AND NOT l.simulation
+    AND NOT ${schoolStaffOnlySql("l.account_id")} AND NOT ${barredSql("l.account_id")}`;
+/** A child who may be under 13: verified consent, and the parent told of the
+ * research use, by the ask they said yes to or by the direct notice they
+ * consented under, which must say how AMP intends to use the information
+ * (16 CFR 312.4(c)(1)(iii); a material change needs consent again,
+ * 312.5(a)(1)). `$2` is the notice versions that say so. Without this a
+ * child's records are held for internal operations only and can't be
+ * disclosed for anything else (312.5(c)(7), 312.2). */
+const STANDING_NOTICE = `
+          AND (use.basis='choice' OR c.policy_version=ANY($2::text[]))`;
 const weekOf = (at: string) =>
   `((((${at}) AT TIME ZONE p.zone)::date-p.enrolled_day)/7+1)`;
 const CURRENT_WEEK = weekOf("now()");
@@ -84,7 +119,12 @@ const helpKind = (name: string) =>
 /** Each participant file: its query returns `learner_id` (and `account_id`
  * where the file has a family column) plus exactly its other columns, by
  * name, in the order the codebook gives. */
-const QUERIES: Record<Exclude<ExtractFileName, "skills.csv">, string> = {
+const queriesOf = (
+  PARTICIPANTS: string,
+  /** The standing study's level comes only from a whole day after the floor:
+   * an earlier one is a record from before it. The pilot's is unchanged. */
+  levelFloor: string,
+): Record<Exclude<ExtractFileName, "skills.csv">, string> => ({
   "participants.csv": `${PARTICIPANTS}
     SELECT p.learner_id,p.account_id,${CURRENT_WEEK} AS current_week
     FROM p ORDER BY p.learner_id`,
@@ -124,7 +164,7 @@ const QUERIES: Record<Exclude<ExtractFileName, "skills.csv">, string> = {
     LEFT JOIN amp_attempts a ON a.problem_id=i.id
     LEFT JOIN LATERAL (
       SELECT d.overall_level FROM amp_level_days d
-      WHERE d.learner_id=p.learner_id AND d.day<(i.created_at AT TIME ZONE p.zone)::date
+      WHERE d.learner_id=p.learner_id AND d.day<(i.created_at AT TIME ZONE p.zone)::date${levelFloor}
       ORDER BY d.day DESC LIMIT 1
     ) lvl ON true
     ORDER BY p.learner_id,i.created_at,i.id`,
@@ -191,7 +231,7 @@ const QUERIES: Record<Exclude<ExtractFileName, "skills.csv">, string> = {
         AND h.day<p.enrolled_day+w.week*7
     ) h ON true
     ORDER BY p.learner_id,w.week`,
-};
+});
 
 const cell = (value: Cell): string => {
   if (value === null || value === undefined) return "";
@@ -242,6 +282,8 @@ export function researchExtract(options: {
   study: string;
   key: StudyIdKey;
   batchSize?: number;
+  /** For tests: the direct-notice versions that state the research use. */
+  researchNotices?: readonly string[];
 }): { chunks: AsyncGenerator<Uint8Array>; manifest: Promise<ExtractManifest> } {
   const study = assertStudyCode(options.study);
   const batch = options.batchSize ?? EXTRACT_BATCH;
@@ -249,6 +291,10 @@ export function researchExtract(options: {
     throw new Error("batchSize must be 1-10000");
   const ids = studyIdMapper(options.key, study);
   const { client } = options;
+  const values: unknown[] =
+    study === DATA_USE_STUDY
+      ? [study, options.researchNotices ?? RESEARCH_NOTICES]
+      : [study];
   let resolve!: (manifest: ExtractManifest) => void;
   let reject!: (error: unknown) => void;
   const manifest = new Promise<ExtractManifest>((ok, fail) => {
@@ -280,16 +326,18 @@ export function researchExtract(options: {
       await client.query(
         "SET LOCAL idle_in_transaction_session_timeout='10min'",
       );
-      for (const [name, sql] of Object.entries(QUERIES) as [
-        keyof typeof QUERIES,
-        string,
-      ][]) {
+      for (const [name, sql] of Object.entries(
+        queriesOf(
+          participantsOf(study),
+          study === DATA_USE_STUDY ? " AND d.day>p.enrolled_day" : "",
+        ),
+      ) as [Exclude<ExtractFileName, "skills.csv">, string][]) {
         const header = headerOf(name);
         const entry = new Entry(zip, name);
         entry.write(csvLine(header));
         await client.query(
           `DECLARE research_rows NO SCROLL CURSOR FOR ${sql}`,
-          [study],
+          values,
         );
         for (;;) {
           const { rows } = await client.query(

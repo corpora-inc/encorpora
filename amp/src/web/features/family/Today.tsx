@@ -11,6 +11,7 @@ import { Toast } from "../../ui/Toast";
 import { rememberContinuation } from "../continue/memory";
 import { lastPracticed } from "../learners/week-words";
 import { AskCard, useCheckpointAskDecision } from "../ask/AskCard";
+import { DataUseAsk } from "../research/DataUseAsk";
 import { LearnerRow } from "../learners/LearnerRow";
 import { SkillKey } from "../learners/SkillKey";
 import { Feed, type FeedEntry } from "../school/classes/today/Feed";
@@ -768,6 +769,12 @@ export function FamilyTodayScreen() {
                   moment={checkpoint.moment}
                   learnerId={checkpoint.learnerId}
                   progress
+                />
+              )}
+              {me && (
+                <DataUseAsk
+                  me={me}
+                  privacy={familyHref(family, "settings/privacy")}
                 />
               )}
               {entries.length > 0 && (

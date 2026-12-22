@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import type { SignedInMe } from "../../../account/contracts";
+import { dataUse } from "../../../policy/data-use";
 import { nativeRuntime } from "../../native-runtime";
 import { meOptions } from "../../lib/query";
 import { messageFor } from "../../lib/report-error";
@@ -16,6 +17,7 @@ import {
 } from "../account/panels";
 import { secondParentOnly } from "../second-parent/api";
 import { ConsentPanel } from "./ConsentPanel";
+import { DataUsePanel } from "./DataUsePanel";
 import { ExportData } from "./ExportData";
 import { LearningDataDelete } from "./LearningDataDelete";
 import styles from "./Privacy.module.css";
@@ -25,6 +27,7 @@ import { RetentionNote } from "./RetentionNote";
 
 const TITLES: Record<PrivacyPanelId, string> = {
   consent: "Learning permission",
+  dataUse: dataUse.ask.heading,
   research: "Research study",
   export: "Download your data",
   delete: "Delete learning data",
@@ -54,6 +57,8 @@ function holdings(me: SignedInMe) {
  * - Learning permission: the account holder, when the family has children
  *   or its consent is withdrawn. A second parent's family's consent is the
  *   holder's, and an adult on their own has nothing to consent to.
+ * - Practice records and research: an account with learners of its own, not
+ *   a school's (docs/data-use.md). Its own choice, apart from the study's.
  * - Research study: an account that joined the study, sharing or stopped.
  * - Delete learning data: the holder of children's records, or an adult
  *   with their own learning record.
@@ -68,6 +73,7 @@ export function privacyPanelsFor(
   const { children, own, holder } = holdings(me);
   const shown: Record<PrivacyPanelId, boolean> = {
     consent: holder && (children || me.family.consent.status === "withdrawn"),
+    dataUse: !!me.dataUse,
     research: !!me.research,
     export: true,
     delete: (holder && children) || own,
@@ -121,6 +127,13 @@ export function PrivacyPanel() {
     switch (id) {
       case "consent":
         return <ConsentPanel />;
+      case "dataUse":
+        return account.dataUse ? (
+          <DataUsePanel
+            state={account.dataUse}
+            onConsent={() => setOpen("consent")}
+          />
+        ) : null;
       case "research":
         return account.research ? (
           <ResearchPanel research={account.research} />

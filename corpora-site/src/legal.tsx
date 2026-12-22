@@ -1,6 +1,7 @@
 import React from "./react.js";
 import { TRIAL_DAYS } from "../../amp/src/server/trials.js";
 import { RETENTION } from "../../amp/src/privacy/retention-periods.js";
+import { dataUse, effectiveLabel } from "../../amp/src/policy/data-use.js";
 import type { SiteConfig } from "./config.js";
 export const legalTitles = {
   terms: "Terms of use",
@@ -33,6 +34,7 @@ export function Legal({
       )}
       {page === "terms" && (
         <>
+          <p>Effective {effectiveLabel}.</p>
           <p>
             AMP Mathematics is a learning service from{" "}
             {config.operator?.legalName ?? "Corpora Inc"}. These terms cover the
@@ -84,6 +86,8 @@ export function Legal({
             score. Internet access and a supported modern browser are required
             for the web service.
           </p>
+          <h2>{dataUse.terms.heading}</h2>
+          <p>{dataUse.terms.paragraph}</p>
           <h2>Responsible use</h2>
           <p>
             Do not attempt unauthorized access, interfere with the service,
@@ -302,12 +306,13 @@ export function Legal({
             birth year, without a name. AMP stores their random learner
             identifier, generated problems, answers, skips, skill estimates and
             workbooks to provide practice and let their parent or teacher follow
-            their progress. These records are used to operate the learning
-            service, not to contact the child or target advertising. For a
+            their progress. These records are used to run AMP and to measure and
+            improve how well it teaches, not to contact the child or target
+            advertising. For a
             parent account that came from a Google ad, AMP may tell Google only
             when the account’s learners first answered and when they reached 20
-            answers (see Ad clicks, signups and purchases); no answers, skills
-            or other practice records leave AMP. Student sessions do not load
+            answers (see Ad clicks, signups and purchases), never answers, skills
+            or other practice records. Student sessions do not load
             analytics or advertising scripts. Unnamed
             learners can report a problem using fixed choices, without free
             text.
@@ -529,7 +534,8 @@ export function Legal({
             and sessions. Optional linked sign-in providers receive the
             information needed for their sign-in process. AMP stores learner
             nicknames, problems, answers, and derived skill estimates to provide
-            practice, feedback, and family progress. Consent records establish
+            practice, feedback, and family progress, and to measure and improve
+            AMP; see Improving AMP and research. Consent records establish
             the permission that applies to collection.
           </p>
           <h2>Parent feedback</h2>
@@ -551,16 +557,30 @@ export function Legal({
             address the request. Do not send passwords, full card details, or
             unnecessary information about a child.
           </p>
+          <h2>{dataUse.notice.heading}</h2>
+          {dataUse.notice.paragraphs.map((text) => (
+            <p key={text}>{text}</p>
+          ))}
+          <p>{dataUse.notice.who.heading}</p>
+          <ul>
+            {dataUse.notice.who.items.map((text) => (
+              <li key={text}>{text}</li>
+            ))}
+          </ul>
+          <p>{dataUse.notice.stop}</p>
           <h2>Research study</h2>
           <p>
-            If an adult on an account chooses to join the AMP study, AMP shares
+            The AMP pilot study is separate and has its own permission. It adds
+            free access and may add tests. If an adult on an account chooses to
+            join it, AMP shares
             the practice records of the learners on that account (such as
             answers, time spent, help used and workbooks) with university
             researchers studying how AMP works. Shared records carry a study ID, never a name, email
             or other contact details. For a child under 13, records are shared
             only with verifiable parental consent. Joining is voluntary. Sharing
-            can be stopped at any time in Account, Privacy; stopping also ends
-            free study access. Records shared before then stay with the
+            with the study can be stopped at any time in Account, Privacy;
+            stopping also ends free study access and does not change the
+            research use described above. Records shared before then stay with the
             researchers. Advertisers receive no study records; see Ad clicks,
             signups and purchases for what a join from a Google ad shares.
           </p>
@@ -587,9 +607,10 @@ export function Legal({
           </p>
           <h2>Providers, retention, and safeguards</h2>
           <p>
-            Data is used to provide the service, secure accounts, process
-            purchases, respond to requests, and share study records when an
-            adult chooses to join the AMP study. Advertising-related
+            Data is used to provide the service, measure and improve it, secure
+            accounts, process purchases, respond to requests, and for research
+            as described in Improving AMP and research and in Research study.
+            Advertising-related
             collection and sharing are described above. Hosting,
             database, email, authentication, and payment providers may process
             data to perform their roles.
@@ -615,8 +636,11 @@ export function Legal({
           )}
           <h2>Changes and questions</h2>
           <p>
-            Material changes to children’s data practices require renewed notice
-            and consent where applicable. Questions or privacy requests:{" "}
+            This notice is effective {effectiveLabel}. We announce a material
+            change in AMP to account holders. Material changes to children’s
+            data practices require renewed notice and consent where applicable.
+            Every change to how we use practice records is{" "}
+            <a href={dataUse.history}>public on GitHub</a>. Questions or privacy requests:{" "}
             <Contact config={config} />
           </p>
           <p className="fine">

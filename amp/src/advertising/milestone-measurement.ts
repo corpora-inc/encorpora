@@ -111,7 +111,11 @@ export type MilestoneMeasurementConfig = z.infer<
 >;
 
 const later = (a: string | undefined, b: string | undefined) =>
-  a === undefined ? b : b === undefined || Date.parse(a) >= Date.parse(b) ? a : b;
+  a === undefined
+    ? b
+    : b === undefined || Date.parse(a) >= Date.parse(b)
+      ? a
+      : b;
 
 /** The milestones with a destination, in a fixed order, each with its
  * destination and its start: the later of the configuration's `notBefore`
@@ -176,9 +180,9 @@ const SOURCES: Record<GoogleMilestone, { reached: string; exists: string }> = {
   answers_20: activation("answers_20"),
   study_joined: {
     reached:
-      "SELECT id,account_id,consented_at AS occurred_at FROM amp_research_consents WHERE account_id LIKE 'amp|%' AND withdrawn_at IS NULL",
+      "SELECT id,account_id,consented_at AS occurred_at FROM amp_research_consents WHERE study='rr3' AND account_id LIKE 'amp|%' AND withdrawn_at IS NULL",
     exists:
-      "SELECT 1 FROM amp_research_consents WHERE account_id='amp|'||$1 AND date_trunc('milliseconds',consented_at)=$2::timestamptz",
+      "SELECT 1 FROM amp_research_consents WHERE study='rr3' AND account_id='amp|'||$1 AND date_trunc('milliseconds',consented_at)=$2::timestamptz",
   },
 };
 
@@ -241,7 +245,7 @@ function candidates(
  * the expiry purge and deletion also remove the click, its binding and its
  * row. `$1` is user_id, `$2` the join (the choice's id). */
 const CURRENT_STUDY_JOIN = `SELECT 1 FROM amp_auth_users u
-    JOIN amp_research_consents r ON r.id=$2::uuid AND r.account_id='amp|'||u.id AND r.withdrawn_at IS NULL
+    JOIN amp_research_consents r ON r.id=$2::uuid AND r.study='rr3' AND r.account_id='amp|'||u.id AND r.withdrawn_at IS NULL
     JOIN amp_ad_study_join_attribution b ON b.consent_id=r.id AND b.account_id=r.account_id
     JOIN amp_ad_click_evidence c ON c.id=b.click_id
     JOIN amp_ad_click_journeys j ON j.id=c.journey_id AND j.account_id=b.account_id AND j.expires_at>now()

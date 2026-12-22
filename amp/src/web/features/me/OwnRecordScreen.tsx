@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { RouteSheetOutlet } from "../../nav/RouteSheet";
 import { measured } from "../../../learning/level-check";
 import { Link } from "@tanstack/react-router";
+import { DataUseAsk } from "../research/DataUseAsk";
 import { AskCard, useCheckpointAskDecision } from "../ask/AskCard";
 import { useRef, type ReactNode } from "react";
 import { strandNames } from "../../BirthYearPrompt";
@@ -287,6 +288,7 @@ export function OwnRecordScreen() {
             progress
           />
         )}
+        {me?.signedIn && <DataUseAsk me={me} />}
         {shown.objectives && (
           <section className={teacher.recordSection}>
             <h2>Skills shown on their own</h2>

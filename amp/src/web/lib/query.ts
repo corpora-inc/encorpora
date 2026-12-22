@@ -35,6 +35,8 @@ export const sessionOptions = queryOptions({
     setAnalyticsSession(session);
     noteSignedIn(!!session);
     setHomeAccount(session?.accountId ?? null);
+    // The terms this browser's sign-up screen showed; never waited on.
+    if (session) void sendTermsShown(session);
     return session;
   },
   staleTime: Infinity,
@@ -99,6 +101,20 @@ export function retireSession(
 }
 export function invalidateAccount(identity: string) {
   return queryClient.invalidateQueries({ queryKey: qk.account(identity) });
+}
+
+/** Sends the terms this tab's sign-up screen showed (lib/terms-shown.ts,
+ * loaded only when there are some); a new basis shows at once wherever `/me`
+ * does. */
+export async function sendTermsShown(session: AuthSession) {
+  try {
+    if (!sessionStorage.getItem("amp.terms-shown.v1")) return;
+    const { postTermsShown } = await import("./terms-shown");
+    if (await postTermsShown(session))
+      await invalidateAccount(session.accountId);
+  } catch (error) {
+    console.error("The terms shown at sign-up weren’t sent", error);
+  }
 }
 
 export async function refreshMe(session: AuthSession) {
