@@ -55,9 +55,21 @@ def solve(public):
         if "Which describes" in prompt:
             fits = relation(a, b, n)
             require(len(fits) == 1, "One description fits")
+            pa, pb, pab = F(len(a), n), F(len(b), n), F(len(a & b), n)
+            some = not (a & b == set())
+            other = pab == pa * pb or a <= b or b <= a
+            # The words after the colon are judged too, read literally.
+            claims = {
+                "one happening does not change the probability of the other": pab == pa * pb,
+                "the two events cannot both happen": not some,
+                "one of them can happen only when the other does": a <= b or b <= a,
+                "they can both happen, but no other description fits": some and not other,
+            }
 
             def true(label):
-                return label.split(":")[0] in fits
+                name, claim = label.split(": ")
+                require(claims[claim] == (name in fits), "The name and its meaning agree")
+                return claims[claim]
         else:
             pa, pb, pab = F(len(a), n), F(len(b), n), F(len(a & b), n)
             values = {"0": F(0), r"P(A) \cdot P(B)": pa * pb, "P(A)": pa, "P(B)": pb, "P(A) + P(B)": pa + pb}

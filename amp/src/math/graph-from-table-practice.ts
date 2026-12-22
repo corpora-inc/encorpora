@@ -149,40 +149,58 @@ function build<A extends typeof oneAxes | typeof scaledAxes>(
       if (halves) need(values.some((v) => v % key !== 0));
       const rows = labels.map((label, i) => ({ label, value: values[i]! }));
 
-      // Two groups trade places.
-      const i = r(0, n - 1);
-      const j = (i + r(1, n - 1)) % n;
-      const swapped = rows.map((row, at) => ({
-        ...row,
-        value: at === i ? values[j]! : at === j ? values[i]! : row.value,
-      }));
-      // One group is off by one symbol or gridline, or by the half.
-      const k = halves ? values.findIndex((v) => v % key !== 0) : r(0, n - 1);
-      const by = halves
-        ? key / 2
-        : (values[k]! > key && r(0, 1) ? -1 : 1) * key;
-      const missed = rows.map((row, at) =>
-        at === k ? { ...row, value: row.value + by } : row,
+      // Two slips that touch different groups. The wrong graphs show the
+      // first, the second and both, so each group has every one of its values
+      // in two graphs, and the graph that agrees most with the others is not
+      // the answer.
+      const misreadKey = scaled && kind === "picture" && key !== 5;
+      const places = shuffle(
+        r,
+        values.map((_, at) => at),
       );
-      // A second kind of slip: another group off, or the key misread.
-      const l = (k + r(1, n - 1)) % n;
-      const step = values[l]! > key ? -key : key;
-      const other = rows.map((row, at) =>
-        at === l ? { ...row, value: row.value + step } : row,
+      // A group that needs half a symbol is one that the slips touch.
+      const half = places.findIndex((at) => values[at]! % key !== 0);
+      const to = misreadKey ? 0 : 2;
+      if (half >= 0) [places[half], places[to]] = [places[to]!, places[half]!];
+      const [i, j, k] = places as [number, number, number];
+      const swap = r(0, 1) === 1;
+      /** Off by one symbol or gridline, or by the half. */
+      const off = (at: number) =>
+        values[at]! +
+        (values[at]! % key
+          ? key / 2
+          : (values[at]! > key && r(0, 1) ? -1 : 1) * key);
+      const moved = new Map<number, number>(
+        swap
+          ? [
+              [i, values[j]!],
+              [j, values[i]!],
+            ]
+          : [[i, off(i)]],
       );
+      const missed = new Map<number, number>([[k, off(k)]]);
+      const apply = (...slips: Map<number, number>[]) =>
+        rows.map((row, at) => ({
+          ...row,
+          value: slips.reduce((v, s) => s.get(at) ?? v, row.value),
+        }));
+      const both = misreadKey ? apply(moved) : apply(moved, missed);
+      for (const data of [apply(moved), apply(missed), both])
+        need(new Set(data.map((row) => row.value)).size === n);
       return {
         convert,
         kind,
         key,
         topic,
         rows,
-        swapped,
         i,
         j,
-        missed,
         k,
-        other,
-        l,
+        swap,
+        misreadKey,
+        moved: apply(moved),
+        missed: apply(missed),
+        both,
       };
     },
     variant: (m) => `${m.convert ? "picture-to-" : ""}${m.kind}-${m.key}`,
@@ -190,7 +208,7 @@ function build<A extends typeof oneAxes | typeof scaledAxes>(
       const { rows, key, kind, topic } = m;
       const top =
         Math.max(
-          ...[rows, m.swapped, m.missed, m.other].flat().map((x) => x.value),
+          ...[rows, m.moved, m.missed, m.both].flat().map((x) => x.value),
         ) + key;
       const max = Math.ceil(top / key) * key;
       const wrongKey = key === 4 ? 2 : 4;
@@ -206,23 +224,29 @@ function build<A extends typeof oneAxes | typeof scaledAxes>(
       const slip = (data: readonly Row[], at: number) =>
         `The ${mark} for ${rows[at]!.label} shows ${data[at]!.value}, but the data say ${rows[at]!.value}.`;
       const [x, y] = [rows[m.i]!, rows[m.j]!];
-      const wrong = [
-        card(
-          m.swapped,
-          `The ${mark}s for ${x.label} and ${y.label} are switched. ${x.label} should show ${x.value}, not ${y.value}.`,
-        ),
-        card(m.missed, slip(m.missed, m.k)),
-        scaled && kind === "picture" && key !== 5
-          ? card(
-              rows.map((row) => ({
-                ...row,
-                value: (row.value / key) * wrongKey,
-              })),
-              `The rows have the right number of symbols, but here each symbol stands for ${wrongKey}. Then ${rows[0]!.label} would be ${(rows[0]!.value / key) * wrongKey}, not ${rows[0]!.value}.`,
+      const first = m.swap
+        ? `The ${mark}s for ${x.label} and ${y.label} are switched. ${x.label} should show ${x.value}, not ${y.value}.`
+        : slip(m.moved, m.i);
+      const inWrongKey = (data: readonly Row[]) =>
+        data.map((row) => ({ ...row, value: (row.value / key) * wrongKey }));
+      const second = m.misreadKey
+        ? `Here each symbol stands for ${wrongKey}, not ${key}. ${rows[m.k]!.label} has the right number of symbols, but they show ${inWrongKey(rows)[m.k]!.value}, not ${rows[m.k]!.value}.`
+        : slip(m.missed, m.k);
+      const wrong = m.misreadKey
+        ? [
+            card(m.moved, first),
+            card(inWrongKey(rows), second, wrongKey),
+            card(
+              inWrongKey(m.moved),
+              `${second} The ${mark} for ${x.label} is wrong too.`,
               wrongKey,
-            )
-          : card(m.other, slip(m.other, m.l)),
-      ];
+            ),
+          ]
+        : [
+            card(m.moved, first),
+            card(m.missed, second),
+            card(m.both, `${first} ${second}`),
+          ];
       const what = kind === "bar" ? "bar graph" : "picture graph";
       const table = lineTable(
         [
@@ -231,7 +255,7 @@ function build<A extends typeof oneAxes | typeof scaledAxes>(
         ],
         { header: "row" },
       );
-      const start = rows[m.k]!;
+      const start = rows.find((row) => row.value % key) ?? rows[m.k]!;
       const given = graphOf("picture", rows, key, topic.unit, max);
       const figure: Scene = m.convert
         ? scene(given.element).build({ width: 340, maxHeight: 260 })

@@ -19,7 +19,7 @@ export const graphFromTableMethods: Record<string, ProblemMethod> = {
   "scaled-graph-from-table": {
     goal: "Choose the graph with a scale that shows the same data as a table or another graph.",
     intuition:
-      "When the numbers are large, one symbol can stand for several things. The key tells how many. If each symbol stands for 4, then 3 symbols show 12, and half a symbol shows 2. On a bar graph, the numbers up the side are the scale. They can go up by 2, 5 or 10.",
+      "When the numbers are large, one symbol can stand for several things. The key tells how many. If each symbol stands for 4, then 3 symbols show 12, and half a symbol shows 2. On a bar graph, the numbers up the side are the scale. They can go up by 2, 4, 5 or 10.",
     senses: { scale: "scale-axis" },
     method: [
       "Read the key of a picture graph, or see what the scale of a bar graph goes up by.",
@@ -98,7 +98,7 @@ export const graphFromTableLessons: Lesson[] = [
     opening: [
       "A park has 14 oak trees. Drawing 14 symbols takes a lot of room. So let each symbol stand for 4 trees. The note that says so is called the key.",
       "Count by 4s: 4, 8, 12. That is 3 symbols, and 2 trees are left. Half of 4 is 2, so draw half a symbol. The row has 3 and a half symbols.",
-      "A bar graph has numbers up the side, called the scale. They may go up by 2, by 5 or by 10.",
+      "A bar graph has numbers up the side, called the scale. They may go up by 2, by 4, by 5 or by 10.",
       "If the scale goes up by 4, a bar for 14 stops halfway between 12 and 16.",
     ],
     example: {

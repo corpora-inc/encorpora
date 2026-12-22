@@ -58,7 +58,7 @@ export const ruleDomainRange = chainFamily({
     task: defineAxis(
       "task",
       ["root-domain", "radicand", "range", "domain", "which-rule"] as const,
-      { legacy: "range", weights: [4, 2, 5, 1, 4] },
+      { legacy: "range", weights: [8, 1, 10, 2, 8] },
     ),
   },
   model: (r, axes) => {
@@ -159,7 +159,7 @@ export const ruleDomainRange = chainFamily({
     const up = a > 0;
     const sign = up ? "\\ge" : "\\le";
     const least = up ? "least" : "greatest";
-    const reach = `Multiplying by $${a}$ gives a number that is 0 or ${up ? "more" : "less"}. ${k > 0 ? `Adding ${k}` : `Subtracting ${-k}`} moves every output, so the outputs are $${k}$ or ${up ? "more" : "less"}.`;
+    const reach = `${a === 1 ? "" : `Multiplying by $${a}$ gives a number that is 0 or ${up ? "more" : "less"}. `}${k > 0 ? `Adding ${k}` : `Subtracting ${-k}`} moves every output, so the outputs are $${k}$ or ${up ? "more" : "less"}.`;
     const attained = `The output $${k}$ is reached at $x = ${h}$, where ${part} is 0. Every number ${up ? "above" : "below"} it is reached too, because ${part} can be as large as you like.`;
     if (m.task === "range" || m.task === "domain") {
       const range = m.task === "range";
@@ -168,7 +168,7 @@ export const ruleDomainRange = chainFamily({
             { label: `$y ${sign} ${k}$`, correct: true },
             {
               label: `$y ${up ? "\\le" : "\\ge"} ${k}$`,
-              feedback: `The number in front, $${a}$, is ${up ? "positive, so the graph opens up" : "negative, so the graph opens down"} and $${k}$ is the ${least} output.`,
+              feedback: `${a === 1 ? "There is no minus sign in front, so the graph opens up" : `The number in front, $${a}$, is ${up ? "positive, so the graph opens up" : "negative, so the graph opens down"}`} and $${k}$ is the ${least} output.`,
             },
             {
               label: `$y ${sign} ${h}$`,
@@ -204,7 +204,7 @@ export const ruleDomainRange = chainFamily({
         label: `Choose the ${range ? "range" : "domain"}`,
         options,
         hint: range
-          ? `Ask what values ${part} can have. Then see what multiplying by $${a}$ and ${k > 0 ? `adding ${k}` : `subtracting ${-k}`} do to them.`
+          ? `Ask what values ${part} can have. Then see what ${a === 1 ? "" : `multiplying by $${a}$ and `}${k > 0 ? `adding ${k}` : `subtracting ${-k}`} ${a === 1 ? "does" : "do"} to them.`
           : `The domain is about inputs. Try $x = ${h}$, a number below it and a number above it in the rule. Does any input fail?`,
         explanation: range
           ? [
@@ -215,7 +215,7 @@ export const ruleDomainRange = chainFamily({
             ]
           : [
               `The domain is the set of inputs $x$ that give a real output.`,
-              `The rule uses subtracting or adding, ${shape === "square" ? "squaring" : "absolute value"} and multiplying. Each of these works for every real number.`,
+              `The rule uses subtracting or adding, ${shape === "square" ? "squaring" : "absolute value"}${a === 1 ? "" : " and multiplying"}. Each of these works for every real number.`,
               `No input makes a denominator 0 or puts a negative number under an even root.`,
               `The domain is all real numbers. The number $${k}$ limits only the outputs.`,
             ],

@@ -8,10 +8,10 @@ export const regressionFitComputeContent = workContent([
     title: "A line of best fit and r from data",
     goal: "From a table of data, find the line of best fit and the correlation coefficient $r$, and say what $r$ shows.",
     summary:
-      "Points on a graph of real data rarely lie on one line. A line of best fit is the line that comes closest to all of them together. The correlation coefficient, written $r$, is a number from −1 to 1. It tells which way the points lean and how closely they follow a line. A calculator finds both from the data.",
-    noLink: ["table", "place", "round", "change"],
+      "Points on a graph of real data rarely lie on one line. A line of best fit is the line that comes closest to all of them together. The correlation coefficient, written $r$, is a number from −1 to 1. It tells which way the points lean and how closely they follow a line. You can find both from how far each value is from its mean. A graphing calculator does the same work.",
+    noLink: ["table", "change", "distance", "sign"],
     objectives: [
-      "Find the slope, the intercept and $r$ from data pairs, rounding only at the end.",
+      "Find the slope, the intercept and $r$ from the distances of the data from their means.",
       "Read direction from the sign of $r$ and strength from its size.",
     ],
     intuition:
@@ -23,9 +23,10 @@ export const regressionFitComputeContent = workContent([
       "mean-average",
     ],
     method: [
-      "Enter the $x$-values in one list and the $y$-values in a second list, in the same order.",
-      "Run linear regression, the calculator command that finds the line of best fit. It gives $a$ and $b$ in $y = ax + b$, and $r$.",
-      "Round each number to the place the question names. Keep all the digits until then.",
+      "Find the mean of $x$ and the mean of $y$. Write how far each value is from its mean, with signs.",
+      "For each pair, multiply the two distances, and add the products. Divide by the sum of the squares of the $x$ distances. This is the slope $a$.",
+      "The line passes through the two means. So multiply $a$ by the mean of $x$ and take that from the mean of $y$. This is $b$.",
+      "For $r$, divide the same sum of products by a square root. Under the root, multiply the sum of the squared $x$ distances by the sum of the squared $y$ distances.",
       "Read $r$. Its sign gives the direction. A size near 1 means a strong linear association, and a size near 0 means a weak one.",
     ],
     watch:
@@ -50,7 +51,7 @@ export const regressionFitComputeContent = workContent([
     methodText: [
       "Before you calculate, look at the table. Decide whether $y$ mostly goes up or down as $x$ goes up. The signs of $a$ and $r$ must both match what you see.",
       "After you calculate, check the line at the mean of $x$. It should give the mean of $y$, apart from rounding.",
-      "On some calculators, $r$ appears only after a setting called diagnostics is turned on.",
+      "For long lists of data, people use linear regression, a graphing calculator command that gives $a$, $b$ and $r$. On some calculators, $r$ appears only after a setting called diagnostics is turned on.",
     ],
     formal:
       "The line of best fit, also called the least-squares line, makes the sum of the squared residuals as small as possible. A residual is an actual $y$-value minus the $y$-value the line gives. The coefficient $r$ always lies from $-1$ to $1$. It equals $1$ or $-1$ only when every point is on one line that is not horizontal. An association, however strong, does not by itself show that one quantity causes the other.",
