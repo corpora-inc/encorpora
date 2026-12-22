@@ -7,7 +7,7 @@
 //     page.press("ArrowDown")
 
 type Listener = (event: FakeEvent) => void
-export type FakeEvent = { type: string; key: string; target: FakeElement; metaKey: boolean; ctrlKey: boolean; altKey: boolean; repeat: boolean; prevented: boolean; stopped: boolean; preventDefault(): void; stopPropagation(): void }
+export type FakeEvent = { type: string; key: string; detail: number; clientX: number; clientY: number; target: FakeElement; metaKey: boolean; ctrlKey: boolean; altKey: boolean; repeat: boolean; prevented: boolean; stopped: boolean; preventDefault(): void; stopPropagation(): void; stopImmediatePropagation(): void }
 
 /** One simple selector: `tag`, `.class`, `[attr]`, `:not(:disabled)`, joined. */
 function matches(el: FakeElement, selector: string): boolean {
@@ -135,11 +135,17 @@ export class FakeElement {
 }
 class FakeButton extends FakeElement {}
 
-function send(target: FakeElement, type: string, more: Partial<FakeEvent> = {}, last: readonly Listener[] = []): FakeEvent {
+/** The window's own listeners, those that hear first and those that hear last. */
+let heard = { first: new Map<string, Listener[]>(), last: new Map<string, Listener[]>() }
+
+function send(target: FakeElement, type: string, more: Partial<FakeEvent> = {}): FakeEvent {
   const event: FakeEvent = {
     type,
     key: "",
     target,
+    detail: 0,
+    clientX: 0,
+    clientY: 0,
     metaKey: false,
     ctrlKey: false,
     altKey: false,
@@ -152,16 +158,20 @@ function send(target: FakeElement, type: string, more: Partial<FakeEvent> = {}, 
     stopPropagation() {
       this.stopped = true
     },
+    stopImmediatePropagation() {
+      this.stopped = true
+    },
     ...more,
   }
+  for (const l of heard.first.get(type) ?? []) if (!event.stopped) l(event)
   for (let el: FakeElement | null = target; el && !event.stopped; el = el.parentElement) for (const l of el.listeners.get(type) ?? []) l(event)
-  if (!event.stopped) for (const l of last) l(event)
+  if (!event.stopped) for (const l of heard.last.get(type) ?? []) l(event)
   return event
 }
 
 /** Puts `document` and `window` in place for the tests of one file. */
 export function fakePage() {
-  const heard = new Map<string, Listener[]>()
+  heard = { first: new Map(), last: new Map() }
   const make = (tag: string) => (tag === "button" ? new FakeButton(tag) : new FakeElement(tag))
   const html = make("html")
   html.setAttribute("data-root", "")
@@ -170,7 +180,10 @@ export function fakePage() {
   const document = { createElement: make, documentElement: html, activeElement: null as FakeElement | null }
   Object.assign(globalThis, {
     document,
-    window: { innerWidth: 390, innerHeight: 844, addEventListener: (type: string, l: Listener) => heard.set(type, [...(heard.get(type) ?? []), l]) },
+    window: { innerWidth: 390, innerHeight: 844, addEventListener: (type: string, l: Listener, first = false) => {
+      const list = first ? heard.first : heard.last
+      list.set(type, [...(list.get(type) ?? []), l])
+    } },
     HTMLElement: FakeElement,
     HTMLButtonElement: FakeButton,
   })
@@ -183,12 +196,21 @@ export function fakePage() {
     /** A key, where the focus is. A focused button is pressed by Enter and Space, as a browser does. */
     press(key: string, more: Partial<FakeEvent> = {}): FakeEvent {
       const target = document.activeElement?.isConnected ? document.activeElement : html
-      const event = send(target, "keydown", { key, ...more }, heard.get("keydown") ?? [])
+      const event = send(target, "keydown", { key, ...more })
       if (!event.prevented && target instanceof FakeButton && (key === "Enter" || key === " ")) target.click()
       return event
     },
     touch(): void {
-      send(html, "pointerdown", {}, heard.get("pointerdown") ?? [])
+      send(html, "pointerdown")
+      send(html, "pointerup")
+    },
+    /** A finger on an element: down, up, and the click a browser makes of it. `lift`: what happens before it lifts. */
+    tap(on: FakeElement, at: { readonly x: number; readonly y: number }, lift: () => void = () => {}): void {
+      const where = { clientX: at.x, clientY: at.y }
+      send(on, "pointerdown", where)
+      lift()
+      send(on, "pointerup", where)
+      if (!on.disabled) send(on, "click", { ...where, detail: 1 })
     },
     all: (selector: string) => root.querySelectorAll(selector),
     one: (selector: string) => root.querySelector(selector),

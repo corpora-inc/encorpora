@@ -330,8 +330,90 @@ test("a key held, or pressed again as a new screen comes up, does not go through
   card()
   page.press("Enter")
   assert.equal(next, 3)
-  // In play the game sees every key, and says itself what a held one means.
+  // In play too: only a way repeats.
   shell.play("play")
-  page.press("Enter", { repeat: true })
-  assert.equal(log.at(-1), "play Enter")
+  now += 1000
+  page.press("Enter")
+  const seen = log.length
+  assert.equal(page.press("Enter", { repeat: true }).prevented, true)
+  page.press("n", { repeat: true })
+  assert.equal(log.length, seen)
+  page.press("ArrowUp", { repeat: true })
+  assert.equal(log.at(-1), "play ArrowUp")
+})
+
+test("Enter or Space held from the title goes no further than the first thing it pressed, through every screen", (t) => {
+  let now = 1000
+  t.mock.method(performance, "now", () => now)
+  const { shell, page, button } = keyed()
+  const pressed: string[] = []
+  const chain = ["home", "result", "moment", "looks"] as const
+  const show = (i: number): void => shell.show(chain[i % 4] as Name, button(`${i}`, () => {
+    pressed.push(chain[i % 4] as string)
+    show(i + 1)
+  }, "primary"))
+  for (const key of ["Enter", " "]) {
+    show(1)
+    now += 2000
+    pressed.length = 0
+    page.press(key)
+    for (let i = 0; i < 200; i++) {
+      now += 33
+      page.press(key, { repeat: true })
+    }
+    assert.deepEqual(pressed, ["result"], key)
+    now += 2000
+  }
+})
+
+test("a double tap presses one thing: the second falls on the new screen, on a sheet, and on what a closed sheet uncovers", (t) => {
+  let now = 1000
+  t.mock.method(performance, "now", () => now)
+  const { shell, page, button } = setup()
+  const at = { x: 200, y: 400 }
+  const front = () => page.one("button.primary") as FakeElement
+  let canvas = 0
+  el(shell.canvas).addEventListener("pointerdown", () => (canvas += 1))
+  let next = 0
+  const result = () => shell.show("result", button("Next", () => (next += 1), "primary"))
+  shell.show("home", button("Play", result, "primary"))
+  now += 1000
+  page.tap(front(), at)
+  now += 200
+  page.tap(front(), at)
+  assert.equal(next, 0)
+  page.tap(front(), { x: 60, y: 60 })
+  assert.equal(next, 1, "somewhere else is meant")
+  now += 500
+  page.tap(front(), at)
+  assert.equal(next, 2)
+  // Into play, and out of a sheet over it.
+  now += 1000
+  shell.show("home", button("Play", () => shell.play("play"), "primary"))
+  now += 1000
+  page.tap(front(), at)
+  now += 100
+  page.tap(el(shell.canvas), at)
+  assert.equal(canvas, 0)
+  now += 1000
+  shell.openSheet(h("div", {}, button("Keep going", () => shell.closeSheet(), "primary")))
+  now += 1000
+  page.tap(front(), at)
+  now += 100
+  page.tap(el(shell.canvas), at)
+  assert.equal(canvas, 0)
+  now += 500
+  page.tap(el(shell.canvas), at)
+  assert.equal(canvas, 1)
+})
+
+test("a finger down as a card comes up under it does not press the card", () => {
+  const { shell, page, button } = setup()
+  let next = 0
+  shell.play("play")
+  const over = button("Next", () => (next += 1), "primary")
+  page.tap(el(over), { x: 10, y: 10 }, () => shell.show("result", over))
+  assert.equal(next, 0)
+  page.tap(el(over), { x: 300, y: 10 })
+  assert.equal(next, 1)
 })

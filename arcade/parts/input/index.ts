@@ -148,6 +148,57 @@ export class Held {
   }
 }
 
+// ─── A press meant for the screen before ─────────────────────────────────────
+
+/** For this long after a new screen, a second press in the same place was meant for the last one. */
+export const SETTLE_MS = 450
+/** How near is the same place. */
+export const SAME_PX = 48
+
+/**
+ * One press, one act. A finger that is still tapping, or a key still down, as
+ * a new screen comes up does nothing on it. `Shell` has one and feeds it from
+ * the page; a game with screens of its own does the same. Times in
+ * milliseconds. Each says true when the press must do nothing.
+ */
+export class Settle {
+  private came = Number.NEGATIVE_INFINITY
+  private last: { readonly x: number; readonly y: number } | null = null
+  private keyAt = Number.NEGATIVE_INFINITY
+  private down = false
+  private fell = false
+
+  /** A new screen, or a sheet, is in front. */
+  turned(now: number): void {
+    this.came = now
+    // The finger that is down pressed the last screen, however late it lifts.
+    if (this.down) this.fell = true
+  }
+  /** A finger or the mouse comes down. */
+  press(x: number, y: number, now: number): boolean {
+    const { last } = this
+    this.down = true
+    this.fell = now - this.came < SETTLE_MS && last !== null && Math.hypot(x - last.x, y - last.y) <= SAME_PX
+    // One that fell does not count as the last: a third in the same place falls too, and none after the moment is over.
+    if (!this.fell) this.last = { x, y }
+    return this.fell
+  }
+  release(): void {
+    this.down = false
+  }
+  /** The click that follows a press. Keys and scripts click with none: ask only of a click with a `detail`. */
+  click(): boolean {
+    return this.fell
+  }
+  /** Space or Enter. A held one never acts again; one tapped again as the screen came up was for the last. */
+  key(repeat: boolean, now: number): boolean {
+    if (repeat) return true
+    const soon = now - this.came < SETTLE_MS && this.came - this.keyAt < SETTLE_MS
+    if (!soon) this.keyAt = now
+    return soon
+  }
+}
+
 // ─── A moment early, a moment late ───────────────────────────────────────────
 
 /**

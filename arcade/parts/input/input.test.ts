@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 
 import { fakeArcade } from "../seam/fake.ts"
-import { type Act, Gestures, Grace, Held, HOLD_S, listen, meaning, nearest, type Spot } from "./index.ts"
+import { type Act, Gestures, Grace, Held, HOLD_S, listen, meaning, nearest, SAME_PX, Settle, SETTLE_MS, type Spot } from "./index.ts"
 
 function hands() {
   const acts: Act[] = []
@@ -106,6 +106,47 @@ test("a press a moment early still counts, once, and not a long while after", ()
   early.press("jump")
   for (let i = 0; i < 8; i++) early.update(1 / 60)
   assert.equal(early.has("jump"), false)
+})
+
+test("a double tap acts once: the second, in the same place as a new screen came, falls; elsewhere or later it is meant", () => {
+  const s = new Settle()
+  assert.equal(s.press(100, 100, 1000), false)
+  s.release()
+  s.turned(1010)
+  assert.equal(s.click(), false, "the tap that brought it")
+  assert.equal(s.press(110, 104, 1150), true)
+  assert.equal(s.click(), true, "the click of a press that fell falls with it")
+  s.release()
+  assert.equal(s.press(100, 100, 1300), true, "a third tap falls too")
+  s.release()
+  assert.equal(s.press(100 + SAME_PX + 1, 100, 1310), false, "another button is another act")
+  assert.equal(s.click(), false)
+  s.release()
+  assert.equal(s.press(100 + SAME_PX + 1, 100, 1010 + SETTLE_MS), false)
+})
+
+test("a finger that was down as the screen came does nothing on it, however late it lifts", () => {
+  const s = new Settle()
+  s.press(100, 100, 1000)
+  s.turned(1200)
+  s.release()
+  assert.equal(s.click(), true)
+  assert.equal(s.press(300, 300, 5000), false)
+  s.release()
+  assert.equal(s.click(), false)
+})
+
+test("a held key acts once; tapped again as a screen comes up it falls; on a screen no key brought it acts at once", () => {
+  const s = new Settle()
+  assert.equal(s.key(false, 1000), false)
+  assert.equal(s.key(true, 1500), true)
+  s.turned(1510)
+  assert.equal(s.key(true, 9000), true, "however long it is held")
+  s.turned(10_000)
+  assert.equal(s.key(false, 10_050), false)
+  s.turned(10_060)
+  assert.equal(s.key(false, 10_200), true)
+  assert.equal(s.key(false, 10_060 + SETTLE_MS), false)
 })
 
 test("the arrows go to the nearest that way, straight ahead before aside", () => {

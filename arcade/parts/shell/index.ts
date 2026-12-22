@@ -14,7 +14,7 @@
 // the big things go; `./dom.ts` builds elements.
 
 import type { Arcade } from "../../kit/src/index.ts"
-import { nearest, type Way } from "../input/index.ts"
+import { meaning, nearest, Settle, type Way } from "../input/index.ts"
 import type { Waits } from "../loop/index.ts"
 import { type Child, h, type Props } from "./dom.ts"
 import { type Insets, isShort, isWide, type Rect } from "./rooms.ts"
@@ -37,10 +37,6 @@ export type ShellSpec<Name extends string> = {
 /** What the focus goes to on a new screen: the one button a child most likely wants. */
 const MAIN = "[data-main], button.primary, .chosen, .close-x"
 
-/** A key pressed this shortly before a new screen came up was meant for the last one; the new one takes no such key for so long. */
-const PRESSING_MS = 500
-const SETTLE_MS = 350
-
 export class Shell<Name extends string> {
   readonly canvas: HTMLCanvasElement
   readonly hud: HTMLElement
@@ -55,9 +51,8 @@ export class Shell<Name extends string> {
   private open = false
   private before: Element | null = null
   private closed: (() => void) | null = null
-  /** When Space or Enter was last pressed, and until when a new screen takes neither. */
-  private pressed = Number.NEGATIVE_INFINITY
-  private deaf = Number.NEGATIVE_INFINITY
+  /** One press, one act: what was meant for the screen before does nothing on this one. */
+  private readonly settle = new Settle()
 
   constructor(arcade: Arcade, root: HTMLElement, spec: ShellSpec<Name>) {
     this.arcade = arcade
@@ -75,6 +70,20 @@ export class Shell<Name extends string> {
     this.sheet.addEventListener("click", (event) => {
       if (event.target === this.sheet) this.closeSheet()
     })
+    // First of all listeners: a press that falls reaches neither a button nor the canvas.
+    const fall = (event: Event) => {
+      event.preventDefault()
+      event.stopImmediatePropagation()
+    }
+    window.addEventListener("pointerdown", (event) => {
+      document.documentElement.removeAttribute("data-keys")
+      if (this.settle.press(event.clientX, event.clientY, performance.now())) fall(event)
+    }, true)
+    for (const up of ["pointerup", "pointercancel"] as const) window.addEventListener(up, () => this.settle.release(), true)
+    window.addEventListener("click", (event) => {
+      // Keys and scripts click with no count.
+      if (event.detail > 0 && this.settle.click()) fall(event)
+    }, true)
   }
 
   // ─── Screens ───────────────────────────────────────────────────────────────
@@ -83,20 +92,16 @@ export class Shell<Name extends string> {
   show(name: Name, ...children: Child[]): void {
     this.hud.hidden = true
     this.closeSheet()
-    if (name !== this.name) this.comeUp()
+    if (name !== this.name) this.settle.turned(performance.now())
     this.name = name
     this.el.hidden = false
     this.el.className = `screen ${this.covered ? "page " : ""}${name}`
     this.el.replaceChildren(...children.filter((c): c is Node | string => c !== null && c !== undefined && c !== false))
     this.focus(MAIN)
   }
-  /** Something new is in front. If a key brought it, or was being tapped as it came, that key is not meant for it yet. */
-  private comeUp(): void {
-    const now = performance.now()
-    if (now - this.pressed < PRESSING_MS) this.deaf = now + SETTLE_MS
-  }
   /** The play has the frame: no screen, the HUD up, the canvas on the keys. */
   play(name: Name): void {
+    if (name !== this.name) this.settle.turned(performance.now())
     this.name = name
     this.el.replaceChildren()
     this.el.hidden = true
@@ -131,7 +136,7 @@ export class Shell<Name extends string> {
   openSheet(content: HTMLElement, closed: (() => void) | null = null): void {
     if (!this.open) {
       this.before = document.activeElement
-      this.comeUp()
+      this.settle.turned(performance.now())
     }
     this.open = true
     this.closed = closed
@@ -144,6 +149,7 @@ export class Shell<Name extends string> {
     this.open = false
     const { closed } = this
     this.closed = null
+    this.settle.turned(performance.now())
     this.sheet.hidden = true
     this.sheet.replaceChildren()
     if (this.before instanceof HTMLElement && this.before.isConnected) this.before.focus({ preventScroll: true })
@@ -183,8 +189,9 @@ export class Shell<Name extends string> {
    * button that way, Space and Enter press the main one when none has the
    * focus, and Escape closes a sheet. `playing`: the play is up and takes its
    * own keys. The focus ring shows only once a key has been used. A held key
-   * presses one button, and one tapped again and again does not go straight
-   * through a new screen: what it says is seen first.
+   * acts once, in play as on a screen, and only a way (an arrow, WASD) repeats.
+   * One tapped again and again does not go straight through a new screen: what
+   * it says is seen first.
    */
   keys(game: {
     readonly playing: () => boolean
@@ -196,14 +203,16 @@ export class Shell<Name extends string> {
     readonly go?: () => boolean
   }): void {
     const page = document.documentElement
-    window.addEventListener("pointerdown", () => page.removeAttribute("data-keys"), true)
     window.addEventListener("keydown", (event) => {
       page.setAttribute("data-keys", "")
       if (this.arcade.over || this.arcade.paused || event.metaKey || event.ctrlKey || event.altKey) return
       const onButton = event.target instanceof HTMLButtonElement
       const go = event.key === " " || event.key === "Enter"
-      const now = performance.now()
-      if (go && !event.repeat) this.pressed = now
+      // One press, one act.
+      if (go ? this.settle.key(event.repeat, performance.now()) : event.repeat && !isWay(event.key)) {
+        event.preventDefault()
+        return
+      }
       if (event.key === "Escape") {
         if (this.open) this.closeSheet()
         else game.back()
@@ -215,10 +224,6 @@ export class Shell<Name extends string> {
           event.preventDefault()
           if (onButton) this.canvas.focus({ preventScroll: true })
         }
-        return
-      }
-      if (go && (event.repeat || now < this.deaf)) {
-        event.preventDefault()
         return
       }
       const way = WAYS[event.key]
@@ -280,3 +285,7 @@ export class Shell<Name extends string> {
   }
 }
 const WAYS: Readonly<Record<string, Way>> = { ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down" }
+const isWay = (key: string): boolean => {
+  const what = meaning(key)
+  return what !== null && what !== "go" && what !== "back"
+}
