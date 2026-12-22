@@ -197,7 +197,11 @@ export function useCardOutcome(
     outcome: {
       state: "confirming",
       since: returned?.savedAt,
-      then: kind === "learner" ? "starts" : "open-again",
+      // The server gives it to the learner its checkout named once it is paid.
+      then:
+        kind === "learner" || purchase?.intendedLearnerId === learner.id
+          ? "starts"
+          : "open-again",
     },
     retry,
   };

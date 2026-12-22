@@ -10,6 +10,7 @@ import {
   ensureEnrollmentCustomer,
   assertEnrollmentIntent,
   settleEnrollment,
+  assignIntended,
   type PurchaseAcknowledgement,
 } from "./enrollment.js";
 import {
@@ -52,6 +53,8 @@ export class StripeBilling {
     acquisitionId?: string,
     /** The offer the parent saw; a checkout that sells another is refused. */
     offerId?: string,
+    /** Whom an enrollment checkout (no `learnerId`) is bought for. */
+    intendedLearnerId: string | null = null,
   ): Promise<{ url: string }> {
     const reserve = () =>
       learnerId === null
@@ -62,6 +65,7 @@ export class StripeBilling {
               requestId,
               interval,
               acknowledgement,
+              intendedLearnerId,
             )
           : Promise.reject(new BillingError("parent_acknowledgement_required"))
         : this.repository.reserve(
@@ -77,10 +81,12 @@ export class StripeBilling {
     } catch (error) {
       if (
         !(error instanceof BillingError) ||
-        error.code !== "checkout_plan_conflict"
+        !["checkout_plan_conflict", "checkout_learner_conflict"].includes(
+          error.code,
+        )
       )
         throw error;
-      // Changing plans expires only an abandoned provider checkout. Stripe's
+      // Changing plans, or whom it is for, expires only an abandoned provider checkout. Stripe's
       // atomic expiry rejects a payment that completed while we were checking.
       await this.repository.transaction(accountId, async (client) => {
         if (learnerId !== null)
@@ -90,13 +96,18 @@ export class StripeBilling {
             learnerId,
           );
         const open = await client.query(
-          "SELECT id,session_id,subscription_id,billing_interval FROM amp_stripe_checkouts WHERE namespace=$1 AND learner_id IS NOT DISTINCT FROM $2 AND account_id=$3 AND NOT closed FOR UPDATE",
+          "SELECT id,session_id,subscription_id,billing_interval,to_jsonb(amp_stripe_checkouts)->>'intended_learner_id' AS intended_learner_id FROM amp_stripe_checkouts WHERE namespace=$1 AND learner_id IS NOT DISTINCT FROM $2 AND account_id=$3 AND NOT closed FOR UPDATE",
           [this.repository.namespace, learnerId, accountId],
         );
         const row = open.rows[0];
         if (row) {
           // A simultaneous request may already have switched to this plan.
-          if (row.billing_interval === interval) return;
+          if (
+            row.billing_interval === interval &&
+            (intendedLearnerId === null ||
+              row.intended_learner_id === intendedLearnerId)
+          )
+            return;
           if (!row.session_id || row.subscription_id) throw error;
           const session = await this.gateway.checkoutStatus(row.session_id);
           if (session.subscriptionId || session.status === "complete")
@@ -446,6 +457,7 @@ export class StripeBilling {
       }
     });
     if (projectionError) throw projectionError;
+    if (event.type === "invoice.paid") await assignIntended(this, binding);
     // After the refund is on record: a failure here retries the whole event.
     await endRefundedPlan(this.gateway, binding, payment);
   }

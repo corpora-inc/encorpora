@@ -28,7 +28,13 @@ import { usePayStore } from "../store";
 const SESSION = { accountId: "amp|dana", token: "t" };
 const PURCHASE = "11111111-1111-4111-8111-111111111111";
 type Phase = "processing" | "paid" | "assigned";
-let server: { phase: Phase; holder: string | null; claims: unknown[] };
+let server: {
+  phase: Phase;
+  holder: string | null;
+  /** Whom the checkout named (absent: one from before those did). */
+  intended: string | null;
+  claims: unknown[];
+};
 
 const child = (id: string, name: string) => ({
   id,
@@ -74,7 +80,7 @@ const returnedFor = (learnerId: string) =>
   });
 
 beforeEach(() => {
-  server = { phase: "processing", holder: null, claims: [] };
+  server = { phase: "processing", holder: null, intended: null, claims: [] };
   sessionStorage.clear();
   usePayStore.setState({ accounts: {} });
   vi.stubGlobal(
@@ -92,6 +98,7 @@ beforeEach(() => {
             interval: "year",
             phase: server.phase,
             learnerId: server.holder,
+            intendedLearnerId: server.intended,
             url: null,
           },
         });
@@ -245,4 +252,17 @@ test("a payment that may be this child's holds every way to pay, until the paren
     await screen.findByText(/When it is, you choose who the plan is for/),
   ).toBeTruthy();
   expect(screen.queryByRole("radio", { name: "Education funds" })).toBeNull();
+});
+
+test("on another device, the server says whose payment it is: hers needs nothing, his says so", async () => {
+  server.intended = "ada";
+  open(pay("ben"));
+  expect(
+    await screen.findByRole("link", { name: "See Ada’s payment" }),
+  ).toBeTruthy();
+  cleanup();
+  queryClient.clear();
+  open(`${pay("ada")}/done`);
+  expect(await screen.findByText(/Ada’s plan starts by itself/)).toBeTruthy();
+  expect(server.claims).toEqual([]);
 });

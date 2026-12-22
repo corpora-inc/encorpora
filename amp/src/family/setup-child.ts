@@ -28,6 +28,7 @@ export async function removableChildren(
        AND NOT EXISTS (SELECT 1 FROM amp_commerce_orders o WHERE o.learner_id=l.id)
        AND NOT EXISTS (SELECT 1 FROM amp_stripe_checkouts s WHERE s.learner_id=l.id)
        AND NOT EXISTS (SELECT 1 FROM amp_stripe_checkouts s WHERE s.assigned_learner_id=l.id)
+       AND NOT EXISTS (SELECT 1 FROM amp_stripe_checkouts s WHERE to_jsonb(s)->>'intended_learner_id'=l.id AND NOT s.closed)
        AND NOT EXISTS (SELECT 1 FROM amp_funding_requests r WHERE r.learner_id=l.id)`,
     [accountId],
   );

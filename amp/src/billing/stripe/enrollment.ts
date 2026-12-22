@@ -33,6 +33,8 @@ export async function reserveEnrollment(
   requestId: string,
   interval: BillingInterval,
   acknowledgement: PurchaseAcknowledgement,
+  /** The learner the parent is buying for; null before one exists. */
+  intendedLearnerId: string | null = null,
 ): Promise<string> {
   purchaseAcknowledgement.parse(acknowledgement);
   const selected = planConfig(repository.config, interval);
@@ -48,15 +50,21 @@ export async function reserveEnrollment(
       acknowledgement.noticeDigest !== noticeDigest(policy)
     )
       throw new BillingError("notice_changed");
+    if (
+      intendedLearnerId !== null &&
+      !(await planTaker(client, account, intendedLearnerId))
+    )
+      throw new BillingError("learner_not_found", 404);
     const retry = (
       await client.query(
-        "SELECT id,learner_id,billing_interval,closed FROM amp_stripe_checkouts WHERE namespace=$1 AND account_id=$2 AND request_id=$3",
+        "SELECT id,learner_id,intended_learner_id,billing_interval,closed FROM amp_stripe_checkouts WHERE namespace=$1 AND account_id=$2 AND request_id=$3",
         [repository.namespace, account, requestId],
       )
     ).rows[0];
     if (retry) {
       if (
         retry.learner_id !== null ||
+        retry.intended_learner_id !== intendedLearnerId ||
         retry.billing_interval !== interval ||
         retry.closed
       )
@@ -65,13 +73,19 @@ export async function reserveEnrollment(
     }
     const open = (
       await client.query(
-        "SELECT id,billing_interval FROM amp_stripe_checkouts WHERE namespace=$1 AND account_id=$2 AND learner_id IS NULL AND NOT closed",
+        "SELECT id,billing_interval,intended_learner_id FROM amp_stripe_checkouts WHERE namespace=$1 AND account_id=$2 AND learner_id IS NULL AND NOT closed",
         [repository.namespace, account],
       )
     ).rows[0];
     if (open) {
       if (open.billing_interval !== interval)
         throw new BillingError("checkout_plan_conflict");
+      // One checkout is one learner's: buying for another opens a new one.
+      if (
+        intendedLearnerId !== null &&
+        open.intended_learner_id !== intendedLearnerId
+      )
+        throw new BillingError("checkout_learner_conflict");
       return open.id;
     }
     const pendingLicense = await client.query(
@@ -86,7 +100,7 @@ export async function reserveEnrollment(
       [repository.namespace, account, randomUUID()],
     );
     await client.query(
-      "INSERT INTO amp_stripe_checkouts(id,namespace,account_id,learner_id,request_id,document_profile,billing_interval) VALUES($1,$2,$3,NULL,$4,$5,$6)",
+      "INSERT INTO amp_stripe_checkouts(id,namespace,account_id,learner_id,request_id,document_profile,billing_interval,intended_learner_id) VALUES($1,$2,$3,NULL,$4,$5,$6,$7)",
       [
         id,
         repository.namespace,
@@ -98,6 +112,7 @@ export async function reserveEnrollment(
             )
           : null,
         interval,
+        intendedLearnerId,
       ],
     );
     await client.query(
@@ -373,6 +388,52 @@ export async function settleEnrollment(
   }
 }
 
+/** Whether this is one of the account's own learners a plan can be for. */
+async function planTaker(
+  client: PoolClient,
+  account: string,
+  learnerId: string,
+): Promise<boolean> {
+  return !!(
+    await client.query(
+      "SELECT 1 FROM amp_learners WHERE id=$1 AND account_id=$2 AND deleted_at IS NULL AND NOT simulation",
+      [learnerId, account],
+    )
+  ).rowCount;
+}
+
+/**
+ * Gives a settled plan to the learner it was bought for, as soon as it is
+ * paid, wherever the parent is. When that learner can't take it any more (they
+ * were deleted, or have access already), it stays the account's and the parent
+ * is asked. Anything else that fails is the worker's to try again.
+ */
+export async function assignIntended(
+  billing: StripeBilling,
+  binding: CheckoutBinding,
+): Promise<void> {
+  if (
+    binding.learnerId !== null ||
+    binding.assignedLearnerId ||
+    !binding.intendedLearnerId
+  )
+    return;
+  try {
+    await claimEnrollment(
+      billing,
+      binding.accountId,
+      binding.id,
+      binding.intendedLearnerId,
+    );
+  } catch (error) {
+    if (!(error instanceof BillingError)) throw error;
+    console.warn("A paid plan waits for its parent to say whose it is", {
+      checkout: binding.id,
+      code: error.code,
+    });
+  }
+}
+
 /** Ownership, consent, assignment and grant projection share one account transaction. */
 export async function claimEnrollment(
   billing: StripeBilling,
@@ -388,7 +449,7 @@ export async function claimEnrollment(
     await repository.assertPurchaseAllowed(client, account, learnerId);
     const checkout = (
       await client.query(
-        "SELECT assigned_learner_id FROM amp_stripe_checkouts WHERE id=$1 FOR UPDATE",
+        "SELECT assigned_learner_id,intended_learner_id FROM amp_stripe_checkouts WHERE id=$1 FOR UPDATE",
         [checkoutId],
       )
     ).rows[0];
@@ -402,6 +463,19 @@ export async function claimEnrollment(
       if (checkout.assigned_learner_id !== learnerId)
         throw new BillingError("license_already_assigned");
       return;
+    }
+    // Bought for another learner who can still take it: never this one's,
+    // whichever screen asked.
+    const intended: string | null = checkout.intended_learner_id;
+    if (
+      intended &&
+      intended !== learnerId &&
+      (await planTaker(client, account, intended)) &&
+      (await learningConsentActive(client, account, false, intended))
+    ) {
+      const held = await accessGrantsFor(client, [intended]);
+      if (!held.grants.some((g) => grantReserved(g, held.now)))
+        throw new BillingError("plan_bought_for_another");
     }
     const terms = (
       await client.query(
