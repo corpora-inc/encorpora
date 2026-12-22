@@ -573,11 +573,11 @@ button:disabled {
 @media (max-height: 460px) {
   .screen.home {
     display: grid;
-    grid-template-columns: 1fr auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     grid-template-rows: auto 1fr auto;
     align-items: center;
     justify-items: center;
-    column-gap: 16px;
+    column-gap: clamp(8px, 2vw, 16px);
   }
   .home-top {
     grid-column: 1 / 3;
@@ -589,7 +589,7 @@ button:disabled {
     grid-row: 2 / 4;
   }
   .logo-word {
-    font-size: clamp(40px, 16vh, 78px);
+    font-size: clamp(34px, min(16vh, 6.8vw), 78px);
   }
   .home-play {
     grid-column: 2;

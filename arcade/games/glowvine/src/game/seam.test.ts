@@ -6,8 +6,9 @@ import { test } from "node:test"
 
 import type { Arcade, ArcadeEvents, Json, LoadResult, ProblemResult, SpendResult, StoreResult } from "../../../../kit/src/index.ts"
 import { LEVELS, type LevelRef } from "../levels.ts"
+import { fullSave } from "../full.ts"
 import { emptySave, readSave, recordFinish } from "../save.ts"
-import { GIFT_ORDER, ITEMS, itemKey, SKUS } from "../wardrobe.ts"
+import { GIFT_ORDER, has, ITEMS, itemKey, SKUS } from "../wardrobe.ts"
 import { CHEST_BERRIES, CHEST_EVERY, REVIVES_PER_RUN, Seam } from "./seam.ts"
 
 type Call = { method: string; input: unknown }
@@ -452,4 +453,32 @@ test("the seed pod's count is kept from visit to visit, and the pod waits until 
   assert.equal(seam.offerAfterFinish(), "chest", "passed by, it is still there")
   await seam.ask("chest")
   assert.equal(seam.save.pod, 0)
+})
+
+test("play begun before the save has come loses nothing of it, the place in a level least of all", async () => {
+  const fake = fakeArcade()
+  const old = fullSave()
+  fake.answers.load.push({ ok: true, save: { data: old as unknown as Json, revision: 4 } })
+  const seam = new Seam(fake.arcade, { wait: () => Promise.resolve() })
+  seam.beginRound()
+  seam.place({ level: 0, perch: 0, drops: 0, berries: 0, ticks: 0, falls: 0 })
+  const stored = seam.store()
+  await seam.load()
+  await stored
+  await seam.settled()
+  const last = fake.of("save.store").at(-1)
+  assert.ok(last)
+  assert.deepEqual((last.input as { data: unknown }).data, old)
+})
+
+test("the full save is away from a new child's in every field, and comes back as it was", () => {
+  const full = fullSave()
+  const blank = emptySave()
+  for (const key of Object.keys(blank) as (keyof typeof blank)[]) if (key !== "v") assert.notDeepEqual(full[key], blank[key], key)
+  assert.deepEqual(readSave(JSON.parse(JSON.stringify(full))), full)
+  const owned = new Set(full.own)
+  for (const shelf of ["fur", "hat", "glow", "trail"] as const) {
+    const item = ITEMS.find((i) => i.shelf === shelf && i.id === full[shelf])
+    assert.ok(item && has(full, item, owned), `${shelf} is the child's`)
+  }
 })

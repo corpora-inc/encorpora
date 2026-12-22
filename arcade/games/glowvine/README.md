@@ -188,6 +188,7 @@ endless courses, the next bloom is on screen at 390x800 and 320x524.
     npm test          physics, levels (replayed, timed), fairness, the career, tonight, endless, camera, save, wardrobe, seam, calls
     npm run accept    the arcade check's rules, then tools/layout.ts
     npm run --silent career
+    npm run --silent full-save    a save with every field in use, for the check's `reload`
 
 `tools/layout.ts` walks every screen at seven frame sizes, from 568x276 to
 1280x800, and checks that each control fits, is at least 44 px and overlaps

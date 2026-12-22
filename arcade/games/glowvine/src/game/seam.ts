@@ -99,6 +99,9 @@ export class Seam {
         this.save = mergeSaves(mine, theirs)
         // What Bobbin wears is what was kept, unless the child has dressed Bobbin since the game opened.
         for (const shelf of ["fur", "hat", "glow", "trail"] as const) if (!this.dressed.has(shelf)) this.save[shelf] = theirs[shelf]
+        // Play begun before the save came is in the first level: it does not take the place kept in one still to be finished.
+        const at = theirs.at
+        if (at && mine.at && mine.at.level !== at.level && finished(this.save, mine.at.level) && !finished(this.save, at.level)) this.save.at = at
         const kept = loaded.save.data as { v?: unknown } | null
         if (typeof kept === "object" && kept !== null && kept.v !== 2) knowOld(this.save, this.owned())
         this.revision = Math.max(this.revision, loaded.save.revision)
