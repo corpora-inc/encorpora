@@ -185,6 +185,73 @@ test("a tap lays a card that fits, a second tap of a double tap lays nothing, an
   assert.ok(tried > 0)
 })
 
+test("a card tapped a moment early is laid when the turn comes, and an eager child does not stop the owls", async () => {
+  let laid = 0
+  for (let i = 0; i < 40 && laid < 5; i++) {
+    const { frames, start } = open()
+    const { table, round } = await start()
+    const s = round().state
+    // One that goes now, and another that goes on it.
+    const hand = [...(s.hands[0] as number[])].sort((a, b) => a - b)
+    const first = playable(s, 0).find((c) => !isOwl(c))
+    if (first === undefined) continue
+    table.focus = hand.indexOf(first)
+    table.key("go")
+    frames(0.5)
+    const early = [...(round().state.hands[0] as number[])].sort((a, b) => a - b)
+    // Tapped five times a second for as long as the owl thinks, and it still gets to.
+    for (let k = 0; k < 60 && !round().mine; k++) {
+      const b = table.at.hand.boxes[0] as { x: number; y: number; w: number; h: number }
+      table.press(b.x + 20, b.y + b.h / 2)
+      table.release(b.y + b.h / 2, true, false)
+      frames(0.2)
+    }
+    // The owl's own card lands first.
+    frames(0.8)
+    if (round().over !== null) continue
+    const fitted = round().moves.includes(`c${early[0]}`)
+    if (fitted) laid += 1
+    else if (round().mine) assert.ok(!playable(round().state, 0).includes(early[0] as number) || table.picking !== null || isOwl(early[0] as number), "it fitted, and was not laid")
+  }
+  assert.ok(laid >= 5, String(laid))
+})
+
+test("what is new is shown until it is touched, then never again", async () => {
+  const save = { ...SAVE.empty(), played: [4], won: [2], seen: 1 }
+  const { page, settle, frames, hook, stored } = open(Promise.resolve({ ok: true, save: { data: save as unknown as Json, revision: 1 } }))
+  await settle()
+  page.one(".play")?.click()
+  frames(20)
+  assert.equal(hook().table.intro, "open")
+  assert.equal(hook().round().moves.length, 0)
+  hook().table.press(10, 10)
+  frames(1)
+  assert.equal(hook().table.intro, null)
+  await settle()
+  assert.ok(((stored<SaveData>()?.seen ?? 0) & (2 << 5)) !== 0)
+})
+
+test("a place on the page goes on with the round half played there", async () => {
+  const { page, frames, start, hook } = open()
+  await start()
+  const { round, table } = hook()
+  if (table.mustTake) table.takeOne()
+  else {
+    table.key("go")
+    if (table.picking !== null) table.name(0)
+  }
+  frames(0.5)
+  const { moves } = round()
+  assert.ok(moves.length > 0)
+  const before = [...moves]
+  page.one(".menu-btn")?.click()
+  page.all("button").find((b) => b.textContent === "Home")?.click()
+  page.one(".tile.places")?.click()
+  assert.ok(page.one(".place-going"))
+  page.one(".place")?.click()
+  assert.deepEqual(hook().round().moves, before)
+})
+
 test("a drag up lays it, a drag that goes nowhere puts it back", async () => {
   for (let i = 0; i < 12; i++) {
     const { start } = open()

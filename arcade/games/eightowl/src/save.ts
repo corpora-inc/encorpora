@@ -4,13 +4,14 @@ import { stream } from "../../../parts/rng/index.ts"
 import { choice, defineSave, flags, kept, keys, readInt, readObject, type SaveOf, tallies, tally } from "../../../parts/save/index.ts"
 import { losses, type MatchData, readMatch } from "../../../parts/turns/index.ts"
 import { AT_HOME, OWLS, PLACES, type Sitting, sittingAt } from "./core/places.ts"
-import { type Move, POWER_LIST, type Power } from "./core/rules.ts"
+import { type Move, POWER_LIST, type Power, WAYS } from "./core/rules.ts"
 
 /** A round put down: who sat there, and every move. */
 export type Going = { readonly sitting: Sitting; readonly match: MatchData<Move> }
 export const GOING = kept<Going>({
-  max: 1,
-  same: () => true,
+  // One for each place: looking in on another loses nothing.
+  max: PLACES.length,
+  same: (a, b) => a.sitting.place === b.sitting.place,
   read: (v) => {
     const o = readObject(v)
     const s = readObject(o?.["sitting"])
@@ -18,7 +19,7 @@ export const GOING = kept<Going>({
     if (!s || !match || !Array.isArray(s["owls"]) || !Array.isArray(s["powers"])) return null
     const owls = s["owls"].map((x) => readInt(x, OWLS.length - 1))
     if (owls.length < 1 || owls.length > 3) return null
-    return { sitting: { place: readInt(s["place"], PLACES.length - 1), owls, powers: POWER_LIST.filter((p: Power) => (s["powers"] as unknown[]).includes(p)) }, match }
+    return { sitting: { place: readInt(s["place"], PLACES.length - 1), owls, powers: POWER_LIST.filter((p: Power) => (s["powers"] as unknown[]).includes(p)), ways: WAYS.filter((w) => Array.isArray(s["ways"]) && s["ways"].includes(w)) }, match }
   },
 })
 

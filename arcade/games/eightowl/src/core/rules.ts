@@ -1,6 +1,7 @@
 // The rules. Match the top card by its suit or its number; an owl (the eight)
 // goes on anything and names the suit to come; with nothing to play, take one
-// card; first with an empty wing wins. Pure: a state is never changed, and all
+// card; first with an empty wing wins. Two ways to play come later: two cards
+// lie open beside the stock to take from, and cards of one number go together. Pure: a state is never changed, and all
 // chance is from the seed.
 //
 // Two to four play. `arcade/parts/turns` has two sides, so the child is side 0
@@ -35,12 +36,18 @@ export const POWERS = {
 export type Power = keyof typeof POWERS
 export const POWER_LIST = Object.keys(POWERS) as Power[]
 
-export type Table = { /** Owls against the child, 1 to 3. */ readonly owls: number; readonly powers: readonly Power[] }
+/** How the table is played, beyond the plain game. */
+export const WAYS = ["open", "pairs"] as const
+/** `open`: two cards lie face up beside the stock, and one of them may be taken instead. `pairs`: all of a number are laid together, the one that was chosen on top. */
+export type Way = (typeof WAYS)[number]
+export const OPEN = 2
+
+export type Table = { /** Owls against the child, 1 to 3. */ readonly owls: number; readonly powers: readonly Power[]; readonly ways: readonly Way[] }
 
 /** What the last move did, in order, for a screen to show. */
 export type Happened =
-  | { readonly what: "lay"; readonly seat: number; readonly card: Card; /** Laid with it, under it. */ readonly flock: readonly Card[]; readonly named: number | null }
-  | { readonly what: "take"; readonly seat: number; readonly cards: readonly Card[]; readonly gift: boolean; readonly turned: boolean }
+  | { readonly what: "lay"; readonly seat: number; readonly card: Card; /** Of its number, laid with it, under it. */ readonly mates: readonly Card[]; /** Of its suit, flown off with it. */ readonly flock: readonly Card[]; readonly named: number | null }
+  | { readonly what: "take"; readonly seat: number; readonly cards: readonly Card[]; readonly gift: boolean; readonly turned: boolean; /** Which of the open cards it was; `null`: from the stock. */ readonly open: number | null }
   | { readonly what: "nap" | "echo" | "rest"; readonly seat: number }
   | { readonly what: "wind" }
 
@@ -51,6 +58,8 @@ export type State = {
   readonly hands: readonly (readonly Card[])[]
   readonly stock: readonly Card[]
   readonly pile: readonly Card[]
+  /** Face up beside the stock, where the table is played so. */
+  readonly open: readonly Card[]
   /** The suit to match: the top card's, or the one an owl named. */
   readonly suit: number
   readonly seat: number
@@ -64,7 +73,7 @@ export type State = {
   readonly happened: readonly Happened[]
 }
 
-/** "c12" lays card 12; "c7>2" lays an owl and names suit 2; "take" one; "rest": nothing can be done. */
+/** "c12" lays card 12; "c7>2" lays an owl and names suit 2; "take" one from the stock, or "take0" and "take1" an open one; "rest": nothing can be done. */
 export type Move = string
 export const lay = (card: Card, named: number | null = null): Move => (named === null ? `c${card}` : `c${card}>${named}`)
 export function readMove(m: Move): { readonly card: Card; readonly named: number | null } | null {
@@ -77,9 +86,14 @@ export const powerOf = (table: Table, c: Card): Power | null => table.powers.fin
 export const topOf = (s: { readonly pile: readonly Card[] }): Card => s.pile.at(-1) as Card
 /** An owl on the pile is matched by the suit it named, and by no number. */
 export const fits = (c: Card, top: Card, suit: number): boolean => isOwl(c) || DECK.suitOf(c) === suit || (!isOwl(top) && DECK.rankOf(c) === DECK.rankOf(top))
-export const playable = (s: State, seat = s.seat): Card[] => (s.hands[seat] ?? []).filter((c) => fits(c, topOf(s), s.suit))
+/** What is laid with a card: the rest of its number, where the table is played so. Owls go one at a time. */
+export const matesOf = (table: Table, hand: readonly Card[], c: Card): Card[] => (table.ways.includes("pairs") && !isOwl(c) ? hand.filter((x) => x !== c && DECK.rankOf(x) === DECK.rankOf(c)) : [])
+/** What of a hand can be laid: what fits, and what goes with something that does. */
+export const layable = (table: Table, hand: readonly Card[], top: Card, suit: number): Card[] => hand.filter((c) => fits(c, top, suit) || matesOf(table, hand, c).some((x) => fits(x, top, suit)))
+export const playable = (s: State, seat = s.seat): Card[] => layable(s.table, s.hands[seat] ?? [], topOf(s), s.suit)
 export const nextSeat = (s: State, from = s.seat, way = s.way): number => (from + way + s.hands.length) % s.hands.length
-const canTake = (s: State): boolean => (s.hands[s.seat] as readonly Card[]).length < HAND_MOST && (s.stock.length > 0 || s.pile.length > 1)
+const room = (s: State): boolean => (s.hands[s.seat] as readonly Card[]).length < HAND_MOST
+const canTake = (s: State): boolean => room(s) && (s.stock.length > 0 || s.pile.length > 1)
 
 export function start(table: Table, seed: number): State {
   const cards = stream(seed, "deal").shuffle([...DECK.all])
@@ -89,13 +103,18 @@ export function start(table: Table, seed: number): State {
   const plain = stock.findLastIndex((c) => !isOwl(c) && powerOf(table, c) === null)
   const at = plain >= 0 ? plain : stock.findLastIndex((c) => !isOwl(c))
   const first = stock[at] as Card
-  return { table, seed, hands, stock: stock.filter((_, i) => i !== at), pile: [first], suit: DECK.suitOf(first), seat: 0, way: 1, took: false, stuck: 0, turned: 0, happened: [] }
+  const rest = stock.filter((_, i) => i !== at)
+  const open = table.ways.includes("open") ? rest.splice(-OPEN) : []
+  return { table, seed, hands, stock: rest, open, pile: [first], suit: DECK.suitOf(first), seat: 0, way: 1, took: false, stuck: 0, turned: 0, happened: [] }
 }
 
 export function moves(s: State): readonly Move[] {
   if (winner(s) !== null) return []
   const list = playable(s).flatMap((c) => (isOwl(c) ? SUITS.map((_, i) => lay(c, i)) : [lay(c)]))
-  if (!s.took && canTake(s)) list.push("take")
+  if (!s.took && room(s)) {
+    if (canTake(s)) list.push("take")
+    list.push(...s.open.map((_, i) => `take${i}`))
+  }
   return list.length > 0 ? list : ["rest"]
 }
 
@@ -121,9 +140,19 @@ function take(s: State, seat: number, n: number): Taken {
 export function play(s: State, m: Move): State {
   const { seat } = s
   if (m === "rest") return { ...s, seat: nextSeat(s), took: false, stuck: s.stuck + 1, happened: [{ what: "rest", seat }] }
-  if (m === "take") {
-    const { cards, again, ...rest } = take(s, seat, 1)
-    const next: State = { ...s, ...rest, took: true, stuck: 0, happened: [{ what: "take", seat, cards, gift: false, turned: again }] }
+  if (m.startsWith("take")) {
+    const from = m === "take" ? null : Number(m.slice(4))
+    let next: State
+    if (from === null) {
+      const { cards, again, ...rest } = take(s, seat, 1)
+      next = { ...s, ...rest, took: true, stuck: 0, happened: [{ what: "take", seat, cards, gift: false, turned: again, open: null }] }
+    } else {
+      const card = s.open[from] as Card
+      // The next from the stock is turned up in its place, or its place stays empty.
+      const got = draw(s, () => stream(s.seed, `again ${s.turned}`))
+      const open = got.card === null ? s.open.filter((_, i) => i !== from) : s.open.map((c, i) => (i === from ? (got.card as Card) : c))
+      next = { ...s, hands: s.hands.map((h, i) => (i === seat ? [...h, card] : h)), stock: got.stock, pile: got.pile, open, turned: s.turned + (got.turned ? 1 : 0), took: true, stuck: 0, happened: [{ what: "take", seat, cards: [card], gift: false, turned: got.turned, open: from }] }
+    }
     // What was taken fits: it may be laid at once. If not, the turn goes on.
     return playable(next).length > 0 ? next : { ...next, took: false, seat: nextSeat(s) }
   }
@@ -132,11 +161,12 @@ export function play(s: State, m: Move): State {
   const { card, named } = what
   const power = powerOf(s.table, card)
   const suit = named ?? DECK.suitOf(card)
-  const hand = (s.hands[seat] as readonly Card[]).filter((c) => c !== card)
+  const mates = matesOf(s.table, s.hands[seat] as readonly Card[], card)
+  const hand = (s.hands[seat] as readonly Card[]).filter((c) => c !== card && !mates.includes(c))
   const flock = power === "flock" ? hand.filter((c) => DECK.suitOf(c) === suit && !isOwl(c)) : []
   const left = hand.filter((c) => !flock.includes(c))
-  const happened: Happened[] = [{ what: "lay", seat, card, flock, named }]
-  let next: State = { ...s, hands: s.hands.map((h, i) => (i === seat ? left : h)), pile: [...s.pile, ...flock, card], suit, took: false, stuck: 0, happened }
+  const happened: Happened[] = [{ what: "lay", seat, card, mates, flock, named }]
+  let next: State = { ...s, hands: s.hands.map((h, i) => (i === seat ? left : h)), pile: [...s.pile, ...mates, ...flock, card], suit, took: false, stuck: 0, happened }
   if (left.length === 0) return next
   const way = power === "wind" && s.hands.length > 2 ? (-s.way as 1 | -1) : s.way
   if (way !== s.way) happened.push({ what: "wind" })
@@ -150,7 +180,7 @@ export function play(s: State, m: Move): State {
   } else if (power === "gift") {
     const { cards, again, ...rest } = take(next, to, 2)
     next = { ...next, ...rest }
-    if (cards.length > 0) happened.push({ what: "take", seat: to, cards, gift: true, turned: again })
+    if (cards.length > 0) happened.push({ what: "take", seat: to, cards, gift: true, turned: again, open: null })
   }
   return { ...next, way, seat: to }
 }

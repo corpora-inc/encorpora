@@ -157,33 +157,33 @@ export function drawPower(g: G, power: Power, s: number, color = INK): void {
       g.stroke()
       break
     case "gift":
-      // Two cards.
-      for (const [x, y, a] of [[-3.4, 1, -0.2], [3.4, 0, 0.2]] as const) {
-        g.save()
-        g.translate(x, y)
-        g.rotate(a)
-        slab(g, -5, -7.5, 10, 15, 2)
-        g.fillStyle = CREAM
-        g.fill()
-        g.stroke()
-        g.restore()
-      }
+      // A parcel, tied with a bow.
+      slab(g, -8, -2.5, 16, 11, 1.5)
+      g.stroke()
+      g.beginPath()
+      g.moveTo(0, -2.5)
+      g.lineTo(0, 8.5)
+      g.moveTo(0, -3)
+      g.bezierCurveTo(-3, -10, -9, -9, -7, -5)
+      g.quadraticCurveTo(-5, -3, 0, -3)
+      g.bezierCurveTo(3, -10, 9, -9, 7, -5)
+      g.quadraticCurveTo(5, -3, 0, -3)
+      g.stroke()
       break
     case "wind":
-      // Two arrows chasing round.
-      for (const a of [0, Math.PI]) {
-        g.save()
-        g.rotate(a)
-        g.beginPath()
-        g.arc(0, 0, 8, 0.4, 2.7)
-        g.stroke()
-        g.beginPath()
-        g.moveTo(-10.6, 5.4)
-        g.lineTo(-7, 2)
-        g.lineTo(-3.8, 6.4)
-        g.stroke()
-        g.restore()
-      }
+      // A gust: three breaths, two of them curling over.
+      g.beginPath()
+      g.moveTo(-10, -2)
+      g.lineTo(3, -2)
+      g.bezierCurveTo(9, -2, 9, -10, 4, -9.4)
+      g.quadraticCurveTo(1.4, -9, 1.8, -6.6)
+      g.moveTo(-8, 2.6)
+      g.lineTo(6, 2.6)
+      g.bezierCurveTo(12, 2.6, 11, 10.4, 6.4, 9.6)
+      g.quadraticCurveTo(4.2, 9, 4.8, 7)
+      g.moveTo(-10, 7)
+      g.lineTo(0, 7)
+      g.stroke()
       break
     case "echo":
       // Again, and again.
@@ -209,6 +209,9 @@ export function drawPower(g: G, power: Power, s: number, color = INK): void {
   g.restore()
 }
 
+/** The middle and half the size of each, in shares of the width, from the top left. All inside `CORNER` (`layout.ts`). */
+export const IN_CORNER = { number: { x: 0.165, y: 0.215, r: 0.13 }, mark: { x: 0.4, y: 0.2, r: 0.125 }, disc: { x: 0.2, y: 0.465, r: 0.125 } } as const
+
 /** Where the marks to count stand, as shares of the room below the number: rows that are quick to see. */
 const PIPS: Readonly<Record<number, readonly number[]>> = { 1: [1], 2: [2], 3: [3], 4: [2, 2], 5: [2, 1, 2], 6: [3, 3], 7: [2, 3, 2], 9: [3, 3, 3] }
 
@@ -226,39 +229,42 @@ export function drawFace(g: G, card: number, w: number, { power, named, awake }:
   g.lineWidth = Math.max(1.6, w * 0.026)
   g.strokeStyle = INK
   g.stroke()
-  // The number and its mark side by side at the top: they show when another card lies on this one.
-  const px = w * 0.42
+  // What says which card it is stands in the corner that always shows: the number and its mark, and under them what it does.
+  const at = (b: { readonly x: number; readonly y: number }) => [-w / 2 + b.x * w, -h / 2 + b.y * w] as const
+  const px = w * 0.38
   g.font = `900 ${px}px ${SERIF}`
   g.textAlign = "center"
   g.textBaseline = "middle"
   g.fillStyle = isOwl(card) ? INK : ink
-  g.fillText(String(rank), -w * 0.29, -h * 0.335)
+  g.fillText(String(rank), ...at(IN_CORNER.number))
   if (isOwl(card)) {
     for (let i = 0; i < 4; i++) {
       g.save()
-      g.translate(w * (i % 2 === 0 ? 0.08 : 0.31), -h / 2 + w * (i < 2 ? 0.15 : 0.35))
-      drawSuit(g, i, w * 0.085)
+      const [x, y] = at(IN_CORNER.mark)
+      g.translate(x + w * (i % 2 === 0 ? -0.055 : 0.055), y + w * (i < 2 ? -0.06 : 0.06))
+      drawSuit(g, i, w * 0.05)
       g.restore()
     }
     drawCardOwl(g, w, named, awake)
     return
   }
   g.save()
-  g.translate(w * (power ? 0.03 : 0.2), -h * 0.34)
-  drawSuit(g, suit, w * (power ? 0.14 : 0.17))
+  g.translate(...at(IN_CORNER.mark))
+  drawSuit(g, suit, w * IN_CORNER.mark.r)
   g.restore()
   if (power) {
     g.save()
-    g.translate(w * 0.32, -h * 0.34)
-    dot(g, 0, 0, w * 0.145, "#ffd46e")
+    g.translate(...at(IN_CORNER.disc))
+    dot(g, 0, 0, w * IN_CORNER.disc.r, "#ffd46e")
     g.lineWidth = Math.max(1, w * 0.018)
     g.strokeStyle = INK
     g.stroke()
-    drawPower(g, power, w * 0.21)
+    drawPower(g, power, w * IN_CORNER.disc.r * 1.5)
     g.restore()
   }
   const rows = PIPS[rank] ?? [1]
-  const room = { y: -h * 0.17, h: h * 0.61 }
+  const top = -h / 2 + w * (power ? 0.6 : 0.46)
+  const room = { y: top, h: h / 2 - w * 0.05 - top }
   const r = Math.min(w * 0.12, (room.h / rows.length) * 0.4) * (rank === 1 ? 2.1 : rank === 2 ? 1.5 : 1)
   rows.forEach((n, i) => {
     for (let k = 0; k < n; k++) {

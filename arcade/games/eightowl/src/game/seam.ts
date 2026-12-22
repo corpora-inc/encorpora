@@ -28,18 +28,22 @@ export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.j
     this.rack = new Rack(this, WARDROBE)
   }
 
-  /** The round that was put down, or a new one where Play leads. */
+  /** The round that was put down last, or one where Play leads. */
   goOn(seed: number): Playing & { readonly resumed: boolean } {
-    const kept = this.save.going[0]
+    return this.goTo(this.save.going[0]?.sitting.place ?? nextPlace(this.save), seed)
+  }
+  /** To a place: its own round if one was put down there, else a new one. */
+  goTo(place: number, seed: number): Playing & { readonly resumed: boolean } {
+    const kept = this.save.going.find((k) => k.sitting.place === place)
     const round = kept ? roundFrom(kept.sitting, kept.match) : null
     if (kept && round && round.over === null) return { sitting: kept.sitting, round, resumed: true }
-    return { ...this.sit(nextPlace(this.save), seed), resumed: false }
+    return { ...this.sit(place, seed), resumed: false }
   }
   sit(place: number, seed: number): Playing {
     const sitting = nextSitting(this.save, place, seed)
     return { sitting, round: newRound(sitting, seed, easeOf(this.save.lost, (PLACES[place] as (typeof PLACES)[number]).id)) }
   }
-  /** After every move: closed now, it goes on from here. */
+  /** After every move: closed now, it goes on from here. Dealt again, it takes the old one's place only once a card has moved. */
   keep({ sitting, round }: Playing): void {
     if (round.over !== null || round.moves.length === 0) return
     this.save.going = GOING.put(this.save.going, { sitting, match: round.data() })
@@ -53,7 +57,7 @@ export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.j
     const result: Result = won === 0 ? "won" : won === "draw" ? "draw" : "lost"
     const { place, owls } = sitting
     const before = new Set(found(s, this.owned()))
-    s.going = []
+    s.going = s.going.filter((k) => k.sitting.place !== place)
     s.played[place] = (s.played[place] ?? 0) + 1
     if (result === "won") {
       s.won[place] = (s.won[place] ?? 0) + 1
@@ -70,7 +74,9 @@ export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.j
     // Cards still held count against it: nothing on screen names this.
     this.endRound(result === "won" ? 10 : Math.max(0, 6 - (round.state.hands[0]?.length ?? 0)))
     this.rested()
-    this.offer("chest")
+    // With every look had there is nothing in the nest to ask for.
+    if (WARDROBE.nextGift(s, this.owned())) this.offer("chest")
+    else this.dropOffer()
     return result
   }
   /** What a card has drawn is struck off; what it had no room for waits for the next. */

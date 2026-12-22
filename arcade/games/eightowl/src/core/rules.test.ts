@@ -3,18 +3,18 @@ import { test } from "node:test"
 
 import { Rng } from "../../../../parts/rng/index.ts"
 import { deal, defineDeck, draw } from "../deck/index.ts"
-import { advice, bestSuit, choose, viewOf } from "./mind.ts"
+import { advice, bestSuit, choose, type Habit, owlsAt, viewOf } from "./mind.ts"
 import { homeSitting, OWLS, PLACES, sittingAt, tableOf } from "./places.ts"
 import { CHILDREN, type Child, newRound, playOut, roundFrom, wonBy } from "./round.ts"
-import { DECK, fits, HAND, HAND_MOST, isOwl, lay, moves, play, playable, POWER_LIST, readMove, start, type State, type Table, winner } from "./rules.ts"
+import { DECK, fits, HAND, HAND_MOST, isOwl, lay, moves, play, playable, POWER_LIST, powerOf, readMove, start, type State, type Table, WAYS, winner } from "./rules.ts"
 
 const c = (suit: number, rank: number) => DECK.card(suit, rank)
 /** A state with these hands, this card up, and the rest of the deck in the stock. */
-function given(hands: number[][], top: number, powers: Table["powers"] = [], more: Partial<State> = {}): State {
+function given(hands: number[][], top: number, powers: Table["powers"] = [], more: Partial<State> = {}, ways: Table["ways"] = []): State {
   const used = new Set([...hands.flat(), top])
-  return { ...start({ owls: hands.length - 1, powers }, 1), hands, pile: [top], suit: DECK.suitOf(top), stock: DECK.all.filter((x) => !used.has(x)), ...more }
+  return { ...start({ owls: hands.length - 1, powers, ways }, 1), hands, pile: [top], suit: DECK.suitOf(top), stock: DECK.all.filter((x) => !used.has(x)), open: [], ...more }
 }
-const all = (s: State) => [...s.hands.flat(), ...s.stock, ...s.pile].sort((a, b) => a - b)
+const all = (s: State) => [...s.hands.flat(), ...s.open, ...s.stock, ...s.pile].sort((a, b) => a - b)
 
 test("a deck: every card once, dealt round and round, and what was played is turned over when the stock runs out", () => {
   const d = defineDeck(3, 5)
@@ -42,12 +42,15 @@ test("a card fits by its suit or by its number; an owl fits anything, and only i
 test("every card is somewhere, once, after every move of a thousand rounds, and every round ends", () => {
   for (let seed = 1; seed <= 1000; seed++) {
     const rng = new Rng(seed)
-    const table: Table = { owls: 1 + (seed % 3), powers: POWER_LIST.filter(() => rng.chance(0.5)) }
+    const table: Table = { owls: 1 + (seed % 3), powers: POWER_LIST.filter(() => rng.chance(0.5)), ways: WAYS.filter(() => rng.chance(0.5)) }
     let s = start(table, seed)
     assert.ok(!isOwl(s.pile[0] as number) && s.hands.every((h) => h.length === HAND))
     let n = 0
     while (winner(s) === null) {
-      s = play(s, rng.pick(moves(s)))
+      // It lays when it can, most of the time, as anyone does: two who only take go on for as long as they like.
+      const can = moves(s)
+      const lays = can.filter((m) => readMove(m))
+      s = play(s, rng.pick(lays.length > 0 && rng.chance(0.8) ? lays : can))
       assert.ok(++n < 3000, `seed ${seed} goes on`)
       if (n % 7 === 0) assert.deepEqual(all(s), DECK.all)
       assert.ok(s.hands.every((h) => h.length <= HAND_MOST))
@@ -103,24 +106,84 @@ test("nobody is left in a round that cannot end: with nothing to do all round, t
   assert.equal(winner(play(play(even, "rest"), "rest")), "draw")
 })
 
-test("an owl never looks at another's cards: change them, and it does the same", () => {
-  for (let seed = 1; seed <= 300; seed++) {
-    const s = { ...start({ owls: 2, powers: POWER_LIST }, seed), seat: 1 }
-    const other = { ...s, hands: [s.stock.slice(0, 5), s.hands[1] as number[], s.stock.slice(5, 10)], stock: [...(s.hands[0] as number[]), ...(s.hands[2] as number[]), ...s.stock.slice(10)] }
-    const by = (x: State) => choose(viewOf(x, true), { notice: 0.8, care: 0.8 }, new Rng(seed))
-    assert.equal(by(s), by(other))
+test("an owl never looks at another's cards: change them, and at every seat it does the same", () => {
+  const crew = owlsAt(OWLS.slice(0, 3).map((o) => o.mind), () => true)
+  for (let seed = 1; seed <= 300; seed++)
+    for (const seat of [1, 2, 3]) {
+      const s: State = { ...start({ owls: 3, powers: POWER_LIST, ways: WAYS }, seed), seat }
+      const hidden = [...s.hands.flatMap((h, i) => (i === seat ? [] : h)), ...s.stock]
+      const swapped = new Rng(seed).shuffle([...hidden])
+      const other: State = { ...s, hands: s.hands.map((h, i) => (i === seat ? h : swapped.splice(0, h.length))), stock: swapped }
+      const by = (x: State) => crew.mind(x, { rng: new Rng(seed), ease: seed % 4 }).decide()
+      assert.equal(by(s), by(other))
+    }
+})
+
+test("two cards lie open: either may be taken, another comes in its place, and it is laid at once if it fits", () => {
+  const s = given([[c(1, 3), c(2, 4)], [c(1, 4)]], c(0, 6), [], { open: [c(3, 9), c(0, 1)], stock: [c(2, 2), c(2, 7)] }, ["open"])
+  assert.deepEqual([...moves(s)].sort(), ["take", "take0", "take1"])
+  const fit = play(s, "take1")
+  assert.deepEqual(fit.open, [c(3, 9), c(2, 7)])
+  assert.deepEqual([fit.seat, moves(fit)], [0, [lay(c(0, 1))]])
+  const not = play(s, "take0")
+  assert.equal(not.seat, 1)
+  assert.ok(not.hands[0]?.includes(c(3, 9)))
+  // With nothing left to turn up, its place stays empty.
+  assert.deepEqual(play({ ...s, stock: [], pile: [c(0, 6)] }, "take0").open, [c(0, 1)])
+})
+
+test("cards of one number go together: one of them has to fit, the one chosen lies on top, and owls go alone", () => {
+  const s = given([[c(0, 4), c(1, 4), c(2, 4), c(3, 8), c(2, 8), c(1, 3)], [c(1, 5)]], c(0, 6), [], {}, ["pairs"])
+  assert.deepEqual(playable(s).sort((a, b) => a - b), [c(0, 4), c(1, 4), c(2, 4), c(2, 8), c(3, 8)].sort((a, b) => a - b))
+  const next = play(s, lay(c(2, 4)))
+  assert.deepEqual(next.hands[0], [c(3, 8), c(2, 8), c(1, 3)])
+  assert.equal(next.pile.at(-1), c(2, 4))
+  assert.equal(next.suit, 2)
+  assert.equal(play(s, lay(c(3, 8), 1)).hands[0]?.length, 5)
+  assert.deepEqual(playable(given([[c(1, 4), c(2, 4)], [c(1, 5)]], c(0, 6), [], {}, ["pairs"])), [])
+})
+
+test("each owl has a manner that shows: it does its own thing much more often than one with no manner, and no two have the same", () => {
+  const seen = new Set<string>()
+  for (const owl of OWLS) {
+    const { habit } = owl.mind
+    seen.add(JSON.stringify(habit))
+    if (habit.is === "plain") continue
+    const share = (like: Habit) => {
+      let [did, could] = [0, 0]
+      for (let seed = 1; seed <= 4000; seed++) {
+        const s = start({ owls: 1, powers: ["gift", "flock", "echo"], ways: ["open", "pairs"] }, seed)
+        const can = playable(s)
+        const does = (x: number) => habit.is === "suit" ? DECK.suitOf(x) === habit.suit && !isOwl(x) : habit.is === "small" ? DECK.rankOf(x) === Math.min(...can.filter((y) => !isOwl(y)).map(DECK.rankOf)) : habit.is === "big" ? !isOwl(x) && DECK.rankOf(x) === Math.max(...can.filter((y) => !isOwl(y)).map(DECK.rankOf)) : habit.is === "eager" ? isOwl(x) : habit.is === "steady" ? !isOwl(x) && DECK.suitOf(x) === s.suit : habit.is === "restless" ? !isOwl(x) && DECK.suitOf(x) !== s.suit : habit.is === "show" ? powerOf(s.table, x) !== null : powerOf(s.table, x) === null
+        const n = can.filter(does).length
+        if (n === 0 || n === can.length) continue
+        could += 1
+        const m = readMove(choose(viewOf(s, true), { ...owl.mind, notice: 1, habit: like }, new Rng(seed)))
+        if (m && does(m.card)) did += 1
+      }
+      return did / could
+    }
+    const [own, none] = [share(habit), share({ is: "plain" })]
+    assert.ok(own > 0.72, `${owl.name}: ${own}`)
+    assert.ok(own > none + 0.15, `${owl.name}: ${own}, ${none} without`)
   }
+  assert.equal(seen.size, OWLS.length)
 })
 
 test("the hint can always be laid, wins when a card can win, and names the suit there is most of", () => {
   for (let seed = 1; seed <= 500; seed++) {
-    const s = start({ owls: 1, powers: POWER_LIST }, seed)
-    const a = advice(s)
-    if (a === null) assert.deepEqual(playable(s), [])
-    else assert.ok(moves(s).includes(lay(a.card, a.named)))
+    const s = start({ owls: 1, powers: POWER_LIST, ways: seed % 2 ? WAYS : [] }, seed)
+    const a = advice(s, true)
+    assert.ok(a)
+    if ("take" in a) assert.deepEqual(playable(s), [])
+    assert.ok(moves(s).includes("take" in a ? a.take : lay(a.card, a.named)))
   }
-  assert.equal(advice(given([[c(0, 3)], [c(1, 1)]], c(0, 6)))?.card, c(0, 3))
-  assert.equal(advice(given([[c(0, 9), c(0, 2), c(1, 6)], [c(1, 1)]], c(0, 6), ["flock"]))?.card, c(0, 9))
+  const card = (s: State) => {
+    const a = advice(s, true)
+    return a && "card" in a ? a.card : null
+  }
+  assert.equal(card(given([[c(0, 3)], [c(1, 1)]], c(0, 6))), c(0, 3))
+  assert.equal(card(given([[c(0, 9), c(0, 2), c(1, 6)], [c(1, 1)]], c(0, 6), ["flock"])), c(0, 9))
   assert.equal(bestSuit([c(0, 8), c(2, 1), c(2, 3), c(1, 1)], c(0, 8)), 2)
 })
 
@@ -142,17 +205,18 @@ test("a round put down in the middle is picked up the same, with the same reply 
 
 test("places: every owl keeps one, the new cards come one at a time, and guests are ones the child has met", () => {
   assert.deepEqual(PLACES.map((p) => p.owls[0]), OWLS.map((_, i) => i))
-  assert.deepEqual(PLACES.flatMap((p) => p.fresh ?? []).sort(), [...POWER_LIST].sort())
+  assert.deepEqual(PLACES.flatMap((p) => p.fresh ?? []).sort(), [...POWER_LIST, ...WAYS].sort())
   const known = new Set<string>()
   for (const p of PLACES) {
-    for (const x of p.powers) if (x !== p.fresh) assert.ok(known.has(x), `${p.name}: ${x} was never shown`)
+    for (const x of [...p.powers, ...p.ways]) if (x !== p.fresh) assert.ok(known.has(x), `${p.name}: ${x} was never shown`)
     if (p.fresh) known.add(p.fresh)
   }
   for (let seed = 0; seed < 300; seed++) {
     const s = sittingAt(1, 9, 4, seed)
     assert.ok(s.owls.length >= 1 && s.owls.length <= 3 && new Set(s.owls).size === s.owls.length)
-    assert.ok(s.owls.every((o) => o < 4) && s.powers.every((x) => x !== "echo" && x !== "flock"))
+    assert.ok(s.owls.every((o) => o < 4) && s.powers.every((x) => x === "gift" || x === "wind"))
     if (s.owls.length === 1) assert.ok(!s.powers.includes("wind"))
+    assert.deepEqual(s.ways, ["open"])
   }
 })
 
@@ -166,15 +230,17 @@ test("the first owl loses to anyone; the last is hard for the careful; care does
   assert.ok(rate(0, "careless") > 0.75)
   const tower = PLACES.length - 1
   const best = rate(tower, "careful")
-  // Four sit there: a fair share would be a quarter.
+  // Four sit there: an even share would be a quarter.
   assert.ok(best > 0.25 && best < 0.5, String(best))
-  let careful = 0
-  let mindless = 0
-  for (const place of [2, 4, 6, 8, 10]) {
-    careful += rate(place, "careful")
-    mindless += rate(place, "mindless")
+  // Thinking beats a child who lays anything, and one who only presses Enter, at every place once the cards lie open.
+  for (const place of PLACES.keys()) {
+    if (place < 1) continue
+    const careful = rate(place, "careful")
+    for (const child of ["mindless", "enter"] as const) {
+      const by = careful - rate(place, child)
+      assert.ok(by > (place === tower || PLACES[place]?.id === "hives" || PLACES[place]?.id === "stage" ? 0.07 : 0.1), `${place} ${child}: ${by}`)
+    }
   }
-  assert.ok(careful > mindless + 0.25, `${careful} ${mindless}`)
   assert.ok(rate(8, "careless", 4) > rate(8, "careless") + 0.1)
   assert.ok(Object.keys(CHILDREN).length === 4 && readMove("take") === null)
 })

@@ -15,7 +15,7 @@ import { keepsOf, nextPlace, placesOpen, SAVE, type SaveData } from "../save.ts"
 import { WARDROBE } from "../wardrobe.ts"
 import { BOX_EVERY, Seam } from "./seam.ts"
 import { KEEP_ART, SCENES } from "./scenes.ts"
-import { TITLES, WORDS } from "./words.ts"
+import { MANNERS, TITLES, WORDS } from "./words.ts"
 
 async function ready(options: FakeOptions = {}) {
   const fake = fakeArcade({ skus: WARDROBE.skus, ...options })
@@ -76,6 +76,34 @@ test("a round is kept, reported and ended; what it brought waits in the save unt
   assert.ok(!seam.save.news.includes("keep:0-0"))
 })
 
+test("a round half played at one place is there after another is played, and Deal again takes its place only once a card has moved", async () => {
+  const { seam } = await ready()
+  seam.save.played.fill(9)
+  const one = seam.goTo(0, 1)
+  one.round.play("take")
+  seam.keep(one)
+  const two = seam.goTo(3, 2)
+  two.round.play("take")
+  seam.keep(two)
+  assert.deepEqual(seam.goTo(0, 5).round.data(), one.round.data())
+  assert.deepEqual(seam.goTo(3, 5).round.data(), two.round.data())
+  playOut(two.round, "careful", new Rng(1))
+  seam.finish(two)
+  assert.equal(seam.goTo(0, 5).resumed, true)
+  assert.equal(seam.goTo(3, 5).resumed, false)
+  seam.keep(seam.sit(0, 77))
+  assert.deepEqual(seam.goTo(0, 5).round.data(), one.round.data())
+})
+
+test("the nest asks for nothing when there is nothing left to give", async () => {
+  const { seam, play } = await ready()
+  seam.save.gifts = WARDROBE.items.map((i) => `${i.shelf}:${i.id}`)
+  for (let i = 1; i <= BOX_EVERY * 2; i++) {
+    play(i)
+    assert.equal(seam.onOffer, false)
+  }
+})
+
 test("a nest comes every few rounds, over visits, and a right answer gives the next look and puts it on", async () => {
   const { seam, play } = await ready()
   for (let i = 1; i <= BOX_EVERY; i++) play(i)
@@ -113,15 +141,17 @@ test("Play goes to the newest place until it is known, then anywhere, never twic
   assert.equal(seen.size, PLACES.length)
 })
 
-test("a career, tapping only Play: something new in each of the first ten sessions, and never ten without; a careless child gets everywhere too", async () => {
+test("a career, tapping only the big button: something new in each of the first ten sessions, and never ten without; a careless child gets everywhere too", async () => {
   const rates: number[] = []
-  for (const child of ["careless", "middling", "careful"] as const) {
-    const told: Told = { won: 0, played: 0, longestLosing: 0 }
-    const career = await careerOf(child, 50, 1, told)
-    assert.deepEqual(careerFaults(career), [], child)
-    assert.equal(career.sessions.at(-1)?.totals["place"], PLACES.length, child)
-    rates.push(told.won / told.played)
-  }
+  // Twenty different children of each kind: one lucky seed proves nothing.
+  for (const child of ["careless", "middling", "careful"] as const)
+    for (let seed = 1; seed <= 20; seed++) {
+      const told: Told = { won: 0, played: 0, longestLosing: 0 }
+      const career = await careerOf(child, 50, seed, told)
+      assert.deepEqual(careerFaults(career), [], `${child} ${seed}`)
+      assert.equal(career.sessions.at(-1)?.totals["place"], PLACES.length, child)
+      rates.push(told.won / told.played)
+    }
   assert.ok(rates.every((r) => r > 0.45 && r < 0.75), String(rates))
 })
 
@@ -142,6 +172,13 @@ test("a dozen and more of what is often said; short; and nothing names time, poi
       assert.doesNotMatch(line, /\d|minute|second|point|hurry|quick|fast|coin|stupid|bad|wrong|\blose\b|\blost\b/i)
     }
   }
+})
+
+test("every owl has words of its own, short, and no two the same", () => {
+  assert.equal(MANNERS.length, OWLS.length)
+  const all = MANNERS.flat()
+  assert.equal(new Set(all).size, all.length)
+  for (const line of all) assert.ok(line.length <= 20 && !/\d|minute|second|point|hurry/i.test(line), line)
 })
 
 test("a picture for every place and every keepsake, no two keepsakes alike", () => {

@@ -1,10 +1,11 @@
-// A child's sessions, simulated through the real save: only Play is tapped,
+// A child's sessions, simulated through the real save: only the big button is
+// tapped (Play; then Next after a win, Again after a loss),
 // every round is really played, with no points and no problems.
 
 import { type Career, simulateVisits } from "../../../parts/career/index.ts"
 import { Rng } from "../../../parts/rng/index.ts"
 import { type Child, playOut } from "./core/round.ts"
-import { Seam } from "./game/seam.ts"
+import { type Playing, Seam } from "./game/seam.ts"
 import { keepKeys, placesOpen } from "./save.ts"
 import { PLACES } from "./core/places.ts"
 import { WARDROBE } from "./wardrobe.ts"
@@ -19,12 +20,14 @@ export async function careerOf(child: Child, sessions: number, seed = 1, told: T
     sessions,
     open: (arcade) => new Seam(arcade),
     play: (seam, n) => {
+      let again: number | null = null
       for (let i = 0; i < ROUNDS; i++) {
         const at = seed * 100_003 + n * ROUNDS + i
-        const playing = seam.goOn(at)
+        const playing: Playing = again === null ? seam.goOn(at) : seam.goTo(again, at)
         seam.beginRound()
         playOut(playing.round, child, new Rng(at ^ 0x5eed))
         const result = seam.finish(playing)
+        again = result === "won" ? null : playing.sitting.place
         told.played += 1
         if (result === "won") told.won += 1
         losing = result === "won" ? 0 : losing + 1

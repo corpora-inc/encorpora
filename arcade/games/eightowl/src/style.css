@@ -284,11 +284,18 @@ body {
   border-radius: 7px;
   background: var(--main);
 }
+.rules {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 8px;
+}
 .rule {
+  min-width: 0;
   display: flex;
   align-items: center;
-  gap: 10px;
-  font-size: 17px;
+  gap: 5px;
+  font-size: 14.5px;
+  line-height: 1.12;
 }
 .short .sheet-card.menu {
   width: min(100%, 520px);
@@ -297,11 +304,16 @@ body {
   gap: 8px 12px;
   padding: 14px 18px;
 }
-.short .sheet-card.menu .menu-title {
+.short .sheet-card.menu .menu-title,
+.short .sheet-card.menu .wide-one {
   grid-column: 1 / -1;
 }
+.short .rules {
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(4, 1fr);
+}
 .short .rule {
-  font-size: 14px;
+  font-size: 13px;
 }
 .short .rule canvas.icon {
   --s: 34px;
@@ -359,6 +371,27 @@ body {
   font-size: 15px;
   font-weight: 700;
   white-space: nowrap;
+}
+.place-going {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--main);
+  border: var(--edge-w) solid var(--edge);
+  box-sizing: border-box;
+}
+.who {
+  position: relative;
+}
+.habit {
+  position: absolute;
+  top: 0;
+  right: 8%;
 }
 .place-lock {
   position: absolute;

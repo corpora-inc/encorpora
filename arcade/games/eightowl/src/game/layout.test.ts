@@ -3,6 +3,7 @@ import { test } from "node:test"
 
 import { type Box, CardTable, inside, touched } from "../card-table/index.ts"
 import { HAND_MOST } from "../core/rules.ts"
+import { IN_CORNER } from "./cards.ts"
 import { layout, type Room, spotBox } from "./layout.ts"
 
 const NONE = { top: 0, right: 0, bottom: 0, left: 0 }
@@ -12,9 +13,9 @@ ROOMS.push({ w: 390, h: 844, inset: { top: 47, right: 0, bottom: 34, left: 0 } }
 test("at every size, with every hand and every number of owls: all of it is in the frame, apart, and can be touched", () => {
   for (const room of ROOMS)
     for (const owls of [1, 2, 3])
-      for (let n = 1; n <= HAND_MOST; n++) {
-        const at = layout(room, owls, n)
-        const where = `${room.w}x${room.h}, ${owls} owls, ${n} cards`
+      for (let n = 1; n <= HAND_MOST; n++) for (const open of [0, 2]) {
+        const at = layout(room, owls, n, open)
+        const where = `${room.w}x${room.h}, ${owls} owls, ${n} cards, ${open} open`
         const frame: Box = { x: room.inset.left, y: room.inset.top, w: room.w - room.inset.left - room.inset.right, h: room.h - room.inset.top - room.inset.bottom }
         const within = (b: Box, what: string) => assert.ok(b.x >= frame.x - 1 && b.y >= frame.y - 1 && b.x + b.w <= frame.x + frame.w + 1 && b.y + b.h <= frame.y + frame.h + 1, `${where}: ${what} is out: ${JSON.stringify(b)}`)
         at.hand.boxes.forEach((b, i) => {
@@ -32,7 +33,21 @@ test("at every size, with every hand and every number of owls: all of it is in t
         const [stock, pile] = [spotBox(at.stock), spotBox(at.pile)]
         within(stock, "the stock")
         assert.ok(stock.w >= 44 && stock.h >= 44, `${where}: the stock is ${stock.w}`)
-        assert.ok(stock.x + stock.w < pile.x, where)
+        // The stock, what lies open, the pile, the sign: in a row, and apart.
+        const row = [stock, ...at.open.map(spotBox), pile]
+        for (const [i, b] of row.entries()) {
+          within(b, `pile ${i}`)
+          assert.ok(b.w >= 44 && b.h >= 44, `${where}: pile ${i} is ${b.w}x${b.h}`)
+          if (i > 0) assert.ok((row[i - 1] as Box).x + (row[i - 1] as Box).w < b.x, `${where}: pile ${i} is over the one before`)
+        }
+        // What says which card it is, is never under another card.
+        at.hand.boxes.forEach((b, i) => {
+          const s = at.hand.spots[i] as { w: number }
+          for (const m of Object.values(IN_CORNER)) {
+            assert.ok((m.x + m.r) * s.w <= b.w + 0.5, `${where}: card ${i} is covered from the side`)
+            assert.ok((m.y + m.r) * s.w <= b.h + 0.5, `${where}: card ${i} is covered from below`)
+          }
+        })
         assert.ok(pile.x + pile.w < at.sign.x - at.sign.r, where)
         within({ x: at.sign.x - at.sign.r, y: at.sign.y - at.sign.r, w: at.sign.r * 2, h: at.sign.r * 2 }, "the suit to match")
         assert.ok(Math.max(stock.y + stock.h, pile.y + pile.h) <= (at.hand.boxes[0] as Box).y + 1, `${where}: the hand is over the piles`)

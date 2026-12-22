@@ -3,6 +3,8 @@
 import { type Box, type HandLayout, layHand, type Spot } from "../card-table/index.ts"
 
 export const RATIO = 1.4
+/** The corner of a card that shows however it is covered: the number, the mark and the disc stand in it (`cards.ts`). */
+export const CORNER = { w: 0.54, h: 0.6 } as const
 export type Room = { readonly w: number; readonly h: number; readonly inset: { readonly top: number; readonly right: number; readonly bottom: number; readonly left: number } }
 export type Layout = {
   readonly wide: boolean
@@ -11,6 +13,8 @@ export type Layout = {
   readonly owls: readonly { readonly x: number; readonly y: number; readonly r: number }[]
   readonly stock: Spot
   readonly pile: Spot
+  /** The cards face up beside the stock. */
+  readonly open: readonly Spot[]
   /** Where the suit to match is shown, beside the pile. */
   readonly sign: { readonly x: number; readonly y: number; readonly r: number }
   readonly handRoom: Box
@@ -19,7 +23,7 @@ export type Layout = {
   readonly names: readonly Box[]
 }
 
-export function layout({ w, h, inset }: Room, owls: number, cards: number): Layout {
+export function layout({ w, h, inset }: Room, owls: number, cards: number, open = 0): Layout {
   const x = inset.left + 6
   const y = inset.top + 4
   const W = w - inset.left - inset.right - 12
@@ -42,16 +46,21 @@ export function layout({ w, h, inset }: Room, owls: number, cards: number): Layo
   const seats = Array.from({ length: owls }, (_, i) => ({ x: mid + (i - (owls - 1) / 2) * each, y: top + owlH * 0.58, r }))
 
   const table: Box = { x: x + W / 2 - Math.min(W, 720) / 2, y: top + owlH, w: Math.min(W, 720), h: midH }
-  const cw = Math.min(118, (midH - 10) / RATIO, W * 0.24)
   const cy = table.y + midH / 2
   const cx = x + W / 2
-  const gap = cw * 0.62
-  const pile: Spot = { x: cx, y: cy, w: cw, turn: 0, up: true }
-  const stock: Spot = { x: cx - cw - gap, y: cy, w: cw * 0.92, turn: 0, up: false }
-  const signR = Math.min(cw * 0.42, 44)
+  // In a row: the stock, what lies open beside it, the pile, and the suit to match. Each big enough to touch.
+  const cw = Math.min(118, (midH - 10) / RATIO, W * (open > 0 ? 0.215 : 0.24))
+  const small = Math.max(cw * (open > 0 ? 0.84 : 0.92), 45)
+  const gap = open > 0 ? Math.min(cw * 0.3, (W - small * (open + 1) - cw * 1.76) / (open + 2)) : cw * 0.62
+  const signR = Math.min(cw * (open > 0 ? 0.36 : 0.42), 44)
+  const row = open > 0 ? small * (open + 1) + cw + signR * 2 + gap * (open + 2) : 0
+  const left = cx - row / 2
+  const stock: Spot = { x: open > 0 ? left + small / 2 : cx - cw - gap, y: cy, w: small, turn: 0, up: false }
+  const lies = Array.from({ length: open }, (_, i): Spot => ({ x: stock.x + (i + 1) * (small + gap * 0.7), y: cy, w: small, turn: 0, up: true }))
+  const pile: Spot = { x: open > 0 ? stock.x + open * (small + gap * 0.7) + small / 2 + gap * 1.6 + cw / 2 : cx, y: cy, w: cw, turn: 0, up: true }
   const size = Math.min(104, (table.w - 32) / 4, midH - 4)
   // Five cards' room at the least, so what is left does not swell as the hand empties.
-  const spec = { ratio: RATIO, most: Math.max(124, Math.min(152, H * 0.18)), least: 46, touch: 46, lift: 0.11 }
+  const spec = { ratio: RATIO, most: Math.max(124, Math.min(152, H * 0.18)), least: 46, touch: 46, lift: 0.11, corner: CORNER }
   const five = layHand(5, handRoom, spec)
   const names = [0, 1, 2, 3].map((i): Box => ({ x: cx + (i - 2) * (size + 8) + 4, y: cy - size / 2, w: size, h: size }))
   return {
@@ -61,7 +70,8 @@ export function layout({ w, h, inset }: Room, owls: number, cards: number): Layo
     owls: seats,
     stock,
     pile,
-    sign: { x: cx + cw / 2 + gap * 0.8 + signR, y: cy, r: signR },
+    open: lies,
+    sign: { x: pile.x + cw / 2 + gap * 0.8 + signR, y: cy, r: signR },
     handRoom,
     hand: cards === 5 ? five : layHand(cards, handRoom, cards < 5 ? { ...spec, most: five.w } : spec),
     names,

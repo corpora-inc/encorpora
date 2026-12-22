@@ -5,9 +5,10 @@
 import { ease, Particles, Spring } from "../../../../parts/fx/index.ts"
 import { Rng } from "../../../../parts/rng/index.ts"
 import { type Box, CardTable, inside, type Spot, touched } from "../card-table/index.ts"
-import { advice } from "../core/mind.ts"
+import { type Advice, advice, bestSuit } from "../core/mind.ts"
+import { OWLS } from "../core/places.ts"
 import type { Playing } from "./seam.ts"
-import { DECK, fits, type Happened, isOwl, moves, OWL, playable, type Power, powerOf, POWERS, type State, SUITS, topOf } from "../core/rules.ts"
+import { DECK, type Happened, isOwl, matesOf, type Move, moves, OPEN, OWL, playable, type Power, powerOf, POWERS, type State, SUITS, topOf, type Way } from "../core/rules.ts"
 import { sorted } from "../deck/index.ts"
 import { CREAM, CardPrinter, dot, drawBack, drawFace, drawPower, drawSuit, type G, INK, SERIF, slab, SUIT_INK } from "./cards.ts"
 import { type Layout, layout, type Room, spotBox } from "./layout.ts"
@@ -17,16 +18,18 @@ import type { Sound } from "./sound.ts"
 import { type Moment, Voice } from "./words.ts"
 
 /** What the child's hand asked for. */
-export type Asked = { readonly card: number; readonly named: number | null } | "take"
+export type Asked = { readonly card: number; readonly named: number | null } | { readonly take: Move }
 export type Looks = { readonly back: string; readonly lamp: string }
 
-type Seat = { readonly owl: number; readonly hop: Spring; readonly wing: Spring; blink: number; nap: number; look: [number, number]; said: { text: string; t: number } | null }
-type Sign = { readonly power: Power; readonly x: number; readonly y: number; t: number }
+type Seat = { readonly owl: number; readonly hop: Spring; readonly wing: Spring; blink: number; nap: number; look: [number, number]; said: { text: string; t: number } | null; readonly tempo: number }
+type Sign = { readonly power: Power | "rest"; readonly x: number; readonly y: number; t: number }
 
-/** The words beside a card that is new: the picture says the same. */
-export const POWER_SAYS: Readonly<Record<Power, string>> = { nap: "The next one naps", gift: "Two for the next one", wind: "Round the other way", echo: "Go again", flock: "Its suit flies too" }
+/** The words beside what is new: the picture says the same. */
+export const SAYS: Readonly<Record<Power | Way, string>> = { open: "Take one you like", pairs: "Same numbers go together", nap: "The next one naps", gift: "Two for the next one", wind: "Round the other way", echo: "Go again", flock: "Its suit flies too" }
 /** A tap that follows a move this soon was the second half of a double tap. */
 const AFTER_MOVE = 0.42
+/** Seconds a card tapped in somebody else's turn is remembered. */
+const EARLY = 1.5
 
 export class Table {
   calm = false
@@ -38,11 +41,11 @@ export class Table {
   /** The eight whose suit is being named. */
   picking: number | null = null
   /** A card that does something, being shown before the first move with it. */
-  intro: Power | null = null
+  intro: Power | Way | null = null
   /** The hand that shows a child who has never played. */
   teach = false
-  /** Where the keys are: a card of the hand by its place, or the stock. */
-  focus: number | "stock" = 0
+  /** Where the keys are: a card of the hand by its place, or what can be taken, as its move is written. */
+  focus: number | Move = 0
   private playing: Playing | null = null
   private room: Room = { w: 390, h: 844, inset: { top: 0, right: 0, bottom: 0, left: 0 } }
   private seats: Seat[] = []
@@ -68,6 +71,8 @@ export class Table {
   private stockHop = new Spring(0, 260, 0.4)
   private pressed: { card: number; x: number; y: number } | null = null
   private grace: { card: number; t: number } | null = null
+  /** What of the hand can be laid now, worked out once a move. */
+  private can = new Set<number>()
 
   constructor(sound: Sound, ask: (asked: Asked) => void) {
     this.sound = sound
@@ -113,7 +118,7 @@ export class Table {
     this.spin = this.spinTo = playing.round.state.way === 1 ? 0 : Math.PI
     this.bits.clear()
     this.cards.clear()
-    this.seats = playing.sitting.owls.map((owl) => ({ owl, hop: new Spring(0, 240, 0.35), wing: new Spring(0, 130, 0.6), blink: 1 + Math.random() * 3, nap: 0, look: [0, 0.4], said: null }))
+    this.seats = playing.sitting.owls.map((owl) => ({ owl, hop: new Spring(0, 240, 0.35), wing: new Spring(0, 130, 0.6), blink: 1 + Math.random() * 3, nap: 0, look: [0, 0.4], said: null, tempo: OWLS[owl]?.mind.tempo ?? 1 }))
     this.place()
     this.refocus()
     if (dealt) {
@@ -150,14 +155,14 @@ export class Table {
   shows(card: number): boolean {
     return this.cards.has(card)
   }
-  introduce(power: Power): void {
+  introduce(power: Power | Way): void {
     this.intro = power
     this.introT = 0
     this.sound.hint()
   }
 
-  /** What the last move did, shown and heard. */
-  show(happened: readonly Happened[]): void {
+  /** What the last move did, shown and heard. `missed`: the owl that took one had one that fitted. */
+  show(happened: readonly Happened[], missed = false): void {
     const s = this.state
     if (!s) return
     this.idle = this.hint = 0
@@ -176,9 +181,11 @@ export class Table {
       if (e.what === "lay") {
         this.sound.lay(DECK.rankOf(e.card), seat === 0, pan(seat))
         if (seat === 0) this.quiet = AFTER_MOVE
-        for (const card of [...e.flock, e.card]) if (seat > 0) this.cards.put(card, { ...this.at.pile, w: this.at.pile.w * 0.999 }, { from: this.seatSpot(seat), z: 150 })
+        const together = [...e.mates, ...e.flock, e.card]
+        if (seat > 0) for (const [i, card] of together.entries()) this.cards.put(card, { ...this.at.pile, w: this.at.pile.w * 0.999 }, { from: this.seatSpot(seat), wait: i * 0.13, z: 150 })
+        if (e.mates.length > 0) this.puff("mote", this.at.pile.x, this.at.pile.y, 6 * e.mates.length)
         if (owl) {
-          owl.hop.kick(3.4)
+          owl.hop.kick(3.4 / owl.tempo)
           owl.wing.value = 0.5
         }
         if (isOwl(e.card)) {
@@ -187,6 +194,8 @@ export class Table {
           this.puff("mote", this.at.pile.x, this.at.pile.y, 14)
           if (owl) this.say(seat, "eight")
         }
+        // Now and then it says what it is known for, as it does it.
+        if (owl && Math.random() < 0.3) owl.said = { text: this.voice.manner(owl.owl), t: 0 }
         if (e.flock.length > 0) {
           this.sound.power("flock")
           this.sign("flock", this.at.pile.x, this.at.pile.y)
@@ -209,7 +218,8 @@ export class Table {
           e.cards.forEach((card, i) => {
             this.cards.put(card, this.seatSpot(seat), { from: this.at.stock, leave: true, wait: i * 0.12, z: 400 })
           })
-          if (!e.gift) this.say(seat, "take")
+          if (!e.gift) this.say(seat, missed ? "missed" : "take")
+          if (owl && missed) owl.wing.value = 0.7
           else if (e.cards.length === 2) this.say(seat, "gift")
         } else this.quiet = 0.2
       } else if (e.what === "nap") {
@@ -219,6 +229,9 @@ export class Table {
           owl.nap = 1.8
           this.say(seat, "nap")
         }
+      } else if (e.what === "rest") {
+        this.sound.no()
+        this.sign("rest", x, y)
       } else if (e.what === "echo") {
         this.sound.power("echo")
         this.sign("echo", x, y)
@@ -229,7 +242,7 @@ export class Table {
   }
   /** The keys start each turn on something that can be done. */
   private refocus(): void {
-    this.focus = this.playableAt()[0] ?? (this.mine ? "stock" : 0)
+    this.focus = this.playableAt()[0] ?? this.takes().sort().find((m) => m !== "take") ?? (this.mine ? "take" : 0)
   }
   /** Somebody is out. */
   finish(winner: number | "draw"): void {
@@ -255,7 +268,7 @@ export class Table {
     const owl = this.seats[seat - 1]
     if (owl) owl.said = { text: this.voice.say(moment), t: 0 }
   }
-  private sign(power: Power, x: number, y: number): void {
+  private sign(power: Sign["power"], x: number, y: number): void {
     this.signs.push({ power, x, y, t: 0 })
   }
   private puff(kind: "mote" | "plume", x: number, y: number, n: number): void {
@@ -288,7 +301,8 @@ export class Table {
   private place(): void {
     const s = this.state
     this.hand = sorted(s?.hands[0] ?? [])
-    this.at = layout(this.room, Math.max(1, this.seats.length), this.hand.length)
+    this.can = new Set(s && this.mine ? playable(s, 0) : [])
+    this.at = layout(this.room, Math.max(1, this.seats.length), this.hand.length, s?.table.ways.includes("open") ? OPEN : 0)
   }
   /** Every card to where the rules have it. */
   private sync(dealing = false): void {
@@ -311,7 +325,10 @@ export class Table {
     pile.forEach((card, i) => {
       this.cards.put(card, lies(card, i === pile.length - 1), { from: this.at.stock, z: i === pile.length - 1 ? 150 : 100 + i })
     })
-    const mine = new Set([...this.hand, ...pile])
+    s.open.forEach((card, i) => {
+      this.cards.put(card, this.at.open[i] as Spot, { from: this.at.stock, wait: dealing ? 0.3 + i * 0.12 : 0.1, z: 90 + i })
+    })
+    const mine = new Set([...this.hand, ...pile, ...s.open])
     const played = new Set(s.pile)
     for (const card of DECK.all) {
       if (mine.has(card) || !this.cards.has(card)) continue
@@ -332,15 +349,20 @@ export class Table {
   }
   /** Places in the hand of what can be laid now. */
   private playableAt(): number[] {
-    const s = this.state
-    if (!s || !this.mine) return []
-    const can = new Set(playable(s, 0))
-    return this.hand.flatMap((c, i) => (can.has(c) ? [i] : []))
+    return this.hand.flatMap((c, i) => (this.can.has(c) ? [i] : []))
   }
-  /** Nothing fits: the stock is the one thing to touch. */
+  /** Nothing fits: what lies beside the pile is what to touch. */
   get mustTake(): boolean {
+    return this.takes().length > 0
+  }
+  /** What the child may take now, as moves: only when nothing in the hand goes. */
+  private takes(): Move[] {
     const s = this.state
-    return s !== null && this.mine && this.playableAt().length === 0 && moves(s).includes("take")
+    return s && this.mine && this.can.size === 0 ? moves(s).filter((m) => m.startsWith("take")) : []
+  }
+  private advice(): Advice | null {
+    const s = this.state
+    return s && this.mine ? advice(s, moves(s).includes("take")) : null
   }
 
   /** The child wants help: the best card stands up and shines, or the stock does. */
@@ -348,17 +370,31 @@ export class Table {
     if (!this.mine) return
     this.sound.hint()
     this.hint = 2.6
-    const s = this.state
-    const best = s ? advice(s) : null
-    if (best) this.cards.hop(best.card, 330)
-    else this.stockHop.kick(-140)
+    const best = this.advice()
+    if (best && "card" in best) this.cards.hop(best.card, 330)
+    else if (best) this.nudge(best.take, 1.6)
+  }
+
+  /** A hop from something that can be taken. */
+  private nudge(m: Move, by = 1): void {
+    const card = m === "take" ? undefined : this.state?.open[Number(m.slice(4))]
+    if (card === undefined) this.stockHop.kick(-90 * by)
+    else this.cards.hop(card, 190 * by)
+  }
+  private nudgeAll(): void {
+    for (const i of this.playableAt()) this.cards.hop(this.hand[i] as number, 150)
+    for (const m of this.takes()) this.nudge(m)
+  }
+  /** It has been looked at: on with the round. */
+  dismiss(): void {
+    if (this.introT > 0.45) this.intro = null
   }
 
   // ─── The hand ──────────────────────────────────────────────────────────────
 
   press(x: number, y: number): void {
     if (this.intro !== null) {
-      if (this.introT > 0.45) this.intro = null
+      this.dismiss()
       return
     }
     if (!this.state || this.quiet > 0) return
@@ -377,11 +413,15 @@ export class Table {
       this.pressed = { card, x, y }
       this.cards.lift(card, x, y)
       this.sound.lift()
+      // What would go with it answers too.
+      const s = this.state
+      if (this.can.has(card)) for (const c of matesOf(s.table, this.hand, card)) this.cards.hop(c, 130)
       return
     }
-    const s = spotBox(this.at.stock)
-    if (inside(s, x, y, 12)) {
-      this.takeOne()
+    // The nearest of them: they stand close on a phone.
+    const near = this.takeable().filter((t) => inside(t.box, x, y, 10)).sort((a, b) => Math.abs(a.box.x + a.box.w / 2 - x) - Math.abs(b.box.x + b.box.w / 2 - x))[0]
+    if (near) {
+      this.takeOne(near.move)
       return
     }
     this.at.owls.forEach((o, k) => {
@@ -415,15 +455,14 @@ export class Table {
     if (!s) return
     if (!this.mine) {
       // A moment early is not a mistake: it is laid when the turn comes.
-      this.grace = { card, t: 0.5 }
+      this.grace = { card, t: EARLY }
       this.cards.hop(card, 160)
       return
     }
-    if (!fits(card, topOf(s), s.suit)) {
+    if (!this.can.has(card)) {
       this.cards.shake(card, 5)
       this.sound.no()
-      for (const i of this.playableAt()) this.cards.hop(this.hand[i] as number, 150)
-      if (this.mustTake) this.stockHop.kick(-90)
+      this.nudgeAll()
       return
     }
     if (!isOwl(card)) this.ask({ card, named: null })
@@ -433,7 +472,7 @@ export class Table {
       this.picking = card
       this.pickT = 0
       this.focus = 0
-      this.sound.power("nap")
+      this.sound.hint()
       this.sync()
     }
   }
@@ -449,17 +488,21 @@ export class Table {
     this.focus = Math.max(0, card === null ? 0 : this.hand.indexOf(card))
     this.sync()
   }
-  takeOne(): void {
-    if (this.mustTake) this.ask("take")
+  /** What stands to be taken, and where. */
+  private takeable(): { readonly move: Move; readonly box: Box }[] {
+    return [{ move: "take", box: spotBox(this.at.stock) }, ...(this.state?.open ?? []).map((_, i) => ({ move: `take${i}`, box: spotBox(this.at.open[i] as Spot) }))]
+  }
+  takeOne(move: Move = "take"): void {
+    if (this.takes().includes(move)) this.ask({ take: move })
     else {
-      this.stockHop.kick(-40)
+      this.nudge(move, 0.5)
       this.sound.no()
-      for (const i of this.playableAt()) this.cards.hop(this.hand[i] as number, 170)
+      this.nudgeAll()
     }
   }
   key(what: "left" | "right" | "up" | "down" | "go"): void {
     if (this.intro !== null) {
-      if (this.introT > 0.45) this.intro = null
+      this.dismiss()
       return
     }
     if (this.picking !== null) {
@@ -474,21 +517,27 @@ export class Table {
     }
     if (what === "go") {
       if (this.quiet > 0) return
-      if (this.focus === "stock") this.takeOne()
+      if (typeof this.focus === "string") this.takeOne(this.focus)
       else if (this.hand[this.focus] !== undefined) this.want(this.hand[this.focus] as number)
       return
     }
     this.sound.step()
     const n = this.hand.length
-    if (what === "up") this.focus = "stock"
-    else if (what === "down") this.focus = this.focus === "stock" ? (this.playableAt()[0] ?? 0) : this.focus
-    else this.focus = this.focus === "stock" ? (what === "right" ? 0 : n - 1) : (this.focus + (what === "left" ? n - 1 : 1)) % n
+    const by = what === "left" ? -1 : 1
+    if (typeof this.focus === "string") {
+      if (what === "down") this.focus = this.playableAt()[0] ?? 0
+      else if (what !== "up") {
+        const row = this.takeable().map((t) => t.move)
+        this.focus = row[(row.indexOf(this.focus) + by + row.length) % row.length] as Move
+      }
+    } else if (what === "up") this.focus = this.takeable().at(-1)?.move ?? "take"
+    else if (what !== "down") this.focus = (this.focus + by + n) % n
   }
 
   /** For the layout walk: what can be touched, as it is drawn. */
   touch(): { name: string; x: number; y: number; w: number; h: number }[] {
     if (this.picking !== null) return this.at.names.map((b) => ({ name: "a suit", ...b }))
-    return [...this.at.hand.boxes.slice(0, this.hand.length).map((b) => ({ name: "a card", ...b })), { name: "the stock", ...spotBox(this.at.stock) }]
+    return [...this.at.hand.boxes.slice(0, this.hand.length).map((b) => ({ name: "a card", ...b })), ...this.takeable().map((t) => ({ name: t.move === "take" ? "the stock" : "an open card", ...t.box }))]
   }
 
   // ─── Every frame ───────────────────────────────────────────────────────────
@@ -496,7 +545,6 @@ export class Table {
   update(dt: number): void {
     this.t += dt
     this.introT += dt
-    if (this.introT > 2.6) this.intro = null
     this.pickT += dt
     this.quiet = Math.max(0, this.quiet - dt)
     this.hint = Math.max(0, this.hint - dt)
@@ -511,13 +559,14 @@ export class Table {
     for (const s of this.signs) s.t += dt
     this.signs = this.signs.filter((s) => s.t < 1.3)
     if (this.grace) {
-      this.grace.t -= dt
-      if (this.mine && !this.cards.moving && this.hand.includes(this.grace.card)) {
+      // It ages while the others play, and not while the card that ends their turn is on its way.
+      if (!this.mine) this.grace.t -= dt
+      if (this.grace.t <= 0) this.grace = null
+      else if (this.mine && !this.cards.moving && this.intro === null) {
         const { card } = this.grace
         this.grace = null
-        const s = this.state
-        if (s && fits(card, topOf(s), s.suit)) this.want(card)
-      } else if (this.grace.t <= 0) this.grace = null
+        if (this.can.has(card)) this.want(card)
+      }
     }
     const s = this.state
     if (s && this.mine && this.picking === null && this.intro === null && !this.pressed) {
@@ -525,11 +574,7 @@ export class Table {
       // A child who waits is shown what can be done, a little at a time.
       if (this.idle > 6) {
         this.idle = 2.5
-        const can = this.playableAt()
-        can.forEach((i) => {
-          this.cards.hop(this.hand[i] as number, 120)
-        })
-        if (can.length === 0) this.stockHop.kick(-80)
+        this.nudgeAll()
       }
     }
     this.seats.forEach((seat, i) => {
@@ -561,7 +606,8 @@ export class Table {
     if (!s) return
     const top = topOf(s) === card
     const i = this.hand.indexOf(card)
-    const can = i >= 0 && this.mine && fits(card, topOf(s), s.suit)
+    const can = i >= 0 && this.can.has(card)
+    const lies = i < 0 ? s.open.indexOf(card) : -1
     if (held) {
       g.save()
       g.globalAlpha = 0.28
@@ -581,18 +627,37 @@ export class Table {
     const named = top && isOwl(card) && s.pile.length > 1 ? s.suit : null
     if (waking) drawFace(g, card, w, { power, named, awake: ease.out(this.awake) })
     else this.printer.print(g, `${card} ${power ?? ""} ${named ?? ""}`, w, this.scale, (c, size) => drawFace(c, card, size, { power, named, awake: isOwl(card) && i >= 0 && !can ? 0 : 1 }))
+    const best = this.hint > 0 ? this.advice() : null
+    if (lies >= 0) {
+      const move = `take${lies}`
+      const may = this.takes().includes(move)
+      const chosen = best !== null && "take" in best && best.take === move
+      if (!may) {
+        slab(g, -w / 2, -w * 0.7, w, w * 1.4, w * 0.12)
+        g.fillStyle = "rgba(24,26,54,0.26)"
+        g.fill()
+      } else {
+        slab(g, -w / 2 - 2, -w * 0.7 - 2, w + 4, w * 1.4 + 4, w * 0.13)
+        g.lineWidth = chosen ? 6 : 3.5
+        g.strokeStyle = chosen ? "#ffffff" : "#ffd046"
+        g.stroke()
+      }
+      if (this.keys && this.picking === null && this.focus === move) this.ring(g, { x: -w / 2, y: -w * 0.7, w, h: w * 1.4 })
+      return
+    }
     if (i < 0) return
-    const best = this.hint > 0 && s ? advice(s)?.card === card : false
+    const chosen = best !== null && "card" in best && best.card === card
+    const goes = this.pressed !== null && this.can.has(this.pressed.card) && matesOf(s.table, this.hand, this.pressed.card).includes(card)
     if (this.mine && !can && !held) {
       // It cannot go now: in the shade as well as lower down.
       slab(g, -w / 2, -w * 0.7, w, w * 1.4, w * 0.12)
       g.fillStyle = "rgba(24,26,54,0.42)"
       g.fill()
     }
-    if (can || best) {
+    if (can || chosen) {
       slab(g, -w / 2 - 2, -w * 0.7 - 2, w + 4, w * 1.4 + 4, w * 0.13)
-      g.lineWidth = best ? 6 : 3.5
-      g.strokeStyle = best ? "#ffffff" : "#ffd046"
+      g.lineWidth = chosen || goes ? 6 : 3.5
+      g.strokeStyle = chosen || goes ? "#ffffff" : "#ffd046"
       g.stroke()
     }
     if (this.keys && this.picking === null && this.focus === i) this.ring(g, { x: -w / 2, y: -w * 0.7, w, h: w * 1.4 })
@@ -691,11 +756,11 @@ export class Table {
       g.fillRect(0, b.y - 6, w, h - b.y + 6)
     }
     this.cards.draw(g)
-    if (this.picking !== null) this.drawNames(g, s)
+    if (this.picking !== null) this.drawNames(g)
     this.bits.draw(g)
     this.drawSaying(g)
     for (const sign of this.signs) this.drawSign(g, sign)
-    if (this.mine && (this.teach || this.hint > 0) && !this.busy) this.drawPointer(g, s, now)
+    if (this.mine && (this.teach || this.hint > 0) && !this.busy) this.drawPointer(g, now)
     if (this.intro !== null) this.drawIntro(g, this.intro)
   }
 
@@ -716,7 +781,7 @@ export class Table {
         g.fillRect(-r * 1.7, -r * 1.7, r * 3.4, r * 3.4)
       }
       const open = seat.nap > 0 ? 0 : seat.blink < 0 ? 0 : 1
-      drawOwl(g, seat.owl, r, { look: seat.look, open, hop: Math.max(-0.1, seat.hop.value), wing: seat.wing.value, tilt: turn ? Math.sin(now * 2.2) * 0.8 : 0, breath: Math.sin(now * 2 + i * 2) })
+      drawOwl(g, seat.owl, r, { look: seat.look, open, hop: Math.max(-0.1, seat.hop.value), wing: seat.wing.value, tilt: turn ? Math.sin((now * 2.4) / seat.tempo) * 0.8 : 0, breath: Math.sin(now * 2 + i * 2) })
       // Its cards, held low: as many as it has, and the number of them.
       const show = Math.min(n, 7)
       const cw = r * 0.44
@@ -752,26 +817,17 @@ export class Table {
       g.translate(pile.x, pile.y)
       g.scale(1.75, 1)
       g.rotate(now * 0.12 * s.way)
-      g.strokeStyle = "rgba(255,240,200,0.42)"
-      g.fillStyle = "rgba(255,240,200,0.42)"
-      g.lineWidth = 3
-      const flip = Math.cos(this.spin) >= 0 ? 1 : -1
-      const r = pile.w * 0.86
-      for (let i = 0; i < 3; i++) {
+      // Feathers on the air, all blown one way.
+      const flip = Math.cos(this.spin)
+      const r = pile.w * 0.92
+      for (let i = 0; i < 7; i++) {
         g.save()
-        g.rotate((i * Math.PI * 2) / 3)
-        g.beginPath()
-        g.arc(0, 0, r, 0.2, 1.4)
-        g.stroke()
-        const a = flip > 0 ? 1.4 : 0.2
-        g.translate(Math.cos(a) * r, Math.sin(a) * r)
-        g.rotate(a + (flip > 0 ? Math.PI / 2 : -Math.PI / 2))
-        g.beginPath()
-        g.moveTo(10, 0)
-        g.lineTo(-4, -7)
-        g.lineTo(-4, 7)
-        g.closePath()
-        g.fill()
+        g.rotate((i * Math.PI * 2) / 7)
+        g.translate(r, 0)
+        g.scale(1 / 1.75, 1)
+        // A feather lies up and to the right: turned to fly along the ring, quill last.
+        g.rotate((flip >= 0 ? Math.PI : 0) - 0.62)
+        drawSuit(g, 2, 9 * Math.max(0.2, Math.abs(flip)), "rgba(255,240,200,0.62)", "rgba(60,50,60,0.5)")
         g.restore()
       }
       g.restore()
@@ -800,7 +856,7 @@ export class Table {
       g.strokeStyle = this.hint > 0 ? "#ffffff" : "#ffd046"
       g.stroke()
     }
-    if (this.keys && this.focus === "stock" && this.picking === null) this.ring(g, b)
+    if (this.keys && this.focus === "take" && this.picking === null) this.ring(g, b)
     g.restore()
     // The suit to match, always in one place: an owl may have changed it.
     g.save()
@@ -816,13 +872,14 @@ export class Table {
   }
 
   /** Four suits to choose from, each with a mark for every card of it in the hand. */
-  private drawNames(g: G, s: State): void {
+  private drawNames(g: G): void {
     const t = this.calm ? 1 : Math.min(1, this.pickT * 5)
     const { table } = this.at
     slab(g, table.x + 2, table.y, table.w - 4, table.h, 22)
     g.fillStyle = `rgba(20,20,44,${0.72 * t})`
     g.fill()
-    const best = this.hint > 0 || this.teach ? advice(s)?.named : null
+    const kept = this.hand.filter((c) => c !== this.picking)
+    const best = this.hint > 0 || this.teach ? bestSuit(kept, -1) : null
     this.at.names.forEach((b, i) => {
       const k = this.calm ? 1 : ease.over(Math.max(0, Math.min(1, this.pickT * 5 - i * 0.2)))
       g.save()
@@ -877,20 +934,33 @@ export class Table {
     g.strokeStyle = INK
     g.lineWidth = 3
     g.stroke()
-    drawPower(g, power, r * 1.3)
+    if (power === "rest") {
+      // An open wing, and nothing done.
+      g.lineWidth = 4
+      g.lineCap = "round"
+      g.beginPath()
+      for (const x of [-0.45, 0, 0.45]) {
+        g.moveTo(x * r - 1, 0)
+        g.lineTo(x * r + 1, 0)
+      }
+      g.stroke()
+    } else drawPower(g, power, r * 1.3)
     g.restore()
   }
   /** A wing tip, tapping what to touch. */
-  private drawPointer(g: G, s: State, now: number): void {
-    const best = advice(s)
+  private drawPointer(g: G, now: number): void {
+    const best = this.advice()
     let to: { x: number; y: number } | null = null
     if (this.picking !== null) {
-      const b = this.at.names[best?.named ?? 0]
+      const b = this.at.names[bestSuit(this.hand.filter((c) => c !== this.picking), -1)]
       if (b) to = { x: b.x + b.w * 0.6, y: b.y + b.h * 0.72 }
-    } else if (best) {
+    } else if (best && "card" in best) {
       const c = this.cards.where(best.card)
       if (c) to = { x: c.x - this.at.hand.w * 0.2, y: c.y + this.at.hand.w * 0.2 }
-    } else if (this.mustTake) to = { x: this.at.stock.x + this.at.stock.w * 0.15, y: this.at.stock.y + this.at.stock.w * 0.3 }
+    } else if (best) {
+      const b = this.takeable().find((t) => t.move === best.take)?.box
+      if (b) to = { x: b.x + b.w * 0.6, y: b.y + b.h * 0.65 }
+    }
     if (!to) return
     const tap = this.calm ? 0 : Math.abs(Math.sin(now * 3.2)) * 12
     g.save()
@@ -917,59 +987,110 @@ export class Table {
     g.restore()
   }
 
-  /** A card that does something, met: the card, and what comes of it. */
-  private drawIntro(g: G, power: Power): void {
+  /** Something new, met: what it looks like, and what comes of it, over and over until it is touched. */
+  private drawIntro(g: G, what: Power | Way): void {
     const { w, h } = this.room
-    const t = this.calm ? 1.2 : this.introT
-    g.fillStyle = `rgba(16,16,40,${0.8 * Math.min(1, t * 4)})`
+    const once = Math.min(1, this.introT * 4)
+    const t = this.calm ? 1.6 : this.introT % 3
+    g.fillStyle = `rgba(16,16,40,${0.84 * once})`
     g.fillRect(0, 0, w, h)
     const u = Math.min(w * 0.26, h * 0.3, 150)
-    const card = DECK.card(1, POWERS[power])
-    g.save()
-    g.translate(w / 2 - u * 0.8, h * 0.46)
-    const k = this.calm ? 1 : ease.over(Math.min(1, t * 3))
-    g.scale(k, k)
-    g.rotate(-0.06)
-    drawFace(g, card, u, { power, named: null, awake: 1 })
-    g.restore()
-    g.save()
-    g.translate(w / 2 + u * 0.85, h * 0.46)
-    const then = this.calm ? 1 : Math.max(0, Math.min(1, (t - 0.6) * 2))
-    if (power === "nap") drawOwl(g, 1, u * 0.55, { ...REST, open: then > 0.5 ? 0 : 1, tilt: then * 1.4 })
-    else if (power === "gift") {
-      drawOwl(g, 2, u * 0.55, { ...REST, hop: Math.sin(then * Math.PI) * 0.2 })
-      for (const i of [0, 1]) {
-        g.save()
-        g.translate((i - 0.5) * u * 0.42 - (1 - then) * u, u * 0.5)
-        g.rotate((i - 0.5) * 0.4)
-        drawBack(g, this.looks.back, u * 0.36)
-        g.restore()
-      }
-    } else if (power === "flock") {
-      for (const i of [0, 1, 2]) {
-        g.save()
-        g.translate((i - 1) * u * 0.3 - then * u * 0.35, (i - 1) * u * 0.1 - then * u * 0.12 * i)
-        g.rotate((i - 1) * 0.2)
-        drawFace(g, DECK.card(1, 3 + i), u * 0.5, { power: null, named: null, awake: 1 })
-        g.restore()
-      }
-    } else {
-      g.rotate(power === "wind" ? -then * Math.PI : 0)
-      dot(g, power === "echo" ? Math.sin(then * Math.PI * 2) * 8 : 0, 0, u * 0.44, "#ffd46e")
-      g.lineWidth = 3
-      g.strokeStyle = INK
-      g.stroke()
-      drawPower(g, power, u * 0.6)
+    const cy = h * 0.44
+    const then = this.calm ? 1 : ease.inOut(Math.max(0, Math.min(1, (t - 0.7) * 1.4)))
+    const card = (c: number, x: number, y: number, size: number, turn: number, power: Power | null = null) => {
+      g.save()
+      g.translate(x, y)
+      g.rotate(turn)
+      drawFace(g, c, size, { power, named: null, awake: 1 })
+      g.restore()
     }
-    g.restore()
+    const x = w / 2
+    if (what === "open") {
+      // The stock and two open cards; one of them comes to the hand.
+      const k = u * 0.62
+      g.save()
+      g.translate(x - k * 1.25, cy - u * 0.45)
+      drawBack(g, this.looks.back, k)
+      g.restore()
+      card(DECK.card(0, 3), x, cy - u * 0.45, k, 0)
+      card(DECK.card(3, 6), x + k * 1.25, cy - u * 0.45 + then * u * 1.05, k, then * 0.1)
+      for (const [i, c] of [DECK.card(3, 2), DECK.card(3, 4)].entries()) card(c, x - k * 0.95 + i * k * 0.8, cy + u * 0.62, k, (i - 1) * 0.1)
+    } else if (what === "pairs") {
+      // Two fours from one hand, onto one card.
+      const k = u * 0.74
+      card(DECK.card(2, 4), x, cy - u * 0.5, k, -0.05)
+      const go = (delay: number) => (this.calm ? 0.75 : ease.inOut(Math.max(0, Math.min(1, (t - 0.6 - delay) * 1.5))))
+      card(DECK.card(1, 4), x - k * 0.72 * (1 - go(0)), cy + u * 0.68 - go(0) * u * 1.18, k, -0.08)
+      card(DECK.card(0, 4), x + k * 0.72 * (1 - go(0.25)), cy + u * 0.68 - go(0.25) * u * 1.12, k, 0.1)
+    } else {
+      const k = this.calm ? 1 : ease.over(once)
+      card(DECK.card(1, POWERS[what]), x - u * 0.8, cy, u * k, -0.06, what)
+      g.save()
+      g.translate(x + u * 0.85, cy)
+      if (what === "nap") drawOwl(g, 1, u * 0.55, { ...REST, open: then > 0.5 ? 0 : 1, tilt: then * 1.4 })
+      else if (what === "gift") {
+        drawOwl(g, 2, u * 0.55, { ...REST, hop: Math.sin(then * Math.PI) * 0.2 })
+        for (const i of [0, 1]) {
+          g.save()
+          g.translate((i - 0.5) * u * 0.42 - (1 - then) * u, u * 0.5)
+          g.rotate((i - 0.5) * 0.4)
+          drawBack(g, this.looks.back, u * 0.36)
+          g.restore()
+        }
+      } else if (what === "flock") {
+        for (const i of [0, 1, 2]) {
+          g.save()
+          g.translate((i - 1) * u * 0.3 - then * u * 0.35, (i - 1) * u * 0.1 - then * u * 0.12 * i)
+          g.rotate((i - 1) * 0.2)
+          drawFace(g, DECK.card(1, 3 + i), u * 0.5, { power: null, named: null, awake: 1 })
+          g.restore()
+        }
+      } else if (what === "wind") {
+        // Three owls, and a feather that goes round them, and back.
+        for (const i of [0, 1, 2]) {
+          const a = (i * Math.PI * 2) / 3 - Math.PI / 2
+          g.save()
+          g.translate(Math.cos(a) * u * 0.42, Math.sin(a) * u * 0.42)
+          drawOwl(g, i, u * 0.24, REST)
+          g.restore()
+        }
+        const a = -Math.PI / 2 + (then < 0.5 ? then * 2 : 2 - then * 2) * 3.6
+        g.translate(Math.cos(a) * u * 0.74, Math.sin(a) * u * 0.74)
+        g.rotate(a + (then < 0.5 ? Math.PI : 0) - 0.62)
+        drawSuit(g, 2, u * 0.13, "#8fe0d0", INK)
+      } else {
+        // The same owl lays another.
+        drawOwl(g, 7, u * 0.5, { ...REST, wing: then > 0 && then < 1 ? 0.7 : 0 })
+        drawFace(g, DECK.card(1, 6), u * 0.4, { power: null, named: null, awake: 1 })
+        g.translate(-then * u * 1.4, -then * u * 0.3)
+        drawFace(g, DECK.card(1, 3), u * 0.4, { power: null, named: null, awake: 1 })
+      }
+      g.restore()
+    }
     g.fillStyle = CREAM
     g.textAlign = "center"
     g.textBaseline = "middle"
     let px = Math.min(30, w * 0.075)
     g.font = `800 ${px}px ${SERIF}`
-    const wide = g.measureText(POWER_SAYS[power]).width
+    const wide = g.measureText(SAYS[what]).width
     if (wide > w - 24) px *= (w - 24) / wide
     g.font = `800 ${px}px ${SERIF}`
-    g.fillText(POWER_SAYS[power], w / 2, h * 0.46 + u * 0.98)
+    g.fillText(SAYS[what], w / 2, cy + u * 1.42)
+    // Go on when you like: it waits for a touch.
+    if (this.introT > 1.2) {
+      const r = 22 + (this.calm ? 0 : Math.sin(this.introT * 4) * 1.6)
+      const y = Math.min(h - 30, cy + u * 1.42 + px + 34)
+      dot(g, w / 2, y, r, "#ffd046")
+      g.strokeStyle = INK
+      g.lineWidth = 2.5
+      g.stroke()
+      g.beginPath()
+      g.moveTo(w / 2 - r * 0.3, y - r * 0.45)
+      g.lineTo(w / 2 + r * 0.5, y)
+      g.lineTo(w / 2 - r * 0.3, y + r * 0.45)
+      g.closePath()
+      g.fillStyle = INK
+      g.fill()
+    }
   }
 }

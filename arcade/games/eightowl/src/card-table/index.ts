@@ -66,6 +66,7 @@ export class CardTable {
     const s = this.sprites.get(card)
     return s ? { x: s.x.value, y: s.y.value } : null
   }
+  /** Whether the rules have sent a card anywhere it has not come to yet. What a hand does to one (a drag, a hop) holds nobody up. */
   get moving(): boolean {
     for (const s of this.sprites.values()) if (!s.landed) return true
     return false
@@ -132,7 +133,6 @@ export class CardTable {
     if (!s || !this.hand) return
     s.x.jump(x + this.hand.dx)
     s.y.jump(y + this.hand.dy - above)
-    s.landed = false
   }
   /** Let go: it glides to where it belongs. */
   drop(): void {
@@ -140,21 +140,18 @@ export class CardTable {
     this.hand = null
     if (!s) return
     for (const [spring, to] of [[s.x, s.to.x], [s.y, s.to.y]] as const) spring.goal = to
-    s.landed = false
   }
   /** A knock from below: this one, not that. */
   hop(card: number, by: number): void {
     const s = this.sprites.get(card)
     if (!s || this.calm) return
     s.y.kick(-by)
-    s.landed = false
   }
   /** No: a shake of the head. */
   shake(card: number, by: number): void {
     const s = this.sprites.get(card)
     if (!s || this.calm) return
     s.turn.kick(by)
-    s.landed = false
   }
 
   // ─── Every frame ───────────────────────────────────────────────────────────
@@ -214,6 +211,8 @@ export type HandSpec = {
   readonly touch: number
   /** How far a card that can be played stands up, as a share of its height. */
   readonly lift: number
+  /** What must show of every card, from its top left, as shares of its width: where a game puts what says which card it is. */
+  readonly corner: { readonly w: number; readonly h: number }
 }
 export type HandLayout = { readonly w: number; readonly lift: number; /** Where each lies when it is down. */ readonly spots: readonly Spot[]; /** What of each can be touched, whether it is up or down. */ readonly boxes: readonly Box[] }
 
@@ -223,10 +222,10 @@ export function layHand(n: number, room: Box, spec: HandSpec): HandLayout {
   const plan = (w: number) => {
     const h = w * spec.ratio
     const lift = Math.max(8, h * spec.lift)
-    const stepLeast = Math.max(spec.touch, w * 0.55)
+    const stepLeast = Math.max(spec.touch, w * spec.corner.w)
     const cols = Math.max(1, Math.min(n, Math.floor((room.w - w) / stepLeast) + 1))
     const rows = Math.ceil(n / cols)
-    const down = Math.max(spec.touch + lift, h * 0.46)
+    const down = Math.max(spec.touch, w * spec.corner.h) + lift
     return { w, h, lift, rows, down, tall: h + lift + (rows - 1) * down }
   }
   // Six to a row while that leaves a card worth looking at; then as many rows as make it bigger.

@@ -8,23 +8,25 @@ import { Governor, runLoop, Waits } from "../../../../parts/loop/index.ts"
 import { Rng } from "../../../../parts/rng/index.ts"
 import { take, wireHost } from "../../../../parts/seam/index.ts"
 import { cardActions, cardTitle, clockText, closeButton, endRows, fill, fitWordmark, h, homeFoot, icon, level, lookCard, menuSheet, momentCard, pager, playButton, points, progressBar, resultCard, Shell, syncOffer, tabs, tile, titleRooms, topbar, wordmark } from "../../../../parts/shell/index.ts"
+import { type Habit, missed } from "../core/mind.ts"
 import { homeSitting, OWLS, PLACES, tableOf } from "../core/places.ts"
 import { childMove, roundFrom, wonBy } from "../core/round.ts"
-import { DECK, HAND_MOST, lay, type Move, moves, play, type Power, POWER_LIST, POWERS, start, winner } from "../core/rules.ts"
+import { DECK, HAND_MOST, lay, type Move, moves, play, type Power, POWER_LIST, POWERS, start, type Way, WAYS, winner } from "../core/rules.ts"
 import { keepsOf, nextPlace, placesOpen, wayOn } from "../save.ts"
 import { WARDROBE } from "../wardrobe.ts"
-import { drawBack, drawFace, drawPower, INK } from "./cards.ts"
+import { CREAM, dot, drawBack, drawFace, drawPower, drawSuit, INK } from "./cards.ts"
 import { drawOwl, REST } from "./owls.ts"
 import { drawKeep, drawLight, drawMark, drawPlace, type Mark } from "./scenes.ts"
 import { type BoxAnswer, type Playing, type Result, Seam } from "./seam.ts"
 import { Sound } from "./sound.ts"
-import { type Asked, POWER_SAYS, Table } from "./table.ts"
+import { SAYS, Table } from "./table.ts"
 import { Voice } from "./words.ts"
 
 type Screen = "home" | "places" | "keeps" | "looks" | "play" | "result" | "moment" | "end"
 /** Bits of `save.seen`: the first lesson; then one for each card that does something. */
 const TAUGHT = 1
-const met = (p: Power): number => 2 << POWER_LIST.indexOf(p)
+const NEW: readonly (Power | Way)[] = [...POWER_LIST, ...WAYS]
+const met = (p: Power | Way): number => 2 << NEW.indexOf(p)
 const OWLS_A_PAGE = 4
 
 export function startGame(arcade: Arcade, root: HTMLElement): void {
@@ -50,24 +52,26 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   // ─── A round ───────────────────────────────────────────────────────────────
 
   let playing: Playing | null = null
-  const table = new Table(sound, (asked) => asked === "take" ? make("take") : make(moveOf(asked)))
-  const moveOf = ({ card, named }: Exclude<Asked, "take">): Move => lay(card, named)
-  /** Cards that do something and have not been met: shown one after another before the first move. */
-  let toMeet: Power[] = []
+  const table = new Table(sound, (asked) => make("take" in asked ? asked.take : lay(asked.card, asked.named)))
+  /** Cards that do something and ways to play that have not been met: shown one after another before the first move. */
+  let toMeet: (Power | Way)[] = []
+  /** Seconds before the owl whose turn it is begins to think: each at its own pace. */
+  let slow = 0
 
   function make(m: Move): void {
     if (!playing?.round.play(m)) return
-    if (m !== "take" && !seam.seen(TAUGHT) && playing.round.moves.length >= 4) {
+    if (!m.startsWith("take") && !seam.seen(TAUGHT) && playing.round.moves.length >= 4) {
       table.teach = false
       seam.see(TAUGHT)
     }
     moved()
   }
   /** Somebody moved: it is shown, kept, and looked at. */
-  function moved(): void {
+  function moved(oops = false): void {
     if (!playing) return
     const { round } = playing
-    table.show(round.state.happened)
+    table.show(round.state.happened, oops)
+    slow = tempoOf(playing)
     const least = Math.min(...round.state.hands.map((x) => x.length))
     sound.feel(round.state.hands.length, least)
     if (round.over !== null) {
@@ -76,8 +80,10 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     }
     sound.to(least === 1 ? "close" : "play")
     seam.keep(playing)
-    // A wing that is full, with nothing that fits: the turn goes by.
-    if (round.mine && moves(round.state)[0] === "rest") waits.after(0.9, () => make("rest"), "rest")
+  }
+  const tempoOf = ({ sitting, round }: Playing): number => {
+    const owl = OWLS[sitting.owls[round.state.seat - 1] ?? -1]
+    return owl ? Math.max(0, owl.mind.tempo * 0.9 - 0.5) : 0
   }
 
   const sit = (next: () => Playing & { readonly resumed?: boolean }) => seam.startRound(() => {
@@ -86,7 +92,8 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     const now = next()
     playing = now
     const s = now.round.state
-    toMeet = s.table.powers.filter((p) => !seam.seen(met(p)))
+    toMeet = [...s.table.ways, ...s.table.powers].filter((p) => !seam.seen(met(p)))
+    slow = tempoOf(now)
     const { back, lamp } = looks()
     table.looks = { back, lamp }
     drawHud(now)
@@ -101,15 +108,14 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   })
   const looks = () => ({ back: seam.rack.wearing("back"), lamp: seam.rack.wearing("lamp") })
   const playNext = () => sit(() => seam.goOn(seed()))
-  const playAt = (place: number) => sit(() => {
-    seam.save.going = []
-    return seam.sit(place, seed())
-  })
+  /** To a place: its half-played round goes on. */
+  const playAt = (place: number) => sit(() => seam.goTo(place, seed()))
+  const dealAgain = (place: number) => sit(() => seam.sit(place, seed()))
 
   const clock = h("span", { class: "hud-clock" })
   function drawHud(now: Playing): void {
     const powers = POWER_LIST.filter((p) => now.sitting.powers.includes(p))
-    const chips = powers.map((p) => h("span", { class: "power", label: `${POWERS[p]}: ${POWER_SAYS[p]}`, attrs: { role: "img" } }, h("b", { text: String(POWERS[p]) }), icon(20, (c, s) => {
+    const chips = powers.map((p) => h("span", { class: "power", label: `${POWERS[p]}: ${SAYS[p]}`, attrs: { role: "img" } }, h("b", { text: String(POWERS[p]) }), icon(20, (c, s) => {
       c.translate(s / 2, s / 2)
       drawPower(c, p, s, ink())
     })))
@@ -124,6 +130,21 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     if (clock.textContent !== text) clock.textContent = text
   }
 
+  const ruleArt = (p: Power | Way, size: number) => icon(size, (c, s) => {
+    c.translate(s / 2, s / 2)
+    const two = (a: number, b: number) => {
+      for (const [i, card] of [a, b].entries()) {
+        c.save()
+        c.translate((i - 0.5) * s * 0.42, 0)
+        c.rotate((i - 0.5) * 0.2)
+        drawFace(c, card, s * 0.52, { power: null, named: null, awake: 1 })
+        c.restore()
+      }
+    }
+    if (p === "open") two(DECK.card(0, 3), DECK.card(3, 6))
+    else if (p === "pairs") two(DECK.card(1, 4), DECK.card(2, 4))
+    else drawFace(c, DECK.card(1, POWERS[p]), s * 0.68, { power: p, named: null, awake: 1 })
+  })
   function openMenu(): void {
     if (!playing || playing.round.over !== null || arcade.over) return
     const { sitting } = playing
@@ -134,12 +155,9 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     shell.openSheet(
       menuSheet(
         (PLACES[sitting.place] as (typeof PLACES)[number]).name,
-        ...sitting.powers.map((p) => h("div", { class: "rule" }, icon(46, (c, s) => {
-          c.translate(s / 2, s / 2)
-          drawFace(c, DECK.card(1, POWERS[p]), s * 0.68, { power: p, named: null, awake: 1 })
-        }), h("span", { text: POWER_SAYS[p] }))),
-        shell.button("primary", { on: () => shell.closeSheet() }, h("span", { text: "Keep playing" })),
-        shell.button("secondary", { on: leave(() => playAt(sitting.place)) }, h("span", { text: "Deal again" })),
+        sitting.powers.length + sitting.ways.length > 0 ? h("div", { class: "rules" }, ...[...sitting.ways, ...sitting.powers].map((p) => h("div", { class: "rule" }, ruleArt(p, 46), h("span", { text: SAYS[p] })))) : null,
+        shell.button("primary wide-one", { on: () => shell.closeSheet() }, h("span", { text: "Keep playing" })),
+        shell.button("secondary", { on: leave(() => dealAgain(sitting.place)) }, h("span", { text: "Deal again" })),
         // The round is kept: Play goes on with it.
         shell.button("secondary", { on: leave(showHome) }, h("span", { text: "Home" })),
       ),
@@ -205,7 +223,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
             shell.button("secondary round", { label: "Home", on: showHome }, mark("home", 24)),
             result === "won" ? shell.button("secondary round", { label: "Play here again", on: () => playAt(place) }, mark("again", 24)) : null,
             // After a loss the big button is the same table again: two taps, and no walk.
-            shell.button("primary", { on: () => (result === "won" ? playNext() : playAt(place)) }, h("span", { text: result === "won" ? "Next" : "Again" })),
+            shell.button("primary", { on: () => (result === "won" ? sit(() => seam.goTo(nextPlace(seam.save), seed())) : playAt(place)) }, h("span", { text: result === "won" ? "Next" : "Again" })),
           ),
         ],
         still,
@@ -285,10 +303,28 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     const s = seam.save
     const open = placesOpen(s)
     const next = nextPlace(s)
-    const cells = PLACES.map((p, i) => level(shell, { cls: "place", open: i < open, chosen: i === next, label: i < open ? `${p.name}, ${s.won[i]} won` : `${p.name}, not open yet`, on: () => playAt(i) }, placeArt(i, 96, i < open), h("span", { class: "place-name", text: i < open ? p.name.replace(/^The /, "") : "" }), i < open ? null : h("span", { class: "place-lock" }, mark("lock", 22, "#fbf1da"))))
+    const cells = PLACES.map((p, i) => level(shell, { cls: "place", open: i < open, chosen: i === next, label: i < open ? `${p.name}, ${s.won[i]} won` : `${p.name}, not open yet`, on: () => playAt(i) }, placeArt(i, 96, i < open), s.going.some((k) => k.sitting.place === i) ? h("span", { class: "place-going", label: "A round to go on with", attrs: { role: "img" } }, mark("round", 20, INK)) : null, h("span", { class: "place-name", text: i < open ? p.name.replace(/^The /, "") : "" }), i < open ? null : h("span", { class: "place-lock" }, mark("lock", 22, "#fbf1da"))))
     shell.show("places", topbar("Places", close()), fill("", h("div", { class: "place-grid" }, ...cells)))
   }
 
+  /** What an owl is known for, once it has been beaten: a clue for next time. */
+  const habitArt = (habit: Habit) => icon(24, (c, z) => {
+    c.translate(z / 2, z / 2)
+    if (habit.is === "suit") {
+      dot(c, 0, 0, z / 2, CREAM)
+      drawSuit(c, habit.suit, z * 0.32)
+      return
+    }
+    const card = habit.is === "small" ? DECK.card(1, 1) : habit.is === "big" ? DECK.card(1, 9) : habit.is === "eager" ? DECK.card(1, 8) : null
+    if (card !== null) {
+      drawFace(c, card, z * 0.7, { power: null, named: null, awake: 1 })
+      return
+    }
+    dot(c, 0, 0, z / 2, "#ffd46e")
+    if (habit.is === "show" || habit.is === "sly") drawPower(c, habit.is === "show" ? "flock" : "nap", z * 0.75)
+    else if (habit.is === "restless" || habit.is === "steady") drawPower(c, habit.is === "steady" ? "echo" : "wind", z * 0.75)
+    else drawSuit(c, 0, z * 0.3, INK, "#ffd46e")
+  }, "habit")
   let keepPage = 0
   function showKeeps(page: number): void {
     sound.to("shelf")
@@ -299,7 +335,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       const o = keepPage * OWLS_A_PAGE + i
       const have = keepsOf(s, o)
       const known = PLACES.slice(0, placesOpen(s)).some((p) => p.owls.includes(o))
-      return h("div", { class: "keeper", label: known ? `${owl.name}: ${have} of 3` : "An owl you have not met", attrs: { role: "img" } }, h("span", { class: `who${known ? "" : " unmet"}` }, owlArt(o, 84, "who-art"), h("b", { text: known ? owl.name : "?" })), ...owl.gives.map((name, k) => h("span", { class: `gave${k < have ? "" : " blank"}` }, k < have ? icon(56, (c, z) => drawKeep(c, o, k, z), "gave-art") : h("i"), h("small", { text: k < have ? name : "" }))))
+      return h("div", { class: "keeper", label: known ? `${owl.name}: ${have} of 3` : "An owl you have not met", attrs: { role: "img" } }, h("span", { class: `who${known ? "" : " unmet"}` }, owlArt(o, 84, "who-art"), h("b", { text: known ? owl.name : "?" }), have > 0 ? habitArt(owl.mind.habit) : null), ...owl.gives.map((name, k) => h("span", { class: `gave${k < have ? "" : " blank"}` }, k < have ? icon(56, (c, z) => drawKeep(c, o, k, z), "gave-art") : h("i"), h("small", { text: k < have ? name : "" }))))
     })
     shell.show("keeps", topbar("Keepsakes", close()), pager(shell, { prev: icon(22, (c, z) => {
       c.translate(z, 0)
@@ -385,19 +421,37 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       if (playing.round.over !== null) return
       // The cards are dealt; then what is new is shown; then play.
       if (table.intro === null && toMeet.length > 0 && !table.dealing) {
-        const p = toMeet.shift() as Power
+        const p = toMeet.shift() as Power | Way
         table.introduce(p)
         seam.see(met(p))
         return
       }
-      if (table.intro !== null) return
+      if (table.intro !== null) {
+        // The game playing itself goes on by itself.
+        if (pilot) {
+          pilot.wait += dt
+          if (pilot.wait > 1) {
+            pilot.wait = 0
+            table.dismiss()
+          }
+        }
+        return
+      }
       if (playing.round.mine) {
+        // A wing that is full, with nothing that fits: the turn goes by.
+        if (!waits.has("rest") && moves(playing.round.state)[0] === "rest") waits.after(0.9, () => make("rest"), "rest")
         if (!pilot || table.busy) return
         pilot.wait += dt
         if (pilot.wait < 0.5) return
         pilot.wait = 0
         make(childMove(playing.round, "careless", pilot.rng))
-      } else if (!table.busy && playing.round.tick(dt, 4) !== null) moved()
+      } else if (!table.busy) {
+        slow -= dt
+        if (slow > 0) return
+        const before = playing.round.state
+        const m = playing.round.tick(dt, 4)
+        if (m !== null) moved(missed(before, m))
+      }
     },
     draw,
   })
@@ -495,12 +549,15 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     full: () => {
       if (!playing) return
       const sitting = homeSitting(PLACES.length - 1)
-      for (let seed = 1; seed < 400; seed++) {
+      for (let seed = 1; seed < 3000; seed++) {
         let state = start(tableOf(sitting), seed)
         const made: Move[] = []
         while (made.length < 200 && winner(state) === null && (state.seat !== 0 || (state.hands[0]?.length ?? 0) < HAND_MOST)) {
           const can = moves(state)
-          const m = can.includes("take") ? "take" : (can[0] as Move)
+          // Whatever leaves the most in the hand.
+          const seat = state.seat
+          const left = (x: Move) => play(state, x).hands[seat]?.length ?? 0
+          const m = can.includes("take") ? "take" : can.reduce((a, b) => (left(b) > left(a) ? b : a))
           made.push(m)
           state = play(state, m)
         }
