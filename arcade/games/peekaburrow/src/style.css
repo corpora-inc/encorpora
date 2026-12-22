@@ -357,6 +357,7 @@ button:disabled {
 }
 .tile-sub {
   display: inline-flex;
+  white-space: nowrap;
   align-items: center;
   gap: 3px;
   font-size: 12px;

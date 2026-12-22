@@ -267,7 +267,7 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
           tile("friends", "Friends", () => showFriends(), null, friendsOpen ? null : OPENS.friends),
           tile("today", "Today", () => startDaily(), keptGame(s, { mode: "daily", date: today() }) ? "Go on" : dailyOpen && s.daily.date === today() ? "Done" : dailyOpen && s.daily.streak > 1 ? `${s.daily.streak} days` : null, dailyOpen ? null : OPENS.daily),
           tile("walk", "Walk", () => startWalk(), walkTile(s), walkOpen ? null : OPENS.walk),
-          tile("village", "Village", () => showVillage(), seam.things > s.things ? "Something new" : familiesIn(s) > 0 ? `${familiesIn(s)} of ${FOLK.length}` : null),
+          tile("village", "Village", () => showVillage(), seam.things > s.things ? "New thing" : familiesIn(s) > 0 ? `${familiesIn(s)} of ${FOLK.length}` : null),
           tile("looks", "Looks", () => showLooks()),
         ),
       ),
@@ -624,6 +624,12 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
     refreshHud()
     teach()
     if (t.over === "done") {
+      // A walk's next hill is kept already: nothing is lost if the page goes away now.
+      const on = nextStage()
+      if (on) {
+        seam.reached(on.pairs)
+        seam.keep({ ref: on, game: new Game(walkSetup(on.seed, on.stage, on.lanterns)).toData(), mind: null })
+      }
       view.interactive = false
       after(1.45, finish, "finish")
     } else if (t.over === "dark") {
@@ -675,19 +681,24 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
 
   // ─── The end of a hill ─────────────────────────────────────────────────────
 
+  /** Where a walk goes from a hill that is done; `null` for anything else. */
+  const nextStage = () => {
+    const r = current?.ref
+    if (!game || r?.mode !== "walk") return null
+    return { mode: "walk", seed: r.seed, stage: r.stage + 1, pairs: r.pairs + game.found, lanterns: Math.min(LANTERNS, (game.lanterns as number) + (game.slips > 0 ? 0 : 1)), was: r.was } as const
+  }
   function finish(): void {
     if (!game || !current || arcade.over) return
     const g = game
     const c = current
     view.paw = null
-    if (c.ref.mode === "walk") {
+    const on = nextStage()
+    if (on) {
       const slipped = g.slips > 0
-      const pairs = c.ref.pairs + g.found
-      errandsMet.push(...seam.walkOn(pairs, slipped))
-      const lanterns = Math.min(LANTERNS, (g.lanterns as number) + (slipped ? 0 : 1))
+      errandsMet.push(...seam.walkOn(on.pairs, slipped))
       if (!slipped) sound.light()
       const relit = g.relit
-      const ok = start({ mode: "walk", seed: c.ref.seed, stage: c.ref.stage + 1, pairs, lanterns, was: c.ref.was })
+      const ok = start(on)
       if (ok && game) game.relit = relit
       keep()
       return
@@ -1570,6 +1581,11 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
   }
   function openMenu(): void {
     if (screen !== "play" || !game || arcade.over || sheetOpen) return
+    // The last door is open and the card on its way: let it come.
+    if (game.over) {
+      hurry()
+      return
+    }
     sound.click()
     const c = current as Current
     const s = seam.save.errands.find((e) => e.have < e.need)

@@ -111,6 +111,7 @@ async function main(): Promise<void> {
     await click(".close-x")
     await T("T.walk()")
     await some(4)
+    // Some have just finished a hill of the walk, some are half way: both must hold.
     const walked = Number.parseInt(await text(".hud-left"), 10)
     await T("T.hill(2)")
     await page.waitForTimeout(600)
