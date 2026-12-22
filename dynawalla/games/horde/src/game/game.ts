@@ -673,6 +673,8 @@ export class Game {
     // The renderer keeps drawing, so the world is still there behind the sheet.
     const reading = this.guide?.isOpen === true
     if (!reading) this.keyboard()
+    // A press not used by this screen is not kept for the next one.
+    this.input.forget()
     this.fly(frame)
     if (this.play && this.mode === "title") this.shoalStep(frame)
 
@@ -1275,7 +1277,8 @@ export class Game {
     this.B.vx[i] = Math.cos(ang) * speed
     this.B.vy[i] = Math.sin(ang) * speed
     this.B.life[i] = life
-    this.B.dmg[i] = crit ? dmg * s.critMul : dmg
+    // `damage` doubles a lucky hit. Dynawalla's balance was made with it doubled here as well.
+    this.B.dmg[i] = crit && !this.play ? dmg * s.critMul : dmg
     this.B.pierce[i] = pierce
     this.B.kind[i] = kind
     this.B.crit[i] = crit ? 1 : 0
@@ -1508,7 +1511,10 @@ export class Game {
             if (d > S.r[i] + E.radius[j] || d < prev - E.radius[j] - 10) continue
             if (E.hitCd[j] > 0) continue
             E.hitCd[j] = 0.22
-            this.damage(j, S.dmg[i], false, S.x[i], S.y[i], S.knock[i])
+            const all = this.dive !== null && S.dmg[i] >= 9999 && ENEMIES[E.type[j]].elite === true
+            // A sun or a revive takes a third of a guardian, and the farewell passes it by: it is sent home, not swept away.
+            if (all && this.finale > 0) continue
+            this.damage(j, all ? E.maxHp[j] / 3 : S.dmg[i], false, S.x[i], S.y[i], S.knock[i])
           }
         }
       }
@@ -1715,7 +1721,8 @@ export class Game {
   }
 
   private gain(v: number): void {
-    this.xp += Math.max(1, Math.round((v * this.build.stats.xpPct) / 100))
+    // The arcade keeps the fraction: a quarter more of 1 is a quarter more.
+    this.xp += this.play ? (v * this.build.stats.xpPct) / 100 : Math.max(1, Math.round((v * this.build.stats.xpPct) / 100))
     while (this.xp >= this.xpNeed) {
       this.xp -= this.xpNeed
       this.level++
@@ -2136,11 +2143,16 @@ export class Game {
     this.ui.showCards(this.cards, this.seal ? { kind: this.seal } : this.sealedQ, this.level)
   }
 
+  /** The panel has only just come up: a press now was meant for the water. */
+  private tooSoon(): boolean {
+    return this.play !== null && !this.stressed && !this.pilot && this.wallT - this.dealtAt < CARD_GUARD_SECONDS
+  }
+
   private pickCard(i: number): void {
     const c = this.cards[i]
     if (!c || this.mode !== "levelup") return
     // A press meant for the water, just as the cards came up.
-    if (this.play && !this.stressed && !this.pilot && this.wallT - this.dealtAt < CARD_GUARD_SECONDS) return
+    if (this.tooSoon()) return
     c.apply()
     this.audio.card()
     this.host.haptic("light")
@@ -2796,8 +2808,8 @@ export class Game {
     const d = this.dive as Dive
     const key = ENEMIES[this.E.type[i]].key
     d.lit[key] = (d.lit[key] ?? 0) + 1
-    // Those woken within a breath of each other are one burst.
-    d.burst++
+    // Those woken within a breath of each other are one burst. The opening ring is the dive's gift, not the child's.
+    if (this.runT > OPENING.burst + 0.9) d.burst++
     d.burstT = 0.35
     d.bestBurst = Math.max(d.bestBurst, d.burst)
     d.unhurt++
@@ -3190,7 +3202,9 @@ export class Game {
     // time-up the host takes nothing more about play.
     this.report({ name: "run-ended", seconds: Math.round(this.runT), level: this.level, slain: this.kills, ending })
     this.play.endRound(this.kills)
-    this.lastWish = this.dive?.wish.kind ?? null
+    const d = this.dive
+    if (d && !d.wished && wishAt(d.wish, this.doings()) >= d.wish.goal) d.wished = true
+    this.lastWish = d?.wish.kind ?? null
     return { news: this.keepDive(true) }
   }
 
@@ -3338,7 +3352,7 @@ export class Game {
 
   /** The sealed card was chosen: ask for the problem, or carry the cache. */
   private async takeSeal(): Promise<void> {
-    if (!this.play || this.mode !== "levelup" || !this.seal) return
+    if (!this.play || this.mode !== "levelup" || !this.seal || this.tooSoon()) return
     const kind = this.seal
     this.seal = null
     if (kind === "carry") {
@@ -3374,7 +3388,10 @@ export class Game {
         this.ui.dropSeal()
         this.audio.sealHolds()
         this.celebrateTime(result.secondsAdded)
-        this.showMoment(momentFor(step, result.secondsAdded), () => this.ui.reopenCards())
+        this.showMoment(momentFor(step, result.secondsAdded), () => {
+          this.dealtAt = this.wallT
+          this.ui.reopenCards()
+        })
         return
       case "offer-again":
         // The child closed the problem: the seal is still there to open, or not.

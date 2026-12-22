@@ -185,7 +185,9 @@ for (const [i, w] of WATERS.entries()) {
     // Let it fight a while: whatever it does must run, and must not leave the world broken.
     for (let k = 0; k < 60 * 20 && g.E.pool.alive[guard] === 1; k++) { g.step(1 / 60); g.deaths = []; g.levels.clear() }
     assert.ok(Number.isFinite(g.px) && Number.isFinite(g.E.x[guard]))
-    for (const c of w.cast.filter((x) => x.from < 1)) assert.ok(came.has(c.key), `${c.key} never came`)
+    // Which kinds one minute draws is chance; over many draws each must come.
+    for (let k = 0; k < 600; k++) came.add(ENEMIES[g.pickCast(9)]!.key)
+    for (const c of w.cast) assert.ok(came.has(c.key), `${c.key} never comes`)
     for (const key of came) assert.ok(w.cast.some((c) => c.key === key) || KINDS.some((x) => x.key === key), key)
     if (g.E.pool.alive[guard] === 1) g.slay(guard)
     assert.equal(g.dive.cleared, true)

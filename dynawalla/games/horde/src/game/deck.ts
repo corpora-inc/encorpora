@@ -95,7 +95,8 @@ export function deal(
     add(weight, id, max, { title, tag, icon, badge: null, hue: PASSIVE_HUE }, apply)
   all(24, "p-dmg", 8, "BRIGHTER", "+25% STRONGER", "stronger", () => { s.dmgPct *= 1.25 })
   all(18, "p-rate", 6, "QUICKER", "+20% FASTER", "faster", () => { s.ratePct *= 1.2 })
-  all(14, "p-area", 5, "BIGGER", "+20% WIDER", "wider", () => { s.areaPct *= 1.2 })
+  // Only with a light that has a width to grow.
+  if (build.weapons.some((w) => w.radius > 0)) all(14, "p-area", 5, "BIGGER", "+20% WIDER", "wider", () => { s.areaPct *= 1.2 })
   all(20, "p-hp", 8, "BIG HEART", "+40 LIFE", "life", () => { s.maxHp += 40; s.hp += 40 })
   all(13, "p-speed", 5, "FINS", "+10% SWIMMING", "fins", () => { s.speed *= 1.1 })
   all(12, "p-magnet", 4, "PULL", "+40% PULL", "pull", () => { s.magnet *= 1.4 })

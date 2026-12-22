@@ -88,3 +88,35 @@ test("with RISE AGAIN on offer, the map still chooses the next dive", () => {
   g.ui.onRestart()
   assert.equal(g.dive.stage.water, 1)
 })
+
+test("a sun or a revive takes a third of a guardian; the farewell leaves it be, and clears nothing", () => {
+  const h = headless({ seed: 2 })
+  const g = inside(h)
+  g.ui.onStart()
+  g.runT = 60
+  g.shoaled = g.burst = true
+  g.build.weapons.length = 0
+  g.director = () => {}
+  g.guardianComes(1)
+  const [i] = guardians(g) as [number]
+  const near = () => { g.E.x[i] = g.px + 120; g.E.y[i] = g.py }
+  const run = (n: number) => { for (let k = 0; k < n; k++) { near(); g.step(1 / 60) } }
+  const full = g.E.hp[i]
+  near()
+  g.surge()
+  run(60)
+  assert.ok(Math.abs(g.E.hp[i] - (full * 2) / 3) < 1, `${g.E.hp[i]} of ${full}`)
+  const left = g.E.hp[i]
+  g.startFinale()
+  run(130)
+  assert.equal(g.E.hp[i], left)
+  assert.equal(h.kept().deep?.cleared[0], 0, "running out of time cleared the depth")
+})
+
+test("the opening ring grants no wish by itself", () => {
+  const g = inside(headless({ seed: 6 }))
+  g.ui.onStart()
+  for (let k = 0; k < 60 * 3; k++) g.step(1 / 60)
+  assert.ok(g.kills >= 12)
+  assert.equal(g.dive.bestBurst, 0)
+})

@@ -136,7 +136,13 @@ test("the cards for all of you do what they say", () => {
     card.apply()
     return { card, before, after: read() }
   }
-  for (const [id, read] of [["p-dmg", () => g.dealt(g.build.weapons[0], s.dmgPct)], ["p-area", () => s.areaPct], ["p-magnet", () => s.magnet], ["p-xp", () => s.xpPct], ["p-rate", () => s.ratePct]] as const) {
+  // Read where they are felt: what a gem is worth, how far the light goes.
+  const gem = () => { g.xp = 0; g.xpNeed = 1e9; for (let i = 0; i < 40; i++) g.gain(1); return g.xp }
+  assert.equal(over("p-xp", gem).after, 1.25 * 40)
+  g.ranks.delete("p-xp")
+  for (let i = 0; i < 1500; i++) assert.ok(!deal(g.build, g.ranks, g.rng, 3, 9).some((c) => c.id === "p-area"), "BIGGER with nothing to make bigger")
+  find(g, "new-pulse").apply()
+  for (const [id, read] of [["p-dmg", () => g.dealt(g.build.weapons[0], s.dmgPct)], ["p-area", () => Math.round(g.build.has("pulse").radius * s.areaPct) / 100], ["p-magnet", () => s.magnet], ["p-xp", () => s.xpPct], ["p-rate", () => s.ratePct]] as const) {
     const { card, before, after } = over(id, read)
     close(after / before, 1 + percent(card.tag) / 100, `${id} ${card.tag}`)
   }
@@ -176,6 +182,13 @@ test("LUCKY makes that many more lucky hits in a hundred", () => {
   const card = find(g, "p-luck")
   card.apply()
   assert.ok(Math.abs(rate() - before - percent(card.tag)) < 1.2)
+  // And a lucky hit is twice the harm, once.
+  g.build.stats.critPct = 100
+  const b = g.shot(0, 1, 10, 1, 1, 1, 1, 1, 1, 0)
+  const at = g.spawnAt(g.px, g.py, 0, 0)
+  g.E.hp[at] = 1000
+  g.damage(at, g.B.dmg[b], g.B.crit[b] === 1, 0, 0, 0)
+  assert.equal(1000 - g.E.hp[at], 20)
 })
 
 test("SHELL turns away what it says, from a touch and from a shot", () => {
