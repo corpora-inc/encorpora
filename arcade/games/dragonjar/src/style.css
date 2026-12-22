@@ -594,6 +594,11 @@ button:disabled {
 
 /* Room beside the jar: two tiles on each side of it, none over it. */
 @media (min-width: 900px) and (min-height: 461px) {
+  /* The name stands over the jar's mouth, clear of the dragon in it. */
+  .logo {
+    position: relative;
+    top: -8vh;
+  }
   .home-row {
     width: min(100%, 900px);
   }
