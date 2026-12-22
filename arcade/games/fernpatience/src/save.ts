@@ -38,6 +38,8 @@ export type SaveData = {
   days: { date: string; streak: number; total: number; list: string[] }
   own: string[]
   gifts: string[]
+  /** What play opened and no card has shown yet, by key. */
+  unseen: string[]
   chests: number
   seen: number
   back: string
@@ -71,6 +73,7 @@ export const emptySave = (): SaveData => ({
   days: { date: "", streak: 0, total: 0, list: [] },
   own: [],
   gifts: [],
+  unseen: [],
   chests: 0,
   seen: 0,
   back: "fern",
@@ -168,6 +171,7 @@ export function readSave(data: unknown): SaveData {
   }
   save.own = strs(d["own"])
   save.gifts = strs(d["gifts"])
+  save.unseen = strs(d["unseen"])
   save.chests = int(d["chests"])
   save.seen = int(d["seen"], 2 ** 30)
   save.back = str(d["back"], save.back)
@@ -240,6 +244,8 @@ export function mergeSaves(mine: SaveData, theirs: SaveData, chose: ReadonlySet<
     },
     own: [...new Set([...mine.own, ...theirs.own])],
     gifts: [...new Set([...mine.gifts, ...theirs.gifts])],
+    // What was opened here; the other device has shown its own, or will.
+    unseen: mine.unseen,
     chests: Math.max(mine.chests, theirs.chests),
     seen: mine.seen | theirs.seen,
     back: pick("back"),

@@ -535,7 +535,7 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
       const shown = seam.fresh.length
       seam.keep(g, isDaily())
       // Opened on the way: said now, and shown in a picture on the next card.
-      const now = seam.fresh[shown]
+      const now = seam.fresh.length > shown ? seam.fresh.at(-1) : undefined
       if (now && roomToSpeak()) {
         view.burr.do("hop")
         show(`New: ${now.name}!`)
@@ -1266,6 +1266,9 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
     g.restore()
   }
 
+  /** What each shelf holds, with no reading: the look of it now in use. */
+  const tabIcon = (id: Look) => icon(24, (g, s) => paintItem(g, findItem(id, seam.wearing(id)) as Item, 1, 1, s - 2, s - 2), "tab-icon")
+
   function showStyle(tab: Look = styleTab): void {
     styleTab = tab
     const swatch = (s: ShopItem) => {
@@ -1306,14 +1309,13 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
         ...LOOKS.map(([id, name]) =>
           h("button", {
             class: `segment${id === tab ? " on" : ""}`,
-            text: name,
             attrs: { role: "tab", "aria-selected": String(id === tab) },
             on: () => {
               sound.click()
               showStyle(id)
               focus(screenEl.querySelector<HTMLButtonElement>(".segment.on"))
             },
-          }),
+          }, tabIcon(id), h("span", { text: name })),
         ),
       ),
       h("div", { class: `swatches ${seam.shop(tab).length > 6 ? "many" : "few"}` }, ...seam.shop(tab).map(swatch)),

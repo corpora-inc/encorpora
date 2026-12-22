@@ -538,6 +538,15 @@ button:disabled {
   justify-content: center;
   gap: 5px;
 }
+.style .segments > .segment {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+.tab-icon {
+  --s: 24px;
+}
 .mood-icon {
   --s: 24px;
 }
@@ -1100,6 +1109,15 @@ button:disabled {
   .swatch-art {
     --s: clamp(44px, 9.2vh, 90px);
   }
+  .style .segments > .segment {
+    flex-direction: column;
+    gap: 0;
+    font-size: 12.5px;
+    line-height: 1.1;
+  }
+  .tab-icon {
+    --s: 21px;
+  }
 }
 
 /* ─── Wide: a phone on its side, a tablet, a laptop ─────────────────────── */
@@ -1407,6 +1425,9 @@ button:disabled {
   .style .segment {
     font-size: 14px;
     padding: 0 2px;
+  }
+  .style .tab-icon {
+    display: none;
   }
   .style .swatches {
     grid-area: 2 / 1;

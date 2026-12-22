@@ -634,3 +634,17 @@ test("a trickier deal is spoken of after four gentle wins in a row, and not agai
   win(seam)
   assert.equal(seam.offerTrickier(), false, "a deal left begins the count again")
 })
+
+test("what a child opened and has not been shown waits in the save for the next card", async () => {
+  const { seam, of } = await ready()
+  seam.save.cards = 95
+  const g = played(seam.nextDeal("classic", "gentle"), 0)
+  const line = readMoves(lines["classic"]?.[String(g.deal.seed)] ?? "") as number[]
+  while (g.home < 6) g.play(line[g.moves.length] as number)
+  seam.keep(g, false)
+  await seam.settled()
+  assert.deepEqual(lastStored(of)?.unseen, ["games:three"])
+  while (!g.won) g.play(line[g.moves.length] as number)
+  assert.deepEqual(seam.finish(g).opened.map((i) => i.id), ["three", "acorn"])
+  assert.deepEqual(seam.fresh, [])
+})

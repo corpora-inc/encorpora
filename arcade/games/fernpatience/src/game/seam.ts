@@ -85,7 +85,9 @@ export class Seam {
   /** The choices made by hand since this visit began: these, and no others, win over a save that comes late. */
   private readonly chose = new Set<Choice>()
   /** What play opened and no card has shown yet. */
-  fresh: Item[] = []
+  get fresh(): readonly Item[] {
+    return ITEMS.filter((i) => this.save.unseen.includes(itemKey(i)))
+  }
   private known: Set<string> | null = null
   private asking = false
   private buying = false
@@ -231,7 +233,7 @@ export class Seam {
   /** What was opened since `before`, kept until a card has shown it. */
   private notice(before: ReadonlySet<string>): void {
     const after = haveKeys(this.save, this.owned())
-    for (const i of ITEMS) if (after.has(itemKey(i)) && !before.has(itemKey(i)) && !this.fresh.includes(i)) this.fresh.push(i)
+    for (const i of ITEMS) if (after.has(itemKey(i)) && !before.has(itemKey(i)) && !this.save.unseen.includes(itemKey(i))) this.save.unseen.push(itemKey(i))
     this.known = after
   }
 
@@ -331,7 +333,10 @@ export class Seam {
     this.endRound(cards)
     // The card after a win shows all that was opened on the way to it; a deal left shows nothing, so it waits.
     const opened = won ? this.fresh : []
-    if (won) this.fresh = []
+    if (won) {
+      this.save.unseen = []
+      void this.store()
+    }
     return { cards, finds, opened, day: first, fewest: won && best > 0 && game.moves.length < best }
   }
 
