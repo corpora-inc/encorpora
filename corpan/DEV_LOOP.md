@@ -1,9 +1,7 @@
 # Corpán dev loop — debugging iOS plugins with Claude
 
-This is the workflow that finally let us pin down the
-`tauri-plugin-stt` argument-passing bug after many failed iterations.
-Use it for any future iOS plugin / pack debugging where the bug shape
-is "something happens on the device but I can't see what".
+Use this for iOS plugin or pack debugging where something happens on the
+device and you cannot see what.
 
 ## ⚡ Instant setup (DO THIS FIRST)
 
@@ -11,10 +9,7 @@ is "something happens on the device but I can't see what".
 bash corpan/scripts/dev/ipad/doctor.sh
 ```
 
-One command verifies the WHOLE pipeline end-to-end and prints the exact
-commands to drive the device. Green across the board = you have full
-control right now. Don't rediscover this setup from scratch — it cost an
-hour once; the doctor makes it instant.
+It checks the whole pipeline and prints the exact commands to drive the device.
 
 **Claude has FULL device control (no copy-paste, no guessing):**
 
@@ -58,18 +53,6 @@ Three things stream concurrently. Each runs once and stays up:
 Once those are running, **Claude reads the two log files directly** and
 proposes changes. You only press buttons in the app and (occasionally)
 re-run `ios:redeploy` when Swift changes.
-
-## Why this exists
-
-The bug class that motivated this loop: a model identity argument
-(`{ model: "openai_whisper-large-v3_turbo" }`) was being silently
-rewritten to `openai_whisper-base` somewhere between pack JS and Swift.
-You only see the symptom ("Remove on Advanced wipes Standard") on the
-device. The pack-side console showed the right argument going out; the
-Swift os_log showed the wrong one coming in. The diagnosis required
-**both** logs **on a unified timeline**, which copy-paste-from-Safari
-couldn't provide. The forwarder + tail give us that timeline by
-default.
 
 ## Setup (once per session)
 
@@ -191,26 +174,6 @@ That's it. The forwarder no-ops in production builds (only activates
 on `http://lan-ip` dev manifests served by `corpan/packs/<name>` dev
 servers), so it's safe to land in shipped pack code.
 
-## File map
-
-```
-corpan/
-  scripts/
-    dev/
-      console-server.js          # Node receiver on :8990
-      tail-device-log.sh         # idevicesyslog tail wrapper
-    capture-stt-log.sh           # deprecated, redirects to tail-device-log.sh
-  packs/
-    sdk/
-      devConsole.ts              # canonical pack-side console forwarder
-    pronunciation-coach/
-      src/
-        main.ts                  # imports installDevConsoleForwarder
-  corpan-app/
-    package.json                 # ios:redeploy + dev:console-server scripts
-  DEV_LOOP.md                    # this file
-```
-
 ## Limits (honest)
 
 What Claude **cannot** do autonomously:
@@ -222,13 +185,12 @@ What Claude **cannot** do autonomously:
 
 - `npm run ios:redeploy` and restarting `npm run tauri ios dev`. These hold
   Cargo/DerivedData locks, so **exactly one of us owns the device build at a
-  time** (see `feedback_no_ios_builds.md`). Default owner is the user; when he
+  time**. Default owner is the user; when he
   explicitly hands Claude control for a task, Claude runs the redeploy and
   restarts `tauri ios dev` itself, and they coordinate so they never build at
   once. State who holds it whenever control changes.
 
-What Claude **can** do (this used to be the "cannot" list — it isn't
-anymore, via `scripts/dev/ipad/`):
+What Claude **can** do, through `scripts/dev/ipad/`:
 
 - **Tap, scroll, read, and measure the live WebView** through CDP
   (`cdp.sh click/scroll/eval/rect/dom`) — full UI control.
@@ -267,11 +229,3 @@ relevant terminal. That's rare.
 - **In-WebView console capture without Safari:** inject a wrapper that pushes
   `console.*` into `window.__log`, then read it via `cdp.sh eval` — lets you
   read pack logs while CDP (not Safari) owns the inspector.
-
-## Why not headless / CI?
-
-We could in principle drive the iPad with XCUITest from a CI runner
-and capture logs there, but the friction-to-value ratio is bad for an
-iterative debugging loop. The pattern in this doc — three local
-terminals + Claude reading log files — solves the actual problem
-without infrastructure.

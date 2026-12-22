@@ -3,7 +3,7 @@
 import { features, type Folk, FOLK, type Pic, setOf } from "../core/pictures.ts"
 import { drawFolk, drawMoleMood, type Mood } from "./folk.ts"
 import type { G } from "./pen.ts"
-import { drawCap, drawCup, drawMoth, drawSnail, drawSock, drawThing, TONES } from "./things.ts"
+import { drawCap, drawCup, drawKite, drawMoth, drawSnail, drawSock, drawThing, TONES } from "./things.ts"
 
 /** Draw a picture centered at 0,0, within r. */
 export function drawPic(g: G, pic: Pic, r: number, mood: Mood = "open"): void {
@@ -22,6 +22,7 @@ export function drawPic(g: G, pic: Pic, r: number, mood: Mood = "open"): void {
   else if (pic.set === "socks") drawSock(g, A, B, tone)
   else if (pic.set === "caps") drawCap(g, A, B, tone)
   else if (pic.set === "tea") drawCup(g, A, B, tone)
+  else if (pic.set === "kites") drawKite(g, A, B, tone)
   else drawThing(g, A)
   g.restore()
 }

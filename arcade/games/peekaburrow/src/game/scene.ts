@@ -132,6 +132,17 @@ function prop(g: G, look: Look, kind: number, x: number, y: number, s: number, p
     // Beanpoles.
     for (const dx of [-0.16, 0.16]) seg(g, dx, 0, 0, -0.6, 0.03, "#a9763f")
     for (const [bx, by] of [[-0.08, -0.2], [0.1, -0.28], [-0.04, -0.42], [0.05, -0.12]] as const) leaf(g, bx, by, 0.13, 0.05, bx > 0 ? -0.4 : 3.5, p.tree, 0.012)
+  } else if (look === "fell") {
+    // A bare tree, its shadow long behind it.
+    poly(g, [[0, 0], [0.9, 0.16], [0.86, 0.22], [0, 0.04]], "rgba(40,20,60,0.22)", 0)
+    seg(g, 0, 0.02, 0.02, -0.6, 0.07, lit ? "#4a3a5e" : "#6b4a5a")
+    for (const [y0, dx, dy] of [[-0.3, 0.26, -0.26], [-0.38, -0.28, -0.24], [-0.54, 0.16, -0.26], [-0.56, -0.14, -0.28]] as const) seg(g, 0.02, y0, 0.02 + dx, y0 + dy, 0.035, lit ? "#4a3a5e" : "#6b4a5a")
+  } else if (look === "crest") {
+    // Someone's kite, tied to a peg.
+    seg(g, 0, 0, 0.18, -0.6, 0.014, "#6b4a2a")
+    poly(g, [[0.2, -1.02], [0.4, -0.8], [0.18, -0.58], [0, -0.82]], "#e2585a", line)
+    poly(g, [[0.2, -1.02], [0.4, -0.8], [0.18, -0.58]], "#ffd84a", line)
+    box(g, -0.05, -0.06, 0.1, 0.1, 0.02, "#8a5a34", 0.02)
   } else {
     // A standing stone.
     blob(g, [[-0.2, 0.03], [-0.17, -0.5], [0.04, -0.62], [0.2, -0.44], [0.2, 0.03]], lit ? "#6d6a86" : "#b7b2ae", line)

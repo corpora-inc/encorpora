@@ -1,123 +1,70 @@
-# Corpan
+# Corpán app
 
-[![Star on GitHub](https://img.shields.io/github/stars/corpora-inc/encorpora?style=social)](https://github.com/corpora-inc/encorpora/stargazers)
-[![Open Issues](https://img.shields.io/github/issues/corpora-inc/encorpora)](https://github.com/corpora-inc/encorpora/issues)
-[![Last Commit](https://img.shields.io/github/last-commit/corpora-inc/encorpora)](https://github.com/corpora-inc/encorpora/commits)
-[![Build with npm](https://img.shields.io/badge/built%20with-npm-blueviolet)](https://npm.io/)
+The Corpán app: a React and TypeScript interface in a Tauri 2 (Rust) shell. It ships on iOS and Android. `npm run tauri dev` opens the same app in a desktop window for development; there is no desktop or web release.
 
-Corpan is a precision language acceleration desktop app that turns curated bilingual corpora into an interactive study environment. The React + Tailwind UI is packaged with a Tauri runtime that embeds SQLite, premium on-device text-to-speech, and deterministic offline pipelines so your device becomes the most reliable tool for language acquisition.
+## What it does
 
-**Available languages (auto-discovered from `public/locales`):** Arabic, Chinese (Simplified), Chinese (Traditional), English, French, German, Hindi, Hungarian, Italian, Japanese, Korean (polite), Persian, Polish, Portuguese (Brazil), Russian, Spanish, Vietnamese, Bengali
+- **Phrases.** Phrase Flip shows a phrase in the languages of the user's stack, filtered by CEFR level and topic. The phrases are embedded in the binary, so this works offline. Phrase packs add more.
+- **Stacks.** A stack is a list of languages with its levels, topics, speech rate and voices. A stack may hold one language.
+- **Journey.** A guided course in a scrolling feed. Its scheduler (`src/journey/engine/`) runs on the device.
+- **Speech out.** The device's own text-to-speech voices, through `tauri-plugin-tts`.
+- **Speech in.** Pronunciation scoring with whisper.cpp (`tauri-plugin-stt`) and dictation with the operating system's recognizer (`tauri-plugin-asr-native`). Whisper models are downloaded when first needed.
+- **Tutor.** Tutomaton runs a Qwen3 model on the device (`tauri-plugin-corpan-llm`). The app offers a model size that fits the device's memory and downloads it on request.
+- **Packs.** Games, readers and music tools installed from a catalog: [../packs](../packs/README.md).
+- **Corpán Plus.** A monthly or annual subscription, bought through the App Store or Google Play.
 
-## Key Features
-- Oxford 5000-complete corpus of real-world sentences with bilingual alignment, romanization, and localization metadata.
-- CEFR-aligned progression engine that spans travel, business, education, culture, emergencies, technology, health, and more topical domains.
-- Premium, on-device text-to-speech voices per language with deterministic cycling or randomization, plus script-specific romanization overlays.
-- Stack presets that snapshot language order, CEFR scope, voices, romanization, and playback rate so multi-language sessions stay synchronized.
-- Offline-first embedded SQLite corpus (`dja/db.sqlite3`), no ads, no subscriptions, and consistent behavior across platforms.
-- Native desktop delivery via Tauri with safe-area aware layouts, startup onboarding, and a fully localized React UI sourced from `public/locales`.
-- Open-source roadmap that invites community-driven corpora expansion and feature experimentation.
+Interface languages are the directories in `public/locales/`; the languages a user can study are `ALL_LANGUAGES` in `src/store/settings.ts`.
 
-## Architecture
-- **Frontend:** React 18, TypeScript, Vite, Tailwind CSS 4, Zustand for stores, Framer Motion for transitions, i18next for localization.
-- **Desktop shell:** Tauri 2 with plugins for safe-area insets, text-to-speech, and URL opening.
-- **Data:** Prebuilt SQLite database deserialized in-memory for fast random access (`src-tauri/src/db.rs`).
-- **Scripts:** Utilities under `scripts/` for locale maintenance and embedding generation.
+## Run it
 
-```
-├─ public/           # i18n bundles loaded at runtime
-├─ src/              # React UI, Zustand stores, onboarding flow, stacks UX
-├─ src-tauri/        # Rust commands, plugins, and embedded corpus wiring
-├─ scripts/          # Maintenance utilities (Python, shell)
-└─ dja/db.sqlite3    # Embedded corpus pulled into the Tauri bundle
-```
+You need Node.js 22, Rust, [Git LFS](../../GIT_LFS.md) (the phrase database is an LFS file) and the [Tauri 2 prerequisites](https://v2.tauri.app/start/prerequisites/) for your platform.
 
-## Getting Started
+The speech plugin builds against whisper.cpp, which is not in the repository. For Android and iOS, fetch it first, as the comments in `../plugins/tauri-plugin-stt/android/.gitignore` and `../plugins/tauri-plugin-stt/ios/.gitignore` say.
 
-### Prerequisites
-- Node.js 18+ and npm 
-- Rust toolchain (`rustup`) and the system packages required by [Tauri 2 prerequisites](https://v2.tauri.app/start/prerequisites/).
-- For Python-based helper scripts, Python 3.10+ with virtualenv (optional).
-
-### Install dependencies
 ```bash
 npm install
-# or npm install
+npm install --prefix ../packs/shared/capabilities
+npm run tauri dev            # desktop window
+npm run tauri android dev    # Android device or emulator
+./scripts/ios-gen.sh         # once, before the first iOS build
+npm run tauri ios dev        # iOS device or simulator
 ```
 
-### Run it 🚂
+Only one iOS build may run at a time on a machine: two builds collide on the Cargo and DerivedData locks.
 
-#### Run the web UI in the browser
+`npm run dev` serves the interface alone at `http://localhost:1421`. Phrases, purchases and pack installs go through Tauri commands, so they do not work there; speech uses the browser's voices.
+
+## Check it
+
 ```bash
-npm run dev
+npm run tsc
+npm test
+npm run check:i18n           # every locale has every key of en
+(cd src-tauri && cargo check)
 ```
 
-#### Run the desktop app with Tauri
-```bash
-npm run tauri dev
-```
+## Test packs from a local catalog
 
-#### Run the android / ios app app with Tauri
-```bash
-npm run tauri <android>/<ios> dev
-```
-
-When the Tauri shell opens, you can complete the onboarding flow to create your first stack and begin exploring sentences.
-
-#### Point a Tauri dev build at a local pack catalog
-
-Current app builds (>= 0.10.0) install packs from the **v3** catalog
-exclusively (`src/lib/offlineCache/resources.ts`); `VITE_GAME_CATALOG_URL`
-only feeds a legacy v1/v2 fallback that's rarely reached. To test packs from
-a local server, export `VITE_GAME_CATALOG_V3_URL` in the *same shell* before
-the tauri command:
+The app installs packs from `catalog-v3.json` (`src/lib/offlineCache/resources.ts`). In a dev build, point it at another one:
 
 ```bash
-VITE_GAME_CATALOG_V3_URL=http://10.0.0.49:8000/corpan/packs/catalog-v3.json \
+VITE_GAME_CATALOG_V3_URL=http://<lan-ip>:8000/corpan/packs/catalog-v3.json \
   npm run tauri android dev
 ```
 
-- The served JSON must be **v3-shaped**: `{ "version": 3, "generatedAt": "...",
-  "packs": [...] }`, with each entry's `minAppVersion` satisfied by the
-  running app's version (see `package.json` `version`). A v1 array (plain
-  `catalog.json`) fails to parse as v3 and silently falls back to
-  production — it won't error, it'll just look like the override "didn't
-  take."
-- Android debug builds allow cleartext (`http://`) traffic
-  (`usesCleartextTraffic` is `true` for the `debug` build type in
-  `src-tauri/gen/android/app/build.gradle.kts`; release builds keep it
-  `false`), so a plain `http://<lan-ip>:<port>` URL works as-is on a
-  same-LAN device — no HTTPS or `adb reverse` needed. If the device can't
-  reach the host over LAN (different subnet, VPN, isolated guest wifi), use
-  `adb reverse tcp:8000 tcp:8000` and point the URL at
-  `http://localhost:8000/...` instead (`localhost` cleartext is always
-  allowed).
-- The override is DEV-gated in code (`import.meta.env.DEV`) — it's a no-op
-  in release/production builds regardless of what's in the environment.
+- The file must have the v3 shape: `{ "version": 3, "generatedAt": "...", "packs": [...] }`. A v1 array fails to parse and the app falls back to the production catalog without an error.
+- Each entry's `minAppVersion` must not be above the running app's version.
+- Android debug builds allow plain `http://`. If the device cannot reach the computer, run `adb reverse tcp:8000 tcp:8000` and use `http://localhost:8000/...`.
+- Release builds ignore the variable.
 
-## Building for Production
-- Bundle the web assets only: `npm run build`
-- Create a native desktop bundle (msi, dmg, AppImage, etc.): `npm run tauri build`
+To load one pack while you write it, see [PACK_DEV.md](../packs/PACK_DEV.md).
 
-Artifacts land under `dist/` (web) and `src-tauri/target/` (desktop) respectively.
+## Release
 
-## Localization and Data
-- UI text lives in `public/locales/<lang>/common.json`. Update `public/locales/locale.schema.json` to keep JSON shape in sync, and run the helper scripts in `public/locales/*.py` when adding languages.
-- Sentence content and metadata ship inside `dja/db.sqlite3`. Replace this file when refreshing the corpus, then rebuild the Tauri bundle so the bytes are re-embedded.
-- Speech voices are discovered at runtime. Use the Settings modal to pin or rotate voices for each language.
+A change to the version in `src-tauri/tauri.conf.json` on `main` builds the signed iOS and Android apps and uploads them to TestFlight and Play internal testing: [RELEASE_SETUP.md](RELEASE_SETUP.md).
 
-## Contributing
-We welcome fixes and improvements:
-1. Fork the repository and branch from the latest default branch.
-2. Run `npm install` and verify changes with `npm tsc`, `npm build`, or `npm tauri dev`.
-3. Include locale updates or database migrations when behavior changes depend on them.
-4. Open a pull request describing the change, the rationale, and any manual testing performed.
+## Data
 
-For feature requests or bug reports, please open an issue with steps to reproduce and your platform details (OS, Corpan version, Tauri version).
+`src-tauri/src/db.rs` embeds `../dja/release.sqlite3` at compile time and writes it to the app's data directory at launch. To change the phrases, rebuild that file ([../dja](../dja/README.md)) and rebuild the app.
 
-
-If you have ideas for new corpora sources or learning features, start a discussion and we will help scope the work.
-
----
-
-Enjoying Corpan? Please [⭐ star the repository](https://github.com/corpora-inc/encorpora) so more language learners can find it.
+Rules for the interface code are in [AGENTS.md](AGENTS.md).

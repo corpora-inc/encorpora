@@ -2,7 +2,8 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 
 import { Game, NAP, type Setup } from "./game.ts"
-import { choose, features, SETS, sizeOf } from "./pictures.ts"
+import { HILLS, MOON_HILLS } from "./hills.ts"
+import { choose, features, SETS, shadowKinds, sizeOf } from "./pictures.ts"
 import { Rng } from "./rng.ts"
 
 const setup = (over: Partial<Setup> = {}): Setup => ({ cells: 12, group: 2, set: "folk", near: 0, twists: {}, hello: 0, seed: 5, lanterns: null, versus: false, ...over })
@@ -30,6 +31,37 @@ test("two pictures of one deal always differ in more than color, however near", 
         const pics = choose(set.id, count, near, new Rng(seed))
         assert.equal(new Set(pics.map((p) => p.i)).size, count, `${set.id} near ${near}`)
       }
+})
+
+test("a hill of shadows never holds two that cast the same one", () => {
+  const alike = [["mole", "badger", "bear", "beaver"], ["fox", "raccoon", "owl"], ["duckling", "robin"], ["egg", "walnut"]]
+  for (const id of ["folk", "pantry", "attic"] as const)
+    for (let seed = 1; seed < 60; seed++) {
+      const said = choose(id, shadowKinds(id), 0, new Rng(seed), true).map((p) => SETS.find((s) => s.id === id)?.a[p.i] as string)
+      for (const row of alike) assert.ok(said.filter((s) => row.includes(s)).length <= 1, said.join(" "))
+    }
+  for (const h of [...HILLS, ...MOON_HILLS]) if (h.setup.twists.shadow) assert.ok(h.setup.group === 2 && SETS.find((s) => s.id === h.setup.set)?.things && h.setup.cells / 2 <= shadowKinds(h.setup.set), h.name)
+})
+
+test("the wind helps more the longer a child looks, and in the end holds the doors open", () => {
+  const g = new Game(setup({ cells: 24 }))
+  const waits: number[] = []
+  let since = 0
+  for (let i = 0; i < 60 && g.held.length === 0; i++) {
+    const c = g.closed()[i % g.closed().length] as number
+    g.openDoor(c)
+    const t = g.openDoor(stranger(g, c))
+    since += 1
+    if (t?.stirs.some((s) => s.kind === "gust")) {
+      waits.push(since)
+      since = 0
+    }
+  }
+  assert.equal(waits.length, 3)
+  assert.ok((waits[2] as number) < (waits[0] as number), waits.join(" "))
+  for (const c of [...g.held]) g.openDoor(c)
+  assert.equal(g.found, 1)
+  assert.deepEqual(g.held, [])
 })
 
 test("nearer pictures share more: near twins are one color and few kinds", () => {

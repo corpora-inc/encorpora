@@ -6,9 +6,10 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 
 import type { Arcade, ArcadeEvents, Json, LoadResult, ProblemResult, SpendResult, StoreResult } from "../../../../kit/src/index.ts"
+import { gardenOf } from "../core/garden.ts"
 import { type Hill, HILLS, MOON_HILLS } from "../core/hills.ts"
 import type { Pic } from "../core/pictures.ts"
-import { emptySave, type SaveData } from "../save.ts"
+import { emptySave, type Ref, type SaveData } from "../save.ts"
 import { GIFT_ORDER, SKUS } from "../wardrobe.ts"
 import { PARCEL_EVERY, PARCEL_FLOWERS, Seam } from "./seam.ts"
 
@@ -201,13 +202,24 @@ test("with saves off nothing is stored and play goes on", async () => {
 
 test("a hill in progress is kept in the save, and a finished one is cleared", async () => {
   const { seam, of } = await ready()
-  seam.keepResume({ ref: { mode: "walk", seed: 9, stage: 2, pairs: 7, lanterns: 3 }, game: { at: [] } as never, mind: null })
+  const walk = { mode: "walk", seed: 9, stage: 2, pairs: 27, lanterns: 3, was: 27 } as const
+  const kept = (ref: Ref) => ({ ref, game: { at: [] } as never, mind: null })
+  seam.save.walk.best = 27
+  seam.reached(30)
+  seam.keep(kept(walk))
+  // Another hill, and a hill left: neither costs the walk, nor what it reached.
+  seam.keep(kept({ mode: "hill", index: 3, moon: false, seed: 1 }))
+  seam.leave()
+  seam.finishHill(hill(4), 2, 1)
+  seam.forget({ mode: "hill", index: 3, moon: false, seed: 7 })
   await seam.settled()
-  assert.equal(lastStored(of)?.resume?.ref.mode, "walk")
+  assert.deepEqual(lastStored(of)?.kept.map((k) => k.ref.mode), ["walk"])
+  assert.equal(lastStored(of)?.walk.best, 30)
   seam.beginRound()
-  seam.finishWalk(12)
+  assert.equal(seam.finishWalk(31, walk.was).best, true)
+  seam.forget(walk)
   await seam.settled()
-  assert.equal(lastStored(of)?.resume, null)
+  assert.deepEqual(lastStored(of)?.kept, [])
 })
 
 // ─── Rounds and the village ──────────────────────────────────────────────────
@@ -253,14 +265,12 @@ test("errands met plant a flower at once and make way when the hill ends", async
 test("a walk is one round over many hills, ended with its pairs; a best passed on the way still counts as new", async () => {
   const { seam, of } = await ready()
   seam.beginRound()
-  seam.setOut()
   seam.walkOn(4, false)
   seam.walkOn(10, true)
   assert.equal(seam.save.walk.best, 10)
-  assert.equal(seam.finishWalk(10).best, true)
+  assert.equal(seam.finishWalk(10, 0).best, true)
   seam.beginRound()
-  seam.setOut()
-  assert.equal(seam.finishWalk(9).best, false)
+  assert.equal(seam.finishWalk(9, 10).best, false)
   assert.deepEqual(of("round.end").map((c) => c.input), [10, 9])
 })
 
@@ -282,6 +292,24 @@ test("today's hill plants a flower the first time of the day only", async () => 
   assert.equal(seam.finishDaily("2027-04-01", 2, 5).first, false)
   assert.equal(seam.save.flowers, 1)
   assert.equal(seam.save.daily.days, 1)
+})
+
+test("things for the gardens come with flowers; one set out is kept, and the family that loves it says so", async () => {
+  const { seam, of } = await ready()
+  assert.equal(seam.setOut(13, 0), null, "nothing yet")
+  seam.save.flowers = 30
+  assert.equal(seam.setOut(13, 0), null, "no one lives there yet")
+  seam.save.village[13] = 1
+  seam.save.village[0] = 1
+  assert.equal(seam.setOut(0, 0), "set")
+  assert.equal(seam.setOut(13, 0), "loved", "the turtles, and the bench")
+  assert.deepEqual([gardenOf(seam.save.garden, 0), gardenOf(seam.save.garden, 13)], [[null, null], [0, null]], "there is one of each")
+  assert.equal(seam.setOut(13, 0), "taken")
+  seam.setOut(13, 3)
+  await seam.settled()
+  assert.deepEqual(gardenOf(lastStored(of)?.garden ?? [], 13), [3, null])
+  seam.sawThings()
+  assert.equal(seam.save.things, seam.things)
 })
 
 test("leaving ends the round with nothing and keeps what was matched", async () => {
@@ -471,7 +499,7 @@ for (const wallet of [true, false]) {
       else assert.equal(await seam.ask("chest"), null)
       assert.equal(seam.canRelight(false), problems)
       seam.beginRound()
-      seam.finishWalk(20)
+      seam.finishWalk(20, 0)
       assert.equal(seam.shop("welcome").some((e) => e.price !== null), wallet)
       if (wallet) assert.equal(await seam.buy("welcome", "stars"), "bought")
       await seam.settled()

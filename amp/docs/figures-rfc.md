@@ -1,12 +1,8 @@
-# RFC: one figure and animation framework
+# The figure and animation framework
 
-Status: built. Framework #1177, timelines #1186, finish #1191; print review and guide (`figures.md`) follow. Migration of legacy kinds continues. Code: `src/math/scene/` (spec, layout, components, author API) and `src/web/scene/` (renderer, player).
+Code: `src/math/scene/` (spec, layout, components, author API) and `src/web/scene/` (renderer, player). To write a figure, read [figures](figures.md).
 
-## Problem
-
-AMP has about 40 figure kinds in a closed union in `src/math/contracts.ts`, drawn by about 26 one-off components (about 6,500 lines). A separate lesson-animation system (about 1,700 lines) redraws some of the same models. Each new problem family adds a kind, a component, a print fix and, sometimes, an animation. The duplicates drift in scale, type, color and label placement. The coordinate plane can draw only points and straight lines, which blocks about 120 high-school skills. Hints never show the learner's own numbers.
-
-## Decision
+## Design
 
 A figure is **plain data**: a *scene*. One layout engine turns a scene into a display list in figure pixels. One React renderer draws that list for the screen, for print, and inside the animation player. Each component describes itself for screen readers. Animation is a timeline of steps over the same named elements.
 
@@ -73,22 +69,9 @@ graph({ x: [-5, 5], y: [-5, 5] })
 
 `describeScene` composes each component's own sentence from the spec: values, relationships and masked unknowns ("lands on the number to find"). It never depends on color. The SVG is `role="img"` with that label. The timeline announces each step caption in a polite live region.
 
-## Libraries considered
+## Older figure kinds
 
-D3 (scales and shapes), JSXGraph and Mafs (interactive plots), and Motion (animation) are mature, but none of them gives exact, DOM-free label metrics for print and server rendering together with role-token theming. Each would also become a second figure system next to AMP's own. The one sizeable dependency this framework uses, KaTeX, is reused for its fonts and metrics. Curve sampling, clipping and the feature computation together come to under 500 lines here and are unit-tested.
-
-## Migration
-
-- Adding a component: one file in `src/math/scene/components/` exports its schema, its type and its `registerComponent` definition, and `components/index.ts` gets one import line and one array entry, kept in alphabetical order. Shared zod building blocks are in `base.ts`.
-- Coexistence: `Figure.tsx` routes ported kinds through `legacyScene()` (`src/math/scene/legacy.ts`). Every other kind keeps its component until it is ported.
-- Ported, each with a side-by-side gallery parity card: `number-line`, `clock`, `coordinate-plane` and `ten-frame` (#1177), then `base-ten` and `unit-array`.
-- Next, in small PRs, one family at a time, each with a gallery parity card and its existing tests, most-used first: `fraction-strips` (13 templates, keeping its `data-piece`/`data-whole` hooks), `line-plot` (9), `partitioned-shapes`, `grouped-counters`, `fraction`, `rational-line`, `bar-chart`, `rectangle`, `right-triangle`, the data displays (`picture-graph`, `scaled-bar-graph`, `line-plot`, `histogram`, `box-plot`), the part-whole and measurement models, the geometry prisms and `quadrant-grid`, and then the lesson illustrations.
-- When a kind's last consumer is ported, its legacy component, its case in `Figure.tsx` and its bespoke animation model are deleted.
-- New families do not add kinds: they emit `{ kind: "scene" }`.
-
-## What it replaces
-
-The figure-per-kind components, the bespoke lesson-animation stages, per-figure print CSS, and hand-placed label coordinates.
+`Figure.tsx` routes ported kinds through `legacyScene()` (`src/math/scene/legacy.ts`); every other kind keeps its own component. New families emit `{ kind: "scene" }` and add no kinds. When a kind's last use is ported, delete its component, its case in `Figure.tsx` and its animation model.
 
 ## Verification
 

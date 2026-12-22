@@ -39,22 +39,3 @@ if (languages.length <= 1) {
 
 And any `languages.length < 2` gate becomes `< 1` (i.e. only bail when there
 is literally no language).
-
-## Per-pack status (0.16.0)
-
-- **pronunciation-coach (Parlometron)** — gate removed; solo + multiplayer
-  practise `languages[0]` directly. ✅
-- **phrase (MainExperience / "Phrase Flip")** — renders whatever languages are
-  in the stack; one language = immersion. ✅ (inherent)
-- **juice-squeeze** — one language = rebuild the sentence in that language
-  (literacy / word order). ✅
-- **quest-ear** — speaks `languages[0]`; no gate. ✅
-- **earthgate-reader / stargate-reader** — read a book in one language;
-  no gate. ✅ (inherent)
-- **world-radio** — stations by language; no gate. ✅ (inherent)
-- **hanzipan** — Mandarin only by nature. ✅ (inherent)
-- **hover-runner** — was degenerate (it's a translation-match game; matching a
-  phrase to itself isn't a game). Redesigned to a single-language
-  listening/recognition mode. See pack CHANGELOG.
-
-New packs MUST honor this rule.

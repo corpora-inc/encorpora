@@ -785,4 +785,70 @@ export function drawCup(g: G, cup: string, mark: string, tone: Tone): void {
   oval(g, 0, top, w, cup === "bowl" ? 0.17 : 0.14, "#fff6e6")
   oval(g, 0, top + 0.02, w * 0.8, 0.08, "#a8623a", 0)
 }
+/** A kite, by its outline first: five shapes, five marks. */
+export function drawKite(g: G, kite: string, mark: string, tone: Tone): void {
+  const [main, deepTone] = tone
+  const outline: Record<string, (p: G) => void> = {
+    diamond: (p) => {
+      p.moveTo(0, -0.94)
+      p.lineTo(0.6, -0.24)
+      p.lineTo(0, 0.56)
+      p.lineTo(-0.6, -0.24)
+      p.closePath()
+    },
+    fish: (p) => {
+      p.moveTo(0, -0.92)
+      p.bezierCurveTo(0.66, -0.7, 0.58, 0, 0.16, 0.24)
+      p.lineTo(0.5, 0.6)
+      p.lineTo(0, 0.44)
+      p.lineTo(-0.5, 0.6)
+      p.lineTo(-0.16, 0.24)
+      p.bezierCurveTo(-0.58, 0, -0.66, -0.7, 0, -0.92)
+      p.closePath()
+    },
+    bird: (p) => {
+      p.moveTo(0, -0.7)
+      p.quadraticCurveTo(0.5, -0.9, 0.96, -0.3)
+      p.quadraticCurveTo(0.56, -0.36, 0.28, 0)
+      p.lineTo(0.22, 0.52)
+      p.lineTo(0, 0.34)
+      p.lineTo(-0.22, 0.52)
+      p.lineTo(-0.28, 0)
+      p.quadraticCurveTo(-0.56, -0.36, -0.96, -0.3)
+      p.quadraticCurveTo(-0.5, -0.9, 0, -0.7)
+      p.closePath()
+    },
+    box: (p) => {
+      p.moveTo(-0.52, -0.84)
+      p.lineTo(0.52, -0.84)
+      p.lineTo(0.52, 0.5)
+      p.lineTo(-0.52, 0.5)
+      p.closePath()
+    },
+    round: (p) => p.ellipse(0, -0.2, 0.64, 0.64, 0, 0, Math.PI * 2),
+  }
+  const path = outline[kite] as (p: G) => void
+  // The tail, with its bows.
+  stroke(g, (p) => {
+    p.moveTo(0, 0.44)
+    p.bezierCurveTo(0.3, 0.66, -0.3, 0.76, 0.1, 0.98)
+  }, 0.045)
+  for (const [x, y] of [[0.08, 0.64], [-0.04, 0.84]] as const) for (const s of [-1, 1]) poly(g, [[x, y], [x + s * 0.17, y - 0.08], [x + s * 0.17, y + 0.08]], tone[2], 0.03)
+  shape(g, main, path)
+  within(g, path, () => {
+    g.fillStyle = deepTone
+    g.fillRect(0, -1, 1, 2)
+    if (kite === "box") {
+      g.fillStyle = main
+      g.fillRect(-1, -1, 2, 0.6)
+      g.fillStyle = deepTone
+      g.fillRect(-1, -0.4, 2, 0.36)
+      g.fillStyle = main
+      g.fillRect(-1, -0.04, 2, 1)
+    }
+    pattern(g, mark, tone, 0, kite === "box" ? -0.17 : -0.26, 0.5)
+  })
+  shape(g, null, path)
+}
+
 export const deep = dark

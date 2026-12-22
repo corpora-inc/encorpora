@@ -59,8 +59,17 @@ export class Lines {
   nod(moment: Moment): string {
     return this.from(NOD[moment])
   }
+  loved(who: string): string {
+    return this.from(LOVED).replace("{who}", who.replace(/^The/, "the")).replace(/^t/, "T")
+  }
+  placed(what: string): string {
+    return this.from(PLACED).replace("{what}", what)
+  }
   friend(who: string, moment: FriendMoment): string {
     return this.from([...(OWN[who]?.[moment] ?? []), ...COMMON[moment]])
   }
 }
+/** What is said when something is set out in a garden. */
+const LOVED = ["{who} love it!", "Just what {who} wanted!", "{who} cannot stop smiling.", "Look at {who} go!", "How did you know?"]
+const PLACED = ["{what}. Very nice.", "{what}! Just here.", "{what}. Thank you!", "{what}? Why not!", "{what}. It suits the place."]
 export const ALL_LINES: readonly string[] = [...Object.values(NOD).flat(), ...Object.values(COMMON).flat(), ...Object.values(OWN).flatMap((o) => Object.values(o).flat())]

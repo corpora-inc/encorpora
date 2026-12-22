@@ -5,7 +5,7 @@ import { FOLK, type Folk } from "./pictures.ts"
 
 /** Pairs matched to reach each, and what the house gets. */
 export const TIERS = [1, 8, 25, 60, 110, 170, 250, 400] as const
-export const TIER_NAMES = ["Moved in", "A warm chimney", "A garden", "An upstairs", "Bunting", "Garden lanterns", "A tower", "A golden weathercock"] as const
+export const TIER_NAMES = ["Moved in", "A warm chimney", "A garden", "An upstairs", "Bunting", "Garden lanterns", "A flag of their own", "A golden weathervane"] as const
 
 export function tierOf(pairs: number): number {
   let t = 0
@@ -20,26 +20,26 @@ export function nextTier(pairs: number): { from: number; need: number } | null {
 }
 
 const ABOUT: Record<Folk, string> = {
-  mole: "Digs a new room for every birthday.",
-  rabbit: "Has forty cousins and knows each one’s name.",
-  hedgehog: "Rolls down the hill to post a letter.",
+  mole: "Digs a new room for every birthday. So much earth.",
+  rabbit: "Has forty cousins. Writes to them all.",
+  hedgehog: "Likes autumn best. Jumps right in.",
   fox: "Plays the horn at dusk. Quite well.",
-  badger: "Sweeps the doorstep twice a day.",
-  mouse: "Keeps a cheese for every day of the week.",
+  badger: "Never late for tea. Never early.",
+  mouse: "Never eats indoors if the sun is out.",
   frog: "Sings best when it rains.",
-  owl: "Reads by moonlight, one book a night.",
-  squirrel: "Buried an acorn. Will remember where.",
-  bear: "Naps from first frost to first flower.",
+  owl: "Counts the stars. Loses count. Starts again.",
+  squirrel: "Would live in midair, given the chance.",
+  bear: "Hums along with anything that hums.",
   duckling: "Sails the puddle by the gate.",
   skunk: "Grows the sweetest roses on the hill.",
   raccoon: "Bakes at midnight.",
-  turtle: "Brought the house along.",
+  turtle: "Brought the house along. Could use a sit.",
   bat: "Hangs the washing upside down.",
   beaver: "Built the bridge, then built it again.",
-  robin: "First up, first to sing.",
-  newt: "Swims in the rain barrel.",
+  robin: "First up, first to sing, first in the bath.",
+  newt: "Swims wherever the rain collects.",
   ladybird: "Paints a new spot each spring.",
-  lamb: "Knits in one long piece.",
+  lamb: "Counts clouds lying down.",
 }
 export const aboutFolk = (i: number) => ABOUT[FOLK[i] as Folk]
 const cap = (s: string) => s[0]?.toUpperCase() + s.slice(1)

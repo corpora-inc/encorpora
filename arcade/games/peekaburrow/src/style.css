@@ -823,7 +823,7 @@ button:disabled {
   align-items: center;
   gap: 5px;
 }
-.mover.rose .house {
+.card:not(.still) .mover.rose .house {
   animation: grown 620ms 500ms cubic-bezier(0.3, 1.8, 0.5, 1) backwards;
 }
 @keyframes grown {
@@ -1185,6 +1185,7 @@ button:disabled {
   gap: 9px;
 }
 .hill-door {
+  position: relative;
   box-sizing: border-box;
   min-width: 0;
   min-height: 0;
@@ -1249,8 +1250,8 @@ button:disabled {
 .short .screen.hills {
   gap: 5px;
 }
-/* Six worlds and the way out do not share a small phone's row: the worlds take their own. */
-@media (max-width: 350px) {
+/* Eight worlds and the way out do not share a phone's row: the worlds take two of their own. */
+@media (max-width: 520px) {
   .screen.hills .world-head {
     order: -1;
     box-sizing: border-box;
@@ -1259,12 +1260,23 @@ button:disabled {
   }
   .screen.hills .topbar {
     position: static;
+    height: 97px;
+  }
+  .tabs.worlds {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-auto-rows: 46px;
+  }
+  .tabs.worlds .tab {
+    max-width: none;
   }
   .screen.hills .close-x {
     position: absolute;
     right: calc(var(--right) + var(--pad));
     top: calc(var(--top) + 10px);
   }
+}
+@media (max-width: 350px) {
   .hill-door {
     column-gap: 6px;
     padding: 4px 5px 4px 5px;
@@ -1846,29 +1858,6 @@ button:disabled {
   font-size: 15px;
   color: var(--soft);
 }
-.family {
-  align-items: center;
-  text-align: center;
-}
-.family-art {
-  position: relative;
-  height: 200px;
-  width: 100%;
-  display: flex;
-  justify-content: center;
-}
-.family-face {
-  position: absolute;
-  left: 2px;
-  bottom: -6px;
-}
-.family-words {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 5px;
-}
 .family-name {
   font-weight: 900;
   font-size: 25px;
@@ -1884,9 +1873,6 @@ button:disabled {
   font-size: 15px;
   color: var(--soft);
 }
-.family .errand-line {
-  max-width: 250px;
-}
 .short .sheet-card {
   padding: 14px 18px;
   gap: 9px;
@@ -1894,17 +1880,6 @@ button:disabled {
 .short .sheet-card.menu .primary,
 .short .sheet-card.menu .secondary {
   min-height: 48px;
-}
-.short .sheet-card.family {
-  width: min(100%, 560px);
-  flex-direction: row;
-}
-.short .family-art {
-  width: 210px;
-  flex: none;
-}
-.short .family-words {
-  padding-right: 40px;
 }
 @media (max-height: 330px) {
   .short .sheet-card.menu {
@@ -2078,4 +2053,166 @@ button:disabled {
   .wide .bubble {
     font-size: 19px;
   }
+}
+
+/* ─── A visit ───────────────────────────────────────────────────────────── */
+
+.plot > canvas:not(.house) {
+  position: absolute;
+  right: 2px;
+  bottom: calc(var(--s) * 0.72);
+}
+.plot > canvas.house {
+  pointer-events: none;
+}
+.sheet-card.visit {
+  width: min(100%, 372px);
+  padding: 12px 12px 14px;
+  gap: 10px;
+}
+.visit.still {
+  animation: none;
+}
+.scene-box {
+  position: relative;
+  aspect-ratio: 330 / 190;
+  border-radius: 23px;
+  overflow: hidden;
+  border: 2.5px solid var(--edge);
+}
+.scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.spot {
+  position: absolute;
+  bottom: 4%;
+  width: 25%;
+  height: 48%;
+  border-radius: 18px;
+}
+.spot.s0 {
+  right: 1.5%;
+}
+.spot.s1 {
+  left: 1.5%;
+}
+.hearts {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  translate: -50% 0;
+  display: flex;
+  gap: 26px;
+  pointer-events: none;
+}
+.hearts canvas {
+  animation: lift 1100ms ease-out both;
+}
+.hearts canvas:nth-child(2) {
+  animation-delay: 130ms;
+}
+.hearts canvas:nth-child(3) {
+  animation-delay: 60ms;
+}
+@keyframes lift {
+  from {
+    transform: translateY(26px) scale(0.3);
+    opacity: 0;
+  }
+  35% {
+    opacity: 1;
+  }
+  to {
+    transform: translateY(-34px);
+    opacity: 0;
+  }
+}
+.visit-side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  text-align: center;
+  min-width: 0;
+}
+.basket {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  grid-auto-rows: 48px;
+  gap: 5px;
+}
+.basket-none {
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--soft);
+}
+.thing {
+  position: relative;
+  display: grid;
+  place-items: center;
+  border-radius: 15px;
+  background: var(--well);
+  border: 2.5px solid transparent;
+}
+.thing.chosen {
+  background: #ffe59a;
+  border-color: var(--edge);
+}
+.thing > canvas.icon {
+  --s: 38px;
+}
+.thing > canvas.at {
+  position: absolute;
+  right: 1px;
+  bottom: 1px;
+  --s: 20px;
+}
+.visit-foot {
+  width: 100%;
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.visit-next {
+  flex: 1;
+  min-width: 0;
+  max-width: 230px;
+}
+.visit-next .errand-line {
+  margin: 0 0 2px;
+}
+.tick.half {
+  right: 4px;
+  top: 4px;
+}
+.short .sheet-card.visit {
+  width: min(100%, 700px);
+  flex-direction: row;
+  align-items: center;
+}
+.short .scene-box {
+  flex: 0 1 46%;
+}
+.short .visit-side {
+  flex: 1;
+  padding-right: 48px;
+  gap: 5px;
+}
+.short .family-name {
+  font-size: 21px;
+}
+.short .family-about {
+  font-size: 14.5px;
+}
+.short .basket {
+  grid-auto-rows: 44px;
+}
+.short .visit-foot {
+  min-height: 44px;
 }

@@ -3,10 +3,31 @@
 import { drawHat } from "./folk.ts"
 import { blob, box, type G, heart, INK, leaf, oval, poly, seg, shape, star, stroke } from "./pen.ts"
 
-export type IconName = "play" | "again" | "menu" | "close" | "home" | "next" | "lock" | "daisy" | "daisy-off" | "lantern" | "lantern-off" | "flower" | "hills" | "friends" | "walk" | "today" | "village" | "looks" | "book" | "clock" | "parcel" | "check" | "moon" | "sun" | "door" | "pair" | "streak" | "nap" | "star"
+export type IconName = "play" | "again" | "menu" | "close" | "home" | "next" | "lock" | "daisy" | "daisy-off" | "lantern" | "lantern-off" | "flower" | "hills" | "friends" | "walk" | "today" | "village" | "looks" | "book" | "clock" | "parcel" | "check" | "moon" | "sun" | "door" | "pair" | "streak" | "nap" | "star" | "heart" | "ajar"
 
 /** A "#rrggbb" ink, thinned: what is not lit, or not won yet, is drawn in the page's own ink. */
 const tint = (ink: string, a: number) => `${ink}${Math.round(a * 255).toString(16).padStart(2, "0")}`
+
+/** A daisy in the -1..1 box with `keep` of its nine petals; `loose`: how far the next one has fallen, 0 to 1. */
+export function drawDaisy(g: G, keep: number, ink: string, loose: number | null = null): void {
+  for (let i = 0; i < 9; i++) {
+    g.save()
+    g.rotate((i * Math.PI * 2) / 9)
+    if (i < keep) oval(g, 0, -0.62, 0.23, 0.38, "#ffffff", 0.075)
+    else oval(g, 0, -0.62, 0.23, 0.38, tint(ink, 0.12), 0.05, 0, tint(ink, 0.25))
+    g.restore()
+  }
+  oval(g, 0, 0, 0.38, 0.38, keep > 0 ? "#ffc23a" : tint(ink, 0.14), 0.08, 0, keep > 0 ? INK : tint(ink, 0.3))
+  if (loose === null || loose >= 1) return
+  // The petal let go: it swings as it comes down.
+  const a = (keep * Math.PI * 2) / 9
+  g.save()
+  g.globalAlpha *= Math.min(1, (1 - loose) * 3)
+  g.translate(Math.sin(a) * 0.62 + Math.sin(loose * 9) * 0.5, -Math.cos(a) * 0.62 + loose * loose * 4.6)
+  g.rotate(a + Math.sin(loose * 9 + 1) * 1.1)
+  oval(g, 0, 0, 0.23, 0.38, "#ffffff", 0.075)
+  g.restore()
+}
 
 /** Draw a sign in a box of s by s. `ink` colors the plain ones. */
 export function paintIcon(g: G, name: IconName, s: number, ink = "#fff6e0"): void {
@@ -96,6 +117,20 @@ export function paintIcon(g: G, name: IconName, s: number, ink = "#fff6e0"): voi
         oval(g, Math.cos(a) * 0.38, -0.32 + Math.sin(a) * 0.38, 0.3, 0.3, "#ff8fae", 0.075)
       }
       oval(g, 0, -0.32, 0.24, 0.24, "#ffd042", 0.07)
+      break
+    case "heart":
+      heart(g, 0, 0.05, 0.78, "#ff6f8e", 0.12)
+      break
+    case "ajar":
+      shape(g, "#fbe0a4", (p) => {
+        p.moveTo(-0.5, 0.8)
+        p.lineTo(-0.5, -0.1)
+        p.ellipse(0.1, -0.1, 0.6, 0.66, 0, Math.PI, 0)
+        p.lineTo(0.7, 0.8)
+        p.closePath()
+      }, L * 1.3)
+      poly(g, [[-0.5, 0.8], [-0.5, -0.14], [-0.86, -0.5], [-0.86, 0.98]], "#d8495a", L * 1.2)
+      for (const x of [-0.04, 0.3]) oval(g, x, 0.02, 0.08, 0.1, INK, 0)
       break
     case "door":
     case "hills":

@@ -17,6 +17,8 @@ export type Twists = {
   readonly gust?: number
   /** The first room of a turn goes dark after a moment. */
   readonly night?: boolean
+  /** One of each pair stands in the light behind: only a shadow shows. Never with threes, nor with sets told apart by their marks. */
+  readonly shadow?: boolean
 }
 
 export type Setup = {
@@ -32,10 +34,12 @@ export type Setup = {
   readonly lanterns: number | null
   /** Played in turns with a friend. */
   readonly versus: boolean
+  /** By moonlight daisies ask for more: fewer slips are let by. */
+  readonly strict?: boolean
 }
 
 /** What the hill does after a turn. */
-export type Stir = { readonly kind: "swap"; readonly cards: readonly number[] } | { readonly kind: "gust"; readonly cards: readonly number[] }
+export type Stir = { readonly kind: "swap"; readonly cards: readonly number[] } | { readonly kind: "gust"; readonly cards: readonly number[]; /** The wind holds these open until someone knocks. */ readonly stay?: boolean }
 
 export type Turned = {
   readonly card: number
@@ -68,6 +72,7 @@ export type GameData = {
   relit: boolean
   naps: number
   dry: number
+  helped: number
   rng: number
 }
 
@@ -98,6 +103,10 @@ export class Game {
   naps = 0
   /** Turns since the last match. */
   dry = 0
+  /** How much the wind helps: up with each kind gust, down with each match. More, and it comes sooner, then holds the doors open. */
+  helped = 0
+  /** Doors the wind is holding open. */
+  held: number[] = []
   over: Over | null = null
   private readonly rng: Rng
 
@@ -106,7 +115,7 @@ export class Game {
     this.setup = setup
     this.rng = new Rng(setup.seed)
     const kinds = setup.cells / setup.group
-    const pics = choose(setup.set, kinds, setup.near, this.rng)
+    const pics = choose(setup.set, kinds, setup.near, this.rng, setup.twists.shadow === true)
     this.pics = Array.from({ length: setup.cells }, (_, c) => pics[Math.floor(c / setup.group)] as Pic)
     this.mateOf = Array.from({ length: setup.cells }, (_, c) => Math.floor(c / setup.group))
     this.cardAt = shuffle(Array.from({ length: setup.cells }, (_, c) => c), this.rng)
@@ -164,6 +173,8 @@ export class Game {
       this.scores[by] += 1
       this.streak += 1
       this.dry = 0
+      if (by === 0 && this.helped > 0) this.helped -= 1
+      this.held = []
       this.bestStreak = Math.max(this.bestStreak, by === 0 ? this.streak : 0)
       if (this.naps > 0) this.naps -= 1
       if (this.left === 0) this.over = "done"
@@ -204,11 +215,14 @@ export class Game {
       }
     }
     // A long while with no match, played for daisies only: the wind is kind, and shows a whole group.
-    if (!this.setup.versus && this.lanterns === null && this.dry >= 4 + Math.ceil(this.left / 3)) {
+    if (!this.setup.versus && this.lanterns === null && this.held.length === 0 && this.dry >= Math.max(2, Math.min(7, 4 + Math.ceil(this.left / 3)) - this.helped * 3)) {
       const kind = this.mateOf[this.rng.pick(free().length > 0 ? free() : this.closed())]
       const cards = this.closed().filter((c) => this.mateOf[c] === kind)
       this.dry = 0
-      out.push({ kind: "gust", cards })
+      this.helped += 1
+      const stay = this.helped >= 3
+      if (stay) this.held = cards
+      out.push(stay ? { kind: "gust", cards, stay } : { kind: "gust", cards })
     } else if (gust && this.turns % gust === 0) {
       const list = shuffle(free(), this.rng)
       if (list.length > 3) out.push({ kind: "gust", cards: list.slice(0, 2) })
@@ -258,6 +272,7 @@ export class Game {
       relit: this.relit,
       naps: this.naps,
       dry: this.dry,
+      helped: this.helped,
       rng: this.rng.state,
     }
   }
@@ -293,6 +308,8 @@ export class Game {
     this.relit = d["relit"] === true
     this.naps = Math.min(NAP, int(d["naps"]))
     this.dry = int(d["dry"])
+    this.helped = Math.min(3, int(d["helped"]))
+    this.held = []
     this.rng.state = int(d["rng"]) >>> 0
     this.open = []
     this.over = null

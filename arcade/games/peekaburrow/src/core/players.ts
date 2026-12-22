@@ -25,12 +25,12 @@ export function playAlone(setup: Setup, who: Traits, seed: number, relight = 0):
       game.relight(2)
     }
     if (game.over) return game
-    const turned = game.openDoor(mind.pick(game))
+    const turned = game.openDoor(game.held.find((c) => game.canOpen(c)) ?? mind.pick(game))
     if (!turned) throw new Error("a mind picked a door that cannot open")
     mind.saw(turned.card)
     for (const s of turned.stirs) {
       if (s.kind === "swap") mind.stirred(s.cards)
-      else for (const c of s.cards) mind.saw(c)
+      else for (const c of s.cards) if (!s.stay) mind.saw(c)
     }
   }
   throw new Error("the hill was never finished")

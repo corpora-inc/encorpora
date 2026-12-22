@@ -5,7 +5,7 @@ import { test } from "node:test"
 
 import { errandText, firstErrands, nextErrand, progress } from "./errands.ts"
 import { FRIENDS, matchSetup, type YardId } from "./friends.ts"
-import { allowance, daisiesFor, dailyHill, dealt, HILLS, LANTERNS, MOON_HILLS, walkSetup } from "./hills.ts"
+import { allowance, daisiesFor, dailyHill, dealt, HILLS, LANTERNS, MOON_HILLS, petalsLeft, walkSetup, WORLDS } from "./hills.ts"
 import { best, value } from "./mind.ts"
 import { CHILDREN, type Child, playAlone, playMatch } from "./players.ts"
 
@@ -26,6 +26,38 @@ test("every hill, by day and by moonlight, is finished by a young child, and nev
     const a = allowance(h.setup)
     assert.ok(a.three >= 1 && a.two > a.three)
   }
+})
+
+test("no hill is a wall to a young child: at most twice the turns of the longest near it, and threes come in gently", () => {
+  const turns = (index: number, moon: boolean) => {
+    const h = (moon ? MOON_HILLS : HILLS)[index] as (typeof HILLS)[number]
+    return Array.from({ length: 41 }, (_, i) => playAlone(dealt(h.setup, i * 91 + 7), CHILDREN.young, i).turns).sort((a, b) => a - b)
+  }
+  HILLS.forEach((h, i) => {
+    const t = turns(i, false)
+    const before = i < 8 ? 40 : Math.max(...HILLS.slice(i - 8, i).map((_, k) => turns(i - 8 + k, false)[20] as number))
+    assert.ok((t[20] as number) <= 80 && (t[20] as number) <= before * 2, `${h.name}: ${t[20]} turns, ${before} before it`)
+    assert.ok((t[39] as number) <= 100, `${h.name}: ${t[39]} at worst`)
+    if (h.setup.group === 3) assert.ok((t[20] as number) <= 30, `${h.name}: ${t[20]}`)
+  })
+})
+
+test("moonlight is harder: a middling child earns fewer daisies there in every world", () => {
+  const world = (list: typeof HILLS, w: number) => {
+    let n = 0
+    for (const h of list.slice(w * 8, w * 8 + 8)) for (let i = 0; i < 40; i++) n += daisiesFor(h.setup, playAlone(dealt(h.setup, i * 91 + h.index), CHILDREN.middle, i).slips)
+    return n / 320
+  }
+  for (let w = 0; w < WORLDS.length; w++) assert.ok(world(MOON_HILLS, w) < world(HILLS, w) - 0.08, `${WORLDS[w]?.name}: ${world(HILLS, w)} by day, ${world(MOON_HILLS, w)} by moonlight`)
+})
+
+test("a slip always costs a petal while the last daisy has any, and the daisies counted are those with petals", () => {
+  for (const h of [...HILLS, ...MOON_HILLS])
+    for (let slips = 0; slips < 12; slips++) {
+      const left = petalsLeft(h.setup, slips)
+      assert.equal(left.filter((n) => n > 0).length, daisiesFor(h.setup, slips), `${h.name}, ${slips}`)
+      if (left[2] > 0) assert.ok(petalsLeft(h.setup, slips + 1)[2] < left[2])
+    }
 })
 
 test("daisies tell memories apart: more for a better one", () => {

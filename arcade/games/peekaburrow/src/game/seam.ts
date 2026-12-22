@@ -18,10 +18,11 @@
 import type { Arcade, Json, ProblemOutcome } from "../../../../kit/src/index.ts"
 import { type Deed, type Errand, progress } from "../core/errands.ts"
 import { YARDS, type YardId } from "../core/friends.ts"
+import { loves, setOut, thingsFor, whereIs } from "../core/garden.ts"
 import type { Hill } from "../core/hills.ts"
 import { familyOf, type Pic } from "../core/pictures.ts"
 import { tierOf } from "../core/village.ts"
-import { addToBook, emptySave, mergeSaves, readSave, recordDaily, type Resume, type SaveData, turnErrands } from "../save.ts"
+import { addToBook, emptySave, mergeSaves, readSave, keepGame, forgetGame, recordDaily, type Ref, type Resume, type SaveData, turnErrands } from "../save.ts"
 import { findItem, has, type Item, ITEMS, itemKey, nextGift, type Shelf } from "../wardrobe.ts"
 
 export type Offer = "chest" | "revive"
@@ -30,6 +31,7 @@ export type Offer = "chest" | "revive"
 export const PARCEL_EVERY = 3
 /** A parcel with no look left to give plants flowers instead. */
 export const PARCEL_FLOWERS = 2
+export const PAIRS_A_FLOWER = 25
 /** Lanterns lit again when a walk goes on. */
 export const RELIT = 3
 
@@ -72,7 +74,7 @@ export class Seam {
   private readonly unkept = new Set<string>()
   private roundOpen = false
   private sinceParcel = 0
-  private asking = false
+  asking = false
   private buying = false
   /** The parcel on the results card, not yet opened. */
   pending: Offer | null = null
@@ -169,8 +171,36 @@ export class Seam {
     }
   }
 
-  keepResume(resume: Resume | null): void {
-    this.save.resume = resume
+  /** A game in progress, kept as it stands. A walk's reach counts at once, however it ends. */
+  keep(resume: Resume): void {
+    keepGame(this.save, resume)
+    void this.store()
+  }
+  reached(pairs: number): void {
+    this.save.walk.best = Math.max(this.save.walk.best, pairs)
+  }
+  /** Over, or given up for a fresh one. */
+  forget(ref: Ref): void {
+    forgetGame(this.save, ref)
+    void this.store()
+  }
+
+  // ─── The gardens ───────────────────────────────────────────────────────────
+
+  get things(): number {
+    return thingsFor(this.save.flowers)
+  }
+  /** Set a thing out, or take it in. What the family makes of it. */
+  setOut(family: number, thing: number): "loved" | "set" | "taken" | null {
+    if (thing < 0 || thing >= this.things || (this.save.village[family] ?? 0) === 0 || this.arcade.over) return null
+    this.save.garden = setOut(this.save.garden, family, thing)
+    void this.store()
+    return whereIs(this.save.garden, thing) !== family ? "taken" : loves(family, thing) ? "loved" : "set"
+  }
+  /** The new things have been seen. */
+  sawThings(): void {
+    if (this.save.things === this.things) return
+    this.save.things = this.things
     void this.store()
   }
 
@@ -203,6 +233,8 @@ export class Seam {
     const before = this.save.village[family] ?? 0
     this.save.village[family] = before + 1
     this.save.pairs += 1
+    // The village plants one of its own for every so many who move in.
+    if (this.save.pairs % PAIRS_A_FLOWER === 0) this.save.flowers += 1
     this.visit.pairs += 1
     const tier = tierOf(before + 1)
     const rose = tier > tierOf(before)
@@ -214,7 +246,6 @@ export class Seam {
   }
 
   private rest(): void {
-    this.save.resume = null
     turnErrands(this.save)
     void this.store()
   }
@@ -254,9 +285,10 @@ export class Seam {
     void this.store()
     return errands
   }
-  finishWalk(pairs: number): { best: boolean; errands: Errand[] } {
+  /** `was`: the best before this walk set out. */
+  finishWalk(pairs: number, was: number): { best: boolean; errands: Errand[] } {
     // The best may have been passed and kept already, a hill back.
-    const best = pairs > 0 && pairs >= this.save.walk.best && pairs > this.walkBest
+    const best = pairs > 0 && pairs >= this.save.walk.best && pairs > was
     this.save.walk.best = Math.max(this.save.walk.best, pairs)
     this.save.walk.walks += 1
     this.visit.walk = Math.max(this.visit.walk, pairs)
@@ -265,11 +297,6 @@ export class Seam {
     if (!this.arcade.over) this.arcade.report("walk", { pairs: Math.min(100_000, pairs) })
     this.endRound(pairs)
     return { best, errands }
-  }
-  private walkBest = 0
-  /** Remember the best to beat, as a walk sets out. */
-  setOut(): void {
-    this.walkBest = this.save.walk.best
   }
 
   finishMatch(who: string, yard: YardId, mine: number, theirs: number): { result: "won" | "lost" | "tied"; first: boolean; errands: Errand[] } {
@@ -290,10 +317,10 @@ export class Seam {
     return { result, first, errands }
   }
 
-  /** Left before the end: the round ends with nothing; what was matched stays matched. */
-  leave(): void {
+  /** Left before the end: the round ends with what a walk has reached, or nothing. What was matched stays matched, and the game is kept. */
+  leave(score = 0): void {
     this.rest()
-    this.endRound(0)
+    this.endRound(score)
   }
   timeUp(): void {
     this.pending = null

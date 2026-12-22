@@ -20,8 +20,8 @@ node scripts/visual-sweep/screenshot.mjs \
 ```
 
 Drag the PNGs into the PR description or a comment as before/after evidence. For
-remote review (user on Tailscale), serve the shots dir on `0.0.0.0` and share the
-`http://spark-f62c:PORT/` URL — never `localhost`.
+remote review, serve the shots directory on the private network and share that
+address, never `localhost`.
 
 ## The periodic `needs-human` sweep
 

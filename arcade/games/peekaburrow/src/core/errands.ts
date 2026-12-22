@@ -9,16 +9,16 @@ export type Errand = { k: ErrandKind; need: number; have: number; who: number }
 const KINDS: readonly ErrandKind[] = ["pairs", "streak", "clean", "folk", "friend", "walk"]
 /** How each grows, and where it stops growing. */
 const SIZES: Record<ErrandKind, readonly number[]> = {
-  pairs: [12, 20, 30, 40, 60, 80],
+  pairs: [12, 20, 30, 40, 50, 60],
   streak: [2, 3, 3, 4, 4, 5],
-  clean: [1, 1, 2, 2, 3, 3],
-  folk: [2, 3, 4, 5, 6, 8],
-  friend: [1, 1, 2, 2, 3, 3],
+  clean: [1, 1, 1, 2, 2, 2],
+  folk: [2, 3, 4, 5, 6, 6],
+  friend: [1, 1, 1, 2, 2, 2],
   walk: [8, 14, 22, 32, 44, 58],
 }
 
-/** What play has opened: an errand never asks for what is still shut. */
-export type Open = { readonly friends: boolean; readonly walk: boolean }
+/** What play has opened: an errand never asks for what is still shut, nor for a walk much past this child's own. */
+export type Open = { readonly friends: boolean; readonly walk: boolean; readonly walkBest?: number }
 
 export function nextErrand(done: number, others: readonly Errand[], open: Open): Errand {
   const size = Math.min(5, Math.floor(done / 6))
@@ -27,7 +27,8 @@ export function nextErrand(done: number, others: readonly Errand[], open: Open):
     if (others.some((o) => o.k === k)) continue
     if (k === "friend" && !open.friends) continue
     if (k === "walk" && !open.walk) continue
-    return { k, need: SIZES[k][size] as number, have: 0, who: k === "folk" ? (done * 7 + 3) % FOLK.length : 0 }
+    const full = SIZES[k][size] as number
+    return { k, need: k === "walk" && open.walkBest !== undefined ? Math.max(8, Math.min(full, Math.round(open.walkBest * 0.75))) : full, have: 0, who: k === "folk" ? (done * 7 + 3) % FOLK.length : 0 }
   }
   return { k: "pairs", need: SIZES.pairs[size] as number, have: 0, who: 0 }
 }
@@ -48,7 +49,7 @@ export function errandText(e: Errand): string {
     case "streak":
       return `${e.need} matches in a row`
     case "clean":
-      return e.need === 1 ? "A hill with no slips" : `${e.need} hills with no slips`
+      return e.need === 1 ? "A hill with every petal" : `${e.need} hills, every petal`
     case "folk": {
       const name = FOLK[e.who] as string
       return `Help ${e.need} ${manyOf(name)}`

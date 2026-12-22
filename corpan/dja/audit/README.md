@@ -1,8 +1,8 @@
 # Prune Audit
 
-Pipeline that scores every English entry in `db.sqlite3` for naturalness,
-utility, and translatability — then computes a quota-driven kill list to
-slim the corpus from 27,353 phrases to ~10,000.
+The pipeline that scored every English entry in `db.sqlite3` for naturalness,
+utility and translatability, and cut the corpus from 27,353 phrases to 10,000
+on 2026-04-29. The numbers below are from that run.
 
 ## Scripts (run from `corpan/dja/`)
 
@@ -69,32 +69,6 @@ proportionality is preserved.
 
 To restore: read `pruned_archive_<timestamp>.json` and INSERT the rows back
 in. (A `restore_archive.py` could be added; not yet needed.)
-
-## Codex CLI quota reset
-
-The audit was started against `codex exec` (gpt-5.4). Codex hit a usage
-ceiling around 12,900 lines of scoring. The remainder was filled by
-parallel Claude Code sub-agents using the same rubric, writing to the same
-JSONL via `fcntl.flock(LOCK_EX)`.
-
-When codex resets you can re-run for a refresh:
-
-```sh
-rm audit/pass2_scores.jsonl audit/pass2_errors.jsonl
-python3 audit/run_audit.py --batch-size 50 --workers 10
-```
-
-Or re-score only a level (e.g. for a different cut budget):
-
-```sh
-python3 audit/run_audit.py --levels B2,C1
-```
-
-## Subagent-chunks layout
-
-`audit/subagent_chunks/chunk_NNN.json` are 200-entry JSON arrays produced by
-the bridge script that fed unscored entries to Claude Code subagents when
-codex was offline. Safe to delete after the audit finishes.
 
 ## Completed run (2026-04-29)
 

@@ -136,15 +136,9 @@ shooter.
 
 ### What is declared, and what is not
 
-`pack.json` declares the seven **active** `dw.add.*` rows and nothing else. Those are the
-skills the host can actually serve today, and the CORE is the only thing in the game that
-is reported.
-
-No `dw.div.*` row is declared. Divisibility is native to this mechanic and it is what the
-child does continuously — but every row in the `div` domain is `status: "draft"`, so
-claiming one would advertise coverage the curriculum cannot serve. When `div` is promoted
-this game gets better with **no code change**: the CORE takes whatever expression the
-ladder hands it, and a quotient on the hull is the same object as a sum on the hull.
+`pack.json` declares seven `dw.add.*` skills. The CORE, which carries the host's question,
+is the only thing in the game that is reported. Divisibility is what the child does
+continuously, but no `dw.div.*` skill is declared.
 
 The stream of ordinary automata is the game's own mathematics — divisibility over numbers
 the game itself made up. Nobody asked those questions, so nothing about them is reported.

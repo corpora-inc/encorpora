@@ -1,7 +1,7 @@
-// What is behind the doors: ten picture sets. No drawing here, only what the
+// What is behind the doors: eleven picture sets. No drawing here, only what the
 // pictures are, so the rules can choose them.
 //
-// Three sets are of plain, different things. Seven are made of two features
+// Three sets are of plain, different things. Eight are made of two features
 // (which snail shell, which shape of shell) and a color. Two pictures in one
 // deal always differ in a feature, never in color alone, so a child who sees
 // colors differently plays the same game. How close the pictures are to each
@@ -28,8 +28,10 @@ export const CAPS = ["dome", "cone", "flat", "bell", "frilled"] as const
 export const CAP_MARKS = ["spots", "rings", "plain", "stripes"] as const
 export const CUPS = ["round", "tall", "bowl", "fluted"] as const
 export const CUP_MARKS = ["dots", "leaf", "stripes", "heart", "plain"] as const
+export const KITES = ["diamond", "fish", "bird", "box", "round"] as const
+export const KITE_MARKS = ["stripes", "dots", "star", "heart", "plain"] as const
 
-export type SetId = "folk" | "pantry" | "attic" | "hats" | "snails" | "moths" | "socks" | "caps" | "tea" | "moods"
+export type SetId = "folk" | "pantry" | "attic" | "hats" | "snails" | "moths" | "socks" | "caps" | "tea" | "moods" | "kites"
 
 export type PicSet = {
   readonly id: SetId
@@ -56,6 +58,7 @@ export const SETS: readonly PicSet[] = [
   { id: "caps", name: "Toadstools", things: null, a: CAPS, b: CAP_MARKS, tones: 5, say: (a, b) => `toadstool, ${a} cap, ${b}` },
   { id: "tea", name: "Teacups", things: null, a: CUPS, b: CUP_MARKS, tones: 5, say: (a, b) => `teacup, ${a}, ${b}` },
   { id: "moods", name: "Mole Moods", things: null, a: EYES, b: MOUTHS, tones: 1, say: (a, b) => `mole, ${a} eyes, ${b} mouth` },
+  { id: "kites", name: "Kites", things: null, a: KITES, b: KITE_MARKS, tones: 5, say: (a, b) => `${a} kite, ${b}` },
 ]
 
 export const setOf = (id: SetId): PicSet => SETS.find((s) => s.id === id) as PicSet
@@ -96,14 +99,41 @@ export function shuffle<T>(list: T[], rng: Rng): T[] {
 /** 0: as unlike as can be. 1: any. 2: many share a feature. 3: near twins, all one color. */
 export type Near = 0 | 1 | 2 | 3
 
-/** `count` different pictures of a set, as near to each other as asked. */
-export function choose(id: SetId, count: number, near: Near, rng: Rng): Pic[] {
+/** Outlines too much alike to be told apart as shadows: never two of a row on one hill of them. */
+const ALIKE: readonly (readonly string[])[] = [
+  ["mole", "badger", "bear", "beaver"],
+  ["fox", "raccoon", "owl"],
+  ["duckling", "robin"],
+  ["egg", "walnut"],
+  ["radish", "strawberry", "acorn"],
+  ["lamp", "drum"],
+]
+/** The most kinds a hill of shadows can hold. */
+export const shadowKinds = (id: SetId) => {
+  const things = setOf(id).things ?? []
+  return things.length - ALIKE.reduce((n, row) => n + Math.max(0, row.filter((t) => things.includes(t)).length - 1), 0)
+}
+
+/** `count` different pictures of a set, as near to each other as asked. `shadow`: each with an outline of its own. */
+export function choose(id: SetId, count: number, near: Near, rng: Rng, shadow = false): Pic[] {
   const set = setOf(id)
   const A = set.a.length
   const B = set.b.length
   if (count > A * B) throw new Error(`${id} has ${A * B} pictures, not ${count}`)
   if (set.things) {
     const all = shuffle(Array.from({ length: A }, (_, i) => i), rng)
+    if (shadow) {
+      const used = new Set<number>()
+      const apart = all.filter((i) => {
+        const row = ALIKE.findIndex((r) => r.includes((set.things as readonly string[])[i] as string))
+        if (row < 0) return true
+        if (used.has(row)) return false
+        used.add(row)
+        return true
+      })
+      if (apart.length < count) throw new Error(`${id} has ${apart.length} shadows, not ${count}`)
+      return apart.slice(0, count).map((i) => ({ set: id, i, tone: 0 }))
+    }
     return all.slice(0, count).map((i) => ({ set: id, i, tone: 0 }))
   }
   const tones = shuffle(Array.from({ length: set.tones }, (_, i) => i), rng)

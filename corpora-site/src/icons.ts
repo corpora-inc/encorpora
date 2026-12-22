@@ -113,6 +113,7 @@ export function siteStructuredData(config: SiteConfig) {
         "@type": "Organization",
         "@id": organization,
         name: "Corpora Inc",
+        description: "Corpora makes learning software for mathematics, languages and manuals.",
         url: config.siteUrl,
         logo: new URL("/icon-512.png", config.siteUrl).href,
         email: config.supportEmail,

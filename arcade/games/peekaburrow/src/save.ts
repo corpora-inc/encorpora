@@ -1,22 +1,41 @@
 // The save: daisies won, the village, the picture book, friends beaten, the
-// longest walk, today's hill, errands, looks, and a hill in progress so it
-// comes back next visit. Plain JSON, read defensively (a damaged or newer
+// longest walk, today's hill, errands, the gardens, looks, and every game left
+// in progress so it comes back. Plain JSON, read defensively (a damaged or newer
 // save never breaks the game), merged field by field when two devices saved.
 
 import { type Errand, firstErrands, nextErrand, type Open, readErrand } from "./core/errands.ts"
 import { FRIENDS, friendById, YARDS, type YardId } from "./core/friends.ts"
 import type { GameData } from "./core/game.ts"
-import { HILLS, LANTERNS, PER_WORLD } from "./core/hills.ts"
+import { HILLS, LANTERNS, NEAR_WORLDS, PER_WORLD } from "./core/hills.ts"
+import { emptyGarden, PLACES, THINGS } from "./core/garden.ts"
 import type { MindData } from "./core/mind.ts"
 import { FOLK, type SetId, SETS, sizeOf } from "./core/pictures.ts"
 
 /** What is being played, enough to deal it again. */
 export type Ref =
   | { mode: "hill"; index: number; moon: boolean; seed: number }
-  | { mode: "walk"; seed: number; stage: number; pairs: number; lanterns: number }
+  | { mode: "walk"; seed: number; stage: number; pairs: number; lanterns: number; /** The best before this walk set out. */ was: number }
   | { mode: "daily"; date: string }
   | { mode: "friend"; who: string; yard: YardId; seed: number; first: 0 | 1 }
 export type Resume = { ref: Ref; game: GameData; mind: MindData | null }
+/** Games left in progress: the newest first, one of each. */
+export const KEPT = 6
+/** Two that would be the same game to a child: this hill, the walk, today's, a match with this friend. */
+export function sameGame(a: Ref, b: Ref): boolean {
+  if (a.mode === "hill") return b.mode === "hill" && a.index === b.index && a.moon === b.moon
+  if (a.mode === "friend") return b.mode === "friend" && a.who === b.who && a.yard === b.yard
+  if (a.mode === "daily") return b.mode === "daily" && a.date === b.date
+  return b.mode === "walk"
+}
+export const keptGame = (s: SaveData, like: Ref): Resume | null => s.kept.find((k) => sameGame(k.ref, like)) ?? null
+/** What to go on with: the newest, but never another day's hill. */
+export const newestGame = (s: SaveData, day = today()): Resume | null => s.kept.find((k) => k.ref.mode !== "daily" || k.ref.date === day) ?? null
+export function keepGame(s: SaveData, r: Resume): void {
+  s.kept = [r, ...s.kept.filter((k) => !sameGame(k.ref, r.ref))].slice(0, KEPT)
+}
+export function forgetGame(s: SaveData, ref: Ref): void {
+  s.kept = s.kept.filter((k) => !sameGame(k.ref, ref))
+}
 
 export type SaveData = {
   v: 1
@@ -33,6 +52,9 @@ export type SaveData = {
   errands: Errand[]
   errandsDone: number
   flowers: number
+  /** What stands in each garden (core/garden.ts), and how many things have been looked at. */
+  garden: number[]
+  things: number
   pairs: number
   own: string[]
   gifts: string[]
@@ -41,7 +63,7 @@ export type SaveData = {
   doors: string
   hill: string
   welcome: string
-  resume: Resume | null
+  kept: Resume[]
 }
 
 export const emptySave = (): SaveData => ({
@@ -56,6 +78,8 @@ export const emptySave = (): SaveData => ({
   errands: firstErrands(),
   errandsDone: 0,
   flowers: 0,
+  garden: emptyGarden(),
+  things: 0,
   pairs: 0,
   own: [],
   gifts: [],
@@ -64,7 +88,7 @@ export const emptySave = (): SaveData => ({
   doors: "painted",
   hill: "green",
   welcome: "petals",
-  resume: null,
+  kept: [],
 })
 
 const int = (v: unknown, max = 1e9) => (typeof v === "number" && Number.isFinite(v) ? Math.max(0, Math.min(max, Math.floor(v))) : 0)
@@ -83,7 +107,7 @@ function readRef(v: unknown): Ref | null {
     if (typeof index !== "number" || !Number.isInteger(index) || index < 0 || index >= HILLS.length) return null
     return { mode: "hill", index, moon: r["moon"] === true, seed }
   }
-  if (r["mode"] === "walk") return { mode: "walk", seed, stage: int(r["stage"], 9999), pairs: int(r["pairs"], 1e6), lanterns: Math.max(1, int(r["lanterns"], LANTERNS)) }
+  if (r["mode"] === "walk") return { mode: "walk", seed, stage: int(r["stage"], 9999), pairs: int(r["pairs"], 1e6), lanterns: Math.max(1, int(r["lanterns"], LANTERNS)), was: int(r["was"], 1e6) }
   if (r["mode"] === "daily") {
     const d = date(r["date"])
     return d ? { mode: "daily", date: d } : null
@@ -123,6 +147,9 @@ export function readSave(data: unknown): SaveData {
   }
   save.errandsDone = int(d["errandsDone"], 1e6)
   save.flowers = int(d["flowers"], 1e6)
+  const garden = ints(d["garden"], FOLK.length * PLACES, THINGS.length)
+  save.garden = garden.map((n, i) => (garden.indexOf(n) === i ? n : 0))
+  save.things = int(d["things"], THINGS.length)
   save.pairs = int(d["pairs"])
   save.own = strs(d["own"])
   save.gifts = strs(d["gifts"])
@@ -131,10 +158,12 @@ export function readSave(data: unknown): SaveData {
   save.doors = str(d["doors"], save.doors)
   save.hill = str(d["hill"], save.hill)
   save.welcome = str(d["welcome"], save.welcome)
-  const r = obj(d["resume"])
-  const ref = r ? readRef(r["ref"]) : null
-  const game = r ? obj(r["game"]) : null
-  if (r && ref && game) save.resume = { ref, game: game as unknown as GameData, mind: (obj(r["mind"]) as unknown as MindData | null) ?? null }
+  for (const v of Array.isArray(d["kept"]) ? d["kept"].slice(0, KEPT).reverse() : []) {
+    const r = obj(v)
+    const ref = r ? readRef(r["ref"]) : null
+    const game = r ? obj(r["game"]) : null
+    if (r && ref && game) keepGame(save, { ref, game: game as unknown as GameData, mind: (obj(r["mind"]) as unknown as MindData | null) ?? null })
+  }
   return save
 }
 
@@ -173,7 +202,14 @@ export function mergeSaves(mine: SaveData, theirs: SaveData): SaveData {
   out.gifts = [...new Set([...mine.gifts, ...theirs.gifts])]
   out.parcels = Math.max(mine.parcels, theirs.parcels)
   out.seen = mine.seen | theirs.seen
-  out.resume = mine.resume ?? theirs.resume
+  out.things = Math.max(mine.things, theirs.things)
+  // A garden is a choice: mine, unless this device has set nothing out.
+  out.garden = mine.garden.some((n) => n > 0) ? mine.garden : theirs.garden
+  out.kept = theirs.kept
+  for (const k of [...mine.kept].reverse()) {
+    out.kept = [...out.kept]
+    keepGame(out, k)
+  }
   return out
 }
 
@@ -184,8 +220,10 @@ export const totalDaisies = (s: SaveData) => sum(s.day) + sum(s.moon)
 export const familiesIn = (s: SaveData) => s.village.filter((n) => n > 0).length
 export const totalWins = (s: SaveData) => Object.values(s.friends).reduce((n, f) => n + f.w, 0)
 
-/** A hill is open when the one before it is done; a world by moonlight, once its last hill is done by day. */
+const NEAR = NEAR_WORLDS * PER_WORLD
+/** A hill is open when the one before it is done; a world by moonlight, once its last hill is done by day; the far worlds, past the last near hill by moonlight. */
 export function hillOpen(s: SaveData, index: number, moon: boolean): boolean {
+  if (!moon && index === NEAR) return (s.moon[NEAR - 1] ?? 0) > 0
   if (!moon) return index === 0 || (s.day[index - 1] ?? 0) > 0
   const world = Math.floor(index / PER_WORLD)
   if ((s.day[world * PER_WORLD + PER_WORLD - 1] ?? 0) === 0) return false
@@ -193,12 +231,14 @@ export function hillOpen(s: SaveData, index: number, moon: boolean): boolean {
 }
 export const moonOpen = (s: SaveData, world: number) => hillOpen(s, world * PER_WORLD, true)
 
-/** The hill to play next: the first not done, by day; then by moonlight; then the last. */
+/** The hill to play next: the first not done, by day; then by moonlight; then the same in the far worlds; then any short of a daisy. */
 export function nextHill(s: SaveData): { index: number; moon: boolean } {
-  const day = s.day.indexOf(0)
-  if (day >= 0) return { index: day, moon: false }
-  const moon = s.moon.indexOf(0)
-  if (moon >= 0) return { index: moon, moon: true }
+  for (const [from, to] of [[0, NEAR], [NEAR, HILLS.length]] as const) {
+    const day = s.day.slice(from, to).indexOf(0)
+    if (day >= 0) return { index: from + day, moon: false }
+    const moon = s.moon.slice(from, to).indexOf(0)
+    if (moon >= 0) return { index: from + moon, moon: true }
+  }
   const short = s.moon.findIndex((n) => n < 3)
   return { index: short >= 0 ? short : HILLS.length - 1, moon: true }
 }
@@ -206,7 +246,7 @@ export function nextHill(s: SaveData): { index: number; moon: boolean } {
 /** Hills done to open friends, today's hill, and the lantern walk. */
 export const OPENS = { friends: 2, daily: 4, walk: 6 } as const
 export const opened = (s: SaveData, what: keyof typeof OPENS) => (s.day[OPENS[what] - 1] ?? 0) > 0
-export const errandsOpen = (s: SaveData): Open => ({ friends: opened(s, "friends"), walk: opened(s, "walk") })
+export const errandsOpen = (s: SaveData): Open => ({ friends: opened(s, "friends"), walk: opened(s, "walk"), walkBest: s.walk.best })
 /** A friend knocks once the one before has been beaten. */
 export const friendOpen = (s: SaveData, i: number) => i === 0 || (s.friends[FRIENDS[i - 1]?.id ?? ""]?.w ?? 0) > 0
 

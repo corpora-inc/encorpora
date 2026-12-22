@@ -59,7 +59,10 @@ export type Looks = { readonly doors: string; readonly hill: string; readonly we
 export type Stage = { readonly look: Look; readonly host: number; readonly demo?: boolean; readonly stress?: boolean }
 
 const OPEN_S = 0.2
-const MISS_S = 1.05
+/** How long a miss is open to look at. A tap ends it sooner. */
+export const MISS_S = 1.8
+/** A petal let go, or a lantern put out, over the door that did it. */
+const LOSS_S = 1.5
 const HOP_WAIT = 0.36
 const HOP_S = 0.46
 const WALK_S = 1.05
@@ -79,7 +82,7 @@ export class PlayView {
   focus = 0
   focusShown = false
   /** A friend's paw, on the way to a door. */
-  paw: { x: number; y: number; card: number; t: number; folk: number } | null = null
+  paw: { x: number; y: number; card: number; t: number; folk: number; r?: number } | null = null
   /** The teaching hand: which card, if any. */
   hand: number | null = null
 
@@ -95,6 +98,11 @@ export class PlayView {
   private matches: { cards: readonly number[]; t: number; by: 0 | 1 }[] = []
   private stirs: { stir: Stir; t: number }[] = []
   private hello = 0
+  /** Which card is drawn at each cell: the rules are ahead of it while doors wait to walk. */
+  private drawn: number[] = []
+  /** Doors the wind is holding open. */
+  private holding: readonly number[] = []
+  private loss: { x: number; y: number; t: number; paint: (g: G, t: number) => void } | null = null
   private firstOpen = 0
   private light = { x: 0, y: 0, tx: 0, ty: 0 }
   private time = 0
@@ -127,6 +135,9 @@ export class PlayView {
     this.stirs = []
     this.paw = null
     this.hand = null
+    this.loss = null
+    this.holding = []
+    this.drawn = [...game.cardAt]
     this.firstOpen = 0
     this.demoClock = 0.5
     this.fx.clear()
@@ -168,7 +179,9 @@ export class PlayView {
     this.sprites.clear()
     this.back = null
     this.ghost = null
+    this.loss = null
     if (!this.game) return
+    this.drawn = [...this.game.cardAt]
     this.doors.forEach((d, card) => {
       const p = cellCenter(this.layout, (this.game as Game).at[card] as number)
       d.x = d.toX = p.x
@@ -293,7 +306,7 @@ export class PlayView {
     this.focusShown = false
     const card = this.hit(x, y)
     if (card === null) return false
-    this.focus = (this.game as Game).at[card] as number
+    this.focus = this.drawn.indexOf(card)
     if (this.open(card)) return true
     // Already open: it gives a little wriggle back.
     ;(this.doors[card] as Door).bounce = 1
@@ -313,7 +326,7 @@ export class PlayView {
     if (move) {
       if (!this.focusShown) {
         this.focusShown = true
-        if (!g.done[g.cardAt[this.focus] as number]) {
+        if (!g.done[this.drawn[this.focus] as number]) {
           this.look()
           return true
         }
@@ -324,7 +337,7 @@ export class PlayView {
       let best = -1
       let cost = Number.POSITIVE_INFINITY
       for (let cell = 0; cell < cols * rows; cell++) {
-        if (cell === this.focus || g.done[g.cardAt[cell] as number]) continue
+        if (cell === this.focus || g.done[this.drawn[cell] as number]) continue
         const dx = (cell % cols) - fx
         const dy = Math.floor(cell / cols) - fy
         const along = dx * move[0] + dy * move[1]
@@ -345,10 +358,10 @@ export class PlayView {
     }
     if (key === "Enter" || key === " ") {
       this.focusShown = true
-      const card = g.cardAt[this.focus] as number
+      const card = this.drawn[this.focus] as number
       if (g.done[card]) {
         const next = g.closed()[0]
-        if (next !== undefined) this.focus = g.at[next] as number
+        if (next !== undefined) this.focus = this.drawn.indexOf(next)
         return true
       }
       if (!this.open(card)) (this.doors[card] as Door).bounce = 1
@@ -360,6 +373,16 @@ export class PlayView {
     const p = cellCenter(this.layout, this.focus)
     this.light.tx = p.x
     this.light.ty = p.y
+  }
+  cellAt(cell: number): { x: number; y: number } {
+    return cellCenter(this.layout, cell)
+  }
+  /** What a slip cost, shown over the door that did it, where the child is looking. */
+  lose(card: number, paint: (g: G, t: number) => void): void {
+    const d = this.doors[card] as Door
+    const { dw, dh, w } = this.layout
+    const r = Math.max(15, dw * 0.24)
+    this.loss = { x: Math.max(r + 4, Math.min(w - r - 4, d.x)), y: Math.max(this.inset.top + r, d.y - dh * 0.5 - r * 0.35), t: 0, paint }
   }
   doorAt(card: number): { x: number; y: number } {
     const d = this.doors[card] as Door
@@ -416,11 +439,16 @@ export class PlayView {
       }
     }
     if (this.hello > 0) this.hello -= dt
+    if (this.loss) {
+      this.loss.t += dt / LOSS_S
+      if (this.loss.t >= 1) this.loss = null
+    }
+    if (this.holding.length > 0) this.holding = this.holding.filter((c) => g.held.includes(c))
     const speed = dt / (this.calm ? 0.12 : OPEN_S)
-    for (const d of this.doors) {
+    for (const [card, d] of this.doors.entries()) {
       if (d.up < 1) d.up = Math.min(1, d.up + dt / 0.34)
       if (d.glimpse > 0 && d.up >= 1) d.glimpse -= dt
-      const want = d.want === 1 || (d.glimpse > 0.0001 && d.up >= 1) ? 1 : 0
+      const want = d.want === 1 || this.holding.includes(card) || (d.glimpse > 0.0001 && d.up >= 1) ? 1 : 0
       if (d.o < want) d.o = Math.min(1, d.o + speed)
       else if (d.o > want) {
         d.o = Math.max(0, d.o - speed * 0.95)
@@ -451,9 +479,13 @@ export class PlayView {
       const p = this.paw
       p.t += dt
       const to = this.doors[p.card] as Door
-      const k = Math.min(1, dt * 7)
-      p.x += (to.x + dw * 0.1 - p.x) * k
-      p.y += (to.y + dh * 0.22 - p.y) * k
+      // To the door to knock; then up to the corner of its frame, out of the way of who looks out.
+      const open = to.want === 1 || to.o > 0
+      const r = open ? Math.max(11, dw * 0.19) : dw * 0.34
+      const k = Math.min(1, dt * (open ? 16 : 7))
+      p.r = (p.r ?? r) + (r - (p.r ?? r)) * k
+      p.x += (Math.min(this.layout.w - r - 2, open ? to.x + dw * 0.52 : to.x + dw * 0.1) - p.x) * k
+      p.y += (open ? to.y - dh * 0.54 : to.y + dh * 0.22) * k - p.y * k
     }
     const k = Math.min(1, dt * 9)
     this.light.x += (this.light.tx - this.light.x) * k
@@ -472,7 +504,11 @@ export class PlayView {
   private begin(stir: Stir): void {
     const g = this.game as Game
     if (stir.kind === "swap") {
-      for (const c of stir.cards) {
+      // Every door not where the rules have it by now, should a second trade have come before the first was shown.
+      const going = g.at.flatMap((cell, c) => (this.drawn[cell] === c ? [] : [c]))
+      this.drawn = [...g.cardAt]
+      if (going.length === 0) return
+      for (const c of going) {
         const d = this.doors[c] as Door
         const to = cellCenter(this.layout, g.at[c] as number)
         Object.assign(d, { fromX: d.x, fromY: d.y, toX: to.x, toY: to.y, walk: 1 })
@@ -480,7 +516,8 @@ export class PlayView {
       this.sound.walk()
     } else {
       const cards = stir.cards.filter((c) => g.done[c] === 0 && !g.open.includes(c))
-      this.glimpse(cards, 1.25)
+      if (stir.stay) this.holding = g.held
+      else this.glimpse(cards, 1.25)
       this.fx.gust(this.layout.w, this.layout.board.y, this.layout.board.y + this.layout.board.h)
       this.sound.wind()
     }
@@ -542,6 +579,17 @@ export class PlayView {
     return c
   }
 
+  /** Whoever stands with the light behind: an outline, all one color. */
+  private outline(pic: Pic, r: number): HTMLCanvasElement {
+    return this.sprite(`outline ${picKey(pic)} ${r.toFixed(1)}`, r * 2.5, r * 2.5, (g) => {
+      drawPic(g, pic, r, "open")
+      g.globalCompositeOperation = "source-in"
+      g.fillStyle = "#43304f"
+      g.fillRect(-r * 1.25, -r * 1.25, r * 2.5, r * 2.5)
+      g.globalCompositeOperation = "source-over"
+    })
+  }
+
   private pic(pic: Pic, mood: Mood, r: number): HTMLCanvasElement {
     const faces = pic.set === "folk" || pic.set === "hats"
     return this.sprite(`pic ${picKey(pic)} ${faces ? mood : ""} ${r.toFixed(1)}`, r * 2.5, r * 2.5, (g) => drawPic(g, pic, r, mood))
@@ -579,14 +627,36 @@ export class PlayView {
     this.doors.forEach((d, card) => {
       if (d.state === "door" && d.walk > 0) this.drawDoor(d, card)
     })
-    if (this.night) this.drawNight()
+    if (this.night) {
+      this.drawNight()
+      // Who looks out is seen in the room's own light, the same behind every door: only the hill is dim.
+      this.doors.forEach((d, card) => {
+        if (d.state === "home") this.drawHome(d, card)
+        else if (d.state === "door" && d.o > 0) {
+          g.globalAlpha = d.o
+          this.drawDoor(d, card)
+          g.globalAlpha = 1
+        }
+      })
+    }
     this.doors.forEach((d, card) => {
       if (d.state === "hop") this.drawHop(d, card)
     })
     if (this.focusShown && this.interactive) this.drawFocus()
     this.fx.draw(g)
     if (this.paw) this.drawPaw(this.paw)
-    if (this.hand !== null && this.interactive && this.hello <= 0) this.drawHand(this.hand)
+    if (this.handShown) this.drawHand(this.hand as number)
+    if (this.loss) {
+      const { x, y, t, paint } = this.loss
+      const r = Math.max(15, l.dw * 0.24)
+      g.save()
+      g.translate(x, y - (this.calm ? 0 : Math.min(1, t * 6) * r * 0.2))
+      const k = r * (this.calm ? 1 : back(Math.min(1, t * 7)))
+      g.scale(k, k)
+      g.globalAlpha = Math.min(1, (1 - t) * 5)
+      paint(g, t)
+      g.restore()
+    }
     if (this.ghost) {
       g.save()
       g.setTransform(1, 0, 0, 1, 0, 0)
@@ -644,7 +714,8 @@ export class PlayView {
     const faces = stands(pic)
     const r = dw * (faces ? 0.45 : 0.36)
     const mood: Mood = d.mood === "open" && d.blink < 0 ? "blink" : d.mood
-    const s = this.pic(pic, mood, r)
+    // Found, the lamp is lit and there they are.
+    const s = this.game?.setup.twists.shadow && card % 2 === 0 && d.mood !== "happy" ? this.outline(pic, r) : this.pic(pic, mood, r)
     const glad = d.mood === "happy" && !this.calm ? Math.abs(Math.sin(this.time * 9 + card)) * dh * 0.05 : 0
     const y = dh * (faces ? 0.1 : 0) + (1 - pop) * dh * 0.55 - glad + sway * dh * 0.008
     if (!faces) {
@@ -884,11 +955,24 @@ export class PlayView {
     }
   }
 
-  private drawPaw(p: { x: number; y: number; t: number; folk: number }): void {
+  /** Where the friend's badge is, all of it. */
+  get badge(): { x: number; y: number; r: number } | null {
+    return this.paw ? { x: this.paw.x, y: this.paw.y, r: this.paw.r ?? this.layout.dw * 0.34 } : null
+  }
+  /** The hand shows only where it hides no one: not during a miss, and not across an open door. */
+  get handShown(): boolean {
+    if (this.hand === null || !this.interactive || this.hello > 0 || this.miss) return false
+    const at = this.doors[this.hand] as Door
+    const { dw, dh } = this.layout
+    return this.doors.every((d) => d.o === 0 || Math.abs(d.x - at.x) > dw * 0.8 || d.y > at.y + dh * 1.3 || d.y < at.y - dh * 0.5)
+  }
+
+  private drawPaw(p: { x: number; y: number; t: number; folk: number; r?: number }): void {
     const g = this.g
-    const r = this.layout.dw * 0.3
-    const s = this.sprite(`paw ${p.folk}`, r * 2.8, r * 2.8, (q) => {
-      q.scale(r, r)
+    const size = this.layout.dw * 0.3
+    const r = (p.r ?? size * 1.15) / 1.15
+    const s = this.sprite(`paw ${p.folk}`, size * 2.8, size * 2.8, (q) => {
+      q.scale(size, size)
       drawFolk(q, FOLK[p.folk] as Folk, "think")
     })
     g.save()

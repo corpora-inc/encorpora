@@ -1,12 +1,13 @@
 // The hills: six worlds of eight, each bringing one thing in and then mixing
-// it with what came before; the same forty-eight again by moonlight, harder;
+// it with what came before; two more past the last moonlit one, with a rule
+// and a picture set of their own; all of them again by moonlight, harder;
 // the lantern walk, which has no end; and today's hill, made from the date.
 
 import type { Setup, Twists } from "./game.ts"
-import { FOLK, type Near, type SetId } from "./pictures.ts"
+import { FOLK, type Near, type SetId, shadowKinds } from "./pictures.ts"
 import { hashSeed, Rng } from "./rng.ts"
 
-export type Look = "meadow" | "bramble" | "ridge" | "hollow" | "terrace" | "moor"
+export type Look = "meadow" | "bramble" | "ridge" | "hollow" | "terrace" | "moor" | "fell" | "crest"
 export type World = { readonly name: string; readonly look: Look }
 
 export const WORLDS: readonly World[] = [
@@ -16,12 +17,17 @@ export const WORLDS: readonly World[] = [
   { name: "Lantern Hollow", look: "hollow" },
   { name: "Triplet Terrace", look: "terrace" },
   { name: "Muddle Moor", look: "moor" },
+  { name: "Shadow Fell", look: "fell" },
+  { name: "Kite Crest", look: "crest" },
 ]
 export const PER_WORLD = 8
+/** Worlds open to anyone who climbs; the ones after are found past the last hill by moonlight. */
+export const NEAR_WORLDS = 6
 
 type Row = readonly [name: string, cells: number, set: SetId, near: Near, twists?: Twists, hello?: number]
 const swap = (every: number, size: 2 | 3 = 2) => ({ swap: { every, size } })
 const night = { night: true } as const
+const shadow = { shadow: true } as const
 
 const ROWS: readonly (readonly Row[])[] = [
   [
@@ -66,13 +72,13 @@ const ROWS: readonly (readonly Row[])[] = [
   ],
   [
     ["Three of a Kind", 9, "folk", 0, {}, 2.4],
-    ["Three Cherries", 12, "pantry", 0, {}, 2.6],
-    ["Three Drums", 12, "attic", 0],
-    ["Third Sock", 15, "socks", 0],
-    ["Triple Hats", 18, "hats", 1],
-    ["Three Bears", 18, "folk", 0, { gust: 4 }],
-    ["Tea for Three", 24, "tea", 1],
-    ["Full Terrace", 24, "folk", 0, swap(5)],
+    ["Three Cherries", 9, "pantry", 0, {}, 2.2],
+    ["Three Drums", 12, "attic", 0, {}, 2.6],
+    ["Third Sock", 12, "socks", 0],
+    ["Triple Hats", 15, "hats", 0],
+    ["Three Bears", 15, "folk", 0, { gust: 3 }],
+    ["Tea for Three", 18, "tea", 1, { gust: 4 }],
+    ["Full Terrace", 18, "folk", 0, swap(5)],
   ],
   [
     ["Near Twins", 20, "socks", 3],
@@ -84,10 +90,30 @@ const ROWS: readonly (readonly Row[])[] = [
     ["Whole Village", 36, "folk", 0, swap(5)],
     ["The Great Muddle", 36, "hats", 2, { ...swap(4, 3), gust: 6 }],
   ],
+  [
+    ["Who Casts That?", 12, "folk", 0, shadow, 2.6],
+    ["Pantry Wall", 12, "pantry", 0, shadow],
+    ["Toy Theater", 16, "attic", 0, shadow],
+    ["Long Afternoon", 16, "folk", 0, { ...shadow, gust: 3 }],
+    ["Shadow Supper", 20, "pantry", 0, shadow],
+    ["Tiptoe", 20, "folk", 0, { ...shadow, ...swap(4) }],
+    ["Curtain Call", 24, "attic", 0, shadow],
+    ["Last Light", 24, "folk", 0, { ...shadow, ...swap(5), gust: 6 }],
+  ],
+  [
+    ["First Flight", 12, "kites", 0, {}, 2.4],
+    ["Tangled Tails", 16, "kites", 1],
+    ["Sky Full", 20, "kites", 1, { gust: 3 }],
+    ["Kite Shadows", 24, "folk", 0, { ...shadow, gust: 4 }],
+    ["Night Flyers", 20, "kites", 2, night],
+    ["Crosswind", 24, "kites", 2, { ...swap(4, 3), gust: 5 }],
+    ["The Long String", 30, "kites", 2, swap(5)],
+    ["Top of the World", 30, "attic", 0, { ...shadow, ...swap(5) }],
+  ],
 ]
 
 export type Hill = {
-  /** 0 to 47; `moon`: the same hill by moonlight. */
+  /** 0 to 63; `moon`: the same hill by moonlight. */
   readonly index: number
   readonly moon: boolean
   readonly number: number
@@ -107,9 +133,10 @@ function make(index: number, moon: boolean): Hill {
   if (moon) {
     // By moonlight: more doors, nearer twins, and one more thing going on.
     let big = BIGGER[cells] ?? cells
-    if (group === 3 && big % 3 !== 0) big = 18
+    if (group === 3) big = cells + 3
+    if (twists.shadow) while (big > shadowKinds(set) * 2) big -= big > 30 ? 6 : 2
     const extra: Twists = twists.night ? (twists.swap ? { gust: 4 } : swap(5)) : index % 3 === 2 && !twists.swap ? swap(4) : night
-    setup = { ...setup, cells: big, near: Math.min(3, near + 1) as Near, twists: { ...twists, ...extra }, hello: 0 }
+    setup = { ...setup, cells: big, near: Math.min(3, near + 1) as Near, twists: { ...twists, ...extra }, hello: 0, strict: true }
   }
   return { index, moon, number: index + 1, world, name, setup }
 }
@@ -121,13 +148,21 @@ export const hillAt = (index: number, moon: boolean) => (moon ? MOON_HILLS : HIL
 /** A hill is dealt anew each time it is played; its pictures and doings stay its own. */
 export const dealt = (setup: Setup, seed: number): Setup => ({ ...setup, seed })
 
+export const PETALS = 9
 /** Slips allowed for three daisies and for two. Finishing is always worth one. */
 export function allowance(setup: Setup): { three: number; two: number } {
   const pairs = setup.cells / setup.group
-  const busy = (setup.twists.swap ? 1.35 : 1) * (setup.twists.night ? 1.15 : 1) * (setup.group === 3 ? 1.5 : 1) * (setup.near >= 2 ? 1.2 : 1)
+  const busy = (setup.twists.swap ? 1.35 : 1) * (setup.twists.night ? 1.15 : 1) * (setup.group === 3 ? 2.6 : 1) * (setup.near >= 2 ? 1.2 : 1) * (setup.twists.shadow ? 1.3 : 1) * (setup.strict ? 0.52 : 1)
   // Small hills are held in mind whole; the count to hold grows faster than the hill.
-  const three = Math.max(1, Math.round((pairs * pairs * busy) / 55 + pairs * 0.1))
+  // Never more than a daisy has petals to show for it.
+  const three = Math.min(PETALS - 1, Math.max(1, Math.round((pairs * pairs * busy) / 55 + pairs * (setup.strict ? 0.04 : 0.1))))
   return { three, two: Math.max(three + 2, Math.round(three * 2.4)) }
+}
+/** Petals left on each of the three daisies, of nine: a slip pulls them from the last one still whole. */
+export function petalsLeft(setup: Setup, slips: number): [number, number, number] {
+  const a = allowance(setup)
+  const left = (share: number) => Math.ceil(Math.max(0, Math.min(1, share)) * PETALS - 0.001)
+  return [PETALS, left(1 - (slips - a.three) / (a.two - a.three + 1)), left(1 - slips / (a.three + 1))]
 }
 export function daisiesFor(setup: Setup, slips: number): 1 | 2 | 3 {
   const a = allowance(setup)

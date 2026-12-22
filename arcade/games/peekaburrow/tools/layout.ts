@@ -10,8 +10,8 @@
 // visit and with everything open, a hill in play, held by the host's pause,
 // its menu, the largest hill, a hill in threes, a match with a friend, the
 // lantern walk, the lanterns out, each moment after a problem, each card,
-// the hills by day and by moonlight, the friends, the village, a family, the
-// picture book, the errands, the looks on each shelf, the end)
+// the hills by day and by moonlight, the friends, the village, a visit to a
+// family with a basket of things, the picture book, the errands, the looks on each shelf, the end)
 // and at each frame size, with that device's safe-area insets, measures inside
 // the game's frame:
 //
@@ -201,8 +201,9 @@ function twentieth() {
   s.friends = { dabble: { w: 12, l: 10, y: 7 }, velvet: { w: 3, l: 12, y: 1 }, nibble: { w: 1, l: 0, y: 1 } }
   s.walk = { best: 128, walks: 20 }
   s.daily = { date: "2026-01-01", daisies: 3, streak: 12, days: 12 }
-  s.flowers = 48
-  s.errandsDone = 48
+  s.flowers = 118
+  s.errandsDone = 60
+  s.garden = s.garden.map((_, i) => (i % 3 === 0 && i / 3 < 13 ? i / 3 + 1 : 0))
   s.errands = [
     { k: "clean", need: 3, have: 1, who: 0 },
     { k: "folk", need: 8, have: 1, who: 2 },
@@ -323,7 +324,7 @@ async function main(): Promise<void> {
     await sweep("title, twentieth")
     await click(".tile.hills")
     await game().waitForSelector(".screen.hills")
-    for (const n of [0, 4, 5]) {
+    for (const n of [0, 4, 7]) {
       await click(`.screen.hills [role=tab] >> nth=${n}`)
       await sweep(`hills ${n + 1}`)
     }
@@ -339,7 +340,7 @@ async function main(): Promise<void> {
     await game().waitForSelector(".plot")
     await sweep("village")
     await click(".plot >> nth=9")
-    await game().waitForSelector(".family")
+    await game().waitForSelector(".visit")
     await sweep("a family")
     await page.keyboard.press("Escape")
     await click(".screen.village [role=tab] >> nth=1")

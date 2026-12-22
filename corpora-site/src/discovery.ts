@@ -26,9 +26,10 @@ export async function writeDiscovery(output: string, config: SiteConfig, routes:
   await writeFile(`${output}/workbook-editions.json`, JSON.stringify({ ...workbookManifest, editions: workbookManifest.editions.map(edition => ({ ...edition, cover: absolute(edition.cover), preview: absolute(edition.preview), files: edition.files.map(file => ({ ...file, url: absolute(file.url) })) })) }, null, 2) + "\n");
   const link = (path: string, label: string, description = "") => `- [${label}](${absolute(path)})${description ? `: ${description}` : ""}`;
   await writeFile(`${output}/llms.txt`, [
-    "# AMP Mathematics by Corpora Inc", "", "> A complete adaptive mathematics curriculum from counting to precalculus, with mixed practice, concise lessons and personalized printable workbooks.", "",
-    "AMP means Adaptive Math Pathways. The public website explains the curriculum, teaching approach, program comparisons, education-fund purchase routes and free resources. The learning application is at https://amp.corpora.inc.", "",
-    "## Product and approach", ...["/amp/", "/plans/", "/parents/", "/schools/", "/esa/"].map(path => link(path, title(path, config))),
+    "# Corpora Inc", "", "> Corpora makes learning software: AMP for mathematics, Corpán for languages, and Corpora Command for manuals.", "",
+    "## Products", ...["/amp/", "/corpan/", ...(config.command ? ["/command/"] : []), "/apps/"].map(path => link(path, title(path, config))), "",
+    "AMP (Adaptive Math Pathways) is a complete adaptive mathematics curriculum from counting to precalculus. The application is at https://amp.corpora.inc.", "",
+    "## AMP: access and approach", ...["/plans/", "/parents/", "/schools/", "/esa/"].map(path => link(path, title(path, config))),
     ...articles.map(article => link(article.path, article.label, article.description)), "",
     "## Grade guides, comparisons and free resources", ...resources.map(resource => link(resource.path, resource.label, resource.description)), "",
     "## Education funding", ...config.funding.flatMap(funding => funding.page ? [link(`/esa/${funding.page.slug}/`, funding.program, funding.page.summary)] : []), "",

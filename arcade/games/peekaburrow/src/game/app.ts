@@ -7,25 +7,27 @@
 
 import type { Arcade } from "../../../../kit/src/index.ts"
 import { drawFolk, type Mood } from "../art/folk.ts"
-import { drawHouse, silhouette } from "../art/house.ts"
-import { drawNod, type IconName, paintIcon } from "../art/icons.ts"
+import { drawGardenThing, drawProp } from "../art/garden.ts"
+import { drawHouse, houseTop, silhouette } from "../art/house.ts"
+import { drawDaisy, drawNod, type IconName, paintIcon } from "../art/icons.ts"
 import { drawPic } from "../art/pictures.ts"
 import { type Errand, errandText } from "../core/errands.ts"
 import { FRIENDS, type Friend, folkIndex, friendById, matchSetup, YARDS, type YardId } from "../core/friends.ts"
+import { type Doing, flowersToThing, gardenOf, isLoved, loves, outToday, thingName, whereIs } from "../core/garden.ts"
 import { Game, type Setup, type Stir, type Turned } from "../core/game.ts"
-import { allowance, dailyHill, daisiesFor, dealt, type Hill, hillAt, LANTERNS, type Look, PER_WORLD, walkSetup, WORLDS } from "../core/hills.ts"
+import { dailyHill, daisiesFor, dealt, type Hill, hillAt, LANTERNS, type Look, PER_WORLD, petalsLeft, walkSetup, WORLDS } from "../core/hills.ts"
 import { Mind } from "../core/mind.ts"
 import { CHILDREN } from "../core/players.ts"
 import { type Folk, FOLK, type Pic, SETS, setOf, sizeOf } from "../core/pictures.ts"
 import { Rng } from "../core/rng.ts"
 import { aboutFolk, familyName, nextTier, TIER_NAMES, tierOf } from "../core/village.ts"
-import { bookCount, bookFound, bookHas, bookTotal, familiesIn, friendOpen, hillOpen, moonOpen, nextHill, opened, OPENS, type Ref, type Resume, today, totalDaisies } from "../save.ts"
+import { bookCount, bookFound, bookHas, bookTotal, familiesIn, friendOpen, hillOpen, moonOpen, nextHill, opened, OPENS, keptGame, newestGame, type Ref, type Resume, today, totalDaisies } from "../save.ts"
 import { type Item, progressOf, type Shelf } from "../wardrobe.ts"
 import { h, icon } from "./dom.ts"
 import type { Welcome } from "./fx.ts"
 import { cellCenter, type Insets, layoutFor, titleLayout } from "./layout.ts"
 import { type FriendMoment, Lines, type Moment } from "./lines.ts"
-import { PlayView } from "./play.ts"
+import { MISS_S, PlayView } from "./play.ts"
 import { drawDoor, flower, paintHill, paletteOf, type Scheme } from "./scene.ts"
 import { type OfferAnswer, RELIT, Seam, type ShopItem } from "./seam.ts"
 import { Sound } from "./sound.ts"
@@ -41,6 +43,7 @@ const SHELVES: readonly (readonly [Shelf, string])[] = [["doors", "Doors"], ["hi
 const MOMENT_S = 1.4
 const SEEN_KNOCK = 1
 const SEEN_NOD = 2
+const WALK = { mode: "walk", seed: 0, stage: 0, pairs: 0, lanterns: LANTERNS, was: 0 } as const
 
 export function clockText(seconds: number): string {
   const s = Math.max(0, Math.ceil(seconds))
@@ -77,7 +80,8 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
   /** What this hill has brought, for its card. */
   let moved: { family: number; rose: boolean }[] = []
   let errandsMet: Errand[] = []
-  let walkSlipsAtStart = 0
+  /** How many things there were for the gardens when this began: what comes since is told on the card. */
+  let thingsBefore = 0
 
   root.replaceChildren(canvas, hudEl, screenEl, sheetEl)
 
@@ -192,6 +196,8 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
   const paleDaisy = (on: boolean, size: number, color?: string) => ic(on ? "daisy" : "daisy-off", size, color)
 
   const setScreen = (next: Screen, ...children: (HTMLElement | null)[]) => {
+    // Whatever was open over the last screen went with it.
+    closeSheet()
     screen = next
     screenEl.hidden = false
     screenEl.className = `screen ${next}`
@@ -217,7 +223,7 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
 
   const resumeName = (r: Ref): string => {
     if (r.mode === "hill") return `${r.moon ? "Moon hill" : "Hill"} ${r.index + 1}`
-    if (r.mode === "walk") return "Lantern walk"
+    if (r.mode === "walk") return `Lantern walk, hill ${r.stage + 1}`
     if (r.mode === "daily") return "Today"
     return friendById(r.who)?.name ?? "A friend"
   }
@@ -232,7 +238,7 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
     screen = "home"
     if (!keepHill) demo()
     const s = seam.save
-    const r = s.resume
+    const r = newestGame(s)
     const at = nextHill(s)
     const hill = hillAt(at.index, at.moon) as Hill
     const friendsOpen = opened(s, "friends")
@@ -259,15 +265,22 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
           { class: "tiles" },
           tile("hills", "Hills", () => showHills(hill.world, hill.moon), totalDaisies(s) > 0 ? `${totalDaisies(s)} daisies` : null),
           tile("friends", "Friends", () => showFriends(), null, friendsOpen ? null : OPENS.friends),
-          tile("today", "Today", () => startDaily(), dailyOpen && s.daily.date === today() ? "Done" : dailyOpen && s.daily.streak > 1 ? `${s.daily.streak} days` : null, dailyOpen ? null : OPENS.daily),
-          tile("walk", "Walk", () => startWalk(), walkOpen && s.walk.best > 0 ? `Best ${s.walk.best}` : null, walkOpen ? null : OPENS.walk),
-          tile("village", "Village", () => showVillage(), familiesIn(s) > 0 ? `${familiesIn(s)} of ${FOLK.length}` : null),
+          tile("today", "Today", () => startDaily(), keptGame(s, { mode: "daily", date: today() }) ? "Go on" : dailyOpen && s.daily.date === today() ? "Done" : dailyOpen && s.daily.streak > 1 ? `${s.daily.streak} days` : null, dailyOpen ? null : OPENS.daily),
+          tile("walk", "Walk", () => startWalk(), walkTile(s), walkOpen ? null : OPENS.walk),
+          tile("village", "Village", () => showVillage(), seam.things > s.things ? "Something new" : familiesIn(s) > 0 ? `${familiesIn(s)} of ${FOLK.length}` : null),
           tile("looks", "Looks", () => showLooks()),
         ),
       ),
     )
     view.stageChanged()
     resize()
+  }
+
+  /** How far a walk left in progress has come; or the best there has been. */
+  const walkTile = (s: Seam["save"]): string | null => {
+    const kept = keptGame(s, WALK)
+    if (kept?.ref.mode === "walk") return `${kept.ref.pairs + kept.game.done.filter((d) => d > 0).length / 2} so far`
+    return s.walk.best > 0 ? `Best ${s.walk.best}` : null
   }
 
   // ─── Setting out ───────────────────────────────────────────────────────────
@@ -320,8 +333,8 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
     if (kept || ref.mode !== "walk" || ref.stage === 0) {
       moved = []
       errandsMet = []
+      thingsBefore = seam.things
     }
-    walkSlipsAtStart = g.slips
     nodYawns = false
     screen = "play"
     screenEl.replaceChildren()
@@ -332,9 +345,8 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
     sound.song(p.setup.seed)
     buildHud()
     resize()
-    if (ref.mode === "walk" && !kept && ref.stage === 0) seam.setOut()
     seam.beginRound()
-    seam.keepResume(resumeOf())
+    keep()
     canvas.focus({ preventScroll: true })
     if (current.friend) {
       bubble(lines.friend(current.friend.id, "start"))
@@ -344,36 +356,44 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
     return true
   }
 
-  const resumeOf = (): Resume | null => {
-    if (!game || !current || game.over) return null
-    return { ref: current.ref, game: game.toData(), mind: mind?.toData() ?? null }
+  /** The game as it stands, kept: it is there to go on with whatever is played next. */
+  const keep = () => {
+    if (!game || !current || game.over) return
+    if (current.ref.mode === "walk") seam.reached(current.ref.pairs + game.found)
+    seam.keep({ ref: current.ref, game: game.toData(), mind: mind?.toData() ?? null })
+  }
+  /** Go on with this game if it was left in progress; or begin it. */
+  const goOn = (ref: Ref): boolean => {
+    const kept = keptGame(seam.save, ref)
+    if (kept) {
+      if (start(kept.ref, kept)) return true
+      seam.forget(ref)
+    }
+    return start(ref)
   }
 
   function playNext(): void {
     sound.click()
-    const r = seam.save.resume
-    if (r && (r.ref.mode !== "daily" || r.ref.date === today()) && start(r.ref, r)) return
-    if (r) seam.keepResume(null)
+    const r = newestGame(seam.save)
+    if (r && start(r.ref, r)) return
+    if (r) seam.forget(r.ref)
     const at = nextHill(seam.save)
     startHill(at.index, at.moon)
   }
-  const startHill = (index: number, moon: boolean) => start({ mode: "hill", index, moon, seed: freshSeed() })
-  const startWalk = () => start({ mode: "walk", seed: freshSeed(), stage: 0, pairs: 0, lanterns: LANTERNS })
-  const startDaily = () => start({ mode: "daily", date: today() })
+  const startHill = (index: number, moon: boolean) => goOn({ mode: "hill", index, moon, seed: freshSeed() })
+  const startWalk = () => goOn({ ...WALK, seed: freshSeed(), was: seam.save.walk.best })
+  const startDaily = () => goOn({ mode: "daily", date: today() })
   const startMatch = (who: string, yard: YardId) => {
     const r = seam.save.friends[who]
     // They take turns going first.
-    start({ mode: "friend", who, yard, seed: freshSeed(), first: ((r?.w ?? 0) + (r?.l ?? 0)) % 2 === 1 ? 1 : 0 })
+    goOn({ mode: "friend", who, yard, seed: freshSeed(), first: ((r?.w ?? 0) + (r?.l ?? 0)) % 2 === 1 ? 1 : 0 })
   }
 
   /** Leave for a menu: what was matched is kept. */
   function leave(to: "home" | "hills" | "friends"): void {
     const c = current
     seam.dropOffer()
-    if (game && c && !game.over && c.ref.mode === "walk") {
-      if (c.ref.pairs + game.found > 0) seam.finishWalk(c.ref.pairs + game.found)
-      else seam.leave()
-    } else if (game && !game.over) seam.leave()
+    if (game && c && !game.over) seam.leave(c.ref.mode === "walk" ? c.ref.pairs + game.found : 0)
     else seam.endRound(0)
     if (to === "hills" && c?.hill) showHills(c.hill.world, c.hill.moon)
     else if (to === "friends") showFriends()
@@ -446,36 +466,29 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
     paintNod()
   }
 
-  /** Three daisies: a slip pulls petals from the last one still whole. */
+  /** Three daisies, each with the petals it has left. */
   function petals(g: Game): HTMLCanvasElement[] {
-    const a = allowance(g.setup)
-    const share = [1, g.slips <= a.three ? 1 : Math.max(0, 1 - (g.slips - a.three) / (a.two - a.three + 1)), Math.max(0, 1 - g.slips / (a.three + 1))]
-    return share.map((k) => icon(28, (q, s) => {
-      const n = 9
-      const keep = Math.ceil(k * n - 0.001)
+    return petalsLeft(g.setup, g.slips).map((keep) => icon(28, (q, s) => {
       q.translate(s / 2, s / 2)
       q.scale(s / 2.2, s / 2.2)
-      const dim = scheme() === "dark"
-      for (let i = 0; i < n; i++) {
-        q.save()
-        q.rotate((i * Math.PI * 2) / n)
-        q.beginPath()
-        q.ellipse(0, -0.62, 0.23, 0.38, 0, 0, Math.PI * 2)
-        q.fillStyle = i < keep ? "#ffffff" : dim ? "rgba(255,255,255,0.12)" : "rgba(74,44,38,0.12)"
-        q.fill()
-        q.lineWidth = 0.075
-        q.strokeStyle = i < keep ? "#3b2420" : dim ? "rgba(255,255,255,0.25)" : "rgba(74,44,38,0.25)"
-        q.stroke()
-        q.restore()
-      }
-      q.beginPath()
-      q.arc(0, 0, 0.38, 0, Math.PI * 2)
-      q.fillStyle = keep > 0 ? "#ffc23a" : dim ? "rgba(255,255,255,0.14)" : "rgba(74,44,38,0.14)"
-      q.fill()
-      q.lineWidth = 0.08
-      q.strokeStyle = keep > 0 ? "#3b2420" : dim ? "rgba(255,255,255,0.3)" : "rgba(74,44,38,0.3)"
-      q.stroke()
+      drawDaisy(q, keep, ink())
     }))
+  }
+  /** What a slip cost, over the door that did it: a petal let go, or a lantern gone out. */
+  function tell(g: Game, card: number): void {
+    if (g.lanterns !== null) {
+      view.lose(card, (q, t) => {
+        q.translate(-1.1, -1.1)
+        paintIcon(q, t < 0.3 ? "lantern" : "lantern-off", 2.2, "#fff6e0")
+      })
+      return
+    }
+    const was = petalsLeft(g.setup, g.slips - 1)
+    const now = petalsLeft(g.setup, g.slips)
+    // The daisy that lost it; or, where a daisy has more slips in it than petals, the one going.
+    const lost = now.findLastIndex((n, i) => n < (was[i] as number))
+    const which = lost >= 0 ? lost : Math.max(0, now.findLastIndex((n) => n > 0))
+    view.lose(card, (q, t) => drawDaisy(q, now[which] as number, "#fff6e0", Math.max(0, (t - 0.12) / 0.7)))
   }
 
   let nodMood = ""
@@ -548,7 +561,7 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
       paintNod()
     }, "yawn")
     seam.see(SEEN_NOD)
-    seam.keepResume(resumeOf())
+    keep()
     paintNod()
   }
 
@@ -599,6 +612,7 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
       if (t.by === 0) {
         if (t.slip) {
           if (game.lanterns !== null) sound.puff()
+          tell(game, t.card)
           nodSays("slip", 0.7)
         } else nodSays("near", 0.35)
         friendSays("missYou", 0.4)
@@ -610,18 +624,18 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
     refreshHud()
     teach()
     if (t.over === "done") {
-      seam.keepResume(null)
       view.interactive = false
       after(1.45, finish, "finish")
     } else if (t.over === "dark") {
       view.interactive = false
-      seam.keepResume(null)
-      after(1.35, showDark, "finish")
+      seam.reached(current.ref.mode === "walk" ? current.ref.pairs + game.found : 0)
+      seam.forget(current.ref)
+      after(MISS_S + 0.1, showDark, "finish")
     } else {
-      if (t.kind !== "more") seam.keepResume(resumeOf())
+      if (t.kind !== "more") keep()
       if (game.setup.versus && game.turn === 1) {
         view.interactive = false
-        after(t.kind === "miss" ? 1.35 : t.kind === "match" ? 1.05 : (current.friend as Friend).pace, friendTurn, "friend")
+        after(t.kind === "miss" ? MISS_S + 0.1 : t.kind === "match" ? 1.05 : (current.friend as Friend).pace, friendTurn, "friend")
       }
     }
   }
@@ -667,17 +681,18 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
     const c = current
     view.paw = null
     if (c.ref.mode === "walk") {
-      const slipped = g.slips > walkSlipsAtStart
+      const slipped = g.slips > 0
       const pairs = c.ref.pairs + g.found
       errandsMet.push(...seam.walkOn(pairs, slipped))
       const lanterns = Math.min(LANTERNS, (g.lanterns as number) + (slipped ? 0 : 1))
       if (!slipped) sound.light()
       const relit = g.relit
-      const ok = start({ mode: "walk", seed: c.ref.seed, stage: c.ref.stage + 1, pairs, lanterns })
+      const ok = start({ mode: "walk", seed: c.ref.seed, stage: c.ref.stage + 1, pairs, lanterns, was: c.ref.was })
       if (ok && game) game.relit = relit
-      seam.keepResume(resumeOf())
+      keep()
       return
     }
+    seam.forget(c.ref)
     if (c.friend && c.ref.mode === "friend") {
       const r = seam.finishMatch(c.friend.id, c.ref.yard, g.scores[0], g.scores[1])
       errandsMet.push(...r.errands)
@@ -723,12 +738,40 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
       }),
     )
   }
-  const house = (family: number, tier: number, size: number, cls = "house") => icon(size, (g, s) => {
-    // A small house is drawn larger; all of them stand on one line.
-    const k = s * (tier < 4 ? 0.5 : tier >= 7 ? 0.375 : 0.43)
+  /** A house alone; or, in the village, with what stands in its garden and whoever is out of doors. */
+  const house = (family: number, tier: number, size: number, cls = "house", garden: readonly (number | null)[] = [], doing: Doing | null = null) => icon(size, (g, s) => {
+    // Each as large as its height allows; all of them stand on one line.
+    const k = s * Math.min(0.46, 0.94 / (0.94 - houseTop(family, tier)))
+    g.save()
     g.translate(s / 2, s * 0.965 - k * 0.92)
     g.scale(k, k)
-    drawHouse(g, family, tier)
+    drawHouse(g, family, tier, doing !== null)
+    g.restore()
+    garden.forEach((thing, i) => {
+      if (thing === null) return
+      g.save()
+      g.translate(s * (i === 0 ? 0.85 : 0.15), s * 0.845)
+      g.scale(s * 0.14, s * 0.14)
+      drawGardenThing(g, thing)
+      g.restore()
+    })
+    if (doing) outside(g, family, doing, s * 0.36, s * 0.87, s * 0.115)
+  }, cls)
+  /** Someone out in the garden with whatever the day has brought. */
+  const outside = (g: CanvasRenderingContext2D, family: number, doing: Doing, x: number, y: number, r: number) => {
+    g.save()
+    g.translate(x, y)
+    g.scale(r, r)
+    drawFolk(g, FOLK[family] as Folk, "happy")
+    g.translate(1.05, 0.2)
+    g.scale(0.62, 0.62)
+    drawProp(g, doing.prop)
+    g.restore()
+  }
+  const thingIcon = (thing: number, size: number, cls = "icon") => icon(size, (g, s) => {
+    g.translate(s / 2, s / 2)
+    g.scale(s * 0.46, s * 0.46)
+    drawGardenThing(g, thing)
   }, cls)
 
   const cleanTitles = ["All home!", "What a day!", "Every door found!", "Full house!", "Sweet dreams, hill!", "Kettles on!", "Everyone’s in!"]
@@ -769,16 +812,26 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
     if (met.length > 0) main.push(h("div", { class: "met" }, ...met.map((e) => h("span", { class: "chip" }, ic("flower", 20), h("span", { text: errandText(e) })))))
     if (cardAnswer?.gift) main.push(h("div", { class: "met" }, h("span", { class: "chip gift" }, ic("parcel", 20), h("span", { text: cardAnswer.gift.name }))))
 
-    const offer = seam.pending === "chest" && seam.canAsk ? h("button", { class: "offer", on: () => void openParcel() }, ic("parcel", 34), h("span", { text: "Open the parcel" })) : null
+    if (seam.things > thingsBefore) main.push(h("div", { class: "met" }, h("span", { class: "chip gift" }, thingIcon(seam.things - 1, 26), h("span", { text: `${thingName(seam.things - 1)} for the village` }))))
     const go = nextUp()
     const actions = h(
       "div",
       { class: "card-actions" },
       h("button", { class: "secondary round", label: "Home", on: () => (sound.click(), leave("home")) }, ic("home", 24)),
-      h("button", { class: "secondary round", label: "Play again", on: () => (sound.click(), again()) }, ic("again", 24)),
+      go.again ? null : h("button", { class: "secondary round", label: "Play again", on: () => (sound.click(), again()) }, ic("again", 24)),
       h("button", { class: "primary", on: () => (sound.click(), go.run()) }, h("span", { text: go.text }), lit("next", 20)),
     )
-    setScreen("result", h("div", { class: `card ${k.kind}${fresh ? "" : " still"}` }, h("div", { class: "card-main" }, ...main), h("div", { class: "card-side" }, offer, actions)))
+    setScreen("result", h("div", { class: `card ${k.kind}${fresh ? "" : " still"}` }, h("div", { class: "card-main" }, ...main), h("div", { class: "card-side" }, actions)))
+    refreshOffer()
+  }
+  /** The parcel is on the card while it can be opened. The rest of the card is left alone. */
+  function refreshOffer(): void {
+    const side = screenEl.querySelector(".card:not(.dark-card) .card-side")
+    if (!side) return
+    const shown = side.querySelector(".offer")
+    const can = seam.pending === "chest" && seam.canAsk
+    if (!can) shown?.remove()
+    else if (!shown) side.prepend(h("button", { class: "offer", on: () => void openParcel() }, ic("parcel", 34), h("span", { text: "Open the parcel" })))
   }
   let cardSaid = ""
 
@@ -790,17 +843,17 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
     else if (r.mode === "walk") startWalk()
     else startMatch(r.who, r.yard)
   }
-  /** What the big button does from a card. */
-  function nextUp(): { text: string; run: () => void } {
+  /** What the big button does from a card; `again`: it plays the same again, so no other button need. */
+  function nextUp(): { text: string; run: () => void; again?: boolean } {
     const c = current as Current
-    if (c.ref.mode === "walk") return { text: "Walk again", run: again }
+    if (c.ref.mode === "walk") return { text: "Walk again", run: again, again: true }
     if (c.ref.mode === "friend") {
       const i = FRIENDS.indexOf(c.friend as Friend)
       if (card?.kind === "match" && card.first && i + 1 < FRIENDS.length) return { text: `Meet ${FRIENDS[i + 1]?.name}`, run: () => {
         friendAt = i + 1
         leave("friends")
       } }
-      return { text: "Rematch", run: again }
+      return { text: "Rematch", run: again, again: true }
     }
     if (c.hill && (c.hill.index + 1) % PER_WORLD !== 0 && hillOpen(seam.save, c.hill.index + 1, c.hill.moon)) {
       const n = c.hill
@@ -837,7 +890,7 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
   function endWalk(): void {
     if (!game || current?.ref.mode !== "walk") return
     const pairs = current.ref.pairs + game.found
-    const r = seam.finishWalk(pairs)
+    const r = seam.finishWalk(pairs, current.ref.was)
     errandsMet.push(...r.errands)
     if (r.best) sound.win()
     else sound.rest()
@@ -850,7 +903,7 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
     const answer = await seam.ask("chest")
     if (arcade.over) return
     if (!answer || answer.outcome === "declined" || answer.outcome === "unavailable") {
-      renderCard(false)
+      refreshOffer()
       return
     }
     cardAnswer = answer
@@ -861,13 +914,14 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
     const answer = await seam.ask("revive")
     if (arcade.over || !game) return
     if (!answer || answer.outcome === "declined" || answer.outcome === "unavailable") {
-      showDark()
+      // The lanterns wait, as they were, unless there is no more asking.
+      if (!seam.canRelight(game.relit)) endWalk()
       return
     }
     if (answer.outcome === "correct") {
       // Lit already, under the moment: the save is safe if the page goes away now.
       game.relight(RELIT)
-      seam.keepResume(resumeOf())
+      keep()
     } else game.relit = true
     showMoment(answer, () => {
       if (!game || arcade.over) return
@@ -959,7 +1013,7 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
     const w = WORLDS[world] as (typeof WORLDS)[number]
     const tabs = h(
       "div",
-      { class: "tabs", attrs: { role: "tablist" } },
+      { class: "tabs worlds", attrs: { role: "tablist" } },
       ...WORLDS.map((x, i) => {
         const open = hillOpen(s, i * PER_WORLD, false)
         return h(
@@ -986,13 +1040,16 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
       const open = hillOpen(s, index, hillsMoon)
       const n = list[index] ?? 0
       const chosen = open && index === next.index && hillsMoon === next.moon
+      const half = keptGame(s, { mode: "hill", index, moon: hillsMoon, seed: 0 }) !== null
       return h(
         "button",
-        { class: `hill-door${open ? "" : " locked"}${chosen ? " chosen" : ""}`, disabled: !open, label: open ? `Hill ${hill.number}, ${hill.name}, ${n} of 3 daisies` : `Hill ${hill.number}, locked`, on: () => startHill(index, hillsMoon) },
+        { class: `hill-door${open ? "" : " locked"}${chosen ? " chosen" : ""}`, disabled: !open, label: open ? `Hill ${hill.number}, ${hill.name}, ${n} of 3 daisies${half ? ", go on" : ""}` : `Hill ${hill.number}, locked`, on: () => startHill(index, hillsMoon) },
         doorCard(hill, open),
         h("span", { class: "hill-name", text: hill.name }),
         // The one to play next lies on gold in both schemes.
         daisies(n, 17, chosen ? "#4a2c26" : undefined),
+        // Someone is still waiting behind these doors.
+        half ? h("span", { class: "tick half" }, ic("ajar", 26)) : null,
       )
     })
     setScreen("hills", h("div", { class: "topbar" }, tabs, closeX(() => showHome())), h("div", { class: "world-head" }, h("div", { class: "world-name", text: hillsMoon ? `${w.name} by moonlight` : w.name }), toggle, badge("daisy", String(totalDaisies(s)), "Daisies")), h("div", { class: "fill" }, h("div", { class: "hill-grid" }, ...cells)))
@@ -1061,7 +1118,7 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
       "div",
       { class: "yards" },
       ...YARDS.map((y, i) =>
-        h("button", { class: `yard${i === 0 ? " primary" : " primary alt"}`, label: `${y.name}: ${y.cells} doors`, on: () => (sound.click(), startMatch(f.id, y.id)) }, h("span", { class: "yard-name", text: y.name }), h("span", { class: "yard-doors", text: `${y.cells} doors` }), (r.y & (1 << i)) !== 0 ? h("span", { class: "tick" }, ic("daisy", 18)) : null),
+        h("button", { class: `yard${i === 0 ? " primary" : " primary alt"}`, label: `${y.name}: ${y.cells} doors`, on: () => (sound.click(), startMatch(f.id, y.id)) }, h("span", { class: "yard-name", text: y.name }), h("span", { class: "yard-doors", text: keptGame(s, { mode: "friend", who: f.id, yard: y.id, seed: 0, first: 0 }) ? "Go on" : `${y.cells} doors` }), (r.y & (1 << i)) !== 0 ? h("span", { class: "tick" }, ic("daisy", 18)) : null),
       ),
     )
     setScreen(
@@ -1122,9 +1179,12 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
     )
     const top = h("div", { class: "topbar" }, tabs, closeX(() => showHome()))
     if (tab === "village") {
+      const out = outToday(today(), s.village)
+      seam.sawThings()
       const plots = FOLK.map((_, i) => {
         const pairs = s.village[i] ?? 0
-        const b = h("button", { class: "plot", label: pairs > 0 ? `${familyName(i)}, ${TIER_NAMES[tierOf(pairs) - 1]}` : "An empty plot", on: () => (pairs > 0 ? sound.voice(i, 0.09, 0) : sound.click(), openFamily(i)) }, house(i, tierOf(pairs), 100))
+        const doing = out.get(i) ?? null
+        const b = h("button", { class: "plot", label: pairs > 0 ? `${familyName(i)}, ${TIER_NAMES[tierOf(pairs) - 1]}` : "An empty plot", on: () => (pairs > 0 ? sound.voice(i, 0.09, 0) : sound.click(), visit(i)) }, house(i, tierOf(pairs), 150, "house", gardenOf(s.garden, i), doing), isLoved(s.garden, i) ? ic("heart", 22) : null)
         return b
       })
       setScreen("village", villageArt, top, h("div", { class: "plots" }, ...plots))
@@ -1154,6 +1214,7 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
       )
       return
     }
+    const more = flowersToThing(s.flowers)
     const rows = s.errands.map((e) => {
       const bar = h("span", { class: "grow" }, h("i"))
       ;(bar.firstElementChild as HTMLElement).style.width = `${Math.round((e.have / e.need) * 100)}%`
@@ -1163,7 +1224,7 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
     setScreen(
       "village",
       top,
-      h("div", { class: "fill" }, h("div", { class: "errands" }, h("div", { class: "errand-head" }, garden(s.flowers), h("div", { class: "errand-words" }, h("div", { class: "errand-flowers", text: s.flowers === 1 ? "1 flower planted" : `${format(s.flowers)} flowers planted` }), h("div", { class: "errand-note", text: "Each errand plants one more." }))), ...rows)),
+      h("div", { class: "fill" }, h("div", { class: "errands" }, h("div", { class: "errand-head" }, garden(s.flowers), h("div", { class: "errand-words" }, h("div", { class: "errand-flowers", text: s.flowers === 1 ? "1 flower planted" : `${format(s.flowers)} flowers planted` }), h("div", { class: "errand-note", text: more === null ? "Each errand plants one more." : more === 1 ? "One more brings a new thing" : `${more} more bring a new thing` }))), ...rows)),
     )
   }
   /** Every flower planted so far, up to a meadow full: each keeps its place as more come. */
@@ -1228,22 +1289,130 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
     })
   }
 
-  function openFamily(i: number): void {
-    const pairs = seam.save.village[i] ?? 0
+  /** Things to a page of the basket. */
+  const PAGE = 10
+  let basketPage = 0
+  /** A visit: the house and its garden, what they are up to today, and the basket of things to set out. */
+  function visit(i: number, fresh = true, said: string | null = null, glad = false): void {
+    const s = seam.save
+    const pairs = s.village[i] ?? 0
     const tier = tierOf(pairs)
     const next = nextTier(pairs)
+    const doing = outToday(today(), s.village).get(i) ?? null
+    const garden = gardenOf(s.garden, i)
+    const W = 330
+    const H = 190
+    const scene = h("canvas", { class: "scene", attrs: { width: String(W * 2), height: String(H * 2), "aria-hidden": "true" } })
+    const g = scene.getContext("2d")
+    if (g) {
+      g.scale(2, 2)
+      paintHill(g, { w: W, h: H, wide: false, bar: { x: 0, y: 0, w: 0, h: 0 }, strip: { x: 0, y: 0, w: 0, h: 0 }, board: { x: 0, y: 70, w: W, h: 100 }, cols: 3, rows: 1, cw: W / 3, ch: 100, dw: 40, dh: 46 }, { palette: paletteOf(seam.wearing("hill"), scheme()), look: "meadow", scheme: scheme(), seed: 31 + i, holes: false })
+      const k = Math.min(64, 164 / (0.94 - houseTop(i, tier)))
+      g.save()
+      g.translate(W / 2, 178 - k * 0.92)
+      g.scale(k, k)
+      drawHouse(g, i, tier, glad || doing !== null)
+      g.restore()
+      garden.forEach((thing, n) => {
+        const x = W * (n === 0 ? 0.86 : 0.14)
+        g.save()
+        g.translate(x, 148)
+        g.scale(33, 33)
+        if (thing === null) {
+          g.beginPath()
+          g.ellipse(0, 0.62, 0.86, 0.3, 0, 0, Math.PI * 2)
+          g.fillStyle = "rgba(255,250,235,0.2)"
+          g.fill()
+          g.setLineDash([0.2, 0.16])
+          g.lineWidth = 0.07
+          g.strokeStyle = "rgba(255,250,235,0.85)"
+          g.stroke()
+        } else drawGardenThing(g, thing)
+        g.restore()
+      })
+      if (glad) {
+        const n = garden.findIndex((t) => t !== null && loves(i, t))
+        const x = W * (n === 0 ? 0.68 : 0.32)
+        g.save()
+        g.translate(x, 158)
+        g.scale(21, 21)
+        drawFolk(g, FOLK[i] as Folk, "happy")
+        g.restore()
+      } else if (doing) outside(g, i, doing, W * 0.34, 158, 20)
+    }
+    const put = (thing: number) => {
+      const r = seam.setOut(i, thing)
+      if (!r) return
+      if (r === "loved") {
+        sound.good()
+        sound.voice(i, 0.12, 0.2)
+      } else if (r === "set") sound.shut()
+      else sound.click()
+      visit(i, false, r === "loved" ? lines.loved(familyName(i)) : r === "set" ? lines.placed(thingName(thing)) : "Back in the basket.", r === "loved")
+    }
+    // Here, then in the basket, then in someone else's garden.
+    const rank = (t: number) => {
+      const at = whereIs(s.garden, t)
+      return at === i ? 0 : at === null ? 1 : 2
+    }
+    const things = Array.from({ length: seam.things }, (_, t) => t)
+    if (fresh) {
+      basketOrder = [...things].sort((a, b) => rank(a) - rank(b) || b - a)
+      basketPage = 0
+    }
+    const pages = Math.max(1, Math.ceil(basketOrder.length / PAGE))
+    basketPage = Math.min(basketPage, pages - 1)
+    const spots = pairs === 0 ? [] : garden.map((thing, n) => (thing === null ? null : h("button", { class: `spot s${n}`, label: `${thingName(thing)}: take it in`, on: () => put(thing) })))
+    const turn = (d: number) => {
+      sound.click()
+      basketPage = (basketPage + d + pages) % pages
+      visit(i, false, said, glad)
+      sheetEl.querySelector<HTMLButtonElement>(d < 0 ? ".turn.prev" : ".turn.nxt")?.focus({ preventScroll: true })
+    }
+    const basket = pairs === 0 ? null : basketOrder.length === 0 ? h("div", { class: "basket-none", text: "Plant flowers with errands, and things will come." }) : h(
+      "div",
+      { class: "basket" },
+      ...basketOrder.slice(basketPage * PAGE, basketPage * PAGE + PAGE).map((t) => {
+        const at = whereIs(s.garden, t)
+        return h("button", { class: `thing${at === i ? " chosen" : ""}`, label: `${thingName(t)}${at === i ? ": take it in" : at === null ? ": set it out" : `, with ${familyName(at)}: bring it here`}`, attrs: { "data-thing": String(t) }, on: () => {
+          put(t)
+          sheetEl.querySelector<HTMLButtonElement>(`[data-thing="${t}"]`)?.focus({ preventScroll: true })
+        } }, thingIcon(t, 44), at !== null && at !== i ? face(at, 20, "open", "icon at") : null)
+      }),
+    )
     const bar = h("span", { class: "grow" }, h("i"))
     ;(bar.firstElementChild as HTMLElement).style.width = `${next ? Math.round(((pairs - next.from) / (next.need - next.from)) * 100) : 100}%`
-    openSheet(
+    const say = said ?? (doing ? `${doing.say}.` : pairs > 0 ? aboutFolk(i) : "Match a pair for them and they will come.")
+    const content = h(
+      "div",
+      { class: `sheet-card visit${fresh ? "" : " still"}` },
+      h("div", { class: "scene-box" }, scene, ...spots, glad ? h("div", { class: "hearts" }, ic("heart", 30), ic("heart", 22), ic("heart", 26)) : null),
+      closeX(() => closeSheet()),
       h(
         "div",
-        { class: "sheet-card family" },
-        closeX(() => closeSheet()),
-        h("div", { class: "family-art" }, house(i, tier, 190, "family-house"), pairs > 0 ? face(i, 108, "happy", "family-face") : null),
-        h("div", { class: "family-words" }, h("div", { class: "family-name", text: pairs > 0 ? familyName(i) : "Not moved in yet" }), h("div", { class: "family-about", text: pairs > 0 ? aboutFolk(i) : "Match a pair for them and they will come." }), h("div", { class: "errand-line" }, bar, h("span", { class: "errand-count", text: next ? `${pairs}/${next.need}` : format(pairs) })), h("div", { class: "family-next", text: next ? `Next: ${(TIER_NAMES[tier] as string).toLowerCase()}` : "The finest house on the hill" })),
+        { class: "visit-side" },
+        h("div", { class: "family-name", text: pairs > 0 ? familyName(i) : "Not moved in yet" }),
+        h("div", { class: "family-about", text: said ? say : pairs > 0 && doing ? `${say} ${aboutFolk(i)}` : say }),
+        basket,
+        h(
+          "div",
+          { class: "visit-foot" },
+          pages > 1 ? h("button", { class: "round-btn turn prev", label: "Page before", on: () => turn(-1) }, flip(ic("next", 20))) : null,
+          h("div", { class: "visit-next" }, h("div", { class: "errand-line" }, bar, h("span", { class: "errand-count", text: next ? `${pairs}/${next.need}` : format(pairs) })), h("div", { class: "family-next", text: next ? `Next: ${(TIER_NAMES[tier] as string).toLowerCase()}` : "As fine as a house can be" })),
+          pages > 1 ? h("button", { class: "round-btn turn nxt", label: "Next page", on: () => turn(1) }, ic("next", 20)) : null,
+        ),
       ),
     )
+    if (fresh) {
+      openSheet(content)
+      onSheetClosed = () => {
+        if (screen !== "village") return
+        showVillage("village")
+        screenEl.querySelectorAll<HTMLButtonElement>(".plot")[i]?.focus({ preventScroll: true })
+      }
+    } else sheetEl.replaceChildren(content)
   }
+  let basketOrder: number[] = []
 
   // ─── Looks ─────────────────────────────────────────────────────────────────
 
@@ -1372,13 +1541,15 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
         g.translate(s / 2, s * 0.56)
         g.scale(s * 0.45, s * 0.45)
         drawNod(g, "asleep")
-      }, "end-nod"), ...rows.slice(0, 4), seam.save.resume ? h("div", { class: "card-said", text: "Your doors will wait just as they are." }) : null)),
+      }, "end-nod"), ...rows.slice(0, 4), newestGame(seam.save) ? h("div", { class: "card-said", text: "Your doors will wait just as they are." }) : null)),
     )
   }
 
   // ─── Sheets ────────────────────────────────────────────────────────────────
 
   let focusBefore: Element | null = null
+  /** What the screen under a sheet does once it has gone. */
+  let onSheetClosed: (() => void) | null = null
   function openSheet(content: HTMLElement): void {
     focusBefore = document.activeElement
     sheetOpen = true
@@ -1389,10 +1560,13 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
   function closeSheet(): void {
     if (!sheetOpen) return
     sheetOpen = false
+    const after = onSheetClosed
+    onSheetClosed = null
     sheetEl.hidden = true
     sheetEl.replaceChildren()
     if (focusBefore instanceof HTMLElement && focusBefore.isConnected) focusBefore.focus({ preventScroll: true })
     else canvas.focus({ preventScroll: true })
+    after?.()
   }
   function openMenu(): void {
     if (screen !== "play" || !game || arcade.over || sheetOpen) return
@@ -1414,8 +1588,9 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
   function restart(): void {
     const c = current
     if (!c || !game) return
-    if (c.ref.mode === "walk" && c.ref.pairs + game.found > 0) seam.finishWalk(c.ref.pairs + game.found)
+    if (c.ref.mode === "walk" && c.ref.pairs + game.found > 0) seam.finishWalk(c.ref.pairs + game.found, c.ref.was)
     else seam.leave()
+    seam.forget(c.ref)
     closeSheet()
     again()
   }
@@ -1543,9 +1718,20 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
     resize()
     placeVillage()
   }
-  test.hill = (n, moon = false) => void startHill(n - 1, moon)
-  test.walk = () => void startWalk()
-  test.friend = (who, yard) => startMatch(who, yard)
+  // Always dealt fresh.
+  test.hill = (n, moon = false) => {
+    const ref: Ref = { mode: "hill", index: n - 1, moon, seed: freshSeed() }
+    seam.forget(ref)
+    start(ref)
+  }
+  test.walk = () => {
+    seam.forget(WALK)
+    startWalk()
+  }
+  test.friend = (who, yard) => {
+    seam.forget({ mode: "friend", who, yard, seed: 0, first: 0 })
+    startMatch(who, yard)
+  }
   test.peek = () => (game ? { mates: game.mateOf, done: game.done, open: game.open, over: game.over, turn: game.turn, at: game.at.map((_, c) => view.doorAt(c)), settled: view.settled, reach: { w: view.layout.cw, h: view.layout.ch, foot: view.foot } } : null)
   let pilotMind: Mind | null = null
   let pilotGame: Game | null = null
@@ -1566,6 +1752,11 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
 
   let hudClock = 0
   arcade.loop((dt) => {
+    // With the menu open the hill holds its breath: no one plays on behind it.
+    if (sheetOpen && screen === "play") {
+      lastFrameAt = 0
+      return
+    }
     for (const w of [...waits]) {
       if (!waits.includes(w)) continue
       w.t -= dt
@@ -1647,8 +1838,8 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
   arcade.on("problems", () => {
     // An offer shows only while it can be taken.
     if (screen !== "result" || !game) return
-    if (game.over === "dark" && !card) showDark()
-    else if (card) renderCard(false)
+    if (card) refreshOffer()
+    else if (game.over === "dark" && !seam.asking && !seam.canRelight(game.relit)) endWalk()
   })
   arcade.on("warning", (seconds) => {
     if (seconds === 60 && screen === "play") bubble("Nearly bedtime for the hill.")
@@ -1670,22 +1861,19 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
     cancelWaits()
     // A hill in progress is kept, and comes back next visit; its round ends here.
     if (game && current && !game.over) {
-      seam.keepResume(resumeOf())
-      const r = current.ref
-      if (r.mode === "walk") {
-        seam.save.walk.best = Math.max(seam.save.walk.best, r.pairs + game.found)
-        seam.endRound(r.pairs + game.found)
-      } else seam.endRound(0)
+      keep()
+      seam.endRound(current.ref.mode === "walk" ? current.ref.pairs + game.found : 0)
     } else if (game?.over && current && screen === "play") {
       // Finished as the time ran out: it still counts.
+      seam.forget(current.ref)
       if (current.ref.mode === "walk") {
-        const slipped = game.slips > walkSlipsAtStart
+        const slipped = game.slips > 0
         if (game.over === "done") seam.walkOn(current.ref.pairs + game.found, slipped)
-        seam.finishWalk(current.ref.pairs + game.found)
+        seam.finishWalk(current.ref.pairs + game.found, current.ref.was)
       } else if (current.friend && current.ref.mode === "friend") seam.finishMatch(current.friend.id, current.ref.yard, game.scores[0], game.scores[1])
       else if (current.hill) seam.finishHill(current.hill, daisiesFor(game.setup, game.slips), game.slips)
       else if (current.ref.mode === "daily") seam.finishDaily(current.ref.date, daisiesFor(game.setup, game.slips), game.slips)
-    } else if (game?.over === "dark" && current?.ref.mode === "walk" && seam.inRound) seam.finishWalk(current.ref.pairs + game.found)
+    } else if (game?.over === "dark" && current?.ref.mode === "walk" && seam.inRound) seam.finishWalk(current.ref.pairs + game.found, current.ref.was)
     else seam.endRound(0)
     seam.timeUp()
     view.interactive = false
