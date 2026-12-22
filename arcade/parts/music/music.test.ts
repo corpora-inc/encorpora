@@ -187,6 +187,21 @@ test("a slow device: a note with no instrument yet takes a neighbor's at the rig
   assert.ok(near && Math.abs(near.hz - 220) < 12)
 })
 
+test("a note that is needed now has its instrument made next, though it was already in line", () => {
+  const shop = new Workshop(tidepool.voices)
+  for (const _ of rehearse(tidepool as unknown as ScoreSpec, 1, "title", shop)) void _
+  assert.ok(shop.left > 30)
+  const makes = (voice: string, freq: number | null) => {
+    shop.get(voice, freq, 0)
+    const left = shop.left
+    while (!shop.has(voice, freq)) shop.work(0)
+    return left - shop.left
+  }
+  // One in work may be finished on the way; no more than that.
+  assert.ok(makes("whale", 311) <= 1)
+  assert.ok(makes("tock", null) <= 1)
+})
+
 test("what a score keeps in memory is bounded, and rehearsal finds what play asks for", () => {
   for (const s of [tidepool, chase, stones] as unknown as ScoreSpec[]) {
     const shop = new Workshop(s.voices)

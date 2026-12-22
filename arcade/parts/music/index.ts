@@ -45,9 +45,15 @@ export class Workshop {
   want(voice: string, freq: number | null, now = false): void {
     const p = this.voices[voice] as Patch
     const { index, hz } = zoneOf(p, freq)
-    for (let take = 0; take < p.takes; take++) {
+    for (let i = 0; i < p.takes; i++) {
+      // Each that goes to the front goes before the last, so from the end: the first take is made first.
+      const take = now ? p.takes - 1 - i : i
       const key = Workshop.key(voice, index, take)
-      if (this.asked.has(key)) continue
+      if (this.asked.has(key)) {
+        const at = now ? this.order.findIndex((job) => job.key === key) : -1
+        if (at > 0) this.order.unshift(...this.order.splice(at, 1))
+        continue
+      }
       this.asked.add(key)
       const job = { key, work: p.make(hz, take) }
       if (now) this.order.unshift(job)
@@ -114,6 +120,16 @@ export function* rehearse(score: ScoreSpec, seed: number, first: string, shop: W
   for (const [i, state] of states.entries()) {
     const c = new Conductor(score, seed)
     c.start(0, state)
+    /** Each sound of the hand on eight rungs, in the harmony of a moment. */
+    const hand = function* (from: number): Generator<undefined, void> {
+      for (const [name, s] of Object.entries<Sound>(score.sounds))
+        if (s.on !== "drum")
+          for (let degree = 0; degree < 8; degree++) {
+            for (const e of c.sound(name, from + degree, { degree })) if ("voice" in e) shop.want(e.voice, e.freq)
+            yield
+          }
+    }
+    if (i === 0) yield* hand(1)
     // Some bars at full, then some at rest: every layer has its say.
     for (let bar = 0; bar < 16; bar++) {
       c.set(bar < 8 ? { intensity: 1, danger: i === 0 ? 0 : 1, progress: 1 } : { intensity: 0.3, danger: 0, progress: 0 })
@@ -121,12 +137,7 @@ export function* rehearse(score: ScoreSpec, seed: number, first: string, shop: W
       yield
     }
     if (i === 0) {
-      for (const [name, s] of Object.entries<Sound>(score.sounds))
-        if (s.on !== "drum")
-          for (let degree = 0; degree < 8; degree++) {
-            for (const e of c.sound(name, 1 + degree, { degree })) if ("voice" in e) shop.want(e.voice, e.freq)
-            yield
-          }
+      yield* hand(20)
       for (const name of Object.keys(score.cues)) for (const e of c.cue(name, 1)) if ("voice" in e) shop.want(e.voice, e.freq)
     }
   }
