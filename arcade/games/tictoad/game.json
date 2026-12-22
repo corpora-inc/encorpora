@@ -1,0 +1,120 @@
+{
+  "schema": 1,
+  "id": "tictoad",
+  "version": "0.1.0",
+  "title": "Tictoad",
+  "pitch": {
+    "child": "Three in a row before the toad! Watch his eyes: they give him away.",
+    "adult": "Three in a row against eight toads who can be beaten, on bigger and stranger ponds: a dragonfly, sinking lilies, four in a row, nine boards at once."
+  },
+  "play": "rounds",
+  "categories": [
+    "strategy",
+    "puzzle",
+    "calm"
+  ],
+  "bands": [
+    "k-2",
+    "3-5"
+  ],
+  "math": false,
+  "contentNotes": [],
+  "roundSeconds": 60,
+  "inputs": {
+    "touch": true,
+    "mouse": true,
+    "keyboard": true
+  },
+  "saves": true,
+  "multiplayer": "none",
+  "stage": "internal",
+  "orientation": "any",
+  "problems": [
+    "chest"
+  ],
+  "skus": {
+    "bloom-star": {
+      "price": 100
+    },
+    "bloom-sun": {
+      "price": 120
+    },
+    "bloom-iris": {
+      "price": 140
+    },
+    "bloom-poppy": {
+      "price": 160
+    },
+    "bloom-frost": {
+      "price": 180
+    },
+    "bloom-ember": {
+      "price": 200
+    },
+    "bloom-night": {
+      "price": 220
+    },
+    "hat-leaf": {
+      "price": 100
+    },
+    "hat-acorn": {
+      "price": 120
+    },
+    "hat-bow": {
+      "price": 140
+    },
+    "hat-shell": {
+      "price": 160
+    },
+    "hat-party": {
+      "price": 180
+    },
+    "hat-daisies": {
+      "price": 200
+    },
+    "hat-crown": {
+      "price": 220
+    }
+  },
+  "awards": {},
+  "events": {
+    "game-over": {
+      "pond": {
+        "type": "integer",
+        "min": 1,
+        "max": 8
+      },
+      "result": {
+        "type": "enum",
+        "values": [
+          "won",
+          "lost",
+          "shared"
+        ]
+      }
+    },
+    "offer": {
+      "reason": {
+        "type": "enum",
+        "values": [
+          "chest"
+        ]
+      },
+      "outcome": {
+        "type": "enum",
+        "values": [
+          "correct",
+          "incorrect",
+          "declined"
+        ]
+      }
+    }
+  },
+  "media": {
+    "image": "media/card.svg"
+  },
+  "burn": "standard",
+  "stress": false,
+  "pilot": true,
+  "bar": true
+}
