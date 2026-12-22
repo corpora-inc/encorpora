@@ -41,53 +41,14 @@ const coordTex = (c: Coord) =>
 const point = (x: Coord, y: Coord) => `(${coordTex(x)}, ${coordTex(y)})`;
 /** Whole-number moves with the same length, by the square of that length. */
 const moves: Record<number, [number, number][]> = {
-  25: [
-    [3, 4],
-    [4, 3],
-    [5, 0],
-    [0, 5],
-  ],
-  50: [
-    [1, 7],
-    [7, 1],
-    [5, 5],
-  ],
-  65: [
-    [1, 8],
-    [8, 1],
-    [4, 7],
-    [7, 4],
-  ],
-  85: [
-    [2, 9],
-    [9, 2],
-    [6, 7],
-    [7, 6],
-  ],
-  100: [
-    [6, 8],
-    [8, 6],
-    [10, 0],
-    [0, 10],
-  ],
-  125: [
-    [2, 11],
-    [11, 2],
-    [5, 10],
-    [10, 5],
-  ],
-  130: [
-    [3, 11],
-    [11, 3],
-    [7, 9],
-    [9, 7],
-  ],
-  169: [
-    [5, 12],
-    [12, 5],
-    [13, 0],
-    [0, 13],
-  ],
+  25: [[3, 4], [4, 3], [5, 0], [0, 5]],
+  50: [[1, 7], [7, 1], [5, 5]],
+  65: [[1, 8], [8, 1], [4, 7], [7, 4]],
+  85: [[2, 9], [9, 2], [6, 7], [7, 6]],
+  100: [[6, 8], [8, 6], [10, 0], [0, 10]],
+  125: [[2, 11], [11, 2], [5, 10], [10, 5]],
+  130: [[3, 11], [11, 3], [7, 9], [9, 7]],
+  169: [[5, 12], [12, 5], [13, 0], [0, 13]],
 };
 const turn = (r: Random, [x, y]: [number, number]): [number, number] => [
   r(0, 1) ? x : -x,
@@ -98,8 +59,7 @@ const len = (v: number) => {
   const root = Math.sqrt(v);
   return Number.isInteger(root) ? String(root) : `\\sqrt{${v}}`;
 };
-const minus = (a: number, b: number) =>
-  b < 0 ? `${a} + ${-b}` : `${a} - ${b}`;
+const minus = (a: number, b: number) => (b < 0 ? `${a} + ${-b}` : `${a} - ${b}`);
 
 export const circlePointCheck = chainFamily({
   template: circlePointCheckTemplate,
@@ -124,11 +84,7 @@ export const circlePointCheck = chainFamily({
       // the radius itself is under the root, two ways to skip a square.
       const under = on
         ? radius * radius - x * x
-        : pick(r, [
-            radius,
-            radius * radius - Math.abs(x),
-            radius * radius - x * x + 1,
-          ]);
+        : pick(r, [radius, radius * radius - Math.abs(x), radius * radius - x * x + 1]);
       need(under > 1 && !Number.isInteger(Math.sqrt(under)));
       const second = x * x + under;
       need(on === (second === radius * radius));
@@ -178,8 +134,7 @@ export const circlePointCheck = chainFamily({
       swap: false,
     };
   },
-  variant: (m) =>
-    `${m.first === m.second ? "on" : "off"}-${m.root ? "root" : "whole"}`,
+  variant: (m) => `${m.first === m.second ? "on" : "off"}-${m.root ? "root" : "whole"}`,
   render: (m, _axes, r) => {
     const { cx, cy, p, dp, dq, first, second } = m;
     const names = pick(r, ["CPQ", "KAB", "MRS", "GEF"] as const);

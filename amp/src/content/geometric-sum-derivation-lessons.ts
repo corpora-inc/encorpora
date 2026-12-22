@@ -37,8 +37,7 @@ export const geometricSumDerivationContent = workContent([
         "$S = \\frac{5(1 - 3^4)}{1 - 3} = \\frac{5 \\times (-80)}{-2} = 200$.",
         "Check by adding: $5 + 15 + 45 + 135 = 200$.",
       ],
-      answer:
-        "$S - 3S = 5 - 5 \\cdot 3^4$, so $S = \\frac{5(1 - 3^4)}{1 - 3} = 200$",
+      answer: "$S - 3S = 5 - 5 \\cdot 3^4$, so $S = \\frac{5(1 - 3^4)}{1 - 3} = 200$",
     },
     methodTitle: "Multiply, subtract, divide",
     methodText: [

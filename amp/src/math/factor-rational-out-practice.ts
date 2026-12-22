@@ -105,10 +105,14 @@ export const factorRationalOut = chainFamily({
     const show = (u: Q, v: Q) => linear(u, v, letter, m.numberFirst);
     const F = tex(f);
     const wrap = (body: string) =>
-      `${F}${body}`.includes("frac") ? `\\left(${body}\\right)` : `(${body})`;
+      `${F}${body}`.includes("frac")
+        ? `\\left(${body}\\right)`
+        : `(${body})`;
     const whole = ax.ask === "whole";
     const label = (u: Q, v: Q) =>
-      whole ? `$${F}${wrap(show(u, v))}$` : `$${show(u, v)}$`;
+      whole
+        ? `$${F}${wrap(show(u, v))}$`
+        : `$${show(u, v)}$`;
     const negative = f[0] < 0;
     const ax1 = `${tex(a)}${letter}`.replace(/^(-?)1([a-z])$/, "$1$2");
     const px = `${tex(p)}${letter}`.replace(/^(-?)1([a-z])$/, "$1$2");

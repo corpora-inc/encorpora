@@ -16,12 +16,7 @@ export const regressionFitComputeContent = workContent([
     ],
     intuition:
       "Suppose four students studied 1, 2, 4 and 5 hours and scored 60, 70, 75 and 95. More hours go with higher scores, so a line through the data rises. The mean, or average, is 3 hours and 75 points. The line of best fit always passes through that middle point. Its slope says how many points the score changes for each extra hour. The number $r$ is positive here because the line rises. It is near 1 because the points stay near the line.",
-    terms: [
-      "line-of-best-fit",
-      "correlation-coefficient",
-      "slope",
-      "mean-average",
-    ],
+    terms: ["line-of-best-fit", "correlation-coefficient", "slope", "mean-average"],
     method: [
       "Enter the $x$-values in one list and the $y$-values in a second list, in the same order.",
       "Run linear regression, the calculator command that finds the line of best fit. It gives $a$ and $b$ in $y = ax + b$, and $r$.",

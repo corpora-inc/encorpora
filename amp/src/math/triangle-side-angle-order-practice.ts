@@ -44,11 +44,7 @@ export const triangleSideAngleOrder = chainFamily({
     angles.push(180 - angles[0]! - angles[1]!);
     const sides = [r(5, 24), r(5, 24), r(5, 24)];
     const values = axes.task === "sides" ? angles : sides;
-    const sorted = [...values].sort((a, b) => a - b) as [
-      number,
-      number,
-      number,
-    ];
+    const sorted = [...values].sort((a, b) => a - b) as [number, number, number];
     if (axes.task === "sides") {
       need(sorted[0] >= 20);
       need(sorted[1] - sorted[0] >= 3 && sorted[2] - sorted[1] >= 3);
@@ -69,7 +65,8 @@ export const triangleSideAngleOrder = chainFamily({
   render: (m, axes, r) => {
     const { name, values, hidden } = m;
     const up = axes.direction === "up";
-    const side = (i: number) => [...name].filter((_, j) => j !== i).join("");
+    const side = (i: number) =>
+      [...name].filter((_, j) => j !== i).join("");
     const angle = (i: number) => `\\angle ${name[i]}`;
     const order = [0, 1, 2].sort((a, b) =>
       up ? values[a]! - values[b]! : values[b]! - values[a]!,
@@ -102,7 +99,9 @@ export const triangleSideAngleOrder = chainFamily({
       { label: show(shift(2)), feedback: touching },
     ];
     const deg = (i: number) => `${values[i]}^\\circ`;
-    const pairs = order.map((i) => `$${side(i)}$ is opposite $${angle(i)}$`);
+    const pairs = order.map(
+      (i) => `$${side(i)}$ is opposite $${angle(i)}$`,
+    );
     const chain = (part: (i: number) => string) =>
       order.map(part).join(up ? " < " : " > ");
     if (bySides) {
@@ -123,16 +122,7 @@ export const triangleSideAngleOrder = chainFamily({
     }
     const [short, long] = m.unit;
     return choiceSurface(r, {
-      prompt: `In triangle $${name}$, ${[2, 0, 1]
-        .map(
-          (i, at) =>
-            `${at === 2 ? "and " : ""}$${side(i)} = ${values[i]}$ ${short}`,
-        )
-        .join(", ")
-        .replace(
-          ", and",
-          " and",
-        )}. Which lists the angles from ${ends[0]} to ${ends[1]}?`,
+      prompt: `In triangle $${name}$, ${[2, 0, 1].map((i, at) => `${at === 2 ? "and " : ""}$${side(i)} = ${values[i]}$ ${short}`).join(", ").replace(", and", " and")}. Which lists the angles from ${ends[0]} to ${ends[1]}?`,
       label: "Choose the order",
       options,
       hint: `Start with the ${ends[0] === "smallest" ? "shortest" : "longest"} side, ${values[first]} ${long}. Which angle is across from it, at the vertex it does not touch?`,

@@ -182,14 +182,12 @@ const shows: { id: string; kind: Kind | null; label: string }[] = [
   {
     id: "a",
     kind: "strong-positive",
-    label:
-      "A strong linear association: as $x$ increases, $y$ tends to increase",
+    label: "A strong linear association: as $x$ increases, $y$ tends to increase",
   },
   {
     id: "b",
     kind: "strong-negative",
-    label:
-      "A strong linear association: as $x$ increases, $y$ tends to decrease",
+    label: "A strong linear association: as $x$ increases, $y$ tends to decrease",
   },
   {
     id: "c",

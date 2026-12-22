@@ -73,7 +73,8 @@ export const ruleDomainRange = chainFamily({
   variant: (m) => m.task,
   render: (m, _axes, r) => {
     const { shape, a, h, k } = m;
-    const part = shape === "square" ? `$(${inside(h)})^2$` : `$|${inside(h)}|$`;
+    const part =
+      shape === "square" ? `$(${inside(h)})^2$` : `$|${inside(h)}|$`;
     const never =
       shape === "square"
         ? `A square is never negative, so ${part} is 0 or more.`

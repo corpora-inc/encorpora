@@ -70,7 +70,9 @@ export const geometricSumDerivation = chainFamily({
     const q = whole ? String(ratio.n) : `\\frac{${ratio.n}}{${ratio.d}}`;
     const base = whole ? q : `\\left(${q}\\right)`;
     const power = (k: number) =>
-      k === 0 ? `${a}` : `${a} \\cdot ${k === 1 ? q : `${base}^${k}`}`;
+      k === 0
+        ? `${a}`
+        : `${a} \\cdot ${k === 1 ? q : `${base}^${k}`}`;
     const sum = (exponents: number[]) => exponents.map(power).join(" + ");
     const upTo = (from: number, to: number, by = 1) =>
       Array.from({ length: (to - from) / by + 1 }, (_, i) => from + i * by);
@@ -84,7 +86,10 @@ export const geometricSumDerivation = chainFamily({
     ] as const;
     const written = (hole?: number) =>
       lines
-        .map((text, i) => `Line ${i + 1}: ${i === hole ? "$\\square$" : text}`)
+        .map(
+          (text, i) =>
+            `Line ${i + 1}: ${i === hole ? "$\\square$" : text}`,
+        )
         .join(". ");
     const intro = `Here is a way to find the sum $S$ of a geometric series with first term $${a}$, common ratio $${q}$ and ${words[count]} terms.`;
     const steps = [
