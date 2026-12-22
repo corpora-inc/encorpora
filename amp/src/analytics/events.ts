@@ -373,9 +373,8 @@ export const funnelPropsSchemas = {
       question: z.enum(RESEARCH_JOIN_QUESTIONS).optional(),
       campaign: z.enum(CAMPAIGN_NAMES).optional(),
     })
-    .refine((p) => (p.step === "stop") === (p.question !== undefined), {
-      message: "Only a stop names its question",
-    }),
+    // Only a stop names its question. No message: this ships in the entry.
+    .refine((p) => (p.step === "stop") === !!p.question),
   /** A first-run screen shown, or its step done, with the persona when the
    * screen belongs to one ("What brings you to AMP?" and email confirmation
    * come before or outside a persona). */
