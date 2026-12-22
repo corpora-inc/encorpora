@@ -3,7 +3,7 @@
 
 import { type Dive, divers, freshDeep, lanterns, recordDive, trails } from "../../../../dynawalla/games/horde/src/game/deep.ts"
 import { freshProgress, recordRun, unlocked } from "../../../../dynawalla/games/horde/src/game/progress.ts"
-import { isOpen, KINDS, nextStage, WATERS } from "../../../../dynawalla/games/horde/src/game/waters.ts"
+import { guardianOf, isOpen, KINDS, nextStage, WATERS } from "../../../../dynawalla/games/horde/src/game/waters.ts"
 import { type Career, simulate } from "../../../parts/career/index.ts"
 import measured from "./measured.json" with { type: "json" }
 
@@ -47,13 +47,15 @@ export async function career(child: Child, sessions = 100, seed = 11): Promise<C
         const luck = 0.6 + rng() * 0.8
         const seconds = Math.min(left, c.seconds * luck)
         const cleared = seconds > 60 && rng() < c.cleared
-        const guardian = WATERS[water]?.guardian
+        const guardian = guardianOf({ water, depth })
+        const own = WATERS[water]?.guardian
         const lit = Object.fromEntries(Object.entries(c.lit).map(([k, n]) => {
           const many = (n ?? 0) * (seconds / c.seconds)
           // A part of a creature is a chance of one.
+          if (k === own && own !== guardian) return [k, 0]
           return [k, k === guardian ? (cleared ? Math.max(1, Math.round(many)) : 0) : Math.floor(many + rng())]
         }))
-        if (cleared && guardian) lit[guardian] ??= 1
+        if (cleared) lit[guardian] ??= 1
         const dive: Dive = { water, depth, seconds, cleared, wish: rng() < c.wished, lit }
         const slain = Object.values(lit).reduce((x, n) => x + n, 0)
         const run = recordRun(progress, { slain, seconds, level: c.level }).progress

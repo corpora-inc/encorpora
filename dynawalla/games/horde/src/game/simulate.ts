@@ -32,6 +32,7 @@ export function dive(options: {
   g.progress = { ...freshProgress(), slain, start: options.start ?? null, deep: { ...freshDeep(), ...options.deep } }
   g.water = options.water ?? null
   g.ui.onStart()
+  if (options.water !== undefined && g.dive.stage.water !== options.water) throw new Error(`water ${options.water} is not open to this child: the dive went to ${g.dive.stage.water}`)
   const child = new Pilot(rngOf(options.seed * 7919 + 3), CHILDREN[options.child])
   const cap = options.cap ?? 420
   const dt = 1 / 60

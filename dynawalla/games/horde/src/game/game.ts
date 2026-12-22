@@ -1028,6 +1028,40 @@ export class Game {
           if (E.hitCd[i] > 0) E.hitCd[i] -= dt
           continue
         }
+        case BEHAVIOUR.FLUTTER: {
+          // A figure of eight that drifts the diver's way.
+          const t = this.runT * 3.1 + E.st[i] * 7
+          const s = Math.sin(t) * 1.7
+          const on = 0.55 + Math.sin(t * 2) * 0.85
+          const ox = wx
+          wx = wx * on - wy * s
+          wy = wy * on + ox * s
+          break
+        }
+        case BEHAVIOUR.HOP: {
+          // Still, gathering itself; then one leap to where the diver was.
+          E.st[i] -= dt
+          if (E.st2[i] > 0) {
+            E.st2[i] -= dt
+            wx = Math.cos(E.rot[i])
+            wy = Math.sin(E.rot[i])
+            const up = Math.sin((Math.max(0, E.st2[i]) / 0.42) * Math.PI)
+            E.x[i] += wx * spd * up * dt * 1.15
+            E.y[i] += wy * spd * up * dt * 1.15
+          } else if (E.st[i] <= 0) {
+            E.st[i] = 1.25 + this.rng() * 0.7
+            E.st2[i] = 0.42
+            E.rot[i] = Math.atan2(dy, dx) + (this.rng() - 0.5) * 0.5
+          }
+          E.vx[i] *= 1 - Math.min(1, dt * 7)
+          E.vy[i] *= 1 - Math.min(1, dt * 7)
+          E.x[i] += E.vx[i] * dt
+          E.y[i] += E.vy[i] * dt
+          if (E.flash[i] > 0) E.flash[i] = Math.max(0, E.flash[i] - dt * 5.5)
+          if (E.hitCd[i] > 0) E.hitCd[i] -= dt
+          this.breathe(i, dx, dy, d, dt)
+          continue
+        }
         case BEHAVIOUR.BLINK: {
           E.st[i] -= dt
           if (E.st[i] <= 0) {
@@ -1063,6 +1097,7 @@ export class Game {
           break
       }
 
+      if (!def.elite) this.breathe(i, dx, dy, d, dt)
       const tvx = wx * spd
       const tvy = wy * spd
       const acc = 1 - Math.pow(0.02, dt)
@@ -1741,6 +1776,11 @@ export class Game {
       } else {
         G.vx[i] *= 1 - Math.min(1, dt * 3.2)
         G.vy[i] *= 1 - Math.min(1, dt * 3.2)
+      }
+      const breath = this.dive?.tides.breath ?? 0
+      if (breath !== 0) {
+        G.x[i] += (dx / d) * breath * 130 * dt
+        G.y[i] += (dy / d) * breath * 130 * dt
       }
       G.x[i] += G.vx[i] * dt
       G.y[i] += G.vy[i] * dt
@@ -2931,6 +2971,14 @@ export class Game {
     return true
   }
 
+  /** The MOON POOL draws every creature in toward the diver, and lets it go. */
+  private breathe(i: number, dx: number, dy: number, d: number, dt: number): void {
+    const b = this.dive?.tides.breath ?? 0
+    if (b === 0) return
+    this.E.x[i] += (dx / d) * b * 52 * dt
+    this.E.y[i] += (dy / d) * b * 52 * dt
+  }
+
   private rollUp(i: number): void {
     this.E.st2[i] = 0
     this.E.st[i] = ROLL_SECONDS
@@ -2949,6 +2997,25 @@ export class Game {
       if (E.hitCd[i] > 0) E.hitCd[i] -= dt
     }
     if (how === ROLY) return this.roll(i, dx, dy, d, dt)
+    if (how === 6 && E.st2[i] > 0) {
+      // MOONCALF: one long breath draws the diver in; then out it comes, in bubbles.
+      E.st2[i] -= dt
+      if (d > E.radius[i] * 2.4) {
+        this.px -= (dx / d) * 74 * dt
+        this.py -= (dy / d) * 74 * dt
+      }
+      E.flash[i] = 0.2 + 0.2 * Math.sin(this.runT * 9)
+      if (E.hitCd[i] > 0) E.hitCd[i] -= dt
+      if (E.st2[i] <= 0) {
+        E.flash[i] = 0
+        this.audio.vent()
+        for (let k = 0; k < 12; k++) {
+          const a = (k / 12) * Math.PI * 2 + this.runT
+          this.enemyShot(E.x[i], E.y[i], Math.cos(a), Math.sin(a), 9, 125)
+        }
+      }
+      return true
+    }
     if (E.st2[i] > 0) {
       // Drawing itself up (still, and shining), then going, straight.
       E.st2[i] -= dt
@@ -2999,6 +3066,11 @@ export class Game {
         E.st[i] = 2.2
         E.st2[i] = 1.6
         family(2, "prick")
+        break
+      case 6:
+        E.st[i] = 3.2
+        E.st2[i] = 2.2
+        this.audio.turn()
         break
       default:
         E.st[i] = 3.4
@@ -3102,6 +3174,14 @@ export class Game {
       r.sprite(c.x, c.y, 80, 80, 0, 1, 0.8, 0.3, 0.3 + 0.08 * Math.sin(t * 3), SHAPE.DISC, 1.5, 0)
       r.sprite(c.x, c.y, 34, 34, 0, 0.72, 0.42, 0.18, 1, LOOK.CHEST, t, 0)
       this.drawOffscreenMarker(c.x, c.y, hw, hh, 1, 0.8, 0.34)
+    }
+    if (d.water.rule === "breath" && !this.reduced && this.mode === "play") {
+      // Rings closing on the diver as it breathes in, opening as it breathes out.
+      const b = d.tides.breath
+      for (let k = 0; k < 3; k++) {
+        const at = (((k / 3 + (b > 0 ? 1 - (t * 0.22) % 1 : (t * 0.22) % 1)) % 1) + 1) % 1
+        r.sprite(this.px, this.py, 90 + at * 300, 90 + at * 300, 0, 0.86, 0.84, 1, 0.3 * Math.abs(b) * (1 - at), SHAPE.RING, 0.02, 0.1)
+      }
     }
     if (d.water.rule === "current" && !this.reduced && this.mode === "play") {
       const speed = Math.hypot(d.tides.cx, d.tides.cy)

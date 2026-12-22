@@ -1,5 +1,5 @@
 /**
- * The arcade's sea: six waters, each with its own creatures, its own way of
+ * The arcade's sea: seven waters, each with its own creatures, its own way of
  * behaving and a guardian; and the order a child meets them in.
  *
  * A dive goes to one water at one depth. Its guardian comes partway through;
@@ -8,7 +8,7 @@
  * always one more depth, tougher than the last.
  */
 
-export type Rule = "calm" | "current" | "treasure" | "vents" | "ice" | "dark"
+export type Rule = "calm" | "current" | "treasure" | "vents" | "ice" | "dark" | "breath"
 
 export type Cast = { readonly key: string; readonly from: number; readonly weight: number }
 
@@ -58,6 +58,11 @@ export const WATERS: readonly Water[] = [
     cast: [c("glimmer", 0, 46), c("mimsy", 0, 50), c("drifter", 0, 50), c("glide", 1.0, 26), c("prick", 0.8, 22), c("spitter", 1.8, 26)],
     deep: [0.014, 0.018, 0.055], glow: [0.14, 0.16, 0.44],
   },
+  {
+    id: "moon", name: "MOON POOL", line: "The water breathes in, and out", rule: "breath", guardian: "mooncalf",
+    cast: [c("flutter", 0, 70), c("lop", 0, 56), c("leech", 0.8, 28), c("glide", 1.2, 24), c("mimsy", 1.8, 24)],
+    deep: [0.105, 0.085, 0.190], glow: [0.62, 0.58, 0.80],
+  },
 ]
 
 /** The kinds that swarm, and those that guard: the pages of the book. */
@@ -77,12 +82,15 @@ export const KINDS: readonly { readonly key: string; readonly name: string; read
   { key: "lancer", name: "SKEWER", many: "SKEWERS", manner: "Lines up, then cannot stop." },
   { key: "glide", name: "GLIDE", many: "GLIDES", manner: "Only passing through." },
   { key: "glimmer", name: "GLIMMER", many: "GLIMMERS", manner: "A small lamp. Then a large mouth." },
+  { key: "flutter", name: "FLUTTER", many: "FLUTTERS", manner: "Wings, and no plan at all." },
+  { key: "lop", name: "LOP", many: "LOPS", manner: "Sits. Sits. Leaps." },
   { key: "queen", name: "QUEEN BOBBLE", many: "QUEEN BOBBLES", manner: "Brings the whole family.", guards: true },
   { key: "captain", name: "CAPTAIN SIDLE", many: "CAPTAIN SIDLES", manner: "Charges. Sideways.", guards: true },
   { key: "inkwell", name: "INKWELL", many: "INKWELLS", manner: "Throws ink in every direction.", guards: true },
   { key: "bellows", name: "BELLOWS", many: "BELLOWS", manner: "Breathes in. Give it room.", guards: true },
   { key: "sail", name: "THE GREAT SAIL", many: "GREAT SAILS", manner: "Crosses the whole sea at once.", guards: true },
   { key: "oldlamp", name: "OLD LAMP", many: "OLD LAMPS", manner: "Older than the dark. Still curious.", guards: true },
+  { key: "mooncalf", name: "MOONCALF", many: "MOONCALVES", manner: "One long breath, and you are nearer.", guards: true },
   { key: "roly", name: "OLD ROLY", many: "OLD ROLIES", manner: "Rolls up tight. Always gets dizzy.", guards: true },
 ]
 
@@ -93,8 +101,9 @@ export type Stage = { readonly water: number; readonly depth: number }
 /** Who guards a dive: the water's own, and at every other depth from the fifth, OLD ROLY. */
 export const guardianOf = (stage: Stage): string => (stage.depth >= 5 && stage.depth % 2 === 1 ? "roly" : (WATERS[stage.water] ?? WATERS[0]!).guardian)
 
-/** Waters open at 0, 1, 3, 6, 10 and 15 depths cleared. */
-export const opensAt = (water: number): number => (water * (water + 1)) / 2
+/** Depths cleared before each water opens. The last is a long way out: something for a child who stays. */
+const OPENS = [0, 1, 3, 6, 10, 15, 30]
+export const opensAt = (water: number): number => OPENS[water] ?? Number.POSITIVE_INFINITY
 
 export const clearsOf = (cleared: readonly number[]): number => cleared.reduce((a, n) => a + n, 0)
 
@@ -141,6 +150,9 @@ export class Tides {
   cx = 0
   cy = 0
   readonly vents: Vent[] = []
+  /** The pool's breath: 1 drawing everything in to the diver, -1 sending it away. */
+  breath = 0
+  private lung = 0
   chest: { x: number; y: number } | null = null
   private angle: number
   private next = 4
@@ -180,6 +192,11 @@ export class Tides {
           this.vents.push({ x: x + Math.cos(a) * d, y: y + Math.sin(a) * d, t: VENT_WARN + i * 0.18, r: 78 })
         }
       }
+    } else if (this.rule === "breath") {
+      const was = this.breath
+      this.lung += dt
+      this.breath = Math.sin((this.lung * Math.PI * 2) / 10)
+      if (was <= 0 && this.breath > 0) out.push({ kind: "turn" })
     } else if (this.rule === "treasure") {
       if (this.chest === null && this.next <= 0) {
         const a = this.rng() * Math.PI * 2

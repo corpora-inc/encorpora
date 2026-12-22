@@ -20,6 +20,8 @@ export const BEHAVIOUR = {
   BLINK: 11,
   THIEF: 12,
   GUARD: 13,
+  FLUTTER: 14,
+  HOP: 15,
 } as const
 
 export type EnemyDef = {
@@ -114,6 +116,8 @@ export const ENEMIES: EnemyDef[] = [
   arcadeOnly("prick", 40, 14, 17, 18, 3, [0.70, 0.42, 0.95], BEHAVIOUR.MINE, 0.3),
   arcadeOnly("mimsy", 32, 50, 17, 12, 3, [1.0, 0.56, 0.72], BEHAVIOUR.BLINK, 0.9),
   arcadeOnly("glimmer", 46, 40, 19, 18, 4, [0.36, 0.58, 0.72], BEHAVIOUR.CHARGE, 0.5),
+  arcadeOnly("flutter", 22, 96, 16, 9, 2, [0.72, 0.74, 1.0], BEHAVIOUR.FLUTTER, 1.2),
+  arcadeOnly("lop", 38, 300, 17, 14, 3, [0.96, 0.90, 0.86], BEHAVIOUR.HOP, 0.6),
   arcadeOnly("snap", 18, 118, 13, 5, 2, [1.0, 0.70, 0.40], BEHAVIOUR.THIEF, 1.3),
   guardian("queen", 0, [0.30, 0.86, 1.0]),
   guardian("captain", 1, [1.0, 0.48, 0.32]),
@@ -121,6 +125,7 @@ export const ENEMIES: EnemyDef[] = [
   guardian("bellows", 3, [1.0, 0.72, 0.30]),
   guardian("sail", 4, [0.62, 0.84, 1.0]),
   guardian("oldlamp", 5, [0.34, 0.66, 0.62]),
+  guardian("mooncalf", 6, [0.70, 0.76, 0.88]),
   // Less life than the rest: it can be reached only a third of the time.
   { ...guardian("roly", ROLY, [0.80, 0.62, 0.90]), hp: 60 },
 ]

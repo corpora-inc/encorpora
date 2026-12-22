@@ -5,7 +5,7 @@
  */
 export const LOOK = {
   JELLY: 10, DART: 11, PUFFER: 12, SQUID: 13, STAR: 14, SWORD: 15, SHELL: 16, CRAB: 17, EEL: 18, RAY: 19,
-  URCHIN: 20, OCTO: 21, ANGLER: 22, SHRIMP: 23, TURTLE: 24, SEAHORSE: 25, NARWHAL: 26, LANTERN: 27, CROWN: 28, CHEST: 29, ROLY: 30, BALL: 31,
+  URCHIN: 20, OCTO: 21, ANGLER: 22, SHRIMP: 23, TURTLE: 24, SEAHORSE: 25, NARWHAL: 26, LANTERN: 27, CROWN: 28, CHEST: 29, ROLY: 30, BALL: 31, WINGS: 32, LOP: 33, CALF: 34,
 } as const
 
 export type Look = {
@@ -41,6 +41,9 @@ export const LOOKS: Readonly<Record<string, Look>> = {
   bellows: look(LOOK.PUFFER, "side", 1.35),
   sail: look(LOOK.RAY, "spin", 1.6),
   oldlamp: look(LOOK.ANGLER, "side", 1.5),
+  flutter: look(LOOK.WINGS, "up", 1.75),
+  lop: look(LOOK.LOP, "side", 1.55),
+  mooncalf: look(LOOK.CALF, "side", 1.5),
   roly: look(LOOK.ROLY, "side", 1.45),
   "roly-shut": look(LOOK.BALL, "up", 1.35),
   lumi: look(LOOK.LANTERN, "side"),

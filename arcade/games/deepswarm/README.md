@@ -8,15 +8,21 @@ in that package and is never reached from Dynawalla.
 
 ## A dive
 
-- **Six waters**, each with its own floor, its own creatures and its own way:
+- **Seven waters**, each with its own floor, its own creatures and its own way:
   the reef is calm, the kelp has a current, the ship has treasure, the vents
-  have rings that rise, the ice slides, the deep is dark
+  have rings that rise, the ice slides, the deep is dark, the
+  moon pool breathes everything in and out
   (`horde/src/game/waters.ts`).
 - **A guardian** comes a minute in. Send it home and that depth is cleared;
   the dive goes on for as long as the light lasts, with visitors. Waters open
-  at 1, 3, 6, 10 and 15 depths cleared, and each always has one depth more.
+  at 1, 3, 6, 10, 15 and 30 depths cleared, and each always has one depth more.
   After two dives that clear nothing, another water is offered.
-- **Twenty-one creatures** with faces, names and manners, drawn by the sprite
+- **OLD ROLY** guards every other depth from the fifth, in every water. It
+  rolls up and goes round in a closing spiral, and light bounces off; then it
+  is dizzy, and opens. It takes three openings, whatever the diver carries
+  (`roly.test.ts`). In ten simulated dives a careless child sent it home in
+  none after two short dives, and in nine once the sea was at its gentlest.
+- **Twenty-five creatures** with faces, names and manners, drawn by the sprite
   shader (`horde/src/gfx/looks.ts`), and kept in the book with eight
   lanterns each.
 - **Eleven lights.** Cards are a picture, a name, one plain change and how far
@@ -41,12 +47,12 @@ and rules; `src/career.test.ts` holds it, and this table.
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | 3 | 3 | 13 | 14 | 3 | 2 | 2 | 37 |
 | 5 | 5 | 12 | 21 | 44 | 7 | 4 | 4 | 57 |
-| 10 | 6 | 21 | 21 | 57 | 8 | 6 | 6 | 28 |
-| 20 | 6 | 28 | 21 | 76 | 10 | 6 | 8 | 30 |
-| 50 | 6 | 41 | 21 | 96 | 10 | 6 | 12 | 37 |
-| 100 | 6 | 51 | 21 | 111 | 10 | 6 | 12 | 25 |
+| 10 | 6 | 21 | 22 | 57 | 8 | 6 | 6 | 29 |
+| 20 | 6 | 28 | 22 | 76 | 10 | 6 | 8 | 30 |
+| 50 | 7 | 46 | 25 | 107 | 10 | 6 | 12 | 57 |
+| 100 | 7 | 62 | 25 | 122 | 10 | 6 | 12 | 31 |
 
-The longest wait for something new: 5 sessions.
+The longest wait for something new: 7 sessions.
 
 A careless child waits at most 5 sessions for something new before the
 fiftieth, a careful one 2. These are simulated children: four dives in each

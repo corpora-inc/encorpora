@@ -6,7 +6,7 @@ import { DIVERS, freshDeep, LAMPS, lanternsAt, mercy, mergeDeep, readDeep, recor
 import { E_INDEX, ENEMIES } from "./enemies.ts"
 import { headless, inside } from "./headless.ts"
 import { freshProgress, mergeProgress, readProgress, recordRun } from "./progress.ts"
-import { guardianOf, isOpen, KINDS, nextStage, opensAt, Tides, WATERS } from "./waters.ts"
+import { isOpen, KINDS, nextStage, opensAt, Tides, WATERS } from "./waters.ts"
 import { makeWish, wishAt } from "./wishes.ts"
 import { LINES, type Moment, Words } from "./words.ts"
 import { LOOKS } from "../gfx/looks.ts"
@@ -44,7 +44,7 @@ test("clearing what is offered opens every water in turn, and there is always a 
     }
     cleared[s.water] = s.depth
   }
-  assert.deepEqual(order, [0, 1, 2, 3, 4, 5])
+  assert.deepEqual(order, [0, 1, 2, 3, 4, 5, 6])
 })
 
 test("a child stuck at one depth is offered another water, then comes back", () => {
@@ -73,7 +73,8 @@ test("a save from before the waters loads with every number it had", () => {
 test("a broken shelf reads as what can be trusted in it, and a choice not open is not kept", () => {
   assert.deepEqual(readDeep("x"), freshDeep())
   const d = readDeep({ cleared: [2, "3", -1, Number.NaN, 1e9], lit: { drifter: 40.8, nobody: 9 }, wishes: null, diver: "curl", trail: "pearl", short: {} })
-  assert.deepEqual(d.cleared, [2, 0, 0, 0, 999, 0])
+  assert.deepEqual(d.cleared, [2, 0, 0, 0, 999, 0, 0])
+  assert.deepEqual(readDeep({ cleared: [4, 3, 2, 1, 1, 1] }).cleared, [4, 3, 2, 1, 1, 1, 0], "a save from when there were six waters")
   assert.deepEqual(d.lit, { drifter: 40 })
   assert.equal(d.diver, "curl", "999 depths open every diver")
   assert.equal(readDeep({ diver: "curl", trail: "pearl" }).diver, "lumi")
@@ -84,7 +85,7 @@ test("two devices keep the larger of everything, and the whole save stays small"
   const a = { ...freshDeep(), cleared: [3, 1, 0, 0, 0, 0], lit: { drifter: 10, husk: 4 }, wishes: 2, diver: "shelly" as const }
   const b = { ...freshDeep(), cleared: [1, 2, 0, 0, 0, 0], lit: { drifter: 30 }, wishes: 5 }
   const m = mergeDeep(a, b)
-  assert.deepEqual([m.cleared, m.lit, m.wishes, m.diver], [[3, 2, 0, 0, 0, 0], { drifter: 30, husk: 4 }, 5, "shelly"])
+  assert.deepEqual([m.cleared, m.lit, m.wishes, m.diver], [[3, 2, 0, 0, 0, 0, 0], { drifter: 30, husk: 4 }, 5, "shelly"])
   assert.deepEqual(mergeProgress({ ...freshProgress(), deep: a }, freshProgress()).deep, a)
   assert.deepEqual(recordRun({ ...freshProgress(), deep: a }, { slain: 5, seconds: 9, level: 1 }).progress.deep, a)
   const full = { ...freshDeep(), cleared: WATERS.map(() => 999), lit: Object.fromEntries(KINDS.map((k) => [k.key, 1e8])), wishes: 1e6 }
@@ -222,6 +223,70 @@ test("a deep dive begins gently; the first depth is always what the creatures de
   assert.equal(harmAt(1, 0), 1)
   assert.equal(harmAt(1, 60), 1)
   assert.ok(Math.abs(harmAt(6, 0) / harmAt(6, 30) - 0.5) < 1e-9)
+})
+
+test("the pool breathes in and out, evenly, and says when it turns", () => {
+  const pool = new Tides("breath", 1, seeded(3))
+  let turns = 0
+  let sum = 0
+  let most = 0
+  for (let i = 0; i < 60 * 40; i++) {
+    turns += pool.update(1 / 60, 0, 0).filter((e) => e.kind === "turn").length
+    sum += pool.breath
+    most = Math.max(most, Math.abs(pool.breath))
+  }
+  assert.ok(turns >= 3 && turns <= 5)
+  assert.ok(most > 0.95 && Math.abs(sum / 2400) < 0.05)
+})
+
+test("in the MOON POOL a breath in brings the creatures and gems, and a breath out takes them", () => {
+  const moved = (breath: number) => {
+    const g = inside(headless({ seed: 5 }))
+    g.progress = { ...freshProgress(), deep: { ...freshDeep(), cleared: [9, 9, 9, 9, 9, 9, 0] } }
+    g.water = 6
+    g.ui.onStart()
+    g.shoaled = g.burst = true
+    g.director = () => {}
+    g.build.weapons.length = 0
+    g.build.stats.magnet = 0
+    g.dive.tides.update = () => { g.dive.tides.breath = breath; return [] }
+    g.dive.tides.breath = breath
+    const i = g.spawnAt(g.px + 260, g.py, E_INDEX["prick"], 0)
+    g.dropGem(g.px + 260, g.py, 1)
+    for (let k = 0; k < 60; k++) g.step(1 / 60)
+    return [g.E.x[i] - g.px, g.G.x[0] - g.px]
+  }
+  const [inE, inG] = moved(1) as [number, number]
+  const [outE, outG] = moved(-1) as [number, number]
+  assert.ok(inE < outE - 40 && inG < outG - 60)
+})
+
+test("a LOP sits, then leaps; a FLUTTER never holds a line", () => {
+  const path = (key: string) => {
+    const g = inside(headless({ seed: 5 }))
+    g.ui.onStart()
+    g.shoaled = g.burst = true
+    g.director = () => {}
+    g.build.weapons.length = 0
+    g.build.stats.hp = 1e7
+    const i = g.spawnAt(g.px + 400, g.py, E_INDEX[key], 0)
+    const speeds: number[] = []
+    let turned = 0
+    let last = 0
+    for (let k = 0; k < 60 * 6; k++) {
+      const x = g.E.x[i]
+      const y = g.E.y[i]
+      g.step(1 / 60)
+      const a = Math.atan2(g.E.y[i] - y, g.E.x[i] - x)
+      speeds.push(Math.hypot(g.E.x[i] - x, g.E.y[i] - y) * 60)
+      turned += Math.abs(Math.atan2(Math.sin(a - last), Math.cos(a - last)))
+      last = a
+    }
+    return { still: speeds.filter((v) => v < 12).length / speeds.length, top: Math.max(...speeds), turned }
+  }
+  const lop = path("lop")
+  assert.ok(lop.still > 0.4 && lop.top > 180, JSON.stringify(lop))
+  assert.ok(path("flutter").turned > 8)
 })
 
 test("divers trade one thing for another, and their words are true in the water", () => {

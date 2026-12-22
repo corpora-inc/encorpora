@@ -302,6 +302,41 @@ vec4 beast(int id, vec2 p, float t, vec3 c) {
     lay(o, deep, max(r - 0.73, abs(fract((q.x + 0.35 * q.y * q.y) * 3.2) - 0.5) - 0.08));
     lay(o, pale, max(r - 0.70, abs(fract((q.x + 0.35 * q.y * q.y) * 3.2 + 0.24) - 0.5) - 0.035));
     lay(o, pale, ell(p, vec2(-0.28, 0.44), vec2(0.17, 0.09)));
+  } else if (id == 32) {                           // sea butterfly
+    float f = 0.62 + 0.38 * sin(t * 2.6);
+    vec2 q = vec2(abs(p.x) / f, p.y);
+    ink(o, c, ell(q, vec2(0.48, 0.26), vec2(0.44, 0.40)));
+    ink(o, deep, ell(q, vec2(0.38, -0.30), vec2(0.30, 0.30)));
+    lay(o, pale, ell(q, vec2(0.54, 0.30), vec2(0.20, 0.17)));
+    lay(o, pale, length(q - vec2(0.42, -0.32)) - 0.09);
+    ink(o, vec3(0.98, 0.95, 1.0), ell(p, vec2(0.0, -0.06), vec2(0.17, 0.50)));
+    lay(o, deep, cap(vec2(abs(p.x), p.y), vec2(0.05, 0.42), vec2(0.20, 0.74), 0.026));
+    ink(o, vec3(0.98, 0.95, 1.0), length(p - vec2(0.0, 0.34)) - 0.23);
+    eye(o, p, vec2(-0.09, 0.36), 0.095); eye(o, p, vec2(0.11, 0.36), 0.095);
+    smile(o, p, vec2(0.01, 0.24), 0.06);
+  } else if (id == 33) {                           // sea bunny
+    float w = 0.05 * sin(t * 1.4);
+    ink(o, vec3(0.30, 0.24, 0.30), cap(p, vec2(0.34, 0.30), vec2(0.28 - w, 0.88), 0.085));
+    ink(o, vec3(0.30, 0.24, 0.30), cap(p, vec2(0.52, 0.28), vec2(0.62 + w, 0.84), 0.085));
+    ink(o, pale, tri(p, vec2(-0.50, 0.06), vec2(-0.86, 0.44 + w), vec2(-0.40, 0.40)));
+    float body = max(ell(p, vec2(-0.04, -0.20), vec2(0.78, 0.60)), -p.y - 0.46);
+    ink(o, c, body);
+    vec2 k = fract(p * 4.2 + vec2(0.5 * step(0.5, fract(p.y * 2.1)), 0.0)) - 0.5;
+    lay(o, vec3(0.34, 0.27, 0.32), max(length(k) - 0.13, max(body + 0.08, p.x - 0.18)));
+    eye(o, p, vec2(0.36, 0.00), 0.135); eye(o, p, vec2(0.62, -0.02), 0.115);
+    lay(o, vec3(1.0, 0.60, 0.66), length(p - vec2(0.51, -0.15)) - 0.05);
+  } else if (id == 34) {                           // mooncalf
+    float w = 0.10 * sin(t * 0.8);
+    ink(o, deep, ell(p, vec2(-0.80, 0.06 + w), vec2(0.17, 0.34)));
+    ink(o, deep, cap(p, vec2(0.18, -0.24), vec2(-0.04, -0.70 + w), 0.12));
+    ink(o, c, ell(p, vec2(-0.06, 0.0), vec2(0.72, 0.50)));
+    lay(o, pale, max(ell(p, vec2(-0.06, 0.0), vec2(0.68, 0.46)), p.y + 0.20));
+    // A moon on its side.
+    lay(o, vec3(1.0, 0.98, 0.86), max(length(p - vec2(-0.26, 0.12)) - 0.19, -(length(p - vec2(-0.16, 0.17)) - 0.16)));
+    ink(o, pale, ell(p, vec2(0.62, -0.08), vec2(0.27, 0.23)));
+    lay(o, vec3(0.10, 0.08, 0.16), length(vec2(abs(p.x - 0.70) - 0.07, p.y + 0.02)) - 0.03);
+    eye(o, p, vec2(0.40, 0.16), 0.115);
+    smile(o, p, vec2(0.66, -0.17), 0.09);
   } else {                                         // chest
     ink(o, c, max(abs(p.x) - 0.78, abs(p.y + 0.24) - 0.40));
     ink(o, c * 1.2, max(ell(p, vec2(0.0, 0.14), vec2(0.82, 0.56)), -p.y + 0.12));
@@ -426,7 +461,7 @@ uniform float u_time;
 uniform float u_intensity;   // 0..1 how deep the run has gone
 uniform float u_scale;       // world units per pixel
 uniform float u_light;       // 0 the abyss; 1 the sunlit shallows (a light scheme)
-uniform float u_water;       // the arcade's water, 0 to 5; under 0, the lattice
+uniform float u_water;       // the arcade's water, 0 to 6; under 0, the lattice
 uniform vec3  u_deep;
 uniform vec3  u_glow;
 
@@ -481,13 +516,24 @@ vec3 floorOf(vec2 world, vec2 uv) {
       float k = cos(floor(0.5 + a / 1.0472) * 1.0472 - a) * r;
       d = k - size * 0.85;
       inner = smoothstep(0.014, 0.0, abs(k - size * 0.45));
+    } else if (u_water > 5.5) {                    // the pool: round leaves, and rings on the water
+      d = max(r - size * 0.95, 0.10 - abs(atan(sin(a), cos(a))) * r * 0.9 - 0.08);
+      inner = smoothstep(0.02, 0.0, abs(fract(r / size * 1.5 - u_time * 0.16) - 0.5) * 0.12);
     } else {                                       // the deep: small lamps, far apart
       d = r - size * 0.30;
       inner = pow(max(0.0, 1.0 - r / (size * 1.2)), 2.0) * (0.7 + 0.5 * sin(u_time * 0.9 + h * 20.0));
     }
     float body = smoothstep(0.012, -0.012, d);
     col = mix(col, u_deep * (0.42 + 0.35 * h2) + u_glow * 0.10, body * 0.72);
-    col += u_glow * (0.13 * smoothstep(0.03, 0.0, abs(d)) + 0.30 * inner * max(body, u_water > 4.5 ? 1.0 : 0.0));
+    col += u_glow * (0.13 * smoothstep(0.03, 0.0, abs(d)) + 0.30 * inner * max(body, u_water > 4.5 && u_water < 5.5 ? 1.0 : 0.0));
+  }
+  if (u_water > 5.5) {
+    // The moon, lying on the pool a long way down, and its broken light.
+    vec2 m = uv - vec2(0.72, 0.74) - u_cam * 0.00004;
+    m.x *= u_res.x / u_res.y;
+    float wob = 0.005 * sin(m.y * 60.0 + u_time * 1.4);
+    float md = length(vec2(m.x + wob, m.y));
+    col += vec3(0.95, 0.92, 0.80) * (0.34 * smoothstep(0.135, 0.125, md) + 0.16 * smoothstep(0.42, 0.0, md));
   }
   // Light coming down through the water.
   float ray = noise(vec2(world.x * 0.006 + world.y * 0.0022 + u_time * 0.05, u_time * 0.07));
