@@ -1599,14 +1599,14 @@
     },
     {
      "speaker": "teacher",
-     "say": "Eight is older than seven.",
+     "say": "Eight comes after seven.",
      "do": [
       {
        "do": "clear"
       },
       {
        "do": "text",
-       "text": "Eight is older than seven.",
+       "text": "Eight comes after seven.",
        "id": "age"
       },
       {

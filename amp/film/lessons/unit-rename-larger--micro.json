@@ -1,0 +1,352 @@
+{
+  "id": "unit-rename-larger--micro",
+  "title": "How many groups fit?",
+  "cast": { "teacher": {} },
+  "shots": [
+    {
+      "figure": {
+        "view": [-1.3, -3.4, 12.3, 5.6],
+        "points": {
+          "W0": [0, 0], "W1": [11, 0], "W2": [11, 0.8], "W3": [0, 0.8],
+          "M0": [0, 0], "M1": [1, 0], "M2": [1, 0.8], "M3": [0, 0.8],
+          "Z0": [0, 0.8], "Z1": [1, 0.8], "Y0": [0, 3.3], "Y1": [11, 3.3],
+          "K0": [0, 3.3], "K1": [11, 3.3], "K2": [11, 4.3], "K3": [0, 4.3],
+          "B0": [0, 0], "B11": [11, 0], "H0": [-0.6, 0.8], "H11": [11.6, 0.8],
+          "e1": [1.1, 3.3], "g1": [1.1, 4.3], "e2": [2.2, 3.3], "g2": [2.2, 4.3], "e3": [3.3, 3.3], "g3": [3.3, 4.3],
+          "e4": [4.4, 3.3], "g4": [4.4, 4.3], "e5": [5.5, 3.3], "g5": [5.5, 4.3], "e6": [6.6, 3.3], "g6": [6.6, 4.3],
+          "e7": [7.7, 3.3], "g7": [7.7, 4.3], "e8": [8.8, 3.3], "g8": [8.8, 4.3], "e9": [9.9, 3.3], "g9": [9.9, 4.3],
+          "a1": [0, 0], "b1": [1, 0], "c1": [1, 0.8], "d1": [0, 0.8],
+          "a2": [1, 0], "b2": [2, 0], "c2": [2, 0.8], "d2": [1, 0.8],
+          "a3": [2, 0], "b3": [3, 0], "c3": [3, 0.8], "d3": [2, 0.8],
+          "a4": [3, 0], "b4": [4, 0], "c4": [4, 0.8], "d4": [3, 0.8],
+          "a5": [4, 0], "b5": [5, 0], "c5": [5, 0.8], "d5": [4, 0.8],
+          "a6": [5, 0], "b6": [6, 0], "c6": [6, 0.8], "d6": [5, 0.8],
+          "a7": [6, 0], "b7": [7, 0], "c7": [7, 0.8], "d7": [6, 0.8],
+          "a8": [7, 0], "b8": [8, 0], "c8": [8, 0.8], "d8": [7, 0.8],
+          "a9": [8, 0], "b9": [9, 0], "c9": [9, 0.8], "d9": [8, 0.8],
+          "a10": [9, 0], "b10": [10, 0], "c10": [10, 0.8], "d10": [9, 0.8],
+          "a11": [10, 0], "b11": [11, 0], "c11": [11, 0.8], "d11": [10, 0.8],
+          "n1": [-0.1, 0.4], "n2": [1.02, 0.4], "n3": [2.14, 0.4], "n4": [3.26, 0.4],
+          "n5": [4.38, 0.4], "n6": [5.5, 0.4], "n7": [6.62, 0.4], "n8": [7.74, 0.4],
+          "n9": [8.86, 0.4], "n10": [9.98, 0.4], "n11": [11.1, 0.4]
+        },
+        "parts": [
+          { "id": "p1", "poly": ["a1", "b1", "c1", "d1"], "fill": "wood", "ink": "wood", "w": 1, "group": "rope" },
+          { "id": "p2", "poly": ["a2", "b2", "c2", "d2"], "fill": "wood", "ink": "wood", "w": 1, "group": "rope" },
+          { "id": "p3", "poly": ["a3", "b3", "c3", "d3"], "fill": "wood", "ink": "wood", "w": 1, "group": "rope" },
+          { "id": "p4", "poly": ["a4", "b4", "c4", "d4"], "fill": "wood", "ink": "wood", "w": 1, "group": "rope" },
+          { "id": "p5", "poly": ["a5", "b5", "c5", "d5"], "fill": "wood", "ink": "wood", "w": 1, "group": "rope" },
+          { "id": "p6", "poly": ["a6", "b6", "c6", "d6"], "fill": "wood", "ink": "wood", "w": 1, "group": "rope" },
+          { "id": "p7", "poly": ["a7", "b7", "c7", "d7"], "fill": "wood", "ink": "wood", "w": 1, "group": "rope" },
+          { "id": "p8", "poly": ["a8", "b8", "c8", "d8"], "fill": "wood", "ink": "wood", "w": 1, "group": "rope" },
+          { "id": "p9", "poly": ["a9", "b9", "c9", "d9"], "fill": "wood", "ink": "wood", "w": 1, "group": "rope" },
+          { "id": "p10", "poly": ["a10", "b10", "c10", "d10"], "fill": "wood", "ink": "wood", "w": 1, "group": "rope" },
+          { "id": "p11", "poly": ["a11", "b11", "c11", "d11"], "fill": "wood", "ink": "wood", "w": 1, "group": "rope" },
+          { "id": "whole", "poly": ["W0", "W1", "W2", "W3"], "fill": "wood", "ink": "wood", "w": 2 },
+          { "id": "first", "poly": ["M0", "M1", "M2", "M3"], "fill": "gold-fill", "ink": "gold", "w": 3, "group": "zoom" },
+          { "id": "f0", "seg": ["Z0", "Y0"], "ink": "muted", "w": 1.5, "dash": true, "group": "zoom" },
+          { "id": "f1", "seg": ["Z1", "Y1"], "ink": "muted", "w": 1.5, "dash": true, "group": "zoom" },
+          { "id": "zbar", "poly": ["K0", "K1", "K2", "K3"], "fill": "gold-fill", "ink": "gold", "w": 3, "group": "zoom" },
+          { "id": "ruler", "seg": ["K3", "K2"], "ink": "gold", "w": 1, "ticks": 1, "tickAt": [0.01,0.02,0.03,0.04,0.05,0.06,0.07,0.08,0.09,0.1,0.11,0.12,0.13,0.14,0.15,0.16,0.17,0.18,0.19,0.2,0.21,0.22,0.23,0.24,0.25,0.26,0.27,0.28,0.29,0.3,0.31,0.32,0.33,0.34,0.35,0.36,0.37,0.38,0.39,0.4,0.41,0.42,0.43,0.44,0.45,0.46,0.47,0.48,0.49,0.5,0.51,0.52,0.53,0.54,0.55,0.56,0.57,0.58,0.59,0.6,0.61,0.62,0.63,0.64,0.65,0.66,0.67,0.68,0.69,0.7,0.71,0.72,0.73,0.74,0.75,0.76,0.77,0.78,0.79,0.8,0.81,0.82,0.83,0.84,0.85,0.86,0.87,0.88,0.89,0.9,0.91,0.92,0.93,0.94,0.95,0.96,0.97,0.98,0.99] },
+          { "id": "t1", "seg": ["e1", "g1"], "ink": "gold", "w": 1.5, "group": "tens" },
+          { "id": "t2", "seg": ["e2", "g2"], "ink": "gold", "w": 1.5, "group": "tens" },
+          { "id": "t3", "seg": ["e3", "g3"], "ink": "gold", "w": 1.5, "group": "tens" },
+          { "id": "t4", "seg": ["e4", "g4"], "ink": "gold", "w": 1.5, "group": "tens" },
+          { "id": "t5", "seg": ["e5", "g5"], "ink": "gold", "w": 1.5, "group": "tens" },
+          { "id": "t6", "seg": ["e6", "g6"], "ink": "gold", "w": 1.5, "group": "tens" },
+          { "id": "t7", "seg": ["e7", "g7"], "ink": "gold", "w": 1.5, "group": "tens" },
+          { "id": "t8", "seg": ["e8", "g8"], "ink": "gold", "w": 1.5, "group": "tens" },
+          { "id": "t9", "seg": ["e9", "g9"], "ink": "gold", "w": 1.5, "group": "tens" },
+          { "id": "zdim", "dim": ["K3", "K2"], "side": "n", "tex": "1\\text{ m} = 100\\text{ cm}", "ink": "accent" },
+          { "id": "cmdim", "dim": ["B0", "B11"], "side": "s", "tex": "1{,}100\\text{ cm}" },
+          { "id": "mdim", "dim": ["H0", "H11"], "side": "n", "tex": "11\\text{ m}", "ink": "accent" },
+          { "id": "l1", "label": "1", "at": "n1", "dir": "c", "size": "m", "halo": true },
+          { "id": "l2", "label": "2", "at": "n2", "dir": "c", "size": "m", "halo": true },
+          { "id": "l3", "label": "3", "at": "n3", "dir": "c", "size": "m", "halo": true },
+          { "id": "l4", "label": "4", "at": "n4", "dir": "c", "size": "m", "halo": true },
+          { "id": "l5", "label": "5", "at": "n5", "dir": "c", "size": "m", "halo": true },
+          { "id": "l6", "label": "6", "at": "n6", "dir": "c", "size": "m", "halo": true },
+          { "id": "l7", "label": "7", "at": "n7", "dir": "c", "size": "m", "halo": true },
+          { "id": "l8", "label": "8", "at": "n8", "dir": "c", "size": "m", "halo": true },
+          { "id": "l9", "label": "9", "at": "n9", "dir": "c", "size": "m", "halo": true },
+          { "id": "l10", "label": "10", "at": "n10", "dir": "c", "size": "m", "halo": true },
+          { "id": "l11", "label": "11", "at": "n11", "dir": "c", "size": "m", "halo": true }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Here is a rope. It is one thousand, one hundred centimeters long. How many meters long is it?",
+          "do": [
+            { "do": "header", "tex": "1{,}100\\text{ cm} = \\;?\\;\\text{m}" },
+            { "do": "problem", "text": "A rope is 1,100 cm long. How many meters long is it?" },
+            { "do": "draw", "target": "whole", "at": "rope" },
+            { "do": "show", "target": "cmdim", "at": "centimeters" }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Centimeters and meters are both units: fixed amounts we measure with.",
+          "do": [
+            { "do": "term", "word": "unit", "meaning": "a fixed amount we measure with", "at": "units" }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "Look closely at one meter of this rope. It holds one hundred centimeters. The meter is the larger unit: one hundred centimeters make just one meter.",
+          "do": [
+            { "do": "show", "target": "first", "at": "meter" },
+            { "do": "draw", "target": ["f0", "f1", "zbar"], "at": "meter", "dur": 1.4 },
+            { "do": "draw", "target": ["ruler", "tens"], "at": "hundred", "dur": 1.6 },
+            { "do": "show", "target": "zdim", "at": "larger" },
+            { "do": "write", "tex": "1\\text{ m} = 100\\text{ cm}", "id": "rule1", "at": "make" }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Many people multiply here, because a larger unit sounds like it needs a larger number. One thousand, one hundred times one hundred is one hundred ten thousand.",
+          "do": [
+            { "do": "highlight", "target": "whole", "ink": "own", "at": "larger", "until": "One" },
+            { "do": "highlight", "target": "cmdim", "ink": "own", "at": "One", "until": "times" },
+            { "do": "write", "tex": "1{,}100 \\times 100 = 110{,}000\\ ?", "id": "wrong", "fresh": true, "at": "times" }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Is that sensible? Every meter uses up one hundred of our centimeters. So there must be fewer meters than centimeters, not more.",
+          "do": [
+            { "do": "highlight", "target": ["first", "zbar"], "ink": "own", "at": "Every", "until": "So" },
+            { "do": "strike", "target": "wrong", "at": "fewer" }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "So cut the rope every one hundred centimeters, and count the pieces.",
+          "do": [
+            { "do": "clear" },
+            { "do": "write", "tex": "1\\text{ m} = 100\\text{ cm}", "id": "rule1b", "fresh": true },
+            { "do": "show", "target": "rope", "at": "cut" },
+            { "do": "hide", "target": ["whole", "first"], "at": "cut" },
+            { "do": "move", "points": { "Z0": [-0.6, 0.8], "Z1": [0.4, 0.8], "B0": [-0.6, 0], "B11": [11.6, 0] }, "at": "cut", "dur": 1.2 },
+            { "do": "slide", "target": "p1", "by": [-0.6, 0], "at": "cut", "dur": 1.2 },
+            { "do": "slide", "target": "p2", "by": [-0.48, 0], "at": "cut", "dur": 1.2 },
+            { "do": "slide", "target": "p3", "by": [-0.36, 0], "at": "cut", "dur": 1.2 },
+            { "do": "slide", "target": "p4", "by": [-0.24, 0], "at": "cut", "dur": 1.2 },
+            { "do": "slide", "target": "p5", "by": [-0.12, 0], "at": "cut", "dur": 1.2 },
+            { "do": "slide", "target": "p7", "by": [0.12, 0], "at": "cut", "dur": 1.2 },
+            { "do": "slide", "target": "p8", "by": [0.24, 0], "at": "cut", "dur": 1.2 },
+            { "do": "slide", "target": "p9", "by": [0.36, 0], "at": "cut", "dur": 1.2 },
+            { "do": "slide", "target": "p10", "by": [0.48, 0], "at": "cut", "dur": 1.2 },
+            { "do": "slide", "target": "p11", "by": [0.6, 0], "at": "cut", "dur": 1.2 }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "One, two, three, four, five, six, seven, eight, nine, ten, eleven.",
+          "do": [
+            { "do": "tint", "target": "p1", "fill": "gold-fill", "at": "One" },
+            { "do": "show", "target": "l1", "at": "One" },
+            { "do": "tint", "target": "p2", "fill": "accent-fill", "at": "two" },
+            { "do": "show", "target": "l2", "at": "two" },
+            { "do": "tint", "target": "p3", "fill": "gold-fill", "at": "three" },
+            { "do": "show", "target": "l3", "at": "three" },
+            { "do": "tint", "target": "p4", "fill": "accent-fill", "at": "four" },
+            { "do": "show", "target": "l4", "at": "four" },
+            { "do": "tint", "target": "p5", "fill": "gold-fill", "at": "five" },
+            { "do": "show", "target": "l5", "at": "five" },
+            { "do": "tint", "target": "p6", "fill": "accent-fill", "at": "six" },
+            { "do": "show", "target": "l6", "at": "six" },
+            { "do": "tint", "target": "p7", "fill": "gold-fill", "at": "seven" },
+            { "do": "show", "target": "l7", "at": "seven" },
+            { "do": "tint", "target": "p8", "fill": "accent-fill", "at": "eight" },
+            { "do": "show", "target": "l8", "at": "eight" },
+            { "do": "tint", "target": "p9", "fill": "gold-fill", "at": "nine" },
+            { "do": "show", "target": "l9", "at": "nine" },
+            { "do": "tint", "target": "p10", "fill": "accent-fill", "at": "ten" },
+            { "do": "show", "target": "l10", "at": "ten" },
+            { "do": "tint", "target": "p11", "fill": "gold-fill", "at": "eleven" },
+            { "do": "show", "target": "l11", "at": "eleven" }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "Eleven pieces, each one hundred centimeters. Eleven hundreds make one thousand, one hundred.",
+          "do": [
+            { "do": "highlight", "target": "rope", "ink": "own", "at": "Eleven", "until": "make" },
+            { "do": "write", "tex": "11 \\times 100 = 1{,}100", "id": "mul1", "fresh": true, "at": "hundreds" }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the question was really: how many hundreds fit in one thousand, one hundred? That is division. One thousand, one hundred divided by one hundred is eleven.",
+          "do": [
+            { "do": "highlight", "target": "zbar", "ink": "own", "at": "hundreds", "until": "That" },
+            { "do": "write", "tex": "1{,}100 \\div 100 = 11", "id": "div1", "at": "division" }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "The rope is eleven meters long. It is the same rope, cut into fewer, longer pieces. The number went down; the length stayed the same.",
+          "do": [
+            { "do": "answer", "tex": "1{,}100\\text{ cm} = 11\\text{ m}", "id": "ans1", "at": "eleven" },
+            { "do": "hide", "target": ["zoom", "ruler", "tens", "zdim"], "at": "eleven" },
+            { "do": "show", "target": "mdim", "at": "eleven" },
+            { "do": "highlight", "target": "rope", "ink": "own", "at": "fewer", "until": "number" },
+            { "do": "highlight", "target": ["cmdim", "mdim"], "ink": "own", "at": "length" }
+          ],
+          "pause": 1.6
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [-0.5, -0.5, 10.9, 9.3],
+        "points": {
+          "G": [0, 8],
+          "Q0": [8, 8], "Q2": [8, 6], "Q4": [8, 4], "Q6": [8, 2], "Q8": [8, 0],
+          "U0": [0, 8], "U8": [8, 8]
+        },
+        "parts": [
+          { "id": "s", "grid": [8, 8], "at": "G", "size": 1 },
+          { "id": "ozdim", "dim": ["U0", "U8"], "side": "n", "tex": "64\\text{ oz}" },
+          { "id": "b1", "dim": ["Q0", "Q2"], "side": "e", "tex": "1\\text{ lb}", "ink": "accent" },
+          { "id": "b2", "dim": ["Q2", "Q4"], "side": "e", "tex": "1\\text{ lb}", "ink": "accent" },
+          { "id": "b3", "dim": ["Q4", "Q6"], "side": "e", "tex": "1\\text{ lb}", "ink": "accent" },
+          { "id": "b4", "dim": ["Q6", "Q8"], "side": "e", "tex": "1\\text{ lb}", "ink": "accent" }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now flour. A sack holds sixty-four ounces. How many pounds is that? Each little square is one ounce, and sixteen ounces make one pound.",
+          "do": [
+            { "do": "clear" },
+            { "do": "header", "tex": "64\\text{ oz} = \\;?\\;\\text{lb}" },
+            { "do": "problem", "text": "A sack holds 64 ounces of flour. How many pounds is that?" },
+            { "do": "show", "target": ["s", "ozdim"], "at": "sack" },
+            { "do": "highlight", "target": "s.1", "at": "square" },
+            { "do": "write", "tex": "1\\text{ lb} = 16\\text{ oz}", "id": "rule2", "at": "sixteen" }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Scoop sixteen ounces, two rows, into each pound bag. One pound, two, three, four.",
+          "do": [
+            { "do": "highlight", "target": ["s.row.1", "s.row.2"], "at": "Scoop", "until": "One" },
+            { "do": "tint", "target": ["s.row.1", "s.row.2"], "fill": "gold-fill", "at": "One" },
+            { "do": "show", "target": "b1", "at": "One" },
+            { "do": "tint", "target": ["s.row.3", "s.row.4"], "fill": "accent-fill", "at": "two" },
+            { "do": "show", "target": "b2", "at": "two" },
+            { "do": "tint", "target": ["s.row.5", "s.row.6"], "fill": "gold-fill", "at": "three" },
+            { "do": "show", "target": "b3", "at": "three" },
+            { "do": "tint", "target": ["s.row.7", "s.row.8"], "fill": "accent-fill", "at": "four" },
+            { "do": "show", "target": "b4", "at": "four" }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Sixty-four divided by sixteen is four. Sixty-four ounces is four pounds.",
+          "do": [
+            { "do": "write", "tex": "64 \\div 16 = 4", "id": "div2", "fresh": true, "at": "divided" },
+            { "do": "answer", "tex": "64\\text{ oz} = 4\\text{ lb}", "id": "ans2", "at": "pounds" }
+          ],
+          "pause": 1.6
+        }
+      ]
+    },
+    {
+      "figure": {
+        "points": { "O": [0, 0] },
+        "parts": [
+          { "id": "m", "tape": "O", "w": 12, "unit": "min",
+            "rows": [ { "id": "t", "name": "Movie marathon", "pieces": [ { "id": "all", "n": 180 } ] } ] }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Last, time. A movie marathon runs one hundred eighty minutes. How many hours is that? Sixty minutes make one hour.",
+          "do": [
+            { "do": "clear" },
+            { "do": "header", "tex": "180\\text{ min} = \\;?\\;\\text{h}" },
+            { "do": "problem", "text": "A movie marathon runs 180 minutes. How many hours is that?" },
+            { "do": "show", "target": "m", "at": "marathon" },
+            { "do": "write", "tex": "1\\text{ h} = 60\\text{ min}", "id": "rule3", "at": "Sixty" }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Mark off groups of sixty: one hour, two hours, three hours.",
+          "do": [
+            { "do": "split", "target": "m.t.all", "into": {
+                "h1": { "n": 60, "name": "hour 1" },
+                "h2": { "n": 60, "name": "hour 2" },
+                "h3": { "n": 60, "name": "hour 3" } }, "at": "Mark" },
+            { "do": "highlight", "target": "m.t.h1", "at": "one", "until": "two" },
+            { "do": "highlight", "target": "m.t.h2", "at": "two", "until": "three" },
+            { "do": "highlight", "target": "m.t.h3", "at": "three" }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "One hundred eighty divided by sixty is three. One hundred eighty minutes is three hours.",
+          "do": [
+            { "do": "write", "tex": "180 \\div 60 = 3", "id": "div3", "fresh": true, "at": "divided" },
+            { "do": "answer", "tex": "180\\text{ min} = 3\\text{ h}", "id": "ans3", "at": "hours" }
+          ],
+          "pause": 1.6
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "So, to rename a smaller unit as a larger one, ask two questions. First: how many small units make one big unit?",
+          "do": [
+            { "do": "overview", "columns": "all" },
+            { "do": "recap", "text": "How many small units make 1 big unit?", "marks": ["rule1", "rule2", "rule3"], "at": "First" }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Then: how many groups of that do you have? That is a division.",
+          "do": [
+            { "do": "recap", "text": "How many groups of that fit? Divide.", "marks": ["div1", "div2", "div3"], "at": "groups" }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Bigger unit, smaller number, and the amount stays the same.",
+          "do": [
+            { "do": "recap", "text": "Bigger unit, smaller number. Same amount.", "marks": ["ans1", "ans2", "ans3"], "at": "Bigger" }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "It is like trading one hundred pennies for one dollar: fewer coins, the same money.",
+          "do": [
+            { "do": "recap", "text": "100 pennies = 1 dollar: fewer coins, same money.", "at": "trading" }
+          ],
+          "pause": 2
+        }
+      ]
+    }
+  ]
+}

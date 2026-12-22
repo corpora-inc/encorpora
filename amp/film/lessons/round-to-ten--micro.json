@@ -1,0 +1,396 @@
+{
+  "id": "round-to-ten--micro",
+  "title": "Round 938 to the nearest ten",
+  "cast": { "teacher": {} },
+  "shots": [
+    {
+      "figure": {
+        "view": [-1.4, -3.9, 11.4, 3.4],
+        "points": {
+          "M": [5, 0], "L": [-1, 0], "R": [11, 0],
+          "t0a": [0, -0.42], "t0b": [0, 0.42],
+          "t1a": [1, -0.22], "t1b": [1, 0.22],
+          "t2a": [2, -0.22], "t2b": [2, 0.22],
+          "t3a": [3, -0.22], "t3b": [3, 0.22],
+          "t4a": [4, -0.22], "t4b": [4, 0.22],
+          "t5a": [5, -0.32], "t5b": [5, 0.32],
+          "t6a": [6, -0.22], "t6b": [6, 0.22],
+          "t7a": [7, -0.22], "t7b": [7, 0.22],
+          "t8a": [8, -0.22], "t8b": [8, 0.22],
+          "t9a": [9, -0.22], "t9b": [9, 0.22],
+          "t10a": [10, -0.42], "t10b": [10, 0.42],
+          "n930p": [0, -1.05], "n935p": [5, -1.05], "n940p": [10, -1.05],
+          "z0": [0, 0], "z1": [1, 0], "z2": [2, 0], "z3": [3, 0], "z4": [4, 0],
+          "z5": [5, 0], "z6": [6, 0], "z7": [7, 0], "z8": [8, 0], "z9": [9, 0],
+          "d0p": [0, -2.3], "d1p": [1, -2.3], "d2p": [2, -2.3], "d3p": [3, -2.3], "d4p": [4, -2.3],
+          "d5p": [5, -2.3], "d6p": [6, -2.3], "d7p": [7, -2.3], "d8p": [8, -2.3], "d9p": [9, -2.3],
+          "downA": [4.2, -3.3], "downB": [-0.2, -3.3],
+          "upA": [4.8, -3.3], "upB": [10.2, -3.3],
+          "B": [8, 0.5], "lab938p": [8, 1.5],
+          "C": [3, 0.5], "lab933p": [3, 1.5],
+          "Da": [0, 2.6], "Db": [8, 2.6], "Dc": [10, 2.6]
+        },
+        "parts": [
+          { "id": "lineL", "vector": ["M", "L"], "ink": "ink", "w": 3, "start": true },
+          { "id": "lineR", "vector": ["M", "R"], "ink": "ink", "w": 3, "start": true },
+          { "id": "tk0", "seg": ["t0a", "t0b"], "ink": "ink", "w": 3, "start": true },
+          { "id": "tk1", "seg": ["t1a", "t1b"], "ink": "muted", "w": 2, "start": true },
+          { "id": "tk2", "seg": ["t2a", "t2b"], "ink": "muted", "w": 2, "start": true },
+          { "id": "tk3", "seg": ["t3a", "t3b"], "ink": "muted", "w": 2, "start": true },
+          { "id": "tk4", "seg": ["t4a", "t4b"], "ink": "muted", "w": 2, "start": true },
+          { "id": "tk5", "seg": ["t5a", "t5b"], "ink": "muted", "w": 2.5, "start": true },
+          { "id": "tk6", "seg": ["t6a", "t6b"], "ink": "muted", "w": 2, "start": true },
+          { "id": "tk7", "seg": ["t7a", "t7b"], "ink": "muted", "w": 2, "start": true },
+          { "id": "tk8", "seg": ["t8a", "t8b"], "ink": "muted", "w": 2, "start": true },
+          { "id": "tk9", "seg": ["t9a", "t9b"], "ink": "muted", "w": 2, "start": true },
+          { "id": "tk10", "seg": ["t10a", "t10b"], "ink": "ink", "w": 3, "start": true },
+          { "id": "n930", "label": "930", "at": "n930p", "dir": "c", "size": "l", "start": true },
+          { "id": "n940", "label": "940", "at": "n940p", "dir": "c", "size": "l", "start": true },
+          { "id": "n935", "label": "935", "at": "n935p", "dir": "c", "size": "m", "ink": "muted" },
+          { "id": "p0", "dot": "z0", "ink": "blue", "group": "downdots" },
+          { "id": "p1", "dot": "z1", "ink": "blue", "group": "downdots" },
+          { "id": "p2", "dot": "z2", "ink": "blue", "group": "downdots" },
+          { "id": "p3", "dot": "z3", "ink": "blue", "group": "downdots" },
+          { "id": "p4", "dot": "z4", "ink": "blue", "group": "downdots" },
+          { "id": "p5", "dot": "z5", "ink": "warm", "group": "updots" },
+          { "id": "p6", "dot": "z6", "ink": "warm", "group": "updots" },
+          { "id": "p7", "dot": "z7", "ink": "warm", "group": "updots" },
+          { "id": "p8", "dot": "z8", "ink": "warm", "group": "updots" },
+          { "id": "p9", "dot": "z9", "ink": "warm", "group": "updots" },
+          { "id": "d0", "label": "0", "at": "d0p", "dir": "c", "size": "l", "ink": "blue", "group": "digits" },
+          { "id": "d1", "label": "1", "at": "d1p", "dir": "c", "size": "l", "ink": "blue", "group": "digits" },
+          { "id": "d2", "label": "2", "at": "d2p", "dir": "c", "size": "l", "ink": "blue", "group": "digits" },
+          { "id": "d3", "label": "3", "at": "d3p", "dir": "c", "size": "l", "ink": "blue", "group": "digits" },
+          { "id": "d4", "label": "4", "at": "d4p", "dir": "c", "size": "l", "ink": "blue", "group": "digits" },
+          { "id": "d5", "label": "5", "at": "d5p", "dir": "c", "size": "l", "ink": "warm", "group": "digits" },
+          { "id": "d6", "label": "6", "at": "d6p", "dir": "c", "size": "l", "ink": "warm", "group": "digits" },
+          { "id": "d7", "label": "7", "at": "d7p", "dir": "c", "size": "l", "ink": "warm", "group": "digits" },
+          { "id": "d8", "label": "8", "at": "d8p", "dir": "c", "size": "l", "ink": "warm", "group": "digits" },
+          { "id": "d9", "label": "9", "at": "d9p", "dir": "c", "size": "l", "ink": "warm", "group": "digits" },
+          { "id": "downArrow", "vector": ["downA", "downB"], "ink": "blue", "w": 4 },
+          { "id": "upArrow", "vector": ["upA", "upB"], "ink": "warm", "w": 4 },
+          { "id": "dimA", "dim": ["Da", "Db"], "side": "n", "tex": "8", "ink": "blue" },
+          { "id": "dimB", "dim": ["Db", "Dc"], "side": "n", "tex": "2", "ink": "warm" },
+          { "id": "ghost", "dot": "z8", "ink": "accent" },
+          { "id": "ball", "circle": "B", "r": 0.5, "fill": "accent-fill", "ink": "accent", "w": 3, "start": true },
+          { "id": "lab938", "label": "938", "at": "lab938p", "dir": "c", "size": "l", "ink": "accent", "start": true },
+          { "id": "ball2", "circle": "C", "r": 0.5, "fill": "blue-fill", "ink": "blue", "w": 3 },
+          { "id": "lab933", "label": "933", "at": "lab933p", "dir": "c", "size": "l", "ink": "blue" }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Rounding to the nearest ten swaps a number for the closest number that ends in zero. Let's round nine hundred thirty-eight to the nearest ten.",
+          "do": [
+            { "do": "problem", "text": "Round 938 to the nearest ten.", "at": "Rounding" },
+            { "do": "highlight", "target": ["ball", "lab938"], "ink": "own", "at": "Let's" }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Numbers that end in zero are called tens. This one sits between two of them: nine hundred thirty and nine hundred forty.",
+          "do": [
+            { "do": "highlight", "target": ["n930", "n940", "tk0", "tk10"], "at": "tens", "until": "This" },
+            { "do": "highlight", "target": ["n930", "tk0"], "at": "nine", "until": "and" },
+            { "do": "highlight", "target": ["n940", "tk10"], "at": "and" }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "The nearest ten is whichever of the two is closer.",
+          "do": [
+            { "do": "text", "text": "Nearest ten: the closer of $930$ and $940$.", "at": "nearest" },
+            { "do": "highlight", "target": ["n930", "n940", "tk0", "tk10"], "at": "two" }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "Halfway between them is nine hundred thirty-five.",
+          "do": [
+            { "do": "show", "target": "n935", "at": "Halfway" },
+            { "do": "highlight", "target": ["tk5", "n935"], "at": "Halfway" }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "Nine hundred thirty-eight is eight steps away from nine hundred thirty, but only two steps away from nine hundred forty.",
+          "do": [
+            { "do": "draw", "target": "dimA", "at": "steps" },
+            { "do": "draw", "target": "dimB", "at": "steps", "nth": 2 },
+            { "do": "write", "tex": "8 \\text{ from } 930,\\quad 2 \\text{ from } 940", "at": "steps" }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "It is past halfway, so it rolls to the nearer ten.",
+          "do": [
+            { "do": "show", "target": "ghost", "at": "rolls" },
+            { "do": "move", "points": { "B": [10, 0.5] }, "at": "rolls", "dur": 1.6 }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Nine hundred thirty-eight rounds to nine hundred forty.",
+          "do": [
+            { "do": "answer", "tex": "\\text{Nearest ten: } 940", "at": "rounds" },
+            { "do": "highlight", "target": ["n940", "tk10"], "ink": "accent", "hold": "shot", "at": "rounds" }
+          ],
+          "pause": 1.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "There is a quicker way, with no measuring. Under each mark, write the ones digit of its number.",
+          "do": [
+            { "do": "clear" },
+            { "do": "text", "text": "The ones digit tells which half.", "at": "quicker" },
+            { "do": "hide", "target": ["dimA", "dimB"], "at": "quicker" },
+            { "do": "show", "target": "digits", "at": "Under" },
+            { "do": "highlight", "target": "d8", "ink": "own", "at": "ones" }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Zero, one, two, three, four come before halfway. They are closer to nine hundred thirty, so they round down.",
+          "do": [
+            { "do": "show", "target": "downdots", "at": "Zero" },
+            { "do": "highlight", "target": ["d0", "d1", "d2", "d3", "d4"], "ink": "own", "at": "Zero", "until": "They" },
+            { "do": "draw", "target": "downArrow", "at": "down" },
+            { "do": "write", "tex": "0,1,2,3,4 \\;\\to\\; \\text{round down}", "at": "closer" }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "Five, six, seven, eight, nine are halfway or past it, so they round up.",
+          "do": [
+            { "do": "show", "target": "updots", "at": "Five" },
+            { "do": "highlight", "target": ["d5", "d6", "d7", "d8", "d9"], "ink": "own", "at": "Five", "until": "so" },
+            { "do": "draw", "target": "upArrow", "at": "up" },
+            { "do": "write", "tex": "5,6,7,8,9 \\;\\to\\; \\text{round up}", "at": "halfway" }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "Nine hundred thirty-eight has an eight, so it went up. Nine hundred thirty-three has a three, so it goes back down to nine hundred thirty.",
+          "do": [
+            { "do": "highlight", "target": "d8", "ink": "own", "at": "eight", "until": "went" },
+            { "do": "show", "target": ["ball2", "lab933"], "at": "has", "nth": 2 },
+            { "do": "highlight", "target": "d3", "ink": "own", "at": "three" },
+            { "do": "move", "points": { "C": [0, 0.5] }, "at": "back", "dur": 1.4 }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "A rhyme to remember it: five or more, raise the score. Four or less, let it rest.",
+          "do": [
+            { "do": "text", "text": "Five or more, raise the score.", "at": "five" },
+            { "do": "text", "text": "Four or less, let it rest.", "at": "Four" }
+          ],
+          "pause": 1.4
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [-1.8, -2.0, 11.8, 3.0],
+        "points": {
+          "M": [5, 0], "L": [-1, 0], "R": [11, 0],
+          "t0a": [0, -0.42], "t0b": [0, 0.42],
+          "t1a": [1, -0.22], "t1b": [1, 0.22],
+          "t2a": [2, -0.22], "t2b": [2, 0.22],
+          "t3a": [3, -0.22], "t3b": [3, 0.22],
+          "t4a": [4, -0.22], "t4b": [4, 0.22],
+          "t5a": [5, -0.32], "t5b": [5, 0.32],
+          "t6a": [6, -0.22], "t6b": [6, 0.22],
+          "t7a": [7, -0.22], "t7b": [7, 0.22],
+          "t8a": [8, -0.22], "t8b": [8, 0.22],
+          "t9a": [9, -0.22], "t9b": [9, 0.22],
+          "t10a": [10, -0.42], "t10b": [10, 0.42],
+          "n0p": [0, -1.05], "n5p": [5, -1.05], "n10p": [10, -1.05],
+          "B": [5, 0.5], "labp": [5, 1.5], "Z": [5, 0],
+          "Da": [0, 2.1], "Db": [5, 2.1], "Dc": [10, 2.1]
+        },
+        "parts": [
+          { "id": "lineL", "vector": ["M", "L"], "ink": "ink", "w": 3, "start": true },
+          { "id": "lineR", "vector": ["M", "R"], "ink": "ink", "w": 3, "start": true },
+          { "id": "tk0", "seg": ["t0a", "t0b"], "ink": "ink", "w": 3, "start": true },
+          { "id": "tk1", "seg": ["t1a", "t1b"], "ink": "muted", "w": 2, "start": true },
+          { "id": "tk2", "seg": ["t2a", "t2b"], "ink": "muted", "w": 2, "start": true },
+          { "id": "tk3", "seg": ["t3a", "t3b"], "ink": "muted", "w": 2, "start": true },
+          { "id": "tk4", "seg": ["t4a", "t4b"], "ink": "muted", "w": 2, "start": true },
+          { "id": "tk5", "seg": ["t5a", "t5b"], "ink": "muted", "w": 2.5, "start": true },
+          { "id": "tk6", "seg": ["t6a", "t6b"], "ink": "muted", "w": 2, "start": true },
+          { "id": "tk7", "seg": ["t7a", "t7b"], "ink": "muted", "w": 2, "start": true },
+          { "id": "tk8", "seg": ["t8a", "t8b"], "ink": "muted", "w": 2, "start": true },
+          { "id": "tk9", "seg": ["t9a", "t9b"], "ink": "muted", "w": 2, "start": true },
+          { "id": "tk10", "seg": ["t10a", "t10b"], "ink": "ink", "w": 3, "start": true },
+          { "id": "n420", "label": "420", "at": "n0p", "dir": "c", "size": "l", "start": true },
+          { "id": "ghost", "dot": "Z", "ink": "accent" },
+          { "id": "n430", "label": "430", "at": "n10p", "dir": "c", "size": "l", "start": true },
+          { "id": "ball", "circle": "B", "r": 0.5, "fill": "accent-fill", "ink": "accent", "w": 3, "start": true },
+          { "id": "lab", "label": "425", "at": "labp", "dir": "c", "size": "l", "ink": "accent", "start": true },
+          { "id": "dimA", "dim": ["Da", "Db"], "side": "n", "tex": "5", "ink": "blue" },
+          { "id": "dimB", "dim": ["Db", "Dc"], "side": "n", "tex": "5", "ink": "warm" }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Round four hundred twenty-five to the nearest ten.",
+          "do": [
+            { "do": "clear" },
+            { "do": "problem", "text": "Round 425 to the nearest ten.", "at": "Round" }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "It sits between four hundred twenty and four hundred thirty, right on the halfway mark: five steps from each.",
+          "do": [
+            { "do": "text", "text": "$425$ is between $420$ and $430$.", "at": "between" },
+            { "do": "highlight", "target": ["n420", "tk0"], "at": "twenty", "until": "thirty" },
+            { "do": "highlight", "target": ["n430", "tk10"], "at": "thirty", "until": "right" },
+            { "do": "highlight", "target": ["tk5", "lab"], "at": "halfway" },
+            { "do": "draw", "target": ["dimA", "dimB"], "at": "five" },
+            { "do": "write", "tex": "5 \\text{ from } 420,\\quad 5 \\text{ from } 430", "at": "five" }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Neither ten is closer. For a tie, everyone uses the same rule: halfway rounds up. The ones digit is five, and five or more raises the score.",
+          "do": [
+            { "do": "highlight", "target": ["dimA", "dimB"], "ink": "own", "at": "Neither", "until": "tie" },
+            { "do": "highlight", "target": ["tk5", "lab"], "at": "tie", "until": "up" },
+            { "do": "show", "target": "ghost", "at": "up" },
+            { "do": "move", "points": { "B": [10, 0.5] }, "at": "up", "dur": 1.6 },
+            { "do": "write", "tex": "\\text{ones digit } 5 \\;\\to\\; \\text{round up}", "fresh": true, "at": "ones" },
+            { "do": "highlight", "target": "lab", "ink": "own", "at": "five" }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Four hundred twenty-five rounds to four hundred thirty.",
+          "do": [
+            { "do": "answer", "tex": "\\text{Nearest ten: } 430", "at": "rounds" },
+            { "do": "highlight", "target": ["n430", "tk10"], "ink": "accent", "hold": "shot", "at": "rounds" }
+          ],
+          "pause": 1.6
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [-1.8, -2.0, 11.8, 3.0],
+        "points": {
+          "M": [5, 0], "L": [-1, 0], "R": [11, 0],
+          "t0a": [0, -0.42], "t0b": [0, 0.42],
+          "t1a": [1, -0.22], "t1b": [1, 0.22],
+          "t2a": [2, -0.22], "t2b": [2, 0.22],
+          "t3a": [3, -0.22], "t3b": [3, 0.22],
+          "t4a": [4, -0.22], "t4b": [4, 0.22],
+          "t5a": [5, -0.32], "t5b": [5, 0.32],
+          "t6a": [6, -0.22], "t6b": [6, 0.22],
+          "t7a": [7, -0.22], "t7b": [7, 0.22],
+          "t8a": [8, -0.22], "t8b": [8, 0.22],
+          "t9a": [9, -0.22], "t9b": [9, 0.22],
+          "t10a": [10, -0.42], "t10b": [10, 0.42],
+          "n0p": [0, -1.05], "n5p": [5, -1.05], "n10p": [10, -1.05],
+          "B": [5, 0.5], "labp": [5, 1.5], "Z": [5, 0],
+          "Ha": [0.3, 1.0], "Hb": [5, 2.3], "Hc": [9.7, 1.0],
+          "hopp": [5, 2.75]
+        },
+        "parts": [
+          { "id": "lineL", "vector": ["M", "L"], "ink": "ink", "w": 3, "start": true },
+          { "id": "lineR", "vector": ["M", "R"], "ink": "ink", "w": 3, "start": true },
+          { "id": "tk0", "seg": ["t0a", "t0b"], "ink": "ink", "w": 3, "start": true },
+          { "id": "tk1", "seg": ["t1a", "t1b"], "ink": "muted", "w": 2, "start": true },
+          { "id": "tk2", "seg": ["t2a", "t2b"], "ink": "muted", "w": 2, "start": true },
+          { "id": "tk3", "seg": ["t3a", "t3b"], "ink": "muted", "w": 2, "start": true },
+          { "id": "tk4", "seg": ["t4a", "t4b"], "ink": "muted", "w": 2, "start": true },
+          { "id": "tk5", "seg": ["t5a", "t5b"], "ink": "muted", "w": 2.5, "start": true },
+          { "id": "tk6", "seg": ["t6a", "t6b"], "ink": "muted", "w": 2, "start": true },
+          { "id": "tk7", "seg": ["t7a", "t7b"], "ink": "muted", "w": 2, "start": true },
+          { "id": "tk8", "seg": ["t8a", "t8b"], "ink": "muted", "w": 2, "start": true },
+          { "id": "tk9", "seg": ["t9a", "t9b"], "ink": "muted", "w": 2, "start": true },
+          { "id": "tk10", "seg": ["t10a", "t10b"], "ink": "ink", "w": 3, "start": true },
+          { "id": "n690", "label": "690", "at": "n0p", "dir": "c", "size": "l", "start": true },
+          { "id": "ghost", "dot": "Z", "ink": "accent" },
+          { "id": "n700", "label": "700", "at": "n10p", "dir": "c", "size": "l" },
+          { "id": "hop", "curve": ["Ha", "Hb", "Hc"], "ink": "violet", "w": 3 },
+          { "id": "hopLab", "label": "+10", "at": "hopp", "dir": "c", "size": "m", "ink": "violet" },
+          { "id": "ball", "circle": "B", "r": 0.5, "fill": "accent-fill", "ink": "accent", "w": 3, "start": true },
+          { "id": "lab", "label": "695", "at": "labp", "dir": "c", "size": "l", "ink": "accent", "start": true }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "One more: round six hundred ninety-five to the nearest ten.",
+          "do": [
+            { "do": "clear" },
+            { "do": "problem", "text": "Round 695 to the nearest ten.", "at": "round" }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "The ten just below it is six hundred ninety. Ten more than six hundred ninety is seven hundred, so that is the ten just above.",
+          "do": [
+            { "do": "highlight", "target": ["n690", "tk0"], "at": "below", "until": "more" },
+            { "do": "draw", "target": "hop", "at": "more" },
+            { "do": "show", "target": "hopLab", "at": "more" },
+            { "do": "show", "target": "n700", "at": "seven" },
+            { "do": "highlight", "target": ["n700", "tk10"], "at": "seven" },
+            { "do": "text", "text": "$695$ is between $690$ and $700$.", "at": "above" }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "The ones digit is five, so it rounds up, all the way to seven hundred.",
+          "do": [
+            { "do": "hide", "target": ["hop", "hopLab"], "at": "ones" },
+            { "do": "write", "tex": "\\text{ones digit } 5 \\;\\to\\; \\text{round up}", "fresh": true, "at": "ones" },
+            { "do": "highlight", "target": "lab", "ink": "own", "at": "five", "until": "up" },
+            { "do": "show", "target": "ghost", "at": "up" },
+            { "do": "move", "points": { "B": [10, 0.5] }, "at": "up", "dur": 1.6 },
+            { "do": "highlight", "target": ["n700", "tk10"], "at": "seven" }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Rounding up carried it into the next hundred. Six hundred ninety-five rounds to seven hundred.",
+          "do": [
+            { "do": "answer", "tex": "\\text{Nearest ten: } 700", "at": "rounds" },
+            { "do": "highlight", "target": ["n700", "tk10"], "ink": "accent", "hold": "shot", "at": "rounds" }
+          ],
+          "pause": 1.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "So, to round to the nearest ten, find the two tens the number sits between, and go to the nearer one. Four or less, round down. Five or more, round up.",
+          "do": [
+            { "do": "text", "text": "Ones digit $0$–$4$: down. $5$–$9$: up.", "at": "Four" },
+            { "do": "highlight", "target": ["n690", "tk0", "n700", "tk10"], "at": "two", "until": "go" },
+            { "do": "highlight", "target": "ball", "ink": "own", "at": "nearer", "until": "Four" },
+            { "do": "highlight", "target": ["tk5", "ghost"], "at": "Four" }
+          ],
+          "pause": 1.5
+        }
+      ]
+    }
+  ]
+}
