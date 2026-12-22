@@ -343,3 +343,25 @@ test("every goal is within reach at the fifth tier: the middle child meets each 
   for (const [kind, [yes, of]] of Object.entries(met)) if (of >= 8) assert.ok(yes > 0, `${kind}: ${yes} of ${of}`)
   assert.ok(all < rounds * 0.7, `${all} of ${rounds} rounds met all three`)
 })
+
+test("a child already far along hears once that friends and the cup are there; a new child hears it as they open", () => {
+  const far = played(80)
+  far.seen = 3
+  const round = () => finished("scramble", 9, [1, 2])
+  const end = (save: SaveData) => recordRound(save, { mode: "scramble", arena: "green", ...round(), goals: [], child: 0 }).opened.map((o) => o.id)
+  const first = end(far)
+  assert.ok(first.includes("duel-gobbo") && first.includes("cup"), first.join())
+  assert.equal(new Set(first).size, first.length)
+  assert.ok(!end(far).some((id) => id.startsWith("duel-gobbo") || id === "cup"), "once")
+  // Between the two: friends, and the cup when it opens.
+  const mid = played(40)
+  mid.seen = 3
+  const news = end(mid)
+  assert.ok(news.includes("duel-gobbo") && !news.includes("cup"))
+  // From the start: each just as it opens, and never again.
+  const save = emptySave()
+  const told: string[] = []
+  for (let i = 0; i < 60; i++) told.push(...end(save))
+  assert.equal(told.filter((id) => id === "duel-gobbo").length, 1)
+  assert.equal(told.filter((id) => id === "cup").length, 1)
+})

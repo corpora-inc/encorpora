@@ -244,6 +244,9 @@ export type News = {
   readonly bestScore: boolean
 }
 
+/** In `seen`: the child has heard that duels and the cup are there (bits 1 and 2 are the first round's hints). */
+const TOLD_LATE = 4
+
 /** Modes in the order they open (a duel is announced by its rival, not as a mode). */
 const MODES_IN_ORDER = ["scramble", "daily", "buddies", "boss", "splash", "cup"] as const
 
@@ -423,6 +426,13 @@ export function recordRound(save: SaveData, summary: RoundSummary, owned: Readon
   for (const id of MODES_IN_ORDER) if (modeOpen(save, id) && !before.modes.includes(id)) opened.push({ kind: "mode", id })
   for (const id of rivalsMet(save)) if (!before.rivals.includes(id)) opened.push({ kind: "rival", id })
   for (const id of PERKS) if (perkOpen(save, id) && !before.perks.includes(id)) opened.push({ kind: "perk", id })
+  // A save from before friends and the cup, already past where they open: told once, on its next card.
+  if (laterOpen(save, "duel-gobbo") && (save.seen & TOLD_LATE) === 0) {
+    save.seen |= TOLD_LATE
+    const waiting = duelsOpen(save)[0]
+    if (waiting && !opened.some((o) => o.id.startsWith("duel-"))) opened.unshift({ kind: "later", id: `duel-${waiting}` })
+    if (before.modes.includes("cup") && save.cup === 0) opened.unshift({ kind: "mode", id: "cup" })
+  }
   const now = haveKeys(save, owned)
   for (const item of ITEMS) if (now.has(itemKey(item)) && !before.items.has(itemKey(item))) opened.push({ kind: "item", id: itemKey(item) })
 
