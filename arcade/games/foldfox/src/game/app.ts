@@ -828,7 +828,8 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
     const el = h("div", { class: "toast" }, h("span", { class: `i-${icon} small` }), h("span", { text }))
     toasts.append(el)
     while (toasts.children.length > 2) toasts.firstElementChild?.remove()
-    setTimeout(() => el.remove(), 2600)
+    // It goes when its own animation ends, which the host's pause holds like any other.
+    el.addEventListener("animationend", () => el.remove())
   }
 
   let hintMove: string | null = null

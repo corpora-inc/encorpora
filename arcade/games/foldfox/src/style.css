@@ -1860,3 +1860,16 @@ button:focus-visible {
 .trail-chip.snow {
   background: radial-gradient(circle, #ffffff 0 2.5px, transparent 3px) 0 0 / 13px 13px, radial-gradient(circle, #ffffff 0 1.5px, transparent 2px) 6px 7px / 13px 13px, #5b86c9;
 }
+
+@media (max-height: 460px) {
+  .end-card .portrait,
+  .moment-card .portrait {
+    --shown: 72px;
+  }
+}
+@media (max-height: 300px) {
+  /* The bar above already shows the rank. */
+  .screen.missions .rank-bar {
+    display: none;
+  }
+}
