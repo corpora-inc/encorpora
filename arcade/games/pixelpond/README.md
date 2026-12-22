@@ -58,7 +58,7 @@ mouse plants at once.
 
 ## Two kinds of pad
 
-From about the eighth visit some ponds are planted with two kinds, and the numbers
+From about the tenth visit some ponds are planted with two kinds, and the numbers
 say which: one of the second kind stands on a blossom. Two runs of one kind have
 water between them; two of different kinds may touch, and that is the new thing to
 think about. In the first such pond the hand shows one run at a time, and the tool
