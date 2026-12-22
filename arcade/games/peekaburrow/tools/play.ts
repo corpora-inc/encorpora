@@ -13,6 +13,9 @@ import { emptySave } from "../src/save.ts"
 const at = { w: 390, h: 844, inset: { top: 0, right: 0, bottom: 0, left: 0 } }
 
 await walkGame({ dir: new URL("..", import.meta.url), name: "play", query: "remaining=3000&balance=700", at }, async (w) => {
+  /** A finger on the hill, down and up. */
+  const finger = (x: number, y: number) =>
+    w.read(`["pointerdown", "pointerup"].forEach((kind) => document.querySelector("canvas.stage").dispatchEvent(new PointerEvent(kind, { clientX: ${x}, clientY: ${y}, pointerId: 1, pointerType: "touch", isPrimary: true, bubbles: true })))`)
   const done = () => w.read<string>("JSON.stringify(arcadeTest.peek()?.done ?? null)")
   const found = () => w.read<number>("(arcadeTest.peek()?.done ?? []).filter(Boolean).length / 2")
   const seed = () => {
@@ -78,12 +81,44 @@ await walkGame({ dir: new URL("..", import.meta.url), name: "play", query: "rema
   await w.rest(700)
   w.check("the half-done hill is there to go on with", (await done()) === half, await done())
 
+  // Another day: every door opens to be looked at again, and a first look then costs nothing.
+  await seed()
+  await w.test("T.hill(12)")
+  await w.rest(700)
+  const pairs = await w.read<number[][]>("Object.values(arcadeTest.peek().mates.reduce((g, m, c) => ((g[m] ??= []).push(c), g), {}))")
+  const knock = async (card: number) => {
+    const at = await w.read<{ x: number; y: number }>(`arcadeTest.peek().at[${card}]`)
+    await finger(at.x, at.y)
+    await w.rest(260)
+  }
+  for (let k = 0; k < 6; k++) await knock((pairs[k] as number[])[0] as number)
+  await w.rest(300)
+  await w.host("timeUp()")
+  await w.rest(500)
+  await w.reload()
+  await w.tap(".play")
+  await w.rest(900)
+  w.check("another day, the doors open again to be looked at", (await w.read<number>("arcadeTest.peek().opened.filter(Boolean).length")) === 16)
+  await w.rest(2600)
+  await knock((pairs[0] as number[])[1] as number)
+  await knock((pairs[7] as number[])[0] as number)
+  w.check("and a door seen on that other day costs no petal", (await w.text(".hud-score")) === "" && (await w.read<string>("document.querySelector('.hud-score').getAttribute('aria-label')")) === "3 daisies" && (await w.read<number>("arcadeTest.peek().slips")) === 0)
+
+  // A double tap on Play is one tap.
+  await w.host("clearSave()")
+  await w.reload()
+  await finger(195, 380)
+  await finger(195, 380)
+  await w.rest(300)
+  w.check("a double tap on the title starts the hill and opens no door", (await w.has(".hud:not([hidden])")) && (await w.read<number>("arcadeTest.peek().open.length")) === 0)
+  await seed()
+
   // One control for each thing on a card.
   await w.test("T.friend('dabble', 'small'); T.pilot = 'young'; T.pace = 0.04")
   await w.see(".card.match", 90)
   await w.test("T.pilot = null")
   await w.rest(900)
-  w.check("a match's card offers a rematch once", (await w.read<number>("document.querySelectorAll('.card-actions button').length")) === 2)
+  w.check("a match's card offers a rematch once", (await w.read<number>("[...document.querySelectorAll('.card-actions button')].filter((b) => /Rematch|Play again/.test(b.getAttribute('aria-label') ?? b.textContent)).length")) === 1)
 
   // A parcel declined: the card is still there, untouched.
   await w.host("set({ next: 'declined' })")

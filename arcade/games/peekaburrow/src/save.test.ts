@@ -140,7 +140,7 @@ test("Play leads on: mostly hills, and friends, today's hill and the walk among 
   const s = emptySave()
   for (s.plays = 0; s.plays < 8; s.plays++) assert.equal(nextPlay(s).mode, "hill", "nothing else is open yet")
   s.day.fill(1, 0, 8)
-  const modes = () => Array.from({ length: 8 }, (_, i) => ((s.plays = i), nextPlay(s, "2027-01-01").mode))
+  const modes = () => Array.from({ length: 8 }, (_, plays) => nextPlay({ ...s, plays }, "2027-01-01").mode)
   assert.deepEqual(modes(), ["hill", "friend", "hill", "daily", "hill", "friend", "hill", "daily"])
   recordDaily(s, "2027-01-01", 3)
   assert.deepEqual(modes(), ["hill", "friend", "hill", "hill", "hill", "friend", "hill", "walk"])

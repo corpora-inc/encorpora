@@ -41,6 +41,7 @@ await walkGame({ dir: new URL("..", import.meta.url), name: "layout", query: "re
   await w.sweep("title, twentieth")
   await w.tap(".tile.hills")
   await w.see(".screen.hills")
+  await w.rest(400)
   for (const n of [0, 4, 7]) {
     await w.tap(`.screen.hills [role=tab] >> nth=${n}`)
     await w.sweep(`hills ${n + 1}`)
@@ -70,6 +71,7 @@ await walkGame({ dir: new URL("..", import.meta.url), name: "layout", query: "re
   await w.key("Escape")
   await w.tap(".tile.looks")
   await w.see(".screen.looks")
+  await w.rest(400)
   for (const n of [0, 1, 2]) {
     await w.tap(`.screen.looks [role=tab] >> nth=${n}`)
     await w.sweep(`looks ${n + 1}`)

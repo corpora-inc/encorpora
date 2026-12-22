@@ -72,8 +72,12 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
    * thing, not two. Keys are not held.
    */
   let settling = false
+  let pressedAt = Number.NEGATIVE_INFINITY
+  window.addEventListener("pointerdown", () => {
+    pressedAt = performance.now()
+  }, true)
   const show: typeof shell.show = (name, ...children) => {
-    settling = name !== shell.name
+    settling = name !== shell.name && performance.now() - pressedAt < 400
     shell.show(name, ...children)
     tellScore()
     if (shell.covered) perk()
@@ -1559,7 +1563,7 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
     walk?: () => void
     friend?: (who: string, yard: YardId) => void
     /** Where each card is, and which go together: for a script's own taps. */
-    peek?: () => { mates: readonly number[]; done: readonly number[]; open: readonly number[]; over: string | null; turn: number; at: { x: number; y: number }[]; settled: boolean } | null
+    peek?: () => { mates: readonly number[]; done: readonly number[]; open: readonly number[]; over: string | null; turn: number; at: { x: number; y: number }[]; settled: boolean; opened: readonly boolean[]; slips: number } | null
     /** Every door's touch area. */
     touch?: () => readonly Touchable[] | null
   }
@@ -1584,7 +1588,7 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
     seam.forget({ mode: "friend", who, yard, seed: 0, first: 0 })
     startMatch(who, yard)
   }
-  test.peek = () => (game ? { mates: game.mateOf, done: game.done, open: game.open, over: game.over, turn: game.turn, at: game.at.map((_, c) => view.doorAt(c)), settled: view.settled } : null)
+  test.peek = () => (game ? { mates: game.mateOf, done: game.done, open: game.open, over: game.over, turn: game.turn, at: game.at.map((_, c) => view.doorAt(c)), settled: view.settled, opened: game.at.map((_, c) => view.opened(c)), slips: game.slips } : null)
   test.touch = () => {
     const { cw, ch } = view.layout
     return game && shell.name === "play" ? game.at.map((_, c) => ({ name: "a door", x: view.doorAt(c).x - cw / 2, y: view.doorAt(c).y - ch / 2, w: cw, h: ch / 2 + view.foot })) : null
