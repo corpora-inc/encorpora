@@ -298,7 +298,7 @@ export class Seam {
             save.run.best = save.run.at
             best = true
           }
-        }
+        } else save.run.lost = true
       }
       return { blossoms: fresh, jars, gold, ribbon, best }
     })
@@ -325,6 +325,7 @@ export class Seam {
   carryOn(match: Pick<Match, "start" | "secondChance" | "resume">): void {
     this.takeBackLoss(match.start.who)
     match.secondChance()
+    delete this.save.run.lost
     this.keepResume(match.resume())
   }
 
@@ -332,6 +333,7 @@ export class Seam {
   startRun(seed: number): void {
     this.save.run.at = 0
     this.save.run.seed = seed
+    delete this.save.run.lost
     this.save.held = null
     void this.store()
   }
@@ -342,6 +344,7 @@ export class Seam {
     if (this.save.run.seed === 0) return at
     this.save.run.at = 0
     this.save.run.seed = 0
+    delete this.save.run.lost
     this.save.run.runs += 1
     if (!this.arcade.over) this.arcade.report("run", { length: Math.min(9999, at) })
     void this.store()

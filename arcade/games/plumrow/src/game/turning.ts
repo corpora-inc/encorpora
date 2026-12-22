@@ -7,6 +7,25 @@ export const SETTLE = 450
 /** How near the last press, in px, is the same place. */
 export const NEAR = 48
 
+/** What a child asks for before the save has come waits for it, and is done once: the last thing asked. */
+export class Gate {
+  private lifted = false
+  private wish: (() => void) | null = null
+
+  when(go: () => void): void {
+    if (this.lifted) go()
+    else this.wish = go
+  }
+
+  lift(): void {
+    if (this.lifted) return
+    this.lifted = true
+    const { wish } = this
+    this.wish = null
+    wish?.()
+  }
+}
+
 export class Turning {
   private last: { readonly x: number; readonly y: number } | null = null
   private at = -Infinity

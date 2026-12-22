@@ -656,3 +656,21 @@ test("looking in on another animal and leaving does not lose the game kept", asy
   seam.keepGame(looked)
   assert.equal(seam.save.resume?.who, "nodkin", "once played in, it is the game kept")
 })
+
+test("a harvest run that was lost is over, even if its card was never left", async () => {
+  const { seam, of } = await ready()
+  seam.startRun(5)
+  seam.finishGame(facts(), "run")
+  seam.finishGame(lost(), "run")
+  await seam.settled()
+  const back = await nextVisit(lastStored(of))
+  assert.equal(back.seam.save.run.lost, true)
+  assert.equal(back.seam.endRun(), 1)
+  assert.deepEqual(back.seam.save.run, { at: 0, seed: 0, best: 1, runs: 1 })
+  // A second chance takes the mark away.
+  back.seam.startRun(6)
+  const m = new Match({ mode: "run", who: "nodkin", twist: "classic", seed: 1, side: 0, moves: [0, 3, 0, 3, 1, 3, 6, 3] })
+  back.seam.finishGame(lost(), "run")
+  back.seam.carryOn(m)
+  assert.equal(back.seam.save.run.lost, undefined)
+})

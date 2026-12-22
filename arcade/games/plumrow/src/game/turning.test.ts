@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
-import { NEAR, SETTLE, Turning } from "./turning.ts"
+import { Gate, NEAR, SETTLE, Turning } from "./turning.ts"
 
 test("the second tap of a double tap does nothing on the screen the first one opened", () => {
   const t = new Turning()
@@ -26,4 +26,17 @@ test("nor does a key held or struck twice", () => {
   t.turned(1000)
   assert.equal(t.key(1200), true)
   assert.equal(t.key(1000 + SETTLE), false)
+})
+
+test("what is asked before the save has come waits for it: the last thing asked, once", () => {
+  const gate = new Gate()
+  const done: string[] = []
+  gate.when(() => done.push("a game"))
+  gate.when(() => done.push("the cellar"))
+  assert.deepEqual([...done], [])
+  gate.lift()
+  gate.lift()
+  assert.deepEqual([...done], ["the cellar"])
+  gate.when(() => done.push("a game"))
+  assert.deepEqual([...done], ["the cellar", "a game"])
 })

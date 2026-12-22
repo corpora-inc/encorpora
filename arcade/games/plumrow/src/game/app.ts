@@ -28,7 +28,7 @@ import { roundRect } from "./shapes.ts"
 import { LANTERN_EVERY, type News, type OfferAnswer, Seam, type ShopItem } from "./seam.ts"
 import { Sound } from "./sound.ts"
 import { drawBack, drawFront, trellisLook } from "./trellis.ts"
-import { Turning } from "./turning.ts"
+import { Gate, Turning } from "./turning.ts"
 import { type Moment, Words } from "./words.ts"
 
 type Screen = "home" | "path" | "puzzles" | "jars" | "looks" | "play" | "result" | "moment" | "end"
@@ -97,6 +97,8 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
   // ─── A screen turned under a finger ────────────────────────────────────────
 
   const turning = new Turning()
+  /** Shut until the save has been read. */
+  const gate = new Gate()
   // First of all listeners: what falls here reaches neither the trellis nor a button.
   const fall = (event: Event) => {
     event.preventDefault()
@@ -337,6 +339,8 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
       resume(kept)
       return
     }
+    // Lost, and left with its card still up: that run is over.
+    if (seam.save.run.lost) seam.endRun()
     if (seam.save.run.seed === 0) seam.startRun(fresh())
     const { at, seed } = seam.save.run
     const step = runStep(at, seed)
@@ -756,7 +760,7 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
     const tile = (cls: string, name: IconName, text: string, label: string, on: () => void, options: { lock?: number; off?: boolean; note?: boolean } = {}) =>
       h(
         "button",
-        { class: `tile ${cls}${options.lock ? " locked" : ""}`, label, disabled: options.off === true, on: options.lock ? locked(beat(options.lock, "The harvest run"), `.${cls}`) : on, ...(options.lock ? { attrs: { "aria-disabled": "true" } } : {}) },
+        { class: `tile ${cls}${options.lock ? " locked" : ""}`, label, disabled: options.off === true, on: () => gate.when(options.lock ? locked(beat(options.lock, "The harvest run"), `.${cls}`) : on), ...(options.lock ? { attrs: { "aria-disabled": "true" } } : {}) },
         ic(name, 30),
         h("span", { class: "tile-text", text }),
         options.lock ? h("span", { class: "tile-lock", attrs: { "aria-hidden": "true" } }, ic("lock", 12, "#fff"), h("span", { text: `${beaten(save)}/${options.lock}` })) : options.note ? h("span", { class: "tile-dot", attrs: { "aria-hidden": "true" } }) : null,
@@ -769,7 +773,7 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
         { class: "home-foot" },
         h(
           "button",
-          { class: "primary play", on: () => playNext() },
+          { class: "primary play", on: () => gate.when(playNext) },
           ic("play", 26, "#43264f"),
           h("span", { class: "play-text" }, h("span", { class: "play-label", text: r ? "Keep playing" : "Play" }), h("span", { class: "play-sub", text: `with ${next.name}` })),
         ),
@@ -1444,7 +1448,7 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
   }
   canvas.addEventListener("pointerdown", (event) => {
     if (arcade.over || arcade.paused || (event.pointerType === "mouse" && event.button !== 0)) return
-    if (screen === "home") playNext()
+    if (screen === "home") gate.when(playNext)
     else hurry()
   })
 
@@ -1808,8 +1812,15 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
   }
   void (async () => {
     const late = setTimeout(open, 700)
+    // A save that never comes does not keep a child waiting for good.
+    const enough = setTimeout(() => {
+      open()
+      gate.lift()
+    }, 5000)
     const changed = await seam.load()
     clearTimeout(late)
+    clearTimeout(enough)
     if (!shown || changed) open()
+    gate.lift()
   })().catch((error: unknown) => console.error("[plumrow] could not load the save", error))
 }

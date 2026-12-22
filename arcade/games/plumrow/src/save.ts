@@ -47,7 +47,7 @@ export type SaveData = {
   more: number
   daily: { date: string; streak: number; days: number }
   /** The harvest run: how far this one has come, its seed, the best, how many played. */
-  run: { at: number; seed: number; best: number; runs: number }
+  run: { at: number; seed: number; best: number; runs: number; /** Its last game was lost: it is over, though its card may still be up. */ lost?: boolean }
   lanterns: number
   games: number
   own: string[]
@@ -135,7 +135,7 @@ export function readSave(data: unknown): SaveData {
   const daily = obj(d["daily"])
   save.daily = { date: date(daily["date"]), streak: int(daily["streak"], 9999), days: int(daily["days"], 99999) }
   const run = obj(d["run"])
-  save.run = { at: int(run["at"], 9999), seed: int(run["seed"], 0x7fffffff), best: int(run["best"], 9999), runs: int(run["runs"]) }
+  save.run = { at: int(run["at"], 9999), seed: int(run["seed"], 0x7fffffff), best: int(run["best"], 9999), runs: int(run["runs"]), ...(run["lost"] === true ? { lost: true } : {}) }
   save.lanterns = int(d["lanterns"], 9999)
   save.games = int(d["games"])
   save.own = strs(d["own"])
@@ -174,7 +174,7 @@ export function mergeSaves(mine: SaveData, theirs: SaveData): SaveData {
   out.daily = mine.daily.date >= theirs.daily.date ? { ...mine.daily, days } : { ...theirs.daily, days }
   // A run that has ended since is not brought back by the older save.
   const further = mine.run.runs !== theirs.run.runs ? (mine.run.runs > theirs.run.runs ? mine.run : theirs.run) : mine.run.at !== theirs.run.at ? (mine.run.at > theirs.run.at ? mine.run : theirs.run) : mine.run.seed !== 0 ? mine.run : theirs.run
-  out.run = { at: further.at, seed: further.seed, best: Math.max(mine.run.best, theirs.run.best), runs: Math.max(mine.run.runs, theirs.run.runs) }
+  out.run = { at: further.at, seed: further.seed, best: Math.max(mine.run.best, theirs.run.best), runs: Math.max(mine.run.runs, theirs.run.runs), ...(further.lost ? { lost: true } : {}) }
   out.lanterns = Math.max(mine.lanterns, theirs.lanterns)
   out.games = Math.max(mine.games, theirs.games)
   out.own = [...new Set([...mine.own, ...theirs.own])]
