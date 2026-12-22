@@ -14,7 +14,7 @@
 #   AMP_ARCADE_PREVIEW_RUN     where the copy, the builds and the logs go
 #                              (the environment only)
 #   AMP_ARCADE_PREVIEW_PORT    4500
-#   AMP_ARCADE_PREVIEW_UNDER   a command to run each install and build under
+#   AMP_ARCADE_PREVIEW_UNDER   a command to run the installs and build under
 #   AMP_PUBLIC_ARCADE_SHELF, AMP_PUBLIC_ARCADE_FREE_SECONDS
 #                              scripts/lib/arcade-preview-copy.ts
 set -euo pipefail
@@ -84,7 +84,7 @@ deps() {
   if [ ! -f "$at/installed" ]; then
     mkdir -p "$at"
     cp "$dir/package.json" "$dir/package-lock.json" "$at/"
-    (cd "$at" && PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 $UNDER npm ci --ignore-scripts --no-audit --no-fund)
+    (cd "$at" && PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm ci --ignore-scripts --no-audit --no-fund)
     touch "$at/installed"
   fi
   ln -sfn "$at/node_modules" "$dir/node_modules"
@@ -94,7 +94,7 @@ build() {
   copy "$commit"
   deps "$SRC/amp"
   for lock in "$SRC"/arcade/games/*/package-lock.json; do deps "$(dirname "$lock")"; done
-  (cd "$SRC/amp" && $UNDER node --import tsx scripts/arcade-preview.ts build --run "$RUN" --commit "$commit")
+  (cd "$SRC/amp" && node --import tsx scripts/arcade-preview.ts build --run "$RUN" --commit "$commit")
 }
 one_at_a_time() {
   if [ -f "$RUN/refresh.pid" ] && ps -o command= -p "$(cat "$RUN/refresh.pid")" 2>/dev/null | grep -q arcade-preview.sh; then
@@ -103,7 +103,8 @@ one_at_a_time() {
   echo $$ >"$RUN/refresh.pid"
 }
 case "${1:-}" in
-  start | refresh) one_at_a_time; build 2>&1 | tee "$RUN/build.log"; serve ;;
+  start | refresh) one_at_a_time; $UNDER "$REPO/amp/scripts/arcade-preview.sh" build 2>&1 | tee "$RUN/build.log"; serve ;;
+  build) build ;; # start and refresh, without the server
   restart) one_at_a_time; serve ;;
   stop) stop ;;
   status)
