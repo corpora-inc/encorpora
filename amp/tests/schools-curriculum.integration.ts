@@ -117,9 +117,26 @@ test(
     const editions = manifest.json().editions;
     assert.deepEqual(
       editions.map((e: { id: string }) => e.id),
-      [edition, "eureka-squared-2027", "im-k12-2021"],
+      [edition, "eureka-squared-2027", "im-k12-2021", "amp-upper-math"],
     );
-    assert(editions.every((e: { preview: boolean }) => e.preview));
+    assert(
+      editions.every(
+        (e: { id: string; preview: boolean }) =>
+          e.preview === (e.id !== "amp-upper-math"),
+      ),
+    );
+    const advanced = await app.inject(
+      "/api/v1/curricula/amp-upper-math/courses/precalculus",
+    );
+    assert.equal(advanced.statusCode, 200);
+    assert.ok(
+      advanced
+        .json()
+        .nodes.some(
+          (n: { id: string; selectable: boolean }) =>
+            n.id === "precalculus-exam" && n.selectable,
+        ),
+    );
     assert.deepEqual(await goals(), []);
     for (const id of [edition, "eureka-squared-2027", "im-k12-2021"]) {
       assert.equal(
@@ -177,6 +194,31 @@ test(
       payload: save,
     });
     assert.equal(forged.statusCode, 403);
+    const upper = "amp-upper-math";
+    for (const [course, suffix] of [
+      ["discrete", "review"],
+      ["financial-algebra", "decisions"],
+      ["aqr", "investigations"],
+      ["precalculus", "exam"],
+    ] as const) {
+      const active = await settings(teacher, first, {
+        edition: upper,
+        focus: {
+          edition: upper,
+          course,
+          node: course + "-" + suffix,
+          paused: false,
+        },
+      });
+      assert.equal(active.statusCode, 200, active.body);
+      const current = await goals();
+      assert.equal(current.length, 1);
+      const [goal] = current;
+      assert.ok(
+        goal?.targetShares && Object.keys(goal.targetShares).length > 1,
+      );
+      assert.ok(goal.links.some((l) => l.role === "prerequisite"));
+    }
     const set = await settings(teacher, first, save);
     assert.equal(set.statusCode, 200, set.body);
     assert.deepEqual(set.json().focus, focus);

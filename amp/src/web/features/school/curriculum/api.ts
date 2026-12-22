@@ -39,6 +39,7 @@ const course: z.ZodType<CurriculumCourse> = summary.extend({
 const role = z.enum(["target", "prerequisite", "related", "extension"]);
 const preview: z.ZodType<CurriculumPreview> = z.object({
   node,
+  targetShares: z.record(z.string(), z.number().positive()).optional(),
   links: z.array(
     z.object({
       skillId: label,

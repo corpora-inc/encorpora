@@ -1,3 +1,9 @@
+import {
+  businessUnits,
+  dataUnits,
+  mathBenchmarks,
+} from "./financial-algebra-transfer";
+import { financialCourseUrl } from "./financial-evidence";
 import type { CourseGuide, CourseSkill } from "./course-types";
 
 // Semester two starts from existing math skills, so a learner can enter
@@ -75,6 +81,96 @@ export const newSkills: CourseSkill[] = [
       "Compare employer contributions, tax timing and income from accumulated savings.",
     prerequisites: ["fa-savings", "linear-equations"],
   },
+  {
+    id: "fa-bank-services",
+    title: "Statements, invoices and payslips",
+    gradeBand: "algebra-1",
+    strand: "algebra",
+    description:
+      "Reconcile transaction records, correct charges and distinguish earnings from deposits.",
+    prerequisites: ["percent-change", "signed-addition", "unit-rates"],
+  },
+  {
+    id: "fa-business",
+    title: "Costs, prices and business decisions",
+    gradeBand: "algebra-1",
+    strand: "functions",
+    description:
+      "Combine revenue and cost functions, locate a sales threshold and evaluate tiered prices.",
+    prerequisites: ["linear-models", "linear-equations", "function-evaluation"],
+  },
+  {
+    id: "fa-market-pricing",
+    title: "Demand and profitable prices",
+    gradeBand: "algebra-1",
+    strand: "functions",
+    description:
+      "Compare quadratic revenue and profit models and find the prices that cover costs.",
+    prerequisites: ["fa-business", "quadratic-graphs"],
+  },
+  {
+    id: "fa-periods",
+    title: "Equivalent growth periods",
+    gradeBand: "algebra-2",
+    strand: "functions",
+    description:
+      "Convert compound factors across time units and solve for the initial value or elapsed periods.",
+    prerequisites: ["exponential-models", "rational-exponents"],
+  },
+  {
+    id: "fa-mortgage-schedule",
+    title: "Loan resets and final balances",
+    gradeBand: "algebra-2",
+    strand: "functions",
+    description:
+      "Model interest on declining balances and check a payoff after a rate reset.",
+    prerequisites: ["fa-credit", "arithmetic-sequences"],
+  },
+  {
+    id: "fa-weighted-rates",
+    title: "Weighted rates and income",
+    gradeBand: "algebra-1",
+    strand: "data",
+    description:
+      "Combine amounts at different rates using a common unit and denominator.",
+    prerequisites: ["statistics-mean", "percentages", "unit-rates"],
+  },
+  {
+    id: "fa-price-levels",
+    title: "Market and economic indicators",
+    gradeBand: "algebra-1",
+    strand: "data",
+    description:
+      "Construct market indices and distinguish the populations and flows behind economic indicators.",
+    prerequisites: ["percent-change", "signed-addition"],
+  },
+  {
+    id: "fa-transaction-tables",
+    title: "Conditional transaction frequencies",
+    gradeBand: "algebra-1",
+    strand: "data",
+    description:
+      "Build and interpret payment and screening tables using joint and conditional shares.",
+    prerequisites: ["two-way-tables", "percent-change"],
+  },
+  {
+    id: "fa-reports",
+    title: "Evidence in financial reports",
+    gradeBand: "algebra-1",
+    strand: "data",
+    description:
+      "Test the scale and sample behind a claim and interpret a fitted cost line.",
+    prerequisites: ["scatterplots", "sampling", "percent-change"],
+  },
+  {
+    id: "fa-warranty-risk",
+    title: "Protection plans and uncertain costs",
+    gradeBand: "algebra-1",
+    strand: "probability",
+    description:
+      "Compare protection costs across possible claim counts and failure probabilities.",
+    prerequisites: ["fa-insurance", "probability", "linear-inequalities"],
+  },
 ];
 
 function benchmark(
@@ -89,10 +185,10 @@ function benchmark(
 export const guide: CourseGuide = {
   title: "Financial Algebra",
   source:
-    "Florida’s B.E.S.T. Standards for Mathematics, grades 9–12 Financial Literacy (July 2025)",
-  sourceUrl:
-    "https://cpalmsmediaprod.blob.core.windows.net/uploads/docs/standards/best/ma/mathbeststandardsfinal.pdf#page=147",
+    "Florida Mathematics for Data and Financial Literacy (1200384) and the July 2025 Financial Literacy strand",
+  sourceUrl: financialCourseUrl,
   units: [
+    ...businessUnits,
     {
       semester: 1,
       title: "Earnings and deductions",
@@ -153,6 +249,8 @@ export const guide: CourseGuide = {
         "credit-card-balance",
         "fa-borrowing-rate",
         "fa-deferred",
+        "fa-credit-tier",
+        "fa-student-loan",
       ],
       review: ["percent-change", "linear-models"],
       task: "A purchase costs 1,000 dollars by debit today. A lender instead advances 1,000 on a face amount of 1,050 and collects 1,155 in one year. Find the interest rate on the face amount and the annual percentage rate on cash received. Separately, a student can pay 60 dollars of interest each year on a 1,000-dollar loan or capitalize 6% interest annually for two years. Compare the combined payments and payoff at the end of year two. Explain how a lender might distinguish an agreed deferral from a missed payment when reviewing a mortgage application.",
@@ -198,6 +296,8 @@ export const guide: CourseGuide = {
         "fa-closing-costs",
         "fa-mortgage-points",
         "fa-balloon",
+        "fa-recast",
+        "fa-adjustable-cost",
       ],
       review: ["fa-credit", "linear-equations", "percent-change"],
       task: "A buyer puts 20,000 down on a 120,000-dollar home. Fees include one point, 1% origination, brokerage charged at its cap of 0.5% of the gross loan, stamps at 2 per 1,000 borrowed and 10 of 30 days of a 300-dollar expense. Compare three simplified five-year contracts with equal fees. Each charges interest on opening principal. Fixed and adjustable pay 20,000 of principal yearly. Fixed charges 5%. Adjustable charges 4% for two years and then a constant rate of your choice. Balloon charges 4% annually with all principal due in year five. Write cumulative payment rules, compare at a reset of 7% and find the reset rate that makes the five-year adjustable and fixed totals equal.",
@@ -214,7 +314,13 @@ export const guide: CourseGuide = {
       title: "Premiums, deductibles and insurance risk",
       question:
         "When does paying more for coverage reduce the customer’s total cost?",
-      templateIds: ["fa-claim", "fa-policy-choice", "strategy-expected-value"],
+      templateIds: [
+        "fa-claim",
+        "fa-policy-choice",
+        "fa-warranty-break",
+        "fa-warranty-fleet",
+        "strategy-expected-value",
+      ],
       review: ["percent-change", "compare-functions"],
       task: "Home policy A costs 900 dollars a year with a 1,000 deductible. Policy B costs 1,200 with a 500 deductible. Each covers the full excess. Compare costs at zero and 1,500 dollars of damage, then locate the tie. An auto pair has the same deductibles but a 400 premium difference, with the lower deductible costing more. Find its tie. A medical plan adds 20% coinsurance above a 500 deductible. Split a 1,500 bill. Finally compare two life policies with identical coverage for a fixed year, one at 30 a month and the other at 340 annually plus a 25 fee. In a spreadsheet compare a 70-dollar warranty with a 10% chance of a 600-dollar repair it would cover in full.",
       solution:
@@ -225,6 +331,7 @@ export const guide: CourseGuide = {
         "Separate premiums, fees and uncovered losses and compare equal coverage periods. Contrast expected cost with the largest loss.",
       ],
     },
+    ...dataUnits,
     {
       semester: 2,
       title: "Growth and present value",
@@ -332,6 +439,7 @@ export const guide: CourseGuide = {
     },
   ],
   benchmarks: [
+    ...mathBenchmarks,
     benchmark(
       "1.1",
       "Apply arithmetic and percents to monetary decisions.",
@@ -340,19 +448,28 @@ export const guide: CourseGuide = {
         "payroll-property-tax",
         "fa-budget-limit",
         "fa-investment-return",
+        "percent-applications",
+        "fa-invoice",
+        "fa-pay-slip",
       ],
       "Explain the bases used for fees, tips, markup, discount, interest and percent error.",
     ),
     benchmark(
       "1.2",
       "Use ratios to compare purchases, earnings and financing.",
-      ["fa-earnings", "fa-debt-limit", "fa-exchange"],
+      [
+        "fa-earnings",
+        "fa-debt-limit",
+        "fa-exchange",
+        "fa-bank-reconcile",
+        "fa-invoice",
+      ],
       "Label units and explain what happens to the ratio when one input doubles.",
     ),
     benchmark(
       "1.3",
       "Use technology to calculate weighted averages.",
-      ["fa-portfolio", "fa-yield"],
+      ["fa-portfolio", "fa-yield", "fa-hours-weight", "fa-loan-blend"],
       "In a spreadsheet, divide each holding by total value. Multiply each return by its weight, sum and compare with equal weights.",
     ),
     benchmark(
@@ -364,13 +481,25 @@ export const guide: CourseGuide = {
     benchmark(
       "2.2",
       "Model revenue, costs and profit from business data.",
-      ["profit-cost-breakeven", "fa-investment-return"],
+      [
+        "profit-cost-breakeven",
+        "fa-investment-return",
+        "fa-business-volume",
+        "fa-business-optimum",
+        "fa-price-window",
+      ],
       "Graph sales and expenses in a spreadsheet. Predict profit and compare choices that maximize revenue, maximize profit or minimize cost.",
     ),
     benchmark(
       "2.3",
       "Interpret price, output, employment, market and trade indicators.",
-      ["fa-price-index", "fa-claims"],
+      [
+        "fa-price-index",
+        "fa-claims",
+        "fa-stock-index",
+        "fa-labor",
+        "fa-output",
+      ],
       "Use a sample data set to explain a basket index, GDP, a stock index, unemployment and the trade gap. Describe how measurement error affects each estimate.",
     ),
     benchmark(
@@ -387,13 +516,19 @@ export const guide: CourseGuide = {
         "fa-budget-limit",
         "fa-cash-flow",
         "savings-plan-growth",
+        "fa-bank-reconcile",
       ],
       "Model household and business budgets in a spreadsheet. Test account transfers and higher prices.",
     ),
     benchmark(
       "2.6",
       "Calculate a sample federal income tax obligation.",
-      ["tax-bracket-owed", "payroll-property-tax", "fa-deduction"],
+      [
+        "tax-bracket-owed",
+        "payroll-property-tax",
+        "fa-deduction",
+        "fa-pay-slip",
+      ],
       "Use a supplied tax table in a spreadsheet. Compare deductions, reconcile withholding and connect the slope of each graph segment to its marginal rate.",
     ),
     benchmark(
@@ -404,13 +539,20 @@ export const guide: CourseGuide = {
         "compound-growth",
         "fa-continuous",
         "fa-borrowing-rate",
+        "fa-period-factor",
       ],
       "Compare all three balances at common dates and explain which rates and fees enter APR.",
     ),
     benchmark(
       "3.2",
       "Solve for amounts and time in interest models.",
-      ["interest-compare-years", "compound-growth", "fa-continuous"],
+      [
+        "interest-compare-years",
+        "compound-growth",
+        "fa-continuous",
+        "fa-period-factor",
+        "fa-goal-year",
+      ],
       "Find a quarterly balance and solve for doubling time. Restrict Algebra 1 cases to simple and periodic interest.",
     ),
     benchmark(
@@ -432,19 +574,31 @@ export const guide: CourseGuide = {
         "financial-terms-classify",
         "credit-cost-concepts",
         "loan-compare-options",
+        "fa-bank-reconcile",
       ],
       "Compare cash, debit, card and installment payments for a household and a business. Explain when money leaves each account.",
     ),
     benchmark(
       "3.6",
       "Calculate financing costs and amounts due.",
-      ["credit-card-balance", "fa-borrowing-rate", "fa-amortization"],
+      [
+        "credit-card-balance",
+        "fa-borrowing-rate",
+        "fa-amortization",
+        "fa-loan-blend",
+        "fa-recast",
+      ],
       "Estimate charges and check them in a spreadsheet. Relate periodic card rates to APR.",
     ),
     benchmark(
       "3.7",
       "Compare student borrowing and repayment options.",
-      ["fa-deferred", "loan-total-cost", "financial-terms-classify"],
+      [
+        "fa-deferred",
+        "loan-total-cost",
+        "financial-terms-classify",
+        "fa-student-loan",
+      ],
       "Use dated sources and a spreadsheet to compare subsidized, unsubsidized and PLUS loans. Test deferral, forbearance and any applicable tax effects.",
     ),
     benchmark(
@@ -462,13 +616,21 @@ export const guide: CourseGuide = {
         "fa-equity",
         "fa-mortgage-points",
         "fa-balloon",
+        "fa-adjustable-cost",
+        "fa-recast",
+        "fa-credit-tier",
       ],
       "Build fixed, adjustable and balloon schedules in a spreadsheet. Test points, brokerage caps, other fees, tax assumptions and 15-year versus 30-year terms.",
     ),
     benchmark(
       "3.10",
       "Explain how credit history can affect access to borrowing.",
-      ["financial-terms-classify", "credit-card-balance", "fa-deferred"],
+      [
+        "financial-terms-classify",
+        "credit-card-balance",
+        "fa-deferred",
+        "fa-credit-tier",
+      ],
       "Qualitatively assess payment history, debt, public records, history length and recent inquiries. Explain possible effects on mortgage eligibility and rates without predicting a score.",
     ),
     benchmark(
@@ -480,7 +642,7 @@ export const guide: CourseGuide = {
     benchmark(
       "3.12",
       "Determine the sales volume needed to break even.",
-      ["profit-cost-breakeven"],
+      ["profit-cost-breakeven", "fa-business-volume"],
       "Show when revenue first meets fixed and variable costs. Check the previous whole-unit quantity.",
     ),
     benchmark(
@@ -492,7 +654,7 @@ export const guide: CourseGuide = {
     benchmark(
       "4.2",
       "Weigh the cost and risk of a one-time warranty.",
-      ["strategy-expected-value"],
+      ["strategy-expected-value", "fa-warranty-break", "fa-warranty-fleet"],
       "Model store, vehicle and home warranties in a spreadsheet. Compare expected and worst-case costs over single and repeated purchases for a person and a business.",
     ),
     benchmark(

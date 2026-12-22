@@ -1,4 +1,71 @@
 year	part	pdf_page	operation	topic	marks	skill
+2019	1ai	2	Establish graph isomorphism	Graph structure	2	-
+2019	1aii	2	Verify the planar Euler relation	Graph structure	2	graph-structure
+2019	1b	2	Complete a nonplanar graph on five vertices	Graph structure	2	-
+2019	1c	2	Extend a graph with a nonplanar subgraph	Graph structure	2	-
+2019	2a	2	Recover immediate predecessors from a network	Project scheduling	2	-
+2019	2b	2	Compute latest starts	Project scheduling	1	project-timing
+2019	2c	2	Classify an assignment problem	Project scheduling	1	-
+2019	2di	2	Choose a subset of workers	Counting and existence	1	discrete-counting
+2019	2dii	2	Count allocations across feasible overlap sizes	Counting and existence	2	-
+2019	3a	3	Recover the model from a tableau	Linear programming	3	-
+2019	3b	3	Pivot once	Linear programming	3	-
+2019	3c	3	Justify row operations	Linear programming	3	-
+2019	4a	3	Explain a counter	Sorting and algorithm cost	1	-
+2019	4b	3	Predict sorting time	Sorting and algorithm cost	1	-
+2019	4c	3	Explain when sorting matters	Sorting and algorithm cost	2	-
+2019	4d	3	Trace quicksort	Sorting and algorithm cost	4	-
+2019	4e	3	Compare sorting procedures	Sorting and algorithm cost	1	-
+2019	4f	3	Derive worst-case counts for different sorts	Sorting and algorithm cost	3	-
+2019	5a	4	Recognize symmetry of an undirected distance matrix	Weighted networks and tours	1	-
+2019	5b	4	Recover a minimum route with known distance	Weighted networks and tours	1	route-length
+2019	5c	4	Run Dijkstra from one source	Weighted networks and tours	4	-
+2019	5d	4	Inspect both sides of all roads	Weighted networks and tours	1	-
+2019	5ei	4	Optimize route inspection with a fixed start	Weighted networks and tours	5	-
+2019	5eii	4	Optimize the endpoints	Weighted networks and tours	2	-
+2019	6a	5	Find feasible payoff values	Strategic games	1	-
+2019	6b	5	Explain a Nash equilibrium	Strategic games	2	-
+2019	6c	5	Identify maximin outcomes	Strategic games	3	-
+2019	6d	5	Solve and interpret a mixed strategy	Strategic games	7	-
+2019	7a	5	Interpret model variables	Linear programming	2	-
+2019	7b	5	Derive three-variable constraints	Linear programming	2	-
+2019	7c	5	Prove an integer quantity infeasible	Linear programming	2	-
+2019	7d	5	Optimize subject to mixed resource constraints	Linear programming	6	-
+2021	1a	2	Trace first-fit packing	Packing	3	discrete-packing
+2021	1b	2	Disprove attainability of a capacity bound	Packing	2	-
+2021	1c	2	Prove an optimal omission under a packing limit	Packing	3	-
+2021	2ai	3	Bound minimum degree	Graph structure	1	-
+2021	2aii	3	Bound maximum degree	Graph structure	1	-
+2021	2b	3	Enumerate feasible degree sequences	Graph structure	2	-
+2021	2c	3	Read directed degrees from an adjacency matrix	Graph structure	2	graph-matrix
+2021	2di	3	Test a directed Euler circuit	Graph structure	1	-
+2021	2dii	3	Determine connectivity from a matrix	Graph structure	1	-
+2021	3a	4	Apply the pigeonhole principle	Counting and existence	1	-
+2021	3b	4	Count allowed digit patterns by cases	Counting and existence	2	discrete-counting
+2021	3c	4	Combine digit restrictions with divisibility	Counting and existence	2	-
+2021	3d	4	Count the complement of a three-set union	Sets and inclusion-exclusion	3	set-operations
+2021	4a	5	Distinguish graphs by invariants	Graph structure	2	-
+2021	4b	5	Draw a complete bipartite graph	Graph structure	1	-
+2021	4c	5	Justify the thickness of a complete graph	Graph structure	3	-
+2021	4d	5	Trace a bipartite test	Graph structure	3	-
+2021	4e	5	Count passes in a coloring test	Graph structure	1	-
+2021	4f	5	Infer worst-case efficiency	Sorting and algorithm cost	1	-
+2021	4g	5	Estimate input size from runtime	Sorting and algorithm cost	1	-
+2021	4h	5	Compare exponential runtimes	Sorting and algorithm cost	1	-
+2021	5ai	6	Determine stability	Strategic games	2	-
+2021	5aii	6	Determine instability	Strategic games	2	-
+2021	5b	6	Reduce by dominance	Strategic games	1	-
+2021	5c	6	Find a parameterized strategy	Strategic games	4	-
+2021	5d	6	Formulate a mixed strategy as a linear program	Strategic games	3	-
+2021	6a	7	Translate a tableau	Linear programming	2	-
+2021	6b	7	Apply branch and bound	Linear programming	6	-
+2021	6c	7	Investigate a changed constraint	Linear programming	3	-
+2021	7ai	8	Trace two bubble-sort passes	Sorting and algorithm cost	2	discrete-sorting
+2021	7aii	8	Trace two shuttle-sort passes	Sorting and algorithm cost	2	-
+2021	7b	8	Compare total swaps and comparisons	Sorting and algorithm cost	3	-
+2021	7ci	8	Test when an edge must belong to a spanning tree	Weighted networks and tours	2	-
+2021	7cii	8	Maximize a minimum spanning tree over edge assignments	Weighted networks and tours	3	-
+2021	7ciii	8	Compute a route inspection length	Weighted networks and tours	3	-
 2022	1a	2	Translate overlaps into a weighted network	Graph structure	3	-
 2022	1b	2	Explain information lost in a projection	Graph structure	1	-
 2022	1c	2	Apply inclusion-exclusion	Sets and inclusion-exclusion	2	set-operations
@@ -60,7 +127,7 @@ year	part	pdf_page	operation	topic	marks	skill
 2023	6b	6	Solve closed route inspection	Weighted networks and tours	3	-
 2023	6c	6	Solve open route inspection	Weighted networks and tours	2	-
 2023	6di	6	Compute a tour lower bound	Weighted networks and tours	4	-
-2023	6dii	6	Construct a nearest-neighbor bound	Weighted networks and tours	2	-
+2023	6dii	6	Construct a nearest-neighbor bound	Weighted networks and tours	2	tour-algorithms
 2023	6e	6	Evaluate route suitability	Weighted networks and tours	2	-
 2023	7ai	7	Find safe strategies	Strategic games	3	-
 2023	7aii	7	Test for stability	Strategic games	1	-
@@ -88,7 +155,7 @@ year	part	pdf_page	operation	topic	marks	skill
 2024	5a	6	Identify a greedy failure	Weighted networks and tours	1	-
 2024	5b	6	Compare heuristic and exact methods	Weighted networks and tours	1	-
 2024	5c	6	Build a weighted graph	Weighted networks and tours	2	-
-2024	5d	6	Trace nearest neighbor	Weighted networks and tours	2	-
+2024	5d	6	Trace nearest neighbor	Weighted networks and tours	2	tour-algorithms
 2024	5e	6	Improve a tour	Weighted networks and tours	2	-
 2024	5f	6	Compute distances from one vertex	Weighted networks and tours	5	-
 2024	5g	6	Complete pairwise distances	Weighted networks and tours	2	-
@@ -108,7 +175,7 @@ year	part	pdf_page	operation	topic	marks	skill
 2025	2bi	3	Read directed degrees from a matrix	Graph structure	2	-
 2025	2bii	3	Test directed connectivity	Graph structure	1	-
 2025	3a	4	Reconstruct shuttle sort	Sorting and algorithm cost	1	-
-2025	3b	4	Trace bubble sort	Sorting and algorithm cost	2	-
+2025	3b	4	Trace bubble sort	Sorting and algorithm cost	2	discrete-sorting
 2025	3c	4	Compare comparison counts	Sorting and algorithm cost	3	-
 2025	3d	4	Scale running time	Sorting and algorithm cost	2	-
 2025	4ai	5	Construct project graph and compute duration	Project scheduling	5	-

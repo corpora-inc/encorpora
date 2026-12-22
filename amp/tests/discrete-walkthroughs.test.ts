@@ -12,7 +12,7 @@ import {
 
 test("Discrete lessons illustrate both targets, keeping the solution private during practice", () => {
   const types = templates.filter((t) => isDiscreteType(t.id));
-  assert.equal(types.length, 104);
+  assert.equal(types.length, 109);
   for (const { id } of types) {
     const example = problemLesson(id, "library").example;
     assert.ok(
@@ -154,5 +154,52 @@ test("opening a lesson from practice keeps the question while changing the given
       assert.equal(question(e.prompt), question(p.public.prompt));
     }
     assert.equal(targets.size, 2);
+  }
+});
+
+test("tour table preserves the directed order of the four costs and Prim highlights the cheapest crossing", () => {
+  for (let i = 0; i < 128; i++) {
+    for (const id of ["fd-tour-gap", "fd-prim-cut"]) {
+      const p = generateProblem(id, "display-" + i);
+      const prompt = p.public.prompt.replaceAll("$", "");
+      const edges = new Map(
+        [...prompt.matchAll(/([ABCD]{2}) (\d+)/g)].map((m) => [
+          m[1]!,
+          Number(m[2]),
+        ]),
+      );
+      let current = /Start at ([ABCD])/.exec(prompt)![1]!;
+      const visited = new Set([current]);
+      const options = [...edges].sort((a, b) => a[1] - b[1]);
+      const scene = p.walkthrough!;
+      for (let j = 1; j <= 3; j++) {
+        const [edge] = options.find(
+          ([pair]) =>
+            (id === "fd-prim-cut" || pair.includes(current)) &&
+            [...pair].filter((s) => visited.has(s)).length === 1,
+        )!;
+        current = [...edge].find((s) => !visited.has(s))!;
+        visited.add(current);
+        if (id === "fd-prim-cut")
+          assert.deepEqual(
+            scene
+              .steps![j]!.actions.filter((a) => a.do === "trace")
+              .map((a) => a.target),
+            ["keep" + edge],
+          );
+      }
+      if (id === "fd-prim-cut") continue;
+      const table = scene.elements[0];
+      assert.ok(table?.type === "table");
+      assert.equal(table.rows[0]!.label, [...visited].join("") + "A");
+      for (const row of table.rows) {
+        const route = String(row.label);
+        const costs = Array.from({ length: 4 }, (_, j) =>
+          edges.get([...route.slice(j, j + 2)].sort().join(""))!,
+        );
+        const out = costs.slice(0, 3).reduce((a, b) => a + b);
+        assert.deepEqual(row.cells, [out, costs[3], out + costs[3]!]);
+      }
+    }
   }
 });

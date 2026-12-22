@@ -106,3 +106,22 @@
   line-height: 1.3;
   padding-block: var(--space-1);
 }
+.preview summary {
+  cursor: pointer;
+  padding-block: var(--space-2);
+}
+.shares {
+  padding: 0;
+}
+.shares li {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-3);
+  padding-block: var(--space-2);
+  border-bottom: 1px solid var(--color-border);
+  font-size: var(--text-table);
+}
+.shares strong {
+  font-variant-numeric: tabular-nums;
+}

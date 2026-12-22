@@ -1,0 +1,12 @@
+source	item	demand	practice_type	transfer_check
+OECD2012	Invoice Q2	Locate a separate charge in a billing document.	fa-invoice	Point to the fixed charge and say which edits to quantity affect it.
+OECD2012	Invoice Q3	Correct a bill when the goods change.	fa-invoice	Recalculate the affected row and reconcile it with money already paid.
+OECD2012	Payslip Q1	Distinguish pay received from other pay records.	fa-pay-slip	Identify the correct period and reconstruct net pay from a second statement.
+OECD2012	New offer Q2	Evaluate a disadvantage of switching loans.	fa-refinance	Explain how a fee, longer term or early payoff can reverse the apparent saving.
+OECD2012	Motorbike insurance Q1	Assess how changed exposure can affect insurance cost.	fa-policy-choice	Discuss risk factors separately from claim arithmetic. Compare policies at identical coverage limits.
+OECD2012	Bank error Q1	Assess an unexpected banking message.	fa-bank-reconcile	Use the records unit to explain independent verification and why a mismatch does not authenticate the sender.
+OECD2012	At the market Q3	Explain why a favorable unit price may fail a buyer’s needs.	incentive-compare	Include available cash, usable quantity and waste in the recommendation.
+NY2021	17	Identify a model for annual compound growth.	interest-table-type	Explain why interest on the current balance produces a constant ratio.
+NY2024	11	Compare earnings functions at a specified employment year.	fa-earnings	Check which index represents the requested year. Extend to a nonlinear pay plan.
+NY2024	32	Fit a line to an earnings series and use correlation to judge fit.	fa-trend-fit	Fit more than three points using a spreadsheet. Compute correlation and explain its limitations.
+NY2024	35	Model two different orders to recover unit prices.	fa-invoice	Hide two unit prices, add a second order and solve simultaneous equations.

@@ -8,7 +8,10 @@ export type PracticeLink = {
   role: Relationship;
   distance: number;
 };
+/** Relative instructional emphasis among explicitly named targets. */
+export type TargetShares = Readonly<Record<string, number>>;
 export type CurriculumGoal = {
+  targetShares?: TargetShares;
   revision: string;
   links: readonly PracticeLink[];
   /** Request-local independent results for specifically named problem types.
@@ -45,6 +48,7 @@ export type CourseNode = {
   instructional: boolean;
 };
 export type MappedNode = CourseNode & {
+  targetShares?: TargetShares;
   links: readonly CatalogLink[];
   standards?: readonly StandardRef[];
   source: string;
@@ -91,6 +95,7 @@ export type CurriculumCourse = CourseSummary & {
   nodes: readonly (CourseNode & { selectable: boolean })[];
 };
 export type CurriculumPreview = {
+  targetShares?: TargetShares;
   node: CourseNode;
   links: readonly (CatalogLink & {
     title: string;

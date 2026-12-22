@@ -67,7 +67,12 @@ export function lessonFocus(
         ),
       ].sort(),
     );
-    unique.set(key, g);
+    unique.set(
+      g.targetShares
+        ? JSON.stringify([key, Object.entries(g.targetShares).sort()])
+        : key,
+      g,
+    );
     revisions.add(g.revision);
   }
   const distinct = [...unique.keys()].sort().map((k) => unique.get(k)!);

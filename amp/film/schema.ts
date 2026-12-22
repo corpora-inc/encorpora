@@ -442,6 +442,13 @@ const filmSceneActionSchema = z.discriminatedUnion("do", [
   sceneHighlightSchema.extend(highlightTiming),
   ...sceneActionSchema.options.filter((s): s is Exclude<typeof s, SceneHighlightSchema> => s.shape.do.value !== "highlight"),
 ]);
+/** A figure highlight's own colour and hold. A film that omits both draws as it always has. */
+const highlightLook = {
+  /** The colour the part takes while lit, instead of gold. "own" keeps the part's own colour: it only thickens and grows. */
+  ink: z.enum([...inks, "own"]).optional(),
+  /** Stay lit past this beat: to the end of the shot, or through this many more beats. */
+  hold: z.union([z.literal("shot"), z.number().int().min(1)]).optional(),
+};
 /** A name for a line on the board, so a recap step can point back at it. */
 const lineId = { id: name.optional() };
 export const actionSchema = z.discriminatedUnion("do", [
@@ -450,8 +457,9 @@ export const actionSchema = z.discriminatedUnion("do", [
   z.object({ do: z.literal("hide"), target: targets, ...timing }).strict(),
   /** Draw strokes from their start; fills fade in. */
   z.object({ do: z.literal("draw"), target: targets, ...timing }).strict(),
-  /** Emphasize until a spoken word, or the end of this beat. */
-  z.object({ do: z.literal("highlight"), target: targets, ...timing, ...highlightTiming }).strict(),
+  /** Emphasize until a spoken word, the end of this beat, or as long as `hold` says. */
+  z.object({ do: z.literal("highlight"), target: targets, ...timing, ...highlightTiming, ...highlightLook }).strict()
+    .refine((a) => a.hold === undefined || a.until === undefined, { message: 'A highlight ends at "until" (a word of this beat) or lasts for "hold", not both' }),
   /**
    * Move named points: shapes and labels built on them follow. Each goes to
    * [x, y], to where another point is (its name), or into a grid cell ({cell: [grid, n]}).

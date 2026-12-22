@@ -2,18 +2,32 @@ import { chainLesson } from "../content/chain-lesson-kit";
 import { chainFamily, dispatch, numberSurface } from "../math/chain-kit";
 import type { TemplateMetadata } from "../math/contracts";
 import { curves } from "../math/precalculus-extension-curves";
+import { inequalities } from "../math/precalculus-inequalities";
+import { inference } from "../math/precalculus-inference";
+import { periods } from "../math/precalculus-periods";
+import { representations } from "../math/precalculus-representations";
 import { models } from "../math/precalculus-extension-models";
 import { vectors } from "../math/precalculus-extension-vectors";
 import { defineAxis } from "../math/variation/axes";
 import type { ContentFamily } from "./registry/types";
 
-export const tasks = [...models, ...curves, ...vectors];
+export const tasks = [
+  ...models,
+  ...curves,
+  ...vectors,
+  ...representations,
+  ...inference,
+  ...periods,
+  ...inequalities,
+];
 
 // Avoid the geometry sense of “secant” and “tangent” in trig lessons.
 // Secant as a reciprocal is defined in the lesson itself.
 const angle = { degree: "degree-angle", degrees: "degree-angle" };
 const logarithm = { base: "base-exponent", scale: "scale-axis" };
 const senses: Record<string, Record<string, string>> = {
+  "pcx-polynomial-signs": { interval: "interval", intervals: "interval" },
+  "pcx-rational-signs": { interval: "interval", intervals: "interval" },
   "pcx-tangent": {
     ...angle,
     tangent: "tangent-trig",
@@ -21,6 +35,13 @@ const senses: Record<string, Record<string, string>> = {
     periods: "period",
   },
   "pcx-reciprocal": angle,
+  "pcx-angle-set": { ...angle, tangent: "tangent-trig", period: "period" },
+  "pcx-cycle": { period: "period" },
+  "pcx-log-fit": logarithm,
+  "pcx-exp-roots": { base: "base-exponent" },
+  "pcx-quotient-line": { term: "term-expression" },
+  "pcx-wave-rates": { interval: "interval", intervals: "interval" },
+  "pcx-secant": { interval: "interval" },
   "pcx-polar-distance": { ...angle, distance: "distance" },
   "pcx-log-scale": logarithm,
   "pcx-semilog": logarithm,
@@ -35,6 +56,8 @@ const senses: Record<string, Record<string, string>> = {
 };
 const noLinks: Record<string, string[]> = {
   "pcx-reciprocal": ["secant"],
+  "pcx-secant": ["secant"],
+  "pcx-wave-rates": ["secant"],
   "pcx-transition": ["round", "rounds"],
 };
 
@@ -139,6 +162,56 @@ export const family = {
         : t.skillId + ".core",
     extent: "partial" as const,
   })),
+  connections: [
+    {
+      from: "pcx-secant-estimates",
+      to: "pcx-model-constraints",
+      kind: "application",
+      explanation:
+        "A straight estimate can miss a curved trend. Comparing the miss at successive times tests whether a forecast is drifting away from the measurements.",
+      templateIds: ["pcx-secant", "pcx-drift"],
+    },
+    {
+      from: "pcx-model-constraints",
+      to: "model-validation",
+      kind: "application",
+      explanation:
+        "A physical limit gives a first test of a forecast. Residuals compare predictions with actual measurements throughout the proposed interval.",
+      templateIds: ["pcx-constraint", "model-residual-conclusion"],
+    },
+    {
+      from: "pcx-periodic-motion",
+      to: "pcx-polar-change",
+      kind: "related",
+      explanation:
+        "A rotating marker has both a height and a distance from the pole. Their rates can differ even on the same arc.",
+      templateIds: ["pcx-wave-rates", "pcx-polar-distance"],
+    },
+    {
+      from: "pcx-exponential-fit",
+      to: "pcx-log-models",
+      kind: "extension",
+      explanation:
+        "The ratio between two readings gives the growth factor. On a plot of logarithms the same ratio determines the slope between the two points.",
+      templateIds: ["pcx-exp-fit", "pcx-semilog"],
+    },
+    {
+      from: "pcx-composed-equations",
+      to: "pcx-model-constraints",
+      kind: "related",
+      explanation:
+        "A substituted root must fit the range of the exponential. A model also restricts candidate answers through the meaning of its quantities.",
+      templateIds: ["pcx-exp-roots", "pcx-constraint"],
+    },
+    {
+      from: "pcx-rational-asymptotes",
+      to: "pcx-secant-estimates",
+      kind: "related",
+      explanation:
+        "A slant asymptote approximates a curve far along its tails. A secant estimates a value between two observations. Subtraction measures the signed error of each line.",
+      templateIds: ["pcx-quotient-line", "pcx-secant"],
+    },
+  ],
   archetypes: [
     {
       id: "trig.quotient-graphs",

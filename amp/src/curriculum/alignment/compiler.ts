@@ -223,6 +223,23 @@ export function compileEdition(edition: MappedEdition, math: CatalogMath) {
           for (const [k, l] of descendant.links) entry.links.set(k, l);
           for (const [k, r] of descendant.standards) entry.standards.set(k, r);
         }
+        if (n.targetShares) {
+          const targets = [...entry.links.values()].filter(
+            (l) => l.role === "target",
+          );
+          const ids = new Set(targets.flatMap((l) => l.templateIds ?? []));
+          check(
+            targets.length &&
+              targets.every((l) => l.templateIds?.length) &&
+              ids.size === Object.keys(n.targetShares).length &&
+              [...ids].every(
+                (id) =>
+                  Number.isFinite(n.targetShares![id]) &&
+                  n.targetShares![id]! > 0,
+              ),
+            "invalid target shares " + n.id,
+          );
+        }
         record.selectable =
           n.instructional &&
           [...entry.links.values()].some((l) => l.role === "target");
@@ -291,6 +308,9 @@ export function compileEdition(edition: MappedEdition, math: CatalogMath) {
     if (!entry) return;
     return {
       node: location(entry.node),
+      ...(entry.node.targetShares
+        ? { targetShares: entry.node.targetShares }
+        : {}),
       standards: [...entry.standards.values()],
       links: [...entry.links.values()].map((l) => ({
         ...l,
@@ -318,6 +338,7 @@ export function compileEdition(edition: MappedEdition, math: CatalogMath) {
             entry.course,
             location(entry.node),
             [...entry.links.keys()].sort(),
+            ...(entry.node.targetShares ? [entry.node.targetShares] : []),
           ]),
         )
         .digest("hex");
@@ -387,7 +408,13 @@ export function compileEdition(edition: MappedEdition, math: CatalogMath) {
         });
       }
     }
-    const value = { revision: revision + "/" + nodeId, links };
+    const value: CurriculumGoal = {
+      revision: revision + "/" + nodeId,
+      links,
+      ...(entry.node.targetShares
+        ? { targetShares: entry.node.targetShares }
+        : {}),
+    };
     cache.set(nodeId, value);
     return value;
   }
