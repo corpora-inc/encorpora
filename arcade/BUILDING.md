@@ -23,11 +23,13 @@ gives on the answer, and takes one press as one act. Its own tests
 ([`app.test.ts`](parts/starter/src/game/app.test.ts)) play it with a slow
 load, a held key and time running out: keep them and make them play your game.
 
-Three things it does not have, and you must add:
+It says `"bar": true` in `game.json`, so the check's newer rules fail it from
+the first day; for a game that does not, they only report. Leave it in.
 
-- `"bar": true` in `game.json`. Without it the check's newer rules report and
-  fail nothing.
-- A score, in `arcade/parts/music/scores/<id>.ts`.
+Two things it does not have, and you must add:
+
+- A score, in `arcade/parts/music/scores/<id>.ts`. When it plays through a
+  round, say `"music": true` in `game.json`.
 - A `career` script in `package.json`, once there is enough to find.
 
 | For | Use |
@@ -43,7 +45,7 @@ Three things it does not have, and you must add:
 | the score, and the sounds of the hand | `music` |
 | effects a score cannot say | `audio` |
 | every screen at ten sizes | `layout-tool` |
-| a hundred sessions | `career` |
+| a hundred sessions | `career`: `simulateVisits`, `careerFaults` |
 
 Kinds of play (a match of two, a deck, a grid, a runner) are not parts yet.
 The parts' README lists [which game to cut each from](parts/README.md#next-kinds-of-play).
@@ -89,13 +91,13 @@ Then the shelf: what is new to the fiftieth session, the words, the pilot.
 
 ### What a child has
 
-- **The coat they chose is off again at the next visit.** The load merged the kept save into an empty one, and the empty one's choices won. Use `Seam` and `defineSave`; write no merge at load. (Wobblejam, Glowvine, Tidebloom.)
-- **Yesterday's losses are forgotten, so the easier game never comes.** The merge took the lower of two counts, and a new visit's is 0. The same join covers it, if the count is in the save. (Plumrow, [`seam.test.ts`](games/plumrow/src/game/seam.test.ts).)
+- **The coat they chose is off again at the next visit.** The load merged the kept save into an empty one, and the empty one's choices won. `Seam` joins the two with `reconcile`, where what this visit has not touched is the kept save's; write no merge of your own at load, and hold it with `saveFaults` and `twoVisits`. (Wobblejam, Glowvine, Tidebloom.)
+- **Yesterday's losses are forgotten, so the easier game never comes.** The merge took the lower of two counts, and a new visit's is 0. `reconcile` covers it too, if the count is a field of the save. (Plumrow, [`seam.test.ts`](games/plumrow/src/game/seam.test.ts).)
 - **Play tapped at once starts a first game, and that is stored over the real save.** Begin with `startRound`; put everything else a tap on the title leads to in `whenLoaded`, and read the save inside it. (Hopcrown, Latticelark, Fernpatience.)
 - **The first look cannot be chosen again.** The default was read as "no choice made". A default can be a choice. (Deepswarm: "a child who wore SHELLY can go back to LUMI", [`adapter.test.ts`](games/deepswarm/src/adapter.test.ts).)
-- **A game left half done is gone.** Looking in on another wrote an empty one over it, or there was one place for all. Keep each kind of game in its own place (`kept`), and store only when there is a move to keep. (Plumrow, Tidebloom, Glowvine.)
+- **A game left half done is gone.** Looking in on another wrote an empty one over it, or there was one place for all. Keep games in progress in a `kept` field, one of each kind, and store only when there is a move to keep. (Plumrow, Tidebloom, Glowvine.)
 - **What was gathered goes down.** The berries were counted from the ones still in the world. Keep a running total. (Glowvine, [`endless.test.ts`](games/glowvine/src/sim/endless.test.ts).)
-- **A number grown large is cut when it is read back.** Play the simulated career through the real save, far past where you expect a child to stop. (Sparkscale, [`save.test.ts`](games/sparkscale/src/model/save.test.ts).)
+- **A number grown large is cut when it is read back.** `simulateVisits` reads the save back every session; run it far past where you expect a child to stop. (Sparkscale, [`save.test.ts`](games/sparkscale/src/model/save.test.ts).)
 - **Coming back costs something.** A memory game charged for doors seen yesterday. Ask what the child has forgotten, and show it again. (Peekaburrow, [`game.test.ts`](games/peekaburrow/src/core/game.test.ts).)
 
 ### What a child wins
@@ -109,8 +111,8 @@ Then the shelf: what is new to the fiftieth session, the words, the pilot.
 ### What a hand does
 
 - **One key held plays the game.** A held key repeats, and each repeat was a move. `Shell` drops them; in keys of your own, return early on `event.repeat` for all but steering. (Tidebloom, Sparkscale, Latticelark.)
-- **A held key, or a thumb still tapping, presses the card that just came up.** The results were never seen, or a problem opened that nobody chose. Put every screen and sheet through `Shell`; with a screen of your own, feed `Settle`. (Wobblejam, Dragonjar, Flip Canyon, Foldfox, Peekaburrow.)
-- **The second tap of a double tap lands on the next screen.** It asked to spend, or made a move in the next puzzle. The same guard, and the title is a screen too. A locked thing opens a card before it asks to spend. (Fernpatience, Latticelark, Plumrow.)
+- **A held key, or a thumb still tapping, presses the card that just came up.** The results were never seen, or a problem opened that nobody chose. `Shell` refuses it on every screen and sheet it shows, with `Settle`; feed a `Settle` for any screen of your own. (Wobblejam, Dragonjar, Flip Canyon, Foldfox, Peekaburrow.)
+- **The second tap of a double tap lands on the next screen.** It asked to spend, or made a move in the next puzzle. `Settle` turns it away for 450 ms, and the title is a screen too. A locked thing opens a card before it asks to spend. (Fernpatience, Latticelark, Plumrow.)
 - **One swipe, two lanes.** Each few pixels fired again, and a slow swipe did so even after the first fix. One stroke is one move. (Foldfox, [`input.test.ts`](games/foldfox/src/game/input.test.ts): slow and long, at 60 and 120 samples a second.)
 - **One click goes on buying.** The card was drawn again, and the button that held the timer never heard the finger lift. Hear the lift on the window. (Sparkscale, [`hold.test.ts`](games/sparkscale/src/game/hold.test.ts).)
 - **A press a moment early is lost.** Remember one with `Grace`, and let the newest press win over the one that waits. (Dragonjar, Foldfox.)
@@ -142,13 +144,13 @@ Then the shelf: what is new to the fiftieth session, the words, the pilot.
 ### What is new, and what is heard
 
 - **Play leads to the same place for ever.** The career tool chose from the menu; a child tapped Play. Make Play a tour, and simulate only Play. (Wobblejam, [`tour.test.ts`](games/wobblejam/src/tour.test.ts).)
-- **The career is kinder than the game.** It assumed a win rate, let the child improve, never loaded its save, or counted a number going up. Play real rounds, load the save again for each session (the starter's tool does not), and list counts in `notNews`. (Fernpatience, Plumrow, Sparkscale.)
-- **The game is silent while the child thinks.** Fast random taps hid it, and the check's `sound` rule passes a game that is silent for up to 90% of play. Measure at a move every eight seconds. (Latticelark: 87% silent at that pace.)
+- **The career is kinder than the game.** It assumed a win rate, let the child improve, never loaded its save, or counted a number going up. Use `simulateVisits`, as the starter does: it opens the game again and loads the stored save for every session. Play real rounds in it, and list counts in `notNews`. (Fernpatience, Plumrow, Sparkscale.)
+- **The game is silent while the child thinks.** Fast random taps hid it. Give it a score and say `"music": true`: the check's `sound` rule then allows a fifth of play to be silent, and not nine tenths. Measure too at a move every eight seconds. (Latticelark: 87% silent at that pace.)
 - **Every drop makes the same sound.** Give it a pitch that means something, and vary it a little (`Vary`). (Dragonjar.)
 
 ### Below the game
 
-- **One error in a frame, and the picture stands still.** The kit logs it and stops the loop for good ([`guest.ts`](kit/src/guest.ts), `loop`). Play a large board and then a small one. (Latticelark.)
+- **One error in a frame, and the picture stood still for good.** The kit's `loop` now logs it and runs the next frame ([`guest.ts`](kit/src/guest.ts)), and the check fails on the logged error. What that frame should have drawn is still missing: play a large board and then a small one. (Latticelark.)
 
 ## What to test, what the check covers, what only a person can judge
 
@@ -157,12 +159,13 @@ Then the shelf: what is new to the fiftieth session, the words, the pilot.
 - `saveFaults(SAVE, full)` is empty and `twoVisits(full, ...)` gives back
   `full`, with every field set. Three games had a load test that set a coat and
   never looked at it again.
-- Play tapped before a slow load answers begins on the child's own save.
+- Play tapped before a slow load answers begins on the child's own save
+  (`startRound`, `whenLoaded`).
 - Time up 0, 0.1, 0.4 and 0.8 s after a win, and under an answer's card: it is
   kept.
 - Every level or deal can be won, or says that it cannot.
 - Three simulated children and a mindless one, with the numbers in the README.
-- `careerFaults` is empty.
+- `careerFaults` is empty, for a career run with `simulateVisits`.
 - A dozen of each frequent line, and none that names an amount.
 - `game.json` sells exactly what the wardrobe does.
 
@@ -180,7 +183,7 @@ rate and the controls. Know where it stops ([`check/README.md`](check/README.md)
 | `reload` | what random play did not earn or choose |
 | `time-up` | the moment after a win: it runs the time out 4 s into play |
 | `monkey`, `soak` | more than a minute |
-| `sound` | whether it is good |
+| `sound` | whether it is good; most silences, without `"music": true` |
 
 **A person.** Whether the score is beautiful, on a phone and for ten minutes.
 Whether the toy feels right under a thumb. Whether a child who cannot read
