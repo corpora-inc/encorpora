@@ -853,7 +853,7 @@ export class TableView {
     const y = t.rect.y - (this.H > this.W ? Math.max(0, h - ch * 1.95) * 0.4 : 0)
     const px = x + w / 2
     const py = y + h * 0.86 + ch * 0.35
-    const open = this.shuffling ? 0.55 + 0.45 * Math.cos(this.clock * 7) : 1 - Math.exp(-t.t * 5)
+    const open = this.shuffling && !this.calm ? 0.55 + 0.45 * Math.cos(this.clock * 7) : 1 - Math.exp(-t.t * 5)
     const sway = this.calm ? 0 : Math.sin(t.t * 0.9) * 0.012
     // From the outside in, so the kingfisher in the middle lies on top.
     for (const i of [0, 4, 1, 3, 2]) {

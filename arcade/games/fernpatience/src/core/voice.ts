@@ -52,7 +52,7 @@ export const LINES: Readonly<Record<Moment, readonly string[]>> = {
   leave: ["I'll sweep these up.", "Next pile, then.", "Fresh leaves it is.", "Plenty more leaves.", "Off we go.", "Shuffle, shuffle."],
   dug: ["Dig, dig, dig!", "Found some!", "They were right there.", "Good digging!", "Look what I dug up!", "Mud on my nose!"],
   notdug: ["Only a worm. Hi, worm.", "Just roots down here.", "The soil is hard today.", "I found a pebble.", "A very old acorn.", "Mostly mud."],
-  gift: ["Something for you!", "Look what was inside!", "I wrapped it myself.", "I tied the bow.", "It rattled. Now I know.", "Do you like it?"],
+  gift: ["Something for you!", "Look what was inside!", "I wrapped it myself.", "I tied the bow.", "Hear it rattle?", "Do you like it?"],
   nogift: ["The lid is stuck.", "It stays shut today.", "Next basket, maybe.", "I'll weave another.", "The knot won. Next time.", "I'll keep it safe."],
   tickle: ["Hee!", "Mind the prickles.", "Boop.", "That tickles.", "Hello, finger.", "Again!", "I'm working!", "Snrk.", "Not the nose!", "Prickly, aren't I?", "Hee hee hee!", "You found my ear."],
 }

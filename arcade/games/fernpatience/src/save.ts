@@ -223,7 +223,10 @@ export function mergeSaves(mine: SaveData, theirs: SaveData, chose: ReadonlySet<
   const there = alive(theirs.resume)
   const here = alive(mine.resume)
   const untouched = here !== null && here.p === ""
-  const both = here !== null && there !== null && !(here.i !== undefined && here.i === there.i)
+  const one = here !== null && there !== null && here.i !== undefined && here.i === there.i
+  const both = here !== null && there !== null && !one
+  // One game kept twice: the one that has gone further.
+  const further = one && there.p.length > here.p.length ? there : here
   return {
     v: 2,
     cards: Math.max(mine.cards, theirs.cards),
@@ -254,9 +257,10 @@ export function mergeSaves(mine: SaveData, theirs: SaveData, chose: ReadonlySet<
     hat: pick("hat"),
     game: pick("game"),
     mood: pick("mood"),
-    resume: both && untouched ? there : (here ?? there),
+    resume: both && untouched ? there : (further ?? there),
     today: alive(mine.today) ?? alive(theirs.today),
-    aside: both && !untouched ? there : (alive(mine.aside, -1) ?? alive(theirs.aside, -1)),
+    // Set aside even where it is taken up again: the fresh deal on the table may write over the one just above.
+    aside: both ? there : (alive(mine.aside, -1) ?? alive(theirs.aside, -1)),
   }
 }
 

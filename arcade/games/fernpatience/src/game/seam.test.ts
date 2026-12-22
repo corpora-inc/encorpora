@@ -527,6 +527,11 @@ test("a deal begun before the save came replaces nothing in it: not the deal the
   await seam.settled()
   const kept = lastStored(fake.of)
   assert.deepEqual(kept?.resume, old.resume)
+  // And after the first move in the deal on the table.
+  eager.play(legalMoves(eager.state)[0] as number)
+  seam.keep(eager, false)
+  await seam.settled()
+  assert.deepEqual(lastStored(fake.of)?.aside, old.resume)
   assert.deepEqual([kept?.back, kept?.table, kept?.hat, kept?.mood, kept?.game, kept?.cards], ["toadstool", "autumn", "mushroom", "kind", "cobweb", 900])
 })
 
@@ -646,5 +651,19 @@ test("what a child opened and has not been shown waits in the save for the next 
   assert.deepEqual(lastStored(of)?.unseen, ["games:three"])
   while (!g.won) g.play(line[g.moves.length] as number)
   assert.deepEqual(seam.finish(g).opened.map((i) => i.id), ["three", "acorn"])
-  assert.deepEqual(seam.fresh, [])
+  assert.deepEqual(seam.fresh.map((i) => i.id), ["three", "acorn"], "a finale cut short does not lose them")
+  seam.shown(seam.fresh.slice(0, 1))
+  assert.deepEqual(seam.fresh.map((i) => i.id), ["acorn"])
+})
+
+test("what a right answer dug up is in the save before anything is shown", async () => {
+  const { seam, of } = await ready()
+  const g = played(seam.nextDeal("classic", "gentle"), 12)
+  const home = g.home
+  assert.equal((await seam.ask("revive"))?.outcome, "correct")
+  assert.equal(seam.dig(g)?.dug.length, 3)
+  await seam.settled()
+  const kept = Game.from(lastStored(of)?.resume)
+  assert.equal(kept?.home, home + 3)
+  assert.equal(kept?.dug, true)
 })

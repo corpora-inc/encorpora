@@ -19,6 +19,7 @@ import { wildSeed } from "../core/deals.ts"
 import { type Guest, guestDue, GUESTS } from "../core/guests.ts"
 import { moved, nextSeed, putBack } from "../core/ladder.ts"
 import { type Deal, Game, type GameData, type Mood } from "../core/game.ts"
+import { DIG, type Step } from "../core/rules.ts"
 import type { VariantId } from "../core/variants.ts"
 import { type Choice, emptySave, markOver, mergeSaves, type Pressed, pressFinds, readSave, recordDay, type SaveData, totalPlayed } from "../save.ts"
 import { findItem, has, haveKeys, type Item, ITEMS, itemKey, type Look, nextGift, type Shelf } from "../wardrobe.ts"
@@ -333,11 +334,22 @@ export class Seam {
     this.endRound(cards)
     // The card after a win shows all that was opened on the way to it; a deal left shows nothing, so it waits.
     const opened = won ? this.fresh : []
-    if (won) {
-      this.save.unseen = []
-      void this.store()
-    }
     return { cards, finds, opened, day: first, fewest: won && best > 0 && game.moves.length < best }
+  }
+
+  /** Burr digs, and what is dug is kept at once. */
+  dig(game: Game): Step | null {
+    const step = game.play(DIG)
+    if (step) this.keep(game, game.deal.day !== undefined)
+    return step
+  }
+
+  /** These have been drawn on a card: they are news no longer. */
+  shown(items: readonly Item[]): void {
+    const keys = new Set(items.map(itemKey))
+    if (!this.save.unseen.some((k) => keys.has(k))) return
+    this.save.unseen = this.save.unseen.filter((k) => !keys.has(k))
+    void this.store()
   }
 
   /** The deal starts from its first card again: how it stood can be taken back too. */

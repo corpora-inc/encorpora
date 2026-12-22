@@ -16,7 +16,7 @@ import { type Deal, Game, type Mood, MOODS } from "../core/game.ts"
 import { Mind } from "../core/mind.ts"
 import { looks as looksOf } from "../core/players.ts"
 import { Rng } from "../core/rng.ts"
-import { canMove, countOf, DIG, DRAW, deal as dealState, fromOf, HOME, homeCount, legalMoves, liftable, rankOf, suitOf, type State, toOf, WASTE, warm } from "../core/rules.ts"
+import { canMove, countOf, DIG, DRAW, deal as dealState, fromOf, HOME, homeCount, legalMoves, liftable, rankOf, type Step, suitOf, type State, toOf, WASTE, warm } from "../core/rules.ts"
 import { finish as finishMoves } from "../core/tap.ts"
 import { VARIANTS, variant, type VariantId } from "../core/variants.ts"
 import { type Moment, Voice } from "../core/voice.ts"
@@ -27,6 +27,7 @@ import { Burr } from "./burr.ts"
 import { h, icon } from "./dom.ts"
 import { drawFind } from "./finds-art.ts"
 import { drawThing, type FlourishKind } from "./flourish.ts"
+import { Homing } from "./homing.ts"
 import { drawGuest } from "./guests-art.ts"
 import { ic, type IconName } from "./icons.ts"
 import { type Insets, layoutFor } from "./layout.ts"
@@ -257,7 +258,7 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
   let guiding = false
   let guided = false
   let wantHint: number | null = null
-  let finishing: { moves: number[]; at: number; wait: number } | null = null
+  let finishing: Homing | null = null
   let canFinish = false
   let digMissed = false
   let stuckShown = false
@@ -377,6 +378,7 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
     const g = game
     if (!g) return
     closeSheet()
+    finishing = null
     seam.setAside(g)
     if (g.floor > 0 || !g.back(0)) {
       const again = new Game(g.deal)
@@ -579,23 +581,17 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
     view.release()
     view.showHint(null)
     view.burr.do("cheer")
-    finishing = { moves, at: 0, wait: 0 }
+    finishing = new Homing(moves)
     refresh()
   }
 
   function runFinish(dt: number): void {
     const f = finishing
     if (!f) return
-    f.wait -= dt
-    while (f.wait <= 0 && finishing === f) {
-      const m = f.moves[f.at++]
-      if (m === undefined) {
-        finishing = null
-        return
-      }
-      // Quicker and quicker, as a hand gets into the swing of it.
-      f.wait += m === DRAW ? 0.035 : Math.max(0.055, 0.13 - f.at * 0.0022)
-      play(m, true)
+    for (const m of f.step(dt, sheetOpen)) if (finishing === f) play(m, true)
+    if (finishing === f && f.done) {
+      finishing = null
+      refresh()
     }
   }
 
@@ -689,7 +685,7 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
     hudEl.hidden = true
     quiet()
     // Counted now, so nothing that happens during the flourish can lose it.
-    harvest = seam.finish(g)
+    harvest ??= seam.finish(g)
     seam.offerAfterWin()
     view.burr.do("cheer")
     later(0.75, () => {
@@ -719,7 +715,11 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
   }
 
   async function takeDig(): Promise<void> {
+    const asked = game
     const answer = await seam.ask("revive")
+    // Earned is earned: dug and kept at once, whatever happens while the card about it stands.
+    const step = answer?.outcome === "correct" && asked ? seam.dig(asked) : null
+    if (step && asked?.won) harvest = seam.finish(asked)
     if (arcade.over || !game) return
     if (!answer || answer.outcome === "declined" || answer.outcome === "unavailable") {
       showStuck("stuck", true)
@@ -728,9 +728,9 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
     showMoment(answer, () => {
       const g = game
       if (!g || arcade.over) return
-      if (answer.outcome === "correct") {
+      if (step) {
         backToTable()
-        dig(g)
+        showDig(g, step)
       } else {
         digMissed = true
         showStuck("stuck", true)
@@ -738,9 +738,8 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
     })
   }
 
-  function dig(g: Game): void {
-    const step = g.play(DIG)
-    if (!step) return
+  /** Show what the digging did: it was done, and kept, when the answer came. */
+  function showDig(g: Game, step: Step): void {
     view.burr.do("dig")
     sound.dig()
     view.sync(9, 0.28)
@@ -1368,6 +1367,7 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
     const extra = found.slice(1)
     // The newest first, and a basket's gift before all: three have room for a picture.
     const news = [...(lastAnswer?.gift ? [lastAnswer.gift] : []), ...r.opened].slice(0, 3)
+    seam.shown(news)
     // With the book full of gold there is nothing to press: Burr turns up an old find instead.
     const old = main ? null : (FINDS[(totalWins(seam.save) * 7) % FINDS.length] as Find)
     setScreen(
@@ -1514,6 +1514,7 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
   // ─── The end of the visit ──────────────────────────────────────────────────
 
   function showEnd(kept: boolean): void {
+    const news = seam.fresh.slice(0, 3)
     const v = seam.visit
     const row = (name: IconName, label: string, value: number) => h("div", { class: "end-row" }, ic(name, 24), h("span", { text: label }), h("strong", { text: number(value) }))
     setScreen(
@@ -1530,10 +1531,11 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
         }),
         h("h1", { text: "See you soon!" }),
         v.won > 0 || v.cards > 0 ? h("div", { class: "end-rows" }, v.won > 0 ? row("star", "Deals won", v.won) : null, v.cards > 0 ? row("card", "Cards home", v.cards) : null, v.finds > 0 ? row("book", "New finds", v.finds) : null) : null,
-        seam.fresh.length > 0 ? h("div", { class: "news" }, ...seam.fresh.slice(0, 3).map((item) => h("div", { class: "prize" }, item.shelf === "games" ? pictogram(item.id as VariantId) : icon(64, (g, s) => paintItem(g, item, 2, 2, s - 4, s - 4), "prize-art"), h("span", { class: "prize-name", text: item.name })))) : null,
+        news.length > 0 ? h("div", { class: "news" }, ...news.map((item) => h("div", { class: "prize" }, item.shelf === "games" ? pictogram(item.id as VariantId) : icon(64, (g, s) => paintItem(g, item, 2, 2, s - 4, s - 4), "prize-art"), h("span", { class: "prize-name", text: item.name })))) : null,
         kept ? h("p", { text: "Your cards stay just as they are." }) : null,
       ),
     )
+    seam.shown(news)
   }
 
   // ─── Sheets ────────────────────────────────────────────────────────────────

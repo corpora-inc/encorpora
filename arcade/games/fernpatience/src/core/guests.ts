@@ -17,9 +17,9 @@ const ROWS: readonly (readonly [GuestShape, string, string, number, boolean])[] 
   ["beetle", "Stag beetle", "It spends years underground before it has wings.", 17, false],
   ["newt", "Newt", "A newt can grow back a lost toe.", 19, false],
   ["wren", "Wren", "It is tiny, and its song is one of the loudest here.", 1600, true],
-  ["dragonfly", "Dragonfly", "Each of its four wings can beat by itself.", 2700, true],
-  ["mole", "Mole", "Its broad front paws are made for digging.", 3900, false],
-  ["bat", "Bat", "It finds its way in the dark by listening for echoes.", 5100, true],
+  ["dragonfly", "Dragonfly", "Each of its four wings can beat by itself.", 2250, true],
+  ["mole", "Mole", "Its broad front paws are made for digging.", 3200, false],
+  ["bat", "Bat", "It finds its way in the dark by listening for echoes.", 4600, true],
   ["glowworm", "Glow-worm", "It is a beetle, and its light makes almost no heat.", 6400, false],
   ["owl", "Little owl", "It bobs its head up and down when it is curious.", 11000, true],
 ]

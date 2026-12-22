@@ -137,7 +137,7 @@ child, with no points and no problems. New things, by visit:
 | 100 | 136 | Gold leaf, Mole, Bat; 3 finds; 43 gold |
 
 The longest wait is 4 visits. `tools/career.test.ts` holds, for all three
-children: something new in each of the first ten visits, never twelve without,
+children: something new in each of the first ten visits, never ten without,
 and something still ahead after the hundredth.
 Points open one thing sooner (`skus`, priced by the host).
 

@@ -157,3 +157,16 @@ test("a save of the first kind loads whole: its deals dealt, its deal in progres
   assert.equal(Game.from(save.aside)?.counted, 4)
   assert.deepEqual(readSave(JSON.parse(JSON.stringify(save))), save, "and reads back the same")
 })
+
+test("one deal kept on two devices: the one that has gone further goes on", () => {
+  const g = new Game({ variant: "classic", mood: "kind", seed: 3 })
+  g.id = 9
+  g.play(DRAW)
+  const mine = emptySave()
+  mine.resume = g.toData()
+  g.play(DRAW)
+  const theirs = emptySave()
+  theirs.resume = g.toData()
+  assert.equal(mergeSaves(mine, theirs).resume?.p, "..")
+  assert.equal(mergeSaves(theirs, mine).resume?.p, "..")
+})

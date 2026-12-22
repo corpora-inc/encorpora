@@ -1257,6 +1257,34 @@ button:disabled {
   .won-card .pressed-art {
     --s: clamp(44px, 17vh, 90px);
   }
+  .stuck-card .actions > button {
+    font-size: 15.5px;
+    gap: 5px;
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+  .choice {
+    --s: 28px;
+  }
+  .moment-card {
+    width: min(100%, 400px);
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    justify-items: center;
+    gap: 4px 14px;
+    padding: 10px 16px;
+  }
+  .moment-card > .moment-art {
+    grid-row: 1 / 4;
+    --s: min(44vh, 130px);
+  }
+  .moment-card > :not(canvas) {
+    grid-column: 2;
+  }
+  .moment-word {
+    font-size: 20px;
+  }
   .prize {
     min-height: 56px;
     padding: 2px 3px 3px;

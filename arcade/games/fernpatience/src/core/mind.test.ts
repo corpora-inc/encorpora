@@ -118,6 +118,8 @@ test("a search may be cut short and says only that it found nothing", () => {
 
 test("no line comes back until the others have been said, the frequent ones are a dozen or more, and none is too long for its bubble", () => {
   const voice = new Voice(new Rng(8))
+  // These stand in large letters on a small card, with a clock under them.
+  for (const card of ["gift", "nogift", "dug", "notdug"] as const) for (const l of LINES[card]) assert.ok(l.length <= 24, `"${l}" is long for its card`)
   let total = 0
   for (const often of ["hello", "back", "ace", "home", "turned", "column", "king", "suit", "run", "undo", "around", "hint", "calm", "stuck", "won", "tickle"] as const) assert.ok(LINES[often].length >= 12, often)
   for (const [moment, lines] of Object.entries(LINES) as [Moment, readonly string[]][]) {

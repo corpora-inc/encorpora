@@ -18,10 +18,10 @@ test("something new in each of the first ten visits, and no long wait in the hun
     const { news } = career(child)
     const by = byVisit(news)
     for (let s = 1; s <= 10; s++) assert.ok(by[s], `${child.name}: nothing new in visit ${s}`)
-    assert.ok(longestGap(by, 100).sessions < 12, `${child.name}: ${JSON.stringify(longestGap(by, 100))}`)
+    assert.ok(longestGap(by, 100).sessions < 10, `${child.name}: ${JSON.stringify(longestGap(by, 100))}`)
     // Even with the finds, plain and gold, left out: guests, looks, patiences, places.
     const big = byVisit(news.filter((n) => !/^(find|gold):/.test(n.what)))
-    assert.ok(longestGap(big, 50).sessions < 13, `${child.name}: ${JSON.stringify(longestGap(big, 50))}`)
+    assert.ok(longestGap(big, 50).sessions < 10, `${child.name}: ${JSON.stringify(longestGap(big, 50))}`)
   }
 })
 
