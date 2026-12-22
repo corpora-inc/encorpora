@@ -39,20 +39,20 @@ and rules; `src/career.test.ts` holds it, and this table.
 
 | Session | water | depth | creature | lantern | light | diver | trail | New since |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 2 | 2 | 14 | 13 | 3 | 2 | 2 | 35 |
-| 5 | 5 | 10 | 20 | 40 | 6 | 4 | 4 | 51 |
-| 10 | 6 | 18 | 21 | 61 | 8 | 5 | 5 | 35 |
-| 20 | 6 | 28 | 21 | 77 | 9 | 6 | 7 | 30 |
-| 50 | 6 | 45 | 21 | 94 | 10 | 6 | 11 | 39 |
-| 100 | 6 | 64 | 21 | 109 | 10 | 6 | 12 | 35 |
+| 1 | 3 | 3 | 13 | 14 | 3 | 2 | 2 | 37 |
+| 5 | 5 | 12 | 21 | 44 | 7 | 4 | 4 | 57 |
+| 10 | 6 | 21 | 21 | 57 | 8 | 6 | 6 | 28 |
+| 20 | 6 | 28 | 21 | 76 | 10 | 6 | 8 | 30 |
+| 50 | 6 | 41 | 21 | 96 | 10 | 6 | 12 | 37 |
+| 100 | 6 | 51 | 21 | 111 | 10 | 6 | 12 | 25 |
 
-The longest wait for something new: 3 sessions.
+The longest wait for something new: 5 sessions.
 
-A careless child waits at most 9 sessions for something new before the
-fiftieth, a careful one 3. These are simulated children: four dives in each
+A careless child waits at most 5 sessions for something new before the
+fiftieth, a careful one 2. These are simulated children: four dives in each
 place at depths 1 and 4, and depths past 4 are drawn on from those, a little
-harder each. In the first water a careless child's dives last about 100
-seconds.
+harder each. In the first water a careless child's dives last a
+little over a minute, and one in four clears it.
 
 ## Its sound
 
