@@ -740,7 +740,7 @@ A highlight turns the part gold. When its colour carries meaning, choose the ink
 | `"hold": "shot"` | Stays lit to the end of the shot |
 | `"hold": 2` | Stays lit through two more beats |
 
-`{"do":"highlight","target":"rise","ink":"warm","hold":"shot","at":"height"}` gives a side its colour as it is named, and it keeps it. Ink recolours lines, dots, outlines, table cells and blocks. Labels, things, bars and shapes with no outline keep their own colours, and an `ink` aimed only at those is an error. A held shape with an outline stays thick but does not grow, so a label that arrives beside it later moves nothing. `hold` and `until` do not go together. Neither field works inside `scene` actions: there, `fill` with an `ink` or a `fill` changes a colour for the rest of the shot. The film needs no newer player: an older one lights the part gold until its beat ends.
+`{"do":"highlight","target":"rise","ink":"warm","hold":"shot","at":"height"}` gives a side its colour as it is named, and it keeps it. Ink recolours lines, dots, outlines, table cells and blocks. Labels, things, bars, tapes and shapes with no outline keep their own colours, and an `ink` aimed only at those is an error. A held shape with an outline stays thick but does not grow, so a label that arrives beside it later moves nothing. `hold` and `until` do not go together. Neither field works inside `scene` actions: there, `fill` with an `ink` or a `fill` changes a colour for the rest of the shot. The film needs no newer player: an older one lights the part gold until its beat ends.
 
 ### Pairs, and things that travel to a label
 
