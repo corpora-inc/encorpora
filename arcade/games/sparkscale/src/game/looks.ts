@@ -102,9 +102,43 @@ export function paintLandmark(g: CanvasRenderingContext2D, id: string, x: number
         poly(g, "#ff7a2a", (dx - 0.02) * s, -s * 0.79, (dx + 0.02) * s, -s * 0.79, (dx * (1 + 3 * h) + 0.015) * s, -s * (0.79 - h * long), (dx * (1 + 3 * h) - 0.015) * s, -s * (0.79 - h * long))
       break
     }
+    case "glacier": {
+      // A great arch of ice.
+      const ice = mix(pal.water, "#ffffff", 0.55)
+      g.lineCap = "round"
+      for (const [c, w, off] of [
+        [mix(pal.water, pal.far, 0.25), 0.3, 0.03],
+        [ice, 0.2, 0],
+      ] as const) {
+        g.strokeStyle = c
+        g.lineWidth = s * w
+        g.beginPath()
+        g.moveTo((-0.42 + off) * s, 0)
+        g.bezierCurveTo((-0.4 + off) * s, -s * 0.95, (0.36 + off) * s, -s * 1.05, (0.42 + off) * s, 0)
+        g.stroke()
+      }
+      for (const [dx, h] of [
+        [-0.12, 0.16],
+        [0.02, 0.24],
+        [0.14, 0.14],
+      ] as const)
+        poly(g, "#ffffff", (dx - 0.03) * s, -s * 0.66, dx * s, -s * (0.66 - h), (dx + 0.03) * s, -s * 0.66)
+      break
+    }
+    case "crystal": {
+      // A cave mouth, with crystals alight inside.
+      ell(g, 0, -s * 0.28, s * 0.62, s * 0.6, dark)
+      ell(g, 0, -s * 0.2, s * 0.4, s * 0.42, mix(pal.skyTop, "#000000", 0.3))
+      g.drawImage(glow(pal.glow), -s * 0.5, -s * 0.7, s, s)
+      for (const [dx, h, c] of [
+        [-0.2, 0.32, "#c8a8ff"],
+        [0, 0.48, "#a8f4ff"],
+        [0.19, 0.28, "#ffb8e8"],
+      ] as const)
+        poly(g, c, (dx - 0.07) * s, s * 0.05, (dx - 0.05) * s, -h * s * 0.8, dx * s, -h * s, (dx + 0.05) * s, -h * s * 0.75, (dx + 0.07) * s, s * 0.05)
+      break
+    }
     case "frost":
-    case "glacier":
-    case "crystal":
       for (const [dx, h, w] of [
         [-0.3, 0.6, 0.14],
         [0.05, 1, 0.17],
@@ -114,7 +148,22 @@ export function paintLandmark(g: CanvasRenderingContext2D, id: string, x: number
         poly(g, mix(pal.water, pal.far, 0.3), dx * s, 0, dx * s, -h * s, (dx + w * 0.7) * s, -h * s * 0.75, (dx + w) * s, 0)
       }
       break
-    case "moss":
+    case "moss": {
+      // A little house under a mossy hill, a light in its round door.
+      ell(g, 0, 0, s * 0.62, s * 0.62, "#4f9a5a")
+      ell(g, -s * 0.18, -s * 0.12, s * 0.34, s * 0.36, "#66b46a")
+      ell(g, 0, -s * 0.06, s * 0.18, s * 0.2, "#5a3a2a")
+      ell(g, 0, -s * 0.06, s * 0.14, s * 0.16, pal.glow)
+      for (const [dx, dy] of [
+        [-0.36, -0.36],
+        [0.3, -0.44],
+        [0.05, -0.56],
+      ] as const)
+        ell(g, dx * s, dy * s, s * 0.04, s * 0.04, "#fff0b0")
+      g.fillStyle = "#7a5a4a"
+      g.fillRect(s * 0.24, -s * 0.82, s * 0.1, s * 0.3)
+      break
+    }
     case "bamboo":
       for (let i = 0; i < 6; i++) {
         const bx = (i - 2.5) * s * 0.16
@@ -124,11 +173,52 @@ export function paintLandmark(g: CanvasRenderingContext2D, id: string, x: number
         for (let k = 1; k < 4; k++) ell(g, bx + s * 0.09 * (k % 2 ? 1 : -1), -h * (0.4 + k * 0.17), s * 0.1, s * 0.03, "#7fd07a", k % 2 ? -0.5 : 0.5)
       }
       break
-    case "cloud":
+    case "cloud": {
+      // A castle standing on a cloud.
+      for (const [dx, w, h] of [
+        [-0.26, 0.16, 0.5],
+        [0.02, 0.2, 0.78],
+        [0.28, 0.15, 0.44],
+      ] as const) {
+        g.fillStyle = "#fff0f8"
+        g.fillRect((dx - w / 2) * s, -(h + 0.2) * s, w * s, h * s)
+        poly(g, "#ff9ac0", (dx - w * 0.75) * s, -(h + 0.2) * s, dx * s, -(h + 0.46) * s, (dx + w * 0.75) * s, -(h + 0.2) * s)
+        g.fillStyle = pal.glow
+        g.fillRect((dx - 0.025) * s, -(h + 0.06) * s, s * 0.05, s * 0.09)
+      }
+      for (const [dx, rx] of [
+        [-0.34, 0.3],
+        [0.3, 0.32],
+        [0, 0.42],
+      ] as const)
+        ell(g, dx * s, -s * 0.16, rx * s, s * 0.15, "#ffffff")
+      break
+    }
     case "cherry":
+      // Two trees leaning together over a bridge.
+      g.strokeStyle = "#c8403a"
+      g.lineWidth = s * 0.06
+      g.beginPath()
+      g.arc(0, s * 0.28, s * 0.5, Math.PI * 1.2, Math.PI * 1.8)
+      g.stroke()
+      for (const f of [-1, 1]) {
+        g.strokeStyle = "#5a3a34"
+        g.lineWidth = s * 0.07
+        g.beginPath()
+        g.moveTo(f * s * 0.46, 0)
+        g.quadraticCurveTo(f * s * 0.5, -s * 0.4, f * s * 0.2, -s * 0.62)
+        g.stroke()
+        for (const [dx, dy, rad] of [
+          [0.2, -0.66, 0.2],
+          [0.42, -0.58, 0.18],
+          [0.3, -0.82, 0.17],
+        ] as const)
+          ell(g, f * dx * s, dy * s, rad * s, rad * s * 0.8, f > 0 ? "#ffb8d0" : "#ffa0c4")
+      }
+      break
     case "maple": {
       // One great tree.
-      const leaf = id === "maple" ? "#ff7a3a" : id === "cherry" ? "#ffa8c8" : "#ffd8e8"
+      const leaf = "#ff7a3a"
       poly(g, "#5a3a34", -s * 0.06, 0, -s * 0.03, -s * 0.5, s * 0.03, -s * 0.5, s * 0.07, 0)
       for (const [dx, dy, r] of [
         [-0.24, -0.55, 0.2],
@@ -139,8 +229,16 @@ export function paintLandmark(g: CanvasRenderingContext2D, id: string, x: number
         ell(g, dx * s, dy * s, r * s, r * s * 0.8, mix(leaf, "#ffffff", (r - 0.2) * 3))
       break
     }
-    case "star":
     case "moon":
+      // Home, blue and far, over the edge of the Moon.
+      g.drawImage(glow("#8ad0ff"), -s * 0.75, -s * 1.35, s * 1.5, s * 1.5)
+      ell(g, 0, -s * 0.6, s * 0.4, s * 0.4, "#3f8ae0")
+      ell(g, -s * 0.12, -s * 0.72, s * 0.16, s * 0.1, "#6fd08a", 0.4)
+      ell(g, s * 0.16, -s * 0.5, s * 0.14, s * 0.12, "#6fd08a", -0.5)
+      ell(g, s * 0.02, -s * 0.88, s * 0.18, s * 0.05, "#ffffff")
+      ell(g, -s * 0.1, -s * 0.32, s * 0.2, s * 0.05, "#e8f6ff")
+      break
+    case "star":
       // A tower with a dome and a slit of light.
       g.fillStyle = dark
       g.fillRect(-s * 0.16, -s * 0.6, s * 0.32, s * 0.6)

@@ -107,13 +107,13 @@ A hundred visits of a middling child, through the real save
 | Visit | Mountain | New so far | New since the last mark | Everything on sale affordable |
 |---|---|---|---|---|
 | 1 | 1 | 23 | 23 | 0% of the time |
-| 5 | 3 | 53 | 30 | 1% of the time |
-| 10 | 5 | 83 | 30 | 0% of the time |
-| 20 | 7 | 110 | 27 | 1% of the time |
-| 50 | 19 | 179 | 69 | 2% of the time |
-| 100 | 38 | 215 | 36 | 0% of the time |
+| 5 | 3 | 54 | 31 | 1% of the time |
+| 10 | 6 | 92 | 38 | 1% of the time |
+| 20 | 10 | 124 | 32 | 2% of the time |
+| 50 | 23 | 194 | 70 | 2% of the time |
+| 100 | 44 | 221 | 27 | 1% of the time |
 
-Longest wait for something new: 3 visits, after visit 83.
+Longest wait for something new: 2 visits, after visit 48.
 
 "New" is a place, a kind, a sparkle, a postcard, a look, decor, a part of the
 Sleeper or a picture in the stars. A mountain seen before in another light is
