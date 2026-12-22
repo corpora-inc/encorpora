@@ -12,10 +12,11 @@ export type Controls = {
   readonly lastWasKey: boolean
 }
 
-/** Milliseconds nearly still that end one swipe and let the next begin. */
-const REST = 110
-/** Less than this between two samples, pixels, is resting. */
-const STILL = 2.5
+/** Milliseconds within `STILL` pixels of one place: the thumb has rested, and may swipe again. */
+const REST = 150
+const STILL = 5
+/** A second swipe without lifting is quick: this far, in screens' thresholds, within this long. A slow drag is still the first. */
+const QUICK = 160
 /** A finger lifted within this long, milliseconds, was a tap or a flick. */
 const TAP = 350
 /** A flick this long, pixels, goes where it points; shorter is a tap. */
@@ -35,10 +36,14 @@ export function createControls(target: HTMLElement, active: () => boolean, send:
   let sx = 0
   let sy = 0
   let st = 0
-  // The last sample, and when the finger last really moved.
-  let lx = 0
-  let ly = 0
-  let movedAt = 0
+  // Where the thumb last came to, and when it got there: rest is measured from here.
+  let ax = 0
+  let ay = 0
+  let at = 0
+  /** It has rested since its last move. */
+  let rested = false
+  /** Where it has been in the last moment. */
+  let trail: { x: number; y: number; t: number }[] = []
   /** What this swipe did, until the finger rests or turns back. */
   let spent: Action | null = null
   /** The furthest point along `spent`: turning back is measured from here. */
@@ -54,9 +59,11 @@ export function createControls(target: HTMLElement, active: () => boolean, send:
     if (event.pointerType === "mouse" && event.button !== 0) return
     lastWasKey = false
     id = event.pointerId
-    sx = lx = event.clientX
-    sy = ly = event.clientY
-    st = movedAt = clock()
+    sx = ax = event.clientX
+    sy = ay = event.clientY
+    st = at = clock()
+    trail = []
+    rested = false
     spent = null
     fired = false
     try {
@@ -70,8 +77,11 @@ export function createControls(target: HTMLElement, active: () => boolean, send:
     send(action)
     fired = true
     spent = action
-    sx = fx = x
-    sy = fy = y
+    rested = false
+    trail = []
+    fx = ax = x
+    fy = ay = y
+    at = clock()
   }
 
   target.addEventListener("pointermove", (event) => {
@@ -80,24 +90,29 @@ export function createControls(target: HTMLElement, active: () => boolean, send:
     const y = event.clientY
     const now = clock()
     const t = threshold()
-    // The end of a slow swipe creeps: only a real rest lets the next one begin.
-    if (spent && now - movedAt >= REST) {
-      spent = null
-      sx = lx
-      sy = ly
-    }
-    if (Math.hypot(x - lx, y - ly) > STILL) movedAt = now
-    lx = x
-    ly = y
-    if (spent) {
-      if (along(spent, x - fx, y - fy) > 0) {
-        fx = x
-        fy = y
-      } else if (along(opposite[spent], x - fx, y - fy) >= t * 1.8) fire(opposite[spent], x, y)
+    if (!spent) {
+      if (Math.abs(x - sx) >= t || Math.abs(y - sy) >= t) fire(pointing(x - sx, y - sy), x, y)
       return
     }
-    if (Math.abs(x - sx) < t && Math.abs(y - sy) < t) return
-    fire(pointing(x - sx, y - sy), x, y)
+    // This swipe is spent, however slowly or far it goes on.
+    if (now - at >= REST) rested = true
+    if (Math.hypot(x - ax, y - ay) > STILL) {
+      ax = x
+      ay = y
+      at = now
+    }
+    trail.push({ x, y, t: now })
+    while (trail.length > 1 && now - (trail[0] as { t: number }).t > QUICK) trail.shift()
+    const was = trail[0] as { x: number; y: number }
+    if (rested && (Math.abs(x - was.x) >= t || Math.abs(y - was.y) >= t)) {
+      fire(pointing(x - was.x, y - was.y), x, y)
+      return
+    }
+    // Turning back is a new move: measured from the furthest it went.
+    if (along(spent, x - fx, y - fy) > 0) {
+      fx = x
+      fy = y
+    } else if (along(opposite[spent], x - fx, y - fy) >= t * 1.8) fire(opposite[spent], x, y)
   })
 
   target.addEventListener("pointerup", (event) => {

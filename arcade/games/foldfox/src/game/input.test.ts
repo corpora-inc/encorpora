@@ -25,11 +25,11 @@ function hand(width = 390, height = 844) {
     down: (x = 180, y = 500) => at("pointerdown", x, y),
     up: (x: number, y: number) => at("pointerup", x, y),
     /** Move from one place to another over `ms`, easing out. */
-    move(x0: number, y0: number, x1: number, y1: number, ms: number) {
-      const n = Math.max(2, Math.round(ms / 16.7))
+    move(x0: number, y0: number, x1: number, y1: number, ms: number, hz = 60, pace: "easing" | "steady" | "gathering" = "easing") {
+      const n = Math.max(2, Math.round((ms * hz) / 1000))
       for (let i = 1; i <= n; i++) {
         const u = i / n
-        const e = 1 - (1 - u) ** 2
+        const e = pace === "steady" ? u : pace === "gathering" ? u * u * (3 - 2 * u) : 1 - (1 - u) ** 2
         now += ms / n
         at("pointermove", x0 + (x1 - x0) * e, y0 + (y1 - y0) * e)
       }
@@ -67,6 +67,32 @@ test("one swipe is one move: every way, 30 to 320 px, quick and slow, on a phone
   }
 })
 
+test("however slow and however long: one gesture is one move, at 60 and 120 samples a second", () => {
+  const more: string[] = []
+  for (const [w, h] of [
+    [320, 568],
+    [390, 844],
+    [768, 1024],
+  ] as const) {
+    for (const hz of [60, 120]) {
+      for (const pace of ["steady", "easing", "gathering"] as const) {
+        for (const [action, dx, dy] of WAYS) {
+          for (const px of [40, 70, 100, 180, 300]) {
+            for (const ms of [120, 250, 400, 600, 900, 1200, 2000, 3500, 6000]) {
+              const f = hand(w, h)
+              f.down(400, 500)
+              f.move(400, 500, 400 + dx * px, 500 + dy * px, ms, hz, pace)
+              f.up(400 + dx * px, 500 + dy * px)
+              if (f.sent.length !== 1 || f.sent[0] !== action) more.push(`${px} px ${action} in ${ms} ms, ${pace}, ${hz} Hz: ${f.sent.join(" ")}`)
+            }
+          }
+        }
+      }
+    }
+  }
+  assert.deepEqual(more, [])
+})
+
 test("a swipe that hooks at its end, or drifts as it goes, is still one move", () => {
   for (const [bx, by] of [
     [12, 60],
@@ -86,7 +112,7 @@ test("a thumb that stays down can swipe again: after resting, or by turning back
   const rest = hand()
   rest.down(100, 500)
   rest.move(100, 500, 180, 500, 100)
-  rest.wait(160)
+  rest.wait(220)
   rest.move(180, 500, 260, 500, 100)
   assert.deepEqual(rest.sent, ["right", "right"])
   const back = hand()
