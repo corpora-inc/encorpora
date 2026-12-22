@@ -168,22 +168,22 @@ the host's rules, the loop, sound, effects, screens and their layout.
 - `src/art/`: every picture, drawn in code. `folk.ts`, `things.ts`, `house.ts`, `garden.ts`,
   `icons.ts`, `pen.ts`.
 - `src/game/`: `play.ts` (the hill on the canvas), `scene.ts` (the hill, the
-  doors), `worlds.ts` (what makes each of the eight worlds its own place), `layout.ts`, `fx.ts`, `sound.ts` (synthesized: a
-  knock whose pitch says where the door stands, a voice for each of the folk and a sound
-  for each thing, the same behind both of its doors; five tunes that a hill plays as it
-  fills), `mood.ts` (what the play feels like, for a score to follow),
+  doors), `worlds.ts` (what makes each of the eight worlds its own place), `layout.ts`, `fx.ts`, `sound.ts` (says to the score what has happened), `mood.ts` (what the play
+  feels like, for the score),
   `lines.ts` (over 340 things said, none again soon), `app.ts` (the screens),
   `seam.ts` (the kit, tested against a fake `Arcade`).
 
 **A full hill** has its own moment (`celebrate` in `play.ts`): lamps along every row
-light as one home after another cheers, a note of the hill's tune from each, then all of
+light as one home after another cheers, a note from each, then all of
 them at once; two to four seconds, which a tap cuts short. The card comes up after it and
 leaves the hill in sight.
 
-**For a score**: `Sound.listen({ mood, act })` is the one way in. `mood` has a state
-(title, shelf, calm, last, danger, friend, party, won, lost, dark, problem, moment,
-end), the world, night, how full the hill is and the run of matches; `act` is each
-action's name, weight and step of the scale. Nothing listens yet.
+**The score** is Under the Hill (`arcade/parts/music/scores/peekaburrow.ts`): seven equal
+steps, a highlife bell, balafon and thumb piano, and three knocks from under the ground. It
+begins nearly bare, and each home filled brings a player in; the last pair and the last
+lantern thin it. Each world has its own ground, and night another. Each of the folk is a drum
+with its own voice, each thing a note of what it is made of, the same behind both of its
+doors. `mood.ts` works out what the play feels like, in one place; `sound.ts` tells the score.
 
 The rules answer a tap at once and the view only shows what they said, so a
 fast child never waits: a door opens while the last pair is still hopping,

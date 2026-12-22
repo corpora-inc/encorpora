@@ -57,7 +57,7 @@ const WALK = { mode: "walk", seed: 0, stage: 0, pairs: 0, lanterns: LANTERNS, wa
 
 export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
   const waits = new Waits()
-  const sound = new Sound(arcade)
+  const sound = Sound.of(arcade)
   const shell = new Shell<Screen>(arcade, root, {
     label: "Peekaburrow",
     first: "home",
@@ -313,7 +313,6 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
     const first: number = g.turn
     view.interactive = first === 0
     view.setGame(g, { look: current.look, host: current.host, teach: teaching(), shown: kept?.game.shown, ...(back ? { again: LOOK_AGAIN_S } : {}) })
-    sound.song(p.setup.seed)
     buildHud()
     resize()
     seam.beginRound()
@@ -567,7 +566,7 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
     if (mind) mind.saw(t.card)
     canvas.setAttribute("aria-label", `${t.by === 1 ? current.friend?.name : "You"}: ${setOf(t.pic.set).name}, ${sayOf(t.pic)}${t.kind === "match" ? ", a match" : ""}`)
     if (t.kind === "match") {
-      sound.match(game.found, game.groups, game.streak)
+      sound.match(game.found, game.streak)
       if (t.by === 0) {
         const s = seam.matched(t.pic, current.host, game.streak)
         if (!moved.some((m) => m.family === s.family)) moved.push({ family: s.family, rose: s.rose })
@@ -1093,7 +1092,7 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
         return shell.button(
           `friend-pick${i === friendAt ? " chosen" : ""}${open ? "" : " locked"}`,
           { disabled: !open, label: open ? x.name : `Someone new: win with ${FRIENDS[i - 1]?.name} first`, on: () => {
-            sound.voice(folkIndex(x), 0.08, 0)
+            sound.voice(folkIndex(x))
             showFriends(i)
           } },
           open
@@ -1169,7 +1168,7 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
       const plots = FOLK.map((_, i) => {
         const pairs = s.village[i] ?? 0
         const doing = out.get(i) ?? null
-        return shell.button("plot", { quiet: true, label: pairs > 0 ? `${familyName(i)}, ${TIER_NAMES[tierOf(pairs) - 1]}` : "An empty plot", on: () => (pairs > 0 ? sound.voice(i, 0.09, 0) : sound.click(), visit(i)) }, house(i, tierOf(pairs), 150, "house", gardenOf(s.garden, i), doing), isLoved(s.garden, i) ? ic("heart", 22) : null)
+        return shell.button("plot", { quiet: true, label: pairs > 0 ? `${familyName(i)}, ${TIER_NAMES[tierOf(pairs) - 1]}` : "An empty plot", on: () => (pairs > 0 ? sound.voice(i) : sound.click(), visit(i)) }, house(i, tierOf(pairs), 150, "house", gardenOf(s.garden, i), doing), isLoved(s.garden, i) ? ic("heart", 22) : null)
       })
       show("village", villageArt, top, h("div", { class: "plots" }, ...plots))
       placeVillage()
@@ -1321,7 +1320,7 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
       if (!r) return
       if (r === "loved") {
         sound.good()
-        sound.voice(i, 0.12, 0.2)
+        sound.voice(i, 0.9)
       } else if (r === "set") sound.shut()
       else sound.click()
       visit(i, false, r === "loved" ? lines.loved(familyName(i)) : r === "set" ? lines.placed(thingName(thing)) : "Back in the basket.", r === "loved")
