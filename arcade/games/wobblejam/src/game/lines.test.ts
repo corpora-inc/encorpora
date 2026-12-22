@@ -40,5 +40,6 @@ test("a result is close only when it was", () => {
   assert.equal(resultLine({ ...base, place: 4, of: 5, mine: 0, rival: 0 }, "splash").pile, "lost")
   assert.equal(resultLine({ ...base, won: true, place: 1, mine: 9, rival: 3 }, "splash", true).pile, "wonSplash")
   assert.equal(resultLine({ ...base, won: true, place: 1, mine: 9, rival: 3 }, "splash").pile, "wonBalance", "others were still on")
+  for (const mode of ["boss", "buddies", "scramble"] as const) assert.equal(resultLine({ ...base, mine: 20, rival: 20 }, mode).pile, "tie", `${mode}: a tie is not a jelly short`)
   assert.ok(isClose(3, 5) && !isClose(3, 9))
 })

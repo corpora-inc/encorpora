@@ -7,7 +7,7 @@ import { test } from "node:test"
 
 import { SCORE } from "../../../../parts/music/scores/wobblejam.ts"
 import { ARENA_ORDER } from "../sim/arenas.ts"
-import { type Band, Sound } from "./sound.ts"
+import { type Band, moodOf, Sound } from "./sound.ts"
 
 function listening() {
   const said: string[] = []
@@ -134,4 +134,21 @@ test("height and weight mean something, and nothing often heard is the same thre
     for (let i = 2; i < run.length; i++) assert.ok(!(run[i] === run[i - 1] && run[i] === run[i - 2]), `${name} at ${i}`)
     assert.ok(new Set(run).size >= 3, name)
   }
+})
+
+test("a crate's problem is asked in the calm, over a win or a loss; the ending's own state comes back after it, undanced", () => {
+  for (const ending of ["won", "lost"] as const) {
+    const card = { screen: "results", busy: false, menu: false, tension: "calm", ending } as const
+    assert.equal(moodOf(card), ending)
+    assert.equal(moodOf({ ...card, busy: true }), "offer")
+    const { sound, said } = listening()
+    sound.mood("calm", "green")
+    for (const busy of [false, true, false]) sound.mood(moodOf({ ...card, busy }), "green")
+    assert.deepEqual(said, ["to green", `cue ${ending === "won" ? "win" : "lost"}`, "to offer", `to ${ending}`])
+  }
+  assert.equal(moodOf({ screen: "play", busy: false, menu: false, tension: "danger", ending: "won" }), "danger")
+  assert.equal(moodOf({ screen: "play", busy: false, menu: true, tension: "danger", ending: "won" }), "offer")
+  assert.equal(moodOf({ screen: "revive", busy: false, menu: false, tension: "calm", ending: "won" }), "offer")
+  assert.equal(moodOf({ screen: "home", busy: false, menu: false, tension: "calm", ending: "won" }), "title")
+  assert.equal(moodOf({ screen: "pick", busy: false, menu: false, tension: "calm", ending: "won" }), "shelf")
 })

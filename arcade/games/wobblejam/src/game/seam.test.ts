@@ -456,6 +456,20 @@ test("a crate with every gift given gives stars", async () => {
   assert.equal(seam.save.stars, before + CRATE_STARS)
 })
 
+test("the game is told before a problem is asked, while it can still quieten: the host stops it once the problem is up", async () => {
+  const { seam, calls } = await crateReady({ outcome: "correct", secondsAdded: 0 })
+  let askedBefore = -1
+  let busy = false
+  seam.beforeAsk = () => {
+    askedBefore = calls.filter((c) => c.method === "problem.ask").length
+    busy = seam.busy
+  }
+  await seam.ask("chest")
+  assert.equal(askedBefore, 0)
+  assert.equal(busy, true)
+  assert.equal(seam.busy, false)
+})
+
 test("a crate missed: no gift, no scolding, the crate is gone until the next one", async () => {
   const { seam, of } = await crateReady({ outcome: "incorrect", secondsAdded: 10 })
   const answer = await seam.ask("chest")

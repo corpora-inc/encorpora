@@ -150,5 +150,6 @@
     "image": "media/card.webp",
     "clip": "media/clip.webm"
   },
-  "burn": "standard"
+  "burn": "standard",
+  "music": true
 }

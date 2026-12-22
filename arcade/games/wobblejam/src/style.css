@@ -548,7 +548,7 @@ button:disabled {
   font-size: 30px;
   gap: 14px;
 }
-.play.waiting {
+.primary.waiting {
   animation: breathe 0.9s ease-in-out infinite;
 }
 @keyframes breathe {

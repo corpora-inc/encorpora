@@ -74,6 +74,8 @@ export class Seam {
   private asking = false
   private buying = false
   private revived = false
+  /** Said just before a problem is asked: the host pauses the game once it is up. */
+  beforeAsk: (() => void) | null = null
   /** The crate on the results card, not yet opened. */
   pending: Offer | null = null
 
@@ -296,6 +298,7 @@ export class Seam {
     if (kind === "revive" && (this.revived || !this.roundOpen)) return null
     if (this.asking || this.arcade.over) return null
     this.asking = true
+    this.beforeAsk?.()
     let outcome: ProblemOutcome = "unavailable"
     let moreTime = false
     try {

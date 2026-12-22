@@ -28,6 +28,15 @@ export type ScoreState =
   | "friend" // a duel won: a friend for good
   | "end"
 
+/** The state for what is on screen. `busy`: a problem is being asked, whatever card it was asked from. */
+export function moodOf(at: { readonly screen: string; readonly busy: boolean; readonly menu: boolean; readonly tension: ScoreState; readonly ending: "won" | "lost" | "friend" }): ScoreState {
+  if (at.busy || at.screen === "revive" || at.screen === "moment") return "offer"
+  if (at.screen === "play") return at.menu ? "offer" : at.tension
+  if (at.screen === "home") return "title"
+  if (at.screen === "results") return at.ending
+  return at.screen === "end" ? "end" : "shelf"
+}
+
 type State = keyof typeof SCORE.states & string
 type Cue = keyof typeof SCORE.cues & string
 type Effect = keyof typeof SCORE.sounds & string

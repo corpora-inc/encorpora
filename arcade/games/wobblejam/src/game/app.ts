@@ -28,7 +28,7 @@ import { friendLine, resultLine, words } from "./lines.ts"
 import { attractLineup, type Resume, Round, type RoundHooks, stressLineup } from "./play.ts"
 import { type OfferAnswer, Seam, type ShopItem } from "./seam.ts"
 import { type Moment, stage } from "./stage.ts"
-import { Sound } from "./sound.ts"
+import { moodOf, Sound } from "./sound.ts"
 import { MODE_NAMES, MODIFIER_NAMES, PERK_LINES, PERK_NAMES, TRICK_LINES } from "./theme.ts"
 import type { Frame } from "./view.ts"
 
@@ -142,7 +142,7 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
   let waiting: ReturnType<typeof readHeld> = null
   let heldAt = 0
   /** Play was tapped before the save was in. */
-  let eager = false
+  let eager: { readonly asked: Choice | null } | null = null
   /** When the title came up. */
   let homeAt = -1000
   /** Sounds and turns of the card on screen, dropped with it. */
@@ -270,8 +270,7 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
   function play(next: Choice): void {
     // Tapped before the save is in: the round waits for it, or a child far along would be given the first round again.
     if (!seam.ready) {
-      eager = true
-      screenEl.querySelector(".play")?.classList.add("waiting")
+      wait(null)
       return
     }
     const held = waiting
@@ -287,8 +286,28 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
     begin(c)
   }
 
+  /** Asked to play before the save is in: it starts when it is. `null`: whatever comes next then. */
+  function wait(asked: Choice | null): void {
+    eager = { asked }
+    screenEl.querySelector(".primary")?.classList.add("waiting")
+  }
+
+  /** The save is in: whatever was asked for meanwhile starts now. */
+  function startWanted(): void {
+    const wanted = eager
+    eager = null
+    screenEl.querySelector(".waiting")?.classList.remove("waiting")
+    if (!wanted || screen === "play" || arcade.over) return
+    if (wanted.asked) begin(wanted.asked)
+    else play(nextChoice())
+  }
+
   function begin(next: Choice, held: ReturnType<typeof readHeld> = null): void {
     if (arcade.over) return
+    if (!seam.ready) {
+      wait(next)
+      return
+    }
     waiting = null
     guard.lower()
     seam.dropOffer()
@@ -1406,6 +1425,15 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
     return controls.read(v?.turned ?? false)
   }
 
+  /** Tell the score where the child is. */
+  const setMood = () =>
+    sound.mood(
+      moodOf({ screen, busy: seam.busy, menu: menuOpen, tension: round && screen === "play" ? round.tension() : "calm", ending: lastNews?.friend ? "friend" : lastNews?.won ? "won" : "lost" }),
+      scene()?.state.cfg.arena ?? "green",
+    )
+  // The loop stops while a problem is up, so the calm is asked for first.
+  seam.beforeAsk = setMood
+
   arcade.loop((dt) => {
     const now = performance.now()
     const r = round
@@ -1423,7 +1451,7 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
       controls.showCharge(charge.t, charge.cooling)
       hud.update(r.state, r.child, r.fraction, now)
       coach(r)
-      sound.mood(menuOpen ? "offer" : r.tension(), r.state.cfg.arena)
+      setMood()
       if (r.time - heldAt > HOLD_EVERY_S) keepRound()
       if (bellAt > 0 && r.time >= bellAt) {
         bellAt = -1
@@ -1434,9 +1462,7 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
     }
     if (screen !== "play") {
       life?.(now / 1000)
-      const arena = scene()?.state.cfg.arena ?? "green"
-      const state = screen === "home" ? "title" : screen === "results" ? (lastNews?.friend ? "friend" : lastNews?.won ? "won" : "lost") : screen === "revive" || screen === "moment" ? "offer" : screen === "end" ? "end" : "shelf"
-      sound.mood(state, arena)
+      setMood()
     }
     draw()
     govern(now)
@@ -1518,10 +1544,7 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
 
   void (async () => {
     if ((await seam.load()) && screen === "home") showHome()
-    if (!eager) return
-    eager = false
-    screenEl.querySelector(".play")?.classList.remove("waiting")
-    if (screen === "home" && !arcade.over) play(choice)
+    startWanted()
   })().catch((error: unknown) => console.error("[wobblejam] could not load the save", error))
 }
 

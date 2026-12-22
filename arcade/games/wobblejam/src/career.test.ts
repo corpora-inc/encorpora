@@ -329,20 +329,25 @@ test("every goal is worth trying for at the fifth tier: the middle child meets e
     const log = new RoundLog(match.state, 0)
     while (match.state.phase !== "done") log.add(match.state, match.tick())
     let n = 0
-    for (const g of lineup.goals) {
+    // Every goal this round could have asked for, not only the three it did.
+    const ctx = { mode: lineup.cfg.mode, arena: lineup.cfg.arena, critters: lineup.cfg.critters.length, against: lineup.seats.filter((x) => !x.friend && x.cast !== "wob").map((x) => x.cast), tier: 4, star: lineup.cfg.happenings?.some((h) => h.kind === "star") ?? false }
+    const could = new Map<string, Goal>()
+    for (let s = 1; s <= 24; s++) for (const g of pickGoals(ctx, { s: s * 97 + i })) could.set(`${g.kind}:${g.target ?? ""}`, g)
+    for (const g of could.values()) {
       const m = met[g.kind] ?? [0, 0]
       met[g.kind] = m
       m[1] += 1
       if (goalMet(g, match.state, log)) {
         m[0] += 1
-        n += 1
       }
     }
+    for (const g of lineup.goals) if (goalMet(g, match.state, log)) n += 1
     if (n === 3) all += 1
   }
   for (const [kind, [yes, of]] of Object.entries(met)) {
-    // Splashing a rival takes trying to, and the simulated child never does; and a few askings say little.
-    if (kind === "splash" || of < 12) continue
+    // Splashing a rival takes trying to, and the simulated child never does.
+    if (kind === "splash") continue
+    assert.ok(of >= 12, `${kind} was asked only ${of} times: too few to say`)
     assert.ok(yes >= of * 0.25 && yes <= of * 0.9, `${kind}: ${yes} of ${of}`)
   }
   assert.ok(all < rounds * 0.7, `${all} of ${rounds} rounds met all three`)

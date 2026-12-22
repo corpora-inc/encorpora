@@ -30,6 +30,7 @@ export const PILES = {
   wonWob: ["Big Wob is beaten!", "You beat the giant!", "Taller than Wob!", "Giant toppled!", "Wob went wobble!", "Too tall for Wob!", "You out-wobbled Wob!", "Wob tips his tray!", "Giant win!", "Down came Wob!", "A giant of a win!", "Wob says wow!"],
   wonSplash: ["Last one on!", "Still standing!", "Nobody left but you!", "Last paws standing!", "You outlasted all!", "All alone up here!", "All in but you!", "One left: you!", "They all fell!", "Not you, though!", "The last of them all!", "Only you!"],
   wonBalance: ["You won!", "Winner!", "First place!", "You did it!", "Best balance!", "Sure-footed!", "Splash champ!", "Champion paws!", "Steady feet!", "What balance!", "Top of the ledge!", "Hooray for you!"],
+  tie: ["A tie!", "Dead level!", "Same height!", "Even towers!", "All square!", "Just the same!", "Neck and neck!", "Side by side!", "Level at the bell!", "A perfect tie!", "Matched!", "Equal jellies!"],
   hair: ["Just a jelly short!", "By a whisker!", "One jelly!", "One tiny jelly!", "So, so close!", "By a crumb!", "A single jelly!", "By a wobble!", "Photo finish!", "One more and yes!", "By a hair!", "Closest ever!"],
   closeSplash: ["So close!", "Nearly!", "So near!", "Almost had it!", "What a finish!", "Ooh, close one!", "Near thing!", "Just one ahead!", "Only one beat you!", "Almost the last!", "One place away!", "Next to the top!"],
   close: ["So close!", "Nearly!", "A few jellies!", "Almost had it!", "Very near!", "What a finish!", "Neck and neck!", "One more bonk!", "Just behind!", "Ooh, close one!", "Down to the bell!", "Near thing!"],
@@ -94,7 +95,7 @@ export function resultLine(news: Pick<News, "won" | "place" | "of" | "mine" | "r
   if (news.won) return { pile: mode === "buddies" ? "wonTeam" : mode === "boss" ? "wonWob" : mode === "splash" ? (alone ? "wonSplash" : "wonBalance") : "won", place, friend: null }
   // In Splash Out jellies do not decide: second place is the close one.
   if (mode === "splash") return { pile: news.place === 2 ? "closeSplash" : "lost", place, friend: null }
-  return { pile: news.rival - news.mine <= 1 ? "hair" : isClose(news.mine, news.rival) ? "close" : "lost", place, friend: null }
+  return { pile: news.rival === news.mine ? "tie" : news.rival - news.mine === 1 ? "hair" : isClose(news.mine, news.rival) ? "close" : "lost", place, friend: null }
 }
 
 export const friendLine = (id: FriendId) => `${RIVALS[id].name} is your friend!`
