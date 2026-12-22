@@ -166,6 +166,14 @@ one.
 prints how far apart each pair is (0 is the same), what each part of the
 fingerprint says of the nearest, and fails on a pair nearer than the threshold.
 
+The threshold is **0.3**. It came from recordings of the first games: the same
+game recorded twice came out 0.07 and 0.09 from itself (Flip Canyon,
+Fernpatience), and the two different games nearest each other 0.41 (Dragonjar
+and Peekaburrow); the farthest pair was 1.44. A game whose sound is a little of
+this and a little of that moves with what was played: Glowvine's two recordings,
+one mostly menus, were 0.43 apart. So a pair under 0.3 is one soundscape, and a
+pair over it is not proof of two: listen to the nearest ones.
+
 ## What the frame-rate rule measures, and what it does not
 
 The check runs headless Chromium. There, WebGL is drawn in software
