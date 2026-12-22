@@ -251,16 +251,13 @@ function StudentsStep({ start }: { start: Start }) {
     ...classAuthorizationOptions(session, school?.id ?? ""),
     enabled: !!school,
   });
-  // An agreement this school accepted at the current version already
-  // authorizes its classes: no second tick, unless the signer changes.
-  const reused =
-    prior.data?.authorization?.version === AGREEMENT_VERSION
-      ? prior.data.authorization
-      : null;
+  // The agreement this teacher accepted here, at whichever version, already
+  // authorizes their classes: no second tick, unless the signer changes.
+  const reused = prior.data?.authorization ?? null;
   const signerName =
     draft.signerName ?? reused?.signerName ?? session.name ?? "";
-  const authorized =
-    (!!reused && draft.signerName === null) || draft.authorized;
+  const covered = draft.signerName === null ? reused : null;
+  const authorized = !!covered || draft.authorized;
   const names = parseNames(draft.names);
   const formId = useId();
   const [busy, setBusy] = useState(false);
@@ -288,7 +285,7 @@ function StudentsStep({ start }: { start: Start }) {
       className: draft.className,
       timezone: deviceTimeZone(),
       signerName,
-      agreementVersion: AGREEMENT_VERSION,
+      agreementVersion: covered?.version ?? AGREEMENT_VERSION,
       authorized,
       names,
       ...(course ? { courseBands: [course] } : {}),

@@ -5,10 +5,9 @@ import { Link, useNavigate, useParams } from "@tanstack/react-router";
 import { useMemo, useRef, useState, type ReactNode } from "react";
 import {
   AGREEMENT_VERSION,
-  agreementLead,
-  agreementPromises,
-  agreementSections,
+  agreements,
   agreementTitle,
+  currentAgreement,
 } from "../../../schools/agreement";
 import {
   divisionKinds,
@@ -505,11 +504,13 @@ function ExperienceStep({
 }
 
 /** The whole agreement, readable on a phone. Used here and on the privacy page. */
-export function AgreementText() {
+export function AgreementText({ version }: { version: string }) {
+  const text = agreements.get(version);
+  if (!text) return null;
   return (
     <div className={styles.agreement}>
-      <p className={styles.agreementLead}>{agreementLead}</p>
-      {agreementSections.map((section) => (
+      <p className={styles.agreementLead}>{text.lead}</p>
+      {text.sections.map((section) => (
         <section key={section.heading}>
           <h3>{section.heading}</h3>
           {section.paragraphs.map((paragraph) => (
@@ -517,7 +518,7 @@ export function AgreementText() {
           ))}
         </section>
       ))}
-      <p className={styles.agreementVersion}>Version {AGREEMENT_VERSION}</p>
+      <p className={styles.agreementVersion}>Version {version}</p>
     </div>
   );
 }
@@ -594,7 +595,10 @@ function AgreementStep({ state, orgId }: { state: SetupState; orgId: string }) {
         FERPA and COPPA.
       </p>
       <ul className={styles.promises}>
-        {agreementPromises.map((promise) => (
+        {(
+          agreements.get(accepted?.version ?? AGREEMENT_VERSION) ??
+          currentAgreement
+        ).promises.map((promise) => (
           <li key={promise.title}>
             <strong>{promise.title}</strong>
             <span>{promise.detail}</span>

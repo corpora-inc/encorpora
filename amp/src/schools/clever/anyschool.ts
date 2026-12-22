@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { Pool } from "pg";
 import { z } from "zod";
-import { AGREEMENT_VERSION } from "../agreement.js";
+import { agreements } from "../agreement.js";
 import { can, loadActor } from "../authz.js";
 import { SchoolError } from "../contracts.js";
 import { anySchoolRequestSchema } from "../org-contracts.js";
@@ -254,7 +254,9 @@ export async function connectAnySchool(
   // The district goes to the request it was made for, and no other.
   if ((await claimed(districtId)).rowCount)
     throw new SchoolError(409, "anyschool_district_already_requested");
-  if (!request.signer_name || request.agreement_version !== AGREEMENT_VERSION)
+  // The version it accepted when it asked, though a newer one came out while
+  // it waited: that one is recorded.
+  if (!request.signer_name || !agreements.has(request.agreement_version))
     throw new SchoolError(409, "anyschool_agreement_required");
   if (!request.org_id) throw new SchoolError(409, "anyschool_school_required");
   // The requester must still administer the school that asked.

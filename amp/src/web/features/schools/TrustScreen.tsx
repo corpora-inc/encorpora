@@ -1,11 +1,9 @@
 import type { ReactNode } from "react";
 import { RETENTION } from "../../../privacy/retention-periods";
 import {
-  agreementLead,
-  agreementPromises,
-  agreementSections,
   agreementTitle,
   AGREEMENT_VERSION,
+  currentAgreement,
 } from "../../../schools/agreement";
 import { SUPPORT_EMAIL } from "../support/SupportHelp";
 import { PublicFrame } from "./PublicFrame";
@@ -33,7 +31,7 @@ export function TrustScreen() {
             How AMP handles student data
           </h1>
           <ul className={styles.promises}>
-            {agreementPromises.map((promise) => (
+            {currentAgreement.promises.map((promise) => (
               <li key={promise.title}>
                 <strong>{promise.title}</strong>
                 <span>{promise.detail}</span>
@@ -122,10 +120,10 @@ export function TrustScreen() {
               on request and aren’t stored.
             </p>
             <p>
-              Corpora uses service providers to host AMP and to deliver email,
-              under written obligations consistent with the agreement, and stays
-              responsible for how they handle student data. A current list is
-              available from{" "}
+              Corpora uses service providers to host AMP, to deliver email and
+              to provide AI help, under written obligations consistent with the
+              agreement, and stays responsible for how they handle student data.
+              A current list is available from{" "}
               <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>.
             </p>
             <p>
@@ -143,9 +141,9 @@ export function TrustScreen() {
           </header>
           <div className={styles.agreementText}>
             <p className={styles.agreementLead} data-agreement-lead="">
-              {agreementLead}
+              {currentAgreement.lead}
             </p>
-            {agreementSections.map((section) => (
+            {currentAgreement.sections.map((section) => (
               <section
                 key={section.heading}
                 className={styles.agreementSection}

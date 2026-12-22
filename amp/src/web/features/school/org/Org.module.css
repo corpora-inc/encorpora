@@ -680,6 +680,12 @@
 .signed {
   font-variant-numeric: var(--numeric);
 }
+.newerAgreement {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+  width: 100%;
+}
 .promises {
   display: grid;
   gap: var(--space-3);

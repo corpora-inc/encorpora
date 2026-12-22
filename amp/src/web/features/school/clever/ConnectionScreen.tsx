@@ -115,6 +115,10 @@ export function ConnectionScreen() {
     (config?.mode === "accounts" ? config.cleverDistrictSignupUrl : undefined);
   const identity = data?.identity,
     connection = data?.connection;
+  // An agreement in force covers reconnecting, at the version accepted; a
+  // different signer accepts the current one.
+  const [newSigner, setNewSigner] = useState(false);
+  const covered = newSigner ? null : (data?.agreement ?? null);
   const admin = identity?.roles.includes("district_admin") ?? false;
   // Clever's name for the signer, filled in once; whatever is typed wins.
   useEffect(() => {
@@ -171,9 +175,9 @@ export function ConnectionScreen() {
         await connectionApi.connect(
           credential,
           connectInstitutionSchema.parse({
-            signerName: name.trim(),
-            authorized,
-            agreementVersion: AGREEMENT_VERSION,
+            signerName: covered?.signerName ?? name.trim(),
+            authorized: !!covered || authorized,
+            agreementVersion: covered?.version ?? AGREEMENT_VERSION,
             timezone: deviceTimeZone(),
             importNow: !keepExisting,
           }),
@@ -364,9 +368,13 @@ export function ConnectionScreen() {
                 </Checkbox>
               )}
               <Authorization
+                acceptedAt={data?.agreement?.acceptedAt}
                 name={name}
-                authorized={authorized}
-                onName={setName}
+                authorized={!!covered || authorized}
+                onName={(value) => {
+                  setNewSigner(true);
+                  setName(value);
+                }}
                 onAuthorized={setAuthorized}
                 disabled={!!busy}
                 scope="district"
@@ -376,7 +384,9 @@ export function ConnectionScreen() {
                   type="submit"
                   variant="primary"
                   data-primary
-                  disabled={!!busy || !authorized || !name.trim()}
+                  disabled={
+                    !!busy || (!covered && (!authorized || !name.trim()))
+                  }
                   aria-busy={busy === "connect"}
                 >
                   {connection ? "Reconnect district" : "Connect district"}

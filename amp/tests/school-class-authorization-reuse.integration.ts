@@ -136,6 +136,44 @@ test(
       ).rows[0].n,
       1,
     );
+    // On the earlier version, another class goes on under it: no new tick,
+    // and no newer version recorded. Anyone else accepts the current one.
+    await db.query(
+      "UPDATE amp_class_authorizations SET version='2026-11-06' WHERE class_id=$1",
+      [a.classId],
+    );
+    assert.equal(
+      (await get("fixture-teacher")).json().authorization.version,
+      "2026-11-06",
+    );
+    const another = (account: string, changes: object = {}) =>
+      startSchoolClass(repo, account, {
+        ...input,
+        orgId: a.orgId,
+        requestId: randomUUID(),
+        agreementVersion: "2026-11-06",
+        ...changes,
+      });
+    const c = await another("fixture-teacher");
+    assert.equal(
+      (
+        await db.query(
+          "SELECT version FROM amp_class_authorizations WHERE class_id=$1",
+          [c.classId],
+        )
+      ).rows[0].version,
+      "2026-11-06",
+    );
+    for (const [account, changes] of [
+      ["fixture-co", {}],
+      ["fixture-teacher", { signerName: "Someone Else" }],
+      ["fixture-teacher", { orgId: undefined, newSchool: true }],
+      ["fixture-teacher", { orgId: b.orgId }],
+    ] as const)
+      await assert.rejects(another(account, changes), /agreement_changed/);
+    await db.query("DELETE FROM amp_class_authorizations WHERE class_id=$1", [
+      c.classId,
+    ]);
     await db.query(
       "UPDATE amp_class_authorizations SET version='obsolete' WHERE class_id=$1",
       [a.classId],

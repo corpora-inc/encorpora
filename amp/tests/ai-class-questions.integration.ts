@@ -139,12 +139,12 @@ test(
       });
 
     await t.test(
-      "a real class is refused, and nothing reaches the model",
+      "a school on the earlier agreement is refused, and nothing reaches the model; one that accepts the current one is answered",
       async () => {
         const school = await schools.createOrg(
           { kind: "school", name: "Alder Street School", timezone: ZONE },
           {
-            version: AGREEMENT_VERSION,
+            version: "2026-11-06",
             signerName: "Fixture Signer",
             signerTitle: "Principal",
           },
@@ -233,8 +233,54 @@ test(
           [school.id],
         );
         assert.equal(await may(covers), false, "an ended one covers nothing");
-        assert.equal(await may(new Set([AGREEMENT_VERSION])), false);
+        assert.equal(await may(new Set(["2026-11-06"])), false);
         assert.equal(await aiMayReadRecords(db, randomUUID(), covers), false);
+
+        // The school's own admin accepts the current version.
+        const head = "amp|real-head";
+        await schools.addStaff({
+          orgId: school.id,
+          role: "admin",
+          givenName: "Head",
+          accountId: head,
+        });
+        await db.query(
+          "DELETE FROM amp_data_agreements WHERE org_id=$1 AND version='fixture-later'",
+          [school.id],
+        );
+        const accept = (account: string, version: string) =>
+          call("POST", `orgs/${school.id}/setup/agreement`, account, {
+            version,
+            signerName: "Head Example",
+          });
+        assert.equal((await accept(head, "2026-11-06")).statusCode, 409);
+        assert.equal(
+          (await accept(teacher, AGREEMENT_VERSION)).statusCode,
+          404,
+        );
+        assert.equal(await may(), false);
+        const accepted = await accept(head, AGREEMENT_VERSION);
+        assert.equal(accepted.statusCode, 200, accepted.body);
+        assert.deepEqual(
+          (
+            await db.query(
+              "SELECT version FROM amp_data_agreements WHERE org_id=$1 ORDER BY accepted_at",
+              [school.id],
+            )
+          ).rows.map(({ version }) => version),
+          ["2026-11-06", AGREEMENT_VERSION],
+          "the earlier acceptance stays on record",
+        );
+        assert.equal(
+          (await call("GET", `classes/${period.id}/today`, teacher)).json()
+            .canAskRecords,
+          true,
+        );
+        const answered = await ask(teacher, period.id, "How is Zebulon doing?");
+        assert.equal(answered.statusCode, 200, answered.body);
+        assert.equal(asked.length, 1);
+        assert.doesNotMatch(JSON.stringify(asked), /Zebulon|Quillfeather/);
+        asked.length = 0;
       },
     );
 

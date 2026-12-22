@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
+import { AGREEMENT_VERSION } from "../../../../schools/agreement";
 
 /* A teacher's class setup (`/school/start`), step by step: each step is its
    own URL, and the shared stepper (ui/FlowSteps) links back to the done
@@ -107,7 +108,20 @@ export const useStartDraft = create<
         course: state.course,
         signerName: state.signerName,
         authorized: state.authorized,
+        /** The version that tick was for. */
+        agreement: AGREEMENT_VERSION,
       }),
+      // A tick for an earlier version never accepts a later one.
+      merge: (saved, state) => {
+        const { agreement, ...draft } = (saved ?? {}) as Partial<
+          StartDraft & { agreement: string }
+        >;
+        return {
+          ...state,
+          ...draft,
+          ...(agreement === AGREEMENT_VERSION ? {} : { authorized: false }),
+        };
+      },
     },
   ),
 );

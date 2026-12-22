@@ -723,7 +723,8 @@ test(
           );
           await db!.query(
             "UPDATE amp_school_connection_requests SET agreement_version=$2 WHERE id=$1",
-            [stale.id, AGREEMENT_VERSION],
+            // Signed before a newer version came out: still its agreement.
+            [stale.id, "2026-11-06"],
           );
           await assert.rejects(
             ops("anyschool-connect", { id: stale.id, districtId: OTHER }),

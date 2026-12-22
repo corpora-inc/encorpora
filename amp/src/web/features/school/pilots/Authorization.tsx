@@ -2,8 +2,7 @@ import { useState } from "react";
 import {
   AGREEMENT_VERSION,
   agreementTitle,
-  agreementLead,
-  agreementSections,
+  currentAgreement,
 } from "../../../../schools/agreement";
 import { Button } from "../../../ui/Button";
 import { Checkbox } from "../../../ui/Checkbox";
@@ -138,8 +137,8 @@ export function Authorization({
         tall
       >
         <div className={styles.agreement}>
-          <p>{agreementLead}</p>
-          {agreementSections.map((section) => (
+          <p>{currentAgreement.lead}</p>
+          {currentAgreement.sections.map((section) => (
             <section key={section.heading}>
               <h3>{section.heading}</h3>
               {section.paragraphs.map((paragraph) => (
