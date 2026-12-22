@@ -37,8 +37,8 @@ export type CardOutcome =
       /** When this wait began (back from Stripe), if this tab knows. */
       since?: number;
       /** What the plan needs once the payment is confirmed: nothing (it
-       * starts by itself), or this screen again. */
-      then: "starts" | "open-again";
+       * starts by itself), this screen again, or whose it is. */
+      then: "starts" | "open-again" | "ask";
     }
   | { state: "other"; holder: Learner; href: string }
   | { state: "ask"; purchaseId: string }
@@ -203,7 +203,9 @@ export function useCardOutcome(
       then:
         kind === "learner" || purchase?.intendedLearnerId === learner.id
           ? "starts"
-          : "open-again",
+          : mine
+            ? "open-again"
+            : "ask",
     },
     retry,
   };
@@ -245,7 +247,11 @@ function Confirming({
           This is taking longer than usual. Don’t pay again. You can close this:{" "}
           {outcome.then === "starts"
             ? `${plan} starts by itself once the payment is confirmed.`
-            : `once the payment is confirmed, open Plans to start ${plan}.`}{" "}
+            : `once the payment is confirmed, open Plans to ${
+                outcome.then === "ask"
+                  ? "choose who the plan is for"
+                  : `start ${plan}`
+              }.`}{" "}
           If that doesn’t happen, write to support@corpora.inc.
         </p>
       </div>
