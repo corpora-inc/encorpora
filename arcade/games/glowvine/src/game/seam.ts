@@ -248,7 +248,7 @@ export class Seam {
   finishLevel(level: LevelRef, drops: number, berries: number, ticks: number, falls = 1): { newDrops: number; bestTime: boolean; firstFinish: boolean; gold: boolean } {
     const firstFinish = (this.save.lv[String(level.index)]?.t ?? 0) === 0
     const result = recordFinish(this.save, level.index, drops, berries, ticks, falls)
-    this.save.at = null
+    if (this.save.at?.level === level.index) this.save.at = null
     this.visit.finished += 1
     this.visit.drops += result.newDrops
     this.bank(berries)

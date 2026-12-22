@@ -962,6 +962,30 @@ button:disabled {
     padding-right: calc(var(--right) + max(var(--pad), 7vw));
   }
 }
+/* A small upright phone: the card gives the lantern more of the screen. */
+@media (orientation: portrait) and (max-height: 640px) {
+  .screen.results {
+    padding-bottom: calc(var(--bottom) + var(--pad));
+  }
+  .screen.results .result-card {
+    gap: 6px;
+    padding: 10px 14px;
+  }
+  .screen.results .result-main,
+  .screen.results .result-side {
+    gap: 6px;
+  }
+  .screen.results .big-moon {
+    width: 34px;
+    height: 34px;
+  }
+  .screen.results .big-moon::after {
+    width: 28px;
+    height: 28px;
+    left: 13px;
+    top: -8px;
+  }
+}
 /* The flight as a song: a light for each catch, as high as its note. */
 .song {
   display: flex;

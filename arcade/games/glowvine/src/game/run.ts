@@ -259,7 +259,9 @@ export class Run {
   private tellStage(): void {
     const s = this.sim
     const stage = this.sound.stage
-    if (s.mode === "done") stage.state("lantern")
+    if (s.mode === "done") {
+      if (this.finishedAt >= 0) stage.state("lantern")
+    }
     else if (s.mode === "popped" || s.mode === "fallen") stage.state("fall")
     else if (s.mode === "air" && s.y < 3.5 && s.vy < -3 && s.target() === null) stage.state("danger")
     else if (s.sweetRun >= 3 || s.chain >= 8) stage.state("streak", Math.min(1, Math.max(s.sweetRun / 10, s.chain / 30)))

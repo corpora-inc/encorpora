@@ -88,8 +88,12 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
     const key = `${look}:${canvas.width}x${canvas.height}`
     let b = backdrops.get(key)
     if (!b) {
-      if (backdrops.size > 5) backdrops.clear()
+      // The three last used are kept; a place passed is forgotten.
+      while (backdrops.size > 2) backdrops.delete(backdrops.keys().next().value as string)
       b = makeBackdrop(look, canvas.width, canvas.height)
+      backdrops.set(key, b)
+    } else {
+      backdrops.delete(key)
       backdrops.set(key, b)
     }
     return b
