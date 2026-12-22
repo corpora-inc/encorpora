@@ -107,7 +107,7 @@ footer {
 .site-header nav {
   display: flex;
   align-items: center;
-  gap: 30px;
+  gap: 26px;
 }
 .site-header nav > a:not(.button) {
   font-size: 0.875rem;
@@ -158,17 +158,8 @@ button:hover {
 .skip:focus {
   transform: none;
 }
-.hero h1,
 .section-heading h2 {
   text-wrap: balance;
-}
-.hero {
-  display: grid;
-  grid-template-columns: 1.05fr 1fr;
-  gap: 64px;
-  align-items: center;
-  padding-top: 80px;
-  padding-bottom: 92px;
 }
 .eyebrow {
   font-size: 0.72rem;
@@ -219,26 +210,6 @@ button:hover {
   padding: 24px;
   box-shadow: 0 18px 40px -30px #183e3a50;
   transform: rotate(1deg);
-}
-.demo-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 18px;
-  margin-bottom: 24px;
-  font-size: 0.7rem;
-  color: var(--ink-2);
-}
-.amp-wordmark {
-  font-weight: 800;
-  font-size: 1.45rem;
-  letter-spacing: -0.05em;
-  color: var(--primary);
-}
-.amp-wordmark .dot {
-  margin-left: 4px;
-  width: 5px;
-  height: 5px;
 }
 .problem {
   background: var(--surface);
@@ -451,33 +422,14 @@ button:hover {
   font-size: 0.82rem;
   color: var(--ink-2);
 }
-.coverage-list {
-  border-top: 1px solid var(--line);
-  margin: 30px 0;
-}
-.coverage-list details,
 .faq details {
   border-bottom: 1px solid var(--line);
   padding: 20px 0;
 }
-.coverage-list summary,
 .faq summary {
   font-weight: 600;
   cursor: pointer;
   padding-right: 10px;
-}
-.coverage-list summary span {
-  float: right;
-  font-size: 0.8rem;
-  font-weight: 400;
-  color: var(--ink-2);
-}
-.coverage-list ul {
-  padding-left: 25px;
-  font-size: 0.9rem;
-}
-.coverage-list li {
-  padding: 7px 0;
 }
 .plans {
   display: flex;
@@ -516,17 +468,6 @@ button:hover {
 }
 .plan-note a + p {
   margin-top: 25px;
-}
-.two-column {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 60px;
-}
-.two-column h2 {
-  font-size: 2rem;
-}
-.two-column p {
-  color: var(--ink-2);
 }
 .state-links {
   display: grid;
@@ -636,7 +577,7 @@ footer {
   padding-bottom: 35px;
   border-top: 1px solid var(--line);
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr 3fr;
   gap: 30px;
 }
 .footer-lead p {
@@ -646,13 +587,21 @@ footer {
 }
 footer nav {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px 24px;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+}
+footer nav h2 {
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  margin: 0 0 8px;
 }
 footer nav a {
+  display: block;
   font-size: 0.8rem;
   text-decoration: none;
-  padding: 4px 0;
+  padding: 5px 0;
 }
 footer > .fine {
   grid-column: 1/-1;
@@ -676,11 +625,6 @@ footer > .fine {
   footer {
     padding-left: 30px;
     padding-right: 30px;
-  }
-  .hero {
-    gap: 35px;
-    padding-top: 60px;
-    padding-bottom: 65px;
   }
   .hero-demo {
     padding: 18px;
@@ -709,9 +653,6 @@ footer > .fine {
   }
   .plan {
     min-width: 250px;
-  }
-  .demo-top > span:last-child {
-    display: none;
   }
   .worksheet {
     grid-template-columns: 1fr;
@@ -747,19 +688,6 @@ footer > .fine {
     padding: 8px 13px;
     gap: 14px;
   }
-  .hero {
-    display: flex;
-    flex-direction: column;
-    gap: 35px;
-    padding-top: 43px;
-    padding-bottom: 50px;
-  }
-  .hero h1 {
-    font-size: 3.35rem;
-  }
-  .hero-copy {
-    width: 100%;
-  }
   .eyebrow {
     margin-bottom: 20px;
   }
@@ -774,12 +702,6 @@ footer > .fine {
     width: 100%;
     transform: none;
     padding: 19px;
-  }
-  .demo-top {
-    margin-bottom: 18px;
-  }
-  .demo-top > span:last-child {
-    display: block;
   }
   .problem {
     padding: 20px;
@@ -798,8 +720,7 @@ footer > .fine {
   .section {
     padding: 48px 0;
   }
-  .split,
-  .two-column {
+  .split{
     grid-template-columns: 1fr;
     gap: 28px;
   }
@@ -831,9 +752,6 @@ footer > .fine {
   .coverage-summary span {
     font-size: 0.7rem;
   }
-  .coverage-list summary span {
-    font-size: 0.7rem;
-  }
   .plan,
   .plan-note {
     flex-basis: 100%;
@@ -841,9 +759,6 @@ footer > .fine {
   }
   .plan {
     padding: 24px;
-  }
-  .two-column h2 {
-    font-size: 2rem;
   }
   .prose {
     padding-bottom: 50px;
@@ -853,7 +768,8 @@ footer > .fine {
     gap: 25px;
   }
   footer nav {
-    gap: 8px 16px;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px 16px;
   }
   footer nav a {
     padding: 7px 0;
@@ -868,9 +784,6 @@ footer > .fine {
   footer {
     padding-left: 18px;
     padding-right: 18px;
-  }
-  .hero h1 {
-    font-size: 2.9rem;
   }
   .site-header nav {
     gap: 12px;
@@ -892,16 +805,8 @@ footer > .fine {
   .problem-label {
     font-size: 0.6rem;
   }
-  .demo-top > span:last-child {
-    font-size: 0.6rem;
-  }
   .page-intro h1 {
     font-size: 2.65rem;
-  }
-  .coverage-list summary span {
-    float: none;
-    display: block;
-    padding-left: 16px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1293,4 +1198,77 @@ body:has(.invoice-dialog[open]) { overflow: hidden; }
     padding: 0 0 6px;
     border: 0;
   }
+}
+
+/* The company's home: its range first, then one product to try. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.home-intro { padding: 56px 0 36px; }
+.home-intro h1 { font-size: clamp(2.8rem, 5.6vw, 4.8rem); margin-bottom: 20px; max-width: 24ch; text-wrap: balance; }
+.home-intro em { display: block; color: var(--primary); }
+.home-intro .lead { margin: 0; }
+.product-range { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 20px; padding-bottom: 72px; }
+.product-range article {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 26px;
+  border: 1px solid var(--line-2);
+  border-top: 3px solid var(--primary);
+  border-radius: 9px;
+  background: var(--surface);
+}
+.product-range article:hover { border-color: var(--primary); }
+.product-range .eyebrow { margin-bottom: 14px; }
+.product-range h2 { font-size: 2.1rem; margin-bottom: 14px; }
+.product-range h2 a { color: inherit; text-decoration: none; }
+.product-range h2 a::after { content: ""; position: absolute; inset: 0; }
+.product-range article:focus-within { outline: 3px solid var(--primary); outline-offset: 4px; }
+.product-range h2 a:focus-visible { outline: none; }
+.product-range .fine { margin: auto 0 0; }
+.home-amp { align-items: center; }
+.home-amp > * { min-width: 0; }
+.home-company p { max-width: 60ch; color: var(--ink-2); margin: 0; }
+.store-actions a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 11px 22px;
+  border: 1px solid var(--primary);
+  border-radius: 7px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.store-actions { gap: 14px; }
+.app-list { list-style: none; margin: 0 0 40px; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 48px; }
+.app-list li { display: flex; gap: 20px; padding: 26px 0; border-top: 1px solid var(--line); }
+.app-list li > div { min-width: 0; }
+.app-list img { flex: 0 0 64px; border-radius: 14px; object-fit: contain; }
+.app-list h2 { font-size: 1.6rem; margin-bottom: 8px; }
+.app-list p { color: var(--ink-2); margin-bottom: 6px; }
+.app-links { display: flex; flex-wrap: wrap; gap: 0 20px; }
+.app-links a { display: inline-flex; align-items: center; min-height: 44px; font-size: 0.94rem; font-weight: 600; }
+.app-more { padding-bottom: 60px; }
+.coverage-levels { list-style: none; margin: 10px 0 24px; padding: 0; columns: 3; column-gap: 48px; }
+.coverage-levels li { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; border-bottom: 1px solid var(--line); break-inside: avoid; }
+.coverage-levels span { font-size: 0.82rem; color: var(--ink-2); }
+.site-menu-links p { margin: 10px 12px 2px; font-size: 0.75rem; font-weight: 700; color: var(--ink-2); }
+.site-menu-links p:first-child { margin-top: 0; }
+@media (max-width: 900px) {
+  .site-header nav { gap: 20px; }
+  footer { grid-template-columns: 1fr; }
+  .product-range article { padding: 20px; }
+}
+@media (max-width: 680px) {
+  .home-intro { padding: 36px 0 26px; }
+  .product-range { grid-template-columns: 1fr; gap: 14px; padding-bottom: 48px; }
+  .app-list { grid-template-columns: 1fr; }
+  .coverage-levels { columns: 1; }
+  .site-header .button span { display: none; }
 }

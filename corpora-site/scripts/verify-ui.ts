@@ -20,7 +20,7 @@ let production: Awaited<ReturnType<typeof startServer>> | undefined;
 try {
   browser = await chromium.launch();
   const checkedLinks = new Set<string>();
-  const representative = new Set(["/", "/amp/", "/grades/3/", "/grades/12/", "/workbooks/grade-3/", "/compare/amp-vs-ctcmath/", "/learn/area/", "/tutors/", "/personalized-workbooks/", "/plans/", "/resources/", "/lessons/", "/compare/", "/amp/how-it-works/", "/philosophy/guided-discovery/", "/videos/count-objects/", "/videos/rectangle-area/"]);
+  const representative = new Set(["/", "/amp/", "/corpan/", "/apps/", "/grades/3/", "/grades/12/", "/workbooks/grade-3/", "/compare/amp-vs-ctcmath/", "/learn/area/", "/tutors/", "/personalized-workbooks/", "/plans/", "/resources/", "/lessons/", "/compare/", "/amp/how-it-works/", "/philosophy/guided-discovery/", "/videos/count-objects/", "/videos/rectangle-area/"]);
   for (const width of [320, 390, 768, 1280]) {
     const context = await browser.newContext({
       viewport: { width, height: 900 },
@@ -111,7 +111,7 @@ try {
     const menu = await page.locator(".site-menu-links").boundingBox();
     assert.ok(menu && menu.x >= 0 && menu.x + menu.width <= width, `Explore menu clipped at ${width}`);
     await page.keyboard.press("Tab");
-    assert.equal(await page.locator(":focus").getAttribute("href"), "/amp/how-it-works/");
+    assert.equal(await page.locator(":focus").getAttribute("href"), "/amp/");
     await page.goto(url + "/samples/");
     await page.emulateMedia({ media: "print" });
     if (width === 1280)
@@ -175,7 +175,9 @@ try {
   });
   const fixturePage = await fixtureContext.newPage();
   for (const path of [
+    "/",
     "/amp/",
+    "/apps/",
     "/esa/",
     "/esa/synthetic-program/",
     "/schools/",
