@@ -413,6 +413,7 @@ async function dataUseAsk(page: Page, account: string, tag: string) {
     `${tag} the switch is on`,
     (await toggle.getAttribute("aria-checked")) === "true",
   );
+  await settle(page, 600);
   const before = await toggle.boundingBox();
   await toggle.click();
   await page
