@@ -271,6 +271,8 @@ async function main(): Promise<void> {
     await game().waitForSelector(".screen.missions")
     await sweep("missions")
     await page.keyboard.press("Escape")
+    // A card just up takes no press for a moment: that is the end of a double tap.
+    await page.waitForTimeout(400)
 
     await game().click(".title-row .tile:nth-child(2)")
     await game().waitForSelector(".screen.wardrobe")
@@ -281,6 +283,8 @@ async function main(): Promise<void> {
       await sweep(`wardrobe ${label.toLowerCase()}`)
     }
     await page.keyboard.press("Escape")
+    // A card just up takes no press for a moment: that is the end of a double tap.
+    await page.waitForTimeout(400)
 
     // A run, not steered: the first thing in the way ends it.
     await game().click(".screen.title .play")
