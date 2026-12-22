@@ -44,7 +44,7 @@ A side with nowhere to land is passed over; the child never presses "pass".
 | `src/game/flock.ts` | The birds as seen, a moment behind the rules. |
 | `src/game/birds.ts`, `scene.ts`, `marks.ts` | Every drawing. |
 | `src/game/seam.ts`, `src/save.ts` | What a match does to the save. |
-| `src/music.ts`, `src/game/sound.ts` | The score, and what play says to it. |
+| [`parts/music/scores/flipfinch.ts`](../../parts/music/scores/flipfinch.ts), `src/game/sound.ts` | The score, and what play says to it. |
 | `src/game/app.ts` | The screens, and the parts wired together. |
 
 It stands on `turns` (the match), `search` (the birds and the hint) and `grid`

@@ -8,7 +8,7 @@ import { test } from "node:test"
 import { Conductor, type Event, type Note } from "../../../parts/music/conductor.ts"
 import { ladder } from "../../../parts/music/harmony.ts"
 import type { ScoreSpec } from "../../../parts/music/score.ts"
-import { SCORE } from "./music.ts"
+import { SCORE } from "../../../parts/music/scores/flipfinch.ts"
 
 const s = SCORE as unknown as ScoreSpec
 const notes = (events: readonly Event[]) => events.filter((e): e is Note => "voice" in e)
@@ -66,7 +66,7 @@ test("a problem is calmer than play, and every layer is heard somewhere", () => 
 
 test("no other game's score has its tonic, or its scale", async () => {
   const dir = new URL("../../../parts/music/scores/", import.meta.url)
-  for (const file of readdirSync(dir).filter((f) => f.endsWith(".ts"))) {
+  for (const file of readdirSync(dir).filter((f) => f.endsWith(".ts") && f !== "flipfinch.ts")) {
     const { SCORE: one, ALL = [one] } = (await import(new URL(file, dir).href)) as { SCORE: ScoreSpec; ALL?: readonly ScoreSpec[] }
     for (const o of ALL) assert.ok(o.tonic !== s.tonic && o.scale.name !== s.scale.name, file)
   }

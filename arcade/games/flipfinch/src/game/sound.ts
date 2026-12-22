@@ -1,12 +1,12 @@
-// What the game says to its score (../music.ts). Every act of the hand is a
+// What the game says to its score (parts/music/scores/flipfinch.ts). Every act of the hand is a
 // sound in the score's own key; how play stands moves the music.
 
 import type { Arcade } from "../../../../kit/src/index.ts"
 import { Music } from "../../../../parts/music/index.ts"
 import type { RivalId } from "../core/rivals.ts"
 import { RIVALS } from "../core/rivals.ts"
-import type { SCORE } from "../music.ts"
-import { SCORE as score } from "../music.ts"
+import type { SCORE } from "../../../../parts/music/scores/flipfinch.ts"
+import { SCORE as score } from "../../../../parts/music/scores/flipfinch.ts"
 
 export type Scene = "title" | "play" | "shelf" | "asking" | "after"
 export type Band = Pick<Music<keyof typeof SCORE.states & string, keyof typeof SCORE.cues & string, keyof typeof SCORE.sounds & string>, "start" | "to" | "set" | "cue" | "sound">

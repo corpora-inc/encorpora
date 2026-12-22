@@ -15,11 +15,11 @@
 // Signature: a bird turning is a whistled note that slips up into place, and a
 // line of them climbs the scale a step a bird: a child hears how many turned.
 
-import { defineScore, meter } from "../../../parts/music/score.ts"
-import { persianMahur, persianShur } from "../../../parts/music/book/modes.ts"
-import { asWritten } from "../../../parts/music/tuning.ts"
-import { air, drip, shaken, skin, string, struck } from "../../../parts/music/voices.ts"
-import { shift } from "../../../parts/music/world.ts"
+import { defineScore, meter } from "../score.ts"
+import { persianMahur, persianShur } from "../book/modes.ts"
+import { asWritten } from "../tuning.ts"
+import { air, drip, shaken, skin, string, struck } from "../voices.ts"
+import { shift } from "../world.ts"
 
 export const SCORE = defineScore({
   id: "lattice-garden",
