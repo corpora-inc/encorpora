@@ -299,9 +299,11 @@ least one friend made.
   (`src/game/guard.ts`): it waits for a moment of quiet.
 - **Words**: a dozen or more of everything said often, none back until the
   rest have been (`src/game/lines.ts`). "So close!" only when it was.
-- **A score**: `Sound.score` in `src/game/sound.ts` is the one place play
-  reports to a composed score: `mood` (state, arena, mode) and `act` (name,
-  weight, pitch).
+- **The score**: "The Jelly Nine" (`arcade/parts/music/scores/wobblejam.ts`):
+  a lopsided dance in nine, in quarter-comma meantone, with a key and a lead
+  for each arena. `src/game/sound.ts` tells it where the child is and what has
+  just happened; every sound of the hand is played in the key of the moment.
+  How a round ends is danced once. A pin is the signature.
 - **Reports**: `round-finished` (mode, arena, place, score, bonks) and
   `offer`.
 - **Stress**: `settings.stress` plays the fullest round: Jam Factory, eight
@@ -324,7 +326,7 @@ least one friend made.
 - `src/game/`: what is seen and heard. Rendering reads the state and never
   writes it. `app.ts` the screens, `play.ts` a round on screen, `render.ts`
   the canvas, `art.ts` the critters and jellies, `scenery.ts` the floors,
-  `input.ts` the stick and button, `hud.ts`, `sound.ts` (synthesised),
+  `input.ts` the stick and button, `hud.ts`, `sound.ts` (what play says to the score),
   `seam.ts` the kit (tested against a fake `Arcade`), `crowd.ts` the
   spectators and the arena's life, `fx.ts` particles and words, `stage.ts`
   moments set up for the frame strips (test hooks only).

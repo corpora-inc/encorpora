@@ -194,8 +194,13 @@ export class Seam {
     return this.roundOpen
   }
 
-  /** A round reached its bell: keep it in the career, report it, end it with the child's score. */
-  finishRound(summary: RoundSummary): News {
+  /**
+   * A round reached its bell: keep it in the career, report it, end it with
+   * the child's score. `open` leaves the ending to `endRound`: in the host's
+   * grace the end of the round is the end of play, and the child should see
+   * who won first.
+   */
+  finishRound(summary: RoundSummary, open = false): News {
     this.save.held = null
     const news = recordRound(this.save, summary, this.owned())
     if (summary.mode !== "first") this.save.mode = summary.mode
@@ -215,7 +220,7 @@ export class Seam {
         bonks: Math.min(999, me?.st.bonks ?? 0),
       })
     }
-    this.endRound(news.score)
+    if (!open) this.endRound(news.score)
     return news
   }
 

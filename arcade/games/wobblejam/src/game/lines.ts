@@ -28,9 +28,12 @@ export const PILES = {
   won: ["You won!", "Top tower!", "Tallest of all!", "What a tower!", "Jelly champ!", "Winner!", "You did it!", "Tower power!", "First place!", "Wobbly winner!", "Best in the bowl!", "On top!"],
   wonTeam: ["Your team won!", "Team jam!", "What a team!", "You all won!", "Better together!", "Team tower!", "High paws!", "Team winners!", "Buddies win!", "Jam squad!", "Three cheers!", "Great teamwork!"],
   wonWob: ["Big Wob is beaten!", "You beat the giant!", "Taller than Wob!", "Giant toppled!", "Wob went wobble!", "Too tall for Wob!", "You out-wobbled Wob!", "Wob tips his tray!", "Giant win!", "Down came Wob!", "A giant of a win!", "Wob says wow!"],
-  wonSplash: ["Last one on!", "Still standing!", "Dry as toast!", "Nobody left but you!", "Top of the ledge!", "You stayed on!", "Splash champ!", "Not today, splash!", "Best balance!", "Last paws standing!", "Sure-footed!", "You outlasted all!"],
-  close: ["So close!", "Nearly!", "Just a jelly short!", "Almost had it!", "By a whisker!", "What a finish!", "Neck and neck!", "One more bonk!", "A squeaker!", "Ooh, close one!", "Down to the bell!", "Near thing!"],
-  lost: ["Good jam!", "Nice stacking!", "That was wobbly!", "Fun one!", "Good bonking!", "What a jumble!", "Jelly everywhere!", "Well jammed!", "Splendid mess!", "Nice moves!", "Good round!", "Wobbly times!"],
+  wonSplash: ["Last one on!", "Still standing!", "Nobody left but you!", "Last paws standing!", "You outlasted all!", "All alone up here!", "All in but you!", "One left: you!", "They all fell!", "Not you, though!", "The last of them all!", "Only you!"],
+  wonBalance: ["You won!", "Winner!", "First place!", "You did it!", "Best balance!", "Sure-footed!", "Splash champ!", "Champion paws!", "Steady feet!", "What balance!", "Top of the ledge!", "Hooray for you!"],
+  hair: ["Just a jelly short!", "By a whisker!", "One jelly!", "One tiny jelly!", "So, so close!", "By a crumb!", "A single jelly!", "By a wobble!", "Photo finish!", "One more and yes!", "By a hair!", "Closest ever!"],
+  closeSplash: ["So close!", "Nearly!", "So near!", "Almost had it!", "What a finish!", "Ooh, close one!", "Near thing!", "Just one ahead!", "Only one beat you!", "Almost the last!", "One place away!", "Next to the top!"],
+  close: ["So close!", "Nearly!", "A few jellies!", "Almost had it!", "Very near!", "What a finish!", "Neck and neck!", "One more bonk!", "Just behind!", "Ooh, close one!", "Down to the bell!", "Near thing!"],
+  lost: ["Good jam!", "What a round!", "That was wobbly!", "Fun one!", "Well played!", "What a jumble!", "Jelly everywhere!", "Well jammed!", "Splendid mess!", "All good fun!", "Good round!", "Wobbly times!"],
   saved: ["Tower saved!", "All back on!", "Every jelly back!", "Good as new!", "Tray's full again!", "Not one lost!", "The whole tower!", "Stacked again!", "Phew, all there!", "Rescued!", "Back on the tray!", "Tower's back!"],
   backIn: ["Back in!", "You're back!", "One more heart!", "In you hop!", "Up again!", "Back you go!", "Dried off!", "Ready again!", "Hop hop!", "Not done yet!", "Here you are!", "Welcome back!"],
   notYet: ["Next time!", "On we go!", "Back to it!", "Never mind!", "Off we go!", "Onward!", "Let's play!", "Here we go!", "Jam on!", "Good try!", "And on!", "Carry on!"],
@@ -83,14 +86,15 @@ export type ResultLine = { readonly pile: Pile | null; readonly place: string | 
 /**
  * What a result card may say, from what happened: the pile its title is drawn
  * from, and the place beside it (every round with places says the true one).
+ * `alone`: everyone else is out of Splash Out.
  */
-export function resultLine(news: Pick<News, "won" | "place" | "of" | "mine" | "rival" | "friend">, mode: "scramble" | "buddies" | "boss" | "splash" | "first"): ResultLine {
+export function resultLine(news: Pick<News, "won" | "place" | "of" | "mine" | "rival" | "friend">, mode: "scramble" | "buddies" | "boss" | "splash" | "first", alone = false): ResultLine {
   const place = mode === "buddies" || mode === "boss" || news.of <= 2 ? null : ordinal(news.place)
   if (news.friend) return { pile: null, place: null, friend: news.friend }
-  if (news.won) return { pile: mode === "buddies" ? "wonTeam" : mode === "boss" ? "wonWob" : mode === "splash" ? "wonSplash" : "won", place, friend: null }
+  if (news.won) return { pile: mode === "buddies" ? "wonTeam" : mode === "boss" ? "wonWob" : mode === "splash" ? (alone ? "wonSplash" : "wonBalance") : "won", place, friend: null }
   // In Splash Out jellies do not decide: second place is the close one.
-  const close = mode === "splash" ? news.place === 2 : isClose(news.mine, news.rival)
-  return { pile: close ? "close" : "lost", place, friend: null }
+  if (mode === "splash") return { pile: news.place === 2 ? "closeSplash" : "lost", place, friend: null }
+  return { pile: news.rival - news.mine <= 1 ? "hair" : isClose(news.mine, news.rival) ? "close" : "lost", place, friend: null }
 }
 
 export const friendLine = (id: FriendId) => `${RIVALS[id].name} is your friend!`

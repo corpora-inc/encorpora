@@ -172,20 +172,17 @@ export class Round {
         case "go":
           if (big) {
             this.sound.count(0)
-            this.sound.startMusic()
             this.hooks.call(words.draw("go"), "good")
           }
           break
         case "rush":
           if (big) {
             this.sound.rush()
-            this.sound.quicken()
             this.hooks.call(words.draw("rush"), "gold")
           }
           break
         case "end":
           if (big) {
-            this.sound.stopMusic()
             this.sound.bell()
           }
           this.hooks.ended()

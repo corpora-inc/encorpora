@@ -293,6 +293,17 @@ test("after time is up no round begins and nothing is reported", async () => {
   assert.equal(seam.save.rounds, 1, "the round still counts in the career")
 })
 
+test("at the bell the round is kept and stored at once, even while its end is still being shown", async () => {
+  const { seam, of } = await ready()
+  seam.beginRound()
+  const news = seam.finishRound(summary(9), true)
+  await seam.settled()
+  assert.equal((of("save.store").at(-1) as { input: { data: { wins: number } } }).input.data.wins, 1)
+  assert.equal(of("round.end").length, 0)
+  seam.endRound(news.score)
+  assert.deepEqual(of("round.end").map((c) => c.input), [9])
+})
+
 test("a round open when time runs out ends once, in grace", async () => {
   const { seam, of, state } = await ready()
   seam.beginRound()

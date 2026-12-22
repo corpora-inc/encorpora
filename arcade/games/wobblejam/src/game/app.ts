@@ -104,14 +104,8 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
   if (!context) throw new Error("wobblejam needs a 2D canvas")
   const ctx: CanvasRenderingContext2D = context
 
-  const sound = new Sound(
-    () => arcade.audio(),
-    () => arcade.settings.sound,
-  )
-  const silent = new Sound(
-    () => null,
-    () => false,
-  )
+  const sound = Sound.of(arcade)
+  const silent = new Sound(null)
   const seam = new Seam(arcade)
   const calm = () => arcade.settings.reducedMotion
   const format = (n: number) => new Intl.NumberFormat(arcade.settings.locale).format(n)
@@ -147,6 +141,8 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
   /** A round left part-way, ready to go on. */
   let waiting: ReturnType<typeof readHeld> = null
   let heldAt = 0
+  /** When the title came up. */
+  let homeAt = -1000
   /** Sounds and turns of the card on screen, dropped with it. */
   let timers: ReturnType<typeof setTimeout>[] = []
   const later = (ms: number, f: () => void) => {
@@ -255,6 +251,7 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
     splashed: (lost, gone) => onSplashed(lost, gone),
     ended: () => {
       bellAt = round ? round.time + BELL_S : -1
+      bank()
       controls.release()
       hud.teach(null)
     },
@@ -318,7 +315,6 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
         // Where it was: a count back in, as after a card.
         round.frozen = true
         backIn = BACK_IN_S
-        if (resume.state.rush) sound.quicken()
       }
     }
     seam.beginRound()
@@ -367,11 +363,11 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
     round = null
     hud.hide()
     overlay.hidden = true
-    sound.hush()
     showHome()
   }
 
-  function finish(): void {
+  /** The bell: the round is kept there and then, whatever happens while the child watches who won. */
+  function bank(): void {
     const r = round
     if (!r || r.banked || r.kind !== "play") return
     r.banked = true
@@ -384,8 +380,17 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
       goals: r.goals,
       child: r.child,
       ...(r.lineup.choice.day ? { day: r.lineup.choice.day } : {}),
-    })
+    }, true)
     if (r.lineup.choice.mode === "first") seam.see(SEEN_STEER | SEEN_BONK)
+  }
+
+  /** A moment after the bell: the round ends for the host, and its card comes up. */
+  function finish(): void {
+    const r = round
+    if (!r || r.kind !== "play") return
+    bank()
+    if (!lastNews) return
+    seam.endRound(lastNews.score)
     if (arcade.over) return
     seam.offerAfterRound()
     for (const o of lastNews.opened) unseen.add(o.kind === "item" ? "style" : o.kind === "rival" ? "book" : o.kind === "later" && !o.id.startsWith("twist") ? "book" : "pick")
@@ -454,7 +459,6 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
     reviveLost = lost
     reviveGone = gone
     controls.release()
-    sound.stopMusic()
     guard.raise()
     showRevive()
   }
@@ -488,7 +492,7 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
               h("span", { text: reviveGone ? "Hop back in" : "Keep your tower" }),
             )
           : null,
-        h("button", { class: offer ? "secondary" : "primary", on: () => goOn(false) }, h("span", { text: "Go on" })),
+        h("button", { class: offer ? "secondary" : "primary", on: () => goOn() }, h("span", { text: "Go on" })),
       ),
     )
     setScreen("revive", card)
@@ -496,23 +500,29 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
 
   async function takeRevive(): Promise<void> {
     const answer = await seam.ask("revive")
+    const r = round
+    if (answer?.outcome === "correct" && r) {
+      // True before the card says so: whatever comes next, the tower is back, and kept.
+      revive(r.state, r.child)
+      heldAt = r.time
+      seam.hold(holdRound(r))
+    }
     if (arcade.over) return
     if (!answer) {
-      goOn(false)
+      goOn()
       return
     }
     if (answer.outcome === "declined" || answer.outcome === "unavailable") {
       showRevive()
       return
     }
-    showMoment(answer, () => goOn(answer.outcome === "correct"))
+    showMoment(answer, goOn)
   }
 
-  /** Back into the frozen round: a short count, and a shield if saved. */
-  function goOn(saved: boolean): void {
+  /** Back into the frozen round: a short count. */
+  function goOn(): void {
     const r = round
     if (!r || arcade.over) return
-    if (saved) revive(r.state, r.child)
     screen = "play"
     still = null
     clearScreen()
@@ -568,11 +578,8 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
     }, 100)
   }
 
-  /** The tower a second chance gives back, as the round remembers it. */
-  const savedTower = (): readonly number[] => {
-    const me = round?.state.cs[round.child]
-    return me && me.had.length > 0 ? me.had : (me?.stack ?? [])
-  }
+  /** The tower a second chance gave back. */
+  const savedTower = (): readonly number[] => round?.state.cs[round.child]?.stack ?? []
 
   function paintMoment(g: CanvasRenderingContext2D, kind: "chest" | "revive", good: boolean, gift: Item | null): void {
     const w = 130
@@ -654,6 +661,7 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
 
   function showHome(): void {
     round = null
+    if (screen !== "home") homeAt = performance.now()
     waiting = readHeld(seam.save.held)
     if (!waiting) seam.hold(null)
     choice = nextChoice()
@@ -1182,7 +1190,7 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
     const r = round
     if (!news || !r) return
     const mode = r.lineup.choice.mode
-    const said = resultLine(news, r.state.cfg.mode)
+    const said = resultLine(news, r.state.cfg.mode, r.state.cs.every((c) => c.id === r.child || c.gone))
     if (!refresh || title === "") title = said.friend ? friendLine(said.friend) : words.draw(said.pile ?? "lost")
     const goals = h(
       "div",
@@ -1246,7 +1254,6 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
     setScreen("results", card)
     life = stage.paint
     if (!refresh) {
-      if (news.won) sound.fanfare()
       news.goals.forEach((met, i) => {
         if (met) later(350 + i * 240, () => sound.star(i))
       })
@@ -1282,10 +1289,9 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
   // ─── The menu inside a round ───────────────────────────────────────────────
 
   function openMenu(): void {
-    if (screen !== "play" || !round || arcade.over || menuOpen || round.kind !== "play") return
+    if (screen !== "play" || !round || arcade.over || menuOpen || round.kind !== "play" || round.state.phase === "done") return
     menuOpen = true
     controls.release()
-    sound.hush()
     menuEl.hidden = false
     menuEl.replaceChildren(
       h(
@@ -1319,7 +1325,6 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
   })
 
   function closeMenu(): void {
-    if (menuOpen && round && round.state.phase === "play" && !round.frozen) sound.resumeMusic()
     menuOpen = false
     menuEl.hidden = true
     menuEl.replaceChildren()
@@ -1333,7 +1338,8 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
 
   // On the title, the whole scene is a Play button.
   canvas.addEventListener("pointerdown", (event) => {
-    if (screen !== "home" || arcade.over) return
+    // The second tap of a double tap on Home is not a tap on the title.
+    if (screen !== "home" || arcade.over || (!guard.off && performance.now() - homeAt < 300)) return
     if (event.pointerType === "mouse" && event.button !== 0) return
     play(choice)
   })
@@ -1402,7 +1408,6 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
         hud.showCount(backIn > 0 ? String(Math.max(1, n)) : "")
         if (backIn <= 0) {
           r.frozen = false
-          sound.resumeMusic()
         }
       }
       if (!menuOpen) r.update(dt, read)
@@ -1410,9 +1415,8 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
       controls.showCharge(charge.t, charge.cooling)
       hud.update(r.state, r.child, r.fraction, now)
       coach(r)
-      sound.mood(r.tension(), r.state.cfg.arena, r.lineup.choice.mode)
+      sound.mood(menuOpen ? "offer" : r.tension(), r.state.cfg.arena)
       if (r.time - heldAt > HOLD_EVERY_S) keepRound()
-      sound.tick()
       if (bellAt > 0 && r.time >= bellAt) {
         bellAt = -1
         finish()
@@ -1423,9 +1427,8 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
     if (screen !== "play") {
       life?.(now / 1000)
       const arena = scene()?.state.cfg.arena ?? "green"
-      const mode = round?.lineup.choice.mode ?? choice.mode
       const state = screen === "home" ? "title" : screen === "results" ? (lastNews?.friend ? "friend" : lastNews?.won ? "won" : "lost") : screen === "revive" || screen === "moment" ? "offer" : screen === "end" ? "end" : "shelf"
-      sound.mood(state, arena, mode)
+      sound.mood(state, arena)
     }
     draw()
     govern(now)
@@ -1461,7 +1464,7 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
     if (!arcade.clock.grace || !r || r.kind !== "play" || r.banked) return
     // A menu or an offer left open would spend the grace: they close, and the round goes on to its bell.
     if (menuOpen) closeMenu()
-    if (screen === "revive" && !seam.busy) goOn(false)
+    if (screen === "revive" && !seam.busy) goOn()
     if (screen === "play" && r.secondsLeft > 15) {
       hurry(r.state, 15)
       hud.shout("Last rush!", performance.now(), "gold", 1600)
@@ -1477,7 +1480,7 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
   })
   arcade.on("time-up", () => {
     const r = round
-    if (r && !r.banked && r.kind === "play" && r.state.phase === "done") finish()
+    if (r && r.kind === "play" && r.state.phase === "done") finish()
     if (r && !r.banked) {
       // Cut off part-way: the round is kept for next time, and counts for what the child has now.
       keepRound()
@@ -1489,7 +1492,6 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
     seam.timeUp()
     closeMenu()
     controls.release()
-    sound.hush()
     if (r) r.frozen = true
     showEnd()
     draw()
