@@ -52,9 +52,9 @@ export const SCORE = defineScore({
     bird: "7:3 6~:1 7:4 5~:8",
   },
   sections: {
-    one: { chords: "[0,2,3] | [3,0,2] | [4,1,3] | [3,1,0]" },
-    two: { chords: "[2,4,0] | [1,3,4] | [2,3,0] | [0,2,3]" },
-    three: { chords: "[3,0,1] | [4,2,0] | [1,3,0] | [2,4,1]" },
+    one: { chords: "[0,2,3] | [-2,0,2] | [-1,1,3] | [-2,1,0]" },
+    two: { chords: "[-3,-1,0] | [1,3,4] | [-3,-2,0] | [0,2,3]" },
+    three: { chords: "[-2,0,1] | [-1,0,2] | [1,3,0] | [-3,-1,1]" },
     end: { chords: "[1,3,4] | [0,2,3]" },
   },
   states: {
@@ -73,7 +73,8 @@ export const SCORE = defineScore({
     kempul: { part: "figure", voice: "gong", in: "think tight shelf win", phrase: ".:24 0:32 .:8", vary: 0, steady: true, octave: -1, level: -17, pan: 0.2 },
     kethuk: { part: "figure", voice: "bonang", in: "think tight shelf", phrase: ".:4 -2:2 .:6 -2:2 .:2", vary: 0.1, steady: true, level: -25 },
     slenthem: { part: "line", voice: "slenthem", in: "title think tight shelf win loss", plan: "walk climb walk+1 low | walk still climb-1|low walk'", octave: -1, level: -13 },
-    saron: { part: "line", voice: "saron", in: "think tight shelf win", plan: "walk climb walk+1 low | walk still climb-1|low walk'", level: -20, over: { intensity: 0.45 }, arc: "78.86" },
+    saron: { part: "double", of: "slenthem", voice: "saron", in: "think tight shelf win", octave: 1, level: -19, over: { intensity: 0.45 }, arc: "78.86" },
+    peking: { part: "double", of: "slenthem", voice: "saron", in: "think tight win", octave: 2, twice: true, level: -26, over: { intensity: 0.7 }, pan: 0.2 },
     gender: { part: "figure", voice: "gender", in: "title think problem shelf loss", phrase: ["c0:2 c2:2 c1:2 c3:2 c2:2 c4?:2 c3:2 c1:2", "c3:2 c1:2 c2:2 c0:2 c1?:2 c2:2 c4:2 c2:2", "c1:4 c2:2 c0:2 c3:4 c2:2 c1:2"], vary: 0.5, level: -18, arc: "7685796", pan: -0.15 },
     polos: { part: "figure", voice: "bonang", in: "think tight win", phrase: "c2 . c3 . c2 . c3? . c4 . c3 . c2 . c3 .", vary: 0.4, level: -21, over: { intensity: 0.55 }, pan: 0.3 },
     sangsih: { part: "figure", voice: "bonang", in: "think tight win", phrase: ". c4 . c5 . c4? . c5 . c6 . c4 . c5 . c4?", vary: 0.4, level: -22, over: { intensity: 0.55 }, pan: -0.3 },

@@ -3,9 +3,9 @@
 // score can be written, tested and measured without hearing it.
 
 import { type Rng, stream } from "../rng/index.ts"
-import { centsOf, type Field, nearestTone } from "./harmony.ts"
+import { centsOf, type Field, ladder, nearestTone } from "./harmony.ts"
 import { type Move, type Phrase, type PhraseNote, phrase, plan } from "./notation.ts"
-import { type ChordLayer, type DropLayer, type FigureLayer, type Gate, type GrooveLayer, type Layer, type LineLayer, PHRASE, type ScoreSpec, words } from "./score.ts"
+import { type ChordLayer, type DoubleLayer, type DropLayer, type FigureLayer, type Gate, type GrooveLayer, type Layer, type LineLayer, PHRASE, type ScoreSpec, words } from "./score.ts"
 
 export type Levels = { readonly intensity: number; readonly danger: number; readonly progress: number }
 
@@ -114,8 +114,12 @@ export class Composer {
     return words(layer.in).includes(state)
   }
 
+  /** This bar's notes by layer, for the layers that double another. */
+  private readonly written = new Map<string, Written[]>()
+
   bar(bar: Bar): Written[] {
     const out: Written[] = []
+    this.written.clear()
     for (const [name, layer] of Object.entries<Layer>(this.score.layers)) {
       const m = this.recall(name)
       if (bar.fresh) {
@@ -134,7 +138,8 @@ export class Composer {
       // An arc is loudness and touch, 7 the layer's own level: 9 is 2 dB over it, 1 is 6 under.
       const gain = db(layer.level + (arc - 7))
       let notes = this.write(name, layer, m, bar)
-      if (!(layer.part === "figure" && layer.steady) && layer.part !== "chords") notes = this.never(notes, m)
+      if (!(layer.part === "figure" && layer.steady) && layer.part !== "chords" && layer.part !== "double") notes = this.never(notes, m)
+      this.written.set(name, notes)
       m.drift = m.drift * 0.72 + m.rng.normal() * this.score.feel.human * 0.5
       const heat = 0.12 * (bar.levels.intensity - 0.5)
       for (const n of notes) {
@@ -185,6 +190,8 @@ export class Composer {
         return this.groove(name, layer, m, bar)
       case "drops":
         return this.drops(name, layer, m, bar)
+      case "double":
+        return this.double(name, layer, m, bar)
     }
   }
 
@@ -229,9 +236,9 @@ export class Composer {
         const last = t.end && k === t.n.length - 1
         if (last) cents = nearestTone(f, cents, [rootOf(f)])
         else if (p.of === "scale" && layer.fit !== "free" && strong) {
+          // A sixth or a ninth over the chord is color, and stays; only a note that grates gives way, by a step at most: further would be another tune.
           const tone = nearestTone(f, cents)
-          // A step at most: further would be another tune.
-          if (Math.abs(tone - cents) < 270) cents = tone
+          if (grates(f, cents) && Math.abs(tone - cents) < 270) cents = tone
         }
         const up = (layer.octave ?? 0) * f.scale.period
         const base = { field: f, voice: layer.voice, layer: name, late: 0 }
@@ -252,12 +259,28 @@ export class Composer {
     return out
   }
 
+  private double(name: string, layer: DoubleLayer<string>, m: Memory, bar: Bar): Written[] {
+    const { after = 0, octave = 0 } = layer
+    const mine = (this.written.get(layer.of) ?? []).flatMap((n): Written[] => {
+      const up = octave * n.field.scale.period
+      const { from: _, ...rest } = n
+      const one: Written = { ...rest, at: n.at + after, cents: n.cents === null ? null : n.cents + up, voice: layer.voice, layer: name }
+      if (!layer.twice) return [one]
+      const half = n.len / 2
+      return [{ ...one, len: half }, { ...one, at: one.at + half, len: half, gain: one.gain * 0.75, touch: one.touch * 0.9 }]
+    })
+    const all = [...m.coming, ...mine]
+    m.coming = all.filter((n) => n.at >= bar.steps - 1e-6).map((n) => ({ ...n, at: n.at - bar.steps }))
+    // What comes late is led to the chord it lands on.
+    return all.filter((n) => n.at < bar.steps - 1e-6).map((n) => (after > 0 && n.cents !== null && bar.ahead(n.at) !== n.field ? led(n, bar.ahead(n.at)) : n))
+  }
+
   // ─── A pattern ─────────────────────────────────────────────────────────────
 
   private figure(name: string, layer: FigureLayer<string>, m: Memory, bar: Bar): Written[] {
     const list = typeof layer.phrase === "string" ? [layer.phrase] : layer.phrase
     const out: Written[] = []
-    const vary = m.rng.chance(layer.vary) ? m.rng.int(4) : -1
+    const vary = !layer.steady && m.rng.chance(layer.vary) ? m.rng.int(4) : -1
     let cursor = 0
     let guard = 0
     while (cursor < bar.steps - 1e-6 && guard++ < 64) {
@@ -420,6 +443,14 @@ function next(f: Field, cents: number, up: boolean): number {
   }
   return best
 }
+/** A note written for one harmony, played in another: the same step of the scale as the new one has it, or its nearest tone if that would grate. */
+function led(n: Written, f: Field): Written {
+  const cents = nearestTone(f, n.cents as number, ladder(f, "smooth").map((c) => ({ cents: c, step: 0 })))
+  const { from: _, ...rest } = n
+  return { ...rest, cents, field: f }
+}
+/** Whether a note rubs against the chord: on none of the smooth rungs. */
+const grates = (f: Field, cents: number) => ladder(f, "smooth").every((r) => Math.abs(cents - r - Math.round((cents - r) / f.scale.period) * f.scale.period) > 1)
 const above = (f: Field, cents: number) => next(f, cents, true)
 const below = (f: Field, cents: number) => next(f, cents, false)
 

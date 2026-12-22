@@ -95,7 +95,7 @@ type Common<Voice extends string> = {
 export type LineLayer<V extends string> = Common<V> & {
   readonly part: "line"
   readonly plan: string
-  /** Whether notes on the beat move to the nearest tone of the chord: "beats" if left out. */
+  /** Whether a note on the beat that grates on the chord moves to its nearest tone: "beats" if left out. */
   readonly fit?: "beats" | "free"
 }
 /** A pattern that goes round, whatever the length of the bar: an ostinato, a bass, a gong cycle, one hand of an interlock. */
@@ -140,7 +140,16 @@ export type DropLayer<V extends string> = Common<V> & {
   /** The notes it may be, as a phrase: only its pitches and lengths count. */
   readonly notes: string
 }
-export type Layer<V extends string = string> = LineLayer<V> | FigureLayer<V> | ChordLayer<V> | GrooveLayer<V> | DropLayer<V>
+/** Another layer's notes on another instrument: the same line in a second register, a canon, an echo that is played. Name it after the layer it follows. */
+export type DoubleLayer<V extends string> = Common<V> & {
+  readonly part: "double"
+  readonly of: string
+  /** Steps behind it: a bar is a canon. */
+  readonly after?: number
+  /** Each note struck twice, the first time early: how a small high metallophone leads the others. */
+  readonly twice?: boolean
+}
+export type Layer<V extends string = string> = LineLayer<V> | FigureLayer<V> | ChordLayer<V> | GrooveLayer<V> | DropLayer<V> | DoubleLayer<V>
 
 // ─── What the game asks for ──────────────────────────────────────────────────
 
@@ -251,8 +260,11 @@ export function defineScore<S extends string, C extends string, E extends string
       reading(`state ${name}`, () => void phrase(text))
     }
   }
+  const seen = new Set<string>()
   for (const [name, l] of Object.entries<Layer>(spec.layers)) {
     const where = `layer ${name}`
+    seen.add(name)
+    if (l.part === "double" && (l.of === name || !seen.has(l.of))) bad(where, `it doubles "${l.of}", which must be a layer named before it`)
     for (const w of words(l.in)) has(where, "state", spec.states, w)
     for (const w of words(l.sections ?? "")) has(where, "section", spec.sections, w)
     if (l.arc !== undefined && !/^[.1-9]+$/.test(l.arc)) bad(where, `an arc is digits and dots, not "${l.arc}"`)

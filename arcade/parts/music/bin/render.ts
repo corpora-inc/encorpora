@@ -38,11 +38,13 @@ export async function find(name: string): Promise<{ readonly file: string; reado
   throw new Error(`no score "${name}": there are ${scoreFiles().join(", ")}`)
 }
 
-/** One browser, as many renders as asked, closed at the end. */
-export async function withStudio<T>(use: (render: (job: Job) => Promise<Result>) => Promise<T>): Promise<T> {
-  const { chromium } = createRequire(new URL("../../../check/package.json", import.meta.url))("playwright") as { chromium: { launch(): Promise<Browser> } }
+export type Held = { readonly playedBefore: number; readonly moved: number; readonly written: number }
+
+/** One browser, as many renders as asked, closed at the end. `held` plays a score live and holds it as the kit does on a pause. */
+export async function withStudio<T>(use: (render: (job: Job) => Promise<Result>, held: (file: string) => Promise<Held>) => Promise<T>): Promise<T> {
+  const { chromium } = createRequire(new URL("../../../check/package.json", import.meta.url))("playwright") as { chromium: { launch(options: object): Promise<Browser> } }
   const { server, port } = await serve(0)
-  const browser = await chromium.launch()
+  const browser = await chromium.launch({ args: ["--autoplay-policy=no-user-gesture-required"] })
   try {
     return await use(async (job) => {
       const page = await browser.newPage()
@@ -94,6 +96,38 @@ export async function withStudio<T>(use: (render: (job: Job) => Promise<Result>)
         analysis: withFingerprint(analyze(score, { recording, events: head.events, landings: head.landings, heard: head.heard }), recording),
         make: { ms: head.makeMs, bytes: head.bytes, missed: head.missed, stolen: head.stolen, most: head.most },
       }
+    }, async (file) => {
+      const page = await browser.newPage()
+      page.on("pageerror", (e) => console.error("page:", e.message))
+      await page.goto(`http://127.0.0.1:${port}/parts/music/room/blank.html`)
+      return page.evaluate(async (path: string) => {
+        const at = (p: string) => import(`/${p}`)
+        const [{ Music }, { SCORE }] = await Promise.all([at("parts/music/index.ts"), at(path)])
+        const ctx = new AudioContext()
+        const wait = (ms: number) => new Promise((done) => setTimeout(done, ms))
+        const start = ctx.createBufferSource.bind(ctx)
+        let written = 0
+        ctx.createBufferSource = () => {
+          written++
+          return start()
+        }
+        // The clock is what decides: a browser here may have no page to have been touched.
+        Object.defineProperty(navigator, "userActivation", { value: { hasBeenActive: true } })
+        const music = new Music({ context: () => ctx, enabled: () => true }, SCORE, { seed: 1 })
+        music.start(Object.keys(SCORE.states)[1])
+        for (let i = 0; i < 200 && music.report.sounding < 6; i++) await wait(50)
+        const playedBefore = music.report.sounding
+        await ctx.suspend()
+        const t = ctx.currentTime
+        written = 0
+        for (let i = 0; i < 10; i++) {
+          music.sound(Object.keys(SCORE.sounds)[0], { degree: i })
+          await wait(50)
+        }
+        const moved = ctx.currentTime - t
+        music.stop()
+        return { playedBefore, moved, written }
+      }, file)
     })
   } finally {
     await browser.close()
