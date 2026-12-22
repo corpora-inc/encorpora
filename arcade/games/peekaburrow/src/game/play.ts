@@ -265,6 +265,11 @@ export class PlayView {
     return this.miss !== null
   }
 
+  /** How far below a door's middle its touch area goes: to the end of its ledge, not into what lies under the hill. */
+  get foot(): number {
+    const { ch, dh } = this.layout
+    return dh / 2 + Math.max(2, (ch - dh) * 0.28)
+  }
   hit(x: number, y: number): number | null {
     const g = this.game
     if (!g) return null
@@ -275,7 +280,7 @@ export class PlayView {
       if (g.done[card]) return
       const dx = Math.abs(x - d.x) / (cw / 2)
       const dy = Math.abs(y - d.y) / (ch / 2)
-      if (dx > 1.02 || dy > 1.04) return
+      if (dx > 1.02 || dy > 1.04 || y - d.y > this.foot) return
       const far = dx * dx + dy * dy
       if (far < near) {
         near = far

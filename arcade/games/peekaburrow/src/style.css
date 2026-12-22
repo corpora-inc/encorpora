@@ -711,6 +711,7 @@ button:disabled {
 .screen.end,
 .screen.moment {
   display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   place-items: center;
   padding: calc(var(--top) + 8px) calc(var(--right) + 12px) calc(var(--bottom) + 10px) calc(var(--left) + 12px);
   background: var(--veil);
@@ -1248,6 +1249,37 @@ button:disabled {
 .short .screen.hills {
   gap: 5px;
 }
+/* Six worlds and the way out do not share a small phone's row: the worlds take their own. */
+@media (max-width: 350px) {
+  .screen.hills .world-head {
+    order: -1;
+    box-sizing: border-box;
+    height: 50px;
+    padding-right: 54px;
+  }
+  .screen.hills .topbar {
+    position: static;
+  }
+  .screen.hills .close-x {
+    position: absolute;
+    right: calc(var(--right) + var(--pad));
+    top: calc(var(--top) + 10px);
+  }
+}
+@media (max-width: 700px) {
+  .short .hill-door {
+    column-gap: 5px;
+    padding: 3px 5px 3px 4px;
+  }
+  .short .hill-door canvas.door-card {
+    --s: min(84cqh, 32cqw);
+  }
+  .short .hill-door .hill-name {
+    font-size: clamp(11.5px, 9cqw, 16px);
+    hyphens: auto;
+    overflow-wrap: anywhere;
+  }
+}
 
 /* Friends */
 .friend-stage {
@@ -1529,6 +1561,11 @@ button:disabled {
 .short .screen.village {
   gap: 5px;
 }
+@media (max-width: 640px) {
+  .short .page-foot {
+    display: none;
+  }
+}
 .errands {
   width: 100%;
   max-width: 460px;
@@ -1724,6 +1761,26 @@ button:disabled {
 }
 .short .looks .tabs {
   max-width: 56%;
+}
+@media (max-width: 640px) {
+  .short .look-name {
+    font-size: 12px;
+  }
+  .short .look-foot {
+    gap: 4px;
+    font-size: 11px;
+  }
+  .short .look-foot canvas.icon {
+    --s: 14px;
+  }
+  .short .look-foot .coin {
+    width: 12px;
+    height: 12px;
+  }
+  .short .look-foot .earn,
+  .short .look-foot .price {
+    gap: 2px;
+  }
 }
 .short .looks .close-x {
   margin-left: auto;

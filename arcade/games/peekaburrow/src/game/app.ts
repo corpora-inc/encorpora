@@ -128,7 +128,18 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
       rs.setProperty(`--${name}-w`, `${r.w}px`)
       rs.setProperty(`--${name}-h`, `${r.h}px`)
     }
+    fitLogo()
     view.draw()
+  }
+
+  /** The name fills its room in whatever font the device has: some are a third wider. */
+  const fitLogo = () => {
+    const logo = screenEl.querySelector<HTMLElement>(".logo")
+    const room = logo?.parentElement?.clientWidth ?? 0
+    if (!logo || room === 0) return
+    logo.style.fontSize = ""
+    const over = (logo.offsetWidth * 1.02) / room
+    if (over > 1) logo.style.fontSize = `${Number.parseFloat(getComputedStyle(logo).fontSize) / over}px`
   }
 
   // A slow device draws fewer pixels, then fewer petals.
@@ -1517,7 +1528,7 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
     walk?: () => void
     friend?: (who: string, yard: YardId) => void
     /** Where each card is, and which go together: for a script's own taps. */
-    peek?: () => { mates: readonly number[]; done: readonly number[]; open: readonly number[]; over: string | null; turn: number; at: { x: number; y: number }[]; settled: boolean; reach: { w: number; h: number } } | null
+    peek?: () => { mates: readonly number[]; done: readonly number[]; open: readonly number[]; over: string | null; turn: number; at: { x: number; y: number }[]; settled: boolean; reach: { w: number; h: number; foot: number } } | null
   }
   const holder = globalThis as { peekaburrowTest?: Test }
   const test: Test = holder.peekaburrowTest ?? {}
@@ -1529,7 +1540,7 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
   test.hill = (n, moon = false) => void startHill(n - 1, moon)
   test.walk = () => void startWalk()
   test.friend = (who, yard) => startMatch(who, yard)
-  test.peek = () => (game ? { mates: game.mateOf, done: game.done, open: game.open, over: game.over, turn: game.turn, at: game.at.map((_, c) => view.doorAt(c)), settled: view.settled, reach: { w: view.layout.cw, h: view.layout.ch } } : null)
+  test.peek = () => (game ? { mates: game.mateOf, done: game.done, open: game.open, over: game.over, turn: game.turn, at: game.at.map((_, c) => view.doorAt(c)), settled: view.settled, reach: { w: view.layout.cw, h: view.layout.ch, foot: view.foot } } : null)
   let pilotMind: Mind | null = null
   let pilotGame: Game | null = null
   let pilotClock = 0

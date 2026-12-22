@@ -162,7 +162,8 @@ function measure(arg: { minTarget: number; inset: Insets }): string[] {
   }
   // Marks drawn without text (a lock, a shell row, a cost) must stay inside their control too.
   for (const el of document.querySelectorAll("button canvas, button .cost, button .earn, button .price, button .shells, button .tick, button .tile-sub, button .look-foot")) {
-    if (!shown(el)) continue
+    // A house and Nod are drawn on squares with clear edges, larger than what is drawn; Nod's breathes.
+    if (!shown(el) || el.matches(".house, .nod-art")) continue
     const owner = el.closest("button") as Element
     const rect = el.getBoundingClientRect()
     const o = owner.getBoundingClientRect()
@@ -171,18 +172,18 @@ function measure(arg: { minTarget: number; inset: Insets }): string[] {
     }
   }
   // The doors, which are drawn: each touch area clear of the insets and of every control.
-  type Peek = { at: { x: number; y: number }[]; done: readonly number[]; reach: { w: number; h: number } } | null
+  type Peek = { at: { x: number; y: number }[]; done: readonly number[]; reach: { w: number; h: number; foot: number } } | null
   const peek = modal ? null : ((globalThis as { peekaburrowTest?: { peek?: () => Peek } }).peekaburrowTest?.peek?.() ?? null)
   if (peek && document.querySelector(".hud:not([hidden])")) {
     const rw = peek.reach.w / 2
     const rh = peek.reach.h / 2
     if (rw * 2 < minTarget || rh * 2 < minTarget) problems.push(`small    a door's touch area, ${px(rw * 2)}x${px(rh * 2)}`)
     for (const { x, y } of peek.at) {
-      if (x - rw < inset.left - 1 || y - rh < inset.top - 1 || x + rw > W - inset.right + 1 || y + rh > H - inset.bottom + 8) problems.push(`unsafe   a door at ${px(x)},${px(y)}`)
+      if (x - rw < inset.left - 1 || y - rh < inset.top - 1 || x + rw > W - inset.right + 1 || y + peek.reach.foot > H - inset.bottom + 1) problems.push(`unsafe   a door at ${px(x)},${px(y)}`)
       for (const el of controls) {
         const r = el.getBoundingClientRect()
         const ox = Math.min(r.right, x + rw) - Math.max(r.left, x - rw)
-        const oy = Math.min(r.bottom, y + rh) - Math.max(r.top, y - rh)
+        const oy = Math.min(r.bottom, y + peek.reach.foot) - Math.max(r.top, y - rh)
         if (ox > 3 && oy > 3) problems.push(`overlap  a door at ${px(x)},${px(y)} and "${name(el)}" by ${px(ox)}x${px(oy)}`)
       }
     }
