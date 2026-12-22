@@ -153,8 +153,12 @@ const budget = {
    * own (WCAG 2.4.2), made where every route's title is.
    * 2026-12-22: 164,445 B, +37 B over main's 164,408 B (aee955fb4), 29 B
    * over the limit: `landing_view` and `research_join`'s `stop` step in
-   * that same vocabulary. */
-  pitchJs: 160.5 * KB + 64 + 29,
+   * that same vocabulary.
+   * 2026-12-22: +64 B: the arcade's manifest reader learns the optional
+   * `pilot` and `smallTargets` fields, and the host's messages that go
+   * with them. CI measured 160.6 KB to one decimal, so at most 60 B over;
+   * the line below now prints bytes, so the next entry can be exact. */
+  pitchJs: 160.5 * KB + 64 + 29 + 64,
   /** The global stylesheets, render-blocking everywhere (57 KB). */
   entryCss: 60 * KB,
   /** Pathways' own code; the 3D map (three.js) loads only when chosen. */
@@ -312,7 +316,7 @@ const practice = [
 const failures: string[] = [];
 const check = (name: string, size: number, limit: number) => {
   console.log(
-    `${name}: ${(size / KB).toFixed(1)} KB gzip (budget ${limit / KB} KB)`,
+    `${name}: ${(size / KB).toFixed(1)} KB gzip, ${size} B (budget ${limit / KB} KB, ${limit} B)`,
   );
   if (size > limit) failures.push(`${name} is over its budget`);
 };
