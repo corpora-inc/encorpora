@@ -462,23 +462,18 @@ function book(g: CanvasRenderingContext2D, s: number, full: number): void {
   }
 }
 
-/** A trophy: its own picture on a plinth; not yet won, the same picture as a shadow. */
+/** A trophy: its own picture on a plinth; not yet won, the same picture, faint. */
 export function trophyIcon(index: number, won: boolean, size = 40): HTMLCanvasElement {
   const { c, g } = canvasFor(size)
   if (!g) return c
   const id = TROPHIES[index]?.id
-  g.fillStyle = won ? "#b67b00" : "#8a7aa8"
+  g.fillStyle = won ? "#b67b00" : "#c9c0d8"
   g.beginPath()
   g.roundRect(size * 0.24, size * 0.84, size * 0.52, size * 0.12, size * 0.04)
   g.fill()
   if (id) EMBLEMS[id](g, size)
-  if (!won) {
-    // The shape alone: a hint, and nothing to mistake for won, in grey as well.
-    g.setTransform(1, 0, 0, 1, 0, 0)
-    g.globalCompositeOperation = "source-in"
-    g.fillStyle = "rgba(90,70,120,0.4)"
-    g.fillRect(0, 0, c.width, c.height)
-  }
+  // Not yet won: the same picture, pale and without its colours (style.css).
+  if (!won) c.classList.add("unwon")
   return c
 }
 

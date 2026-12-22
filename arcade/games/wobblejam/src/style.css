@@ -810,6 +810,13 @@ button:disabled {
   background: var(--panel);
   box-shadow: 0 3px 0 rgba(42, 24, 64, 0.22);
 }
+canvas.unwon {
+  filter: grayscale(1);
+  opacity: 0.38;
+}
+.trophy.won {
+  background: #fff3c4;
+}
 .book-caption {
   display: flex;
   flex-direction: column;
@@ -1856,6 +1863,9 @@ button:disabled {
 .key:nth-child(n + 3) {
   animation-delay: 0.4s;
 }
+.teach-drag.keys {
+  bottom: calc(var(--bottom) + 8%);
+}
 .teach-press.keys {
   right: calc(var(--right) + 130px);
 }
@@ -1899,5 +1909,16 @@ button:disabled {
 @media (max-width: 480px) {
   .hud-toast {
     top: calc(var(--top) + 90px);
+  }
+}
+@media (max-width: 360px) {
+  .play {
+    padding: 10px 26px;
+    font-size: 24px;
+    gap: 10px;
+  }
+  .pick-caption {
+    flex-wrap: wrap;
+    row-gap: 0;
   }
 }

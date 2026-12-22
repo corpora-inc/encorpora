@@ -40,6 +40,9 @@ const SHELF_TABS: readonly (readonly [Shelf, string])[] = [
   ["topper", "Tops"],
 ]
 
+/** One of each shelf, in a line of news. */
+const WEAR: Record<Shelf, string> = { coat: "coat", tray: "tray", topper: "top" }
+
 const MODE_LINES: Record<string, string> = {
   scramble: "Tallest tower wins",
   buddies: "Two buddies on your team",
@@ -1071,7 +1074,7 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
       if (g) paintItem(g, shelf, id, lookOf("you"), 13, 13, 10)
       return c
     }
-    if (gift) out.push({ icon: itemPicture(gift.shelf, gift.id), text: `${gift.name}: yours!` })
+    if (gift) out.push({ icon: itemPicture(gift.shelf, gift.id), text: `New ${WEAR[gift.shelf]}: ${gift.name}` })
     else if (lastAnswer?.stars) out.push({ icon: mark("star-mark"), text: `+${lastAnswer.stars}` })
     if (news.pennant > 0) {
       const { c, g } = canvasFor(26)
@@ -1085,7 +1088,7 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
       else if (o.kind === "perk") out.push({ icon: perkIcon(o.id as Perk, 26), text: `New power: ${PERK_NAMES[o.id as Perk]}` })
       else if (o.kind === "item") {
         const [shelf, id] = o.id.split(":") as [Shelf, string]
-        out.push({ icon: itemPicture(shelf, id), text: `${findItem(shelf, id)?.name ?? ""}: yours!` })
+        out.push({ icon: itemPicture(shelf, id), text: `New ${WEAR[shelf]}: ${findItem(shelf, id)?.name ?? ""}` })
       } else {
         const [what, id = ""] = [o.id.slice(0, o.id.indexOf("-")), o.id.slice(o.id.indexOf("-") + 1)]
         if (what === "trick") out.push({ icon: rivalFace(id as CastId, 26), text: `${nameOf(id)} learned a trick!` })
