@@ -63,7 +63,7 @@ setting up clears that come one after another, not just taking each one.
   is; its card counts the days' pools won, and nothing is lost by missing one.
 - **The cove**: one sea from the sunny top to the moonlit bottom, a quarter of
   it to each hand-drawn world. The 24 friends swim there as they are freed.
-  Each has its own call and a page: its name, its world, how often it was
+  Each has a page: its name, its world, how often it was
   freed, one true thing about it, and its shimmering form once found. A friend
   not found yet is a pale shape. Twenty **treasures** (a sand castle, a ship's
   wheel, a little lighthouse) wash in by friends freed, all told
@@ -196,19 +196,24 @@ How many new things so far, and the last few of them:
   pool in play (drag, snap, ghost, the clear preview, the burst cascade, the
   title's pool that plays itself, the stress load), `layout.ts`, `hud.ts`,
   `sprites.ts` (fused tiles drawn in code), `creatures-art.ts`, `scenery.ts`,
-  `fx.ts` (pooled particles), `sound.ts` (the action sounds, synthesised; notes climb
-  with the swell), `score.ts` (what play tells the music), and `seam.ts` (tested against a fake `Arcade` in `seam.test.ts`).
+  `fx.ts` (pooled particles), `sound.ts` and `score.ts` (what play tells the music,
+  and the sounds the score has no name for; `../music.ts` fits it), and `seam.ts` (tested against a fake `Arcade` in `seam.test.ts`).
 
 ## Sound and the score
 
-`sound.ts` plays the actions. A piece's tock is never quite the last one; a
-clear's run climbs with the swell and turns at the top; each friend has a call
-of its own; the tide comes in on a conch. There is no music here yet: a score
-attaches at one place, `sound.score` (`score.ts`), and is told the state of
-play when it changes (title, menu, calm, swell, tide, win, stuck, problem, end,
-with the place, the swell and how full the pool is) and every action as it
-happens, with its weight. A score that answers `true` to an action plays it in
-the game's place.
+The music is Low Water (`../../parts/music/scores/tidepool.ts`): just
+intonation, a slow three, glass tines, a harp and the sea. Play tells it, in one
+place (`score.ts`), its state when that changes (title, menu, calm, swell, tide,
+win, stuck, problem, end, with the place, the swell, how full the pool is and
+how far through) and every action as it happens. `src/music.ts` puts that in the
+score's names: a tight pool lifts the key and quickens, a problem hushes it
+before it opens, and a win takes it home.
+
+The hand plays in the same key: a piece lands on a marimba by its column, a
+clear's run climbs with the swell and turns at the top, each friend answers on
+its own step. `sound.ts` plays what the score has no name for: the tide's conch,
+on the key's fifth and tonic, a crust's crack, a cut of kelp, the puffer's puff
+and the wash of a new hand. None of those is quite the same twice.
 
 ## Feel
 

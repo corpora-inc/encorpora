@@ -192,6 +192,10 @@ button:disabled {
 .screen > * {
   pointer-events: auto;
 }
+/* A card just up takes no touch for a moment: the finger was for the pool. */
+#app.arriving .screen * {
+  pointer-events: none;
+}
 .screen.map,
 .screen.cove,
 .screen.wardrobe {
@@ -1514,6 +1518,31 @@ button:disabled {
 .hud.tiny.tall .swell-num {
   font-size: 13px;
   min-width: 0;
+}
+/* The same beside the pool, on a very short screen: lower chips, closer together. */
+.hud.tiny.wide {
+  gap: 4px;
+  row-gap: 4px;
+}
+.hud.tiny.wide .goals {
+  gap: 3px;
+}
+.hud.tiny.wide .chip,
+.hud.tiny.wide .swell,
+.hud.tiny.wide .pearls {
+  height: 26px;
+  font-size: 13px;
+}
+.hud.tiny.wide .chip-icon {
+  --s: 18px;
+}
+.hud.tiny.wide .clock {
+  height: 24px;
+  padding: 0 7px;
+  font-size: 13px;
+}
+.hud.tiny.wide .clock canvas {
+  display: none;
 }
 /* A tall phone: a larger bar. */
 .hud.roomy .hud-row {

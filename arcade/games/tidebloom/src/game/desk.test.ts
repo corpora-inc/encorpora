@@ -313,3 +313,36 @@ test("a look earned by a pool is told on its card, once", async () => {
   }
   assert.deepEqual(told, [[], ["sparkle"], ["fish"]], "six shells, then four friends")
 })
+
+test("a treasure undone is not told; one from a run started over is told with the next", async () => {
+  const { desk, seam } = await table()
+  seam.save.cove[1] = 9
+  desk.startEndless()
+  const row = () => {
+    const b = new Board(8, 8)
+    for (let x = 0; x < 6; x++) b.setTile(x, 3, 1, 1)
+    b.setUnder(2, 3, SLEEPER, 0)
+    const g = new Game({ mode: "endless", board: b, goals: [], budget: null, pool: POOLS.easy, seed: 3 })
+    g.tray = [1, 1, 1]
+    return g
+  }
+  desk.game = row()
+  desk.settle(desk.game.play(0, 6, 3))
+  assert.equal(desk.undo(), true)
+  assert.deepEqual(desk.finish()?.treasures, [])
+  desk.startEndless()
+  desk.game = row()
+  desk.settle(desk.game.play(0, 6, 3))
+  desk.restart()
+  assert.deepEqual(desk.finish()?.treasures.map((t) => t.key), ["castle"])
+})
+
+test("a best run put away and come back to is still a new best", async () => {
+  const { desk, seam } = await table()
+  desk.startEndless()
+  for (let i = 0; i < 12; i++) move(desk)
+  desk.leave()
+  const back = await again(seam)
+  back.desk.startEndless()
+  assert.equal(back.desk.finish()?.best, true)
+})

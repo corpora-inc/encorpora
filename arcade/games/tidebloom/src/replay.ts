@@ -8,13 +8,14 @@ import { type LevelRef, levelSetup } from "./core/levels.ts"
 import { carefulMove } from "./core/players.ts"
 import { Rng } from "./core/rng.ts"
 
-/** Deals tried before the pool's own is used again. */
-const TRIES = 24
+/** Pieces placed looking for a deal, all told, before the pool's own is used again: it happens inside a tap. */
+const PIECES = 90
 
 export function replaySetup(level: LevelRef, seed: number): Setup {
   if (level.data.teach || level.data.fixed || level.budget === null) return levelSetup(level)
   const rng = new Rng(seed)
-  for (let t = 0; t < TRIES; t++) {
+  let left = PIECES
+  while (left > 0) {
     const deal = 1 + rng.int(0x7ffffffe)
     const setup = () => ({ ...levelSetup(level), seed: deal, script: [] })
     const g = new Game(setup())
@@ -22,6 +23,7 @@ export function replaySetup(level: LevelRef, seed: number): Setup {
       const m = carefulMove(g)
       if (!m) break
       g.playAhead(m[0], m[1], m[2])
+      left -= 1
     }
     if (g.over === "won" && g.tides === 0) return setup()
   }

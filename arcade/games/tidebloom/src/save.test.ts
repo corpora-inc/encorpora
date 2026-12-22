@@ -6,7 +6,7 @@ import { test } from "node:test"
 import { GLOW, SPECIES } from "./core/creatures.ts"
 import { Game } from "./core/game.ts"
 import { LEVELS, type LevelRef, levelSetup } from "./core/levels.ts"
-import { addFriend, dayBefore, emptySave, endlessOpen, friendsFound, GOAL_WAITS, glowsFound, levelOpen, meetGoal, mergeSaves, nextLevelIndex, readSave, recordDaily, recordWin, START_PEARLS, today, totalShells, turnGoals } from "./save.ts"
+import { addFriend, copySave, dayBefore, emptySave, endlessOpen, friendsFound, GOAL_WAITS, glowsFound, levelOpen, meetGoal, mergeSaves, nextLevelIndex, readSave, recordDaily, recordWin, START_PEARLS, today, totalShells, turnGoals } from "./save.ts"
 
 test("anything unreadable reads as a fresh save, never a throw", () => {
   for (const junk of [null, undefined, 3, "x", [], [1, 2], { lv: 5 }, { lv: { 0: "x" } }, { cove: "no" }, { resume: { mode: "warp" } }]) {
@@ -176,4 +176,20 @@ test("a shimmering friend counts as its friend and as a shimmer; goals turn when
   const merged = mergeSaves(emptySave(), save)
   assert.equal(merged.glow[2], 1)
   assert.equal(merged.goals.done, 1)
+})
+
+test("two saves meet: every level part way on either waits, and one finished here stays finished", () => {
+  const at = (level: number) => ({ mode: "level" as const, level, game: { n: level } as never })
+  const levels = (s: ReturnType<typeof emptySave>) => [s.pools.level, ...s.aside].flatMap((r) => (r?.mode === "level" ? [r.level] : [])).sort()
+  const base = emptySave()
+  base.pools.level = at(3)
+  base.aside = [at(4)]
+  const theirs = copySave(base)
+  theirs.pools.level = at(5)
+  theirs.aside = [at(3), at(4)]
+  const mine = copySave(base)
+  mine.pools.level = at(6)
+  mine.aside = [at(4)]
+  assert.deepEqual(levels(mergeSaves(mine, theirs, base)), [4, 5, 6], "3 was finished here")
+  assert.deepEqual(levels(mergeSaves(emptySave(), theirs, emptySave())), [3, 4, 5])
 })

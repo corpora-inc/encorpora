@@ -443,8 +443,15 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
 
   // ─── Screens ───────────────────────────────────────────────────────────────
 
+  /** A card that comes up by itself lets a finger already on its way land on nothing. */
+  const SETTLE_MS = 250
   const setScreen = (next: Screen, ...children: (HTMLElement | null)[]) => {
+    const arrives = screen === "play" && next === "result"
     screen = next
+    if (arrives) {
+      root.classList.add("arriving")
+      setTimeout(() => root.classList.remove("arriving"), SETTLE_MS)
+    }
     screenEl.hidden = false
     screenEl.className = `screen ${next}`
     screenEl.replaceChildren(...children.filter((c): c is HTMLElement => c !== null))
