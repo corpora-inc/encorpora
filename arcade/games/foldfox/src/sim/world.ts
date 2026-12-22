@@ -38,6 +38,8 @@ export type WorldEvent =
   | { readonly type: "cleared"; readonly kind: "hedge" | "arch" }
   | { readonly type: "biome"; readonly index: number }
   | { readonly type: "taught"; readonly move: Move }
+  /** A move that does nothing now: a lesson or a fold asks for another. */
+  | { readonly type: "wobble" }
 
 /** What a run counts, for missions and the results card. */
 export type RunCounts = {
@@ -122,6 +124,8 @@ export class World {
   /** The right move, pressed before its spot in a teaching moment: done at the spot. */
   private held: { action: Action; obstacle: Obstacle; move: Move } | null = null
   private readonly answered = new Set<number>()
+  /** A lesson's move carries the runner to here before another is taken. */
+  private carried = 0
 
   constructor(options: WorldOptions) {
     this.start = options.from ?? 0
@@ -188,6 +192,11 @@ export class World {
       // In the air on a plane only lanes change.
       if (action !== "left" && action !== "right") return true
     }
+    // A lesson cannot be failed: any other move while it asks, or before what was asked is behind, is a wobble.
+    if ((t && !this.answers(action)) || (!t && (this.held !== null || r.z < this.carried))) {
+      this.events.push({ type: "wobble" })
+      return true
+    }
     const lane = r.lane
     const grounded = r.grounded
     const ok = act(r, action, this.speed)
@@ -232,6 +241,7 @@ export class World {
         this.events.push({ type: h.move === "jump" ? "jump" : "slide" })
         this.learned.add(h.move)
         this.justTaught = h.move
+        this.carried = h.obstacle.z + h.obstacle.len + HALF_D
       }
     }
 
@@ -454,17 +464,24 @@ export class World {
     return r.lane === 0 ? 1 : -1
   }
 
+  /** Whether a move is the one the lesson shows. */
+  private answers(action: Action): boolean {
+    const t = this.teaching
+    if (!t) return false
+    if (t.move === "lane") return action === (t.dir < 0 ? "left" : "right")
+    return action === t.move
+  }
+
   private answerTeaching(action: Action): void {
     const t = this.teaching
-    if (!t) return
-    const right = (t.move === "jump" && action === "jump") || (t.move === "slide" && action === "slide") || (t.move === "lane" && ((action === "left" && t.dir === -1) || (action === "right" && t.dir === 1)))
-    if (!right) return
+    if (!t || !this.answers(action)) return
     this.answered.add(t.obstacle.id)
     this.teaching = null
     // A lane change is learned once it reaches a free lane.
     if (t.move === "lane" && this.wallIn(this.runner.lane, t.obstacle)) return
     this.learned.add(t.move)
     this.justTaught = t.move
+    this.carried = t.obstacle.z + t.obstacle.len + HALF_D
   }
 
   hasLearned(move: Move): boolean {

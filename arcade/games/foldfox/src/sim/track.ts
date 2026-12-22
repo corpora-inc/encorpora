@@ -284,6 +284,8 @@ function teachOf(piece: Piece, kind: Obstacle["kind"]): Move | null {
   if (piece.teach === "slide" && kind === "arch") return "slide"
   if (piece.teach === "lane" && kind === "wall") return "lane"
   if (piece.teach === "ramp" && kind === "block") return "ramp"
+  // Beside the first ramp stand walls: a child in their lanes is shown the way to it.
+  if (piece.teach === "ramp" && kind === "wall") return "lane"
   return null
 }
 
