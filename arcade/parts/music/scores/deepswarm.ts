@@ -121,9 +121,9 @@ export const SCORE = defineScore({
     reed: { part: "line", voice: "reed", in: "calm rising cleared", plan: "... drift+2 .. reply|call+4 .... ~call+7 . reply' ...", level: -18, over: { intensity: 0.4 }, arc: "78.97", pan: 0.12 },
     canon: { part: "double", of: "tune", voice: "pipe", in: "calm rising", after: 7, level: -20, over: { intensity: 0.6 }, pan: 0.3 },
     toms: { part: "figure", voice: "tom", in: "calm rising guardian danger", phrase: [".:2 1? 1 .:1 1 1?", ".:3 1 .:1 1 1", ".:2 1 .:2 1! 1?"], vary: 0.4, level: -17, over: { intensity: 0.35 }, pan: -0.15 },
-    sand: { part: "figure", voice: "sand", in: "calm rising danger guardian", phrase: "1? 1 1? 1 1? 1 1", vary: 0.3, level: -25, over: { intensity: 0.25 }, push: -3, pan: 0.2 },
+    sand: { part: "figure", voice: "sand", in: "calm rising danger guardian", phrase: "1 . 1? 1 . 1? 1", vary: 0.3, level: -25, over: { intensity: 0.25 }, push: -3, pan: 0.2 },
     // A full sea: the same time, cut twice as fine.
-    fine: { part: "figure", voice: "sand", in: "rising guardian", phrase: ".:1/2 1:1/2 .:1 .:1/2 1:1/2 .:1/2 1?:1/2 .:1 .:1/2 1:1/2 1?:1/2 1:1/2", vary: 0.2, level: -26, over: { intensity: 0.7 }, pan: -0.22 },
+    fine: { part: "figure", voice: "sand", in: "rising guardian", phrase: ".:1/2 1:1/2 .:1 .:1/2 1:1/2 .:1/2 1?:1/2 .:1 .:1/2 1:1/2 .:1/2 1:1/2", vary: 0.2, level: -26, over: { intensity: 0.7 }, pan: -0.22 },
     clank: { part: "figure", voice: "clank", in: "rising guardian", phrase: ".:4 1:7 .:3 1:5 .:2", vary: 0.1, steady: true, level: -23, over: { intensity: 0.55 }, pan: 0.32 },
     // The guardian: something large breathes in the dark, and the sea is lower by 9/7.
     maw: { part: "line", voice: "maw", in: "guardian", plan: "low . low+2|~low+4 ..", octave: -1, level: -15 },

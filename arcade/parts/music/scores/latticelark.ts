@@ -51,7 +51,7 @@ export const BIRDS: Readonly<Record<string, readonly number[]>> = {
   sunbird: [0, 1, 2, 4, 5],
 }
 /** A step of a puzzle's tune (five to the octave) as a degree of the scale (seven to it). */
-export const rung = (bird: string, step: number): number => ((BIRDS[bird] ?? BIRDS["lark"]) as readonly number[])[((step % 5) + 5) % 5]! + 7 * Math.floor(step / 5)
+export const rung = (bird: string, step: number): number => (((BIRDS[bird] ?? BIRDS["lark"]) as readonly number[])[((step % 5) + 5) % 5] as number) + 7 * Math.floor(step / 5)
 
 /** One note of the night has gone: the second step is 9/8. The ear knows it as Nat Bhairav. */
 const halfLight = ratios("Bhairav with a natural second", [[1, 1], [9, 8], [5, 4], [4, 3], [3, 2], [8, 5], [15, 8]])

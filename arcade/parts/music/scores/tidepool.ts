@@ -12,7 +12,8 @@
 //   freed        sound("freed")                back, hint     sound("back"), sound("hint")
 //   click        sound("tap")                  two lines or more, a swell   cue("clear")
 //   win          cue("win")                    over           cue("over")
-//   good, gift   cue("gift")
+//   good, gift   cue("gift")                  tide           cue("tide")
+//   crack, kelp, puff, deal                      the sounds of the same names
 //   set({ intensity: tiles in the pool / 40, progress: goals met / goals })
 //   to("rising") while the tray hardly fits, back to("play") when it does;
 //   to("problem") before a problem is asked; to("cove") in the cove and the shop
@@ -49,6 +50,8 @@ export const SCORE = defineScore({
     whale: air({ partials: [1, 0.3, 0.12, 0.05], wide: 9, breath: 0.05, breathAt: [900, 1], body: [[330, 4, 1]], spread: 0.4, attack: 0.7, release: 1.8, glide: 1.6, vibrato: { rate: 3.1, cents: 14, after: 1.2 }, room: 0.9, echo: 0.5 }),
     drop: drip({ t60: 0.22, rise: 9, splash: 0.03, room: 0.6, echo: 0.6 }),
     tock: struck({ rings: [[1, 1, 0.13], [2.7, 0.4, 0.06], [5.1, 0.2, 0.03]], around: 230, fixed: 230, beater: [1300, 4, 0.35], room: 0.15 }),
+    shell: struck({ rings: [[1, 1, 0.05], [1.62, 0.7, 0.04], [2.9, 0.4, 0.02]], around: 1480, fixed: 1480, beater: [3600, 5, 0.7], room: 0.2 }),
+    snip: air({ partials: [], wide: 0, breath: 1, breathAt: [2300, 0.9], body: [], spread: 0.7, attack: 0.03, release: 0.16, room: 0.2 }),
   },
 
   motifs: {
@@ -98,6 +101,8 @@ export const SCORE = defineScore({
     win: { on: "beat", chord: "0^9", parts: [{ voice: "tine", phrase: "c0:1 c1:1 c2:1 c3:1 c4:1 c5:1 c6:1 c7!:8", level: -10, octave: 1 }, { voice: "harp", phrase: "c0+c2:4 c1+c3:4 c2+c4+c5:8", level: -13 }], duck: { by: 5, seconds: 1.6 }, next: "win" },
     over: { on: "beat", parts: [{ voice: "tine", phrase: "c3:2 c2:2 c1:2 c0:6", level: -13, octave: 1 }], duck: { by: 4, seconds: 1 }, next: "ebb" },
     gift: { on: "now", chord: "0^9", parts: [{ voice: "tine", phrase: "c2:1 c4:1 c5:1 c7:6", level: -12, octave: 1 }, { voice: "drop", phrase: ".:1 c5:1 c6:1 c8:2", level: -16, octave: 1 }], duck: { by: 4, seconds: 0.9 } },
+    // The tide comes in: a conch far off, its fifth, and the water behind it.
+    tide: { on: "now", parts: [{ voice: "whale", phrase: "c0:8 c2~:10", level: -15 }, { voice: "sea", phrase: ".:2 0:14", level: -20 }], duck: { by: 3, seconds: 2 } },
   },
   sounds: {
     lift: { phrase: "0", voice: "harp", on: "smooth", octave: 1, level: -17 },
@@ -108,5 +113,10 @@ export const SCORE = defineScore({
     freed: { phrase: "0:1 2:3", voice: "tine", on: "chord", octave: 2, level: -17, body: { voice: "drop", level: -17 } },
     hint: { phrase: "2:2 4:3", voice: "tine", on: "chord", octave: 1, level: -18 },
     tap: { phrase: "0", voice: "drop", on: "smooth", octave: 2, level: -14 },
+    // A shell giving way, kelp cut, a puffer letting go, a new hand washing in.
+    crack: { phrase: "0", voice: "shell", on: "drum", level: -17, body: { voice: "tock", level: -22 } },
+    kelp: { phrase: "0:1", voice: "snip", on: "drum", level: -24 },
+    puff: { phrase: "0:2", voice: "marimba", on: "chord", level: -17, body: { voice: "foam", level: -24 } },
+    deal: { phrase: "0:3", voice: "foam", on: "drum", level: -30 },
   },
 })

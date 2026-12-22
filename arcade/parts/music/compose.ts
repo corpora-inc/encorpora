@@ -135,8 +135,8 @@ export class Composer {
         m.wait = 0
         continue
       }
-      // An arc is loudness and touch, 7 the layer's own level: 9 is 2 dB over it, 1 is 6 under.
-      const gain = db(layer.level + (arc - 7))
+      // An arc is loudness and touch, 7 the layer's own level: 9 is 2 dB over it, 1 is 6 under. The whole band leans with the play as well: 2 dB down when little goes on, 1.5 up at the full.
+      const gain = db(layer.level + (arc - 7) + 3.5 * (bar.levels.intensity - 0.57))
       let notes = this.write(name, layer, m, bar)
       if (!(layer.part === "figure" && layer.steady) && layer.part !== "chords" && layer.part !== "double") notes = this.never(notes, m)
       this.written.set(name, notes)

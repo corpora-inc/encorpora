@@ -140,6 +140,8 @@ music.cue("win")                           // the flourish, and the state after 
 how far through. Take them from the play itself (how full the board is, how
 fast, how near), smooth, 0 to 1. Bring layers in with `over`, a few at a time,
 between 0.2 and 0.7, so that every change of play is heard and none is noticed.
+The whole band also leans with `intensity` by itself, 3.5 dB from none to full, so
+set it from something that really moves.
 
 **A change should be felt before it is understood.** One thing at a time: the
 bass moves first, then the drum, then the key.
