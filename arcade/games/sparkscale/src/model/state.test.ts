@@ -288,3 +288,27 @@ test("the advisor names a purchase that pays, and every goal can be met", () => 
   assert.ok(advise(s).length >= 5)
   for (const g of s.goals) assert.equal(typeof goalDone(s, g), "boolean")
 })
+
+test("goals come in many kinds, each said in a few words, and each can be met where it is given", () => {
+  const kinds = new Set<string>()
+  for (let m = 0; m <= 20; m++) {
+    for (let seed = 1; seed <= 12; seed++) {
+      const s = newState(seed * 77)
+      s.mountain = m
+      s.life.goals = seed * 3
+      s.run.lv = [38, 24, 9, 4, 0]
+      s.run.ot = [9, 8, 7, 6, 0]
+      s.run.gl = [2, 0, 0]
+      s.run.wl = s.run.wl.map((_, w) => (w + 2 <= m && seed % 2 ? 4 : 0))
+      s.wish = seed % 3 === 0
+      startSession(s)
+      assert.equal(s.goals.length, 3)
+      for (const g of s.goals) {
+        kinds.add(g.kind)
+        assert.ok(goalText(g).length <= 26, goalText(g))
+        assert.equal(goalDone(s, g), false, `${g.kind} is met before it is begun`)
+      }
+    }
+  }
+  assert.ok(kinds.size >= 14, [...kinds].join(", "))
+})

@@ -7,6 +7,7 @@
 import { SPECIES } from "./dragons.ts"
 import { CHARMS, GEYSERS, leastScales, STATIONS } from "./economy.ts"
 import { SCRUBS, SLEEPER_AT, SLEEPER_PARTS } from "./places.ts"
+import { emptyCounts } from "./goals.ts"
 import { found, WINGS } from "./wings.ts"
 import { MOST_PEARLS, newRun, newState, type Run, type State } from "./state.ts"
 
@@ -145,7 +146,7 @@ export function writeSave(save: SaveData, now: number): SaveData {
   const s = copy.state
   // What a session makes fresh is not kept.
   s.goals = []
-  s.counts = { taps: 0, otters: 0, levels: 0, opened: 0, bursts: 0, greeted: 0, nested: 0, earned: 0, dragons: 0, sets: 1 }
+  s.counts = emptyCounts()
   s.run.rush = 0
   s.run.hurry = 0
   for (const [k, v] of Object.entries(s.book)) s.book[k] = v < 1000 ? Math.round(v * 100) / 100 : Math.round(v)

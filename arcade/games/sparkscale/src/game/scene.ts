@@ -161,6 +161,8 @@ export class Scene {
   private geyserBump: number[] = [0, 0, 0]
   private bursting: number[] = [0, 0, 0]
   private pipCheer = 0
+  /** How Pip is glad this time: a hop, a spin, a wiggle, a leap. */
+  private pipWay = 0
   private visitorPop = 0
   private drift: { x: number; y: number; v: number; s: number; p: number }[] = []
   private flock: { x: number; y: number; v: number; s: number; sp: Species }[] = []
@@ -464,8 +466,13 @@ export class Scene {
 
   cheerPip(): void {
     this.pipCheer = 1.2
+    this.pipWay = (this.pipWay + 1 + Math.floor(Math.random() * 3)) % 4
     const p = this.pipPos()
-    this.particles.burst("heart", p.x, p.y - this.dragonSize * 0.8, 5, this.dragonSize * 1.5, this.dragonSize * 0.35, "#ff7aa0")
+    const s = this.dragonSize
+    if (this.pipWay === 0) this.particles.burst("heart", p.x, p.y - s * 0.8, 5, s * 1.5, s * 0.35, "#ff7aa0")
+    else if (this.pipWay === 1) this.particles.burst("sparkle", p.x, p.y - s * 0.8, 9, s * 1.8, s * 0.35, "#fff3a0")
+    else if (this.pipWay === 2) this.particles.burst("bubble", p.x, p.y - s * 0.8, 8, s * 1.4, s * 0.3)
+    else this.particles.burst("confetti", p.x, p.y - s * 0.8, 12, s * 2, s * 0.14, "#ffd23a", 1.2)
   }
 
   greeted(): void {
@@ -1337,9 +1344,12 @@ export class Scene {
     const look = PIPS[input.pip] ?? (PIPS["teal"] as (typeof PIPS)[string])
     const p = this.pipPos()
     const s = this.dragonSize * 0.75
-    const hop = this.pipCheer > 0 ? Math.abs(Math.sin(this.time * 9)) * s * 0.3 : 0
+    const glad = this.pipCheer > 0
+    const hop = !glad ? 0 : this.pipWay === 3 ? Math.sin((this.pipCheer / 1.2) * Math.PI) * s * 0.9 : this.pipWay === 1 ? 0 : Math.abs(Math.sin(this.time * 9)) * s * 0.3
+    const face = glad && this.pipWay === 1 ? Math.sin(this.time * 14) : Math.sin(this.time * 0.25)
+    const squash = glad && this.pipWay === 2 ? 1 + Math.sin(this.time * 18) * 0.12 : 1
     const wave = Math.sin(this.time * 0.6) > 0.9
-    drawDragon(g, p.x, p.y + s * 0.05 - hop, s, { body: look.body, belly: look.belly, wing: look.wing, horn: "#fff6e0", feature: input.pip === "galaxy" ? "stars" : input.pip === "gold" ? "gem" : "fin" }, { f: Math.sin(this.time * 0.25) > 0 ? 1 : -1, t: this.time, mood: this.pipCheer > 0 || wave ? "happy" : "calm", soot: 0, flap: this.pipCheer > 0 ? 1 : 0, shine: 0, squash: 1 })
+    drawDragon(g, p.x, p.y + s * 0.05 - hop, s, { body: look.body, belly: look.belly, wing: look.wing, horn: "#fff6e0", feature: input.pip === "galaxy" ? "stars" : input.pip === "gold" ? "gem" : "fin" }, { f: face > 0 ? 1 : -1, t: this.time, mood: this.pipCheer > 0 || wave ? "happy" : "calm", soot: 0, flap: this.pipCheer > 0 ? 1 : 0, shine: 0, squash })
   }
 
   private drawStation(g: CanvasRenderingContext2D, i: number, input: SceneInput, pal: Palette, open: boolean): void {

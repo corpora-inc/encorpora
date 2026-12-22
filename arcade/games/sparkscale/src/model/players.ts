@@ -186,6 +186,7 @@ export function simulate(kind: Kind, options: SimOptions = {}): PlayerReport {
       if (s.wish && (kind !== "careless" || i % 20 === 0)) makeWish(s)
       if (loosePart(s) >= 0 && i % (kind === "careless" ? 12 : 4) === 0) scrubSleeper(s)
       if (s.visitor && i % (kind === "careless" ? 80 : kind === "middle" ? 24 : 6) === 0) greet(s)
+      if (i === 30) s.counts.pips += 1
       // Buying.
       since += step
       const sale = purchases(s)

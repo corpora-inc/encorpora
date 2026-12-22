@@ -819,6 +819,7 @@ export const FIREWORK_SECONDS = 6
 export function catchFirework(s: State): number {
   if (s.festival <= 0 || s.fireworks <= 0) return 0
   s.fireworks -= 1
+  s.counts.fireworks += 1
   const pearls = Math.max(10, rates(s).average * FIREWORK_SECONDS)
   earn(s, pearls)
   return pearls
@@ -838,6 +839,7 @@ export const WISH_BOOST = 1.2
 export function makeWish(s: State): Wish | null {
   if (!s.wish) return null
   s.wish = false
+  s.counts.wishes += 1
   const well = WINGS.findIndex((w) => w.kind === "well")
   s.wishIn = wishEvery(s.run.wl[well] ?? 1)
   let pick: Species | null = null
@@ -878,6 +880,7 @@ export function scrubSleeper(s: State): { part: number; clean: boolean; woke: bo
   const part = loosePart(s)
   if (part < 0) return null
   s.scrub += 1
+  s.counts.scrubs += 1
   if (s.scrub < SCRUBS) return { part, clean: false, woke: false, pearls: 0 }
   s.scrub = 0
   s.great += 1

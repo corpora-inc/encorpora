@@ -900,6 +900,7 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
         if (seam.crateOffered) openSheet("crate")
         return
       case "pip":
+        s.counts.pips += 1
         scene.cheerPip()
         sound.act("press", 0.3)
         return

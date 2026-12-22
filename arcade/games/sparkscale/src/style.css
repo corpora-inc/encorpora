@@ -2068,3 +2068,9 @@ button:disabled {
     width: 26px;
   }
 }
+
+/* A friend already in another nest: its number sits clear of the name. */
+.friend-at {
+  top: auto;
+  bottom: 6px;
+}
