@@ -237,6 +237,19 @@ html:has(body > #film), body:has(> #film) { margin: 0; width: 1920px; height: 10
 .film-card-slot { fill: none; stroke: var(--color-figure-axis); stroke-width: 2.5; stroke-dasharray: 12 10; }
 .film-card-cross { position: absolute; overflow: visible; pointer-events: none; }
 .film-card-cross path { fill: none; stroke: var(--color-figure-warm); stroke-linecap: round; }
+/* Sets: circles in a box, members that sit in their regions, and how many are in each. */
+.film-sets-box { fill: none; stroke: var(--color-figure-axis); stroke-width: 3; stroke-linejoin: round; }
+.film-sets-area { stroke: none; fill-rule: evenodd; }
+.film-sets-ring { fill: none; }
+.film-sets-name, .film-sets-member, .film-sets-spot, .film-sets-cell { position: absolute; left: 0; top: 0; box-sizing: border-box; transform-origin: 0 0; white-space: nowrap; line-height: 1.2; }
+.film-sets-name { font-size: 48px; font-weight: 600; }
+.film-sets-name.box { font-size: 44px; font-weight: 400; color: var(--color-muted-text); }
+.film-sets-member { display: flex; align-items: center; justify-content: center; padding: 0.06em 0.36em; border-radius: 0.42em; background: var(--color-answer); color: var(--color-figure-ink); font-weight: 500; }
+.film-sets-spot { font-size: 66px; color: var(--color-figure-ink); }
+.film-sets-cell { display: flex; flex-direction: column; justify-content: space-between; align-items: center; text-align: center; white-space: normal; padding: 8px 4px; border-radius: 14px; }
+.film-sets-caption { font-size: 34px; line-height: 1.1; color: var(--color-muted-text); }
+.film-sets-number { font-size: 50px; line-height: 1.15; }
+.film-sets-name .katex, .film-sets-member .katex, .film-sets-spot .katex, .film-sets-cell .katex { font-size: 1.04em; }
 
 /* Recap: numbered steps beside the overview of the whole board. */
 .film-recap {

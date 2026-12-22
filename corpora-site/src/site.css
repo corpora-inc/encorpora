@@ -1218,3 +1218,79 @@ footer > .fine {
 .invoice-dialog iframe { display: block; border: 0; width: 100%; height: min(640px, calc(100dvh - 160px)); background: var(--surface); }
 .invoice-dialog-fallback { margin: 0; padding: 8px 16px 14px; font-size: 13px; text-align: center; }
 body:has(.invoice-dialog[open]) { overflow: hidden; }
+/* Corpora Command: a price list that reads as a table on a desk and as
+   stacked entries on a phone. */
+.command-prose {
+  padding-bottom: 60px;
+}
+.price-list {
+  width: 100%;
+  margin-top: 35px;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+.price-list th,
+.price-list td {
+  padding: 16px 20px 16px 0;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--line);
+}
+.price-list thead th {
+  font-size: 0.8rem;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  padding-bottom: 10px;
+}
+.price-list tbody th {
+  width: 27%;
+  font-weight: 650;
+}
+.price-list td:nth-child(2) {
+  width: 27%;
+  font-family: Georgia, serif;
+  font-size: 1.05rem;
+}
+.price-list td:last-child {
+  padding-right: 0;
+  color: var(--ink-2);
+}
+.price-examples {
+  max-width: 780px;
+  margin-top: 30px;
+}
+.price-examples p {
+  color: var(--ink-2);
+}
+@media (max-width: 760px) {
+  .price-list thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .price-list,
+  .price-list tbody,
+  .price-list tr,
+  .price-list th,
+  .price-list td {
+    display: block;
+    width: auto;
+  }
+  .price-list tbody th,
+  .price-list td:nth-child(2) {
+    width: auto;
+  }
+  .price-list tr {
+    padding: 18px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .price-list th,
+  .price-list td {
+    padding: 0 0 6px;
+    border: 0;
+  }
+}
