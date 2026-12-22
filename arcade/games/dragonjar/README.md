@@ -229,7 +229,8 @@ egg has a heartbeat) and each act with its weight and step; `src/game/music.ts`
 passes that to the engine. Every action sounds in the key of the moment: a merge
 climbs the maqam a step for each in a chain, a bigger creature is let go lower,
 matches climb, and each crack of the egg has a gong that blooms after it. The
-music thins before a problem opens. Only the dragons' own voices, the growl of
+music thins before a problem opens. A pile that trembles at the line is heard as
+tension, and changes the music's state at most once a bar (`src/game/mood.ts`). Only the dragons' own voices, the growl of
 the roar and the hello, are made in `src/game/sound.ts`.
 
 ## Physics

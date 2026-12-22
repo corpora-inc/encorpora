@@ -26,6 +26,7 @@ import { createAim } from "./input.ts"
 import { type Layout, layoutFor } from "./layout.ts"
 import { type Look, quietHooks, Scene, type SceneHooks } from "./scene.ts"
 import { type News, type OfferAnswer, Seam, type ShopItem } from "./seam.ts"
+import { MoodRing } from "./mood.ts"
 import { answer, bandOf } from "./music.ts"
 import type { PlayState } from "./score.ts"
 import { Sound } from "./sound.ts"
@@ -72,6 +73,8 @@ type Run = {
   /** It started with the power a gift gave, spent with its first drop. */
   bonus: boolean
   chainWord: string
+  /** How the run feels to the music. */
+  readonly mood: MoodRing
   banked: boolean
   /** Goals met so far in this run, shown. */
   shownGoals: number
@@ -304,6 +307,7 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
       bonus,
       dailyWon: false,
       chainWord: "",
+      mood: new MoodRing(),
       pilot: stress ? new Pilot("stress", 3) : selfPlay ? new Pilot("scatter", 4 + seam.visit.runs) : null,
       banked: false,
       shownGoals: 0,
@@ -1425,10 +1429,11 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
         seam.spendBonus()
         keepRun(r)
       }
-      score.enter(r.scene.busy ? "hatching" : g.overflowing > 0 ? "danger" : g.danger > 0.45 ? "rising" : "calm")
+      const mood = r.mood.feel(dt, g.danger, g.overflowing)
+      score.enter(r.scene.busy ? "hatching" : mood)
       let biggest = 0
       for (const b of g.phys.bodies) if (!b.dead && b.tier > biggest) biggest = b.tier
-      score.feel({ tension: g.danger, intensity: Math.min(1, 0.2 + g.phys.bodies.length / 40 + g.streak / 20), progress: biggest / EGG })
+      score.feel({ tension: Math.max(g.danger * 0.8, g.overflowing), intensity: Math.min(1, 0.2 + g.phys.bodies.length / 40 + g.streak / 20), progress: biggest / EGG })
       if (!g.over && g.stats.drops !== r.keptDrops && now - r.keptAt > KEEP_MS && !r.scene.busy) keepRun(r)
     }
     if (selfPlay) playSelf(dt)
