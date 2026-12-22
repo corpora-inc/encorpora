@@ -278,6 +278,16 @@ test("what a win brings is named on its card, once", async () => {
   assert.ok(fresh.includes("pics:fruit") && fresh.includes("pattern:cross") && fresh.includes("bird:wren"))
 })
 
+test("a child who was leaning on the bird yesterday finds a gentle start today, and yesterday's visitor", async () => {
+  const fake = fakeArcade()
+  const theirs = { ...emptySave(5), lean: 3, met: { date: "2027-01-01", n: 4 } }
+  fake.answers.load.push({ ok: true, save: { data: theirs as unknown as Json, revision: 2 } })
+  const seam = new Seam(fake.arcade, { wait: () => Promise.resolve(), salt: 7 })
+  await seam.load()
+  assert.equal(seam.save.lean, 3)
+  assert.equal(seam.save.met.n, 4)
+})
+
 test("the end card counts every square of the visit, not only the last puzzle's", async () => {
   const { seam } = await ready()
   for (const squares of [9, 12]) {

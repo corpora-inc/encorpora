@@ -164,6 +164,7 @@ export function mergeSaves(mine: SaveData, theirs: SaveData): SaveData {
   out.gifts = [...new Set([...mine.gifts, ...theirs.gifts])]
   out.eggs = Math.max(mine.eggs, theirs.eggs)
   out.seen = mine.seen | theirs.seen
+  out.lean = Math.max(mine.lean, theirs.lean)
   out.met = { date: mine.met.date > theirs.met.date ? mine.met.date : theirs.met.date, n: Math.max(mine.met.n, theirs.met.n) }
   for (const slot of SLOTS) {
     // The later of the two, unless a newer puzzle has been started or it has since been won.
