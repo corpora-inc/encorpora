@@ -296,10 +296,11 @@ test("a start asked for before the save has come waits for it, and nothing kept 
   const seam = new Seam(fake.arcade, { wait: () => Promise.resolve(), salt: 7 })
   const loading = seam.load()
   const did: string[] = []
+  const none: string[] = []
   seam.whenLoaded(() => did.push("first"))
   seam.whenLoaded(() => did.push(`starts with ${seam.wearing("bird")}, ${seam.save.prefs.size}, ${seam.save.open["4"] ? "the kept 4x4" : "none"}`))
   await Promise.resolve()
-  assert.deepEqual(did, [], "nothing begins on a save that is not there yet")
+  assert.deepEqual(did, none, "nothing begins on a save that is not there yet")
   answer({ ok: true, save: { data: theirs as unknown as Json, revision: 4 } })
   await loading
   assert.deepEqual(did, ["starts with wren, 9, the kept 4x4"], "the last thing asked for, once, on the save itself")

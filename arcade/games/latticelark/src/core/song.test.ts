@@ -4,7 +4,7 @@ import { test } from "node:test"
 
 import { Deck } from "./deck.ts"
 import { Rng } from "./rng.ts"
-import { makeSong, SCALES, SING_BACK, singBack } from "./song.ts"
+import { makeSong, SING_BACK, singBack } from "./song.ts"
 import { LINES, RULE, START } from "../game/lines.ts"
 
 test("every puzzle's tune is its own, comes home at the end, and stays in every bird's voice", () => {
@@ -14,7 +14,7 @@ test("every puzzle's tune is its own, comes home at the end, and stays in every 
       const song = makeSong(seed, length)
       assert.equal(song.length, length)
       assert.ok(song.every((n) => Number.isInteger(n.step) && n.step >= 0 && n.beats > 0))
-      for (const scale of Object.values(SCALES)) assert.ok(song.every((n) => scale[n.step] !== undefined))
+      assert.ok(song.every((n) => n.step <= 12))
       assert.equal(song[length - 1]?.step, 5)
       if (length === 27) seen.add(song.map((n) => n.step).join())
     }

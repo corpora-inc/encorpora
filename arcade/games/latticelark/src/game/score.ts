@@ -3,7 +3,7 @@
 // weighs, and the tune the bird is growing. Nothing here makes a sound.
 // `sound.ts` plays the actions and the bird; a score listens beside it.
 
-import type { Mode, Note } from "../core/song.ts"
+import type { Note } from "../core/song.ts"
 
 export type Mood =
   /** The title: the bird fills a board by itself. */
@@ -51,12 +51,12 @@ export type Act =
   | { readonly act: "number"; readonly digit: number }
   /** The bird sings, from now: these notes, a beat of so many seconds, after a wait. `whole`: the finished tune. */
   | { readonly act: "sing"; readonly notes: readonly Note[]; readonly beat: number; readonly wait: number; readonly whole: boolean }
-  | { readonly act: "look" | "why" | "click" | "no" | "crack" | "good" | "asleep" }
+  | { readonly act: "won" | "look" | "why" | "click" | "no" | "crack" | "good" | "asleep" }
   /** Someone new came to live in the garden. */
   | { readonly act: "visitor" }
 
-/** The puzzle's tune: one note for each group, `sung` of them earned so far, in the bird's own scale and on its own root. */
-export type Tune = { readonly notes: readonly Note[]; readonly sung: number; readonly root: number; readonly mode: Mode }
+/** The puzzle's tune: one note for each group, `sung` of them earned so far, and the bird whose voice it is. */
+export type Tune = { readonly notes: readonly Note[]; readonly sung: number; readonly bird: string }
 
 export type Listener = { readonly mood?: (now: Mood, before: Mood) => void; readonly act?: (act: Act) => void; readonly tune?: (tune: Tune | null) => void }
 

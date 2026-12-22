@@ -163,20 +163,23 @@ For the nine-year-old (longest with nothing new: 4 sessions):
 | 100 | 98 | the lantern garden, the nightingale (a bird), the rose garden, the sunbird (a bird), the hen, the otter, the kid |
 
 Thirty beds of four stages, thirty visitors, eight birds (each with a voice and
-a scale of its own), six gardens (each a day and an evening), four picture
+five notes of its own), six gardens (each a day and an evening), four picture
 sets, four patterns. Points buy a bird, a garden, a picture set or a pattern
 sooner (`skus`, priced by the host).
 
-## The seam for a score
+## What it sounds like
 
-`src/game/score.ts` is the one place where play says what music needs: the
-**mood** (`title`, `shelf`, `lesson`, `thinking`, `nearly`, `last`, `hint`,
-`tangled`, `won`, `card`, `problem`, `hatched`, `asleep`, `end`), every **act**
-with its pitch or weight (`start`, `choose`, `put`, `roll`, `clash`, `erase`,
-`undo`, `redo`, `pencil`, `bloom`, `number`, `sing`, `look`, `why`, `good`,
-`crack`, `asleep`, `visitor`, `click`, `no`), and the puzzle's **tune**: its
-notes, how many are earned, the bird's root and scale. `sound.score.listen()`
-hears all three. The game has no music of its own yet.
+The music and every sound of the hand are a score, First Light
+([`parts/music/scores/latticelark.ts`](../../parts/music/scores/latticelark.ts)):
+a garden before sunrise, where solving lets the sun up. A number put in is a
+string at the number's own pitch. A finished group is sung by the bird, each
+bird in five notes of its own; the puzzle's tune is a note longer each time.
+
+`src/game/score.ts` is where play says what music needs: the **mood**
+(`title`, `shelf`, `lesson`, `thinking`, `nearly`, `last`, `hint`, `tangled`,
+`won`, `card`, `problem`, `hatched`, `asleep`, `end`), every **act** with its
+pitch or weight, and the puzzle's **tune**. `src/game/sound.ts` tells the score;
+`sound.test.ts` holds every mood and every act to a name the score has.
 
 ## The seam with AMP
 

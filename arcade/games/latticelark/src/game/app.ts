@@ -88,10 +88,7 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
   handEl.innerHTML = '<svg viewBox="0 0 48 56"><path d="M17 27V8a5 5 0 0 1 10 0v15l11 3c4 1 6 4 5 8l-3 12c-1 5-4 8-9 8h-7c-4 0-7-2-9-5L5 37c-2-3-1-6 1-7s5-1 7 1z"/></svg>'
   root.replaceChildren(canvas, hud, screenEl, strollEl, sheet, handEl)
 
-  const sound = new Sound(
-    () => arcade.audio(),
-    () => arcade.settings.sound,
-  )
+  const sound = Sound.of(arcade)
   const seam = new Seam(arcade)
   const format = (n: number) => new Intl.NumberFormat(arcade.settings.locale).format(n)
   const scheme = (): Scheme => arcade.settings.scheme
@@ -670,7 +667,7 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
       stage.bloom(out.bloomed, out.cell)
       sound.bloom(out.bloomed.length)
       const sung = singBack(song, play.bloomed.size)
-      stage.perch.sing(sound.sing(sung, 0.17, false, 0.12))
+      stage.perch.sing(sound.sing(sung, false, 0.12))
       stage.perch.rejoice()
       if (out.bloomed.length > 1) line("double", 1, 2)
       else if (play.left > 0 && play.left <= 3 && play.shape.n > 4) line("last", 0.7)
@@ -776,11 +773,10 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
     seam.see(SEEN.taught)
     seam.offerEgg()
     won = { result, kind: puzzle.kind, date, answer: null, up: date ? null : stepUp(seam.save, puzzle.kind), line: deck.won.draw(rng) }
-    const beats = song.reduce((n, x) => n + x.beats, 0)
-    const seconds = sound.sing(song, Math.max(0.13, Math.min(0.26, 5.4 / beats)), true, 0.25)
+    sound.won()
+    const seconds = sound.sing(song, true, 0.5)
     stage.finale(arcade.settings.reducedMotion ? 0.6 : 2.1)
     stage.perch.sing(seconds)
-    sound.bloom(3)
     // The bird is on the wing: its words are on the card, when it has landed.
     hideBubble()
     refresh()
@@ -1232,7 +1228,7 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
             seam.wear(shelf, e.item.id)
             dress()
             if (shelf === "bird") {
-              stage.perch.sing(sound.sing(makeSong(hashSeed(e.item.id), 7), 0.16, true))
+              stage.perch.sing(sound.sing(makeSong(hashSeed(e.item.id), 7), true))
               stage.perch.rejoice()
             }
             else sound.click()
@@ -1346,10 +1342,8 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
     const good = answer.outcome === "correct"
     hatched = good
     sound.hush()
-    if (good) {
-      sound.crack()
-      sound.good()
-    } else sound.soft()
+    if (good) sound.hatched()
+    else sound.soft()
     const go = () => {
       momentLeft = -1
       momentThen = null
@@ -1584,7 +1578,7 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
   /** The bird likes to be noticed. */
   const pet = () => {
     stage.perch.rejoice()
-    stage.perch.sing(sound.sing(makeSong(rng.int(1e9), 3 + rng.int(3)), 0.13, false))
+    stage.perch.sing(sound.sing(makeSong(rng.int(1e9), 3 + rng.int(3)), false))
     if (screen === "play") line("quiet", 0.6, 2)
   }
 
@@ -1886,6 +1880,7 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
     }
     gliding(dt)
     sound.score.setMood(mood())
+    sound.step(dt, current ? 1 - current.play.left / current.play.shape.cells : 0)
     pilot?.step(dt, { screen, play: current?.play ?? null, chosen: stage.chosen, locked, hinting: hintNow !== null, cell: (c) => stage.cellMiddle(c) }, hands)
     if (stressed) stage.stress(dt)
     stage.update(dt)
@@ -2038,11 +2033,13 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
     stage.play?.fillNotes()
     locked = true
     stressed = true
+    sound.begin()
     resize()
     return
   }
   showHome()
   resize()
+  sound.begin()
   void (async () => {
     if ((await seam.load()) && screen === "home") {
       applySettings()

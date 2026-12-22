@@ -5,18 +5,8 @@
 
 import { Rng } from "./rng.ts"
 
-/** Steps up the scale from the root, and how long, in beats. */
+/** Steps up the bird's own five notes from the root (5 is the octave), and how long, in beats. */
 export type Note = { readonly step: number; readonly beats: number }
-
-export type Mode = "major" | "minor" | "dorian" | "whole" | "sixth"
-/** Five-note scales over two octaves and a bit: any two notes sound well together. */
-export const SCALES: Readonly<Record<Mode, readonly number[]>> = {
-  major: [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26, 28],
-  minor: [0, 3, 5, 7, 10, 12, 15, 17, 19, 22, 24, 27, 29],
-  dorian: [0, 2, 5, 7, 9, 12, 14, 17, 19, 21, 24, 26, 29],
-  whole: [0, 2, 4, 7, 11, 12, 14, 16, 19, 23, 24, 26, 28],
-  sixth: [0, 4, 5, 7, 11, 12, 16, 17, 19, 23, 24, 28, 29],
-}
 
 const RHYTHMS: readonly (readonly number[])[] = [
   [1, 1, 2],
