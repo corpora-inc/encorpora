@@ -685,7 +685,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   function draw(): void {
     const scale = governor.scale(window.devicePixelRatio)
     g.setTransform(scale, 0, 0, scale, 0, 0)
-    drawPond(g, frame.w, frame.h, colors(), calm() ? 2 : time)
+    drawPond(g, frame.w, frame.h, pond, calm() ? 2 : time)
     // Fireflies keep to the edges, and behind the board.
     for (let i = 0; i < 6; i++) {
       const t = calm() ? i : time * 0.22 + i * 1.9

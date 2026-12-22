@@ -40,7 +40,8 @@ export const SCENE: Scene = {
   reeds: Array.from({ length: 15 }, (_, i) => ({ x: i < 8 ? scatter(i + 1, 0.618) * 0.2 : 1 - scatter(i + 1, 0.618) * 0.17, tall: 0.1 + scatter(i + 1, 0.29) * 0.2, lean: scatter(i + 1, 0.71) - 0.5, head: i % 3 !== 1 })),
 }
 
-export function drawPond(g: G, w: number, h: number, p: Palette, t: number): void {
+export function drawPond(g: G, w: number, h: number, id: PondId, t: number): void {
+  const p = PALETTE[id]
   const water = g.createLinearGradient(0, 0, 0, h)
   water.addColorStop(0, p.far)
   water.addColorStop(1, p.near)
@@ -76,6 +77,12 @@ export function drawPond(g: G, w: number, h: number, p: Palette, t: number): voi
   }
   g.globalAlpha = 1
   g.lineCap = "round"
+  BANKS[id](g, w, h, p, t)
+  g.globalAlpha = 1
+}
+
+type Bank = (g: G, w: number, h: number, p: Palette, t: number) => void
+const reeds: Bank = (g, w, h, p, t) => {
   g.strokeStyle = g.fillStyle = p.reeds
   for (const s of SCENE.reeds) {
     const sway = Math.sin(t * 0.8 + s.x * 9) * 5
@@ -92,6 +99,133 @@ export function drawPond(g: G, w: number, h: number, p: Palette, t: number): voi
     g.ellipse(tip, top + 8, 5, 15, s.lean * 0.4, 0, TAU)
     g.fill()
   }
+}
+/** What stands round each pond, at its edges: no two are the same place. */
+const BANKS: Readonly<Record<PondId, Bank>> = {
+  reed: reeds,
+  // A branch hangs over, and lets its petals go.
+  plum: (g, w, h, p, t) => {
+    const u = Math.min(w, h) / 320
+    const sway = Math.sin(t * 0.5) * 3
+    g.save()
+    g.translate(w, 0)
+    g.scale(u, u)
+    g.strokeStyle = p.reeds
+    for (const [x, y, x2, y2, thick] of [[10, 30, -120, 26 + sway, 9], [-50, 26, -96, 62 + sway, 5], [-12, 32, -34, 88 + sway, 6]] as const) {
+      g.lineWidth = thick
+      g.beginPath()
+      g.moveTo(x, y)
+      g.quadraticCurveTo((x + x2) / 2, y - 6, x2, y2)
+      g.stroke()
+    }
+    for (const [x, y, r] of [[-118, 24, 9], [-92, 60, 8], [-70, 20, 7], [-34, 86, 9], [-40, 24, 8], [-26, 58, 6], [-84, 42, 5]] as const) {
+      g.fillStyle = "#e9a3c4"
+      g.save()
+      g.translate(x, y + sway)
+      petals(g, 5, x, r * 0.6, r * 0.42, r * 0.5)
+      g.fillStyle = "#ffe3a3"
+      spot(g, 0, 0, r * 0.24)
+      g.restore()
+    }
+    g.restore()
+    g.fillStyle = "#e9a3c4"
+    for (let i = 0; i < 9; i++) {
+      const fall = (t * 0.035 + scatter(i + 1, 0.618)) % 1
+      g.globalAlpha = 0.6 * Math.min(1, (1 - fall) * 4)
+      g.beginPath()
+      g.ellipse((scatter(i + 3, 0.377) + Math.sin(t * 0.6 + i) * 0.03) * w, fall * h, 5, 2.6, t * 0.5 + i, 0, TAU)
+      g.fill()
+    }
+  },
+  // Plates of ice along the shore, and a little snow.
+  ice: (g, w, h, p, t) => {
+    for (const [x, y, size, turn] of [[0.03, 0.97, 78, 0.1], [0.25, 1.01, 52, -0.3], [0.97, 0.95, 84, 0.4], [0.76, 1.01, 56, 0], [0.99, 0.02, 60, 0.8]] as const) {
+      g.save()
+      g.translate(x * w, y * h + Math.sin(t * 0.7 + x * 9) * 3)
+      g.rotate(turn)
+      for (const [color, drop] of [["#6f9fbd", 6], ["#d5ecf6", 0]] as const) {
+        g.fillStyle = color
+        g.beginPath()
+        for (let k = 0; k < 7; k++) g.lineTo(Math.cos((k * TAU) / 7) * size * (0.8 + scatter(k + 1, 0.618) * 0.3), Math.sin((k * TAU) / 7) * size * 0.42 * (0.8 + scatter(k + 1, 0.618) * 0.3) + drop)
+        g.closePath()
+        g.fill()
+      }
+      g.restore()
+    }
+    g.fillStyle = p.moon
+    for (let i = 0; i < 24; i++) {
+      const fall = (t * (0.03 + scatter(i + 1, 0.29) * 0.03) + scatter(i + 1, 0.618)) % 1
+      g.globalAlpha = 0.5
+      spot(g, (scatter(i + 1, 0.377) + Math.sin(t * 0.5 + i) * 0.02) * w, fall * h, 1.2 + scatter(i + 1, 0.71) * 1.6)
+    }
+  },
+  // Paper lanterns let go upstream, each with its light under it.
+  lantern: (g, w, h, p, t) => {
+    reeds(g, w, h, p, t)
+    for (let i = 0; i < 6; i++) {
+      const along = (t * 0.012 + i / 6) % 1
+      // Under the board, or on its side in the open water left of it: never behind a number.
+      const x = (along * 1.2 - 0.1) * w * (w > h ? 0.24 : 1)
+      const y = (0.82 + (i % 3) * 0.06) * h + Math.sin(t * 0.8 + i * 2) * 3
+      const s = 11 + (i % 3) * 3
+      const glow = g.createRadialGradient(x, y, 0, x, y, s * 3)
+      glow.addColorStop(0, "rgba(255, 186, 96, 0.5)")
+      glow.addColorStop(1, "rgba(255, 186, 96, 0)")
+      g.fillStyle = glow
+      spot(g, x, y, s * 3)
+      g.fillStyle = "#ffcf83"
+      g.beginPath()
+      g.roundRect(x - s * 0.7, y - s, s * 1.4, s * 1.7, s * 0.3)
+      g.fill()
+      g.fillStyle = "#c8553a"
+      g.fillRect(x - s * 0.8, y - s * 1.1, s * 1.6, s * 0.26)
+      g.fillRect(x - s * 0.8, y + s * 0.56, s * 1.6, s * 0.26)
+    }
+  },
+  // No shore: weed from below that glows at its tips, and bubbles.
+  deep: (g, w, h, p, t) => {
+    for (let i = 0; i < 12; i++) {
+      const side = i % 2
+      const x = (side ? 1 - scatter(i + 1, 0.618) * 0.16 : scatter(i + 1, 0.618) * 0.16) * w
+      const tall = (0.16 + scatter(i + 1, 0.29) * 0.3) * h
+      const bend = Math.sin(t * 0.6 + i) * 16
+      g.strokeStyle = p.reeds
+      g.lineWidth = 7
+      g.beginPath()
+      g.moveTo(x, h + 6)
+      g.bezierCurveTo(x + bend, h - tall * 0.4, x - bend, h - tall * 0.7, x + bend * 0.6, h - tall)
+      g.stroke()
+      g.fillStyle = p.light
+      g.globalAlpha = 0.45 + 0.3 * Math.sin(t * 1.4 + i * 2)
+      spot(g, x + bend * 0.6, h - tall, 3.4)
+      g.globalAlpha = 1
+    }
+    g.strokeStyle = p.moon
+    g.lineWidth = 1.4
+    for (let i = 0; i < 12; i++) {
+      const rise = (t * 0.05 + scatter(i + 1, 0.618)) % 1
+      g.globalAlpha = 0.4 * (1 - rise)
+      g.beginPath()
+      g.arc((scatter(i + 1, 0.377) + Math.sin(t + i) * 0.01) * w, (1 - rise) * h, 2 + scatter(i + 1, 0.71) * 4, 0, TAU)
+      g.stroke()
+    }
+  },
+  // The first light behind the far bank, and mist over the water.
+  dawn: (g, w, h, p, t) => {
+    const sun = g.createRadialGradient(w * 0.82, 0, 0, w * 0.82, 0, h * 0.4)
+    sun.addColorStop(0, "rgba(255, 206, 150, 0.32)")
+    sun.addColorStop(1, "rgba(255, 206, 150, 0)")
+    g.fillStyle = sun
+    g.fillRect(0, 0, w, h * 0.4)
+    reeds(g, w, h, p, t)
+    g.fillStyle = p.moon
+    for (let i = 0; i < 5; i++) {
+      g.globalAlpha = 0.09
+      g.beginPath()
+      g.ellipse((0.5 + 0.4 * Math.sin(t * 0.08 + i * 1.7)) * w, (0.72 + i * 0.07) * h, w * 0.42, h * 0.035, 0, 0, TAU)
+      g.fill()
+    }
+  },
 }
 
 /** A firefly at 0, 0. `lit`: 1 glows; 0 is asleep, with its wings shut. */
