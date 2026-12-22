@@ -121,7 +121,7 @@ test("a run stopped past a flag goes on exactly where it was; a broken one is le
   const { VEHICLES } = await import("./sim/vehicles.ts")
   const { PAINTS, WHEELS } = await import("./game/theme.ts")
   const { decodeTape, encodeTape } = await import("./sim/tape.ts")
-  const quiet = new Sound(() => null, () => false)
+  const quiet = new Sound(null)
   const look = { paint: PAINTS[0] as (typeof PAINTS)[number], wheels: WHEELS[0] as (typeof WHEELS)[number], decal: "none" }
   const frame = { width: 390, height: 844, safeTop: 0, safeBottom: 0 }
   const level = LEVELS[1] as (typeof LEVELS)[number]
@@ -158,7 +158,7 @@ test("the finish is reported on the tick the flag is crossed, before the flouris
   const look = { paint: PAINTS[0] as (typeof PAINTS)[number], wheels: WHEELS[0] as (typeof WHEELS)[number], decal: "none" }
   let finished = 0
   let settled = 0
-  const run = new LevelRun(LEVELS[0] as (typeof LEVELS)[number], VEHICLES[0] as (typeof VEHICLES)[number], look, 0, null, { onFinish: () => finished++, onSettled: () => settled++, onStunt: () => {}, onCrash: () => {}, onStart: () => {}, onCheckpoint: () => {}, others: () => [] }, new Sound(() => null, () => false), { reducedMotion: () => true })
+  const run = new LevelRun(LEVELS[0] as (typeof LEVELS)[number], VEHICLES[0] as (typeof VEHICLES)[number], look, 0, null, { onFinish: () => finished++, onSettled: () => settled++, onStunt: () => {}, onCrash: () => {}, onStart: () => {}, onCheckpoint: () => {}, others: () => [] }, new Sound(null), { reducedMotion: () => true })
   const frame = { width: 390, height: 844, safeTop: 0, safeBottom: 0 }
   let now = 1000
   const frames = (input: number) => {

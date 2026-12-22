@@ -320,6 +320,28 @@ test("an offer nobody can show now does not stay on the card", async () => {
   assert.equal(seam.pending, null)
 })
 
+test("play waits for the save, and what the child had chosen comes through a load and a store whole", async () => {
+  const fake = fakeArcade()
+  let loaded: (r: LoadResult) => void = () => {}
+  fake.answers.load.push(new Promise<LoadResult>((resolve) => (loaded = resolve)))
+  const seam = new Seam(fake.arcade, { wait: () => new Promise<void>(() => {}) })
+  const load = seam.load()
+  let go = false
+  const waiting = seam.whenLoaded().then(() => {
+    go = true
+  })
+  await flush()
+  assert.equal(go, false)
+  const kept = { v: 1, lv: { "0": { s: 3, t: 1950, tv: 4 }, "1": { s: 2, t: 3000, tv: 4 } }, car: "hopper", paint: "sky", wheels: "star", decal: "bolt", own: ["wheels-star"], decals: ["none", "bolt"], hint: 7, boost: 1.5, stunts: 31, wild: 3, wildStars: 7, wildLast: 2 }
+  loaded({ ok: true, save: { data: kept, revision: 5 } })
+  await load
+  await waiting
+  assert.equal(go, true)
+  assert.deepEqual(JSON.parse(JSON.stringify(seam.save)), kept)
+  await seam.store()
+  assert.deepEqual(JSON.parse(JSON.stringify(seam.save)), kept)
+})
+
 // ─── 3. A finish is never lost at time-up ────────────────────────────────────
 
 test("a finish at time-up is saved, reported and ends its round with its stars", async () => {

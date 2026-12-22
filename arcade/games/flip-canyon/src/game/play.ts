@@ -299,7 +299,7 @@ export class LevelRun {
     this.camera.update(dt, this.pose.x, this.pose.y, ch.vx, ch.vy, frame, this.sim.wheelAir > 10 && this.sim.status === "running", this.crossingAhead(this.pose.x))
 
     // Sound.
-    this.sound.frame(this.sim, input)
+    this.sound.frame(this.sim, input, this.progress, dt)
 
     if (this.finishedAt > 0 && !this.settled && now >= this.finishedAt + FINISH_HOLD_MS) {
       this.settled = true

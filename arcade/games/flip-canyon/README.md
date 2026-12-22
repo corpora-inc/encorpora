@@ -212,16 +212,14 @@ Drawn in code on a 2D canvas: a pre-rendered sky and three parallax strips per
 world, terrain with strata and a crust, props seeded per level. The buggy,
 wheels, pickups and props come from `src/game/art.ts` behind the `Art`
 interface, baked once into sprites; a sprite atlas can replace them without
-touching the game. Sound is synthesized (`src/game/sound.ts`): an engine whose
-pitch follows the buggy's speed on the ground and the wheels in the air, tyre
-hiss on slip, wind with speed, thumps, springs, stunts, the finish. Each clean
-landing in a row rings a step higher; a backflip's notes climb and a front
-flip's fall; the rest shift a little each time. There is no music yet:
-`Sound.score` is where one listens (states, actions with their weight, speed).
-`node tools/listen.ts` renders ten seconds of level 1 held on gas through the
-same sound graph in an `OfflineAudioContext` and prints its peak, DC offset,
-whether the engine's pitch follows the speed, and how far each one-shot rises
-over the engine; the audio lands in `.check/listen-level-1.wav`.
+touching the game. The music and every sound of
+the hand are one score, "Red Rock Reel"
+([`arcade/parts/music`](../../parts/music/README.md)): a string band with more
+players on board the faster the wheels turn, a mode of its own for the snow,
+the moon and the wild canyons, and a string slid up to the fifth for every
+flip. Each clean landing in a row rings a step higher. `src/game/sound.ts` tells
+the score where play is, how fast and what happened; the engine, tyres and wind
+are the game's own, quiet under the band, the engine's idle in key.
 
 The camera leads the buggy and pulls back as speed builds. Before a gap, a
 ferry or a lift it pulls back and leads until the far side is on screen, so a

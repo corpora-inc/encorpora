@@ -146,6 +146,16 @@ export class Seam {
     return changed
   }
 
+  /** Resolves when the save is in (or cannot be), or after `atMost`: a child is never kept waiting on it for long. */
+  async whenLoaded(atMost = 1500): Promise<void> {
+    if (this.loaded) return
+    await Promise.race([this.loading, this.wait(atMost)])
+  }
+
+  get ready(): boolean {
+    return this.loaded
+  }
+
   /** Store what we hold, after the load. Changes made meanwhile are stored after. */
   store(): Promise<void> {
     if (!this.arcade.saves.available) return Promise.resolve()

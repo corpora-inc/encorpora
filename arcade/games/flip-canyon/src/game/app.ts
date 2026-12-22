@@ -61,15 +61,9 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
   const ctx: CanvasRenderingContext2D = context
 
   const art = new ProceduralArt()
-  const sound = new Sound(
-    () => arcade.audio(),
-    () => arcade.settings.sound,
-  )
+  const sound = Sound.of(arcade)
   /** The scene behind the title drives in silence. */
-  const silent = new Sound(
-    () => null,
-    () => false,
-  )
+  const silent = new Sound(null)
   const seam = new Seam(arcade)
   const calls = new Calls()
   const guard = new CardGuard()
@@ -232,7 +226,7 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
     attract = null
     attractAge = 0
     screen = "play"
-    sound.state("play")
+    sound.state(isWild(level) ? "wild" : level.worldData.look === "canyon" ? "play" : level.worldData.look)
     screenEl.replaceChildren()
     screenEl.hidden = true
     hud.show(`${level.number}`)
@@ -240,6 +234,17 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
     controls.release()
     seam.beginRound()
     sendRoom(true)
+  }
+
+  /** Play: what comes next for this child. A tap before the save is in waits for it, so nobody starts over. */
+  const playNext = () => {
+    if (seam.ready) {
+      startLevel(upNext())
+      return
+    }
+    void seam.whenLoaded().then(() => {
+      if (screen === "home") startLevel(upNext())
+    })
   }
 
   const leaveLevel = (to: "map" | "home") => {
@@ -330,7 +335,7 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
     const level = upNext()
     showAttract(level)
     sound.state("title")
-    const play = h("button", { class: "primary play", on: () => startLevel(level) }, h("span", { class: "play-icon" }), h("span", { class: "play-label", text: "Play" }))
+    const play = h("button", { class: "primary play", on: () => playNext() }, h("span", { class: "play-icon" }), h("span", { class: "play-label", text: "Play" }))
     setScreen(
       "home",
       h("div", { class: "home-top" }, starBadge()),
@@ -339,8 +344,8 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
       h(
         "div",
         { class: "home-row" },
-        h("button", { class: "tile", on: () => showMap(isWild(level) ? mapWorld : level.world) }, h("span", { class: "icon map-icon" }), h("span", { text: "Levels" })),
-        h("button", { class: "tile", on: () => { sound.click(); showGarage() } }, h("span", { class: "icon car-icon" }), h("span", { text: "Garage" })),
+        h("button", { class: "tile", on: () => { sound.choose(); showMap(isWild(level) ? mapWorld : level.world) } }, h("span", { class: "icon map-icon" }), h("span", { text: "Levels" })),
+        h("button", { class: "tile", on: () => { sound.choose(); showGarage() } }, h("span", { class: "icon car-icon" }), h("span", { text: "Garage" })),
         seam.wildOpen() ? h("button", { class: "tile", label: "Wild canyon", on: () => startLevel(wildLevel(seam.save.wild + 1)) }, h("span", { class: "icon wild-icon" }), h("span", { text: "Wild" })) : null,
       ),
     )
@@ -527,7 +532,7 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
     const shop = seam.shop()
     const choose = (kind: "car" | "paint" | "wheels" | "sticker", id: string) => {
       if (!seam.choose(kind, id)) return
-      sound.click()
+      sound.choose()
       attract = null
       showGarage()
     }
@@ -622,7 +627,7 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
   const openShelf = (shelf: GarageShelf) => {
     if (shelf === garageShelf) return
     garageShelf = shelf
-    sound.click()
+    sound.choose()
     showGarage()
     screenEl.querySelector<HTMLButtonElement>(".tab.on")?.focus({ preventScroll: true })
   }
@@ -696,7 +701,12 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
     if (!refresh) {
       guard.raise()
       sound.state("results")
-      sound.stars(stars)
+      // Each star rings as it lights (the same times as its pop in style.css).
+      for (let i = 0; i < stars; i++) {
+        setTimeout(() => {
+          if (screen === "results" && !arcade.over) sound.star(i)
+        }, 260 + i * 220)
+      }
     }
   }
 
@@ -706,7 +716,8 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
     const next = upNext()
     // The card stands on the level's own scene, whatever was being driven.
     showAttract(next)
-    sound.state("over")
+    // Time is up: the score has stopped by itself and is not begun again.
+    if (!arcade.over) sound.state("over")
     const visit = seam.visit
     const lines: HTMLElement[] = []
     if (visit.finished > 0) lines.push(h("p", { text: `${visit.finished} level${visit.finished === 1 ? "" : "s"} finished` }))
@@ -784,7 +795,7 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
   canvas.addEventListener("pointerdown", (event) => {
     if (screen !== "home" || arcade.over) return
     if (event.pointerType === "mouse" && event.button !== 0) return
-    startLevel(upNext())
+    playNext()
   })
 
   const swallow = (event: Event) => {
@@ -808,7 +819,7 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
     if ((event.key === " " || event.key === "Enter") && !(event.target instanceof HTMLButtonElement)) {
       if (screen === "home") {
         event.preventDefault()
-        startLevel(upNext())
+        playNext()
       } else if (screen === "results" && lastResult) {
         event.preventDefault()
         startLevel(after(lastResult.level) ?? lastResult.level)
