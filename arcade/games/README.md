@@ -30,7 +30,7 @@ From the game's directory (`npm install` once):
 | `npm run accept` | The acceptance check: every rule, screenshots and a short capture in `.check/`. Exits 1 if any rule fails. |
 | `npm run accept -- --only pause,time-up` | Only those rules. |
 | `npm test` | The game's own unit tests. |
-| `npm run lint` | Biome, plus the arcade's rules: no browser dialogs, every catch logs, no `env(safe-area-inset-*)`. |
+| `npm run lint` | Biome, plus the arcade's rules: a valid `game.json`, no browser dialogs, every catch logs, no `env(safe-area-inset-*)`. |
 | `npm run typecheck` | TypeScript. |
 | `npm run build` | The game in `dist/`, as the host serves it. |
 
