@@ -524,8 +524,8 @@ Parts:
 | `dim` | Two point names, `side`, `tex`: a measuring bracket |
 | `curve` | Point names, `ink`, `w` |
 | `axes` | `true`, `step` (tick spacing), `every` (number spacing), `ystep`, `yevery`, `ink`; `"y": false` draws only the x axis: a number line, with 0 labeled; `size` (`m`, `l`) sets the numbers larger, for a graph that shares its card or must read on a phone: number fewer ticks (`every`, `yevery`) to match |
-| `circle` | A center point name and `r` (radius in units), `fill`, `ink`, `w`: a clock face, a wheel, a pie |
-| `plot` | An expression in `x`, `from`, `to`, `ink`, `w` |
+| `circle` | A center point name and `r` (radius in units) or `through` (a point), `arc`, `fill`, `ink`, `w`: a clock face, a wheel, a pie |
+| `plot` | An expression in `x`, a path `{x, y}` or a polar curve `{r}` in `t`; `from`, `to`, `upto`, `ink`, `w`. See "Paths and polar curves" |
 | `grid` | `[columns, rows]`, `at` (its top-left corner), `size` (one cell, or `[w, h]`), `fill`, `ink`: a ten-frame is `[5, 2]`, a bar split into equal parts `[n, 1]`, an array, a hundred chart. `cells`, `text`, `later`, `fills`: see "Numbered cells, and colour that stays" |
 | `cards` | Sentences by name, `slots`, `reasons`, `heads`, `placed`, `later`. See "Cards: sentences put in order or matched" |
 | `counters` | A grid's id, `n`, `from` (first cell), `shape` (`round`, or `square` for the second addend as the app shows it), `ink`. Each counter is its own point and part, `id1`, `id2`, ...; showing `id` shows them all |
@@ -859,6 +859,38 @@ For anything about functions, graph the real function:
 - Put labels in empty space, away from the axes and the curve. Two labels never touch: a side's length sits outside the shape at the middle of that side, a height's label beside its dashed line, away from the others.
 - A graph may set `"stretch": true` on the figure: x and y get their own scales so the view fills the card, and a steep curve shows as a bowl instead of a spike. Then give the y axis its own `ystep` and `yevery`. Never stretch geometry.
 
+### Paths and polar curves
+
+Not every curve is y = f(x). A `plot` also takes a path, `{ "x": ..., "y": ... }`, or a polar curve, `{ "r": ... }`, each written in `t`. A point placed at a `t` glides along it, and `upto` traces the curve as the point goes. This shot draws a rose with four petals. The dashed ray faces the angle, and the arm shows where a negative `r` puts the point: behind.
+
+```json
+{ "figure": { "view": [-3.75, -3.75, 3.75, 3.75],
+  "points": { "O": [0, 0], "P": { "on": "rose", "t": 0 }, "F": { "on": "rim", "deg": 0 }, "R": [2.3, 3.4] },
+  "parts": [
+    { "id": "ax", "axes": "polar", "r": 3, "step": 1, "start": true },
+    { "id": "rim", "circle": "O", "r": 3 },
+    { "id": "rose", "plot": { "r": "3sin(2t)" }, "upto": "P", "ink": "accent", "start": true },
+    { "id": "face", "seg": ["O", "F"], "ink": "blue", "dash": true, "start": true },
+    { "id": "arm", "seg": ["O", "P"], "ink": "warm", "w": 8, "start": true },
+    { "id": "now", "label": "\\cw{r=@r}", "at": "R", "of": "P", "dir": "e", "far": 0, "start": true } ] },
+  "beats": [ { "say": "Now r is negative. I face this way, but I walk backward.", "do": [
+    { "do": "glide", "point": "F", "deg": 135, "at": "negative", "dur": 2.4 },
+    { "do": "glide", "point": "P", "t": "3pi/4", "at": "negative", "dur": 2.4 } ] } ] }
+```
+
+- A path needs `from` and `to`, its first and last `t`: `{ "id": "c", "plot": { "x": "3cos(t)-1", "y": "3sin(t)+2" }, "from": 0, "to": "2pi" }`. Ellipses, sideways parabolas (`"x": "t^2"`, `"y": "t"`) and hyperbolas (`"x": "4/cos(t)"`, `"y": "3tan(t)"`) are paths. A polar curve makes one turn, 0 to 2π, unless you say otherwise.
+- `t` is in radians. Wherever a `t` goes you may write a constant: `"2pi"`, `"3pi/4"`. In an expression put a function's input in parentheses, `sin(2t)`, and write a square as `(sin(t))^2`. A polar curve may say `theta` for `t`.
+- The curve is drawn from `from` toward `to`, so `from` may be the larger. A point's `t` stays between them.
+- Two points on two curves glided on one word for the same `dur` stay in step. A point straight below another on the line y = -4 rides `{ "x": "t", "y": "-4" }`.
+- `"axes": "polar"` draws the grid out to `r`: circles every `step`, numbers every `every`, rays every `rays` degrees (30), names every `rayEvery`, in radians or `"angles": "deg"` or `"none"`. Its center is the origin, and every curve in the shot shares it. Leave room for the names: a `view` about a quarter wider than the outer circle, or none at all. A corner of the card is free for a reading.
+- Readings in a label: `@t` (where the point is in `t`), `@r` (its polar r, sign included), `@deg` (its angle), beside `@x` and `@y`. They show one decimal while they run and settle on the value, to two.
+
+**A circle through a point.** Give a `circle` `"through": "F"` instead of `r`: its radius is the distance to F and changes as either point moves, and `@r` with `"of"` the circle's id reads it. Center it on a point of a parabola, through the focus, and it touches the directrix all the way along.
+
+**Part of a circle.** `"arc": [30, 120]` keeps the piece from 30 to 120 degrees, counterclockwise from three o'clock. An end may be a point the arc runs toward: `"arc": ["A", "B"]`, or `[0, "Q"]` with Q turning on that circle. `draw` swings it like a compass: `{ "id": "k", "circle": "A", "through": "B", "arc": [40, 80] }`. An arc has no fill; `sweep` fills a sector.
+
+`film/fixtures/param-plot/` holds three short examples: this rose, a point tested against a focus and directrix, and a path turned into its equation.
+
 ### A line that slides and tilts
 
 In `y = mx + b`, `b` says where the line starts and `m` how steeply it climbs. Show that by moving the line and letting the two numbers read themselves: slide it and only `b` counts; tilt it about its start and only `m` counts.
@@ -929,7 +961,7 @@ Figure actions:
 | `{"do":"tint","target":"id","fill":"gold-fill"}` | Colour that stays: grid or table cells, or a filled shape |
 | `{"do":"dim","target":"id"}` | Set back for good, still readable; `show` restores it |
 | `{"do":"move","points":{"A":[-2,7]}}` | Move points; every shape built on them follows. This is how a figure changes shape and proves something holds for every case. A point can also move to another point's name, or into `{"cell":[grid, n]}`. |
-| `{"do":"glide","point":"P","x":2.5}` | Slide a point along its graph |
+| `{"do":"glide","point":"P","x":2.5}` | Slide a point along its graph (`"t": "pi/2"` on a path or a polar curve, `deg` on a circle) |
 | `{"do":"turn","target":"t","about":"N","deg":180}` | Rotate about a point, lifted off the page |
 | `{"do":"flip","target":"t","over":["P","Q"]}` | Turn over across a line |
 | `{"do":"slide","target":"t","by":[4,14]}` | Translate |
