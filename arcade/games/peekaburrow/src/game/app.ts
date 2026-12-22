@@ -794,7 +794,7 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
       if (k.gold) {
         if (fresh) saidOnCard = lines.gold()
         // Why they are golden: he was never woken.
-        main.push(h("div", { class: "gold-why" }, icon(54, (g, s) => {
+        main.push(h("div", { class: "gold-why" }, icon(40, (g, s) => {
           g.translate(s / 2, s * 0.56)
           g.scale(s * 0.46, s * 0.46)
           drawNod(g, "asleep")

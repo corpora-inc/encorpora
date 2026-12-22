@@ -461,6 +461,10 @@ body {
 .gold-why canvas {
   margin: -10px 0;
 }
+/* A phone on its side has no line to spare: the flowers say it alone. */
+.short .gold-why {
+  display: none;
+}
 .friend-keeps {
   display: flex;
   justify-content: center;
