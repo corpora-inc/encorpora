@@ -8,7 +8,10 @@ import { areaOf } from "../../curriculum/areas.js";
 import { skills } from "../../curriculum/catalog.js";
 import { FamilyRepository } from "../../family/repository.js";
 import { reportFrontier } from "../../learning/frontier-report.js";
-import type { PracticePolicy } from "../../learning/practice-policy.js";
+import {
+  visitPolicy,
+  type PracticePolicy,
+} from "../../learning/practice-policy.js";
 import {
   visitStarts,
   VISIT_ANSWERS,
@@ -206,7 +209,7 @@ export async function registerVisitRoutes(
           responseCapabilities: input.responseCapabilities,
           figureCapabilities: input.figureCapabilities,
         },
-        { practicePolicy: options.practicePolicy },
+        { practicePolicy: visitPolicy(options.practicePolicy) },
       ).catch(visitEnded);
       const served = tx.served[0];
       if (!served) throw new ApiError(500, "No problem was served");
@@ -534,7 +537,7 @@ async function visitResult(
         responseCapabilities: ask.responseCapabilities,
         figureCapabilities: ask.figureCapabilities,
       },
-      { practicePolicy: options.practicePolicy },
+      { practicePolicy: visitPolicy(options.practicePolicy) },
     ).catch((error: unknown) => {
       console.warn("A visit's next problem wasn't planned", error);
     });

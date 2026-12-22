@@ -71,6 +71,16 @@ const lessonFocusSchema = z
     "Review and extension exceed one draw",
   );
 
+/** How a learner's first answers open below their estimate (`warmup`). */
+const warmupSchema = z
+  .object({
+    answers: z.number().int().min(0).max(20),
+    levelOffset: z.number().finite().min(-6).max(0),
+    uncertaintyWeight: z.number().finite().min(-3).max(0),
+    missStep: z.number().finite().min(0).max(6),
+  })
+  .strict();
+
 /** JSON-compatible experiment inputs. Unknown fields fail instead of silently
  * running the wrong hypothesis. Evidence's retained history is five outcomes. */
 export const practicePolicySchema = z
@@ -125,20 +135,17 @@ export const practicePolicySchema = z
      * likely know and then climb. After a miss in the warm-up the next warm
      * problem sits at least `missStep` grades below the easiest one missed.
      * Absent, as in policies saved before it, it is off. */
-    warmup: z
-      .object({
-        answers: z.number().int().min(0).max(20),
-        levelOffset: z.number().finite().min(-6).max(0),
-        uncertaintyWeight: z.number().finite().min(-3).max(0),
-        missStep: z.number().finite().min(0).max(6),
-      })
-      .strict()
-      .default({
-        answers: 0,
-        levelOffset: 0,
-        uncertaintyWeight: 0,
-        missStep: 0,
-      }),
+    warmup: warmupSchema.default({
+      answers: 0,
+      levelOffset: 0,
+      uncertaintyWeight: 0,
+      missStep: 0,
+    }),
+    /** The warm start of a visit, before an account (`visitPolicy`), whose
+     * start is a band the visitor just chose. A learner with an account
+     * never reads it. Absent, as in policies saved before it, a visit opens
+     * as `warmup` says. */
+    visitWarmup: warmupSchema.optional(),
     /** Climbing from a grade start by coverage (learning/coverage.ts).
      * Absent, as in policies saved before it, it is off. */
     coverage: z
@@ -437,9 +444,36 @@ export const GRADE_COVERAGE_PRACTICE_POLICY = createPracticePolicy(
  * production. Measured in `scripts/simulate-warm-start.ts`. */
 export const DEFAULT_PRACTICE_POLICY = createPracticePolicy({
   ...gradeCoverageParameters,
-  version: "pathways-budget-v6-warm-start",
+  version: "pathways-budget-v7-visit-start",
   warmup: { answers: 5, levelOffset: -1, uncertaintyWeight: -0.5, missStep: 1 },
+  visitWarmup: {
+    answers: 5,
+    levelOffset: -1.5,
+    uncertaintyWeight: 0,
+    missStep: 1,
+  },
 } satisfies PracticeParameters);
+
+const visitPolicies = new WeakMap<PracticePolicy, PracticePolicy>();
+/** The policy a visit is planned with: this one, its warm start replaced by
+ * `visitWarmup`. Its label and fingerprint are its own, so a visit's draws
+ * are told apart from a learner's. */
+export function visitPolicy(
+  policy: PracticePolicy = DEFAULT_PRACTICE_POLICY,
+): PracticePolicy {
+  if (!policy.visitWarmup) return policy;
+  let visit = visitPolicies.get(policy);
+  if (!visit) {
+    const { visitWarmup, ...parameters } = practiceParameters(policy);
+    visit = createPracticePolicy({
+      ...parameters,
+      version: `${parameters.version}:visit`,
+      warmup: visitWarmup,
+    });
+    visitPolicies.set(policy, visit);
+  }
+  return visit;
+}
 
 /** A serializable mutable copy for deriving another experiment. */
 export function practiceParameters(
