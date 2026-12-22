@@ -1,0 +1,1540 @@
+{
+  "id": "complex-quadratic-factors--micro",
+  "title": "Factor x² + 28",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -7.9,
+          -7.0,
+          7.9,
+          7.0
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "XE": [
+            7.4,
+            0
+          ],
+          "XW": [
+            -7.4,
+            0
+          ],
+          "YN": [
+            0,
+            6.6
+          ],
+          "YS": [
+            0,
+            -6.6
+          ],
+          "t1a": [
+            1,
+            -0.22
+          ],
+          "t1b": [
+            1,
+            0.22
+          ],
+          "tm1a": [
+            -1,
+            -0.22
+          ],
+          "tm1b": [
+            -1,
+            0.22
+          ],
+          "tia": [
+            -0.22,
+            1
+          ],
+          "tib": [
+            0.22,
+            1
+          ],
+          "tmia": [
+            -0.22,
+            -1
+          ],
+          "tmib": [
+            0.22,
+            -1
+          ],
+          "R1": [
+            5.2915,
+            0
+          ],
+          "R2": [
+            -5.2915,
+            0
+          ],
+          "G1": [
+            5.2915,
+            0
+          ],
+          "G2": [
+            -5.2915,
+            0
+          ],
+          "U": [
+            0,
+            5.2915
+          ],
+          "D": [
+            0,
+            -5.2915
+          ],
+          "T1": {
+            "on": "circ",
+            "deg": 0
+          },
+          "T2": {
+            "on": "circ",
+            "deg": 180
+          },
+          "E": [
+            -5.4,
+            6.1
+          ],
+          "Z": [
+            2,
+            3
+          ],
+          "Zx": [
+            2,
+            0
+          ],
+          "LU": [
+            -1.95,
+            5.95
+          ],
+          "LD": [
+            -1.95,
+            -5.95
+          ]
+        },
+        "parts": [
+          {
+            "id": "circ",
+            "circle": "O",
+            "r": 5.2915,
+            "ink": "muted",
+            "w": 2
+          },
+          {
+            "id": "a1",
+            "angle": [
+              "G1",
+              "O",
+              "U"
+            ],
+            "right": true,
+            "r": 110,
+            "fill": "warm-fill",
+            "ink": "warm"
+          },
+          {
+            "id": "a2",
+            "angle": [
+              "G2",
+              "O",
+              "D"
+            ],
+            "right": true,
+            "r": 110,
+            "fill": "warm-fill",
+            "ink": "warm"
+          },
+          {
+            "id": "ax1",
+            "vector": [
+              "O",
+              "XE"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true,
+            "group": "re"
+          },
+          {
+            "id": "ax2",
+            "vector": [
+              "O",
+              "XW"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true,
+            "group": "re"
+          },
+          {
+            "id": "k1",
+            "seg": [
+              "t1a",
+              "t1b"
+            ],
+            "ink": "muted",
+            "w": 2.5,
+            "start": true,
+            "group": "re"
+          },
+          {
+            "id": "lk1",
+            "label": "1",
+            "at": "k1",
+            "dir": "s",
+            "size": "s",
+            "ink": "muted",
+            "start": true,
+            "group": "re"
+          },
+          {
+            "id": "lre",
+            "label": "\\text{real}",
+            "at": "XE",
+            "dir": "n",
+            "size": "m",
+            "ink": "muted",
+            "start": true,
+            "group": "re"
+          },
+          {
+            "id": "ay1",
+            "vector": [
+              "O",
+              "YN"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "group": "im"
+          },
+          {
+            "id": "ay2",
+            "vector": [
+              "O",
+              "YS"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "group": "im"
+          },
+          {
+            "id": "ki",
+            "seg": [
+              "tia",
+              "tib"
+            ],
+            "ink": "muted",
+            "w": 2.5,
+            "group": "im"
+          },
+          {
+            "id": "lki",
+            "label": "i",
+            "at": "ki",
+            "dir": "w",
+            "size": "s",
+            "ink": "muted",
+            "group": "im"
+          },
+          {
+            "id": "lim",
+            "label": "\\text{multiples of } i",
+            "at": "YN",
+            "dir": "e",
+            "size": "m",
+            "ink": "muted",
+            "group": "im"
+          },
+          {
+            "id": "g1",
+            "dot": "G1",
+            "ink": "muted",
+            "r": 9
+          },
+          {
+            "id": "g2",
+            "dot": "G2",
+            "ink": "muted",
+            "r": 9
+          },
+          {
+            "id": "zre",
+            "seg": [
+              "Zx",
+              "Z"
+            ],
+            "ink": "warm",
+            "w": 4,
+            "dash": true,
+            "group": "cz"
+          },
+          {
+            "id": "zd",
+            "dot": "Z",
+            "ink": "warm",
+            "r": 11,
+            "group": "cz"
+          },
+          {
+            "id": "lz",
+            "label": "2+3i",
+            "at": "Z",
+            "dir": "ne",
+            "size": "m",
+            "ink": "warm",
+            "halo": true,
+            "group": "cz"
+          },
+          {
+            "id": "lg1",
+            "label": "2\\sqrt{7}",
+            "at": "G1",
+            "dir": "sw",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "lg2",
+            "label": "-2\\sqrt{7}",
+            "at": "G2",
+            "dir": "se",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "q1",
+            "vector": [
+              "O",
+              "T1"
+            ],
+            "ink": "warm",
+            "w": 5
+          },
+          {
+            "id": "q2",
+            "vector": [
+              "O",
+              "T2"
+            ],
+            "ink": "warm",
+            "w": 5
+          },
+          {
+            "id": "r1",
+            "dot": "R1",
+            "ink": "accent",
+            "r": 13
+          },
+          {
+            "id": "r2",
+            "dot": "R2",
+            "ink": "accent",
+            "r": 13
+          },
+          {
+            "id": "lu",
+            "label": "2\\sqrt{7}\\,i",
+            "at": "LU",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent",
+            "halo": true
+          },
+          {
+            "id": "ld",
+            "label": "-2\\sqrt{7}\\,i",
+            "at": "LD",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent",
+            "halo": true
+          },
+          {
+            "id": "ex1",
+            "label": "x^2-28",
+            "at": "E",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "ex2",
+            "label": "x^2-7",
+            "at": "E",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "ex3",
+            "label": "x^2+0",
+            "at": "E",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "ex4",
+            "label": "x^2+7",
+            "at": "E",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "ex5",
+            "label": "x^2+28",
+            "at": "E",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Factor *x* squared plus twenty-eight over the complex numbers: write it as a product.",
+          "do": [
+            {
+              "do": "header",
+              "tex": "x^2+28",
+              "label": "Factor over the complex numbers"
+            },
+            {
+              "do": "text",
+              "text": "Factor: write it as a product.",
+              "at": "write"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "A root is a number that makes the expression zero. Each root, *r*, gives a factor, *x* minus *r*, which is zero at *r*.",
+          "do": [
+            {
+              "do": "text",
+              "text": "Root: a number that makes the expression $0$.",
+              "at": "root"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{root } r \\;\\rightarrow\\; \\text{factor } (x-r)",
+              "at": "Each"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "For real *x*, *x* squared is never negative, so this is at least twenty-eight: no real root.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "re",
+              "at": "real",
+              "until": "so"
+            },
+            {
+              "do": "write",
+              "tex": "x^2+28\\ge 28 \\text{ for real } x",
+              "at": "least"
+            },
+            {
+              "do": "highlight",
+              "target": "re",
+              "at": "no"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "So widen the picture: *i* squared is negative one. Real numbers run across; multiples of *i* run up and down.",
+          "do": [
+            {
+              "do": "draw",
+              "target": "im",
+              "at": "widen"
+            },
+            {
+              "do": "write",
+              "tex": "i^2=-1",
+              "fresh": true,
+              "at": "squared"
+            },
+            {
+              "do": "highlight",
+              "target": "re",
+              "at": "Real",
+              "until": "multiples"
+            },
+            {
+              "do": "highlight",
+              "target": "im",
+              "at": "multiples"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "A complex number is a real part plus a multiple of *i*, like two plus three *i*: two across, three up.",
+          "do": [
+            {
+              "do": "text",
+              "text": "Complex number: real part $+$ a multiple of $i$.",
+              "at": "complex"
+            },
+            {
+              "do": "show",
+              "target": "zd",
+              "at": "two"
+            },
+            {
+              "do": "show",
+              "target": "lz",
+              "at": "three"
+            },
+            {
+              "do": "draw",
+              "target": "zre",
+              "at": "up"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "Start with *x* squared minus twenty-eight. Its roots are plus and minus the square root of four times seven: two root seven.",
+          "do": [
+            {
+              "do": "hide",
+              "target": "cz",
+              "at": "Start"
+            },
+            {
+              "do": "show",
+              "target": "ex1",
+              "at": "Start"
+            },
+            {
+              "do": "write",
+              "tex": "x^2-28=0",
+              "at": "minus"
+            },
+            {
+              "do": "show",
+              "target": [
+                "r1",
+                "r2"
+              ],
+              "at": "roots"
+            },
+            {
+              "do": "write",
+              "tex": "x=\\pm\\sqrt{28}",
+              "fresh": true,
+              "at": "plus"
+            },
+            {
+              "do": "write",
+              "tex": "\\sqrt{4\\cdot 7}=2\\sqrt{7}\\approx 5.29",
+              "fresh": true,
+              "at": "four"
+            },
+            {
+              "do": "show",
+              "target": [
+                "lg1",
+                "lg2"
+              ],
+              "at": "two"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now let the minus twenty-eight climb. The roots slide together and meet at zero.",
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "g1",
+                "g2"
+              ],
+              "at": "Now"
+            },
+            {
+              "do": "hide",
+              "target": "ex1",
+              "at": "climb"
+            },
+            {
+              "do": "show",
+              "target": "ex2",
+              "at": "climb"
+            },
+            {
+              "do": "move",
+              "points": {
+                "R1": [
+                  2.6458,
+                  0
+                ],
+                "R2": [
+                  -2.6458,
+                  0
+                ]
+              },
+              "at": "climb",
+              "dur": 1.5
+            },
+            {
+              "do": "hide",
+              "target": "ex2",
+              "at": "slide"
+            },
+            {
+              "do": "show",
+              "target": "ex3",
+              "at": "slide"
+            },
+            {
+              "do": "move",
+              "points": {
+                "R1": "O",
+                "R2": "O"
+              },
+              "at": "slide",
+              "dur": 1.5
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "r1",
+                "r2"
+              ],
+              "at": "meet"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Keep climbing to plus twenty-eight. The roots do not vanish. They turn the corner: one up, one down.",
+          "do": [
+            {
+              "do": "hide",
+              "target": "ex3",
+              "at": "climbing"
+            },
+            {
+              "do": "show",
+              "target": "ex4",
+              "at": "climbing"
+            },
+            {
+              "do": "move",
+              "points": {
+                "R1": [
+                  0,
+                  2.6458
+                ],
+                "R2": [
+                  0,
+                  -2.6458
+                ]
+              },
+              "at": "climbing",
+              "dur": 1.3
+            },
+            {
+              "do": "hide",
+              "target": "ex4",
+              "at": "plus"
+            },
+            {
+              "do": "show",
+              "target": "ex5",
+              "at": "plus"
+            },
+            {
+              "do": "move",
+              "points": {
+                "R1": "U",
+                "R2": "D"
+              },
+              "at": "plus",
+              "dur": 1.5
+            },
+            {
+              "do": "clear",
+              "at": "vanish"
+            },
+            {
+              "do": "write",
+              "tex": "x^2=-28",
+              "fresh": true,
+              "at": "vanish"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "r1",
+                "r2"
+              ],
+              "at": "corner"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "How far? *x* is plus or minus the square root of negative twenty-eight: two root seven *i*.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "r1",
+                "r2"
+              ],
+              "at": "far",
+              "until": "square"
+            },
+            {
+              "do": "write",
+              "tex": "x=\\pm\\sqrt{-28}=\\pm 2\\sqrt{7}\\,i",
+              "at": "square"
+            },
+            {
+              "do": "show",
+              "target": [
+                "lu",
+                "ld"
+              ],
+              "at": "seven"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Exactly as far from zero as before: a quarter turn carries each old root onto a new one.",
+          "do": [
+            {
+              "do": "show",
+              "target": "circ",
+              "at": "far"
+            },
+            {
+              "do": "text",
+              "text": "Same distance, $2\\sqrt{7}$, a quarter turn away.",
+              "at": "Exactly"
+            },
+            {
+              "do": "show",
+              "target": [
+                "q1",
+                "q2"
+              ],
+              "at": "quarter"
+            },
+            {
+              "do": "glide",
+              "point": "T1",
+              "deg": 90,
+              "at": "carries",
+              "dur": 2
+            },
+            {
+              "do": "glide",
+              "point": "T2",
+              "deg": 270,
+              "at": "carries",
+              "dur": 2
+            },
+            {
+              "do": "show",
+              "target": [
+                "a1",
+                "a2"
+              ],
+              "at": "new"
+            }
+          ],
+          "pause": 1.0
+        },
+        {
+          "speaker": "teacher",
+          "say": "The easy way: two root seven *i*, squared, is four times seven times negative one. So plus twenty-eight is minus that square.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "r1",
+              "at": "two",
+              "until": "So"
+            },
+            {
+              "do": "clear",
+              "at": "squared"
+            },
+            {
+              "do": "write",
+              "tex": "(2\\sqrt{7}i)^2=4\\cdot 7i^2=-28",
+              "fresh": true,
+              "at": "squared"
+            },
+            {
+              "do": "write",
+              "tex": "x^2+28=x^2-(2\\sqrt{7}\\,i)^2",
+              "fresh": true,
+              "at": "So"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "A difference of squares splits into *x* minus two root seven *i*, times *x* plus two root seven *i*: one factor for each root.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "r1",
+                "r2"
+              ],
+              "at": "each"
+            },
+            {
+              "do": "answer",
+              "tex": "(x-2\\sqrt{7}\\,i)(x+2\\sqrt{7}\\,i)",
+              "at": "splits"
+            }
+          ],
+          "pause": 2.2
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.2,
+          -2.5,
+          5.6,
+          2.5
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "XE": [
+            4.8,
+            0
+          ],
+          "XW": [
+            -0.9,
+            0
+          ],
+          "YN": [
+            0,
+            2.3
+          ],
+          "YS": [
+            0,
+            -2.3
+          ],
+          "tia": [
+            -0.1,
+            1
+          ],
+          "tib": [
+            0.1,
+            1
+          ],
+          "tmia": [
+            -0.1,
+            -1
+          ],
+          "tmib": [
+            0.1,
+            -1
+          ],
+          "A": [
+            2,
+            0
+          ],
+          "B": [
+            3,
+            0
+          ],
+          "M": [
+            2.5,
+            0
+          ],
+          "tma": [
+            2.5,
+            -0.1
+          ],
+          "tmb": [
+            2.5,
+            0.1
+          ],
+          "P": [
+            2,
+            0
+          ],
+          "Q": [
+            3,
+            0
+          ],
+          "Up": [
+            2.5,
+            1.3229
+          ],
+          "Dn": [
+            2.5,
+            -1.3229
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax1",
+            "vector": [
+              "O",
+              "XE"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "ax2",
+            "vector": [
+              "O",
+              "XW"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "ay1",
+            "vector": [
+              "O",
+              "YN"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "ay2",
+            "vector": [
+              "O",
+              "YS"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "ki",
+            "seg": [
+              "tia",
+              "tib"
+            ],
+            "ink": "muted",
+            "w": 2.5,
+            "start": true
+          },
+          {
+            "id": "kmi",
+            "seg": [
+              "tmia",
+              "tmib"
+            ],
+            "ink": "muted",
+            "w": 2.5,
+            "start": true
+          },
+          {
+            "id": "lki",
+            "label": "i",
+            "at": "ki",
+            "dir": "w",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "lkmi",
+            "label": "-i",
+            "at": "kmi",
+            "dir": "w",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "g1",
+            "dot": "A",
+            "ink": "muted",
+            "r": 8
+          },
+          {
+            "id": "g2",
+            "dot": "B",
+            "ink": "muted",
+            "r": 8
+          },
+          {
+            "id": "l2",
+            "label": "2",
+            "at": "A",
+            "dir": "s",
+            "size": "m"
+          },
+          {
+            "id": "l3",
+            "label": "3",
+            "at": "B",
+            "dir": "s",
+            "size": "m"
+          },
+          {
+            "id": "km",
+            "seg": [
+              "tma",
+              "tmb"
+            ],
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "lm",
+            "label": "\\tfrac{5}{2}",
+            "at": "tma",
+            "dir": "se",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "ud",
+            "seg": [
+              "Up",
+              "Dn"
+            ],
+            "ink": "muted",
+            "w": 2.5,
+            "dash": true
+          },
+          {
+            "id": "dm",
+            "dim": [
+              "M",
+              "Up"
+            ],
+            "side": "e",
+            "tex": "\\tfrac{\\sqrt{7}}{2}\\approx 1.32",
+            "ink": "warm"
+          },
+          {
+            "id": "p",
+            "dot": "P",
+            "ink": "accent",
+            "r": 13
+          },
+          {
+            "id": "q",
+            "dot": "Q",
+            "ink": "accent",
+            "r": 13
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Next, *x* squared minus five *x* plus eight. With six instead of eight, the roots are two and three. Let the six climb.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "x^2-5x+8",
+              "label": "Factor over the complex numbers"
+            },
+            {
+              "do": "text",
+              "text": "$x^2-5x+6$ has roots $2$ and $3$.",
+              "at": "With"
+            },
+            {
+              "do": "show",
+              "target": [
+                "p",
+                "q",
+                "l2",
+                "l3"
+              ],
+              "at": "roots"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Their middle stays at five halves. They meet there, then leave straight up and down.",
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "g1",
+                "g2"
+              ],
+              "at": "Their"
+            },
+            {
+              "do": "move",
+              "points": {
+                "P": "M",
+                "Q": "M"
+              },
+              "at": "Their",
+              "dur": 1.8
+            },
+            {
+              "do": "hide",
+              "target": [
+                "l2",
+                "l3"
+              ],
+              "at": "middle"
+            },
+            {
+              "do": "show",
+              "target": [
+                "km",
+                "lm"
+              ],
+              "at": "middle"
+            },
+            {
+              "do": "text",
+              "text": "Their middle stays at $\\tfrac{5}{2}$.",
+              "at": "middle"
+            },
+            {
+              "do": "move",
+              "points": {
+                "P": "Up",
+                "Q": "Dn"
+              },
+              "at": "leave",
+              "dur": 1.6
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "How far? Complete the square: move the eight across, then add half of five, squared, twenty-five quarters, to both sides.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "p",
+                "q"
+              ],
+              "at": "far",
+              "until": "Complete"
+            },
+            {
+              "do": "clear",
+              "at": "move"
+            },
+            {
+              "do": "write",
+              "tex": "x^2-5x=-8",
+              "fresh": true,
+              "at": "move"
+            },
+            {
+              "do": "highlight",
+              "target": "lm",
+              "at": "half",
+              "until": "both"
+            },
+            {
+              "do": "write",
+              "tex": "x^2-5x+\\tfrac{25}{4}=\\tfrac{25}{4}-8",
+              "at": "add"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "So *x* minus five halves, squared, is negative seven quarters, and *x* minus five halves is plus or minus root seven over two *i*.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\left(x-\\tfrac{5}{2}\\right)^2=-\\tfrac{7}{4}",
+              "at": "So"
+            },
+            {
+              "do": "write",
+              "tex": "x-\\tfrac{5}{2}=\\pm\\sqrt{-\\tfrac{7}{4}}",
+              "at": "plus"
+            },
+            {
+              "do": "write",
+              "tex": "x-\\tfrac{5}{2}=\\pm\\tfrac{\\sqrt{7}}{2}\\,i",
+              "at": "root"
+            },
+            {
+              "do": "show",
+              "target": [
+                "ud",
+                "dm"
+              ],
+              "at": "root"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "The factors: *x* minus the upper root, times *x* minus the lower root.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "p",
+              "at": "upper",
+              "until": "times"
+            },
+            {
+              "do": "highlight",
+              "target": "q",
+              "at": "lower"
+            },
+            {
+              "do": "answer",
+              "tex": "\\left(x-\\tfrac{5+\\sqrt{7}\\,i}{2}\\right)\\left(x-\\tfrac{5-\\sqrt{7}\\,i}{2}\\right)",
+              "at": "factors"
+            }
+          ],
+          "pause": 2.0
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.4,
+          -4.2,
+          5.6,
+          4.2
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "XE": [
+            5.0,
+            0
+          ],
+          "XW": [
+            -1.0,
+            0
+          ],
+          "YN": [
+            0,
+            4.0
+          ],
+          "YS": [
+            0,
+            -4.0
+          ],
+          "tia": [
+            -0.12,
+            1
+          ],
+          "tib": [
+            0.12,
+            1
+          ],
+          "tmia": [
+            -0.12,
+            -1
+          ],
+          "tmib": [
+            0.12,
+            -1
+          ],
+          "P": [
+            2,
+            3
+          ],
+          "Q": [
+            2,
+            -3
+          ],
+          "M": [
+            2,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax1",
+            "vector": [
+              "O",
+              "XE"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "ax2",
+            "vector": [
+              "O",
+              "XW"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "ay1",
+            "vector": [
+              "O",
+              "YN"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "ay2",
+            "vector": [
+              "O",
+              "YS"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "ki",
+            "seg": [
+              "tia",
+              "tib"
+            ],
+            "ink": "muted",
+            "w": 2.5,
+            "start": true
+          },
+          {
+            "id": "kmi",
+            "seg": [
+              "tmia",
+              "tmib"
+            ],
+            "ink": "muted",
+            "w": 2.5,
+            "start": true
+          },
+          {
+            "id": "lki",
+            "label": "i",
+            "at": "ki",
+            "dir": "w",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "lkmi",
+            "label": "-i",
+            "at": "kmi",
+            "dir": "w",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "pq",
+            "seg": [
+              "P",
+              "Q"
+            ],
+            "ink": "muted",
+            "w": 2.5,
+            "dash": true
+          },
+          {
+            "id": "dmid",
+            "dot": "M",
+            "ink": "warm",
+            "r": 10
+          },
+          {
+            "id": "lm",
+            "label": "2",
+            "at": "M",
+            "dir": "sw",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "dm",
+            "dim": [
+              "M",
+              "P"
+            ],
+            "side": "e",
+            "tex": "3",
+            "ink": "warm"
+          },
+          {
+            "id": "p",
+            "dot": "P",
+            "ink": "accent",
+            "r": 13
+          },
+          {
+            "id": "q",
+            "dot": "Q",
+            "ink": "accent",
+            "r": 13
+          },
+          {
+            "id": "lp",
+            "label": "2+3i",
+            "at": "P",
+            "dir": "e",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "lq",
+            "label": "2-3i",
+            "at": "Q",
+            "dir": "e",
+            "size": "m",
+            "ink": "accent"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Backward: the roots are two plus and minus three *i*. Multiply their factors, keeping *x* minus two together.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "show",
+              "target": [
+                "p",
+                "q",
+                "lp",
+                "lq"
+              ],
+              "at": "roots"
+            },
+            {
+              "do": "header",
+              "tex": "(x-2-3i)(x-2+3i)",
+              "label": "Multiply the factors"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Their middle is two, three units up and down: a difference of squares. *x* minus two, squared, plus nine, is *x* squared minus four *x* plus thirteen.",
+          "do": [
+            {
+              "do": "draw",
+              "target": "pq",
+              "at": "middle"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dmid",
+                "lm"
+              ],
+              "at": "two"
+            },
+            {
+              "do": "show",
+              "target": "dm",
+              "at": "three"
+            },
+            {
+              "do": "write",
+              "tex": "=(x-2)^2-(3i)^2",
+              "at": "difference"
+            },
+            {
+              "do": "write",
+              "tex": "=(x-2)^2+9",
+              "at": "plus"
+            },
+            {
+              "do": "answer",
+              "tex": "=x^2-4x+13",
+              "at": "is",
+              "nth": 2
+            }
+          ],
+          "pause": 1.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "So *x* squared plus *a* squared is *x* minus *a* *i*, times *x* plus *a* *i*, and a real quadratic's complex roots come in pairs.",
+          "do": [
+            {
+              "do": "text",
+              "text": "$x^2+a^2=(x-ai)(x+ai)$",
+              "at": "So"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "p",
+                "q"
+              ],
+              "at": "times",
+              "until": "complex"
+            },
+            {
+              "do": "text",
+              "text": "Complex roots come in pairs: $p\\pm qi$.",
+              "at": "complex"
+            }
+          ],
+          "pause": 2.2
+        }
+      ]
+    }
+  ]
+}
