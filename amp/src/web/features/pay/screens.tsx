@@ -14,7 +14,7 @@ import {
   fundingRequestOptions,
 } from "./api";
 import { CardDone, useCardOutcome } from "./CardDone";
-import { CardPanel, Panel } from "./CardPanel";
+import { CardPanel, checkoutKind, Panel } from "./CardPanel";
 import {
   usePay,
   usePayClose,
@@ -37,6 +37,7 @@ import { accountProgramId } from "../plans/offers";
 import { PaymentPending, usePendingPayment } from "./PaymentPending";
 import { planHolder, paymentOf, usePlanHolder } from "./plan-holder";
 import { WHO_IS_IT_FOR, WhoIsItFor } from "./WhoIsItFor";
+import { payState } from "./store";
 import styles from "./Pay.module.css";
 
 /*
@@ -340,6 +341,15 @@ export function PayCardDoneScreen() {
           : askWho(me)
             ? WHO_IS_IT_FOR
             : "Confirming your payment"
+      }
+      // For this learner only when that is known: a first purchase opened
+      // elsewhere may be another's.
+      description={(learner, { session, me }) =>
+        learner.hasAccess ||
+        checkoutKind(me, learner) === "learner" ||
+        payState(session.accountId).returned?.learnerId === learner.id
+          ? forWhom(learner)
+          : NOBODY
       }
       screen="card-done"
     >

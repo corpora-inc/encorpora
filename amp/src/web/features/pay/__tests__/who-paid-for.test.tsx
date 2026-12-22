@@ -246,3 +246,11 @@ test("a payment that may be this child's holds every way to pay, until the paren
   ).toBeTruthy();
   expect(screen.queryByRole("radio", { name: "Education funds" })).toBeNull();
 });
+
+test("a confirmation that may be another child's names nobody", async () => {
+  open(`${pay("ben")}/done`);
+  expect(
+    await screen.findByText(/open Plans to choose who the plan is for/),
+  ).toBeTruthy();
+  expect(screen.queryByText("For Ben")).toBeNull();
+});
