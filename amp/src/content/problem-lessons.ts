@@ -1,3 +1,4 @@
+import { withLessonWalkthroughs } from "../math/variation/axes";
 import { generateProblemFor, gradeAnswer, templates } from "../math/engine";
 import { clauseExtensions, clauseProblem } from "../math/clause-extensions";
 import { clauseMethods } from "./clause-methods";
@@ -274,12 +275,14 @@ export function problemLesson(
           ? (clauseProblem(template, exampleSeed, activeClause) ??
             generateClauseVariant(template, exampleSeed, activeClause))
           : null) ??
-        generateProblemFor(
-          id,
-          exampleSeed,
-          lessonFigures(template),
-          exampleVersion,
-          responseCapabilities,
+        withLessonWalkthroughs(() =>
+          generateProblemFor(
+            id,
+            exampleSeed,
+            lessonFigures(template),
+            exampleVersion,
+            responseCapabilities,
+          ),
         ));
   // A fraction type holds several surfaces on its `task` axis (the stored
   // problem and its clause variants, some harder or in another form). The

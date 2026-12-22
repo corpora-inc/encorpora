@@ -12,7 +12,7 @@ import { clauseFamily } from "./clause-family";
 import { assemble, random, type Random } from "./distribution-practice";
 import { graph, scene as composeScene } from "./scene/author";
 import type { Element, Scene } from "./scene/spec";
-import { generatingVersion } from "./variation/axes";
+import { generatingVersion, walkthroughSince } from "./variation/axes";
 
 /**
  * Complex plane, polar coordinates, parametric motion and conics. Each template
@@ -2899,7 +2899,7 @@ function distanceRouted(
   if (legacyClause(2)) {
     // Version 1 workbook reprints predate the solved diagram.
     const spec = distanceCase(r);
-    delete spec.walkthrough;
+    if (!walkthroughSince(2)) delete spec.walkthrough;
     return finish(template, seed, r, spec);
   }
   const clause = clauseRandom(template.id, seed);
