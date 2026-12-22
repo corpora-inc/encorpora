@@ -28,11 +28,11 @@ export const family = {
   },
   connections: [
     {
-      from: "linear-equation-modeling",
-      to: "linear-inequalities",
+      from: "linear-inequalities",
+      to: "linear-equation-modeling",
       kind: "application",
       explanation:
-        "A charge made of a fee plus a rate is a linear model. Asking which counts keep the charge within a budget turns the equation into an inequality that is solved the same way.",
+        "A fee plus a rate can be compared with a budget to find which counts fit. Written as an equation, the same fee and rate give the charge for any count.",
       templateIds: ["fee-rule-choice", "fee-budget-inequality"],
     },
   ],

@@ -112,10 +112,10 @@ export const family = {
     {
       from: "rigid-motions",
       to: "transformation-constructions",
-      kind: "related",
+      kind: "extension",
       explanation:
-        "Plot transformed vertices using off-origin turns, reflections and compositions described geometrically (HSG.CO.A.5 and HSG.CO.B.6).",
-      templateIds: ["place-transformed-image"],
+        "A slide, flip or turn on the grid moves every corner by a rule. When you see only a figure and its image, work backward to find the moves.",
+      templateIds: ["transformation-sequence-mapping"],
     },
   ],
 } satisfies ContentFamily;
