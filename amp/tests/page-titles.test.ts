@@ -155,3 +155,16 @@ test("the public school pages have titles, and a family's link is never public",
   assert.equal(publicAppPageTitle("/p", "pitch"), undefined);
   assert.equal(appPageTitle("/p"), "Progress from School | AMP");
 });
+
+test("each of a class's screens has a title of its own, without the class's name", () => {
+  const place = "/school/org-1/classes/class-1";
+  for (const [path, title] of [
+    [`${place}/today`, "Today | AMP for Schools"],
+    [`${place}/roster`, "Roster | AMP for Schools"],
+    [`${place}/gradebook`, "Gradebook | AMP for Schools"],
+    [`${place}/workbooks/2026-11-09`, "Workbooks | AMP for Schools"],
+    [`${place}/report-cards`, "Report cards | AMP for Schools"],
+    [place, "AMP for Schools | AMP"],
+  ])
+    assert.equal(appPageTitle(path), title);
+});
