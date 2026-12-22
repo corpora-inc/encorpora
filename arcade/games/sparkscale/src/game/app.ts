@@ -16,6 +16,7 @@ import {
   moveEarned,
   nextLevelMilestone,
   SCALE_BONUS,
+  STATION_TIERS,
   STATIONS,
 } from "../model/economy.ts"
 import { goalProgress, goalText } from "../model/goals.ts"
@@ -43,18 +44,22 @@ import {
   scalesNow,
   setNest,
   sparklingSpecies,
+  newState,
   type State,
   type TickEvent,
   tick,
 } from "../model/state.ts"
 import { earned, earnText, ITEMS, type Item, nearness, type Shelf } from "../model/wardrobe.ts"
-import { found, foundWings, WINGS } from "../model/wings.ts"
+import { found, foundWings, WING_TIERS, WINGS } from "../model/wings.ts"
 import type { DragonLook } from "./dragon.ts"
 import { Hold } from "./hold.ts"
 import { say } from "./lines.ts"
 import { type Hit, sameHit, Scene, type SceneInput, type Target } from "./scene.ts"
 import { type OfferAnswer, Seam } from "./seam.ts"
 import { type Light, Sound } from "./sound.ts"
+import { paintSite } from "./garden.ts"
+import { paletteOf } from "./looks.ts"
+import { paintStationBack, paintStationFront } from "./stations.ts"
 import { LANTERNS, PIPS, ROOFS } from "./theme.ts"
 import {
   h,
@@ -250,12 +255,19 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
     return { arrow, teach }
   }
 
+  /** A first visit's title shows what the springs can become, washing away; the first place is a pool and a path. */
+  const demo = newState(7)
+  demo.run.lv = [42, 30, 26, 12, 10]
+  demo.run.ot = [12, 10, 8, 6, 5]
+  const demoRates = rates(demo)
+  const showing0 = () => screen === "title" && st().life.dragons === 0 && !stress
+
   const sceneInput = (): SceneInput => {
-    const s = st()
+    const s = showing0() ? demo : st()
     const t = target()
     return {
       state: s,
-      rates: rt,
+      rates: s === demo ? demoRates : rt,
       look: look(),
       roof: seam.wearing("roof"),
       lantern: seam.wearing("lantern"),
@@ -404,7 +416,42 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
   const tabsEl = h("div", { class: "tabs" }, ...tabs)
   const chipsEl = h("div", { class: "chips" })
   const cardEl = h("div", { class: "card" })
-  panelEl.append(tabsEl, chipsEl, cardEl)
+  /** On a wide screen the panel has room: the thing chosen, as it will look next, and how near that is. */
+  const artEl = h("div", { class: "panel-art" })
+  let artKey = ""
+  const updateArt = () => {
+    if (!wide) return
+    const s = st()
+    const i = selected[area] as number
+    const lv = area === 0 ? (s.run.lv[i] ?? 0) : area === 3 ? (s.run.wl[i] ?? 0) : area === 1 ? (s.run.gl[i] ?? 0) : 0
+    const tiers: readonly number[] = area === 3 ? WING_TIERS : STATION_TIERS
+    const next = tiers.find((m) => lv < m)
+    const tier = next === undefined ? tiers.length : tiers.indexOf(next) + 1
+    const key = `${area}:${i}:${tier}:${look()}:${area === 2 ? s.nests[i] : ""}`
+    if (key !== artKey) {
+      artKey = key
+      const pal = paletteOf(look())
+      const art =
+        area === 0
+          ? picture(220, "art-pic", (g) => {
+              g.translate(110, 172)
+              paintStationBack(g, i, tier, 1, 128, pal, seam.wearing("roof"))
+              paintStationFront(g, i, tier, 128, pal, seam.wearing("roof"))
+            })
+          : area === 3 && WINGS[i]
+            ? picture(220, "art-pic", (g) => {
+                g.translate(110, 178)
+                paintSite(g, (WINGS[i] as { id: string }).id, tier, 150, pal, metSpecies(st()))
+              })
+            : area === 1
+              ? picture(220, "art-pic", (g) => paintGeyser(g, 220, i))
+              : picture(220, "art-pic", (g) => paintNest(g, 220, speciesById(s.nests[i] ?? "")))
+      artEl.replaceChildren(art, ...(area === 0 || area === 3 ? [h("span", { class: "art-word", text: next === undefined ? "As grand as can be" : `New look at Lv ${next}` }), h("span", { class: "goal-bar big" }, h("span", { class: "goal-fill" }))] : []))
+    }
+    const fill = artEl.querySelector<HTMLElement>(".goal-fill")
+    if (fill) fill.style.width = `${Math.round(next === undefined ? 100 : (lv / next) * 100)}%`
+  }
+  panelEl.append(tabsEl, chipsEl, cardEl, artEl)
 
   const areaOpen = (i: number): boolean => {
     const s = st()
@@ -757,6 +804,7 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
       return
     }
     for (const b of buys) updateBuy(b)
+    updateArt()
     cardUpdate()
     updateChips()
   }
@@ -793,7 +841,7 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
       const at = id.kind === "geyser" ? id.geyser : id.kind === "wing" ? id.wing : id.station
       const have = id.kind === "geyser" ? s.run.gl[at] : id.kind === "wing" ? s.run.wl[at] : id.kind === "otter" ? s.run.ot[at] : s.run.lv[at]
       // A new look, a full crew: a bell on top.
-      sound.act("buy", [10, 25, 50, 100, 200].includes(have ?? 0) ? 1 : 0.4, at + (id.kind === "otter" ? 3 : 0))
+      sound.act("buy", [...STATION_TIERS, ...WING_TIERS].some((m) => m === have) ? 1 : 0.4, at + (id.kind === "otter" ? 3 : 0))
     }
     updatePanel()
     return true
@@ -1105,7 +1153,9 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
 
   function openSprings(): void {
     if (screen !== "title" || arcade.over) return
+    const fresh = showing0()
     screen = "play"
+    if (fresh) resetScene()
     titleEl.hidden = true
     titleEl.replaceChildren()
     hudEl.hidden = false
@@ -1943,6 +1993,7 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
     return
   }
   showTitle()
+  if (showing0()) scene.fill(demo)
   readyAt = performance.now()
 
   void (async () => {

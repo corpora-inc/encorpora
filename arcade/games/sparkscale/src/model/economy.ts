@@ -75,7 +75,7 @@ export const HURRY_BONUS = 0.5
 export const TAP_WORK = 0.25
 
 /** The levels where a station takes a new look in the scene: a bigger basin, fittings, steam, gold, a canopy. */
-export const STATION_TIERS = [10, 25, 50, 100, 200] as const
+export const STATION_TIERS = [10, 25, 40, 55, 75] as const
 /** How many new looks a station of this level has had (0 to 5). */
 export const stationTier = (level: number): number => STATION_TIERS.filter((m) => level >= m).length
 

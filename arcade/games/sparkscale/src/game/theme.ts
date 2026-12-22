@@ -1,5 +1,7 @@
 // Colours: each mountain's sky and stone, the roofs, lanterns and Pip.
 
+import { WING_TIERS } from "../model/wings.ts"
+
 export type Palette = {
   readonly skyTop: string
   readonly skyMid: string
@@ -139,7 +141,7 @@ export const PIPS: Readonly<Record<string, { body: string; belly: string; wing: 
 
 export const RAINBOW = ["#ff6b6b", "#ffb36b", "#ffe36b", "#7ee08a", "#6bc8ff", "#9a8cff"] as const
 
-/** Station tiers by level (the model's STATION_TIERS): plain wood (0), painted (10), tiled (25), gilded (50), canopied (100), starlit (200). */
+/** Station tiers by level (the model's STATION_TIERS): plain wood, painted, tiled, gilded, canopied, starlit. */
 export { STATION_TIERS, stationTier } from "../model/economy.ts"
 
 export const TIER_TRIM = ["#c9915c", "#e86a5a", "#4fc6b0", "#f2c03a", "#9ff0ff", "#d8b8ff"] as const
@@ -152,9 +154,9 @@ export function crewTier(otters: number): number {
   return n
 }
 
-/** A garden place's tiers by level: 10, 25, 50, 100. */
+/** A garden place's tiers by level. */
 export function wingTier(level: number): number {
   let n = 0
-  for (const m of [10, 25, 50, 100]) if (level >= m) n++
+  for (const m of WING_TIERS) if (level >= m) n++
   return n
 }

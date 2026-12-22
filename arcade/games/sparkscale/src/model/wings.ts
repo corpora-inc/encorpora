@@ -40,6 +40,9 @@ export const WINGS: readonly WingDef[] = [
 export const WING_COUNT = WINGS.length
 export const WING_GROWTH = 1.17
 
+/** Levels where a garden place looks grander. */
+export const WING_TIERS = [10, 20, 35, 50] as const
+
 /** Whether a place has been found by a mountain (moves made). */
 export const found = (w: WingDef, mountain: number): boolean => mountain >= w.at
 

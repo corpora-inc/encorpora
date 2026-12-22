@@ -43,7 +43,7 @@ import {
 import { MOON, PLACES, placeAt, SLEEPER_PARTS, starsUp } from "./places.ts"
 import { emptySave, readSave, writeSave } from "./save.ts"
 import { earned, ITEMS } from "./wardrobe.ts"
-import { foundWings, WINGS } from "./wings.ts"
+import { foundWings, WING_TIERS, WINGS } from "./wings.ts"
 
 export type Kind = "careless" | "middle" | "careful"
 
@@ -141,7 +141,7 @@ export function simulate(kind: Kind, options: SimOptions = {}): PlayerReport {
     s.run.wl.forEach((lv, i) => {
       const w = WINGS[i]
       if (!w || lv <= 0) return
-      for (const m of [10, 25, 50, 100]) if (lv >= m) saw(`${w.name} look ${m}`)
+      for (const m of WING_TIERS) if (lv >= m) saw(`${w.name} look ${m}`)
     })
     s.run.gl.forEach((lv, i) => {
       if (lv > 0) saw(`geyser ${i + 1}`)
