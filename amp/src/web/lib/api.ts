@@ -99,6 +99,8 @@ const messages: Record<string, string> = {
     "The price was just updated. Review the current plan, then continue.",
   checkout_plan_conflict:
     "A checkout for the other plan is still open. Continue that checkout, or wait for it to expire.",
+  checkout_learner_conflict:
+    "A checkout for another learner is still open. Finish it or close it, then try again.",
   checkout_request_conflict:
     "That checkout closed. Choose your plan again to open a new one.",
   purchase_consent_unavailable:

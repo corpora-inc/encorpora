@@ -11,6 +11,7 @@ import {
   assertEnrollmentIntent,
   settleEnrollment,
   assignIntended,
+  closeOtherCheckouts,
   type PurchaseAcknowledgement,
 } from "./enrollment.js";
 import {
@@ -22,6 +23,7 @@ import type { Pool, PoolClient } from "pg";
 import { applyCommerceEventInTransaction } from "../../commerce/postgres.js";
 import { recordSubscriptionEvent } from "./subscriptions.js";
 import { endRefundedPlan } from "./refunded-plan.js";
+import { cardPaymentState } from "./purchase.js";
 import { annualEvents } from "./model.js";
 import {
   BillingError,
@@ -75,6 +77,15 @@ export class StripeBilling {
             interval,
             offerId,
           );
+    // Whom this pays for, by either way in.
+    const buyingFor = learnerId ?? intendedLearnerId;
+    // Paid at the provider and only waiting for its invoice: never paid twice.
+    // (Verified and waiting for its learner is `reserve`'s to refuse.)
+    if (
+      buyingFor !== null &&
+      (await cardPaymentState(this, accountId, buyingFor)) === "confirming"
+    )
+      throw new BillingError("subscription_already_started");
     let checkoutId: string;
     try {
       checkoutId = await reserve();
@@ -104,10 +115,12 @@ export class StripeBilling {
           // A simultaneous request may already have switched to this plan.
           if (
             row.billing_interval === interval &&
-            (intendedLearnerId === null ||
+            (learnerId !== null ||
               row.intended_learner_id === intendedLearnerId)
           )
             return;
+          if (row.subscription_id && error.code === "checkout_learner_conflict")
+            throw new BillingError("subscription_already_started");
           if (!row.session_id || row.subscription_id) throw error;
           const session = await this.gateway.checkoutStatus(row.session_id);
           if (session.subscriptionId || session.status === "complete")
@@ -173,7 +186,7 @@ export class StripeBilling {
         );
       const access = await accessGrantsFor(
         client,
-        learnerId === null ? [] : [learnerId],
+        buyingFor === null ? [] : [buyingFor],
       );
       const grants = {
         rowCount: access.grants.some((g) => grantReserved(g, access.now)),
@@ -185,6 +198,14 @@ export class StripeBilling {
       );
       const row = result.rows[0];
       if (!row || row.closed) throw new BillingError("checkout_unavailable");
+      if (buyingFor !== null)
+        await closeOtherCheckouts(
+          this,
+          client,
+          accountId,
+          buyingFor,
+          checkoutId,
+        );
       if (row.session_id) {
         const session = await this.gateway.checkoutStatus(row.session_id);
         if (session.status === "open" && session.url) {

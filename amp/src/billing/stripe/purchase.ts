@@ -74,6 +74,15 @@ export async function cardPaymentConfirming(
   accountId: string,
   learnerId: string,
 ): Promise<boolean> {
+  return (await cardPaymentState(billing, accountId, learnerId)) !== null;
+}
+/** `cardPaymentConfirming`, and which: paid at Stripe with its invoice on the
+ * way, or verified and waiting for its learner. */
+export async function cardPaymentState(
+  billing: StripeBilling,
+  accountId: string,
+  learnerId: string,
+): Promise<"confirming" | "paid" | null> {
   const { repository } = billing;
   const found = (
     await repository.pool.query<{ session_id: string; paid: boolean }>(
@@ -90,11 +99,11 @@ export async function cardPaymentConfirming(
     )
   ).rows;
   for (const checkout of found) {
-    if (checkout.paid) return true;
+    if (checkout.paid) return "paid";
     const session = await billing.gateway.checkoutStatus(checkout.session_id);
-    if (session.status === "complete") return true;
+    if (session.status === "complete") return "confirming";
   }
-  return false;
+  return null;
 }
 
 /** Reads ownership before contacting Stripe. Payment access comes exclusively from the grant ledger. */
