@@ -253,7 +253,7 @@ export class BoardView {
   /** The hop in the air is the last of this many: how far it has come, 0 to 1; -1 when it is not. */
   lastHop(least: number): number {
     const h = this.hops[0]
-    if (!h || h.side !== 1 || this.hops.length > 1 || h.of < least || h.n !== h.of) return -1
+    if (h?.side !== 1 || this.hops.length > 1 || h.of < least || h.n !== h.of) return -1
     return Math.min(1, h.t / h.time)
   }
 

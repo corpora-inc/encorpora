@@ -25,7 +25,7 @@ import { flowerKey, flowers, flowersOf, kindOpen, leftAt, type Resume, resumeKey
 import { type Earn, type Item, nextUp, openRivals, progress, SHELVES, type Shelf } from "../wardrobe.ts"
 import { BoardView, type Looks } from "./board.ts"
 import { drawCaptain, type Mood, STILL } from "./captains.ts"
-import { h, icon } from "./dom.ts"
+import { h, icon, living } from "./dom.ts"
 import { CALM, drawCrown, drawFrog, FROG_SKINS, type Skin, TOAD_SKINS } from "./frogs.ts"
 import { Fx } from "./fx.ts"
 import { FEAT_ICONS, type IconName, svg } from "./icons.ts"
@@ -528,13 +528,19 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
     showPuzzle()
     refreshTools()
   }
+  /** A frog for each move there is to win in, faded once it is made: the goal without a word. */
+  const showMovesLeft = () => {
+    if (!puzzle) return
+    const { left, puzzle: p } = puzzle
+    chipEl.replaceChildren(h("span", { class: "pips", label: left === 1 ? "1 move left" : `${left} moves left` }, ...Array.from({ length: p.n }, (_, i) => svg("rivals", 20, `ic pip${i < p.n - left ? " gone" : ""}`)), svg(p.kind === "topsy" ? "topsy" : "crown", 18, "ic goal")))
+  }
   const puzzleText = (p: Puzzle) => (p.kind === "topsy" ? `Lose every frog in ${p.n} moves.` : p.n === 1 ? "Win in one move." : `Win in ${p.n} moves.`)
   const showPuzzle = () => {
     if (!puzzle) return
     const start = readBoard(puzzle.puzzle.board, puzzle.board.length) as Board
     const count = (b: Board, side: Side) => b.reduce((n, v) => n + (v * side > 0 ? 1 : 0), 0)
     view.show(puzzle.rules, puzzle.board, { mine: count(start, 1) - count(puzzle.board, 1), theirs: count(start, -1) - count(puzzle.board, -1) })
-    setChip(puzzle.left === 1 ? "1 move" : `${puzzle.left} moves`)
+    showMovesLeft()
     giveMoves()
   }
 
@@ -966,7 +972,7 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
               later(1.1, back)
             } else if (p.left === 0 || p.moves().length === 0) finish()
             else {
-              setChip(p.left === 1 ? "1 move" : `${p.left} moves`)
+              showMovesLeft()
               giveMoves()
             }
           })
@@ -1167,6 +1173,28 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
   const coin = () => h("span", { class: "coin", attrs: { "aria-hidden": "true" } })
   const flowerRow = (bits: number, size: number, cls = "") =>
     h("span", { class: `flowers ${cls}`, label: `${(bits & 1) + ((bits >> 1) & 1) + ((bits >> 2) & 1)} of 3 flowers` }, ...[1, 2, 4].map((b) => svg(bits & b ? "flower" : "flower-off", size, `ic flower${bits & b ? " on" : ""}`)))
+  /** Pictures on this screen that breathe, blink and look about; drawn in turn, a few a frame. */
+  let alive: { el: HTMLCanvasElement; draw: (t: number) => void }[] = []
+  let aliveAt = 0
+  let aliveNext = 0
+  const lives = (size: number, paint: (c: CanvasRenderingContext2D, s: number, t: number) => void, cls: string) => {
+    const l = living(size, paint, cls)
+    alive.push(l)
+    return l.el
+  }
+  const breathe = (dt: number) => {
+    aliveAt += dt
+    if (arcade.settings.reducedMotion || alive.length === 0) return
+    alive = alive.filter((a) => a.el.isConnected)
+    for (let i = 0; i < Math.min(4, alive.length); i++) {
+      aliveNext = (aliveNext + 1) % alive.length
+      alive[aliveNext]?.draw(aliveAt)
+    }
+  }
+  /** Shut for a moment every few seconds, each to its own beat. */
+  const blinks = (t: number, own: number) => ((t + own * 1.37) % (3.1 + own * 0.43) < 0.14 ? 1 : 0)
+  const frogAlive = (c: CanvasRenderingContext2D, skin: Skin, x: number, y: number, size: number, t: number, crown: string | null = null) =>
+    drawFrog(c, skin, x, y, size, { lookX: Math.sin(t * 0.6) * 0.8, lookY: Math.sin(t * 0.37) * 0.3, blink: blinks(t, 1), mood: t % 7 > 6.2 ? "croak" : "calm" }, { scale: 2, crown, stretch: 1 + Math.sin(t * 2.2) * 0.014, puff: t % 7 > 6.2 ? Math.abs(Math.sin(t * 13)) * 0.8 : 0 })
   const portrait = (id: BotId, size: number, m: Mood = "calm", known = true) =>
     icon(size, (c, s) => {
       if (known) drawCaptain(c, id, s / 2, s * 0.53, s * 0.45, { ...STILL, mood: m })
@@ -1260,7 +1288,9 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
       return h(
         "button",
         { class: `rival${met && open ? "" : " locked"}`, disabled: !met || !open, label: met ? `${b.name}. ${b.what}` : `Beat ${below?.name} to meet this rival`, on: () => openMatch(kind, b) },
-        portrait(b.id, 88, "calm", met),
+        met
+          ? lives(88, (c, s, t) => drawCaptain(c, b.id, s / 2, s * 0.53, s * 0.45, { ...STILL, t: t + botRank(b.id), lookX: Math.sin(t * 0.5 + botRank(b.id)) * 0.7, blink: blinks(t, botRank(b.id)) }), "portrait")
+          : portrait(b.id, 88, "calm", met),
         h("span", { class: "rival-text" }, h("span", { class: "rival-name", text: met ? b.name : "?" }), h("span", { class: "rival-what", text: met ? b.what : `Beat ${below?.name}` }), met ? flowerRow(flowersOf(save, kind.id, b.id), 18) : null),
         met && open && leftAt(save, flowerKey(kind.id, b.id)) ? h("span", { class: "left", label: "A game waits" }, svg("play", 16)) : null,
       )
@@ -1268,7 +1298,7 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
     setScreen(
       "rivals",
       h("div", { class: "bar" }, h("div", { class: "bar-title", text: kind.name }), flowerCount(), h("button", { class: "tool gear", label: "How to play it", on: () => openRules() }, svg("gear")), close()),
-      h("div", { class: "side" }, tabs, h("div", { class: "rule", text: open ? kind.rule : `Opens after ${format(kind.opens)} wins or ${format(kind.or)} games.` })),
+      h("div", { class: "side" }, tabs, h("div", { class: "rule" }, pictureOf(kind.id, 40), h("span", { text: open ? kind.rule : `Opens after ${format(kind.opens)} wins or ${format(kind.or)} games.` }))),
       h("div", { class: "grid rivals-grid" }, ...cards),
     )
     screenEl.querySelector<HTMLButtonElement>(".rival:not(:disabled)")?.focus({ preventScroll: true })
@@ -1492,6 +1522,17 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
     c.stroke()
   }
 
+  /** The look being looked at, on a frog that is alive: itself, the pond it sits on, or what it wears. */
+  function paintHero(c: CanvasRenderingContext2D, item: Item, s: number, t: number): void {
+    const mine = skinOf(seam.wearing("frogs"))
+    if (item.shelf === "frogs") frogAlive(c, skinOf(item.id), s / 2, s * 0.54, s * 0.41, t)
+    else if (item.shelf === "crowns") frogAlive(c, mine, s / 2, s * 0.62, s * 0.36, t, item.id)
+    else {
+      paintItem(c, item, s / 2, s / 2, s * 0.42)
+      frogAlive(c, mine, s * 0.42, s * 0.6, s * 0.15, t)
+    }
+  }
+
   const EARN_ICON: Record<string, IconName> = { games: "classic", flowers: "flower", wins: "rivals", puzzles: "puzzle", days: "today", bends: "river", feats: "medal", beat: "lock" }
   const earnText = (earn: Exclude<Earn, null>): string => {
     if (earn.by === "beat") return `Beat ${botOf(earn.bot)?.name}`
@@ -1510,7 +1551,7 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
     const hero = h(
       "div",
       { class: "look-hero" },
-      icon(200, (c, s) => paintItem(c, item, s / 2, s / 2, s * 0.42), `look-art${on.have ? "" : " far"}`),
+      lives(200, (c, s, t) => paintHero(c, item, s, t), `look-art${on.have ? "" : " far"}`),
       h(
         "div",
         { class: "look-words" },
@@ -1837,9 +1878,23 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
   }
   test.pad = (i) => view.padPoint(i)
   test.moves = () => view.moves
+  if (arcade.settings.pilot) {
+    // The host's own check asks the game to play itself, as a middling child.
+    test.pilot = "careless"
+  }
   const pilots = { careful: childPlayer("thinking"), careless: childPlayer("careless") }
   let pilotWait = 0
+  let pilotRest = 0
   const pilot = (dt: number) => {
+    if (arcade.settings.pilot && screen !== "play" && !arcade.over) {
+      // From the title into a game, and from each card on to the next.
+      pilotRest += dt
+      if (pilotRest > 1.2) {
+        pilotRest = 0
+        screenEl.querySelector<HTMLButtonElement>("button.primary, .moment-card")?.click()
+      }
+      return
+    }
     if (!test.pilot || screen !== "play" || ending || sheetOpen || view.moves.length === 0) return
     pilotWait += dt
     if (pilotWait < (test.quick ? 0.02 : 0.35)) return
@@ -1876,6 +1931,7 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
     thought = null
   }
 
+  let ripple = 0
   arcade.loop((dt) => {
     const now = performance.now()
     runQueue(dt)
@@ -1893,9 +1949,22 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
     think(dt)
     thinkHint()
     teachLater(dt)
-    // A list covers the whole pond: nothing under it needs drawing.
+    // A list covers the pond: only the water moves behind it, and the pictures on it.
     if (screen === "rivals" || screen === "puzzles" || screen === "looks" || screen === "feats") {
       lastFrameAt = 0
+      breathe(dt)
+      fx.update(dt)
+      // The pond goes on behind, seen through the page.
+      g.setTransform(1, 0, 0, 1, 0, 0)
+      g.drawImage(paintBack(), 0, 0)
+      g.setTransform(scale, 0, 0, scale, 0, 0)
+      fx.drawRings(g)
+      fx.drawAir(g, dark() && theme().air === "motes" ? "fireflies" : theme().air, theme(), width, height, dark())
+      ripple -= dt
+      if (ripple <= 0 && !arcade.settings.reducedMotion) {
+        ripple = 0.5 + dice.next() * 0.9
+        fx.ring(width * dice.next(), height * dice.next(), 30 + dice.next() * 50, "rgba(255, 255, 255, 0.9)", 2.2, 3)
+      }
       return
     }
     if (stressing) stress(dt)

@@ -47,3 +47,17 @@ export function icon(size: number, paint: (g: CanvasRenderingContext2D, s: numbe
   }
   return c
 }
+
+/** A canvas that is painted again while its screen is open: `paint` gets the seconds since. */
+export function living(size: number, paint: (g: CanvasRenderingContext2D, s: number, t: number) => void, cls = "icon"): { el: HTMLCanvasElement; draw: (t: number) => void } {
+  const el = icon(size, (g, s) => paint(g, s, 0), cls)
+  const g = el.getContext("2d")
+  return {
+    el,
+    draw: (t) => {
+      if (!g) return
+      g.clearRect(0, 0, size, size)
+      paint(g, size, t)
+    },
+  }
+}

@@ -9,7 +9,7 @@
   --card-edge: rgba(18, 74, 84, 0.16);
   --drop: rgba(16, 66, 74, 0.22);
   --tool: #fffdf3;
-  --back: linear-gradient(#d9f3ec, #a9dfd8 55%, #86cbc9);
+  --veil: linear-gradient(rgba(217, 243, 236, 0.86), rgba(169, 223, 216, 0.72) 55%, rgba(134, 203, 201, 0.62));
   --go: linear-gradient(#ffeb8a, #ffcf3d 55%, #f9b61e);
   --go-ink: #4a2c05;
   --go-edge: #cb861a;
@@ -31,7 +31,7 @@
   --card-edge: rgba(190, 245, 235, 0.16);
   --drop: rgba(0, 0, 0, 0.42);
   --tool: #17495a;
-  --back: linear-gradient(#11404f, #0b2f3d 55%, #07212d);
+  --veil: linear-gradient(rgba(17, 64, 79, 0.86), rgba(11, 47, 61, 0.74) 55%, rgba(7, 33, 45, 0.66));
   --focus: #ffe36a;
   --good: #7fe0a4;
   --meter: rgba(200, 245, 235, 0.18);
@@ -408,7 +408,7 @@ button:disabled {
   pointer-events: auto;
 }
 :is(.rivals, .puzzles, .looks, .feats).screen {
-  background: var(--back);
+  background: var(--veil);
   pointer-events: auto;
   animation: rise 200ms ease-out;
 }
@@ -1637,5 +1637,93 @@ button:disabled {
   }
   .rivals .tab {
     height: 48px;
+  }
+}
+
+.pips {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--good);
+}
+.pips .gone {
+  opacity: 0.28;
+}
+.pips .goal {
+  margin-left: 3px;
+  color: var(--go-edge);
+}
+.rule {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--ink);
+}
+.rule .picture {
+  --s: 36px;
+}
+/* Eighteen frogs: smaller tiles, more of them in a row. */
+.looks-grid.frogs {
+  grid-template-columns: repeat(6, 1fr);
+}
+.looks-grid.crowns {
+  grid-template-columns: repeat(4, 1fr);
+}
+@media (orientation: portrait) {
+  .looks-grid.frogs {
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+  }
+  .looks-grid.frogs .look-pic {
+    --s: min(15vw, 9vh);
+  }
+}
+@media (orientation: portrait) and (min-height: 700px) {
+  .looks-grid.frogs {
+    grid-auto-rows: clamp(74px, 10.5vh, 150px);
+  }
+}
+/* A laptop has room: fill it. */
+@media (min-width: 1000px) and (min-height: 640px) {
+  .wide .puzzle .thumb {
+    --s: min(20vw, calc((100vh - var(--top) - var(--bottom) - 100px) / 2 - 62px));
+  }
+  .wide .puzzle-n {
+    font-size: 26px;
+  }
+  .wide .puzzle-moves {
+    font-size: 17px;
+  }
+  .feats-grid .medal {
+    width: 124px;
+    height: 124px;
+  }
+  .feats-grid .medal .ic {
+    --s: 74px;
+  }
+  .feat-name {
+    font-size: 25px;
+  }
+  .feat-how {
+    font-size: 18px;
+  }
+  .wide .look-art {
+    --s: min(38vh, 30vw);
+  }
+  .wide .rival .portrait {
+    --s: clamp(52px, 25vh, 250px);
+  }
+  .wide .rival-name {
+    font-size: 28px;
+  }
+}
+/* The smallest phones: medals without their names, so the pond stays in sight. */
+@media (orientation: portrait) and (max-height: 640px) {
+  .news:has(.new:nth-child(2)) .feat-new > span:last-child {
+    display: none;
+  }
+  .news:has(.new:nth-child(2)) .feat-new {
+    padding: 0 5px;
   }
 }
