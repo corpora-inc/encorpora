@@ -4,7 +4,9 @@ Patience on a woodland floor. The cards are pressed plants: berries and maple
 leaves (warm), ferns and mushrooms (cool). The court is three birds whose names
 begin with the letters on their cards: J a jay, Q a quail, K a kingfisher. Burr,
 a hedgehog, keeps you company, watches the card in your hand and ties a ribbon
-round every finished pile.
+round every finished pile. The woods come to see Burr: sixteen guests, one after
+another, each for a while on Burr's back. And now and then, after a win, Burr
+rolls over all fifty-two cards and stands up wearing them.
 
 There is no clock, no score to chase and no way to be told off. Undo has no
 limit, hints are free, and a deal that stops keeps the cards it brought home.
@@ -17,7 +19,13 @@ limit, hints are free, and a deal that stops keeps the cards it brought home.
   simulated simple child (`src/core/players.ts`: sees only the open cards,
   plays the first good thing it notices, never looks ahead, never undoes)
   plays the deal twenty times. What it wins often is gentle; the rest is kind.
-  Both lists run from easiest to hardest and are dealt in order.
+  Both lists run from easiest to hardest. The game calls the second kind
+  **Tricky**.
+- **Which comes next** (`src/core/ladder.ts`): a child stands on a rung of the
+  list. A win goes up, a loss goes down, below the first tricky deal too, and the
+  next deal is the nearest one not dealt before. So a child who loses meets
+  deals to win again, and one who wins climbs to the hardest within a hundred.
+  After four gentle wins in a row the card offers *A trickier one*.
 - `src/core/deals.json` (the seeds) ships. `src/core/proofs.json` does not: it
   holds a winning line for each of the 910 deals, and `npm test` replays every
   one, card by card, under the game's own rules.
@@ -38,8 +46,23 @@ limit, hints are free, and a deal that stops keeps the cards it brought home.
 | Burrows | FreeCell | 40 | 80 | 43%, 2% |
 | Tangle | Spiderette, two suits | 20 | 80 | 65%, 0% |
 
-**Today's deal** is chosen by the date alone, always from the proven lists. The
-day of the week says which patience.
+Three simulated children, on real deals through the real save
+(`node tools/career.ts --table`; `tools/career.test.ts` holds them): the careless
+one strays from what looks best, the simple one plays what it notices, the
+patient one also begins a deal again up to three times.
+
+| Share of deals won | deals 1 to 40 | 41 to 80 | 81 to 120 |
+|---|---|---|---|
+| Careless, gentle | 68% | 58% | 55% |
+| Careless, tricky | 43% | 48% | 50% |
+| Simple, gentle | 83% | 63% | 65% |
+| Simple, tricky | 50% | 38% | 58% |
+| Patient, gentle | 98% | 85% | 93% |
+| Patient, tricky | 73% | 60% | 63% |
+
+**Today's deal** is chosen by the date alone, always from the proven lists: the
+gentle ones, and for Fern Path the easiest tricky ones too. The day of the week
+says which patience. One left unfinished at midnight goes on as an ordinary deal.
 
 ## The hand
 
@@ -71,10 +94,15 @@ going and a fast player never waits.
 
 A covered card shows its top strip, so the rank and the suit stand side by side
 there, as large as the width allows (21 px on a 40 px card at 320 px). The four
-marks differ in outline, in colour and, by family, in the paper they lie on. A
-column spreads to use the height (38 px or more between open cards on a tall
+marks differ in outline and in colour. The families differ without colour: warm
+cards are pale with round corners, cool ones a step darker with their corners
+cut, and both show in a covered card's strip. A column spreads to use the height (38 px or more between open cards on a tall
 phone, for a thumb) and draws together when it runs out of room, hidden cards
 first; nothing scrolls.
+
+**One tap, one thing** (`src/game/settle.ts`): for 420 ms after the screen changes
+it takes no press, so a second tap never lands on what the first one revealed.
+A thing not open yet opens a card about it; only that card has a way to buy.
 
 ## What Burr knows
 
@@ -84,44 +112,58 @@ first move), the last place there was one, and whether anything is left to do.
 When no order of moves can do anything more (`Ahead`, an exhaustive search
 checked against a naive one in `mind.test.ts`) a card says so and offers
 *Back to an open path*, *Burr digs out three* (a problem) and *New deal*. When a
-hint finds no way on, the same card offers the way back. It never claims a deal
+hint finds no way on, the same card offers the way back; and when the way was lost
+some moves ago and nobody asked, Burr sniffs and the hint button glows. It never claims a deal
 is lost, only that it has lost the scent.
 
 ## What is new, and when
 
-Everything is earned by play. Cards brought home count whether a deal is won or
-not, so a child who seldom wins opens every patience too. A win presses a find
-into the leaf book (48, each with one true thing about it); a wild win, and any
-win once the book is full, turns one to gold.
+Everything is earned by play. Cards count as they come home, each once, whether a
+deal is won or not and however short the visit. A win presses a find into the
+leaf book (48, each with one true thing about it); a wild win, and any win once
+the book is full, turns one to gold. A thing just opened is shown as a picture on
+the card after the win: a tap puts it on, or deals it.
 
-| Session | New about then |
-|---|---|
-| 1 | Fern Path, taught by Burr's paw whenever a child waits; the first find, the first hat |
-| 2 to 5 | Today's deal, Three Leaves, Cobweb, the first backs and tables |
-| 10 | Windfall, then Burrows; ten finds; the pond, the moth back |
-| 20 | Tangle; the big flower; soon the heather table and the river back |
-| 50 | a full leaf book within reach, gold finds, the lantern |
-| 100 | the last gold finds and the twig crown; the meadow table and the star hedgehog still ahead |
+`npm run --silent career` plays a hundred visits of two deals, by the simple
+child, with no points and no problems. New things, by visit:
 
-`wardrobe.test.ts` plays simulated careers of 130 sessions: something new in the
-windows round sessions 1, 5, 10, 20, 50 and 100, at most 38 dry visits in the
-first hundred, and something still to earn at the end of them. Points open one
-thing sooner (`skus`, priced by the host).
+| Visit | So far | Among them |
+|---|---|---|
+| 1 | 7 | Three Leaves, Toadstool, Acorn cap, Ladybird; 2 finds |
+| 5 | 22 | Autumn, Snail, tricky deals, Cobweb, Fireflies, Robin, Acorn; 4 finds |
+| 10 | 40 | Windfall, Wood mouse, Bumblebee, Garden spider, Burrows, Moth, Pond; 6 finds |
+| 20 | 47 | Scarf, Big flower; 4 finds |
+| 50 | 87 | Tangle, Heather, Snow, River, Wren, Basket, Flock; 29 finds |
+| 100 | 136 | Gold leaf, Mole, Bat; 3 finds; 43 gold |
+
+The longest wait is 4 visits. `tools/career.test.ts` holds, for all three
+children: something new in each of the first ten visits, never twelve without,
+and something still ahead after the hundredth.
+Points open one thing sooner (`skus`, priced by the host).
 
 ## The seam with AMP
 
 - **Rounds**: a deal is a round, scored by the cards that got home (0 to 52).
   Going home keeps the deal for later and ends the round.
-- **Problems**: `chest` is a basket on the card after every second win, while it
-  has something to give. `revive` is Burr's digging, once a deal, when nothing is
+- **Problems**: `chest` is a basket on the card after every second win (counted in
+  the save, so one win a visit is enough), while it has something to give. `revive` is Burr's digging, once a deal, when nothing is
   left to turn: the three cards wanted next come home (in the spider kind, onto
   the longest runs). Each answer gets a moment of the game's own that a tap
   skips. After a miss the card comes back without the offer; declined or
   unavailable, with it, while problems can be asked.
 - **Clock**: none when `settings.hostClock`; else a small one in the bar. At
   time-up a deal in progress is saved as it stands.
-- **Saves**: one JSON document (`src/save.ts`), read defensively and merged field
-  by field. A game is its seed and its moves; today's deal has a place of its own.
+- **Saves**: one JSON document (`src/save.ts`, version 2; version 1 is read and
+  carried over), read defensively and merged field by field. A game is its seed
+  and its moves; today's deal has a place of its own. Nothing begins before the
+  save has come: a tap waits for it, the hand on the title shuffling. Two games
+  in progress are both kept, one set aside for undo to bring back, and a game
+  that is over is remembered, so no older save revives it.
+- **Music**: none yet. `src/game/score.ts` says where play stands (title, shelf,
+  deal, run, nearly, stuck, flying, won, problem, end, with the patience and how
+  much is home) and each action with its weight, step and voice; `Sound.score` is
+  where a score listens.
+- **Pilot**: `settings.pilot` plays gentle deals and leaves wild ones, for the checks.
 - **Reports**: `game-over`, `offer`.
 - **Stress**: `settings.stress` keeps all fifty-two cards flying over the table.
 
@@ -129,23 +171,25 @@ thing sooner (`skus`, priced by the host).
 
 - `src/core/`: pure and deterministic, no DOM. `variants.ts`, `rules.ts`,
   `game.ts` (moves, undo as a replay, text for a save), `tap.ts`, `solver.ts`,
-  `mind.ts`, `players.ts`, `deals.ts`, `finds.ts`, `voice.ts` (what Burr says,
+  `mind.ts`, `players.ts`, `deals.ts`, `ladder.ts`, `finds.ts`, `guests.ts`, `voice.ts` (what Burr says,
   with a memory).
 - `src/save.ts`, `src/wardrobe.ts`: the save, and what is earned and how.
 - `src/game/`: `app.ts` the screens, `table.ts` the cards and the hand,
   `layout.ts` where everything goes, `drop.ts` where a card let go lands,
   `faces.ts`, `suits.ts`, `birds.ts`,
   `backs.ts` the cards, `burr.ts`, `scenery.ts` the six tables, `flourish.ts`
-  the five finales, `finds-art.ts`, `sound.ts` (all synthesised; each home has
+  the five finales, `roll.ts` Burr's own, `finds-art.ts`, `guests-art.ts`,
+  `settle.ts`, `score.ts`, `sound.ts` (all synthesised; each home has
   its own voice and each rank its note), `seam.ts` (tested against a fake
   `Arcade`).
 
 ## Checks
 
-    npm test                rules, 910 proofs, solver, layout, save, careers, seam
+    npm test                rules, 910 proofs, solver, layout, save, ladder, careers, seam
     node tools/hand.ts      whole deals dragged by finger and mouse, exact and careless
+    node tools/taps.ts      every button tapped twice; a save that comes late; time up in mid-drag
     node tools/steady.ts    nothing flashes or replays; undo, double taps, the menu
-    npm run accept          the arcade check's 12 rules, then tools/layout.ts
+    npm run accept          the arcade check's rules, then tools/layout.ts
     node tools/layout.ts --wide
 
 `tools/layout.ts` walks every screen at eight frame sizes with safe-area insets

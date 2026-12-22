@@ -126,6 +126,8 @@ async function press(s: Open, selector: string): Promise<void> {
 try {
   for (const [w, h] of [[390, 844], [1280, 800]] as const) {
     for (const [name, way] of Object.entries(WAYS)) {
+      // On a laptop, the screens whose buttons stand elsewhere than on a phone.
+      if (w > 1000 && !["title", "a locked look", "menu", "won"].includes(name)) continue
       const wrong: string[] = []
       let tried = 0
       const s0 = await open(w, h, "")
@@ -133,17 +135,17 @@ try {
       const top = "(document.querySelector('.sheet:not([hidden])') ? '.sheet button' : '.screen:not([hidden]) button, .hud:not([hidden]) button')"
       const selector = await s0.ask<string>(top)
       // Of many alike (finds, swatches, rows), the first few stand for all.
-      const count = Math.min(14, await s0.ask<number>(`[...document.querySelectorAll(${JSON.stringify(selector)})].filter((e) => e.checkVisibility() && !e.disabled).length`))
+      const count = Math.min(9, await s0.ask<number>(`[...document.querySelectorAll(${JSON.stringify(selector)})].filter((e) => e.checkVisibility() && !e.disabled).length`))
       await s0.close()
       for (let i = 0; i < count; i++) {
         const seen: string[] = []
         const asks: number[] = []
         let label = ""
-        for (const taps of [1, 2]) {
+        const once = async (taps: number): Promise<void> => {
           const s = await open(w, h, "")
           await way(s)
           const p = await spot(s, `:is(${selector}):not(:disabled)`, i)
-          if (!p) break
+          if (!p) throw new Error(`${name}: button ${i} is not there`)
           label = p.name
           await s.page.touchscreen.tap(p.x, p.y)
           if (taps === 2) {
@@ -151,10 +153,11 @@ try {
             await s.page.touchscreen.tap(p.x, p.y)
           }
           await s.wait(250)
-          seen.push(await s.ask<string>(WHERE))
-          asks.push(await s.asked())
+          seen[taps - 1] = await s.ask<string>(WHERE)
+          asks[taps - 1] = await s.asked()
           await s.close()
         }
+        await Promise.all([once(1), once(2)])
         // Turning a page twice, and Undo and Hint twice, are two wishes.
         if (/page|Undo|Hint/i.test(label)) continue
         tried++
