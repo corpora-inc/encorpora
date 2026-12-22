@@ -31,12 +31,12 @@ export const WATERS: readonly Water[] = [
   {
     id: "reef", name: "SUNNY REEF", line: "Wake them with your light", rule: "calm", guardian: "queen",
     cast: [c("drifter", 0, 100), c("darter", 0.5, 60), c("husk", 1.5, 26), c("splitter", 2.6, 24), c("snap", 1.1, 16)],
-    deep: [0.020, 0.105, 0.150], glow: [0.10, 0.40, 0.42],
+    deep: [0.030, 0.190, 0.260], glow: [0.16, 0.52, 0.50],
   },
   {
     id: "kelp", name: "KELP WOOD", line: "The current carries you", rule: "current", guardian: "captain",
     cast: [c("drifter", 0, 40), c("sidle", 0, 80), c("ribbon", 0.8, 50), c("darter", 1.6, 40), c("splitter", 2.4, 26)],
-    deep: [0.016, 0.082, 0.060], glow: [0.16, 0.42, 0.16],
+    deep: [0.024, 0.130, 0.092], glow: [0.20, 0.50, 0.18],
   },
   {
     id: "wreck", name: "LOST SHIP", line: "Treasure lies in the sand", rule: "treasure", guardian: "inkwell",
@@ -51,7 +51,7 @@ export const WATERS: readonly Water[] = [
   {
     id: "ice", name: "UNDER THE ICE", line: "Everything slides here", rule: "ice", guardian: "sail",
     cast: [c("glide", 0, 40), c("drifter", 0, 60), c("leech", 0.6, 40), c("lancer", 1.8, 24), c("sidle", 1.0, 30), c("snap", 1.4, 22)],
-    deep: [0.050, 0.110, 0.180], glow: [0.40, 0.58, 0.70],
+    deep: [0.070, 0.170, 0.270], glow: [0.44, 0.62, 0.74],
   },
   {
     id: "trench", name: "THE QUIET DEEP", line: "Only your light shows the way", rule: "dark", guardian: "oldlamp",

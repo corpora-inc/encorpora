@@ -2524,7 +2524,7 @@ export class Game {
       aberration: this.T.aberration && !this.reduced
         ? Math.min(0.010, this.feel.trauma * this.feel.trauma * 0.014 + (this.overcharge > 0 ? 0.0018 : 0))
         : 0,
-      vignette: 0.85 - this.scheme * 0.2,
+      vignette: (this.dive ? 0.5 : 0.85) - this.scheme * 0.2,
       desat: this.desat,
       bloom: 1 + (this.overcharge > 0 ? 0.42 : 0),
       light: this.scheme,
@@ -2995,7 +2995,7 @@ export class Game {
     const title = this.mode === "title"
     const shine = this.overcharge > 0
     const id = this.deep.diver
-    const size = title ? 46 : 25
+    const size = title ? Math.min(46, this.halfH * 0.15) : 25
     const blink = this.invuln > 0 && !title && !this.reduced ? 0.7 + 0.3 * Math.sin(t * 22) : 1
     const y = this.py + (title && !this.reduced ? Math.sin(t * 1.6) * 7 : 0)
     // Its light, always the brightest thing in the water.

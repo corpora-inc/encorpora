@@ -57,7 +57,8 @@ float cap(vec2 p, vec2 a, vec2 b, float r) {
 }
 float tri(vec2 p, vec2 a, vec2 b, vec2 c) {
   vec2 e0 = b - a, e1 = c - b, e2 = a - c;
-  float s = sign(e0.x * e2.y - e0.y * e2.x);
+  // Under 0 inside, whichever way round the corners were given.
+  float s = -sign(e0.x * e2.y - e0.y * e2.x);
   vec2 v0 = p - a, v1 = p - b, v2 = p - c;
   float d0 = s * (v0.x * e0.y - v0.y * e0.x) / length(e0);
   float d1 = s * (v1.x * e1.y - v1.y * e1.x) / length(e1);
@@ -292,7 +293,8 @@ void main() {
     vec4 b = beast(id, uv, p0, v_col.rgb);
     float k = b.a * v_col.a;
     if (k <= 0.004) discard;
-    o_col = vec4(mix(b.rgb, vec3(1.0), clamp(p1, 0.0, 0.85)) * k, k);
+    // A little over full: the film curve at the end takes it back down.
+    o_col = vec4(mix(b.rgb * 1.3, vec3(1.2), clamp(p1, 0.0, 0.85)) * k, k);
     return;
   }
   float a  = 0.0;

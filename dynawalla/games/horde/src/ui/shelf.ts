@@ -123,7 +123,8 @@ export class Shelf {
     this.fill(page)
     this.body.scrollTop = 0
     this.sheet.classList.add("hz-open")
-    this.sheet.querySelector<HTMLElement>(".hz-chosen, .hz-tile:not(:disabled)")?.focus({ preventScroll: true })
+    const at = this.sheet.querySelector<HTMLElement>(".hz-tile.hz-chosen") ?? this.sheet.querySelector<HTMLElement>("button")
+    at?.focus({ preventScroll: true })
     this.onOpen(true)
   }
 

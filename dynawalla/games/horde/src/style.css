@@ -1238,13 +1238,13 @@
 /* ---- in the water ---- */
 .hz-where {
   position: absolute;
-  left: 12px;
-  top: calc(var(--dw-safe-top, 0px) + var(--hz-chrome-top) + 3px);
-  font-size: 10px;
+  right: calc(12px + var(--dw-safe-right, 0px));
+  bottom: calc(46px + var(--dw-safe-bottom, 0px));
+  font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.08em;
-  color: #cfe8f6;
-  max-width: 28vw;
+  color: #dff4ff;
+  text-shadow: 0 1px 4px rgba(2, 16, 32, 0.9);
 }
 .hz-wish {
   position: absolute;
