@@ -266,3 +266,11 @@ test("on another device, the server says whose payment it is: hers needs nothing
   expect(await screen.findByText(/Ada’s plan starts by itself/)).toBeTruthy();
   expect(server.claims).toEqual([]);
 });
+
+test("a confirmation that may be another child's names nobody", async () => {
+  open(`${pay("ben")}/done`);
+  expect(
+    await screen.findByText(/open Plans to choose who the plan is for/),
+  ).toBeTruthy();
+  expect(screen.queryByText("For Ben")).toBeNull();
+});
