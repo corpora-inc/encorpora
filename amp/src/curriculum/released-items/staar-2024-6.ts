@@ -134,7 +134,7 @@ export const staar2024Grade6 = defineLedger(
       item: { number: "9", page: "rationale PDF p.10" },
       responseFormat: "choice",
       standards: ["TEKS.6.3.8.A"],
-      archetypeIds: ["angle.relationships"],
+      archetypeIds: ["triangle.side-angle-order"],
       demand:
         "Order a triangle's sides from greatest to least using two given angles",
       status: "covered",
