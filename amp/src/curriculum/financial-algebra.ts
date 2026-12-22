@@ -43,7 +43,7 @@ export const newSkills: CourseSkill[] = [
     strand: "algebra",
     description:
       "Compare housing costs, payment limits, equity and final loan obligations.",
-    prerequisites: ["fa-credit", "linear-equations"],
+    prerequisites: ["fa-credit", "linear-equations", "percentages"],
   },
   {
     id: "fa-insurance",
@@ -52,7 +52,7 @@ export const newSkills: CourseSkill[] = [
     strand: "functions",
     description:
       "Model policy costs as a covered loss crosses deductible thresholds.",
-    prerequisites: ["percent-change", "compare-functions"],
+    prerequisites: ["compare-functions", "piecewise-functions", "percentages"],
   },
   {
     id: "fa-savings",
@@ -61,7 +61,7 @@ export const newSkills: CourseSkill[] = [
     strand: "functions",
     description:
       "Move amounts between dates, accumulate deposits and adjust for price changes.",
-    prerequisites: ["exponential-models", "two-step-equations"],
+    prerequisites: ["exponential-models"],
   },
   {
     id: "fa-investment",
@@ -70,7 +70,7 @@ export const newSkills: CourseSkill[] = [
     strand: "data",
     description:
       "Track investment income, trading costs and portfolio returns against evidence.",
-    prerequisites: ["percent-change", "mean-median", "signed-multiplication"],
+    prerequisites: ["percent-change", "mean-median", "signed-addition"],
   },
   {
     id: "fa-retirement",
@@ -79,7 +79,7 @@ export const newSkills: CourseSkill[] = [
     strand: "functions",
     description:
       "Compare employer contributions, tax timing and income from accumulated savings.",
-    prerequisites: ["fa-savings", "linear-equations"],
+    prerequisites: ["fa-savings", "percent-change"],
   },
   {
     id: "fa-bank-services",
@@ -88,7 +88,7 @@ export const newSkills: CourseSkill[] = [
     strand: "algebra",
     description:
       "Reconcile transaction records, correct charges and distinguish earnings from deposits.",
-    prerequisites: ["percent-change", "signed-addition", "unit-rates"],
+    prerequisites: ["signed-addition", "financial-literacy-middle"],
   },
   {
     id: "fa-business",
@@ -97,7 +97,13 @@ export const newSkills: CourseSkill[] = [
     strand: "functions",
     description:
       "Combine revenue and cost functions, locate a sales threshold and evaluate tiered prices.",
-    prerequisites: ["linear-models", "linear-equations", "function-evaluation"],
+    prerequisites: [
+      "linear-models",
+      "linear-equations",
+      "function-evaluation",
+      "linear-inequalities",
+      "financial-literacy-elementary",
+    ],
   },
   {
     id: "fa-market-pricing",
@@ -138,6 +144,7 @@ export const newSkills: CourseSkill[] = [
       "percentages",
       "unit-rates",
       "two-step-equations",
+      "aq-composite-ratings",
     ],
   },
   {
@@ -156,7 +163,7 @@ export const newSkills: CourseSkill[] = [
     strand: "data",
     description:
       "Build and interpret payment and screening tables using joint and conditional shares.",
-    prerequisites: ["two-way-tables", "percent-change"],
+    prerequisites: ["two-way-tables", "categorical-association", "percentages"],
   },
   {
     id: "fa-reports",

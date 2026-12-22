@@ -36,14 +36,6 @@ export const family = {
   },
   connections: [
     {
-      from: "fraction-equivalence",
-      to: "ratios",
-      kind: "extension",
-      explanation:
-        "Equivalent fractions and equivalent ratios both come from multiplying the two parts by one number. Checking whether a group keeps a ratio uses the same scaling that checks a fraction.",
-      templateIds: ["equivalent-ratios-select"],
-    },
-    {
       from: "decimal-place-value",
       to: "approximate-roots",
       kind: "related",

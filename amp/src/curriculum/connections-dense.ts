@@ -1,6 +1,5 @@
 /** Skill-to-skill links: from|to|kind|explanation|template of either skill. Navigation only, never prerequisites. */
 export const denseConnectionTable = `
-write-numerals|teen-place-value|extension|A teen numeral writes one ten as the digit 1 and the extra ones as the second digit, so 14 is written as 1 ten and 4 ones.|teen-frame-compose
 write-numerals|tens-and-ones|extension|Writing a numeral for a quantity extends to two digits: the left digit counts tens and the right digit counts ones.|tens-ones-model
 write-numerals|picture-bar-graphs|application|The count in each category is written as a numeral, and that numeral names how tall its bar is.|bar-chart-total
 write-numerals|count-to-100|related|Counting forward writes each next numeral in a fixed pattern, so the missing numeral in a count sequence is the one the pattern requires.|count-sequence-missing
@@ -22,16 +21,13 @@ make-ten|money-values|application|Pairs that make ten give pairs of coins that m
 facts-within-5|arrays|application|The total in a small array is found by adding its rows, and the sums stay within the facts to 5.|small-array-total
 facts-within-5|three-addends|application|Adding three small numbers combines facts already known: add two first, then the third.|three-addend-story
 teen-place-value|counting-arithmetic|related|Teen numbers count on from ten, the same way a count-on strategy begins at a number and moves forward one at a time.|count-on-back
-teen-place-value|addition-within-20|application|Adding 8 + 5 by filling a ten leaves 3 more ones, which is the teen number 13 made of one ten and three ones.|make-ten-remainder
 teen-place-value|ten-more-less|extension|A teen is ten plus ones, so ten more than 14 changes the tens and leaves the ones, which is the same idea as for larger numbers.|ten-more-or-less
 compare-attributes|categorical-data|application|Sorting objects by a measurable attribute like length or weight makes the categories that a picture graph counts.|categorical-summary
 compare-attributes|shape-attributes|related|Both skills describe an object by an attribute: length, weight or capacity for measuring, and sides or corners for shapes.|defining-attribute
 compare-attributes|mass-volume|extension|Comparing which of two objects is heavier or holds more becomes measuring with a balance or reading a liquid volume.|balance-mass
 compare-attributes|name-shapes|related|Both sort things by an attribute. Comparing sorts by length, weight or capacity, and naming shapes sorts by sides and corners.|find-named-shape
-name-shapes|sort-and-count|application|To sort shapes into groups and count each group, you must name or recognise each shape.|sort-shapes-count
 sort-and-count|two-way-tables|extension|Sorting by one attribute and counting each group extends to sorting by two attributes at once, which fills the cells of a two-way table.|two-way-missing
 sort-and-count|event-sets|application|Counting the objects in a sorted category is counting the members of a set, which is how outcomes of an event are counted.|event-set-count
-sort-and-count|compare-small-groups|application|After sorting, the counts of two piles are compared to see which has more.|compare-groups
 compose-shapes|composite-measurement|extension|Putting simple shapes together to build a bigger one is reversed when a composite figure is split into simple shapes to find its area.|composite-area
 compose-shapes|triangle-area|application|Cutting a polygon into rectangles and triangles uses the same decomposing idea as taking a shape apart into smaller shapes.|polygon-area-decompose
 compare-small-groups|line-plots|related|Comparing the number of dots stacked at two values on a line plot is the same group comparison, with each stack standing for a group.|staar-dot-plot-threshold
@@ -101,7 +97,6 @@ polygon-properties|geometric-definitions|extension|Counting the sides and angles
 compose-shapes|polygon-properties|extension|A shape built from smaller shapes is itself a polygon whose sides and angles can be counted and named.|name-polygon
 missing-factor|unit-rates|application|Finding how many items are in each group is an unknown factor, and the unit rate is the same quantity: the total divided by the number of groups.|unit-rate
 missing-factor|formula-rearrangement|extension|An unknown factor is found by dividing the product by the other factor. Solving a formula for one variable divides by the other factors in the same way.|formula-isolate
-operation-properties|expression-properties|extension|Splitting an array into two parts to multiply is the distributive property. With a letter in place of a number it shows two expressions are equivalent.|distributive-expression-choice
 multi-operation-stories|linear-models|application|A story with a starting amount and a repeated change is a linear model: start plus rate times number of steps.|purchase-change
 multi-operation-stories|financial-literacy-elementary|application|Buying, selling and paying costs are several operations in order, and the result is profit or what is left.|purchase-change
 arithmetic-patterns|arithmetic-sequences|extension|A pattern that adds the same number each time is an arithmetic sequence, written with a first term and a common difference.|arithmetic-term
@@ -115,7 +110,6 @@ fraction-model|probability|application|The probability of an outcome is the frac
 fraction-model|percentages|extension|A percent is a fraction with denominator 100, so a fraction model with 100 equal parts shows a percent.|percent-grid-model
 fraction-model|ratios|related|A part-to-whole ratio is a fraction of the whole, while a ratio can also compare two parts.|ratio-missing
 sort-and-count|fraction-model|related|Sorting a group and counting one category gives a part and a whole, which a fraction names: 3 of 8 shapes are red.|fraction-model
-fractions-number-line|decimal-fractions|extension|A fraction with denominator 10 or 100 has a decimal name, and both name the same point on the number line.|decimal-line-point
 fractions-number-line|absolute-value|extension|Distance between two points on a number line is found by counting units, and the same idea measures distance from zero in both directions.|number-line-distance
 fractions-number-line|approximate-roots|application|A square root is placed on the number line between two whole numbers by comparing its square with the squares of those whole numbers.|root-between-integers
 equivalent-fractions|percentages|application|A fraction is renamed as a percent by finding an equivalent fraction with denominator 100.|percent-forms-and-parts
@@ -151,13 +145,11 @@ fraction-times-whole|probability|application|The expected number of times an eve
 decimal-fractions|irrational-numbers|related|Every fraction has a decimal name that ends or repeats, and a repeating decimal is converted back to a fraction.|repeating-decimal-to-fraction
 compare-decimals|approximate-roots|application|Comparing the decimal approximations of two roots decides which is greater.|compare-irrational-values
 compare-decimals|scientific-notation|extension|Comparing numbers in scientific notation compares the powers of ten first, then compares the decimal parts as in comparing decimals.|scientific-times-larger
-area-perimeter-models|geometric-design|application|A fixed amount of fence gives a rectangle whose area is found from one side length, a design constraint with a greatest area.|geometric-design-constraint
 area-perimeter-models|nonlinear-equation-modeling|extension|Fixing the perimeter of a rectangle makes its area a quadratic function of one side.|quadratic-context-model
 lines-symmetry|polygon-symmetries|extension|A line of symmetry is a reflection that maps a polygon onto itself, so counting lines of symmetry counts some of its symmetries.|polygon-symmetry-counts
 lines-symmetry|function-transformations|related|A graph symmetric about the y-axis has a line of symmetry, and this is what makes a function even.|fl-even-odd-classify
 categorical-data|categorical-association|extension|Counting each category in a picture graph extends to relative frequencies, which compare the share of each category within a group.|relative-frequency-percent
 shape-attributes|triangle-construction|application|Whether three side lengths make a triangle depends on a defining attribute of triangles: the two shorter sides together must exceed the longest.|triangle-conditions
-powers-of-ten|scientific-notation|extension|Multiplying and dividing by powers of ten shifts digits, and scientific notation writes any number as a digit string times one power of ten.|standard-to-scientific
 powers-of-ten|exponent-laws|extension|Multiplying 10 to the power a by 10 to the power b gives 10 to the power a + b, the first exponent law, shown with place value.|product-of-powers-exponent
 decimal-place-value|irrational-numbers|related|A rational number has a decimal that ends or repeats, and irrational numbers have decimals that do neither, which place value helps classify.|classify-real-number
 decimal-place-value|percentages|extension|A percent is hundredths, so a decimal to the hundredths place is read as a percent.|percent-forms-and-parts
@@ -182,7 +174,6 @@ gcf-lcm|rational-expressions|application|Adding rational expressions uses the le
 fraction-addition|gcf-lcm|extension|Adding unlike fractions uses a common denominator. The least common multiple of the denominators is the smallest one that works.|least-common-multiple
 expression-properties|polynomial-identities|extension|Equivalent expressions have equal values for every input, and a polynomial identity is such an equivalence.|polynomial-identity-use
 one-step-equations|percent-change|application|Finding the original amount before a percent change is a one-step equation with an unknown factor.|percent-change-original
-simple-inequalities|function-domain-range|application|The inputs a situation allows are described by an inequality, which gives the domain.|context-domain-range
 simple-inequalities|systems-modeling|application|A set of limits in a situation is a system of inequalities, and a solution satisfies all of them.|constraint-feasible
 dependent-variables|linear-equation-modeling|extension|Naming the independent and dependent variable sets up a linear equation whose slope and intercept have meaning in the situation.|interpret-linear-parameters
 fractional-prism-volume|solid-volume-models|application|Volumes of prisms with fractional edges are used to find volumes of composite solids in a modeling situation.|solid-volume-context
@@ -226,7 +217,6 @@ scientific-notation|exponential-models|application|Quantities that change by fac
 compare-functions|growth-comparison|extension|Comparing rates of change of two functions extends to comparing linear and exponential growth over long times.|linear-or-exponential
 qualitative-graphs|trigonometric-graphs|extension|A graph that rises and falls repeatedly describes a periodic situation, and the sinusoid parameters measure that pattern.|sinusoid-parameters
 qualitative-graphs|average-rate-change|extension|Reading where a graph increases or decreases becomes measuring how fast, with the average rate over an interval.|average-rate-display
-triangle-angle-theorems|circle-theorems|application|Angle sums in triangles are used to find angles in circles, such as in isosceles triangles made of two radii.|circle-radii-triangle
 triangle-angle-theorems|inscribed-polygons|application|Angles of a polygon in a circle are found by splitting it into triangles whose angles sum to 180 degrees.|inscribed-polygon-reasoning
 scatterplots|model-validation|extension|A trend line on a scatterplot is a model, and model validation checks how well it fits the data.|model-residual-conclusion
 units-and-precision|sampling-margin-error|related|A measurement has an error bound, as a sample estimate has a margin of error, and each says how far the true value may be.|measurement-error-bound
@@ -315,7 +305,6 @@ complex-distance|vectors|related|The distance between complex numbers is the len
 complex-distance|segment-division|related|The midpoint of two complex numbers is their average, the same as the midpoint of a segment.|complex-distance-midpoint
 complex-factorization|polynomial-zeros|application|Writing a polynomial as a product of complex linear factors shows each zero and its multiplicity.|zero-multiplicity
 complex-factorization|polynomial-identities|extension|The difference of squares identity extends to a sum of squares over the complex numbers: x squared + 1 = (x + i)(x - i).|polynomial-identity-use
-fundamental-theorem-algebra|polynomial-zeros|extension|A polynomial of degree n has n complex zeros counted with multiplicity, which is used to count and find zeros.|polynomial-root-count
 fundamental-theorem-algebra|rational-function-behavior|application|After common factors cancel, the real zeros left in the numerator are the x-intercepts and those left in the denominator are the vertical asymptotes. The degrees say how many there can be at most.|rational-function-features
 model-quantities|systems-modeling|application|A system of equations for a situation needs each quantity defined first, with a variable and a unit for each.|system-equation-choice
 model-quantities|geometric-modeling|application|A geometric model of a situation needs defined quantities such as length, area and their units.|geometric-model-choice
@@ -351,7 +340,6 @@ cross-representation-comparison|periodic-modeling|application|A periodic model c
 growth-comparison|sequence-sums|application|The total of an exponentially growing quantity over equal steps is a geometric series.|geometric-series-sum
 growth-comparison|nonlinear-systems|application|Where a linear and an exponential model are equal is a solution of a system with a curve.|nonlinear-system-solve
 special-angle-values|vectors|application|The components of a vector at 30, 45 or 60 degrees use exact values of the special angles.|vector-components
-trigonometric-symmetry|trigonometric-equations|application|Symmetry of the unit circle gives a second solution of a trigonometric equation in each period.|trig-equation-solutions
 trigonometric-symmetry|polar-coordinates|related|Symmetry of sine and cosine shows in polar curves, such as symmetry across the axes.|polar-graph-identify
 periodic-modeling|regression-interpretation|related|Fitting a sinusoid to data is a nonlinear regression, and a line fit is the linear case.|nonlinear-data-model
 periodic-modeling|vector-modeling|related|The position of a point moving around a circle is a vector whose components are a cosine and a sine of time.|vector-resultant
@@ -427,7 +415,6 @@ statistical-report-critique|statistical-summary-comparison|related|A report that
 statistical-summary-comparison|regression-interpretation|related|An outlier changes a mean, and it can also change a fitted line, so both are judged with outliers in mind.|outlier-center-shift
 categorical-association|causal-claims|related|A strong association in a two-way table does not show that one variable causes the other.|causal-claim-choice
 categorical-association|statistical-report-critique|application|Reports that state percents from a table are checked by comparing the right conditional frequencies.|conditional-frequency-choice
-regression-interpretation|model-validation|extension|Residuals from a regression line are used to decide whether the model should be kept or revised.|residual-function-fit
 causal-claims|fair-random-decisions|related|Random assignment is a fair random procedure that gives every subject the same chance of each treatment.|study-design-choice
 causal-claims|empirical-distributions|related|Reshuffling treatment labels many times builds an empirical distribution of differences, against which an observed difference supporting a causal claim is judged.|causal-claim-choice
 random-variables|normal-distributions|extension|A continuous random variable with a bell-shaped distribution is described by a mean and standard deviation.|normal-model-rule
@@ -472,12 +459,10 @@ coordinate-distance|special-right-triangles|application|The distance from (0, 0)
 fraction-multiplication|independent-events|application|The probability of two independent events is the product of their probabilities, a product of fractions.|independent-events-probability
 rational-exponents|logarithm-properties|related|Logarithm rules restate exponent rules, and changing the base uses powers with rational exponents.|change-of-base
 polynomial-identities|complex-conjugates|application|The difference of squares identity gives (a + bi)(a - bi) = a squared + b squared, the product of a number and its conjugate.|complex-conjugate-division
-dependent-variables|model-quantities|extension|Naming the independent and dependent variable begins modeling, and each modeled quantity also needs a unit.|model-quantity-roles
 signed-numbers|number-system-closure|extension|Sorting numbers into whole, integer and rational sets begins checking whether each set is closed under an operation.|number-system-closure-classify
 dilation-properties|similarity-theorems|application|A dilation keeps ratios of lengths, which makes corresponding sides of similar triangles proportional.|similarity-theorem-length
 fraction-addition|probability-addition|application|The probability of one event or another adds their probabilities, which are fractions.|addition-rule-probability
 slope|similarity-proofs|extension|Slope triangles on one line are similar by AA, which is why the slope is the same everywhere on the line.|slope-constant-similar-triangles
-congruence-criteria|similarity-proofs|application|After a dilation makes one pair of sides equal, ASA finishes the proof that two equal angles make triangles similar.|aa-criterion-proof-build
 graph-structure|graph-coloring|related|When every link joins a student to a project, two colors are enough: one for students and one for projects.|fd-bipartite
 graph-matrix|pcx-matrix-models|application|A table of links shows which places lead to which. Put a percent on each link and you can follow how many bikes move in each round.|pcx-transition
 `;

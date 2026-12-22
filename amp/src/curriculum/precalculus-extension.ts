@@ -29,7 +29,7 @@ export const newSkills: CourseSkill[] = [
     "Use the line through two known points to estimate an interior value and explain curvature bias.",
     "modeling",
     "pcx-rate-patterns",
-    "function-evaluation",
+    "linear-models",
   ),
   skill(
     "model-constraints",
@@ -88,6 +88,7 @@ export const newSkills: CourseSkill[] = [
     "logarithm-properties",
     "exponential-models",
     "average-rate-change",
+    "linear-models",
   ),
   skill(
     "reciprocal-trig",
@@ -111,7 +112,6 @@ export const newSkills: CourseSkill[] = [
     "Connect a circle equation, its two branches and a parametrization of its points.",
     "geometry",
     "circle-equations",
-    "radians-unit-circle",
     "function-domain-range",
   ),
   skill(
