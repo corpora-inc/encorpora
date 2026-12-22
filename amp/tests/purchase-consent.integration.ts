@@ -1828,7 +1828,7 @@ test(
           (grant) => grant.status,
         );
       assert.deepEqual(await status(), ["active"]);
-      payment.fullRefundAt = payment.paidAt + 1;
+      payment.fullRefundAt = payment.paidAt;
       assert.deepEqual(await f.deliver(payment, "charge.refunded"), {
         processed: 1,
         failed: 0,

@@ -399,6 +399,18 @@ export async function settleEnrollment(
   }
 }
 
+/** Whether this database has enrollment purchases (a fixture at an earlier
+ * migration boundary has none). */
+export async function enrollmentTables(
+  db: Pick<PoolClient, "query">,
+): Promise<boolean> {
+  return !!(
+    await db.query(
+      "SELECT to_regclass('amp_account_entitlements') AS relation",
+    )
+  ).rows[0]?.relation;
+}
+
 /** Whether a learner has access now, or has it coming. */
 async function hasReservedAccess(client: PoolClient, learnerId: string) {
   const access = await accessGrantsFor(client, [learnerId]);
@@ -419,6 +431,8 @@ export async function closeOtherCheckouts(
   learnerId: string,
   keep: string,
 ): Promise<void> {
+  // Before enrollment purchases there is one way in, and nothing to close.
+  if (!(await enrollmentTables(client))) return;
   const others = await client.query<{ id: string; session_id: string }>(
     `SELECT c.id,c.session_id FROM amp_stripe_checkouts c
      WHERE c.namespace=$1 AND c.account_id=$2 AND c.id<>$4 AND NOT c.closed

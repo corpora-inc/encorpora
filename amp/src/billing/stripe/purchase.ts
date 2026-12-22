@@ -9,6 +9,7 @@ import {
   type PriceTier,
   type StripeBillingConfig,
 } from "./config.js";
+import { enrollmentTables } from "./enrollment.js";
 import type { StripeBilling } from "./service.js";
 import type { AnnualOffer, PurchaseStatus } from "./purchase-contracts.js";
 
@@ -84,6 +85,7 @@ export async function cardPaymentState(
   learnerId: string,
 ): Promise<"confirming" | "paid" | null> {
   const { repository } = billing;
+  if (!(await enrollmentTables(repository.pool))) return null;
   const found = (
     await repository.pool.query<{ session_id: string; paid: boolean }>(
       `SELECT c.session_id,EXISTS(SELECT 1 FROM amp_account_entitlements e
