@@ -15,7 +15,7 @@ import {
   useKeypadCaret,
 } from "./lib/keypadEdit";
 import { acceptedAnswer } from "../math/answer-format";
-import { displayAnswer } from "../math/polish";
+import { enteredAnswer, workedAnswer } from "../math/polish";
 import {
   joinAnswerLabels,
   parseSelection,
@@ -375,7 +375,8 @@ export function PracticeWorkspace(props: Props) {
       visibleSteps(problem.figure.scene.steps ?? [], "hint").length)
       ? problem.figure.scene
       : null;
-  const displayResponse = (value: string) => {
+  // `typed`: the learner's own answer, shown as they wrote it.
+  const displayResponse = (value: string, typed = false) => {
     if (pegs) return pegBoardAnswerText(pegs, value);
     if (problem.response.kind === "line-plot-build")
       return linePlotBuildAnswerText(problem.response, value);
@@ -409,7 +410,7 @@ export function PracticeWorkspace(props: Props) {
         problem.response.options.find((option) => option.id === value)?.label ??
         "Unavailable answer"
       );
-    return props.strand === "fractions" ? value : displayAnswer(value);
+    return typed ? enteredAnswer(value) : workedAnswer(value, props.strand);
   };
   const input = useRef<HTMLInputElement>(null);
   const prompt = useRef<HTMLHeadingElement>(null);
@@ -1544,7 +1545,7 @@ export function PracticeWorkspace(props: Props) {
               ? "chose"
               : "entered"
         } `}
-        <MathText text={displayResponse(outcome.response)} />
+        <MathText text={displayResponse(outcome.response, true)} />
         {support && `, ${support}`}
       </>
     );
@@ -1607,7 +1608,7 @@ export function PracticeWorkspace(props: Props) {
                     )}
                     <span className="sr-only">
                       . {review?.who ? `${review.who}’s` : "Your"} last line:{" "}
-                      {spokenMath(displayResponse(outcome.response))}
+                      {spokenMath(displayResponse(outcome.response, true))}
                     </span>
                     {support && `, ${support}`}
                   </small>
@@ -1618,7 +1619,7 @@ export function PracticeWorkspace(props: Props) {
                     {partsSummary(parts, outcome)}
                     <span className="sr-only">
                       . {review?.who ? `${review.who} chose` : "You chose"}:{" "}
-                      {spokenMath(displayResponse(outcome.response))}
+                      {spokenMath(displayResponse(outcome.response, true))}
                     </span>
                     {support && `, ${support}`}
                   </small>
@@ -1626,7 +1627,7 @@ export function PracticeWorkspace(props: Props) {
                   <small>
                     <span className="sr-only">
                       {review?.who ? `${review.who} entered` : "You entered"}{" "}
-                      {displayResponse(outcome.response)}.
+                      {displayResponse(outcome.response, true)}.
                     </span>
                     {support && capitalize(support)}
                   </small>
@@ -1640,7 +1641,7 @@ export function PracticeWorkspace(props: Props) {
                       {review?.who
                         ? `${review.who} entered`
                         : "You entered"}{" "}
-                      {displayResponse(outcome.response)}.
+                      {displayResponse(outcome.response, true)}.
                     </span>
                     {support && ` ${capitalize(support)}.`}
                   </small>
@@ -1650,7 +1651,7 @@ export function PracticeWorkspace(props: Props) {
                   <small>
                     <span className="sr-only">
                       {review ? `${review.who} placed` : "You placed"}{" "}
-                      {spokenMath(displayResponse(outcome.response))}
+                      {spokenMath(displayResponse(outcome.response, true))}
                       {support ? ", " : "."}
                     </span>
                     {support && capitalize(support)}
