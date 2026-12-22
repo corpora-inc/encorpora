@@ -73,12 +73,13 @@ export const regentsAlgebra2Trigonometry2016June = defineLedger(
       archetypeIds: ["expression.radical-simplify"],
       demand:
         "Rationalize a denominator that is a whole number minus a square root",
-      status: "covered",
-      templateIds: ["rationalize-radical-denominator"],
+      status: "partial",
+      templateIds: [
+        "rationalize-radical-denominator",
+        "complex-conjugate-division",
+      ],
       limitations:
-        "rationalize-radical-denominator (binomial denominator) rationalizes a whole number over a whole number plus or minus a square root by its conjugate and chooses the simplified form.",
-      labeledBy: "agent:types-to-date-relabel",
-      labeledAt: "2026-12-22",
+        "rationalize-radical-denominator clears a single radical term; multiplying by the conjugate of a binomial denominator is practiced only for complex numbers.",
     },
     {
       section: "Part I",
@@ -292,12 +293,10 @@ export const regentsAlgebra2Trigonometry2016June = defineLedger(
       archetypeIds: ["circle.coordinate"],
       demand:
         "Choose the equation of a circle from its center and a point on the circle",
-      status: "covered",
+      status: "partial",
       templateIds: ["circle-equation"],
       limitations:
-        "circle-equation gives a center and a point on the circle and chooses the full equation; the choices reverse the signs of the center, use the point as the center or add the legs without squaring.",
-      labeledBy: "agent:types-to-date-relabel",
-      labeledAt: "2026-12-22",
+        "circle-equation gives the center form and asks only for r squared from a center and a point; choosing the full equation, where the signs of the center are also tested, is not practiced.",
     },
     {
       section: "Part I",
@@ -384,12 +383,10 @@ export const regentsAlgebra2Trigonometry2016June = defineLedger(
       archetypeIds: ["nonlinear.root-relations"],
       demand:
         "Choose the quadratic equation whose roots have a given negative fractional sum and a fractional product",
-      status: "covered",
-      templateIds: ["quadratic-root-relations"],
+      status: "partial",
+      templateIds: ["quadratic-root-relations", "sat-entry-root-relations"],
       limitations:
-        "quadratic-root-relations states a fractional sum and product of the two solutions and chooses the equation, with the coefficients swapped or a sign reversed in the other choices.",
-      labeledBy: "agent:types-to-date-relabel",
-      labeledAt: "2026-12-22",
+        "The families find the sum or product of the roots from the coefficients; choosing the equation from a given sum and product, the reverse direction, is not practiced.",
     },
     {
       section: "Part II",

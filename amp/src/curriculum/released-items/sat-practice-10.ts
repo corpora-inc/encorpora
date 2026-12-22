@@ -420,12 +420,10 @@ export const satPractice10 = defineLedger(
       archetypeIds: ["bivariate.linear-fit"],
       demand:
         "Choose the equation of a drawn line of best fit from the signs of its slope and intercept",
-      status: "covered",
-      templateIds: ["trend-line-equation"],
+      status: "partial",
+      templateIds: ["trend-line-predict", "scatter-association-choice"],
       limitations:
-        "trend-line-equation (equation) draws a scatterplot with its line of best fit and chooses the equation; the other choices change the sign of the slope or of the intercept.",
-      labeledBy: "agent:types-to-date-relabel",
-      labeledAt: "2026-12-22",
+        "trend-line-predict computes a slope from marked points and predicts numerically; no choosing a best-fit equation by slope and intercept signs.",
     },
     {
       section: "Math module 2",

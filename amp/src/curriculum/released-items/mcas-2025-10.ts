@@ -24,12 +24,10 @@ export const mcasGrade10 = defineLedger(
       archetypeIds: ["inequality.solve"],
       demand:
         "Find the least value of x that satisfies a one-variable inequality",
-      status: "covered",
-      templateIds: ["sat-entry-inequality-integer", "affine-linear-inequality"],
+      status: "partial",
+      templateIds: ["affine-linear-inequality"],
       limitations:
-        "sat-entry-inequality-integer solves a one-variable inequality, including inclusive ones, and enters the least or greatest integer that satisfies it; the choices are plain numbers.",
-      labeledBy: "agent:types-to-date-relabel",
-      labeledAt: "2026-12-22",
+        "affine-linear-inequality chooses the solution set of an inequality; naming the minimum value that satisfies it is not practiced.",
     },
     {
       section: "Session 1",
@@ -127,12 +125,10 @@ export const mcasGrade10 = defineLedger(
       archetypeIds: ["system.solve"],
       demand:
         "Find the x-coordinate where two lines written as y equals expressions intersect",
-      status: "covered",
-      templateIds: ["sat-entry-system-solve"],
+      status: "partial",
+      templateIds: ["linear-system-x"],
       limitations:
-        "sat-entry-system-solve enters one variable of a two-equation system; two equations solved for y are a simpler case and the choices are plain numbers.",
-      labeledBy: "agent:types-to-date-relabel",
-      labeledAt: "2026-12-22",
+        "linear-system-x solves standard-form systems for x; lines written in slope-intercept form are not verified in the checked samples.",
     },
     {
       section: "Session 1",
@@ -257,12 +253,10 @@ export const mcasGrade10 = defineLedger(
       archetypeIds: ["inequality.graph"],
       demand:
         "Choose the graph of the solution set of a two-variable inequality",
-      status: "covered",
-      templateIds: ["inequality-graph-choice"],
+      status: "partial",
+      templateIds: ["half-plane-inequality"],
       limitations:
-        "inequality-graph-choice chooses, among four drawn regions, the graph of a stated two-variable inequality.",
-      labeledBy: "agent:types-to-date-relabel",
-      labeledAt: "2026-12-22",
+        "half-plane-inequality names the inequality of a shaded region; the inverse, choosing the graph for a stated inequality, is not practiced.",
     },
     {
       section: "Session 1",

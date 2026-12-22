@@ -23,12 +23,10 @@ export const mcasGrade8 = defineLedger(
       standards: ["8.EE.C.8"],
       archetypeIds: ["system.solve"],
       demand: "Choose the solution of a system with one equation solved for y",
-      status: "covered",
+      status: "partial",
       templateIds: ["linear-system-pair"],
       limitations:
-        "linear-system-pair chooses the ordered pair that satisfies two linear equations, with negative coefficients and equations that give one variable directly; an equation already solved for y is a simpler case.",
-      labeledBy: "agent:types-to-date-relabel",
-      labeledAt: "2026-12-22",
+        "linear-system-pair chooses the ordered pair satisfying two standard-form equations; a system whose first equation is already solved for y and whose second has negative coefficients is not verified in the checked samples.",
     },
     {
       section: "Session 1",
@@ -227,12 +225,10 @@ export const mcasGrade8 = defineLedger(
       archetypeIds: ["function.graph-shape"],
       demand:
         "Choose the statement that describes a graph as linear or nonlinear and increasing",
-      status: "partial",
-      templateIds: ["story-graph-match"],
+      status: "missing",
+      templateIds: [],
       limitations:
-        "story-graph-match tells whether a marked piece of a graph is linear or nonlinear, with the reason, and separately whether a graph is increasing, constant or decreasing; one statement that joins both for a whole graph is not practiced.",
-      labeledBy: "agent:types-to-date-relabel",
-      labeledAt: "2026-12-22",
+        "No family classifies a graph as linear or nonlinear and increasing or decreasing from its shape.",
     },
     {
       section: "Session 2",
@@ -273,12 +269,10 @@ export const mcasGrade8 = defineLedger(
       archetypeIds: ["bivariate.scatter", "bivariate.linear-fit"],
       demand:
         "Choose the statement that justifies a line of best fit and the association shown",
-      status: "covered",
-      templateIds: ["trend-line-fit-assess", "scatter-association-choice"],
+      status: "partial",
+      templateIds: ["scatter-association-choice", "trend-line-predict"],
       limitations:
-        "trend-line-fit-assess chooses the statement that says how well a drawn line fits a scatterplot and why, by where the points fall around it; scatter-association-choice names the association.",
-      labeledBy: "agent:types-to-date-relabel",
-      labeledAt: "2026-12-22",
+        "scatter-association-choice describes association and trend-line-predict predicts from a drawn line; judging where a line falls among the points is not practiced.",
     },
     {
       section: "Session 2",

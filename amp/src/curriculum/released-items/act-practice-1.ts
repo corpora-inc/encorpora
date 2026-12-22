@@ -50,12 +50,10 @@ export const actPractice1 = defineLedger(
       archetypeIds: ["probability.event-sets"],
       demand:
         "Count the members outside one set by adding the regions of a three-circle Venn diagram",
-      status: "covered",
+      status: "partial",
       templateIds: ["event-set-count"],
       limitations:
-        "event-set-count (three circles) counts the members outside one named circle by adding regions of a three-set Venn diagram, by entry; the choices are plain numbers.",
-      labeledBy: "agent:types-to-date-relabel",
-      labeledAt: "2026-12-22",
+        "event-set-count reads complements and intersections from two-set Venn diagrams; no family draws three overlapping sets, so reading seven regions is not practised.",
     },
     {
       item: { number: "3", page: "PDF p.27; scoring key PDF p.6" },
@@ -81,11 +79,9 @@ export const actPractice1 = defineLedger(
       demand:
         "Find a base angle of a triangle with two congruent angles from a third angle given to the tenth of a degree",
       status: "partial",
-      templateIds: ["triangle-theorem-consequences", "triangle-angle-sum"],
+      templateIds: ["circle-radii-triangle", "triangle-angle-sum"],
       limitations:
-        "triangle-theorem-consequences finds a base angle of a triangle with two equal sides from a whole-number apex angle; an apex angle given to a tenth of a degree is not practised.",
-      labeledBy: "agent:types-to-date-relabel",
-      labeledAt: "2026-12-22",
+        "circle-radii-triangle finds equal base angles from a whole-degree apex angle formed by two radii; a decimal apex angle with the congruent pair stated directly is not practised.",
     },
     {
       item: { number: "5", page: "PDF p.27; scoring key PDF p.6" },
@@ -264,11 +260,9 @@ export const actPractice1 = defineLedger(
       demand:
         "Find an object's height from its shadow and a second object's height and shadow, with decimal lengths",
       status: "partial",
-      templateIds: ["similar-triangle-side", "similar-triangles-side"],
+      templateIds: ["similar-triangles-side", "ratio-missing"],
       limitations:
-        "similar-triangle-side finds a tree's height from its shadow and a person's height and shadow; its lengths are whole numbers, and decimal lengths are not practised.",
-      labeledBy: "agent:types-to-date-relabel",
-      labeledAt: "2026-12-22",
+        "similar-triangles-side finds a side from a stated correspondence of labeled triangles; modeling two objects and their shadows as similar triangles from a description is not practised.",
     },
     {
       item: { number: "21", page: "PDF p.31; scoring key PDF p.6" },
@@ -391,12 +385,10 @@ export const actPractice1 = defineLedger(
       archetypeIds: ["triangle.side-angle-order"],
       demand:
         "Order a triangle's sides from shortest to longest from the order of its angle measures",
-      status: "covered",
-      templateIds: ["triangle-side-angle-order"],
+      status: "missing",
+      templateIds: [],
       limitations:
-        "triangle-side-angle-order orders a triangle's sides from two of its angles, or its angles from its sides, by choice.",
-      labeledBy: "agent:types-to-date-relabel",
-      labeledAt: "2026-12-22",
+        "No family relates angle size to the length of the opposite side; triangle families use angle sums, congruence, similarity and the triangle inequality only.",
     },
     {
       item: { number: "32", page: "PDF p.34; scoring key PDF p.6" },
@@ -453,12 +445,10 @@ export const actPractice1 = defineLedger(
       archetypeIds: ["probability.event-sets", "probability.addition-rule"],
       demand:
         "Choose the probability that must be zero when two events are mutually exclusive",
-      status: "covered",
-      templateIds: ["event-relationship"],
+      status: "partial",
+      templateIds: ["event-set-count", "addition-rule-probability"],
       limitations:
-        "event-relationship gives mutually exclusive events, in words or on a drawn chance device, and chooses the value of P(A and B) or the equation that holds, with P(A and B) = 0 among the choices.",
-      labeledBy: "agent:types-to-date-relabel",
-      labeledAt: "2026-12-22",
+        "Families compute intersections and P(A and B) from counts or given probabilities; naming mutually exclusive events and choosing among symbolic probabilities the one that must be zero is not practised.",
     },
     {
       item: { number: "37", page: "PDF p.35; scoring key PDF p.6" },
@@ -508,12 +498,10 @@ export const actPractice1 = defineLedger(
       archetypeIds: ["function.domain-range"],
       demand:
         "Decide what must be true of the radicand when its fourth root is a real number",
-      status: "covered",
-      templateIds: ["rule-domain-range"],
+      status: "missing",
+      templateIds: [],
       limitations:
-        "rule-domain-range (radicand) says a square root or fourth root of an expression is a real number and chooses what must be true of the expression.",
-      labeledBy: "agent:types-to-date-relabel",
-      labeledAt: "2026-12-22",
+        "No family asks which inputs make an even root real; domain families read domains from graphs, contexts or excluded denominators.",
     },
     {
       item: { number: "41", page: "PDF p.36; scoring key PDF p.6" },

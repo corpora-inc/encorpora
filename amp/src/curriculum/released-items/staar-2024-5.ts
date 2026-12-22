@@ -49,12 +49,10 @@ export const staar2024Grade5 = defineLedger(
       archetypeIds: ["number.remainder-interpret"],
       demand:
         "Find the complete rows planted from 1,850 seeds at forty per row",
-      status: "covered",
-      templateIds: ["division-remainder-story"],
+      status: "partial",
+      templateIds: ["full-kits", "division-remainder-story"],
       limitations:
-        "division-remainder-story (complete groups) finds how many groups of a two-digit size can be filled from a total of up to four digits, by entry; the choices are plain numbers.",
-      labeledBy: "agent:types-to-date-relabel",
-      labeledAt: "2026-12-22",
+        "full-kits counts complete groups from small totals and divisors; a four-digit total with a two-digit group size is outside its range.",
     },
     {
       item: { number: "3", page: "rationale PDF p.3" },
@@ -211,11 +209,9 @@ export const staar2024Grade5 = defineLedger(
       demand:
         "Choose the graph whose marked points all follow y equals x plus four and a half",
       status: "partial",
-      templateIds: ["graph-of-paired-values"],
+      templateIds: ["coordinate-context-points", "first-quadrant-locate"],
       limitations:
-        "graph-of-paired-values chooses the graph whose points all follow a rule in words, y more or less than x by a whole number or y as 0.5 or 1.5 times x; a rule that adds a decimal such as 4.5 is not practiced.",
-      labeledBy: "agent:types-to-date-relabel",
-      labeledAt: "2026-12-22",
+        "coordinate-context-points and first-quadrant-locate read and place single points; testing every marked point of a graph against a rule with decimals is not practiced.",
     },
     {
       item: { number: "15", page: "rationale PDF p.15" },
@@ -395,12 +391,14 @@ export const staar2024Grade5 = defineLedger(
       archetypeIds: ["shape.attribute-classify"],
       demand:
         "Pick the shape that belongs in one circle of a Venn diagram but not the other",
-      status: "covered",
-      templateIds: ["shape-two-properties"],
+      status: "partial",
+      templateIds: [
+        "angle-classify",
+        "line-relationship",
+        "defining-attribute",
+      ],
       limitations:
-        "shape-two-properties chooses the drawn shape that has one property but not another, or both, in words or for a marked part of a two-circle Venn diagram.",
-      labeledBy: "agent:types-to-date-relabel",
-      labeledAt: "2026-12-22",
+        "angle-classify, line-relationship and defining-attribute practice single attributes; sorting a shape by two properties in a Venn diagram is not practiced.",
     },
     {
       item: { number: "30", page: "rationale PDF p.31" },

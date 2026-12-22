@@ -39,11 +39,9 @@ export const mcasGrade3 = defineLedger(
       demand:
         "Choose the sum of rounded addends that best estimates the total of two parking lots",
       status: "partial",
-      templateIds: ["round-addends-sum", "estimate-reasonableness"],
+      templateIds: ["compatible-number-estimate", "estimate-reasonableness"],
       limitations:
-        "round-addends-sum rounds each of two addends to the nearest ten or hundred and adds them, as three linked parts; choosing the sum of rounded addends in one choice is not practiced.",
-      labeledBy: "agent:types-to-date-relabel",
-      labeledAt: "2026-12-22",
+        "Related families estimate with a stated rounding or compatible numbers and choose a number; choosing the expression of rounded addends is not practiced.",
     },
     {
       section: "Session 1",
@@ -162,12 +160,10 @@ export const mcasGrade3 = defineLedger(
       archetypeIds: ["data.picture-graph"],
       demand:
         "Compare two categories of a scaled picture graph to find how many fewer chose one",
-      status: "covered",
-      templateIds: ["scaled-picture-graph"],
+      status: "partial",
+      templateIds: ["scaled-picture-graph", "picture-graph-questions"],
       limitations:
-        "scaled-picture-graph finds how many more chose one category than another on a picture graph with a key of 2, 5 or 10; the item's key is 3 and its choices are plain numbers.",
-      labeledBy: "agent:types-to-date-relabel",
-      labeledAt: "2026-12-22",
+        "scaled-picture-graph reads one category of a scaled graph and picture-graph-questions compares categories of unscaled graphs; a difference on a graph whose key is 3 is not practiced.",
     },
     {
       section: "Session 2",
@@ -205,12 +201,10 @@ export const mcasGrade3 = defineLedger(
       archetypeIds: ["time.elapsed"],
       demand:
         "Choose the table of end times for two start times and a stated lesson length",
-      status: "covered",
-      templateIds: ["elapsed-time-hm"],
+      status: "partial",
+      templateIds: ["clock-elapsed-minutes"],
       limitations:
-        "elapsed-time-hm finds the end time from a start time and a length, across the hour and noon, by choice; the item asks it for two starts and lists the end times in tables.",
-      labeledBy: "agent:types-to-date-relabel",
-      labeledAt: "2026-12-22",
+        "clock-elapsed-minutes finds minutes between two times; finding two end times that cross an hour and choosing a table are not practiced.",
     },
     {
       section: "Session 2",

@@ -262,12 +262,10 @@ export const regentsAlgebra2Trigonometry2017January = defineLedger(
       archetypeIds: ["nonlinear.root-relations"],
       demand:
         "Choose the quadratic equation whose roots have a given fractional sum and product",
-      status: "covered",
-      templateIds: ["quadratic-root-relations"],
+      status: "partial",
+      templateIds: ["quadratic-root-relations", "sat-entry-root-relations"],
       limitations:
-        "quadratic-root-relations states a fractional sum and product of the two solutions and chooses the equation, with the coefficients swapped or a sign reversed in the other choices.",
-      labeledBy: "agent:types-to-date-relabel",
-      labeledAt: "2026-12-22",
+        "The families find the sum or product of the roots from the coefficients; choosing the equation from a given sum and product, the reverse direction, is not practiced.",
     },
     {
       section: "Part I",
@@ -277,12 +275,10 @@ export const regentsAlgebra2Trigonometry2017January = defineLedger(
       archetypeIds: ["function.domain-range"],
       demand:
         "Find the range of a scaled and shifted absolute-value function from its rule",
-      status: "covered",
-      templateIds: ["rule-domain-range"],
+      status: "partial",
+      templateIds: ["graph-domain-range"],
       limitations:
-        "rule-domain-range finds the range of a scaled, shifted absolute-value or vertex-form quadratic rule from the rule alone, with no graph.",
-      labeledBy: "agent:types-to-date-relabel",
-      labeledAt: "2026-12-22",
+        "graph-domain-range reads a range from a drawn graph; finding the range of an absolute-value rule from its vertex, with no graph, is not practiced.",
     },
     {
       section: "Part I",
@@ -497,12 +493,10 @@ export const regentsAlgebra2Trigonometry2017January = defineLedger(
       ],
       demand:
         "Write a linear regression equation from a table to three decimals and state the correlation's strength and direction",
-      status: "covered",
-      templateIds: ["regression-fit-compute", "correlation-choice"],
+      status: "partial",
+      templateIds: ["correlation-choice", "regression-line-predict"],
       limitations:
-        "regression-fit-compute (structured-work-v1) enters the slope, the intercept and the correlation coefficient of a line fit to a table of five or six pairs, then chooses the strength and direction the coefficient shows. The type supplies the means and distances and takes exact decimals; the item uses eleven pairs, a calculator and three decimals.",
-      labeledBy: "agent:types-to-date-relabel",
-      labeledAt: "2026-12-22",
+        "The families interpret a correlation coefficient and predict with a given line; computing the regression line from eleven pairs by calculator and writing the strength and direction have no protocol.",
     },
     {
       section: "Part III",

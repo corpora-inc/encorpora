@@ -97,11 +97,9 @@ export const staar2024Grade3 = defineLedger(
       archetypeIds: ["measure.area"],
       demand: "Find which of five labeled figures have a stated perimeter",
       status: "partial",
-      templateIds: ["polygon-perimeter"],
+      templateIds: ["rectangle-border-length"],
       limitations:
-        "polygon-perimeter finds the perimeter of one triangle, quadrilateral, pentagon or hexagon from its labeled sides; picking which of five figures have a stated perimeter is not practiced.",
-      labeledBy: "agent:types-to-date-relabel",
-      labeledAt: "2026-12-22",
+        "rectangle-border-length finds the perimeter of a rectangle; the figures here include a triangle and a hexagon and the answer is a set of figures.",
     },
     {
       item: { number: "7", page: "rationale PDF p.7" },
@@ -231,11 +229,9 @@ export const staar2024Grade3 = defineLedger(
       demand:
         "Estimate a three-day total of miles by rounding each distance to the nearest ten",
       status: "partial",
-      templateIds: ["round-addends-sum", "round-to-ten"],
+      templateIds: ["estimate-reasonableness", "round-to-ten"],
       limitations:
-        "round-addends-sum rounds two addends and adds them, as three linked parts; three addends rounded to tens and one choice are not practiced.",
-      labeledBy: "agent:types-to-date-relabel",
-      labeledAt: "2026-12-22",
+        "round-to-ten rounds one number and estimate-reasonableness estimates a product or two-step total; no family adds three addends rounded to tens.",
     },
     {
       item: { number: "18", page: "rationale PDF p.19" },
@@ -256,12 +252,10 @@ export const staar2024Grade3 = defineLedger(
       archetypeIds: ["data.picture-graph", "data.table-to-graph"],
       demand:
         "Pick the picture graph with a scale of four and half symbols that matches a table of pizza sales",
-      status: "covered",
-      templateIds: ["scaled-graph-from-table"],
+      status: "partial",
+      templateIds: ["scaled-picture-graph"],
       limitations:
-        "scaled-graph-from-table chooses, among four picture graphs, the one that shows a table; symbols stand for 2, 4, 5 or 10 with half symbols, and the wrong graphs ignore the key or misread a half.",
-      labeledBy: "agent:types-to-date-relabel",
-      labeledAt: "2026-12-22",
+        "scaled-picture-graph reads values from a picture graph; no family chooses the graph that matches a table.",
     },
     {
       item: { number: "20", page: "rationale PDF p.22" },
@@ -283,11 +277,9 @@ export const staar2024Grade3 = defineLedger(
       demand:
         "Find the area in square centimeters of a rectangle drawn as thirty-two rows of eight unit squares",
       status: "partial",
-      templateIds: ["count-unit-squares", "rectangle-area"],
+      templateIds: ["rectangle-area"],
       limitations:
-        "STAAR interaction: equation editor. count-unit-squares finds the area of a shaded shape on a small grid from a unit key, and rectangle-area multiplies two side lengths; an array too large to count, thirty-two by eight, is not practiced.",
-      labeledBy: "agent:types-to-date-relabel",
-      labeledAt: "2026-12-22",
+        "STAAR interaction: equation editor. rectangle-area multiplies two side lengths; no family finds an area from a drawn array of rows of unit squares with a unit key.",
     },
     {
       item: { number: "22", page: "rationale PDF p.24" },

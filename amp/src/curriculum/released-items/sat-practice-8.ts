@@ -165,11 +165,9 @@ export const satPractice8 = defineLedger(
       demand:
         "Choose the linear model equation for a scatterplot by the signs of its slope and intercept",
       status: "partial",
-      templateIds: ["trend-line-equation", "trend-line-fit"],
+      templateIds: ["nonlinear-data-model", "trend-line-predict"],
       limitations:
-        "trend-line-equation chooses the equation by the signs of the slope and the intercept, but always with the line of best fit drawn; trend-line-fit places a line through a cloud. Choosing the equation from the points alone is not practiced.",
-      labeledBy: "agent:types-to-date-relabel",
-      labeledAt: "2026-12-22",
+        "nonlinear-data-model chooses among model types by squared residuals from listed points; trend-line-predict is numeric prediction from a drawn line. Neither asks to pick an equation by sign of slope and intercept from an unlabeled scatterplot.",
     },
     {
       section: "Math module 1",
@@ -665,12 +663,10 @@ export const satPractice8 = defineLedger(
       archetypeIds: ["measure.volume"],
       demand:
         "Find the volume left inside a cube after removing an inscribed sphere, rounded",
-      status: "covered",
-      templateIds: ["solid-volume-context"],
+      status: "partial",
+      templateIds: ["cone-sphere-volume", "solid-volume-context"],
       limitations:
-        "solid-volume-context (cube with a spherical hollow) subtracts the sphere that touches all six faces from the cube, with its radius found from the edge; the choices are in terms of pi where the item rounds.",
-      labeledBy: "agent:types-to-date-relabel",
-      labeledAt: "2026-12-22",
+        "Templates find sphere volume or composite sums; none subtracts an inscribed sphere from a cube or links the sphere radius to the cube edge.",
     },
     {
       section: "Math module 2",

@@ -528,12 +528,10 @@ export const satPractice7 = defineLedger(
       standards: ["sat.psda.two-variable-data"],
       archetypeIds: ["bivariate.linear-fit"],
       demand: "Estimate the slope of a drawn line of best fit",
-      status: "covered",
-      templateIds: ["trend-line-equation"],
+      status: "partial",
+      templateIds: ["trend-line-predict"],
       limitations:
-        "trend-line-equation (slope) draws a scatterplot with its line of best fit, no points marked on the line, and chooses the value closest to the slope.",
-      labeledBy: "agent:types-to-date-relabel",
-      labeledAt: "2026-12-22",
+        "Template computes slope from two marked points only as a step to a prediction; item asks the slope itself with no marked points.",
     },
     {
       section: "Math module 2",

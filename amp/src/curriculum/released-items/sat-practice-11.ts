@@ -100,12 +100,10 @@ export const satPractice11 = defineLedger(
       archetypeIds: ["probability.direct"],
       demand:
         "Find a probability from a one-way frequency table of several categories",
-      status: "covered",
-      templateIds: ["staar-experiment-probability", "simple-probability"],
+      status: "partial",
+      templateIds: ["simple-probability"],
       limitations:
-        "staar-experiment-probability reads the counts of two of four categories from a frequency table and gives their probability as a fraction; the item reads one category and its choices are plain numbers.",
-      labeledBy: "agent:types-to-date-relabel",
-      labeledAt: "2026-12-22",
+        "Two category counts stated in text; the item reads one of several categories from a table.",
     },
     {
       section: "Math module 1",
@@ -114,12 +112,10 @@ export const satPractice11 = defineLedger(
       standards: ["sat.psda.percentages"],
       archetypeIds: ["percent.of"],
       demand: "Find a whole-number percent of a quantity in context",
-      status: "covered",
+      status: "partial",
       templateIds: ["percent-of", "percent-applications"],
       limitations:
-        "percent-of finds p% of a whole number by numeric entry; the item adds a one-line context only.",
-      labeledBy: "agent:types-to-date-relabel",
-      labeledAt: "2026-12-22",
+        "percent-of is bare 'p% of n' without context; percent-applications has contexts but is choice-only while the item is numeric entry.",
     },
     {
       section: "Math module 1",
@@ -235,12 +231,10 @@ export const satPractice11 = defineLedger(
       standards: ["sat.psda.two-variable-data"],
       archetypeIds: ["bivariate.linear-fit"],
       demand: "Estimate the slope of a drawn line of best fit on a scatterplot",
-      status: "covered",
-      templateIds: ["trend-line-equation"],
+      status: "partial",
+      templateIds: ["trend-line-predict"],
       limitations:
-        "trend-line-equation (slope) draws a scatterplot with its line of best fit, no points marked on the line, and chooses the value closest to the slope.",
-      labeledBy: "agent:types-to-date-relabel",
-      labeledAt: "2026-12-22",
+        "Slope from two marked points, then a numeric prediction; the item estimates the slope of an unmarked best-fit line.",
     },
     {
       section: "Math module 1",
@@ -493,15 +487,13 @@ export const satPractice11 = defineLedger(
       item: { number: "8", page: "printed p.43; PDF p.45" },
       responseFormat: "choice",
       standards: ["sat.alg.linear-inequalities"],
-      archetypeIds: ["inequality.context", "system.from-graph"],
+      archetypeIds: ["inequality.context"],
       demand:
         "Choose the two-variable budget inequality for buying two items at decimal prices",
-      status: "covered",
-      templateIds: ["system-equation-choice", "constraint-feasible"],
+      status: "partial",
+      templateIds: ["constraint-feasible"],
       limitations:
-        "system-equation-choice (system of inequalities) chooses the pair of two-variable inequalities for a story, one of them the price or amount of each kind times its count compared with a total; the item asks for that one inequality, with decimal prices.",
-      labeledBy: "agent:types-to-date-relabel",
-      labeledAt: "2026-12-22",
+        "Chooses a point meeting given inequalities; no selecting the budget inequality itself.",
     },
     {
       section: "Math module 2",
@@ -512,11 +504,9 @@ export const satPractice11 = defineLedger(
       demand:
         "Classify a graphed function as increasing or decreasing and linear or exponential",
       status: "partial",
-      templateIds: ["story-graph-match", "linear-or-exponential"],
+      templateIds: ["linear-or-exponential", "exponential-model-rule"],
       limitations:
-        "story-graph-match reads linear or nonlinear and increasing or decreasing from a graph, separately, and linear-or-exponential decides from tables and stories; classifying a graph as increasing or decreasing and linear or exponential together is not practiced.",
-      labeledBy: "agent:types-to-date-relabel",
-      labeledAt: "2026-12-22",
+        "Linear/exponential decisions come from tables and stories without direction; no classifying a curve from its graph.",
     },
     {
       section: "Math module 2",

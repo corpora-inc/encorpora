@@ -158,11 +158,9 @@ export const staarGrade8 = defineLedger(
       demand:
         "Predict weekly revenue for a stated advertising amount from a scatterplot",
       status: "partial",
-      templateIds: ["trend-line-fit", "trend-line-read"],
+      templateIds: ["trend-line-predict"],
       limitations:
-        "trend-line-fit places a line of best fit through a scatterplot and trend-line-read reads a prediction from a line already drawn; predicting from the points alone, both steps in one problem, is not practiced.",
-      labeledBy: "agent:types-to-date-relabel",
-      labeledAt: "2026-12-22",
+        "trend-line-predict marks a trend line through two stated points; estimating the line of best fit from the scatter itself is not practiced.",
     },
     {
       item: {
@@ -434,7 +432,10 @@ export const staarGrade8 = defineLedger(
       demand:
         "Find how much more interest compound earns than simple at the same rate",
       status: "covered",
-      templateIds: ["interest-compare-years-grade-8", "interest-compare-years"],
+      templateIds: [
+        "interest-compare-years-grade-8",
+        "interest-compare-years",
+      ],
       limitations:
         "interest-compare-years-grade-8 compares simple and compound interest at one rate, including a half percent, and can round the compound balance once from A = P(1 + r)^t. It asks for the interest gap or the balance gap.",
     },
@@ -514,11 +515,9 @@ export const staarGrade8 = defineLedger(
       archetypeIds: ["bivariate.linear-fit"],
       demand: "Predict a value of y at x = 10 from a scatterplot",
       status: "partial",
-      templateIds: ["trend-line-fit", "trend-line-read"],
+      templateIds: ["trend-line-predict"],
       limitations:
-        "trend-line-fit places a line of best fit through a scatterplot and trend-line-read reads a prediction from a line already drawn; predicting from the points alone, both steps in one problem, is not practiced.",
-      labeledBy: "agent:types-to-date-relabel",
-      labeledAt: "2026-12-22",
+        "trend-line-predict marks a trend line through two stated points; estimating the line of best fit from the scatter itself is not practiced.",
     },
     {
       item: {
@@ -549,11 +548,9 @@ export const staarGrade8 = defineLedger(
       archetypeIds: ["function.identify"],
       demand: "Choose the statement that a graph shows y as a function of x",
       status: "partial",
-      templateIds: ["graph-is-function", "function-relation-test"],
+      templateIds: ["relation-function-choice"],
       limitations:
-        "graph-is-function chooses which of four drawn graphs represents a function; choosing the reason that one graph does is not practiced.",
-      labeledBy: "agent:types-to-date-relabel",
-      labeledAt: "2026-12-22",
+        "relation-function-choice uses lists of pairs; reading a graph for the vertical line test is not practiced.",
     },
     {
       item: {

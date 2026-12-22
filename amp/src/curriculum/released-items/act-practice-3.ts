@@ -295,12 +295,10 @@ export const actPractice3 = defineLedger(
       archetypeIds: ["probability.event-sets"],
       demand:
         "Decide which value the probability of both of two events can take when one event happens only within part of the other",
-      status: "covered",
-      templateIds: ["event-relationship"],
+      status: "missing",
+      templateIds: [],
       limitations:
-        "event-relationship says one event can happen only when the other does, gives one probability and chooses a possible value of P(A and B).",
-      labeledBy: "agent:types-to-date-relabel",
-      labeledAt: "2026-12-22",
+        "No family reasons about the possible values of P(A and B) from a described subset relation between events; event-set counting works from given counts only.",
     },
     {
       item: {
@@ -309,15 +307,13 @@ export const actPractice3 = defineLedger(
       },
       responseFormat: "choice",
       standards: ["act.S"],
-      archetypeIds: ["inference.estimate", "ratio.proportion", "aqr.recapture"],
+      archetypeIds: ["inference.estimate", "ratio.proportion"],
       demand:
         "Estimate a population size by mark and recapture from two random samples",
-      status: "covered",
-      templateIds: ["aq-recapture"],
+      status: "partial",
+      templateIds: ["sample-proportion-estimate", "ratio-missing"],
       limitations:
-        "aq-recapture estimates the whole population, or its untagged part, from the number tagged and the tagged share of a second random catch, by entry; the choices are plain numbers.",
-      labeledBy: "agent:types-to-date-relabel",
-      labeledAt: "2026-12-22",
+        "AMP scales a sample proportion to a known population; it does not estimate an unknown population size from the tagged share of a second sample.",
     },
     {
       item: {

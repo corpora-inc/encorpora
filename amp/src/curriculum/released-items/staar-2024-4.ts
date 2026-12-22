@@ -34,15 +34,13 @@ export const staar2024Grade4 = defineLedger(
       item: { number: "1", page: "rationale PDF p.1" },
       responseFormat: "choice",
       standards: ["TEKS.4.4.9.A"],
-      archetypeIds: ["univariate.displays", "data.fraction-line-plot"],
+      archetypeIds: ["univariate.displays"],
       demand:
         "Choose the dot plot that matches a listed set of fractional measurements",
-      status: "covered",
-      templateIds: ["line-plot-data-match"],
+      status: "partial",
+      templateIds: ["line-plot-whole", "staar-dot-plot-threshold"],
       limitations:
-        "line-plot-data-match lists measurements to the nearest half, fourth or eighth and chooses, among four drawn line plots, the one that shows them.",
-      labeledBy: "agent:types-to-date-relabel",
-      labeledAt: "2026-12-22",
+        "line-plot-whole and staar-dot-plot-threshold read counts from a dot plot; no family chooses the plot that matches a data list, and the values include halves.",
     },
     {
       item: { number: "2", page: "rationale PDF p.2" },
@@ -183,12 +181,10 @@ export const staar2024Grade4 = defineLedger(
       archetypeIds: ["angle.measure"],
       demand:
         "Choose the drawn angle that measures ninety-five degrees on a protractor",
-      status: "covered",
-      templateIds: ["protractor-ray-choice"],
+      status: "partial",
+      templateIds: ["protractor-reading"],
       limitations:
-        "protractor-ray-choice draws four rays on one protractor and chooses the one that makes a stated angle, such as 85 or 135 degrees, with the zero ray, so the correct scale must be read.",
-      labeledBy: "agent:types-to-date-relabel",
-      labeledAt: "2026-12-22",
+        "protractor-reading reads one angle by entry; choosing among four drawn angles on two scales is not practiced.",
     },
     {
       item: { number: "14", page: "rationale PDF p.15" },
@@ -246,11 +242,9 @@ export const staar2024Grade4 = defineLedger(
       demand:
         "Choose the point the second ray must pass through to draw an eighty-five degree angle",
       status: "partial",
-      templateIds: ["protractor-ray-choice", "protractor-reading"],
+      templateIds: ["protractor-reading"],
       limitations:
-        "STAAR interaction: inline choice, 2 points. protractor-ray-choice chooses the ray that makes a stated angle on a protractor; the item's two dropdown blanks have no multi-part family.",
-      labeledBy: "agent:types-to-date-relabel",
-      labeledAt: "2026-12-22",
+        "STAAR interaction: inline choice, 2 points. protractor-reading reads an angle; constructing one by choosing a point on the inner scale has no family, and the answer is two dropdown blanks.",
     },
     {
       item: { number: "19", page: "rationale PDF p.20" },

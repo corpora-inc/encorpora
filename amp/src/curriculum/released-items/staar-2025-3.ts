@@ -348,12 +348,10 @@ export const staarGrade3 = defineLedger(
       archetypeIds: ["measure.area"],
       demand:
         "Find the area of a shaded rectangle on a grid using a unit-square key",
-      status: "covered",
-      templateIds: ["count-unit-squares"],
+      status: "partial",
+      templateIds: ["rectangle-area"],
       limitations:
-        "count-unit-squares finds the area of a shaded shape on a grid from a key that gives the size of one small square, by entry; the choices are plain numbers.",
-      labeledBy: "agent:types-to-date-relabel",
-      labeledAt: "2026-12-22",
+        "rectangle-area multiplies labeled side lengths; counting rows and columns of unit squares from a key is not practiced.",
     },
     {
       item: {
@@ -395,12 +393,10 @@ export const staarGrade3 = defineLedger(
       archetypeIds: ["whole.multiplicative-comparison"],
       demand:
         "Choose the statement that a product expression describes for sales on two days",
-      status: "covered",
-      templateIds: ["times-as-many-comparison"],
+      status: "partial",
+      templateIds: ["comparison-amount", "comparison-factor"],
       limitations:
-        "times-as-many-comparison gives one amount as a number and the other as a product such as 5 times 16, and chooses the sentence that compares them; a more-than sentence is among the choices.",
-      labeledBy: "agent:types-to-date-relabel",
-      labeledAt: "2026-12-22",
+        "Related families compute a quantity or factor from a stated multiplicative comparison; interpreting a given expression back into a statement is not practiced.",
     },
     {
       item: {

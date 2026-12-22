@@ -612,11 +612,9 @@ export const satPractice5 = defineLedger(
       demand:
         "Solve a scaled square-root equation and evaluate a multiple of the variable",
       status: "partial",
-      templateIds: ["sat-entry-radical-equation", "radical-equation-isolated"],
+      templateIds: ["radical-equation-isolated"],
       limitations:
-        "sat-entry-radical-equation solves an equation with a coefficient on the square root, such as 2 times a root equals 8, by entry; entering a multiple of the variable instead of the variable is not practiced.",
-      labeledBy: "agent:types-to-date-relabel",
-      labeledAt: "2026-12-22",
+        "radical-equation-isolated solves an isolated √(ax + b) = c for x; item has a coefficient on the radical and asks a multiple of x.",
     },
     {
       section: "Math module 2",

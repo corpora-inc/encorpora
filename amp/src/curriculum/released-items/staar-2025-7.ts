@@ -102,12 +102,10 @@ export const staarGrade7 = defineLedger(
       archetypeIds: ["measure.volume"],
       demand:
         "Find the volume of a triangular prism from its triangular base area and height",
-      status: "covered",
-      templateIds: ["prism-volume-edges", "composite-face-prism-volume"],
+      status: "partial",
+      templateIds: ["composite-face-prism-volume"],
       limitations:
-        "prism-volume-edges (base area) finds a prism's volume from a stated base area and height, and composite-face-prism-volume finds the volume of a triangular prism from the base and height of its triangle.",
-      labeledBy: "agent:types-to-date-relabel",
-      labeledAt: "2026-12-22",
+        "composite-face-prism-volume finds a prism's volume from a drawn triangular face and its depth; the released item states the base area.",
     },
     {
       item: {
@@ -447,12 +445,12 @@ export const staarGrade7 = defineLedger(
       archetypeIds: ["measure.volume"],
       demand:
         "Find the volume of a rectangular pyramid from its base and height",
-      status: "covered",
+      status: "partial",
       templateIds: ["solid-volume-context"],
       limitations:
-        "solid-volume-context (pyramid) finds the volume of a pyramid on a rectangle with two different sides, by choice, with the volume of the prism and the added sides as distractors.",
-      labeledBy: "agent:types-to-date-relabel",
-      labeledAt: "2026-12-22",
+        "solid-volume-context asks the volume of a glass pyramid whose base is a square with a whole side; a pyramid on a rectangular base with different length and width is not practiced.",
+      labeledBy: "agent:stale-shown-work-relabel",
+      labeledAt: "2026-10-27",
     },
     {
       item: {
@@ -493,12 +491,10 @@ export const staarGrade7 = defineLedger(
       standards: ["TEKS.7.3.9.B"],
       archetypeIds: ["measure.circle"],
       demand: "Find a cylinder's diameter from its circumference using 3.14",
-      status: "covered",
+      status: "partial",
       templateIds: ["circle-circumference-coefficient"],
       limitations:
-        "circle-circumference-coefficient (inverse) finds a diameter or radius from a circumference, with 3.14 for pi or as a multiple of pi, by entry; the choices are plain numbers.",
-      labeledBy: "agent:types-to-date-relabel",
-      labeledAt: "2026-12-22",
+        "circle-circumference-coefficient finds the multiple of pi for a circumference; solving for the diameter from a given circumference with 3.14 is not practiced.",
     },
     {
       item: {
@@ -544,12 +540,10 @@ export const staarGrade7 = defineLedger(
       archetypeIds: ["measure.scale"],
       demand:
         "Choose the proportion of corresponding sides that is true for two similar triangles",
-      status: "covered",
-      templateIds: ["aa-similarity"],
+      status: "partial",
+      templateIds: ["similar-triangles-side"],
       limitations:
-        "aa-similarity gives a similarity statement for two triangles and chooses the proportion of corresponding sides that is true, among mismatched pairs.",
-      labeledBy: "agent:types-to-date-relabel",
-      labeledAt: "2026-12-22",
+        "similar-triangles-side finds a missing side by entry; picking the true proportion statement among mismatched correspondences is not practiced.",
     },
     {
       item: {
