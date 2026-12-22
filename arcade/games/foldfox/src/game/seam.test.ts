@@ -625,7 +625,8 @@ test("a store that fails is tried again, a few times, and then waits for the nex
   seam.learned("jump")
   await seam.settled()
   assert.equal(of("save.store").length - before, 3)
-  assert.equal((of("save.store").at(-1)?.input as { data: { learned: number } }).data.learned, 1)
+  const stored = of("save.store").at(-1)?.input as { data: { learned: number } } | undefined
+  assert.equal(stored?.data.learned, 1)
   for (let i = 0; i < 30; i++) answers.store.push({ ok: false, code: "unavailable" } as StoreResult)
   seam.learned("slide")
   await seam.settled()
