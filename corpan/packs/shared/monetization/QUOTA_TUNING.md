@@ -28,7 +28,8 @@ retunes a live gate instantly (both directions, no reload).
 
 Surfaces/limits live in `quotas.ts`:
 `phrase_flips` 20 · `tutomaton_daily` 20 · `parlometron_daily` 10 (no nag) ·
-`hover_phrases` 20 · `juice_phrases` 20 · `hanzipan_chars` 20 (rest nag every 10).
+`hover_phrases` 20 · `juice_phrases` 20 · `hanzipan_chars` 20 (rest nag every 10) ·
+`journey_daily` 60 (no nag).
 Beatlounge is `mode:"timed"`, `intervalMs: 5·60·1000` (not in the daily registry).
 
 ---

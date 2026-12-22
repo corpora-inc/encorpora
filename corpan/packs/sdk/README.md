@@ -1,52 +1,22 @@
-# Corpan Pack SDK (prototype)
+# Corpán pack SDK
 
-This lightweight SDK registers a pack with the Corpan host and provides a mock host API for browser development.
-
-## Usage (pack bundle)
+`index.js` registers a pack with the Corpán app and provides a mock host API, so a pack can run in a plain browser. `index.d.ts` has the types.
 
 ```js
-import { registerGame } from "./sdk/index.js";
-
-registerGame({
-  id: "my-pack",
-  mount(container, hostApi) {
-    // render into container
-  },
-});
-```
-
-## Standalone development
-
-```js
-import { registerGame, mountStandalone } from "./sdk/index.js";
+import { registerGame, mountStandalone } from "../../sdk/index.js"
 
 const pack = registerGame({
   id: "my-pack",
-  mount(container, hostApi) {
-    // render into container
+  mount(container, hostApi, initialState) {
+    // render into container; return { unmount } to clean up
   },
-});
+})
 
-mountStandalone(pack);
+if (import.meta.env.DEV) mountStandalone(pack)
 ```
 
-## Manifest shape
+`activityContract.ts` is generated from `corpan-app/src/contentPacks/activityContract.ts`. Refresh it with `node corpan/packs/sdk/sync-contract.mjs`; `--check` reports drift.
 
-```json
-{
-  "id": "my-pack",
-  "name": "My Pack",
-  "version": "0.1.0",
-  "entry": "app.js",
-  "styles": ["app.css"],
-  "entryType": "script",
-  "databases": {
-    "main": "data/pack.sqlite3"
-  }
-}
-```
+`devConsole.ts` sends a pack's console output to a development machine: [DEV_LOOP.md](../../DEV_LOOP.md).
 
-## Host API (selected)
-
-- `queryPackDb({ sql, params, dbName })` runs a read-only query against the pack's SQLite database.
-- `searchEntriesByText({ text, languageCodes, limit, offset })` returns core corpus entries whose translations contain `text`.
+The whole path from an empty directory to a published pack: [PACK_DEV.md](../PACK_DEV.md).
