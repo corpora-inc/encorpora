@@ -195,6 +195,22 @@ test("changes made while a store is on its way go in the next, and only one is o
   assert.deepEqual(stored<Save>()?.stars.slice(0, 5), [1, 1, 1, 1, 1])
 })
 
+test("a change made at any moment about the end of a store is kept, with nothing stored after it", async () => {
+  for (const code of [null, "unavailable"] as const)
+    for (let turns = 0; turns < 24; turns++) {
+      const { seam, answers, stored } = await ready()
+      if (code) answers.store.push({ ok: false, code })
+      await quietly(async () => {
+        void seam.store()
+        for (let i = 0; i < turns; i++) await Promise.resolve()
+        seam.save.stars[0] = 3
+        void seam.store()
+        await seam.settled()
+      })
+      assert.equal(stored<Save>()?.stars[0], 3, `${turns} turns after a store that ${code ?? "was kept"}`)
+    }
+})
+
 test("an ordinary change that is not kept is logged and waits for the next", async () => {
   const { seam, answers, of } = await ready()
   answers.store.push({ ok: false, code: "unavailable" }, new Error("gone"))

@@ -138,11 +138,7 @@ export class Store<S extends { own: string[] }> {
   store(): Promise<void> {
     if (!this.arcade.saves.available) return Promise.resolve()
     this.dirty = true
-    if (!this.draining) {
-      this.draining = this.drain().finally(() => {
-        this.draining = null
-      })
-    }
+    this.draining ??= this.drain()
     return this.draining
   }
   /** When nothing is waiting to be stored. */
@@ -164,12 +160,16 @@ export class Store<S extends { own: string[] }> {
       if (this.unkept.size === 0) {
         // What changed while that one was failing has not been tried yet.
         if (this.dirty) continue
-        return
+        break
       }
       this.dirty = true
       await this.pause(tries)
       tries += 1
     }
+    // Here, in the same instant that `dirty` was last looked at. A moment
+    // later (after this promise has settled), and a change made in between
+    // would wait for a store that is already over.
+    this.draining = null
   }
 
   private async once(): Promise<S | null> {
