@@ -13,6 +13,7 @@ import { autopilot } from "../sim/autopilot.ts"
 import { type Care, CHILDREN, createChild } from "../sim/child.ts"
 import { type Action, laneX, type Move } from "../sim/physics.ts"
 import { BIOME_LEN, type Form } from "../sim/track.ts"
+import { createTension } from "../sim/tension.ts"
 import { emptyCounts, isForm, TIMED, type Timed, World } from "../sim/world.ts"
 import { type Earn, landsAt, nextPal, type PalId, type Piece, type Shelf, SHELVES } from "../wardrobe.ts"
 import { drawPal, drawRunner, type Mood, type PaperLook, paperLook } from "./art.ts"
@@ -529,6 +530,7 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
     world = stress
       ? new World({ seed: 99, stress: true, from: STRESS_FROM, multiplier: start.multiplier })
       : new World({ ...start })
+    tension = createTension()
     hands = pilot ? createChild(world, PILOT, start.seed) : null
     controls.release()
     toasts.replaceChildren()
@@ -984,18 +986,13 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
     return n
   }
 
-  /** How close things have been lately: it rises with each thing ahead and falls slowly after. */
-  let tension = 0
+  let tension = createTension()
 
   /** The state of play, for the score: how fast, how close the next thing in this lane is, how far into the land. */
   function reportPlay(dt: number): void {
-    const r = world.runner
-    let close = 0
-    for (const o of world.track.near(r.z, r.z + world.speed * 1.2)) if (!o.broken && o.lane === r.lane && o.kind !== "block" && o.z > r.z) close = Math.max(close, 1 - (o.z - r.z) / (world.speed * 1.2))
-    tension += (close - tension) * Math.min(1, dt * (close > tension ? 1.2 : 0.4))
-    const pace = Math.max(0, Math.min(1, (world.speed - 9) / 13))
+    const { intensity, danger, progress } = tension(world, dt)
     const state: PlayState = world.folding ? "fold" : world.teaching ? "lesson" : world.form === "plane" ? "flight" : (world.form ?? "run")
-    sound.going(pace, Math.min(1, pace * 0.5 + tension * 0.5), (r.z % BIOME_LEN) / BIOME_LEN)
+    sound.going(intensity, danger, progress)
     sound.report(state)
   }
 

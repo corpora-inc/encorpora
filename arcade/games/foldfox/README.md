@@ -136,6 +136,7 @@ child's first session, and missions finished in every ten sessions.
     stretch of track can be run with choices a tenth of a second apart.
   - `world.ts`: one run: teaching, power-ups, score, what missions count.
   - `autopilot.ts`: the runner behind the title, and under the stress load.
+  - `tension.ts`: how fast and how close it has been, for the music.
   - `child.ts`: simulated children, for the tests, the career and the pilot.
 - `src/missions.ts`, `src/wardrobe.ts`, `src/save.ts`, `src/biomes.ts`.
 - `src/game/`: what you see and hear. `app.ts` holds the screens; `seam.ts`
