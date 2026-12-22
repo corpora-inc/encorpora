@@ -1,0 +1,90 @@
+// The eight rivals, from a duckling who gives frogs away to a very old koi.
+// Each has its own way of thinking (what it cares about, how far it looks,
+// how often its mind wanders) and its own pace. `tools/ladder.ts` plays them
+// against each other and against simulated children; `bots.test.ts` keeps the
+// order true.
+
+import type { Board, Rules, Side } from "./rules.ts"
+import type { Rng } from "./rng.ts"
+import { PLAIN, type RootMove, Search, type Taste } from "./search.ts"
+
+export type BotId = "dabble" | "dozer" | "zizz" | "nibble" | "mossback" | "tumble" | "duskwing" | "moonfin"
+
+export type Bot = {
+  readonly id: BotId
+  readonly name: string
+  /** What it is, and its manner, in a few words. */
+  readonly what: string
+  readonly depth: number
+  readonly nodes: number
+  /** Its scores blur by about this much, in hundredths of a frog. */
+  readonly blur: number
+  /** How often it moves without looking. */
+  readonly slip: number
+  /** How often it picks the move that is kindest to you. */
+  readonly gift: number
+  readonly taste: Taste
+  /** The least it takes over a move, in seconds. */
+  readonly pace: number
+}
+
+export const BOTS: readonly Bot[] = [
+  { id: "dabble", name: "Dabble", what: "Duckling. Loves to splash.", depth: 2, nodes: 200, blur: 60, slip: 0.38, gift: 0.34, taste: PLAIN, pace: 0.55 },
+  { id: "dozer", name: "Dozer", what: "Snail. Naps between moves.", depth: 1, nodes: 200, blur: 90, slip: 0.4, gift: 0.05, taste: { ...PLAIN, forward: 1 }, pace: 0.95 },
+  { id: "zizz", name: "Zizz", what: "Dragonfly. Races for a crown.", depth: 2, nodes: 400, blur: 60, slip: 0.24, gift: 0, taste: { crown: 220, forward: 14, guard: 0, middle: 0, swap: 0 }, pace: 0.3 },
+  { id: "nibble", name: "Nibble", what: "Water vole. Never misses a snack.", depth: 3, nodes: 900, blur: 38, slip: 0.1, gift: 0, taste: { crown: 130, forward: 4, guard: 2, middle: 2, swap: 30 }, pace: 0.5 },
+  { id: "mossback", name: "Mossback", what: "Turtle. Guards the bank.", depth: 4, nodes: 2500, blur: 20, slip: 0.02, gift: 0, taste: { crown: 140, forward: 1, guard: 20, middle: 5, swap: 14 }, pace: 0.9 },
+  { id: "tumble", name: "Tumble", what: "Otter. Full of tricks.", depth: 6, nodes: 9000, blur: 12, slip: 0, gift: 0, taste: { crown: 150, forward: 5, guard: 7, middle: 8, swap: 4 }, pace: 0.45 },
+  { id: "duskwing", name: "Duskwing", what: "Owl. Sees far in the dark.", depth: 9, nodes: 40_000, blur: 5, slip: 0, gift: 0, taste: PLAIN, pace: 0.7 },
+  { id: "moonfin", name: "Moonfin", what: "Koi. Older than the pond.", depth: 24, nodes: 260_000, blur: 2, slip: 0, gift: 0, taste: { ...PLAIN, guard: 11 }, pace: 0.8 },
+]
+
+export const botOf = (id: string): Bot | null => BOTS.find((b) => b.id === id) ?? null
+export const botRank = (id: string): number => BOTS.findIndex((b) => b.id === id)
+
+const EVERY = 60_000
+
+/** A bot's thinking about one move: `step` it between frames, then `choose`. */
+export class Thought {
+  readonly search: Search
+  private readonly bot: Bot
+  private readonly blur: number
+  private readonly slip: number
+  private readonly gift: number
+
+  /** `ease` (0 to 3): a rival who has won a few in a row lets its mind wander a little more. */
+  constructor(bot: Bot, rules: Rules, board: Board, side: Side, past: readonly string[], ease = 0) {
+    this.bot = bot
+    this.blur = bot.blur + ease * 16
+    this.slip = Math.min(0.6, bot.slip + ease * 0.06)
+    this.gift = Math.min(0.6, bot.gift + (bot.gift > 0 ? ease * 0.06 : 0))
+    const nodes = Math.max(120, Math.round(bot.nodes / (1 + ease)))
+    // A blurry bot weighs every move; a sharp one only those near the best.
+    const margin = this.blur >= 20 ? EVERY : Math.round(this.blur * 3)
+    this.search = new Search(rules, board, side, { depth: bot.depth, nodes, margin }, bot.taste, past)
+  }
+
+  /** Think about `n` more positions. True when it knows. */
+  step(n: number): boolean {
+    return this.search.step(n)
+  }
+
+  choose(rng: Rng): RootMove {
+    const { roots } = this.search
+    if (roots.length === 0) throw new Error(`${this.bot.name} has no move`)
+    const roll = rng.next()
+    if (roll < this.gift) return roots.reduce((a, r) => (r.score < a.score ? r : a))
+    if (roll < this.gift + this.slip) return rng.pick(roots)
+    let best = this.search.choice as RootMove
+    let top = Number.NEGATIVE_INFINITY
+    for (const r of roots) {
+      if (!r.exact) continue
+      const s = r.score + rng.normal() * this.blur
+      if (s > top) {
+        top = s
+        best = r
+      }
+    }
+    return best
+  }
+}
