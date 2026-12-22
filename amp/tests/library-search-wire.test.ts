@@ -41,3 +41,26 @@ test("semantic entries preserve empty rows, escaped characters and large page nu
   assert.throws(() => restoreIndex(stored), /columns/);
   assert.throws(() => serializeIndex({ ...data, near: [[1]] }), /integer/);
 });
+
+test("page columns preserve literal and relative poster paths and detect missing fields", async () => {
+  const { index } = await buildSearchIndex();
+  const keys = [
+    "",
+    "trail--micro/abc",
+    "trail",
+    "/xyz",
+    "=other",
+    ":trail",
+    "別/影",
+  ];
+  index.pages = keys.map((key) => [1, "trail", "Trail", -1, "", "", 32, key]);
+  const stored = JSON.parse(serializeIndex(index));
+  assert.deepEqual(restoreIndex(stored), index);
+  assert.throws(() => restoreIndex({ ...stored, v: 2 }), /version/);
+  stored.pages.poster[0] = "unknown";
+  assert.throws(() => restoreIndex(stored), /poster key/);
+  stored.pages.title.pop();
+  assert.throws(() => restoreIndex(stored), /page columns/);
+  index.pages = [];
+  assert.deepEqual(restoreIndex(JSON.parse(serializeIndex(index))), index);
+});
