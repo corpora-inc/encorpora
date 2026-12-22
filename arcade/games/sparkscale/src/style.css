@@ -2055,3 +2055,16 @@ button:disabled {
   font-weight: 900;
   font-size: 16px;
 }
+
+/* On a narrow purse the rush is only its ×2 and its bar. */
+@container (max-width: 290px) {
+  .rush {
+    padding: 3px 7px;
+  }
+  .rush-name {
+    display: none;
+  }
+  .rush-bar {
+    width: 26px;
+  }
+}

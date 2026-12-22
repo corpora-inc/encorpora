@@ -323,7 +323,7 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
   const purseRate = h("span", { class: "purse-rate" })
   const purse = h("div", { class: "purse", label: "Pearls" }, pearlIcon("pearl big"), h("span", { class: "purse-text" }, purseNum, purseRate))
   const rushFill = h("span", { class: "rush-fill" })
-  const rushBadge = h("div", { class: "rush", attrs: { hidden: "" } }, h("span", { class: "rush-word", text: "Rush ×2" }), h("span", { class: "rush-bar" }, rushFill))
+  const rushBadge = h("div", { class: "rush", attrs: { hidden: "" } }, h("span", { class: "rush-word" }, h("span", { class: "rush-name", text: "Rush " }), "×2"), h("span", { class: "rush-bar" }, rushFill))
   const bookBtn = h("button", { class: "round-btn", label: "Dragon Book", on: () => openSheet("book") }, h("span", { class: "icon book-icon" }))
   const decorDot = h("span", { class: "dot", attrs: { hidden: "" } })
   const decorBtn = h("button", { class: "round-btn", label: "Decor", on: () => openSheet("decor") }, h("span", { class: "icon roof-icon" }), decorDot)
@@ -1068,11 +1068,11 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
 
   const LIGHT_OF: Readonly<Record<string, Light>> = { dawn: "dawn", snow: "snow", bloom: "bloom" }
   /** What the springs are doing, for the score: one word, and the light they are in. */
-  function tellScore(): void {
+  function tellScore(asking = false): void {
     const s = st()
     const light: Light = look() === "moon" ? "moon" : (LIGHT_OF[look().split(":")[1] ?? ""] ?? "night")
     const mood =
-      screen === "title" ? "title" : screen === "end" ? "rest" : sheet === "moment" ? "win" : arcade.paused ? "problem" : sheet !== null ? "shelf" : s.festival > 0 ? "festival" : area === 1 ? "geysers" : area === 2 ? "nests" : area === 3 ? "garden" : s.run.rush > 0 ? "rush" : s.run.lv.filter((lv) => lv > 0).length >= 3 ? "busy" : "calm"
+      screen === "title" ? "title" : screen === "end" ? "rest" : sheet === "moment" ? "win" : asking ? "problem" : sheet !== null ? "shelf" : s.festival > 0 ? "festival" : area === 1 ? "geysers" : area === 2 ? "nests" : area === 3 ? "garden" : s.run.rush > 0 ? "rush" : s.run.lv.filter((lv) => lv > 0).length >= 3 ? "busy" : "calm"
     sound.state(mood, light)
   }
 
@@ -1712,6 +1712,7 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
 
   async function takeBoost(): Promise<void> {
     sheetEl.inert = true
+    tellScore(true)
     const answer = await seam.ask("boost").finally(() => {
       sheetEl.inert = false
     })
@@ -1749,6 +1750,7 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
 
   async function takeCrate(): Promise<void> {
     sheetEl.inert = true
+    tellScore(true)
     const answer = await seam.ask("chest").finally(() => {
       sheetEl.inert = false
     })
@@ -1820,6 +1822,7 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
     const v = seam.visit
     const s = st()
     sound.act("rest", 0.6)
+    tellScore()
     const news = [...new Set(newThings)].slice(-4).map((key) => {
       const [kind, a = "", b = ""] = key.split(":")
       if (kind === "dragon") {

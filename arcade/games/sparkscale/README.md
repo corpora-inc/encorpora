@@ -102,7 +102,16 @@ Levels past the twenty-fifth climb steeply. A full purse buys in bundles of 5,
 A hundred visits of a middling child, through the real save
 (`node tools/career.ts --table`):
 
-CAREER_TABLE
+| Visit | Mountain | New so far | New since the last mark | Everything on sale affordable |
+|---|---|---|---|---|
+| 1 | 1 | 23 | 23 | 0% of the time |
+| 5 | 2 | 43 | 20 | 0% of the time |
+| 10 | 5 | 80 | 37 | 1% of the time |
+| 20 | 7 | 108 | 28 | 2% of the time |
+| 50 | 19 | 181 | 73 | 5% of the time |
+| 100 | 38 | 211 | 30 | 2% of the time |
+
+Longest wait for something new: 4 visits, after visit 72.
 
 "New" is a place, a kind, a sparkle, a postcard, a look, decor, a part of the
 Sleeper or a picture in the stars. A mountain seen before in another light is
