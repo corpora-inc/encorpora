@@ -58,7 +58,7 @@ and says where.
 
 | File | What it does | Knows of sound? |
 |---|---|---|
-| `book/` | beatlounge's tuning math, 121 modes and 87 grooves | no |
+| `book/` | beatlounge's tuning math, 131 modes and 87 grooves | no |
 | `tuning.ts`, `world.ts` | temperaments; systems the book lacks; chords that retune as they move | no |
 | `notation.ts`, `score.ts` | the languages; the format; every check | no |
 | `harmony.ts` | the harmony of a moment: any step or tone in it, in cents | no |
@@ -105,8 +105,8 @@ through it: `Music.of(arcade, SCORE, { into: () => desk.patch((_, into) => into)
 and the grooves. `bin/lift.ts` writes them into `book/`: the math byte for
 byte, the corpora as one constant for each entry, so a game ships only the ones
 it names. They are lifted and not imported because those files compile under
-looser rules, some of their imports Node cannot follow, and each corpus is one
-array. `book.test.ts` fails when they differ; then run `bin/lift.ts`.
+looser rules, some of their imports Node cannot follow, each corpus is one array,
+and a game must build from a checkout that has only `arcade/`. `book.test.ts` fails when they differ; then run `bin/lift.ts`.
 
 So CI's `arcade` filter must include
 `corpan/packs/beatlounge/src/(music|rhythm)/`, or a change there will not be

@@ -127,6 +127,23 @@ test("after stop nothing more is written", () => {
   assert.equal(p.started.length, n)
 })
 
+test("sounds work with no music, and after it stops, each in its place in time", () => {
+  const fake = fakeContext()
+  const music = new Music({ context: () => fake.ctx, enabled: () => true }, chase, { seed: 1 })
+  // Made at once here; in a game the title gives them time.
+  const { shop } = music as unknown as { shop: Workshop }
+  for (const _ of rehearse(chase as unknown as ScoreSpec, 1, "title", shop)) void _
+  shop.work(Number.POSITIVE_INFINITY)
+  for (const t of [5, 60, 61.3]) {
+    fake.to(t)
+    fake.started.length = 0
+    music.sound("jump", { degree: 2 })
+    assert.ok(fake.started.length >= 3, `${fake.started.length}`)
+    const times = fake.started.map((s) => s.at)
+    assert.ok(Math.min(...times) >= t && Math.max(...times) < t + 0.4 && Math.max(...times) > t + 0.02, times.join(" "))
+  }
+})
+
 test("a slow device: a note with no instrument yet takes a neighbor's at the right pitch, or waits", () => {
   const shop = new Workshop(tidepool.voices)
   assert.equal(shop.get("harp", 220, 0), null)

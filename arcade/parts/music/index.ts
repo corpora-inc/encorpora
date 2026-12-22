@@ -381,6 +381,8 @@ export class Music<S extends string, C extends string, E extends string> {
     const ctx = this.running()
     if (!ctx) return
     if (!this.begun) this.begin(ctx)
+    // With no music there is still a harmony to be in.
+    if (this.conductor.going === "") this.conductor.start(ctx.currentTime, Object.keys(this.score.states)[0] as string)
     this.player?.play(this.conductor.sound(name, ctx.currentTime + 0.002, how))
   }
   /** Where the music is: for something on screen that breathes with it. `null` while nothing sounds. */
@@ -407,22 +409,32 @@ export class Music<S extends string, C extends string, E extends string> {
       if (!ctx) return null
       this.player = new Player(ctx, this.score, this.shop, this.into?.(ctx))
       this.building = room(this.score.space, ctx.sampleRate)
-      this.player.mix.out.gain.value = 0
+      const { gain } = this.player.mix.out
+      gain.value = 0
       ctx.addEventListener("statechange", () => {
-        if (ctx.state !== "running") this.awake = false
+        if (ctx.state === "running") this.wake(ctx)
+        else {
+          // Shut while it is held, so that the first thing out when it goes on is silence.
+          this.awake = false
+          gain.cancelScheduledValues(0)
+          gain.setValueAtTime(0, ctx.currentTime)
+        }
       })
     }
     const ctx = this.player.mix.ctx as AudioContext
     if (ctx.state !== "running") return null
-    if (!this.awake) {
-      // Back from a pause: what was cut off mid-swing comes up from nothing, not with a click.
-      this.awake = true
-      const { gain } = this.player.mix.out
-      gain.cancelScheduledValues(ctx.currentTime)
-      gain.setValueAtTime(0, ctx.currentTime)
-      gain.linearRampToValueAtTime(1, ctx.currentTime + 0.025)
-    }
+    this.wake(ctx)
     return ctx
+  }
+
+  /** Back from a pause: what was cut off mid-swing comes up from nothing, not with a click. */
+  private wake(ctx: AudioContext): void {
+    if (this.awake || !this.player) return
+    this.awake = true
+    const { gain } = this.player.mix.out
+    gain.cancelScheduledValues(ctx.currentTime)
+    gain.setValueAtTime(0, ctx.currentTime)
+    gain.linearRampToValueAtTime(1, ctx.currentTime + 0.025)
   }
 
   private begin(ctx: AudioContext): void {

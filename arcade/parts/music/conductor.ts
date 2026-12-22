@@ -49,6 +49,8 @@ export class Conductor {
   private spans: { at: number; field: Field; state: string }[] = []
   private state = ""
   private fresh = true
+  /** A change of state cut the last bar short. */
+  private cut = false
   private pending: Pending | null = null
   private nextBar = 0
   private step = 0
@@ -152,6 +154,7 @@ export class Conductor {
           this.spans = this.spans.filter((x) => x.at < at - 1e-6)
           bar.steps = into - g
           this.nextBar = at
+          this.cut = true
           return at
         }
       }
@@ -269,7 +272,15 @@ export class Conductor {
   private enter(name: string, at: number): void {
     const s = this.known(name)
     const from = this.state
-    for (const [layer, l] of Object.entries<Layer>(this.score.layers)) if (Composer.in(l, from) && !Composer.in(l, name)) this.queue.push({ kind: "release", time: at, layer, seconds: s.fade ?? 0.8 })
+    // What does not go on is let go; and in another key, or mid-bar, so is every long note of the harmony just left.
+    const moved = this.cut || (s.shift ?? 0) !== (this.known(from).shift ?? 0)
+    this.cut = false
+    for (const [layer, l] of Object.entries<Layer>(this.score.layers)) {
+      if (!Composer.in(l, from)) continue
+      const { fade = 0.8 } = s
+      if (!Composer.in(l, name)) this.queue.push({ kind: "release", time: at, layer, seconds: fade })
+      else if (moved && l.part !== "groove" && this.score.voices[l.voice]?.zone !== 0) this.queue.push({ kind: "release", time: at, layer, seconds: Math.min(0.4, fade) })
+    }
     // A state played once through starts from its beginning; the others go on from where they were left.
     if (s.next !== undefined) this.places.delete(name)
     else {
@@ -347,8 +358,10 @@ export class Conductor {
   next(time: number, unit: number): number {
     const bar = this.barAt(time)
     const end = bar.at + bar.steps * bar.step
-    const at = bar.at + Math.ceil((time - bar.at) / (unit * bar.step) - 1e-6) * unit * bar.step
-    return at < end - 1e-6 ? at : end
+    const from = (start: number) => start + Math.ceil((time - start) / (unit * bar.step) - 1e-6) * unit * bar.step
+    const at = from(bar.at)
+    // Past the last bar written the grid goes on as it was.
+    return at < end - 1e-6 ? at : time <= end ? end : from(end)
   }
 
   // ─── Cues ──────────────────────────────────────────────────────────────────
