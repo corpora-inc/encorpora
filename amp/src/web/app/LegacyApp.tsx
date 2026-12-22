@@ -168,7 +168,7 @@ import {
   LessonPause,
   useLessonPrint,
 } from "../features/lessons/LessonPrint";
-import { strandNames } from "../BirthYearPrompt";
+import { strandNames } from "../lib/curriculum-names";
 import { logAhead } from "../lib/ahead";
 type Catalog = {
   templates: TemplateMetadata[];

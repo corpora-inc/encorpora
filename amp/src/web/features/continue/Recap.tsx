@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { gradeName, measured } from "../../../learning/level-check";
-import { strandNames } from "../../BirthYearPrompt";
+import { strandNames } from "../../lib/curriculum-names";
 import type { AuthSession } from "../../auth";
 import { meOptions } from "../../lib/query";
 import { useSessionOrNull } from "../../lib/session";
