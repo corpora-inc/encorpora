@@ -188,7 +188,7 @@ test("after a visit, sign-up asks at once and the code step asks alone", async (
   // free, and the other way.
   expect(pitch.querySelector("ul")).toBeNull();
   expect(pitch.textContent).toBe(
-    "Free, no card neededOr join the AMP study: full AMP, free",
+    "100 problems and 5 workbooks, free. No card.Or join the AMP study: full AMP, free",
   );
   fireEvent.change(screen.getByLabelText("Email"), {
     target: { value: "new@example.test" },

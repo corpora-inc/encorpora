@@ -1,4 +1,4 @@
-import { VISIT_ANSWERS } from "../../../learning/visit-start";
+import { FREE_LINE } from "./free-line";
 
 /*
  * What a visit's result offers, and what the sign-up after it says of it (docs/parent-signup.md, "Keeping it"). Each line is a fact
@@ -8,7 +8,7 @@ import { VISIT_ANSWERS } from "../../../learning/visit-start";
  *   visit's answers to the new learner, who keeps its start
  *   (`amp_learners.visit_start`), so practice picks up where it ended.
  * - A free account's workbooks are made for one learner at their level, five
- *   of them (`freeAllowance`, src/learning/free-allowance.ts): "infinite"
+ *   of them, and 100 problems (`freeAllowance`, src/learning/free-allowance.ts): "infinite"
  *   belongs only to access, so the free list never says it.
  * - The study gives study access: an access gift covering the family and
  *   the adult's own practice, so nothing asks to buy and workbooks have no
@@ -22,23 +22,18 @@ import { VISIT_ANSWERS } from "../../../learning/visit-start";
 
 /** A free account. */
 export const keepOffer = {
-  title: "Keep this starting point",
-  items: [
-    `These ${VISIT_ANSWERS} answers, kept`,
-    "Practice picks up right here",
-    "Personalized workbooks, made fresh for this learner",
-    "No card needed",
-  ],
   action: "Create a free account",
-  /** The sign-up's one line of it. */
-  free: "Free, no card needed",
+  /** What it holds (its limits: learning/free-limits.ts). */
+  free: FREE_LINE,
 } as const;
 
 /** The AMP study (`/research/pilot`). */
 export const studyOffer = {
   eyebrow: "Research study",
-  title: "Or join the AMP study",
+  title: "Join the AMP study",
   lede: "Full AMP, free, starting today.",
+  /** Under its button at the head of the result. */
+  short: "Full AMP, free.",
   items: [
     "Everything in a free account",
     "Infinite, personalized workbooks",
