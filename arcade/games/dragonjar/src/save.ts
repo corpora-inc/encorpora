@@ -78,6 +78,8 @@ export type SaveData = {
   grown: Record<string, number>
   /** A power a gift gave, waiting for the first drop of the next run; else empty. */
   bonus: string
+  /** Runs finished since a gift was last opened. */
+  sinceGift: number
   /** Short runs in a row: the parasol is kinder after a few. */
   short: number
 }
@@ -107,6 +109,7 @@ export const emptySave = (): SaveData => ({
   mate: "",
   grown: {},
   bonus: "",
+  sinceGift: 0,
   short: 0,
 })
 
@@ -246,6 +249,7 @@ export function readSave(data: unknown): SaveData {
   save.mate = d["mate"] === "home" || JAR_IDS.includes(d["mate"] as JarId) ? (d["mate"] as string) : ""
   save.bonus = (POWERS as readonly unknown[]).includes(d["bonus"]) ? (d["bonus"] as string) : ""
   save.grown = perJar(d["grown"], 1e6)
+  save.sinceGift = int(d["sinceGift"], 99)
   save.short = int(d["short"], 9)
   return save
 }

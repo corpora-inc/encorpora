@@ -137,7 +137,7 @@ test("a version 1 save loads with everything the child had, and the next set of 
   for (const id of ["pantry", "teacup", "moon", "storm"] as const) assert.ok(jarOpen(save, id), `${id} is still open`)
   assert.equal(goalSet(save, "pantry"), 1, "its second set of goals")
   assert.equal(goalSet(save, "moon"), 0)
-  assert.deepEqual([save.kept, save.turns, save.mate, save.grown, save.bonus, save.short], [{}, {}, "", {}, "", 0])
+  assert.deepEqual([save.kept, save.turns, save.mate, save.grown, save.bonus, save.sinceGift, save.short], [{}, {}, "", {}, "", 0, 0])
   // And everything worn is still the child's to wear.
   const none = new Set<string>()
   for (const [shelf, id] of [["hat", "wizard"], ["glass", "honey"], ["trail", "hearts"]] as const) {

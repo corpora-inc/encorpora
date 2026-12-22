@@ -249,8 +249,8 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
 
   const begin = (jarId: JarId, daily: Daily | null = null, fresh = false) => {
     if (arcade.over) return
-    // The kept jar comes with the save: a child quicker than the save waits for it (a moment at most).
-    if (!seam.ready && arcade.saves.available && !stress && !selfPlay && performance.now() < openedAt + 2500) {
+    // The kept jar comes with the save: a child quicker than the save waits for it.
+    if (!seam.ready && arcade.saves.available && !stress && !selfPlay && performance.now() < openedAt + 10_000) {
       waiting = () => begin(jarId, daily, fresh)
       return
     }
@@ -501,10 +501,14 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
       showRevive()
       return
     }
+    // Won is won: the top is swept as the answer comes, whatever happens to the card that says so.
+    if (answer.outcome === "correct" && run) {
+      run.game.revive()
+      keepRun(run)
+    }
     showMoment(answer, () => {
       const r = run
       if (answer.outcome === "correct" && r && !arcade.over) {
-        r.game.revive()
         screen = "play"
         still = null
         screenEl.replaceChildren()
@@ -693,9 +697,9 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
       (event) => {
         if (CARDS.includes(screen)) {
           guard.touch(performance.now())
-          // A key held down from play is not a press on the card.
-          if (event instanceof KeyboardEvent && event.repeat) event.preventDefault()
         }
+        // One press, one act: a key held down does not press a button again and again.
+        if (event instanceof KeyboardEvent && event.repeat && event.target instanceof HTMLButtonElement) event.preventDefault()
         if (event instanceof KeyboardEvent) document.documentElement.toggleAttribute("data-keys", true)
         else if (event instanceof PointerEvent) document.documentElement.toggleAttribute("data-keys", false)
         watchGuard()
@@ -1346,6 +1350,7 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
 
   window.addEventListener("keydown", (event) => {
     if (event.key === "Escape") {
+      if (event.repeat) return
       if (screen === "play") {
         if (menuOpen) closeMenu()
         else openMenu()

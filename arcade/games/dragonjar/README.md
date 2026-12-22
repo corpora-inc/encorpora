@@ -161,7 +161,7 @@ given, it gives a power for the next run. The run's card names what is new.
   met, and the jar in play every five seconds, on a pause, on the menu and at
   time up: each jar has its own place, and today's is kept for the day. A jar
   finished on one device never comes back from another. Nothing is stored before
-  the load resolves.
+  the load resolves, and Play waits for it.
 - **Reports**: `run-ended` (jar, score, highest kind, seconds) and `offer`
   (reason, outcome). No awards.
 - **Clock**: none of the game's own. At time up the jar is put away and the

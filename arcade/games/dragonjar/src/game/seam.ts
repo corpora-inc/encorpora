@@ -111,7 +111,6 @@ export class Seam {
   private draining: Promise<void> | null = null
   private readonly unkept = new Set<string>()
   private roundOpen = false
-  private sinceChest = 0
   private asking = false
   private buying = false
   /** The offer on the run's card, not yet taken. */
@@ -352,6 +351,7 @@ export class Seam {
     })
     save.merges += stats.merges
     save.runs += 1
+    save.sinceGift = Math.min(99, save.sinceGift + 1)
     save.nest = warmed(save.nest, warmthOf(stats))
     if (full && key !== "daily") save.short = stats.drops < SHORT_RUN ? Math.min(9, save.short + 1) : 0
     if (mate === "" || stats.drops < NEST_MIN_DROPS) return { grew: null }
@@ -394,7 +394,6 @@ export class Seam {
       })
     }
     this.endRound(score)
-    this.sinceChest += 1
     return { best, newStars, dailyFirst, nest, news }
   }
 
@@ -422,8 +421,7 @@ export class Seam {
   /** On the run's card: a gift every few runs, if problems can be asked. */
   offerAfterRun(): Offer | null {
     this.pending = null
-    if (!this.canAsk() || this.sinceChest < CHEST_EVERY) return null
-    this.sinceChest = 0
+    if (!this.canAsk() || this.save.sinceGift < CHEST_EVERY) return null
     this.pending = "chest"
     return "chest"
   }
@@ -459,7 +457,12 @@ export class Seam {
       this.asking = false
     }
     // Declined or unavailable: nothing happened, and the gift stays on offer.
-    if (kind === "chest" && (outcome === "correct" || outcome === "incorrect")) this.pending = null
+    if (kind === "chest" && (outcome === "correct" || outcome === "incorrect")) {
+      this.pending = null
+      // Opened: the count to the next one starts here, not when this one was shown.
+      this.save.sinceGift = 0
+      void this.store()
+    }
     if (outcome !== "unavailable" && !this.arcade.over) this.arcade.report("offer", { reason: kind, outcome })
     let gift: Item | null = null
     let power: PowerKind | null = null

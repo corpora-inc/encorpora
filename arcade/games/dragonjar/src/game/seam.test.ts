@@ -649,3 +649,42 @@ test("today's jar left overnight still counts what was made in it", async () => 
   void seam.keep("daily", { ...inPlay(450), day: today })
   assert.deepEqual(seam.save.daily, { day: today, best: 450, done: false }, "and today's best is kept as it goes")
 })
+
+test("loading loses nothing the child had: every field of a kept save comes back as it was", async () => {
+  const save = emptySave()
+  Object.assign(save, {
+    stars: { pantry: 15 }, best: { pantry: 900 }, met: 255, made: KINDS.map((_, i) => i + 1), dragons: { moon: 2 }, merges: 321, runs: 12,
+    daily: { day: dayKey(new Date()), best: 77, done: true }, streak: { last: "2027-01-02", days: 4 }, own: ["hat-crown"], gifts: ["trail:hearts"],
+    hat: "crown", glass: "honey", trail: "hearts", chests: 3, jar: "moon", seen: 3, nest: { warmth: 50, hatched: 1 }, turns: { pantry: 2 }, mate: "moon", grown: { moon: 5 }, bonus: "pop", sinceGift: 1, short: 2,
+  })
+  save.kept.pantry = { ...inPlay(640), turn: 2 }
+  for (const [field, value] of Object.entries(save)) if (field !== "v") assert.notDeepEqual(value, (emptySave() as Record<string, unknown>)[field], `${field} is set, so that losing it would show`)
+  const fake = fakeArcade()
+  fake.answers.load.push({ ok: true, save: { data: JSON.parse(JSON.stringify(save)) as Json, revision: 9 } })
+  const seam = new Seam(fake.arcade, { wait: () => Promise.resolve() })
+  await seam.load()
+  assert.deepEqual(seam.save, save)
+  await seam.store()
+  assert.deepEqual(lastStore(fake.of), save)
+})
+
+test("the way to a gift is kept: a child who plays one run a visit reaches it, and an unopened one is offered again", async () => {
+  let data: SaveData = emptySave()
+  const visit = async () => {
+    const fake = fakeArcade()
+    fake.answers.load.push({ ok: true, save: { data: JSON.parse(JSON.stringify(data)) as Json, revision: 1 } })
+    const seam = new Seam(fake.arcade, { wait: () => Promise.resolve() })
+    await seam.load()
+    finish(seam)
+    const offer = seam.offerAfterRun()
+    await seam.settled()
+    data = lastStore(fake.of)
+    return { seam, offer }
+  }
+  assert.equal((await visit()).offer, null)
+  assert.equal((await visit()).offer, "chest")
+  const third = await visit()
+  assert.equal(third.offer, "chest", "not opened last time: still there")
+  await third.seam.ask("chest")
+  assert.equal(third.seam.save.sinceGift, 0)
+})
