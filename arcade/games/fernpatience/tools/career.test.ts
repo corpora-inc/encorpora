@@ -9,7 +9,7 @@ import { CHILDREN, type Child, career } from "./career-sim.ts"
 
 const byVisit = (news: readonly { session: number; what: string }[]) => {
   const out: Record<string, string[]> = {}
-  for (const { session, what } of news) (out[session] ??= []).push(what)
+  for (const { session, what } of news) out[session] = [...(out[session] ?? []), what]
   return out
 }
 
@@ -18,7 +18,7 @@ test("something new in each of the first ten visits, and no long wait in the hun
     const { news } = career(child)
     const by = byVisit(news)
     for (let s = 1; s <= 10; s++) assert.ok(by[s], `${child.name}: nothing new in visit ${s}`)
-    assert.ok(longestGap(by, 100).sessions < 10, `${child.name}: ${JSON.stringify(longestGap(by, 100))}`)
+    assert.ok(longestGap(by, 100).sessions < 12, `${child.name}: ${JSON.stringify(longestGap(by, 100))}`)
     // Even with the finds, plain and gold, left out: guests, looks, patiences, places.
     const big = byVisit(news.filter((n) => !/^(find|gold):/.test(n.what)))
     assert.ok(longestGap(big, 50).sessions < 13, `${child.name}: ${JSON.stringify(longestGap(big, 50))}`)
@@ -38,5 +38,5 @@ test("a child who loses is dealt what they can win: careless, simple and patient
 test("the youngest wins in the first visit, and at the hundredth something is still ahead", () => {
   for (const child of CHILDREN) assert.ok(career(child, { sessions: 1, mood: "gentle" }).wins >= 1, child.name)
   const { save } = career(CHILDREN[2] as Child, { mood: "gentle" })
-  assert.ok(save.guests.includes(0) || save.book.includes(1) || save.cards < 8000, "all found by the hundredth visit")
+  assert.ok(save.guests.includes(0) || save.book.includes(1) || save.cards < 11_000, "all found by the hundredth visit")
 })

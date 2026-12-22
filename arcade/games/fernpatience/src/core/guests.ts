@@ -20,8 +20,8 @@ const ROWS: readonly (readonly [GuestShape, string, string, number, boolean])[] 
   ["dragonfly", "Dragonfly", "Each of its four wings can beat by itself.", 2700, true],
   ["mole", "Mole", "Its broad front paws are made for digging.", 3900, false],
   ["bat", "Bat", "It finds its way in the dark by listening for echoes.", 5100, true],
-  ["glowworm", "Glow-worm", "It is a beetle, and its light makes almost no heat.", 6100, false],
-  ["owl", "Little owl", "It bobs its head up and down when it is curious.", 8000, true],
+  ["glowworm", "Glow-worm", "It is a beetle, and its light makes almost no heat.", 6400, false],
+  ["owl", "Little owl", "It bobs its head up and down when it is curious.", 11000, true],
 ]
 
 /** So many come in a child's first deals, one every second deal. */
