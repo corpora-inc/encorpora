@@ -60,7 +60,7 @@ export const WATERS: readonly Water[] = [
   },
 ]
 
-/** The sixteen kinds that swarm, and the six that guard: the pages of the book. */
+/** The kinds that swarm, and those that guard: the pages of the book. */
 export const KINDS: readonly { readonly key: string; readonly name: string; readonly many: string; readonly manner: string; readonly guards?: true }[] = [
   { key: "drifter", name: "BOBBLE", many: "BOBBLES", manner: "Bobs along. Would follow anyone." },
   { key: "darter", name: "ZIP", many: "ZIPS", manner: "Stops, thinks, zips." },
@@ -83,11 +83,15 @@ export const KINDS: readonly { readonly key: string; readonly name: string; read
   { key: "bellows", name: "BELLOWS", many: "BELLOWS", manner: "Breathes in. Give it room.", guards: true },
   { key: "sail", name: "THE GREAT SAIL", many: "GREAT SAILS", manner: "Crosses the whole sea at once.", guards: true },
   { key: "oldlamp", name: "OLD LAMP", many: "OLD LAMPS", manner: "Older than the dark. Still curious.", guards: true },
+  { key: "roly", name: "OLD ROLY", many: "OLD ROLIES", manner: "Rolls up tight. Always gets dizzy.", guards: true },
 ]
 
 export const kindOf = (key: string) => KINDS.find((k) => k.key === key)
 
 export type Stage = { readonly water: number; readonly depth: number }
+
+/** Who guards a dive: the water's own, and at every other depth from the fifth, OLD ROLY. */
+export const guardianOf = (stage: Stage): string => (stage.depth >= 5 && stage.depth % 2 === 1 ? "roly" : (WATERS[stage.water] ?? WATERS[0]!).guardian)
 
 /** Waters open at 0, 1, 3, 6, 10 and 15 depths cleared. */
 export const opensAt = (water: number): number => (water * (water + 1)) / 2

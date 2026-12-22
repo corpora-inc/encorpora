@@ -48,6 +48,9 @@ export type EnemyDef = {
 
 import { SHAPE } from "../gfx/renderer.ts"
 
+/** The way of fighting of the one that rolls shut: see `game.ts`, `roll`. */
+export const ROLY = 7
+
 export const ENEMIES: EnemyDef[] = [
   {
     key: "drifter", name: "DRIFTER",
@@ -118,6 +121,8 @@ export const ENEMIES: EnemyDef[] = [
   guardian("bellows", 3, [1.0, 0.72, 0.30]),
   guardian("sail", 4, [0.62, 0.84, 1.0]),
   guardian("oldlamp", 5, [0.34, 0.66, 0.62]),
+  // Less life than the rest: it can be reached only a third of the time.
+  { ...guardian("roly", ROLY, [0.80, 0.62, 0.90]), hp: 60 },
 ]
 
 function arcadeOnly(

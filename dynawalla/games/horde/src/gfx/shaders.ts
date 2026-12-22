@@ -274,6 +274,34 @@ vec4 beast(int id, vec2 p, float t, vec3 c) {
     float d = max(max(abs(p.x) - 0.86, -p.y - 0.8), p.y - 0.05 - 0.8 * abs(fract(p.x * 1.16 + 0.5) - 0.5) * 2.0 + 0.1);
     ink(o, c, d * 0.6);
     lay(o, vec3(1.0, 0.98, 0.85), length(p - vec2(0.0, -0.42)) - 0.16);
+  } else if (id == 30) {                           // giant isopod, open and dizzy
+    for (int i = 0; i < 5; i++) {
+      float x = -0.52 + 0.24 * float(i);
+      ink(o, deep, cap(p, vec2(x, -0.20), vec2(x + 0.06 + 0.05 * sin(t * 2.0 + float(i)), -0.66), 0.045));
+    }
+    ink(o, deep, tri(p, vec2(-0.62, 0.02), vec2(-0.98, 0.22), vec2(-0.98, -0.24)));
+    float back = max(ell(p, vec2(-0.10, -0.14), vec2(0.70, 0.62)), -p.y - 0.26);
+    ink(o, c, back);
+    lay(o, deep, max(back + 0.04, abs(fract((p.x + 0.12 * p.y) * 3.6) - 0.5) - 0.07));
+    ink(o, pale, ell(p, vec2(0.52, -0.02), vec2(0.36, 0.34)));
+    lay(o, deep, cap(p, vec2(0.66, 0.28), vec2(0.86, 0.72 + 0.05 * sin(t * 1.3)), 0.03));
+    lay(o, deep, cap(p, vec2(0.50, 0.30), vec2(0.56, 0.78 + 0.05 * sin(t * 1.3 + 1.0)), 0.03));
+    // Eyes going round.
+    for (int i = 0; i < 2; i++) {
+      vec2 q = p - vec2(0.38 + 0.28 * float(i), 0.06);
+      lay(o, vec3(1.0), length(q) - 0.145);
+      lay(o, vec3(0.05, 0.04, 0.12), max(length(q) - 0.125, abs(sin(atan(q.y, q.x) * 0.5 + length(q) * 26.0 - t * 1.5)) * 0.1 - 0.04));
+    }
+    lay(o, vec3(0.05, 0.04, 0.1), abs(ell(p, vec2(0.54, -0.18), vec2(0.07, 0.06))) - 0.018);
+  } else if (id == 31) {                           // the same, rolled up tight and turning
+    float s = sin(-t * 1.6), k = cos(-t * 1.6);
+    vec2 q = mat2(k, -s, s, k) * p;
+    float r = length(q);
+    ink(o, deep, r - 0.80 - 0.05 * cos(atan(q.y, q.x) * 9.0));
+    ink(o, c, r - 0.76);
+    lay(o, deep, max(r - 0.73, abs(fract((q.x + 0.35 * q.y * q.y) * 3.2) - 0.5) - 0.08));
+    lay(o, pale, max(r - 0.70, abs(fract((q.x + 0.35 * q.y * q.y) * 3.2 + 0.24) - 0.5) - 0.035));
+    lay(o, pale, ell(p, vec2(-0.28, 0.44), vec2(0.17, 0.09)));
   } else {                                         // chest
     ink(o, c, max(abs(p.x) - 0.78, abs(p.y + 0.24) - 0.40));
     ink(o, c * 1.2, max(ell(p, vec2(0.0, 0.14), vec2(0.82, 0.56)), -p.y + 0.12));

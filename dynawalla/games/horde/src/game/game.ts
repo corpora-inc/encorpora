@@ -22,13 +22,13 @@ import { Input } from "../core/input.ts"
 import { integrate, worldFromScreen, type Diver } from "../core/motion.ts"
 import { detectTier, tier, TierGovernor, type Tier, type TierName } from "../core/tiers.ts"
 import { Renderer, SHAPE } from "../gfx/renderer.ts"
-import { BEHAVIOUR, ENEMIES, E_INDEX, hpScale, speedScale, targetPopulation } from "./enemies.ts"
+import { BEHAVIOUR, ENEMIES, E_INDEX, ROLY, hpScale, speedScale, targetPopulation } from "./enemies.ts"
 import { contactHarm, shotHarm } from "./damage.ts"
 import { bloomScale, clusterDeaths, type Death, type FxBudget, fxBudget, shareBudget } from "./effects.ts"
 import { Feel } from "./feel.ts"
 import { deal, deckXp, type Ranks, treasure } from "./deck.ts"
 import { type Deep, DIVERS, divers, freshDeep, type Mercy, mercy, type News, recordDive, TRAILS, trails } from "./deep.ts"
-import { isOpen, kindOf, nextStage, type Stage, Tides, toughness, type Water, WATERS } from "./waters.ts"
+import { guardianOf, isOpen, kindOf, nextStage, type Stage, Tides, toughness, type Water, WATERS } from "./waters.ts"
 import { type Doings, makeWish, type Wish, wishAt, type WishKind } from "./wishes.ts"
 import { Words } from "./words.ts"
 import { Pilot } from "./pilot.ts"
@@ -52,7 +52,7 @@ const AREA = 402 // sqrt(halfW*halfH): a constant amount of world on any screen
 const ARCADE_AREA = 330
 /** Seconds into a dive before its guardian comes, and between the visitors after it. */
 const GUARD_AT = 55
-/** Sooner at a first depth, while the youngest is still in the water. */
+/** Sooner at a first depth, while the youngest is still in the water; and for OLD ROLY, who takes longer to send home. */
 const GUARD_FIRST = 38
 const GUARD_AGAIN = 58
 /**
@@ -133,6 +133,10 @@ type Dive = {
   /** News already on a card. */
   readonly told: Set<string>
 }
+
+/** OLD ROLY: seconds rolling shut, and seconds dizzy and open after it. */
+const ROLL_SECONDS = 3.8
+const DIZZY_SECONDS = 4.2
 
 type Drifter = { type: number; x: number; y: number; vx: number; vy: number; phase: number; size: number }
 
@@ -1381,10 +1385,11 @@ export class Game {
         const c = cy * g.cols + cx
         for (let k = g.start(c); k < g.end(c); k++) {
           const i = g.items[k]
-          if (i === exclude) continue
+          if (i === exclude || this.shut(i)) continue
           const dx = E.x[i] - x
           const dy = E.y[i] - y
-          const d2 = dx * dx + dy * dy
+          // OLD ROLY, open, draws the light: it seems three times nearer than it is.
+          const d2 = (dx * dx + dy * dy) * (ENEMIES[E.type[i]].guard === ROLY ? 0.11 : 1)
           if (d2 < bestD) { bestD = d2; best = i }
         }
       }
@@ -1530,6 +1535,8 @@ export class Game {
             const all = this.dive !== null && S.dmg[i] >= 9999 && ENEMIES[E.type[j]].elite === true
             // A sun or a revive takes a third of a guardian, and the farewell passes it by: it is sent home, not swept away.
             if (all && this.finale > 0) continue
+            // A sun is bright enough to open one that is rolled up.
+            if (all && this.shut(j)) E.st2[j] = DIZZY_SECONDS
             this.damage(j, all ? E.maxHp[j] / 3 : S.dmg[i], false, S.x[i], S.y[i], S.knock[i])
           }
         }
@@ -1542,7 +1549,20 @@ export class Game {
   private damage(i: number, amount: number, crit: boolean, sx: number, sy: number, knock: number): void {
     const E = this.E
     if (E.pool.alive[i] === 0) return
-    const dmg = crit ? amount * this.build.stats.critMul : amount
+    if (this.shut(i)) {
+      // Light glances off. The swarm's own spark says so, and a dull tick.
+      if (E.flash[i] < 0.15) {
+        E.flash[i] = 0.3
+        this.audio.tick()
+      }
+      return
+    }
+    const roly = ENEMIES[E.type[i]].guard === ROLY
+    const third = E.maxHp[i] / 3
+    const floor = roly ? Math.max(0, (Math.ceil(E.hp[i] / third - 1e-4) - 1) * third) : 0
+    const full = crit ? amount * this.build.stats.critMul : amount
+    const dmg = roly ? Math.min(full, E.hp[i] - floor) : full
+    if (roly && floor > 0 && full >= E.hp[i] - floor) this.rollUp(i)
     // The arcade shows what the hit took, not a wave's nominal 9999.
     const shown = this.play ? Math.min(dmg, Math.max(1, E.hp[i])) : dmg
     E.hp[i] -= dmg
@@ -2737,7 +2757,7 @@ export class Game {
     s.areaPct *= 1 + diver.wide / 100
     return {
       stage, water, tides: new Tides(water.rule, stage.depth, this.rng), tough: toughness(stage.depth, stage.water), mercy: mercy(this.progress.deep),
-      wish: makeWish(stage, deep.wishes, this.lastWish, this.rng), wished: false, cleared: false, guardAt: stage.depth === 1 ? GUARD_FIRST : GUARD_AT, guards: 0,
+      wish: makeWish(stage, deep.wishes, this.lastWish, this.rng), wished: false, cleared: false, guardAt: stage.depth === 1 || guardianOf(stage) === "roly" ? GUARD_FIRST : GUARD_AT, guards: 0,
       lit: {}, gems: 0, cores: 0, burst: 0, bestBurst: 0, burstT: 0, unhurt: 0, bestUnhurt: 0, chimes: 0, clearT: 0, hush: 0, had: this.progress, earned: 0, told: new Set(),
     }
   }
@@ -2851,7 +2871,7 @@ export class Game {
     const d = this.dive as Dive
     const own = d.guards === 0
     const open = WATERS.filter((_, i) => isOpen(this.deep.cleared, i))
-    const key = own ? d.water.guardian : (open[Math.floor(this.rng() * open.length)] ?? d.water).guardian
+    const key = own ? guardianOf(d.stage) : (open[Math.floor(this.rng() * open.length)] ?? d.water).guardian
     d.guardAt = Number.POSITIVE_INFINITY
     this.spawnRing(1, E_INDEX[key], minutes, this.rng() * Math.PI * 2, 0)
     d.guards++
@@ -2877,6 +2897,50 @@ export class Game {
     }
   }
 
+  /**
+   * OLD ROLY. Rolled up (`st2` at 0) it goes round the diver in a closing
+   * spiral, and light bounces off it. Then it is dizzy: it stops, opens, and
+   * can be woken, by a third at most before it rolls up again (`damage`).
+   */
+  private roll(i: number, dx: number, dy: number, d: number, dt: number): boolean {
+    const E = this.E
+    if (E.flash[i] > 0) E.flash[i] = Math.max(0, E.flash[i] - dt * 5.5)
+    if (E.hitCd[i] > 0) E.hitCd[i] -= dt
+    if (E.st2[i] > 0) {
+      E.st2[i] -= dt
+      E.vx[i] *= 1 - Math.min(1, dt * 6)
+      E.vy[i] *= 1 - Math.min(1, dt * 6)
+      if (E.st2[i] <= 0) this.rollUp(i)
+    } else {
+      if (d < 420) E.st[i] -= dt
+      // From wide to near as the roll goes on, never through the diver.
+      const want = 120 + 150 * Math.max(0, E.st[i] / ROLL_SECONDS)
+      const inward = Math.max(-1, Math.min(1, (d - want) / 90))
+      const speed = d > 420 ? 230 : 265
+      const k = Math.min(1, dt * 5)
+      E.vx[i] += (((-dy / d) * (1 - Math.abs(inward) * 0.6) + (dx / d) * inward) * speed - E.vx[i]) * k
+      E.vy[i] += (((dx / d) * (1 - Math.abs(inward) * 0.6) + (dy / d) * inward) * speed - E.vy[i]) * k
+      if (E.st[i] <= 0) {
+        E.st2[i] = DIZZY_SECONDS
+        this.audio.turn()
+        this.shock(E.x[i], E.y[i], 110, 0, 0.4, 1, 0.9, 0.8, 1, 0)
+      }
+    }
+    E.x[i] += E.vx[i] * dt
+    E.y[i] += E.vy[i] * dt
+    return true
+  }
+
+  private rollUp(i: number): void {
+    this.E.st2[i] = 0
+    this.E.st[i] = ROLL_SECONDS
+  }
+
+  /** Rolled up: nothing reaches it, and nothing aims at it. */
+  private shut(i: number): boolean {
+    return ENEMIES[this.E.type[i]].guard === ROLY && this.E.st2[i] <= 0
+  }
+
   /** A guardian's turn. `true` when it has moved itself this step. */
   private guard(i: number, how: number, dx: number, dy: number, d: number, dt: number, minutes: number): boolean {
     const E = this.E
@@ -2884,6 +2948,7 @@ export class Game {
       if (E.flash[i] > 0) E.flash[i] = Math.max(0, E.flash[i] - dt * 5.5)
       if (E.hitCd[i] > 0) E.hitCd[i] -= dt
     }
+    if (how === ROLY) return this.roll(i, dx, dy, d, dt)
     if (E.st2[i] > 0) {
       // Drawing itself up (still, and shining), then going, straight.
       E.st2[i] -= dt
@@ -3009,7 +3074,7 @@ export class Game {
       // Which way it looks: the way it swims, or at the diver when it hardly moves.
       const vx = Math.abs(E.vx[i]) > 6 ? E.vx[i] : this.px - x
       if (going) r.sprite(x, y, rad * 3, rad * 0.9, Math.atan2(E.vy[i], E.vx[i]), 1, 0.7, 0.3, 0.45, SHAPE.CAPSULE, 0.35, 0.4)
-      this.creature(def.key, x, y, rad * swell, vx, E.vy[i], t * 5 + i * 1.7, E.flash[i] * 0.7, alpha, def.col)
+      this.creature(this.shut(i) ? "roly-shut" : def.key, x, y, rad * swell, vx, E.vy[i], t * 5 + i * 1.7, E.flash[i] * 0.7, alpha, def.col)
       if (def.behaviour === BEHAVIOUR.THIEF && E.st2[i] > 0) r.sprite(x, y + rad * 1.5, 9, 9, t * 2, 0.34, 1, 0.86, 1, SHAPE.GEM, 1, 0.3)
       if (def.elite) {
         const size = rad * (LOOKS[def.key]?.size ?? 1.4)

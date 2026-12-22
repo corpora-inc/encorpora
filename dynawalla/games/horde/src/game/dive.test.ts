@@ -6,7 +6,7 @@ import { DIVERS, freshDeep, LAMPS, lanternsAt, mercy, mergeDeep, readDeep, recor
 import { E_INDEX, ENEMIES } from "./enemies.ts"
 import { headless, inside } from "./headless.ts"
 import { freshProgress, mergeProgress, readProgress, recordRun } from "./progress.ts"
-import { isOpen, KINDS, nextStage, opensAt, Tides, WATERS } from "./waters.ts"
+import { guardianOf, isOpen, KINDS, nextStage, opensAt, Tides, WATERS } from "./waters.ts"
 import { makeWish, wishAt } from "./wishes.ts"
 import { LINES, type Moment, Words } from "./words.ts"
 import { LOOKS } from "../gfx/looks.ts"
@@ -16,6 +16,7 @@ const seeded = (seed: number) => () => (seed = (seed * 16807) % 2147483647) / 21
 test("every kind has a page, a look and a home; every water a guardian of its own", () => {
   const living = new Set(WATERS.flatMap((w) => [...w.cast.map((c) => c.key), w.guardian]))
   living.add("sporeling") // out of a sprig
+  living.add("roly") // guards every water, deep down
   assert.deepEqual([...living].sort(), KINDS.map((k) => k.key).sort())
   for (const k of KINDS) {
     assert.ok(LOOKS[k.key], `${k.key} has no look`)
