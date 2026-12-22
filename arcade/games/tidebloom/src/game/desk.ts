@@ -55,7 +55,6 @@ export class Desk {
     this.summary = null
     this.treasures = []
     this.seam.beginRound()
-    this.keep()
   }
 
   /** A level: carried on where it was left, else from its start; one already won is dealt anew. */
@@ -114,10 +113,13 @@ export class Desk {
     return { current: { kind: "daily", daily }, game: new Game(daily.setup()) }
   }
 
-  /** The pool in progress into the save. A stuck run is kept too: its card comes back. */
+  /**
+   * The pool in progress into the save. A stuck run is kept too: its card comes
+   * back. One only looked at, with no piece placed, takes no other's place.
+   */
   private keep(): void {
     const { current, game } = this
-    if (!current || !game || game.over === "won" || this.summary) return
+    if (!current || !game || game.moves === 0 || game.over === "won" || this.summary) return
     const data = game.toData()
     if (current.kind === "level") this.seam.keep("level", { mode: "level", level: current.level.number, game: data })
     else if (current.kind === "endless") this.seam.keep("endless", { mode: "endless", seed: current.seed, game: data })
@@ -174,7 +176,9 @@ export class Desk {
     const pearls = game.pearls
     game.undo()
     this.seam.unbank(friends.slice(game.friends.length), pearls - game.pearls)
-    this.keep()
+    // Back at the start there is nothing to come back to.
+    if (game.moves === 0 && this.current) this.seam.keep(this.current.kind, null)
+    else this.keep()
     return true
   }
 
@@ -242,6 +246,7 @@ export class Desk {
 
   private startAfresh(start: () => void): void {
     this.seam.endRound(0)
+    if (this.current) this.seam.keep(this.current.kind, null)
     this.game = null
     start()
   }

@@ -68,7 +68,7 @@ test("leaving in the moment after a win keeps the win, and there is nothing to u
 
 test("time up after any move of any mode: play comes back to exactly that move", async () => {
   for (const mode of ["level", "endless", "daily"] as const) {
-    for (const stop of [0, 1, 2, 3, 5, 8]) {
+    for (const stop of [1, 2, 3, 5, 8]) {
       const { desk, seam, state } = await table()
       desk.daily = makeDaily("2027-02-03")
       if (mode === "level") desk.startLevel(level(8))
@@ -179,6 +179,15 @@ test("undo gives back what the move brought: no pearl or friend is won twice", a
   assert.equal(seam.visit.friends, 1)
 })
 
+test("undone to its start, a pool leaves nothing behind in the save", async () => {
+  const { desk, seam } = await table()
+  desk.startLevel(level(8))
+  move(desk)
+  assert.ok(seam.save.pools.level)
+  assert.equal(desk.undo(), true)
+  assert.equal(seam.save.pools.level, null)
+})
+
 test("a hint is paid for once, and only when it shows", async () => {
   const { desk, seam } = await table()
   desk.startLevel(level(9))
@@ -230,6 +239,22 @@ test("a pool already won is dealt anew, and the careful player has won that deal
     }
     assert.ok(hands.size >= 4, `level ${n}: ${hands.size} first hands of 6`)
   }
+})
+
+test("a pool only looked at takes no other's place", async () => {
+  const { desk, seam } = await table()
+  desk.startLevel(level(8))
+  move(desk)
+  const kept = seam.save.pools.level
+  desk.leave()
+  desk.startLevel(level(1))
+  desk.leave()
+  assert.deepEqual(seam.save.pools.level, kept)
+  desk.playNext()
+  assert.equal(desk.current?.kind === "level" && desk.current.level.number, 8)
+  // Started again on purpose, what was there is let go.
+  desk.restart()
+  assert.equal(seam.save.pools.level, null)
 })
 
 test("starting again is the same pool from its start; an endless run is finished first", async () => {

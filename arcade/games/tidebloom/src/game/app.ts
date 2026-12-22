@@ -497,7 +497,7 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
           { class: "home-row" },
           tile("levels", "Levels", "map", "Levels", () => showMap(next.world)),
           tile("endless", open ? (kept.endless ? "Endless: carry on" : "Endless") : `Endless: win level ${OPEN_AFTER}`, "endless", open && seam.save.best > 0 ? format(seam.save.best) : "Endless", () => startEndless(), open ? null : OPEN_AFTER),
-          tile("today", open ? (kept.daily ? "The day's pool: carry on" : "Today's pool") : `Today's pool: win level ${OPEN_AFTER}`, "today", open && kept.daily ? "Carry on" : open && dailyDone ? "Done" : "Today", () => startDaily(), open ? null : OPEN_AFTER, kept.daily !== null || (desk.daily !== null && desk.daily.date === today())),
+          tile("today", open ? (kept.daily ? "The day's pool: carry on" : "Today's pool") : `Today's pool: win level ${OPEN_AFTER}`, "today", open && kept.daily ? "Go on" : open && dailyDone ? "Done" : "Today", () => startDaily(), open ? null : OPEN_AFTER, kept.daily !== null || (desk.daily !== null && desk.daily.date === today())),
           tile("cove", "Cove", "cove", `${friendsFound(seam.save)}/${SPECIES.length}`, () => showCove()),
           tile("style", "Wardrobe", "style", "Style", () => showWardrobe()),
         ),

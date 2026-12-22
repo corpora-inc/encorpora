@@ -800,6 +800,14 @@ button:disabled {
 .wardrobe-preview {
   --s: 96px;
 }
+@media (min-height: 700px) and (max-aspect-ratio: 1/1) {
+  .wardrobe-preview {
+    --s: 150px;
+  }
+  .wardrobe-body {
+    gap: 22px;
+  }
+}
 .worn-name {
   font-weight: 900;
   font-size: 20px;
