@@ -122,7 +122,6 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     governor,
     held: () => shell.sheetOpen && shell.name === "play",
     covered: () => shell.covered,
-    always: () => sound.update(round && !round.over ? round.count / LIGHTS : 0),
     update: (dt) => {
       time += dt
       if (round && shell.name === "play") {
@@ -152,7 +151,6 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   function showHome(): void {
     waits.cancel()
     round = null
-    sound.music(true)
     const n = nextLevel(seam.save)
     shell.show(
       "home",
@@ -333,7 +331,6 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       waits.cancel()
       // A round cut short still counts for what it reached.
       seam.endRound(round?.score ?? 0)
-      sound.music(false)
       showEnd()
       draw()
     },

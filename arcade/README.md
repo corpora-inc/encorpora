@@ -10,6 +10,7 @@ game never learns who the child is.
 | [`kit/`](kit/README.md) | The interface: what a game calls (`connect`) and what a host runs (`createSession`, `mountGame`). The manifest validator. |
 | [`devhost/`](devhost/README.md) | The development host: a game mounted as AMP mounts it, with a panel for every dial and a log of every message, or (`?play=1`) the player's page, to judge a game on a phone or a laptop. |
 | [`check/`](check/README.md) | The acceptance check: one command against a game's directory, a clear list of what fails. |
+| [`parts/`](parts/README.md) | What every game needs, as small tested parts: chance, saves, looks, the seam to the host, the loop, input, sound, effects, screens, the layout tool, the career. `node arcade/parts/bin/new-game.ts <id> "<Title>"` starts a game on them. |
 | [`games/`](games/README.md) | The games. Each is a directory with a `game.json`; nothing central lists them. [`games/hello`](games/hello) is the sample. |
 
 Start a game: [`games/README.md`](games/README.md).

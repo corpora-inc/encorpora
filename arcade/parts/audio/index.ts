@@ -1,19 +1,20 @@
-// Sound, made as it is played: no audio files. This part has instruments, not
-// tunes, and no sound of its own: every maker here must be told its
-// character, because no two games may sound alike. A game chooses its scale,
-// its tempo, its patches, and one sound a child would know with eyes shut.
+// The plumbing of sound: the way from a game to the kit's AudioContext, and
+// what one-shot effects are made of. Music is not here: a game's score, its
+// tuning, modes, instruments and mastering are arcade/parts/music.
 //
-//   `Desk`      the way out: buses, a room, ducking, a limiter. `tone` and
-//               `hiss` are the two voices everything is made of.
-//   makers      `plucked`, `bell`, `pad`, `drum`, `talker`, `bed`: a patch in, an
-//               instrument out
-//   `scale`     steps of a scale as frequencies: pitch carries meaning
-//   `Tune`      a small sequencer over the audio clock, with swing
-//   `Vary`      nothing repeats exactly three times running
+//   `Desk`      the way out: a master, buses for effects and music, a room,
+//               ducking, a limiter. `tone` and `hiss` are the two voices an
+//               effect is made of.
+//   `struck`, `drum`, `talker`, `bed`
+//               effects from a patch. None has a default: no two games may
+//               sound alike.
+//   `scale`     steps as frequencies, for effects whose pitch means something
+//   `Vary`, `Sparse`
+//               nothing repeats exactly, nothing piles up
 //
 // The kit owns the AudioContext: suspended while paused, while sound is off
 // and after time-up. Nothing here watches for those, and nothing is made
-// until the first sound.
+// until the first sound. All sound is made as it is played: no audio files.
 
 import type { Arcade } from "../../kit/src/index.ts"
 
@@ -240,7 +241,7 @@ export class Desk<Bus extends string = never> {
   }
 }
 
-// ─── Instruments ─────────────────────────────────────────────────────────────
+// ─── Effects ─────────────────────────────────────────────────────────────
 
 /** One of the tones a note is made of. */
 export type Partial = {
@@ -252,36 +253,20 @@ export type Partial = {
   readonly length: number | { readonly seconds: number }
 }
 /** Play a note: `freq` in Hz. `level` and `length` are the note's own, and the patch's are shares of them. */
-export type Instrument<Bus extends string = never> = (freq: number, note: { readonly level: number; readonly length: number; readonly at?: number; readonly bus?: Bus }) => void
+export type Struck<Bus extends string = never> = (freq: number, note: { readonly level: number; readonly length: number; readonly at?: number; readonly bus?: Bus }) => void
 
 const played =
-  <Bus extends string>(desk: Desk<Bus>, partials: readonly Partial[], attack: number, room: boolean, soften?: number): Instrument<Bus> =>
+  <Bus extends string>(desk: Desk<Bus>, partials: readonly Partial[], attack: number, room: boolean): Struck<Bus> =>
   (freq, { level, length, at = 0, bus }) => {
     for (const p of partials) {
       const long = typeof p.length === "number" ? length * p.length : p.length.seconds
-      desk.tone({ freq: freq * p.ratio, length: long, level: level * p.level, wave: p.wave, attack: Math.min(attack, long / 2), at, ...(soften === undefined ? {} : { soften }) }, { room, ...(bus ? { bus } : {}) })
+      desk.tone({ freq: freq * p.ratio, length: long, level: level * p.level, wave: p.wave, attack: Math.min(attack, long / 2), at }, { room, ...(bus ? { bus } : {}) })
     }
   }
-function heard(name: string, partials: readonly Partial[], least: number): void {
-  if (partials.length < least) throw new Error(`audio: ${name} needs ${least} partials or more: they are its character`)
-}
-
-/** Struck or plucked and left to ring: a kalimba, a harp, a marimba. The partials are its body. */
-export function plucked<Bus extends string>(desk: Desk<Bus>, patch: { readonly partials: readonly Partial[]; readonly attack: number; readonly room: boolean }): Instrument<Bus> {
-  heard("a pluck", patch.partials, 2)
+/** Struck or plucked and left to ring. The partials are its body. */
+export function struck<Bus extends string>(desk: Desk<Bus>, patch: { readonly partials: readonly Partial[]; readonly attack: number; readonly room: boolean }): Struck<Bus> {
+  if (patch.partials.length < 2) throw new Error("audio: a struck note needs two partials or more: they are its character")
   return played(desk, patch.partials, patch.attack, patch.room)
-}
-/** Metal or glass: its partials are not in tune with each other, and the high ones go first. */
-export function bell<Bus extends string>(desk: Desk<Bus>, patch: { readonly partials: readonly Partial[]; readonly room: boolean }): Instrument<Bus> {
-  heard("a bell", patch.partials, 3)
-  if (patch.partials.every((p) => Number.isInteger(p.ratio))) throw new Error("audio: a bell whose partials are all in tune is an organ")
-  return played(desk, patch.partials, 0.002, patch.room)
-}
-/** Slow to come: breath under a tune. `soften` darkens it. */
-export function pad<Bus extends string>(desk: Desk<Bus>, patch: { readonly partials: readonly Partial[]; readonly attack: number; readonly soften: number; readonly room: boolean }): Instrument<Bus> {
-  heard("a pad", patch.partials, 2)
-  if (patch.attack < 0.04) throw new Error("audio: a pad that comes at once is a pluck")
-  return played(desk, patch.partials, patch.attack, patch.room, patch.soften)
 }
 /** A thing hit: a skin or a box that drops in pitch, and what it is hit with. `hard`: 0 to 1, louder and higher. */
 export function drum<Bus extends string>(
@@ -354,13 +339,9 @@ export function bed<Bus extends string>(desk: Desk<Bus>, patch: { readonly filte
 
 // ─── Pitch ───────────────────────────────────────────────────────────────────
 
-/** A piano key's number as a frequency: 69 is A4, 440 Hz. */
-export const midi = (key: number): number => 440 * 2 ** ((key - 69) / 12)
-
 /**
  * A scale by its steps, in semitones from the root (Hz): step 0 is the root,
- * the step after the last is the octave, and below 0 it goes down. Choose one
- * no other game uses: the root and the steps are half of how a game sounds.
+ * the step after the last is the octave, and below 0 it goes down.
  */
 export function scale(root: number, semitones: readonly number[]): (step: number) => number {
   const n = semitones.length
@@ -408,72 +389,5 @@ export class Sparse {
     if (t === null || t - (this.last.get(kind) ?? Number.NEGATIVE_INFINITY) < gap) return false
     this.last.set(kind, t)
     return true
-  }
-}
-
-// ─── The sequencer ───────────────────────────────────────────────────────────
-
-export type Beat = {
-  /** Steps since the tune began, and where that is in its bar. */
-  readonly step: number
-  readonly bar: number
-  readonly inBar: number
-  /** For the desk's `at`: seconds from now. */
-  readonly at: number
-  /** A step's length in seconds. */
-  readonly length: number
-  /** 0 calm to 1: what the play is like. Play more, higher or lower by it. */
-  readonly tension: number
-}
-export type TuneSpec = {
-  /** Steps a minute at rest. */
-  readonly tempo: number
-  readonly stepsInBar: number
-  /** Every second step comes late by this share of a step: 0 straight, 0.33 a lilt. */
-  readonly swing: number
-  /** How much quicker at full tension: 0.15 is 15%. */
-  readonly rush: number
-  /** Write the step. Leave rests, and draw some of it by chance: an adult in the room hears this for an hour. */
-  readonly play: (beat: Beat) => void
-}
-
-/** Music that follows the play. `tick` it every frame; it writes a little ahead on the audio clock. */
-export class Tune {
-  tension = 0
-  private readonly desk: { readonly now: number | null; readonly running: boolean }
-  private spec: TuneSpec
-  private step = 0
-  private next = 0
-  private on = false
-  constructor(desk: { readonly now: number | null; readonly running: boolean }, spec: TuneSpec) {
-    this.desk = desk
-    this.spec = spec
-  }
-  /** From the first bar; or, with a spec, another tune. */
-  start(spec: TuneSpec = this.spec): void {
-    this.spec = spec
-    this.step = 0
-    this.next = 0
-    this.on = true
-  }
-  stop(): void {
-    this.on = false
-  }
-  get playing(): boolean {
-    return this.on
-  }
-  tick(ahead = 0.16): void {
-    if (!this.on || !this.desk.running) return
-    const now = this.desk.now
-    if (now === null) return
-    // After a pause, or at the start: go on from here, never a burst of what was missed.
-    if (this.next < now) this.next = now + 0.05
-    while (this.next < now + ahead) {
-      const { tempo, rush, stepsInBar, swing } = this.spec
-      const length = 60 / (tempo * (1 + rush * this.tension))
-      this.spec.play({ step: this.step, bar: Math.floor(this.step / stepsInBar), inBar: this.step % stepsInBar, at: this.next - now + (this.step % 2 === 1 ? swing * length : 0), length, tension: this.tension })
-      this.step += 1
-      this.next += length
-    }
   }
 }

@@ -1,19 +1,19 @@
-// The sound (arcade/parts/audio). Placeholder instruments: choose a root, a
-// scale, partials and a tune that are no other game's before this is one.
+// The effects (arcade/parts/audio). Placeholders: choose a root, a scale and
+// partials that are no other game's. The score comes from arcade/parts/music,
+// into the desk's music bus.
 
 import type { Arcade } from "../../../../kit/src/index.ts"
-import { Desk, type Instrument, plucked, scale, Tune, Vary } from "../../../../parts/audio/index.ts"
+import { Desk, scale, type Struck, struck, Vary } from "../../../../parts/audio/index.ts"
 
 const step = scale(207.65, [0, 3, 5, 7, 10])
 
 export class Sound {
   private readonly desk: Desk<"music">
-  private readonly tine: Instrument<"music">
+  private readonly tine: Struck<"music">
   private readonly vary = new Vary()
-  private readonly tune: Tune
   constructor(arcade: Arcade) {
     this.desk = Desk.of<"music">(arcade, { level: 0.6, squeeze: { threshold: -15, ratio: 4 }, room: { kind: "echo", time: 0.19, back: 0.24, dull: 1700 }, wet: 0.24, buses: { music: { level: 0.4, send: 0.5 } } })
-    this.tine = plucked(this.desk, {
+    this.tine = struck(this.desk, {
       attack: 0.005,
       room: true,
       partials: [
@@ -22,27 +22,8 @@ export class Sound {
         { ratio: 9.2, level: 0.1, wave: "sine", length: { seconds: 0.03 } },
       ],
     })
-    this.tune = new Tune(this.desk, {
-      tempo: 150,
-      stepsInBar: 8,
-      swing: 0.2,
-      rush: 0.25,
-      play: ({ inBar, bar, at, length, tension }) => {
-        if (inBar === 0) this.tine(step([-5, -3, -4, -2][bar % 4] as number), { level: 0.14, length: length * 5, at, bus: "music" })
-        else if (Math.random() < 0.28 + tension * 0.3) this.tine(step(this.vary.of(6)), { level: 0.07, length: length * 2.4, at, bus: "music" })
-      },
-    })
   }
 
-  /** Each frame. `tension`: how near the end of the round, or 0. */
-  update(tension: number): void {
-    this.tune.tension = tension
-    this.tune.tick()
-  }
-  music(on: boolean): void {
-    if (on && !this.tune.playing) this.tune.start()
-    if (!on) this.tune.stop()
-  }
   /** The n-th lamp pressed: the row climbs, so a good round is a tune. */
   hit(n: number): void {
     this.tine(this.vary.about(step(n), 0.004), { level: 0.2, length: 0.7 })

@@ -4,7 +4,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
-import { bed, bell, type Beat, Desk, type DeskSpec, drum, limiterCurve, midi, pad, plucked, scale, Sparse, talker, Tune, type TuneSpec, Vary } from "./index.ts"
+import { bed, Desk, type DeskSpec, drum, limiterCurve, scale, Sparse, struck, talker, Vary } from "./index.ts"
 
 type Param = { value: number; sets: [string, number, number][] }
 type FakeNode = { kind: string; to: (FakeNode | Param)[]; [more: string]: unknown }
@@ -103,15 +103,13 @@ test("a note begins and ends at nothing, so it never clicks", () => {
 test("a maker without a character is refused", () => {
   const { d } = desk()
   const one = { ratio: 1, level: 1, wave: "sine", length: 1 } as const
-  assert.throws(() => plucked(d, { partials: [one], attack: 0.01, room: true }), /character/)
-  assert.throws(() => bell(d, { partials: [one, { ...one, ratio: 2 }, { ...one, ratio: 3 }], room: true }), /organ/)
-  assert.throws(() => pad(d, { partials: [one, one], attack: 0.01, soften: 3, room: true }), /pluck/)
+  assert.throws(() => struck(d, { partials: [one], attack: 0.01, room: true }), /character/)
   assert.throws(() => new Desk({ context: () => null, enabled: () => true }, { ...spec, room: { kind: "echo", time: 1, back: 1, dull: 100 } }), /never ends/)
 })
 
 test("an instrument plays its partials: shares of the note, or lengths of their own", () => {
   const { d, of, freqs } = desk()
-  const pluck = plucked(d, { attack: 0.006, room: true, partials: [{ ratio: 1, level: 1, wave: "triangle", length: 1 }, { ratio: 5.1, level: 0.25, wave: "sine", length: { seconds: 0.04 } }] })
+  const pluck = struck(d, { attack: 0.006, room: true, partials: [{ ratio: 1, level: 1, wave: "triangle", length: 1 }, { ratio: 5.1, level: 0.25, wave: "sine", length: { seconds: 0.04 } }] })
   pluck(200, { level: 0.2, length: 0.7 })
   assert.deepEqual(freqs(), [200, 1020])
   const ends = of("osc").map((n) => Number((((n.to[0] as unknown as { gain: Param }).gain.sets[2] as [string, number, number])[2] - 1).toFixed(3)))
@@ -143,7 +141,6 @@ test("a scale climbs octaves and goes below its root", () => {
   const s = scale(220, [0, 2, 4, 7, 9])
   assert.deepEqual([0, 5, -5, 10].map((n) => Math.round(s(n))), [220, 440, 110, 880])
   for (let i = -8; i < 12; i++) assert.ok(s(i) < s(i + 1))
-  assert.equal(Math.round(midi(60)), 262)
 })
 
 test("never the same take twice running, and every take is used", () => {
@@ -177,45 +174,4 @@ test("a crowd is thinned to a patter", () => {
     if (sparse.ok("land", 0.1)) n += 1
   }
   assert.ok(n >= 9 && n <= 11, String(n))
-})
-
-function tune(more: { swing?: number; rush?: number } = {}) {
-  const { d, set } = desk()
-  void d.now
-  const beats: (Beat & { when: number })[] = []
-  const music: TuneSpec = { tempo: 240, stepsInBar: 4, swing: 0, rush: 0.5, play: (b) => beats.push({ ...b, when: set.currentTime + b.at }), ...more }
-  const t = new Tune(d, music)
-  const run = (seconds: number) => {
-    for (const end = set.currentTime + seconds; set.currentTime < end; set.currentTime += 1 / 60) t.tick()
-  }
-  return { t, beats, run, set }
-}
-
-test("the tune keeps time on the audio clock, counts its bars, and swings", () => {
-  const { t, beats, run } = tune({ swing: 0.3 })
-  run(1)
-  assert.equal(beats.length, 0, "not before it is started")
-  t.start()
-  run(4)
-  assert.ok(Math.abs(beats.length - 16) <= 1, String(beats.length))
-  assert.deepEqual([beats[5]?.bar, beats[5]?.inBar], [1, 1])
-  assert.ok(Math.abs((beats[2]?.when ?? 0) - (beats[0]?.when ?? 0) - 0.5) < 1e-6)
-  assert.ok(Math.abs((beats[1]?.when ?? 0) - (beats[0]?.when ?? 0) - 0.325) < 1e-6)
-})
-
-test("tension quickens it, and after a pause it goes on from here, with no burst", () => {
-  const { t, beats, run, set } = tune()
-  t.start()
-  run(2)
-  const calm = beats.length
-  t.tension = 1
-  run(2)
-  assert.ok(beats.length - calm > calm * 1.3)
-  const before = beats.length
-  set.currentTime += 60
-  t.tick()
-  assert.ok(beats.length - before <= 2)
-  set.state = "suspended"
-  run(1)
-  assert.ok(beats.length - before <= 2, "held by the kit, it writes nothing")
 })

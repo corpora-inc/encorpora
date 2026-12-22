@@ -16,7 +16,7 @@ import { Rng } from "../../../parts/rng/index.ts"
 | [`seam`](#seam) | The game's side of the host: the store, rounds, offers, money, events. |
 | [`loop`](#loop) | One loop; what waits; equal steps; a slow device. |
 | [`input`](#input) | Finger, mouse and keys as one stream; a press a moment early. |
-| [`audio`](#audio) | Instruments, a room, a limiter, a sequencer. No tunes. |
+| [`audio`](#audio) | The way out to the kit's context: buses, a room, a limiter; one-shot effects. A game's score comes from `music`. |
 | [`fx`](#fx) | Springs, tweens, a shake, particles, numbers that pop. |
 | [`shell`](#shell) | The screens every game has: structure and behavior, no look. |
 | [`layout-tool`](#layout-tool) | Every screen measured at every size. |
@@ -57,7 +57,7 @@ counted.
 | `seam.test.ts` | 12 | 485 (372–609) | 181 | peekaburrow | the same | `seam` (tests, and `fake.ts` for the game's) |
 | `save.ts` | 12 | 204 (118–295) | 26 | peekaburrow, flip-canyon (fitting) | which fields | `save` |
 | `wardrobe.ts` | 10 | 84 (71–113) | 16 | peekaburrow | shelves, looks, measures | `wardrobe` |
-| `sound.ts` | 12 | 287 (129–377) | 45 | peekaburrow (room), hopcrown (echo, voices), plumrow (sequencer), wobblejam (thinning), flip-canyon (beds) | every instrument, scale, tune | `audio` |
+| `sound.ts` | 12 | 287 (129–377) | 45 | peekaburrow (room), hopcrown (echo, voices), wobblejam (thinning), flip-canyon (beds) | every instrument, scale, tune | `audio`; tunes in `music` |
 | `fx.ts` or `particles.ts` | 11 | 138–213 (95–295) | 27–32 | peekaburrow (pool), tidebloom (headlines), wobblejam (words kept on screen) | what flies, how it is drawn | `fx` |
 | `input.ts` | 5 | 96 (75–251) | 11 | wobblejam, foldfox | what a gesture does | `input` |
 | `dom.ts` | 11 | 49 (31–57) | 37 | any of seven that are identical | nothing | `shell` |
@@ -70,7 +70,7 @@ counted.
 `games/peekaburrow`, moved onto the parts with nothing changed that a child
 sees or hears:
 
-@@PORT@@
+(measured once its acceptance run is in.)
 
 ## The parts
 
@@ -153,18 +153,20 @@ moment early, or the ground just left. `nearest` moves the focus on a menu.
 
 ### audio
 
-`Desk` is the way out: a squeeze, a limiter that leaves ordinary sound exactly
-alone and lets nothing past full, a room (early taps, or an echo), buses, and
-`duck`. On it: `plucked`, `bell`, `pad`, `drum`, `talker`, `bed`, or `tone` and
-`hiss` themselves. There is no default patch: every maker must be told its
-partials, and refuses one with too few to have a character. `scale` makes
-pitch carry meaning, `Tune` writes music a little ahead that quickens with
-`tension`, `Vary` and `Sparse` keep what comes often from repeating or piling
-up.
+The plumbing, and one-shot effects. **A game's score comes from
+`parts/music`** (tuning, modes, instruments, an adaptive score, mastering); it
+plays into this desk's music bus.
 
-What makes two games sound unlike each other is yours to choose: root and
-scale, tempo and swing, partials, room, and one sound of its own. Compare with
-`node arcade/check/bin/sound-compare.ts`.
+`Desk` is the way out: a master with a squeeze, a limiter that leaves ordinary
+sound exactly alone and lets nothing past full, a room (early taps, or an
+echo), buses, `setBus` and `duck`. It uses the kit's context, so it is silent
+while paused, with sound off and after time-up. `patch` hands a node of your
+own the context, a bus and a second of noise.
+
+For effects: `tone` and `hiss`, and `struck`, `drum`, `talker` and `bed` made
+from a patch. No patch has a default. `scale` lets an effect's pitch mean
+something. `Vary` and `Sparse` keep what comes often from repeating exactly or
+piling up. Compare games with `node arcade/check/bin/sound-compare.ts`.
 
 ### fx
 
