@@ -12,10 +12,11 @@ A letter that is spoken by its name is marked in say: "Find *x*", "point *A*". T
 marks tell the voice to say the letter; they never show on screen.
 
 A figure can be {"example": true}, using the app's written-lesson example for the
-root seed (default "film"), or a custom geometry object with points and parts.
+root seed (default "film"), any app figure with your own data ({"scene": ...}, see
+"App figures" below), or a custom geometry object with points and parts.
 Custom points use mathematical coordinates. Parts have IDs. Parts with start:true
 are initially visible; other parts appear with show/draw actions. Actions target
-these IDs. The schema documents grids, counters, blocks, bars, tables, mosaics,
+these IDs. The schema documents grids, counters, blocks, bars, tapes, tables, mosaics,
 segments, polygons, circles, vectors, plots, axes, labels and their actions.
 Available example-figure part names are in each problem type in facts.json. Components and their
 implementation are readable in runtime/amp/film; schema.ts is the JSON contract.
@@ -30,6 +31,97 @@ start. For example: {"do":"highlight","target":"radius","at":"radius","until":"h
 Without until, it holds through the beat. A highlight inside scene.actions uses
 the enclosing scene action's start and holds until the next scene action unless
 its own until specifies a release word.
+
+On a custom geometry figure a highlight turns the part gold. When its colour carries
+meaning, say so: "ink":"own" keeps the part's colour and only thickens or grows it, and
+"ink":"warm" (or accent, blue, violet, gold, ink, muted, wood, paper) lights it in that ink.
+"hold":"shot" keeps it lit to the end of the shot, "hold":2 through two more beats
+(not together with until). So a side can take its colour as it is named and keep it:
+{"do":"highlight","target":"rise","ink":"warm","hold":"shot","at":"height"}.
+Ink recolours lines, dots, outlines, table cells and blocks. Labels, things, bars, tapes and
+shapes with no outline keep their own colours. ink and hold are not for highlights
+inside scene.actions; there, fill changes a colour and it stays.
+
+## App figures
+
+"figure": {"scene": {"v": 1, "elements": [...]}} draws any figure the app can draw, laid
+out and labelled for you. Use one before placing points by hand. Elements by type:
+- venn: two sets. Parts region.a, region.ab, region.b, region.none, count.a, set.0
+- table: up to 6 columns and 8 rows, 16 characters a cell. Parts cell.0.1 (row, column,
+  from 0). Declare highlight rows, columns or cells, then appear band.row.1 or mark.0.1
+- tree: probability tree of one or two stages, up to 10 paths. Parts b1.0 (first-stage
+  branch), b2.0.1 (second stage), leaf.0.1; b1 alone means every first-stage branch
+- numberLine: marks, up to 12 hops, intervals. Parts mark.0, hop.0, interval.0
+- graph: points, lines, curves, regions; scatter with a fit line and residuals. Parts
+  point.0, line.0, curve.0, scatter.0, fit, residual.0
+- isoSolid: unit cubes in layers (layer.0), boxes. solid: upright prism, cylinder,
+  pyramid, cone, sphere, with no size labels, cuts or tilts. Parts top, side, face.1
+- circle, segment, rect, polygon, text: networks, schedules, stacks. Name each one
+  yourself: nodeA, edgeAB, costAB
+Give each element an id; a part's name is id.part (t.cell.0.1), and naming the id reaches
+all of it. The exact fields are in runtime/amp/src/math/scene (spec.ts and components/).
+To list the parts of a shot saved as shot.json, run in runtime/amp:
+npx tsx film/parts.ts <path to shot.json>. For the example figure they are in facts.json
+under kit_figure.named_parts. The check reports a name that does not exist.
+
+Drive the parts with {"do":"scene","at":"word","actions":[...]}. Inside it: trace draws a
+line from its start; appear and disappear show and hide (there is no show); fill sets a
+"fill" or a line's "ink" for the rest of the shot; highlight lights a part until the next
+scene action; also move, morph and count. A part you trace or appear is hidden until then.
+Limits: at most 64 elements; it cannot share a card with points and parts (use another
+shot); view and the other figure actions do not work on it; leave out steps.
+
+This shot passes the check. A dim link stays under each link, and a thick one is traced
+over it when it is chosen:
+```json
+{ "figure": { "scene": { "v": 1, "elements": [
+    { "type": "segment", "id": "edgeAB", "from": [0, 0], "to": [3, 4], "stroke": "axis", "width": 3 },
+    { "type": "segment", "id": "edgeBC", "from": [3, 4], "to": [6, 0], "stroke": "axis", "width": 3 },
+    { "type": "segment", "id": "edgeAC", "from": [0, 0], "to": [6, 0], "stroke": "axis", "width": 3 },
+    { "type": "segment", "id": "keepAB", "from": [0, 0], "to": [3, 4], "stroke": "accent", "width": 7 },
+    { "type": "text", "id": "costAB", "at": [1.5, 2], "text": "2", "size": "lg", "bold": true, "halo": true },
+    { "type": "text", "id": "costBC", "at": [4.5, 2], "text": "6", "size": "lg", "bold": true, "halo": true },
+    { "type": "text", "id": "costAC", "at": [3, 0], "text": "9", "size": "lg", "bold": true, "halo": true },
+    { "type": "circle", "id": "nodeA", "center": [0, 0], "r": 0.5, "fill": "paper", "stroke": "ink", "width": 2.5 },
+    { "type": "circle", "id": "nodeB", "center": [3, 4], "r": 0.5, "fill": "paper", "stroke": "ink", "width": 2.5 },
+    { "type": "circle", "id": "nodeC", "center": [6, 0], "r": 0.5, "fill": "paper", "stroke": "ink", "width": 2.5 },
+    { "type": "text", "id": "nameA", "at": [0, 0], "text": "A", "font": "sans", "bold": true, "align": [0, 0] },
+    { "type": "text", "id": "nameB", "at": [3, 4], "text": "B", "font": "sans", "bold": true, "align": [0, 0] },
+    { "type": "text", "id": "nameC", "at": [6, 0], "text": "C", "font": "sans", "bold": true, "align": [0, 0] } ] } },
+  "beats": [
+    { "speaker": "teacher", "say": "The cheapest link costs two. Take it.", "do": [
+      { "do": "scene", "at": "cheapest", "actions": [ { "do": "highlight", "target": "costAB" } ] },
+      { "do": "scene", "at": "Take", "actions": [ { "do": "trace", "target": "keepAB" },
+        { "do": "fill", "target": "nodeA", "fill": "accent-fill" }, { "do": "fill", "target": "nodeB", "fill": "accent-fill" } ] } ] },
+    { "speaker": "teacher", "say": "Nine is dearer than six, so skip it.", "do": [
+      { "do": "scene", "at": "Nine", "actions": [ { "do": "highlight", "target": "edgeAC" } ] },
+      { "do": "scene", "at": "skip", "actions": [ { "do": "fill", "target": "edgeAC", "ink": "grid" } ] } ] } ] }
+```
+
+## Tapes
+
+A tape is amounts to scale: bars on one shared scale, cut into named pieces. Use it
+for money, votes and other amounts that split, move, leave or meet a limit. Give
+amounts only; the kit works out widths, totals and label places. Omit view and h.
+{"figure":{"points":{"O":[0,0]},"parts":[{"id":"m","tape":"O","w":14,"unit":"$",
+"totals":true,"start":true,"rows":[{"id":"pay","name":"Take-home pay","pieces":[
+{"id":"all","n":2500}]}],"limits":[{"id":"cap","n":2000,"name":"cap"}]}]}}
+{"do":"split","target":"m.pay.all","into":{"save":{"n":450,"name":"savings"},
+"bills":{"n":1754,"name":"bills"},"left":{"n":"rest","name":"left over"}},"at":"Save"}
+{"do":"partition","target":"m.pay.left","size":41,"name":"lessons","rest":"spare","at":"lessons"}
+split amounts must add up to the piece; one may be "rest". partition takes size, or
+into (a count). Also: send pieces with "to":"m.otherRow" (that row may start with
+"pieces":[]); leave takes pieces out and the bar closes up; show m.cap brings in a
+limit line; highlight takes m, m.pay (a row), m.pay.save (a piece). A piece keeps its
+first name wherever it goes. tex on a piece replaces its amount ("19m", "?").
+A piece or row with "start":false waits for its own show. To work on a piece too thin
+to see, hang a second tape with its own scale at the point {"anchor":["m","foot"]}.
+For a balance over time add "upright":true: the rows become columns on one floor. Give
+the first its piece, leave the rest "pieces":[], then copy and grow (3 to 5 columns):
+{"do":"copy","target":"b.now","to":"b.one","at":"next"} (also "times":3 for three copies)
+{"do":"grow","target":"b.one","times":1.01,"as":"interest","name":"interest","at":"interest"}
+{"do":"grow","target":"b.one","by":-476,"name":"paid","at":"payment"} (or "to": an amount)
+A loss is cut from the top and leaves. Name pieces in one short word.
 
 The files in references/ are approved screenplays supplied as format references
 only, not a teaching template. Use the assigned film ID, never a reference ID.

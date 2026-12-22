@@ -330,6 +330,25 @@ set-relations|inverse-functions|extension|When each output belongs to exactly on
 set-identities|logical-arguments|application|Decide a set equality by comparing the two membership conditions for every possible element.|fd-demorgan-proof
 discrete-optimization|model-validation|application|A calculated optimum is useful only if its constraints describe the real resources available.|fd-resource-mix
 discrete-recursion|finite-algorithms|related|Build a recursive sequence by recording earlier results so repeated subproblems need only be solved once.|dm-jump-recurrence
+tour-algorithms|spanning-trees|related|Compare the cost of a round trip with the cost of connecting all stops when no return trip is required.|fd-tour-gap
+graph-matrix|matrix-data|application|Use the same row and column labels to read a table of travel times instead of counts of links.|fd-arc-table
+discrete-sorting|finite-algorithms|application|Compare the work of sorting once with the savings from using binary search repeatedly.|fd-sort-pass
+discrete-packing|discrete-optimization|related|Compare a packing made in order with the best feasible arrangement and test whether a lower bound is attainable.|fd-first-fit
+fa-bank-services|fa-budget|application|Reconcile the statement before committing money to a new purchase.|fa-cash-flow
+fa-business|fa-pay|application|Include wages in the cost model and test how a commission changes the break-even point.|fa-earnings
+fa-mortgage-schedule|fa-housing|related|Compare a change in the mortgage rate with the extra cost of paying points at closing.|fa-mortgage-points
+fa-warranty-risk|aq-risk-decisions|application|Compare a guaranteed payment with the size and likelihood of a potential repair.|aq-cover
+fa-periods|fa-savings|application|Match deposit dates to the interest periods to count how many times each payment earns interest.|fa-deposit-series
+fa-price-levels|fa-retirement|application|Use a price index to estimate how much income would buy the same basket of goods in retirement.|fa-drawdown
+fa-weighted-rates|fa-investment|application|Weight each asset’s return by its share of the portfolio at the beginning of the period.|fa-portfolio
+fa-transaction-tables|fa-reports|related|Check which transactions belong in each denominator before comparing groups in a financial report.|fa-survey-weight
+fa-reports|fa-investment|related|Inspect the sample and time window behind an investment claim before comparing returns.|fa-portfolio
+fa-market-pricing|fa-price-levels|related|Compare a change in one product’s price with the change in an index for a basket of goods.|fa-stock-index
+aq-calibration|aq-study-variables|application|Check the measuring instrument before attributing small changes to a treatment.|aq-precision
+aq-matrix-applications|matrix-transformations|extension|After shifting a collection of points by addition, multiply each coordinate column by a rotation matrix.|aq-coordinate-shift
+aq-event-diagrams|aq-risk-decisions|application|Calculate the chance of a warning and use that group as the denominator when judging an alert.|aq-tree
+aq-evidence-scales|statistical-report-critique|application|Check how the chosen baseline affects the apparent size of a change before accepting a headline.|aq-truncated-axis
+aq-cash-flows|fa-retirement|application|Test how a change in withdrawal timing affects the balance available for later expenses.|aq-drawdown
 fa-insurance|aq-risk-decisions|application|Compare a fixed premium with the size and frequency of a possible loss. Then check whether a family can cover the largest bill.|fa-policy-choice
 aq-composite-ratings|voting-methods|related|Changing a weight can reverse two scores. A voting rule can also change the winner without changing anyone’s ranking.|aq-weighted
 aq-growth-limits|pcx-rate-patterns|related|Compare changes over equal time intervals to see when growth starts to slow as a population approaches its limit.|aq-logistic

@@ -4,10 +4,15 @@ import re
 from decimal import Decimal
 from fractions import Fraction
 from itertools import accumulate
+from math import isqrt
 from statistics import mean
 
 SUPPORTED = frozenset(
     "fa-" + name for name in """
+    invoice bank-reconcile pay-slip business-volume sales-tier business-optimum price-window
+    period-factor goal-year adjustable-cost recast credit-tier student-loan
+    warranty-break warranty-fleet stock-index output labor hours-weight loan-blend
+    screen-table branch-share chart-scale trend-fit survey-weight
     earnings deduction cash-flow budget-limit claim policy-choice
     amortization deferred borrowing-rate refinance
     closing-costs debt-limit equity balloon own-or-rent mortgage-points
@@ -18,12 +23,162 @@ SUPPORTED = frozenset(
 )
 
 
+def _document(public, labels):
+    table, = public["figure"]["scene"]["elements"]
+    assert table["type"] == "table"
+    assert [row["label"] for row in table["rows"]] == labels
+    return [tuple(map(Fraction, row["cells"])) for row in table["rows"]]
+
+
 def solve(public):
     key = public["templateId"]
     if public["response"]["kind"] != "number" or key not in SUPPORTED:
         raise ValueError(key)
     text = public["prompt"]
     numbers = [Fraction(n) for n in re.findall(r"\d+(?:\.\d+)?", text)]
+    if key == "fa-invoice":
+        returned, fee, deposit = numbers
+        (a, price), (b, unit) = _document(public, ["Boxes", "Bins"])
+        original = a * price + b * unit + fee
+        revised = (a - returned) * price + b * unit + fee
+        return original - revised if "reduce the bill" in text else revised - deposit
+    if key == "fa-bank-reconcile":
+        incoming, outgoing = numbers
+        (bank,), (register,) = _document(public, ["Bank", "Register"])
+        balance = bank - outgoing + incoming
+        return register - balance if "missing fee" in text else balance
+    if key == "fa-pay-slip":
+        gross, tax, benefits = _document(public, ["Gross", "Tax", "Benefits"])
+        assert numbers == [gross[0]]
+        if "withheld for tax" in text:
+            return 100 * (tax[1] - tax[0]) / (gross[1] - gross[0])
+        net = [g - t - b for g, t, b in zip(gross, tax, benefits)]
+        return net[1] - net[0]
+    if key == "fa-business-volume":
+        setup, cost, price, *profit = numbers
+        return next(n for n in range(2000) if n * price >= setup + n * cost + sum(profit))
+    if key == "fa-sales-tier":
+        setup, high, threshold, low, given = numbers
+        def bill(n):
+            return setup + high * min(n, threshold) + low * max(n - threshold, 0)
+        if "How many posters" in text:
+            return next(n for n in range(500) if bill(n) == given)
+        return bill(given)
+    if key == "fa-business-optimum":
+        start, maximum, intercept, unit, fixed = numbers
+        possibilities = [((p - unit) * (intercept - p) - fixed, p)
+                         for p in range(int(start), int(maximum) + 1)]
+        profit, price = max(possibilities)
+        return price if "What price" in text else profit
+    if key == "fa-price-window":
+        peak, center, power = map(int, numbers)
+        profit = [peak - (p - center) ** power for p in range(2 * center + 1)]
+        if "How many" in text:
+            return sum(x > 0 for x in profit)
+        return next(i for i, x in enumerate(profit) if x >= 0)
+    if key == "fa-period-factor":
+        opening, closing = numbers
+        middle = isqrt(int(opening * closing))
+        assert middle * middle == opening * closing
+        return middle if "halfway" in text else (middle - opening) * 100 / opening
+    if key == "fa-goal-year":
+        balance, rate, goal, *elapsed = numbers
+        count = 0
+        while balance < goal and count < 100:
+            balance += balance * rate / 100
+            count += 1
+        assert balance >= goal
+        return count - sum(elapsed)
+    if key == "fa-adjustable-cost":
+        debt, years, amount, old, new = numbers
+        initial, reset = Fraction(0), Fraction(0)
+        for _ in range(int(years)):
+            initial += debt * old / 100
+            reset += debt * new / 100
+            debt -= amount
+        assert debt == 0
+        return reset - initial if "extra dollars" in text else reset
+    if key == "fa-recast":
+        loan, first, payment, second = numbers
+        principal_paid = payment - first * loan / 100
+        last = (loan - principal_paid) * (1 + second / 100)
+        return last - payment if "repeats" in text else last
+    if key == "fa-credit-tier":
+        amount, = numbers
+        (low,), (high,) = _document(public, ["Lower", "Higher"])
+        smaller, larger = [1000 * (amount // factor) for factor in (low, high)]
+        return larger - smaller if "how many more" in text.lower() else smaller
+    if key == "fa-student-loan":
+        debt, years, covered, first_fee, other, second_fee = numbers
+        if "does the sponsor cover" in text:
+            return sum(debt * covered / 100 for _ in range(int(years)))
+        return debt * (1 + years * other / 100) + second_fee - (debt + first_fee)
+    if key == "fa-warranty-break":
+        repair, price, fee = numbers
+        if "largest possible" in text:
+            return repair - max(price, price + fee)
+        return next(p for p in range(101) if (100 - p)*price + p*(price + fee) == p*repair)
+    if key == "fa-warranty-fleet":
+        n, price, repair, fee, *claims = numbers
+        def savings(k):
+            return k * repair - (n * price + k * fee)
+        if claims:
+            return savings(claims[0])
+        return next(k for k in range(int(n) + 1) if savings(k) > 0)
+    if key == "fa-stock-index":
+        initial, = numbers
+        rows = _document(public, ["A", "B"])
+        difference = sum(q * (new - old) for q, old, new in rows)
+        original = sum(q * old for q, old, _ in rows)
+        return 100 * difference / original if "percent change" in text else initial * (1 + difference / original)
+    if key == "fa-output":
+        consumption, investment, government, exports, imports = numbers
+        if "net exports" in text:
+            return exports - imports
+        return consumption + investment + government + exports - imports
+    if key == "fa-labor":
+        employed, unemployed, outside, *target = numbers
+        total = employed + unemployed
+        if target:
+            return (100 - target[0]) * total / 100 - employed
+        return 100 * unemployed / total
+    if key == "fa-hours-weight":
+        packing, rate, delivery, other = numbers
+        if "delivery work pay" in text:
+            return ((packing + delivery) * other - packing * rate) / delivery
+        return mean([rate] * int(packing) + [other] * int(delivery))
+    if key == "fa-loan-blend":
+        a, low, b, high, *new = numbers
+        blended = low + (high - low) * b / (a + b)
+        return (blended - new[0]) * (a + b) / 100 if new else blended
+    if key == "fa-screen-table":
+        total, fraud, detected, spurious = numbers
+        missed = fraud * (100 - detected) / 100
+        valid_clear = (total - fraud) * (100 - spurious) / 100
+        return missed if "went unflagged" in text else total - missed - valid_clear
+    if key == "fa-branch-share":
+        total, = numbers
+        online, desk = _document(public, ["Online", "Desk"])
+        assert sum(online) + sum(desk) == total
+        return 100 * online[1] / (sum(online) if "Among online" in text else total)
+    if key == "fa-chart-scale":
+        first, second, base = numbers
+        if "actual percent" in text:
+            return (second / first - 1) * 100
+        return (second - base) / (first - base)
+    if key == "fa-trend-fit":
+        start, stop, spacing = numbers
+        x, y = zip(*_document(public, ["First", "Next", "Last"]))
+        assert x[0] == start and x[2] == stop
+        assert x[2] - x[1] == x[1] - x[0] == spacing
+        # General least squares, independent of the equal-spacing shortcut.
+        covariance = sum((h - mean(x)) * (z - mean(y)) for h, z in zip(x, y))
+        slope = covariance / sum((h - mean(x))**2 for h in x)
+        return mean(y) - slope * mean(x) if "zero hours" in text else slope
+    if key == "fa-survey-weight":
+        mobile, other, share = numbers
+        adjusted = other + (mobile - other) * share / 100
+        return adjusted - mean([mobile, other]) if "percentage points" in text else adjusted
     if key == "fa-earnings":
         hours, wage, base, rate, *sale = numbers
         if sale:

@@ -8,11 +8,28 @@ import { models } from "../math/aqr-models";
 import { studies } from "../math/aqr-studies";
 import { risks } from "../math/aqr-risks";
 
-export const tasks = [...measures, ...models, ...risks, ...studies];
+import { applied } from "../math/aqr-applied";
+import { eventDiagrams } from "../math/aqr-event-diagrams";
+import { comparisons } from "../math/aqr-comparisons";
+export const tasks = [
+  ...measures,
+  ...models,
+  ...risks,
+  ...studies,
+  ...applied,
+  ...eventDiagrams,
+  ...comparisons,
+];
 
 // Some familiar words have a different meaning in a score, survey or field.
 // Keep the worked example, practice prompt and reference on the same sense.
 const noLink: Record<string, string[]> = {
+  "aq-coordinate-shift": ["column", "row"],
+  "aq-precision": ["place"],
+  "aq-tree": ["tree", "branch", "branches"],
+  "aq-drawdown": ["balance"],
+  "aq-truncated-axis": ["scale"],
+  "aq-sampling-gradient": ["point", "points"],
   "aq-density": ["density", "square", "plot", "plots"],
   "aq-logistic": ["square"],
   "aq-index": ["index", "base", "point", "points", "weight", "weights"],
@@ -35,6 +52,7 @@ const templates: TemplateMetadata[] = tasks.map((t) => ({
   description: t.goal,
   glossaryNoLink: noLink[t.id],
   glossarySenses: senses[t.id],
+  ...(t.diagram ? { requiredFigureCapability: "scenes-v1" as const } : {}),
   version: 1,
   gradeBand: "9–12",
   skillId: t.skill,
@@ -53,8 +71,12 @@ const generate = dispatch(
           instance: t.make(r, target === t.targets[1]),
         }),
         variant: (m) => m.target,
-        render: ({ instance }) =>
-          numberSurface({ ...instance, answer: String(instance.answer) }),
+        render: ({ instance }) => ({
+          ...numberSurface({ ...instance, answer: String(instance.answer) }),
+          ...(instance.diagram
+            ? { figure: { kind: "scene" as const, scene: instance.diagram } }
+            : {}),
+        }),
       });
       return [
         t.id,

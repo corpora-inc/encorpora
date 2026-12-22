@@ -87,7 +87,7 @@ test("Florida B.E.S.T. inventory counts benchmarks honestly and never claims cov
   );
   assert.equal(slices.length, 5);
   // Independent counts from the July 2025 PDF: K-2 75, 3-5 109, 6-8 114,
-  // Five high-school courses (212) plus 24 distinct Financial Literacy additions, MTR 7.
+  // Five high-school courses (212) plus 27 distinct finance and data additions, MTR 7.
   // Grade 4 was rechecked on 2026-11-04. The new fraction, decimal, and
   // comparison links sit on benchmarks that were already related, so the
   // 3-5 totals are unchanged. The five missing rows are still grades 3 and 5.
@@ -95,7 +95,7 @@ test("Florida B.E.S.T. inventory counts benchmarks honestly and never claims cov
     [75, 66, 9, 0, 0],
     [109, 104, 5, 0, 0],
     [114, 96, 18, 0, 0],
-    [236, 219, 17, 0, 0],
+    [239, 222, 17, 0, 0],
     [7, 0, 0, 0, 7],
   ];
   slices.forEach((slice, i) => {
@@ -111,9 +111,9 @@ test("Florida B.E.S.T. inventory counts benchmarks honestly and never claims cov
     assert.ok(slice.requirements.every((r) => !r.coverageComplete));
   });
   const all = slices.flatMap((s) => s.requirements);
-  assert.equal(all.length, 541);
-  assert.equal(new Set(all.map((r) => r.id)).size, 541);
-  assert.equal(all.filter((r) => r.reconciliation === "partial").length, 485);
+  assert.equal(all.length, 544);
+  assert.equal(new Set(all.map((r) => r.id)).size, 544);
+  assert.equal(all.filter((r) => r.reconciliation === "partial").length, 488);
   assert.equal(all.filter((r) => r.reconciliation === "missing").length, 49);
   // Every missing benchmark is a concrete, template-free demand with an owner skill.
   const missing = slices.flatMap((s) =>
@@ -134,7 +134,7 @@ test("Florida B.E.S.T. inventory counts benchmarks honestly and never claims cov
   assert.match(byId.get("MA.912.AR.1.3")!.scope, /3 or fewer terms|three/i);
   assert.ok(floridaBands.every((b) => b.rows.every((r) => r[2].length <= 400)));
   assert.match(renderGapLedger(report), /MA\.912\.AR\.6\.6/);
-  assert.equal(financialRows.length, 27);
+  assert.equal(financialRows.length, 44);
   const templateSkills = new Map(templates.map((t) => [t.id, t.skillId]));
   for (const [id, , , scope, , ids, skillIds, limits] of financialRows) {
     assert.match(scope, /Financial Algebra/, id);

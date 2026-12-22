@@ -1,3 +1,4 @@
+import { procedures } from "../math/discrete-procedures";
 import { discreteNoLink, discreteSenses } from "../content/discrete-glossary";
 import { forest } from "../math/discrete-forest";
 import { chainLesson } from "../content/chain-lesson-kit";
@@ -19,6 +20,7 @@ export const tasks: DiscreteTask[] = [
   ...logic,
   ...sets,
   ...models,
+  ...procedures,
 ];
 // Relative to the skill. Reading given groups and applying a single
 // rule comes before comparing cases or justifying a bound. These are

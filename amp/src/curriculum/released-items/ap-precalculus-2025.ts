@@ -1,3 +1,4 @@
+import { reviewedPart } from "../precalculus-evidence";
 import { defineLedger } from "./types";
 
 /** Every free-response part of the 2025 AP Precalculus Exam, labeled once,
@@ -16,7 +17,7 @@ export const apPrecalculus2025 = defineLedger(
     url: "https://apcentral.collegeboard.org/media/pdf/ap25-frq-precalculus.pdf",
     edition:
       "2025 AP Precalculus Exam, Section II free-response questions 1 to 4 (Part A with a graphing calculator, Part B without); the multiple-choice section of this exam is not published",
-    retrievedAt: "2026-12-16",
+    retrievedAt: "2026-12-21",
     sha256: "d63e7fa61b8fac8144ea1d12add43817601647854e92bcf67e99f6fa00bf02ce",
     supplements: [
       {
@@ -29,8 +30,8 @@ export const apPrecalculus2025 = defineLedger(
     complete: true,
   },
   {
-    labeledBy: "agent:ap-precalculus-first-pass",
-    labeledAt: "2026-12-16",
+    labeledBy: "agent:ap-precalculus-rubric-review",
+    labeledAt: "2026-12-21",
   },
   [
     {
@@ -45,10 +46,7 @@ export const apPrecalculus2025 = defineLedger(
       archetypeIds: ["function.composition", "function.inverse"],
       demand:
         "Evaluate a composition whose inner function is a table and outer function a decimal cubic, showing work, and read an inverse value from the table",
-      status: "partial",
-      templateIds: ["composition-value", "inverse-value"],
-      limitations:
-        "composition-value takes both functions from tables or graphs with integer results, and inverse-value reads an inverse value from a table. A decimal cubic rule evaluated by calculator, and the shown work the guidelines credit, are not practiced.",
+      ...reviewedPart(2025, "1A"),
     },
     {
       section: "Section II Part A",
@@ -62,10 +60,7 @@ export const apPrecalculus2025 = defineLedger(
       archetypeIds: ["nonlinear.polynomial-zeros", "function.end-behavior"],
       demand:
         "Find all real zeros of a cubic with decimal coefficients by calculator, and state its end behavior as x grows in limit notation",
-      status: "partial",
-      templateIds: ["polynomial-behavior-description", "cubic-graph-statement"],
-      limitations:
-        "polynomial-behavior-description states end behavior in words for factored rules and cubic-graph-statement chooses it with arrows from a graph. Approximating the zeros of an unfactorable cubic by calculator, and writing the limit, are not practiced.",
+      ...reviewedPart(2025, "1B"),
     },
     {
       section: "Section II Part A",
@@ -79,10 +74,7 @@ export const apPrecalculus2025 = defineLedger(
       archetypeIds: ["bivariate.growth", "bivariate.nonlinear-fit"],
       demand:
         "Choose the function type that best fits a table and justify it with how outputs change over equal input steps",
-      status: "partial",
-      templateIds: ["linear-or-exponential", "residual-function-fit"],
-      limitations:
-        "linear-or-exponential and residual-function-fit choose the model type from a table, with equal differences or ratios named in the choice. The written reason that cites table values has no protocol.",
+      ...reviewedPart(2025, "1C"),
     },
     {
       section: "Section II Part A",
@@ -96,10 +88,7 @@ export const apPrecalculus2025 = defineLedger(
       archetypeIds: ["nonlinear.quadratic-from-data"],
       demand:
         "Write three equations from three data points for a quadratic model and solve them for its coefficients",
-      status: "partial",
-      templateIds: ["quadratic-from-data"],
-      limitations:
-        "quadratic-from-data chooses the equation of a parabola through three points. Writing the three equations and entering the coefficients as decimals are shown work with no protocol.",
+      ...reviewedPart(2025, "2A"),
     },
     {
       section: "Section II Part A",
@@ -113,10 +102,7 @@ export const apPrecalculus2025 = defineLedger(
       archetypeIds: ["function.average-rate-change", "function.concavity"],
       demand:
         "Find the average rate of change from data, estimate a value with the secant line, and explain using the graph why secant estimates fall below the model",
-      status: "partial",
-      templateIds: ["average-rate-steps", "average-rate-formula"],
-      limitations:
-        "average-rate-steps enters a difference, an interval and a rate as structured work, and average-rate-formula gives the rate from values. Estimating a value with the secant line is not practiced, and explaining from concavity why the secant lies below the curve is a written explanation with no protocol.",
+      ...reviewedPart(2025, "2B"),
     },
     {
       section: "Section II Part A",
@@ -130,10 +116,7 @@ export const apPrecalculus2025 = defineLedger(
       archetypeIds: ["function.model-assumptions", "function.domain-range"],
       demand:
         "Explain how a quadratic model's maximum sets a boundary for its domain when the modeled total can never decrease",
-      status: "missing",
-      templateIds: [],
-      limitations:
-        "No family relates a model's extreme value to where it stops fitting its context; context-domain-range only picks the domain of linear contexts. The answer is a written explanation with no protocol.",
+      ...reviewedPart(2025, "2C"),
     },
     {
       section: "Section II Part B",
@@ -147,10 +130,7 @@ export const apPrecalculus2025 = defineLedger(
       archetypeIds: ["trig.sinusoid-model"],
       demand:
         "From a description of a fast vibration, give coordinates for the maxima, minimum and midline crossings marked on an unscaled sinusoid graph",
-      status: "partial",
-      templateIds: ["sinusoid-model", "sinusoid-parameters"],
-      limitations:
-        "sinusoid-model chooses a rule from a maximum, minimum, period and start, and sinusoid-parameters reads features from a rule or graph. Turning a frequency into the times of quarter-period points and writing coordinate pairs is not practiced.",
+      ...reviewedPart(2025, "3A"),
     },
     {
       section: "Section II Part B",
@@ -164,14 +144,7 @@ export const apPrecalculus2025 = defineLedger(
       archetypeIds: ["trig.sinusoid-model", "trig.sinusoid-features"],
       demand:
         "Find the constants of a model a sin(b(t + c)) + d from a frequency in cycles per second, for motion that starts at its highest point",
-      status: "partial",
-      templateIds: [
-        "sinusoid-model",
-        "tide-cosine-equation",
-        "sinusoid-parameters",
-      ],
-      limitations:
-        "Families choose a whole sine or cosine rule from four options with whole-number periods. Converting a frequency to b, and entering a, b, c and d with the phase shift a sine form needs when the motion starts at a maximum, are not practiced.",
+      ...reviewedPart(2025, "3B"),
     },
     {
       section: "Section II Part B",
@@ -185,10 +158,7 @@ export const apPrecalculus2025 = defineLedger(
       archetypeIds: ["function.concavity", "function.graph-shape"],
       demand:
         "On an interval of a graphed sinusoid, choose the sign and direction of the function, then give its concavity and whether its rate of change increases",
-      status: "partial",
-      templateIds: ["trig-one-to-one-intervals"],
-      limitations:
-        "trig-one-to-one-intervals picks intervals where sine or cosine only rises or falls. No family asks for the sign of the output on an interval, and none practices concavity or whether the rate of change increases, which earns the second point.",
+      ...reviewedPart(2025, "3C"),
     },
     {
       section: "Section II Part B",
@@ -202,10 +172,7 @@ export const apPrecalculus2025 = defineLedger(
       archetypeIds: ["logarithm.solve", "trig.equation"],
       demand:
         "Solve a logarithmic equation with a coefficient, and solve a squared-cosine equation on part of a turn, showing the work",
-      status: "partial",
-      templateIds: ["log-equation", "trig-equation-solutions"],
-      limitations:
-        "log-equation solves logarithmic equations by number entry and trig-equation-solutions solves first-power sine or cosine equations on one turn. A squared cosine with the root sign decided by the interval, and the shown work the guidelines require, are not practiced.",
+      ...reviewedPart(2025, "4A"),
     },
     {
       section: "Section II Part B",
@@ -219,10 +186,7 @@ export const apPrecalculus2025 = defineLedger(
       archetypeIds: ["logarithm.properties", "trig.expression-rewrite"],
       demand:
         "Combine a logarithm and a multiple of a logarithm into one base-2 logarithm, and rewrite a quotient with cosecant and tangent so tangent appears once",
-      status: "partial",
-      templateIds: ["log-expand"],
-      limitations:
-        "log-expand chooses an expanded or condensed form; typing the single logarithm is not practiced. No family rewrites a trigonometric expression with the Pythagorean identity and cosecant.",
+      ...reviewedPart(2025, "4B"),
     },
     {
       section: "Section II Part B",
@@ -236,10 +200,7 @@ export const apPrecalculus2025 = defineLedger(
       archetypeIds: ["logarithm.solve", "nonlinear.quadratic"],
       demand:
         "Find all zeros of an exponential expression that is quadratic in e^x, rejecting the factor that has no solution",
-      status: "partial",
-      templateIds: ["solve-justify-quadratic", "exponential-log-solution"],
-      limitations:
-        "solve-justify-quadratic factors a quadratic with reasons and exponential-log-solution solves a one-term exponential equation. Substituting for e^x, rejecting the negative root and finishing with a logarithm in one chain is not practiced.",
+      ...reviewedPart(2025, "4C"),
     },
   ],
 );

@@ -26,7 +26,7 @@ function checkMath(id: string, texts: string[]) {
 
 test("Discrete opens with a distinct small example in both the reference and practice lesson", () => {
   const references = lessons.filter((l) => isDiscreteType(l.id));
-  assert.equal(references.length, 104);
+  assert.equal(references.length, 109);
   for (const l of references) {
     const { id } = l;
     const first = l.sections[0]!;

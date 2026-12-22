@@ -158,6 +158,36 @@ test("a stored state survives encoding, and reading leaves it unchanged", () => 
   assert.equal(encodeLearnerFrontier(state), encoded);
 });
 
+test("confirmation reads prior timestamp slots and preserves order across a restart", () => {
+  const observations = history(240, 13, () => 6);
+  const state = advanceLearnerFrontier(
+    newLearnerFrontier(key()),
+    observations.slice(0, 200),
+  );
+  const legacy = JSON.parse(encodeLearnerFrontier(state));
+  let entries = 0;
+  for (const strand of [
+    legacy.main.pooled,
+    ...Object.values(legacy.main.confirmation),
+  ]) {
+    for (const bucket of strand.buckets)
+      for (const item of bucket.items) {
+        assert.equal(item.length, 3);
+        assert.equal(item[1], 0);
+        assert.ok(Number.isInteger(item[2]));
+        item[1] = Date.parse(observations[item[2]]!.createdAt!);
+        entries++;
+      }
+  }
+  assert.ok(entries > 0);
+  const restored = decodeLearnerFrontier(JSON.stringify(legacy))!;
+  assert.deepEqual(restored, state);
+  assert.deepEqual(
+    advanceLearnerFrontier(restored, observations.slice(200)),
+    advanceLearnerFrontier(state, observations.slice(200)),
+  );
+});
+
 test("stored size stops growing with the number of answers", () => {
   const size = (answers: number) =>
     encodeLearnerFrontier(

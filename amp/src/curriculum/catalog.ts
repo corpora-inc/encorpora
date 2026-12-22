@@ -648,6 +648,10 @@ graph-coloring|geometry|geometry|Assign colors or times under pairwise conflicts
 tree-counting|algebra-2|geometry|Count the sets of links that preserve connectivity without cycles|graph-cycles,discrete-counting|
 rooted-trees|algebra-2|geometry|Count decision points and outcomes in rooted trees|graph-links,integer-powers|
 route-length|algebra-1|geometry|Calculate total length along a path and compare alternatives|graph-links,addition-within-100|
+tour-algorithms|algebra-2|geometry|Compare a nearest-neighbor tour with the least-cost circuit through all vertices|graph-components,route-length|
+graph-matrix|algebra-2|geometry|Use rows and columns of directed link counts to calculate degrees|graph-links,two-way-tables|
+discrete-sorting|algebra-1|algebra|Track comparisons and swaps as adjacent entries are sorted|discrete-iteration,compare-two-digit|
+discrete-packing|algebra-1|algebra|Assign whole items to containers in order and check capacity bounds|discrete-iteration,division-meaning|
 spanning-trees|algebra-2|geometry|Connect all vertices at minimum total cost while avoiding cycles|graph-cycles,route-length|
 project-timing|algebra-1|algebra|Compute earliest times for dependent tasks with parallel branches|graph-links,elapsed-time|
 critical-paths|algebra-2|algebra|Find the critical path and allowable delays in parallel work|project-timing|
@@ -704,6 +708,10 @@ const skillTitles: Record<string, string> = {
   "tree-counting": "Counting spanning trees",
   "rooted-trees": "Rooted and binary trees",
   "route-length": "Comparing paths",
+  "tour-algorithms": "Comparing tours",
+  "graph-matrix": "Tables of directed links",
+  "discrete-sorting": "Comparisons and swaps",
+  "discrete-packing": "Packing under a limit",
   "spanning-trees": "Minimum spanning trees",
   "project-timing": "Project start and finish times",
   "critical-paths": "Critical paths and slack",

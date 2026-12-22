@@ -177,3 +177,141 @@ test("AQR hints use only numbers already given in the question", () => {
         assert.ok(numbers.has(n), id + " " + p.hint);
     }
 });
+
+test("AQR public diagrams encode the question and expose no solution steps", () => {
+  const conditions = new Set<string>(),
+    patches = new Set<string>();
+  for (const id of [
+    "aq-tree",
+    "aq-overlap",
+    "aq-region",
+    "aq-truncated-axis",
+  ]) {
+    for (let i = 0; i < 120; i++) {
+      const p = generate(id, "diagram-" + i);
+      const figure = p.public.figure;
+      assert.ok(figure?.kind === "scene", id);
+      const diagram = sceneSchema.parse(figure.scene);
+      assert.equal(diagram.steps?.length ?? 0, 0);
+      const text = p.public.prompt;
+      const [a, b, c, d, e] = text.match(/\d+(?:\.\d+)?/g)!.map(Number);
+      const parts = diagram.elements;
+      if (id !== "aq-truncated-axis")
+        assert.deepEqual(parts, sceneSchema.parse(p.walkthrough).elements);
+      if (id === "aq-tree") {
+        const tree = parts[0]!;
+        assert.equal(tree.type, "tree");
+        assert.deepEqual(
+          tree.branches.map((r) => r.label),
+          ["Hill", "Lake"],
+        );
+        for (const [j, branch] of tree.branches.entries()) {
+          const rate = j === 0 ? b : c;
+          assert.equal(Number(branch.p), (j ? 100 - a : a) / 100);
+          assert.deepEqual(
+            branch.children!.map((r) => r.label),
+            ["Late", "On time"],
+          );
+          assert.deepEqual(
+            branch.children!.map((r) => Number(r.p)),
+            [rate / 100, (100 - rate) / 100],
+          );
+        }
+      } else if (id === "aq-overlap") {
+        const venn = parts[0]!;
+        assert.equal(venn.type, "venn");
+        assert.deepEqual(venn.sets, ["Drama", "Music"]);
+        assert.deepEqual(venn.regions, {
+          a: String(a),
+          ab: String(b),
+          b: String(c),
+          none: String(d),
+        });
+        assert.equal(venn.universe, a + b + c + d + " students");
+        conditions.add(
+          text.includes("drama members")
+            ? "drama"
+            : text.includes("music members")
+              ? "music"
+              : "all",
+        );
+      } else if (id === "aq-region") {
+        const phone = layoutScene(
+          { ...diagram, width: 272 },
+          { reveal: false },
+        );
+        const labels = phone.items.filter((item) => item.k === "text");
+        for (const [index, { box: x }] of labels.entries())
+          for (const { box: y } of labels.slice(index + 1))
+            assert.ok(
+              x.x1 <= y.x0 || y.x1 <= x.x0 || x.y1 <= y.y0 || y.y1 <= x.y0,
+              p.public.prompt,
+            );
+        const rectangles = parts.filter((r) => r.type === "rect");
+        assert.deepEqual(
+          rectangles.map((r) => r.size),
+          [
+            [a * 6, b * 6],
+            [c * 6, b * 6],
+            [d * 6, e * 6],
+            [Math.min(c, d) * 6, e * 6],
+          ],
+        );
+        assert.deepEqual(
+          rectangles.map((r) => r.at),
+          [
+            [0, 0],
+            [0, 0],
+            [0, (b - e) * 6],
+            [0, (b - e) * 6],
+          ],
+        );
+        if (text.includes("Given")) {
+          patches.add(d < c ? "inside" : "extends");
+          assert.notEqual(Number(p.answer), (100 * d * e) / (a * b));
+        }
+      } else {
+        for (const [els, base] of [
+          [parts, c],
+          [p.walkthrough!.elements, 0],
+        ] as const) {
+          const bars = els.filter((r) => r.type === "rect");
+          assert.equal(bars.length, 2);
+          assert.ok(
+            Math.abs(
+              bars[1]!.size[1] / bars[0]!.size[1] - (b - base) / (a - base),
+            ) < 1e-10,
+          );
+          const label = els.find((r) => r.id === "tick");
+          assert.ok(label?.type === "text");
+          assert.equal(label.text, String(base));
+        }
+      }
+    }
+  }
+  assert.deepEqual(conditions, new Set(["drama", "music", "all"]));
+  assert.deepEqual(patches, new Set(["inside", "extends"]));
+});
+
+test("AQR measurements and random designs require using the supplied data", () => {
+  const pairs = new Set<string>();
+  for (let i = 0; i < 120; i++) {
+    const seed = "validity-" + i;
+    const [ref, ...readings] = givens(
+      generate("aq-repeats", seed).public.prompt,
+    );
+    const avg = readings.reduce((a, b) => a + b, 0) / readings.length;
+    assert.ok(!readings.includes(avg));
+    assert.ok(
+      readings.every((x) => Math.sign(x - ref) === Math.sign(avg - ref)),
+    );
+    const [groups, size, take] = givens(
+      generate("aq-grid-sample", seed).public.prompt,
+    );
+    assert.ok(size <= 32 && take < size);
+    pairs.add(groups * take === size ? "equal" : "unequal");
+    const p = generate("aq-pooled", seed);
+    if (new Set(givens(p.public.prompt)).size < 8) pairs.add("ties");
+  }
+  assert.deepEqual(pairs, new Set(["equal", "unequal", "ties"]));
+});

@@ -21,6 +21,8 @@ import {
   tableRegion, type Given, type MosaicSpec, type TableSpec,
 } from "./table";
 import { countHold, countRun, DRIFT, groupLayout, groupOf, IN_CELL, ThingsModel, type CountRun, type GroupLayout, type Seat } from "./things";
+import { TapeModel } from "./tape";
+import { FOOT, TapeView, type TapePart } from "./tape-view";
 import { thingArt, thingStroke } from "../src/math/scene/components/things-art";
 
 export type Frame = { w: number; h: number };
@@ -258,7 +260,7 @@ function entries(shot: Shot, times: BeatTime[], t0Shot: number, shotEnd = Infini
       const t0 = setup === "figure" ? t0Shot - SETUP : setup === "board" ? t0Shot : a.at ? wordTime(t, a.at, a.nth) : t.start + stagger;
       if (!a.at) stagger += 0.1;
       const entry: Entry = { a, t0, dur: setup === "figure" ? SETUP : a.dur ?? DEFAULT_DUR[a.do] ?? 0.5, beatEnd: t.end, ...(setup && { setup: true }) };
-      if (a.do === "highlight") entry.highlightEnd = highlightEnd(t, a, t0);
+      if (a.do === "highlight") entry.highlightEnd = highlightEnd(t, a, t0, times.slice(i + 1));
       if (a.do === "scene") entry.sceneEnds = a.actions.map((x) => x.do === "highlight" ? highlightEnd(t, x, t0) : undefined);
       if (a.do === "column") {
         const trade = a.trade ? wordAfter(t, a.trade, t0, `column of "${a.of}", trade`) : undefined;
@@ -287,7 +289,7 @@ export function heldHighlights(script: Script, timing: Timing): HeldHighlight[] 
         if (a.do === "count") continue;
         const t0 = a.at ? wordTime(span, a.at, a.nth ?? 1) : span.start + stagger;
         if (!a.at) stagger += 0.1;
-        const moments = a.do === "highlight" ? [highlightHeld(t0, highlightEnd(span, a, t0) ?? span.end)]
+        const moments = a.do === "highlight" ? [highlightHeld(t0, highlightEnd(span, a, t0, times.slice(bi + 1)) ?? span.end)]
           : a.do === "scene" ? a.actions.flatMap((x) => {
             if (x.do !== "highlight") return [];
             const end = highlightEnd(span, x, t0);
@@ -337,7 +339,7 @@ type Blocks = Extract<Part, { blocks: unknown }>;
 type ThingsPart = Extract<Part, { things: unknown }>;
 /** One thing's elements: its layer, the art that a light grows, and its painted layers with their stroke weights. */
 type ThingView = { g: SVGElement; art: SVGElement; tick: SVGElement; layers: { el: SVGElement; w: number }[]; px: number };
-type Fade = { kind: string; t0: number; dur: number; end?: number; light?: string };
+type Fade = { kind: string; t0: number; dur: number; end?: number; light?: string; tone?: Tone; held?: boolean };
 /** `b.n.tenths.3` is also part of `b.n.tenths`, `b.n` and `b`: a fade on any of them reaches it. */
 const prefixes = (id: string) => id.split(".").map((_, i, a) => a.slice(0, i + 1).join("."));
 /** The elements of one place-value chart, built once; `drawBlocks` sets them from t. */
@@ -862,7 +864,10 @@ class GeoStage {
   layer: SVGGElement;
   viewRect: SVGElement;
   labels: HTMLElement;
-  parts: { p: Part; el: SVGElement; shadow?: SVGElement; side?: SVGElement; sideCut?: SVGElement; html?: HTMLElement; extra?: SVGElement[]; extraHtml?: HTMLElement[]; blocks?: BlocksView; table?: TableView; mosaic?: MosaicView; bar?: BarView; a0: number }[] = [];
+  parts: { p: Part; el: SVGElement; shadow?: SVGElement; side?: SVGElement; sideCut?: SVGElement; html?: HTMLElement; extra?: SVGElement[]; extraHtml?: HTMLElement[]; blocks?: BlocksView; table?: TableView; mosaic?: MosaicView; bar?: BarView; tape?: TapeView; a0: number }[] = [];
+  /** Each tape's plan, then its elements, by the part's id. */
+  tapes = new Map<string, TapeModel>();
+  tapeViews = new Map<string, TapeView>();
   barCuts = new Map<string, BarCut[]>();
   barShades = new Map<string, BarShade[]>();
   /** What an action asked for that the figure cannot do; the film reports each under its shot. */
@@ -960,6 +965,10 @@ class GeoStage {
       if (m.digits.overflow) throw new Error(`blocks ${p.id}: the pieces add up to more than the chart's places can show.`);
       this.blocks.set(p.id, m);
     }
+    for (const p of geo.parts) if ("tape" in p) {
+      if (geo.stretch) throw new Error(`tape ${p.id}: a stretched graph has no one scale for lengths. Give the tape a figure of its own.`);
+      this.tapes.set(p.id, new TapeModel(p.id, p.rows, p.limits, p.upright));
+    }
     const thingParts = geo.parts.filter((p): p is ThingsPart => "things" in p);
     if (thingParts.length) {
       const cells = new Map(this.grids().map((g) => [g.id, g.grid[0] * g.grid[1]]));
@@ -983,6 +992,7 @@ class GeoStage {
         m.fitHeaders(Math.min(box.w / (v[2] - v[0]), box.h / (v[3] - v[1])));
       }
     }
+    this.arrangeTapes();
     if (!geo.view) {
       const fp = geo.parts.find((p): p is Blocks => "blocks" in p && !!p.focus);
       this.view0 = fp ? this.blockView(fp, `${fp.id}.${fp.focus}`, 0) : this.fit();
@@ -998,6 +1008,33 @@ class GeoStage {
     // things paint above every other part: a frame, a plate or a line never covers one
     if (this.thingLayer) this.layer.appendChild(this.thingLayer);
     this.size = (Math.abs(this.view0[2]! - this.view0[0]!)) / box.w;
+  }
+  /**
+   * A tape's text is set in pixels and its bars in units, so its rows are laid
+   * out at the scale the figure will have; without a view, that scale follows
+   * from the layout. A few rounds settle it.
+   */
+  arrangeTapes() {
+    const parts = this.geo.parts.filter((p): p is TapePart => "tape" in p);
+    if (!parts.length) return;
+    const views = parts.map((p) => {
+      const v = new TapeView(p, this.tapes.get(p.id)!, { tex, prose, ink: INK, layer: this.layer, labels: this.labels });
+      this.tapeViews.set(p.id, v);
+      return v;
+    });
+    const scaleOf = (v: number[]) => Math.min(this.box.w / (v[2]! - v[0]!), this.box.h / (v[3]! - v[1]!));
+    let s = this.geo.view ? scaleOf(this.geo.view) : this.box.w / (1.14 * Math.max(...parts.map((p) => p.w)));
+    const share = (this.box.h * 0.84 - FOOT * (views.length - 1)) / views.length, view = this.geo.view;
+    for (let i = 0; i < 12; i++) {
+      // inside an author's view, a tape has the room from its corner down to the view's foot
+      for (const v of views) v.arrange(s, view ? Math.max(80, Math.min(this.box.h, (this.base(v.p.tape)[1] - view[1]) * s)) : share);
+      if (this.geo.view) break;
+      const next = scaleOf(this.fit());
+      if (Math.abs(next - s) < 0.01) break;
+      s = next;
+    }
+    // names that do not fit side by side are the author's to fix
+    for (const v of views) for (const m of v.layout.issues) this.tableIssues.add(m);
   }
   fit() {
     const pts = Object.keys(this.geo.points).filter((k) => !this.riders.has(k)).map((k) => this.base(k));
@@ -1020,6 +1057,10 @@ class GeoStage {
         const a = this.base(p.bar);
         pts.push([a[0] - 3.5, a[1] - p.h - 4.6], [a[0] + p.w + 1.1, a[1] + 2.1]);
       }
+      if ("tape" in p) {
+        const a = this.base(p.tape);
+        pts.push(a, [a[0] + p.w, a[1] - this.tapeViews.get(p.id)!.tall]);
+      }
       if (!("table" in p) && !("mosaic" in p)) continue;
       const b = "table" in p ? tableBox(this.tableSpec(p, 0, true)) : slabBox(this.mosaicSpec(p, 0, true), 1);
       const whole = "table" in p ? b : { x: this.base(p.mosaic)[0], y: this.base(p.mosaic)[1] - p.h, w: p.w, h: p.h };
@@ -1027,7 +1068,8 @@ class GeoStage {
     }
     if (!pts.length) throw new Error("The figure has nothing to fit a view to.");
     const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
-    const pad = 0.12 * Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
+    // a tape's labels already have their room in it, and a phone needs the width
+    const pad = (this.tapeViews.size ? 0.07 : 0.12) * Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
     return [Math.min(...xs) - pad, Math.min(...ys) - pad, Math.max(...xs) + pad, Math.max(...ys) + pad];
   }
   base(name: string): P {
@@ -1063,7 +1105,11 @@ class GeoStage {
     if ("table" in p) return tableAnchor(this.tableSpec(p, t, still), name);
     if ("mosaic" in p) return mosaicAnchor(this.mosaicSpec(p, t, still), name);
     if ("bar" in p) return barAnchor(this.barSpec(p, t, still), name, shadedAt(this.barShades.get(id) ?? [], t));
-    throw new Error(`anchor: ${id} is not a table, mosaic or bar`);
+    if ("tape" in p) {
+      const a = still ? this.base(p.tape) : this.at(p.tape, t), q = this.tapeViews.get(id)!.anchor(name, t);
+      return [a[0] + q[0], a[1] + q[1]];
+    }
+    throw new Error(`anchor: ${id} is not a table, mosaic, bar or tape`);
   }
   /** The circle part a point turns on. */
   circleOf(id: string) {
@@ -1207,6 +1253,7 @@ class GeoStage {
   addEntry(e: Entry) {
     const a = e.a as any;
     const list = (x: string | string[]) => (Array.isArray(x) ? x : [x]);
+    if (this.tapes.size && this.tapeEntry(e, list(a.target ?? []))) return;
     if (a.do === "arrive" || a.do === "count" || a.do === "send" || a.do === "leave") {
       if (!this.thingsModel) throw new Error(`"${a.do}" acts on things, but this figure has no things part.`);
       // the plan owns the timing: one thing after another, or each on its counted word
@@ -1215,6 +1262,7 @@ class GeoStage {
       const p = this.geo.parts.find(x => x.id === a.target);
       if (!p || !("bar" in p)) throw new Error(`${a.do}: ${a.target} is not a bar.`);
       if (a.do === "partition") {
+        if (a.into === undefined || a.name !== undefined || a.rest !== undefined) throw new Error(`partition ${a.target}: a bar is cut "into" equal parts. "size", "name" and "rest" belong to a tape's piece.`);
         if (!this.barCuts.has(p.id)) this.barCuts.set(p.id, []);
         this.barCuts.get(p.id)!.push({ t0: e.t0, dur: e.dur, into: a.into });
       } else {
@@ -1226,6 +1274,7 @@ class GeoStage {
       this.blockModel(a.target, "cut").cut(a.into, e.t0, e.dur);
     } else if (a.do === "split") {
       const m = this.blockModel(a.target, "split");
+      if (a.into) throw new Error(`split "${a.target}": "into" cuts a tape's piece; base-ten blocks split into ten of the next place.`);
       const parts = a.target.split(".");
       if (parts.length !== 3 || parts[1] !== m.rowId) throw new Error(`split "${a.target}": name a pile, like ${m.chartId}.${m.rowId}.tenths.`);
       // one split may be slowed with `dur`; a run of `n` keeps its quick cuts and spends `dur` on the whole run
@@ -1300,6 +1349,9 @@ class GeoStage {
       // A single target (including a compound part's group name) keeps its
       // existing internal growth. Multiple targets share this action's id.
       const light = a.do === "highlight" && list(a.target).length > 1 ? String(this.lightSeq++) : undefined;
+      if (a.do === "highlight" && a.ink && a.ink !== "own" && !list(a.target).some((n) => this.takesInk(n)))
+        throw new Error(`highlight "${list(a.target).join(", ")}": "ink" recolours lines, dots, outlines, table cells and blocks. A label, a thing, a bar, a tape or a shape with no outline keeps its own colours when lit. Leave "ink" out, or light the line itself.`);
+      const tone = a.do === "highlight" ? toneOf(a.ink) : undefined;
       for (const n of list(a.target)) {
         // a group of things, or one thing: the plan fades and lights them (a light is paint only)
         if (this.thingsModel?.has(n)) {
@@ -1326,9 +1378,68 @@ class GeoStage {
           if (!ok) throw new Error(`${a.do} "${n}": a mosaic has ${id}.slab.i, ${id}.part.i, ${id}.name.i, ${id}.parts and ${id}.guide; this one has ${p.groups.length} slabs.`);
         }
         if (!this.fades.has(n)) this.fades.set(n, []);
-        this.fades.get(n)!.push({ kind: a.do, t0: e.t0, dur: e.dur, end: e.highlightEnd ?? e.beatEnd, light });
+        this.fades.get(n)!.push({ kind: a.do, t0: e.t0, dur: e.dur, end: e.highlightEnd ?? e.beatEnd, light, tone, held: a.do === "highlight" && a.hold !== undefined });
       }
     }
+  }
+  /** Whether a light on this name changes any colour: labels, things and bars only thicken or grow. */
+  private takesInk(n: string) {
+    if (this.thingsModel?.has(n)) return false;
+    const id = n.split(".")[0];
+    return this.geo.parts.some((p) => (p.id === id || p.group === n) && !("label" in p || "things" in p || "bar" in p || "tape" in p || ("poly" in p && !p.ink)));
+  }
+  /** An action on a tape. True when every target was a tape's, or a group of tapes, and nothing is left to do. */
+  tapeEntry(e: Entry, targets: string[]): boolean {
+    const a = e.a as any;
+    const of = (n: string) => this.tapes.get(n.split(".")[0]!);
+    const mine = targets.filter(of);
+    if ((a.do === "copy" || a.do === "grow") && !mine.length) throw new Error(`${a.do} "${a.target}": only a tape's rows ${a.do === "copy" ? "copy" : "and pieces grow"}, and no tape is named ${a.target.split(".")[0]}.`);
+    const shape = a.do === "copy" || a.do === "grow" || a.do === "split" || a.do === "partition" || a.do === "send" || a.do === "leave";
+    if (shape && mine.length) {
+      const m = of(mine[0]!)!;
+      if (targets.some((n) => of(n) !== m)) throw new Error(`${a.do}: ${targets.join(", ")} are not all pieces of one tape. Use an action for each.`);
+      if (a.dur === undefined) e.dur = { split: 1.1, partition: 1.3, send: 1.2, leave: 1, copy: 1.2, grow: (a.by ?? 0) < 0 || (a.times ?? 1) < 1 || a.to !== undefined ? 2.6 : 1.2 }[a.do as "split"];
+      if (a.do === "split") {
+        if (!a.into || a.n !== undefined) throw new Error(`split "${a.target}": a tape's piece splits "into" named amounts, like { "fee": 41, "left": "rest" }.`);
+        m.split(a.target, a.into, e.t0, e.dur);
+      } else if (a.do === "partition") m.partition(a.target, a, e.t0, e.dur);
+      else if (a.do === "grow") m.grow(a.target, a, e.t0, e.dur);
+      else if (a.do === "copy") {
+        m.copy(a.target, a.to, a, e.t0, e.dur);
+        // the row it starts comes on screen with it
+        this.pushFade(a.to, { kind: "show", t0: e.t0, dur: 0.4 });
+      } else if (a.do === "leave") m.leave(targets, a.toward, e.t0, e.dur);
+      else {
+        if (Array.isArray(a.to)) throw new Error(`send ${targets.join(", ")}: a tape's pieces go to one row. Use a send for each.`);
+        m.send(targets, a.to, e.t0, e.dur);
+      }
+      return true;
+    }
+    if (["turn", "flip", "slide", "given", "cut", "join", "zoom", "count", "arrive", "shade"].includes(a.do) && mine.length)
+      throw new Error(`${a.do} "${mine[0]}": a tape's pieces split, partition, send, leave and grow; move the tape with its point.`);
+    if (a.do !== "show" && a.do !== "hide" && a.do !== "draw" && a.do !== "highlight") return false;
+    if (a.do === "highlight" && a.ink && a.ink !== "own" && mine.length) throw new Error(`highlight "${mine[0]}": a tape's piece deepens in its own colour when lit. Leave "ink" out.`);
+    for (const p of this.geo.parts) {
+      const m = this.tapes.get(p.id);
+      if (!m) continue;
+      for (const n of targets) {
+        if (of(n) !== m && !(p.group && p.group === n)) continue;
+        const id = of(n) === m ? m.local(n) : "", whole = id === "" || !!m.row(id);
+        // a row or the whole tape reaches what it holds now; a piece's name also reaches whatever it is cut into later
+        if (!whole && !m.limit(id)) m.find(n, a.do);
+        const keys = !whole ? [id] : a.do === "show" || a.do === "draw" ? m.shownBy(id) : [...m.rows.map((r) => r.id).filter((r) => id === "" || r === id), ...m.live(id)];
+        const fade: Fade = { kind: a.do === "draw" ? "show" : a.do, t0: e.t0, dur: e.dur, end: e.highlightEnd ?? e.beatEnd };
+        if (id === "" && a.do !== "highlight") keys.push("");
+        for (const k of keys) {
+          this.pushFade(k ? `${m.id}.${k}` : m.id, fade);
+        }
+      }
+    }
+    return targets.every((n) => of(n) || this.geo.parts.every((p) => p.group !== n || "tape" in p) && this.geo.parts.some((p) => p.group === n));
+  }
+  pushFade(key: string, fade: Fade) {
+    if (!this.fades.has(key)) this.fades.set(key, []);
+    this.fades.get(key)!.push(fade);
   }
   viewAt(t: number) {
     let v = this.view0;
@@ -1389,7 +1500,7 @@ class GeoStage {
     const lists = [this.fades.get(part.id) ?? [], part.group ? (this.fades.get(part.group) ?? []) : []].flat();
     // a chart's frame (names, point) is there from the start; its pieces have their own fades.
     // A table or a mosaic works out its own cells' and slabs' visibility.
-    return this.fadeState(lists, !!part.start || "blocks" in part || "table" in part || "mosaic" in part || "bar" in part || "things" in part, t);
+    return this.fadeState(lists, !!part.start || "blocks" in part || "table" in part || "mosaic" in part || "bar" in part || "tape" in part || "things" in part, t);
   }
   /** The state of something named by a path: fades on it or on anything it is part of. */
   chainState(ids: string[], start: boolean, t: number) {
@@ -1399,6 +1510,9 @@ class GeoStage {
     lists = [...lists].sort((a, b) => a.t0 - b.t0);
     let o = start ? 1 : 0, drawn = start ? 1 : 0, em = 0;
     let light: string | undefined;
+    let tone = GOLD, weight = 0;
+    // how much it swells: a light held past its beat thickens but does not grow, so a label arriving beside it later cannot make it shrink back
+    let grow = 0;
     for (const f of lists) {
       if (t < f.t0) continue;
       const u = ease((t - f.t0) / f.dur);
@@ -1409,9 +1523,16 @@ class GeoStage {
         const off = (f.end ?? f.t0 + f.dur) + 0.06;
         const v = t < off ? ease((t - f.t0) / EMPH_IN) : 1 - ease((t - off) / EMPH_OUT);
         if (v > em) { em = v; light = f.light; }
+        if (!f.held) grow = Math.max(grow, v);
+        if (v > 0) {
+          // two lights of different colours cross smoothly: the later one takes over as it comes up
+          const total = v + weight * (1 - v);
+          tone = weight > 0 && f.tone !== tone ? mixTones(tone, f.tone ?? GOLD, v / total) : (f.tone ?? GOLD);
+          weight = total;
+        }
       }
     }
-    return { o, drawn, em, light };
+    return { o, drawn, em, grow, light, tone };
   }
   build(p: Part) {
     const entry: GeoStage["parts"][number] = { p, el: svg("g"), a0: 0 };
@@ -1449,6 +1570,13 @@ class GeoStage {
         layer.appendChild(tg);
         this.thingViews.set(th.name, { g: tg, art, tick, layers, px: 0 });
       }
+      this.parts.push(entry); return;
+    }
+    if ("tape" in p) {
+      const v = this.tapeViews.get(p.id)!;
+      v.build();
+      this.layer.appendChild(v.g);
+      entry.el = v.g; entry.tape = v; entry.extraHtml = v.html;
       this.parts.push(entry); return;
     }
     if ("bar" in p) {
@@ -1915,6 +2043,7 @@ class GeoStage {
     }
     for (const cuts of this.barCuts.values()) if (cuts.some((c) => hit(c.t0, c.dur))) return true;
     for (const shades of this.barShades.values()) if (shades.some((c) => hit(c.t0, c.dur))) return true;
+    for (const m of this.tapes.values()) if (m.steps.some((x) => hit(x.t0, x.dur))) return true;
     for (const list of this.fades.values()) if (list.some((f) => f.kind === "draw" && hit(f.t0, f.dur))) return true;
     // arriving, leaving and flying are motion. A light is a highlight, not motion.
     if (this.thingsModel?.movingAt(t)) return true;
@@ -1963,8 +2092,15 @@ class GeoStage {
       if (e.table) { this.drawTable(e.table, e.el, t, map, s); continue; }
       if (e.mosaic) { this.drawMosaic(e.mosaic, e.el, t, map, s); continue; }
       if (e.bar) { this.drawBar(e.bar, e.el, t, map, s); continue; }
+      if (e.tape) {
+        const v = e.tape, tp = p as TapePart;
+        v.draw(t, map(this.at(tp.tape, t)), s / v.scale, this.opacity(p, t).o, (ids, start) => this.chainState(ids, start, t));
+        continue;
+      }
       if ("things" in p) continue;
-      const { o, drawn, em, light } = this.opacity(p, t);
+      const { o, drawn, em, light, tone, ...lit } = this.opacity(p, t);
+      // a shape with no outline has nothing to thicken: held, it still swells
+      const grow = "poly" in p && !p.ink ? em : lit.grow;
       const show = o > 0.001;
       const set = (el: Element | undefined, v: string) => { if (el) (el as SVGElement).style.display = v; };
       set(e.el, show ? "" : "none"); set(e.shadow, show ? "" : "none"); set(e.side, show ? "" : "none"); e.extra?.forEach((x) => set(x, show ? "" : "none"));
@@ -1983,7 +2119,7 @@ class GeoStage {
         e.el.style.fill = FILL[f]!;
         e.el.style.fillOpacity = String(paint.fill);
         const w = p.w ?? (p.ink ? 5 : 0);
-        e.el.style.stroke = emphInk(p.ink ? INK[p.ink]! : "none", em);
+        e.el.style.stroke = emphInk(p.ink ? INK[p.ink]! : "none", em, tone);
         e.el.style.strokeWidth = String(w);
         e.el.style.strokeOpacity = String(o);
         if (p.solid) {
@@ -1999,12 +2135,12 @@ class GeoStage {
           e.sideCut?.setAttribute("d", sheerSide(pts, th * (1 - lift * 0.3)));
           const topLift = `translate(${(-lift * 4).toFixed(2)} ${(-lift * 14).toFixed(2)})`;
           const sideLift = `translate(${(-lift * 4).toFixed(2)} ${(th * (1 - lift * 0.3) - lift * 14).toFixed(2)})`;
-          this.markEm(e.el, em, topLift);
-          this.markEm(e.side, em, sideLift);
+          this.markEm(e.el, grow, topLift);
+          this.markEm(e.side, grow, sideLift);
         }
       } else if ("vector" in p) {
         e.el.setAttribute("d", vectorPath(planVector(P(p.vector[0]), P(p.vector[1]), drawn)));
-        e.el.style.stroke = emphInk(INK[p.ink ?? "accent"]!, em);
+        e.el.style.stroke = emphInk(INK[p.ink ?? "accent"]!, em, tone);
         e.el.style.strokeWidth = String(p.w ?? 6);
         e.el.style.strokeLinejoin = "round";
         e.el.style.strokeDasharray = p.dash ? "16 14" : "";
@@ -2020,7 +2156,7 @@ class GeoStage {
         }
         const end: P = [a[0] + (b[0] - a[0]) * drawn, a[1] + (b[1] - a[1]) * drawn];
         e.el.setAttribute("d", `M${a[0].toFixed(2)} ${a[1].toFixed(2)}L${end[0].toFixed(2)} ${end[1].toFixed(2)}`);
-        e.el.style.stroke = emphInk(INK[p.ink ?? "ink"]!, em);
+        e.el.style.stroke = emphInk(INK[p.ink ?? "ink"]!, em, tone);
         e.el.style.strokeWidth = String(p.w ?? 5);
         e.el.style.opacity = String(o);
         e.el.style.strokeDasharray = p.dash ? "16 14" : "";
@@ -2043,7 +2179,7 @@ class GeoStage {
             }
           }
           e.extra[0]!.setAttribute("d", d);
-          e.extra[0]!.style.stroke = emphInk(INK[p.ink ?? "ink"]!, em);
+          e.extra[0]!.style.stroke = emphInk(INK[p.ink ?? "ink"]!, em, tone);
           e.extra[0]!.style.strokeWidth = "4.5";
           e.extra[0]!.style.opacity = String(o);
         }
@@ -2060,7 +2196,7 @@ class GeoStage {
           path = `M${c[0] - r} ${c[1]}A${r} ${r} 0 1 0 ${c[0] + r} ${c[1]}A${r} ${r} 0 1 0 ${c[0] - r} ${c[1]}Z`;
         }
         e.el.setAttribute("d", path);
-        e.el.style.fill = emphInk(INK[p.ink ?? "accent"]!, em);
+        e.el.style.fill = emphInk(INK[p.ink ?? "accent"]!, em, tone);
         e.el.style.opacity = String(o);
         // a counter in flight passes over the others
         if (this.moves.some((m) => m.name === p.dot && t >= m.t0 && t <= m.t0 + m.dur) && this.layer.lastChild !== e.el) this.layer.appendChild(e.el);
@@ -2077,7 +2213,7 @@ class GeoStage {
         e.el.setAttribute("d", d);
         e.el.style.fill = FILL[p.fill ?? "none"]!;
         e.el.style.fillOpacity = String(o);
-        e.el.style.stroke = emphInk(INK[p.ink ?? "ink"]!, em);
+        e.el.style.stroke = emphInk(INK[p.ink ?? "ink"]!, em, tone);
         e.el.style.strokeWidth = String(p.w ?? 5);
         e.el.style.strokeOpacity = String(o);
       } else if ("sweep" in p) {
@@ -2093,7 +2229,7 @@ class GeoStage {
         e.el.style.fill = FILL[p.fill ?? "gold-fill"]!;
         e.el.style.opacity = String(o * 0.92);
         e.extra![0]!.setAttribute("d", deg > 0.01 ? arc : "");
-        e.extra![0]!.style.stroke = emphInk(INK[p.ink ?? "gold"]!, em);
+        e.extra![0]!.style.stroke = emphInk(INK[p.ink ?? "gold"]!, em, tone);
         e.extra![0]!.style.strokeWidth = "4.5";
         e.extra![0]!.style.opacity = String(o);
         if (e.html) {
@@ -2110,7 +2246,7 @@ class GeoStage {
         for (let c = 1; c < nc; c++) inner += `M${k(c, 0)}L${k(c, nr)}`;
         for (let r = 1; r < nr; r++) inner += `M${k(0, r)}L${k(nc, r)}`;
         e.extra![0]!.setAttribute("d", inner);
-        const w = String(p.w ?? 4), ink = emphInk(INK[p.ink ?? "ink"]!, em);
+        const w = String(p.w ?? 4), ink = emphInk(INK[p.ink ?? "ink"]!, em, tone);
         e.el.style.fill = FILL[p.fill ?? "paper"]!; e.el.style.stroke = ink; e.el.style.strokeWidth = w; e.el.style.opacity = String(o);
         e.extra![0]!.style.stroke = ink; e.extra![0]!.style.strokeWidth = w; e.extra![0]!.style.opacity = String(o);
       } else if ("dot" in p) {
@@ -2118,7 +2254,7 @@ class GeoStage {
         if (!Number.isFinite(c[1]) || c[1] < -60 || c[1] > this.box.h + 60) { e.el.style.opacity = "0"; continue; }
         e.el.setAttribute("cx", String(c[0])); e.el.setAttribute("cy", String(c[1]));
         e.el.setAttribute("r", String(p.r ?? 9));
-        e.el.style.fill = emphInk(INK[p.ink ?? "ink"]!, em);
+        e.el.style.fill = emphInk(INK[p.ink ?? "ink"]!, em, tone);
         e.el.style.stroke = "var(--color-figure-paper)"; e.el.style.strokeWidth = "3";
         e.el.style.opacity = String(o);
       } else if ("angle" in p) {
@@ -2142,7 +2278,7 @@ class GeoStage {
         e.el.style.fill = FILL[p.fill ?? "gold-fill"]!;
         e.el.style.opacity = String(o * 0.92);
         e.extra![0]!.setAttribute("d", arc);
-        e.extra![0]!.style.stroke = emphInk(INK[p.ink ?? "gold"]!, em);
+        e.extra![0]!.style.stroke = emphInk(INK[p.ink ?? "gold"]!, em, tone);
         e.extra![0]!.style.strokeWidth = "4.5";
         e.extra![0]!.style.opacity = String(o);
       } else if ("curve" in p) {
@@ -2155,7 +2291,7 @@ class GeoStage {
         e.el.setAttribute("d", d);
         e.el.setAttribute("pathLength", "1");
         e.el.style.strokeDasharray = "1 1"; e.el.style.strokeDashoffset = String(1 - drawn);
-        e.el.style.stroke = emphInk(INK[p.ink ?? "ink"]!, em); e.el.style.strokeWidth = String(p.w ?? 5); e.el.style.opacity = String(o);
+        e.el.style.stroke = emphInk(INK[p.ink ?? "ink"]!, em, tone); e.el.style.strokeWidth = String(p.w ?? 5); e.el.style.opacity = String(o);
       } else if ("plot" in p) {
         const f = this.fn(p.id), v = this.viewAt(t);
         const range = traceRange(p.from, p.to, [v[0]!, v[2]!], p.upto ? this.at(p.upto, t)[0] : undefined);
@@ -2193,7 +2329,7 @@ class GeoStage {
         }
         e.el.setAttribute("d", d);
         e.el.style.strokeDasharray = "1 1"; e.el.style.strokeDashoffset = String(1 - drawn);
-        e.el.style.stroke = emphInk(INK[p.ink ?? "accent"]!, em); e.el.style.strokeWidth = String(p.w ?? 6); e.el.style.opacity = String(o);
+        e.el.style.stroke = emphInk(INK[p.ink ?? "accent"]!, em, tone); e.el.style.strokeWidth = String(p.w ?? 6); e.el.style.opacity = String(o);
       } else if ("axes" in p) {
         const v = this.viewAt(t);
         // when the view zooms out, ticks and numbers thin out in 1-2-5 steps
@@ -2223,7 +2359,7 @@ class GeoStage {
           if (Math.abs(y / yevery - Math.round(y / yevery)) < 1e-6) nums.push([fmtNum(y), q, "w"]);
         }
         e.el.setAttribute("d", d);
-        e.el.style.stroke = emphInk(INK[p.ink ?? "muted"]!, em); e.el.style.strokeWidth = "3.5"; e.el.style.opacity = String(o);
+        e.el.style.stroke = emphInk(INK[p.ink ?? "muted"]!, em, tone); e.el.style.strokeWidth = "3.5"; e.el.style.opacity = String(o);
         // numbers that would touch each other (near the origin, or crowded) drop out, nearest the origin first
         {
           const o0 = map([0, 0]), fs = AXIS_NUM_PX[p.size ?? "s"]!, gap = LABEL_GAP * 0.62;
@@ -2273,7 +2409,7 @@ class GeoStage {
         // a pinned label (a readout, a title) stays where it is on the card when the view zooms
         const m = p.pin ? this.px(t, this.view0).map : map;
         const anchor: P = line ? m(T([(line[0][0] + line[1][0]) / 2, (line[0][1] + line[1][1]) / 2])) : m(T(this.at(p.at, t)));
-        place(e.html!, anchor, p.dir ?? "n", p.far ?? 1, o, em);
+        place(e.html!, anchor, p.dir ?? "n", p.far ?? 1, o, grow, em);
         // a label that flies is on its way somewhere: it may cross other labels without shoving them
         if (p.flies) {
           const flying = !line && this.inFlight(p.at, t) ? "1" : "0";
@@ -2287,7 +2423,7 @@ class GeoStage {
         const q0: P = [a[0] + dirv[0] * gap, a[1] + dirv[1] * gap], q1: P = [b[0] + dirv[0] * gap, b[1] + dirv[1] * gap];
         const tick = 13;
         e.el.setAttribute("d", `M${q0[0] - dirv[0] * tick} ${q0[1] - dirv[1] * tick}L${q0[0]} ${q0[1]}L${q1[0]} ${q1[1]}L${q1[0] - dirv[0] * tick} ${q1[1] - dirv[1] * tick}`);
-        e.el.style.stroke = emphInk(INK[p.ink ?? "ink"]!, em); e.el.style.strokeWidth = "4"; e.el.style.opacity = String(o);
+        e.el.style.stroke = emphInk(INK[p.ink ?? "ink"]!, em, tone); e.el.style.strokeWidth = "4"; e.el.style.opacity = String(o);
         place(e.html!, [(q0[0] + q1[0]) / 2, (q0[1] + q1[1]) / 2], p.side, 0.7, o, em);
       }
       void unit;
@@ -2299,6 +2435,13 @@ class GeoStage {
           el.style.strokeWidth = String(parseFloat(el.style.strokeWidth) * (1 + 0.75 * em));
           el.dataset.hot = "1";
           el.dataset.em0 = em.toFixed(3);
+        }
+      } else if (em > grow && !("dot" in p || "grid" in p || "label" in p)) {
+        // held: the outline keeps the light's weight; only what is left of an ordinary light still swells
+        for (const el of [e.el, ...(e.extra ?? [])]) {
+          if (el.style.strokeWidth) el.style.strokeWidth = String(parseFloat(el.style.strokeWidth) * (1 + 0.75 * em) / (1 + 0.75 * grow));
+          if (grow > 0.02) { if (!this.emphList.some((x) => x.el === el)) this.markEm(el, grow); }
+          else if (em > 0.02) { el.dataset.hot = "1"; el.dataset.em0 = em.toFixed(3); }
         }
       } else {
         if (em > 0.02 && !this.emphList.some((x) => x.el === e.el)) this.markEm(e.el, em);
@@ -2538,13 +2681,13 @@ class GeoStage {
       const head = r === 0 || c === 0;
       const tint = head ? "var(--color-figure-head-tint, color-mix(in srgb, var(--color-muted-text) 9%, transparent))" : "transparent";
       bg.style.fill = tint;
-      bg.style.stroke = st.em > 0.02 ? emphInk("var(--color-figure-gold)", st.em) : "none";
+      bg.style.stroke = st.em > 0.02 ? st.tone(INK[p.ink ?? "ink"]!) : "none";
       bg.style.strokeWidth = st.em > 0.02 ? String(3 + 4 * st.em) : "0";
       bg.style.opacity = String(o);
-      if (st.em > 0.02) this.markEm(bg, st.em);
+      if (st.grow > 0.02) this.markEm(bg, st.grow);
       const [pw, ph] = this.pxSize(box, map, s);
       if (o > 0.5) fitCellLabel(el, pw, ph);
-      place(el, map([box.x + box.w / 2, box.y + box.h / 2]), "c", 0, o, st.em);
+      place(el, map([box.x + box.w / 2, box.y + box.h / 2]), "c", 0, o, st.grow, st.em);
       if (o > 0.5 && !fits(labelInk(el).w, labelInk(el).h, pw, ph, labelMargin(el), labelMargin(el)))
         this.tableIssues.add(`table ${p.id}: "${(el.textContent ?? "").trim()}" does not fit cell (${r}, ${c}): ${Math.round(el.offsetWidth)} by ${Math.round(el.offsetHeight)} px in a cell ${Math.round(pw)} by ${Math.round(ph)} px. Widen the cell or shorten the text.`);
     }
@@ -2611,7 +2754,7 @@ class GeoStage {
       const b = p.slice === "rows" ? map([pb.x + pb.w, pb.y + pb.h]) : map([pb.x + pb.w, pb.y + pb.h]);
       set(sl.edge, partO * (spec.groups[idx]!.k > 0 ? 1 : 0));
       sl.edge.setAttribute("d", `M${a[0].toFixed(2)} ${a[1].toFixed(2)}L${b[0].toFixed(2)} ${b[1].toFixed(2)}`);
-      sl.edge.style.stroke = emphInk(INK[p.fill === "warm-fill" ? "warm" : p.fill === "gold-fill" ? "gold" : p.fill === "blue-fill" ? "blue" : p.fill === "violet-fill" ? "violet" : "accent"]!, pt.em);
+      sl.edge.style.stroke = emphInk(INK[p.fill === "warm-fill" ? "warm" : p.fill === "gold-fill" ? "gold" : p.fill === "blue-fill" ? "blue" : p.fill === "violet-fill" ? "violet" : "accent"]!, pt.em, pt.tone);
       sl.edge.style.strokeWidth = "5";
       if (pt.em > 0.02) this.markEm(sl.edge, pt.em);
       const ringO = bandOpacity(givens, t, `slab.${i}`, ease) * sb.o;
@@ -2636,14 +2779,14 @@ class GeoStage {
         place(sl.restEl, map([rb.x + rb.w / 2, rb.y + rb.h / 2]), "c", 0, o, 0);
       }
     });
-    const gd = p.guide ? this.chainState([p.id, `${p.id}.guide`], start, t) : { o: 0, em: 0 };
+    const gd = p.guide ? this.chainState([p.id, `${p.id}.guide`], start, t) : { o: 0, em: 0, tone: GOLD };
     v.guide.style.display = gd.o < 0.002 ? "none" : "";
     if (gd.o >= 0.002) {
       const [a, b] = guideLine(spec).map((q) => map(q));
       v.guide.setAttribute("d", `M${a![0].toFixed(2)} ${a![1].toFixed(2)}L${b![0].toFixed(2)} ${b![1].toFixed(2)}`);
       v.guide.style.opacity = String(gd.o);
       v.guide.style.strokeWidth = "5";
-      v.guide.style.stroke = emphInk("var(--color-figure-warm)", gd.em);
+      v.guide.style.stroke = emphInk("var(--color-figure-warm)", gd.em, gd.tone);
       any = Math.max(any, gd.o);
     }
     g.style.display = any < 0.002 ? "none" : "";
@@ -2687,7 +2830,7 @@ class GeoStage {
       // Every piece of a lit pile lights the same way, so none pushes into the piece beside it.
       const lit = own.em > 0.02 ? clamp(own.em) : 0;
       el.body.style.fill = lit ? `color-mix(in srgb, ${base} ${Math.round(100 - LIT_FILL * lit)}%, var(--color-figure-ink))` : base;
-      el.body.style.stroke = lit ? emphInk("var(--color-figure-ink)", own.em) : "var(--color-figure-ink)";
+      el.body.style.stroke = lit ? emphInk("var(--color-figure-ink)", own.em, own.tone) : "var(--color-figure-ink)";
       el.body.style.strokeWidth = String(bodyW);
       el.body.style.opacity = String(o);
       if (lit) {
@@ -2695,6 +2838,7 @@ class GeoStage {
         const rw = Math.min(Math.max(3.5, 0.2 * s), 7, 0.2 * Math.min(w, h)) * lit;
         el.ring.style.display = "";
         el.ring.setAttribute("d", roundRect(tl[0] + rw / 2, tl[1] + rw / 2, w - rw, h - rw, Math.max(0, 0.07 * s - rw / 2)));
+        el.ring.style.stroke = own.tone("var(--color-figure-ink)");
         el.ring.style.strokeWidth = rw.toFixed(2);
         el.ring.style.opacity = String(o);
         el.body.dataset.lit = lit.toFixed(3);
@@ -2721,6 +2865,7 @@ class GeoStage {
         ov.style.display = "";
         ov.setAttribute("d", roundRect(q[0], q[1], sb.w * s, sb.h * s, 0.08 * s));
         ov.style.fill = "none";
+        ov.style.stroke = st.tone("var(--color-figure-ink)");
         ov.style.strokeWidth = String(3 + 3 * st.em);
         ov.style.opacity = String(o);
         this.markEm(ov, st.em);
@@ -2739,8 +2884,8 @@ class GeoStage {
     rowO *= frameO;
     for (const c of layout.columns) {
       const head = v.heads.get(c.place)!;
-      const em = this.chainState([`${p.id}.place.${c.place}`], false, t).em;
-      head.style.color = em > 0.02 ? emphInk("var(--color-muted-text)", em) : "";
+      const { em, tone } = this.chainState([`${p.id}.place.${c.place}`], false, t);
+      head.style.color = em > 0.02 ? emphInk("var(--color-muted-text)", em, tone) : "";
       head.style.display = frameO < 0.002 ? "none" : "";
       place(head, map([c.cx, m.headY]), "c", 0, frameO, em);
       const dcell = v.digits.get(c.place);
@@ -2749,11 +2894,12 @@ class GeoStage {
         const own = this.chainState([`${p.id}.digit.${c.place}`], false, t);
         // digits that wait come in one at a time on their own `show`, or all at once on the numeral's
         const o = p.digits === "later" ? this.chainState([`${p.id}.digit.${c.place}`, `${p.id}.digits`], false, t).o * frameO : ph ? own.o * frameO : rowO;
-        const em = Math.max(own.em, this.chainState([`${p.id}.digits`], false, t).em);
+        const all = this.chainState([`${p.id}.digits`], false, t);
+        const { em, tone } = all.em > own.em ? all : own;
         dcell.style.display = o < 0.002 ? "none" : "";
         // the label is placed as at rest; a light changes only the glyph inside it
         place(dcell, map([c.cx, m.digitY]), "c", 0, o, 0);
-        lightDigit(dcell, em, ph ? "var(--color-figure-accent)" : "var(--color-figure-ink)");
+        lightDigit(dcell, em, ph ? "var(--color-figure-accent)" : "var(--color-figure-ink)", tone);
       }
       const count = v.counts.get(c.place);
       if (count) {
@@ -2771,12 +2917,12 @@ class GeoStage {
       }
     }
     if (layout.pointX !== undefined && p.point !== false) {
-      const em = this.chainState([`${p.id}.point`], false, t).em;
+      const { em, tone } = this.chainState([`${p.id}.point`], false, t);
       const q = map([layout.pointX, m.digitY]);
       v.point.style.display = "";
       v.point.setAttribute("cx", String(q[0])); v.point.setAttribute("cy", String(q[1] + 24));
       v.point.setAttribute("r", "9");
-      v.point.style.fill = em > 0 ? "var(--color-figure-gold)" : "var(--color-figure-ink)";
+      v.point.style.fill = em > 0 ? tone("var(--color-figure-ink)") : "var(--color-figure-ink)";
       v.point.style.opacity = String(frameO);
       const a = map([layout.pointX, layout.top + 0.6]), b = map([layout.pointX, m.digitY + (m.headY - m.digitY) * 0.45]);
       v.pointLine.style.display = "";
@@ -2802,11 +2948,18 @@ const DIRS: Record<string, P> = {
 const LABEL_GAP = 58;
 /** Axis numbers, in stage pixels, by the axes part's `size` (film.css draws the same sizes). */
 const AXIS_NUM_PX: Record<string, number> = { s: 34, m: 46, l: 56 };
-/** A highlight deepens the ink toward gold. The wash behind an element is not a highlight. */
-function emphInk(ink: string, em: number): string {
+/** What a light turns a part's own colour into. Gold unless the highlight names an `ink`. */
+type Tone = (own: string) => string;
+const GOLD: Tone = () => "var(--color-figure-gold)";
+const TONES = new Map<string, Tone>([["own", (own) => own], ...Object.entries(INK).map(([k, css]): [string, Tone] => [k, () => css])]);
+const toneOf = (ink?: string): Tone => (ink === undefined || ink === "gold" ? GOLD : TONES.get(ink)!);
+const mixTones = (from: Tone, to: Tone, u: number): Tone =>
+  u >= 0.999 ? to : (own) => `color-mix(in srgb, ${from(own)} ${Math.round((1 - u) * 100)}%, ${to(own)})`;
+/** A highlight deepens the ink toward gold, or the highlight's own tone. The wash behind an element is not a highlight. */
+function emphInk(ink: string, em: number, tone: Tone = GOLD): string {
   if (em <= 0.001 || ink === "none") return ink;
   const keep = Math.round((1 - Math.min(1, em)) * 100);
-  return `color-mix(in srgb, ${ink} ${keep}%, var(--color-figure-gold))`;
+  return `color-mix(in srgb, ${ink} ${keep}%, ${tone(ink)})`;
 }
 /**
  * A lit digit of a place-value chart turns gold, thickens, and grows a little
@@ -2814,7 +2967,7 @@ function emphInk(ink: string, em: number): string {
  * box does not change, so its foot, the digits beside it and the row all stay
  * where they are; the stroke thickens the glyph without widening it.
  */
-function lightDigit(el: HTMLElement, em: number, ink: string) {
+function lightDigit(el: HTMLElement, em: number, ink: string, tone: Tone = GOLD) {
   const glyph = el.querySelector<HTMLElement>(".base");
   if (em <= 0.02) {
     el.style.color = "";
@@ -2824,7 +2977,7 @@ function lightDigit(el: HTMLElement, em: number, ink: string) {
     return;
   }
   const lit = clamp(em);
-  el.style.color = emphInk(ink, lit);
+  el.style.color = emphInk(ink, lit, tone);
   el.style.setProperty("-webkit-text-stroke", `${(0.028 * lit).toFixed(4)}em currentColor`);
   el.dataset.lit = lit.toFixed(3);
   if (!glyph) return;
@@ -2836,10 +2989,11 @@ function lightDigit(el: HTMLElement, em: number, ink: string) {
   glyph.style.transformOrigin = `50% ${el.dataset.base ?? "100"}%`;
   glyph.style.transform = `scale(${(1 + EMPH_GROW * lit).toFixed(4)})`;
 }
-function place(el: HTMLElement, at: P, dir: string, far: number, o: number, em: number) {
+/** `em` scales the label; `bold` (the same light, unless it is held) sets its weight. */
+function place(el: HTMLElement, at: P, dir: string, far: number, o: number, em: number, bold = em) {
   const d = DIRS[dir]!; const gap = LABEL_GAP * far;
   // Weight can change the box. Measure after it, then anchor the centre.
-  el.style.fontWeight = em > 0.4 ? "700" : "";
+  el.style.fontWeight = bold > 0.4 ? "700" : "";
   const w = el.offsetWidth, h = el.offsetHeight;
   const hw = (w / 2) * (d[0] === 0 ? 0 : Math.sign(d[0])), hh = (h / 2) * (d[1] === 0 ? 0 : Math.sign(d[1]));
   const k = Math.abs(d[0]) > 0 && Math.abs(d[1]) > 0 ? 0.6 : 1;
@@ -4091,7 +4245,7 @@ export type FigureMount = { seek?: (t: number) => void; issues?: string[]; notes
 /** How long a shot takes to fade in when it dissolves over the one before, and to fade out when the next begins (see `Film.seek`). */
 const DISSOLVE_IN = 0.6, FADE_OUT = 0.3;
 /** Figure actions that change how a part looks, not only whether it shows. Moves and glides change points, compared by place. */
-const RESHAPES = new Set(["turn", "flip", "slide", "cut", "split", "join", "zoom", "given", "partition", "shade"]);
+const RESHAPES = new Set(["turn", "flip", "slide", "cut", "split", "join", "zoom", "given", "partition", "shade", "copy", "grow"]);
 const THING_ACTS = new Set(["arrive", "count", "send", "leave"]);
 /** The ids of the parts a shot's actions, up to time t, have changed beyond showing, hiding or lighting them. */
 function reshaped(g: GeoStage, list: Entry[], t: number) {
@@ -4104,7 +4258,8 @@ function reshaped(g: GeoStage, list: Entry[], t: number) {
     if (e.t0 >= t) continue;
     const a = e.a as { do: string; target?: string | string[] };
     const targets = a.target === undefined ? [] : Array.isArray(a.target) ? a.target : [a.target];
-    if (THING_ACTS.has(a.do)) { for (const p of g.geo.parts) if ("things" in p) out.add(p.id); }
+    if (targets.some((n) => g.tapes.has(n.split(".")[0]!)) && (THING_ACTS.has(a.do) || RESHAPES.has(a.do))) targets.forEach(add);
+    else if (THING_ACTS.has(a.do)) { for (const p of g.geo.parts) if ("things" in p) out.add(p.id); }
     else if (RESHAPES.has(a.do)) targets.forEach(add);
     // a table's cell or a mosaic's slab shown or hidden: the part as a whole stays, its inside changes
     else if (a.do === "show" || a.do === "hide" || a.do === "draw") targets.filter((x) => x.includes(".")).forEach(add);
@@ -4482,7 +4637,7 @@ export class Film {
       let l = Infinity, top = Infinity, r = -Infinity, b = -Infinity;
       for (const e of geo.parts) {
         if (geo.opacity(e.p, t).o < 0.05) continue;
-        for (const el of [e.el, e.html, ...(e.extra ?? []), ...(e.blocks || e.table || e.mosaic || e.bar ? (e.extraHtml ?? []) : [])]) {
+        for (const el of [e.el, e.html, ...(e.extra ?? []), ...(e.blocks || e.table || e.mosaic || e.bar || e.tape ? (e.extraHtml ?? []) : [])]) {
           if (!el || (el as HTMLElement).style.display === "none" || Number((el as HTMLElement).style.opacity || 1) < 0.05) continue;
           const q = el.getBoundingClientRect();
           if (!q.width && !q.height) continue;
@@ -4547,7 +4702,8 @@ export class Film {
       if (s.geo?.thingsModel) out.push(...s.geo.thingsModel.ranges());
     }
     out.push([this.duration - 0.05, this.duration + 0.1]);
-    return out;
+    // a light held for its shot has no release of its own
+    return out.filter(([a]) => Number.isFinite(a));
   }
   /** How present shot i is at t. */
   private shotOpacity(i: number, t: number) {
