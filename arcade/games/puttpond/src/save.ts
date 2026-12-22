@@ -12,13 +12,20 @@ export type Left = {
   readonly x: number
   readonly y: number
   readonly strokes: number
+  /** Carried by the snail; rides on a frog. */
+  readonly nudged: boolean
+  readonly hops: number
+  /** Lanterns lit and small cups filled, a bit each. */
+  readonly did: number
+  /** Where the child's log lies, from 1; 0: nowhere. */
+  readonly log: number
   /** Blooms won at the holes of this round before it. */
   readonly blooms: readonly number[]
 }
 export const left = kept<Left>({
-  max: 4,
-  // One for each garden, and one for the day.
-  same: (a, b) => (a.n < 0) === (b.n < 0) && Math.floor(a.n / 9) === Math.floor(b.n / 9),
+  max: 24,
+  // One for each hole, and one for the day.
+  same: (a, b) => a.n === b.n,
   read: (v) => {
     const o = readObject(v)
     if (!o) return null
@@ -26,7 +33,7 @@ export const left = kept<Left>({
     const n = o["n"] === -1 ? -1 : readInt(o["n"])
     if (n < 0 && day === "") return null
     const blooms = Array.isArray(o["blooms"]) ? o["blooms"].slice(0, ROUND - 1).map((c) => readInt(c, 3)) : []
-    return { n, day, x: readInt(o["x"], W * 10), y: readInt(o["y"], L * 10), strokes: readInt(o["strokes"], 999), blooms }
+    return { n, day, x: readInt(o["x"], W * 10), y: readInt(o["y"], L * 10), strokes: readInt(o["strokes"], 999), nudged: o["nudged"] === true, hops: readInt(o["hops"], 99), did: readInt(o["did"], 63), log: readInt(o["log"], 3), blooms }
   },
 })
 

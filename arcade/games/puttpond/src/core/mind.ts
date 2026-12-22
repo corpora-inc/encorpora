@@ -3,7 +3,8 @@
 // that is good. The snail's search is also the proof that a hole can be done.
 
 import { Rng } from "../../../../parts/rng/index.ts"
-import { type Hole, play, powerFor, R, type Roll, type Seg, type Shot, size, type Spot } from "./sim.ts"
+import { fromLine } from "./maker.ts"
+import { allDone, type Hole, play, powerFor, R, Roll, type Seg, type Shot, size, type Spot } from "./sim.ts"
 
 export type Stroke = Shot & { readonly tick: number }
 
@@ -15,45 +16,54 @@ function apart(a: Seg, b: Seg): number {
   const d3 = cross(b[2] - b[0], b[3] - b[1], a[0] - b[0], a[1] - b[1])
   const d4 = cross(b[2] - b[0], b[3] - b[1], a[2] - b[0], a[3] - b[1])
   if (d1 * d2 < 0 && d3 * d4 < 0) return 0
-  return Math.min(off(a, b[0], b[1]), off(a, b[2], b[3]), off(b, a[0], a[1]), off(b, a[2], a[3]))
-}
-function off(w: Seg, x: number, y: number): number {
-  const ex = w[2] - w[0]
-  const ey = w[3] - w[1]
-  const t = Math.max(0, Math.min(1, ((x - w[0]) * ex + (y - w[1]) * ey) / (ex * ex + ey * ey || 1)))
-  return size(x - w[0] - ex * t, y - w[1] - ey * t)
+  return Math.min(fromLine(a, b[0], b[1]), fromLine(a, b[2], b[3]), fromLine(b, a[0], a[1]), fromLine(b, a[2], a[3]))
 }
 /** Whether an acorn can roll straight from one to the other: no bank and no stone between. */
 export function clear(hole: Hole, a: Spot, b: Spot): boolean {
   const line: Seg = [a[0], a[1], b[0], b[1]]
-  return hole.walls.every((w) => apart(line, w) > R - 0.6) && hole.posts.every((p) => off(line, p.x, p.y) > p.r + R - 0.6)
+  return hole.walls.every((w) => apart(line, w) > R - 0.6) && hole.posts.every((p) => fromLine(line, p.x, p.y) > p.r + R - 0.6)
 }
 
-/** What a person would aim at from here: the cup if it can be seen, else as far along the way as can be. */
-export function target(hole: Hole, from: Spot): { readonly at: Spot; readonly cup: boolean } {
-  for (let i = hole.way.length - 1; i >= 0; i--) {
-    const at = hole.way[i] as Spot
-    if (size(at[0] - from[0], at[1] - from[1]) > 6 && clear(hole, from, at)) return { at, cup: i === hole.way.length - 1 }
-  }
-  // Nothing in plain sight: round the stone, along the way.
+/** What is to do next, and where on the way it is: the first stop not done, or the cup. */
+function goals(hole: Hole, did: number): { readonly at: Spot; readonly i: number; readonly cup: boolean }[] {
+  return [...hole.stops.flatMap((s, k) => (did & (1 << k) ? [] : [{ at: [s.x, s.y] as Spot, i: s.i, cup: s.kind === "cup" }])), { at: hole.cup, i: hole.way.length - 1, cup: true }]
+}
+/** What a person would aim at from here: the next thing to do if it can be seen, else as far along the way to it as can be. */
+export function target(hole: Hole, from: Spot, did = 0): { readonly at: Spot; readonly cup: boolean; readonly lamp: boolean } {
+  const next = goals(hole, did)[0] as ReturnType<typeof goals>[number]
+  if (clear(hole, from, next.at)) return { at: next.at, cup: next.cup, lamp: !next.cup }
+  let best: Spot | null = null
+  let least = Number.POSITIVE_INFINITY
   let near = 0
   hole.way.forEach((w, i) => {
-    const best = hole.way[near] as Spot
-    if (size(w[0] - from[0], w[1] - from[1]) < size(best[0] - from[0], best[1] - from[1])) near = i
+    const at = hole.way[near] as Spot
+    if (size(w[0] - from[0], w[1] - from[1]) < size(at[0] - from[0], at[1] - from[1])) near = i
+    if (Math.abs(i - next.i) >= least || size(w[0] - from[0], w[1] - from[1]) <= 6 || !clear(hole, from, w)) return
+    least = Math.abs(i - next.i)
+    best = w
   })
-  return { at: hole.way[Math.min(hole.way.length - 1, near + 1)] as Spot, cup: false }
+  // Nothing in plain sight: round the stone, along the way.
+  const on = Math.max(0, Math.min(hole.way.length - 1, near + (Math.sign(next.i - near) || 1)))
+  return { at: best ?? (hole.way[on] as Spot), cup: false, lamp: false }
 }
-/** How far it still is, along the way. */
-export function remaining(hole: Hole, from: Spot): number {
-  let best = Number.POSITIVE_INFINITY
-  let rest = 0
-  for (let i = hole.way.length - 1; i >= 0; i--) {
-    const at = hole.way[i] as Spot
-    const next = hole.way[i + 1]
-    if (next) rest += size(next[0] - at[0], next[1] - at[1])
-    if (clear(hole, from, at)) best = Math.min(best, rest + size(at[0] - from[0], at[1] - from[1]))
+/** How far it still is, along the way, by everything that is to do. */
+export function remaining(hole: Hole, from: Spot, did = 0): number {
+  const along: number[] = [0]
+  for (let i = 1; i < hole.way.length; i++) {
+    const [a, b] = [hole.way[i - 1] as Spot, hole.way[i] as Spot]
+    along.push((along[i - 1] as number) + size(b[0] - a[0], b[1] - a[1]))
   }
-  return Number.isFinite(best) ? best : 400
+  const list = goals(hole, did)
+  const first = list[0] as (typeof list)[number]
+  const gap = (i: number, j: number) => Math.abs((along[i] as number) - (along[j] as number))
+  let rest = 0
+  for (let k = 1; k < list.length; k++) rest += gap((list[k - 1] as (typeof list)[number]).i, (list[k] as (typeof list)[number]).i) + 20
+  let best = clear(hole, from, first.at) ? size(first.at[0] - from[0], first.at[1] - from[1]) : 400
+  hole.way.forEach((w, i) => {
+    const far = size(w[0] - from[0], w[1] - from[1]) + gap(i, first.i)
+    if (far < best && clear(hole, from, w)) best = far
+  })
+  return best + rest
 }
 
 /** How far a child's hand is from what they mean: the aim in radians, the strength as a share. */
@@ -65,34 +75,51 @@ export const CHILDREN = {
 } as const satisfies Record<string, Child>
 /** Looks at nothing and pulls right back. */
 export const FLINGER = "flinger"
+/** Presses Space and Space again: the keys' own first aim, always. */
+export const PRESSER = "presser"
+/** The same, but takes the snail's line whenever it is to be had. */
+export const ASKER = "asker"
+export type Player = Child | typeof FLINGER | typeof PRESSER | typeof ASKER
+/** Where the keys begin: up the garden, or as it was hit last, and softly. It is for the child to aim. */
+export const keysFrom = (last: Shot | null): Shot => ({ angle: last?.angle ?? -Math.PI / 2, power: 0.12 })
 
 /** `stuck`: strokes running that got nowhere. Even a small child then tries another way. */
-export function childShot(hole: Hole, from: Spot, child: Child | typeof FLINGER, rng: Rng, stuck = 0): Shot {
+export function childShot(hole: Hole, from: Spot, child: Player, rng: Rng, stuck = 0, did = 0): Shot {
+  if (child === PRESSER || child === ASKER) return keysFrom(null)
   if (child === FLINGER) return { angle: rng.next() * Math.PI * 2, power: 1 }
-  const { at, cup } = rng.chance(child.hasty) ? { at: hole.cup, cup: true } : target(hole, from)
-  const d = size(at[0] - from[0], at[1] - from[1]) + (cup ? 7 : 0)
+  const { at, cup, lamp } = rng.chance(child.hasty) ? { at: hole.cup, cup: true, lamp: false } : target(hole, from, did)
+  const d = size(at[0] - from[0], at[1] - from[1]) + (cup ? 7 : lamp ? 12 : 0)
   return { angle: Math.atan2(at[1] - from[1], at[0] - from[0]) + rng.normal() * (child.aim + stuck * 0.35), power: powerFor(d * (1 + rng.normal() * child.strength)) }
 }
 
+const handled = (shot: Shot, child: Child, rng: Rng): Shot => ({ angle: shot.angle + rng.normal() * child.aim * 0.5, power: Math.max(0, Math.min(1, shot.power * (1 + rng.normal() * child.strength))) })
+
 /** After this many strokes the snail offers to carry it. */
 export const NUDGE_AFTER = 6
+/** Two more for each small cup: it is that much longer. */
+export const nudgeAfter = (hole: Hole): number => NUDGE_AFTER + 2 * hole.stops.length
 /** Played to the cup. `most`: gives up there. With `nudge`, the snail's offer is taken when it comes. */
-export function playHole(hole: Hole, child: Child | typeof FLINGER, seed: number, o: { readonly ease?: number; readonly most?: number; readonly nudge?: boolean } = {}): { readonly strokes: readonly Stroke[]; readonly holed: boolean; readonly nudged: boolean } {
+export function playHole(hole: Hole, child: Player, seed: number, o: { readonly ease?: number; readonly most?: number; readonly nudge?: boolean; /** Takes the snail's line whenever it is to be had, with a hand of their own. */ readonly asks?: boolean } = {}): { readonly strokes: readonly Stroke[]; readonly holed: boolean; readonly nudged: boolean } {
   const rng = new Rng(seed)
   const strokes: Stroke[] = []
   let at = hole.tee
   let tick = rng.int(400)
   let nudged = false
   let stuck = 0
+  let did = 0
   while (strokes.length < (o.most ?? 30)) {
-    if (o.nudge && strokes.length === NUDGE_AFTER) {
+    if (o.nudge && strokes.length >= nudgeAfter(hole) && (strokes.length - nudgeAfter(hole)) % 2 === 0) {
+      // The snail goes on offering.
+      did = allDone(hole)
       at = beside(hole)
       nudged = true
     }
-    const shot = { ...childShot(hole, at, child, rng, stuck), tick }
+    const line = child !== ASKER && o.asks && strokes.length >= LINE_AFTER && typeof child !== "string" ? handled(wayOn(hole, at, did), child, rng) : child === ASKER && strokes.length >= LINE_AFTER ? { ...wayOn(hole, at, did), power: 0.12 } : null
+    const shot = { ...(line ?? childShot(hole, at, child, rng, stuck, did)), tick }
     strokes.push(shot)
-    const roll = play(hole, at, shot, tick, o.ease ?? 0)
+    const roll = play(hole, at, shot, tick, o.ease ?? 0, did)
     if (roll.holed) return { strokes, holed: true, nudged }
+    did = roll.did
     stuck = size(roll.x - at[0], roll.y - at[1]) < 9 ? Math.min(3, stuck + 1) : 0
     at = [roll.x, roll.y]
     tick = roll.tick + 60 + rng.int(300)
@@ -100,65 +127,82 @@ export function playHole(hole: Hole, child: Child | typeof FLINGER, seed: number
   return { strokes, holed: false, nudged }
 }
 
-/** Where the snail sets it down: a short clear roll from the cup. */
+/** Where the snail sets it down: a short clear roll from the cup, and of those the one that forgives a crooked aim best. */
 export function beside(hole: Hole): Spot {
-  for (const far of [15, 12, 10]) {
+  let best: Spot = [hole.cup[0] + 9, hole.cup[1]]
+  let most = 0
+  for (const far of [13, 11, 9.5]) {
     for (let k = 0; k < 16; k++) {
       // From the side the way comes in at, round.
       const [px, py] = hole.way.at(-2) ?? hole.tee
       const a = Math.atan2(py - hole.cup[1], px - hole.cup[0]) + ((k % 2 === 0 ? 1 : -1) * Math.ceil(k / 2) * Math.PI) / 8
       const at: Spot = [hole.cup[0] + Math.cos(a) * far, hole.cup[1] + Math.sin(a) * far]
       const inside = hole.cells.some(([x, y, w, h]) => at[0] > x + R && at[0] < x + w - R && at[1] > y + R && at[1] < y + h - R)
-      if (inside && clear(hole, at, hole.cup) && play(hole, at, straight(hole, at), 0).holed) return at
+      if (!inside || !clear(hole, at, hole.cup)) continue
+      const { angle, power } = straight(hole, at)
+      const goes = (turn: number, hard: number) => play(hole, at, { angle: angle + turn, power: Math.max(0, power + hard) }, 0, 0, allDone(hole)).holed
+      if (!goes(0, 0)) continue
+      let n = 1
+      for (const turn of [-0.3, 0.3]) for (const hard of [-0.03, 0, 0.12]) n += Number(goes(turn, hard))
+      if (n <= most) continue
+      most = n
+      best = at
+      if (n === 7) return best
     }
   }
-  return [hole.cup[0] + 9, hole.cup[1]]
+  return best
 }
 export const straight = (hole: Hole, at: Spot): Shot => ({ angle: Math.atan2(hole.cup[1] - at[1], hole.cup[0] - at[0]), power: powerFor(size(hole.cup[0] - at[0], hole.cup[1] - at[1]) + 7) })
 
 /** Every way of hitting it, `turns` round by `powers` strong, and where each leaves it. */
-function* tries(hole: Hole, from: Spot, tick: number, turns: number, powers: number, ease: number): Generator<{ readonly shot: Stroke; readonly roll: Roll }> {
+function* tries(hole: Hole, from: Spot, tick: number, turns: number, powers: number, ease: number, did: number): Generator<{ readonly shot: Stroke; readonly roll: Roll }> {
   for (let a = 0; a < turns; a++) for (let p = 1; p <= powers; p++) {
     const shot = { angle: (a / turns) * Math.PI * 2, power: p / powers, tick }
-    yield { shot, roll: play(hole, from, shot, tick, ease) }
+    yield { shot, roll: play(hole, from, shot, tick, ease, did) }
   }
 }
 
-/** What the snail would do from here: in, if it can be, else what leaves the least to go. */
-export function advise(hole: Hole, from: Spot, tick: number, ease = 0): Stroke {
-  let best: Stroke = { ...straight(hole, from), tick }
-  let least = Number.POSITIVE_INFINITY
-  const see = (shot: Stroke, roll: Roll) => {
-    // Of two that go in, the softer.
-    const left = roll.holed ? shot.power - 10 : remaining(hole, [roll.x, roll.y])
-    if (left >= least) return
-    least = left
-    best = shot
-  }
-  see(best, play(hole, from, best, tick, ease))
-  const { at } = target(hole, from)
-  const plain = { angle: Math.atan2(at[1] - from[1], at[0] - from[0]), power: powerFor(size(at[0] - from[0], at[1] - from[1])), tick }
-  see(plain, play(hole, from, plain, tick, ease))
-  for (const { shot, roll } of tries(hole, from, tick, 48, 6, ease)) see(shot, roll)
-  return best
+/** Whether a stroke this way, hit now, a little softer or a little harder, goes by without meeting a gate that is down. */
+export function opensNow(hole: Hole, from: Spot, shot: Shot, tick: number, did = 0): boolean {
+  if (hole.gates.length === 0) return true
+  return [0.88, 1, 1.12].every((k) => {
+    let met = false
+    const roll = new Roll(hole, from, { ...shot, power: Math.min(1, shot.power * k) }, tick, 0, did)
+    while (!roll.done && !met) roll.step((what) => {
+      if (what.kind === "gate") met = true
+    })
+    return !met
+  })
+}
+/** Strokes at a hole before the snail will say anything: it helps who has missed. */
+export const LINE_AFTER = 2
+/**
+ * The snail's line: along the lane to the next thing in sight, as anyone could
+ * see it. Nothing is searched, so it knows of no bank shot and no short cut,
+ * and costs a tap nothing.
+ */
+export function wayOn(hole: Hole, from: Spot, did = 0): Shot {
+  const { at, cup, lamp } = target(hole, from, did)
+  const [dx, dy] = [at[0] - from[0], at[1] - from[1]]
+  return { angle: Math.atan2(dy, dx), power: powerFor(size(dx, dy) + (cup ? 7 : lamp ? 12 : 0)) }
 }
 
 export type Proof = readonly Stroke[]
 /** The fewest strokes the search finds, played out. `wide`: how many places it goes on from after each stroke. */
 export function prove(hole: Hole, o: { readonly wide: number; readonly turns: number; readonly powers: number; readonly most: number }): Proof | null {
-  type Node = { readonly at: Spot; readonly tick: number; readonly by: Proof; readonly left: number }
-  let edge: Node[] = [{ at: hole.tee, tick: 0, by: [], left: 0 }]
+  type Node = { readonly at: Spot; readonly tick: number; readonly by: Proof; readonly left: number; readonly did: number }
+  let edge: Node[] = [{ at: hole.tee, tick: 0, by: [], left: 0, did: 0 }]
   for (let n = 1; n <= o.most; n++) {
     const next = new Map<string, Node>()
     for (const node of edge) {
       // A child can wait for the mill: so can the snail.
       for (const wait of hole.gates.length > 0 ? [0, 130, 260] : [0]) {
-        for (const { shot, roll } of tries(hole, node.at, node.tick + wait, o.turns, o.powers, 0)) {
+        for (const { shot, roll } of tries(hole, node.at, node.tick + wait, o.turns, o.powers, 0, node.did)) {
           const by = [...node.by, shot]
           if (roll.holed) return by
           const at: Spot = [roll.x, roll.y]
-          const k = `${Math.round(at[0] / 5)},${Math.round(at[1] / 5)}`
-          if (!next.has(k)) next.set(k, { at, tick: roll.tick, by, left: remaining(hole, at) })
+          const k = `${Math.round(at[0] / 5)},${Math.round(at[1] / 5)},${roll.did}`
+          if (!next.has(k)) next.set(k, { at, tick: roll.tick, by, left: remaining(hole, at, roll.did), did: roll.did })
         }
       }
     }
@@ -170,7 +214,7 @@ export function prove(hole: Hole, o: { readonly wide: number; readonly turns: nu
 export function proveQuickly(hole: Hole, times = 24): Proof | null {
   let best: Proof | null = null
   for (let i = 0; i < times; i++) {
-    const { strokes, holed } = playHole(hole, CHILDREN.careful, hole.seed + i, { most: NUDGE_AFTER })
+    const { strokes, holed } = playHole(hole, CHILDREN.careful, hole.seed + i, { most: nudgeAfter(hole) })
     if (holed && (!best || strokes.length < best.length)) best = strokes
   }
   return best
@@ -178,9 +222,11 @@ export function proveQuickly(hole: Hole, times = 24): Proof | null {
 /** Whether these strokes, one after another, end in the cup. */
 export function replays(hole: Hole, proof: Proof): boolean {
   let at = hole.tee
+  let did = 0
   for (const [i, s] of proof.entries()) {
-    const roll = play(hole, at, s, s.tick)
+    const roll = play(hole, at, s, s.tick, 0, did)
     if (roll.holed) return i === proof.length - 1
+    did = roll.did
     at = [roll.x, roll.y]
   }
   return false

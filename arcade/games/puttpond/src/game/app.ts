@@ -11,20 +11,21 @@ import { FixedStep, Governor, runLoop, Waits } from "../../../../parts/loop/inde
 import { dayKey, Rng } from "../../../../parts/rng/index.ts"
 import { take, wireHost } from "../../../../parts/seam/index.ts"
 import { cardActions, cardTitle, type Child, clockText, closeButton, collection, endRows, fill, fitWordmark, h, homeFoot, icon, level, lookCard, menuSheet, momentCard, pager, playButton, playRooms, points, type Rect, resultCard, Shell, syncOffer, tile, titleRooms, topbar, wordmark } from "../../../../parts/shell/index.ts"
-import { GARDENS, gardenName, gardenOf, holeAt, holeOf, NINE, type Played, ROUND } from "../core/gardens.ts"
-import { advise, beside, CHILDREN, childShot, NUDGE_AFTER, straight } from "../core/mind.ts"
+import { GARDENS, gardenName, gardenOf, holeAt, holeOf, NINE, type Played, ROUND, type WayId, WAYS } from "../core/gardens.ts"
+import { beside, CHILDREN, childShot, keysFrom, LINE_AFTER, nudgeAfter, opensNow, remaining, straight, wayOn } from "../core/mind.ts"
 import { PLANTS, plantsAfter } from "../core/plants.ts"
-import { foresee, FULL, gateShut, type Happening, HZ, R, Roll, type Shot, type Spot, size } from "../core/sim.ts"
+import { allDone, foresee, FULL, type Happening, type Hole, HZ, play, R, Roll, type Shot, type Spot, size, withLog } from "../core/sim.ts"
 import { gardensOpen, leftAt } from "../save.ts"
 import { WARDROBE } from "../wardrobe.ts"
-import { type AcornId, dot, drawAcorn, drawBanks, drawBloom, drawCap, drawCup, drawFlag, drawFrog, drawGate, drawGround, drawLanding, drawLily, drawMark, drawPlant, drawOffer, drawPost, drawShell, drawSmall, drawSnail, drawWater, INK, isNight, type Mark, type ShellId, themeOf } from "./art.ts"
-import { type BasketAnswer, Seam } from "./seam.ts"
+import { type AcornId, dot, drawAcorn, drawBanks, drawBloom, drawBud, drawCap, drawCup, drawFlag, drawFrog, drawGate, drawGround, drawLamp, drawLanding, drawLily, drawLog, drawMark, drawPlant, drawOffer, drawPost, drawShell, drawSmall, drawSmallCup, drawSnail, drawWater, INK, type Mark, type ShellId, themeOf } from "./art.ts"
+import { type BasketAnswer, type Blooms, Seam } from "./seam.ts"
 import { Sound } from "./sound.ts"
-import { courseAngle, fitHole, longPull, pulled, swing, toCourse, toScreen, upright, type View } from "./table.ts"
+import { fitHole, longPull, pulled, roomFor, swing, toCourse, toScreen, upright, type View } from "./table.ts"
 import { momentOf, Words } from "./words.ts"
 
 type Screen = "home" | "gardens" | "looks" | "plants" | "play" | "result" | "moment" | "end"
-type Playing = Played & { /** On the way; -1 is the day's. */ readonly n: number; readonly day: string; readonly garden: number; at: Spot; strokes: number; hops: number; nudged: boolean; before: readonly number[]; done: boolean }
+type Playing = Played & { /** On the way; -1 is the day's. */ readonly n: number; readonly day: string; readonly garden: number; readonly night: boolean; /** The hole with the child's log in it. */ live: Hole; laid: number; did: number; at: Spot; strokes: number; hops: number; nudged: boolean; before: readonly number[]; /** How it was hit last. */ last: Shot | null; /** What the stroke now rolling has won: it is in the save already. */ won: { readonly blooms: Blooms; readonly over: boolean } | null; readonly ease: number; done: boolean }
+/** `hold` and `keys` stand on the screen until they are hit or put down; a `pull` lasts as long as the finger. */
 type Aim = { shot: Shot; readonly by: "pull" | "hold" | "keys" }
 
 const POP = { font: "900 {px} ui-rounded, system-ui, sans-serif", fill: "#fff6dc", edge: INK, edgeWidth: 0.24 } as const
@@ -59,6 +60,8 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   /** Where a finger went down, in pixels, and how long it has been held still. */
   let press: { readonly x: number; readonly y: number; held: number | null; px: number; py: number } | null = null
   let hint: Shot | null = null
+  /** The hinted stroke would go by the gate, hit now. */
+  let opens = true
   /** The snail is taking it there. */
   let carry: { readonly from: Spot; readonly to: Spot; t: number } | null = null
   let tick = 0
@@ -66,6 +69,8 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   let turn = 0
   let notch = 0
   let arrived = 1
+  /** How far each leaf has turned. */
+  let leaves: number[] = []
   let view: View = { turned: false, s: 3, x: 0, y: 0 }
   let area: Rect = { x: 0, y: 0, w: 300, h: 400 }
   let frame = { w: 320, h: 568 }
@@ -97,14 +102,36 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
 
   function shoot(shot: Shot): void {
     if (!now || !ready()) return
-    roll = new Roll(now.hole, now.at, shot, tick, seam.save.ease)
-    now.strokes += 1
+    roll = new Roll(now.live, now.at, shot, tick, now.ease, now.did)
+    taken(now, shot)
     aim = hint = press = null
-    seam.see(1)
     squash.hit(0.25 + shot.power * 0.25)
     sound.putt(shot.power)
     burst("leaf", now.at, 3 + Math.round(shot.power * 6), 60 + shot.power * 160)
     refreshHud()
+  }
+  /** Where it will end is known as it is hit: the stroke is kept now, and then shown. */
+  function taken(it: Playing, shot: Shot): void {
+    const end = play(it.live, it.at, shot, tick, it.ease, it.did)
+    it.strokes += 1
+    it.last = shot
+    if (end.hopped) it.hops += 1
+    // The hand has taught it once a stroke has got nearer; one that went astray has not.
+    if (end.holed || remaining(it.hole, [end.x, end.y], end.did) < remaining(it.hole, it.at, it.did) - 10) seam.see(1)
+    if (!end.holed) {
+      keep([end.x, end.y], end.did)
+      return
+    }
+    seam.win(
+      () => seam.holed({ n: it.n, day: it.day, strokes: it.strokes, par: it.par, nudged: it.nudged, long: it.strokes > nudgeAfter(it.hole), hops: it.hops, before: it.before }),
+      (won) => {
+        it.won = won
+        // Going on from here is a new hole: kept too, so that the round is whole tomorrow.
+        if (won.over) return
+        const { tee } = holeAt(it.n + 1).hole
+        seam.leave({ n: it.n + 1, day: "", x: Math.round(tee[0] * 10), y: Math.round(tee[1] * 10), strokes: 0, nudged: false, hops: 0, did: 0, log: 0, blooms: [...it.before, won.blooms] })
+      },
+    )
   }
   function met(what: Happening): void {
     if (!now) return
@@ -128,11 +155,18 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       case "land":
         burst("drop", at, 8, 130)
         break
+      case "lamp":
+      case "small":
+        burst("petal", at, 16, 240)
+        break
       case "hop":
-        now.hops += 1
         now.hole.frogs.forEach((f, i) => {
           if (f.x === at[0] && f.y === at[1]) knocks.set(`frog${i}`, 1)
         })
+        break
+      case "over":
+        // Too fast for the cup, and it is seen to be: the flag shakes and a ring runs out.
+        knocks.set("cup", 1)
         break
       default:
         break
@@ -144,43 +178,42 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     const it = now
     roll = null
     it.at = [done.x, done.y]
+    it.did = done.did
     if (!done.holed) {
-      keep()
       refreshHud()
       if (pilot) waits.after(0.7, () => {
-        if (now && ready()) shoot(childShot(now.hole, now.at, CHILDREN.careless, pilot))
+        if (now && ready()) shoot(childShot(now.hole, now.at, CHILDREN.careless, pilot, 0, now.did))
       }, "pilot")
       return
     }
+    const { won } = it
+    if (!won) return
     it.done = true
-    seam.win(
-      () => seam.holed({ n: it.n, day: it.day, strokes: it.strokes, par: it.par, nudged: it.nudged, hops: it.hops, before: it.before }),
-      (won) => {
-        const all = [...it.before, won.blooms]
-        // Going on from here is a new hole: kept too, so that the round is whole tomorrow.
-        if (!won.over) seam.leave({ n: it.n + 1, day: "", x: Math.round(holeAt(it.n + 1).hole.tee[0] * 10), y: Math.round(holeAt(it.n + 1).hole.tee[1] * 10), strokes: 0, blooms: all })
-        const [x, y] = toScreen(view, it.hole.cup)
-        const moment = momentOf(it.strokes, it.par, it.nudged)
-        pops.add(words.hole(moment), x, y - 26, Math.min(40, frame.w * 0.1), POP, { big: true, life: 1.5 })
-        burst("petal", it.hole.cup, moment === "ace" ? 34 : 10 + won.blooms * 5, moment === "ace" ? 460 : 300)
-        refreshHud(won.blooms)
-        waits.after(1.5, () => (won.over ? showCard(all, it) : begin(it.n + 1, "", all)), "next")
-      },
-    )
+    const all = [...it.before, won.blooms]
+    const [x, y] = toScreen(view, it.hole.cup)
+    const moment = momentOf(it.strokes, it.par, it.nudged, it.strokes > nudgeAfter(it.hole))
+    pops.add(words.hole(moment), x, y - 26, Math.min(40, frame.w * 0.1), POP, { big: true, life: 1.5 })
+    burst("petal", it.hole.cup, moment === "ace" ? 34 : 10 + won.blooms * 5, moment === "ace" ? 460 : 300)
+    refreshHud(won.blooms)
+    waits.after(1.5, () => (won.over ? showCard(all, it) : begin(it.n + 1, "", all)), "next")
   }
-  const keep = () => {
-    if (now) seam.leave({ n: now.n, day: now.day, x: Math.round(now.at[0] * 10), y: Math.round(now.at[1] * 10), strokes: now.strokes, blooms: now.before })
+  const keep = (at: Spot = now?.at ?? [0, 0], did = now?.did ?? 0) => {
+    if (now) seam.leave({ n: now.n, day: now.day, x: Math.round(at[0] * 10), y: Math.round(at[1] * 10), strokes: now.strokes, nudged: now.nudged, hops: now.hops, did, log: now.laid + 1, blooms: now.before })
   }
   /** The snail's button: a line to try; and after enough strokes, a ride. */
   function askSnail(): void {
     if (!now || !ready()) return
-    if (now.strokes < NUDGE_AFTER) {
-      hint = advise(now.hole, now.at, tick, seam.save.ease)
+    if (now.strokes < LINE_AFTER) return
+    if (now.strokes < nudgeAfter(now.hole)) {
+      hint = wayOn(now.live, now.at, now.did)
+      opens = opensNow(now.live, now.at, hint, tick, now.did)
       sound.met({ kind: "lily", x: 0, y: 0, hard: 0.4 }, 0)
       return
     }
     carry = { from: now.at, to: beside(now.hole), t: 0 }
     now.nudged = true
+    // It sees to the lanterns and the small cups on its way.
+    now.did = allDone(now.hole)
     aim = hint = null
     sound.met({ kind: "hop", x: 0, y: 0, hard: 0.4 }, 0)
   }
@@ -210,7 +243,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   }
 
   function drawPlay(it: Playing): void {
-    const theme = themeOf(it.garden)
+    const theme = themeOf(it.garden, it.night)
     g.fillStyle = theme.deep
     g.fillRect(0, 0, frame.w, frame.h)
     // A new hole comes in from the way ahead.
@@ -226,11 +259,9 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     drawWater(g, hole, flow)
     drawLanding(g, hole)
     const ball = place()
-    for (const l of hole.lilies) {
-      // It waits for an acorn that lies on it.
-      const on = roll === null && size(ball[0] - l.x, ball[1] - l.y) < l.r
-      drawLily(g, l.x, l.y, l.r, on ? 0 : (tick / HZ) * l.spin, l.spin)
-    }
+    hole.lilies.forEach((l, i) => {
+      drawLily(g, l.x, l.y, l.r, leaves[i] ?? 0, l.spin)
+    })
     const s = seat(it)
     if (s) {
       g.save()
@@ -239,7 +270,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       g.translate(0, 8)
       const [a, b] = [toScreen(view, s), toScreen(view, ball)]
       drawSnail(g, shellId(), hole.cells[0] && hole.cells[0][2] > 40 ? 0.8 : 0.56, mood(a, b, it.done ? Math.abs(Math.sin(time * 9)) : 0))
-      if (it.strokes >= NUDGE_AFTER && ready()) {
+      if (it.strokes >= nudgeAfter(it.hole) && ready()) {
         const beat = calm() ? 1 : 1 + Math.sin(time * 5) * 0.08
         g.translate(-3, -7)
         g.scale(beat, beat)
@@ -247,9 +278,42 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       }
       g.restore()
     }
-    drawCup(g, hole.cup, seam.save.ease)
+    const did = roll?.did ?? it.did
+    const shut = did !== allDone(hole)
+    if (shut) drawBud(g, hole.cup, hole.stops.filter((_, i) => did & (1 << i)).length / hole.stops.length)
+    else drawCup(g, hole.cup, it.ease)
+    if (it.strokes === 0 || it.laid >= 0) hole.logs.forEach((l, i) => {
+      if (i === it.laid || (it.strokes === 0 && it.laid < 0)) drawLog(g, l, i === it.laid, calm() ? 0 : Math.sin(time * 4) * 0.6)
+    })
     drawBanks(g, hole, theme)
-    drawFlag(g, hole.cup, up, calm() ? 0 : Math.sin(time * 3))
+    if (!shut) {
+      const shake = knocks.get("cup") ?? 0
+      if (shake > 0) {
+        g.beginPath()
+        g.arc(hole.cup[0], hole.cup[1], 6 + (1 - shake) * 9, 0, 7)
+        g.strokeStyle = "#ff7d5c"
+        g.lineWidth = 1.6 * shake + 0.4
+        g.stroke()
+      }
+      drawFlag(g, hole.cup, up, calm() ? 0 : Math.sin(time * 3) + Math.sin(shake * 30) * 3 * shake)
+    }
+    hole.stops.forEach((s, i) => {
+      const done = (did & (1 << i)) !== 0
+      // Fireflies go from what is still to do to the shut bud: do this, and that opens.
+      if (!done && !roll) for (let k = 0; k < 3; k++) {
+        const t = calm() ? (k + 1) / 4 : (time * 0.35 + k / 3 + i * 0.2) % 1
+        dot(g, s.x + (hole.cup[0] - s.x) * t + Math.sin(t * 9 + k) * 2.4, s.y + (hole.cup[1] - s.y) * t, 1.1, INK)
+        dot(g, s.x + (hole.cup[0] - s.x) * t + Math.sin(t * 9 + k) * 2.4, s.y + (hole.cup[1] - s.y) * t, 0.75, "#ffe27a")
+      }
+      g.save()
+      g.translate(s.x, s.y)
+      if (s.kind === "lamp") {
+        g.rotate(up)
+        g.translate(0, 3)
+        drawLamp(g, done, calm() ? 0 : Math.sin(time * 5))
+      } else drawSmallCup(g, done, up)
+      g.restore()
+    })
     drawGate(g, hole, tick, up)
     hole.posts.forEach((p, i) => {
       drawPost(g, p.kind, p.x, p.y, p.r, calm() ? 0 : Math.sin((1 - (knocks.get(`post${i}`) ?? 0)) * 14) * 0.2 * (knocks.get(`post${i}`) ?? 0))
@@ -293,10 +357,13 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       g.moveTo(1.8, 0)
       g.quadraticCurveTo(-0.6, -2, -2, 0)
       g.quadraticCurveTo(-0.6, 2, 1.8, 0)
-      g.fillStyle = "#ff7d5c"
-      g.fill()
-      g.strokeStyle = INK
-      g.lineWidth = 0.5
+      // Hollow while the gate would stop it; full, and larger, at the moment to hit.
+      if (opens) {
+        g.fillStyle = "#ff7d5c"
+        g.fill()
+      }
+      g.strokeStyle = opens ? INK : "#fff6dc"
+      g.lineWidth = 0.6
       g.stroke()
       g.restore()
     }
@@ -310,7 +377,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       g.stroke()
       return
     }
-    const dots = foresee(it.hole, at, show, tick, seam.save.ease)
+    const dots = foresee(it.live, at, show, tick, it.ease, it.did)
     dots.forEach(([x, y], i) => {
       const r = 1.35 - (i / Math.max(8, dots.length)) * 0.6
       dot(g, x, y, r + 0.55, INK)
@@ -335,7 +402,16 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       dot(g, at[0] + Math.cos(a) * 8.4, at[1] + Math.sin(a) * 8.4, on ? 1.15 : 0.6, INK)
       if (on) dot(g, at[0] + Math.cos(a) * 8.4, at[1] + Math.sin(a) * 8.4, 0.75, "#fff6dc")
     }
-    if (!aim) drawHand(at, show)
+    if (!aim) drawHand(show)
+    // It stands, and waits for a tap here.
+    if (aim && aim.by === "hold" && !press) {
+      const wave = calm() ? 0.5 : (Math.sin(time * 6) + 1) / 2
+      g.beginPath()
+      g.arc(at[0], at[1], R + 1.6 + wave * 1.6, 0, 7)
+      g.strokeStyle = "#ff7d5c"
+      g.lineWidth = 1.3
+      g.stroke()
+    }
   }
   /** Until the first stroke of all: a hand that pulls back, and lets go. */
   function lesson(): Shot | null {
@@ -344,10 +420,22 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     const { angle, power } = straight(now.hole, now.at)
     return { angle, power: power * ease.out(Math.min(1, t / 0.65)) }
   }
-  function drawHand(at: Spot, shot: Shot): void {
-    const far = 7 + shot.power * 20
+  /** The hand pulls from open ground, not from the acorn: a pull may begin anywhere. A thread shows how far it has come. */
+  function drawHand(shot: Shot): void {
+    const [cx, cy] = toCourse(view, area.x + area.w * (view.turned ? 0.62 : 0.76), area.y + area.h * (view.turned ? 0.78 : 0.42))
+    const far = ((shot.power ** (1 / 1.2)) * longPull(view)) / view.s
+    const [x, y] = [cx - Math.cos(shot.angle) * far, cy - Math.sin(shot.angle) * far]
+    g.beginPath()
+    g.arc(cx, cy, 3.4, 0, 7)
+    g.moveTo(cx, cy)
+    g.lineTo(x, y)
+    g.setLineDash([1.6, 2.6])
+    g.strokeStyle = "#fff6dc"
+    g.lineWidth = 1.2
+    g.stroke()
+    g.setLineDash([])
     g.save()
-    g.translate(at[0] - Math.cos(shot.angle) * far, at[1] - Math.sin(shot.angle) * far)
+    g.translate(x, y)
     g.rotate(upright(view))
     g.lineJoin = "round"
     g.beginPath()
@@ -472,6 +560,11 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       if (shell.name === "play" && now) {
         arrived = Math.min(1, arrived + dt / 0.45)
         steps.run(dt, () => {
+          // A leaf waits for an acorn that lies on it.
+          const [bx, by] = place()
+          now?.hole.lilies.forEach((l, i) => {
+            if (roll || size(bx - l.x, by - l.y) >= l.r) leaves[i] = (leaves[i] ?? 0) + l.spin / HZ
+          })
           if (!roll) {
             tick += 1
             return
@@ -496,6 +589,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
           press.held += dt
           holdAim(press.px, press.py, press.held)
         }
+        if (hint && ready()) opens = opensNow(now.live, now.at, hint, tick, now.did)
         sound.feel(roll ? roll.speed / FULL : 0, (now.before.length + (now.done ? 1 : 0)) / ROUND)
       }
       for (const [k, v] of knocks) {
@@ -553,23 +647,37 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   function begin(n: number, day: string, before: readonly number[]): void {
     waits.cancel()
     const played = n < 0 ? holeOf(day) : holeAt(n)
-    const was = leftAt(seam.save, n, day)
+    const left = leftAt(seam.save, n, day)
+    // A place that is in no lane is from another build of the garden: begin at the tee.
+    const was = left && played.hole.cells.some(([x, y, w, h]) => left.x / 10 > x && left.x / 10 < x + w && left.y / 10 > y && left.y / 10 < y + h) ? left : undefined
     roll = null
     carry = null
     aim = hint = press = null
     knocks.clear()
+    leaves = []
     steps.clear()
     arrived = 0
-    now = { ...played, n, day, garden: n < 0 ? GARDENS.length + (played.hole.seed % 24) : gardenOf(n), at: was ? [was.x / 10, was.y / 10] : played.hole.tee, strokes: was?.strokes ?? 0, hops: 0, nudged: false, before, done: false }
-    shell.hud.replaceChildren(h("div", { class: "bar" }, shell.button("round-btn menu-btn", { label: "Menu", on: openMenu }, mark("menu", 22)), h("div", { class: "hud-mid" }, h("div", { class: "hud-title", text: n < 0 ? "Today's hole" : gardenName(gardenOf(n)) }), row), snailButton))
+    const laid = (was?.log ?? 0) - 1
+    now = { ...played, n, day, garden: n < 0 ? played.hole.seed % 16 : gardenOf(n), night: played.hole.stops.some((s) => s.kind === "lamp"), live: withLog(played.hole, laid), laid, did: was?.did ?? 0, at: was ? [was.x / 10, was.y / 10] : played.hole.tee, strokes: was?.strokes ?? 0, hops: was?.hops ?? 0, nudged: was?.nudged ?? false, before, last: null, won: null, ease: seam.save.ease, done: false }
+    shell.hud.replaceChildren(h("div", { class: "bar" }, shell.button("round-btn menu-btn", { label: "Menu", on: openMenu }, mark("menu", 22)), h("div", { class: "hud-mid" }, h("div", { class: "hud-title", text: n < 0 ? "Today's hole" : gardenName(gardenOf(n)) }), row), played.hole.logs.length > 0 ? logButton : null, snailButton))
     if (shell.name !== "play") shell.play("play")
     sound.to("play")
     resize()
     refreshHud()
     if (pilot) waits.after(0.9, () => {
-      if (now && ready()) shoot(childShot(now.hole, now.at, CHILDREN.careless, pilot))
+      if (now && ready()) shoot(childShot(now.hole, now.at, CHILDREN.careless, pilot, 0, now.did))
     }, "pilot")
   }
+  /** The log goes to the next place, and after the last it is taken up again. Only before the first stroke. */
+  function lay(k: number): void {
+    if (!now || !ready() || now.strokes > 0 || now.hole.logs.length === 0) return
+    now.laid = k >= now.hole.logs.length ? -1 : k
+    now.live = withLog(now.hole, now.laid)
+    aim = hint = null
+    sound.met({ kind: "bank", x: 0, y: 0, hard: 0.5 }, 0)
+    keep()
+  }
+  const logButton = shell.button("round-btn log-btn", { label: "Lay the log in the next place", quiet: true, on: () => lay((now?.laid ?? -1) + 1) }, mark("log", 26))
   const row = h("div", { class: "hud-left" })
   const snailButton = shell.button("round-btn snail-btn", { label: "Ask the snail for a line", quiet: true, on: askSnail }, icon(44, (c, z) => {
     c.scale(z / 44, z / 44)
@@ -592,12 +700,14 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       h("span", { class: "pips" }, ...pips),
       ...(clock ? [clock] : []),
     )
-    const ride = strokes >= NUDGE_AFTER && !now.done
+    snailButton.disabled = strokes < LINE_AFTER
+    const ride = strokes >= nudgeAfter(now.hole) && !now.done
+    logButton.hidden = strokes > 0
     snailButton.classList.toggle("ride", ride)
     snailButton.setAttribute("aria-label", ride ? "Let the snail carry it to the cup's edge" : "Ask the snail for a line")
   }
   function openMenu(): void {
-    if (!now || now.done || arcade.over) return
+    if (!now || now.done || now.won || arcade.over) return
     aim = press = null
     const it = now
     shell.openSheet(
@@ -606,7 +716,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
         shell.button("primary", { on: () => shell.closeSheet() }, h("span", { text: "Keep going" })),
         shell.button("secondary", { on: () => {
           shell.closeSheet()
-          seam.leave({ n: it.n, day: it.day, x: Math.round(it.hole.tee[0] * 10), y: Math.round(it.hole.tee[1] * 10), strokes: 0, blooms: it.before })
+          seam.leave({ n: it.n, day: it.day, x: Math.round(it.hole.tee[0] * 10), y: Math.round(it.hole.tee[1] * 10), strokes: 0, nudged: false, hops: 0, did: 0, log: 0, blooms: it.before })
           begin(it.n, it.day, it.before)
         } }, h("span", { text: "This hole again" })),
         shell.button("secondary", { on: () => {
@@ -663,6 +773,10 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     drawSnail(c, id as ShellId, z / 52, { look: [1, 0], blink: false, glad: 0, time: 0 })
   }, cls)
   function newThing(key: string): HTMLElement {
+    if (key.startsWith("way:")) {
+      const id = key.slice(4) as WayId
+      return h("div", { class: "new-thing" }, holeArt(GARDENS.findIndex((x) => x.first === id) * NINE, 84), h("span", { text: WAYS[id] }))
+    }
     const [kind = "", id = ""] = key.split(":")
     const garden = GARDENS.findIndex((x) => x.id === id)
     const [art, name] = kind === "plant" ? [plantArt(id, 60), PLANTS.find((p) => p.id === id)?.name] : kind === "garden" ? [holeArt(garden * NINE, 60), GARDENS[garden]?.name] : [lookArt(kind, id, 60), WARDROBE.find(kind as "acorn" | "shell", id)?.name]
@@ -688,7 +802,8 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   const holeArt = (n: number, size: number, cls = "icon"): Child => icon(size, (c, z) => {
     c.translate(z / 6, 0)
     c.scale(z / 150, z / 150)
-    drawSmall(c, holeAt(n).hole, themeOf(gardenOf(n)))
+    const { hole } = holeAt(n)
+    drawSmall(c, hole, themeOf(gardenOf(n), hole.stops.some((s) => s.kind === "lamp")))
   }, cls)
   function showGardens(): void {
     sound.to("shelf")
@@ -770,13 +885,14 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     if (next !== notch && by !== "hold") sound.pull(next)
     notch = next
   }
-  /** Held still: toward the finger, as hard as the beads say when it lifts. */
+  /** Held still: toward the finger, the strength swinging. Lifting stops it there; a tap on the acorn hits it, a tap beside puts it down. */
   function holdAim(x: number, y: number, held: number): void {
     if (!now) return
     const [cx, cy] = toCourse(view, x, y)
     const far = size(cx - now.at[0], cy - now.at[1])
     setAim({ angle: far > 9 ? Math.atan2(cy - now.at[1], cx - now.at[0]) : (aim?.shot.angle ?? straight(now.hole, now.at).angle), power: swing(held) }, "hold")
   }
+  const pull = (from: { readonly x: number; readonly y: number }, dx: number, dy: number) => pulled(view, dx, dy, roomFor(frame, from.x, from.y, dx, dy))
   const gestures = listen(arcade, shell.canvas, (act) => {
     if (shell.name === "home") {
       if (act.kind === "press") playNext()
@@ -796,8 +912,11 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
         if (!press) break
         press.px = act.x
         press.py = act.y
-        if (press.held !== null || !ready()) break
-        const shot = pulled(view, act.dx, act.dy)
+        if (!ready()) break
+        // A finger that has rested and then moves is a pull like any other.
+        const shot = pull(press, act.dx, act.dy)
+        if (press.held !== null && !shot) break
+        press.held = null
         if (shot) setAim(shot, "pull")
         else aim = null
         break
@@ -806,16 +925,30 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
         const was = press
         press = null
         if (!was || !ready()) break
-        if (was.held !== null) {
-          if (aim && was.held > 0) shoot(aim.shot)
-          break
-        }
-        const shot = pulled(view, act.dx, act.dy)
+        // No pull, no stroke: what a rested finger chose stands, and waits.
+        if (was.held !== null) break
+        const shot = pull(was, act.dx, act.dy)
         if (shot) {
           shoot(shot)
           break
         }
+        const lies = toScreen(view, now?.at ?? [0, 0])
+        if (aim && aim.by !== "pull" && size(act.x - lies[0], act.y - lies[1]) < 30) {
+          shoot(aim.shot)
+          break
+        }
+        const stood = aim !== null
         aim = null
+        if (stood) break
+        // A tap where the log may lie lays it there; on the log, takes it up.
+        const k = now && now.strokes === 0 ? now.hole.logs.findIndex((l) => {
+          const [lx, ly] = toScreen(view, [(l[0] + l[2]) / 2, (l[1] + l[3]) / 2])
+          return size(act.x - lx, act.y - ly) < 26
+        }) : -1
+        if (now && k >= 0) {
+          lay(k === now.laid ? now.hole.logs.length : k)
+          break
+        }
         // A tap on the snail itself asks it too.
         const by = now ? seat(now) : null
         const [sx, sy] = by ? toScreen(view, by) : [-99, -99]
@@ -840,11 +973,12 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
         return true
       }
       if (!ready()) return true
-      const shot = aim?.by === "keys" ? aim.shot : null
+      const shot = aim && aim.by !== "pull" ? aim.shot : null
+      const turn = event.repeat ? 0.1 : 0.05
       // The first key shows the line, and does nothing yet.
-      if (!shot) setAim({ angle: straight(now.hole, now.at).angle, power: 0.5 }, "keys")
+      if (!shot) setAim(keysFrom(now.last), "keys")
       else if (what === "go") shoot(shot)
-      else if (what === "left" || what === "right") setAim({ angle: shot.angle + (what === "left" ? -1 : 1) * 0.05, power: shot.power }, "keys")
+      else if (what === "left" || what === "right") setAim({ angle: shot.angle + (what === "left" ? -1 : 1) * turn, power: shot.power }, "keys")
       else setAim({ angle: shot.angle, power: Math.max(0.05, Math.min(1, shot.power + (what === "up" ? 0.05 : -0.05))) }, "keys")
       return true
     },
@@ -893,7 +1027,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       const r = 22
       return [{ name: "the acorn", x: Math.max(area.x, Math.min(area.x + area.w - r * 2, x - r)), y: Math.max(area.y, Math.min(area.y + area.h - r * 2, y - r)), w: r * 2, h: r * 2 }]
     },
-    state: () => ({ now, roll, aim, hint, carry, view, tick, long: longPull(view), shut: now?.hole.gates.some((x) => gateShut(x, tick)) ?? false, night: now ? isNight(now.garden) : false, turned: (a: number) => courseAngle(view, a) }),
+    state: () => ({ now, roll, aim, hint, carry, view, tick, opens }),
     go: (n: number) => go(n, ""),
     strokes: (n: number) => {
       if (now) now.strokes = n
@@ -904,8 +1038,10 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     sink: () => {
       if (!now) return
       now.at = beside(now.hole)
-      roll = new Roll(now.hole, now.at, straight(now.hole, now.at), tick)
-      now.strokes += 1
+      now.did = allDone(now.hole)
+      const shot = straight(now.hole, now.at)
+      roll = new Roll(now.live, now.at, shot, tick, now.ease, now.did)
+      taken(now, shot)
       while (!roll.done) roll.step()
       settled(roll)
     },

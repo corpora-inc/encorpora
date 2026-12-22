@@ -24,11 +24,20 @@ export const upright = (v: View): number => (v.turned ? -Math.PI / 2 : 0)
 export const LEAST_PULL = 16
 /** A pull this long is as hard as it gets: within a thumb's reach on a phone. */
 export const longPull = (v: View): number => Math.max(96, Math.min(190, v.s * 42))
-/** Pulled back by `dx`, `dy` pixels: it goes the other way. `null`: hardly pulled. */
-export function pulled(v: View, dx: number, dy: number): Shot | null {
+/** What a thumb can still do when it began near an edge. */
+export const SHORT_PULL = 58
+/** How far the finger can go that way before the glass ends. */
+export function roomFor(frame: { readonly w: number; readonly h: number }, x: number, y: number, dx: number, dy: number): number {
+  const far = Math.sqrt(dx * dx + dy * dy) || 1
+  const across = dx === 0 ? Number.POSITIVE_INFINITY : (dx > 0 ? frame.w - x : x) / (Math.abs(dx) / far)
+  const down = dy === 0 ? Number.POSITIVE_INFINITY : (dy > 0 ? frame.h - y : y) / (Math.abs(dy) / far)
+  return Math.min(across, down) - 6
+}
+/** Pulled back by `dx`, `dy` pixels: it goes the other way. `null`: hardly pulled. `room`: a finger that began near an edge has less way to go, and is as strong. */
+export function pulled(v: View, dx: number, dy: number, room = Number.POSITIVE_INFINITY): Shot | null {
   const far = Math.sqrt(dx * dx + dy * dy)
   if (far < LEAST_PULL) return null
-  const share = Math.min(1, (far - LEAST_PULL) / (longPull(v) - LEAST_PULL))
+  const share = Math.min(1, (far - LEAST_PULL) / (Math.max(SHORT_PULL, Math.min(longPull(v), room)) - LEAST_PULL))
   return { angle: courseAngle(v, Math.atan2(-dy, -dx)), power: share ** 1.2 }
 }
 /** While a finger is held still the strength goes up and down, once in this many seconds. */

@@ -8,7 +8,7 @@ import { Rng } from "../../../../parts/rng/index.ts"
 import { GROWN_HOLES, holeAt } from "./gardens.ts"
 import { foresee, gateShut, type Hole, HOP_TICKS, LATE, play, powerFor, R, reach, Roll, type Shot, sin, size, type Spot } from "./sim.ts"
 
-const BARE: Hole = { seed: 1, way: [[50, 130], [50, 20]], cells: [[5, 5, 90, 140]], tee: [50, 130], cup: [50, 20], walls: [[5, 5, 95, 5], [5, 5, 5, 145], [95, 5, 95, 145], [5, 145, 95, 145]], slants: [], posts: [], sand: [], streams: [], lilies: [], frogs: [], gates: [] }
+const BARE: Hole = { seed: 1, way: [[50, 130], [50, 20]], cells: [[5, 5, 90, 140]], tee: [50, 130], cup: [50, 20], walls: [[5, 5, 95, 5], [5, 5, 5, 145], [95, 5, 95, 145], [5, 145, 95, 145]], slants: [], posts: [], sand: [], streams: [], lilies: [], frogs: [], gates: [], stops: [], logs: [] }
 const HOLES = Array.from({ length: GROWN_HOLES }, (_, n) => holeAt(n).hole)
 const anyShot = (rng: Rng): Shot => ({ angle: rng.next() * Math.PI * 2, power: rng.next() })
 

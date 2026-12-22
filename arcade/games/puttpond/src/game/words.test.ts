@@ -11,11 +11,11 @@ test("a dozen of each frequent line, none said twice, none that names an amount 
 })
 
 test("each line is said only when it is true", () => {
-  assert.equal(momentOf(1, 2, false), "ace")
-  assert.equal(momentOf(2, 2, false), "par")
-  assert.equal(momentOf(4, 2, false), "over")
-  assert.equal(momentOf(9, 2, false), "long")
-  assert.equal(momentOf(7, 2, true), "nudged")
+  assert.equal(momentOf(1, 2, false, false), "ace")
+  assert.equal(momentOf(2, 2, false, false), "par")
+  assert.equal(momentOf(4, 2, false, false), "over")
+  assert.equal(momentOf(9, 2, false, true), "long")
+  assert.equal(momentOf(7, 2, true, true), "nudged")
   assert.equal(titleOf([3, 3, 3]), "all")
   assert.equal(titleOf([3, 2, 1]), "most")
   assert.equal(titleOf([1, 1, 2]), "some")

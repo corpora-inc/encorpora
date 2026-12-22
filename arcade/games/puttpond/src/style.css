@@ -233,6 +233,9 @@ body {
 .snail-btn {
   overflow: visible;
 }
+.snail-btn:disabled {
+  opacity: 0.5;
+}
 .snail-btn.ride {
   background: var(--gold);
   animation: call 1.4s ease-in-out infinite;

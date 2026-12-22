@@ -3,7 +3,7 @@
 
 import { type Career, simulateVisits } from "../../../parts/career/index.ts"
 import { holeAt, ROUND } from "./core/gardens.ts"
-import { type Child, playHole } from "./core/mind.ts"
+import { type Child, nudgeAfter, playHole } from "./core/mind.ts"
 import { play } from "./core/sim.ts"
 import { Seam } from "./game/seam.ts"
 
@@ -29,12 +29,14 @@ export async function visits(sessions: number, child: Child): Promise<Played> {
           const done = playHole(hole, child, n * 1000 + r * 10 + i, { ease: seam.save.ease, nudge: true })
           let hops = 0
           let from = hole.tee
+          let did = 0
           for (const s of done.strokes) {
-            const roll = play(hole, from, s, s.tick, seam.save.ease)
+            const roll = play(hole, from, s, s.tick, seam.save.ease, did)
+            did = roll.did
             from = [roll.x, roll.y]
             if (roll.hopped) hops += 1
           }
-          const won = seam.holed({ n: at, day: "", strokes: done.strokes.length, par, nudged: done.nudged, hops, before })
+          const won = seam.holed({ n: at, day: "", strokes: done.strokes.length, par, nudged: done.nudged, long: done.strokes.length > nudgeAfter(hole), hops, before })
           before.push(won.blooms)
           strokes += done.strokes.length
           holes += 1
@@ -47,7 +49,7 @@ export async function visits(sessions: number, child: Child): Promise<Played> {
       }
     },
     // Only what a card has shown is news to the child.
-    had: ({ save }) => ({ plant: save.told.filter((k) => k.startsWith("plant")), look: save.told.filter((k) => k.startsWith("acorn") || k.startsWith("shell")), garden: save.told.filter((k) => k.startsWith("garden")), holes: save.holes }),
+    had: ({ save }) => ({ plant: save.told.filter((k) => k.startsWith("plant")), look: save.told.filter((k) => k.startsWith("acorn") || k.startsWith("shell")), garden: save.told.filter((k) => k.startsWith("garden")), way: save.told.filter((k) => k.startsWith("way")), holes: save.holes }),
     notNews: ["holes"],
   })
   return { career, strokes, holes, nudges, aces, blooms }

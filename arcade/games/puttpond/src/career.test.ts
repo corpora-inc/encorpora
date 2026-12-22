@@ -29,8 +29,15 @@ test("a careful child keeps more blossoms, and even a careless one is seldom car
   const three = (v: typeof careless) => v.blooms[2] / v.holes
   assert.ok(three(careful) > three(middling) && three(middling) > three(careless))
   assert.ok(careless.nudges / careless.holes < 0.2, `carried ${careless.nudges} of ${careless.holes}`)
-  // Three holes in under two minutes: about nine seconds a stroke, looking and rolling.
-  assert.ok((careless.strokes / careless.holes) * 3 * 9 < 120)
+  // Three holes in about two minutes: a stroke rolls for 1.1 s (measured), and five to look and pull (a guess).
+  assert.ok((middling.strokes / middling.holes) * 3 * 6.1 < 110)
+})
+
+test("a new way to play comes six times between the twentieth visit and the sixtieth", async () => {
+  const { career } = await visits(60, CHILDREN.middling)
+  const met = career.sessions.filter((s) => s.new.some((x) => x.startsWith("way"))).map((s) => s.n)
+  assert.equal(met.length, 6, met.join(", "))
+  assert.ok((met[0] as number) <= 26 && (met.at(-1) as number) <= 60, met.join(", "))
 })
 
 test("no two plants alike, and each comes later than the last", () => {

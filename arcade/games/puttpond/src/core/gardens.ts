@@ -12,7 +12,7 @@ import type { Hole } from "./sim.ts"
 export const NINE = 9
 /** Holes in a round. */
 export const ROUND = 3
-export type Garden = { readonly id: string; readonly name: string; /** What is new in it. */ readonly has: Thing; readonly lantern: boolean }
+export type Garden = { readonly id: string; readonly name: string; /** What is new in it. */ readonly has: Thing; readonly lantern: boolean; /** Small cups to go into first; a log to lay. */ readonly relay: boolean; readonly log: boolean; readonly first?: string }
 const DAY: readonly (readonly [string, string, Thing])[] = [
   ["moss", "Moss Steps", "stone"],
   ["sand", "Sandy Nook", "sand"],
@@ -23,21 +23,42 @@ const DAY: readonly (readonly [string, string, Thing])[] = [
   ["ring", "Toadstool Ring", "toadstool"],
   ["roots", "Old Roots", "stone"],
 ]
+/** Past the lanterns: two new ways to play, first alone and then together. The id marks where each is first met. */
+const [R1, L1] = [[true, false], [false, true]] as const
+const FAR: readonly (readonly [id: string, relay: boolean, log: boolean, lantern: boolean])[] = [
+  ["relay", ...R1, false], ["", ...R1, false], ["", ...R1, false],
+  ["log", ...L1, false], ["", ...L1, false], ["", ...R1, false], ["", ...L1, false],
+  ["relay-night", ...R1, true], ["", ...L1, false], ["", ...R1, false], ["", ...R1, true],
+  ["log-night", ...L1, true], ["", ...R1, false], ["", ...L1, false], ["", ...L1, true],
+  ["both", true, true, false], ["", ...R1, true], ["", ...L1, true], ["", true, true, false], ["", ...R1, false],
+  ["both-night", true, true, true], ["", ...L1, false], ["", true, true, false], ["", true, true, true],
+]
+export const WAYS = { relay: "Three cups", log: "Lay a log", "relay-night": "Three cups, by lantern", "log-night": "A log, by lantern", both: "Three cups and a log", "both-night": "All of it, by lantern" } as const
+export type WayId = keyof typeof WAYS
+/** The ways to play met by the time a child has come so far. */
+export const waysMet = (way: number): WayId[] => (Object.keys(WAYS) as WayId[]).filter((id) => GARDENS.findIndex((g) => g.first === id) <= Math.floor(way / NINE))
+
+const ALL: readonly Thing[] = ["stone", "sand", "stream", "lily", "frog", "gate", "toadstool"]
+/** Two words, the same each time it is come to. */
+const FIRST = ["Mossy", "Misty", "Hidden", "Crooked", "Quiet", "Windy", "Dewy", "Tangled", "Golden", "Sleepy", "Silver"]
+const SECOND = ["Hollow", "Bank", "Corner", "Dell", "Shallows", "Patch", "Thicket", "Ledge", "Meadow", "Bower", "Reeds", "Burrow", "Glade"]
+const wildName = (k: number): string => `${FIRST[k % FIRST.length]} ${SECOND[k % SECOND.length]}`
+
 export const GARDENS: readonly Garden[] = [
-  ...DAY.map(([id, name, has]) => ({ id, name, has, lantern: false })),
-  ...DAY.map(([id, name, has]) => ({ id: `${id}-night`, name: `${name}, by lantern`, has, lantern: true })),
+  ...DAY.map(([id, name, has]) => ({ id, name, has, lantern: false, relay: false, log: false })),
+  ...DAY.map(([id, name, has]) => ({ id: `${id}-night`, name: `${name}, by lantern`, has, lantern: true, relay: false, log: false })),
+  ...FAR.map(([id, relay, log, lantern], k) => ({ id: `far-${k + 1}`, name: wildName(k), has: ALL[k % ALL.length] as Thing, lantern, relay, log, ...(id ? { first: id } : {}) })),
 ]
 /** Holes in the gardens; past them it is wild. */
 export const GROWN_HOLES = GARDENS.length * NINE
 
-const ALL: readonly Thing[] = ["stone", "sand", "stream", "lily", "frog", "gate", "toadstool"]
 /** What a hole of a garden is made with. `n` counts from the first hole of all. */
 export function planFor(n: number, seed: number): Plan {
   const rng = stream(seed, "puttpond plan")
   const g = Math.floor(n / NINE)
   const i = n % NINE
-  const garden = GARDENS[g]
-  const own = garden?.has ?? rng.pick(ALL)
+  const garden: Omit<Garden, "id" | "name" | "has"> & { readonly has?: Thing } = GARDENS[g] ?? { lantern: rng.chance(0.4), relay: rng.chance(0.5), log: rng.chance(0.3) }
+  const own = garden.has ?? rng.pick(ALL)
   const others = ALL.filter((t) => t !== own && (t !== "gate" || own !== "gate"))
   // The first gardens show one new thing; then each brings back one met before.
   const known = others.filter((t) => g >= DAY.length || DAY.findIndex(([, , has]) => has === t) < g)
@@ -47,28 +68,47 @@ export function planFor(n: number, seed: number): Plan {
   if (g >= DAY.length - 1 && i >= 3) things.push(rng.pick(known))
   // Two gates in one hole would be a wait upon a wait.
   const once = things.filter((t, k) => t !== "gate" || things.indexOf(t) === k)
-  const hard = Math.min(3, Math.floor(i / 3) + (g > 3 ? 1 : 0) + (g >= DAY.length ? 1 : 0))
-  if (n < 3) return { cols: 2, rows: 3, long: 3, things: once, rooms: 0 }
+  const hard = Math.min(3, Math.floor(i / 3) + (g > 3 ? 1 : 0) + (garden.lantern ? 1 : 0))
+  const far = garden.relay || garden.log
+  // Night is another game: the cup is a bud until its lanterns are lit.
+  const more = { lamps: garden.lantern ? (i >= 5 && !garden.relay ? 2 : 1) : 0, cups: garden.relay ? 2 : 0, log: garden.log }
+  if (n < 3) return { cols: 2, rows: 3, long: n === 0 ? 3 : 4, things: once, rooms: 0, ...more }
+  // Enough to do already: one or two of the garden's things, and a way as long as it needs.
+  if (far) return { cols: 3, rows: 4, long: (garden.log ? 7 : 6) + rng.int(3), things: once.slice(0, 1 + (i >= 6 ? 1 : 0)), rooms: garden.log ? 0 : 0.3, ...more }
   const [cols, rows, lo, hi] = ([[2, 3, 3, 4], [2, 4, 4, 5], [3, 4, 5, 7], [3, 4, 6, 9]] as const)[hard] as readonly [2 | 3, 3 | 4, number, number]
-  return { cols, rows, long: lo + rng.int(hi - lo + 1), things: once, rooms: 0.45 }
+  return { cols, rows, long: lo + rng.int(hi - lo + 1), things: once, rooms: 0.45, ...more }
 }
 
-export type Played = { readonly hole: Hole; /** The fewest strokes known. */ readonly best: number; readonly par: number; readonly proof: Proof }
+export type Played = { readonly hole: Hole; /** The fewest strokes known. */ readonly best: number; readonly par: number; readonly proof: Proof; /** Where the log lies in the proof; -1: none. */ readonly log: number }
 /** One more than the best known, and never under two: a child who aims makes it, and need not be perfect. */
 export const parOf = (best: number): number => Math.max(2, best + 1)
-const played = (hole: Hole, proof: Proof): Played => ({ hole, proof, best: proof.length, par: parOf(proof.length) })
+/** Three places for the log at most, each in a cell of its own: the one that saves a stroke, if one is known, among them and not marked. */
+function threeLogs(hole: Hole, log: number): { readonly hole: Hole; readonly log: number } {
+  if (hole.logs.length === 0) return { hole, log: -1 }
+  const cells = Array.from({ length: hole.logs.length / 2 }, (_, c) => c)
+  const own = log >> 1
+  const kept = (log < 0 ? cells.slice(0, 3) : [own, ...cells.filter((c) => c !== own).slice(0, 2)]).sort((a, b) => a - b)
+  const at = kept.map((c) => (c === own && log >= 0 ? log : c * 2 + ((hole.seed >> c) & 1)))
+  return { hole: { ...hole, logs: at.map((k) => hole.logs[k] as (typeof hole.logs)[number]) }, log: at.indexOf(log) }
+}
+const played = (made: Hole, proof: Proof, saves = -1): Played => ({ ...threeLogs(made, saves), proof, best: proof.length, par: parOf(proof.length) })
 
-type Row = readonly [seed: number, proof: readonly (readonly number[])[]]
+type Row = readonly [seed: number, proof: readonly (readonly number[])[], log: number]
 const ROWS = GROWN as unknown as readonly Row[]
+/** Everything asked for found room. */
+export const whole = (hole: Hole, plan: Plan): boolean => hole.stops.length === plan.lamps + plan.cups && (!plan.log || hole.logs.length > 0)
 /** The first seed from this one on that can be proved. */
 function find(n: number, from: string): Played {
-  for (let k = 0; k < 60; k++) {
+  for (let k = 0; k < 120; k++) {
     const seed = hashSeed(`${from}:${k}`)
-    const hole = makeHole(seed, planFor(n, seed))
+    const plan = planFor(n, seed)
+    const hole = makeHole(seed, plan)
+    if (!whole(hole, plan)) continue
     const proof = proveQuickly(hole)
-    if (proof) return played(hole, proof)
+    // As short as the gardens' own, so that par means the same out here.
+    if (proof && proof.length <= 2 + hole.stops.length) return played(hole, proof)
   }
-  // Sixty in a row that careful play cannot finish does not happen (gardens.test.ts); a grown one stands in.
+  // A hundred and twenty in a row that careful play cannot finish does not happen (gardens.test.ts); a grown one stands in.
   return holeAt(n % GROWN_HOLES)
 }
 const made = new Map<string, Played>()
@@ -85,17 +125,11 @@ export function holeAt(n: number): Played {
   return once(`n${n}`, () => {
     const row = ROWS[n]
     if (!row) return find(n, `puttpond wild ${n}`)
-    return played(makeHole(row[0], planFor(n, row[0])), row[1].map(([angle = 0, power = 0, tick = 0]) => ({ angle, power, tick })))
+    return played(makeHole(row[0], planFor(n, row[0])), row[1].map(([angle = 0, power = 0, tick = 0]) => ({ angle, power, tick })), row[2])
   })
 }
 /** The day's hole: the same for everyone who plays that day. */
 export const holeOf = (day: string): Played => once(day, () => find(GROWN_HOLES, `${dailySeed("puttpond", day)}`))
 
 export const gardenOf = (n: number): number => Math.floor(n / NINE)
-/** Wild gardens have a name made of two words, the same each time it is come to. */
-const FIRST = ["Mossy", "Misty", "Hidden", "Crooked", "Quiet", "Windy", "Dewy", "Tangled", "Golden", "Sleepy", "Silver"]
-const SECOND = ["Hollow", "Bank", "Corner", "Dell", "Shallows", "Patch", "Thicket", "Ledge", "Meadow", "Bower", "Reeds", "Burrow", "Glade"]
-export function gardenName(g: number): string {
-  const wild = g - GARDENS.length
-  return GARDENS[g]?.name ?? `${FIRST[wild % FIRST.length]} ${SECOND[wild % SECOND.length]}`
-}
+export const gardenName = (g: number): string => GARDENS[g]?.name ?? wildName(g - DAY.length * 2)

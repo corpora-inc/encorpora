@@ -8,15 +8,22 @@ into a cup: mini golf with nothing to lose.
 - **Pull** back from anywhere and let go; it goes the other way, as hard as the
   pull was long. Dots show the way to the first bounce and a little beyond, and
   they are the roll itself, run ahead. A small pull is let go of.
-- **Press and hold** still: the strength swings up and down on ten beads, toward
-  the finger; it is hit as the finger lifts. **Keys**: the first shows the line,
-  left and right turn it, up and down change the strength, Space hits.
+  From near an edge a shorter pull is as strong.
+- **Press and hold** still: a line toward the finger, its strength swinging on
+  ten beads. Lifting stops it there and hits nothing; a tap on the acorn hits it,
+  a tap beside puts it down. A finger that rests and then moves is a pull.
+  **Keys**: the first shows a soft line up the garden (after that, the way of the
+  last stroke), left and right turn it, up and down change the strength, Space
+  hits.
 - A round is three holes. Par is a row of acorn caps, one spent with each
   stroke. A hole gives one to three blossoms: all three at par, one always.
-- There is no limit of strokes. The snail shows a way to try when it is asked
-  (which way, never how hard: `advise`), and after six strokes it offers to
-  carry the acorn to a short straight roll from the cup.
-- A child who is carried, or takes more than six, meets a slightly wider cup
+- There is no limit of strokes. After two on a hole the snail will show the way
+  along the lane, and not how hard (`wayOn`): it searches nothing and knows no
+  bank shot. At a mill its line is hollow until the gate would let the acorn by.
+  After six strokes (two more for each lantern or small cup) it offers to carry
+  the acorn to a short straight roll from the cup.
+- A stroke is kept as it is hit, with where it will end; then it is shown.
+- A child who is carried, or takes more than that, meets a slightly wider cup
   next time, and three blossoms take one step of that back.
 
 | Garden | What is in it |
@@ -30,22 +37,34 @@ into a cup: mini golf with nothing to lose.
 | Toadstool Ring | toadstools spring it back |
 | Old Roots | all of it, mixed |
 
-Then all eight again by lantern, with other holes and more in each; then wild
-gardens, made from a seed as they are come to, for ever; and one hole for each
-day, the same for everyone.
+Then all eight again **by lantern**, which is another game: the cup is a bud,
+shut, until the acorn has rolled past every lantern. Fireflies go from what is
+still to do to the bud.
+
+Then 24 far gardens with two new ways to play, first alone and then together:
+
+- **Three cups**: two small ones to go into before the last one opens.
+- **Lay a log**: before the first stroke a child may lay one bank in one of
+  three places, by a tap or with the log button, and play off it.
+
+After those, wild gardens made from a seed as they are come to, for ever; and
+one hole for each day, the same for everyone. Both are proved as they are made
+(`find` in `src/core/gardens.ts`): a seed that careful play does not finish in a
+few strokes is passed over.
 
 ## The rolling
 
 `src/core/sim.ts` is a pure simulation in steps of 1/120 s, with a sine of its
-own, so that a path does not depend on the device. Its tests hold, on all 144
+own, so that a path does not depend on the device. Its tests hold, on all 360
 holes: the same shot gives the same path, step for step; every dot is a place
 the acorn passes; it always comes to rest; at full strength it crosses no bank,
 stone or shut gate; a bank gives back the angle it was given.
 
-`tools/grow.ts` chose the 144 holes: each has the strokes that prove it, kept in
+`tools/grow.ts` chose the 360 holes: each has the strokes that prove it, kept in
 `src/core/holes.json` and played again by a test. "Best" is the fewest strokes
-the search found, not a proof that there are none fewer. Par is one more. **A
-change to the rolling or the maker needs `node tools/grow.ts` again.**
+the search found, not a proof that there are none fewer. Par is one more. No two have
+the same lanes and banks. **A change to the rolling, the maker or `planFor` needs
+`node tools/grow.ts mend` after it.**
 
 ## How children fare
 
@@ -54,26 +73,36 @@ off by about 10 degrees and the strength by a third.
 
 | Child, 30 visits | Strokes a hole | 3 blossoms | 2 | 1 | In one | Carried by the snail |
 | --- | --- | --- | --- | --- | --- | --- |
-| careless | 3.9 | 29% | 54% | 17% | 1% | 10% |
-| middling | 3.2 | 53% | 40% | 7% | 4% | 6% |
-| careful | 2.9 | 69% | 28% | 3% | 8% | 4% |
+| careless | 4.8 | 17% | 47% | 37% | 0% | 3% |
+| middling | 3.9 | 36% | 48% | 16% | 2% | 3% |
+| careful | 3.5 | 48% | 45% | 7% | 7% | 2% |
 
-One who only flings, any way at full strength, takes 7 to 10 strokes a hole
-where the careless child takes 3 to 4.5, in every garden (stopped at 16).
+Strokes a hole, with no snail to carry them, stopped at 24:
+
+| Player | By day | By lantern | Far gardens |
+| --- | --- | --- | --- |
+| careful | 2.4 | 4.3 | 4.8 |
+| middling | 2.6 | 4.8 | 5.2 |
+| careless | 3.3 | 5.9 | 6.8 |
+| careless, taking every line the snail gives | 3.1 | 5.3 | 5.9 |
+| careful, taking every line | 2.3 | 4.2 | 4.7 |
+| only takes the snail's line, never aims | 6.7 | 9.5 | 10.2 |
+| flings at full strength, any way | 8.7 | 13.0 | 16.4 |
+| Space, Space, and nothing else | 22.9 | 24.0 | 24.0 |
 
 ## What is new, and when
 
 The middling child, with no points and no problems. Only what a card has shown
 is counted.
 
-| Session | plant | look | garden | holes | New since |
-| --- | --- | --- | --- | --- | --- |
-| 1 | 2 | 1 | 0 | 6 | 3 |
-| 5 | 8 | 4 | 3 | 30 | 12 |
-| 10 | 15 | 8 | 6 | 60 | 14 |
-| 20 | 25 | 11 | 13 | 120 | 20 |
-| 50 | 47 | 16 | 15 | 300 | 29 |
-| 100 | 60 | 17 | 15 | 600 | 14 |
+| Session | plant | look | garden | way | holes | New since |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 2 | 1 | 0 | 0 | 6 | 3 |
+| 5 | 8 | 4 | 3 | 0 | 30 | 12 |
+| 10 | 15 | 7 | 6 | 0 | 60 | 13 |
+| 20 | 25 | 10 | 13 | 0 | 120 | 20 |
+| 50 | 47 | 14 | 15 | 5 | 300 | 33 |
+| 100 | 60 | 16 | 15 | 6 | 600 | 16 |
 
 The longest wait for something new: 7 sessions.
 
@@ -82,9 +111,9 @@ and then further apart. 12 things to roll and 8 shells are earned by play.
 
 ## What is kept
 
-How far along the way; the blossoms of each hole; where the acorn lies in a hole
-left half played, with its strokes and its round (one for each garden, and the
-day's); totals, looks, what has been told, how wide the cup is.
+How far along the way; the blossoms of each hole; where the acorn lies in each hole
+left half played, with its strokes, lanterns, log and round (the last 24, and
+always the one Play leads to); totals, looks, what has been told, how wide the cup is.
 
 ## The sound
 

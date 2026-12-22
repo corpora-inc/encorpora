@@ -2,7 +2,7 @@
 // everything that matters, flat color with one lighter shape inside.
 
 import type { Plant } from "../core/plants.ts"
-import { gateUp, type Hole, L, type Spot, W } from "../core/sim.ts"
+import { gateUp, type Hole, L, type Seg, type Spot, W } from "../core/sim.ts"
 
 export type G = CanvasRenderingContext2D
 export const INK = "#38283f"
@@ -27,9 +27,8 @@ const NIGHTS: readonly Theme[] = [
   { soil: "#3d2d63", deep: "#302250", lane: "#8f9fb0", light: "#a1b0c0", bank: "#1c1338", top: "#7862a8", sprig: "#664e9a" },
   { soil: "#2f2a38", deep: "#24202c", lane: "#8d9a7f", light: "#9fab90", bank: "#141118", top: "#66606f", sprig: "#534c5f" },
 ]
-/** The colors of garden `g`: by day, by lantern, and mixed in the wild. */
-export const themeOf = (g: number): Theme => (g < 8 ? DAYS[g] : g < 16 ? NIGHTS[g - 8] : ((g % 3 === 1 ? NIGHTS : DAYS)[(g * 5 + 2) % 8])) as Theme
-export const isNight = (g: number): boolean => (g >= 8 && g < 16) || (g >= 16 && g % 3 === 1)
+/** The colors of garden `g`, by day or by lantern. */
+export const themeOf = (g: number, night: boolean): Theme => (night ? NIGHTS : DAYS)[g < 16 ? g % 8 : (g * 5 + 2) % 8] as Theme
 
 const TAU = Math.PI * 2
 export function dot(g: G, x: number, y: number, r: number, color: string): void {
@@ -270,6 +269,74 @@ export function drawCup(g: G, [x, y]: Spot, ease: number): void {
   dot(g, x, y, r + 1.3, "#fff3dc")
   dot(g, x, y, r, "#2a1c30")
   oval(g, x, y + r * 0.35, r * 0.72, r * 0.5, "#47314e")
+}
+/** The cup while something is still to do: a bud, shut. `part`: how much is done, 0 to 1. */
+export function drawBud(g: G, [x, y]: Spot, part: number): void {
+  dot(g, x, y, 5.7, "#fff3dc")
+  for (let i = 0; i < 6; i++) {
+    const a = i * 1.047 + 0.3
+    const out = 2.2 + part * 1.6
+    oval(g, x + Math.cos(a) * out, y + Math.sin(a) * out, 3.4, 2.3, i % 2 ? "#6b4f9c" : "#8468b8", a)
+    edge(g, 0.6)
+  }
+  dot(g, x, y, 1.7, "#4fa866")
+  edge(g, 0.6)
+}
+/** A lantern, its foot at 0, 0: dark and hollow, or lit with rays. */
+export function drawLamp(g: G, lit: boolean, wave: number): void {
+  if (lit) {
+    dot(g, 0, -4, 10 + wave, "rgba(255,220,110,0.28)")
+    for (let i = 0; i < 8; i++) line(g, "#ffd257", 0.9, [Math.cos(i * 0.785) * 7, -4 + Math.sin(i * 0.785) * 7], [Math.cos(i * 0.785) * 9, -4 + Math.sin(i * 0.785) * 9])
+  }
+  oval(g, 0, 1, 3.6, 1.4, "rgba(30,15,40,0.3)")
+  g.beginPath()
+  g.roundRect(-3.4, -8.4, 6.8, 9, 2.4)
+  g.fillStyle = lit ? "#ffd257" : "#4b4558"
+  g.fill()
+  edge(g, 1)
+  line(g, INK, 0.8, [0, -8], [0, 0.4])
+  g.beginPath()
+  g.arc(0, -9, 2, Math.PI, TAU)
+  edge(g, 1)
+}
+/** A small cup on the way: a pennant while it waits, a blossom once it is filled. */
+export function drawSmallCup(g: G, done: boolean, up: number): void {
+  dot(g, 0, 0, 5.4, "#fff3dc")
+  dot(g, 0, 0, 4.4, "#2a1c30")
+  g.save()
+  g.rotate(up)
+  if (done) {
+    g.translate(-6, -6)
+    drawBloom(g, 12, true)
+  } else {
+    line(g, INK, 1.3, [0, 0], [0, -11])
+    g.beginPath()
+    g.moveTo(0, -11)
+    g.lineTo(6.4, -8.6)
+    g.lineTo(0, -6.2)
+    g.closePath()
+    g.fillStyle = "#ffc94a"
+    g.fill()
+    edge(g, 0.8)
+  }
+  g.restore()
+}
+/** The child's log; or the place where it may lie. */
+export function drawLog(g: G, [a, b, c, d]: Seg, laid: boolean, wave: number): void {
+  g.lineCap = "round"
+  if (!laid) {
+    g.setLineDash([1.4, 3])
+    line(g, "#fff6dc", 5 + wave, [a, b], [c, d])
+    g.setLineDash([])
+    dot(g, (a + c) / 2, (b + d) / 2, 2.6, "#fff6dc")
+    edge(g, 0.8)
+    return
+  }
+  line(g, INK, 5.2, [a, b], [c, d])
+  line(g, "#a8693f", 3.8, [a, b], [c, d])
+  line(g, "#d59a63", 1.2, [a - 0.4, b - 0.6], [c - 0.4, d - 0.6])
+  dot(g, c, d, 1.9, "#f0cf9e")
+  edge(g, 0.7)
 }
 /** Drawn over the banks, so that it is always whole. */
 export function drawFlag(g: G, [x, y]: Spot, up: number, wave: number): void {
@@ -810,7 +877,7 @@ export function drawBloom(g: G, s: number, full: boolean, color = INK): void {
   g.restore()
 }
 
-export type Mark = "play" | "gate" | "acorn" | "sun" | "plant" | "close" | "menu" | "home" | "again" | "lock" | "basket" | "check" | "clock" | "prev" | "next" | "ace"
+export type Mark = "play" | "gate" | "acorn" | "sun" | "plant" | "close" | "menu" | "home" | "again" | "lock" | "basket" | "check" | "clock" | "prev" | "next" | "ace" | "log"
 /** A small mark in an s × s box. */
 export function drawMark(g: G, name: Mark, s: number, color: string): void {
   g.scale(s / 24, s / 24)
@@ -904,6 +971,10 @@ export function drawMark(g: G, name: Mark, s: number, color: string): void {
     case "next":
       path([9, 5], [16, 12], [9, 19])
       break
+    case "log":
+      line(g, color, 7, [6, 18], [18, 6])
+      dot(g, 18, 6, 1.8, "#f0cf9e")
+      break
     case "ace":
       dot(g, 12, 16, 5, color)
       path([12, 14], [12, 3], [19, 6], [12, 9])
@@ -918,6 +989,13 @@ export function drawSmall(g: G, hole: Hole, t: Theme): void {
   for (const l of hole.lilies) drawLily(g, l.x, l.y, l.r, 0, l.spin)
   drawBanks(g, hole, t)
   for (const p of hole.posts) drawPost(g, p.kind, p.x, p.y, p.r, 0)
+  for (const s of hole.stops) {
+    g.save()
+    g.translate(s.x, s.y)
+    if (s.kind === "lamp") drawLamp(g, true, 0)
+    else drawSmallCup(g, false, 0)
+    g.restore()
+  }
   drawCup(g, hole.cup, 0)
   drawFlag(g, hole.cup, 0, 0)
   dot(g, hole.tee[0], hole.tee[1], 4, "#e8a94f")

@@ -9,7 +9,7 @@ import { SAVE } from "../save.ts"
 import { WARDROBE } from "../wardrobe.ts"
 import { BASKET_EVERY, bloomsFor, type HoleDone, Seam } from "./seam.ts"
 
-const DONE: HoleDone = { n: 0, day: "", strokes: 2, par: 2, nudged: false, hops: 0, before: [] }
+const DONE: HoleDone = { n: 0, day: "", strokes: 2, par: 2, nudged: false, long: false, hops: 0, before: [] }
 async function ready(options: FakeOptions = {}) {
   const fake = fakeArcade({ skus: WARDROBE.skus, ...options })
   const seam = new Seam(fake.arcade, { wait: () => Promise.resolve() })
@@ -34,7 +34,7 @@ test("everything a child has is there on the next visit", async () => {
     hops: 7,
     ease: 2,
     day: { date: "2026-12-20", best: 3, streak: 4, days: 9 },
-    left: [{ n: 31, day: "", x: 402, y: 877, strokes: 3, blooms: [2] }, { n: -1, day: "2026-12-20", x: 100, y: 1200, strokes: 1, blooms: [] }],
+    left: [{ n: 31, day: "", x: 402, y: 877, strokes: 3, nudged: true, hops: 1, did: 1, log: 2, blooms: [2] }, { n: -1, day: "2026-12-20", x: 100, y: 1200, strokes: 1, nudged: false, hops: 0, did: 0, log: 0, blooms: [] }],
     rests: 2,
     told: ["plant:bluebell"],
     seen: 1,
@@ -72,8 +72,8 @@ test("blossoms: all three at par, one always", () => {
 
 test("a child who is carried meets a wider cup, and par takes one step back", async () => {
   const { seam } = await ready()
-  seam.holed({ ...DONE, strokes: 7, nudged: true })
-  seam.holed({ ...DONE, n: 1, strokes: 8 })
+  seam.holed({ ...DONE, strokes: 7, nudged: true, long: true })
+  seam.holed({ ...DONE, n: 1, strokes: 8, long: true })
   assert.equal(seam.save.ease, 2)
   seam.holed({ ...DONE, n: 2 })
   assert.equal(seam.save.ease, 1)

@@ -62,6 +62,12 @@ export class Sound {
       case "over":
         this.band.sound("over", { weight: 0.5, pan })
         break
+      case "lamp":
+        this.band.sound("leaf", { degree: 3, weight: 0.9, pan })
+        break
+      case "small":
+        this.band.sound("drop", { weight: 0.7 })
+        break
       case "cup":
         this.band.sound("drop", { weight: 1 })
         break

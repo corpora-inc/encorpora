@@ -4,7 +4,7 @@
 // for or ridden.
 
 import { type Rng, stream } from "../../../../parts/rng/index.ts"
-import { type Frog, type Gate, type Hole, HZ, L, type Lily, type Post, R, type Sand, type Seg, size, type Spot, type Stream, W } from "./sim.ts"
+import { type Frog, type Gate, type Hole, HZ, L, type Lily, type Post, R, type Sand, type Seg, size, type Spot, type Stop, type Stream, W } from "./sim.ts"
 
 export type Thing = "stone" | "sand" | "stream" | "lily" | "frog" | "gate" | "toadstool"
 export type Plan = {
@@ -15,6 +15,11 @@ export type Plan = {
   readonly things: readonly Thing[]
   /** How often two cells of the way that touch are one room: a shorter way for who sees it. */
   readonly rooms: number
+  /** Before the cup opens: lanterns to roll through, small cups to go into. */
+  readonly lamps: number
+  readonly cups: number
+  /** The child may lay a log. */
+  readonly log: boolean
 }
 const EDGE = 5
 
@@ -43,6 +48,14 @@ function walk(rng: Rng, p: Plan): Cell[] {
   }
   if (!go()) throw new Error(`no way of ${p.long} cells in ${p.cols} by ${p.rows}`)
   return path
+}
+
+/** How far a place is from a line. */
+export function fromLine(w: Seg, x: number, y: number): number {
+  const ex = w[2] - w[0]
+  const ey = w[3] - w[1]
+  const t = Math.max(0, Math.min(1, ((x - w[0]) * ex + (y - w[1]) * ey) / (ex * ex + ey * ey || 1)))
+  return size(x - w[0] - ex * t, y - w[1] - ey * t)
 }
 
 export function makeHole(seed: number, plan: Plan): Hole {
@@ -183,5 +196,33 @@ export function makeHole(seed: number, plan: Plan): Hole {
     }
     return { ...f, tx, ty }
   }
-  return { seed, way: [...path.slice(0, -1).map(mid), cup], cells: path.map((c) => [x0(c[0]), y0(c[1]), cw, ch] as const), tee, cup, walls, slants, posts, sand, streams, lilies, frogs: frogs.map(softly), gates }
+  const way: Spot[] = [...path.slice(0, -1).map(mid), cup]
+  /** Whether a thing so big stands free here. */
+  const roomAt = (x: number, y: number, r: number): boolean =>
+    walls.every((w) => fromLine(w, x, y) > r) && posts.every((p) => size(p.x - x, p.y - y) > p.r + r) && frogs.every((f) => size(f.x - x, f.y - y) > r + 9 && size(f.tx - x, f.ty - y) > r + 3) && size(cup[0] - x, cup[1] - y) > r + 9
+  const stops: Stop[] = []
+  const cells = rng.shuffle(path.map((_, i) => i).slice(1, -1))
+  for (const kind of [...Array<"cup">(plan.cups).fill("cup"), ...Array<"lamp">(plan.lamps).fill("lamp")]) {
+    // A lantern stands out of the way, so that it must be gone for; a small cup nearer the middle.
+    const share = kind === "lamp" ? 0.26 : 0.12
+    search: for (const i of cells) {
+      if (stops.some((s) => s.i === i)) continue
+      const [mx, my] = mid(path[i] as Cell)
+      for (const [dx, dy] of rng.shuffle([[1, 1], [1, -1], [-1, 1], [-1, -1]] as [number, number][])) {
+        const [x, y] = [mx + dx * cw * share, my + dy * ch * share]
+        if (!roomAt(x, y, 6)) continue
+        stops.push({ kind, x, y, i })
+        break search
+      }
+    }
+  }
+  stops.sort((a, b) => a.i - b.i)
+  // Every place a log could lie, both ways round; `threeLogs` in gardens.ts keeps three of them.
+  const logs: Seg[] = []
+  if (plan.log) for (const i of cells) {
+    const [x, y] = mid(path[i] as Cell)
+    const q = Math.min(cw, ch) * 0.24
+    if (posts.every((p) => size(p.x - x, p.y - y) > p.r + q + R) && stops.every((s) => size(s.x - x, s.y - y) > q + 5) && frogs.every((f) => size(f.x - x, f.y - y) > q + 5)) logs.push([x - q, y - q, x + q, y + q], [x - q, y + q, x + q, y - q])
+  }
+  return { seed, way, stops, logs, cells: path.map((c) => [x0(c[0]), y0(c[1]), cw, ch] as const), tee, cup, walls, slants, posts, sand, streams, lilies, frogs: frogs.map(softly), gates }
 }

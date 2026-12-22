@@ -50,9 +50,22 @@ export type Hole = {
   readonly lilies: readonly Lily[]
   readonly frogs: readonly Frog[]
   readonly gates: readonly Gate[]
+  /** What must be done before the cup opens: lanterns to roll through, small cups to go into. In the order of the way. */
+  readonly stops: readonly Stop[]
+  /** Where the child may lay one log, before the first stroke. */
+  readonly logs: readonly Seg[]
+}
+export type Stop = { readonly kind: "lamp" | "cup"; readonly x: number; readonly y: number; /** Its cell on the way. */ readonly i: number }
+export const LAMP_R = 5
+/** All of them done, a bit each. */
+export const allDone = (hole: Hole): number => (1 << hole.stops.length) - 1
+/** With the child's log laid; -1: none. */
+export const withLog = (hole: Hole, log: number): Hole => {
+  const at = hole.logs[log]
+  return at ? { ...hole, walls: [...hole.walls, at] } : hole
 }
 export type Shot = { /** Radians: 0 to the right, a quarter turn is down. */ readonly angle: number; /** 0 to 1. */ readonly power: number }
-export type HappeningKind = "bank" | "stone" | "toadstool" | "gate" | "sand" | "stream" | "lily" | "hop" | "land" | "over" | "cup" | "rest"
+export type HappeningKind = "bank" | "stone" | "toadstool" | "gate" | "sand" | "stream" | "lily" | "hop" | "land" | "over" | "cup" | "lamp" | "small" | "rest"
 export type Happening = { readonly kind: HappeningKind; readonly x: number; readonly y: number; /** 0 to 1. */ readonly hard: number }
 type Tell = ((what: Happening) => void) | null
 
@@ -117,6 +130,8 @@ export class Roll {
   bounces = 0
   /** The way rolled. */
   far = 0
+  /** Which stops are done, a bit each. */
+  did: number
   readonly hole: Hole
   /** How much kinder the cup is, 0 to 3. */
   readonly ease: number
@@ -128,7 +143,8 @@ export class Roll {
   private under = 0
   private over = false
 
-  constructor(hole: Hole, from: Spot, shot: Shot, tick: number, ease = 0) {
+  constructor(hole: Hole, from: Spot, shot: Shot, tick: number, ease = 0, did = 0) {
+    this.did = did
     this.hole = hole
     this.x = from[0]
     this.y = from[1]
@@ -154,7 +170,8 @@ export class Roll {
     }
     const carried = this.ground(tell)
     // The cup draws in what is already nearly there.
-    const [cx, cy] = hole.cup
+    const goal = this.did === allDone(hole) ? hole.cup : this.small()
+    const [cx, cy] = goal ?? [-99, -99]
     const cd = size(cx - this.x, cy - this.y)
     const mouth = 4.4 + this.ease * 0.7
     const near = cd < mouth + 4.5 && this.speed < 75
@@ -184,14 +201,22 @@ export class Roll {
         return
       }
     }
-    if (size(cx - this.x, cy - this.y) < mouth) {
+    hole.stops.forEach((s, i) => {
+      if (s.kind !== "lamp" || this.did & (1 << i) || size(s.x - this.x, s.y - this.y) > R + LAMP_R) return
+      this.did |= 1 << i
+      tell?.({ kind: "lamp", x: s.x, y: s.y, hard: 0.5 })
+    })
+    if (goal && size(cx - this.x, cy - this.y) < mouth) {
       if (this.speed < 112 + this.ease * 26) {
-        this.holed = this.done = true
+        const small = hole.stops.findIndex((s) => s.x === cx && s.y === cy)
+        if (small >= 0) this.did |= 1 << small
+        else this.holed = true
+        this.done = true
         const hard = this.speed / FULL
         this.x = cx
         this.y = cy
         this.vx = this.vy = 0
-        tell?.({ kind: "cup", x: cx, y: cy, hard })
+        tell?.({ kind: small >= 0 ? "small" : "cup", x: cx, y: cy, hard })
         return
       }
       if (!this.over) tell?.({ kind: "over", x: cx, y: cy, hard: 1 })
@@ -207,6 +232,11 @@ export class Roll {
       this.vx = this.vy = 0
       tell?.({ kind: "rest", x: this.x, y: this.y, hard: 0 })
     }
+  }
+  /** The small cup it is over or near, if that is still to do. */
+  private small(): Spot | null {
+    for (const [i, s] of this.hole.stops.entries()) if (s.kind === "cup" && !(this.did & (1 << i)) && size(s.x - this.x, s.y - this.y) < 12) return [s.x, s.y]
+    return null
   }
   private fly(frog: Frog, tell: Tell): void {
     this.hop = Math.min(1, this.hop + 1 / HOP_TICKS)
@@ -287,15 +317,15 @@ export class Roll {
 }
 
 /** Where a stroke ends. */
-export function play(hole: Hole, from: Spot, shot: Shot, tick: number, ease = 0): Roll {
-  const roll = new Roll(hole, from, shot, tick, ease)
+export function play(hole: Hole, from: Spot, shot: Shot, tick: number, ease = 0, did = 0): Roll {
+  const roll = new Roll(hole, from, shot, tick, ease, did)
   while (!roll.done) roll.step()
   return roll
 }
 
 /** What is shown while aiming: the way to the first bounce, and a little beyond. It is the very same roll. */
-export function foresee(hole: Hole, from: Spot, shot: Shot, tick: number, ease = 0, gap = 6, beyond = 24): readonly Spot[] {
-  const roll = new Roll(hole, from, shot, tick, ease)
+export function foresee(hole: Hole, from: Spot, shot: Shot, tick: number, ease = 0, did = 0, gap = 6, beyond = 24): readonly Spot[] {
+  const roll = new Roll(hole, from, shot, tick, ease, did)
   const dots: Spot[] = []
   let next = gap
   let end = Number.POSITIVE_INFINITY
