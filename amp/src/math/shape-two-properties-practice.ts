@@ -382,9 +382,9 @@ export const shapeTwoProperties = chainFamily({
       wrong,
       hint: diagram
         ? both
-          ? `The question mark is where the two circles overlap. Cross out each shape that is missing one of the two properties. Test "${A.set.toLowerCase()}" first.`
+          ? `The question mark is where the two circles overlap. Cross out each shape that is missing one of the two properties. Test "${A.set.toLowerCase()}" first, then "${B.set.toLowerCase()}".`
           : `The question mark is inside the circle "${A.set}" but outside the circle "${B.set}". Keep the shapes that pass the first test, then check the second.`
-        : `Use one property at a time. First keep only the shapes where this is true: the shape ${A.has}. Then test those for the second property.`,
+        : `Use one property at a time. First keep only the shapes where this is true: the shape ${A.has}. Then look among those for one that ${both ? B.has : B.not}.`,
       explanation: (name) => [
         A.look,
         B.look,

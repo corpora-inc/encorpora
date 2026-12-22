@@ -263,7 +263,7 @@ export const polygonPerimeter = chainFamily({
         ...numberSurface({
           prompt,
           answer: String(total),
-          label: `Perimeter (${short})`,
+          label: `Perimeter (${many})`,
           hint,
           explanation: [
             `Perimeter is the distance around a figure, so count along the outline and not the squares inside.`,
@@ -290,7 +290,7 @@ export const polygonPerimeter = chainFamily({
         ...numberSurface({
           prompt,
           answer: String(find ? total : s),
-          label: find ? `Perimeter (${short})` : `Side length (${short})`,
+          label: find ? `Perimeter (${many})` : `Side length (${many})`,
           hint,
           explanation: find
             ? [
@@ -324,7 +324,7 @@ export const polygonPerimeter = chainFamily({
         ...numberSurface({
           prompt,
           answer: String(total),
-          label: `Perimeter (${short})`,
+          label: `Perimeter (${many})`,
           hint,
           explanation: [
             `Perimeter is the distance around a figure, so add the lengths of all its sides.`,
@@ -351,7 +351,7 @@ export const polygonPerimeter = chainFamily({
       ...numberSurface({
         prompt,
         answer: String(missing),
-        label: `Side length (${short})`,
+        label: `Side length (${many})`,
         hint,
         explanation: [
           `The perimeter is all ${n} sides added together, and ${known.length} of them are known.`,
