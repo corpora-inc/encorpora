@@ -120,7 +120,12 @@ export function Agreement({
         onChange={(event) => setName(event.target.value)}
       />
       <FormNote error={error} />
-      <Button variant="primary" type="submit" aria-busy={busy} disabled={busy}>
+      <Button
+        variant={accepted ? "secondary" : "primary"}
+        type="submit"
+        aria-busy={busy}
+        disabled={busy}
+      >
         {accepted ? "Accept the new version" : "Accept the agreement"}
       </Button>
     </Form>
@@ -148,7 +153,12 @@ export function Agreement({
       )}
       {newer && canAccept && (
         <div className={styles.newerAgreement}>
-          <p>A newer version is available ({formatDay(AGREEMENT_VERSION)}).</p>
+          <p>
+            A newer version is available{" "}
+            <span className={styles.newerDate}>
+              ({formatDay(AGREEMENT_VERSION)}).
+            </span>
+          </p>
           <p>{currentAgreement.adds}</p>
           <Button variant="secondary" onClick={() => read(AGREEMENT_VERSION)}>
             Read the new version
