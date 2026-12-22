@@ -82,5 +82,19 @@ export function lessonFor(shape: Shape, val: readonly number[], seen: ReadonlySe
   return best
 }
 
+/** What to show now: about one of the squares `first`, if there is something to show there; and never a number that is wrong, though the board, with a wrong number on it, may point to one. */
+export function lessonNow(play: { readonly shape: Shape; readonly val: readonly number[]; readonly solution: readonly number[] }, first: readonly number[], seen: ReadonlySet<string>): Lesson | null {
+  const { shape, val, solution } = play
+  // The child's wrong numbers are not reasoned from: nothing is shown that leans on one.
+  const sound = (l: Lesson | null): Lesson | null => (l && l.digit === solution[l.goal] && l.roll.every((c) => val[c] === solution[c]) ? l : null)
+  for (const c of first) {
+    const l = c >= 0 ? sound(lessonAt(shape, val, c, seen)) : null
+    if (l) return l
+  }
+  const all = Array.from({ length: shape.cells }, (_, c) => sound(lessonAt(shape, val, c, seen))).filter((l): l is Lesson => l !== null)
+  const best = lessonFor(shape, val, seen)
+  return sound(best) ?? all.find((l) => l.kind !== "all") ?? all[0] ?? null
+}
+
 /** Whether every number a reason shows is on the board where it says. */
 export const shows = (val: readonly number[], r: Reason): number => r.roll.reduce((m, c) => m | (val[c] ? bit(val[c] as number) : 0), 0)

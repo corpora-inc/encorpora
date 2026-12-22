@@ -161,7 +161,7 @@ test("leaning on the bird brings gentler starts, and a win alone takes them away
 test("a save from the first version loads whole, and nothing in it is lost", () => {
   const old = { v: 1, salt: 991, turn: { 4: 5 }, wins: { "4-plain-1": 31, day: 11 }, solo: 40, seeds: 245, daily: { date: "", done: 0, days: 11, months: { "2026-12": 5 } }, own: ["bird-owl"], gifts: ["bird:finch"], eggs: 2, seen: 1, bird: "finch", garden: "orchard", pics: "fruit", prefs: { size: 6, tier: { 6: 2 }, pattern: {}, pics: true, tell: false, auto: false }, open: { 4: openOf(small, 5, 9) }, aside: [], gone: ["9-7-1"] }
   const s = readSave(old)
-  assert.deepEqual(JSON.parse(JSON.stringify(s)), { ...old, met: { date: "", n: 0 }, lean: 0 })
+  assert.deepEqual(JSON.parse(JSON.stringify(s)), { ...old, toEgg: 0, met: { date: "", n: 0 }, lean: 0 })
 })
 
 test("the manifest sells what the catalog has, no more and no less", () => {

@@ -54,6 +54,8 @@ export type SaveData = {
   prefs: Prefs
   open: Partial<Record<Slot, Open>>
   aside: Open[]
+  /** Work done toward the next egg, in seeds. */
+  toEgg: number
   /** Days of play on which a visitor called, and the last of them. */
   met: { date: string; n: number }
   /** 0 to 4: how much the child has lately leaned on the bird. From 2, puzzles begin with a few squares planted. */
@@ -81,6 +83,7 @@ export const emptySave = (salt = 0): SaveData => ({
   open: {},
   aside: [],
   gone: [],
+  toEgg: 0,
   met: { date: "", n: 0 },
   lean: 0,
 })
@@ -140,6 +143,7 @@ export function readSave(data: unknown): SaveData {
     if (o && `${o.date ? "d" : ""}${o.kind.size}` === slot) save.open[slot] = o
   }
   if (Array.isArray(d["aside"])) save.aside = d["aside"].map(readOpen).filter((o): o is Open => o !== null && !o.date).slice(0, ASIDE_MAX)
+  save.toEgg = int(d["toEgg"], 1000)
   const met = obj(d["met"])
   save.met = { date: day(met["date"]), n: int(met["n"], 9999) }
   save.lean = int(d["lean"], LEAN_MAX)
@@ -164,6 +168,7 @@ export function mergeSaves(mine: SaveData, theirs: SaveData): SaveData {
   out.gifts = [...new Set([...mine.gifts, ...theirs.gifts])]
   out.eggs = Math.max(mine.eggs, theirs.eggs)
   out.seen = mine.seen | theirs.seen
+  out.toEgg = Math.max(mine.toEgg, theirs.toEgg)
   out.lean = Math.max(mine.lean, theirs.lean)
   out.met = { date: mine.met.date > theirs.met.date ? mine.met.date : theirs.met.date, n: Math.max(mine.met.n, theirs.met.n) }
   for (const slot of SLOTS) {

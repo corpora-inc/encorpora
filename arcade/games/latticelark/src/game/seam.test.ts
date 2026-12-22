@@ -278,6 +278,83 @@ test("what a win brings is named on its card, once", async () => {
   assert.ok(fresh.includes("pics:fruit") && fresh.includes("pattern:cross") && fresh.includes("bird:wren"))
 })
 
+test("a start asked for before the save has come waits for it, and nothing kept is lost", async () => {
+  const fake = fakeArcade()
+  const theirs = emptySave(5)
+  theirs.bird = "wren"
+  theirs.garden = "orchard"
+  theirs.pics = "fruit"
+  theirs.gifts = ["bird:wren", "garden:orchard", "pics:fruit"]
+  theirs.prefs.size = 9
+  theirs.prefs.tell = true
+  const d = deal(small, 0, 5)
+  theirs.open["4"] = { kind: small, turn: 0, salt: 5, date: "", at: 9, game: new Play(d.shape, d.givens, d.solution).toData() }
+  let answer: (r: LoadResult) => void = () => {}
+  fake.arcade.saves.load = () => new Promise((resolve) => {
+    answer = resolve
+  })
+  const seam = new Seam(fake.arcade, { wait: () => Promise.resolve(), salt: 7 })
+  const loading = seam.load()
+  const did: string[] = []
+  seam.whenLoaded(() => did.push("first"))
+  seam.whenLoaded(() => did.push(`starts with ${seam.wearing("bird")}, ${seam.save.prefs.size}, ${seam.save.open["4"] ? "the kept 4x4" : "none"}`))
+  await Promise.resolve()
+  assert.deepEqual(did, [], "nothing begins on a save that is not there yet")
+  answer({ ok: true, save: { data: theirs as unknown as Json, revision: 4 } })
+  await loading
+  assert.deepEqual(did, ["starts with wren, 9, the kept 4x4"], "the last thing asked for, once, on the save itself")
+  assert.equal(seam.save.garden, "orchard")
+  assert.equal(seam.save.prefs.tell, true)
+  assert.equal(fake.of("save.store").length, 0)
+  seam.whenLoaded(() => did.push("now"))
+  assert.equal(did.length, 2, "and at once from then on")
+})
+
+test("a start asked for goes ahead when the save cannot be had", async () => {
+  const fake = fakeArcade({ saves: false })
+  const seam = new Seam(fake.arcade, { wait: () => Promise.resolve(), salt: 7 })
+  let begun = false
+  seam.whenLoaded(() => {
+    begun = true
+  })
+  await seam.load()
+  assert.equal(begun, true)
+})
+
+test("one of today's, won and half way through again, is still there after a reload", async () => {
+  const fake = fakeArcade()
+  const theirs = emptySave(5)
+  recordWin(theirs, small, true, "2027-01-05")
+  const d = deal(small, 0, 5)
+  theirs.open["d4"] = { kind: small, turn: 0, salt: 0, date: "2027-01-05", at: 9, game: new Play(d.shape, d.givens, d.solution).toData() }
+  fake.answers.load.push({ ok: true, save: { data: theirs as unknown as Json, revision: 4 } })
+  const seam = new Seam(fake.arcade, { wait: () => Promise.resolve(), salt: 7 })
+  await seam.load()
+  assert.ok(seam.save.open["d4"])
+})
+
+test("the egg is reached over several visits, and waits through one that time ran out on", async () => {
+  let kept: SaveData = emptySave(5)
+  const visit = async (wins: number) => {
+    const fake = fakeArcade()
+    fake.answers.load.push({ ok: true, save: { data: JSON.parse(JSON.stringify(kept)) as Json, revision: 4 } })
+    const seam = new Seam(fake.arcade, { wait: () => Promise.resolve(), salt: 7 })
+    await seam.load()
+    let egg = false
+    for (let i = 0; i < wins; i++) egg = win(seam).egg
+    await seam.settled()
+    kept = JSON.parse(JSON.stringify(seam.save)) as SaveData
+    return { seam, egg }
+  }
+  assert.equal((await visit(2)).egg, false)
+  assert.equal((await visit(1)).egg, false)
+  assert.equal((await visit(1)).egg, true, "the fourth, on a third visit")
+  const later = await visit(1)
+  assert.equal(later.egg, true, "not taken, it is still there")
+  await later.seam.hatch()
+  assert.equal(later.seam.save.toEgg, 0)
+})
+
 test("a child who was leaning on the bird yesterday finds a gentle start today, and yesterday's visitor", async () => {
   const fake = fakeArcade()
   const theirs = { ...emptySave(5), lean: 3, met: { date: "2027-01-01", n: 4 } }
@@ -311,7 +388,13 @@ test("after time is up no round begins and nothing is reported", async () => {
 
 test("an egg comes after a few small puzzles or one large one, never after every one", async () => {
   const { seam } = await ready()
-  assert.deepEqual(Array.from({ length: 8 }, () => win(seam).egg), [false, false, false, true, false, false, false, true])
+  const eggs: boolean[] = []
+  for (let i = 0; i < 8; i++) {
+    const { egg } = win(seam)
+    eggs.push(egg)
+    if (egg) await seam.hatch()
+  }
+  assert.deepEqual(eggs, [false, false, false, true, false, false, false, true])
   const other = await ready()
   assert.equal(win(other.seam, large).egg, true)
 })
@@ -443,7 +526,7 @@ for (const wallet of [true, false]) {
       const { seam, of, state } = await ready({ wallet, problems })
       state.owned = wallet ? [] : null
       const eggs = Array.from({ length: 6 }, () => win(seam).egg)
-      assert.equal(eggs.filter(Boolean).length, problems ? 1 : 0)
+      assert.equal(eggs.filter(Boolean).length, problems ? 3 : 0, "from the fourth on it lies there until it is taken")
       assert.equal(win(seam, large, "2027-04-01").egg, problems)
       assert.equal((await seam.hatch())?.outcome ?? null, problems ? "correct" : null)
       assert.equal(seam.shop("garden").some((e) => e.price !== null), wallet)

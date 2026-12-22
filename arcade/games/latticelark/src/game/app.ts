@@ -14,7 +14,7 @@ import { toPlant } from "../core/planting.ts"
 import { DAY_PLANT, findPlant, nextStageAt, type Plant, PLANTS, type Stage as Growth, STAGES, stageOf } from "../core/plants.ts"
 import { type Hint, notesToShow, type Outcome, Play } from "../core/play.ts"
 import { hashSeed, Rng } from "../core/rng.ts"
-import { type Lesson, lessonAt, lessonFor, reasonFor } from "../core/reason.ts"
+import { type Lesson, lessonNow, reasonFor } from "../core/reason.ts"
 import { deal, firstTurn, type Puzzle } from "../core/scramble.ts"
 import { digitsOf, PATTERNS, type Pattern, SIZES, type Size } from "../core/shape.ts"
 import { makeSong, type Note, singBack } from "../core/song.ts"
@@ -503,6 +503,11 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
   }
   const wish = (n: Size) => kindFor(seam.save, n, (p) => seam.patternOpen(p))
   const openAt = (n: Size): Open | undefined => seam.save.open[String(n) as Slot]
+  /** A tap on the title: answered at once by the bird, and done when the save is here. */
+  const soon = (run: () => void) => () => {
+    if (!seam.isLoaded) stage.perch.rejoice()
+    seam.whenLoaded(run)
+  }
   const playSize = (n: Size) => {
     if (openAt(n) && carryOn(String(n) as Slot)) return
     fresh(wish(n))
@@ -898,6 +903,7 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
     hideHud()
     closeSheet()
     won = null
+    if (screen !== "home") turn()
     screen = "home"
     stage.birdShown = true
     demo()
@@ -906,7 +912,7 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
     const kind = open?.kind ?? wish(size)
     const play = h(
       "button",
-      { class: "primary play", on: () => playSize(seam.save.prefs.size) },
+      { class: "primary play", on: soon(() => playSize(seam.save.prefs.size)) },
       ic("play"),
       h("span", { class: "play-text" }, h("span", { class: "play-label", text: open ? "Continue" : "Play" }), h("span", { class: "play-sub", text: `${sizeText(size)} · ${say2(kind)}` })),
     )
@@ -919,14 +925,14 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
           {
             class: `size${n === size ? " on" : ""}`,
             label: `${n} by ${n}${openAt(n) ? ", one open" : ""}`,
-            on: () => {
+            on: soon(() => {
               if (seam.save.prefs.size === n) return
               seam.save.prefs.size = n
               void seam.store()
               sound.click()
               showHome()
               screenEl.querySelector<HTMLButtonElement>(".size.on")?.focus({ preventScroll: true })
-            },
+            }),
             attrs: { "aria-pressed": String(n === size) },
           },
           h("span", { text: sizeText(n) }),
@@ -944,10 +950,10 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
       h(
         "div",
         { class: "tiles" },
-        tile("choose-tile", "choose", "Choose", () => showChoose()),
-        tile("today-tile", "day", "Today", () => showToday(), h("span", { class: "threes", attrs: { "aria-hidden": "true" } }, ...[0, 1, 2].map((i) => h("i", { class: done & (1 << i) ? "on" : "" })))),
-        tile("garden-tile", "flower", "Garden", () => showGarden()),
-        tile("nest-tile", "bird", "Nest", () => showNest()),
+        tile("choose-tile", "choose", "Choose", soon(() => showChoose())),
+        tile("today-tile", "day", "Today", soon(() => showToday()), h("span", { class: "threes", attrs: { "aria-hidden": "true" } }, ...[0, 1, 2].map((i) => h("i", { class: done & (1 << i) ? "on" : "" })))),
+        tile("garden-tile", "flower", "Garden", soon(() => showGarden())),
+        tile("nest-tile", "bird", "Nest", soon(() => showNest())),
       ),
     )
     dress()
@@ -1301,7 +1307,7 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
           { class: "card-actions" },
           h("button", { class: "secondary round", label: "Home", on: () => leave(() => showHome()) }, ic("home")),
           h("button", { class: "secondary round", label: "Garden", on: () => leave(() => showGarden()) }, ic("flower")),
-          up && !seam.egg ? h("button", { class: "secondary up", on: () => fresh(up) }, h("span", { text: up.size === kind.size ? (STRENGTH[up.tier] as string) : sizeText(up.size) }), up.size === kind.size ? buds(up.tier) : null) : null,
+          up ? h("button", { class: "secondary up", on: () => fresh(up) }, h("span", { text: up.size === kind.size ? (STRENGTH[up.tier] as string) : sizeText(up.size) }), up.size === kind.size ? buds(up.tier) : null) : null,
           go,
         ),
       ),
@@ -1496,7 +1502,7 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
         pet()
         return
       }
-      playSize(seam.save.prefs.size)
+      soon(() => playSize(seam.save.prefs.size))()
       return
     }
     if (screen !== "play") return
@@ -1665,7 +1671,9 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
       else if (key === "u") undo()
       else if (key === "y") undo(true)
       else if (key === "n" || key === " ") toggleNotes()
-      else if (key === "h") hint()
+      else if (key === "h") {
+        if (!event.repeat) hint()
+      }
       else if (key === "enter" && hintNow) hint()
       else if (key === "escape") {
         if (hintNow) dropHint()
@@ -1744,8 +1752,7 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
     }
     if (twinsFor > 0 || sinceTouch < Math.min(patience, 0.5)) return
     // The square the child has chosen is the one to speak of, if there is something to show about it.
-    const mine = stage.chosen >= 0 ? lessonAt(play.shape, play.val, stage.chosen, shownKinds) : null
-    const want = mine ?? (lesson && !play.val[lesson.goal] ? lessonAt(play.shape, play.val, lesson.goal, shownKinds) : null) ?? lessonFor(play.shape, play.val, shownKinds)
+    const want = lessonNow(play, [stage.chosen, lesson?.goal ?? -1], shownKinds)
     if (!want) {
       handEl.hidden = true
       return

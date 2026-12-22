@@ -3,7 +3,7 @@ import { test } from "node:test"
 
 import { KINDS, kindKey } from "./bank.ts"
 import { Play } from "./play.ts"
-import { lessonAt, lessonFor, reasonFor, shows } from "./reason.ts"
+import { lessonAt, lessonFor, lessonNow, reasonFor, shows } from "./reason.ts"
 import { firstTurn } from "./scramble.ts"
 import { deal } from "./scramble.ts"
 import { bit } from "./shape.ts"
@@ -70,4 +70,29 @@ test("a child's first puzzle can be shown from beginning to end, and shows a row
     }
     for (const k of ["row", "col", "box"]) assert.ok(kinds.has(k), `salt ${salt}: ${k}`)
   }
+})
+
+test("with a wrong number on the board, the hand never shows another wrong one", () => {
+  let shown = 0
+  let turned = 0
+  for (let salt = 1; salt <= 120; salt++) {
+    const d = deal({ size: 4, pattern: "plain", tier: 1 }, 0, salt)
+    const start = new Play(d.shape, d.givens, d.solution)
+    for (const [cell, v] of start.val.entries()) {
+      if (v) continue
+      for (let n = 1; n <= 4; n++) {
+        if (n === start.solution[cell] || (start.shape.peers[cell] as readonly number[]).some((q) => start.val[q] === n)) continue
+        const p = new Play(d.shape, d.givens, d.solution)
+        p.put(cell, n)
+        const plain = lessonFor(p.shape, p.val)
+        if (plain && plain.digit !== p.solution[plain.goal]) turned++
+        const l = lessonNow(p, [], new Set())
+        if (!l) continue
+        shown++
+        assert.equal(l.digit, p.solution[l.goal])
+        assert.ok(!l.roll.includes(cell), "and nothing leans on the wrong one")
+      }
+    }
+  }
+  assert.ok(shown > 100 && turned > 20, `${shown} shown, ${turned} would have been wrong`)
 })

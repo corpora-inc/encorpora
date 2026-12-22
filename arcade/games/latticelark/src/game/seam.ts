@@ -56,7 +56,6 @@ export class Seam {
   private draining: Promise<void> | null = null
   private readonly unkept = new Set<string>()
   private roundOpen = false
-  private toEgg = 0
   private asking = false
   private buying = false
 
@@ -79,9 +78,8 @@ export class Seam {
       if (!loaded.ok) console.error(`[latticelark] the save could not be loaded (${loaded.code})`)
       else if (loaded.save) {
         const theirs = readSave(loaded.save.data)
-        // Nothing chosen yet on this device: the kept choices stand.
-        const merged = mergeSaves(this.save, theirs)
-        this.save = this.touched ? merged : { ...merged, bird: theirs.bird, garden: theirs.garden, pics: theirs.pics, prefs: theirs.prefs }
+        // Nothing has been done yet: the kept save is the save, whole. The screens wait for it (`whenLoaded`).
+        this.save = this.touched ? mergeSaves(this.save, theirs) : { ...theirs, salt: theirs.salt || this.save.salt }
         this.revision = Math.max(this.revision, loaded.save.revision)
         changed = true
       }
@@ -90,10 +88,20 @@ export class Seam {
     } finally {
       this.loaded = true
       this.markLoaded()
+      const run = this.wanted
+      this.wanted = null
+      run?.()
     }
     return changed
   }
   private touched = false
+
+  private wanted: (() => void) | null = null
+  /** What a child asks for before the save has come is done as soon as it is here (or cannot be had), so nothing kept is written over. The last thing asked for wins. */
+  whenLoaded(run: () => void): void {
+    if (this.loaded) run()
+    else this.wanted = run
+  }
 
   get isLoaded(): boolean {
     return this.loaded
@@ -231,7 +239,7 @@ export class Seam {
     const after = haveKeys(this.save, this.owned())
     this.visit.won += 1
     this.visit.seeds += won.seeds
-    this.toEgg += won.seeds
+    this.save.toEgg += won.seeds
     void this.store()
     if (!this.arcade.over) this.arcade.report("puzzle-finished", { size: kind.size, pattern: kind.pattern, strength: kind.tier, helped: Math.min(81, play.helped), daily: date ? "yes" : "no" })
     this.endRound(squares)
@@ -250,8 +258,7 @@ export class Seam {
   /** After a win: whether an egg lies in the nest, once enough has been grown and if a problem can be asked. */
   offerEgg(): boolean {
     this.egg = false
-    if (!this.canAsk || this.toEgg < EGG_EVERY) return false
-    this.toEgg = 0
+    if (!this.canAsk || this.save.toEgg < EGG_EVERY) return false
     this.egg = true
     return true
   }
@@ -275,7 +282,11 @@ export class Seam {
       this.asking = false
     }
     if (outcome !== "unavailable" && !this.arcade.over) this.arcade.report("offer", { outcome })
-    if (outcome === "correct" || outcome === "incorrect") this.egg = false
+    if (outcome === "correct" || outcome === "incorrect") {
+      this.egg = false
+      this.save.toEgg = 0
+      if (outcome === "incorrect") void this.store()
+    }
     let gift: Item | null = null
     let seeds = 0
     if (outcome === "correct") {
