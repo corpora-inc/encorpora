@@ -174,3 +174,32 @@ test("family report composers use family and parent names, escape them, and pres
   }).html;
   assert.match(school, /decided by the teacher/);
 });
+
+test("a progress report counts every skill, not the ten it lists, and says what the count means", () => {
+  const objectives = Array.from({ length: 10 }, (_, at) => ({
+    skillId: `s${at}`,
+    title: `Skill ${at}`,
+    strand: "fractions",
+    day: "2026-11-02",
+  }));
+  const report = (counted: { earned?: number; gained?: number }) =>
+    progressReportHtml({
+      paper: "A4",
+      name: "Ana",
+      first: "Ana",
+      subtitle: "",
+      facts: [],
+      today: "2026-11-10",
+      record: { ...record, objectives, ...counted },
+    }).html;
+  // A family's: every skill earned, the number on the child's page.
+  const family = report({ earned: 76 });
+  assert.match(family, /<h2>Skills earned<\/h2>/);
+  assert.match(family, /76 skills in all, each right once without help/);
+  assert.match(family, /And 66 earlier skills\./);
+  assert.doesNotMatch(family, /10 skills|this year/);
+  // A teacher's: this year's, as a grade counts them.
+  const teacher = report({ gained: 35 });
+  assert.match(teacher, /35 skills this year, each right twice without help/);
+  assert.match(teacher, /And 25 earlier skills\./);
+});

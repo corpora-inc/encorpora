@@ -63,8 +63,35 @@ export function shuffled(seed: number): number[] {
   return deck
 }
 
+/** Seeds from here on are shuffled loosely. */
+export const LOOSE = 2_000_000_000
+
+/**
+ * A loose shuffle, as an easy hand leaves the cards: small packets of up to
+ * four that follow each other in one suit stay together, in any order.
+ */
+export function loose(seed: number): number[] {
+  const rng = new Rng(seed - LOOSE)
+  const packets: number[][] = []
+  for (let quarter = 0; quarter < 4; quarter++) {
+    let top = 12
+    while (top >= 0) {
+      const n = Math.min(top + 1, 1 + rng.int(4))
+      packets.push(Array.from({ length: n }, (_, i) => quarter * 13 + top - i))
+      top -= n
+    }
+  }
+  for (let i = packets.length - 1; i > 0; i--) {
+    const j = rng.int(i + 1)
+    const t = packets[i] as number[]
+    packets[i] = packets[j] as number[]
+    packets[j] = t
+  }
+  return packets.flat()
+}
+
 export function deal(v: Variant, seed: number): State {
-  const deck = shuffled(seed)
+  const deck = seed >= LOOSE ? loose(seed) : shuffled(seed)
   const cols: number[][] = []
   const down: number[] = []
   for (let c = 0; c < v.cols; c++) {

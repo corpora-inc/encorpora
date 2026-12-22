@@ -17,8 +17,8 @@ const SIZES: readonly (readonly [number, number, Insets, least: number])[] = [
   [568, 276, none, 38],
   [768, 1024, { ...none, top: 24, bottom: 20 }, 86],
   [1024, 768, none, 76],
-  [1280, 800, none, 90],
-  [1440, 900, none, 100],
+  [1280, 800, none, 112],
+  [1440, 900, none, 124],
 ]
 
 const rects = (l: Layout): [string, Rect][] => [
@@ -35,7 +35,8 @@ for (const [W, H, inset, least] of SIZES) {
   test(`${W}x${H}: every patience fits, apart, with cards of ${least} px or more`, () => {
     for (const v of VARIANTS) {
       const l = layoutFor(W, H, inset, v)
-      const want = v.cols > 7 ? least * 0.86 : least
+      // Four burrows and an eighth column take more room; a turned three takes a little.
+      const want = v.cols > 7 ? Math.min(least * 0.86, 92) : v.draw === 3 ? least * 0.9 : least
       assert.ok(l.w >= want, `${v.id}: cards ${l.w.toFixed(1)} wide, want ${want.toFixed(1)}`)
       const all = rects(l)
       for (const [name, r] of all) {

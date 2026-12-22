@@ -1,8 +1,11 @@
-// Where everything on the table goes, for any frame. Two arrangements:
+// Where everything on the table goes, for any frame. Three arrangements:
 //
 //   tall   the piles in a row over the columns, the bar with Burr under them
 //   side   stock and buttons to the left, homes and Burr to the right, and the
 //          columns the whole height between
+//
+//   tower  the same, with a single pile to each side: homes in one tall stack,
+//          Burr on the hill over the buttons, and the widest cards of all
 //
 // The one that gives the bigger card wins. Nothing scrolls: a column longer
 // than its room draws closer together, hidden cards first.
@@ -58,12 +61,17 @@ export function layoutFor(width: number, height: number, inset: Insets, v: Varia
   const tall = tallLayout(W, H, inset, v)
   if (W - inset.left - inset.right < (H - inset.top - inset.bottom) * 1.02) return tall
   const side = sideLayout(W, H, inset, v)
-  return side.w >= tall.w * 0.78 ? side : tall
+  const best = side.w >= tall.w * 0.78 ? side : tall
+  const tower = towerLayout(W, H, inset, v)
+  return tower && tower.w > best.w * 1.06 ? tower : best
 }
 
 /** The biggest card up to `wide` whose needs fit `room`. */
 function fit(wide: number, room: number, needs: (w: number) => number): number {
-  let w = Math.min(wide, 128)
+  return fitTo(Math.min(wide, 128), room, needs)
+}
+function fitTo(wide: number, room: number, needs: (w: number) => number): number {
+  let w = wide
   while (w > 24 && needs(w) > room) w -= 0.5
   return w
 }
@@ -179,6 +187,68 @@ function sideLayout(W: number, H: number, inset: Insets, v: Variant): Layout {
           { x: bx + BUTTON + 8, y: by, w: BUTTON, h: BUTTON },
         ],
     burr: { x: rx + panel / 2 - burrH * 0.6, y: floor - burrH, w: burrH * 1.2, h: burrH },
+    finish: { x: W / 2 - 105, y: floor - 64, w: 210, h: 56 },
+  }
+}
+
+/** Room for one pile each side, where the frame is tall enough to stack them; null where it is not. */
+function towerLayout(W: number, H: number, inset: Insets, v: Variant): Layout | null {
+  if (v.cells > 0) return null
+  const pad = Math.max(10, Math.min(24, W * 0.016))
+  const left = inset.left + pad
+  const right = W - inset.right - pad
+  const top = inset.top + Math.max(8, Math.min(18, H * 0.02))
+  const floor = H - inset.bottom - Math.max(6, H * 0.012)
+  const room = floor - top
+  const n = v.cols
+  const near = (w: number) => w * 0.1
+  const fan = v.draw === 3 ? 0.46 : 0
+  const panel = (w: number) => Math.max(w * (1 + 2 * fan), BUTTON * 2 + 8)
+  const gapOf = (w: number) => Math.max(4, w * 0.09)
+  // Side by side: the stock's panel, the columns and the homes, with an aisle between each.
+  const across = (w: number) => panel(w) + n * w + (n - 1) * gapOf(w) + w + 2 * w * 0.28
+  let wide = (right - left) / n
+  while (across(wide) > right - left) wide -= 0.25
+  const BURR = 78
+  const w = Math.min(
+    150,
+    fitTo(wide, room, (x) => Math.max(comfort(x), 4 * x * RATIO + 3 * near(x), (v.draw > 0 ? 2 : 1) * (x * RATIO + near(x)) + BURR + 2 * BUTTON + 22)),
+  )
+  if (w < 70) return null
+  const h = w * RATIO
+  const gap = gapOf(w)
+  const aisle = w * 0.28 + Math.min(w * 0.3, (right - left - across(w)) / 4)
+  const total = panel(w) + aisle + n * w + (n - 1) * gap + aisle + w
+  const lx = (left + right - total) / 2
+  const x0 = lx + panel(w) + aisle
+  const rx = x0 + n * w + (n - 1) * gap + aisle
+  const pile = (x: number, i: number): Rect => ({ x, y: top + i * (h + near(w)), w, h })
+  const by = floor - BUTTON - 2
+  const bx = lx + (panel(w) - (BUTTON * 2 + 8)) / 2
+  const lowest = top + (v.draw > 0 ? 2 : 1) * (h + near(w))
+  const burrH = Math.min(128, panel(w) / 1.2, by - BUTTON - 16 - lowest)
+  return {
+    side: true,
+    W,
+    H,
+    w,
+    h,
+    gap,
+    index: indexSize(w),
+    strip: stripFor(w),
+    cols: Array.from({ length: n }, (_, i) => ({ x: x0 + i * (w + gap), y: top })),
+    floor,
+    stock: v.draw > 0 || v.family === "spider" ? pile(lx + (panel(w) - w) / 2, 0) : null,
+    waste: v.draw > 0 ? pile(lx + panel(w) - w - (panel(w) - w * (1 + 2 * fan)) / 2, 1) : null,
+    fan: fan * w,
+    cells: [],
+    homes: [0, 1, 2, 3].map((i) => pile(rx, i)),
+    buttons: [
+      { x: bx, y: by, w: BUTTON, h: BUTTON },
+      { x: bx + BUTTON + 8, y: by - BUTTON - 8, w: BUTTON, h: BUTTON },
+      { x: bx + BUTTON + 8, y: by, w: BUTTON, h: BUTTON },
+    ],
+    burr: { x: lx + panel(w) / 2 - burrH * 0.6, y: by - BUTTON - 12 - burrH, w: burrH * 1.2, h: burrH },
     finish: { x: W / 2 - 105, y: floor - 64, w: 210, h: 56 },
   }
 }

@@ -41,6 +41,14 @@ test("the first gentle deals are easy enough for a child who never looks ahead",
   for (const seed of pools.classic.gentle.slice(0, 5)) assert.ok(simpleWins(deal(variant("classic"), seed), 10) >= 0.8)
 })
 
+test("gentle is gentle in every patience: a simple child wins more than one deal in three", () => {
+  for (const v of VARIANTS) {
+    const list = pools[v.id].gentle
+    const won = list.reduce((n, seed) => n + simpleWins(deal(v, seed), 10), 0) / list.length
+    assert.ok(won >= 0.35, `${v.name}: ${won.toFixed(2)}`)
+  }
+})
+
 test("deals come in order, none twice before all have been", () => {
   const n = poolSize("classic", "gentle")
   const seen = new Set(Array.from({ length: n }, (_, i) => dealNumber("classic", "gentle", i, 0).seed))

@@ -15,7 +15,7 @@ import { type Deal, Game, type Mood, MOODS } from "../core/game.ts"
 import { Mind } from "../core/mind.ts"
 import { looks as looksOf } from "../core/players.ts"
 import { Rng } from "../core/rng.ts"
-import { canMove, countOf, DIG, DRAW, deal as dealState, fromOf, HOME, legalMoves, liftable, rankOf, suitOf, toOf, WASTE } from "../core/rules.ts"
+import { canMove, countOf, DIG, DRAW, deal as dealState, fromOf, HOME, legalMoves, liftable, rankOf, suitOf, type State, toOf, WASTE, warm } from "../core/rules.ts"
 import { finish as finishMoves } from "../core/tap.ts"
 import { VARIANTS, variant, type VariantId } from "../core/variants.ts"
 import { type Moment, Voice } from "../core/voice.ts"
@@ -46,7 +46,7 @@ const LOOKS: readonly (readonly [Look, string])[] = [
 const MOOD_NAMES: Readonly<Record<Mood, readonly [name: string, line: string]>> = {
   gentle: ["Gentle", "Easy going. Always has a way home."],
   kind: ["Kind", "Trickier. Always has a way home."],
-  wild: ["Wild", "Any shuffle at all. Wins press gold."],
+  wild: ["Wild", "Some have no way home. Wins press gold."],
 }
 
 /** How long a problem's answer shows before play goes on (a tap skips it). */
@@ -124,6 +124,13 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
         guiding = false
       },
       refuse: () => view.burr.do("shake"),
+      misfit: (card, on) => {
+        // The right rank on the wrong family: the one rule nobody can guess.
+        const v = game?.state.v
+        if (!v || v.family === "spider" || rankOf(card) !== rankOf(on) - 1) return
+        view.burr.do("shake")
+        if (roomToSpeak()) show(warm(suitOf(v, card)) ? "Warm goes on cool." : "Cool goes on warm.")
+      },
     },
     lookNow,
     layoutFor(320, 568, { top: 0, right: 0, bottom: 0, left: 0 }, variant("classic")),
@@ -197,12 +204,16 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
     const top = l.burr.y - 44
     const s = game?.state
     if (!s) return false
-    if (l.side && top <= Math.max(...l.homes.map((r) => r.y + r.h))) return false
     // The widest words there are, kept on the screen as `placeBubble` keeps them.
     const wide = 200
     const i = insets()
     const from = Math.max(i.left + 6, Math.min(l.burr.x + l.burr.w / 2 - wide / 2, l.W - i.right - 6 - wide))
-    return view.spots().every((r, c) => c >= l.cols.length || r.x > from + wide || r.x + r.w < from || r.y + r.h < top - 4 || (s.cols[c] as number[]).length === 0)
+    return view.spots().every((r, c) => {
+      if (r.x > from + wide || r.x + r.w < from) return true
+      // A column reaches from its top to its last card; an empty one is in nobody's way.
+      if (c < l.cols.length) return r.y + r.h < top - 4 || (s.cols[c] as number[]).length === 0
+      return r.y + r.h < top - 4 || r.y > l.burr.y
+    })
   }
 
   function speak(moment: Moment, always = false): void {
@@ -365,6 +376,19 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
 
   let toldRun = 0
 
+  /** A card laid on one of the other family: the rule a new player has to see. */
+  const TURNS = 1
+  const taught = () => seam.seen(TURNS)
+  const isTurn = (s: State, m: number) => m >= 0 && toOf(m) < WASTE && s.v.family !== "spider" && (s.cols[toOf(m)] as number[]).length > 0
+
+  /** What the paw shows a child who waits: until the families have been seen to take turns, a move that shows it. */
+  function guide(g: Game): number {
+    const first = mind.line?.[0] as number
+    if (taught() || isTurn(g.state, first)) return first
+    const s = g.state
+    return legalMoves(s).filter((m) => isTurn(s, m) && looksOf(s, m) >= 4).sort((a, b) => looksOf(s, b) - looksOf(s, a))[0] ?? first
+  }
+
   function play(m: number, quick = false): boolean {
     const g = game
     if (!g || screen !== "play" || sheetOpen || arcade.over || arcade.paused || (finishing && !quick)) return false
@@ -412,6 +436,12 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
             view.burr.do("hop")
           } else if (rankOf(col[0] as number) === 12 && col.length === countOf(m)) speak("king")
         }
+      }
+      if (!taught() && !quick && isTurn(before, m)) {
+        seam.see(TURNS)
+        view.showPair(to, countOf(m))
+        const lead = (before.cols[to] as number[]).at(-1) as number
+        if (roomToSpeak()) show(warm(suitOf(s.v, lead)) ? "Cool on warm, in turns!" : "Warm on cool, in turns!")
       }
       if (step.runs > 0) {
         sound.suit(1)
@@ -1425,7 +1455,7 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
       if (mind.stuck && !stuckShown && !view.moving && !view.holding && idle > 0.7) showStuck("stuck")
       else if (guided && !guiding && idle > 2.4 && !view.moving && mind.line?.length) {
         guiding = true
-        view.showHint(mind.line[0] as number, 3)
+        view.showHint(guide(game), 3)
       } else if (guiding && !view.hinting) {
         guiding = false
         idle = 0

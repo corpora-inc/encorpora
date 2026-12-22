@@ -88,6 +88,8 @@ export type TableEvents = {
   readonly touch: () => void
   /** Nothing to do for that card. */
   readonly refuse: () => void
+  /** A card was let go on a pile that will not take it. */
+  readonly misfit: (card: number, on: number) => void
 }
 
 export type Looks = { readonly back: string; readonly table: string; readonly hat: string }
@@ -122,6 +124,7 @@ export class TableView {
   private bits: Bit[] = []
   private motes: Mote[] = []
   private hint: Hint | null = null
+  private pair: { place: number; t: number } | null = null
   private ribbons = [0, 0, 0, 0]
   private lastTap = { t: -1e9, x: 0, y: 0 }
   private clock = 0
@@ -205,6 +208,7 @@ export class TableView {
     this.held = null
     this.pointer = -1
     this.hint = null
+    this.pair = null
     this.chosen = null
     this.bits = []
     this.game = game
@@ -522,6 +526,10 @@ export class TableView {
       const to = this.goalAt(h)
       if (to >= 0 && !(own && own.place === h.from && h.from < WASTE && Math.abs(this.leadAt(h).x - (this.layout.cols[h.from]?.x ?? 0)) < this.layout.w * 0.4) && this.on.play(move(h.from, to, h.n))) return
       this.sound.back()
+      if (to < 0 && own && own.place !== h.from && own.place < WASTE) {
+        const col = this.game?.state.cols[own.place] ?? []
+        if (col.length > 0) this.on.misfit(h.cards[0] as number, col[col.length - 1] as number)
+      }
       for (const id of h.cards) {
         const c = this.cards[id] as Card
         c.pull = 21
@@ -682,6 +690,15 @@ export class TableView {
     if (m === null) return
     const r = this.rectOf(m < 0 ? STOCK : fromOf(m))
     if (r) this.burr.watch((r.x + r.w / 2 - (this.layout.burr.x + this.layout.burr.w / 2)) / (this.W * 0.4), -1)
+  }
+
+  private pairRun = 1
+
+  /** Light the two cards that met at the end of a column, each in the warmth of its suit. */
+  showPair(place: number, run: number): void {
+    this.pairRun = run
+    this.pair = { place, t: 0 }
+    this.stale = true
   }
 
   get hinting(): boolean {
@@ -874,6 +891,10 @@ export class TableView {
     }
     const home = this.shown?.home
     if (home) for (let i = 0; i < 4; i++) this.ribbons[i] = home[i] === 13 ? Math.min(1, (this.ribbons[i] as number) + dt * 2.6) : 0
+    if (this.pair) {
+      this.pair.t += dt
+      if (this.pair.t > 2.6) this.pair = null
+    }
     if (this.hint) {
       this.hint.t += dt
       if (this.hint.t > this.hint.loops * 1.35) {
@@ -915,7 +936,7 @@ export class TableView {
 
   /** Whether anything but the slow life of the place is moving. */
   get lively(): boolean {
-    return this.stale || this.held !== null || this.flourish !== null || this.hint !== null || this.bits.length > 0 || this.burr.busy || this.stressing > 0 || (this.title !== null && this.title.t < 1.5) || this.cards.some((c) => c.wait > 0 || c.vx !== 0 || c.vy !== 0 || c.face !== c.tface || c.shake > 0)
+    return this.stale || this.held !== null || this.flourish !== null || this.hint !== null || this.pair !== null || this.bits.length > 0 || this.burr.busy || this.stressing > 0 || (this.title !== null && this.title.t < 1.5) || this.cards.some((c) => c.wait > 0 || c.vx !== 0 || c.vy !== 0 || c.face !== c.tface || c.shake > 0)
   }
 
   draw(): void {
@@ -963,6 +984,7 @@ export class TableView {
     this.drawGoals(g)
     for (const { id, c } of flying) this.drawCard(g, id, c, 0)
     this.drawHint(g, s)
+    this.drawPair(g, s)
     if (this.held) {
       const h = this.held
       const lead = this.cards[h.cards[0] as number] as Card
@@ -1042,6 +1064,20 @@ export class TableView {
       y = (this.layout.cols[place] as { y: number }).y + (off[Math.max(0, col.length - n)] ?? 0)
     }
     this.ring(g, { x: r.x, y, w: r.w, h: r.y + r.h - y }, 1, this.dark ? "140, 236, 255" : "20, 96, 150")
+  }
+
+  private drawPair(g: G, s: State): void {
+    const p = this.pair
+    const col = p ? s.cols[p.place] : undefined
+    if (!p || !col || col.length < 2) return
+    const glow = this.calm ? 0.9 : Math.min(1, p.t * 5, (2.6 - p.t) * 3) * (0.75 + 0.25 * Math.cos(p.t * 5))
+    // The lower card is the one just laid, or the head of the run that was.
+    const run = Math.max(1, Math.min(col.length - 1, this.pairRun))
+    for (const id of [col[col.length - run - 1] as number, col[col.length - run] as number]) {
+      const c = this.cards[id] as Card
+      const h = Math.min(this.layout.h, c.at === col.length - 1 ? this.layout.h : ((this.cards[col[c.at + 1] as number] as Card).ty - c.ty) as number)
+      this.ring(g, { x: c.x + 2, y: c.y + 2, w: this.layout.w - 4, h: h - 4 }, glow, (suitOf(s.v, id) & 1) === 0 ? "240, 120, 20" : "20, 150, 170")
+    }
   }
 
   private drawHint(g: G, s: State): void {
