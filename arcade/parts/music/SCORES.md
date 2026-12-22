@@ -19,6 +19,7 @@ games share a system *and* a meter, and no two share a signature.
 | [`nine-ponds`](scores/hopcrown.ts) | for `hopcrown` | The five of China by pure fifths, never retuned, seated on another of the five for each pond (gong, zhi, yu, jue, shang), keys by fifths | 190.6 Hz | 66, four beats of four; 56 in snow, 74 in spring | none; a wood block in twelve against sixteen as frogs grow few | zither, lute, bass lute, two flutes, fiddle, mouth organ, stone chimes, wood block | A hop: a string plucked as the frog leaves and bent up a step to where it lands |
 | [`three-fold-sea`](scores/deepswarm.ts) | for `deepswarm` | Bohlen-Pierce (lambda): 3/1 for the octave, chords of 3:5:7 and 5:7:9, on voices with only odd overtones; up 25/21 in danger, down 9/7 for the guardian | 172.3 Hz | 132, seven as 2+2+3 | ours; a pipe in five and another in nine across it, cut twice as fine when the sea is full | hollow pipes, glass, reed, dark air, driven bass, heartbeat drum, sand, bubbles | A sonar ping whose echo comes back 5/3 higher |
 | [`egg-and-gong`](scores/dragonjar.ts) | for `dragonjar` | Maqam Hijaz in its own cents, no triads, a drone that changes its foot; Rast on the fourth in the garden, Hijazkar as the jar fills | 149 Hz | 104, four beats of two | Saidi (dum tek . dum dum . tek .) | oud, qanun, reed, plucked bass, glass, frame drum and riq, gong | The egg's three cracks, each with a gong that blooms under it |
+| [`moonvine`](scores/glowvine.ts) | for `glowvine` | The overtone scale, harmonics 8 to 16 of one string, over a sung drone; each world stands on another of its harmonics (1/1, up 9/8, down 3/4, down 7/8) | 286 Hz | 84, two beats of six | none; three across two, and glass in seven against twelve | overtone pipe, sung drone, glass rim, vine harp, glass, chime, frame drum, fireflies, crickets | A pipe that slides up harmonics 8, 9, 10, 11 and lets go there; the next catch answers with the 12th |
 
 ## Games that still make their own
 
@@ -27,7 +28,7 @@ one moves here it is given something of its own.
 
 | Game | Today |
 |---|---|
-| `dragonjar`, `wobblejam`, `glowvine`, `flip-canyon`, `tidebloom` | Major pentatonic on a piano's twelve, sines (C4, E4, G4, various, E4) |
+| `dragonjar`, `wobblejam`, `flip-canyon`, `tidebloom` | Major pentatonic on a piano's twelve, sines (C4, E4, G4, various, E4) |
 | `plumrow` | Major pentatonic, thumb piano, a key for each orchard |
 | `hopcrown` | A scale of five for each pond, slow |
 | `latticelark` | Birds, each with a mode of its own |
