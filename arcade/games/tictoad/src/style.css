@@ -395,3 +395,36 @@ canvas.lantern {
     transform: rotate(5deg);
   }
 }
+
+.half {
+  color: var(--soft);
+  font-size: 15px;
+}
+.sheet-card.menu .how-panel {
+  border-radius: 20px;
+}
+.new-thing > span {
+  max-width: 104px;
+  text-align: center;
+  line-height: 1.1;
+}
+/* Eighteen visitors. */
+.visitors .pages {
+  --r: 6;
+}
+@container (min-aspect-ratio: 1/1) {
+  .visitors .pages {
+    --r: 3;
+  }
+}
+.leaf.blank i {
+  background: var(--well);
+}
+/* The pages are afloat too. */
+.level:not(.locked) .pond-art,
+.look.chosen .swatch-art {
+  animation: rock 6s ease-in-out infinite;
+}
+.level:nth-child(even) .pond-art {
+  animation-delay: -2.5s;
+}

@@ -81,7 +81,10 @@ test("on nine ponds a pad sends the other side to its board, and three boards wi
       assert.ok(d.legal().length > 0)
       d = d.after(rng.pick(d.legal()))
     }
-    if (d.winner !== 3) assert.ok(d.boards.filter((x) => x === d.winner).length >= 3)
+    if (d.winner !== 3) {
+      const row = d.boardRow()
+      assert.ok(row?.length === 3 && row.every((k) => d.boards[k] === d.winner), "the row that won is a row of boards")
+    } else assert.equal(d.boardRow(), null)
   }
 })
 

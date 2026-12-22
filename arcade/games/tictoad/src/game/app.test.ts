@@ -11,12 +11,13 @@ import { PONDS } from "../core/ponds.ts"
 import { SAVE, type SaveData } from "../save.ts"
 import { startGame } from "./app.ts"
 
-type State = { pond: number; turn: 1 | 2; winner: number; moves: number[]; legal: number[]; busy: boolean; lens: number }
-type Hook = { win: () => void; start: (pond: number) => void; at: (cell: number) => { x: number; y: number }; state: () => State | null }
+type State = { pond: number; turn: 1 | 2; winner: number; moves: number[]; legal: number[]; busy: boolean; lens: number; lesson: boolean; wants: number[]; hint: number }
+type Hook = { win: () => void; start: (pond: number) => void; at: (cell: number) => { x: number; y: number; s: number }; state: () => State | null }
 
 /** `drawn`: what the drawing was asked for that is not a number: a hidden fault. */
-function open(load?: Promise<LoadResult>, options: FakeOptions = {}) {
+function open(load?: Promise<LoadResult>, options: FakeOptions = {}, [innerWidth, innerHeight]: readonly [number, number] = [390, 844]) {
   const page = fakePage()
+  Object.assign(globalThis.window, { innerWidth, innerHeight })
   const g: unknown = new Proxy(() => {}, {
     get: (_, name) => (...args: unknown[]) => {
       if (name !== "createLinearGradient") for (const a of args) if (typeof a === "number") assert.ok(Number.isFinite(a), `${String(name)}(${args.join()})`)
@@ -63,10 +64,10 @@ test("Play tapped before the save has come goes to the child's own pond, once it
   page.one(".play")?.click()
   await settle()
   assert.equal(of("round.begin").length, 0)
-  release(saved({ wins: [11, 11, 3, 0, 0, 0, 0, 0], pond: 2, hat: "leaf", gifts: ["hat:leaf"], lost: { sinking: 1, big: 1 } }))
+  release(saved({ wins: [11, 11, 3, 0, 0, 0, 0, 0], shares: [0, 0, 0, 1, 1, 1, 1, 1], lost: { wide: 1 }, pond: 2, hat: "leaf", gifts: ["hat:leaf"] }))
   await settle()
   assert.equal(of("round.begin").length, 1)
-  assert.equal(title(), "Wide Pond")
+  assert.equal(title(), "Sinking Pond")
   assert.ok(!stored<SaveData>() || (stored<SaveData>()?.hat === "leaf" && stored<SaveData>()?.wins[2] === 3))
 })
 
@@ -80,7 +81,7 @@ test("the winning pad pressed and time up a moment later: the win is kept", asyn
     emit("time-up")
     await settle()
     assert.equal(stored<SaveData>()?.wins[0], 1, `${wait} s`)
-    assert.equal(stored<SaveData>()?.game, null)
+    assert.equal(stored<SaveData>()?.left.length, 0)
     assert.deepEqual(of("round.end").map((c) => c.input), [1])
     assert.ok(page.one(".end-card"))
   }
@@ -176,6 +177,11 @@ test("every pond is played by finger to its end, in motion and without, and ever
       const { page, settle, frames, hook, state, tap, wait } = open(undefined, { settings: { reducedMotion } })
       await settle()
       hook().start(i)
+      if (i > 0) {
+        assert.ok(state().lesson, `${p.id}: its rule is shown`)
+        frames(2)
+        page.one(".sheet")?.querySelector(".primary")?.click()
+      }
       frames(1)
       for (let k = 0; k < 90 && state().winner === 0; k++) {
         wait()
@@ -217,4 +223,120 @@ test("the game plays itself when the check asks", async () => {
   await settle()
   frames(90)
   assert.ok(of("round.end").length >= 3, String(of("round.end").length))
+})
+
+/** A save with one game in the middle at a pond, everything met. */
+const midway = (pond: number, moves: number[], more: Partial<SaveData> = {}) => saved({ games: 10, seen: 1023, moons: 127, pond, wins: PONDS.map(() => 1), left: [{ pond, first: 1, match: { seed: 7, side: 0, ease: 0, moves, undone: 0, hints: 0 } }], ...more })
+
+test("the toad's eyes are on every pad where it could win, a finger's width from any other, at 320 wide", async () => {
+  // Every way for two snails and one gap to stand, the child to play.
+  const seen = new Map<number, { x: number; y: number }>()
+  for (const [moves, wants] of [
+    [[4, 0, 5, 3], [6]], [[1, 0, 5, 6], [3]], [[1, 3, 5, 6], [0]], [[0, 2, 3, 8], [5]], [[0, 5, 3, 8], [2]], [[0, 2, 3, 5], [8]], [[0, 7, 3, 8], [6]], [[3, 0, 8, 2], [1]], [[0, 1, 3, 7], [4]], [[0, 1, 3, 4], [7]], [[1, 0, 7, 4, 3, 2], [6, 8]],
+  ] as const) {
+    const { page, settle, frames, state, hook } = open(Promise.resolve(midway(0, [...moves])), {}, [320, 568])
+    await settle()
+    page.one(".play")?.click()
+    assert.deepEqual(state().wants, [], "not before it has looked")
+    frames(1)
+    assert.deepEqual(state().wants, wants)
+    for (const c of wants) seen.set(c, hook().at(c))
+    frames(9)
+    assert.deepEqual(state().wants, wants, "a sleepy toad keeps looking")
+  }
+  assert.equal(seen.size, 9)
+  for (const [a, p] of seen) for (const [b, q] of seen) if (a !== b) assert.ok(Math.hypot(p.x - q.x, p.y - q.y) >= 44, `${a} and ${b}`)
+})
+
+test("a bright toad looks, and then hides it: watching is worth more than waiting", async () => {
+  const { page, settle, frames, state } = open(Promise.resolve(midway(0, [4, 0, 5, 3], { wins: [11, 1, 1, 1, 1, 1, 1, 1] })))
+  await settle()
+  page.one(".play")?.click()
+  frames(1)
+  assert.deepEqual(state().wants, [6])
+  frames(3)
+  assert.deepEqual(state().wants, [])
+})
+
+test("waiting brings no hand, but to a child who keeps losing here, and then twice", async () => {
+  for (const [lost, comes] of [[0, false], [3, true]] as const) {
+    const { page, settle, frames, state, tap, wait } = open(Promise.resolve(midway(4, [12, 0], { lost: { big: lost } })))
+    await settle()
+    page.one(".play")?.click()
+    let hands = 0
+    for (let k = 0; k < 5 && state().winner === 0; k++) {
+      frames(8)
+      assert.equal(state().hint, -1)
+      frames(12)
+      if (state().hint >= 0) hands += 1
+      tap(state().legal[k * 3] as number)
+      wait()
+    }
+    assert.equal(hands, comes ? 2 : 0, `${lost} lost`)
+  }
+})
+
+test("a basket missed says what is so, on the page, and one opened gives its look though time runs out", async () => {
+  for (const outcome of ["incorrect", "correct"] as const) {
+    const { page, settle, frames, hook, answers, stored, emit } = open(Promise.resolve(saved({ rests: 9, seen: 1023, games: 6 })))
+    await settle()
+    page.one(".play")?.click()
+    hook().win()
+    frames(3)
+    answers.ask.push({ outcome, secondsAdded: 0 })
+    page.one(".offer")?.click()
+    await settle()
+    const card = page.one(".moment-card") as FakeElement
+    if (outcome === "incorrect") {
+      assert.match(card.textContent, /Another will come by/)
+      frames(3)
+      assert.ok(page.one(".round-card"))
+      assert.equal(page.one(".offer"), null, "it is gone, as was said")
+      for (let k = 0; k < 4; k++) {
+        page.one(".round-card")?.querySelector(".primary")?.click()
+        page.one(".sheet")?.querySelector(".primary")?.click()
+        frames(1)
+        hook().win()
+        frames(3)
+      }
+      assert.ok(page.one(".offer"), "and another came by")
+    } else {
+      emit("time-up")
+      await settle()
+      assert.equal(stored<SaveData>()?.gifts.length, 1)
+      assert.ok(page.one(".end-card"))
+    }
+  }
+})
+
+test("time runs out before the card: what came is told by the next one", async () => {
+  const { page, settle, frames, hook, emit, stored } = open()
+  await settle()
+  page.one(".play")?.click()
+  hook().win()
+  frames(0.5)
+  emit("time-up")
+  await settle()
+  const kept = stored<SaveData>() as SaveData
+  assert.ok(kept.news.includes("pond:1"))
+  const next = open(Promise.resolve(saved({ ...kept, seen: 1023 })))
+  await next.settle()
+  next.page.one(".play")?.click()
+  next.hook().win()
+  next.frames(3)
+  assert.match(next.page.one(".news")?.textContent ?? "", /Dragonfly Pond/)
+})
+
+test("with reduced motion the toad's move is held to be seen", async () => {
+  const { page, settle, frames, state, tap } = open(undefined, { settings: { reducedMotion: true } })
+  await settle()
+  page.one(".play")?.click()
+  frames(1)
+  tap(4)
+  let held = 0
+  for (let i = 0; i < 200 && state().turn === 2 || state().busy; i++) {
+    frames(0.05)
+    if (state().busy) held += 0.05
+  }
+  assert.ok(held >= 0.45, String(held))
 })

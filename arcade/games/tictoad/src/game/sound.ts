@@ -8,6 +8,8 @@ import { SCORE } from "../../../../parts/music/scores/tictoad.ts"
 
 type State = "title" | "play" | "problem" | "shelf"
 
+const CROAKS = [2, 7, 4, 1, 0, 5, 3, 6] as const
+
 export class Sound {
   private readonly band: Music<keyof typeof SCORE.states & string, keyof typeof SCORE.cues & string, keyof typeof SCORE.sounds & string>
   private at: State | null = null
@@ -31,8 +33,10 @@ export class Sound {
   snail(up: number, pan: number): void {
     this.band.sound("snail", { degree: Math.round(up * 5), weight: 0.6, pan })
   }
-  croak(): void {
+  /** Each toad has its own note under its croak. */
+  croak(who: number): void {
     this.band.sound("croak")
+    this.band.sound("snail", { degree: CROAKS[who] ?? 0, weight: 0.4 })
   }
   /** The k-th pad of a winning row. */
   row(k: number): void {

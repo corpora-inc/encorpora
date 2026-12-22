@@ -169,6 +169,10 @@ export class Board {
     const side = this.cells[last]
     return (this.shape.through[last] as readonly number[]).map((l) => this.shape.lines[l] as readonly number[]).filter((l) => l.every((c) => this.cells[c] === side))
   }
+  /** Nine boards: the three in a row that won the game; `null` on any other. */
+  boardRow(): readonly number[] | null {
+    return this.winner === 0 || this.winner === 3 ? null : (THREES.find((l) => l.every((b) => this.boards[b] === this.winner)) ?? null)
+  }
   /** Pads where `side` would finish a row now. */
   threats(side: Side): number[] {
     return this.cells.flatMap((c, i) => (c === 0 && (!this.rules.nine || this.boards[Math.floor(i / 9)] === 0) && this.finishes(i, side) ? [i] : []))

@@ -4,7 +4,7 @@ import { test } from "node:test"
 import { Rng } from "../../../../parts/rng/index.ts"
 import { Board } from "./board.ts"
 import { childMove, FLIES, levelFor, playGame, PondGame, PONDS, toadPlays } from "./ponds.ts"
-import { adviser, CHILDREN, type ChildName, lostAlready, mindOf, MOST_WITS, witsOf } from "./toad.ts"
+import { adviser, CHILDREN, type ChildName, hintFor, lostAlready, mindOf, MOST_WITS, witsOf } from "./toad.ts"
 
 /** The share of games a child wins, and loses, half of them begun by each side. */
 function share(pond: number, flies: number, child: ChildName, games = 80, ease = 0) {
@@ -24,11 +24,11 @@ test("a careless child beats the first toad more often than not; a full lantern 
   assert.ok(share(5, FLIES, "careful").won < 0.6)
 })
 
-test("more care wins more, and more fireflies make it harder, at every pond", () => {
+test("more care wins more, pressing pads without a thought wins least, and more fireflies make it harder, at every pond", () => {
   for (const [i, p] of PONDS.entries()) {
-    const fresh = (["careless", "middling", "careful"] as const).map((c) => share(i, 0, c, 60).won)
-    assert.ok((fresh[0] as number) < (fresh[1] as number) + 0.05 && (fresh[1] as number) < (fresh[2] as number) + 0.05, `${p.id}: ${fresh.join()}`)
-    assert.ok(share(i, FLIES, "middling", 60).won < (fresh[1] as number), p.id)
+    const fresh = (["mindless", "careless", "middling", "careful"] as const).map((c) => share(i, 0, c, 100).won)
+    for (let k = 1; k < fresh.length; k++) assert.ok((fresh[k - 1] as number) < (fresh[k] as number), `${p.id}: ${fresh.join()}`)
+    assert.ok(share(i, FLIES, "middling", 60).won < (fresh[2] as number), p.id)
     assert.ok(share(i, FLIES, "careful", 60).won > 0.1, `${p.id} can be beaten`)
   }
 })
@@ -77,21 +77,70 @@ test("not thinking does not win: pads pressed at random lose to a toad half awak
   assert.ok(won / 150 < 0.35, String(won / 150))
 })
 
-test("what the hand shows never loses where it need not", () => {
-  for (let seed = 1; seed <= 60; seed++) {
-    const rng = new Rng(seed)
-    let b = new Board({ size: 3, need: 3 }, seed)
-    while (b.winner === 0) {
-      if (b.turn === 1) {
-        const mind = adviser(b)
-        mind.think(Number.POSITIVE_INFINITY)
-        const fine = !lostAlready(b)
-        b = b.after(mind.decide())
-        assert.ok(!fine || b.winner !== 0 || !b.legal().some((c) => b.after(c).winner === 2 && b.threats(2).length > 1), `${seed}`)
-      } else b = b.after(rng.pick(b.legal()))
+test("the hand shows a pad that does not lose, and not the best one where there is a choice", () => {
+  let shown = 0
+  let best = 0
+  for (const [i, p] of PONDS.entries())
+    for (let seed = 1; seed <= 25; seed++) {
+      const rng = new Rng(seed)
+      const m = PondGame.open(i, 1, 0, { seed, ease: 0 })
+      let b = m.board
+      while (b.winner === 0 && b.count < 14) {
+        if (b.turn === 1) {
+          const cell = hintFor(b, false)
+          const win = b.legal().find((c) => b.finishes(c, 1))
+          if (win !== undefined) assert.equal(cell, null, "a win is the child's to find")
+          else if (cell !== null) {
+            const next = b.after(cell)
+            const loses = (x: Board) => x.turn === 2 && x.legal().some((c) => x.finishes(c, 2) && !p.rules.nine)
+            if (loses(next)) assert.ok(b.legal().every((c) => loses(b.after(c))), `${p.id} ${seed}`)
+            const mind = adviser(b)
+            mind.think(Number.POSITIVE_INFINITY)
+            if (b.threats(2).length === 0) {
+              shown += 1
+              if (mind.decide() === cell) best += 1
+            }
+          }
+        }
+        b = b.after(rng.pick(b.legal()))
+      }
     }
-    assert.notEqual(b.winner, 2)
+  assert.ok(shown > 300 && best / shown < 0.25, `${best} of ${shown}`)
+})
+
+test("a child who only waits for the hand wins less than one who thinks", () => {
+  let waits = 0
+  for (let seed = 1; seed <= 120; seed++) {
+    const rng = new Rng(seed)
+    const m = PondGame.open(3, 1, 1, { seed: seed * 31, ease: 1 })
+    let hints = 0
+    while (m.match.over === null) {
+      if (!m.match.mine) toadPlays(m)
+      else {
+        const cell = hints < 2 ? hintFor(m.board, false) : null
+        if (cell !== null) hints += 1
+        m.match.play(cell ?? rng.pick(m.board.legal()))
+      }
+    }
+    if (m.match.over === 0) waits += 1
   }
+  const thinks = share(3, 1, "middling", 120, 1).won
+  assert.ok(waits / 120 < thinks - 0.1, `${waits / 120} and ${thinks}`)
+})
+
+test("each toad plays in its own way", () => {
+  const quiet = { ...witsOf(0), see: 0, guard: 0, gentle: false }
+  /** How often a toad playing where it likes picks such a pad. */
+  const often = (pond: number, moves: readonly number[], is: (b: Board, c: number) => boolean, seed = 4) => {
+    const p = PONDS[pond] as (typeof PONDS)[number]
+    const b = moves.reduce((x, m) => x.after(m), new Board(p.rules, seed, moves.length % 2 === 0 ? 2 : 1))
+    let n = 0
+    for (let k = 0; k < 300; k++) if (is(b, mindOf(b, quiet, new Rng(k), p.manner).decide())) n += 1
+    return n / 300
+  }
+  assert.ok(often(1, [4, 0], (b, c) => c === b.fly) > 0.45, "Skitter after the dragonfly")
+  assert.ok(often(3, [], (_, c) => [5, 6, 9, 10].includes(c)) > 0.4, "Wallow in the middle")
+  assert.ok(often(6, [40], (_, c) => c % 2 === 0 && c % 9 !== 4) > 0.6, "Ninepence in the corners")
 })
 
 test("the same game is answered the same way, and the brightest still overlooks something", () => {

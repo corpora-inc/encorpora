@@ -23,6 +23,15 @@ export type Wits = {
   /** Never leaves the child with no way to save the game. */
   readonly gentle: boolean
 }
+/** A toad's own way of playing, on top of how bright it is. */
+export type Manner = {
+  /** Added to the chance that it sees its own row, and the child's. */
+  readonly see: number
+  readonly guard: number
+  /** Where it plays when it only plays where it likes: a weight for each pad. */
+  readonly likes: (b: Board, cell: number) => number
+}
+const PLAIN: Manner = { see: 0, guard: 0, likes: () => 1 }
 export const MOST_WITS = 10
 const mix = (a: number, b: number, t: number) => a + (b - a) * t
 
@@ -101,11 +110,11 @@ export function lostAlready(board: Board): boolean {
 }
 
 /** One of these at work on a move: a toad, or a simulated child. `rng` is the move's own: the same seed errs the same way. */
-export function mindOf(board: Board, wits: Wits, rng: Rng): Thinker<number> {
+export function mindOf(board: Board, wits: Wits, rng: Rng, manner: Manner = PLAIN): Thinker<number> {
   const side = board.turn
   const legal = board.legal()
-  const sees = rng.chance(wits.see)
-  const guards = rng.chance(wits.guard)
+  const sees = rng.chance(wits.see + manner.see)
+  const guards = rng.chance(wits.guard + manner.guard)
   const plans = rng.chance(wits.plan)
   // On nine boards a small one is worth having, and is not the game: one who plans weighs it with the rest.
   const atOnce = !(plans && board.rules.nine)
@@ -122,7 +131,8 @@ export function mindOf(board: Board, wits: Wits, rng: Rng): Thinker<number> {
       // Where it likes: what it did not see, it does not play by luck.
       const unseen = new Set([...(sees ? [] : mine), ...(guards ? [] : theirs)])
       const free = legal.filter((c) => !unseen.has(c))
-      pick = rng.pick(free.length > 0 ? free : legal)
+      const from = free.length > 0 ? free : legal
+      pick = from[rng.weighted(from.map((c) => manner.likes(board, c)))] as number
     }
     if (!wits.gentle || board.shape.cells > 9) return pick
     const kind = (c: number) => {
@@ -133,11 +143,27 @@ export function mindOf(board: Board, wits: Wits, rng: Rng): Thinker<number> {
   }
   return { think: (ms, clock) => search?.think(ms, clock) ?? true, decide }
 }
-/** A good move for the child: for the hand that shows. */
+/**
+ * A pad for the hand to show a child who is stuck. It teaches and does not
+ * play: never a pad that loses while there is another, and never the best one
+ * when there is a choice. `null`: the child could win now (`first`: at the
+ * very start the hand shows even that), or there is nothing kind to say.
+ */
+export function hintFor(board: Board, first: boolean): number | null {
+  const win = board.legal().find((c) => board.finishes(c, board.turn))
+  if (win !== undefined) return first && !board.rules.nine ? win : null
+  const { scores } = new Search(THINK, board, { depth: 3, nodes: 3000, margin: Number.POSITIVE_INFINITY }).finish()
+  const safe = scores.filter((x) => x.score > -PROVEN)
+  if (safe.length === 0) return null
+  // The middle of what is safe: sound, and not the answer.
+  return (safe[Math.min(safe.length - 1, Math.ceil(safe.length / 2))] as { move: number }).move
+}
+/** The best there is, for the tests and the tools. */
 export const adviser = (board: Board): Advice<number> => advise(THINK, board, { depth: 6, nodes: 6000 })
 
-/** Children, simulated. They look as the toads do, and slip as children do. */
+/** Children, simulated. They look as the toads do, and slip as children do. The mindless one only presses pads. */
 export const CHILDREN = {
+  mindless: { see: 0, guard: 0, plan: 0, depth: 1, gentle: false },
   careless: { see: 0.72, guard: 0.35, plan: 0, depth: 1, gentle: false },
   middling: { see: 0.93, guard: 0.76, plan: 0.3, depth: 2, gentle: false },
   careful: { see: 0.995, guard: 0.97, plan: 0.8, depth: 3, gentle: false },

@@ -9,23 +9,31 @@ import type { Touchable } from "../../../../parts/layout-tool/measure.ts"
 import { Governor, runLoop, Waits } from "../../../../parts/loop/index.ts"
 import { Fresh } from "../../../../parts/rng/index.ts"
 import { take, wireHost } from "../../../../parts/seam/index.ts"
-import { badge, cardActions, cardSaid, cardTitle, clockText, closeButton, collection, endRows, fill, fitWordmark, h, homeFoot, icon, level, lookCard, menuSheet, momentCard, playButton, playRooms, points, type Rect, resultCard, type Rooms, Shell, syncOffer, tabs, tile, titleRooms, topbar, wordmark } from "../../../../parts/shell/index.ts"
+import { cardActions, cardSaid, cardTitle, clockText, closeButton, collection, endRows, fill, fitWordmark, h, homeFoot, howTo, icon, level, lookCard, menuSheet, momentCard, playButton, playRooms, points, type Rect, resultCard, type Rooms, Shell, syncOffer, tabs, tile, titleRooms, topbar, wordmark } from "../../../../parts/shell/index.ts"
 import { type Board, cellAt, placeOf } from "../core/board.ts"
+import { GUESTS, guestsAt, type GuestId } from "../core/guests.ts"
 import { PEBBLES, pebbleBit } from "../core/pebbles.ts"
 import { childMove, FLIES, MOON, MOTHS, POND_COUNT, pondAt, PondGame } from "../core/ponds.ts"
-import { adviser, CHILDREN } from "../core/toad.ts"
+import { adviser, CHILDREN, hintFor } from "../core/toad.ts"
 import { fliesAt, lostTo, mothsAt, pebbleCount, playPond, pondOpen, totalFlies } from "../save.ts"
 import { WARDROBE } from "../wardrobe.ts"
-import { type BloomId, drawBloom, drawDragonfly, drawHand, drawHat, drawLantern, drawMark, drawMoth, drawPad, drawPebble, drawReeds, drawSnail, drawToad, drawTongue, drawWater, type HatId, INK, LOOKS, type Mark, type Mood, MOUTH, type PondLook } from "./art.ts"
+import { type BloomId, drawBloom, drawDragonfly, drawEyesOn, drawGuest, drawHand, drawHat, drawLantern, drawMark, drawMoth, drawPad, drawPebble, drawReeds, drawSnail, drawToad, drawTongue, drawWater, type HatId, INK, LOOKS, type Mark, type Mood, mouthOf, type PondLook } from "./art.ts"
 import { type BasketAnswer, type Look, type Result, Seam, type Shelf } from "./seam.ts"
 import { Sound } from "./sound.ts"
-import { LEAST, Table } from "./table.ts"
-import { HELLO, type Moment, TITLES, WORDS } from "./words.ts"
+import { lessonFor, paintLesson } from "./lesson.ts"
+import { LEAST, type Spot, Table } from "./table.ts"
+import { CARDS, HELLO, type Moment, TITLES, VOICES, WORDS } from "./words.ts"
 
 type Screen = "home" | "ponds" | "pebbles" | "looks" | "play" | "result" | "moment" | "end"
 
 /** Seconds the tongue takes to the pad, and back. */
 const OUT = 0.2
+/** With reduced motion it does not travel: it is there, and stays to be seen. */
+const OUT_STILL = 0.55
+/** A bright toad hides what it wants after this many seconds. */
+const TELLS = 2.6
+/** From this level on a toad is bright. */
+const BRIGHT = 6
 const BACK = 0.16
 /** Bits of `save.seen` from here: the toad at each pond has said its hello. */
 const HELLO_BIT = 1
@@ -44,8 +52,8 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   const ink = () => (dark() ? "#f5f1dc" : INK)
   const calm = () => arcade.settings.reducedMotion
   const mark = (name: Mark, size = 24, color = ink()) => icon(size, (c, s) => drawMark(c, name, s, color))
-  const lantern = (n: number, moths: number, w: number, hh: number) => {
-    const el = icon(w, (c) => drawLantern(c, w, hh, n, moths, "#ffb703", dark() ? "#5b6f68" : "#b9c4a8", ink()), "lantern")
+  const lantern = (n: number, moths: number, w: number, hh: number, half = false) => {
+    const el = icon(w, (c) => drawLantern(c, w, hh, n, half, moths, "#ffb703", dark() ? "#5b6f68" : "#b9c4a8", ink()), "lantern")
     return h("span", { class: "lantern-box", label: `${n} of ${FLIES} fireflies${moths > 0 ? `, ${moths} of ${MOTHS} silver moths` : ""}`, attrs: { role: "img" } }, el)
   }
   const close = () => closeButton(shell, mark("close", 20), showHome)
@@ -72,13 +80,19 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   /** The toad does not think before this. */
   let wakes = 0
   /** Winning rows, and how much of them is drawn. */
-  let rows: { readonly lines: readonly (readonly number[])[]; t: number; told: number } | null = null
+  let rows: { readonly lines: readonly (readonly number[])[]; /** Of whole boards, not pads. */ readonly boards: boolean; t: number; told: number } | null = null
+  /** The picture of a new rule, while it is up. */
+  let lesson: ((dt: number) => void) | null = null
+  /** A somersault: 0 to 1. */
+  let spin = 1
+  let hints = 0
   /** Something that has just sunk. */
   let sunk: { readonly cell: number; readonly side: 1 | 2; t: number } | null = null
   let looking: { readonly x: number; readonly y: number } | null = null
 
   const gaze = { x: new Spring(0, 90, 0.8), y: new Spring(0, 90, 0.8) }
   const hop = new Squash(260, 0.35)
+  const lean = new Spring(0, 70, 0.7)
   const lens = new Spring(0, 260, 0.75)
   const pads = Array.from({ length: 81 }, () => ({ squash: new Squash(380, 0.32), grow: 0 }))
   const spray = new Particles(
@@ -111,7 +125,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   )
 
   /** Where Play goes: the game left in the middle, or the next. */
-  const onward = () => seam.save.game?.pond ?? playPond(seam.save)
+  const onward = () => (seam.save.left[0]?.pond === seam.save.pond ? seam.save.pond : playPond(seam.save))
   const pond = () => match?.pond ?? onward()
   const look = (): PondLook => LOOKS[pond()] as PondLook
   const bloom = () => seam.rack.wearing("bloom") as BloomId
@@ -125,14 +139,15 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     const scale = governor.scale(window.devicePixelRatio)
     g.setTransform(scale, 0, 0, scale, 0, 0)
     drawWater(g, frame.w, frame.h, look(), calm() ? 3 : time, dark())
+    drawVisitor()
     if (match) drawBoard(match)
     else drawTitle()
     drawSitter()
     const out = tongue ?? tongueBack
     if (out && match) {
       const spot = table.at(out.cell, true)
-      const share = out === tongue ? ease.out(Math.min(1, out.t / OUT)) : 1 - ease.inOut(Math.min(1, out.t / BACK))
-      const from = { x: toad.x, y: toad.y + toad.r * MOUTH.y }
+      const share = calm() ? 1 : out === tongue ? ease.out(Math.min(1, out.t / OUT)) : 1 - ease.inOut(Math.min(1, out.t / BACK))
+      const from = { x: toad.x, y: toad.y + toad.r * mouthOf(pond()) }
       const x = from.x + (spot.x - from.x) * share
       const y = from.y + (spot.y - from.y) * share
       drawTongue(g, from.x, from.y, x, y, toad.r)
@@ -143,19 +158,85 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
         g.restore()
       }
     }
+    drawTell()
     spray.draw(g)
     drawPointer()
   }
 
-  /** The toad: it breathes, blinks, and looks at what it wants. */
+  /** Whoever is passing: the newest first, then by turns, behind the pads. */
+  function drawVisitor(): void {
+    const all = guestsAt(seam.save.games)
+    if (all.length === 0) return
+    const n = Math.floor(time / 13)
+    const id = all[(all.length - 1 + n * 5) % all.length] as GuestId
+    const r = Math.max(24, Math.min(46, frame.w * 0.07))
+    const share = calm() ? 0.86 : (time % 13) / 11
+    if (share > 1) return
+    g.save()
+    g.translate(-r * 1.4 + (frame.w + r * 2.8) * share, frame.h * (0.16 + 0.6 * ((n * 0.618) % 1)) + (calm() ? 0 : Math.sin(time * 1.7) * 5))
+    drawGuest(g, id, r, calm() ? 0 : time)
+    g.restore()
+  }
+
+  /** The toad: it breathes, blinks, leans to what it wants, and has its own habit. */
   function drawSitter(): void {
-    const blink = !calm() && (time % 3.7 < 0.13 || time % 9.1 < 0.12)
+    const who = pond()
+    const t = calm() ? 0 : time
+    const doze = who === 0 && mood === "calm" && t % 11 > 8
+    const blink = !calm() && (doze || time % 3.7 < 0.13 || time % 9.1 < 0.12)
     g.save()
     g.translate(toad.x, toad.y)
+    // Dollop nods, Skitter jigs, Glub bobs, Thistle bristles, Moonwart sways.
+    if (who === 0 && doze) g.rotate(Math.sin(t * 1.5) * 0.05)
+    if (who === 1) g.translate(0, -Math.max(0, Math.sin(t * 7)) * toad.r * 0.05)
+    if (who === 2) g.translate(0, Math.sin(t * 1.6) * toad.r * 0.05)
+    if (who === 5 && t % 6 < 0.5) g.translate(Math.sin(t * 50) * toad.r * 0.02, 0)
+    if (who === 7) g.rotate(Math.sin(t * 0.8) * 0.05)
+    g.rotate(lean.value)
+    if (spin < 1) {
+      g.translate(0, -toad.r * (0.6 + Math.sin(spin * Math.PI) * 0.9))
+      g.rotate(ease.inOut(spin) * Math.PI * 2 * (who % 2 === 0 ? 1 : -1))
+      g.translate(0, toad.r * 0.6)
+    }
     g.scale(hop.x, hop.y)
-    const breath = calm() ? 0.5 : 0.5 + 0.5 * Math.sin(time * (mood === "think" ? 5 : 2.1))
-    drawToad(g, toad.r, look(), { gazeX: gaze.x.value, gazeY: gaze.y.value, lids: blink ? 0 : 1, mood, breath, tongue: tongue !== null || tongueBack !== null }, seam.rack.wearing("hat") as HatId)
+    const breath = calm() ? 0.5 : 0.5 + 0.5 * Math.sin(time * (mood === "think" ? 5 : who === 3 || who === 4 ? 1.2 : 2.1))
+    drawToad(g, who, toad.r, { gazeX: gaze.x.value, gazeY: gaze.y.value, lids: blink ? 0 : 1, mood, breath, tongue: tongue !== null || tongueBack !== null }, seam.rack.wearing("hat") as HatId)
     g.restore()
+  }
+
+  /**
+   * The pads the toad wants, on the child's turn: where it could finish a row
+   * next. A sleepy toad cannot take its eyes off them; a bright one looks, and
+   * then looks away, so watching is worth more than waiting.
+   */
+  function wants(): readonly number[] {
+    if (!match || match.board.winner !== 0 || match.board.turn !== 1 || tongue || idle < 0.35) return []
+    if (match.level >= BRIGHT && idle > TELLS) return []
+    const b = match.board
+    return b.threats(2).filter((c) => b.can(c))
+  }
+  /** Bubbles run from the toad to the pad, and its eyes shine in the water there. */
+  function drawTell(): void {
+    for (const cell of wants()) {
+      const at = table.at(cell)
+      const t = calm() ? 1 : Math.min(1, (idle - 0.35) / 0.5)
+      const [fx, fy] = [toad.x, toad.y - toad.r]
+      if (t < 1)
+        for (let i = 0; i < 6; i++) {
+          const k = t - i * 0.07
+          if (k <= 0) continue
+          g.beginPath()
+          g.arc(fx + (at.x - fx) * k, fy + (at.y - fy) * k, 6 - i * 0.7, 0, Math.PI * 2)
+          g.fillStyle = "rgba(255, 233, 163, 0.85)"
+          g.fill()
+        }
+      else {
+        g.save()
+        g.translate(at.x, at.y + at.s * (cell === match?.board.fly ? 0.3 : 0.05))
+        drawEyesOn(g, Math.max(36, at.s), !calm() && time % 2.9 < 0.12 ? 0.1 : 1)
+        g.restore()
+      }
+    }
   }
 
   function drawTitle(): void {
@@ -191,6 +272,16 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     g.scale(pad.squash.x, pad.squash.y)
     const mine = b.turn === 1 && tongue === null && b.can(cell)
     drawPad(g, s * 0.45, look(), p.x * 2.1 + p.y * 1.3, mine ? 0.65 + (calm() ? 0 : 0.25 * Math.sin(time * 3)) : 0)
+    if (what === 2 && cell === b.last && b.winner === 0) {
+      // Where the toad has just been, for a child who looked away.
+      for (const [color, wide] of [[INK, 0.1], ["#f3d4ff", 0.055]] as const) {
+        g.beginPath()
+        g.arc(0, 0, s * 0.455, 0, Math.PI * 2)
+        g.strokeStyle = color
+        g.lineWidth = Math.max(3, s * wide)
+        g.stroke()
+      }
+    }
     // What sinks next leans and fades: it can be seen before it happens.
     const going = b.winner === 0 && (cell === b.sinking(1) || cell === b.sinking(2))
     if (going) {
@@ -278,7 +369,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     for (const line of rows.lines) drawRow(line, Math.min(1, rows.t / 0.5), b.winner)
     // The stem runs under what it joins.
     for (const cell of new Set(rows.lines.flat())) {
-      const { x, y, s } = table.at(cell, true)
+      const { x, y, s } = rowAt(cell)
       const { squash } = pads[cell] as (typeof pads)[number]
       g.save()
       g.translate(x, y)
@@ -288,10 +379,16 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       g.restore()
     }
   }
+  /** A pad of the row that won; or a whole board, where the row is of boards. */
+  const rowAt = (i: number): Spot => {
+    if (!rows?.boards) return table.at(i, true)
+    const r = table.board(i)
+    return { x: r.x + r.w / 2, y: r.y + r.h / 2, s: r.w }
+  }
   /** The row that won: a stem through its pads. */
   function drawRow(line: readonly number[], share: number, winner: number): void {
-    const a = table.at(line[0] as number, true)
-    const z = table.at(line.at(-1) as number, true)
+    const a = rowAt(line[0] as number)
+    const z = rowAt(line.at(-1) as number)
     const [dx, dy] = [z.x - a.x, z.y - a.y]
     const long = Math.hypot(dx, dy) || 1
     const [ux, uy] = [(dx / long) * a.s * 0.34, (dy / long) * a.s * 0.34]
@@ -306,21 +403,23 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     }
   }
 
-  /** Whether the hand shows a pad now: the first game of all, then for a child who waits at the first pond, or loses. */
+  /**
+   * Whether the hand shows a pad now. It teaches the first game; after that it
+   * comes only for a child who keeps losing here, after a long think, twice in a
+   * game, and shows a pad that is sound and not the answer.
+   */
   function shown(): number {
-    if (!match || match.board.turn !== 1 || match.board.winner !== 0 || tongue || shell.name !== "play") return -1
+    if (!match || match.board.turn !== 1 || match.board.winner !== 0 || tongue || shell.name !== "play" || shell.sheetOpen) return -1
+    if (hint?.board === match.board) return hint.cell ?? -1
     const s = seam.save
-    const lost = lostTo(s, match.pond)
-    const wait = s.games === 0 && match.board.count < 2 ? 0.9 : match.pond === 0 && s.wins[0] === 0 ? 3 : lost >= 2 ? 6 : 12
-    if (idle < wait) return -1
-    if (hint?.board === match.board) return hint.cell
-    // Asked once for each turn; the loop does the thinking.
-    match.match.askHint(adviser)
-    const cell = match.match.hinted()
-    if (cell !== null) hint = { board: match.board, cell }
-    return cell ?? -1
+    const first = s.games === 0
+    if (!first && (hints >= 2 || lostTo(s, match.pond) < 2)) return -1
+    if (idle < (first ? (match.board.count < 2 ? 0.9 : 3) : 9)) return -1
+    hint = { board: match.board, cell: hintFor(match.board, first) }
+    if (hint.cell !== null) hints += 1
+    return hint.cell ?? -1
   }
-  let hint: { readonly board: Board; readonly cell: number } | null = null
+  let hint: { readonly board: Board; readonly cell: number | null } | null = null
   function drawPointer(): void {
     const cell = shown()
     if (cell < 0) return
@@ -342,7 +441,9 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     bubble.textContent = line
     bubble.className = "bubble on"
   }
-  const speak = (moment: Moment) => say(fresh.from(WORDS[moment]))
+  /** The toad's own way of saying it, or one they all have. */
+  const lines = (moment: Moment): readonly string[] => [...WORDS[moment], ...(moment === "start" || moment === "won" || moment === "lost" ? (VOICES[pond()]?.[moment] ?? []) : [])]
+  const speak = (moment: Moment) => say(fresh.from(lines(moment)))
   const up = (cell: number) => {
     const at = table.at(cell, true)
     return { up: 1 - (at.y - table.box.y) / table.box.h, pan: ((at.x - table.box.x) / table.box.w - 0.5) * 0.7 }
@@ -366,8 +467,16 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     idle = 0
     const filled = b.count / Math.max(6, b.rules.nine ? 45 : b.rules.sinks ? 14 : b.cells.length)
     sound.feel(Math.min(1, filled), b.threats(1).length + b.threats(2).length > 0)
-    if (b.winner !== 0) finish(m)
-    else seam.keep(m)
+    if (b.winner !== 0) {
+      finish(m)
+      return
+    }
+    seam.keep(m)
+    if (b.count === 2 && b.fly >= 0) {
+      // The dragonfly has come.
+      sound.fly()
+      pads[b.fly]?.squash.hit(0.3)
+    }
   }
 
   function press(cell: number): void {
@@ -376,7 +485,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     if (m.board.turn !== 1 || tongue || time < deaf || !m.board.can(cell)) {
       // Not now, or not there: the pad dips, and nothing is taken.
       pads[cell]?.squash.hit(0.12)
-      if (m.board.turn === 1 && !tongue) sound.no()
+      if (m.board.turn === 1 && !tongue && !m.board.can(cell)) sound.no()
       return
     }
     const wanted = m.board.finishes(cell, 2)
@@ -393,7 +502,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       childsTurn(m)
       return
     }
-    if (wanted) {
+    if (wanted && m.board.threats(2).length === 0) {
       speak("blocked")
       mood = "gasp"
       hop.hit(0.12)
@@ -441,7 +550,6 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     hop.hit(-0.14)
     tongue = { cell, t: 0, before }
     seam.keep(m)
-    if (calm()) lands(m, tongue)
   }
   function lands(m: PondGame, { cell, before }: Tongue): void {
     tongue = null
@@ -464,6 +572,12 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     rooms = (match ? playRooms : titleRooms)(w, hh, inset)
     if (match) {
       table.fit(rooms.area)
+      // A window that has grown needs no lens.
+      if (!table.tight) table.lens = -1
+      else if (table.lens < 0 && match.board.turn === 1 && !tongue && match.board.target >= 0) {
+        table.lens = match.board.target
+        lens.jump(1)
+      }
       const { strip } = rooms
       const r = rooms.wide ? Math.min(strip.w * 0.42, strip.h * 0.2, 110) : Math.min(strip.h * 0.68, strip.w * 0.21)
       toad = { x: strip.x + r * 1.1, y: strip.y + strip.h - r * 0.22, r }
@@ -493,19 +607,24 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   runLoop(arcade, {
     waits,
     governor,
-    held: () => shell.sheetOpen && shell.name === "play",
+    held: () => shell.sheetOpen && shell.name === "play" && !lesson,
     covered: () => shell.covered,
     update: (dt) => {
       time += dt
+      if (lesson) {
+        lesson(dt)
+        return
+      }
       idle += dt
+      spin = Math.min(1, spin + dt / 0.75)
       if (tongueBack) {
         tongueBack.t += dt
         if (tongueBack.t >= BACK) tongueBack = null
       }
       if (tongue && match) {
         tongue.t += dt
-        if (tongue.t >= OUT) {
-          tongueBack = { ...tongue, t: 0 }
+        if (tongue.t >= (calm() ? OUT_STILL : OUT)) {
+          if (!calm()) tongueBack = { ...tongue, t: 0 }
           lands(match, tongue)
         }
       } else if (match && shell.name === "play" && time >= wakes) {
@@ -522,8 +641,8 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
           pads[cell]?.squash.hit(-0.3)
           if (match?.board.winner === 1) {
             sound.row(rows.told)
-            const at = table.at(cell, true)
-            splash(at.x, at.y, at.s * 0.5, "petal", 7)
+            const at = rowAt(cell)
+            splash(at.x, at.y, Math.min(60, at.s * 0.5), "petal", 7)
           }
           rows.told += 1
         }
@@ -538,6 +657,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
         pad.squash.update(dt, calm())
       }
       hop.update(dt, calm())
+      lean.update(dt, calm())
       lens.update(dt, calm())
       gaze.x.update(dt, calm())
       gaze.y.update(dt, calm())
@@ -551,8 +671,8 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   function watch(): void {
     let at = looking
     if (match && match.board.winner === 0 && match.board.turn === 1 && !tongue) {
-      const want = match.board.threats(2).find((c) => match?.board.can(c))
-      at = want === undefined ? null : table.at(want, true)
+      const want = wants()[0]
+      at = want === undefined ? null : table.at(want)
       if (idle > 0.7) mood = want === undefined ? "calm" : "want"
     }
     if (!match && !calm()) at = { x: toad.x + Math.sin(time * 0.7) * 200, y: toad.y + 120 + Math.cos(time * 0.9) * 120 }
@@ -561,6 +681,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     const far = Math.max(toad.r, Math.hypot(dx, dy))
     gaze.x.goal = (dx / far) * 1.0
     gaze.y.goal = (dy / far) * 1.0
+    lean.goal = at && match ? Math.max(-0.16, Math.min(0.16, (dx / Math.max(1, frame.w)) * 0.32)) : 0
   }
 
   // ─── Screens ───────────────────────────────────────────────────────────────
@@ -574,6 +695,9 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     sunk = null
     looking = null
     mood = "calm"
+    lesson = null
+    hint = null
+    hints = 0
     lens.jump(0)
     spray.clear()
   }
@@ -587,7 +711,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       wordmark("Tictoad"),
       homeFoot(playButton(shell, { art: mark("play", 28, "#fffbe6"), text: "Play", sub: pondAt(at).name, on: playNext }), [
         tile(shell, { id: "ponds", art: mark("pond", 34), name: "Ponds", sub: totalFlies(s) > 0 ? `${totalFlies(s)} fireflies` : null, on: () => seam.whenLoaded(showPonds) }),
-        tile(shell, { id: "pebbles", art: mark("pebble", 34), name: "Pebbles", sub: s.pebbles > 0 ? `${pebbleCount(s)} of ${PEBBLES.length}` : null, on: () => seam.whenLoaded(showPebbles) }),
+        tile(shell, { id: "pebbles", art: mark("pebble", 34), name: "Finds", sub: s.pebbles > 0 ? `${pebbleCount(s) + guestsAt(s.games).length} of ${PEBBLES.length + GUESTS.length}` : null, on: () => seam.whenLoaded(() => showFinds("pebbles")) }),
         tile(shell, { id: "looks", art: mark("bloom", 34), name: "Looks", on: () => seam.whenLoaded(() => showLooks("bloom")) }),
       ]),
     )
@@ -618,21 +742,35 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     sound.to("play")
     sound.feel(0, false)
     const bit = HELLO_BIT << i
-    if (seam.seen(bit)) speak(m.board.rules.need === 4 ? "startFour" : "start")
-    else {
-      say(HELLO[i] as string)
-      seam.see(bit)
+    const met = seam.seen(bit)
+    const strange = seam.newMoon(m) || (!met && i > 0)
+    seam.see(bit)
+    const begin = () => {
+      if (!met) say(HELLO[i] as string)
+      else speak(m.board.rules.need === 4 ? "startFour" : "start")
+      sound.croak(i)
+      hop.hit(-0.2)
+      if (m.board.turn === 2) toadsTurn(m, 0.7)
+      else childsTurn(m)
     }
-    sound.croak()
-    hop.hit(-0.2)
-    if (m.board.turn === 2) toadsTurn(m, 0.7)
-    else childsTurn(m)
+    if (strange && !pilot) teach(m, begin)
+    else begin()
   })
+  /** What is new on this board, as a picture that moves. A tap anywhere begins. */
+  function teach(m: PondGame, begin: () => void): void {
+    const what = lessonFor(m.board.rules)
+    const how = howTo({ w: 220, h: 220, seconds: what.seconds, label: HELLO[m.pond] as string, stills: [0.3, 0.6, 0.99], calm: calm(), paint: (c, t) => paintLesson(c, what, LOOKS[m.pond] as PondLook, 220, t) })
+    lesson = how.update
+    shell.openSheet(menuSheet(pondAt(m.pond).name, how.el, shell.button("primary", { on: () => shell.closeSheet() }, mark("play", 24, "#fffbe6"), h("span", { text: CARDS.lesson }))), () => {
+      lesson = null
+      if (match === m && !arcade.over) begin()
+    })
+  }
   function refreshHud(): void {
     if (!match) return
     // The host's bar shows the time; a host that does not, gets it here.
     const clock = arcade.settings.hostClock || arcade.clock.remaining === null ? "" : ` · ${clockText(arcade.clock.remaining)}`
-    left.textContent = `${pondAt(match.pond).toad}${match.pond === MOON && seam.save.run > 0 ? ` · ${seam.save.run} in a row not lost` : ""}${clock}`
+    left.textContent = `${pondAt(match.pond).toad}${match.pond === MOON && seam.save.run > 0 ? ` · ${seam.save.run} not lost, best ${seam.save.best}` : ""}${clock}`
   }
   function openMenu(): void {
     const m = match
@@ -646,7 +784,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
         pondAt(m.pond).name,
         shell.button("primary", { on: () => shell.closeSheet() }, h("span", { text: "Keep going" })),
         shell.button("secondary", { on: leave(() => {
-          seam.drop()
+          seam.drop(m.pond)
           start(m.pond)
         }) }, h("span", { text: "Start again" })),
         // The game waits as it is.
@@ -655,7 +793,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     )
   }
 
-  let last: { readonly result: Result; readonly title: string; readonly said: string } | null = null
+  let last: { readonly result: Result; readonly title: string; readonly said: string; news: readonly string[] | null } | null = null
   /** The row is made, and the pads say so: it is kept now, and the card comes when the row has been seen. */
   function finish(m: PondGame): void {
     if (arcade.over) return
@@ -665,9 +803,11 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       (result) => {
         const { winner } = result
         const what = winner === 1 ? "won" : winner === 2 ? "lost" : "shared"
-        const full = winner === 3 && !m.board.rules.sinks && !m.board.rules.nine
-        last = { result, title: fresh.from(TITLES[what]), said: fresh.from(full ? [...WORDS.shared, ...WORDS.full] : WORDS[what]) }
-        rows = { lines: winner === 3 ? [] : m.board.wins(), t: 0, told: 0 }
+        const { sinks, nine } = m.board.rules
+        const why = winner !== 3 || nine ? lines(what) : sinks ? WORDS.long : [...WORDS.shared, ...WORDS.full]
+        last = { result, title: fresh.from(TITLES[what]), said: fresh.from(why), news: null }
+        const big = m.board.boardRow()
+        rows = { lines: winner === 3 ? [] : big ? [big] : m.board.wins(), boards: big !== null, t: 0, told: 0 }
         table.lens = -1
         mood = winner === 1 ? "glad" : winner === 2 ? "proud" : "calm"
         looking = null
@@ -683,30 +823,46 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     )
   }
 
-  /** What is new, each as a picture with its name. */
-  function news(r: Result): HTMLElement[] {
+  /** Something new, as a picture with its name. */
+  function newThing(key: string): HTMLElement | null {
     const one = (art: HTMLElement, text: string) => h("div", { class: "new-thing" }, art, h("span", { text }))
-    return [
-      ...(r.opened === null ? [] : [one(pondIcon(r.opened, 46), pondAt(r.opened).name)]),
-      ...(r.newMoth ? [one(icon(46, (c, s) => {
-        c.translate(s / 2, s / 2)
-        drawMoth(c, s * 0.42)
-      }), "Silver moth")] : []),
-      ...r.pebbles.map((p) => one(icon(46, (c, s) => drawPebble(c, p, s, true)), "Pebble")),
-      ...r.looks.map((l) => one(lookArt(l, 46), l.name)),
-    ].slice(0, 4)
+    const [kind, a = "", b2 = ""] = key.split(":")
+    if (kind === "pond") return one(pondIcon(Number(a), 46), pondAt(Number(a)).name)
+    if (kind === "trick") return one(toadIcon(Number(a), 46), `${pondAt(Number(a)).toad} ${CARDS.trick}`)
+    if (kind === "pebble") return one(icon(46, (c, s) => drawPebble(c, a, s, true)), PEBBLES.find((p) => p.id === a)?.name ?? "")
+    if (kind === "guest") return one(guestIcon(a as GuestId, 46), GUESTS.find((x) => x.id === a)?.name ?? "")
+    const item = kind === "look" ? WARDROBE.find(a as Shelf, b2) : null
+    return item && one(lookArt(item, 46), item.name)
   }
+  const toadIcon = (who: number, size: number) => icon(size, (c, s) => {
+    c.translate(s / 2, s * 0.9)
+    drawToad(c, who, s * 0.4, { gazeX: 0, gazeY: 0, lids: 1, mood: "calm", breath: 0.5, tongue: false }, "none")
+  })
+  const guestIcon = (id: GuestId, size: number, cls = "icon") => icon(size, (c, s) => {
+    c.translate(s / 2, s * 0.55)
+    drawGuest(c, id, s * 0.38, 0.2)
+  }, cls)
   function showCard(still: boolean): void {
     if (!last) return
     const { result: r, title, said } = last
-    const next = playPond(seam.save)
-    const on = r.opened ?? (r.winner === 1 && r.flies >= FLIES ? next : r.pond)
-    const things = news(r)
+    const on = playPond(seam.save)
+    // What this card has room for is told; the rest waits for the next one, or the next visit.
+    if (last.news === null) {
+      last.news = seam.save.news.slice(0, 3)
+      seam.told(last.news)
+    }
+    const things = [
+      r.newMoth ? h("div", { class: "new-thing" }, icon(46, (c, s) => {
+        c.translate(s / 2, s / 2)
+        drawMoth(c, s * 0.42)
+      }), h("span", { text: CARDS.moth })) : null,
+      ...last.news.map(newThing),
+    ].filter((x) => x !== null)
     shell.show(
       "result",
       resultCard(
         `round-card ${r.winner === 1 ? "won" : r.winner === 2 ? "lost" : "even"}`,
-        [cardTitle(title), cardSaid(`“${said}”`), h("div", { class: `lantern-row${(r.newFly || r.newMoth) && !still ? " fresh" : ""}` }, lantern(r.flies, r.moths, 168, 34)), things.length > 0 ? h("div", { class: "news" }, ...things) : null],
+        [cardTitle(title), cardSaid(`“${said}”`), h("div", { class: `lantern-row${(r.newFly || r.newMoth || r.half) && !still ? " fresh" : ""}` }, lantern(r.flies, r.moths, 168, 34, r.half)), r.half && r.flies < FLIES ? h("div", { class: "half", text: CARDS.half }) : null, things.length > 0 ? h("div", { class: "news" }, ...things) : null],
         [
           cardActions(
             shell.button("secondary round", { label: "Home", on: showHome }, mark("home", 24)),
@@ -719,7 +875,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     )
     refreshOffer()
   }
-  const refreshOffer = () => syncOffer(shell.el.querySelector(".round-card .card-side"), seam.onOffer, () => shell.button("offer", { on: () => void openBasket() }, mark("basket", 28, INK), h("span", { text: "Open the basket" })))
+  const refreshOffer = () => syncOffer(shell.el.querySelector(".card-side"), seam.onOffer, () => shell.button("offer", { on: () => void openBasket() }, mark("basket", 28, INK), h("span", { text: CARDS.basket })))
 
   const openBasket = () => {
     sound.to("problem")
@@ -736,7 +892,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     const good = outcome === "correct"
     if (good) sound.gift()
     const art = gift ? lookArt(gift, 124) : mark(good ? "cup" : "basket", 104)
-    shell.moment("moment", (skip) => momentCard({ good, word: gift ? `${gift.name}!` : good ? "Splash!" : "The basket stays shut", sub: good ? null : "It will wait for you.", art, secondsAdded, clock: () => mark("clock", 18), skip }), 1.7, () => showCard(true))
+    shell.moment("moment", (skip) => momentCard({ good, word: gift ? `${gift.name}!` : good ? CARDS.noLook : CARDS.shut, sub: good ? null : CARDS.another, art, secondsAdded, clock: () => mark("clock", 18), skip }), 1.7, () => showCard(true))
   }
 
   const bloomIcon = (size: number) => icon(size, (c, s) => {
@@ -786,20 +942,29 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
         { cls: "pond", open, chosen: open && i === next, label: open ? `${p.name}, with ${p.toad}: ${n} of ${FLIES} fireflies` : `${p.name}: opens with ${p.opens} fireflies`, on: () => start(i) },
         pondIcon(i, 64),
         h("span", { class: "pond-name", text: p.name }),
-        open ? lantern(n, mothsAt(s, i), 92, 20) : h("span", { class: "pond-lock" }, mark("lock", 16), h("span", { text: `${totalFlies(s)}/${p.opens}` }), mark("firefly", 16)),
+        open ? lantern(n, mothsAt(s, i), 92, 20, (s.shares[i] ?? 0) % 2 === 1) : h("span", { class: "pond-lock" }, mark("lock", 16), h("span", { text: `${totalFlies(s)}/${p.opens}` }), mark("firefly", 16)),
       )
     })
     shell.show("ponds", topbar("Ponds", close()), fill("", h("div", { class: "levels" }, ...cells)))
   }
 
-  function showPebbles(): void {
+  let onFinds: "pebbles" | "visitors" = "pebbles"
+  function showFinds(tab: "pebbles" | "visitors"): void {
     sound.to("shelf")
+    onFinds = tab
     const s = seam.save
-    const all = PEBBLES.map((p) => {
-      const found = (s.pebbles & pebbleBit(p.id)) !== 0
-      return h("span", { class: `pebble${found ? "" : " not-yet"}`, label: found ? p.name : `Not found yet: ${p.name}`, attrs: { role: "img" } }, icon(96, (c, size) => drawPebble(c, p.id, size, found), "leaf-art"))
+    const here = guestsAt(s.games)
+    const found = (cls: string, label: string, art: HTMLElement) => h("span", { class: cls, label, attrs: { role: "img" } }, art)
+    const pebbles = PEBBLES.map((p) => {
+      const has = (s.pebbles & pebbleBit(p.id)) !== 0
+      return found(`pebble${has ? "" : " not-yet"}`, has ? p.name : `Not found yet: ${p.name}`, icon(96, (c, size) => drawPebble(c, p.id, size, has), "leaf-art"))
     })
-    shell.show("pebbles", topbar("Pebbles", close()), h("div", { class: "row" }, badge(mark("pebble", 20), `${pebbleCount(s)}/${PEBBLES.length}`, "Pebbles")), fill("", collection(all)))
+    const guests = GUESTS.map((v) => (here.includes(v.id) ? found("pebble", v.name, guestIcon(v.id, 96, "leaf-art")) : null))
+    const shelves = tabs<"pebbles" | "visitors">(shell, "", [{ id: "pebbles", label: "Pebbles", content: [mark("pebble", 24), h("span", { text: `${pebbleCount(s)}/${PEBBLES.length}` })] }, { id: "visitors", label: "Visitors", content: [icon(26, (c, size) => {
+      c.translate(size / 2, size * 0.6)
+      drawGuest(c, "duck", size * 0.42, 0)
+    }), h("span", { text: `${here.length}/${GUESTS.length}` })] }], tab, showFinds)
+    shell.show("pebbles", topbar(shelves, close()), fill(tab, collection(tab === "pebbles" ? pebbles : guests)))
   }
 
   function lookArt(item: Look, size: number): HTMLElement {
@@ -808,7 +973,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       if (item.shelf === "bloom") drawBloom(c, item.id as BloomId, s * 0.46, 1)
       else if (item.id === "none") {
         c.translate(0, s * 0.42)
-        drawToad(c, s * 0.42, LOOKS[0] as PondLook, { gazeX: 0, gazeY: 0, lids: 1, mood: "calm", breath: 0.5, tongue: false }, "none")
+        drawToad(c, 0, s * 0.42, { gazeX: 0, gazeY: 0, lids: 1, mood: "calm", breath: 0.5, tongue: false }, "none")
       } else {
         c.translate(0, s * 0.16)
         drawHat(c, item.id as HatId, s * 0.34)
@@ -843,7 +1008,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   function showEnd(): void {
     const { visit } = seam
     const rowsOf = endRows([{ art: mark("game", 26), text: visit.games === 1 ? "Game" : "Games", n: visit.games }, { art: mark("row", 26), text: visit.wins === 1 ? "Row" : "Rows", n: visit.wins }, { art: mark("firefly", 26), text: "New fireflies", n: visit.flies }, { art: mark("pebble", 26), text: "New pebbles", n: visit.pebbles }], format)
-    shell.show("end", resultCard("end-card", [cardTitle("The toads wave"), ...rowsOf], []))
+    shell.show("end", resultCard("end-card", [cardTitle(CARDS.end), ...rowsOf], []))
   }
 
   // ─── Hands ─────────────────────────────────────────────────────────────────
@@ -854,7 +1019,8 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     if (Math.abs(x - toad.x) < toad.r && y > toad.y - toad.r * 1.3 && !tongue) {
       // Poke the toad: it hops and says so.
       hop.hit(-0.3)
-      sound.croak()
+      sound.croak(m.pond)
+      if (fliesAt(seam.save, m.pond) >= FLIES && !calm() && spin >= 1) spin = 0
       return
     }
     const on = table.under(x, y)
@@ -882,7 +1048,10 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
         const n = table.across
         const [dx, dy] = MOVE[what]
         const at = placeOf(rules, focus)
-        focus = cellAt(rules, (at.x + dx + n) % n, (at.y + dy + n) % n)
+        // On nine boards the arrows stay where a blossom may go.
+        const { target } = match.board
+        const [x0, y0, span] = rules.nine && target >= 0 ? [(target % 3) * 3, Math.floor(target / 3) * 3, 3] : [0, 0, n]
+        focus = cellAt(rules, x0 + ((at.x - x0 + dx + span * 3) % span), y0 + ((at.y - y0 + dy + span * 3) % span))
         // The lens goes where the keys go.
         if (table.tight && match.board.turn === 1 && !tongue) {
           table.lens = Math.floor(focus / 9)
@@ -903,7 +1072,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   const redraw = () => {
     if (shell.name === "home") showHome()
     else if (shell.name === "ponds") showPonds()
-    else if (shell.name === "pebbles") showPebbles()
+    else if (shell.name === "pebbles") showFinds(onFinds)
     else if (shell.name === "looks") showLooks(onShelf)
     else if (shell.name === "result") showCard(true)
   }
@@ -943,7 +1112,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     },
     start,
     at: (cell: number) => table.at(cell),
-    state: () => (match ? { pond: match.pond, turn: match.board.turn, winner: match.board.winner, moves: [...match.match.moves], legal: match.board.legal(), busy: tongue !== null, lens: table.lens } : null),
+    state: () => (match ? { pond: match.pond, turn: match.board.turn, winner: match.board.winner, moves: [...match.match.moves], legal: match.board.legal(), busy: tongue !== null, lens: table.lens, lesson: lesson !== null, wants: wants(), hint: shown() } : null),
     least: LEAST,
     /** The child wins this game, against a toad who looks away. */
     win: () => {

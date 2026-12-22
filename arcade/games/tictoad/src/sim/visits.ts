@@ -4,7 +4,8 @@
 import { type Career, simulateVisits } from "../../../../parts/career/index.ts"
 import { hashSeed } from "../../../../parts/rng/index.ts"
 import { PEBBLES, pebbleBit } from "../core/pebbles.ts"
-import { playGame, PONDS } from "../core/ponds.ts"
+import { guestsAt } from "../core/guests.ts"
+import { FLIES, MOON_BOARDS, playGame, PONDS } from "../core/ponds.ts"
 import { CHILDREN, type ChildName } from "../core/toad.ts"
 import { Seam } from "../game/seam.ts"
 import { fliesAt, mothsAt, playPond, pondOpen } from "../save.ts"
@@ -23,16 +24,24 @@ export async function visits(child: ChildName, sessions: number, seed = 1): Prom
     play: (seam, n) => {
       const now: [number, number, number] = [0, 0, 0]
       for (let i = 0; i < GAMES_A_VISIT; i++) {
-        const { winner } = seam.finish(playGame(seam.open(playPond(seam.save), hashSeed(`${child} ${seed} ${n} ${i}`) >>> 1), CHILDREN[child]))
+        // The card's main button goes where Play goes: one road, and this is it.
+        const m = seam.open(playPond(seam.save), hashSeed(`${child} ${seed} ${n} ${i}`) >>> 1)
+        seam.newMoon(m)
+        const { winner } = seam.finish(playGame(m, CHILDREN[child]))
         now[winner - 1] = (now[winner - 1] as number) + 1
       }
       record.push(now)
     },
+    // A count going up is not something new.
+    notNews: ["firefly", "moth"],
     had: ({ save }) => ({
       pond: PONDS.filter((_, i) => pondOpen(save, i)).map((p) => p.id),
-      firefly: PONDS.flatMap((p, i) => Array.from({ length: fliesAt(save, i) }, (_, k) => `${p.id} ${k + 1}`)),
-      moth: PONDS.flatMap((p, i) => Array.from({ length: mothsAt(save, i) }, (_, k) => `${p.id} ${k + 1}`)),
+      firefly: PONDS.reduce((n, _, i) => n + fliesAt(save, i), 0),
+      moth: PONDS.reduce((n, _, i) => n + mothsAt(save, i), 0),
       pebble: PEBBLES.filter((p) => (save.pebbles & pebbleBit(p.id)) !== 0).map((p) => p.id),
+      "moon board": MOON_BOARDS.flatMap((_, i) => ((save.moons & (1 << i)) !== 0 ? [String(i + 1)] : [])),
+      trick: PONDS.filter((_, i) => fliesAt(save, i) >= FLIES).map((p) => p.toad),
+      visitor: [...guestsAt(save.games)],
       look: [...WARDROBE.keys(save, new Set())],
     }),
   })

@@ -32,7 +32,7 @@ export function pebblesFor(b: Board, moves: readonly number[], lost: number): Pe
     out.push(p.y === q.y ? "across" : p.x === q.x ? "down" : "slant")
     if (n > 3 && !rules.nine && line.some((c) => c === 0 || c === n - 1 || c === n * (n - 1) || c === n * n - 1)) out.push("corner")
   }
-  if (!rules.nine && n % 2 === 1 && b.cells[(n * n - 1) / 2] !== 1) out.push("middle")
+  if (!rules.nine && !rules.sinks && n % 2 === 1 && b.cells[(n * n - 1) / 2] !== 1) out.push("middle")
   if (b.first === 2) out.push("second")
   if (lost > 0) out.push("comeback")
   // The game again, a move at a time: what the child did on the way.

@@ -10,7 +10,7 @@ export const WARDROBE = defineWardrobe<SaveData, "wins" | "fireflies" | "games" 
     bloom: [
       { id: "water", name: "Water lily" },
       { id: "star", name: "Star lily", earn: { games: 4 } },
-      { id: "sun", name: "Sunflower", earn: { fireflies: 7 } },
+      { id: "sun", name: "Sunflower", earn: { games: 23 } },
       { id: "iris", name: "Iris", earn: { pebbles: 6 } },
       { id: "poppy", name: "Poppy", earn: { games: 35 } },
       { id: "frost", name: "Frost lily", earn: { games: 45 } },
@@ -20,7 +20,7 @@ export const WARDROBE = defineWardrobe<SaveData, "wins" | "fireflies" | "games" 
     hat: [
       { id: "none", name: "No hat" },
       { id: "leaf", name: "Leaf", earn: { games: 9 } },
-      { id: "acorn", name: "Acorn cap", earn: { pebbles: 4 } },
+      { id: "acorn", name: "Acorn cap", earn: { games: 18 } },
       { id: "bow", name: "Bow", earn: { games: 30 } },
       { id: "shell", name: "Snail shell", earn: { games: 40 } },
       { id: "party", name: "Party hat", earn: { games: 50 } },
