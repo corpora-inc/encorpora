@@ -11,7 +11,7 @@ import { FrameBrand, frameCard, PageFrame } from "../../ui/PageFrame";
 import { Button } from "../../ui/Button";
 import { TextField } from "../../ui/TextField";
 import { Toast } from "../../ui/Toast";
-import { useLocation, useNavigate } from "@tanstack/react-router";
+import { useLocation, useMatch, useNavigate } from "@tanstack/react-router";
 import { authConfigOptions, sendTermsShown } from "../../lib/query";
 import { useLoggedError } from "../../feedback";
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -127,9 +127,20 @@ const pitchCreate: Partial<
  * (`KeepPitch`), not the offer to try what was just tried. */
 const keepCreateTitle = "Keep your starting point";
 
+/** This screen's own address. The router names the next one while that screen
+ * still loads, and a step read from it would change this screen's face on
+ * its way out; the last address of its own route holds until it leaves. */
+function useOwnLocation() {
+  const location = useLocation();
+  const here = useMatch({ strict: false, select: (match) => match.pathname });
+  const [own, setOwn] = useState(location);
+  if (own !== location && location.pathname === here) setOwn(location);
+  return own;
+}
+
 /** Account sign-in with URL-backed steps and account-scoped session refresh. */
 export function SignInScreen() {
-  const routeLocation = useLocation(),
+  const routeLocation = useOwnLocation(),
     navigate = useNavigate();
   const params = new URLSearchParams(routeLocation.searchStr);
   const resetToken = params.get("token");
@@ -261,8 +272,10 @@ export function SignInScreen() {
   // its way somewhere else (a school, an invitation) isn't a pitch sign-up.
   const carry = continuationSearch(routeLocation.search);
   useInvitedEmail(carry.return === "school-invite");
+  // Read once: signing in clears it while this screen still shows.
+  const [arrivedFor] = useState(signUpIntent);
   const intent =
-    carry.return && carry.return !== "free-practice" ? {} : signUpIntent();
+    carry.return && carry.return !== "free-practice" ? {} : arrivedFor;
   const entry = carry.entry ?? intent.entry;
   // The funding program this visitor came through (lib/program-choice.ts),
   // or the one an older link names.
