@@ -202,9 +202,14 @@ async function main(): Promise<void> {
     const context = await browser.newContext({ viewport: { width: first.w, height: first.h }, hasTouch: true })
     await context.addInitScript("globalThis.latticelarkCheck = true")
     const page = await context.newPage()
-    page.on("pageerror", (error) => failures.push(`the game threw: ${error.message}`))
+    // Said at once as well: a script that stops half way still says why.
+    const trouble = (what: string) => {
+      failures.push(what)
+      console.log(`  FAIL  ${what}`)
+    }
+    page.on("pageerror", (error) => trouble(`the game threw: ${error.message}`))
     page.on("console", (message) => {
-      if (message.type() === "error") failures.push(`logged: ${message.text().slice(0, 200)}`)
+      if (message.type() === "error") trouble(`logged: ${message.text().slice(0, 200)}`)
     })
     // The whole frame is the game's, as on the player's page.
     await page.goto(`${host.url}?layout=frame&viewport=fill&remaining=9000`)
