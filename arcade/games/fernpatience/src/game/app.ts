@@ -1199,18 +1199,19 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
 
   const BOOK_PAGES = PAGES.length + Math.ceil(GUESTS.length / 8)
 
-  const guestArt = (v: Guest, met: boolean, size: number, cls: string) =>
-    icon(
+  const guestArt = (v: Guest, met: boolean, size: number, cls: string) => {
+    const c = icon(
       size,
       (g, s) => {
-        if (!met) {
-          g.globalAlpha = dark() ? 0.2 : 0.16
-          g.filter = dark() ? "brightness(0) invert(1)" : "brightness(0)"
-        }
+        // Not met: one even shape, faint as a whole, so nothing shows where its parts overlap.
+        if (!met) g.filter = dark() ? "brightness(0) invert(1)" : "brightness(0)"
         drawGuest(g, v.shape, s / 2, s * 0.84, s * 0.8, 0.6)
       },
       cls,
     )
+    if (!met) c.style.opacity = "0.18"
+    return c
+  }
 
   function openGuest(v: Guest, met: boolean): void {
     sound.page()
