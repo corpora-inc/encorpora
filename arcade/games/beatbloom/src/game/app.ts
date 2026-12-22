@@ -116,18 +116,45 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     if (!pot || !place) return
     const grid = here()
     const { col, row } = squareAt(grid, place.tall, cell)
-    const what = stroke.at(pot[active], active, col, row)
-    if (!what) return
-    put(pot[active], col, row, what === "plant")
+    if (!stroke.at(pot[active], active, col, row)) {
+      // It is felt at once; whether it is a tap is known when the finger lifts.
+      squash(active, col, row).hit(0.16)
+      return
+    }
+    put(pot[active], col, row, true)
+    pulled = []
     // The flower first and then its note: the band reads the bed.
-    if (what === "plant") sound.plant(active, col, row, pot.seed)
-    else sound.pull(active, col, row)
-    squash(active, col, row).hit(what === "plant" ? -0.5 : 0.3)
+    sound.plant(active, col, row, pot.seed)
+    squash(active, col, row).hit(-0.5)
     const { x, y } = centerOf(grid, cell)
-    burst(x, y, Math.min(grid.cw, grid.ch) * 0.4, what === "plant" ? 5 : 3)
+    burst(x, y, Math.min(grid.cw, grid.ch) * 0.4, 5)
     // Two of the child's own: it knows how.
-    if (what === "plant" && flowers(pot.tune, COLS) + flowers(pot.drums, COLS) > 3) seam.see(SHOWN)
+    if (flowers(pot.tune, COLS) + flowers(pot.drums, COLS) > 3) seam.see(SHOWN)
     changed()
+  }
+  /** Flowers pulled since the last one was planted, for the rake to bring back one by one. */
+  let pulled: { readonly kind: Kind; readonly col: number; readonly row: number }[] = []
+  /** The finger, or the key, has lifted: a flower that was tapped is pulled. */
+  function lifted(): void {
+    const { pot } = seam
+    const tapped = stroke.lift()
+    if (!tapped || !pot || shell.name !== "play") return
+    const { kind, col, row } = tapped
+    if (!put(pot[kind], col, row, false)) return
+    pulled.push(tapped)
+    sound.pull(kind, col, row)
+    const grid = gridOf(kind)
+    if (grid && place) {
+      const { x, y } = centerOf(grid, cellFor(grid, place.tall, col, row))
+      burst(x, y, Math.min(grid.cw, grid.ch) * 0.4, 3)
+    }
+    changed()
+  }
+  /** No finger is down as far as the bed knows. Whenever the screen changes: what was down then belongs to the screen before. */
+  function letGo(): void {
+    hands.letGo()
+    holder = null
+    stroke = new Stroke()
   }
   /** Something about the pot is different. */
   function changed(): void {
@@ -464,6 +491,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     nextPilot = 0.7 + Math.random()
     stroke = new Stroke()
     touch(Math.floor(Math.random() * here().cols * here().rows))
+    lifted()
     if (Math.random() < 0.15) shell.hud.querySelectorAll<HTMLButtonElement>(".tool")[Math.floor(Math.random() * toolCount)]?.click()
   }
 
@@ -522,6 +550,8 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   /** Into a pot: the last one, or the one asked for, or one made for it. From the title it waits for the save. */
   const start = (which: number | "new" | undefined = undefined, bed = 0) => seam.startRound(() => {
     waits.cancel()
+    letGo()
+    pulled = []
     if (which !== "new" || !seam.potNew(bed)) seam.goTo(which === "new" ? undefined : which)
     showing = active = "tune"
     news = found = null
@@ -529,7 +559,8 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     light = { col: 0, turn: 0 }
     since = 0
     shell.hud.replaceChildren(h("div", { class: "bar" }, shell.button("round-btn menu-btn", { label: "Home", on: leave }, mark("home", 26)), h("div", { class: "hud-mid" }, clock), flip), strip)
-    shell.play("play")
+    // The second tap of a double tap does not reach a tune the child has kept.
+    shell.play("play", { settle: true })
     enter()
   })
   /** The pot's bed, as it is now: its band, its tools, its place. */
@@ -542,6 +573,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     changed()
   }
   function leave(): void {
+    letGo()
     keep()
     seam.endRound(score())
     showHome()
@@ -611,7 +643,12 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
         sound.turn()
       }),
       tool("rake", "Rake", mark("rake", 38), false, () => {
-        if (rake(pot)) sound.leaf()
+        const back = pulled.pop()
+        if (back) {
+          put(pot[back.kind], back.col, back.row, true)
+          sound.plant(back.kind, back.col, back.row, pot.seed)
+          squash(back.kind, back.col, back.row).hit(-0.5)
+        } else if (rake(pot)) sound.leaf()
       }),
     ].filter((x): x is HTMLButtonElement => x !== false)
     strip.replaceChildren(...all)
@@ -630,12 +667,12 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     drawDancer(c, bed, s * 0.74, poseOf("hop", 0, true))
   })
   let rakeAs = ""
-  /** On a bare bed that was raked, the rake brings it back. */
+  /** After a flower is pulled, or on a bare bed that was raked, the rake brings it back. */
   function syncRake(): void {
     const { pot } = seam
     const button = strip.querySelector<HTMLElement>(".rake")
     if (!pot || !button) return
-    const as = isBare(pot) && pot.raked.length > 0 ? "back" : "rake"
+    const as = pulled.length > 0 || (isBare(pot) && pot.raked.length > 0) ? "back" : "rake"
     const key = `${as}:${pot.bed}:${dark()}`
     if (key === rakeAs && button.dataset["as"] === as) return
     rakeAs = key
@@ -733,6 +770,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   }
 
   function showEnd(): void {
+    letGo()
     const { visit } = seam
     const rows = endRows([{ art: mark("flowers", 30), text: "Tunes", n: visit.tunes.size }, { art: mark("friends", 30), text: "New dances", n: visit.dances }, { art: mark("sprout", 30), text: "Came up", n: visit.things }].filter((r) => r.n > 0), format)
     shell.show("end", resultCard("end-card", [icon(130, (c, s) => {
@@ -743,6 +781,8 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
 
   // ─── Hands ─────────────────────────────────────────────────────────────────
 
+  /** The finger that has the bed. */
+  let holder: number | null = null
   const under = (x: number, y: number): Kind | null => {
     for (const kind of ["tune", "drums"] as const) {
       const grid = gridOf(kind)
@@ -750,7 +790,6 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     }
     return null
   }
-  let down = 0
   listen(arcade, shell.canvas, (act) => {
     if (shell.name === "home") {
       if (act.kind === "press") start()
@@ -758,17 +797,20 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     }
     if (shell.name !== "play" || !place) return
     if (act.kind === "press") {
-      if (down === 0) {
+      if (holder === null) {
         stroke = new Stroke()
         active = under(act.x, act.y) ?? active
       }
-      down += 1
+      if (hands.hand(act)) holder = act.id
       const { stage } = place
       if (under(act.x, act.y) === null && act.x > stage.x && act.x < stage.x + stage.w && act.y > stage.y && act.y < stage.y + stage.h) greet()
-    } else if (act.kind === "hover") active = under(act.x, act.y) ?? active
+      return
+    }
+    if (act.kind === "hover") active = under(act.x, act.y) ?? active
     hands.hand(act)
-    if (act.kind === "release" || act.kind === "cancel") {
-      down = Math.max(0, down - 1)
+    if ((act.kind === "release" || act.kind === "cancel") && act.id === holder) {
+      holder = null
+      if (act.kind === "release") lifted()
       keep()
     }
   }, { capture: true })
@@ -806,7 +848,10 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       if (overTheEdge(event.key)) return true
       stroke = new Stroke()
       const used = hands.key(event)
-      if (used && meaning(event.key) === "go") keep()
+      if (used && meaning(event.key) === "go") {
+        lifted()
+        keep()
+      }
       return used
     },
     back: () => {

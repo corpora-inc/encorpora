@@ -22,22 +22,20 @@ test("a bed is as long as its score's round, with its beats where the score has 
   }
 })
 
-test("a finger held or dragged back changes a square once, and a stroke does one thing all along", () => {
+test("a finger held or dragged back plants a square once; from a flower it plants on, and pulls nothing", () => {
   const tune = [...newPot(1).tune]
   put(tune, 2, 1, true)
-  const s = new Stroke()
-  const go = (col: number, row: number) => {
-    const what = s.at(tune, "tune", col, row)
-    if (what) put(tune, col, row, what === "plant")
-    return what
+  const run = (...cols: number[]) => {
+    const s = new Stroke()
+    const planted = cols.filter((col) => s.at(tune, "tune", col, 1) && put(tune, col, 1, true))
+    return { planted, pulled: s.lift(), again: s.lift() }
   }
-  assert.equal(go(0, 1), "plant")
-  for (let i = 0; i < 50; i++) assert.equal(go(0, 1), null)
-  assert.equal(go(1, 1), "plant")
-  assert.equal(go(2, 1), null, "a flower already there is left alone")
-  assert.equal(go(0, 1), null, "nor is one pulled on the way back")
-  assert.equal(flowers(tune, COLS), 3)
-  assert.equal(new Stroke().at(tune, "tune", 0, 1), "pull")
+  assert.deepEqual(run(0, 0, 0, 0, 1, 2, 1, 0).planted, [0, 1])
+  assert.deepEqual(run(2, 3, 4, 3, 2), { planted: [3, 4], pulled: null, again: null }, "carried on from its last flower")
+  assert.deepEqual(run(0, 1, 2, 3).pulled, null, "along four flowers")
+  assert.equal(flowers(tune, COLS), 5)
+  assert.deepEqual(run(2, 2, 2), { planted: [], pulled: { kind: "tune", col: 2, row: 1 }, again: null }, "a tap on one")
+  assert.deepEqual(run(7), { planted: [7], pulled: null, again: null }, "what a tap has just planted, its lift does not pull")
 })
 
 test("the rake keeps what it cleared, and brings it back", () => {

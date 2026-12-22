@@ -86,20 +86,29 @@ export function rake(pot: Pot): boolean {
 }
 
 /**
- * One stroke of a finger. The first square decides what it does: from an empty
- * one it plants, from a flower it pulls, and it goes on doing that. A square is
+ * One stroke of a finger. Drawn along the bed it plants, wherever it began: a
+ * line may be carried on from its last flower. A flower is pulled only by a tap
+ * on it, as the finger lifts from the square it came down on. A square is
  * changed once in a stroke, however long the finger stays on it.
  */
 export class Stroke {
-  private on: boolean | null = null
+  private first: { readonly kind: Kind; readonly col: number; readonly row: number } | null = null
+  private moved = false
   private readonly done = new Set<string>()
-  /** What to do here: plant, pull, or nothing. */
-  at(tune: Tune, kind: Kind, col: number, row: number): "plant" | "pull" | null {
+  /** The finger is on a square: whether to plant it. */
+  at(tune: Tune, kind: Kind, col: number, row: number): "plant" | null {
     const key = `${kind}:${col}:${row}`
     if (this.done.has(key)) return null
+    if (this.done.size > 0) this.moved = true
     this.done.add(key)
-    const there = has(tune, col, row)
-    this.on ??= !there
-    return there === this.on ? null : this.on ? "plant" : "pull"
+    if (!has(tune, col, row)) return "plant"
+    if (!this.moved) this.first = { kind, col, row }
+    return null
+  }
+  /** It has lifted: the flower that was tapped, to be pulled, or nothing. */
+  lift(): { readonly kind: Kind; readonly col: number; readonly row: number } | null {
+    const tapped = this.moved ? null : this.first
+    this.first = null
+    return tapped
   }
 }
