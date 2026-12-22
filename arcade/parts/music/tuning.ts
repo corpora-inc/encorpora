@@ -92,8 +92,8 @@ export function stepCents(scale: Scale, step: number): number {
 
 /** The intervals a chord may be made of, by how high a prime they reach. */
 const PURE: Readonly<Record<5 | 7, readonly Ratio[]>> = {
-  5: [[1, 1], [16, 15], [9, 8], [6, 5], [5, 4], [4, 3], [45, 32], [3, 2], [8, 5], [5, 3], [9, 5], [15, 8]],
-  7: [[1, 1], [16, 15], [9, 8], [7, 6], [6, 5], [5, 4], [9, 7], [4, 3], [7, 5], [3, 2], [8, 5], [5, 3], [7, 4], [9, 5], [15, 8]],
+  5: [[1, 1], [16, 15], [9, 8], [6, 5], [5, 4], [4, 3], [45, 32], [3, 2], [8, 5], [5, 3], [16, 9], [9, 5], [15, 8]],
+  7: [[1, 1], [16, 15], [9, 8], [7, 6], [6, 5], [5, 4], [9, 7], [4, 3], [7, 5], [3, 2], [8, 5], [5, 3], [7, 4], [16, 9], [9, 5], [15, 8]],
 }
 const TABLE = { 5: PURE[5].map(([n, d]) => centsFromRatio(n, d)), 7: PURE[7].map(([n, d]) => centsFromRatio(n, d)) }
 
@@ -110,14 +110,17 @@ const TABLE = { 5: PURE[5].map(([n, d]) => centsFromRatio(n, d)), 7: PURE[7].map
 export function pureChord(scale: Scale, steps: readonly number[], limit: 5 | 7): number[] {
   const written = steps.map((s) => stepCents(scale, s))
   const root = written[0] as number
-  const pure = written.map((c) => {
-    const over = c - root
-    const octave = Math.floor((over + 20) / 1200) * 1200
-    const within = over - octave
+  const folded = written.map((c) => c - root - Math.floor((c - root + 20) / 1200) * 1200)
+  // Over a major third the ear takes a minor seventh for the seventh harmonic: 4:5:6:7.
+  const sweet = limit === 7 && folded.some((c) => Math.abs(c - centsFromRatio(5, 4)) < 25)
+  const pure = written.map((c, i) => {
+    const within = folded[i] as number
+    const octave = c - root - within
+    if (sweet && within > 940 && within < 1030) return centsFromRatio(7, 4) + octave
     let best = 0
     for (const t of TABLE[limit]) if (Math.abs(t - within) < Math.abs(best - within)) best = t
     // Nothing pure is near: a scale of another world. Leave the note alone.
-    return Math.abs(best - within) > 36 ? over : best + octave
+    return (Math.abs(best - within) > 36 ? within : best) + octave
   })
   const moved = written.map((c, i) => c - root - (pure[i] as number)).sort((a, b) => a - b)
   const shift = moved[Math.floor((moved.length - 1) / 2)] as number

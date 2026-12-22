@@ -62,8 +62,8 @@ export const SCORE = defineScore({
     think: { form: "one one two one three two", land: "bar", fade: 2.5 },
     tight: { form: "one three", scale: pelogBem, tempo: 7 / 8, fade: 1.8, pickup: { voice: "finger", phrase: "/2 0? 0 0 0!", level: -14 } },
     problem: { form: "two", tempo: 7 / 8, fade: 3 },
-    win: { form: "end end", tempo: 8 / 7, then: "think", land: "beat", fade: 0.8 },
-    loss: { form: "end", scale: pelogBem, tempo: 6 / 7, then: "title", fade: 1.5 },
+    win: { form: "end end", tempo: 8 / 7, next: "think", land: "beat", fade: 0.8 },
+    loss: { form: "end", scale: pelogBem, tempo: 6 / 7, next: "title", fade: 1.5 },
     shelf: { form: "two three", tempo: 8 / 7, fade: 1.2 },
   },
 
@@ -85,8 +85,8 @@ export const SCORE = defineScore({
 
   cues: {
     capture: { on: "now", parts: [{ voice: "bonang", phrase: "c2 c3 c4:4", level: -12, octave: 1 }], duck: { by: 2, seconds: 0.5 } },
-    win: { on: "beat", chord: "[0,2,3]", parts: [{ voice: "saron", phrase: "c0:1 c1:1 c2:1 c3:1 c2:1 c3:1 c4:1 c6!:9", level: -12 }, { voice: "gong", phrase: ".:7 c0:16", level: -10, octave: -2 }, { voice: "gender", phrase: "c3+c5:7 c4+c6:9", level: -14 }], duck: { by: 4, seconds: 1.8 }, then: "win" },
-    lost: { on: "beat", parts: [{ voice: "gender", phrase: "c3:2 c2:2 c1:4 c0:8", level: -13 }], duck: { by: 3, seconds: 1.5 }, then: "loss" },
+    win: { on: "beat", chord: "[0,2,3]", parts: [{ voice: "saron", phrase: "c0:1 c1:1 c2:1 c3:1 c2:1 c3:1 c4:1 c6!:9", level: -12 }, { voice: "gong", phrase: ".:7 c0:16", level: -10, octave: -2 }, { voice: "gender", phrase: "c3+c5:7 c4+c6:9", level: -14 }], duck: { by: 4, seconds: 1.8 }, next: "win" },
+    lost: { on: "beat", parts: [{ voice: "gender", phrase: "c3:2 c2:2 c1:4 c0:8", level: -13 }], duck: { by: 3, seconds: 1.5 }, next: "loss" },
   },
   sounds: {
     lift: { phrase: "0:2", voice: "siter", on: "scale", octave: 1, level: -17 },

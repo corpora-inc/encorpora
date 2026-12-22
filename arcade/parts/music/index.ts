@@ -367,7 +367,7 @@ export class Music<S extends string, C extends string, E extends string> {
   }
   cue(name: C): void {
     // A cue that leads to a state still leads there with the sound off.
-    const then = (this.score.cues[name] as Cue | undefined)?.then
+    const then = (this.score.cues[name] as Cue | undefined)?.next
     if (then !== undefined && this.wish !== null) this.wish = then
     const ctx = this.running()
     if (!ctx || !this.begun) {

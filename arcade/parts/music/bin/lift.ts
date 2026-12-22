@@ -11,7 +11,7 @@
 // follow them), and its corpora are single arrays, so a game that wants one
 // groove would ship all 87. Here each is a constant of its own.
 
-import { readFileSync, writeFileSync } from "node:fs"
+import { existsSync, readFileSync, writeFileSync } from "node:fs"
 import { registerHooks } from "node:module"
 import { fileURLToPath } from "node:url"
 
@@ -21,16 +21,9 @@ export const SOURCE = "../../../../corpan/packs/beatlounge/src/"
 // "./types" and "./modes" mean "./types.ts" and "./modes/index.ts" there.
 registerHooks({
   resolve(specifier, context, next) {
-    try {
-      return next(specifier, context)
-    } catch (error) {
-      if (!specifier.startsWith(".") || specifier.endsWith(".ts")) throw error
-      try {
-        return next(`${specifier}.ts`, context)
-      } catch {
-        return next(`${specifier}/index.ts`, context)
-      }
-    }
+    if (/^\.\.?\//.test(specifier) && !specifier.endsWith(".ts") && context.parentURL?.includes("/beatlounge/"))
+      for (const end of [".ts", "/index.ts"]) if (existsSync(new URL(specifier + end, context.parentURL))) return next(specifier + end, context)
+    return next(specifier, context)
   },
 })
 
@@ -95,13 +88,7 @@ if (import.meta.main) {
   for (const [name, text] of Object.entries(await book())) {
     const path = here(`../book/${name}`)
     if (process.argv.includes("--check")) {
-      let had = ""
-      try {
-        had = readFileSync(path, "utf8")
-      } catch (error) {
-        console.error(`${name}: not there`, error)
-      }
-      if (had !== text) {
+      if (!existsSync(path) || readFileSync(path, "utf8") !== text) {
         console.error(`book/${name} is out of date: run node arcade/parts/music/bin/lift.ts`)
         stale = true
       }

@@ -262,7 +262,7 @@ export class Conductor {
     if (place.bar >= long) {
       place.bar = 0
       place.form++
-      if (state.then !== undefined && place.form % words(state.form).length === 0 && !this.pending) this.pending = { state: state.then, land: "bar", after: 0 }
+      if (state.next !== undefined && place.form % words(state.form).length === 0 && !this.pending) this.pending = { state: state.next, land: "bar", after: 0 }
     }
   }
 
@@ -271,7 +271,7 @@ export class Conductor {
     const from = this.state
     for (const [layer, l] of Object.entries<Layer>(this.score.layers)) if (Composer.in(l, from) && !Composer.in(l, name)) this.queue.push({ kind: "release", time: at, layer, seconds: s.fade ?? 0.8 })
     // A state played once through starts from its beginning; the others go on from where they were left.
-    if (s.then !== undefined) this.places.delete(name)
+    if (s.next !== undefined) this.places.delete(name)
     else {
       // Back at the top of the section it was in, not in its middle.
       const p = this.place(name)
@@ -371,7 +371,7 @@ export class Conductor {
       }
     }
     if (cue.duck) out.push({ kind: "duck", time: start, to: db(-Math.abs(cue.duck.by)), seconds: cue.duck.seconds })
-    if (cue.then !== undefined) this.to(cue.then, Math.max(start, end - this.score.meter.steps * this.step))
+    if (cue.next !== undefined) this.to(cue.next, Math.max(start, end - this.score.meter.steps * this.step))
     return out.sort((a, b) => a.time - b.time)
   }
 

@@ -60,8 +60,8 @@ export const SCORE = defineScore({
     rising: { form: "turning", tempo: 9 / 8, fade: 1.6, pickup: { voice: "harp", phrase: "c0 c1 c2 c3", level: -15 } },
     problem: { form: "shallows", tempo: 15 / 16, fade: 2.4 },
     cove: { form: "cove cove shallows", fade: 1.4 },
-    win: { form: "home", then: "play", land: "beat", fade: 0.9 },
-    ebb: { form: "ebb", tempo: 8 / 9, then: "title", fade: 1.2 },
+    win: { form: "home", next: "play", land: "beat", fade: 0.9 },
+    ebb: { form: "ebb", tempo: 8 / 9, next: "title", fade: 1.2 },
   },
 
   layers: {
@@ -80,8 +80,8 @@ export const SCORE = defineScore({
 
   cues: {
     clear: { on: "now", parts: [{ voice: "tine", phrase: "c0 c1 c2 c3 c4:4", level: -13, octave: 1 }, { voice: "foam", phrase: "0:3", level: -26 }], duck: { by: 3, seconds: 0.5 } },
-    win: { on: "beat", chord: "0^9", parts: [{ voice: "tine", phrase: "c0:1 c1:1 c2:1 c3:1 c4:1 c5:1 c6:1 c7!:8", level: -10, octave: 1 }, { voice: "harp", phrase: "c0+c2:4 c1+c3:4 c2+c4+c5:8", level: -13 }], duck: { by: 5, seconds: 1.6 }, then: "win" },
-    over: { on: "beat", parts: [{ voice: "tine", phrase: "c3:2 c2:2 c1:2 c0:6", level: -13, octave: 1 }], duck: { by: 4, seconds: 1 }, then: "ebb" },
+    win: { on: "beat", chord: "0^9", parts: [{ voice: "tine", phrase: "c0:1 c1:1 c2:1 c3:1 c4:1 c5:1 c6:1 c7!:8", level: -10, octave: 1 }, { voice: "harp", phrase: "c0+c2:4 c1+c3:4 c2+c4+c5:8", level: -13 }], duck: { by: 5, seconds: 1.6 }, next: "win" },
+    over: { on: "beat", parts: [{ voice: "tine", phrase: "c3:2 c2:2 c1:2 c0:6", level: -13, octave: 1 }], duck: { by: 4, seconds: 1 }, next: "ebb" },
     gift: { on: "now", chord: "0^9", parts: [{ voice: "tine", phrase: "c2:1 c4:1 c5:1 c7:6", level: -12, octave: 1 }, { voice: "drop", phrase: ".:1 c5:1 c6:1 c8:2", level: -16, octave: 1 }], duck: { by: 4, seconds: 0.9 } },
   },
   sounds: {

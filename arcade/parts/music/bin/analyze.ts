@@ -142,7 +142,7 @@ export function played(score: ScoreSpec, seconds: number, seed: number): Action[
 /** Every state in turn, and every cue, with a child playing. */
 export function tour(score: ScoreSpec, seconds: number, seed: number): { readonly state: string; readonly actions: Action[] } {
   const states = Object.keys(score.states)
-  const looping = states.filter((s) => score.states[s]?.then === undefined)
+  const looping = states.filter((s) => score.states[s]?.next === undefined)
   const cues = Object.keys(score.cues)
   const out = played(score, seconds, seed)
   const stops = looping.length + cues.length

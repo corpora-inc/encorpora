@@ -128,7 +128,7 @@ function show(score: ScoreSpec): void {
     make("h3", { textContent: "Cues" }),
     make("div", { className: "row" }, ...Object.keys(score.cues).map((c) => button(c, () => {
       music?.cue(c)
-      const then = score.cues[c]?.then
+      const then = score.cues[c]?.next
       if (then) coming = { state: then, at: performance.now() + 1500 }
     }))),
     make("h3", { textContent: "What the hand does" }),

@@ -66,8 +66,8 @@ export const SCORE = defineScore({
     title: { form: "road road hill", tempo: 5 / 6, fade: 1.2 },
     run: { form: "road road hill road ridge hill", pickup: { voice: "open", phrase: "0? 0 0 0! 0! 0!", level: -9 }, fade: 0.5 },
     danger: { form: "behind behind closer", tempo: 16 / 15, scale: tilted, shift: shift(9, 8), land: "beat", fade: 0.25, pickup: { voice: "high", phrase: "0 0! 0!", level: -8 } },
-    win: { form: "over", then: "run", land: "beat", fade: 0.4 },
-    loss: { form: "dust", tempo: 3 / 4, then: "title", land: "beat", fade: 0.6 },
+    win: { form: "over", next: "run", land: "beat", fade: 0.4 },
+    loss: { form: "dust", tempo: 3 / 4, next: "title", land: "beat", fade: 0.6 },
     camp: { form: "camp camp hill", tempo: 3 / 4, fade: 1 },
     problem: { form: "camp", tempo: 2 / 3, fade: 1.4 },
   },
@@ -101,8 +101,8 @@ export const SCORE = defineScore({
   cues: {
     near: { on: "now", parts: [{ voice: "horns", phrase: "c2+c3!:2", level: -13 }, { voice: "low", phrase: "0", level: -8 }] },
     boost: { on: "now", parts: [{ voice: "kora", phrase: "c0 c1 c2 c3 c4 c5:3", level: -11, octave: 1 }], duck: { by: 2, seconds: 0.4 } },
-    win: { on: "beat", chord: "0^7", parts: [{ voice: "horns", phrase: "c0+c2:1 .:1 c1+c3:1 .:1 .:1 c2+c4!:7", level: -9 }, { voice: "kora", phrase: ".:3 c2 c3 c4 c5 c6 c7:4", level: -10, octave: 1 }], duck: { by: 4, seconds: 1.4 }, then: "win" },
-    caught: { on: "now", parts: [{ voice: "bass", phrase: "c0!:6", level: -6, octave: -1 }, { voice: "balafon", phrase: "c5 c4 c3 c2 c1 c0:3", level: -11 }], duck: { by: 7, seconds: 0.9 }, then: "loss" },
+    win: { on: "beat", chord: "0^7", parts: [{ voice: "horns", phrase: "c0+c2:1 .:1 c1+c3:1 .:1 .:1 c2+c4!:7", level: -9 }, { voice: "kora", phrase: ".:3 c2 c3 c4 c5 c6 c7:4", level: -10, octave: 1 }], duck: { by: 4, seconds: 1.4 }, next: "win" },
+    caught: { on: "now", parts: [{ voice: "bass", phrase: "c0!:6", level: -6, octave: -1 }, { voice: "balafon", phrase: "c5 c4 c3 c2 c1 c0:3", level: -11 }], duck: { by: 7, seconds: 0.9 }, next: "loss" },
   },
   sounds: {
     jump: { phrase: "0:1 1:2", voice: "kora", on: "chord", octave: 1, level: -14, body: { voice: "puff", level: -22 } },

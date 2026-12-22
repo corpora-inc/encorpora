@@ -62,7 +62,7 @@ export type State<Name extends string = string, Voice extends string = string> =
   /** Played into the landing, so that it is arrived at: a run, a roll. */
   readonly pickup?: { readonly voice: Voice; readonly phrase: string; readonly level: number }
   /** Played once through, and then this state. */
-  readonly then?: Name
+  readonly next?: Name
 }
 
 /** When a layer sounds: each over (or under) what the game has set, 0 to 1. */
@@ -154,7 +154,7 @@ export type Cue<Name extends string = string, V extends string = string> = {
   /** The music steps back: the dB, and for how many seconds. */
   readonly duck?: { readonly by: number; readonly seconds: number }
   /** When it is done, the music goes to this state. */
-  readonly then?: Name
+  readonly next?: Name
 }
 
 /**
@@ -244,7 +244,7 @@ export function defineScore<S extends string, C extends string, E extends string
   for (const [name, s] of Object.entries<State>(spec.states)) {
     if (words(s.form).length === 0) bad(`state ${name}`, "no form")
     for (const w of words(s.form)) has(`state ${name}`, "section", spec.sections, w)
-    if (s.then !== undefined) has(`state ${name}`, "state", spec.states, s.then)
+    if (s.next !== undefined) has(`state ${name}`, "state", spec.states, s.next)
     if (s.pickup) {
       const { voice, phrase: text } = s.pickup
       has(`state ${name}`, "voice", spec.voices, voice)
@@ -284,7 +284,7 @@ export function defineScore<S extends string, C extends string, E extends string
       reading(`cue ${name}`, () => void phrase(p.phrase))
     }
     if (c.chord !== undefined) reading(`cue ${name}`, () => void chords(c.chord as string))
-    if (c.then !== undefined) has(`cue ${name}`, "state", spec.states, c.then)
+    if (c.next !== undefined) has(`cue ${name}`, "state", spec.states, c.next)
   }
   for (const [name, s] of Object.entries<Sound>(spec.sounds)) {
     has(`sound ${name}`, "voice", spec.voices, s.voice)
