@@ -529,3 +529,23 @@ test("missions counted over many runs keep what a run left without an ending gav
   seam.finishRun(world, "crash")
   assert.equal(seam.save.missions[1]?.p, 10 + stars)
 })
+
+test("coming back changes nothing: every field of a save survives a load, a run begun and another load", async () => {
+  const save = emptySave()
+  Object.assign(save, { best: 4321, far: 987, stars: 3210, runs: 33, rank: 4, done: 14, ms: 40, heads: 2, learned: 7, planes: 12, biome: 3, pals: 21, total: 20_500, folds: 44, typ: 512, ease: 0.35, seen: 0b111011, from: 3, got: ["animals:frog", "papers:sky"], own: ["trail-comet"] })
+  save.missions = [
+    { k: "hops", t: 7, p: 0, d: false, r: 3, h: 5 },
+    { k: "starsTotal", t: 210, p: 120, d: false },
+    { k: "folds", t: 4, p: 1, d: false },
+  ]
+  save.look = { a: "frog", p: "sky", t: "comet", l: "butterfly" }
+  const fake = fakeArcade()
+  fake.answers.load.push({ ok: true, save: { data: save as unknown as Json, revision: 9 } })
+  const seam = new Seam(fake.arcade, { wait: instantWaits().wait })
+  assert.equal(seam.ready, false, "no run begins on a save that is not the child's")
+  await seam.load()
+  assert.equal(seam.ready, true)
+  await seam.store()
+  const stored = fake.of("save.store").at(-1)?.input as { data: Record<string, unknown> } | undefined
+  assert.deepEqual(stored?.data, JSON.parse(JSON.stringify(save)))
+})

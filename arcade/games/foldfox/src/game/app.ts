@@ -38,6 +38,8 @@ const CRUMPLE = 0.95
 /** A moment that says what a problem meant: this long, or a tap. */
 const MOMENT = 1.25
 
+/** The longest Run waits for the save. */
+const PATIENCE_MS = 1800
 const PILOT: Care = CHILDREN.middling
 const FORM_NAMES: Record<Form, string> = { plane: "Paper plane", boat: "Paper boat", hopper: "Hopper" }
 
@@ -506,8 +508,16 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
 
   // ─── A run ─────────────────────────────────────────────────────────────────
 
+  /** Run was pressed before the save had loaded. */
+  let eager = false
+
   function startRun(): void {
     if (arcade.over) return
+    if (!seam.ready) {
+      // Pressed before the child's own save has come: it begins the moment it does.
+      eager = true
+      return
+    }
     const start = seam.startRun()
     if (!start) return
     attract = false
@@ -1023,6 +1033,8 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
         for (const m of seam.liveMissions(world)) {
           toast(missionText(m), "check")
           sound.mission()
+          // Said on screen, so kept now, whatever happens next.
+          seam.keep(world)
         }
       }
       if (world.status === "crashed" && crashAt >= 0 && time - crashAt > CRUMPLE) afterCrash()
@@ -1152,7 +1164,10 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
   showTitle()
 
   void (async () => {
-    if ((await seam.load()) && screen === "title") showTitle()
+    // A host that never answers does not keep a child waiting for ever.
+    const changed = await Promise.race([seam.load(), new Promise<boolean>((resolve) => setTimeout(() => resolve(seam.giveUp()), PATIENCE_MS))])
+    if (changed && screen === "title") showTitle()
+    if (eager && screen === "title") startRun()
   })().catch((error: unknown) => console.error("[foldfox] could not load the save", error))
 
   void grace

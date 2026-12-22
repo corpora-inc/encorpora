@@ -109,6 +109,8 @@ export class Seam {
   // The store.
   private revision = 0
   private loaded = false
+  /** The host took too long: play began without the save. */
+  private waited = false
   private readonly loading: Promise<void>
   private markLoaded: () => void = () => {}
   private dirty = false
@@ -227,6 +229,17 @@ export class Seam {
       console.error("[foldfox] the save was not kept", error)
       return null
     }
+  }
+
+  /** Play on without waiting longer. The save still merges when it comes, and nothing is stored before it. */
+  giveUp(): boolean {
+    this.waited = true
+    return false
+  }
+
+  /** The save has come back, or there is none to come. */
+  get ready(): boolean {
+    return this.loaded || this.waited
   }
 
   // ─── Rounds and runs: one run is one round ─────────────────────────────────
