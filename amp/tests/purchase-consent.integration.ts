@@ -1596,6 +1596,58 @@ test(
 );
 
 test(
+  "two tabs at once for two children: neither is handed the other's page",
+  enabled,
+  async () =>
+    fixture(async (f) => {
+      const app = Fastify();
+      const verify = f.gateway.verifyCatalog.bind(f.gateway);
+      try {
+        await registerStripeRoutes(app, {
+          pool: f.pool,
+          config: f.config,
+          consentPolicy: f.policy,
+          gateway: f.gateway,
+          authenticate: async () => "parent",
+        });
+        await f.learner("ada");
+        await f.learner("ben");
+        const buy = (learnerId: string) =>
+          app.inject({
+            method: "POST",
+            url: "/api/v1/billing/enrollment/checkout",
+            payload: {
+              requestId: randomUUID(),
+              offerId: annualOffer(f.config, "year").id,
+              interval: "year",
+              acknowledgement: f.acknowledge,
+              learnerId,
+            },
+          });
+        // Ada's request has its row and no page yet when Ben's goes through.
+        let bens: Awaited<ReturnType<typeof buy>> | undefined;
+        f.gateway.verifyCatalog = async () => {
+          f.gateway.verifyCatalog = verify;
+          bens = await buy("ben");
+          return verify();
+        };
+        const adas = await buy("ada");
+        assert.equal(bens?.statusCode, 200, bens?.body);
+        assert.equal(adas.statusCode, 409, adas.body);
+        const open = await f.pool.query(
+          "SELECT intended_learner_id FROM amp_stripe_checkouts WHERE account_id='parent' AND NOT closed",
+        );
+        assert.deepEqual(open.rows, [{ intended_learner_id: "ben" }]);
+        // Asked again, Ada gets a page of her own.
+        assert.equal((await buy("ada")).statusCode, 200);
+      } finally {
+        f.gateway.verifyCatalog = verify;
+        await app.close();
+      }
+    }),
+);
+
+test(
   "a paid plan is refused to another learner while its own can take it, and asked about when they can't",
   enabled,
   async () =>

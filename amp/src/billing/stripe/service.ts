@@ -198,6 +198,13 @@ export class StripeBilling {
       );
       const row = result.rows[0];
       if (!row || row.closed) throw new BillingError("checkout_unavailable");
+      // Another tab may have made this row another learner's since it was
+      // reserved: its page would sell their plan here.
+      if (
+        learnerId === null &&
+        (row.intended_learner_id ?? null) !== intendedLearnerId
+      )
+        throw new BillingError("checkout_learner_conflict");
       if (buyingFor !== null)
         await closeOtherCheckouts(
           this,

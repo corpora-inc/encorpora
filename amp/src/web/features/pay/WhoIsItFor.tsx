@@ -55,7 +55,7 @@ export function WhoIsItFor({ purchaseId }: { purchaseId: string }) {
         onChange={setChosen}
         tiles={takers.map((entry) => ({
           value: entry.id,
-          label: entry.adult ? "My own practice" : entry.name,
+          label: entry.adult ? "Your own practice" : entry.name,
         }))}
       />
       <div className={styles.actions}>
@@ -85,7 +85,7 @@ export function WhoIsItFor({ purchaseId }: { purchaseId: string }) {
           {!taker
             ? "Choose who it’s for"
             : taker.adult
-              ? "Use it for my practice"
+              ? "Use it for your practice"
               : `Use it for ${taker.name}`}
         </Button>
       </div>
