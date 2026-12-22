@@ -365,11 +365,12 @@ test("Enter or Space held from the title goes no further than the first thing it
     show(1)
     now += 2000
     pressed.length = 0
-    page.press(key)
+    page.press(key, { held: true })
     for (let i = 0; i < 200; i++) {
       now += 33
       page.press(key, { repeat: true })
     }
+    page.lift(key)
     assert.deepEqual(pressed, ["result"], key)
     now += 2000
   }
@@ -381,8 +382,6 @@ test("a double tap presses one thing: the second falls on the new screen, on a s
   const { shell, page, button } = setup()
   const at = { x: 200, y: 400 }
   const front = () => page.one("button.primary") as FakeElement
-  let canvas = 0
-  el(shell.canvas).addEventListener("pointerdown", () => (canvas += 1))
   let next = 0
   const result = () => shell.show("result", button("Next", () => (next += 1), "primary"))
   shell.show("home", button("Play", result, "primary"))
@@ -396,24 +395,105 @@ test("a double tap presses one thing: the second falls on the new screen, on a s
   now += 500
   page.tap(front(), at)
   assert.equal(next, 2)
-  // Into play, and out of a sheet over it.
-  now += 1000
-  shell.show("home", button("Play", () => shell.play("play"), "primary"))
-  now += 1000
+})
+
+test("the first move of play is the child's, wherever and however soon it comes: a finger, a hold, a key", (t) => {
+  let now = 1000
+  t.mock.method(performance, "now", () => now)
+  const { shell, page, button, log } = keyed()
+  const at = { x: 200, y: 400 }
+  const front = () => page.one("button.primary") as FakeElement
+  const canvas: string[] = []
+  for (const type of ["pointerdown", "pointerup"]) el(shell.canvas).addEventListener(type, () => canvas.push(type))
+  const title = (settle = false) => {
+    shell.show("home", button("Play", () => shell.play("play", { settle }), "primary"))
+    now += 1000
+    canvas.length = 0
+    log.length = 0
+  }
+  title()
   page.tap(front(), at)
-  now += 100
+  now += 60
   page.tap(el(shell.canvas), at)
-  assert.equal(canvas, 0)
+  assert.deepEqual(canvas, ["pointerdown", "pointerup"], "in the very place Play was")
+  // By key: Enter on Play, then Space to jump.
+  title()
+  front().focus()
+  page.press("Enter", { held: true })
+  now += 30
+  page.press("Enter", { repeat: true })
+  assert.deepEqual(log, [], "the Enter that pressed Play is still down")
+  page.lift("Enter")
+  now += 30
+  page.press("Enter")
+  page.press(" ")
+  assert.deepEqual(log, ["play Enter", "play  "])
+  // Out of the menu, the same.
   now += 1000
   shell.openSheet(h("div", {}, button("Keep going", () => shell.closeSheet(), "primary")))
   now += 1000
+  canvas.length = 0
   page.tap(front(), at)
-  now += 100
+  now += 60
   page.tap(el(shell.canvas), at)
-  assert.equal(canvas, 0)
+  assert.equal(canvas.length, 2)
+  // A game may ask for the wait, where a stray tap would cost something.
+  title(true)
+  page.tap(front(), at)
+  now += 60
+  page.tap(el(shell.canvas), at)
+  assert.deepEqual(canvas.filter((c) => c === "pointerdown"), [])
   now += 500
   page.tap(el(shell.canvas), at)
-  assert.equal(canvas, 1)
+  assert.ok(canvas.includes("pointerdown"))
+})
+
+test("a finger that was down as play began does not press it, and the other thumb does", () => {
+  const { shell, page, button } = setup()
+  let clicks = 0
+  el(shell.canvas).addEventListener("click", () => (clicks += 1))
+  shell.show("home", button("Play"))
+  page.tap(el(shell.canvas), { x: 50, y: 500, id: 1 }, () => shell.play("play"))
+  assert.equal(clicks, 0)
+  page.tap(el(shell.canvas), { x: 50, y: 500, id: 2 })
+  assert.equal(clicks, 1)
+})
+
+test("a new card is a new card under the same name; the same one drawn again is not", (t) => {
+  let now = 1000
+  t.mock.method(performance, "now", () => now)
+  const { shell, page, button } = keyed()
+  let next = 0
+  const card = (still: boolean) => shell.show("result", resultCard("walk", [], [button("Next", () => (next += 1), "primary")], still))
+  shell.show("result", resultCard("dark", [], [button("Head home", () => card(false), "primary")]))
+  now += 1000
+  page.press("Enter")
+  now += 100
+  page.press("Enter")
+  assert.equal(next, 0, "what the new card says is seen first")
+  now += 500
+  card(true)
+  page.press("Enter")
+  assert.equal(next, 1)
+})
+
+test("Space presses as it comes up: held long, then tapped again, it does not go through the card it brought", (t) => {
+  let now = 1000
+  t.mock.method(performance, "now", () => now)
+  const { shell, page, button } = keyed()
+  let next = 0
+  shell.show("home", button("Play", () => shell.show("result", button("Next", () => (next += 1), "primary")), "primary"))
+  now += 1000
+  page.press(" ", { held: true })
+  now += 700
+  page.lift(" ")
+  assert.equal(shell.name, "result")
+  now += 100
+  page.press(" ")
+  assert.equal(next, 0)
+  now += 500
+  page.press(" ")
+  assert.equal(next, 1)
 })
 
 test("a finger down as a card comes up under it does not press the card", () => {

@@ -77,12 +77,16 @@ export class Shell<Name extends string> {
     }
     window.addEventListener("pointerdown", (event) => {
       document.documentElement.removeAttribute("data-keys")
-      if (this.settle.press(event.clientX, event.clientY, performance.now())) fall(event)
+      if (this.settle.press(event.clientX, event.clientY, performance.now(), event.pointerId)) fall(event)
     }, true)
-    for (const up of ["pointerup", "pointercancel"] as const) window.addEventListener(up, () => this.settle.release(), true)
+    for (const up of ["pointerup", "pointercancel"] as const) window.addEventListener(up, (event) => this.settle.release(event.pointerId), true)
+    window.addEventListener("keyup", (event) => {
+      if (event.key === " " || event.key === "Enter") this.settle.keyUp(performance.now())
+    }, true)
     window.addEventListener("click", (event) => {
       // Keys and scripts click with no count.
-      if (event.detail > 0 && this.settle.click()) fall(event)
+      const { pointerId } = event as PointerEvent
+      if (event.detail > 0 && this.settle.click(pointerId >= 0 ? pointerId : undefined)) fall(event)
     }, true)
   }
 
@@ -92,17 +96,20 @@ export class Shell<Name extends string> {
   show(name: Name, ...children: Child[]): void {
     this.hud.hidden = true
     this.closeSheet()
-    if (name !== this.name) this.settle.turned(performance.now())
+    // A card that comes in is a new one, whatever its screen is called; one drawn again (`still`) is not.
+    if (name !== this.name || children.some((c) => c instanceof HTMLElement && c.classList.contains("card") && !c.classList.contains("still"))) this.settle.turned(performance.now())
     this.name = name
     this.el.hidden = false
     this.el.className = `screen ${this.covered ? "page " : ""}${name}`
     this.el.replaceChildren(...children.filter((c): c is Node | string => c !== null && c !== undefined && c !== false))
     this.focus(MAIN)
   }
-  /** The play has the frame: no screen, no sheet, the HUD up, the canvas on the keys. */
-  play(name: Name): void {
+  /** The play has the frame: no screen, no sheet, the HUD up, the canvas on the keys. `settle`: the first touch waits as on a card, for a game where a stray second tap would cost something (a door opened, a piece dropped). */
+  play(name: Name, options: { readonly settle?: boolean } = {}): void {
     this.closeSheet()
-    if (name !== this.name) this.settle.turned(performance.now())
+    // A finger or a key already down is not a move; the next one is, at once.
+    if (options.settle) this.settle.turned(performance.now())
+    else this.settle.began()
     this.name = name
     this.el.replaceChildren()
     this.el.hidden = true
@@ -150,7 +157,9 @@ export class Shell<Name extends string> {
     this.open = false
     const { closed } = this
     this.closed = null
-    this.settle.turned(performance.now())
+    // Back to play, or to a screen that was under it.
+    if (this.el.hidden) this.settle.began()
+    else this.settle.turned(performance.now())
     this.sheet.hidden = true
     this.sheet.replaceChildren()
     if (this.before instanceof HTMLElement && this.before.isConnected) this.before.focus({ preventScroll: true })

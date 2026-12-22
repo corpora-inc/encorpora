@@ -107,7 +107,11 @@ export function listen(arcade: Arcade, el: HTMLElement, tell: (act: Act) => void
   el.addEventListener("pointermove", (event) => {
     if (deaf()) return
     const [x, y] = at(event)
-    if (event.pointerType === "mouse" && event.buttons === 0) tell({ kind: "hover", x, y })
+    if (event.pointerType === "mouse" && event.buttons === 0) {
+      // Let go outside the frame, where nobody heard it: what was being dragged is put back.
+      gestures.cancel(event.pointerId)
+      tell({ kind: "hover", x, y })
+    }
     else gestures.move(event.pointerId, x, y)
   })
   el.addEventListener("pointerup", (event) => {
@@ -159,36 +163,57 @@ export const SAME_PX = 48
  * One press, one act. A finger that is still tapping, or a key still down, as
  * a new screen comes up does nothing on it. `Shell` has one and feeds it from
  * the page; a game with screens of its own does the same. Times in
- * milliseconds. Each says true when the press must do nothing.
+ * milliseconds. Each says true when the press must do nothing. `id` is the
+ * pointer's: a child has two thumbs.
  */
 export class Settle {
   private came = Number.NEGATIVE_INFINITY
-  private last: { readonly x: number; readonly y: number } | null = null
+  /** Where the last screen was being pressed. */
+  private marks: readonly { readonly x: number; readonly y: number }[] = []
+  private recent: { readonly x: number; readonly y: number; readonly at: number }[] = []
   private keyAt = Number.NEGATIVE_INFINITY
-  private down = false
-  private fell = false
+  private readonly down = new Set<number>()
+  private readonly fell = new Set<number>()
+  private lastId = 0
 
-  /** A new screen, or a sheet, is in front. */
+  /** A screen, a card or a sheet is in front, with something on it to be read. */
   turned(now: number): void {
     this.came = now
-    // The finger that is down pressed the last screen, however late it lifts.
-    if (this.down) this.fell = true
+    // The last press of all, however long ago, and any other of a moment ago.
+    this.marks = this.recent.filter((p, i) => i === this.recent.length - 1 || now - p.at < SETTLE_MS)
+    this.letGo()
+  }
+  /**
+   * Play is in front. A finger already down pressed what was there before; but
+   * the next one is the child's first move, wherever and however soon it comes.
+   */
+  began(): void {
+    this.came = Number.NEGATIVE_INFINITY
+    this.letGo()
+  }
+  /** The fingers that are down pressed the last screen, however late they lift. */
+  private letGo(): void {
+    for (const id of this.down) this.fell.add(id)
   }
   /** A finger or the mouse comes down. */
-  press(x: number, y: number, now: number): boolean {
-    const { last } = this
-    this.down = true
-    this.fell = now - this.came < SETTLE_MS && last !== null && Math.hypot(x - last.x, y - last.y) <= SAME_PX
-    // One that fell does not count as the last: a third in the same place falls too, and none after the moment is over.
-    if (!this.fell) this.last = { x, y }
-    return this.fell
+  press(x: number, y: number, now: number, id = 0): boolean {
+    for (const old of this.fell) if (!this.down.has(old)) this.fell.delete(old)
+    this.fell.delete(id)
+    this.down.add(id)
+    this.lastId = id
+    if (now - this.came < SETTLE_MS && this.marks.some((p) => Math.hypot(x - p.x, y - p.y) <= SAME_PX)) {
+      this.fell.add(id)
+      return true
+    }
+    this.recent = [...this.recent.filter((p) => now - p.at < 2 * SETTLE_MS), { x, y, at: now }]
+    return false
   }
-  release(): void {
-    this.down = false
+  release(id = 0): void {
+    this.down.delete(id)
   }
   /** The click that follows a press. Keys and scripts click with none: ask only of a click with a `detail`. */
-  click(): boolean {
-    return this.fell
+  click(id = this.lastId): boolean {
+    return this.fell.has(id)
   }
   /** Space or Enter. A held one never acts again; one tapped again as the screen came up was for the last. */
   key(repeat: boolean, now: number): boolean {
@@ -196,6 +221,10 @@ export class Settle {
     const soon = now - this.came < SETTLE_MS && this.came - this.keyAt < SETTLE_MS
     if (!soon) this.keyAt = now
     return soon
+  }
+  /** It comes up. A browser presses a button with Space only then. */
+  keyUp(now: number): void {
+    if (now - this.came >= SETTLE_MS) this.keyAt = now
   }
 }
 

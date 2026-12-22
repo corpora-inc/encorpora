@@ -81,6 +81,11 @@ test("an element is heard only while the game may play, and a pause lets go of e
   emit("resume")
   send("pointermove", { pointerType: "mouse", buttons: 0 })
   assert.equal(acts.at(-1)?.kind, "hover")
+  // A mouse pressed, taken outside the frame and let go there.
+  send("pointerdown", { pointerType: "mouse" })
+  send("pointermove", { pointerType: "mouse", buttons: 1, clientX: 90 })
+  send("pointermove", { pointerType: "mouse", buttons: 0 })
+  assert.deepEqual(acts.slice(-3).map((a) => a.kind), ["move", "cancel", "hover"])
 })
 
 test("keys mean the same by arrow or by letter; both ways at once is neither", () => {
@@ -134,6 +139,38 @@ test("a finger that was down as the screen came does nothing on it, however late
   assert.equal(s.press(300, 300, 5000), false)
   s.release()
   assert.equal(s.click(), false)
+})
+
+test("two thumbs: each is known by itself, and the last place either pressed is the last screen's", () => {
+  const s = new Settle()
+  s.press(60, 500, 1000, 1)
+  s.release(1)
+  s.press(300, 500, 1150, 2)
+  s.release(2)
+  s.turned(1200)
+  assert.equal(s.press(62, 500, 1300, 1), true, "the left thumb, tapping on")
+  s.release(1)
+  assert.equal(s.press(298, 500, 1350, 2), true)
+  s.release(2)
+  // One lifts, the other is still on the glass as the screen turns.
+  s.press(60, 500, 3000, 1)
+  s.press(300, 500, 3010, 2)
+  s.release(1)
+  s.turned(3100)
+  s.release(2)
+  assert.deepEqual([s.click(1), s.click(2)], [false, true])
+})
+
+test("as play begins only what is already down falls: the next press is the first move", () => {
+  const s = new Settle()
+  s.press(100, 100, 1000)
+  s.key(false, 1000)
+  s.began()
+  assert.equal(s.click(), true)
+  s.release()
+  assert.equal(s.key(true, 1040), true)
+  assert.equal(s.press(100, 100, 1050), false)
+  assert.equal(s.key(false, 1050), false)
 })
 
 test("a held key acts once; tapped again as a screen comes up it falls; on a screen no key brought it acts at once", () => {

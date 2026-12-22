@@ -115,9 +115,12 @@ Fields: `tally`, `tallies`, `flags`, `keys`, `choice`, `record`, `table`,
 `field` for one of your own. `join` settles what hangs together across fields.
 A new field needs nothing more. A field that changes its meaning raises
 `version`, and `migrate[n]` says how version n becomes n + 1. There is one way
-two saves join, `reconcile`: what this visit has not touched is the host's as it
-came, so no default ever wins over a choice, a losing streak or a game in
-progress. Hold your save to it with every field set, and two whole visits:
+two saves join, `reconcile`, with the last save both had in hand: what one has
+not touched follows the other, down to the parts of a `record` and the rows of a
+`table`, so no default wins over a choice, a losing streak or a game in
+progress; and what was finished or spent does not come back. A `field` of your
+own is asked only when both have changed it. If its value can go down or away,
+give it a `join(base, mine, theirs)`. Hold your save to it with every field set, and two whole visits:
 
 ```ts
 assert.deepEqual(saveFaults(SAVE, full), [])
@@ -145,8 +148,11 @@ class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.json")>>
 }
 ```
 
-- The store: nothing before the load answers, a stale save merged, a purchase
-  tried until kept.
+- The store: nothing before the load answers, a stale save joined, a purchase
+  tried until kept, a change made while another store fails sent after it.
+- A load that fails opens play and is tried again. Nothing is sold until one has
+  succeeded: on an empty save a child would be sold what they have. When it
+  comes, `wireHost` calls your `save` handler (or `wallet`): draw it again.
 - Play waits for the save: `startRound(play)` begins once it is here, and
   `whenLoaded(run)` is for everything else a tap on the title leads to. Read
   the save inside it, not before.
@@ -213,7 +219,10 @@ should be, the arrows walking from button to button, Escape going back, and
 the moment after a problem. One press is one act: a held key acts once (only a
 way repeats), and on a new screen a finger or key that was already down does
 nothing, nor does a second press in the same place, or of the same key, for
-450 ms. A script that taps must wait as long. `screens.ts` has the pieces: `wordmark`,
+450 ms. A script that taps must wait as long. Play is different: only what was
+already down is refused, so a hold, a pull or a jump begun at once is the
+child's. Where a stray second tap would cost something (a piece dropped, a door
+opened), ask for the wait: `shell.play("play", { settle: true })`. `screens.ts` has the pieces: `wordmark`,
 `playButton`, `tile`, `tabs`, `topbar`, `level`, `pager`, `collection`,
 `lookCard`, `resultCard`, `syncOffer`, `momentCard`, `endRows`, `menuSheet`,
 `howTo`. `rooms.ts` says where the bar, the strip and the play go in any frame.

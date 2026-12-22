@@ -277,10 +277,10 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     shell.show("looks", topbar("Lamps", close()), purse ? h("div", { class: "wallet" }, purse) : null, fill("", h("div", { class: "look-grid" }, ...cells)))
   }
   async function takeLook(id: string, action: "wear" | "buy" | null): Promise<void> {
-    if (action === "wear") seam.rack.wear("lamp", id)
-    else if (action === "buy") await seam.rack.buy("lamp", id)
+    const got = action === "wear" ? seam.rack.wear("lamp", id) : action === "buy" && (await seam.rack.buy("lamp", id)) === "bought"
     if (arcade.over || shell.name !== "looks") return
-    sound.hit(4)
+    // Declined, nothing happened: nothing to celebrate.
+    if (got) sound.hit(4)
     shell.again(showLooks, ".look.chosen")
   }
 

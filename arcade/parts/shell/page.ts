@@ -7,7 +7,7 @@
 //     page.press("ArrowDown")
 
 type Listener = (event: FakeEvent) => void
-export type FakeEvent = { type: string; key: string; detail: number; clientX: number; clientY: number; target: FakeElement; metaKey: boolean; ctrlKey: boolean; altKey: boolean; repeat: boolean; prevented: boolean; stopped: boolean; preventDefault(): void; stopPropagation(): void; stopImmediatePropagation(): void }
+export type FakeEvent = { type: string; key: string; detail: number; clientX: number; clientY: number; pointerId: number; target: FakeElement; metaKey: boolean; ctrlKey: boolean; altKey: boolean; repeat: boolean; prevented: boolean; stopped: boolean; preventDefault(): void; stopPropagation(): void; stopImmediatePropagation(): void }
 
 /** One simple selector: `tag`, `.class`, `[attr]`, `:not(:disabled)`, joined. */
 function matches(el: FakeElement, selector: string): boolean {
@@ -147,6 +147,7 @@ function send(target: FakeElement, type: string, more: Partial<FakeEvent> = {}):
     key: "",
     target,
     detail: 0,
+    pointerId: 0,
     clientX: 0,
     clientY: 0,
     metaKey: false,
@@ -180,6 +181,8 @@ export function fakePage() {
   html.setAttribute("data-root", "")
   const root = make("div")
   html.append(root)
+  /** What Space went down on: it is pressed only if it comes up there too. */
+  let spaceOn: FakeElement | null = null
   const document = { createElement: make, documentElement: html, activeElement: null as FakeElement | null }
   Object.assign(globalThis, {
     document,
@@ -196,20 +199,31 @@ export function fakePage() {
     get focused(): FakeElement | null {
       return document.activeElement
     },
-    /** A key, where the focus is. A focused button is pressed by Enter and Space, as a browser does. */
-    press(key: string, more: Partial<FakeEvent> = {}): FakeEvent {
-      const target = document.activeElement?.isConnected ? document.activeElement : html
-      const event = send(target, "keydown", { key, ...more })
-      if (!event.prevented && target instanceof FakeButton && (key === "Enter" || key === " ")) target.click()
+    /** A key, where the focus is: down, and up again unless it is held (`repeat`, or `held`). A focused button is pressed by Enter as it goes down and by Space as it comes up, as a browser does. */
+    press(key: string, more: Partial<FakeEvent> & { readonly held?: boolean } = {}): FakeEvent {
+      const at = () => (document.activeElement?.isConnected ? document.activeElement : html)
+      const { held, ...rest } = more
+      const target = at()
+      const event = send(target, "keydown", { key, ...rest })
+      if (!event.prevented && key === "Enter" && target instanceof FakeButton) target.click()
+      if (key === " " && !event.repeat) spaceOn = event.prevented ? null : target
+      if (!held && !event.repeat) this.lift(key)
       return event
+    },
+    /** A held key comes up. */
+    lift(key: string): void {
+      const target = document.activeElement?.isConnected ? document.activeElement : html
+      send(target, "keyup", { key })
+      if (key === " " && spaceOn === target && target instanceof FakeButton) target.click()
+      if (key === " ") spaceOn = null
     },
     touch(): void {
       send(html, "pointerdown")
       send(html, "pointerup")
     },
     /** A finger on an element: down, up, and the click a browser makes of it. `lift`: what happens before it lifts. */
-    tap(on: FakeElement, at: { readonly x: number; readonly y: number }, lift: () => void = () => {}): void {
-      const where = { clientX: at.x, clientY: at.y }
+    tap(on: FakeElement, at: { readonly x: number; readonly y: number; readonly id?: number }, lift: () => void = () => {}): void {
+      const where = { clientX: at.x, clientY: at.y, pointerId: at.id ?? 0 }
       send(on, "pointerdown", where)
       lift()
       send(on, "pointerup", where)
