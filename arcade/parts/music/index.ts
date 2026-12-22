@@ -28,7 +28,7 @@ const PATIENCE = 1.5
 /** Notes at once. Past this the quietest and oldest is let go. */
 const VOICES = 48
 
-type Live = { readonly layer: string; readonly gain: GainNode; readonly source: AudioBufferSourceNode; readonly loud: number; readonly start: number; /** When it has come up in full. */ up: number; end: number; readonly kind: Note["kind"] }
+type Live = { readonly layer: string; readonly gain: GainNode; readonly source: AudioBufferSourceNode; readonly loud: number; readonly start: number; /** When it has come up in full. */ up: number; leaving: boolean; end: number; readonly kind: Note["kind"] }
 
 /** Makes voices ahead of need, a slice at a time. Knows no clock and no context. */
 export class Workshop {
@@ -253,7 +253,7 @@ export class Player {
     this.turn = (this.turn + 0.618) % 1
     source.start(t, p.loop ? this.turn * buffer.duration : 0)
     source.stop(end)
-    const live: Live = { layer: n.layer, gain, source, loud: n.gain, start: t, up: t + attack, end, kind: n.kind }
+    const live: Live = { layer: n.layer, gain, source, loud: n.gain, start: t, up: t + attack, leaving: false, end, kind: n.kind }
     this.live.add(live)
     source.onended = () => {
       this.live.delete(live)
@@ -263,10 +263,12 @@ export class Player {
 
   private makeRoom(t: number): void {
     for (const v of this.live) if (v.end < t) this.live.delete(v)
-    if (this.live.size < VOICES) return
+    // Those already on their way out are not counted, and cannot be let go twice.
+    const staying = [...this.live].filter((v) => !v.leaving)
+    if (staying.length < VOICES) return
     let worst: Live | null = null
     let least = Number.POSITIVE_INFINITY
-    for (const v of this.live) {
+    for (const v of staying) {
       if (v.start > t - 0.05) continue
       // What the hand did is worth more, and what has rung longest is worth least.
       const worth = v.loud * (v.kind === "music" ? 1 : 3) * Math.exp(-(t - v.start) * 1.5)
@@ -294,6 +296,7 @@ export class Player {
     // Still rising: the rise itself has just been taken away, so it goes on to where it would have been, and turns there.
     if (at < v.up) v.gain.gain.linearRampToValueAtTime((v.loud * (at - v.start)) / (v.up - v.start), at)
     v.up = 0
+    v.leaving = true
     v.gain.gain.setTargetAtTime(0, at, seconds / 5)
     v.source.stop(end)
     v.end = end
@@ -353,6 +356,8 @@ export class Music<S extends string, C extends string, E extends string> {
   private timer: ReturnType<typeof setTimeout> | null = null
   private awake = false
   private gone = false
+  /** Time is up: no state begins the music again. */
+  private over = false
   /** What to take back when it is let go: listeners on the host and the context. */
   private readonly undo: (() => void)[] = []
 
@@ -367,13 +372,16 @@ export class Music<S extends string, C extends string, E extends string> {
   }
   static of<S extends string, C extends string, E extends string>(arcade: Arcade, score: ScoreSpec<S, C, E, string>, options: MusicOptions = {}): Music<S, C, E> {
     const music = new Music({ context: () => arcade.audio(), enabled: () => arcade.settings.sound }, score, options)
-    music.undo.push(arcade.on("time-up", () => music.stop()))
+    music.undo.push(arcade.on("time-up", () => {
+      music.over = true
+      music.stop()
+    }))
     return music
   }
 
   /** Begin, in a state. Call it when the game first draws: the instruments are made while the title is read, and it sounds at the first touch. */
   start(state: S): void {
-    if (this.gone) return
+    if (this.gone || this.over) return
     this.wish = state
     this.begun = false
     this.waiting = null
@@ -387,6 +395,11 @@ export class Music<S extends string, C extends string, E extends string> {
   }
   private wait(ms: number): void {
     this.timer = setTimeout(() => {
+      // No music, and nothing left to make: it can rest.
+      if (this.wish === null && this.shop.left === 0 && !this.rehearsal) {
+        this.timer = null
+        return
+      }
       this.wait(this.source.enabled() && !this.begun && (this.rehearsal || this.shop.left > 0) ? MAKING_MS : EVERY_MS)
       this.tick()
     }, ms)
@@ -397,6 +410,7 @@ export class Music<S extends string, C extends string, E extends string> {
   stop(seconds = 0.6): void {
     this.wish = null
     this.begun = false
+    // What is still in line waits: a sound or a cue asked for after this sets it going again (`making`), and a score put away costs nothing.
     if (this.timer !== null) clearTimeout(this.timer)
     this.timer = null
     if (this.player) this.player.release(null, this.player.mix.ctx.currentTime, seconds)
@@ -410,8 +424,8 @@ export class Music<S extends string, C extends string, E extends string> {
    */
   dispose(seconds = 0.6): void {
     if (this.gone) return
-    this.stop(seconds)
     this.gone = true
+    this.stop(seconds)
     for (const back of this.undo.splice(0)) back()
     this.rehearsal = null
     this.building = null
@@ -425,7 +439,7 @@ export class Music<S extends string, C extends string, E extends string> {
 
   /** Go to a state. Returns how many seconds from now it lands, or `null` while nothing sounds. */
   to(state: S): number | null {
-    if (this.gone) return null
+    if (this.gone || this.over) return null
     if (this.wish === null) this.start(state)
     this.wish = state
     if (!this.begun) return null
@@ -443,19 +457,29 @@ export class Music<S extends string, C extends string, E extends string> {
     const then = (this.score.cues[name] as Cue | undefined)?.next
     if (then !== undefined && this.wish !== null) this.wish = then
     const ctx = this.running()
-    if (!ctx || !this.begun) {
+    if (!ctx) {
       if (then !== undefined && this.begun) this.conductor.to(then)
       return
     }
+    this.somewhere(ctx)
     this.player?.play(this.conductor.cue(name, ctx.currentTime + 0.003))
+    this.making()
   }
   /** What the hand did, at once. `degree` climbs the harmony; `weight` is how hard or how big, 0 to 1; `pan` where, -1 to 1. */
   sound(name: E, how: { readonly degree?: number; readonly weight?: number; readonly pan?: number } = {}): void {
     const ctx = this.running()
     if (!ctx) return
-    // With no music there is still a harmony to be in.
-    if (this.conductor.going === "") this.conductor.start(ctx.currentTime, Object.keys(this.score.states)[0] as string)
+    this.somewhere(ctx)
     this.player?.play(this.conductor.sound(name, ctx.currentTime + 0.002, how))
+    this.making()
+  }
+  /** What a sound found missing is made, though no music is keeping time. */
+  private making(): void {
+    if (this.timer === null && this.shop.left > 0 && !this.gone && !this.over) this.wait(MAKING_MS)
+  }
+  /** With no music there is still a harmony to be in. */
+  private somewhere(ctx: AudioContext): void {
+    if (this.conductor.going === "") this.conductor.start(ctx.currentTime, this.wish ?? (Object.keys(this.score.states)[0] as string))
   }
   /** Where the music is: for something on screen that breathes with it. `null` while nothing sounds. */
   beat(): { readonly state: string; readonly beat: number; readonly phase: number; readonly bar: number } | null {
@@ -505,6 +529,8 @@ export class Music<S extends string, C extends string, E extends string> {
   private wake(ctx: AudioContext): void {
     if (this.awake || !this.player) return
     this.awake = true
+    // A change asked for as it was held is made as it comes back: from a problem, to the quiet.
+    if (this.begun) this.conductor.hurry()
     const { gain } = this.player.mix.out
     gain.cancelScheduledValues(ctx.currentTime)
     gain.setValueAtTime(0, ctx.currentTime)

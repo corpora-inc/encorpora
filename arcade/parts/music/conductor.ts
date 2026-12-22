@@ -34,7 +34,7 @@ export type Event = Note | Change
 type BarTime = { at: number; step: number; steps: number; count: number }
 type Place = { form: number; bar: number; count: number }
 /** A change asked for and not made. `at`: when it lands. */
-type Pending = { readonly state: string; readonly land: "beat" | "bar" | "phrase"; after: number; at: number }
+type Pending = { readonly state: string; land: "beat" | "bar" | "phrase"; after: number; at: number }
 
 const REMEMBER = 12
 
@@ -139,6 +139,29 @@ export class Conductor {
       }
     }
     return at
+  }
+
+  /** The pending change is made at once, wherever the bar is: for a silence just over, when there is no beat to keep. */
+  hurry(): void {
+    const p = this.pending
+    const bar = this.bars.at(-1)
+    if (!p || !bar) return
+    const at = this.given + 0.02
+    if (at >= this.nextBar - 0.02) {
+      // The next bar is as near.
+      p.at = this.nextBar
+    } else {
+      this.queue = []
+      this.spans = this.spans.filter((x) => x.at < at)
+      bar.steps = Math.max(1, (at - bar.at) / bar.step)
+      this.nextBar = at
+      this.cut = true
+      p.at = at
+    }
+    this.lead = []
+    this.rest = null
+    p.after = 0
+    p.land = "bar"
   }
 
   /** The pending change will not be made: its pickup is withdrawn, and a bar cut for it is whole again. */
@@ -435,7 +458,12 @@ export class Conductor {
 
   // ─── What the hand did ─────────────────────────────────────────────────────
 
-  sound(name: string, now: number, { degree = 0, weight = 0.5, pan = 0 }: { degree?: number; weight?: number; pan?: number } = {}): Event[] {
+  sound(name: string, now: number, how: { degree?: number; weight?: number; pan?: number } = {}): Event[] {
+    // What is not a number would throw in the hand of whoever plays.
+    const or = (x: number | undefined, usual: number) => (x !== undefined && Number.isFinite(x) ? x : usual)
+    const degree = or(how.degree, 0)
+    const weight = or(how.weight, 0.5)
+    const pan = or(how.pan, 0)
     const s = (this.score.sounds as Record<string, Sound>)[name]
     if (!s) throw new Error(`score ${this.score.id}: no sound "${name}"`)
     if (now - (this.last.get(name) ?? Number.NEGATIVE_INFINITY) < (s.gap ?? 0.02)) return []

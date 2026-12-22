@@ -70,7 +70,10 @@ function playing() {
       tick(music)
     }
   }
-  return { ...fake, music, run, off: () => void (sound = false), on: () => void (sound = true) }
+  const hear = (on: boolean) => {
+    sound = on
+  }
+  return { ...fake, music, run, hear }
 }
 
 test("held: nothing more is written, whatever the game asks; then it goes on with no burst", () => {
@@ -278,14 +281,74 @@ test("a slow voice let go while it is still coming up turns there, with no step 
 
 test("with sound off no instrument is made; with sound on again it begins", () => {
   const p = playing()
-  p.off()
+  p.hear(false)
   const waiting = p.music.report.left
   for (let i = 0; i < 100; i++) tick(p.music)
   assert.equal(p.music.report.bytes, 0)
   assert.equal(p.music.report.left, waiting)
-  p.on()
+  p.hear(true)
   for (let i = 0; i < 400 && p.music.beat() === null; i++) tick(p.music)
   assert.ok(p.music.beat())
   assert.ok(p.music.report.bytes > 0)
   p.music.stop()
+})
+
+test("a change asked for as the host holds the game is made as it comes back, not a bar later", () => {
+  const p = playing()
+  p.run(0, 6.1)
+  p.music.to("problem")
+  p.turn("suspended")
+  p.turn("running")
+  p.run(6.1, 6.6)
+  assert.equal(p.music.beat()?.state, "problem")
+  p.music.stop()
+})
+
+test("after time is up nothing begins the music again", () => {
+  const fake = fakeContext()
+  const told: Record<string, () => void> = {}
+  const on = (name: string, fn: () => void) => {
+    told[name] = fn
+    return () => {}
+  }
+  const arcade = { audio: () => fake.ctx, settings: { sound: true }, on } as unknown as Parameters<typeof Music.of>[0]
+  const music = Music.of(arcade, tidepool, { seed: 1 })
+  music.start("play")
+  told["time-up"]?.()
+  assert.equal(music.to("title"), null)
+  music.start("title")
+  for (let i = 0; i < 300; i++) tick(music)
+  assert.equal(music.beat(), null)
+  assert.equal((music as unknown as { timer: unknown }).timer, null)
+})
+
+test("a game with no music, only sounds and cues, hears them once they are made; what is not a number does no harm", async () => {
+  const fake = fakeContext()
+  const music = new Music({ context: () => fake.ctx, enabled: () => true }, tidepool, { seed: 1 })
+  music.sound("tap", { degree: Number.NaN, weight: Number.NaN, pan: Number.NaN })
+  for (let i = 0; i < 100 && music.report.left > 0; i++) await new Promise((done) => setTimeout(done, 10))
+  assert.equal(music.report.left, 0)
+  fake.to(1)
+  music.sound("tap", { degree: Number.NaN })
+  assert.equal(fake.started.length, 1)
+  music.cue("gift")
+  for (let i = 0; i < 100 && music.report.left > 0; i++) await new Promise((done) => setTimeout(done, 10))
+  fake.to(3)
+  const n = fake.started.length
+  music.cue("gift")
+  assert.ok(fake.started.length > n + 3)
+})
+
+test("a great chord does not pass the most notes there may be", () => {
+  const { ctx } = fakeContext()
+  const shop = new Workshop(tidepool.voices)
+  const player = new Player(ctx, tidepool as unknown as ScoreSpec, shop)
+  shop.want("tine", 440)
+  shop.work(Number.POSITIVE_INFINITY)
+  const chord = (time: number, n: number) => player.play(Array.from({ length: n }, () => ({ kind: "music", time, seconds: 2, voice: "tine", layer: "x", freq: 440, gain: 0.2, touch: 0.5, pan: 0 }) as const))
+  chord(0, 48)
+  chord(1, 12)
+  assert.equal(player.stolen, 12)
+  const staying = [...(player as unknown as { live: Set<{ leaving: boolean }> }).live].filter((v) => !v.leaving)
+  assert.equal(staying.length, 48)
 })
