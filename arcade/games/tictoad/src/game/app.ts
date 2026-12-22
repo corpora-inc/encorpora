@@ -584,8 +584,8 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       shell.root.style.setProperty("--toad", `${Math.round(r * (rooms.wide ? 1.95 : 2.3))}px`)
     } else {
       const { area } = rooms
-      const r = Math.min(area.w * 0.3, area.h * 0.36, 190)
-      toad = { x: area.x + area.w / 2, y: area.y + area.h * 0.62, r }
+      const r = Math.min(area.w * 0.3, area.h * 0.34, 190)
+      toad = { x: area.x + area.w / 2, y: area.y + area.h * 0.53, r }
     }
     shell.place(rooms)
     fitWordmark(shell.el)
@@ -747,7 +747,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     seam.see(bit)
     const begin = () => {
       if (!met) say(HELLO[i] as string)
-      else speak(m.board.rules.need === 4 ? "startFour" : "start")
+      else speak(m.board.rules.sinks ? "startSinks" : m.board.rules.need === 4 ? "startFour" : "start")
       sound.croak(i)
       hop.hit(-0.2)
       if (m.board.turn === 2) toadsTurn(m, 0.7)

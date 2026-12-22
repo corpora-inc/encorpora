@@ -111,6 +111,10 @@ test("a pebble says only what was done", () => {
   const stopped = [0, 4, 8, 2, 6, 3, 7]
   assert.ok(pebblesFor(play(THREE, stopped), stopped, 0).includes("saved"))
   assert.ok(pebblesFor(play(THREE, stopped), stopped, 0).includes("fork"))
+  // On a sinking pond the middle may have been the child's, and gone.
+  const sinking = play({ ...THREE, sinks: true }, [4, 3, 1, 8, 2, 6, 0])
+  assert.equal(sinking.winner, 1)
+  assert.equal(pebblesFor(sinking, [4, 3, 1, 8, 2, 6, 0], 0).includes("middle"), false)
   const lost = [0, 3, 1, 4, 8, 5]
   assert.deepEqual(pebblesFor(play(THREE, lost), lost, 0), [])
 })

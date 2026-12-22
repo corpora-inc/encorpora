@@ -340,3 +340,19 @@ test("with reduced motion the toad's move is held to be seen", async () => {
   }
   assert.ok(held >= 0.45, String(held))
 })
+
+test("on nine ponds the arrows stay where a blossom may go, and a window that grows needs no lens", async () => {
+  const { page, settle, frames, state, hook, wait } = open(Promise.resolve(midway(6, [40, 36])))
+  await settle()
+  page.one(".play")?.click()
+  wait()
+  frames(0.5)
+  assert.equal(state().lens, 0, "the board to play in is drawn large")
+  for (const key of ["ArrowLeft", "ArrowUp", "ArrowLeft", "ArrowDown", "ArrowRight", "ArrowUp", "ArrowUp"]) {
+    page.press(key)
+    assert.equal(state().lens, 0, key)
+  }
+  Object.assign(globalThis.window, { innerWidth: 1280, innerHeight: 900 })
+  ;(hook() as unknown as { relayout: () => void }).relayout()
+  assert.equal(state().lens, -1)
+})

@@ -3,6 +3,7 @@
 
 export const WORDS = {
   start: ["Ready when you are.", "Nice evening for it.", "I like your flower.", "Three in a row, was it?", "I had a fly for lunch.", "The water is warm.", "Let us see, then.", "Hello again, hello.", "Mind the splash.", "I washed my snails.", "Plop away.", "A good pond, this."],
+  startSinks: ["Three each. The oldest sinks.", "Mind: the old ones go under.", "We keep three each here."],
   startFour: ["Four in a row here.", "Four, on this pond.", "A big one. Four in a row!", "It takes four here.", "Count with me: four.", "Lots of room. Four!"],
   blocked: ["Oh! You saw that.", "You spotted it!", "That was my pad.", "Bother. Good eyes.", "You were too awake.", "I wanted that pad.", "Well stopped.", "Hmm! Not there, then.", "You were looking!", "My row! Good eyes.", "And I was so near.", "You read my face."],
   again: ["The dragonfly! Go again.", "Two hops for you.", "Off it goes. Your turn still.", "Lucky wings! Again.", "One more for you.", "Again, again!"],

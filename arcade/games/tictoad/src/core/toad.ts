@@ -39,7 +39,7 @@ const mix = (a: number, b: number, t: number) => a + (b - a) * t
 export function witsOf(level: number): Wits {
   const w = Math.max(0, Math.min(MOST_WITS, level))
   const t = w / MOST_WITS
-  return { see: mix(0.16, 0.97, t ** 0.7), guard: mix(0.08, 0.94, t ** 0.85), plan: mix(0, 0.85, t), depth: w < 3 ? 1 : w < 6 ? 2 : w < 9 ? 3 : 4, gentle: w < 1 }
+  return { see: mix(0.16, 0.97, t ** 0.7), guard: mix(0.08, 0.94, t ** 0.85), plan: mix(0, 0.85, t), depth: w < 3 ? 1 : w < 6 ? 2 : w < 9 ? 3 : 4, gentle: w < 1.5 }
 }
 
 /** Positions a toad looks at, at most. */

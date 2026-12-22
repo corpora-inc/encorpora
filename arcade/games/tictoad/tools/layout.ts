@@ -11,7 +11,10 @@ const later = SAVE.empty()
 later.wins = PONDS.map((_, i) => (i < 6 ? 12 : 3))
 later.games = 140
 later.seen = 1023
+later.moons = 127
 later.pebbles = 0b101111111111
+// The card at its fullest.
+later.news = ["pond:7", "guest:hedgehog", "trick:4", "pebble:comeback"]
 
 await walkGame({ dir: new URL("..", import.meta.url), name: "layout", query: "remaining=3000&balance=700" }, async (w) => {
   await w.see(".screen.home .play")
@@ -30,10 +33,19 @@ await walkGame({ dir: new URL("..", import.meta.url), name: "layout", query: "re
   await w.rest(400)
   await w.sweep("won")
 
+  // A new rule is shown before the first game that has it.
+  await w.test("T.start(1)")
+  await w.see(".sheet .how-panel")
+  await w.sweep("a rule")
+  await w.tap(".sheet .primary")
+  await w.see(".hud:not([hidden])")
+
   await w.seed(later)
   await w.sweep("title, later")
   await w.tap(".tile.pebbles")
   await w.sweep("pebbles")
+  await w.tap(".tab:last-child")
+  await w.sweep("visitors")
   await w.key("Escape")
   await w.tap(".tile.looks")
   await w.sweep("flowers")
