@@ -1307,6 +1307,17 @@ button:disabled {
   grid-template-columns: repeat(auto-fit, minmax(66px, 1fr));
   gap: 7px;
 }
+/* Seven that do not fit one row stand four and three. */
+@media (max-width: 520px) {
+  .friend-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .friend-pick {
+    flex: 0 0 calc(25% - 6px);
+  }
+}
 .friend-pick {
   box-sizing: border-box;
   position: relative;
@@ -1494,9 +1505,17 @@ button:disabled {
 }
 .errand-head {
   display: flex;
-  align-items: center;
-  gap: 14px;
+  flex-direction: column;
+  gap: 9px;
   margin-bottom: 4px;
+  text-align: center;
+}
+.garden {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  border-radius: 24px;
+  border: 2.5px solid var(--edge);
 }
 .errand-flowers {
   font-weight: 900;
@@ -1546,6 +1565,29 @@ button:disabled {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 9px;
+}
+.short .errand-head {
+  position: relative;
+  margin: 0;
+}
+.short .garden {
+  height: 100%;
+  min-height: 84px;
+  object-fit: cover;
+}
+.short .errand-head .errand-words {
+  position: absolute;
+  left: 12px;
+  bottom: 9px;
+  padding: 3px 12px 4px;
+  border-radius: 13px;
+  background: var(--paper);
+}
+.short .errand-flowers {
+  font-size: 16px;
+}
+.short .errand-note {
+  display: none;
 }
 .short .errand {
   padding: 8px 14px;
@@ -1649,6 +1691,9 @@ button:disabled {
 }
 .short .looks .tabs {
   max-width: 56%;
+}
+.short .looks .close-x {
+  margin-left: auto;
 }
 
 /* ─── Sheets ────────────────────────────────────────────────────────────── */

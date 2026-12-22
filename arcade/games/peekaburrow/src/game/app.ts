@@ -71,7 +71,8 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
   let shelf: Shelf = "doors"
   let villageTab: VillageTab = "village"
   let bookPage = 0
-  let friendAt = 0
+  /** Which friend the page shows: the newest, until one is picked. */
+  let friendAt = -1
   let quality = 1
   /** What this hill has brought, for its card. */
   let moved: { family: number; rose: boolean }[] = []
@@ -874,6 +875,25 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
     })
   }
 
+  /** The moon in its own patch of night. */
+  const nightMoon = (size: number) => icon(size, (g, s) => {
+    g.beginPath()
+    g.arc(s / 2, s / 2, s * 0.47, 0, Math.PI * 2)
+    g.fillStyle = "#3d3468"
+    g.fill()
+    g.lineWidth = s * 0.025
+    g.strokeStyle = "#3b2420"
+    g.stroke()
+    for (const [x, y, r] of [[0.24, 0.36, 0.014], [0.74, 0.26, 0.018], [0.8, 0.6, 0.012], [0.33, 0.76, 0.016]] as const) {
+      g.beginPath()
+      g.arc(x * s, y * s, r * s, 0, Math.PI * 2)
+      g.fillStyle = "#fff6e0"
+      g.fill()
+    }
+    g.translate(s * 0.2, s * 0.2)
+    paintIcon(g, "moon", s * 0.6)
+  })
+
   /** What a problem's answer meant, in the hill's own way: a moment, then on. A tap skips it. */
   function showMoment(answer: OfferAnswer, then: () => void): void {
     const good = answer.outcome === "correct"
@@ -891,7 +911,7 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
     }
     const art =
       answer.kind === "revive"
-        ? h("div", { class: "lantern-row lit" }, ...(good ? Array.from({ length: RELIT }, () => ic("lantern", 64)) : [ic("moon", 84)]))
+        ? h("div", { class: "lantern-row lit" }, ...(good ? Array.from({ length: RELIT }, () => ic("lantern", 64)) : [nightMoon(112)]))
         : answer.gift
           ? swatch(answer.gift, 150)
           : icon(130, (g, s) => {
@@ -1000,7 +1020,7 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
     cancelWaits()
     hudEl.hidden = true
     const s = seam.save
-    friendAt = friendOpen(s, at) ? at : Math.max(0, FRIENDS.findLastIndex((_, i) => friendOpen(s, i)))
+    friendAt = at >= 0 && friendOpen(s, at) ? at : Math.max(0, FRIENDS.findLastIndex((_, i) => friendOpen(s, i)))
     const f = FRIENDS[friendAt] as Friend
     const r = s.friends[f.id] ?? { w: 0, l: 0, y: 0 }
     const row = h(
@@ -1132,10 +1152,22 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
     setScreen(
       "village",
       top,
-      h("div", { class: "fill" }, h("div", { class: "errands" }, h("div", { class: "errand-head" }, icon(76, (g, z) => {
-        for (const [x, k, c] of [[0.2, 0.42, "#ff9ec2"], [0.5, 0.56, "#ffffff"], [0.8, 0.44, "#ffd84a"]] as const) flower(g, x * z, z * 0.94, z * k, c, "#4f9145")
-      }), h("div", {}, h("div", { class: "errand-flowers", text: s.flowers === 1 ? "1 flower planted" : `${format(s.flowers)} flowers planted` }), h("div", { class: "errand-note", text: "Each errand plants one more." }))), ...rows)),
+      h("div", { class: "fill" }, h("div", { class: "errands" }, h("div", { class: "errand-head" }, garden(s.flowers), h("div", { class: "errand-words" }, h("div", { class: "errand-flowers", text: s.flowers === 1 ? "1 flower planted" : `${format(s.flowers)} flowers planted` }), h("div", { class: "errand-note", text: "Each errand plants one more." }))), ...rows)),
     )
+  }
+  /** Every flower planted so far, up to a meadow full: each keeps its place as more come. */
+  const garden = (planted: number) => {
+    const w = 440
+    const hh = 128
+    const c = h("canvas", { class: "garden", attrs: { width: String(w * 2), height: String(hh * 2), "aria-hidden": "true" } })
+    const g = c.getContext("2d")
+    if (!g) return c
+    g.scale(2, 2)
+    paintHill(g, { w, h: hh, wide: false, bar: { x: 0, y: 0, w: 0, h: 0 }, strip: { x: 0, y: 0, w: 0, h: 0 }, board: { x: 0, y: 40, w, h: 84 }, cols: 6, rows: 2, cw: w / 6, ch: 42, dw: 30, dh: 34 }, { palette: paletteOf(seam.wearing("hill"), scheme()), look: "meadow", scheme: scheme(), seed: 5, holes: false })
+    const rng = new Rng(19)
+    const beds = Array.from({ length: Math.min(150, planted) }, () => ({ x: 12 + rng.next() * (w - 24), y: 66 + rng.next() * 56, c: rng.pick(["#ff9ec2", "#ffffff", "#ffd84a", "#c49cff", "#ff8f7a"]) }))
+    for (const b of beds.sort((a, z) => a.y - z.y)) flower(g, b.x, b.y, 15 + (b.y - 66) * 0.2, b.c, "#3f7f3f")
+    return c
   }
   const flip = (el: HTMLElement) => {
     el.style.transform = "scaleX(-1)"
@@ -1153,7 +1185,9 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
     const area = { top, right: inset.right, bottom: inset.bottom + 4, left: inset.left }
     const W = w - area.left - area.right - 12
     const H = hh - area.top - area.bottom
-    const cols = W > H * 1.9 ? 10 : W > H * 1.05 ? 7 : W > H * 0.72 ? 5 : 4
+    // The street plan that lets the houses stand biggest.
+    const room = (n: number) => Math.min((W / n) * 1.12, ((H - 8) / Math.ceil(20 / n)) * 1.02)
+    const cols = [4, 5, 7, 10].reduce((a, b) => (room(b) > room(a) ? b : a))
     const rows = Math.ceil(20 / cols)
     const l = { w, h: hh, wide: false, bar: { x: 0, y: 0, w: 0, h: 0 }, strip: { x: 0, y: 0, w: 0, h: 0 }, board: { x: area.left + 6, y: area.top + 8, w: W, h: H - 8 }, cols, rows, cw: W / cols, ch: (H - 8) / rows, dw: 40, dh: 46 }
     const dpr = Math.min(2, window.devicePixelRatio || 1)
@@ -1229,7 +1263,22 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
       g.beginPath()
       g.roundRect(s * 0.08, s * 0.14, s * 0.84, s * 0.72, s * 0.12)
       g.stroke()
-    } else view.fx.sample(g, item.id as Welcome, s)
+    } else {
+      // On the hill, where it will be seen: bubbles and pale petals are lost on paper.
+      const p = paletteOf("green", scheme())
+      g.beginPath()
+      g.roundRect(s * 0.02, s * 0.02, s * 0.96, s * 0.96, s * 0.14)
+      const fill = g.createLinearGradient(0, 0, 0, s)
+      fill.addColorStop(0, p.grass[0])
+      fill.addColorStop(1, p.grass[1])
+      g.fillStyle = fill
+      g.fill()
+      g.lineWidth = s * 0.02
+      g.strokeStyle = "#3b2420"
+      g.stroke()
+      g.translate(s * 0.06, s * 0.06)
+      view.fx.sample(g, item.id as Welcome, s * 0.88)
+    }
   }, "swatch-art")
 
   const EARN_ICON: Record<string, IconName> = { daisies: "daisy", families: "village", flowers: "flower", walk: "walk", daily: "today", wins: "friends" }

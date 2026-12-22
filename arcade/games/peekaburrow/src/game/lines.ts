@@ -30,7 +30,7 @@ const COMMON: Record<FriendMoment, readonly string[]> = {
   missYou: ["My go!", "Thank you, noted.", "Ooh, let me.", "I saw that one."],
   won: ["That was close. Again?", "Good game! Cake?", "Phew. You had me there."],
   lost: ["You found them all!", "Wonderful! Again?", "I’ll practice. Well played!"],
-  tied: ["A tie! Tea for both.", "Same! Shake paws."],
+  tied: ["Tea for both!", "Shake paws!", "Snap! Same."],
 }
 const OWN: Record<string, Partial<Record<FriendMoment, readonly string[]>>> = {
   dabble: { miss: ["Oops! Hee hee!", "Was that a door?", "I forgot what I was doing!", "Puddles are easier.", "Quack! No."], mine: ["Did I do that?!", "A pair! By accident!", "Quack-a-doo!"], theirs: ["Ooh, I saw those! Maybe!", "Wheee!", "How did you know?"], won: ["I won? I WON? How?", "Even I’m surprised!"] },
