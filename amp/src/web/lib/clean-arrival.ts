@@ -17,24 +17,25 @@ export const FROM_GAMES = "#from-games";
 const KEY = "amp.from-games";
 /** This page's copy: storage can be refused, and the page still knows. */
 let here = false;
+/** What the tab keeps: set, forgotten, or only read. */
+function kept(next?: "set" | "forget"): boolean {
+  try {
+    if (next === "set") sessionStorage.setItem(KEY, "1");
+    if (next === "forget") sessionStorage.removeItem(KEY);
+    return sessionStorage.getItem(KEY) === "1";
+  } catch (error) {
+    console.warn("Coming from the games is known to this page only", error);
+    return false;
+  }
+}
 
 export function cleanArrival(): boolean {
   if (typeof location === "undefined") return false;
-  if (location.hash === FROM_GAMES && !here) {
+  if (!here && location.hash === FROM_GAMES) {
     here = true;
-    try {
-      sessionStorage.setItem(KEY, "1");
-    } catch (error) {
-      console.warn("Coming from the games is known to this page only", error);
-    }
+    kept("set");
   }
-  if (here) return true;
-  try {
-    return sessionStorage.getItem(KEY) === "1";
-  } catch (error) {
-    console.warn("Whether this tab came from the games wasn’t read", error);
-    return false;
-  }
+  return here || kept();
 }
 
 /** Takes the word off the address once the tab has it, so a copied link is
@@ -49,9 +50,5 @@ export function endCleanArrival() {
   if (!cleanArrival()) return;
   takeArrivalWord();
   here = false;
-  try {
-    sessionStorage.removeItem(KEY);
-  } catch (error) {
-    console.warn("Coming from the games wasn’t forgotten", error);
-  }
+  kept("forget");
 }
