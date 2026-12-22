@@ -1829,6 +1829,8 @@ test(
         );
       assert.deepEqual(await status(), ["active"]);
       payment.fullRefundAt = payment.paidAt;
+      // The fixture's events carry the invoice's id for every type.
+      f.gateway.invoiceFromCharge = async (id) => id;
       assert.deepEqual(await f.deliver(payment, "charge.refunded"), {
         processed: 1,
         failed: 0,
