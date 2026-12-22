@@ -345,6 +345,23 @@ button:disabled {
 .pip.on {
   background: var(--grape);
 }
+.heart-mark,
+.flag-mark {
+  display: inline-block;
+  width: 18px;
+  height: 16px;
+  flex: none;
+  background: var(--jam);
+  clip-path: path("M9 16 L1.5 8.5 A4.2 4.2 0 0 1 9 3 A4.2 4.2 0 0 1 16.5 8.5 Z");
+}
+.flag-mark {
+  background: var(--sky);
+  clip-path: polygon(10% 0, 90% 0, 50% 100%);
+}
+.swatch .heart-mark,
+.swatch .flag-mark {
+  transform: scale(0.75);
+}
 .face.unknown {
   filter: brightness(0) opacity(0.35);
 }
@@ -455,6 +472,8 @@ button:disabled {
 
 .screen.home {
   justify-content: space-between;
+  /* The name reads against a deeper sky; the field under it stays bright. */
+  background: linear-gradient(rgba(42, 24, 64, 0.5), rgba(42, 24, 64, 0.22) 24%, transparent 40%);
   /* The whole scene is a Play button: a touch anywhere but a button falls through to it. */
   pointer-events: none;
 }
@@ -466,6 +485,25 @@ button:disabled {
   display: flex;
   gap: 8px;
   min-height: 34px;
+}
+.pennants {
+  height: 46px;
+  margin-top: -4px;
+}
+@media (max-height: 520px) {
+  .pennants {
+    display: none;
+  }
+}
+.dot {
+  position: absolute;
+  right: -2px;
+  top: -2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--jam);
+  box-shadow: 0 0 0 3px #ffffff;
 }
 .logo {
   display: flex;
@@ -497,6 +535,8 @@ button:disabled {
   }
 }
 .home-play {
+  margin-top: auto;
+  margin-bottom: 5vh;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -522,6 +562,7 @@ button:disabled {
   gap: 12px;
 }
 .tile {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -791,6 +832,12 @@ button:disabled {
   color: var(--soft);
   font-size: 13px;
 }
+.duel {
+  align-self: center;
+  margin: 6px 0 4px;
+  font-size: 17px;
+  min-height: 46px;
+}
 .legend {
   display: flex;
   align-items: center;
@@ -799,7 +846,7 @@ button:disabled {
 }
 @media (min-width: 560px) {
   .book-grid {
-    grid-template-columns: repeat(7, minmax(0, 1fr));
+    grid-template-columns: repeat(8, minmax(0, 1fr));
   }
   .trophy-grid {
     grid-template-columns: repeat(8, minmax(0, 1fr));
@@ -921,7 +968,7 @@ button:disabled {
 }
 @media (min-width: 700px) and (min-height: 501px) {
   .shelf {
-    grid-template-columns: repeat(7, 80px);
+    grid-template-columns: repeat(8, 80px);
   }
   .swatch {
     width: 80px;
@@ -950,6 +997,11 @@ button:disabled {
   color: var(--jam);
   line-height: 1.1;
   white-space: nowrap;
+}
+.result-title {
+  font-size: 27px;
+  white-space: normal;
+  text-align: center;
 }
 .result-card.won .result-title {
   color: var(--lemon-deep);
@@ -981,6 +1033,18 @@ button:disabled {
 }
 .result-score .jelly-mark {
   transform: scale(1.3);
+}
+.place {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--grape);
+  color: #ffffff;
+  font-size: 15px;
+  white-space: nowrap;
+}
+.podium {
+  display: block;
+  margin-bottom: -4px;
 }
 .did {
   display: flex;
@@ -1034,12 +1098,55 @@ button:disabled {
 .goal.met.still .goal-star {
   animation: none;
 }
+.news-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.news-box.more {
+  min-width: 236px;
+  min-height: 74px;
+  padding: 4px 12px;
+  border-radius: 16px;
+  background: rgba(123, 79, 216, 0.1);
+}
+.news-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 54px;
+}
+.news-dots {
+  display: flex;
+  gap: 5px;
+}
+.news-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(123, 79, 216, 0.3);
+}
+.news-dot.on {
+  background: var(--grape);
+}
 .news {
   display: flex;
   align-items: center;
   gap: 8px;
+  min-height: 26px;
   font-weight: 800;
   font-size: 15px;
+  white-space: nowrap;
+}
+.news canvas,
+.news .new-mark {
+  flex: none;
+}
+.result-next {
+  color: var(--soft);
+  font-weight: 800;
+  font-size: 14px;
   white-space: nowrap;
 }
 .offer {
@@ -1174,6 +1281,20 @@ button:disabled {
   .result-title {
     font-size: 26px;
   }
+  .result-title {
+    font-size: 22px;
+  }
+  .result-main,
+  .result-side {
+    gap: 5px;
+  }
+  .podium {
+    display: none;
+  }
+  .news-box.more {
+    min-height: 66px;
+    padding: 2px 10px;
+  }
   .revive-card {
     flex-direction: row;
     flex-wrap: wrap;
@@ -1189,6 +1310,20 @@ button:disabled {
   .result-card {
     width: 100%;
     padding: 14px 12px;
+  }
+}
+@media (max-width: 360px) {
+  .result-card .round {
+    width: 46px;
+    min-width: 46px;
+    min-height: 46px;
+  }
+  .result-card .next {
+    padding: 6px 16px;
+    min-height: 46px;
+  }
+  .result-card .card-actions {
+    gap: 7px;
   }
 }
 
@@ -1207,20 +1342,15 @@ button:disabled {
   display: flex;
   flex-direction: column;
   gap: 14px;
-  padding: 58px 28px 24px;
+  padding: 26px 28px;
   border-radius: var(--radius);
   background: var(--panel);
   box-shadow: 0 6px 0 rgba(42, 24, 64, 0.3);
 }
-.menu-card .close-x {
-  position: absolute;
-  right: 6px;
-  top: 6px;
-}
 @media (max-height: 300px) {
   .menu-card {
     flex-direction: row;
-    padding: 20px 64px 20px 20px;
+    padding: 20px;
   }
 }
 
@@ -1389,6 +1519,17 @@ button:disabled {
 .hud-hearts {
   display: flex;
   gap: 3px;
+}
+/* On a phone the hearts hang under the bell: the board keeps its room for the leader and the child. */
+@media (max-width: 480px) {
+  .hud-hearts {
+    position: absolute;
+    left: 0;
+    top: 52px;
+    padding: 4px 8px;
+    border-radius: 999px;
+    background: rgba(42, 24, 64, 0.35);
+  }
 }
 .heart {
   width: 18px;
@@ -1639,6 +1780,55 @@ button:disabled {
   }
   100% {
     transform: none;
+  }
+}
+/* Keys, for a hand on a keyboard. */
+.teach-keys,
+.teach.keys .teach-ring,
+.teach.keys .teach-thumb {
+  display: none;
+}
+.teach.keys .teach-keys {
+  display: grid;
+  grid-template-columns: repeat(3, 34px);
+  gap: 4px;
+}
+.key {
+  display: grid;
+  place-items: center;
+  height: 34px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.95);
+  color: var(--ink);
+  font-size: 14px;
+  box-shadow: 0 4px 0 rgba(42, 24, 64, 0.35);
+  animation: key 1.6s ease-in-out infinite;
+}
+.key:first-child {
+  grid-column: 2;
+}
+.key:nth-child(2) {
+  grid-column: 1;
+}
+.key:nth-child(n + 3) {
+  animation-delay: 0.4s;
+}
+.teach-press.keys {
+  right: calc(var(--right) + 130px);
+}
+.teach.keys .space {
+  grid-column: 1 / -1;
+  width: 110px;
+}
+@keyframes key {
+  0%,
+  60%,
+  100% {
+    transform: none;
+  }
+  30% {
+    transform: translateY(4px);
+    box-shadow: 0 0 0 rgba(42, 24, 64, 0.35);
   }
 }
 .teach-press {

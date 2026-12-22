@@ -7,21 +7,25 @@
 // `seam.ts`, tested against a fake Arcade; this file draws them.
 
 import type { Arcade } from "../../../../kit/src/index.ts"
-import { ARENA_AFTER, LATER, trickOpen, arenaOpen, beatsToRank, BOOK_SIZE, bookStamps, MODE_AFTER, modeOpen, PERK_AFTER, perkOpen, RIVAL_AFTER, rankOf, rivalsMet, TROPHIES, type News, hasTrophy } from "../career.ts"
+import { ARENA_AFTER, duelsOpen, isFriend, LATER, trickOpen, arenaOpen, beatsToRank, BOOK_SIZE, bookStamps, MODE_AFTER, modeOpen, PERK_AFTER, perkOpen, RIVAL_AFTER, rankOf, rivalsMet, TROPHIES, type News, hasTrophy } from "../career.ts"
+import { cupPlan, pennants } from "../cup.ts"
 import { goalText } from "../goals.ts"
 import { buildLineup, type Choice, dailyPlan, dayKey } from "../lineup.ts"
-import { suggest } from "../tour.ts"
-import type { ModeId } from "../save.ts"
+import { DUEL_ARENA, suggest } from "../tour.ts"
+import { FRIEND_ORDER, type FriendId, type ModeId } from "../save.ts"
 import { ARENA_ORDER, type ArenaId, ARENAS } from "../sim/arenas.ts"
 import { type CastId, RIVAL_ORDER, RIVALS } from "../sim/cast.ts"
-import { hurry, type Input, PERKS, type Perk, type RoundConfig, revive } from "../sim/sim.ts"
-import { bitCount, type Item, nearness, type Shelf } from "../wardrobe.ts"
-import { drawCritter, type Look, paintPortrait, restPose } from "./art.ts"
+import { hurry, type Input, PERKS, type Perk, type RoundConfig, revive, score } from "../sim/sim.ts"
+import { bitCount, findItem, type Item, nearness, type Shelf } from "../wardrobe.ts"
+import { COATS, drawCritter, drawTopper, drawTower, type Look, paintPortrait, restPose } from "./art.ts"
 import { h } from "./dom.ts"
+import { CardGuard } from "./guard.ts"
+import { holdRound, readHeld } from "./held.ts"
 import { Hud } from "./hud.ts"
-import { arenaIcon, canvasFor, drawCrate, modeIcon, paintItem, perkIcon, trophyIcon } from "./icons.ts"
+import { arenaIcon, canvasFor, drawCrate, drawPennant, heart, modeIcon, paintItem, perkIcon, trophyIcon } from "./icons.ts"
 import { Controls } from "./input.ts"
-import { attractLineup, Round, type RoundHooks, stressLineup } from "./play.ts"
+import { friendLine, resultLine, words } from "./lines.ts"
+import { attractLineup, type Resume, Round, type RoundHooks, stressLineup } from "./play.ts"
 import { type OfferAnswer, Seam, type ShopItem } from "./seam.ts"
 import { type Moment, stage } from "./stage.ts"
 import { Sound } from "./sound.ts"
@@ -42,6 +46,8 @@ const MODE_LINES: Record<string, string> = {
   boss: "Beat Big Wob's tower",
   splash: "Last one on wins",
   daily: "Today's challenge",
+  duel: "One rival, face to face",
+  cup: "Round after round, no end",
 }
 
 const ARENA_LINES: Record<ArenaId, string> = {
@@ -58,6 +64,11 @@ const SEEN_BONK = 2
 
 /** How long a problem's answer shows before play goes on (a tap skips it). */
 const MOMENT_MS = 1300
+/** Seconds of play between two keepings of the round under way. */
+const HOLD_EVERY_S = 12
+/** News shown at once on the results card; the rest follows. */
+const NEWS_AT_ONCE = 2
+const NEWS_MS = 2400
 /** After the bell: a moment to see who won before the card. */
 const BELL_S = 1.6
 /** The count back in after a frozen splash. */
@@ -73,6 +84,10 @@ type TestHooks = {
   begin?: (mode: string, arena: string, rounds?: number, patch?: Record<string, unknown>) => void
   /** Set up a bonk, a pin or a splash-out in the round under way (the frame strips). */
   stage?: (kind: Moment) => void
+  /** Hand the child a tower that wins. */
+  win?: () => void
+  /** Cards answer at once, and every line is the longest of its pile: the layout check measures at its own pace. */
+  still?: () => void
 }
 
 export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
@@ -108,7 +123,7 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
   let menuOpen = false
   let dpr = 1
   let frame: Frame = { width: 1, height: 1, top: 0, bottom: 0, left: 0, right: 0 }
-  let choice: Choice = suggest(seam.save)
+  let choice: Choice = suggest(seam.save, dayKey(new Date()))
   let lastChoice: Choice | null = null
   let lastNews: News | null = null
   let lastAnswer: OfferAnswer | null = null
@@ -117,7 +132,26 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
   let reviveLost = 0
   let reviveGone = false
 
-  const lookOf = (cast: CastId): Look => (cast === "you" ? { cast, coat: seam.wearing("coat"), tray: seam.wearing("tray"), topper: seam.wearing("topper") } : { cast })
+  const lookOf = (cast: CastId, gold = false): Look =>
+    cast === "you"
+      ? { cast, coat: seam.wearing("coat"), tray: seam.wearing("tray"), topper: seam.wearing("topper") }
+      : { cast, ...(isFriend(seam.save, cast) ? { scarf: COATS[seam.wearing("coat")]?.body ?? "#ffd04a" } : {}), ...(gold ? { gold } : {}) }
+  const today = () => dayKey(new Date())
+  /** A choice made in Pick or the book: it holds for the visit. Without one, Play tours the whole game. */
+  let picked: Choice | null = null
+  /** What is new since the child last looked there: a dot on the title's tile. */
+  const unseen = new Set<"pick" | "book" | "style">()
+  /** A round left part-way, ready to go on. */
+  let waiting: ReturnType<typeof readHeld> = null
+  let heldAt = 0
+  /** Sounds and turns of the card on screen, dropped with it. */
+  let timers: ReturnType<typeof setTimeout>[] = []
+  const later = (ms: number, f: () => void) => {
+    timers.push(setTimeout(f, ms))
+  }
+  /** What moves on the screen that is up (a hero, a podium), drawn each frame. */
+  let life: ((time: number) => void) | null = null
+  const guard = new CardGuard()
 
   // ─── Quality: a slow device draws fewer pixels, then less juice ────────────
 
@@ -195,10 +229,13 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
 
   // ─── The title's round ─────────────────────────────────────────────────────
 
+  /** Friends, the newest first (Big Wob stomps too much to share a title). */
+  const friends = (): CastId[] => FRIEND_ORDER.filter((id) => id !== "wob" && isFriend(seam.save, id)).reverse()
+
   const showAttract = (arena: ArenaId) => {
     if (round) return
     if (attract && attract.state.cfg.arena === arena) return
-    attract = new Round("attract", attractLineup(arena, 77 + ARENA_ORDER.indexOf(arena)), attractLineup(arena).seats.map((s) => lookOf(s.cast)), quietRoundHooks, silent, calm)
+    attract = new Round("attract", attractLineup(arena, 77 + ARENA_ORDER.indexOf(arena), friends()), attractLineup(arena, 77, friends()).seats.map((s) => lookOf(s.cast)), quietRoundHooks, silent, calm)
     attract.fx.budget = effects
     attract.snap(frame)
     // Skip the count-in: the title opens on a round already going.
@@ -227,18 +264,38 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
   /** The play-through's set round (night, a happening): used once, by the next begin. */
   let testPatch: Partial<RoundConfig> | null = null
 
-  function begin(next: Choice): void {
+  /** Play: the round left part-way if there is one, else what comes next. */
+  function play(next: Choice): void {
+    const held = waiting
+    if (held) {
+      waiting = null
+      begin(held.lineup.choice, held)
+    } else begin(next)
+  }
+
+  /** The child's own choice: play it, and keep to it for the visit. */
+  function choose(c: Choice): void {
+    picked = c
+    begin(c)
+  }
+
+  function begin(next: Choice, held: ReturnType<typeof readHeld> = null): void {
     if (arcade.over) return
+    waiting = null
+    guard.lower()
     seam.dropOffer()
+    if (!held) seam.hold(null)
     closeMenu()
     lastChoice = next
     lastAnswer = null
     const seed = ((Date.now() / 7) | 0) % 1_000_000
     const built = buildLineup(seam.save, next, seed)
-    const lineup = testPatch ? { ...built, cfg: { ...built.cfg, ...testPatch } } : built
+    const lineup = held ? held.lineup : testPatch ? { ...built, cfg: { ...built.cfg, ...testPatch } } : built
     testPatch = null
-    const looks = lineup.seats.map((s) => lookOf(s.cast))
-    round = new Round("play", lineup, looks, hooks, sound, calm)
+    const looks = lineup.seats.map((s) => lookOf(s.cast, s.golden))
+    const resume: Resume | null = held?.resume ?? null
+    round = new Round("play", lineup, looks, hooks, sound, calm, resume)
+    heldAt = 0
     round.fx.budget = effects
     round.snap(frame)
     attract = null
@@ -246,13 +303,37 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
     backIn = 0
     screen = "play"
     still = null
-    screenEl.replaceChildren()
+    clearScreen()
     screenEl.hidden = true
     screenEl.removeAttribute("data-modal")
     overlay.hidden = false
     controls.release()
     hud.show(round.state, looks, lineup.goals, lineup.child)
+    if (resume) {
+      hud.alreadyMet(resume.met)
+      if (resume.state.phase === "play") {
+        // Where it was: a count back in, as after a card.
+        round.frozen = true
+        backIn = BACK_IN_S
+      }
+    }
     seam.beginRound()
+  }
+
+  /** The card or screen goes, and what was going on in it. */
+  function clearScreen(): void {
+    for (const t of timers) clearTimeout(t)
+    timers = []
+    life = null
+    screenEl.replaceChildren()
+  }
+
+  /** Keep the round under way in the save. */
+  function keepRound(): void {
+    const r = round
+    if (!r || r.kind !== "play" || r.banked || r.state.phase === "done") return
+    heldAt = r.time
+    seam.hold(holdRound(r))
   }
 
   function beginStress(): void {
@@ -276,6 +357,7 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
     const r = round
     if (r && !r.banked) {
       r.banked = true
+      seam.hold(null)
       seam.endRound(0)
     }
     round = null
@@ -302,6 +384,8 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
     if (r.lineup.choice.mode === "first") seam.see(SEEN_STEER | SEEN_BONK)
     if (arcade.over) return
     seam.offerAfterRound()
+    for (const o of lastNews.opened) unseen.add(o.kind === "item" ? "style" : o.kind === "rival" ? "book" : o.kind === "later" && !o.id.startsWith("twist") ? "book" : "pick")
+    if (lastNews.trophies.length > 0 || lastNews.friend) unseen.add("book")
     choice = nextChoice()
     overlay.hidden = true
     hud.hide()
@@ -311,6 +395,16 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
     const r = round
     if (!r || r.state.phase === "done") return
     hurry(r.state, 0.02)
+  }
+
+  test.win = () => {
+    const me = round?.state.cs[round.child]
+    if (me) me.stack = Array.from({ length: 80 }, (_, i) => i % 6)
+  }
+
+  test.still = () => {
+    guard.off = true
+    words.longest = true
   }
 
   test.splash = () => {
@@ -331,13 +425,16 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
     if (round) stage(round, kind)
   }
 
-  /** What Play plays after a round: a newly opened arena once, else the same again. */
+  /** What Play plays next: whatever just opened, once; the child's own pick, if it made one; else the tour. */
   function nextChoice(): Choice {
-    const s = suggest(seam.save)
-    const fresh = lastNews?.opened.some((o) => o.kind === "arena")
-    if (!lastChoice || lastChoice.mode === "first" || fresh) return s
-    if (lastChoice.mode === "daily") return { ...lastChoice, day: dayKey(new Date()) }
-    return lastChoice
+    const s = suggest(seam.save, today())
+    const fresh = lastNews?.opened.some((o) => o.kind === "arena" || o.kind === "mode" || o.kind === "later")
+    if (!picked || fresh) return s
+    if (picked.mode === "duel" && isFriend(seam.save, picked.rival ?? "")) {
+      picked = null
+      return s
+    }
+    return picked.mode === "daily" ? { ...picked, day: today() } : picked
   }
 
   // ─── A second chance: a problem at a pause, the round frozen ───────────────
@@ -348,11 +445,13 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
     if (r.state.phase !== "play") return
     if (!gone && lost < 5) return
     if (!seam.canRevive()) return
+    keepRound()
     r.frozen = true
     reviveLost = lost
     reviveGone = gone
     controls.release()
     sound.stopMusic()
+    guard.raise()
     showRevive()
   }
 
@@ -412,13 +511,21 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
     if (saved) revive(r.state, r.child)
     screen = "play"
     still = null
-    screenEl.replaceChildren()
+    clearScreen()
     screenEl.hidden = true
     screenEl.removeAttribute("data-modal")
     overlay.hidden = false
     hud.root.hidden = false
+    if (arcade.clock.grace) rushIn(r)
     backIn = BACK_IN_S
     controls.release()
+  }
+
+  /** The host's time is up and the round has its grace: it ends soon, with a call. */
+  function rushIn(r: Round): void {
+    if (r.state.phase === "done" || r.secondsLeft <= 12) return
+    hurry(r.state, 12)
+    hud.shout("Last rush!", performance.now(), "gold", 1600)
   }
 
   // ─── After a problem ───────────────────────────────────────────────────────
@@ -429,7 +536,7 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
     const good = outcome === "correct"
     if (good) sound.good()
     else sound.soft()
-    const word = kind === "revive" ? (good ? (reviveGone ? "Back in!" : "Tower saved!") : "Next time!") : good ? (answer.gift ? "A gift!" : `+${answer.stars}`) : "Next time!"
+    const word = !good ? words.draw("notYet") : kind === "revive" ? words.draw(reviveGone ? "backIn" : "saved") : answer.gift ? words.draw("gift") : `+${answer.stars}`
     const art = canvasFor(110, 130)
     if (art.g) paintMoment(art.g, kind, good, answer.gift)
     let done = false
@@ -457,14 +564,21 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
     }, 100)
   }
 
+  /** The tower a second chance gives back, as the round remembers it. */
+  const savedTower = (): readonly number[] => {
+    const me = round?.state.cs[round.child]
+    return me && me.had.length > 0 ? me.had : (me?.stack ?? [])
+  }
+
   function paintMoment(g: CanvasRenderingContext2D, kind: "chest" | "revive", good: boolean, gift: Item | null): void {
     const w = 130
     const hh = 110
     if (kind === "revive") {
       const look = lookOf("you")
       if (good) {
-        // Up with the tower, sparkling.
-        drawCritter(g, look, { ...restPose(0.5), mood: "proud" }, w / 2, hh - 6, 24)
+        // Up with the tower, every jelly of it, sparkling.
+        const tray = drawCritter(g, look, { ...restPose(0.5), mood: "proud" }, w / 2, hh - 4, 19)
+        if (!reviveGone) drawTower(g, savedTower(), tray.trayX, tray.trayY, 27, hh - 60)
         g.fillStyle = "#fff6a8"
         for (let i = 0; i < 6; i++) {
           const a = (i / 6) * Math.PI * 2
@@ -503,16 +617,23 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
   // ─── Screens ───────────────────────────────────────────────────────────────
 
   function setScreen(next: Screen, ...children: (HTMLElement | null)[]): void {
+    const same = screen === next
+    // A screen drawn again keeps the focus where it was (a chip, a rival, a coat).
+    const was = same && screenEl.contains(document.activeElement) ? keyOf(document.activeElement) : null
     screen = next
     still = null
+    clearScreen()
     screenEl.hidden = false
     screenEl.className = `screen ${next}`
     // A second chance and a problem's answer are laid over the frozen round: they take every touch.
     screenEl.toggleAttribute("data-modal", next === "revive" || next === "moment")
     screenEl.replaceChildren(...children.filter((c): c is HTMLElement => c !== null))
-    screenEl.querySelector<HTMLButtonElement>("button.primary")?.focus({ preventScroll: true })
+    const back = was === null ? undefined : [...screenEl.querySelectorAll("button")].find((b) => keyOf(b) === was && !b.disabled)
+    ;(back ?? screenEl.querySelector<HTMLButtonElement>("button.primary") ?? screenEl.querySelector<HTMLButtonElement>("button.close-x"))?.focus({ preventScroll: true })
     draw()
   }
+  /** A control by what it is called, without what it counts. */
+  const keyOf = (el: Element | null) => (el ? (el.getAttribute("data-key") ?? el.getAttribute("aria-label") ?? el.textContent ?? "") : "")
 
   const wallet = () => {
     const balance = arcade.wallet.balance
@@ -523,29 +644,54 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
     h("div", { class: "badge", label: "Trophies" }, h("span", { class: "cup-mark", attrs: { "aria-hidden": "true" } }), h("span", { text: format(bitCount(seam.save.trophies)) }))
   const closeX = (on: () => void) => h("button", { class: "close-x", label: "Close", on })
 
-  const choiceLabel = (c: Choice) => (c.mode === "first" ? "First round" : c.mode === "daily" ? "Daily" : `${ARENAS[c.arena].name} · ${MODE_NAMES[c.mode]}`)
+  const choiceLabel = (c: Choice) =>
+    c.mode === "first" ? "First round" : c.mode === "daily" ? "Today's challenge" : c.mode === "duel" ? `Duel with ${nameOf(c.rival ?? "gobbo")}` : c.mode === "cup" ? `Jam Cup · round ${format(seam.save.cup + 1)}` : `${ARENAS[c.arena].name} · ${MODE_NAMES[c.mode]}`
+  const nameOf = (id: string) => RIVALS[id as Exclude<CastId, "you">]?.name ?? ""
 
   function showHome(): void {
     round = null
-    choice = suggest(seam.save)
+    waiting = readHeld(seam.save.held)
+    if (!waiting) seam.hold(null)
+    choice = nextChoice()
     showAttract(choice.mode === "daily" ? dailyPlan(dayKey(new Date())).arena : choice.arena)
     const first = seam.save.rounds === 0
-    const play = h("button", { class: "primary play", on: () => begin(suggest(seam.save)) }, h("span", { class: "play-icon" }), h("span", { class: "play-label", text: "Play" }))
+    const start = h("button", { class: "primary play", on: () => play(choice) }, h("span", { class: "play-icon" }), h("span", { class: "play-label", text: waiting ? "Keep playing" : "Play" }))
+    const dot = (where: "pick" | "book" | "style") => (unseen.has(where) ? h("span", { class: "dot", attrs: { "aria-hidden": "true" } }) : null)
+    const row = pennants(seam.save) > 0 ? pennantRow() : null
     setScreen(
       "home",
       h("div", { class: "home-top" }, first ? null : starBadge(), first ? null : trophyBadge()),
       h("div", { class: "logo", attrs: { role: "img", "aria-label": "Wobblejam" } }, ...[..."Wobblejam"].map((ch, i) => h("span", { class: "logo-letter", text: ch, attrs: { style: `--i:${i}` } }))),
-      h("div", { class: "home-play" }, play, first ? null : h("div", { class: "home-next", text: choiceLabel(choice) })),
+      row,
+      h("div", { class: "home-play" }, start, first ? null : h("div", { class: "home-next", text: choiceLabel(waiting ? waiting.lineup.choice : choice) })),
       first
         ? null
         : h(
             "div",
             { class: "home-row" },
-            h("button", { class: "tile pick-tile", label: "Pick", on: () => showPick() }, modeIcon("scramble", 30), h("span", { class: "tile-text", text: "Pick" })),
-            h("button", { class: "tile book-tile", label: "Rivals", on: () => showBook() }, rivalFace("bonko", 30), h("span", { class: "tile-text", text: "Rivals" })),
-            h("button", { class: "tile style-tile", label: "Wardrobe", on: () => showWardrobe() }, wardrobeFace(30), h("span", { class: "tile-text", text: "Style" })),
+            h("button", { class: "tile pick-tile", label: "Pick", on: () => showPick() }, modeIcon("scramble", 30), h("span", { class: "tile-text", text: "Pick" }), dot("pick")),
+            h("button", { class: "tile book-tile", label: "Rivals", on: () => showBook() }, rivalFace("bonko", 30), h("span", { class: "tile-text", text: "Rivals" }), dot("book")),
+            h("button", { class: "tile style-tile", label: "Wardrobe", on: () => showWardrobe() }, wardrobeFace(30), h("span", { class: "tile-text", text: "Style" }), dot("style")),
           ),
     )
+  }
+
+  /** The newest pennants from the Jam Cup, on a line over the title's field. */
+  function pennantRow(): HTMLElement {
+    const n = pennants(seam.save)
+    const shown = Math.min(7, n)
+    const w = shown * 32 + 12
+    const { c, g } = canvasFor(46, w)
+    if (g) {
+      g.strokeStyle = "rgba(255,255,255,0.9)"
+      g.lineWidth = 2
+      g.beginPath()
+      g.moveTo(2, 4)
+      g.lineTo(w - 2, 4)
+      g.stroke()
+      for (let i = 0; i < shown; i++) drawPennant(g, n - shown + i + 1, 22 + i * 32, 4, 26)
+    }
+    return h("div", { class: "pennants", attrs: { role: "img", "aria-label": `${n} pennants` } }, c)
   }
 
   function rivalFace(cast: CastId, size: number, mood: "happy" | "fierce" = "happy", known = true): HTMLCanvasElement {
@@ -571,19 +717,20 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
 
   function showPick(): void {
     const save = seam.save
-    const today = dayKey(new Date())
-    if (choice.mode === "first") choice = { mode: "scramble", arena: "green", perk: (save.perk as Perk) ?? null }
-    const daily = choice.mode === "daily" ? dailyPlan(today) : null
-    const arena = daily ? daily.arena : choice.arena
+    unseen.delete("pick")
+    if (choice.mode === "first" || choice.mode === "duel") choice = { mode: "scramble", arena: "green", perk: (save.perk as Perk) ?? null }
+    const daily = choice.mode === "daily" ? dailyPlan(today()) : null
+    const cup = choice.mode === "cup" ? cupPlan(save.cup + 1) : null
+    const arena = daily?.arena ?? cup?.arena ?? choice.arena
     showAttract(arena)
     const pickMode = (m: ModeId) => {
       sound.click()
       let a = choice.arena
       if (m === "splash" && ARENAS[a].edge === "wall") a = arenaOpen(save, "clouds") ? "clouds" : "pond"
-      choice = { ...choice, mode: m, arena: a, ...(m === "daily" ? { day: today } : {}) }
+      choice = { ...choice, mode: m, arena: a, ...(m === "daily" ? { day: today() } : {}) }
       showPick()
     }
-    const modes = (["scramble", "buddies", "boss", "splash", "daily"] as ModeId[]).map((m) => {
+    const modes = (["scramble", "buddies", "boss", "splash", "daily", "cup"] as ModeId[]).map((m) => {
       const open = modeOpen(save, m)
       const on = choice.mode === m
       const left = MODE_AFTER[m] - save.rounds
@@ -601,7 +748,7 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
       )
     })
     const arenas = ARENA_ORDER.map((a) => {
-      const open = arenaOpen(save, a) && (!daily || a === daily.arena) && !(choice.mode === "splash" && ARENAS[a].edge === "wall")
+      const open = arenaOpen(save, a) && (!(daily ?? cup) || a === arena) && !(choice.mode === "splash" && ARENAS[a].edge === "wall")
       const on = arena === a
       return h(
         "button",
@@ -652,10 +799,10 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
           "div",
           { class: "pick-rows" },
           row(MODE_NAMES[choice.mode] ?? "", MODE_LINES[choice.mode] ?? "", modes),
-          row(ARENAS[arena].name, daily ? (MODIFIER_NAMES[daily.modifier] ?? "") : ARENA_LINES[arena], arenas),
+          row(ARENAS[arena].name, daily ? (MODIFIER_NAMES[daily.modifier] ?? "") : cup ? `Round ${format(cup.rung)}${cup.modifiers[0] ? ` · ${MODIFIER_NAMES[cup.modifiers[0]]}` : ""}` : ARENA_LINES[arena], arenas),
           row(perk ? (PERK_NAMES[perk] ?? "") : "Power", perk ? (PERK_LINES[perk] ?? "") : "Pick one", perks),
         ),
-        h("button", { class: "primary go", on: () => begin(choice) }, h("span", { text: "Go!" })),
+        h("button", { class: "primary go", on: () => choose(choice) }, h("span", { text: "Go!" })),
       ),
     )
   }
@@ -667,6 +814,7 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
 
   function showBook(): void {
     showAttract("green")
+    unseen.delete("book")
     const save = seam.save
     const met = rivalsMet(save)
     const tabs = h(
@@ -723,8 +871,34 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
           ),
         )
       })
+      // Big Wob has the last page: no stamps, but it can be a friend.
+      const metWob = (save.modes["boss"]?.r ?? 0) > 0
+      grid.append(
+        h(
+          "button",
+          {
+            class: `rival${metWob ? "" : " unknown"}${bookPick === RIVAL_ORDER.length ? " on" : ""}`,
+            label: metWob ? "Big Wob" : "Not met yet: the giant",
+            on: () => {
+              sound.click()
+              bookPick = RIVAL_ORDER.length
+              showBook()
+            },
+          },
+          rivalFace("wob", 40, "happy", metWob),
+          h("span", { class: "rival-name", text: metWob ? "Big Wob" : "?" }),
+        ),
+      )
       const pick = RIVAL_ORDER[bookPick]
-      if (pick && met.includes(pick)) {
+      const duelOn = (id: FriendId) =>
+        duelsOpen(save).includes(id)
+          ? h("button", { class: "secondary duel", label: `Duel with ${nameOf(id)}`, on: () => choose({ mode: "duel", arena: DUEL_ARENA[id], perk: (save.perk as Perk) ?? null, rival: id }) }, modeIcon("duel", 28), h("span", { text: "Duel" }))
+          : null
+      if (bookPick === RIVAL_ORDER.length) {
+        caption = metWob
+          ? h("div", { class: "book-caption" }, h("strong", { text: "Big Wob" }), h("span", { text: isFriend(save, "wob") ? "Your friend, and still a giant." : RIVALS.wob.line }), duelOn("wob"))
+          : h("div", { class: "book-caption" }, h("strong", { text: "?" }), h("span", { text: "Someone very big" }))
+      } else if (pick && met.includes(pick)) {
         const rec = save.rivals[pick]
         const toNext = beatsToRank(save, pick)
         caption = h(
@@ -732,7 +906,8 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
           { class: "book-caption" },
           h("strong", { text: RIVALS[pick].name }),
           h("span", { text: trickOpen(save, pick) ? (TRICK_LINES[pick] ?? RIVALS[pick].line) : RIVALS[pick].line }),
-          h("span", { class: "small", text: `Beaten ${format(rec?.beats ?? 0)}${toNext > 0 ? ` · ${toNext} to rank ${rankOf(save, pick) + 1}` : ""}` }),
+          h("span", { class: "small", text: `Beaten ${format(rec?.beats ?? 0)}${toNext > 0 ? ` · ${toNext} to rank ${rankOf(save, pick) + 1}` : ""}${isFriend(save, pick) ? " · your friend" : ""}` }),
+          duelOn(pick as FriendId),
         )
       } else if (pick) {
         caption = h("div", { class: "book-caption" }, h("strong", { text: "?" }), h("span", { text: `Joins after ${RIVAL_AFTER[pick]} rounds` }))
@@ -777,18 +952,21 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
 
   let shelf: Shelf = "coat"
 
-  const earnText = (item: Item) => {
+  /** What earns an item: how many, of what, and its mark. */
+  const earnOf = (item: Item): { n: number; mark: string; what: string } | null => {
     const e = item.earn
-    if (!e) return ""
-    return "stars" in e ? format(e.stars) : "wins" in e ? format(e.wins) : format(e.trophies)
+    if (!e) return null
+    if ("stars" in e) return { n: e.stars, mark: "star-mark", what: "stars" }
+    if ("wins" in e) return { n: e.wins, mark: "medal-mark", what: "wins" }
+    if ("friends" in e) return { n: e.friends, mark: "heart-mark", what: e.friends === 1 ? "friend" : "friends" }
+    if ("pennants" in e) return { n: e.pennants, mark: "flag-mark", what: e.pennants === 1 ? "pennant" : "pennants" }
+    return { n: e.trophies, mark: "cup-mark", what: "trophies" }
   }
-  const earnIcon = (item: Item) => {
-    const e = item.earn
-    return !e ? "" : "stars" in e ? "star-mark" : "wins" in e ? "medal-mark" : "cup-mark"
-  }
+  const earnText = (item: Item) => format(earnOf(item)?.n ?? 0)
+  const earnIcon = (item: Item) => earnOf(item)?.mark ?? ""
   const earnLabel = (item: Item) => {
-    const e = item.earn
-    return !e ? "" : "stars" in e ? `${format(e.stars)} stars` : "wins" in e ? `${format(e.wins)} wins` : `${format(e.trophies)} trophies`
+    const e = earnOf(item)
+    return e ? `${format(e.n)} ${e.what}` : ""
   }
 
   function swatch(entry: ShopItem, on: boolean): HTMLElement {
@@ -834,11 +1012,21 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
 
   function showWardrobe(): void {
     showAttract("bloom")
+    unseen.delete("style")
     const items = seam.shop(shelf)
     const wearing = seam.wearing(shelf)
     const hero = canvasFor(150, 120)
-    if (hero.g) drawCritter(hero.g, lookOf("you"), { ...restPose(0.2), mood: "proud" }, 60, 140, 34)
-    // A tower on the tray, to show tray and top together.
+    // A tower on the tray, to show tray and top together; the critter breathes and sways.
+    const paintHero = (time: number) => {
+      const g = hero.g
+      if (!g) return
+      g.clearRect(0, 0, 120, 150)
+      const t = calm() ? 0.2 : time
+      const tray = drawCritter(g, lookOf("you"), { ...restPose(t), mood: "proud", squash: Math.sin(t * 2.2) * 0.03 }, 60, 146, 26)
+      const top = drawTower(g, [0, 3, 4], tray.trayX, tray.trayY, 37, 60, Math.sin(t * 2.2) * 3)
+      drawTopper(g, seam.wearing("topper"), tray.trayX + Math.sin(t * 2.2) * 3, tray.trayY - top + 2, 37, t)
+    }
+    paintHero(0.2)
     const tabs = h(
       "div",
       { class: "tabs", attrs: { role: "tablist" } },
@@ -865,20 +1053,131 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
       h("div", { class: "bar" }, closeX(() => showHome()), tabs, wallet() ?? starBadge()),
       h("div", { class: "wardrobe-body" }, h("div", { class: "wardrobe-hero" }, hero.c), h("div", { class: "shelf" }, ...items.map((entry) => swatch(entry, entry.item.id === wearing)))),
     )
-    screenEl.querySelector<HTMLButtonElement>(".close-x")?.focus({ preventScroll: true })
+    life = paintHero
   }
 
   // ─── Results ───────────────────────────────────────────────────────────────
 
-  const placeWord = (n: number) => (n === 1 ? "1st" : n === 2 ? "2nd" : n === 3 ? "3rd" : `${n}th`)
+  type NewsItem = { readonly icon: HTMLElement; readonly text: string }
+
+  /** Everything new from the round, in order of delight, each with its picture. */
+  function newsOf(news: News): NewsItem[] {
+    const mark = (cls: string, text?: string) => h("span", { class: cls, ...(text ? { text } : {}) })
+    const out: NewsItem[] = []
+    const gift = lastAnswer?.gift ?? null
+    const itemPicture = (shelf: string, id: string) => {
+      const { c, g } = canvasFor(26)
+      if (g) paintItem(g, shelf, id, lookOf("you"), 13, 13, 10)
+      return c
+    }
+    if (gift) out.push({ icon: itemPicture(gift.shelf, gift.id), text: `${gift.name}: yours!` })
+    else if (lastAnswer?.stars) out.push({ icon: mark("star-mark"), text: `+${lastAnswer.stars}` })
+    if (news.pennant > 0) {
+      const { c, g } = canvasFor(26)
+      if (g) drawPennant(g, news.pennant, 13, 1, 17)
+      out.push({ icon: c, text: "A new pennant!" })
+    }
+    for (const o of news.opened) {
+      if (o.kind === "arena") out.push({ icon: arenaIcon(o.id as ArenaId, 34, 24), text: `New: ${ARENAS[o.id as ArenaId].name}` })
+      else if (o.kind === "mode") out.push({ icon: modeIcon(o.id, 26), text: `New: ${MODE_NAMES[o.id as ModeId]}` })
+      else if (o.kind === "rival") out.push({ icon: rivalFace(o.id as CastId, 26), text: `${nameOf(o.id)} joins!` })
+      else if (o.kind === "perk") out.push({ icon: perkIcon(o.id as Perk, 26), text: `New power: ${PERK_NAMES[o.id as Perk]}` })
+      else if (o.kind === "item") {
+        const [shelf, id] = o.id.split(":") as [Shelf, string]
+        out.push({ icon: itemPicture(shelf, id), text: `${findItem(shelf, id)?.name ?? ""}: yours!` })
+      } else {
+        const [what, id = ""] = [o.id.slice(0, o.id.indexOf("-")), o.id.slice(o.id.indexOf("-") + 1)]
+        if (what === "trick") out.push({ icon: rivalFace(id as CastId, 26), text: `${nameOf(id)} learned a trick!` })
+        else if (what === "duel") out.push({ icon: rivalFace(id as CastId, 26), text: `${nameOf(id)} wants a duel!` })
+        else if (what === "golden") {
+          const c = document.createElement("canvas")
+          c.style.width = c.style.height = "26px"
+          paintPortrait(c, { cast: id as CastId, gold: true }, 26)
+          out.push({ icon: c, text: `Golden ${nameOf(id)}!` })
+        } else out.push({ icon: mark("new-mark", "!"), text: `Next: ${LATER.find((l) => l.id === o.id)?.name ?? ""}` })
+      }
+    }
+    for (const id of news.trophies) {
+      const i = TROPHIES.findIndex((t) => t.id === id)
+      out.push({ icon: trophyIcon(i, true, 26), text: TROPHIES[i]?.name ?? "" })
+    }
+    if (news.stamps.length === 1) out.push({ icon: mark(`stamp ${news.stamps[0]?.gold ? "gold" : "on"}`), text: `${nameOf(news.stamps[0]?.rival ?? "")} beaten here` })
+    else if (news.stamps.length > 1) out.push({ icon: mark(`stamp ${news.stamps.some((s) => s.gold) ? "gold" : "on"}`), text: `${news.stamps.length} new stamps` })
+    for (const k of news.ranks) out.push({ icon: rivalFace(k.rival, 26), text: `${nameOf(k.rival)} got smarter` })
+    return out
+  }
+
+  /** The news, two at a time: the rest follow by themselves, and a tap brings them sooner. */
+  function newsBox(items: readonly NewsItem[]): HTMLElement | null {
+    if (items.length === 0) return null
+    const line = (i: NewsItem) => h("span", { class: "news" }, i.icon, h("span", { text: i.text }))
+    if (items.length <= NEWS_AT_ONCE) return h("div", { class: "news-box" }, ...items.map(line))
+    const pages = Math.ceil(items.length / NEWS_AT_ONCE)
+    let page = 0
+    let since = 0
+    const lines = h("span", { class: "news-lines" })
+    const dots = h("span", { class: "news-dots" }, ...Array.from({ length: pages }, () => h("span", { class: "news-dot" })))
+    const show = (n: number) => {
+      page = n % pages
+      since = 0
+      lines.replaceChildren(...items.slice(page * NEWS_AT_ONCE, page * NEWS_AT_ONCE + NEWS_AT_ONCE).map(line))
+      for (const [i, d] of [...dots.children].entries()) d.classList.toggle("on", i === page)
+    }
+    show(0)
+    const box = h("button", { class: "news-box more", label: "More news", on: () => show(page + 1) }, lines, dots)
+    const turn = () => {
+      if (!arcade.paused) since += 300
+      if (since >= NEWS_MS) show(page + 1)
+      later(300, turn)
+    }
+    // Once the card is up (setScreen drops what the last one had going).
+    queueMicrotask(turn)
+    return box
+  }
+
+  /** Who stood tallest: the child in the middle with its tower, the best two beside it, alive. A duel won: the two friends. */
+  function podium(news: News, r: Round): { el: HTMLElement; paint: (t: number) => void } {
+    const W = 232
+    const H = 92
+    const { c, g } = canvasFor(H, W)
+    c.className = "podium"
+    const s = r.state
+    const me = s.cs[r.child]
+    const others = [...s.cs].filter((x) => x.id !== r.child && x.team !== me?.team).sort((a, b) => score(b) - score(a))
+    const tallest = Math.max(8, ...s.cs.map((x) => (x.boss ? 0 : x.stack.length)))
+    const paint = (time: number) => {
+      if (!g) return
+      const t = calm() ? 0.4 : time
+      g.clearRect(0, 0, W, H)
+      const stand = (cast: CastId, look: Look, x: number, size: number, stack: readonly number[], mood: "proud" | "happy" | "oof", hop: number) => {
+        const y = H - 3 - (calm() ? 0 : Math.abs(Math.sin(t * 5 + x)) * hop)
+        const big = cast === "wob" ? 1.25 : 1
+        const tray = drawCritter(g, look, { ...restPose(t + x), mood, blink: (t + x * 0.1) % 3.1 < 0.12 }, x, y, size * big)
+        drawTower(g, stack, tray.trayX, tray.trayY, size * 1.35, Math.max(6, (H - size * 3.1) * Math.min(1, stack.length / tallest)), Math.sin(t * 2.6 + x) * 3)
+      }
+      if (news.friend) {
+        const sway = calm() ? 0 : Math.sin(t * 3) * 3
+        stand("you", lookOf("you"), W / 2 - 27 + sway, 21, [0, 3], "proud", 5)
+        stand(news.friend, lookOf(news.friend), W / 2 + 27 + sway, 21, [4, 1], "proud", 5)
+        heart(g, W / 2, 16 + (calm() ? 0 : Math.sin(t * 4) * 2), 9)
+        return
+      }
+      for (const [i, o] of others.slice(0, 2).entries()) stand(o.cast, r.looks[o.id] as Look, W / 2 + (i === 0 ? 74 : -74), 14, o.stack, news.won ? "happy" : i === 0 ? "proud" : "happy", news.won ? 0 : i === 0 ? 3 : 0)
+      stand("you", lookOf("you"), W / 2, 19, me?.stack ?? [], news.won ? "proud" : "happy", news.won ? 6 : 0)
+    }
+    paint(0.4)
+    return { el: c, paint }
+  }
+
+  let title = ""
 
   function showResults(refresh = false): void {
     const news = lastNews
     const r = round
     if (!news || !r) return
     const mode = r.lineup.choice.mode
-    const team = mode === "buddies" || mode === "boss" || (mode === "daily" && r.state.cfg.mode === "buddies")
-    const title = news.won ? (mode === "first" ? "You won!" : team ? "Your team won!" : "You won!") : team || news.of <= 2 ? "So close!" : placeWord(news.place)
+    const said = resultLine(news, r.state.cfg.mode)
+    if (!refresh || title === "") title = said.friend ? friendLine(said.friend) : words.draw(said.pile ?? "lost")
     const goals = h(
       "div",
       { class: "goals" },
@@ -886,64 +1185,37 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
         h("div", { class: `goal${news.goals[i] ? " met" : ""}${refresh ? " still" : ""}`, attrs: { style: `--i:${i}` } }, h("span", { class: "goal-star" }), h("span", { class: "goal-text", text: goalText(g, r.state.cfg.arena) })),
       ),
     )
-    // What is new: the first of these, in order of delight.
-    const lines: HTMLElement[] = []
-    const gift = lastAnswer?.gift ?? null
-    if (gift) lines.push(h("div", { class: "news" }, h("span", { class: "gift-mark" }), h("span", { text: "New in your wardrobe!" })))
-    else if (lastAnswer?.stars) lines.push(h("div", { class: "news" }, h("span", { class: "star-mark" }), h("span", { text: `+${lastAnswer.stars}` })))
-    const opened = news.opened.find((o) => o.kind === "arena" || o.kind === "mode" || o.kind === "rival" || o.kind === "later")
-    if (opened && lines.length < 2) {
-      const later = LATER.find((l) => l.id === opened.id)
-      const trickOf = opened.id.startsWith("trick-") ? RIVALS[opened.id.slice(6) as Exclude<CastId, "you">]?.name : null
-      const text =
-        opened.kind === "arena"
-          ? `New arena: ${ARENAS[opened.id as ArenaId].name}`
-          : opened.kind === "mode"
-            ? `New: ${MODE_NAMES[opened.id as ModeId]}`
-            : opened.kind === "later"
-              ? trickOf
-                ? `${trickOf} learned a trick!`
-                : `Next: ${later?.name ?? ""}`
-              : `${RIVALS[opened.id as CastId as Exclude<CastId, "you">]?.name ?? ""} joins!`
-      lines.push(h("div", { class: "news" }, h("span", { class: "new-mark", text: "!" }), h("span", { text })))
-    }
-    if (news.trophies.length > 0 && lines.length < 2) {
-      const t = TROPHIES.find((x) => x.id === news.trophies[0])
-      if (t) lines.push(h("div", { class: "news" }, h("span", { class: "cup-mark" }), h("span", { text: t.name })))
-    }
-    if (news.stamps.length > 0 && lines.length < 2) {
-      const s = news.stamps[0]
-      if (s) lines.push(h("div", { class: "news" }, h("span", { class: `stamp ${s.gold ? "gold" : "on"}` }), h("span", { text: `${RIVALS[s.rival as Exclude<CastId, "you">]?.name ?? ""} beaten here` })))
-    }
-    if (news.ranks.length > 0 && lines.length < 2) {
-      const k = news.ranks[0]
-      if (k) lines.push(h("div", { class: "news" }, h("span", { class: "pip on" }), h("span", { text: `${RIVALS[k.rival as Exclude<CastId, "you">]?.name ?? ""} got smarter` })))
-    }
     const crate = seam.crateOpen
     const me = r.state.cs[r.child]
     // What the child did well: the tallest tower, pins, bonks. Never a bare 0.
     const st = me?.st
     const did: string[] = []
+    if (mode === "cup") did.push(`Cup round ${format(news.won ? seam.save.cup : seam.save.cup + 1)}`)
     if (st) {
       if (st.best > news.score) did.push(`Tallest ${format(st.best)}`)
       if (st.pins > 0) did.push(st.pins === 1 ? "1 pin" : `${format(st.pins)} pins`)
       if (st.bonks > 0) did.push(st.bonks === 1 ? "1 bonk" : `${format(st.bonks)} bonks`)
       if (did.length === 0 && st.grabs > 0) did.push(st.grabs === 1 ? "1 jelly grabbed" : `${format(st.grabs)} jellies grabbed`)
     }
+    const stage = podium(news, r)
+    const again = lastChoice
+    // The same again is one tap, when Play would go somewhere else (a cup or a duel comes back by itself).
+    const canRepeat = again !== null && !["first", "daily", "cup", "duel"].includes(again.mode) && (again.mode !== choice.mode || again.arena !== choice.arena)
     const card = h(
       "div",
       { class: `card result-card${news.won ? " won" : ""}` },
       h(
         "div",
         { class: "result-main" },
+        stage.el,
         h("div", { class: "result-title", text: title }),
         h(
           "div",
           { class: "result-score" },
+          said.place ? h("span", { class: "place", text: `${said.place} of ${news.of}` }) : null,
           news.score > 0 ? h("span", { class: "jelly-mark" }) : null,
           news.score > 0 ? h("span", { text: format(news.score) }) : null,
-          news.bestScore ? h("span", { class: "best", text: "Best!" }) : null,
-          news.dailyBest ? h("span", { class: "best", text: "Best today!" }) : null,
+          news.dailyBest ? h("span", { class: "best", text: "Best today!" }) : news.bestScore ? h("span", { class: "best", text: "Best!" }) : null,
         ),
         did.length > 0 ? h("div", { class: "did" }, ...did.slice(0, 2).map((t) => h("span", { class: "did-chip", text: t }))) : null,
         goals,
@@ -951,24 +1223,28 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
       h(
         "div",
         { class: "result-side" },
-        ...lines,
+        newsBox(newsOf(news)),
         h(
           "div",
           { class: "card-actions" },
           h("button", { class: "secondary round", label: "Home", on: () => leaveRound() }, h("span", { class: "home-icon" })),
-          mode === "first" ? null : h("button", { class: "secondary round", label: "Pick", on: () => toPick() }, modeIcon(choice.mode, 28)),
+          mode === "first" ? null : h("button", { class: "secondary round", label: "Pick", on: () => toPick() }, modeIcon("scramble", 28)),
+          canRepeat && again ? h("button", { class: "secondary round", label: "Same again", on: () => begin(again) }, h("span", { class: "again-icon" })) : null,
           h("button", { class: "primary next", on: () => begin(choice) }, h("span", { class: "play-icon small" }), h("span", { text: "Play" })),
         ),
+        h("div", { class: "result-next", text: choiceLabel(choice) }),
         crate ? h("button", { class: "offer", on: () => void takeCrate() }, h("span", { class: "crate-icon", attrs: { "aria-hidden": "true" } }), h("span", { text: "Open the crate" })) : null,
       ),
     )
+    if (!refresh) guard.raise()
     setScreen("results", card)
+    life = stage.paint
     if (!refresh) {
       if (news.won) sound.fanfare()
       news.goals.forEach((met, i) => {
-        if (met) setTimeout(() => sound.star(i), 350 + i * 240)
+        if (met) later(350 + i * 240, () => sound.star(i))
       })
-      if (news.stamps.length > 0) setTimeout(() => sound.stamp(), 1200)
+      if (news.stamps.length > 0) later(1200, () => sound.stamp())
     }
   }
 
@@ -993,6 +1269,7 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
     if (v.wins > 0) lines.push(row("medal-mark", "Wins", format(v.wins)))
     if (v.stars > 0) lines.push(row("star-mark", "Stars", `+${format(v.stars)}`))
     if (v.stamps > 0) lines.push(row("stamp on", "Stamps", `+${format(v.stamps)}`))
+    guard.raise()
     setScreen("end", h("div", { class: "card end-card" }, h("div", { class: "card-title", text: "Time’s up!" }), lines.length > 0 ? h("div", { class: "end-rows" }, ...lines) : null, h("div", { class: "end-wave" }, wardrobeFace(64))))
   }
 
@@ -1008,11 +1285,11 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
       h(
         "div",
         { class: "menu-card" },
-        closeX(() => closeMenu()),
+        h("button", { class: "primary", on: () => closeMenu() }, h("span", { class: "play-icon small" }), h("span", { text: "Keep playing" })),
         h(
           "button",
           {
-            class: "primary",
+            class: "secondary",
             on: () => {
               const r = round
               if (!r) return
@@ -1036,7 +1313,7 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
   })
 
   function closeMenu(): void {
-    if (menuOpen && round && round.state.phase === "play") sound.startMusic()
+    if (menuOpen && round && round.state.phase === "play" && !round.frozen) sound.resumeMusic()
     menuOpen = false
     menuEl.hidden = true
     menuEl.replaceChildren()
@@ -1052,8 +1329,18 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
   canvas.addEventListener("pointerdown", (event) => {
     if (screen !== "home" || arcade.over) return
     if (event.pointerType === "mouse" && event.button !== 0) return
-    begin(suggest(seam.save))
+    play(choice)
   })
+
+  // A press that began in the round never answers a card: heard here first, before any button.
+  const swallow = (event: Event) => {
+    event.preventDefault()
+    event.stopImmediatePropagation()
+  }
+  window.addEventListener("keydown", (e) => guard.keydown(e.key, e.repeat) && swallow(e), true)
+  window.addEventListener("keyup", (e) => guard.keyup(e.key) && swallow(e), true)
+  window.addEventListener("blur", () => guard.forget())
+  screenEl.addEventListener("click", (e) => e.detail > 0 && guard.press() && swallow(e), true)
 
   window.addEventListener("keydown", (event) => {
     if (event.key === "Escape") {
@@ -1066,7 +1353,7 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
     if ((event.key === " " || event.key === "Enter") && !(event.target instanceof HTMLButtonElement)) {
       if (screen === "home") {
         event.preventDefault()
-        begin(suggest(seam.save))
+        play(choice)
       } else if (screen === "results") {
         event.preventDefault()
         begin(choice)
@@ -1109,7 +1396,7 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
         hud.showCount(backIn > 0 ? String(Math.max(1, n)) : "")
         if (backIn <= 0) {
           r.frozen = false
-          sound.startMusic()
+          sound.resumeMusic()
         }
       }
       if (!menuOpen) r.update(dt, read)
@@ -1117,6 +1404,8 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
       controls.showCharge(charge.t, charge.cooling)
       hud.update(r.state, r.child, r.fraction, now)
       coach(r)
+      sound.mood(r.tension(), r.state.cfg.arena, r.lineup.choice.mode)
+      if (r.time - heldAt > HOLD_EVERY_S) keepRound()
       sound.tick()
       if (bellAt > 0 && r.time >= bellAt) {
         bellAt = -1
@@ -1124,6 +1413,13 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
       }
     } else if (attract && screen === "home") {
       attract.update(dt, () => ({ x: 0, y: 0, charge: false }))
+    }
+    if (screen !== "play") {
+      life?.(now / 1000)
+      const arena = scene()?.state.cfg.arena ?? "green"
+      const mode = round?.lineup.choice.mode ?? choice.mode
+      const state = screen === "home" ? "title" : screen === "results" ? (lastNews?.friend ? "friend" : lastNews?.won ? "won" : "lost") : screen === "revive" || screen === "moment" ? "offer" : screen === "end" ? "end" : "shelf"
+      sound.mood(state, arena, mode)
     }
     draw()
     govern(now)
@@ -1156,13 +1452,18 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
   })
   arcade.on("clock", () => {
     const r = round
-    if (arcade.clock.grace && r && r.kind === "play" && r.state.phase !== "done" && r.secondsLeft > 15) {
+    if (!arcade.clock.grace || !r || r.kind !== "play" || r.banked) return
+    // A menu or an offer left open would spend the grace: they close, and the round goes on to its bell.
+    if (menuOpen) closeMenu()
+    if (screen === "revive" && !seam.busy) goOn(false)
+    if (screen === "play" && r.secondsLeft > 15) {
       hurry(r.state, 15)
       hud.shout("Last rush!", performance.now(), "gold", 1600)
     }
   })
   arcade.on("pause", () => {
     controls.release()
+    keepRound()
     document.documentElement.setAttribute("data-paused", "")
   })
   arcade.on("resume", () => {
@@ -1172,8 +1473,11 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
     const r = round
     if (r && !r.banked && r.kind === "play" && r.state.phase === "done") finish()
     if (r && !r.banked) {
+      // Cut off part-way: the round is kept for next time, and counts for what the child has now.
+      keepRound()
       r.banked = true
-      seam.endRound(0)
+      const me = r.state.cs[r.child]
+      seam.endRound(me ? score(me) : 0)
     }
     seam.endRound(0)
     seam.timeUp()

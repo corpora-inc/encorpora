@@ -182,6 +182,7 @@ export class Seam {
 
   /** A round reached its bell: keep it in the career, report it, end it with the child's score. */
   finishRound(summary: RoundSummary): News {
+    this.save.held = null
     const news = recordRound(this.save, summary, this.owned())
     if (summary.mode !== "first") this.save.mode = summary.mode
     this.save.arena = summary.arena
@@ -202,6 +203,18 @@ export class Seam {
     }
     this.endRound(news.score)
     return news
+  }
+
+  /** Keep the round under way, to come back to; `null` lets it go. Stored only when that changes something. */
+  hold(round: unknown): void {
+    if (round === null && this.save.held === null) return
+    this.save.held = round
+    void this.store()
+  }
+
+  /** A problem is on screen now. */
+  get busy(): boolean {
+    return this.asking
   }
 
   /** The bell rang after time ran out: keep what happened, quietly. */

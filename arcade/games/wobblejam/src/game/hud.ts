@@ -45,8 +45,10 @@ export class Hud {
     this.call = h("div", { class: "hud-call", attrs: { "aria-live": "polite" } })
     this.count = h("div", { class: "hud-count", attrs: { "aria-hidden": "true" } })
     this.toast = h("div", { class: "hud-toast" })
-    this.teachDrag = h("div", { class: "teach teach-drag", attrs: { hidden: "", "aria-hidden": "true" } }, h("span", { class: "teach-ring" }), h("span", { class: "teach-thumb" }))
-    this.teachPress = h("div", { class: "teach teach-press", attrs: { hidden: "", "aria-hidden": "true" } }, h("span", { class: "teach-thumb" }))
+    this.teachDrag = h("div", { class: "teach teach-drag", attrs: { hidden: "", "aria-hidden": "true" } }, h("span", { class: "teach-ring" }), h("span", { class: "teach-thumb" }), h("span", { class: "teach-keys" }, ...["▲", "◀", "▼", "▶"].map((k) => h("span", { class: "key", text: k }))))
+    this.teachPress = h("div", { class: "teach teach-press", attrs: { hidden: "", "aria-hidden": "true" } }, h("span", { class: "teach-thumb" }), h("span", { class: "teach-keys" }, h("span", { class: "key space" })))
+    // A laptop's first picture is its keys, not a thumb.
+    if (typeof matchMedia === "function" && matchMedia("(hover: hover) and (pointer: fine)").matches) for (const t of [this.teachDrag, this.teachPress]) t.classList.add("keys")
     this.root = h(
       "div",
       { class: "hud", attrs: { hidden: "" } },
@@ -214,6 +216,13 @@ export class Hud {
     void this.toast.offsetWidth
     this.toast.className = "hud-toast show"
     this.toastTimer = now + 1800
+  }
+
+  /** Goals met before the round was left: their stars are already lit. */
+  alreadyMet(met: readonly boolean[]): void {
+    met.forEach((on, i) => {
+      this.goalStars[i]?.classList.toggle("on", on)
+    })
   }
 
   /** The first round's pictures: drag here, or press the button. */
