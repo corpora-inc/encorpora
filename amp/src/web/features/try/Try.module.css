@@ -1,6 +1,8 @@
 /* Answering before an account (TryScreen, VisitResult, KeepVisit). The
    bar is the pitch's: the brand home, and Sign in. */
 .bar {
+  /* The brand's full name drops where it won't fit whole (ui/BrandMark). */
+  container-type: inline-size;
   display: flex;
   align-items: center;
   justify-content: space-between;
