@@ -1,6 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { createFrontierState, readFrontierState } from "../src/learning/frontier";
+import {
+  createFrontierState,
+  readFrontierState,
+} from "../src/learning/frontier";
 import {
   createPracticePolicy,
   DEFAULT_PRACTICE_POLICY,
