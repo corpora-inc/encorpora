@@ -21,6 +21,8 @@ import { Rng } from "../../../parts/rng/index.ts"
 | [`shell`](#shell) | The screens every game has: structure and behavior, no look. |
 | [`layout-tool`](#layout-tool) | Every screen measured at every size. |
 | [`career`](#career) | A hundred sessions simulated: what is new, and when. |
+| [`turns`](#turns) | A match of two: moves, take-back, an opponent that takes its time and eases, put down and picked up. |
+| [`search`](#search) | How that opponent thinks: one dial, mistakes from a seed, never a missed frame. A hint that never loses. |
 
 ## Start a game
 
@@ -259,6 +261,59 @@ the kit's `careerReport` ([`../kit/src/career.ts`](../kit/src/career.ts)), which
 is what the check's `career` rule reads; `careerTable` is the table for the
 README.
 
+### turns
+
+Say what your rules are: `start(seed)`, `turn`, `moves`, `play`, `over`. A state
+is never changed, `play` makes a new one, and a move is a number or a short
+text. `Match` does the rest: `play` for the child, `tick(dt, ms)` in the loop
+for the opponent (its move is returned once, for the screen to show), `undo` to
+the child's last turn, `askHint` and `hinted`.
+
+```ts
+const match = Match.from(RULES, owl, kept) ?? new Match(RULES, owl, { seed, side: 0, ease: easeOf(save.lost, "owl") })
+```
+
+- Keep `match.data()` after every move, in a `kept` field, and read it with
+  `readMatch`. It is the seed and the moves; an opponent closed in the middle
+  of a thought thinks the same thing again.
+- The same move meets the same answer, so taking back does not fish for a
+  mistake.
+- `losses(ids)` is a field of the save, `afterMatch` counts, `easeOf` says how
+  far to ease the next match: nothing for a first loss, a step for each after,
+  and a win takes back one step. It is there tomorrow.
+- A side may move twice running; one with nothing to do passes, and a pass is a
+  move.
+
+### search
+
+Give the rules a `key` and a `judge` and they can be thought about:
+
+```ts
+const owl = rival(RULES, { skill: skillAt(0.8, { depth: 8, nodes: 20_000 }, UNIT), unit: UNIT, pace: [0.7, 0.3] })
+const hint = advise(RULES, match.state, { depth: 20, nodes: 60_000 })
+```
+
+`skillAt` is one dial, 0 to 1, over how far it looks, how much it misjudges and
+how often it does not look at all; change a part of what it returns to give a
+character a manner. The mistakes come from the match's seed. `unit` is what
+something that matters is worth to your `judge`. The dial is even in what it
+changes, not in how often it wins: measure your opponents against each other
+and against simulated children.
+
+The budget is positions, so every device plays the same; `think(ms)` looks at
+the clock every 24 of them. Only a device too slow for the opponent's
+`patience` plays sooner than it would have. Start near 20,000 positions, and
+time it on a phone.
+
+`advise` has no dial. It never gives a move it knows to lose while there is
+another, and where the game can be followed to its end it never loses one that
+is not lost. `sure()` says what is known ("wins", "holds" or only "best"):
+praise no more than that.
+
+`key` must hold everything that decides, whose turn it is with it. A draw by
+repeating a position depends on the way there: leave it out of `key` and the
+search is a little wrong near it, put it in and the table helps less.
+
 ## Adding a part
 
 A part is a directory here: `index.ts` is its face, `<name>.test.ts` its tests,
@@ -291,10 +346,9 @@ Cut from what these games already have. "From" is the best place to start.
 
 | Part | Holds | From |
 |---|---|---|
-| `turns` | A match of two: whose turn, undo, resume from a save, the end; a rival that thinks in slices of a frame. | hopcrown `core/match.ts`, `core/bots.ts` |
-| `search` | Alpha-beta with iterative deepening, a table of positions, and mistakes made as people make them, by level. | hopcrown `core/search.ts`; plumrow `core/search.ts` for drops |
-| `ladder` | Opponents measured against each other and against simulated children. | plumrow `tools/ladder.ts`; hopcrown `core/players.ts` |
+| `ladder` | Opponents over `search` measured against each other and against simulated children, and the dial set from it. | plumrow `tools/ladder.ts`; hopcrown `core/players.ts` |
 | `deck` | Cards, piles, a legal move, undo, where a tap sends a card. | fernpatience `core/rules.ts`, `core/tap.ts` |
+| `second-chance` | After a lost match, back to the latest turn that was not yet lost. | plumrow `game/match.ts` (`secondChance`) |
 | `solver` | Proof that a deal can be won, kept beside it. | fernpatience `core/solver.ts`; tidebloom `core/solver.ts` |
 | `card-table` | Cards picked up, dragged, fanned and dropped forgivingly. | fernpatience `game/table.ts`, `game/drop.ts`, `game/layout.ts` |
 | `grid` | Cells, lines, shapes that fit, what clears. | tidebloom `core/grid.ts`, `core/shapes.ts`, `core/dealer.ts` |
