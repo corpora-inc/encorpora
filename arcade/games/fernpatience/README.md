@@ -159,10 +159,11 @@ Points open one thing sooner (`skus`, priced by the host).
   save has come: a tap waits for it, the hand on the title shuffling. Two games
   in progress are both kept, one set aside for undo to bring back, and a game
   that is over is remembered, so no older save revives it.
-- **Music**: none yet. `src/game/score.ts` says where play stands (title, shelf,
-  deal, run, nearly, stuck, flying, won, problem, end, with the patience and how
-  much is home) and each action with its weight, step and voice; `Sound.score` is
-  where a score listens.
+- **Music**: *Four Small Dances* (`arcade/parts/music/scores/fernpatience.ts`), a
+  slow minuet where each suit has a key, an instrument and a dance of its own.
+  `src/game/score.ts` names where play stands (title, shelf, deal, run, nearly,
+  stuck, flying, won, problem, end); `src/game/sound.ts` says it to the music, with
+  how much is home and every action. A finished suit has its dance to the end.
 - **Pilot**: `settings.pilot` plays gentle deals and leaves wild ones, for the checks.
 - **Reports**: `game-over`, `offer`.
 - **Stress**: `settings.stress` keeps all fifty-two cards flying over the table.
@@ -179,8 +180,8 @@ Points open one thing sooner (`skus`, priced by the host).
   `faces.ts`, `suits.ts`, `birds.ts`,
   `backs.ts` the cards, `burr.ts`, `scenery.ts` the six tables, `flourish.ts`
   the five finales, `roll.ts` Burr's own, `finds-art.ts`, `guests-art.ts`,
-  `settle.ts`, `homing.ts` the last cards going home, `score.ts`, `sound.ts` (all synthesised; each home has
-  its own voice and each rank its note), `seam.ts` (tested against a fake
+  `settle.ts`, `homing.ts` the last cards going home, `score.ts`, `sound.ts` (each home has its own voice and
+  each rank its note), `seam.ts` (tested against a fake
   `Arcade`).
 
 ## Checks

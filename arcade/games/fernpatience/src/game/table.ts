@@ -248,7 +248,7 @@ export class TableView {
           c.flight = this.flights++
           i++
         }
-      for (let k = 0; k < 5; k++) this.sound.lay(1, 0.05 + k * 0.09)
+      this.sound.around()
     }
     this.stale = true
   }

@@ -9,6 +9,8 @@
 // stops all of it.
 
 import type { Arcade } from "../../../../kit/src/index.ts"
+import { Music } from "../../../../parts/music/index.ts"
+import { SCORE } from "../../../../parts/music/scores/fernpatience.ts"
 import { dailyDeal } from "../core/deals.ts"
 import { FINDS, type Find, PAGES } from "../core/finds.ts"
 import { GUESTS, type Guest } from "../core/guests.ts"
@@ -72,10 +74,7 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
   const context = canvas.getContext("2d", { alpha: false })
   if (!context) throw new Error("fernpatience needs a 2D canvas")
 
-  const sound = new Sound(
-    () => arcade.audio(),
-    () => arcade.settings.sound,
-  )
+  const sound = new Sound(Music.of(arcade, SCORE))
   const seam = new Seam(arcade)
   const voice = new Voice(new Rng((Date.now() % 0x7fffffff) + 1))
   const mind = new Mind()
@@ -425,7 +424,7 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
     const s = game?.state ?? null
     const off: Partial<Record<Screen, PlayState>> = { home: "title", games: "shelf", today: "shelf", book: "shelf", style: "shelf", stuck: "stuck", moment: "problem", won: "won", end: "end" }
     const state = off[screen] ?? (s === null || game?.won ? "won" : finishing ? "flying" : playState(s, turnedOver || s.stock.length === 0, streak))
-    sound.scene({ state, patience: s?.v.id ?? null, home: s ? homeCount(s) / 52 : 0 })
+    sound.scene({ state, home: s ? homeCount(s) / 52 : 0 })
   }
 
   /** One guest in a deal at most: someone new when they are due, else now and then one who has come before. */
@@ -517,13 +516,13 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
         if (roomToSpeak()) show(warm(suitOf(s.v, lead)) ? "Cool on warm, in turns!" : "Warm on cool, in turns!")
       }
       if (step.runs > 0) {
-        sound.suit(1)
+        sound.suit(s.runs.length - 1)
         view.tie(s.runs.length - 1)
         view.burr.do("cheer")
         speak("suit")
       }
       if (step.flipped > 0) {
-        sound.turnUp(0.06)
+        sound.turnUp()
         if (!quick) speak("turned")
       } else if (fromOf(m) < WASTE && (s.cols[fromOf(m)] as number[]).length === 0 && !quick) speak("column")
     }
@@ -702,7 +701,13 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
 
   // ─── Offers: a problem at a rest, never with a card in hand ────────────────
 
+  /** The music is quiet before the host shows its problem. */
+  const calmDown = () => {
+    if (seam.canAsk) sound.scene({ state: "problem", home: game ? homeCount(game.state) / 52 : 0 })
+  }
+
   async function takeBasket(): Promise<void> {
+    calmDown()
     const answer = await seam.ask("chest")
     if (arcade.over) return
     if (!answer || answer.outcome === "declined" || answer.outcome === "unavailable") {
@@ -716,6 +721,7 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
 
   async function takeDig(): Promise<void> {
     const asked = game
+    calmDown()
     const answer = await seam.ask("revive")
     // Earned is earned: dug and kept at once, whatever happens while the card about it stands.
     const step = answer?.outcome === "correct" && asked ? seam.dig(asked) : null
@@ -1759,6 +1765,7 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
       }
     }
     voice.update(dt)
+    sound.update(dt)
     runPilot(dt)
     runFinish(dt)
     if (screen === "play" && game && !finishing) {
