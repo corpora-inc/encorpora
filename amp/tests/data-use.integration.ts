@@ -73,10 +73,14 @@ async function fixture(t: test.TestContext) {
       `INSERT INTO amp_auth_users(id,name,email,"emailVerified","createdAt","updatedAt") VALUES($1,'Fixture',$2,true,$3,$3)`,
       [id, `${id}@fixture.example`, opened],
     );
+    // Sent as the account opens, as a sign-up does.
     if (shown)
-      await acceptShownTerms(families, `amp|${id}`, {
-        version: dataUse.version,
-      });
+      await acceptShownTerms(
+        families,
+        `amp|${id}`,
+        { version: dataUse.version },
+        opened,
+      );
     return `amp|${id}`;
   };
   const problem = (learner: string, at: Date) => {
@@ -451,6 +455,35 @@ run("the terms basis needs the words its own sign-up showed", async (f) => {
   );
   assert.equal((await f.extract())(teen), null);
 });
+
+run(
+  "terms shown after an account opened cover nothing before them",
+  async (f) => {
+    // Made from a page that showed no terms; it signs in later on one that does.
+    const owner = await f.account(AFTER, false);
+    const teen = await f.learner(owner, AFTER, TEEN);
+    const shownAt = new Date(AFTER.getTime() + 2 * HOUR);
+    assert.deepEqual(
+      await acceptShownTerms(
+        f.families,
+        owner,
+        { version: dataUse.version },
+        shownAt,
+      ),
+      { granted: true },
+    );
+    const { rows } = await f.pool.query<{ covers_from: Date }>(
+      "SELECT covers_from FROM amp_research_consents WHERE account_id=$1 AND withdrawn_at IS NULL",
+      [owner],
+    );
+    assert.equal(rows[0]!.covers_from.getTime(), shownAt.getTime());
+    // The problem from an hour after it opened is before the terms were shown.
+    assert.equal((await f.extract())(teen), 0);
+    // Its own yes reaches back to its opening, as for any account opened since.
+    await setDataUse(f.families, owner, YES);
+    assert.equal((await f.extract())(teen), 1);
+  },
+);
 
 run("a yes over the terms, in either order", async (f) => {
   const terms = { version: dataUse.version };

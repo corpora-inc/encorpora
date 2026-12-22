@@ -91,21 +91,25 @@ export const dataUseRequest = z.discriminatedUnion("on", [
 
 /** Records a basis and enrols the account's learners. The floor comes from
  * the account's own row, whatever was recorded before: opened on or after the
- * effective date, its opening; earlier, none. */
+ * effective date, its opening; earlier, none. The terms basis starts no
+ * earlier than `shownAt`, when the terms the screen showed arrived: an account
+ * made from a page that showed none, which later signs in on one that does,
+ * has agreed to nothing before that (FTC Act section 5(a), as the yes rule). */
 async function enrolAccount(
   client: PoolClient,
   accountId: string,
   basis: "terms" | "choice",
+  shownAt: Date | null = null,
 ) {
   const consent = (
     await client.query<{ id: string; covers_from: string }>(
       `INSERT INTO amp_research_consents(account_id,study,version,basis,covers_from)
-       SELECT $1,$2,$3,$4,CASE WHEN o.at>=$5 THEN o.at ELSE '-infinity' END
+       SELECT $1,$2,$3,$4,CASE WHEN o.at>=$5 THEN GREATEST(o.at,COALESCE($6::timestamptz,o.at)) ELSE '-infinity' END
        FROM (SELECT COALESCE(
          (SELECT u."createdAt" FROM amp_auth_users u WHERE 'amp|'||u.id=$1),
          (SELECT i.created_at FROM amp_provider_principals i WHERE i.account_id=$1)) AS at) o
        RETURNING id,covers_from::text`,
-      [accountId, DATA_USE_STUDY, dataUse.version, basis, effectiveAt],
+      [accountId, DATA_USE_STUDY, dataUse.version, basis, effectiveAt, shownAt],
     )
   ).rows[0]!;
   // A learner added later is enrolled as they are added (0197's trigger).
@@ -130,6 +134,7 @@ export async function acceptShownTerms(
   families: FamilyRepository,
   accountId: string,
   raw: unknown,
+  now = new Date(),
 ): Promise<{ granted: boolean }> {
   const shown = shownTermsRequest.parse(raw);
   if (!accountId.startsWith("amp|") || shown.version !== dataUse.version)
@@ -142,7 +147,7 @@ export async function acceptShownTerms(
       [accountId, effectiveAt, DATA_USE_STUDY],
     );
     if (!eligible.rowCount) return { granted: false };
-    await enrolAccount(client, accountId, "terms");
+    await enrolAccount(client, accountId, "terms", now);
     return { granted: true };
   });
 }
