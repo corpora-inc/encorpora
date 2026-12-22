@@ -131,6 +131,10 @@
   color: var(--field-placeholder);
   opacity: 1;
 }
+/* A password already used, drawn as it was typed (SignInScreen). */
+.input[data-typed]::placeholder {
+  color: inherit;
+}
 .input.input:hover:not(:disabled, :focus, [aria-invalid="true"]) {
   border-color: var(--field-border-hover);
 }
