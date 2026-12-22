@@ -103,7 +103,7 @@ try {
       await run(() => (globalThis as never as { hopcrownTest: { play(k: string, b: string): void } }).hopcrownTest.play("classic", "mossback"))
       await shot("15-play", 1100)
       // A board with a long hop waiting, a crown on each side and frogs on both logs.
-      await run(() => (globalThis as never as { hopcrownTest: { set(p: string, k: string, b: string): void } }).hopcrownTest.set("rr.r.r..R..rr.......r.mm.m.mM.m.", "classic", "tumble"))
+      await run(() => (globalThis as never as { hopcrownTest: { set(p: string, k: string, b: string): void } }).hopcrownTest.set("rr..r..rr...R.r......r.mm..mmMmm", "classic", "tumble"))
       await page.waitForTimeout(1000)
       await shot("16-mid", 10)
       const at = await run(() => {

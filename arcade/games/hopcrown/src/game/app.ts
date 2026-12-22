@@ -362,7 +362,9 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
     if (save.wins === 0 && save.games === 0) return { kind: KINDS[0] as Kind, bot: BOTS[0] as Bot }
     const open = openRivals(save)
     const last = save.last
-    const kind = kindOf(last?.kind ?? "classic") ?? (KINDS[1] as Kind)
+    // The pond played last; but once the first game is won, the Big Pond is shown once.
+    const big = !Object.keys(save.fl).some((k) => k.startsWith("classic:")) && save.wins > 0 && last?.kind === "little" && flowersOf(save, "little", last.bot) > 0
+    const kind = big ? (KINDS[1] as Kind) : (kindOf(last?.kind ?? "classic") ?? (KINDS[1] as Kind))
     const order = [kind, ...KINDS.filter((k) => k !== kind && kindOpen(save, k.id))]
     if (last && (flowersOf(save, last.kind, last.bot) & 1) === 0) return { kind, bot: botOf(last.bot) as Bot }
     for (const k of order) for (const id of open) if ((flowersOf(save, k.id, id) & 1) === 0) return { kind: k, bot: botOf(id) as Bot }
@@ -849,7 +851,8 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
       const c = [theme().bloom[0], theme().bloom[1], "#ffe24d", "#ffffff"]
       for (const [i, x] of [0.2, 0.8, 0.5].entries()) later(0.1 + i * 0.28, () => fx.burst(i === 2 ? "star" : "petal", b.x + b.w * x, b.y + b.h * 0.45, layout.cell * 1.3, 26, c))
     }
-    seam.offerBud()
+    // A lost bend has an offer of its own; the bud waits for the next card.
+    if (current.mode !== "up" || match?.over?.winner !== -1) seam.offerBud()
     later(SONG, () => showCard(true))
   }
 
@@ -1471,6 +1474,7 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
         h("div", { class: "card-face" }, portrait(c.bend.bot.id, 96, "happy")),
         h("div", { class: "card-words", text: passed === 1 ? "1 bend passed" : `${passed} bends passed` }),
         h("div", { class: "card-line", text: passed >= best && passed > 0 ? "Your furthest yet!" : `Furthest: bend ${best}` }),
+        card ? NEW(card.haul, null) : null,
         h("div", { class: "actions" }, h("button", { class: "secondary round", label: "Home", on: () => leave("home") }, svg("home", 24)), h("button", { class: "primary", on: () => startRun() }, h("span", { text: "Again" }), svg("again", 22))),
       ),
     )

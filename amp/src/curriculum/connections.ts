@@ -221,26 +221,17 @@ const authoredConnections: (Omit<SkillConnection, "skillId" | "direction"> & {
 // from | to | kind | explanation | evidence template (a problem family of either endpoint)
 const connectionTable = `
 compare-small-groups|compare-numerals|extension|Pairing objects shows which group has more. The same comparison is recorded by which numeral is greater.|greater-numeral
-compare-numerals|compare-two-digit|extension|Comparing one-digit numbers extends to two-digit numbers by comparing tens first, then ones.|compare-two-digit
 compare-two-digit|compare-three-digit|extension|Compare the largest place first, and move to the next place only when digits match. Three-digit numbers add a hundreds place to that rule.|compare-three-digit
 compare-three-digit|large-place-value|extension|The same left-to-right place comparison works for any number of digits.|compare-multidigit
 facts-within-5|addition-facts|extension|Instant recall of small facts is the base for related addition and subtraction facts up to 20.|related-subtraction
-three-addends|multiple-addends|extension|Adding three numbers in any grouping extends to adding several numbers in convenient groups.|add-several-two-digit
 multiple-addends|whole-add-subtract|extension|Adding several numbers by place value is the same regrouping used to add larger multidigit numbers.|add-multidigit
-ten-more-less|mental-tens-hundreds|extension|Changing the tens digit by one extends to changing the hundreds digit by one.|mental-ten-hundred
 mental-tens-hundreds|powers-of-ten|extension|Shifting a value by ten or one hundred in place value becomes multiplying and dividing by powers of ten.|multiply-power-of-ten
-counting-arithmetic|number-line-arithmetic|extension|Counting on and back is the same as hopping forward and back along a number line.|number-line-hops
 addition-facts|multiplication-meaning|application|Repeated addition of equal groups gives a multiplication total, so fluent sums make equal-group totals easier.|equal-tray-total
-clock-minutes|elapsed-time|application|Finding elapsed time to the minute starts by reading the start and end clocks to the minute, then counting the minutes between them.|clock-elapsed-minutes
 money-values|decimal-arithmetic|application|Dollars and cents are hundredths of a dollar. Adding money is adding decimals aligned by place.|decimal-addition
-money-values|decimal-money-operations|application|Counting coins and bills gives a total in dollars and cents, which is a decimal through hundredths.|money-model-decimal
-decimal-money-operations|decimal-arithmetic|extension|Adding and subtracting money through hundredths is the same place-value alignment used for other decimals.|decimal-sum-difference
 missing-factor|one-step-equations|extension|An unknown factor in a fact is a one-step equation. A letter can stand for the unknown number.|one-step-equation
 fraction-model|decimal-fractions|related|A tenths or hundredths grid is a fraction model whose whole is divided into ten or one hundred equal parts.|decimal-grid-read
-compare-fractions|fraction-comparison|extension|Comparing fractions with the same denominator or numerator extends to unlike fractions by renaming them as equivalent fractions.|compare-unlike-fractions
 fraction-comparison|compare-decimals|related|Decimals are fractions with denominators of ten or one hundred. Comparing tenths and hundredths is comparing fractions.|compare-decimals-hundredths
 fraction-comparison|unit-rates|related|Choosing the better buy compares two quotients, in the same way as comparing two fractions.|better-buy
-mixed-numbers|fraction-multiplication|application|Converting a mixed number to an improper fraction lets you multiply by multiplying numerators and denominators.|multiply-fractions
 partition-area|fraction-multiplication|extension|Cutting a region into equal parts and taking some of them models a fraction of a fraction, which is a product.|multiply-fractions
 fraction-addition|rational-expressions|extension|Finding a common denominator to add fractions is the same step used to add rational expressions.|rational-expression-operation
 ruler-measurement|fractions-number-line|related|A ruler marked in equal parts is a number line. Fractions of a unit are read at the marks between whole numbers.|fraction-line-position
@@ -249,12 +240,9 @@ whole-multiplication|polynomial-arithmetic|extension|The area model that splits 
 area-perimeter-models|expression-structure|extension|Writing the area of a rectangle as length times width extends to binomial sides, whose area is a product of sums.|binomial-area-product
 perimeter|variable-expressions|application|Adding side lengths gives a perimeter. With a letter for an unknown side, the same sum is an expression you can evaluate.|substitute-linear-expression
 multiplicative-comparison|ratios|extension|Saying one amount is a number of times another compares two quantities by multiplication, which is a ratio.|ratio-missing
-factors-multiples|integer-powers|extension|A prime that repeats in a factorization can be written as a power. The exponent counts how many times that prime is multiplied.|prime-factorization-exponents
 scaled-graphs|distribution-plots|extension|Reading a scaled graph means using the axis scale. Histograms also need their scale to read frequencies.|histogram-read
 elapsed-time|unit-rates|application|A rate such as miles per hour divides a quantity by elapsed time.|unit-rate
-mass-volume|unit-conversion|related|Measuring mass and volume uses metric units. Renaming one metric unit as another multiplies or divides by ten, one hundred or one thousand.|metric-length-rename
 unit-conversion|powers-of-ten|application|Metric prefixes are powers of ten, so converting units is multiplying or dividing by a power of ten.|multiply-power-of-ten
-measurement-conversions|units-and-precision|extension|Converting single metric units extends to compound units such as kilometers per hour, using conversion factors.|compound-unit-conversion
 multistep-whole-stories|two-step-equations|application|The steps in a multi-step story can be written as one equation with an unknown, then undone in reverse order.|two-step-word-problem
 whole-add-subtract|decimal-arithmetic|extension|Decimals are added and subtracted with the same place-value alignment and regrouping used for whole numbers.|decimal-addition
 integer-division|polynomial-division|extension|Polynomial long division follows the same divide, multiply, subtract and bring-down steps as whole-number long division.|polynomial-quotient
@@ -262,7 +250,6 @@ integer-division|irrational-numbers|application|Dividing the numerator by the de
 shape-hierarchy|parallelogram-proofs|application|If every rectangle is a parallelogram, it inherits the properties of parallelograms. Proofs use this to transfer facts between classes.|inherited-property
 coordinate-polygons|coordinate-measurement|extension|Side lengths found from coordinates extend to the perimeter and area of any polygon given by its vertices.|coordinate-polygon
 coordinate-measurement|geometric-design|application|Designing a figure on a coordinate plane needs its vertices to give the required lengths and areas.|coordinate-polygon
-statistics-mean|expected-value|extension|Expected value is a mean in which each outcome is weighted by its probability.|expected-value
 rational-unit-rates|slope|application|Slope is a unit rate: the change in vertical distance per one unit of horizontal change.|line-slope
 rational-stories|linear-models|application|Signed changes per step describe a rate of change, and a starting amount is the initial value of a linear model.|linear-initial-value-meaning
 complex-fractions|rational-expressions|extension|Dividing one fraction by another extends to dividing one rational expression by another.|rational-expression-simplify
@@ -270,9 +257,7 @@ absolute-value-equations|piecewise-functions|extension|The absolute value functi
 triangle-construction|congruence-criteria|application|Three given sides or angles that fix a triangle's shape are the conditions behind the congruence criteria.|triangle-congruence-criteria
 signed-data-summaries|statistical-summary-comparison|extension|Median and range of one data set extend to comparing groups, including how outliers move the center.|outlier-center-shift
 qualitative-graphs|piecewise-functions|extension|A graph with rising, flat and falling sections is a function with a different rule on each section.|piecewise-reading
-expression-structure|factor-quadratics|application|Seeing an expression as a product or sum of structured parts guides rewriting a quadratic as factors.|monic-quadratic-factorization
 formula-rearrangement|symbolic-linear-constraints|extension|Solving a formula for one variable extends to solving equations whose coefficients are letters.|literal-equation-solve
-formula-rearrangement|inverse-functions|application|Solving y = f(x) for x gives the formula for the inverse function.|inverse-expression
 linear-equation-modeling|systems-modeling|extension|One linear model extends to two models compared together, where the solution is when they agree.|system-model-value
 linear-equation-modeling|regression-interpretation|application|A fitted line is a linear model, with slope as a rate and intercept as a starting value.|regression-line-predict
 arithmetic-sequences|growth-comparison|related|An arithmetic sequence adds a constant each step and a geometric sequence multiplies. Comparing them shows linear against exponential growth.|linear-or-exponential
@@ -286,7 +271,6 @@ scientific-notation|logarithms|related|Scientific notation writes numbers as pow
 elimination-proof|matrix-systems|application|Adding multiples of one equation to another in elimination is the row operation used to solve systems with matrices.|elimination-equivalent
 symbolic-linear-constraints|matrix-systems|application|Whether a parameter gives one, none or infinitely many solutions is decided by the same conditions that decide matrix systems.|parameter-solution-count
 inequality-regions|systems-modeling|application|The overlap of half-plane regions is the set of feasible choices in a constrained model.|constraint-feasible
-average-rate-change|cross-representation-comparison|extension|Average rate of change gives a common measure for comparing functions given as tables, graphs and formulas.|compare-representations
 cross-representation-comparison|growth-comparison|extension|Comparing functions in different forms extends to asking which kind of growth eventually exceeds the other.|linear-or-exponential
 growth-comparison|model-validation|application|Choosing between linear and exponential models by how the data grow is part of checking whether a model fits.|linear-or-exponential
 slope-proofs|tangent-construction|application|A tangent is perpendicular to the radius at the point of tangency, and perpendicular lines have slopes whose product is -1.|perpendicular-slopes
@@ -300,7 +284,6 @@ permutations-combinations|theoretical-distributions|application|Counting arrange
 percentages|probability|related|A probability is a part-to-whole ratio, and a percentage is the same ratio per one hundred.|simple-probability
 sampling-margin-error|statistical-report-critique|application|Checking whether a reported margin of error fits the sample size is part of critiquing a statistical report.|sample-size-margin
 regression-interpretation|causal-claims|extension|A strong fitted relationship describes association. Whether it shows cause depends on how the data were collected.|causal-claim-choice
-arithmetic-sequences|sequence-sums|related|An arithmetic series adds terms that change by a fixed amount, so pairing first and last terms gives its sum. A geometric series adds terms that change by a fixed ratio and uses a different sum rule.|geometric-series-sum
 regression-interpretation|exponential-models|application|Equal ratios in a table, or a curved residual plot that a line cannot remove, show data that follow an exponential model. Building that model means finding its starting value and growth factor.|exponential-model-rule
 causal-claims|statistical-report-critique|application|Judging whether a report's causal claim is justified depends on its study design.|causal-claim-choice
 categorical-association|conditional-probability|extension|A conditional relative frequency in a table is a conditional probability.|conditional-probability-value
@@ -389,7 +372,6 @@ polar-coordinates|parametric-models|extension|A polar curve r = f(θ) is a param
 parametric-models|vector-modeling|application|A position (x(t), y(t)) is a vector that changes at a constant velocity vector (a, b), whose length is the speed.|parametric-linear-motion
 parabola-locus|conic-sections|extension|A parabola is the points equally far from a focus and a directrix. Ellipses and hyperbolas extend the idea: constant sum or difference of distances to two foci.|parabola-focus-directrix
 conic-sections|parametric-models|related|A circle or ellipse can be traced by x = h + a cos t, y = k + b sin t, which satisfies the conic's standard equation because cos² t + sin² t = 1.|conic-standard-form
-line-angle-proofs|triangle-proofs|extension|Equal alternate interior angles from a line parallel to one side are the key step in the proof that a triangle's angles total 180 degrees.|line-angle-proof-reasons
 line-angle-proofs|geometric-constructions|application|Points equidistant from two endpoints lie on the perpendicular bisector. That fact is why arcs of equal radius from both endpoints construct it.|line-angle-proof-reasons
 triangle-proofs|coordinate-proofs|application|The midsegment and median facts can be checked with coordinates: a midsegment has half the vector of the side it is parallel to.|triangle-theorem-consequences
 parallelogram-proofs|coordinate-proofs|application|Bisecting diagonals and congruent rectangle diagonals become coordinate tests: compare midpoints of diagonals and diagonal lengths.|parallelogram-property-consequences
@@ -398,7 +380,6 @@ transformation-constructions|circle-similarity|application|Mapping one circle on
 inscribed-polygons|triangle-circles|extension|The circle through the vertices of a regular inscribed polygon is its circumscribed circle, the circle whose center is where the perpendicular bisectors of the sides meet.|inscribed-polygon-reasoning
 triangle-circles|tangent-construction|related|The incircle of a triangle is tangent to all three sides, and each radius to a point of tangency is perpendicular to that side.|tangent-circle-computation
 tangent-construction|circle-equations|application|The tangent at a point of a circle is perpendicular to the radius to that point, so its slope is the negative reciprocal of the radius slope.|tangent-circle-computation
-circle-similarity|arc-sector-measure|extension|Because circles are similar, arc length and sector area are fixed fractions of circumference and area, scaling with the radius.|circle-dilation-scaling
 solid-volume-models|density-modeling|application|Mass is density times volume, so a solid's volume formula gives the mass of a rod or block of known density.|density-context
 density-modeling|geometric-design|related|Mass is density times volume, and the cost of painting a wall is a price per square meter times the painted area. Both multiply a rate per unit by a measured amount, which is how a design is priced.|geometric-design-constraint
 geometric-design|nonlinear-equation-modeling|extension|The area of a three-sided fenced garden, width times (fence minus two widths), is a quadratic constraint model with a greatest value.|geometric-design-constraint
