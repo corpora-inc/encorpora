@@ -4,7 +4,7 @@ import { test } from "node:test"
 import { Game, NAP, type Setup } from "./game.ts"
 import { HILLS, MOON_HILLS } from "./hills.ts"
 import { choose, features, SETS, shadowKinds, sizeOf } from "./pictures.ts"
-import { Rng } from "./rng.ts"
+import { Rng } from "../../../../parts/rng/index.ts"
 
 const setup = (over: Partial<Setup> = {}): Setup => ({ cells: 12, group: 2, set: "folk", near: 0, twists: {}, hello: 0, seed: 5, lanterns: null, versus: false, ...over })
 const mates = (g: Game, card: number) => g.mateOf.flatMap((m, c) => (m === g.mateOf[card] ? [c] : []))

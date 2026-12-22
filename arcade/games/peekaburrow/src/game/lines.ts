@@ -1,6 +1,8 @@
 // What Nod and the friends say. Short, warm, never about how well the child
 // did in a way that could sting, and never the same line twice in a while.
 
+import { Fresh } from "../../../../parts/rng/index.ts"
+
 export type Moment = "hello" | "match" | "streak" | "late" | "near" | "slip" | "swap" | "gust" | "dark" | "yawn" | "last" | "tired" | "idle" | "rose" | "errand"
 
 const NOD: Record<Moment, readonly string[]> = {
@@ -46,27 +48,18 @@ const OWN: Record<string, Partial<Record<FriendMoment, readonly string[]>>> = {
 
 /** Picks a line, never one of the last few said. */
 export class Lines {
-  private readonly said: string[] = []
-  private from(list: readonly string[]): string {
-    const fresh = list.filter((l) => !this.said.includes(l))
-    // All said lately: one of the longest unsaid.
-    const pool = fresh.length > 0 ? fresh : [...list].sort((a, b) => this.said.lastIndexOf(a) - this.said.lastIndexOf(b)).slice(0, Math.ceil(list.length / 3))
-    const line = pool[Math.floor(Math.random() * pool.length)] as string
-    this.said.push(line)
-    while (this.said.length > 26) this.said.shift()
-    return line
-  }
+  private readonly fresh = new Fresh()
   nod(moment: Moment): string {
-    return this.from(NOD[moment])
+    return this.fresh.from(NOD[moment])
   }
   loved(who: string): string {
-    return this.from(LOVED).replace("{who}", who.replace(/^The/, "the")).replace(/^t/, "T")
+    return this.fresh.from(LOVED).replace("{who}", who.replace(/^The/, "the")).replace(/^t/, "T")
   }
   placed(what: string): string {
-    return this.from(PLACED).replace("{what}", what)
+    return this.fresh.from(PLACED).replace("{what}", what)
   }
   friend(who: string, moment: FriendMoment): string {
-    return this.from([...(OWN[who]?.[moment] ?? []), ...COMMON[moment]])
+    return this.fresh.from([...(OWN[who]?.[moment] ?? []), ...COMMON[moment]])
   }
 }
 /** What is said when something is set out in a garden. */

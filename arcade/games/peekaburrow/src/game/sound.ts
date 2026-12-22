@@ -1,18 +1,17 @@
-// Every sound is synthesized: no audio files. A door is wood: a knock, a
+// Every sound is made here, on arcade/parts/audio. A door is wood: a knock, a
 // creak whose pitch wanders, a soft thud. Each of the folk has a small voice
 // of its own. A pair moving in plays the next notes of a tune that belongs to
 // the hill, so a finished hill has played its song; a run of matches climbs
-// an octave over it. The kit owns the AudioContext: suspended while paused,
-// while sound is off, and after time is up.
+// an octave over it.
 
+import type { Arcade } from "../../../../kit/src/index.ts"
+import { Desk, scale, type Struck, struck, type Tone, talker } from "../../../../parts/audio/index.ts"
 import { type Folk, FOLK } from "../core/pictures.ts"
 
-/** A hexatonic scale, a little folk-like. */
-const SCALE = [0, 2, 4, 7, 9, 11]
-const ROOT = 293.66 // D4
-const hz = (step: number) => ROOT * 2 ** (Math.floor(step / 6) + (SCALE[((step % 6) + 6) % 6] as number) / 12)
+/** A hexatonic scale on D, a little folk-like. */
+const hz = scale(293.66, [0, 2, 4, 7, 9, 11])
 
-/** Eight tunes, each two to nine phrases long as the hill needs; steps of the scale. */
+/** Tunes, each two to nine phrases long as the hill needs; steps of the scale. */
 const TUNES: readonly (readonly (readonly [number, number, number])[])[] = [
   [[0, 2, 3], [4, 3, 2], [0, 2, 4], [3, 2, 1], [2, 3, 5], [6, 5, 4], [3, 4, 2], [1, 2, 0]],
   [[3, 3, 4], [2, 0, 2], [3, 4, 6], [4, 3, 2], [6, 7, 6], [4, 3, 4], [2, 1, 2], [0, 2, 0]],
@@ -44,105 +43,48 @@ const VOICES: Record<Folk, readonly [number, number, number, number, OscillatorT
   ladybird: [1000, 1.08, 0.1, 2, "triangle"],
   lamb: [430, 0.92, 0.22, 1, "sawtooth"],
 }
+const buzzes = (wave: OscillatorType) => wave === "sawtooth" || wave === "square"
 
 export class Sound {
-  private ctx: AudioContext | null = null
-  private dry: GainNode | null = null
-  private wet: GainNode | null = null
-  private noise: AudioBuffer | null = null
-  private readonly context: () => AudioContext | null
-  private readonly enabled: () => boolean
+  private readonly desk: Desk
+  /** A plucked string over a soft wooden body. */
+  private readonly string: Struck
+  private readonly voices: readonly ReturnType<typeof talker>[]
   private tune = 0
 
-  constructor(context: () => AudioContext | null, enabled: () => boolean) {
-    this.context = context
-    this.enabled = enabled
+  constructor(arcade: Arcade) {
+    this.desk = Desk.of(arcade, {
+      level: 0.62,
+      squeeze: { threshold: -15, ratio: 4 },
+      // A small room.
+      room: { kind: "taps", taps: [{ time: 0.043, level: 0.5, dull: 2600 }, { time: 0.097, level: 0.34, dull: 1900 }, { time: 0.171, level: 0.22, dull: 1300 }] },
+      wet: 0.3,
+      buses: {},
+    })
+    this.string = struck(this.desk, {
+      attack: 0.006,
+      room: true,
+      partials: [
+        { ratio: 1, level: 1, wave: "triangle", length: 1 },
+        { ratio: 2.003, level: 0.35, wave: "sine", length: 0.45 },
+        { ratio: 5.1, level: 0.25, wave: "sine", length: { seconds: 0.04 } },
+      ],
+    })
+    this.voices = FOLK.map((who) => {
+      const [pitch, bend, length, syllables, wave] = VOICES[who]
+      return talker(this.desk, { pitch, wave, bend, length, syllables, pace: 1.35, lilt: 0.09, wander: 0.06, ...(buzzes(wave) ? { soften: 3.2 } : {}) })
+    })
   }
 
-  private ready(): AudioContext | null {
-    if (!this.enabled()) return null
-    if (this.ctx) return this.ctx
-    const ctx = this.context()
-    if (!ctx) return null
-    this.ctx = ctx
-    const squeeze = ctx.createDynamicsCompressor()
-    squeeze.threshold.value = -15
-    squeeze.ratio.value = 4
-    const master = ctx.createGain()
-    master.gain.value = 0.62
-    master.connect(squeeze).connect(ctx.destination)
-    this.dry = ctx.createGain()
-    this.dry.connect(master)
-    // A small room: three short taps, darker each time.
-    this.wet = ctx.createGain()
-    this.wet.gain.value = 0.3
-    for (const [time, level, dull] of [[0.043, 0.5, 2600], [0.097, 0.34, 1900], [0.171, 0.22, 1300]] as const) {
-      const tap = ctx.createDelay(0.5)
-      tap.delayTime.value = time
-      const soft = ctx.createBiquadFilter()
-      soft.type = "lowpass"
-      soft.frequency.value = dull
-      const out = ctx.createGain()
-      out.gain.value = level
-      this.wet.connect(tap).connect(soft).connect(out).connect(master)
-    }
-    const buffer = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate)
-    const data = buffer.getChannelData(0)
-    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1
-    this.noise = buffer
-    return ctx
+  private tone(freq: number, at: number, length: number, level: number, wave: OscillatorType = "sine", bend = 1, attack = 0.006, room = true): void {
+    const note: Tone = { freq, at, length, level, wave, bend, bendOver: 0.8, attack }
+    this.desk.tone(buzzes(wave) ? { ...note, soften: 3.2 } : note, { room })
   }
-
-  private tone(freq: number, when: number, length: number, level: number, type: OscillatorType = "sine", bend = 1, attack = 0.006, room = true): void {
-    const ctx = this.ready()
-    if (!ctx || !this.dry || !this.wet) return
-    const t = ctx.currentTime + when
-    const osc = ctx.createOscillator()
-    osc.type = type
-    osc.frequency.setValueAtTime(freq, t)
-    if (bend !== 1) osc.frequency.exponentialRampToValueAtTime(freq * bend, t + length * 0.8)
-    const env = ctx.createGain()
-    env.gain.setValueAtTime(0.0001, t)
-    env.gain.exponentialRampToValueAtTime(level, t + attack)
-    env.gain.exponentialRampToValueAtTime(0.0001, t + length)
-    let last: AudioNode = osc
-    if (type === "sawtooth" || type === "square") {
-      const soft = ctx.createBiquadFilter()
-      soft.type = "lowpass"
-      soft.frequency.value = freq * 3.2
-      last = osc.connect(soft)
-    }
-    last.connect(env)
-    env.connect(this.dry)
-    if (room) env.connect(this.wet)
-    osc.start(t)
-    osc.stop(t + length + 0.05)
+  private pluck(freq: number, at: number, level = 0.17, length = 0.7): void {
+    this.string(freq, { level, length, at })
   }
-  /** A plucked string over a soft wooden body. */
-  private pluck(freq: number, when: number, level = 0.17, length = 0.7): void {
-    this.tone(freq, when, length, level, "triangle")
-    this.tone(freq * 2.003, when, length * 0.45, level * 0.35)
-    this.tone(freq * 5.1, when, 0.04, level * 0.25)
-  }
-  private hiss(from: number, to: number, length: number, level: number, q = 1, when = 0): void {
-    const ctx = this.ready()
-    if (!ctx || !this.dry || !this.noise) return
-    const t = ctx.currentTime + when
-    const src = ctx.createBufferSource()
-    src.buffer = this.noise
-    src.loop = true
-    const band = ctx.createBiquadFilter()
-    band.type = "bandpass"
-    band.Q.value = q
-    band.frequency.setValueAtTime(from, t)
-    band.frequency.exponentialRampToValueAtTime(to, t + length)
-    const env = ctx.createGain()
-    env.gain.setValueAtTime(0.0001, t)
-    env.gain.exponentialRampToValueAtTime(level, t + Math.min(0.06, length / 3))
-    env.gain.exponentialRampToValueAtTime(0.0001, t + length)
-    src.connect(band).connect(env).connect(this.dry)
-    src.start(t, Math.random() * 0.5)
-    src.stop(t + length + 0.05)
+  private hiss(from: number, to: number, length: number, level: number, q = 1, at = 0): void {
+    this.desk.hiss({ from, to, length, level, q, at, filter: "bandpass", attack: 0.06 })
   }
 
   /** The hill's tune, by its seed. */
@@ -165,11 +107,7 @@ export class Sound {
 
   /** One of the folk says hello. */
   voice(family: number, level = 0.06, when = 0.1): void {
-    const v = VOICES[FOLK[family] as Folk]
-    if (!v) return
-    const [freq, bend, length, times, type] = v
-    const f = freq * (0.94 + Math.random() * 0.12)
-    for (let i = 0; i < times; i++) this.tone(f * (1 + (i % 2) * 0.09), when + i * length * 1.35, length, level * (type === "sawtooth" || type === "square" ? 0.7 : 1), type, bend, length * 0.2)
+    this.voices[family]?.(buzzes(VOICES[FOLK[family] as Folk][4]) ? level * 0.7 : level, when)
   }
 
   /** A family moves in: the next phrase of the tune, higher in a run. */

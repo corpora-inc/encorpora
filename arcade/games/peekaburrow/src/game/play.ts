@@ -6,15 +6,17 @@
 // Nothing here uses a timer: everything runs on `update(dt)`, which the kit's
 // loop calls, so a host pause stops all of it.
 
+import { ease } from "../../../../parts/fx/index.ts"
+import type { Insets } from "../../../../parts/shell/rooms.ts"
 import { drawFolk, drawPaws, type Mood } from "../art/folk.ts"
 import type { G } from "../art/pen.ts"
 import { drawPic, stands } from "../art/pictures.ts"
 import type { Game, Stir, Turned } from "../core/game.ts"
 import type { Look } from "../core/hills.ts"
-import { type Folk, FOLK, type Pic, picKey, shuffle } from "../core/pictures.ts"
-import { Rng } from "../core/rng.ts"
+import { type Folk, FOLK, type Pic, picKey } from "../core/pictures.ts"
+import { Rng } from "../../../../parts/rng/index.ts"
 import { Fx, type Welcome } from "./fx.ts"
-import { cellCenter, type Insets, type Layout, layoutFor, titleLayout } from "./layout.ts"
+import { cellCenter, type Layout, layoutFor, titleLayout } from "./layout.ts"
 import { arch, drawBed, drawBunting, drawDoor, drawRoom, type Palette, paintHill, paletteOf, type Scheme } from "./scene.ts"
 import type { Sound } from "./sound.ts"
 
@@ -68,8 +70,7 @@ const HOP_S = 0.46
 const WALK_S = 1.05
 const DIM_AFTER = 1.5
 
-const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2)
-const back = (t: number) => 1 + 2.2 * (t - 1) ** 3 + 1.2 * (t - 1) ** 2
+const back = (t: number) => ease.over(t, 1.2)
 
 export class PlayView {
   readonly fx = new Fx()
@@ -144,7 +145,7 @@ export class PlayView {
     this.back = null
     this.fit()
     // The four paints in equal shares, dealt apart from the pictures.
-    const paints = shuffle(game.at.map((_, i) => i), new Rng(game.setup.seed ^ 0x2545f491))
+    const paints = new Rng(game.setup.seed ^ 0x2545f491).shuffle(game.at.map((_, i) => i))
     this.doors = game.at.map((cell, card) => {
       const p = cellCenter(this.layout, cell)
       const d: Door = { x: p.x, y: p.y, o: 0, want: 0, glimpse: 0, mood: "open", dark: 0, up: this.calm ? 1 : -0.035 * cell * Math.min(1, 14 / game.at.length), state: "door", hop: 0, hopTo: card, walk: 0, fromX: p.x, fromY: p.y, toX: p.x, toY: p.y, bounce: 0, shake: 0, tone: (paints[card] as number) % 4, blink: Math.random() * 4 }
@@ -459,7 +460,7 @@ export class PlayView {
       if (d.blink < -0.13) d.blink = 1.6 + Math.random() * 3.4
       if (d.walk > 0) {
         d.walk = Math.max(0, d.walk - dt / (this.calm ? 0.6 : WALK_S))
-        const t = ease(1 - d.walk)
+        const t = ease.inOut(1 - d.walk)
         d.x = d.fromX + (d.toX - d.fromX) * t
         d.y = d.fromY + (d.toY - d.fromY) * t
         if (d.walk === 0) this.fx.dust(d.x, d.y + dh / 2, dw)
@@ -660,7 +661,7 @@ export class PlayView {
     if (this.ghost) {
       g.save()
       g.setTransform(1, 0, 0, 1, 0, 0)
-      g.globalAlpha = 1 - ease(this.ghost.t)
+      g.globalAlpha = 1 - ease.inOut(this.ghost.t)
       g.drawImage(this.ghost.canvas, 0, 0, this.canvas.width, this.canvas.height)
       g.restore()
     }
@@ -764,7 +765,7 @@ export class PlayView {
       g.drawImage(s, -w / 2, -h / 2, w, h)
       return
     }
-    const a = ease(d.o) * 1.72
+    const a = ease.inOut(d.o) * 1.72
     const cos = Math.cos(a)
     const sin = Math.sin(a)
     const n = 9

@@ -4,7 +4,7 @@
 // whether it knows when to keep a new door to itself.
 
 import type { Game } from "./game.ts"
-import { Rng } from "./rng.ts"
+import { Rng } from "../../../../parts/rng/index.ts"
 
 export type Traits = {
   /** The chance that a door opened is noticed at all. */

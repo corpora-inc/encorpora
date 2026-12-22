@@ -4,7 +4,7 @@
 // doors, doing something.
 
 import { ATTIC, FOLK, type Folk, PANTRY } from "./pictures.ts"
-import { hashSeed, Rng } from "./rng.ts"
+import { hashSeed, Rng } from "../../../../parts/rng/index.ts"
 
 /** In the order they come. */
 export const THINGS = ["bench", "birdbath", "swing", "signpost", "beehive", "letterbox", "stools", "pond", "leafpile", "campfire", "easel", "washing", "scarecrow", "picnic", "slide", "barrel", "boat", "windmill", "wheelbarrow", "well", "rosearch", "hammock", "tent", "telescope", "seesaw", "sundial", "trampoline", "bridge", "bandstand", "target", "oven", "snowman", "piano", "hatstand", "flowercart", "lighthouse", "sandcastle", "nod", "greenhouse", "balloon", "igloo", "bigteapot", "carousel", "fountain", "moongate", "rocket", "clocktower", "bigwheel"] as const

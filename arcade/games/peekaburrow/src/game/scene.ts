@@ -3,7 +3,7 @@
 // Everything still is painted once into a canvas; doors are kept as sprites.
 
 import type { Look } from "../core/hills.ts"
-import { Rng } from "../core/rng.ts"
+import { Rng } from "../../../../parts/rng/index.ts"
 import { blob, box, type G, heart, leaf, light, dark, mix, oval, poly, seg, shape, shine, star, stroke, within } from "../art/pen.ts"
 import { cellCenter, type Layout } from "./layout.ts"
 

@@ -7,8 +7,8 @@
 // is never a slip, so luck does not decide the daisies. A glimpse (the good
 // morning at the start, Nod's yawn, a gust) does not count as having looked.
 
-import { choose, type Near, type Pic, type SetId, shuffle } from "./pictures.ts"
-import { Rng } from "./rng.ts"
+import { choose, type Near, type Pic, type SetId } from "./pictures.ts"
+import { Rng } from "../../../../parts/rng/index.ts"
 
 export type Twists = {
   /** After every so many turns, doors trade places: two of them, or three in a ring. */
@@ -118,7 +118,7 @@ export class Game {
     const pics = choose(setup.set, kinds, setup.near, this.rng, setup.twists.shadow === true)
     this.pics = Array.from({ length: setup.cells }, (_, c) => pics[Math.floor(c / setup.group)] as Pic)
     this.mateOf = Array.from({ length: setup.cells }, (_, c) => Math.floor(c / setup.group))
-    this.cardAt = shuffle(Array.from({ length: setup.cells }, (_, c) => c), this.rng)
+    this.cardAt = this.rng.shuffle(Array.from({ length: setup.cells }, (_, c) => c))
     this.at = new Array<number>(setup.cells).fill(0)
     this.cardAt.forEach((card, cell) => {
       this.at[card] = cell
@@ -202,7 +202,7 @@ export class Game {
     const free = () => this.closed().filter((c) => !just.includes(c))
     if (swap && this.turns % swap.every === 0) {
       // Doors already looked behind, if there are any: a swap no one could notice is no fun.
-      const list = shuffle(free(), this.rng).sort((a, b) => Number(this.seen[b]) - Number(this.seen[a]))
+      const list = this.rng.shuffle(free()).sort((a, b) => Number(this.seen[b]) - Number(this.seen[a]))
       if (list.length > swap.size) {
         const ring = list.slice(0, swap.size)
         const cells = ring.map((c) => this.at[c] as number)
@@ -224,7 +224,7 @@ export class Game {
       if (stay) this.held = cards
       out.push(stay ? { kind: "gust", cards, stay } : { kind: "gust", cards })
     } else if (gust && this.turns % gust === 0) {
-      const list = shuffle(free(), this.rng)
+      const list = this.rng.shuffle(free())
       if (list.length > 3) out.push({ kind: "gust", cards: list.slice(0, 2) })
     }
     return out
@@ -237,7 +237,7 @@ export class Game {
   /** Nod yawns and four doors blow open: always a whole pair among them, the open door's mate first. */
   wake(): number[] {
     if (!this.canWake) return []
-    const closed = shuffle(this.closed(), this.rng)
+    const closed = this.rng.shuffle(this.closed())
     const first = this.open[0]
     const kind = first !== undefined ? (this.mateOf[first] as number) : (this.mateOf[closed[0] as number] as number)
     const show = closed.filter((c) => this.mateOf[c] === kind)
@@ -246,7 +246,7 @@ export class Game {
       if (!show.includes(c)) show.push(c)
     }
     this.naps = NAP
-    return shuffle(show, this.rng)
+    return this.rng.shuffle(show)
   }
 
   /** Lanterns out, and then lit again: the walk goes on. */

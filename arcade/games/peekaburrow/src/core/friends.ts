@@ -4,7 +4,7 @@
 import type { Setup } from "./game.ts"
 import type { Traits } from "./mind.ts"
 import { FOLK, type Folk, type SetId } from "./pictures.ts"
-import { Rng } from "./rng.ts"
+import { Rng } from "../../../../parts/rng/index.ts"
 
 export type Friend = {
   readonly id: string

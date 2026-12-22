@@ -126,6 +126,9 @@ Run `CAREER=1 npm test` to print each visit.
 
 ## The code
 
+Built on the [arcade parts](../../parts/README.md): chance, the save, the looks,
+the host's rules, the loop, sound, effects, screens and their layout.
+
 - `src/core/`: the rules, pure and deterministic, with no DOM. `game.ts` (doors,
   turns, slips, stirs), `pictures.ts` (the sets, and how near a deal is),
   `hills.ts`, `friends.ts`, `mind.ts` (a memory and how it plays), `players.ts`
@@ -151,11 +154,11 @@ opens the menu.
     npm test          rules, hills and friends with simulated children, a hundred visits, save, seam, layout, lines
     npm run accept    the arcade check's 12 rules, then tools/layout.ts and tools/play.ts
 
-`tools/layout.ts` walks every screen at eight frame sizes, each with that
+`tools/layout.ts` walks every screen at ten frame sizes, each with that
 device's safe-area insets, and checks that each control and each door fits
 outside the insets, is at least 44 px and overlaps nothing, and that no text
 is cut or covered. `tools/play.ts` goes in and out of the menus
-and cards and leaves games half done. In the game's frame, `peekaburrowTest.pilot = "perfect"` or
-`"young"` plays for a script, and `peekaburrowInsets` sets the insets.
+and cards and leaves games half done. In the game's frame, `arcadeTest.pilot = "perfect"` or
+`"young"` plays for a script, and `arcadeInsets` sets the insets.
 
 Commands: [`../README.md`](../README.md#commands).

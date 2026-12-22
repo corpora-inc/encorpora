@@ -5,7 +5,7 @@
 
 import type { Setup, Twists } from "./game.ts"
 import { FOLK, type Near, type SetId, shadowKinds } from "./pictures.ts"
-import { hashSeed, Rng } from "./rng.ts"
+import { hashSeed, Rng } from "../../../../parts/rng/index.ts"
 
 export type Look = "meadow" | "bramble" | "ridge" | "hollow" | "terrace" | "moor" | "fell" | "crest"
 export type World = { readonly name: string; readonly look: Look }
