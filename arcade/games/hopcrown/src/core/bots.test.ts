@@ -7,7 +7,7 @@ import { test } from "node:test"
 
 import { BOTS, type Bot, Thought } from "./bots.ts"
 import { kindOf } from "./kinds.ts"
-import { HOPS, LINES, type Moment, Talk } from "./lines.ts"
+import { AWAY, DREW, HOPS, LINES, LOST, type Moment, SOLVED, Talk, WON } from "./lines.ts"
 import { botPlayer, childPlayer, series } from "./players.ts"
 import { type Rules, startBoard } from "./rules.ts"
 import { Rng } from "./rng.ts"
@@ -50,7 +50,8 @@ test("every rival has its own words for every moment, short enough for its bubbl
   let n = 0
   for (const b of BOTS) {
     for (const [moment, list] of Object.entries(LINES[b.id]) as [Moment, readonly string[]][]) {
-      assert.ok(list.length >= 3, `${b.name} ${moment}`)
+      // What is heard many times a game has a dozen ways; what comes once a game, six.
+      assert.ok(list.length >= (["hello", "nice", "wow", "mine"].includes(moment) ? 12 : 6), `${b.name} ${moment}: ${list.length}`)
       for (const line of list) {
         assert.ok(line.length <= 34, `"${line}" is ${line.length} long`)
         all.add(line)
@@ -59,6 +60,12 @@ test("every rival has its own words for every moment, short enough for its bubbl
     }
   }
   assert.equal(all.size, n, "no two rivals say the same thing")
+})
+
+test("the words over the water and on the cards come in a dozen ways or near it", () => {
+  assert.ok(HOPS[2].length >= 12 && HOPS[3].length >= 12 && HOPS[4].length >= 8 && HOPS[5].length >= 6)
+  for (const list of [WON, LOST, SOLVED, AWAY]) assert.ok(list.length >= 12 && new Set(list).size === list.length)
+  assert.ok(DREW.length >= 8)
 })
 
 test("a line does not come back until the rest have been heard", () => {

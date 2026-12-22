@@ -1,4 +1,4 @@
-// The seven ponds, each by day and by night (the host's light and dark). Pads
+// The nine ponds, each by day and by night (the host's light and dark). Pads
 // stay darker than the child's frogs and lighter than the rival's in all of
 // them, so the two sides never need colour to be told apart.
 
@@ -23,6 +23,8 @@ const DAY: Record<string, Theme> = {
   maple: { water: ["#f3d9a4", "#c9a068", "#86683f"], shine: "#fff3d4", pad: ["#7c9f4f", "#577a38", "#3d5a2c", "#a7c273"], bank: ["#dd9a4e", "#a7632f"], grass: ["#b5632b", "#dd9139"], bloom: ["#fff0d0", "#f07a3a"], air: "leaves", rock: ["#cdb79a", "#8f7659"] },
   spring: { water: ["#b7f3ea", "#5cc9d6", "#2f86b8"], shine: "#ffffff", pad: ["#46b08d", "#24846f", "#13615a", "#7bd4b3"], bank: ["#cfd8c0", "#93a58c"], grass: ["#4fa36c", "#83c98a"], bloom: ["#ffffff", "#7fd0ff"], air: "bubbles", rock: ["#dfe8e8", "#94a9b0"] },
   snow: { water: ["#dff1fb", "#9cc8e2", "#6596bf"], shine: "#ffffff", pad: ["#6aa8a0", "#417f7f", "#2a5e65", "#a4d2cb"], bank: ["#ffffff", "#c9ddeb"], grass: ["#7fa7b8", "#b7d3df"], bloom: ["#ffffff", "#9db8ff"], air: "snow", rock: ["#eef4f8", "#a5b9c8"] },
+  dusk: { water: ["#ffc98a", "#ee8a6d", "#8a4f86"], shine: "#fff0cf", pad: ["#6f9f63", "#477a55", "#2d5548", "#a3c283"], bank: ["#c79a86", "#85607a"], grass: ["#6b5a78", "#a07f86"], bloom: ["#fff4d8", "#ffb03a"], air: "motes", rock: ["#d3b3ac", "#8b6b80"] },
+  bamboo: { water: ["#d9efc0", "#93c9a0", "#4d8f83"], shine: "#fbfff0", pad: ["#4f9f78", "#2c7560", "#1b534b", "#88c49c"], bank: ["#c9cf8a", "#8c9c56"], grass: ["#5f9a3c", "#a3c957"], bloom: ["#fffbe8", "#f2dc6a"], air: "leaves", rock: ["#c3cdbf", "#7f9084"] },
   aurora: { water: ["#b9c9f5", "#7f8fdc", "#4e55a6"], shine: "#f0eaff", pad: ["#4fa79b", "#2b7a7c", "#1b5a66", "#86d1c4"], bank: ["#9fb0d8", "#6473ab"], grass: ["#4f6aa3", "#8094cf"], bloom: ["#f7efff", "#b18cff"], air: "aurora", rock: ["#cdd5ee", "#808cbb"] },
 }
 
@@ -33,6 +35,8 @@ const NIGHT: Record<string, Theme> = {
   maple: { water: ["#5a3f28", "#3b281b", "#22150f"], shine: "#ffcf8a", pad: ["#5f7e3c", "#435d2c", "#2b3e20", "#87a558"], bank: ["#7d4a24", "#4e2b17"], grass: ["#7f431f", "#ab6527"], bloom: ["#ffe6c0", "#e56f34"], air: "leaves", rock: ["#8f7a62", "#574535"] },
   spring: { water: ["#14566e", "#0c3a57", "#07203a"], shine: "#a8f4ff", pad: ["#2f8d74", "#1c6659", "#0f4542", "#5bbf9d"], bank: ["#4a5f5c", "#2b3b3d"], grass: ["#2f6b4c", "#4f9365"], bloom: ["#eafaff", "#5fbcf5"], air: "bubbles", rock: ["#8198a0", "#4a5f69"] },
   snow: { water: ["#33527c", "#213a5f", "#122440"], shine: "#dcefff", pad: ["#4a8488", "#306168", "#1d434d", "#78b0ae"], bank: ["#8ea9c8", "#5b7699"], grass: ["#4c6b86", "#7290a8"], bloom: ["#ffffff", "#8fa8ff"], air: "snow", rock: ["#93a7bd", "#5a6e88"] },
+  dusk: { water: ["#5e3558", "#3d2450", "#1e1638"], shine: "#ffc78f", pad: ["#4a7a5e", "#31594c", "#1f3d3a", "#74a27c"], bank: ["#553a55", "#33253f"], grass: ["#4a3f5e", "#735a72"], bloom: ["#ffe9c4", "#ff9d3a"], air: "fireflies", rock: ["#8a6f80", "#4f4058"] },
+  bamboo: { water: ["#24584c", "#173f3c", "#0c2629"], shine: "#d8ffc4", pad: ["#3d8463", "#275f4e", "#173f3a", "#68a883"], bank: ["#4c5a2f", "#2d391f"], grass: ["#3f6b2c", "#71923f"], bloom: ["#f7f3cf", "#d9c04c"], air: "leaves", rock: ["#74857a", "#424f4a"] },
   aurora: { water: ["#1e2d63", "#141d48", "#0a0e2a"], shine: "#a7ffd9", pad: ["#2f7f7c", "#1f5b61", "#143f4a", "#5bb0a6"], bank: ["#33406f", "#1f2849"], grass: ["#2d4a72", "#456a94"], bloom: ["#efe4ff", "#a47bff"], air: "aurora", rock: ["#6f7aa8", "#3f4874"] },
 }
 

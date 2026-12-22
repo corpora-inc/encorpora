@@ -28,6 +28,8 @@ const PONDS: Record<string, { root: number; scale: readonly number[]; gap: numbe
   maple: { root: 58, scale: [0, 2, 3, 7, 9], gap: 0.7 },
   spring: { root: 64, scale: [0, 2, 4, 7, 11], gap: 0.55 },
   snow: { root: 65, scale: [0, 2, 4, 6, 9], gap: 0.85 },
+  dusk: { root: 59, scale: [0, 2, 3, 7, 10], gap: 0.76 },
+  bamboo: { root: 63, scale: [0, 2, 5, 7, 10], gap: 0.66 },
   aurora: { root: 61, scale: [0, 2, 3, 7, 8], gap: 0.8 },
 }
 

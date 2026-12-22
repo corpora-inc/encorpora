@@ -28,7 +28,7 @@ export const FEATS: readonly Feat[] = [
   { id: "quick", name: "Quick Splash", how: "Win in twelve moves or fewer" },
   { id: "long", name: "Long Evening", how: "Win a game of fifty moves" },
   { id: "hands", name: "Wet Handshake", how: "Shake hands on a draw" },
-  { id: "all-ponds", name: "Pond Hopper", how: "Win on every pond" },
+  { id: "all-ponds", name: "Pond Hopper", how: "Win on six ponds" },
   { id: "own-eyes", name: "Own Two Eyes", how: "Win ten games with no hint" },
   { id: "bends-5", name: "Upriver", how: "Pass five bends" },
   { id: "bends-12", name: "Near the Spring", how: "Pass twelve bends" },

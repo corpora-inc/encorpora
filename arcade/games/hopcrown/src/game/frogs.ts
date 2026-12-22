@@ -1,4 +1,4 @@
-// Frogs, drawn in code. The child's are bright, with one of twelve skins; the
+// Frogs, drawn in code. The child's are bright, with one of eighteen skins; the
 // rival's are toads, deep in colour, bumpy and heavy-browed: two silhouettes
 // and two brightnesses, so nobody needs colour to tell them apart.
 //
@@ -19,21 +19,29 @@ export type Skin = {
   readonly mark: Mark
   readonly ink: string
   readonly toad?: boolean
+  /** What its body has that no other has: each kind of frog is its own shape, not only its own colour. */
+  readonly shape?: "slit" | "tufts" | "clear" | "round" | "horns" | "webs" | "snout" | "tail" | "nose"
 }
 
 export const FROG_SKINS: Record<string, Skin> = {
   leaf: { body: "#b9ea4e", shade: "#7dbb2c", belly: "#f6ffd9", toes: "#ffb347", iris: "#ffd84a", mark: "sides", ink: "#fff7b8" },
   lemon: { body: "#ffe04a", shade: "#e2ab1c", belly: "#fff8cf", toes: "#ffcb2e", iris: "#3a2a1c", mark: "none", ink: "#ffffff" },
   berry: { body: "#ff6a5e", shade: "#cf3540", belly: "#ffd3c4", toes: "#5d8cff", iris: "#2a1c2a", mark: "speckle", ink: "#8f1f35" },
-  tomato: { body: "#ff8a4a", shade: "#db5426", belly: "#ffe9b8", toes: "#ff9d5c", iris: "#ffe27a", mark: "stripe", ink: "#d2461f" },
+  tomato: { body: "#ff8a4a", shade: "#db5426", belly: "#ffe9b8", toes: "#ff9d5c", iris: "#ffe27a", mark: "stripe", ink: "#d2461f", shape: "round" },
   milk: { body: "#eef3f4", shade: "#a9bcc6", belly: "#ffffff", toes: "#8fe0d8", iris: "#ffd86b", mark: "bands", ink: "#8b6b58" },
   sky: { body: "#69c6ff", shade: "#2f86df", belly: "#d6f2ff", toes: "#4aa6f5", iris: "#1d2540", mark: "spots", ink: "#173a7c" },
   wood: { body: "#e9b98a", shade: "#b9804f", belly: "#fff3df", toes: "#dda270", iris: "#ffcf66", mark: "mask", ink: "#6a3f28" },
-  redeye: { body: "#86e65a", shade: "#3fae3f", belly: "#ffffff", toes: "#ff8b2e", iris: "#ff3b30", mark: "sides", ink: "#4a7dff" },
+  redeye: { body: "#86e65a", shade: "#3fae3f", belly: "#ffffff", toes: "#ff8b2e", iris: "#ff3b30", mark: "sides", ink: "#4a7dff", shape: "slit" },
   moor: { body: "#a9c0ff", shade: "#6c86e6", belly: "#eef1ff", toes: "#93abff", iris: "#ffe08a", mark: "stripe", ink: "#dfe7ff" },
-  moss: { body: "#c3cf7a", shade: "#83944a", belly: "#eef1cf", toes: "#a9b765", iris: "#f2e6a0", mark: "moss", ink: "#5f7a34" },
-  glass: { body: "#c9f5c4", shade: "#86cf9c", belly: "#f3fff2", toes: "#dcfbd2", iris: "#ffe27a", mark: "glass", ink: "#ff6f86" },
+  moss: { body: "#c3cf7a", shade: "#83944a", belly: "#eef1cf", toes: "#a9b765", iris: "#f2e6a0", mark: "moss", ink: "#5f7a34", shape: "tufts" },
+  glass: { body: "#c9f5c4", shade: "#86cf9c", belly: "#f3fff2", toes: "#dcfbd2", iris: "#ffe27a", mark: "glass", ink: "#ff6f86", shape: "clear" },
   moon: { body: "#dcd3ff", shade: "#9a8be0", belly: "#ffffff", toes: "#fff0b8", iris: "#ffe9a0", mark: "stars", ink: "#fff6c9" },
+  horned: { body: "#c8e08a", shade: "#7f9a3f", belly: "#fff6da", toes: "#d9a866", iris: "#ffcf5a", mark: "bands", ink: "#8a4f2c", shape: "horns" },
+  flyer: { body: "#7fe3a8", shade: "#2fa578", belly: "#fff3b8", toes: "#ffd23f", iris: "#fff0a0", mark: "sides", ink: "#ffef9a", shape: "webs" },
+  rainy: { body: "#f6dfb8", shade: "#c99f6a", belly: "#fffaf0", toes: "#ecc99a", iris: "#3a2a1c", mark: "mask", ink: "#b98a58", shape: "round" },
+  paradox: { body: "#9fdc6e", shade: "#4f9a5a", belly: "#fdf3c4", toes: "#86c46a", iris: "#ffd86b", mark: "stripe", ink: "#d8b34a", shape: "tail" },
+  purple: { body: "#c99ae0", shade: "#8a5bb0", belly: "#f3e2fa", toes: "#b283cf", iris: "#2a1c2a", mark: "none", ink: "#ffffff", shape: "snout" },
+  pinocchio: { body: "#e8c86a", shade: "#a98534", belly: "#fff7d8", toes: "#d3a94a", iris: "#ff9f6b", mark: "speckle", ink: "#7c5a1e", shape: "nose" },
 }
 
 /** The rivals' toads: deep, each rival its own hue. */
@@ -86,9 +94,102 @@ function toes(g: G, x: number, y: number, s: number, out: number): void {
   }
 }
 
+/** What stands out past the body: behind it, before it is painted. */
+function paintBehind(g: G, skin: Skin, rim: string): void {
+  g.strokeStyle = rim
+  g.lineWidth = 0.055
+  g.lineJoin = "round"
+  switch (skin.shape) {
+    case "tufts":
+      // A ragged edge of moss all round.
+      for (let i = 0; i < 26; i++) {
+        const a = Math.PI * (0.94 + (i / 25) * 1.12)
+        const x = Math.cos(a) * 0.86
+        const y = Math.sin(a) * 0.74 + 0.02
+        g.fillStyle = i % 2 ? skin.shade : skin.ink
+        g.beginPath()
+        g.arc(x, y, 0.085 + seeded(i + 3) * 0.05, 0, Math.PI * 2)
+        g.fill()
+        g.stroke()
+      }
+      return
+    case "webs":
+      // Feet like open fans.
+      g.fillStyle = skin.toes
+      for (const s of [-1, 1]) {
+        g.beginPath()
+        g.moveTo(s * 0.6, 0.3)
+        for (const [x, y] of [[1.02, 0.02], [0.99, 0.22], [1.08, 0.4], [0.95, 0.54], [0.96, 0.74], [0.72, 0.66]] as const) g.lineTo(s * x, y)
+        g.closePath()
+        g.fill()
+        g.stroke()
+      }
+      return
+    case "tail":
+      // A bit of the tadpole it was.
+      g.fillStyle = skin.shade
+      g.beginPath()
+      g.moveTo(0.5, 0.1)
+      g.bezierCurveTo(0.96, 0.2, 1.06, -0.1, 0.94, -0.44)
+      g.bezierCurveTo(1.12, -0.06, 1.12, 0.42, 0.6, 0.5)
+      g.closePath()
+      g.fill()
+      g.stroke()
+      return
+    case "round":
+      g.fillStyle = skin.shade
+      g.beginPath()
+      g.ellipse(0, 0.1, 0.98, 0.62, 0, 0, Math.PI * 2)
+      g.fill()
+      g.stroke()
+      return
+  }
+}
+
+/** And over the face. */
+function paintOver(g: G, skin: Skin): void {
+  const rim = mix(skin.shade, "#10131c", 0.5)
+  g.strokeStyle = rim
+  g.lineWidth = 0.05
+  g.lineJoin = "round"
+  g.fillStyle = skin.body
+  if (skin.shape === "horns") {
+    for (const s of [-1, 1]) {
+      g.beginPath()
+      g.moveTo(s * 0.27, -0.74)
+      g.quadraticCurveTo(s * 0.5, -0.86, s * 0.64, -1.08)
+      g.quadraticCurveTo(s * 0.72, -0.84, s * 0.66, -0.66)
+      g.quadraticCurveTo(s * 0.46, -0.8, s * 0.27, -0.74)
+      g.fill()
+      g.stroke()
+    }
+  } else if (skin.shape === "nose") {
+    g.beginPath()
+    g.moveTo(-0.075, -0.22)
+    g.quadraticCurveTo(-0.03, -0.5, 0.03, -0.62)
+    g.quadraticCurveTo(0.06, -0.44, 0.075, -0.22)
+    g.quadraticCurveTo(0, -0.17, -0.075, -0.22)
+    g.fill()
+    g.stroke()
+  } else if (skin.shape === "snout") {
+    g.fillStyle = mix(skin.belly, skin.body, 0.3)
+    g.beginPath()
+    g.ellipse(0, -0.24, 0.17, 0.12, 0, 0, Math.PI * 2)
+    g.fill()
+    g.stroke()
+    g.fillStyle = rim
+    for (const s of [-1, 1]) {
+      g.beginPath()
+      g.arc(s * 0.06, -0.24, 0.025, 0, Math.PI * 2)
+      g.fill()
+    }
+  }
+}
+
 /** Everything but the eyes and the mouth: painted once and kept. */
 function paintBody(g: G, skin: Skin): void {
   const rim = mix(skin.shade, "#10131c", skin.toad ? 0.55 : 0.5)
+  paintBehind(g, skin, rim)
   // Hind legs.
   for (const s of [-1, 1]) {
     g.save()
@@ -114,7 +215,17 @@ function paintBody(g: G, skin: Skin): void {
   body.addColorStop(0.45, skin.body)
   body.addColorStop(1, skin.shade)
   g.fillStyle = body
+  // The glass frog lets the pad show through.
+  g.globalAlpha = skin.shape === "clear" ? 0.72 : 1
+  if (skin.shape === "clear") {
+    g.save()
+    g.globalCompositeOperation = "destination-out"
+    g.globalAlpha = 0.55
+    g.fill()
+    g.restore()
+  }
   g.fill()
+  g.globalAlpha = 1
 
   g.save()
   outline(g)
@@ -294,7 +405,7 @@ function paintFace(g: G, skin: Skin, face: Face): void {
     const py = EYE_Y + face.lookY * 0.06
     g.fillStyle = dark ? skin.iris : "#15151f"
     g.beginPath()
-    g.ellipse(px, py, 0.125 * wide, (skin.toad ? 0.085 : 0.115) * wide, 0, 0, Math.PI * 2)
+    g.ellipse(px, py, (skin.shape === "slit" ? 0.045 : 0.125) * wide, (skin.toad ? 0.085 : 0.115) * wide, 0, 0, Math.PI * 2)
     g.fill()
     g.fillStyle = "#ffffff"
     g.beginPath()
@@ -315,6 +426,7 @@ function paintFace(g: G, skin: Skin, face: Face): void {
       g.restore()
     }
   }
+  paintOver(g, skin)
   // The mouth.
   g.strokeStyle = mix(skin.shade, "#10131c", 0.68)
   g.lineCap = "round"
@@ -355,7 +467,7 @@ const REACH = 1.12
 
 function bodyOf(skin: Skin, r: number, scale: number): HTMLCanvasElement {
   const px = Math.max(8, Math.round(r * scale))
-  const key = `${skin.body}${skin.mark}${px}`
+  const key = `${skin.body}${skin.mark}${skin.shape ?? ""}${px}`
   const known = bodies.get(key)
   if (known) return known
   if (bodies.size > 90) bodies.clear()
@@ -539,6 +651,80 @@ export function drawCrown(g: G, id: string, x: number, y: number, s: number): vo
       star(g, 0, -0.86, 0.36, 5)
       star(g, -0.86, -0.52, 0.24, 5)
       star(g, 0.86, -0.52, 0.24, 5)
+      break
+    case "boat":
+      g.strokeStyle = "#4c6a94"
+      g.lineWidth = 0.1
+      g.beginPath()
+      g.moveTo(-0.98, -0.12)
+      g.lineTo(-0.34, -0.1)
+      g.lineTo(0, -0.86)
+      g.lineTo(0.34, -0.1)
+      g.lineTo(0.98, -0.12)
+      g.lineTo(0.56, 0.34)
+      g.lineTo(-0.56, 0.34)
+      g.closePath()
+      g.stroke()
+      g.fillStyle = "#ffffff"
+      g.fill()
+      g.fillStyle = "#cfe0f5"
+      g.beginPath()
+      g.moveTo(0, -0.86)
+      g.lineTo(0.34, -0.1)
+      g.lineTo(0, 0.34)
+      g.closePath()
+      g.fill()
+      break
+    case "bluebell":
+      g.strokeStyle = "#2f7a3e"
+      g.lineWidth = 0.09
+      g.beginPath()
+      g.moveTo(-0.7, 0.3)
+      g.quadraticCurveTo(0, 0.42, 0.7, 0.3)
+      g.stroke()
+      for (const [cx, cy, turn] of [[-0.55, 0.02, -0.4], [0, -0.22, 0], [0.55, 0.02, 0.4]] as const) {
+        g.save()
+        g.translate(cx, cy)
+        g.rotate(turn)
+        g.beginPath()
+        g.moveTo(-0.3, -0.42)
+        g.lineTo(-0.14, -0.26)
+        g.lineTo(0, -0.46)
+        g.lineTo(0.14, -0.26)
+        g.lineTo(0.3, -0.42)
+        g.bezierCurveTo(0.28, 0.1, 0.16, 0.3, 0, 0.32)
+        g.bezierCurveTo(-0.16, 0.3, -0.28, 0.1, -0.3, -0.42)
+        g.closePath()
+        g.strokeStyle = "#2e3f8f"
+        g.stroke()
+        g.fillStyle = "#7f9bff"
+        g.fill()
+        g.restore()
+      }
+      break
+    case "teacup":
+      g.strokeStyle = "#8a4660"
+      g.lineWidth = 0.11
+      g.beginPath()
+      g.arc(0.68, -0.2, 0.22, -1.4, 1.5)
+      g.stroke()
+      g.beginPath()
+      g.moveTo(-0.66, -0.6)
+      g.lineTo(0.66, -0.6)
+      g.bezierCurveTo(0.66, 0.1, 0.36, 0.28, 0, 0.28)
+      g.bezierCurveTo(-0.36, 0.28, -0.66, 0.1, -0.66, -0.6)
+      g.closePath()
+      g.stroke()
+      g.fillStyle = "#fff3f6"
+      g.fill()
+      dot(-0.26, -0.18, 0.12, "#ff9ec4")
+      dot(0.14, -0.02, 0.1, "#ffc94a")
+      dot(0.3, -0.36, 0.08, "#7fb8ff")
+      g.beginPath()
+      g.ellipse(0, 0.33, 0.66, 0.1, 0, 0, Math.PI * 2)
+      g.fillStyle = "#ffd9e6"
+      g.stroke()
+      g.fill()
       break
     case "crescent":
       g.strokeStyle = "#3a3f86"

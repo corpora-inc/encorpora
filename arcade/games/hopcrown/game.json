@@ -5,7 +5,7 @@
   "title": "Hopcrown",
   "pitch": {
     "child": "Hop your frogs over theirs and cross the pond to win a crown!",
-    "adult": "Checkers with frogs on lily pads: eight rivals from gentle to very strong, six ponds with their own rules, 64 puzzles, a daily one, and an endless river run."
+    "adult": "Checkers with frogs on lily pads: eight rivals from gentle to very strong, nine ponds with their own rules, 64 puzzles, a daily one, and an endless river run."
   },
   "play": "rounds",
   "categories": [
@@ -110,6 +110,39 @@
     },
     "crown-sun": {
       "price": 1200
+    },
+    "frog-horned": {
+      "price": 300
+    },
+    "frog-flyer": {
+      "price": 350
+    },
+    "frog-rainy": {
+      "price": 350
+    },
+    "frog-paradox": {
+      "price": 400
+    },
+    "frog-purple": {
+      "price": 450
+    },
+    "frog-pinocchio": {
+      "price": 500
+    },
+    "pond-dusk": {
+      "price": 350
+    },
+    "pond-bamboo": {
+      "price": 400
+    },
+    "crown-boat": {
+      "price": 120
+    },
+    "crown-bluebell": {
+      "price": 200
+    },
+    "crown-teacup": {
+      "price": 300
     }
   },
   "awards": {},
@@ -190,5 +223,6 @@
   "media": {
     "image": "media/card.webp"
   },
-  "burn": "standard"
+  "burn": "standard",
+  "pilot": true
 }

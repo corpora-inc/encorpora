@@ -22,7 +22,7 @@ import { Rng } from "../core/rng.ts"
 import { Search } from "../core/search.ts"
 import { type Bend, bendAt, campOf } from "../core/upstream.ts"
 import { flowerKey, flowers, flowersOf, kindOpen, leftAt, type Resume, resumeKey, today } from "../save.ts"
-import { type Earn, type Item, openRivals, progress, SHELVES, type Shelf } from "../wardrobe.ts"
+import { type Earn, type Item, nextUp, openRivals, progress, SHELVES, type Shelf } from "../wardrobe.ts"
 import { BoardView, type Looks } from "./board.ts"
 import { drawCaptain, type Mood, STILL } from "./captains.ts"
 import { h, icon } from "./dom.ts"
@@ -437,7 +437,7 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
       fx.drawWords(g, width)
     } else {
       const r = homeRects()
-      title.draw(g, r.name, r.stage, t, skinOf(seam.wearing("frogs")), seam.wearing("crowns"), nextUp().bot.id, scale)
+      title.draw(g, r.name, r.stage, t, skinOf(seam.wearing("frogs")), seam.wearing("crowns"), nextUp(seam.save).bot.id, scale)
       fx.drawBits(g)
     }
     g.setTransform(scale, 0, 0, scale, 0, 0)
@@ -445,22 +445,6 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
   }
 
   // ─── Starting a game ───────────────────────────────────────────────────────
-
-  /** What Play plays: the last pond, against the lowest open rival not yet beaten there. */
-  function nextUp(): { kind: Kind; bot: Bot } {
-    const save = seam.save
-    if (save.wins === 0 && save.games === 0) return { kind: KINDS[0] as Kind, bot: BOTS[0] as Bot }
-    const open = openRivals(save)
-    const last = save.last
-    // The pond played last; but once the first game is won, the Big Pond is shown once.
-    const big = !Object.keys(save.fl).some((k) => k.startsWith("classic:")) && save.wins > 0 && last?.kind === "little" && flowersOf(save, "little", last.bot) > 0
-    const kind = big ? (KINDS[1] as Kind) : (kindOf(last?.kind ?? "classic") ?? (KINDS[1] as Kind))
-    const order = [kind, ...KINDS.filter((k) => k !== kind && kindOpen(save, k.id))]
-    if (last && (flowersOf(save, last.kind, last.bot) & 1) === 0) return { kind, bot: botOf(last.bot) as Bot }
-    for (const k of order) for (const id of open) if ((flowersOf(save, k.id, id) & 1) === 0) return { kind: k, bot: botOf(id) as Bot }
-    for (const k of order) for (const id of open) if (flowersOf(save, k.id, id) !== 7) return { kind: k, bot: botOf(id) as Bot }
-    return { kind, bot: botOf(open[open.length - 1] as string) as Bot }
-  }
 
   const clearPlay = () => {
     queue = []
@@ -593,7 +577,7 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
     const r = seam.save.resume
     if (r && resume(r)) return
     if (r) seam.dropResume(resumeKey(r))
-    const n = nextUp()
+    const n = nextUp(seam.save)
     openMatch(n.kind, n.bot)
   }
 
@@ -1201,7 +1185,7 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
     refreshLook()
     const save = seam.save
     const r = save.resume
-    const n = nextUp()
+    const n = nextUp(seam.save)
     const sub = r ? (r.mode === "up" ? `Upstream, bend ${r.bend}` : `${botOf(r.bot)?.name ?? ""} · ${kindOf(r.kind)?.name ?? ""}`) : `${n.bot.name} · ${n.kind.name}`
     const done = save.daily.date === today()
     const tile = (cls: string, name: IconName, text: string, on: () => void, label = text, enabled = true) => h("button", { class: `tile ${cls}`, label, disabled: !enabled, on }, svg(name, 28), h("span", { class: "tile-text", text }))
@@ -1257,7 +1241,7 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
           "button",
           {
             class: `tab${k === kind ? " on" : ""}${ok ? "" : " locked"}`,
-            label: ok ? k.name : `${k.name}, opens after ${k.opens} wins`,
+            label: ok ? k.name : `${k.name}, opens after ${k.opens} wins or ${k.or} games`,
             on: () => {
               if (k.id === shownKind) return
               showRivals(k.id)
@@ -1284,7 +1268,7 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
     setScreen(
       "rivals",
       h("div", { class: "bar" }, h("div", { class: "bar-title", text: kind.name }), flowerCount(), h("button", { class: "tool gear", label: "How to play it", on: () => openRules() }, svg("gear")), close()),
-      h("div", { class: "side" }, tabs, h("div", { class: "rule", text: open ? kind.rule : `Opens after ${kind.opens} wins. You have ${format(save.wins)}.` })),
+      h("div", { class: "side" }, tabs, h("div", { class: "rule", text: open ? kind.rule : `Opens after ${format(kind.opens)} wins or ${format(kind.or)} games.` })),
       h("div", { class: "grid rivals-grid" }, ...cards),
     )
     screenEl.querySelector<HTMLButtonElement>(".rival:not(:disabled)")?.focus({ preventScroll: true })
@@ -1508,11 +1492,11 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
     c.stroke()
   }
 
-  const EARN_ICON: Record<string, IconName> = { flowers: "flower", wins: "rivals", puzzles: "puzzle", days: "today", bends: "river", feats: "medal", beat: "lock" }
+  const EARN_ICON: Record<string, IconName> = { games: "classic", flowers: "flower", wins: "rivals", puzzles: "puzzle", days: "today", bends: "river", feats: "medal", beat: "lock" }
   const earnText = (earn: Exclude<Earn, null>): string => {
     if (earn.by === "beat") return `Beat ${botOf(earn.bot)?.name}`
     const n = format(earn.n)
-    return { flowers: `${n} flowers`, wins: `${n} wins`, puzzles: `${n} puzzles`, days: `${n} daily puzzles`, bends: `Bend ${n} upstream`, feats: `${n} feats` }[earn.by]
+    return { flowers: `${n} flowers`, wins: `${n} wins`, games: `${n} games played`, puzzles: `${n} puzzles`, days: `${n} daily puzzles`, bends: `Bend ${n} upstream`, feats: `${n} feats` }[earn.by]
   }
 
   function showLooks(): void {
@@ -1632,7 +1616,7 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
     let body: (HTMLElement | null)[] = []
     if (c.mode === "match" && match) {
       const w = match.over?.winner
-      const n = nextUp()
+      const n = nextUp(seam.save)
       const other = n.bot !== c.bot || n.kind !== c.kind
       body = [
         w === 1 ? flowerRow(shown.haul.bits, 50, `big${still ? " still" : ""}`) : null,
@@ -1709,7 +1693,7 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
     const row = (name: IconName, label: string, value: number) => (value > 0 ? h("div", { class: "end-row" }, svg(name, 24), h("span", { class: "end-label", text: label }), h("strong", { text: format(value) })) : null)
     const r = seam.save.resume
     const saved = r !== null
-    const bot = r?.mode === "match" ? (botOf(r.bot) as Bot) : r?.mode === "up" ? bendAt(r.seed, r.bend).bot : nextUp().bot
+    const bot = r?.mode === "match" ? (botOf(r.bot) as Bot) : r?.mode === "up" ? bendAt(r.seed, r.bend).bot : nextUp(seam.save).bot
     setScreen(
       "end",
       h(
