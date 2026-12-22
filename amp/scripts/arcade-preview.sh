@@ -66,8 +66,9 @@ copy() {
   [ -d "$SRC/.git" ] || {
     git clone --quiet --shared --no-checkout "$REPO" "$SRC"
     git -C "$SRC" config lfs.storage "$(cd "$(git rev-parse --git-common-dir)" && pwd)/lfs"
-    git -C "$SRC" sparse-checkout set --cone arcade amp/src amp/scripts amp/docker amp/public
   }
+  # dynawalla: code the games import, as the image build has it.
+  git -C "$SRC" sparse-checkout set --cone arcade dynawalla amp/src amp/scripts amp/docker amp/public
   git -C "$SRC" checkout --quiet --force --detach "$1"
 }
 # Installs once for each different set of dependencies, and links it: the

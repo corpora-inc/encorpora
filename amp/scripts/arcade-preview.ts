@@ -61,11 +61,11 @@ async function build() {
   const games = join(root, "arcade/games");
   writeRecord(games);
 
-  // A game is built again when its own source, the kit's or the shared parts'
-  // has changed; else its last build is placed again.
+  // A game is built again when its own source or code the games share has
+  // changed; else its last build is placed again.
   const tree = (path: string) =>
     execFileSync("git", ["-C", root, "rev-parse", `${commit}:${path}`], { encoding: "utf8" }).trim();
-  const shared = `${tree("arcade/kit/src")} ${tree("arcade/parts")}`;
+  const shared = ["arcade/kit/src", "arcade/parts", "dynawalla"].map(tree).join(" ");
   const builtFile = join(run, "built.json");
   const built: Record<string, { source: string; hash: string }> = existsSync(builtFile)
     ? JSON.parse(readFileSync(builtFile, "utf8"))
