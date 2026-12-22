@@ -531,7 +531,16 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
       return true
     }
     mind.follow(g, m)
-    if (!quick) seam.keep(g, isDaily())
+    if (!quick) {
+      const shown = seam.fresh.length
+      seam.keep(g, isDaily())
+      // Opened on the way: said now, and shown in a picture on the next card.
+      const now = seam.fresh[shown]
+      if (now && roomToSpeak()) {
+        view.burr.do("hop")
+        show(`New: ${now.name}!`)
+      }
+    }
     refresh()
     return true
   }
