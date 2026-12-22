@@ -10,6 +10,25 @@ import { Sheet } from "../../../ui/Sheet";
 import { TextField } from "../../../ui/TextField";
 import styles from "./Pilot.module.css";
 
+const shortDay = (iso: string) =>
+  new Intl.DateTimeFormat(undefined, {
+    month: "short",
+    day: "numeric",
+  }).format(new Date(iso));
+
+/** In place of the tick where the school's or district's own agreement covers
+ * the class: nothing for its teacher to accept. */
+export function CoveredBySchool({ acceptedAt }: { acceptedAt: string }) {
+  return (
+    <div className={styles.covered}>
+      <p>
+        Covered by the school’s agreement of{" "}
+        <span className={styles.nowrap}>{shortDay(acceptedAt)}</span>
+      </p>
+    </div>
+  );
+}
+
 /** Who signs, and one tick that accepts the student data agreement. The
  * agreement opens from its name in that line, and accepting there ticks it.
  *
@@ -65,12 +84,7 @@ export function Authorization({
         <div className={styles.covered}>
           <p>
             Covered by your agreement of{" "}
-            <span className={styles.nowrap}>
-              {new Intl.DateTimeFormat(undefined, {
-                month: "short",
-                day: "numeric",
-              }).format(new Date(acceptedAt))}
-            </span>
+            <span className={styles.nowrap}>{shortDay(acceptedAt)}</span>
           </p>
           <Button
             variant="quiet"

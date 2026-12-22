@@ -64,8 +64,8 @@ Classroom authorization can be withdrawn without deleting the class or its learn
 
 **Agreement versions.** `src/schools/agreement.ts` keeps every published version's full text, and `AGREEMENT_VERSION` names the one a new acceptance records. Any published version stays in force until it is ended, so a school on an earlier one keeps working as it was:
 
-- A teacher's next class, and a district reconnecting Clever, go on under the version already accepted. The server records another only when that person was shown it and ticked it.
-- A Clever AnySchool request keeps the version its signer accepted.
+- A class a teacher starts is covered by the school's or district's agreement in force, with nothing to tick. Without one, the teacher's next class, and a district reconnecting Clever, go on under the version already accepted. The server records another only when that person was shown it and ticked it.
+- A Clever AnySchool request carries the school's agreement in force, with its signer and date. A school without one accepts the current version there.
 - On the school's Privacy screen, an admin sees that a newer version is available, what it adds and its text, and can accept it there. A school under its district's agreement leaves that to the district. Nothing else asks.
 
 The current version adds AI help over a class's records ([AI help](ai-help.md#questions-about-the-class)) and sharing de-identified data with researchers.

@@ -5,7 +5,7 @@ AnySchool brings a school that is not on Clever into Clever. Clever hosts the se
 Two things differ from a Secure Sync district:
 
 - **The invitation.** A partner sends it from Clever's dashboard. It needs a name and the email of the person who will do the setup. The link works only for that address, for 48 hours after it is first opened ([partner article](https://support.clever.com/hc/s/articles/000001725?language=en_US)).
-- **The administrator.** An AnySchool CSV lists students, teachers and staff only ([CSV spec](https://support.clever.com/hc/s/articles/000001762)). The district may have no Clever district administrator to sign AMP's agreement in the Clever connect flow. So the school accepts the agreement when it asks in AMP, and the operator connects the district.
+- **The administrator.** An AnySchool CSV lists students, teachers and staff only ([CSV spec](https://support.clever.com/hc/s/articles/000001762)). The district may have no Clever district administrator to sign AMP's agreement in the Clever connect flow. So the school's agreement in force carries over when it asks in AMP (a school without one accepts the current version there), and the operator connects the district.
 
 ## Who does what
 

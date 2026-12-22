@@ -248,7 +248,11 @@ test(
           name: "Fixture Academy",
           timezone: "America/Chicago",
         },
-        { version: AGREEMENT_VERSION, signerName: "Head Of School" },
+        { version: "2026-11-06", signerName: "First Signer" },
+      );
+      await db.query(
+        "UPDATE amp_data_agreements SET signer_account_id='amp|first-signer',accepted_at='2026-11-10T12:00:00Z' WHERE org_id=$1",
+        [school.id],
       );
       await repo.addStaff({
         orgId: school.id,
@@ -260,7 +264,8 @@ test(
       const ask = {
         setupEmail: "Head@Academy.example",
         signerName: "Head Of School",
-        agreementVersion: AGREEMENT_VERSION,
+        // The school's agreement in force: it covers the request.
+        agreementVersion: "2026-11-06",
         authorized: true,
       };
       let requestId = "";
@@ -296,6 +301,11 @@ test(
           assert.equal(again.created, false);
           requestId = first.id;
           const state = await anySchoolState(db!, school.id);
+          assert.deepEqual(state?.agreement, {
+            version: "2026-11-06",
+            signerName: "First Signer",
+            acceptedAt: "2026-11-10T12:00:00.000Z",
+          });
           assert.equal(state?.status, "requested");
           assert.equal(
             state?.setupEmail,
@@ -426,15 +436,16 @@ test(
           );
           const agreement = (
             await db!.query(
-              "SELECT version,signer_name,signer_account_id FROM amp_data_agreements WHERE org_id=$1",
+              "SELECT version,signer_name,signer_account_id,accepted_at FROM amp_data_agreements WHERE org_id=$1",
               [districtOrgId],
             )
           ).rows;
           assert.deepEqual(agreement, [
             {
-              version: AGREEMENT_VERSION,
-              signer_name: "Head Of School",
-              signer_account_id: leaderAccount,
+              version: "2026-11-06",
+              signer_name: "First Signer",
+              signer_account_id: "amp|first-signer",
+              accepted_at: new Date("2026-11-10T12:00:00Z"),
             },
           ]);
           const actor = await loadActor(db!, leaderAccount);
@@ -708,10 +719,20 @@ test(
             name: "Other School",
             timezone: "America/Chicago",
           });
+          // With no agreement in force, only the current version is accepted.
+          await assert.rejects(
+            requestAnySchool(
+              repo,
+              { orgId: other.id, accountId: leaderAccount },
+              ask,
+            ),
+            /agreement_changed/,
+          );
+          const current = { ...ask, agreementVersion: AGREEMENT_VERSION };
           const stale = await requestAnySchool(
             repo,
             { orgId: other.id, accountId: leaderAccount },
-            ask,
+            current,
           );
           await db!.query(
             "UPDATE amp_school_connection_requests SET agreement_version='2020-01-01' WHERE id=$1",
@@ -761,7 +782,7 @@ test(
           const thirdAsk = await requestAnySchool(
             repo,
             { orgId: third.id, accountId: leaderAccount },
-            ask,
+            current,
           );
           assert.notEqual(thirdAsk.id, stale.id);
           // A district claimed by one request never connects another.

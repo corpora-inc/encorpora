@@ -1,7 +1,8 @@
 import { randomUUID } from "node:crypto";
 import type { Pool } from "pg";
 import { z } from "zod";
-import { agreements } from "../agreement.js";
+import { AGREEMENT_VERSION, agreements } from "../agreement.js";
+import { agreementInForce } from "../agreement-in-force.js";
 import { can, loadActor } from "../authz.js";
 import { SchoolError } from "../contracts.js";
 import { anySchoolRequestSchema } from "../org-contracts.js";
@@ -69,6 +70,13 @@ export async function requestAnySchool(
     ).rows[0];
     if (open && open.status !== "requested")
       return { id: open.id as string, status: open.status, created: false };
+    // The school's agreement in force carries over, with its own signer.
+    // Any other version is accepted here, so it is the current one.
+    const inForce = await agreementInForce(db, input.orgId);
+    const carried = inForce?.version === body.agreementVersion;
+    if (!carried && body.agreementVersion !== AGREEMENT_VERSION)
+      throw new SchoolError(409, "agreement_changed");
+    const signerName = carried ? inForce.signerName : body.signerName;
     const email = body.setupEmail.toLowerCase();
     if (open) {
       await db.query(
@@ -77,7 +85,7 @@ export async function requestAnySchool(
         [
           open.id,
           email,
-          body.signerName,
+          signerName,
           body.agreementVersion,
           org.name,
           input.accountId,
@@ -95,7 +103,7 @@ export async function requestAnySchool(
         input.orgId,
         org.name,
         email,
-        body.signerName,
+        signerName,
         body.agreementVersion,
       ],
     );
@@ -140,6 +148,7 @@ export async function anySchoolState(pool: Pool, orgId: string) {
     invitedAt: row.invited_at?.toISOString() ?? null,
     districtOrgId: (row.district_org_id as string | null) ?? null,
     imported: !!row.imported,
+    agreement: await agreementInForce(pool, orgId),
   };
 }
 
@@ -254,9 +263,26 @@ export async function connectAnySchool(
   // The district goes to the request it was made for, and no other.
   if ((await claimed(districtId)).rowCount)
     throw new SchoolError(409, "anyschool_district_already_requested");
-  // The version it accepted when it asked, though a newer one came out while
-  // it waited: that one is recorded.
-  if (!request.signer_name || !agreements.has(request.agreement_version))
+  // The school's own agreement, when the request carries it.
+  const own = (
+    await repo.pool.query(
+      `SELECT signer_account_id,signer_title,accepted_at FROM amp_data_agreements
+       WHERE org_id=$1 AND version=$2 AND signer_name=$3 AND ended_at IS NULL AND accepted_at<=$4
+       ORDER BY accepted_at DESC,id LIMIT 1`,
+      [
+        request.org_id,
+        request.agreement_version,
+        request.signer_name,
+        request.updated_at,
+      ],
+    )
+  ).rows[0];
+  // That one, or a version accepted with the request, though a newer one
+  // came out while it waited.
+  if (
+    !request.signer_name ||
+    !(own || agreements.has(request.agreement_version))
+  )
     throw new SchoolError(409, "anyschool_agreement_required");
   if (!request.org_id) throw new SchoolError(409, "anyschool_school_required");
   // The requester must still administer the school that asked.
@@ -332,9 +358,17 @@ export async function connectAnySchool(
       version: request.agreement_version,
       signerName: request.signer_name,
     });
+    // Carried over from the school: its signer and date stay its own.
+    // Accepted with the request: the requester's.
     await db.query(
-      "UPDATE amp_data_agreements SET signer_account_id=$2 WHERE id=$1",
-      [agreementId, request.account_id],
+      `UPDATE amp_data_agreements SET signer_account_id=$2,signer_title=$3,
+       accepted_at=COALESCE($4,accepted_at) WHERE id=$1`,
+      [
+        agreementId,
+        own ? own.signer_account_id : request.account_id,
+        own?.signer_title ?? null,
+        own?.accepted_at ?? null,
+      ],
     );
     // The requester administers the district by AMP's grant, not Clever's:
     // adoption accepts an independent administrator (adoption.ts), and no

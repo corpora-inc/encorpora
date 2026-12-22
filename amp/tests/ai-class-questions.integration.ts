@@ -18,6 +18,7 @@ import { aiMayReadRecords } from "../src/schools/ai-records.js";
 import { zonedInstant } from "../src/schools/demo/roster.js";
 import { currentSchool, warmDemoSchools } from "../src/schools/demo/shared.js";
 import { SchoolRepository } from "../src/schools/repository.js";
+import { acceptClassAuthorization } from "../src/schools/pilots.js";
 import { registerSchoolRoutes } from "../src/schools/routes.js";
 import { buildApp } from "../src/server/app.js";
 import { refuseStudentTokens } from "../src/server/auth.js";
@@ -281,6 +282,80 @@ test(
         assert.equal(asked.length, 1);
         assert.doesNotMatch(JSON.stringify(asked), /Zebulon|Quillfeather/);
         asked.length = 0;
+      },
+    );
+
+    await t.test(
+      "the nearest agreement decides, whichever is newer; a class's own authorization opens nothing",
+      async () => {
+        const place = async (
+          teacher: string,
+          district: string | null,
+          own: string | null,
+        ) => {
+          const above =
+            district &&
+            (await schools.createOrg(
+              { kind: "district", name: "Fixture District", timezone: ZONE },
+              { version: district, signerName: "Fixture Signer" },
+            ));
+          const school = await schools.createOrg({
+            kind: "school",
+            name: "Fixture School",
+            ...(above ? { parentId: above.id } : { timezone: ZONE }),
+          });
+          if (own)
+            await schools.recordDataAgreement(school.id, {
+              version: own,
+              signerName: "Fixture Signer",
+            });
+          // The district's is the later acceptance either way.
+          if (above)
+            await db.query(
+              "UPDATE amp_data_agreements SET accepted_at=now()+interval '1 day' WHERE org_id=$1",
+              [above.id],
+            );
+          const made = await schools.createClass(school.id, { name: "Math" });
+          await schools.addStaff({
+            orgId: school.id,
+            role: "teacher",
+            givenName: "Grace",
+            accountId: teacher,
+            classId: made.id,
+          });
+          return [teacher, made.id] as const;
+        };
+        const EARLIER = "2026-11-06";
+        const alone = await place("amp|class-only", null, null);
+        await acceptClassAuthorization(schools, ...alone, {
+          version: AGREEMENT_VERSION,
+          signerName: "Grace Example",
+          authorized: true,
+        });
+        const before = asked.length;
+        for (const [teacher, id] of [
+          alone,
+          await place("amp|nested-old", AGREEMENT_VERSION, EARLIER),
+          await place("amp|under-old", EARLIER, null),
+        ]) {
+          const refused = await ask(teacher, id, "How is the class doing?");
+          assert.equal(refused.statusCode, 404, teacher);
+          assert.equal(
+            (await call("GET", `classes/${id}/questions`, teacher)).statusCode,
+            404,
+            teacher,
+          );
+        }
+        assert.equal(asked.length, before, "nothing reached the model");
+        for (const [teacher, id] of [
+          await place("amp|nested-new", EARLIER, AGREEMENT_VERSION),
+          await place("amp|under-new", AGREEMENT_VERSION, null),
+        ])
+          assert.equal(
+            (await call("GET", `classes/${id}/questions`, teacher)).statusCode,
+            200,
+            teacher,
+          );
       },
     );
 

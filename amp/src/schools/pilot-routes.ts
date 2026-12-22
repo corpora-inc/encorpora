@@ -4,6 +4,7 @@ import type { Pool } from "pg";
 import type { defineSchoolRoute } from "./routes.js";
 import { planRoster, applyRoster } from "./reconcile.js";
 import { actorPerson } from "./authz.js";
+import { agreementInForce } from "./agreement-in-force.js";
 import { recordActivation } from "../analytics/activation.js";
 import { syncSsoCredentials } from "./sso-credentials.js";
 import {
@@ -25,13 +26,19 @@ export function definePilotRoutes(define: typeof defineSchoolRoute) {
     url: "/api/v1/school/orgs/:orgId/class-authorization",
     action: "org.read",
     target: ({ params }) => ({ kind: "org", orgId: params.orgId! }),
-    handler: async ({ pool, actor, target }) => ({
-      authorization: await previousClassAuthorization(
+    handler: async ({ pool, actor, target }) => {
+      const authorization = await previousClassAuthorization(
         pool,
         actor.accountId,
         target.orgId,
-      ),
-    }),
+      );
+      const inForce = await agreementInForce(pool, target.orgId);
+      return {
+        authorization,
+        // The school's or district's own: it covers every class here.
+        institution: inForce && { acceptedAt: inForce.acceptedAt },
+      };
+    },
   });
   define({
     method: "POST",

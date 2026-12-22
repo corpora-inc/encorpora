@@ -158,6 +158,18 @@ test(
               authority === "current",
             );
 
+            // Another administrator's request carries this signer's agreement.
+            await db.query(
+              `INSERT INTO amp_school_connection_requests(id,account_id,org_id,institution_name,contact_email,method,signer_name,agreement_version)
+               VALUES($1,'amp|another-admin',$2,'Fixture',$3,'anyschool','Administrator Example',$4)`,
+              [
+                randomUUID(),
+                connected.orgId,
+                `${authority}@example.test`,
+                AGREEMENT_VERSION,
+              ],
+            );
+
             const preview = await previewAccountDeletion(db, leader.accountId);
             assert.equal(
               preview.removed.some((place) => place.id === connected.orgId),
@@ -174,6 +186,15 @@ test(
               commit: true,
             });
             assert.equal(result.committed, true);
+            assert.deepEqual(
+              (
+                await db.query(
+                  "SELECT signer_name FROM amp_school_connection_requests WHERE org_id=$1 AND account_id='amp|another-admin'",
+                  [connected.orgId],
+                )
+              ).rows,
+              [{ signer_name: "Removed" }],
+            );
             assert.equal(
               result.removed.some((place) => place.id === connected.orgId),
               false,

@@ -70,6 +70,7 @@ export function AnySchoolAction({
       {open && (
         <AnySchoolRequest
           orgId={orgId}
+          agreement={state.agreement}
           onClose={() => setOpen(false)}
           onDone={(message) => {
             setOpen(false);
@@ -83,10 +84,13 @@ export function AnySchoolAction({
 
 function AnySchoolRequest({
   orgId,
+  agreement,
   onClose,
   onDone,
 }: {
   orgId: string;
+  /** The school's agreement in force: it covers this too. */
+  agreement: State["agreement"];
   onClose: () => void;
   onDone: (message: string) => void;
 }) {
@@ -95,15 +99,18 @@ function AnySchoolRequest({
     [name, setName] = useState(session.name ?? ""),
     [authorized, setAuthorized] = useState(false),
     [busy, setBusy] = useState(false),
-    [error, setError] = useState("");
+    [error, setError] = useState(""),
+    // A different signer accepts the current version.
+    [newSigner, setNewSigner] = useState(false);
+  const covered = newSigner ? null : agreement;
   async function submit() {
     setBusy(true);
     setError("");
     try {
       await requestAnySchool(session, orgId, {
         setupEmail: email.trim(),
-        signerName: name.trim(),
-        agreementVersion: AGREEMENT_VERSION,
+        signerName: covered?.signerName ?? name.trim(),
+        agreementVersion: covered?.version ?? AGREEMENT_VERSION,
         authorized: true,
       });
       await refreshSchool(session);
@@ -147,9 +154,13 @@ function AnySchoolRequest({
           onChange={(event) => setEmail(event.target.value)}
         />
         <Authorization
+          acceptedAt={agreement?.acceptedAt}
           name={name}
-          authorized={authorized}
-          onName={setName}
+          authorized={!!covered || authorized}
+          onName={(value) => {
+            setNewSigner(true);
+            setName(value);
+          }}
           onAuthorized={setAuthorized}
           disabled={busy}
           scope="school"
@@ -160,7 +171,9 @@ function AnySchoolRequest({
           type="submit"
           className={school.sheetAction}
           aria-busy={busy}
-          disabled={busy || !authorized || !name.trim() || !email.trim()}
+          disabled={
+            busy || !email.trim() || (!covered && (!authorized || !name.trim()))
+          }
         >
           Request invitation
         </Button>

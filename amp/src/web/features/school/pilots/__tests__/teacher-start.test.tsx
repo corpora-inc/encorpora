@@ -159,6 +159,7 @@ test("another class under the earlier agreement keeps its version until someone 
       acceptedAt: "2026-11-10T12:00:00.000Z",
       version: "2026-11-06",
     },
+    institution: null,
   });
   useStartDraft
     .getState()
@@ -183,6 +184,35 @@ test("another class under the earlier agreement keeps its version until someone 
   });
   await create();
   expect(start.mock.lastCall![1].agreementVersion).toBe(AGREEMENT_VERSION);
+  start.mockRestore();
+});
+
+test("a school's or district's agreement covers the class: nothing to tick or sign", async () => {
+  const school = "11111111-1111-4111-8111-111111111111";
+  const start = vi
+    .spyOn(pilotApi, "start")
+    .mockRejectedValue(new Error("not in this test"));
+  queryClient.setQueryData(classAuthorizationOptions(auth, school).queryKey, {
+    authorization: null,
+    institution: { acceptedAt: "2026-11-10T12:00:00.000Z" },
+  });
+  useStartDraft
+    .getState()
+    .edit(auth.accountId, { school, className: "Grade 5 Math" });
+  await open("/school/start/students", [
+    { id: school, name: "Birchwood", kind: "school", demo: false },
+  ]);
+  expect(screen.getByText(/Covered by the school’s agreement of/)).toBeTruthy();
+  expect(screen.queryByRole("checkbox")).toBe(null);
+  expect(screen.queryByLabelText("Your name")).toBe(null);
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: "Create class" }));
+    await new Promise((resolve) => setTimeout(resolve, 25));
+  });
+  const sent = start.mock.lastCall![1];
+  expect(sent.className).toBe("Grade 5 Math");
+  for (const key of ["agreementVersion", "authorized", "signerName"])
+    expect(sent).not.toHaveProperty(key);
   start.mockRestore();
 });
 

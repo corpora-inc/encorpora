@@ -109,8 +109,10 @@ const access: AgreementSection = {
     "Corpora limits its own staff’s access to those who need it to run and support AMP. Corpora uses service providers to host AMP, to deliver email and to provide AI help, under written obligations consistent with this agreement, and remains responsible for their handling of student data. A current list is available from support@corpora.inc.",
     // A provider of the contracted service: O.C.G.A. 20-2-666(a)(4)(F); FERPA
     // school official, section 3 (34 CFR 99.31(a)(1)(i)(B)). What is sent:
-    // docs/ai-help.md, "What leaves AMP" and "Provider".
-    "AMP’s AI help runs at Amazon Web Services under Corpora’s account. When a teacher asks a question about a class, AMP sends the question and that class’s practice records. In the records each student is shown as a number, never a name, email address or school-assigned identifier, and students’ names that AMP recognizes in the question are replaced the same way. The provider keeps nothing AMP sends and does not use it to train AI models. The School can turn AI help off.",
+    // docs/ai-help.md, "What leaves AMP" and "Provider". Storage, sharing and
+    // the exception: Amazon's data retention page, mode "none"; training:
+    // aws.amazon.com/bedrock/faqs.
+    "AMP’s AI help runs at Amazon Web Services under Corpora’s account. When a teacher asks a question about a class, AMP sends the question and that class’s practice records. In the records each student is shown as a number, never a name, email address or school-assigned identifier, and students’ names that AMP recognizes in the question are replaced the same way. The account is set so the provider stores no question, record or reply, and nothing AMP sends is used to train AI models. Amazon states one exception: it may keep or share content its automated systems flag as potential child sexual abuse material, as its service terms describe. The School can turn AI help off.",
     "If the law requires Corpora to disclose student data, it will disclose only what is required and will tell the School first unless the law forbids it.",
   ],
 };

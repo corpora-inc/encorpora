@@ -30,6 +30,7 @@ test("the current version covers AI help and research; the earlier does not", ()
   for (const words of [
     "share data in that form with researchers",
     "to provide AI help",
+    "potential child sexual abuse material",
     "The School can turn AI help off.",
   ]) {
     assert.ok(text(AGREEMENT_VERSION).includes(words), words);
