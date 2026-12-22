@@ -55,8 +55,11 @@ const legacyTemplateArchetypes: Readonly<Record<string, readonly string[]>> = {
   "change-of-base": ["logarithm.properties"],
   "check-equation-candidate": ["linear.solve"],
   "circle-angles": ["circle.parts"],
-  "circle-area-coefficient": ["circle.parts"],
-  "circle-circumference-coefficient": ["circle.circumference"],
+  "circle-area-coefficient": ["circle.parts", "measure.circle"],
+  "circle-circumference-coefficient": [
+    "circle.circumference",
+    "measure.circle",
+  ],
   "circle-dilation-scaling": ["circle.coordinate", "measure.scale"],
   "circle-equation": ["circle.coordinate"],
   "circle-graph-read": ["percent.of"],
@@ -199,7 +202,10 @@ const legacyTemplateArchetypes: Readonly<Record<string, readonly string[]>> = {
   "divide-power-of-ten": ["place.powers-of-ten"],
   "divisibility-rule-check": ["number.divisibility"],
   "division-remainder": ["whole.divide-one-digit"],
-  "division-remainder-story": ["number.whole-unit-stories"],
+  "division-remainder-story": [
+    "number.whole-unit-stories",
+    "number.remainder-interpret",
+  ],
   "dot-plot-iqr": ["univariate.spread"],
   "dot-plot-mad": ["univariate.spread"],
   "dot-plot-mean": ["univariate.center"],
@@ -912,6 +918,10 @@ const legacyTemplateArchetypes: Readonly<Record<string, readonly string[]>> = {
   "decimal-sum-difference": ["decimal.add-subtract"],
   "money-decimal-story": ["money.change", "money.fewest-coins"],
   "money-model-decimal": ["money.count-coins"],
+  "aa-similarity": ["measure.scale", "triangle.relationships"],
+  "times-as-many-comparison": ["whole.multiplicative-comparison"],
+  "situation-pair-table": ["pattern.paired"],
+  "pi-as-ratio": ["measure.circle"],
 };
 /** Frozen legacy entries, then families from src/families/. */
 export const templateArchetypes: Readonly<Record<string, readonly string[]>> =

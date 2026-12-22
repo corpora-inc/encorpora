@@ -599,14 +599,16 @@ export const regentsAlgebra1January2026 = defineLedger(
       ],
       demand:
         "Compute a regression line and its correlation coefficient from a table and say what the coefficient shows",
-      status: "partial",
+      status: "covered",
       templateIds: [
+        "regression-fit-compute",
         "regression-line-predict",
-        "regression-coefficient-meaning",
         "correlation-choice",
       ],
       limitations:
-        "The families use a given regression line and interpret a coefficient or its strength. Computing the line and r from seven data pairs by calculator and writing the fit in words has no protocol.",
+        "regression-fit-compute (structured-work-v1) enters the slope, the intercept and the correlation coefficient of a line fit to a table of pairs, then chooses what the coefficient shows about the fit. The type supplies the means and distances and takes exact decimals; the item uses seven pairs and rounds calculator output.",
+      labeledBy: "agent:types-to-date-relabel",
+      labeledAt: "2026-12-22",
     },
     {
       section: "Part III",

@@ -252,10 +252,12 @@ export const mcasGrade7 = defineLedger(
       archetypeIds: ["inequality.context"],
       demand:
         "Choose the inequality of the form px + q at most r for a sample-collection limit",
-      status: "partial",
-      templateIds: ["inequality-context-bound"],
+      status: "covered",
+      templateIds: ["fee-budget-inequality"],
       limitations:
-        "inequality-context-bound chooses a one-variable bound; a two-term inequality with a fixed amount and a per-item amount is not practiced.",
+        "fee-budget-inequality chooses the inequality with a fixed amount plus an amount for each item, at most or less than a limit; the other choices swap the two amounts, drop the fixed one or reverse the sign.",
+      labeledBy: "agent:types-to-date-relabel",
+      labeledAt: "2026-12-22",
     },
     {
       section: "Session 2",

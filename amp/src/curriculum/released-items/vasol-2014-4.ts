@@ -328,9 +328,11 @@ export const vasolGrade4 = defineLedger(
       archetypeIds: ["shape.attributes"],
       demand: "Choose the figure that has fewer than four angles",
       status: "partial",
-      templateIds: ["count-sides-corners", "defining-attribute"],
+      templateIds: ["polygon-with-angles", "count-sides-corners"],
       limitations:
-        "count-sides-corners counts sides and corners of a drawn figure; choosing among four named quadrilaterals and a triangle by angle count is not practiced.",
+        "polygon-with-angles chooses the drawn shape with exactly a stated number of angles, from 3 to 8; choosing the figure with fewer than four angles among named quadrilaterals is not practiced.",
+      labeledBy: "agent:types-to-date-relabel",
+      labeledAt: "2026-12-22",
     },
     {
       item: { number: "27", page: "PDF p.33" },
@@ -513,10 +515,12 @@ export const vasolGrade4 = defineLedger(
       archetypeIds: ["pattern.paired"],
       demand:
         "Continue a table of teams and players in the same way to find a missing count",
-      status: "partial",
-      templateIds: ["staar-table-rule-choice", "table-rule-sentence"],
+      status: "covered",
+      templateIds: ["situation-pair-table"],
       limitations:
-        "The templates choose a table for a stated rule or complete a rule sentence; extending a ratio table to a new input to find a missing value is not practiced.",
+        "situation-pair-table completes a table of groups and members, with the same number in every group, for a new number of groups, by entry; the choices are plain numbers.",
+      labeledBy: "agent:types-to-date-relabel",
+      labeledAt: "2026-12-22",
     },
     {
       item: { number: "43", page: "PDF p.49" },

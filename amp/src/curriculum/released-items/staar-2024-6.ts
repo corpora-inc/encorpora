@@ -37,9 +37,11 @@ export const staar2024Grade6 = defineLedger(
       archetypeIds: ["equation.truth", "linear.solve"],
       demand: "Choose the equation that is true when x is five",
       status: "partial",
-      templateIds: ["check-equation-candidate"],
+      templateIds: ["substitution-match-table", "check-equation-candidate"],
       limitations:
-        "check-equation-candidate checks one proposed integer in one equation; testing four equations against a stated value is not practiced.",
+        "substitution-match-table marks each of four or five equations true or not true for a stated value, as linked parts; choosing the one true equation in a single choice is not practiced.",
+      labeledBy: "agent:types-to-date-relabel",
+      labeledAt: "2026-12-22",
     },
     {
       item: { number: "2", page: "rationale PDF p.2" },
@@ -109,10 +111,12 @@ export const staar2024Grade6 = defineLedger(
       archetypeIds: ["measure.volume"],
       demand:
         "Find the height of a prism from its volume and the area of its base",
-      status: "partial",
-      templateIds: ["prism-missing-edge", "prism-volume-edges"],
+      status: "covered",
+      templateIds: ["prism-volume-edges"],
       limitations:
-        "prism-missing-edge recovers an edge from the volume and two edges; a given base area with the height unknown is not practiced.",
+        "prism-volume-edges (base area) finds the height of a prism from its volume and the area of its base, by entry; the choices are plain numbers.",
+      labeledBy: "agent:types-to-date-relabel",
+      labeledAt: "2026-12-22",
     },
     {
       item: { number: "8", page: "rationale PDF p.9" },
@@ -133,10 +137,12 @@ export const staar2024Grade6 = defineLedger(
       archetypeIds: ["angle.relationships"],
       demand:
         "Order a triangle's sides from greatest to least using two given angles",
-      status: "partial",
-      templateIds: ["triangle-angle-sum"],
+      status: "covered",
+      templateIds: ["triangle-side-angle-order"],
       limitations:
-        "triangle-angle-sum finds the third angle; relating the largest angle to the longest side is not practiced.",
+        "triangle-side-angle-order gives two angles of a triangle and orders the sides from longest to shortest or shortest to longest, after the third angle is found.",
+      labeledBy: "agent:types-to-date-relabel",
+      labeledAt: "2026-12-22",
     },
     {
       item: { number: "10", page: "rationale PDF p.12" },

@@ -106,10 +106,12 @@ export const vasolGrade3 = defineLedger(
       standards: ["SOL.2009.3.1a"],
       archetypeIds: ["number.number-word-form"],
       demand: "Choose the word form of a five-digit numeral",
-      status: "partial",
-      templateIds: ["staar-number-word-form"],
+      status: "covered",
+      templateIds: ["number-name-numeral"],
       limitations:
-        "staar-number-word-form chooses a number from counts of place values; reading a five-digit numeral into words among choices that swap thousands and hundreds is not practiced.",
+        "number-name-numeral chooses the words for a numeral with five or six digits; the other choices swap the thousands and the hundreds or misplace a digit.",
+      labeledBy: "agent:types-to-date-relabel",
+      labeledAt: "2026-12-22",
     },
     {
       item: { number: "7", page: "PDF p.11" },
@@ -372,10 +374,12 @@ export const vasolGrade3 = defineLedger(
       standards: ["SOL.2009.3.10a"],
       archetypeIds: ["measure.area"],
       demand: "Find the perimeter of an irregular shaded figure on a unit grid",
-      status: "partial",
-      templateIds: ["rectangle-border-length"],
+      status: "covered",
+      templateIds: ["polygon-perimeter"],
       limitations:
-        "rectangle-border-length finds the perimeter of a rectangle; counting the boundary units of an irregular figure on a grid is not practiced.",
+        "polygon-perimeter (grid) finds the perimeter of a shaded figure drawn on a grid of unit squares, by entry; the choices are plain numbers.",
+      labeledBy: "agent:types-to-date-relabel",
+      labeledAt: "2026-12-22",
     },
     {
       item: { number: "29", page: "PDF p.35" },
@@ -466,10 +470,12 @@ export const vasolGrade3 = defineLedger(
       archetypeIds: ["data.table-to-graph", "data.picture-graph"],
       demand:
         "Choose the bar graph that shows the same data as a picture graph with a key of two inches",
-      status: "partial",
-      templateIds: ["graph-of-paired-values", "picture-graph-questions"],
+      status: "covered",
+      templateIds: ["scaled-graph-from-table"],
       limitations:
-        "picture-graph-questions reads a picture graph and graph-of-paired-values chooses a plot for a table; converting a scaled picture graph into a bar graph is not practiced.",
+        "scaled-graph-from-table shows a picture graph with a scaled key and chooses, among four drawn bar graphs, the one with the same data.",
+      labeledBy: "agent:types-to-date-relabel",
+      labeledAt: "2026-12-22",
     },
     {
       item: { number: "37", page: "PDF p.43" },

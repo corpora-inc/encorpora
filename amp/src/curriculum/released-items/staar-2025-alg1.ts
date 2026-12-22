@@ -104,10 +104,12 @@ export const staarAlgebra1 = defineLedger(
       archetypeIds: ["function.domain-range"],
       demand:
         "Choose the quadratic whose range is all values at least negative one",
-      status: "partial",
-      templateIds: ["parabola-vertex", "quadratic-form-conversion"],
+      status: "covered",
+      templateIds: ["rule-domain-range"],
       limitations:
-        "Related families find a vertex or choose the form showing a minimum; deciding the range of four given quadratics is not practiced.",
+        "rule-domain-range (which-rule) states a range such as all values at least a number and chooses the quadratic in vertex form or the absolute-value rule that has it.",
+      labeledBy: "agent:types-to-date-relabel",
+      labeledAt: "2026-12-22",
     },
     {
       item: {
@@ -187,10 +189,12 @@ export const staarAlgebra1 = defineLedger(
       archetypeIds: ["inequality.graph"],
       demand:
         "Choose the graph that shows the solution set of a two-variable inequality in standard form",
-      status: "partial",
-      templateIds: ["half-plane-inequality"],
+      status: "covered",
+      templateIds: ["inequality-graph-choice"],
       limitations:
-        "half-plane-inequality names the inequality for a shaded region; the inverse, choosing a graph for an inequality with a solid boundary, is not practiced.",
+        "inequality-graph-choice chooses, among four drawn regions, the graph of an inequality in standard or slope-intercept form; the others change the side shaded or the solid or dashed boundary.",
+      labeledBy: "agent:types-to-date-relabel",
+      labeledAt: "2026-12-22",
     },
     {
       item: {
@@ -202,10 +206,12 @@ export const staarAlgebra1 = defineLedger(
       archetypeIds: ["system.solve"],
       demand:
         "Solve a system with one equation already solved for y by substitution and give the value of x",
-      status: "partial",
-      templateIds: ["linear-system-x", "linear-system-pair"],
+      status: "covered",
+      templateIds: ["sat-entry-system-solve", "linear-system-pair"],
       limitations:
-        "linear-system-x checked samples have whole-number solutions and linear-system-pair chooses an ordered pair; the item's fractional x value with a substitution setup is not practiced as a single value.",
+        "sat-entry-system-solve enters one variable of a two-equation system, with whole or fractional results; an equation already solved for y is a simpler case and the choices are plain numbers.",
+      labeledBy: "agent:types-to-date-relabel",
+      labeledAt: "2026-12-22",
     },
     {
       item: {
@@ -243,13 +249,15 @@ export const staarAlgebra1 = defineLedger(
       },
       responseFormat: "choice",
       standards: ["TEKS.A1.3.2.H"],
-      archetypeIds: ["inequality.context"],
+      archetypeIds: ["inequality.context", "system.from-graph"],
       demand:
         "Choose the two-variable inequality for a budget of two ingredients with different prices per pound",
-      status: "partial",
-      templateIds: ["constraint-feasible", "inequality-context-bound"],
+      status: "covered",
+      templateIds: ["system-equation-choice", "constraint-feasible"],
       limitations:
-        "Related families choose a one-variable inequality or test points of a stated region; writing a two-variable cost inequality is not practiced.",
+        "system-equation-choice (system of inequalities) chooses the pair of two-variable inequalities for a story, one of them the price or amount of each kind times its count compared with a total; the item asks for that one inequality.",
+      labeledBy: "agent:types-to-date-relabel",
+      labeledAt: "2026-12-22",
     },
     {
       item: {
@@ -275,10 +283,12 @@ export const staarAlgebra1 = defineLedger(
       archetypeIds: ["function.domain-range"],
       demand:
         "Choose the range of a discrete linear cost function whose inputs are whole numbers of tickets",
-      status: "partial",
+      status: "covered",
       templateIds: ["context-domain-range"],
       limitations:
-        "context-domain-range chooses a domain for a context function; the discrete range of cost values is not practiced.",
+        "context-domain-range asks for the range as well as the domain of a function whose inputs are whole numbers of items, such as the multiples of the price up to a limit.",
+      labeledBy: "agent:types-to-date-relabel",
+      labeledAt: "2026-12-22",
     },
     {
       item: {
@@ -426,13 +436,15 @@ export const staarAlgebra1 = defineLedger(
       },
       responseFormat: "choice",
       standards: ["TEKS.A1.4.8.A"],
-      archetypeIds: ["nonlinear.quadratic"],
+      archetypeIds: ["nonlinear.quadratic", "quadratic.context"],
       demand:
         "Write and solve a quadratic from a deck area and choose the positive width",
-      status: "partial",
-      templateIds: ["quadratic-expanded-solutions", "quadratic-context-model"],
+      status: "covered",
+      templateIds: ["quadratic-context-model"],
       limitations:
-        "Related families solve a stated quadratic by factoring or use a quadratic model; setting a product equal to an area and choosing the valid root are not practiced.",
+        "quadratic-context-model gives a rectangle's width as x, its length as x plus a number and its area, and asks for the width; the learner writes the product, solves the quadratic and rejects the negative root, which is a choice.",
+      labeledBy: "agent:types-to-date-relabel",
+      labeledAt: "2026-12-22",
     },
     {
       item: {
@@ -626,10 +638,12 @@ export const staarAlgebra1 = defineLedger(
       archetypeIds: ["inequality.graph"],
       demand:
         "Choose the graph that shows a system of two linear inequalities with one dashed and one solid boundary",
-      status: "partial",
-      templateIds: ["half-plane-inequality"],
+      status: "covered",
+      templateIds: ["inequality-graph-choice"],
       limitations:
-        "half-plane-inequality names the inequality of one shaded region; choosing the graph of a system is not practiced.",
+        "inequality-graph-choice (system) chooses the drawn region of two linear inequalities, one with a solid and one with a dashed boundary, among four graphs.",
+      labeledBy: "agent:types-to-date-relabel",
+      labeledAt: "2026-12-22",
     },
     {
       item: {
@@ -750,10 +764,12 @@ export const staarAlgebra1 = defineLedger(
       archetypeIds: ["nonlinear.rational-radical"],
       demand:
         "Solve an equation that sets two fractions with variable denominators equal",
-      status: "partial",
-      templateIds: ["rational-equation-one-denominator"],
+      status: "covered",
+      templateIds: ["sat-entry-rational-equation"],
       limitations:
-        "rational-equation-one-denominator clears one variable denominator; two variable denominators and cross-multiplication are not practiced.",
+        "sat-entry-rational-equation solves an equation of two fractions, each with a variable denominator, by numeric entry; the choices are plain numbers.",
+      labeledBy: "agent:types-to-date-relabel",
+      labeledAt: "2026-12-22",
     },
     {
       item: {

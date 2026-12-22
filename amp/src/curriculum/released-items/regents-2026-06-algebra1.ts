@@ -578,10 +578,12 @@ export const regentsAlgebra1June2026 = defineLedger(
       ],
       demand:
         "Find a linear regression and correlation coefficient from a table and say what the coefficient shows",
-      status: "partial",
-      templateIds: ["correlation-choice"],
+      status: "covered",
+      templateIds: ["regression-fit-compute", "correlation-choice"],
       limitations:
-        "Correlation strength is read from plots; computing a regression equation or coefficient from data, and writing an interpretation, are not practiced. The rating guide credits shown work, which AMP does not score.",
+        "regression-fit-compute (structured-work-v1) enters the slope, the intercept and the correlation coefficient of a line fit to a table of pairs, then chooses what the coefficient shows, the three parts the rating guide credits. The type supplies the means and distances and takes exact decimals; the item rounds calculator output.",
+      labeledBy: "agent:types-to-date-relabel",
+      labeledAt: "2026-12-22",
     },
     {
       section: "Part III",

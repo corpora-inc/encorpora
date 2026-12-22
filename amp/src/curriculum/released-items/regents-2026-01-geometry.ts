@@ -280,9 +280,11 @@ export const regentsGeometryJanuary2026 = defineLedger(
       demand:
         "Find an angle formed by a transversal across parallel lines using a perpendicular segment and a given angle",
       status: "partial",
-      templateIds: ["parallel-lines-angle", "triangle-angle-sum"],
+      templateIds: ["angle-chase-chain", "parallel-lines-angle"],
       limitations:
-        "The families find an angle from parallel lines or a triangle sum. Chaining a right angle, alternate interior angles and a triangle sum across a perpendicular segment is not practiced.",
+        "angle-chase-chain chains a right angle, a triangle sum and a parallel segment to find an angle, but describes the figure in words; reading the chain from a drawn transversal and perpendicular is not practiced.",
+      labeledBy: "agent:types-to-date-relabel",
+      labeledAt: "2026-12-22",
     },
     {
       section: "Part I",
@@ -569,7 +571,9 @@ export const regentsGeometryJanuary2026 = defineLedger(
       status: "partial",
       templateIds: ["circle-angles", "inscribed-polygon-reasoning"],
       limitations:
-        "The families find a measure in a circle and choose steps of an inscribed construction. Writing the explanation from the inscribed angle theorem has no protocol.",
+        "circle-angles (inscribed right angle) chooses the statement that the side opposite the right angle is a diameter and the reason for it. Writing the explanation has no protocol.",
+      labeledBy: "agent:types-to-date-relabel",
+      labeledAt: "2026-12-22",
     },
     {
       section: "Part III",

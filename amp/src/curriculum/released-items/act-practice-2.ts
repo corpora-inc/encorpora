@@ -39,10 +39,12 @@ export const actPractice2 = defineLedger(
       archetypeIds: ["probability.event-sets"],
       demand:
         "Read the count in two of three sets but not the third from a three-circle Venn diagram",
-      status: "partial",
+      status: "covered",
       templateIds: ["event-set-count"],
       limitations:
-        "event-set-count reads intersections and complements from two-set Venn diagrams; no family draws three overlapping sets.",
+        "event-set-count (three circles) reads the count in two named circles but not the third from a three-set Venn diagram, by entry; the choices are plain numbers.",
+      labeledBy: "agent:types-to-date-relabel",
+      labeledAt: "2026-12-22",
     },
     {
       item: { number: "2", page: "PDF p.16; scoring key PDF p.6" },
@@ -277,13 +279,15 @@ export const actPractice2 = defineLedger(
       item: { number: "22", page: "PDF p.21; scoring key PDF p.6" },
       responseFormat: "choice",
       standards: ["act.F"],
-      archetypeIds: ["sequence.recursive"],
+      archetypeIds: ["sequence.recursive", "discrete.fib-growth"],
       demand:
         "Find a later term of a sequence in which each term is the sum of the two before it, starting from a negative term",
-      status: "partial",
-      templateIds: ["nonlinear-recursion-term", "recursion-term-steps"],
+      status: "covered",
+      templateIds: ["fd-fib-growth"],
       limitations:
-        "Recursion families build each term from the previous term alone; a rule that adds the two preceding terms is not practised.",
+        "fd-fib-growth builds each term as the sum of the two before it and enters a later or an earlier term; the starting terms are positive, and the choices are plain numbers.",
+      labeledBy: "agent:types-to-date-relabel",
+      labeledAt: "2026-12-22",
     },
     {
       item: { number: "23", page: "PDF p.22; scoring key PDF p.6" },
@@ -382,10 +386,12 @@ export const actPractice2 = defineLedger(
       archetypeIds: ["probability.event-sets", "probability.likelihood-scale"],
       demand:
         "Choose a possible value of P(A and B) when event B can occur only with A and neither event is certain",
-      status: "partial",
-      templateIds: ["probability-on-number-line", "event-set-count"],
+      status: "covered",
+      templateIds: ["event-relationship"],
       limitations:
-        "probability-on-number-line keeps chances between 0 and 1 and event-set-count counts intersections; reasoning about the values an intersection can take when one event implies the other is not practised.",
+        "event-relationship says one event can happen only when the other does, gives one probability and chooses a possible value of P(A and B).",
+      labeledBy: "agent:types-to-date-relabel",
+      labeledAt: "2026-12-22",
     },
     {
       item: { number: "32", page: "PDF p.24; scoring key PDF p.6" },
