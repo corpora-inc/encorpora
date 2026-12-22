@@ -5,6 +5,17 @@
 // notes over a leap and the way home; it is turned over, answered and
 // stretched, and rests more than it plays. A marimba goes round in ten against
 // the twelve of the bar, so the two meet every fifth bar and never sit still.
+//
+// For Tidebloom, in place of its sound.ts:
+//   pickup       sound("lift")                 place(cells)   sound("place", { degree: column, weight: cells / 9 })
+//   burst(i, n)  sound("tile", { degree: n * 2 + (i >> 1) })  wash           sound("wash", { weight: lines / 3 })
+//   freed        sound("freed")                back, hint     sound("back"), sound("hint")
+//   click        sound("tap")                  two lines or more, a swell   cue("clear")
+//   win          cue("win")                    over           cue("over")
+//   good, gift   cue("gift")
+//   set({ intensity: tiles in the pool / 40, progress: goals met / goals })
+//   to("rising") while the tray hardly fits, back to("play") when it does;
+//   to("problem") before a problem is asked; to("cove") in the cove and the shop
 
 import { ionian } from "../book/modes.ts"
 import { defineScore, meter } from "../score.ts"
