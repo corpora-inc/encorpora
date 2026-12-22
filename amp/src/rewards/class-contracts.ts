@@ -39,6 +39,39 @@ export type RewardClassOpen = Extract<RewardClass, { available: true }>;
 /** `POST /school/classes/:class/rewards/students/:student`. */
 export const rewardLeaveOffSchema = z.strictObject({ leftOff: z.boolean() });
 
+/** A game on the arcade's shelf as the class's adults see it: what it is,
+ * and what they chose. */
+const rewardGame = z.object({
+  id: z.string(),
+  title: z.string(),
+  /** The manifest's line for an adult. */
+  line: z.string(),
+  image: z.string(),
+  /** On for the class, unless its adults turned it off. */
+  on: z.boolean(),
+  /** Students left off this one game, by roster person. */
+  leftOff: z.array(z.uuid()),
+});
+export type RewardGame = z.infer<typeof rewardGame>;
+/** `GET /school/classes/:class/rewards/games`, in the shelf's order. */
+export const rewardGamesResource = z.object({ games: z.array(rewardGame) });
+export type RewardGames = z.infer<typeof rewardGamesResource>;
+/** `GET /school/classes/:class/rewards/games/:game`: a game's own files, for
+ * an adult to try it. */
+export const rewardGameResource = z.object({
+  /** The manifest as the server validated it at start (`GameManifest`). */
+  manifest: z
+    .object({
+      id: z.string(),
+      title: z.string(),
+      orientation: z.enum(["any", "landscape", "portrait"]),
+    })
+    .passthrough(),
+  entry: z.string(),
+});
+/** `POST /school/classes/:class/rewards/games/:game`. */
+export const rewardGameWriteSchema = z.strictObject({ on: z.boolean() });
+
 /** `GET /school/classes/:class/rewards/students?from&to`: per student over
  * the range, in their own days. */
 export const rewardReportResource = z.strictObject({

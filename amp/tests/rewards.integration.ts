@@ -72,6 +72,17 @@ test(
       const learning = new PostgresRepository(scoped.href, {
         ...(rewards ? { rewards } : {}),
       });
+      /** The queries this server has asked, counted. */
+      const asked = { queries: 0 };
+      learning.pool.on("connect", (client: PoolClient) => {
+        const query = client.query.bind(client) as (
+          ...args: unknown[]
+        ) => unknown;
+        client.query = ((...args: unknown[]) => {
+          asked.queries++;
+          return query(...args);
+        }) as typeof client.query;
+      });
       const app = buildApp({ repository: learning, authenticate });
       const services: SchoolServices = {
         secret,
@@ -102,7 +113,7 @@ test(
           await learning.close();
         },
       });
-      return { app, learning, services };
+      return { app, learning, services, asked };
     };
     const secret = randomUUID();
     const origin = "https://amp.example.test";
@@ -457,6 +468,60 @@ test(
             ]),
           [["Maya", false]],
         );
+      },
+    );
+
+    await t.test(
+      "AMP_REWARDS=all costs a learner with rewards off no query in practice",
+      async () => {
+        const unset = await server(undefined);
+        const all = await server("all");
+        /** The queries a request makes, the pool's own setup aside. */
+        const counted = async (
+          via: typeof all,
+          run: () => Promise<unknown>,
+        ) => {
+          await run();
+          const before = via.asked.queries;
+          await run();
+          return via.asked.queries - before;
+        };
+        const read = (via: typeof all) =>
+          counted(via, async () => {
+            const response = await get(
+              `/api/v1/learners/${maya.learnerId}/practice-state`,
+              maya.parent,
+              via.app,
+            );
+            assert.equal(response.statusCode, 200, response.body);
+            assert.equal("rewards" in response.json(), false, response.body);
+          });
+        const without = await read(unset);
+        assert.ok(without > 0);
+        assert.equal(await read(all), without, "the practice-state read");
+        const right = async (via: typeof all) => {
+          const problems = [
+            await serve(maya.parent, maya.learnerId),
+            await serve(maya.parent, maya.learnerId),
+          ];
+          return counted(via, async () => {
+            const problem = problems.shift()!;
+            const response = await post(
+              `/api/v1/learners/${maya.learnerId}/attempts`,
+              maya.parent,
+              {
+                problemId: problem.public.id,
+                requestId: randomUUID(),
+                response: problem.answer,
+              },
+              via.app,
+            );
+            assert.equal(response.statusCode, 200, response.body);
+          });
+        };
+        // The learner's first answers write what later ones only read.
+        await right(unset);
+        assert.equal(await right(all), await right(unset), "an answer");
       },
     );
 

@@ -153,7 +153,7 @@ import type { ProblemFlag } from "../feedback/problem-flags";
 import type { FilmFlag } from "../feedback/film-flags";
 import { saveFilmFlag } from "../feedback/film-flag-store.js";
 import type { RewardsAvailability } from "../rewards/availability.js";
-import { RewardStore } from "../rewards/store.js";
+import { RewardStore, rewardsPossibleSql } from "../rewards/store.js";
 import type { WorkbookRecord } from "../workbook/contracts";
 import {
   UNCHOSEN_ADULT_START,
@@ -609,8 +609,11 @@ export class PostgresRepository implements Repository {
           403,
           "Parent consent is required before collecting learning data",
         );
+      // Where rewards are offered, the same read says whether they could be on
+      // for this learner, so practice with them off asks nothing more.
+      const { rewards } = this.options;
       const found = await client.query(
-        "SELECT * FROM amp_learners WHERE id=$1 AND account_id=$2 AND deleted_at IS NULL FOR UPDATE",
+        `SELECT *${rewards ? `,${rewardsPossibleSql("$1")} AS rewards_possible` : ""} FROM amp_learners WHERE id=$1 AND account_id=$2 AND deleted_at IS NULL FOR UPDATE`,
         [learnerId, accountId],
       );
       if (!found.rowCount) throw new ApiError(404, "Learner not found");
@@ -628,7 +631,7 @@ export class PostgresRepository implements Repository {
           learnerId,
           this.limits,
           found.rows[0],
-          this.options.rewards,
+          found.rows[0].rewards_possible ? rewards : undefined,
         ),
       );
       await client.query("COMMIT");

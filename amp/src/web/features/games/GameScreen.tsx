@@ -431,9 +431,22 @@ function GameStage({
             // away too long, rewards off): the market's own line, with what
             // opens it again or the way back to practice.
             <div className={styles.cover} data-game-closed={stop}>
-              <div className={styles.status}>
-                <ClosedVisit view={view} />
-              </div>
+              {view.refused && view.open ? (
+                // An adult turned the game off, and the visit went on
+                // elsewhere: the way on is the rest of the arcade.
+                <>
+                  <p className={styles.coverLine}>
+                    That game isn’t in the arcade.
+                  </p>
+                  <Button variant="primary" onClick={toArcade}>
+                    Arcade
+                  </Button>
+                </>
+              ) : (
+                <div className={styles.status}>
+                  <ClosedVisit view={view} />
+                </div>
+              )}
             </div>
           ) : null}
         </div>

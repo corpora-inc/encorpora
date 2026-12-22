@@ -85,6 +85,7 @@ function view(on: RewardsOn | null): MarketView {
     on,
     read: true,
     open: on?.session ?? null,
+    refused: false,
     left: on?.session
       ? {
           seconds: 2400,

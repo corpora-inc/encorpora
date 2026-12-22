@@ -14,6 +14,7 @@ export function Switch({
   detail,
   disabled = false,
   busy = false,
+  bare = false,
 }: {
   checked: boolean;
   onChange: (checked: boolean) => void;
@@ -24,13 +25,16 @@ export function Switch({
   /** Its change is saving: it takes no new one but keeps the focus (a
    * native disable would drop it). */
   busy?: boolean;
+  /** Only the track, for the end of a row whose own content says what it
+   * switches; `label` still names it. */
+  bare?: boolean;
 }) {
   const id = useId();
   return (
     <button
       type="button"
       role="switch"
-      className={styles.row}
+      className={`${styles.row} ${bare ? styles.bare : ""}`}
       aria-checked={checked}
       aria-label={label}
       aria-describedby={detail ? `${id}-detail` : undefined}
@@ -40,10 +44,12 @@ export function Switch({
         if (!busy) onChange(!checked);
       }}
     >
-      <span className={styles.text} aria-hidden="true">
-        <span>{label}</span>
-        {detail && <small className={styles.detail}>{detail}</small>}
-      </span>
+      {!bare && (
+        <span className={styles.text} aria-hidden="true">
+          <span>{label}</span>
+          {detail && <small className={styles.detail}>{detail}</small>}
+        </span>
+      )}
       {detail && (
         <span id={`${id}-detail`} className={styles.hidden}>
           {detail}
