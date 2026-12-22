@@ -112,7 +112,7 @@ export class BoardView {
   private readonly blooms = new Map<number, number>()
   private waves: { x: number; y: number; t: number; force: number; met: Set<number> }[] = []
   /** Frogs that have no move, and the pads that stop them: the end of a game, told. */
-  private stuckAt: { pads: readonly number[]; t: number } | null = null
+  private stuckAt: { pads: readonly number[]; ways: readonly { from: number; to: number }[]; t: number } | null = null
   /** Who sings at the end. */
   private singing: Side | 0 = 0
 
@@ -221,7 +221,7 @@ export class BoardView {
 
   /** Pads whose frogs cannot go anywhere: they look about and shake, and every pad that stops them is ringed. */
   showStuck(side: Side): void {
-    const stops = new Set<number>()
+    const ways: { from: number; to: number }[] = []
     for (const f of this.frogs) {
       if (f.side !== side || f.gone) continue
       f.shake = 1.3
@@ -229,10 +229,10 @@ export class BoardView {
       const hi = f.king ? 4 : lo + 2
       for (let d = lo; d < hi; d++) {
         const p = this.pond.near[f.pad * 4 + d] as number
-        if (p >= 0) stops.add(p)
+        if (p >= 0) ways.push({ from: f.pad, to: p })
       }
     }
-    this.stuckAt = { pads: [...stops], t: this.t }
+    this.stuckAt = { pads: [...new Set(ways.map((w) => w.to))], ways, t: this.t }
   }
 
   get stops(): readonly number[] {
@@ -940,22 +940,31 @@ export class BoardView {
 
     this.drawFrogs(g)
     if (this.stuckAt) {
-      // A pad that stops them: a ring with a bar across, dark under light.
+      // Each way out has a bar across it, and what stands there is ringed; nobody's face is covered.
       const k = Math.min(1, (this.t - this.stuckAt.t) / 0.25)
-      for (const pad of this.stuckAt.pads) {
-        const c = this.where(pad)
-        const q = cell * 0.46 * (this.calm ? 1 : 1.35 - k * 0.35)
-        for (const [color, w] of [["rgba(9, 36, 46, 0.85)", 0.15], ["#ffd9a0", 0.085]] as const) {
-          g.globalAlpha = k
-          g.strokeStyle = color
-          g.lineWidth = cell * w
-          g.lineCap = "round"
-          g.beginPath()
-          g.arc(c.x, c.y, q, 0, TAU)
-          g.moveTo(c.x - q * 0.7, c.y + q * 0.7)
-          g.lineTo(c.x + q * 0.7, c.y - q * 0.7)
-          g.stroke()
+      const grow = this.calm ? 1 : 1.35 - k * 0.35
+      g.lineCap = "round"
+      g.globalAlpha = k
+      for (const [color, w] of [["rgba(9, 36, 46, 0.85)", 0.14], ["#ffb54a", 0.08]] as const) {
+        g.strokeStyle = color
+        g.lineWidth = cell * w
+        g.beginPath()
+        for (const pad of this.stuckAt.pads) {
+          const c = this.where(pad)
+          g.moveTo(c.x + r * 0.98 * grow, c.y)
+          g.ellipse(c.x, c.y, r * 0.98 * grow, r * 0.93 * grow, 0, 0, TAU)
         }
+        for (const way of this.stuckAt.ways) {
+          const from = this.where(way.from)
+          const to = this.where(way.to)
+          const x = (from.x + to.x) / 2
+          const y = (from.y + to.y) / 2
+          const dx = (to.y - from.y) * 0.17
+          const dy = -(to.x - from.x) * 0.17
+          g.moveTo(x - dx, y - dy)
+          g.lineTo(x + dx, y + dy)
+        }
+        g.stroke()
       }
       g.globalAlpha = 1
     }

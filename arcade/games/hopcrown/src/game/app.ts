@@ -702,7 +702,7 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
       () => {
         if (match !== now) return
         if (now.over) finish()
-        else if (crowned) {
+        else if (crowned && m.caps.length < 3) {
           says("crownYou")
           feel("wow", 1)
         } else if (m.caps.length > 1) {
@@ -775,7 +775,7 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
     if (side !== 1) return
     if (of > 2) view.bloom(pad)
     if (n === of && n > 2) grand(pad, n)
-    if (n < 2) return
+    if (n < 2 || (n === 2 && of > 2)) return
     momentIs = "multihop"
     momentFor = 1.6
     const at = view.focus()

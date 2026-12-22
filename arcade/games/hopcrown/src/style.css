@@ -1727,3 +1727,24 @@ button:disabled {
     padding: 0 5px;
   }
 }
+
+/* A little water behind each rival, so a white bobble or a white flower shows on a white card. */
+.rival:not(.locked) .portrait {
+  border-radius: 24px;
+  background: radial-gradient(closest-side, rgba(77, 180, 189, 0.38), rgba(77, 180, 189, 0.16) 75%, transparent);
+}
+/* On the smallest phones the card gives the pond more room. */
+@media (orientation: portrait) and (max-height: 640px) {
+  .result .card {
+    padding: 40px 14px 12px;
+  }
+  .result .flowers.big .ic {
+    --s: 36px;
+  }
+  .result .flowers.big {
+    gap: 38px;
+  }
+  .result .card-words {
+    font-size: 22px;
+  }
+}

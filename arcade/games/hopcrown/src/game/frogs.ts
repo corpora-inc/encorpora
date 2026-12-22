@@ -33,7 +33,7 @@ export const FROG_SKINS: Record<string, Skin> = {
   wood: { body: "#e9b98a", shade: "#b9804f", belly: "#fff3df", toes: "#dda270", iris: "#ffcf66", mark: "mask", ink: "#6a3f28" },
   redeye: { body: "#86e65a", shade: "#3fae3f", belly: "#ffffff", toes: "#ff8b2e", iris: "#ff3b30", mark: "sides", ink: "#4a7dff", shape: "slit" },
   moor: { body: "#a9c0ff", shade: "#6c86e6", belly: "#eef1ff", toes: "#93abff", iris: "#ffe08a", mark: "stripe", ink: "#dfe7ff" },
-  moss: { body: "#c3cf7a", shade: "#83944a", belly: "#eef1cf", toes: "#a9b765", iris: "#f2e6a0", mark: "moss", ink: "#5f7a34", shape: "tufts" },
+  moss: { body: "#c3cf7a", shade: "#83944a", belly: "#eef1cf", toes: "#a9b765", iris: "#f2e6a0", mark: "moss", ink: "#7f9a48", shape: "tufts" },
   glass: { body: "#c9f5c4", shade: "#86cf9c", belly: "#f3fff2", toes: "#dcfbd2", iris: "#ffe27a", mark: "glass", ink: "#ff6f86", shape: "clear" },
   moon: { body: "#dcd3ff", shade: "#9a8be0", belly: "#ffffff", toes: "#fff0b8", iris: "#ffe9a0", mark: "stars", ink: "#fff6c9" },
   horned: { body: "#c8e08a", shade: "#7f9a3f", belly: "#fff6da", toes: "#d9a866", iris: "#ffcf5a", mark: "bands", ink: "#8a4f2c", shape: "horns" },
@@ -106,7 +106,7 @@ function paintBehind(g: G, skin: Skin, rim: string): void {
         const a = Math.PI * (0.94 + (i / 25) * 1.12)
         const x = Math.cos(a) * 0.86
         const y = Math.sin(a) * 0.74 + 0.02
-        g.fillStyle = i % 2 ? skin.shade : skin.ink
+        g.fillStyle = i % 2 ? skin.shade : skin.body
         g.beginPath()
         g.arc(x, y, 0.085 + seeded(i + 3) * 0.05, 0, Math.PI * 2)
         g.fill()
