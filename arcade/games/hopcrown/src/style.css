@@ -1748,3 +1748,32 @@ button:disabled {
     font-size: 22px;
   }
 }
+@media (max-width: 359px) {
+  .pips {
+    gap: 2px;
+  }
+  .pips .ic {
+    --s: 14px;
+  }
+}
+@media (min-width: 1000px) and (min-height: 640px) {
+  .wide .rival .portrait {
+    --s: clamp(52px, 21vh, 230px);
+  }
+}
+/* A phone on its side: every line counts. */
+.wide.short .rivals .tab {
+  height: 44px;
+}
+.wide.short .rule .picture {
+  display: none;
+}
+.wide.short .card .why {
+  font-size: 14px;
+  line-height: 1.1;
+  gap: 8px;
+}
+.wide.short .card .why .picture {
+  --s: 28px;
+  border-radius: 8px;
+}
