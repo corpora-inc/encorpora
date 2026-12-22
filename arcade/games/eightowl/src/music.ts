@@ -1,0 +1,118 @@
+// Round the Rafters: owls passing one tune about in the dark, a note each.
+//
+// The tuning is Ptolemy's even diatonic, the string cut at 12, 11, 10 and 9:
+// four steps each a little wider than the last, and a third that is neither
+// bright nor sad. The bar is ten, as three, two, three and two (the shape of
+// jhaptal, turned round), so nobody's turn is quite as long as the last. The
+// manner is a hocket: no pipe has the tune. Each owl holds one or two notes of
+// it and waits for the others, as pipers do who share a scale between them.
+// What is taken is the principle; no piece is quoted.
+//
+// The one idea: a pipe for each player. Two at the table and two pipes trade;
+// a third and a fourth come in as owls sit down. It is the game: my turn,
+// yours, hers, and the tune is what goes round.
+
+import { defineScore, meter } from "../../../parts/music/score.ts"
+import { air, shaken, skin, string, struck } from "../../../parts/music/voices.ts"
+import { ptolemyEven, shift } from "../../../parts/music/world.ts"
+
+export const SCORE = defineScore({
+  id: "round-the-rafters",
+  title: "Round the Rafters",
+  about: "Owls passing one tune about in the dark, a note each: hollow pipes in hocket over a plucked bass and a ten of three, two, three, two, in Ptolemy's even diatonic.",
+  tonic: 161.3,
+  scale: ptolemyEven,
+  pure: false,
+  meter: meter(3, 2, 3, 2),
+  bpm: 74,
+  feel: { human: 8 },
+  rush: 0.05,
+  space: { seconds: 1.7, bright: 3300, before: 16, level: -9 },
+  trim: 10,
+
+  voices: {
+    // An owl: a stopped pipe, almost all fundamental, with the air heard first.
+    hoot: air({ partials: [1, 0.05, 0.2, 0.02, 0.05], wide: 6, breath: 0.3, breathAt: [900, 1.5], body: [[420, 2, 0.6]], spread: 0.15, attack: 0.055, release: 0.2, glide: 0.09, room: 0.5 }),
+    pipe: air({ partials: [1, 0.14, 0.3, 0.05, 0.1, 0.03], wide: 8, breath: 0.24, breathAt: [1600, 1.5], body: [[700, 2, 0.5]], spread: 0.18, attack: 0.045, release: 0.18, glide: 0.08, vibrato: { rate: 4.4, cents: 9, after: 0.5 }, room: 0.5 }),
+    gut: string({ at: 0.24, edge: 0.3, sustain: 1.1, gut: 1, stiff: 0.00004, body: [[150, 3, 0.8], [330, 2, 0.6]], buzz: 0.05, bright: 10, ring: true, room: 0.16 }),
+    psaltery: string({ at: 0.13, edge: 0.7, sustain: 1.7, gut: 0.35, stiff: 0.0001, body: [[310, 2, 0.6], [980, 2, 0.5]], ring: true, bright: 14, room: 0.36 }),
+    rafters: air({ partials: [1, 0.55, 0.3, 0.2, 0.1, 0.06], wide: 18, breath: 0.2, breathAt: [640, 1.4], body: [[350, 3, 0.6]], spread: 0.5, attack: 1.2, release: 1.8, bright: 7, room: 0.4 }),
+    beam: struck({ rings: [[1, 1, 0.3], [2.6, 0.2, 0.1], [4.9, 0.1, 0.04]], around: 420, beater: [1500, 3, 0.16], rough: 20, body: [[300, 2, 0.5]], bright: 12, room: 0.26 }),
+    bell: struck({ rings: [[1, 1, 1.7], [2.02, 0.3, 0.9], [2.74, 0.22, 0.5], [5.2, 0.08, 0.15]], around: 640, beater: [2400, 3, 0.07], rough: 10, bright: 12, room: 0.55 }),
+    drum: skin({ tune: 107.5, head: "plain", t60: 0.34, drop: 1.7, edge: 0.3, slap: [720, 6, 0.25], room: 0.2 }),
+    wing: shaken({ at: 2100, q: 0.9, long: 0.13, seeds: 16, room: 0.25 }),
+    card: shaken({ at: 3300, q: 1.2, long: 0.024, seeds: 8, room: 0.18 }),
+    riffle: shaken({ at: 2900, q: 1.3, long: 0.32, seeds: 26, room: 0.22 }),
+    night: air({ partials: [], wide: 0, breath: 1, breathAt: [620, 1.7], body: [[1500, 3, 0.5]], spread: 1, attack: 3, release: 4.5, room: 0.15 }),
+  },
+
+  motifs: {
+    who: "4:3 2:2 3:5 | 1:3 2:2 0:5",
+    round: "0:2 1:1 2:2 4:3 3:2 | 2:3 1:2 2:5",
+    reply: "5:3 4:2 2:3 1:2 | 0:10",
+    glint: "7:3 6:2 4~:5",
+  },
+  sections: {
+    perch: { chords: "0 | 3/0 | 6/-1 | 0" },
+    beams: { chords: "3 | 0/2 | 5/-2 | 4sus/-3" },
+    loft: { chords: "0 | 1/-1 | 3/-2 | 4sus/-3", shift: shift(4, 3) },
+    owlet: { chords: "5/-2 | 3/-2 | 6/-1 | 4sus/-3" },
+    home: { chords: "3 | 0" },
+  },
+  states: {
+    title: { form: "perch owlet", tempo: 7 / 8, fade: 2 },
+    play: { form: "perch beams perch loft owlet beams", fade: 1.6 },
+    close: { form: "owlet beams", tempo: 10 / 9, land: "beat", fade: 1.2 },
+    shelf: { form: "beams perch", tempo: 15 / 16, fade: 1.4 },
+    problem: { form: "owlet perch", tempo: 7 / 8, fade: 2.4 },
+    win: { form: "home", tempo: 9 / 8, land: "beat", next: "shelf", fade: 0.8 },
+    loss: { form: "home", tempo: 7 / 8, next: "shelf", fade: 1.2 },
+  },
+
+  layers: {
+    night: { part: "figure", voice: "night", in: "title play close shelf problem", phrase: ".:4 0:11 .:7", vary: 0, steady: true, level: -31, arc: "78697" },
+    rafters: { part: "chords", voice: "rafters", in: "title play close shelf problem win loss", count: 3, between: [160, 480], level: -22, arc: "76785" },
+    bass: { part: "figure", voice: "gut", in: "title play close shelf win", phrase: ["c0:5 c0?:3 c2:2", "c0:3 .:2 c2:3 c1?:2", "c0:8 c2?:2", "c0:3 c1?:2 c2:5"], vary: 0.35, bass: true, octave: -1, level: -15, arc: "78687", push: 5 },
+    // The hocket: where one rests, another speaks. Nobody has the tune.
+    first: { part: "figure", voice: "hoot", in: "title play close win", phrase: ["c2:2 .:3 c1:2 .:3", "c2:2 .:3 c3:1 .:4", ".:5 c1:2 .:3"], vary: 0.35, octave: 0, level: -17, arc: "787.678", pan: -0.24 },
+    second: { part: "figure", voice: "pipe", in: "play close win", phrase: [".:2 c3:1 .:4 c2:2 .:1", ".:3 c4:2 .:2 c3:1 .:2", ".:2 c3:1 .:7"], vary: 0.35, octave: 0, level: -18, arc: "8767.", pan: 0.24 },
+    third: { part: "figure", voice: "pipe", in: "play close", phrase: [".:3 c1:1 .:5 c4:1", ".:4 c2:1 .:2 c5:1 .:2"], vary: 0.4, octave: 1, level: -24, over: { intensity: 0.38 }, arc: "78.67", pan: -0.1 },
+    fourth: { part: "figure", voice: "hoot", in: "play close", phrase: ".:4 c3:1 .:4 c1:1 .:3", vary: 0.4, octave: 1, level: -24, over: { intensity: 0.6 }, arc: "7.8", pan: 0.12 },
+    strings: { part: "figure", voice: "psaltery", in: "play close shelf", phrase: ["c1:3 c3:2 c2:3 c4?:2", "c2:2 c4:3 c3:3 c1?:2", "c0:3 c2:2 c4:5"], vary: 0.5, octave: 0, level: -20, arc: "6.7857", pan: 0.16 },
+    tune: { part: "line", voice: "psaltery", in: "title play shelf", plan: "who .. round .. | ~who+1 ... reply .. | round|glint . who' ... reply ...", octave: 1, level: -17, arc: "787.8.7", pan: -0.08 },
+    beam: { part: "figure", voice: "beam", in: "play close win", phrase: "2:3 .:4 1?:2 .:4", vary: 0.3, level: -25, arc: "7.86", pan: 0.3 },
+    drum: { part: "figure", voice: "drum", in: "play close win", phrase: ["0:3 0?:2 0:3 0?:2", "0:5 0:3 0?:2", "0:3 .:2 0?:1 0:4"], vary: 0.4, level: -21, over: { intensity: 0.22 }, arc: "7876." },
+    wings: { part: "figure", voice: "wing", in: "close win", phrase: "0?:2 0:1 0?:2", vary: 0.35, level: -27, over: { danger: 0.2 }, push: -4 },
+    far: { part: "drops", voice: "hoot", in: "title shelf problem loss", every: 21, grid: 5, notes: "2:4 0:5 4:4", octave: 0, level: -22, pan: 0.3 },
+    glints: { part: "drops", voice: "bell", in: "title play problem", every: 27, grid: 1, notes: "7 9 11", octave: 1, level: -27, pan: -0.28 },
+  },
+
+  cues: {
+    win: { on: "now", parts: [{ voice: "psaltery", phrase: "0 1 2 3 4 5 6 7!:6", level: -12, octave: 1 }, { voice: "hoot", phrase: ".:3 4:2 .:1 7!:7", level: -14 }, { voice: "bell", phrase: ".:7 7:6", level: -18, octave: 1 }, { voice: "drum", phrase: "0:3 0:2 0:2 0!:4", level: -16 }], duck: { by: 4, seconds: 1.6 }, next: "win" },
+    lost: { on: "now", parts: [{ voice: "hoot", phrase: "2:3 1:2 0:6", level: -15 }, { voice: "gut", phrase: ".:5 0:6", level: -13 }], duck: { by: 3, seconds: 1.4 }, next: "loss" },
+    // The owl on the card opens its eyes: hoo, hoo-hoo.
+    owl: { on: "now", parts: [{ voice: "hoot", phrase: "4:2 .:1 4?:1 2:4", level: -12 }, { voice: "wing", phrase: "0 0? 0?", level: -21 }], duck: { by: 3, seconds: 1 } },
+    gift: { on: "now", parts: [{ voice: "psaltery", phrase: "0 2 4 6 7!:5", level: -13, octave: 1 }, { voice: "bell", phrase: ".:4 9:5", level: -19, octave: 1 }], duck: { by: 3, seconds: 1 } },
+    soft: { on: "now", parts: [{ voice: "gut", phrase: "2:2 0:5", level: -14 }] },
+  },
+  sounds: {
+    lift: { phrase: "0", voice: "card", on: "drum", level: -17 },
+    // A card laid: a slap of paper and a string, higher for a higher number.
+    lay: { phrase: "0:3", voice: "psaltery", on: "scale", octave: 0, level: -11, body: { voice: "card", level: -11 } },
+    owls: { phrase: "0:2", voice: "beam", on: "scale", octave: 0, level: -12, body: { voice: "card", level: -12 } },
+    take: { phrase: "0:2", voice: "gut", on: "chord", octave: 0, level: -15, body: { voice: "card", level: -14 } },
+    named: { phrase: "0:1 2:4", voice: "bell", on: "scale", octave: 1, level: -16 },
+    nap: { phrase: "4~:3 2~:2 0~:5", voice: "hoot", on: "scale", level: -16 },
+    echo: { phrase: "2:1 2:1 4:3", voice: "pipe", on: "chord", octave: 1, level: -17 },
+    wind: { phrase: "0:3", voice: "riffle", on: "drum", level: -15, body: { voice: "wing", level: -16 } },
+    flock: { phrase: "0 1 2 4:3", voice: "psaltery", on: "scale", octave: 1, level: -13, body: { voice: "wing", level: -14 } },
+    last: { phrase: "4:2 5:3", voice: "bell", on: "chord", octave: 1, level: -17 },
+    deal: { phrase: "0", voice: "card", on: "drum", level: -20, gap: 0.03 },
+    shuffle: { phrase: "0:4", voice: "riffle", on: "drum", level: -17 },
+    no: { phrase: "0:1 0?:1", voice: "drum", on: "drum", level: -18 },
+    hint: { phrase: "2:2 4:3", voice: "bell", on: "chord", octave: 1, level: -19 },
+    tickle: { phrase: "4:1 5:2", voice: "hoot", on: "smooth", level: -18, gap: 0.15 },
+    tap: { phrase: "0", voice: "beam", on: "chord", octave: 1, level: -20 },
+    step: { phrase: "0", voice: "card", on: "drum", level: -22 },
+  },
+})

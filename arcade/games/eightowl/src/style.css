@@ -1,0 +1,455 @@
+/* The look: brass and lamplight. Buttons are brass plates with a cut corner at
+   each end, cards are cream paper with an inked rule inside the edge, letters
+   are a book's. Where things go is the shell's (arcade/parts/shell/shell.css). */
+
+:root {
+  --ink: #1f2438;
+  --soft: #4d5270;
+  --paper: #fbf1da;
+  --well: rgba(31, 36, 56, 0.1);
+  --main: #f2b632;
+  --lip: #a96f0c;
+  --veil: rgba(18, 18, 44, 0.42);
+  --page: #e3dbea;
+  --rule: rgba(31, 36, 56, 0.35);
+
+  /* What the shell needs (arcade/parts/shell/tokens.ts). */
+  --font: Baskerville, "Palatino Linotype", Palatino, "Book Antiqua", "Noto Serif", Georgia, serif;
+  --focus: #0b6fa8;
+  --edge: #1f2438;
+  --edge-w: 2px;
+  --btn-h: 56px;
+  --btn-r: 28px;
+  --btn-size: 20px;
+  --card-w: 400px;
+  --card-pad: 24px 18px;
+  --card-gap: 16px;
+  --moment-pad: 26px 32px;
+  --sheet-w: 330px;
+  --tile-min: 66px;
+  --page-max: 1040px;
+}
+:root[data-scheme="dark"] {
+  --ink: #fbf1da;
+  --soft: #c3bfd8;
+  --paper: #2f3259;
+  --well: rgba(251, 241, 218, 0.12);
+  --page: #1a1c38;
+  --edge: #0e0f22;
+  --focus: #7fe8ff;
+  --rule: rgba(251, 241, 218, 0.3);
+}
+html,
+body {
+  background: var(--page);
+  color: var(--ink);
+}
+.primary,
+.secondary,
+.offer,
+.badge,
+.chip,
+.tile-name,
+.look-name,
+.look-foot,
+.card-title,
+.moment-word,
+.menu-title,
+.bar-title,
+.page-title,
+.tab,
+.logo {
+  font-weight: 700;
+}
+
+/* ─── Plates and paper ────────────────────────────────────────────────────── */
+
+.primary {
+  background: linear-gradient(#ffd566, var(--main));
+  color: #1f2438;
+  box-shadow: 0 4px 0 var(--lip), inset 0 0 0 3px rgba(255, 246, 210, 0.7);
+}
+.offer {
+  background: linear-gradient(#ffe7e0, #f3b7a6);
+  color: #1f2438;
+  box-shadow: 0 4px 0 #a8543c, inset 0 0 0 3px rgba(255, 255, 255, 0.6);
+}
+.secondary,
+.round-btn,
+.tile,
+.level,
+.look,
+.badge {
+  background: var(--paper);
+  border: var(--edge-w) solid var(--edge);
+}
+.round-btn {
+  border-radius: 50%;
+}
+.tile {
+  border-radius: 34px 34px 12px 12px;
+}
+.level,
+.look {
+  border-radius: 14px;
+}
+.badge,
+.chip {
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 18px;
+}
+.card,
+.sheet-card,
+.moment-card {
+  background: var(--paper);
+  border: var(--edge-w) solid var(--edge);
+  border-radius: 14px;
+  outline: 1.5px solid var(--rule);
+  outline-offset: -9px;
+}
+.coin {
+  background: radial-gradient(circle at 35% 30%, #fff0b0, #d9971a);
+}
+.more-time,
+.end-row {
+  background: var(--well);
+}
+.end-row {
+  border-radius: 10px;
+}
+
+/* ─── The title ───────────────────────────────────────────────────────────── */
+
+.logo {
+  font-size: min(19cqw, 74cqh, 104px);
+  color: #ffe9b8;
+  letter-spacing: 0.01em;
+  text-shadow: 0 3px 0 #0e0f22, 0 0 22px rgba(255, 208, 110, 0.55);
+}
+.logo .l {
+  display: inline-block;
+}
+/* The two round letters are eyes, and blink. */
+.logo .l5 {
+  color: #ffcb45;
+  animation: blink 5.2s infinite;
+}
+@keyframes blink {
+  0%,
+  94%,
+  100% {
+    transform: none;
+  }
+  97% {
+    transform: scaleY(0.1);
+  }
+}
+.play {
+  border-radius: 34px;
+}
+.play-sub {
+  font-weight: 500;
+}
+.tiles {
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: 1fr;
+  flex-basis: 110px;
+}
+.tile-sub {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ─── Round the play ──────────────────────────────────────────────────────── */
+
+.bar,
+.wide .bar {
+  flex-direction: row;
+  align-items: center;
+  gap: 9px;
+  height: var(--bar-h);
+}
+.hud-mid,
+.wide .hud-mid {
+  flex: 1;
+  width: auto;
+  gap: 2px;
+}
+.hud-title,
+.wide .hud-title {
+  font-size: 18px;
+  font-weight: 700;
+  white-space: nowrap;
+  color: #fff3d2;
+  text-shadow: 0 1px 3px #0e0f22;
+}
+.hud-left {
+  display: flex;
+  gap: 5px;
+}
+.power {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  height: 22px;
+  padding: 0 5px;
+  border-radius: 11px;
+  background: var(--paper);
+  font-size: 14px;
+}
+.hud-clock {
+  color: #fff3d2;
+}
+.wide:not(.short) .menu-btn {
+  width: 46px;
+  height: 46px;
+}
+
+/* ─── Cards ───────────────────────────────────────────────────────────────── */
+
+.screen.result,
+.screen.end,
+.screen.moment,
+.sheet {
+  background: var(--veil);
+}
+.card,
+.sheet-card,
+.moment-card {
+  animation: dealt 260ms cubic-bezier(0.2, 1.3, 0.5, 1);
+}
+@keyframes dealt {
+  from {
+    transform: translateY(-26px) rotate(-3deg);
+    opacity: 0;
+  }
+}
+.seats {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 8px;
+}
+.seat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 54px;
+  padding: 6px 4px 3px;
+  border-radius: 10px;
+  background: var(--well);
+  font-size: 19px;
+  font-variant-numeric: tabular-nums;
+}
+.seat.first {
+  background: rgba(242, 182, 50, 0.42);
+  outline: 2.5px solid var(--main);
+}
+.founds {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+.found {
+  width: 88px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  font-size: 14px;
+  line-height: 1.1;
+  animation: found 520ms 260ms backwards cubic-bezier(0.2, 1.5, 0.5, 1);
+}
+@keyframes found {
+  from {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+}
+.way {
+  width: min(100%, 250px);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.way .grow {
+  flex: 1;
+  height: 14px;
+  border-radius: 7px;
+  background: var(--well);
+}
+.way .grow i {
+  border-radius: 7px;
+  background: var(--main);
+}
+.rule {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 17px;
+}
+.short .sheet-card.menu {
+  width: min(100%, 520px);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 12px;
+  padding: 14px 18px;
+}
+.short .sheet-card.menu .menu-title {
+  grid-column: 1 / -1;
+}
+.short .rule {
+  font-size: 14px;
+}
+.short .rule canvas.icon {
+  --s: 34px;
+}
+.short .seat canvas.icon {
+  --s: 34px;
+}
+
+/* ─── Pages ───────────────────────────────────────────────────────────────── */
+
+.screen.page {
+  background: var(--page);
+}
+.tab {
+  border-radius: 23px;
+  border: var(--edge-w) solid transparent;
+  background: var(--well);
+}
+.tab.on {
+  background: var(--paper);
+  border-color: var(--edge);
+}
+.level.chosen,
+.look.chosen {
+  outline: 4px solid var(--main);
+  outline-offset: -4px;
+}
+.look.locked:disabled,
+.level.locked {
+  background: var(--well);
+  border-color: transparent;
+}
+.place-grid {
+  width: 100%;
+  height: 100%;
+  max-width: 620px;
+  max-height: 820px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(4, 1fr);
+  gap: 8px;
+}
+.level.place {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+.place-art {
+  --s: min(calc(100cqh - 30px), 88cqw, 128px);
+}
+.place-name {
+  height: 18px;
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.place-lock {
+  position: absolute;
+  inset: 0 0 18px;
+  display: grid;
+  place-items: center;
+}
+.keepers {
+  width: 100%;
+  height: 100%;
+  max-width: 620px;
+  max-height: 760px;
+  display: grid;
+  grid-template-rows: repeat(4, 1fr);
+  gap: 8px;
+}
+.keeper {
+  min-width: 0;
+  min-height: 0;
+  container-type: size;
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 1fr 1fr;
+  align-items: center;
+  border-radius: 14px;
+  background: var(--paper);
+  border: var(--edge-w) solid var(--edge);
+}
+.who,
+.gave {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 15px;
+  line-height: 1.1;
+}
+.gave small {
+  min-height: 15px;
+  font-size: 13px;
+}
+.who-art {
+  --s: min(calc(100cqh - 22px), 24cqw, 96px);
+}
+.gave-art {
+  --s: min(calc(100cqh - 30px), 19cqw, 66px);
+}
+.unmet .who-art {
+  filter: brightness(0.25) saturate(0.2);
+}
+.gave.blank i {
+  width: min(38cqh, 13cqw);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 2px dashed var(--rule);
+  box-sizing: border-box;
+}
+@container (min-aspect-ratio: 1/1) {
+  .place-grid {
+    max-width: 1000px;
+    max-height: 640px;
+    grid-template-columns: repeat(6, 1fr);
+    grid-template-rows: repeat(2, 1fr);
+  }
+  .keepers {
+    max-width: 1040px;
+    max-height: 480px;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+  }
+  .look-grid.back {
+    grid-template-columns: repeat(5, 1fr);
+  }
+}
+
+/* ─── Small things that win over what is above ────────────────────────────── */
+
+.found canvas {
+  --s: 58px;
+}
+.way .place-art {
+  --s: 40px;
+}
+.short .found canvas {
+  --s: 42px;
+}
+.primary:active,
+.offer:active,
+.secondary:active,
+.round-btn:active,
+.tile:active,
+.level:active,
+.look:active {
+  transform: translateY(3px);
+}

@@ -1,0 +1,465 @@
+// The deck, drawn: cut paper on cream, one ink edge round everything. Four
+// marks of our own that differ in shape before they differ in color, the
+// number as a numeral and as that many marks to count, and an owl for the
+// eight whose eyes open and take the shape of the suit it names.
+
+import { DECK, isOwl, OWL, type Power } from "../core/rules.ts"
+import { RATIO } from "./layout.ts"
+
+export type G = CanvasRenderingContext2D
+export const INK = "#1f2438"
+export const CREAM = "#fbf1da"
+export const SUIT_INK = ["#3b479c", "#95530f", "#0d6e63", "#b02a3c"] as const
+export const SERIF = 'Baskerville, "Palatino Linotype", Palatino, "Book Antiqua", "Noto Serif", Georgia, serif'
+
+export const dot = (g: G, x: number, y: number, r: number, fill?: string) => {
+  g.beginPath()
+  g.arc(x, y, Math.max(0, r), 0, Math.PI * 2)
+  if (fill) {
+    g.fillStyle = fill
+    g.fill()
+  }
+}
+export const oval = (g: G, x: number, y: number, rx: number, ry: number, fill?: string, turn = 0) => {
+  g.beginPath()
+  g.ellipse(x, y, Math.max(0, rx), Math.max(0, ry), turn, 0, Math.PI * 2)
+  if (fill) {
+    g.fillStyle = fill
+    g.fill()
+  }
+}
+export function slab(g: G, x: number, y: number, w: number, h: number, r: number): void {
+  const k = Math.min(r, w / 2, h / 2)
+  g.beginPath()
+  g.moveTo(x + k, y)
+  g.arcTo(x + w, y, x + w, y + h, k)
+  g.arcTo(x + w, y + h, x, y + h, k)
+  g.arcTo(x, y + h, x, y, k)
+  g.arcTo(x, y, x + w, y, k)
+  g.closePath()
+}
+
+/** A suit's mark round 0, 0, about `r` from the middle to its edge. */
+export function drawSuit(g: G, suit: number, r: number, color: string = SUIT_INK[suit] as string, paper = CREAM): void {
+  g.save()
+  g.scale(r, r)
+  g.fillStyle = g.strokeStyle = color
+  g.lineCap = g.lineJoin = "round"
+  switch (suit) {
+    case 0:
+      // A crescent, with a star in its lap.
+      g.beginPath()
+      g.arc(0.05, 0, 0.95, Math.PI * 0.32, Math.PI * 1.68)
+      g.quadraticCurveTo(-0.42, 0, 0.56, 0.8)
+      g.closePath()
+      g.fill()
+      g.beginPath()
+      for (let i = 0; i < 8; i++) {
+        const a = (i * Math.PI) / 4
+        const k = i % 2 === 0 ? 0.34 : 0.13
+        g.lineTo(0.56 + Math.cos(a) * k, Math.sin(a) * k)
+      }
+      g.closePath()
+      g.fill()
+      break
+    case 1:
+      // An acorn in its cup.
+      g.beginPath()
+      g.moveTo(-0.66, -0.1)
+      g.bezierCurveTo(-0.66, 0.6, -0.2, 0.8, 0, 1)
+      g.bezierCurveTo(0.2, 0.8, 0.66, 0.6, 0.66, -0.1)
+      g.closePath()
+      g.fill()
+      g.beginPath()
+      g.moveTo(-0.86, -0.22)
+      g.bezierCurveTo(-0.8, -0.92, 0.8, -0.92, 0.86, -0.22)
+      g.closePath()
+      g.fill()
+      g.lineWidth = 0.2
+      g.beginPath()
+      g.moveTo(0, -0.7)
+      g.lineTo(0.14, -1)
+      g.stroke()
+      g.strokeStyle = paper
+      g.lineWidth = 0.13
+      g.beginPath()
+      g.moveTo(-0.8, -0.13)
+      g.lineTo(0.8, -0.13)
+      g.stroke()
+      break
+    case 2:
+      // A feather, notched.
+      g.rotate(0.6)
+      g.beginPath()
+      g.moveTo(0, -1.08)
+      g.bezierCurveTo(0.72, -0.6, 0.56, 0.3, 0.1, 0.62)
+      g.lineTo(-0.1, 0.62)
+      g.bezierCurveTo(-0.56, 0.3, -0.72, -0.6, 0, -1.08)
+      g.closePath()
+      g.fill()
+      g.lineWidth = 0.17
+      g.beginPath()
+      g.moveTo(0, 0.5)
+      g.lineTo(0, 1.05)
+      g.stroke()
+      g.strokeStyle = paper
+      g.lineWidth = 0.11
+      g.beginPath()
+      g.moveTo(0, -0.62)
+      g.lineTo(0, 0.5)
+      g.moveTo(0, 0.1)
+      g.lineTo(0.46, -0.2)
+      g.moveTo(0, 0.36)
+      g.lineTo(-0.44, 0.04)
+      g.stroke()
+      break
+    default:
+      // A mushroom, spotted.
+      g.beginPath()
+      g.moveTo(-0.98, 0.1)
+      g.bezierCurveTo(-0.94, -1.2, 0.94, -1.2, 0.98, 0.1)
+      g.closePath()
+      g.fill()
+      g.beginPath()
+      g.moveTo(-0.3, 0.2)
+      g.lineTo(0.3, 0.2)
+      g.bezierCurveTo(0.26, 0.6, 0.42, 0.8, 0.44, 0.94)
+      g.lineTo(-0.44, 0.94)
+      g.bezierCurveTo(-0.42, 0.8, -0.26, 0.6, -0.3, 0.2)
+      g.closePath()
+      g.fill()
+      dot(g, -0.36, -0.34, 0.19, paper)
+      dot(g, 0.24, -0.52, 0.15, paper)
+      dot(g, 0.5, -0.12, 0.13, paper)
+  }
+  g.restore()
+}
+
+/** What a number does, as a small picture in an s × s box round 0, 0. */
+export function drawPower(g: G, power: Power, s: number, color = INK): void {
+  g.save()
+  g.scale(s / 24, s / 24)
+  g.strokeStyle = g.fillStyle = color
+  g.lineWidth = 2.6
+  g.lineCap = g.lineJoin = "round"
+  switch (power) {
+    case "nap":
+      // A shut eye, with lashes.
+      g.beginPath()
+      g.arc(0, -4, 9, 0.35, Math.PI - 0.35)
+      g.moveTo(-6.5, 4.4)
+      g.lineTo(-8.6, 7.6)
+      g.moveTo(0, 6)
+      g.lineTo(0, 9.6)
+      g.moveTo(6.5, 4.4)
+      g.lineTo(8.6, 7.6)
+      g.stroke()
+      break
+    case "gift":
+      // Two cards.
+      for (const [x, y, a] of [[-3.4, 1, -0.2], [3.4, 0, 0.2]] as const) {
+        g.save()
+        g.translate(x, y)
+        g.rotate(a)
+        slab(g, -5, -7.5, 10, 15, 2)
+        g.fillStyle = CREAM
+        g.fill()
+        g.stroke()
+        g.restore()
+      }
+      break
+    case "wind":
+      // Two arrows chasing round.
+      for (const a of [0, Math.PI]) {
+        g.save()
+        g.rotate(a)
+        g.beginPath()
+        g.arc(0, 0, 8, 0.4, 2.7)
+        g.stroke()
+        g.beginPath()
+        g.moveTo(-10.6, 5.4)
+        g.lineTo(-7, 2)
+        g.lineTo(-3.8, 6.4)
+        g.stroke()
+        g.restore()
+      }
+      break
+    case "echo":
+      // Again, and again.
+      for (const x of [-7, 0, 7]) {
+        g.beginPath()
+        g.moveTo(x - 2.6, -6.5)
+        g.lineTo(x + 2.6, 0)
+        g.lineTo(x - 2.6, 6.5)
+        g.stroke()
+      }
+      break
+    case "flock":
+      // Three birds, going.
+      for (const [x, y, k] of [[-4, 4, 1], [5, -1, 0.8], [-3, -6, 0.65]] as const) {
+        g.beginPath()
+        g.moveTo(x - 7 * k, y - 3 * k)
+        g.quadraticCurveTo(x - 2 * k, y - 4 * k, x, y + 1.5 * k)
+        g.quadraticCurveTo(x + 2 * k, y - 4 * k, x + 7 * k, y - 3 * k)
+        g.stroke()
+      }
+      break
+  }
+  g.restore()
+}
+
+/** Where the marks to count stand, as shares of the room below the number: rows that are quick to see. */
+const PIPS: Readonly<Record<number, readonly number[]>> = { 1: [1], 2: [2], 3: [3], 4: [2, 2], 5: [2, 1, 2], 6: [3, 3], 7: [2, 3, 2], 9: [3, 3, 3] }
+
+/** `awake`: how far the owl's eyes are open, 0 to 1; `named`: the suit in them. */
+export type Face = { readonly power: Power | null; readonly named: number | null; readonly awake: number }
+
+export function drawFace(g: G, card: number, w: number, { power, named, awake }: Face): void {
+  const h = w * RATIO
+  const suit = DECK.suitOf(card)
+  const rank = DECK.rankOf(card)
+  const ink = SUIT_INK[suit] as string
+  slab(g, -w / 2, -h / 2, w, h, w * 0.12)
+  g.fillStyle = CREAM
+  g.fill()
+  g.lineWidth = Math.max(1.6, w * 0.026)
+  g.strokeStyle = INK
+  g.stroke()
+  // The number and its mark side by side at the top: they show when another card lies on this one.
+  const px = w * 0.42
+  g.font = `900 ${px}px ${SERIF}`
+  g.textAlign = "center"
+  g.textBaseline = "middle"
+  g.fillStyle = isOwl(card) ? INK : ink
+  g.fillText(String(rank), -w * 0.29, -h * 0.335)
+  if (isOwl(card)) {
+    for (let i = 0; i < 4; i++) {
+      g.save()
+      g.translate(w * (i % 2 === 0 ? 0.08 : 0.31), -h / 2 + w * (i < 2 ? 0.15 : 0.35))
+      drawSuit(g, i, w * 0.085)
+      g.restore()
+    }
+    drawCardOwl(g, w, named, awake)
+    return
+  }
+  g.save()
+  g.translate(w * (power ? 0.03 : 0.2), -h * 0.34)
+  drawSuit(g, suit, w * (power ? 0.14 : 0.17))
+  g.restore()
+  if (power) {
+    g.save()
+    g.translate(w * 0.32, -h * 0.34)
+    dot(g, 0, 0, w * 0.145, "#ffd46e")
+    g.lineWidth = Math.max(1, w * 0.018)
+    g.strokeStyle = INK
+    g.stroke()
+    drawPower(g, power, w * 0.21)
+    g.restore()
+  }
+  const rows = PIPS[rank] ?? [1]
+  const room = { y: -h * 0.17, h: h * 0.61 }
+  const r = Math.min(w * 0.12, (room.h / rows.length) * 0.4) * (rank === 1 ? 2.1 : rank === 2 ? 1.5 : 1)
+  rows.forEach((n, i) => {
+    for (let k = 0; k < n; k++) {
+      g.save()
+      g.translate((k - (n - 1) / 2) * w * (n === 2 && rank !== 7 ? 0.36 : 0.28), room.y + ((i + 0.5) / rows.length) * room.h)
+      drawSuit(g, suit, r)
+      g.restore()
+    }
+  })
+}
+
+function drawCardOwl(g: G, w: number, named: number | null, awake: number): void {
+  g.save()
+  g.translate(0, w * 0.2)
+  g.scale(w, w)
+  g.lineWidth = 0.022
+  g.strokeStyle = INK
+  g.lineJoin = "round"
+  // Head and tufts in one cut.
+  g.beginPath()
+  g.moveTo(-0.4, -0.36)
+  g.quadraticCurveTo(-0.2, -0.3, 0, -0.26)
+  g.quadraticCurveTo(0.2, -0.3, 0.4, -0.36)
+  g.bezierCurveTo(0.44, 0.1, 0.4, 0.42, 0, 0.42)
+  g.bezierCurveTo(-0.4, 0.42, -0.44, 0.1, -0.4, -0.36)
+  g.closePath()
+  g.fillStyle = "#6a4a86"
+  g.fill()
+  g.stroke()
+  for (const side of [-1, 1]) {
+    dot(g, side * 0.18, -0.02, 0.175, "#f0d9a6")
+    g.stroke()
+    if (awake > 0.05) {
+      g.save()
+      g.translate(side * 0.18, -0.02)
+      g.scale(1, awake)
+      dot(g, 0, 0, 0.14, "#ffd046")
+      if (named === null) dot(g, 0, 0, 0.07, INK)
+      else drawSuit(g, named, 0.105, SUIT_INK[named], "#ffd046")
+      g.restore()
+    } else {
+      g.beginPath()
+      g.arc(side * 0.18, -0.05, 0.1, 0.4, Math.PI - 0.4)
+      g.stroke()
+    }
+  }
+  g.beginPath()
+  g.moveTo(-0.055, 0.1)
+  g.lineTo(0.055, 0.1)
+  g.lineTo(0, 0.22)
+  g.closePath()
+  g.fillStyle = "#e88a2a"
+  g.fill()
+  g.stroke()
+  g.restore()
+}
+
+// ─── The backs ───────────────────────────────────────────────────────────────
+
+const BACKS: Readonly<Record<string, readonly [ground: string, line: string]>> = {
+  rings: ["#6b3f2a", "#d9a066"],
+  moss: ["#2f5d3a", "#a9cf7a"],
+  berries: ["#7c1f3f", "#f3a7a0"],
+  rain: ["#2b4c74", "#a7d3ea"],
+  scales: ["#59412c", "#e0b878"],
+  web: ["#2c2c40", "#dcdcec"],
+  waves: ["#125a63", "#8fe0d0"],
+  stars: ["#2a2560", "#ffe08a"],
+  eyes: ["#3b2350", "#ffcf4a"],
+  gold: ["#8a6212", "#ffe9a8"],
+}
+export function drawBack(g: G, id: string, w: number): void {
+  const h = w * RATIO
+  const [ground, line] = BACKS[id] ?? (BACKS["rings"] as readonly [string, string])
+  slab(g, -w / 2, -h / 2, w, h, w * 0.12)
+  g.fillStyle = CREAM
+  g.fill()
+  g.lineWidth = Math.max(1.4, w * 0.026)
+  g.strokeStyle = INK
+  g.stroke()
+  g.save()
+  slab(g, -w * 0.42, -h / 2 + w * 0.08, w * 0.84, h - w * 0.16, w * 0.07)
+  g.fillStyle = ground
+  g.fill()
+  g.clip()
+  g.strokeStyle = g.fillStyle = line
+  g.lineWidth = Math.max(1, w * 0.03)
+  const each = (nx: number, ny: number, draw: (i: number, j: number) => void) => {
+    for (let j = 0; j < ny; j++)
+      for (let i = 0; i < nx; i++) {
+        g.save()
+        g.translate(((i + 0.5) / nx - 0.5) * w * 0.84, ((j + 0.5) / ny - 0.5) * (h - w * 0.16))
+        draw(i, j)
+        g.restore()
+      }
+  }
+  switch (id) {
+    case "moss":
+      each(4, 6, (i, j) => dot(g, (j % 2) * w * 0.1 - w * 0.05, 0, w * (0.05 + ((i + j) % 3) * 0.018), line))
+      break
+    case "berries":
+      each(3, 4, (_, j) => {
+        for (const [x, y] of [[0, 0], [0.07, 0.06], [-0.06, 0.07]] as const) dot(g, (x + (j % 2) * 0.1 - 0.05) * w, y * w, w * 0.045, line)
+      })
+      break
+    case "rain":
+      each(5, 6, (i, j) => {
+        g.beginPath()
+        g.moveTo(w * 0.03, -w * (0.05 + ((i * 3 + j) % 3) * 0.02))
+        g.lineTo(-w * 0.02, w * 0.05)
+        g.stroke()
+      })
+      break
+    case "scales":
+      each(4, 7, (_, j) => {
+        g.beginPath()
+        g.arc((j % 2) * w * 0.1 - w * 0.05, -w * 0.06, w * 0.12, 0, Math.PI)
+        g.stroke()
+      })
+      break
+    case "web":
+      for (let i = 0; i < 8; i++) {
+        g.beginPath()
+        g.moveTo(0, 0)
+        g.lineTo(Math.cos((i * Math.PI) / 4) * h, Math.sin((i * Math.PI) / 4) * h)
+        g.stroke()
+      }
+      for (const r of [0.14, 0.27, 0.42, 0.6]) {
+        g.beginPath()
+        for (let i = 0; i <= 8; i++) g.lineTo(Math.cos((i * Math.PI) / 4) * r * w, Math.sin((i * Math.PI) / 4) * r * w)
+        g.stroke()
+      }
+      break
+    case "waves":
+      each(1, 8, (_, j) => {
+        g.beginPath()
+        for (let k = -8; k <= 8; k++) g.lineTo((k / 16) * w, Math.sin(k * 0.8 + j * 1.6) * w * 0.035)
+        g.stroke()
+      })
+      break
+    case "stars":
+      each(3, 5, (i, j) => {
+        g.rotate(i + j)
+        g.beginPath()
+        for (let k = 0; k < 8; k++) g.lineTo(Math.cos((k * Math.PI) / 4) * w * (k % 2 ? 0.022 : 0.075), Math.sin((k * Math.PI) / 4) * w * (k % 2 ? 0.022 : 0.075))
+        g.fill()
+      })
+      break
+    case "eyes":
+      each(2, 4, (i, j) => {
+        dot(g, 0, 0, w * 0.13, line)
+        dot(g, w * 0.03 * (i ? -1 : 1), w * 0.02 * (j % 2 ? 1 : -1), w * 0.06, ground)
+      })
+      break
+    case "gold":
+      for (const k of [0.36, 0.26, 0.16]) {
+        g.beginPath()
+        g.moveTo(0, -h * k)
+        g.lineTo(w * k, 0)
+        g.lineTo(0, h * k)
+        g.lineTo(-w * k, 0)
+        g.closePath()
+        g.stroke()
+      }
+      dot(g, 0, 0, w * 0.06, line)
+      break
+    default:
+      // A tree, cut across.
+      for (const [i, r] of [0.06, 0.15, 0.25, 0.36, 0.49, 0.64].entries()) {
+        oval(g, w * 0.03 * (i % 2 ? 1 : -1), 0, r * w, r * w * 1.12)
+        g.stroke()
+      }
+  }
+  g.restore()
+}
+
+/** Painted once for each look and size, then copied: a table of cards costs one picture each. */
+export class CardPrinter {
+  private readonly kept = new Map<string, HTMLCanvasElement>()
+  clear(): void {
+    this.kept.clear()
+  }
+  print(g: G, key: string, w: number, scale: number, paint: (g: G, w: number) => void): void {
+    // To the nearest 4 px: a card that grows on its way is not painted every frame.
+    const size = Math.max(16, Math.ceil(w / 4) * 4)
+    const name = `${key} ${size} ${scale.toFixed(2)}`
+    let c = this.kept.get(name)
+    const [cw, ch] = [size + 6, size * RATIO + 6]
+    if (!c) {
+      if (this.kept.size > 160) this.kept.clear()
+      c = document.createElement("canvas")
+      c.width = Math.ceil(cw * scale)
+      c.height = Math.ceil(ch * scale)
+      const to = c.getContext("2d")
+      if (!to) throw new Error("eightowl: no canvas for a card")
+      to.scale(scale, scale)
+      to.translate(cw / 2, ch / 2)
+      paint(to, size)
+      this.kept.set(name, c)
+    }
+    const k = w / size
+    g.drawImage(c, (-cw / 2) * k, (-ch / 2) * k, cw * k, ch * k)
+  }
+}
+export { OWL }

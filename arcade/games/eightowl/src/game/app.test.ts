@@ -1,0 +1,292 @@
+// The game itself, on a page with no browser: what a quick child, a held key,
+// a double tap and a host that runs out of time do to it.
+
+import assert from "node:assert/strict"
+import { test } from "node:test"
+
+import type { Json, LoadResult } from "../../../../kit/src/index.ts"
+import { fakeArcade, type FakeOptions } from "../../../../parts/seam/fake.ts"
+import { FakeElement, fakePage } from "../../../../parts/shell/page.ts"
+import type { Round } from "../core/round.ts"
+import { DECK, isOwl, playable } from "../core/rules.ts"
+import { SAVE, type SaveData } from "../save.ts"
+import { startGame } from "./app.ts"
+import { spotBox } from "./layout.ts"
+import type { Table } from "./table.ts"
+
+type Hook = { win: () => void; round: () => Round; table: Table; full: () => void }
+
+function open(load?: Promise<LoadResult>, options: FakeOptions = {}) {
+  const page = fakePage()
+  // Drawing goes nowhere.
+  const g: unknown = new Proxy(() => {}, { get: () => () => ({ width: 10, addColorStop: () => {} }), set: () => true })
+  FakeElement.prototype.getContext = () => g as null
+  Object.assign(globalThis, { ResizeObserver: class { observe() {} }, getComputedStyle: () => ({ fontSize: "40px" }) })
+  // The page's clock goes with the frames, not with how quick this machine is.
+  let now = 10_000
+  Object.defineProperty(globalThis, "performance", { configurable: true, value: { now: () => now } })
+  const fake = fakeArcade(options)
+  const frames = (seconds: number) => {
+    fake.frames(seconds)
+    now += seconds * 1000
+  }
+  if (load) fake.arcade.saves.load = () => load
+  startGame(fake.arcade, page.root)
+  const settle = () => new Promise((resolve) => setImmediate(resolve))
+  const hook = () => (globalThis as unknown as { arcadeTest: Hook }).arcadeTest
+  /** Past the lesson and every card that is new. */
+  const start = async () => {
+    await settle()
+    page.one(".play")?.click()
+    frames(3)
+    return hook()
+  }
+  return { ...fake, frames, page, settle, start, title: () => page.one(".hud-title")?.textContent, hook }
+}
+/** Let the owls play until it is the child's turn, or it is over. */
+function untilMine(frames: (s: number) => void, round: Round): void {
+  for (let i = 0; i < 400 && !round.mine && round.over === null; i++) frames(0.1)
+}
+
+test("Play tapped before the save has come goes on with the child's own round, once it has", async () => {
+  let release: (r: LoadResult) => void = () => {}
+  const { page, of, settle, title, stored, hook } = open(new Promise((resolve) => (release = resolve)))
+  page.one(".play")?.click()
+  await settle()
+  assert.equal(of("round.begin").length, 0)
+  const save = { ...SAVE.empty(), played: [7, 3, 1], won: [3, 1, 0], back: "moss" }
+  release({ ok: true, save: { data: save as unknown as Json, revision: 3 } })
+  await settle()
+  assert.equal(of("round.begin").length, 1)
+  assert.equal(title(), "The Jetty")
+  assert.equal(hook().table.looks.back, "moss")
+  assert.ok(!stored<SaveData>() || stored<SaveData>()?.back === "moss")
+})
+
+test("the last card down and time up a moment later: the win is kept", async () => {
+  for (const wait of [0, 0.1, 0.4, 0.8, 1.6]) {
+    const { page, of, settle, stored, emit, frames, start } = open()
+    const hook = await start()
+    hook.win()
+    frames(wait)
+    emit("time-up")
+    await settle()
+    assert.equal(stored<SaveData>()?.won[0], 1, `${wait} s`)
+    assert.equal(of("round.end").length, 1)
+    assert.ok(page.one(".end-card"))
+  }
+})
+
+test("time up under the answer's card: the look is kept", async () => {
+  const { page, settle, stored, emit, frames, start } = open()
+  let hook = await start()
+  for (let i = 0; i < 4; i++) {
+    hook.win()
+    frames(2)
+    if (i < 3) {
+      page.one(".primary")?.click()
+      frames(3)
+      hook = (globalThis as unknown as { arcadeTest: Hook }).arcadeTest
+    }
+  }
+  const offer = page.one(".offer")
+  assert.ok(offer, "the nest is on the fourth card")
+  offer.click()
+  await settle()
+  emit("time-up")
+  await settle()
+  assert.deepEqual(stored<SaveData>()?.gifts.length, 1)
+})
+
+test("time up in the middle: the round is there next time, card for card", async () => {
+  const first = open()
+  const hook = await first.start()
+  const round = hook.round()
+  const can = playable(round.state, 0).find((c) => !isOwl(c))
+  if (can === undefined) hook.table.takeOne()
+  else {
+    hook.table.focus = [...(round.state.hands[0] as number[])].sort((a, b) => a - b).indexOf(can)
+    hook.table.key("go")
+  }
+  assert.ok(round.moves.length > 0)
+  first.emit("time-up")
+  await first.settle()
+  const kept = first.stored<SaveData>()
+  assert.equal(kept?.going.length, 1)
+  const second = open(Promise.resolve({ ok: true, save: { data: kept as unknown as Json, revision: 1 } }))
+  await second.settle()
+  assert.match(second.page.one(".play")?.textContent ?? "", /Go on/)
+  second.page.one(".play")?.click()
+  assert.deepEqual(second.hook().round().moves, round.moves)
+})
+
+test("Enter held from the title starts one round, and lays nothing", async () => {
+  const { page, of, settle, frames, hook } = open()
+  await settle()
+  const held = () => {
+    for (let i = 0; i < 30; i++) page.press("Enter", { repeat: true })
+  }
+  page.press("Enter", { held: true })
+  held()
+  frames(2)
+  held()
+  assert.equal(hook().round().moves.length, 0)
+  hook().win()
+  frames(2)
+  held()
+  assert.ok(page.one(".round-card"), "the card is still up")
+  assert.equal(of("round.begin").length, 1)
+})
+
+test("a tap lays a card that fits, a second tap of a double tap lays nothing, and one that does not fit stays", async () => {
+  let tried = 0
+  for (let i = 0; i < 12 && tried < 4; i++) {
+    const { frames, start } = open()
+    const { table, round } = await start()
+    const at = () => {
+      const hand = [...(round().state.hands[0] as number[])].sort((a, b) => a - b)
+      return { hand, middle: (k: number) => { const b = table.at.hand.boxes[k] as { x: number; y: number; w: number; h: number }; return [b.x + Math.min(b.w, 44) / 2, b.y + b.h / 2] as const } }
+    }
+    const { hand, middle } = at()
+    const can = new Set(playable(round().state, 0))
+    const no = hand.findIndex((c) => !can.has(c))
+    const yes = hand.findIndex((c) => can.has(c) && !isOwl(c))
+    if (no < 0 || yes < 0) continue
+    tried += 1
+    const [stays, goes] = [middle(no), middle(yes)]
+    table.press(...stays)
+    table.release(stays[1], true, false)
+    assert.equal(round().moves.length, 0)
+    table.press(...goes)
+    table.release(goes[1], true, false)
+    assert.deepEqual(round().moves, [`c${hand[yes]}`])
+    table.press(...goes)
+    table.release(goes[1], true, false)
+    assert.equal(round().moves.length, 1)
+    frames(0.1)
+  }
+  assert.ok(tried > 0)
+})
+
+test("a drag up lays it, a drag that goes nowhere puts it back", async () => {
+  for (let i = 0; i < 12; i++) {
+    const { start } = open()
+    const { table, round } = await start()
+    const hand = [...(round().state.hands[0] as number[])].sort((a, b) => a - b)
+    const k = hand.findIndex((c) => playable(round().state, 0).includes(c) && !isOwl(c))
+    if (k < 0) continue
+    const b = table.at.hand.boxes[k] as { x: number; y: number; w: number; h: number }
+    const [x, y] = [b.x + 20, b.y + b.h / 2]
+    table.press(x, y)
+    table.move(x + 30, y + 10)
+    table.release(y + 10, false, false)
+    assert.equal(round().moves.length, 0)
+    table.press(x, y)
+    table.move(table.at.pile.x, table.at.pile.y)
+    table.release(table.at.pile.y, false, false)
+    assert.equal(round().moves.length, 1)
+    return
+  }
+  assert.fail("no hand to try")
+})
+
+test("an eight asks for a suit; Escape or a tap beside puts it back; the keys choose one", async () => {
+  const { page, frames, start } = open()
+  const { table, round } = await start()
+  // Until the child holds an eight on their own turn with cards to spare.
+  for (let i = 0; i < 300; i++) {
+    const s = round().state
+    if (round().over !== null) break
+    if (round().mine) {
+      const hand = [...(s.hands[0] as number[])].sort((a, b) => a - b)
+      const k = hand.findIndex(isOwl)
+      if (k >= 0 && hand.length > 1) {
+        const before = round().moves.length
+        table.focus = k
+        frames(0.5)
+        page.press("Enter")
+        assert.notEqual(table.picking, null)
+        page.press("Escape")
+        assert.equal(table.picking, null)
+        assert.equal(round().moves.length, before)
+        table.focus = k
+        page.press("Enter")
+        frames(0.5)
+        table.press(table.at.table.x + 2, table.at.table.y - 30)
+        assert.equal(table.picking, null)
+        table.focus = k
+        page.press("Enter")
+        frames(0.5)
+        page.press("ArrowRight")
+        page.press("ArrowRight")
+        page.press("Enter")
+        assert.equal(round().moves[before], `c${hand[k]}>2`)
+        assert.equal(round().state.suit, 2)
+        return
+      }
+      // Never the last but one: take what comes.
+      round().play(playable(s, 0).length > 0 && hand.length > 3 ? `c${playable(s, 0)[0]}` : s.took ? `c${playable(s, 0)[0]}` : "take")
+      table.show(round().state.happened)
+    }
+    untilMine(frames, round())
+  }
+  assert.fail("no eight came")
+})
+
+test("nothing fits: the stock is the thing to touch, and it can be touched; when something fits it gives nothing", async () => {
+  let took = false
+  let kept = false
+  for (let i = 0; i < 60 && !(took && kept); i++) {
+    const { start } = open()
+    const { table, round } = await start()
+    const b = spotBox(table.at.stock)
+    const must = playable(round().state, 0).length === 0
+    assert.equal(table.mustTake, must)
+    table.press(b.x + b.w / 2, b.y + b.h / 2)
+    assert.equal(round().moves.length, must ? 1 : 0)
+    if (must) took = true
+    else kept = true
+  }
+  assert.ok(kept)
+})
+
+test("Deal again from the menu: the menu goes, and the new round can be played by the keys alone to its end", async () => {
+  const { page, of, frames, start } = open()
+  await start()
+  page.one(".menu-btn")?.click()
+  page.all("button").find((b) => b.textContent === "Deal again")?.click()
+  assert.equal(of("round.begin").length, 2)
+  frames(2)
+  const { round, table } = (globalThis as unknown as { arcadeTest: Hook }).arcadeTest
+  for (let i = 0; i < 3000 && round().over === null; i++) {
+    page.press("Enter")
+    frames(0.25)
+  }
+  assert.notEqual(round().over, null)
+  frames(2)
+  assert.ok(page.one(".round-card"))
+  assert.equal(table.picking, null)
+})
+
+test("every page opens and closes, in both schemes, with a full save, and turning the frame harms nothing", async () => {
+  const data = { ...SAVE.empty(), played: Array(12).fill(20), won: Array(12).fill(9), beat: Array(12).fill(9), seen: 0 }
+  const { page, settle, frames, emit, state, hook } = open(Promise.resolve({ ok: true, save: { data: data as unknown as Json, revision: 1 } }), { settings: { scheme: "light" } })
+  await settle()
+  for (const name of ["places", "keeps", "looks"]) {
+    page.one(`.tile.${name}`)?.click()
+    assert.ok(page.one(".topbar"), name)
+    if (name === "keeps") page.one(".nxt")?.click()
+    if (name === "looks") page.all(".tab")[1]?.click()
+    page.press("Escape")
+    assert.ok(page.one(".play"))
+  }
+  page.one(".play")?.click()
+  frames(12)
+  hook().full()
+  Object.assign(globalThis.window, { innerWidth: 568, innerHeight: 276 })
+  state.settings = { ...state.settings, scheme: "dark", reducedMotion: true }
+  emit("settings")
+  frames(3)
+  assert.ok(hook().table.touch().every((b) => b.w >= 44 && b.h >= 44))
+  assert.ok(DECK.all.length === 36)
+})
