@@ -7,8 +7,8 @@ import { walkGame } from "../../../parts/layout-tool/index.ts"
 import { SAVE } from "../src/save.ts"
 
 const later = SAVE.empty()
-later.way = 143
-later.blooms = later.blooms.map((_, i) => (i < 143 ? 1 + (i % 3) : 0))
+later.way = 359
+later.blooms = later.blooms.map((_, i) => (i < 359 ? 1 + (i % 3) : 0))
 later.holes = 160
 later.rounds = 60
 later.allBlooms = 330
@@ -47,7 +47,7 @@ await walkGame({ dir: new URL("..", import.meta.url), name: "layout", query: "re
   await w.tap(".tile.plants")
   await w.sweep("plants")
   await w.key("Escape")
-  for (const garden of [1, 2, 3, 4, 5, 6, 7, 13, 15]) {
+  for (const garden of [1, 2, 3, 4, 5, 6, 7, 13, 15, 16, 19, 36]) {
     await w.test(`T.go(${garden * 9 + 6})`)
     await w.see(".hud:not([hidden])")
     await w.host("pause()")
