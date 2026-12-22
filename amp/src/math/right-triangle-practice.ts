@@ -1,3 +1,4 @@
+import { generatingVersion } from "./variation/axes";
 import { rightLeg } from "./trig-walkthroughs";
 import { createHash } from "node:crypto";
 import type {
@@ -200,7 +201,8 @@ export function generateRightTriangleProblem(
       skillId: metadata.skillId,
       response,
     },
-    ...(walkthrough ? { walkthrough } : {}),
+    // Keep the saved version 1 problem identical on reprint.
+    ...(walkthrough && generatingVersion() !== 1 ? { walkthrough } : {}),
     answer,
     hint,
     explanation,

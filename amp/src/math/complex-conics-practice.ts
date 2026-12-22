@@ -2896,7 +2896,12 @@ function distanceRouted(
   seed: string,
   r: Random,
 ): ComplexConicsCase {
-  if (legacyClause(2)) return finish(template, seed, r, distanceCase(r));
+  if (legacyClause(2)) {
+    // Version 1 workbook reprints predate the solved diagram.
+    const spec = distanceCase(r);
+    delete spec.walkthrough;
+    return finish(template, seed, r, spec);
+  }
   const clause = clauseRandom(template.id, seed);
   if (clause(0, 1) === 0) return finish(template, seed, r, distanceCase(r));
   const spec = distanceCase(r, true);
