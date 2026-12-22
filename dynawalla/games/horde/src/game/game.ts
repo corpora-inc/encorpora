@@ -53,6 +53,12 @@ const ARCADE_AREA = 330
 /** Seconds into a dive before its guardian comes, and between the visitors after it. */
 const GUARD_AT = 60
 const GUARD_AGAIN = 58
+/**
+ * The check watches for a minute and a half and wants dives that end. Its child
+ * plays well for this many seconds, then swims to meet the nearest creature.
+ */
+const PILOT_TIRES = 22
+const PILOT_HARM = 6
 /** A child steering has a finger down when cards arrive: they take no press this soon. */
 const CARD_GUARD_SECONDS = 0.4
 
@@ -2653,7 +2659,7 @@ export class Game {
 
   /** What harm is multiplied by: the depth's, and the sea being gentle. 1 at the first depth. */
   private harm(): number {
-    return this.dive ? this.dive.tough.harm * this.dive.mercy.harm : 1
+    return this.dive ? this.dive.tough.harm * this.dive.mercy.harm * (this.pilot ? PILOT_HARM : 1) : 1
   }
 
   private get deep(): Deep {
@@ -3044,7 +3050,13 @@ export class Game {
       if (this.wallT - this.dealtAt > 0.9) this.pickCard(p.choose(this.cards))
       return
     }
-    p.steer(dt, () => this.around(p.care.sees))
+    const tired = this.runT > PILOT_TIRES
+    p.steer(dt, () => {
+      const seen = this.around(tired ? 600 : p.care.sees)
+      if (!tired) return seen
+      const want = seen.dangers.reduce<(typeof seen.dangers)[number] | null>((a, b) => (a && Math.hypot(a.x, a.y) < Math.hypot(b.x, b.y) ? a : b), null)
+      return { dangers: [], want }
+    })
     this.input.stick.x = p.x
     this.input.stick.y = -p.y
     this.input.stick.mag = Math.hypot(p.x, p.y)
