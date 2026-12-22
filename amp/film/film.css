@@ -223,6 +223,20 @@ html:has(body > #film), body:has(> #film) { margin: 0; width: 1920px; height: 10
 .film-tape-head, .film-tape-limit { display: flex; align-items: baseline; gap: 18px; }
 .film-tape-row { color: var(--color-figure-ink); font-size: calc(46px * var(--film-tape-type, 1)); font-weight: 600; line-height: 1.15; }
 .film-tape-total { color: var(--color-figure-ink); font-size: calc(54px * var(--film-tape-type, 1)); line-height: 1.1; }
+/* Cards: sentences on paper that move into numbered places. One element holds paper and words, so a card in flight covers what it passes. */
+.film-card, .film-card-prompt, .film-card-number, .film-card-head { position: absolute; left: 0; top: 0; box-sizing: border-box; transform-origin: 0 0; line-height: 1.3; }
+.film-card { display: flex; align-items: center; gap: 0.5em; padding: 0.36em 0.6em; border-radius: 18px; background: var(--color-answer); color: var(--color-figure-ink); }
+.film-card-words { position: relative; flex: 1; min-width: 0; }
+.film-card-words > span { display: inline-block; max-width: 100%; text-wrap: balance; }
+.film-card .katex, .film-card-prompt .katex, .film-card-head .katex { font-size: 1.06em; }
+.film-nowrap.breaks { white-space: normal; }
+.film-card-tag { flex: none; min-width: 1.7em; padding: 0.12em 0.3em; box-sizing: border-box; border-radius: 0.4em; text-align: center; font-weight: 600; color: var(--color-muted-text); background: color-mix(in srgb, var(--color-muted-text) 13%, transparent); }
+.film-card-prompt { display: flow-root; align-content: center; color: var(--color-figure-ink); }
+.film-card-number { display: flex; align-items: center; font-weight: 600; color: var(--color-figure-accent); }
+.film-card-head { font-weight: 600; color: var(--color-muted-text); }
+.film-card-slot { fill: none; stroke: var(--color-figure-axis); stroke-width: 2.5; stroke-dasharray: 12 10; }
+.film-card-cross { position: absolute; overflow: visible; pointer-events: none; }
+.film-card-cross path { fill: none; stroke: var(--color-figure-warm); stroke-linecap: round; }
 
 /* Recap: numbered steps beside the overview of the whole board. */
 .film-recap {

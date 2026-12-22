@@ -83,6 +83,18 @@ by "4" make an inverse. later:true keeps entries back until
 constant in from the board line written with id e1 (unknowns on the left). Also op ("="),
 rows and cols (names), brackets (round, bars), line (2 puts one below).
 
+Cards: sentences that wrap and move into numbered places (order a proof, match a reason).
+  part:    {"id":"p","cards":{"a":{"tag":"5","text":"Take a multiple $x$ of 9."},"b":"Write $x=9m$."},"start":true}
+  actions: {"do":"send","target":"p.b","to":"p.slot.1","at":"first"}
+           {"do":"swap","target":["p.a","p.b"],"at":"trade"}
+           {"do":"strike","target":"p.a","at":"wrong"}
+As written, that is a list to put in order: a card sent to a slot moves the others along.
+"slots":4 gives empty slots and a tray for the cards; "slots":["$1+1$","$2+2$"] prints
+something in each row to match; "reasons":true adds p.reason.1 beside p.slot.1; "heads"
+names the columns. Send to p.slot.2, p.slots (next free) or p.tray. A struck card stays
+struck. No points or view are needed: the kit sizes the type and arranges the cards.
+About eight short cards fit with a tray, six of two lines in a list.
+
 Work-column actions include problem, write, text, term, stack, column, answer,
 clear, overview and recap. clear starts a new work column; overview can display
 the columns. An action's at field matches a word in that beat's say; nth selects

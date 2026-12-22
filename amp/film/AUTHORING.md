@@ -356,6 +356,34 @@ List the matrices. The kit lays them side by side, sizes the columns and reserve
 
 `fixtures/matrix/` holds three examples: a product in a cross, a system sent from the board, and a 2 by 2 inverse.
 
+### Cards: sentences put in order or matched
+
+`cards` are sentences on paper. They wrap, and they move into numbered places: the lines of a proof put in order, a reason beside each statement, a term beside its meaning. The kit sizes the type and arranges everything, so a card alone in its figure needs no point and no view.
+
+```json
+{ "figure": { "points": {}, "parts": [ { "id": "p", "start": true,
+    "heads": ["Statement", "Reason"],
+    "slots": ["$\\ell\\parallel m$", "$\\angle 1\\cong\\angle 4$"],
+    "cards": { "given": "Given", "linear": "Linear pair", "vertical": "Vertical angles are congruent" } } ] },
+  "beats": [
+    { "say": "The parallel lines are given.", "do": [ { "do": "send", "target": "p.given", "to": "p.slot.1", "at": "given" } ] },
+    { "say": "One and four: a linear pair? No.", "do": [ { "do": "send", "target": "p.linear", "to": "p.slot.2", "at": "linear" }, { "do": "strike", "target": "p.linear", "at": "No" } ] },
+    { "say": "They are opposite, so vertical.", "do": [ { "do": "send", "target": "p.linear", "to": "p.tray", "at": "opposite" }, { "do": "send", "target": "p.vertical", "to": "p.slot.2", "at": "vertical" } ] } ] }
+```
+
+- **A list to put in order**: give only `cards`. Each card sits in its own numbered slot, in the order written. `send` one to a slot and the cards between close up; `swap` two. This is the largest type: use it when no card is a decoy.
+- **A tray and empty slots**: add `"slots": 4`. The cards wait in a tray below or beside the slots, whichever sets larger type. Use it when some cards do not belong.
+- **Matching**: `slots` lists what each row says, a phrase or a statement, and the card lands beside it.
+- **A two-column proof built from nothing**: `"slots": 4, "reasons": true` gives each row a second place, `p.reason.1`.
+- `heads` names the columns. A card written `{ "tag": "5", "text": "..." }` shows its number in the problem. `placed` starts a card in a place (`{"given": "slot.1"}`). `later` lists cards that wait for their own `show`.
+- `send` takes `p.slot.2`, `p.reason.2`, `p.slots` (the next free one) or `p.tray`. A list of cards goes to that slot and the ones after it. A slot that is taken refuses a card from the tray: send its card away first, or `swap` them.
+- `strike` rules a line through every row of a card. It stays struck wherever it goes, so send a wrong reason back to the tray and it is still seen to be wrong.
+- `highlight` takes a card, a place (`p.slot.2`) or every place (`p.slots`), with `ink` and `hold` as for any part.
+- Text is never smaller than 34 px. About eight short cards fit with a tray, or six of two lines in a list. `--dry` says when they do not: shorten the sentences first. Long formulas are set smaller before they are broken over two lines.
+- To share the figure with a drawing, give the cards `at` (their top-left corner), `w` and `h` in the figure's units, and the figure a `view`.
+
+`film/fixtures/cards/` has a list put in order and a two-column proof with a wrong reason.
+
 ### Directed arrows in the complex plane
 
 `vector` draws a directed segment from its first point to its second. Its arrowhead sits at the endpoint and follows the tip during `draw`. This is separate from `seg.arrows`, which draws parallel-line marks at a segment's middle.
@@ -499,6 +527,7 @@ Parts:
 | `circle` | A center point name and `r` (radius in units), `fill`, `ink`, `w`: a clock face, a wheel, a pie |
 | `plot` | An expression in `x`, `from`, `to`, `ink`, `w` |
 | `grid` | `[columns, rows]`, `at` (its top-left corner), `size` (one cell, or `[w, h]`), `fill`, `ink`: a ten-frame is `[5, 2]`, a bar split into equal parts `[n, 1]`, an array, a hundred chart. `cells`, `text`, `later`, `fills`: see "Numbered cells, and colour that stays" |
+| `cards` | Sentences by name, `slots`, `reasons`, `heads`, `placed`, `later`. See "Cards: sentences put in order or matched" |
 | `counters` | A grid's id, `n`, `from` (first cell), `shape` (`round`, or `square` for the second addend as the app shows it), `ink`. Each counter is its own point and part, `id1`, `id2`, ...; showing `id` shows them all |
 | `solid` | A prism, pyramid, cylinder, cone, double cone, sphere or hemisphere from its true dimensions, that is cut, leaned, layered or filled. See "A solid" |
 | `network` | Dots joined by links: placed, in a ring, in columns, or a tree; weights, arrows, regions. See "A network" |
@@ -904,6 +933,7 @@ Figure actions:
 | `{"do":"turn","target":"t","about":"N","deg":180}` | Rotate about a point, lifted off the page |
 | `{"do":"flip","target":"t","over":["P","Q"]}` | Turn over across a line |
 | `{"do":"slide","target":"t","by":[4,14]}` | Translate |
+| `{"do":"send","target":"p.a","to":"p.slot.1"}` | A card goes to a slot; `swap` exchanges two; `strike` rules one out |
 | `{"do":"view","to":[-8,-8,8,8]}` | Push in or pull back, on purpose |
 
 `target` may be a list. Leave `dur` out unless a motion needs more room.
