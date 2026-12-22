@@ -84,6 +84,14 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
   let bookPage = 0
   let styleTab: Look = "back"
 
+  /** Whether the last thing used was the keyboard: only then does a new screen take the focus, and show it. */
+  let keyed = false
+  window.addEventListener("keydown", () => (keyed = true), true)
+  window.addEventListener("pointerdown", () => (keyed = false), true)
+  const focus = (el: HTMLElement | null | undefined) => {
+    if (keyed) el?.focus({ preventScroll: true })
+  }
+
   // ─── Play's own timers: they run only while the loop does ──────────────────
 
   type Timer = { left: number; readonly run: () => void }
@@ -196,7 +204,7 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
   }
 
   function speak(moment: Moment, always = false): void {
-    if (screen !== "play" || !roomToSpeak()) return
+    if (screen !== "play" || canFinish || !roomToSpeak()) return
     const words = always ? voice.pick(moment) : voice.say(moment)
     if (words) show(words)
   }
@@ -337,6 +345,7 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
     buttons.hint.toggleAttribute("disabled", finishing !== null)
     canFinish = !finishing && !g.won && finishMoves(g.state) !== null
     buttons.finish.hidden = !canFinish
+    if (canFinish) quiet()
     const remaining = arcade.clock.remaining
     const text = arcade.settings.hostClock || remaining === null ? null : clockText(remaining)
     clockEl.hidden = text === null
@@ -637,7 +646,7 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
         answer.secondsAdded > 0 ? h("span", { class: "more-time", label: "More time" }, ic("clock", 20), h("span", { text: `+${clockText(answer.secondsAdded)}` })) : null,
       ),
     )
-    screenEl.querySelector<HTMLButtonElement>("button")?.focus({ preventScroll: true })
+    focus(screenEl.querySelector<HTMLButtonElement>("button"))
   }
 
   function paintMoment(g: G, s: number, digging: boolean, good: boolean, gift: Item | null): void {
@@ -686,7 +695,7 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
     screenEl.hidden = false
     screenEl.className = `screen ${next}${same ? " same" : ""}`
     screenEl.replaceChildren(...children.filter((c): c is HTMLElement => c !== null))
-    screenEl.querySelector<HTMLButtonElement>("button.primary")?.focus({ preventScroll: true })
+    focus(screenEl.querySelector<HTMLButtonElement>("button.primary"))
   }
 
   const closeX = (on: () => void) => h("button", { class: "round close-x", label: "Close", on }, ic("close"))
@@ -811,7 +820,7 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
             void seam.store()
             sound.click()
             showGames()
-            screenEl.querySelector<HTMLButtonElement>(".segment.on")?.focus({ preventScroll: true })
+            focus(screenEl.querySelector<HTMLButtonElement>(".segment.on"))
           },
         }),
       ),
@@ -842,7 +851,7 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
       )
     })
     setScreen("games", bar("Games", points()), h("div", { class: "mood" }, moods, h("p", { class: "mood-line", text: MOOD_NAMES[mood][1] })), h("div", { class: "game-list" }, ...rows))
-    screenEl.querySelector<HTMLButtonElement>(".game-row")?.focus({ preventScroll: true })
+    focus(screenEl.querySelector<HTMLButtonElement>(".game-row"))
   }
 
   async function buy(shelf: Shelf, id: string, then: () => void): Promise<void> {
@@ -895,7 +904,7 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
         ),
       ),
     )
-    screenEl.querySelector<HTMLButtonElement>(".today-side button")?.focus({ preventScroll: true })
+    focus(screenEl.querySelector<HTMLButtonElement>(".today-side button"))
   }
 
   // ─── The leaf book ─────────────────────────────────────────────────────────
@@ -920,7 +929,7 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
     const turn = (by: number) => () => {
       sound.page()
       showBook(bookPage + by)
-      screenEl.querySelector<HTMLButtonElement>(by < 0 ? ".turn.prev" : ".turn.next")?.focus({ preventScroll: true })
+      focus(screenEl.querySelector<HTMLButtonElement>(by < 0 ? ".turn.prev" : ".turn.next"))
     }
     const gold = goldFound(seam.save)
     setScreen(
@@ -949,7 +958,7 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
         ),
       ),
     )
-    screenEl.querySelector<HTMLButtonElement>(".turn.next")?.focus({ preventScroll: true })
+    focus(screenEl.querySelector<HTMLButtonElement>(".turn.next"))
   }
 
   function openFind(f: Find): void {
@@ -1007,14 +1016,14 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
       return h(
         "button",
         {
-          class: `swatch${worn ? " on" : ""}${s.have ? "" : " locked"}`,
+          class: `swatch${worn ? " on" : ""}${s.have ? "" : " locked"}${s.action === "buy" ? " priced" : ""}`,
           label: `${s.item.name}${worn ? ", in use" : s.have ? "" : `, locked: ${e?.text ?? ""}`}`,
           attrs: { "aria-pressed": String(worn), "data-item": itemKey(s.item) },
           on: () => {
             const again = () => {
               view.refit()
               showStyle(tab)
-              screenEl.querySelector<HTMLButtonElement>(`[data-item="${itemKey(s.item)}"]`)?.focus({ preventScroll: true })
+              focus(screenEl.querySelector<HTMLButtonElement>(`[data-item="${itemKey(s.item)}"]`))
             }
             if (s.action === "buy") void buy(s.item.shelf, s.item.id, again)
             else if (seam.wear(tab, s.item.id)) {
@@ -1043,12 +1052,12 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
             on: () => {
               sound.click()
               showStyle(id)
-              screenEl.querySelector<HTMLButtonElement>(".segment.on")?.focus({ preventScroll: true })
+              focus(screenEl.querySelector<HTMLButtonElement>(".segment.on"))
             },
           }),
         ),
       ),
-      h("div", { class: `swatches n${seam.shop(tab).length}` }, ...seam.shop(tab).map(swatch)),
+      h("div", { class: `swatches ${seam.shop(tab).length > 6 ? "many" : "few"}` }, ...seam.shop(tab).map(swatch)),
     )
   }
 
@@ -1195,7 +1204,7 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
     sheetOpen = true
     sheetEl.hidden = false
     sheetEl.replaceChildren(content)
-    ;(content.querySelector<HTMLButtonElement>("button.primary") ?? content.querySelector<HTMLButtonElement>("button"))?.focus({ preventScroll: true })
+    focus(content.querySelector<HTMLButtonElement>("button.primary") ?? content.querySelector<HTMLButtonElement>("button"))
   }
 
   function closeSheet(): void {
@@ -1203,7 +1212,7 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
     sheetOpen = false
     sheetEl.hidden = true
     sheetEl.replaceChildren()
-    if (sheetFrom instanceof HTMLElement && sheetFrom.isConnected) sheetFrom.focus({ preventScroll: true })
+    if (sheetFrom instanceof HTMLElement && sheetFrom.isConnected) focus(sheetFrom)
   }
 
   sheetEl.addEventListener("click", (event) => {
@@ -1257,6 +1266,10 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
     }
     if (sheetOpen) {
       if (event.key === "Escape") closeSheet()
+      else if (enter && !(event.target instanceof HTMLButtonElement)) {
+        event.preventDefault()
+        sheetEl.querySelector<HTMLButtonElement>("button.primary, button")?.click()
+      }
       return
     }
     if (screen === "play") {
@@ -1284,9 +1297,10 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
       showBook(bookPage + (event.key === "ArrowLeft" ? -1 : 1))
       return
     }
-    if (enter && screen === "home" && !(event.target instanceof HTMLButtonElement)) {
+    // With nothing in focus, Enter is the big button.
+    if (enter && !(event.target instanceof HTMLButtonElement)) {
       event.preventDefault()
-      playNext()
+      screenEl.querySelector<HTMLButtonElement>("button.primary, .moment-card")?.click()
     }
   })
 
@@ -1319,7 +1333,7 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
     relayout?: () => void
     aim?: () => { from: { x: number; y: number }; to: { x: number; y: number }; move: number } | null
     deal?: (d: Deal) => void
-    game?: () => { home: number; moves: number; won: boolean; screen: string; line: number | null; stuck: boolean; thinking: boolean; holding: boolean } | null
+    game?: () => { home: number; moves: number; last: number | null; seed: number; won: boolean; screen: string; line: number | null; stuck: boolean; thinking: boolean; holding: boolean } | null
     spots?: () => { x: number; y: number; w: number; h: number }[]
     stuck?: () => void
   }
@@ -1333,7 +1347,7 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
     const a = m === undefined ? null : view.aim(m)
     return a && m !== undefined ? { ...a, move: m } : null
   }
-  test.game = () => (game ? { home: game.home, moves: game.moves.length, won: game.won, screen, line: mind.line?.length ?? null, stuck: mind.stuck, thinking: mind.thinking, holding: view.holding } : null)
+  test.game = () => (game ? { home: game.home, moves: game.moves.length, last: game.moves.at(-1) ?? null, seed: game.deal.seed, won: game.won, screen, line: mind.line?.length ?? null, stuck: mind.stuck, thinking: mind.thinking, holding: view.holding } : null)
   test.spots = () => view.spots()
   test.stuck = () => showStuck("stuck")
   const pilotRng = new Rng(7)

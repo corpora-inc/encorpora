@@ -62,6 +62,10 @@ type Held = {
   vy: number
   last: number
   dragging: boolean
+  /** What is left of the way from where the card was (in flight, or under the finger) to where the hand has it. */
+  ox: number
+  oy: number
+  rise: number
   readonly goals: readonly number[]
   over: number
 }
@@ -426,6 +430,9 @@ export class TableView {
       vy: 0,
       last: now,
       dragging: false,
+      ox: lead.x - lead.tx,
+      oy: lead.y - lead.ty,
+      rise: 0,
       goals,
       over: -1,
     }
@@ -456,6 +463,9 @@ export class TableView {
     h.last = now
     if (!h.dragging && Math.hypot(x - h.sx, y - h.sy) > (h.touch ? 8 : 5)) {
       h.dragging = true
+      // The few pixels that made it a drag are caught up smoothly, not jumped.
+      h.ox -= x - h.sx
+      h.oy -= y - h.sy
       this.sound.lift(h.n)
     }
     if (h.dragging) {
@@ -468,7 +478,11 @@ export class TableView {
   /** The lift's lead card, where the finger has it. */
   private leadAt(h: Held): { x: number; y: number } {
     // A finger covers what it holds: on a touch screen the card rides a little higher.
-    return { x: h.x - h.gx, y: h.y - h.gy - (h.touch && h.dragging ? Math.min(16, this.layout.h * 0.14) : 0) }
+    return { x: h.x - h.gx, y: h.y - h.gy - (h.touch && h.dragging ? this.riseOf() : 0) }
+  }
+
+  private riseOf(): number {
+    return Math.min(16, this.layout.h * 0.14)
   }
 
   /** The place a drop would go to now: the one most covered, or the one it is thrown at. */
@@ -711,10 +725,10 @@ export class TableView {
 
   private makeTitle(rect: Rect): void {
     if (!this.title) return
-    const w = Math.min(rect.w * 0.36, rect.h * 0.5, 190)
+    const w = Math.min(rect.w * 0.36, rect.h * 0.46, 220)
     const h = w * 1.42
     this.title.rect = rect
-    this.title.art = ([[0, 0], [1, 10], [2, 11], [3, 12], [0, 6]] as const).map(([suit, rank]) => {
+    this.title.art = ([[0, 0], [1, 10], [3, 12], [2, 11], [1, 6]] as const).map(([suit, rank]) => {
       const c = document.createElement("canvas")
       const pad = 12
       c.width = (w + pad * 2) * this.dpr
@@ -741,23 +755,27 @@ export class TableView {
   private drawTitle(g: G): void {
     const t = this.title
     if (!t || t.art.length === 0) return
-    const { x, y, w, h } = t.rect
+    const { x, w, h } = t.rect
     const cw = (t.art[0] as HTMLCanvasElement).width / this.dpr
     const ch = (t.art[0] as HTMLCanvasElement).height / this.dpr
+    // Upright, the hand sits in the middle of its room; sideways, on the ground.
+    const y = t.rect.y - (this.H > this.W ? Math.max(0, h - ch * 1.95) * 0.4 : 0)
     const px = x + w / 2
     const py = y + h * 0.86 + ch * 0.35
     const open = 1 - Math.exp(-t.t * 5)
     const sway = this.calm ? 0 : Math.sin(t.t * 0.9) * 0.012
-    t.art.forEach((c, i) => {
-      const a = (i - 2) * 0.255 * (this.calm ? 1 : open) + sway * (i - 2)
+    // From the outside in, so the kingfisher in the middle lies on top.
+    for (const i of [0, 4, 1, 3, 2]) {
+      const c = t.art[i] as HTMLCanvasElement
+      const a = (i - 2) * 0.27 * (this.calm ? 1 : open) + sway * (i - 2)
       const lift = this.calm ? 0 : Math.max(0, Math.sin(t.t * 0.8 - i * 0.5)) * 5
       g.save()
       g.translate(px, py)
       g.rotate(a)
       g.drawImage(c, -cw / 2, -ch * 1.32 - lift, cw, ch)
       g.restore()
-    })
-    this.burr.draw(g, px - Math.min(w * 0.03, 14), y + h, Math.min(h * 0.44, cw * 0.98), this.dark)
+    }
+    this.burr.draw(g, px - cw * 0.52, y + h, Math.min(h * 0.36, cw * 0.78), this.dark)
   }
 
   // ─── Stress: every card in flight, always ──────────────────────────────────
@@ -803,7 +821,11 @@ export class TableView {
       h.vy *= Math.exp(-dt * 14)
     }
     if (h) {
-      const p = this.leadAt(h)
+      const ease = Math.exp(-dt * 26)
+      h.ox *= ease
+      h.oy *= ease
+      h.rise = h.touch && h.dragging ? 1 - (1 - h.rise) * ease : 0
+      const p = { x: (h.dragging ? h.x : h.sx) - h.gx + h.ox, y: (h.dragging ? h.y : h.sy) - h.gy + h.oy - h.rise * this.riseOf() }
       const off = this.heldOffsets(h)
       let front = p.x
       h.cards.forEach((id, i) => {
@@ -1150,7 +1172,7 @@ export class TableView {
     if (!this.deck || !this.game) return
     const l = this.layout
     const v = this.game.state.v
-    const size = Math.max(22, l.w * 0.42)
+    const size = Math.max(30, l.w * 0.5)
     for (const [i, c] of this.cards.entries()) {
       const p = pose(f.kind, i, f.t, c.tx + l.w / 2, c.ty + l.h / 2, this.W, this.H)
       if (p.alpha <= 0) continue

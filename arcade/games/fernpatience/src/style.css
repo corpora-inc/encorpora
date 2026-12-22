@@ -385,7 +385,7 @@ button:disabled {
   display: flex;
   justify-content: center;
   font-weight: 900;
-  font-size: min(15.4vw, 10.5vh, 84px);
+  font-size: min(14.4vw, 10.5vh, 84px);
   line-height: 1.05;
   letter-spacing: -0.02em;
   color: #fff8e4;
@@ -775,6 +775,16 @@ button:disabled {
 .swatch-art {
   --s: clamp(44px, 9.4vh, 128px);
 }
+.swatches.few {
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+}
+.few .swatch-art {
+  --s: clamp(52px, 13vh, 160px);
+}
+/* A price stands beside the picture, never on it. */
+.swatch.priced .swatch-art {
+  margin-right: 46%;
+}
 .worn {
   position: absolute;
   top: 7px;
@@ -800,7 +810,7 @@ button:disabled {
   top: 6px;
   right: 6px;
   height: 25px;
-  font-size: 13px;
+  font-size: 13.5px;
   padding: 0 8px 0 6px;
   gap: 4px;
 }
@@ -990,7 +1000,7 @@ button:disabled {
 
 @media (min-aspect-ratio: 1/1) {
   .home {
-    grid-template: auto 1fr / minmax(0, 1.15fr) minmax(0, 1fr);
+    grid-template: minmax(min-content, 0.42fr) 1fr / minmax(0, 1.15fr) minmax(0, 1fr);
     column-gap: 24px;
   }
   .logo {
@@ -1046,6 +1056,15 @@ button:disabled {
   }
   .swatch-art {
     --s: clamp(44px, 18vh, 170px);
+  }
+  .swatches.few {
+    grid-template: repeat(2, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr));
+  }
+  .few .swatch-art {
+    --s: clamp(44px, 18vh, 200px);
+  }
+  .swatch.priced .swatch-art {
+    margin-right: 0;
   }
 }
 
@@ -1117,6 +1136,7 @@ button:disabled {
   }
   .end-card > canvas {
     grid-row: 1 / 5;
+    justify-self: center;
   }
   .end-card h1,
   .end-card p,

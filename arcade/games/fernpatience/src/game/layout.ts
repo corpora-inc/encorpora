@@ -70,7 +70,7 @@ function tallLayout(W: number, H: number, inset: Insets, v: Variant): Layout {
   const left = inset.left + pad
   const right = W - inset.right - pad
   const top = inset.top + Math.max(6, Math.min(14, H * 0.012))
-  const bar = Math.max(BUTTON + 10, Math.min(84, H * 0.095))
+  const bar = Math.max(BUTTON + 10, Math.min(112, H * 0.095))
   const floor = H - inset.bottom - bar
   const n = v.cols
   const gapOf = (w: number) => Math.max(v.cols > 7 ? 3 : 4, w * 0.09)
@@ -78,7 +78,9 @@ function tallLayout(W: number, H: number, inset: Insets, v: Variant): Layout {
   while (wide * n + gapOf(wide) * (n - 1) > right - left) wide -= 0.1
   const w = fit(wide, floor - 6 - top, (x) => x * RATIO + x * 0.16 + comfort(x))
   const gap = gapOf(w)
-  const h = w * RATIO
+  // A tall phone gives its spare height to the cards: a larger picture, a larger place to press.
+  const spare = floor - 6 - top - (w * RATIO + w * 0.16 + comfort(w))
+  const h = w * RATIO + Math.max(0, Math.min(w * 0.2, spare / 3))
   const total = n * w + (n - 1) * gap
   const x0 = (left + right - total) / 2
   const at = (i: number): Rect => ({ x: x0 + i * (w + gap), y: top, w, h })
@@ -184,7 +186,8 @@ export function columnOffsets(l: Layout, count: number, down: number): number[] 
   const under = Math.min(down, Math.max(0, count - 1))
   const open = Math.max(0, count - 1 - under)
   let a = Math.max(4, l.w * 0.1)
-  let b = l.strip * 1.12
+  // Airy while there is room, down to the bare strip when there is not.
+  let b = l.strip * 1.3
   const needs = () => under * a + open * b
   if (needs() > room) b = Math.max(l.strip, open > 0 ? (room - under * a) / open : b)
   if (needs() > room) a = Math.max(2.5, under > 0 ? (room - open * b) / under : a)

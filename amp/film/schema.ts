@@ -113,6 +113,8 @@ const label = z.object({
    * @n becomes how many counters sit in this grid's cells, counting as they land.
    * @m and @b become the slope and the y-intercept of the line through this seg's
    * two points (`of` is the seg's id), counting as `move` slides or tilts it.
+   * @t is where a point is on its curve in t, @deg its angle in degrees (on a polar curve or a circle),
+   * @r its polar r, which may be negative, or a circle's radius (`of` is the circle's id).
    */
   of: name.optional(),
 });
@@ -132,6 +134,28 @@ const curve = z.object({
   ink: ink.optional(),
   w: num.optional(),
   fill: fill.optional(),
+});
+/** A value of t: a number, or a constant such as "2pi" or "pi/6". */
+const constant = z.union([num, z.string().min(1)]);
+const polarAxes = z.object({
+  ...common,
+  /**
+   * A polar grid about the origin, the pole: circles every `step` out to
+   * `r`, rays every `rays` degrees, the angles named outside the last circle.
+   */
+  axes: z.literal("polar"),
+  /** The outer circle's radius. */
+  r: num.positive(),
+  /** Between circles (default 1), and between the numbers on them. */
+  step: num.positive().optional(),
+  every: num.positive().optional(),
+  /** Degrees between rays (default 30), and between the rays that are named. */
+  rays: num.positive().optional(),
+  rayEvery: num.positive().optional(),
+  /** How the rays are named: radians (the default), degrees, or not at all. */
+  angles: z.enum(["rad", "deg", "none"]).optional(),
+  size: z.enum(["s", "m", "l"]).optional(),
+  ink: ink.optional(),
 });
 const axes = z.object({
   ...common,
@@ -156,8 +180,15 @@ const circle = z.object({
   ...common,
   /** A circle around a point: a clock face, a wheel, a pie. */
   circle: name,
-  /** Radius in the figure's units. */
-  r: num.positive(),
+  /** Radius in the figure's units. Give this or `through`. */
+  r: num.positive().optional(),
+  /** A point the circle passes through: the radius is the distance to it, and grows as either point moves. */
+  through: name.optional(),
+  /**
+   * Only part of the circle, counterclockwise from the first end to the second.
+   * An end is an angle in degrees from "three o'clock", or a point it lies toward.
+   */
+  arc: z.tuple([z.union([num, name]), z.union([num, name])]).optional(),
   fill: fill.optional(),
   ink: ink.optional(),
   w: num.optional(),
@@ -165,10 +196,17 @@ const circle = z.object({
 const plot = z.object({
   ...common,
   /** The graph of y = this expression in x, e.g. "1/(x-2)", "x^2-3x", "sqrt(x)". Breaks at asymptotes by itself. */
-  plot: z.string().min(1),
-  from: num.optional(),
-  to: num.optional(),
-  /** Drawn only as far as this point's x: a wave traced as the point on it glides. */
+  plot: z.union([
+    z.string().min(1),
+    /** A path: x and y each as an expression in t. Needs `from` and `to`. */
+    z.object({ x: z.string().min(1), y: z.string().min(1) }).strict(),
+    /** A polar curve: r as an expression in t (or theta), the angle in radians. One full turn unless `from` and `to` say otherwise. */
+    z.object({ r: z.string().min(1) }).strict(),
+  ]),
+  /** The first and last x, or the first and last t of a curve in t, where "2pi" and "pi/6" may be written. */
+  from: constant.optional(),
+  to: constant.optional(),
+  /** Drawn only as far as this point's x (or t): a curve traced as the point on it glides. */
   upto: name.optional(),
   ink: ink.optional(),
   w: num.optional(),
@@ -566,6 +604,41 @@ const cards = z.object({
   w: num.positive().optional(),
   h: num.positive().optional(),
 }).strict().refine((p) => (p.at === undefined) === (p.w === undefined) && (p.at === undefined) === (p.h === undefined), { message: 'Cards that share a figure take "at", "w" and "h" together; cards alone take none of them' });
+/** A set's name in targets, or a member: a letter, a word or a number. */
+const memberName = z.string().regex(/^[\w'-]+$/);
+const sets = z.object({
+  ...common,
+  /**
+   * Two or three circles in a box that holds everyone. Name the members and
+   * each sits in its region (`members`, `holds`), or give only how many
+   * (`sizes`, `total`) and the circles and their overlap are drawn to scale.
+   * The kit arranges it all. Names: `v.8` (a member), `v.A` (a set), `v.both`
+   * (`v.all` of three), `v.neither` (`v.none`), `v.only.A`, `v.only.A.B`,
+   * `v.union`, `v.not.A`, `v.pool` (members not yet sorted), `v.counts`.
+   */
+  sets: z.array(name).min(2).max(3),
+  /** What is written for a set, when not its own name: {"A": "Art"}. */
+  names: z.record(name, z.string().min(1)).optional(),
+  /** The box's name: "$S$". */
+  universe: z.string().min(1).optional(),
+  members: z.union([z.array(memberName).min(1).max(30), z.object({ from: z.number().int(), to: z.number().int() }).strict()]).optional(),
+  /** Who is in each set, as the problem lists them: {"A": ["8", "9"], "B": ["9"], "neither": ["7"]}. The rest wait in the pool under the box. */
+  holds: z.record(name, z.array(memberName)).optional(),
+  sizes: z.record(name, z.number().int().positive()).optional(),
+  total: z.number().int().positive().optional(),
+  /** With `sizes`: how many are in both at the start. The fewest there can be, when omitted. */
+  both: z.number().int().min(0).optional(),
+  /** How two circles of named members stand at the start: overlap (the default), apart, or inside (the first in the second). */
+  shape: z.enum(["overlap", "apart", "inside"]).optional(),
+  /** A live count of each region under the box, and the total. */
+  counts: z.boolean().optional(),
+  /** Sets, members or "counts" that wait for their own `show`, their room kept. */
+  later: z.array(memberName).optional(),
+  /** Leave these out and the sets fill the figure. To share it with other parts: the top-left corner, and the width and height they may use. */
+  at: name.optional(),
+  w: num.positive().optional(),
+  h: num.positive().optional(),
+}).strict().refine((p) => (p.at === undefined) === (p.w === undefined) && (p.at === undefined) === (p.h === undefined), { message: 'Sets that share a figure take "at", "w" and "h" together; sets alone take none of them' });
 /**
  * Each kind of part is strict and has a field no other kind takes, so the order
  * changes no result, only the time: a part is tried against each kind in turn.
@@ -596,6 +669,8 @@ export const partSchema = z.union([
   matrix.strict(),
   network.strict(),
   cards,
+  polarAxes.strict(),
+  sets,
 ]);
 export type Part = z.infer<typeof partSchema>;
 
@@ -617,6 +692,8 @@ export const geoSchema = z
         z.object({ along: z.tuple([name, name]), t: num }).strict(),
         /** A point on a plot at this x; glide moves it along the graph. */
         z.object({ on: name, x: num }).strict(),
+        /** A point on a curve in t (a path or a polar curve) at this t; glide moves it along the curve. */
+        z.object({ on: name, t: constant }).strict(),
         /** A point on a circle, this many degrees counterclockwise from "three o'clock"; glide turns it. */
         z.object({ on: name, deg: num }).strict(),
         /** The point straight below or above another on the x axis: its height stands on it. */
@@ -676,15 +753,19 @@ export const actionSchema = z.discriminatedUnion("do", [
    * Move named points: shapes and labels built on them follow. Each goes to
    * [x, y], to where another point is (its name), or into a grid cell ({cell: [grid, n]}).
    * A point placed in a grid cell or on a table's anchor leaves from there.
+   * Or slide a set's circle: {"target": "v.A", "to": "apart" | "overlap" | "inside"}; with `sizes`, {"target": "v", "both": 24}.
    */
-  z.object({ do: z.literal("move"), points: z.record(name, z.union([point, name, z.object({ cell: z.tuple([name, z.number().int().min(1)]) }).strict()])), ...timing }).strict(),
+  z.object({
+    do: z.literal("move"), points: z.record(name, z.union([point, name, z.object({ cell: z.tuple([name, z.number().int().min(1)]) }).strict()])).optional(),
+    target: dotted.optional(), to: z.enum(["overlap", "apart", "inside"]).optional(), both: z.number().int().min(0).optional(), ...timing,
+  }).strict().refine((a) => (a.points ? a.target === undefined && a.to === undefined && a.both === undefined : a.target !== undefined && (a.to === undefined) !== (a.both === undefined)), { message: '"move" takes "points", or a set\'s "target" with "to" or "both"' }),
   /** A half turn is deg 180. Turns about a point, physically lifting. */
   z.object({ do: z.literal("turn"), target: targets, about: name, deg: num, ...timing }).strict(),
   /** Turn it over across a line through two points. */
   z.object({ do: z.literal("flip"), target: targets, over: z.tuple([name, name]), ...timing }).strict(),
   z.object({ do: z.literal("slide"), target: targets, by: point, ...timing }).strict(),
-  /** Slide a point that sits on a plot along the graph to a new x, or turn a point on a circle to a new angle (`deg`, counting on past 360 for another turn). */
-  z.object({ do: z.literal("glide"), point: name, x: num.optional(), deg: num.optional(), ...timing }).strict(),
+  /** Slide a point that sits on a plot along the graph to a new x (`t` on a curve in t), or turn a point on a circle to a new angle (`deg`, counting on past 360 for another turn). */
+  z.object({ do: z.literal("glide"), point: name, x: num.optional(), t: constant.optional(), deg: num.optional(), ...timing }).strict(),
   /** Change the window onto the figure: a deliberate push in or pull back. */
   z.object({ do: z.literal("view"), to: z.tuple([num, num, num, num]), ...timing }).strict(),
   // ---- base-ten blocks
@@ -773,6 +854,7 @@ export const actionSchema = z.discriminatedUnion("do", [
   /**
    * Things go to another group and take its next free places: joining, taking away. Several groups in `to` are dealt to in turn: sharing. A tape's pieces go to the end of another of its rows (`"to": "m.b"`).
    * Cards go to a slot (`p.slot.2`, `p.reason.2`; a list of cards takes the slots from there), to the next free ones (`p.slots`) or back to `p.tray`.
+   * A set's members go to a region: `v.A` puts them in A as well as any set they are in, `v.both`, `v.only.A`, `v.neither` and `v.pool` are exact.
    * Or an equation on the board, by its line's id, fills a matrix: its coefficients fly to a row (`"to": "A.row.1"`), its constant to one entry
    * (`"to": "B.1.1"`), or both (`["A.row.1", "B.1.1"]`). `vars` orders the unknowns; without it they are read from a column of letters in the figure.
    */

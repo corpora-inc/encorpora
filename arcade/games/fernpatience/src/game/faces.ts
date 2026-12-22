@@ -61,6 +61,9 @@ export function sprig(n: number): (readonly [number, number])[] {
   return out
 }
 
+/** From this width a card has room for a sprig; under it one big mark reads better. */
+const SPRIG = 74
+
 function body(g: G, suit: number, rank: number, w: number, h: number, index: number): void {
   const top = index * 1.04
   const room = h - top - w * 0.07
@@ -75,9 +78,9 @@ function body(g: G, suit: number, rank: number, w: number, h: number, index: num
     return
   }
   const n = rank + 1
-  if (w < 58 || n === 1) {
+  if (w < SPRIG || n === 1) {
     const size = Math.min(w * 0.72, room * (n === 1 ? 0.92 : 0.86))
-    if (n === 1 && w >= 58) {
+    if (n === 1 && w >= SPRIG) {
       // The ace: a ring of small leaves round the mark.
       g.save()
       g.translate(w / 2, cy)
@@ -100,7 +103,7 @@ function body(g: G, suit: number, rank: number, w: number, h: number, index: num
   }
   const spots = sprig(n)
   const rows = Math.ceil(n / 2)
-  const mark = Math.min(w * 0.29, (room / rows) * 0.92)
+  const mark = Math.min(w * (n <= 5 ? 0.35 : 0.29), (room / rows) * 0.92)
   const bw = Math.min(w * 0.5, mark * 1.9)
   const bh = room - mark * 1.06
   // The stem, with a twig to each mark.

@@ -470,8 +470,8 @@ export function thingsProblems(script: unknown): string[] {
       const g = groupOf(p, grids);
       if (typeof g === "string") { out.push(`${where}: ${g}`); bad = true; } else specs.push(g);
     }
-    // "send" and "leave" also move a tape's pieces, and "send" cards, which check it themselves
-    const selfChecked = new Set(parts.filter((p) => p && typeof p === "object" && ("tape" in p || "cards" in p)).map((p) => String(p.id)));
+    // "send" and "leave" also move a tape's pieces, and "send" cards and the members of sets, which check it themselves
+    const selfChecked = new Set(parts.filter((p) => p && typeof p === "object" && ("tape" in p || "cards" in p || "sets" in p)).map((p) => String(p.id)));
     const onSelfChecked = (a: any) => list(a?.target ?? []).every((n: unknown) => typeof n === "string" && selfChecked.has(n.split(".")[0]!));
     // an equation sent into a matrix is not a thing (matrix.ts)
     const matrices = new Set(parts.filter((p) => p && typeof p === "object" && "matrix" in p).map((p) => String(p.id)));
