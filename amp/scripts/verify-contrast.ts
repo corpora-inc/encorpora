@@ -27,7 +27,7 @@ import { registerFamilyRoutes } from "../src/family/routes.js";
 import { registerSchoolRoutes } from "../src/schools/routes.js";
 import { FIRST_RESULT_ANSWERS } from "../src/learning/first-result";
 import { migrate } from "./migrate";
-import { openMenu, practiceHere } from "./ui-controls";
+import { fieldButton, openMenu, practiceHere } from "./ui-controls";
 import { openTopicLesson, startTopic } from "./ui-practice";
 import {
   assertContrastCoverage,
@@ -451,7 +451,7 @@ async function sweep(browser: Browser, theme: "light" | "dark", width: number) {
   ] as const) {
     await step(state, async () => {
       await page.goto(`${origin}/design/specimen/${specimen}`);
-      const field = page.getByRole("button", { name: label, exact: true });
+      const field = fieldButton(page, label);
       await field.focus();
       await page.keyboard.press("ArrowDown");
       await page.getByRole("listbox", { name: label, exact: true }).waitFor();
