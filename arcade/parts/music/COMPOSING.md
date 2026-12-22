@@ -97,6 +97,10 @@ any harmony and keeps its shape. Turn that off (`"free"`) for a flute over a dro
 
 Steps are of *your* scale: in a scale of five, 5 is the octave.
 
+One line can be many: a `double` layer plays another layer's notes on a second
+instrument, an octave away (a band in heterophony), `after` a bar (a canon), or
+`twice` (the small fast metallophone that leads a gamelan).
+
 ## 5. Sections and form
 
 A section is a line of chords. Three or four of them, 4 to 8 bars, that want
@@ -174,14 +178,16 @@ Keep one thing low, one high and leave the middle (500 Hz to 2 kHz) for the
 hand. `pair` makes metal shimmer: keep it under 4 Hz. `rattle`, `buzz` and
 `breath` are what tell an ear that something is made of a material.
 
-Levels are true: every voice is made equally loud, so `level: -20` is 6 dB
-under `-14` whatever plays. A tune -11 to -15, a bed -20 to -24, fills -17 to
+Every voice is made about equally loud, so levels mean nearly the same whatever
+plays; `bin/balance.ts <id>` then says how loud each layer and each of the
+hand's sounds really is, alone, and where it sits. Set levels from that. A tune -11 to -15, a bed -20 to -24, fills -17 to
 -22, drums -9 to -14 and their parts under that, a texture -24 and below.
 
 ## 9. Judge it
 
     node arcade/parts/music/bin/render.ts <id> --play --seconds 300 --out /tmp/a.wav
     node arcade/parts/music/bin/render.ts <id> --state tour --seconds 240 --out /tmp/b.wav
+    node arcade/parts/music/bin/balance.ts <id>
     node arcade/parts/music/bin/hear.ts <id>
     node arcade/parts/music/bin/serve.ts          the listening room, no build
 
@@ -195,7 +201,8 @@ under `-14` whatever plays. A tune -11 to -15, a bed -20 to -24, fills -17 to
 | `high` under -30 | dull: brighten a plucked voice, or a shaker |
 | `notesASecond` over 25 | nothing can be heard for the rest; under 1.5 and it is empty |
 | `barsHeardBefore` over 5% | more `vary`, another motif, arcs of other lengths |
-| `roughness` over `roughnessOnAPiano` | the chords are fighting the scale: `pure`, or fewer close tones |
+| one layer within 3 dB of `all` in `balance` | it is alone up there: bring it down, or the rest up |
+| `roughness` well over `roughnessOnAPiano` | the chords are fighting the scale: `pure`, or fewer close tones |
 | `one speaker loses` over 2.5 | too much `spread` or `pan` |
 | `stolen` over 0 in play | too many long notes: shorten rings |
 

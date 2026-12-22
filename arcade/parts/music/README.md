@@ -141,7 +141,8 @@ there.
     node arcade/parts/music/bin/serve.ts [--port 4520] [--host 0.0.0.0]    the listening room, from source
     node arcade/parts/music/bin/build-room.ts [--out dir]                  the same as static files
     node arcade/parts/music/bin/render.ts <score> --state play --seconds 120 --seed 1 --out file.wav
+    node arcade/parts/music/bin/balance.ts <score>                         each layer and sound alone: how loud, and where
     node arcade/parts/music/bin/hear.ts [score ...]                        every score held to the bar
     node arcade/parts/music/bin/lift.ts [--check]                          the book, from beatlounge
 
-`render` and `hear` need `arcade/check` installed, and its Chromium.
+`render`, `balance` and `hear` need `arcade/check` installed, and its Chromium.

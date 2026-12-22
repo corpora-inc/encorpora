@@ -36,7 +36,7 @@ export const SCORE = defineScore({
     kenong: struck({ rings: [[1, 1, 2.6], [1.98, 0.3, 1.1], [2.9, 0.16, 0.5], [4.7, 0.08, 0.2]], around: 260, beater: [1200, 5, 0.08], pair: 1.7, rough: 20, bright: 10, room: 0.4 }),
     gong: struck({ rings: [[1, 1, 6], [1.49, 0.24, 2.4], [2.01, 0.5, 3.4], [2.67, 0.18, 1.6], [3.02, 0.22, 1.8], [4.13, 0.12, 1]], around: 66, beater: [260, 14, 0.06], pair: 1.6, rough: 18, drive: 0.12, attack: 0.02, room: 0.35 }),
     siter: string({ at: 0.12, edge: 0.7, sustain: 1.1, gut: 0.3, stiff: 0.0003, body: [[420, 3, 0.8], [980, 3, 0.5]], bright: 14, ring: true, room: 0.25 }),
-    suling: air({ partials: [1, 0.2, 0.09, 0.03], wide: 6, breath: 0.4, breathAt: [2300, 1.4], body: [], spread: 0.25, attack: 0.09, release: 0.35, glide: 0.16, vibrato: { rate: 4.6, cents: 26, after: 0.55 }, room: 0.6 }),
+    suling: air({ partials: [1, 0.2, 0.09, 0.03], wide: 6, breath: 0.26, breathAt: [2300, 1.4], body: [], spread: 0.25, attack: 0.09, release: 0.35, glide: 0.16, vibrato: { rate: 4.6, cents: 26, after: 0.55 }, room: 0.6 }),
     hand: skin({ tune: 132, head: "loaded", t60: 0.6, drop: 1.2, edge: 0.3, slap: [900, 5, 0.18], room: 0.2 }),
     finger: skin({ tune: 330, head: "plain", t60: 0.16, drop: 0.8, edge: 0.8, slap: [2100, 4, 0.5], room: 0.2 }),
     stone: struck({ rings: [[1, 1, 0.07], [2.31, 0.6, 0.05], [3.9, 0.35, 0.03]], around: 1050, fixed: 1050, beater: [3100, 2, 0.4], room: 0.22 }),

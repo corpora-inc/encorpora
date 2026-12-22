@@ -35,7 +35,7 @@ export const SCORE = defineScore({
     kora: string({ at: 0.18, edge: 0.55, sustain: 1.8, gut: 0.45, stiff: 0.00012, body: [[180, 3, 0.9], [390, 3, 0.6], [900, 2, 0.3]], ring: true, bright: 14, room: 0.3, echo: 0.3 }),
     bass: struck({ rings: [[1, 1, 1], [2, 0.75, 0.8], [3, 0.5, 0.5], [4, 0.28, 0.35], [5, 0.14, 0.2]], around: 90, beater: [700, 5, 0.12], drive: 0.6, ring: false, release: 0.09, bright: 16 }),
     horns: air({ partials: [1, 0.85, 0.7, 0.55, 0.42, 0.3, 0.22, 0.15, 0.1, 0.07, 0.05], wide: 16, breath: 0.08, breathAt: [2400, 1], body: [[620, 3, 0.8], [1300, 3, 0.7]], spread: 0.45, attack: 0.035, release: 0.16, bright: 10, room: 0.3 }),
-    flute: air({ partials: [1, 0.32, 0.16, 0.05, 0.02], wide: 7, breath: 0.32, breathAt: [2800, 1.3], body: [[900, 2, 0.4]], spread: 0.25, attack: 0.045, release: 0.14, glide: 0.07, vibrato: { rate: 5.2, cents: 22, after: 0.3 }, room: 0.4, echo: 0.4 }),
+    flute: air({ partials: [1, 0.32, 0.16, 0.05, 0.02], wide: 7, breath: 0.22, breathAt: [2800, 1.3], body: [[900, 2, 0.4]], spread: 0.25, attack: 0.045, release: 0.14, glide: 0.07, vibrato: { rate: 5.2, cents: 22, after: 0.3 }, room: 0.4, echo: 0.4 }),
     drone: air({ partials: [1, 0.7, 0.6, 0.4, 0.34, 0.22, 0.2, 0.1, 0.1], wide: 12, breath: 0.1, breathAt: [700, 1], body: [[240, 3, 0.8]], spread: 0.5, attack: 0.5, release: 0.8, bright: 7, room: 0.2 }),
     low: skin({ tune: 98, head: "plain", t60: 0.55, drop: 5, edge: 0.3, slap: [900, 6, 0.6], room: 0.12 }),
     open: skin({ tune: 208, head: "plain", t60: 0.34, drop: 2.5, edge: 0.4, slap: [1500, 4, 0.3], room: 0.14 }),
