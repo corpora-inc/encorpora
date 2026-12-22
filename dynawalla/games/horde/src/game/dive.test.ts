@@ -195,6 +195,18 @@ for (const [i, w] of WATERS.entries()) {
   })
 }
 
+test("the water hushes as a guardian comes, and is itself again soon after", () => {
+  const g = inside(headless({ seed: 3 }))
+  g.ui.onStart()
+  g.build.stats.hp = g.build.stats.maxHp = 1e7
+  g.guardianComes(1)
+  // As the frame loop does it: the scale eases to its target.
+  let slowest = 1
+  for (let i = 0; i < 60 * 3; i++) { g.timeScale += (g.timeScaleTarget - g.timeScale) * Math.min(1, 9 / 60); g.step(1 / 60); slowest = Math.min(slowest, g.timeScale) }
+  assert.ok(slowest < 0.4)
+  assert.ok(g.timeScale > 0.95)
+})
+
 test("divers trade one thing for another, and their words are true in the water", () => {
   const stats = (id: string) => {
     const g = inside(headless())

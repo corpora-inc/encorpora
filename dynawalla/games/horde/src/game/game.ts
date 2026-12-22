@@ -120,6 +120,8 @@ type Dive = {
   chimes: number
   /** Seconds left of the joy of clearing it. */
   clearT: number
+  /** Seconds left of the hush as a guardian comes: the water slows, the diver hardly does. */
+  hush: number
 }
 
 type Drifter = { type: number; x: number; y: number; vx: number; vy: number; phase: number; size: number }
@@ -780,6 +782,10 @@ export class Game {
   /* ------------------------------------------------------------------ step */
 
   private step(rawDt: number): void {
+    if (this.dive && this.dive.hush > 0) {
+      this.dive.hush -= rawDt
+      this.timeScaleTarget = this.dive.hush > 0 ? 0.3 : 1
+    }
     const dt = rawDt * this.timeScale
     // Bullet time slows the world, not the diver. That asymmetry *is* the
     // reward for reaching the core.
@@ -2689,7 +2695,7 @@ export class Game {
     return {
       stage, water, tides: new Tides(water.rule, stage.depth, this.rng), tough: toughness(stage.depth, stage.water), mercy: mercy(this.progress.deep),
       wish: makeWish(stage, deep.wishes, this.lastWish, this.rng), wished: false, cleared: false, guardAt: GUARD_AT, guards: 0,
-      lit: {}, gems: 0, cores: 0, burst: 0, bestBurst: 0, burstT: 0, unhurt: 0, bestUnhurt: 0, chimes: 0, clearT: 0,
+      lit: {}, gems: 0, cores: 0, burst: 0, bestBurst: 0, burstT: 0, unhurt: 0, bestUnhurt: 0, chimes: 0, clearT: 0, hush: 0,
     }
   }
 
@@ -2807,6 +2813,7 @@ export class Game {
     d.guards++
     this.ui.say(kindOf(key)?.name ?? "", own ? "GUARDS THIS WATER" : "HAS COME TO VISIT", "#ffd166")
     this.audio.guardian()
+    d.hush = 1.2
     this.feel.shake(0.32)
   }
 
