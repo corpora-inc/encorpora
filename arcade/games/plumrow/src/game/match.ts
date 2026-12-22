@@ -21,6 +21,7 @@ export type MatchStart = {
   readonly moves?: readonly number[]
   readonly helped?: boolean
   readonly revived?: boolean
+  readonly taken?: boolean
 }
 
 /** How long each animal seems to think, at least: seconds, and how much that varies. */
@@ -48,6 +49,8 @@ export class Match {
   readonly side: Side
   helped: boolean
   revived: boolean
+  /** The drop that lost was taken back: once a game. */
+  taken: boolean
   private thinker: Thinker | null = null
   private thought = 0
   private hinting: Search | null = null
@@ -64,6 +67,7 @@ export class Match {
     this.side = start.side
     this.helped = start.helped ?? false
     this.revived = start.revived ?? false
+    this.taken = start.taken ?? false
   }
 
   get over(): boolean {
@@ -140,6 +144,22 @@ export class Match {
     return count
   }
 
+  /** Lost just now, where undo is allowed at all: the last turn may come back once. */
+  canTakeBack(): boolean {
+    return this.start.mode === "game" && !this.taken && this.pos.result === other(this.side)
+  }
+
+  /** The drop that lost comes back out, and the child is to move. How many moves came out. */
+  takeBack(): number {
+    if (!this.canTakeBack()) return 0
+    // Their row, or (pulling) a row of theirs the child's own move finished.
+    const count = (this.pos.moves.length - 1) % 2 === this.side ? 1 : 2
+    this.back(count)
+    this.taken = true
+    this.helped = true
+    return count
+  }
+
   private back(count: number): void {
     this.pos = this.pos.before(count)
     this.thinker = null
@@ -190,7 +210,7 @@ export class Match {
   resume(): Resume | null {
     if (this.over || this.pos.moves.length === 0) return null
     const { mode, who, twist, seed } = this.start
-    return { mode, who, twist, seed, side: this.side, moves: [...this.pos.moves], helped: this.helped, revived: this.revived }
+    return { mode, who, twist, seed, side: this.side, moves: [...this.pos.moves], helped: this.helped, revived: this.revived, ...(this.taken ? { taken: true } : {}) }
   }
 
   /** What there is to remark on, after a move by `mover`. */

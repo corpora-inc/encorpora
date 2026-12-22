@@ -8,7 +8,7 @@ import { Rng } from "../core/rng.ts"
 import { drawAnimal, type Mood, type Pose, RAIL } from "./critters.ts"
 import { drawDrift, Fx } from "./fx.ts"
 import { drawFruit, type FruitSet, type Kind } from "./fruit.ts"
-import { type Box, type Card, type Insets, type Layout, place, type Purpose, upOf } from "./layout.ts"
+import { type Box, type Card, type Insets, type Layout, place, type Purpose, FINGER, touched, upOf } from "./layout.ts"
 import { type OrchardLook, paintOrchard } from "./scenery.ts"
 import { blossom, roundRect } from "./shapes.ts"
 import type { Sound } from "./sound.ts"
@@ -106,6 +106,10 @@ export class PlayView {
   private aiming = false
   private keys = false
   private pointer = -1
+  /** Where columns are narrower than a finger: the column the last touch brought the fruit over. */
+  private over: { readonly col: number; readonly pop: boolean } | null = null
+  private slid = false
+  private downAt = 0
   private grown = 1
   private shake = 0
 
@@ -292,6 +296,7 @@ export class PlayView {
     this.marks = []
     this.hint = null
     this.teach = -1
+    this.over = null
     this.thinking = false
     this.moodLeft = 0
     if (sizeChanged) {
@@ -1093,6 +1098,8 @@ export class PlayView {
       if (!to) return
       this.keys = false
       this.pointer = e.pointerId
+      this.slid = false
+      this.downAt = to.col
       try {
         this.canvas.setPointerCapture(e.pointerId)
       } catch (error) {
@@ -1108,6 +1115,8 @@ export class PlayView {
       const to = at(e)
       if (to) {
         this.keys = false
+        // A finger that slides has seen where the fruit would go: letting go drops it.
+        if (down && to.col !== this.downAt) this.slid = true
         this.aim(to.col, to.pop)
       } else if (this.aiming && !this.keys) this.aiming = false
     })
@@ -1115,7 +1124,20 @@ export class PlayView {
       if (this.pointer !== e.pointerId) return
       this.pointer = -1
       const to = at(e)
-      if (e.pointerType !== "mouse") this.aiming = false
+      if (e.pointerType !== "mouse" && to && drop && this.canAim && this.layout.cell < FINGER && !this.slid) {
+        const { board, cell } = this.layout
+        const was = this.over?.pop === to.pop ? this.over.col : null
+        const { col, drop: go } = touched(e.clientX - this.canvas.getBoundingClientRect().left - board.x, cell, this.cols, was)
+        this.over = go ? null : { col, pop: to.pop }
+        this.aim(col, to.pop)
+        this.aiming = !go
+        if (go) this.let(col, to.pop)
+        return
+      }
+      if (e.pointerType !== "mouse") {
+        this.aiming = false
+        this.over = null
+      }
       if (drop && to && this.interactive && this.holder === "theirs") {
         // Not their turn yet: the next fruit will hang where they pressed.
         this.aimCol = to.col
@@ -1135,6 +1157,7 @@ export class PlayView {
   /** Let go of whatever is held: a pause, a menu. */
   release(): void {
     this.pointer = -1
+    this.over = null
     this.aiming = false
     this.keys = false
   }

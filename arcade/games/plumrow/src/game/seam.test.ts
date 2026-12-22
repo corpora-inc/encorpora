@@ -539,3 +539,16 @@ test("every tenth of today's puzzles hangs a lantern, days in a row or not, and 
   assert.equal(seam.finishDaily("2030-02-29", 1).lantern, false, "the same day again gives nothing")
   assert.equal(seam.save.lanterns, 2)
 })
+
+test("a loss taken back leaves nothing to farm: the save is as if that game had not ended", async () => {
+  const { seam } = await ready()
+  const same = () => JSON.stringify({ ...seam.save, resume: null })
+  const before = same()
+  for (let i = 0; i < 10; i++) {
+    seam.beginRound()
+    seam.finishGame(lost(), "game")
+    seam.takeBackLoss("nodkin")
+  }
+  assert.equal(same(), before)
+  assert.equal(seam.offerAfter(), null, "and no basket comes of it")
+})

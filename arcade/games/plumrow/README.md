@@ -30,7 +30,8 @@ color.
   been, and none that counts to four where it takes five) and its own voice.
 - **Blossoms**: three from each animal: win; win when it starts; win with no help
   (no hint, no undo, ladybirds off).
-- **Help**: undo and hints are free. A hint looks as deep as the owl does.
+- **Help**: undo and hints are free. The drop that lost a game can be taken back
+  too, once a game, from its card; the loss goes with it, and it counts as help. A hint looks as deep as the owl does.
   Ladybirds, an option that is on at first, sit on each place where a row would
   be finished next: a green one on a blossom for yours, a red one in a ring for
   theirs, the marks the fruit carry.
@@ -196,6 +197,14 @@ action by name with a weight or height from 0 to 1.
   `their-place` (each fruit of a finished row, how high), `drop`, `aim`, `pull`,
   `dew`, `undo`, `hint`, `no`, `tumble`, `win`, `lose`, `shared`, `gift`, `soft`,
   `jar`, `click`.
+
+## Narrow columns
+
+On an upright phone the trellis reaches the frame's edges if that makes a column
+44 px wide. Nine columns cannot be that wide on a phone, nor eight at 320, nor
+some trellises on a short phone held sideways: there a touch brings the fruit over a column and shows where it would rest, and a
+second touch within a finger's width of that column drops it (`touched` in
+`layout.ts`). Sliding to a column and letting go drops at once, as everywhere.
 
 ## Keys
 

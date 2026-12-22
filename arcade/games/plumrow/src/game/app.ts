@@ -1202,7 +1202,7 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
         if (e.result === "won" && met) {
           sub = `${animalOf(met)?.name ?? ""} would like to play`
           actions.push(home, button("secondary", "again", "Again", () => startGame(who, twist, true), false), h("button", { class: "primary meet", label: `Play ${animalOf(met)?.name ?? ""}`, on: () => startGame(met, "classic") }, face(met, 40, true, "happy"), h("span", {}, h("span", { class: "meet-play", text: "Play " }), animalOf(met)?.name ?? "")))
-        } else actions.push(home, button("primary", "again", "Again", () => startGame(who, twist, true)))
+        } else actions.push(home, ...(m.canTakeBack() ? [button("secondary", "undo", "Take it back", () => takeBack(), false)] : []), button("primary", "again", "Again", () => startGame(who, twist, true)))
       }
     }
     return h(
@@ -1300,6 +1300,31 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
     showMoment(answer, () => backToCard())
   }
 
+  /** The losing drop taken back, free, once a game: the loss is taken back with it, so nothing is counted twice. */
+  function takeBack(): void {
+    const m = match
+    if (arcade.over || asking || !m?.canTakeBack()) return
+    seam.takeBackLoss(m.start.who)
+    m.takeBack()
+    goOn(m, "undo")
+  }
+
+  /** From the card of a lost game back into it. */
+  const goOn = (m: Match, moment: Moment) => {
+    toPlay()
+    match = m
+    view.interactive = true
+    view.takenBack(m.pos)
+    view.setPurpose("play")
+    arrange()
+    buildHud()
+    turn()
+    seam.beginRound()
+    seam.keepResume(m.resume())
+    say(m.start.who, moment)
+    view.feel("oh", 1.6)
+  }
+
   async function takeSecondChance(): Promise<void> {
     const answer = await askFor("revive")
     const m = match
@@ -1320,18 +1345,7 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
       }
       seam.takeBackLoss(m.start.who)
       m.secondChance()
-      toPlay()
-      match = m
-      view.interactive = true
-      view.takenBack(m.pos)
-      view.setPurpose("play")
-      arrange()
-      buildHud()
-      turn()
-      seam.beginRound()
-      seam.keepResume(m.resume())
-      say(m.start.who, "second")
-      view.feel("oh", 1.6)
+      goOn(m, "second")
     })
   }
 

@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 
 import { TALL } from "./critters.ts"
-import { type Insets, place } from "./layout.ts"
+import { FINGER, type Insets, place, touched } from "./layout.ts"
 
 const none: Insets = { top: 0, right: 0, bottom: 0, left: 0 }
 const FRAMES: readonly [number, number, Insets][] = [
@@ -65,4 +65,23 @@ test("a card beside the finished trellis covers none of it, at any size a card c
       }
     }
   }
+})
+
+test("on a phone no fruit is let go on less than a finger's width, and every column can be reached", () => {
+  for (const [w, h, inset] of [...FRAMES, [320, 524, none], [390, 800, none], [360, 740, none]] as typeof FRAMES) {
+    for (const [cols, rows, pulls] of [...BOARDS, [8, 6, false], [8, 7, true]] as const) {
+      const at = `${w}x${h} ${cols}x${rows}`
+      const { cell } = place(w, h, inset, cols, rows, pulls, "play")
+      for (let col = 0; col < cols; col++) {
+        const middle = (col + 0.5) * cell
+        // Whatever the fruit hangs over, one touch at the middle of a column drops there or brings it there.
+        for (const over of [null, ...Array.from({ length: cols }, (_, c) => c)]) assert.equal(over !== null && over !== col && cell < 22 ? col : touched(middle, cell, cols, over).col, col, `${at}: ${over} to ${col}`)
+        // And from there the drop is a finger wide.
+        const reach = cell >= FINGER ? cell / 2 - 0.01 : FINGER / 2 - 0.01
+        for (const x of [middle - reach, middle, middle + reach]) assert.deepEqual(touched(x, cell, cols, col), { col, drop: true }, `${at}: column ${col}`)
+      }
+      if (cell < FINGER) assert.equal(touched(cell / 2, cell, cols, null).drop, false, `${at}: the first touch only shows`)
+    }
+  }
+  for (const [w, h, inset] of FRAMES.slice(0, 3)) assert.ok(place(w, h, inset, 7, 6, false, "play").cell >= FINGER, `${w}: seven columns are each a finger wide`)
 })

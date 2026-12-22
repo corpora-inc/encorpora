@@ -38,6 +38,24 @@ export const upOf = (purpose: Purpose) => (purpose === "home" ? 0.55 : 0.34)
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v))
 
+/** The least a finger needs, across. */
+export const FINGER = 44
+
+/**
+ * What a finger let go at `x` means, `x` measured from the trellis's left edge.
+ * Where a column is as wide as a finger, it drops there. Where it is narrower,
+ * a touch first brings the fruit over a column and shows where it would rest;
+ * a second one drops it, anywhere a finger's width round that column. So no
+ * drop is ever let go on less than `FINGER`, and a finger a little off only
+ * moves the fruit.
+ */
+export function touched(x: number, cell: number, cols: number, over: number | null): { readonly col: number; readonly drop: boolean } {
+  const col = clamp(Math.floor(x / cell), 0, cols - 1)
+  if (cell >= FINGER) return { col, drop: true }
+  if (over !== null && Math.abs(x - (over + 0.5) * cell) <= FINGER / 2) return { col: over, drop: true }
+  return { col, drop: false }
+}
+
 export type Purpose = "play" | "home" | "result"
 
 export function place(w: number, h: number, inset: Insets, cols: number, rows: number, pulls: boolean, purpose: Purpose, card: Card = { w: 300, h: 220, head: 0 }): Layout {
@@ -99,7 +117,10 @@ export function place(w: number, h: number, inset: Insets, cols: number, rows: n
     const hudH = home ? clamp(H * 0.23, w < 360 ? 176 : 148, 220) : clamp(H * 0.09, 50, 72)
     const headH = home ? clamp(H * 0.13, 58, 130) : 0
     const least = clamp(H * 0.2, 92, 220)
-    const cell = Math.min(W / (cols + FRAME * 2.6), (H - hudH - headH - pullH - least - pad) / (rows + FRAME * 2.2), 112)
+    // On a narrow phone the posts stand at the very edge, if that makes a column as wide as a finger.
+    const edge = (w - inset.left - inset.right) / (cols + FRAME * 1.4)
+    const across = home ? W / (cols + FRAME * 2.6) : Math.max(W / (cols + FRAME * 2.6), Math.min(FINGER, edge))
+    const cell = Math.min(across, (H - hudH - headH - pullH - least - pad) / (rows + FRAME * 2.2), 112)
     const bw = cell * cols
     const bh = cell * rows
     const f = cell * FRAME
