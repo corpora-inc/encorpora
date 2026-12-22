@@ -85,7 +85,9 @@ export function start(table: Table, seed: number): State {
   const cards = stream(seed, "deal").shuffle([...DECK.all])
   const { hands, stock } = deal(cards, table.owls + 1, HAND)
   // The first card up is a plain one: nobody is met by a trick.
-  const at = stock.findLastIndex((c) => !isOwl(c) && powerOf(table, c) === null)
+  // With every power on and four at the table the plain ones may all be dealt: then one that does nothing by lying here.
+  const plain = stock.findLastIndex((c) => !isOwl(c) && powerOf(table, c) === null)
+  const at = plain >= 0 ? plain : stock.findLastIndex((c) => !isOwl(c))
   const first = stock[at] as Card
   return { table, seed, hands, stock: stock.filter((_, i) => i !== at), pile: [first], suit: DECK.suitOf(first), seat: 0, way: 1, took: false, stuck: 0, turned: 0, happened: [] }
 }

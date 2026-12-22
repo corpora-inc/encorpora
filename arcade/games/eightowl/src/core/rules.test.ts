@@ -4,7 +4,7 @@ import { test } from "node:test"
 import { Rng } from "../../../../parts/rng/index.ts"
 import { deal, defineDeck, draw } from "../deck/index.ts"
 import { advice, bestSuit, choose, viewOf } from "./mind.ts"
-import { homeSitting, OWLS, PLACES, sittingAt } from "./places.ts"
+import { homeSitting, OWLS, PLACES, sittingAt, tableOf } from "./places.ts"
 import { CHILDREN, type Child, newRound, playOut, roundFrom, wonBy } from "./round.ts"
 import { DECK, fits, HAND, HAND_MOST, isOwl, lay, moves, play, playable, POWER_LIST, readMove, start, type State, type Table, winner } from "./rules.ts"
 
@@ -54,6 +54,17 @@ test("every card is somewhere, once, after every move of a thousand rounds, and 
       if (winner(s) === null) assert.ok(moves(s).length > 0)
     }
   }
+})
+
+test("every deal at every place turns up a card there is, and no eight; the one that did not, too", () => {
+  for (const place of PLACES.keys())
+    for (let seed = place === PLACES.length - 1 ? 24_849_822 : 1, i = 0; i < 3000; i++, seed++) {
+      const s = start(tableOf(homeSitting(place)), seed)
+      const up = s.pile[0] as number
+      assert.ok(DECK.all.includes(up) && !isOwl(up), `${place} ${seed}`)
+      assert.equal(s.suit, DECK.suitOf(up))
+      assert.deepEqual(all(s), DECK.all)
+    }
 })
 
 test("one card is taken: if it fits it may be laid, if not the turn goes on", () => {
