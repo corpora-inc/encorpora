@@ -401,11 +401,12 @@ export async function connectAnySchool(
     );
     if (request.agreement_id)
       // The district's roster is under the school's own agreement: the same
-      // signer, version and date, copied from it. No one accepts anything.
+      // signer, version and date, copied from it. No one accepts anything,
+      // and the copy ends when its source does (migration 0198).
       await db.query(
-        `INSERT INTO amp_data_agreements(id,org_id,version,signer_name,signer_title,signer_account_id,accepted_at)
+        `INSERT INTO amp_data_agreements(id,org_id,version,signer_name,signer_title,signer_account_id,accepted_at,source_agreement_id)
          SELECT $1,$2,a.version,a.signer_name,a.signer_title,
-           COALESCE(a.signer_account_id,(SELECT p.account_id FROM amp_people p WHERE p.id=a.signer_person_id)),a.accepted_at
+           COALESCE(a.signer_account_id,(SELECT p.account_id FROM amp_people p WHERE p.id=a.signer_person_id)),a.accepted_at,a.id
          FROM amp_data_agreements a WHERE a.id=$3`,
         [randomUUID(), orgId, request.agreement_id],
       );

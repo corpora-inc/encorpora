@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { Pool } from "pg";
+import type { z } from "zod";
 import { migrate } from "../scripts/migrate.js";
 import { assertTestDatabaseTarget } from "../scripts/test-database-preflight.js";
 import type { AiClient, AiRequest, AiResult } from "../src/ai/client.js";
@@ -14,7 +15,12 @@ import {
 import { insightService } from "../src/ai/insights/service.js";
 import { noUsage } from "../src/ai/models.js";
 import { AGREEMENT_VERSION } from "../src/schools/agreement.js";
+import { agreementInForce } from "../src/schools/agreement-in-force.js";
 import { aiMayReadRecords } from "../src/schools/ai-records.js";
+import {
+  connectAnySchool,
+  requestAnySchool,
+} from "../src/schools/clever/anyschool.js";
 import { zonedInstant } from "../src/schools/demo/roster.js";
 import { currentSchool, warmDemoSchools } from "../src/schools/demo/shared.js";
 import { SchoolRepository } from "../src/schools/repository.js";
@@ -356,6 +362,110 @@ test(
             200,
             teacher,
           );
+      },
+    );
+
+    await t.test(
+      "a district's copy of a school's agreement ends with it; one a person accepted does not",
+      async () => {
+        const head = "amp|carried-head";
+        const source = await schools.createOrg(
+          { kind: "school", name: "School A", timezone: ZONE },
+          { version: AGREEMENT_VERSION, signerName: "Fixture Signer" },
+        );
+        await schools.addStaff({
+          orgId: source.id,
+          role: "admin",
+          givenName: "Head",
+          accountId: head,
+        });
+        const agreement = (await agreementInForce(db, source.id))!;
+        const request = await requestAnySchool(
+          schools,
+          { orgId: source.id, accountId: head },
+          { setupEmail: "head@example.test", agreementId: agreement.id },
+        );
+        const CLEVER = "a00000000000000000000001";
+        const { districtOrgId } = await connectAnySchool(
+          schools,
+          {
+            environment: "sandbox",
+            client: {
+              sharedDistricts: async () => [CLEVER],
+              districtToken: async () => "fixture",
+              get: (async (_path: string, _token: string, shape: z.ZodType) =>
+                shape.parse({
+                  id: CLEVER,
+                  name: "School A",
+                  connection_type: "anyschool",
+                })) as never,
+            },
+          },
+          { id: request.id, districtId: CLEVER },
+        );
+        const direct = await schools.createOrg(
+          { kind: "district", name: "Direct District", timezone: ZONE },
+          { version: AGREEMENT_VERSION, signerName: "Fixture Signer" },
+        );
+        const under = async (parentId: string, teacher: string) => {
+          const school = await schools.createOrg({
+            kind: "school",
+            name: "School B",
+            parentId,
+          });
+          const made = await schools.createClass(school.id, { name: "Math" });
+          await schools.addStaff({
+            orgId: school.id,
+            role: "teacher",
+            givenName: "Grace",
+            accountId: teacher,
+            classId: made.id,
+          });
+          return { school: school.id, class: made.id, teacher };
+        };
+        const copied = await under(districtOrgId, "amp|under-copy");
+        const own = await under(direct.id, "amp|under-direct");
+        const status = async (at: typeof own) =>
+          (await call("GET", `classes/${at.class}/questions`, at.teacher))
+            .statusCode;
+        const student = { givenName: "Ana", gradeLevel: 5 };
+        await schools.provisionStudent(copied.school, {
+          ...student,
+          classId: copied.class,
+        });
+        assert.equal(await status(copied), 200);
+        assert.equal(await status(own), 200);
+
+        const before = asked.length;
+        await db.query(
+          "UPDATE amp_data_agreements SET ended_at=now() WHERE id=$1",
+          [agreement.id],
+        );
+        const ended = async (org: string) =>
+          (
+            await db.query<{ ended_at: Date | null }>(
+              "SELECT ended_at FROM amp_data_agreements WHERE org_id=$1",
+              [org],
+            )
+          ).rows.map((row) => row.ended_at !== null);
+        assert.deepEqual(await ended(districtOrgId), [true]);
+        assert.equal(await agreementInForce(db, copied.school), null);
+        await assert.rejects(
+          schools.provisionStudent(copied.school, {
+            ...student,
+            classId: copied.class,
+          }),
+          /agreement_required/,
+        );
+        assert.equal(await status(copied), 404);
+        assert.equal(
+          (await ask(copied.teacher, copied.class, "How is Ana?")).statusCode,
+          404,
+        );
+        assert.equal(asked.length, before, "nothing reached the model");
+
+        assert.deepEqual(await ended(direct.id), [false]);
+        assert.equal(await status(own), 200);
       },
     );
 
