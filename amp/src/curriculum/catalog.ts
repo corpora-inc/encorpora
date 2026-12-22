@@ -347,7 +347,7 @@ arrays|2|operations|Count rectangular arrays using equal rows|skip-counting|2.OA
 ruler-measurement|2|measurement|Measure and estimate lengths with appropriate units and tools|measure-equal-units|2.MD.A.1,2.MD.A.3,2.MD.A.4,3.MD.B.4,3.OA.A.3
 number-line-arithmetic|2|number|Represent sums and differences as number-line moves|subtraction-within-100,counting-arithmetic|2.MD.B.6,2.NBT.B.5,2.OA.A.1
 clock-five-minutes|2|measurement|Read analog and digital clocks in five-minute intervals|clock-half-hours,skip-counting|2.MD.C.7
-clock-minutes|2|measurement|Read analog and digital clocks to the minute|clock-five-minutes|3.MD.A.1
+clock-minutes|3|measurement|Read analog and digital clocks to the minute|clock-five-minutes|3.MD.A.1
 money-values|2|measurement|Calculate amounts with common coins and bills|addition-within-100,skip-counting,subtraction-within-100|2.MD.C.8,2.OA.A.1,3.OA.D.8,4.MD.A.2,5.NBT.B.7
 line-plots|2|data|Display measured lengths on a line plot|ruler-measurement|2.MD.D.9,2.MD.B.5
 picture-bar-graphs|2|data|Build and interpret picture and bar graphs|categorical-data|2.MD.D.10
@@ -545,16 +545,16 @@ statistical-inference|algebra-2|data|Interpret sampling variability, margin of e
 expected-value|algebra-2|probability|Use weighted outcomes to compare decisions|statistics-mean,probability|HSS
 polynomial-behavior|precalculus|functions|Analyze polynomial end behavior, multiplicities, and turning behavior|polynomial-zeros|HSF
 rational-function-behavior|precalculus|functions|Analyze holes, asymptotes, intercepts, and domain of rational functions|rational-expressions,function-domain-range|HSF
-inverse-trigonometry|precalculus|trigonometry|Interpret inverse trigonometric functions with restricted domains|inverse-functions,trigonometric-graphs|HSF
-trigonometric-identities|precalculus|trigonometry|Establish and use Pythagorean and angle-sum identities|radians-unit-circle,geometric-proof|HSF
+inverse-trigonometry|precalculus|trigonometry|Interpret inverse trigonometric functions with restricted domains|inverse-functions,trigonometric-graphs,special-angle-values|HSF
+trigonometric-identities|precalculus|trigonometry|Establish and use Pythagorean and angle-sum identities|radians-unit-circle,geometric-proof,special-angle-values|HSF
 trigonometric-equations|precalculus|trigonometry|Solve trigonometric equations on specified intervals|inverse-trigonometry,trigonometric-identities|HSF
 oblique-triangles|precalculus|trigonometry|Use the laws of sines and cosines with ambiguity checks|right-triangle-trigonometry|HSG
 vectors|precalculus|number|Represent, add, and scale vectors and interpret components|coordinate-distance,right-triangle-trigonometry|HSN
-matrices|precalculus|number|Perform matrix operations and represent linear transformations|linear-systems,vectors|HSN
+matrices|precalculus|number|Perform matrix operations and represent linear transformations|linear-systems,matrix-data|HSN
 complex-plane|precalculus|number|Represent complex values geometrically and interpret operations|complex-numbers,radians-unit-circle|HSN
 conic-sections|precalculus|geometry|Connect conic equations to geometric definitions|circle-equations,complete-square|HSG
 parametric-models|precalculus|modeling|Describe motion using paired functions of a parameter|function-composition,vectors|HSM
-polar-coordinates|precalculus|trigonometry|Translate between polar and Cartesian coordinates|radians-unit-circle,coordinate-distance|
+polar-coordinates|precalculus|trigonometry|Translate between polar and Cartesian coordinates|radians-unit-circle,coordinate-distance,circle-equations,special-angle-values|
 model-validation|precalculus|modeling|Compare model predictions to evidence and communicate limitations|exponential-models,statistical-inference|HSM
 counting-arithmetic|1|operations|Connect counting forward and backward to addition and subtraction|count-to-100,addition-within-20|1.OA.C.5,1.OA.C.6
 mental-tens-hundreds|2|operations|Mentally add or subtract ten or one hundred within one thousand|hundreds-place-value,ten-more-less|2.NBT.B.8
@@ -567,14 +567,14 @@ complex-distance|precalculus|number|Find complex-plane distances and midpoints u
 complex-factorization|precalculus|algebra|Extend factorization identities to complex coefficients|complex-numbers,polynomial-arithmetic|
 fundamental-theorem-algebra|precalculus|algebra|Explain polynomial root existence and verify the quadratic case|complex-factorization|
 model-quantities|algebra-1|modeling|Define measurable quantities and their roles before constructing a model|units-and-precision|
-number-system-closure|algebra-2|reasoning|Justify rational and irrational sums and products including nonzero restrictions|irrational-numbers|
+number-system-closure|algebra-1|reasoning|Justify rational and irrational sums and products including nonzero restrictions|irrational-numbers|
 vector-modeling|precalculus|modeling|Resolve and combine velocity or force quantities with vectors|vectors|8.G.B.7
-matrix-data|precalculus|number|Organize quantities in matrices and interpret rows, columns, and entries|two-way-tables|
+matrix-data|algebra-2|number|Organize quantities in matrices and interpret rows, columns, and entries|two-way-tables|
 matrix-properties|precalculus|reasoning|Demonstrate matrix noncommutativity and justify associative and distributive operations|matrices|
 matrix-inverses|precalculus|algebra|Use identity matrices and determinants to determine and compute inverses|matrices|
 matrix-transformations|precalculus|geometry|Apply matrices to vectors and connect determinants with area changes|matrices,vectors|
 polynomial-identities|algebra-2|reasoning|Prove polynomial identities and use them to establish numerical relationships|polynomial-arithmetic|
-binomial-theorem|precalculus|algebra|Expand integer powers of binomials using combinatorial coefficients|polynomial-arithmetic|
+binomial-theorem|precalculus|algebra|Expand integer powers of binomials using combinatorial coefficients|polynomial-arithmetic,permutations-combinations|
 nonlinear-equation-modeling|algebra-2|modeling|Construct quadratic, rational, and exponential constraints with valid contextual domains|quadratic-equations,exponential-models,quadratic-graphs|
 equation-reasoning|algebra-1|reasoning|Justify each equation transformation by equality-preserving operations|linear-equations|8.EE.C.7
 symbolic-linear-constraints|algebra-1|algebra|Solve linear equations and inequalities with literal coefficients and state exceptional cases|linear-equations,linear-inequalities,linear-systems|8.EE.C.7
@@ -585,7 +585,7 @@ graphical-equation-solving|algebra-2|algebra|Approximate intersections using gra
 inequality-regions|algebra-1|algebra|Graph intersecting half-planes with correct boundary inclusion|linear-inequalities,slope,graph-solution-sets|
 average-rate-change|algebra-1|functions|Calculate and interpret interval-average rates from graphs, tables, and formulas|slope,function-evaluation|
 cross-representation-comparison|algebra-2|functions|Compare nonlinear functions given by different representations|compare-functions,quadratic-graphs,average-rate-change,exponential-models,rational-expression-domain|
-growth-comparison|algebra-2|functions|Justify linear versus exponential growth and compare eventual polynomial growth|exponential-models,linear-models|
+growth-comparison|algebra-1|functions|Justify linear versus exponential growth and compare eventual polynomial growth|exponential-models,linear-models|
 special-angle-values|precalculus|trigonometry|Derive exact special-angle values and related quadrant values geometrically|special-right-triangles,radians-unit-circle|
 trigonometric-symmetry|precalculus|trigonometry|Explain odd, even, and periodic trigonometric relationships using the unit circle|radians-unit-circle|
 periodic-modeling|algebra-2|modeling|Choose trigonometric models with appropriate amplitude, frequency, and midline|trigonometric-graphs|
@@ -614,10 +614,10 @@ similarity-theorems|geometry|reasoning|Prove proportional-side and Pythagorean r
 complementary-trigonometry|geometry|trigonometry|Explain and use sine cosine relationships for complementary angles|right-triangle-trigonometry|
 trigonometric-area|precalculus|trigonometry|Derive and apply the two-sides-and-included-angle triangle area formula|right-triangle-trigonometry,triangle-area|
 triangle-law-proofs|precalculus|reasoning|Derive sine and cosine laws and justify their applicability|trigonometric-area,pythagorean-theorem|
-event-sets|geometry|probability|Represent unions, intersections, and complements within a sample space|compound-probability|
+event-sets|geometry|probability|Represent unions, intersections, and complements within a sample space|compound-probability,two-way-tables|
 probability-addition|geometry|probability|Calculate unions using addition with an overlap correction|event-sets|
 probability-multiplication|precalculus|probability|Apply conditional product rules and interpret joint-event probabilities|conditional-probability,fraction-multiplication|
-permutations-combinations|precalculus|probability|Count ordered and unordered selections to compute compound probabilities|compound-probability|
+permutations-combinations|precalculus|probability|Count ordered and unordered selections to compute compound probabilities|compound-probability,discrete-counting|
 simulation-model-checks|algebra-2|data|Simulate a proposed random process and assess consistency with observations|probability,sampling|
 sampling-margin-error|algebra-2|data|Estimate population means or proportions and simulate sampling margins of error|statistical-inference,simulation-model-checks|
 randomization-tests|algebra-2|data|Use randomization simulations to compare treatments and assess observed differences|study-design,simulation-model-checks|
@@ -626,10 +626,10 @@ statistical-summary-comparison|algebra-1|data|Compare distribution shapes, cente
 categorical-association|algebra-1|data|Interpret joint, marginal, and conditional relative frequencies in two-way tables|two-way-tables|
 regression-interpretation|algebra-1|data|Interpret fitted slopes and intercepts using quantities and units in context|linear-models,scatterplots,residuals-correlation|
 causal-claims|algebra-1|reasoning|Distinguish association from evidence that supports a causal explanation|residuals-correlation,sampling|
-random-variables|precalculus|probability|Define a numerical random variable and graph its probability distribution|compound-probability,distribution-plots|
-theoretical-distributions|precalculus|probability|Construct theoretical discrete distributions and compute their expectations|random-variables,expected-value|
+random-variables|precalculus|probability|Define a numerical random variable and graph its probability distribution|compound-probability,distribution-plots,probability-addition|
+theoretical-distributions|precalculus|probability|Construct theoretical discrete distributions and compute their expectations|random-variables,expected-value,probability-multiplication|
 empirical-distributions|precalculus|probability|Estimate distributions from observed frequencies and compute expectations|random-variables,expected-value|
-fair-random-decisions|precalculus|probability|Design random selection procedures and justify fairness|probability|7.SP.C.7
+fair-random-decisions|precalculus|probability|Design random selection procedures and justify fairness|probability,compound-probability|7.SP.C.7
 decision-strategies|precalculus|modeling|Compare uncertain strategies using probabilities, payoffs, and model assumptions|expected-value,conditional-probability|
 build-and-draw-shapes|K|geometry|Build shapes from sticks for sides and balls for corners and judge whether a drawing is a closed straight-sided shape|name-shapes|K.G.B.5
 represent-join-separate|K|operations|Show joining and taking away with pictures, expressions and equations, and read a picture or story as a number sentence|addition-within-10,subtraction-within-10|K.OA.A.1
@@ -646,43 +646,43 @@ graph-cycles|algebra-1|geometry|Test whether the next link closes a cycle or con
 graph-traversal|geometry|geometry|Distinguish a tour of vertices from a tour of edges|graph-components,odd-and-even|
 graph-coloring|geometry|geometry|Assign colors or times under pairwise conflicts and justify a minimum|graph-components,odd-and-even|
 tree-counting|algebra-2|geometry|Count the sets of links that preserve connectivity without cycles|graph-cycles,discrete-counting|
-rooted-trees|algebra-2|geometry|Count decision points and outcomes in rooted trees|graph-links,integer-powers|
+rooted-trees|algebra-2|geometry|Count decision points and outcomes in rooted trees|graph-links,integer-powers,discrete-counting|
 route-length|algebra-1|geometry|Calculate total length along a path and compare alternatives|graph-links,addition-within-100|
 tour-algorithms|algebra-2|geometry|Compare a nearest-neighbor tour with the least-cost circuit through all vertices|graph-components,route-length|
-graph-matrix|algebra-2|geometry|Use rows and columns of directed link counts to calculate degrees|graph-links,two-way-tables|
+graph-matrix|algebra-2|geometry|Use rows and columns of directed link counts to calculate degrees|graph-links,two-way-tables,matrix-data|
 discrete-sorting|algebra-1|algebra|Track comparisons and swaps as adjacent entries are sorted|discrete-iteration,compare-two-digit|
 discrete-packing|algebra-1|algebra|Assign whole items to containers in order and check capacity bounds|discrete-iteration,division-meaning|
 spanning-trees|algebra-2|geometry|Connect all vertices at minimum total cost while avoiding cycles|graph-cycles,route-length|
 project-timing|algebra-1|algebra|Compute earliest times for dependent tasks with parallel branches|graph-links,elapsed-time|
 critical-paths|algebra-2|algebra|Find the critical path and allowable delays in parallel work|project-timing|
-logic-statements|8|algebra|Translate propositions, evaluate logical operations and negate quantified claims|sort-and-count|
+logic-statements|8|algebra|Translate propositions, evaluate logical operations and negate quantified claims|finite-sets,two-way-tables|
 logic-equivalence|algebra-1|algebra|Use truth assignments to compare implications and other statements|logic-statements|
 logic-inference|geometry|algebra|Distinguish valid conclusions from fallacies|logic-equivalence|
 logic-proof|precalculus|algebra|Construct and check a chain of justifications|logic-inference|
 logic-induction|precalculus|algebra|Connect an initial case to a general inductive step|logic-proof,discrete-sequences|
-finite-sets|7|data|Check containment, compare finite sets and count subsets|sort-and-count|
+finite-sets|7|data|Check containment, compare finite sets and count subsets|compound-probability|
 set-operations|algebra-1|data|Combine sets, interpret events and reason from overlaps|finite-sets|
-set-relations|algebra-2|algebra|Analyze finite mappings, uniqueness and inverse images|finite-sets,function-notation|
-set-equivalence|geometry|algebra|Partition a set into nonempty disjoint classes|finite-sets,factors-multiples|
+set-relations|algebra-2|algebra|Analyze finite mappings, uniqueness and inverse images|finite-sets,function-notation,function-domain-range|
+set-equivalence|geometry|algebra|Partition a set into nonempty disjoint classes|finite-sets,factors-multiples,integer-division|
 set-identities|precalculus|algebra|Use membership reasoning to verify identities and properties of relations|set-operations,logic-inference,set-equivalence|
-discrete-counting|algebra-1|probability|Count disjoint cases, successive choices and restricted arrangements|multiplication-meaning,addition-within-100|
-discrete-feasibility|algebra-2|algebra|Model limits and test whole-number solutions against all constraints|linear-inequalities|
+discrete-counting|algebra-1|probability|Count disjoint cases, successive choices and restricted arrangements|compound-probability|
+discrete-feasibility|algebra-2|algebra|Model limits and test whole-number solutions against all constraints|linear-inequalities,systems-modeling|
 discrete-optimization|precalculus|algebra|Compare objective values on a two-variable feasible region|discrete-feasibility,inequality-regions|
 discrete-sequences|algebra-2|functions|Build arithmetic and geometric models and determine their allowed indices|arithmetic-sequences,geometric-sequences|
 discrete-recursion|precalculus|functions|Use initial conditions, recursive rules and finite differences|discrete-sequences|
-discrete-iteration|algebra-1|algebra|Track successive states and identify a stopping point|numerical-expressions|
+discrete-iteration|algebra-1|algebra|Track successive states and identify a stopping point|numerical-expressions,gcf-lcm|
 discrete-symmetry|geometry|geometry|Analyze the effects of rotations, reflections and translations|rigid-motions|
-election-tallies|algebra-1|data|Read preferences, approval totals and majority thresholds|addition-within-100|
+election-tallies|algebra-1|data|Read preferences, approval totals and majority thresholds|frequency-bar-graphs|
 election-fairness|precalculus|data|Compare outcomes under different rules and analyze majority cycles|voting-methods|
 voting-power|algebra-2|data|Find pivotal voters, winning coalitions and dummy voters|election-tallies,finite-sets|
-allocation-bounds|algebra-2|number|Balance compensation for indivisible goods and test caps on shares|unit-rates,percentages|
-graph-structure|precalculus|reasoning|Read edges, compare degrees, analyze regions and partition edges into trails|graph-components|
+allocation-bounds|algebra-2|number|Balance compensation for indivisible goods and test caps on shares|unit-rates,percentages,discrete-feasibility|
+graph-structure|precalculus|reasoning|Read edges, compare degrees, analyze regions and partition edges into trails|graph-components,graph-cycles,graph-traversal|
 network-optimization|precalculus|modeling|Minimize total travel between two stops|route-length|
-finite-algorithms|precalculus|reasoning|Count recursive possibilities, bound binary search and test greedy strategies|discrete-iteration|
-logical-arguments|precalculus|reasoning|Evaluate compound statements and test implications and universal claims|logic-statements|
+finite-algorithms|precalculus|reasoning|Count recursive possibilities, bound binary search and test greedy strategies|discrete-iteration,discrete-recursion|
+logical-arguments|precalculus|reasoning|Evaluate compound statements and test implications and universal claims|logic-statements,logic-equivalence|
 voting-methods|precalculus|data|Interpret ranked votes under point scoring, elimination and pairwise comparison|election-tallies|
 seat-allocation|precalculus|number|Compare quotas, largest remainders and divisor methods|unit-rates|
-fair-division|precalculus|modeling|Test fairness and calculate equal-value cuts and cash settlements|unit-rates,percentages|
+fair-division|precalculus|modeling|Test fairness and calculate equal-value cuts and cash settlements|unit-rates,percentages,allocation-bounds|
 `;
 
 /** Words the humanized id keeps capitalised. Titles below are the
