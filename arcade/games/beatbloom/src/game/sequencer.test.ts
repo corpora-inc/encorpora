@@ -335,7 +335,8 @@ test("a tap in a bed just come to is never silent, whether or not its instrument
     const pass = async (ms: number, done: () => boolean = () => false) => {
       for (const end = performance.now() + ms; performance.now() < end && !done(); ) {
         await new Promise((r) => setTimeout(r, 8))
-        to((t += 0.008))
+        t += 0.008
+        to(t)
         sound.update()
       }
     }
