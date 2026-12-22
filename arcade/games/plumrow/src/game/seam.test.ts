@@ -1,5 +1,5 @@
 // The seam with the kit, against a fake Arcade: the save, rounds, offers in
-// each outcome, pearls and the cove, and the wardrobe's shop, in each of the
+// each outcome, the harvest run, and the wardrobe's shop, in each of the
 // four ways an adult can set points and problems.
 
 import assert from "node:assert/strict"
@@ -163,6 +163,23 @@ test("a save from the host is read and merged in", async () => {
   assert.equal(seam.save.jars[2], 5)
   await seam.store()
   assert.equal((fake.of("save.store")[0]?.input as { base: number } | undefined)?.base, 4)
+})
+
+test("what the child chose last visit is still chosen, unless they chose anew before the load", async () => {
+  const kept = { ...emptySave(), gifts: ["orchard:frost", "fruit:apple", "trellis:birch"], orchard: "frost", fruit: "apple", trellis: "birch", ladybirds: false, start: "you" as const }
+  const { arcade, answers } = fakeArcade()
+  const load = () => answers.load.push({ ok: true, save: { data: JSON.parse(JSON.stringify(kept)) as Json, revision: 4 } } as LoadResult)
+  load()
+  const seam = new Seam(arcade)
+  await seam.load()
+  assert.deepEqual([seam.wearing("orchard"), seam.wearing("fruit"), seam.wearing("trellis"), seam.save.ladybirds, seam.save.start], ["frost", "apple", "birch", false, "you"])
+  load()
+  const quick = new Seam(arcade)
+  const loading = quick.load()
+  quick.save.start = "them"
+  await loading
+  assert.equal(quick.save.start, "them")
+  assert.equal(quick.wearing("orchard"), "frost")
 })
 
 test("nothing is stored before the load answers", async () => {

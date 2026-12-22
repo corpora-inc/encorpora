@@ -22,7 +22,7 @@ import type { Facts } from "../core/jars.ts"
 import { jarsFrom } from "../core/jars.ts"
 import type { PuzzleKind } from "../core/puzzles.ts"
 import { TWISTS, type TwistId } from "../core/twists.ts"
-import { beaten, emptySave, GOLD_LID, markSolved, mergeSaves, readSave, recordDaily, type Resume, RUN_OPENS, type SaveData, twistOpen, WON, WON_ALONE, WON_SECOND } from "../save.ts"
+import { beaten, emptySave, GOLD_LID, markSolved, mergeSaves, readSave, recordDaily, type Resume, RUN_OPENS, type SaveData, takeUp, twistOpen, WON, WON_ALONE, WON_SECOND } from "../save.ts"
 import { findItem, has, haveKeys, type Item, ITEMS, itemKey, nextGift, type Shelf } from "../wardrobe.ts"
 
 export type Offer = "chest" | "revive"
@@ -111,7 +111,7 @@ export class Seam {
       const loaded = await this.arcade.saves.load()
       if (!loaded.ok) console.error(`[plumrow] the save could not be loaded (${loaded.code})`)
       else if (loaded.save) {
-        this.save = mergeSaves(this.save, readSave(loaded.save.data))
+        this.save = takeUp(this.save, readSave(loaded.save.data))
         this.revision = Math.max(this.revision, loaded.save.revision)
         changed = true
       }

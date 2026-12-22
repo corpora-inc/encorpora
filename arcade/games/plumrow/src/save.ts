@@ -168,6 +168,19 @@ export function mergeSaves(mine: SaveData, theirs: SaveData): SaveData {
   return out
 }
 
+const CHOICES = ["ladybirds", "start", "fruit", "trellis", "orchard"] as const
+
+/** The save loaded at the start of a visit: what was chosen last time stands, but for what was chosen while it loaded. */
+export function takeUp(sinceStart: SaveData, loaded: SaveData): SaveData {
+  const out = mergeSaves(sinceStart, loaded)
+  const fresh = emptySave()
+  const keep = <K extends (typeof CHOICES)[number]>(key: K) => {
+    if (sinceStart[key] === fresh[key]) out[key] = loaded[key]
+  }
+  for (const key of CHOICES) keep(key)
+  return out
+}
+
 // ─── Counting ────────────────────────────────────────────────────────────────
 
 const bits = (n: number) => (n & 1) + ((n >> 1) & 1) + ((n >> 2) & 1)
