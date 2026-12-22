@@ -1,0 +1,1641 @@
+{
+  "id": "aq-recapture--micro",
+  "title": "How many fish live in a pond?",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -0.9,
+          -0.2,
+          10.6,
+          9.2
+        ],
+        "points": {
+          "W1": [
+            -0.5,
+            2.4
+          ],
+          "W2": [
+            10.2,
+            2.4
+          ],
+          "W3": [
+            10.2,
+            8.8
+          ],
+          "W4": [
+            -0.5,
+            8.8
+          ],
+          "G": [
+            0,
+            8.2
+          ],
+          "Q": [
+            8.2,
+            5.6
+          ],
+          "LT": [
+            1.0,
+            1.05
+          ],
+          "LU": [
+            5.7,
+            1.05
+          ],
+          "LTg": [
+            0,
+            1.55
+          ],
+          "LUg": [
+            4.7,
+            1.55
+          ]
+        },
+        "parts": [
+          {
+            "id": "water",
+            "poly": [
+              "W1",
+              "W2",
+              "W3",
+              "W4"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "g",
+            "grid": [
+              6,
+              4
+            ],
+            "at": "G",
+            "size": [
+              1,
+              1.25
+            ],
+            "ink": "paper",
+            "w": 0.5,
+            "start": true
+          },
+          {
+            "id": "tags",
+            "counters": "g",
+            "n": 24,
+            "shape": "square",
+            "ink": "warm"
+          },
+          {
+            "id": "q",
+            "label": "?",
+            "at": "Q",
+            "dir": "c",
+            "size": "xl",
+            "ink": "blue"
+          },
+          {
+            "id": "lgT",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "LTg",
+            "ink": "paper",
+            "w": 0.5,
+            "start": true
+          },
+          {
+            "id": "lgU",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "LUg",
+            "ink": "paper",
+            "w": 0.5,
+            "start": true
+          },
+          {
+            "id": "kT",
+            "counters": "lgT",
+            "n": 1,
+            "shape": "square",
+            "ink": "warm"
+          },
+          {
+            "id": "kU",
+            "counters": "lgU",
+            "n": 1,
+            "ink": "blue"
+          },
+          {
+            "id": "kTl",
+            "label": "\\text{tagged}",
+            "at": "LT",
+            "dir": "e",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "kUl",
+            "label": "\\text{untagged}",
+            "at": "LU",
+            "dir": "e",
+            "size": "l",
+            "ink": "blue"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "How many fish live in a pond? Nobody can count them all. So biologists tag and release twenty-four fish: they put a tag on each one and let it go.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "problem",
+              "text": "Biologists tag and release 24 fish. After mixing, a random catch of 30 fish contains 6 tagged fish. No fish enter or leave, and all tags stay on. If the tagged share in the catch represents the pond, about how many untagged fish are in the pond?",
+              "id": "prob"
+            },
+            {
+              "do": "show",
+              "target": "q",
+              "at": "Nobody"
+            },
+            {
+              "do": "show",
+              "target": "tags",
+              "at": "twenty-four"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A tagged fish wears a tag: here, an orange square. An untagged fish has no tag: here, a blue dot.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "kT",
+                "kTl"
+              ],
+              "at": "tagged"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "tags",
+                "kT"
+              ],
+              "at": "orange",
+              "until": "untagged"
+            },
+            {
+              "do": "show",
+              "target": [
+                "kU",
+                "kUl"
+              ],
+              "at": "untagged"
+            },
+            {
+              "do": "highlight",
+              "target": "kU",
+              "at": "blue"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Then they catch thirty fish, and six have tags. About how many untagged fish live in the pond? Make a guess.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "kT",
+              "at": "six",
+              "until": "About"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "q",
+                "kU"
+              ],
+              "at": "untagged"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.4,
+          -1.6,
+          10.6,
+          6.6
+        ],
+        "points": {
+          "N": [
+            0,
+            5
+          ],
+          "F1": [
+            -0.35,
+            -0.35
+          ],
+          "F2": [
+            6.35,
+            -0.35
+          ],
+          "F3": [
+            6.35,
+            5.35
+          ],
+          "F4": [
+            -0.35,
+            5.35
+          ],
+          "O1": [
+            0,
+            0
+          ],
+          "O2": [
+            1,
+            0
+          ],
+          "O3": [
+            1,
+            5
+          ],
+          "O4": [
+            0,
+            5
+          ],
+          "Top": [
+            3,
+            5.35
+          ],
+          "RT": [
+            6.5,
+            4.5
+          ],
+          "RU": [
+            6.5,
+            2
+          ]
+        },
+        "parts": [
+          {
+            "id": "netframe",
+            "poly": [
+              "F1",
+              "F2",
+              "F3",
+              "F4"
+            ],
+            "fill": "none",
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "net",
+            "grid": [
+              6,
+              5
+            ],
+            "at": "N",
+            "ink": "paper",
+            "w": 0.5,
+            "start": true
+          },
+          {
+            "id": "cols",
+            "grid": [
+              6,
+              1
+            ],
+            "at": "N",
+            "size": [
+              1,
+              5
+            ],
+            "ink": "violet",
+            "w": 2
+          },
+          {
+            "id": "one",
+            "poly": [
+              "O1",
+              "O2",
+              "O3",
+              "O4"
+            ],
+            "fill": "none",
+            "ink": "warm",
+            "w": 4
+          },
+          {
+            "id": "five",
+            "dim": [
+              "O1",
+              "O4"
+            ],
+            "side": "w",
+            "tex": "5"
+          },
+          {
+            "id": "pa",
+            "counters": "net",
+            "n": 2,
+            "from": 1,
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "tA",
+            "counters": "net",
+            "n": 1,
+            "from": 3,
+            "shape": "square",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "pb",
+            "counters": "net",
+            "n": 4,
+            "from": 4,
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "tB",
+            "counters": "net",
+            "n": 1,
+            "from": 8,
+            "shape": "square",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "pc",
+            "counters": "net",
+            "n": 7,
+            "from": 9,
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "tC",
+            "counters": "net",
+            "n": 1,
+            "from": 16,
+            "shape": "square",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "pd",
+            "counters": "net",
+            "n": 2,
+            "from": 17,
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "tD",
+            "counters": "net",
+            "n": 1,
+            "from": 19,
+            "shape": "square",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "pe",
+            "counters": "net",
+            "n": 3,
+            "from": 20,
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "tE",
+            "counters": "net",
+            "n": 1,
+            "from": 23,
+            "shape": "square",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "pf",
+            "counters": "net",
+            "n": 6,
+            "from": 24,
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "tF",
+            "counters": "net",
+            "n": 1,
+            "from": 30,
+            "shape": "square",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "catchL",
+            "label": "\\text{the catch: 30 fish}",
+            "at": "Top",
+            "dir": "n",
+            "size": "l"
+          },
+          {
+            "id": "rowT",
+            "label": "6\\text{ tagged}",
+            "at": "RT",
+            "dir": "e",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "rowU",
+            "label": "24\\text{ untagged}",
+            "at": "RU",
+            "dir": "e",
+            "size": "l",
+            "ink": "blue"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Here is the catch: thirty fish, six of them tagged. Sort them. Bring the six tagged fish up to the top row.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "24 tagged in the pond. Catch: 6 tagged of 30.",
+              "keep": true
+            },
+            {
+              "do": "show",
+              "target": "catchL",
+              "at": "catch"
+            },
+            {
+              "do": "write",
+              "tex": "30\\text{ fish},\\ 6\\text{ tagged}",
+              "at": "thirty"
+            },
+            {
+              "do": "move",
+              "points": {
+                "tB1": {
+                  "cell": [
+                    "net",
+                    1
+                  ]
+                },
+                "pa1": {
+                  "cell": [
+                    "net",
+                    8
+                  ]
+                },
+                "tC1": {
+                  "cell": [
+                    "net",
+                    2
+                  ]
+                },
+                "pa2": {
+                  "cell": [
+                    "net",
+                    16
+                  ]
+                },
+                "tD1": {
+                  "cell": [
+                    "net",
+                    4
+                  ]
+                },
+                "pb1": {
+                  "cell": [
+                    "net",
+                    19
+                  ]
+                },
+                "tE1": {
+                  "cell": [
+                    "net",
+                    5
+                  ]
+                },
+                "pb2": {
+                  "cell": [
+                    "net",
+                    23
+                  ]
+                },
+                "tF1": {
+                  "cell": [
+                    "net",
+                    6
+                  ]
+                },
+                "pb3": {
+                  "cell": [
+                    "net",
+                    30
+                  ]
+                }
+              },
+              "at": "Bring",
+              "dur": 2.2
+            },
+            {
+              "do": "show",
+              "target": [
+                "rowT",
+                "rowU"
+              ],
+              "at": "row"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now read down each column. Every tagged fish has four untagged fish below it. One tag with its four untagged fish makes one group of five.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "draw",
+              "target": "cols",
+              "at": "column"
+            },
+            {
+              "do": "show",
+              "target": "one",
+              "at": "One"
+            },
+            {
+              "do": "show",
+              "target": "five",
+              "at": "five"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "tA",
+                "tB",
+                "tC",
+                "tD",
+                "tE",
+                "tF"
+              ],
+              "at": "Every",
+              "until": "One"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "tB1",
+                "pb4",
+                "pc5",
+                "pb1",
+                "pf2"
+              ],
+              "at": "One"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Thirty fish divided by six tags is five fish per tag. Leave out the tagged one, and four untagged fish go with each tag.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "write",
+              "tex": "30\\div6=5\\text{ fish per tag}",
+              "at": "five"
+            },
+            {
+              "do": "write",
+              "tex": "5-1=4\\text{ untagged}",
+              "at": "four"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.3,
+          -0.3,
+          12.3,
+          13.8
+        ],
+        "points": {
+          "W1": [
+            -0.2,
+            -0.2
+          ],
+          "W2": [
+            12.2,
+            -0.2
+          ],
+          "W3": [
+            12.2,
+            13.7
+          ],
+          "W4": [
+            -0.2,
+            13.7
+          ],
+          "GA": [
+            0,
+            13.5
+          ],
+          "GB": [
+            6,
+            13.5
+          ],
+          "GC": [
+            0,
+            6.5
+          ],
+          "GD": [
+            6,
+            6.5
+          ],
+          "Q": [
+            6,
+            6.75
+          ]
+        },
+        "parts": [
+          {
+            "id": "water",
+            "poly": [
+              "W1",
+              "W2",
+              "W3",
+              "W4"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "gA",
+            "grid": [
+              6,
+              5
+            ],
+            "at": "GA",
+            "size": [
+              1,
+              1.3
+            ],
+            "ink": "paper",
+            "w": 0.5,
+            "start": true
+          },
+          {
+            "id": "gB",
+            "grid": [
+              6,
+              5
+            ],
+            "at": "GB",
+            "size": [
+              1,
+              1.3
+            ],
+            "ink": "paper",
+            "w": 0.5,
+            "start": true
+          },
+          {
+            "id": "gC",
+            "grid": [
+              6,
+              5
+            ],
+            "at": "GC",
+            "size": [
+              1,
+              1.3
+            ],
+            "ink": "paper",
+            "w": 0.5,
+            "start": true
+          },
+          {
+            "id": "gD",
+            "grid": [
+              6,
+              5
+            ],
+            "at": "GD",
+            "size": [
+              1,
+              1.3
+            ],
+            "ink": "paper",
+            "w": 0.5,
+            "start": true
+          },
+          {
+            "id": "fA",
+            "grid": [
+              6,
+              1
+            ],
+            "at": "GA",
+            "size": [
+              1,
+              6.5
+            ],
+            "ink": "violet",
+            "w": 2
+          },
+          {
+            "id": "fB",
+            "grid": [
+              6,
+              1
+            ],
+            "at": "GB",
+            "size": [
+              1,
+              6.5
+            ],
+            "ink": "violet",
+            "w": 2
+          },
+          {
+            "id": "fC",
+            "grid": [
+              6,
+              1
+            ],
+            "at": "GC",
+            "size": [
+              1,
+              6.5
+            ],
+            "ink": "violet",
+            "w": 2
+          },
+          {
+            "id": "fD",
+            "grid": [
+              6,
+              1
+            ],
+            "at": "GD",
+            "size": [
+              1,
+              6.5
+            ],
+            "ink": "violet",
+            "w": 2
+          },
+          {
+            "id": "tA",
+            "counters": "gA",
+            "n": 6,
+            "shape": "square",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "tB",
+            "counters": "gB",
+            "n": 6,
+            "shape": "square",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "tC",
+            "counters": "gC",
+            "n": 6,
+            "shape": "square",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "tD",
+            "counters": "gD",
+            "n": 6,
+            "shape": "square",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "uA",
+            "counters": "gA",
+            "n": 24,
+            "from": 7,
+            "ink": "blue"
+          },
+          {
+            "id": "uB",
+            "counters": "gB",
+            "n": 24,
+            "from": 7,
+            "ink": "blue"
+          },
+          {
+            "id": "uC",
+            "counters": "gC",
+            "n": 24,
+            "from": 7,
+            "ink": "blue"
+          },
+          {
+            "id": "uD",
+            "counters": "gD",
+            "n": 24,
+            "from": 7,
+            "ink": "blue"
+          },
+          {
+            "id": "q",
+            "label": "?",
+            "at": "Q",
+            "dir": "c",
+            "size": "xl",
+            "ink": "blue",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now the pond. We cannot see its fish, only its twenty-four tags. A random catch is a small copy of the pond. So in the pond too, each tag has about four untagged fish.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "The pond: 24 tags.",
+              "at": "pond"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "tA",
+                "tB",
+                "tC",
+                "tD"
+              ],
+              "at": "twenty-four",
+              "until": "random"
+            },
+            {
+              "do": "text",
+              "text": "A random catch is a small copy of the pond.",
+              "at": "random"
+            },
+            {
+              "do": "write",
+              "tex": "\\approx 4\\text{ untagged per tag}",
+              "at": "pond",
+              "nth": 3
+            },
+            {
+              "do": "hide",
+              "target": "q",
+              "at": "each"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Six groups. Twelve. Eighteen. Twenty-four groups.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "uA",
+                "fA"
+              ],
+              "at": "Six"
+            },
+            {
+              "do": "show",
+              "target": [
+                "uB",
+                "fB"
+              ],
+              "at": "Twelve"
+            },
+            {
+              "do": "show",
+              "target": [
+                "uC",
+                "fC"
+              ],
+              "at": "Eighteen"
+            },
+            {
+              "do": "show",
+              "target": [
+                "uD",
+                "fD"
+              ],
+              "at": "Twenty-four"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Twenty-four tags, with four untagged fish each. Twenty-four times four is ninety-six.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "write",
+              "tex": "24\\times4=96",
+              "at": "times"
+            },
+            {
+              "do": "answer",
+              "tex": "\\approx 96\\text{ untagged fish}",
+              "id": "ans1",
+              "at": "ninety-six"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "uA",
+                "uB",
+                "uC",
+                "uD"
+              ],
+              "at": "four"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The quick way is a proportion. The tagged share of the catch equals the tagged share of the pond: six out of thirty equals twenty-four out of *N*, all the fish in the pond.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear",
+              "at": "six"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{\\cw{6}}{30}=\\frac{\\cw{24}}{N}",
+              "id": "p1",
+              "at": "six"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "tA",
+                "tB",
+                "tC",
+                "tD"
+              ],
+              "at": "twenty-four"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Cross-multiply: six *N* equals thirty times twenty-four, which is seven hundred twenty. Divide by six: *N* is one hundred twenty fish.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "write",
+              "tex": "6N=720",
+              "note": "\\text{cross-multiply}",
+              "id": "p2",
+              "at": "Cross-multiply"
+            },
+            {
+              "do": "write",
+              "tex": "N=120",
+              "note": "\\div 6",
+              "id": "p3",
+              "at": "Divide"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "fA",
+                "fB",
+                "fC",
+                "fD"
+              ],
+              "at": "hundred",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Leave out the twenty-four tagged fish: one hundred twenty minus twenty-four is ninety-six. The same estimate as the picture.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "write",
+              "tex": "120-24=96",
+              "id": "p4",
+              "at": "minus"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "uA",
+                "uB",
+                "uC",
+                "uD"
+              ],
+              "at": "ninety-six"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.6,
+          -0.6,
+          13.2,
+          13.6
+        ],
+        "points": {
+          "N": [
+            0,
+            11.7
+          ],
+          "O1": [
+            0,
+            0
+          ],
+          "O2": [
+            1,
+            0
+          ],
+          "O3": [
+            1,
+            11.7
+          ],
+          "O4": [
+            0,
+            11.7
+          ],
+          "X": [
+            10.4,
+            5.85
+          ],
+          "Top": [
+            5,
+            11.85
+          ]
+        },
+        "parts": [
+          {
+            "id": "net",
+            "grid": [
+              10,
+              9
+            ],
+            "at": "N",
+            "size": [
+              1,
+              1.3
+            ],
+            "ink": "paper",
+            "w": 0.5,
+            "start": true
+          },
+          {
+            "id": "cols",
+            "grid": [
+              10,
+              1
+            ],
+            "at": "N",
+            "size": [
+              1,
+              11.7
+            ],
+            "ink": "violet",
+            "w": 2
+          },
+          {
+            "id": "pa",
+            "counters": "net",
+            "n": 2,
+            "from": 1,
+            "ink": "blue"
+          },
+          {
+            "id": "tA",
+            "counters": "net",
+            "n": 1,
+            "from": 3,
+            "shape": "square",
+            "ink": "warm"
+          },
+          {
+            "id": "pb",
+            "counters": "net",
+            "n": 4,
+            "from": 4,
+            "ink": "blue"
+          },
+          {
+            "id": "tB",
+            "counters": "net",
+            "n": 1,
+            "from": 8,
+            "shape": "square",
+            "ink": "warm"
+          },
+          {
+            "id": "pc",
+            "counters": "net",
+            "n": 2,
+            "from": 9,
+            "ink": "blue"
+          },
+          {
+            "id": "pd",
+            "counters": "net",
+            "n": 3,
+            "from": 11,
+            "ink": "blue"
+          },
+          {
+            "id": "tC",
+            "counters": "net",
+            "n": 1,
+            "from": 14,
+            "shape": "square",
+            "ink": "warm"
+          },
+          {
+            "id": "pe",
+            "counters": "net",
+            "n": 12,
+            "from": 15,
+            "ink": "blue"
+          },
+          {
+            "id": "tD",
+            "counters": "net",
+            "n": 1,
+            "from": 27,
+            "shape": "square",
+            "ink": "warm"
+          },
+          {
+            "id": "pf",
+            "counters": "net",
+            "n": 7,
+            "from": 28,
+            "ink": "blue"
+          },
+          {
+            "id": "tE",
+            "counters": "net",
+            "n": 1,
+            "from": 35,
+            "shape": "square",
+            "ink": "warm"
+          },
+          {
+            "id": "pg",
+            "counters": "net",
+            "n": 6,
+            "from": 36,
+            "ink": "blue"
+          },
+          {
+            "id": "tF",
+            "counters": "net",
+            "n": 1,
+            "from": 42,
+            "shape": "square",
+            "ink": "warm"
+          },
+          {
+            "id": "ph",
+            "counters": "net",
+            "n": 13,
+            "from": 43,
+            "ink": "blue"
+          },
+          {
+            "id": "tG",
+            "counters": "net",
+            "n": 1,
+            "from": 56,
+            "shape": "square",
+            "ink": "warm"
+          },
+          {
+            "id": "pi",
+            "counters": "net",
+            "n": 4,
+            "from": 57,
+            "ink": "blue"
+          },
+          {
+            "id": "tH",
+            "counters": "net",
+            "n": 1,
+            "from": 61,
+            "shape": "square",
+            "ink": "warm"
+          },
+          {
+            "id": "pj",
+            "counters": "net",
+            "n": 11,
+            "from": 62,
+            "ink": "blue"
+          },
+          {
+            "id": "tI",
+            "counters": "net",
+            "n": 1,
+            "from": 73,
+            "shape": "square",
+            "ink": "warm"
+          },
+          {
+            "id": "pk",
+            "counters": "net",
+            "n": 14,
+            "from": 74,
+            "ink": "blue"
+          },
+          {
+            "id": "tJ",
+            "counters": "net",
+            "n": 1,
+            "from": 88,
+            "shape": "square",
+            "ink": "warm"
+          },
+          {
+            "id": "pl",
+            "counters": "net",
+            "n": 2,
+            "from": 89,
+            "ink": "blue"
+          },
+          {
+            "id": "catchL",
+            "label": "\\text{the catch: 90 fish}",
+            "at": "Top",
+            "dir": "n",
+            "size": "l"
+          },
+          {
+            "id": "one",
+            "poly": [
+              "O1",
+              "O2",
+              "O3",
+              "O4"
+            ],
+            "fill": "none",
+            "ink": "warm",
+            "w": 4
+          },
+          {
+            "id": "nine",
+            "dim": [
+              "O1",
+              "O4"
+            ],
+            "side": "w",
+            "tex": "9"
+          },
+          {
+            "id": "times",
+            "label": "\\times 44",
+            "at": "X",
+            "dir": "e",
+            "size": "xl",
+            "ink": "violet"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Another pond. Biologists tag and release forty-four fish. A random catch of ninety fish contains ten tagged fish. About how many fish are in the pond altogether?",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "off": true
+            },
+            {
+              "do": "problem",
+              "text": "Biologists tag and release 44 fish. A random catch of 90 fish contains 10 tagged fish. About how many fish are in the pond altogether?",
+              "id": "prob2"
+            },
+            {
+              "do": "show",
+              "target": [
+                "tA",
+                "tB",
+                "tC",
+                "tD",
+                "tE",
+                "tF",
+                "tG",
+                "tH",
+                "tI",
+                "tJ",
+                "pa",
+                "pb",
+                "pc",
+                "pd",
+                "pe",
+                "pf",
+                "pg",
+                "ph",
+                "pi",
+                "pj",
+                "pk",
+                "pl",
+                "catchL"
+              ],
+              "at": "catch"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "tA",
+                "tB",
+                "tC",
+                "tD",
+                "tE",
+                "tF",
+                "tG",
+                "tH",
+                "tI",
+                "tJ"
+              ],
+              "at": "ten",
+              "until": "About"
+            },
+            {
+              "do": "highlight",
+              "target": "catchL",
+              "at": "altogether"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Sort the catch: the ten tagged fish move up to the top row.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "move",
+              "points": {
+                "tC1": {
+                  "cell": [
+                    "net",
+                    1
+                  ]
+                },
+                "pa1": {
+                  "cell": [
+                    "net",
+                    14
+                  ]
+                },
+                "tD1": {
+                  "cell": [
+                    "net",
+                    2
+                  ]
+                },
+                "pa2": {
+                  "cell": [
+                    "net",
+                    27
+                  ]
+                },
+                "tE1": {
+                  "cell": [
+                    "net",
+                    4
+                  ]
+                },
+                "pb1": {
+                  "cell": [
+                    "net",
+                    35
+                  ]
+                },
+                "tF1": {
+                  "cell": [
+                    "net",
+                    5
+                  ]
+                },
+                "pb2": {
+                  "cell": [
+                    "net",
+                    42
+                  ]
+                },
+                "tG1": {
+                  "cell": [
+                    "net",
+                    6
+                  ]
+                },
+                "pb3": {
+                  "cell": [
+                    "net",
+                    56
+                  ]
+                },
+                "tH1": {
+                  "cell": [
+                    "net",
+                    7
+                  ]
+                },
+                "pb4": {
+                  "cell": [
+                    "net",
+                    61
+                  ]
+                },
+                "tI1": {
+                  "cell": [
+                    "net",
+                    9
+                  ]
+                },
+                "pc1": {
+                  "cell": [
+                    "net",
+                    73
+                  ]
+                },
+                "tJ1": {
+                  "cell": [
+                    "net",
+                    10
+                  ]
+                },
+                "pc2": {
+                  "cell": [
+                    "net",
+                    88
+                  ]
+                }
+              },
+              "at": "move",
+              "dur": 2.2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Ninety fish for ten tags makes ten groups of nine. That is nine fish for each tag, counting the tagged fish itself.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "draw",
+              "target": "cols",
+              "at": "groups"
+            },
+            {
+              "do": "write",
+              "tex": "90\\div10=9\\text{ fish per tag}",
+              "at": "nine"
+            },
+            {
+              "do": "show",
+              "target": [
+                "one",
+                "nine"
+              ],
+              "at": "each"
+            },
+            {
+              "do": "highlight",
+              "target": "tC1",
+              "at": "counting"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The pond has forty-four tags, so it has forty-four groups of nine. Forty-four times nine is three hundred ninety-six.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "show",
+              "target": "times",
+              "at": "forty-four"
+            },
+            {
+              "do": "write",
+              "tex": "44\\times9=396",
+              "at": "times"
+            },
+            {
+              "do": "answer",
+              "tex": "\\approx 396\\text{ fish}",
+              "id": "ans2",
+              "at": "ninety-six"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "So: a random catch is a small copy of the pond, with the same tagged share.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "overview",
+              "of": "p1"
+            },
+            {
+              "do": "recap",
+              "text": "Catch and pond: the same tagged share.",
+              "marks": [
+                "p1"
+              ],
+              "at": "copy"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "For all the fish, solve for *N*, or multiply tags by group size. For the untagged fish, leave the tagged ones out.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "recap",
+              "text": "All fish: solve for N, or tags × group size.",
+              "marks": [
+                "p3"
+              ],
+              "at": "all"
+            },
+            {
+              "do": "recap",
+              "text": "Untagged: leave the tagged fish out.",
+              "marks": [
+                "p4"
+              ],
+              "at": "untagged"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
