@@ -388,7 +388,8 @@ export class Stage {
     }
     const plate = (c: number, a: number) => {
       const m = this.cellMiddle(c)
-      g.fillStyle = t.same
+      // Two that meet keep the colour of a clash while they reach for each other.
+      g.fillStyle = reason.goal < 0 && this.hint === null ? t.clash : t.same
       g.globalAlpha = a
       g.beginPath()
       g.roundRect(m.x - cell * 0.46, m.y - cell * 0.46, cell * 0.92, cell * 0.92, cell * 0.1)

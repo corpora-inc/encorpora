@@ -429,6 +429,17 @@ button:disabled {
   color: var(--mine);
   stroke-width: 0.17;
 }
+/* A picture in a sentence stands on a leaf of colour: a white daisy is seen on white too. */
+canvas.said {
+  box-sizing: border-box;
+  width: 1.7em !important;
+  height: 1.7em !important;
+  margin: 0 0.1em;
+  padding: 0.12em;
+  vertical-align: -0.55em;
+  border-radius: 0.5em;
+  background: color-mix(in srgb, var(--hill) 46%, var(--ui));
+}
 .dots {
   flex: none;
   display: grid;
