@@ -95,7 +95,8 @@ scales anyone has by then make it pay (`priceScale`). What a child brings
 beyond that (charms, friends, scales from staying longer) is weighed at each
 move (`tollFor`), so the charm just picked is a head start on this mountain
 and part of the prices on the next. A mountain left quickly makes the next ask
-more, one left slowly less (`pace`), so every child stays two or three visits.
+more, one left slowly less, down to a
+fifth (`pace`), so every child stays two or three visits.
 Levels past the twenty-fifth climb steeply. A full purse buys in bundles of 5,
 10 or 25, so what is short is pearls and never taps.
 
@@ -105,13 +106,13 @@ A hundred visits of a middling child, through the real save
 | Visit | Mountain | New so far | New since the last mark | Everything on sale affordable |
 |---|---|---|---|---|
 | 1 | 1 | 23 | 23 | 0% of the time |
-| 5 | 2 | 43 | 20 | 0% of the time |
-| 10 | 5 | 80 | 37 | 1% of the time |
-| 20 | 7 | 108 | 28 | 2% of the time |
-| 50 | 19 | 181 | 73 | 5% of the time |
-| 100 | 38 | 211 | 30 | 2% of the time |
+| 5 | 3 | 53 | 30 | 1% of the time |
+| 10 | 5 | 83 | 30 | 0% of the time |
+| 20 | 7 | 110 | 27 | 1% of the time |
+| 50 | 19 | 179 | 69 | 2% of the time |
+| 100 | 38 | 215 | 36 | 0% of the time |
 
-Longest wait for something new: 4 visits, after visit 72.
+Longest wait for something new: 3 visits, after visit 83.
 
 "New" is a place, a kind, a sparkle, a postcard, a look, decor, a part of the
 Sleeper or a picture in the stars. A mountain seen before in another light is
@@ -215,9 +216,9 @@ Commands: [`../README.md`](../README.md#commands).
 
 `players.test.ts` plays each kind of child for a hundred eight-minute visits
 with hours away between them, saving and loading each time. It proves that
-every visit buys something, that nobody waits two and a half minutes with
-nothing affordable, that everything on sale is affordable less than a tenth of
-the time and never most of a visit, that something new comes in each of the
+every visit buys something, that nobody waits a hundred seconds with
+nothing affordable, that everything on sale is affordable less than a sixteenth
+of the time and never most of a visit, that something new comes in each of the
 first ten visits and never ten in a row without to the hundredth, and that the
 Sleeper wakes and the Moon is reached. `save.test.ts` proves that no golden
 scale is lost over sixty mountains, and that a save from the first version

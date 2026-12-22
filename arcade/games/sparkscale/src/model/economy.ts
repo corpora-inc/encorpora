@@ -163,7 +163,7 @@ export const priceScale = (mountain: number): number => mountainPay(mountain) * 
 
 
 /** Pearls the first mountain must earn before the springs can move. */
-export const MOVE_PEARLS = 5e10
+export const MOVE_PEARLS = 1.2e10
 /** Later mountains ask more, as the charms, the friends and the garden make them pay more. */
 export const moveEffort = (mountain: number): number => 1 + EFFORT * Math.min(40, mountain)
 export const EFFORT = 3

@@ -13,16 +13,16 @@ for (const kind of ["careless", "middle", "careful"] as const satisfies readonly
     const s = report.sessions
     for (const r of s) {
       assert.ok(r.bought > 0, `session ${r.session} bought nothing`)
-      assert.ok(r.longestDry < 150, `session ${r.session} waited ${r.longestDry} s with nothing to buy`)
+      assert.ok(r.longestDry < 100, `session ${r.session} waited ${r.longestDry} s with nothing to buy`)
       // A real choice: everything on sale is within reach only for moments.
       assert.ok(r.allShare < 0.4, `session ${r.session}: everything could be bought ${Math.round(r.allShare * 100)}% of the time`)
     }
     const all = s.reduce((n, r) => n + r.allShare, 0) / s.length
-    assert.ok(all < 0.1, `everything could be bought ${Math.round(all * 100)}% of the time`)
+    assert.ok(all < 0.06, `everything could be bought ${Math.round(all * 100)}% of the time`)
     const early = Math.max(...s.slice(0, 2).map((r) => r.longestDry))
     assert.ok(early < 30, `early wait ${early} s`)
     assert.equal(report.firsts["rinse falls"]?.session, 1)
-    assert.ok((report.firsts["move 1"]?.session ?? 99) <= 7)
+    assert.ok((report.firsts["move 1"]?.session ?? 99) <= 5)
     // A mountain is a place to live in: about a move a visit at the very most, and rarely two.
     let twice = 0
     for (let i = 6; i < s.length; i++) {

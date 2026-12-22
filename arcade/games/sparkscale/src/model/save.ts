@@ -9,7 +9,7 @@ import { CHARMS, GEYSERS, leastScales, STATIONS } from "./economy.ts"
 import { SCRUBS, SLEEPER_AT, SLEEPER_PARTS } from "./places.ts"
 import { emptyCounts } from "./goals.ts"
 import { found, WINGS } from "./wings.ts"
-import { MOST_PEARLS, newRun, newState, type Run, type State } from "./state.ts"
+import { MOST_PEARLS, MOVE_SECONDS, newRun, newState, PACE_LEAST, type Run, type State } from "./state.ts"
 
 /**
  * 1: the first families' saves. 2: the Great Sleeper and the Moon, and prices
@@ -69,10 +69,10 @@ function readRun(v: unknown): Run {
   run.wl = nums(d["wl"], WINGS.length, MOST_LEVELS, true)
   run.rush = 0
   run.hurry = 0
-  run.toll = Math.max(1, num(d["toll"], 1e60))
-  run.pace = Math.max(1, num(d["pace"], 1e40))
-  // An older save does not say how long: long enough that the next mountain asks no more for it.
-  run.played = d["played"] === undefined ? 1e6 : num(d["played"], 1e9)
+  run.toll = d["toll"] === undefined ? 1 : Math.max(PACE_LEAST, num(d["toll"], 1e60))
+  run.pace = d["pace"] === undefined ? 1 : Math.max(PACE_LEAST, num(d["pace"], 1e40))
+  // An older save does not say how long: as long as a mountain should take, so the next asks no more and no less for it.
+  run.played = d["played"] === undefined ? MOVE_SECONDS : num(d["played"], 1e9)
   return run
 }
 

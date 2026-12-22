@@ -947,6 +947,9 @@ export function tollFor(s: State): number {
   return Number.isFinite(toll) ? Math.max(1, toll) : 1
 }
 
+/** The least a mountain asks of a child who takes its time: a fifth. */
+export const PACE_LEAST = 0.2
+
 /** Seconds of play a mountain is meant to last: two or three visits. */
 export const MOVE_SECONDS = 1150
 
@@ -958,7 +961,7 @@ export function move(s: State, charmId: string): boolean {
   s.scales += scalesNow(s)
   s.mountain += 1
   // Quick on this mountain: the next asks more. Slow: it asks less. A few visits each, for every child.
-  const pace = Math.max(1, Math.min(1e40, s.run.pace * Math.max(1 / 30, Math.min(30, (MOVE_SECONDS / Math.max(60, s.run.played)) ** 1.5))))
+  const pace = Math.max(PACE_LEAST, Math.min(1e40, s.run.pace * Math.max(1 / 30, Math.min(30, (MOVE_SECONDS / Math.max(60, s.run.played)) ** 1.5))))
   s.run = newRun()
   s.run.pace = pace
   // One otter comes along, so the new springs run from the first moment.
