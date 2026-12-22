@@ -9,7 +9,9 @@ import { Conductor, type Event, type Note } from "./conductor.ts"
 import { type Field, field, ladder } from "./harmony.ts"
 import { rehearse, Workshop } from "./index.ts"
 import { chords } from "./notation.ts"
-import type { ScoreSpec } from "./score.ts"
+import { samba } from "./book/grooves.ts"
+import { meter, type ScoreSpec } from "./score.ts"
+import { overtone, ptolemyEven } from "./world.ts"
 
 const notes = (events: readonly Event[]) => events.filter((e): e is Note => "voice" in e)
 const cents = (freq: number, f: Field) => 1200 * Math.log2(freq / f.tonic)
@@ -150,13 +152,45 @@ for (const file of readdirSync(new URL("./scores/", import.meta.url)).filter((f)
   })
 }
 
-test("no two scores share a tonic, or a scale and a meter and nearly a tempo", () => {
-  for (const [i, { file, s: a }] of all.entries())
-    for (const { file: other, s: b } of all.slice(i + 1)) {
-      if (file === other) continue
-      assert.notEqual(a.id, b.id)
-      assert.notEqual(a.tonic, b.tonic, `${a.id} and ${b.id} are both on ${a.tonic} Hz`)
-      const same = a.scale.name === b.scale.name && a.meter.groups.join() === b.meter.groups.join() && Math.abs(a.bpm / b.bpm - 1) < 0.1
-      assert.ok(!same, `${a.id} and ${b.id}: ${a.scale.name}, ${a.meter.groups.join("+")}, ${a.bpm} and ${b.bpm}`)
-    }
+/** The bar's groups from wherever they come out first in order: 3+2+3+2 and 2+3+2+3 are one bar, entered at another beat. */
+const bar = (s: ScoreSpec) => {
+  const { groups } = s.meter
+  return groups.map((_, i) => [...groups.slice(i), ...groups.slice(0, i)].join("+")).sort()[0]
+}
+/** The steps of two scales, each within some cents of the other's: a scale by another name is the same scale. */
+const sameScale = (a: ScoreSpec["scale"], b: ScoreSpec["scale"]) =>
+  a.cents.length === b.cents.length && Math.abs(a.period - b.period) < 5 && a.cents.every((c, i) => Math.abs(c - (b.cents[i] as number)) < 5)
+const grooves = (s: ScoreSpec) => new Set(Object.values(s.layers).flatMap((l) => (l.part === "groove" ? [l.groove.id] : [])))
+
+/**
+ * What makes two scores near twins, or null. One tuning in one bar: whatever
+ * the tune and the tempo, a child hears the same place. Or one home note,
+ * within ten cents and in any octave, under the same groove or the same bar.
+ */
+function twins(a: ScoreSpec, b: ScoreSpec): string | null {
+  const said = `${a.id} and ${b.id}`
+  if (a.id === b.id) return `${said} have one id`
+  if (sameScale(a.scale, b.scale) && bar(a) === bar(b)) return `${said} share a tuning (${a.scale.name}) and a bar of ${a.meter.groups.join("+")}: give one another of either`
+  const apart = Math.abs(((((1200 * Math.log2(a.tonic / b.tonic) + 600) % 1200) + 1200) % 1200) - 600)
+  if (apart < 10 && (bar(a) === bar(b) || [...grooves(a)].some((g) => grooves(b).has(g)))) return `${said} are at home ${apart.toFixed(1)} cents apart (${a.tonic} and ${b.tonic} Hz) with one bar or groove: move one`
+  return null
+}
+
+test("no two scores are near twins", () => {
+  for (const [i, { file, s: a }] of all.entries()) for (const { file: other, s: b } of all.slice(i + 1)) if (file !== other) assert.equal(twins(a, b), null)
+})
+
+test("twins are caught whatever they are called, and cousins are let be", () => {
+  const base = all[0]?.s as ScoreSpec
+  const like = (id: string, over: Partial<ScoreSpec>): ScoreSpec => ({ ...base, id, layers: {}, ...over })
+  // The pair that once got by: one tuning, one bar of ten, two tempos, home notes 5 cents apart.
+  const pond = like("pond", { tonic: 161.8, bpm: 64, scale: ptolemyEven, meter: meter(3, 2, 3, 2) })
+  const owl = like("owl", { tonic: 161.3, bpm: 74, scale: { ...ptolemyEven, name: "Another name" }, meter: meter(2, 3, 2, 3) })
+  assert.match(twins(pond, owl) ?? "", /share a tuning/)
+  assert.match(twins(pond, { ...owl, scale: overtone }) ?? "", /5\.4 cents apart/)
+  assert.match(twins(pond, { ...owl, scale: overtone, tonic: 322.6 }) ?? "", /cents apart/, "an octave up is the same home")
+  assert.equal(twins(pond, { ...owl, tonic: 190, scale: overtone }), null, "the same bar only")
+  assert.equal(twins(pond, { ...owl, meter: meter(4, 4) }), null, "the same tuning only, or the same home only")
+  const drums = { part: "groove", in: "play", groove: samba, kit: {}, fills: false, level: 0 } as const
+  assert.match(twins({ ...pond, layers: { drums } }, { ...owl, scale: overtone, meter: meter(4, 4), layers: { drums } }) ?? "", /groove/)
 })
