@@ -160,7 +160,7 @@ function eye(g: G, x: number, y: number, r: number, blink: number, color: string
 }
 
 export type Mood = "calm" | "think" | "glad" | "low" | "sing"
-/** One of the eight, large, looking left at the board, in an s × s box. `t`: seconds, for its breath. */
+/** One of the eight, large, looking right at the board and at what it says, in an s × s box. `t`: seconds, for its breath. */
 export function drawRival(g: G, id: RivalId, s: number, mood: Mood, t: number): void {
   const f = FLOCK[id]
   const u = s / 100
@@ -169,8 +169,8 @@ export function drawRival(g: G, id: RivalId, s: number, mood: Mood, t: number): 
   const nod = mood === "glad" ? Math.abs(Math.sin(t * 7)) * -5 : mood === "low" ? 4 : mood === "think" ? Math.sin(t * 1.3) * 2 : 0
   g.save()
   g.lineJoin = g.lineCap = "round"
-  g.translate(s * 0.54, s * 0.66)
-  g.scale(-u, u)
+  g.translate(s * 0.46, s * 0.66)
+  g.scale(u, u)
   const R = 26 * f.round
   const headY = -R * 0.75 - f.neck * 26 + nod
   const headX = 9

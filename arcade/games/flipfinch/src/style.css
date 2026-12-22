@@ -350,6 +350,10 @@ body {
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
+/* On the card the two face each other. */
+.tally .rival-art {
+  transform: scaleX(-1);
+}
 .tally .dash {
   width: 14px;
   height: 5px;
