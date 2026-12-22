@@ -240,6 +240,11 @@ export class Seam {
     return news
   }
 
+  /** The child's save is in, or is known not to come: play may start on it. */
+  get ready(): boolean {
+    return this.loaded
+  }
+
   /** Keep the round under way, to come back to; `null` lets it go. Stored only when that changes something. */
   hold(round: unknown): void {
     if (round === null && this.save.held === null) return

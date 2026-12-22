@@ -141,6 +141,8 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
   /** A round left part-way, ready to go on. */
   let waiting: ReturnType<typeof readHeld> = null
   let heldAt = 0
+  /** Play was tapped before the save was in. */
+  let eager = false
   /** When the title came up. */
   let homeAt = -1000
   /** Sounds and turns of the card on screen, dropped with it. */
@@ -266,6 +268,12 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
 
   /** Play: the round left part-way if there is one, else what comes next. */
   function play(next: Choice): void {
+    // Tapped before the save is in: the round waits for it, or a child far along would be given the first round again.
+    if (!seam.ready) {
+      eager = true
+      screenEl.querySelector(".play")?.classList.add("waiting")
+      return
+    }
     const held = waiting
     if (held) {
       waiting = null
@@ -1510,6 +1518,10 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
 
   void (async () => {
     if ((await seam.load()) && screen === "home") showHome()
+    if (!eager) return
+    eager = false
+    screenEl.querySelector(".play")?.classList.remove("waiting")
+    if (screen === "home" && !arcade.over) play(choice)
   })().catch((error: unknown) => console.error("[wobblejam] could not load the save", error))
 }
 

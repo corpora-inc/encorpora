@@ -306,11 +306,13 @@ test("nothing is stored before the load resolves", async () => {
     })
   const seam = new Seam(fake.arcade, { wait: () => Promise.resolve() })
   const loading = seam.load()
+  assert.equal(seam.ready, false, "the title holds Play until the save is in")
   rounds(seam, 1)
   await Promise.resolve()
   assert.equal(fake.of("save.store").length, 0)
   release({ ok: true, save: null })
   await loading
+  assert.equal(seam.ready, true)
   await seam.settled()
   assert.equal(fake.of("save.store").length, 1)
 })

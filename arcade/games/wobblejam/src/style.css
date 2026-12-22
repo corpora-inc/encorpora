@@ -548,6 +548,14 @@ button:disabled {
   font-size: 30px;
   gap: 14px;
 }
+.play.waiting {
+  animation: breathe 0.9s ease-in-out infinite;
+}
+@keyframes breathe {
+  50% {
+    transform: scale(0.95);
+  }
+}
 .home-next {
   padding: 4px 14px;
   border-radius: 999px;
