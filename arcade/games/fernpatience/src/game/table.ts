@@ -1201,6 +1201,7 @@ export class TableView {
 
   /** Every place a control-like target takes on the canvas, for the layout check. */
   spots(): Rect[] {
+    if (!this.game) return []
     const l = this.layout
     const last = l.cols.map((_, i) => this.rectOf(i) as Rect)
     return [...last, ...(l.stock ? [l.stock] : []), ...(l.waste ? [l.waste] : []), ...l.cells, ...l.homes]

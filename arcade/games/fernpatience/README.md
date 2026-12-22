@@ -42,12 +42,14 @@ the cards glide to where they already are, so a new touch reads where they are
 going and a fast player never waits.
 
 - **Tap** a card: it goes to its best place with what lies on it (home; then
-  where it turns a card up; then any place it fits). A card inside a run that
+  the longest pile it fits, its own suit first in the spider kind; then an empty
+  place). A card inside a run that
   cannot go alone takes the run above it along.
 - **Drag** it: the card stays under the finger in the same frame, the ones on it
   follow with a little give, and each place it can go is lit. Letting go
-  anywhere along a column, or a flick toward one, is enough. Anywhere else it
-  glides back.
+  anywhere along a column is enough, and the place under the card always beats
+  the speed of the hand; a flick over nothing reaches what it is thrown at.
+  Anywhere else it glides back.
 - The second tap of a habit double tap on one spot is ignored, so it never
   moves the card that was underneath.
 - **Keys**: arrows walk the piles (up and down also choose how many cards),
@@ -58,7 +60,9 @@ going and a fast player never waits.
 A covered card shows its top strip, so the rank and the suit stand side by side
 there, as large as the width allows (21 px on a 40 px card at 320 px). The four
 marks differ in outline, in colour and, by family, in the paper they lie on. A
-column longer than its room draws together, hidden cards first; nothing scrolls.
+column spreads to use the height (38 px or more between open cards on a tall
+phone, for a thumb) and draws together when it runs out of room, hidden cards
+first; nothing scrolls.
 
 ## What Burr knows
 
@@ -117,7 +121,8 @@ thing sooner (`skus`, priced by the host).
   with a memory).
 - `src/save.ts`, `src/wardrobe.ts`: the save, and what is earned and how.
 - `src/game/`: `app.ts` the screens, `table.ts` the cards and the hand,
-  `layout.ts` where everything goes, `faces.ts`, `suits.ts`, `birds.ts`,
+  `layout.ts` where everything goes, `drop.ts` where a card let go lands,
+  `faces.ts`, `suits.ts`, `birds.ts`,
   `backs.ts` the cards, `burr.ts`, `scenery.ts` the six tables, `flourish.ts`
   the five finales, `finds-art.ts`, `sound.ts` (all synthesised; each home has
   its own voice and each rank its note), `seam.ts` (tested against a fake
@@ -126,6 +131,7 @@ thing sooner (`skus`, priced by the host).
 ## Checks
 
     npm test                rules, 910 proofs, solver, layout, save, careers, seam
+    node tools/hand.ts      whole deals dragged by finger and mouse, exact and careless
     npm run accept          the arcade check's 12 rules, then tools/layout.ts
     node tools/layout.ts --wide
 

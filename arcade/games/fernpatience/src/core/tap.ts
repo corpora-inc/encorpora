@@ -1,6 +1,6 @@
 // What a tap means. A tap on a card sends it, with what lies on it, to the
-// best place it can go: home, then where it turns a card up or frees a column,
-// then any place it fits. Also the end of a game: the moves that bring every
+// best place it can go: home, then the longest pile it fits, then an empty
+// place. Also the end of a game: the moves that bring every
 // card home once nothing is hidden.
 
 import { apply, canMove, CELL, clone, countOf, DRAW, faceDown, fromOf, HOME, isWon, leadOf, liftable, move, type State, suitOf, toOf, WASTE } from "./rules.ts"

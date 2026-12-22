@@ -1496,8 +1496,9 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
     game = new Game({ variant: "classic", mood: "gentle", seed: 1 })
     screen = "play"
     screenEl.hidden = true
-    view.setGame(game, false)
     resize()
+    view.setGame(game, false)
+    placeHud()
     view.stress()
     // Not a game: nothing to think about, nothing to win.
     game = null

@@ -83,3 +83,11 @@ test("a phone upright spreads its cards: every open card of a common column is a
     for (let i = 4; i < 9; i++) assert.ok((off[i] as number) - (off[i - 1] as number) >= least, `${W}x${H}: ${((off[i] as number) - (off[i - 1] as number)).toFixed(1)} px`)
   }
 })
+
+test("a frame with no size yet still lays out: nothing negative", () => {
+  for (const [W, H] of [[0, 0], [1, 1], [320, 0], [0, 568], [60, 60]] as const)
+    for (const v of VARIANTS) {
+      const l = layoutFor(W, H, { top: 47, right: 47, bottom: 34, left: 47 }, v)
+      assert.ok(l.w > 0 && l.h > 0 && l.index > 0 && l.gap > 0 && l.burr.w > 0 && l.burr.h > 0, `${v.id} ${W}x${H}: ${JSON.stringify([l.w, l.h, l.burr])}`)
+    }
+})

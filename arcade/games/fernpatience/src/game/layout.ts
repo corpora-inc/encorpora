@@ -51,7 +51,10 @@ const stripFor = (w: number) => Math.round(indexSize(w) * 0.98 + 1)
 /** A fair long column: six hidden and nine open, uncrowded. */
 const comfort = (w: number) => w * RATIO + 6 * w * 0.1 + 8 * stripFor(w)
 
-export function layoutFor(W: number, H: number, inset: Insets, v: Variant): Layout {
+export function layoutFor(width: number, height: number, inset: Insets, v: Variant): Layout {
+  // A frame has no size before its first layout, or while it is hidden: draw as if it were small.
+  const W = Math.max(width, inset.left + inset.right + 200)
+  const H = Math.max(height, inset.top + inset.bottom + 240)
   const tall = tallLayout(W, H, inset, v)
   if (W - inset.left - inset.right < (H - inset.top - inset.bottom) * 1.02) return tall
   const side = sideLayout(W, H, inset, v)
