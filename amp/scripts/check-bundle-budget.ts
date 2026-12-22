@@ -197,8 +197,9 @@ const budget = {
    * It replaces a video file: one 90 s film was a 2.6 MB MP4.
    * 2026-12-21: 331.6 KB, a highlight's own colour and hold (film/stage.ts);
    * 342.2 KB, the tape part (film/tape.ts and film/tape-view.ts); 3.2 KB more
-   * for its columns. */
-  libraryFilmJs: 346 * KB,
+   * for its columns; 349.3 KB, a grid's own cells, tint, dim and a search's
+   * frame (film/cells.ts). */
+  libraryFilmJs: 349.6 * KB,
   /** Its stylesheet (film.css, live.css): 2026-12-05, 5.4 KB. */
   libraryFilmCss: 6 * KB,
   /** The library's search script (web/library-search.ts: the search over

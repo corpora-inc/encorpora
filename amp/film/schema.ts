@@ -199,6 +199,19 @@ const grid = z.object({
   fill: fill.optional(),
   ink: ink.optional(),
   w: num.optional(),
+  /**
+   * What the cells say, row by row: `{ "from": 51, "to": 73 }` counts, or a
+   * list of prose with $math$ (["H", "T", ""]). The type is one size, the
+   * largest up to `text` that fits every cell. Names: `s.6` (the sixth cell,
+   * whatever is written in it), `s.8-14`, `s.row.2`, `s.col.3`, `s.cells`.
+   */
+  cells: z.union([z.object({ from: num, to: num.optional(), by: num.optional() }).strict(), z.array(z.string()).min(1)]).optional(),
+  /** The largest type for the cells: s, m (the default) or l. */
+  text: z.enum(["s", "m", "l"]).optional(),
+  /** The cells start empty: each text waits for `show s.6`, `s.row.2` or `s.cells`. */
+  later: z.boolean().optional(),
+  /** Each cell's colour from the start, row by row ("none" for a plain cell). `tint` changes it. */
+  fills: z.array(fill).min(1).optional(),
 });
 const counters = z.object({
   ...common,
@@ -532,7 +545,15 @@ export const actionSchema = z.discriminatedUnion("do", [
   z.object({ do: z.literal("join"), target: dotted, n: z.number().int().min(1).max(9).optional(), ...timing }).strict(),
   /** Push the camera in on one piece of a chart (`b.n.ones.1`), or pull back to the whole chart (`b`). */
   z.object({ do: z.literal("zoom"), target: dotted, ...timing }).strict(),
-  /** "Given": restrict a table to one row or column (`t.row.1`, `t.col.2`) or a mosaic to one slab (`m.slab.1`); the rest dims. The part's own id (`t`) releases it. */
+  /**
+   * Colour that stays: cells of a grid or a table (`s.6`, `s.8-14`, `t.row.1`),
+   * or a filled shape (poly, circle, angle, sweep, a whole grid). It lasts until
+   * another tint replaces it; "none" gives the part its own colour back.
+   */
+  z.object({ do: z.literal("tint"), target: targets, fill, ...timing }).strict(),
+  /** Fade back and stay there: ruled out, but still readable. `show` brings it back. */
+  z.object({ do: z.literal("dim"), target: targets, ...timing }).strict(),
+  /** "Given": restrict a table to one row or column (`t.row.1`, `t.col.2`), a mosaic to one slab (`m.slab.1`) or a grid to a run of cells (`s.8-14`, `s.row.2`), whose frame slides from one run to the next; the rest dims. The part's own id (`t`) releases it. */
   z.object({ do: z.literal("given"), target: dotted, ...timing }).strict(),
   /** Split a bar into equal parts (or refine an existing partition). */
   z.object({
