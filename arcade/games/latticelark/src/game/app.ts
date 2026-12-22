@@ -502,8 +502,16 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
   const openAt = (n: Size): Open | undefined => seam.save.open[String(n) as Slot]
   /** A tap on the title: answered at once by the bird, and done when the save is here. */
   const soon = (run: () => void) => () => {
-    if (!seam.isLoaded) stage.perch.rejoice()
-    seam.whenLoaded(run)
+    if (seam.isLoaded) {
+      run()
+      return
+    }
+    stage.perch.rejoice()
+    seam.whenLoaded(() => {
+      // The bird and the garden the child had on.
+      dress()
+      run()
+    })
   }
   const playSize = (n: Size) => {
     if (openAt(n) && carryOn(String(n) as Slot)) return
