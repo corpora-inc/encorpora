@@ -92,6 +92,8 @@ export class Input {
     }
 
     const kd = (e: KeyboardEvent) => {
+      // One press, one act: a held Enter or Space would press each button that comes up under it.
+      if (e.repeat && (e.key === "Enter" || e.key === " ")) e.preventDefault()
       this.keys.add(e.key.toLowerCase())
       if (!e.repeat) this.presses.add(e.key.toLowerCase())
       this.anyPress = true

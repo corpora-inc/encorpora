@@ -12,6 +12,7 @@
  * Sound never carries information alone — every cue here has a visual twin.
  */
 
+import { answer, type Band } from "./band.ts"
 import type { ScoreAct, ScoreEvent, ScoreState } from "./score.ts"
 import { createSafetyBus } from "../../../../packs/shared/game-audio/index.ts"
 
@@ -49,12 +50,18 @@ export class Audio {
    */
   private borrow: (() => AudioContext | null) | null
 
-  constructor(borrow: (() => AudioContext | null) | null = null) {
+  /** The arcade's band. With one, every sound is its: this class makes none, and builds no drone. */
+  private readonly band: Band | null
+
+  constructor(borrow: (() => AudioContext | null) | null = null, band: Band | null = null) {
     this.borrow = borrow
+    this.band = band
+    if (band) this.listen(answer(band))
   }
 
   /** Must be called from a user gesture on iOS; safe to call repeatedly. */
   async init(): Promise<void> {
+    if (this.band) return
     if (this.ctx) {
       if (!this.borrow && this.ctx.state === "suspended") await this.ctx.resume().catch(() => {})
       return
@@ -168,6 +175,11 @@ export class Audio {
     return () => this.hearers.delete(fn)
   }
 
+  /** How the play is going, for the band: how full the water is, how little life is left, how deep. Each 0 to 1. */
+  feel(crowd: number, danger: number, deep: number): void {
+    this.band?.set({ intensity: Math.min(1, crowd), danger: Math.min(1, Math.max(0, danger)), progress: deep })
+  }
+
   /** The state play is in now. Said when it changes; no sound of its own. */
   state(state: ScoreState, water: number, depth: number): void {
     for (const fn of this.hearers) fn({ kind: "state", state, water, depth })
@@ -261,6 +273,7 @@ export class Audio {
   /* -------------------------------------------------------------- voices */
 
   hit(): void {
+    this.act("hit", 0.2)
     if (!this.gate("hit", 5, 14)) return
     const t = this.ctx!.currentTime
     const p = 1 + (Math.random() - 0.5) * 0.5
@@ -327,6 +340,7 @@ export class Audio {
   }
 
   tick(): void {
+    this.act("tick", 0.2)
     if (!this.gate("tick", 4, 30)) return
     const t = this.ctx!.currentTime
     this.burst(t, "highpass", 4200, 3000, 0.0008, 0.02, 0.03)
@@ -341,6 +355,7 @@ export class Audio {
   }
 
   coreOpen(): void {
+    this.act("core", 0.6, 0.7)
     if (!this.gate("coreOpen", 12, 400)) return
     const t = this.ctx!.currentTime
     this.tone(t, "sine", 55, 110, 0.35, 0.9, 0.16)
@@ -349,6 +364,7 @@ export class Audio {
   }
 
   answerRight(): void {
+    this.act("right", 0.8, 0.8)
     if (!this.gate("answerRight", 16, 120)) return
     const t = this.ctx!.currentTime
     ;[0, 7, 12, 19, 24].forEach((s, i) => {
@@ -461,6 +477,7 @@ export class Audio {
   }
 
   dive(): void {
+    this.act("dive", 0.5)
     if (!this.gate("dive", 12, 300)) return
     const t = this.ctx!.currentTime
     const p = 0.9 + Math.random() * 0.25
@@ -511,6 +528,7 @@ export class Audio {
   }
 
   chime(): void {
+    this.act("chime", 0.4, 0.8)
     if (!this.gate("chime", 8, 120)) return
     const t = this.ctx!.currentTime
     const f = 880 * Math.pow(2, (PENT[this.turn_("chime", 5)] as number) / 12)
@@ -530,6 +548,7 @@ export class Audio {
   }
 
   cleared(): void {
+    this.act("cleared", 1, 0.9)
     if (!this.gate("cleared", 24, 400)) return
     const t = this.ctx!.currentTime + 0.28
     ;[0, 4, 7, 12, 11, 12, 19].forEach((s, i) => this.tone(t + i * 0.11, "triangle", 392 * Math.pow(2, s / 12), 392 * Math.pow(2, s / 12), 0.005, 0.5, 0.085))
@@ -537,6 +556,7 @@ export class Audio {
 
   destroy(): void {
     this.hearers.clear()
+    this.band?.stop()
     for (const o of this.padOscs) { try { o.stop() } catch { /* already stopped */ } }
     this.padOscs.length = 0
     if (this.borrow) this.master?.disconnect()

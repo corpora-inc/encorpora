@@ -13,12 +13,16 @@
 //   saves                        Progress: best run, lifetime total, bonus weapons
 //   report                       run-ended, seal
 //   audio()                      the one audio context, which the kit pauses
+//   parts/music                  the band: its score, and the sound of every action
 
 // These three are the game's DOM-free modules, so the seam's tests run in Node.
 import type { Host } from "../../../../dynawalla/games/horde/src/contract.ts"
 import { mergeProgress, type Progress, readProgress } from "../../../../dynawalla/games/horde/src/game/progress.ts"
+import type { Band } from "../../../../dynawalla/games/horde/src/core/band.ts"
 import type { Offered, PlayEvents, PlayHost, PlaySettings } from "../../../../dynawalla/games/horde/src/play.ts"
 import type { Arcade, Json, ProblemResult, Settings } from "../../../kit/src/index.ts"
+import { Music } from "../../../parts/music/index.ts"
+import { SCORE } from "../../../parts/music/scores/deepswarm.ts"
 
 /**
  * The game's original surface, as far as the arcade fills it. `next` and
@@ -124,8 +128,25 @@ export class ProgressStore {
   }
 }
 
+type State = keyof typeof SCORE.states
+type Cue = keyof typeof SCORE.cues
+type Effect = keyof typeof SCORE.sounds
+
+/** The Three-Fold Sea, in the names the game says. `adapter.test.ts` holds every one of them to the score. */
+export function bandOf(arcade: Arcade): Band {
+  const music = Music.of(arcade, SCORE)
+  return {
+    to: (state) => music.to(state as State),
+    set: (levels) => music.set(levels),
+    cue: (name) => music.cue(name as Cue),
+    sound: (name, how) => music.sound(name as Effect, how),
+    stop: () => music.stop(),
+  }
+}
+
 export function playFor(arcade: Arcade): PlayHost {
   const progress = new ProgressStore(arcade.saves)
+  let band: Band | null = null
   return {
     get settings() {
       return playSettings(arcade.settings)
@@ -146,6 +167,10 @@ export function playFor(arcade: Arcade): PlayHost {
     beginRound: () => arcade.round.begin(),
     endRound: (n) => arcade.round.end(score(n)),
     audio: () => arcade.audio(),
+    get band() {
+      band ??= bandOf(arcade)
+      return band
+    },
     report(event) {
       if (event.name === "run-ended") {
         arcade.report("run-ended", {

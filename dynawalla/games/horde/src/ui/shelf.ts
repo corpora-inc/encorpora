@@ -74,6 +74,7 @@ export class Shelf {
     this.sheet.onclick = (e) => e.stopPropagation()
     this.sheet.onkeydown = (e) => {
       e.stopPropagation()
+      if (e.repeat && (e.key === "Enter" || e.key === " ")) e.preventDefault()
       if (e.key === "Escape") return this.close()
       const by = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0
       if (by === 0) return

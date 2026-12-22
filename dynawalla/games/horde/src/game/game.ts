@@ -325,7 +325,7 @@ export class Game {
     this.root = root
     this.host = host
     this.play = play
-    this.audio = new Audio(play ? () => play.audio() : null)
+    this.audio = new Audio(play ? () => play.audio() : null, play?.band ?? null)
     this.reduced = play ? play.settings.reducedMotion : host.prefersReducedMotion()
     this.feel.reduced = this.reduced
     this.feel.still = play !== null && this.reduced
@@ -3065,8 +3065,11 @@ export class Game {
       shining: this.overcharge > 0, life: s.hp / s.maxHp, crowd: this.E.pool.n / Math.max(1, Math.min(260, this.T.maxEnemies)), surfaced: this.finale > 0 || this.play.clock.grace || this.play.over,
       risen: this.rising, cleared: d !== null && d.clearT > 0,
     }
+    this.audio.feel(facts.crowd, 1 - facts.life, (d?.stage.water ?? 0) / (WATERS.length - 1))
     const next = stateOf(facts, this.mood)
     if (next === this.mood) return
+    // Cards taken at once are a breath in the music, not a change of it.
+    if (next === "cards" && this.wallT - this.dealtAt < 2) return
     this.mood = next
     this.audio.state(next, d?.stage.water ?? 0, d?.stage.depth ?? 1)
   }
@@ -3119,6 +3122,7 @@ export class Game {
   // never passes a `PlayHost`, and none of it is reached there.
 
   private wirePlay(play: PlayHost): void {
+    this.audio.state(this.mood, 0, 1)
     this.applySettings(play.settings)
     this.onClock(play.clock)
     const on = this.unsubs

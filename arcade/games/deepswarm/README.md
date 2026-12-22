@@ -54,13 +54,16 @@ place at depths 1 and 4, and depths past 4 are drawn on from those, a little
 harder each. In the first water a careless child's dives last about 100
 seconds.
 
-## For a composer
+## Its sound
 
-`horde/src/core/score.ts` is the one place play says what a score needs, heard
-through `Audio.listen`: the state (title, shelf, calm, rising, danger,
-guardian, core, cards, problem, fallen, revived, cleared, surfaced, with the
-water and depth) and every action with its weight and pitch. The game makes the
-action sounds; it has a drone and no music yet.
+The Three-Fold Sea (`arcade/parts/music/scores/deepswarm.ts`): seven steps to
+the bar in a scale that comes home at three times the pitch, on hollow
+instruments. `horde/src/core/score.ts` is the one place play says what is
+happening: its state, with the water and depth, and every action with its
+weight and pitch. `horde/src/core/band.ts` puts that in the score's words, and
+`adapter.ts` brings the band. The music thickens as the water fills, thins as
+life runs low, and sinks with the depth. Under Dynawalla there is no band, and
+the game makes its own sounds as it always has.
 
 | File | What it is |
 |---|---|

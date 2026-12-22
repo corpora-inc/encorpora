@@ -14,7 +14,7 @@ export type ScoreState =
 export type ScoreAct =
   | "hit" | "wake" | "gem" | "level" | "card" | "sun" | "burst" | "hurt" | "fall" | "revive"
   | "tide" | "guardian-comes" | "guardian-home" | "seal-opens" | "seal-holds" | "treasure" | "wish"
-  | "vent" | "turn" | "press" | "shot"
+  | "vent" | "turn" | "press" | "shot" | "tick" | "dive" | "core" | "chime" | "cleared" | "right"
 
 /** `weight` 0 to 1: how big. `pitch` 0 to 1: low to high, where it means something. */
 export type ScoreEvent =

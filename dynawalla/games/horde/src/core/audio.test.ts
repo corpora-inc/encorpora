@@ -33,3 +33,19 @@ test("a score hears every state and action, with sound or without, until it stop
   a.death()
   assert.equal(heard.length, 3)
 })
+
+test("with a band, the game makes no sound of its own; without one it still does", async () => {
+  let asked = 0
+  const said: string[] = []
+  const band = { to: (s: string) => said.push(s), set() {}, cue: (c: string) => said.push(c), sound: (n: string) => said.push(n), stop: () => said.push("stop") }
+  const a = new Audio(() => { asked++; return null }, band)
+  await a.init()
+  a.state("calm", 0, 1)
+  a.dive()
+  a.pickup()
+  a.destroy()
+  assert.equal(asked, 0)
+  assert.deepEqual(said, ["calm", "dive", "gem", "stop"])
+  await new Audio(() => { asked++; return null }).init()
+  assert.equal(asked, 1)
+})

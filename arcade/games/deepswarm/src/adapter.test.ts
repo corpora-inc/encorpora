@@ -3,6 +3,9 @@ import { test } from "node:test"
 
 import { type Deep, freshDeep } from "../../../../dynawalla/games/horde/src/game/deep.ts"
 import { freshProgress, mergeProgress, type Progress, recordRun } from "../../../../dynawalla/games/horde/src/game/progress.ts"
+import { answer, CUES, SOUNDS } from "../../../../dynawalla/games/horde/src/core/band.ts"
+import { type Facts, type ScoreState, stateOf } from "../../../../dynawalla/games/horde/src/core/score.ts"
+import { SCORE } from "../../../parts/music/scores/deepswarm.ts"
 import type { Arcade, Json, LoadResult, ProblemResult, Save, StoreResult } from "../../../kit/src/index.ts"
 import { hostFor, offered, playFor, ProgressStore, playSettings, score } from "./adapter.ts"
 
@@ -292,4 +295,26 @@ test("a child who wore SHELLY can go back to LUMI, and from CORAL to BUBBLES, on
   const next = new ProgressStore(cloud.saves())
   const there = mergeProgress(freshProgress(), await next.load())
   assert.deepEqual([there.deep?.diver, there.deep?.trail], ["lumi", "bubbles"])
+})
+
+test("every state, flourish and sound the game says is one the score has", () => {
+  const base: Facts = { mode: "play", shelf: false, problem: false, guardian: false, shining: false, life: 1, crowd: 0, surfaced: false }
+  const states = new Set<ScoreState>()
+  for (const f of [{}, { crowd: 1 }, { life: 0.1 }, { guardian: true }, { shining: true }, { cleared: true }, { problem: true }, { shelf: true }] as Partial<Facts>[]) states.add(stateOf({ ...base, ...f }, "calm"))
+  for (const f of [{ mode: "title" }, { mode: "levelup" }, { mode: "over" }, { mode: "over", risen: true }, { mode: "over", surfaced: true }] as Partial<Facts>[]) states.add(stateOf({ ...base, ...f }, "calm"))
+  assert.equal(states.size, 13)
+  for (const s of states) assert.ok(s in SCORE.states, s)
+  for (const c of Object.values(CUES)) assert.ok(c in SCORE.cues, c)
+  for (const [name] of Object.values(SOUNDS)) assert.ok(name in SCORE.sounds, name)
+})
+
+test("the band answers play: pitch where it means something, and never the same step twice running where it does not", () => {
+  const said: string[] = []
+  const hear = answer({ to: (s) => said.push(`to ${s}`), set() {}, cue: (c) => said.push(`cue ${c}`), sound: (n, how) => said.push(`${n} ${how?.degree}`), stop() {} })
+  hear({ kind: "state", state: "danger", water: 0, depth: 1 })
+  hear({ kind: "act", act: "guardian-comes", weight: 1, pitch: 0 })
+  hear({ kind: "act", act: "gem", weight: 0.2, pitch: 1 })
+  hear({ kind: "act", act: "gem", weight: 0.2, pitch: 0 })
+  for (let i = 0; i < 3; i++) hear({ kind: "act", act: "hit", weight: 0.2, pitch: 0.5 })
+  assert.deepEqual(said, ["to danger", "cue guardian", "gem 11", "gem 0", "hit 0", "hit 1", "hit 2"])
 })
