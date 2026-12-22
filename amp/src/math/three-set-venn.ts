@@ -103,38 +103,32 @@ function diagram(
       stroke: "muted",
       width: 1.5,
     },
-    ...g.traits.map(
-      (t, i): Element => ({
-        type: "circle",
-        id: `set-${t.letter}`,
-        center: at(0.6, angles[i]!),
-        r: 1,
-        stroke: inks[i]!,
-        width: 2,
-      }),
-    ),
-    ...g.traits.map(
-      (t, i): Element => ({
-        type: "text",
-        id: `name-${t.letter}`,
-        text: t.name,
-        font: "sans",
-        size: "sm",
-        bold: true,
-        color: inks[i]!,
-        ...names[i]!,
-      }),
-    ),
-    ...regions.map(
-      (region): Element => ({
-        type: "text",
-        id: `count-${region}`,
-        at: place(region),
-        text: String(counts[region]),
-        font: "sans",
-        align: [0, 0],
-      }),
-    ),
+    ...g.traits.map((t, i): Element => ({
+      type: "circle",
+      id: `set-${t.letter}`,
+      center: at(0.6, angles[i]!),
+      r: 1,
+      stroke: inks[i]!,
+      width: 2,
+    })),
+    ...g.traits.map((t, i): Element => ({
+      type: "text",
+      id: `name-${t.letter}`,
+      text: t.name,
+      font: "sans",
+      size: "sm",
+      bold: true,
+      color: inks[i]!,
+      ...names[i]!,
+    })),
+    ...regions.map((region): Element => ({
+      type: "text",
+      id: `count-${region}`,
+      at: place(region),
+      text: String(counts[region]),
+      font: "sans",
+      align: [0, 0],
+    })),
   ];
   return scene(...elements).build({
     title: `Venn diagram of ${total} ${g.many} in three circles: ${g.traits.map((t) => t.name).join(", ")}`,
@@ -143,7 +137,9 @@ function diagram(
     steps: [
       step(first, ...g.traits.map((t) => act.highlight(`set-${t.letter}`))),
       step(
-        asked.length > 1 ? "Add the counts of these regions." : "Read this count.",
+        asked.length > 1
+          ? "Add the counts of these regions."
+          : "Read this count.",
         ...asked.map((region) => act.highlight(`count-${region}`)),
       ),
     ],

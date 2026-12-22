@@ -275,10 +275,7 @@ test("event-set-count: some items read a three-circle Venn diagram", () => {
   for (const p of ps) {
     const f = p.public.figure;
     assert.ok(f?.kind === "scene");
-    assert.equal(
-      f.scene.elements.filter((e) => e.type === "circle").length,
-      3,
-    );
+    assert.equal(f.scene.elements.filter((e) => e.type === "circle").length, 3);
     const counts = f.scene.elements.filter((e) => e.id?.startsWith("count-"));
     assert.equal(counts.length, 8);
     assert.ok(layoutScene(f.scene).items.length > 0);
@@ -313,13 +310,30 @@ test("problems saved before these changes replay byte for byte", () => {
     "similar-solid-scale-chain": { 1: "60fe757c7bd7a3a0" },
     "similar-solid-volume": { 1: "16dd38febd183d9d" },
     "similar-triangle-side": { 1: "d6225dedc2b81652" },
-    "circle-angles": { 1: "c9c9799f47091012", 2: "0b358fc64fd83ad0", 3: "f5627f7b43f5df25" },
-    "dilation-measure": { 1: "8ce6319bf3580796", 2: "7a69f28b3c5b467a", 3: "6d231205b2207425" },
+    "circle-angles": {
+      1: "c9c9799f47091012",
+      2: "0b358fc64fd83ad0",
+      3: "f5627f7b43f5df25",
+    },
+    "dilation-measure": {
+      1: "8ce6319bf3580796",
+      2: "7a69f28b3c5b467a",
+      3: "6d231205b2207425",
+    },
     "cone-section-area": { 1: "1a82776f289b58fd" },
-    "compass-straightedge-reasoning": { 1: "be2824defa46c798", 2: "03da3a32ee3e7427", 3: "e645a2cbafbfd447" },
+    "compass-straightedge-reasoning": {
+      1: "be2824defa46c798",
+      2: "03da3a32ee3e7427",
+      3: "e645a2cbafbfd447",
+    },
     "precise-geometric-definitions": { 1: "1c618eb7f3f80190" },
     "event-set-count": { 1: "7c4f505aa5ed7e8e" },
-    "circle-equation": { 1: "ddcd2c77400f9391", 2: "d74873c789efb1ee", 3: "03f4ca442c7fdad8", 4: "75a68b1c11d84d94" },
+    "circle-equation": {
+      1: "ddcd2c77400f9391",
+      2: "d74873c789efb1ee",
+      3: "03f4ca442c7fdad8",
+      4: "75a68b1c11d84d94",
+    },
     "solid-volume-context": { 1: "827dc23b9ffe426d" },
   };
   for (const [id, versions] of Object.entries(digests)) {
