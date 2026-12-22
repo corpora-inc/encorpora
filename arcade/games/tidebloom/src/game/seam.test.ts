@@ -232,7 +232,10 @@ const win = (seam: Seam, n = 1) => {
 test(`a treasure clam is offered after every ${CHEST_EVERY} wins, and only then`, async () => {
   const { seam } = await ready()
   const offers: (string | null)[] = []
-  for (let i = 0; i < CHEST_EVERY * 2; i++) offers.push(win(seam, i + 1))
+  for (let i = 0; i < CHEST_EVERY * 2; i++) {
+    offers.push(win(seam, i + 1))
+    if (offers.at(-1)) await seam.ask("chest")
+  }
   assert.deepEqual(offers, [null, null, "chest", null, null, "chest"])
 })
 
@@ -317,6 +320,46 @@ test("a problem that throws is logged and read as unavailable", async () => {
   assert.equal(logged, 1)
 })
 
+test("one pool a visit still brings the clam: the count goes with the save, and rests only when a problem is answered", async () => {
+  let kept: unknown = { v: 2 }
+  const visit = async (n: number, answer?: "declined" | "incorrect") => {
+    const fake = fakeArcade()
+    fake.answers.load.push({ ok: true, save: { data: JSON.parse(JSON.stringify(kept)) as Json, revision: n } })
+    const seam = new Seam(fake.arcade, { wait: () => Promise.resolve() })
+    await seam.load()
+    const offer = win(seam, n)
+    if (answer) {
+      fake.answers.ask.push({ outcome: answer, secondsAdded: 0 })
+      await seam.ask("chest")
+    }
+    await seam.settled()
+    kept = lastStored(fake.of)
+    return offer
+  }
+  assert.deepEqual([await visit(1), await visit(2), await visit(3)], [null, null, "chest"], "a save from before starts at none")
+  assert.equal(await visit(4, "declined"), "chest", "not opened, it is still there")
+  assert.equal(await visit(5, "incorrect"), "chest")
+  assert.deepEqual([await visit(6), await visit(7), await visit(8)], [null, null, "chest"])
+})
+
+test("a win the host could not take is tried again, and not for ever", async () => {
+  const { seam, answers, of } = await ready()
+  answers.store.push({ ok: false, code: "unavailable" }, { ok: false, code: "unavailable" })
+  await quietly(async () => {
+    win(seam)
+    await seam.settled()
+  })
+  assert.equal(of("save.store").length, 3)
+  assert.equal(lastStored(of)?.lv["0"]?.s, 3)
+  const before = of("save.store").length
+  for (let i = 0; i < 40; i++) answers.store.push({ ok: false, code: "unavailable" })
+  await quietly(async () => {
+    seam.bank([1], 0)
+    await seam.settled()
+  })
+  assert.equal(of("save.store").length - before, 5, "once, and four times more")
+})
+
 // ─── The shop ────────────────────────────────────────────────────────────────
 
 test("a price shows only where it can be paid; a buy spends through the host and wears it", async () => {
@@ -391,7 +434,7 @@ for (const wallet of [true, false]) {
       state.owned = wallet ? [] : null
       const offers: (string | null)[] = []
       for (let i = 0; i < 6; i++) offers.push(win(seam, i + 1))
-      assert.deepEqual(offers.filter(Boolean).length, problems ? 2 : 0)
+      assert.deepEqual(offers.filter(Boolean).length, problems ? 4 : 0, "there from the third win until it is answered")
       if (problems) assert.equal((await seam.ask("chest"))?.outcome, "correct")
       else assert.equal(await seam.ask("chest"), null)
       assert.equal(seam.canRevive(false), problems)

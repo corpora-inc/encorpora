@@ -25,7 +25,7 @@ import { findItem, has, type Item, ITEMS, itemKey, nextGift, type Shelf } from "
 
 export type Offer = "chest" | "revive"
 
-/** Wins between offers of a treasure clam. */
+/** Pools won, over however many visits, before a treasure clam comes. It stays on each card until it is answered. */
 export const CHEST_EVERY = 3
 /** A clam with nothing left to give gives pearls instead. */
 export const CHEST_PEARLS = 5
@@ -33,6 +33,8 @@ export const CHEST_PEARLS = 5
 export const POINTS_PER_PEARL = 400
 
 const KEEP_WAITS_MS = [500, 1000, 2000, 4000, 8000, 15000]
+/** A save the host could not take is tried this many times more; one with a purchase in it, until it is kept. */
+const RETRIES = 4
 
 export type ShopItem = {
   readonly item: Item
@@ -72,7 +74,6 @@ export class Seam {
   private draining: Promise<void> | null = null
   private readonly unkept = new Set<string>()
   private roundOpen = false
-  private sinceChest = 0
   private asking = false
   private buying = false
   /** The clam on the results card, not yet opened. */
@@ -144,7 +145,7 @@ export class Seam {
         tries = 0
         continue
       }
-      if (this.unkept.size === 0) return
+      if (this.unkept.size === 0 && tries >= RETRIES) return
       this.dirty = true
       await this.wait(KEEP_WAITS_MS[Math.min(tries, KEEP_WAITS_MS.length - 1)] as number)
       tries += 1
@@ -250,12 +251,12 @@ export class Seam {
     const pearls = shells
     this.save.pearls = Math.min(9999, this.save.pearls + pearls)
     this.forget(level.number)
+    this.save.clam = Math.min(99, this.save.clam + 1)
     this.visit.won += 1
     this.visit.shells += result.newShells
     void this.store()
     if (!this.arcade.over) this.arcade.report("level-finished", { level: level.number, shells, moves: Math.min(999, moves) })
     this.endRound(shells)
-    this.sinceChest += 1
     return { newShells: result.newShells, pearls }
   }
 
@@ -300,11 +301,11 @@ export class Seam {
     const pearls = first ? 3 : 0
     this.save.pearls = Math.min(9999, this.save.pearls + pearls)
     this.keep("daily", null)
+    this.save.clam = Math.min(99, this.save.clam + 1)
     this.visit.daily += 1
     void this.store()
     if (!this.arcade.over) this.arcade.report("daily", { shells, moves: Math.min(999, moves) })
     this.endRound(shells)
-    this.sinceChest += 1
     return { first, pearls }
   }
 
@@ -318,11 +319,10 @@ export class Seam {
     return this.arcade.problems.available && !this.arcade.over && !this.arcade.clock.grace && !this.asking
   }
 
-  /** After a win: a treasure clam every few wins, if problems can be asked. */
+  /** After a win: a treasure clam once enough pools are won, if problems can be asked. */
   offerAfterWin(): Offer | null {
     this.pending = null
-    if (!this.canAsk || this.sinceChest < CHEST_EVERY) return null
-    this.sinceChest = 0
+    if (!this.canAsk || this.save.clam < CHEST_EVERY) return null
     this.pending = "chest"
     return "chest"
   }
@@ -354,7 +354,11 @@ export class Seam {
     }
     if (outcome !== "unavailable" && !this.arcade.over) this.arcade.report("offer", { reason: kind, outcome })
     // Answered either way, the clam is spent; declined or unavailable, it stays.
-    if (kind === "chest" && (outcome === "correct" || outcome === "incorrect")) this.pending = null
+    if (kind === "chest" && (outcome === "correct" || outcome === "incorrect")) {
+      this.pending = null
+      this.save.clam = 0
+      void this.store()
+    }
     let gift: Item | null = null
     let pearls = 0
     if (outcome === "correct" && kind === "chest") {

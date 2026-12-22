@@ -23,7 +23,8 @@ import type { Seam } from "./seam.ts"
 export type Current = { readonly kind: "level"; readonly level: LevelRef } | { readonly kind: "endless"; readonly seed: number } | { readonly kind: "daily"; readonly daily: Daily }
 
 export type Win = { readonly shells: number; readonly pearls: number; readonly newShells: number; readonly treasures: readonly Treasure[]; readonly looks: readonly Item[] }
-export type Summary = { readonly score: number; readonly best: boolean; readonly pearls: number; readonly met: readonly RunGoal[]; readonly treasures: readonly Treasure[]; readonly looks: readonly Item[] }
+/** `earlier`: a new best made by the run this one was started over from, not told yet. */
+export type Summary = { readonly score: number; readonly best: boolean; readonly earlier: number | null; readonly pearls: number; readonly met: readonly RunGoal[]; readonly treasures: readonly Treasure[]; readonly looks: readonly Item[] }
 
 const endlessGame = (seed: number) => new Game({ mode: "endless", board: new Board(8, 8), goals: [], budget: null, pool: POOLS.easy, seed })
 
@@ -41,6 +42,7 @@ export class Desk {
   /** The looks had when this pool began: what is new since is told on its card. */
   private had: ReadonlySet<Item> = new Set()
   private deal: number | null = null
+  private earlier: number | null = null
   /** This pool was put away before and carried on. */
   private carried = false
   private readonly seed: () => number
@@ -62,6 +64,7 @@ export class Desk {
     this.treasures = []
     this.recount()
     this.carried = false
+    this.earlier = null
     this.seam.beginRound()
   }
 
@@ -241,7 +244,7 @@ export class Desk {
     if (this.summary) return this.summary
     const met = seam.save.goals.list.filter((_, i) => seam.save.goals.met[i])
     const run = seam.finishRun(game.score, this.carried)
-    this.summary = { score: game.score, best: run.best, pearls: run.pearls + met.length * GOAL_PEARLS, met, treasures: this.treasures, looks: this.newLooks() }
+    this.summary = { score: game.score, best: run.best, earlier: run.best ? null : this.earlier, pearls: run.pearls + met.length * GOAL_PEARLS, met, treasures: this.treasures, looks: this.newLooks() }
     return this.summary
   }
 
@@ -278,9 +281,11 @@ export class Desk {
       // What the run it ends had brought is told with the next one's.
       const brought = this.treasures
       const { had } = this
-      if ((this.game?.score ?? 0) > 0) this.finish()
+      const run = (this.game?.score ?? 0) > 0 ? this.finish() : null
+      const earlier = run?.best ? run.score : (run?.earlier ?? this.earlier)
       this.startAfresh(() => this.startEndless(true))
       this.treasures = brought
+      this.earlier = earlier
       this.had = had
     } else if (current.kind === "level") this.startAfresh(() => this.startLevel(current.level, true))
     else this.startAfresh(() => this.startDaily(true))

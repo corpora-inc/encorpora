@@ -43,6 +43,8 @@ export type SaveData = {
   own: string[]
   gifts: string[]
   chests: number
+  /** Pools won since a clam was last answered: a child of one pool a visit meets one too. */
+  clam: number
   seen: number
   pieces: string
   pool: string
@@ -68,6 +70,7 @@ export const emptySave = (): SaveData => ({
   own: [],
   gifts: [],
   chests: 0,
+  clam: 0,
   seen: 0,
   pieces: "seaglass",
   pool: "sandy",
@@ -145,6 +148,7 @@ export function readSave(data: unknown): SaveData {
   save.own = strs(d["own"])
   save.gifts = strs(d["gifts"])
   save.chests = int(d["chests"])
+  save.clam = int(d["clam"], 99)
   save.seen = int(d["seen"], 2 ** 30)
   save.pieces = str(d["pieces"], save.pieces)
   save.pool = str(d["pool"], save.pool)
@@ -198,6 +202,7 @@ export function mergeSaves(mine: SaveData, theirs: SaveData, base?: SaveData): S
   out.own = [...new Set([...mine.own, ...theirs.own])]
   out.gifts = [...new Set([...mine.gifts, ...theirs.gifts])]
   out.chests = sum(mine.chests, theirs.chests, base?.chests, 1e9)
+  out.clam = base ? choose(mine.clam, theirs.clam, base.clam) : Math.max(mine.clam, theirs.clam)
   out.seen = mine.seen | theirs.seen
   out.pieces = choose(mine.pieces, theirs.pieces, base?.pieces)
   out.pool = choose(mine.pool, theirs.pool, base?.pool)

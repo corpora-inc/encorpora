@@ -1069,7 +1069,7 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
         h(
           "div",
           { class: "result-stats" },
-          run.best && run.score > 0 ? h("span", { class: "chip-stat best", text: "New best!" }) : h("span", { class: "chip-stat", text: `Best ${format(seam.save.best)}` }),
+          run.best && run.score > 0 ? h("span", { class: "chip-stat best", text: "New best!" }) : run.earlier !== null ? h("span", { class: "chip-stat best", text: `New best: ${format(run.earlier)}` }) : h("span", { class: "chip-stat", text: `Best ${format(seam.save.best)}` }),
           run.pearls > 0 ? h("span", { class: "chip-stat", label: `${run.pearls} pearls` }, ic("pearl", 18), h("span", { text: `+${run.pearls}` })) : null,
         ),
         run.met.length > 0 ? h("div", { class: "goals-met", label: `Goals met: ${run.met.map(goalText).join(", ")}` }, ...run.met.map((goal) => h("span", { class: "chip-stat goal-met" }, ic(RUN_GOAL_ICON[goal.key], 18), h("span", { text: "✓" })))) : null,

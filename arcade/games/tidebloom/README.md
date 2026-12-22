@@ -76,7 +76,8 @@ setting up clears that come one after another, not just taking each one.
   mossy, amber, starry) and splashes (bubbles, sparkle, fish, sea snow, glow
   sparks, gold dust, petals, rainbow). Each is earned by play: shells, friends found, the endless best,
   or days of today's pool. Points buy one sooner (`skus`, priced by the host);
-  eight come only from play. A treasure clam, offered after every third pool won, gives the next one when its problem is solved; the child
+  eight come only from play. A treasure clam, there after three pools won
+  (over however many visits) and until it is answered, gives the next one when its problem is solved; the child
   chooses whether to wear it. A look earned by play is told, and offered to wear,
   on the card of the pool that earned it.
 - **Hints and undo**: the hint (a glow on the piece and where it goes) and
@@ -90,8 +91,8 @@ setting up clears that come one after another, not just taking each one.
 - **Rounds**: a level is one round, scored by its shells (0 to 3). An endless
   run is one round for each visit to it, scored by its points so far. Today's pool
   is one round, scored by its shells.
-- **Problems**: `chest` is the treasure clam on the card after every third
-  win. `revive` is "Call a wave" when no piece fits in endless, once a run: three rows or
+- **Problems**: `chest` is the treasure clam on a winning card, from the third
+  pool won since the last one was answered. `revive` is "Call a wave" when no piece fits in endless, once a run: three rows or
   columns wash clean and, if the tray still cannot all be placed, a fair hand
   washes in. Neither is asked while a piece is held. Every answer gets about
   a second of the game's own card, which a tap skips: the gift and its

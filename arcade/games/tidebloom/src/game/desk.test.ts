@@ -356,3 +356,14 @@ test("a best run put away and come back to is still a new best", async () => {
   back.desk.startEndless()
   assert.equal(back.desk.finish()?.best, true)
 })
+
+test("a best made by a run that was started over is told on the next card, with its own number", async () => {
+  const { desk } = await table()
+  desk.startEndless()
+  for (let i = 0; i < 12; i++) move(desk)
+  const score = desk.game?.score as number
+  desk.restart()
+  move(desk)
+  const next = desk.finish()
+  assert.deepEqual([next?.best, next?.earlier], [false, score])
+})
