@@ -27,6 +27,7 @@ import { rememberPlace } from "../onboarding/place-memory";
 import { familyToday, usePracticeHere } from "../onboarding/setup/FamilySetup";
 import { StepFrame } from "../onboarding/setup/StepFrame";
 import { deviceTimeZone } from "../onboarding/starter-api";
+import { rememberOpenProblem } from "../practice/open-problem";
 import { practiceParams } from "../spaces/identity";
 import { clearVisit, heldVisit } from "./visit-store";
 import styles from "./Try.module.css";
@@ -47,6 +48,7 @@ const kept = z.object({
   learnerId: z.string().min(1),
   home: z.string().nullable(),
   answered: z.number().int().min(1),
+  next: z.string().nullable().default(null),
 });
 
 /**
@@ -102,10 +104,13 @@ export function KeepVisit() {
               record,
               mac,
             })),
+            ...(visit.next ? { next: visit.next } : {}),
           },
         },
       });
       selectLearner(result.learnerId);
+      // Practice opens on the problem the result named.
+      if (result.next) rememberOpenProblem(result.learnerId, result.next);
       rememberPlace(session.accountId, as === "myself" ? "me" : "home");
       await refreshMe(session);
       void invalidateAccount(session.accountId);
