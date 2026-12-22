@@ -7,7 +7,7 @@ import { ANIMALS, type AnimalId, animalOf } from "./core/animals.ts"
 import { Position, type Side } from "./core/board.ts"
 import { JARS } from "./core/jars.ts"
 import { PACK } from "./core/puzzles.ts"
-import { rulesFor, TWISTS, type TwistId, twistOf } from "./core/twists.ts"
+import { type Boards, rulesFor, TWISTS, type TwistId, twistOf } from "./core/twists.ts"
 
 /** Blossoms an animal gives: a win; a win when it started; a win with no help. */
 export const WON = 1
@@ -31,6 +31,8 @@ export type Resume = {
   taken?: boolean
   /** Losses in a row the animal had eased for when the game began. Absent from older saves. */
   ease?: number
+  /** The trellises of its day (see `rulesFor`), where that matters. */
+  boards?: Boards
 }
 
 export type StartChoice = "you" | "turns" | "them"
@@ -40,6 +42,8 @@ export type SaveData = {
   animals: Record<AnimalId, Tally>
   /** For each twist, the animals beaten in it, a bit each. */
   twists: Record<TwistId, number>
+  /** The same, with no help: a gold ribbon each. Absent from older saves. */
+  alone: Record<TwistId, number>
   jars: number[]
   /** The pack: "1" solved. */
   solved: string
@@ -73,6 +77,7 @@ export const emptySave = (): SaveData => ({
   v: 1,
   animals: fromAnimals(() => ({ b: 0, w: 0, l: 0, s: 0, r: 0 })),
   twists: fromTwists(),
+  alone: fromTwists(),
   jars: JARS.map(() => 0),
   solved: "0".repeat(PACK.length),
   more: 0,
@@ -111,9 +116,10 @@ function readResume(v: unknown): Resume | null {
   const seed = int(r["seed"], 0x7fffffff)
   const ease = int(r["ease"], 99)
   if (!moves.every((m): m is number => Number.isInteger(m))) return null
-  const p = Position.replay(rulesFor(twist.id, seed), moves)
+  const boards: Boards = r["boards"] === 2 ? 2 : 1
+  const p = Position.replay(rulesFor(twist.id, seed, boards), moves)
   if (!p || p.result !== -1) return null
-  return { mode, who: who.id, twist: twist.id, seed, side: r["side"] === 1 ? 1 : 0, moves, helped: r["helped"] === true, revived: r["revived"] === true, ...(r["taken"] === true ? { taken: true } : {}), ...(ease > 0 ? { ease } : {}) }
+  return { mode, who: who.id, twist: twist.id, seed, side: r["side"] === 1 ? 1 : 0, moves, helped: r["helped"] === true, revived: r["revived"] === true, ...(r["taken"] === true ? { taken: true } : {}), ...(ease > 0 ? { ease } : {}), ...(twist.id === "wide" || twist.id === "mix" ? { boards } : {}) }
 }
 
 /** Whatever came back from the host, as a save. Anything unreadable is dropped, never thrown on. */
@@ -127,6 +133,9 @@ export function readSave(data: unknown): SaveData {
   }
   const twists = obj(d["twists"])
   for (const t of TWISTS) save.twists[t.id] = int(twists[t.id], (1 << ANIMALS.length) - 1)
+  const alone = obj(d["alone"])
+  // No gold one without the ribbon itself.
+  for (const t of TWISTS) save.alone[t.id] = int(alone[t.id], (1 << ANIMALS.length) - 1) & save.twists[t.id]
   const jars = d["jars"]
   if (Array.isArray(jars)) save.jars = JARS.map((_, i) => int(jars[i], 1e6))
   const solved = d["solved"]
@@ -167,6 +176,8 @@ export function mergeSaves(mine: SaveData, theirs: SaveData): SaveData {
   }
   out.twists = fromTwists()
   for (const { id } of TWISTS) out.twists[id] = mine.twists[id] | theirs.twists[id]
+  out.alone = fromTwists()
+  for (const { id } of TWISTS) out.alone[id] = mine.alone[id] | theirs.alone[id]
   out.jars = mine.jars.map((n, i) => Math.max(n, theirs.jars[i] ?? 0))
   out.solved = [...mine.solved].map((x, i) => (x === "1" || theirs.solved[i] === "1" ? "1" : "0")).join("")
   out.more = Math.max(mine.more, theirs.more)
@@ -220,6 +231,8 @@ export const twistWins = (save: SaveData, id: TwistId): number => ANIMALS.filter
 
 /** A ribbon for each animal beaten in each twist. */
 export const ribbons = (save: SaveData): number => TWISTS.reduce((n, t) => n + (t.id === "classic" ? 0 : twistWins(save, t.id)), 0)
+/** Gold ribbons: the same wins with no hint, no undo and no ladybirds. */
+export const goldRibbons = (save: SaveData): number => TWISTS.reduce((n, t) => n + (t.id === "classic" ? 0 : ANIMALS.filter((_, i) => (save.alone[t.id] & (1 << i)) !== 0).length), 0)
 export const ALL_RIBBONS = ANIMALS.length * (TWISTS.length - 1)
 /** A jar filled this many times gets a gold lid. */
 export const GOLD_LID = 10

@@ -38,9 +38,10 @@ color.
 - **Twists** (`src/core/twists.ts`), each opened by beating animals: *Pine
   cones* (some places are taken, new ones each game), *Pull one out* (your own
   fruit from the foot of a column), *Dewdrop* (one wild fruit each, which
-  counts for both), *Five in a row* (nine columns by seven), and *Mixed basket*
+  counts for both), *Five in a row* (nine columns by five), and *Mixed basket*
   (the size and two or more of these, a surprise each time). A **ribbon** for
-  each animal beaten in each twist. A game of a twist says before the first drop
+  each animal beaten in each twist, and a **gold ribbon** when it is won with no
+  help. A game of a twist says before the first drop
   what it is and shows as many fruit as make a row, and one not yet won in has a
   dot on it.
 - **Puzzles**: 120 in five baskets: win in one to four drops, or find the one
@@ -73,22 +74,23 @@ It wins as often as the ladder below says and never gets better: only the
 animals ease, as they do in play. `npm run --silent career` prints one such child's
 hundred sessions by name.
 
-| Session | Animals beaten | Blossoms (27) | Jars (24) | Gold lids (24) | Ribbons (45) | Looks (17) | Puzzles | Best run |
-|---|---|---|---|---|---|---|---|---|
-| 1 | 1 | 2.2 | 5.8 | 0 | 0 | 4.4 | 1 | 0 |
-| 5 | 4.2 | 9.2 | 15.4 | 1 | 2.6 | 8.6 | 4 | 3.2 |
-| 10 | 5.8 | 14.4 | 18.6 | 3 | 5 | 11.2 | 7.8 | 3.6 |
-| 20 | 8.8 | 22.2 | 22.4 | 6.6 | 10.4 | 12.4 | 15.2 | 4.4 |
-| 50 | 9 | 26.8 | 23.4 | 12.8 | 23.4 | 14.6 | 38 | 5.4 |
-| 100 | 9 | 27 | 23.8 | 17.8 | 33.6 | 15.8 | 75.8 | 6.4 |
+| Session | Animals beaten | Blossoms (27) | Jars (24) | Gold lids (24) | Ribbons (45) | Gold ribbons (45) | Looks (17) | Puzzles | Best run |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | 1 | 2.2 | 5.8 | 0 | 0 | 0 | 4.4 | 1 | 0 |
+| 5 | 4 | 9.4 | 14.8 | 1 | 2.2 | 1.6 | 9 | 4.4 | 3.4 |
+| 10 | 6 | 15.8 | 17.8 | 4.6 | 4.8 | 3 | 12.2 | 9 | 4.4 |
+| 20 | 8.4 | 22.2 | 21 | 7 | 8.4 | 4.8 | 12.8 | 16.4 | 5.2 |
+| 50 | 9 | 26.6 | 23.6 | 13 | 18.8 | 15.4 | 14 | 38.4 | 5.8 |
+| 100 | 9 | 27 | 23.8 | 18.4 | 31.6 | 27.6 | 15.8 | 73.4 | 5.8 |
 
 The first session brings the first jars and blossoms and the second animal; by
 the fifth, three twists and the harvest run are open; about the tenth, every
-twist but the mixed basket; about the twentieth, that too, and the owl. Half
-the ribbons, half the gold lids and the last looks come after that. A test holds
+twist but the mixed basket; about the twentieth, that too, and the owl. Most
+of the ribbons, half the gold lids and the last looks come after that. A test holds
 that no child, careless, middle or careful, goes ten sessions with nothing new
-before the fiftieth. After it new things come in about one session of five (a
-lantern is not counted as new after the first). Puzzles past 120, the day's puzzle, the mixed basket and
+before the fiftieth. After it, a middle child still has new things in
+twelve or more of the next fifty. A lantern is not counted as new after the
+first. Puzzles past 120, the day's puzzle, the mixed basket and
 the run do not end.
 
 ## The strengths, measured
@@ -138,8 +140,24 @@ middle and a careful child win. The owl is not measured here.
 | Pine cones (60 games) | 70 / 98 / 100 | 38 / 95 / 100 | 18 / 85 / 98 | 5 / 55 / 78 | 2 / 22 / 62 | 0 / 13 / 35 | 2 / 13 / 20 | 0 / 3 / 18 |
 | Pull one out (60 games) | 77 / 100 / 100 | 37 / 90 / 98 | 18 / 75 / 100 | 15 / 55 / 88 | 3 / 33 / 92 | 0 / 8 / 75 | 2 / 0 / 40 | 0 / 2 / 2 |
 | Dewdrop (60 games) | 67 / 100 / 100 | 38 / 92 / 97 | 18 / 92 / 95 | 17 / 58 / 78 | 0 / 32 / 67 | 0 / 18 / 43 | 0 / 17 / 33 | 0 / 2 / 5 |
-| Mixed basket (40 games) | 83 / 100 / 100 | 45 / 98 / 100 | 25 / 83 / 93 | 5 / 80 / 83 | 5 / 25 / 63 | 0 / 8 / 60 | 0 / 18 / 25 | 0 / 8 / 13 |
-| Five in a row (16 games) | 69 / 100 / 100 | 38 / 100 / 100 | 19 / 100 / 100 | 0 / 81 / 100 | 0 / 19 / 50 | 0 / 0 / 38 | 0 / 0 / 31 | 0 / 6 / 0 |
+| Mixed basket (40 games) | 70 / 95 / 100 | 38 / 98 / 100 | 25 / 75 / 88 | 5 / 75 / 80 | 3 / 28 / 58 | 0 / 5 / 53 | 0 / 18 / 18 | 0 / 5 / 15 |
+| Five in a row (30 games) | 77 / 97 / 100 | 33 / 97 / 93 | 13 / 87 / 83 | 0 / 63 / 73 | 0 / 3 / 43 | 0 / 13 / 40 | 0 / 7 / 3 | 0 / 7 / 7 |
+
+How many fruit a middle child's games take, half of them no more than the first
+number and none more than the one in brackets (`--lengths`, 30 games each):
+
+| Twist | Pipwick | Mumble | Bristlenub | Thumpkin | Hazelnip |
+|---|---|---|---|---|---|
+| Four in a row | 21 (33) | 21 (42) | 30 (42) | 39 (42) | 36 (42) |
+| Pine cones | 18 (39) | 25 (34) | 31 (39) | 36 (39) | 35 (37) |
+| Pull one out | 17 (38) | 21 (46) | 23 (37) | 28 (41) | 22 (52) |
+| Dewdrop | 19 (33) | 21 (42) | 27 (42) | 39 (42) | 35 (42) |
+| Five in a row | 30 (45) | 41 (45) | 45 (45) | 45 (45) | 45 (45) |
+| Mixed basket | 19 (78) | 26 (57) | 33 (83) | 41 (75) | 39 (71) |
+
+At three seconds for each of the child's drops and one for the animal's, 45
+fruit are a minute and a half. A game that time cuts short is kept, and goes on
+where it was.
 
 ## How it thinks
 

@@ -17,7 +17,7 @@ const FRAMES: readonly [number, number, Insets][] = [
   [568, 276, none],
   [800, 760, none],
 ]
-const BOARDS = [[7, 6, false], [7, 6, true], [9, 7, false], [9, 7, true], [6, 7, true]] as const
+const BOARDS = [[7, 6, false], [7, 6, true], [9, 7, false], [9, 7, true], [9, 5, false], [9, 5, true], [6, 7, true]] as const
 
 test("in every frame the trellis, the animal and the buttons are inside and do not meet", () => {
   for (const [w, h, inset] of FRAMES) {
@@ -49,7 +49,7 @@ test("the plain trellis is as big as the frame allows", () => {
 
 test("a card beside the finished trellis covers none of it, at any size a card can have", () => {
   for (const [w, h, inset] of [...FRAMES, [320, 524, none], [390, 800, none], [832, 340, none]] as typeof FRAMES) {
-    for (const [cols, rows] of [[7, 6], [9, 7], [6, 7], [8, 7], [8, 6]] as const) {
+    for (const [cols, rows] of [[7, 6], [9, 7], [9, 5], [6, 7], [8, 7], [8, 6]] as const) {
       const wide = w > h
       const cw = wide ? Math.max(238, Math.min(460, w * 0.34)) : Math.min(w >= 700 ? 460 : 420, w - inset.left - inset.right - 16)
       for (const ch of wide && h < 480 ? [150, 225] : [180, 260]) {

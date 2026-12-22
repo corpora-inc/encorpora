@@ -997,6 +997,9 @@ button:not(:disabled):active {
   place-items: center;
   background: #4f9b3f;
 }
+.twist-won.gold {
+  background: #b9770e;
+}
 .twist-about {
   min-height: 2.4em;
   display: grid;

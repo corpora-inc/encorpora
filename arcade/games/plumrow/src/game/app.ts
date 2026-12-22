@@ -842,7 +842,7 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
     const { b, w } = save.animals[a.id]
     const mark = 1 << ANIMALS.indexOf(a)
     const goal = (bit: number, text: string) => h("div", { class: `goal${b & bit ? " got" : ""}` }, ic(b & bit ? "blossom" : "blossom-off", 26, ink()), h("span", { text }))
-    const about = h("div", { class: "twist-about", text: twistOf(twistChosen)?.about ?? "" })
+    const about = h("div", { class: "twist-about", text: save.twists[twistChosen] & mark & ~save.alone[twistChosen] && twistChosen !== "classic" ? "Win it with no help for a gold ribbon." : (twistOf(twistChosen)?.about ?? "") })
     const redraw = (focus: string) => {
       openAnimal(a)
       sheetEl.querySelector<HTMLButtonElement>(focus)?.focus({ preventScroll: true })
@@ -887,7 +887,7 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
                   },
                 },
                 ic(t.id, 32),
-                open ? (save.twists[t.id] & mark ? h("span", { class: "twist-won", attrs: { "aria-hidden": "true" } }, ic("tick", 12, "#fff")) : untried(t.id) ? h("span", { class: "tile-dot", attrs: { "aria-hidden": "true" } }) : null) : h("span", { class: "tile-lock", attrs: { "aria-hidden": "true" } }, ic("lock", 11, "#fff"), h("span", { text: String(t.opens) })),
+                open ? (save.twists[t.id] & mark ? h("span", { class: `twist-won${save.alone[t.id] & mark ? " gold" : ""}`, attrs: { "aria-hidden": "true" } }, ic("tick", 12, "#fff")) : untried(t.id) ? h("span", { class: "tile-dot", attrs: { "aria-hidden": "true" } }) : null) : h("span", { class: "tile-lock", attrs: { "aria-hidden": "true" } }, ic("lock", 11, "#fff"), h("span", { text: String(t.opens) })),
               )
             }),
           ),
@@ -1129,7 +1129,8 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
     if (news.twist) add(ic(news.twist, 34), `New: ${twistOf(news.twist)?.name ?? ""}`)
     if (news.runOpened) add(ic("run", 34), "New: Harvest run")
     for (const item of news.looks) add(ic("looks", 32), `${item.name}: yours now`)
-    if (news.ribbon && match) add(ic("ribbon", 32), `${match.animal.name}'s ribbon: ${twistOf(news.ribbon)?.name ?? ""}`)
+    if (news.goldRibbon && match) add(ic("ribbon-gold", 32), `${match.animal.name}'s gold ribbon: ${twistOf(news.goldRibbon)?.name ?? ""}`)
+    else if (news.ribbon && match) add(ic("ribbon", 32), `${match.animal.name}'s ribbon: ${twistOf(news.ribbon)?.name ?? ""}`)
     for (const i of news.gold) add(jar(i, true), `${JARS[i]?.name ?? ""}: a gold lid`)
     for (const i of news.jars) add(jar(i, false), JARS[i]?.name ?? "")
     return list

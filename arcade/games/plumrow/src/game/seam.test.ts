@@ -9,7 +9,7 @@ import type { Arcade, ArcadeEvents, Json, LoadResult, ProblemResult, SpendResult
 import type { AnimalId } from "../core/animals.ts"
 import { type Facts, JARS } from "../core/jars.ts"
 import { PACK } from "../core/puzzles.ts"
-import { emptySave, readSave, type SaveData, WON, WON_ALONE, WON_SECOND } from "../save.ts"
+import { emptySave, goldRibbons, readSave, type SaveData, WON, WON_ALONE, WON_SECOND } from "../save.ts"
 import { GIFT_ORDER, SKUS } from "../wardrobe.ts"
 import { Match } from "./match.ts"
 import { BASKET_EVERY, Seam } from "./seam.ts"
@@ -673,4 +673,19 @@ test("a harvest run that was lost is over, even if its card was never left", asy
   back.seam.finishGame(lost(), "run")
   back.seam.carryOn(m)
   assert.equal(back.seam.save.run.lost, undefined)
+})
+
+test("a twist won with no help gives its gold ribbon, once, and it is kept", async () => {
+  const { seam, of } = await ready()
+  const first = seam.finishGame(facts({ twist: "cones", helped: true }), "game")
+  assert.deepEqual([first.ribbon, first.goldRibbon], ["cones", null])
+  const second = seam.finishGame(facts({ twist: "cones", helped: false }), "game")
+  assert.deepEqual([second.ribbon, second.goldRibbon], [null, "cones"])
+  assert.equal(seam.finishGame(facts({ twist: "cones", helped: false }), "game").goldRibbon, null)
+  assert.equal(seam.finishGame(facts({ helped: false }), "game").goldRibbon, null, "the plain game has its blossoms")
+  await seam.settled()
+  const back = await nextVisit(lastStored(of))
+  assert.equal(goldRibbons(back.seam.save), 1)
+  assert.equal(goldRibbons(readSave({ v: 1, twists: { cones: 1 } })), 0, "an older save has none")
+  assert.equal(goldRibbons(readSave({ v: 1, alone: { cones: 7 } })), 0, "nor a gold one with no ribbon")
 })

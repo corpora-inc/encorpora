@@ -30,15 +30,14 @@ test("a middle child still finds new things past session fifty, and the hundredt
   const stages = [1, 5, 10, 20, 50, 100]
   const runs = [1, 2, 3, 4, 5].map((seed) => career("middle", 100, seed))
   const mean = (s: number, key: keyof Stage) => runs.reduce((n, r) => n + (r.at.get(s) as Stage)[key], 0) / runs.length
-  for (const s of stages) console.log(`session ${String(s).padStart(3)}: ${(["beaten", "blossoms", "jars", "looks", "ribbons", "lids", "puzzles", "run"] as const).map((k) => `${k} ${mean(s, k).toFixed(1)}`).join(", ")}`)
+  for (const s of stages) console.log(`session ${String(s).padStart(3)}: ${(["beaten", "blossoms", "jars", "looks", "ribbons", "golds", "lids", "puzzles", "run"] as const).map((k) => `${k} ${mean(s, k).toFixed(1)}`).join(", ")}`)
   for (const key of ["blossoms", "jars", "looks", "puzzles"] as const) for (let i = 1; i < stages.length; i++) assert.ok(mean(stages[i] as number, key) >= mean(stages[i - 1] as number, key))
   assert.ok(mean(100, "looks") > mean(20, "looks"), "looks are still being earned late")
   assert.ok(mean(100, "ribbons") > mean(50, "ribbons"), "and ribbons")
   for (const r of runs) {
     const end = r.at.get(100) as Stage
     assert.ok(end.blossoms < ALL_BLOSSOMS || end.ribbons < ALL_RIBBONS || end.jars < JARS.length || end.puzzles < PACK.length || end.looks < ITEMS.length, "something is still to be had")
-    // One session in five: thinner than the first fifty, and no lantern counted.
-    assert.ok(r.news.slice(50).filter((n) => n > 0).length >= 8, `new things in ${r.news.slice(50).filter((n) => n > 0).length} of the last fifty sessions`)
+    assert.ok(r.news.slice(50).filter((n) => n > 0).length >= 12, `new things in ${r.news.slice(50).filter((n) => n > 0).length} of the last fifty sessions`)
   }
 })
 
@@ -78,5 +77,12 @@ test("no ten sessions in a row with nothing new before the fiftieth, for any chi
       }
       assert.ok(most < 10, `${child} ${seed}: ${most} sessions`)
     }
+  }
+})
+
+test("a game that takes five is no longer than the plain game's longest", () => {
+  for (let seed = 0; seed < 40; seed++) for (const twist of ["wide", "mix"] as const) {
+    const { w, h, n } = rulesFor(twist, seed)
+    if (n === 5) assert.ok(w * h <= 45, `${w} by ${h}`)
   }
 })

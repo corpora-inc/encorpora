@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs"
 import { test } from "node:test"
 
 import { ANIMALS } from "./core/animals.ts"
+import { Match } from "./game/match.ts"
 import { PACK } from "./core/puzzles.ts"
 import { basketOpen, blossoms, dayBefore, emptySave, markSolved, mergeSaves, met, nextAnimal, nextPuzzle, readSave, recordDaily, twistOpen } from "./save.ts"
 import { findItem, GIFT_ORDER, ITEMS, SKUS } from "./wardrobe.ts"
@@ -10,7 +11,7 @@ import { findItem, GIFT_ORDER, ITEMS, SKUS } from "./wardrobe.ts"
 test("a save goes out and comes back the same, and is small", () => {
   const s = emptySave()
   s.animals.mumble = { b: 5, w: 9, l: 3, s: 1, r: 2 }
-  s.resume = { mode: "run", who: "thumpkin", twist: "mix", seed: 12, side: 1, moves: [3, 2, 3], helped: false, revived: true }
+  s.resume = { mode: "run", who: "thumpkin", twist: "mix", seed: 12, side: 1, moves: [3, 2, 3], helped: false, revived: true, boards: 2 }
   const text = JSON.stringify(s)
   assert.deepEqual(readSave(JSON.parse(text)), s)
   assert.ok(text.length < 4000)
@@ -102,4 +103,16 @@ test("a game finished here is not brought back by another device's older save, n
   assert.equal(m.resume, null)
   assert.deepEqual(m.run, { at: 0, seed: 0, best: 6, runs: 3 })
   assert.equal(mergeSaves(emptySave(), older).resume?.who, "nodkin", "one in progress elsewhere still comes")
+})
+
+test("a game of Five in a row kept from before its trellis had five rows is played out on seven", () => {
+  const moves = [4, 4, 4, 4, 4, 4, 4]
+  const old = readSave({ resume: { mode: "game", who: "nodkin", twist: "wide", seed: 3, side: 0, moves, helped: false, revived: false } }).resume
+  assert.equal(old?.boards, 1)
+  const m = new Match(old as NonNullable<typeof old>)
+  assert.deepEqual([m.pos.h, m.pos.moves.length], [7, 7])
+  assert.equal(readSave(JSON.parse(JSON.stringify({ resume: m.resume() }))).resume?.boards, 1, "and still is, kept again")
+  const now = new Match({ mode: "game", who: "nodkin", twist: "wide", seed: 3, side: 0, moves: [4] })
+  assert.equal(now.pos.h, 5)
+  assert.equal(readSave(JSON.parse(JSON.stringify({ resume: now.resume() }))).resume?.boards, 2)
 })

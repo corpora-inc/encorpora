@@ -2,11 +2,12 @@
 // Measures the animals: each plays the one below it, and three simulated
 // children (src/core/players.ts), half the games from each side.
 //
-//     node tools/ladder.ts [games a pair] [--write] [--eased | --twists | --twists=pull]
+//     node tools/ladder.ts [games a pair] [--write] [--eased | --twists | --twists=pull | --lengths]
 //
 // --write keeps the result in src/core/measured.json, which the tests read.
 // --twists measures the children in each twist, against all but the owl, and
 // keeps the rest.
+// --lengths only prints how many fruit a middling child's games take.
 // --eased measures only the children who have lost several in a row, and keeps
 // the rest as it was.
 
@@ -21,7 +22,7 @@ import { rulesFor, TWISTS, type TwistId } from "../src/core/twists.ts"
 const path = fileURLToPath(new URL("../src/core/measured.json", import.meta.url))
 const twistArg = process.argv.find((a) => a.startsWith("--twists"))
 const onlyTwists = twistArg !== undefined
-const onlyEased = onlyTwists ||  process.argv.includes("--eased")
+const onlyEased = onlyTwists || process.argv.includes("--lengths") ||  process.argv.includes("--eased")
 const games = Number(process.argv[2] ?? 100)
 
 type Tally = { win: number; loss: number; shared: number }
@@ -68,7 +69,7 @@ for (const id of onlyEased ? [] : (["careless", "middle", "careful"] as ChildId[
 
 // And after losing to it so many times in a row.
 const eased: Record<string, Record<string, number[]>> = {}
-for (const losses of onlyTwists ? [] : [4, 8]) {
+for (const losses of onlyTwists || process.argv.includes("--lengths") ? [] : [4, 8]) {
   eased[losses] = {}
   for (const id of ["careless", "middle", "careful"] as ChildId[]) {
     const n = Math.min(games, 80)
@@ -76,6 +77,22 @@ for (const losses of onlyTwists ? [] : [4, 8]) {
     ;(eased[losses] as Record<string, number[]>)[id] = list
     console.log(`  a ${id} child after ${losses} losses: ${list.join(" ")}`)
   }
+}
+
+if (process.argv.includes("--lengths")) {
+  for (const { id: twist } of TWISTS) {
+    const row = [1, 2, 3, 4, 5].map((i) => {
+      const long = Array.from({ length: games }, (_, g) => {
+        const p = new Position(rulesFor(twist, g + 300))
+        const sides = [CHILDREN.middle, ANIMALS[i] as Animal] as const
+        playOut(p, sides[g % 2] as Animal, sides[1 - (g % 2)] as Animal, g + 300)
+        return p.moves.length
+      }).sort((a, b) => a - b)
+      return `${long[Math.floor(games / 2)]} (${long.at(-1)})`
+    })
+    console.log(`  ${twist.padEnd(8)} ${row.join(" | ")}`)
+  }
+  process.exit(0)
 }
 
 // Each twist is a game of its own.

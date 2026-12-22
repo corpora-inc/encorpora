@@ -64,6 +64,8 @@ export type News = {
   readonly gold: readonly number[]
   /** This animal beaten in this twist for the first time. */
   readonly ribbon: TwistId | null
+  /** And with no help for the first time. */
+  readonly goldRibbon: TwistId | null
   readonly looks: readonly Item[]
   readonly met: AnimalId | null
   readonly twist: TwistId | null
@@ -224,7 +226,7 @@ export class Seam {
   }
 
   /** Do something to the save and say what it opened. */
-  private news(change: () => { blossoms?: number; jars?: number[]; gold?: number[]; ribbon?: TwistId | null; best?: boolean; lantern?: boolean }): News {
+  private news(change: () => { blossoms?: number; jars?: number[]; gold?: number[]; ribbon?: TwistId | null; goldRibbon?: TwistId | null; best?: boolean; lantern?: boolean }): News {
     const { save } = this
     const owned = this.owned()
     const looks = haveKeys(save, owned)
@@ -237,6 +239,7 @@ export class Seam {
       jars: did.jars ?? [],
       gold: did.gold ?? [],
       ribbon: did.ribbon ?? null,
+      goldRibbon: did.goldRibbon ?? null,
       looks: ITEMS.filter((i) => !looks.has(itemKey(i)) && has(save, i, owned)),
       met: now > wasBeaten ? (ANIMALS.find((a) => (save.animals[a.id].b & WON) === 0)?.id ?? null) : null,
       twist: TWISTS.find((t) => !twists.has(t.id) && twistOpen(save, t.id))?.id ?? null,
@@ -261,6 +264,7 @@ export class Seam {
       save.resume = null
       let fresh = 0
       let ribbon: TwistId | null = null
+      let goldRibbon: TwistId | null = null
       const gold: number[] = []
       if (facts.won) {
         tally.w += 1
@@ -275,6 +279,10 @@ export class Seam {
         const bit = 1 << ANIMALS.findIndex((a) => a.id === facts.who)
         if (facts.twist !== "classic" && (save.twists[facts.twist] & bit) === 0) ribbon = facts.twist
         save.twists[facts.twist] |= bit
+        if (facts.twist !== "classic" && !facts.helped) {
+          if ((save.alone[facts.twist] & bit) === 0) goldRibbon = facts.twist
+          save.alone[facts.twist] |= bit
+        }
       } else if (facts.shared) {
         tally.s += 1
         tally.r = 0
@@ -300,7 +308,7 @@ export class Seam {
           }
         } else save.run.lost = true
       }
-      return { blossoms: fresh, jars, gold, ribbon, best }
+      return { blossoms: fresh, jars, gold, ribbon, goldRibbon, best }
     })
     const result = facts.won ? "won" : facts.shared ? "shared" : "lost"
     if (!this.arcade.over) this.arcade.report("game", { who: facts.who, twist: facts.twist, result, moves: Math.min(200, facts.total) })

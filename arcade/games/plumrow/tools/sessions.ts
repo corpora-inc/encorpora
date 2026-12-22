@@ -11,7 +11,7 @@ import measured from "../src/core/measured.json" with { type: "json" }
 import { CHILDREN, type ChildId, playOut } from "../src/core/players.ts"
 import { Rng } from "../src/core/rng.ts"
 import { rulesFor, TWISTS, type TwistId } from "../src/core/twists.ts"
-import { blossoms, dayBefore, emptySave, goldLids, jarsFilled, nextAnimal, nextPuzzle, puzzlesSolved, readSave, ribbons, runOpen, takeUp, twistOpen, WON, WON_ALONE, WON_SECOND } from "../src/save.ts"
+import { blossoms, dayBefore, emptySave, goldLids, goldRibbons, jarsFilled, nextAnimal, nextPuzzle, puzzlesSolved, readSave, ribbons, runOpen, takeUp, twistOpen, WON, WON_ALONE, WON_SECOND } from "../src/save.ts"
 import { ITEMS } from "../src/wardrobe.ts"
 import { type News, Seam } from "../src/game/seam.ts"
 
@@ -50,7 +50,7 @@ function wins(twist: TwistId, count: number): Facts[] {
 }
 const POOL = Object.fromEntries(TWISTS.map((t) => [t.id, wins(t.id, 40)])) as Record<TwistId, Facts[]>
 
-export type Stage = { looks: number; jars: number; blossoms: number; puzzles: number; run: number; ribbons: number; lids: number; beaten: number }
+export type Stage = { looks: number; jars: number; blossoms: number; puzzles: number; run: number; ribbons: number; lids: number; beaten: number; golds: number }
 
 /** Sessions of five or six things: a game or two with the next animal, a twist, puzzles, the day's, a run. */
 export function career(child: ChildId, sessions: number, seed: number): { at: Map<number, Stage>; news: number[]; named: { session: number; what: string }[] } {
@@ -90,6 +90,7 @@ export function career(child: ChildId, sessions: number, seed: number): { at: Ma
         ...n.jars.map((j) => `jar: ${JARS[j]?.name}`),
         ...n.gold.map((j) => `gold lid: ${JARS[j]?.name}`),
         ...n.looks.map((l) => `look: ${l.name}`),
+        ...(n.goldRibbon ? [`${who}'s gold ribbon: ${n.goldRibbon}`] : []),
         ...(n.ribbon ? [`${who}'s ribbon: ${n.ribbon}`] : []),
         ...(n.twist ? [`a way to play: ${n.twist}`] : []),
         ...(n.runOpened ? ["a way to play: Harvest run"] : []),
@@ -100,11 +101,11 @@ export function career(child: ChildId, sessions: number, seed: number): { at: Ma
       // One more lantern is a thing seen before.
       if (what.some((w) => !w.startsWith("lantern"))) fresh += 1
     }
-    const game = (i: number, twist: TwistId, mode: "game" | "run"): boolean => {
+    const game = (i: number, twist: TwistId, mode: "game" | "run", alone = false): boolean => {
       const animal = ANIMALS[i] as (typeof ANIMALS)[number]
       const won = rng.next() < chance(i, twist, mode)
       const like = rng.pick(POOL[twist])
-      const facts: Facts = won ? { ...like, who: animal.id, winsOver: save.animals[animal.id].w + 1 } : { ...like, who: animal.id, won: false, shared: rng.next() < 0.04 }
+      const facts: Facts = won ? { ...like, who: animal.id, winsOver: save.animals[animal.id].w + 1, helped: alone ? false : like.helped } : { ...like, who: animal.id, won: false, shared: rng.next() < 0.04 }
       count(seam.finishGame(facts, mode), i)
       return won
     }
@@ -118,8 +119,12 @@ export function career(child: ChildId, sessions: number, seed: number): { at: Ma
     if (open.length > 0) {
       // One of the animals met, in a twist, where a ribbon is still to be had if there is one.
       const pairs = open.flatMap((t) => ANIMALS.slice(0, next + 1).flatMap((_, i) => (save.twists[t.id] & (1 << i) ? [] : [[i, t.id] as const])))
-      const [i, twist] = pairs.length > 0 && rng.next() < 0.7 ? rng.pick(pairs) : [rng.int(next + 1), rng.pick(open).id]
-      game(i, twist, "game")
+      // Now and then one it has a ribbon from, with no help, for the gold one.
+      const golds = open.flatMap((t) => ANIMALS.slice(0, next + 1).flatMap((_, i) => (save.twists[t.id] & ~save.alone[t.id] & (1 << i) ? [[i, t.id] as const] : [])))
+      const roll = rng.next()
+      const forGold = golds.length > 0 && (pairs.length === 0 || roll >= 0.7)
+      const [i, twist] = forGold ? rng.pick(golds) : pairs.length > 0 ? rng.pick(pairs) : [rng.int(next + 1), rng.pick(open).id]
+      game(i, twist, "game", forGold)
     }
     const index = nextPuzzle(save)
     if (rng.next() < 0.75) count(seam.finishPuzzle(index, "win", 1), -1)
@@ -140,6 +145,7 @@ export function career(child: ChildId, sessions: number, seed: number): { at: Ma
       run: save.run.best,
       ribbons: ribbons(save),
       lids: goldLids(save),
+      golds: goldRibbons(save),
       beaten: ANIMALS.filter((a) => save.animals[a.id].b & WON).length,
     })
   }

@@ -7,7 +7,7 @@ import { ANIMALS, type Animal, type AnimalId, Thinker } from "../core/animals.ts
 import { DROP, kindOf, moveOf, other, Position, type Side } from "../core/board.ts"
 import { isRight, type Puzzle, puzzlePosition, savingKeys, stubborn, wins } from "../core/puzzles.ts"
 import { PROVEN, Search } from "../core/search.ts"
-import { rulesFor, type TwistId } from "../core/twists.ts"
+import { type Boards, rulesFor, type TwistId } from "../core/twists.ts"
 import type { Resume } from "../save.ts"
 import type { Moment } from "./words.ts"
 
@@ -22,6 +22,7 @@ export type MatchStart = {
   readonly helped?: boolean
   readonly revived?: boolean
   readonly taken?: boolean
+  readonly boards?: Boards
 }
 
 /** How long each animal seems to think, at least: seconds, and how much that varies. */
@@ -62,7 +63,7 @@ export class Match {
   constructor(start: MatchStart) {
     this.start = start
     this.animal = ANIMALS.find((a) => a.id === start.who) as Animal
-    const rules = rulesFor(start.twist, start.seed)
+    const rules = rulesFor(start.twist, start.seed, start.boards)
     this.pos = Position.replay(rules, start.moves ?? []) ?? new Position(rules)
     this.side = start.side
     this.helped = start.helped ?? false
@@ -209,8 +210,8 @@ export class Match {
 
   resume(): Resume | null {
     if (this.over || this.pos.moves.length === 0) return null
-    const { mode, who, twist, seed, ease = 0 } = this.start
-    return { mode, who, twist, seed, side: this.side, moves: [...this.pos.moves], helped: this.helped, revived: this.revived, ...(this.taken ? { taken: true } : {}), ...(ease > 0 ? { ease } : {}) }
+    const { mode, who, twist, seed, ease = 0, boards = 2 } = this.start
+    return { mode, who, twist, seed, side: this.side, moves: [...this.pos.moves], helped: this.helped, revived: this.revived, ...(this.taken ? { taken: true } : {}), ...(ease > 0 ? { ease } : {}), ...(twist === "wide" || twist === "mix" ? { boards } : {}) }
   }
 
   /** What there is to remark on, after a move by `mover`. */

@@ -154,7 +154,9 @@ export function place(w: number, h: number, inset: Insets, cols: number, rows: n
   // At home the animals lean over the top, as upright; in play the trellis has the height.
   const over = home ? 2.45 : 1.02
   const share = home ? 0.52 : 0.62
-  const cell = Math.min((H - pullH) / (rows + over + f0 * 1.4), (W * share) / (cols + f0 * 2.6), 122)
+  // In play the animal's side keeps room to speak in.
+  const speech = home ? W : W - 2 * (113 + pad * 0.5)
+  const cell = Math.min((H - pullH) / (rows + over + f0 * 1.4), Math.min(W * share, speech) / (cols + f0 * 2.6), 122)
   const bw = cell * cols
   const bh = cell * rows
   const f = cell * f0
