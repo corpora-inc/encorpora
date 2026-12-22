@@ -25,7 +25,7 @@ export function layout({ w, h, inset }: Room, owls: number, cards: number): Layo
   const W = w - inset.left - inset.right - 12
   const H = h - inset.top - inset.bottom - 8
   const wide = W > H * 1.12
-  const bar: Box = { x, y, w: wide ? Math.min(250, W * 0.33) : W, h: 50 }
+  const bar: Box = { x, y, w: wide ? Math.min(330, Math.max(226, W * 0.3)) : W, h: 50 }
   // A wide frame has the owls beside the bar; a tall one under it.
   const top = wide ? y : y + bar.h + 4
   const free = y + H - top
@@ -34,7 +34,7 @@ export function layout({ w, h, inset }: Room, owls: number, cards: number): Layo
   const handRoom: Box = { x: x + Math.max(0, (W - 980) / 2), y: top + owlH + midH + 4, w: Math.min(W, 980), h: free - owlH - midH - 4 }
 
   const owlX = wide ? x + bar.w : x
-  const owlW = wide ? W - bar.w * (owls === 3 && W < 700 ? 1 : 2) : W
+  const owlW = wide ? W - bar.w * (W < 900 ? 1 : 2) : W
   const each = Math.min(owlW / owls, 300)
   // Room over the head for tufts and hats.
   const r = Math.min(owlH * 0.36, each * 0.3)

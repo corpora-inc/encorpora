@@ -453,3 +453,19 @@ body {
 .look:active {
   transform: translateY(3px);
 }
+/* A phone on its side: the name and five discs fit beside two buttons. */
+.wide.short .hud-title {
+  font-size: 15px;
+}
+.short .hud-left {
+  gap: 2px;
+}
+.short .power {
+  width: 21px;
+  height: 21px;
+  padding: 0;
+  justify-content: center;
+}
+.short .power b {
+  display: none;
+}
