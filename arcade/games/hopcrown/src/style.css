@@ -1568,3 +1568,74 @@ button:disabled {
   opacity: 1;
   transform: translate(-50%, -50%);
 }
+
+/* A picture beside a word: why a game ended, what a pond asks. */
+.picture {
+  border-radius: 14px;
+  background: rgba(60, 160, 170, 0.35);
+}
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.toast:has(.picture) {
+  padding: 7px 20px 7px 8px;
+  border-radius: 24px;
+  white-space: normal;
+  width: max-content;
+  max-width: min(86vw, 340px);
+  text-align: left;
+  line-height: 1.15;
+}
+.why {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  max-width: 300px;
+  font-weight: 800;
+  font-size: 17px;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+.why > span {
+  flex: 1;
+}
+/* The rival has said it in its bubble already: again on the card only where there is room. */
+.card-line.said {
+  display: none;
+}
+@media (min-height: 760px) {
+  .card-line.said {
+    display: block;
+  }
+}
+@media (max-height: 640px) {
+  .why .picture {
+    --s: 46px;
+  }
+  .why {
+    font-size: 15px;
+  }
+  .card {
+    gap: 7px;
+  }
+}
+
+/* Nine ponds: two rows on a phone held upright, one where there is room. */
+.rivals .tabs {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+}
+.rivals .tab {
+  height: 44px;
+}
+@media (min-width: 600px) {
+  .rivals .tabs {
+    grid-template-columns: repeat(9, 1fr);
+  }
+  .rivals .tab {
+    height: 48px;
+  }
+}

@@ -6,7 +6,7 @@ import { BOTS, type BotId } from "./core/bots.ts"
 import { FEATS, type FeatId } from "./core/feats.ts"
 import { KINDS } from "./core/kinds.ts"
 import { Rng } from "./core/rng.ts"
-import { bendAt } from "./core/upstream.ts"
+import { bendAt, campOf } from "./core/upstream.ts"
 import { movesFor } from "./core/rules.ts"
 import { ALL_FLOWERS, emptySave, flowers, kindOpen, recordDaily, type SaveData, today } from "./save.ts"
 import { GIFT_ORDER, haveKeys, ITEMS, itemKey, openRivals, progress, SKUS } from "./wardrobe.ts"
@@ -47,6 +47,11 @@ test("every bend of the river can be played, and it gets harder", () => {
   }
   assert.equal(bendAt(3, 1).bot.id, "dabble")
   assert.equal(bendAt(3, 30).bot.id, "moonfin")
+  // A lost bend is free to try again from a camp no more than three bends back, with the same rival.
+  for (let n = 1; n <= 40; n++) {
+    assert.ok(campOf(n) <= n && n - campOf(n) <= 3, `${n}: ${campOf(n)}`)
+    assert.equal(bendAt(1, campOf(n)).bot, bendAt(1, n).bot)
+  }
 })
 
 /**

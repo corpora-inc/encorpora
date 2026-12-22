@@ -12,8 +12,11 @@ export type Resume =
   | { mode: "match"; kind: KindId; bot: BotId; game: MatchData }
   | { mode: "up"; seed: number; bend: number; revived: boolean; game: MatchData }
 
+/** The save's shape. 2 added `since`; one written as 1 reads with it at nothing. */
+export const SAVE_VERSION = 2
+
 export type SaveData = {
-  v: 1
+  v: typeof SAVE_VERSION
   /** Flowers by "pond:rival": bit 1 a win, bit 2 with frogs to spare, bit 4 with no hint or take-back. */
   fl: Record<string, number>
   wins: number
@@ -29,6 +32,8 @@ export type SaveData = {
   own: string[]
   gifts: string[]
   buds: number
+  /** Games since the last lotus bud, in thirds: a puzzle is one, a game is three. */
+  since: number
   seen: number
   frogs: string
   ponds: string
@@ -72,7 +77,7 @@ export function unpark(save: SaveData, key: string): void {
 export const leftAt = (save: SaveData, key: string): Resume | null => [save.resume, ...save.parked].find((r) => r !== null && resumeKey(r) === key && !untouched(r)) ?? null
 
 export const emptySave = (): SaveData => ({
-  v: 1,
+  v: SAVE_VERSION,
   fl: {},
   wins: 0,
   games: 0,
@@ -84,6 +89,7 @@ export const emptySave = (): SaveData => ({
   own: [],
   gifts: [],
   buds: 0,
+  since: 0,
   seen: 0,
   frogs: "leaf",
   ponds: "morning",
@@ -157,6 +163,7 @@ export function readSave(data: unknown): SaveData {
   save.own = strs(d["own"])
   save.gifts = strs(d["gifts"])
   save.buds = int(d["buds"])
+  save.since = int(d["since"], 99)
   save.seen = int(d["seen"], 2 ** 30)
   save.frogs = str(d["frogs"], save.frogs)
   save.ponds = str(d["ponds"], save.ponds)
@@ -190,6 +197,7 @@ export function mergeSaves(mine: SaveData, theirs: SaveData): SaveData {
   out.own = union(mine.own, theirs.own)
   out.gifts = union(mine.gifts, theirs.gifts)
   out.buds = Math.max(mine.buds, theirs.buds)
+  out.since = Math.max(mine.since, theirs.since)
   out.seen = mine.seen | theirs.seen
   out.last = mine.last ?? theirs.last
   out.resume = mine.resume ?? theirs.resume
@@ -215,7 +223,10 @@ export const flowersOf = (save: SaveData, kind: KindId, bot: BotId): number => s
 export const flowers = (save: SaveData): number => Object.values(save.fl).reduce((n, bits) => n + bitCount(bits), 0)
 export const ALL_FLOWERS = KINDS.length * BOTS.length * 3
 export const beaten = (save: SaveData, bot: BotId): boolean => KINDS.some((k) => (flowersOf(save, k.id, bot) & 1) !== 0)
-export const kindOpen = (save: SaveData, kind: KindId): boolean => save.wins >= (KINDS.find((k) => k.id === kind)?.opens ?? 0)
+export const kindOpen = (save: SaveData, kind: KindId): boolean => {
+  const k = KINDS.find((x) => x.id === kind)
+  return k !== undefined && (save.wins >= k.opens || save.games >= k.or)
+}
 
 /** A local calendar day, as the daily puzzle's key. */
 export function today(now = new Date()): string {

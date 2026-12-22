@@ -252,16 +252,19 @@ test("flowers: a win, frogs to spare, and no help", () => {
   assert.equal(flowersFor(thin, little), 5)
 })
 
-test("a loss ends its round with nothing, and from the second in a row the rival eases; a win ends that", async () => {
+test("a loss ends its round with nothing, and from the second in a row the rival eases; a win takes one step of it back", async () => {
   const { seam, of } = await ready()
   const eases: number[] = []
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < 9; i++) {
     playOne(seam, -1)
     eases.push(seam.easeOf(dabble))
   }
-  assert.deepEqual(eases, [0, 1, 2, 3, 3, 3])
+  assert.deepEqual(eases, [0, 1, 2, 3, 4, 5, 6, 6, 6])
   playOne(seam, 1)
+  assert.equal(seam.easeOf(dabble), 5)
+  for (let i = 0; i < 6; i++) playOne(seam, 1)
   assert.equal(seam.easeOf(dabble), 0)
+  assert.deepEqual(seam.save.ease, {})
   assert.equal(of("round.end")[0]?.input, 0)
 })
 
@@ -326,6 +329,21 @@ test(`a lotus bud is offered after every ${BUD_EVERY} games, won or lost, and pu
     seam.finishPuzzle({ book: i }, 0)
   }
   assert.equal(seam.offerBud(), "chest")
+})
+
+test("the count toward a bud is kept: one game a visit reaches it on the third", async () => {
+  let data: Json | null = null
+  const offers: (string | null)[] = []
+  for (let visit = 0; visit < 4; visit++) {
+    const fake = fakeArcade()
+    if (data !== null) fake.answers.load.push({ ok: true, save: { data, revision: visit } })
+    const seam = new Seam(fake.arcade, { wait: () => Promise.resolve() })
+    await seam.load()
+    offers.push(playOne(seam).offer)
+    await seam.settled()
+    data = lastStored(fake.of) as unknown as Json
+  }
+  assert.deepEqual(offers, [null, null, "chest", null])
 })
 
 test("no offer with problems off, in grace, or after time is up", async () => {

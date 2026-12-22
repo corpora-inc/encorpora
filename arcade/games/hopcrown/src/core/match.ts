@@ -28,6 +28,8 @@ export type MatchData = { b?: string; f: Side; m: number[][]; h: number; t: numb
 export const QUIET_DRAW = 80
 /** From here both may shake hands on a draw. */
 export const QUIET_HANDS = 20
+/** From here the draw to come is said. */
+export const QUIET_SAID = 56
 
 export class Match {
   readonly rules: Rules
@@ -109,9 +111,14 @@ export class Match {
       this.over = { winner, why: countOf(this.board, this.turn) === 0 ? "cleared" : "stuck" }
       return
     }
-    const now = this.keys[this.keys.length - 1]
-    if (this.keys.filter((k) => k === now).length >= 3) this.over = { winner: 0, why: "repeat" }
+    if (this.seenBefore >= 3) this.over = { winner: 0, why: "repeat" }
     else if (this.quiet >= QUIET_DRAW) this.over = { winner: 0, why: "quiet" }
+  }
+
+  /** How many times this very position has been on the pond, now included: at the third it is a draw. */
+  get seenBefore(): number {
+    const now = this.keys[this.keys.length - 1]
+    return this.keys.filter((k) => k === now).length
   }
 
   /** Whether the two may call it even: a while with nothing gained. */

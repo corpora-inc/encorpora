@@ -44,8 +44,11 @@ export type BoardEvents = {
   /** The child has chosen a whole move. */
   readonly onMove: (m: Move) => void
   /** A hop has landed: the n-th frog hopped this turn, of so many. */
-  readonly onHop: (side: Side, n: number, of: number) => void
-  readonly onCrown: (side: Side) => void
+  readonly onHop: (side: Side, n: number, of: number, pad: number) => void
+  /** A frog has crossed: where, and by a hop over how many. */
+  readonly onCrown: (side: Side, pad: number, by: number) => void
+  /** The frog waits at a fork. */
+  readonly onFork?: () => void
   /** The child touched something that was not a move. */
   readonly onTouch: (what: "frog" | "blocked" | "rival" | "water" | "pick") => void
 }
@@ -589,7 +592,10 @@ export class BoardView {
     // A fork: hop to it, and wait to be told which way.
     this.push(f, ways[0] as Move, 1, false, done, this.path.length)
     this.targets = []
-    this.after.push(() => this.aim())
+    this.after.push(() => {
+      this.aim()
+      this.events.onFork?.()
+    })
   }
   /** How many hops of the move being told have already been seen. */
   doneHops = 0
@@ -716,7 +722,7 @@ export class BoardView {
       this.fx.ring(c.x, c.y, this.layout.cell * 0.85, fade(this.theme.shine, 0.8))
       this.fx.splash(c.x, c.y + this.layout.cell * 0.3, this.layout.cell, 5, fade(this.theme.shine, 0.8))
     }
-    if (h.over >= 0) this.events.onHop(h.side, h.n, h.of)
+    if (h.over >= 0) this.events.onHop(h.side, h.n, h.of, h.to)
     if (h.crown) {
       f.king = true
       f.crownAt = this.t
@@ -724,7 +730,7 @@ export class BoardView {
       const c = this.where(h.to)
       this.fx.burst("star", c.x, c.y - this.layout.cell * 0.4, this.layout.cell, h.side === 1 ? 22 : 9, ["#fff2a8", "#ffd34d", "#ffffff"])
       this.sound.crown(h.side)
-      this.events.onCrown(h.side)
+      this.events.onCrown(h.side, h.to, h.of)
     }
   }
 

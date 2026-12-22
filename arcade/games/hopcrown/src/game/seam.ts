@@ -17,7 +17,7 @@
 
 import type { Arcade, Json, ProblemOutcome } from "../../../../kit/src/index.ts"
 import type { Bot } from "../core/bots.ts"
-import { botRank } from "../core/bots.ts"
+import { botRank, EASE_MOST } from "../core/bots.ts"
 import { type FeatId, featsOfMatch, featsOfSave } from "../core/feats.ts"
 import type { Kind } from "../core/kinds.ts"
 import type { Match } from "../core/match.ts"
@@ -26,7 +26,7 @@ import { findItem, freeItem, has, haveKeys, type Item, ITEMS, itemKey, nextGift,
 
 export type Offer = "chest" | "revive"
 
-/** Games (or as many puzzles as `PUZZLES_A_GAME` each) between lotus buds. */
+/** Games (or as many puzzles as `PUZZLES_A_GAME` each) between lotus buds, over as many visits as they take. */
 export const BUD_EVERY = 3
 export const PUZZLES_A_GAME = 3
 
@@ -80,7 +80,6 @@ export class Seam {
   private draining: Promise<void> | null = null
   private readonly unkept = new Set<string>()
   private roundOpen = false
-  private sinceBud = 0
   private asking = false
   private buying = false
   /** The bud on the card, not yet opened. */
@@ -244,8 +243,11 @@ export class Seam {
       if (won) {
         this.save.wins += 1
         if (bits & 4) this.save.clean += 1
-        delete this.save.ease[bot.id]
-      } else if (match.over?.winner === -1) this.save.ease[bot.id] = Math.min(9, (this.save.ease[bot.id] ?? 0) + 1)
+        // One step back, not all the way: a first win against someone hard is not the last for a week.
+        const eased = Math.min(EASE_MOST, (this.save.ease[bot.id] ?? 0) - 1)
+        if (eased > 0) this.save.ease[bot.id] = eased
+        else delete this.save.ease[bot.id]
+      } else if (match.over?.winner === -1) this.save.ease[bot.id] = Math.min(EASE_MOST + 1, (this.save.ease[bot.id] ?? 0) + 1)
       return { bits, newBits, feats: featsOfMatch(match, kind.id, bot) }
     })
     this.visit.games += 1
@@ -253,7 +255,7 @@ export class Seam {
     this.visit.flowers += count(out.newBits)
     if (!this.arcade.over) this.arcade.report("game", { pond: kind.id, rival: botRank(bot.id) + 1, result: won ? "won" : match.over?.winner === 0 ? "drawn" : "lost", moves: Math.min(999, match.log.length) })
     this.endRound(count(bits))
-    this.sinceBud += 1
+    this.count(PUZZLES_A_GAME)
     return out
   }
 
@@ -271,7 +273,7 @@ export class Seam {
     if (match.over?.winner === 1) this.visit.wins += 1
     if (passed) this.visit.bends = Math.max(this.visit.bends, n)
     this.endRound(passed ? n : n - 1)
-    this.sinceBud += 1
+    this.count(PUZZLES_A_GAME)
     return out
   }
 
@@ -285,7 +287,7 @@ export class Seam {
 
   /** How much a rival eases after wins of its own: from the second in a row. */
   easeOf(bot: Bot): number {
-    return Math.min(3, Math.max(0, (this.save.ease[bot.id] ?? 0) - 1))
+    return Math.min(EASE_MOST, Math.max(0, (this.save.ease[bot.id] ?? 0) - 1))
   }
 
   /** A puzzle solved: one of the book, or the day's. */
@@ -299,7 +301,7 @@ export class Seam {
     this.visit.puzzles += 1
     if (!this.arcade.over) this.arcade.report("puzzle", { place: "book" in which ? which.book + 1 : 0, misses: Math.min(99, misses) })
     this.endRound(1)
-    this.sinceBud += 1 / PUZZLES_A_GAME
+    this.count(1)
     return out
   }
 
@@ -309,15 +311,26 @@ export class Seam {
 
   // ─── Offers ────────────────────────────────────────────────────────────────
 
+  get isAsking(): boolean {
+    return this.asking
+  }
+
   get canAsk(): boolean {
     return this.arcade.problems.available && !this.arcade.over && !this.arcade.clock.grace && !this.asking
+  }
+
+  /** Toward the next lotus bud: kept, so a child who plays one game a visit meets it too. */
+  private count(thirds: number): void {
+    this.save.since = Math.min(99, this.save.since + thirds)
+    void this.store()
   }
 
   /** On a card: a lotus bud every few games, while there is something left to give. */
   offerBud(): Offer | null {
     this.pending = null
-    if (!this.canAsk || this.sinceBud < BUD_EVERY - 0.01 || !nextGift(this.save, this.owned())) return null
-    this.sinceBud = 0
+    if (!this.canAsk || this.save.since < BUD_EVERY * PUZZLES_A_GAME || !nextGift(this.save, this.owned())) return null
+    this.save.since = 0
+    void this.store()
     this.pending = "chest"
     return "chest"
   }

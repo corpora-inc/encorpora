@@ -3,7 +3,7 @@ import { test } from "node:test"
 
 import { BOTS, type BotId } from "./core/bots.ts"
 import type { MatchData } from "./core/match.ts"
-import { dayBefore, emptySave, flowers, leftAt, mergeSaves, PARKED, park, readSave, recordDaily, type Resume, resumeKey, unpark } from "./save.ts"
+import { dayBefore, emptySave, flowers, leftAt, mergeSaves, PARKED, park, readSave, recordDaily, type Resume, resumeKey, SAVE_VERSION, unpark } from "./save.ts"
 
 test("anything unreadable is dropped, never thrown on", () => {
   for (const bad of [null, 1, "x", [], { fl: 3, puz: "a", daily: [], up: null, resume: { mode: "match", kind: "nope", game: {} } }]) assert.deepEqual(readSave(bad), emptySave())
@@ -96,4 +96,15 @@ test("two devices keep both their unfinished games", () => {
   park(b, river(3))
   const m = mergeSaves(a, b)
   assert.deepEqual([m.resume, ...m.parked].map((r) => r && resumeKey(r)), ["classic:dabble", "up", "classic:dozer"])
+})
+
+test("a save written by the first version still loads, whole", () => {
+  const old = JSON.parse('{"v":1,"fl":{"little:dabble":7,"classic:dozer":3},"wins":12,"games":20,"clean":5,"puz":[0,1,2],"daily":{"date":"2026-12-19","streak":2,"days":4},"up":{"best":4,"runs":3},"feats":["double","crown"],"own":["frog-sky"],"gifts":["crowns:daisy"],"buds":1,"seen":1,"frogs":"sky","ponds":"morning","crowns":"daisy","must":true,"look":true,"last":{"kind":"classic","bot":"dozer"},"ease":{"zizz":9},"resume":{"mode":"match","kind":"classic","bot":"dozer","game":{"f":1,"m":[[21,17]],"h":0,"t":0}},"parked":[]}')
+  const s = readSave(old)
+  assert.equal(s.v, SAVE_VERSION)
+  assert.equal(s.since, 0)
+  const { v: _v, since: _since, ...rest } = s
+  const { v: _w, ...was } = old
+  assert.deepEqual(rest, was, "nothing of it is lost")
+  assert.deepEqual(readSave(JSON.parse(JSON.stringify(s))), s)
 })
