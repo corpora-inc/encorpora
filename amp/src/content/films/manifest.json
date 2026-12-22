@@ -18529,6 +18529,27 @@
     ],
     "skill": "financial-literacy-middle"
   },
+  "pcx-circle": {
+    "id": "pcx-circle--micro",
+    "version": "51669b68154400ed1fe3973d890984157d7a20191a49409309af51f78b010f0e",
+    "title": "One circle, two heights",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/pcx-circle--micro/51669b68154400ed1fe3973d890984157d7a20191a49409309af51f78b010f0e/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/pcx-circle--micro/51669b68154400ed1fe3973d890984157d7a20191a49409309af51f78b010f0e/audio.m4a",
+    "duration": 180.88,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/pcx-circle--micro/51669b68154400ed1fe3973d890984157d7a20191a49409309af51f78b010f0e/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/pcx-circle--micro/51669b68154400ed1fe3973d890984157d7a20191a49409309af51f78b010f0e/audio.m4a",
+        "version": "51669b68154400ed1fe3973d890984157d7a20191a49409309af51f78b010f0e",
+        "duration": 180.88
+      }
+    ]
+  },
   "pcx-identity": {
     "id": "trig-identity-value--st",
     "version": "931a57edc467544c876afb5ecad48268eba6a8933add0f30e681d717c42b60d3",
@@ -18551,6 +18572,48 @@
     ],
     "skill": "trigonometric-identities"
   },
+  "pcx-log-fit": {
+    "id": "pcx-log-fit--micro",
+    "version": "22eba1d2bc342596d8fdb2db7d33fa27400f11c849e4092f72a70204b3213d01",
+    "title": "Every doubling adds the same",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/pcx-log-fit--micro/22eba1d2bc342596d8fdb2db7d33fa27400f11c849e4092f72a70204b3213d01/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/pcx-log-fit--micro/22eba1d2bc342596d8fdb2db7d33fa27400f11c849e4092f72a70204b3213d01/audio.m4a",
+    "duration": 190.06,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/pcx-log-fit--micro/22eba1d2bc342596d8fdb2db7d33fa27400f11c849e4092f72a70204b3213d01/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/pcx-log-fit--micro/22eba1d2bc342596d8fdb2db7d33fa27400f11c849e4092f72a70204b3213d01/audio.m4a",
+        "version": "22eba1d2bc342596d8fdb2db7d33fa27400f11c849e4092f72a70204b3213d01",
+        "duration": 190.06
+      }
+    ]
+  },
+  "pcx-model-window": {
+    "id": "pcx-model-window--micro",
+    "version": "57b959a511e2031d8d702d552972a9052e7c485aba43ae25c3e9423896f76f47",
+    "title": "When does the tank run out of room?",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/pcx-model-window--micro/57b959a511e2031d8d702d552972a9052e7c485aba43ae25c3e9423896f76f47/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/pcx-model-window--micro/57b959a511e2031d8d702d552972a9052e7c485aba43ae25c3e9423896f76f47/audio.m4a",
+    "duration": 166.86,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/pcx-model-window--micro/57b959a511e2031d8d702d552972a9052e7c485aba43ae25c3e9423896f76f47/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/pcx-model-window--micro/57b959a511e2031d8d702d552972a9052e7c485aba43ae25c3e9423896f76f47/audio.m4a",
+        "version": "57b959a511e2031d8d702d552972a9052e7c485aba43ae25c3e9423896f76f47",
+        "duration": 166.86
+      }
+    ]
+  },
   "pcx-polynomial-signs": {
     "id": "zero-multiplicity--sz",
     "version": "b8ce9c96dd099b1d897d91b26eaa91b8281711441885d4b90e2830d9885bff7c",
@@ -18572,6 +18635,27 @@
       }
     ],
     "skill": "polynomial-zeros"
+  },
+  "pcx-rate-table": {
+    "id": "pcx-rate-table--micro",
+    "version": "29e2f3e2f8853d6185e731fce8d20097ff6324735a26751f85187fb495e4ee46",
+    "title": "Predict the next output",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/pcx-rate-table--micro/29e2f3e2f8853d6185e731fce8d20097ff6324735a26751f85187fb495e4ee46/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/pcx-rate-table--micro/29e2f3e2f8853d6185e731fce8d20097ff6324735a26751f85187fb495e4ee46/audio.m4a",
+    "duration": 209.71,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/pcx-rate-table--micro/29e2f3e2f8853d6185e731fce8d20097ff6324735a26751f85187fb495e4ee46/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/pcx-rate-table--micro/29e2f3e2f8853d6185e731fce8d20097ff6324735a26751f85187fb495e4ee46/audio.m4a",
+        "version": "29e2f3e2f8853d6185e731fce8d20097ff6324735a26751f85187fb495e4ee46",
+        "duration": 209.71
+      }
+    ]
   },
   "percent-amounts-blanks": {
     "id": "percent-amounts-blanks",
@@ -28058,6 +28142,27 @@
       }
     ],
     "skill": "compare-three-digit"
+  },
+  "tide-cosine-equation": {
+    "id": "tide-cosine-equation--micro",
+    "version": "07d59acccacbfa3c240017056c55e0abb73c4165a792895029f496d886410a25",
+    "title": "Write the equation of a wave",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/tide-cosine-equation--micro/07d59acccacbfa3c240017056c55e0abb73c4165a792895029f496d886410a25/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/tide-cosine-equation--micro/07d59acccacbfa3c240017056c55e0abb73c4165a792895029f496d886410a25/audio.m4a",
+    "duration": 202.43002267573695,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v6",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/tide-cosine-equation--micro/07d59acccacbfa3c240017056c55e0abb73c4165a792895029f496d886410a25/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/tide-cosine-equation--micro/07d59acccacbfa3c240017056c55e0abb73c4165a792895029f496d886410a25/audio.m4a",
+        "version": "07d59acccacbfa3c240017056c55e0abb73c4165a792895029f496d886410a25",
+        "duration": 202.43002267573695
+      }
+    ]
   },
   "tile-then-multiply": {
     "id": "rectangle-area",
