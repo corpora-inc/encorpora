@@ -214,14 +214,14 @@ out; after that who wins is drawn at the rate that child had been winning.
 
 | Session | Things met or won so far | New since the row above |
 |---|---|---|
-| 1 | 24 | way first, arena green, rival gobbo, perk sticky, perk zoomies, item topper:candle, trophy first-win, way scramble, rival fizz, perk bigbonk, item coat:mint, trophy tall, trophy sky-high, arena bloom and 10 more |
-| 5 | 58 | arena pond, rival clank, item coat:sky, item topper:star, way daily, rival snoot, rival pip, twist slick, perk quick, item tray:shell, trophy pip, way boss, rival zigzag, rival wob and 20 more |
-| 10 | 81 | happening squeeze, trick clank, item topper:crown, trophy stars, Big Wob cross, trick zigzag, trophy every-arena, twist breezy, twist giant, item coat:gold, trick gloop, trophy book-full, trophy comeback, trick snoot and 9 more |
-| 20 | 104 | duel bonko, twist moon, duel clank, way cup, duel zigzag, item coat:jam, friend zigzag, friend bonko, item tray:drum, friend clank, duel gloop, head start, two twists, twist quick and 9 more |
-| 50 | 124 | gold shower, twist gold, twist steady, duel wob, twist tiny, golden gobbo, golden fizz, pennant 2, trophy friends, friend wob, golden bonko, golden clank, item tray:moon, trophy cup and 6 more |
-| 100 | 128 | pennant 6, pennant 7, pennant 8, pennant 9 |
+| 1 | 22 | way first, arena green, rival gobbo, perk sticky, perk zoomies, item topper:candle, trophy first-win, way scramble, rival fizz, perk bigbonk, item coat:mint, trophy tall, trophy sky-high, arena bloom and 8 more |
+| 5 | 62 | arena pond, rival clank, item topper:star, way daily, rival snoot, rival pip, twist slick, item coat:sky, item coat:night, item tray:shell, trophy hat-trick, trophy pip, way boss, rival zigzag and 26 more |
+| 10 | 79 | happening squeeze, trick clank, Big Wob cross, item coat:gold, trick zigzag, twist breezy, twist giant, trick gloop, trick snoot, way duel, duel gobbo, item topper:sprout, trophy friend, friend gobbo and 3 more |
+| 20 | 101 | duel bonko, twist moon, two twists, duel clank, friend fizz, way cup, duel zigzag, item coat:jam, friend zigzag, duel gloop, friend clank, head start, item tray:drum, friend bonko and 8 more |
+| 50 | 124 | gold shower, twist gold, duel wob, item topper:flag, trophy last-in, pennant 1, twist tiny, golden gobbo, twist steady, pennant 2, golden fizz, trophy friends, friend wob, golden bonko and 9 more |
+| 100 | 129 | pennant 6, pennant 7, pennant 8, pennant 9, pennant 10 |
 
-The longest wait for something new: 12 sessions, after session 75.
+The longest wait for something new: 18 sessions, after session 82.
 
 ### Who wins
 
@@ -230,9 +230,9 @@ a hundred rounds (`node tools/players.ts 100 4`), against one to seven rivals:
 
 | Child | 1 | 2-4 | 5-10 | 11-20 | 21-30 | 31-50 | 51-100 |
 |---|---|---|---|---|---|---|---|
-| Clumsy | 100% | 67% | 29% | 35% | 35% | 29% | 31% |
-| Middle | 100% | 75% | 46% | 35% | 30% | 33% | 38% |
-| Skilled | 100% | 75% | 58% | 30% | 43% | 31% | 39% |
+| Clumsy | 100% | 67% | 38% | 43% | 38% | 34% | 35% |
+| Middle | 100% | 58% | 54% | 58% | 38% | 41% | 46% |
+| Skilled | 100% | 92% | 58% | 40% | 45% | 45% | 44% |
 
 `src/tour.test.ts` holds the hundred-round rate between 18% and 70%, and at
 least one friend made.

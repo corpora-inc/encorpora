@@ -297,7 +297,7 @@ export function recordRound(save: SaveData, summary: RoundSummary, owned: Readon
   if (summary.mode !== "first" && summary.mode !== "duel") {
     const last = place === of && !team
     // A win counts for less as the child gets better, so a strong child still wins about half.
-    const delta = won ? Math.round(85 - 45 * (save.skill / 1000)) : last ? -55 : place === 2 && of > 3 ? -20 : -40
+    const delta = won ? Math.round(75 - 45 * (save.skill / 1000)) : last ? -75 : place === 2 && of > 3 ? -35 : -58
     save.skill = Math.max(0, Math.min(1000, save.skill + delta))
   }
 
