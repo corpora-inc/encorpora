@@ -1453,8 +1453,11 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
   const restart = () => {
     if (!current) return
     const { slot, puzzle, turn, salt, date } = current
+    const { planted } = current.play
     seam.endRound(Math.max(0, current.play.filled - current.filledBefore))
-    begin({ slot, puzzle, turn, salt, date, play: new Play(puzzle.shape, puzzle.givens, puzzle.solution) }, false)
+    const play = new Play(puzzle.shape, puzzle.givens, puzzle.solution)
+    play.plant(toPlant(puzzle, planted))
+    begin({ slot, puzzle, turn, salt, date, play }, false)
   }
 
   // ─── Touch and mouse on the board ──────────────────────────────────────────
