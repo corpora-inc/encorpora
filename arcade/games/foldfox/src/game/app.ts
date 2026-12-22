@@ -5,6 +5,8 @@
 // tested against a fake Arcade; this file draws them.
 
 import type { Arcade } from "../../../../kit/src/index.ts"
+import { Music } from "../../../../parts/music/index.ts"
+import { SCORE } from "../../../../parts/music/scores/foldfox.ts"
 import { BIOME_NAMES } from "../biomes.ts"
 import { MAX_RANK, type Mission, missionIcon, missionText, PER_RANK, progressOf } from "../missions.ts"
 import { autopilot } from "../sim/autopilot.ts"
@@ -19,7 +21,7 @@ import { createControls } from "./input.ts"
 import { type Look as SceneLook, Renderer } from "./render.ts"
 import { type OfferAnswer, type RunResult, Seam } from "./seam.ts"
 import { Settle } from "./settle.ts"
-import { type ScoreState, Sound } from "./sound.ts"
+import { type PlayState, Sound } from "./sound.ts"
 import { createWords } from "./words.ts"
 
 type Screen = "title" | "play" | "revive" | "moment" | "countdown" | "results" | "wardrobe" | "missions" | "end"
@@ -51,10 +53,7 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
   root.replaceChildren(canvas, hud, hint, toasts, screenEl)
 
   const renderer = new Renderer(canvas)
-  const sound = new Sound(
-    () => arcade.audio(),
-    () => arcade.settings.sound,
-  )
+  const sound = new Sound(Music.of(arcade, SCORE), () => arcade.over)
   const seam = new Seam(arcade)
   const format = (n: number) => new Intl.NumberFormat(arcade.settings.locale).format(n)
   const stress = arcade.settings.stress
@@ -259,7 +258,6 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
     const heads = seam.save.heads
     pilotAt = time + 1
     sound.report("title")
-    sound.startMusic(world.biomeIndex, 0.3)
     setScreen(
       "title",
       h("div", { class: "top-row" }, best > 0 ? h("div", { class: "badge best", label: "Best" }, h("span", { class: "i-crown" }), h("span", { text: format(best) })) : h("span"), rankBadge()),
@@ -527,11 +525,11 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
     setScreen("play")
     hud.hidden = false
     hudState.score = -1
-    sound.startMusic(world.biomeIndex, 0.55)
+    sound.setLand(world.biomeIndex)
+    sound.report("run")
     if (start.headStart) {
       toast(BIOME_NAMES[start.startLand] ?? "", "plane")
       sound.power()
-      sound.flying(true)
     } else if (start.startLand > 0) toast(BIOME_NAMES[start.startLand] ?? "", "map")
   }
 
@@ -549,7 +547,6 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
   function crashed(): void {
     crashAt = time
     hud.classList.add("out")
-    sound.flying(false)
   }
 
   /** After the crumple: carry on, or the run's card. */
@@ -638,15 +635,13 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
     sound.report("countdown")
     setScreen("countdown", h("div", { class: "count", text: "3" }))
     hud.hidden = false
-    sound.count(false)
+    sound.count(3)
   }
 
   function finish(ending: "crash" | "time-up"): void {
     if (runOver) return
     runOver = true
     hud.classList.remove("out")
-    sound.flying(false)
-    sound.stopMusic()
     lastResult = seam.finishRun(world, ending)
     if (arcade.over || ending === "time-up") {
       showEnd()
@@ -667,7 +662,7 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
     const answer = lastAnswer?.kind === "chest" ? lastAnswer : null
     const won = r.best || r.rankUp !== null || r.unlocked.length > 0 || r.newForm !== null || r.newLand !== null
     pilotAt = time + 2.4
-    sound.report(won ? "win" : "results")
+    sound.report("results")
     const card = h(
       "div",
       { class: "card result-card" },
@@ -711,7 +706,7 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
     if (!refresh) {
       if (r.rankUp !== null) sound.rank()
       else if (r.unlocked.length > 0 || r.newForm !== null || r.newLand !== null) sound.unlock()
-      else if (r.best) sound.mission()
+      else if (r.best) sound.best()
     }
   }
 
@@ -731,7 +726,10 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
 
   async function openGift(): Promise<void> {
     if (screen !== "results") return
+    // The music is calm before the host shows its problem.
+    sound.report("choice")
     const answer = await seam.takeGift()
+    if (!answer) sound.report("results")
     if (!answer || arcade.over) return
     if (answer.outcome === "correct") {
       lastAnswer = answer
@@ -750,9 +748,6 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
     hud.hidden = true
     toasts.replaceChildren()
     hint.hidden = true
-    sound.stopMusic()
-    sound.flying(false)
-    sound.report("end")
     const v = seam.visit
     const lines: HTMLElement[] = []
     if (v.runs > 0) lines.push(h("p", { class: "end-line" }, h("span", { class: "i-run small" }), h("span", { text: `${format(v.far)} m furthest` })))
@@ -855,7 +850,7 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
           renderer.puff(r.x, r.support, r.z, 3, "rgba(255,255,255,0.7)")
           break
         case "land":
-          sound.land(e.hard)
+          sound.landed(e.hard)
           renderer.bounce(e.hard ? 0.68 : 0.8)
           renderer.puff(r.x, r.support, r.z, e.hard ? 6 : 3, "rgba(255,255,255,0.75)")
           break
@@ -881,11 +876,9 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
           sound.power()
           renderer.burst(e.x, e.y, e.z, 18, CONFETTI, 4)
           renderer.flashOnce(0.18)
-          if (e.kind === "plane") sound.flying(true)
           break
         case "sheet":
           sound.sheet()
-          sound.flying(false)
           controls.release()
           break
         case "fold":
@@ -897,7 +890,6 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
           renderer.burst(r.x, r.y + 1.6, r.z, 26, [look().paper.base, "#ffffff", ...CONFETTI], 5)
           renderer.flashOnce(0.22)
           renderer.bounce(1.35)
-          if (e.form === "plane") sound.flying(true)
           break
         case "wobble":
           sound.wobble()
@@ -920,7 +912,6 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
         }
         case "power-end":
           if (isForm(e.kind)) renderer.burst(r.x, r.y + 0.7, r.z, 14, [look().paper.base, "#ffffff"], 4)
-          if (e.kind === "plane") sound.flying(false)
           sound.powerEnd()
           break
         case "guard":
@@ -959,7 +950,7 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
         case "biome":
           if (!attract) {
             seam.keep(world)
-            sound.biome()
+            sound.gate()
             toast(BIOME_NAMES[e.index] ?? "", "map")
           }
           sound.setLand(e.index)
@@ -983,14 +974,19 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
     return n
   }
 
-  /** The state of play, for the score: how fast, and how close the next thing in this lane is. */
-  function reportPlay(): void {
+  /** How close things have been lately: it rises with each thing ahead and falls slowly after. */
+  let tension = 0
+
+  /** The state of play, for the score: how fast, how close the next thing in this lane is, how far into the land. */
+  function reportPlay(dt: number): void {
     const r = world.runner
     let close = 0
     for (const o of world.track.near(r.z, r.z + world.speed * 1.2)) if (!o.broken && o.lane === r.lane && o.kind !== "block" && o.z > r.z) close = Math.max(close, 1 - (o.z - r.z) / (world.speed * 1.2))
+    tension += (close - tension) * Math.min(1, dt * (close > tension ? 1.2 : 0.4))
     const pace = Math.max(0, Math.min(1, (world.speed - 9) / 13))
-    const state: ScoreState = world.folding ? "fold" : world.teaching ? "lesson" : world.form === "plane" ? "flight" : (world.form ?? (close > 0.55 && pace > 0.3 ? "danger" : pace > 0.35 ? "rising" : "calm"))
-    sound.report(state, pace * 0.7 + close * 0.3)
+    const state: PlayState = world.folding ? "fold" : world.teaching ? "lesson" : world.form === "plane" ? "flight" : (world.form ?? "run")
+    sound.going(pace, Math.min(1, pace * 0.5 + tension * 0.5), (r.z % BIOME_LEN) / BIOME_LEN)
+    sound.report(state)
   }
 
   /** The game playing itself: a middling child's hands, and their looking at each card. */
@@ -1018,8 +1014,7 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
       world.update(dt)
       if (!stress && endingTicks() > before) sound.warn(Math.min(...TIMED.map((kind) => world.power[kind] || 9)))
       onEvents()
-      if (world.status === "running") reportPlay()
-      sound.tick(world.speed)
+      if (world.status === "running") reportPlay(dt)
       updateHud(now)
       updateHint()
       liveCheck -= dt
@@ -1037,7 +1032,6 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
       if (a) world.input(a)
       world.update(dt)
       onEvents()
-      sound.tick(world.speed * 0.9)
       // A calm loop behind the title: back to the start after a while.
       if (world.distance > BIOME_LEN * 5) world = attractWorld()
       draw(dt)
@@ -1046,12 +1040,11 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
       countLeft -= dt
       const after = Math.ceil(countLeft)
       if (countLeft <= 0) {
-        sound.count(true)
         setScreen("play")
         hud.hidden = false
-        sound.startMusic(world.biomeIndex, 0.55)
+        sound.report("run")
       } else if (after !== before) {
-        sound.count(false)
+        sound.count(after)
         const el = screenEl.querySelector(".count")
         if (el) el.textContent = String(after)
       }
@@ -1147,8 +1140,6 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
       // The open run ends now, with its score.
       finish("time-up")
     } else showEnd()
-    sound.stopMusic()
-    sound.flying(false)
     still = false
     draw(0)
   })

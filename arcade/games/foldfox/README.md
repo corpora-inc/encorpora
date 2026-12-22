@@ -69,6 +69,17 @@ in the sky. Small detail thins out when the quality governor steps down.
 - **Nothing is lost.** What a run has gathered is stored at each gate and
   whenever the host pauses, so a run left without an ending keeps it.
 
+## Its sound
+
+The score is *Paper Road* ([`parts/music/scores/foldfox.ts`](../../parts/music/scores/foldfox.ts)):
+the five steps of Okinawa in pure fifths, a picked lute, bamboo, wooden slats,
+and paper folded on the beat. `src/game/sound.ts` puts play in its words: a
+state for each group of lands, for folding, for each shape, for a crash, a
+choice, the card and the shelf; how fast the run is, how close the next thing
+is and how far into the land; and every move, in key. A row of stars climbs the
+scale. The music is calm before a problem is asked for. The game makes no sound
+of its own.
+
 ## Problems
 
 Two moments, both pauses, never mid-run:
@@ -130,11 +141,8 @@ child's first session, and missions finished in every ten sessions.
 - `src/game/`: what you see and hear. `app.ts` holds the screens; `seam.ts`
   the save, rounds, offers and the shop, tested against a fake `Arcade`;
   `render.ts` and `art.ts` draw everything in Canvas 2D (no images);
-  `sound.ts` makes every sound and the music with Web Audio.
-  `scenery.ts` holds each land's road, edge, set pieces and air; `words.ts`
-  every line the game says. A score needs only `Sound.cue` (the state of play,
-  the land, the tension, the speed) and `Sound.onAction` (each action, with its
-  weight).
+  `sound.ts` tells the score what is happening. `scenery.ts` holds each land's
+  road, edge, set pieces and air; `words.ts` every line the game says.
 - `tools/layout.ts`: every screen at every frame size, with safe areas; no
   text cut by its box or covered by another element.
 
