@@ -94,6 +94,8 @@ test("the title's own game ends without a dance, and a new orchard takes over wh
   sound.setTune("morning")
   sound.setTune("frost")
   assert.deepEqual(told, ["orchard morning", "to title", "to shelf", "stop", "orchard frost", "to shelf"])
+  sound.setTune("morning")
+  assert.deepEqual(told.slice(6), ["stop", "to shelf"], "an orchard put on again has the band it had")
 })
 
 test("every orchard a child can put on has a home of its own", () => {

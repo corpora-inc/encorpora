@@ -39,6 +39,8 @@ export class Sound {
   private band: Band | null = null
   private orchard = ""
   private readonly make: (orchard: string) => Band
+  /** One band an orchard, kept: putting an orchard on again wakes the one it had. */
+  private readonly bands = new Map<string, Band>()
   private readonly lastWay = new Map<string, number>()
   private hints = 0
 
@@ -55,7 +57,8 @@ export class Sound {
     if (this.band && id === this.orchard) return
     this.band?.stop()
     this.orchard = id
-    this.band = this.make(id)
+    this.band = this.bands.get(id) ?? this.make(id)
+    this.bands.set(id, this.band)
     this.go(this.state)
   }
 

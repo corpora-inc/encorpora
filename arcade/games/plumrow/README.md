@@ -87,7 +87,8 @@ the fifth, three twists and the harvest run are open; about the tenth, every
 twist but the mixed basket; about the twentieth, that too, and the owl. Half
 the ribbons, half the gold lids and the last looks come after that. A test holds
 that no child, careless, middle or careful, goes ten sessions with nothing new
-before the fiftieth. Puzzles past 120, the day's puzzle, the mixed basket and
+before the fiftieth. After it new things come in about one session of five (a
+lantern is not counted as new after the first). Puzzles past 120, the day's puzzle, the mixed basket and
 the run do not end.
 
 ## The strengths, measured

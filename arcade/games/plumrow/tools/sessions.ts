@@ -96,8 +96,9 @@ export function career(child: ChildId, sessions: number, seed: number): { at: Ma
         ...(n.met ? [`an animal: ${n.met}`] : []),
         ...(n.lantern ? [`lantern ${save.lanterns}`] : []),
       ]
-      for (const w of what) named.push({ session: s, what: w })
-      if (what.length > 0) fresh += 1
+      for (const w of what) named.push({ session: s, what: w.startsWith("lantern") ? "a lantern" : w })
+      // One more lantern is a thing seen before.
+      if (what.some((w) => !w.startsWith("lantern"))) fresh += 1
     }
     const game = (i: number, twist: TwistId, mode: "game" | "run"): boolean => {
       const animal = ANIMALS[i] as (typeof ANIMALS)[number]

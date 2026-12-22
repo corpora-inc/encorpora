@@ -37,7 +37,8 @@ test("a middle child still finds new things past session fifty, and the hundredt
   for (const r of runs) {
     const end = r.at.get(100) as Stage
     assert.ok(end.blossoms < ALL_BLOSSOMS || end.ribbons < ALL_RIBBONS || end.jars < JARS.length || end.puzzles < PACK.length || end.looks < ITEMS.length, "something is still to be had")
-    assert.ok(r.news.slice(50).filter((n) => n > 0).length >= 12, `new things in ${r.news.slice(50).filter((n) => n > 0).length} of the last fifty sessions`)
+    // One session in five: thinner than the first fifty, and no lantern counted.
+    assert.ok(r.news.slice(50).filter((n) => n > 0).length >= 8, `new things in ${r.news.slice(50).filter((n) => n > 0).length} of the last fifty sessions`)
   }
 })
 
