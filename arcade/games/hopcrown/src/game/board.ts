@@ -235,6 +235,10 @@ export class BoardView {
     this.stuckAt = { pads: [...stops], t: this.t }
   }
 
+  get stops(): readonly number[] {
+    return this.stuckAt?.pads ?? []
+  }
+
   /** The whole pond answers: a wave runs out from here, every pad dips as it passes and every frog of this side leaps. */
   wave(pad: number, force: number): void {
     if (pad < 0) return

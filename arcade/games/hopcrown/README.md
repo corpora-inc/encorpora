@@ -185,7 +185,7 @@ new in the very first. Upstream and the daily puzzle do not run out.
   again by the rules, so a damaged one is refused.
 - **Reports**: `game`, `upstream`, `puzzle`, `offer`.
 - **Pilot**: `settings.pilot` plays from the title through game after game as a
-  middling child does.
+  careless child does, moving anywhere it may.
 - **Score**: `src/game/scene.ts` says which states a score is told (title, shelf,
   calm, thinking, puzzle, tension, danger, forced, multihop, crowning, win, loss,
   draw, card, problem, end), with the pond worn and how tight the game is.

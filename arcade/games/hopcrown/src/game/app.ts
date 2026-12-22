@@ -1879,7 +1879,7 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
   test.pad = (i) => view.padPoint(i)
   test.moves = () => view.moves
   if (arcade.settings.pilot) {
-    // The host's own check asks the game to play itself, as a middling child.
+    // The host's own check asks the game to play itself: a careless child, who wins some and loses some.
     test.pilot = "careless"
   }
   const pilots = { careful: childPlayer("thinking"), careless: childPlayer("careless") }

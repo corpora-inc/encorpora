@@ -143,3 +143,35 @@ test("a frog and its pad touched while the rival thinks are played when the turn
   assert.equal(q.made.length, 0)
   assert.equal(q.view.holding, true)
 })
+
+test("the last hop of a long one is known while it is in the air, and the pond answers it", () => {
+  const p = pond("......r....mr.r.r.....r.mm.m....")
+  const long = [...movesFor(AMERICAN, p.board, 1)].sort((a, b) => b.caps.length - a.caps.length)[0] as Move
+  assert.ok(long.caps.length >= 3)
+  assert.equal(p.view.lastHop(3), -1)
+  let done = false
+  p.view.animate(long, 1, false, () => {
+    done = true
+  })
+  let met = 0
+  for (let i = 0; i < 200 && !done; i++) {
+    p.view.update(1 / 60)
+    if (p.view.lastHop(3) > 0) met += 1
+  }
+  assert.ok(done && met > 5 && met < 40, `${met} frames of the last hop`)
+  p.view.wave(5, 1)
+  p.view.bloom(5)
+  p.view.bloom(5)
+  assert.equal(p.view.bloomed, 1)
+  p.settle()
+  p.show()
+  assert.equal(p.view.bloomed, 0, "a pond set out again is as it was")
+})
+
+test("whoever has no move is shown with what stops it", () => {
+  const p = pond("r..m....r.R.r.rm..", LITTLE)
+  assert.equal(movesFor(LITTLE, p.board, 1).length, 0)
+  p.view.showStuck(1)
+  assert.ok(p.view.stops.length > 0)
+  for (const pad of p.view.stops) assert.ok(pad >= 0 && pad < 18)
+})
