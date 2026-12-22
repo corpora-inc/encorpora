@@ -12,7 +12,6 @@ import { qk } from "./keys";
 import { setAnalyticsSession } from "./analytics";
 import { noteSignedIn } from "./session-hint";
 import { settleTab } from "./student-device";
-import { postTermsShown } from "./terms-shown";
 import { setHomeAccount } from "./home-place";
 import { MOUNT_REFETCH_AFTER_MS, queryClient } from "./query-client";
 export { MOUNT_REFETCH_AFTER_MS, queryClient };
@@ -104,10 +103,18 @@ export function invalidateAccount(identity: string) {
   return queryClient.invalidateQueries({ queryKey: qk.account(identity) });
 }
 
-/** Sends the terms the sign-up screen showed (lib/terms-shown.ts); a new
- * basis shows at once wherever `/me` does. */
+/** Sends the terms this tab's sign-up screen showed (lib/terms-shown.ts,
+ * loaded only when there are some); a new basis shows at once wherever `/me`
+ * does. */
 export async function sendTermsShown(session: AuthSession) {
-  if (await postTermsShown(session)) await invalidateAccount(session.accountId);
+  try {
+    if (!sessionStorage.getItem("amp.terms-shown.v1")) return;
+    const { postTermsShown } = await import("./terms-shown");
+    if (await postTermsShown(session))
+      await invalidateAccount(session.accountId);
+  } catch (error) {
+    console.error("The terms shown at sign-up weren’t sent", error);
+  }
 }
 
 export async function refreshMe(session: AuthSession) {
