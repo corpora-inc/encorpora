@@ -28,8 +28,9 @@ in that package and is never reached from Dynawalla.
 - **Eleven lights.** Cards are a picture, a name, one plain change and how far
   it has grown (`deck.ts`). `deck.test.ts` reads the words off each card, takes
   it in the real game, and measures.
-- **Six divers** by depths cleared, each better at one thing and worse at
-  another; **twelve trails** by wishes. A **wish** is one small aim a dive.
+- **Eight divers** by depths cleared, each better at one thing and worse at
+  another. The last two do something of their own: PIP slides clear when
+  bumped, and MAM has a little one that wakes what comes near her; **twelve trails** by wishes. A **wish** is one small aim a dive.
   None of it is bought.
 - **Harm** is what each creature declares, a second, times the depth
   (`damage.ts`, `harm.test.ts`). After two short dives in a row the sea is
@@ -49,8 +50,8 @@ and rules; `src/career.test.ts` holds it, and this table.
 | 5 | 5 | 12 | 21 | 44 | 7 | 4 | 4 | 57 |
 | 10 | 6 | 21 | 22 | 57 | 8 | 6 | 6 | 29 |
 | 20 | 6 | 28 | 22 | 76 | 10 | 6 | 8 | 30 |
-| 50 | 7 | 46 | 25 | 107 | 10 | 6 | 12 | 57 |
-| 100 | 7 | 62 | 25 | 122 | 10 | 6 | 12 | 31 |
+| 50 | 7 | 46 | 25 | 107 | 10 | 8 | 12 | 59 |
+| 100 | 7 | 62 | 25 | 122 | 10 | 8 | 12 | 31 |
 
 The longest wait for something new: 7 sessions.
 

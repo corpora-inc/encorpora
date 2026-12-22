@@ -337,6 +337,29 @@ vec4 beast(int id, vec2 p, float t, vec3 c) {
     lay(o, vec3(0.10, 0.08, 0.16), length(vec2(abs(p.x - 0.70) - 0.07, p.y + 0.02)) - 0.03);
     eye(o, p, vec2(0.40, 0.16), 0.115);
     smile(o, p, vec2(0.66, -0.17), 0.09);
+  } else if (id == 35) {                           // penguin, swimming on its front
+    float w = 0.16 * sin(t * 2.0);
+    ink(o, vec3(1.0, 0.66, 0.20), tri(p, vec2(-0.56, -0.10), vec2(-0.94, -0.02 + w * 0.5), vec2(-0.86, -0.34 + w * 0.5)));
+    ink(o, c, ell(p, vec2(-0.08, -0.02), vec2(0.66, 0.42)));
+    lay(o, vec3(1.0, 1.0, 0.97), ell(p, vec2(0.00, -0.18), vec2(0.54, 0.25)));
+    ink(o, vec3(1.0, 0.70, 0.22), tri(p, vec2(0.66, 0.26), vec2(0.99, 0.12), vec2(0.66, 0.02)));
+    ink(o, c, length(p - vec2(0.44, 0.16)) - 0.34);
+    lay(o, vec3(1.0, 1.0, 0.97), ell(p, vec2(0.52, 0.11), vec2(0.23, 0.23)));
+    ink(o, deep, tri(p, vec2(0.10, 0.04), vec2(-0.44, 0.52 + w), vec2(-0.26, -0.02)));
+    eye(o, p, vec2(0.52, 0.18), 0.12);
+  } else if (id == 36) {                           // seal
+    float w = 0.12 * sin(t * 1.2);
+    ink(o, deep, tri(p, vec2(-0.56, -0.02), vec2(-0.98, 0.28 + w), vec2(-0.86, -0.02 + w)));
+    ink(o, deep, tri(p, vec2(-0.56, -0.06), vec2(-0.98, -0.26 + w), vec2(-0.84, 0.02 + w)));
+    ink(o, c, ell(p, vec2(-0.12, -0.06), vec2(0.62, 0.38)));
+    lay(o, pale, max(ell(p, vec2(-0.12, -0.06), vec2(0.58, 0.34)), p.y + 0.18));
+    ink(o, deep, tri(p, vec2(0.12, -0.16), vec2(-0.24, -0.64 + w), vec2(-0.12, -0.18)));
+    ink(o, c, length(p - vec2(0.44, 0.14)) - 0.36);
+    ink(o, pale, ell(p, vec2(0.64, 0.02), vec2(0.19, 0.14)));
+    lay(o, vec3(0.08, 0.06, 0.10), ell(p, vec2(0.73, 0.09), vec2(0.07, 0.05)));
+    lay(o, deep, cap(p, vec2(0.62, 0.00), vec2(0.40, -0.05), 0.012));
+    lay(o, deep, cap(p, vec2(0.62, -0.05), vec2(0.42, -0.14), 0.012));
+    eye(o, p, vec2(0.42, 0.22), 0.13);
   } else {                                         // chest
     ink(o, c, max(abs(p.x) - 0.78, abs(p.y + 0.24) - 0.40));
     ink(o, c * 1.2, max(ell(p, vec2(0.0, 0.14), vec2(0.82, 0.56)), -p.y + 0.12));
@@ -531,8 +554,7 @@ vec3 floorOf(vec2 world, vec2 uv) {
     // The moon, lying on the pool a long way down, and its broken light.
     vec2 m = uv - vec2(0.72, 0.74) - u_cam * 0.00004;
     m.x *= u_res.x / u_res.y;
-    float wob = 0.005 * sin(m.y * 60.0 + u_time * 1.4);
-    float md = length(vec2(m.x + wob, m.y));
+    float md = length(m) + 0.003 * sin(m.y * 90.0 + u_time * 1.4);
     col += vec3(0.95, 0.92, 0.80) * (0.34 * smoothstep(0.135, 0.125, md) + 0.16 * smoothstep(0.42, 0.0, md));
   }
   // Light coming down through the water.

@@ -132,8 +132,19 @@ type Dive = {
   earned: number
   /** News already on a card. */
   readonly told: Set<string>
+  readonly does: "slide" | "pup" | null
+  /** PIP: seconds of slide left, and the way it goes. */
+  slide: number
+  slideX: number
+  slideY: number
+  /** MAM's little one. */
+  pupX: number
+  pupY: number
 }
 
+/** PIP: seconds a slide lasts, and before he can slide again. */
+const SLIDE_SECONDS = 0.7
+const SLIDE_REST = 5
 /** OLD ROLY: seconds rolling shut, and seconds dizzy and open after it. */
 const ROLL_SECONDS = 3.8
 const DIZZY_SECONDS = 4.2
@@ -1700,6 +1711,7 @@ export class Game {
     const s = this.build.stats
     s.hp -= harm
     if (this.dive) this.dive.unhurt = 0
+    if (this.dive?.does === "slide" && this.dive.slide <= -SLIDE_REST) this.slideAway()
     if (this.hurtCd <= 0) {
       this.hurtCd = 0.24
       this.audio.hurt(this.play ? Math.max(0, s.hp / s.maxHp) : 1)
@@ -2798,7 +2810,7 @@ export class Game {
     return {
       stage, water, tides: new Tides(water.rule, stage.depth, this.rng), tough: toughness(stage.depth, stage.water), mercy: mercy(this.progress.deep),
       wish: makeWish(stage, deep.wishes, this.lastWish, this.rng), wished: false, cleared: false, guardAt: stage.depth === 1 || guardianOf(stage) === "roly" ? GUARD_FIRST : GUARD_AT, guards: 0,
-      lit: {}, gems: 0, cores: 0, burst: 0, bestBurst: 0, burstT: 0, unhurt: 0, bestUnhurt: 0, chimes: 0, clearT: 0, hush: 0, had: this.progress, earned: 0, told: new Set(),
+      lit: {}, gems: 0, cores: 0, burst: 0, bestBurst: 0, burstT: 0, unhurt: 0, bestUnhurt: 0, chimes: 0, clearT: 0, hush: 0, had: this.progress, earned: 0, told: new Set(), does: diver.does ?? null, slide: -SLIDE_REST, slideX: 0, slideY: 0, pupX: 0, pupY: 0,
     }
   }
 
@@ -2840,6 +2852,13 @@ export class Game {
   /** The dive's own clockwork, one step. */
   private waterStep(dt: number, minutes: number): void {
     const d = this.dive as Dive
+    d.slide -= dt
+    if (d.slide > 0) {
+      const k = d.slide / SLIDE_SECONDS
+      this.px += d.slideX * 420 * k * dt
+      this.py += d.slideY * 420 * k * dt
+    }
+    if (d.does === "pup") this.pup(d, dt)
     for (const e of d.tides.update(dt, this.px, this.py)) {
       if (e.kind === "turn") {
         this.audio.turn()
@@ -2877,6 +2896,41 @@ export class Game {
         this.ui.say("WISH GRANTED", "", "#ffe08a")
       }
     }
+  }
+
+  /** PIP is bumped: away from the thick of it on his front, and nothing touches him as he goes. */
+  private slideAway(): void {
+    const d = this.dive as Dive
+    let x = 0
+    let y = 0
+    for (let i = 0; i < this.E.pool.cap; i++) {
+      if (this.E.pool.alive[i] === 0) continue
+      const ex = this.px - this.E.x[i]
+      const ey = this.py - this.E.y[i]
+      const far = Math.hypot(ex, ey) || 1
+      if (far > 200) continue
+      x += ex / (far * far)
+      y += ey / (far * far)
+    }
+    const m = Math.hypot(x, y)
+    d.slide = SLIDE_SECONDS
+    d.slideX = m > 1e-4 ? x / m : this.facing
+    d.slideY = m > 1e-4 ? y / m : 0
+    this.invuln = Math.max(this.invuln, SLIDE_SECONDS)
+    this.audio.dive()
+  }
+
+  /** The little one keeps to its mother's wake, darts at what comes near her, and wakes it. */
+  private pup(d: Dive, dt: number): void {
+    const s = this.build.stats
+    const at = this.nearest(this.px, this.py, 170)
+    const tx = at >= 0 ? this.E.x[at] : this.px - this.facing * 46
+    const ty = at >= 0 ? this.E.y[at] : this.py - 14
+    const k = Math.min(1, dt * (at >= 0 ? 5 : 3.4))
+    if (Math.hypot(d.pupX - this.px, d.pupY - this.py) > 420) { d.pupX = this.px; d.pupY = this.py }
+    d.pupX += (tx - d.pupX) * k
+    d.pupY += (ty - d.pupY) * k
+    this.meleeHit(d.pupX, d.pupY, 15, (5 * s.dmgPct) / 100, 60)
   }
 
   private doings(): Doings {
@@ -3215,6 +3269,12 @@ export class Game {
     }
     if (this.invuln > 0 && !title) r.sprite(this.px, y, 46, 46, 0, 0.7, 0.96, 1, 0.55, SHAPE.RING, 0.06, 0.3)
     const look = LOOKS[id] ?? LOOKS["lumi"]!
+    if (id === "mam") {
+      const d = this.dive
+      const px = title || !d ? this.px - size * 1.7 : d.pupX
+      const py = title || !d ? y - size * 0.5 : d.pupY
+      this.creature("mam", px, py, size * 0.5, title ? 10 : this.px - px + this.facing, 0, t * 5, 0, 1, [0.96, 0.95, 0.93])
+    }
     const s = size * 1.3
     r.sprite(this.px, y, look.turn === "side" && this.facing < 0 ? -s : s, s, this.lean * this.facing * (look.turn === "side" ? 1 : 0.5), ...(DIVER_COL[id] ?? DIVER_COL["lumi"]!) as [number, number, number], blink, look.shape, this.reduced ? 0 : t * (2 + Math.hypot(this.pvx, this.pvy) * 0.03), shine ? 0.25 : 0)
   }

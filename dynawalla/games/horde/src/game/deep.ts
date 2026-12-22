@@ -9,7 +9,7 @@
  */
 import { clearsOf, isOpen, KINDS, WATERS } from "./waters.ts"
 
-export type DiverId = "lumi" | "shelly" | "nib" | "tusk" | "otto" | "curl"
+export type DiverId = "lumi" | "shelly" | "nib" | "tusk" | "otto" | "curl" | "pip" | "mam"
 
 export type Diver = {
   readonly id: DiverId
@@ -22,6 +22,8 @@ export type Diver = {
   readonly pull: number
   readonly luck: number
   readonly wide: number
+  /** What only this one does: `slide` away when bumped, or a `pup` that swims behind and wakes what it touches. */
+  readonly does?: "slide" | "pup"
 }
 
 const plain = { life: 0, speed: 0, pull: 0, luck: 0, wide: 0 }
@@ -34,6 +36,8 @@ export const DIVERS: readonly Diver[] = [
   { ...plain, id: "tusk", name: "TUSK", line: "Lucky with that horn", at: 9, luck: 12, pull: -30 },
   { ...plain, id: "otto", name: "OTTO", line: "Long arms, wide light", at: 14, wide: 20, speed: -8 },
   { ...plain, id: "curl", name: "CURL", line: "Quick as a wink", at: 21, speed: 16, life: -25 },
+  { ...plain, id: "pip", name: "PIP", line: "Bump him and off he slides", at: 32, does: "slide", wide: -15 },
+  { ...plain, id: "mam", name: "MAM", line: "Never without her little one", at: 40, does: "pup", speed: -10, life: -10 },
 ]
 
 export type Trail = { readonly id: string; readonly name: string; readonly at: number; readonly col: readonly [number, number, number] }

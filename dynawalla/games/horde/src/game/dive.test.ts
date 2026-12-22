@@ -300,8 +300,61 @@ test("divers trade one thing for another, and their words are true in the water"
   for (const d of DIVERS.slice(1)) {
     const s = stats(d.id)
     const gains = [s.maxHp - base.maxHp, s.speed - base.speed, s.magnet - base.magnet, s.critPct - base.critPct, s.areaPct - base.areaPct]
-    assert.ok(gains.some((n) => n > 0) && gains.some((n) => n < 0), `${d.name} only gains`)
+    assert.ok((d.does || gains.some((n) => n > 0)) && gains.some((n) => n < 0), `${d.name} only gains`)
   }
+})
+
+function as(id: string) {
+  const g = inside(headless({ seed: 9 }))
+  g.progress = { ...freshProgress(), deep: { ...freshDeep(), cleared: WATERS.map(() => 9), diver: id } }
+  g.water = 0
+  g.ui.onStart()
+  g.shoaled = g.burst = true
+  g.director = () => {}
+  g.build.weapons.length = 0
+  g.invuln = 0
+  return g
+}
+
+test("bump PIP and he slides clear, untouched on the way; then he must rest; LUMI does not slide", () => {
+  const bump = (id: string) => {
+    const g = as(id)
+    g.build.stats.hp = g.build.stats.maxHp = 1000
+    for (let k = 0; k < 6; k++) g.spawnAt(g.px + 24, g.py + k * 4 - 10, 0, 0)
+    const from = g.px
+    for (let k = 0; k < 42; k++) g.step(1 / 60)
+    return { g, moved: g.px - from, lost: 1000 - g.build.stats.hp }
+  }
+  const pip = bump("pip")
+  const lumi = bump("lumi")
+  assert.ok(pip.moved < -100, `he slid ${pip.moved.toFixed(0)}`)
+  assert.ok(Math.abs(lumi.moved) < 5)
+  assert.ok(pip.lost < lumi.lost / 4)
+  // Bumped again at once: no second slide yet.
+  pip.g.invuln = 0
+  const at = pip.g.dive.slide
+  pip.g.hurt(5)
+  assert.ok(pip.g.dive.slide <= at)
+  for (let k = 0; k < 60 * 6; k++) { pip.g.build.stats.hp = 1000; for (let e = 0; e < pip.g.E.pool.cap; e++) pip.g.E.pool.kill(e); pip.g.step(1 / 60) }
+  pip.g.hurt(5)
+  assert.ok(pip.g.dive.slide > 0, "rested, he slides again")
+})
+
+test("MAM's little one wakes what comes near her, by itself, and keeps up", () => {
+  const g = as("mam")
+  for (let k = 0; k < 5; k++) g.spawnAt(g.px + 130, g.py + k * 24 - 48, 0, 0)
+  g.build.stats.hp = 1e6
+  for (let k = 0; k < 60 * 8; k++) g.step(1 / 60)
+  assert.ok(g.kills >= 3, `${g.kills}`)
+  g.input.stick.x = 1
+  g.input.stick.mag = 1
+  for (let k = 0; k < 60 * 8; k++) g.step(1 / 60)
+  assert.ok(Math.hypot(g.dive.pupX - g.px, g.dive.pupY - g.py) < 180)
+  const lumi = as("lumi")
+  for (let k = 0; k < 5; k++) lumi.spawnAt(lumi.px + 130, lumi.py + k * 24 - 48, 0, 0)
+  lumi.build.stats.hp = 1e6
+  for (let k = 0; k < 60 * 8; k++) lumi.step(1 / 60)
+  assert.equal(lumi.kills, 0)
 })
 
 test("what is collected keeps coming a long way out", () => {

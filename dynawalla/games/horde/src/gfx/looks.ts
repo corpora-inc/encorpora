@@ -5,7 +5,7 @@
  */
 export const LOOK = {
   JELLY: 10, DART: 11, PUFFER: 12, SQUID: 13, STAR: 14, SWORD: 15, SHELL: 16, CRAB: 17, EEL: 18, RAY: 19,
-  URCHIN: 20, OCTO: 21, ANGLER: 22, SHRIMP: 23, TURTLE: 24, SEAHORSE: 25, NARWHAL: 26, LANTERN: 27, CROWN: 28, CHEST: 29, ROLY: 30, BALL: 31, WINGS: 32, LOP: 33, CALF: 34,
+  URCHIN: 20, OCTO: 21, ANGLER: 22, SHRIMP: 23, TURTLE: 24, SEAHORSE: 25, NARWHAL: 26, LANTERN: 27, CROWN: 28, CHEST: 29, ROLY: 30, BALL: 31, WINGS: 32, LOP: 33, CALF: 34, PENGUIN: 35, SEAL: 36,
 } as const
 
 export type Look = {
@@ -52,9 +52,12 @@ export const LOOKS: Readonly<Record<string, Look>> = {
   tusk: look(LOOK.NARWHAL, "side"),
   otto: look(LOOK.OCTO, "up"),
   curl: look(LOOK.SEAHORSE, "side"),
+  pip: look(LOOK.PENGUIN, "side"),
+  mam: look(LOOK.SEAL, "side"),
 }
 
 export const DIVER_COL: Readonly<Record<string, readonly [number, number, number]>> = {
   lumi: [1.0, 0.80, 0.30], shelly: [0.52, 0.86, 0.42], nib: [0.56, 0.70, 1.0],
   tusk: [0.72, 0.82, 0.95], otto: [1.0, 0.56, 0.48], curl: [1.0, 0.66, 0.86],
+  pip: [0.36, 0.46, 0.66], mam: [0.74, 0.70, 0.66],
 }
