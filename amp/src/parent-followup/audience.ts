@@ -5,6 +5,19 @@ export const PURCHASED = (account: string) =>
     OR EXISTS(SELECT 1 FROM amp_payment_records r WHERE r.account_id=${account} AND r.status='verified')
     OR EXISTS(SELECT 1 FROM amp_access_gifts g WHERE g.account_id=${account} AND g.activated_at IS NOT NULL))`;
 
+/** Access through the AMP study alone (SQL, an account id expression): in
+ * the study now, sharing and with its access running, and nothing bought or
+ * otherwise granted (docs/research-join.md, "Study access"). `PURCHASED`
+ * counts such an account too; this tells it apart. */
+export const STUDY_ONLY = (account: string) =>
+  `(EXISTS(SELECT 1 FROM amp_access_gifts sg WHERE sg.account_id=${account} AND sg.source='research'
+      AND sg.activated_at<=now() AND sg.ends_at>now() AND sg.revoked_at IS NULL)
+    AND EXISTS(SELECT 1 FROM amp_research_consents sc WHERE sc.account_id=${account} AND sc.withdrawn_at IS NULL)
+    AND NOT EXISTS(SELECT 1 FROM amp_commerce_orders so WHERE so.account_id=${account} AND so.grant_state IS NOT NULL)
+    AND NOT EXISTS(SELECT 1 FROM amp_payment_records sr WHERE sr.account_id=${account} AND sr.status='verified')
+    AND NOT EXISTS(SELECT 1 FROM amp_access_gifts og WHERE og.account_id=${account} AND og.source<>'research'
+      AND og.activated_at IS NOT NULL))`;
+
 /** A learner's newest step (SQL, a learner id expression; a timestamp or
  * NULL): an attempt in the app or entered from a printed workbook, or a
  * skip. Two index probes, each one row: the newest attempt

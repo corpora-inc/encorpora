@@ -80,6 +80,26 @@ export type ReminderStage = (typeof REMINDER_STAGES)[number];
 export const isReminder = (stage: string): stage is ReminderStage =>
   (REMINDER_STAGES as readonly string[]).includes(stage);
 
+/** Changes to who gets a stage and which words it carries, each off until
+ * `AMP_PARENT_FOLLOWUP_STAGES` names it (docs/parent-signup.md, "Variants"):
+ * - `study_reminders`: the two quiet reminders also go to an account whose
+ *   only access is the AMP study;
+ * - `welcome_study`: the welcome of an account already in the study;
+ * - `next_day`: a note the day after a learner's first day, in the nudge's
+ *   place once anything was answered. */
+export const stageVariants = [
+  "study_reminders",
+  "welcome_study",
+  "next_day",
+] as const;
+export type StageVariant = (typeof stageVariants)[number];
+/** Every name `AMP_PARENT_FOLLOWUP_STAGES` may hold. */
+export type FollowupSwitch = AutomaticStage | StageVariant;
+export const followupSwitches: readonly FollowupSwitch[] = [
+  ...automaticStages,
+  ...stageVariants,
+];
+
 /** The stages on when nothing names them: the three that went live with the
  * founder's go (docs/parent-signup.md, "Going live"). The progress note, the
  * free-start-finished note and the reminders stay off until the job's
@@ -98,14 +118,14 @@ export const DEFAULT_STAGES: readonly AutomaticStage[] = [
  * `AMP_PARENT_FOLLOWUP`, mail.ts `followupConfiguration`.) */
 export function followupStages(
   env: NodeJS.ProcessEnv,
-): readonly AutomaticStage[] {
+): readonly FollowupSwitch[] {
   const named = (env.AMP_PARENT_FOLLOWUP_STAGES ?? "")
     .split(",")
     .map((name) => name.trim())
     .filter(Boolean);
   if (!named.length) return DEFAULT_STAGES;
   for (const name of named)
-    if (!(automaticStages as readonly string[]).includes(name))
+    if (!(followupSwitches as readonly string[]).includes(name))
       throw new Error(
         `AMP_PARENT_FOLLOWUP_STAGES names an unknown stage: ${name}`,
       );
@@ -114,7 +134,7 @@ export function followupStages(
     throw new Error(
       `AMP_PARENT_FOLLOWUP_STAGES must keep the live stages; it leaves out: ${missing.join(", ")}`,
     );
-  return automaticStages.filter((stage) => named.includes(stage));
+  return followupSwitches.filter((stage) => named.includes(stage));
 }
 
 /** The template each automatic stage renders. A row sends only when its
@@ -132,7 +152,36 @@ export const TEMPLATE_VERSIONS = {
   quiet_workbook: "quiet-workbook-v1",
   after_trial: "after-trial-v1",
 } as const satisfies Record<AutomaticStage, string>;
-export const templateVersions = Object.values(TEMPLATE_VERSIONS);
+
+/** The variants with words of their own. Each is queued as a row of the
+ * stage it stands in for, so an account gets one or the other, never both,
+ * and the ledger files it under that stage's intent. The row's template
+ * version tells them apart. */
+export const VARIANT_TEMPLATES = {
+  welcome_study: { stage: "welcome", version: "welcome-study-v1" },
+  next_day: { stage: "nudge", version: "next-day-v1" },
+} as const satisfies Partial<
+  Record<StageVariant, { stage: AutomaticStage; version: string }>
+>;
+export type TemplateVariant = keyof typeof VARIANT_TEMPLATES;
+export const templateVersions = [
+  ...Object.values(TEMPLATE_VERSIONS),
+  ...Object.values(VARIANT_TEMPLATES).map(({ version }) => version),
+];
+/** The switch a queued row runs under: its stage's, or its variant's; null
+ * when its template is no longer one of the stage's. */
+export function rowSwitch(
+  stage: string,
+  version: string | null | undefined,
+): AutomaticStage | TemplateVariant | null {
+  for (const variant of Object.keys(VARIANT_TEMPLATES) as TemplateVariant[]) {
+    const template = VARIANT_TEMPLATES[variant];
+    if (template.stage === stage && template.version === version)
+      return variant;
+  }
+  const current = automaticStages.find((name) => name === stage);
+  return current && TEMPLATE_VERSIONS[current] === version ? current : null;
+}
 
 /** Where each automatic send lands in the founder's record
  * (`amp_acquisition_messages`): the hand tools read the same intent keys. */
