@@ -59,7 +59,16 @@ test("native worked examples keep solved geometry private and compatible with sc
       );
     else assert.deepEqual(layout.dropped, [], id);
     assert.deepEqual(missingTargets(layout, scene.steps ?? []), [], id);
-    const draw = generateProblem(id, "walkthrough-check", 1);
+    const classic = generateProblem(id, "walkthrough-check", 1);
+    const reprint =
+      id === "right-triangle-missing-leg" || id === "complex-distance-midpoint";
+    if (reprint) assert.ok(!("walkthrough" in classic), id);
+    const draw = reprint
+      ? Array.from({ length: 30 }, (_, i) =>
+          generateProblem(id, `library:lesson:${i}`),
+        ).find((problem) => problem.walkthrough)
+      : classic;
+    assert.ok(draw, id);
     assert.ok(draw.walkthrough || draw.public.figure, id);
     assert.ok(!("walkthrough" in draw.public), id);
     if (draw.walkthrough) assert.ok(!draw.public.figure, id);

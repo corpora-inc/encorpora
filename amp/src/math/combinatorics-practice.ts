@@ -2,7 +2,7 @@ import { eventRegions, payoffTable } from "./scene/chance-walkthroughs";
 import { withArticle } from "./agreement";
 import { createHash } from "node:crypto";
 import type { GeneratedProblem, TemplateMetadata } from "./contracts";
-import { chooseAxes, defineAxis } from "./variation/axes";
+import { chooseAxes, defineAxis, generatingVersion } from "./variation/axes";
 
 type Random = (low: number, high: number) => number;
 type Rational = { n: number; d: number };
@@ -1072,7 +1072,10 @@ export function combinatoricsPrintCase(
             : labels[id]!,
       },
     },
-    ...(c.walkthrough ? { walkthrough: c.walkthrough } : {}),
+    // The version 1 workbook stores the case without a solved scene.
+    ...(c.walkthrough && generatingVersion() !== 1
+      ? { walkthrough: c.walkthrough }
+      : {}),
     answer: answerText(c.answer),
     explanation: [...(OPENERS[id] ?? []), ...c.explanation],
     hint: c.hint,
