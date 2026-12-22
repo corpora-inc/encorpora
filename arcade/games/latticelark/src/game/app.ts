@@ -759,8 +759,14 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
 
   // ─── Won ───────────────────────────────────────────────────────────────────
 
-  let won: { result: WinResult; kind: Kind; date: string; answer: EggAnswer | null; up: Kind | null; line: string } | null = null
+  let won: { result: WinResult; kind: Kind; date: string; answer: EggAnswer | null; up: Kind | null; line: string; named: Item[] } | null = null
   let finishIn = -1
+  /** What wins have brought that no card has named yet: two to a card, a visitor first. */
+  const unnamed: Item[] = []
+  const nameTwo = (): Item[] => {
+    unnamed.sort((a, b) => Number(b.shelf === "visitor") - Number(a.shelf === "visitor"))
+    return unnamed.splice(0, 2)
+  }
 
   function onWon(): void {
     if (!current || locked) return
@@ -769,9 +775,10 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
     dropHint()
     handEl.hidden = true
     const result = seam.win(slot, puzzle.kind, date, play, Math.max(1, play.filled - current.filledBefore))
+    unnamed.push(...result.fresh)
     seam.see(SEEN.taught)
     seam.offerEgg()
-    won = { result, kind: puzzle.kind, date, answer: null, up: date ? null : stepUp(seam.save, puzzle.kind), line: deck.won.draw(rng) }
+    won = { result, kind: puzzle.kind, date, answer: null, up: date ? null : stepUp(seam.save, puzzle.kind), line: deck.won.draw(rng), named: [] }
     sound.won()
     const seconds = sound.sing(song, true, 0.5)
     stage.finale(arcade.settings.reducedMotion ? 0.6 : 2.1)
@@ -1253,6 +1260,7 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
 
   function showResult(again: boolean): void {
     if (!won) return
+    if (!again && won.named.length === 0) won.named = nameTwo()
     const { result, kind, date, answer, up } = won
     hud.hidden = true
     stage.birdShown = true
@@ -1261,7 +1269,7 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
     const grew = growth > stageOf(result.wins - 1)
     const next = nextStageAt(result.wins)
     const gift = answer?.gift
-    const chips = [...[...result.fresh].sort((a, b) => Number(b.shelf === "visitor") - Number(a.shelf === "visitor")).slice(0, 2).map((i) => ["New", i] as const), ...(gift ? [["Hatched", gift] as const] : [])].slice(-2)
+    const chips = [...won.named.map((i) => ["New", i] as const), ...(gift ? [["Hatched", gift] as const] : [])].slice(-2)
     const nextDay = date ? SIZES.find((n) => !(doneToday(seam.save, date) & (1 << SIZES.indexOf(n)))) : undefined
     const go = date && nextDay ? h("button", { class: "primary next", on: () => playToday(nextDay) }, h("span", { text: sizeText(nextDay) }), ic("next")) : h("button", { class: "primary next", on: () => playSize(date ? seam.save.prefs.size : kind.size) }, h("span", { text: "Next" }), ic("next"))
     setScreen(
@@ -1309,7 +1317,7 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
     )
     if (layout) clearCard(layout, true)
     seat()
-    if (!again && result.fresh.some((i) => i.shelf === "visitor")) sound.visitor()
+    if (!again && won.named.some((i) => i.shelf === "visitor")) sound.visitor()
     if (!again) for (let i = 0; i < 3; i++) stage.fx.petals(stage.board.x + stage.board.size * (0.2 + i * 0.3), stage.board.y + stage.board.size * 0.3, 4, 9, ["#ffc247", "#ff7f9b", "#ffffff"], i * 0.12)
   }
 
@@ -1366,10 +1374,12 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
 
   function showEnd(): void {
     const v = seam.visit
+    // Won as time ran out: what it brought is named here.
+    const brought = nameTwo()
     const row = (name: IconName, label: string, value: string) => h("div", { class: "end-row" }, h("strong", {}, ic(name), h("span", { text: value })), h("span", { class: "end-label", text: label }))
     const rows = [v.won > 0 ? row("flower", v.won === 1 ? "Puzzle" : "Puzzles", format(v.won)) : null, v.seeds > 0 ? row("seed", v.seeds === 1 ? "Seed" : "Seeds", `+${format(v.seeds)}`) : null, v.squares > 0 ? row("choose", v.squares === 1 ? "Square" : "Squares", format(v.squares)) : null]
     const kept = Object.keys(seam.save.open).length + seam.save.aside.length > 0 && arcade.saves.available
-    setScreen("end", h("div", { class: "card end-card" }, h("div", { class: "card-title", text: "Time’s up!" }), h("div", { class: "end-rows" }, ...rows), h("div", { class: "end-next", text: kept ? "Your place is kept for next time." : "The garden will be here." })))
+    setScreen("end", h("div", { class: "card end-card" }, h("div", { class: "card-title", text: "Time’s up!" }), h("div", { class: "end-rows" }, ...rows), brought.length > 0 ? h("div", { class: "chips" }, ...brought.map((i) => h("span", { class: "chip-new", label: `New: ${i.name}` }, itemPic(i, 30, "chip-pic"), h("span", { text: i.name })))) : null, h("div", { class: "end-next", text: kept ? "Your place is kept for next time." : "The garden will be here." })))
     arrange()
   }
 

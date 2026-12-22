@@ -1243,6 +1243,9 @@ canvas.said {
   grid-auto-columns: 1fr;
   gap: 7px;
 }
+.end-card .chips {
+  justify-content: center;
+}
 .end-row {
   display: grid;
   align-content: center;
