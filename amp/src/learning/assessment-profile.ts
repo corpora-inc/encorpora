@@ -77,6 +77,9 @@ export function satPracticeConfiguration(
   // General placement sequences are not SAT-domain draws. The adaptive
   // planner still uses the learner's frontier, evidence and recovery settings.
   parameters.placement.scriptedOpeners = false;
+  // Ratios and percents end in grade 7 and are still on the test, so an ended
+  // strand keeps its turn here at any level.
+  delete parameters.endedStrandReach;
   for (const domain of Object.keys(
     SAT_BLUEPRINT.domainPercent,
   ) as SatDomain[]) {

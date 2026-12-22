@@ -109,7 +109,8 @@ export const practicePolicySchema = z
      * material ended there. Measurement ends in grade 5: aimed at its last
      * material, a Precalculus learner's turn at it reads as work at their
      * level. Past this many grades it counts as the easy work it is, and
-     * returns by review and repair. Absent, as in policies saved before it,
+     * returns by review, by repair, and by foundation turns until the strand
+     * has right answers of its own. Absent, as in policies saved before it,
      * the aim is always the strand's last material. */
     endedStrandReach: grades.optional(),
     placement: z

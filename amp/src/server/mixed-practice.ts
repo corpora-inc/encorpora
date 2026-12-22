@@ -328,9 +328,14 @@ export function planMixedPractice(options: {
     const floor = strandFloor.get(strand)!;
     const ceiling = strandCeiling.get(strand)!;
     // Well above a strand's last material the aim leaves it behind, so that
-    // material scores as easy work and not as work at the learner's level.
+    // material scores as easy work and not as work at the learner's level. A
+    // foundation turn still asks it until the strand has answers of its own:
+    // a gap there would otherwise never show.
     if (level > ceiling)
-      return policy.endedStrandReach === undefined
+      return policy.endedStrandReach === undefined ||
+        (mode === "foundation" &&
+          (frontier.strands[strand]?.independent ?? 0) <
+            support.demonstratedSuccesses)
         ? ceiling
         : Math.max(ceiling, level - policy.endedStrandReach);
     return level < floor &&

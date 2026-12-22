@@ -104,15 +104,26 @@ test("early success probes on alternate problems, foundation checks return once 
   );
   assert.equal(summarize(attempts, ["powers-of-ten"])[0].attempts, 0);
 });
-test("a strand that ended years below the learner takes no turn as work at their level", () => {
+test("a strand that ended years below the learner takes only foundation turns, until it has been shown", () => {
   // Precalculus, twenty answers in: past the warm start and the openers.
   const state = createFrontierState(12, undefined, undefined, true);
-  const frontier = readFrontierState(state, now);
-  frontier.overall.answered = 20;
+  const climbing = readFrontierState(state, now);
+  climbing.overall.answered = 20;
+  // Once placed, the twenty-first problem is a foundation turn.
+  const placed = { ...climbing, climbing: false };
+  const shown = {
+    ...placed,
+    strands: Object.fromEntries(
+      [...new Set(skills.map((skill) => skill.strand))].map((strand) => [
+        strand,
+        { ...climbing.overall, independent: 2 },
+      ]),
+    ),
+  };
   const parameters = practiceParameters();
   delete parameters.endedStrandReach;
   const before = createPracticePolicy(parameters);
-  const farBelow = (policy: PracticePolicy) =>
+  const farBelow = (policy: PracticePolicy, frontier = climbing) =>
     Array.from({ length: 200 }, (_, seed) =>
       planMixedPractice({
         policy,
@@ -130,6 +141,8 @@ test("a strand that ended years below the learner takes no turn as work at their
       .filter(({ template }) => templateGrade(template, nodes) <= 8).length;
   assert.ok(farBelow(before) > 40, `before: ${farBelow(before)}`);
   assert.equal(farBelow(DEFAULT_PRACTICE_POLICY), 0);
+  assert.ok(farBelow(DEFAULT_PRACTICE_POLICY, placed) > 40);
+  assert.equal(farBelow(DEFAULT_PRACTICE_POLICY, shown), 0);
 });
 test("spacing credits separated retrievals, not a burst of same-minute answers", () => {
   const burst = Array.from({ length: 5 }, (_, index) =>

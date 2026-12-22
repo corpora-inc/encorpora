@@ -66,6 +66,8 @@ test("SAT focus selects exactly the task-mapped families, including registry ext
 
 test("focused selection supports weak foundations, mature work, skips, errors, and review without excluded fallback", () => {
   const config = satPracticeConfiguration(templates);
+  // Ratios and percents end in grade 7 and stay on the test at every level.
+  assert.equal(config.policy.endedStrandReach, undefined);
   for (const start of [1, 6, 10, 12]) {
     const attempts: Outcome[] = [];
     const forbidden = generateProblem("logarithm-value", `sat-test-${start}`);

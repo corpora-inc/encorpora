@@ -525,7 +525,7 @@ grade axis, windows/gaps count problems, and `sessionMs` uses milliseconds.
 | --- | --- |
 | `sampling` | Competitive utility window and sampling temperature |
 | `target` | Offset from estimated level, uncertainty contribution, clamping to available material |
-| `endedStrandReach` | How far below the learner practice may still aim in a strand whose material ended there (measurement ends in grade 5). Past it, that material counts as easy work and returns by review and repair. Absent, the aim is always the strand's last material, however far below |
+| `endedStrandReach` | How far below the learner practice may still aim in a strand whose material ended there (measurement ends in grade 5). Past it, that material counts as easy work and returns by review and repair, and by foundation turns until the learner has got two right there on their own. SAT practice leaves it out. Absent, the aim is always the strand's last material, however far below |
 | `placement` | Assessment-only duration and whether scripted openers run |
 | `warmup` | A learner's first answers aimed below the estimate (offset and uncertainty widths), with no probe, and how far below a warm-up miss the next one sits |
 | `visitWarmup` | The same four numbers for a visit before an account (`visitPolicy`), whose start is a band the visitor just chose; a learner with an account never reads it. `startOffsets` gives one chosen start its own offset ("K to 2nd grade" opens on kindergarten work alone). Absent, a visit opens as `warmup` says. Compare two values with `scripts/simulate-visit-start.ts` |
