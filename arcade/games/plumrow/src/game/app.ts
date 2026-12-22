@@ -1326,8 +1326,9 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
       return
     }
     ending = { ...ending, answer }
-    if (answer.gift) dress()
+    // The flourish first, on the band that is playing; then what was given is put on.
     showMoment(answer, () => backToCard())
+    if (answer.gift) dress()
   }
 
   /** The losing drop taken back, free, once a game: the loss is taken back with it, so nothing is counted twice. */

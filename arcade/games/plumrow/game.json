@@ -179,6 +179,7 @@
   },
   "stress": true,
   "pilot": true,
+  "music": true,
   "media": {
     "image": "media/card.webp"
   },

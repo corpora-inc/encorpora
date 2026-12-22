@@ -32,6 +32,9 @@ function listening() {
       stop: () => {
         told.push("stop")
       },
+      dispose: () => {
+        told.push("let go")
+      },
       desk: () => null,
     } satisfies Band
   })
@@ -93,12 +96,31 @@ test("the title's own game ends without a dance, and a new orchard takes over wh
   sound.setState("shelf")
   sound.setTune("morning")
   sound.setTune("frost")
-  assert.deepEqual(told, ["orchard morning", "to title", "to shelf", "stop", "orchard frost", "to shelf"])
+  assert.deepEqual(told, ["orchard morning", "to title", "to shelf", "let go", "orchard frost", "to shelf"])
   sound.setTune("morning")
-  assert.deepEqual(told.slice(6), ["stop", "to shelf"], "an orchard put on again has the band it had")
+  assert.deepEqual(told.slice(6), ["let go", "orchard morning", "to shelf"], "never more than one is held")
 })
 
 test("every orchard a child can put on has a home of its own", () => {
   const orchards = ITEMS.filter((i) => i.shelf === "orchard")
   assert.equal(new Set(orchards.map((i) => orchard(i.id).tonic)).size, orchards.length)
+})
+
+test("an orchard won from the basket plays at once, however the game ended", () => {
+  for (const end of ["win", "lose", "shared"] as const) {
+    const { sound, told } = listening()
+    sound.setTune("morning")
+    sound.setState("calm")
+    sound[end]()
+    sound.ask()()
+    told.length = 0
+    sound.gift()
+    sound.setTune("frost")
+    assert.deepEqual(told, ["cue gift", "let go", "orchard frost", "to after"], end)
+  }
+  const { sound, told } = listening()
+  sound.setTune("morning")
+  sound.setState("end")
+  sound.setTune("frost")
+  assert.equal(told.filter((t) => t.startsWith("to ")).length, 1, "and nothing begins once time is up")
 })

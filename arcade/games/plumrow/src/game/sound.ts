@@ -29,7 +29,7 @@ const VOICES: Readonly<Record<AnimalId, Voice>> = {
 export type ScoreState = "title" | "shelf" | "calm" | "rising" | "danger" | "won" | "lost" | "shared" | "asking" | "end"
 
 /** The score, playing: what this file asks of it. */
-export type Band = Pick<Music<keyof typeof SCORE.states & string, keyof typeof SCORE.cues & string, keyof typeof SCORE.sounds & string>, "to" | "set" | "cue" | "sound" | "stop" | "desk">
+export type Band = Pick<Music<keyof typeof SCORE.states & string, keyof typeof SCORE.cues & string, keyof typeof SCORE.sounds & string>, "to" | "set" | "cue" | "sound" | "stop" | "dispose" | "desk">
 
 const WINS = ["win", "win2", "win3"] as const
 
@@ -39,8 +39,6 @@ export class Sound {
   private band: Band | null = null
   private orchard = ""
   private readonly make: (orchard: string) => Band
-  /** One band an orchard, kept: putting an orchard on again wakes the one it had. */
-  private readonly bands = new Map<string, Band>()
   private readonly lastWay = new Map<string, number>()
   private hints = 0
 
@@ -55,11 +53,11 @@ export class Sound {
   /** The orchard put on: its own home note, and its own pace. */
   setTune(id: string): void {
     if (this.band && id === this.orchard) return
-    this.band?.stop()
+    // One band at a time: the last one is let go, instruments and all.
+    this.band?.dispose()
     this.orchard = id
-    this.band = this.bands.get(id) ?? this.make(id)
-    this.bands.set(id, this.band)
-    this.go(this.state)
+    this.band = this.make(id)
+    this.settle()
   }
 
   /** Play says where it is. How a game ended is danced by its own flourish, once the row has flowered. */
@@ -67,6 +65,12 @@ export class Sound {
     if (state === this.state) return
     this.state = state
     this.go(state)
+  }
+
+  /** Take up where the game stands. An ending has had its dance: under the card it goes on quietly. */
+  private settle(): void {
+    if (this.state === "won" || this.state === "lost" || this.state === "shared") this.band?.to("after")
+    else this.go(this.state)
   }
 
   private go(state: ScoreState): void {
@@ -81,9 +85,7 @@ export class Sound {
     return () => {
       if (this.state !== "asking") return
       this.state = stood
-      // The dance is over: under the card it goes on quietly.
-      if (stood === "won" || stood === "lost" || stood === "shared") this.band?.to("after")
-      else this.go(stood)
+      this.settle()
     }
   }
 
