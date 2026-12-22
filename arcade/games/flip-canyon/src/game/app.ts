@@ -15,6 +15,7 @@ import { drawSprite, ProceduralArt } from "./art.ts"
 import { type Backdrop, makeBackdrop } from "./backdrop.ts"
 import type { Frame } from "./camera.ts"
 import { gainText, h, starRow, timeText } from "./dom.ts"
+import { CardGuard } from "./guard.ts"
 import { Hud } from "./hud.ts"
 import { Calls } from "./calls.ts"
 import { isWild, prepareWild, WILD_INDEX, wildLevel } from "../wild.ts"
@@ -71,6 +72,7 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
   )
   const seam = new Seam(arcade)
   const calls = new Calls()
+  const guard = new CardGuard()
   const format = (n: number) => new Intl.NumberFormat(arcade.settings.locale).format(n)
 
   let screen: Screen = "home"
@@ -188,6 +190,7 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
   const settings = { reducedMotion: () => arcade.settings.reducedMotion }
   const noHooks = {
     onFinish: () => {},
+    onSettled: () => {},
     onStunt: () => {},
     onCrash: () => {},
     onCheckpoint: () => {},
@@ -220,11 +223,11 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
     if (arcade.over) return
     seam.dropOffer()
     closeMenu()
-    const mid = seam.save.mid?.i === level.index ? seam.save.mid : null
+    // A run kept at a flag goes on, in the buggy it was in; with another chosen since, the level starts fresh.
+    const mid = seam.save.mid?.i === level.index && seam.save.mid.gc === currentVehicle().id ? seam.save.mid : null
     const tape = mid ? decodeTape(mid.g) : null
-    if (!tape) seam.dropRun()
     const boost = tape && mid ? mid.gb : seam.takeStartBoost()
-    run = new LevelRun(level, tape && mid ? vehicleById(mid.gc) : currentVehicle(), currentLook(), boost, ghostFor(level), runHooks, sound, settings, tape && mid ? { tape, attempts: mid.n } : null)
+    run = new LevelRun(level, currentVehicle(), currentLook(), boost, ghostFor(level), runHooks, sound, settings, tape && mid ? { tape, attempts: mid.n } : null)
     run.snapCamera(frame)
     attract = null
     attractAge = 0
@@ -257,6 +260,11 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
 
   const runHooks = {
     onFinish: (finish: Finish) => onFinish(finish),
+    onSettled: () => {
+      if (arcade.over || screen !== "play") return
+      seam.offerAfterFinish()
+      showResults()
+    },
     onStunt: (stunt: Stunt) => {
       const now = performance.now()
       const text = calls.stunt(stunt)
@@ -277,11 +285,8 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
     const r = run
     if (!r) return
     const look = currentLook()
-    const result = seam.finish(r.level, finish, { car: currentVehicle().id, paint: look.paint.id, wheels: look.wheels.id, decal: look.decal })
+    const result = seam.finish(r.level, finish, { car: r.vehicleId, paint: look.paint.id, wheels: look.wheels.id, decal: look.decal })
     lastResult = { level: r.level, finish, result, answer: null }
-    if (arcade.over) return
-    seam.offerAfterFinish()
-    showResults()
   }
 
   // ─── Offers: a problem between levels, never during one ────────────────────
@@ -305,6 +310,7 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
 
   const setScreen = (next: Screen, ...children: (HTMLElement | null)[]) => {
     screen = next
+    guard.lower()
     still = null
     screenEl.hidden = false
     screenEl.className = `screen ${next}`
@@ -493,9 +499,9 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
   }
 
   /** What play earns an item by, short, for its swatch. */
-  const earnText = (earn: Earn) => ("stars" in earn ? `${format(earn.stars)}★` : "levels" in earn ? `${format(earn.levels)} 🏁` : "wilds" in earn ? `${format(earn.wilds)} ⛰` : `${format(earn.stunts)} ↻`)
+  const earnText = (earn: Earn) => ("stars" in earn ? `${format(earn.stars)}★` : "levels" in earn ? `${format(earn.levels)} 🏁` : "wilds" in earn ? `${format(earn.wilds)}★ ⛰` : `${format(earn.stunts)} ↻`)
   const earnLabel = (earn: Earn) =>
-    "stars" in earn ? `${format(earn.stars)} stars` : "levels" in earn ? `${format(earn.levels)} levels finished` : "wilds" in earn ? `${format(earn.wilds)} wild canyons` : `${format(earn.stunts)} stunts landed`
+    "stars" in earn ? `${format(earn.stars)} stars` : "levels" in earn ? `${format(earn.levels)} levels finished` : "wilds" in earn ? `${format(earn.wilds)} stars in the wild canyons` : `${format(earn.stunts)} stunts landed`
 
   /** A shop item: chosen with a tap when the child has it, bought sooner where it can be, else what play earns it. */
   const swatch = (item: ShopItem, on: boolean, face: HTMLElement, pick: () => void, purchase: () => void) => {
@@ -656,14 +662,14 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
             "div",
             { class: "result-stunts" },
             finish.flips > 0 ? h("span", { class: "chip-stat", text: `${finish.flips} flip${finish.flips === 1 ? "" : "s"}` }) : null,
-            finish.perfects > 0 ? h("span", { class: "chip-stat", text: `${finish.perfects} perfect` }) : null,
+            finish.perfects > 0 ? h("span", { class: "chip-stat", text: `${finish.perfects} clean` }) : null,
           )
         : null,
       ),
       h(
         "div",
         { class: "result-side" },
-      ...shown.result.won.slice(0, 2).map((name) => h("div", { class: `reward${refresh ? "" : " fresh"}`, text: `New: ${name}` })),
+      ...shown.result.won.slice(0, 4).map((name) => h("div", { class: `reward${refresh ? "" : " fresh"}`, text: `New: ${name}` })),
       reward ? h("div", { class: `reward${fresh}`, text: reward }) : null,
       gained
         ? h("div", { class: `reward time${fresh}` }, h("span", { class: "clock-icon", attrs: { "aria-hidden": "true" } }), h("span", { text: `${gained} more time` }))
@@ -688,6 +694,7 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
     )
     setScreen("results", card)
     if (!refresh) {
+      guard.raise()
       sound.state("results")
       sound.stars(stars)
     }
@@ -705,7 +712,7 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
     if (visit.finished > 0) lines.push(h("p", { text: `${visit.finished} level${visit.finished === 1 ? "" : "s"} finished` }))
     if (visit.stars > 0) lines.push(h("p", { text: `+${visit.stars} ★` }))
     if (visit.flips > 0) lines.push(h("p", { text: `${visit.flips} flip${visit.flips === 1 ? "" : "s"}` }))
-    if (visit.perfects > 0) lines.push(h("p", { text: `${visit.perfects} perfect landing${visit.perfects === 1 ? "" : "s"}` }))
+    if (visit.perfects > 0) lines.push(h("p", { text: `${visit.perfects} clean landing${visit.perfects === 1 ? "" : "s"}` }))
     setScreen(
       "end",
       h(
@@ -723,7 +730,8 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
   // Hosts own pause. This menu is the child's own: Restart or Levels, opened
   // only when asked, the engine hushed while it is open.
   function openMenu(): void {
-    if (screen !== "play" || !run || arcade.over || menuOpen) return
+    // Past the flag the card is on its way: nothing to restart or leave.
+    if (screen !== "play" || !run || run.status === "finished" || arcade.over || menuOpen) return
     menuOpen = true
     hud.root.classList.add("menu-open")
     controls.release()
@@ -779,6 +787,15 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
     startLevel(upNext())
   })
 
+  const swallow = (event: Event) => {
+    event.preventDefault()
+    event.stopImmediatePropagation()
+  }
+  window.addEventListener("keydown", (event) => guard.keydown(event.key, event.repeat) && swallow(event), true)
+  window.addEventListener("keyup", (event) => guard.keyup(event.key) && swallow(event), true)
+  screenEl.addEventListener("click", (event) => event.isTrusted && guard.press() && swallow(event), true)
+  window.addEventListener("blur", () => guard.forget())
+
   window.addEventListener("keydown", (event) => {
     if (event.key === "Escape") {
       if (screen === "play") {
@@ -797,7 +814,7 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
         startLevel(after(lastResult.level) ?? lastResult.level)
       } else if (screen === "play" && event.key === "Enter" && run?.status === "crashed") run.restart()
     }
-    if (screen === "play" && (event.key === "r" || event.key === "R") && !menuOpen) {
+    if (screen === "play" && (event.key === "r" || event.key === "R") && !event.repeat && !menuOpen && run?.status !== "finished") {
       seam.dropRun()
       run?.restart()
     }
@@ -918,14 +935,14 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
       if (!menuOpen) run.update(dt, input, now, frame)
       hud.update(now, run.seconds, run.level.data.stars, run.progress, run.ghostProgress)
       const save = seam.save
-      const teach = (save.hint & HINT_DRIVE) === 0 && !run.started
+      const teach = ((save.hint & HINT_DRIVE) === 0 && !run.started) || run.held
       hud.pads((input & 2) !== 0, (input & 1) !== 0, run.airborne, teach, controls.last === "key")
       if (run.started && (save.hint & HINT_DRIVE) === 0) {
         save.hint |= HINT_DRIVE
         void seam.store()
       }
       // Until the first flip the pads light up in the air: press one and see.
-      const teachFlip = (save.hint & HINT_FLIP) === 0 && run.airborne && run.airTicks > 14
+      const teachFlip = !run.held && (save.hint & HINT_FLIP) === 0 && run.airborne && run.airTicks > 14
       hud.root.classList.toggle("teach-air", teachFlip)
       if (teachFlip && run.airTicks > 20 && (save.hint & HINT_AIR) === 0) {
         save.hint |= HINT_AIR
@@ -989,9 +1006,7 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
     document.documentElement.removeAttribute("data-paused")
   })
   arcade.on("time-up", () => {
-    // A run past its flag but not yet reported is kept now: saved, reported,
-    // its round ended with its stars. Any other open round ends with nothing.
-    run?.finishNow()
+    // A run past its flag was kept as it crossed. Any open round ends with nothing.
     seam.timeUp()
     closeMenu()
     controls.release()

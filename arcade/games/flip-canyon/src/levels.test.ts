@@ -80,3 +80,7 @@ test("every buggy is a real buggy: holding gas, each finishes every level, with 
     }
   }
 })
+
+test("two stars and three stars are two seconds apart or more", () => {
+  for (const level of LEVELS) assert.ok((level.data.stars[1] as number) - (level.data.stars[0] as number) >= 2, `level ${level.number}: ${level.data.stars}`)
+})

@@ -49,6 +49,9 @@ export function career(child: Child, sessions = 100): Career {
   const news: { session: number; what: string }[] = []
   const at = new Map<number, { stars: number; levels: number; wild: number }>()
   let wild = 0
+  let wildStars = 0
+  /** Stars in the canyons really driven: the rest are taken to give as many each. */
+  let usual = 0
   let stunts = 0
   let tries = 0
   for (let session = 1; session <= sessions; session++) {
@@ -57,7 +60,10 @@ export function career(child: Child, sessions = 100): Career {
       const done = LEVELS.every((l) => (records[l.index]?.stars ?? 0) > 0)
       if (done && wild >= DRIVEN) {
         left -= WILD_SECONDS + BETWEEN
-        if (left > -BETWEEN) wild++
+        if (left > -BETWEEN) {
+          wild++
+          wildStars += usual / DRIVEN
+        }
       } else {
         const level = done ? wildLevel(wild + 1) : nextLevel(records)
         const ride = run(child, level, tries++)
@@ -65,7 +71,11 @@ export function career(child: Child, sessions = 100): Career {
         // Time up in the middle of a run: it is driven again next time.
         if (left < -BETWEEN || !ride) continue
         stunts += ride.flips + ride.perfects
-        if (done) wild++
+        if (done) {
+          wild++
+          usual += starsFor(level, ride.ticks)
+          wildStars += starsFor(level, ride.ticks)
+        }
         else {
           if (level.slot === 0) news.push({ session, what: level.worldData.name })
           news.push({ session, what: `level ${level.number}` })
@@ -77,7 +87,7 @@ export function career(child: Child, sessions = 100): Career {
       if (levels >= 3) news.push({ session, what: "wild canyons" })
       for (const v of VEHICLES) if (v.unlock > 0 && stars >= v.unlock) news.push({ session, what: v.name })
       for (const w of WHEELS) if (w.stars > 0 && stars >= w.stars) news.push({ session, what: `${w.name} wheels` })
-      for (const p of PAINTS) if (p.wilds !== undefined ? wild >= p.wilds : p.stars > 0 && stars >= p.stars) news.push({ session, what: `${p.name} paint` })
+      for (const p of PAINTS) if (p.wilds !== undefined ? wildStars >= p.wilds : p.stars > 0 && stars >= p.stars) news.push({ session, what: `${p.name} paint` })
       for (const d of DECALS) if (d.earn && ("levels" in d.earn ? levels >= d.earn.levels : stunts >= d.earn.stunts)) news.push({ session, what: `${d.name} sticker` })
     }
     at.set(session, { stars: totalStars(records), levels: Object.keys(records).length, wild })

@@ -187,7 +187,8 @@ for (const config of CONFIGS) {
     // Everything a child can earn: three stars everywhere, plenty of stunts and wild canyons.
     starred(seam, 3)
     seam.save.stunts = 500
-    seam.save.wild = 500
+    seam.save.wild = 5000
+    seam.save.wildStars = 5000
     assert.equal(all().length, PAINTS.length + WHEELS.length + DECALS.length)
     for (const item of all()) assert.ok(item.have, `${item.id} is earned by play`)
     for (const item of all()) assert.equal(item.action, "choose", `${item.id} can be chosen`)
@@ -301,8 +302,9 @@ test("a wild canyon counts once, reports itself, touches no level, and names wha
   const run = (n: number) => seam.finish(wildLevel(n), { ticks: 6000, tape: [6000, 1], attempts: 1, flips: 0, perfects: 0, bestAir: 1, startBoost: 0 }, { car: "scout", paint: "tomato", wheels: "classic", decal: "none" })
   assert.deepEqual(run(1).won, [])
   assert.deepEqual(run(2).won, ["Sunset paint"])
-  assert.deepEqual(run(2).won, [])
+  assert.deepEqual(run(2).won, [], "the same stars do not count twice")
   assert.equal(seam.save.wild, 2)
+  assert.equal(seam.save.wildStars, 2)
   assert.deepEqual(seam.save.lv, {})
   assert.equal(of("report").length, 3)
 })

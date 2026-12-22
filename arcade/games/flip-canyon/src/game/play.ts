@@ -32,8 +32,14 @@ export type Finish = {
 
 export type Stunt = { readonly flips: number; readonly back: boolean; readonly perfect: boolean; /** Seconds in the air. */ readonly air: number }
 
+/** Seconds in the air that make a jump a long one. */
+export const LONG_JUMP = 1.3
+
 export type RunHooks = {
+  /** The flag is crossed: called on that very tick, so nothing that follows can lose it. */
   readonly onFinish: (finish: Finish) => void
+  /** The flourish after the flag is over: time for the card. */
+  readonly onSettled: () => void
   readonly onStunt: (stunt: Stunt) => void
   readonly onCrash: () => void
   readonly onCheckpoint: () => void
@@ -63,7 +69,9 @@ export class LevelRun {
   private freezeUntil = 0
   private restartAt = 0
   private finishedAt = 0
-  private reported = false
+  private settled = false
+  /** Clean landings worth saying: after a flip or a long jump. */
+  private cleans = 0
   private readonly prev = emptyPose()
   private readonly cur = emptyPose()
   private readonly gPrev = emptyPose()
@@ -147,6 +155,11 @@ export class LevelRun {
     return this.vehicle.id
   }
 
+  /** Going on from a flag, and waiting for a pedal. */
+  get held(): boolean {
+    return this.waiting
+  }
+
   get boostAtStart(): number {
     return this.startBoost
   }
@@ -166,7 +179,8 @@ export class LevelRun {
     this.acc = 0
     this.restartAt = 0
     this.finishedAt = 0
-    this.reported = false
+    this.settled = false
+    this.cleans = 0
     this.started = false
     this.squash = this.squashV = 0
     this.lastVX = this.lastVY = 0
@@ -287,19 +301,19 @@ export class LevelRun {
     // Sound.
     this.sound.frame(this.sim, input)
 
-    if (now >= this.finishedAt + FINISH_HOLD_MS) this.finishNow()
+    if (this.finishedAt > 0 && !this.settled && now >= this.finishedAt + FINISH_HOLD_MS) {
+      this.settled = true
+      this.hooks.onSettled()
+    }
   }
 
-  /** Report a crossed flag now, without waiting out the hold (time is up). Once per finish. */
-  finishNow(): void {
-    if (this.finishedAt <= 0 || this.reported) return
-    this.reported = true
+  private finish(): void {
     this.hooks.onFinish({
       ticks: this.sim.finishTick,
       tape: this.recorder.tape,
       attempts: this.attempts,
       flips: this.sim.stats.flips,
-      perfects: this.sim.stats.perfects,
+      perfects: this.cleans,
       bestAir: this.sim.stats.bestAir,
       startBoost: this.startBoost,
     })
@@ -360,6 +374,7 @@ export class LevelRun {
         break
       }
       case "stunt": {
+        if (event.perfect && (event.flips > 0 || event.air >= LONG_JUMP)) this.cleans += 1
         this.hooks.onStunt({ flips: event.flips, back: event.back, perfect: event.perfect, air: event.air })
         if (event.perfect) {
           // Hit-stop: a short freeze that sells the landing.
@@ -400,6 +415,7 @@ export class LevelRun {
         break
       case "finish": {
         this.finishedAt = now
+        this.finish()
         const fx = this.track.finishX
         const colors = ["#ff5a7a", "#ffd23f", "#5cf2d0", "#7fa8ff", "#ff9a3c", "#ffffff"]
         for (let i = 0; i < (calm ? 24 : 70); i++) {

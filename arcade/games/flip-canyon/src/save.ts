@@ -41,6 +41,9 @@ export type SaveData = {
   stunts: number
   /** Wild canyons finished. The next one is this plus one. Older saves have none. */
   wild: number
+  /** Stars won in the wild canyons, and how many the newest gave. */
+  wildStars: number
+  wildLast: number
   /** A run stopped past a checkpoint: its level, its inputs up to the flag, and what drove it. */
   mid?: MidRun
 }
@@ -55,7 +58,7 @@ export const SAVE_LIMIT = 32 * 1024
 const SAVE_BUDGET = 30 * 1024
 
 export function emptySave(): SaveData {
-  return { v: 1, lv: {}, car: "scout", paint: "tomato", wheels: "classic", decal: "none", own: [], decals: ["none"], hint: 0, boost: 0, stunts: 0, wild: 0 }
+  return { v: 1, lv: {}, car: "scout", paint: "tomato", wheels: "classic", decal: "none", own: [], decals: ["none"], hint: 0, boost: 0, stunts: 0, wild: 0, wildStars: 0, wildLast: 0 }
 }
 
 const str = (value: unknown, fallback: string, max = 24) => (typeof value === "string" && value.length <= max ? value : fallback)
@@ -104,11 +107,14 @@ export function readSave(raw: unknown): SaveData {
   save.boost = num(data["boost"], 0, 0, 5)
   save.stunts = Math.round(num(data["stunts"], 0, 0, 1e6))
   save.wild = Math.round(num(data["wild"], 0, 0, 1e6))
+  // One star each for canyons finished before stars were kept.
+  save.wildStars = Math.round(num(data["wildStars"], save.wild, save.wild, 3e6))
+  save.wildLast = save.wild > 0 ? Math.round(num(data["wildLast"], 1, 1, 3)) : 0
   const mid = data["mid"]
   if (typeof mid === "object" && mid !== null) {
     const m = mid as Record<string, unknown>
     const i = m["i"]
-    const known = Number.isSafeInteger(i) && (i as number) >= 0 && ((i as number) < LEVELS.length || (i as number) === WILD_BASE + save.wild + 1)
+    const known = Number.isSafeInteger(i) && (i as number) >= 0 && ((i as number) < LEVELS.length || ((i as number) > WILD_BASE && (i as number) <= WILD_BASE + save.wild + 1))
     if (known && m["gv"] === PHYSICS_VERSION && typeof m["g"] === "string" && m["g"].length < 8000 && decodeTape(m["g"]) !== null) {
       save.mid = { i: i as number, g: m["g"], gv: PHYSICS_VERSION, gc: str(m["gc"], "scout"), gb: num(m["gb"], 0, 0, 5), n: Math.round(num(m["n"], 1, 1, 999)) }
     }
@@ -135,7 +141,10 @@ export function mergeSaves(ours: SaveData, theirs: SaveData): SaveData {
   merged.hint = ours.hint | theirs.hint
   merged.boost = Math.max(ours.boost, theirs.boost)
   merged.stunts = Math.max(ours.stunts, theirs.stunts)
-  merged.wild = Math.max(ours.wild, theirs.wild)
+  const further = theirs.wild > ours.wild || (theirs.wild === ours.wild && theirs.wildStars > ours.wildStars) ? theirs : ours
+  merged.wild = further.wild
+  merged.wildLast = further.wildLast
+  merged.wildStars = Math.max(ours.wildStars, theirs.wildStars)
   return merged
 }
 

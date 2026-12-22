@@ -37,8 +37,9 @@ const down = (s: number) => Math.floor(s * 2) / 2
 /** Three- and two-star seconds, from the gas-only time and the flipping driver's, fastest first. */
 export function starTimes(number: number, gas: number, flips: readonly number[]): [number, number] {
   const usual = flips[Math.min(2, flips.length - 1)] as number
-  const three = Math.min(up(usual + 0.3), down(gas - 0.6))
-  const two = number <= GENTLE ? Math.max(three + 3, Math.ceil(gas * 1.25)) : Math.max(three + 0.5, down(gas - 0.05))
+  // Two seconds or more between them, so that two stars is a place to stop on the way.
+  const three = Math.min(up(usual + 0.3), number <= GENTLE ? down(gas - 0.6) : down(gas - 0.05) - 2)
+  const two = number <= GENTLE ? Math.max(three + 3, Math.ceil(gas * 1.25)) : down(gas - 0.05)
   return [three, two]
 }
 
@@ -47,7 +48,7 @@ function solve(level: LevelRef): { gas: Drive; best: Drive; stars: [number, numb
   const gas = drive(track, scout, { flips: false })
   if (!gas) throw new Error(`level ${level.number}: holding gas does not finish`)
   const runs: Drive[] = []
-  const goal = Math.floor((gas.ticks / TICK_HZ - 0.6) * 2) / 2
+  const goal = level.number <= GENTLE ? down(gas.ticks / TICK_HZ - 0.6) : down(gas.ticks / TICK_HZ - 0.05) - 2
   // Eight tries; more, letting some jumps go by, only where none beats the gas-only driver by enough.
   for (let seed = 0; seed < 8 || (seed < 60 && (runs.length === 0 || Math.min(...runs.map((r) => r.ticks)) / TICK_HZ > goal)); seed++) {
     const run = drive(track, scout, { flips: true, error: seed === 0 ? 0 : 0.06, skip: seed < 8 ? 0 : 0.5, seed })

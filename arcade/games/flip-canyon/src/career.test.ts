@@ -28,5 +28,5 @@ test("holding one button does not win everything; flipping does", () => {
 test("the wild canyons' paints come one at a time, further and further apart", () => {
   const wilds = PAINTS.flatMap((p) => (p.wilds === undefined ? [] : [p.wilds]))
   assert.ok(wilds.length >= 12)
-  for (let i = 1; i < wilds.length; i++) assert.ok((wilds[i] as number) > (wilds[i - 1] as number) && (wilds[i] as number) - (wilds[i - 1] as number) <= 30)
+  for (let i = 1; i < wilds.length; i++) assert.ok((wilds[i] as number) > (wilds[i - 1] as number) && (wilds[i] as number) - (wilds[i - 1] as number) <= 45)
 })

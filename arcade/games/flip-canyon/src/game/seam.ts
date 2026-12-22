@@ -260,8 +260,15 @@ export class Seam {
     const hadBefore = this.haves()
     delete this.save.mid
     if (isWild(level)) {
-      // A wild canyon is new each time: no best to beat, one more finished.
-      this.save.wild = Math.max(this.save.wild, level.number)
+      // A wild canyon is new each time: no best to beat. Its stars count once; the newest can be driven again for more.
+      if (level.number > this.save.wild) {
+        this.save.wild = level.number
+        this.save.wildLast = 0
+      }
+      if (level.number === this.save.wild && stars > this.save.wildLast) {
+        this.save.wildStars += stars - this.save.wildLast
+        this.save.wildLast = stars
+      }
       this.visit.finished += 1
       void this.store()
       this.arcade.report("canyon-finished", { canyon: Math.min(99999, level.number), seconds: Math.round((finish.ticks / TICK_HZ) * 10) / 10, stars })
@@ -298,6 +305,7 @@ export class Seam {
   private haves(): string[] {
     const stars = totalStars(this.records())
     return [
+      ...(this.wildOpen() ? ["Wild canyons"] : []),
       ...VEHICLES.filter((v) => v.unlock <= stars).map((v) => v.name),
       ...PAINTS.filter((p) => this.hasItem(p)).map((p) => `${p.name} paint`),
       ...WHEELS.filter((w) => this.hasItem(w)).map((w) => `${w.name} wheels`),
@@ -313,7 +321,7 @@ export class Seam {
   /** A stunt landed. */
   stunt(stunt: Stunt): void {
     this.visit.flips += stunt.flips
-    if (stunt.perfect) this.visit.perfects += 1
+    if (stunt.perfect && (stunt.flips > 0 || stunt.air >= 1.3)) this.visit.perfects += 1
     this.save.stunts += 1
   }
 
@@ -407,7 +415,7 @@ export class Seam {
     if (earn === null) return true
     if ("stars" in earn) return totalStars(this.records()) >= earn.stars
     if ("levels" in earn) return this.levelsFinished() >= earn.levels
-    if ("wilds" in earn) return this.save.wild >= earn.wilds
+    if ("wilds" in earn) return this.save.wildStars >= earn.wilds
     return this.save.stunts >= earn.stunts
   }
 
@@ -440,7 +448,7 @@ export class Seam {
 
   /** The next paint a wild canyon will win. */
   nextWildPaint(): Paint | null {
-    return PAINTS.find((p) => p.wilds !== undefined && p.wilds > this.save.wild) ?? null
+    return PAINTS.find((p) => p.wilds !== undefined && p.wilds > this.save.wildStars) ?? null
   }
 
   shop(): Shop {

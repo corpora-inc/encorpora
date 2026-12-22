@@ -39,3 +39,7 @@ test("holding gas earns one star in a wild canyon; flips earn more", () => {
   }
   assert.ok(better >= 7, `flips earned more in ${better} of 8`)
 })
+
+test("every wild canyon up to the three-hundredth can be built", () => {
+  for (let n = 56; n <= 300; n++) assert.ok(wildLevel(n).data.stars[0] > 5, `wild ${n}`)
+})

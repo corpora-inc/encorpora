@@ -201,11 +201,11 @@ export const paletteOf = (look: Look, scheme: Scheme): Palette => PALETTES[look]
 /**
  * Paints for the buggy. `stripe` is drawn over the body; `trim` on the cage and
  * bumpers. Every paint is earned by play at `stars`; `sku`, where the host
- * sells it, buys it sooner. `wilds` ones are earned by wild canyons finished.
+ * sells it, buys it sooner. `wilds` ones are earned by stars won in the wild canyons.
  */
 export type Paint = { readonly id: string; readonly name: string; readonly body: string; readonly shade: string; readonly stripe: string; readonly trim: string; readonly stars: number; readonly sku: string | null; readonly wilds?: number; readonly pattern?: "stars" | "chrome" | "flames" }
 
-export const PAINTS: readonly Paint[] = [
+export const PAINTS: Paint[] = [
   { id: "tomato", name: "Tomato", body: "#ff5a3c", shade: "#d23d25", stripe: "#fff1d6", trim: "#ffd23f", stars: 0, sku: null },
   { id: "sky", name: "Sky", body: "#3fa7ff", shade: "#2477cf", stripe: "#ffffff", trim: "#ffd23f", stars: 0, sku: null },
   { id: "lime", name: "Lime", body: "#8be04e", shade: "#5aa52c", stripe: "#1f3d16", trim: "#ffffff", stars: 4, sku: "paint-lime" },
@@ -234,6 +234,25 @@ export const PAINTS: readonly Paint[] = [
   { id: "aurora", name: "Aurora", body: "#145a5a", shade: "#0b3a3c", stripe: "#7dffb0", trim: "#c08aff", stars: 0, sku: null, wilds: 240 },
   { id: "legend", name: "Legend", body: "#1b1730", shade: "#0e0b1d", stripe: "#ffd23f", trim: "#ff5a7a", stars: 0, sku: null, wilds: 270 },
 ]
+
+/** Past the named ones the wild canyons go on winning paints, each a new colour. */
+const FIRST = ["Dusk", "Moss", "Plum", "Sand", "Berry", "Teal"]
+const SECOND = ["Comet", "Meadow", "Ember", "River", "Candy"]
+const LAST_NAMED = 270
+for (let k = 0; k < FIRST.length * SECOND.length; k++) {
+  const hue = Math.round(k * 137.5 + 20) % 360
+  PAINTS.push({
+    id: `wild-${k + 1}`,
+    name: `${FIRST[k % FIRST.length]} ${SECOND[k % SECOND.length]}`,
+    body: `hsl(${hue} 72% ${k % 3 === 0 ? 38 : 58}%)`,
+    shade: `hsl(${hue} 70% ${k % 3 === 0 ? 24 : 42}%)`,
+    stripe: `hsl(${(hue + 150) % 360} 90% 82%)`,
+    trim: `hsl(${(hue + 210) % 360} 80% 62%)`,
+    stars: 0,
+    sku: null,
+    wilds: LAST_NAMED + 45 * (k + 1),
+  })
+}
 
 /** Wheel sets, earned like paints: by play at `stars`, sooner with `sku` where the host sells it. */
 export type WheelSet = { readonly id: string; readonly name: string; readonly hub: string; readonly tyre: string; readonly spokes: number; readonly stars: number; readonly sku: string | null; readonly style: "spokes" | "star" | "daisy" | "gold" }

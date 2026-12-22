@@ -21,7 +21,7 @@ After three levels the **wild canyons** open: a new level every time, without
 end. Each is built from its number by a seed out of its world's own stretches
 (`src/wild.ts`), and kept only if holding gas finishes it without a crash, so
 wild canyon 12 is the same place for every child. When every level is finished,
-Play goes to the next one. Seventeen paints are won there, one after another.
+Play goes to the next one. The stars won there bring new paints, one after another.
 
 The game is whole with points or problems turned off. Every paint and wheel
 set is earned by stars or wild canyons, and every sticker by levels finished or stunts landed.
@@ -198,7 +198,7 @@ and, in each jump, picks one lean (which way, how long) that should land, with
 its timing up to 90 ms off.
 
 - **Three stars**: the flipping driver's third best of eight runs and 0.3 s,
-  rounded up to the half second; always at least 0.6 s under the gas-only run.
+  rounded up to the half second; and two seconds or more under two stars.
 - **Two stars**: on the first three levels, the gas-only run with a quarter to
   spare. From level 4, just under the gas-only run: a flip or two earns it.
 
@@ -251,14 +251,14 @@ new things so far (a level, a world, a buggy, a paint, wheels, a sticker).
 | Session | Only holds gas | Flips one jump in three | Flips wherever one fits |
 |---|---|---|---|
 | 1 | 3, 6★, 0, 9 | 4, 8★, 0, 11 | 4, 11★, 0, 13 |
-| 5 | 15, 18★, 0, 29 | 15, 24★, 0, 32 | 15, 32★, 0, 33 |
-| 10 | 24, 27★, 8, 44 | 24, 43★, 8, 46 | 24, 48★, 9, 49 |
-| 20 | 24, 27★, 39, 49 | 24, 43★, 39, 51 | 24, 48★, 40, 53 |
-| 50 | 24, 27★, 129, 54 | 24, 43★, 129, 56 | 24, 48★, 130, 58 |
-| 100 | 24, 27★, 279, 59 | 24, 43★, 279, 61 | 24, 48★, 280, 63 |
+| 5 | 14, 17★, 0, 28 | 15, 25★, 0, 32 | 14, 34★, 0, 33 |
+| 10 | 24, 27★, 6, 44 | 24, 42★, 9, 47 | 24, 57★, 8, 51 |
+| 20 | 24, 27★, 37, 48 | 24, 42★, 39, 51 | 24, 57★, 39, 56 |
+| 50 | 24, 27★, 127, 54 | 24, 42★, 129, 56 | 24, 57★, 129, 62 |
+| 100 | 24, 27★, 277, 59 | 24, 42★, 279, 61 | 24, 57★, 279, 68 |
 
 The first eight sessions each bring something new, and never ten in a row
-bring nothing (the longest is nine, after session 57), not counting that every
+bring nothing (the longest is nine, late on), not counting that every
 wild canyon is a new level. Held by `src/career.test.ts`. The simulated child
 takes the first stars it gets and moves on; going back for more is not counted.
 
@@ -287,8 +287,9 @@ clamped, so a bad message draws nothing strange.
   as it was") where the offer was.
 - A run that has passed a checkpoint is kept there (its inputs, replayed), so
   when time runs out or the page closes, Play goes on from that flag.
-- At time-up a run already past its flag is kept at once (saved, reported, its
-  round ended with its stars), then the end card shows.
+- A finish is saved, reported and its round ended on the tick the flag is
+  crossed; the flourish and the card follow. The card ignores presses for a
+  moment, so a thumb still driving does not answer it (`src/game/guard.ts`).
 - The game names no amount of time or points of its own: added time is the
   host's `secondsAdded` with a clock; prices and the balance are the host's
   bare numbers beside the coin.
