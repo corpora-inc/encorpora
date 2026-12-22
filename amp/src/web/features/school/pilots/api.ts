@@ -17,7 +17,10 @@ const buyerUrlSchema = z.string().transform((value, context) => {
   try {
     return absoluteBuyerUrl(value, window.location.origin);
   } catch (error) {
-    console.warn("The buyer link from the server isn’t one AMP can open", error);
+    console.warn(
+      "The buyer link from the server isn’t one AMP can open",
+      error,
+    );
     context.addIssue({ code: "custom", message: "Invalid buyer link" });
     return z.NEVER;
   }
@@ -32,6 +35,8 @@ const classAuthorizationSchema = z.object({
       version: z.string(),
     })
     .nullable(),
+  /** The school's or district's agreement in force: it covers a new class. */
+  institution: z.object({ acceptedAt: z.string() }).nullable().default(null),
 });
 export const classAuthorizationOptions = (
   session: AuthSession,

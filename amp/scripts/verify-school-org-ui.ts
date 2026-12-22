@@ -187,7 +187,8 @@ const vite = await createServer({
 await vite.listen();
 
 const agreement = (signerName: string, signerTitle: string) => ({
-  version: "fixture-1",
+  // An earlier version, so Privacy shows its offer of the current one.
+  version: "2026-11-06",
   signerName,
   signerTitle,
 });

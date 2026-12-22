@@ -294,6 +294,124 @@ A table is a figure part: a header row, a label column and the body, with cells 
 
 `independence-test` is the reference: a two-way table built from a story, `given` restricting it to a row and later to a column, the mosaic with a straight edge (independent) and a broken one (not), four groups against one dashed line, and the product rule as the area of one cell.
 
+### Numbered cells, and colour that stays
+
+A `grid` can write in its own cells. No point or label per cell is needed.
+
+```json
+{ "figure": { "view": [-0.3, -0.3, 8.3, 3.3], "points": { "T": [0, 3] },
+  "parts": [ { "id": "s", "grid": [8, 3], "at": "T", "cells": { "from": 51, "to": 73 }, "start": true } ] },
+  "beats": [
+    { "say": "Fifty-six, sixty-four, seventy-two.", "do": [ { "do": "tint", "target": "s.col.6", "fill": "gold-fill", "at": "Fifty-six" } ] },
+    { "say": "The rest say nothing about the claim.", "do": [ { "do": "dim", "target": ["s.1-5", "s.7-13", "s.15-21", "s.23"], "at": "rest" } ] },
+    { "say": "So fifty-six breaks it.", "do": [ { "do": "tint", "target": "s.6", "fill": "warm-fill", "at": "breaks" } ] } ] }
+```
+
+- `cells` counts (`{ "from": 51, "to": 73, "by": 1 }`; cells past `to` stay empty) or lists what each cell says, row by row, as prose with `$math$` (`""` for an empty cell). One type size serves the whole grid: `text` (`s`, `m`, `l`) or as much smaller as the longest text needs.
+- **A cell's name is its place, not its number.** Above, `s.6` holds 56. `s.8-14` is a run, `s.row.2` and `s.col.3` count from 1, `s.cells` is all of them. `show`, `hide`, `highlight`, `tint` and `dim` take any of these.
+- `"later": true` starts with empty cells; each text waits for `show s.6`, `s.row.2` or `s.cells`. The grid itself still needs `start` or `show s`.
+- `fills` colours cells from the start, row by row: `["gold-fill", "none", ...]`.
+- `tint` gives a cell a fill that stays after the beat, until another `tint` replaces it; `"fill": "none"` takes it off. It works on a table's cells too (`t.row.1`, `t.col.2`, `t.cell.1.2`), so a truth table keeps its true rows marked, and on a whole `poly`, `circle`, `angle`, `sweep` or grid. Use `highlight` to point at something for a moment, `tint` to record what was decided.
+- `dim` sets a cell, or any part, back for good while keeping it readable; `show` brings it back.
+- `given` on a run draws a gold frame round it and dims the rest. The next `given` slides the frame to its own run, so a binary search narrows: `{"do":"given","target":"s.8-14"}`, then `s.12-14`. `"s"` releases it. The run must be one rectangle: part of one row, or whole rows.
+- Without a word (`at`) in a shot's first beat, `tint` and `dim` set the state the shot opens in.
+- Size: a cell must be at least 80 by 32 pixels on the card, and its text at least 28 px. That is about 10 columns of two-digit square cells. Give a `view` just outside the grid, and wrap a long list into rows (14 numbers as `[7, 2]`). `--dry` names the largest grid that fits.
+
+`film/fixtures/cells/` holds three short examples: a counterexample search, a binary search, and a truth table with a two-dice grid.
+
+### Matrices
+
+List the matrices. The kit lays them side by side, sizes the columns and reserves the room for everything the shot will do, so a figure of matrices needs no `view` and no points (`"points": {}`).
+
+```json
+{ "figure": { "points": {}, "parts": [
+    { "id": "B", "matrix": [["1", "-2"], ["-3", "2"]], "name": "B", "start": true },
+    { "id": "A", "matrix": [["1", "-3"], ["1", "-2"]], "name": "A", "start": true },
+    { "id": "BA", "matrix": { "of": ["B", "A"] }, "cross": true, "start": true } ] },
+  "beats": [
+    { "say": "Lift row one of *B* and stand it by column one of *A*. One times one is one. Negative two times one is negative two. The sum, negative one, lands where they cross.", "pause": 0.8, "do": [
+      { "do": "multiply", "target": ["B.row.1", "A.col.1"], "into": "BA.1.1", "at": "Lift", "products": ["is", "is"], "sum": "sum" } ] } ] }
+```
+
+- `matrix` is its rows of TeX entries, at most 6 by 6, or `{ "of": ["B", "A"] }`: the product of two matrices listed before it. The kit computes it; its brackets show and its entries wait to be found.
+- `name` goes above (`"A^{-1}"`); `rows` and `cols` name the rows and columns (prose, for a matrix of data); `op` is the sign before it (`"="`, `"+"`; a product has `=` already); `brackets` is `square`, `round` or `bars` (a determinant); `"line": 2` puts a matrix on a second line (`AB` over `BA`); `"later": true` keeps the entries back.
+- `"cross": true` on a product of exactly two matrices sets it where the rows of the first cross the columns of the second. It is the larger picture, and it shows why row 1 and column 2 make entry 1, 2. Leave it out to read `A X = B` as it is written.
+- Names: `A.1.2` (row, then column), `A.row.1`, `A.col.2`, `A.main` and `A.off` (the diagonals), `A.entries`. `show`, `hide`, `highlight`, `tint`, `dim` and `given` take any of them. A name is a place: after a `swap`, `A.1.1` is whatever stands there now. Points can sit beside one: `{ "anchor": ["A", "right:1"] }`, `"1,2"`, `"bottom:2"`.
+
+| Action | Does |
+|---|---|
+| `{"do":"multiply","target":["A.row.1","X.col.1"],"into":"AX.1.1"}` | The row lifts, turns and stands against the column on a bench; the paired products are written, then their sum, which flies to `into`. `products` and `sum` are later words of the beat: one word for each product, in order (or the first one's), and the total's. Without `into` the sum stays on the bench. |
+| `{"do":"multiply","target":["A.main","A.off"]}` | The determinant of a 2 by 2: `ad`, `bc`, and their difference. |
+| `{"do":"swap","target":"A.main"}` | Two entries change places; also `["A.1.1","A.2.2"]`, two rows or two columns. |
+| `{"do":"negate","target":"A.off"}` | The entries change sign. |
+| `{"do":"divide","target":"A","by":"4"}` | Every entry divided, in lowest terms. |
+| `{"do":"send","target":"e1","to":["A.row.1","B.1.1"]}` | An equation written on the board (`"id": "e1"`) fills the matrix: each coefficient flies from its own place in the line, then the constant. Write the line first, unknowns on the left. The order of the unknowns is read from the column of letters in the figure, or give `"vars": ["x","y"]`. |
+
+- The kit does the arithmetic with integers, decimals, `\frac{a}{b}` and letters (`x`, `3k`), and refuses an entry that disagrees with it. A row times the column of unknowns writes the left side of the equation.
+- A row or column used again in the next `multiply` stays standing and only the other changes. The work stays on the bench until the next `multiply` or `{"do":"hide","target":"A.work"}`, with any matrix's id.
+- A row and a column of different lengths, with no `into`, stand side by side with a `?` where a partner is missing: the product is not defined.
+- After the sum is said it takes about a second and a half to land. Give the beat a `pause`, or go on talking about the entry.
+- The bench's room is empty until the first `multiply`. Introduce the matrices in a shot of their own when that takes more than a sentence or two.
+- To put matrices beside other parts (a plane, a triangle), give the first matrix `at` (the top-left corner of them all) and `size` (one entry's height).
+
+`fixtures/matrix/` holds three examples: a product in a cross, a system sent from the board, and a 2 by 2 inverse.
+
+### Cards: sentences put in order or matched
+
+`cards` are sentences on paper. They wrap, and they move into numbered places: the lines of a proof put in order, a reason beside each statement, a term beside its meaning. The kit sizes the type and arranges everything, so a card alone in its figure needs no point and no view.
+
+```json
+{ "figure": { "points": {}, "parts": [ { "id": "p", "start": true,
+    "heads": ["Statement", "Reason"],
+    "slots": ["$\\ell\\parallel m$", "$\\angle 1\\cong\\angle 4$"],
+    "cards": { "given": "Given", "linear": "Linear pair", "vertical": "Vertical angles are congruent" } } ] },
+  "beats": [
+    { "say": "The parallel lines are given.", "do": [ { "do": "send", "target": "p.given", "to": "p.slot.1", "at": "given" } ] },
+    { "say": "One and four: a linear pair? No.", "do": [ { "do": "send", "target": "p.linear", "to": "p.slot.2", "at": "linear" }, { "do": "strike", "target": "p.linear", "at": "No" } ] },
+    { "say": "They are opposite, so vertical.", "do": [ { "do": "send", "target": "p.linear", "to": "p.tray", "at": "opposite" }, { "do": "send", "target": "p.vertical", "to": "p.slot.2", "at": "vertical" } ] } ] }
+```
+
+- **A list to put in order**: give only `cards`. Each card sits in its own numbered slot, in the order written. `send` one to a slot and the cards between close up; `swap` two. This is the largest type: use it when no card is a decoy.
+- **A tray and empty slots**: add `"slots": 4`. The cards wait in a tray below or beside the slots, whichever sets larger type. Use it when some cards do not belong.
+- **Matching**: `slots` lists what each row says, a phrase or a statement, and the card lands beside it.
+- **A two-column proof built from nothing**: `"slots": 4, "reasons": true` gives each row a second place, `p.reason.1`.
+- `heads` names the columns. A card written `{ "tag": "5", "text": "..." }` shows its number in the problem. `placed` starts a card in a place (`{"given": "slot.1"}`). `later` lists cards that wait for their own `show`.
+- `send` takes `p.slot.2`, `p.reason.2`, `p.slots` (the next free one) or `p.tray`. A list of cards goes to that slot and the ones after it. A slot that is taken refuses a card from the tray: send its card away first, or `swap` them.
+- `strike` rules a line through every row of a card. It stays struck wherever it goes, so send a wrong reason back to the tray and it is still seen to be wrong.
+- `highlight` takes a card, a place (`p.slot.2`) or every place (`p.slots`), with `ink` and `hold` as for any part.
+- Text is never smaller than 34 px. About eight short cards fit with a tray, or six of two lines in a list. `--dry` says when they do not: shorten the sentences first. Long formulas are set smaller before they are broken over two lines.
+- To share the figure with a drawing, give the cards `at` (their top-left corner), `w` and `h` in the figure's units, and the figure a `view`.
+
+`film/fixtures/cards/` has a list put in order and a two-column proof with a wrong reason.
+
+### Sets: circles with members in them
+
+`sets` draws two or three circles in a box that holds everyone. The kit places the circles, the names and every member, and counts the regions; alone in its figure it needs no point and no view.
+
+**Named members** (numbers or short words) wait under the box and are sent in:
+
+```json
+{ "figure": { "points": {}, "parts": [
+    { "id": "v", "sets": ["A", "B"], "members": { "from": 7, "to": 15 }, "counts": true, "start": true } ] },
+  "beats": [
+    { "say": "*A* holds eight, nine, eleven and twelve.", "do": [ { "do": "send", "target": ["v.8", "v.9", "v.11", "v.12"], "to": "v.A", "at": "eight" } ] },
+    { "say": "*B* holds eight and nine too, so they are in both.", "do": [ { "do": "send", "target": ["v.8", "v.9"], "to": "v.B", "at": "nine" } ] },
+    { "say": "Everything inside is in at least one set.", "do": [ { "do": "tint", "target": "v.union", "fill": "gold-fill", "at": "inside" } ] } ] }
+```
+
+**Only how many**: `{ "id": "v", "sets": ["Art", "Band"], "sizes": { "Art": 47, "Band": 48 }, "total": 71, "both": 47, "counts": true }`. The circles and their overlap are drawn to one scale. `{ "do": "move", "target": "v", "both": 24 }` slides them until 24 are in both; every number follows, and each set and the total stay what they are. A number that cannot be is refused, with the least and the most that can.
+
+- Regions: `v.A` (the whole set), `v.both` (`v.all` of three), `v.neither` (`v.none`), `v.only.A`, `v.only.A.B` (three sets: in A and B, not C), `v.union`, `v.not.A`. `highlight` and `tint` take any of them. A tint stays, in the circles and in the counts.
+- `send` to a set (`v.A`) keeps the sets a member is already in: sent to A and then to B, it is in both. `v.only.A`, `v.both`, `v.neither` and `v.pool` are exact.
+- `holds` starts members in place, listed as the problem lists them: `{ "A": ["8", "9"], "B": ["9", "10"], "neither": ["7"] }`.
+- With two sets of named members, `{ "do": "move", "target": "v.A", "to": "inside" }` slides A into B (a subset), `"apart"` parts them, `"overlap"` brings them back. No member may be in a region that the move takes away: send it out first. `shape` is how they stand at the start.
+- `counts` writes how many are in each region, and in all, under the box. `names` writes a longer name (`{"A": "Art"}`), `universe` names the box, `later` lists sets, members or `"counts"` that wait for `show`.
+- `highlight`, `dim`, `show` and `hide` also take one member (`v.8`).
+- Room: about 12 numbers in two sets with `counts`, up to 5 of them in the overlap; about 8 short names in three sets without `counts`. `--dry` names the region that is too full.
+- The box is not to scale. Do not say that its empty part shows how many are in neither.
+
+`film/fixtures/sets/` has a sort by membership and the smallest possible overlap.
+
 ### Directed arrows in the complex plane
 
 `vector` draws a directed segment from its first point to its second. Its arrowhead sits at the endpoint and follows the tip during `draw`. This is separate from `seg.arrows`, which draws parallel-line marks at a segment's middle.
@@ -394,6 +512,8 @@ List the part names a target can use (from a spec, `{"scene": ...}` or a whole s
 npx tsx film/parts.ts shot.json
 ```
 
+A scene holds at most 64 elements, cannot share its card with `points` and `parts`, and has no camera: `view` and the other figure actions do not reach it.
+
 The actions are the scene actions in the table above. A highlight eases out as the shot's next scene action begins unless its own `until` names a release word; `untilNth` selects that word's occurrence, and the enclosing `scene` action's `at` and `nth` set the start. `--dry` reports a target that names no part, and notes a crowded tick value the figure leaves out. A film with a shot like this plays only in app versions that can draw it; older ones keep showing the written lesson.
 
 For money, `coins` places coin faces; `bill` places an original vector note:
@@ -432,17 +552,21 @@ Parts:
 | `dim` | Two point names, `side`, `tex`: a measuring bracket |
 | `curve` | Point names, `ink`, `w` |
 | `axes` | `true`, `step` (tick spacing), `every` (number spacing), `ystep`, `yevery`, `ink`; `"y": false` draws only the x axis: a number line, with 0 labeled; `size` (`m`, `l`) sets the numbers larger, for a graph that shares its card or must read on a phone: number fewer ticks (`every`, `yevery`) to match |
-| `circle` | A center point name and `r` (radius in units), `fill`, `ink`, `w`: a clock face, a wheel, a pie |
-| `plot` | An expression in `x`, `from`, `to`, `ink`, `w` |
-| `grid` | `[columns, rows]`, `at` (its top-left corner), `size` (one cell, or `[w, h]`), `fill`, `ink`: a ten-frame is `[5, 2]`, a bar split into equal parts `[n, 1]`, an array, a hundred chart |
+| `circle` | A center point name and `r` (radius in units) or `through` (a point), `arc`, `fill`, `ink`, `w`: a clock face, a wheel, a pie |
+| `plot` | An expression in `x`, a path `{x, y}` or a polar curve `{r}` in `t`; `from`, `to`, `upto`, `ink`, `w`. See "Paths and polar curves" |
+| `grid` | `[columns, rows]`, `at` (its top-left corner), `size` (one cell, or `[w, h]`), `fill`, `ink`: a ten-frame is `[5, 2]`, a bar split into equal parts `[n, 1]`, an array, a hundred chart. `cells`, `text`, `later`, `fills`: see "Numbered cells, and colour that stays" |
+| `cards` | Sentences by name, `slots`, `reasons`, `heads`, `placed`, `later`. See "Cards: sentences put in order or matched" |
+| `sets` | Two or three names, `members` and `holds`, or `sizes` and `total`; `counts`. See "Sets: circles with members in them" |
 | `counters` | A grid's id, `n`, `from` (first cell), `shape` (`round`, or `square` for the second addend as the app shows it), `ink`. Each counter is its own point and part, `id1`, `id2`, ...; showing `id` shows them all |
+| `solid` | A prism, pyramid, cylinder, cone, double cone, sphere or hemisphere from its true dimensions, that is cut, leaned, layered or filled. See "A solid" |
+| `network` | Dots joined by links: placed, in a ring, in columns, or a tree; weights, arrows, regions. See "A network" |
 | `things` | A kind of real thing (`apple`, `duck`, ...), `n`, `at` or `in` (a grid), `arrange`, `slots`, `size`, `count`. See "Things to count" |
 
 Fills: `accent-fill`, `warm-fill`, `gold-fill`, `blue-fill`, `violet-fill`, `paper`, `none`. Inks: `ink`, `muted`, `accent`, `warm`, `gold`, `blue`, `violet`.
 
 Everything is hidden until shown, unless `"start": true`. `group` lets one name move or fade several parts.
 
-A point can sit in a grid cell: `{ "cell": ["g", 3] }` is the middle of cell 3 of grid `g` (cells count from 1, row by row). Put labels in cells this way, one per cell.
+A point can sit in a grid cell: `{ "cell": ["g", 3] }` is the middle of cell 3 of grid `g` (cells count from 1, row by row). To write in the cells, give the grid `cells` instead of a label per cell.
 
 ### A bar: one whole, equal parts, two scales
 
@@ -495,6 +619,167 @@ Scales, interior marks, the unit outline and per-piece values start hidden. Show
 Bar anchors work as points: `{ "anchor": ["b", "share:0.2"] }`. Use `left`, `right`, `part` (shaded interval's center), `edge` (its right boundary), `top:f`, `bottom:f`, `share:f`, or `amount:f`, where `f` is a fraction from 0 to 1. The share line is 1.5 units below the bar; the amount line is 3.3 units below it. Reserve room for the title above and numeric labels below. The example view does so in both landscape and portrait.
 
 Verify changes with `npx vitest run film/bar.test.ts`, then inspect both orientations. A scale label's correct position does not by itself establish that the learner understands what the two scales measure: explain their correspondence before using it.
+
+### A tape: amounts to scale, in named pieces
+
+Use a tape when a story moves amounts around: pay cut into savings and bills, a deduction that comes off, votes that change sides, a fee beside a payment, a cap or a quota. It is one or more bars on one shared scale. You give amounts; the kit works out every width, total and label place, for both layouts. (Use a `bar` for one whole with a percent or fraction scale.)
+
+```json
+{ "figure": {
+    "points": { "O": [0, 0] },
+    "parts": [{
+      "id": "m", "tape": "O", "w": 14, "unit": "$", "totals": true, "start": true,
+      "rows": [{ "id": "pay", "name": "Take-home pay", "pieces": [{ "id": "all", "n": 2500 }] }],
+      "limits": [{ "id": "cap", "n": 2000, "name": "spending cap", "ink": "violet" }]
+    }]
+} }
+```
+
+```json
+{ "do": "split", "target": "m.pay.all", "at": "Save", "into": {
+    "save": { "n": 450, "name": "savings" }, "bills": { "n": 1754, "name": "bills" },
+    "left": { "n": "rest", "name": "left over", "ink": "blue" } } }
+{ "do": "partition", "target": "m.pay.left", "size": 41, "name": "lessons", "rest": "unassigned", "at": "lessons" }
+{ "do": "leave", "target": "m.pay.save", "at": "away" }
+{ "do": "show", "target": "m.cap", "at": "cap" }
+```
+
+`tape` names the top-left corner. Leave out `view`, and `h` (a bar's thickness), when the tape has the card to itself: the bars then share the card. `max` is the amount the full width stands for; by default the longest bar or limit of the shot. `unit` is `"$"` ($1,754 and $20.30), `"%"`, or a word that follows the number. `totals` writes each bar's live total beside its name. Up to 8 rows; 1 to 4 read best.
+
+A piece has an `id` and its amount `n`, and optionally a `name` (words, math in `$...$`), an `ink`, and a `tex` shown in place of the amount (`"19m"`, `"?"`). A row may have no pieces: others are sent to it. `"start": false` on a row or a piece keeps it hidden, its place kept, until it is shown by its own name.
+
+| Action | What happens |
+|---|---|
+| `split` with `into` | The piece becomes these pieces, left to right. The amounts must add up to it; one may be `"rest"`. Short form: `"into": {"fee": 41, "left": "rest"}` |
+| `partition` with `size` or `into` | Equal parts of a size (as many as fit; what is left over becomes `.rest`), or a number of equal parts. They are labelled together: 7 × $41. `name` and `rest` name the parts and the leftover |
+| `send` with `"to": "m.b"` | Pieces go to the end of another bar; the bar they left closes up |
+| `leave` | Pieces drop out and the bar closes up. What stays starts at 0 again, ready to be read against a limit |
+| `show`, `hide`, `highlight` | The tape (`m`), a row and what it holds now (`m.pay`), a piece (`m.pay.save`), a limit (`m.cap`) |
+
+**Names last.** A piece is `row.piece` by the row it began in, also after it is sent to another. Pieces from a `split` take the row's name (`m.pay.save`); parts from a `partition` go under the piece (`m.pay.left.3`, `m.pay.left.rest`). The name of a piece that was cut still works for `highlight`, `send` and `leave`: it means all it became.
+
+**Limits** wait for `show`, unless they have `"start": true`. `"rows": ["pay"]` draws one across those bars only.
+
+**Labels** sit in their piece when they fit, and otherwise under the bar on a leader. If the check says that labels do not fit side by side, shorten the names or split in two steps.
+
+**A small piece, up close.** Pieces stay to scale, so $9 beside $1,754 is a sliver. To work on it, hang a second tape under the first, with its own scale: `"Q": { "anchor": ["m", "foot"] }` and `{ "id": "z", "tape": "Q", "w": 14, "unit": "$", "rows": [{ "id": "left", "name": "Left over, up close", "pieces": [{ "id": "all", "n": 296 }] }] }`. Say that it is the same money, closer.
+
+A tape's places work as points: `{ "anchor": ["m", "pay.left.top"] }`, on a piece, a row or a limit, with `center`, `top`, `bottom`, `left`, `right`, `topleft`, `topright`, `bottomleft` or `bottomright`. They follow the piece.
+
+#### Columns: a balance over time
+
+`"upright": true` stands the rows up as columns on one floor, left to right: months of a loan, days of a pond, an account after each bill. Each has its name under it and, with `totals`, its amount over it. Give the first column its piece and leave the others empty; then each starts as a copy of the last and changes.
+
+```json
+{ "id": "b", "tape": "O", "w": 14, "upright": true, "unit": "$", "totals": true, "start": true, "rows": [
+    { "id": "now", "name": "loan", "pieces": [{ "id": "all", "n": 7600 }] },
+    { "id": "one", "name": "month 1", "pieces": [] }, { "id": "two", "name": "month 2", "pieces": [] }] }
+```
+
+```json
+{ "do": "copy", "target": "b.now", "to": "b.one", "at": "starts" }
+{ "do": "grow", "target": "b.one", "times": 1.01, "as": "interest", "name": "interest", "at": "interest" }
+{ "do": "grow", "target": "b.one", "by": -476, "name": "loan", "at": "payment" }
+```
+
+| Action | What happens |
+|---|---|
+| `copy` | The row's whole amount slides into an empty row as one piece, `b.one.all` (or `as`). `"times": 3` stacks three copies, labelled 3 × 12 |
+| `grow` | `by` an amount, `times` a factor, or `to` an amount. A gain is a new piece at the end, named `as`. A loss is marked at the end, then leaves; here the payment takes the $76 of interest first and $400 of the loan after it, which is what a payment does |
+
+`split`, `partition`, `send`, `leave` and limits work on columns too, and `grow` and `copy` on bars. Limits are level lines, named at the right. With `totals`, a piece with no `name` is labelled only when the label fits inside it: name the pieces you talk about, in one short word, since a name beside a column takes width from all of them. Three to five columns fit with dollar amounts; from five on, name them `1`, `2`, `3`. A loss takes 2.6 s so its label can be read: give it that much speech or `pause`, or use a longer `dur`.
+
+Amounts are never below zero. For a running balance that would go negative, start from the opening amount and show the floor as a limit.
+
+`film/fixtures/tape.ts` has eight short films, four of bars and four of columns. A film with a tape needs a `lesson-film-v6` player.
+
+### A solid: cut, leaned, layered, filled
+
+Give a solid its real dimensions and the kit draws it as the app does, with hidden edges dashed. Two solids in one figure share one scale. Never build an ellipse from points.
+
+```json
+{ "id": "p", "solid": "pyramid", "at": "P", "area": 54, "h": 6, "start": true,
+  "dims": { "h": "6", "tip": "@t" }, "later": ["tip"],
+  "slice": { "beside": "Q", "tex": "@A\\text{ cm}^2" } }
+{ "do": "slice", "target": ["p", "c"], "h": 2, "at": "Cut" }
+```
+
+| `solid` | Dimensions |
+|---|---|
+| `prism`, `pyramid` | `w`, `d` (as `w` when omitted), `h`; or `sides` and `w` for a regular base |
+| `cylinder`, `cone` | `r`, `h`; a cone may give `alpha`, the angle between its side and its axis, in place of `r` |
+| `double-cone` | `r` or `alpha`, and `h` of one half |
+| `sphere`, `hemisphere` | `r` |
+
+`area`, the area of the base, can stand in for `w` or `r`. `at` is the middle of the base, a sphere's centre, a double cone's shared tip. `"tip": "down"` stands a cone or a pyramid on its tip, a cup. `"bore": "cone"` takes a cone out of a cylinder. Stack solids by placing one at another's anchor: `"T": { "anchor": ["b", "top"] }` (also `base`, `tip`, `center`, `cut`, `level`).
+
+**Labels.** `dims` holds a TeX label for each measure to draw: `r`, `dia`, `w`, `d`, `h`, `slant`; `cut` (base to plane), `tip` (plane to tip), `level` (filled height). List in `later` the ones that wait for `show p.tip`. A label can hold live numbers: `@h` the cut's height, `@t` its distance from the tip, `@r` and `@w` the slice's radius and width, `@A` its area, `@p` its area over pi (`"@p\\pi"`), `@b` the plane's angle, `@l` the filled height, `@v` the filled volume.
+
+**Cut.** `slice` brings the plane in at height `h`; the next `slice` moves it. `deg` tilts it: its angle with the axis, as the problems give it, so 90 is level. With `slice.beside`, the cut face lifts out and lies flat at that point, to the same scale, with `tex` under it and `len` on its radius or edge. `hide p.above` takes away what stands on the plane. For conic sections cut near the tip: an ellipse needs room to close, and `--dry` says when it does not.
+
+**True angles.** The ordinary view slants them. Put a second solid with `"side": true` beside it and send both the same `slice`: seen level, its angles are true, and `dims` can hold `alpha` (side and axis) and `beta` (plane and axis).
+
+```json
+{ "id": "k", "solid": "double-cone", "at": "O", "alpha": 39, "h": 6, "start": true }
+{ "id": "s", "solid": "double-cone", "at": "S", "alpha": 39, "h": 6, "side": true, "dims": { "alpha": "39^\\circ", "beta": "@b^\\circ" }, "later": ["beta"], "start": true }
+{ "do": "slice", "target": ["k", "s"], "h": 1, "at": "Cut" }
+{ "do": "slice", "target": ["k", "s"], "deg": 45, "at": "tilt" }
+```
+
+| Action | Does |
+|---|---|
+| `{"do":"partition","target":"c","into":20}` | Parts it into equal layers (up to 40). `[3,3,3]` parts a box into equal boxes along `w`, `d` and `h` |
+| `{"do":"lean","target":"c","by":4}` | Pushes the top 4 units to the right; a layered solid moves in whole layers. Nothing changes height. 0 stands it up again |
+| `{"do":"fill","target":"k","to":41}` | Pours to a height, or to a `share` of the volume (0 to 1): a third of a cylinder is one coneful |
+
+Names to show, hide or highlight: `k`, `k.base`, `k.top`, `k.side`, `k.layer.3` (from the bottom), `k.slice`, `k.flat`, `k.above`, `k.level`, `k.axis`, and each measure in `dims`. A light turns lines gold; `"ink": "own"` keeps their colour. `tint` works on `k` and `k.slice`. Move a solid by moving its `at` point. A filled solid is not also cut, and a leaned or layered one is cut level: use a second solid. Leave about half a solid's width between two that are cut, for the plane around each.
+
+The examples are in `fixtures/solid/`: a cone's four sections with the angles beside it, and a pyramid and a cone with equal slices.
+
+### A network: dots, links and trees
+
+Stops and trails, one-way arrows, who plays whom, inputs matched to outputs, a tree of questions. Name the dots and the links; the kit places them, bends a link that would cross a dot or lie on its twin, and finds a clear spot for each weight. Use it when the lesson is about what is joined to what. Weights are labels: a link's length on screen says nothing about its number.
+
+```json
+{ "figure": { "points": {}, "parts": [
+    { "id": "g", "network": { "A": [-6, 0], "B": [0, 4.6], "C": [0, -4.6], "D": [6, 0] },
+      "links": [["A", "B", 2], ["B", "D", 6], ["A", "C", 6], ["C", "D", 4], ["A", "D", 12]],
+      "regions": { "loop": ["A", "B", "D", "C"] }, "start": true } ] },
+  "beats": [
+    { "say": "Start with the shortest, two.", "do": [ { "do": "take", "target": "g.AB", "at": "two" } ] },
+    { "say": "This six would only close a loop, so skip it.", "do": [
+      { "do": "tint", "target": "g.loop", "fill": "gold-fill", "at": "loop" }, { "do": "skip", "target": "g.AC", "at": "skip" } ] } ] }
+```
+
+Four ways to say where the dots are:
+
+| `network` | Picture |
+|---|---|
+| `{"A": [-4, 0], ...}` | Placed: your own points |
+| `["A", "B", "C"]` | A ring, clockwise from the top. `"hub": "M"` puts one more dot in the middle. With `"layout": "tree"`, a tree: the first name is the root, and your links say the rest |
+| `[["20", "21"], ["27", "28"]]` | Columns, left to right: inputs and outputs, students and projects. `"heads": ["Inputs", "Outputs"]` titles them |
+| `"tree"` with `"branches": [2, 2, 2]` | A tree the kit names: `root`, its branches `1` and `2`, theirs `11`, `12`, ... `"choices": ["\\text{yes}", "\\text{no}"]` labels each split, on every level with room for them. `"more": {"111": 2}` splits a leaf again later, in room kept from the start |
+
+- **Links** are `[from, to]` or `[from, to, weight]` (a number or TeX). Shorthands go in the same list: `"ring"` (each dot to the next, closed), `"hub"` (the middle to each), `"all"` (every pair; in columns, every pair of neighbours). `"arrows": true` makes them one-way. A second link between the same two dots needs its own name, `{ "id": "hill", "link": ["A", "B", 3] }`, and is drawn apart from the first; `bend` (such as `0.3` or `-0.3`) bows a link yourself.
+- **Names**: a dot `g.A`; a link `g.AB` when both names are single letters, otherwise `g.20-27`; its weight `g.AB.w`; a region `g.loop`; `g.dots`, `g.links`, `g.weights`; `g.from.A` and `g.to.A` (the links out of and into a dot; without arrows, all its links); `g.level.2` (a tree's dots, the root is level 0); `g.walk`.
+- **Size**: `w` and `h` (default 12 by 11) size a layout the kit makes; `at` names its middle point. `names` puts TeX in place of a name, or `""` for a plain dot. Names that fit go inside the dots; otherwise all of them go beside.
+- **Beside a dot**: a point `{ "anchor": ["g", "by:A"] }` sits on the free side of dot A. Put a count or a distance there with a `label` (`"dir": "c"`). `["g", "A"]`, `["g", "AB"]` and `["g", "loop"]` are the middles of a dot, a link and a region.
+
+Decisions stay on screen until you change them:
+
+| Action | What stays |
+|---|---|
+| `{ "do": "take", "target": "g.AB" }` | The link, thick, drawn from its first dot (`g.BA` draws it from B). `ink` picks the colour |
+| `{ "do": "skip", "target": "g.AC" }` | The link, faint and dashed. A later `take` brings it back |
+| `{ "do": "tint", "target": ["g.A", "g.loop"], "fill": "accent-fill" }` | The colour of a dot or region; `"none"` clears it |
+| `{ "do": "walk", "target": "g", "path": ["A", "C", "D"] }` | A marker on D and its trail. A walk that starts where the last one ended goes on with that trail, so say one leg at a time; a walk from anywhere else clears it, unless the old one has `"keep": true`. `hide` `g.walk` removes both |
+| `{ "do": "reverse", "target": "g.links" }` | The arrows, turned around. Links keep their names |
+
+`show`, `hide`, `draw` and `highlight` work on every name. Drawing or taking a hidden link brings in the dots it reaches, so `{ "do": "draw", "target": "t.from.111" }` grows a leaf into a question with its new leaves. A highlight leaves the part its own colour and lights a gold band around it (`ink` picks another). `"later": ["CD"]` holds a dot or link back when the rest is shown. In a shot's first beat, `take`, `skip`, `tint` and `reverse` without an `at` are how the shot opens, already done: carry the last shot's decisions over that way.
+
+At most 32 dots and 45 links, and about 16 dots across. For 17 stops all linked, or 35 leaves, draw a small case and count the large one on the board. The kit reports what is too crowded, a link it cannot route around a dot, and a weight with no clear place.
+
+`fixtures/network/` holds two short examples: the cheapest links that join four stops, and a tree whose leaves split. A film with a network needs a `lesson-film-v6` player.
 
 ### Counting
 
@@ -603,6 +888,38 @@ For anything about functions, graph the real function:
 - Put labels in empty space, away from the axes and the curve. Two labels never touch: a side's length sits outside the shape at the middle of that side, a height's label beside its dashed line, away from the others.
 - A graph may set `"stretch": true` on the figure: x and y get their own scales so the view fills the card, and a steep curve shows as a bowl instead of a spike. Then give the y axis its own `ystep` and `yevery`. Never stretch geometry.
 
+### Paths and polar curves
+
+Not every curve is y = f(x). A `plot` also takes a path, `{ "x": ..., "y": ... }`, or a polar curve, `{ "r": ... }`, each written in `t`. A point placed at a `t` glides along it, and `upto` traces the curve as the point goes. This shot draws a rose with four petals. The dashed ray faces the angle, and the arm shows where a negative `r` puts the point: behind.
+
+```json
+{ "figure": { "view": [-3.75, -3.75, 3.75, 3.75],
+  "points": { "O": [0, 0], "P": { "on": "rose", "t": 0 }, "F": { "on": "rim", "deg": 0 }, "R": [2.3, 3.4] },
+  "parts": [
+    { "id": "ax", "axes": "polar", "r": 3, "step": 1, "start": true },
+    { "id": "rim", "circle": "O", "r": 3 },
+    { "id": "rose", "plot": { "r": "3sin(2t)" }, "upto": "P", "ink": "accent", "start": true },
+    { "id": "face", "seg": ["O", "F"], "ink": "blue", "dash": true, "start": true },
+    { "id": "arm", "seg": ["O", "P"], "ink": "warm", "w": 8, "start": true },
+    { "id": "now", "label": "\\cw{r=@r}", "at": "R", "of": "P", "dir": "e", "far": 0, "start": true } ] },
+  "beats": [ { "say": "Now r is negative. I face this way, but I walk backward.", "do": [
+    { "do": "glide", "point": "F", "deg": 135, "at": "negative", "dur": 2.4 },
+    { "do": "glide", "point": "P", "t": "3pi/4", "at": "negative", "dur": 2.4 } ] } ] }
+```
+
+- A path needs `from` and `to`, its first and last `t`: `{ "id": "c", "plot": { "x": "3cos(t)-1", "y": "3sin(t)+2" }, "from": 0, "to": "2pi" }`. Ellipses, sideways parabolas (`"x": "t^2"`, `"y": "t"`) and hyperbolas (`"x": "4/cos(t)"`, `"y": "3tan(t)"`) are paths. A polar curve makes one turn, 0 to 2π, unless you say otherwise.
+- `t` is in radians. Wherever a `t` goes you may write a constant: `"2pi"`, `"3pi/4"`. In an expression put a function's input in parentheses, `sin(2t)`, and write a square as `(sin(t))^2`. A polar curve may say `theta` for `t`.
+- The curve is drawn from `from` toward `to`, so `from` may be the larger. A point's `t` stays between them.
+- Two points on two curves glided on one word for the same `dur` stay in step. A point straight below another on the line y = -4 rides `{ "x": "t", "y": "-4" }`.
+- `"axes": "polar"` draws the grid out to `r`: circles every `step`, numbers every `every`, rays every `rays` degrees (30), names every `rayEvery`, in radians or `"angles": "deg"` or `"none"`. Its center is the origin, and every curve in the shot shares it. Leave room for the names: a `view` about a quarter wider than the outer circle, or none at all. A corner of the card is free for a reading.
+- Readings in a label: `@t` (where the point is in `t`), `@r` (its polar r, sign included), `@deg` (its angle), beside `@x` and `@y`. They show one decimal while they run and settle on the value, to two.
+
+**A circle through a point.** Give a `circle` `"through": "F"` instead of `r`: its radius is the distance to F and changes as either point moves, and `@r` with `"of"` the circle's id reads it. Center it on a point of a parabola, through the focus, and it touches the directrix all the way along.
+
+**Part of a circle.** `"arc": [30, 120]` keeps the piece from 30 to 120 degrees, counterclockwise from three o'clock. An end may be a point the arc runs toward: `"arc": ["A", "B"]`, or `[0, "Q"]` with Q turning on that circle. `draw` swings it like a compass: `{ "id": "k", "circle": "A", "through": "B", "arc": [40, 80] }`. An arc has no fill; `sweep` fills a sector.
+
+`film/fixtures/param-plot/` holds three short examples: this rose, a point tested against a focus and directrix, and a path turned into its equation.
+
 ### A line that slides and tilts
 
 In `y = mx + b`, `b` says where the line starts and `m` how steeply it climbs. Show that by moving the line and letting the two numbers read themselves: slide it and only `b` counts; tilt it about its start and only `m` counts.
@@ -670,16 +987,30 @@ Figure actions:
 | `{"do":"show","target":"id"}` / `hide` | Fade |
 | `{"do":"draw","target":"id"}` | Draw a stroke from its start |
 | `{"do":"highlight","target":"id"}` | Emphasize until the beat ends |
+| `{"do":"tint","target":"id","fill":"gold-fill"}` | Colour that stays: grid or table cells, or a filled shape |
+| `{"do":"dim","target":"id"}` | Set back for good, still readable; `show` restores it |
 | `{"do":"move","points":{"A":[-2,7]}}` | Move points; every shape built on them follows. This is how a figure changes shape and proves something holds for every case. A point can also move to another point's name, or into `{"cell":[grid, n]}`. |
-| `{"do":"glide","point":"P","x":2.5}` | Slide a point along its graph |
+| `{"do":"glide","point":"P","x":2.5}` | Slide a point along its graph (`"t": "pi/2"` on a path or a polar curve, `deg` on a circle) |
 | `{"do":"turn","target":"t","about":"N","deg":180}` | Rotate about a point, lifted off the page |
 | `{"do":"flip","target":"t","over":["P","Q"]}` | Turn over across a line |
 | `{"do":"slide","target":"t","by":[4,14]}` | Translate |
+| `{"do":"send","target":"p.a","to":"p.slot.1"}` | A card goes to a slot; `swap` exchanges two; `strike` rules one out |
 | `{"do":"view","to":[-8,-8,8,8]}` | Push in or pull back, on purpose |
 
 `target` may be a list. Leave `dur` out unless a motion needs more room.
 
 `highlight` holds through the beat unless `until` names the spoken word where it starts easing out, using the same word matching as `at`. Use `untilNth` to select a repeated word's occurrence, counting from 1 just like `nth`; a missing word or a release before the start is an error. For “The radius is five. The height is twelve,” use `{"do":"highlight","target":"radius","at":"radius","until":"height"}`.
+
+A highlight turns the part gold. When its colour carries meaning, choose the ink and how long it stays:
+
+| Field | Does |
+|---|---|
+| `"ink": "own"` | Keeps the part's own colour; the light only thickens or grows it |
+| `"ink": "warm"` | Lights the part in that ink (any ink a part can have) |
+| `"hold": "shot"` | Stays lit to the end of the shot |
+| `"hold": 2` | Stays lit through two more beats |
+
+`{"do":"highlight","target":"rise","ink":"warm","hold":"shot","at":"height"}` gives a side its colour as it is named, and it keeps it. Ink recolours lines, dots, outlines, table cells and blocks. Labels, things, bars, tapes and shapes with no outline keep their own colours, and an `ink` aimed only at those is an error. A held shape with an outline stays thick but does not grow, so a label that arrives beside it later moves nothing. `hold` and `until` do not go together. Neither field works inside `scene` actions: there, `fill` with an `ink` or a `fill` changes a colour for the rest of the shot. The film needs no newer player: an older one lights the part gold until its beat ends.
 
 ### Pairs, and things that travel to a label
 

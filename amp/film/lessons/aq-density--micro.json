@@ -1,0 +1,3166 @@
+{
+  "id": "aq-density--micro",
+  "title": "From sample plots to a field",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -2.6,
+          -4.6,
+          34.2,
+          13.6
+        ],
+        "points": {
+          "f1": [
+            0,
+            0
+          ],
+          "f2": [
+            33,
+            0
+          ],
+          "f3": [
+            33,
+            11
+          ],
+          "f4": [
+            0,
+            11
+          ],
+          "i1": [
+            13,
+            1
+          ],
+          "i2": [
+            22,
+            1
+          ],
+          "i3": [
+            22,
+            10
+          ],
+          "i4": [
+            13,
+            10
+          ],
+          "is1": [
+            15.25,
+            3.25
+          ],
+          "is2": [
+            19.75,
+            3.52
+          ],
+          "is3": [
+            15.52,
+            7.75
+          ],
+          "is4": [
+            19.48,
+            7.48
+          ],
+          "is5": [
+            17.5,
+            5.5
+          ],
+          "sT": [
+            0.5,
+            11
+          ],
+          "r1": [
+            1,
+            0
+          ],
+          "r2": [
+            1,
+            0
+          ],
+          "r3": [
+            1,
+            11
+          ],
+          "r4": [
+            1,
+            11
+          ],
+          "p1a": [
+            3.4,
+            7.2
+          ],
+          "p1b": [
+            4.4,
+            7.2
+          ],
+          "p1c": [
+            4.4,
+            8.2
+          ],
+          "p1d": [
+            3.4,
+            8.2
+          ],
+          "p2a": [
+            6.1,
+            2.3
+          ],
+          "p2b": [
+            7.1,
+            2.3
+          ],
+          "p2c": [
+            7.1,
+            3.3
+          ],
+          "p2d": [
+            6.1,
+            3.3
+          ],
+          "p3a": [
+            9.6,
+            8.4
+          ],
+          "p3b": [
+            10.6,
+            8.4
+          ],
+          "p3c": [
+            10.6,
+            9.4
+          ],
+          "p3d": [
+            9.6,
+            9.4
+          ],
+          "p4a": [
+            12.2,
+            4.1
+          ],
+          "p4b": [
+            13.2,
+            4.1
+          ],
+          "p4c": [
+            13.2,
+            5.1
+          ],
+          "p4d": [
+            12.2,
+            5.1
+          ],
+          "p5a": [
+            14.8,
+            0.9
+          ],
+          "p5b": [
+            15.8,
+            0.9
+          ],
+          "p5c": [
+            15.8,
+            1.9
+          ],
+          "p5d": [
+            14.8,
+            1.9
+          ],
+          "p6a": [
+            17.5,
+            7.6
+          ],
+          "p6b": [
+            18.5,
+            7.6
+          ],
+          "p6c": [
+            18.5,
+            8.6
+          ],
+          "p6d": [
+            17.5,
+            8.6
+          ],
+          "p7a": [
+            20.3,
+            5.0
+          ],
+          "p7b": [
+            21.3,
+            5.0
+          ],
+          "p7c": [
+            21.3,
+            6.0
+          ],
+          "p7d": [
+            20.3,
+            6.0
+          ],
+          "p8a": [
+            23.1,
+            1.8
+          ],
+          "p8b": [
+            24.1,
+            1.8
+          ],
+          "p8c": [
+            24.1,
+            2.8
+          ],
+          "p8d": [
+            23.1,
+            2.8
+          ],
+          "p9a": [
+            25.7,
+            8.9
+          ],
+          "p9b": [
+            26.7,
+            8.9
+          ],
+          "p9c": [
+            26.7,
+            9.9
+          ],
+          "p9d": [
+            25.7,
+            9.9
+          ],
+          "p10a": [
+            28.4,
+            3.6
+          ],
+          "p10b": [
+            29.4,
+            3.6
+          ],
+          "p10c": [
+            29.4,
+            4.6
+          ],
+          "p10d": [
+            28.4,
+            4.6
+          ],
+          "p11a": [
+            31.0,
+            6.3
+          ],
+          "p11b": [
+            32.0,
+            6.3
+          ],
+          "p11c": [
+            32.0,
+            7.3
+          ],
+          "p11d": [
+            31.0,
+            7.3
+          ],
+          "s1_1": [
+            3.65,
+            7.9
+          ],
+          "s1_2": [
+            4.12,
+            7.95
+          ],
+          "s1_3": [
+            3.9,
+            7.45
+          ],
+          "s2_1": [
+            6.3,
+            2.57
+          ],
+          "s2_2": [
+            6.6,
+            2.5
+          ],
+          "s2_3": [
+            6.9,
+            2.6
+          ],
+          "s2_4": [
+            6.32,
+            3.05
+          ],
+          "s2_5": [
+            6.62,
+            3.0
+          ],
+          "s2_6": [
+            6.9,
+            3.08
+          ],
+          "s2_7": [
+            6.58,
+            2.78
+          ],
+          "s3_1": [
+            9.85,
+            8.65
+          ],
+          "s3_2": [
+            10.35,
+            8.68
+          ],
+          "s3_3": [
+            9.88,
+            9.15
+          ],
+          "s3_4": [
+            10.32,
+            9.12
+          ],
+          "s3_5": [
+            10.1,
+            8.9
+          ],
+          "s4_1": [
+            12.45,
+            4.35
+          ],
+          "s4_2": [
+            12.95,
+            4.38
+          ],
+          "s4_3": [
+            12.48,
+            4.85
+          ],
+          "s4_4": [
+            12.92,
+            4.82
+          ],
+          "s5_1": [
+            15.0,
+            1.17
+          ],
+          "s5_2": [
+            15.3,
+            1.1
+          ],
+          "s5_3": [
+            15.6,
+            1.2
+          ],
+          "s5_4": [
+            15.02,
+            1.65
+          ],
+          "s5_5": [
+            15.32,
+            1.6
+          ],
+          "s5_6": [
+            15.6,
+            1.68
+          ],
+          "s6_1": [
+            17.75,
+            7.85
+          ],
+          "s6_2": [
+            18.25,
+            7.88
+          ],
+          "s6_3": [
+            17.78,
+            8.35
+          ],
+          "s6_4": [
+            18.22,
+            8.32
+          ],
+          "s6_5": [
+            18.0,
+            8.1
+          ],
+          "s7_1": [
+            20.5,
+            5.2
+          ],
+          "s7_2": [
+            20.8,
+            5.2
+          ],
+          "s7_3": [
+            21.1,
+            5.2
+          ],
+          "s7_4": [
+            20.5,
+            5.5
+          ],
+          "s7_5": [
+            21.1,
+            5.5
+          ],
+          "s7_6": [
+            20.5,
+            5.8
+          ],
+          "s7_7": [
+            20.8,
+            5.8
+          ],
+          "s7_8": [
+            21.1,
+            5.8
+          ],
+          "s8_1": [
+            23.4,
+            2.5
+          ],
+          "s8_2": [
+            23.8,
+            2.1
+          ],
+          "s9_1": [
+            25.95,
+            9.15
+          ],
+          "s9_2": [
+            26.45,
+            9.18
+          ],
+          "s9_3": [
+            25.98,
+            9.65
+          ],
+          "s9_4": [
+            26.42,
+            9.62
+          ],
+          "s9_5": [
+            26.2,
+            9.4
+          ],
+          "s10_1": [
+            28.6,
+            3.87
+          ],
+          "s10_2": [
+            28.9,
+            3.8
+          ],
+          "s10_3": [
+            29.2,
+            3.9
+          ],
+          "s10_4": [
+            28.62,
+            4.35
+          ],
+          "s10_5": [
+            28.92,
+            4.3
+          ],
+          "s10_6": [
+            29.2,
+            4.38
+          ],
+          "s11_1": [
+            31.25,
+            6.55
+          ],
+          "s11_2": [
+            31.75,
+            6.58
+          ],
+          "s11_3": [
+            31.28,
+            7.05
+          ],
+          "s11_4": [
+            31.72,
+            7.02
+          ],
+          "b1": [
+            1,
+            0
+          ],
+          "t1": [
+            1,
+            11
+          ],
+          "b2": [
+            2,
+            0
+          ],
+          "t2": [
+            2,
+            11
+          ],
+          "b3": [
+            3,
+            0
+          ],
+          "t3": [
+            3,
+            11
+          ],
+          "b4": [
+            4,
+            0
+          ],
+          "t4": [
+            4,
+            11
+          ],
+          "b5": [
+            5,
+            0
+          ],
+          "t5": [
+            5,
+            11
+          ],
+          "b6": [
+            6,
+            0
+          ],
+          "t6": [
+            6,
+            11
+          ],
+          "b7": [
+            7,
+            0
+          ],
+          "t7": [
+            7,
+            11
+          ],
+          "b8": [
+            8,
+            0
+          ],
+          "t8": [
+            8,
+            11
+          ],
+          "b9": [
+            9,
+            0
+          ],
+          "t9": [
+            9,
+            11
+          ],
+          "b10": [
+            10,
+            0
+          ],
+          "t10": [
+            10,
+            11
+          ],
+          "b11": [
+            11,
+            0
+          ],
+          "t11": [
+            11,
+            11
+          ],
+          "b12": [
+            12,
+            0
+          ],
+          "t12": [
+            12,
+            11
+          ],
+          "b13": [
+            13,
+            0
+          ],
+          "t13": [
+            13,
+            11
+          ],
+          "b14": [
+            14,
+            0
+          ],
+          "t14": [
+            14,
+            11
+          ],
+          "b15": [
+            15,
+            0
+          ],
+          "t15": [
+            15,
+            11
+          ],
+          "b16": [
+            16,
+            0
+          ],
+          "t16": [
+            16,
+            11
+          ],
+          "b17": [
+            17,
+            0
+          ],
+          "t17": [
+            17,
+            11
+          ],
+          "b18": [
+            18,
+            0
+          ],
+          "t18": [
+            18,
+            11
+          ],
+          "b19": [
+            19,
+            0
+          ],
+          "t19": [
+            19,
+            11
+          ],
+          "b20": [
+            20,
+            0
+          ],
+          "t20": [
+            20,
+            11
+          ],
+          "b21": [
+            21,
+            0
+          ],
+          "t21": [
+            21,
+            11
+          ],
+          "b22": [
+            22,
+            0
+          ],
+          "t22": [
+            22,
+            11
+          ],
+          "b23": [
+            23,
+            0
+          ],
+          "t23": [
+            23,
+            11
+          ],
+          "b24": [
+            24,
+            0
+          ],
+          "t24": [
+            24,
+            11
+          ],
+          "b25": [
+            25,
+            0
+          ],
+          "t25": [
+            25,
+            11
+          ],
+          "b26": [
+            26,
+            0
+          ],
+          "t26": [
+            26,
+            11
+          ],
+          "b27": [
+            27,
+            0
+          ],
+          "t27": [
+            27,
+            11
+          ],
+          "b28": [
+            28,
+            0
+          ],
+          "t28": [
+            28,
+            11
+          ],
+          "b29": [
+            29,
+            0
+          ],
+          "t29": [
+            29,
+            11
+          ],
+          "b30": [
+            30,
+            0
+          ],
+          "t30": [
+            30,
+            11
+          ],
+          "b31": [
+            31,
+            0
+          ],
+          "t31": [
+            31,
+            11
+          ],
+          "b32": [
+            32,
+            0
+          ],
+          "t32": [
+            32,
+            11
+          ]
+        },
+        "parts": [
+          {
+            "id": "field",
+            "poly": [
+              "f1",
+              "f2",
+              "f3",
+              "f4"
+            ],
+            "fill": "paper",
+            "ink": "ink",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "rest",
+            "poly": [
+              "r1",
+              "r2",
+              "r3",
+              "r4"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1
+          },
+          {
+            "id": "div",
+            "poly": [
+              "b1",
+              "t1",
+              "t2",
+              "b2",
+              "b3",
+              "t3",
+              "t4",
+              "b4",
+              "b5",
+              "t5",
+              "t6",
+              "b6",
+              "b7",
+              "t7",
+              "t8",
+              "b8",
+              "b9",
+              "t9",
+              "t10",
+              "b10",
+              "b11",
+              "t11",
+              "t12",
+              "b12",
+              "b13",
+              "t13",
+              "t14",
+              "b14",
+              "b15",
+              "t15",
+              "t16",
+              "b16",
+              "b17",
+              "t17",
+              "t18",
+              "b18",
+              "b19",
+              "t19",
+              "t20",
+              "b20",
+              "b21",
+              "t21",
+              "t22",
+              "b22",
+              "b23",
+              "t23",
+              "t24",
+              "b24",
+              "b25",
+              "t25",
+              "t26",
+              "b26",
+              "b27",
+              "t27",
+              "t28",
+              "b28",
+              "b29",
+              "t29",
+              "t30",
+              "b30",
+              "b31",
+              "t31",
+              "t32",
+              "b32"
+            ],
+            "fill": "none",
+            "ink": "blue",
+            "w": 1
+          },
+          {
+            "id": "dimW",
+            "dim": [
+              "f1",
+              "f4"
+            ],
+            "side": "w",
+            "tex": "11\\text{ m}",
+            "start": true
+          },
+          {
+            "id": "dimS",
+            "dim": [
+              "f1",
+              "f2"
+            ],
+            "side": "s",
+            "tex": "33\\text{ m}",
+            "start": true
+          },
+          {
+            "id": "dim32",
+            "dim": [
+              "b1",
+              "f2"
+            ],
+            "side": "s",
+            "tex": "32\\text{ strips outside}",
+            "ink": "blue"
+          },
+          {
+            "id": "P1",
+            "poly": [
+              "p1a",
+              "p1b",
+              "p1c",
+              "p1d"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1.5
+          },
+          {
+            "id": "P2",
+            "poly": [
+              "p2a",
+              "p2b",
+              "p2c",
+              "p2d"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1.5
+          },
+          {
+            "id": "P3",
+            "poly": [
+              "p3a",
+              "p3b",
+              "p3c",
+              "p3d"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1.5
+          },
+          {
+            "id": "P4",
+            "poly": [
+              "p4a",
+              "p4b",
+              "p4c",
+              "p4d"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1.5
+          },
+          {
+            "id": "P5",
+            "poly": [
+              "p5a",
+              "p5b",
+              "p5c",
+              "p5d"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1.5
+          },
+          {
+            "id": "P6",
+            "poly": [
+              "p6a",
+              "p6b",
+              "p6c",
+              "p6d"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1.5
+          },
+          {
+            "id": "P7",
+            "poly": [
+              "p7a",
+              "p7b",
+              "p7c",
+              "p7d"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1.5
+          },
+          {
+            "id": "P8",
+            "poly": [
+              "p8a",
+              "p8b",
+              "p8c",
+              "p8d"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1.5
+          },
+          {
+            "id": "P9",
+            "poly": [
+              "p9a",
+              "p9b",
+              "p9c",
+              "p9d"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1.5
+          },
+          {
+            "id": "P10",
+            "poly": [
+              "p10a",
+              "p10b",
+              "p10c",
+              "p10d"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1.5
+          },
+          {
+            "id": "P11",
+            "poly": [
+              "p11a",
+              "p11b",
+              "p11c",
+              "p11d"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1.5
+          },
+          {
+            "id": "s1_1",
+            "dot": "s1_1",
+            "r": 3.5,
+            "ink": "accent",
+            "group": "D1"
+          },
+          {
+            "id": "s1_2",
+            "dot": "s1_2",
+            "r": 3.5,
+            "ink": "accent",
+            "group": "D1"
+          },
+          {
+            "id": "s1_3",
+            "dot": "s1_3",
+            "r": 3.5,
+            "ink": "accent",
+            "group": "D1"
+          },
+          {
+            "id": "s2_1",
+            "dot": "s2_1",
+            "r": 3.5,
+            "ink": "accent",
+            "group": "D2"
+          },
+          {
+            "id": "s2_2",
+            "dot": "s2_2",
+            "r": 3.5,
+            "ink": "accent",
+            "group": "D2"
+          },
+          {
+            "id": "s2_3",
+            "dot": "s2_3",
+            "r": 3.5,
+            "ink": "accent",
+            "group": "D2"
+          },
+          {
+            "id": "s2_4",
+            "dot": "s2_4",
+            "r": 3.5,
+            "ink": "accent",
+            "group": "D2"
+          },
+          {
+            "id": "s2_5",
+            "dot": "s2_5",
+            "r": 3.5,
+            "ink": "accent",
+            "group": "D2"
+          },
+          {
+            "id": "s2_6",
+            "dot": "s2_6",
+            "r": 3.5,
+            "ink": "accent",
+            "group": "D2"
+          },
+          {
+            "id": "s2_7",
+            "dot": "s2_7",
+            "r": 3.5,
+            "ink": "accent",
+            "group": "D2"
+          },
+          {
+            "id": "s3_1",
+            "dot": "s3_1",
+            "r": 3.5,
+            "ink": "accent",
+            "group": "D3"
+          },
+          {
+            "id": "s3_2",
+            "dot": "s3_2",
+            "r": 3.5,
+            "ink": "accent",
+            "group": "D3"
+          },
+          {
+            "id": "s3_3",
+            "dot": "s3_3",
+            "r": 3.5,
+            "ink": "accent",
+            "group": "D3"
+          },
+          {
+            "id": "s3_4",
+            "dot": "s3_4",
+            "r": 3.5,
+            "ink": "accent",
+            "group": "D3"
+          },
+          {
+            "id": "s3_5",
+            "dot": "s3_5",
+            "r": 3.5,
+            "ink": "accent",
+            "group": "D3"
+          },
+          {
+            "id": "s4_1",
+            "dot": "s4_1",
+            "r": 3.5,
+            "ink": "accent",
+            "group": "D4"
+          },
+          {
+            "id": "s4_2",
+            "dot": "s4_2",
+            "r": 3.5,
+            "ink": "accent",
+            "group": "D4"
+          },
+          {
+            "id": "s4_3",
+            "dot": "s4_3",
+            "r": 3.5,
+            "ink": "accent",
+            "group": "D4"
+          },
+          {
+            "id": "s4_4",
+            "dot": "s4_4",
+            "r": 3.5,
+            "ink": "accent",
+            "group": "D4"
+          },
+          {
+            "id": "s5_1",
+            "dot": "s5_1",
+            "r": 3.5,
+            "ink": "accent",
+            "group": "D5"
+          },
+          {
+            "id": "s5_2",
+            "dot": "s5_2",
+            "r": 3.5,
+            "ink": "accent",
+            "group": "D5"
+          },
+          {
+            "id": "s5_3",
+            "dot": "s5_3",
+            "r": 3.5,
+            "ink": "accent",
+            "group": "D5"
+          },
+          {
+            "id": "s5_4",
+            "dot": "s5_4",
+            "r": 3.5,
+            "ink": "accent",
+            "group": "D5"
+          },
+          {
+            "id": "s5_5",
+            "dot": "s5_5",
+            "r": 3.5,
+            "ink": "accent",
+            "group": "D5"
+          },
+          {
+            "id": "s5_6",
+            "dot": "s5_6",
+            "r": 3.5,
+            "ink": "accent",
+            "group": "D5"
+          },
+          {
+            "id": "s6_1",
+            "dot": "s6_1",
+            "r": 3.5,
+            "ink": "accent",
+            "group": "D6"
+          },
+          {
+            "id": "s6_2",
+            "dot": "s6_2",
+            "r": 3.5,
+            "ink": "accent",
+            "group": "D6"
+          },
+          {
+            "id": "s6_3",
+            "dot": "s6_3",
+            "r": 3.5,
+            "ink": "accent",
+            "group": "D6"
+          },
+          {
+            "id": "s6_4",
+            "dot": "s6_4",
+            "r": 3.5,
+            "ink": "accent",
+            "group": "D6"
+          },
+          {
+            "id": "s6_5",
+            "dot": "s6_5",
+            "r": 3.5,
+            "ink": "accent",
+            "group": "D6"
+          },
+          {
+            "id": "s7_1",
+            "dot": "s7_1",
+            "r": 3.5,
+            "ink": "accent",
+            "group": "D7"
+          },
+          {
+            "id": "s7_2",
+            "dot": "s7_2",
+            "r": 3.5,
+            "ink": "accent",
+            "group": "D7"
+          },
+          {
+            "id": "s7_3",
+            "dot": "s7_3",
+            "r": 3.5,
+            "ink": "accent",
+            "group": "D7"
+          },
+          {
+            "id": "s7_4",
+            "dot": "s7_4",
+            "r": 3.5,
+            "ink": "accent",
+            "group": "D7"
+          },
+          {
+            "id": "s7_5",
+            "dot": "s7_5",
+            "r": 3.5,
+            "ink": "accent",
+            "group": "D7"
+          },
+          {
+            "id": "s7_6",
+            "dot": "s7_6",
+            "r": 3.5,
+            "ink": "accent",
+            "group": "D7"
+          },
+          {
+            "id": "s7_7",
+            "dot": "s7_7",
+            "r": 3.5,
+            "ink": "accent",
+            "group": "D7"
+          },
+          {
+            "id": "s7_8",
+            "dot": "s7_8",
+            "r": 3.5,
+            "ink": "accent",
+            "group": "D7"
+          },
+          {
+            "id": "s8_1",
+            "dot": "s8_1",
+            "r": 3.5,
+            "ink": "accent",
+            "group": "D8"
+          },
+          {
+            "id": "s8_2",
+            "dot": "s8_2",
+            "r": 3.5,
+            "ink": "accent",
+            "group": "D8"
+          },
+          {
+            "id": "s9_1",
+            "dot": "s9_1",
+            "r": 3.5,
+            "ink": "accent",
+            "group": "D9"
+          },
+          {
+            "id": "s9_2",
+            "dot": "s9_2",
+            "r": 3.5,
+            "ink": "accent",
+            "group": "D9"
+          },
+          {
+            "id": "s9_3",
+            "dot": "s9_3",
+            "r": 3.5,
+            "ink": "accent",
+            "group": "D9"
+          },
+          {
+            "id": "s9_4",
+            "dot": "s9_4",
+            "r": 3.5,
+            "ink": "accent",
+            "group": "D9"
+          },
+          {
+            "id": "s9_5",
+            "dot": "s9_5",
+            "r": 3.5,
+            "ink": "accent",
+            "group": "D9"
+          },
+          {
+            "id": "s10_1",
+            "dot": "s10_1",
+            "r": 3.5,
+            "ink": "accent",
+            "group": "D10"
+          },
+          {
+            "id": "s10_2",
+            "dot": "s10_2",
+            "r": 3.5,
+            "ink": "accent",
+            "group": "D10"
+          },
+          {
+            "id": "s10_3",
+            "dot": "s10_3",
+            "r": 3.5,
+            "ink": "accent",
+            "group": "D10"
+          },
+          {
+            "id": "s10_4",
+            "dot": "s10_4",
+            "r": 3.5,
+            "ink": "accent",
+            "group": "D10"
+          },
+          {
+            "id": "s10_5",
+            "dot": "s10_5",
+            "r": 3.5,
+            "ink": "accent",
+            "group": "D10"
+          },
+          {
+            "id": "s10_6",
+            "dot": "s10_6",
+            "r": 3.5,
+            "ink": "accent",
+            "group": "D10"
+          },
+          {
+            "id": "s11_1",
+            "dot": "s11_1",
+            "r": 3.5,
+            "ink": "accent",
+            "group": "D11"
+          },
+          {
+            "id": "s11_2",
+            "dot": "s11_2",
+            "r": 3.5,
+            "ink": "accent",
+            "group": "D11"
+          },
+          {
+            "id": "s11_3",
+            "dot": "s11_3",
+            "r": 3.5,
+            "ink": "accent",
+            "group": "D11"
+          },
+          {
+            "id": "s11_4",
+            "dot": "s11_4",
+            "r": 3.5,
+            "ink": "accent",
+            "group": "D11"
+          },
+          {
+            "id": "lensL",
+            "seg": [
+              "p6d",
+              "i1"
+            ],
+            "ink": "muted",
+            "w": 1,
+            "dash": true,
+            "group": "inset"
+          },
+          {
+            "id": "lensR",
+            "seg": [
+              "p6c",
+              "i2"
+            ],
+            "ink": "muted",
+            "w": 1,
+            "dash": true,
+            "group": "inset"
+          },
+          {
+            "id": "big",
+            "poly": [
+              "i1",
+              "i2",
+              "i3",
+              "i4"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 2,
+            "group": "inset"
+          },
+          {
+            "id": "bigS",
+            "dim": [
+              "i4",
+              "i3"
+            ],
+            "side": "n",
+            "tex": "1\\text{ m}",
+            "group": "inset"
+          },
+          {
+            "id": "bigW",
+            "dim": [
+              "i1",
+              "i4"
+            ],
+            "side": "w",
+            "tex": "1\\text{ m}",
+            "group": "inset"
+          },
+          {
+            "id": "is1",
+            "dot": "is1",
+            "ink": "accent",
+            "group": "bigD"
+          },
+          {
+            "id": "is2",
+            "dot": "is2",
+            "ink": "accent",
+            "group": "bigD"
+          },
+          {
+            "id": "is3",
+            "dot": "is3",
+            "ink": "accent",
+            "group": "bigD"
+          },
+          {
+            "id": "is4",
+            "dot": "is4",
+            "ink": "accent",
+            "group": "bigD"
+          },
+          {
+            "id": "is5",
+            "dot": "is5",
+            "ink": "accent",
+            "group": "bigD"
+          },
+          {
+            "id": "strip",
+            "poly": [
+              "f1",
+              "b1",
+              "t1",
+              "f4"
+            ],
+            "fill": "none",
+            "ink": "gold",
+            "w": 4
+          },
+          {
+            "id": "lab55",
+            "label": "55",
+            "at": "sT",
+            "dir": "n",
+            "size": "m",
+            "ink": "gold"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "On a field of three hundred sixty-three square meters, random plots covering eleven square meters contain fifty-five seedlings. Use the sample density. How many seedlings do you estimate outside the sampled plots?",
+          "pause": 1,
+          "do": [
+            {
+              "do": "problem",
+              "text": "On a field of 363 square meters, random plots covering 11 square meters contain 55 seedlings. Use the sample density. How many seedlings do you estimate outside the sampled plots?"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dimS",
+                "dimW"
+              ],
+              "at": "field",
+              "until": "random"
+            },
+            {
+              "do": "show",
+              "target": [
+                "P1",
+                "P2",
+                "P3",
+                "P4",
+                "P5",
+                "P6",
+                "P7",
+                "P8",
+                "P9",
+                "P10",
+                "P11"
+              ],
+              "at": "plots"
+            },
+            {
+              "do": "show",
+              "target": [
+                "D1",
+                "D2",
+                "D3",
+                "D4",
+                "D5",
+                "D6",
+                "D7",
+                "D8",
+                "D9",
+                "D10",
+                "D11"
+              ],
+              "at": "contain"
+            },
+            {
+              "do": "highlight",
+              "target": "field",
+              "at": "outside"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Someone counted eleven plots, picked at random, so typical of the whole field. How many seedlings grow in the ground nobody counted?",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "P1",
+                "P2",
+                "P3",
+                "P4",
+                "P5",
+                "P6",
+                "P7",
+                "P8",
+                "P9",
+                "P10",
+                "P11"
+              ],
+              "at": "eleven",
+              "until": "typical"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "field",
+                "dimS",
+                "dimW"
+              ],
+              "at": "typical",
+              "until": "How"
+            },
+            {
+              "do": "highlight",
+              "target": "field",
+              "at": "ground"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Each plot is a square, one meter on a side. Density means how many seedlings grow in one square meter, on average.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "How many seedlings outside the plots?",
+              "label": "Field 363 m² · plots 11 m² · 55 seedlings"
+            },
+            {
+              "do": "move",
+              "points": {
+                "i1": [
+                  13,
+                  13.5
+                ],
+                "i2": [
+                  22,
+                  13.5
+                ],
+                "i3": [
+                  22,
+                  22.5
+                ],
+                "i4": [
+                  13,
+                  22.5
+                ],
+                "is1": [
+                  15.25,
+                  15.75
+                ],
+                "is2": [
+                  19.75,
+                  16.02
+                ],
+                "is3": [
+                  15.52,
+                  20.25
+                ],
+                "is4": [
+                  19.48,
+                  19.98
+                ],
+                "is5": [
+                  17.5,
+                  18.0
+                ]
+              },
+              "at": "Each",
+              "dur": 0.05
+            },
+            {
+              "do": "view",
+              "to": [
+                -2.6,
+                -4.6,
+                34.2,
+                25.2
+              ],
+              "at": "Each",
+              "dur": 1
+            },
+            {
+              "do": "highlight",
+              "target": "P6",
+              "at": "Each",
+              "until": "square"
+            },
+            {
+              "do": "show",
+              "target": [
+                "inset",
+                "bigD"
+              ],
+              "at": "square"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "bigS",
+                "bigW"
+              ],
+              "at": "meter",
+              "until": "Density"
+            },
+            {
+              "do": "term",
+              "word": "Density",
+              "meaning": "how many in each square meter, on average",
+              "at": "Density"
+            },
+            {
+              "do": "highlight",
+              "target": "bigD",
+              "at": "seedlings"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Some plots hold more and some fewer. Fifty-five over eleven square meters is five per square meter, on average.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "P7",
+                "D7"
+              ],
+              "at": "more",
+              "until": "fewer"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "P8",
+                "D8"
+              ],
+              "at": "fewer",
+              "until": "Fifty-five"
+            },
+            {
+              "do": "write",
+              "tex": "55\\div11=5\\text{ per m}^2",
+              "at": "five"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "big",
+                "bigD"
+              ],
+              "at": "five"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now slide the eleven plots together.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "inset",
+                "bigD"
+              ],
+              "at": "Now"
+            },
+            {
+              "do": "view",
+              "to": [
+                -2.6,
+                -4.6,
+                34.2,
+                13.6
+              ],
+              "at": "Now",
+              "dur": 1
+            },
+            {
+              "do": "move",
+              "points": {
+                "i1": [
+                  13,
+                  1
+                ],
+                "i2": [
+                  22,
+                  1
+                ],
+                "i3": [
+                  22,
+                  10
+                ],
+                "i4": [
+                  13,
+                  10
+                ],
+                "is1": [
+                  15.25,
+                  3.25
+                ],
+                "is2": [
+                  19.75,
+                  3.52
+                ],
+                "is3": [
+                  15.52,
+                  7.75
+                ],
+                "is4": [
+                  19.48,
+                  7.48
+                ],
+                "is5": [
+                  17.5,
+                  5.5
+                ]
+              },
+              "at": "slide",
+              "dur": 0.05
+            },
+            {
+              "do": "slide",
+              "target": [
+                "P1",
+                "D1"
+              ],
+              "by": [
+                -3.4,
+                -0.2
+              ],
+              "at": "slide",
+              "dur": 2.6
+            },
+            {
+              "do": "slide",
+              "target": [
+                "P2",
+                "D2"
+              ],
+              "by": [
+                -6.1,
+                -0.3
+              ],
+              "at": "slide",
+              "dur": 2.6
+            },
+            {
+              "do": "slide",
+              "target": [
+                "P3",
+                "D3"
+              ],
+              "by": [
+                -9.6,
+                0.6
+              ],
+              "at": "slide",
+              "dur": 2.6
+            },
+            {
+              "do": "slide",
+              "target": [
+                "P4",
+                "D4"
+              ],
+              "by": [
+                -12.2,
+                -0.1
+              ],
+              "at": "slide",
+              "dur": 2.6
+            },
+            {
+              "do": "slide",
+              "target": [
+                "P5",
+                "D5"
+              ],
+              "by": [
+                -14.8,
+                -0.9
+              ],
+              "at": "slide",
+              "dur": 2.6
+            },
+            {
+              "do": "slide",
+              "target": [
+                "P6",
+                "D6"
+              ],
+              "by": [
+                -17.5,
+                0.4
+              ],
+              "at": "slide",
+              "dur": 2.6
+            },
+            {
+              "do": "slide",
+              "target": [
+                "P7",
+                "D7"
+              ],
+              "by": [
+                -20.3,
+                0
+              ],
+              "at": "slide",
+              "dur": 2.6
+            },
+            {
+              "do": "slide",
+              "target": [
+                "P8",
+                "D8"
+              ],
+              "by": [
+                -23.1,
+                -0.8
+              ],
+              "at": "slide",
+              "dur": 2.6
+            },
+            {
+              "do": "slide",
+              "target": [
+                "P9",
+                "D9"
+              ],
+              "by": [
+                -25.7,
+                1.1
+              ],
+              "at": "slide",
+              "dur": 2.6
+            },
+            {
+              "do": "slide",
+              "target": [
+                "P10",
+                "D10"
+              ],
+              "by": [
+                -28.4,
+                -0.6
+              ],
+              "at": "slide",
+              "dur": 2.6
+            },
+            {
+              "do": "slide",
+              "target": [
+                "P11",
+                "D11"
+              ],
+              "by": [
+                -31.0,
+                -0.3
+              ],
+              "at": "slide",
+              "dur": 2.6
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "They make one strip of the field, eleven meters tall and one meter wide, holding fifty-five seedlings.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "draw",
+              "target": "strip",
+              "at": "strip"
+            },
+            {
+              "do": "show",
+              "target": "lab55",
+              "at": "fifty-five"
+            },
+            {
+              "do": "highlight",
+              "target": "dimW",
+              "at": "tall",
+              "until": "holding"
+            },
+            {
+              "do": "clear",
+              "at": "strip"
+            },
+            {
+              "do": "header",
+              "text": "Density: 5 seedlings per m²",
+              "label": "Field 363 m² · plots 11 m² · 55 seedlings",
+              "at": "strip"
+            },
+            {
+              "do": "write",
+              "tex": "1\\text{ strip}=55\\text{ seedlings}",
+              "at": "strip"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "And the rest of the field? It is the same strip again, and again, and again, all the way across.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "show",
+              "target": "rest",
+              "at": "same",
+              "dur": 0.3
+            },
+            {
+              "do": "move",
+              "points": {
+                "r2": [
+                  33,
+                  0
+                ],
+                "r3": [
+                  33,
+                  11
+                ]
+              },
+              "at": "same",
+              "dur": 4.5
+            },
+            {
+              "do": "draw",
+              "target": "div",
+              "at": "same",
+              "dur": 4.5
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "strip",
+                "lab55"
+              ],
+              "at": "rest",
+              "until": "same"
+            },
+            {
+              "do": "highlight",
+              "target": "dimS",
+              "at": "across"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Each strip is one meter wide, so thirty-three meters makes thirty-three strips. One we counted; thirty-two are outside.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "strip",
+              "at": "Each",
+              "until": "so"
+            },
+            {
+              "do": "highlight",
+              "target": "dimS",
+              "at": "thirty-three",
+              "until": "counted"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "strip",
+                "lab55"
+              ],
+              "at": "counted",
+              "until": "thirty-two"
+            },
+            {
+              "do": "hide",
+              "target": "dimS",
+              "at": "outside"
+            },
+            {
+              "do": "show",
+              "target": "dim32",
+              "at": "outside"
+            },
+            {
+              "do": "write",
+              "tex": "363\\div11=33\\text{ m wide}",
+              "at": "thirty-three",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "33-1=32\\text{ strips}",
+              "at": "outside",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Each holds about fifty-five. Thirty-two times fifty-five is one thousand seven hundred sixty seedlings.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "write",
+              "tex": "32\\times55=1760",
+              "at": "times"
+            },
+            {
+              "do": "answer",
+              "tex": "1760\\text{ seedlings}",
+              "at": "thousand"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Plots will not always make whole strips. The easy way: seedlings equal density times area. The field's three hundred sixty-three square meters, take away the eleven we counted, leaves three hundred fifty-two. Times five: one thousand seven hundred sixty, the same.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear",
+              "at": "easy"
+            },
+            {
+              "do": "header",
+              "tex": "\\text{seedlings}=\\text{density}\\times\\text{area}",
+              "label": "The easy way",
+              "at": "easy"
+            },
+            {
+              "do": "highlight",
+              "target": "field",
+              "at": "field's",
+              "until": "take"
+            },
+            {
+              "do": "write",
+              "tex": "363\\text{ m}^2-11\\text{ m}^2",
+              "at": "field's"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "strip",
+                "lab55"
+              ],
+              "at": "take",
+              "until": "leaves"
+            },
+            {
+              "do": "write",
+              "tex": "=352\\text{ m}^2\\text{ outside}",
+              "at": "leaves"
+            },
+            {
+              "do": "highlight",
+              "target": "rest",
+              "at": "fifty-two",
+              "until": "five"
+            },
+            {
+              "do": "write",
+              "tex": "5\\times352=1760",
+              "at": "five",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "rest",
+                "dim32"
+              ],
+              "at": "same"
+            },
+            {
+              "do": "write",
+              "tex": "32\\times55=1760\\ \\checkmark",
+              "at": "same",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Or: the whole field holds five times three hundred sixty-three, one thousand eight hundred fifteen. Minus the fifty-five we counted: one thousand seven hundred sixty again.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "field",
+              "at": "whole",
+              "until": "Minus"
+            },
+            {
+              "do": "clear",
+              "at": "five"
+            },
+            {
+              "do": "write",
+              "tex": "5\\times363=1815\\text{ in all}",
+              "at": "five",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "strip",
+                "lab55"
+              ],
+              "at": "Minus",
+              "until": "again"
+            },
+            {
+              "do": "write",
+              "tex": "1815-55=1760\\ \\checkmark",
+              "at": "fifty-five",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Take away eleven instead, and you get one thousand eight hundred four. Wrong: eleven counts square meters, and you cannot take square meters from seedlings.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "write",
+              "tex": "1815-11=1804",
+              "id": "slip",
+              "at": "eleven",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "strip",
+              "at": "eleven",
+              "until": "Wrong"
+            },
+            {
+              "do": "strike",
+              "target": "slip",
+              "at": "Wrong"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dimW",
+                "dimS"
+              ],
+              "at": "square",
+              "until": "seedlings"
+            },
+            {
+              "do": "watch",
+              "text": "Take seedlings from seedlings, and square meters from square meters.",
+              "at": "cannot"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -2.6,
+          -4.6,
+          22.4,
+          12.4
+        ],
+        "points": {
+          "g1": [
+            0,
+            0
+          ],
+          "g2": [
+            21,
+            0
+          ],
+          "g3": [
+            21,
+            10
+          ],
+          "g4": [
+            0,
+            10
+          ],
+          "gT": [
+            0.5,
+            10
+          ],
+          "a1": [
+            0,
+            0
+          ],
+          "a2": [
+            0,
+            0
+          ],
+          "a3": [
+            0,
+            10
+          ],
+          "a4": [
+            0,
+            10
+          ],
+          "q1a": [
+            3.3,
+            6.2
+          ],
+          "q1b": [
+            4.3,
+            6.2
+          ],
+          "q1c": [
+            4.3,
+            7.2
+          ],
+          "q1d": [
+            3.3,
+            7.2
+          ],
+          "q2a": [
+            5.6,
+            1.4
+          ],
+          "q2b": [
+            6.6,
+            1.4
+          ],
+          "q2c": [
+            6.6,
+            2.4
+          ],
+          "q2d": [
+            5.6,
+            2.4
+          ],
+          "q3a": [
+            8.2,
+            7.8
+          ],
+          "q3b": [
+            9.2,
+            7.8
+          ],
+          "q3c": [
+            9.2,
+            8.8
+          ],
+          "q3d": [
+            8.2,
+            8.8
+          ],
+          "q4a": [
+            10.1,
+            3.5
+          ],
+          "q4b": [
+            11.1,
+            3.5
+          ],
+          "q4c": [
+            11.1,
+            4.5
+          ],
+          "q4d": [
+            10.1,
+            4.5
+          ],
+          "q5a": [
+            12.7,
+            0.6
+          ],
+          "q5b": [
+            13.7,
+            0.6
+          ],
+          "q5c": [
+            13.7,
+            1.6
+          ],
+          "q5d": [
+            12.7,
+            1.6
+          ],
+          "q6a": [
+            14.4,
+            5.9
+          ],
+          "q6b": [
+            15.4,
+            5.9
+          ],
+          "q6c": [
+            15.4,
+            6.9
+          ],
+          "q6d": [
+            14.4,
+            6.9
+          ],
+          "q7a": [
+            16.3,
+            8.6
+          ],
+          "q7b": [
+            17.3,
+            8.6
+          ],
+          "q7c": [
+            17.3,
+            9.6
+          ],
+          "q7d": [
+            16.3,
+            9.6
+          ],
+          "q8a": [
+            17.9,
+            2.7
+          ],
+          "q8b": [
+            18.9,
+            2.7
+          ],
+          "q8c": [
+            18.9,
+            3.7
+          ],
+          "q8d": [
+            17.9,
+            3.7
+          ],
+          "q9a": [
+            19.4,
+            5.1
+          ],
+          "q9b": [
+            20.4,
+            5.1
+          ],
+          "q9c": [
+            20.4,
+            6.1
+          ],
+          "q9d": [
+            19.4,
+            6.1
+          ],
+          "q10a": [
+            7.0,
+            4.6
+          ],
+          "q10b": [
+            8.0,
+            4.6
+          ],
+          "q10c": [
+            8.0,
+            5.6
+          ],
+          "q10d": [
+            7.0,
+            5.6
+          ],
+          "u1": [
+            1,
+            0
+          ],
+          "v1": [
+            1,
+            10
+          ],
+          "u2": [
+            2,
+            0
+          ],
+          "v2": [
+            2,
+            10
+          ],
+          "u3": [
+            3,
+            0
+          ],
+          "v3": [
+            3,
+            10
+          ],
+          "u4": [
+            4,
+            0
+          ],
+          "v4": [
+            4,
+            10
+          ],
+          "u5": [
+            5,
+            0
+          ],
+          "v5": [
+            5,
+            10
+          ],
+          "u6": [
+            6,
+            0
+          ],
+          "v6": [
+            6,
+            10
+          ],
+          "u7": [
+            7,
+            0
+          ],
+          "v7": [
+            7,
+            10
+          ],
+          "u8": [
+            8,
+            0
+          ],
+          "v8": [
+            8,
+            10
+          ],
+          "u9": [
+            9,
+            0
+          ],
+          "v9": [
+            9,
+            10
+          ],
+          "u10": [
+            10,
+            0
+          ],
+          "v10": [
+            10,
+            10
+          ],
+          "u11": [
+            11,
+            0
+          ],
+          "v11": [
+            11,
+            10
+          ],
+          "u12": [
+            12,
+            0
+          ],
+          "v12": [
+            12,
+            10
+          ],
+          "u13": [
+            13,
+            0
+          ],
+          "v13": [
+            13,
+            10
+          ],
+          "u14": [
+            14,
+            0
+          ],
+          "v14": [
+            14,
+            10
+          ],
+          "u15": [
+            15,
+            0
+          ],
+          "v15": [
+            15,
+            10
+          ],
+          "u16": [
+            16,
+            0
+          ],
+          "v16": [
+            16,
+            10
+          ],
+          "u17": [
+            17,
+            0
+          ],
+          "v17": [
+            17,
+            10
+          ],
+          "u18": [
+            18,
+            0
+          ],
+          "v18": [
+            18,
+            10
+          ],
+          "u19": [
+            19,
+            0
+          ],
+          "v19": [
+            19,
+            10
+          ],
+          "u20": [
+            20,
+            0
+          ],
+          "v20": [
+            20,
+            10
+          ]
+        },
+        "parts": [
+          {
+            "id": "field2",
+            "poly": [
+              "g1",
+              "g2",
+              "g3",
+              "g4"
+            ],
+            "fill": "paper",
+            "ink": "ink",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "all",
+            "poly": [
+              "a1",
+              "a2",
+              "a3",
+              "a4"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 1
+          },
+          {
+            "id": "div2",
+            "poly": [
+              "u1",
+              "v1",
+              "v2",
+              "u2",
+              "u3",
+              "v3",
+              "v4",
+              "u4",
+              "u5",
+              "v5",
+              "v6",
+              "u6",
+              "u7",
+              "v7",
+              "v8",
+              "u8",
+              "u9",
+              "v9",
+              "v10",
+              "u10",
+              "u11",
+              "v11",
+              "v12",
+              "u12",
+              "u13",
+              "v13",
+              "v14",
+              "u14",
+              "u15",
+              "v15",
+              "v16",
+              "u16",
+              "u17",
+              "v17",
+              "v18",
+              "u18",
+              "u19",
+              "v19",
+              "v20",
+              "u20"
+            ],
+            "fill": "none",
+            "ink": "blue",
+            "w": 1
+          },
+          {
+            "id": "dimW2",
+            "dim": [
+              "g1",
+              "g4"
+            ],
+            "side": "w",
+            "tex": "10\\text{ m}",
+            "start": true
+          },
+          {
+            "id": "dimS2",
+            "dim": [
+              "g1",
+              "g2"
+            ],
+            "side": "s",
+            "tex": "21\\text{ m}",
+            "start": true
+          },
+          {
+            "id": "dim21",
+            "dim": [
+              "g1",
+              "g2"
+            ],
+            "side": "s",
+            "tex": "21\\text{ strips, all of them}",
+            "ink": "blue"
+          },
+          {
+            "id": "Q1",
+            "poly": [
+              "q1a",
+              "q1b",
+              "q1c",
+              "q1d"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1.5,
+            "group": "Qs"
+          },
+          {
+            "id": "Q2",
+            "poly": [
+              "q2a",
+              "q2b",
+              "q2c",
+              "q2d"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1.5,
+            "group": "Qs"
+          },
+          {
+            "id": "Q3",
+            "poly": [
+              "q3a",
+              "q3b",
+              "q3c",
+              "q3d"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1.5,
+            "group": "Qs"
+          },
+          {
+            "id": "Q4",
+            "poly": [
+              "q4a",
+              "q4b",
+              "q4c",
+              "q4d"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1.5,
+            "group": "Qs"
+          },
+          {
+            "id": "Q5",
+            "poly": [
+              "q5a",
+              "q5b",
+              "q5c",
+              "q5d"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1.5,
+            "group": "Qs"
+          },
+          {
+            "id": "Q6",
+            "poly": [
+              "q6a",
+              "q6b",
+              "q6c",
+              "q6d"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1.5,
+            "group": "Qs"
+          },
+          {
+            "id": "Q7",
+            "poly": [
+              "q7a",
+              "q7b",
+              "q7c",
+              "q7d"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1.5,
+            "group": "Qs"
+          },
+          {
+            "id": "Q8",
+            "poly": [
+              "q8a",
+              "q8b",
+              "q8c",
+              "q8d"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1.5,
+            "group": "Qs"
+          },
+          {
+            "id": "Q9",
+            "poly": [
+              "q9a",
+              "q9b",
+              "q9c",
+              "q9d"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1.5,
+            "group": "Qs"
+          },
+          {
+            "id": "Q10",
+            "poly": [
+              "q10a",
+              "q10b",
+              "q10c",
+              "q10d"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1.5,
+            "group": "Qs"
+          },
+          {
+            "id": "strip2",
+            "poly": [
+              "g1",
+              "u1",
+              "v1",
+              "g4"
+            ],
+            "fill": "none",
+            "ink": "gold",
+            "w": 4
+          },
+          {
+            "id": "lab170",
+            "label": "170",
+            "at": "gT",
+            "dir": "n",
+            "size": "m",
+            "ink": "gold"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A new field: two hundred ten square meters. Random plots covering ten square meters hold one hundred seventy seedlings. Now estimate the entire field.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "On a field of 210 square meters, random plots covering 10 square meters contain 170 seedlings. Use the sample density. How many seedlings do you estimate in the entire field?"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dimS2",
+                "dimW2"
+              ],
+              "at": "field",
+              "until": "Random"
+            },
+            {
+              "do": "show",
+              "target": "Qs",
+              "at": "plots"
+            },
+            {
+              "do": "highlight",
+              "target": "Qs",
+              "at": "hold",
+              "until": "Now"
+            },
+            {
+              "do": "highlight",
+              "target": "field2",
+              "at": "entire"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Slide the plots together: one strip of ten square meters, holding one hundred seventy. Seventeen per square meter.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "slide",
+              "target": "Q1",
+              "by": [
+                -3.3,
+                0.8
+              ],
+              "at": "Slide",
+              "dur": 2.4
+            },
+            {
+              "do": "slide",
+              "target": "Q2",
+              "by": [
+                -5.6,
+                -0.4
+              ],
+              "at": "Slide",
+              "dur": 2.4
+            },
+            {
+              "do": "slide",
+              "target": "Q3",
+              "by": [
+                -8.2,
+                0.2
+              ],
+              "at": "Slide",
+              "dur": 2.4
+            },
+            {
+              "do": "slide",
+              "target": "Q4",
+              "by": [
+                -10.1,
+                -0.5
+              ],
+              "at": "Slide",
+              "dur": 2.4
+            },
+            {
+              "do": "slide",
+              "target": "Q5",
+              "by": [
+                -12.7,
+                -0.6
+              ],
+              "at": "Slide",
+              "dur": 2.4
+            },
+            {
+              "do": "slide",
+              "target": "Q6",
+              "by": [
+                -14.4,
+                0.1
+              ],
+              "at": "Slide",
+              "dur": 2.4
+            },
+            {
+              "do": "slide",
+              "target": "Q7",
+              "by": [
+                -16.3,
+                0.4
+              ],
+              "at": "Slide",
+              "dur": 2.4
+            },
+            {
+              "do": "slide",
+              "target": "Q8",
+              "by": [
+                -17.9,
+                -0.7
+              ],
+              "at": "Slide",
+              "dur": 2.4
+            },
+            {
+              "do": "slide",
+              "target": "Q9",
+              "by": [
+                -19.4,
+                -0.1
+              ],
+              "at": "Slide",
+              "dur": 2.4
+            },
+            {
+              "do": "slide",
+              "target": "Q10",
+              "by": [
+                -7.0,
+                -0.6
+              ],
+              "at": "Slide",
+              "dur": 2.4
+            },
+            {
+              "do": "draw",
+              "target": "strip2",
+              "at": "strip"
+            },
+            {
+              "do": "show",
+              "target": "lab170",
+              "at": "holding"
+            },
+            {
+              "do": "write",
+              "tex": "170\\div10=17\\text{ per m}^2",
+              "at": "seventeen"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "This time the counted strip stays in: all two hundred ten square meters count.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "How many seedlings in the entire field?",
+              "label": "Density 17 per m² · field 210 m²"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "strip2",
+                "lab170"
+              ],
+              "at": "counted",
+              "until": "all"
+            },
+            {
+              "do": "show",
+              "target": "all",
+              "at": "all",
+              "dur": 0.3
+            },
+            {
+              "do": "move",
+              "points": {
+                "a2": [
+                  21,
+                  0
+                ],
+                "a3": [
+                  21,
+                  10
+                ]
+              },
+              "at": "all",
+              "dur": 3.5
+            },
+            {
+              "do": "draw",
+              "target": "div2",
+              "at": "all",
+              "dur": 3.5
+            },
+            {
+              "do": "write",
+              "tex": "\\text{all }210\\text{ m}^2",
+              "at": "all"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Density times area: seventeen times two hundred ten is three thousand five hundred seventy.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "hide",
+              "target": "dimS2",
+              "at": "area"
+            },
+            {
+              "do": "show",
+              "target": "dim21",
+              "at": "area"
+            },
+            {
+              "do": "write",
+              "tex": "17\\times210=3570",
+              "at": "seventeen",
+              "fresh": true
+            },
+            {
+              "do": "answer",
+              "tex": "3570\\text{ seedlings}",
+              "at": "thousand"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So: seedlings are density times area. Find the density, then the area the question wants: the whole field, or the field minus the plots you counted.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Seedlings = density × area",
+              "label": "Estimating from sample plots"
+            },
+            {
+              "do": "text",
+              "text": "1. Density: seedlings counted ÷ area counted.",
+              "at": "Find"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "strip2",
+                "lab170"
+              ],
+              "at": "Find",
+              "until": "then"
+            },
+            {
+              "do": "text",
+              "text": "2. Whole field? Use the total area.",
+              "at": "whole"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "all",
+                "field2"
+              ],
+              "at": "whole",
+              "until": "minus"
+            },
+            {
+              "do": "text",
+              "text": "3. Only the uncounted part? Use total area − counted area.",
+              "at": "minus"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

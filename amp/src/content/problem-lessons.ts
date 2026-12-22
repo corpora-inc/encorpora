@@ -1,3 +1,4 @@
+import { withLessonWalkthroughs } from "../math/variation/axes";
 import { generateProblemFor, gradeAnswer, templates } from "../math/engine";
 import { clauseExtensions, clauseProblem } from "../math/clause-extensions";
 import { clauseMethods } from "./clause-methods";
@@ -185,6 +186,7 @@ export function hasProblemLesson(templateId: string) {
 // get a fresh example matching their question, with the usual repeat checks.
 const referenceDraws: Readonly<Record<string, number>> = {
   "fd-turn-order": 22, // Five turns, two complete revolutions.
+  "fd-tour-gap": 5, // Nearest neighbor pays four more than the best tour.
   "fd-conflict-plan": 1, // Three mutually conflicting committees.
   "fd-runoff-change": 1, // Carry out the transfer.
   "fd-venn-bound": 1, // A positive forced overlap.
@@ -273,12 +275,14 @@ export function problemLesson(
           ? (clauseProblem(template, exampleSeed, activeClause) ??
             generateClauseVariant(template, exampleSeed, activeClause))
           : null) ??
-        generateProblemFor(
-          id,
-          exampleSeed,
-          lessonFigures(template),
-          exampleVersion,
-          responseCapabilities,
+        withLessonWalkthroughs(() =>
+          generateProblemFor(
+            id,
+            exampleSeed,
+            lessonFigures(template),
+            exampleVersion,
+            responseCapabilities,
+          ),
         ));
   // A fraction type holds several surfaces on its `task` axis (the stored
   // problem and its clause variants, some harder or in another form). The
@@ -445,6 +449,13 @@ export function problemLesson(
       }
     }
   const response = example.public.response;
+  // Some graph choices have no separate walkthrough. Use the correct card
+  // from this example, after shuffling and the active-problem repeat checks.
+  const workedScene =
+    example.walkthrough ??
+    (response.kind === "figure-choice" && !example.public.figure
+      ? response.options.find((option) => option.id === example.answer)?.scene
+      : undefined);
   // A completed plot replaces the source figure in its worked example.
   // Keep table measurements in the prompt so the example stands on its own.
   const plotSource =
@@ -594,8 +605,8 @@ export function problemLesson(
       ...(parts ? { parts } : {}),
       // A private walkthrough of the example, when it has one, replaces its
       // problem figure: the lesson plays it revealed.
-      ...(example.walkthrough
-        ? { figure: { kind: "scene" as const, scene: example.walkthrough } }
+      ...(workedScene
+        ? { figure: { kind: "scene" as const, scene: workedScene } }
         : example.public.figure
           ? { figure: example.public.figure }
           : {}),

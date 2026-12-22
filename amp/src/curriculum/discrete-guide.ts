@@ -20,10 +20,10 @@ export const guide: CourseGuide = {
     {
       semester: 1,
       title: "Links and conflicts",
-      question: "When does a list of pairs force a third time slot?",
+      question: "How many time slots do the clubs need?",
       review: ["sort-and-count", "addition-within-100"],
       templateIds: ids(
-        "fd-link-count dm-vertex-degree dm-degree-total fd-directed-links fd-reachable fd-conflict-plan fd-bipartite fd-color-ring fd-planar-faces dm-edge-trails fd-circuit",
+        "fd-link-count dm-vertex-degree dm-degree-total fd-directed-links fd-arc-table fd-reachable fd-conflict-plan fd-bipartite fd-color-ring fd-planar-faces dm-edge-trails fd-circuit",
       ),
       task: "Clubs A, B, C, D and E share members in exactly five pairs, AB, BC, CD, DE and EA. Clubs that share members must meet at different times. Draw the conflict graph. Find the fewest time slots. Would removing EA change your answer?",
       solution:
@@ -41,7 +41,7 @@ export const guide: CourseGuide = {
         "Which links save distance for a traveler, and which save construction cost?",
       review: ["paired-records", "addition-within-100"],
       templateIds: ids(
-        "dm-route-cost fd-route-via fd-cycle-skip fd-forest-step fd-tree-count dm-spanning-cost fd-decision-leaves fd-critical-join dm-project-slack",
+        "dm-route-cost fd-route-via fd-cycle-skip fd-forest-step fd-tree-count dm-spanning-cost fd-prim-cut fd-tour-gap fd-decision-leaves fd-critical-join dm-project-slack",
       ),
       task: "Every kilometer of trail costs the same to build. There are five possible two-way trails. Oak–Mill is 2, Oak–Hill is 3, Hill–Lake is 4, Oak–Lake is 5 and Mill–Lake is 7. Draw two maps. Mark a shortest Oak-to-Lake trip on one. On the other mark a shortest network connecting all four stops. Prove each minimum. What changes if Oak–Lake drops to 3?",
       solution:
@@ -58,7 +58,7 @@ export const guide: CourseGuide = {
       question: "How can we certify the best whole-number plan?",
       review: ["multiplication-meaning", "simple-inequalities"],
       templateIds: ids(
-        "fd-exact-order fd-feasible-plans fd-resource-mix fd-supply-cost dm-coin-greedy dm-binary-checks fd-remainder-loop",
+        "fd-exact-order fd-feasible-plans fd-resource-mix fd-supply-cost dm-coin-greedy dm-binary-checks fd-sort-pass fd-first-fit fd-remainder-loop",
       ),
       task: "A workshop has 17 boards and 7 handles. A tray needs 2 boards and 1 handle. A box needs 3 boards and 1 handle. Earn 5 points per tray and 7 per box. Maximize points. Does making as many boxes as possible work?",
       solution:

@@ -1,4 +1,4 @@
-import { INDEX_VERSION, type LibrarySearchIndex } from "./format";
+import { INDEX_VERSION, type IndexPage, type LibrarySearchIndex } from "./format";
 
 // The two tables are ragged lists of (page, weight) pairs. Grouping like
 // numbers together helps gzip. Small integers each use one code unit, with
@@ -8,7 +8,52 @@ import { INDEX_VERSION, type LibrarySearchIndex } from "./format";
 const OFFSET = 35;
 type Column = string | number[];
 type Table = [counts: Column, pages: Column, weights: Column];
-type StoredIndex = Omit<LibrarySearchIndex, "post" | "near"> & {
+
+// Keep the prose together so gzip can reuse phrases across pages. A poster
+// key often repeats the page slug before a suffix like "--micro/...". Tag
+// nonempty keys as relative (=) or literal (:) so every string round-trips.
+function packPages(pages: IndexPage[]) {
+  return {
+    poster: pages.map((page) => {
+      const slug = page[1];
+      const key = page[7];
+      if (!key) return "";
+      return key.startsWith(slug) ? "=" + key.slice(slug.length) : ":" + key;
+    }),
+    seconds: pages.map((p) => p[6]),
+    kind: pages.map((p) => p[0]),
+    band: pages.map((p) => p[3]),
+    codes: pages.map((p) => p[4]),
+    slug: pages.map((p) => p[1]),
+    title: pages.map((p) => p[2]),
+    snippet: pages.map((p) => p[5]),
+  };
+}
+
+type PageColumns = ReturnType<typeof packPages>;
+
+function unpackPages(columns: PageColumns): IndexPage[] {
+  if (Object.values(columns).some((c) => c.length !== columns.slug.length))
+    throw new Error("Mismatched page columns");
+  return columns.slug.map((slug, i) => {
+    const key = columns.poster[i]!;
+    if (key && !key.startsWith("=") && !key.startsWith(":"))
+      throw new Error("Invalid poster key");
+    return [
+      columns.kind[i]!,
+      slug,
+      columns.title[i]!,
+      columns.band[i]!,
+      columns.codes[i]!,
+      columns.snippet[i]!,
+      columns.seconds[i]!,
+      (key.startsWith("=") ? slug : "") + key.slice(1),
+    ];
+  });
+}
+
+type StoredIndex = Omit<LibrarySearchIndex, "pages" | "post" | "near"> & {
+  pages: PageColumns;
   post: Table;
   near: Table;
 };
@@ -35,10 +80,12 @@ function pack(rows: number[][]): Table {
 }
 
 export function serializeIndex(index: LibrarySearchIndex): string {
+  const { post, near, ...catalog } = index;
   const stored: StoredIndex = {
-    ...index,
-    post: pack(index.post),
-    near: pack(index.near),
+    ...catalog,
+    pages: packPages(index.pages),
+    post: pack(post),
+    near: pack(near),
   };
   return JSON.stringify(stored);
 }
@@ -66,5 +113,10 @@ function unpack([counts, pages, weights]: Table): number[][] {
 export function restoreIndex(stored: StoredIndex): LibrarySearchIndex {
   if (stored.v !== INDEX_VERSION)
     throw new Error("Unsupported search index version");
-  return { ...stored, post: unpack(stored.post), near: unpack(stored.near) };
+  return {
+    ...stored,
+    pages: unpackPages(stored.pages),
+    post: unpack(stored.post),
+    near: unpack(stored.near),
+  };
 }

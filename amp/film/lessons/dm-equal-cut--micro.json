@@ -1,0 +1,1994 @@
+{
+  "id": "dm-equal-cut--micro",
+  "title": "Equal value, not equal time",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -0.8,
+          -2.0,
+          16.0,
+          3.2
+        ],
+        "points": {
+          "a0": [
+            0,
+            0
+          ],
+          "a1": [
+            7.2,
+            0
+          ],
+          "a2": [
+            7.2,
+            1.6
+          ],
+          "a3": [
+            0,
+            1.6
+          ],
+          "b1": [
+            15.2,
+            0
+          ],
+          "b2": [
+            15.2,
+            1.6
+          ],
+          "k1": [
+            1.2,
+            0
+          ],
+          "k2": [
+            2.4,
+            0
+          ],
+          "k3": [
+            3.6,
+            0
+          ],
+          "k4": [
+            4.8,
+            0
+          ],
+          "k5": [
+            6.0,
+            0
+          ],
+          "t1": [
+            1.2,
+            1.6
+          ],
+          "t2": [
+            2.4,
+            1.6
+          ],
+          "t3": [
+            3.6,
+            1.6
+          ],
+          "t4": [
+            4.8,
+            1.6
+          ],
+          "t5": [
+            6.0,
+            1.6
+          ],
+          "s0": [
+            7.6,
+            0
+          ],
+          "s1": [
+            7.6,
+            1.6
+          ],
+          "cA": [
+            7.6,
+            -0.5
+          ],
+          "cB": [
+            7.6,
+            2.1
+          ],
+          "g0": [
+            10.4,
+            -0.5
+          ],
+          "g1": [
+            10.4,
+            2.1
+          ],
+          "LA": [
+            3.6,
+            0.8
+          ],
+          "LB": [
+            11.2,
+            0.8
+          ],
+          "n1": [
+            0.6,
+            0.8
+          ],
+          "n2": [
+            1.8,
+            0.8
+          ],
+          "n3": [
+            3.0,
+            0.8
+          ],
+          "n4": [
+            4.2,
+            0.8
+          ],
+          "n5": [
+            5.4,
+            0.8
+          ],
+          "n6": [
+            6.6,
+            0.8
+          ],
+          "u1": [
+            0.6,
+            1.6
+          ],
+          "u2": [
+            1.8,
+            1.6
+          ],
+          "u3": [
+            3.0,
+            1.6
+          ],
+          "u4": [
+            4.2,
+            1.6
+          ],
+          "u5": [
+            5.4,
+            1.6
+          ],
+          "V62": [
+            3.8,
+            1.6
+          ],
+          "V38": [
+            11.4,
+            1.6
+          ],
+          "VL": [
+            3.0,
+            1.6
+          ],
+          "VR": [
+            10.6,
+            1.6
+          ]
+        },
+        "parts": [
+          {
+            "id": "W",
+            "poly": [
+              "a0",
+              "b1",
+              "b2",
+              "a3"
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "w": 3
+          },
+          {
+            "id": "A",
+            "poly": [
+              "a0",
+              "a1",
+              "a2",
+              "a3"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 3
+          },
+          {
+            "id": "B",
+            "poly": [
+              "a1",
+              "b1",
+              "b2",
+              "a2"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3
+          },
+          {
+            "id": "q1",
+            "poly": [
+              "a0",
+              "k1",
+              "t1",
+              "a3"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 2,
+            "group": "pieces"
+          },
+          {
+            "id": "q2",
+            "poly": [
+              "k1",
+              "k2",
+              "t2",
+              "t1"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 2,
+            "group": "pieces"
+          },
+          {
+            "id": "q3",
+            "poly": [
+              "k2",
+              "k3",
+              "t3",
+              "t2"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 2,
+            "group": "pieces"
+          },
+          {
+            "id": "q4",
+            "poly": [
+              "k3",
+              "k4",
+              "t4",
+              "t3"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 2,
+            "group": "pieces"
+          },
+          {
+            "id": "q5",
+            "poly": [
+              "k4",
+              "k5",
+              "t5",
+              "t4"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 2,
+            "group": "pieces"
+          },
+          {
+            "id": "q6",
+            "poly": [
+              "k5",
+              "a1",
+              "a2",
+              "t5"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 2,
+            "group": "pieces"
+          },
+          {
+            "id": "sl",
+            "poly": [
+              "a1",
+              "s0",
+              "s1",
+              "a2"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 2
+          },
+          {
+            "id": "vA",
+            "label": "60 \\text{ points}",
+            "at": "LA",
+            "dir": "c",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "vB",
+            "label": "40 \\text{ points}",
+            "at": "LB",
+            "dir": "c",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "a0dot",
+            "dot": "a3",
+            "ink": "warm",
+            "r": 10
+          },
+          {
+            "id": "l0",
+            "label": "\\text{start}",
+            "at": "a3",
+            "dir": "n",
+            "ink": "warm"
+          },
+          {
+            "id": "d38",
+            "dim": [
+              "a0",
+              "b1"
+            ],
+            "side": "s",
+            "tex": "38 \\text{ min}"
+          },
+          {
+            "id": "cut0",
+            "seg": [
+              "g0",
+              "g1"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "dash": true
+          },
+          {
+            "id": "d18",
+            "dim": [
+              "a0",
+              "a1"
+            ],
+            "side": "s",
+            "tex": "18 \\text{ min}"
+          },
+          {
+            "id": "d20",
+            "dim": [
+              "a1",
+              "b1"
+            ],
+            "side": "s",
+            "tex": "20 \\text{ min}"
+          },
+          {
+            "id": "d15",
+            "dim": [
+              "a0",
+              "k5"
+            ],
+            "side": "s",
+            "tex": "15 \\text{ min}",
+            "ink": "warm"
+          },
+          {
+            "id": "d23",
+            "dim": [
+              "k5",
+              "b1"
+            ],
+            "side": "s",
+            "tex": "23 \\text{ min}",
+            "ink": "warm"
+          },
+          {
+            "id": "cut",
+            "seg": [
+              "cA",
+              "cB"
+            ],
+            "ink": "warm",
+            "w": 6
+          },
+          {
+            "id": "l19",
+            "label": "38 \\div 2 = 19 \\text{ min}",
+            "at": "cB",
+            "dir": "n",
+            "ink": "warm",
+            "flies": true
+          },
+          {
+            "id": "v62",
+            "label": "62 \\text{ points}",
+            "at": "LA",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "v38",
+            "label": "38 \\text{ points}",
+            "at": "LB",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "p1",
+            "label": "10",
+            "at": "n1",
+            "dir": "c",
+            "group": "tens"
+          },
+          {
+            "id": "p2",
+            "label": "10",
+            "at": "n2",
+            "dir": "c",
+            "group": "tens"
+          },
+          {
+            "id": "p3",
+            "label": "10",
+            "at": "n3",
+            "dir": "c",
+            "group": "tens"
+          },
+          {
+            "id": "p4",
+            "label": "10",
+            "at": "n4",
+            "dir": "c",
+            "group": "tens"
+          },
+          {
+            "id": "p5",
+            "label": "10",
+            "at": "n5",
+            "dir": "c",
+            "group": "tens"
+          },
+          {
+            "id": "p6",
+            "label": "10",
+            "at": "n6",
+            "dir": "c",
+            "group": "tens"
+          },
+          {
+            "id": "c1",
+            "label": "10 \\text{ points}",
+            "at": "VL",
+            "dir": "n",
+            "size": "l",
+            "ink": "warm",
+            "group": "sums"
+          },
+          {
+            "id": "c2",
+            "label": "20 \\text{ points}",
+            "at": "VL",
+            "dir": "n",
+            "size": "l",
+            "ink": "warm",
+            "group": "sums"
+          },
+          {
+            "id": "c3",
+            "label": "30 \\text{ points}",
+            "at": "VL",
+            "dir": "n",
+            "size": "l",
+            "ink": "warm",
+            "group": "sums"
+          },
+          {
+            "id": "c4",
+            "label": "40 \\text{ points}",
+            "at": "VL",
+            "dir": "n",
+            "size": "l",
+            "ink": "warm",
+            "group": "sums"
+          },
+          {
+            "id": "vL",
+            "label": "50 \\text{ points}",
+            "at": "VL",
+            "dir": "n",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "vR",
+            "label": "50 \\text{ points}",
+            "at": "VR",
+            "dir": "n",
+            "size": "l",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A cutter and a chooser share thirty-eight minutes of studio time. The cutter cuts it in two; the chooser takes either piece.",
+          "do": [
+            {
+              "do": "header",
+              "text": "Equal value, not equal time"
+            },
+            {
+              "do": "draw",
+              "target": "W"
+            },
+            {
+              "do": "show",
+              "target": "d38",
+              "at": "thirty-eight"
+            },
+            {
+              "do": "draw",
+              "target": "cut0",
+              "at": "cuts"
+            },
+            {
+              "do": "highlight",
+              "target": "d38",
+              "at": "thirty-eight",
+              "until": "cutter",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "cut0",
+              "at": "cuts",
+              "until": "chooser",
+              "untilNth": 2
+            },
+            {
+              "do": "text",
+              "text": "I cut, you choose.",
+              "at": "chooser",
+              "nth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "W",
+              "at": "either"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the cutter makes both pieces worth the same to them: an equal-value cut. Each person counts worth in their own points.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "equal-value"
+            },
+            {
+              "do": "header",
+              "label": "Equal-value cut",
+              "text": "equal worth to the cutter",
+              "at": "equal-value"
+            },
+            {
+              "do": "highlight",
+              "target": "W",
+              "at": "both",
+              "until": "equal-value"
+            },
+            {
+              "do": "text",
+              "text": "Points: worth to one person. One person's points are not another's.",
+              "at": "Each"
+            }
+          ],
+          "pause": 3.0
+        },
+        {
+          "speaker": "teacher",
+          "say": "The cutter values the first eighteen minutes at sixty points and the next twenty at forty, uniformly. Find the equal-value cut, in minutes from the start.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "The cutter values the first 18 minutes at 60 points and the next 20 at 40, uniformly. Find the equal-value cut, in minutes from the start."
+            },
+            {
+              "do": "hide",
+              "target": [
+                "d38",
+                "cut0",
+                "W"
+              ]
+            },
+            {
+              "do": "show",
+              "target": [
+                "A",
+                "d18"
+              ],
+              "at": "eighteen"
+            },
+            {
+              "do": "show",
+              "target": "B",
+              "at": "twenty"
+            },
+            {
+              "do": "show",
+              "target": "vA",
+              "at": "sixty"
+            },
+            {
+              "do": "show",
+              "target": "d20",
+              "at": "twenty"
+            },
+            {
+              "do": "show",
+              "target": "vB",
+              "at": "forty"
+            },
+            {
+              "do": "text",
+              "text": "Uniformly: every minute in a block is worth the same.",
+              "at": "uniformly"
+            },
+            {
+              "do": "show",
+              "target": [
+                "a0dot",
+                "l0"
+              ],
+              "at": "start"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "Uniformly: every minute inside a block is worth the same.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "A",
+              "at": "every",
+              "until": "block",
+              "ink": "own"
+            },
+            {
+              "do": "highlight",
+              "target": "B",
+              "at": "block",
+              "ink": "own"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "The tempting answer: half the time, thirty-eight over two, nineteen.",
+          "do": [
+            {
+              "do": "draw",
+              "target": "cut",
+              "at": "half"
+            },
+            {
+              "do": "show",
+              "target": "l19",
+              "at": "nineteen"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "But count points. The second block is forty points over twenty minutes: two a minute. Left: sixty, plus one minute at two, sixty-two. Right: nineteen minutes at two, thirty-eight.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "B",
+              "at": "second",
+              "until": "left",
+              "ink": "own"
+            },
+            {
+              "do": "clear",
+              "at": "two"
+            },
+            {
+              "do": "write",
+              "id": "w2",
+              "tex": "\\tfrac{40}{20} = 2 \\text{ points/min}",
+              "at": "two"
+            },
+            {
+              "do": "highlight",
+              "target": "A",
+              "at": "sixty",
+              "until": "plus",
+              "ink": "own"
+            },
+            {
+              "do": "show",
+              "target": "sl",
+              "at": "one"
+            },
+            {
+              "do": "highlight",
+              "target": "sl",
+              "at": "one",
+              "until": "Right",
+              "ink": "gold"
+            },
+            {
+              "do": "hide",
+              "target": "vA",
+              "at": "sixty-two"
+            },
+            {
+              "do": "show",
+              "target": "v62",
+              "at": "sixty-two"
+            },
+            {
+              "do": "hide",
+              "target": "vB",
+              "at": "sixty-two"
+            },
+            {
+              "do": "show",
+              "target": "v38",
+              "at": "thirty-eight"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "The cut must move left. How far?",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "cut",
+              "at": "cut",
+              "until": "left"
+            },
+            {
+              "do": "highlight",
+              "target": "A",
+              "at": "left",
+              "ink": "own"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Sixty plus forty is one hundred, so each piece needs fifty points. Cut the first block into six pieces of ten points, to count to fifty. Each lasts eighteen over six: three minutes.",
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "v62",
+                "v38",
+                "l19",
+                "sl",
+                "a0dot",
+                "l0"
+              ]
+            },
+            {
+              "do": "show",
+              "target": "vB"
+            },
+            {
+              "do": "write",
+              "tex": "60 + 40 = 100",
+              "at": "hundred",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "id": "w3",
+              "tex": "100 \\div 2 = 50 \\text{ points}",
+              "at": "fifty",
+              "fresh": true
+            },
+            {
+              "do": "draw",
+              "target": "pieces",
+              "at": "six"
+            },
+            {
+              "do": "show",
+              "target": "tens",
+              "at": "ten"
+            },
+            {
+              "do": "write",
+              "id": "w4",
+              "tex": "18 \\div 6 = 3 \\text{ min}",
+              "at": "three",
+              "fresh": true
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Count pieces from the left: ten, twenty, thirty, forty, fifty.",
+          "do": [
+            {
+              "do": "tint",
+              "target": "q1",
+              "fill": "gold-fill",
+              "at": "Ten"
+            },
+            {
+              "do": "show",
+              "target": "c1",
+              "at": "Ten"
+            },
+            {
+              "do": "tint",
+              "target": "q2",
+              "fill": "gold-fill",
+              "at": "Twenty"
+            },
+            {
+              "do": "hide",
+              "target": "c1",
+              "at": "Twenty"
+            },
+            {
+              "do": "show",
+              "target": "c2",
+              "at": "Twenty"
+            },
+            {
+              "do": "tint",
+              "target": "q3",
+              "fill": "gold-fill",
+              "at": "Thirty"
+            },
+            {
+              "do": "hide",
+              "target": "c2",
+              "at": "Thirty"
+            },
+            {
+              "do": "show",
+              "target": "c3",
+              "at": "Thirty"
+            },
+            {
+              "do": "tint",
+              "target": "q4",
+              "fill": "gold-fill",
+              "at": "Forty"
+            },
+            {
+              "do": "hide",
+              "target": "c3",
+              "at": "Forty"
+            },
+            {
+              "do": "show",
+              "target": "c4",
+              "at": "Forty"
+            },
+            {
+              "do": "tint",
+              "target": "q5",
+              "fill": "gold-fill",
+              "at": "fifty"
+            },
+            {
+              "do": "hide",
+              "target": "c4",
+              "at": "fifty"
+            },
+            {
+              "do": "show",
+              "target": "vL",
+              "at": "fifty"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Five pieces of three minutes: the cut is at fifteen minutes.",
+          "do": [
+            {
+              "do": "move",
+              "points": {
+                "cA": [
+                  6.0,
+                  -0.5
+                ],
+                "cB": [
+                  6.0,
+                  2.1
+                ]
+              },
+              "at": "cut",
+              "dur": 1.6
+            },
+            {
+              "do": "hide",
+              "target": [
+                "d18",
+                "d20"
+              ],
+              "at": "three"
+            },
+            {
+              "do": "show",
+              "target": [
+                "d15",
+                "d23"
+              ],
+              "at": "fifteen"
+            },
+            {
+              "do": "answer",
+              "tex": "5 \\times 3 = 15 \\text{ minutes}",
+              "at": "fifteen"
+            }
+          ],
+          "pause": 1.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "Check the right side: the sixth piece, ten, plus forty, is fifty. It lasts thirty-eight minus fifteen: twenty-three minutes, worth the same.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "cut",
+              "at": "Check",
+              "until": "sixth"
+            },
+            {
+              "do": "tint",
+              "target": "q6",
+              "fill": "warm-fill",
+              "at": "sixth"
+            },
+            {
+              "do": "highlight",
+              "target": "B",
+              "at": "forty",
+              "until": "It"
+            },
+            {
+              "do": "show",
+              "target": "vR",
+              "at": "fifty"
+            },
+            {
+              "do": "highlight",
+              "target": "d15",
+              "at": "minus",
+              "until": "twenty-three"
+            },
+            {
+              "do": "highlight",
+              "target": "d23",
+              "at": "twenty-three",
+              "until": "worth"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "The quick way: minutes in the block are worth the same, so a share of its points takes that share of its time. Fifty sixtieths of eighteen minutes is fifteen.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "A",
+              "at": "minutes",
+              "until": "share",
+              "ink": "own"
+            },
+            {
+              "do": "clear",
+              "at": "share"
+            },
+            {
+              "do": "text",
+              "text": "The quick way: share of the points = share of the time.",
+              "at": "share"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "q1",
+                "q2",
+                "q3",
+                "q4",
+                "q5"
+              ],
+              "at": "Fifty",
+              "until": "eighteen",
+              "ink": "gold"
+            },
+            {
+              "do": "write",
+              "id": "w5",
+              "tex": "\\tfrac{50}{60} \\times 18 = 15 \\text{ min}",
+              "at": "sixtieths"
+            },
+            {
+              "do": "highlight",
+              "target": "d15",
+              "at": "fifteen"
+            }
+          ],
+          "pause": 0.9
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -3.6,
+          -2.0,
+          16.0,
+          8.4
+        ],
+        "points": {
+          "r1a": [
+            0,
+            5.4
+          ],
+          "r1c": [
+            6.0,
+            5.4
+          ],
+          "r1d": [
+            7.2,
+            5.4
+          ],
+          "r1e": [
+            15.2,
+            5.4
+          ],
+          "r1A": [
+            0,
+            7.4
+          ],
+          "r1C": [
+            6.0,
+            7.4
+          ],
+          "r1D": [
+            7.2,
+            7.4
+          ],
+          "r1E": [
+            15.2,
+            7.4
+          ],
+          "r2a": [
+            0,
+            0
+          ],
+          "r2c": [
+            6.0,
+            0
+          ],
+          "r2d": [
+            7.2,
+            0
+          ],
+          "r2e": [
+            15.2,
+            0
+          ],
+          "r2A": [
+            0,
+            2.0
+          ],
+          "r2C": [
+            6.0,
+            2.0
+          ],
+          "r2D": [
+            7.2,
+            2.0
+          ],
+          "r2E": [
+            15.2,
+            2.0
+          ],
+          "x0": [
+            6.0,
+            -0.5
+          ],
+          "x1": [
+            6.0,
+            7.9
+          ],
+          "T1": [
+            -0.3,
+            6.4
+          ],
+          "T2": [
+            -0.3,
+            1.0
+          ],
+          "M1L": [
+            3.0,
+            6.4
+          ],
+          "M1R": [
+            10.6,
+            6.4
+          ],
+          "M2A": [
+            3.0,
+            1.0
+          ],
+          "M2B": [
+            11.2,
+            1.0
+          ],
+          "R2L": [
+            3.0,
+            0
+          ],
+          "R2R": [
+            10.6,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "L1",
+            "poly": [
+              "r1a",
+              "r1c",
+              "r1C",
+              "r1A"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "P6",
+            "poly": [
+              "r1c",
+              "r1d",
+              "r1D",
+              "r1C"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "B1",
+            "poly": [
+              "r1d",
+              "r1e",
+              "r1E",
+              "r1D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "t1",
+            "label": "\\text{Cutter}",
+            "at": "T1",
+            "dir": "w",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "m1l",
+            "label": "50 \\text{ points}",
+            "at": "M1L",
+            "dir": "c",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "m1r",
+            "label": "50 \\text{ points}",
+            "at": "M1R",
+            "dir": "c",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "e15",
+            "dim": [
+              "r1a",
+              "r1c"
+            ],
+            "side": "s",
+            "tex": "15 \\text{ min}",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "e23",
+            "dim": [
+              "r1c",
+              "r1e"
+            ],
+            "side": "s",
+            "tex": "23 \\text{ min}",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "A2",
+            "poly": [
+              "r2a",
+              "r2d",
+              "r2D",
+              "r2A"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 3,
+            "group": "row2"
+          },
+          {
+            "id": "B2",
+            "poly": [
+              "r2d",
+              "r2e",
+              "r2E",
+              "r2D"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3,
+            "group": "row2"
+          },
+          {
+            "id": "t2",
+            "label": "\\text{Chooser}",
+            "at": "T2",
+            "dir": "w",
+            "size": "l",
+            "group": "row2"
+          },
+          {
+            "id": "Q6",
+            "poly": [
+              "r2c",
+              "r2d",
+              "r2D",
+              "r2C"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 3
+          },
+          {
+            "id": "m2a",
+            "label": "5 \\text{ a minute}",
+            "at": "M2A",
+            "dir": "c",
+            "halo": true
+          },
+          {
+            "id": "m2b",
+            "label": "6 \\text{ a minute}",
+            "at": "M2B",
+            "dir": "c",
+            "halo": true
+          },
+          {
+            "id": "r75",
+            "label": "75 \\text{ points}",
+            "at": "R2L",
+            "dir": "s",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "r135",
+            "label": "135 \\text{ points}",
+            "at": "R2R",
+            "dir": "s",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "cut2",
+            "seg": [
+              "x0",
+              "x1"
+            ],
+            "ink": "warm",
+            "w": 6,
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "The chooser values each minute at five points in the first block and six in the second. How many points does the chooser get by taking the more valuable piece?",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "The chooser values each minute at 5 points in the first block and 6 in the second. How many points does the chooser get by taking the more valuable piece?"
+            },
+            {
+              "do": "draw",
+              "target": "row2",
+              "at": "chooser"
+            },
+            {
+              "do": "show",
+              "target": "m2a",
+              "at": "five"
+            },
+            {
+              "do": "show",
+              "target": "m2b",
+              "at": "six"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "L1",
+                "P6",
+                "B1",
+                "A2",
+                "B2"
+              ],
+              "at": "more",
+              "ink": "own"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "The cut stays at fifteen. Left: fifteen minutes at five points a minute, seventy-five points.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "cut2",
+              "at": "stays",
+              "until": "Left",
+              "ink": "own"
+            },
+            {
+              "do": "highlight",
+              "target": "e15",
+              "at": "fifteen",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "r75",
+              "at": "seventy-five"
+            },
+            {
+              "do": "write",
+              "tex": "15 \\times 5 = 75 \\text{ points}",
+              "at": "seventy-five"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Right: the three minutes left in the first block at five, and twenty at six: fifteen plus one hundred twenty, one hundred thirty-five points.",
+          "do": [
+            {
+              "do": "show",
+              "target": "Q6",
+              "at": "three"
+            },
+            {
+              "do": "highlight",
+              "target": "B2",
+              "at": "twenty",
+              "until": "fifteen",
+              "ink": "own"
+            },
+            {
+              "do": "write",
+              "tex": "3 \\times 5 + 20 \\times 6",
+              "at": "six"
+            },
+            {
+              "do": "write",
+              "tex": "15 + 120 = 135 \\text{ points}",
+              "at": "thirty-five",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": "r135",
+              "at": "thirty-five"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "The chooser takes the right piece: one hundred thirty-five points.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "r75",
+                "r135"
+              ],
+              "at": "chooser",
+              "until": "right"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "P6",
+                "B1",
+                "Q6",
+                "B2"
+              ],
+              "at": "right",
+              "ink": "own"
+            },
+            {
+              "do": "answer",
+              "tex": "135 \\text{ points}",
+              "at": "right"
+            }
+          ],
+          "pause": 1.8
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.8,
+          -2.0,
+          16.8,
+          3.2
+        ],
+        "points": {
+          "e0": [
+            0,
+            0
+          ],
+          "e1": [
+            2,
+            0
+          ],
+          "e2": [
+            4,
+            0
+          ],
+          "e3": [
+            6,
+            0
+          ],
+          "e4": [
+            8,
+            0
+          ],
+          "e5": [
+            10,
+            0
+          ],
+          "e6": [
+            12,
+            0
+          ],
+          "eE": [
+            16,
+            0
+          ],
+          "f0": [
+            0,
+            1.6
+          ],
+          "f1": [
+            2,
+            1.6
+          ],
+          "f2": [
+            4,
+            1.6
+          ],
+          "f3": [
+            6,
+            1.6
+          ],
+          "f4": [
+            8,
+            1.6
+          ],
+          "f5": [
+            10,
+            1.6
+          ],
+          "f6": [
+            12,
+            1.6
+          ],
+          "fE": [
+            16,
+            1.6
+          ],
+          "g1": [
+            1,
+            0.8
+          ],
+          "g2": [
+            3,
+            0.8
+          ],
+          "g3": [
+            5,
+            0.8
+          ],
+          "g4": [
+            7,
+            0.8
+          ],
+          "g5": [
+            9,
+            0.8
+          ],
+          "g6": [
+            11,
+            0.8
+          ],
+          "GA": [
+            6,
+            0.8
+          ],
+          "GB": [
+            14,
+            1.6
+          ],
+          "H50": [
+            5,
+            1.6
+          ],
+          "z0": [
+            10,
+            -0.5
+          ],
+          "z1": [
+            10,
+            2.1
+          ]
+        },
+        "parts": [
+          {
+            "id": "A3",
+            "poly": [
+              "e0",
+              "e6",
+              "f6",
+              "f0"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 3
+          },
+          {
+            "id": "B3",
+            "poly": [
+              "e6",
+              "eE",
+              "fE",
+              "f6"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3
+          },
+          {
+            "id": "w1",
+            "poly": [
+              "e0",
+              "e1",
+              "f1",
+              "f0"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 2,
+            "group": "pc"
+          },
+          {
+            "id": "w2",
+            "poly": [
+              "e1",
+              "e2",
+              "f2",
+              "f1"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 2,
+            "group": "pc"
+          },
+          {
+            "id": "w3",
+            "poly": [
+              "e2",
+              "e3",
+              "f3",
+              "f2"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 2,
+            "group": "pc"
+          },
+          {
+            "id": "w4",
+            "poly": [
+              "e3",
+              "e4",
+              "f4",
+              "f3"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 2,
+            "group": "pc"
+          },
+          {
+            "id": "w5",
+            "poly": [
+              "e4",
+              "e5",
+              "f5",
+              "f4"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 2,
+            "group": "pc"
+          },
+          {
+            "id": "w6",
+            "poly": [
+              "e5",
+              "e6",
+              "f6",
+              "f5"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 2,
+            "group": "pc"
+          },
+          {
+            "id": "vA3",
+            "label": "60 \\text{ points}",
+            "at": "GA",
+            "dir": "c",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "vB3",
+            "label": "40 \\text{ points}",
+            "at": "GB",
+            "dir": "n",
+            "size": "l"
+          },
+          {
+            "id": "o1",
+            "label": "10",
+            "at": "g1",
+            "dir": "c",
+            "group": "ten3"
+          },
+          {
+            "id": "o2",
+            "label": "10",
+            "at": "g2",
+            "dir": "c",
+            "group": "ten3"
+          },
+          {
+            "id": "o3",
+            "label": "10",
+            "at": "g3",
+            "dir": "c",
+            "group": "ten3"
+          },
+          {
+            "id": "o4",
+            "label": "10",
+            "at": "g4",
+            "dir": "c",
+            "group": "ten3"
+          },
+          {
+            "id": "o5",
+            "label": "10",
+            "at": "g5",
+            "dir": "c",
+            "group": "ten3"
+          },
+          {
+            "id": "o6",
+            "label": "10",
+            "at": "g6",
+            "dir": "c",
+            "group": "ten3"
+          },
+          {
+            "id": "y50",
+            "label": "50 \\text{ points}",
+            "at": "H50",
+            "dir": "n",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "j60",
+            "dim": [
+              "e0",
+              "e6"
+            ],
+            "side": "s",
+            "tex": "60 \\text{ min}"
+          },
+          {
+            "id": "j20",
+            "dim": [
+              "e6",
+              "eE"
+            ],
+            "side": "s",
+            "tex": "20 \\text{ min}"
+          },
+          {
+            "id": "j50",
+            "dim": [
+              "e0",
+              "e5"
+            ],
+            "side": "s",
+            "tex": "50 \\text{ min}",
+            "ink": "warm"
+          },
+          {
+            "id": "j30",
+            "dim": [
+              "e5",
+              "eE"
+            ],
+            "side": "s",
+            "tex": "30 \\text{ min}",
+            "ink": "warm"
+          },
+          {
+            "id": "cut3",
+            "seg": [
+              "z0",
+              "z1"
+            ],
+            "ink": "warm",
+            "w": 6
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "The cutter values the first sixty minutes at sixty points and the next twenty at forty, uniformly. How many minutes from the start is the equal-value cut?",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "The cutter values the first 60 minutes at 60 points and the next 20 at 40, uniformly. How many minutes from the start is the equal-value cut?"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "A3",
+                "j60"
+              ],
+              "at": "sixty"
+            },
+            {
+              "do": "show",
+              "target": "vA3",
+              "at": "points"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "B3",
+                "j20"
+              ],
+              "at": "twenty"
+            },
+            {
+              "do": "show",
+              "target": "vB3",
+              "at": "forty"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Quick way: fifty of sixty points is five sixths, so the cut is five sixths of sixty minutes.",
+          "do": [
+            {
+              "do": "hide",
+              "target": "vA3",
+              "at": "fifty"
+            },
+            {
+              "do": "draw",
+              "target": "pc",
+              "at": "fifty"
+            },
+            {
+              "do": "show",
+              "target": "ten3",
+              "at": "points"
+            },
+            {
+              "do": "tint",
+              "target": "w1",
+              "fill": "gold-fill",
+              "at": "five"
+            },
+            {
+              "do": "tint",
+              "target": "w2",
+              "fill": "gold-fill",
+              "at": "five"
+            },
+            {
+              "do": "tint",
+              "target": "w3",
+              "fill": "gold-fill",
+              "at": "five"
+            },
+            {
+              "do": "tint",
+              "target": "w4",
+              "fill": "gold-fill",
+              "at": "five"
+            },
+            {
+              "do": "tint",
+              "target": "w5",
+              "fill": "gold-fill",
+              "at": "five"
+            },
+            {
+              "do": "show",
+              "target": "y50",
+              "at": "five"
+            },
+            {
+              "do": "write",
+              "tex": "\\tfrac{50}{60} \\times 60 = 50 \\text{ min}",
+              "at": "cut"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Fifty minutes: five pieces of ten.",
+          "do": [
+            {
+              "do": "draw",
+              "target": "cut3",
+              "at": "Fifty"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "j60",
+                "j20"
+              ],
+              "at": "Fifty"
+            },
+            {
+              "do": "show",
+              "target": [
+                "j50",
+                "j30"
+              ],
+              "at": "Fifty"
+            },
+            {
+              "do": "answer",
+              "tex": "50 \\text{ minutes}",
+              "at": "Fifty"
+            },
+            {
+              "do": "highlight",
+              "target": "j50",
+              "at": "five",
+              "until": "ten"
+            }
+          ],
+          "pause": 2.0
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Cut where the cutter's value is half, not the time. The cutter's points place the cut; the chooser's points pick the piece.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{Cut where the cutter's value}",
+              "at": "Cut",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "\\text{is half, not the time.}",
+              "at": "half",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "\\text{The cutter's points place the cut;}",
+              "at": "place",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "\\text{the chooser's points pick the piece.}",
+              "at": "pick",
+              "fresh": true
+            }
+          ],
+          "pause": 2.5
+        }
+      ]
+    }
+  ]
+}

@@ -140,7 +140,7 @@ test(
       refused("join_unavailable", 403),
     );
     const none = await pool.query(
-      "SELECT count(*)::int AS n FROM amp_research_consents",
+      "SELECT count(*)::int AS n FROM amp_research_consents WHERE study='rr3'",
     );
     assert.equal(none.rows[0].n, 0, "no refused attempt records a choice");
 
@@ -153,7 +153,7 @@ test(
     assert.equal(joined.state.sharing, true);
     assert.equal(joined.state.access, true);
     const { rows } = await pool.query(
-      "SELECT account_id,study,version,role,consented_at,withdrawn_at FROM amp_research_consents",
+      "SELECT account_id,study,version,role,consented_at,withdrawn_at FROM amp_research_consents WHERE study='rr3'",
     );
     assert.equal(rows.length, 1);
     assert.equal(rows[0].account_id, account);
@@ -170,8 +170,11 @@ test(
     });
     assert.equal(again.joined, false);
     assert.equal(
-      (await pool.query("SELECT count(*)::int AS n FROM amp_research_consents"))
-        .rows[0].n,
+      (
+        await pool.query(
+          "SELECT count(*)::int AS n FROM amp_research_consents WHERE study='rr3'",
+        )
+      ).rows[0].n,
       1,
     );
     assert.equal(

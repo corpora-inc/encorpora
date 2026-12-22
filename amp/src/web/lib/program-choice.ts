@@ -1,4 +1,3 @@
-import { useSyncExternalStore } from "react";
 import { rememberPlanChoice } from "./pending-trial";
 
 /*
@@ -30,7 +29,6 @@ const KEY = "amp.program-choice";
 /** This page's copy: storage can be blocked, and the choice still holds
  * for the page. */
 let current: ProgramChoice | null | undefined;
-const listeners = new Set<() => void>();
 
 /** The program this tab chose, or null. */
 export function chosenProgram(): ProgramChoice | null {
@@ -55,7 +53,6 @@ export function chooseProgram(program: ProgramChoice | null) {
   } catch (error) {
     console.warn("The chosen program lasts for this page only", error);
   }
-  for (const listener of listeners) listener();
 }
 
 /** The labels an ad puts on its link. Kept when each is a plain identifier
@@ -221,16 +218,6 @@ export function keepArrival(search: Record<string, unknown>) {
 /** An arrival's program, kept (`keepArrival`). */
 export function keepArrivalProgram(search: Record<string, unknown>) {
   return keepArrival(search).program;
-}
-
-function subscribe(listener: () => void) {
-  listeners.add(listener);
-  return () => void listeners.delete(listener);
-}
-
-/** The chosen program, kept current on screen. */
-export function useChosenProgram(): ProgramChoice | null {
-  return useSyncExternalStore(subscribe, chosenProgram, () => null);
 }
 
 /** Forgets the cached copies (tests). */

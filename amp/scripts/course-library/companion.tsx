@@ -1,3 +1,4 @@
+import { studentChecks } from "../../src/curriculum/investigation-checks";
 /** Native lesson and practice editions. Run with node --import tsx and an output directory. */
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -6,7 +7,9 @@ import { resolve, join } from "node:path";
 import { chromium } from "playwright";
 import { secureChromium } from "../../browser-security.mjs";
 import { courses } from "../../src/curriculum/courses";
-import { skills } from "../../src/curriculum/catalog";
+import { upperMath } from "../../src/curriculum/alignment/upper-math";
+import { templateGrade } from "../../src/learning/item-calibration";
+import { skills, standards } from "../../src/curriculum/catalog";
 import { problemLesson } from "../../src/content/problem-lessons";
 import { printMathCss } from "../../src/content/print-fonts";
 import {
@@ -24,6 +27,13 @@ import { generateProblem, gradeAnswer, templates } from "../../src/math/engine";
 import { Figure } from "../../src/web/Figure";
 import { readingExample } from "../../src/library/problems";
 import { absoluteUrl, skillPath } from "../../src/library/catalog";
+
+import {
+  objectives,
+  stateChecks,
+} from "../../src/curriculum/precalculus-audit";
+import { labs } from "../../src/curriculum/precalculus-labs";
+import { frqPoints } from "../../src/curriculum/precalculus-evidence";
 
 const out = process.argv[2];
 if (!out) throw Error("Choose an output directory");
@@ -69,11 +79,36 @@ a{color:inherit;text-decoration:underline;text-decoration-color:#84b4a5;text-und
 .sheet .ruled{background:repeating-linear-gradient(transparent 0 32px,#ccdcd8 32px 33px);height:165px}
 `;
 function pair(id: string) {
-  const lesson = problemLesson(id, "course-example");
+  const lesson = problemLesson(
+    id,
+    id === "fd-tour-gap" ? "library" : "course-example",
+  );
   const sample = readingExample(lesson);
   let practice = generateProblem(id, "course-practice");
-  for (let i = 0; practice.public.prompt === sample.prompt && i < 32; i++)
+  // The same generator can also ask for a derivation of the quadratic
+  // formula. Pair this factoring lesson with a factoring exercise.
+  // Identical stems can introduce different option sets or graphs.
+  const differentOptions = () => {
+    const r = practice.public.response;
+    if (
+      (r.kind !== "choice" && r.kind !== "multi-select") ||
+      !lesson.example.choices
+    )
+      return false;
+    return r.options.some((o) => !lesson.example.choices!.includes(o.label));
+  };
+  const suitable = () =>
+    (practice.public.prompt !== sample.prompt ||
+      differentOptions() ||
+      (practice.public.figure &&
+        JSON.stringify(practice.public.figure) !==
+          JSON.stringify(sample.figure) &&
+        practice.explanation.join(" ") !== sample.steps.join(" "))) &&
+    (id !== "solve-justify-quadratic" ||
+      practice.public.prompt.includes("by factoring"));
+  for (let i = 0; !suitable() && i < 32; i++)
     practice = generateProblem(id, "course-practice-" + i);
+  if (!suitable()) throw Error("No distinct practice for " + id);
   if (!gradeAnswer(practice, practice.answer)) throw Error("Grading " + id);
   const skill = nodes.get(types.get(id)!.skillId)!;
   return { id, lesson, sample, practice, skill };
@@ -89,6 +124,7 @@ const csv = (rows: string[][]) =>
         .join(","),
     )
     .join("\r\n") + "\r\n";
+const alignment = upperMath({ skills, standards, families: templates });
 const browser = await secureChromium(chromium, { trustedBuild: true }).launch({
   headless: true,
 });
@@ -355,13 +391,41 @@ try {
               </>
             )}
             <ul>
-              {u.rubric.map((r, k) => (
+              {(teacher ? u.rubric : studentChecks(u)).map((r, k) => (
                 <li key={k}>{r}</li>
               ))}
             </ul>
           </>,
         );
       }
+      if (slug === "precalculus")
+        for (const lab of labs) {
+          sheet(
+            guide.title,
+            <>
+              <p className="tag">Independent investigation · {lab.id}</p>
+              <h1>{lab.title}</h1>
+              <div className="callout">
+                <Text text={lab.prompt} />
+              </div>
+              {teacher ? (
+                <>
+                  <h3>Worked reasoning</h3>
+                  <p>
+                    <Text text={lab.key} />
+                  </p>
+                </>
+              ) : (
+                <>
+                  <div className="ruled" />
+                  <div className="ruled" />
+                </>
+              )}
+              <h3>{teacher ? "Evidence to collect" : "Check your work"}</h3>
+              <p>{lab.check}</p>
+            </>,
+          );
+        }
       if (teacher)
         for (let i = 0; i < guide.benchmarks.length; i += 5) {
           sheet(
@@ -486,7 +550,119 @@ try {
       await page.close();
       if (bad.length) process.exitCode = 1;
     }
+    if (slug === "precalculus") {
+      save(
+        "precalculus-objectives.csv",
+        csv([
+          ["Objective", "Link", "Practice", "Teacher check"],
+          ...objectives.map((o) => [
+            o.id,
+            o.level,
+            o.templateIds.join(" | "),
+            o.check,
+          ]),
+        ]),
+      );
+      save(
+        "precalculus-state-checks.csv",
+        csv([
+          ["Florida", "Texas", "Practice", "Prompt", "Teacher key"],
+          ...stateChecks.map((o) => [
+            o.florida.join(" | "),
+            o.texas.join(" | "),
+            o.templateIds.join(" | "),
+            o.prompt,
+            o.key,
+          ]),
+        ]),
+      );
+      save(
+        "precalculus-released.csv",
+        csv([
+          [
+            "Year",
+            "Question",
+            "Point",
+            "Topic",
+            "Rehearsal",
+            "Problem types",
+            "Written evidence",
+          ],
+          ...frqPoints.map((o) => [
+            String(o.year),
+            String(o.question),
+            o.point,
+            o.topic,
+            o.rehearsal,
+            o.templateIds.join(" | "),
+            o.evidence,
+          ]),
+        ]),
+      );
+    }
     save(slug + "-outlines.csv", csv(briefs));
+    save(
+      slug + "-standards.csv",
+      csv([
+        [
+          "Framework",
+          "Reference",
+          "Standard",
+          "Learning goal",
+          "Problem types",
+          "Book pages",
+          "Teacher evidence",
+        ],
+        ...guide.benchmarks.map((b) => [
+          guide.source,
+          guide.sourceUrl,
+          b.id,
+          b.goal,
+          b.templateIds.join(" | "),
+          b.templateIds.map((id) => locations.get(id)!).join(", "),
+          b.teacherEvidence ?? "",
+        ]),
+      ]),
+    );
+    const plan = alignment.courses.find((c) => c.id === slug)!;
+    const review = plan.nodes.filter((n) => n.targetShares);
+    const totals = review.map((n) =>
+      Object.values(n.targetShares!).reduce((a, b) => a + b, 0),
+    );
+    save(
+      slug + "-practice.csv",
+      csv([
+        [
+          "Book page",
+          "Lesson",
+          "Type",
+          "Generator version",
+          "Skill",
+          "Immediate prerequisites",
+          "Editorial entry level",
+          "AMP",
+          ...review.map((n) => n.label + " (initial fraction)"),
+        ],
+        ...units.flatMap((unit) =>
+          unit.templateIds.map((id) => {
+            const t = types.get(id)!;
+            return [
+              locations.get(id)!,
+              t.title,
+              id,
+              String(t.version),
+              t.skillId,
+              nodes.get(t.skillId)!.prerequisites.join(" | "),
+              String(templateGrade(t, nodes)),
+              absoluteUrl("/pathways?lesson=" + id),
+              ...review.map((n, i) =>
+                String((n.targetShares![id] ?? 0) / totals[i]!),
+              ),
+            ];
+          }),
+        ),
+      ]),
+    );
   }
 } finally {
   await browser.close();

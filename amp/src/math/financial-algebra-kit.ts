@@ -1,3 +1,4 @@
+import { table } from "./scene/author";
 import type { Random } from "./variation/axes";
 import { ledger } from "./discrete-visual";
 
@@ -16,11 +17,27 @@ export interface FinanceTask {
   video: string;
   targets: [string, string];
   difficulty?: number;
+  document?: boolean;
   make(r: Random, alternate: boolean): ReturnType<typeof worked>;
 }
 
-// The same ledger plays after a practice response and in the lesson. Only
-// the prompt and the answer unit go to the learner before the first attempt.
+// The public document carries givens only. The solution ledger is kept
+// separate so that the answer never appears until the learner responds.
+export function document(
+  title: string,
+  [corner, ...columns]: [string, ...string[]],
+  rows: [string, ...number[]][],
+) {
+  return {
+    kind: "scene" as const,
+    scene: table({
+      corner,
+      columns,
+      rows: rows.map(([label, ...cells]) => ({ label, cells })),
+    }).scene({ title, width: 360, maxHeight: 330 }),
+  };
+}
+
 export function worked(
   prompt: string,
   target: [question: string, answer: number, unit: string],
@@ -30,6 +47,7 @@ export function worked(
   [corner, ...columns]: [string, ...string[]],
   rows: [string, ...(number | string)[]][],
   captions: string[],
+  figure?: ReturnType<typeof document>,
 ) {
   const [question, answer, label] = target;
   return {
@@ -38,6 +56,7 @@ export function worked(
     label,
     hint,
     explanation,
+    figure,
     walkthrough: ledger(title, corner, columns, rows, captions),
   };
 }

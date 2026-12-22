@@ -10,7 +10,7 @@ Merges to `main` happen constantly, all day. There is no integration branch, no
 release branch, no staging branch, and no big-batch merge. Any doc in this repo
 that says otherwise is stale — fix it or delete it.
 
-> **Bonsai is the spine** (`encorpora/bonsai/`): *try 0, stay with 1, scale to N.*
+> **Bonsai is the spine** ([`bonsai/`](bonsai/index.md)): *try 0, stay with 1, scale to N.*
 > The CEO is no longer the gate. Machine-enforced checks are. Green = it ships to
 > production. **Prune this doc as it ages — delete what you don't need.**
 
@@ -186,7 +186,7 @@ feedback touches many screens faster than separate PRs can land, run a
 Every PR to `main` must pass two required status checks, `ci-gate` and `hygiene`:
 
 - **`ci-gate`** — aggregates the path-filtered build/test/typecheck jobs
-  (corpan-app, lambda, web/io, changed packs, terraform). Skipped sub-jobs are fine;
+  (its `needs` list in `ci.yml` names them). Skipped sub-jobs are fine;
   any failure fails the gate.
 - **`hygiene`** — secret scan (gitleaks) + big-file guard. No secrets, no large
   non-LFS blobs.
@@ -230,25 +230,24 @@ to `main` requires disabling enforcement via the API and re-enabling it after �
 classic protection independently sets `allow_force_pushes: false` /
 `allow_deletions: false`, so both objects must be relaxed and both re-armed afterwards.
 
-## Two products, one trunk
+## Many products, one trunk
 
-`main` carries **Corpán** (language learning, `corpan/`) and **Dynawalla: Apprentice
-of Numbers** (children's mathematics, bundle `inc.corpora.dynawalla`). One repo, one
-trunk, one queue. Dynawalla lives at top-level `dynawalla/`, with its own path
-filters in `ci.yml`. The two share the native/Rust/Tauri-plugin layer under
-`corpan/plugins/`; their frontends may diverge freely.
+`main` carries every product, each in its own top-level directory
+([README.md](README.md) lists them). Those with CI have their own path filters in
+`ci.yml`; Homeschool Offline, PaKO and Corpus Reader have no build there. Corpán and Dynawalla share
+Tauri plugins under `corpan/plugins/`; their frontends may diverge freely.
 
 Path filters are what make constant merging safe here: a PR that only touches
-`dynawalla/**` must not run Corpán's build, and vice versa. **Path-gate every
+one product must not run another's build. **Path-gate every
 workflow you add.**
 
 > **The single most important CI fact in this repo:** a path-gated job must never
 > become its own *required status context*. A required context that does not report
 > is not "skipped" — GitHub waits for it forever, and the merge queue blocks
-> permanently for every PR that does not touch that path. Dynawalla's jobs must be
+> permanently for every PR that does not touch that path. A product's jobs must be
 > added as **inputs to the existing `ci-gate` aggregate**, which always reports; `ci-gate`
 > passes when its skipped sub-jobs are skipped and its run sub-jobs are green. Do not
-> add a fourth required context. If you think you need one, you need a new job inside
+> add a third required context. If you think you need one, you need a new job inside
 > `ci-gate` instead.
 
 ## Pack back-compat checklist (read before changing any pack)

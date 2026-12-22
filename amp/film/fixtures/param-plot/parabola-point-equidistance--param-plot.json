@@ -1,0 +1,283 @@
+{
+  "id": "parabola-point-equidistance--param-plot",
+  "title": "The circle that touches the line",
+  "cast": {
+    "teacher": {},
+    "learner": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -10.6,
+          -7.6,
+          7.8,
+          5
+        ],
+        "points": {
+          "F": [
+            -1,
+            1
+          ],
+          "Q": [
+            -5,
+            -2
+          ],
+          "P": {
+            "on": "para",
+            "t": -5
+          },
+          "D": {
+            "on": "dir",
+            "t": -5
+          },
+          "N": [
+            5.4,
+            -4
+          ]
+        },
+        "parts": [
+          {
+            "id": "disc",
+            "circle": "Q",
+            "through": "F",
+            "ink": "blue",
+            "fill": "blue-fill",
+            "w": 5
+          },
+          {
+            "id": "dir",
+            "plot": {
+              "x": "t",
+              "y": "-4"
+            },
+            "from": -10.6,
+            "to": 7.8,
+            "ink": "ink",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "para",
+            "plot": {
+              "x": "t",
+              "y": "(t+1)^2/10-1.5"
+            },
+            "from": -5,
+            "to": 3,
+            "upto": "P",
+            "ink": "accent",
+            "w": 7
+          },
+          {
+            "id": "qf",
+            "seg": [
+              "Q",
+              "F"
+            ],
+            "ink": "warm",
+            "w": 7
+          },
+          {
+            "id": "qd",
+            "seg": [
+              "Q",
+              "D"
+            ],
+            "ink": "gold",
+            "w": 7
+          },
+          {
+            "id": "dF",
+            "dot": "F",
+            "ink": "ink",
+            "r": 13,
+            "start": true
+          },
+          {
+            "id": "dQ",
+            "dot": "Q",
+            "ink": "accent",
+            "r": 13,
+            "start": true
+          },
+          {
+            "id": "lF",
+            "label": "F(-1,1)",
+            "at": "F",
+            "dir": "ne",
+            "start": true
+          },
+          {
+            "id": "lQ",
+            "label": "Q(-5,-2)",
+            "at": "Q",
+            "dir": "w",
+            "start": true
+          },
+          {
+            "id": "lD",
+            "label": "y=-4",
+            "at": "N",
+            "dir": "s",
+            "start": true
+          },
+          {
+            "id": "l5",
+            "label": "\\cw{@r}",
+            "at": "qf",
+            "of": "disc",
+            "dir": "se",
+            "far": 0.8
+          },
+          {
+            "id": "l2",
+            "label": "\\cg{2}",
+            "at": "qd",
+            "dir": "e",
+            "far": 0.8
+          },
+          {
+            "id": "lF2",
+            "label": "F",
+            "at": "F",
+            "dir": "n"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Is Q on the parabola with this focus and this line? Its two distances must match.",
+          "do": [
+            {
+              "do": "problem",
+              "text": "Focus $F(-1,1)$, directrix $y=-4$. Is $Q(-5,-2)$ on the parabola?"
+            },
+            {
+              "do": "highlight",
+              "target": "dF",
+              "at": "focus"
+            },
+            {
+              "do": "highlight",
+              "target": "dir",
+              "at": "line"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "To the focus: across four, up three, so five. Down to the line: two.",
+          "do": [
+            {
+              "do": "draw",
+              "target": "qf",
+              "at": "focus"
+            },
+            {
+              "do": "show",
+              "target": "l5",
+              "at": "five"
+            },
+            {
+              "do": "write",
+              "tex": "QF=\\sqrt{4^2+3^2}=5",
+              "fresh": true,
+              "at": "five"
+            },
+            {
+              "do": "draw",
+              "target": "qd",
+              "at": "Down"
+            },
+            {
+              "do": "show",
+              "target": "l2",
+              "at": "two"
+            },
+            {
+              "do": "write",
+              "tex": "-2-(-4)=2",
+              "fresh": true,
+              "at": "two"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Draw the circle around Q through the focus. It cuts across the line, so the line is too close.",
+          "do": [
+            {
+              "do": "hide",
+              "target": "lQ",
+              "at": "circle"
+            },
+            {
+              "do": "draw",
+              "target": "disc",
+              "at": "circle",
+              "dur": 1.6
+            },
+            {
+              "do": "answer",
+              "tex": "5\\ne2:\\ \\text{no}",
+              "at": "close"
+            }
+          ]
+        },
+        {
+          "speaker": "learner",
+          "say": "So lift Q until the circle just touches.",
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "l2",
+                "l5",
+                "lF"
+              ]
+            },
+            {
+              "do": "show",
+              "target": "lF2"
+            },
+            {
+              "do": "move",
+              "points": {
+                "Q": "P"
+              },
+              "at": "lift",
+              "dur": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now both distances are the radius. Keep it touching as Q moves, and the parabola appears.",
+          "do": [
+            {
+              "do": "show",
+              "target": "para"
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "t": 3,
+              "at": "Keep",
+              "dur": 5
+            },
+            {
+              "do": "glide",
+              "point": "D",
+              "t": 3,
+              "at": "Keep",
+              "dur": 5
+            }
+          ],
+          "pause": 2
+        }
+      ]
+    }
+  ]
+}

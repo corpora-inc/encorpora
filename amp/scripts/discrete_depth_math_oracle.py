@@ -5,9 +5,10 @@ import discrete_decisions_oracle as decisions
 import discrete_logic_oracle as logic
 import discrete_models_oracle as models
 import discrete_networks_oracle as networks
+import discrete_procedures_oracle as procedures
 import discrete_sets_oracle as sets
 
-MODULES = (decisions, logic, models, networks, sets)
+MODULES = (decisions, logic, models, networks, sets, procedures)
 SOLVERS = {key: module.solve for module in MODULES for key in module.SUPPORTED}
 SUPPORTED = frozenset(SOLVERS)
 

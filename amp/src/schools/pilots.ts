@@ -3,7 +3,8 @@ import { randomUUID, createHash, createHmac } from "node:crypto";
 import type { PoolClient } from "pg";
 import { z } from "zod";
 import { providerEligibilityKeys } from "../identity/provider-principals.js";
-import { AGREEMENT_VERSION } from "./agreement.js";
+import { AGREEMENT_VERSION, agreements } from "./agreement.js";
+import { agreementInForce } from "./agreement-in-force.js";
 import { activeToday } from "./principal.js";
 import { classPilotIdsSql } from "./pilot-access.js";
 import { loadActor, can, actorPerson } from "./authz.js";
@@ -35,8 +36,6 @@ export async function startSchoolClass(
   raw: unknown,
 ) {
   const input = startSchoolClassSchema.parse(raw);
-  if (input.agreementVersion !== AGREEMENT_VERSION)
-    throw new SchoolError(409, "agreement_changed");
   if (accountId.startsWith("school:") || accountId.startsWith("trial:"))
     throw new SchoolError(403, "adult_account_required");
   return repo.transaction(async (client) => {
@@ -82,6 +81,12 @@ export async function startSchoolClass(
         (!input.newSchool && schools.length === 1 ? schools[0].id : undefined);
     }
     const createdSchool = !orgId;
+    const signed =
+      input.authorized && input.signerName && input.agreementVersion
+        ? { name: input.signerName, version: input.agreementVersion }
+        : null;
+    if (createdSchool && !signed)
+      throw new SchoolError(409, "agreement_required");
     let personId: string;
     if (orgId) {
       const org = await repo.org(client, orgId);
@@ -117,7 +122,7 @@ export async function startSchoolClass(
         [
           personId,
           orgId,
-          input.signerName,
+          signed!.name,
           generateHandle(),
           accountId,
           input.timezone,
@@ -127,6 +132,27 @@ export async function startSchoolClass(
         "INSERT INTO amp_org_roles(id,person_id,org_id,role,begin_on) VALUES($1,$2,$3,'teacher',(now() AT TIME ZONE $4)::date)",
         [randomUUID(), personId, orgId, input.timezone],
       );
+    }
+    // The school's or district's agreement in force covers the class at its
+    // own version, with nothing for the teacher to accept. Without one,
+    // another class under the agreement this teacher already accepted here
+    // keeps that version, and any other acceptance is of the current one.
+    let accepted = signed;
+    if (signed?.version !== AGREEMENT_VERSION) {
+      if (await agreementInForce(client, orgId)) accepted = null;
+      else if (!signed) throw new SchoolError(409, "agreement_required");
+      else {
+        const prior = await previousClassAuthorization(
+          client,
+          accountId,
+          orgId,
+        );
+        if (
+          prior?.version !== signed.version ||
+          prior.signerName !== signed.name
+        )
+          throw new SchoolError(409, "agreement_changed");
+      }
     }
     const klass = await repo.createClassIn(
       client,
@@ -148,14 +174,16 @@ export async function startSchoolClass(
       "teacher",
       await repo.today(client, org.timezone),
     );
-    await authorizeClass(
-      client,
-      klass.id,
-      accountId,
-      personId,
-      input.signerName,
-      input.signerTitle ?? null,
-    );
+    if (accepted)
+      await authorizeClass(
+        client,
+        klass.id,
+        accountId,
+        personId,
+        accepted.name,
+        input.signerTitle ?? null,
+        accepted.version,
+      );
     // The pilot starts with the teacher's first class: nothing to press.
     await joinTeacherPilot(client, accountId, klass.id, personId);
     for (const name of input.names) {
@@ -277,23 +305,18 @@ async function authorizeClass(
   personId: string,
   name: string,
   title: string | null,
+  version: string,
 ) {
   await client.query(
     `INSERT INTO amp_class_authorizations(id,class_id,account_id,signer_person_id,version,signer_name,signer_title)
     VALUES($1,$2,$3,$4,$5,$6,$7)`,
-    [
-      randomUUID(),
-      classId,
-      accountId,
-      personId,
-      AGREEMENT_VERSION,
-      name,
-      title,
-    ],
+    [randomUUID(), classId, accountId, personId, version, name, title],
   );
 }
 
-/** Reusable signer details, not permission to authorize another classroom. */
+/** The teacher's own authorization in force at this school, at whichever
+ * published version they accepted. Reusable signer details, not permission to
+ * authorize another classroom. */
 export async function previousClassAuthorization(
   db: Pick<PoolClient, "query">,
   accountId: string,
@@ -320,9 +343,9 @@ export async function previousClassAuthorization(
       `SELECT a.signer_name,a.signer_title,a.accepted_at,a.version FROM amp_classes c
     JOIN LATERAL (SELECT account_id,signer_name,signer_title,accepted_at,version,ended_at
       FROM amp_class_authorizations WHERE class_id=c.id ORDER BY accepted_at DESC,id LIMIT 1) a ON true
-    WHERE c.org_id=$1 AND c.archived_at IS NULL AND a.account_id=$2 AND a.version=$3 AND a.ended_at IS NULL
+    WHERE c.org_id=$1 AND c.archived_at IS NULL AND a.account_id=$2 AND a.version=ANY($3) AND a.ended_at IS NULL
     ORDER BY a.accepted_at DESC,c.id LIMIT 1`,
-      [orgId, accountId, AGREEMENT_VERSION],
+      [orgId, accountId, [...agreements.keys()]],
     )
   ).rows[0];
   return authorization
@@ -362,6 +385,7 @@ export async function acceptClassAuthorization(
       personId,
       input.signerName,
       input.signerTitle ?? null,
+      input.version,
     );
     // A class that arrived without one (a roster sync) starts its teacher's
     // pilot as soon as it is authorized.

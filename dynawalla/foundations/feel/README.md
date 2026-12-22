@@ -16,7 +16,7 @@ feel.answer({ correct, difficulty, repaired, milestone }, { subject: tile })
 That third line fires haptics, hitstop, slow-motion, trauma shake, directional
 kick, punch-zoom, screen flash, squash-and-stretch, a pentatonic tone and a
 particle burst — at the tier the outcome earns, at the quality the device can
-hold. **75 tests, all green. Zero runtime dependencies in the core** (Three.js
+hold. **Zero runtime dependencies in the core** (Three.js
 is used only by the demo).
 
 ---
@@ -62,7 +62,7 @@ step is a real step: `bloom` is 636× `snap`'s energy, `ascend` is 6.3× `bloom`
 
 ---
 
-## 2. Measured — on this machine, by me, today
+## 2. Measured — on this machine, 2026-07
 
 **Node micro-bench** (`npm run bench`, M2 Max, Node 22.17):
 
@@ -328,7 +328,7 @@ being wrong is never more interesting than being right. Both are asserted.
 
 ```bash
 npm install
-npm test                  # 75 tests
+npm test
 npm run tsc               # typecheck
 npm run bench             # CPU + allocation (add --expose-gc for memory)
 npm run dev               # the demo at 127.0.0.1:5177

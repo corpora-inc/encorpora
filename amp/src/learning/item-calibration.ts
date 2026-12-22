@@ -1,22 +1,8 @@
 import type { GradeBand } from "../curriculum/types";
 import type { TemplateMetadata } from "../math/contracts";
+import { gradeNumber } from "../curriculum/grade-number";
 
-/** Shared coordinate system, not an equivalence between school courses. */
-export const gradeNumber: Record<GradeBand, number> = {
-  K: 0,
-  "1": 1,
-  "2": 2,
-  "3": 3,
-  "4": 4,
-  "5": 5,
-  "6": 6,
-  "7": 7,
-  "8": 8,
-  "algebra-1": 9,
-  geometry: 10,
-  "algebra-2": 11,
-  precalculus: 12,
-};
+export { gradeNumber };
 export type ItemCalibration = {
   /** Ability at the midpoint between the guess floor and slip ceiling. */
   difficulty: number;

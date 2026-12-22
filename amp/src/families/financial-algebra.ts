@@ -11,7 +11,23 @@ import { savings } from "../math/financial-algebra-savings";
 import { investment } from "../math/financial-algebra-investment";
 import { retirement } from "../math/financial-algebra-retirement";
 
+import { records } from "../math/financial-algebra-records";
+import { enterprise } from "../math/financial-algebra-enterprise";
+import { terms } from "../math/financial-algebra-terms";
+import { protection } from "../math/financial-algebra-protection";
+import { economics } from "../math/financial-algebra-economics";
+import { rates } from "../math/financial-algebra-rates";
+import { reports } from "../math/financial-algebra-reports";
+
 export const tasks = [
+  ...records,
+  ...enterprise,
+  ...terms,
+  ...protection,
+  ...economics,
+  ...rates,
+  ...reports,
+
   ...household,
   ...credit,
   ...housing,
@@ -27,6 +43,7 @@ const templates: TemplateMetadata[] = tasks.map((t) => ({
   version: 1,
   gradeBand: "9–12",
   skillId: t.skill,
+  ...(t.document ? { requiredFigureCapability: "scenes-v1" as const } : {}),
   difficultyOffset: t.difficulty ?? 0,
 }));
 
@@ -42,8 +59,10 @@ const generate = dispatch(
           instance: t.make(r, target === t.targets[1]),
         }),
         variant: (m) => m.target,
-        render: ({ instance }) =>
-          numberSurface({ ...instance, answer: String(instance.answer) }),
+        render: ({ instance }) => ({
+          ...numberSurface({ ...instance, answer: String(instance.answer) }),
+          ...(instance.figure ? { figure: instance.figure } : {}),
+        }),
       });
       return [
         t.id,
@@ -76,7 +95,7 @@ export const family = {
       opening: [t.bridge],
       example: {
         prompt: example.prompt,
-        figure: { kind: "scene", scene: example.walkthrough },
+        figure: example.figure ?? { kind: "scene", scene: example.walkthrough },
         steps: example.explanation,
         answer: String(example.answer),
       },

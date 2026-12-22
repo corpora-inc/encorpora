@@ -104,7 +104,10 @@ test(
       (await get("fixture-teacher", b.orgId)).json().authorization.signerName,
       "Alex at School B",
     );
-    assert.deepEqual((await get("fixture-co")).json(), { authorization: null });
+    assert.deepEqual((await get("fixture-co")).json(), {
+      authorization: null,
+      institution: null,
+    });
     assert.equal((await get("fixture-outsider")).statusCode, 404);
     assert.equal((await get("fixture-aide")).statusCode, 404);
     assert.equal((await get("fixture-co", b.orgId)).statusCode, 404);
@@ -136,12 +139,54 @@ test(
       ).rows[0].n,
       1,
     );
+    // On the earlier version, another class goes on under it: no new tick,
+    // and no newer version recorded. Anyone else accepts the current one.
+    await db.query(
+      "UPDATE amp_class_authorizations SET version='2026-11-06' WHERE class_id=$1",
+      [a.classId],
+    );
+    assert.equal(
+      (await get("fixture-teacher")).json().authorization.version,
+      "2026-11-06",
+    );
+    const another = (account: string, changes: object = {}) =>
+      startSchoolClass(repo, account, {
+        ...input,
+        orgId: a.orgId,
+        requestId: randomUUID(),
+        agreementVersion: "2026-11-06",
+        ...changes,
+      });
+    const c = await another("fixture-teacher");
+    assert.equal(
+      (
+        await db.query(
+          "SELECT version FROM amp_class_authorizations WHERE class_id=$1",
+          [c.classId],
+        )
+      ).rows[0].version,
+      "2026-11-06",
+    );
+    for (const [account, changes] of [
+      ["fixture-co", {}],
+      ["fixture-teacher", { signerName: "Someone Else" }],
+      [
+        "fixture-teacher",
+        { orgId: undefined, newSchool: true, schoolName: "School C" },
+      ],
+      ["fixture-teacher", { orgId: b.orgId }],
+    ] as const)
+      await assert.rejects(another(account, changes), /agreement_changed/);
+    await db.query("DELETE FROM amp_class_authorizations WHERE class_id=$1", [
+      c.classId,
+    ]);
     await db.query(
       "UPDATE amp_class_authorizations SET version='obsolete' WHERE class_id=$1",
       [a.classId],
     );
     assert.deepEqual((await get("fixture-teacher")).json(), {
       authorization: null,
+      institution: null,
     });
     await db.query(
       "UPDATE amp_class_authorizations SET version=$2 WHERE class_id=$1",
@@ -150,6 +195,7 @@ test(
     await revokeClassAuthorization(repo, "fixture-teacher", a.classId);
     assert.deepEqual((await get("fixture-teacher")).json(), {
       authorization: null,
+      institution: null,
     });
     await acceptClassAuthorization(repo, "fixture-co", a.classId, {
       version: AGREEMENT_VERSION,
@@ -159,15 +205,92 @@ test(
     });
     assert.deepEqual((await get("fixture-teacher")).json(), {
       authorization: null,
+      institution: null,
     });
     assert.equal(
       (await get("fixture-co")).json().authorization.signerName,
       "Other Teacher",
     );
+    // The school's or the district's own agreement in force covers a class
+    // at any version: the teacher signs nothing, and nothing is recorded.
+    const district = await repo.createOrg(
+      { kind: "district", name: "District", timezone: "UTC" },
+      { version: "2026-11-06", signerName: "District Signer" },
+    );
+    const inDistrict = await repo.createOrg({
+      kind: "school",
+      name: "District School",
+      parentId: district.id,
+    });
+    const own = await repo.createOrg(
+      { kind: "school", name: "Own School", timezone: "UTC" },
+      { version: "2026-11-06", signerName: "School Signer" },
+    );
+    const bare = await repo.createOrg({
+      kind: "school",
+      name: "Bare School",
+      timezone: "UTC",
+    });
+    for (const { id } of [inDistrict, own, bare])
+      await repo.addStaff({
+        orgId: id,
+        role: "teacher",
+        givenName: "Covered",
+        accountId: "fixture-covered",
+      });
+    const unsigned = (orgId: string, account = "fixture-covered") => ({
+      method: "POST" as const,
+      url: "/api/v1/school/start",
+      headers: { authorization: `Bearer ${account}` },
+      payload: {
+        requestId: randomUUID(),
+        schoolName: "School",
+        orgId,
+        className: "Covered math",
+        timezone: "UTC",
+        names: ["Ana Example"],
+      },
+    });
+    for (const { id } of [inDistrict, own]) {
+      const made = await app.inject(unsigned(id));
+      assert.ok(made.statusCode < 300, made.body);
+      assert.ok((await get("fixture-covered", id)).json().institution);
+      assert.equal(
+        (
+          await db.query(
+            "SELECT 1 FROM amp_class_authorizations WHERE class_id=$1",
+            [made.json().classId],
+          )
+        ).rowCount,
+        0,
+      );
+      // An older app still sends a version: it is covered, not refused.
+      await startSchoolClass(repo, "fixture-covered", {
+        ...input,
+        orgId: id,
+        requestId: randomUUID(),
+        agreementVersion: "2026-11-06",
+      });
+      assert.equal(
+        (await app.inject(unsigned(id, "fixture-outsider"))).statusCode,
+        404,
+        "coverage gives no one permission",
+      );
+    }
+    assert.equal((await app.inject(unsigned(bare.id))).statusCode, 409);
+    await db.query(
+      "UPDATE amp_data_agreements SET ended_at=now() WHERE org_id=$1",
+      [own.id],
+    );
+    assert.equal((await app.inject(unsigned(own.id))).statusCode, 409);
+
     await db.query("UPDATE amp_classes SET archived_at=now() WHERE id=$1", [
       a.classId,
     ]);
-    assert.deepEqual((await get("fixture-co")).json(), { authorization: null });
+    assert.deepEqual((await get("fixture-co")).json(), {
+      authorization: null,
+      institution: null,
+    });
     await db.query("UPDATE amp_classes SET archived_at=NULL WHERE id=$1", [
       a.classId,
     ]);

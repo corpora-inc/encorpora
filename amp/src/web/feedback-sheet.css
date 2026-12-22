@@ -204,6 +204,11 @@
   font-weight: 500;
   color: var(--color-muted-text);
 }
+/* A fraction in the quiet line is set larger, so its stacked digits read at
+   the size of the words beside it. */
+.feedback-title small .math:has(.mfrac) {
+  font-size: 1.4em;
+}
 .solution-answer {
   font-size: 22px;
 }

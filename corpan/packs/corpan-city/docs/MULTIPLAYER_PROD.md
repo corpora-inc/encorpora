@@ -15,7 +15,7 @@ privacy; the **Room is shared + Track-agnostic, the (native,target) pair is
 PERSONAL and never broadcast as gameplay state**; the server NEVER forwards raw
 user text; localize every new string; best-effort presence never crashes
 single-player; data/CDN-driven where possible. Infra (AWS/Terraform/containers) is
-owned by `docs/INFRA_DEPLOY.md` — this doc references its targets, it does not
+owned by `server/DEPLOY.md` — this doc references its targets, it does not
 design them.
 
 ---
@@ -359,7 +359,7 @@ The contracts already anticipate this (`EconomyTransaction.sig`,
 `OfflineProgressEvent.sig`, `SyncEvent` reconcile, `ECONOMY_CURRENCY` §3.4/§7
 wash/velocity caps). Production implements the **server side** of it. Note: economy
 durability/settlement is the durable-API server's job (Fastify + Postgres per
-`INFRA_DEPLOY`), NOT the realtime Colyseus room — but player↔player *trade
+`server/DEPLOY.md`), NOT the realtime Colyseus room — but player↔player *trade
 proposals* route through the room, so the room enforces the realtime guards and the
 durable API does the authoritative settlement:
 
@@ -455,7 +455,7 @@ artifact or a fixed harmless fallback can be displayed.
 
 ## 5. Scale + deploy shape
 
-> Infra-as-code (Terraform, AWS service choices, networking) is `INFRA_DEPLOY`'s
+> Infra-as-code (Terraform, AWS service choices, networking) is `server/DEPLOY.md`'s
 > job. This section specifies what the *application* needs from it and the load
 > shape, so the two docs meet at a clean seam.
 
@@ -494,7 +494,7 @@ tier holds the reward-bearing truth (anti-cheat settlement, §3.5).
 - **Per node:** a node hosts many rooms; the binding constraint is socket count +
   patch-encoding CPU, not Track variety. Target a conservative rooms-per-node
   budget (e.g. tens of rooms / low-thousands of concurrent sockets per node) and
-  scale nodes horizontally on connection count — `INFRA_DEPLOY` sets the
+  scale nodes horizontally on connection count — `server/DEPLOY.md` sets the
   autoscale signal (CPU + socket count) and the per-region node pool.
 - **Matchmaking cost** is a Redis lookup + a small ranking pass over candidate
   rooms (filtered by region + variant), not a global scan.
@@ -566,7 +566,7 @@ cross-node + Redis-backed; add **cohort rotation** (§1.4), the anonymized
 `targetMix` hint (§2.4, k-anon), browse-Plazas sheet (optional), and graceful
 drain on deploy (§1.6). Stand up the **two-tier deploy** (§5.2/§5.4) and wire the
 economy/trade reconcile to the durable API (§3.5). Coordinate AWS targets with
-`INFRA_DEPLOY`.
+`server/DEPLOY.md`.
 - **Exit:** N nodes behind the prod `wss://` endpoint share one directory;
   matchmaking lands users in lively, fresh, novel rooms across the fleet; a deploy
   drains without kicking mid-duel; economy reconcile rejects forged offline events;
@@ -590,7 +590,7 @@ economy/trade reconcile to the durable API (§3.5). Coordinate AWS targets with
 - **Tablet + desktop + phone first-class** — every new surface (browse sheet, chat,
   duel prompt) mounts in `.wp-overlay`, safe-area aware, touch+pointer+ESC.
 - **Verify in the REAL embedded app** at each phase, not standalone alone.
-- **Infra is `INFRA_DEPLOY`'s** — this doc references AWS targets (Colyseus
+- **Infra is `server/DEPLOY.md`'s** — this doc references AWS targets (Colyseus
   containers + managed Redis/Postgres + CloudFront) and the load shape; it does not
   author the IaC.
 

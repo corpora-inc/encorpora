@@ -4,16 +4,6 @@ Schools, districts and single teachers use AMP through a roster layer on top of 
 
 Families use the same model at their own size: see [families, classes and adult learners](families.md).
 
-Build order:
-
-1. Foundation: roster, access, license and settings tables; `can`, `defineSchoolRoute`, `resolveSettings`, event log; the seams; `scripts/school-admin.ts`.
-2. Evidence: rollup trigger, level days, heartbeat, read queries.
-3. First run: UI kit and `SchoolFrame`; guided setup, invites, calendar, import wizard, seats; card, code and pictures; Start class; printable cards.
-4. Teacher: Today, class map, student record, gradebook, evidence sheet, time report, report-card PDF, exports.
-5. Classroom: levels and standings with settings at every scope; workbook stack and roster marking.
-6. School and district: overview, rollups, year rollover, integrations with Google and Microsoft sign-in, privacy center, activity log.
-7. Launch: `/schools`, scope and sequence, trust page, parent link; synthetic seed for 30, 1,000 and 10,000 students; capture rig; full sweep and polish; load test; links from the site.
-
 ## What each person gets
 
 | Person            | Experience                                                                                                                                                                                                                         |
@@ -61,6 +51,14 @@ An operator can also run `create-school` with a private JSON input containing th
 A teacher may authorize whole-school adoption only for a solo school they created, with every class started by them, no other active staff, and every student enrolled in their classes. Other schools require a school administrator. The receiving district's administrator must also accept the move.
 
 Classroom authorization can be withdrawn without deleting the class or its learning records. An independent institutional agreement continues to govern classes it covers.
+
+**Agreement versions.** `src/schools/agreement.ts` keeps every published version's full text, and `AGREEMENT_VERSION` names the one a new acceptance records. Any published version stays in force until it is ended, so a school on an earlier one keeps working as it was:
+
+- A class a teacher starts is covered by the school's or district's agreement in force, with nothing to tick. Without one, the teacher's next class, and a district reconnecting Clever, go on under the version already accepted. The server records another only when that person was shown it and ticked it.
+- A Clever AnySchool request carries the school's agreement in force by its ID, with its signer and date. If that agreement ends or is replaced before the operator connects, connecting is refused until the school asks again. The district's copy ends when the school's agreement does. A school without one accepts the current version there.
+- On the school's Privacy screen, an admin sees that a newer version is available, what it adds and its text, and can accept it there. A school under its district's agreement leaves that to the district. Nothing else asks.
+
+The current version adds AI help over a class's records ([AI help](ai-help.md#questions-about-the-class)) and sharing de-identified data with researchers.
 
 ### When a school pays
 
@@ -378,7 +376,7 @@ Before any agreement or payment, a teacher or school leader may explore AMP full
 - **Visitors play:** assigning, printing, "Practice as", records, Start class and the rest work as anywhere. What one visitor changes, others may see until the day's rewrite; everything in it is synthetic. A new class code is the one thing not offered (`signin.code` is refused in a demo): one visitor's code would be everyone's.
 - **Visitors never see each other.** A visitor's person is marked `demo_visitor`, and every list of people leaves out a visitor who isn't the viewer (`visibleToSql` in `demo/sql.ts`): the staff list, class teacher names, report cards, the teacher's line on the map and boards, the activity log and its people search (an event by or about another visitor is not shown). The made-up teachers and students have no account and are never visitors. `tests/school-demo.integration.ts` reads every view as two visitors and finds neither in the other's responses.
 - **"Practice as":** each demo student's roster row opens practice as that student on this device (`POST /api/v1/school/demo/students/:student/session`, the session a picture sign-in issues); signing out hands the device back. Only a demo student is found, by an admin or a teacher of their class; a real student never is. On another device, the class code and a student's name work too: every demo student's pictures are fox, boat and kite. The hero class's "here today" moves with the clock (`refreshPresence`).
-- **Ask AMP answers questions about the class** here, for each visitor, and in no real school yet ([AI help](ai-help.md#questions-about-the-class)).
+- **Ask AMP answers questions about the class** here, for each visitor. A real school has it when its agreement covers it ([AI help](ai-help.md#questions-about-the-class)).
 - **Marked, never counted:** `amp_orgs.demo` (migration 0102). A quiet "Demo" label sits in the bar beside the AMP logo and on the place's row in the drawer's switcher. A demo is never billed: `demo` grants are not revenue, and the problem insights, its problem reports included, leave demo students out (`demoLearnerSql`). A demo's license never makes a visitor's own practice free.
 - **Synthetic, and it adds no one:** `can` refuses every action that would add, import, move or write to a person (`NOT_IN_A_DEMO` in `authz.ts`): adding students, roster import, transfers, staff invitations, seat and integration requests, rollover and setup. The app doesn't offer them. So a real child's name never enters a demo, and a demo sends no mail. Its data agreement is AMP's own ("Accepted by AMP, for this demo"), which the made-up students practice under; a real class's agreement comes from its school.
 - **Retention:** a visitor's place goes after `RETENTION.idleDemoDays` (30) without a visit. Demos made for one visitor before the shared school are removed by the retention job through the same tree removal.

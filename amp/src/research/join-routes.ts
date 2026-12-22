@@ -8,6 +8,7 @@ import { acquisitionToken } from "../advertising/acquisition.js";
 import { advertisingOptOut } from "../advertising/permission-contracts.js";
 import { fixedWindow } from "../server/rate-limits.js";
 import { INQUIRY_MAILBOX } from "../schools/share-routes.js";
+import { acceptShownTerms, setDataUse } from "./data-use.js";
 import { JoinError, joinStudy, stopSharing } from "./join.js";
 import { joinRoles, type JoinApplication } from "./join-terms.js";
 import { pilotBands, pilotPlaces, pilotSettings, pilotTests } from "./pilot.js";
@@ -142,6 +143,31 @@ export async function registerResearchJoinRoutes(
       async (request) => {
         const account = await options.authenticate(request);
         return stopSharing(options.families, account);
+      },
+    );
+    // Research use of practice records (docs/data-use.md): the ask's yes or
+    // no, and the switch in Account, Privacy. An adult's session only: the
+    // authenticator refuses a student's.
+    scope.post(
+      "/api/v1/research/data-use",
+      {
+        bodyLimit: 1024,
+        config: { rateLimit: { max: 60, timeWindow: "1 hour" } },
+      },
+      async (request) => {
+        const account = await options.authenticate(request);
+        return setDataUse(options.families, account, request.body);
+      },
+    );
+    scope.post(
+      "/api/v1/research/data-use/terms",
+      {
+        bodyLimit: 1024,
+        config: { rateLimit: { max: 60, timeWindow: "1 hour" } },
+      },
+      async (request) => {
+        const account = await options.authenticate(request);
+        return acceptShownTerms(options.families, account, request.body);
       },
     );
   });

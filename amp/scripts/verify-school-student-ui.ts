@@ -1,3 +1,4 @@
+import { fieldButton } from "./ui-controls";
 import { practiceStateFixture } from "./lib/practice-state-fixture";
 import { readLearner } from "./lib/learner-seed";
 import { secureChromium } from "../browser-security.mjs";
@@ -294,7 +295,7 @@ async function verifyLessonGuide() {
           ["Module", "5"],
           ["Lesson", "3"],
         ]) {
-          await page.getByRole("button", { name, exact: true }).click();
+          await fieldButton(page, name).click();
           await page
             .getByRole("listbox", { name, exact: true })
             .getByRole("option", { name: value, exact: true })

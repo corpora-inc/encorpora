@@ -168,6 +168,24 @@ html:has(body > #film), body:has(> #film) { margin: 0; width: 1920px; height: 10
 .film-table-cell { color: var(--color-figure-ink); }
 .film-table-cell.head { font-weight: 600; }
 .film-table-cell.total { color: var(--color-muted-text); }
+/* A grid's cells: a tint under the lines, a gold ring inside a lit cell, a gold frame around the run that is left. */
+.film-grid-tint { stroke: none; }
+.film-grid-outline { fill: none; stroke-linejoin: round; }
+.film-grid-ring { fill: none; stroke: var(--color-figure-gold); stroke-linejoin: round; }
+.film-grid-frame { fill: none; stroke: var(--color-figure-gold); stroke-width: 10; stroke-linejoin: round; }
+/* Matrices: upright entries in brackets. A row's or a column's card lifts off and is worked on the bench. */
+.film-matrix-text { color: var(--color-figure-ink); white-space: nowrap; }
+.film-matrix-head { color: var(--color-muted-text); font-weight: 600; }
+.film-matrix-sign { color: var(--color-muted-text); }
+.film-matrix-alone { color: var(--color-figure-warm); }
+.film-matrix-bracket { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.film-matrix-lane { stroke: none; }
+.film-matrix-ring { fill: none; stroke: var(--color-figure-gold); stroke-width: 6; stroke-linejoin: round; }
+.film-matrix-spot { fill: none; stroke: var(--color-figure-accent); stroke-width: 4; stroke-dasharray: 14 11; stroke-linecap: round; }
+.film-matrix-card { position: absolute; left: 0; top: 0; box-sizing: border-box; border: 4px solid; }
+.film-arrival { z-index: 5; color: var(--color-figure-ink); pointer-events: none; }
+.film-matrix-rule { position: absolute; left: 0; top: 0; height: 4px; border-radius: 2px; background: var(--color-figure-ink); }
+.film-matrix-courier { padding: 0.16em 0.34em; border-radius: 0.3em; }
 /* The mosaic: slabs for the groups, a colored part for the event, a dashed guide at everyone's share. */
 .film-mosaic-base { stroke-width: 3; stroke-linejoin: round; }
 .film-mosaic-part { stroke-width: 2; stroke-linejoin: round; }
@@ -190,6 +208,48 @@ html:has(body > #film), body:has(> #film) { margin: 0; width: 1920px; height: 10
 .film-bar-leader { fill: none; stroke: var(--color-muted-text); stroke-width: 1.5; }
 .film-bar-title { color: var(--color-figure-ink); }
 .film-bar-caption { color: var(--color-muted-text); font-size: 30px; }
+
+/* A tape: amounts to scale in named pieces. The amount leads; its name is smaller above it. */
+.film-tape-fill { stroke: none; }
+.film-tape-edge, .film-tape-ring, .film-tape-leader { fill: none; }
+.film-tape-edge { stroke-linecap: square; }
+.film-tape-base { fill: none; stroke: var(--color-figure-ink); stroke-width: 5; stroke-linecap: round; }
+.film-tape-leader { stroke-width: 2.5; stroke-linejoin: round; }
+.film-tape-line { fill: none; stroke-dasharray: 16 11; }
+.film-tape-label { display: flex; flex-direction: column; align-items: center; gap: calc(4px * var(--film-tape-type, 1)); }
+.film-tape-label .katex, .film-tape-head .katex, .film-tape-limit .katex { line-height: 1; }
+.film-tape-name { font-size: calc(42px * var(--film-tape-type, 1)); line-height: 1.12; }
+.film-tape-amount { font-size: calc(54px * var(--film-tape-type, 1)); line-height: 1.05; }
+.film-tape-head, .film-tape-limit { display: flex; align-items: baseline; gap: 18px; }
+.film-tape-row { color: var(--color-figure-ink); font-size: calc(46px * var(--film-tape-type, 1)); font-weight: 600; line-height: 1.15; }
+.film-tape-total { color: var(--color-figure-ink); font-size: calc(54px * var(--film-tape-type, 1)); line-height: 1.1; }
+/* Cards: sentences on paper that move into numbered places. One element holds paper and words, so a card in flight covers what it passes. */
+.film-card, .film-card-prompt, .film-card-number, .film-card-head { position: absolute; left: 0; top: 0; box-sizing: border-box; transform-origin: 0 0; line-height: 1.3; }
+.film-card { display: flex; align-items: center; gap: 0.5em; padding: 0.36em 0.6em; border-radius: 18px; background: var(--color-answer); color: var(--color-figure-ink); }
+.film-card-words { position: relative; flex: 1; min-width: 0; }
+.film-card-words > span { display: inline-block; max-width: 100%; text-wrap: balance; }
+.film-card .katex, .film-card-prompt .katex, .film-card-head .katex { font-size: 1.06em; }
+.film-nowrap.breaks { white-space: normal; }
+.film-card-tag { flex: none; min-width: 1.7em; padding: 0.12em 0.3em; box-sizing: border-box; border-radius: 0.4em; text-align: center; font-weight: 600; color: var(--color-muted-text); background: color-mix(in srgb, var(--color-muted-text) 13%, transparent); }
+.film-card-prompt { display: flow-root; align-content: center; color: var(--color-figure-ink); }
+.film-card-number { display: flex; align-items: center; font-weight: 600; color: var(--color-figure-accent); }
+.film-card-head { font-weight: 600; color: var(--color-muted-text); }
+.film-card-slot { fill: none; stroke: var(--color-figure-axis); stroke-width: 2.5; stroke-dasharray: 12 10; }
+.film-card-cross { position: absolute; overflow: visible; pointer-events: none; }
+.film-card-cross path { fill: none; stroke: var(--color-figure-warm); stroke-linecap: round; }
+/* Sets: circles in a box, members that sit in their regions, and how many are in each. */
+.film-sets-box { fill: none; stroke: var(--color-figure-axis); stroke-width: 3; stroke-linejoin: round; }
+.film-sets-area { stroke: none; fill-rule: evenodd; }
+.film-sets-ring { fill: none; }
+.film-sets-name, .film-sets-member, .film-sets-spot, .film-sets-cell { position: absolute; left: 0; top: 0; box-sizing: border-box; transform-origin: 0 0; white-space: nowrap; line-height: 1.2; }
+.film-sets-name { font-size: 48px; font-weight: 600; }
+.film-sets-name.box { font-size: 44px; font-weight: 400; color: var(--color-muted-text); }
+.film-sets-member { display: flex; align-items: center; justify-content: center; padding: 0.06em 0.36em; border-radius: 0.42em; background: var(--color-answer); color: var(--color-figure-ink); font-weight: 500; }
+.film-sets-spot { font-size: 66px; color: var(--color-figure-ink); }
+.film-sets-cell { display: flex; flex-direction: column; justify-content: space-between; align-items: center; text-align: center; white-space: normal; padding: 8px 4px; border-radius: 14px; }
+.film-sets-caption { font-size: 34px; line-height: 1.1; color: var(--color-muted-text); }
+.film-sets-number { font-size: 50px; line-height: 1.15; }
+.film-sets-name .katex, .film-sets-member .katex, .film-sets-spot .katex, .film-sets-cell .katex { font-size: 1.04em; }
 
 /* Recap: numbered steps beside the overview of the whole board. */
 .film-recap {
@@ -259,3 +319,32 @@ html:has(body > #film), body:has(> #film) { margin: 0; width: 1920px; height: 10
   letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-muted-text);
 }
 .film-stack-pointline { justify-self: center; width: 0; border-left: 0.03em dashed var(--color-muted-text); opacity: 0.7; z-index: 0; }
+
+/* A solid: faces, edges in front and behind, a cutting plane and its slice, a liquid, measuring lines. */
+.film-solid-face { stroke: none; stroke-linejoin: round; }
+.film-solid-edge, .film-solid-hidden, .film-solid-axis, .film-solid-cells, .film-solid-dim-line, .film-solid-cut-line, .film-solid-cut-chord, .film-solid-plane-line { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.film-solid-hidden { stroke-dasharray: 11 11; }
+.film-solid-axis { stroke: var(--color-muted-text); stroke-dasharray: 20 10 3 10; }
+.film-solid-dim-line { stroke: var(--color-figure-ink); }
+.film-solid-plane { fill: var(--color-info); fill-opacity: 0.5; stroke: var(--color-info-accent); stroke-width: 3; stroke-linejoin: round; }
+.film-solid-plane-line { stroke: var(--color-info-accent); }
+.film-solid-cut { fill-rule: evenodd; stroke: none; }
+.film-solid-cut-chord { stroke-width: 3; stroke-dasharray: 9 9; }
+.film-solid-surface { stroke-width: 3; }
+.film-solid-lit { fill: var(--color-figure-gold-fill); fill-opacity: 0.72; stroke: var(--color-figure-gold); stroke-width: 7; stroke-linejoin: round; fill-rule: evenodd; }
+.film-solid-label { font-size: 46px; color: var(--color-figure-ink); }
+
+/* A network: dots, links, weights. A decision (taken, skipped, tinted) lasts; a light keeps the part's own colour. */
+.film-net-link { fill: none; stroke: var(--color-figure-axis); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.film-net-head { fill: var(--color-figure-axis); stroke: none; }
+.film-net-take, .film-net-trail { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.film-net-glow { fill: none; stroke: var(--color-figure-gold-fill); stroke-linecap: round; stroke-linejoin: round; }
+.film-net-dot { stroke: var(--color-figure-ink); stroke-width: 4; }
+.film-net-dot-glow { fill: var(--color-figure-gold-fill); stroke: var(--color-figure-gold); stroke-width: 7; }
+.film-net-marker { stroke: var(--color-figure-paper); }
+.film-net-pill { stroke: var(--color-figure-grid); stroke-width: 2.5; }
+.film-net-area { stroke: none; }
+.film-net-area-glow { fill: none; stroke: var(--color-figure-gold); stroke-width: 9; stroke-linejoin: round; }
+.film-net-name { font-weight: 600; color: var(--color-figure-ink); font-size: 44px; }
+.film-net-weight { color: var(--color-figure-ink); font-size: 44px; }
+.film-net-title { font-weight: 600; color: var(--color-muted-text); }

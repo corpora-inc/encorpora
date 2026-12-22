@@ -23,7 +23,6 @@ export { fundedPrograms };
 export type FundedProgramSlug = keyof typeof fundedPrograms;
 export type FundedProgram = (typeof fundedPrograms)[FundedProgramSlug];
 export type FundedPath = FundedProgram["path"];
-export const fundedPath = fundedPrograms["arkansas-efa"].path;
 export const fundedReturnSchema = z.enum([
   "arkansas-efa",
   "new-hampshire-efa",

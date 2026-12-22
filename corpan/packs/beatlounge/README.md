@@ -1,41 +1,25 @@
 # beatlounge
 
-A dark, opinionated, AI-driven beat sequencer / DAW that also teaches language —
-the sibling-in-reverse of [melopán](../melopan). Build loops on a premium,
-tick-accurate sequencer; reshape them with a word ("more hihats") through the
-on-device LLM; and sample the 25k-phrase corpus into your music as a live,
-pitch-performable instrument.
+A beat sequencer for Corpán. Build loops, change them by typing what you want to the on-device language model, and play phrases from the corpus as instruments.
 
-> Everything melopán has × 100 — organized with elegant-minimal surface and
-> unlimited power beneath. Pure Learning, made of rhythm.
+## Architecture
 
-## Architecture (the spine)
+One JSON document is the source of truth. Every change (a gesture, a model tool call, a placed phrase) is a typed `Command` that `reduce(doc, cmd)` applies through the `CommandBus`. There is no other write path.
 
-One JSON document is the source of truth. **Every** mutation — UI gesture, LLM
-tool call, phrase placement — is a typed `Command` applied by a pure
-`reduce(doc, cmd)` through the `CommandBus`. There is exactly one write path,
-which is what makes infinite widgets, the LLM-DSL, undo/redo and live sampling
-all tractable without special-casing.
+- `src/model/`: the document, the commands and tick timing. No audio, no DOM.
+- `src/contracts/`: the interfaces between the engine and the interface modules.
+- `src/engine/`: scheduler and audio graph.
+- `src/modules/`: the instrument and editing surfaces.
+- `src/sdk/`: the Corpán host API.
 
-- `src/model/` — the frozen pure spine (no audio, no DOM, fully tested):
-  - `timing.ts` — PPQ 960 tick math (128-beat loops, 16th-triplets exact).
-  - `document.ts` — `BeatloungeDoc`, tracks, events, instrument configs.
-  - `command.ts` / `reduce.ts` / `commandBus.ts` — the one write path.
-- `src/contracts/` — frozen engine + UI module interfaces teams build against.
-- `src/sdk/` — the Corpán host API (TTS, corpus, LLM, `synthesizeToBuffer`).
+How state is held: [docs/STATE.md](docs/STATE.md). `docs/` also has the corpora (chords, melodies, modes, kits) and design notes. Some notes describe work that was planned, not built; the code decides.
 
 ## Develop
 
 ```bash
 npm install
-npm run test       # pure-layer unit tests (vitest)
+npm run test:run
 npm run typecheck
-npm run dev        # standalone with a mock host
-npm run dev:corpan # serve to a corpan-app on a device (port 8993)
+npm run dev          # in a browser, with a mock host
+npm run dev:corpan   # serve to the app on a device, port 8993
 ```
-
-## Status
-
-Wave 0 (frozen spine) complete. Wave 1 brings the lookahead scheduler, the
-audio-graph reconciler, the Stage/Rail/immersive shell, and the first audible
-pattern. See the master plan and `CHANGELOG.md`.

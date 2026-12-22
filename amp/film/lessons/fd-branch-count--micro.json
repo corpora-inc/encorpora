@@ -1,0 +1,2735 @@
+{
+  "id": "fd-branch-count--micro",
+  "title": "Two kinds of buses",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -2.4,
+          -1.9,
+          12.6,
+          10.6
+        ],
+        "points": {
+          "a00": [
+            0,
+            0
+          ],
+          "a01": [
+            0,
+            1
+          ],
+          "a02": [
+            0,
+            2
+          ],
+          "a03": [
+            0,
+            3
+          ],
+          "a04": [
+            0,
+            4
+          ],
+          "a05": [
+            0,
+            5
+          ],
+          "a06": [
+            0,
+            6
+          ],
+          "a07": [
+            0,
+            7
+          ],
+          "a10": [
+            1,
+            0
+          ],
+          "a11": [
+            1,
+            1
+          ],
+          "a12": [
+            1,
+            2
+          ],
+          "a13": [
+            1,
+            3
+          ],
+          "a14": [
+            1,
+            4
+          ],
+          "a15": [
+            1,
+            5
+          ],
+          "a16": [
+            1,
+            6
+          ],
+          "a17": [
+            1,
+            7
+          ],
+          "a20": [
+            2,
+            0
+          ],
+          "a21": [
+            2,
+            1
+          ],
+          "a22": [
+            2,
+            2
+          ],
+          "a23": [
+            2,
+            3
+          ],
+          "a24": [
+            2,
+            4
+          ],
+          "a25": [
+            2,
+            5
+          ],
+          "a26": [
+            2,
+            6
+          ],
+          "a27": [
+            2,
+            7
+          ],
+          "a30": [
+            3,
+            0
+          ],
+          "a31": [
+            3,
+            1
+          ],
+          "a32": [
+            3,
+            2
+          ],
+          "a33": [
+            3,
+            3
+          ],
+          "a34": [
+            3,
+            4
+          ],
+          "a35": [
+            3,
+            5
+          ],
+          "a36": [
+            3,
+            6
+          ],
+          "a37": [
+            3,
+            7
+          ],
+          "a40": [
+            4,
+            0
+          ],
+          "a41": [
+            4,
+            1
+          ],
+          "a42": [
+            4,
+            2
+          ],
+          "a43": [
+            4,
+            3
+          ],
+          "a44": [
+            4,
+            4
+          ],
+          "a45": [
+            4,
+            5
+          ],
+          "a46": [
+            4,
+            6
+          ],
+          "a47": [
+            4,
+            7
+          ],
+          "a50": [
+            5,
+            0
+          ],
+          "a51": [
+            5,
+            1
+          ],
+          "a52": [
+            5,
+            2
+          ],
+          "a53": [
+            5,
+            3
+          ],
+          "a54": [
+            5,
+            4
+          ],
+          "a55": [
+            5,
+            5
+          ],
+          "a56": [
+            5,
+            6
+          ],
+          "a57": [
+            5,
+            7
+          ],
+          "a60": [
+            6,
+            0
+          ],
+          "a61": [
+            6,
+            1
+          ],
+          "a62": [
+            6,
+            2
+          ],
+          "a63": [
+            6,
+            3
+          ],
+          "a64": [
+            6,
+            4
+          ],
+          "a65": [
+            6,
+            5
+          ],
+          "a66": [
+            6,
+            6
+          ],
+          "a67": [
+            6,
+            7
+          ],
+          "a70": [
+            7,
+            0
+          ],
+          "a71": [
+            7,
+            1
+          ],
+          "a72": [
+            7,
+            2
+          ],
+          "a73": [
+            7,
+            3
+          ],
+          "a74": [
+            7,
+            4
+          ],
+          "a75": [
+            7,
+            5
+          ],
+          "a76": [
+            7,
+            6
+          ],
+          "a77": [
+            7,
+            7
+          ],
+          "a80": [
+            8,
+            0
+          ],
+          "a81": [
+            8,
+            1
+          ],
+          "a82": [
+            8,
+            2
+          ],
+          "a83": [
+            8,
+            3
+          ],
+          "a84": [
+            8,
+            4
+          ],
+          "a85": [
+            8,
+            5
+          ],
+          "a86": [
+            8,
+            6
+          ],
+          "a87": [
+            8,
+            7
+          ],
+          "b80": [
+            8,
+            0
+          ],
+          "b81": [
+            8,
+            1
+          ],
+          "b82": [
+            8,
+            2
+          ],
+          "b83": [
+            8,
+            3
+          ],
+          "b84": [
+            8,
+            4
+          ],
+          "b85": [
+            8,
+            5
+          ],
+          "b86": [
+            8,
+            6
+          ],
+          "b87": [
+            8,
+            7
+          ],
+          "b88": [
+            8,
+            8
+          ],
+          "b89": [
+            8,
+            9
+          ],
+          "b90": [
+            9,
+            0
+          ],
+          "b91": [
+            9,
+            1
+          ],
+          "b92": [
+            9,
+            2
+          ],
+          "b93": [
+            9,
+            3
+          ],
+          "b94": [
+            9,
+            4
+          ],
+          "b95": [
+            9,
+            5
+          ],
+          "b96": [
+            9,
+            6
+          ],
+          "b97": [
+            9,
+            7
+          ],
+          "b98": [
+            9,
+            8
+          ],
+          "b99": [
+            9,
+            9
+          ],
+          "bX0": [
+            10,
+            0
+          ],
+          "bX1": [
+            10,
+            1
+          ],
+          "bX2": [
+            10,
+            2
+          ],
+          "bX3": [
+            10,
+            3
+          ],
+          "bX4": [
+            10,
+            4
+          ],
+          "bX5": [
+            10,
+            5
+          ],
+          "bX6": [
+            10,
+            6
+          ],
+          "bX7": [
+            10,
+            7
+          ],
+          "bX8": [
+            10,
+            8
+          ],
+          "bX9": [
+            10,
+            9
+          ],
+          "MM": [
+            4,
+            3.5
+          ],
+          "EM": [
+            10.2,
+            8.9
+          ],
+          "C1": [
+            8,
+            -0.7
+          ],
+          "C2": [
+            8,
+            9.7
+          ],
+          "S1": [
+            8,
+            7
+          ],
+          "S2": [
+            8,
+            9
+          ]
+        },
+        "parts": [
+          {
+            "id": "m00",
+            "poly": [
+              "a00",
+              "a10",
+              "a11",
+              "a01"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "group": "col1"
+          },
+          {
+            "id": "m01",
+            "poly": [
+              "a01",
+              "a11",
+              "a12",
+              "a02"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "group": "col1"
+          },
+          {
+            "id": "m02",
+            "poly": [
+              "a02",
+              "a12",
+              "a13",
+              "a03"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "group": "col1"
+          },
+          {
+            "id": "m03",
+            "poly": [
+              "a03",
+              "a13",
+              "a14",
+              "a04"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "group": "col1"
+          },
+          {
+            "id": "m04",
+            "poly": [
+              "a04",
+              "a14",
+              "a15",
+              "a05"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "group": "col1"
+          },
+          {
+            "id": "m05",
+            "poly": [
+              "a05",
+              "a15",
+              "a16",
+              "a06"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "group": "col1"
+          },
+          {
+            "id": "m06",
+            "poly": [
+              "a06",
+              "a16",
+              "a17",
+              "a07"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "group": "col1"
+          },
+          {
+            "id": "m10",
+            "poly": [
+              "a10",
+              "a20",
+              "a21",
+              "a11"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "group": "col2"
+          },
+          {
+            "id": "m11",
+            "poly": [
+              "a11",
+              "a21",
+              "a22",
+              "a12"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "group": "col2"
+          },
+          {
+            "id": "m12",
+            "poly": [
+              "a12",
+              "a22",
+              "a23",
+              "a13"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "group": "col2"
+          },
+          {
+            "id": "m13",
+            "poly": [
+              "a13",
+              "a23",
+              "a24",
+              "a14"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "group": "col2"
+          },
+          {
+            "id": "m14",
+            "poly": [
+              "a14",
+              "a24",
+              "a25",
+              "a15"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "group": "col2"
+          },
+          {
+            "id": "m15",
+            "poly": [
+              "a15",
+              "a25",
+              "a26",
+              "a16"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "group": "col2"
+          },
+          {
+            "id": "m16",
+            "poly": [
+              "a16",
+              "a26",
+              "a27",
+              "a17"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "group": "col2"
+          },
+          {
+            "id": "m20",
+            "poly": [
+              "a20",
+              "a30",
+              "a31",
+              "a21"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "group": "col3"
+          },
+          {
+            "id": "m21",
+            "poly": [
+              "a21",
+              "a31",
+              "a32",
+              "a22"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "group": "col3"
+          },
+          {
+            "id": "m22",
+            "poly": [
+              "a22",
+              "a32",
+              "a33",
+              "a23"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "group": "col3"
+          },
+          {
+            "id": "m23",
+            "poly": [
+              "a23",
+              "a33",
+              "a34",
+              "a24"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "group": "col3"
+          },
+          {
+            "id": "m24",
+            "poly": [
+              "a24",
+              "a34",
+              "a35",
+              "a25"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "group": "col3"
+          },
+          {
+            "id": "m25",
+            "poly": [
+              "a25",
+              "a35",
+              "a36",
+              "a26"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "group": "col3"
+          },
+          {
+            "id": "m26",
+            "poly": [
+              "a26",
+              "a36",
+              "a37",
+              "a27"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "group": "col3"
+          },
+          {
+            "id": "m30",
+            "poly": [
+              "a30",
+              "a40",
+              "a41",
+              "a31"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "group": "col4"
+          },
+          {
+            "id": "m31",
+            "poly": [
+              "a31",
+              "a41",
+              "a42",
+              "a32"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "group": "col4"
+          },
+          {
+            "id": "m32",
+            "poly": [
+              "a32",
+              "a42",
+              "a43",
+              "a33"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "group": "col4"
+          },
+          {
+            "id": "m33",
+            "poly": [
+              "a33",
+              "a43",
+              "a44",
+              "a34"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "group": "col4"
+          },
+          {
+            "id": "m34",
+            "poly": [
+              "a34",
+              "a44",
+              "a45",
+              "a35"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "group": "col4"
+          },
+          {
+            "id": "m35",
+            "poly": [
+              "a35",
+              "a45",
+              "a46",
+              "a36"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "group": "col4"
+          },
+          {
+            "id": "m36",
+            "poly": [
+              "a36",
+              "a46",
+              "a47",
+              "a37"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "group": "col4"
+          },
+          {
+            "id": "m40",
+            "poly": [
+              "a40",
+              "a50",
+              "a51",
+              "a41"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "group": "col5"
+          },
+          {
+            "id": "m41",
+            "poly": [
+              "a41",
+              "a51",
+              "a52",
+              "a42"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "group": "col5"
+          },
+          {
+            "id": "m42",
+            "poly": [
+              "a42",
+              "a52",
+              "a53",
+              "a43"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "group": "col5"
+          },
+          {
+            "id": "m43",
+            "poly": [
+              "a43",
+              "a53",
+              "a54",
+              "a44"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "group": "col5"
+          },
+          {
+            "id": "m44",
+            "poly": [
+              "a44",
+              "a54",
+              "a55",
+              "a45"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "group": "col5"
+          },
+          {
+            "id": "m45",
+            "poly": [
+              "a45",
+              "a55",
+              "a56",
+              "a46"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "group": "col5"
+          },
+          {
+            "id": "m46",
+            "poly": [
+              "a46",
+              "a56",
+              "a57",
+              "a47"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "group": "col5"
+          },
+          {
+            "id": "m50",
+            "poly": [
+              "a50",
+              "a60",
+              "a61",
+              "a51"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "group": "col6"
+          },
+          {
+            "id": "m51",
+            "poly": [
+              "a51",
+              "a61",
+              "a62",
+              "a52"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "group": "col6"
+          },
+          {
+            "id": "m52",
+            "poly": [
+              "a52",
+              "a62",
+              "a63",
+              "a53"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "group": "col6"
+          },
+          {
+            "id": "m53",
+            "poly": [
+              "a53",
+              "a63",
+              "a64",
+              "a54"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "group": "col6"
+          },
+          {
+            "id": "m54",
+            "poly": [
+              "a54",
+              "a64",
+              "a65",
+              "a55"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "group": "col6"
+          },
+          {
+            "id": "m55",
+            "poly": [
+              "a55",
+              "a65",
+              "a66",
+              "a56"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "group": "col6"
+          },
+          {
+            "id": "m56",
+            "poly": [
+              "a56",
+              "a66",
+              "a67",
+              "a57"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "group": "col6"
+          },
+          {
+            "id": "m60",
+            "poly": [
+              "a60",
+              "a70",
+              "a71",
+              "a61"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "group": "col7"
+          },
+          {
+            "id": "m61",
+            "poly": [
+              "a61",
+              "a71",
+              "a72",
+              "a62"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "group": "col7"
+          },
+          {
+            "id": "m62",
+            "poly": [
+              "a62",
+              "a72",
+              "a73",
+              "a63"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "group": "col7"
+          },
+          {
+            "id": "m63",
+            "poly": [
+              "a63",
+              "a73",
+              "a74",
+              "a64"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "group": "col7"
+          },
+          {
+            "id": "m64",
+            "poly": [
+              "a64",
+              "a74",
+              "a75",
+              "a65"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "group": "col7"
+          },
+          {
+            "id": "m65",
+            "poly": [
+              "a65",
+              "a75",
+              "a76",
+              "a66"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "group": "col7"
+          },
+          {
+            "id": "m66",
+            "poly": [
+              "a66",
+              "a76",
+              "a77",
+              "a67"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "group": "col7"
+          },
+          {
+            "id": "m70",
+            "poly": [
+              "a70",
+              "a80",
+              "a81",
+              "a71"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "group": "col8"
+          },
+          {
+            "id": "m71",
+            "poly": [
+              "a71",
+              "a81",
+              "a82",
+              "a72"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "group": "col8"
+          },
+          {
+            "id": "m72",
+            "poly": [
+              "a72",
+              "a82",
+              "a83",
+              "a73"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "group": "col8"
+          },
+          {
+            "id": "m73",
+            "poly": [
+              "a73",
+              "a83",
+              "a84",
+              "a74"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "group": "col8"
+          },
+          {
+            "id": "m74",
+            "poly": [
+              "a74",
+              "a84",
+              "a85",
+              "a75"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "group": "col8"
+          },
+          {
+            "id": "m75",
+            "poly": [
+              "a75",
+              "a85",
+              "a86",
+              "a76"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "group": "col8"
+          },
+          {
+            "id": "m76",
+            "poly": [
+              "a76",
+              "a86",
+              "a87",
+              "a77"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "group": "col8"
+          },
+          {
+            "id": "e80",
+            "poly": [
+              "b80",
+              "b90",
+              "b91",
+              "b81"
+            ],
+            "fill": "warm-fill",
+            "ink": "ink",
+            "group": "evening"
+          },
+          {
+            "id": "e81",
+            "poly": [
+              "b81",
+              "b91",
+              "b92",
+              "b82"
+            ],
+            "fill": "warm-fill",
+            "ink": "ink",
+            "group": "evening"
+          },
+          {
+            "id": "e82",
+            "poly": [
+              "b82",
+              "b92",
+              "b93",
+              "b83"
+            ],
+            "fill": "warm-fill",
+            "ink": "ink",
+            "group": "evening"
+          },
+          {
+            "id": "e83",
+            "poly": [
+              "b83",
+              "b93",
+              "b94",
+              "b84"
+            ],
+            "fill": "warm-fill",
+            "ink": "ink",
+            "group": "evening"
+          },
+          {
+            "id": "e84",
+            "poly": [
+              "b84",
+              "b94",
+              "b95",
+              "b85"
+            ],
+            "fill": "warm-fill",
+            "ink": "ink",
+            "group": "evening"
+          },
+          {
+            "id": "e85",
+            "poly": [
+              "b85",
+              "b95",
+              "b96",
+              "b86"
+            ],
+            "fill": "warm-fill",
+            "ink": "ink",
+            "group": "evening"
+          },
+          {
+            "id": "e86",
+            "poly": [
+              "b86",
+              "b96",
+              "b97",
+              "b87"
+            ],
+            "fill": "warm-fill",
+            "ink": "ink",
+            "group": "evening"
+          },
+          {
+            "id": "e87",
+            "poly": [
+              "b87",
+              "b97",
+              "b98",
+              "b88"
+            ],
+            "fill": "warm-fill",
+            "ink": "ink",
+            "group": "evening"
+          },
+          {
+            "id": "e88",
+            "poly": [
+              "b88",
+              "b98",
+              "b99",
+              "b89"
+            ],
+            "fill": "warm-fill",
+            "ink": "ink",
+            "group": "evening"
+          },
+          {
+            "id": "e90",
+            "poly": [
+              "b90",
+              "bX0",
+              "bX1",
+              "b91"
+            ],
+            "fill": "warm-fill",
+            "ink": "ink",
+            "group": "evening"
+          },
+          {
+            "id": "e91",
+            "poly": [
+              "b91",
+              "bX1",
+              "bX2",
+              "b92"
+            ],
+            "fill": "warm-fill",
+            "ink": "ink",
+            "group": "evening"
+          },
+          {
+            "id": "e92",
+            "poly": [
+              "b92",
+              "bX2",
+              "bX3",
+              "b93"
+            ],
+            "fill": "warm-fill",
+            "ink": "ink",
+            "group": "evening"
+          },
+          {
+            "id": "e93",
+            "poly": [
+              "b93",
+              "bX3",
+              "bX4",
+              "b94"
+            ],
+            "fill": "warm-fill",
+            "ink": "ink",
+            "group": "evening"
+          },
+          {
+            "id": "e94",
+            "poly": [
+              "b94",
+              "bX4",
+              "bX5",
+              "b95"
+            ],
+            "fill": "warm-fill",
+            "ink": "ink",
+            "group": "evening"
+          },
+          {
+            "id": "e95",
+            "poly": [
+              "b95",
+              "bX5",
+              "bX6",
+              "b96"
+            ],
+            "fill": "warm-fill",
+            "ink": "ink",
+            "group": "evening"
+          },
+          {
+            "id": "e96",
+            "poly": [
+              "b96",
+              "bX6",
+              "bX7",
+              "b97"
+            ],
+            "fill": "warm-fill",
+            "ink": "ink",
+            "group": "evening"
+          },
+          {
+            "id": "e97",
+            "poly": [
+              "b97",
+              "bX7",
+              "bX8",
+              "b98"
+            ],
+            "fill": "warm-fill",
+            "ink": "ink",
+            "group": "evening"
+          },
+          {
+            "id": "e98",
+            "poly": [
+              "b98",
+              "bX8",
+              "bX9",
+              "b99"
+            ],
+            "fill": "warm-fill",
+            "ink": "ink",
+            "group": "evening"
+          },
+          {
+            "id": "mTrains",
+            "dim": [
+              "a00",
+              "a07"
+            ],
+            "side": "w",
+            "tex": "7\\text{ trains}"
+          },
+          {
+            "id": "mBuses",
+            "dim": [
+              "a00",
+              "a80"
+            ],
+            "side": "s",
+            "tex": "8\\text{ morning buses}"
+          },
+          {
+            "id": "eTrains",
+            "dim": [
+              "bX0",
+              "bX9"
+            ],
+            "side": "e",
+            "tex": "9\\text{ trains}",
+            "group": "evening"
+          },
+          {
+            "id": "eBuses",
+            "dim": [
+              "b80",
+              "bX0"
+            ],
+            "side": "s",
+            "tex": "2\\text{ evening}",
+            "far": 3.2,
+            "group": "evening"
+          },
+          {
+            "id": "levelLine",
+            "seg": [
+              "a07",
+              "a87"
+            ],
+            "ink": "accent",
+            "w": 7
+          },
+          {
+            "id": "step",
+            "seg": [
+              "S1",
+              "S2"
+            ],
+            "ink": "warm",
+            "w": 10
+          },
+          {
+            "id": "cut",
+            "seg": [
+              "C1",
+              "C2"
+            ],
+            "ink": "warm",
+            "dash": true,
+            "w": 3
+          },
+          {
+            "id": "n56",
+            "label": "56",
+            "at": "MM",
+            "dir": "c",
+            "size": "xl",
+            "halo": true
+          },
+          {
+            "id": "n18",
+            "label": "18",
+            "at": "EM",
+            "dir": "n",
+            "size": "l"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Each of eight morning buses connects to seven trains. Each of two evening buses connects to nine trains. How many different bus and train pairs are possible?",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "problem",
+              "text": "Each of 8 morning buses connects to 7 trains. Each of 2 evening buses connects to 9 trains. How many different bus and train pairs are possible?"
+            },
+            {
+              "do": "show",
+              "target": "mBuses",
+              "at": "eight"
+            },
+            {
+              "do": "show",
+              "target": "mTrains",
+              "at": "seven"
+            },
+            {
+              "do": "show",
+              "target": "eBuses",
+              "at": "two"
+            },
+            {
+              "do": "show",
+              "target": "eTrains",
+              "at": "nine"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Call each pair a trip: one bus, and one train it connects to. Here, one square is one trip. Change the bus or the train, and it is a different trip.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "8 morning buses, 7 trains each; 2 evening buses, 9 each",
+              "label": "How many trips?"
+            },
+            {
+              "do": "term",
+              "word": "trip",
+              "meaning": "one bus and one train it connects to",
+              "at": "trip"
+            },
+            {
+              "do": "draw",
+              "target": "m00",
+              "at": "square"
+            },
+            {
+              "do": "highlight",
+              "target": "m00",
+              "ink": "gold",
+              "at": "square",
+              "until": "Change"
+            },
+            {
+              "do": "highlight",
+              "target": "mBuses",
+              "ink": "own",
+              "at": "bus",
+              "nth": 2,
+              "until": "train",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "mTrains",
+              "ink": "own",
+              "at": "train",
+              "nth": 2,
+              "until": "different"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "One morning bus connects to seven trains, so it has seven trips: a column of seven squares.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "mTrains",
+              "ink": "own",
+              "at": "seven",
+              "until": "trips"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "m01",
+                "m02",
+                "m03",
+                "m04",
+                "m05",
+                "m06"
+              ],
+              "at": "seven",
+              "nth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "col1",
+              "ink": "own",
+              "at": "column"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Every morning bus also connects to seven trains. Two, three, four, five, six, seven, eight columns, all the same height.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "One bus, 7 trains: 7 trips."
+            },
+            {
+              "do": "draw",
+              "target": "col2",
+              "at": "Two"
+            },
+            {
+              "do": "draw",
+              "target": "col3",
+              "at": "three"
+            },
+            {
+              "do": "draw",
+              "target": "col4",
+              "at": "four"
+            },
+            {
+              "do": "draw",
+              "target": "col5",
+              "at": "five"
+            },
+            {
+              "do": "draw",
+              "target": "col6",
+              "at": "six"
+            },
+            {
+              "do": "draw",
+              "target": "col7",
+              "at": "seven",
+              "nth": 2
+            },
+            {
+              "do": "draw",
+              "target": "col8",
+              "at": "eight"
+            },
+            {
+              "do": "text",
+              "text": "Morning: 8 columns of 7.",
+              "at": "height"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now the two evening buses pull in. Each connects to nine trains, so their columns climb to nine.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "draw",
+              "target": [
+                "e80",
+                "e81",
+                "e82",
+                "e83",
+                "e84",
+                "e85",
+                "e86",
+                "e87",
+                "e88"
+              ],
+              "at": "evening"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "e90",
+                "e91",
+                "e92",
+                "e93",
+                "e94",
+                "e95",
+                "e96",
+                "e97",
+                "e98"
+              ],
+              "at": "pull"
+            },
+            {
+              "do": "text",
+              "text": "Evening: 2 columns of 9.",
+              "at": "climb"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Look along the top. It is not level: there is a step in it. The step means the buses do not all connect to the same number of trains.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "draw",
+              "target": "levelLine",
+              "at": "top"
+            },
+            {
+              "do": "draw",
+              "target": "step",
+              "at": "step"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "e87",
+                "e88",
+                "e97",
+                "e98"
+              ],
+              "ink": "warm",
+              "at": "step",
+              "nth": 2
+            },
+            {
+              "do": "text",
+              "text": "Not every bus has the same number of trains.",
+              "at": "means"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "With a level top, one multiplication would do. So cut straight down at the step, and slide the pieces apart.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "levelLine",
+              "ink": "own",
+              "at": "level",
+              "until": "cut"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "step",
+                "levelLine"
+              ],
+              "at": "cut"
+            },
+            {
+              "do": "draw",
+              "target": "cut",
+              "at": "cut"
+            },
+            {
+              "do": "slide",
+              "target": "evening",
+              "by": [
+                1.2,
+                0
+              ],
+              "at": "slide",
+              "dur": 1.4
+            },
+            {
+              "do": "hide",
+              "target": "cut",
+              "at": "apart"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now each piece is a plain rectangle. Eight times seven is fifty-six morning trips. Two times nine is eighteen evening trips.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear",
+              "at": "Eight"
+            },
+            {
+              "do": "write",
+              "tex": "8\\times7=56",
+              "at": "Eight"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "col1",
+                "col2",
+                "col3",
+                "col4",
+                "col5",
+                "col6",
+                "col7",
+                "col8",
+                "evening"
+              ],
+              "ink": "own",
+              "at": "piece",
+              "until": "Eight"
+            },
+            {
+              "do": "show",
+              "target": "n56",
+              "at": "morning"
+            },
+            {
+              "do": "write",
+              "tex": "2\\times9=18",
+              "fresh": true,
+              "at": "Two"
+            },
+            {
+              "do": "show",
+              "target": "n18",
+              "at": "evening"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Every square belongs to just one bus, so no trip is in both pieces. Add them. The quick way, in one line: eight times seven plus two times nine is fifty-six plus eighteen, seventy-four trips.",
+          "pause": 2.4,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "col1",
+                "col2",
+                "col3",
+                "col4",
+                "col5",
+                "col6",
+                "col7",
+                "col8",
+                "evening"
+              ],
+              "ink": "own",
+              "at": "Every",
+              "until": "Add"
+            },
+            {
+              "do": "text",
+              "text": "No trip is in both pieces.",
+              "at": "belongs"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "n56",
+                "n18"
+              ],
+              "ink": "own",
+              "at": "Add",
+              "until": "eight"
+            },
+            {
+              "do": "answer",
+              "tex": "8\\times7+2\\times9=56+18=74",
+              "at": "eight"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -3.0,
+          -1.9,
+          12.0,
+          16.6
+        ],
+        "points": {
+          "B0": [
+            0,
+            0
+          ],
+          "B8": [
+            8,
+            0
+          ],
+          "B10": [
+            10,
+            0
+          ],
+          "M7": [
+            0,
+            7
+          ],
+          "M87": [
+            8,
+            7
+          ],
+          "E89": [
+            8,
+            9
+          ],
+          "E109": [
+            10,
+            9
+          ],
+          "F80": [
+            9.2,
+            0
+          ],
+          "F100": [
+            11.2,
+            0
+          ],
+          "F89": [
+            9.2,
+            9
+          ],
+          "F109": [
+            11.2,
+            9
+          ],
+          "FM": [
+            10.2,
+            4.5
+          ],
+          "T16": [
+            0,
+            16
+          ],
+          "R16": [
+            10,
+            16
+          ],
+          "MM": [
+            4,
+            3.5
+          ],
+          "EM": [
+            9,
+            4.5
+          ],
+          "N86": [
+            5,
+            13
+          ],
+          "Nnot": [
+            5,
+            11.2
+          ]
+        },
+        "parts": [
+          {
+            "id": "empty",
+            "poly": [
+              "M7",
+              "M87",
+              "E89",
+              "E109",
+              "R16",
+              "T16"
+            ],
+            "fill": "warm-fill",
+            "sheer": true
+          },
+          {
+            "id": "box",
+            "poly": [
+              "B0",
+              "B10",
+              "R16",
+              "T16"
+            ],
+            "fill": "none",
+            "ink": "warm",
+            "w": 3
+          },
+          {
+            "id": "morning",
+            "poly": [
+              "B0",
+              "B8",
+              "M87",
+              "M7"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "evening",
+            "poly": [
+              "F80",
+              "F100",
+              "F109",
+              "F89"
+            ],
+            "fill": "warm-fill",
+            "ink": "ink",
+            "start": true,
+            "group": "eve"
+          },
+          {
+            "id": "n56",
+            "label": "56",
+            "at": "MM",
+            "dir": "c",
+            "size": "xl",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "n18",
+            "label": "18",
+            "at": "FM",
+            "dir": "c",
+            "size": "l",
+            "halo": true,
+            "start": true,
+            "group": "eve"
+          },
+          {
+            "id": "wBox",
+            "dim": [
+              "B0",
+              "B10"
+            ],
+            "side": "s",
+            "tex": "10\\text{ buses}"
+          },
+          {
+            "id": "hBox",
+            "dim": [
+              "B0",
+              "T16"
+            ],
+            "side": "w",
+            "tex": "7+9\\text{ trains}"
+          },
+          {
+            "id": "n86",
+            "label": "86",
+            "at": "N86",
+            "dir": "c",
+            "size": "xl",
+            "ink": "warm"
+          },
+          {
+            "id": "nNot",
+            "label": "\\text{not real trips}",
+            "at": "Nnot",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Push the pieces back together. Why not add first? Eight plus two buses, times seven plus nine trains, is ten times sixteen: one hundred sixty.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Adding first gives every bus 7 + 9 trains"
+            },
+            {
+              "do": "slide",
+              "target": "eve",
+              "by": [
+                -1.2,
+                0
+              ],
+              "at": "Push",
+              "dur": 1.2
+            },
+            {
+              "do": "write",
+              "tex": "(8+2)\\times(7+9)",
+              "at": "Eight"
+            },
+            {
+              "do": "show",
+              "target": "wBox",
+              "at": "buses"
+            },
+            {
+              "do": "show",
+              "target": "hBox",
+              "at": "trains"
+            },
+            {
+              "do": "write",
+              "tex": "10\\times16=160",
+              "fresh": true,
+              "id": "slip",
+              "at": "ten"
+            },
+            {
+              "do": "draw",
+              "target": "box",
+              "at": "ten"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "That box pretends every bus connects to seven plus nine trains. But each bus connects to only its own seven or nine. The other eighty-six squares are trips that never happen. Only the two rectangles are real: seventy-four.",
+          "pause": 2.4,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "box",
+              "ink": "own",
+              "at": "box",
+              "until": "seven"
+            },
+            {
+              "do": "highlight",
+              "target": "hBox",
+              "ink": "own",
+              "at": "seven",
+              "until": "But"
+            },
+            {
+              "do": "highlight",
+              "target": "morning",
+              "ink": "own",
+              "at": "seven",
+              "nth": 2,
+              "until": "nine",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "evening",
+              "ink": "own",
+              "at": "nine",
+              "nth": 2,
+              "until": "other"
+            },
+            {
+              "do": "draw",
+              "target": "empty",
+              "at": "eighty-six"
+            },
+            {
+              "do": "show",
+              "target": [
+                "n86",
+                "nNot"
+              ],
+              "at": "eighty-six"
+            },
+            {
+              "do": "strike",
+              "target": "slip",
+              "at": "happen"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "morning",
+                "eve"
+              ],
+              "ink": "own",
+              "at": "rectangles"
+            },
+            {
+              "do": "answer",
+              "tex": "74\\text{ trips}",
+              "at": "seventy-four"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -4.4,
+          -1.9,
+          10.6,
+          8.2
+        ],
+        "points": {
+          "s00": [
+            0,
+            0
+          ],
+          "s30": [
+            3,
+            0
+          ],
+          "s33": [
+            3,
+            3
+          ],
+          "s03": [
+            0,
+            3
+          ],
+          "s10": [
+            1,
+            0
+          ],
+          "s13": [
+            1,
+            3
+          ],
+          "s20": [
+            2,
+            0
+          ],
+          "s23": [
+            2,
+            3
+          ],
+          "s01": [
+            0,
+            1
+          ],
+          "s31": [
+            3,
+            1
+          ],
+          "s02": [
+            0,
+            2
+          ],
+          "s32": [
+            3,
+            2
+          ],
+          "p30": [
+            3,
+            0
+          ],
+          "p80": [
+            8,
+            0
+          ],
+          "p87": [
+            8,
+            7
+          ],
+          "p37": [
+            3,
+            7
+          ],
+          "p40": [
+            4,
+            0
+          ],
+          "p47": [
+            4,
+            7
+          ],
+          "p50": [
+            5,
+            0
+          ],
+          "p57": [
+            5,
+            7
+          ],
+          "p60": [
+            6,
+            0
+          ],
+          "p67": [
+            6,
+            7
+          ],
+          "p70": [
+            7,
+            0
+          ],
+          "p77": [
+            7,
+            7
+          ],
+          "p31": [
+            3,
+            1
+          ],
+          "p81": [
+            8,
+            1
+          ],
+          "p32": [
+            3,
+            2
+          ],
+          "p82": [
+            8,
+            2
+          ],
+          "p33": [
+            3,
+            3
+          ],
+          "p83": [
+            8,
+            3
+          ],
+          "p34": [
+            3,
+            4
+          ],
+          "p84": [
+            8,
+            4
+          ],
+          "p35": [
+            3,
+            5
+          ],
+          "p85": [
+            8,
+            5
+          ],
+          "p36": [
+            3,
+            6
+          ],
+          "p86": [
+            8,
+            6
+          ],
+          "SM": [
+            -0.1,
+            1.5
+          ],
+          "PM": [
+            5.5,
+            3.5
+          ],
+          "C1": [
+            3,
+            -0.7
+          ],
+          "C2": [
+            3,
+            7.7
+          ]
+        },
+        "parts": [
+          {
+            "id": "sBox",
+            "poly": [
+              "s00",
+              "s30",
+              "s33",
+              "s03"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "group": "striped"
+          },
+          {
+            "id": "sv1",
+            "seg": [
+              "s10",
+              "s13"
+            ],
+            "w": 1.5,
+            "group": "striped"
+          },
+          {
+            "id": "sv2",
+            "seg": [
+              "s20",
+              "s23"
+            ],
+            "w": 1.5,
+            "group": "striped"
+          },
+          {
+            "id": "sh1",
+            "seg": [
+              "s01",
+              "s31"
+            ],
+            "w": 1.5,
+            "group": "striped"
+          },
+          {
+            "id": "sh2",
+            "seg": [
+              "s02",
+              "s32"
+            ],
+            "w": 1.5,
+            "group": "striped"
+          },
+          {
+            "id": "sShirts",
+            "dim": [
+              "s00",
+              "s30"
+            ],
+            "side": "s",
+            "tex": "3\\text{ striped}",
+            "group": "striped"
+          },
+          {
+            "id": "sHats",
+            "dim": [
+              "s00",
+              "s03"
+            ],
+            "side": "w",
+            "tex": "3\\text{ hats}",
+            "group": "striped"
+          },
+          {
+            "id": "pBox",
+            "poly": [
+              "p30",
+              "p80",
+              "p87",
+              "p37"
+            ],
+            "fill": "accent-fill",
+            "ink": "ink",
+            "group": "plain"
+          },
+          {
+            "id": "pv4",
+            "seg": [
+              "p40",
+              "p47"
+            ],
+            "w": 1.5,
+            "group": "plain"
+          },
+          {
+            "id": "pv5",
+            "seg": [
+              "p50",
+              "p57"
+            ],
+            "w": 1.5,
+            "group": "plain"
+          },
+          {
+            "id": "pv6",
+            "seg": [
+              "p60",
+              "p67"
+            ],
+            "w": 1.5,
+            "group": "plain"
+          },
+          {
+            "id": "pv7",
+            "seg": [
+              "p70",
+              "p77"
+            ],
+            "w": 1.5,
+            "group": "plain"
+          },
+          {
+            "id": "ph1",
+            "seg": [
+              "p31",
+              "p81"
+            ],
+            "w": 1.5,
+            "group": "plain"
+          },
+          {
+            "id": "ph2",
+            "seg": [
+              "p32",
+              "p82"
+            ],
+            "w": 1.5,
+            "group": "plain"
+          },
+          {
+            "id": "ph3",
+            "seg": [
+              "p33",
+              "p83"
+            ],
+            "w": 1.5,
+            "group": "plain"
+          },
+          {
+            "id": "ph4",
+            "seg": [
+              "p34",
+              "p84"
+            ],
+            "w": 1.5,
+            "group": "plain"
+          },
+          {
+            "id": "ph5",
+            "seg": [
+              "p35",
+              "p85"
+            ],
+            "w": 1.5,
+            "group": "plain"
+          },
+          {
+            "id": "ph6",
+            "seg": [
+              "p36",
+              "p86"
+            ],
+            "w": 1.5,
+            "group": "plain"
+          },
+          {
+            "id": "pShirts",
+            "dim": [
+              "p30",
+              "p80"
+            ],
+            "side": "s",
+            "tex": "5\\text{ plain}"
+          },
+          {
+            "id": "pHats",
+            "dim": [
+              "p80",
+              "p87"
+            ],
+            "side": "e",
+            "tex": "7\\text{ hats}"
+          },
+          {
+            "id": "step",
+            "seg": [
+              "p33",
+              "p37"
+            ],
+            "ink": "warm",
+            "w": 7
+          },
+          {
+            "id": "cut",
+            "seg": [
+              "C1",
+              "C2"
+            ],
+            "ink": "warm",
+            "dash": true,
+            "w": 3
+          },
+          {
+            "id": "n9",
+            "label": "9",
+            "at": "SM",
+            "dir": "c",
+            "size": "xl",
+            "halo": true
+          },
+          {
+            "id": "n35",
+            "label": "35",
+            "at": "PM",
+            "dir": "c",
+            "size": "xl",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "There are three striped shirts and three striped hats, plus five plain shirts and seven plain hats. A costume is one shirt and one hat of matching style. How many costumes can you make?",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "There are 3 striped shirts and 3 striped hats, plus 5 plain shirts and 7 plain hats. A costume is one shirt and one hat of matching style. How many costumes can you make?"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sShirts",
+                "sHats"
+              ],
+              "ink": "own",
+              "at": "matching",
+              "until": "How"
+            },
+            {
+              "do": "show",
+              "target": "sShirts",
+              "at": "three"
+            },
+            {
+              "do": "show",
+              "target": "sHats",
+              "at": "three",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "pShirts",
+              "at": "five"
+            },
+            {
+              "do": "show",
+              "target": "pHats",
+              "at": "seven"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Put the shirts along the bottom. A striped shirt gets a column of three hats. A plain shirt gets a column of seven. One square is one costume.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "draw",
+              "target": [
+                "sBox",
+                "sv1",
+                "sv2",
+                "sh1",
+                "sh2"
+              ],
+              "at": "striped"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "pBox",
+                "pv4",
+                "pv5",
+                "pv6",
+                "pv7",
+                "ph1",
+                "ph2",
+                "ph3",
+                "ph4",
+                "ph5",
+                "ph6"
+              ],
+              "at": "plain"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "There is the step again, so cut there. Three times three is nine striped costumes. Five times seven is thirty-five plain ones.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "3 striped shirts, 3 striped hats; 5 plain shirts, 7 plain hats",
+              "label": "How many costumes?"
+            },
+            {
+              "do": "draw",
+              "target": "step",
+              "at": "step"
+            },
+            {
+              "do": "hide",
+              "target": "step",
+              "at": "cut"
+            },
+            {
+              "do": "draw",
+              "target": "cut",
+              "at": "cut"
+            },
+            {
+              "do": "slide",
+              "target": "striped",
+              "by": [
+                -1.6,
+                0
+              ],
+              "at": "there",
+              "dur": 1.3
+            },
+            {
+              "do": "hide",
+              "target": "cut",
+              "at": "Three"
+            },
+            {
+              "do": "write",
+              "tex": "3\\times3=9",
+              "at": "Three"
+            },
+            {
+              "do": "show",
+              "target": "n9",
+              "at": "nine"
+            },
+            {
+              "do": "write",
+              "tex": "5\\times7=35",
+              "fresh": true,
+              "at": "Five"
+            },
+            {
+              "do": "show",
+              "target": "n35",
+              "at": "thirty-five"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Add the two pieces: nine plus thirty-five is forty-four costumes.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "striped",
+                "plain"
+              ],
+              "ink": "own",
+              "at": "pieces"
+            },
+            {
+              "do": "answer",
+              "tex": "9+35=44\\text{ costumes}",
+              "at": "nine"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Shirt and hat, with the same number of hats for every shirt: multiply. Where that number changes, cut. Striped or plain, and no costume is both: add.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Shirt AND hat, same number of hats each: multiply."
+            },
+            {
+              "do": "highlight",
+              "target": "plain",
+              "ink": "own",
+              "at": "Shirt",
+              "until": "Where"
+            },
+            {
+              "do": "text",
+              "text": "Where the number changes: cut.",
+              "at": "Where"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sHats",
+                "pHats"
+              ],
+              "ink": "own",
+              "at": "changes",
+              "until": "Striped"
+            },
+            {
+              "do": "text",
+              "text": "Striped OR plain, never both: add.",
+              "at": "Striped"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "striped",
+                "plain"
+              ],
+              "ink": "own",
+              "at": "Striped"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

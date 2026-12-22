@@ -494,7 +494,8 @@ function evidenceOf(
 export type FrontierConfirmationBucket = {
   grade: number;
   success: boolean;
-  items: { templateId: string; at: number; order: number }[];
+  // Confirmation uses ingestion order. Elapsed time belongs to the folds.
+  items: { templateId: string; order: number }[];
 };
 export type FrontierConfirmationState = {
   seen: number;
@@ -698,7 +699,6 @@ function record(
   }
   bucket.items.push({
     templateId: item.templateId,
-    at: item.at,
     order: confirmation.seen++,
   });
   if (bucket.items.length > policy.confirmation.evidenceWindow)

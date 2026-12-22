@@ -315,7 +315,9 @@ const encodeEvidence = (
     success: bucket.success,
     items: bucket.items.map((item) => [
       position.get(item.templateId),
-      item.at,
+      // The former timestamp slot stays numeric for older readers during
+      // a rolling deploy. Confirmation only reads family and order.
+      0,
       item.order,
     ]),
   })),
@@ -332,7 +334,6 @@ const decodeEvidence = (
     success: bucket.success,
     items: (bucket.items as number[][]).map((item) => ({
       templateId: families[item[0]!]!,
-      at: item[1]!,
       order: item[2]!,
     })),
   })),

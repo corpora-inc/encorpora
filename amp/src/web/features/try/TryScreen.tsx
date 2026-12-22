@@ -276,6 +276,12 @@ export function TryScreen() {
     setResultFailed(false);
     try {
       const read = await visitResult(held);
+      // What it names next is what practice opens on once this is kept.
+      if (read.next && heldVisit()?.nonce === held.nonce) {
+        const planned = { ...held, next: read.next };
+        holdVisit(planned);
+        setVisit(planned);
+      }
       setResult(read);
       track("visit_result_view");
     } catch (cause) {
@@ -458,7 +464,6 @@ export function TryScreen() {
             }}
             keep={() => keep()}
             study={study}
-            signIn={signIn}
           />
         ) : (
           <Loading />

@@ -17,13 +17,17 @@ consent flow writes it with `src/research/participants.ts`:
   (the moment permission is recorded; there is no backdating). The household
   comes from the learner's row. Enrolling again while enrolled changes
   nothing. Enrolling after a withdrawal starts a new enrolment, so weeks count
-  from the new date.
+  from the new date. With `coversFrom` (the standing study), the row also gets
+  `records_from`, the first record an extract may hold.
 - `withdrawParticipant(db, { study, learnerId })`: withdraws, now. The first
   withdrawal date is kept.
 
 An extract includes a learner who is enrolled in that study at the time of the
-snapshot, has not withdrawn, and is not deleted. It includes their records from
-enrolment on. A withdrawn learner is in no later extract (the study's consent
+snapshot, has not withdrawn, and is not deleted. A pilot (`rr3`) extract includes
+their records from enrolment on. The standing study's (`--study amp`) includes
+them from `records_from`, and asks more of the account and of a child who may be
+under 13: [data use](data-use.md) has the rule. Before a researcher receives an
+extract they sign the [data-use agreement](research-data-agreement.md). A withdrawn learner is in no later extract (the study's consent
 lets a participant withdraw; 45 CFR 46.116(b)(8) where the Common Rule applies).
 Rows go with the learner by cascade, like their other records.
 
@@ -50,7 +54,8 @@ What no file contains: names, email addresses, account, learner or problem ids,
 network addresses, birth dates or years, anything a person typed (answers'
 text, notes), workbook codes, or calendar dates. The manifest has no date and
 every ZIP entry has the same fixed time, so nothing dates the weeks. Time is the instructional week:
-week 1 is the participant's first seven local days from enrolment. Participants
+week 1 is the participant's first seven local days from enrolment (from the first
+covered record in the standing study). Participants
 are keyed by study ID only (the de-identification FERPA asks of school records,
 34 CFR 99.31(b)(1), and what the study's data security plan promises).
 

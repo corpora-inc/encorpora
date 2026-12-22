@@ -1,0 +1,3527 @@
+{
+  "id": "dm-divisor-seats--micro",
+  "title": "Only full groups get a seat",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -2.0,
+          -1.2,
+          10.9,
+          10.2
+        ],
+        "points": {
+          "p1a": [
+            0,
+            6.2
+          ],
+          "p1b": [
+            8.4,
+            6.2
+          ],
+          "p1c": [
+            8.4,
+            7.2
+          ],
+          "p1d": [
+            0,
+            7.2
+          ],
+          "p2a": [
+            0,
+            3.5
+          ],
+          "p2b": [
+            8.1,
+            3.5
+          ],
+          "p2c": [
+            8.1,
+            4.5
+          ],
+          "p2d": [
+            0,
+            4.5
+          ],
+          "p3a": [
+            0,
+            0.8
+          ],
+          "p3b": [
+            8.55,
+            0.8
+          ],
+          "p3c": [
+            8.55,
+            1.8
+          ],
+          "p3d": [
+            0,
+            1.8
+          ],
+          "O1": [
+            0,
+            6.28
+          ],
+          "U1": [
+            1.05,
+            6.28
+          ],
+          "P1": [
+            0,
+            7.12
+          ],
+          "V1": [
+            1.05,
+            7.12
+          ],
+          "S1": [
+            0,
+            7.65
+          ],
+          "W1": [
+            1.05,
+            7.65
+          ],
+          "O2": [
+            0,
+            3.58
+          ],
+          "U2": [
+            1.05,
+            3.58
+          ],
+          "P2": [
+            0,
+            4.42
+          ],
+          "V2": [
+            1.05,
+            4.42
+          ],
+          "S2": [
+            0,
+            4.95
+          ],
+          "W2": [
+            1.05,
+            4.95
+          ],
+          "O3": [
+            0,
+            0.88
+          ],
+          "U3": [
+            1.05,
+            0.88
+          ],
+          "P3": [
+            0,
+            1.72
+          ],
+          "V3": [
+            1.05,
+            1.72
+          ],
+          "S3": [
+            0,
+            2.25
+          ],
+          "W3": [
+            1.05,
+            2.25
+          ],
+          "b12": {
+            "along": [
+              "O1",
+              "U1"
+            ],
+            "t": 2
+          },
+          "b13": {
+            "along": [
+              "O1",
+              "U1"
+            ],
+            "t": 3
+          },
+          "b14": {
+            "along": [
+              "O1",
+              "U1"
+            ],
+            "t": 4
+          },
+          "b15": {
+            "along": [
+              "O1",
+              "U1"
+            ],
+            "t": 5
+          },
+          "b16": {
+            "along": [
+              "O1",
+              "U1"
+            ],
+            "t": 6
+          },
+          "b17": {
+            "along": [
+              "O1",
+              "U1"
+            ],
+            "t": 7
+          },
+          "X1": [
+            1.05,
+            6.28
+          ],
+          "XT1": [
+            1.05,
+            7.12
+          ],
+          "XS1": [
+            1.05,
+            7.65
+          ],
+          "X3": [
+            1.05,
+            0.88
+          ],
+          "XT3": [
+            1.05,
+            1.72
+          ],
+          "XS3": [
+            1.05,
+            2.25
+          ],
+          "b18": {
+            "along": [
+              "O1",
+              "X1"
+            ],
+            "t": 8
+          },
+          "t12": {
+            "along": [
+              "P1",
+              "V1"
+            ],
+            "t": 2
+          },
+          "t13": {
+            "along": [
+              "P1",
+              "V1"
+            ],
+            "t": 3
+          },
+          "t14": {
+            "along": [
+              "P1",
+              "V1"
+            ],
+            "t": 4
+          },
+          "t15": {
+            "along": [
+              "P1",
+              "V1"
+            ],
+            "t": 5
+          },
+          "t16": {
+            "along": [
+              "P1",
+              "V1"
+            ],
+            "t": 6
+          },
+          "t17": {
+            "along": [
+              "P1",
+              "V1"
+            ],
+            "t": 7
+          },
+          "t18": {
+            "along": [
+              "P1",
+              "XT1"
+            ],
+            "t": 8
+          },
+          "b22": {
+            "along": [
+              "O2",
+              "U2"
+            ],
+            "t": 2
+          },
+          "b23": {
+            "along": [
+              "O2",
+              "U2"
+            ],
+            "t": 3
+          },
+          "b24": {
+            "along": [
+              "O2",
+              "U2"
+            ],
+            "t": 4
+          },
+          "b25": {
+            "along": [
+              "O2",
+              "U2"
+            ],
+            "t": 5
+          },
+          "b26": {
+            "along": [
+              "O2",
+              "U2"
+            ],
+            "t": 6
+          },
+          "b27": {
+            "along": [
+              "O2",
+              "U2"
+            ],
+            "t": 7
+          },
+          "t22": {
+            "along": [
+              "P2",
+              "V2"
+            ],
+            "t": 2
+          },
+          "t23": {
+            "along": [
+              "P2",
+              "V2"
+            ],
+            "t": 3
+          },
+          "t24": {
+            "along": [
+              "P2",
+              "V2"
+            ],
+            "t": 4
+          },
+          "t25": {
+            "along": [
+              "P2",
+              "V2"
+            ],
+            "t": 5
+          },
+          "t26": {
+            "along": [
+              "P2",
+              "V2"
+            ],
+            "t": 6
+          },
+          "t27": {
+            "along": [
+              "P2",
+              "V2"
+            ],
+            "t": 7
+          },
+          "b32": {
+            "along": [
+              "O3",
+              "U3"
+            ],
+            "t": 2
+          },
+          "b33": {
+            "along": [
+              "O3",
+              "U3"
+            ],
+            "t": 3
+          },
+          "b34": {
+            "along": [
+              "O3",
+              "U3"
+            ],
+            "t": 4
+          },
+          "b35": {
+            "along": [
+              "O3",
+              "U3"
+            ],
+            "t": 5
+          },
+          "b36": {
+            "along": [
+              "O3",
+              "U3"
+            ],
+            "t": 6
+          },
+          "b37": {
+            "along": [
+              "O3",
+              "U3"
+            ],
+            "t": 7
+          },
+          "b38": {
+            "along": [
+              "O3",
+              "X3"
+            ],
+            "t": 8
+          },
+          "t32": {
+            "along": [
+              "P3",
+              "V3"
+            ],
+            "t": 2
+          },
+          "t33": {
+            "along": [
+              "P3",
+              "V3"
+            ],
+            "t": 3
+          },
+          "t34": {
+            "along": [
+              "P3",
+              "V3"
+            ],
+            "t": 4
+          },
+          "t35": {
+            "along": [
+              "P3",
+              "V3"
+            ],
+            "t": 5
+          },
+          "t36": {
+            "along": [
+              "P3",
+              "V3"
+            ],
+            "t": 6
+          },
+          "t37": {
+            "along": [
+              "P3",
+              "V3"
+            ],
+            "t": 7
+          },
+          "t38": {
+            "along": [
+              "P3",
+              "XT3"
+            ],
+            "t": 8
+          },
+          "m11": {
+            "along": [
+              "S1",
+              "W1"
+            ],
+            "t": 0.5
+          },
+          "m12": {
+            "along": [
+              "S1",
+              "W1"
+            ],
+            "t": 1.5
+          },
+          "m13": {
+            "along": [
+              "S1",
+              "W1"
+            ],
+            "t": 2.5
+          },
+          "m14": {
+            "along": [
+              "S1",
+              "W1"
+            ],
+            "t": 3.5
+          },
+          "m15": {
+            "along": [
+              "S1",
+              "W1"
+            ],
+            "t": 4.5
+          },
+          "m16": {
+            "along": [
+              "S1",
+              "W1"
+            ],
+            "t": 5.5
+          },
+          "m17": {
+            "along": [
+              "S1",
+              "W1"
+            ],
+            "t": 6.5
+          },
+          "m18": {
+            "along": [
+              "S1",
+              "XS1"
+            ],
+            "t": 7.5
+          },
+          "m21": {
+            "along": [
+              "S2",
+              "W2"
+            ],
+            "t": 0.5
+          },
+          "m22": {
+            "along": [
+              "S2",
+              "W2"
+            ],
+            "t": 1.5
+          },
+          "m23": {
+            "along": [
+              "S2",
+              "W2"
+            ],
+            "t": 2.5
+          },
+          "m24": {
+            "along": [
+              "S2",
+              "W2"
+            ],
+            "t": 3.5
+          },
+          "m25": {
+            "along": [
+              "S2",
+              "W2"
+            ],
+            "t": 4.5
+          },
+          "m26": {
+            "along": [
+              "S2",
+              "W2"
+            ],
+            "t": 5.5
+          },
+          "m27": {
+            "along": [
+              "S2",
+              "W2"
+            ],
+            "t": 6.5
+          },
+          "m31": {
+            "along": [
+              "S3",
+              "W3"
+            ],
+            "t": 0.5
+          },
+          "m32": {
+            "along": [
+              "S3",
+              "W3"
+            ],
+            "t": 1.5
+          },
+          "m33": {
+            "along": [
+              "S3",
+              "W3"
+            ],
+            "t": 2.5
+          },
+          "m34": {
+            "along": [
+              "S3",
+              "W3"
+            ],
+            "t": 3.5
+          },
+          "m35": {
+            "along": [
+              "S3",
+              "W3"
+            ],
+            "t": 4.5
+          },
+          "m36": {
+            "along": [
+              "S3",
+              "W3"
+            ],
+            "t": 5.5
+          },
+          "m37": {
+            "along": [
+              "S3",
+              "W3"
+            ],
+            "t": 6.5
+          },
+          "m38": {
+            "along": [
+              "S3",
+              "XS3"
+            ],
+            "t": 7.5
+          },
+          "L1": [
+            0,
+            6.7
+          ],
+          "L2": [
+            0,
+            4.0
+          ],
+          "L3": [
+            0,
+            1.3
+          ],
+          "R1": [
+            10.0,
+            6.7
+          ],
+          "R2": [
+            10.0,
+            4.0
+          ],
+          "R3": [
+            10.0,
+            1.3
+          ],
+          "LH": [
+            -1.0,
+            8.6
+          ],
+          "RH": [
+            10.0,
+            8.6
+          ],
+          "G": [
+            4.3,
+            9.6
+          ],
+          "C1": [
+            0.525,
+            6.7
+          ],
+          "F1": [
+            8.25,
+            7.65
+          ],
+          "F2": [
+            8.25,
+            2.25
+          ],
+          "F3": [
+            7.8,
+            4.95
+          ],
+          "F4": [
+            8.125,
+            7.65
+          ],
+          "F5": [
+            8.125,
+            2.25
+          ],
+          "fl0": [
+            4.9,
+            -0.6
+          ],
+          "fl1": [
+            9.4,
+            -0.6
+          ],
+          "FL": [
+            4.7,
+            -0.25
+          ]
+        },
+        "parts": [
+          {
+            "id": "bar1",
+            "poly": [
+              "p1a",
+              "p1b",
+              "p1c",
+              "p1d"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 2
+          },
+          {
+            "id": "bar2",
+            "poly": [
+              "p2a",
+              "p2b",
+              "p2c",
+              "p2d"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 2
+          },
+          {
+            "id": "bar3",
+            "poly": [
+              "p3a",
+              "p3b",
+              "p3c",
+              "p3d"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 2
+          },
+          {
+            "id": "pop1",
+            "label": "168",
+            "at": "L1",
+            "dir": "w",
+            "size": "l"
+          },
+          {
+            "id": "pop2",
+            "label": "162",
+            "at": "L2",
+            "dir": "w",
+            "size": "l"
+          },
+          {
+            "id": "pop3",
+            "label": "171",
+            "at": "L3",
+            "dir": "w",
+            "size": "l"
+          },
+          {
+            "id": "hpeople",
+            "label": "\\text{people}",
+            "at": "LH",
+            "dir": "c",
+            "ink": "muted"
+          },
+          {
+            "id": "blk11",
+            "poly": [
+              "O1",
+              "U1",
+              "V1",
+              "P1"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 2,
+            "group": "bk1"
+          },
+          {
+            "id": "blk12",
+            "poly": [
+              "U1",
+              "b12",
+              "t12",
+              "V1"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 2,
+            "group": "bk1"
+          },
+          {
+            "id": "blk13",
+            "poly": [
+              "b12",
+              "b13",
+              "t13",
+              "t12"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 2,
+            "group": "bk1"
+          },
+          {
+            "id": "blk14",
+            "poly": [
+              "b13",
+              "b14",
+              "t14",
+              "t13"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 2,
+            "group": "bk1"
+          },
+          {
+            "id": "blk15",
+            "poly": [
+              "b14",
+              "b15",
+              "t15",
+              "t14"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 2,
+            "group": "bk1"
+          },
+          {
+            "id": "blk16",
+            "poly": [
+              "b15",
+              "b16",
+              "t16",
+              "t15"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 2,
+            "group": "bk1"
+          },
+          {
+            "id": "blk17",
+            "poly": [
+              "b16",
+              "b17",
+              "t17",
+              "t16"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 2,
+            "group": "bk1"
+          },
+          {
+            "id": "blk18",
+            "poly": [
+              "b17",
+              "b18",
+              "t18",
+              "t17"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 2,
+            "group": "bk1"
+          },
+          {
+            "id": "blk21",
+            "poly": [
+              "O2",
+              "U2",
+              "V2",
+              "P2"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 2,
+            "group": "bk2"
+          },
+          {
+            "id": "blk22",
+            "poly": [
+              "U2",
+              "b22",
+              "t22",
+              "V2"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 2,
+            "group": "bk2"
+          },
+          {
+            "id": "blk23",
+            "poly": [
+              "b22",
+              "b23",
+              "t23",
+              "t22"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 2,
+            "group": "bk2"
+          },
+          {
+            "id": "blk24",
+            "poly": [
+              "b23",
+              "b24",
+              "t24",
+              "t23"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 2,
+            "group": "bk2"
+          },
+          {
+            "id": "blk25",
+            "poly": [
+              "b24",
+              "b25",
+              "t25",
+              "t24"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 2,
+            "group": "bk2"
+          },
+          {
+            "id": "blk26",
+            "poly": [
+              "b25",
+              "b26",
+              "t26",
+              "t25"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 2,
+            "group": "bk2"
+          },
+          {
+            "id": "blk27",
+            "poly": [
+              "b26",
+              "b27",
+              "t27",
+              "t26"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 2,
+            "group": "bk2"
+          },
+          {
+            "id": "blk31",
+            "poly": [
+              "O3",
+              "U3",
+              "V3",
+              "P3"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 2,
+            "group": "bk3"
+          },
+          {
+            "id": "blk32",
+            "poly": [
+              "U3",
+              "b32",
+              "t32",
+              "V3"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 2,
+            "group": "bk3"
+          },
+          {
+            "id": "blk33",
+            "poly": [
+              "b32",
+              "b33",
+              "t33",
+              "t32"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 2,
+            "group": "bk3"
+          },
+          {
+            "id": "blk34",
+            "poly": [
+              "b33",
+              "b34",
+              "t34",
+              "t33"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 2,
+            "group": "bk3"
+          },
+          {
+            "id": "blk35",
+            "poly": [
+              "b34",
+              "b35",
+              "t35",
+              "t34"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 2,
+            "group": "bk3"
+          },
+          {
+            "id": "blk36",
+            "poly": [
+              "b35",
+              "b36",
+              "t36",
+              "t35"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 2,
+            "group": "bk3"
+          },
+          {
+            "id": "blk37",
+            "poly": [
+              "b36",
+              "b37",
+              "t37",
+              "t36"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 2,
+            "group": "bk3"
+          },
+          {
+            "id": "blk38",
+            "poly": [
+              "b37",
+              "b38",
+              "t38",
+              "t37"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 2,
+            "group": "bk3"
+          },
+          {
+            "id": "brk",
+            "label": "21",
+            "at": "C1",
+            "dir": "c",
+            "ink": "accent"
+          },
+          {
+            "id": "st11",
+            "dot": "m11",
+            "ink": "accent",
+            "r": 10,
+            "group": "sk1"
+          },
+          {
+            "id": "st12",
+            "dot": "m12",
+            "ink": "accent",
+            "r": 10,
+            "group": "sk1"
+          },
+          {
+            "id": "st13",
+            "dot": "m13",
+            "ink": "accent",
+            "r": 10,
+            "group": "sk1"
+          },
+          {
+            "id": "st14",
+            "dot": "m14",
+            "ink": "accent",
+            "r": 10,
+            "group": "sk1"
+          },
+          {
+            "id": "st15",
+            "dot": "m15",
+            "ink": "accent",
+            "r": 10,
+            "group": "sk1"
+          },
+          {
+            "id": "st16",
+            "dot": "m16",
+            "ink": "accent",
+            "r": 10,
+            "group": "sk1"
+          },
+          {
+            "id": "st17",
+            "dot": "m17",
+            "ink": "accent",
+            "r": 10,
+            "group": "sk1"
+          },
+          {
+            "id": "st18",
+            "dot": "m18",
+            "ink": "accent",
+            "r": 10,
+            "group": "sk1"
+          },
+          {
+            "id": "st21",
+            "dot": "m21",
+            "ink": "accent",
+            "r": 10,
+            "group": "sk2"
+          },
+          {
+            "id": "st22",
+            "dot": "m22",
+            "ink": "accent",
+            "r": 10,
+            "group": "sk2"
+          },
+          {
+            "id": "st23",
+            "dot": "m23",
+            "ink": "accent",
+            "r": 10,
+            "group": "sk2"
+          },
+          {
+            "id": "st24",
+            "dot": "m24",
+            "ink": "accent",
+            "r": 10,
+            "group": "sk2"
+          },
+          {
+            "id": "st25",
+            "dot": "m25",
+            "ink": "accent",
+            "r": 10,
+            "group": "sk2"
+          },
+          {
+            "id": "st26",
+            "dot": "m26",
+            "ink": "accent",
+            "r": 10,
+            "group": "sk2"
+          },
+          {
+            "id": "st27",
+            "dot": "m27",
+            "ink": "accent",
+            "r": 10,
+            "group": "sk2"
+          },
+          {
+            "id": "st31",
+            "dot": "m31",
+            "ink": "accent",
+            "r": 10,
+            "group": "sk3"
+          },
+          {
+            "id": "st32",
+            "dot": "m32",
+            "ink": "accent",
+            "r": 10,
+            "group": "sk3"
+          },
+          {
+            "id": "st33",
+            "dot": "m33",
+            "ink": "accent",
+            "r": 10,
+            "group": "sk3"
+          },
+          {
+            "id": "st34",
+            "dot": "m34",
+            "ink": "accent",
+            "r": 10,
+            "group": "sk3"
+          },
+          {
+            "id": "st35",
+            "dot": "m35",
+            "ink": "accent",
+            "r": 10,
+            "group": "sk3"
+          },
+          {
+            "id": "st36",
+            "dot": "m36",
+            "ink": "accent",
+            "r": 10,
+            "group": "sk3"
+          },
+          {
+            "id": "st37",
+            "dot": "m37",
+            "ink": "accent",
+            "r": 10,
+            "group": "sk3"
+          },
+          {
+            "id": "st38",
+            "dot": "m38",
+            "ink": "accent",
+            "r": 10,
+            "group": "sk3"
+          },
+          {
+            "id": "hseats",
+            "label": "\\text{seats}",
+            "at": "RH",
+            "dir": "c",
+            "ink": "muted"
+          },
+          {
+            "id": "n1a",
+            "label": "8",
+            "at": "R1",
+            "dir": "c",
+            "size": "xl",
+            "ink": "accent"
+          },
+          {
+            "id": "n1b",
+            "label": "7",
+            "at": "R1",
+            "dir": "c",
+            "size": "xl",
+            "ink": "accent"
+          },
+          {
+            "id": "n1c",
+            "label": "6",
+            "at": "R1",
+            "dir": "c",
+            "size": "xl",
+            "ink": "accent"
+          },
+          {
+            "id": "n2a",
+            "label": "7",
+            "at": "R2",
+            "dir": "c",
+            "size": "xl",
+            "ink": "accent"
+          },
+          {
+            "id": "n2b",
+            "label": "6",
+            "at": "R2",
+            "dir": "c",
+            "size": "xl",
+            "ink": "accent"
+          },
+          {
+            "id": "n3a",
+            "label": "8",
+            "at": "R3",
+            "dir": "c",
+            "size": "xl",
+            "ink": "accent"
+          },
+          {
+            "id": "n3b",
+            "label": "7",
+            "at": "R3",
+            "dir": "c",
+            "size": "xl",
+            "ink": "accent"
+          },
+          {
+            "id": "n3c",
+            "label": "6",
+            "at": "R3",
+            "dir": "c",
+            "size": "xl",
+            "ink": "accent"
+          },
+          {
+            "id": "g21",
+            "label": "21\\text{ people per seat}",
+            "at": "G",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "g22",
+            "label": "22\\text{ people per seat}",
+            "at": "G",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "g23",
+            "label": "23\\text{ people per seat}",
+            "at": "G",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "g24",
+            "label": "24\\text{ people per seat}",
+            "at": "G",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "g25",
+            "label": "25\\text{ people per seat}",
+            "at": "G",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "g26",
+            "label": "26\\text{ people per seat}",
+            "at": "G",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "g27",
+            "label": "27\\text{ people per seat}",
+            "at": "G",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "floor",
+            "seg": [
+              "fl0",
+              "fl1"
+            ],
+            "ink": "muted",
+            "w": 2
+          },
+          {
+            "id": "lost",
+            "label": "\\text{lost}",
+            "at": "FL",
+            "dir": "w",
+            "ink": "muted"
+          },
+          {
+            "id": "f1",
+            "dot": "F1",
+            "ink": "accent",
+            "r": 10
+          },
+          {
+            "id": "f2",
+            "dot": "F2",
+            "ink": "accent",
+            "r": 10
+          },
+          {
+            "id": "f3",
+            "dot": "F3",
+            "ink": "accent",
+            "r": 10
+          },
+          {
+            "id": "f4",
+            "dot": "F4",
+            "ink": "accent",
+            "r": 10
+          },
+          {
+            "id": "f5",
+            "dot": "F5",
+            "ink": "accent",
+            "r": 10
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Seats are shared out by population: one seat for every full group of people. Three districts have one hundred sixty-eight, one hundred sixty-two, and one hundred seventy-one people. If a seat takes twenty-seven people instead of twenty-one, how many fewer seats?",
+          "do": [
+            {
+              "do": "header",
+              "label": "The question",
+              "text": "168, 162, 171 people. How many fewer seats at 27 people per seat than at 21?"
+            },
+            {
+              "do": "text",
+              "text": "One seat for each full group of people.",
+              "at": "full"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "bar1",
+                "bar2",
+                "bar3"
+              ],
+              "at": "population"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "bar1",
+                "bar2",
+                "bar3"
+              ],
+              "ink": "own",
+              "at": "group",
+              "until": "Three"
+            },
+            {
+              "do": "show",
+              "target": "hpeople",
+              "at": "districts"
+            },
+            {
+              "do": "show",
+              "target": "pop1",
+              "at": "hundred",
+              "nth": 1
+            },
+            {
+              "do": "show",
+              "target": "pop2",
+              "at": "hundred",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "pop3",
+              "at": "hundred",
+              "nth": 3
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "pop1",
+                "pop2",
+                "pop3"
+              ],
+              "at": "twenty-seven",
+              "until": "fewer"
+            }
+          ],
+          "pause": 1.0
+        },
+        {
+          "speaker": "teacher",
+          "say": "The divisor, twenty-one, is how many people it takes to earn one seat. Here is one group of twenty-one, and its seat.",
+          "do": [
+            {
+              "do": "text",
+              "text": "Divisor: the number of people one seat takes.",
+              "at": "divisor"
+            },
+            {
+              "do": "show",
+              "target": "g21",
+              "at": "twenty-one"
+            },
+            {
+              "do": "show",
+              "target": [
+                "blk11",
+                "brk"
+              ],
+              "at": "group"
+            },
+            {
+              "do": "show",
+              "target": "st11",
+              "at": "seat",
+              "nth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "st11",
+              "at": "seat",
+              "nth": 2
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "Rounding down: a group that is not full earns nothing. Lay the block along each district, again and again; each full block earns a seat.",
+          "do": [
+            {
+              "do": "text",
+              "text": "Round down: a group that is not full earns no seat.",
+              "at": "Rounding"
+            },
+            {
+              "do": "hide",
+              "target": "brk",
+              "at": "Lay"
+            },
+            {
+              "do": "show",
+              "target": "bk1",
+              "at": "Lay"
+            },
+            {
+              "do": "show",
+              "target": "bk2",
+              "at": "again"
+            },
+            {
+              "do": "show",
+              "target": "bk3",
+              "at": "again",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": [
+                "sk1",
+                "sk2",
+                "sk3",
+                "hseats"
+              ],
+              "at": "seat"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "The first district holds exactly eight blocks. The second holds seven, with people left over. The third, eight and a few over. Twenty-three seats.",
+          "do": [
+            {
+              "do": "show",
+              "target": "n1a",
+              "at": "eight"
+            },
+            {
+              "do": "show",
+              "target": "n2a",
+              "at": "seven"
+            },
+            {
+              "do": "highlight",
+              "target": "bar2",
+              "ink": "own",
+              "at": "left",
+              "until": "third"
+            },
+            {
+              "do": "show",
+              "target": "n3a",
+              "at": "eight",
+              "nth": 2
+            },
+            {
+              "do": "clear",
+              "at": "Twenty-three"
+            },
+            {
+              "do": "write",
+              "tex": "8 + 7 + 8 = 23",
+              "at": "Twenty-three"
+            }
+          ],
+          "pause": 1.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now let a seat take more people. Watch every block widen at once: twenty-two.",
+          "do": [
+            {
+              "do": "hide",
+              "target": "g21",
+              "at": "twenty-two"
+            },
+            {
+              "do": "show",
+              "target": "g22",
+              "at": "twenty-two"
+            },
+            {
+              "do": "move",
+              "points": {
+                "U1": [
+                  1.1,
+                  6.28
+                ],
+                "V1": [
+                  1.1,
+                  7.12
+                ],
+                "W1": [
+                  1.1,
+                  7.65
+                ],
+                "U2": [
+                  1.1,
+                  3.58
+                ],
+                "V2": [
+                  1.1,
+                  4.42
+                ],
+                "W2": [
+                  1.1,
+                  4.95
+                ],
+                "U3": [
+                  1.1,
+                  0.88
+                ],
+                "V3": [
+                  1.1,
+                  1.72
+                ],
+                "W3": [
+                  1.1,
+                  2.25
+                ],
+                "X1": [
+                  1.1,
+                  6.28
+                ],
+                "XT1": [
+                  1.1,
+                  7.12
+                ],
+                "XS1": [
+                  1.1,
+                  7.65
+                ],
+                "X3": [
+                  1.1,
+                  0.88
+                ],
+                "XT3": [
+                  1.1,
+                  1.72
+                ],
+                "XS3": [
+                  1.1,
+                  2.25
+                ]
+              },
+              "at": "widen",
+              "dur": 2.4
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "The first and third were only just full. Their last block now pokes past the end, so its seat falls. Twenty-one seats.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "blk18",
+                "blk38"
+              ],
+              "ink": "warm",
+              "at": "pokes",
+              "until": "falls"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "blk18",
+                "blk38",
+                "st18",
+                "st38",
+                "n1a",
+                "n3a"
+              ],
+              "at": "falls"
+            },
+            {
+              "do": "show",
+              "target": [
+                "f1",
+                "f2",
+                "n1b",
+                "n3b",
+                "floor",
+                "lost"
+              ],
+              "at": "falls"
+            },
+            {
+              "do": "slide",
+              "target": "f1",
+              "by": [
+                -0.25,
+                -7.9
+              ],
+              "at": "falls",
+              "dur": 1.1
+            },
+            {
+              "do": "slide",
+              "target": "f2",
+              "by": [
+                -1.05,
+                -2.5
+              ],
+              "at": "falls",
+              "dur": 1.1
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Twenty-three: everything still fits. Twenty-four: the second district's last block pokes out, and another seat falls. Twenty seats.",
+          "do": [
+            {
+              "do": "hide",
+              "target": "g22",
+              "at": "Twenty-three"
+            },
+            {
+              "do": "show",
+              "target": "g23",
+              "at": "Twenty-three"
+            },
+            {
+              "do": "move",
+              "points": {
+                "U1": [
+                  1.15,
+                  6.28
+                ],
+                "V1": [
+                  1.15,
+                  7.12
+                ],
+                "W1": [
+                  1.15,
+                  7.65
+                ],
+                "U2": [
+                  1.15,
+                  3.58
+                ],
+                "V2": [
+                  1.15,
+                  4.42
+                ],
+                "W2": [
+                  1.15,
+                  4.95
+                ],
+                "U3": [
+                  1.15,
+                  0.88
+                ],
+                "V3": [
+                  1.15,
+                  1.72
+                ],
+                "W3": [
+                  1.15,
+                  2.25
+                ]
+              },
+              "at": "Twenty-three",
+              "dur": 1.4
+            },
+            {
+              "do": "hide",
+              "target": "g23",
+              "at": "Twenty-four"
+            },
+            {
+              "do": "show",
+              "target": "g24",
+              "at": "Twenty-four"
+            },
+            {
+              "do": "move",
+              "points": {
+                "U1": [
+                  1.2,
+                  6.28
+                ],
+                "V1": [
+                  1.2,
+                  7.12
+                ],
+                "W1": [
+                  1.2,
+                  7.65
+                ],
+                "U2": [
+                  1.2,
+                  3.58
+                ],
+                "V2": [
+                  1.2,
+                  4.42
+                ],
+                "W2": [
+                  1.2,
+                  4.95
+                ],
+                "U3": [
+                  1.2,
+                  0.88
+                ],
+                "V3": [
+                  1.2,
+                  1.72
+                ],
+                "W3": [
+                  1.2,
+                  2.25
+                ]
+              },
+              "at": "Twenty-four",
+              "dur": 1.4
+            },
+            {
+              "do": "highlight",
+              "target": "blk27",
+              "ink": "warm",
+              "at": "pokes",
+              "until": "falls"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "blk27",
+                "st27",
+                "n2a"
+              ],
+              "at": "falls"
+            },
+            {
+              "do": "show",
+              "target": [
+                "f3",
+                "n2b"
+              ],
+              "at": "falls"
+            },
+            {
+              "do": "slide",
+              "target": "f3",
+              "by": [
+                -1.4,
+                -5.2
+              ],
+              "at": "falls",
+              "dur": 1.1
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Twenty-five: the first and third each lose one more block, and one more seat. Eighteen seats.",
+          "do": [
+            {
+              "do": "hide",
+              "target": "g24",
+              "at": "Twenty-five"
+            },
+            {
+              "do": "show",
+              "target": "g25",
+              "at": "Twenty-five"
+            },
+            {
+              "do": "move",
+              "points": {
+                "U1": [
+                  1.25,
+                  6.28
+                ],
+                "V1": [
+                  1.25,
+                  7.12
+                ],
+                "W1": [
+                  1.25,
+                  7.65
+                ],
+                "U2": [
+                  1.25,
+                  3.58
+                ],
+                "V2": [
+                  1.25,
+                  4.42
+                ],
+                "W2": [
+                  1.25,
+                  4.95
+                ],
+                "U3": [
+                  1.25,
+                  0.88
+                ],
+                "V3": [
+                  1.25,
+                  1.72
+                ],
+                "W3": [
+                  1.25,
+                  2.25
+                ]
+              },
+              "at": "Twenty-five",
+              "dur": 1.4
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "blk17",
+                "blk37"
+              ],
+              "ink": "warm",
+              "at": "block",
+              "until": "seat"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "blk17",
+                "blk37",
+                "st17",
+                "st37",
+                "n1b",
+                "n3b"
+              ],
+              "at": "seat"
+            },
+            {
+              "do": "show",
+              "target": [
+                "f4",
+                "f5",
+                "n1c",
+                "n3c"
+              ],
+              "at": "seat"
+            },
+            {
+              "do": "slide",
+              "target": "f4",
+              "by": [
+                0.675,
+                -7.9
+              ],
+              "at": "seat",
+              "dur": 1.1
+            },
+            {
+              "do": "slide",
+              "target": "f5",
+              "by": [
+                -2.525,
+                -2.5
+              ],
+              "at": "seat",
+              "dur": 1.1
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Twenty-six. Twenty-seven. Every district still holds six blocks. Nothing more falls.",
+          "do": [
+            {
+              "do": "hide",
+              "target": "g25",
+              "at": "Twenty-six"
+            },
+            {
+              "do": "show",
+              "target": "g26",
+              "at": "Twenty-six"
+            },
+            {
+              "do": "move",
+              "points": {
+                "U1": [
+                  1.3,
+                  6.28
+                ],
+                "V1": [
+                  1.3,
+                  7.12
+                ],
+                "W1": [
+                  1.3,
+                  7.65
+                ],
+                "U2": [
+                  1.3,
+                  3.58
+                ],
+                "V2": [
+                  1.3,
+                  4.42
+                ],
+                "W2": [
+                  1.3,
+                  4.95
+                ],
+                "U3": [
+                  1.3,
+                  0.88
+                ],
+                "V3": [
+                  1.3,
+                  1.72
+                ],
+                "W3": [
+                  1.3,
+                  2.25
+                ]
+              },
+              "at": "Twenty-six",
+              "dur": 1.2
+            },
+            {
+              "do": "hide",
+              "target": "g26",
+              "at": "Twenty-seven"
+            },
+            {
+              "do": "show",
+              "target": "g27",
+              "at": "Twenty-seven"
+            },
+            {
+              "do": "move",
+              "points": {
+                "U1": [
+                  1.35,
+                  6.28
+                ],
+                "V1": [
+                  1.35,
+                  7.12
+                ],
+                "W1": [
+                  1.35,
+                  7.65
+                ],
+                "U2": [
+                  1.35,
+                  3.58
+                ],
+                "V2": [
+                  1.35,
+                  4.42
+                ],
+                "W2": [
+                  1.35,
+                  4.95
+                ],
+                "U3": [
+                  1.35,
+                  0.88
+                ],
+                "V3": [
+                  1.35,
+                  1.72
+                ],
+                "W3": [
+                  1.35,
+                  2.25
+                ]
+              },
+              "at": "Twenty-seven",
+              "dur": 1.2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "n1c",
+                "n2b",
+                "n3c"
+              ],
+              "at": "six"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "The quick way gives the same count: divide each population by twenty-seven and drop the decimal. Six, six and six make eighteen.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "divide"
+            },
+            {
+              "do": "write",
+              "tex": "168 \\div 27 \\approx 6.2 \\to 6",
+              "at": "divide"
+            },
+            {
+              "do": "write",
+              "tex": "162 \\div 27 = 6",
+              "fresh": true,
+              "at": "population"
+            },
+            {
+              "do": "write",
+              "tex": "171 \\div 27 \\approx 6.3 \\to 6",
+              "fresh": true,
+              "at": "twenty-seven"
+            },
+            {
+              "do": "write",
+              "tex": "6 + 6 + 6 = 18",
+              "fresh": true,
+              "at": "eighteen"
+            }
+          ],
+          "pause": 2.21
+        },
+        {
+          "speaker": "teacher",
+          "say": "Twenty-three minus eighteen: five fewer seats.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "8 + 7 + 8 = 23",
+              "at": "Twenty-three"
+            },
+            {
+              "do": "write",
+              "tex": "6 + 6 + 6 = 18",
+              "fresh": true,
+              "at": "eighteen"
+            },
+            {
+              "do": "answer",
+              "tex": "23 - 18 = 5",
+              "at": "five"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "f1",
+                "f2",
+                "f3",
+                "f4",
+                "f5",
+                "lost"
+              ],
+              "ink": "warm",
+              "at": "five"
+            }
+          ],
+          "pause": 1.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Each seat fell when its block stopped fitting: two at twenty-two, one at twenty-four, two at twenty-five.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "f1",
+                "f2"
+              ],
+              "ink": "warm",
+              "at": "two",
+              "until": "one"
+            },
+            {
+              "do": "highlight",
+              "target": "f3",
+              "ink": "warm",
+              "at": "one",
+              "until": "twenty-five"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "f4",
+                "f5"
+              ],
+              "ink": "warm",
+              "at": "two",
+              "nth": 2
+            }
+          ],
+          "pause": 1.2
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -2.2,
+          -2.9,
+          13.8,
+          9.0
+        ],
+        "points": {
+          "a1": [
+            0,
+            6.2
+          ],
+          "a2": [
+            10,
+            6.2
+          ],
+          "a3": [
+            10,
+            7.2
+          ],
+          "a4": [
+            0,
+            7.2
+          ],
+          "c1": [
+            0,
+            3.5
+          ],
+          "c2": [
+            4.65,
+            3.5
+          ],
+          "c3": [
+            4.65,
+            4.5
+          ],
+          "c4": [
+            0,
+            4.5
+          ],
+          "e1": [
+            0,
+            0.8
+          ],
+          "e2": [
+            5.25,
+            0.8
+          ],
+          "e3": [
+            5.25,
+            1.8
+          ],
+          "e4": [
+            0,
+            1.8
+          ],
+          "OA": [
+            0,
+            6.28
+          ],
+          "UA": [
+            0.85,
+            6.28
+          ],
+          "PA": [
+            0,
+            7.12
+          ],
+          "VA": [
+            0.85,
+            7.12
+          ],
+          "OB": [
+            0,
+            3.58
+          ],
+          "UB": [
+            0.85,
+            3.58
+          ],
+          "PB": [
+            0,
+            4.42
+          ],
+          "VB": [
+            0.85,
+            4.42
+          ],
+          "OC": [
+            0,
+            0.88
+          ],
+          "UC": [
+            0.85,
+            0.88
+          ],
+          "PC": [
+            0,
+            1.72
+          ],
+          "VC": [
+            0.85,
+            1.72
+          ],
+          "xA2": {
+            "along": [
+              "OA",
+              "UA"
+            ],
+            "t": 2
+          },
+          "xA3": {
+            "along": [
+              "OA",
+              "UA"
+            ],
+            "t": 3
+          },
+          "xA4": {
+            "along": [
+              "OA",
+              "UA"
+            ],
+            "t": 4
+          },
+          "xA5": {
+            "along": [
+              "OA",
+              "UA"
+            ],
+            "t": 5
+          },
+          "xA6": {
+            "along": [
+              "OA",
+              "UA"
+            ],
+            "t": 6
+          },
+          "xA7": {
+            "along": [
+              "OA",
+              "UA"
+            ],
+            "t": 7
+          },
+          "xA8": {
+            "along": [
+              "OA",
+              "UA"
+            ],
+            "t": 8
+          },
+          "xA9": {
+            "along": [
+              "OA",
+              "UA"
+            ],
+            "t": 9
+          },
+          "xA10": {
+            "along": [
+              "OA",
+              "UA"
+            ],
+            "t": 10
+          },
+          "xA11": {
+            "along": [
+              "OA",
+              "UA"
+            ],
+            "t": 11
+          },
+          "yA2": {
+            "along": [
+              "PA",
+              "VA"
+            ],
+            "t": 2
+          },
+          "yA3": {
+            "along": [
+              "PA",
+              "VA"
+            ],
+            "t": 3
+          },
+          "yA4": {
+            "along": [
+              "PA",
+              "VA"
+            ],
+            "t": 4
+          },
+          "yA5": {
+            "along": [
+              "PA",
+              "VA"
+            ],
+            "t": 5
+          },
+          "yA6": {
+            "along": [
+              "PA",
+              "VA"
+            ],
+            "t": 6
+          },
+          "yA7": {
+            "along": [
+              "PA",
+              "VA"
+            ],
+            "t": 7
+          },
+          "yA8": {
+            "along": [
+              "PA",
+              "VA"
+            ],
+            "t": 8
+          },
+          "yA9": {
+            "along": [
+              "PA",
+              "VA"
+            ],
+            "t": 9
+          },
+          "yA10": {
+            "along": [
+              "PA",
+              "VA"
+            ],
+            "t": 10
+          },
+          "yA11": {
+            "along": [
+              "PA",
+              "VA"
+            ],
+            "t": 11
+          },
+          "xB2": {
+            "along": [
+              "OB",
+              "UB"
+            ],
+            "t": 2
+          },
+          "xB3": {
+            "along": [
+              "OB",
+              "UB"
+            ],
+            "t": 3
+          },
+          "xB4": {
+            "along": [
+              "OB",
+              "UB"
+            ],
+            "t": 4
+          },
+          "xB5": {
+            "along": [
+              "OB",
+              "UB"
+            ],
+            "t": 5
+          },
+          "yB2": {
+            "along": [
+              "PB",
+              "VB"
+            ],
+            "t": 2
+          },
+          "yB3": {
+            "along": [
+              "PB",
+              "VB"
+            ],
+            "t": 3
+          },
+          "yB4": {
+            "along": [
+              "PB",
+              "VB"
+            ],
+            "t": 4
+          },
+          "yB5": {
+            "along": [
+              "PB",
+              "VB"
+            ],
+            "t": 5
+          },
+          "xC2": {
+            "along": [
+              "OC",
+              "UC"
+            ],
+            "t": 2
+          },
+          "xC3": {
+            "along": [
+              "OC",
+              "UC"
+            ],
+            "t": 3
+          },
+          "xC4": {
+            "along": [
+              "OC",
+              "UC"
+            ],
+            "t": 4
+          },
+          "xC5": {
+            "along": [
+              "OC",
+              "UC"
+            ],
+            "t": 5
+          },
+          "xC6": {
+            "along": [
+              "OC",
+              "UC"
+            ],
+            "t": 6
+          },
+          "yC2": {
+            "along": [
+              "PC",
+              "VC"
+            ],
+            "t": 2
+          },
+          "yC3": {
+            "along": [
+              "PC",
+              "VC"
+            ],
+            "t": 3
+          },
+          "yC4": {
+            "along": [
+              "PC",
+              "VC"
+            ],
+            "t": 4
+          },
+          "yC5": {
+            "along": [
+              "PC",
+              "VC"
+            ],
+            "t": 5
+          },
+          "yC6": {
+            "along": [
+              "PC",
+              "VC"
+            ],
+            "t": 6
+          },
+          "ra1": [
+            9.35,
+            6.28
+          ],
+          "ra2": [
+            10,
+            6.28
+          ],
+          "ra3": [
+            10,
+            7.12
+          ],
+          "ra4": [
+            9.35,
+            7.12
+          ],
+          "rb1": [
+            4.25,
+            3.58
+          ],
+          "rb2": [
+            4.65,
+            3.58
+          ],
+          "rb3": [
+            4.65,
+            4.42
+          ],
+          "rb4": [
+            4.25,
+            4.42
+          ],
+          "rc1": [
+            5.1,
+            0.88
+          ],
+          "rc2": [
+            5.25,
+            0.88
+          ],
+          "rc3": [
+            5.25,
+            1.72
+          ],
+          "rc4": [
+            5.1,
+            1.72
+          ],
+          "TA": [
+            9.675,
+            5.55
+          ],
+          "TB": [
+            4.45,
+            2.85
+          ],
+          "TC": [
+            5.175,
+            0.15
+          ],
+          "CA": [
+            0.425,
+            6.7
+          ],
+          "k1": [
+            0,
+            -1.52
+          ],
+          "k2": [
+            0.85,
+            -1.52
+          ],
+          "k3": [
+            0.85,
+            -0.68
+          ],
+          "k4": [
+            0,
+            -0.68
+          ],
+          "PL": [
+            0,
+            -1.1
+          ],
+          "PS": [
+            1.6,
+            -1.1
+          ],
+          "QL": [
+            0,
+            6.7
+          ],
+          "QM": [
+            0,
+            4.0
+          ],
+          "QN": [
+            0,
+            1.3
+          ],
+          "K1": [
+            12.9,
+            6.7
+          ],
+          "K2": [
+            12.9,
+            4.0
+          ],
+          "K3": [
+            12.9,
+            1.3
+          ],
+          "KH": [
+            12.9,
+            8.3
+          ],
+          "PH": [
+            -1.0,
+            8.3
+          ]
+        },
+        "parts": [
+          {
+            "id": "bA",
+            "poly": [
+              "a1",
+              "a2",
+              "a3",
+              "a4"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 2
+          },
+          {
+            "id": "bB",
+            "poly": [
+              "c1",
+              "c2",
+              "c3",
+              "c4"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 2
+          },
+          {
+            "id": "bC",
+            "poly": [
+              "e1",
+              "e2",
+              "e3",
+              "e4"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 2
+          },
+          {
+            "id": "qA",
+            "label": "200",
+            "at": "QL",
+            "dir": "w",
+            "size": "l"
+          },
+          {
+            "id": "qB",
+            "label": "93",
+            "at": "QM",
+            "dir": "w",
+            "size": "l"
+          },
+          {
+            "id": "qC",
+            "label": "105",
+            "at": "QN",
+            "dir": "w",
+            "size": "l"
+          },
+          {
+            "id": "hp",
+            "label": "\\text{people}",
+            "at": "PH",
+            "dir": "c",
+            "ink": "muted"
+          },
+          {
+            "id": "kA1",
+            "poly": [
+              "OA",
+              "UA",
+              "VA",
+              "PA"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 2,
+            "group": "gA"
+          },
+          {
+            "id": "kA2",
+            "poly": [
+              "UA",
+              "xA2",
+              "yA2",
+              "VA"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 2,
+            "group": "gA"
+          },
+          {
+            "id": "kA3",
+            "poly": [
+              "xA2",
+              "xA3",
+              "yA3",
+              "yA2"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 2,
+            "group": "gA"
+          },
+          {
+            "id": "kA4",
+            "poly": [
+              "xA3",
+              "xA4",
+              "yA4",
+              "yA3"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 2,
+            "group": "gA"
+          },
+          {
+            "id": "kA5",
+            "poly": [
+              "xA4",
+              "xA5",
+              "yA5",
+              "yA4"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 2,
+            "group": "gA"
+          },
+          {
+            "id": "kA6",
+            "poly": [
+              "xA5",
+              "xA6",
+              "yA6",
+              "yA5"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 2,
+            "group": "gA"
+          },
+          {
+            "id": "kA7",
+            "poly": [
+              "xA6",
+              "xA7",
+              "yA7",
+              "yA6"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 2,
+            "group": "gA"
+          },
+          {
+            "id": "kA8",
+            "poly": [
+              "xA7",
+              "xA8",
+              "yA8",
+              "yA7"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 2,
+            "group": "gA"
+          },
+          {
+            "id": "kA9",
+            "poly": [
+              "xA8",
+              "xA9",
+              "yA9",
+              "yA8"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 2,
+            "group": "gA"
+          },
+          {
+            "id": "kA10",
+            "poly": [
+              "xA9",
+              "xA10",
+              "yA10",
+              "yA9"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 2,
+            "group": "gA"
+          },
+          {
+            "id": "kA11",
+            "poly": [
+              "xA10",
+              "xA11",
+              "yA11",
+              "yA10"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 2,
+            "group": "gA"
+          },
+          {
+            "id": "kB1",
+            "poly": [
+              "OB",
+              "UB",
+              "VB",
+              "PB"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 2,
+            "group": "gB"
+          },
+          {
+            "id": "kB2",
+            "poly": [
+              "UB",
+              "xB2",
+              "yB2",
+              "VB"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 2,
+            "group": "gB"
+          },
+          {
+            "id": "kB3",
+            "poly": [
+              "xB2",
+              "xB3",
+              "yB3",
+              "yB2"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 2,
+            "group": "gB"
+          },
+          {
+            "id": "kB4",
+            "poly": [
+              "xB3",
+              "xB4",
+              "yB4",
+              "yB3"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 2,
+            "group": "gB"
+          },
+          {
+            "id": "kB5",
+            "poly": [
+              "xB4",
+              "xB5",
+              "yB5",
+              "yB4"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 2,
+            "group": "gB"
+          },
+          {
+            "id": "kC1",
+            "poly": [
+              "OC",
+              "UC",
+              "VC",
+              "PC"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 2,
+            "group": "gC"
+          },
+          {
+            "id": "kC2",
+            "poly": [
+              "UC",
+              "xC2",
+              "yC2",
+              "VC"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 2,
+            "group": "gC"
+          },
+          {
+            "id": "kC3",
+            "poly": [
+              "xC2",
+              "xC3",
+              "yC3",
+              "yC2"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 2,
+            "group": "gC"
+          },
+          {
+            "id": "kC4",
+            "poly": [
+              "xC3",
+              "xC4",
+              "yC4",
+              "yC3"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 2,
+            "group": "gC"
+          },
+          {
+            "id": "kC5",
+            "poly": [
+              "xC4",
+              "xC5",
+              "yC5",
+              "yC4"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 2,
+            "group": "gC"
+          },
+          {
+            "id": "kC6",
+            "poly": [
+              "xC5",
+              "xC6",
+              "yC6",
+              "yC5"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 2,
+            "group": "gC"
+          },
+          {
+            "id": "b17",
+            "label": "17",
+            "at": "CA",
+            "dir": "c",
+            "size": "s",
+            "ink": "accent"
+          },
+          {
+            "id": "hk",
+            "label": "\\text{seats}",
+            "at": "KH",
+            "dir": "c",
+            "ink": "muted"
+          },
+          {
+            "id": "kA",
+            "label": "11",
+            "at": "K1",
+            "dir": "c",
+            "size": "xl",
+            "ink": "accent"
+          },
+          {
+            "id": "kB",
+            "label": "5",
+            "at": "K2",
+            "dir": "c",
+            "size": "xl",
+            "ink": "accent"
+          },
+          {
+            "id": "kC",
+            "label": "6",
+            "at": "K3",
+            "dir": "c",
+            "size": "xl",
+            "ink": "accent"
+          },
+          {
+            "id": "rA",
+            "poly": [
+              "ra1",
+              "ra2",
+              "ra3",
+              "ra4"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 2,
+            "group": "tA"
+          },
+          {
+            "id": "rB",
+            "poly": [
+              "rb1",
+              "rb2",
+              "rb3",
+              "rb4"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 2,
+            "group": "tB"
+          },
+          {
+            "id": "rC",
+            "poly": [
+              "rc1",
+              "rc2",
+              "rc3",
+              "rc4"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 2,
+            "group": "tC"
+          },
+          {
+            "id": "lA",
+            "label": "13",
+            "at": "TA",
+            "dir": "c",
+            "ink": "gold"
+          },
+          {
+            "id": "lB",
+            "label": "8",
+            "at": "TB",
+            "dir": "c",
+            "ink": "gold"
+          },
+          {
+            "id": "lC",
+            "label": "3",
+            "at": "TC",
+            "dir": "c",
+            "ink": "gold"
+          },
+          {
+            "id": "ghost",
+            "poly": [
+              "k1",
+              "k2",
+              "k3",
+              "k4"
+            ],
+            "fill": "none",
+            "ink": "accent",
+            "w": 4
+          },
+          {
+            "id": "q17",
+            "dim": [
+              "k1",
+              "k2"
+            ],
+            "side": "s",
+            "tex": "17",
+            "ink": "accent"
+          },
+          {
+            "id": "pl",
+            "label": "\\text{pooled}",
+            "at": "PL",
+            "dir": "w",
+            "ink": "muted"
+          },
+          {
+            "id": "ps",
+            "label": "13 + 8 + 3 = 24",
+            "at": "PS",
+            "dir": "e",
+            "ink": "gold"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Populations are two hundred, ninety-three and one hundred five. Divide each by seventeen and round each down. How many seats in total?",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "Populations are 200, 93, 105. Divide each by 17 and round each down. How many seats in total are assigned?"
+            },
+            {
+              "do": "show",
+              "target": "hp",
+              "at": "Populations"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "bA",
+                "qA"
+              ],
+              "at": "two"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "bB",
+                "qB"
+              ],
+              "at": "ninety-three"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "bC",
+                "qC"
+              ],
+              "at": "five"
+            },
+            {
+              "do": "show",
+              "target": [
+                "kA1",
+                "b17"
+              ],
+              "at": "seventeen"
+            },
+            {
+              "do": "show",
+              "target": "hk",
+              "at": "seats"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "Lay blocks of seventeen along each district. Eleven fit in the first, five in the second, and six in the third.",
+          "do": [
+            {
+              "do": "hide",
+              "target": "b17",
+              "at": "Lay"
+            },
+            {
+              "do": "show",
+              "target": "gA",
+              "at": "Lay"
+            },
+            {
+              "do": "show",
+              "target": "kA",
+              "at": "Eleven"
+            },
+            {
+              "do": "write",
+              "tex": "200 \\div 17 \\approx 11.8 \\to 11",
+              "fresh": true,
+              "at": "Eleven"
+            },
+            {
+              "do": "show",
+              "target": [
+                "gB",
+                "kB"
+              ],
+              "at": "five"
+            },
+            {
+              "do": "write",
+              "tex": "93 \\div 17 \\approx 5.5 \\to 5",
+              "fresh": true,
+              "at": "five"
+            },
+            {
+              "do": "show",
+              "target": [
+                "gC",
+                "kC"
+              ],
+              "at": "six"
+            },
+            {
+              "do": "write",
+              "tex": "105 \\div 17 \\approx 6.2 \\to 6",
+              "fresh": true,
+              "at": "six"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now the leftovers: thirteen, eight and three people. Pool them: twenty-four. Is that enough for one more seat?",
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "rA",
+                "lA"
+              ],
+              "at": "thirteen"
+            },
+            {
+              "do": "show",
+              "target": [
+                "rB",
+                "lB"
+              ],
+              "at": "eight"
+            },
+            {
+              "do": "show",
+              "target": [
+                "rC",
+                "lC"
+              ],
+              "at": "three"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "lA",
+                "lB",
+                "lC"
+              ],
+              "at": "Pool"
+            },
+            {
+              "do": "show",
+              "target": "pl",
+              "at": "Pool"
+            },
+            {
+              "do": "slide",
+              "target": "rA",
+              "by": [
+                -9.35,
+                -7.8
+              ],
+              "at": "Pool",
+              "dur": 1.6
+            },
+            {
+              "do": "slide",
+              "target": "rB",
+              "by": [
+                -3.6,
+                -5.1
+              ],
+              "at": "Pool",
+              "dur": 1.6
+            },
+            {
+              "do": "slide",
+              "target": "rC",
+              "by": [
+                -4.05,
+                -2.4
+              ],
+              "at": "Pool",
+              "dur": 1.6
+            },
+            {
+              "do": "show",
+              "target": "ps",
+              "at": "twenty-four"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "ghost",
+                "q17"
+              ],
+              "at": "enough"
+            }
+          ],
+          "pause": 1.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "No. Those people live in three different districts, and no district filled that block. Each district is counted on its own.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "rA",
+                "rB",
+                "rC"
+              ],
+              "ink": "own",
+              "at": "three",
+              "until": "filled"
+            },
+            {
+              "do": "highlight",
+              "target": "ghost",
+              "ink": "warm",
+              "at": "filled",
+              "until": "Each"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "ghost",
+                "q17",
+                "ps",
+                "pl"
+              ],
+              "at": "Each"
+            },
+            {
+              "do": "slide",
+              "target": "rA",
+              "by": [
+                9.35,
+                7.8
+              ],
+              "at": "Each",
+              "dur": 1.6
+            },
+            {
+              "do": "slide",
+              "target": "rB",
+              "by": [
+                3.6,
+                5.1
+              ],
+              "at": "Each",
+              "dur": 1.6
+            },
+            {
+              "do": "slide",
+              "target": "rC",
+              "by": [
+                4.05,
+                2.4
+              ],
+              "at": "Each",
+              "dur": 1.6
+            },
+            {
+              "do": "show",
+              "target": [
+                "lA",
+                "lB",
+                "lC"
+              ],
+              "at": "own"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "So adding everyone first and dividing once gives twenty-three: one seat too many.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "398 \\div 17 \\approx 23.4 \\to 23",
+              "fresh": true,
+              "id": "wrong",
+              "at": "adding"
+            },
+            {
+              "do": "strike",
+              "target": "wrong",
+              "at": "many"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Round down in each district, then add: eleven plus five plus six is twenty-two seats.",
+          "do": [
+            {
+              "do": "answer",
+              "tex": "11 + 5 + 6 = 22 \\text{ seats}",
+              "at": "eleven"
+            }
+          ],
+          "pause": 1.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Count the full groups in each district, then add. A bigger divisor removes only the blocks that no longer fit.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Count the full groups in each district, then add.",
+              "at": "Count"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "gA",
+                "gB",
+                "gC"
+              ],
+              "ink": "own",
+              "at": "full",
+              "until": "add"
+            },
+            {
+              "do": "text",
+              "text": "A bigger divisor removes only the blocks that no longer fit.",
+              "at": "bigger"
+            }
+          ],
+          "pause": 2
+        }
+      ]
+    }
+  ]
+}

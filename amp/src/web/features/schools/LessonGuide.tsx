@@ -12,7 +12,7 @@ import { skillPagePath } from "../../nav/links";
 import { buttonClass } from "../../ui/Button";
 import { Page } from "../../ui/Page";
 import { Select } from "../../ui/Select";
-import { CopyButton } from "../school/parts";
+import { CopyButton } from "../../ui/CopyButton";
 import { practiceParams } from "../spaces/identity";
 import { PublicFrame } from "./PublicFrame";
 import { books, lessonCount, lessonFor, type Grade } from "./lesson-practice";

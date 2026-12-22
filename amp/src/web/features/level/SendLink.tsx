@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { buttonClass, Button } from "../../ui/Button";
+import { useCopy } from "../../ui/copy";
 import {
   GROWN_UP_MAIL,
   GROWN_UP_SHARE,
@@ -18,7 +19,7 @@ const shareSheet = () =>
 const COPY_WORDS = [
   [null, "Copy"],
   ["copied", "Copied."],
-  ["selected", "Selected."],
+  ["refused", "Selected."],
 ] as const;
 
 /**
@@ -40,7 +41,7 @@ export function useSendLink({ label }: { label: string }): {
 } {
   const [sheet, setSheet] = useState(shareSheet);
   const [open, setOpen] = useState(false);
-  const [copy, setCopy] = useState<"copied" | "selected" | null>(null);
+  const { copy, done } = useCopy("the link's message");
   const panel = useId();
   const panelRef = useRef<HTMLDivElement>(null);
   const message = useRef<HTMLParagraphElement>(null);
@@ -49,22 +50,10 @@ export function useSendLink({ label }: { label: string }): {
     // sheet's scroll only as far as it needs.
     if (open) panelRef.current?.scrollIntoView?.({ block: "nearest" });
   }, [open]);
-  useEffect(() => {
-    if (copy !== "copied") return;
-    const done = setTimeout(() => setCopy(null), 2400);
-    return () => clearTimeout(done);
-  }, [copy]);
-  const copyText = async () => {
-    try {
-      await navigator.clipboard.writeText(GROWN_UP_TEXT);
-    } catch (failure) {
-      // The message is selected instead, to copy by hand.
-      console.warn("The clipboard refused the link's message", failure);
-      if (message.current) getSelection()?.selectAllChildren(message.current);
-      setCopy("selected");
-      return;
-    }
-    setCopy("copied");
+  const copyMessage = async () => {
+    // Refused: the message is selected instead, to copy by hand.
+    if (!(await copy(GROWN_UP_TEXT)) && message.current)
+      getSelection()?.selectAllChildren(message.current);
   };
   const button = (
     <Button
@@ -96,15 +85,15 @@ export function useSendLink({ label }: { label: string }): {
       <div className={styles.tellActions}>
         <Button
           variant="secondary"
-          data-send-copy={copy ?? ""}
-          onClick={() => void copyText()}
+          data-send-copy={done ?? ""}
+          onClick={() => void copyMessage()}
         >
           <span className={styles.tellWords}>
             {COPY_WORDS.map(([state, word]) => (
               <span
                 key={word}
-                data-shown={copy === state || undefined}
-                aria-hidden={copy !== state || undefined}
+                data-shown={done === state || undefined}
+                aria-hidden={done !== state || undefined}
               >
                 {word}
               </span>
@@ -113,9 +102,9 @@ export function useSendLink({ label }: { label: string }): {
         </Button>
         {/* What the copy did, said once to a screen reader. */}
         <span className={styles.srOnly} role="status">
-          {copy === "copied"
+          {done === "copied"
             ? "Message copied"
-            : copy === "selected"
+            : done === "refused"
               ? "Message selected. Copy it."
               : ""}
         </span>

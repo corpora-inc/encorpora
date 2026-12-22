@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { runSolver } from "./fixtures/solver-input";
 import { skills } from "../src/curriculum/catalog";
 import { templates, generateProblem, gradeAnswer } from "../src/math/engine";
 import { generatedProblemSchema } from "../src/math/contracts";
@@ -60,8 +60,13 @@ test("course search and print use exactly the same native lesson lists", () => {
   }
   assert.equal(courses.discrete.benchmarks.length, 37);
   assert.equal(courses.aqr.benchmarks.length, 43);
+  assert.equal(courses["financial-algebra"].benchmarks.length, 44);
   assert.deepEqual(
-    new Set(courses["financial-algebra"].benchmarks.map((b) => b.id)),
+    new Set(
+      courses["financial-algebra"].benchmarks
+        .map((b) => b.id)
+        .filter((id) => id.startsWith("MA.912.FL.")),
+    ),
     new Set(
       [3, 6, 12, 6].flatMap((count, i) =>
         Array.from({ length: count }, (_, j) => `MA.912.FL.${i + 1}.${j + 1}`),
@@ -138,7 +143,7 @@ for (const [prefix, module] of [
         });
       }
       assert.ok(checks.length);
-      const result = spawnSync(
+      const result = runSolver(
         "python3",
         [
           "-c",
@@ -156,7 +161,7 @@ for case in cases:
         raise
 `,
         ],
-        { input: JSON.stringify(checks), encoding: "utf8" },
+        checks,
       );
       assert.equal(result.status, 0, result.stderr);
     },

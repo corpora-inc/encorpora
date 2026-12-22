@@ -1,121 +1,35 @@
-# Homeschool Offline — TestFlight & Play Store setup
+# Homeschool Offline: signing and release by hand
 
-Status: **not wired into CI.** Nothing under `homeschool-offline/` is built by
-`.github/workflows/release-mobile.yml` — that pipeline ships Corpán only. Everything
-below is the manual, local path. If this app ever ships regularly, wire it into the
-existing workflow rather than repeating this by hand.
+No CI workflow builds this app. Bundle id on both stores: `com.corpora.homeschool`. Run the commands from `homeschool-offline/app/`.
 
-Bundle id: **`com.corpora.homeschool`** (`tauri.conf.json` → `identifier`).
+No password, `.p8` key, key id, issuer id or `.mobileprovision` file belongs in a tracked file: this repository is public.
 
-## iOS signing — you need a dedicated App ID
+Raise `version` in `src-tauri/tauri.conf.json` first. Both stores also refuse a build number that is not higher than the last.
 
-**Do not reuse Corpán's provisioning profile.** A provisioning profile is bound to the
-App ID it was issued for; signing a different bundle id with it fails, and if it did
-succeed App Store Connect would reject the upload because the binary's bundle id does
-not match the app record.
+## iOS
 
-**Do not use a wildcard App ID either.** A wildcard App ID (`com.corpora.*`) cannot
-carry the capabilities a shipping app needs — In-App Purchase, Push Notifications,
-App Groups and Sign in with Apple all require an **explicit** App ID. A wildcard
-profile gets you a build that installs locally and then dies at the first purchase
-call.
+1. The App Store provisioning profile and the distribution certificate must be installed on the Mac. `security find-identity -v -p codesigning` lists the certificates.
+2. `src-tauri/ios/project.yml` and `src-tauri/ios/ExportOptions.plist` name the team, the signing identity and the profile. A wildcard profile cannot carry capabilities such as in-app purchase or push; an app that needs one needs an explicit App ID and its own profile.
+3. Build, then upload with Transporter or `fastlane ios beta`:
 
-The real procedure, once:
-
-1. **Register an explicit App ID** at
-   <https://developer.apple.com/account/resources/identifiers> for
-   `com.corpora.homeschool`. Enable exactly the capabilities the app uses.
-2. **Create the App Store Connect app record** for that same bundle id at
-   <https://appstoreconnect.apple.com>.
-3. **Create an App Store distribution provisioning profile** for that App ID at
-   <https://developer.apple.com/account/resources/profiles> (type: *App Store*), tied
-   to your Apple Distribution certificate. Download it and note its UUID.
-4. **Fill in the config files** with your own Team ID and the UUID from step 3.
-   Neither value belongs in a committed doc — read them from the developer portal.
-
-   `src-tauri/ios/project.yml`:
-   ```yaml
-   DEVELOPMENT_TEAM: <YOUR_TEAM_ID>
-   CODE_SIGN_IDENTITY: "Apple Distribution"
-   PROVISIONING_PROFILE_SPECIFIER: <YOUR_PROFILE_UUID>
-   PRODUCT_BUNDLE_IDENTIFIER: com.corpora.homeschool
-   ```
-
-   `src-tauri/ios/ExportOptions.plist` — under `provisioningProfiles`, map the bundle
-   id to the profile:
-   ```xml
-   <key>com.corpora.homeschool</key>
-   <string>YOUR_PROFILE_UUID</string>
-   ```
-
-   `src-tauri/tauri.conf.json`:
-   ```json
-   "developmentTeam": "<YOUR_TEAM_ID>"
-   ```
-   `signingIdentity` there is the **macOS** identity and is irrelevant to an iOS
-   TestFlight build; leave it alone unless you are shipping the Mac target.
-
-5. Confirm the certificate is actually in your keychain:
-   ```bash
-   security find-identity -v -p codesigning
-   ```
-
-## Android signing
-
-Generate this app's **own** upload keystore. Do not copy Corpán's — Play ties the
-upload key to the app listing, and sharing one key across two listings means one
-compromise burns both.
-
-```bash
-cd src-tauri
-./generate-android-keystore.sh   # writes upload-keystore.jks, alias `homeschool-offline`
+```sh
+npm run tauri ios build
+# src-tauri/gen/apple/build/arm64/Homeschool Offline.ipa
 ```
 
-Store the passwords in a password manager. The keystore is gitignored; losing it means
-you cannot update the listing without a Play key-reset request.
+## Android
 
-## Build
+The Gradle project has no signing configuration, so sign the bundle after the build:
 
-iOS:
-```bash
-npm run tauri ios build --release
-# → src-tauri/gen/apple/build/arm64/Homeschool Offline.ipa
+```sh
+npm run tauri android build
+AAB=src-tauri/gen/android/app/build/outputs/bundle/universalRelease/app-universal-release.aab
+jarsigner -keystore src-tauri/upload-keystore.jks "$AAB" homeschool-offline
+src-tauri/scripts/test-16kb.sh "$AAB"     # 16 KB page alignment of every native library
 ```
-Upload with Transporter, or `xcrun altool` / `notarytool` from the command line.
 
-Android:
-```bash
-export ANDROID_KEYSTORE_PASSWORD='…'
-export ANDROID_KEY_PASSWORD='…'
-export ANDROID_KEY_ALIAS='homeschool-offline'
-npm run tauri android build --release
-# → src-tauri/gen/android/app/build/outputs/bundle/release/app-release.aab
-```
-Upload the `.aab` to Play Console → Testing → Internal testing.
+Use the upload key registered for the Play listing, with its own alias. `generate-android-keystore.sh` makes a new key (alias `homeschool-offline`); Play accepts a new key only after an upload-key reset. The keystore is git-ignored.
 
-Build numbers must increase monotonically on both stores. Corpán derives them from
-`$(date +%s)/60` in `release-mobile.yml`; do the same here rather than hand-incrementing.
+Upload in Play Console, or with `fastlane android internal`. Fastlane reads a Play service-account key from `fastlane/google-play-key.json` (git-ignored); the account needs access to this app in Play Console.
 
-## Before committing
-
-- `upload-keystore.jks` is gitignored — confirm it is not staged.
-- No passwords, `.p8` keys, key ids, issuer ids, profile UUIDs or `.mobileprovision`
-  files in any tracked file. **This repository is public.**
-
-## Troubleshooting
-
-**"Signing identity not found"** — the Apple Distribution certificate is not in the
-keychain, or the profile UUID does not match a profile in
-`~/Library/MobileDevice/Provisioning Profiles/`.
-
-**Upload rejected for bundle-id mismatch** — you signed with a profile issued for a
-different App ID. Go back to step 1.
-
-**"Keystore not found"** — `upload-keystore.jks` is missing from `src-tauri/`, or the
-alias is not `homeschool-offline`.
-
-## See also
-
-`SIGNING_SETUP.md` (detail), `BUILD_COMMANDS.md`, and
-`corpan/corpan-app/RELEASE_SETUP.md` for how the automated Corpán pipeline does all of
-this in GitHub Actions.
+If the generated Android project is made again (`npm run tauri android init`), restore the camera permission in its manifest and run `scripts/patch-android.sh` from `src-tauri/`.

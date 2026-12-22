@@ -143,8 +143,10 @@ const budget = {
    * page's painted copy to the app (docs/seo.md, "First paint").
    * 2026-12-18: 164,333 B with practice's problem surface shared by a
    * second host (features/practice/PracticeProblem.tsx) and the arcade's
-   * games wired to it: within 160.5 KB, so the budget stays. */
-  pitchJs: 160.5 * KB,
+   * games wired to it: within 160.5 KB, so the budget stays.
+   * 2026-12-22: +64 B: each of a class's screens has a page title of its
+   * own (WCAG 2.4.2), made where every route's title is. */
+  pitchJs: 160.5 * KB + 64,
   /** The global stylesheets, render-blocking everywhere (57 KB). */
   entryCss: 60 * KB,
   /** Pathways' own code; the 3D map (three.js) loads only when chosen. */
@@ -194,10 +196,24 @@ const budget = {
    * (web/library-film.ts: the app's live player, film/player.ts, with React,
    * KaTeX and the figures it draws), never before: 2026-12-05, 330.3 KB
    * (with the sliced build of #2708).
-   * It replaces a video file: one 90 s film was a 2.6 MB MP4. */
-  libraryFilmJs: 331 * KB,
-  /** Its stylesheet (film.css, live.css): 2026-12-05, 5.4 KB. */
-  libraryFilmCss: 6 * KB,
+   * It replaces a video file: one 90 s film was a 2.6 MB MP4.
+   * 2026-12-21: 331.6 KB, a highlight's own colour and hold (film/stage.ts);
+   * 342.2 KB, the tape part (film/tape.ts and film/tape-view.ts); 3.2 KB more
+   * for its columns; 349.3 KB, a grid's own cells, tint, dim and a search's
+   * frame (film/cells.ts); 363.1 KB, solids that are cut, leaned, layered and
+   * filled (film/solid.ts and film/solid-view.ts, 13.8 KB); 376.0 KB, matrices and
+   * their arithmetic (film/matrix.ts and film/matrix-view.ts, 13.2 KB);
+   * 387.0 KB, networks (film/network.ts and film/network-view.ts, 11.0 KB);
+   * 392.9 KB, sentence cards (film/cards.ts and film/cards-view.ts, 5.9 KB);
+   * 397.0 KB, paths, polar curves and circles through a point (film/param.ts, 4.1 KB);
+   * 404.7 KB, sets and their members (film/sets.ts and film/sets-view.ts, 7.7 KB). */
+  libraryFilmJs: 405.5 * KB,
+  /** Its stylesheet (film.css, live.css): 2026-12-05, 5.4 KB;
+   * 2026-12-21, 6.0 KB with the kit's new parts (matrices 0.15 KB, cards 0.2 KB,
+   * sets 0.16 KB); 2026-12-22, 6.5 KB before captions and 6.7 KB with them (the
+   * switch, the band under the picture and its two phone-on-its-side rules,
+   * 0.2 KB). */
+  libraryFilmCss: 6.8 * KB,
   /** The library's search script (web/library-search.ts: the search over
    * a page and the search screen, with its engine), loaded when a visitor
    * reaches for search, never before: 2026-12-08, 5.8 KB. */
@@ -208,11 +224,15 @@ const budget = {
    * 2026-12-17: 130.2 KB, each film's picture for its result. */
   librarySearchIndex: 134 * KB,
   /** The films' own index, every word of their narration, loaded on `/films`
-   * when a visitor searches: 2026-12-17, 121 KB for 314 films. */
-  librarySearchFilms: 140 * KB,
+   * when a visitor searches: 2026-12-17, 121 KB for 314 films. It grows with
+   * the films, so its limit is per film: 2026-12-22, 108.7 KB for 394 films
+   * (0.28 KB a film; the newer films are one problem type each, and short). */
+  librarySearchFilmsEach: 0.4 * KB,
   /** What the films say, word for word, loaded after that index: 2026-12-17,
-   * 357 KB for 314 films. A search never waits for it. */
-  librarySearchSaid: 400 * KB,
+   * 357 KB for 314 films. A search never waits for it. Per film too:
+   * 2026-12-22, 403.7 KB for 394 films (1.02 KB a film). A fixed 400 KB
+   * stopped a batch of new films from publishing. */
+  librarySearchSaidEach: 1.2 * KB,
 };
 
 const dist = process.argv[2]
@@ -324,8 +344,14 @@ const filmsIndex = /<meta name="amp-find-index" content="\/(assets\/library-sear
 const filmsSaid = /<meta name="amp-find-said" content="\/(assets\/library-search-said-[\w-]+\.json)"/.exec(filmsPage)?.[1];
 if (!filmsIndex || !filmsSaid) failures.push("/films doesn't name its index and narration");
 else {
-  check("films search index", gz(filmsIndex), budget.librarySearchFilms);
-  check("films narration", gz(filmsSaid), budget.librarySearchSaid);
+  // Both hold every film, so their limits grow with the films published.
+  const manifest = JSON.parse(
+    readFileSync(new URL("../src/content/films/manifest.json", import.meta.url), "utf8"),
+  ) as Record<string, { id: string }>;
+  const films = new Set(Object.values(manifest).map((film) => film.id)).size;
+  const forFilms = (each: number) => Math.ceil((films * each) / KB) * KB;
+  check("films search index", gz(filmsIndex), forFilms(budget.librarySearchFilmsEach));
+  check("films narration", gz(filmsSaid), forFilms(budget.librarySearchSaidEach));
 }
 if (/<(?:script|link)[^>]+library-search-/.test(libraryPage))
   failures.push("a library page loads search before it is asked for");

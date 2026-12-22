@@ -11,8 +11,13 @@ import { FrameBrand, frameCard, PageFrame } from "../../ui/PageFrame";
 import { Button } from "../../ui/Button";
 import { TextField } from "../../ui/TextField";
 import { Toast } from "../../ui/Toast";
-import { useLocation, useNavigate } from "@tanstack/react-router";
-import { authConfigOptions } from "../../lib/query";
+import {
+  useLocation,
+  useMatch,
+  useNavigate,
+  useRouter,
+} from "@tanstack/react-router";
+import { authConfigOptions, sendTermsShown } from "../../lib/query";
 import { useLoggedError } from "../../feedback";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -35,18 +40,14 @@ import {
 } from "./ProviderButtons";
 import { socialCopyFor, socialErrorMessage } from "./social-copy";
 import { passkeysAvailable, signUpWithPasskey } from "./passkey";
-import {
-  lookUpSignInMethods,
-  methodList,
-  type SignInMethod,
-} from "./sign-in-methods";
+import { lookUpSignInMethods, methodList } from "./sign-in-methods";
 import {
   continuationSearch,
   continuationUrl,
   fundedAttribution,
 } from "../../lib/funded-entry";
 import { useInvitedEmail } from "../school/invited-email";
-import { useAuthDraft } from "./draft";
+import { useAuthDraft, type AuthLeaving, type MethodHint } from "./draft";
 import { authMove } from "../../app/auth-links";
 import {
   arrivalLabels,
@@ -54,6 +55,7 @@ import {
   keepSignUpIntent,
   signUpIntent,
 } from "../../lib/program-choice";
+import { noteTermsShown } from "../../lib/terms-shown";
 import { recordPendingIntent, recordSignupIntent } from "./signup-intent";
 import { LoadingScreen } from "../../ui/LoadingScreen";
 import { useBrowserHandoff } from "./OpenInBrowser";
@@ -61,8 +63,26 @@ import { Form } from "../../ui/Form";
 import { FieldError } from "../../ui/field-validation";
 import { CleverLogInButton } from "../school/clever/CleverLogInButton";
 import { VISIT_ANSWERS } from "../../../learning/visit-start";
+import { FREE_LINE } from "../try/free-line";
 import { KeepPitch } from "../try/KeepPitch";
 import { visitPresence } from "../try/visit-store";
+
+/** Signed in, how long the sign-up's own notes may hold the way (they go on
+ * behind it), and how long the account may take to say where it opens. */
+const NOTES_WAIT_MS = 5_000;
+const OPEN_WAIT_MS = 15_000;
+/** Whether `work` settled in time; a failure of its own passes through. */
+async function settledWithin(ms: number, work: Promise<unknown>) {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<false>((resolve) => {
+    timer = setTimeout(() => resolve(false), ms);
+  });
+  try {
+    return await Promise.race([work.then(() => true), late]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 /** The sign-up code's length (server/sign-in-methods.ts SIGN_UP_CODE_LENGTH). */
 const SIGN_UP_CODE_DIGITS = 6;
@@ -127,14 +147,26 @@ const pitchCreate: Partial<
 };
 
 /** Arriving from a finished visit's result (features/try), account
- * creation says what the account keeps, in the result's own words
- * (`KeepPitch`), not the offer to try what was just tried. */
+ * creation shows the answers it keeps (`KeepPitch`), not the offer to try
+ * what was just tried. */
 const keepCreateTitle = "Keep your starting point";
+
+/** This screen's own address. The router names the next one while that screen
+ * still loads, and a step read from it would change this screen's face on
+ * its way out; the last address of its own route holds until it leaves. */
+function useOwnLocation() {
+  const location = useLocation();
+  const here = useMatch({ strict: false, select: (match) => match.pathname });
+  const [own, setOwn] = useState(location);
+  if (own !== location && location.pathname === here) setOwn(location);
+  return own;
+}
 
 /** Account sign-in with URL-backed steps and account-scoped session refresh. */
 export function SignInScreen() {
-  const routeLocation = useLocation(),
-    navigate = useNavigate();
+  const routeLocation = useOwnLocation(),
+    navigate = useNavigate(),
+    router = useRouter();
   const params = new URLSearchParams(routeLocation.searchStr);
   const resetToken = params.get("token");
   const invalidReset =
@@ -204,23 +236,24 @@ export function SignInScreen() {
   const errorProvider = arrival ? arrival.provider : params.get("provider");
   const [pending, setPending] = useState<Provider | null>(null);
   const [handoffReady, setHandoffReady] = useState(false);
-  const { email, setEmail } = useAuthDraft();
+  const { email, setEmail, leaving, leave, stalled, stall } = useAuthDraft();
+  // This step as it was when it signed in, whatever restarted the tree.
+  const left = leaving ?? stalled?.left ?? null;
   const [password, setPassword] = useState("");
-  const [code, setCode] = useState("");
-  const [backup, setBackup] = useState(false);
+  const [code, setCode] = useState(left?.code ?? "");
+  const [backup, setBackup] = useState(left?.backup ?? false);
   // A new email-and-password account's address, waiting for the code we
   // emailed to it: typed here, in this same browser, then signed in.
-  const [codeFor, setCodeFor] = useState<string | null>(null);
-  const [emailCode, setEmailCode] = useState("");
-  const [busy, setBusy] = useState(false);
+  const [codeFor, setCodeFor] = useState(left?.codeFor ?? null);
+  const [emailCode, setEmailCode] = useState(left?.emailCode ?? "");
+  const [working, setBusy] = useState(false);
+  // Signed in and on the way: busy until the next screen takes its place.
+  const busy = working || !!leaving;
   // An account without a password, answered in place of the password form
   // (at the form's height, so nothing moves) with the methods that work.
-  const [methodHint, setMethodHint] = useState<{
-    step: Step;
-    methods: SignInMethod[];
-    externalOnly?: boolean;
-    minHeight?: number;
-  } | null>(null);
+  const [methodHint, setMethodHint] = useState<MethodHint | null>(
+    left?.methodHint ?? null,
+  );
   const hinted = methodHint?.step === step ? methodHint : null;
   const formRef = useRef<HTMLFormElement>(null);
   const [error, setError] = useState(
@@ -265,8 +298,10 @@ export function SignInScreen() {
   // its way somewhere else (a school, an invitation) isn't a pitch sign-up.
   const carry = continuationSearch(routeLocation.search);
   useInvitedEmail(carry.return === "school-invite");
+  // Read once: signing in clears it while this screen still shows.
+  const [arrivedFor] = useState(signUpIntent);
   const intent =
-    carry.return && carry.return !== "free-practice" ? {} : signUpIntent();
+    carry.return && carry.return !== "free-practice" ? {} : arrivedFor;
   const entry = carry.entry ?? intent.entry;
   // The funding program this visitor came through (lib/program-choice.ts),
   // or the one an older link names.
@@ -344,8 +379,7 @@ export function SignInScreen() {
         const session = await measureAuth("session", accessSession);
         if (!active) return;
         if (session) {
-          notifyAccountSessionChanged(session);
-          await continueAfterSignIn(session);
+          await enter(session);
           return;
         }
         trackAuth("auth_failure", {
@@ -429,17 +463,64 @@ export function SignInScreen() {
   const done = async () => {
     const session = await measureAuth("session", accessSession);
     if (!session) throw new Error("Sign-in didn’t finish. Please try again.");
-    notifyAccountSessionChanged(session);
-    await recordPendingIntent();
-    // Signed in: why this tab signed up has been recorded.
-    keepSignUpIntent(null);
-    await continueAfterSignIn(session);
+    await enter(session, async () => {
+      await Promise.all([recordPendingIntent(), sendTermsShown(session)]);
+      // Signed in: why this tab signed up has been recorded.
+      keepSignUpIntent(null);
+    });
   };
-  async function continueAfterSignIn(session: AuthSession) {
+  /** Publishes the session, which starts the tree again, and goes on: this
+   * screen keeps its step and stays busy until the next takes its place. */
+  async function enter(session: AuthSession, first?: () => Promise<void>) {
+    const face: AuthLeaving = {
+      codeFor,
+      emailCode,
+      code,
+      backup,
+      passwordLength: password.length || (left?.passwordLength ?? 0),
+      methodHint,
+    };
+    leave(face);
+    // Back, or any way elsewhere, is the person's own: it frees this step
+    // and nothing takes them on afterwards. (The app itself only replaces.)
+    let elsewhere = false;
+    const stop = router.history.subscribe(({ action }) => {
+      if (action.type === "REPLACE") return;
+      stop();
+      elsewhere = true;
+      leave(null);
+    });
+    try {
+      notifyAccountSessionChanged(session);
+      if (first && !(await settledWithin(NOTES_WAIT_MS, first())))
+        console.warn("The sign-up’s notes are slow; going on without waiting");
+      let href = returnTo;
+      const place = placeAfterSignIn(session).then((to) => {
+        href = to;
+      });
+      const opens = await settledWithin(OPEN_WAIT_MS, place);
+      if (elsewhere) return;
+      if (!opens) throw new Error("The account didn’t open in time");
+      await navigate({ href, replace: true });
+      if (!elsewhere) leave(null);
+      stop();
+    } catch (failure) {
+      console.error("Signed in, but the next screen didn’t open", failure);
+      // Still listening: going elsewhere forgets this too.
+      if (!elsewhere)
+        stall({
+          session,
+          left: face,
+          error:
+            "You’re signed in, but AMP is slow to open. Check your connection and try again.",
+        });
+    }
+  }
+  async function placeAfterSignIn(session: AuthSession) {
     // Nothing asked for: straight to the account's place (or its first
     // question), its final address, never through `/`.
-    const href = toRoot
-      ? await import("../home/destination")
+    return toRoot
+      ? import("../home/destination")
           .then(({ homeDestination }) => homeDestination(session))
           .then((place) =>
             // A new account's first question keeps the search it came with.
@@ -452,7 +533,6 @@ export function SignInScreen() {
             return returnTo;
           })
       : returnTo;
-    await navigate({ href, replace: true });
   }
   async function run(
     work: () => Promise<void>,
@@ -541,6 +621,7 @@ export function SignInScreen() {
   function confirmCode(event: FormEvent) {
     event.preventDefault();
     if (busy || pending || !codeFor) return;
+    if (stalled) return void enter(stalled.session);
     void run(async () => {
       // The code endpoint by its path: the email-code client plugin would
       // add to the first load for this one call (check-bundle-budget).
@@ -571,6 +652,7 @@ export function SignInScreen() {
    * and the server mails a fresh code to an unconfirmed address. */
   function resendCode() {
     if (busy || pending || !codeFor) return;
+    if (stalled) return void enter(stalled.session);
     void run(async () => {
       const result = await accountClient.signIn.email({
         ...signInReturn,
@@ -589,6 +671,7 @@ export function SignInScreen() {
   function submit(event: FormEvent) {
     event.preventDefault();
     if (busy || pending) return;
+    if (stalled) return void enter(stalled.session);
     void run(async () => {
       if (step === "sign-in") {
         await prepareFreeSignup();
@@ -673,6 +756,7 @@ export function SignInScreen() {
   function createWithPasskey(event: FormEvent) {
     event.preventDefault();
     if (busy || pending) return;
+    if (stalled) return void enter(stalled.session);
     const startedAt = performance.now();
     void run(async () => {
       await prepareFreeSignup();
@@ -784,6 +868,10 @@ export function SignInScreen() {
       await done();
     });
   const showProviders = step === "sign-in" || step === "create";
+  const showsTerms = !!config && showProviders;
+  useEffect(() => {
+    if (showsTerms) noteTermsShown();
+  }, [showsTerms]);
   // The sign-in methods didn't load (a dropped connection, a blocker): a
   // working screen that says so and tries again, never a dead end.
   if (!config)
@@ -826,7 +914,8 @@ export function SignInScreen() {
                 ? "Try AMP free"
                 : titles[step]}
         </h2>
-        {keeping && (
+        {/* Not over the emailed code: that step asks for one thing. */}
+        {keeping && !codeFor && (
           <div className={styles.pitch}>
             <KeepPitch right={visit?.right ?? []} />
             {fundingLine}
@@ -865,10 +954,7 @@ export function SignInScreen() {
         )}
         {freeEntry && showProviders && !pitchCopy && !keeping && (
           <div className={styles.pitch} data-free-parent-signup>
-            <p>
-              Free assessment, adaptive practice, and personalized,
-              one-of-a-kind workbooks. {"No\u00a0credit\u00a0card\u00a0needed."}
-            </p>
+            <p>{FREE_LINE}</p>
             {fundingLine}
           </div>
         )}
@@ -883,11 +969,14 @@ export function SignInScreen() {
           </p>
         )}
         <Toast
-          message={error}
+          message={stalled?.error || error}
           title="Unable to continue"
           placement="top"
           takeFocus
-          onDismiss={() => setError("")}
+          onDismiss={() => {
+            if (stalled) stall({ ...stalled, error: "" });
+            setError("");
+          }}
         />
         {/* Students and school staff in a Clever district: always a way in
             from here, right under any Clever sign-in that didn't finish. */}
@@ -1105,7 +1194,11 @@ export function SignInScreen() {
                   hint={
                     step !== "sign-in" ? "At least 10 characters." : undefined
                   }
-                  required
+                  // Signed in, it looks as it was typed; the password
+                  // itself isn't kept to fill it with.
+                  required={!left}
+                  placeholder={"•".repeat(left?.passwordLength ?? 0)}
+                  data-typed={left ? "" : undefined}
                   type="password"
                   minLength={step === "sign-in" ? 1 : 10}
                   autoComplete={
@@ -1250,8 +1343,17 @@ export function SignInScreen() {
         </div>
         {signupEntry && showProviders && followupEnabled && (
           <p className={styles.fineprint} data-signup-email-notice>
-            We’ll email you about AMP. Unsubscribe anytime.{" "}
-            <a href="https://corpora.inc/legal/privacy/">Privacy</a>
+            We’ll email you about AMP. Unsubscribe anytime.
+          </p>
+        )}
+        {/* Either screen can open an account (a provider's button does on
+            both), and an account opens under the terms it showed
+            (docs/data-use.md; lib/terms-shown.ts carries them). */}
+        {showProviders && (
+          <p className={styles.fineprint} data-signup-terms>
+            By creating an account, you agree to the{" "}
+            <a href="https://corpora.inc/legal/terms/">Terms</a> and{" "}
+            <a href="https://corpora.inc/legal/privacy/">Privacy notice</a>.
           </p>
         )}
       </section>

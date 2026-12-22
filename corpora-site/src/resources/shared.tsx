@@ -184,8 +184,8 @@ export function ResourceLinks({ level }: { level: Level }) {
 }
 export function LibraryCTA({
   config,
-  title = "Let the next problem fit the learner.",
-  text = "AMP brings adaptive mixed practice, clear explanations and unlimited personalized workbooks into one mathematics curriculum.",
+  title = "Try AMP free.",
+  text = "A complete math curriculum, from counting to precalculus. No credit card.",
 }: {
   config: SiteConfig;
   title?: string;
@@ -194,12 +194,11 @@ export function LibraryCTA({
   return (
     <section className="library-cta">
       <div>
-        <p className="eyebrow">Adaptive Math Pathways</p>
         <h2>{title}</h2>
         <p>{text}</p>
       </div>
       <a className="button" href={appEntry(config)}>
-        Try AMP free <span aria-hidden="true">↗</span>
+        Start <span aria-hidden="true">↗</span>
       </a>
     </section>
   );

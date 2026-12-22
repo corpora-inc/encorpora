@@ -1,6 +1,6 @@
 # Avatars and the studio
 
-A learner's avatar is drawn from what they wear: one item per slot, from the shared catalog (`src/rewards/catalog.ts`, see [rewards](rewards.md#items)). The art is code: no models, textures or fonts are downloaded.
+A learner's avatar is drawn from what they wear: one item per slot, from the shared catalog (`src/rewards/catalog.ts`, see [rewards](rewards.md)). The art is code: no models, textures or fonts are downloaded.
 
 ## Layers
 

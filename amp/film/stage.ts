@@ -12,6 +12,7 @@ import { placeNames, planStack, type StackPlan } from "./stack";
 import { BlocksModel, chartView, subBox, zoomView, type Box, type Dir, type Place } from "./blocks";
 import { axisSpan, glided, onCircle, sectorAngles, sweepLabelAngle, traceRange } from "./wave";
 import { planVector, vectorPath } from "./vector";
+import { angleTex, arcAngles, constant, curveBox, direction, onCurve, paramCurve, polarGrid, traceCurve, type ParamCurve } from "./param";
 import { fillLine, readLine, readsLine } from "./line";
 import { resolveCast } from "./cast";
 import type { VoiceSpec } from "./voices";
@@ -20,7 +21,19 @@ import {
   bandOpacity, checkGroups, CONTEXT, DIM, fits, guideLine, inRegion, mosaicAnchor, partBox, restBox, restriction, slabBox, tableAnchor, tableBox, tableCell,
   tableRegion, type Given, type MosaicSpec, type TableSpec,
 } from "./table";
+import { cellLevel, cellPad, cellsOf, cellTexts, cellType, frameAt, largestGrid, MIN_CELL, MIN_CELL_TYPE, runOf, tintName, tintPaint, type Cols, type Tint } from "./cells";
+import { SolidView, type SolidPart } from "./solid-view";
+import { Matrices, readEquation, readTerms, sameTerms, tokenTex, EM as MATRIX_EM, type MatrixInput, type Place as MatrixPlace } from "./matrix";
+import { MatricesView } from "./matrix-view";
+import { NetworkView } from "./network-view";
+import type { NetAction } from "./network";
 import { countHold, countRun, DRIFT, groupLayout, groupOf, IN_CELL, ThingsModel, type CountRun, type GroupLayout, type Seat } from "./things";
+import { TapeModel } from "./tape";
+import { FOOT, TapeView, type TapePart } from "./tape-view";
+import { CardsModel } from "./cards";
+import { CardsView, type CardsPart } from "./cards-view";
+import { SetsModel } from "./sets";
+import { SetsView, type SetsPart } from "./sets-view";
 import { thingArt, thingStroke } from "../src/math/scene/components/things-art";
 
 export type Frame = { w: number; h: number };
@@ -94,6 +107,8 @@ export function sheerSide(pts: readonly (readonly [number, number])[], up: numbe
 export function highlightHeld(t0: number, end: number): number {
   return Math.min(t0 + EMPH_IN + 0.02, end + 0.04);
 }
+/** How strongly a highlight that starts at t0 and lets go at `end` shows at t. */
+const lightAt = (t0: number, end: number, t: number) => (t < end + 0.06 ? ease((t - t0) / EMPH_IN) : 1 - ease((t - end - 0.06) / EMPH_OUT));
 const svgNS = "http://www.w3.org/2000/svg";
 const svg = (tag: string, cls?: string) => {
   const e = document.createElementNS(svgNS, tag);
@@ -170,11 +185,17 @@ const FILL: Record<string, string> = {
   walnut: "#8f6a4a",
 };
 
+/** Fills that keep one colour in both themes need text of one colour on them. Every other fill follows the theme, as the text does. */
+const ON_FILL: Record<string, string> = { "violet-fill": "#17302b", wood: "#17302b", walnut: "#ffffff" };
+
 const DEFAULT_DUR: Record<string, number> = {
   glide: 1.4, overview: 1.6, recap: 0.5,
   show: 0.4, hide: 0.35, draw: 0.8, highlight: 0.3, move: 1.2, turn: 2.2, flip: 2.2, slide: 1.1, view: 1.3,
-  cut: 1.0, split: 0.9, join: 1.4, zoom: 1.4, given: 0.7,
+  cut: 1.0, split: 0.9, join: 1.4, zoom: 1.4, given: 0.7, tint: 0.45, dim: 0.45,
   partition: 1.5, shade: 1.3,
+  slice: 1.6, lean: 1.6, fill: 1.8,
+  multiply: 1.3, swap: 1.2, negate: 0.7, divide: 0.8,
+  take: 0.7, skip: 0.5, reverse: 1,
   arrive: 0.5, count: 0.5, send: 0.9, leave: 0.45,
   problem: 0.45, write: 0.75, text: 0.45, term: 0.45, watch: 0.45, answer: 0.6, clear: 0.4, scene: 0.9,
   strike: 0.6, header: 0.45,
@@ -220,7 +241,7 @@ const SETUP = 0.01;
 const JUMP = 0.05;
 /**
  * A shot's setup: an action in its first beat with no `at` word that only sets the state the shot
- * opens in. Hiding or showing parts, a jump of points (a move of JUMP or less), and clearing the
+ * opens in. Hiding, showing, tinting or dimming parts, a decision about a network's link, a jump of points (a move of JUMP or less), and clearing the
  * board. The shot begins, and starts to fade in, half a second before that beat's first word, so
  * setup timed from the beat would be seen to happen: a bar's title showing and then vanishing, the
  * last shot's board still beside the new figure. Setup takes effect at the shot's own start
@@ -233,7 +254,9 @@ function opening(a: Action, beat: number, hasFig: boolean): "figure" | "board" |
   if (beat !== 0 || a.at) return undefined;
   // with no figure coming in, the old work has nothing to sit beside: it stays until the new column's first line
   if (a.do === "clear") return hasFig ? "board" : undefined;
-  if (a.do === "hide" || a.do === "show") return "figure";
+  if (a.do === "hide" || a.do === "show" || a.do === "tint" || a.do === "dim") return "figure";
+  // what a network's shot opens with already decided
+  if (a.do === "take" || a.do === "skip" || a.do === "reverse") return "figure";
   if (a.do === "move" && a.dur !== undefined && a.dur <= JUMP) return "figure";
   return undefined;
 }
@@ -258,12 +281,20 @@ function entries(shot: Shot, times: BeatTime[], t0Shot: number, shotEnd = Infini
       const t0 = setup === "figure" ? t0Shot - SETUP : setup === "board" ? t0Shot : a.at ? wordTime(t, a.at, a.nth) : t.start + stagger;
       if (!a.at) stagger += 0.1;
       const entry: Entry = { a, t0, dur: setup === "figure" ? SETUP : a.dur ?? DEFAULT_DUR[a.do] ?? 0.5, beatEnd: t.end, ...(setup && { setup: true }) };
-      if (a.do === "highlight") entry.highlightEnd = highlightEnd(t, a, t0);
+      if (a.do === "highlight") entry.highlightEnd = highlightEnd(t, a, t0, times.slice(i + 1));
       if (a.do === "scene") entry.sceneEnds = a.actions.map((x) => x.do === "highlight" ? highlightEnd(t, x, t0) : undefined);
       if (a.do === "column") {
         const trade = a.trade ? wordAfter(t, a.trade, t0, `column of "${a.of}", trade`) : undefined;
         const write = a.write ? wordAfter(t, a.write, trade ?? t0, `column of "${a.of}", write`) : undefined;
         entry.words = { ...(trade !== undefined && { trade }), ...(write !== undefined && { write }) };
+      }
+      if (a.do === "multiply") {
+        // each product on its own word, in the order they are said, then the sum
+        const words: Record<string, number> = {}, what = `multiply ${a.target.join(" by ")}`;
+        let last = t0;
+        [a.products ?? []].flat().forEach((w, k) => { last = words[`p${k}`] = wordAfter(t, w, k ? last + 0.01 : last, `${what}, products`); });
+        if (a.sum) words.total = wordAfter(t, a.sum, a.products ? last + 0.01 : last, `${what}, sum`);
+        entry.words = words;
       }
       out.push(entry);
     }
@@ -287,7 +318,7 @@ export function heldHighlights(script: Script, timing: Timing): HeldHighlight[] 
         if (a.do === "count") continue;
         const t0 = a.at ? wordTime(span, a.at, a.nth ?? 1) : span.start + stagger;
         if (!a.at) stagger += 0.1;
-        const moments = a.do === "highlight" ? [highlightHeld(t0, highlightEnd(span, a, t0) ?? span.end)]
+        const moments = a.do === "highlight" ? [highlightHeld(t0, highlightEnd(span, a, t0, times.slice(bi + 1)) ?? span.end)]
           : a.do === "scene" ? a.actions.flatMap((x) => {
             if (x.do !== "highlight") return [];
             const end = highlightEnd(span, x, t0);
@@ -309,7 +340,22 @@ export function heldHighlights(script: Script, timing: Timing): HeldHighlight[] 
 
 // ------------------------------------------------------------------ figure
 type Grid = Extract<Part, { grid: unknown }>;
+type CirclePart = Extract<Part, { circle: string }>;
+type PolarAxesPart = Extract<Part, { axes: "polar" }>;
 const cellSize = (g: Grid): P => (Array.isArray(g.size) ? (g.size as P) : [g.size ?? 1, g.size ?? 1]);
+const gridSize = (g: Grid): Cols => ({ cols: g.grid[0], rows: g.grid[1] });
+/** A dimmed part or cell: plainly set aside, still readable. */
+const DIMMED = 0.35;
+/** The parts a tint can paint whole. A table and a grid are also tinted by the cell. */
+const TINTED = ["poly", "circle", "angle", "sweep", "solid", "grid", "table"];
+/** A grid whose cells say something or are named one by one: a text, a tint and a ring per cell, an outline over the tints, and the frame of a `given`. */
+type CellsView = {
+  cells: { n: number; text?: HTMLElement; tint?: SVGElement; ring?: SVGElement }[];
+  outline: SVGElement;
+  frame?: SVGElement;
+  /** The type's size and its widest text at that size, in stage pixels, and what they were measured for. */
+  px: number; wide: number; tall: number; key: string;
+};
 type Target = P | string | { cell: [string, number] };
 /** A dot made from `counters`: it knows its shape and is sized by its cell. */
 type Counter = Part & { counter?: "round" | "square" };
@@ -337,7 +383,7 @@ type Blocks = Extract<Part, { blocks: unknown }>;
 type ThingsPart = Extract<Part, { things: unknown }>;
 /** One thing's elements: its layer, the art that a light grows, and its painted layers with their stroke weights. */
 type ThingView = { g: SVGElement; art: SVGElement; tick: SVGElement; layers: { el: SVGElement; w: number }[]; px: number };
-type Fade = { kind: string; t0: number; dur: number; end?: number; light?: string };
+type Fade = { kind: string; t0: number; dur: number; end?: number; light?: string; tone?: Tone; held?: boolean };
 /** `b.n.tenths.3` is also part of `b.n.tenths`, `b.n` and `b`: a fade on any of them reaches it. */
 const prefixes = (id: string) => id.split(".").map((_, i, a) => a.slice(0, i + 1).join("."));
 /** The elements of one place-value chart, built once; `drawBlocks` sets them from t. */
@@ -353,6 +399,13 @@ type BlocksView = {
   labels: { spec: NonNullable<Blocks["labels"]>[number]; el: HTMLElement }[];
 };
 type TablePart = Extract<Part, { table: true }>;
+/** A solid part; a `poly` may be drawn `solid` too, as a tile. */
+const isSolid = (p: Part): p is Extract<Part, { solid: string }> & SolidPart => "solid" in p && typeof p.solid === "string";
+type MatrixPart = Extract<Part, { matrix: unknown }>;
+/** An entry on its way from an equation on the board to its place in a matrix. */
+type Arrival = { line: string; t0: number; dur: number; id: string; place: MatrixPlace; tex: string; /** The letter whose coefficient it is; none for the constant. */ letter?: string };
+const MATRIX_ACTS = ["multiply", "swap", "negate", "divide"];
+type NetworkPart = Extract<Part, { network: unknown }>;
 type BarPart = Extract<Part, { bar: string }>;
 type BarView = {
   p: BarPart;
@@ -368,7 +421,7 @@ type TableView = {
   p: TablePart;
   grid: SVGElement;
   rules: SVGElement;
-  cells: { r: number; c: number; bg: SVGElement; el: HTMLElement }[];
+  cells: { r: number; c: number; bg: SVGElement; el: HTMLElement; tint?: SVGElement }[];
   bands: Map<string, SVGElement>;
 };
 /** One mosaic's elements: per slab a base, its colored part, a name and two counts; and the guide. */
@@ -484,6 +537,7 @@ function nudgeLabel(el: HTMLElement, dx: number, dy: number) {
  * rides is travelling), takes no part: it passes over the others, and what it
  * rests on is settled where it lands. An axis number never moves off its tick:
  * a label it meets takes the whole push, so the numbers keep one baseline.
+ * A network's names and weights stay on their dots and links the same way.
  */
 function separateLabels(root: HTMLElement) {
   const els = [...root.querySelectorAll<HTMLElement>(".film-label")].filter((el) => {
@@ -516,7 +570,7 @@ function separateLabels(root: HTMLElement) {
         const oy = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
         if (ox <= 0.5 || oy <= 0.5) continue;
         // the axes thin their own numbers; two numbers are never pushed apart here
-        const fixedA = els[i]!.classList.contains("film-axis-num"), fixedB = els[j]!.classList.contains("film-axis-num");
+        const fixedA = STAYS(els[i]!), fixedB = STAYS(els[j]!);
         if (fixedA && fixedB) continue;
         const dx = ox <= oy ? ((a.left + a.width / 2 <= b.left + b.width / 2 ? -1 : 1) * ((ox + gap) / 2)) / k : 0;
         const dy = oy < ox ? ((a.top + a.height / 2 <= b.top + b.height / 2 ? -1 : 1) * ((oy + gap) / 2)) / k : 0;
@@ -532,6 +586,8 @@ function separateLabels(root: HTMLElement) {
     if (!moved) break;
   }
 }
+/** An axis number stays on its tick, and a matrix's entry in its column. */
+const STAYS = (el: HTMLElement) => el.classList.contains("film-axis-num") || el.classList.contains("film-matrix-text") || el.classList.contains("film-net-label");
 type Box4 = { l: number; t: number; r: number; b: number };
 const boxesMeet = (a: Box4, b: Box4, gap: number) =>
   Math.min(a.r, b.r) - Math.max(a.l, b.l) > gap && Math.min(a.b, b.b) - Math.max(a.t, b.t) > gap;
@@ -862,9 +918,27 @@ class GeoStage {
   layer: SVGGElement;
   viewRect: SVGElement;
   labels: HTMLElement;
-  parts: { p: Part; el: SVGElement; shadow?: SVGElement; side?: SVGElement; sideCut?: SVGElement; html?: HTMLElement; extra?: SVGElement[]; extraHtml?: HTMLElement[]; blocks?: BlocksView; table?: TableView; mosaic?: MosaicView; bar?: BarView; a0: number }[] = [];
+  parts: { p: Part; el: SVGElement; shadow?: SVGElement; side?: SVGElement; sideCut?: SVGElement; html?: HTMLElement; extra?: SVGElement[]; extraHtml?: HTMLElement[]; blocks?: BlocksView; table?: TableView; mosaic?: MosaicView; bar?: BarView; tape?: TapeView; cells?: CellsView; solid?: SolidView; matrix?: boolean; net?: NetworkView; cards?: CardsView; sets?: SetsView; a0: number }[] = [];
+  /** Each tape's plan, then its elements, by the part's id. */
+  tapes = new Map<string, TapeModel>();
+  tapeViews = new Map<string, TapeView>();
+  /** The figure's matrices, laid out together, and what draws them. */
+  matrices?: Matrices;
+  matrixView?: MatricesView;
+  /** Matrix entries that fly in from the board; the film draws them over both cards. */
+  arrivals: Arrival[] = [];
+  /** Each cards part: its plan, then its elements, by the part's id. */
+  cards = new Map<string, CardsModel>();
+  cardViews = new Map<string, CardsView>();
+  /** Each sets part: its plan, then its elements, by the part's id. */
+  sets = new Map<string, SetsModel>();
+  setViews = new Map<string, SetsView>();
   barCuts = new Map<string, BarCut[]>();
   barShades = new Map<string, BarShade[]>();
+  /** Each solid's plan and elements, by the part's id. */
+  solids = new Map<string, SolidView>();
+  /** Each network's plan and elements, by the part's id. */
+  nets = new Map<string, NetworkView>();
   /** What an action asked for that the figure cannot do; the film reports each under its shot. */
   issues: string[] = [];
   /** Each place-value chart's model, by the part's id. */
@@ -874,8 +948,10 @@ class GeoStage {
   thingGroups = new Map<string, { p: ThingsPart; layout?: GroupLayout; extent?: SVGElement; count?: HTMLElement; countWide?: number; countTall?: number }>();
   thingViews = new Map<string, ThingView>();
   thingLayer?: SVGElement;
-  /** Each table's or mosaic's "given" restrictions, by the part's id. */
+  /** Each table's, mosaic's or grid's "given" restrictions, by the part's id. */
   givens = new Map<string, Given[]>();
+  /** Colours that stay, by what they paint: a part, a group, `s.6` for a grid's cell, `t.row.1` as written for a table. */
+  tints = new Map<string, Tint[]>();
   /** Labels that did not fit their table cells, found while drawing. */
   tableIssues = new Set<string>();
   moves: { name: string; t0: number; dur: number; to: Target; from?: P }[] = [];
@@ -884,11 +960,16 @@ class GeoStage {
   frameFrom = new Map<string, { t0: number; dur: number }>();
   xforms: { targets: Set<string>; kind: string; t0: number; dur: number; a: any; about?: P; over?: [P, P] }[] = [];
   fades: Map<string, Fade[]> = new Map();
+  /** Parts with something dimmed in them. */
+  dims = new Set<string>();
   lightSeq = 0;
   view0: number[];
   box: { x: number; y: number; w: number; h: number };
   size = 1;
   fns = new Map<string, (x: number) => number>();
+  /** Plots in t: a path x(t), y(t) or a polar curve. */
+  curves = new Map<string, ParamCurve>();
+  polar = new Map<string, ReturnType<typeof polarGrid>>();
   glides: { name: string; t0: number; dur: number; from: number; to: number }[] = [];
   /** Points that may leave the view: they ride a graph off to infinity. */
   riders = new Set<string>();
@@ -903,7 +984,7 @@ class GeoStage {
   nudgeReport: ((got: Map<HTMLElement, { dx: number; dy: number }>) => void) | null = null;
 
   geo: Geo;
-  constructor(host: HTMLElement, geo: Geo, entriesList: Entry[], box: { x: number; y: number; w: number; h: number }) {
+  constructor(host: HTMLElement, geo: Geo, entriesList: Entry[], box: { x: number; y: number; w: number; h: number }, /** The TeX of a line written on the board, by its id. */ private lines?: (id: string) => string | undefined) {
     this.geo = geo = expandCounters(geo);
     this.box = box;
     this.svg = svg("svg", "film-geo") as SVGSVGElement;
@@ -927,15 +1008,26 @@ class GeoStage {
     this.layer.setAttribute("clip-path", `url(${new URL("#" + clipId, document.baseURI).href})`);
     this.svg.appendChild(this.layer);
     this.labels = div("film-labels", host);
-    for (const p of geo.parts) if ("plot" in p) this.fns.set(p.id, compile(p.plot));
-    // a point on a graph may ride off the view; a point on a circle never leaves it
-    for (const [n, d] of Object.entries(geo.points)) if (!Array.isArray(d) && "on" in d && "x" in d) this.riders.add(n);
+    for (const p of geo.parts) if ("plot" in p) {
+      if (typeof p.plot === "string") this.fns.set(p.id, compile(p.plot));
+      else this.curves.set(p.id, paramCurve(p.id, p.plot, p.from, p.to));
+    }
+    // a point on a graph or a path may ride off the view; a point on a circle or a polar curve never leaves it
+    for (const [n, d] of Object.entries(geo.points)) if (!Array.isArray(d) && "on" in d && ("x" in d || ("t" in d && !this.curves.get(d.on)?.r))) this.riders.add(n);
     for (const [n, d] of Object.entries(geo.points)) {
       if (Array.isArray(d) || !("on" in d)) continue;
       const plotPart = geo.parts.find((p) => p.id === d.on && "plot" in p), circ = this.circleOf(d.on);
+      if ("t" in d) {
+        const c = this.curves.get(d.on);
+        if (!c) throw new Error(`Point ${n} is on "${d.on}", which is not a curve in t. A point with t sits on a plot written as { "x": ..., "y": ... } or { "r": ... }.`);
+        onCurve(c, constant(d.t, `Point ${n}: t`), `Point ${n}`);
+        continue;
+      }
+      if ("x" in d && this.curves.has(d.on)) throw new Error(`Point ${n} is on "${d.on}", a curve in t. Place it with t, not x: { "on": "${d.on}", "t": 0 }.`);
       if ("x" in d && !plotPart) throw new Error(`Point ${n} is on "${d.on}", which is not a plot. A point with x sits on a plot; one with deg sits on a circle.`);
       if ("deg" in d && !circ) throw new Error(`Point ${n} is on "${d.on}", which is not a circle. A point with deg sits on a circle; one with x sits on a plot.`);
     }
+    this.checkCurves();
     for (const p of geo.parts) {
       if (!("sweep" in p)) continue;
       const d = geo.points[p.sweep];
@@ -951,6 +1043,12 @@ class GeoStage {
         try { checkGroups(p.groups); } catch (err) { throw new Error(`${p.id}: ${(err as Error).message}`); }
         if (p.names && p.names.length !== p.groups.length) throw new Error(`mosaic ${p.id}: ${p.names.length} names for ${p.groups.length} groups.`);
       }
+      if ("grid" in p) {
+        const n = p.grid[0] * p.grid[1];
+        if (p.cells) cellTexts(p.id, p.cells, gridSize(p));
+        else if (p.later || p.text) throw new Error(`grid ${p.id}: "${p.later ? "later" : "text"}" is about the cells' text; give the grid "cells".`);
+        if (p.fills && p.fills.length > n) throw new Error(`grid ${p.id}: ${p.fills.length} colours in "fills" for ${n} cells.`);
+      }
       if ("table" in p) for (const [i, r] of p.rows.entries()) if (r.cells.length !== p.head.length) throw new Error(`table ${p.id}: row ${i + 1} ("${r.label}") has ${r.cells.length} cells under ${p.head.length} headers.`);
     }
     for (const p of geo.parts) {
@@ -959,6 +1057,18 @@ class GeoStage {
       const m = new BlocksModel(p.id, row.id, p.blocks, row.pieces as Record<string, number>, { squares: p.squares, point: p.point, counts: p.counts, ink: row.ink, inks: row.inks as Record<string, string> | undefined, lines: p.lines });
       if (m.digits.overflow) throw new Error(`blocks ${p.id}: the pieces add up to more than the chart's places can show.`);
       this.blocks.set(p.id, m);
+    }
+    for (const p of geo.parts) if ("tape" in p) {
+      if (geo.stretch) throw new Error(`tape ${p.id}: a stretched graph has no one scale for lengths. Give the tape a figure of its own.`);
+      this.tapes.set(p.id, new TapeModel(p.id, p.rows, p.limits, p.upright));
+    }
+    for (const p of geo.parts) if (isSolid(p)) {
+      for (const n of [p.at, p.slice?.beside]) if (n && !geo.points[n]) throw new Error(`solid ${p.id}: no point named ${n}.`);
+      this.solids.set(p.id, new SolidView(p, { svg, div, tex, num: (v) => fmtNum(v, 2), emph: emphInk, ink: INK, fill: FILL }, this.labels));
+    }
+    for (const p of geo.parts) if ("network" in p) {
+      if (p.at && !geo.points[p.at]) throw new Error(`network ${p.id}: no point named ${p.at}.`);
+      this.nets.set(p.id, new NetworkView(p, { svg, div, tex, prose, ink: INK, fill: FILL, glow: lightAt }, this.labels));
     }
     const thingParts = geo.parts.filter((p): p is ThingsPart => "things" in p);
     if (thingParts.length) {
@@ -973,8 +1083,22 @@ class GeoStage {
       for (const n of [...this.thingsModel.groups.keys(), ...this.thingsModel.things.keys()])
         if (geo.points[n] || geo.parts.some((q) => q.id === n && !("things" in q))) throw new Error(`"${n}" names both a thing and a point or another part. Rename one.`);
     }
+    for (const p of geo.parts) if ("cards" in p) this.cards.set(p.id, new CardsModel(p));
+    for (const p of geo.parts) if ("sets" in p) this.sets.set(p.id, new SetsModel(p));
     this.view0 = geo.view ?? [0, 0, 1, 1];
+    this.planMatrices(entriesList);
     for (const e of entriesList) this.addEntry(e);
+    // naming a cell never brings its grid on: say so, or the beat shows nothing
+    for (const g of this.grids()) {
+      const shown = (id?: string) => !!id && (this.fades.get(id) ?? []).some((f) => f.kind === "show" || f.kind === "draw");
+      if (!g.start && !shown(g.id) && !shown(g.group) && [...this.fades.keys(), ...this.tints.keys()].some((k) => k.startsWith(`${g.id}.`)))
+        this.issues.push(`grid ${g.id}: its cells are named, but the grid itself is never shown. Give it "start": true or show "${g.id}" first.`);
+    }
+    for (const p of geo.parts) {
+      if (!("matrix" in p) || p.start) continue;
+      if (![p.id, p.group].some((id) => id && (this.fades.get(id) ?? []).some((f) => f.kind === "show" || f.kind === "draw")))
+        this.issues.push(`matrix ${p.id} is never shown. Give it "start": true or show "${p.id}"; its entries can still wait ("later").`);
+    }
     // every trade is known now: columns take the width of the widest pile they ever hold,
     // and at least the room their names need at the scale the pulled-back chart will have
     for (const m of this.blocks.values()) {
@@ -983,10 +1107,13 @@ class GeoStage {
         m.fitHeaders(Math.min(box.w / (v[2] - v[0]), box.h / (v[3] - v[1])));
       }
     }
+    this.arrangeTapes();
     if (!geo.view) {
       const fp = geo.parts.find((p): p is Blocks => "blocks" in p && !!p.focus);
       this.view0 = fp ? this.blockView(fp, `${fp.id}.${fp.focus}`, 0) : this.fit();
     }
+    this.arrangeCards();
+    this.arrangeSets();
     // a zoom's window depends on the final layout, so it is worked out last
     let prevTo = this.view0;
     for (const v of this.views) {
@@ -994,13 +1121,127 @@ class GeoStage {
       v.from = prevTo;
       prevTo = v.to;
     }
+    // dots and type keep their size in pixels, so a network is planned at the smallest scale the shot shows
+    const smallest = [this.view0, ...this.views.map((v) => v.to)].map((v) => this.px(0, v)).sort((a, b) => a.s - b.s)[0]!;
+    for (const n of this.nets.values()) n.plan((d) => smallest.map(this.netPlace(n, d, 0)));
     for (const p of geo.parts) this.build(p);
+    const laid = [...this.solids.values()].filter((v) => v.p.slice?.beside).map((v) => ({ v, y: this.base(v.p.slice!.beside!)[1], h: v.spare!.h }));
+    for (const a of laid) a.v.spare!.h = Math.max(...laid.filter((b) => Math.abs(a.y - b.y) < 1e-9).map((b) => b.h));
+    this.matrixView?.buildWorks();
     // things paint above every other part: a frame, a plate or a line never covers one
     if (this.thingLayer) this.layer.appendChild(this.thingLayer);
     this.size = (Math.abs(this.view0[2]! - this.view0[0]!)) / box.w;
   }
+  /**
+   * A tape's text is set in pixels and its bars in units, so its rows are laid
+   * out at the scale the figure will have; without a view, that scale follows
+   * from the layout. A few rounds settle it.
+   */
+  arrangeTapes() {
+    const parts = this.geo.parts.filter((p): p is TapePart => "tape" in p);
+    if (!parts.length) return;
+    const views = parts.map((p) => {
+      const v = new TapeView(p, this.tapes.get(p.id)!, { tex, prose, ink: INK, layer: this.layer, labels: this.labels });
+      this.tapeViews.set(p.id, v);
+      return v;
+    });
+    const scaleOf = (v: number[]) => Math.min(this.box.w / (v[2]! - v[0]!), this.box.h / (v[3]! - v[1]!));
+    let s = this.geo.view ? scaleOf(this.geo.view) : this.box.w / (1.14 * Math.max(...parts.map((p) => p.w)));
+    const share = (this.box.h * 0.84 - FOOT * (views.length - 1)) / views.length, view = this.geo.view;
+    for (let i = 0; i < 12; i++) {
+      // inside an author's view, a tape has the room from its corner down to the view's foot
+      for (const v of views) v.arrange(s, view ? Math.max(80, Math.min(this.box.h, (this.base(v.p.tape)[1] - view[1]) * s)) : share);
+      if (this.geo.view) break;
+      const next = scaleOf(this.fit());
+      if (Math.abs(next - s) < 0.01) break;
+      s = next;
+    }
+    // names that do not fit side by side are the author's to fix
+    for (const v of views) for (const m of v.layout.issues) this.tableIssues.add(m);
+  }
+  /** Lay out each cards part in the room it has, once every move is known. */
+  arrangeCards() {
+    for (const p of this.geo.parts) {
+      if (!("cards" in p)) continue;
+      if (this.geo.stretch) throw new Error(`cards ${p.id}: a stretched graph squeezes its card. Give the cards a figure of their own.`);
+      const v = new CardsView(p, this.cards.get(p.id)!, { prose, layer: this.layer, labels: this.labels, struck: STRUCK });
+      this.cardViews.set(p.id, v);
+      const { s } = this.px(0, this.view0), room = this.cardsRoom(p);
+      this.issues.push(...v.arrange(s, room.w, room.h), ...v.unseen((t) => (ids, start) => this.chainState(ids, start, t)));
+    }
+  }
+  /** The room a cards part has, in pixels of the opening view: what the author gave, or the whole figure inside its margin. */
+  cardsRoom(p: CardsPart) {
+    const { s } = this.px(0, this.view0), edge = Math.min(this.box.w, this.box.h) * 0.065;
+    return p.at ? { w: p.w! * s, h: p.h! * s } : { w: this.box.w - 2 * edge, h: this.box.h - 2 * edge };
+  }
+  /** A cards part's corner on the card at t. Cards that fill the figure are centred in it. */
+  cardsAt(p: CardsPart, t: number): P {
+    if (p.at) return this.px(t).map(this.at(p.at, t));
+    const l = this.cardViews.get(p.id)!.layout, a = this.px(0, this.view0), v = this.view0;
+    const corner: P = [(this.box.w - l.w) / 2, (this.box.h - l.h) / 2], o = a.map([v[0]!, v[3]!]);
+    return this.px(t).map([v[0]! + (corner[0] - o[0]) / a.s, v[3]! - (corner[1] - o[1]) / a.s]);
+  }
+  /** Lay out each sets part in the room it has, once every move is known. */
+  arrangeSets() {
+    for (const p of this.geo.parts) {
+      if (!("sets" in p)) continue;
+      if (this.geo.stretch) throw new Error(`sets ${p.id}: a stretched graph would squash the circles. Give the sets a figure of their own.`);
+      const v = new SetsView(p, this.sets.get(p.id)!, {
+        tex, prose, layer: this.layer, labels: this.labels,
+        tint: (key, t) => ({ fill: this.tinted("transparent", [key], t), ink: this.inkOver("none", [key], t) }),
+      });
+      this.setViews.set(p.id, v);
+      const { s } = this.px(0, this.view0), edge = this.setsEdge();
+      this.issues.push(...v.arrange(s, p.at ? p.w! * s : this.box.w - 2 * edge, p.at ? p.h! * s : this.box.h - 2 * edge), ...v.unseen((t) => (ids, start) => this.chainState(ids, start, t)));
+    }
+  }
+  /** The margin round sets that fill the figure. */
+  setsEdge() { return Math.min(this.box.w, this.box.h) * 0.065; }
+  /** A sets part's corner on the card at t. */
+  setsAt(p: SetsPart, t: number): P {
+    if (p.at) return this.px(t).map(this.at(p.at, t));
+    const a = this.px(0, this.view0), v = this.view0, o = a.map([v[0]!, v[3]!]), edge = this.setsEdge();
+    return this.px(t).map([v[0]! + (edge - o[0]) / a.s, v[3]! - (edge - o[1]) / a.s]);
+  }
+  /** An action on sets. True when it was, and nothing is left to do. */
+  setsEntry(e: Entry, targets: string[]): boolean {
+    const a = e.a as any, m = targets.map((n) => this.sets.get(n.split(".")[0]!)).find((x) => x);
+    if (!m) {
+      if (a.do === "move" && a.target) throw new Error(`move "${a.target}": no sets part has that name. Everything else moves by its "points".`);
+      return false;
+    }
+    if (["show", "hide", "draw", "highlight", "dim", "tint"].includes(a.do)) {
+      for (const n of targets) {
+        if (this.sets.get(n.split(".")[0]!) !== m) continue;
+        const sub = m.check(n, a.do);
+        if (["show", "hide", "draw", "dim"].includes(a.do) && !m.sets.includes(sub) && m.regionsOf(sub).length)
+          throw new Error(`${a.do} "${n}": a region is always there. Highlight or tint it. Sets, members and counts are shown, hidden and dimmed.`);
+      }
+      return false;
+    }
+    if (a.do === "send") {
+      if (Array.isArray(a.to)) throw new Error(`send "${targets.join(", ")}": members go to one region. Use a send for each.`);
+      e.dur = m.send(targets, a.to, e.t0, a.dur ?? 0.9);
+    } else if (a.do === "move") {
+      if (a.dur === undefined) e.dur = 1.8;
+      m.move(a.target, a, e.t0, e.dur);
+    } else throw new Error(`${a.do} "${targets.join(", ")}": a set's members are sent, its circles are moved, its regions are tinted; all are shown, hidden and highlighted.`);
+    return true;
+  }
   fit() {
-    const pts = Object.keys(this.geo.points).filter((k) => !this.riders.has(k)).map((k) => this.base(k));
+    // matrices alone fill their card
+    if (this.matrices && this.geo.parts.every((p) => "matrix" in p)) {
+      const { x, y, w, h } = this.matrixBox(0, true), pad = 0.035 * Math.max(w, h);
+      return [x - pad, y - pad, x + w + pad, y + h + pad];
+    }
+    // a point beside a network's dot is placed in pixels, once the view is known; the network's own extent covers it
+    const onNet = (k: string) => { const d = this.geo.points[k]!; return !Array.isArray(d) && "anchor" in d && this.nets.has(d.anchor[0]); };
+    const pts = Object.keys(this.geo.points).filter((k) => !this.riders.has(k) && !onNet(k)).map((k) => this.base(k));
+    for (const n of this.nets.values()) {
+      const c: P = n.p.at ? this.base(n.p.at) : [0, 0];
+      for (const q of n.extent()) pts.push([c[0] + q[0], c[1] + q[1]]);
+    }
     for (const g of this.grids()) {
       const a = this.base(g.at), [cw, ch] = cellSize(g);
       pts.push(a, [a[0] + g.grid[0] * cw, a[1] - g.grid[1] * ch]);
@@ -1015,19 +1256,48 @@ class GeoStage {
       // a live count sits under the group: about one thing's height
       pts.push(a, [a[0] + layout.w, a[1] - layout.h - (p.count ? layout.thing : 0)]);
     }
+    // labels keep their size in pixels: room for them at about the scale the picture will have
+    const spread = (k: 0 | 1, list: P[]) => Math.max(...list.map((p) => p[k])) - Math.min(...list.map((p) => p[k]));
+    const bare = [...this.solids.values()].flatMap((v) => { const { own, flat } = v.extent(Infinity), a = this.base(v.p.at), b = flat ? this.base(v.p.slice!.beside!) : a; return [...own.map((q): P => [a[0] + q[0], a[1] + q[1]]), ...(flat ?? []).map((q): P => [b[0] + q[0], b[1] + q[1]])]; });
+    const scale = bare.length ? 0.7 * Math.min(this.box.w / spread(0, [...pts, ...bare]), this.box.h / spread(1, [...pts, ...bare])) : 1;
+    for (const v of this.solids.values()) {
+      const { own, flat } = v.extent(scale), a = this.base(v.p.at);
+      for (const q of own) pts.push([a[0] + q[0], a[1] + q[1]]);
+      if (flat) { const b = this.base(v.p.slice!.beside!); for (const q of flat) pts.push([b[0] + q[0], b[1] + q[1]]); }
+    }
+    if (this.matrices) { const b = this.matrixBox(0, true); pts.push([b.x, b.y], [b.x + b.w, b.y + b.h]); }
     for (const p of this.geo.parts) {
       if ("bar" in p) {
         const a = this.base(p.bar);
         pts.push([a[0] - 3.5, a[1] - p.h - 4.6], [a[0] + p.w + 1.1, a[1] + 2.1]);
+      }
+      if ("tape" in p) {
+        const a = this.base(p.tape);
+        pts.push(a, [a[0] + p.w, a[1] - this.tapeViews.get(p.id)!.tall]);
       }
       if (!("table" in p) && !("mosaic" in p)) continue;
       const b = "table" in p ? tableBox(this.tableSpec(p, 0, true)) : slabBox(this.mosaicSpec(p, 0, true), 1);
       const whole = "table" in p ? b : { x: this.base(p.mosaic)[0], y: this.base(p.mosaic)[1] - p.h, w: p.w, h: p.h };
       pts.push([whole.x, whole.y], [whole.x + whole.w, whole.y + whole.h]);
     }
+    for (const c of this.curves.values()) pts.push(...(curveBox(c) ?? []));
+    for (const p of this.geo.parts) {
+      // the angles are named outside the last circle
+      const k = "axes" in p && p.axes === "polar" ? p.r * (p.angles === "none" ? 1 : 1.12) : "circle" in p && p.through ? this.radiusOf(p, 0, true) : 0;
+      if (!k) continue;
+      const c: P = "circle" in p ? this.base(p.circle) : [0, 0];
+      pts.push([c[0] - k, c[1] - k], [c[0] + k, c[1] + k]);
+    }
+    for (const p of this.geo.parts) if ("cards" in p && p.at) { const a = this.base(p.at); pts.push(a, [a[0] + p.w!, a[1] - p.h!]); }
+    // cards alone fill the figure: any window will do
+    if (!pts.length && this.cards.size) return [0, 0, this.box.w / 100, this.box.h / 100];
+    for (const p of this.geo.parts) if ("sets" in p && p.at) { const a = this.base(p.at); pts.push(a, [a[0] + p.w!, a[1] - p.h!]); }
+    // sets alone fill the figure: any window will do
+    if (!pts.length && this.sets.size) return [0, 0, this.box.w / 100, this.box.h / 100];
     if (!pts.length) throw new Error("The figure has nothing to fit a view to.");
     const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
-    const pad = 0.12 * Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
+    // a tape's labels already have their room in it, and a phone needs the width
+    const pad = (this.tapeViews.size ? 0.07 : 0.12) * Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
     return [Math.min(...xs) - pad, Math.min(...ys) - pad, Math.max(...xs) + pad, Math.max(...ys) + pad];
   }
   base(name: string): P {
@@ -1039,7 +1309,8 @@ class GeoStage {
       return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
     }
     if ("on" in d && "x" in d) return [d.x, this.fn(d.on)(d.x)];
-    if ("on" in d) { const c = this.circleOf(d.on)!; return onCircle(this.base(c.circle), c.r, d.deg); }
+    if ("on" in d && "t" in d) return this.curves.get(d.on)!.at(this.tOf(name, -Infinity));
+    if ("on" in d) { const c = this.circleOf(d.on)!; return onCircle(this.base(c.circle), this.radiusOf(c, 0, true), d.deg); }
     if ("foot" in d) return [this.base(d.foot)[0], 0];
     if ("cell" in d) return this.cellAt(d.cell[0], d.cell[1], 0, true);
     if ("anchor" in d) return this.anchorAt(d.anchor[0], d.anchor[1], 0, true);
@@ -1056,14 +1327,121 @@ class GeoStage {
   barSpec(p: BarPart, t: number, still = false): BarSpec {
     return { at: still ? this.base(p.bar) : this.at(p.bar, t), w: p.w, h: p.h, whole: p.whole, divisions: p.divisions };
   }
-  /** A named point of a table or a mosaic. */
+  /**
+   * The figure's matrices and what is done to them, in the order of time. The
+   * whole plan is known before anything is laid out, so every width and the
+   * bench's room are there from the first frame.
+   */
+  planMatrices(entries: Entry[]) {
+    // two cards that change places are the cards' own (cardsEntry)
+    const list = entries.filter((e) => e.a.do !== "swap" || ![e.a.target].flat().some((n) => this.geo.parts.some((p) => "cards" in p && p.id === n.split(".")[0])));
+    const parts = this.geo.parts.filter((p): p is MatrixPart => "matrix" in p);
+    if (!parts.length) {
+      const lost = list.find((e) => MATRIX_ACTS.includes(e.a.do));
+      if (lost) throw new Error(`"${lost.a.do}" works on a matrix${lost.a.do === "swap" ? " or on cards" : ""}, and this figure has no part of that name.`);
+      return;
+    }
+    if (this.geo.stretch) throw new Error(`matrix ${parts[0]!.id}: a matrix cannot share a stretched graph.`);
+    const stray = parts.slice(1).find((p) => p.at || p.size);
+    if (stray) throw new Error(`matrix ${stray.id}: the kit lays the matrices out together. Give "at" and "size" to the first one, ${parts[0]!.id}.`);
+    if (this.geo.parts.length > parts.length && !parts[0]!.at) throw new Error(`matrix ${parts[0]!.id}: beside other parts, say where the matrices go: "at" (a point, their top-left corner) and "size" (one entry's height) on ${parts[0]!.id}.`);
+    const m = (this.matrices = new Matrices(parts as MatrixInput[]));
+    const targets = (x: string | string[]) => (Array.isArray(x) ? x : [x]);
+    const isMatrix = (x: string) => m.mats.has(x.split(".")[0]!);
+    const land = (key: string, t0: number) => { if (!this.fades.has(key)) this.fades.set(key, []); this.fades.get(key)!.push({ kind: "show", t0, dur: 0.01 }); };
+    for (const e of list) {
+      const a = e.a;
+      if (a.do === "multiply") {
+        e.dur = m.multiply(a, e.t0, e.dur, e.words);
+        const to = m.works.at(-1)!.land;
+        if (to) land(`${to.id}.${to.place.join(".")}`, to.t0 + to.dur);
+      } else if (a.do === "swap") m.swap(targets(a.target), e.t0, e.dur);
+      else if (a.do === "negate") m.negate(targets(a.target), e.t0, e.dur);
+      else if (a.do === "divide") m.divide(targets(a.target), a.by, e.t0, e.dur);
+      else if (a.do === "hide") for (const n of targets(a.target)) { if (isMatrix(n) && n.endsWith(".work")) m.clear(e.t0); }
+      else if (a.do === "send" && targets(a.to).some(isMatrix)) this.planArrival(a, e, m);
+    }
+    m.layout();
+    this.matrixView = new MatricesView(m, {
+      svg, div, tex, prose, ease, emphInk, roundRect, INK, FILL,
+      state: (ids, start, t) => this.chainState(ids, start, t),
+      lights: list.flatMap((e) => (e.a.do === "highlight" ? targets(e.a.target) : [])),
+      tinted: (key, t) => (this.tints.has(key) ? { fill: this.tinted("none", [key], t), ink: this.inkOver("none", [key], t) } : undefined),
+      givens: (id) => this.givens.get(id) ?? [],
+    }, this.labels);
+  }
+  /** `send` an equation of the board into a matrix. The film finds the line and flies the entries (`Film.drawArrivals`). */
+  planArrival(a: Extract<Action, { do: "send" }>, e: Entry, m: Matrices) {
+    const tos = Array.isArray(a.to) ? a.to : [a.to], what = `send "${a.target}" to ${tos.join(", ")}`;
+    if (Array.isArray(a.target)) throw new Error(`${what}: send one equation at a time, by its line's id.`);
+    const line = this.lines?.(a.target);
+    if (!line) throw new Error(`${what}: no "write" line on the board has the id "${a.target}" by then.`);
+    const letters = [...m.mats.values()].find((x) => x.n === 1 && x.tokens.every((k) => /^[A-Za-z](_\w)?$/.test(k.texts[0]!.tex)));
+    const vars = a.vars ?? letters?.tokens.map((k) => k.texts[0]!.tex);
+    if (!vars) throw new Error(`${what}: say the order of the unknowns: "vars": ["x", "y"].`);
+    let read: ReturnType<typeof readEquation>;
+    try { read = readEquation(line, vars); } catch (err) { throw new Error(`${what}: ${(err as Error).message}.`); }
+    // one entry after another across the row, then the constant; the action's time is the whole run
+    const flights: Omit<Arrival, "t0" | "dur" | "line">[] = [];
+    for (const to of tos) {
+      const [id, ...rest] = to.split("."), sub = rest.join("."), places = m.places(id!, sub, what), whole = /^row\./.test(sub) && places.length === vars.length && !(places.length === 1 && tos.length > 1 && flights.length);
+      if (!whole && places.length !== 1) throw new Error(`${what}: ${to} has ${places.length} entries for ${vars.length} unknowns. Coefficients go to a row (A.row.1), the constant to one entry (B.1.1).`);
+      places.forEach((place, i) => {
+        const says = tokenTex(m.at(m.mat(id!, what), place, e.t0), e.t0), want = whole ? read.row[i]! : read.constant, value = readTerms(says);
+        if (!value || !sameTerms(value, want)) throw new Error(`${what}: the line gives ${whole ? `${vars[i]} the coefficient` : "the constant"} ${[...want.values()].map((q) => (q.d === 1 ? q.n : `${q.n}/${q.d}`))[0] ?? 0}, but ${id}.${place.join(".")} says ${says}.`);
+        flights.push({ id: id!, place, tex: says, letter: whole ? vars[i] : undefined });
+      });
+    }
+    const each = e.dur, step = 0.4;
+    flights.forEach((f, i) => {
+      const arrival: Arrival = { ...f, line: a.target as string, t0: e.t0 + i * step, dur: each }, key = `${f.id}.${f.place.join(".")}`;
+      this.arrivals.push(arrival);
+      if (!this.fades.has(key)) this.fades.set(key, []);
+      this.fades.get(key)!.push({ kind: "show", t0: arrival.t0 + each, dur: 0.01 });
+    });
+    e.dur = each + step * (flights.length - 1) + 0.05;
+  }
+  /** Where the matrices' own units sit on the figure at t: their top-left corner, and one entry's height. */
+  matrixAt(t: number, still = false): { at: P; size: number } {
+    const p = this.geo.parts.find((x): x is MatrixPart => "matrix" in x)!;
+    return { at: p.at ? (still ? this.base(p.at) : this.at(p.at, t)) : [0, 0], size: p.size ?? 1 };
+  }
+  matrixBox(t: number, still = false): Box {
+    const { at, size } = this.matrixAt(t, still), b = this.matrices!.box;
+    return { x: at[0] + b.x * size, y: at[1] + b.y * size, w: b.w * size, h: b.h * size };
+  }
+  /** How the matrices' units map to the card at t. */
+  matrixFrame(t: number, map: (q: P) => P, s: number) {
+    const { at, size } = this.matrixAt(t);
+    return { px: (q: P) => map([at[0] + q[0] * size, at[1] + q[1] * size]), u: size * s };
+  }
+  /** Where a network's dot is, in the figure's units. */
+  netPlace(n: NetworkView, dot: string, t: number): P {
+    const c: P = n.p.at ? this.at(n.p.at, t) : [0, 0], q = n.model.dot(dot)!.at;
+    return [c[0] + q[0], c[1] + q[1]];
+  }
+  /** A named point of a table, a mosaic, a matrix, a bar, a solid or a network. */
   anchorAt(id: string, name: string, t: number, still = false): P {
     const p = this.geo.parts.find((x) => x.id === id);
     if (!p) throw new Error(`anchor: no part is named ${id}`);
     if ("table" in p) return tableAnchor(this.tableSpec(p, t, still), name);
+    if ("matrix" in p) { const { at, size } = this.matrixAt(t, still), q = this.matrices!.anchor(id, name); return [at[0] + q[0] * size, at[1] + q[1] * size]; }
     if ("mosaic" in p) return mosaicAnchor(this.mosaicSpec(p, t, still), name);
     if ("bar" in p) return barAnchor(this.barSpec(p, t, still), name, shadedAt(this.barShades.get(id) ?? [], t));
-    throw new Error(`anchor: ${id} is not a table, mosaic or bar`);
+    if ("tape" in p) {
+      const a = still ? this.base(p.tape) : this.at(p.tape, t), q = this.tapeViews.get(id)!.anchor(name, t);
+      return [a[0] + q[0], a[1] + q[1]];
+    }
+    const solid = this.solids.get(id);
+    if (solid) { const a = still ? this.base(solid.p.at) : this.at(solid.p.at, t), q = solid.anchor(name, still ? 0 : t); return [a[0] + q[0], a[1] + q[1]]; }
+    const net = this.nets.get(id);
+    if (net) {
+      // planned in pixels, where a dot has its size; back to the figure's units
+      const { map } = this.px(t, still ? this.view0 : undefined), o = map([0, 0]), u = map([1, 1]);
+      const q = net.anchor(name, (d) => map(this.netPlace(net, d, still ? 0 : t)));
+      return [(q[0] - o[0]) / (u[0] - o[0]), (q[1] - o[1]) / (u[1] - o[1])];
+    }
+    throw new Error(`anchor: ${id} is not a table, matrix, mosaic, bar, tape, solid or network`);
   }
   /** The circle part a point turns on. */
   circleOf(id: string) {
@@ -1075,6 +1453,92 @@ class GeoStage {
     const d = this.geo.points[name];
     if (!d || Array.isArray(d) || !("on" in d) || !("deg" in d)) throw new Error(`${name} is not a point on a circle`);
     return glided(d.deg, this.glides.filter((g) => g.name === name), t, ease);
+  }
+  /** Where a point on a curve in t has got to: where it was placed, then every glide of it. */
+  tOf(name: string, t: number) {
+    const d = this.geo.points[name];
+    if (!d || Array.isArray(d) || !("on" in d) || !("t" in d)) throw new Error(`${name} is not a point on a curve in t`);
+    return glided(onCurve(this.curves.get(d.on)!, constant(d.t, name), name), this.glides.filter((g) => g.name === name), t, ease);
+  }
+  /** A circle's radius now: its own, or the distance to the point it passes through. */
+  radiusOf(c: CirclePart, t: number, still = false): number {
+    if (!c.through) return c.r!;
+    const o = still ? this.base(c.circle) : this.at(c.circle, t), q = still ? this.base(c.through) : this.at(c.through, t);
+    return Math.hypot(q[0] - o[0], q[1] - o[1]);
+  }
+  /** Where a circle's arc starts and how far it runs, counterclockwise in degrees. A point that turns on this circle keeps counting, so a full turn is a full circle. */
+  arcOf(c: CirclePart, t: number): { a: number; span: number } {
+    let toward = false;
+    const [a, b] = c.arc!.map((e) => {
+      if (typeof e === "number") return e;
+      const d = this.geo.points[e];
+      if (d && !Array.isArray(d) && "on" in d && "deg" in d && d.on === c.id) return this.degOf(e, t);
+      toward = true;
+      return direction(this.at(c.circle, t), this.at(e, t));
+    }) as [number, number];
+    const span = b - a;
+    return { a, span: toward || span < 0 ? ((span % 360) + 360) % 360 : span };
+  }
+  /** Circles through a point, arcs, curves in t and polar grids: what an author got wrong, said before anything is drawn. */
+  checkCurves() {
+    const { points, parts } = this.geo;
+    const known = (n: string, where: string) => { if (!points[n]) throw new Error(`${where}: no point is named ${n}.`); };
+    /** Every point a point is built from, through circles whose radius another point sets. */
+    const reach = (n: string, seen: Set<string>): Set<string> => {
+      const d = points[n];
+      if (seen.has(n) || !d) return seen;
+      seen.add(n);
+      if (Array.isArray(d)) return seen;
+      const c = "on" in d && "deg" in d ? this.circleOf(d.on) : undefined;
+      const next = "mid" in d ? d.mid : "along" in d ? d.along : "foot" in d ? [d.foot] : c ? [c.circle, ...(c.through ? [c.through] : [])] : [];
+      for (const m of next) reach(m, seen);
+      return seen;
+    };
+    for (const p of parts) {
+      if ("circle" in p) {
+        if ((p.r === undefined) === (p.through === undefined)) throw new Error(`circle ${p.id}: give "r" (a radius) or "through" (a point it passes through), one of them.`);
+        if (p.through) {
+          known(p.through, `circle ${p.id}: through`);
+          if (p.through === p.circle) throw new Error(`circle ${p.id}: it cannot pass through its own center, ${p.circle}.`);
+          const from = reach(p.through, reach(p.circle, new Set()));
+          for (const n of from) {
+            const d = points[n]!;
+            if (!Array.isArray(d) && "on" in d && d.on === p.id) throw new Error(`circle ${p.id}: its radius depends on ${n}, which sits on the circle itself. Pass it through a point that is placed without it.`);
+          }
+        }
+        if (p.arc) {
+          if (p.fill && p.fill !== "none") throw new Error(`circle ${p.id}: an arc is a line, so it takes no fill. Fill a sector with "sweep".`);
+          const [a, b] = p.arc;
+          for (const e of p.arc) if (typeof e === "string") known(e, `circle ${p.id}: arc`);
+          if (typeof a === "number" && typeof b === "number" && (b <= a || b - a > 360)) throw new Error(`circle ${p.id}: an arc runs counterclockwise from its first angle to a larger one, at most 360 degrees on: [${a}, ${b < a ? b + 360 : a + 90}], not [${a}, ${b}].`);
+        }
+      }
+      if ("plot" in p && p.upto && this.curves.has(p.id)) {
+        const d = points[p.upto];
+        if (!d || Array.isArray(d) || !("on" in d) || !("t" in d) || d.on !== p.id) throw new Error(`plot ${p.id}: "upto" must name a point on this curve, placed as { "on": "${p.id}", "t": 0 }; ${p.upto} is not one.`);
+      }
+      if ("axes" in p && p.axes === "polar") {
+        if (this.geo.stretch) throw new Error(`axes ${p.id}: a polar grid needs true circles. Take "stretch" off the figure.`);
+        this.polar.set(p.id, polarGrid(p.id, p));
+      }
+    }
+  }
+  /** What @t, @deg or @r reads at time t. */
+  curveValue(what: "t" | "deg" | "r", who: string, t: number): number {
+    const c = this.circleOf(who);
+    if (c) { if (what === "r") return this.radiusOf(c, t); }
+    const d = this.geo.points[who], on = d && !Array.isArray(d) && "on" in d ? d : undefined;
+    if (on && "t" in on) {
+      const curve = this.curves.get(on.on)!, v = this.tOf(who, t);
+      if (what === "t") return v;
+      if (curve.r) return what === "r" ? curve.r(v) : (v * 180) / Math.PI;
+    }
+    if (on && "deg" in on && what === "deg") return this.degOf(who, t);
+    throw new Error({
+      t: `@t reads a point placed with t on a curve; ${who} is not one`,
+      deg: `@deg reads a point on a polar curve or a circle; ${who} is not one`,
+      r: `@r reads a point on a polar curve, or a circle by its id; ${who} is neither`,
+    }[what]);
   }
   /** Where a point is at time t: its definition, then every move of it in order. */
   at(name: string, t: number, upto = Infinity): P {
@@ -1176,9 +1640,10 @@ class GeoStage {
       const x = glided(d.x, this.glides.filter((g) => g.name === name), t, ease);
       return [x, this.fn(d.on)(x)];
     }
+    if ("on" in d && "t" in d) return this.curves.get(d.on)!.at(this.tOf(name, t));
     if ("on" in d) {
       const c = this.circleOf(d.on)!;
-      return onCircle(this.at(c.circle, t), c.r, this.degOf(name, t));
+      return onCircle(this.at(c.circle, t), this.radiusOf(c, t), this.degOf(name, t));
     }
     if ("foot" in d) return [this.at(d.foot, t)[0], 0];
     if ("anchor" in d) return this.anchorAt(d.anchor[0], d.anchor[1], t);
@@ -1204,17 +1669,51 @@ class GeoStage {
     const dirs = (p.labels ?? []).filter((l) => l.on === on || l.on.startsWith(on + ".")).map((l) => l.dir ?? "n");
     return zoomView(m.boxOf(target, t), dirs);
   }
+  /**
+   * A network plans its own actions, and lengthens a walk to its own pace. What
+   * is left of the action for the figure's other parts comes back, or null.
+   */
+  netEntry(e: Entry): Action | null {
+    const a = e.a as any, own = a.do === "take" || a.do === "skip" || a.do === "reverse" || a.do === "walk";
+    if (!this.nets.size && !own) return e.a;
+    if (a.target === undefined) return e.a;
+    const at = { t0: e.t0, dur: e.dur, end: e.highlightEnd ?? e.beatEnd, set: a.dur !== undefined };
+    const rest: string[] = [];
+    for (const n of Array.isArray(a.target) ? a.target as string[] : [a.target as string]) {
+      const [id, ...sub] = n.split(".");
+      const net = this.nets.get(id!), group = net ? [] : [...this.nets.values()].filter((x) => (x.p as NetworkPart).group === n);
+      if (!net && own) throw new Error(`${a.do} "${n}": no network is named ${id}.`);
+      if (net && !own && !["show", "hide", "draw", "highlight", "tint"].includes(a.do)) throw new Error(`${a.do} "${n}": ${id} is a network. Its links are taken, skipped and reversed, its dots and regions tinted, and a marker walks it; move it whole by its "at" point.`);
+      for (const x of net ? [net] : group) e.dur = x.model.apply({ ...a, target: sub.join(".") } as NetAction, at);
+      if (!net && (!group.length || this.geo.parts.some((q) => q.group === n && !("network" in q)))) rest.push(n);
+    }
+    return rest.length ? { ...a, target: Array.isArray(a.target) ? rest : rest[0] } as Action : null;
+  }
   addEntry(e: Entry) {
-    const a = e.a as any;
+    const a = this.netEntry(e) as any;
+    if (!a) return;
     const list = (x: string | string[]) => (Array.isArray(x) ? x : [x]);
+    if (this.cardsEntry(e, a.target === undefined ? [] : list(a.target))) return;
+    // a matrix's own actions were planned before the figure was laid out (planMatrices)
+    if (MATRIX_ACTS.includes(a.do) || (a.do === "send" && list(a.to).some((x) => this.matrices?.mats.has(x.split(".")[0]!)))) return;
+    if (this.tapes.size && this.tapeEntry(e, list(a.target ?? []))) return;
+    if (this.setsEntry(e, a.target === undefined ? [] : list(a.target))) return;
     if (a.do === "arrive" || a.do === "count" || a.do === "send" || a.do === "leave") {
       if (!this.thingsModel) throw new Error(`"${a.do}" acts on things, but this figure has no things part.`);
       // the plan owns the timing: one thing after another, or each on its counted word
       e.dur = this.thingsModel.apply(a, { t0: e.t0, beatEnd: e.hold ?? e.beatEnd, run: e.run });
+    } else if (a.do === "slice" || a.do === "lean" || a.do === "fill" || (a.do === "partition" && this.solids.has(a.target))) {
+      for (const n of list(a.target)) {
+        const v = this.solids.get(n);
+        if (!v) throw new Error(`${a.do} "${n}": no solid has that name.`);
+        if (a.do === "partition" && (a.into === undefined || a.name !== undefined || a.rest !== undefined)) throw new Error(`partition ${n}: a solid is parted "into" equal layers. "size", "name" and "rest" belong to a tape's piece.`);
+        v.model.apply(a, { t0: e.t0, dur: e.dur });
+      }
     } else if (a.do === "partition" || a.do === "shade") {
       const p = this.geo.parts.find(x => x.id === a.target);
       if (!p || !("bar" in p)) throw new Error(`${a.do}: ${a.target} is not a bar.`);
       if (a.do === "partition") {
+        if (typeof a.into !== "number" || a.name !== undefined || a.rest !== undefined) throw new Error(`partition ${a.target}: a bar is cut "into" equal parts. "size", "name" and "rest" belong to a tape's piece.`);
         if (!this.barCuts.has(p.id)) this.barCuts.set(p.id, []);
         this.barCuts.get(p.id)!.push({ t0: e.t0, dur: e.dur, into: a.into });
       } else {
@@ -1226,6 +1725,7 @@ class GeoStage {
       this.blockModel(a.target, "cut").cut(a.into, e.t0, e.dur);
     } else if (a.do === "split") {
       const m = this.blockModel(a.target, "split");
+      if (a.into) throw new Error(`split "${a.target}": "into" cuts a tape's piece; base-ten blocks split into ten of the next place.`);
       const parts = a.target.split(".");
       if (parts.length !== 3 || parts[1] !== m.rowId) throw new Error(`split "${a.target}": name a pile, like ${m.chartId}.${m.rowId}.tenths.`);
       // one split may be slowed with `dur`; a run of `n` keeps its quick cuts and spends `dur` on the whole run
@@ -1250,10 +1750,12 @@ class GeoStage {
     } else if (a.do === "given") {
       const [id, ...rest] = (a.target as string).split(".");
       const p = this.geo.parts.find((x) => x.id === id);
-      if (!p || (!("table" in p) && !("mosaic" in p))) throw new Error(`given "${a.target}": no table or mosaic is named ${id}.`);
+      if (!p || (!("table" in p) && !("mosaic" in p) && !("grid" in p) && !("matrix" in p))) throw new Error(`given "${a.target}": no table, matrix, mosaic or grid is named ${id}.`);
       const target = rest.length ? rest.join(".") : null;
       if (target !== null) {
         if ("table" in p) tableRegion(this.tableSpec(p, e.t0, true), target);
+        else if ("grid" in p) runOf(id, target, gridSize(p));
+        else if ("matrix" in p) this.matrices!.places(id!, target, "given");
         else {
           const m = target.match(/^slab\.(\d+)$/);
           if (!m) throw new Error(`given "${a.target}": a mosaic is restricted to a slab (${id}.slab.1), or released with "${id}".`);
@@ -1265,11 +1767,14 @@ class GeoStage {
     } else if (a.do === "glide") {
       const d = this.geo.points[a.point];
       if (!d || Array.isArray(d) || !("on" in d)) throw new Error(`glide needs a point on a plot or a circle; ${a.point} is not one`);
-      if ((a.x === undefined) === (a.deg === undefined)) throw new Error(`glide ${a.point}: give x (along a plot) or deg (around a circle), not both.`);
+      if (["x", "t", "deg"].filter((k) => a[k] !== undefined).length !== 1) throw new Error(`glide ${a.point}: give x (along a plot), t (along a curve in t) or deg (around a circle), one of them.`);
+      if ("t" in d && a.t === undefined) throw new Error(`glide ${a.point}: ${a.point} sits on a curve in t; glide it with t, not ${a.x === undefined ? "deg" : "x"}.`);
+      if (!("t" in d) && a.t !== undefined) throw new Error(`glide ${a.point}: ${a.point} is not on a curve in t; glide it with ${"x" in d ? "x" : "deg"}, not t.`);
       if ("x" in d && a.x === undefined) throw new Error(`glide ${a.point}: ${a.point} sits on a plot; glide it with x, not deg.`);
       if ("deg" in d && a.deg === undefined) throw new Error(`glide ${a.point}: ${a.point} sits on a circle; glide it with deg, not x.`);
       const prev = [...this.glides].reverse().find((g) => g.name === a.point);
-      const start = "x" in d ? d.x : d.deg, to = "x" in d ? a.x : a.deg;
+      const start = "x" in d ? d.x : "t" in d ? this.tOf(a.point, -Infinity) : d.deg;
+      const to = "x" in d ? a.x : "t" in d ? onCurve(this.curves.get(d.on)!, constant(a.t, `glide ${a.point}: t`), `glide ${a.point}`) : a.deg;
       this.glides.push({ name: a.point, t0: e.t0, dur: e.dur, from: prev ? prev.to : start, to });
     } else if (a.do === "move") {
       for (const [name, to] of Object.entries(a.points) as [string, Target][]) {
@@ -1286,6 +1791,7 @@ class GeoStage {
     } else if (a.do === "view") {
       this.views.push({ t0: e.t0, dur: e.dur, from: this.view0, to: a.to });
     } else if (a.do === "turn" || a.do === "flip" || a.do === "slide") {
+      for (const n of list(a.target)) if (this.matrices?.mats.has(n)) throw new Error(`${a.do}: ${n} is a matrix. The kit lays matrices out; move the point in the first one's "at", or use multiply, swap, negate and divide.`);
       for (const n of list(a.target)) if (this.thingsModel?.has(n)) throw new Error(`${a.do}: ${n} is a thing. Things move with "send" (to another group), "arrive" and "leave".`);
       this.xforms.push({
         targets: new Set(list(a.target)),
@@ -1296,13 +1802,22 @@ class GeoStage {
         about: a.about ? this.at(a.about, e.t0) : undefined,
         over: a.over ? [this.at(a.over[0], e.t0), this.at(a.over[1], e.t0)] : undefined,
       });
-    } else if (a.do === "show" || a.do === "hide" || a.do === "draw" || a.do === "highlight") {
+    } else if (a.do === "tint") {
+      for (const n of list(a.target)) for (const key of this.tintKeys(n)) {
+        if (!this.tints.has(key)) this.tints.set(key, []);
+        this.tints.get(key)!.push({ t0: e.t0, dur: e.dur, fill: a.fill });
+      }
+    } else if (a.do === "show" || a.do === "hide" || a.do === "draw" || a.do === "highlight" || a.do === "dim") {
       // A single target (including a compound part's group name) keeps its
       // existing internal growth. Multiple targets share this action's id.
       const light = a.do === "highlight" && list(a.target).length > 1 ? String(this.lightSeq++) : undefined;
-      for (const n of list(a.target)) {
+      if (a.do === "highlight" && a.ink && a.ink !== "own" && !list(a.target).some((n) => this.takesInk(n)))
+        throw new Error(`highlight "${list(a.target).join(", ")}": "ink" recolours lines, dots, outlines, table cells and blocks. A label, a thing, a bar, a tape or a shape with no outline keeps its own colours when lit. Leave "ink" out, or light the line itself.`);
+      const tone = a.do === "highlight" ? toneOf(a.ink) : undefined;
+      for (const n of list(a.target).flatMap((x) => this.gridCells(x) ?? this.matrixKeys(x, a.do) ?? [x])) {
         // a group of things, or one thing: the plan fades and lights them (a light is paint only)
         if (this.thingsModel?.has(n)) {
+          if (a.do === "dim") throw new Error(`dim: ${n} is a thing. Things go away with "leave".`);
           this.thingsModel.apply({ do: a.do === "draw" ? "show" : a.do, target: n, dur: a.dur }, { t0: e.t0, beatEnd: e.highlightEnd ?? e.beatEnd });
           continue;
         }
@@ -1320,15 +1835,151 @@ class GeoStage {
           const ok = m && (m[1] === "row" ? Number(m[2]) <= p.rows.length : m[1] === "col" ? Number(m[2]) <= p.head.length : Number(m[2]) <= p.rows.length && Number(m[3]!) <= p.head.length);
           if (!ok) throw new Error(`${a.do} "${n}": a table has ${id}.row.r (0 is the header row), ${id}.col.c (0 is the labels) and ${id}.cell.r.c; this one has ${p.rows.length} rows and ${p.head.length} columns.`);
         }
+        if (sub) this.solids.get(id!)?.model.check(a.do, sub);
         if (p && "mosaic" in p && sub) {
           const m = sub.match(/^(slab|part|name)\.(\d+)$/);
           const ok = sub === "parts" || sub === "guide" || (m && Number(m[2]) >= 1 && Number(m[2]) <= p.groups.length);
           if (!ok) throw new Error(`${a.do} "${n}": a mosaic has ${id}.slab.i, ${id}.part.i, ${id}.name.i, ${id}.parts and ${id}.guide; this one has ${p.groups.length} slabs.`);
         }
+        if (a.do === "dim") this.dims.add(id!);
         if (!this.fades.has(n)) this.fades.set(n, []);
-        this.fades.get(n)!.push({ kind: a.do, t0: e.t0, dur: e.dur, end: e.highlightEnd ?? e.beatEnd, light });
+        this.fades.get(n)!.push({ kind: a.do, t0: e.t0, dur: e.dur, end: e.highlightEnd ?? e.beatEnd, light, tone, held: a.do === "highlight" && a.hold !== undefined });
       }
     }
+  }
+  /** Whether a light on this name changes any colour: labels, things and bars only thicken or grow. */
+  private takesInk(n: string) {
+    if (this.thingsModel?.has(n)) return false;
+    const id = n.split(".")[0];
+    return this.geo.parts.some((p) => (p.id === id || p.group === n) && !("label" in p || "things" in p || "bar" in p || "tape" in p || ("poly" in p && !p.ink)));
+  }
+  /** An action on a tape. True when every target was a tape's, or a group of tapes, and nothing is left to do. */
+  tapeEntry(e: Entry, targets: string[]): boolean {
+    const a = e.a as any;
+    const of = (n: string) => this.tapes.get(n.split(".")[0]!);
+    const mine = targets.filter(of);
+    if ((a.do === "copy" || a.do === "grow") && !mine.length) throw new Error(`${a.do} "${a.target}": only a tape's rows ${a.do === "copy" ? "copy" : "and pieces grow"}, and no tape is named ${a.target.split(".")[0]}.`);
+    const shape = a.do === "copy" || a.do === "grow" || a.do === "split" || a.do === "partition" || a.do === "send" || a.do === "leave";
+    if (shape && mine.length) {
+      const m = of(mine[0]!)!;
+      if (targets.some((n) => of(n) !== m)) throw new Error(`${a.do}: ${targets.join(", ")} are not all pieces of one tape. Use an action for each.`);
+      if (a.dur === undefined) e.dur = { split: 1.1, partition: 1.3, send: 1.2, leave: 1, copy: 1.2, grow: (a.by ?? 0) < 0 || (a.times ?? 1) < 1 || a.to !== undefined ? 2.6 : 1.2 }[a.do as "split"];
+      if (a.do === "split") {
+        if (!a.into || a.n !== undefined) throw new Error(`split "${a.target}": a tape's piece splits "into" named amounts, like { "fee": 41, "left": "rest" }.`);
+        m.split(a.target, a.into, e.t0, e.dur);
+      } else if (a.do === "partition") {
+        if (Array.isArray(a.into)) throw new Error(`partition "${a.target}": a tape's piece is cut "into" one number of equal parts. Three numbers part a solid box.`);
+        m.partition(a.target, a, e.t0, e.dur);
+      }
+      else if (a.do === "grow") m.grow(a.target, a, e.t0, e.dur);
+      else if (a.do === "copy") {
+        m.copy(a.target, a.to, a, e.t0, e.dur);
+        // the row it starts comes on screen with it
+        this.pushFade(a.to, { kind: "show", t0: e.t0, dur: 0.4 });
+      } else if (a.do === "leave") m.leave(targets, a.toward, e.t0, e.dur);
+      else {
+        if (Array.isArray(a.to)) throw new Error(`send ${targets.join(", ")}: a tape's pieces go to one row. Use a send for each.`);
+        m.send(targets, a.to, e.t0, e.dur);
+      }
+      return true;
+    }
+    if (["turn", "flip", "slide", "given", "cut", "join", "zoom", "count", "arrive", "shade", "tint", "dim"].includes(a.do) && mine.length)
+      throw new Error(`${a.do} "${mine[0]}": a tape's pieces split, partition, send, leave and grow; move the tape with its point.`);
+    if (a.do !== "show" && a.do !== "hide" && a.do !== "draw" && a.do !== "highlight") return false;
+    if (a.do === "highlight" && a.ink && a.ink !== "own" && mine.length) throw new Error(`highlight "${mine[0]}": a tape's piece deepens in its own colour when lit. Leave "ink" out.`);
+    for (const p of this.geo.parts) {
+      const m = this.tapes.get(p.id);
+      if (!m) continue;
+      for (const n of targets) {
+        if (of(n) !== m && !(p.group && p.group === n)) continue;
+        const id = of(n) === m ? m.local(n) : "", whole = id === "" || !!m.row(id);
+        // a row or the whole tape reaches what it holds now; a piece's name also reaches whatever it is cut into later
+        if (!whole && !m.limit(id)) m.find(n, a.do);
+        const keys = !whole ? [id] : a.do === "show" || a.do === "draw" ? m.shownBy(id) : [...m.rows.map((r) => r.id).filter((r) => id === "" || r === id), ...m.live(id)];
+        const fade: Fade = { kind: a.do === "draw" ? "show" : a.do, t0: e.t0, dur: e.dur, end: e.highlightEnd ?? e.beatEnd };
+        if (id === "" && a.do !== "highlight") keys.push("");
+        for (const k of keys) {
+          this.pushFade(k ? `${m.id}.${k}` : m.id, fade);
+        }
+      }
+    }
+    return targets.every((n) => of(n) || this.geo.parts.every((p) => p.group !== n || "tape" in p) && this.geo.parts.some((p) => p.group === n));
+  }
+  pushFade(key: string, fade: Fade) {
+    if (!this.fades.has(key)) this.fades.set(key, []);
+    this.fades.get(key)!.push(fade);
+  }
+  /** The cells a dotted name reaches in a grid, as `s.6`; undefined when it does not name a grid's cells. */
+  gridCells(target: string): string[] | undefined {
+    const [id, ...rest] = target.split(".");
+    const p = rest.length ? this.grids().find((g) => g.id === id) : undefined;
+    return p && cellsOf(p.id, rest.join("."), gridSize(p)).map((n) => `${p.id}.${n}`);
+  }
+  /** The entries a dotted name reaches in a matrix, as `A.1.2`, and the name itself, whose ring is drawn around them all when it is lit. */
+  matrixKeys(target: string, what: string): string[] | undefined {
+    const id = target.split(".")[0]!;
+    if (target === id || !this.matrices?.mats.has(id)) return undefined;
+    if (target === `${id}.work`) {
+      if (what !== "hide") throw new Error(`${what} "${target}": the bench shows while a multiply works on it. "hide" clears it.`);
+      return [];
+    }
+    const keys = this.matrices.keys(target, what);
+    return what === "highlight" && !keys.includes(target) ? [...keys, target] : keys;
+  }
+  /** What a tint on `target` paints, checked: a name that reaches nothing would colour nothing, silently. */
+  tintKeys(target: string): string[] {
+    const cells = this.gridCells(target) ?? this.matrixKeys(this.matrices?.mats.has(target) ? `${target}.entries` : target, "tint");
+    if (cells) return cells;
+    const [id, ...rest] = target.split("."), sub = rest.join(".");
+    const p = this.geo.parts.find((x) => x.id === id);
+    const plan = this.sets.get(id!), regions = plan?.regionsOf(sub);
+    if (plan && regions) {
+      if (!regions.length) throw new Error(`tint "${target}": name a region, like ${id}.${plan.sets[0]}, ${id}.union or ${id}.${plan.regionName(3)}.`);
+      return regions.map((r) => `${id}.region.${r}`);
+    }
+    if (p && "table" in p && sub) {
+      const m = sub.match(/^(row|col|cell)\.(\d+)(?:\.(\d+))?$/), a = Number(m?.[2]), b = Number(m?.[3]);
+      const ok = m && (m[1] === "cell" ? a <= p.rows.length && b <= p.head.length : m[3] === undefined && a <= (m[1] === "row" ? p.rows.length : p.head.length));
+      if (!ok) throw new Error(`tint "${target}": a table has ${id}.row.r (0 is the header row), ${id}.col.c (0 is the labels) and ${id}.cell.r.c; this one has ${p.rows.length} rows and ${p.head.length} columns.`);
+      return [target];
+    }
+    if (sub === "slice" && this.solids.has(id!)) return [target];
+    const hit = sub ? [] : this.geo.parts.filter((x) => x.id === id || x.group === id);
+    if (!hit.some((x) => TINTED.some((k) => k in x)))
+      throw new Error(`tint "${target}": ${hit.length ? "it has no fill to colour" : "no part or group has that name"}. A tint paints a grid's or a table's cells (s.6, s.8-14, t.row.1), or a whole ${TINTED.slice(0, -2).join(", ")} or grid.`);
+    return [target];
+  }
+  /** The paint at time t of something with its own colour `base`, after every tint on any of `ids`. */
+  tinted(base: string, ids: (string | undefined)[], t: number): string {
+    if (!this.tints.size) return base;
+    return tintPaint(base, this.tintsOf(ids), t, (f) => FILL[f]!, ease);
+  }
+  /** Text over a cell's fill stays readable in both themes; empty keeps the cell's own ink. */
+  inkOver(own: string, ids: (string | undefined)[], t: number): string {
+    return ON_FILL[tintName(own, this.tintsOf(ids), t)] ?? "";
+  }
+  tintsOf(ids: (string | undefined)[]): Tint[] {
+    return ids.flatMap((id) => (id && this.tints.get(id)) || []);
+  }
+  /** An action on cards. True when it was, and nothing is left to do. */
+  cardsEntry(e: Entry, targets: string[]): boolean {
+    const a = e.a as any, m = targets.map((n) => this.cards.get(n.split(".")[0]!)).find((x) => x);
+    if (!m) {
+      if (a.do === "strike" && a.target.includes(".")) throw new Error(`strike "${a.target}": no cards part is named ${a.target.split(".")[0]}.`);
+      return false;
+    }
+    if (["show", "hide", "draw", "highlight"].includes(a.do)) {
+      for (const n of targets) if (this.cards.get(n.split(".")[0]!) === m) m.check(n, a.do);
+      return false;
+    }
+    if (!["send", "swap", "strike"].includes(a.do)) throw new Error(`${a.do} "${targets.join(", ")}": cards are shown, hidden, highlighted, sent, swapped and struck.`);
+    if (a.do === "send") {
+      if (Array.isArray(a.to)) throw new Error(`send "${targets.join(", ")}": cards go to one place, and a list of them to the places after it: "to": "${m.id}.slot.1".`);
+      // `dur` is one card's flight; the action lasts until the last has landed
+      e.dur = m.send(targets, a.to, e.t0, a.dur ?? 1);
+    } else if (a.do === "swap") m.swap(targets, e.t0, e.dur);
+    else m.strike(a.target, e.t0, e.dur);
+    return true;
   }
   viewAt(t: number) {
     let v = this.view0;
@@ -1389,7 +2040,7 @@ class GeoStage {
     const lists = [this.fades.get(part.id) ?? [], part.group ? (this.fades.get(part.group) ?? []) : []].flat();
     // a chart's frame (names, point) is there from the start; its pieces have their own fades.
     // A table or a mosaic works out its own cells' and slabs' visibility.
-    return this.fadeState(lists, !!part.start || "blocks" in part || "table" in part || "mosaic" in part || "bar" in part || "things" in part, t);
+    return this.fadeState(lists, !!part.start || "blocks" in part || "table" in part || "mosaic" in part || "bar" in part || "tape" in part || "things" in part || "matrix" in part || "network" in part || "cards" in part || "sets" in part || isSolid(part), t);
   }
   /** The state of something named by a path: fades on it or on anything it is part of. */
   chainState(ids: string[], start: boolean, t: number) {
@@ -1399,19 +2050,30 @@ class GeoStage {
     lists = [...lists].sort((a, b) => a.t0 - b.t0);
     let o = start ? 1 : 0, drawn = start ? 1 : 0, em = 0;
     let light: string | undefined;
+    let tone = GOLD, weight = 0;
+    // how much it swells: a light held past its beat thickens but does not grow, so a label arriving beside it later cannot make it shrink back
+    let grow = 0;
     for (const f of lists) {
       if (t < f.t0) continue;
       const u = ease((t - f.t0) / f.dur);
       if (f.kind === "show") { o = Math.max(o, u); drawn = 1; }
       else if (f.kind === "draw") { o = 1; drawn = Math.max(drawn, u); }
       else if (f.kind === "hide") { o = Math.min(o, 1 - u); }
+      else if (f.kind === "dim") { o = Math.min(o, 1 - (1 - DIMMED) * u); }
       else if (f.kind === "highlight") {
         const off = (f.end ?? f.t0 + f.dur) + 0.06;
         const v = t < off ? ease((t - f.t0) / EMPH_IN) : 1 - ease((t - off) / EMPH_OUT);
         if (v > em) { em = v; light = f.light; }
+        if (!f.held) grow = Math.max(grow, v);
+        if (v > 0) {
+          // two lights of different colours cross smoothly: the later one takes over as it comes up
+          const total = v + weight * (1 - v);
+          tone = weight > 0 && f.tone !== tone ? mixTones(tone, f.tone ?? GOLD, v / total) : (f.tone ?? GOLD);
+          weight = total;
+        }
       }
     }
-    return { o, drawn, em, light };
+    return { o, drawn, em, grow, light, tone };
   }
   build(p: Part) {
     const entry: GeoStage["parts"][number] = { p, el: svg("g"), a0: 0 };
@@ -1449,6 +2111,36 @@ class GeoStage {
         layer.appendChild(tg);
         this.thingViews.set(th.name, { g: tg, art, tick, layers, px: 0 });
       }
+      this.parts.push(entry); return;
+    }
+    if ("tape" in p) {
+      const v = this.tapeViews.get(p.id)!;
+      v.build();
+      this.layer.appendChild(v.g);
+      entry.el = v.g; entry.tape = v; entry.extraHtml = v.html;
+      this.parts.push(entry); return;
+    }
+    if (isSolid(p)) {
+      const v = this.solids.get(p.id)!;
+      v.build();
+      this.layer.appendChild(v.g);
+      entry.el = v.g; entry.solid = v; entry.extraHtml = v.labels;
+      this.parts.push(entry); return;
+    }
+    if ("network" in p) {
+      const net = this.nets.get(p.id)!;
+      this.layer.appendChild(net.g);
+      entry.el = net.g; entry.net = net; entry.extraHtml = net.labels;
+      this.parts.push(entry); return;
+    }
+    if ("cards" in p) {
+      const v = this.cardViews.get(p.id)!;
+      entry.el = v.g; entry.cards = v; entry.extraHtml = v.html;
+      this.parts.push(entry); return;
+    }
+    if ("sets" in p) {
+      const v = this.setViews.get(p.id)!;
+      entry.el = v.g; entry.sets = v; entry.extraHtml = v.html;
       this.parts.push(entry); return;
     }
     if ("bar" in p) {
@@ -1523,6 +2215,11 @@ class GeoStage {
       this.parts.push(entry);
       return;
     }
+    if ("matrix" in p) {
+      const { el, html } = this.matrixView!.build(p, this.layer);
+      this.parts.push({ ...entry, el, extraHtml: html, matrix: true });
+      return;
+    }
     if ("table" in p) {
       const g = svg("g", "film-table");
       this.layer.appendChild(g);
@@ -1533,6 +2230,10 @@ class GeoStage {
       for (let c = 1; c <= p.head.length; c++) bands.set(`col.${c}`, svg("path", "film-table-band film-em"));
       for (const b of bands.values()) g.appendChild(b);
       const cells: TableView["cells"] = [];
+      // a tint lies over a band and under every cell's light
+      const tinted = [...this.tints.keys()].some((k) => k === p.id || k === p.group || k.startsWith(`${p.id}.`));
+      const tints = svg("g");
+      if (tinted) g.appendChild(tints);
       const text = (r: number, c: number) => (r === 0 ? (c === 0 ? p.corner ?? "" : p.head[c - 1]!) : c === 0 ? p.rows[r - 1]!.label : p.rows[r - 1]!.cells[c - 1]!);
       for (let r = 0; r <= p.rows.length; r++) {
         for (let c = 0; c <= p.head.length; c++) {
@@ -1541,7 +2242,9 @@ class GeoStage {
           const total = p.totals && (r === p.rows.length || c === p.head.length);
           const el = div(`film-label size-${p.size ?? "s"} film-table-cell${r === 0 || c === 0 ? " head" : ""}${total ? " total" : ""}`, this.labels);
           el.innerHTML = prose(text(r, c));
-          cells.push({ r, c, bg, el });
+          const tint = tinted ? svg("path", "film-grid-tint") : undefined;
+          if (tint) tints.appendChild(tint);
+          cells.push({ r, c, bg, el, tint });
         }
       }
       const grid = svg("path", "film-table-grid"), rules = svg("path", "film-table-rule");
@@ -1645,7 +2348,9 @@ class GeoStage {
       this.layer.appendChild(entry.el);
       entry.extra = [svg("path")];
       entry.extra[0]!.setAttribute("fill", "none");
+      this.buildCells(p, entry);
       this.layer.appendChild(entry.extra[0]!);
+      if (entry.cells) for (const el of [entry.cells.outline, ...entry.cells.cells.map((c) => c.ring), entry.cells.frame]) if (el) this.layer.appendChild(el);
     } else if ("angle" in p) {
       entry.el = svg("path"); this.layer.appendChild(entry.el);
       entry.extra = [svg("path")];
@@ -1659,6 +2364,9 @@ class GeoStage {
       if (readsLine(p.label)) {
         const of = this.geo.parts.find((q) => q.id === p.of);
         if (!of || !("seg" in of)) throw new Error(`Label ${p.id}: @m and @b read a line. Give "of" the id of a seg${p.of ? `; ${p.of} is not one` : ""}.`);
+      }
+      for (const m of p.label.matchAll(CURVE_READS)) {
+        try { this.curveValue(m[1] as "t" | "deg" | "r", p.of ?? p.at, 0); } catch (err) { throw new Error(`Label ${p.id}: ${(err as Error).message}. Name it in "of".`); }
       }
       if (p.label.includes("@")) this.readouts.set(entry.html, "");
       // a fraction on a figure is read at a glance: full size, not squeezed into a line
@@ -1677,6 +2385,13 @@ class GeoStage {
       entry.el.setAttribute("stroke-linecap", "round");
       this.layer.appendChild(entry.el);
       entry.extra = [];
+      if (p.axes === "polar") {
+        // the inner circles and rays, faint, under the axes
+        const faint = svg("path");
+        faint.setAttribute("fill", "none");
+        this.layer.insertBefore(faint, entry.el);
+        entry.extra.push(faint);
+      }
     } else if ("dim" in p) {
       entry.el = svg("path");
       entry.el.setAttribute("fill", "none");
@@ -1689,6 +2404,96 @@ class GeoStage {
     entry.el.dataset.part = p.id;
     if (entry.html) entry.html.dataset.part = p.id;
     this.parts.push(entry);
+  }
+  /** A grid's own cells, when it writes in them, colours them, or an action names them. Every other grid is drawn as it always was. */
+  buildCells(p: Grid, entry: GeoStage["parts"][number]) {
+    const named = (keys: Iterable<string>) => [...keys].some((k) => k.startsWith(`${p.id}.`));
+    if (!p.cells && !p.fills && !named(this.fades.keys()) && !named(this.tints.keys()) && !this.givens.has(p.id)) return;
+    const texts = p.cells ? cellTexts(p.id, p.cells, gridSize(p)) : [];
+    const cells: CellsView["cells"] = Array.from({ length: p.grid[0] * p.grid[1] }, (_, i) => {
+      const n = i + 1, key = `${p.id}.${n}`, cell: CellsView["cells"][number] = { n };
+      if (texts[i]) {
+        cell.text = div(`film-label size-${p.text ?? "m"} film-table-cell`, this.labels);
+        cell.text.dataset.cell = key;
+        cell.text.innerHTML = prose(texts[i]!);
+      }
+      if (this.tints.has(key) || (p.fills?.[i] ?? "none") !== "none") {
+        cell.tint = svg("path", "film-grid-tint");
+        cell.tint.dataset.cell = key;
+        this.layer.appendChild(cell.tint);
+      }
+      if ((this.fades.get(key) ?? []).some((f) => f.kind === "highlight")) cell.ring = svg("path", "film-grid-ring film-em");
+      return cell;
+    });
+    const outline = svg("path", "film-grid-outline");
+    entry.cells = { cells, outline, frame: this.givens.has(p.id) ? svg("path", "film-grid-frame film-em") : undefined, px: 0, wide: 0, tall: 0, key: "" };
+    entry.extra!.push(outline, ...cells.flatMap((c) => (c.tint ? [c.tint] : [])));
+    entry.extraHtml = cells.flatMap((c) => (c.text ? [c.text] : []));
+  }
+  /**
+   * A grid's cells at time t, on a grid drawn at opacity `o`. A tint shows
+   * whether or not its cell's text has been shown yet; `hide` and `dim` take
+   * both. The type is one size for the whole grid, measured with every text it
+   * will ever hold, so nothing changes size when a cell is filled in.
+   */
+  drawCells(p: Grid, v: CellsView, t: number, map: (q: P) => P, T: (q: P) => P, s: number, o: number) {
+    const a = this.at(p.at, t), [cw, ch] = cellSize(p), g = gridSize(p), givens = this.givens.get(p.id) ?? [];
+    const quad = (c0: number, r0: number, c1: number, r1: number, inx = 0, iny = 0) =>
+      "M" + ([[c0 + inx, r0 + iny], [c1 - inx, r0 + iny], [c1 - inx, r1 - iny], [c0 + inx, r1 - iny]] as P[])
+        .map(([c, r]) => map(T([a[0] + c * cw, a[1] - r * ch])).map((x) => x.toFixed(2)).join(" ")).join("L") + "Z";
+    const [pw, ph] = this.pxSize({ x: a[0], y: a[1] - ch, w: cw, h: ch }, map, s);
+    this.fitCells(v, pw, ph);
+    const inside = new Map(givens.map((x) => [x.target, x.target === null ? [] : cellsOf(p.id, x.target, g)]));
+    for (const cell of v.cells) {
+      const c = (cell.n - 1) % g.cols, r = Math.floor((cell.n - 1) / g.cols);
+      const fades = this.fades.get(`${p.id}.${cell.n}`) ?? [];
+      const near = o * restriction(givens, t, (target) => cellLevel(inside.get(target)!, cell.n), ease);
+      if (cell.tint) {
+        cell.tint.setAttribute("d", quad(c, r, c + 1, r + 1));
+        cell.tint.style.fill = this.tinted(FILL[p.fills?.[cell.n - 1] ?? "none"]!, [`${p.id}.${cell.n}`], t);
+        cell.tint.style.opacity = String(near * this.fadeState(fades, true, t).o);
+      }
+      const st = this.fadeState(fades, !p.later, t);
+      if (cell.text) {
+        const shown = near * st.o;
+        cell.text.style.color = this.inkOver(p.fills?.[cell.n - 1] ?? p.fill ?? "none", [p.id, p.group, `${p.id}.${cell.n}`], t);
+        cell.text.style.display = shown < 0.002 ? "none" : "";
+        if (shown >= 0.002) {
+          const mid = map(T([a[0] + (c + 0.5) * cw, a[1] - (r + 0.5) * ch]));
+          place(cell.text, mid, "c", 0, shown, st.grow, st.em);
+          cell.text.dataset.px = mid[0].toFixed(2); cell.text.dataset.py = mid[1].toFixed(2);
+        }
+      }
+      if (cell.ring) {
+        const w = 4 + 4 * st.em;
+        cell.ring.style.display = st.em > 0.02 ? "" : "none";
+        // drawn inside the cell: a light never reaches its neighbours
+        cell.ring.setAttribute("d", quad(c, r, c + 1, r + 1, (w / 2 + 2) / pw, (w / 2 + 2) / ph));
+        cell.ring.style.strokeWidth = String(w);
+        cell.ring.style.stroke = st.tone(INK[p.ink ?? "ink"]!);
+        cell.ring.style.opacity = String(st.em * o);
+      }
+    }
+    if (v.frame) {
+      const f = frameAt(givens, t, (target) => runOf(p.id, target, g), ease);
+      v.frame.style.display = f ? "" : "none";
+      if (f) { v.frame.setAttribute("d", quad(f.run.c0, f.run.r0, f.run.c1, f.run.r1)); v.frame.style.opacity = String(f.o * o); }
+    }
+  }
+  /** One type size for a grid's cells. Measured again only when a cell's size on the card, or the page's fonts, change. */
+  fitCells(v: CellsView, pw: number, ph: number) {
+    const els = v.cells.flatMap((c) => (c.text ? [c.text] : []));
+    if (!els.length) return;
+    const key = `${pw.toFixed(1)} ${ph.toFixed(1)} ${document.fonts?.status ?? ""}`;
+    if (key === v.key) return;
+    for (const el of els) { el.style.display = ""; el.style.fontSize = ""; el.style.fontWeight = ""; }
+    const size = parseFloat(getComputedStyle(els[0]!).fontSize) || 56;
+    const ink = els.map(labelInk), wide = Math.max(...ink.map((x) => x.w)), tall = Math.max(...ink.map((x) => x.h));
+    // not laid out yet: measure on the next draw
+    if (!wide) return;
+    v.px = cellType(size, wide, tall, pw, ph);
+    v.wide = (wide * v.px) / size; v.tall = (tall * v.px) / size; v.key = key;
+    if (v.px < size) for (const el of els) el.style.fontSize = `${v.px.toFixed(1)}px`;
   }
   segLine(id: string, t: number): [P, P] | null {
     const part = this.parts.find((x) => x.p.id === id)?.p;
@@ -1914,8 +2719,15 @@ class GeoStage {
       if (m.cuts.some((c) => hit(c.t0, c.dur))) return true;
     }
     for (const cuts of this.barCuts.values()) if (cuts.some((c) => hit(c.t0, c.dur))) return true;
+    if (this.matrices?.works.some((w) => t < w.end && (hit(w.t0, w.travel) || (w.land && hit(w.land.t0, w.land.dur))))) return true;
+    if ([...(this.matrices?.mats.values() ?? [])].some((m) => m.tokens.some((k) => k.moves.some((x) => hit(x.t0, x.dur))))) return true;
     for (const shades of this.barShades.values()) if (shades.some((c) => hit(c.t0, c.dur))) return true;
+    for (const m of this.tapes.values()) if (m.steps.some((x) => hit(x.t0, x.dur))) return true;
     for (const list of this.fades.values()) if (list.some((f) => f.kind === "draw" && hit(f.t0, f.dur))) return true;
+    for (const v of this.solids.values()) if (v.model.spans().some((s) => hit(s.t0, s.dur))) return true;
+    for (const n of this.nets.values()) if (n.model.movingAt(t)) return true;
+    for (const m of this.cards.values()) if (m.movingAt(t)) return true;
+    for (const m of this.sets.values()) if (m.movingAt(t)) return true;
     // arriving, leaving and flying are motion. A light is a highlight, not motion.
     if (this.thingsModel?.movingAt(t)) return true;
     return false;
@@ -1962,9 +2774,33 @@ class GeoStage {
       const { p } = e;
       if (e.table) { this.drawTable(e.table, e.el, t, map, s); continue; }
       if (e.mosaic) { this.drawMosaic(e.mosaic, e.el, t, map, s); continue; }
+      if (e.solid) { this.drawSolid(e.solid, t, map); continue; }
       if (e.bar) { this.drawBar(e.bar, e.el, t, map, s); continue; }
-      if ("things" in p) continue;
-      const { o, drawn, em, light } = this.opacity(p, t);
+      if (e.sets) {
+        const own = p.group ? this.chainState([p.group], true, t).o : 1;
+        e.sets.draw(t, this.setsAt(e.sets.p, t), s / e.sets.scale, own, (ids, start) => this.chainState(ids, start, t));
+        continue;
+      }
+      if (e.tape) {
+        const v = e.tape, tp = p as TapePart;
+        v.draw(t, map(this.at(tp.tape, t)), s / v.scale, this.opacity(p, t).o, (ids, start) => this.chainState(ids, start, t));
+        continue;
+      }
+      if (e.net) {
+        const net = e.net;
+        net.draw(t, (d) => map(this.netPlace(net, d, t)));
+        for (const m of net.problems) this.tableIssues.add(m);
+        continue;
+      }
+      if (e.cards) {
+        const own = p.group ? this.chainState([p.group], true, t).o : 1;
+        e.cards.draw(t, this.cardsAt(e.cards.p, t), s / e.cards.scale, own, (ids, start) => this.chainState(ids, start, t));
+        continue;
+      }
+      if ("things" in p || e.matrix) continue;
+      const { o, drawn, em, light, tone, ...lit } = this.opacity(p, t);
+      // a shape with no outline has nothing to thicken: held, it still swells
+      const grow = "poly" in p && !p.ink ? em : lit.grow;
       const show = o > 0.001;
       const set = (el: Element | undefined, v: string) => { if (el) (el as SVGElement).style.display = v; };
       set(e.el, show ? "" : "none"); set(e.shadow, show ? "" : "none"); set(e.side, show ? "" : "none"); e.extra?.forEach((x) => set(x, show ? "" : "none"));
@@ -1980,10 +2816,11 @@ class GeoStage {
         const f = back && p.back ? p.back : (p.fill ?? "none");
         e.el.setAttribute("d", d);
         const paint = polyPaint(p, o);
-        e.el.style.fill = FILL[f]!;
+        const face = this.tinted(FILL[f]!, [p.id, p.group], t);
+        e.el.style.fill = face;
         e.el.style.fillOpacity = String(paint.fill);
         const w = p.w ?? (p.ink ? 5 : 0);
-        e.el.style.stroke = emphInk(p.ink ? INK[p.ink]! : "none", em);
+        e.el.style.stroke = emphInk(p.ink ? INK[p.ink]! : "none", em, tone);
         e.el.style.strokeWidth = String(w);
         e.el.style.strokeOpacity = String(o);
         if (p.solid) {
@@ -1995,16 +2832,16 @@ class GeoStage {
           (e.shadow as SVGElement).style.filter = `blur(${blur.toFixed(1)}px)`;
           e.side!.setAttribute("d", d);
           (e.side as SVGElement).style.opacity = String(o);
-          (e.side as SVGElement).style.fill = `color-mix(in srgb, ${FILL[f]} 62%, #1b2b28)`;
+          (e.side as SVGElement).style.fill = `color-mix(in srgb, ${face} 62%, #1b2b28)`;
           e.sideCut?.setAttribute("d", sheerSide(pts, th * (1 - lift * 0.3)));
           const topLift = `translate(${(-lift * 4).toFixed(2)} ${(-lift * 14).toFixed(2)})`;
           const sideLift = `translate(${(-lift * 4).toFixed(2)} ${(th * (1 - lift * 0.3) - lift * 14).toFixed(2)})`;
-          this.markEm(e.el, em, topLift);
-          this.markEm(e.side, em, sideLift);
+          this.markEm(e.el, grow, topLift);
+          this.markEm(e.side, grow, sideLift);
         }
       } else if ("vector" in p) {
         e.el.setAttribute("d", vectorPath(planVector(P(p.vector[0]), P(p.vector[1]), drawn)));
-        e.el.style.stroke = emphInk(INK[p.ink ?? "accent"]!, em);
+        e.el.style.stroke = emphInk(INK[p.ink ?? "accent"]!, em, tone);
         e.el.style.strokeWidth = String(p.w ?? 6);
         e.el.style.strokeLinejoin = "round";
         e.el.style.strokeDasharray = p.dash ? "16 14" : "";
@@ -2020,7 +2857,7 @@ class GeoStage {
         }
         const end: P = [a[0] + (b[0] - a[0]) * drawn, a[1] + (b[1] - a[1]) * drawn];
         e.el.setAttribute("d", `M${a[0].toFixed(2)} ${a[1].toFixed(2)}L${end[0].toFixed(2)} ${end[1].toFixed(2)}`);
-        e.el.style.stroke = emphInk(INK[p.ink ?? "ink"]!, em);
+        e.el.style.stroke = emphInk(INK[p.ink ?? "ink"]!, em, tone);
         e.el.style.strokeWidth = String(p.w ?? 5);
         e.el.style.opacity = String(o);
         e.el.style.strokeDasharray = p.dash ? "16 14" : "";
@@ -2043,7 +2880,7 @@ class GeoStage {
             }
           }
           e.extra[0]!.setAttribute("d", d);
-          e.extra[0]!.style.stroke = emphInk(INK[p.ink ?? "ink"]!, em);
+          e.extra[0]!.style.stroke = emphInk(INK[p.ink ?? "ink"]!, em, tone);
           e.extra[0]!.style.strokeWidth = "4.5";
           e.extra[0]!.style.opacity = String(o);
         }
@@ -2060,24 +2897,29 @@ class GeoStage {
           path = `M${c[0] - r} ${c[1]}A${r} ${r} 0 1 0 ${c[0] + r} ${c[1]}A${r} ${r} 0 1 0 ${c[0] - r} ${c[1]}Z`;
         }
         e.el.setAttribute("d", path);
-        e.el.style.fill = emphInk(INK[p.ink ?? "accent"]!, em);
+        e.el.style.fill = emphInk(INK[p.ink ?? "accent"]!, em, tone);
         e.el.style.opacity = String(o);
         // a counter in flight passes over the others
         if (this.moves.some((m) => m.name === p.dot && t >= m.t0 && t <= m.t0 + m.dur) && this.layer.lastChild !== e.el) this.layer.appendChild(e.el);
       } else if ("circle" in p) {
         // traced as points so a stretched view and every transform apply
-        const c = T(this.at(p.circle, t)), n = 96;
+        const c = T(this.at(p.circle, t)), n = 96, r = this.radiusOf(p, t);
         let d = "";
-        for (let k = 0; k <= n * drawn; k++) {
+        if (p.arc) {
+          const { a, span } = this.arcOf(p, t);
+          // the ends are turned with the part, like every point of it
+          d = arcAngles(a, span, drawn).map((deg, k) => { const q = map(T(onCircle(this.at(p.circle, t), r, deg))); return `${k ? "L" : "M"}${q[0].toFixed(1)} ${q[1].toFixed(1)}`; }).join("");
+          e.el.setAttribute("stroke-linecap", "round");
+        } else for (let k = 0; k <= n * drawn; k++) {
           const a = Math.PI / 2 - (2 * Math.PI * k) / n;
-          const q = map([c[0] + p.r * Math.cos(a), c[1] + p.r * Math.sin(a)]);
+          const q = map([c[0] + r * Math.cos(a), c[1] + r * Math.sin(a)]);
           d += `${k ? "L" : "M"}${q[0].toFixed(1)} ${q[1].toFixed(1)}`;
         }
-        if (drawn >= 1) d += "Z";
+        if (drawn >= 1 && !p.arc) d += "Z";
         e.el.setAttribute("d", d);
-        e.el.style.fill = FILL[p.fill ?? "none"]!;
+        e.el.style.fill = this.tinted(FILL[p.fill ?? "none"]!, [p.id, p.group], t);
         e.el.style.fillOpacity = String(o);
-        e.el.style.stroke = emphInk(INK[p.ink ?? "ink"]!, em);
+        e.el.style.stroke = emphInk(INK[p.ink ?? "ink"]!, em, tone);
         e.el.style.strokeWidth = String(p.w ?? 5);
         e.el.style.strokeOpacity = String(o);
       } else if ("sweep" in p) {
@@ -2090,10 +2932,10 @@ class GeoStage {
         const arc = ring.map((q, i) => `${i ? "L" : "M"}${q[0].toFixed(1)} ${q[1].toFixed(1)}`).join("");
         const full = deg >= 360;
         e.el.setAttribute("d", full ? arc + "Z" : `M${c[0].toFixed(1)} ${c[1].toFixed(1)}${arc.replace(/^M/, "L")}Z`);
-        e.el.style.fill = FILL[p.fill ?? "gold-fill"]!;
+        e.el.style.fill = this.tinted(FILL[p.fill ?? "gold-fill"]!, [p.id, p.group], t);
         e.el.style.opacity = String(o * 0.92);
         e.extra![0]!.setAttribute("d", deg > 0.01 ? arc : "");
-        e.extra![0]!.style.stroke = emphInk(INK[p.ink ?? "gold"]!, em);
+        e.extra![0]!.style.stroke = emphInk(INK[p.ink ?? "gold"]!, em, tone);
         e.extra![0]!.style.strokeWidth = "4.5";
         e.extra![0]!.style.opacity = String(o);
         if (e.html) {
@@ -2110,15 +2952,22 @@ class GeoStage {
         for (let c = 1; c < nc; c++) inner += `M${k(c, 0)}L${k(c, nr)}`;
         for (let r = 1; r < nr; r++) inner += `M${k(0, r)}L${k(nc, r)}`;
         e.extra![0]!.setAttribute("d", inner);
-        const w = String(p.w ?? 4), ink = emphInk(INK[p.ink ?? "ink"]!, em);
-        e.el.style.fill = FILL[p.fill ?? "paper"]!; e.el.style.stroke = ink; e.el.style.strokeWidth = w; e.el.style.opacity = String(o);
+        const w = String(p.w ?? 4), ink = emphInk(INK[p.ink ?? "ink"]!, em, tone);
+        e.el.style.fill = this.tinted(FILL[p.fill ?? "paper"]!, [p.id, p.group], t); e.el.style.stroke = ink; e.el.style.strokeWidth = w; e.el.style.opacity = String(o);
         e.extra![0]!.style.stroke = ink; e.extra![0]!.style.strokeWidth = w; e.extra![0]!.style.opacity = String(o);
+        if (e.cells) {
+          // the outline again, over the tints that lie on its inner half
+          const { outline } = e.cells;
+          outline.setAttribute("d", e.el.getAttribute("d")!);
+          outline.style.stroke = ink; outline.style.strokeWidth = w; outline.style.opacity = String(o);
+          this.drawCells(p, e.cells, t, map, T, s, o);
+        }
       } else if ("dot" in p) {
         const c = P(p.dot);
         if (!Number.isFinite(c[1]) || c[1] < -60 || c[1] > this.box.h + 60) { e.el.style.opacity = "0"; continue; }
         e.el.setAttribute("cx", String(c[0])); e.el.setAttribute("cy", String(c[1]));
         e.el.setAttribute("r", String(p.r ?? 9));
-        e.el.style.fill = emphInk(INK[p.ink ?? "ink"]!, em);
+        e.el.style.fill = emphInk(INK[p.ink ?? "ink"]!, em, tone);
         e.el.style.stroke = "var(--color-figure-paper)"; e.el.style.strokeWidth = "3";
         e.el.style.opacity = String(o);
       } else if ("angle" in p) {
@@ -2139,10 +2988,10 @@ class GeoStage {
           d = `M${v[0]} ${v[1]}L${s0[0]} ${s0[1]}A${r} ${r} 0 ${large} ${sweep} ${s1[0]} ${s1[1]}Z`;
         }
         e.el.setAttribute("d", d);
-        e.el.style.fill = FILL[p.fill ?? "gold-fill"]!;
+        e.el.style.fill = this.tinted(FILL[p.fill ?? "gold-fill"]!, [p.id, p.group], t);
         e.el.style.opacity = String(o * 0.92);
         e.extra![0]!.setAttribute("d", arc);
-        e.extra![0]!.style.stroke = emphInk(INK[p.ink ?? "gold"]!, em);
+        e.extra![0]!.style.stroke = emphInk(INK[p.ink ?? "gold"]!, em, tone);
         e.extra![0]!.style.strokeWidth = "4.5";
         e.extra![0]!.style.opacity = String(o);
       } else if ("curve" in p) {
@@ -2155,10 +3004,15 @@ class GeoStage {
         e.el.setAttribute("d", d);
         e.el.setAttribute("pathLength", "1");
         e.el.style.strokeDasharray = "1 1"; e.el.style.strokeDashoffset = String(1 - drawn);
-        e.el.style.stroke = emphInk(INK[p.ink ?? "ink"]!, em); e.el.style.strokeWidth = String(p.w ?? 5); e.el.style.opacity = String(o);
+        e.el.style.stroke = emphInk(INK[p.ink ?? "ink"]!, em, tone); e.el.style.strokeWidth = String(p.w ?? 5); e.el.style.opacity = String(o);
+      } else if ("plot" in p && this.curves.has(p.id)) {
+        const runs = traceCurve(this.curves.get(p.id)!, this.viewAt(t), p.upto ? this.tOf(p.upto, t) : undefined);
+        e.el.setAttribute("d", runs.map((run) => run.map((pt, k) => { const q = map(T(pt)); return `${k ? "L" : "M"}${q[0].toFixed(1)} ${q[1].toFixed(1)}`; }).join("")).join(""));
+        e.el.style.strokeDasharray = drawn < 1 ? "1 1" : ""; e.el.style.strokeDashoffset = String(1 - drawn);
+        e.el.style.stroke = emphInk(INK[p.ink ?? "accent"]!, em, tone); e.el.style.strokeWidth = String(p.w ?? 6); e.el.style.opacity = String(o);
       } else if ("plot" in p) {
-        const f = this.fn(p.id), v = this.viewAt(t);
-        const range = traceRange(p.from, p.to, [v[0]!, v[2]!], p.upto ? this.at(p.upto, t)[0] : undefined);
+        const f = this.fn(p.id), v = this.viewAt(t), end = (x: number | string | undefined, k: string) => x === undefined ? undefined : constant(x, `plot ${p.id}: ${k}`);
+        const range = traceRange(end(p.from, "from"), end(p.to, "to"), [v[0]!, v[2]!], p.upto ? this.at(p.upto, t)[0] : undefined);
         if (!range) { e.el.setAttribute("d", ""); continue; }
         const [x0, x1] = range;
         const lo = v[1]!, hi = v[3]!, span = hi - lo, n = 720;
@@ -2193,7 +3047,9 @@ class GeoStage {
         }
         e.el.setAttribute("d", d);
         e.el.style.strokeDasharray = "1 1"; e.el.style.strokeDashoffset = String(1 - drawn);
-        e.el.style.stroke = emphInk(INK[p.ink ?? "accent"]!, em); e.el.style.strokeWidth = String(p.w ?? 6); e.el.style.opacity = String(o);
+        e.el.style.stroke = emphInk(INK[p.ink ?? "accent"]!, em, tone); e.el.style.strokeWidth = String(p.w ?? 6); e.el.style.opacity = String(o);
+      } else if ("axes" in p && p.axes === "polar") {
+        this.drawPolar(e, p, map, o, em, tone);
       } else if ("axes" in p) {
         const v = this.viewAt(t);
         // when the view zooms out, ticks and numbers thin out in 1-2-5 steps
@@ -2223,7 +3079,7 @@ class GeoStage {
           if (Math.abs(y / yevery - Math.round(y / yevery)) < 1e-6) nums.push([fmtNum(y), q, "w"]);
         }
         e.el.setAttribute("d", d);
-        e.el.style.stroke = emphInk(INK[p.ink ?? "muted"]!, em); e.el.style.strokeWidth = "3.5"; e.el.style.opacity = String(o);
+        e.el.style.stroke = emphInk(INK[p.ink ?? "muted"]!, em, tone); e.el.style.strokeWidth = "3.5"; e.el.style.opacity = String(o);
         // numbers that would touch each other (near the origin, or crowded) drop out, nearest the origin first
         {
           const o0 = map([0, 0]), fs = AXIS_NUM_PX[p.size ?? "s"]!, gap = LABEL_GAP * 0.62;
@@ -2259,9 +3115,16 @@ class GeoStage {
             const who = p.of ?? p.at, q = this.at(who, t);
             // as many decimals as the point's glides need: 2.00001 must not read as 2
             const dec = (x: number) => Math.min(6, (String(x).split(".")[1] ?? "").length);
-            const digits = Math.max(3, ...this.glides.filter((g) => g.name === who).map((g) => dec(g.to)));
-            text = text.replace(/@x/g, fmtNum(q[0], digits)).replace(/@y/g, fmtNum(q[1]));
+            const inT = this.curves.has((this.geo.points[who] as { on?: string } | undefined)?.on ?? "");
+            const digits = inT ? 2 : Math.max(3, ...this.glides.filter((g) => g.name === who).map((g) => dec(g.to)));
+            text = text.replace(/@x/g, fmtNum(q[0], digits)).replace(/@y/g, fmtNum(q[1], inT ? 2 : 3));
           }
+          text = text.replace(CURVE_READS, (_, what: "t" | "deg" | "r") => {
+            const who = p.of ?? p.at, v = this.curveValue(what, who, t);
+            // one decimal at most while it runs, so the reading does not flicker; the value itself where it rests
+            const runs = Math.abs(this.curveValue(what, who, t + 0.02) - this.curveValue(what, who, t - 0.02)) > 1e-6;
+            return runs && Number.isFinite(v) ? v.toFixed(what === "deg" ? 0 : 1).replace(/^-(0(\.0)?)$/, "$1") : fmtNum(v, 2);
+          });
           if (readsLine(text)) {
             // the seg's own points, wherever `move` has taken them: the numbers count as the line slides or tilts
             const [a, b] = this.segLine(p.of!, t)!;
@@ -2273,7 +3136,7 @@ class GeoStage {
         // a pinned label (a readout, a title) stays where it is on the card when the view zooms
         const m = p.pin ? this.px(t, this.view0).map : map;
         const anchor: P = line ? m(T([(line[0][0] + line[1][0]) / 2, (line[0][1] + line[1][1]) / 2])) : m(T(this.at(p.at, t)));
-        place(e.html!, anchor, p.dir ?? "n", p.far ?? 1, o, em);
+        place(e.html!, anchor, p.dir ?? "n", p.far ?? 1, o, grow, em);
         // a label that flies is on its way somewhere: it may cross other labels without shoving them
         if (p.flies) {
           const flying = !line && this.inFlight(p.at, t) ? "1" : "0";
@@ -2287,11 +3150,11 @@ class GeoStage {
         const q0: P = [a[0] + dirv[0] * gap, a[1] + dirv[1] * gap], q1: P = [b[0] + dirv[0] * gap, b[1] + dirv[1] * gap];
         const tick = 13;
         e.el.setAttribute("d", `M${q0[0] - dirv[0] * tick} ${q0[1] - dirv[1] * tick}L${q0[0]} ${q0[1]}L${q1[0]} ${q1[1]}L${q1[0] - dirv[0] * tick} ${q1[1] - dirv[1] * tick}`);
-        e.el.style.stroke = emphInk(INK[p.ink ?? "ink"]!, em); e.el.style.strokeWidth = "4"; e.el.style.opacity = String(o);
+        e.el.style.stroke = emphInk(INK[p.ink ?? "ink"]!, em, tone); e.el.style.strokeWidth = "4"; e.el.style.opacity = String(o);
         place(e.html!, [(q0[0] + q1[0]) / 2, (q0[1] + q1[1]) / 2], p.side, 0.7, o, em);
       }
       void unit;
-      if ("seg" in p || "vector" in p || "dim" in p || "curve" in p || "plot" in p || "axes" in p) {
+      if ("seg" in p || "vector" in p || "dim" in p || "curve" in p || "plot" in p || "axes" in p || ("circle" in p && (p.through || p.arc))) {
         // Open paths, including their ticks and arrowheads, encode exact joins
         // or coordinates. Keep them out of grow groups, but retain lit clipping.
         for (const el of [e.el, ...(e.extra ?? [])]) {
@@ -2299,6 +3162,13 @@ class GeoStage {
           el.style.strokeWidth = String(parseFloat(el.style.strokeWidth) * (1 + 0.75 * em));
           el.dataset.hot = "1";
           el.dataset.em0 = em.toFixed(3);
+        }
+      } else if (em > grow && !("dot" in p || "grid" in p || "label" in p)) {
+        // held: the outline keeps the light's weight; only what is left of an ordinary light still swells
+        for (const el of [e.el, ...(e.extra ?? [])]) {
+          if (el.style.strokeWidth) el.style.strokeWidth = String(parseFloat(el.style.strokeWidth) * (1 + 0.75 * em) / (1 + 0.75 * grow));
+          if (grow > 0.02) { if (!this.emphList.some((x) => x.el === el)) this.markEm(el, grow); }
+          else if (em > 0.02) { el.dataset.hot = "1"; el.dataset.em0 = em.toFixed(3); }
         }
       } else {
         if (em > 0.02 && !this.emphList.some((x) => x.el === e.el)) this.markEm(e.el, em);
@@ -2310,6 +3180,7 @@ class GeoStage {
         }
       }
     }
+    this.matrixView?.draw(t, this.matrixFrame(t, map, s));
     if (this.thingsModel) this.drawThings(t, map, s);
     this.rideFrames(t, map);
     this.finishEmphasis();
@@ -2322,6 +3193,35 @@ class GeoStage {
       else this.applyNudges();
       host.dataset.moving = this.figureMoving(t) ? "1" : "0";
     }
+  }
+  /** The polar grid: circles and rays, the numbers under the polar axis, the angles named outside the last circle. */
+  drawPolar(e: GeoStage["parts"][number], p: PolarAxesPart, map: (p: P) => P, o: number, em: number, tone: Tone) {
+    const g = this.polar.get(p.id)!, ink = emphInk(INK[p.ink ?? "muted"]!, em, tone), size = p.size ?? "s";
+    const ring = (r: number) => { const a = map([r, 0]), b = map([-r, 0]), k = ((a[0] - b[0]) / 2).toFixed(2); return `M${a[0]} ${a[1]}A${k} ${k} 0 1 0 ${b[0]} ${b[1]}A${k} ${k} 0 1 0 ${a[0]} ${a[1]}Z`; };
+    const out = (deg: number, r = p.r) => map(onCircle([0, 0], r, deg)), pole = map([0, 0]);
+    const ray = (deg: number) => { const q = out(deg); return `M${pole[0]} ${pole[1]}L${q[0].toFixed(2)} ${q[1].toFixed(2)}`; };
+    e.el.setAttribute("d", ring(p.r) + [0, 90, 180, 270].map(ray).join(""));
+    e.el.style.stroke = ink; e.el.style.strokeWidth = "3.5"; e.el.style.opacity = String(o);
+    const faint = e.extra![0]!;
+    faint.setAttribute("d", g.circles.slice(0, -1).map(ring).join("") + g.angles.filter((a) => a % 90).map(ray).join(""));
+    faint.style.stroke = ink; faint.style.strokeWidth = "2.5"; faint.style.opacity = String(o * 0.4);
+    const names = p.angles === "none" ? [] : g.named;
+    const tags = (e.extraHtml ??= []);
+    const text = [...g.numbers.map((v) => fmtNum(v)), ...names.map((a) => angleTex(a, p.angles === "deg" ? "deg" : "rad").replace("\\frac", "\\dfrac"))];
+    while (tags.length < text.length) tags.push(div(`film-label film-axis-num halo${size === "s" ? "" : ` axis-${size}`}`, this.labels));
+    tags.forEach((el, i) => {
+      el.style.display = "";
+      if (el.dataset.v !== text[i]) { el.dataset.v = text[i]!; el.innerHTML = tex(text[i]!); }
+      if (i < g.numbers.length) {
+        // under the axis, just inside its circle: the circle never runs through the number
+        const q = map([g.numbers[i]!, 0]);
+        return place(el, [q[0] - 8 - el.offsetWidth / 2, q[1] + 8 + el.offsetHeight / 2], "c", 0, o, 0);
+      }
+      // clear of the circle by the same air all round, whatever the label's shape
+      const deg = names[i - g.numbers.length]!, q = out(deg), a = (deg * Math.PI) / 180, ux = Math.cos(a), uy = -Math.sin(a);
+      const far = 14 + (el.offsetWidth / 2) * Math.abs(ux) + (el.offsetHeight / 2) * Math.abs(uy);
+      place(el, [q[0] + ux * far, q[1] + uy * far], "c", 0, o, 0);
+    });
   }
   /**
    * Things at time t. Each sits on its seat or flies between two; arriving and
@@ -2405,6 +3305,16 @@ class GeoStage {
     const tl = map([b.x, b.y + b.h]);
     const [w, h] = this.pxSize(b, map, s);
     return roundRect(tl[0], tl[1], w, h, r);
+  }
+  /** A solid sets its own elements; the stage lends it its place, its fades and its tints. */
+  drawSolid(v: SolidView, t: number, map: (p: P) => P) {
+    const { p } = v, names = (list: string[]) => list.flatMap((n) => (n ? [`${p.id}.${n}`] : [p.id, ...(p.group ? [p.group] : [])]));
+    v.draw(t, {
+      map, at: this.at(p.at, t), beside: p.slice?.beside ? this.at(p.slice.beside, t) : undefined,
+      state: (list, start) => this.chainState(names(list), start, t),
+      tint: (base, list) => this.tinted(base, names(list), t),
+    });
+    for (const m of v.problems) this.tableIssues.add(m);
   }
   /** The bar and its two aligned scales. Tick positions never move to accommodate text. */
   drawBar(v: BarView, g: SVGElement, t: number, map: (p: P) => P, s: number) {
@@ -2526,25 +3436,34 @@ class GeoStage {
     const spec = this.tableSpec(p, t), givens = this.givens.get(p.id) ?? [], start = !!p.start;
     const own = this.chainState([p.id], start, t);
     let frameO = own.o;
-    for (const { r, c, bg, el } of v.cells) {
+    for (const { r, c, bg, el, tint: wash } of v.cells) {
       const st = this.chainState([p.id, `${p.id}.row.${r}`, `${p.id}.col.${c}`, `${p.id}.cell.${r}.${c}`], start, t);
       frameO = Math.max(frameO, st.o);
       const level = (target: string) => (inRegion(target, r, c) ? 1 : (r === 0 && target.startsWith("row.")) || (c === 0 && target.startsWith("col.")) ? CONTEXT : DIM);
       const o = st.o * restriction(givens, t, level, ease);
       const box = tableCell(spec, r, c);
+      if (wash) wash.style.display = o < 0.002 ? "none" : "";
       if (o < 0.002) { el.style.display = "none"; bg.style.display = "none"; continue; }
       el.style.display = ""; bg.style.display = "";
+      if (wash) {
+        wash.setAttribute("d", this.rectPath(box, map, s));
+        const ids = [p.id, p.group, `${p.id}.row.${r}`, `${p.id}.col.${c}`, `${p.id}.cell.${r}.${c}`];
+        wash.style.fill = this.tinted("transparent", ids, t);
+        el.style.color = this.inkOver("none", ids, t);
+        wash.style.opacity = String(o);
+      }
       bg.setAttribute("d", this.rectPath(box, map, s));
       const head = r === 0 || c === 0;
       const tint = head ? "var(--color-figure-head-tint, color-mix(in srgb, var(--color-muted-text) 9%, transparent))" : "transparent";
       bg.style.fill = tint;
-      bg.style.stroke = st.em > 0.02 ? emphInk("var(--color-figure-gold)", st.em) : "none";
+      bg.style.stroke = st.em > 0.02 ? st.tone(INK[p.ink ?? "ink"]!) : "none";
       bg.style.strokeWidth = st.em > 0.02 ? String(3 + 4 * st.em) : "0";
       bg.style.opacity = String(o);
-      if (st.em > 0.02) this.markEm(bg, st.em);
+      if (st.grow > 0.02) this.markEm(bg, st.grow);
       const [pw, ph] = this.pxSize(box, map, s);
-      if (o > 0.5) fitCellLabel(el, pw, ph);
-      place(el, map([box.x + box.w / 2, box.y + box.h / 2]), "c", 0, o, st.em);
+      // a dimmed cell keeps the type size it had, also when its frame is drawn on its own
+      if (o > 0.5 || (st.o > 0.3 && this.dims.has(p.id))) fitCellLabel(el, pw, ph);
+      place(el, map([box.x + box.w / 2, box.y + box.h / 2]), "c", 0, o, st.grow, st.em);
       if (o > 0.5 && !fits(labelInk(el).w, labelInk(el).h, pw, ph, labelMargin(el), labelMargin(el)))
         this.tableIssues.add(`table ${p.id}: "${(el.textContent ?? "").trim()}" does not fit cell (${r}, ${c}): ${Math.round(el.offsetWidth)} by ${Math.round(el.offsetHeight)} px in a cell ${Math.round(pw)} by ${Math.round(ph)} px. Widen the cell or shorten the text.`);
     }
@@ -2611,7 +3530,7 @@ class GeoStage {
       const b = p.slice === "rows" ? map([pb.x + pb.w, pb.y + pb.h]) : map([pb.x + pb.w, pb.y + pb.h]);
       set(sl.edge, partO * (spec.groups[idx]!.k > 0 ? 1 : 0));
       sl.edge.setAttribute("d", `M${a[0].toFixed(2)} ${a[1].toFixed(2)}L${b[0].toFixed(2)} ${b[1].toFixed(2)}`);
-      sl.edge.style.stroke = emphInk(INK[p.fill === "warm-fill" ? "warm" : p.fill === "gold-fill" ? "gold" : p.fill === "blue-fill" ? "blue" : p.fill === "violet-fill" ? "violet" : "accent"]!, pt.em);
+      sl.edge.style.stroke = emphInk(INK[p.fill === "warm-fill" ? "warm" : p.fill === "gold-fill" ? "gold" : p.fill === "blue-fill" ? "blue" : p.fill === "violet-fill" ? "violet" : "accent"]!, pt.em, pt.tone);
       sl.edge.style.strokeWidth = "5";
       if (pt.em > 0.02) this.markEm(sl.edge, pt.em);
       const ringO = bandOpacity(givens, t, `slab.${i}`, ease) * sb.o;
@@ -2636,14 +3555,14 @@ class GeoStage {
         place(sl.restEl, map([rb.x + rb.w / 2, rb.y + rb.h / 2]), "c", 0, o, 0);
       }
     });
-    const gd = p.guide ? this.chainState([p.id, `${p.id}.guide`], start, t) : { o: 0, em: 0 };
+    const gd = p.guide ? this.chainState([p.id, `${p.id}.guide`], start, t) : { o: 0, em: 0, tone: GOLD };
     v.guide.style.display = gd.o < 0.002 ? "none" : "";
     if (gd.o >= 0.002) {
       const [a, b] = guideLine(spec).map((q) => map(q));
       v.guide.setAttribute("d", `M${a![0].toFixed(2)} ${a![1].toFixed(2)}L${b![0].toFixed(2)} ${b![1].toFixed(2)}`);
       v.guide.style.opacity = String(gd.o);
       v.guide.style.strokeWidth = "5";
-      v.guide.style.stroke = emphInk("var(--color-figure-warm)", gd.em);
+      v.guide.style.stroke = emphInk("var(--color-figure-warm)", gd.em, gd.tone);
       any = Math.max(any, gd.o);
     }
     g.style.display = any < 0.002 ? "none" : "";
@@ -2687,7 +3606,7 @@ class GeoStage {
       // Every piece of a lit pile lights the same way, so none pushes into the piece beside it.
       const lit = own.em > 0.02 ? clamp(own.em) : 0;
       el.body.style.fill = lit ? `color-mix(in srgb, ${base} ${Math.round(100 - LIT_FILL * lit)}%, var(--color-figure-ink))` : base;
-      el.body.style.stroke = lit ? emphInk("var(--color-figure-ink)", own.em) : "var(--color-figure-ink)";
+      el.body.style.stroke = lit ? emphInk("var(--color-figure-ink)", own.em, own.tone) : "var(--color-figure-ink)";
       el.body.style.strokeWidth = String(bodyW);
       el.body.style.opacity = String(o);
       if (lit) {
@@ -2695,6 +3614,7 @@ class GeoStage {
         const rw = Math.min(Math.max(3.5, 0.2 * s), 7, 0.2 * Math.min(w, h)) * lit;
         el.ring.style.display = "";
         el.ring.setAttribute("d", roundRect(tl[0] + rw / 2, tl[1] + rw / 2, w - rw, h - rw, Math.max(0, 0.07 * s - rw / 2)));
+        el.ring.style.stroke = own.tone("var(--color-figure-ink)");
         el.ring.style.strokeWidth = rw.toFixed(2);
         el.ring.style.opacity = String(o);
         el.body.dataset.lit = lit.toFixed(3);
@@ -2721,6 +3641,7 @@ class GeoStage {
         ov.style.display = "";
         ov.setAttribute("d", roundRect(q[0], q[1], sb.w * s, sb.h * s, 0.08 * s));
         ov.style.fill = "none";
+        ov.style.stroke = st.tone("var(--color-figure-ink)");
         ov.style.strokeWidth = String(3 + 3 * st.em);
         ov.style.opacity = String(o);
         this.markEm(ov, st.em);
@@ -2739,8 +3660,8 @@ class GeoStage {
     rowO *= frameO;
     for (const c of layout.columns) {
       const head = v.heads.get(c.place)!;
-      const em = this.chainState([`${p.id}.place.${c.place}`], false, t).em;
-      head.style.color = em > 0.02 ? emphInk("var(--color-muted-text)", em) : "";
+      const { em, tone } = this.chainState([`${p.id}.place.${c.place}`], false, t);
+      head.style.color = em > 0.02 ? emphInk("var(--color-muted-text)", em, tone) : "";
       head.style.display = frameO < 0.002 ? "none" : "";
       place(head, map([c.cx, m.headY]), "c", 0, frameO, em);
       const dcell = v.digits.get(c.place);
@@ -2749,11 +3670,12 @@ class GeoStage {
         const own = this.chainState([`${p.id}.digit.${c.place}`], false, t);
         // digits that wait come in one at a time on their own `show`, or all at once on the numeral's
         const o = p.digits === "later" ? this.chainState([`${p.id}.digit.${c.place}`, `${p.id}.digits`], false, t).o * frameO : ph ? own.o * frameO : rowO;
-        const em = Math.max(own.em, this.chainState([`${p.id}.digits`], false, t).em);
+        const all = this.chainState([`${p.id}.digits`], false, t);
+        const { em, tone } = all.em > own.em ? all : own;
         dcell.style.display = o < 0.002 ? "none" : "";
         // the label is placed as at rest; a light changes only the glyph inside it
         place(dcell, map([c.cx, m.digitY]), "c", 0, o, 0);
-        lightDigit(dcell, em, ph ? "var(--color-figure-accent)" : "var(--color-figure-ink)");
+        lightDigit(dcell, em, ph ? "var(--color-figure-accent)" : "var(--color-figure-ink)", tone);
       }
       const count = v.counts.get(c.place);
       if (count) {
@@ -2771,12 +3693,12 @@ class GeoStage {
       }
     }
     if (layout.pointX !== undefined && p.point !== false) {
-      const em = this.chainState([`${p.id}.point`], false, t).em;
+      const { em, tone } = this.chainState([`${p.id}.point`], false, t);
       const q = map([layout.pointX, m.digitY]);
       v.point.style.display = "";
       v.point.setAttribute("cx", String(q[0])); v.point.setAttribute("cy", String(q[1] + 24));
       v.point.setAttribute("r", "9");
-      v.point.style.fill = em > 0 ? "var(--color-figure-gold)" : "var(--color-figure-ink)";
+      v.point.style.fill = em > 0 ? tone("var(--color-figure-ink)") : "var(--color-figure-ink)";
       v.point.style.opacity = String(frameO);
       const a = map([layout.pointX, layout.top + 0.6]), b = map([layout.pointX, m.digitY + (m.headY - m.digitY) * 0.45]);
       v.pointLine.style.display = "";
@@ -2800,13 +3722,22 @@ const DIRS: Record<string, P> = {
 };
 /** How far a label sits from the thing it names, before `far` scales it. */
 const LABEL_GAP = 58;
+/** The parts of a label that read a curve or a circle: @t, @deg, @r. */
+const CURVE_READS = /@(t|deg|r)\b/g;
 /** Axis numbers, in stage pixels, by the axes part's `size` (film.css draws the same sizes). */
 const AXIS_NUM_PX: Record<string, number> = { s: 34, m: 46, l: 56 };
-/** A highlight deepens the ink toward gold. The wash behind an element is not a highlight. */
-function emphInk(ink: string, em: number): string {
+/** What a light turns a part's own colour into. Gold unless the highlight names an `ink`. */
+type Tone = (own: string) => string;
+const GOLD: Tone = () => "var(--color-figure-gold)";
+const TONES = new Map<string, Tone>([["own", (own) => own], ...Object.entries(INK).map(([k, css]): [string, Tone] => [k, () => css])]);
+const toneOf = (ink?: string): Tone => (ink === undefined || ink === "gold" ? GOLD : TONES.get(ink)!);
+const mixTones = (from: Tone, to: Tone, u: number): Tone =>
+  u >= 0.999 ? to : (own) => `color-mix(in srgb, ${from(own)} ${Math.round((1 - u) * 100)}%, ${to(own)})`;
+/** A highlight deepens the ink toward gold, or the highlight's own tone. The wash behind an element is not a highlight. */
+function emphInk(ink: string, em: number, tone: Tone = GOLD): string {
   if (em <= 0.001 || ink === "none") return ink;
   const keep = Math.round((1 - Math.min(1, em)) * 100);
-  return `color-mix(in srgb, ${ink} ${keep}%, var(--color-figure-gold))`;
+  return `color-mix(in srgb, ${ink} ${keep}%, ${tone(ink)})`;
 }
 /**
  * A lit digit of a place-value chart turns gold, thickens, and grows a little
@@ -2814,7 +3745,7 @@ function emphInk(ink: string, em: number): string {
  * box does not change, so its foot, the digits beside it and the row all stay
  * where they are; the stroke thickens the glyph without widening it.
  */
-function lightDigit(el: HTMLElement, em: number, ink: string) {
+function lightDigit(el: HTMLElement, em: number, ink: string, tone: Tone = GOLD) {
   const glyph = el.querySelector<HTMLElement>(".base");
   if (em <= 0.02) {
     el.style.color = "";
@@ -2824,7 +3755,7 @@ function lightDigit(el: HTMLElement, em: number, ink: string) {
     return;
   }
   const lit = clamp(em);
-  el.style.color = emphInk(ink, lit);
+  el.style.color = emphInk(ink, lit, tone);
   el.style.setProperty("-webkit-text-stroke", `${(0.028 * lit).toFixed(4)}em currentColor`);
   el.dataset.lit = lit.toFixed(3);
   if (!glyph) return;
@@ -2836,10 +3767,11 @@ function lightDigit(el: HTMLElement, em: number, ink: string) {
   glyph.style.transformOrigin = `50% ${el.dataset.base ?? "100"}%`;
   glyph.style.transform = `scale(${(1 + EMPH_GROW * lit).toFixed(4)})`;
 }
-function place(el: HTMLElement, at: P, dir: string, far: number, o: number, em: number) {
+/** `em` scales the label; `bold` (the same light, unless it is held) sets its weight. */
+function place(el: HTMLElement, at: P, dir: string, far: number, o: number, em: number, bold = em) {
   const d = DIRS[dir]!; const gap = LABEL_GAP * far;
   // Weight can change the box. Measure after it, then anchor the centre.
-  el.style.fontWeight = em > 0.4 ? "700" : "";
+  el.style.fontWeight = bold > 0.4 ? "700" : "";
   const w = el.offsetWidth, h = el.offsetHeight;
   const hw = (w / 2) * (d[0] === 0 ? 0 : Math.sign(d[0])), hh = (h / 2) * (d[1] === 0 ? 0 : Math.sign(d[1]));
   const k = Math.abs(d[0]) > 0 && Math.abs(d[1]) > 0 ? 0.6 : 1;
@@ -3283,6 +4215,8 @@ class Board {
           events.push({ t: e.t0, kind: "recap", shot: si, idx: this.recapItems.length - 1 });
           continue;
         }
+        // a card's name has a dot: the figure strikes it
+        if (a.do === "strike" && sh.hasFig && a.target.includes(".")) continue;
         if (a.do === "strike") {
           const line = [...this.items].reverse().find((i) => i.id === a.target);
           const what = `Shot ${si + 1}: strike of "${a.target}"`;
@@ -4085,13 +5019,13 @@ class Board {
 
 // ------------------------------------------------------------------ the film
 /** Actions whose middle moments a shot's frame must also hold (`lockFrames`). */
-const FIT_MOTION = new Set(["move", "slide", "turn", "flip", "glide", "view", "zoom", "split", "join", "draw", "partition", "shade", "cut"]);
+const FIT_MOTION = new Set(["move", "slide", "turn", "flip", "glide", "view", "zoom", "split", "join", "draw", "partition", "shade", "cut", "slice", "lean", "fill", "take", "walk", ...MATRIX_ACTS]);
 /** An app figure mounted into a shot's card (film/example.tsx): how to draw it at t, and what its checks found. */
 export type FigureMount = { seek?: (t: number) => void; issues?: string[]; notes?: string[] };
 /** How long a shot takes to fade in when it dissolves over the one before, and to fade out when the next begins (see `Film.seek`). */
 const DISSOLVE_IN = 0.6, FADE_OUT = 0.3;
 /** Figure actions that change how a part looks, not only whether it shows. Moves and glides change points, compared by place. */
-const RESHAPES = new Set(["turn", "flip", "slide", "cut", "split", "join", "zoom", "given", "partition", "shade"]);
+const RESHAPES = new Set(["turn", "flip", "slide", "cut", "split", "join", "zoom", "given", "partition", "shade", "copy", "grow", "tint", "dim", "slice", "lean", "fill", "take", "skip", "reverse", "walk", ...MATRIX_ACTS]);
 const THING_ACTS = new Set(["arrive", "count", "send", "leave"]);
 /** The ids of the parts a shot's actions, up to time t, have changed beyond showing, hiding or lighting them. */
 function reshaped(g: GeoStage, list: Entry[], t: number) {
@@ -4104,7 +5038,10 @@ function reshaped(g: GeoStage, list: Entry[], t: number) {
     if (e.t0 >= t) continue;
     const a = e.a as { do: string; target?: string | string[] };
     const targets = a.target === undefined ? [] : Array.isArray(a.target) ? a.target : [a.target];
-    if (THING_ACTS.has(a.do)) { for (const p of g.geo.parts) if ("things" in p) out.add(p.id); }
+    if (targets.some((n) => g.tapes.has(n.split(".")[0]!)) && (THING_ACTS.has(a.do) || RESHAPES.has(a.do))) targets.forEach(add);
+    else if (targets.some((n) => g.cards.has(n.split(".")[0]!)) && ["send", "swap", "strike"].includes(a.do)) targets.forEach(add);
+    else if (targets.some((n) => g.sets.has(n.split(".")[0]!)) && ["send", "move"].includes(a.do)) targets.forEach(add);
+    else if (THING_ACTS.has(a.do)) { for (const p of g.geo.parts) if ("things" in p) out.add(p.id); }
     else if (RESHAPES.has(a.do)) targets.forEach(add);
     // a table's cell or a mosaic's slab shown or hidden: the part as a whole stays, its inside changes
     else if (a.do === "show" || a.do === "hide" || a.do === "draw") targets.filter((x) => x.includes(".")).forEach(add);
@@ -4151,6 +5088,12 @@ function geoContinues(a: GeoStage, aList: Entry[], b: GeoStage, bList: Entry[], 
   for (const id of inB.keys()) if (!inA.has(id)) come = true;
   return !(gone && come);
 }
+/** A line of working the board holds by shot `upto`, by its id: the newest one written under that name. */
+function lineTex(script: Script, upto: number, id: string): string | undefined {
+  const lines = script.shots.slice(0, upto + 1).flatMap((s) => s.beats.flatMap((b) => b.do ?? []));
+  const hit = lines.reverse().find((a) => a.do === "write" && a.id === id);
+  return hit && "tex" in hit ? hit.tex : undefined;
+}
 export class Film {
   shots: { el: HTMLElement; t0: number; t1: number; geo?: GeoStage; list: Entry[]; extern?: (t: number) => void; mount?: FigureMount; hasFig: boolean; /** Fades in only after the shot before it has gone (see `seek`). */ dip?: boolean; pose: FigurePose | null; fill: number; /** Its frame is fitted (`lockFrames`); a lazy film fits each shot as it is needed. */ locked: boolean; /** Fitting under way, one drawn moment per step. */ locking?: Generator<void, void> }[] = [];
   board!: Board;
@@ -4161,6 +5104,8 @@ export class Film {
   /** Runs fitting work as it runs while the film is built: the live player
    * draws the stage unscaled for it, so a shot fitted later is fitted the same. */
   private measure: (work: () => void) => void;
+  /** Entries on their way from the board to a matrix, over both cards. */
+  private flights: { a: Arrival; s: Film["shots"][number]; el: HTMLElement }[] = [];
   issues: string[] = [];
   /** Worth knowing, not wrong: printed as notes, never a reason to stop. */
   notes: string[] = [];
@@ -4203,7 +5148,7 @@ export class Film {
         const card = div("film-figure", el);
         card.style.cssText = `left:${FIG.x}px;top:${FIG.y}px;width:${FIG.w}px;height:${FIG.h}px`;
         const host = div("film-fit", card);
-        if (shot.figure && "parts" in shot.figure) geo = new GeoStage(host, shot.figure, list, { x: 0, y: 0, w: FIG.w, h: FIG.h });
+        if (shot.figure && "parts" in shot.figure) geo = new GeoStage(host, shot.figure, list, { x: 0, y: 0, w: FIG.w, h: FIG.h }, (id) => lineTex(script, i, id));
         else mount = mountFigure?.(host, shot, list);
         for (const m of geo?.issues ?? []) this.issues.push(`Shot ${i + 1}: ${m}`);
       }
@@ -4225,12 +5170,69 @@ export class Film {
     this.board = new Board(root, this.shots, this.duration, lastShot[lastShot.length - 1]!.end, L, this.lazy);
     if (this.board.building) yield* this.board.building;
     this.board.building = undefined;
+    for (const s of this.shots) for (const a of s.geo?.arrivals ?? []) {
+      const el = div("film-label film-arrival", root);
+      el.innerHTML = tex(a.tex.replace(/\\frac/g, "\\dfrac"));
+      this.flights.push({ a, s, el });
+    }
     this.issues.push(...this.board.issues);
     // a player skips the authoring checks: they cost time and the film already passed them
     if (checks !== false) {
       this.checkFigures();
       this.checkScreen();
       this.checkRecap();
+      this.checkArrivals();
+    }
+  }
+  /**
+   * An entry leaves its own coefficient on the board and lands in its place in
+   * the matrix. Both ends are read off the page at time t, so it follows the
+   * board's camera and the figure's frame, in either layout, forwards or back.
+   */
+  drawArrivals(t: number) {
+    for (const { a, s, el } of this.flights) {
+      const u = ease((t - a.t0) / a.dur), on = t >= a.t0 && t < a.t0 + a.dur + 0.01 && s.el.style.visibility !== "hidden";
+      el.style.display = on ? "" : "none";
+      if (!on) continue;
+      const root = el.parentElement!, page = root.getBoundingClientRect(), k = page.width / (root.offsetWidth || 1) || 1;
+      const to = s.geo!.matrixView!.entryBox(a.id, a.place), from = this.termOnBoard(a) ?? to;
+      const mid = (r: { left: number; right: number; top: number; bottom: number }): P => [((r.left + r.right) / 2 - page.left) / k, ((r.top + r.bottom) / 2 - page.top) / k];
+      const p = mid(from), q = mid(to), size = [from.px / k, to.px / k] as const;
+      el.style.fontSize = `${(size[0] + (size[1] - size[0]) * u).toFixed(2)}px`;
+      el.style.transform = `translate(${(p[0] + (q[0] - p[0]) * u).toFixed(2)}px, ${(p[1] + (q[1] - p[1]) * u - 60 * Math.sin(Math.PI * u)).toFixed(2)}px) translate(-50%, -50%)`;
+      el.style.opacity = String(ease((t - a.t0) / 0.15));
+    }
+  }
+  /** Where a coefficient or the constant is written in its line, on the page. A letter with no number stands for its own 1; a missing letter is nowhere. */
+  private termOnBoard(a: Arrival) {
+    const it = [...this.board.items].reverse().find((x) => x.id === a.line && x.kind === "write" && x.t0 <= a.t0 + 1e-6);
+    if (!it || it.el.style.visibility === "hidden") return undefined;
+    const math = it.el.querySelector<HTMLElement>(".film-math") ?? it.el, marks = leaves(math).filter((x) => !x.closest(".film-note"));
+    const owner: HTMLElement[] = [];
+    let text = "";
+    for (const el of marks) for (const c of (el.textContent ?? "").replace(/[\u200b\s]/g, "")) { text += c === "−" ? "-" : c; owner.push(el); }
+    const equals = text.indexOf("=");
+    let span: [number, number] | undefined;
+    if (a.letter === undefined) span = equals < 0 ? undefined : [equals + 1, text.length];
+    else {
+      const m = text.slice(0, equals < 0 ? undefined : equals).match(new RegExp(`([+-]?)(\\d*(?:\\.\\d+)?)${a.letter.replace(/[_{}]/g, "")}`));
+      if (m) { const start = m.index! + (m[1] === "+" ? 1 : 0), end = m.index! + m[1]!.length + m[2]!.length; span = m[2] || m[1] === "-" ? [start, end] : [end, end + 1]; }
+    }
+    const els = span ? owner.slice(...span) : [];
+    if (!els.length) return undefined;
+    const rs = els.map((x) => x.getBoundingClientRect()), scale = math.getBoundingClientRect().width / (math.offsetWidth || 1);
+    return { left: Math.min(...rs.map((r) => r.left)), right: Math.max(...rs.map((r) => r.right)), top: Math.min(...rs.map((r) => r.top)), bottom: Math.max(...rs.map((r) => r.bottom)), px: (parseFloat(getComputedStyle(els[0]!).fontSize) || 60) * scale };
+  }
+  /** An equation must be on the board, whole, when its entries leave it. */
+  checkArrivals() {
+    const gone = new Set<string>();
+    for (const { a, s } of this.flights) {
+      if (gone.has(a.line)) continue;
+      this.seek(a.t0 + 0.02);
+      const win = this.board.win.getBoundingClientRect(), it = [...this.board.items].reverse().find((x) => x.id === a.line && x.kind === "write"), box = it && it.t0 + it.dur <= a.t0 + 0.05 && it.el.style.visibility !== "hidden" ? this.board.inkBox(it) : null;
+      if (box && box.top >= win.top - 2 && box.bottom <= win.bottom + 2) continue;
+      gone.add(a.line);
+      this.issues.push(`Shot ${this.shots.indexOf(s) + 1}: the line "${a.line}" is not in view on the board when it is sent to the matrix. Write it before the word that sends it, and send it before the board moves on.`);
     }
   }
   /**
@@ -4468,21 +5470,28 @@ export class Film {
     const end = Math.min(s.t1, this.duration) - 0.05;
     const times = [0.4, 0.7, 1].map((f) => s.t0 + (end - s.t0) * f);
     let best = 0;
-    const small = new Set<string>();
+    const small = new Set<string>(), unread = new Set<string>();
     for (const t of times) {
       geo.draw(t);
       const { s: k } = geo.px(t);
       for (const g of geo.grids()) {
         if (geo.opacity(g, t).o < 0.5) continue;
         const [cw, ch] = cellSize(g).map((v) => v * k);
-        if (Math.max(cw!, ch!) < 80 || Math.min(cw!, ch!) < 32)
-          small.add(`grid ${g.id} has cells ${Math.round(cw!)} by ${Math.round(ch!)} px`);
+        const most = (cell: [number, number]) => { const m = largestGrid(geo.box, cell); return `${m.cols} columns by ${m.rows} rows`; };
+        if (Math.max(cw!, ch!) < MIN_CELL[0] || Math.min(cw!, ch!) < MIN_CELL[1])
+          small.add(`grid ${g.id} has cells ${Math.round(cw!)} by ${Math.round(ch!)} px (this card holds at most ${most(MIN_CELL)} of cells ${MIN_CELL.join(" by ")} px)`);
+        // what a cell says must be read on a phone: the type as the card finally shows it
+        const v = geo.parts.find((e) => e.p.id === g.id)?.cells, px = (v?.px ?? 0) * (s.pose?.s ?? 1);
+        if (v && px > 0 && px < MIN_CELL_TYPE - 0.5) {
+          const need = [v.wide, v.tall].map((x) => Math.ceil((x / v.px) * MIN_CELL_TYPE + 2 * cellPad(MIN_CELL_TYPE))) as [number, number];
+          unread.add(`the text in grid ${g.id} is ${Math.round(px)} px type in cells ${Math.round(cw!)} by ${Math.round(ch!)} px, too small to read. Its longest text needs cells of ${need.join(" by ")} px: at most ${most(need)} on this card. Use fewer or wider cells, shorter text, or a tighter view.`);
+        }
       }
-      if (geo.geo.parts.some((p) => "axes" in p)) { best = 1; continue; }
+      if (geo.geo.parts.some((p) => "axes" in p && p.axes === true)) { best = 1; continue; }
       let l = Infinity, top = Infinity, r = -Infinity, b = -Infinity;
       for (const e of geo.parts) {
         if (geo.opacity(e.p, t).o < 0.05) continue;
-        for (const el of [e.el, e.html, ...(e.extra ?? []), ...(e.blocks || e.table || e.mosaic || e.bar ? (e.extraHtml ?? []) : [])]) {
+        for (const el of [e.el, e.html, ...(e.extra ?? []), ...(e.blocks || e.table || e.mosaic || e.bar || e.tape || e.solid || e.matrix || e.net || e.cards || e.sets ? (e.extraHtml ?? []) : [])]) {
           if (!el || (el as HTMLElement).style.display === "none" || Number((el as HTMLElement).style.opacity || 1) < 0.05) continue;
           const q = el.getBoundingClientRect();
           if (!q.width && !q.height) continue;
@@ -4495,9 +5504,15 @@ export class Film {
     if (best > 0 && best < 0.65)
       this.issues.push(`Shot ${i + 1}: the picture fills only ${Math.round(best * 100)}% of its card. Tighten geo.view around the parts, or make them bigger, so the picture is easy to see.`);
     for (const m of small) this.issues.push(`Shot ${i + 1}: ${m}, too small to see. Use fewer, bigger cells (a taller bar, a larger size) or a tighter view.`);
+    for (const m of unread) this.issues.push(`Shot ${i + 1}: ${m}`);
     // every moment a beat ends: a cell's text must fit its cell
     for (const b of this.timing.shots[i] ?? []) geo.draw(Math.min(b.end + 0.5, end));
     for (const m of geo.tableIssues) this.issues.push(`Shot ${i + 1}: ${m}`);
+    if (geo.matrixView) {
+      const frame = geo.matrixFrame(end, geo.px(end).map, geo.px(end).s), px = MATRIX_EM * frame.u * (s.pose?.s ?? 1);
+      if (px < MIN_CELL_TYPE) this.issues.push(`Shot ${i + 1}: the matrices' entries are ${Math.round(px)} px type, too small to read. Give a larger "size", use fewer matrices or shorter names, put some on another "line", or give the work its own shot.`);
+      for (const m of geo.matrixView.misfits(frame)) this.issues.push(`Shot ${i + 1}: ${m}`);
+    }
   }
   /**
    * The screen must never be empty while the voice speaks, and must not sit
@@ -4547,7 +5562,8 @@ export class Film {
       if (s.geo?.thingsModel) out.push(...s.geo.thingsModel.ranges());
     }
     out.push([this.duration - 0.05, this.duration + 0.1]);
-    return out;
+    // a light held for its shot has no release of its own
+    return out.filter(([a]) => Number.isFinite(a));
   }
   /** How present shot i is at t. */
   private shotOpacity(i: number, t: number) {
@@ -4611,5 +5627,6 @@ export class Film {
       if (fit && pose) applyPose(fit, pose);
     });
     this.board.draw(t, ease(t / 0.7));
+    if (this.flights.length) this.drawArrivals(t);
   }
 }

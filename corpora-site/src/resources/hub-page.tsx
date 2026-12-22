@@ -67,18 +67,10 @@ export function HubPage({
           />
           {page.hub === "workbooks" && (
             <section className="feature-band">
-              <h2>Download. Print. Start thinking.</h2>
               <p>
-                A new free edition each day, with a blank name line, useful mixed practice and a
-                complete worked answer key. Choose Letter or A4. The edition
-                date appears beside each download.
-              </p>
-              <p>
-                For work selected from an individual learner’s levels, explore{" "}
-                <a href="/personalized-workbooks/">
-                  AMP’s unlimited personalized workbooks
-                </a>
-                .
+                Mixed practice with a complete worked key. The edition date is
+                beside each download. For work at one learner’s levels, see{" "}
+                <a href="/personalized-workbooks/">personalized workbooks</a>.
               </p>
             </section>
           )}
@@ -131,12 +123,10 @@ export function HubPage({
           </div>
           <section className="resource-section">
             <p className="eyebrow">High school</p>
-            <h2>A grade is an entry point. A course follows preparation.</h2>
+            <h2>Not sure which course?</h2>
             <p>
-              High-school course order varies. Explore the grade guides to
-              choose among Algebra 1, Geometry, Algebra 2 and Precalculus, with{" "}
-              <a href="/courses/pre-algebra/">Pre-algebra</a> available for
-              strengthening foundations.
+              Start from a grade, or strengthen foundations with{" "}
+              <a href="/courses/pre-algebra/">Pre-algebra</a>.
             </p>
             <nav className="level-picker" aria-label="High-school grade guides">
               {[9, 10, 11, 12].map((grade) => (

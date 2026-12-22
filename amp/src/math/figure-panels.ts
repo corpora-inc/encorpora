@@ -1,5 +1,6 @@
 import { article as sharedArticle } from "./agreement";
 import type { PublicProblem, SemanticFigure } from "./contracts";
+import { boxedPanels } from "./scene/boxed-panels";
 
 /** Choosing a lettered panel of the problem's own figure.
  *
@@ -73,6 +74,8 @@ function figurePanels(
             ? [lettered(e.candidates, "Piece")]
             : [],
       );
+      const boxed = [...boxedPanels(figure.scene.elements).values()];
+      if (boxed.length >= 2) groups.push({ letters: boxed, noun: "Shape" });
       return groups.length === 1 ? groups[0]! : null;
     }
     default:

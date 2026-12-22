@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { Pool } from "pg";
+import type { z } from "zod";
 import { migrate } from "../scripts/migrate.js";
 import { assertTestDatabaseTarget } from "../scripts/test-database-preflight.js";
 import type { AiClient, AiRequest, AiResult } from "../src/ai/client.js";
@@ -14,10 +15,16 @@ import {
 import { insightService } from "../src/ai/insights/service.js";
 import { noUsage } from "../src/ai/models.js";
 import { AGREEMENT_VERSION } from "../src/schools/agreement.js";
+import { agreementInForce } from "../src/schools/agreement-in-force.js";
 import { aiMayReadRecords } from "../src/schools/ai-records.js";
+import {
+  connectAnySchool,
+  requestAnySchool,
+} from "../src/schools/clever/anyschool.js";
 import { zonedInstant } from "../src/schools/demo/roster.js";
 import { currentSchool, warmDemoSchools } from "../src/schools/demo/shared.js";
 import { SchoolRepository } from "../src/schools/repository.js";
+import { acceptClassAuthorization } from "../src/schools/pilots.js";
 import { registerSchoolRoutes } from "../src/schools/routes.js";
 import { buildApp } from "../src/server/app.js";
 import { refuseStudentTokens } from "../src/server/auth.js";
@@ -139,12 +146,12 @@ test(
       });
 
     await t.test(
-      "a real class is refused, and nothing reaches the model",
+      "a school on the earlier agreement is refused, and nothing reaches the model; one that accepts the current one is answered",
       async () => {
         const school = await schools.createOrg(
           { kind: "school", name: "Alder Street School", timezone: ZONE },
           {
-            version: AGREEMENT_VERSION,
+            version: "2026-11-06",
             signerName: "Fixture Signer",
             signerTitle: "Principal",
           },
@@ -233,8 +240,232 @@ test(
           [school.id],
         );
         assert.equal(await may(covers), false, "an ended one covers nothing");
-        assert.equal(await may(new Set([AGREEMENT_VERSION])), false);
+        assert.equal(await may(new Set(["2026-11-06"])), false);
         assert.equal(await aiMayReadRecords(db, randomUUID(), covers), false);
+
+        // The school's own admin accepts the current version.
+        const head = "amp|real-head";
+        await schools.addStaff({
+          orgId: school.id,
+          role: "admin",
+          givenName: "Head",
+          accountId: head,
+        });
+        await db.query(
+          "DELETE FROM amp_data_agreements WHERE org_id=$1 AND version='fixture-later'",
+          [school.id],
+        );
+        const accept = (account: string, version: string) =>
+          call("POST", `orgs/${school.id}/setup/agreement`, account, {
+            version,
+            signerName: "Head Example",
+          });
+        assert.equal((await accept(head, "2026-11-06")).statusCode, 409);
+        assert.equal(
+          (await accept(teacher, AGREEMENT_VERSION)).statusCode,
+          404,
+        );
+        assert.equal(await may(), false);
+        const accepted = await accept(head, AGREEMENT_VERSION);
+        assert.equal(accepted.statusCode, 200, accepted.body);
+        assert.deepEqual(
+          (
+            await db.query(
+              "SELECT version FROM amp_data_agreements WHERE org_id=$1 ORDER BY accepted_at",
+              [school.id],
+            )
+          ).rows.map(({ version }) => version),
+          ["2026-11-06", AGREEMENT_VERSION],
+          "the earlier acceptance stays on record",
+        );
+        assert.equal(
+          (await call("GET", `classes/${period.id}/today`, teacher)).json()
+            .canAskRecords,
+          true,
+        );
+        const answered = await ask(teacher, period.id, "How is Zebulon doing?");
+        assert.equal(answered.statusCode, 200, answered.body);
+        assert.equal(asked.length, 1);
+        assert.doesNotMatch(JSON.stringify(asked), /Zebulon|Quillfeather/);
+        asked.length = 0;
+      },
+    );
+
+    await t.test(
+      "the nearest agreement decides, whichever is newer; a class's own authorization opens nothing",
+      async () => {
+        const place = async (
+          teacher: string,
+          district: string | null,
+          own: string | null,
+        ) => {
+          const above =
+            district &&
+            (await schools.createOrg(
+              { kind: "district", name: "Fixture District", timezone: ZONE },
+              { version: district, signerName: "Fixture Signer" },
+            ));
+          const school = await schools.createOrg({
+            kind: "school",
+            name: "Fixture School",
+            ...(above ? { parentId: above.id } : { timezone: ZONE }),
+          });
+          if (own)
+            await schools.recordDataAgreement(school.id, {
+              version: own,
+              signerName: "Fixture Signer",
+            });
+          // The district's is the later acceptance either way.
+          if (above)
+            await db.query(
+              "UPDATE amp_data_agreements SET accepted_at=now()+interval '1 day' WHERE org_id=$1",
+              [above.id],
+            );
+          const made = await schools.createClass(school.id, { name: "Math" });
+          await schools.addStaff({
+            orgId: school.id,
+            role: "teacher",
+            givenName: "Grace",
+            accountId: teacher,
+            classId: made.id,
+          });
+          return [teacher, made.id] as const;
+        };
+        const EARLIER = "2026-11-06";
+        const alone = await place("amp|class-only", null, null);
+        await acceptClassAuthorization(schools, ...alone, {
+          version: AGREEMENT_VERSION,
+          signerName: "Grace Example",
+          authorized: true,
+        });
+        const before = asked.length;
+        for (const [teacher, id] of [
+          alone,
+          await place("amp|nested-old", AGREEMENT_VERSION, EARLIER),
+          await place("amp|under-old", EARLIER, null),
+        ]) {
+          const refused = await ask(teacher, id, "How is the class doing?");
+          assert.equal(refused.statusCode, 404, teacher);
+          assert.equal(
+            (await call("GET", `classes/${id}/questions`, teacher)).statusCode,
+            404,
+            teacher,
+          );
+        }
+        assert.equal(asked.length, before, "nothing reached the model");
+        for (const [teacher, id] of [
+          await place("amp|nested-new", EARLIER, AGREEMENT_VERSION),
+          await place("amp|under-new", AGREEMENT_VERSION, null),
+        ])
+          assert.equal(
+            (await call("GET", `classes/${id}/questions`, teacher)).statusCode,
+            200,
+            teacher,
+          );
+      },
+    );
+
+    await t.test(
+      "a district's copy of a school's agreement ends with it; one a person accepted does not",
+      async () => {
+        const head = "amp|carried-head";
+        const source = await schools.createOrg(
+          { kind: "school", name: "School A", timezone: ZONE },
+          { version: AGREEMENT_VERSION, signerName: "Fixture Signer" },
+        );
+        await schools.addStaff({
+          orgId: source.id,
+          role: "admin",
+          givenName: "Head",
+          accountId: head,
+        });
+        const agreement = (await agreementInForce(db, source.id))!;
+        const request = await requestAnySchool(
+          schools,
+          { orgId: source.id, accountId: head },
+          { setupEmail: "head@example.test", agreementId: agreement.id },
+        );
+        const CLEVER = "a00000000000000000000001";
+        const { districtOrgId } = await connectAnySchool(
+          schools,
+          {
+            environment: "sandbox",
+            client: {
+              sharedDistricts: async () => [CLEVER],
+              districtToken: async () => "fixture",
+              get: (async (_path: string, _token: string, shape: z.ZodType) =>
+                shape.parse({
+                  id: CLEVER,
+                  name: "School A",
+                  connection_type: "anyschool",
+                })) as never,
+            },
+          },
+          { id: request.id, districtId: CLEVER },
+        );
+        const direct = await schools.createOrg(
+          { kind: "district", name: "Direct District", timezone: ZONE },
+          { version: AGREEMENT_VERSION, signerName: "Fixture Signer" },
+        );
+        const under = async (parentId: string, teacher: string) => {
+          const school = await schools.createOrg({
+            kind: "school",
+            name: "School B",
+            parentId,
+          });
+          const made = await schools.createClass(school.id, { name: "Math" });
+          await schools.addStaff({
+            orgId: school.id,
+            role: "teacher",
+            givenName: "Grace",
+            accountId: teacher,
+            classId: made.id,
+          });
+          return { school: school.id, class: made.id, teacher };
+        };
+        const copied = await under(districtOrgId, "amp|under-copy");
+        const own = await under(direct.id, "amp|under-direct");
+        const status = async (at: typeof own) =>
+          (await call("GET", `classes/${at.class}/questions`, at.teacher))
+            .statusCode;
+        const student = { givenName: "Ana", gradeLevel: 5 };
+        await schools.provisionStudent(copied.school, {
+          ...student,
+          classId: copied.class,
+        });
+        assert.equal(await status(copied), 200);
+        assert.equal(await status(own), 200);
+
+        const before = asked.length;
+        await db.query(
+          "UPDATE amp_data_agreements SET ended_at=now() WHERE id=$1",
+          [agreement.id],
+        );
+        const ended = async (org: string) =>
+          (
+            await db.query<{ ended_at: Date | null }>(
+              "SELECT ended_at FROM amp_data_agreements WHERE org_id=$1",
+              [org],
+            )
+          ).rows.map((row) => row.ended_at !== null);
+        assert.deepEqual(await ended(districtOrgId), [true]);
+        assert.equal(await agreementInForce(db, copied.school), null);
+        await assert.rejects(
+          schools.provisionStudent(copied.school, {
+            ...student,
+            classId: copied.class,
+          }),
+          /agreement_required/,
+        );
+        assert.equal(await status(copied), 404);
+        assert.equal(
+          (await ask(copied.teacher, copied.class, "How is Ana?")).statusCode,
+          404,
+        );
+        assert.equal(asked.length, before, "nothing reached the model");
+
+        assert.deepEqual(await ended(direct.id), [false]);
+        assert.equal(await status(own), 200);
       },
     );
 

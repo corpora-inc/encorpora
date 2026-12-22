@@ -70,9 +70,8 @@ export function WorkbookPage({
         actions={<DownloadButtons workbook={workbook} />}
       >
         <p>
-          Print a thoughtful mix of {level.label.toLowerCase()} mathematics,
-          with clear diagrams, room to work and complete worked answers. No
-          account or email required.
+          Mixed {level.label.toLowerCase()} practice with room to work and
+          worked answers. No account or email.
         </p>
         <p className="edition-date">
           Edition: <time dateTime={workbook.date}>{date}</time> · About 45
@@ -82,18 +81,12 @@ export function WorkbookPage({
       <LevelPicker current={level.slug} purpose="workbook" />
       <section className="resource-section split-story">
         <div>
-          <p className="eyebrow">Inside this workbook</p>
-          <h2>A useful mix, with reasons behind the answers.</h2>
+          <h2>
+            {workbook.problems} problems across {workbook.areas.length} areas.
+          </h2>
           <p>
-            This edition contains {workbook.problems} problems across{" "}
-            {workbook.areas.length} mathematical strands. It uses AMP’s own
-            problem generators and paper layout, with a blank name line and
-            worked solutions.
-          </p>
-          <p>
-            Choose US Letter for 8½ × 11 inch paper, or A4 for 210 × 297 mm.
-            Print at actual size. Keep the answer-key pages separate until the
-            learner has tried the questions.
+            Print at actual size. Keep the answer key separate until the learner
+            has tried the questions.
           </p>
         </div>
         <ul className="topic-list">
@@ -102,48 +95,11 @@ export function WorkbookPage({
           ))}
         </ul>
       </section>
-      <section className="resource-section split-story">
-        <figure className="paper-preview workbook-cover">
-          <img
-            src={workbook.cover}
-            alt={`${level.label} workbook cover with blank name line and edition date`}
-            width="850"
-            height="1100"
-            loading="lazy"
-          />
-          <figcaption>
-            Prepared for paper, from the first page to the worked solutions.
-          </figcaption>
-        </figure>
-        <div>
-          <p className="eyebrow">Make the session count</p>
-          <h2>Try the reasoning before checking the key.</h2>
-          <ol className="reading-steps">
-            <li>
-              Read each question and use the picture, table or equation to
-              identify what is known.
-            </li>
-            <li>
-              Write the calculation or reasoning in the space provided. A sketch
-              can make the relationship easier to see.
-            </li>
-            <li>
-              Compare with the worked answer. Discuss a different valid method
-              and revisit any uncertain idea.
-            </li>
-          </ol>
-          <DownloadButtons workbook={workbook} />
-        </div>
-      </section>
       <section className="resource-section feature-band">
-        <p className="eyebrow">
-          This is one sample. AMP makes the next one for you.
-        </p>
-        <h2>Infinite fresh workbooks. A personal starting point.</h2>
+        <h2>Infinite, personalized workbooks.</h2>
         <p>
-          In AMP, choose a learner or practice profile, the session length and
-          the areas to include. Generate a fresh workbook from those levels.
-          Record its paper results to inform later practice.
+          AMP makes workbooks from a learner’s own levels. A free account makes
+          five. Paid access makes as many as you want.
         </p>
         <div className="actions">
           <a className="button" href={appEntry(config)}>
@@ -151,10 +107,6 @@ export function WorkbookPage({
           </a>
           <a href="/personalized-workbooks/">See personalized workbooks</a>
         </div>
-        <p className="feature-note">
-          Free AMP access includes five personalized workbooks. Paid access
-          includes unlimited fresh workbooks.
-        </p>
       </section>
       <section className="resource-section">
         <h2>Keep the ideas connected.</h2>

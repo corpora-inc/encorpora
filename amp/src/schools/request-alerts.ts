@@ -1,7 +1,7 @@
 import type { Pool } from "pg";
 import { z } from "zod";
 import { accountEmail, type Email } from "../email/email.js";
-import { AGREEMENT_VERSION } from "./agreement.js";
+import { agreements } from "./agreement.js";
 import {
   ALERTS_READY_SQL,
   ALERTS_TO_DERIVE_SQL,
@@ -128,7 +128,7 @@ export function requestAlertEmail(
         ? "Agreement: not signed (the older contact form)"
         : "Agreement: not signed here; a district accepts it when it connects"
       : `Agreement: signed by ${asText(input.signerName)}, version ${input.agreementVersion ?? "unknown"}${
-          input.agreementVersion === AGREEMENT_VERSION ? "" : " (out of date)"
+          agreements.has(input.agreementVersion ?? "") ? "" : " (out of date)"
         }`;
   const record = JSON.stringify({
     id: input.requestId,

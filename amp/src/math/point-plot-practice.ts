@@ -6,7 +6,13 @@ import type {
   TemplateMetadata,
 } from "./contracts";
 import { random, shuffle, type Random } from "./distribution-practice";
-import { axisRecord, chooseAxes, defineAxis, isLegacy } from "./variation/axes";
+import {
+  axisRecord,
+  chooseAxes,
+  defineAxis,
+  isLegacy,
+  wordingSince,
+} from "./variation/axes";
 import {
   latticeOnLine,
   lineThrough,
@@ -38,7 +44,7 @@ export const pointPlotTemplates: readonly TemplateMetadata[] = [
   },
   {
     id: "graph-linear-equation",
-    version: 2,
+    version: 3,
     reprintsFrom: 1,
     title: "Graph a line from its equation",
     skillId: "slope",
@@ -417,8 +423,15 @@ function modelGraph(meta: TemplateMetadata, seed: string): GeneratedProblem {
       : `${s.out} = ${s.b} + ${s.slope}${s.letter}`;
   const [first, second] = [onLine[0]!, onLine[1]!];
   const unit = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+  const [across, up] = [unit(s.step, s.xUnit), unit(s.step, s.yUnit)];
+  // Before version 3 these sentences swapped the lines' directions and
+  // denied a height of 8 squares where it was exactly 8.
+  const current = wordingSince(3);
+  const squares = current
+    ? `Each grid square is ${across} wide and ${up} tall.`
+    : `Each horizontal gridline is ${across}. Each vertical gridline is ${up}.`;
   return problemOf(meta, seed, {
-    prompt: `${s.story} The relationship is $${equation}$. Graph it by placing 2 points on its line. Each horizontal gridline is ${unit(s.step, s.xUnit)}. Each vertical gridline is ${unit(s.step, s.yUnit)}.`,
+    prompt: `${s.story} The relationship is $${equation}$. Graph it by placing 2 points on its line. ${squares}`,
     response: {
       kind: "point-plot",
       label: "Place 2 points on the line",
@@ -429,10 +442,12 @@ function modelGraph(meta: TemplateMetadata, seed: string): GeneratedProblem {
     },
     answer: [first, second],
     grading: { mode: "on-line", ...line },
-    hint: `At 0 ${s.xUnit}s the value is the starting amount, ${s.b}. Each vertical gridline is ${unit(s.step, s.yUnit)}, so count gridlines for that start. Then use the change per ${s.xUnit}.`,
+    hint: `At 0 ${s.xUnit}s the value is the starting amount, ${s.b}. ${current ? `Each grid square is ${up} tall, so count squares up to that start.` : `Each vertical gridline is ${up}, so count gridlines for that start.`} Then use the change per ${s.xUnit}.`,
     explanation: [
       `The start is ${pointTex([0, s.b])}: 0 ${s.xUnit}s and ${s.b} ${s.yUnit}s.`,
-      `Each vertical gridline is ${unit(s.step, s.yUnit)}, so ${s.b} is not ${s.b} gridlines up.`,
+      current
+        ? `Each grid square is ${up} tall, so ${unit(s.b, s.yUnit)} is ${unit(s.b / s.step, "square")} up.`
+        : `Each vertical gridline is ${up}, so ${s.b} is not ${s.b} gridlines up.`,
       `From ${pointTex(first)} the change per ${s.xUnit} is ${s.slope}. The next lattice point is ${pointTex(second)}.`,
       `Check: the equation gives ${s.b + s.slope * second[0]} at ${s.letter} = ${second[0]}.`,
     ],

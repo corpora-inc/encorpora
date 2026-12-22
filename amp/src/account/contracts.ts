@@ -241,6 +241,17 @@ export const meSchema = z.discriminatedUnion("signedIn", [
         access: z.boolean(),
       })
       .optional(),
+    /** Research use of the account's practice records (docs/data-use.md):
+     * whether it is on, whether the one-time ask is due, and whether a child
+     * waits on the parent's verified consent. Absent for a school's account
+     * and before there is a learner. */
+    dataUse: z
+      .object({
+        on: z.boolean(),
+        ask: z.boolean(),
+        childrenWait: z.boolean(),
+      })
+      .optional(),
     /** The education-funds program the account pays with
      * (account/program.ts); null when nothing is known. Absent from older
      * providers. */

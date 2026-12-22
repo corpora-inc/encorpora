@@ -1,0 +1,1654 @@
+{
+  "id": "fa-stock-index--micro",
+  "title": "How a stock index moves",
+  "seed": "film",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -0.3,
+          -4.0,
+          15.2,
+          5.4
+        ],
+        "points": {
+          "T": [
+            0,
+            5
+          ],
+          "D1": [
+            7.45,
+            -1.55
+          ],
+          "D2": [
+            7.45,
+            -3.05
+          ]
+        },
+        "parts": [
+          {
+            "id": "t",
+            "table": true,
+            "at": "T",
+            "corner": "Stock",
+            "head": [
+              "Shares",
+              "Price then",
+              "Price now"
+            ],
+            "rows": [
+              {
+                "label": "A",
+                "cells": [
+                  "120",
+                  "36",
+                  "48"
+                ]
+              },
+              {
+                "label": "B",
+                "cells": [
+                  "240",
+                  "32",
+                  "30"
+                ]
+              }
+            ],
+            "cell": [
+              4.3,
+              1.8
+            ],
+            "labelW": 2.0,
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "def1",
+            "label": "\\textbf{portfolio}\\text{: the group of shares someone holds}",
+            "at": "D1",
+            "dir": "c",
+            "size": "m",
+            "start": false
+          },
+          {
+            "id": "def2",
+            "label": "\\textbf{index}\\text{: a score that follows the total value}",
+            "at": "D2",
+            "dir": "c",
+            "size": "m",
+            "start": false
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A portfolio is the group of shares someone holds. This one holds a hundred twenty shares of company A, and two hundred forty of company B.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "show",
+              "target": "def1",
+              "at": "group"
+            },
+            {
+              "do": "highlight",
+              "target": "t.col.1",
+              "at": "This",
+              "until": "company"
+            },
+            {
+              "do": "highlight",
+              "target": "t.row.1",
+              "at": "company",
+              "until": "two"
+            },
+            {
+              "do": "highlight",
+              "target": "t.row.2",
+              "at": "two",
+              "until": "B"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "An index is a score that rises and falls with the portfolio's total value. It starts at eight hundred on the base date; ignore dividends and fees. What is it now?",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "show",
+              "target": "def2",
+              "at": "index"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "t.col.2",
+                "t.col.3"
+              ],
+              "at": "rises",
+              "until": "It"
+            },
+            {
+              "do": "problem",
+              "text": "The index starts at 800 on the base date; ignore dividends and fees. What is the index now?",
+              "at": "It"
+            },
+            {
+              "do": "write",
+              "id": "idx",
+              "tex": "\\text{index at start: }800",
+              "at": "eight"
+            },
+            {
+              "do": "write",
+              "id": "idx2",
+              "tex": "\\text{index now: }\\ ?",
+              "at": "what"
+            },
+            {
+              "do": "highlight",
+              "target": "t.col.3",
+              "at": "now"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A's price rose twelve dollars, and B's fell only two. So is the portfolio up ten dollars? No. That forgets that B has twice as many shares.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "t.row.1",
+              "at": "rose",
+              "until": "fell"
+            },
+            {
+              "do": "highlight",
+              "target": "t.row.2",
+              "at": "fell",
+              "until": "So"
+            },
+            {
+              "do": "write",
+              "id": "naive",
+              "tex": "+12-2=+10\\ ?",
+              "at": "ten"
+            },
+            {
+              "do": "strike",
+              "target": "naive",
+              "at": "forgets"
+            },
+            {
+              "do": "highlight",
+              "target": "t.cell.2.1",
+              "at": "twice"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -3.4,
+          -2.8,
+          23.4,
+          14
+        ],
+        "points": {
+          "fl1": [
+            -0.8,
+            0
+          ],
+          "fl2": [
+            20.8,
+            0
+          ],
+          "a1": [
+            0,
+            0
+          ],
+          "a2": [
+            6,
+            0
+          ],
+          "a3": [
+            6,
+            9
+          ],
+          "a4": [
+            0,
+            9
+          ],
+          "g1": [
+            0,
+            9
+          ],
+          "g2": [
+            6,
+            9
+          ],
+          "g3": [
+            6,
+            9.05
+          ],
+          "g4": [
+            0,
+            9.05
+          ],
+          "b1": [
+            8,
+            0
+          ],
+          "b2": [
+            20,
+            0
+          ],
+          "b3": [
+            20,
+            8
+          ],
+          "b4": [
+            8,
+            8
+          ],
+          "l1": [
+            8,
+            7.5
+          ],
+          "l2": [
+            20,
+            7.5
+          ],
+          "l3": [
+            20,
+            8
+          ],
+          "l4": [
+            8,
+            8
+          ],
+          "h1": [
+            20,
+            0
+          ],
+          "h2": [
+            20,
+            8
+          ],
+          "h3": [
+            20,
+            7.5
+          ],
+          "z1": [
+            8,
+            8
+          ],
+          "z2": [
+            20,
+            8
+          ],
+          "ALp": [
+            3,
+            4.5
+          ],
+          "BLp": [
+            14,
+            3.8
+          ],
+          "gLp": [
+            3,
+            12.2
+          ],
+          "lLp": [
+            14,
+            9.7
+          ]
+        },
+        "parts": [
+          {
+            "id": "floor",
+            "seg": [
+              "fl1",
+              "fl2"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "A",
+            "poly": [
+              "a1",
+              "a2",
+              "a3",
+              "a4"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "start": false
+          },
+          {
+            "id": "B",
+            "poly": [
+              "b1",
+              "b2",
+              "b3",
+              "b4"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "start": false
+          },
+          {
+            "id": "dAw",
+            "dim": [
+              "a1",
+              "a2"
+            ],
+            "side": "s",
+            "tex": "A:\\ 120\\text{ shares}",
+            "start": false
+          },
+          {
+            "id": "dBw",
+            "dim": [
+              "b1",
+              "b2"
+            ],
+            "side": "s",
+            "tex": "B:\\ 240\\text{ shares}",
+            "start": false
+          },
+          {
+            "id": "dAh",
+            "dim": [
+              "a1",
+              "a4"
+            ],
+            "side": "w",
+            "tex": "\\$36",
+            "start": false
+          },
+          {
+            "id": "dBh",
+            "dim": [
+              "h1",
+              "h2"
+            ],
+            "side": "e",
+            "tex": "\\$32",
+            "start": false
+          },
+          {
+            "id": "dBh2",
+            "dim": [
+              "h1",
+              "h3"
+            ],
+            "side": "e",
+            "tex": "\\$30",
+            "start": false
+          },
+          {
+            "id": "AL",
+            "label": "\\$4{,}320",
+            "at": "ALp",
+            "dir": "c",
+            "size": "m",
+            "halo": true,
+            "ink": "blue",
+            "start": false
+          },
+          {
+            "id": "BL",
+            "label": "\\$7{,}680",
+            "at": "BLp",
+            "dir": "c",
+            "size": "l",
+            "halo": true,
+            "ink": "violet",
+            "start": false
+          },
+          {
+            "id": "BL2",
+            "label": "\\$7{,}200",
+            "at": "BLp",
+            "dir": "c",
+            "size": "l",
+            "halo": true,
+            "ink": "violet",
+            "start": false
+          },
+          {
+            "id": "zB",
+            "seg": [
+              "z1",
+              "z2"
+            ],
+            "ink": "warm",
+            "w": 3,
+            "dash": true,
+            "start": false
+          },
+          {
+            "id": "g",
+            "poly": [
+              "g1",
+              "g2",
+              "g3",
+              "g4"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "start": false
+          },
+          {
+            "id": "dGh",
+            "dim": [
+              "g1",
+              "g4"
+            ],
+            "side": "w",
+            "tex": "+\\$12",
+            "ink": "accent",
+            "start": false
+          },
+          {
+            "id": "gL",
+            "label": "+\\$1{,}440",
+            "at": "gLp",
+            "dir": "n",
+            "size": "l",
+            "halo": true,
+            "ink": "accent",
+            "start": false
+          },
+          {
+            "id": "L",
+            "poly": [
+              "l1",
+              "l2",
+              "l3",
+              "l4"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "start": false
+          },
+          {
+            "id": "lL",
+            "label": "-\\$480",
+            "at": "lLp",
+            "dir": "n",
+            "size": "l",
+            "halo": true,
+            "ink": "warm",
+            "start": false
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Draw each holding as a rectangle: as wide as its number of shares, and as tall as its starting price. Then its area is its value in dollars.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Index: 800 at the start. Now?"
+            },
+            {
+              "do": "show",
+              "target": [
+                "A",
+                "B"
+              ],
+              "at": "rectangle"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dAw",
+                "dBw"
+              ],
+              "at": "wide"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dAh",
+                "dBh"
+              ],
+              "at": "tall"
+            },
+            {
+              "do": "text",
+              "text": "value = shares × price",
+              "at": "holding"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "A",
+                "B"
+              ],
+              "ink": "own",
+              "at": "area",
+              "until": "dollars"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A is a hundred twenty shares at thirty-six dollars: four thousand, three hundred twenty dollars. B is two hundred forty at thirty-two: seven thousand, six hundred eighty.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "dAw",
+                "dAh"
+              ],
+              "at": "hundred",
+              "until": "four"
+            },
+            {
+              "do": "write",
+              "tex": "120\\times36=\\cb{4{,}320}",
+              "fresh": true,
+              "at": "four"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dBw",
+                "dBh"
+              ],
+              "at": "B",
+              "until": "seven"
+            },
+            {
+              "do": "show",
+              "target": "AL",
+              "at": "four"
+            },
+            {
+              "do": "write",
+              "tex": "240\\times32=\\cv{7{,}680}",
+              "fresh": true,
+              "at": "seven"
+            },
+            {
+              "do": "show",
+              "target": "BL",
+              "at": "seven"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Together, twelve thousand dollars. The starting index, eight hundred, stands for that total, so each point is worth fifteen dollars.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "write",
+              "id": "st0",
+              "tex": "\\text{start total}=\\$12{,}000",
+              "fresh": true,
+              "at": "twelve"
+            },
+            {
+              "do": "highlight",
+              "target": "st0",
+              "at": "index",
+              "until": "so"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "A",
+                "B"
+              ],
+              "ink": "own",
+              "at": "Together",
+              "until": "The"
+            },
+            {
+              "do": "write",
+              "tex": "\\$12{,}000\\div800=\\$15\\text{ a point}",
+              "fresh": true,
+              "at": "fifteen"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now A's price rises by twelve. A new strip grows on top, a hundred twenty shares wide: one thousand, four hundred forty dollars gained.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "show",
+              "target": "g",
+              "at": "rises"
+            },
+            {
+              "do": "move",
+              "points": {
+                "g3": [
+                  6,
+                  12
+                ],
+                "g4": [
+                  0,
+                  12
+                ]
+              },
+              "at": "rises",
+              "dur": 2
+            },
+            {
+              "do": "show",
+              "target": "dGh",
+              "at": "twelve"
+            },
+            {
+              "do": "highlight",
+              "target": "dAw",
+              "at": "hundred",
+              "until": "thousand"
+            },
+            {
+              "do": "show",
+              "target": "gL",
+              "at": "thousand"
+            },
+            {
+              "do": "clear",
+              "at": "thousand"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{gain: }120\\times12=\\ca{1{,}440}",
+              "fresh": true,
+              "at": "thousand"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "B's price sinks only two. But the strip that comes off is twice as wide: two hundred forty times two, four hundred eighty dollars lost.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "show",
+              "target": "L",
+              "at": "sinks"
+            },
+            {
+              "do": "move",
+              "points": {
+                "b3": [
+                  20,
+                  7.5
+                ],
+                "b4": [
+                  8,
+                  7.5
+                ]
+              },
+              "at": "sinks",
+              "dur": 1.2
+            },
+            {
+              "do": "hide",
+              "target": [
+                "dBh",
+                "BL"
+              ],
+              "at": "sinks"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dBh2",
+                "BL2"
+              ],
+              "at": "two"
+            },
+            {
+              "do": "show",
+              "target": "zB",
+              "at": "comes"
+            },
+            {
+              "do": "slide",
+              "target": "L",
+              "by": [
+                0,
+                1.6
+              ],
+              "at": "comes",
+              "dur": 1.6
+            },
+            {
+              "do": "highlight",
+              "target": "dBw",
+              "at": "twice",
+              "until": "four"
+            },
+            {
+              "do": "show",
+              "target": "lL",
+              "at": "four"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{loss: }240\\times2=\\cw{480}",
+              "fresh": true,
+              "at": "four"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the total rises by nine hundred sixty dollars: nine hundred sixty out of twelve thousand is eight percent.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\ca{1{,}440}-\\cw{480}=+960",
+              "fresh": true,
+              "at": "nine"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "g",
+                "L"
+              ],
+              "ink": "own",
+              "at": "rises",
+              "until": "out"
+            },
+            {
+              "do": "write",
+              "id": "pct",
+              "tex": "\\frac{960}{12{,}000}=0.08=8\\%",
+              "fresh": true,
+              "at": "eight"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Each point is still worth fifteen dollars, so the index also rises eight percent. Eight hundred times one point oh eight is eight hundred sixty-four.",
+          "pause": 2.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "pct",
+              "at": "also",
+              "until": "Eight"
+            },
+            {
+              "do": "answer",
+              "tex": "800\\times1.08=864",
+              "at": "times"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -3.4,
+          -2.8,
+          20.4,
+          13.6
+        ],
+        "points": {
+          "fl1": [
+            -0.8,
+            0
+          ],
+          "fl2": [
+            17.8,
+            0
+          ],
+          "a1": [
+            0,
+            0
+          ],
+          "a2": [
+            10,
+            0
+          ],
+          "a3": [
+            10,
+            7.5
+          ],
+          "a4": [
+            0,
+            7.5
+          ],
+          "m1": [
+            0,
+            6.25
+          ],
+          "m2": [
+            10,
+            6.25
+          ],
+          "m3": [
+            10,
+            7.5
+          ],
+          "m4": [
+            0,
+            7.5
+          ],
+          "z1": [
+            0,
+            7.5
+          ],
+          "z2": [
+            10,
+            7.5
+          ],
+          "b1": [
+            12,
+            0
+          ],
+          "b2": [
+            17,
+            0
+          ],
+          "b3": [
+            17,
+            10
+          ],
+          "b4": [
+            12,
+            10
+          ],
+          "g1": [
+            12,
+            10
+          ],
+          "g2": [
+            17,
+            10
+          ],
+          "g3": [
+            17,
+            10.05
+          ],
+          "g4": [
+            12,
+            10.05
+          ],
+          "h1": [
+            0,
+            0
+          ],
+          "h2": [
+            0,
+            7.5
+          ],
+          "h3": [
+            0,
+            6.25
+          ],
+          "k1": [
+            17,
+            0
+          ],
+          "k2": [
+            17,
+            10
+          ],
+          "k3": [
+            17,
+            11.5
+          ],
+          "ALp": [
+            5,
+            3.4
+          ],
+          "BLp": [
+            14.5,
+            4.6
+          ],
+          "mLp": [
+            5,
+            9.7
+          ],
+          "gLp": [
+            14.5,
+            11.7
+          ]
+        },
+        "parts": [
+          {
+            "id": "floor",
+            "seg": [
+              "fl1",
+              "fl2"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "A",
+            "poly": [
+              "a1",
+              "a2",
+              "a3",
+              "a4"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "B",
+            "poly": [
+              "b1",
+              "b2",
+              "b3",
+              "b4"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "start": true
+          },
+          {
+            "id": "dAw",
+            "dim": [
+              "a1",
+              "a2"
+            ],
+            "side": "s",
+            "tex": "A:\\ 100\\text{ shares}",
+            "start": true
+          },
+          {
+            "id": "dBw",
+            "dim": [
+              "b1",
+              "b2"
+            ],
+            "side": "s",
+            "tex": "B:\\ 50",
+            "start": true
+          },
+          {
+            "id": "dAh",
+            "dim": [
+              "h1",
+              "h2"
+            ],
+            "side": "w",
+            "tex": "\\$30",
+            "start": true
+          },
+          {
+            "id": "dAh2",
+            "dim": [
+              "h1",
+              "h3"
+            ],
+            "side": "w",
+            "tex": "\\$25",
+            "start": false
+          },
+          {
+            "id": "dBh",
+            "dim": [
+              "k1",
+              "k2"
+            ],
+            "side": "e",
+            "tex": "\\$40",
+            "start": true
+          },
+          {
+            "id": "dBh2",
+            "dim": [
+              "k1",
+              "k3"
+            ],
+            "side": "e",
+            "tex": "\\$46",
+            "start": false
+          },
+          {
+            "id": "AL",
+            "label": "\\$3{,}000",
+            "at": "ALp",
+            "dir": "c",
+            "size": "l",
+            "halo": true,
+            "ink": "blue",
+            "start": false
+          },
+          {
+            "id": "AL2",
+            "label": "\\$2{,}500",
+            "at": "ALp",
+            "dir": "c",
+            "size": "l",
+            "halo": true,
+            "ink": "blue",
+            "start": false
+          },
+          {
+            "id": "BL",
+            "label": "\\$2{,}000",
+            "at": "BLp",
+            "dir": "c",
+            "size": "m",
+            "halo": true,
+            "ink": "violet",
+            "start": false
+          },
+          {
+            "id": "BL2",
+            "label": "\\$2{,}300",
+            "at": "BLp",
+            "dir": "c",
+            "size": "m",
+            "halo": true,
+            "ink": "violet",
+            "start": false
+          },
+          {
+            "id": "zA",
+            "seg": [
+              "z1",
+              "z2"
+            ],
+            "ink": "warm",
+            "w": 3,
+            "dash": true,
+            "start": false
+          },
+          {
+            "id": "M",
+            "poly": [
+              "m1",
+              "m2",
+              "m3",
+              "m4"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "start": false
+          },
+          {
+            "id": "mL",
+            "label": "-\\$500",
+            "at": "mLp",
+            "dir": "n",
+            "size": "l",
+            "halo": true,
+            "ink": "warm",
+            "start": false
+          },
+          {
+            "id": "g",
+            "poly": [
+              "g1",
+              "g2",
+              "g3",
+              "g4"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "start": false
+          },
+          {
+            "id": "gL",
+            "label": "+\\$300",
+            "at": "gLp",
+            "dir": "n",
+            "size": "l",
+            "halo": true,
+            "ink": "accent",
+            "start": false
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A different portfolio. A hundred shares of A go from thirty to twenty-five dollars. Fifty shares of B go from forty to forty-six dollars. What is the percent change in the portfolio's value?",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "100 shares of A go from 30 to 25 dollars. 50 shares of B go from 40 to 46 dollars. What is the percent change in the portfolio's value? Use a negative number for a decline."
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dAw",
+                "dAh"
+              ],
+              "ink": "own",
+              "at": "hundred",
+              "until": "Fifty"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dBw",
+                "dBh"
+              ],
+              "ink": "own",
+              "at": "Fifty",
+              "until": "What"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "A",
+                "B"
+              ],
+              "ink": "own",
+              "at": "percent"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The portfolio starts at a hundred times thirty, plus fifty times forty: five thousand dollars.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "show",
+              "target": "AL",
+              "at": "hundred"
+            },
+            {
+              "do": "show",
+              "target": "BL",
+              "at": "fifty"
+            },
+            {
+              "do": "write",
+              "tex": "3{,}000+2{,}000=\\$5{,}000",
+              "fresh": true,
+              "at": "five"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A loses a strip a hundred wide and five tall: five hundred dollars. B gains a strip fifty wide and six tall: three hundred dollars.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "show",
+              "target": "M",
+              "at": "loses"
+            },
+            {
+              "do": "move",
+              "points": {
+                "a3": [
+                  10,
+                  6.25
+                ],
+                "a4": [
+                  0,
+                  6.25
+                ]
+              },
+              "at": "loses",
+              "dur": 1.2
+            },
+            {
+              "do": "hide",
+              "target": [
+                "dAh",
+                "AL"
+              ],
+              "at": "loses"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dAh2",
+                "AL2"
+              ],
+              "at": "five"
+            },
+            {
+              "do": "show",
+              "target": "zA",
+              "at": "tall"
+            },
+            {
+              "do": "slide",
+              "target": "M",
+              "by": [
+                0,
+                2
+              ],
+              "at": "tall",
+              "dur": 1.4
+            },
+            {
+              "do": "show",
+              "target": "mL",
+              "at": "hundred",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "g",
+              "at": "gains"
+            },
+            {
+              "do": "move",
+              "points": {
+                "g3": [
+                  17,
+                  11.5
+                ],
+                "g4": [
+                  12,
+                  11.5
+                ]
+              },
+              "at": "gains",
+              "dur": 1.2
+            },
+            {
+              "do": "hide",
+              "target": [
+                "dBh",
+                "BL"
+              ],
+              "at": "gains"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dBh2",
+                "BL2"
+              ],
+              "at": "six"
+            },
+            {
+              "do": "show",
+              "target": "gL",
+              "at": "dollars",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Three hundred gained minus five hundred lost is negative two hundred. Out of five thousand, that is negative four percent. Prices rose a dollar in all, yet the portfolio fell.",
+          "pause": 2.6,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\ca{300}-\\cw{500}=-200",
+              "fresh": true,
+              "at": "minus"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "g",
+                "M"
+              ],
+              "ink": "own",
+              "at": "gained",
+              "until": "Out"
+            },
+            {
+              "do": "answer",
+              "tex": "\\frac{-200}{5{,}000}=-4\\%",
+              "at": "four"
+            },
+            {
+              "do": "text",
+              "text": "Prices: $-5+6=+1$. Value: $-4\\%$.",
+              "at": "Prices"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "M",
+                "g"
+              ],
+              "ink": "own",
+              "at": "yet"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -3.4,
+          -2.8,
+          23.4,
+          14
+        ],
+        "points": {
+          "fl1": [
+            -0.8,
+            0
+          ],
+          "fl2": [
+            20.8,
+            0
+          ],
+          "a1": [
+            0,
+            0
+          ],
+          "a2": [
+            6,
+            0
+          ],
+          "a3": [
+            6,
+            9
+          ],
+          "a4": [
+            0,
+            9
+          ],
+          "g1": [
+            0,
+            9
+          ],
+          "g2": [
+            6,
+            9
+          ],
+          "g3": [
+            6,
+            12
+          ],
+          "g4": [
+            0,
+            12
+          ],
+          "b1": [
+            8,
+            0
+          ],
+          "b2": [
+            20,
+            0
+          ],
+          "b3": [
+            20,
+            7.5
+          ],
+          "b4": [
+            8,
+            7.5
+          ],
+          "l1": [
+            8,
+            9.1
+          ],
+          "l2": [
+            20,
+            9.1
+          ],
+          "l3": [
+            20,
+            9.6
+          ],
+          "l4": [
+            8,
+            9.6
+          ],
+          "h1": [
+            20,
+            0
+          ],
+          "h3": [
+            20,
+            7.5
+          ],
+          "z1": [
+            8,
+            8
+          ],
+          "z2": [
+            20,
+            8
+          ],
+          "gLp": [
+            3,
+            12.2
+          ],
+          "lLp": [
+            14,
+            9.7
+          ]
+        },
+        "parts": [
+          {
+            "id": "floor",
+            "seg": [
+              "fl1",
+              "fl2"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "A",
+            "poly": [
+              "a1",
+              "a2",
+              "a3",
+              "a4"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "B",
+            "poly": [
+              "b1",
+              "b2",
+              "b3",
+              "b4"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "start": true
+          },
+          {
+            "id": "g",
+            "poly": [
+              "g1",
+              "g2",
+              "g3",
+              "g4"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "L",
+            "poly": [
+              "l1",
+              "l2",
+              "l3",
+              "l4"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "zB",
+            "seg": [
+              "z1",
+              "z2"
+            ],
+            "ink": "warm",
+            "w": 3,
+            "dash": true,
+            "start": true
+          },
+          {
+            "id": "dAw",
+            "dim": [
+              "a1",
+              "a2"
+            ],
+            "side": "s",
+            "tex": "A:\\ 120\\text{ shares}",
+            "start": true
+          },
+          {
+            "id": "dBw",
+            "dim": [
+              "b1",
+              "b2"
+            ],
+            "side": "s",
+            "tex": "B:\\ 240\\text{ shares}",
+            "start": true
+          },
+          {
+            "id": "dAh",
+            "dim": [
+              "a1",
+              "g4"
+            ],
+            "side": "w",
+            "tex": "\\$48",
+            "start": true
+          },
+          {
+            "id": "dBh",
+            "dim": [
+              "h1",
+              "h3"
+            ],
+            "side": "e",
+            "tex": "\\$30",
+            "start": true
+          },
+          {
+            "id": "gL",
+            "label": "+\\$1{,}440",
+            "at": "gLp",
+            "dir": "n",
+            "size": "l",
+            "halo": true,
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "lL",
+            "label": "-\\$480",
+            "at": "lLp",
+            "dir": "n",
+            "size": "l",
+            "halo": true,
+            "ink": "warm",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "The first portfolio, the quick way. Multiply shares by today's prices and add. Then divide by fifteen dollars a point.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "The quick way"
+            },
+            {
+              "do": "write",
+              "tex": "120\\times48=5{,}760",
+              "fresh": true,
+              "at": "Multiply"
+            },
+            {
+              "do": "write",
+              "tex": "240\\times30=7{,}200",
+              "fresh": true,
+              "at": "prices"
+            },
+            {
+              "do": "write",
+              "tex": "5{,}760+7{,}200=12{,}960",
+              "fresh": true,
+              "at": "add"
+            },
+            {
+              "do": "write",
+              "tex": "12{,}960\\div15=864",
+              "fresh": true,
+              "at": "fifteen"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the index always moves by the same percent as the total value.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "text",
+              "text": "The index moves by the same percent as the total value.",
+              "at": "index"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "A",
+                "B",
+                "g"
+              ],
+              "ink": "own",
+              "at": "total"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

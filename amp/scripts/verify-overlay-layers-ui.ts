@@ -25,6 +25,7 @@
  *     [--port 4934] [--widths 390,1280] [--shots <dir>]   (each state's
  *     screenshot)
  */
+import { fieldButton } from "./ui-controls";
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { chromium as rawChromium, type Page } from "playwright";
@@ -93,8 +94,7 @@ const recordShifts = (page: Page) =>
 const shifts = (page: Page) =>
   page.evaluate(() => (window as unknown as { __shifts: number }).__shifts);
 
-const field = (page: Page, label: string) =>
-  page.getByRole("button", { name: label, exact: true });
+const field = fieldButton;
 
 /**
  * Opens a field's list, watching every frame from the press until it has

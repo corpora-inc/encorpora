@@ -3,18 +3,20 @@
 Two surfaces use a language model while people use AMP:
 
 - **Explain**, for learners. After an answer or a skip, a learner taps a fixed question ("Why is mine wrong?") or one of up to three follow-ups the model wrote. They never type.
-- **Insights**, for parents and teachers. Parents can ask questions about practice records. Teachers can pair a class fact with a suggested teaching activity and, in the demo school, ask questions about the class.
+- **Insights**, for parents and teachers. Parents can ask questions about practice records. Teachers can pair a class fact with a suggested teaching activity and, in the demo school and in schools whose agreement covers it, ask questions about the class.
 
 Learners can always use AMP’s hints, lessons and films. Teachers can read the class facts even if a suggestion fails.
 
 ## What leaves AMP
 
-| Surface                                        | Sent                                                                                                                                 | Never sent                                                                                                                                                           |
-| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Explain                                        | The problem, its figure, worked steps, method, correct answer, and the answer given when the math engine can read it                 | Name, learner or account ID, birth year, date, history, problem ID, seed                                                                                             |
-| Parent Insights                                | A table of practice records with people as "Student 1", and the question with names replaced                                         | Names, in any order, case or spelling of accents; IDs; typed emails, phone numbers, dates and years                                                                  |
-| Teacher Insights: a ready-made task            | A teaching task and, for a math question, a skill title and description from the public catalog                                      | Student records, names, IDs, dates, school or class details, teacher text                                                                                            |
-| Teacher Insights: a question, demo school only | A table of the class's practice records with students as "Student 1", its course, and the question with the students' names replaced | Any record of a real school's student; the students' names; IDs; the school's, class's or teacher's name, unless typed; typed emails, phone numbers, dates and years |
+| Surface                                                                      | Sent                                                                                                                                                      | Never sent                                                                                                                                                                                                   |
+| ---------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Explain                                                                      | The problem, its figure, worked steps, method, correct answer, and the answer given when the math engine can read it                                      | Name, learner or account ID, birth year, date, history, problem ID, seed                                                                                                                                     |
+| Parent Insights                                                              | A table of practice records with people as "Student 1", and the question with names replaced                                                              | Names, in any order, case or spelling of accents; IDs; typed emails, phone numbers, dates and years                                                                                                          |
+| Teacher Insights: a ready-made task                                          | A teaching task and, for a math question, a skill title and description from the public catalog                                                           | Student records, names, IDs, dates, school or class details, teacher text                                                                                                                                    |
+| Teacher Insights: a question, [where it is open](#questions-about-the-class) | A table of the class's practice records with students as "Student 1", its course, and the question, with the students' names that AMP recognizes replaced | Any record of a school whose agreement does not cover it; from the records, the students' names and IDs; the school's, class's or teacher's name, unless typed; typed emails, phone numbers, dates and years |
+
+**The last row's "never sent" is about the records, not what a teacher types.** In the question AMP replaces the names it recognizes. A surname that is also an everyday word passes through when it stands alone ("Brown"), and so does a misspelled name or a typed school ID (`hideNames` in `src/ai/insights/sheet.ts`).
 
 `tests/ai-explain.test.ts` checks the first row over every problem type; `tests/ai-insights.test.ts`, `tests/ai-family-sheet.test.ts` and `tests/ai-family-insights.integration.ts` check the second. `tests/ai-help-school.integration.ts` checks the third; `tests/ai-class-sheet.test.ts` and `tests/ai-class-questions.integration.ts` check the fourth.
 
@@ -29,7 +31,7 @@ Learners can always use AMP’s hints, lessons and films. Teachers can read the 
 
 ## Provider
 
-Claude on Amazon Bedrock, through the `bedrock-runtime` endpoint and the US profile, so requests are processed in the United States only. Both surfaces use Sonnet 4.6 until Sonnet 5.5 is open to us on Bedrock; `src/ai/config.ts` picks the model. In the model check, 3 of Sonnet 4.6's 25 Explain replies gave a false reason for the mistake. Before a key is set, the account's [data retention mode](https://docs.aws.amazon.com/bedrock/latest/userguide/data-retention.html) for that endpoint must be `none` in the region used. AWS then refuses any model that requires retention. In that mode AWS keeps no prompt or reply and shares none with Anthropic. Prompts and replies are never logged. `src/ai/models.ts` lists the models that may be called; models that require retention are not on it.
+Claude on Amazon Bedrock, through the `bedrock-runtime` endpoint and the US profile, so requests are processed in the United States only. Both surfaces use Sonnet 4.6 until Sonnet 5.5 is open to us on Bedrock; `src/ai/config.ts` picks the model. In the model check, 3 of Sonnet 4.6's 25 Explain replies gave a false reason for the mistake. Before a key is set, the account's [data retention mode](https://docs.aws.amazon.com/bedrock/latest/userguide/data-retention.html) for that endpoint must be `none` in the region used. AWS then refuses any model that requires retention. In that mode AWS stores no prompt or reply and shares none with Anthropic, except, as its service terms describe, content its systems flag as potential child sexual abuse material. Prompts and replies are never logged. `src/ai/models.ts` lists the models that may be called; models that require retention are not on it.
 
 | Setting                                           | Meaning                                                                                                  |
 | ------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
@@ -67,7 +69,7 @@ In the warm-up before an account (`/try-it`), Explain shows after an answer too.
 
 ## Teacher Insights
 
-On the web, a teacher opens **Ask AMP** on a class’s Today. It has two parts: ready-made tasks, in every class, and the teacher's own questions, in the demo school.
+On the web, a teacher opens **Ask AMP** on a class’s Today. It has two parts: ready-made tasks, in every class, and the teacher's own questions, in the demo school and in schools whose agreement covers them.
 
 The server checks the current teaching assignment, AI audience and district, school and class AI settings for each. Family classes and staff without a teaching assignment do not get the action. Tasks and questions share a daily allowance of 20 per account across classes, and the AI budget.
 
@@ -84,7 +86,7 @@ A teacher types a question about one student, a group or the class, and follows 
 **Which classes.** `aiMayReadRecords` (`src/schools/ai-records.ts`) decides, at every question:
 
 - The demo school: yes. Its students are made up.
-- A real school: only when the agreement in force nearest the class is a version listed in `AI_RECORDS_AGREEMENTS`. The list is empty. Today's [agreement](../src/schools/agreement.ts) names providers for hosting and email only, so no real class has the question box and a request for one is a 404. To open it, a new agreement version has to cover it, the version goes on the list, and each school has to accept it.
+- A real school: only when the agreement in force nearest the class is a version listed in `AI_RECORDS_AGREEMENTS`: one whose text says so (`aiReadsRecords` in the [agreement](../src/schools/agreement.ts)). The current version does, in section 5. The first, 2026-11-06, names providers for hosting and email only, so a class under it has no question box and a request for one is a 404, until an admin accepts the current version on the school's Privacy screen. A teacher's own authorization of a class (`amp_class_authorizations`) is not a school's agreement and opens nothing here.
 
 `classRecords` (`src/ai/insights/class-records.ts`), the only reader of a class for a model, asks this itself, so no other route can go around it.
 

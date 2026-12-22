@@ -9,7 +9,14 @@ export function wordTime(beat: BeatTime, word: string, nth = 1) {
   return hit.start;
 }
 
-export function highlightEnd(beat: BeatTime, a: { until?: string; untilNth?: number }, t0: number): number | undefined {
+/** When a highlight lets go, or undefined for the end of its beat. `later` holds the shot's following beats. Held for the shot, it never does: it leaves with the shot. */
+export function highlightEnd(beat: BeatTime, a: { until?: string; untilNth?: number; hold?: "shot" | number }, t0: number, later: BeatTime[] = []): number | undefined {
+  if (a.hold === "shot") return Infinity;
+  if (a.hold !== undefined) {
+    const last = later[a.hold - 1];
+    if (!last) throw new Error(`Highlight hold ${a.hold}: only ${later.length} more beat(s) follow in this shot. Use "hold": "shot" to stay lit to its end. In: ${beat.words.map((w) => w.text).join(" ")}`);
+    return last.end;
+  }
   if (a.until === undefined) return undefined;
   const end = wordTime(beat, a.until, a.untilNth);
   if (end < t0) throw new Error(`Highlight until word "${a.until}" (occurrence ${a.untilNth ?? 1}) is before the action starts, in: ${beat.words.map((w) => w.text).join(" ")}`);

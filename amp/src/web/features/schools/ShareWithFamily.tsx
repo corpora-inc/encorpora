@@ -5,7 +5,7 @@ import { Button } from "../../ui/Button";
 import { Dialog } from "../../ui/Dialog";
 import { TextField } from "../../ui/TextField";
 import { Toast } from "../../ui/Toast";
-import { CopyButton } from "../school/parts";
+import { CopyButton } from "../../ui/CopyButton";
 import { shareOptions, useShareChange } from "./share-api";
 import styles from "./ShareWithFamily.module.css";
 

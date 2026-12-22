@@ -284,6 +284,20 @@ export function shapeAnswerText(r: ShapeComposerResponse, raw: string): string {
     )
     .join("; ");
 }
+/** What to move when a step's pieces do not join yet: the first thing to
+ * put right, in one line. Null when they fit. */
+export function shapeMisfitText(
+  stage: ShapeStage,
+  placements: ShapePlacement[],
+): string | null {
+  const check = inspectShapeStage(stage, placements);
+  if (check.ok) return null;
+  if (check.outside) return "A piece sticks out. Move it inside the outline.";
+  if (check.overlap) return "Two pieces overlap. Move one of them.";
+  if (check.gap)
+    return "Part of the outline is still empty. Fill it, then join.";
+  return "Use the pieces named in the question.";
+}
 /** Describe the submitted board without exposing a reference arrangement. */
 export function shapeFeedbackSummary(
   r: ShapeComposerResponse,

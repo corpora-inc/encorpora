@@ -218,13 +218,6 @@ export function useLearnerChoice(account: string, learner: string) {
 }
 const EMPTY: LearnerChoice = {};
 
-/** Where this learner's flow returns: the screen it was opened from. */
-export function useOpener(account: string, learner: string) {
-  const opener = usePayStore((state) => state.accounts[account]?.opener);
-  const live = fresh(opener);
-  return live?.learnerId === learner ? live : undefined;
-}
-
 /** The return this tab read from Stripe for this learner, if any. */
 export function useCheckoutReturn(account: string, learner: string) {
   const value = fresh(
