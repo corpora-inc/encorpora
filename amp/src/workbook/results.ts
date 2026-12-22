@@ -176,7 +176,13 @@ export async function recordPaperResults(
           entry.n,
           `Mark problem ${entry.n} right or not yet.`,
         );
-      if (!isValidResponse(found.problem.public, entry.answer))
+      if (
+        !isValidResponse(
+          found.problem.public,
+          entry.answer,
+          found.problem.entryPolicy,
+        )
+      )
         throw new PaperEntryError(
           entry.n,
           found.problem.public.response.kind === "choice"
