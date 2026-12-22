@@ -63,6 +63,7 @@ import { Form } from "../../ui/Form";
 import { FieldError } from "../../ui/field-validation";
 import { CleverLogInButton } from "../school/clever/CleverLogInButton";
 import { VISIT_ANSWERS } from "../../../learning/visit-start";
+import { FREE_LINE } from "../try/free-line";
 import { KeepPitch } from "../try/KeepPitch";
 import { visitPresence } from "../try/visit-store";
 
@@ -948,10 +949,7 @@ export function SignInScreen() {
         )}
         {freeEntry && showProviders && !pitchCopy && !keeping && (
           <div className={styles.pitch} data-free-parent-signup>
-            <p>
-              Free assessment, adaptive practice, and personalized,
-              one-of-a-kind workbooks. {"No\u00a0credit\u00a0card\u00a0needed."}
-            </p>
+            <p>{FREE_LINE}</p>
             {fundingLine}
           </div>
         )}

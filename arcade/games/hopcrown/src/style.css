@@ -1170,8 +1170,20 @@ button:disabled {
 }
 
 @media (max-width: 359px) {
-  .title-name {
+  .bar {
+    gap: 5px;
+  }
+  .bar-title {
+    font-size: 16px;
+    padding-left: 2px;
+  }
+  .rivals .badge {
+    padding: 0 9px 0 5px;
+    gap: 4px;
     font-size: 15px;
+  }
+  .title-name {
+    font-size: 13.5px;
   }
   .rival {
     gap: 5px;

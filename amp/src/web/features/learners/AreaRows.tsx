@@ -150,7 +150,11 @@ export function AreaRows({
                 {row.checked ? (
                   <CheckedBar checked={row.checked} numbers={numbers} />
                 ) : (
-                  <span className={styles.none} aria-label="Nothing below yet">
+                  <span
+                    className={styles.none}
+                    role="img"
+                    aria-label="Nothing below yet"
+                  >
                     –
                   </span>
                 )}

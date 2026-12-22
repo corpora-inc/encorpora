@@ -1,0 +1,1679 @@
+{
+  "id": "fd-event-members--micro",
+  "title": "Which cards count?",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -0.7,
+          -1.9,
+          14.7,
+          6.3
+        ],
+        "points": {
+          "k1a": [
+            0,
+            0
+          ],
+          "k1b": [
+            1.6,
+            0
+          ],
+          "k1c": [
+            1.6,
+            2.2
+          ],
+          "k1d": [
+            0,
+            2.2
+          ],
+          "k1m": [
+            0.8,
+            1.1
+          ],
+          "k2a": [
+            2,
+            0
+          ],
+          "k2b": [
+            3.6,
+            0
+          ],
+          "k2c": [
+            3.6,
+            2.2
+          ],
+          "k2d": [
+            2,
+            2.2
+          ],
+          "k2m": [
+            2.8,
+            1.1
+          ],
+          "k3a": [
+            4,
+            0
+          ],
+          "k3b": [
+            5.6,
+            0
+          ],
+          "k3c": [
+            5.6,
+            2.2
+          ],
+          "k3d": [
+            4,
+            2.2
+          ],
+          "k3m": [
+            4.8,
+            1.1
+          ],
+          "k4a": [
+            6,
+            0
+          ],
+          "k4b": [
+            7.6,
+            0
+          ],
+          "k4c": [
+            7.6,
+            2.2
+          ],
+          "k4d": [
+            6,
+            2.2
+          ],
+          "k4m": [
+            6.8,
+            1.1
+          ],
+          "k5a": [
+            8,
+            0
+          ],
+          "k5b": [
+            9.6,
+            0
+          ],
+          "k5c": [
+            9.6,
+            2.2
+          ],
+          "k5d": [
+            8,
+            2.2
+          ],
+          "k5m": [
+            8.8,
+            1.1
+          ],
+          "k6a": [
+            10.4,
+            0
+          ],
+          "k6b": [
+            12,
+            0
+          ],
+          "k6c": [
+            12,
+            2.2
+          ],
+          "k6d": [
+            10.4,
+            2.2
+          ],
+          "k6m": [
+            11.2,
+            1.1
+          ],
+          "k7a": [
+            12.4,
+            0
+          ],
+          "k7b": [
+            14,
+            0
+          ],
+          "k7c": [
+            14,
+            2.2
+          ],
+          "k7d": [
+            12.4,
+            2.2
+          ],
+          "k7m": [
+            13.2,
+            1.1
+          ],
+          "DT": [
+            10,
+            2.8
+          ],
+          "DB": [
+            10,
+            -0.6
+          ],
+          "LE": [
+            4.8,
+            -1.1
+          ],
+          "GT": [
+            12.2,
+            -1.1
+          ]
+        },
+        "parts": [
+          {
+            "id": "k1",
+            "poly": [
+              "k1a",
+              "k1b",
+              "k1c",
+              "k1d"
+            ],
+            "fill": "paper",
+            "ink": "ink",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "k2",
+            "poly": [
+              "k2a",
+              "k2b",
+              "k2c",
+              "k2d"
+            ],
+            "fill": "paper",
+            "ink": "ink",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "k3",
+            "poly": [
+              "k3a",
+              "k3b",
+              "k3c",
+              "k3d"
+            ],
+            "fill": "paper",
+            "ink": "ink",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "k4",
+            "poly": [
+              "k4a",
+              "k4b",
+              "k4c",
+              "k4d"
+            ],
+            "fill": "paper",
+            "ink": "ink",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "k5",
+            "poly": [
+              "k5a",
+              "k5b",
+              "k5c",
+              "k5d"
+            ],
+            "fill": "paper",
+            "ink": "ink",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "k6",
+            "poly": [
+              "k6a",
+              "k6b",
+              "k6c",
+              "k6d"
+            ],
+            "fill": "paper",
+            "ink": "ink",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "k7",
+            "poly": [
+              "k7a",
+              "k7b",
+              "k7c",
+              "k7d"
+            ],
+            "fill": "paper",
+            "ink": "ink",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "r3",
+            "circle": "k3m",
+            "r": 0.76,
+            "ink": "accent",
+            "w": 4
+          },
+          {
+            "id": "r6",
+            "circle": "k6m",
+            "r": 0.76,
+            "ink": "accent",
+            "w": 4
+          },
+          {
+            "id": "n1",
+            "label": "1",
+            "at": "k1m",
+            "dir": "c",
+            "size": "xl",
+            "flies": true,
+            "start": true
+          },
+          {
+            "id": "n2",
+            "label": "2",
+            "at": "k2m",
+            "dir": "c",
+            "size": "xl",
+            "flies": true,
+            "start": true
+          },
+          {
+            "id": "n3",
+            "label": "3",
+            "at": "k3m",
+            "dir": "c",
+            "size": "xl",
+            "flies": true,
+            "start": true
+          },
+          {
+            "id": "n4",
+            "label": "4",
+            "at": "k4m",
+            "dir": "c",
+            "size": "xl",
+            "flies": true,
+            "start": true
+          },
+          {
+            "id": "n5",
+            "label": "5",
+            "at": "k5m",
+            "dir": "c",
+            "size": "xl",
+            "flies": true,
+            "start": true
+          },
+          {
+            "id": "n6",
+            "label": "6",
+            "at": "k6m",
+            "dir": "c",
+            "size": "xl",
+            "flies": true,
+            "start": true
+          },
+          {
+            "id": "n7",
+            "label": "7",
+            "at": "k7m",
+            "dir": "c",
+            "size": "xl",
+            "flies": true,
+            "start": true
+          },
+          {
+            "id": "dv",
+            "seg": [
+              "DT",
+              "DB"
+            ],
+            "ink": "warm",
+            "w": 7
+          },
+          {
+            "id": "le",
+            "label": "\\le 5",
+            "at": "LE",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "gt",
+            "label": "> 5",
+            "at": "GT",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Cards are numbered one through seven. Draw one card. The event is a number not divisible by three and no greater than five. Which card numbers belong to the event? Enter them together, in increasing order.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "problem",
+              "text": "Cards are numbered 1 through 7. Draw one card. The event is a number not divisible by 3 and no greater than 5. Which card numbers belong to the event? Enter them together, in increasing order."
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "k1",
+                "k2",
+                "k3",
+                "k4",
+                "k5",
+                "k6",
+                "k7"
+              ],
+              "at": "seven",
+              "until": "Draw"
+            },
+            {
+              "do": "move",
+              "points": {
+                "k4a": [
+                  6,
+                  0.7
+                ],
+                "k4b": [
+                  7.6,
+                  0.7
+                ],
+                "k4c": [
+                  7.6,
+                  2.9
+                ],
+                "k4d": [
+                  6,
+                  2.9
+                ],
+                "k4m": [
+                  6.8,
+                  1.8
+                ]
+              },
+              "at": "Draw",
+              "dur": 0.6
+            },
+            {
+              "do": "move",
+              "points": {
+                "k4a": [
+                  6,
+                  0
+                ],
+                "k4b": [
+                  7.6,
+                  0
+                ],
+                "k4c": [
+                  7.6,
+                  2.2
+                ],
+                "k4d": [
+                  6,
+                  2.2
+                ],
+                "k4m": [
+                  6.8,
+                  1.1
+                ]
+              },
+              "at": "event",
+              "dur": 0.6
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "k1",
+                "k2",
+                "k3",
+                "k4",
+                "k5",
+                "k6",
+                "k7"
+              ],
+              "ink": "own",
+              "at": "Which",
+              "until": "Enter"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "An event is just the list of cards that count as a success. Test each condition on its own and mark it on the row. Then combine the marks the way the words say.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Not divisible by 3, and no greater than 5",
+              "label": "Event, cards 1 to 7"
+            },
+            {
+              "do": "term",
+              "word": "Event",
+              "meaning": "the cards that count as a success",
+              "at": "event"
+            },
+            {
+              "do": "text",
+              "text": "Mark each condition on the row. Then combine the marks.",
+              "at": "Test"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "k1",
+                "k2",
+                "k3",
+                "k4",
+                "k5",
+                "k6",
+                "k7"
+              ],
+              "ink": "own",
+              "at": "row",
+              "until": "Then"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Divisible by three means three goes into it with nothing left over. On this row, that is three and six: each one gets a ring. Not divisible means no ring.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "term",
+              "word": "Divisible by 3",
+              "meaning": "3 goes into it with nothing left over: 3, 6, 9, …"
+            },
+            {
+              "do": "draw",
+              "target": "r3",
+              "at": "three",
+              "nth": 3
+            },
+            {
+              "do": "draw",
+              "target": "r6",
+              "at": "six"
+            },
+            {
+              "do": "text",
+              "text": "Not divisible by 3: no ring.",
+              "at": "Not"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "No greater than five means five or less. A divider will split the row. Does it go before five, or after five?",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "clear",
+              "at": "means"
+            },
+            {
+              "do": "text",
+              "text": "No greater than 5: five or less.",
+              "at": "means"
+            },
+            {
+              "do": "highlight",
+              "target": "k5",
+              "at": "Does"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Test the boundary card, five, the number in the condition. Is five greater than five? No. So five is allowed, and the divider comes down just after five.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "k5",
+              "at": "boundary",
+              "until": "divider"
+            },
+            {
+              "do": "write",
+              "tex": "5>5\\,?\\quad\\text{No.}",
+              "fresh": true,
+              "at": "greater"
+            },
+            {
+              "do": "draw",
+              "target": "dv",
+              "at": "divider"
+            },
+            {
+              "do": "show",
+              "target": [
+                "le",
+                "gt"
+              ],
+              "at": "after"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now combine. And means a card must pass both tests: it has no ring, and it is on the five-or-less side of the divider.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear",
+              "at": "combine"
+            },
+            {
+              "do": "text",
+              "text": "AND: keep a card only if it has no ring and is on the $\\le 5$ side.",
+              "at": "And"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "r3",
+                "r6"
+              ],
+              "ink": "own",
+              "at": "ring",
+              "until": "side"
+            },
+            {
+              "do": "highlight",
+              "target": "le",
+              "at": "side"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "One, two, four and five rise. Enter them together: one two four five.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "move",
+              "points": {
+                "k1a": [
+                  0,
+                  3.4
+                ],
+                "k1b": [
+                  1.6,
+                  3.4
+                ],
+                "k1c": [
+                  1.6,
+                  5.6
+                ],
+                "k1d": [
+                  0,
+                  5.6
+                ],
+                "k1m": [
+                  0.8,
+                  4.5
+                ],
+                "k2a": [
+                  2,
+                  3.4
+                ],
+                "k2b": [
+                  3.6,
+                  3.4
+                ],
+                "k2c": [
+                  3.6,
+                  5.6
+                ],
+                "k2d": [
+                  2,
+                  5.6
+                ],
+                "k2m": [
+                  2.8,
+                  4.5
+                ],
+                "k4a": [
+                  6,
+                  3.4
+                ],
+                "k4b": [
+                  7.6,
+                  3.4
+                ],
+                "k4c": [
+                  7.6,
+                  5.6
+                ],
+                "k4d": [
+                  6,
+                  5.6
+                ],
+                "k4m": [
+                  6.8,
+                  4.5
+                ],
+                "k5a": [
+                  8,
+                  3.4
+                ],
+                "k5b": [
+                  9.6,
+                  3.4
+                ],
+                "k5c": [
+                  9.6,
+                  5.6
+                ],
+                "k5d": [
+                  8,
+                  5.6
+                ],
+                "k5m": [
+                  8.8,
+                  4.5
+                ]
+              },
+              "at": "One",
+              "dur": 1.4
+            },
+            {
+              "do": "tint",
+              "target": [
+                "k1",
+                "k2",
+                "k4",
+                "k5"
+              ],
+              "fill": "accent-fill",
+              "at": "rise"
+            },
+            {
+              "do": "answer",
+              "tex": "1245",
+              "at": "Enter"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now look at what stayed down: three, six and seven. Three and six have rings. Seven is past the divider.",
+          "pause": 0.82,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "k3",
+                "k6",
+                "k7"
+              ],
+              "ink": "own",
+              "at": "stayed",
+              "until": "Three",
+              "untilNth": 2
+            },
+            {
+              "do": "text",
+              "text": "Stayed down: 3 and 6 have rings; 7 is past the divider.",
+              "at": "Three",
+              "nth": 2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "r3",
+                "r6"
+              ],
+              "ink": "own",
+              "at": "rings",
+              "until": "past"
+            },
+            {
+              "do": "highlight",
+              "target": "k7",
+              "at": "Seven"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Change the words to divisible by three, or greater than five. Watch the row trade places.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Divisible by 3, or greater than 5",
+              "label": "New event, cards 1 to 7"
+            },
+            {
+              "do": "text",
+              "text": "Same marks. New words.",
+              "at": "words"
+            },
+            {
+              "do": "move",
+              "points": {
+                "k1a": [
+                  0,
+                  0
+                ],
+                "k1b": [
+                  1.6,
+                  0
+                ],
+                "k1c": [
+                  1.6,
+                  2.2
+                ],
+                "k1d": [
+                  0,
+                  2.2
+                ],
+                "k1m": [
+                  0.8,
+                  1.1
+                ],
+                "k2a": [
+                  2,
+                  0
+                ],
+                "k2b": [
+                  3.6,
+                  0
+                ],
+                "k2c": [
+                  3.6,
+                  2.2
+                ],
+                "k2d": [
+                  2,
+                  2.2
+                ],
+                "k2m": [
+                  2.8,
+                  1.1
+                ],
+                "k4a": [
+                  6,
+                  0
+                ],
+                "k4b": [
+                  7.6,
+                  0
+                ],
+                "k4c": [
+                  7.6,
+                  2.2
+                ],
+                "k4d": [
+                  6,
+                  2.2
+                ],
+                "k4m": [
+                  6.8,
+                  1.1
+                ],
+                "k5a": [
+                  8,
+                  0
+                ],
+                "k5b": [
+                  9.6,
+                  0
+                ],
+                "k5c": [
+                  9.6,
+                  2.2
+                ],
+                "k5d": [
+                  8,
+                  2.2
+                ],
+                "k5m": [
+                  8.8,
+                  1.1
+                ],
+                "k3a": [
+                  4,
+                  3.4
+                ],
+                "k3b": [
+                  5.6,
+                  3.4
+                ],
+                "k3c": [
+                  5.6,
+                  5.6
+                ],
+                "k3d": [
+                  4,
+                  5.6
+                ],
+                "k3m": [
+                  4.8,
+                  4.5
+                ],
+                "k6a": [
+                  10.4,
+                  3.4
+                ],
+                "k6b": [
+                  12,
+                  3.4
+                ],
+                "k6c": [
+                  12,
+                  5.6
+                ],
+                "k6d": [
+                  10.4,
+                  5.6
+                ],
+                "k6m": [
+                  11.2,
+                  4.5
+                ],
+                "k7a": [
+                  12.4,
+                  3.4
+                ],
+                "k7b": [
+                  14,
+                  3.4
+                ],
+                "k7c": [
+                  14,
+                  5.6
+                ],
+                "k7d": [
+                  12.4,
+                  5.6
+                ],
+                "k7m": [
+                  13.2,
+                  4.5
+                ]
+              },
+              "at": "trade",
+              "dur": 1.6
+            },
+            {
+              "do": "tint",
+              "target": [
+                "k1",
+                "k2",
+                "k4",
+                "k5"
+              ],
+              "fill": "none",
+              "at": "trade"
+            },
+            {
+              "do": "tint",
+              "target": [
+                "k3",
+                "k6",
+                "k7"
+              ],
+              "fill": "blue-fill",
+              "at": "places"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Or takes a card with a ring, a card past the divider, or a card with both. Six has both, but it is still one card. Enter three six seven.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "text",
+              "text": "OR: a ring, or past the divider, or both.",
+              "at": "takes"
+            },
+            {
+              "do": "highlight",
+              "target": "r3",
+              "ink": "own",
+              "at": "ring",
+              "until": "past"
+            },
+            {
+              "do": "highlight",
+              "target": "gt",
+              "at": "past",
+              "until": "both"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "r6",
+                "k6"
+              ],
+              "ink": "own",
+              "at": "Six",
+              "until": "Enter"
+            },
+            {
+              "do": "answer",
+              "tex": "367",
+              "at": "Enter"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now put both answers back in one row. Four cards plus three cards is all seven, and no card is in both.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "tint",
+              "target": [
+                "k1",
+                "k2",
+                "k4",
+                "k5"
+              ],
+              "fill": "accent-fill",
+              "at": "both"
+            },
+            {
+              "do": "move",
+              "points": {
+                "k3a": [
+                  4,
+                  0
+                ],
+                "k3b": [
+                  5.6,
+                  0
+                ],
+                "k3c": [
+                  5.6,
+                  2.2
+                ],
+                "k3d": [
+                  4,
+                  2.2
+                ],
+                "k3m": [
+                  4.8,
+                  1.1
+                ],
+                "k6a": [
+                  10.4,
+                  0
+                ],
+                "k6b": [
+                  12,
+                  0
+                ],
+                "k6c": [
+                  12,
+                  2.2
+                ],
+                "k6d": [
+                  10.4,
+                  2.2
+                ],
+                "k6m": [
+                  11.2,
+                  1.1
+                ],
+                "k7a": [
+                  12.4,
+                  0
+                ],
+                "k7b": [
+                  14,
+                  0
+                ],
+                "k7c": [
+                  14,
+                  2.2
+                ],
+                "k7d": [
+                  12.4,
+                  2.2
+                ],
+                "k7m": [
+                  13.2,
+                  1.1
+                ]
+              },
+              "at": "row",
+              "dur": 1.4
+            },
+            {
+              "do": "clear",
+              "at": "Four"
+            },
+            {
+              "do": "write",
+              "tex": "4+3=7\\text{ cards}",
+              "at": "Four"
+            },
+            {
+              "do": "text",
+              "text": "Every card is in exactly one of the two answers.",
+              "at": "no"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "That is no accident. The second event says the opposite of each test, and joins them with or. So it takes exactly the cards the first event left out.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "text",
+              "text": "Opposite of each test, joined by OR: the cards AND left out.",
+              "at": "opposite"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "k3",
+                "k6",
+                "k7"
+              ],
+              "ink": "own",
+              "at": "cards",
+              "until": "first"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "k1",
+                "k2",
+                "k4",
+                "k5"
+              ],
+              "ink": "own",
+              "at": "first"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.7,
+          -1.9,
+          12.7,
+          6.3
+        ],
+        "points": {
+          "k2a": [
+            0,
+            0
+          ],
+          "k2b": [
+            1.6,
+            0
+          ],
+          "k2c": [
+            1.6,
+            2.2
+          ],
+          "k2d": [
+            0,
+            2.2
+          ],
+          "k2m": [
+            0.8,
+            1.1
+          ],
+          "k3a": [
+            2,
+            0
+          ],
+          "k3b": [
+            3.6,
+            0
+          ],
+          "k3c": [
+            3.6,
+            2.2
+          ],
+          "k3d": [
+            2,
+            2.2
+          ],
+          "k3m": [
+            2.8,
+            1.1
+          ],
+          "k4a": [
+            4,
+            0
+          ],
+          "k4b": [
+            5.6,
+            0
+          ],
+          "k4c": [
+            5.6,
+            2.2
+          ],
+          "k4d": [
+            4,
+            2.2
+          ],
+          "k4m": [
+            4.8,
+            1.1
+          ],
+          "k5a": [
+            6,
+            0
+          ],
+          "k5b": [
+            7.6,
+            0
+          ],
+          "k5c": [
+            7.6,
+            2.2
+          ],
+          "k5d": [
+            6,
+            2.2
+          ],
+          "k5m": [
+            6.8,
+            1.1
+          ],
+          "k6a": [
+            8,
+            0
+          ],
+          "k6b": [
+            9.6,
+            0
+          ],
+          "k6c": [
+            9.6,
+            2.2
+          ],
+          "k6d": [
+            8,
+            2.2
+          ],
+          "k6m": [
+            8.8,
+            1.1
+          ],
+          "k7a": [
+            10.4,
+            0
+          ],
+          "k7b": [
+            12,
+            0
+          ],
+          "k7c": [
+            12,
+            2.2
+          ],
+          "k7d": [
+            10.4,
+            2.2
+          ],
+          "k7m": [
+            11.2,
+            1.1
+          ],
+          "DT": [
+            10,
+            2.8
+          ],
+          "DB": [
+            10,
+            -0.6
+          ],
+          "LE": [
+            4.8,
+            -1.1
+          ],
+          "GT": [
+            11.2,
+            -1.1
+          ]
+        },
+        "parts": [
+          {
+            "id": "k2",
+            "poly": [
+              "k2a",
+              "k2b",
+              "k2c",
+              "k2d"
+            ],
+            "fill": "paper",
+            "ink": "ink",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "k3",
+            "poly": [
+              "k3a",
+              "k3b",
+              "k3c",
+              "k3d"
+            ],
+            "fill": "paper",
+            "ink": "ink",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "k4",
+            "poly": [
+              "k4a",
+              "k4b",
+              "k4c",
+              "k4d"
+            ],
+            "fill": "paper",
+            "ink": "ink",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "k5",
+            "poly": [
+              "k5a",
+              "k5b",
+              "k5c",
+              "k5d"
+            ],
+            "fill": "paper",
+            "ink": "ink",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "k6",
+            "poly": [
+              "k6a",
+              "k6b",
+              "k6c",
+              "k6d"
+            ],
+            "fill": "paper",
+            "ink": "ink",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "k7",
+            "poly": [
+              "k7a",
+              "k7b",
+              "k7c",
+              "k7d"
+            ],
+            "fill": "paper",
+            "ink": "ink",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "r4",
+            "circle": "k4m",
+            "r": 0.76,
+            "ink": "accent",
+            "w": 4
+          },
+          {
+            "id": "n2",
+            "label": "2",
+            "at": "k2m",
+            "dir": "c",
+            "size": "xl",
+            "flies": true,
+            "start": true
+          },
+          {
+            "id": "n3",
+            "label": "3",
+            "at": "k3m",
+            "dir": "c",
+            "size": "xl",
+            "flies": true,
+            "start": true
+          },
+          {
+            "id": "n4",
+            "label": "4",
+            "at": "k4m",
+            "dir": "c",
+            "size": "xl",
+            "flies": true,
+            "start": true
+          },
+          {
+            "id": "n5",
+            "label": "5",
+            "at": "k5m",
+            "dir": "c",
+            "size": "xl",
+            "flies": true,
+            "start": true
+          },
+          {
+            "id": "n6",
+            "label": "6",
+            "at": "k6m",
+            "dir": "c",
+            "size": "xl",
+            "flies": true,
+            "start": true
+          },
+          {
+            "id": "n7",
+            "label": "7",
+            "at": "k7m",
+            "dir": "c",
+            "size": "xl",
+            "flies": true,
+            "start": true
+          },
+          {
+            "id": "dv",
+            "seg": [
+              "DT",
+              "DB"
+            ],
+            "ink": "warm",
+            "w": 7
+          },
+          {
+            "id": "le",
+            "label": "\\le 6",
+            "at": "LE",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "gt",
+            "label": "> 6",
+            "at": "GT",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "New cards, numbered two through seven. The event is a number divisible by four or greater than six. Which cards belong? Same two marks first.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "New cards, numbered 2 through 7. The event is a number divisible by 4 or greater than 6. Which card numbers belong to the event?"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "k2",
+                "k3",
+                "k4",
+                "k5",
+                "k6",
+                "k7"
+              ],
+              "at": "New",
+              "until": "event"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "k2",
+                "k3",
+                "k4",
+                "k5",
+                "k6",
+                "k7"
+              ],
+              "ink": "own",
+              "at": "event",
+              "until": "or"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "k2",
+                "k3",
+                "k4",
+                "k5",
+                "k6",
+                "k7"
+              ],
+              "ink": "own",
+              "at": "Same"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Divisible by four: four gets a ring. Now the boundary card, six. Is six greater than six? No. So the divider stands just after six.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Divisible by 4, or greater than 6",
+              "label": "Event, cards 2 to 7"
+            },
+            {
+              "do": "text",
+              "text": "Divisible by 4: 4, 8, …",
+              "at": "four"
+            },
+            {
+              "do": "draw",
+              "target": "r4",
+              "at": "ring"
+            },
+            {
+              "do": "highlight",
+              "target": "k6",
+              "at": "boundary",
+              "until": "divider"
+            },
+            {
+              "do": "write",
+              "tex": "6>6\\,?\\quad\\text{No.}",
+              "fresh": true,
+              "at": "greater"
+            },
+            {
+              "do": "draw",
+              "target": "dv",
+              "at": "divider"
+            },
+            {
+              "do": "show",
+              "target": [
+                "le",
+                "gt"
+              ],
+              "at": "after"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Or takes every card with a ring or past the divider: four and seven. Neither has both marks, and neither needs both. Enter four seven.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "OR: a ring, or past the divider. One mark is enough.",
+              "at": "takes"
+            },
+            {
+              "do": "highlight",
+              "target": "r4",
+              "ink": "own",
+              "at": "ring",
+              "until": "past"
+            },
+            {
+              "do": "highlight",
+              "target": "gt",
+              "at": "past",
+              "until": "four"
+            },
+            {
+              "do": "move",
+              "points": {
+                "k4a": [
+                  4,
+                  3.4
+                ],
+                "k4b": [
+                  5.6,
+                  3.4
+                ],
+                "k4c": [
+                  5.6,
+                  5.6
+                ],
+                "k4d": [
+                  4,
+                  5.6
+                ],
+                "k4m": [
+                  4.8,
+                  4.5
+                ],
+                "k7a": [
+                  10,
+                  3.4
+                ],
+                "k7b": [
+                  11.6,
+                  3.4
+                ],
+                "k7c": [
+                  11.6,
+                  5.6
+                ],
+                "k7d": [
+                  10,
+                  5.6
+                ],
+                "k7m": [
+                  10.8,
+                  4.5
+                ]
+              },
+              "at": "four",
+              "dur": 1.4
+            },
+            {
+              "do": "tint",
+              "target": [
+                "k4",
+                "k7"
+              ],
+              "fill": "blue-fill",
+              "at": "seven"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "k4",
+                "k7"
+              ],
+              "ink": "own",
+              "at": "Neither",
+              "until": "Enter"
+            },
+            {
+              "do": "answer",
+              "tex": "47",
+              "at": "Enter"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So: ring the cards the number divides. Test the boundary card to see which side of the divider it belongs on. Then combine: and keeps the cards with both marks, or keeps the cards with at least one.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "1. Ring the cards the number divides.",
+              "at": "ring"
+            },
+            {
+              "do": "text",
+              "text": "2. Test the boundary card: which side of the divider?",
+              "at": "Test"
+            },
+            {
+              "do": "text",
+              "text": "3. AND keeps cards with both marks. OR keeps cards with at least one.",
+              "at": "combine"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -375,13 +375,14 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
   const drawBack = (back: HTMLCanvasElement, c: Shot) => {
     const w = canvas.width
     const hh = canvas.height
-    for (let ix = -1; ix <= 1; ix++) {
-      for (let iy = -1; iy <= 1; iy++) {
-        const x = (c.x * scale) + ix * w * c.s
-        const y = (c.y * scale) + iy * hh * c.s
+    // As many as a pond drawn small needs to reach every edge.
+    for (let ix = -4; ix <= 4; ix++) {
+      for (let iy = -4; iy <= 4; iy++) {
+        const x = c.x * scale + ix * w * c.s
+        const y = c.y * scale + iy * hh * c.s
         if (x >= w || y >= hh || x + w * c.s <= 0 || y + hh * c.s <= 0) continue
-        const fx2 = ix === 0 ? 1 : -1
-        const fy2 = iy === 0 ? 1 : -1
+        const fx2 = ix % 2 === 0 ? 1 : -1
+        const fy2 = iy % 2 === 0 ? 1 : -1
         g.setTransform(fx2 * c.s, 0, 0, fy2 * c.s, fx2 === 1 ? x : x + w * c.s, fy2 === 1 ? y : y + hh * c.s)
         g.drawImage(ix === 0 && iy === 0 ? back : (bare ?? back), 0, 0)
       }

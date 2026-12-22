@@ -1,0 +1,1524 @@
+{
+  "id": "strategy-expected-value--micro",
+  "title": "Sure thing or gamble?",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -2.6,
+          -5.4,
+          11.6,
+          7.2
+        ],
+        "points": {
+          "Z0": [
+            -0.6,
+            0
+          ],
+          "Z1": [
+            11.0,
+            0
+          ],
+          "GT": [
+            0,
+            6
+          ],
+          "GB": [
+            0,
+            2
+          ],
+          "PA": [
+            2.2,
+            0
+          ],
+          "PB1": [
+            4.4,
+            0
+          ],
+          "PB2": [
+            4.4,
+            -2
+          ],
+          "PC1": [
+            6.6,
+            0
+          ],
+          "PC2": [
+            6.6,
+            -2
+          ],
+          "PD1": [
+            8.8,
+            0
+          ],
+          "PD2": [
+            8.8,
+            -2
+          ],
+          "TT": [
+            0.8,
+            6
+          ],
+          "LA": [
+            3.0,
+            -4
+          ],
+          "LB": [
+            5.2,
+            -4
+          ],
+          "LC": [
+            7.4,
+            -4
+          ],
+          "LD": [
+            9.6,
+            -4
+          ],
+          "LB2": [
+            5.2,
+            -2
+          ],
+          "V0": [
+            -0.6,
+            -2
+          ],
+          "V1": [
+            11.0,
+            -2
+          ],
+          "S0": [
+            -0.6,
+            -1
+          ],
+          "S1": [
+            11.0,
+            -1
+          ]
+        },
+        "parts": [
+          {
+            "id": "zero",
+            "seg": [
+              "Z0",
+              "Z1"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "zeroLab",
+            "label": "\\$0",
+            "at": "Z0",
+            "dir": "w",
+            "ink": "muted",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "pA",
+            "grid": [
+              1,
+              4
+            ],
+            "at": "PA",
+            "size": [
+              1.6,
+              1
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "group": "pits"
+          },
+          {
+            "id": "pB1",
+            "grid": [
+              1,
+              2
+            ],
+            "at": "PB1",
+            "size": [
+              1.6,
+              1
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "group": "pits"
+          },
+          {
+            "id": "pB2",
+            "grid": [
+              1,
+              2
+            ],
+            "at": "PB2",
+            "size": [
+              1.6,
+              1
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "group": "pits"
+          },
+          {
+            "id": "pC1",
+            "grid": [
+              1,
+              2
+            ],
+            "at": "PC1",
+            "size": [
+              1.6,
+              1
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "group": "pits"
+          },
+          {
+            "id": "pC2",
+            "grid": [
+              1,
+              2
+            ],
+            "at": "PC2",
+            "size": [
+              1.6,
+              1
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "group": "pits"
+          },
+          {
+            "id": "pD1",
+            "grid": [
+              1,
+              2
+            ],
+            "at": "PD1",
+            "size": [
+              1.6,
+              1
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "group": "pits"
+          },
+          {
+            "id": "pD2",
+            "grid": [
+              1,
+              2
+            ],
+            "at": "PD2",
+            "size": [
+              1.6,
+              1
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "group": "pits"
+          },
+          {
+            "id": "gt",
+            "grid": [
+              1,
+              4
+            ],
+            "at": "GT",
+            "size": [
+              1.6,
+              1
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "group": "tower"
+          },
+          {
+            "id": "gb",
+            "grid": [
+              1,
+              2
+            ],
+            "at": "GB",
+            "size": [
+              1.6,
+              1
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "group": "tower"
+          },
+          {
+            "id": "labT",
+            "label": "+\\$60",
+            "at": "TT",
+            "dir": "n",
+            "ink": "gold",
+            "size": "l"
+          },
+          {
+            "id": "labA",
+            "label": "-\\$40",
+            "at": "LA",
+            "dir": "s",
+            "ink": "warm",
+            "size": "m"
+          },
+          {
+            "id": "labB",
+            "label": "-\\$40",
+            "at": "LB",
+            "dir": "s",
+            "ink": "warm",
+            "size": "m"
+          },
+          {
+            "id": "labC",
+            "label": "-\\$40",
+            "at": "LC",
+            "dir": "s",
+            "ink": "warm",
+            "size": "m"
+          },
+          {
+            "id": "labD",
+            "label": "-\\$40",
+            "at": "LD",
+            "dir": "s",
+            "ink": "warm",
+            "size": "m"
+          },
+          {
+            "id": "labB2",
+            "label": "-\\$20",
+            "at": "LB2",
+            "dir": "s",
+            "ink": "warm",
+            "size": "m"
+          },
+          {
+            "id": "lvl",
+            "seg": [
+              "V0",
+              "V1"
+            ],
+            "ink": "accent",
+            "w": 5,
+            "dash": true
+          },
+          {
+            "id": "lvlLab",
+            "label": "-\\$20",
+            "at": "V0",
+            "dir": "w",
+            "ink": "accent",
+            "size": "m"
+          },
+          {
+            "id": "sure",
+            "seg": [
+              "S0",
+              "S1"
+            ],
+            "ink": "blue",
+            "w": 6
+          },
+          {
+            "id": "sureLab",
+            "label": "-\\$10",
+            "at": "S0",
+            "dir": "w",
+            "ink": "blue",
+            "size": "m"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Pay ten dollars for sure, or gamble: win sixty with probability, or chance, one fifth, else lose forty. Which is better on average?",
+          "pause": 1.0,
+          "do": [
+            {
+              "do": "text",
+              "text": "Sure: $-10$ dollars (you pay 10)."
+            },
+            {
+              "do": "draw",
+              "target": "sure",
+              "at": "Pay"
+            },
+            {
+              "do": "show",
+              "target": "sureLab",
+              "at": "Pay"
+            },
+            {
+              "do": "text",
+              "text": "Gamble: win 60 dollars with probability $\\frac{1}{5}$;",
+              "at": "gamble"
+            },
+            {
+              "do": "text",
+              "text": "otherwise lose 40 dollars.",
+              "at": "else"
+            },
+            {
+              "do": "text",
+              "text": "Which is better on average?",
+              "at": "Which"
+            },
+            {
+              "do": "highlight",
+              "target": "zero",
+              "at": "Which"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Compare expected values: the average result per play, over very many plays.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Sure $-10$, or: win $60$ with chance $\\frac15$, else lose $40$",
+              "label": "In dollars"
+            },
+            {
+              "do": "term",
+              "word": "Expected value",
+              "meaning": "The average result per play, over a very large number of plays.",
+              "at": "expected"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Chance one fifth means that over many plays, one in five is a win. Picture five typical plays: one win, four losses.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear",
+              "at": "Picture"
+            },
+            {
+              "do": "text",
+              "text": "5 typical plays: 1 win, 4 losses.",
+              "at": "Picture"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "sure",
+                "sureLab"
+              ],
+              "at": "Chance"
+            },
+            {
+              "do": "draw",
+              "target": "pits",
+              "at": "five"
+            },
+            {
+              "do": "draw",
+              "target": "tower",
+              "at": "win"
+            },
+            {
+              "do": "highlight",
+              "target": "tower",
+              "at": "win",
+              "nth": 2,
+              "until": "four"
+            },
+            {
+              "do": "highlight",
+              "target": "pits",
+              "at": "losses"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The win is a tower, sixty high; each loss a pit, forty deep.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "show",
+              "target": "labT",
+              "at": "sixty"
+            },
+            {
+              "do": "highlight",
+              "target": "tower",
+              "at": "tower",
+              "until": "each"
+            },
+            {
+              "do": "show",
+              "target": [
+                "labA",
+                "labB",
+                "labC",
+                "labD"
+              ],
+              "at": "forty"
+            },
+            {
+              "do": "highlight",
+              "target": "pits",
+              "at": "pit",
+              "until": "deep"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Let the win cancel losses: its first forty fills the first pit.",
+          "do": [
+            {
+              "do": "hide",
+              "target": "labT",
+              "at": "first"
+            },
+            {
+              "do": "slide",
+              "target": "gt",
+              "by": [
+                2.2,
+                -6
+              ],
+              "at": "first",
+              "dur": 1.6
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Its last twenty fill half the next pit: sixty covers only one and a half pits.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "slide",
+              "target": "gb",
+              "by": [
+                4.4,
+                -4
+              ],
+              "at": "twenty",
+              "dur": 1.6
+            },
+            {
+              "do": "hide",
+              "target": [
+                "gt",
+                "pA",
+                "gb",
+                "pB2",
+                "labA",
+                "labB"
+              ],
+              "at": "covers",
+              "dur": 0.9
+            },
+            {
+              "do": "show",
+              "target": "labB2",
+              "at": "sixty"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Uncovered: half a pit and two pits. Minus twenty, minus forty, minus forty: minus one hundred in five plays.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "pB1",
+              "at": "half",
+              "until": "two"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "pC1",
+                "pC2",
+                "pD1",
+                "pD2"
+              ],
+              "at": "two",
+              "until": "Minus"
+            },
+            {
+              "do": "write",
+              "tex": "-20-40-40=-100",
+              "at": "Minus"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Share minus one hundred evenly over five plays: minus twenty each.",
+          "pause": 1.0,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "labB2",
+                "labC",
+                "labD"
+              ],
+              "at": "Share"
+            },
+            {
+              "do": "slide",
+              "target": [
+                "pC2",
+                "pD2"
+              ],
+              "by": [
+                -6.6,
+                2
+              ],
+              "at": "Share",
+              "dur": 1.8
+            },
+            {
+              "do": "write",
+              "tex": "-100\\div 5=-20",
+              "at": "over"
+            },
+            {
+              "do": "draw",
+              "target": "lvl",
+              "at": "twenty"
+            },
+            {
+              "do": "show",
+              "target": "lvlLab",
+              "at": "twenty"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "That is the gamble's expected value: minus twenty dollars a play.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "lvl",
+              "at": "expected"
+            },
+            {
+              "do": "text",
+              "text": "Expected value: $-20$ a play.",
+              "at": "minus"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The easy way: a win comes one fifth of the time, a loss four fifths, so multiply each result by its chance and add.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "clear",
+              "at": "easy"
+            },
+            {
+              "do": "text",
+              "text": "Win: chance $\\frac15$. Loss: chance $\\frac45$.",
+              "at": "win"
+            },
+            {
+              "do": "text",
+              "text": "Easy way: add result $\\times$ chance.",
+              "at": "multiply"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Sixty times one fifth, plus minus forty times four fifths: twelve minus thirty two, minus twenty.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "write",
+              "tex": "60\\cdot\\tfrac15+(-40)\\cdot\\tfrac45",
+              "at": "Sixty"
+            },
+            {
+              "do": "write",
+              "tex": "=12-32",
+              "at": "twelve"
+            },
+            {
+              "do": "write",
+              "tex": "=-20",
+              "at": "twenty"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The sure offer is a line at minus ten, half as deep. Take it: ten dollars a play better.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "draw",
+              "target": "sure",
+              "at": "line"
+            },
+            {
+              "do": "show",
+              "target": "sureLab",
+              "at": "line"
+            },
+            {
+              "do": "clear",
+              "at": "half"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{gamble } {-20} < \\text{sure } {-10}",
+              "at": "half"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{Take the sure } {-\\$10}",
+              "at": "Take"
+            },
+            {
+              "do": "highlight",
+              "target": "sure",
+              "at": "Take"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.9,
+          -1.4,
+          13.7,
+          8.3
+        ],
+        "points": {
+          "B0": [
+            -0.6,
+            0
+          ],
+          "B1": [
+            12.4,
+            0
+          ],
+          "CI": [
+            0,
+            5.7
+          ],
+          "CO": [
+            2.0,
+            7.2
+          ],
+          "DI": [
+            9,
+            4.8
+          ],
+          "DO": [
+            10.6,
+            3.0
+          ],
+          "CIt": [
+            0.7,
+            5.7
+          ],
+          "COt": [
+            2.7,
+            7.2
+          ],
+          "DIt": [
+            9.7,
+            4.8
+          ],
+          "DOt": [
+            12.0,
+            1.5
+          ],
+          "CN": [
+            1.5,
+            0
+          ],
+          "DN": [
+            10.5,
+            0
+          ],
+          "CG0": [
+            1.4,
+            5.7
+          ],
+          "CG1": [
+            3.7,
+            5.7
+          ],
+          "CG2": [
+            3.7,
+            7.2
+          ],
+          "DG0": [
+            10.6,
+            3.0
+          ],
+          "DG1": [
+            8.7,
+            3.0
+          ],
+          "DG2": [
+            8.7,
+            4.8
+          ]
+        },
+        "parts": [
+          {
+            "id": "base",
+            "seg": [
+              "B0",
+              "B1"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "cName",
+            "label": "C\\text{: 8 plays}",
+            "at": "CN",
+            "dir": "s",
+            "size": "m"
+          },
+          {
+            "id": "dName",
+            "label": "D\\text{: 5 plays}",
+            "at": "DN",
+            "dir": "s",
+            "size": "m"
+          },
+          {
+            "id": "cIn",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "CI",
+            "size": [
+              1.4,
+              5.7
+            ],
+            "fill": "gold-fill",
+            "ink": "gold"
+          },
+          {
+            "id": "cOut",
+            "grid": [
+              1,
+              8
+            ],
+            "at": "CO",
+            "size": [
+              1.4,
+              0.9
+            ],
+            "fill": "warm-fill",
+            "ink": "warm"
+          },
+          {
+            "id": "dIn",
+            "grid": [
+              1,
+              4
+            ],
+            "at": "DI",
+            "size": [
+              1.4,
+              1.2
+            ],
+            "fill": "gold-fill",
+            "ink": "gold"
+          },
+          {
+            "id": "dOut",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "DO",
+            "size": [
+              1.4,
+              3.0
+            ],
+            "fill": "warm-fill",
+            "ink": "warm"
+          },
+          {
+            "id": "cInLab",
+            "label": "+\\$38",
+            "at": "CIt",
+            "dir": "n",
+            "ink": "gold",
+            "size": "m"
+          },
+          {
+            "id": "cOutLab",
+            "label": "-\\$48",
+            "at": "COt",
+            "dir": "n",
+            "ink": "warm",
+            "size": "m"
+          },
+          {
+            "id": "dInLab",
+            "label": "+\\$32",
+            "at": "DIt",
+            "dir": "n",
+            "ink": "gold",
+            "size": "m"
+          },
+          {
+            "id": "dOutLab",
+            "label": "-\\$20",
+            "at": "DOt",
+            "dir": "e",
+            "ink": "warm",
+            "size": "m"
+          },
+          {
+            "id": "cGap",
+            "seg": [
+              "CG0",
+              "CG1"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "dash": true
+          },
+          {
+            "id": "cDim",
+            "dim": [
+              "CG1",
+              "CG2"
+            ],
+            "side": "e",
+            "tex": "-\\$10",
+            "ink": "accent"
+          },
+          {
+            "id": "dGap",
+            "seg": [
+              "DG0",
+              "DG1"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "dash": true
+          },
+          {
+            "id": "dDim",
+            "dim": [
+              "DG1",
+              "DG2"
+            ],
+            "side": "w",
+            "tex": "+\\$12",
+            "ink": "accent"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "*C*: pay six dollars a play; with chance one eighth, win thirty eight on top. *D*: pay four a play; with chance four fifths, win eight. Which is better?",
+          "pause": 1.55,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "$C$: pay 6 dollars a play; with probability $\\frac{1}{8}$, also win 38.",
+              "at": "pay"
+            },
+            {
+              "do": "text",
+              "text": "$D$: pay 4 dollars a play; with probability $\\frac{4}{5}$, also win 8.",
+              "at": "pay",
+              "nth": 2
+            },
+            {
+              "do": "text",
+              "text": "Which is better on average?",
+              "at": "Which"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Eighths, so picture eight plays of *C*: one prize of thirty eight, and six paid on every play, forty eight. Ten down.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "$C$: pay 6, win 38 with chance $\\frac18$. $D$: pay 4, win 8 with chance $\\frac45$."
+            },
+            {
+              "do": "show",
+              "target": "cName",
+              "at": "picture"
+            },
+            {
+              "do": "draw",
+              "target": "cIn",
+              "at": "prize"
+            },
+            {
+              "do": "show",
+              "target": "cInLab",
+              "at": "prize"
+            },
+            {
+              "do": "highlight",
+              "target": "cIn",
+              "at": "prize",
+              "until": "paid"
+            },
+            {
+              "do": "draw",
+              "target": "cOut",
+              "at": "paid"
+            },
+            {
+              "do": "show",
+              "target": "cOutLab",
+              "at": "paid"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "cGap",
+                "cDim"
+              ],
+              "at": "Ten"
+            },
+            {
+              "do": "write",
+              "tex": "C:\\ 38-8\\cdot 6=-10",
+              "at": "Ten"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Over eight plays: minus one dollar twenty five a play.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "write",
+              "tex": "-10\\div 8=-1.25",
+              "at": "minus"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Fifths, so five plays of *D*: four prizes of eight, thirty two; four paid on every play, twenty. Twelve up: two forty a play.",
+          "pause": 1.59,
+          "do": [
+            {
+              "do": "show",
+              "target": "dName",
+              "at": "Fifths"
+            },
+            {
+              "do": "draw",
+              "target": "dIn",
+              "at": "prizes"
+            },
+            {
+              "do": "show",
+              "target": "dInLab",
+              "at": "prizes"
+            },
+            {
+              "do": "draw",
+              "target": "dOut",
+              "at": "paid"
+            },
+            {
+              "do": "show",
+              "target": "dOutLab",
+              "at": "paid"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "dGap",
+                "dDim"
+              ],
+              "at": "Twelve"
+            },
+            {
+              "do": "write",
+              "tex": "D:\\ 4\\cdot 8-5\\cdot 4=12",
+              "fresh": true,
+              "at": "Twelve"
+            },
+            {
+              "do": "write",
+              "tex": "12\\div 5=2.40",
+              "at": "forty"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Plus two forty beats minus one twenty five: choose *D*.",
+          "pause": 1.69,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "D:\\ +\\$2.40\\text{ a play}",
+              "at": "plus"
+            },
+            {
+              "do": "write",
+              "tex": "C:\\ -\\$1.25\\text{ a play}",
+              "fresh": true,
+              "at": "minus"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{Game } D",
+              "at": "choose"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dIn",
+                "dDim"
+              ],
+              "at": "plus",
+              "until": "minus"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.6,
+          -1.4,
+          6.8,
+          5.8
+        ],
+        "points": {
+          "B0": [
+            -0.6,
+            0
+          ],
+          "B1": [
+            5.0,
+            0
+          ],
+          "W": [
+            0,
+            3.0
+          ],
+          "R": [
+            3,
+            4.4
+          ],
+          "W1": [
+            0,
+            0.6
+          ],
+          "R1": [
+            3,
+            0.88
+          ],
+          "Wt": [
+            0.7,
+            3.0
+          ],
+          "Rt": [
+            3.7,
+            4.4
+          ],
+          "WN": [
+            0.7,
+            0
+          ],
+          "RN": [
+            3.7,
+            0
+          ],
+          "Wc": [
+            0.7,
+            0.3
+          ],
+          "Rc": [
+            3.7,
+            0.44
+          ]
+        },
+        "parts": [
+          {
+            "id": "base",
+            "seg": [
+              "B0",
+              "B1"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "wName",
+            "label": "\\text{warranty}",
+            "at": "WN",
+            "dir": "s",
+            "size": "m"
+          },
+          {
+            "id": "rName",
+            "label": "\\text{no warranty}",
+            "at": "RN",
+            "dir": "s",
+            "size": "m"
+          },
+          {
+            "id": "w",
+            "grid": [
+              1,
+              5
+            ],
+            "at": "W",
+            "size": [
+              1.4,
+              0.6
+            ],
+            "fill": "blue-fill",
+            "ink": "blue"
+          },
+          {
+            "id": "r",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "R",
+            "size": [
+              1.4,
+              4.4
+            ],
+            "fill": "warm-fill",
+            "ink": "warm"
+          },
+          {
+            "id": "r5",
+            "grid": [
+              1,
+              5
+            ],
+            "at": "R",
+            "size": [
+              1.4,
+              0.88
+            ],
+            "fill": "none",
+            "ink": "warm"
+          },
+          {
+            "id": "w1",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "W1",
+            "size": [
+              1.4,
+              0.6
+            ],
+            "fill": "none",
+            "ink": "blue",
+            "w": 7
+          },
+          {
+            "id": "r1",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "R1",
+            "size": [
+              1.4,
+              0.88
+            ],
+            "fill": "none",
+            "ink": "warm",
+            "w": 7
+          },
+          {
+            "id": "wLab",
+            "label": "5\\times\\$30=\\$150",
+            "at": "Wt",
+            "dir": "n",
+            "ink": "blue",
+            "size": "m"
+          },
+          {
+            "id": "rLab",
+            "label": "1 \\text{ repair: } \\$220",
+            "at": "Rt",
+            "dir": "n",
+            "ink": "warm",
+            "size": "m"
+          },
+          {
+            "id": "wEach",
+            "label": "\\$30",
+            "at": "Wc",
+            "halo": true,
+            "size": "s",
+            "dir": "c"
+          },
+          {
+            "id": "rEach",
+            "label": "\\$44",
+            "at": "Rc",
+            "halo": true,
+            "size": "s",
+            "dir": "c"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A warranty costs thirty dollars a year. Without one, each year has a one in five chance of a two hundred twenty dollar repair.",
+          "pause": 1.53,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "A warranty costs 30 dollars a year."
+            },
+            {
+              "do": "show",
+              "target": "wName",
+              "at": "warranty"
+            },
+            {
+              "do": "text",
+              "text": "Without it: each year, a 220-dollar repair with probability $\\frac{1}{5}$.",
+              "at": "Without"
+            },
+            {
+              "do": "show",
+              "target": "rName",
+              "at": "Without"
+            },
+            {
+              "do": "text",
+              "text": "Which costs less on average?",
+              "at": "repair"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Picture five years: warranties cost one fifty; without, one repair costs two twenty.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Warranty: 30 a year. Repair: 220, chance $\\frac15$ a year."
+            },
+            {
+              "do": "draw",
+              "target": "w",
+              "at": "warranties"
+            },
+            {
+              "do": "show",
+              "target": "wLab",
+              "at": "warranties"
+            },
+            {
+              "do": "draw",
+              "target": "r",
+              "at": "repair"
+            },
+            {
+              "do": "show",
+              "target": "rLab",
+              "at": "repair"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Share each over five years: thirty dollars a year against forty four.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "draw",
+              "target": "r5",
+              "at": "Share"
+            },
+            {
+              "do": "draw",
+              "target": "w1",
+              "at": "thirty"
+            },
+            {
+              "do": "show",
+              "target": "wEach",
+              "at": "thirty"
+            },
+            {
+              "do": "write",
+              "tex": "150\\div 5=30",
+              "fresh": true,
+              "at": "thirty"
+            },
+            {
+              "do": "draw",
+              "target": "r1",
+              "at": "forty"
+            },
+            {
+              "do": "show",
+              "target": "rEach",
+              "at": "forty"
+            },
+            {
+              "do": "write",
+              "tex": "220\\div 5=44",
+              "fresh": true,
+              "at": "forty"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Thirty dollars is less than the expected repair cost, forty four: buy the warranty.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "w1",
+                "wEach"
+              ],
+              "at": "Thirty",
+              "until": "buy"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "r1",
+                "rEach"
+              ],
+              "at": "expected",
+              "until": "buy",
+              "ink": "warm"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{Buy the warranty}",
+              "at": "buy"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Picture enough plays to make each chance a whole count: five for fifths.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear",
+              "at": "Picture"
+            },
+            {
+              "do": "header",
+              "text": "Which option is better on average?",
+              "at": "Picture"
+            },
+            {
+              "do": "text",
+              "text": "1. Picture enough plays to make each chance a whole count.",
+              "at": "enough"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Wins count plus, losses and payments minus; share over the plays. Or the easy way: add each result times its chance.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "text",
+              "text": "2. Wins $+$, losses and payments $-$; share over the plays.",
+              "at": "Wins"
+            },
+            {
+              "do": "text",
+              "text": "3. Or the easy way: add each result $\\times$ its chance.",
+              "at": "easy"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Take the better average: it is per play, not a promise about the next one.",
+          "pause": 1.6,
+          "do": [
+            {
+              "do": "answer",
+              "tex": "\\text{Take the better expected value}",
+              "at": "better"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

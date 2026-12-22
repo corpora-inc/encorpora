@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { track } from "../../lib/analytics";
 import { Button } from "../../ui/Button";
+import { FREE_LINE } from "../try/free-line";
 import { clearVisit, visitPresence } from "../try/visit-store";
 import type { PitchPlace } from "./nav";
 import { choosePitchAction, pitchTarget } from "./targets";
@@ -83,10 +84,5 @@ export function FreeNote({
         </button>
       </p>
     );
-  return (
-    <p className={className}>
-      Free assessment, adaptive practice, and personalized, one-of-a-kind
-      workbooks. {"No credit card needed."}
-    </p>
-  );
+  return <p className={className}>{FREE_LINE}</p>;
 }
