@@ -6,9 +6,9 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 
 import type { Arcade, Json, LoadResult, ProblemReason } from "../../kit/src/index.ts"
-import { choice, defineSave, flags, keys, type SaveOf, tallies } from "../save/index.ts"
+import { choice, defineSave, flags, keys, type SaveOf, saveFaults, tallies } from "../save/index.ts"
 import { defineWardrobe, Rack } from "../wardrobe/index.ts"
-import { type FakeOptions, fakeArcade, quietly } from "./fake.ts"
+import { type FakeOptions, fakeArcade, quietly, twoVisits } from "./fake.ts"
 import { type Answer, type NamesOf, Seam, type SeamOptions, take, wireHost } from "./index.ts"
 
 const EVERY = 3
@@ -84,6 +84,52 @@ test("nothing is stored before the load answers", async () => {
   await loading
   await storing
   assert.equal(fake.of("save.store").length, 1)
+})
+
+test("everything a child has comes through save, load, save, and a choice another device made is not undone", async () => {
+  const full = { ...kind.empty(), stars: [3, 1, 0, 2, 0, 0, 0, 0], own: ["coat-gold"], gifts: ["coat:oak"], seen: 3, coat: "gold" }
+  assert.deepEqual(saveFaults(kind, full), [])
+  assert.deepEqual(await twoVisits(full, (arcade) => new Game(arcade, { wait })), full)
+  const { seam, answers, stored } = await ready()
+  await seam.store()
+  answers.store.push({ ok: false, code: "stale", save: { data: full as unknown as Json, revision: 9 } })
+  seam.save.stars[2] = 3
+  await seam.store()
+  assert.deepEqual(stored<Save>(), { ...full, stars: [3, 1, 3, 2, 0, 0, 0, 0] })
+})
+
+test("play asked for before the save has come waits for it, and begins on it, once", async () => {
+  const fake = fakeArcade()
+  let release: (r: LoadResult) => void = () => {}
+  fake.arcade.saves.load = () => new Promise<LoadResult>((resolve) => (release = resolve))
+  const seam = new Game(fake.arcade, { wait })
+  const began: string[] = []
+  const play = (what: string) => seam.startRound(() => began.push(`${what} in ${seam.save.coat}`))
+  play("hill")
+  const loading = seam.load()
+  play("pond")
+  await Promise.resolve()
+  assert.deepEqual([began, seam.inRound], [[], false])
+  release({ ok: true, save: { data: { ...kind.empty(), coat: "oak" } as unknown as Json, revision: 2 } })
+  await loading
+  assert.deepEqual([began, seam.inRound], [["pond in oak"], true], "the last thing asked for")
+  play("moon")
+  assert.equal(began.length, 2, "and from now on at once")
+})
+
+test("a load that fails still opens play; time up while it waited does not; a round begun without waiting is told of", async () => {
+  for (const how of ["fails", "over", "off"] as const) {
+    const { arcade, answers, state } = fakeArcade({ saves: how !== "off" })
+    if (how === "fails") answers.load.push({ ok: false, code: "unavailable" })
+    const seam = new Game(arcade, { wait })
+    let began = 0
+    seam.startRound(() => (began += 1))
+    if (how === "over") state.over = true
+    await quietly(() => seam.load())
+    assert.equal(began, how === "over" ? 0 : 1, how)
+  }
+  const seam = new Game(fakeArcade().arcade, { wait })
+  assert.equal((await quietly(() => seam.beginRound())).logged, 1)
 })
 
 test("a load that fails is logged, and the game plays and stores all the same", async () => {

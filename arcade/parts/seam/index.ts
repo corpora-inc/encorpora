@@ -53,6 +53,7 @@ export class Seam<S extends { own: string[]; seen: number }, N extends Names = N
   private readonly keeper: Store<S>
   private roundOpen = false
   private rests = 0
+  private wish: (() => void) | null = null
   private buying = false
   /** The host is showing a problem. */
   asking = false
@@ -73,9 +74,23 @@ export class Seam<S extends { own: string[]; seen: number }, N extends Names = N
   set save(next: S) {
     this.keeper.data = next
   }
-  /** Once, at the start. Whether there was one. */
+  /** Once, at the start. Whether there was one. Then what was asked for meanwhile is done (`whenLoaded`). */
   load(): Promise<boolean> {
+    void this.keeper.ready.then(() => {
+      const { wish } = this
+      this.wish = null
+      if (!this.arcade.over) wish?.()
+    })
     return this.keeper.load()
+  }
+  /**
+   * Do it once the save is here: now, or as soon as it has come. Everything a
+   * tap on the title leads to goes through this, or a child who is quick
+   * starts on an empty save. Asked twice, the last is done, once.
+   */
+  whenLoaded(run: () => void): void {
+    if (this.isLoaded) run()
+    else this.wish = run
   }
   get isLoaded(): boolean {
     return this.keeper.loaded
@@ -101,8 +116,18 @@ export class Seam<S extends { own: string[]; seen: number }, N extends Names = N
   get over(): boolean {
     return this.arcade.over
   }
+  /** The way to start play: `play` puts the round on screen once the save is here, and the round is begun. */
+  startRound(play: () => void): void {
+    this.whenLoaded(() => {
+      if (this.arcade.over) return
+      play()
+      this.beginRound()
+    })
+  }
   beginRound(): void {
     if (this.arcade.over || this.roundOpen) return
+    // The check's heaviest load has no save to wait for. Anyone else is told, and the store still keeps the child's save whole.
+    if (!this.isLoaded && !this.arcade.settings.stress) console.error(`[${this.spec.game}] a round began before the save had come: use startRound`)
     this.arcade.round.begin()
     this.roundOpen = true
   }

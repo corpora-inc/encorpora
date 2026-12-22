@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 
 import { dayBefore } from "../rng/index.ts"
-import { book, bookAdd, bookCount, bookHas, choice, defineSave, field, fitSave, flags, kept, keys, playedToday, readInt, record, streak, table, tallies, tally } from "./index.ts"
+import { book, bookAdd, bookCount, bookHas, choice, defineSave, field, fitSave, flags, kept, keys, playedToday, readInt, reconcile, record, saveFaults, streak, table, tallies, tally } from "./index.ts"
 
 type Game = { level: number; seed: number }
 const games = kept<Game>({
@@ -169,6 +169,48 @@ test("an old shape is brought up to date a version at a time, and a step that fa
   assert.deepEqual(value, { v: 3, stars: [1, 2], best: 4 })
   assert.equal(logged, 1)
   assert.throws(() => defineSave({ version: 2, fields: {} }), /version 1 becomes 2/)
+})
+
+/** Every kind of field, none at its default. */
+function everyField() {
+  const s = save.empty()
+  s.stars = [3, 0, 2, 1]
+  s.best = 40
+  s.seen = 5
+  s.own = ["coat-gold"]
+  s.coat = "gold"
+  s.book = { fish: "3" }
+  s.friends = { otter: { w: 2, y: 4 } }
+  s.today = { date: "2027-03-01", best: 2, streak: 4, days: 9 }
+  s.kept = [{ level: 2, seed: 77 }]
+  s.errands = ["seven"]
+  s.errandsDone = 6
+  return s
+}
+
+test("every kind of field comes through a load, and through a load after changes to others", () => {
+  const theirs = everyField()
+  assert.deepEqual(saveFaults(save, theirs), [])
+  const mine = save.empty()
+  assert.deepEqual(reconcile(save, save.empty(), mine, theirs, true), theirs)
+  mine.best = 90
+  mine.coat = "red"
+  assert.deepEqual(reconcile(save, save.empty(), mine, theirs, true), { ...theirs, best: 90, coat: "red" }, "what was touched before the load is this visit's")
+})
+
+test("a newer save from another device: its choices where this one has made none, the better of each count", () => {
+  const base = everyField()
+  const mine = { ...everyField(), stars: [3, 3, 2, 1] }
+  const theirs = { ...everyField(), coat: "blue", stars: [3, 0, 3, 1] }
+  assert.deepEqual(reconcile(save, base, mine, theirs, false), { ...base, coat: "blue", stars: [3, 3, 3, 1] })
+  assert.equal(reconcile(save, base, { ...mine, coat: "red" }, theirs, false).coat, "red")
+})
+
+test("the test helper finds a merge that loses to the default, a reader that drops, and a field no one set", () => {
+  const bad = defineSave({ version: 1, fields: { run: field<number>({ empty: () => 0, read: (v) => readInt(v, 9), merge: (a, b) => a - b }), shy: tally() } })
+  // The load is whole all the same: a merge has no say in what was not touched.
+  assert.deepEqual(saveFaults(bad, { v: 1, run: 3, shy: 0 }), ["shy: the test leaves it at its default", "run: merged with itself: 3 became 0"])
+  assert.match(saveFaults(bad, { v: 1, run: 30, shy: 1 })[0] ?? "", /run: read back: 30 became 9/)
 })
 
 test("a save too big for the host sheds what it can spare, and the one in hand is not touched", () => {

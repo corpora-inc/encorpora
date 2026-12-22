@@ -150,6 +150,23 @@ export function fakeArcade(options: FakeOptions = {}) {
   }
 }
 
+/**
+ * The way a child's save goes: the host has `full`, the game loads it, changes
+ * nothing and stores it, and a second visit loads that. What the second visit
+ * holds. Hold it to `full`, with every field set (`saveFaults` checks that).
+ */
+export async function twoVisits<S>(full: S, seamOn: (arcade: Arcade) => { save: S; load(): Promise<boolean>; store(): Promise<void> }): Promise<S> {
+  const visit = async (data: S) => {
+    const fake = fakeArcade()
+    fake.answers.load.push({ ok: true, save: { data: JSON.parse(JSON.stringify(data)) as Json, revision: 1 } })
+    const seam = seamOn(fake.arcade)
+    await seam.load()
+    await seam.store()
+    return { held: seam.save, stored: fake.stored<S>() as S }
+  }
+  return (await visit((await visit(full)).stored)).held
+}
+
 /** Silence the logs a test means to cause, and count them. */
 export async function quietly<T>(run: () => T | Promise<T>): Promise<{ value: T; logged: number }> {
   const before = { error: console.error, warn: console.warn }

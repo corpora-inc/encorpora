@@ -227,6 +227,43 @@ export function defineSave<F extends Fields>(spec: {
   }
 }
 
+/**
+ * The two saves of one child, a field at a time. What this device has not
+ * touched since `base` (the last save both had, or the empty one) follows the
+ * other's; what it has touched is merged as its own. So a chosen coat, a
+ * losing streak or a game in progress is never lost to a default nobody
+ * chose. `first`: nothing has been loaded yet, so an untouched field is the
+ * host's exactly as it came, whatever its merge would make of an empty one.
+ */
+export function reconcile<S extends object>(kind: SaveKind<S>, base: S, mine: S, theirs: S, first: boolean): S {
+  const ours = kind.merge(mine, theirs)
+  const others = first ? theirs : kind.merge(theirs, mine)
+  const touched = (k: keyof S) => JSON.stringify(mine[k]) !== JSON.stringify(base[k])
+  return Object.fromEntries((Object.keys(ours) as (keyof S)[]).map((k) => [k, touched(k) ? ours[k] : others[k]])) as S
+}
+
+/**
+ * What a save would lose, for the game's own test. `full` must have every
+ * field set to something other than its default, or it proves nothing: that is
+ * a fault too. `[]` when all is well.
+ */
+export function saveFaults<S extends object>(kind: SaveKind<S>, full: S): string[] {
+  const empty = kind.empty()
+  const faults: string[] = []
+  const same = (what: string, got: S) => {
+    for (const k of new Set([...Object.keys(full), ...Object.keys(got)]) as Set<keyof S>) {
+      const [a, b] = [JSON.stringify(full[k]), JSON.stringify(got[k])]
+      if (a !== b) faults.push(`${String(k)}: ${what}: ${a} became ${b}`)
+    }
+  }
+  for (const k of Object.keys(empty) as (keyof S)[]) if (k !== "v" && JSON.stringify(full[k]) === JSON.stringify(empty[k])) faults.push(`${String(k)}: the test leaves it at its default`)
+  const kept = () => kind.read(JSON.parse(JSON.stringify(full)))
+  same("read back", kept())
+  same("loaded into a new visit", reconcile(kind, empty, kind.empty(), kept(), true))
+  same("merged with itself", kind.merge(kept(), kept()))
+  return faults
+}
+
 /** The host refuses more than 32 KB; this leaves room for its own envelope. */
 export const SAVE_BUDGET = 30_000
 /**

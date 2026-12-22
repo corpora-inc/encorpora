@@ -2,6 +2,8 @@
 //
 //   * Nothing is stored before the load resolves: an empty save never lands
 //     on a full one.
+//   * There is one way a save from the host joins the one in hand, for the
+//     first load and for a newer save from another device: `reconcile`.
 //   * The revision never goes down. A stale store merges the newer save (from
 //     another device) and tries again.
 //   * Changes made while one store is on its way go in the next.
@@ -9,7 +11,7 @@
 //     the host keeps no record of (`owe`) is tried until it is kept.
 
 import type { Arcade, Json } from "../../kit/src/index.ts"
-import type { SaveKind } from "../save/index.ts"
+import { reconcile, type SaveKind } from "../save/index.ts"
 
 const KEEP_WAITS_MS = [500, 1000, 2000, 4000, 8000, 15000]
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
@@ -18,12 +20,6 @@ export type StoreSpec<S> = {
   /** The game's id, for its logs. */
   readonly game: string
   readonly save: SaveKind<S>
-  /**
-   * How the save from the host joins the one in hand when it first arrives.
-   * Left out: the host's choices stand (this visit has made none yet), and
-   * the better of each otherwise.
-   */
-  readonly arrive?: (mine: S, theirs: S) => S
   /** The last thing before it is stored: shed what does not fit (`fitSave`). */
   readonly fit?: (save: S) => S
   /** How it waits between tries. A timer; tests pass their own. */
@@ -35,6 +31,8 @@ export class Store<S extends { own: string[] }> {
   private readonly arcade: Arcade
   private readonly spec: StoreSpec<S>
   private revision = 0
+  /** The last save this device and the host both had. */
+  private base: S
   private isLoaded = false
   private readonly loading: Promise<void>
   private markLoaded: () => void = () => {}
@@ -46,6 +44,7 @@ export class Store<S extends { own: string[] }> {
     this.arcade = arcade
     this.spec = spec
     this.data = spec.save.empty()
+    this.base = spec.save.empty()
     this.loading = new Promise<void>((resolve) => {
       this.markLoaded = resolve
     })
@@ -53,6 +52,10 @@ export class Store<S extends { own: string[] }> {
 
   get loaded(): boolean {
     return this.isLoaded
+  }
+  /** When the load has answered, whatever it said. */
+  get ready(): Promise<void> {
+    return this.loading
   }
   /** Skus spent on and not yet in a kept save. */
   get owing(): number {
@@ -71,8 +74,7 @@ export class Store<S extends { own: string[] }> {
       const loaded = await this.arcade.saves.load()
       if (!loaded.ok) console.error(`[${this.spec.game}] the save could not be loaded (${loaded.code})`)
       else if (loaded.save) {
-        const theirs = this.spec.save.read(loaded.save.data)
-        this.data = this.spec.arrive ? this.spec.arrive(this.data, theirs) : this.spec.save.merge(theirs, this.data)
+        this.join(this.spec.save.read(loaded.save.data), true)
         this.revision = Math.max(this.revision, loaded.save.revision)
         changed = true
       }
@@ -83,6 +85,11 @@ export class Store<S extends { own: string[] }> {
       this.markLoaded()
     }
     return changed
+  }
+
+  private join(theirs: S, first: boolean): void {
+    this.data = reconcile(this.spec.save, this.base, this.data, theirs, first)
+    this.base = JSON.parse(JSON.stringify(theirs)) as S
   }
 
   /** Call it after any change; it never throws. */
@@ -127,13 +134,14 @@ export class Store<S extends { own: string[] }> {
         const result = await this.arcade.saves.store(data as unknown as Json, this.revision)
         if (result.ok) {
           this.revision = Math.max(this.revision, result.revision)
+          this.base = data
           return data
         }
         if (result.code !== "stale") {
           console.error(`[${game}] the save was not kept (${result.code})`)
           return null
         }
-        this.data = save.merge(this.data, save.read(result.save.data))
+        this.join(save.read(result.save.data), false)
         this.revision = Math.max(this.revision, result.save.revision)
       }
       console.error(`[${game}] the save was not kept (stale three times)`)
