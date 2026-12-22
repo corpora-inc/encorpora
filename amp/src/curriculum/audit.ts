@@ -1,4 +1,6 @@
 import { expectedHighSchoolStandardIds, skills, standards } from "./catalog.js";
+import type { TemplateMetadata } from "../math/contracts.js";
+import { gradeNumber } from "./grade-number.js";
 import type { Skill, Standard } from "./types.js";
 
 /** Structural validity never certifies pedagogical quality or complete standards coverage. */
@@ -232,4 +234,154 @@ export function buildProductionQueue(
       })),
     )
     .sort((a, b) => a.priority - b.priority || a.id.localeCompare(b.id));
+}
+
+/** The faults that make a sound-looking graph teach out of order. Each is a
+ * list of plain lines, so a report and a test read the same thing. */
+export interface GraphAudit {
+  /** A prerequisite filed at a later grade than the skill that needs it. */
+  laterPrerequisites: string[];
+  /** A skill above kindergarten that builds on nothing. */
+  missingPrerequisites: string[];
+  /** Repeated misses serve the direct prerequisites with no lower limit, so a
+   * skill whose nearest one is `farGrades` below sends a learner far back. */
+  farPrerequisites: string[];
+  /** Below precalculus, no later skill needs it: neither end of a course nor
+   * a step to one. */
+  unusedSkills: string[];
+  /** A relation between a skill and one it already builds on directly. */
+  relationsRepeatingPrerequisites: string[];
+  /** A relation listed at one end only. */
+  oneWayRelations: string[];
+  /** Two problem types of one skill with the same title. */
+  duplicateTypeTitles: string[];
+  /** A type whose own grade tag is more than a grade from the level it is
+   * served at. */
+  misplacedTypes: string[];
+  /** One numbered K–8 standard on skills more than two grades apart, or more
+   * than two grades from the standard's own grade. */
+  spreadStandards: string[];
+  /** Types that name no archetype, so no released item can reach them. */
+  typesWithoutArchetype: string[];
+  /** Archetypes that share a summary: one task under two names. */
+  duplicateArchetypes: string[];
+}
+type GraphTemplate = Pick<
+  TemplateMetadata,
+  "id" | "title" | "skillId" | "gradeBand" | "difficultyOffset"
+>;
+const tagRange = {
+  "K–2": [0, 2],
+  "3–5": [3, 5],
+  "6–8": [6, 8],
+  "9–12": [9, 12],
+} as const satisfies Record<TemplateMetadata["gradeBand"], readonly number[]>;
+
+export function auditGraph(input: {
+  skills?: readonly Skill[];
+  templates: readonly GraphTemplate[];
+  archetypes?: readonly { id: string; summary: string }[];
+  templateArchetypes?: Readonly<Record<string, readonly string[]>>;
+  farGrades?: number;
+}): GraphAudit {
+  const skillList = input.skills ?? skills;
+  const farGrades = input.farGrades ?? 3;
+  const byId = new Map(skillList.map((skill) => [skill.id, skill]));
+  const grade = (id: string) => gradeNumber[byId.get(id)!.gradeBand];
+  const label = (id: string) => `${id} (${byId.get(id)!.gradeBand})`;
+  const needed = new Set(skillList.flatMap((skill) => skill.prerequisites));
+  const known = (skill: Skill) =>
+    skill.prerequisites.filter((id) => byId.has(id));
+
+  const oneWay: string[] = [];
+  const repeated = new Set<string>();
+  for (const skill of skillList)
+    for (const relation of skill.connections ?? []) {
+      const other = byId.get(relation.skillId);
+      const back = other?.connections?.some(
+        (c) =>
+          c.skillId === skill.id &&
+          c.kind === relation.kind &&
+          c.direction !== relation.direction,
+      );
+      if (!back)
+        oneWay.push(`${skill.id} ${relation.kind} ${relation.skillId}`);
+      if (
+        skill.prerequisites.includes(relation.skillId) ||
+        other?.prerequisites.includes(skill.id)
+      )
+        repeated.add([skill.id, relation.skillId].sort().join(" + "));
+    }
+
+  const titles = new Map<string, string[]>();
+  const misplaced: string[] = [];
+  for (const template of input.templates) {
+    const key = `${template.skillId}: ${template.title.trim().toLowerCase()}`;
+    titles.set(key, [...(titles.get(key) ?? []), template.id]);
+    if (!byId.has(template.skillId)) continue;
+    const level = grade(template.skillId) + (template.difficultyOffset ?? 0);
+    const [low, high] = tagRange[template.gradeBand];
+    if (level < low - 1 || level > high + 1)
+      misplaced.push(
+        `${template.id} is tagged ${template.gradeBand} and served at ${level.toFixed(2)} in ${label(template.skillId)}`,
+      );
+  }
+
+  const aligned = new Map<string, string[]>();
+  for (const skill of skillList)
+    for (const { standardId } of skill.alignments)
+      aligned.set(standardId, [...(aligned.get(standardId) ?? []), skill.id]);
+  const spread: string[] = [];
+  for (const [standardId, ids] of aligned) {
+    // High-school standards name a category, not a grade.
+    const own = /^(K|[1-8])\./.exec(standardId)?.[1];
+    if (!own) continue;
+    const grades = ids.map(grade);
+    const at = own === "K" ? 0 : Number(own);
+    if (
+      Math.max(...grades) - Math.min(...grades) > 2 ||
+      grades.some((g) => Math.abs(g - at) > 2)
+    )
+      spread.push(`${standardId}: ${ids.map(label).join(", ")}`);
+  }
+
+  const summaries = new Map<string, string[]>();
+  for (const { id, summary } of input.archetypes ?? []) {
+    const key = summary.trim().toLowerCase();
+    summaries.set(key, [...(summaries.get(key) ?? []), id]);
+  }
+  const links = input.templateArchetypes;
+  return {
+    laterPrerequisites: skillList.flatMap((skill) =>
+      known(skill)
+        .filter((id) => grade(id) > grade(skill.id))
+        .map((id) => `${label(skill.id)} needs ${label(id)}`),
+    ),
+    missingPrerequisites: skillList
+      .filter((s) => grade(s.id) > 0 && s.prerequisites.length === 0)
+      .map((s) => label(s.id)),
+    farPrerequisites: skillList
+      .filter(
+        (s) =>
+          known(s).length > 0 &&
+          grade(s.id) - Math.max(...known(s).map(grade)) >= farGrades,
+      )
+      .map((s) => `${label(s.id)} needs only ${known(s).map(label).join(", ")}`),
+    unusedSkills: skillList
+      .filter((s) => grade(s.id) < 12 && !needed.has(s.id))
+      .map((s) => label(s.id)),
+    relationsRepeatingPrerequisites: [...repeated],
+    oneWayRelations: oneWay,
+    duplicateTypeTitles: [...titles]
+      .filter(([, ids]) => ids.length > 1)
+      .map(([key, ids]) => `${key} (${ids.join(", ")})`),
+    misplacedTypes: misplaced,
+    spreadStandards: spread,
+    typesWithoutArchetype: links
+      ? input.templates.filter((t) => !links[t.id]?.length).map((t) => t.id)
+      : [],
+    duplicateArchetypes: [...summaries.values()]
+      .filter((ids) => ids.length > 1)
+      .map((ids) => ids.join(" = ")),
+  };
 }

@@ -406,6 +406,21 @@ export function planMixedPractice(options: {
       )
     );
   };
+  // Whether a skill still waits on something it builds on that this client can
+  // be asked and that is near the learner's level (`policy.order`).
+  const waits = (skillId: string, target: number) => {
+    if (!policy.order) return false;
+    const from = target - policy.order.presumedBelow;
+    return (nodes.get(skillId)?.prerequisites ?? []).some((id) => {
+      const band = nodes.get(id)?.gradeBand;
+      return (
+        implemented.has(id) &&
+        band !== undefined &&
+        gradeNumber[band] >= from &&
+        !stats.get(id)?.independentCorrect
+      );
+    });
+  };
   // Cross catalog gaps to the nearest teachable ancestors on each branch.
   // A visited set also bounds malformed/cyclic input without manufacturing credit.
   function collectPrerequisites(skillId: string, visited = new Set<string>()) {
@@ -611,6 +626,8 @@ export function planMixedPractice(options: {
         score -= scoring.notDuePenalty;
       if (!state && Math.abs(distance) <= scoring.nearbyRadius)
         score += scoring.unseenBonus;
+      if (policy.order && !state && waits(template.skillId, target))
+        score -= policy.order.unmetPenalty;
       // Seek information where the estimate is least certain, and lean into
       // strands below the level expected for the learner's age.
       const estimate = strandEstimate(frontier, strand);
