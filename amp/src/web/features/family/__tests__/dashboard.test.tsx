@@ -59,7 +59,11 @@ const board = (
       independent: correct,
       lastPracticed,
     },
-    daily: daily.map(([day, minutes, problems]) => ({ day, minutes, problems })),
+    daily: daily.map(([day, minutes, problems]) => ({
+      day,
+      minutes,
+      problems,
+    })),
     level: null,
     areas: [],
     focus: { answered: 0, mix: [] },
@@ -83,7 +87,14 @@ test("the family's week: every child's minutes each day, and the week's figures"
     <FamilyWeekSummary
       objectives={3}
       dashboard={dashboard([
-        board("pip", [["2026-11-16", 10, 4], ["2026-11-17", 5, 2]], 4),
+        board(
+          "pip",
+          [
+            ["2026-11-16", 10, 4],
+            ["2026-11-17", 5, 2],
+          ],
+          4,
+        ),
         board("wren", [["2026-11-16", 20, 6]], 5),
       ])}
     />,
@@ -146,7 +157,10 @@ test("one day of practice is a fact, not a one-bar chart", () => {
 
 test("nothing before the week's first practice", () => {
   const { container } = render(
-    <FamilyWeekSummary objectives={0} dashboard={dashboard([board("pip", [], 0)])} />,
+    <FamilyWeekSummary
+      objectives={0}
+      dashboard={dashboard([board("pip", [], 0)])}
+    />,
   );
   expect(container.innerHTML).toBe("");
 });
@@ -155,7 +169,14 @@ test("a child's row figures: the week's dots, minutes, problems, percent right",
   render(
     <ChildWeekFacts
       child={child("2026-11-17")}
-      board={board("pip", [["2026-11-16", 10, 4], ["2026-11-17", 5, 4]], 6)}
+      board={board(
+        "pip",
+        [
+          ["2026-11-16", 10, 4],
+          ["2026-11-17", 5, 4],
+        ],
+        6,
+      )}
       today={TODAY}
       from={FROM}
     />,

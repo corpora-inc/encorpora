@@ -129,8 +129,10 @@ export function KeepVisit() {
       : who === "parent"
         ? /^\d{4}$/.test(childYear)
         : false;
+  // Kept, the screen stays busy until practice takes its place.
+  const busy = keep.isPending || keep.isSuccess;
   const submit = () => {
-    if (!who || !ready || keep.isPending) return;
+    if (!who || !ready || busy) return;
     setError("");
     keep.mutate(who, {
       onSuccess: async (result) => {
@@ -188,9 +190,9 @@ export function KeepVisit() {
         next={
           <Button
             variant="primary"
-            aria-busy={keep.isPending || undefined}
-            data-waiting={(!ready && !keep.isPending) || undefined}
-            disabled={keep.isPending || !ready}
+            aria-busy={busy || undefined}
+            data-waiting={(!ready && !busy) || undefined}
+            disabled={busy || !ready}
             onClick={submit}
             data-keep-visit=""
           >
@@ -208,7 +210,7 @@ export function KeepVisit() {
             value={who}
             onChange={(value) => setWho(value)}
             columns={{ narrow: 2, wide: 2 }}
-            disabled={keep.isPending}
+            disabled={busy}
           />
           {who === "myself" && (
             <div className={styles.field} data-keep-own="">
@@ -219,7 +221,7 @@ export function KeepVisit() {
                 value={ownYear}
                 onChange={setOwnYear}
                 labelledBy="keep-own-year"
-                disabled={keep.isPending}
+                disabled={busy}
               />
             </div>
           )}
@@ -233,7 +235,7 @@ export function KeepVisit() {
                   value={childYear}
                   onChange={setChildYear}
                   label="Birth year"
-                  disabled={keep.isPending}
+                  disabled={busy}
                   earlier
                 />
               </div>
@@ -243,7 +245,7 @@ export function KeepVisit() {
                 maxLength={60}
                 autoComplete="off"
                 onChange={(event) => setName(event.target.value)}
-                disabled={keep.isPending}
+                disabled={busy}
               />
             </div>
           )}
@@ -251,7 +253,7 @@ export function KeepVisit() {
             variant="quiet"
             className={styles.quiet}
             onClick={startFresh}
-            disabled={keep.isPending}
+            disabled={busy}
             data-keep-skip=""
           >
             Start without these answers
