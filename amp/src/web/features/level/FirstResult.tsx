@@ -118,7 +118,12 @@ export function FirstResult({
           onKeepPracticing={keepGoing}
         />
       ) : (
-        <div className={styles.body} data-first-result={viewer}>
+        // An adult's holds "Keep going" at its foot, in view however long
+        // the levels and the offers are; a child's few lines end with it.
+        <div
+          className={`${styles.body} ${adult ? styles.view : ""}`}
+          data-first-result={viewer}
+        >
           {adult ? (
             <ResultLevels learnerId={learner.id} />
           ) : (
@@ -137,7 +142,7 @@ export function FirstResult({
             />
           )}
           {adult && <ResultOfferSlot learnerId={learner.id} />}
-          <div className={styles.actions}>
+          <div className={adult ? styles.grownUpActions : styles.actions}>
             <Button
               variant="primary"
               className={styles.go}
