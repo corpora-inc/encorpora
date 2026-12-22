@@ -1220,6 +1220,7 @@ export class Renderer implements View {
     else if (trail === "sparkle") this.particles.add(SPARK, x, y, z, (Math.random() - 0.5) * 1.5, 1.5, -2, 0.7, 0.07, Math.random() < 0.5 ? "#ffffff" : "#bfe6ff", 1)
     else if (trail === "leaves") this.particles.add(CONFETTI, x, y, z, (Math.random() - 0.5) * 2, 1.2, -2, 1.1, 0.13, (["#e8833a", "#f2b01e", "#b8452a"] as const)[(Math.random() * 3) | 0] as string, 3)
     else if (trail === "bubbles") this.particles.add(PUFF, x, y, z, (Math.random() - 0.5) * 1.2, 1.4, -2, 0.9, 0.09, Math.random() < 0.5 ? "rgba(210,250,255,0.95)" : "rgba(255,225,250,0.95)", 0)
+    else if (trail === "snow") this.particles.add(CONFETTI, x, y, z, (Math.random() - 0.5) * 2.2, 0.8, -1.5, 1.4, 0.1, Math.random() < 0.6 ? "#ffffff" : "#8db6ec", 1)
     else if (trail === "comet") {
       this.particles.add(SPARK, r.x, r.y + 0.6, z, (Math.random() - 0.5) * 0.6, 0.2, -4, 0.7, 0.12, "#fff3b0", 0)
       this.particles.add(PUFF, r.x, r.y + 0.6, z, 0, 0, -3, 0.45, 0.13, "rgba(255,150,90,0.8)", 0)

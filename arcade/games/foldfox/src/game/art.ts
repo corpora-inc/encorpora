@@ -1798,6 +1798,23 @@ export function drawPal(g: Ctx, id: Exclude<PalId, "none">, r: number, t: number
       g.arc(side * r * 0.22, -r * 0.18, r * 0.055, 0, Math.PI * 2)
       g.fill()
     }
+  } else if (id === "kit") {
+    // A very small fox, all head and tail, trotting on air.
+    const hop = Math.abs(Math.sin(t * 8)) * r * 0.12
+    g.translate(0, -hop)
+    poly(g, [[-r * 0.2, r * 0.45], [-r * 0.85, r * 0.3], [-r * 1.05, -r * 0.35 + hop], [-r * 0.55, -r * 0.02]], "#ff8a3d")
+    poly(g, [[-r * 0.85, r * 0.05], [-r * 1.05, -r * 0.35 + hop], [-r * 0.7, -r * 0.14]], "#fff4e6")
+    poly(g, [[-r * 0.3, r * 0.1], [r * 0.3, r * 0.1], [r * 0.36, r * 0.7], [-r * 0.36, r * 0.7]], "#ff8a3d")
+    for (const side of [-1, 1]) poly(g, [[side * r * 0.52, -r * 0.4], [side * r * 0.14, -r * 0.58], [side * r * 0.5, -r * 1.0]], side < 0 ? "#ff8a3d" : "#d96a25")
+    poly(g, [[-r * 0.55, -r * 0.42], [0, -r * 0.66], [r * 0.55, -r * 0.42], [r * 0.42, r * 0.02], [0, r * 0.26], [-r * 0.42, r * 0.02]], "#ffa05c")
+    for (const side of [-1, 1]) {
+      poly(g, [[side * r * 0.52, -r * 0.25], [side * r * 0.05, -r * 0.02], [0, r * 0.26], [side * r * 0.42, r * 0.02]], "#fff4e6")
+      g.fillStyle = "#241730"
+      g.beginPath()
+      g.arc(side * r * 0.22, -r * 0.18, r * 0.08, 0, Math.PI * 2)
+      g.fill()
+    }
+    poly(g, [[-r * 0.07, r * 0.08], [r * 0.07, r * 0.08], [0, r * 0.18]], "#241730")
   } else if (id === "dragonlet") {
     const f = Math.sin(t * 10)
     for (const side of [-1, 1]) poly(g, [[-r * 0.1, -r * 0.1], [side * r * 0.35 - r * 0.2, -r * (0.55 + 0.4 * f)], [-r * 0.45, -r * 0.05]], side < 0 ? "#ffe58a" : "#f2c14e")

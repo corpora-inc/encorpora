@@ -48,7 +48,7 @@ test("pals take more pieces each, and the next one is always named", () => {
 })
 
 test("everything is in reach of a child who keeps playing", () => {
-  const all = { rank: 30, stars: 64_000, total: 300_000, folds: 250, pals: 170 }
+  const all = { rank: 30, stars: 64_000, total: 300_000, folds: 620, pals: 500 }
   for (const p of ALL_PIECES) assert.ok(earned(p.earn, all), p.id)
 })
 

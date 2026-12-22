@@ -47,7 +47,8 @@
     "trail-sparkle": { "price": 300 },
     "trail-bubbles": { "price": 350 },
     "trail-comet": { "price": 450 },
-    "trail-ribbon": { "price": 600 }
+    "trail-ribbon": { "price": 600 },
+    "trail-snow": { "price": 900 }
   },
   "awards": {},
   "events": {

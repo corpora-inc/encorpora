@@ -56,12 +56,12 @@ in the sky. Small detail thins out when the quality governor steps down.
 - **Near misses**: going round a wall at the last moment is a whoosh, a word
   and a small bonus (`+25` times the rank multiplier).
 - **Pal pieces**: one folded diamond a land, on its riskiest line. They fold
-  eight paper pals that run beside you.
+  nine paper pals that run beside you.
 - **Missions**, three at a time, each sized to the child's own typical run. One
   held long comes down to the child; any can be swapped for another, free.
   Every three finished raise the rank; the rank multiplies the score.
 - **The wardrobe**: eight animals (by rank), fourteen papers (by stars ever
-  grabbed), seven trails (by sheets folded), eight pals (by pal pieces, never
+  grabbed), eight trails (by sheets folded), nine pals (by pal pieces, never
   sold). Every piece is earned by play and kept for good. Where
   the host has a wallet, points open an animal, paper or trail sooner.
 - **Nothing is lost.** What a run has gathered is stored at each gate and
@@ -95,9 +95,9 @@ not answering at all.
 
 | Child | Typical run | First session | Sessions with nothing new, longest before the 50th |
 |---|---|---|---|
-| young | 301 to 399 m, 36 s | reaches the second land | 6 |
-| middling | 399 to 442 m, 40 s | reaches every one of the first five | 7 |
-| careful | 1.1 to 2.5 km, 91 s | reaches the sixth | 8 |
+| young | 301 to 399 m, 36 s | reaches the second land | 7 |
+| middling | 399 to 442 m, 40 s | reaches every one of the first five | 8 |
+| careful | 1.1 to 2.5 km, 91 s | reaches the sixth | 9 |
 
 New to the middling child (`npm run --silent career` prints it all):
 
@@ -108,7 +108,7 @@ New to the middling child (`npm run --silent career` prints it all):
 | 10 | 46 | Cherry Canyon, the penguin, two papers, leaves, a pal, goals |
 | 20 | 51 | Coral Deep, the tiger, newsprint, sparkle, the owl |
 | 50 | 64 | Cloud Kingdom, the raccoon and the dragon, four papers, three trails, three pals |
-| 100 | 66 | rainbow and gold papers |
+| 100 | 67 | rainbow and gold papers, snowflakes |
 
 `src/career.test.ts` holds the curve, the gaps, the second land in a young
 child's first session, and missions finished in every ten sessions.

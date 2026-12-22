@@ -164,8 +164,8 @@ for (const config of CONFIGS) {
     for (const item of seam.shop("pals")) assert.equal(item.price, null, `${item.id}: a pal is found, never sold`)
     seam.save.rank = 30
     seam.save.stars = 64_000
-    seam.save.folds = 250
-    seam.save.pals = 170
+    seam.save.folds = 620
+    seam.save.pals = 500
     for (const item of all()) {
       assert.ok(item.have, `${item.id} is earned`)
       assert.equal(item.action, "choose")
