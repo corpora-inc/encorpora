@@ -269,3 +269,7 @@ test("the simple child plays by the rules and always stops", () => {
     assert.ok(r.home >= 0 && r.home <= 52 && r.moves <= 400)
   }
 })
+
+test("a move of any number of cards, up to the whole deck, is written and read back", () => {
+  for (let n = 1; n <= 52; n++) assert.deepEqual(readMoves(writeMoves([DRAW, move(5, 4, n), DIG])), [DRAW, move(5, 4, n), DIG], `${n} cards`)
+})

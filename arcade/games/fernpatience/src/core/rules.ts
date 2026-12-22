@@ -362,7 +362,7 @@ export function legalMoves(s: State): number[] {
 // ─── Moves as text, for a save and for the proofs ────────────────────────────
 
 const PLACES = "01234567wabcdABCD"
-const COUNTS = "0123456789abcdefghijklmnopqrstuvwxyz"
+const COUNTS = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
 
 export function writeMoves(moves: readonly number[]): string {
   let out = ""
