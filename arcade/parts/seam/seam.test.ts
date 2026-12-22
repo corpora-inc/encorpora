@@ -98,6 +98,28 @@ test("everything a child has comes through save, load, save, and a choice anothe
   assert.deepEqual(stored<Save>(), { ...full, stars: [3, 1, 3, 2, 0, 0, 0, 0] })
 })
 
+test("the helper that plays two visits tries a refused store and a failed load, and says what was lost", async () => {
+  const full = { ...kind.empty(), stars: [3, 1, 0, 2, 0, 0, 0, 0], own: ["coat-gold"], gifts: ["coat:oak"], seen: 3, coat: "gold" }
+  // Two seams that are wrong only when things go wrong.
+  class Hasty extends Game {
+    override async load(): Promise<boolean> {
+      const came = await super.load()
+      if (!came) this.save.coat = "oak"
+      return came
+    }
+  }
+  const { value, logged } = await quietly(() => twoVisits(full, (arcade) => new Hasty(arcade, { wait })))
+  assert.equal(value.coat, "oak", "a choice written over a save that had not come")
+  assert.equal(logged, 1)
+  const blunt = { ...kind, join: undefined, merge: (mine: Save, theirs: Save) => ({ ...theirs, coat: mine.coat === "gold" ? "plain" : mine.coat }) } as unknown as typeof kind
+  class Blunt extends Seam<Save> {
+    constructor(arcade: Arcade) {
+      super(arcade, { game: "game", save: blunt, offers: {}, offerEvent: null }, { wait })
+    }
+  }
+  assert.equal((await quietly(() => twoVisits(full, (arcade) => new Blunt(arcade)))).value.coat, "plain")
+})
+
 test("play asked for before the save has come waits for it, and begins on it, once", async () => {
   const fake = fakeArcade()
   let release: (r: LoadResult) => void = () => {}

@@ -194,9 +194,13 @@ test("it is still easing tomorrow, and after another device has played", () => {
   for (let i = 0; i < 4; i++) afterMatch(today.lost, "owl", "lost")
   today.wins = 1
   assert.deepEqual(saveFaults(save, today), [])
-  const tomorrow = reconcile(save, save.empty(), save.empty(), save.read(JSON.parse(JSON.stringify(today))), true)
+  const tomorrow = reconcile(save, save.empty(), save.empty(), save.read(JSON.parse(JSON.stringify(today))))
   assert.equal(easeOf(tomorrow.lost, "owl"), 3)
   const phone = save.empty()
   phone.lost = { vole: 3 }
   assert.deepEqual(save.merge(tomorrow, phone).lost, { vole: 3, owl: 4 })
+  // Both changed since they last agreed: a loss to one here does not undo a win over another there.
+  const base = { ...save.empty(), lost: { owl: 4, vole: 2 } }
+  const joined = reconcile(save, base, { ...base, lost: { owl: 5, vole: 2 } }, { ...base, lost: { owl: 4, vole: 1 } })
+  assert.deepEqual(joined.lost, { owl: 5, vole: 1 })
 })

@@ -241,6 +241,11 @@ export const losses = (opponents: readonly string[]): Field<Record<string, numbe
       return out
     },
     merge: (mine, theirs) => ({ ...theirs, ...mine }),
+    // Each opponent by itself, and the count as it went where it was played.
+    join: (base, mine, theirs) => Object.fromEntries(opponents.flatMap((id) => {
+      const n = (mine[id] ?? 0) === (base[id] ?? 0) ? theirs[id] : mine[id]
+      return n === undefined ? [] : [[id, n]]
+    })),
   })
 /** A match is over, `result` for the child: one more loss, or a win that takes back one step and not all. */
 export function afterMatch(lost: Record<string, number>, opponent: string, result: "won" | "lost" | "draw"): void {

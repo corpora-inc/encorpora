@@ -6,6 +6,8 @@
 //     ...
 //     assert.deepEqual(of("round.end").map((c) => c.input), [3])
 
+import { deepStrictEqual } from "node:assert"
+
 import type { Arcade, ArcadeEvents, AwardResult, Json, LoadResult, ProblemResult, Settings, SpendResult, StoreResult } from "../../kit/src/index.ts"
 
 export type Call = { readonly method: string; readonly input: unknown }
@@ -165,19 +167,37 @@ export function fakeArcade(options: FakeOptions = {}) {
 
 /**
  * The way a child's save goes: the host has `full`, the game loads it, changes
- * nothing and stores it, and a second visit loads that. What the second visit
- * holds. Hold it to `full`, with every field set (`saveFaults` checks that).
+ * nothing and stores it, and a second visit loads that. Gone through three
+ * ways: as it should be; with a store refused, because the host's save had
+ * moved on (its last answer was lost); and with a first visit whose load
+ * failed. What the second visit holds, of the first way that lost something.
+ * Hold it to `full`, with every field set (`saveFaults` checks that).
  */
 export async function twoVisits<S>(full: S, seamOn: (arcade: Arcade) => { save: S; load(): Promise<boolean>; store(): Promise<void> }): Promise<S> {
-  const visit = async (data: S) => {
+  const copy = (data: S) => JSON.parse(JSON.stringify(data)) as Json
+  const visit = async (data: S, how: "well" | "stale" | "failed") => {
     const fake = fakeArcade()
-    fake.answers.load.push({ ok: true, save: { data: JSON.parse(JSON.stringify(data)) as Json, revision: 1 } })
+    const save = (revision: number) => ({ data: copy(data), revision })
+    fake.answers.load.push(how === "failed" ? { ok: false, code: "unavailable" } : { ok: true, save: save(1) })
+    if (how !== "well") fake.answers.store.push({ ok: false, code: "stale", save: save(2) })
     const seam = seamOn(fake.arcade)
-    await seam.load()
-    await seam.store()
+    await quietly(async () => {
+      await seam.load()
+      await seam.store()
+    })
     return { held: seam.save, stored: fake.stored<S>() as S }
   }
-  return (await visit((await visit(full)).stored)).held
+  let held = full
+  for (const how of ["well", "stale", "failed"] as const) {
+    held = (await visit((await visit(full, how)).stored, "well")).held
+    try {
+      deepStrictEqual(copy(held), copy(full))
+    } catch (error) {
+      console.error(`twoVisits: something was lost (${how})`, error instanceof Error ? error.message : error)
+      return held
+    }
+  }
+  return held
 }
 
 /** Silence the logs a test means to cause, and count them. */

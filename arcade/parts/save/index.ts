@@ -9,12 +9,38 @@
 //
 // Plain JSON, up to 32 KB (the host's limit).
 
-/** One thing kept. `merge` keeps the better of two devices; `mine` is this one. */
+/**
+ * One thing kept. `merge` keeps the better of two devices; `mine` is this one.
+ * It is asked only when both have changed the thing since the last save they
+ * shared (`join3`). `join` is the same with that save in hand: for what can go
+ * down or away on purpose (a count that is spent, a game that is finished),
+ * which `merge` alone would bring back.
+ */
 export type Field<T> = {
   empty(): T
   /** Whatever came back from the host. Never throws. */
   read(value: unknown): T
   merge(mine: T, theirs: T): T
+  join?(base: T, mine: T, theirs: T): T
+}
+
+/** The same value, in whatever order its keys were set. */
+function same(a: unknown, b: unknown): boolean {
+  if (a === b) return true
+  if (typeof a !== "object" || typeof b !== "object" || a === null || b === null || Array.isArray(a) !== Array.isArray(b)) return false
+  const [x, y] = [a as Record<string, unknown>, b as Record<string, unknown>]
+  const names = Object.keys(x).filter((k) => x[k] !== undefined)
+  return names.length === Object.keys(y).filter((k) => y[k] !== undefined).length && names.every((k) => same(x[k], y[k]))
+}
+/**
+ * One thing on two devices, and as they last both had it. Whoever has not
+ * touched it follows the other, whatever it is; only what both have changed is
+ * for the field to settle.
+ */
+function join3<T>(f: Field<T>, base: T, mine: T, theirs: T): T {
+  if (same(mine, base) || same(mine, theirs)) return theirs
+  if (same(theirs, base)) return mine
+  return f.join ? f.join(base, mine, theirs) : f.merge(mine, theirs)
 }
 export type Fields = Record<string, Field<unknown>>
 type Values<F extends Fields> = { -readonly [K in keyof F]: ReturnType<F[K]["empty"]> }
@@ -34,8 +60,16 @@ export const readInts = (v: unknown, length: number, max: number): number[] => A
 
 export const field = <T>(f: Field<T>): Field<T> => f
 
-/** A count or a best that only grows. */
-export const tally = (max = 1e9): Field<number> => ({ empty: () => 0, read: (v) => readInt(v, max), merge: Math.max })
+/** A count or a best. It grows; if a game sets it back on purpose (rounds toward a box, once the box is opened), that is kept too. */
+export const tally = (max = 1e9): Field<number> => ({
+  empty: () => 0,
+  read: (v) => readInt(v, max),
+  merge: Math.max,
+  join: (base, mine, theirs) => {
+    const back = [mine, theirs].filter((n) => n < base)
+    return Math.max(...(back.length > 0 ? back : [mine, theirs]))
+  },
+})
 
 /** A row of them: stars by level, visits by place. */
 export const tallies = (length: number, max: number): Field<number[]> => ({
@@ -44,14 +78,19 @@ export const tallies = (length: number, max: number): Field<number[]> => ({
   merge: (a, b) => a.map((n, i) => Math.max(n, b[i] ?? 0)),
 })
 
-/** Bits set once and never cleared: hints seen, ways won. */
-export const flags = (max = 2 ** 30): Field<number> => ({ empty: () => 0, read: (v) => readInt(v, max), merge: (a, b) => a | b })
+/** Bits: hints seen, ways won. `max`: the highest there can be (7 for three of them); bits above it, from a newer build, are left out and the rest kept. */
+export const flags = (max = 0x7fffffff): Field<number> => {
+  const mask = 2 ** Math.ceil(Math.log2(max + 1)) - 1
+  return { empty: () => 0, read: (v) => readInt(v, 0x7fffffff) & mask, merge: (a, b) => a | b, join: (base, a, b) => (a | b) & ~(base & ~(a & b)) }
+}
 
-/** A set of keys that only grows: skus bought, gifts given. */
-export const keys = (limit = 64): Field<string[]> => ({
+/** A set of keys: skus bought, gifts given, or a list of what has not been shown yet, struck off as it is. More than `limit` is a mistake in a save, not a child's. */
+export const keys = (limit = 1000): Field<string[]> => ({
   empty: () => [],
   read: (v) => (Array.isArray(v) ? [...new Set(v.filter((x): x is string => typeof x === "string" && /^[a-z0-9:-]{1,40}$/.test(x)))].slice(0, limit) : []),
   merge: (a, b) => [...new Set([...a, ...b])],
+  // Struck off by one is struck off.
+  join: (base, a, b) => [...new Set([...a, ...b])].filter((k) => !base.includes(k) || (a.includes(k) && b.includes(k))),
 })
 
 /** What the child chose, by id: this device's choice stands. */
@@ -67,28 +106,33 @@ export function record<F extends Fields>(fields: F): Field<Values<F>> {
       return each((k, f) => f.read(o?.[k]))
     },
     merge: (a, b) => each((k, f) => f.merge(a[k], b[k])),
+    // Each part by itself: a new hat here does not undo a new coat there.
+    join: (base, a, b) => each((k, f) => join3(f, base[k], a[k], b[k])),
   }
 }
 
 /** One of `of` for each of these ids the child has met; ids not in the list are dropped. */
 export function table<T>(ids: readonly string[], of: Field<T>): Field<Record<string, T>> {
+  const rows = (settle: (id: string) => T | undefined) => {
+    const out: Record<string, T> = {}
+    for (const id of ids) {
+      const row = settle(id)
+      if (row !== undefined) out[id] = row
+    }
+    return out
+  }
   return {
     empty: () => ({}),
     read: (v) => {
       const o = readObject(v)
       const out: Record<string, T> = {}
-      if (o) for (const id of ids) if (readObject(o[id]) || typeof o[id] === "number") out[id] = of.read(o[id])
+      // A row of the wrong kind reads as an empty one, and an empty one was never met.
+      if (o) for (const id of ids) if (o[id] !== undefined && o[id] !== null && (typeof o[id] === "object" ? !Array.isArray(o[id]) === !Array.isArray(of.empty()) : typeof o[id] === typeof of.empty())) out[id] = of.read(o[id])
       return out
     },
-    merge: (a, b) => {
-      const out: Record<string, T> = {}
-      for (const id of ids) {
-        const mine = a[id]
-        const theirs = b[id]
-        if (mine !== undefined || theirs !== undefined) out[id] = of.merge(mine ?? of.empty(), theirs ?? of.empty())
-      }
-      return out
-    },
+    // A row only one of them has is that row, never weighed against an empty one.
+    merge: (a, b) => rows((id) => (a[id] === undefined ? b[id] : b[id] === undefined ? a[id] : of.merge(a[id], b[id]))),
+    join: (base, a, b) => rows((id) => (a[id] === undefined ? b[id] : b[id] === undefined ? a[id] : join3(of, base[id] ?? of.empty(), a[id], b[id]))),
   }
 }
 
@@ -103,12 +147,18 @@ export function streak<K extends string = "best">(max: number, best: K = "best" 
       return make(readDay(o?.["date"]), readInt(o?.[best], max), readInt(o?.["streak"], 9999), readInt(o?.["days"], 99999))
     },
     merge: (a, b) => {
-      const days = Math.max(a.days, b.days)
-      if (a.date === b.date) return make(a.date, Math.max(a[best], b[best]), Math.max(a.streak, b.streak), days)
-      return { ...(a.date > b.date ? a : b), days }
+      if (a.date === b.date) return make(a.date, Math.max(a[best], b[best]), Math.max(a.streak, b.streak), Math.max(a.days, b.days))
+      const [early, late] = a.date < b.date ? [a, b] : [b, a]
+      if (early.date === "") return { ...late, days: Math.max(a.days, b.days) }
+      // The later one's days in a row reach back to the earlier one's: they are one run. A tablet that slept through
+      // yesterday says 1 today, and the phone knows better.
+      const apart = daysBetween(early.date, late.date)
+      const run = apart <= late.streak ? Math.max(late.streak, early.streak + apart) : late.streak
+      return make(late.date, late[best], run, Math.max(late.days, early.days + 1))
     },
   }
 }
+const daysBetween = (from: string, to: string): number => Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000)
 /** Today's done. The streak grows if yesterday's was; `before` is `dayBefore(day)`. Whether it was the first time today. */
 export function playedToday<K extends string = "best">(s: Streak<K>, day: string, before: string, score: number, best: K = "best" as K): boolean {
   const kept = s as Record<string, number | string>
@@ -177,6 +227,16 @@ export function kept<T>(of: { readonly max: number; readonly same: (a: T, b: T) 
       return list
     },
     merge: (mine, theirs) => [...mine].reverse().reduce<T[]>((list, one) => put(list, one), [...theirs]),
+    // A game both had and one has no more was finished there: it does not come back, unless the other has played on since.
+    join: (base, mine, theirs) => {
+      const like = (list: readonly T[], one: T) => list.find((k) => of.same(k, one))
+      const live = (list: readonly T[], other: readonly T[]) => list.filter((k) => like(other, k) !== undefined || !same(like(base, k), k))
+      const ours = live(mine, theirs)
+      const others = live(theirs, mine)
+      // Of a game both have, the one that was played on: this device's, if both were.
+      const chosen = ours.map((k) => (same(like(base, k), k) ? (like(others, k) ?? k) : k))
+      return [...chosen].reverse().reduce<T[]>((list, one) => put(list, one), others)
+    },
     put,
     drop,
   }
@@ -188,6 +248,8 @@ export type SaveKind<S> = {
   readonly empty: () => S
   readonly read: (data: unknown) => S
   readonly merge: (mine: S, theirs: S) => S
+  /** With the last save both had. Use `reconcile`. */
+  readonly join?: (base: S, mine: S, theirs: S) => S
 }
 export type SaveData<F extends Fields> = { v: number } & Values<F>
 export type SaveOf<K> = K extends SaveKind<infer S> ? S : never
@@ -198,7 +260,7 @@ export function defineSave<F extends Fields>(spec: {
   readonly fields: F
   /** From version n to n + 1, for each n below `version`. */
   readonly migrate?: Readonly<Record<number, (old: Record<string, unknown>) => Record<string, unknown>>>
-  /** What depends on more than one field, after they are merged. */
+  /** What depends on more than one field, after they are merged. It settles only fields both devices changed. */
   readonly join?: (out: SaveData<F>, mine: SaveData<F>, theirs: SaveData<F>) => void
 }): SaveKind<SaveData<F>> {
   for (let v = 1; v < spec.version; v++) if (!spec.migrate?.[v]) throw new Error(`the save is at version ${spec.version}: say how version ${v} becomes ${v + 1}`)
@@ -224,23 +286,26 @@ export function defineSave<F extends Fields>(spec: {
       spec.join?.(out, mine, theirs)
       return out
     },
+    join: (base, mine, theirs) => {
+      const out = whole(all.join?.(base, mine, theirs) ?? all.merge(mine, theirs))
+      if (!spec.join) return out
+      const settled = { ...out }
+      spec.join(settled, mine, theirs)
+      const both = Object.keys(spec.fields).filter((k) => !same(mine[k], base[k]) && !same(theirs[k], base[k]))
+      return { ...out, ...Object.fromEntries(both.map((k) => [k, settled[k]])) }
+    },
   }
 }
 
 /**
- * The two saves of one child, a field at a time. What this device has not
- * touched since `base` (the last save both had, or the empty one) follows the
- * other's; what it has touched is merged as its own. So a chosen coat, a
- * losing streak or a game in progress is never lost to a default nobody
- * chose. `first`: nothing has been loaded yet, so an untouched field is the
- * host's exactly as it came, whatever its merge would make of an empty one.
+ * The two saves of one child. `base` is the last save both had (the empty one,
+ * before anything was loaded). What one of them has not touched since follows
+ * the other, down to the parts of a record and the rows of a table; what both
+ * have changed is settled by its field. So a chosen coat, a losing streak or a
+ * game in progress is never lost to a default nobody chose, and what was
+ * finished or spent does not come back.
  */
-export function reconcile<S extends object>(kind: SaveKind<S>, base: S, mine: S, theirs: S, first: boolean): S {
-  const ours = kind.merge(mine, theirs)
-  const others = first ? theirs : kind.merge(theirs, mine)
-  const touched = (k: keyof S) => JSON.stringify(mine[k]) !== JSON.stringify(base[k])
-  return Object.fromEntries((Object.keys(ours) as (keyof S)[]).map((k) => [k, touched(k) ? ours[k] : others[k]])) as S
-}
+export const reconcile = <S extends object>(kind: SaveKind<S>, base: S, mine: S, theirs: S): S => (kind.join ? kind.join(base, mine, theirs) : kind.merge(mine, theirs))
 
 /**
  * What a save would lose, for the game's own test. `full` must have every
@@ -250,7 +315,7 @@ export function reconcile<S extends object>(kind: SaveKind<S>, base: S, mine: S,
 export function saveFaults<S extends object>(kind: SaveKind<S>, full: S): string[] {
   const empty = kind.empty()
   const faults: string[] = []
-  const same = (what: string, got: S) => {
+  const equal = (what: string, got: S) => {
     for (const k of new Set([...Object.keys(full), ...Object.keys(got)]) as Set<keyof S>) {
       const [a, b] = [JSON.stringify(full[k]), JSON.stringify(got[k])]
       if (a !== b) faults.push(`${String(k)}: ${what}: ${a} became ${b}`)
@@ -258,21 +323,33 @@ export function saveFaults<S extends object>(kind: SaveKind<S>, full: S): string
   }
   for (const k of Object.keys(empty) as (keyof S)[]) if (k !== "v" && JSON.stringify(full[k]) === JSON.stringify(empty[k])) faults.push(`${String(k)}: the test leaves it at its default`)
   const kept = () => kind.read(JSON.parse(JSON.stringify(full)))
-  same("read back", kept())
-  same("loaded into a new visit", reconcile(kind, empty, kind.empty(), kept(), true))
-  same("merged with itself", kind.merge(kept(), kept()))
+  equal("read back", kept())
+  equal("loaded into a new visit", reconcile(kind, empty, kind.empty(), kept()))
+  // The host refused a store: another device had changed one thing, this one another.
+  for (const k of Object.keys(empty) as (keyof S)[]) {
+    if (k === "v") continue
+    const touched = { ...kind.empty(), [k]: kept()[k] }
+    equal(`changed here while another device changed the rest (${String(k)})`, reconcile(kind, empty, touched, { ...kept(), [k]: kind.empty()[k] }))
+    equal(`changed elsewhere while this device changed the rest (${String(k)})`, reconcile(kind, empty, { ...kept(), [k]: kind.empty()[k] }, touched))
+    // Set back on purpose by one of them.
+    const cleared = { ...kept(), [k]: kind.empty()[k] }
+    for (const [who, got] of [["here", reconcile(kind, kept(), cleared, kept())], ["elsewhere", reconcile(kind, kept(), kept(), cleared)]] as const) if (!same(got[k], cleared[k])) faults.push(`${String(k)}: set back ${who}, it came back`)
+  }
+  equal("merged with itself", kind.merge(kept(), kept()))
   return faults
 }
 
 /** The host refuses more than 32 KB; this leaves room for its own envelope. */
 export const SAVE_BUDGET = 30_000
+/** As the host counts: bytes, not characters. */
+const bytesOf = (save: unknown): number => new TextEncoder().encode(JSON.stringify(save)).length
 /**
  * A save that may outgrow the host's limit (replays, drawings): `shed` drops
  * the least dear thing it can from the copy and says whether it could.
  */
 export function fitSave<S>(save: S, shed: (copy: S) => boolean, budget = SAVE_BUDGET): S {
-  if (JSON.stringify(save).length <= budget) return save
+  if (bytesOf(save) <= budget) return save
   const copy = JSON.parse(JSON.stringify(save)) as S
-  while (JSON.stringify(copy).length > budget) if (!shed(copy)) break
+  while (bytesOf(copy) > budget) if (!shed(copy)) break
   return copy
 }

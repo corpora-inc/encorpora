@@ -108,7 +108,7 @@ export class Store<S extends { own: string[] }> {
         return null
       }
       if (loaded.save) {
-        this.join(this.spec.save.read(loaded.save.data), true)
+        this.join(this.spec.save.read(loaded.save.data))
         this.revision = Math.max(this.revision, loaded.save.revision)
       }
       this.learn()
@@ -129,8 +129,8 @@ export class Store<S extends { own: string[] }> {
     return (this.spec.wait ?? sleep)(KEEP_WAITS_MS[Math.min(tries, KEEP_WAITS_MS.length - 1)] as number)
   }
 
-  private join(theirs: S, first: boolean): void {
-    this.data = reconcile(this.spec.save, this.base, this.data, theirs, first)
+  private join(theirs: S): void {
+    this.data = reconcile(this.spec.save, this.base, this.data, theirs)
     this.base = JSON.parse(JSON.stringify(theirs)) as S
   }
 
@@ -188,7 +188,7 @@ export class Store<S extends { own: string[] }> {
           console.error(`[${game}] the save was not kept (${result.code})`)
           return null
         }
-        this.join(save.read(result.save.data), false)
+        this.join(save.read(result.save.data))
         this.revision = Math.max(this.revision, result.save.revision)
         this.learn()
       }

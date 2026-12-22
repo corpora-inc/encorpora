@@ -144,8 +144,8 @@ test("two devices' days: the later day stands, the most days are kept", () => {
   const f = streak(3)
   const a = { date: "2027-03-01", best: 3, streak: 2, days: 9 }
   const b = { date: "2027-03-02", best: 1, streak: 1, days: 4 }
-  assert.deepEqual(f.merge(a, b), { ...b, days: 9 })
-  assert.deepEqual(f.merge(b, a), { ...b, days: 9 })
+  // Two days running, whoever played them: one run of three, and a tenth day.
+  for (const both of [f.merge(a, b), f.merge(b, a)]) assert.deepEqual(both, { ...b, streak: 3, days: 10 })
   assert.deepEqual(f.merge(a, { ...a, best: 1, streak: 5 }), { ...a, streak: 5 })
 })
 
@@ -192,24 +192,102 @@ test("every kind of field comes through a load, and through a load after changes
   const theirs = everyField()
   assert.deepEqual(saveFaults(save, theirs), [])
   const mine = save.empty()
-  assert.deepEqual(reconcile(save, save.empty(), mine, theirs, true), theirs)
+  assert.deepEqual(reconcile(save, save.empty(), mine, theirs), theirs)
   mine.best = 90
   mine.coat = "red"
-  assert.deepEqual(reconcile(save, save.empty(), mine, theirs, true), { ...theirs, best: 90, coat: "red" }, "what was touched before the load is this visit's")
+  assert.deepEqual(reconcile(save, save.empty(), mine, theirs), { ...theirs, best: 90, coat: "red" }, "what was touched before the load is this visit's")
 })
 
 test("a newer save from another device: its choices where this one has made none, the better of each count", () => {
   const base = everyField()
   const mine = { ...everyField(), stars: [3, 3, 2, 1] }
   const theirs = { ...everyField(), coat: "blue", stars: [3, 0, 3, 1] }
-  assert.deepEqual(reconcile(save, base, mine, theirs, false), { ...base, coat: "blue", stars: [3, 3, 3, 1] })
-  assert.equal(reconcile(save, base, { ...mine, coat: "red" }, theirs, false).coat, "red")
+  assert.deepEqual(reconcile(save, base, mine, theirs), { ...base, coat: "blue", stars: [3, 3, 3, 1] })
+  assert.equal(reconcile(save, base, { ...mine, coat: "red" }, theirs).coat, "red")
+})
+
+/** `mine` and `theirs` as they are after each has changed what they had. */
+function apart(change: { base?: (s: ReturnType<typeof everyField>) => void; here?: (s: ReturnType<typeof everyField>) => void; there?: (s: ReturnType<typeof everyField>) => void }) {
+  const make = (...changes: (((s: ReturnType<typeof everyField>) => void) | undefined)[]) => {
+    const s = everyField()
+    for (const c of changes) c?.(s)
+    return s
+  }
+  return (["mine", "theirs"] as const).map((side) => {
+    const [mine, theirs] = side === "mine" ? [change.here, change.there] : [change.there, change.here]
+    return reconcile(save, make(change.base), make(change.base, mine), make(change.base, theirs))
+  }) as [ReturnType<typeof everyField>, ReturnType<typeof everyField>]
+}
+
+test("a game finished on either device does not come back; one begun or played on since does", () => {
+  const two = (s: ReturnType<typeof everyField>) => {
+    s.kept = [{ level: 2, seed: 77 }, { level: 5, seed: 1 }]
+  }
+  for (const s of apart({ base: two, here: (m) => { m.kept = [{ level: 5, seed: 1 }] }, there: (m) => { m.kept = [{ level: 7, seed: 3 }, ...m.kept] } })) assert.deepEqual(s.kept.map((k) => k.level).sort(), [5, 7])
+  for (const s of apart({ base: two, here: (m) => { m.kept = [{ level: 5, seed: 1 }] }, there: (m) => { m.kept = [{ level: 2, seed: 99 }] } })) assert.deepEqual(s.kept, [{ level: 2, seed: 99 }])
+  // The child's own last store was kept and its answer lost: the game was won, and it begins the same level again.
+  for (const s of apart({ here: (m) => { m.kept = [] }, there: (m) => { m.kept = []; m.best = 41 } })) assert.deepEqual(s.kept, [])
+})
+
+test("what was spent stays spent, on whichever device, and what was struck off a list stays off", () => {
+  const due = (s: ReturnType<typeof everyField>) => {
+    s.best = 3
+    s.own = ["a", "b"]
+    s.seen = 7
+  }
+  for (const s of apart({ base: due, here: (m) => { m.best = 0; m.own = ["b", "c"]; m.seen = 6 }, there: (m) => { m.best = 4; m.own = ["a", "b", "d"]; m.seen = 15 } })) {
+    assert.equal(s.best, 0)
+    assert.deepEqual([...s.own].sort(), ["b", "c", "d"])
+    assert.equal(s.seen, 14)
+  }
+  for (const s of apart({ base: due, here: (m) => { m.best = 9 }, there: (m) => { m.best = 12 } })) assert.equal(s.best, 12)
+})
+
+test("days in a row are one run when they meet, whichever device played which day", () => {
+  const f = streak(3)
+  const phone = { date: "2027-03-01", best: 3, streak: 9, days: 20 }
+  const tablet = (date: string, run: number, days = 12) => ({ date, best: 1, streak: run, days })
+  for (const [other, run, days] of [[tablet("2027-03-02", 1), 10, 21], [tablet("2027-03-04", 3), 12, 21], [tablet("2027-03-03", 1), 1, 21], [tablet("2027-03-02", 14, 40), 14, 40]] as const)
+    for (const s of [f.merge(phone, other), f.merge(other, phone)]) assert.deepEqual([s.date, s.streak, s.days], [other.date, run, days])
+  assert.deepEqual(f.merge(f.empty(), phone), phone)
+})
+
+const nested = defineSave({ version: 1, fields: { looks: record({ coat: choice("plain"), hat: choice("none") }), rivals: table(["owl", "vole"], record({ w: tally(), run: field<number>({ empty: () => 0, read: (v) => readInt(v, 9), merge: (mine) => mine }) })), songs: table(["a", "b"], choice("low")), lists: table(["a", "b"], keys()) } })
+test("inside a record or a table each part is its own: no old choice, and no default, wins by standing beside a new one", () => {
+  const base = nested.empty()
+  base.rivals["owl"] = { w: 1, run: 2 }
+  const copy = () => JSON.parse(JSON.stringify(base)) as typeof base
+  const here = copy()
+  here.looks.hat = "crown"
+  here.rivals["owl"] = { w: 2, run: 2 }
+  const there = copy()
+  there.looks.coat = "gold"
+  there.rivals["owl"] = { w: 1, run: 5 }
+  there.rivals["vole"] = { w: 0, run: 3 }
+  for (const [mine, theirs] of [[here, there], [there, here]] as const) {
+    const s = reconcile(nested, base, mine, theirs)
+    assert.deepEqual(s.looks, { coat: "gold", hat: "crown" })
+    assert.deepEqual(s.rivals, { owl: { w: 2, run: 5 }, vole: { w: 0, run: 3 } })
+  }
+  assert.deepEqual(nested.merge(here, there).rivals["vole"], { w: 0, run: 3 }, "nor against a row never had")
+})
+
+test("a table of choices or of lists reads back whole; bits a newer build added do not cost the old ones; a full purse of skus is all kept", () => {
+  const full = { v: 1, looks: { coat: "gold", hat: "crown" }, rivals: { owl: { w: 1, run: 2 } }, songs: { a: "high" }, lists: { b: ["x"] } }
+  assert.deepEqual(saveFaults(nested, full), [])
+  assert.deepEqual([flags(7).read(8), flags(7).read(13), flags().read(2 ** 30 + 1)], [0, 5, 2 ** 30 + 1])
+  const many = Array.from({ length: 200 }, (_, i) => `sku-${i}`)
+  assert.deepEqual(keys().read(many), many)
 })
 
 test("the test helper finds a merge that loses to the default, a reader that drops, and a field no one set", () => {
   const bad = defineSave({ version: 1, fields: { run: field<number>({ empty: () => 0, read: (v) => readInt(v, 9), merge: (a, b) => a - b }), shy: tally() } })
-  // The load is whole all the same: a merge has no say in what was not touched.
+  // The load is whole all the same: a merge has no say in what only one of them has touched.
   assert.deepEqual(saveFaults(bad, { v: 1, run: 3, shy: 0 }), ["shy: the test leaves it at its default", "run: merged with itself: 3 became 0"])
+  // A kind with a hand-written merge and no way to see the last save both had: what a stale store does to it.
+  const old = { ...save, join: undefined } as unknown as typeof save
+  const faults = saveFaults(old, everyField())
+  for (const lost of ["coat: loaded into a new visit", "kept: set back here", "best: set back elsewhere"]) assert.ok(faults.some((f) => f.startsWith(lost)), `${lost}: ${faults.join("; ")}`)
   assert.match(saveFaults(bad, { v: 1, run: 30, shy: 1 })[0] ?? "", /run: read back: 30 became 9/)
 })
 
@@ -220,4 +298,6 @@ test("a save too big for the host sheds what it can spare, and the one in hand i
   assert.equal(small.best, 5)
   assert.equal(big.tapes.length, 10)
   assert.equal(fitSave(small, () => assert.fail("nothing to shed")), small)
+  const accents = { best: 5, tapes: Array.from({ length: 10 }, () => "é".repeat(2000)) }
+  assert.ok(new TextEncoder().encode(JSON.stringify(fitSave(accents, (copy) => copy.tapes.pop() !== undefined))).length <= 30_000, "bytes, as the host counts")
 })
