@@ -47,10 +47,3 @@ makes the phrase drill the default star.
   "kidFriendly": true
 }
 ```
-
-## Migration note
-Until the catalog carries `categories`/`goodForClass`/`recommendOrder`, the app
-uses the registry fallback values for the known built-in/pack ids, so ranking is
-unchanged. Once emitted, the catalog values take over — no app release needed.
-Keep the registry fallback in sync for the built-in `phrase_main` (never a
-catalog pack).
