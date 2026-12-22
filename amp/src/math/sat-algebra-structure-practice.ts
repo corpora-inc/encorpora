@@ -52,7 +52,7 @@ export const satAlgebraStructureTemplates: readonly TemplateMetadata[] = [
     "Direct and inverse variation",
     "proportional-relationships",
     "Find a constant of variation, predict a value, choose an equation or table model, or find the change factor for direct and inverse variation in context.",
-    1,
+    0.95,
     "6–8",
   ),
   template(

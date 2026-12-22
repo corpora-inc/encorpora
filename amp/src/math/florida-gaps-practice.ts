@@ -56,7 +56,7 @@ export const floridaGapTemplates: readonly TemplateMetadata[] = [
     title: "Is the equation true? Within 100",
     skillId: "equality",
     gradeBand: "K–2",
-    difficultyOffset: 1,
+    difficultyOffset: 0.95,
     requiredResponseCapability: "single-choice-v1",
     description:
       "Choose the true (or false) addition or subtraction equation within 100, such as 27 + 13 = 26 + 14, by finding the value of each side.",

@@ -22,13 +22,36 @@ test("types that need a later grade's idea are served a grade up", () => {
     "exponential-target-time": 10, // logarithms
     "exponential-time-steps": 10,
   };
-  for (const [id, grade] of Object.entries(level))
+  for (const [id, grade] of Object.entries(level)) {
+    const at = templateGrade(
+      templates.find((t) => t.id === id)!,
+      nodes,
+    );
+    assert.ok(at <= grade && at >= grade - 0.05 - 1e-9, `${id} ${at}`);
+  }
+});
+
+/* At a whole grade up, the planner offered each of these alone, day after day,
+   to a learner ready for the next grade. */
+test("a type served a grade up leaves room for its neighbours", () => {
+  for (const id of [
+    "approximate-unit-factor",
+    "categorical-summary",
+    "conversion-chain-story",
+    "cylinder-prism-surface-area",
+    "equivalent-expressions-check",
+    "exponential-target-time",
+    "fl-equation-truth-100",
+    "fractional-ruler-length",
+    "line-plot-center-range",
+    "round-place-blanks",
+    "staar-signed-exponent-order",
+    "story-equation-choice",
+    "variation-constant",
+  ])
     assert.equal(
-      templateGrade(
-        templates.find((t) => t.id === id)!,
-        nodes,
-      ),
-      grade,
+      templates.find((t) => t.id === id)!.difficultyOffset,
+      0.95,
       id,
     );
 });

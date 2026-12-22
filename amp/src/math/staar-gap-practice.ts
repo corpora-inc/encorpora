@@ -87,7 +87,7 @@ export const staarGapTemplates: readonly TemplateMetadata[] = [
     "Order of operations with negatives and exponents",
     "integer-powers",
     "6–8",
-    1,
+    0.95,
     "Evaluate an integer expression that mixes a negative factor, a parenthesized difference, a squared number, products and sums or differences.",
   ),
   meta(

@@ -92,7 +92,7 @@ export const grade4DataTemplates: readonly TemplateMetadata[] = [
     title: "Mode, median or range from a line plot",
     skillId: plotSkill,
     gradeBand: "3–5",
-    difficultyOffset: 1,
+    difficultyOffset: 0.95,
     requiredResponseCapability: "single-choice-v1",
     ...scenes,
     description:
