@@ -1250,7 +1250,7 @@
   position: absolute;
   left: 50%;
   transform: translateX(-50%);
-  top: calc(var(--dw-safe-top, 0px) + var(--hz-chrome-top) + 34px);
+  top: calc(var(--dw-safe-top, 0px) + var(--hz-chrome-top) + clamp(34px, 4.4vw, 48px));
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1268,7 +1268,7 @@
 .hz-wish i b { display: block; height: 100%; width: 0; border-radius: 3px; background: #ffd166; transition: width 160ms linear; }
 .hz-wish.hz-done { background: #ffd166; color: #2a1c04; }
 .hz-wish.hz-done i { display: none; }
-.hz-root[data-hz-host="arcade"] .hz-cache { top: calc(var(--dw-safe-top, 0px) + var(--hz-chrome-top) + 84px); }
+.hz-root[data-hz-host="arcade"] .hz-cache { top: calc(var(--dw-safe-top, 0px) + var(--hz-chrome-top) + clamp(84px, 10vw, 104px)); }
 .hz-root[data-hz-host="arcade"] .hz-banner { font-size: clamp(24px, min(8vw, 12vh), 62px); padding: 0 12px; text-shadow: 0 2px 0 rgba(2, 16, 32, 0.8), 0 0 26px currentColor; }
 .hz-root[data-hz-host="arcade"] .hz-sub { top: calc(26% + clamp(58px, 17vh, 132px)); padding: 0 12px; color: #fff; text-shadow: 0 1px 5px rgba(2, 16, 32, 0.95); letter-spacing: 0.1em; }
 .hz-root[data-hz-host="arcade"] .hz-life { border-radius: 999px; border: 2px solid rgba(255, 255, 255, 0.75); background: rgba(40, 6, 20, 0.7); }
