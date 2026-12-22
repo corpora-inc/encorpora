@@ -680,7 +680,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     c.scale(s / round, s / round)
     c.translate(-x, -y)
     if (id === "arch" || id === "berries") {
-      drawWall(c, 9, 9, lightOf(0, false))
+      drawWall(c, 13, 9, lightOf(0, false))
       drawFront(c, [id])
     } else drawFort(c, [...under, id], 0.4, 4, lightOf(0, false))
     c.restore()

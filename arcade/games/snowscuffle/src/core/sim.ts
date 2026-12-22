@@ -5,7 +5,7 @@
 // The yard is 100 across, up is up, and the child stands at the left. A ball
 // keeps the wind it was thrown into, so it lands where the dots said.
 
-import { Rng, stream } from "../../../../parts/rng/index.ts"
+import { type Rng, stream } from "../../../../parts/rng/index.ts"
 import { RIVALS, type RivalId, type RivalKind } from "./rivals.ts"
 
 export const DT = 1 / 60

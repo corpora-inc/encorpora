@@ -16,7 +16,7 @@ export const PIECES: readonly { readonly id: PieceId; readonly name: string; /**
   { id: "slide", name: "Slide", on: "tower" },
   { id: "stocking", name: "Stocking", on: "bank" },
   { id: "vane", name: "Windmill" },
-  { id: "arch", name: "Front arch" },
+  { id: "arch", name: "Snowball posts" },
   { id: "owlbox", name: "Robin's box", on: "tower" },
   { id: "drum", name: "Second tower", on: "tower" },
   { id: "ladder", name: "Ladder", on: "tower" },
