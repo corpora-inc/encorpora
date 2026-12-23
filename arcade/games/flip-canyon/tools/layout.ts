@@ -139,6 +139,10 @@ function measure(minTarget: number): string[] {
       }
     }
   }
+  const [call, note] = [document.querySelector(".hud-call"), document.querySelector(".hud-note")]
+  if (call && note && shown(call) && shown(note) && Number(getComputedStyle(call).opacity) > 0 && Number(getComputedStyle(note).opacity) > 0) {
+    if (call.getBoundingClientRect().bottom > note.getBoundingClientRect().top + 1) problems.push("the call lies over the note")
+  }
   // A card's own edge is on the screen, whatever is on it.
   for (const el of document.querySelectorAll(".result-card, .menu-card, .garage-hero, .locked-world")) {
     if (!shown(el)) continue
@@ -324,6 +328,17 @@ async function main(): Promise<void> {
     await sweep("run")
     await host$("pause()")
     await sweep("run, paused")
+    // The longest call there is, with a note under it: held still by the pause.
+    await game().evaluate(() => {
+      const call = document.querySelector(".hud-call") as HTMLElement
+      const note = document.querySelector(".hud-note") as HTMLElement
+      call.textContent = "Quadruple front flip, right on the dot!"
+      note.textContent = "New starting spot"
+      call.classList.add("big")
+      call.style.opacity = note.style.opacity = "1"
+      call.style.transform = ""
+    })
+    await sweep("run, longest call")
     await host$("resume()")
     await game().click(".hud-menu")
     await game().waitForSelector(".menu:not([hidden])")

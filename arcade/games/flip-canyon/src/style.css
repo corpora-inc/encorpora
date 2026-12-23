@@ -1308,16 +1308,23 @@ button:focus-visible {
 .hud-call {
   position: absolute;
   top: calc(var(--top) + 88px);
-  left: 50%;
-  transform: translate(-50%, 0);
-  max-width: 92%;
+  left: 4%;
+  right: 4%;
+  /* The longest calls take two lines on an upright phone. */
+  text-align: center;
+  text-wrap: balance;
+  line-height: 1.05;
   font-weight: 900;
   font-size: 24px;
   color: #ffffff;
   -webkit-text-stroke: 5px var(--ink);
   paint-order: stroke fill;
-  white-space: nowrap;
   opacity: 0;
+}
+@media (orientation: portrait) {
+  .hud .hud-note {
+    top: calc(var(--top) + 160px);
+  }
 }
 .hud-call.big {
   font-size: 30px;

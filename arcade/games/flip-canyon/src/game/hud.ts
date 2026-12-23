@@ -94,7 +94,7 @@ export class Hud {
       const pop = age < 0.12 ? 0.85 + (age / 0.12) * 0.2 : age < 0.24 ? 1.05 - ((age - 0.12) / 0.12) * 0.05 : 1
       const fade = Math.min(1, (this.callUntil - now) / 300)
       this.call.style.opacity = String(fade)
-      this.call.style.transform = `translate(-50%, 0) scale(${pop.toFixed(3)})`
+      this.call.style.transform = `scale(${pop.toFixed(3)})`
     } else if (this.call.style.opacity !== "0") this.call.style.opacity = "0"
     if (now < this.noteUntil) this.note.style.opacity = String(Math.min(1, (this.noteUntil - now) / 400))
     else if (this.note.style.opacity !== "0") this.note.style.opacity = "0"
