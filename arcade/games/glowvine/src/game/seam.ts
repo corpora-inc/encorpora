@@ -17,7 +17,7 @@
 
 import type { Arcade, Json, ProblemOutcome } from "../../../../kit/src/index.ts"
 import type { LevelRef } from "../levels.ts"
-import { bitCount, emptySave, keepDrop, mergeSaves, type Place, readSave, recordFinish, type SaveData } from "../save.ts"
+import { bitCount, emptySave, keepDrop, mergeSaves, type Next, nextPlay, type Place, readSave, recordFinish, type SaveData } from "../save.ts"
 import { TICK_HZ } from "../sim/sim.ts"
 import { findItem, fresh, has, type Item, ITEMS, itemKey, knowOld, nextGift, type Shelf } from "../wardrobe.ts"
 
@@ -98,7 +98,7 @@ export class Seam {
         const mine = this.save
         this.save = mergeSaves(mine, theirs)
         // What Bobbin wears is what was kept, unless the child has dressed Bobbin since the game opened.
-        for (const shelf of ["fur", "hat", "glow", "trail"] as const) if (!this.dressed.has(shelf)) this.save[shelf] = theirs[shelf]
+        for (const shelf of ["fur", "hat", "glow", "trail", "friend"] as const) if (!this.dressed.has(shelf)) this.save[shelf] = theirs[shelf]
         // Nothing is stored before the load, so what was gathered by then is on top of what was kept.
         this.save.berries = theirs.berries + mine.berries
         const kept = loaded.save.data as { v?: unknown } | null
@@ -237,6 +237,33 @@ export class Seam {
     void this.store()
   }
 
+  /** Where tonight's garden was left. Another night's place is of no use. */
+  placeInGarden(day: string): Place | null {
+    const { night } = this.save
+    return night.day === day && night.at ? { level: -1, ...night.at } : null
+  }
+
+  keepGarden(day: string, at: Place): void {
+    const night = this.save.night.day === day ? this.save.night : { day, d: 0, done: false }
+    const { level: _none, ...place } = at
+    this.save.night = { ...night, at: place }
+    void this.store()
+  }
+
+  leaveGarden(): void {
+    const { day, d, done } = this.save.night
+    this.save.night = { day, d, done }
+    void this.store()
+  }
+
+  /** What comes next on the tour, and on to the one after it. */
+  goOn(day: string): Next {
+    const next = nextPlay(this.save, day)
+    this.save.tour += 1
+    void this.store()
+    return next
+  }
+
   /** Where a level was left, to go on from. Each level keeps its own. */
   place(at: Place): void {
     this.save.at[String(at.level)] = at
@@ -302,8 +329,9 @@ export class Seam {
   /** An endless run is over: keep the distance, report it, end its round. Whether it is a new best. */
   finishRun(metres: number, berries: number, revives: number): boolean {
     const m = Math.max(0, Math.floor(metres))
-    const best = m > this.save.best
-    if (best) this.save.best = m
+    // A first flight has no best to pass.
+    const best = this.save.best > 0 && m > this.save.best
+    this.save.best = Math.max(this.save.best, m)
     this.save.runs += 1
     this.visit.best = Math.max(this.visit.best, m)
     this.bank(berries)
@@ -407,7 +435,7 @@ export class Seam {
 
   /** What Bobbin wears: the save's choice if the child has it, else the first of the shelf. */
   wearing(shelf: Shelf): string {
-    const id = shelf === "fur" ? this.save.fur : shelf === "hat" ? this.save.hat : shelf === "trail" ? this.save.trail : this.save.glow
+    const id = this.save[shelf]
     const item = findItem(shelf, id)
     if (item && this.has(item)) return id
     return (ITEMS.find((i) => i.shelf === shelf && i.earn === null) as Item).id
@@ -418,10 +446,7 @@ export class Seam {
     const item = findItem(shelf, id)
     if (!item || !this.has(item)) return false
     this.dressed.add(shelf)
-    if (shelf === "fur") this.save.fur = id
-    else if (shelf === "hat") this.save.hat = id
-    else if (shelf === "trail") this.save.trail = id
-    else this.save.glow = id
+    this.save[shelf] = id
     void this.store()
     return true
   }

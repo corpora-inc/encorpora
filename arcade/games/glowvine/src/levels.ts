@@ -144,14 +144,19 @@ function capHop(y = 3, rx = 3): Beat[] {
   return [["cap", 8, y, rx], ["berries", 8, y + 4.5, 8, y + 9.5, 0, 4], ["skip", 16], ["bloom", 0, 12.5]]
 }
 
+/** A moon drop on the good line of a gap: a flight let go in time meets it. */
+function dropOnLine(gap = 9): Beat[] {
+  return [["berries", 2.5, 9, gap / 2 - 1.2, 10.3, 0.2, 2], ["drop", gap / 2, 10.6], ["bloom", gap, 12.5]]
+}
+
 /** Detour: a moon drop high over the next gap, for a big swing and a late release. */
 function dropHigh(gap = 9, y = 16): Beat[] {
-  return [["drop", gap / 2, y], ["bloom", gap, 12.5]]
+  return [["berries", 2.3, 9.2, gap / 2 - 0.9, y - 1.8, 0.4, 3], ["drop", gap / 2, y], ["bloom", gap, 12.5]]
 }
 
 /** Detour: a moon drop low in the next gap, over a cap that bounces Bobbin back up. */
 function dropLow(gap = 9, y = 4.5): Beat[] {
-  return [["drop", gap / 2, y], ["cap", gap / 2, 1.8, 2.4], ["bloom", gap, 12]]
+  return [["berries", 2.2, 9, gap / 2 - 0.9, y + 1.8, 0.3, 3], ["drop", gap / 2, y], ["cap", gap / 2, 1.8, 2.4], ["bloom", gap, 12]]
 }
 
 /** Detour: a moon drop between two brambles low in the gap: a dip through a narrow way. */
@@ -288,13 +293,15 @@ export const WORLDS: readonly WorldData[] = [
       course(
         "First Swing",
         [
+          // The first moon drop, in the cradle of the first swing: every child has it, and knows what it is.
+          ["drop", 12, 7.2],
           ...calm(6, [12, 12.5], { caps: true }),
-          ...dropHigh(9, 15.5),
+          ...dropOnLine(),
           ["cap", -4.5, 2.4, 2.6],
           ...calm(3, [12.5, 12], { caps: true }),
           ...pad(),
           ...calm(4, [12, 12.5, 13], { caps: true }),
-          ...dropLow(9, 5),
+          ...calm(1, [12], { caps: true }),
           ...calm(4, [12.5, 12], { caps: true }),
           ...calm(4, [12.5, 13, 12], { caps: true }),
           ...pad(),
@@ -317,7 +324,7 @@ export const WORLDS: readonly WorldData[] = [
           ...capHop(),
           ...calm(2),
           ...capHop(3.4),
-          ...dropHigh(9, 15.5),
+          ...dropOnLine(),
           ...pad(),
           ...calm(3, [12.5, 13]),
           ...capHop(2.8),
@@ -343,7 +350,7 @@ export const WORLDS: readonly WorldData[] = [
         [
           ...calm(4, [12, 13], { gap: 9 }),
           ...calm(3, [12.5, 13.5], { gap: 10 }),
-          ...dropHigh(10, 16.5),
+          ...dropOnLine(10),
           ...pad(),
           ...calm(3, [13, 12], { gap: 10, caps: true }),
           ...calm(3, [12.5, 13.5], { gap: 10.5 }),
@@ -365,7 +372,7 @@ export const WORLDS: readonly WorldData[] = [
         [
           ...calm(3),
           ...stairs(3, 12, 1.2),
-          ...dropHigh(9, 19),
+          ...dropOnLine(),
           ...stairs(3, 12.5, -0.6),
           ["berries", 2, 6, 7, 6, -0.8, 5],
           ...calm(2, [11.5, 12]),
@@ -391,7 +398,7 @@ export const WORLDS: readonly WorldData[] = [
         [
           ...calm(3),
           ...puffs(3, [12.5, 13], true),
-          ...calm(1),
+          ...calm(1, [13.5], { gap: 10.5 }),
           ...dropHigh(9, 16),
           ...pad(),
           ...puffs(4, [12.5, 13, 12.5, 13.5]),
@@ -405,7 +412,7 @@ export const WORLDS: readonly WorldData[] = [
           ...calm(1),
           ...puffs(3, [13, 12.5]),
           ...dropBranch(),
-          ...puffs(2, [12.5]),
+          ...calm(2, [12.5, 13.5], { gap: 10.5 }),
           ...finale(14),
         ],
         FINISH_GAP,
@@ -620,7 +627,7 @@ export const WORLDS: readonly WorldData[] = [
           ...dropLow(9, 5),
           ...pad(),
           ...puffs(4, [13, 14.5, 16, 14.5]),
-          ...calm(2, [13, 12.5]),
+          ...calm(2, [13.5, 12.5], { gap: 10.5 }),
           ...pad(),
           ...puffs(3, [13, 14.5, 13]),
           ...dropBranch(),
@@ -722,7 +729,7 @@ export const WORLDS: readonly WorldData[] = [
       course("Hoop Hop", [...calm(3), ...rings(2, 12), ...calm(2), ...dropRing(), ...pad(), ...rings(3, 12.5), ...calm(2), ...dropLow(9, 5), ...pad(), ...calm(2), ...rings(3, 12.5), ...pad(), ...calm(1), ...dropRing(), ...rings(2), ...calm(2), ...finale(14)], FINISH_GAP),
       course("Ring Road", [...calm(2), ...rings(3, 13), ...stairs(3, 12.5, 1), ...dropHigh(9, 18.5), ...pad(), ...rings(2, 13), ...capHop(3), ...rings(2), ...dropRing(), ...pad(), ...stairs(3, 12.5, 1.2), ...stairs(3, 16.1, -1.2), ...rings(2), ...pad(), ...rings(2), ...dropBranch(), ...calm(2), ...finale(15)], FINISH_GAP),
       course("Round the Rocks", [...calm(2), ...drifts(2, 1.8, 1.8, 3.2), ...rings(2), ...dropRing(), ...pad(), ...rings(2, 13), ...drifts(3, 0, 2, 3), ...dropLow(9, 5), ...pad(), ...rings(3, 12.5), ...puffs(2), ...pad(), ...drifts(2, 2, 0, 3.2), ...dropBranch(), ...rings(2), ...finale(14.5)], FINISH_GAP),
-      course("Needle Eyes", [...calm(2), ...gates(2, 4.5, 18.5), ...rings(2), ...gates(2, 4.5, 18.5), ...dropRing(), ...pad(), ...brambles(2), ...rings(3), ...dropBetween(), ...pad(), ...gates(2, 5, 18), ...rings(2), ...brambles(2, true), ...pad(), ...rings(2), ...dropHigh(9, 15.5), ...calm(2), ...finale(14)], FINISH_GAP),
+      course("Needle Eyes", [...calm(2), ...gates(2, 4.5, 18.5), ...rings(2), ...gates(2, 4.5, 18.5), ...dropRing(), ...pad(), ...brambles(2), ...rings(2), ...calm(1), ...dropLow(9, 5), ...pad(), ...gates(2, 5, 18), ...rings(2), ...calm(2), ...pad(), ...rings(1), ...calm(1), ...dropHigh(9, 14.5), ...calm(2), ...finale(14)], FINISH_GAP),
       course("Golden Mile", [...calm(2, [12, 13], { gap: 9 }), ...rings(2, 13), ...snaps(2), ...dropRing(), ...pad(), ...breezes(2), ...rings(2), ...spinners(2), ...dropBetween(), ...pad(), ...snaps(1), ...rings(3), ...drifts(2, 2, 1.5, 3), ...pad(), ...breezes(1), ...rings(1), ...dropBranch(), ...puffs(2), ...finale(15)], FINISH_GAP),
     ],
   },
@@ -748,7 +755,7 @@ export const WORLDS: readonly WorldData[] = [
       course("Everything Sings", [...calm(2), ...breezes(1), ...snaps(1), ...rings(1), ...floats(1), ...dropMoon(), ...pad(), ...capHop(3), ...puffs(2), ...rings(2), ...dropRing(), ...pad(), ...snaps(2), ...breezes(2), ...pad(), ...floats(1), ...dropBranch(), ...calm(2), ...finale(15)], FINISH_GAP),
       course("Tail of a Comet", [...calm(2, [12, 13], { gap: 9 }), ...rings(3, 13), ...snaps(2), ...dropSnap(), ...pad(), ...rings(2), ...drifts(3, 1.8, 1.8, 3), ...dropBetween(), ...pad(), ...snaps(2), ...rings(3), ...pad(), ...spinners(2), ...dropBranch(), ...rings(1), ...finale(15)], FINISH_GAP),
       course("Breeze and Bramble", [...calm(2), ...brambles(2), ...breezes(2), ...gates(2, 4.5, 18.5), ...dropBreeze(), ...pad(), ...spinners(3), ...breezes(2, 13.5), ...dropBetween(), ...pad(), ...gates(3, 5, 18), ...floats(1), ...breezes(1), ...pad(), ...brambles(3, true), ...dropHigh(9, 15.5), ...breezes(1), ...finale(14)], FINISH_GAP),
-      course("Snap to the Moon", [...calm(2), ...snaps(1), ...floats(1), ...snaps(1), ...dropMoon(), ...pad(), ...puffs(3, [13, 14, 13]), ...floats(2), ...snaps(2), ...dropSnap(), ...pad(), ...drifts(2, 2.2, 1.6, 3), ...gates(2, 5, 18), ...floats(1), ...pad(), ...snaps(2), ...dropBranch(), ...puffs(2), ...finale(16)], FINISH_GAP),
+      course("Snap to the Moon", [...calm(2), ...snaps(1), ...calm(1), ...floats(1), ["cap", -8, 2.2, 2.8], ...snaps(1), ...dropMoon(), ...pad(), ...puffs(3, [13, 14, 13]), ...floats(2), ...snaps(2), ...dropSnap(), ...pad(), ...drifts(2, 2.2, 1.6, 3), ...calm(2), ...floats(1), ...pad(), ...snaps(2), ...dropBranch(), ...puffs(2), ...finale(16)], FINISH_GAP),
       course("The Last Lantern", [...calm(3, [12, 13], { gap: 9 }), ...breezes(2), ...rings(2), ...dropRing(), ...pad(), ...snaps(2), ...spinners(1), ...floats(2), ...dropMoon(), ...pad(), ...gates(2, 4, 19), ...puffs(2), ...drifts(2, 0, 2.2, 3), ...pad(), ...breezes(1), ...snaps(1), ...rings(1), ...floats(1), ...pad(), ...brambles(2, true), ...dropBranch(), ...calm(2), ...finale(16)], FINISH_GAP),
     ],
   },

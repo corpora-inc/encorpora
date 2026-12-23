@@ -4,6 +4,7 @@
 
 import type { LevelRef } from "../levels.ts"
 import { EndlessGrower, emptyWorld, type Way } from "../sim/endless.ts"
+import { dropAhead, flight, HIT, missOf } from "../sim/aim.ts"
 import { learner, pilot, steady } from "../sim/pilot.ts"
 import { DT, GRAVITY, HERO_R, MIST_Y, Sim, type SimEvent } from "../sim/sim.ts"
 import { tonight } from "../sim/tonight.ts"
@@ -15,7 +16,7 @@ import { Caller } from "./calls.ts"
 import { P, type ParticleKind, Particles } from "./particles.ts"
 import { type HeroDraw, render } from "./render.ts"
 import { type Sound, stepOf } from "./sound.ts"
-import { type Glow, type Look, PALETTES, type Palette, type Trail, TRAILS } from "./theme.ts"
+import { type Glow, type Look, PALETTES, type Palette, type Trail, TRAILS, type Friend, FRIENDS } from "./theme.ts"
 
 export type RunKind =
   | { readonly kind: "level"; readonly level: LevelRef }
@@ -120,6 +121,19 @@ export class Run {
   private self: ((sim: Sim) => boolean) | null = null
   /** At the lantern: how far the arrival has played, 0..1. */
   arrival = 0
+  /** Show a child still learning where letting go now would fly to, while a moon drop is ahead. */
+  teachAim = false
+  /** Who flies along, and where. */
+  friend: Friend = FRIENDS[0] as Friend
+  private fx = 0
+  private fy = 0
+  /** That line, and whether it meets the drop. */
+  aim: { readonly path: readonly { x: number; y: number }[]; readonly hits: boolean } | null = null
+  /** Turns of what is seen often, so that it never looks the same twice running. */
+  private catches = 0
+  private spins = 0
+  private spinKind = 0
+  private pops = 0
   /** Metres the lantern has risen with Bobbin in it. */
   private lift = 0
 
@@ -169,7 +183,7 @@ export class Run {
 
   /** Let a simulated child fly it (`settings.pilot`). */
   flySelf(seed: number, better: boolean): void {
-    this.self = better ? steady(seed) : learner(seed)
+    this.self = better ? steady(seed, 0.95) : learner(seed, 0.7)
   }
 
   /** The place at `x`, for Endless. */
@@ -240,7 +254,7 @@ export class Run {
     if (this.sim.mode === "done") {
       this.arrival = Math.min(1, this.arrival + step / 1.2)
       // The lantern where a card will leave it in sight: high on an upright screen, to the left on a wide one.
-      this.camera.stage = frame.height > frame.width ? [0.5, 0.27] : [0.27, 0.46]
+      this.camera.stage = frame.height > frame.width ? [0.5, frame.height < 620 ? 0.2 : 0.27] : [0.27, 0.46]
       // On a tall screen the lantern carries Bobbin up into the sky, the ground still in sight below.
       const rise = this.camera.liftTo(frame, this.sim.world.finish?.y ?? 0)
       if (calm && this.lift !== rise) {
@@ -254,8 +268,19 @@ export class Run {
       }
     }
     if (!this.piloted) this.tellStage()
+    this.aim = this.teachAim ? this.aimNow() : null
     this.camera.follow(frame, dt, hx, hy, this.sim.vx, this.sim.vy, calm)
     this.feel(dt, hx, hy)
+    // The friend keeps a little behind and above, bobbing, and catches up.
+    const bx = hx - 1.7
+    const by = hy + 0.9 + Math.sin(this.time * 3.1) * 0.25
+    if (Math.abs(bx - this.fx) > 14 || this.fx === 0) {
+      this.fx = bx
+      this.fy = by
+    }
+    const near = Math.min(1, step * 5)
+    this.fx += (bx - this.fx) * near
+    this.fy += (by - this.fy) * near
     this.particles.update(step, GRAVITY * 0.25)
     if (this.finishedAt >= 0 && this.time - this.finishedAt > 1.7) {
       this.finishedAt = -1
@@ -267,6 +292,17 @@ export class Run {
 
   private drawX = 0
   private drawY = 0
+
+  private aimNow(): Run["aim"] {
+    const s = this.sim
+    // From the bottom of the swing on, once the vine has carried Bobbin a little.
+    if (s.mode !== "swing" || !s.anchor || this.vineAge < 0.3 || s.vx <= 0 || s.vy < -2) return null
+    const drop = dropAhead(s.world, s.anchor.x)
+    if (!drop) return null
+    const path = flight(s, s.world, 1.4)
+    const at = path.findIndex((p) => Math.hypot(p.x - drop.x, p.y - drop.y) < HIT)
+    return { path: at >= 0 ? path.slice(0, at + 1) : path, hits: at >= 0 && missOf(path, drop) < HIT }
+  }
 
   /** What a score should know of the moment. */
   private tellStage(): void {
@@ -298,8 +334,7 @@ export class Run {
         break
       case "attach": {
         this.vineAge = 0
-        p.burst(P.petal, e.a.x, e.a.y, 7, 4, 0.9, 0.3, [pal.petal, pal.petalDeep, pal.core], 0.6)
-        p.spawn(P.ring, e.a.x, e.a.y, 0, 0, 0.35, 1.2, "#ffffff")
+        this.bloomOpens(e.a.x, e.a.y, pal)
         if (!quiet) {
           this.song.push({ step: stepOf(e.chain), sweet: this.lastQuality })
           this.lastQuality = 0
@@ -312,7 +347,8 @@ export class Run {
         const quality = e.perfect ? 2 : e.sweet ? 1 : 0
         if (e.sweet) {
           this.spin = 1
-          this.setMood("wow", 0.5)
+          this.spinKind = this.spins++ % 5
+          this.setMood(this.spinKind % 2 === 0 ? "wow" : "happy", 0.5)
           p.burst(P.spark, s.x, s.y, e.perfect ? 18 : 11, e.perfect ? 9 : 7, 0.6, 0.35, this.glow.colors, 0)
           if (e.perfect) p.spawn(P.ring, s.x, s.y, 0, 0, 0.4, 1.8, this.glow.colors[0] as string)
           // Not every time: the first of a run, then every third.
@@ -375,6 +411,8 @@ export class Run {
         }
         break
       case "drop":
+        // It leaps to Bobbin: a thread of light between the two.
+        for (let i = 1; i <= 5; i++) p.spawn(P.star, e.d.x + ((s.x - e.d.x) * i) / 6, e.d.y + ((s.y - e.d.y) * i) / 6, 0, 0, 0.25 + i * 0.06, 0.24, pal.drop, 0)
         p.burst(P.spark, e.d.x, e.d.y, 22, 9, 0.9, 0.45, [pal.drop, "#ffffff", pal.petal], 0)
         p.spawn(P.ring, e.d.x, e.d.y, 0, 0, 0.5, 2.2, pal.drop)
         this.setMood("wow", 0.8)
@@ -390,6 +428,7 @@ export class Run {
         if (!quiet) this.sound.puff()
         break
       case "pop":
+        this.fallBursts(e.x, Math.max(e.y, MIST_Y + 0.3), pal)
         if (e.why === "thorn") p.burst(P.fluff, e.x, e.y, 18, 7, 0.8, 0.35, [this.hero.fur.body, this.hero.fur.belly, this.hero.fur.ear], 0.3)
         else p.burst(P.spray, e.x, Math.max(e.y, MIST_Y + 0.3), 16, 7, 0.8, 0.22, [pal.mist, "#ffffff"], 1.2)
         if (!this.settings.calm()) this.camera.shake = 0.5
@@ -435,6 +474,55 @@ export class Run {
     }
   }
 
+  /** A bloom caught opens in one of six ways. */
+  private bloomOpens(x: number, y: number, pal: Palette): void {
+    const p = this.particles
+    const petals = [pal.petal, pal.petalDeep, pal.core]
+    switch (this.catches++ % 6) {
+      case 0:
+        p.burst(P.petal, x, y, 7, 4, 0.9, 0.3, petals, 0.6)
+        p.spawn(P.ring, x, y, 0, 0, 0.35, 1.2, "#ffffff")
+        break
+      case 1:
+        // A crown of petals, evenly.
+        for (let i = 0; i < 8; i++) p.spawn(P.petal, x, y, Math.cos((i / 8) * Math.PI * 2) * 5, Math.sin((i / 8) * Math.PI * 2) * 5, 0.7, 0.28, petals[i % 3] as string, 0.2)
+        break
+      case 2:
+        p.burst(P.star, x, y, 7, 5, 0.7, 0.24, [pal.core, "#ffffff"], 0)
+        p.spawn(P.ring, x, y, 0, 0, 0.5, 0.8, pal.petal)
+        break
+      case 3:
+        // Pollen falling.
+        for (let i = 0; i < 9; i++) p.spawn(P.fluff, x - 0.8 + i * 0.2, y, (i - 4) * 0.25, 1.2, 1.1, 0.16, pal.core, 0.5)
+        break
+      case 4:
+        p.spawn(P.ring, x, y, 0, 0, 0.35, 0.9, pal.core)
+        p.spawn(P.ring, x, y, 0, 0, 0.55, 1.5, pal.petal)
+        p.burst(P.petal, x, y, 4, 3, 0.9, 0.3, petals, 0.5)
+        break
+      default:
+        // A fountain.
+        for (let i = 0; i < 7; i++) p.spawn(P.petal, x, y + 0.3, (i - 3) * 1.1, 5.5 - Math.abs(i - 3), 1, 0.26, petals[i % 3] as string, 1)
+    }
+  }
+
+  /** And a fall ends in one of four: nothing more, bubbles, stars going round, a ripple. */
+  private fallBursts(x: number, y: number, pal: Palette): void {
+    const p = this.particles
+    switch (this.pops++ % 4) {
+      case 1:
+        for (let i = 0; i < 6; i++) p.spawn(P.bubble, x - 1 + i * 0.4, y, (i - 2.5) * 0.4, 2 + (i % 3), 1, 0.2 + (i % 3) * 0.08, "#e8fbff", -0.2)
+        break
+      case 2:
+        for (let i = 0; i < 6; i++) p.spawn(P.star, x + Math.cos(i) * 0.9, y + 1 + Math.sin(i) * 0.4, -Math.sin(i) * 2, Math.cos(i) * 1.2 + 1, 0.8, 0.24, "#ffe9a0", 0)
+        break
+      case 3:
+        p.spawn(P.ring, x, y, 0, 0, 0.5, 1.4, pal.mist)
+        p.spawn(P.ring, x, y, 0, 0, 0.8, 2.2, "#ffffff")
+        break
+    }
+  }
+
   private setMood(mood: Pose["mood"], seconds: number): void {
     this.mood = mood
     this.moodTime = seconds
@@ -464,7 +552,10 @@ export class Run {
     if (this.spin > 0) {
       this.spin = Math.max(0, this.spin - dt / 0.5)
       const t = 1 - this.spin
-      tilt += t * t * (3 - 2 * t) * Math.PI * 2
+      const eased = t * t * (3 - 2 * t)
+      // A turn forward, one back, two quick ones, a rock to and fro, a slow roll with a wiggle.
+      const turn = [eased, -eased, eased * 2, Math.sin(t * Math.PI * 2) * 0.16, eased + Math.sin(t * Math.PI * 4) * 0.05][this.spinKind] as number
+      tilt += turn * Math.PI * 2
     }
     pose.tilt += (tilt - pose.tilt) * Math.min(1, dt * 14)
     if (this.spin > 0) pose.tilt = tilt
@@ -533,13 +624,14 @@ export class Run {
       vineAge: this.vineAge,
       hidden: s.mode === "popped" || s.mode === "fallen",
       bubble: this.bubble,
+      friend: this.friend.kind === null ? null : { who: this.friend, x: this.fx, y: this.fy },
     }
         render(
       { ctx, dpr, frame, camera: this.camera, backdrop, palette: PALETTES[backdrop.look], next: next ? { backdrop: next, palette: PALETTES[next.look], mix } : null, at: this.paletteAt, time: this.time, calm: this.settings.calm() },
       s,
       hero,
       this.particles,
-      { every: this.kind.kind === "endless" ? MILESTONE : null, best: this.best, origin: this.origin, reached: this.metres, glow: this.glow.colors[0] as string, lift: this.lift },
+      { every: this.kind.kind === "endless" ? MILESTONE : null, best: this.best, origin: this.origin, reached: this.metres, glow: this.glow.colors[0] as string, lift: this.lift, aim: this.aim },
       s.mode === "air" || s.mode === "perch" ? s.target() : null,
     )
   }

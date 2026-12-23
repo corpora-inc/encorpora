@@ -192,13 +192,14 @@ test("a level is one round: begun once, ended with its moon drops, reported", as
 test("an endless run is one round, ended with its metres; a new best is kept", async () => {
   const { seam, of } = await ready()
   seam.beginRound()
-  assert.equal(seam.finishRun(212.7, 30, 1), true)
+  assert.equal(seam.finishRun(212.7, 30, 1), false, "a first flight passes nothing")
   assert.deepEqual(of("round.end").map((c) => c.input), [212])
   assert.deepEqual(of("report")[0]?.input, { name: "endless-run", metres: 212, revives: 1 })
   seam.beginRound()
   assert.equal(seam.finishRun(100, 0, 0), false)
   assert.equal(seam.save.best, 212)
-  assert.equal(seam.save.runs, 2)
+  assert.equal(seam.finishRun(213, 0, 0), true)
+  assert.equal(seam.save.runs, 3)
 })
 
 test("after time is up no round begins and nothing is reported", async () => {
@@ -321,7 +322,7 @@ for (const config of [
     seam.save.nights = 100
     seam.save.berries = 10_000
     seam.save.best = 10_000
-    for (const shelf of ["fur", "hat", "glow", "trail"] as const) {
+    for (const shelf of ["fur", "hat", "glow", "trail", "friend"] as const) {
       for (const s of seam.shop(shelf)) {
         assert.ok(s.have, `${itemKey(s.item)} earned`)
         assert.equal(s.action, "wear")
@@ -507,8 +508,20 @@ test("the full save is away from a new child's in every field, and comes back as
   for (const key of Object.keys(blank) as (keyof typeof blank)[]) if (key !== "v") assert.notDeepEqual(full[key], blank[key], key)
   assert.deepEqual(readSave(JSON.parse(JSON.stringify(full))), full)
   const owned = new Set(full.own)
-  for (const shelf of ["fur", "hat", "glow", "trail"] as const) {
+  for (const shelf of ["fur", "hat", "glow", "trail", "friend"] as const) {
     const item = ITEMS.find((i) => i.shelf === shelf && i.id === full[shelf])
     assert.ok(item && has(full, item, owned), `${shelf} is the child's`)
   }
+})
+
+test("tonight's garden keeps its place for the night, and only for the night", async () => {
+  const { seam } = await ready()
+  seam.nightDrop("2030-05-01", 0)
+  seam.keepGarden("2030-05-01", { level: -1, perch: 1, drops: 1, berries: 6, ticks: 800, falls: 1 })
+  assert.equal(readSave(JSON.parse(JSON.stringify(seam.save))).night.at?.perch, 1)
+  assert.equal(seam.placeInGarden("2030-05-01")?.perch, 1)
+  assert.equal(seam.save.night.d, 1)
+  assert.equal(seam.placeInGarden("2030-05-02"), null)
+  seam.finishNight("2030-05-01", 0b011, 0, 900)
+  assert.equal(seam.placeInGarden("2030-05-01"), null, "and goes with the finish")
 })
