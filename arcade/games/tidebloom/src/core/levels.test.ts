@@ -11,7 +11,7 @@ import { budgetFor, HAND_WORLDS, LEVELS, LEVELS_PER_WORLD, levelSetup, type Proo
 import { carefulMove, carelessMove, middleMove } from "./players.ts"
 import { Rng } from "./rng.ts"
 import PROOFS from "./proofs.json" with { type: "json" }
-import { solve } from "./solver.ts"
+import { moves, solve } from "./solver.ts"
 
 const proofs = PROOFS as Record<string, Proof>
 
@@ -174,3 +174,44 @@ test("the hint still thinks after a tide has come", () => {
   const again = new Game(levelSetup(level))
   assert.deepEqual(carefulMove(game), carefulMove(again))
 })
+
+/** Two children who need the sea's hand most: the game's own careless one, and one who thinks a little over half the time. */
+const SLOW: Record<string, (game: Game, rng: Rng) => ReturnType<typeof carelessMove>> = {
+  young: carelessMove,
+  careless: (game, rng) => (rng.next() < 0.55 ? middleMove(game, rng) : rng.pick(moves(game))),
+}
+for (const [child, pick] of Object.entries(SLOW)) {
+  test(`the sea's hand makes no pool longer for a ${child} child, pool by pool`, () => {
+    // Without the hand a level is just as it was before there was one. The same luck in both: they part only where the hand comes.
+    const PLAYS = 40
+    for (const level of LEVELS) {
+      const { relief, ...rest } = levelSetup(level)
+      const from = relief as number
+      const more: number[] = []
+      let [longest, was] = [0, 0]
+      for (let play = 0; play < PLAYS; play++) {
+        const run = (hand: boolean) => {
+          const setup = levelSetup(level)
+          const game = new Game(hand ? setup : { ...rest, board: setup.board })
+          const rng = new Rng(play * 977 + level.number)
+          while (!game.over) {
+            const m = pick(game, rng)
+            assert.ok(m)
+            game.playAhead(m[0], m[1], m[2])
+          }
+          return game.moves
+        }
+        const off = run(false)
+        const on = off < from ? off : run(true)
+        more.push(on - off)
+        longest = Math.max(longest, on)
+        was = Math.max(was, off)
+      }
+      const mean = more.reduce((a, b) => a + b, 0) / PLAYS
+      const chance = Math.sqrt(more.reduce((n, x) => n + (x - mean) ** 2, 0) / PLAYS / (PLAYS - 1))
+      assert.ok(mean <= 3 * chance, `pool ${level.number}: ${mean} pieces more on average, by chance ${chance}`)
+      assert.ok(longest <= was * 1.25, `pool ${level.number}: ${longest} pieces at the longest, ${was} without the hand`)
+      if (level.data.goals.some((g) => g.kind === "lines" || g.kind === "score") && level.data.goals.length === 1) assert.ok(more.every((n) => n === 0), `pool ${level.number} is as it was`)
+    }
+  })
+}

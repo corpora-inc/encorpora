@@ -36,7 +36,8 @@ stars.
   level's budget, two for a little over (`twoLine`: half again, at least four
   moves), one for finishing at all. Each tide the pool needed costs a shell,
   never below one. A pool gone on so long that one shell is all it can bring
-  gets a hand from the sea every five moves, at no cost. So a young child finishes every level with a shell and an
+  gets a hand from the sea every five moves, at no cost, but not while it asks
+  for lines or points. So a young child finishes every level with a shell and an
   older one chases three; the bar shows the moves left before the next
   shell slips.
 - **Levels**: 80 in ten places of eight. The first four are drawn by hand;

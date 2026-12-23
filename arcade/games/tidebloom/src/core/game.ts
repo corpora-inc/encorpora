@@ -351,8 +351,12 @@ export class Game {
     }
   }
 
-  /** A level gone on so long that one shell is all it can bring: the sea lends a hand now and then, and it costs nothing. */
+  /**
+   * A level gone on so long that one shell is all it can bring: the sea lends a hand now and then, and it costs nothing.
+   * Not where lines or points are still asked for: there the tide would wash away what the child is building.
+   */
   private longGoing(): boolean {
+    if (this.goals.some((g) => (g.kind === "lines" || g.kind === "score") && this.progress(g.kind) < g.need)) return false
     return this.relief !== null && this.moves >= this.relief && (this.moves - this.relief) % RELIEF_EVERY === 0
   }
 
