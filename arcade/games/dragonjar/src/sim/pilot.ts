@@ -73,6 +73,14 @@ export class Pilot {
     }
   }
 
+  /** Whether it would put the held power in the parasol now. */
+  wantsPower(game: Game): boolean {
+    if (game.armed || game.held === null) return false
+    if (isTrick(game.held)) return game.danger > 0.5 && game.trickHelps(game.held)
+    if (game.held === "rainbow") return game.danger > 0.35 || this.bestReachable(game) >= 5
+    return game.danger > 0.45
+  }
+
   private maybePower(game: Game): void {
     if (game.armed || game.held === null || this.style === "tower") return
     if (this.p.random === 1) {
@@ -106,7 +114,8 @@ export class Pilot {
     return best
   }
 
-  private choose(game: Game): number {
+  /** Where it would let go of what the parasol holds. */
+  choose(game: Game): number {
     const [lo, hi] = game.aimSpan()
     if (this.rng.next() < this.p.random) return this.rng.range(lo, hi)
     if (this.style === "tower") return Math.max(lo, Math.min(hi, topmost(game)?.x ?? (lo + hi) / 2))

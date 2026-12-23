@@ -10,7 +10,8 @@ import { DRAGON, KINDS, radiusOf } from "../sim/kinds.ts"
 import type { Body } from "../sim/physics.ts"
 import { backdrop, drawPower, type GlassId, jarLayers, POWER_COLORS, portrait, sprite, type TrailId } from "./art.ts"
 import { type DragonLook, dragonOf, drawDragon, drawFace, type FaceState, type HatId, PALETTES, SPRITE_SPAN, shadowOf } from "./creatures.ts"
-import { breathKind, Hatch, type HatchWorld } from "./hatch.ts"
+import { breathKind, Hatch, WAYS, type HatchWorld } from "./hatch.ts"
+import { AIM, AIM_TWIN, css, EDGE, line } from "./ink.ts"
 import type { Layout } from "./layout.ts"
 import { ARRIVALS, HABITS, type Manner } from "./manners.ts"
 import { Kind, Particles } from "./particles.ts"
@@ -51,6 +52,19 @@ export const quietHooks: SceneHooks = { onKind() {}, onMerge() {}, onDragon() {}
 type Vis = { manner: Manner | null; since: number; sq: number; sqv: number; sqx: number; sqy: number; born: number; seed: number }
 
 const TAU = Math.PI * 2
+
+/** Every way of hatching before any comes again. */
+let ways: number[] = []
+function nextWay(): number {
+  if (ways.length === 0) {
+    ways = Array.from({ length: WAYS }, (_, i) => i)
+    for (let i = ways.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1))
+      ;[ways[i], ways[j]] = [ways[j] as number, ways[i] as number]
+    }
+  }
+  return ways.pop() as number
+}
 const RAINBOW = ["#ff5f6d", "#ffa94a", "#ffe45c", "#5fe08a", "#4cc3ff", "#9b6bff"]
 
 export class Scene {
@@ -264,14 +278,18 @@ export class Scene {
     at.y = jar.depth * (this.titleSmall ? 0.31 : 0.4) + Math.sin(t * 1.4) * 0.35
     if (this.calm()) return
     if (t % 7 > 5.9 && t % 7 < 6.6) this.breath(at.x + at.face * 1.4, at.y - 0.7, dragonOf(jar.id), at.face)
+    // On the title a pop tosses nobody out of the jar, even on the moon.
+    const most = Math.sqrt(2 * this.game.phys.gy * 0.9)
+    for (const b of this.game.phys.bodies) if (b.vy < -most) b.vy = -most
     this.hopIn -= dt
     if (this.hopIn > 0) return
     this.hopIn = 0.9 + Math.random() * 1.6
-    const resting = this.game.phys.bodies.filter((b) => !b.dead && b.touching > 0)
+    // Only the small ones, with nothing on top of the jar's upper half: a jump never leaves the jar, however light things are there.
+    const resting = this.game.phys.bodies.filter((b) => !b.dead && b.touching > 0 && b.tier <= 3 && b.y > jar.depth * 0.5)
     const one = resting[Math.floor(Math.random() * resting.length)]
     if (!one) return
     this.game.phys.wakeAll()
-    one.vy -= 7 / Math.sqrt(one.r)
+    one.vy -= Math.sqrt(2 * this.game.phys.gy * 0.7)
     this.visOf(one).sq = 0.16
   }
 
@@ -392,8 +410,8 @@ export class Scene {
         p.burst(e.x, e.y, pal.body, 8 + e.tier * 2, 4 + e.tier * 0.5, 0.1 + e.tier * 0.012)
         p.burst(e.x, e.y, "#ffffff", 4 + e.tier, 3, 0.07)
         const label = e.mult > 1 ? `+${e.points}  ×${e.mult}` : `+${e.points}`
-        p.text(e.x, e.y - r - 0.2, label, e.mult > 1 ? "#ffe45c" : "#ffffff", 0.55 + Math.min(0.35, e.mult * 0.06))
-        if (e.chain >= 3) {
+        if (!this.attract) p.text(e.x, e.y - r - 0.2, label, e.mult > 1 ? "#ffe45c" : "#ffffff", 0.55 + Math.min(0.35, e.mult * 0.06))
+        if (e.chain >= 3 && !this.attract) {
           const n = Math.min(5, e.chain - 2)
           for (let i = 0; i < n; i++) p.firework(0.8 + Math.random() * (this.game.jar.width - 1.6), -0.4, RAINBOW[(e.chain + i) % RAINBOW.length] as string, 2.6 + Math.random() * 2.4)
         }
@@ -412,7 +430,7 @@ export class Scene {
         if (this.hatch) this.skipHatch()
         const first = !this.dragonKnown
         this.hatchPoints = e.points
-        this.hatch = new Hatch(e.x, e.y, this.game.jar, dragonOf(this.game.jar.id), calm, first, this.seekFrom)
+        this.hatch = new Hatch(e.x, e.y, this.game.jar, dragonOf(this.game.jar.id), calm, first, this.seekFrom, nextWay())
         this.seekFrom = null
         this.hooks.onDragon()
         break
@@ -621,7 +639,8 @@ export class Scene {
     if (!this.scenery && this.flight <= 0) this.drawMate(g, s)
     if (!this.scenery) this.drawDropper(g, s)
     if (!this.scenery && this.flight > 0) this.drawMate(g, s)
-    this.particles.draw(g, s, calm)
+    // A still behind a card or a shelf has nothing caught in the air.
+    if (!this.scenery) this.particles.draw(g, s, calm)
     g.setTransform(1, 0, 0, 1, 0, 0)
     setJar()
     g.drawImage(layers.front, layers.x0, layers.y0)
@@ -696,11 +715,20 @@ export class Scene {
     g.setLineDash([0.32 * s, 0.24 * s])
     g.lineWidth = Math.max(1.5, 0.07 * s)
     const pulse = o > 0 ? 0.5 + 0.5 * Math.sin(this.time * 12) : 0
-    g.strokeStyle = o > 0 ? `rgba(255, ${Math.round(90 - pulse * 40)}, 110, 0.95)` : `rgba(255, 255, 255, ${(0.22 + d * 0.5).toFixed(3)})`
-    g.beginPath()
-    g.moveTo(0.15 * s, y)
-    g.lineTo(span - 0.15 * s, y)
-    g.stroke()
+    const dashes = () => {
+      g.beginPath()
+      g.moveTo(0.15 * s, y)
+      g.lineTo(span - 0.15 * s, y)
+      g.stroke()
+    }
+    // A light line on a dark edge: seen on a pale sky and a dark one.
+    const width = g.lineWidth
+    g.strokeStyle = css(EDGE)
+    g.lineWidth = width + Math.max(2, 0.09 * s)
+    dashes()
+    g.strokeStyle = o > 0 ? `rgb(255, ${Math.round(110 - pulse * 40)}, 120)` : css(line(d))
+    g.lineWidth = width
+    dashes()
     g.setLineDash([])
     if (o > 0) {
       // How long it has been over: a bar that fills along the line.
@@ -791,20 +819,24 @@ export class Scene {
     if (ready && land && !this.attract && !toNest) {
       const match = land.body !== null && "tier" in game.current && land.body.tier === game.current.tier
       g.save()
-      g.strokeStyle = match ? "rgba(255, 236, 140, 0.9)" : "rgba(255, 255, 255, 0.45)"
-      g.lineWidth = 0.07
-      g.setLineDash([0.12, 0.22])
-      g.lineDashOffset = -this.time * 1.2
-      g.beginPath()
-      g.moveTo(x, y + r)
-      g.lineTo(land.x, land.y)
-      g.stroke()
-      g.setLineDash([])
-      g.strokeStyle = match ? "rgba(255, 236, 140, 0.95)" : "rgba(255, 255, 255, 0.5)"
-      g.lineWidth = 0.06
-      g.beginPath()
-      g.arc(land.x, land.y, r, 0, TAU)
-      g.stroke()
+      for (const [ink, wider] of [
+        [EDGE, 0.07],
+        [match ? AIM_TWIN : AIM, 0],
+      ] as const) {
+        g.strokeStyle = css(ink)
+        g.lineWidth = 0.07 + wider
+        g.setLineDash([0.12, 0.22])
+        g.lineDashOffset = -this.time * 1.2
+        g.beginPath()
+        g.moveTo(x, y + r)
+        g.lineTo(land.x, land.y)
+        g.stroke()
+        g.setLineDash([])
+        g.lineWidth = 0.06 + wider
+        g.beginPath()
+        g.arc(land.x, land.y, r, 0, TAU)
+        g.stroke()
+      }
       g.restore()
     }
     // The parasol the piece hangs from, in the colours of this jar's dragon. It dips as it lets go.

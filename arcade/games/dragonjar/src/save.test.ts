@@ -3,10 +3,11 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
-import { BOOK_SIZE, bookCount, emptySave, goalSet, JAR_KEYS, jarOpen, type Kept, mergeSaves, readSave, recordDaily, daysMet, easeOf, keptJar, SAVE_VERSION, totalStars } from "./save.ts"
+import { bitCount, BOOK_SIZE, bookCount, emptySave, goalSet, JAR_KEYS, jarOpen, type Kept, mergeSaves, readSave, recordDaily, daysMet, easeOf, keptJar, SAVE_VERSION, totalStars } from "./save.ts"
 import { SAVE_MAX_BYTES } from "../../../kit/src/contract.ts"
 import { fullSave, MAY_CHANGE } from "./full.ts"
 import { Game } from "./sim/game.ts"
+import { GOALS } from "./sim/goals.ts"
 import { jarById, JARS } from "./sim/jars.ts"
 import { Pilot } from "./sim/pilot.ts"
 import { findItem, has } from "./wardrobe.ts"
@@ -230,4 +231,16 @@ test("the full save has every field away from a new child's, and reads back as i
   for (const field of Object.keys(empty)) if (field !== "v") assert.notDeepEqual(full[field], empty[field], field)
   for (const field of MAY_CHANGE) assert.ok(field in full, field)
   assert.deepEqual(readSave(JSON.parse(JSON.stringify(full))), full)
+})
+
+test("the Storm Bottle's goals moved, and every star won there moved with its goal; none is lost", () => {
+  const old = (bits: number) => readSave({ v: 2, stars: { storm: bits } }).stars["storm"] ?? 0
+  const at = (kind: string, more: object) => GOALS.storm.findIndex((g) => JSON.stringify(g) === JSON.stringify({ kind, ...more }))
+  assert.equal(old(0b001), 1 << at("streak", { n: 6 }))
+  assert.ok((old(0b010) >> at("make", { tier: 9 })) & 1, "the egg")
+  assert.ok((old(0b100) >> at("make", { tier: 10 })) & 1, "the dragon")
+  assert.ok((old(0b010) >> at("make", { tier: 8 })) & 1, "and the Wyrmling it was made of")
+  for (let bits = 0; bits < 4096; bits++) assert.ok(bitCount(old(bits)) >= bitCount(bits), `${bits}`)
+  const now = readSave({ v: 3, stars: { storm: 0b110 } })
+  assert.equal(now.stars["storm"], 0b110, "moved once only")
 })

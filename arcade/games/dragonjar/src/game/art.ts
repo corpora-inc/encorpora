@@ -443,6 +443,16 @@ export function jarLayers(jar: Jar, glass: GlassId, scale: number): JarLayers {
 
 export type Backdrop = { readonly canvas: HTMLCanvasElement; readonly key: string }
 
+/** Each place's sky, top to bottom. */
+export const SKY: Readonly<Record<JarId, readonly string[]>> = {
+  pantry: ["#3b1f5c", "#7a3a52", "#4a2236"],
+  teacup: ["#8fd3ff", "#ffd9ec", "#ffe9c8"],
+  moon: ["#0b1033", "#1c2a6b", "#22346f"],
+  honey: ["#4b86c9", "#f7c06a", "#f4a63e"],
+  globe: ["#1f3f7a", "#6f8fd0", "#e3b9d8"],
+  storm: ["#1a1033", "#3b2266", "#24163d"],
+}
+
 const backdrops = new Map<string, HTMLCanvasElement>()
 
 /** The place around a jar, for the whole frame, in device pixels. */
@@ -467,9 +477,7 @@ export function backdrop(jarId: JarId, jar: Jar, layout: Layout, dpr: number): H
   }
   if (jarId === "pantry") {
     const sky = g.createLinearGradient(0, 0, 0, h)
-    sky.addColorStop(0, "#3b1f5c")
-    sky.addColorStop(0.55, "#7a3a52")
-    sky.addColorStop(1, "#4a2236")
+    SKY.pantry.forEach((color, i) => void sky.addColorStop([0, 0.55, 1][i] as number, color))
     g.fillStyle = sky
     g.fillRect(0, 0, w, h)
     // Planks.
@@ -555,9 +563,7 @@ export function backdrop(jarId: JarId, jar: Jar, layout: Layout, dpr: number): H
     }
   } else if (jarId === "teacup") {
     const sky = g.createLinearGradient(0, 0, 0, h)
-    sky.addColorStop(0, "#8fd3ff")
-    sky.addColorStop(0.55, "#ffd9ec")
-    sky.addColorStop(1, "#ffe9c8")
+    SKY.teacup.forEach((color, i) => void sky.addColorStop([0, 0.55, 1][i] as number, color))
     g.fillStyle = sky
     g.fillRect(0, 0, w, h)
     g.fillStyle = "rgba(255,255,255,0.75)"
@@ -587,9 +593,7 @@ export function backdrop(jarId: JarId, jar: Jar, layout: Layout, dpr: number): H
     }
   } else if (jarId === "moon") {
     const sky = g.createLinearGradient(0, 0, 0, h)
-    sky.addColorStop(0, "#0b1033")
-    sky.addColorStop(0.7, "#1c2a6b")
-    sky.addColorStop(1, "#22346f")
+    SKY.moon.forEach((color, i) => void sky.addColorStop([0, 0.7, 1][i] as number, color))
     g.fillStyle = sky
     g.fillRect(0, 0, w, h)
     for (let i = 0; i < 90; i++) {
@@ -630,9 +634,7 @@ export function backdrop(jarId: JarId, jar: Jar, layout: Layout, dpr: number): H
   } else if (jarId === "honey") {
     // A sunny meadow by the hives.
     const sky = g.createLinearGradient(0, 0, 0, h)
-    sky.addColorStop(0, "#4b86c9")
-    sky.addColorStop(0.5, "#f7c06a")
-    sky.addColorStop(1, "#f4a63e")
+    SKY.honey.forEach((color, i) => void sky.addColorStop([0, 0.5, 1][i] as number, color))
     g.fillStyle = sky
     g.fillRect(0, 0, w, h)
     const sunX = layout.mode === "wide" ? cx + jar.width * 0.95 * s : w * 0.8
@@ -686,9 +688,7 @@ export function backdrop(jarId: JarId, jar: Jar, layout: Layout, dpr: number): H
   } else if (jarId === "globe") {
     // A window on a snowy town at dusk.
     const sky = g.createLinearGradient(0, 0, 0, h)
-    sky.addColorStop(0, "#1f3f7a")
-    sky.addColorStop(0.55, "#6f8fd0")
-    sky.addColorStop(1, "#e3b9d8")
+    SKY.globe.forEach((color, i) => void sky.addColorStop([0, 0.55, 1][i] as number, color))
     g.fillStyle = sky
     g.fillRect(0, 0, w, h)
     for (const [base, color, snow] of [
@@ -742,9 +742,7 @@ export function backdrop(jarId: JarId, jar: Jar, layout: Layout, dpr: number): H
     g.fillRect(0, floorY, w, h - floorY)
   } else {
     const sky = g.createLinearGradient(0, 0, 0, h)
-    sky.addColorStop(0, "#1a1033")
-    sky.addColorStop(0.6, "#3b2266")
-    sky.addColorStop(1, "#24163d")
+    SKY.storm.forEach((color, i) => void sky.addColorStop([0, 0.6, 1][i] as number, color))
     g.fillStyle = sky
     g.fillRect(0, 0, w, h)
     // Two banks of storm cloud across the top: billows lit from above, dark beneath.

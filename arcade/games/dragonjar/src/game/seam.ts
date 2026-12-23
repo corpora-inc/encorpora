@@ -16,7 +16,7 @@
 //     Never while creatures fall. An offer not taken stays on offer.
 
 import type { Arcade, Json, ProblemOutcome } from "../../../../kit/src/index.ts"
-import { bitCount, emptySave, goalSet, type JarKey, JAR_KEYS, jarOpen, type Kept, mergeSaves, readSave, recordDaily, type SaveData, SHORT_RUN } from "../save.ts"
+import { bitCount, emptySave, goalSet, type JarKey, JAR_KEYS, jarOpen, type Kept, mergeSaves, readSave, recordDaily, type SaveData, SHORT_RUN, TOLD_ALL } from "../save.ts"
 import { type Daily, dayKey } from "../sim/daily.ts"
 import { POWERS, type PowerKind, type Stats } from "../sim/game.ts"
 import { goalsOf, met, metBits, PER_SET } from "../sim/goals.ts"
@@ -24,7 +24,8 @@ import { JAR_IDS, type JarId, JARS } from "../sim/jars.ts"
 import { DRAGON, KINDS } from "../sim/kinds.ts"
 import { type Age, ageOf } from "../sim/mates.ts"
 import { hatchedNest, NEST_MIN_DROPS, nestFill, nestReady, warmed, warmthOf } from "../sim/nest.ts"
-import { findItem, had, has, type Item, ITEMS, itemKey, nextGift, type Shelf } from "../wardrobe.ts"
+import { visited } from "../tour.ts"
+import { findItem, has, type Item, ITEMS, itemKey, nextGift, type Shelf } from "../wardrobe.ts"
 
 export type Offer = "chest" | "revive"
 
@@ -72,6 +73,9 @@ export type RunRecord = {
 /** Something new a run brought: a look, a place, or a dragon grown a size. */
 export type News = { readonly item: Item } | { readonly jar: JarId } | { readonly mate: JarId; readonly age: Age }
 
+/** One piece of news, by name, as the save keeps it. */
+export const newsKey = (n: News): string => ("item" in n ? itemKey(n.item) : "jar" in n ? `jar:${n.jar}` : `age:${n.mate}:${n.age}`)
+
 export type RunResult = {
   /** A new best for this jar (or today's jar). */
   readonly best: boolean
@@ -81,6 +85,7 @@ export type RunResult = {
   readonly dailyFirst: boolean
   /** The nest before and after this run's warmth, and whether it is now full. */
   readonly nest: { readonly from: number; readonly to: number; readonly ready: boolean }
+  /** All a card could tell now; `tell` what it draws. */
   readonly news: readonly News[]
 }
 
@@ -91,7 +96,7 @@ const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve,
 export class Seam {
   save: SaveData = emptySave()
   /** This visit, for the end card. */
-  readonly visit = { runs: 0, best: 0, met: 0, dragons: 0, stars: 0 }
+  readonly visit = { runs: 0, best: 0, record: 0, met: 0, dragons: 0, stars: 0 }
   /** A power a gift gave, kept until the first drop of the run it starts. */
   get bonusPower(): PowerKind | null {
     return (this.save.bonus || null) as PowerKind | null
@@ -120,9 +125,6 @@ export class Seam {
   /** The offer on the run's card, not yet taken. */
   pending: Offer | null = null
 
-  /** What the child had at the last look, so a run's card can say what is new. */
-  private had = new Set<string>()
-  private open = new Set<JarId>()
 
   constructor(arcade: Arcade, options: SeamOptions = {}) {
     this.arcade = arcade
@@ -141,7 +143,7 @@ export class Seam {
       const loaded = await this.arcade.saves.load()
       if (!loaded.ok) console.error(`[dragonjar] the save could not be loaded (${loaded.code})`)
       else if (loaded.save) {
-        this.save = this.welcome(readSave(loaded.save.data))
+        this.save = this.welcome(this.knowing(readSave(loaded.save.data)))
         this.revision = Math.max(this.revision, loaded.save.revision)
         changed = true
       }
@@ -154,7 +156,6 @@ export class Seam {
       this.markLoaded()
     }
     this.settleLeft()
-    this.look()
     return changed
   }
 
@@ -213,10 +214,36 @@ export class Seam {
     void this.store()
   }
 
-  /** Remember what the child has now. */
-  private look(): void {
-    this.had = had(this.save, this.owned())
-    this.open = new Set(JAR_IDS.filter((id) => jarOpen(this.save, id)))
+  // ─── News ──────────────────────────────────────────────────────────────────
+
+  /** Everything the child has that a card can tell of, in the order it is told: places, dragons grown, looks. */
+  private tellable(save: SaveData): News[] {
+    const owned = this.owned()
+    return [
+      ...JARS.filter((jar) => jar.opensAt > 0 && jarOpen(save, jar.id)).map((jar) => ({ jar: jar.id })),
+      ...JAR_IDS.flatMap((mate) => Array.from({ length: ageOf(save.grown[mate] ?? 0) }, (_, i) => ({ mate, age: (i + 1) as Age }))),
+      ...ITEMS.filter((item) => item.earn !== null && has(save, item, owned)).map((item) => ({ item })),
+    ]
+  }
+
+  /** What the child has and no card has told it of. It stays untold until a card has drawn it (`tell`), in this visit or a later one. */
+  untold(): News[] {
+    const told = new Set(this.save.told)
+    return this.tellable(this.save).filter((n) => !told.has(newsKey(n)))
+  }
+
+  /** A card has drawn these. */
+  tell(news: readonly News[]): void {
+    const fresh = news.map(newsKey).filter((key) => !this.save.told.includes(key))
+    if (fresh.length === 0) return
+    this.save.told.push(...fresh)
+    void this.store()
+  }
+
+  /** A save from before news was kept: whatever is in it, the child knows of. */
+  private knowing(save: SaveData): SaveData {
+    if (save.told.includes(TOLD_ALL)) save.told = this.tellable(save).map(newsKey)
+    return save
   }
 
   // ─── A run, kept as it goes ────────────────────────────────────────────────
@@ -254,6 +281,8 @@ export class Seam {
   /** Leave a run for later: its round ends with its score, and the jar stays as it is. */
   putAway(key: JarKey, kept: Omit<Kept, "turn">): void {
     this.visit.best = Math.max(this.visit.best, kept.game.stats.score)
+    if (kept.game.stats.score > kept.best) this.visit.record = Math.max(this.visit.record, kept.game.stats.score)
+    if (key !== "daily") visited(this.save, key)
     void this.keep(key, kept)
     this.endRound(kept.game.stats.score)
   }
@@ -305,7 +334,7 @@ export class Seam {
           console.error(`[dragonjar] the save was not kept (${result.code})`)
           return null
         }
-        const theirs = readSave(result.save.data)
+        const theirs = this.knowing(readSave(result.save.data))
         this.save = this.met ? mergeSaves(this.save, theirs) : this.welcome(theirs)
         this.met = true
         this.revision = Math.max(this.revision, result.save.revision)
@@ -355,8 +384,8 @@ export class Seam {
   /** A dragon hatched: kept at once (it is the rarest thing in the game). From the nest's egg, the nest starts again. */
   hatched(jar: JarId, fromNest = false): void {
     this.save.dragons[jar] = (this.save.dragons[jar] ?? 0) + 1
-    // The first dragon comes along from now on; the child can choose another in the Book.
-    if (this.save.mate === "") this.save.mate = jar
+    // The newest friend comes along, until the child chooses one in the Book.
+    if (!this.save.chose && this.save.dragons[jar] === 1) this.save.mate = jar
     this.visit.dragons += 1
     // Only a full nest is emptied: an older egg from it, in another jar, hatches for free.
     if (fromNest && this.nestReady()) this.save.nest = hatchedNest(this.save.nest)
@@ -381,6 +410,7 @@ export class Seam {
   choose(jar: JarId | ""): void {
     if (this.arcade.over || (jar !== "" && this.firstDragon(jar))) return
     this.save.mate = jar === "" ? "home" : jar
+    this.save.chose = true
     void this.store()
   }
 
@@ -390,8 +420,8 @@ export class Seam {
     return JAR_IDS.includes(id) && !this.firstDragon(id) ? id : null
   }
 
-  /** What a finished run adds to the save for good. Whether its dragon grew an age. */
-  private countRun(key: JarKey, stats: Stats, mate: string, full: boolean): { grew: Age | null } {
+  /** What a finished run adds to the save for good. */
+  private countRun(key: JarKey, stats: Stats, mate: string, full: boolean): void {
     const save = this.save
     save.turns[key] = (save.turns[key] ?? 0) + 1
     delete save.kept[key]
@@ -403,10 +433,7 @@ export class Seam {
     save.sinceGift = Math.min(99, save.sinceGift + 1)
     save.nest = warmed(save.nest, warmthOf(stats))
     if (full && key !== "daily") save.short = stats.drops < SHORT_RUN ? Math.min(9, save.short + 1) : 0
-    if (mate === "" || stats.drops < NEST_MIN_DROPS) return { grew: null }
-    const was = save.grown[mate] ?? 0
-    save.grown[mate] = was + 1
-    return { grew: ageOf(was + 1) > ageOf(was) ? ageOf(was + 1) : null }
+    if (mate !== "" && stats.drops >= NEST_MIN_DROPS) save.grown[mate] = (save.grown[mate] ?? 0) + 1
   }
 
   /** A run is over: keep what it did, report it, end its round with its score. */
@@ -426,11 +453,11 @@ export class Seam {
       newStars = (bits & ~before.stars) >> shift
       this.win(jar, bits)
       save.jar = jar
+      visited(save, jar)
     }
     const nestFrom = nestFill(save.nest)
-    const { grew } = this.countRun(daily ? "daily" : jar, stats, record.mate ?? "", record.full === true)
+    this.countRun(daily ? "daily" : jar, stats, record.mate ?? "", record.full === true)
     const nest = { from: nestFrom, to: nestFill(save.nest), ready: nestReady(save.nest) }
-    const news = this.news(record.mate ?? "", grew)
     this.visit.runs += 1
     this.visit.best = Math.max(this.visit.best, score)
     void this.store()
@@ -443,18 +470,8 @@ export class Seam {
       })
     }
     this.endRound(score)
-    return { best, newStars, dailyFirst, nest, news }
-  }
-
-  /** What the child has now and had not at the last look. */
-  private news(mate: string, grew: Age | null): News[] {
-    const out: News[] = []
-    for (const jar of JARS) if (!this.open.has(jar.id) && jarOpen(this.save, jar.id)) out.push({ jar: jar.id })
-    if (grew !== null) out.push({ mate: mate as JarId, age: grew })
-    const now = had(this.save, this.owned())
-    for (const item of ITEMS) if (now.has(itemKey(item)) && !this.had.has(itemKey(item))) out.push({ item })
-    this.look()
-    return out
+    if (best) this.visit.record = Math.max(this.visit.record, score)
+    return { best, newStars, dailyFirst, nest, news: this.untold() }
   }
 
   timeUp(): void {
@@ -523,7 +540,8 @@ export class Seam {
         power = POWERS[this.save.chests % POWERS.length] as PowerKind
         this.save.bonus = power
       }
-      this.look()
+      // The gift's own card shows it.
+      if (gift) this.tell([{ item: gift }])
       void this.store()
     }
     return { kind, outcome, moreTime, gift, power }
@@ -584,7 +602,7 @@ export class Seam {
       if (!this.save.own.includes(sku)) this.save.own.push(sku)
       if (!this.arcade.wallet.ownedKnown) this.unkept.add(sku)
       this.wear(shelf, id)
-      this.look()
+      this.tell([{ item }])
       void this.store()
       return "bought"
     } catch (error) {
