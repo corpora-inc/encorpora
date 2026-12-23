@@ -588,6 +588,14 @@ button:disabled {
   background: var(--pink);
   box-shadow: 0 0 8px var(--pink);
 }
+/* Today's jar has not been played: its sun is up, whatever else is waiting. */
+.tile.due {
+  background: linear-gradient(rgba(120, 70, 30, 0.9), rgba(52, 22, 60, 0.9));
+  box-shadow: 0 0 0 2px var(--gold) inset, 0 0 18px rgba(255, 207, 74, 0.5), 0 4px 0 rgba(0, 0, 0, 0.35);
+}
+.tile.due .sun-icon {
+  animation: bob 1.8s ease-in-out infinite;
+}
 .tile-text {
   white-space: nowrap;
 }

@@ -14,7 +14,7 @@ import { type Goal, goalCount, goalsOf, goalText, met, metBits, PER_SET, SETS, s
 import { type Jar, type JarId, JARS, jarById } from "../sim/jars.ts"
 import { DRAGON, EGG, KINDS, nameOf } from "../sim/kinds.ts"
 import { type Age, AGE_NAMES, ageOf, growth, TRICK_OF, TRICK_TEXT } from "../sim/mates.ts"
-import { suggest, type Stop } from "../tour.ts"
+import { dailyDue, suggest, type Stop } from "../tour.ts"
 import { NEST_FULL } from "../sim/nest.ts"
 import { Pilot, type Style } from "../sim/pilot.ts"
 import { type Earn, type Item, nearness, type Shelf } from "../wardrobe.ts"
@@ -266,7 +266,7 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
   const play = () => {
     if (arcade.over || !whenReady(play)) return
     const stop = next()
-    begin(stop.jar, stop.daily ? today : null)
+    begin(stop.jar, stop.daily)
   }
 
   const begin = (jarId: JarId, daily: Daily | null = null, fresh = false) => {
@@ -278,7 +278,8 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
     closeMenu()
     const jar = jarById(jarId)
     const key: JarKey = daily ? "daily" : jarId
-    const kept = fresh || stress || selfPlay ? null : keptJar(seam.save, key, today.day)
+    const kept = fresh || stress || selfPlay ? null : keptJar(seam.save, key, daily?.day)
+    if (daily) seam.beginDaily(daily.day)
     const seed = daily ? daily.seed : selfPlay ? (seam.visit.runs + 1) * 991 : (Date.now() % 1_000_000) + 1
     // A full nest: this run starts with its egg (never today's jar, which is the same for everyone).
     const nest = kept ? kept.game.egg >= 0 && !daily : !daily && !stress && !selfPlay && seam.nestLays()
@@ -787,7 +788,7 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
     const jarId = stop.jar
     showAttract(jarId)
     const jar = jarById(jarId)
-    const kept = keptJar(seam.save, stop.daily ? "daily" : jarId, today.day)
+    const kept = keptJar(seam.save, stop.daily ? "daily" : jarId, stop.daily?.day)
     const playButton = h("button", { class: "primary play", label: `Play ${jar.name}`, on: play }, h("span", { class: "play-icon" }), h("span", { class: "play-label", text: "Play" }))
     const dailyDone = seam.save.daily.day === today.day && seam.save.daily.done
     setScreen(
@@ -801,7 +802,7 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
         h("button", { class: "tile", label: "Jars", on: () => showJars() }, h("span", { class: "icon jar-icon" }), h("span", { class: "tile-text", text: "Jars" })),
         h(
           "button",
-          { class: `tile${dailyDone ? " done" : " fresh"}`, label: "Today's jar", on: () => showDaily() },
+          { class: `tile${dailyDone ? " done" : " fresh"}${dailyDue(seam.save, today) ? " due" : ""}`, label: "Today's jar", on: () => showDaily() },
           h("span", { class: "icon sun-icon" }),
           h("span", { class: "tile-text", text: "Today" }),
         ),
@@ -824,7 +825,7 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
     const cards = JARS.map((jar) => {
       const open = openJar(jar.id)
       const best = save.best[jar.id] ?? 0
-      const kept = open ? keptJar(save, jar.id, today.day) : null
+      const kept = open ? keptJar(save, jar.id) : null
       return h(
         "button",
         { class: `jar-card${open ? "" : " locked"}${kept ? " waiting" : ""}`, disabled: !open, label: open ? (kept ? `${jar.name}, waiting for you` : jar.name) : `${jar.name}: ${jar.opensAt} stars`, on: () => begin(jar.id) },
@@ -1207,7 +1208,7 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
     const told = shown.news.slice(0, gift ? 1 : newsRoom())
     seam.tell(told)
     const after = next()
-    const onward = after.jar !== r.jar.id || after.daily !== (r.daily !== null)
+    const onward = after.jar !== r.jar.id || after.daily?.day !== r.daily?.day
     const card = h(
       "div",
       { class: `result-card${still ? " still" : ""}` },

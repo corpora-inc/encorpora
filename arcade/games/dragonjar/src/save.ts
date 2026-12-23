@@ -63,7 +63,7 @@ export type SaveData = {
   trail: string
   /** Gifts opened, ever. */
   chests: number
-  /** The jar last played, and in what order the jars were: the highest is the latest. */
+  /** In what order the jars were played, today's among them: the highest is the latest. */
   last: Record<string, number>
   /** What a card has told the child it has: looks, jars, dragons grown. `[TOLD_ALL]` in a save from before this was kept. */
   told: string[]
@@ -259,7 +259,11 @@ export function readSave(data: unknown): SaveData {
   save.trail = str(d["trail"], save.trail)
   save.chests = int(d["chests"])
   save.jar = str(d["jar"], save.jar)
-  save.last = perJar(d["last"], 1e9)
+  const last = obj(d["last"])
+  for (const key of JAR_KEYS) {
+    const n = int(last[key])
+    if (n > 0) save.last[key] = n
+  }
   save.told = Array.isArray(d["told"]) ? strs(d["told"], 300) : Object.keys(d).length > 0 ? [TOLD_ALL] : []
   save.seen = int(d["seen"], 2 ** 30)
   const nest = obj(d["nest"])
@@ -375,10 +379,16 @@ export function easeOf(save: SaveData): number {
   return Math.min(1, Math.max(0, save.short - 1) / 3)
 }
 
-/** The jar kept under a key, if its run can still be carried on (today's only today). */
-export function keptJar(save: SaveData, key: JarKey, today: string): Kept | null {
+/** The jar kept under a key, if its run can still be carried on. A daily jar is carried on only as its own day's: name the day. */
+export function keptJar(save: SaveData, key: JarKey, day = ""): Kept | null {
   const kept = save.kept[key]
   if (!kept || kept.turn !== (save.turns[key] ?? 0)) return null
-  if (key === "daily" && kept.day !== today) return null
+  if (key === "daily" && kept.day !== day) return null
   return kept
+}
+
+/** The day of a daily jar left in the middle, today's or an earlier one; or null. */
+export function keptDaily(save: SaveData): string | null {
+  const day = save.kept.daily?.day ?? ""
+  return day !== "" && keptJar(save, "daily", day) ? day : null
 }

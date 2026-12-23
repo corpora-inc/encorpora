@@ -6,7 +6,7 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 
 import type { Arcade, ArcadeEvents, Json, LoadResult, ProblemResult, SpendResult, StoreResult } from "../../../../kit/src/index.ts"
-import { emptySave, type Kept, keptJar, mergeSaves, readSave, type SaveData } from "../save.ts"
+import { emptySave, type Kept, keptDaily, keptJar, mergeSaves, readSave, type SaveData } from "../save.ts"
 import { dailyFor, dayKey } from "../sim/daily.ts"
 import { Game, type Stats } from "../sim/game.ts"
 import { JAR_IDS, type JarId, jarById } from "../sim/jars.ts"
@@ -638,19 +638,23 @@ test("a dragon told to stay home stays home when another hatches, and on another
   assert.equal(mergeSaves(readSave(JSON.parse(JSON.stringify(seam.save))), other).mate, "home")
 })
 
-test("today's jar left overnight still counts what was made in it", async () => {
+test("a daily jar left overnight can be carried on the next day; when another day's begins, what was made in it counts", async () => {
   const save = emptySave()
   const left = inPlay(700)
-  save.kept.daily = { ...left, day: "2020-01-01", turn: 0, game: { ...left.game, stats: { ...left.game.stats, merges: 21 } } }
+  save.kept.daily = { ...left, day: "2027-01-01", turn: 0, game: { ...left.game, stats: { ...left.game.stats, merges: 21 } } }
   const fake = fakeArcade()
   fake.answers.load.push({ ok: true, save: { data: JSON.parse(JSON.stringify(save)) as Json, revision: 3 } })
   const seam = new Seam(fake.arcade, { wait: () => Promise.resolve() })
   await seam.load()
+  assert.equal(keptDaily(seam.save), "2027-01-01")
+  assert.ok(keptJar(seam.save, "daily", "2027-01-01"))
+  seam.beginDaily("2027-01-01")
+  assert.ok(seam.save.kept.daily, "the same day's: carried on")
+  seam.beginDaily("2027-01-02")
   assert.equal(seam.save.merges, 21)
   assert.deepEqual(seam.save.kept, {})
-  const today = dayKey(new Date())
-  void seam.keep("daily", { ...inPlay(450), day: today })
-  assert.deepEqual(seam.save.daily, { day: today, best: 450, done: false }, "and today's best is kept as it goes")
+  void seam.keep("daily", { ...inPlay(450), day: "2027-01-02" })
+  assert.deepEqual(seam.save.daily, { day: "2027-01-02", best: 450, done: false }, "and today's best is kept as it goes")
 })
 
 test("loading loses nothing the child had: every field of a kept save comes back as it was", async () => {

@@ -17,7 +17,7 @@
 
 import type { Arcade, Json, ProblemOutcome } from "../../../../kit/src/index.ts"
 import { bitCount, emptySave, goalSet, type JarKey, JAR_KEYS, jarOpen, type Kept, mergeSaves, readSave, recordDaily, type SaveData, SHORT_RUN, TOLD_ALL } from "../save.ts"
-import { type Daily, dayKey } from "../sim/daily.ts"
+import type { Daily } from "../sim/daily.ts"
 import { POWERS, type PowerKind, type Stats } from "../sim/game.ts"
 import { goalsOf, met, metBits, PER_SET } from "../sim/goals.ts"
 import { JAR_IDS, type JarId, JARS } from "../sim/jars.ts"
@@ -200,13 +200,18 @@ export class Seam {
     // A jar that was full when the child left has nothing left to play: it is finished now, with all it won.
     for (const key of JAR_KEYS) {
       const kept = this.save.kept[key]
-      // Today's jar from another day cannot be carried on either: what it made still counts.
-      if (kept && (kept.game.over || (key === "daily" && kept.day !== dayKey(new Date())))) this.settle(key, kept)
+      if (kept?.game.over) this.settle(key, kept)
     }
   }
 
   get ready(): boolean {
     return this.loaded
+  }
+
+  /** Another day's jar begins: one left from an earlier day is finished as it stands, and what it made counts. */
+  beginDaily(day: string): void {
+    const kept = this.save.kept.daily
+    if (kept && kept.day !== day) this.settle("daily", kept)
   }
 
   private settle(key: JarKey, kept: Kept): void {
@@ -282,7 +287,7 @@ export class Seam {
   putAway(key: JarKey, kept: Omit<Kept, "turn">): void {
     this.visit.best = Math.max(this.visit.best, kept.game.stats.score)
     if (kept.game.stats.score > kept.best) this.visit.record = Math.max(this.visit.record, kept.game.stats.score)
-    if (key !== "daily") visited(this.save, key)
+    visited(this.save, key)
     void this.keep(key, kept)
     this.endRound(kept.game.stats.score)
   }
@@ -445,6 +450,7 @@ export class Seam {
     const best = score > before.best
     let newStars = 0
     let dailyFirst = false
+    if (daily) visited(save, "daily")
     if (daily) dailyFirst = recordDaily(save, daily.day, score, met(daily.goal, stats)).firstToday
     else {
       save.best[jar] = Math.max(save.best[jar] ?? 0, score)
