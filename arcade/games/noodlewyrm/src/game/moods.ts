@@ -42,7 +42,7 @@ export const EATS: readonly Eat[] = [
 export type Orbit = "star" | "bite" | "bubble" | "leaf" | "note" | "spark"
 export type Bump = { readonly id: string; readonly eyes: "cross" | "swirl" | "odd"; readonly orbit: Orbit; readonly word: string; /** The way the head is squashed, and how much the bowl shakes. */ readonly squash: number; readonly shake: number }
 export const BUMPS: readonly Bump[] = [
-  { id: "stars", eyes: "cross", orbit: "star", word: "Bonk!", squash: 0.42, shake: 0.6 },
+  { id: "bonk", eyes: "cross", orbit: "star", word: "Bonk!", squash: 0.42, shake: 0.6 },
   { id: "swirl", eyes: "swirl", orbit: "spark", word: "Boing!", squash: -0.36, shake: 0.4 },
   { id: "dream", eyes: "odd", orbit: "bite", word: "Oof!", squash: 0.36, shake: 0.5 },
   { id: "bubbles", eyes: "swirl", orbit: "bubble", word: "Blub!", squash: 0.24, shake: 0.35 },

@@ -1223,6 +1223,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       if (!run) return
       happen(run, [{ kind: "wish", knot, gifts: run.bites.map((b) => b.cell) }])
       if (thanks) thanks.t = THANKS_S - t
+      wishAge = 1
       pops.clear()
       draw()
     },

@@ -8,6 +8,7 @@ import { BUMPS, CROSSINGS, EATS } from "./moods.ts"
 test("a dozen ways and more to eat a dumpling, a dozen to bump, no two alike", () => {
   assert.ok(EATS.length >= 12 && BUMPS.length >= 12)
   const looks = (list: readonly { readonly id: string }[]) => new Set(list.map(({ id: _, ...rest }) => JSON.stringify(rest))).size
+  assert.equal(new Set([...EATS, ...BUMPS].map((m) => m.id)).size, EATS.length + BUMPS.length)
   assert.equal(looks(EATS), EATS.length)
   assert.equal(looks(BUMPS), BUMPS.length)
   assert.equal(new Set(BUMPS.map((b) => b.word)).size, BUMPS.length)
