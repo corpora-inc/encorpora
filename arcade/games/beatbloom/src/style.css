@@ -477,16 +477,36 @@ button:active:not(:disabled) {
   box-shadow: 0 5px 0 var(--foot);
   font-size: 18px;
   font-weight: 800;
-  white-space: nowrap;
 }
 .one-does {
   display: flex;
+  max-width: 100%;
   justify-content: center;
   gap: 8px;
 }
 .come.hat,
 .come.other-side {
   padding: 4px 10px;
+}
+/* Two words, one over the other where the screen is narrow: letters are wider on some machines than on others. */
+.come {
+  min-width: 0;
+}
+.come canvas {
+  flex: none;
+}
+.come span {
+  line-height: 1.1;
+  text-align: left;
+}
+@media (max-width: 420px) {
+  .come {
+    padding: 4px 12px;
+    font-size: 16px;
+  }
+  .come span {
+    width: min-content;
+  }
 }
 /* On its side a phone has no room for the words: the picture says it. */
 .short .come.along-with span {
