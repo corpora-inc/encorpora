@@ -11,7 +11,7 @@ import { budgetFor, HAND_WORLDS, LEVELS, LEVELS_PER_WORLD, levelSetup, type Proo
 import { carefulMove, carelessMove, middleMove } from "./players.ts"
 import { Rng } from "./rng.ts"
 import PROOFS from "./proofs.json" with { type: "json" }
-import { solve } from "./solver.ts"
+import { moves, solve } from "./solver.ts"
 
 const proofs = PROOFS as Record<string, Proof>
 
@@ -140,3 +140,78 @@ test("the curve: the careless always finish, the middling earn about half the sh
   assert.ok(careful[1] <= 2.4, "looking one move ahead is not enough out here")
   assert.ok(careful[1] > middle[1] && middle[1] > careless[1] - 0.05)
 })
+
+test("a pool that goes on and on gets a hand from the sea, and only when it can cost nothing", () => {
+  for (const level of LEVELS) {
+    const setup = levelSetup(level)
+    assert.ok((setup.relief ?? 0) > twoLine(level.budget as number) && (setup.relief ?? 0) > (level.hint as number), `level ${level.number}`)
+  }
+  const moves = (relief: boolean) => {
+    let n = 0
+    for (const level of LEVELS.slice(8)) for (let r = 0; r < 3; r++) {
+      const { relief: from, ...rest } = levelSetup(level)
+      const game = new Game(relief && from !== undefined ? { ...rest, relief: from } : rest)
+      const rng = new Rng(900 + r * 77)
+      while (!game.over) {
+        const m = carelessMove(game, rng)
+        assert.ok(m)
+        const result = game.playAhead(m[0], m[1], m[2])
+        if (result.tide.length > 0 && game.moves === from) assert.equal(shellsFor(level, game.moves, game.tides), 1)
+      }
+      n += game.moves
+    }
+    return n
+  }
+  const [on, off] = [moves(true), moves(false)]
+  assert.ok(on < off * 0.92, `${on} moves with it, ${off} without`)
+})
+
+test("the hint still thinks after a tide has come", () => {
+  const level = LEVELS[24]
+  assert.ok(level)
+  const game = new Game(levelSetup(level))
+  game.tides = 1
+  const again = new Game(levelSetup(level))
+  assert.deepEqual(carefulMove(game), carefulMove(again))
+})
+
+/** Two children who need the sea's hand most: the game's own careless one, and one who thinks a little over half the time. */
+const SLOW: Record<string, (game: Game, rng: Rng) => ReturnType<typeof carelessMove>> = {
+  young: carelessMove,
+  careless: (game, rng) => (rng.next() < 0.55 ? middleMove(game, rng) : rng.pick(moves(game))),
+}
+for (const [child, pick] of Object.entries(SLOW)) {
+  test(`the sea's hand makes no pool longer for a ${child} child, pool by pool`, () => {
+    // Without the hand a level is just as it was before there was one. The same luck in both: they part only where the hand comes.
+    const PLAYS = 40
+    for (const level of LEVELS) {
+      const { relief, ...rest } = levelSetup(level)
+      const from = relief as number
+      const more: number[] = []
+      let [longest, was] = [0, 0]
+      for (let play = 0; play < PLAYS; play++) {
+        const run = (hand: boolean) => {
+          const setup = levelSetup(level)
+          const game = new Game(hand ? setup : { ...rest, board: setup.board })
+          const rng = new Rng(play * 977 + level.number)
+          while (!game.over) {
+            const m = pick(game, rng)
+            assert.ok(m)
+            game.playAhead(m[0], m[1], m[2])
+          }
+          return game.moves
+        }
+        const off = run(false)
+        const on = off < from ? off : run(true)
+        more.push(on - off)
+        longest = Math.max(longest, on)
+        was = Math.max(was, off)
+      }
+      const mean = more.reduce((a, b) => a + b, 0) / PLAYS
+      const chance = Math.sqrt(more.reduce((n, x) => n + (x - mean) ** 2, 0) / PLAYS / (PLAYS - 1))
+      assert.ok(mean <= 3 * chance, `pool ${level.number}: ${mean} pieces more on average, by chance ${chance}`)
+      assert.ok(longest <= was * 1.25, `pool ${level.number}: ${longest} pieces at the longest, ${was} without the hand`)
+      if (level.data.goals.some((g) => g.kind === "lines" || g.kind === "score") && level.data.goals.length === 1) assert.ok(more.every((n) => n === 0), `pool ${level.number} is as it was`)
+    }
+  })
+}

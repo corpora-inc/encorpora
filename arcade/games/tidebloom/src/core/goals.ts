@@ -6,7 +6,7 @@
 import type { Game } from "./game.ts"
 import { hashSeed, Rng } from "./rng.ts"
 
-export type GoalKey = "friends" | "swell" | "score" | "lines" | "multi" | "kelp" | "barnacles" | "pearls"
+export type GoalKey = "friends" | "swell" | "score" | "lines" | "multi" | "kelp" | "barnacles" | "pearls" | "stars"
 
 /** One goal: what, how many, in one run. */
 export type RunGoal = { readonly key: GoalKey; readonly need: number }
@@ -21,10 +21,11 @@ const LADDER: Record<GoalKey, readonly number[]> = {
   kelp: [2, 4, 8, 12, 16],
   barnacles: [3, 6, 10, 15, 20],
   pearls: [1, 2, 4, 6, 8],
+  stars: [2, 3, 5, 8, 12],
 }
 
 /** Goals that need the deeper tide (kelp and barnacles drift in later) come once a few are done. */
-const FROM: Record<GoalKey, number> = { friends: 0, swell: 0, score: 0, lines: 0, multi: 0, pearls: 1, barnacles: 3, kelp: 6 }
+const FROM: Record<GoalKey, number> = { friends: 0, swell: 0, score: 0, lines: 0, multi: 0, stars: 0, pearls: 1, barnacles: 3, kelp: 6 }
 
 export const GOAL_KEYS = Object.keys(LADDER) as GoalKey[]
 
@@ -49,6 +50,8 @@ export function goalProgress(game: Game, key: GoalKey): number {
       return game.crusts
     case "pearls":
       return game.pearls
+    case "stars":
+      return game.stars
   }
 }
 
@@ -72,6 +75,8 @@ export function goalText(goal: RunGoal): string {
       return `Wash ${n} barnacles`
     case "pearls":
       return n === 1 ? "Find a pearl" : `Find ${n} pearls`
+    case "stars":
+      return `Open ${n} sea stars`
   }
 }
 

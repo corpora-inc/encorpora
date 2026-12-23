@@ -16,10 +16,28 @@ the swell falls flat (the three dots by the swell show how many are left).
 Two lines at once score four times one; three, nine. So the game rewards
 setting up clears that come one after another, not just taking each one.
 
+In endless there is a **sea star** too: a row splashed is one half of it (it
+shows on the pool's left edge), a column the other (on the top edge). With both,
+a star opens where they cross, washes the water two cells each way around it,
+wakes who sleeps there and scores 120. While a piece is held where it would
+finish a star, the star and its water show.
+
+And in endless **kelp sprouts in quiet water**: with each new hand, three small
+sprouts stand in any quarter of the pool where nothing was put down since the
+last one. One piece anywhere in that quarter sends them away, for ten points
+each; a piece held over it makes them bow. Left alone for another hand (the first
+of a run for two), they take root in the very cells where they stood. So filling
+one corner over and over closes the rest of the pool. The star and the kelp are
+what make looking about pay (`src/thinking.test.ts`). A line in endless is worth 5, and a piece 1
+whatever its size, so that a score is worth what it was before there were
+stars.
+
 - **Shells**: the moves set them. Three for finishing at or under the
   level's budget, two for a little over (`twoLine`: half again, at least four
   moves), one for finishing at all. Each tide the pool needed costs a shell,
-  never below one. So a young child finishes every level with a shell and an
+  never below one. A pool gone on so long that one shell is all it can bring
+  gets a hand from the sea every five moves, at no cost, but not while it asks
+  for lines or points. So a young child finishes every level with a shell and an
   older one chases three; the bar shows the moves left before the next
   shell slips.
 - **Levels**: 80 in ten places of eight. The first four are drawn by hand;
@@ -43,11 +61,20 @@ setting up clears that come one after another, not just taking each one.
   it).
 
   A pool already won is dealt anew when played again, and the careful player
-  has won each of its two dozen deals within its line (`src/replay.ts`,
-  `tools/deals.ts`). Teaching pools and
-  the open sea keep their own deal. Play opens the next pool, then the first
-  one short of three shells, then endless.
-- **Endless**: opens after level 3. Hands are always fair. From 300 points,
+  has won each of its deals within its line (`src/replay.ts`,
+  `tools/deals.ts`). Only the teaching pools keep their own deal.
+- **Play is a tour** (`nextUp` in `src/save.ts`): the next pool not won yet, and
+  now and then the day's pool or endless, in turn: the first when the two have
+  just opened, then when the first place is done and at the end of every third
+  place after it. With every pool won the turn comes after every three, and the
+  tour goes on all round the sea, first to pools short of three shells. A visit
+  begins with the levels: a run or a day's pool left from another visit waits
+  on its own tile. Next, on every card, leads the same way, and a card says so
+  when something opens. News a card has no room for, or that came as no card
+  was shown, waits in the save (`untold`) for the next one.
+- **Endless**: opens after level 3. Hands are always fair, and
+  until 600 points one of the three can always clear a line, if there is such
+  a hand. From 300 points,
   barnacles drift in with each hand; from 1,500, kelp takes root, more and
   more as the score climbs, so every run meets its tide. Friends and pearls
   wash in too. The best score is kept. A run left for a menu or by the clock
@@ -75,7 +102,8 @@ setting up clears that come one after another, not just taking each one.
   gold, opal, night sea), pool floors (sandy, lagoon, twilight, rosy, frost,
   mossy, amber, starry) and splashes (bubbles, sparkle, fish, sea snow, glow
   sparks, gold dust, petals, rainbow). Each is earned by play: shells, friends found, the endless best,
-  or days of today's pool. Points buy one sooner (`skus`, priced by the host);
+  or days of today's pool. Points buy one sooner (`skus`, priced by the host):
+  a tap shows a look large, and a button of its own buys it;
   eight come only from play. A treasure clam, there after three pools won
   (over however many visits) and until it is answered, gives the next one when its problem is solved; the child
   chooses whether to wear it. A look earned by play is told, and offered to wear,
@@ -160,27 +188,49 @@ shells per level and per world. Mean shells, held by `levels.test.ts`:
 
 | | Careless | Middle | Careful |
 |---|---:|---:|---:|
-| Hand-drawn worlds | 1.4 | 2.4 | 3.0 |
+| Hand-drawn worlds | 1.5 | 2.4 | 3.0 |
 | Open sea | 1.1 | 1.5 | 2.1 |
-| Endless, median points | 244 | 1,491 | 10,761 |
+| Endless, median points | 344 | 1,281 | 9,275 |
+
+`src/thinking.test.ts` holds that thinking pays. The shared simulated children
+(`arcade/parts/children`), 200 runs and 160 pools of each place, on average; the
+first ten have no thought in them:
+
+| | Endless, points | Sunny Shallows, shells | Coral Garden, shells | Barnacle Bay, shells | Moonlit Kelp, shells |
+|---|---:|---:|---:|---:|---:|
+| tapper | 259.07 | 1.28 | 1.38 | 1.04 | 1.2 |
+| key-holder | 263.18 | 1.29 | 1.29 | 1.14 | 1.37 |
+| sweeper | 219.99 | 1.13 | 1.33 | 1.13 | 1.13 |
+| column by column | 222.85 | 1.05 | 1.24 | 1.08 | 1.09 |
+| from the last place | 264.98 | 1.29 | 1.4 | 1.09 | 1.17 |
+| out from the corner | 402.17 | 1.3 | 1.39 | 1 | 1.14 |
+| biggest, first gap | 299.89 | 1.46 | 1.24 | 1.08 | 1.24 |
+| biggest, by columns | 310.9 | 1.18 | 1.28 | 1.13 | 1.25 |
+| biggest, last gap | 299.71 | 1.25 | 1.24 | 1.18 | 1.3 |
+| biggest, corner out | 456.65 | 1.38 | 1.29 | 1.27 | 1.18 |
+| careless | 715.48 | 2.11 | 1.79 | 1.43 | 1.51 |
+| careful | 1673.63 | 2.6 | 2.34 | 2.26 | 2 |
 
 ## What is new, and when
 
-`npm run career` plays a hundred visits of a hundred pieces each through the
-game's own desk and save, with no points and no problems; `career.test.ts`
-holds that each of the first ten visits brings something new, and that no more
-than five in a row bring nothing before the fiftieth, for all three children.
-How many new things so far, and the last few of them:
+`npm run career` plays a hundred visits of forty pieces each, the save stored
+and loaded between them, with no points and no problems, by a child who taps
+only Play and Next. `career.test.ts` holds that each of the first ten visits
+brings something new, that no more than five in a row bring nothing before the
+fiftieth, that every visit begins with a level, and that the turns elsewhere
+cost no more than a tenth of the pools won by visits 10 and 60 when Play never
+left the levels. How many new things so far, and the last
+few of them:
 
 | Session | Careless | Middle | Careful |
 |---:|---|---|---|
-| 1 | 15: goal Splash 8 lines, friend Turtle hatchling, treasure Sand castle | 18: treasure Sand castle, look pool:lagoon, place Coral Garden | 23: look pieces:moonstone, friend Sea slug, treasure Mermaid's mirror |
-| 5 | 32: friend Sea lion pup, friend Octopus, friend Garden eel | 44: friend Moon jelly, friend Lanternfish, friend Anglerfish | 47: friend Anglerfish, look pieces:gold, friend Glow squid |
-| 10 | 51: friend Narwhal calf, goal 2 lines at once, goal Score 500 | 55: place Shipwreck Sound, look pieces:gold, treasure Lost barrel | 58: treasure Lost barrel, look pieces:opal, place Icy Inlet |
-| 20 | 59: goal Find a pearl, treasure Moon crystal, place Icy Inlet | 67: look pieces:opal, treasure Coral arch, place Whale Road | 71: friend Shimmering sea lion pup, friend Shimmering sculpin, treasure Brass telescope |
-| 50 | 85: goal Find 2 pearls, friend Shimmering crab, treasure Tiny submarine | 92: treasure Kelp swing, goal Wake 12 friends, goal Wash 20 barnacles | 101: friend Shimmering crab, treasure Ship's bell, friend Shimmering sea star |
-| 100 | 108: look pieces:ember, goal Cut 16 kelp, goal Swell ×5 | 110: goal Splash 60 lines, goal Cut 16 kelp, look splash:gold | 118: look splash:gold, friend Shimmering shrimp, friend Shimmering sea slug |
-| longest with nothing new | 5 (after 76) | 9 (after 91) | 10 (after 80) |
+| 1 | 17: pool First Splash, pool Two Sleepers, pool Up and Down | 19: pool First Splash, pool Two Sleepers, pool Up and Down | 23: pool Up and Down, pool A Full Tray, pool Double Splash |
+| 5 | 35: friend Sea slug, pool Ring Pool, pool Coral Steps | 41: friend Urchin, pool Garden Gate, pool Twin Pools | 45: pool Twin Pools, pool Swell Garden, pool Coral Crown |
+| 10 | 58: pool Under the Crust, pool Barnacle Wall, pool Busy Bay | 64: place Moonlit Kelp, pool Bay Party, pool Kelp Knots | 69: pool Puffer Pals, pool Kelp Maze, pool Moon Pool |
+| 20 | 82: pool Wide Water, pool Orange Ripples, pool Sandbar | 92: pool Broken Mast, pool Rusty Hold, pool Captain's Table | 101: place Icy Inlet, pool Safe Harbour, pool Thin Ice |
+| 50 | 140: treasure Coral arch, way Endless, look pool:twilight | 146: goal Open 5 sea stars, goal Wake 5 friends, treasure Ship's wheel | 146: friend Shimmering manta, treasure Brass telescope, look pool:rosy |
+| 100 | 156: look splash:snow, goal 2 lines at once, treasure Sunken teapot | 158: treasure Treasure chest, look pieces:nightsea, treasure Tiny submarine | 161: treasure Tiny submarine, treasure Striped parasol, treasure Kelp swing |
+| longest with nothing new | 7 (after 93) | 9 (after 74) | 10 (after 83) |
 
 ## The code
 
@@ -190,6 +240,8 @@ How many new things so far, and the last few of them:
   swell, endless drift, undo, the wave), `solver.ts`, `levels.ts`,
   `sea.json` (the open sea), `pool.ts` (levels drawn as text), `daily.ts`,
   `goals.ts`, `treasures.ts`, `creatures.ts`.
+- `src/places.ts`: the score in ten places. `src/mind.ts`, `src/career.ts`: the
+  game for simulated children.
 - `src/save.ts`, `src/wardrobe.ts`, `src/replay.ts`: the save, what is earned
   and how, and an old pool dealt anew.
 - `src/game/`: what is seen and heard. `desk.ts` every rule about what a child
@@ -208,7 +260,8 @@ intonation, a slow three, glass tines, a harp and the sea. Play tells it, in one
 place (`score.ts`), its state when that changes (title, menu, calm, swell, tide,
 win, stuck, problem, end, with the place, the swell, how full the pool is and
 how far through) and every action as it happens. `src/music.ts` puts that in the
-score's names: a tight pool lifts the key and quickens, a problem hushes it
+score's names: each place has its own tune, voice and one thing under it
+(`src/places.ts`: a bell on the wreck, ice ringing in the inlet), a tight pool lifts the key and quickens, a problem hushes it
 before it opens, and a win takes it home.
 
 The hand plays in the same key: a piece lands on a marimba by its column, a
@@ -242,7 +295,9 @@ changes piece, Escape lets go (or opens the menu), H hints, Z undoes.
 control fits outside the insets, is at least 44 px and overlaps nothing, and
 that no text is cut, spills out of its control, or has something drawn over
 it. On three small phones held sideways it also drags a piece to every row with
-real touches (`node tools/layout.ts --finger` stops after that). In the game's frame, `tidebloomTest.pilot = "careful"` or `"careless"`
+real touches (`node tools/layout.ts --finger` stops after that), and it taps
+each kind of button twice, quickly: the second tap must do nothing on the next
+screen, and nothing may be spent. In the game's frame, `tidebloomTest.pilot = "careful"` or `"careless"`
 plays for a script, and `tidebloomInsets` sets the insets.
 
 Commands: [`../README.md`](../README.md#commands).

@@ -7,6 +7,16 @@
 // clear's points are multiplied by it. Three placements in a row without a
 // clear and it falls back to nothing. So the way to big points is to plan a
 // clear into every tray.
+//
+// The sea star (endless): a row splashed is half of one, a column the other
+// half. With both, a star opens where they cross: it washes the water around it
+// and scores.
+//
+// Quiet water (endless): where nothing has been put down in a quarter of the
+// pool for a while, kelp sprouts. A sprout is only seen. One piece put down
+// anywhere in that quarter and it is gone; left alone for another hand, it takes
+// root. So filling one corner over and over closes the rest of the pool, and
+// playing all of it keeps it open.
 
 import { Board, type Cell, type Outcome, PEARL, SLEEPER } from "./board.ts"
 import { friendOf, GLOW, glowChance, SPECIES, WILD_WEIGHT } from "./creatures.ts"
@@ -25,6 +35,8 @@ export type Setup = {
   readonly goals: readonly Goal[]
   /** The three-shell line: placements for three shells. It never ends a game; null: none. */
   readonly budget: number | null
+  /** A level: the move from which the sea lends a hand: one shell is all it can bring by then, and whoever follows the hints has long finished. */
+  readonly relief?: number
   readonly pool: Pool
   readonly seed: number
   /** Hand-made deals, by turn (shape ids). */
@@ -43,6 +55,30 @@ export const KELP_FROM = 1500
 export const KELP_STEP = 2500
 /** A spawned cell that is kelp (the others are SLEEPER, PEARL, or a CRUST tile). */
 export const KELP_ROOT = 9
+
+/** A sea star's points, and what it washes free counts too. */
+export const STAR_POINTS = 120
+/** Endless: a line's points, before the swell and the lines with it. In a level it is 10. */
+export const LINE_ENDLESS = 5
+/** Moves with nothing put down in a quarter of the pool before kelp sprouts there; how many sprouts; and the open cells it always leaves. */
+export const QUIET_MOVES = 3
+const SPROUTS = 3
+const QUIET_LEAVES = 2
+/** For each sprout that a piece put down in its quarter sends away. */
+export const SPROUT_POINTS = 10
+/** No sprout takes root before this move: the first of a run is in sight for two hands. */
+export const ROOTS_FROM = 9
+
+/** Moves from one helping tide to the next, in a level gone on long. */
+const RELIEF_EVERY = 5
+
+/** How far it washes, each way from where the row and the column cross. */
+export const STAR_REACH = 2
+/** Endless: until this score one of the three pieces can always clear a line, if any hand holds such a one. */
+export const GENTLE_UNTIL = 600
+
+/** A sea star that opened: where, which one of the run, its points and what it washed. */
+export type StarBurst = Cell & { readonly n: number; readonly points: number; readonly outcome: Outcome }
 
 /** What drifts in with a new hand in endless. */
 export function driftFor(score: number, rng: Rng): { barnacles: number; kelp: number } {
@@ -76,6 +112,10 @@ export type MoveResult = {
   readonly dealKind: DealKind | null
   /** Friends and pearls that washed in (endless). */
   readonly spawned: readonly (Cell & { readonly kind: number; readonly who: number })[]
+  /** Endless: sprouts of kelp this piece sent away. */
+  readonly shooed: readonly Cell[]
+  /** Endless: the sea star this move finished. */
+  readonly star: StarBurst | null
   /** A level or today's pool: nothing fit, so the tide came in (usually once) and did this. */
   readonly tide: readonly Outcome[]
   readonly over: Over | null
@@ -99,6 +139,11 @@ type Snapshot = {
   tides: number
   topSwell: number
   bestLines: number
+  starRow: number
+  starCol: number
+  stars: number
+  touched: number[]
+  sprouts: Cell[]
   over: Over | null
   friends: number[]
 }
@@ -107,6 +152,7 @@ export class Game {
   readonly mode: Mode
   readonly goals: readonly Goal[]
   readonly budget: number | null
+  readonly relief: number | null
   readonly basePool: Pool
   readonly script: readonly (readonly number[])[]
   readonly gentle: boolean
@@ -132,6 +178,14 @@ export class Game {
   /** The highest swell reached, and the most lines cleared at once (endless goals). */
   topSwell = 0
   bestLines = 0
+  /** Endless: the halves of a sea star, the row and the column splashed since the last one (-1: not yet), and the stars so far. */
+  starRow = -1
+  starCol = -1
+  stars = 0
+  /** Endless: the move that last put something down in each quarter of the pool (`quarterOf`). */
+  touched = [0, 0, 0, 0]
+  /** Endless: where kelp has sprouted, and takes root with the next hand if the water stays quiet. */
+  sprouts: readonly Cell[] = []
   over: Over | null = null
   /** A wave was called this game (a revive). */
   revived = false
@@ -145,6 +199,7 @@ export class Game {
     this.mode = setup.mode
     this.goals = setup.goals
     this.budget = setup.budget
+    this.relief = setup.relief ?? null
     this.basePool = setup.pool
     this.script = setup.script ?? []
     this.gentle = setup.gentle ?? false
@@ -167,7 +222,7 @@ export class Game {
     const result = deal(this.board.grid, this.rng, {
       pool: this.pool(),
       script: this.script[this.turn],
-      gentle: this.gentle || (this.mode === "endless" && this.score < 200),
+      gentle: this.gentle || (this.mode === "endless" && this.score < GENTLE_UNTIL),
       puffer: this.mode === "endless" ? (this.score > 600 ? 0.06 : 0) : this.puffer,
     })
     this.tray = [...result.pieces]
@@ -240,14 +295,20 @@ export class Game {
       this.swell = Math.min(SWELL_MAX, this.swell + 1)
       this.topSwell = Math.max(this.topSwell, this.swell)
       this.tide = TIDE
-      clearPoints = lineCount > 0 ? 10 * lineCount * lineCount * this.swell : 3 * (outcome.removed.length + outcome.cracked.length) * this.swell
+      clearPoints = lineCount > 0 ? (this.mode === "endless" ? LINE_ENDLESS : 10) * lineCount * lineCount * this.swell : 3 * (outcome.removed.length + outcome.cracked.length) * this.swell
     } else {
       this.tide = Math.max(0, this.tide - 1)
       if (this.tide === 0) this.swell = 0
     }
-    const bonus = this.tally(outcome, lineCount)
-    const points = shape.special ? 0 : shape.cells.length
-    this.score += points + clearPoints + bonus
+    const star = this.mode === "endless" ? this.starFrom(outcome) : null
+    const bonus = this.tally(outcome, lineCount) + (star?.points ?? 0)
+    // In endless a piece is a point, whatever its size: a big one is no better than a small one.
+    const points = shape.special ? 0 : this.mode === "endless" ? 1 : shape.cells.length
+    for (const c of [...outcome.placed, ...(outcome.puff ? [outcome.puff] : [])]) this.touched[this.quarterOf(c)] = this.moves
+    const shooed = this.sprouts.filter((c) => this.touched[this.quarterOf(c)] === this.moves)
+    this.sprouts = this.sprouts.filter((c) => !shooed.includes(c))
+    const shoo = shooed.length * SPROUT_POINTS
+    this.score += points + clearPoints + bonus + shoo
 
     let dealt = false
     let dealKind: DealKind | null = null
@@ -260,11 +321,11 @@ export class Game {
         dealKind = this.refill()
         dealt = true
       }
-      if (this.stuck()) {
+      if (this.stuck() || this.longGoing()) {
         // A level or today's pool is never lost: the tide comes in by itself.
         if (this.mode !== "endless") {
           const tray = this.tray.join()
-          tide.push(...this.tideIn())
+          tide.push(...this.tideIn(this.longGoing()))
           if (this.tray.join() !== tray) dealt = true
         } else this.over = "stuck"
       }
@@ -275,7 +336,8 @@ export class Game {
       slot,
       x,
       y,
-      points: points + clearPoints + bonus,
+      points: points + clearPoints + bonus + shoo,
+      shooed,
       clearPoints,
       swell: this.swell,
       swellRose: this.swell > before,
@@ -283,9 +345,41 @@ export class Game {
       dealt,
       dealKind,
       spawned,
+      star,
       tide,
       over: this.over,
     }
+  }
+
+  /**
+   * A level gone on so long that one shell is all it can bring: the sea lends a hand now and then, and it costs nothing.
+   * Not where lines or points are still asked for: there the tide would wash away what the child is building.
+   */
+  private longGoing(): boolean {
+    if (this.goals.some((g) => (g.kind === "lines" || g.kind === "score") && this.progress(g.kind) < g.need)) return false
+    return this.relief !== null && this.moves >= this.relief && (this.moves - this.relief) % RELIEF_EVERY === 0
+  }
+
+  /** Which quarter of the pool a cell is in: 0 to 3, by reading. */
+  quarterOf(c: Cell): number {
+    return (c.x * 2 >= this.board.w ? 1 : 0) + (c.y * 2 >= this.board.h ? 2 : 0)
+  }
+  /** How many moves each quarter has been quiet. */
+  get quiet(): readonly number[] {
+    return this.touched.map((at) => this.moves - at)
+  }
+
+  /** A row splashed and a column splashed make a sea star, which washes around where they cross. */
+  private starFrom(outcome: Outcome): StarBurst | null {
+    this.starRow = outcome.rows[0] ?? this.starRow
+    this.starCol = outcome.cols[0] ?? this.starCol
+    if (this.starRow < 0 || this.starCol < 0) return null
+    const x = this.starCol
+    const y = this.starRow
+    this.starRow = this.starCol = -1
+    this.stars += 1
+    const washed = this.board.sweep(starArea(this.board, x, y))
+    return { x, y, n: this.stars, points: STAR_POINTS + this.tally(washed, 0), outcome: washed }
   }
 
   /** Endless: now and then a friend settles under the sand, or a pearl. */
@@ -311,6 +405,22 @@ export class Game {
         out.push({ ...cell, kind: PEARL, who: 0 })
       }
     }
+    // Quiet water: what sprouted a hand ago takes root, and more sprouts. Always leaves a little open water there.
+    const clear = (c: Cell) => !b.grid.isKelp(c.x, c.y) && b.under[b.index(c.x, c.y)] === 0
+    const room = (quarter: number) => open.filter((c) => this.quarterOf(c) === quarter && clear(c))
+    const waits = this.moves < ROOTS_FROM
+    if (!waits) for (const c of this.sprouts) {
+      if (!b.grid.isOpen(c.x, c.y) || !clear(c) || room(this.quarterOf(c)).length <= QUIET_LEAVES) continue
+      b.setKelp(c.x, c.y)
+      out.push({ ...c, kind: KELP_ROOT, who: 0 })
+    }
+    const sprouts: Cell[] = waits ? this.sprouts.filter((c) => b.grid.isOpen(c.x, c.y)) : []
+    for (const [quarter, quiet] of this.quiet.entries()) {
+      if (quiet < QUIET_MOVES || sprouts.some((c) => this.quarterOf(c) === quarter)) continue
+      const sand = room(quarter)
+      for (let k = 0; k < SPROUTS && sand.length > QUIET_LEAVES; k++) sprouts.push(...sand.splice(this.rng.int(sand.length), 1))
+    }
+    this.sprouts = sprouts
     // The tide rises with the score: barnacles settle on open sand, and kelp takes root.
     const drift = driftFor(this.score, this.rng)
     for (let k = 0; k < drift.barnacles + drift.kelp; k++) {
@@ -340,25 +450,27 @@ export class Game {
   }
 
   /** The tide in a level: it washes until something fits, and counts. */
-  private tideIn(): Outcome[] {
+  private tideIn(kind = false): Outcome[] {
     this.tides += 1
     const out: Outcome[] = []
     for (let i = 0; i < 4; i++) {
       if (this.over === "stuck") this.over = null
-      out.push(this.washIn())
+      out.push(this.washIn(kind))
       if ((this.over as Over | null) !== "stuck") break
     }
     return out
   }
 
   /** Three lines wash clean and, if the tray still cannot all be placed, a fair tray washes in. */
-  private washIn(): Outcome {
+  private washIn(kind = false): Outcome {
     const b = this.board
     const g = b.grid
     // The three neighbouring lines where the tide does most: tiles, and what sleeps under the sand.
     const worth = (x: number, y: number) => {
       if (g.isRock(x, y)) return 0
       const i = b.index(x, y)
+      // In a pool gone on long it goes straight to what the pool still asks for, so that every one of them ends.
+      if (kind && ((b.under[i] as number) !== 0 || b.mat[i] === CRUST || g.isKelp(x, y))) return 40
       return (g.isSolid(x, y) ? 1 : 0) + (g.isKelp(x, y) ? 1 : 0) + ((b.under[i] as number) !== 0 ? 3 : 0)
     }
     let best: { axis: "row" | "col"; at: number; n: number } | null = null
@@ -412,6 +524,7 @@ export class Game {
       mode: this.mode,
       goals: this.goals,
       budget: this.budget,
+      relief: this.relief,
       basePool: this.basePool,
       script: this.script,
       gentle: this.gentle,
@@ -436,6 +549,11 @@ export class Game {
       tides: s.tides,
       topSwell: s.topSwell,
       bestLines: s.bestLines,
+      starRow: s.starRow,
+      starCol: s.starCol,
+      stars: s.stars,
+      touched: s.touched,
+      sprouts: s.sprouts,
       over: s.over,
       friends: s.friends,
     })
@@ -468,6 +586,11 @@ export class Game {
       tides: this.tides,
       topSwell: this.topSwell,
       bestLines: this.bestLines,
+      starRow: this.starRow,
+      starCol: this.starCol,
+      stars: this.stars,
+      touched: [...this.touched],
+      sprouts: [...this.sprouts],
       over: this.over,
       friends: [...this.friends],
     }
@@ -503,6 +626,11 @@ export class Game {
     this.tides = s.tides
     this.topSwell = s.topSwell
     this.bestLines = s.bestLines
+    this.starRow = s.starRow
+    this.starCol = s.starCol
+    this.stars = s.stars
+    this.touched = s.touched
+    this.sprouts = s.sprouts
     this.over = s.over
     this.friends = s.friends
     return true
@@ -529,6 +657,9 @@ export class Game {
       tides: this.tides,
       topSwell: this.topSwell,
       bestLines: this.bestLines,
+      star: [this.starRow, this.starCol, this.stars],
+      touched: [...this.touched],
+      sprouts: this.sprouts.map((c) => [c.x, c.y]),
       revived: this.revived,
       friends: [...this.friends],
     }
@@ -565,6 +696,16 @@ export class Game {
     this.tides = n("tides", 999)
     this.topSwell = n("topSwell", SWELL_MAX)
     this.bestLines = n("bestLines", 32)
+    // A run kept from before there were stars has none.
+    const star = Array.isArray(d["star"]) ? d["star"] : []
+    const half = (v: unknown, most: number) => (typeof v === "number" && Number.isInteger(v) && v >= 0 && v < most ? v : -1)
+    this.starRow = half(star[0], board.h)
+    this.starCol = half(star[1], board.w)
+    this.stars = Math.max(0, half(star[2], 1e6))
+    const touched = Array.isArray(d["touched"]) ? d["touched"] : []
+    const sprouts = Array.isArray(d["sprouts"]) ? (d["sprouts"] as unknown[]) : []
+    this.sprouts = sprouts.flatMap((c) => (Array.isArray(c) && half(c[0], board.w) >= 0 && half(c[1], board.h) >= 0 && board.grid.isOpen(c[0], c[1]) ? [{ x: c[0] as number, y: c[1] as number }] : []))
+    this.touched = [0, 1, 2, 3].map((i) => (typeof touched[i] === "number" && Number.isInteger(touched[i]) ? Math.max(0, Math.min(this.moves, touched[i])) : this.moves))
     this.revived = d["revived"] === true
     const friends = d["friends"]
     this.friends = Array.isArray(friends) ? friends.filter((f): f is number => typeof f === "number" && Number.isInteger(f) && friendOf(f) !== undefined).slice(0, 200) : []
@@ -598,8 +739,21 @@ export type GameData = {
   tides?: number
   topSwell?: number
   bestLines?: number
+  /** Its row, its column, and how many so far. */
+  star?: number[]
+  touched?: number[]
+  sprouts?: number[][]
   revived: boolean
   friends: number[]
+}
+
+/** The cells a sea star washes, as rows of bits. */
+export function starArea(board: Board, x: number, y: number): Uint16Array {
+  const area = new Uint16Array(board.h)
+  for (let r = Math.max(0, y - STAR_REACH); r <= Math.min(board.h - 1, y + STAR_REACH); r++) {
+    for (let c = Math.max(0, x - STAR_REACH); c <= Math.min(board.w - 1, x + STAR_REACH); c++) area[r] = (area[r] as number) | (1 << c)
+  }
+  return area
 }
 
 /** A friend from anywhere in the sea, the deep ones rarely. */
