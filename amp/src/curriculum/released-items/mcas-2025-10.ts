@@ -500,7 +500,7 @@ export const mcasGrade10 = defineLedger(
       responseFormat: "choice",
       calculator: "permitted",
       standards: ["S-ID.C.8"],
-      archetypeIds: ["bivariate.correlation", "bivariate.scatter"],
+      archetypeIds: ["bivariate.correlation-coefficient", "bivariate.scatter"],
       demand:
         "Describe the association from a correlation coefficient and the sign of the best-fit line's slope, in two parts",
       status: "partial",

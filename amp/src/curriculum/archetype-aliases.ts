@@ -5,6 +5,7 @@
  * archetypes are merged (see docs/assessment-coverage.md, "Archetype
  * consistency"). */
 export const archetypeAliases: Readonly<Record<string, string>> = {
+  "bivariate.correlation": "bivariate.correlation-coefficient",
   "measure.thermometer": "measure.read-scale",
   "univariate.mode": "univariate.center",
   "number.number-line-equation": "early.number-line-hops",

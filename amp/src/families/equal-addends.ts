@@ -26,4 +26,7 @@ export const family = {
       extent: "complete",
     },
   ],
+  archetypeLinks: {
+    "array-equal-addends-equation": ["early.equal-addends"],
+  },
 } satisfies ContentFamily;
