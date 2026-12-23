@@ -252,7 +252,57 @@ body {
 .won {
   flex-wrap: wrap;
   justify-content: center;
-  gap: 6px 16px;
+  gap: 6px 12px;
+}
+/* A hole of the round and its blossoms under it. */
+.won .trip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.trip-art {
+  --s: 92px;
+}
+.won.of1 .trip-art {
+  --s: 132px;
+}
+.won:has(+ .news) .trip-art {
+  --s: 76px;
+}
+@media (max-width: 350px) {
+  .won .trip-art {
+    --s: 72px;
+  }
+}
+.short .won .trip-art {
+  --s: 74px;
+}
+.short .won:has(+ .news) .trip-art {
+  --s: 46px;
+}
+/* The garden's name under Play: on two lines where one is too narrow. */
+.play-text,
+.play-sub {
+  max-width: 100%;
+}
+.play-sub {
+  text-align: left;
+  text-wrap: balance;
+  white-space: normal;
+  line-height: 1.1;
+}
+.short .play-text {
+  flex: 1;
+}
+.short .play {
+  padding: 4px 14px;
+}
+.short .play-label {
+  font-size: 21px;
+}
+.short .play-sub {
+  font-size: 13px;
 }
 .news {
   display: flex;
