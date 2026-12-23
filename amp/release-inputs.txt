@@ -1,0 +1,20 @@
+# The directories AMP's release images are built from, one per line, from the
+# repository root. This is the only list. A commit on main that changes a file
+# under any of them makes a new release:
+#
+#   - the deploy poll (outside this repository) reads this file from main and
+#     releases the newest green commit that touches one of them;
+#   - scripts/release-status.sh counts the same commits;
+#   - the hosting pipeline refuses to build a commit whose list names a
+#     directory it does not give the build.
+#
+# Add a directory here in the change that first gives it to the image build
+# (docs/deployment.md, "Releases"). tests/release-inputs.test.ts holds the
+# list to the Dockerfile and to the arcade's module key.
+
+# The build context of every image (Dockerfile).
+amp
+# The `arcade` build context of the `api` image: the games, and the Dynawalla
+# code they import.
+arcade
+dynawalla
