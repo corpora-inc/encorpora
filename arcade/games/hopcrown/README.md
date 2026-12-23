@@ -150,10 +150,10 @@ The middling child (`eager`):
 |---|---|---|
 | 1 | 3 | Crown Dash, Golden Poison Frog, Daisy Ring |
 | 5 | 8 | Lotus Pond, Shell Crown, Long Leaps, Acorn Cap, Paper Boat |
-| 10 | 14 | Nibble, Tomato Frog, Milk Frog, Wood Frog, Leaf Crown, Topsy Pond |
-| 20 | 21 | Mossback, Strawberry Frog, Horned Frog, Rainy Pond, Boulder Pond, Star Crown, Moor Frog |
-| 50 | 36 | Whirl Pond, Maple Pond, Sunset Pond, Tumble, Mossy Frog, Snowy Pond, Red-Eyed Tree Frog, Duskwing, Topsy Puddle, Flying Frog, Glass Frog, Bluebell, Four Rocks, Moonfin, Desert Rain Frog |
-| 100 | 47 | Moonlit Frog, Bamboo Pond, Northern Pond, Paradox Frog, Teacup, Sun Crown, Crescent, Purple Frog, Pinocchio Frog, Corroboree Frog, Marsupial Frog |
+| 10 | 16 | Nibble, Tomato Frog, Milk Frog, Wood Frog, Leaf Crown, Topsy Pond, Strawberry Frog, Toadstool |
+| 20 | 23 | Mossback, Horned Frog, Star Crown, Boulder Pond, Rainy Pond, Moor Frog, Maple Pond |
+| 50 | 38 | Whirl Pond, Snowy Pond, Tumble, Mossy Frog, Sunset Pond, Blue Dart Frog, Glass Frog, Red-Eyed Tree Frog, Duskwing, Topsy Puddle, Flying Frog, Bluebell, Four Rocks, Moonfin, Desert Rain Frog |
+| 100 | 49 | Northern Pond, Bamboo Pond, Paradox Frog, Moonlit Frog, Sun Crown, Teacup, Crescent, Purple Frog, Pinocchio Frog, Corroboree Frog, Marsupial Frog |
 
 `tools/career.test.ts` holds a careless, an eager and a thinking child to fewer
 than ten sessions in a row with nothing new before the fiftieth, and something
