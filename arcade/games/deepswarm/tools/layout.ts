@@ -22,7 +22,7 @@ const longest = (lines: readonly string[]): string => lines.reduce((a, b) => (b.
 const FULL = {
   v: 1, runs: 240, slain: 214_000, best: { slain: 4105, seconds: 580, level: 31 }, start: "chime",
   deep: {
-    ...freshDeep(), cleared: WATERS.map((_, i) => 12 - i), wishes: 140, diver: "mam", trail: "rainbow", hat: "wizard", picks: 9,
+    ...freshDeep(), cleared: WATERS.map((_, i) => 12 - i), wishes: 140, diver: "mam", trail: "rainbow", hat: "topper", picks: 9,
     lit: Object.fromEntries(KINDS.map((k, i) => [k.key, lanternsAt(k.key)[i % LAMPS]])),
   },
 }
@@ -33,9 +33,9 @@ const still = "const g = T.game; g.director = () => {}; g.invuln = 1e9; g.levels
 async function walk(w: Walk, scheme: "dark" | "light"): Promise<void> {
   const at = (screen: string) => `${scheme} ${screen}`
   const dive = async () => {
-    await w.see(".hz-tapstart.hz-open .hz-btn")
+    await w.see(".hz-tapstart.hz-open .hz-btn", 60)
     await w.tap(".hz-tapstart .hz-btn")
-    await w.see(".hz-hud .hz-life")
+    await w.see(".hz-hud .hz-life", 60)
     await w.rest(300)
   }
   const over = (line: string, extras: string) =>
@@ -54,14 +54,14 @@ async function walk(w: Walk, scheme: "dark" | "light"): Promise<void> {
   await sweep("title, first")
   await dive()
   await w.rest(2600)
-  await w.see(".hz-teach.hz-on")
+  await w.see(".hz-teach.hz-on", 60)
   await sweep("the hand")
   await w.test(`${still} g.swum = true; g.dive.lesson = false; g.deaths = []; g.E.pool.reset(); g.levels.earned(); g.levelUp()`)
-  await w.see(".hz-picks.hz-open .hz-card")
+  await w.see(".hz-picks.hz-open .hz-card", 60)
   await w.rest(500)
   await sweep("cards, first")
   await w.test("const g = T.game; g.wallT += 1; g.pickCard(0); g.invuln = 0; g.hurt(1e6)")
-  await w.see(".hz-ended .hz-overbtns .hz-btn")
+  await w.see(".hz-ended .hz-overbtns .hz-btn", 60)
   await w.rest(700)
   await w.check(`${scheme}: the free way on has the keyboard, not the problem`, (await w.read<string>("document.activeElement?.textContent ?? ''")) === "DIVE AGAIN")
   await sweep("fallen, first")
