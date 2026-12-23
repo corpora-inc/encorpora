@@ -1316,7 +1316,7 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
             ), h("span", { text: "Hatch the egg" })) : null,
         h(
           "div",
-          { class: "card-actions" },
+          { class: `card-actions${other ? " four" : ""}` },
           h("button", { class: "secondary round", label: "Home", on: () => leave(() => showHome()) }, ic("home")),
           h("button", { class: "secondary round", label: "Garden", on: () => leave(() => showGarden()) }, ic("flower")),
           other ? h("button", { class: "secondary up", label: `${sizeText(other.size)}, ${say2(other)}`, on: () => fresh(other) }, h("span", { text: (lead ?? other).size === kind.size ? (STRENGTH[other.tier] as string) : sizeText(other.size) }), (lead ?? other).size === kind.size ? buds(other.tier) : null) : null,

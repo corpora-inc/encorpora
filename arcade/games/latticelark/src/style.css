@@ -1204,6 +1204,27 @@ canvas.said {
   width: 6px;
   height: 8px;
 }
+.card.won {
+  grid-template-columns: minmax(0, 1fr);
+}
+/* Four buttons in the row: all of it within 240 px, which the narrowest card has. */
+.card-actions.four {
+  gap: 5px;
+}
+.card-actions.four .up {
+  flex: 0 1 auto;
+  min-width: 50px;
+  padding: 4px 8px;
+  font-size: 13.5px;
+}
+.card-actions.four .next {
+  min-width: 0;
+  padding: 6px;
+  font-size: 18px;
+}
+.card-actions.four .next .ic {
+  display: none;
+}
 .screen.moment {
   justify-content: center;
   align-items: center;
@@ -1512,7 +1533,7 @@ canvas.said {
   .card-title {
     font-size: 19px;
   }
-  .card-actions .next {
+  .card-actions:not(.four) .next {
     padding: 6px 10px;
   }
   .offer {

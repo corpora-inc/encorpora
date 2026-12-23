@@ -171,6 +171,21 @@ test("every name on a shelf has words short enough for a card on the smallest ph
   assert.match(css, /\.goods \.option-name \{\s*white-space: normal/, "a name of two words may take two lines")
 })
 
+test("four buttons on the win card fit the narrowest card", () => {
+  const css = readFileSync(new URL("./style.css", import.meta.url), "utf8")
+  const app = readFileSync(new URL("./game/app.ts", import.meta.url), "utf8")
+  assert.match(app, /card-actions\$\{other \? " four" : ""\}/)
+  const rule = (name: string) => css.slice(css.indexOf(`${name} {`), css.indexOf("}", css.indexOf(`${name} {`)))
+  const px = (text: string, what: RegExp) => Number(what.exec(text)?.[1])
+  const gap = px(rule(".card-actions.four"), /gap: ([\d.]+)px/)
+  const up = rule(".card-actions.four .up")
+  const next = rule(".card-actions.four .next")
+  // Bold letters of a wide font are about 0.68 of their size across. "Sprout" is the longest strength.
+  const upWide = Math.max(50, 6 * 0.68 * px(up, /font-size: ([\d.]+)px/) + 2 * px(up, /padding: 4px ([\d.]+)px/))
+  const nextWide = 4 * 0.68 * px(next, /font-size: ([\d.]+)px/) + 2 * px(next, /padding: ([\d.]+)px/)
+  assert.ok(50 + 50 + upWide + nextWide + 3 * gap <= 250, `${50 + 50 + upWide + nextWide + 3 * gap}`)
+})
+
 test("the manifest sells what the catalog has, no more and no less", () => {
   const manifest = JSON.parse(readFileSync(new URL("../game.json", import.meta.url), "utf8")) as { skus: Record<string, unknown> }
   assert.deepEqual(Object.keys(manifest.skus).sort(), [...SKUS].sort())
