@@ -77,7 +77,7 @@ const LINE = 0.085
 type Shape = Vehicle["look"]["shape"]
 
 /** The tub's outline per shape: points (x, y) joined by rounded corners. */
-const TUBS: Record<Shape, readonly (readonly [number, number])[]> = {
+export const TUBS: Record<Shape, readonly (readonly [number, number])[]> = {
   scout: [
     [-1.18, -0.16],
     [1.02, -0.2],
@@ -139,6 +139,19 @@ const TUBS: Record<Shape, readonly (readonly [number, number])[]> = {
   ],
 }
 
+type Point = readonly [number, number]
+/**
+ * How round a corner can be: the curve may use half of each edge beside it. A
+ * sharp nose with more than that sends the line out past the other end.
+ */
+export function roundness(before: Point, at: Point, after: Point, wanted: number): number {
+  const [ax, ay] = [before[0] - at[0], before[1] - at[1]]
+  const [bx, by] = [after[0] - at[0], after[1] - at[1]]
+  const [a, b] = [Math.hypot(ax, ay), Math.hypot(bx, by)]
+  const half = Math.acos(Math.max(-1, Math.min(1, (ax * bx + ay * by) / (a * b)))) / 2
+  return Math.min(wanted, 0.48 * Math.min(a, b) * Math.tan(half))
+}
+
 function roundedPath(ctx: CanvasRenderingContext2D, points: readonly (readonly [number, number])[], radius: number): void {
   const n = points.length
   for (let i = 0; i < n; i++) {
@@ -148,7 +161,7 @@ function roundedPath(ctx: CanvasRenderingContext2D, points: readonly (readonly [
     const inX = x + (px - x) * 0.5
     const inY = y + (py - y) * 0.5
     if (i === 0) ctx.moveTo(inX, inY)
-    ctx.arcTo(x, y, x + (nx - x) * 0.5, y + (ny - y) * 0.5, radius)
+    ctx.arcTo(x, y, x + (nx - x) * 0.5, y + (ny - y) * 0.5, roundness([px, py], [x, y], [nx, ny], radius))
   }
 }
 

@@ -246,7 +246,7 @@ nearly half the time, on the road too, and no child drives like that.
 |---|---|---|---|---|---|
 | 1 First Flight | 10, 2.0★, 20 s | holds gas: 10, 2.0★, 20 s | 9, 1.8★, 21 s | 10, 2.2★, 18 s | 10, 3.0★, 16 s |
 | 2 Big Drop | 10, 2.0★, 28 s | holds gas, back in every jump to the ground: 9, 2.3★, 24 s | 10, 1.8★, 28 s | 10, 2.6★, 25 s | 10, 2.8★, 26 s |
-| 3 Spring Fling | 10, 2.0★, 33 s | holds gas: 10, 2.0★, 33 s | 10, 1.7★, 37 s | 10, 2.2★, 33 s | 10, 2.5★, 33 s |
+| 3 Spring Fling | 10, 2.0★, 34 s | holds gas: 10, 2.0★, 34 s | 10, 1.5★, 49 s | 10, 2.0★, 34 s | 10, 2.5★, 31 s |
 | 4 Bounce Bridge | 10, 1.0★, 53 s | holds gas: 10, 1.0★, 53 s | 9, 0.9★, 53 s | 10, 2.0★, 29 s | 10, 2.5★, 25 s |
 | 5 Rocket Road | 10, 1.0★, 50 s | holds gas: 10, 1.0★, 50 s | 9, 0.9★, 47 s | 10, 1.5★, 33 s | 10, 2.1★, 25 s |
 | 6 Flip Flop | 10, 1.0★, 58 s | holds gas: 10, 1.0★, 58 s | 10, 1.0★, 59 s | 10, 1.8★, 31 s | 10, 2.6★, 26 s |

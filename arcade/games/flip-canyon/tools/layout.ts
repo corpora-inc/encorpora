@@ -519,9 +519,12 @@ async function main(): Promise<void> {
 
     await seed(EVERYTHING)
     await menus("everything")
-    // The next wild canyon takes a while; the results card at its fullest is level 1's, with news and an offer.
+    // The results card at its fullest, with news and an offer: level 1's, which gas alone finishes in twenty seconds.
+    // The map opens on the world last looked at, so the canyon is chosen first.
     await tap(".home-row .tile:nth-child(1)")
+    await tap(".screen.map [role=tab] >> nth=0")
     await tap(".screen.map .card")
+    check("the first card of the first world is level 1", await game().evaluate(() => document.querySelector(".hud-name")?.textContent === "1"))
     await host$("warn(60)")
     await page.keyboard.down("ArrowRight")
     await game().waitForSelector(".result-card .offer", { timeout: 60_000 })
