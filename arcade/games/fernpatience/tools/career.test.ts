@@ -5,7 +5,15 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 
 import { longestGap } from "../../../kit/src/career.ts"
+import pools from "../src/core/deals.json" with { type: "json" }
+import { Rng } from "../src/core/rng.ts"
+import { apply, canMove, deal, DRAW, isWon, WASTE } from "../src/core/rules.ts"
+import { finish, tapMove } from "../src/core/tap.ts"
+import { variant } from "../src/core/variants.ts"
 import { CHILDREN, type Child, career } from "./career-sim.ts"
+
+/** Taps before a deal is left. */
+const TAPS = 1200
 
 const byVisit = (news: readonly { session: number; what: string }[]) => {
   const out: Record<string, string[]> = {}
@@ -41,4 +49,23 @@ test("the youngest wins in the first visit, and at the hundredth something is st
   for (const child of CHILDREN) assert.ok(career(child, { sessions: 1, mood: "gentle" }).wins >= 1, child.name)
   const { save } = career(CHILDREN[2] as Child, { mood: "gentle" })
   assert.ok(save.guests.includes(0) || save.book.includes(1) || save.cards < 11_000, "all found by the hundredth visit")
+})
+
+test("a child who only taps, with no thought at all, still wins the easiest deals of Fern Path now and then", () => {
+  const seeds = pools.classic.gentle.slice(0, 20)
+  let won = 0
+  for (const [i, seed] of seeds.entries()) for (let go = 0; go < 5; go++) {
+    const rng = new Rng(1000 + i * 10 + go)
+    const s = deal(variant("classic"), seed)
+    for (let k = 0; k < TAPS && finish(s) === null && !isWon(s); k++) {
+      // A tap on the stock, or on any open pile: whatever that does.
+      const at = rng.int(9)
+      const m = at === 8 ? DRAW : tapMove(s, at === 7 ? WASTE : at)
+      if (m !== null && canMove(s, m)) apply(s, m)
+    }
+    // The finish button brings the rest home.
+    if (isWon(s) || finish(s) !== null) won++
+  }
+  const share = won / (seeds.length * 5)
+  assert.ok(share >= 0.25, share.toFixed(2))
 })

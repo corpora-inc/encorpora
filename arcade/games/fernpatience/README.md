@@ -60,6 +60,9 @@ patient one also begins a deal again up to three times.
 | Patient, gentle | 98% | 95% | 83% |
 | Patient, tricky | 73% | 60% | 65% |
 
+A child who only taps, with no thought at all, wins about two in five of Fern
+Path's twenty easiest deals in 1,200 taps.
+
 **Today's deal** is chosen by the date alone, always from the proven lists: the
 gentle ones, and for Fern Path the easiest tricky ones too. The day of the week
 says which patience. One left unfinished at midnight goes on as an ordinary deal.
