@@ -509,3 +509,19 @@ test("from the far gardens on a round is two holes, and its card shows both", as
   assert.equal(page.all(".trip").length, 2)
   assert.equal(of("round.end").length, 1)
 })
+
+test("up to seven caps are drawn one by one; a higher par is one cap and its number", async () => {
+  const { hook, page, s } = await open({ save: { ...SAVE.empty(), way: GROWN_HOLES } })
+  const drawn = new Set<string>()
+  for (let n = 0; n < GROWN_HOLES; n++) {
+    const { par } = holeAt(n)
+    if (drawn.has(String(par))) continue
+    drawn.add(String(par))
+    hook.go(n)
+    assert.equal(s().now?.n, n)
+    const caps = page.one(".caps") as unknown as FakeElement
+    assert.equal(caps.children.length, par > 7 ? 2 : par, `par ${par}`)
+    if (par > 7) assert.equal(caps.textContent, String(par))
+  }
+  assert.ok(drawn.has("7"))
+})

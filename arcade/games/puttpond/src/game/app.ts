@@ -748,7 +748,9 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     const spare = Math.max(0, par - strokes)
     const over = Math.max(0, strokes - par)
     // Many caps are small ones: they stay clear of the buttons beside them.
-    const cap = par > (now.hole.logs.length > 0 ? 3 : 4) ? 17 : 24
+    const cap = par > 6 ? 14 : par > (now.hole.logs.length > 0 ? 3 : 4) ? 17 : 24
+    // More than a row can hold: one cap, and how many.
+    const many = over === 0 && par > 7
     const pips = now.n < 0 ? [] : Array.from({ length: roundOf(now.n).holes }, (_, i) => {
       const here = now ? now.n - roundOf(now.n).first : 0
       return h("i", { class: `pip${i < here || (i === here && now?.done) ? " done" : i === here ? " here" : ""}` })
@@ -758,7 +760,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     row.replaceChildren(
       ...(won > 0
         ? [blooms(won, 24)]
-        : [h("span", { class: "caps", label: over > 0 ? `${over} over par` : `${spare} of ${par} strokes left to par`, attrs: { role: "img" } }, ...Array.from({ length: over > 0 ? 1 : par }, (_, i) => icon(over > 0 ? 24 : cap, (c, s) => drawCap(c, s, i < spare, "#fff6dc"))), over > 0 ? h("span", { text: `+${format(over)}` }) : null)]),
+        : [h("span", { class: "caps", label: over > 0 ? `${over} over par` : `${spare} of ${par} strokes left to par`, attrs: { role: "img" } }, ...Array.from({ length: over > 0 || many ? 1 : par }, (_, i) => icon(over > 0 || many ? 24 : cap, (c, s) => drawCap(c, s, i < spare, "#fff6dc"))), over > 0 ? h("span", { text: `+${format(over)}` }) : many ? h("span", { text: format(spare) }) : null)]),
       h("span", { class: "pips" }, ...pips),
       ...(clock ? [clock] : []),
     )

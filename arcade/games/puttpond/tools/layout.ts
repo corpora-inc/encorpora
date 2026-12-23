@@ -33,6 +33,8 @@ const settled = async (w: Walk) => {
   for (let i = 0; i < 50 && !(await w.read<boolean>("globalThis.arcadeTest.arrived()")); i++) await w.rest(100)
   w.check("the hole has come in", await w.read<boolean>("globalThis.arcadeTest.arrived()"))
 }
+/** The most caps that are drawn one by one: seven. More are a number. */
+const widest = Array.from({ length: GROWN_HOLES }, (_, n) => n).find((n) => holeAt(n).par === 7) ?? fullest
 const query = "remaining=3000&balance=99999"
 const dir = new URL("..", import.meta.url)
 
@@ -158,7 +160,7 @@ for (const size of SIZES) {
     await w.see(".screen.gardens")
     await nothing(w, `gardens, longest name, ${size.w}x${size.h}`, HEAD)
     await w.key("Escape")
-    for (const [name, n] of [["most caps", fullest], ["longest name", named.way]] as const) {
+    for (const [name, n] of [["most caps", widest], ["highest par", fullest], ["longest name", named.way]] as const) {
       await w.test(`T.go(${n})`)
       await w.see(".hud:not([hidden])")
       await settled(w)
