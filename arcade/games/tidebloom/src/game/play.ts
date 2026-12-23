@@ -13,16 +13,17 @@
 
 import { BUD, type Outcome, PEARL, SLEEPER } from "../core/board.ts"
 import { friendOf, SPECIES, type Species } from "../core/creatures.ts"
-import { type Game, type MoveResult, type Over, SWELL_MAX } from "../core/game.ts"
+import { type Game, type MoveResult, starArea, type Over, SWELL_MAX } from "../core/game.ts"
 import type { Look } from "../core/levels.ts"
 import { CRUST, SHAPES, type Shape } from "../core/shapes.ts"
 import { bestMove, type Move } from "../core/solver.ts"
 import { type Doze, drawCreature, drawSleeper } from "./creatures-art.ts"
 import { Fx, type SplashKind } from "./fx.ts"
-import { computeLayout, fingerFor, type Insets, type Layout, liftAt, type Rect } from "./layout.ts"
+import { computeLayout, fingerFor, type Insets, type Layout, liftAt, type Rect, visitorPath } from "./layout.ts"
 import { drawBloom, drawBud, drawKelp, drawPearl, paintPool, paintWorld } from "./scenery.ts"
 import type { PieceSkin, PoolSkin } from "./skins.ts"
 import type { Sound } from "./sound.ts"
+import { drawStar } from "./icons.ts"
 import type { Words } from "./words.ts"
 import { DOWN, LEFT, RIGHT, roundRect, SpriteCache, UP } from "./sprites.ts"
 
@@ -64,6 +65,7 @@ type Squash = { cells: { x: number; y: number; mat: number; mask: number }[]; t:
 const GLIDE_LIFE = 0.22
 const SQUASH_LIFE = 0.24
 const POP_LIFE = 0.2
+const STAR_LIFE = 0.9
 /** With nothing touched the pool still breathes, at this many frames a second. */
 const LIFE_FPS = 24
 /** Left alone this many seconds, or on a slow device, it breathes at half that: a tablet on a table keeps its battery. */
@@ -144,6 +146,8 @@ export class PlayView {
   private visit: { sp: Species; t: number; life: number; left: boolean; lane: number } | null = null
   private visitIn = 6
   private tideUntil = 0
+  /** A sea star just opened. */
+  private star: { x: number; y: number; t: number } | null = null
   private readonly words: Words
 
   constructor(canvas: HTMLCanvasElement, g: Ctx, sound: Sound, hooks: PlayHooks, looks: () => Looks, words: Words) {
@@ -189,6 +193,7 @@ export class PlayView {
     this.pendingSounds = []
     this.pendingSwell = null
     this.visit = null
+    this.star = null
     this.visitIn = 6
     this.fx.clear()
     this.dealt = [0, 0.06, 0.12]
@@ -316,6 +321,7 @@ export class PlayView {
       this.pops.length > 0 ||
       this.squash !== null ||
       this.dip > 0 ||
+      this.star !== null ||
       this.fx.busy ||
       this.dealt.some((t) => t < 0.5) ||
       this.hintMove !== null ||
@@ -345,6 +351,10 @@ export class PlayView {
         this.squash = null
         this.layerDirty = true
       }
+    }
+    if (this.star) {
+      this.star.t += dt
+      if (this.star.t > STAR_LIFE) this.star = null
     }
     if (this.dip > 0) this.dip = Math.max(0, this.dip - dt)
     this.fx.update(dt, this.layout.cell * 18)
@@ -440,7 +450,7 @@ export class PlayView {
   /** The water around the pool: bubbles rising, and a friend going by, behind the tray. */
   private drawWater(g: Ctx): void {
     if (this.calm || this.stress) return
-    const { cell, board, tray, wide } = this.layout
+    const { cell, board } = this.layout
     const rim = cell * 0.35
     g.save()
     // Outside the pool only.
@@ -463,11 +473,12 @@ export class PlayView {
     const v = this.visit
     if (v) {
       const p = v.t / v.life
-      const r = Math.min(cell * 0.62, 30)
+      const path = visitorPath(this.layout, this.width, this.height, v.lane)
+      const { r } = path
       const go = v.left ? 1 - p : p
-      const x = -r * 2 + go * (this.width + r * 4)
-      const y = (wide ? this.height * (0.78 + v.lane * 0.12) : tray.y + tray.h * (0.12 + v.lane * 0.7)) + Math.sin(this.time * 2) * r * 0.3
-      g.globalAlpha = 0.75
+      const x = path.from + go * (path.to - path.from)
+      const y = path.y + Math.sin(this.time * 2) * r * 0.2
+      g.globalAlpha = 0.6
       g.translate(x, y)
       g.rotate(Math.sin(this.time * 2.4) * 0.1)
       drawCreature(g, v.sp, 0, 0, r, "happy", this.time)
@@ -511,6 +522,7 @@ export class PlayView {
     this.drawSquash(g)
     this.drawPops(g)
     this.drawHint(g)
+    this.drawStars(g)
     g.restore()
     this.drawTray(g)
     this.drawDemoFly(g)
@@ -537,6 +549,11 @@ export class PlayView {
     }
     for (const [cx, cy] of shape.cells) this.tile(g, shape.material, shapeMask(shape, cx, cy), x + cx * size, y + cy * size, size)
     g.globalAlpha = 1
+  }
+
+  /** A piece is in the hand. */
+  get holding(): boolean {
+    return this.drag !== null
   }
 
   /** Where the piece in hand would land, if it is over a place it fits. */
@@ -598,6 +615,48 @@ export class PlayView {
       const r = this.cellRect(target.x + cx, target.y + cy)
       roundRect(g, r.x + l.cell * 0.08, r.y + l.cell * 0.08, l.cell * 0.84, l.cell * 0.84, l.cell * 0.22)
       g.stroke()
+    }
+  }
+
+  /** Endless: the halves of a sea star on the pool's edge, where the row and the column were splashed; where the next would open; and one opening. */
+  private drawStars(g: Ctx): void {
+    const game = this.game
+    if (game?.mode !== "endless") return
+    const l = this.layout
+    const beat = this.calm ? 0 : Math.sin(this.time * 3) * 0.08
+    const r = l.cell * (0.27 + beat * 0.3)
+    if (game.starRow >= 0) drawStar(g, l.board.x + r * 0.5, this.cellRect(0, game.starRow + 0.5).y, r, beat, true)
+    if (game.starCol >= 0) drawStar(g, this.cellRect(game.starCol + 0.5, 0).x, l.board.y + r * 0.5, r, beat, true)
+    // A drop here would make the other half: show the water it would wash.
+    const at = this.lit && this.landing()
+    if (at) {
+      const grid = game.board.grid.clone()
+      grid.place(at.shape, at.target.x, at.target.y)
+      const first = (bits: number) => (bits === 0 ? -1 : 31 - Math.clz32(bits & -bits))
+      const row = grid.rowsHit ? first(grid.rowsHit) : game.starRow
+      const col = grid.colsHit ? first(grid.colsHit) : game.starCol
+      if (row >= 0 && col >= 0 && grid.lines > 0) {
+        g.fillStyle = "rgba(255, 214, 120, 0.28)"
+        for (const [y, bits] of starArea(game.board, col, row).entries()) {
+          for (let x = 0; x < game.board.w; x++) {
+            if (!((bits >> x) & 1)) continue
+            const c = this.cellRect(x, y)
+            roundRect(g, c.x + 2, c.y + 2, c.w - 4, c.h - 4, l.cell * 0.22)
+            g.fill()
+          }
+        }
+        const c = this.cellRect(col + 0.5, row + 0.5)
+        g.globalAlpha = 0.85
+        drawStar(g, c.x, c.y, l.cell * (0.6 + beat), beat)
+        g.globalAlpha = 1
+      }
+    }
+    if (this.star) {
+      const p = this.star.t / STAR_LIFE
+      const c = this.cellRect(this.star.x + 0.5, this.star.y + 0.5)
+      g.globalAlpha = p < 0.6 ? 1 : 1 - (p - 0.6) / 0.4
+      drawStar(g, c.x, c.y, l.cell * (this.calm ? 1.6 : 0.4 + 2.1 * easeBack(Math.min(1, p / 0.5))), this.calm ? 0 : p * 1.2)
+      g.globalAlpha = 1
     }
   }
 
@@ -928,7 +987,10 @@ export class PlayView {
       const pts = `+${result.clearPoints}`
       this.fx.float(pts, r.x, r.y, "#fff7c2", l.cell * 0.62, false, "points")
       if (lineCount >= 2) {
-        const word = this.words.say(lineCount === 2 ? "double" : lineCount === 3 ? "triple" : "huge")
+        const word = this.words.say(lineCount === 2 ? "double" : lineCount === 3 ? "triple" : "huge", {
+          cross: out.rows.length > 0 && out.cols.length > 0,
+          beside: [out.rows, out.cols].some((l) => l.length === 2 && Math.abs((l[0] as number) - (l[1] as number)) === 1),
+        })
         this.fx.float(word, l.board.x + l.board.w / 2, l.board.y + l.board.h * 0.42, "#ffffff", Math.min(l.board.w / 6, l.cell * 1.1), true, "word", l.board.w * 0.92)
       }
     }
@@ -970,6 +1032,19 @@ export class PlayView {
     for (const s of result.spawned) {
       const r = this.cellRect(s.x + 0.5, s.y + 0.5)
       this.fx.ripple(r.x, r.y, l.cell * 0.8, "rgba(255,255,255,0.8)", 0.8)
+    }
+    // A row and a column: the sea star opens where they cross.
+    if (result.star) {
+      const star = result.star
+      const at = last + 0.25
+      const r = this.cellRect(star.x + 0.5, star.y + 0.5)
+      this.pendingSounds.push({ at: this.time + at, play: () => {
+        this.star = { x: star.x, y: star.y, t: 0 }
+        this.fx.ripple(r.x, r.y, l.cell * 2.6, "rgba(255, 214, 120, 0.95)", 0.8)
+        this.fx.float(`+${star.points}`, r.x, Math.max(l.board.y + l.cell * 0.7, r.y - l.cell * 1.7), "#ffe27a", l.cell * 0.7, false, "points")
+        this.sound.good("goal")
+      } })
+      last = Math.max(last, this.showWash(star.outcome, at + 0.1, this.words.say("star"), (c) => Math.hypot(c.x - star.x, c.y - star.y) * 2))
     }
     // Nothing fit: the tide comes in, after the splash has played.
     let at = last + 0.5
@@ -1068,9 +1143,15 @@ export class PlayView {
    * side across, and what slept under them wakes. Returns when it is done.
    */
   private showTide(out: Outcome, at: number): number {
+    this.tideUntil = this.time + at + 1.4
+    this.pendingSounds.push({ at: this.time + at, play: () => this.sound.tide() })
+    return this.showWash(out, at, this.words.say(this.game?.mode === "endless" ? "wave" : "tide"), (c) => c.x + c.y * 0.35)
+  }
+
+  /** Tiles washed by the sea and not by the hand: they burst in the order `lead` says, under a word. */
+  private showWash(out: Outcome, at: number, word: string, lead: (c: { x: number; y: number }) => number): number {
     const l = this.layout
     const cells = [...out.removed.map((c) => ({ ...c, cracked: false })), ...out.cracked.map((c) => ({ ...c, mat: CRUST, pid: 0, cracked: true }))]
-    const lead = (c: { x: number; y: number }) => c.x + c.y * 0.35
     let last = at
     for (const c of cells) {
       const delay = at + lead(c) * 0.03
@@ -1079,8 +1160,6 @@ export class PlayView {
     }
     const swept = [...cells, ...out.freed, ...out.bloomed, ...out.pearls]
     this.pendingSounds.push({ at: this.time + at, play: () => this.washNow(swept) })
-    const word = this.words.say(this.game?.mode === "endless" ? "wave" : "tide")
-    this.tideUntil = this.time + at + 1.4
     this.pendingSounds.push({ at: this.time + at, play: () => this.fx.float(word, l.board.x + l.board.w / 2, l.board.y + l.board.h * 0.42, "#dffbff", Math.min(l.board.w / 8, l.cell * 0.85), true, "word", l.board.w * 0.92) })
     const target = this.hooks.flyTarget()
     for (const f of out.freed) {
@@ -1126,7 +1205,6 @@ export class PlayView {
         },
       })
     })
-    this.sound.tide()
     this.layerDirty = true
     this.dirty = true
   }
@@ -1172,7 +1250,8 @@ export class PlayView {
   }
 
   private pointerDown(e: PointerEvent): void {
-    if (!this.canHandle()) return
+    // One piece in the hand: another finger, or a palm on the tray, does not take it.
+    if (!this.canHandle() || this.drag) return
     if (e.pointerType === "mouse" && e.button !== 0) return
     const game = this.game as Game
     const p = this.local(e)
@@ -1363,7 +1442,7 @@ export class PlayView {
 
   /** A key in play. Returns true if it was used. */
   key(e: KeyboardEvent): boolean {
-    if (!this.canHandle()) return false
+    if (!this.canHandle() || this.drag) return false
     // Held down, Space or Enter is one press: a key left down must not play the game.
     if (e.repeat && (e.key === " " || e.key === "Enter")) return true
     const game = this.game as Game

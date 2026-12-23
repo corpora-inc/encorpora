@@ -7,6 +7,11 @@
 // clear's points are multiplied by it. Three placements in a row without a
 // clear and it falls back to nothing. So the way to big points is to plan a
 // clear into every tray.
+//
+// The sea star (endless): a row splashed is half of one, a column the other
+// half. With both, a star opens where they cross: it washes the water around it
+// and scores more each time, up to five. So filling one side of the pool over
+// and over brings little, and looking both ways a great deal.
 
 import { Board, type Cell, type Outcome, PEARL, SLEEPER } from "./board.ts"
 import { friendOf, GLOW, glowChance, SPECIES, WILD_WEIGHT } from "./creatures.ts"
@@ -44,6 +49,17 @@ export const KELP_STEP = 2500
 /** A spawned cell that is kelp (the others are SLEEPER, PEARL, or a CRUST tile). */
 export const KELP_ROOT = 9
 
+/** A sea star's points: this for the first in a run, twice for the second, up to `STAR_MOST` times. */
+export const STAR_POINTS = 100
+export const STAR_MOST = 5
+/** How far it washes, each way from where the row and the column cross. */
+export const STAR_REACH = 2
+/** Endless: until this score one of the three pieces can always clear a line, if any hand holds such a one. */
+export const GENTLE_UNTIL = 1500
+
+/** A sea star that opened: where, which one of the run, its points and what it washed. */
+export type StarBurst = Cell & { readonly n: number; readonly points: number; readonly outcome: Outcome }
+
 /** What drifts in with a new hand in endless. */
 export function driftFor(score: number, rng: Rng): { barnacles: number; kelp: number } {
   const barnacles = score >= BARNACLES_FROM && rng.next() < 0.45 ? 1 : 0
@@ -76,6 +92,8 @@ export type MoveResult = {
   readonly dealKind: DealKind | null
   /** Friends and pearls that washed in (endless). */
   readonly spawned: readonly (Cell & { readonly kind: number; readonly who: number })[]
+  /** Endless: the sea star this move finished. */
+  readonly star: StarBurst | null
   /** A level or today's pool: nothing fit, so the tide came in (usually once) and did this. */
   readonly tide: readonly Outcome[]
   readonly over: Over | null
@@ -99,6 +117,9 @@ type Snapshot = {
   tides: number
   topSwell: number
   bestLines: number
+  starRow: number
+  starCol: number
+  stars: number
   over: Over | null
   friends: number[]
 }
@@ -132,6 +153,10 @@ export class Game {
   /** The highest swell reached, and the most lines cleared at once (endless goals). */
   topSwell = 0
   bestLines = 0
+  /** Endless: the halves of a sea star, the row and the column splashed since the last one (-1: not yet), and the stars so far. */
+  starRow = -1
+  starCol = -1
+  stars = 0
   over: Over | null = null
   /** A wave was called this game (a revive). */
   revived = false
@@ -167,7 +192,7 @@ export class Game {
     const result = deal(this.board.grid, this.rng, {
       pool: this.pool(),
       script: this.script[this.turn],
-      gentle: this.gentle || (this.mode === "endless" && this.score < 200),
+      gentle: this.gentle || (this.mode === "endless" && this.score < GENTLE_UNTIL),
       puffer: this.mode === "endless" ? (this.score > 600 ? 0.06 : 0) : this.puffer,
     })
     this.tray = [...result.pieces]
@@ -245,7 +270,8 @@ export class Game {
       this.tide = Math.max(0, this.tide - 1)
       if (this.tide === 0) this.swell = 0
     }
-    const bonus = this.tally(outcome, lineCount)
+    const star = this.mode === "endless" ? this.starFrom(outcome) : null
+    const bonus = this.tally(outcome, lineCount) + (star?.points ?? 0)
     const points = shape.special ? 0 : shape.cells.length
     this.score += points + clearPoints + bonus
 
@@ -283,9 +309,23 @@ export class Game {
       dealt,
       dealKind,
       spawned,
+      star,
       tide,
       over: this.over,
     }
+  }
+
+  /** A row splashed and a column splashed make a sea star, which washes around where they cross. */
+  private starFrom(outcome: Outcome): StarBurst | null {
+    this.starRow = outcome.rows[0] ?? this.starRow
+    this.starCol = outcome.cols[0] ?? this.starCol
+    if (this.starRow < 0 || this.starCol < 0) return null
+    const x = this.starCol
+    const y = this.starRow
+    this.starRow = this.starCol = -1
+    this.stars += 1
+    const washed = this.board.sweep(starArea(this.board, x, y))
+    return { x, y, n: this.stars, points: STAR_POINTS * Math.min(STAR_MOST, this.stars) + this.tally(washed, 0), outcome: washed }
   }
 
   /** Endless: now and then a friend settles under the sand, or a pearl. */
@@ -436,6 +476,9 @@ export class Game {
       tides: s.tides,
       topSwell: s.topSwell,
       bestLines: s.bestLines,
+      starRow: s.starRow,
+      starCol: s.starCol,
+      stars: s.stars,
       over: s.over,
       friends: s.friends,
     })
@@ -468,6 +511,9 @@ export class Game {
       tides: this.tides,
       topSwell: this.topSwell,
       bestLines: this.bestLines,
+      starRow: this.starRow,
+      starCol: this.starCol,
+      stars: this.stars,
       over: this.over,
       friends: [...this.friends],
     }
@@ -503,6 +549,9 @@ export class Game {
     this.tides = s.tides
     this.topSwell = s.topSwell
     this.bestLines = s.bestLines
+    this.starRow = s.starRow
+    this.starCol = s.starCol
+    this.stars = s.stars
     this.over = s.over
     this.friends = s.friends
     return true
@@ -529,6 +578,7 @@ export class Game {
       tides: this.tides,
       topSwell: this.topSwell,
       bestLines: this.bestLines,
+      star: [this.starRow, this.starCol, this.stars],
       revived: this.revived,
       friends: [...this.friends],
     }
@@ -565,6 +615,12 @@ export class Game {
     this.tides = n("tides", 999)
     this.topSwell = n("topSwell", SWELL_MAX)
     this.bestLines = n("bestLines", 32)
+    // A run kept from before there were stars has none.
+    const star = Array.isArray(d["star"]) ? d["star"] : []
+    const half = (v: unknown, most: number) => (typeof v === "number" && Number.isInteger(v) && v >= 0 && v < most ? v : -1)
+    this.starRow = half(star[0], board.h)
+    this.starCol = half(star[1], board.w)
+    this.stars = Math.max(0, half(star[2], 1e6))
     this.revived = d["revived"] === true
     const friends = d["friends"]
     this.friends = Array.isArray(friends) ? friends.filter((f): f is number => typeof f === "number" && Number.isInteger(f) && friendOf(f) !== undefined).slice(0, 200) : []
@@ -598,8 +654,19 @@ export type GameData = {
   tides?: number
   topSwell?: number
   bestLines?: number
+  /** Its row, its column, and how many so far. */
+  star?: number[]
   revived: boolean
   friends: number[]
+}
+
+/** The cells a sea star washes, as rows of bits. */
+export function starArea(board: Board, x: number, y: number): Uint16Array {
+  const area = new Uint16Array(board.h)
+  for (let r = Math.max(0, y - STAR_REACH); r <= Math.min(board.h - 1, y + STAR_REACH); r++) {
+    for (let c = Math.max(0, x - STAR_REACH); c <= Math.min(board.w - 1, x + STAR_REACH); c++) area[r] = (area[r] as number) | (1 << c)
+  }
+  return area
 }
 
 /** A friend from anywhere in the sea, the deep ones rarely. */

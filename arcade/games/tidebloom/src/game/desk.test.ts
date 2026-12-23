@@ -227,7 +227,7 @@ test("treasures come to the cove by friends freed, and are told once", async () 
 
 test("a pool already won is dealt anew: two dozen first hands, each won by the careful player in the pool's line", async () => {
   for (const l of LEVELS) {
-    if (l.data.teach || l.data.fixed) continue
+    if (l.data.teach) continue
     const hands = new Set<string>()
     const deals = dealsOf(l).length
     assert.ok(deals >= 24, `level ${l.number}`)
@@ -395,4 +395,53 @@ test("a new child's visit is stored when time is up, though no piece was placed"
   desk.timeUp()
   await seam.settled()
   assert.equal(of("save.store").length, 1)
+})
+
+test("more new things than a card has room for: the rest are on the next cards, each once, whatever ends the visit", async () => {
+  const { desk, seam } = await table()
+  // Two looks and two treasures in one pool, and what the third pool opens.
+  recordWin(seam.save, 0, 3, 1)
+  recordWin(seam.save, 1, 3, 1)
+  recordWin(seam.save, 20, 3, 1)
+  desk.recount()
+  seam.save.cove[1] = 20
+  desk.startLevel(level(3))
+  for (let i = 0; i < 6; i++) seam.save.cove[i] = 10
+  playOut(desk)
+  seam.tell(["treasure:castle", "treasure:mirror"])
+  const all = new Set(seam.save.untold)
+  assert.ok(all.has("open") && all.size >= 4, [...all].join())
+  const first = desk.news()
+  assert.equal(first.length, 2)
+  assert.equal(first[0]?.kind, "open")
+  assert.equal(desk.news(), first, "drawn again, the card says the same")
+  assert.equal(seam.save.untold.length, all.size - 2)
+  // The visit ends; the next one's cards tell the rest.
+  let { desk: later, seam: kept } = await again(seam)
+  let told = 2
+  for (let n = 4; kept.save.untold.length > 0 && n < 12; n++) {
+    later.startLevel(level(n))
+    const before = kept.save.untold.length
+    playOut(later)
+    const more = kept.save.untold.length - before
+    told += later.news().length - Math.max(0, more)
+    later.leave()
+  }
+  assert.ok(told >= all.size - 2)
+  assert.equal(kept.save.untold.length, 0)
+})
+
+test("time up as the winning piece lands: what the pool opened is told on the next visit's card", async () => {
+  const { desk, seam, state } = await table()
+  for (let n = 1; n <= 3; n++) {
+    desk.startLevel(level(n))
+    playOut(desk)
+    if (n < 3) desk.news()
+  }
+  state.over = true
+  desk.timeUp()
+  const next = await again(seam)
+  assert.ok(next.seam.save.untold.includes("open"))
+  next.desk.playNext()
+  assert.equal(next.desk.current?.kind, "endless", "and Play goes there")
 })

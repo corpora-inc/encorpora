@@ -1,24 +1,34 @@
-// Something new keeps coming: three simulated children, a hundred visits each,
-// no points and no problems.
+// Something new keeps coming to a child who only taps Play: three simulated
+// children, a hundred visits each, no points and no problems, the save stored
+// and loaded between visits.
 
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
-import { careerReport } from "../../../kit/src/career.ts"
-import { type Child, simulateCareer } from "./career.ts"
+import { careerFaults } from "../../../parts/career/index.ts"
+import { type Child, simulateChild } from "./career.ts"
 
 /** The most visits in a row with nothing new before the fiftieth. */
 const MOST: Record<Child, number> = { careless: 5, middle: 5, careful: 5 }
 
 for (const child of ["careless", "middle", "careful"] as const) {
-  test(`a ${child} child finds something new in each of the first ten visits, and keeps finding it`, async () => {
-    const { news, marks } = careerReport({ game: "tidebloom", session: "a visit", sessions: 100, news: await simulateCareer(child, 100) })
-    for (let visit = 1; visit <= 10; visit++) assert.ok((news[String(visit)]?.length ?? 0) > 0, `visit ${visit}`)
+  test(`a ${child} child who only taps Play finds something new in each of the first ten visits, and keeps finding it`, async () => {
+    const { career, went } = await simulateChild(child, 100)
+    assert.deepEqual(careerFaults(career), [])
     let last = 0
-    for (let visit = 1; visit <= 50; visit++) {
-      if (news[String(visit)]) last = visit
-      assert.ok(visit - last <= MOST[child], `nothing new from visit ${last + 1} to ${visit}`)
+    for (const s of career.sessions.slice(0, 50)) {
+      if (s.new.length > 0) last = s.n
+      assert.ok(s.n - last <= MOST[child], `nothing new from visit ${last + 1} to ${s.n}`)
     }
-    assert.ok((marks.at(-1)?.total ?? 0) > (marks.at(-2)?.total ?? 0), "and still something between the fiftieth and the hundredth")
+    assert.ok(career.sessions.slice(50).some((s) => s.new.length > 0), "and still something between the fiftieth and the hundredth")
+
+    // Play went to both of the other ways to play, early, and never settled in one place.
+    const first = (what: string) => went.findIndex((v) => v.includes(what)) + 1
+    assert.ok(first("endless") > 0 && first("endless") <= 4, `endless first at visit ${first("endless")}`)
+    assert.ok(first("daily") > 0 && first("daily") <= 10, `the day's pool first at visit ${first("daily")}`)
+    for (let n = 0; n + 10 <= 100; n++) {
+      const ten = new Set(went.slice(n, n + 10).flat())
+      assert.ok(ten.has("endless") && ten.size >= 5, `visits ${n + 1} to ${n + 10}: only ${[...ten].join(", ")}`)
+    }
   })
 }

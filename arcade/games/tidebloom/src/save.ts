@@ -53,6 +53,12 @@ export type SaveData = {
   last: Mode | null
   /** Other levels left part way, the newest first: the map carries them on. */
   aside: LevelResume[]
+  /** Pools of the levels won, all told; those since the last run or day's pool; and how many of the two there have been. Play goes by them (`nextUp`). */
+  rounds: number
+  since: number
+  sides: number
+  /** New things no card has shown yet, the oldest first (`News` in `game/desk.ts`). */
+  untold: string[]
 }
 
 export const START_PEARLS = 3
@@ -78,6 +84,10 @@ export const emptySave = (): SaveData => ({
   pools: { level: null, endless: null, daily: null },
   last: null,
   aside: [],
+  rounds: 0,
+  since: 0,
+  sides: 0,
+  untold: [],
 })
 
 /** Levels kept part way beside the last one. */
@@ -164,6 +174,10 @@ export function readSave(data: unknown): SaveData {
   }
   const aside = d["aside"]
   if (Array.isArray(aside)) save.aside = aside.map(readResume).filter((r): r is LevelResume => r?.mode === "level").slice(0, ASIDE_MOST)
+  save.rounds = int(d["rounds"])
+  save.since = int(d["since"], 99)
+  save.sides = int(d["sides"])
+  save.untold = strs(d["untold"])
   const last = d["last"]
   if (last === "level" || last === "endless" || last === "daily") save.last = save.pools[last] ? last : null
   return save
@@ -204,6 +218,12 @@ export function mergeSaves(mine: SaveData, theirs: SaveData, base?: SaveData): S
   out.chests = sum(mine.chests, theirs.chests, base?.chests, 1e9)
   out.clam = base ? choose(mine.clam, theirs.clam, base.clam) : Math.max(mine.clam, theirs.clam)
   out.seen = mine.seen | theirs.seen
+  out.rounds = sum(mine.rounds, theirs.rounds, base?.rounds, 1e9)
+  out.since = base ? choose(mine.since, theirs.since, base.since) : Math.max(mine.since, theirs.since)
+  out.sides = sum(mine.sides, theirs.sides, base?.sides, 1e9)
+  // What either has shown is shown.
+  const shown = (base?.untold ?? []).filter((x) => !mine.untold.includes(x) || !theirs.untold.includes(x))
+  out.untold = [...new Set([...theirs.untold, ...mine.untold])].filter((x) => !shown.includes(x))
   out.pieces = choose(mine.pieces, theirs.pieces, base?.pieces)
   out.pool = choose(mine.pool, theirs.pool, base?.pool)
   out.splash = choose(mine.splash, theirs.splash, base?.splash)
@@ -294,16 +314,37 @@ export const won = (save: SaveData, index: number) => (save.lv[String(index)]?.s
 /** A level is open when it is the first or the one before it is won. */
 export const levelOpen = (save: SaveData, index: number) => index === 0 || won(save, index - 1)
 
-/** The level to play next: the first not won, then the first short of three shells; null when every pool has all three. */
-export function nextLevelIndex(save: SaveData): number | null {
-  for (let i = 0; i < LEVELS.length; i++) if (!won(save, i)) return i
-  for (let i = 0; i < LEVELS.length; i++) if ((save.lv[String(i)]?.s ?? 0) < 3) return i
-  return null
-}
-
 /** Endless and the daily pool open once the first world's third level is won. */
 export const OPEN_AFTER = 3
 export const endlessOpen = (save: SaveData) => won(save, OPEN_AFTER - 1)
+
+/** Pools of the levels in a row before Play brings a run, or the day's pool. */
+export const TOUR = 3
+
+export type NextUp = { readonly kind: "level"; readonly index: number } | { readonly kind: "endless" } | { readonly kind: "daily" }
+
+/**
+ * Where Play goes: a tour. The next pools not won yet, and after every three of
+ * them the open sea or the day's pool, in turn. `day`: today's pool, once it has
+ * been found. With every pool won the tour goes on through all of them, dealt
+ * anew: one still short of three shells, never the same one over and over.
+ */
+export function nextUp(save: SaveData, day: string | null = null): NextUp {
+  if (endlessOpen(save) && save.since >= TOUR) return save.sides % 2 === 1 && day !== null && day > save.daily.date ? { kind: "daily" } : { kind: "endless" }
+  return { kind: "level", index: nextPool(save) }
+}
+
+/** The first pool not won; then one after another from all over the sea. */
+export function nextPool(save: SaveData): number {
+  const fresh = LEVELS.findIndex((_, i) => !won(save, i))
+  if (fresh >= 0) return fresh
+  const order = ROUND.map((_, k) => ROUND[(save.rounds * STRIDE + k) % ROUND.length] as number)
+  return order.find((i) => (save.lv[String(i)]?.s ?? 0) < 3) ?? (order[0] as number)
+}
+/** All but the pools that teach. */
+const ROUND: readonly number[] = LEVELS.filter((l) => l.data.teach !== true).map((l) => l.index)
+/** From one place to another: it shares no factor with the number of pools, so it comes to them all. */
+const STRIDE = 27
 
 /** A local calendar day, as the daily pool's key. */
 export function today(now = new Date()): string {

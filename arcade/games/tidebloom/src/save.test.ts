@@ -6,7 +6,7 @@ import { test } from "node:test"
 import { GLOW, SPECIES } from "./core/creatures.ts"
 import { Game } from "./core/game.ts"
 import { LEVELS, type LevelRef, levelSetup } from "./core/levels.ts"
-import { addFriend, copySave, dayBefore, emptySave, endlessOpen, friendsFound, GOAL_WAITS, glowsFound, levelOpen, meetGoal, mergeSaves, nextLevelIndex, readSave, recordDaily, recordWin, START_PEARLS, today, totalShells, turnGoals } from "./save.ts"
+import { addFriend, copySave, dayBefore, emptySave, endlessOpen, friendsFound, GOAL_WAITS, glowsFound, levelOpen, meetGoal, mergeSaves, nextPool, nextUp, readSave, recordDaily, recordWin, START_PEARLS, today, totalShells, TOUR, turnGoals } from "./save.ts"
 
 test("anything unreadable reads as a fresh save, never a throw", () => {
   for (const junk of [null, undefined, 3, "x", [], [1, 2], { lv: 5 }, { lv: { 0: "x" } }, { cove: "no" }, { resume: { mode: "warp" } }]) {
@@ -111,19 +111,58 @@ test("levels open in order; endless and today's pool open after the third", () =
   const save = emptySave()
   assert.equal(levelOpen(save, 0), true)
   assert.equal(levelOpen(save, 1), false)
-  assert.equal(nextLevelIndex(save), 0)
+  assert.equal(nextPool(save), 0)
   assert.equal(endlessOpen(save), false)
   for (let i = 0; i < 3; i++) recordWin(save, i, 1, 9)
   assert.equal(levelOpen(save, 3), true)
   assert.equal(levelOpen(save, 4), false)
-  assert.equal(nextLevelIndex(save), 3)
+  assert.equal(nextPool(save), 3)
   assert.equal(endlessOpen(save), true)
+})
+
+test("Play is a tour: three pools, then the open sea or the day's pool in turn, before and after every pool is won", () => {
+  const save = emptySave()
+  const went: string[] = []
+  for (let n = 0; n < 24; n++) {
+    const up = nextUp(save, "2027-01-05")
+    went.push(up.kind)
+    if (up.kind === "level") {
+      recordWin(save, up.index, 1, 9)
+      save.rounds += 1
+      save.since += 1
+    } else {
+      save.since = 0
+      save.sides += 1
+      if (up.kind === "daily") recordDaily(save, "2027-01-05", 1)
+    }
+  }
+  const three = Array.from({ length: TOUR }, () => "level")
+  assert.deepEqual(went.slice(0, 16), [...three, "endless", ...three, "daily", ...three, "endless", ...three, "endless"], "the day's pool once a day")
+  assert.deepEqual(nextUp({ ...save, since: TOUR, sides: 1 }, null), { kind: "endless" }, "today's pool not found yet")
+})
+
+test("with every pool won, Play goes all round the sea: no pool again until most others have been, then those short of three shells", () => {
+  const save = emptySave()
   for (let i = 0; i < LEVELS.length; i++) recordWin(save, i, 1, 9)
-  assert.equal(nextLevelIndex(save), 0, "then the first short of three shells")
-  recordWin(save, 0, 3, 1)
-  assert.equal(nextLevelIndex(save), 1)
-  for (let i = 0; i < LEVELS.length; i++) recordWin(save, i, 3, 9)
-  assert.equal(nextLevelIndex(save), null)
+  const went = Array.from({ length: 70 }, () => {
+    const i = nextPool(save)
+    save.rounds += 1
+    return i
+  })
+  for (let i = 1; i < went.length; i++) assert.ok(!went.slice(Math.max(0, i - 20), i).includes(went[i] as number), `${went[i]} came back too soon`)
+  assert.ok(new Set(went).size >= 60)
+  for (let i = 0; i < LEVELS.length; i++) if (i !== 30 && i !== 50) recordWin(save, i, 3, 9)
+  assert.ok([30, 50].includes(nextPool(save)))
+  recordWin(save, 30, 3, 9)
+  recordWin(save, 50, 3, 9)
+  assert.ok(nextPool(save) >= 3, "all of them perfect: still somewhere to go, and not the teaching pools")
+})
+
+test("what is new and not shown yet: two devices keep it until either has shown it", () => {
+  const base = { ...emptySave(), untold: ["open", "place:1"] }
+  const mine = { ...copySave(base), untold: ["place:1", "look:pool:lagoon"] }
+  const theirs = { ...copySave(base), untold: ["open", "place:1", "treasure:castle"] }
+  assert.deepEqual(new Set(mergeSaves(mine, theirs, base).untold), new Set(["place:1", "look:pool:lagoon", "treasure:castle"]))
 })
 
 test("today's pool: a streak grows day after day, and a missed day starts it again", () => {
