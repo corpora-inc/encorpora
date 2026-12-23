@@ -221,7 +221,7 @@ test("a careless child finishes most levels, blind swaps far fewer, and care pay
   assert.ok(blind < careless * 0.72, `blind ${blind}, careless ${careless}`)
   assert.ok(middling > careless + 0.05 && careful > careless + 0.05, `${careless} ${middling} ${careful}`)
   assert.ok(rate("careless", 0, 8, 30) > 0.88, "the first garden is for everyone")
-  assert.ok(rate("middling", 72, 80, 30) < 0.96, "the last is not")
+  assert.ok(rate("careful", 72, 80, 30) < 0.96, "the last is not")
 })
 test("in every garden after the first, thinking of what it asks is worth far more than any match", () => {
   for (let p = 1; p < 10; p++) {
@@ -239,8 +239,8 @@ test("a child who saves a match for the wind does better than one who only sees 
     return n / 320
   }
   const [no, now, saves] = [won("no"), won("now"), won("saves")]
-  assert.ok(now > no + 0.15, `${no} ${now}`)
-  assert.ok(saves > now + 0.03, `${now} ${saves}`)
+  assert.ok(now > no + 0.2, `${no} ${now}`)
+  assert.ok(saves > now + 0.05, `${now} ${saves}`)
 })
 test("no two of all the levels are twins, and each garden and each sky has what no other has", () => {
   const all = Array.from({ length: LEVELS + ROUND }, (_, n) => n)

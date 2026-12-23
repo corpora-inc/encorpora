@@ -20,6 +20,7 @@ export type Child = {
 }
 export const CHILDREN = {
   blind: { sees: 1, minds: 0, plans: 0, wind: "no" },
+  young: { sees: 2, minds: 0.5, plans: 0, wind: "no" },
   careless: { sees: 5, minds: 0.85, plans: 0, wind: "now" },
   middling: { sees: 10, minds: 0.95, plans: 0.15, wind: "now" },
   careful: { sees: 99, minds: 1, plans: 0.3, wind: "saves", ahead: true },
@@ -71,6 +72,21 @@ function think(board: Board, seen: readonly Swap[], worth: (f: Foreseen) => numb
     }
   }
   return best
+}
+/** Hands with no thought in them that no level may pay: any legal swap, always the first, always the one in the far corner. */
+export const HANDS: Readonly<Record<string, (board: Board, rng: Rng) => Swap>> = {
+  any: (board, rng) => rng.pick(board.moves()),
+  first: (board) => board.moves()[0] as Swap,
+  corner: (board) => board.moves().at(-1) as Swap,
+}
+export function playHand(level: Level, seed: number, hand: string, given?: number): Board {
+  const board = new Board(level, seed)
+  if (given !== undefined) board.given = given
+  const rng = new Rng(seed ^ 0x51ab)
+  const how = HANDS[hand]
+  if (!how) throw new Error(`jellygust: no hand is called ${hand}`)
+  while (!board.over) board.play(...how(board, rng))
+  return board
 }
 /** A whole level, to its end. `given`: so many swaps, whatever the level gives. */
 export function playLevel(n: number, seed: number, child: Child, extra = 0, given?: number): Board {

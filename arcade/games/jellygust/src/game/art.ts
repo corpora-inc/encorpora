@@ -541,7 +541,7 @@ export function drawMist(g: G, s: number, layers: number, show: number, t: numbe
 
 // ─── The skies ───────────────────────────────────────────────────────────────
 
-export type Sky = { readonly top: string; readonly low: string; readonly far: string; readonly near: string; readonly plot: string; readonly plot2: string; readonly rim: string; readonly hedge: string }
+export type Sky = { readonly top: string; readonly low: string; readonly far: string; readonly near: string; readonly plot: string; readonly plot2: string; readonly rim: string; readonly hedge: string; /** Its clouds, where they are not white. */ readonly cloud?: string }
 export const SKIES: readonly Sky[] = [
   { top: "#5cb8ee", low: "#d9f3ff", far: "#9fd8a4", near: "#62b56c", plot: "#e2f3c4", plot2: "#d2eab0", rim: "#4b8f4e", hedge: "#3f8a4b" },
   { top: "#3fa0dc", low: "#ffeec2", far: "#b7cf6d", near: "#7da63f", plot: "#f5efc6", plot2: "#ece2ae", rim: "#7a7a35", hedge: "#6d8f34" },
@@ -552,7 +552,17 @@ export const SKIES: readonly Sky[] = [
   { top: "#3f7fc0", low: "#bfe6f5", far: "#8d9fb8", near: "#b5533f", plot: "#e8ecef", plot2: "#d9dfe4", rim: "#7d3a2e", hedge: "#8f4a3a" },
   { top: "#3b2f7a", low: "#f59a6b", far: "#6b4a8a", near: "#46306b", plot: "#e8d3e6", plot2: "#dabfda", rim: "#3a2560", hedge: "#5b3f7e" },
   { top: "#2f8f9c", low: "#d8f5e6", far: "#6fb7b8", near: "#2d7c88", plot: "#dcf2ec", plot2: "#c8e7e0", rim: "#1f5f6b", hedge: "#2f7f7a" },
-  { top: "#131a4a", low: "#5561ad", far: "#38438a", near: "#262f6b", plot: "#ccd3f4", plot2: "#b9c2ea", rim: "#1a2154", hedge: "#3d4a94" },
+  { top: "#131a4a", low: "#5561ad", far: "#38438a", near: "#262f6b", plot: "#ccd3f4", plot2: "#b9c2ea", rim: "#1a2154", hedge: "#3d4a94", cloud: "rgba(140,155,225,0.35)" },
+  // The nine skies, in the order of `BEYOND`.
+  { top: "#c98a72", low: "#ffe3b8", far: "#b9705c", near: "#8b4a45", plot: "#f8e6d4", plot2: "#efd6bd", rim: "#6e3634", hedge: "#7a5a4e", cloud: "rgba(255,238,222,0.7)" },
+  { top: "#a9c9c4", low: "#f1f6ea", far: "#c3d6cb", near: "#7fa69a", plot: "#e4efe2", plot2: "#d3e4d6", rim: "#4f786f", hedge: "#6f9a86" },
+  { top: "#6a4fa8", low: "#ffd98c", far: "#8f6fb8", near: "#5d4590", plot: "#f3e7fb", plot2: "#e6d4f3", rim: "#43306f", hedge: "#6d5a9c", cloud: "rgba(255,226,170,0.6)" },
+  { top: "#37b6a6", low: "#fdf6a8", far: "#f0b843", near: "#d98a2b", plot: "#fdf3cf", plot2: "#f8e5a8", rim: "#94581c", hedge: "#3f9a7a" },
+  { top: "#f48fae", low: "#fff0e2", far: "#e77f98", near: "#b84f74", plot: "#ffeaf0", plot2: "#fbd8e2", rim: "#8a3355", hedge: "#4f9a86", cloud: "rgba(255,244,248,0.8)" },
+  { top: "#1f8fe0", low: "#c4f1ff", far: "#7fc9ea", near: "#3f96c4", plot: "#e6f8ff", plot2: "#cfeefb", rim: "#1f5f8a", hedge: "#4aa3b8" },
+  { top: "#7dbb4a", low: "#fbf7c0", far: "#c8c24a", near: "#8f9a2c", plot: "#f6f6d0", plot2: "#e8ebae", rim: "#5d6a1c", hedge: "#6f8a2f" },
+  { top: "#2c3a4c", low: "#93a9b5", far: "#52687a", near: "#374a5a", plot: "#dbe4ea", plot2: "#c8d4dd", rim: "#22303d", hedge: "#435c63", cloud: "rgba(40,54,70,0.6)" },
+  { top: "#28306e", low: "#ff9fb0", far: "#5a4f9a", near: "#3a3778", plot: "#e2e0fa", plot2: "#d0ccf2", rim: "#272558", hedge: "#4a4a90", cloud: "rgba(255,190,205,0.4)" },
 ]
 const cloud = (g: G, x: number, y: number, s: number, color: string) => {
   g.fillStyle = color
@@ -583,12 +593,30 @@ export function drawSky(g: G, w: number, h: number, place: number, t: number, wi
     g.quadraticCurveTo(mx + mr * 0.72, my, mx + mr * Math.cos(-1.9), my + mr * Math.sin(-1.9))
     g.fillStyle = "#fff3c0"
     g.fill()
-  } else dot(g, w * 0.84, h * (place === 7 ? 0.62 : 0.1), u * 0.085, place === 7 ? "#ffd9a0" : "#fff3b8")
+  } else if (place === 17) {
+    // A storm: no sun, and rain that comes slantwise.
+    g.beginPath()
+    for (let i = 0; i < 34; i++) {
+      const x = ((((i * 0.137 + t * 0.55) % 1) + 1) % 1) * (w + 60) - 30
+      const y = (((i * 0.391 + t * 0.4) % 1) + 1) % 1 * h * 0.8
+      g.moveTo(x, y)
+      g.lineTo(x + u * 0.05, y + u * 0.018)
+    }
+    stroke(g, "rgba(214,230,240,0.45)", 2)
+  } else if (place === 18) {
+    // Lights that part in the middle and wave to both sides.
+    for (const [k, color] of ["rgba(125,240,200,0.3)", "rgba(140,190,255,0.3)", "rgba(255,170,220,0.28)"].entries()) for (const side of [-1, 1]) {
+      g.beginPath()
+      g.moveTo(w / 2 + side * w * 0.05, h * (0.3 - k * 0.05))
+      g.quadraticCurveTo(w / 2 + side * w * 0.26, h * (0.02 + k * 0.05 + Math.sin(t * 0.6 + k) * 0.02), w / 2 + side * w * 0.56, h * (0.22 - k * 0.04 + Math.sin(t * 0.5 + k * 2) * 0.02))
+      stroke(g, color, u * 0.07)
+    }
+  } else dot(g, w * (place === 12 ? 0.16 : 0.84), h * (place === 7 || place === 12 ? 0.62 : 0.1), u * (place === 16 ? 0.12 : 0.085), place === 7 ? "#ffd9a0" : place === 11 ? "rgba(255,255,255,0.75)" : place === 10 ? "#ffcf8a" : "#fff3b8")
   for (let i = 0; i < 5; i++) {
     const s = u * (0.07 + (i % 3) * 0.025)
     const span = w + s * 5
     const x = ((((i * 0.29 + 0.1) * span + t * (5 + i * 2) + wind * t * 0) % span) + span) % span - s * 2.5
-    cloud(g, x, h * (0.08 + ((i * 0.17) % 0.55)), s, place === 9 ? "rgba(140,155,225,0.35)" : place === 7 ? "rgba(255,190,170,0.4)" : "rgba(255,255,255,0.72)")
+    cloud(g, x, h * (0.08 + ((i * 0.17) % 0.55)), s, p.cloud ?? (place === 7 ? "rgba(255,190,170,0.4)" : "rgba(255,255,255,0.72)"))
   }
   const hill = (base: number, high: number, off: number, color: string) => {
     g.beginPath()
@@ -606,9 +634,33 @@ export function drawSky(g: G, w: number, h: number, place: number, t: number, wi
     stands(g, place, u * (0.05 + (i % 2) * 0.014), t + i, wind, i)
     g.restore()
   }
+  // Fog lies between the hills where the mist wanders.
+  if (place === 11) for (let i = 0; i < 6; i++) cloud(g, ((((i * 0.21 + t * 0.012) % 1.2) + 1.2) % 1.2 - 0.1) * w, h * (0.8 + (i % 3) * 0.035), u * 0.13, "rgba(255,255,255,0.55)")
   hill(0.93, 0.022, place * 2.1, p.near)
 }
 
+/** How deep it hangs, from side to side. */
+const UNDER: readonly (readonly number[])[] = [
+  [0.55, 0.62, 0.99, 0.71, 0.84, 0.42],
+  [0.35, 0.5, 0.66, 0.86, 1, 0.5],
+  [0.6, 0.94, 0.66, 0.62, 0.98, 0.56],
+  [0.42, 0.7, 0.78, 0.8, 0.7, 0.4],
+  [0.8, 0.98, 0.7, 0.5, 0.36, 0.22],
+  [0.5, 0.52, 0.76, 0.78, 1, 0.98, 0.5],
+  [0.3, 0.56, 1, 0.56, 0.3],
+  [0.7, 0.5, 0.92, 0.5, 0.92, 0.5, 0.7],
+  [0.5, 0.86, 0.98, 0.86, 0.5],
+  [0.28, 0.44, 0.7, 1, 0.62, 0.9, 0.36],
+  [0.9, 0.9, 0.6, 0.6, 0.9, 0.9],
+  [0.4, 0.46, 0.52, 0.5, 0.44, 0.4],
+  [0.34, 0.6, 0.6, 1, 0.6, 0.6, 0.34],
+  [0.98, 0.8, 0.62, 0.46, 0.32, 0.2],
+  [0.6, 0.8, 0.94, 1, 0.94, 0.8, 0.6],
+  [0.3, 0.34, 0.6, 0.98, 0.6, 0.34, 0.3],
+  [0.8, 0.4, 0.8, 0.98, 0.8, 0.4, 0.8],
+  [0.5, 0.98, 0.4, 0.86, 0.36, 0.7],
+  [0.94, 0.9, 0.5, 0.3, 0.5, 0.9, 0.94],
+]
 /** The piece of ground that floats: grass on top, earth and roots under it. `y` is the top of the earth. */
 export function drawIsland(g: G, x: number, y: number, w: number, deep: number, place: number, t: number): void {
   const p = SKIES[place] as Sky
@@ -620,11 +672,9 @@ export function drawIsland(g: G, x: number, y: number, w: number, deep: number, 
   }
   g.beginPath()
   g.moveTo(x, y)
-  const steps = 7
-  for (let i = 1; i < steps; i++) {
-    const k = i / steps
-    g.lineTo(x + w * k, y + deep * Math.sin(k * Math.PI) ** 0.7 * (i % 2 === 0 ? 0.72 : 1))
-  }
+  // Each place hangs in the air in its own shape.
+  const under = UNDER[place % UNDER.length] as readonly number[]
+  for (const [i, d] of under.entries()) g.lineTo(x + (w * (i + 1)) / (under.length + 1), y + deep * d)
   g.lineTo(x + w, y)
   g.closePath()
   both(g, "#a8744a", 4, "#6b4630")
@@ -725,6 +775,142 @@ function stands(g: G, place: number, s: number, t: number, wind: number, i: numb
       g.closePath()
       g.fillStyle = "#ffffff"
       g.fill()
+      break
+    case 10:
+      // Chimneys, and what goes up them.
+      path(g, [-s * 0.42, s * 0.4], [-s * 0.34, -s * 1.3], [s * 0.34, -s * 1.3], [s * 0.42, s * 0.4])
+      g.closePath()
+      g.fillStyle = "#a8564a"
+      g.fill()
+      path(g, [-s * 0.46, -s * 1.3], [s * 0.46, -s * 1.3])
+      stroke(g, "#6e3634", s * 0.2)
+      for (let k = 0; k < 3; k++) {
+        const up = (t * 0.22 + k / 3) % 1
+        dot(g, Math.sin(up * 5 + i) * s * 0.18, -s * (1.5 + up * 1.5), s * (0.16 + up * 0.22), `rgba(255,246,236,${0.75 * (1 - up)})`)
+      }
+      break
+    case 11:
+      // Reeds.
+      for (const k of [-0.6, -0.25, 0.1, 0.5]) {
+        g.beginPath()
+        g.moveTo(k * s, s * 0.3)
+        g.quadraticCurveTo(k * s, -s * 0.5, (k + 0.12 + lean) * s, -s * (1.1 + Math.abs(k)))
+        stroke(g, "#4f786f", s * 0.08)
+        oval(g, (k + 0.12 + lean) * s, -s * (1.15 + Math.abs(k)), s * 0.09, s * 0.26, "#8a6a4a")
+      }
+      break
+    case 12:
+      // A clock tower with its bell.
+      path(g, [-s * 0.4, s * 0.4], [-s * 0.4, -s * 1.3], [0, -s * 2], [s * 0.4, -s * 1.3], [s * 0.4, s * 0.4])
+      g.closePath()
+      g.fillStyle = "#43306f"
+      g.fill()
+      dot(g, 0, -s * 1.05, s * 0.27, "#ffe9b0")
+      path(g, [0, -s * 1.05], [Math.sin(t * 0.8 + i) * s * 0.18, -s * 1.05 - Math.cos(t * 0.8 + i) * s * 0.18])
+      stroke(g, "#43306f", s * 0.07)
+      g.save()
+      g.translate(0, -s * 0.62)
+      g.rotate(Math.sin(t * 2 + i) * 0.3)
+      path(g, [-s * 0.08, 0], [s * 0.08, 0], [s * 0.2, s * 0.42], [-s * 0.2, s * 0.42])
+      g.closePath()
+      g.fillStyle = "#ffd76b"
+      g.fill()
+      g.restore()
+      break
+    case 13:
+      // A seesaw, that goes.
+      path(g, [-s * 0.3, s * 0.3], [0, -s * 0.4], [s * 0.3, s * 0.3])
+      g.closePath()
+      g.fillStyle = "#1f7f74"
+      g.fill()
+      g.save()
+      g.translate(0, -s * 0.44)
+      g.rotate(Math.sin(t * 1.2 + i) * 0.34)
+      path(g, [-s * 1.1, 0], [s * 1.1, 0])
+      stroke(g, "#c0392f", s * 0.16)
+      dot(g, -s * 0.95, -s * 0.24, s * 0.2, "#fffbe0")
+      dot(g, s * 0.95, -s * 0.24, s * 0.2, "#fffbe0")
+      g.restore()
+      break
+    case 14:
+      // Plants with leaves like Pip.
+      pole(1.2, "#3f7f6e")
+      for (const [x, y, k] of [[0, -1.4, 0.5], [-0.42, -0.6, 0.34], [0.42, -0.8, 0.34]] as const) {
+        g.save()
+        g.translate(x * s, y * s)
+        g.scale(s * k * (1 + Math.sin(t * 2 + i + x) * 0.05), s * k)
+        g.beginPath()
+        g.moveTo(0, 1)
+        g.quadraticCurveTo(-1.5, -0.1, -0.78, -0.74)
+        g.quadraticCurveTo(-0.3, -1.06, 0, -0.5)
+        g.quadraticCurveTo(0.3, -1.06, 0.78, -0.74)
+        g.quadraticCurveTo(1.5, -0.1, 0, 1)
+        g.fillStyle = "#1f9d98"
+        g.fill()
+        g.restore()
+      }
+      break
+    case 15: {
+      // Kites on long strings.
+      const [x, y] = [Math.sin(t * 0.9 + i) * s * 0.5 + s * 0.4, -s * (2.5 + (i % 2) * 0.9)]
+      g.beginPath()
+      g.moveTo(0, s * 0.3)
+      g.quadraticCurveTo(s * 0.5, -s * 0.9, x, y)
+      stroke(g, "#ffffff", s * 0.05)
+      path(g, [x, y - s * 0.5], [x + s * 0.36, y], [x, y + s * 0.44], [x - s * 0.36, y])
+      g.closePath()
+      g.fillStyle = ["#ef4f5f", "#ffd23f", "#8a5be0", "#ff8f3f", "#2f9f6a"][i % 5] as string
+      g.fill()
+      break
+    }
+    case 16:
+      // A windmill.
+      path(g, [-s * 0.42, s * 0.4], [-s * 0.2, -s * 1.2], [s * 0.2, -s * 1.2], [s * 0.42, s * 0.4])
+      g.closePath()
+      g.fillStyle = "#fffdf0"
+      g.fill()
+      g.save()
+      g.translate(0, -s * 1.2)
+      g.rotate(t * 0.8 + i)
+      for (let k = 0; k < 4; k++) {
+        g.rotate(TAU / 4)
+        path(g, [0, 0], [s * 0.95, -s * 0.05], [s * 0.95, s * 0.22], [s * 0.2, s * 0.16])
+        g.closePath()
+        g.fillStyle = "#d9654d"
+        g.fill()
+      }
+      dot(g, 0, 0, s * 0.12, "#5d6a1c")
+      g.restore()
+      break
+    case 17: {
+      // A pine that the gale has bent, and goes on bending.
+      const bend = 0.7 + Math.sin(t * 3 + i) * 0.12
+      g.beginPath()
+      g.moveTo(0, s * 0.3)
+      g.quadraticCurveTo(0, -s * 0.9, bend * s, -s * 1.5)
+      stroke(g, "#22303d", s * 0.16)
+      for (const [k, long] of [[0.4, 0.9], [0.65, 0.75], [0.9, 0.55]] as const) {
+        const [x, y] = [bend * s * k * k, s * 0.3 - s * 1.8 * k]
+        path(g, [x, y - s * 0.16], [x + s * long, y + s * 0.02], [x, y + s * 0.2])
+        g.closePath()
+        g.fillStyle = "#2d4a4c"
+        g.fill()
+      }
+      break
+    }
+    case 18:
+      // Two flags on one pole, one to each side.
+      pole(1.9, "#272558", 0.1)
+      for (const side of [-1, 1]) {
+        g.beginPath()
+        g.moveTo(0, -s * 1.9)
+        g.quadraticCurveTo(side * s * 0.5, -s * (2.1 + Math.sin(t * 4 + i) * 0.1), side * s * 1.05, -s * 1.75)
+        g.lineTo(side * s * 1.0, -s * 1.35)
+        g.quadraticCurveTo(side * s * 0.5, -s * (1.65 + Math.sin(t * 4 + i) * 0.1), 0, -s * 1.42)
+        g.closePath()
+        g.fillStyle = side < 0 ? "#7df0c8" : "#ffaadc"
+        g.fill()
+      }
       break
     default:
       pole(1.1, "#8f9be0")

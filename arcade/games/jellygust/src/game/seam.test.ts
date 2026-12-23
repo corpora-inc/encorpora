@@ -12,7 +12,8 @@ import { SAVE, type SaveData } from "../save.ts"
 import { WARDROBE } from "../wardrobe.ts"
 import { BASKET_EVERY, Seam, scoreOf, SECOND_WIND, sunsFor } from "./seam.ts"
 import { ALL_LINES, doneLines, WORDS } from "./words.ts"
-import { levelOf, RULE } from "../core/levels.ts"
+import { BEYOND, LEVELS, levelOf, placeOf, ROUND, RULE, UNDER } from "../core/levels.ts"
+import { SKIES } from "./art.ts"
 
 async function ready(options: FakeOptions = {}) {
   const fake = fakeArcade({ skus: WARDROBE.skus, ...options })
@@ -190,4 +191,20 @@ test("swaps added after a loss make finishing easier, and no sun", async () => {
   const eased = swap(20, 9)
   assert.equal(eased.given, plain.given + 8)
   assert.equal(sunsFor(eased), sunsFor(plain))
+})
+test("no line is said of a kite, of mist or of dusk that did not happen: under High Kites nothing comes down", () => {
+  for (let n = 0; n < LEVELS + ROUND; n++) {
+    const level = levelOf(n)
+    const lines = doneLines(level)
+    const says = (words: RegExp) => lines.some((l) => words.test(l))
+    assert.equal(says(/\bdown\b|grass/i), level.kites.length > 0 && !level.floats, `level ${n + 1}`)
+    assert.equal(says(/away!|the sky|fly!$/i) && !says(/they fly/i), level.kites.length > 0 && level.floats && level.clocks.length === 0, `level ${n + 1}`)
+    assert.equal(says(/\bmist\b/i), level.mist.some((m) => m > 0) && !level.creeps, `level ${n + 1}`)
+    assert.equal(says(/dusk/i), level.creeps, `level ${n + 1}`)
+  }
+})
+test("the picture that announces a sky is of the place the child then gets, and no two places look alike", () => {
+  const places = [...Array.from({ length: 10 }, (_, p) => p * 8), ...BEYOND.map((_, k) => LEVELS + k * UNDER)].map(placeOf)
+  assert.deepEqual(places, SKIES.map((_, i) => i))
+  for (const key of ["top", "near", "plot", "hedge"] as const) assert.equal(new Set(SKIES.map((s) => s[key])).size, SKIES.length, key)
 })

@@ -5,6 +5,7 @@
 import { ease, Particles, type PopStyle, Pops, Spring, Squash } from "../../../../parts/fx/index.ts"
 import { cellRect, centerOf, type Grid, gridMarks } from "../../../../parts/grid/index.ts"
 import { ALONG, BELL, type Board, CLOCK, CELLS, COLS, colAt, KITE, type Piece, type Played, rowAt, ROWS, SLEEPER, type Step, type Swap, UPDOWN, WHIRL, type Wind } from "../core/board.ts"
+import type { Level } from "../core/levels.ts"
 import type { KiteId } from "../wardrobe.ts"
 import { drawBell, drawClock, drawHedge, drawJelly, drawKite, drawMist, drawSleeper, INK, JELLIES, SKIES } from "./art.ts"
 
@@ -41,6 +42,29 @@ export type StageEvents = {
 export const TIMING = { swap: 0.16, pop: 0.15, rest: 0.03, mix: 0.7, back: 0.15 } as const
 const fallFor = (cells: number) => 0.1 + 0.062 * cells
 
+/** Half as tall as this, in cells. */
+const MARK = 0.11
+/**
+ * The arrows at the garden's edge that say where the wind will come from. They
+ * stand where four cells meet, in the corner between the jellies and never on a
+ * face; and inside the frame, on the smallest phone too.
+ */
+export function edgeMarks(grid: Grid, { takes, parts }: Pick<Level, "takes" | "parts">, wind: Wind, now: boolean, slip: number): { readonly x: number; readonly y: number; readonly turn: number }[] {
+  const { box, cw, ch } = grid
+  const deep = now ? [0, 1] : [0]
+  const lines = now ? [1, 3, 5] : [3]
+  const into = (n: number) => cw * (0.08 + n * 0.13 + slip * 0.05)
+  const down = takes === "row" ? [] : lines.flatMap((k) => deep.map((n) => ({ x: box.x + k * cw, y: box.y + into(n), turn: Math.PI / 2 })))
+  const sides = parts ? ([-1, 1] as const) : ([wind > 0 ? 1 : -1] as const)
+  // To both sides: at each edge, on its way out.
+  const across = takes === "column" ? [] : lines.flatMap((k) => deep.flatMap((n) => sides.map((way) => {
+    const right = parts ? way > 0 : way < 0
+    const off = parts ? cw * 0.34 - into(n) : into(n)
+    return { x: right ? box.x + box.w - off : box.x + off, y: box.y + k * ch, turn: way > 0 ? 0 : Math.PI }
+  })))
+  return [...down, ...across]
+}
+
 export class Stage {
   board: Board | null = null
   kite: KiteId = "diamond"
@@ -55,8 +79,8 @@ export class Stage {
   hint: Swap | null = null
   /** A hand that shows the swap, not only two that lean to one another. */
   hand = false
-  /** A power nobody here has used yet: whoever has one swells and sinks. */
-  novel = false
+  /** The kinds of power this child has not used on purpose yet: whoever has one swells and sinks. */
+  novel: ReadonlySet<number> = new Set()
   /** Where lifted mist flies to: its number over the board. */
   goal: readonly [number, number] = [90, 40]
   /** Seconds the mist that is left still breathes, so that it is seen: the first time, longest. */
@@ -71,6 +95,7 @@ export class Stage {
   private clock = 0
   private hintT = 0
   private ways = 0
+  private pace = 1
   private streak: { wind: Wind; t: number } | null = null
   private readonly lean = new Spring(0, 60, 0.5)
   private readonly on: StageEvents
@@ -232,9 +257,11 @@ export class Stage {
       const hit = [...step.cleared, ...step.made].map((c) => c.cell)
       if (i === 0 && wind !== 0 && takes !== "column") for (const row of new Set(hit.map(rowAt))) this.beams.push({ cell: row * COLS + 2, power: ALONG, t: 0 })
       if (i === 0 && wind !== 0 && takes !== "row") for (const col of new Set(hit.map(colAt))) this.beams.push({ cell: col + 2 * COLS, power: UPDOWN, t: 0 })
+      // A long chain gathers speed: from the fourth link on they fall quicker.
+      this.pace = i < 3 ? 1 : 0.55
       const fall = this.link(step, takes === "column" ? 0 : wind, up)
       this.on.link(step)
-      this.later(Math.max(0.2, this.on.inTime(TIMING.pop + fall + TIMING.rest)), () => run(i + 1))
+      this.later(Math.max(i < 3 ? 0.2 : 0.16, this.on.inTime(TIMING.pop * this.pace + fall + TIMING.rest)), () => run(i + 1))
     }
     this.later(TIMING.swap, () => run(0))
   }
@@ -263,21 +290,22 @@ export class Stage {
     }
     for (const f of step.fired) this.beams.push({ ...f, t: 0 })
     let longest = 0
-    this.later(TIMING.pop, () => {
+    const { pace } = this
+    this.later(TIMING.pop * pace, () => {
       for (const s of step.slides) {
         const a = this.actors.get(s.id)
         if (!a) continue
-        this.send(a, s.to, fallFor(Math.abs(colAt(s.to) - colAt(s.from)) + Math.abs(rowAt(s.to) - rowAt(s.from))), "fall")
+        this.send(a, s.to, this.pace * fallFor(Math.abs(colAt(s.to) - colAt(s.from)) + Math.abs(rowAt(s.to) - rowAt(s.from))), "fall")
       }
       for (const f of step.fresh) {
         const [dx, dy] = wind !== 0 && this.board?.level.parts ? [colAt(f.from) < COLS / 2 ? f.back : -f.back, 0] : wind === 0 ? [0, up ? f.back : -f.back] : [-wind * f.back, 0]
         const a = this.actor(f.piece, colAt(f.from) + dx, rowAt(f.from) + dy)
         a.door = [colAt(f.from), rowAt(f.from)]
-        this.send(a, f.to, fallFor(Math.abs(colAt(f.to) - a.x) + Math.abs(rowAt(f.to) - a.y)), "fall")
+        this.send(a, f.to, this.pace * fallFor(Math.abs(colAt(f.to) - a.x) + Math.abs(rowAt(f.to) - a.y)), "fall")
       }
     })
-    for (const s of step.slides) longest = Math.max(longest, fallFor(Math.abs(colAt(s.to) - colAt(s.from)) + Math.abs(rowAt(s.to) - rowAt(s.from))))
-    for (const f of step.fresh) longest = Math.max(longest, fallFor(f.back + Math.abs(colAt(f.to) - colAt(f.from)) + Math.abs(rowAt(f.to) - rowAt(f.from))))
+    for (const s of step.slides) longest = Math.max(longest, this.pace * fallFor(Math.abs(colAt(s.to) - colAt(s.from)) + Math.abs(rowAt(s.to) - rowAt(s.from))))
+    for (const f of step.fresh) longest = Math.max(longest, this.pace * fallFor(f.back + Math.abs(colAt(f.to) - colAt(f.from)) + Math.abs(rowAt(f.to) - rowAt(f.from))))
     return longest
   }
   private leave(id: number, how: Actor["how"]): void {
@@ -428,6 +456,16 @@ export class Stage {
       g.fill()
       // Grass where a kite may land, while there is one to bring down.
       if (board.level.kites.length > 0 && board.left.kites > 0 && board.lands(c)) {
+        if (board.level.floats) {
+          // Kites go home to the sky here: a bit of cloud along the top.
+          g.fillStyle = "#ffffff"
+          for (const [x, d] of [[0.16, 0.11], [0.38, 0.15], [0.62, 0.13], [0.84, 0.1]] as const) {
+            g.beginPath()
+            g.arc(r.x + s * x, r.y + s * 0.05 + Math.sin(t * 1.4 + x * 9 + c) * s * 0.015, s * d, 0, Math.PI * 2)
+            g.fill()
+          }
+          continue
+        }
         g.fillStyle = "#3f9a45"
         for (let i = 0; i < 5; i++) {
           const x = r.x + s * (0.12 + i * 0.19)
@@ -488,7 +526,7 @@ export class Stage {
       size *= 1.1
     }
     if (a.no > 0) x += Math.sin(a.no * 52) * 0.09 * (a.no / 0.36)
-    if (this.novel && a.piece.kind < KITE && a.piece.power > 0) size *= 1 + Math.sin(this.time * 6) * (this.calm ? 0.03 : 0.1)
+    if (a.piece.kind < KITE && this.novel.has(a.piece.power)) size *= 1 + Math.sin(this.time * 6) * (this.calm ? 0.03 : 0.1)
     if (hint && a.t >= 1 && hint.includes(cell)) {
       const other = hint[0] === cell ? hint[1] : hint[0]
       const k = Math.max(0, Math.sin(this.hintT * 4)) * (this.calm ? 0.1 : 0.2)
@@ -503,7 +541,8 @@ export class Stage {
         size *= k < 0.35 ? 1 + k * 0.7 : (1.24 * (1 - k)) / 0.65
         g.globalAlpha = k < 0.5 ? 1 : (1 - k) * 2
       } else if (a.how === "land") {
-        y += ease.in(Math.min(1, k * 2)) * 0.3
+        // Home is down on the grass, or up in the sky.
+        y += ease.in(Math.min(1, k * 2)) * (this.board?.level.floats ? -0.3 : 0.3)
         size *= 1 + Math.sin(k * Math.PI) * 0.35
         spin = this.calm ? 0 : Math.sin(k * 14) * 0.2
         g.globalAlpha = Math.min(1, (1 - k) * 3)
@@ -609,33 +648,21 @@ export class Stage {
         g.stroke()
       }
     } else if (board.nextWind !== 0 && !board.over && !this.busy) {
-      // From the first swap of the count they stand at the side it will come from, one and still; two that move when it is now.
-      const wind = board.nextWind
+      // From the first swap of the count they stand at the side it will come from, few and still; twice as many, that move, when it is now.
       const now = board.wind !== 0
       const slip = this.calm || !now ? 0.5 : (t * 1.6) % 1
-      const mark = (x: number, y: number, turn: number) => {
-        for (const [color, w] of [[INK, 0.15], ["#ffffff", 0.08]] as const) {
-          g.save()
-          g.translate(x, y)
-          g.rotate(turn)
-          g.strokeStyle = color
-          g.lineWidth = cw * w
-          g.beginPath()
-          g.moveTo(-cw * 0.1, -cw * 0.17)
-          g.lineTo(cw * 0.07, 0)
-          g.lineTo(-cw * 0.1, cw * 0.17)
-          g.stroke()
-          g.restore()
-        }
-      }
-      if (takes !== "row") for (const col of now ? [1, 2.5, 4] : [2.5]) for (const n of now ? [0, 1] : [0]) mark(grid.box.x + (col + 0.5) * cw, Math.max(outer.y, cw * 0.08) + n * cw * 0.24 + slip * cw * 0.12 + cw * 0.17, Math.PI / 2)
-      if (takes !== "column") for (const row of now ? [1, 2.5, 4] : [2.5]) for (const n of now ? [0, 1] : [0]) {
-        // Inside the frame, on the smallest phone too.
-        const x = (wind > 0 ? Math.max(outer.x, cw * 0.08) : outer.x + outer.w - cw * 0.08) + wind * (n * cw * 0.24 + slip * cw * 0.12 + cw * 0.17)
-        const y = grid.box.y + (row + 0.5) * grid.ch
-        if (!board.level.parts) mark(x, y, wind > 0 ? 0 : Math.PI)
-        // To both sides: at each edge, on its way out.
-        else for (const out of [-1, 1]) mark(outer.x + outer.w / 2 + out * (outer.w / 2 - cw * (0.3 + n * 0.24)), y, out > 0 ? 0 : Math.PI)
+      for (const { x, y, turn } of edgeMarks(grid, board.level, board.nextWind, now, slip)) for (const [color, w] of [[INK, 0.12], ["#ffffff", 0.065]] as const) {
+        g.save()
+        g.translate(x, y)
+        g.rotate(turn)
+        g.strokeStyle = color
+        g.lineWidth = cw * w
+        g.beginPath()
+        g.moveTo(-cw * 0.06, -cw * MARK)
+        g.lineTo(cw * 0.06, 0)
+        g.lineTo(-cw * 0.06, cw * MARK)
+        g.stroke()
+        g.restore()
       }
     }
     g.restore()

@@ -361,9 +361,20 @@ export class Board {
     return sum
   }
 
-  /** A swap that sets off a breeze or a whirl, for the hand that shows what they do; `null`: none does now. */
-  usesPower(): Swap | null {
-    return this.moves().find((s) => this.foresee(...s, 0).fired > 0) ?? null
+  /** The powers a swap itself sets off: those it matches, or two that change places. Not what a gust or another power sweeps up. */
+  setsOff(a: number, b: number): Piece[] {
+    return this.swapped(a, b, () => {
+      const [x, y] = [this.at[a] as Piece, this.at[b] as Piece]
+      const cells = new Set([...(x.power > 0 && y.power > 0 ? [a, b] : []), ...this.groups().flatMap((g) => g.cells)])
+      return [...cells].flatMap((c) => {
+        const p = this.at[c]
+        return p && p.kind < KITE && p.power > 0 ? [p] : []
+      })
+    })
+  }
+  /** A swap that sets off one of these kinds of power, for the hand that shows what they do; `null`: none does now. */
+  usesPower(kinds: ReadonlySet<number>): Swap | null {
+    return this.moves().find((s) => this.setsOff(...s).some((p) => kinds.has(p.power))) ?? null
   }
   /** How much of all it asked for is done, 0 to 1. */
   get done(): number {

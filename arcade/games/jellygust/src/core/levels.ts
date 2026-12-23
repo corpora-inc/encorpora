@@ -106,7 +106,8 @@ type Recipe = { readonly shape: string; readonly kinds: number; readonly mist?: 
 /** The first garden, by hand: each thing alone, then with what is known. */
 const FIRST: readonly Recipe[] = [
   { shape: "full", kinds: 4, mist: "middle", gust: 0 },
-  { shape: "round", kinds: 4, mist: "foot", gust: 0 },
+  // High and low: whoever only plays at the foot, where every match shakes the most down, leaves half of it.
+  { shape: "round", kinds: 4, mist: "bands", gust: 0 },
   { shape: "full", kinds: 4, mist: "block", gust: 4 },
   { shape: "full", kinds: 4, kites: 1, gust: 4 },
   { shape: "hat", kinds: 4, kites: 1, mist: "middle", gust: 4 },
@@ -150,7 +151,8 @@ function recipe(place: number, i: number): Recipe {
   }
 }
 
-export const placeOf = (n: number): number => (n < LEVELS ? Math.floor(n / EACH) : Math.floor(n / 4) % PLACES.length)
+/** Which of the pictures a level stands in: a garden's, or past them a sky's own. */
+export const placeOf = (n: number): number => (n < LEVELS ? Math.floor(n / EACH) : PLACES.length + skyOf(n))
 /** Which sky a level past the last garden is under; -1 in the gardens. */
 export const skyOf = (n: number): number => (n < LEVELS ? -1 : Math.floor((n - LEVELS) / UNDER) % BEYOND.length)
 
@@ -200,7 +202,7 @@ function beyond(sky: number, i: number): Recipe {
 const more = (r: Recipe): Recipe => ({ ...r, ...(r.mist ? { thick: 2 } : {}), ...(r.sleepers ? { deep: true } : {}), ...(r.basket ? { basket: r.basket + 4 } : {}), ...(r.bells ? { bells: Math.min(4, r.bells + 1) } : {}), ...(r.clocks ? { clocks: Math.min(6, r.clocks + 2) } : {}) })
 
 /** Raise it when a level's ground or the board's rules change: a level half done under another is dealt anew. */
-export const RULE = 4
+export const RULE = 5
 
 /** A level on one of the grounds it could have. Which it has is searched for and measured (`tools/budgets.ts`): one where thinking pays. */
 export function makeLevel(n: number, ground: number, budget = 24, suns: readonly [number, number] = [3, 7]): Level {

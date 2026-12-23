@@ -5,18 +5,19 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 
 import type { Json, LoadResult } from "../../../../kit/src/index.ts"
+import { centerOf, fitGrid } from "../../../../parts/grid/index.ts"
 import { Rng } from "../../../../parts/rng/index.ts"
 import { fakeArcade } from "../../../../parts/seam/fake.ts"
 import { FakeElement, fakePage } from "../../../../parts/shell/page.ts"
-import { BELL, type Board, COLS, colAt, PAIRS, type Played } from "../core/board.ts"
+import { ALONG, BELL, type Board, COLS, colAt, PAIRS, type Played, UPDOWN, WHIRL } from "../core/board.ts"
 import { WORDS } from "./words.ts"
 import { SAVE, type SaveData } from "../save.ts"
 import { drawWay } from "./art.ts"
 import { startGame } from "./app.ts"
-import { ALL_SEEN } from "./seam.ts"
-import type { Stage } from "./stage.ts"
+import { ALL_SEEN, usedBit } from "./seam.ts"
+import { edgeMarks, type Stage } from "./stage.ts"
 
-type Hook = { swap: (a: number, b: number) => void; win: () => void; fullest: (news: readonly string[]) => void; lose: () => void; start: (n: number) => void; board: () => Board | null; stage: Stage; at: (c: number) => { x: number; y: number } }
+type Hook = { windy: () => void; swap: (a: number, b: number) => void; win: () => void; fullest: (news: readonly string[]) => void; lose: () => void; start: (n: number) => void; board: () => Board | null; stage: Stage; at: (c: number) => { x: number; y: number } }
 
 function open(load?: Promise<LoadResult> | Partial<SaveData>, size: readonly [number, number] = [390, 844], pilot = false) {
   const page = fakePage()
@@ -411,12 +412,12 @@ test("no card opens before the third swap, on three hundred deals of the first l
        hook().swap(a, b)
        for (let k = 0; k < 400 && hook().stage.busy; k++) frames(1 / 20, 1 / 20)
        assert.equal(inside(page, ".sheet", ".how-panel"), null, `deal ${deal}`)
-       if (hook().stage.novel) powers += 1
+       if (hook().stage.novel.size > 0) powers += 1
      }
-     if (hook().stage.novel && !board().over && board().used >= 2) {
+     if (hook().stage.novel.size > 0 && !board().over && board().used >= 2) {
        frames(1.4, 1 / 20)
        const { hint, hand } = hook().stage
-       const use = board().usesPower()
+       const use = board().usesPower(hook().stage.novel)
        if (use) assert.deepEqual([hint, hand], [use, true])
      }
     }
@@ -481,13 +482,14 @@ test("the card says one true thing of the board: its longest chain, its greatest
   const { freed } = board()
   assert.ok(freed > 0)
 })
-test("every find can be touched, and does something; the next three are there as shapes", async () => {
+test("every find can be touched, and does something; all that is still to come is there as shapes", async () => {
   const { page, settle, frames, strokes } = open({ ...KNOWN, seeds: 40 })
   await settle()
   page.one(".tile.garden")?.click()
   const finds = page.all("button.find")
   assert.ok(finds.length >= 6)
-  assert.equal(page.all(".shade-find").length, 3)
+  assert.equal(page.all(".shade-find").length, 30 - finds.length, "and all that is to come has its shape")
+  assert.equal(page.all(".leaf.blank").length, 0, "no page of dots")
   for (const f of finds) {
     f.click()
     const before = strokes.n
@@ -512,4 +514,190 @@ test("the arrow of the wind is whole inside its box, whichever way it points", (
     assert.ok(width > 0)
     for (const [x, y] of at) for (const v of [dx + x * Math.cos(turn) - y * Math.sin(turn), dy + x * Math.sin(turn) + y * Math.cos(turn)]) assert.ok(v - width / 2 >= 0 && v + width / 2 <= 34, `${way}: ${v}`)
   }
+})
+
+test("each kind of power is taught until that kind has been used on purpose: not by luck, not by a gust, not by another kind", async () => {
+  const { settle, hook, board, rest, stored } = open({ seen: ALL_SEEN & ~usedBit(ALONG) & ~usedBit(UPDOWN) & ~usedBit(WHIRL) })
+  await settle()
+  const known = (power: number) => ((stored<SaveData>()?.seen ?? 0) & usedBit(power)) !== 0
+  /** A power put on a jelly of a swap that matches: on the one that moves, or on one it comes to. */
+  const lay = (power: number, own: boolean) => {
+    hook().start(1)
+    rest()
+    for (const [a, b] of board().moves()) for (const c of own ? [a, b] : board().floor.map((_, i) => i)) {
+      const p = board().at[c]
+      if (!p || p.kind > 5 || (!own && (c === a || c === b))) continue
+      board().at[c] = { ...p, power }
+      if (board().setsOff(a, b).length === 1) return [a, b] as const
+      board().at[c] = p
+    }
+    throw new Error("no swap for it")
+  }
+  hook().swap(...lay(ALONG, false))
+  rest()
+  await settle()
+  assert.deepEqual([ALONG, UPDOWN, WHIRL].map(known), [false, false, false], "it happened to lie there")
+  hook().swap(...lay(ALONG, true))
+  rest()
+  await settle()
+  assert.deepEqual([ALONG, UPDOWN, WHIRL].map(known), [true, false, false], "the child moved it, and only that kind is known")
+  // The hand has shown a whirl's use: doing it then is on purpose.
+  hook().stage.novel = new Set([WHIRL])
+  const swap = lay(WHIRL, false)
+  hook().stage.novel = new Set([WHIRL])
+  for (let i = 0; i < 90 && hook().stage.hint === null; i++) rest()
+  assert.equal(hook().stage.hand, true)
+  hook().swap(...((hook().stage.hint ?? swap) as [number, number]))
+  rest()
+  await settle()
+  assert.equal(known(WHIRL), true)
+  assert.equal(known(UPDOWN), false)
+})
+test("the card shows what suns are for: the way to the next kite, and what was just won going in", async () => {
+  const { page, settle, hook, rest, frames } = open(KNOWN)
+  await settle()
+  hook().start(0)
+  rest()
+  hook().win()
+  rest()
+  frames(1.5)
+  const way = page.one(".sunward")
+  assert.match(way?.getAttribute("aria-label") ?? "", /^Suns for the next kite: [123] of 7$/)
+  assert.ok(way?.querySelector(".shade"), "with the shape of what comes")
+  page.all("button").find((b) => b.getAttribute("aria-label") === "Home")?.click()
+  frames(0.6)
+  page.one(".tile.looks")?.click()
+  assert.equal(page.all(".near").length, 7, "and the shelf says of each kite what brings it")
+})
+
+test("the wind's arrows at the edge stand on nobody's face, whichever way it blows, and inside the frame", () => {
+  for (const w of [288, 306, 600]) {
+    const grid = fitGrid({ cols: COLS, rows: 6, area: { x: 4, y: 90, w, h: w }, frame: 7, most: 96 })
+    for (const takes of ["row", "column", "both"] as const) for (const parts of [false, true]) for (const wind of [-1, 1] as const) for (const now of [false, true]) for (const slip of [0, 0.5, 1]) {
+      const marks = edgeMarks(grid, { takes, parts }, wind, now, slip)
+      assert.ok(marks.length > 0)
+      for (const m of marks) {
+        assert.ok(m.x > grid.box.x && m.x < grid.box.x + grid.box.w && m.y > grid.box.y && m.y < grid.box.y + grid.box.h)
+        // A jelly is 0.4 of a cell about its middle; an arrow reaches 0.13 from its own.
+        for (let c = 0; c < 36; c++) {
+          const { x, y } = centerOf(grid, c)
+          assert.ok(Math.hypot(x - m.x, y - m.y) > grid.cw * 0.4, `${takes} ${parts} ${wind} ${now} ${slip}: on cell ${c}`)
+        }
+      }
+    }
+  }
+})
+test("a gust that sweeps a power up teaches nothing", async () => {
+  const { settle, hook, board, rest, stored } = open({ seen: ALL_SEEN & ~usedBit(ALONG) & ~usedBit(UPDOWN) & ~usedBit(WHIRL) })
+  await settle()
+  hook().start(2)
+  rest()
+  hook().windy()
+  for (const [a, b] of board().moves()) for (const c of board().foresee(a, b).hit) {
+    const p = board().at[c]
+    if (!p || p.kind > 5) continue
+    board().at[c] = { ...p, power: UPDOWN }
+    if (board().setsOff(a, b).length === 0 && board().foresee(a, b).fired > 0) {
+      hook().swap(a, b)
+      rest()
+      await settle()
+      assert.equal((stored<SaveData>()?.seen ?? 0) & usedBit(UPDOWN), 0)
+      return
+    }
+    board().at[c] = p
+  }
+  assert.fail("no gust sweeps one up")
+})
+test("a whole visit by keyboard alone: levels played and finished, the next one, the menu, every page and back", async () => {
+  const { page, settle, hook, board, rest, frames, of } = open(KNOWN)
+  await settle()
+  const press = (key: string, many = 1) => {
+    for (let i = 0; i < many; i++) page.press(key)
+  }
+  press("Enter")
+  await settle()
+  let finished = 0
+  for (let swaps = 0; swaps < 400 && finished < 3; swaps++) {
+    if (page.one(".level-card")) {
+      finished += of("round.end").length > finished ? 1 : 0
+      frames(1)
+      page.press("Enter")
+      await settle()
+    }
+    rest()
+    if (!hook().board() || board().over) {
+      frames(1.5)
+      continue
+    }
+    const { used } = board()
+    const [a, b] = board().lesson()
+    press("ArrowLeft", COLS)
+    press("ArrowUp", COLS)
+    press("ArrowRight", colAt(a))
+    press("ArrowDown", Math.floor(a / COLS))
+    press(" ")
+    press(b === a + 1 ? "ArrowRight" : "ArrowDown")
+    rest()
+    assert.equal(board().used, used + 1, `swap ${swaps}`)
+    frames(1.5)
+  }
+  assert.ok(finished >= 3, `${finished} levels`)
+  // A key too soon after a screen has turned falls: a child sees it first.
+  const seen = () => new Promise((resolve) => setTimeout(resolve, 500))
+  /** The arrows have gone to it (the page here has no places to go by), and Enter presses it. */
+  const go = async (what: FakeElement | null | undefined) => {
+    assert.ok(what)
+    what.focus()
+    await seen()
+    press("Enter")
+    await settle()
+    frames(0.6)
+  }
+  frames(2)
+  if (page.one(".level-card")) await go(inside(page, ".level-card", ".primary"))
+  rest()
+  press("Escape")
+  assert.ok(page.one(".menu-title"), "Escape is the menu")
+  press("Escape")
+  assert.equal(page.one(".menu-title"), null, "and out of it")
+  press("Escape")
+  await go(page.all("button").find((b) => b.textContent === "Home"))
+  for (const id of ["gardens", "garden", "looks"]) {
+    assert.ok(page.one(".screen.home"), `the title, before ${id}`)
+    await go(page.one(`.tile.${id}`))
+    assert.ok(page.one(`.screen.${id}`), id)
+    press("Escape")
+    frames(0.6)
+  }
+  assert.ok(page.one(".screen.home"))
+})
+test("ten minutes of anything at all: taps, drags, keys, pauses and turned phones, with no error and no dead end", async () => {
+  const { page, settle, frames, emit, of, hook } = open()
+  await settle()
+  const rng = new Rng(77)
+  const canvas = page.one("canvas") as FakeElement
+  const keys = ["Enter", " ", "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Escape", "w", "x"]
+  for (let i = 0; i < 1500; i++) {
+    frames(0.4, 1 / 20)
+    const what = rng.int(12)
+    if (what < 6) page.tap(canvas, { x: rng.int(390), y: rng.int(844), id: 1 + rng.int(2) })
+    else if (what < 8) page.press(rng.pick(keys))
+    else if (what < 11) {
+      const buttons = page.all("button").filter((b) => !(b as unknown as { disabled?: boolean }).disabled)
+      if (buttons.length > 0) rng.pick(buttons).click()
+    } else if (rng.chance(0.3)) {
+      emit("pause")
+      frames(1)
+      emit("resume")
+    } else {
+      const [w, h] = rng.pick([[390, 844], [844, 390], [320, 568], [1024, 768]])
+      Object.assign((globalThis as unknown as { window: object }).window, { innerWidth: w, innerHeight: h })
+      ;(globalThis as unknown as { arcadeTest: { relayout: () => void } }).arcadeTest.relayout()
+    }
+    if (i % 25 === 0) await settle()
+  }
+  assert.ok(of("round.begin").length > 3)
+  hook().start(0)
+  frames(1)
+  assert.ok(hook().board(), "and it still plays")
 })

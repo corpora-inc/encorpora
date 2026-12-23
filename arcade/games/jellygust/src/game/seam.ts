@@ -3,7 +3,7 @@
 import type { Arcade } from "../../../../kit/src/index.ts"
 import { type Granted, type NamesOf, Seam as HostSeam, type SeamOptions } from "../../../../parts/seam/index.ts"
 import { type Item, itemKey, Rack } from "../../../../parts/wardrobe/index.ts"
-import { Board, pairOf } from "../core/board.ts"
+import { ALONG, Board, pairOf, UPDOWN, WHIRL } from "../core/board.ts"
 import { FINDS, grown, SEEDS } from "../core/finds.ts"
 import { BEYOND, LEVELS, type Level, levelOf, placeOf, RULE, skyOf, UNDER } from "../core/levels.ts"
 import { easeOf, left, nextLevel, SAVE, type SaveData, totalSuns } from "../save.ts"
@@ -43,6 +43,9 @@ export function twistsOf(level: Level): Twist[] {
   }
   return TWISTS.filter((t) => has[t])
 }
+/** Each kind of power is taught until the child has used that kind on purpose: a breeze along, one up and down, a whirl. */
+export const usedBit = (power: number): number => 1 << (22 + power)
+export const POWERS = [ALONG, UPDOWN, WHIRL] as const
 /** The first mist lifted, which play itself shows: a bit past the pictures. */
 export const MIST_SEEN = 1 << 12
 /** The first eleven have the first bits; those that came after the mist's, the ones past it. */
@@ -50,7 +53,7 @@ export const bitOf = (t: Twist): number => {
   const i = TWISTS.indexOf(t)
   return 1 << (i < 11 ? i : i + 2)
 }
-export const ALL_SEEN = TWISTS.reduce((bits, t) => bits | bitOf(t), MIST_SEEN)
+export const ALL_SEEN = TWISTS.reduce((bits, t) => bits | bitOf(t), POWERS.reduce((bits, p) => bits | usedBit(p), MIST_SEEN))
 
 /** Swaps left of those the level itself gives: what was added after a loss makes finishing easier, and no sun. */
 const spare = (board: Board): number => Math.max(0, board.level.budget - board.used)
@@ -62,7 +65,7 @@ export function sunsFor(board: Board): 0 | 1 | 2 | 3 {
 }
 /** A round's score: how well it was thought out, and never how long it took. Unfinished, how much of the garden is done, under anything finished. */
 export const scoreOf = (board: Board): number => (board.won ? 10 * sunsFor(board) + Math.min(9, spare(board)) : Math.floor(9.99 * board.done))
-export type Won = { readonly suns: 1 | 2 | 3; readonly best: boolean }
+export type Won = { readonly suns: 1 | 2 | 3; readonly best: boolean; /** Suns this child did not have before. */ readonly gained: number }
 
 export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.json")>> {
   /** This visit, for the end card. */
@@ -118,7 +121,7 @@ export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.j
     this.close(board)
     this.rested()
     this.offer("chest")
-    return { suns, best }
+    return { suns, best, gained: totalSuns(s) - before }
   }
   /** Out of swaps. The next time is a little easier, and the seeds of this one still fall. */
   runOut(board: Board): void {

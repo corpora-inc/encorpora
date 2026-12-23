@@ -19,7 +19,7 @@ import { levelOpen, nextLevel, totalSuns } from "../save.ts"
 import { type KiteId, WARDROBE } from "../wardrobe.ts"
 import { CALM, drawBell, drawClock, drawFind, moveFind, POKE_S, drawIsland, drawJelly, drawKite, drawMark, drawMist, drawSky, drawSleeper, drawPower, drawSock, drawWay, INK, JELLIES, type Mark, SKIES, type Way } from "./art.ts"
 import { LESSON, paintTwist, SAID } from "./lesson.ts"
-import { bitOf, MIST_SEEN, Seam, scoreOf, type Twist, twistsOf } from "./seam.ts"
+import { bitOf, MIST_SEEN, POWERS, Seam, scoreOf, type Twist, twistsOf, usedBit } from "./seam.ts"
 import { Sound } from "./sound.ts"
 import { Stage } from "./stage.ts"
 import { CARDS, doneLines, WORDS } from "./words.ts"
@@ -87,6 +87,8 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   /** While a press is being told: on a small board nothing is chosen until it lifts. */
   let pressing = false
   let queued: Swap | null = null
+  /** The kinds of power the hand has shown a use of. */
+  const shown = new Set<number>()
   /** The level's end, waiting for everything to come to rest. */
   let ending: (() => void) | null = null
   const usingKeys = () => document.documentElement.hasAttribute("data-keys")
@@ -131,8 +133,8 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
         return
       }
       // The first breeze or whirl swells where it stands, and nothing stops: soon the hand shows its use.
-      const novel = !seam.seen(bitOf("power")) && (board?.at.some((p) => p !== null && p.kind < KITE && p.power > 0) ?? false)
-      if (novel && !stage.novel) shell.canvas.setAttribute("aria-label", SAID.power)
+      const novel = new Set<number>(POWERS.filter((k) => !seam.seen(usedBit(k)) && board?.at.some((p) => p !== null && p.kind < KITE && p.power === k)))
+      if ([...novel].some((k) => !stage.novel.has(k))) shell.canvas.setAttribute("aria-label", SAID.power)
       stage.novel = novel
       const next = queued
       queued = null
@@ -246,6 +248,8 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     }
     sound.swap(up(b), pan(b))
     const wind = now.wind
+    const set = now.allows(a, b) ? now.setsOff(a, b) : []
+    const moved = [now.at[a]?.id, now.at[b]?.id]
     const played = now.play(a, b)
     if (!played) {
       stage.refuse(a, b)
@@ -253,13 +257,13 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       return
     }
     if (wind !== 0) sound.gust()
-    // Used once by the child's own hand, it needs no showing.
-    if (played.steps[0]?.fired.length) seam.see(bitOf("power"))
+    // Used on purpose, that kind needs no more showing: the child moved the one with the power, or did it after the hand had shown it.
+    for (const p of set) if (p.id === moved[0] || p.id === moved[1] || shown.has(p.power)) seam.see(usedBit(p.power))
     seam.keep(now, a, b)
     swaps = seam.save.left.find((l) => l.n === now.level.n)?.swaps ?? swaps
     // What this swap won is kept now; the card waits until it has been seen.
-    if (now.won) seam.win(() => seam.finish(now), ({ suns: n }) => {
-      last = { won: true, suns: n, n: now.level.n, board: now }
+    if (now.won) seam.win(() => seam.finish(now), ({ suns: n, gained }) => {
+      last = { won: true, suns: n, gained, n: now.level.n, board: now }
       ending = () => {
         sound.over(true)
         stage.cheer()
@@ -268,7 +272,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     })
     else if (now.over) {
       seam.runOut(now)
-      last = { won: false, suns: 0, n: now.level.n, board: now }
+      last = { won: false, suns: 0, gained: 0, n: now.level.n, board: now }
       ending = () => waits.after(0.6, () => {
         sound.over(false)
         showCard(false)
@@ -402,7 +406,8 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       idle += dt
       const first = board.level.n === 0 && board.used < 2
       if (!stage.hint && idle > FIRST_HINT_S) {
-        const use = !first && stage.novel ? board.usesPower() : null
+        const use = !first && stage.novel.size > 0 ? board.usesPower(stage.novel) : null
+        if (use) for (const p of board.setsOff(...use)) if (stage.novel.has(p.power)) shown.add(p.power)
         if (first || use || idle > HINT_S) {
           stage.hint = first ? board.lesson() : (use ?? board.hint())
           stage.hand = first || use !== null
@@ -563,28 +568,39 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     )
   }
 
-  let last: { won: boolean; suns: 0 | 1 | 2 | 3; n: number; board: Board } | null = null
+  let last: { won: boolean; suns: 0 | 1 | 2 | 3; n: number; board: Board; gained: number } | null = null
   /** Something new, drawn on the card. */
   function newsArt(key: string): HTMLElement | null {
     const [kind, id = ""] = key.split(":")
     if (kind === "find") return h("div", { class: "new" }, findArt(Number(id), 76, "new-art"), h("span", { text: FINDS[Number(id)] ?? "" }))
     if (kind === "kite") return h("div", { class: "new" }, kiteArt(id as KiteId, 76, "new-art"), h("span", { text: WARDROBE.find("kite", id)?.name ?? "" }))
-    if (kind === "place" || kind === "beyond") return h("div", { class: "new wide-new" }, placeArt(Number(id), 132, 76), h("span", { text: (kind === "place" ? PLACES : BEYOND)[Number(id)]?.name ?? "" }))
+    if (kind === "place" || kind === "beyond") return h("div", { class: "new wide-new" }, placeArt(kind === "place" ? Number(id) : PLACES.length + Number(id), 132, 76), h("span", { text: (kind === "place" ? PLACES : BEYOND)[Number(id)]?.name ?? "" }))
     return null
+  }
+  /** A bar that goes from where it was to where it is, as the card comes in. */
+  function filling(was: number, now: number): HTMLElement {
+    const bar = progressBar(now, 0.04)
+    bar.style.setProperty("--was", String(Math.max(0.04, was) / Math.max(0.04, now)))
+    return bar
   }
   let cardTitleText = ""
   let cardNews: readonly string[] = []
   function showCard(still: boolean): void {
     if (!last) return
     handsOff()
-    const { won, suns: n, n: played, board: was } = last
+    const { won, suns: n, n: played, board: was, gained } = last
     if (!still) {
       cardTitleText = lines.from(won ? doneLines(was.level) : WORDS.out)
       cardNews = seam.save.news.slice(0, 2)
       seam.shown(cardNews)
     }
     const next = growing(seam.save.seeds)
-    const toward = next ? h("div", { class: "toward", label: `The next find: ${Math.round(next.share * 100)} in a hundred of the way`, attrs: { role: "img" } }, mark("seed", 26, "#5b54a0"), progressBar(next.share, 0.04), h("span", { class: "shade" }, findArt(next.i, 34))) : null
+    // What suns are for: they fill the way to the next kite, and the ones just won are seen going in.
+    const kiteBy = seam.rack.shop("kite").find((e) => !e.have && e.item.earn && "suns" in e.item.earn)
+    const need = kiteBy?.item.earn ? WARDROBE.progress(seam.save, kiteBy.item.earn) : null
+    const sunward = kiteBy && need ? h("div", { class: "led sunward", label: `Suns for the next kite: ${need[0]} of ${need[1]}`, attrs: { role: "img" } }, mark("sun", 24, "#ef9a1a"), filling((need[0] - gained) / need[1], need[0] / need[1]), h("span", { class: "shade" }, kiteArt(kiteBy.item.id as KiteId, 34))) : null
+    const seedward = next ? h("div", { class: "led", label: `The next find: ${Math.round(next.share * 100)} in a hundred of the way`, attrs: { role: "img" } }, mark("seed", 26, "#5b54a0"), progressBar(next.share, 0.04), h("span", { class: "shade" }, findArt(next.i, 34))) : null
+    const toward = sunward || seedward ? h("div", { class: "toward" }, sunward, seedward) : null
     const nextUp = won ? (played < LEVELS ? played + 1 : LEVELS + seam.save.far) : played
     shell.show(
       "result",
@@ -712,8 +728,8 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       "garden",
       topbar(h("div", { class: "badges" }, badge(mark("garden", 22, "#2f8f63"), `${have}/${FINDS.length}`, "Finds"), said), close()),
       fill("", collection(FINDS.map((name, i) => {
-        // The next few are there as shapes, the first with how near it is.
-        if (i >= have) return i < have + 3 ? h("span", { class: "find shade-find", label: "Still to come", attrs: { role: "img" } }, h("span", { class: "shade" }, findArt(i, 96, "leaf-art")), i === have && next ? progressBar(next.share, 0.04) : null) : null
+        // All that is still to come is there as a shape, the nearest clearest, the first with how near it is.
+        if (i >= have) return h("span", { class: `find shade-find${i < have + 6 ? "" : " far-find"}`, label: "Still to come", attrs: { role: "img" } }, h("span", { class: "shade" }, findArt(i, 96, "leaf-art")), i === have && next ? progressBar(next.share, 0.04) : null)
         const art = findArt(i, 96, "leaf-art")
         return shell.button("find", { label: name, quiet: true, on: () => {
           said.textContent = name
@@ -732,7 +748,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       const id = item.id as KiteId
       const on = id === wearing
       const near = need > 0 ? Math.min(1, have / need) : 1
-      return shell.button(`look${on ? " chosen" : ""}${e.have ? "" : " locked"}`, { label: `${item.name}${on ? ", flying now" : e.have ? ": fly it" : ", not here yet"}`, disabled: !e.have || on, quiet: true, on: () => takeLook(id) }, h("span", { class: e.have ? "whole" : "shade" }, kiteArt(id, 110, "swatch-art")), h("span", { class: "look-name", text: e.have ? item.name : "" }), h("span", { class: "look-foot" }, on ? mark("check", 18, "#1f8a4c") : e.have ? null : progressBar(near, 0.04)))
+      return shell.button(`look${on ? " chosen" : ""}${e.have ? "" : " locked"}`, { label: `${item.name}${on ? ", flying now" : e.have ? ": fly it" : ", not here yet"}`, disabled: !e.have || on, quiet: true, on: () => takeLook(id) }, h("span", { class: e.have ? "whole" : "shade" }, kiteArt(id, 110, "swatch-art")), h("span", { class: "look-name", text: e.have ? item.name : "" }), h("span", { class: "look-foot" }, on ? mark("check", 18, "#1f8a4c") : e.have ? null : h("span", { class: "near" }, mark(item.earn && "suns" in item.earn ? "sun" : "leaf", 18, item.earn && "suns" in item.earn ? "#ef9a1a" : "#3f9a45"), progressBar(near, 0.04))))
     })
     sound.to("shelf")
     shell.show("looks", topbar("Kites", close()), fill("", h("div", { class: "look-grid" }, ...cells)))
@@ -874,6 +890,24 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       const from = [13, 14, 15]
       stage.play(20, 26, { wind: 0, up: false, crept: null, tuned: [], drifted: null, shuffled: null, steps: Array.from({ length: links }, (_, i) => ({ chain: i + 1, cleared: from.map((cell) => ({ cell, piece: { id: -1, kind: i % 6, power: 0 } })), made: [], fired: [], mist: [], stirred: [], gone: [], landed: [], slides: [], fresh: [] })) })
     },
+    /** A power on a jelly that can use it, as if none had ever been used: for the look at how it is taught. */
+    power: () => {
+      if (!board) return
+      for (const k of POWERS) seam.save.seen &= ~usedBit(k)
+      for (const [a, b] of board.moves()) {
+        const p = board.at[a]
+        if (!p || p.kind >= KITE) continue
+        board.at[a] = { ...p, power: WHIRL }
+        if (board.setsOff(a, b).length > 0) {
+          stage.set(board)
+          stage.novel = new Set([WHIRL])
+          return
+        }
+        board.at[a] = p
+      }
+    },
+    /** Asked for what cannot be done. */
+    no: () => stage.no(14, 15),
     /** A swap that does what the garden asks. */
     go: () => {
       if (board) swap(...board.lesson())

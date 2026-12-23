@@ -374,7 +374,12 @@ button:active:not(:disabled) {
 .puffs i.on {
   background: var(--ink);
 }
-/* The shelf of kites: how near one is, with no number. */
+/* The shelf of kites: how near one is and what brings it, with no number. */
+.near {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
 .look .grow {
   width: 74px;
   height: 12px;
@@ -505,15 +510,24 @@ button:active:not(:disabled) {
   height: 34px;
   font-size: 19px;
 }
+/* What suns fill, and what seeds do: each with what comes at the end of it. */
 .toward {
   display: flex;
   align-items: center;
-  gap: 8px;
-  width: min(100%, 270px);
+  gap: 12px;
+  width: min(100%, 300px);
+}
+.toward .led {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 5px;
 }
 .toward .grow {
   flex: 1;
-  height: 16px;
+  min-width: 0;
+  height: var(--bar, 16px);
   border-radius: 9px;
   background: var(--cloud-2);
   border: 2.5px solid var(--ink);
@@ -523,6 +537,19 @@ button:active:not(:disabled) {
   display: block;
   height: 100%;
   background: #7ed08e;
+}
+.toward canvas {
+  --s: var(--small);
+}
+.toward .sunward i {
+  background: #ffb62e;
+  transform-origin: 0 50%;
+  animation: fill 900ms ease-out 500ms backwards;
+}
+@keyframes fill {
+  from {
+    transform: scaleX(var(--was, 1));
+  }
 }
 /* What comes next, only its shape. */
 .shade {
@@ -557,8 +584,9 @@ button:active:not(:disabled) {
   width: 86px;
   height: 50px;
 }
-.short .news + .toward {
-  display: none;
+.short .toward {
+  --bar: 12px;
+  --small: 23px;
 }
 .short .goals.still .goal {
   height: 40px;
@@ -621,9 +649,10 @@ button:active:not(:disabled) {
   background: rgba(253, 252, 255, 0.55);
   box-shadow: none;
 }
+/* Each stands on its own bit of turf. */
 .leaf {
   border-radius: 20px;
-  background: rgba(253, 252, 255, 0.72);
+  background: linear-gradient(rgba(253, 252, 255, 0.72) 80%, #9ad68f 80%, #6fbf74);
 }
 .leaf.blank {
   background: rgba(253, 252, 255, 0.32);
@@ -638,6 +667,9 @@ button:active:not(:disabled) {
   width: 100%;
   height: 100%;
   border-radius: 20px;
+}
+.far-find {
+  opacity: 0.55;
 }
 .shade-find .grow {
   position: absolute;
