@@ -20,8 +20,8 @@ const MIDDLE = LAST / 2
 /** Seconds between one drop and the next: a child who looks takes about this long, and so does a thumb that only taps. */
 const BETWEEN = 0.85
 const DT = 1 / 60
-/** Drops before a run is stopped and counted as it stands. */
-export const MOST = 420
+/** Drops in a visit: play time is up then, and the run counts as it stands. */
+const VISIT = 420
 
 export function dropping(jar: JarId, seed: number): Play<Drop> {
   const game = new Game({ jar: jarById(jar), seed })
@@ -35,7 +35,7 @@ export function dropping(jar: JarId, seed: number): Play<Drop> {
     return lo + ((hi - lo) * i) / LAST
   }
   return {
-    moves: () => (game.over ? [] : [...Array.from({ length: PLACES }, (_, i) => i), ...(game.held !== null || game.armed ? (["power"] as const) : [])]),
+    moves: () => (game.over || game.stats.drops >= VISIT ? [] : [...Array.from({ length: PLACES }, (_, i) => i), ...(game.held !== null && !game.armed ? (["power"] as const) : [])]),
     play: (m) => {
       if (m === "power") {
         game.togglePower()
@@ -70,7 +70,7 @@ export const TRICKS: NonNullable<ChildrenSpec<Drop>["tricks"]> = {
 }
 
 export function tableOf(jar: JarId, games: number): Table {
-  return playChildren<Drop>({ name: jarById(jar).name, games, most: MOST, start: (seed) => dropping(jar, seed), tricks: TRICKS })
+  return playChildren<Drop>({ name: jarById(jar).name, games, most: VISIT * 2, start: (seed) => dropping(jar, seed), tricks: TRICKS })
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {

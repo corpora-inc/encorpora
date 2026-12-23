@@ -32,6 +32,7 @@ import { join } from "node:path"
 import { fileURLToPath } from "node:url"
 
 import { startDevhost } from "../../../devhost/src/server.ts"
+import { fullSave } from "../src/full.ts"
 
 const HERE = fileURLToPath(new URL("..", import.meta.url))
 const PLAYWRIGHT = join(HERE, "..", "..", "check", "node_modules", "playwright", "index.mjs")
@@ -55,6 +56,8 @@ const SLACK = { px: 2, grow: 0.06 }
  * DejaVu Sans, a fifth wider than the Mac's. Verdana is as wide and is on every Mac.
  */
 const WIDE_FONT = `*, *::before, *::after { font-family: Verdana, "DejaVu Sans", sans-serif !important; }`
+/** Everything won, in every jar: the most a screen has to show. */
+const LATE = { ...fullSave(), stars: { pantry: 4095, teacup: 4095, moon: 511, storm: 511, honey: 63, globe: 7 }, best: { pantry: 128_400, teacup: 90_200, moon: 71_000, storm: 65_300, honey: 41_000, globe: 39_900 }, dragons: { pantry: 21, teacup: 9, moon: 12, storm: 4, honey: 3, globe: 2 }, merges: 18_000, streak: { last: "2026-12-20", days: 60 }, told: [] }
 const SHOTS = join(HERE, ".check", "layout")
 
 type Frame = {
@@ -72,6 +75,7 @@ type Page = {
   waitForTimeout(ms: number): Promise<void>
   evaluate<T>(fn: () => T): Promise<T>
   waitForFunction(fn: () => unknown, arg?: unknown, options?: { timeout?: number }): Promise<unknown>
+  mouse: { click(x: number, y: number): Promise<void> }
   keyboard: { down(key: string): Promise<void>; up(key: string): Promise<void>; press(key: string): Promise<void> }
   on(event: "pageerror", listener: (error: Error) => void): void
   on(event: "console", listener: (message: { type(): string; text(): string }) => void): void
@@ -185,8 +189,16 @@ function measure(rules: { minTarget: number; slack: number; grow: number }): str
     const rect = boxOf(el.getBoundingClientRect())
     if (!inside(rect, boxOf(owner.getBoundingClientRect()))) problems.push(`spills  ${el.className.toString() || el.tagName.toLowerCase()} out of "${name(owner)}" at ${at(rect)}`)
   }
+  // A hint points at what it is about, and never lies over its picture.
+  for (const hint of document.querySelectorAll(".coach-dot")) {
+    if (!shown(hint)) continue
+    for (const art of document.querySelectorAll(".power-button canvas")) if (overlap(boxOf(hint.getBoundingClientRect()), boxOf(art.getBoundingClientRect()))) problems.push("covered  the power's picture, by the hint")
+  }
   return problems
 }
+
+/** Milliseconds a screen that has just come takes no tap, and then some. */
+const SETTLED = 600
 
 async function main(): Promise<void> {
   const built = spawnSync("npm", ["run", "build"], { cwd: HERE, encoding: "utf8" })
@@ -245,6 +257,11 @@ async function main(): Promise<void> {
       await page.setViewportSize({ width: w0, height: h0 })
       await page.waitForTimeout(200)
     }
+    /** Escape, and the moment a new screen takes no tap. */
+    const back = async () => {
+      await page.keyboard.press("Escape")
+      await page.waitForTimeout(SETTLED)
+    }
     /** The jar overflows now, through the game's own hook: nothing waits on play, so a slow machine cannot time it out. */
     const overflow = async () => {
       await autopilot("full")
@@ -257,17 +274,17 @@ async function main(): Promise<void> {
     await game().click(".home-row .tile:nth-child(1)")
     await game().waitForSelector(".screen.jars")
     await sweep("jars")
-    await page.keyboard.press("Escape")
+    await back()
 
     await game().click(".home-row .tile:nth-child(2)")
     await game().waitForSelector(".screen.daily")
     await sweep("today")
-    await page.keyboard.press("Escape")
+    await back()
 
     await game().click(".home-row .tile:nth-child(3)")
     await game().waitForSelector(".screen.book")
     await sweep("book")
-    await page.keyboard.press("Escape")
+    await back()
 
     await game().click(".home-row .tile:nth-child(4)")
     await game().waitForSelector(".screen.wardrobe")
@@ -277,7 +294,7 @@ async function main(): Promise<void> {
       const label = await game().evaluate((n: number) => document.querySelectorAll(".screen.wardrobe [role=tab]")[n]?.textContent?.trim() ?? String(n), i)
       await sweep(`wardrobe ${label.toLowerCase()}`)
     }
-    await page.keyboard.press("Escape")
+    await back()
 
     // A run: the careful pilot plays a while so the jar has creatures and the HUD numbers.
     await game().click(".screen.home .play")
@@ -287,13 +304,17 @@ async function main(): Promise<void> {
     await autopilot(null)
     await page.waitForTimeout(3600)
     await sweep("run")
+    // The first power a child wins, with its hint.
+    await autopilot("power")
+    await game().waitForSelector(".power-button.ready")
+    await sweep("first power")
     await host$("pause()")
     await sweep("run, paused")
     await host$("resume()")
     await game().click(".hud-menu")
     await game().waitForSelector(".menu:not([hidden])")
     await sweep("menu")
-    await page.keyboard.press("Escape")
+    await back()
 
     // The jar overflows: the sweep offer. Declined: back to the same card.
     await overflow()
@@ -340,6 +361,76 @@ async function main(): Promise<void> {
     await host$("timeUp()")
     await game().waitForSelector(".end-card")
     await sweep("end")
+
+    // A child some weeks in: the later pages, everything open, and a second tap on every button that leads somewhere.
+    await host$(`seedSave(${JSON.stringify(LATE)})`)
+    await game().waitForSelector(".screen.home .play")
+    await page.waitForTimeout(1500)
+    const tile = (n: number) => `.home-row .tile:nth-child(${n})`
+    const enter = async (selector: string, screen: string) => {
+      await page.waitForTimeout(SETTLED)
+      await game().click(selector)
+      await game().waitForSelector(screen)
+    }
+    await sweep("title, late")
+    await enter(tile(1), ".screen.jars")
+    await sweep("jars, late")
+    await back()
+    await enter(tile(3), ".screen.book")
+    await sweep("book, late")
+    await enter("button.page", ".screen.roost")
+    await sweep("dragon at home")
+    await back()
+    await back()
+    await enter(tile(4), ".screen.wardrobe")
+    for (let shelf = 0; shelf < shelves; shelf++) {
+      await game().click(`.screen.wardrobe [role=tab] >> nth=${shelf}`)
+      for (let at = 2; await game().evaluate(() => document.querySelector(".turn.on:not(:disabled)") !== null); at++) {
+        await game().click(".turn.on")
+        await sweep(`wardrobe ${"abc"[shelf]} page ${"abcd"[at - 1]}`)
+      }
+    }
+    await back()
+
+    // Two taps 120 ms apart, as children do: the second does nothing, wherever the first led.
+    const twice = async (selector: string, lands: string, begins: boolean) => {
+      await page.waitForTimeout(SETTLED)
+      const box = await game().evaluate((s: string) => {
+        const r = document.querySelector(s)?.getBoundingClientRect()
+        return r ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null
+      }, selector)
+      if (!box) throw new Error(`no ${selector} to tap twice`)
+      for (let i = 0; i < 2; i++) {
+        await page.mouse.click(box.x, box.y)
+        await page.waitForTimeout(120)
+      }
+      await page.waitForTimeout(500)
+      const { screen, open } = { screen: await game().evaluate(() => (document.querySelector<HTMLElement>(".screen")?.hidden ? "play" : (document.querySelector(".screen")?.classList[1] ?? ""))), open: (await host$("state().round.open")) === true }
+      checked += 1
+      const good = screen === lands && open === begins
+      console.log(`  ${good ? "ok  " : "FAIL"}  two taps on ${selector}: ${screen}${open ? ", a round open" : ""}`)
+      if (!good) failures.push(`two taps on ${selector} led to ${screen}${open ? " and began a round" : ""}, not ${lands}`)
+    }
+    for (const [n, screen] of [[1, "jars"], [2, "daily"], [3, "book"], [4, "wardrobe"]] as const) {
+      await twice(tile(n), screen, false)
+      if (screen === "book") {
+        await twice("button.page", "roost", false)
+        await twice(".close-x", "book", false)
+      }
+      await twice(".close-x", "home", false)
+    }
+    await twice(".screen.home .play", "play", true)
+    await twice(".hud-menu", "play", true)
+    await twice(".menu-row .round:nth-child(1)", "home", false)
+    await twice(".screen.home .play", "play", true)
+    await twice(".hud-menu", "play", true)
+    await twice(".menu-row .round:nth-child(2)", "jars", false)
+    await twice(".jar-card", "play", true)
+    await overflow()
+    await awake()
+    await twice(".revive-card .secondary", "summary", false)
+    await sweep("card, late")
+    await twice(".result-actions .round", "home", false)
   } finally {
     await browser.close()
     await host.close()

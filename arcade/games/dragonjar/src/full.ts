@@ -43,6 +43,7 @@ export function fullSave(): SaveData {
     kept: { moon: { turn: 9, day: "", stars: 0b11, best: 5300, set: 0, mate: "moon", game: game.keep() } },
     turns: { pantry: 21, teacup: 7, moon: 9, storm: 1 },
     mate: "moon",
+    chose: true,
     grown: { pantry: 5, moon: 10 },
     bonus: "rainbow",
     sinceGift: 1,

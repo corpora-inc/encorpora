@@ -562,7 +562,7 @@ test("a hatched dragon comes along, grows with every run, and says so once an ag
   seam.choose("storm")
   assert.equal(seam.mate, null, "not hatched yet")
   seam.hatched("teacup")
-  assert.equal(seam.mate, "teacup", "the first comes along by itself")
+  assert.equal(seam.mate, "teacup", "the newest comes along by itself")
   const grew: number[] = []
   for (let i = 1; i <= 30; i++) {
     const { news } = seam.finishRun({ jar: "pantry", stats: stats({ drops: 60 }), seconds: 9, daily: null, mate: "teacup" })
@@ -658,7 +658,7 @@ test("loading loses nothing the child had: every field of a kept save comes back
   Object.assign(save, {
     stars: { pantry: 15 }, best: { pantry: 900 }, met: 255, made: KINDS.map((_, i) => i + 1), dragons: { moon: 2 }, merges: 321, runs: 12,
     daily: { day: dayKey(new Date()), best: 77, done: true }, streak: { last: "2027-01-02", days: 4 }, own: ["hat-crown"], gifts: ["trail:hearts"],
-    hat: "crown", glass: "honey", trail: "hearts", chests: 3, jar: "moon", seen: 3, nest: { warmth: 50, hatched: 1 }, turns: { pantry: 2 }, mate: "moon", grown: { moon: 5 }, bonus: "pop", sinceGift: 1, short: 2, last: { pantry: 2, moon: 3 }, told: ["jar:teacup", "hat:party"],
+    hat: "crown", glass: "honey", trail: "hearts", chests: 3, jar: "moon", seen: 3, nest: { warmth: 50, hatched: 1 }, turns: { pantry: 2 }, mate: "moon", chose: true, grown: { moon: 5 }, bonus: "pop", sinceGift: 1, short: 2, last: { pantry: 2, moon: 3 }, told: ["jar:teacup", "hat:party"],
   })
   save.kept.pantry = { ...inPlay(640), turn: 2 }
   for (const [field, value] of Object.entries(save)) if (field !== "v") assert.notDeepEqual(value, (emptySave() as Record<string, unknown>)[field], `${field} is set, so that losing it would show`)

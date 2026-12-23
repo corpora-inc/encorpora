@@ -24,7 +24,8 @@ just as it was, until the child comes back.
 | | A dragon (each jar has its own) | flies away | 500 |
 
 The parasol serves only the first four kinds. A tap made while the next creature
-is still growing is kept, and lets go the moment it is ready. Points are multiplied by the
+is still growing is kept, and lets go the moment it is ready. When a drop lands on its
+twin, or is a power, the points of all it sets off are multiplied by the
 **chain** (merges set off by one drop: a merge that makes a creature that
 meets its twin counts twice, then three times) plus one for every three
 drops in a row that each made a merge (the **streak**). A drop that lands first on its own twin is a **match**, and
@@ -46,8 +47,9 @@ still while the egg rocks harder, cracks three times (a heartbeat under each
 crack) and light leaks out, and the world darkens round it. Then it bursts:
 a flash, the shell flies, and the dragon comes out as wide as the jar. It
 roars (a growl with a deep body under it, a shake, rays of light), and
-everything near it tumbles in slow motion. It circles once, flies out of the
-jar's mouth, and its page in the Book pops up and flies to the menu, marked
+everything near it tumbles in slow motion. It takes one of eight
+flights (round the jar, a figure of eight, a corkscrew, low swoops, each to either
+side; all of them before any comes again), leaves by the jar's mouth, and its page in the Book pops up and flies to the menu, marked
 "New!" the first time. A tap or a key skips the rest. With reduced motion it
 is a glow and a fade: no shake, zoom, flash or flight.
 
@@ -75,7 +77,7 @@ trick, which waits in the power's place:
 | Frost | shrinks the three biggest by two kinds |
 
 A trick that would do nothing stays in its place and its button shakes its
-head. The first dragon hatched comes along by itself; a tap on a dragon's page
+head. The newest friend comes along by itself until the child chooses; a tap on a dragon's page
 in the Book visits it, and there the child chooses who comes. Every run of 20
 drops or more together makes it grow: a Hatchling, a Fledgling after 4, Grown
 after 9, Crowned after 20. Growing changes how it looks, never its trick. At home it
@@ -106,7 +108,7 @@ about as much as the others.
 | Jar | What is different | Opens at |
 |---|---|---|
 | Pantry Jar | Plain glass on a shelf by candlelight. | at once |
-| Rocking Teacup | A slanted cup on a saucer, rocking slowly; everything slides with it. | 2 stars |
+| Rocking Teacup | A slanted cup with a broad foot on a saucer, rocking slowly; everything slides with it. | 2 stars |
 | Moon Bowl | A round bottom, low gravity, bouncier. | 5 stars |
 | Storm Bottle | Two bumpers that kick, and a gust every 13 s, warned a moment before, from alternate sides. | 8 stars |
 | Honey Pot | Thick air: everything sinks slowly and sticks where it lands. | 14 stars |
@@ -157,7 +159,8 @@ given, it gives a power for the next run. The run's card names what is new.
   play earns it.
 - **Saves**: one small JSON document, read defensively and merged field by
   field with another device's save (the better of each; the nest's two
-  counts only grow). Version 2; a version 1 save loads with all it had. Stars and
+  counts only grow). Version 3; an older save loads with all it had, and the Storm Bottle's stars moved
+  with their goals. Stars and
   today's goal are stored when they are won, a new page or a dragon when it is
   met, and the jar in play every five seconds, on a pause, on the menu and at
   time up: each jar has its own place, and today's is kept for the day. A jar
@@ -186,38 +189,56 @@ line matters more, and shows instead. With reduced motion they keep still.
 Every moment that comes often has a dozen or more lines (`src/lines.ts`), and
 none comes again until the others have been. None judges, hurries or counts.
 
+## Where Play leads
+
+A child who only ever taps Play sees the whole game (`src/tour.ts`): first a jar
+left in the middle, then one that has just opened, today's jar once a day after
+the first three runs (before a jar left waiting, in the first weeks: its twist is
+still new), then the open jars in turn, the one not played for longest
+first, those with stars to win before the rest. A run's card offers the next jar
+by its picture, and the same jar again beside it.
+
+Everything a child wins is named on a card, once. A card has room for two
+pieces of news, or one on a phone held sideways; the rest waits in the save for
+the next card, in this visit or a later one.
+
 ## The curve
 
-The median score, length and biggest creature of seven runs, by the game's own pilots (`node tools/runs.ts 7`):
-| Jar | Careful | Middling | Clumsy | Scattered taps |
-|---|---|---|---|---|
-| Pantry Jar | 10,077 in 5:00, Wyrmling | 8,383 in 4:54, Wyrmling | 6,949 in 3:22, Batling | 4,203 in 2:18, Batling |
-| Rocking Teacup | 7,526 in 4:28, Wyrmling | 6,017 in 3:47, Wyrmling | 3,807 in 2:05, Batling | 3,912 in 2:15, Batling |
-| Moon Bowl | 7,179 in 4:21, Wyrmling | 5,707 in 3:49, Wyrmling | 4,330 in 2:50, Batling | 2,970 in 2:06, Batling |
-| Storm Bottle | 7,881 in 4:22, Wyrmling | 8,071 in 5:08, Wyrmling | 4,510 in 2:43, Wyrmling | 3,759 in 2:02, Batling |
-| Honey Pot | 8,132 in 5:08, Wyrmling | 6,149 in 4:07, Wyrmling | 2,848 in 2:10, Batling | 1,770 in 1:33, Snork |
-| Snow Globe | 9,596 in 6:00, Dragon Egg | 10,964 in 6:34, Wyrmling | 7,747 in 4:03, Wyrmling | 4,296 in 2:29, Wyrmling |
+A drop that lands on its twin was aimed, and only what it sets off is multiplied
+by the chain and the streak. What comes about by itself pays its face value.
+By the shared children (`arcade/parts/children`):
+the score in thousands of points for the best of the mindless hands (one spot,
+either wall, left and right, a sweep, taps here and there), a careless child who
+is learning, and a careful one.
 
-`tools/curve.test.ts` holds careful play to half as much again as scattered taps
-in every jar, two stars for a clumsy child in the first two minutes, and the
-last set of goals as hard for a careful one. After two or more short runs in a
-row (under 110 drops) the parasol is quietly kinder: up to six times in ten it
-holds a twin of something that lies open. One longer run, and it is itself again.
+| Nine games in each jar | Best of the mindless | Careless | Careful |
+|---|---|---|---|
+| Pantry Jar | 4.2, scattered, with powers | 7.2 | 13.5 |
+| Rocking Teacup | 3.8, scattered, with powers | 5.1 | 7.5 |
+| Moon Bowl | 4.2, scattered, with powers | 5.1 | 7.8 |
+| Storm Bottle | 3.8, sweeper | 5.5 | 8.3 |
+| Honey Pot | 1.5, tapper | 2.3 | 7.9 |
+| Snow Globe | 4.7, sweeper | 7.0 | 13.2 |
+
+`tools/curve.test.ts` holds it in every jar: the careful child 2,000 points or
+more above every mindless hand, and the careless one above them too; two stars
+for a clumsy child in the first two minutes; two of any jar's first three stars
+for a careful child in a middling run, and hardly any of its last three. After
+two or more short runs in a row (under 110 drops) the parasol is quietly kinder:
+up to six times in ten it holds a twin of something that lies open. One longer
+run, and it is itself again.
 
 ## Something new
 
-A middling child, ten minutes a day, no points and no problems, through the
-real save and rules (`npm run career`; `tools/career.test.ts` holds it):
-| By session | New so far | Some of what came since |
-|---|---|---|
-| 1 | 24 | place: Pantry Jar; today's twist: Floaty; trail: Hearts; place: Rocking Teacup; hat: Party hats |
-| 5 | 61 | today's twist: Heavy; place: Moon Bowl; place: Storm Bottle; today's twist: Tiny drops; dragon: Jade Dragon |
-| 10 | 83 | today's twist: Rainbow start; hat: Wizard hats; hat: Cook's hats; glass: Mint glass; glass: Sea glass |
-| 20 | 104 | today's twist: Half full; today's twist: Bouncy; hat: Pirate hats; dragon: Frost Dragon; trail: Lightning |
-| 50 | 137 | trail: Stars; trail: Music notes; Ember Dragon: Fledgling; glass: Coral glass; hat: Space helmets |
-| 100 | 159 | Jade Dragon: Grown; Storm Dragon: Grown; Honey Dragon: Grown; glass: Dragon glass; trail: Paw prints |
+A middling child who only taps Play, five minutes a day, no points and no
+problems, opening the game and its save anew each day (`npm run career`):
 
-The longest stretch with nothing new in the hundred sessions is 7.
+CAREER
+
+`tools/career.test.ts` holds it for a middling and a clumsy child over sixty
+days: all six jars played, no one jar more than its share, something new in each
+of the first ten visits and never ten in a row with nothing, and every look and
+jar told of, once.
 
 ## Sound
 

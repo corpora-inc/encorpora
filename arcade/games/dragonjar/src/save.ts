@@ -79,6 +79,8 @@ export type SaveData = {
   turns: Record<string, number>
   /** The jar whose dragon comes along; "home" when the child chose none; empty when none was ever chosen. */
   mate: string
+  /** The child chose who comes along; until then the newest friend does. */
+  chose: boolean
   /** Runs each dragon came along. */
   grown: Record<string, number>
   /** A power a gift gave, waiting for the first drop of the next run; else empty. */
@@ -114,6 +116,7 @@ export const emptySave = (): SaveData => ({
   kept: {},
   turns: {},
   mate: "",
+  chose: false,
   grown: {},
   bonus: "",
   sinceGift: 0,
@@ -274,6 +277,7 @@ export function readSave(data: unknown): SaveData {
   }
   save.kept = live(found, save.turns)
   save.mate = d["mate"] === "home" || JAR_IDS.includes(d["mate"] as JarId) ? (d["mate"] as string) : ""
+  save.chose = d["chose"] === true || (old && save.mate !== "")
   save.bonus = (POWERS as readonly unknown[]).includes(d["bonus"]) ? (d["bonus"] as string) : ""
   save.grown = perJar(d["grown"], 1e6)
   save.sinceGift = int(d["sinceGift"], 99)
@@ -321,6 +325,7 @@ export function mergeSaves(mine: SaveData, theirs: SaveData): SaveData {
   }
   out.kept = kept
   out.mate = mine.mate || theirs.mate
+  out.chose = mine.chose || theirs.chose
   // The save that opened more gifts knows best; the same gifts on both, and one has spent the power: it is spent.
   out.bonus = mine.chests !== theirs.chests ? (mine.chests > theirs.chests ? mine : theirs).bonus : mine.bonus === theirs.bonus ? mine.bonus : ""
   out.grown = maxPerJar(mine.grown, theirs.grown)

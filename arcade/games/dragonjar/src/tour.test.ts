@@ -43,6 +43,14 @@ test("a jar left in the middle is where Play goes back to", () => {
   assert.deepEqual(suggest(save, today), { jar: "moon", daily: false })
 })
 
+test("in the first weeks today's jar comes before one left in the middle: its twist is still new", () => {
+  const save = fullSave()
+  save.runs = 10
+  assert.deepEqual(suggest(save, today), { jar: today.jar, daily: true })
+  save.daily = { day: today.day, best: 1, done: false }
+  assert.deepEqual(suggest(save, today), { jar: "moon", daily: false })
+})
+
 test("today's jar once a day, after the first few runs", () => {
   const save = emptySave()
   played(save, "pantry", "pantry", "pantry")

@@ -95,8 +95,8 @@ type Summary = { run: Run; best: boolean; newStars: number; dailyFirst: boolean;
 declare global {
   // A script (the layout test, a scripted play-through) may let the pilot play.
   // "full": the jar fills to its line at once and overflows (the layout test's full jar, with no waiting on play).
-  // "hatch": two eggs meet at the top of the jar now (to see a hatching). "flypast": the dragons fly past.
-  var dragonjarAutopilot: boolean | Style | "full" | "hatch" | "flypast" | undefined
+  // "hatch": two eggs meet at the top of the jar now (to see a hatching). "flypast": the dragons fly past. "power": magic brings one now.
+  var dragonjarAutopilot: boolean | Style | "full" | "hatch" | "flypast" | "power" | undefined
 }
 
 export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
@@ -1493,15 +1493,16 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
     if (r && (screen === "play" || screen === "revive" || screen === "moment")) {
       const pilotStyle = r.pilot ? null : globalThis.dragonjarAutopilot
       const hatching = r.scene.busy
-      if ((pilotStyle === "full" || pilotStyle === "hatch" || pilotStyle === "flypast") && screen === "play") {
+      if ((pilotStyle === "full" || pilotStyle === "hatch" || pilotStyle === "flypast" || pilotStyle === "power") && screen === "play") {
         globalThis.dragonjarAutopilot = undefined
         if (pilotStyle === "full") r.game.overflowNow()
         else if (pilotStyle === "hatch") r.game.hatchNow()
+        else if (pilotStyle === "power") r.game.give("pop")
         else r.scene.flyPast()
       } else if (hatching) {
         // Everyone watches the dragon.
       } else if (r.pilot) r.pilot.play(r.game, dt)
-      else if (pilotStyle && pilotStyle !== "full" && pilotStyle !== "hatch" && pilotStyle !== "flypast" && screen === "play") {
+      else if (pilotStyle && pilotStyle !== "full" && pilotStyle !== "hatch" && pilotStyle !== "flypast" && pilotStyle !== "power" && screen === "play") {
         const style: Style = pilotStyle === true ? "careful" : pilotStyle
         let p = autopilot.get(style)
         if (!p) {

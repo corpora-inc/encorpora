@@ -384,8 +384,8 @@ export class Seam {
   /** A dragon hatched: kept at once (it is the rarest thing in the game). From the nest's egg, the nest starts again. */
   hatched(jar: JarId, fromNest = false): void {
     this.save.dragons[jar] = (this.save.dragons[jar] ?? 0) + 1
-    // The first dragon comes along from now on; the child can choose another in the Book.
-    if (this.save.mate === "") this.save.mate = jar
+    // The newest friend comes along, until the child chooses one in the Book.
+    if (!this.save.chose && this.save.dragons[jar] === 1) this.save.mate = jar
     this.visit.dragons += 1
     // Only a full nest is emptied: an older egg from it, in another jar, hatches for free.
     if (fromNest && this.nestReady()) this.save.nest = hatchedNest(this.save.nest)
@@ -410,6 +410,7 @@ export class Seam {
   choose(jar: JarId | ""): void {
     if (this.arcade.over || (jar !== "" && this.firstDragon(jar))) return
     this.save.mate = jar === "" ? "home" : jar
+    this.save.chose = true
     void this.store()
   }
 
