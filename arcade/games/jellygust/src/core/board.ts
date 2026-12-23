@@ -52,9 +52,15 @@ export type Step = {
 }
 export type Played = {
   readonly wind: Wind
+  /** Things rose, and did not fall. */
+  readonly up: boolean
   readonly steps: readonly Step[]
   /** Dusk came over one more cell: none of it was lifted by this swap. */
   readonly crept: number | null
+  /** The bells changed their tune: which asks for which kind now. */
+  readonly tuned: readonly { readonly id: number; readonly power: number }[]
+  /** The mist went with the gust: how thick it lies in every cell now. */
+  readonly drifted: readonly number[] | null
   /** No swap was left, so everyone changed places: where each is now. */
   readonly shuffled: readonly (Piece | null)[] | null
 }
@@ -66,6 +72,8 @@ export type Foreseen = {
   /** Mist lifted where few matches reach: by an edge or a hedge. */
   readonly rare: number
   readonly hit: readonly number[]
+  /** Powers it sets off. */
+  readonly fired: number
 }
 type Group = { readonly cells: readonly number[]; readonly kind: number; readonly flat: boolean }
 
@@ -93,9 +101,15 @@ export class Board {
   freed = 0
   /** The longest chain so far. */
   best = 0
+  /** The most one gust took, and the whirls made: what the card may tell of. */
+  blew = 0
+  whirls = 0
   private readonly falls: Rng
   private readonly winds: readonly Wind[]
+  private readonly all: number
   private ids = 0
+  /** Only thought of (`imagine`): what would fall in is not known, and is of no kind. */
+  private thought = false
 
   constructor(level: Level, seed: number, extra = 0) {
     this.level = level
@@ -120,6 +134,7 @@ export class Board {
     for (const k of level.kites) this.at[k] = this.piece(KITE)
     const open = this.floor.flatMap((f, c) => (f && !this.at[c] ? [c] : []))
     this.deal(open, stream(seed, "deal"))
+    this.all = this.asked
   }
 
   private piece(kind: number, power = 0): Piece {
@@ -190,9 +205,18 @@ export class Board {
   get wind(): Wind {
     return this.untilGust === 0 ? this.nextWind : 0
   }
-  /** Where a kite comes down: hedge or the garden's edge is under it. */
+  /** The way things go of themselves: down, or up on the moon; on a seesaw the other way after each gust. */
+  get up(): boolean {
+    const { floats, tips, gust } = this.level
+    return floats !== (tips && gust > 0 && Math.floor(this.used / gust) % 2 === 1)
+  }
+  /** Where a kite is home: hedge or the garden's edge is under it; over it, where everything floats up. */
   lands(c: number): boolean {
-    return rowAt(c) === ROWS - 1 || !this.floor[c + COLS]
+    return this.level.floats ? rowAt(c) === 0 || !this.floor[c - COLS] : rowAt(c) === ROWS - 1 || !this.floor[c + COLS]
+  }
+  /** Which way a gust carries what is left: to a side, or nowhere where it only comes from above. */
+  private side(wind: Wind): Wind {
+    return this.level.takes === "column" ? 0 : wind
   }
 
   // ─── Matches ───────────────────────────────────────────────────────────────
@@ -252,6 +276,7 @@ export class Board {
   allows(a: number, b: number): boolean {
     if (!this.canTouch(a, b)) return false
     const [x, y] = [this.at[a] as Piece, this.at[b] as Piece]
+    if (x.kind < 0 || y.kind < 0) return false
     if (x.power > 0 && y.power > 0) return true
     if (x.kind === y.kind) return false
     return this.swapped(a, b, () => [a, b].some((c) => (this.at[c] as Piece).kind < KITE && this.wouldMatch(c, (this.at[c] as Piece).kind)))
@@ -269,7 +294,7 @@ export class Board {
       const groups = this.groups()
       const cells = groups.flatMap((g) => g.cells)
       const both = (this.at[a] as Piece).power > 0 && (this.at[b] as Piece).power > 0
-      const { hit } = this.fire(this.blown(both ? [a, b, ...cells] : cells, wind))
+      const { hit, fired } = this.fire(this.blown(both ? [a, b, ...cells] : cells, wind))
       const { basket } = this.level
       let goals = 0
       let rare = 0
@@ -281,16 +306,17 @@ export class Board {
         }
         if (this.at[c]?.kind === CLOCK && wind !== 0) goals += 2
         for (const n of [c, ...around(c)]) if (this.at[n]?.kind === SLEEPER) near.add(n)
-        for (let up = c - COLS; up >= 0 && this.floor[up]; up -= COLS) if (this.at[up]?.kind === KITE) goals += 1.5
+        const back = this.level.floats ? COLS : -COLS
+        for (let k = c + back; k >= 0 && k < CELLS && this.floor[k]; k += back) if (this.at[k]?.kind === KITE) goals += 1.5
       }
       for (const g of groups) {
         if (basket && this.basket > 0 && g.kind === basket.kind) goals += g.cells.length
         for (const n of new Set(g.cells.flatMap(around))) if (this.at[n]?.kind === BELL && this.at[n]?.power === g.kind) goals += 2
       }
       // A kite moved down by the swap itself.
-      if (rowAt(a) !== rowAt(b) && this.at[Math.max(a, b)]?.kind === KITE) goals += 1.5
+      if (rowAt(a) !== rowAt(b) && this.at[this.level.floats ? Math.min(a, b) : Math.max(a, b)]?.kind === KITE) goals += 1.5
       const cleared = [...hit].filter((c) => (this.at[c]?.kind ?? KITE) < KITE).length
-      return { goals: goals + near.size * 2, rare, cleared, power: groups.filter((g) => g.cells.length > 3).length, hit: [...hit] }
+      return { goals: goals + near.size * 2, rare, cleared, power: groups.filter((g) => g.cells.length > 3).length, hit: [...hit], fired: fired.length }
     })
   }
 
@@ -312,13 +338,47 @@ export class Board {
     return seen.sort((p, q) => p.power - q.power || p.cleared - q.cleared || q.goals - p.goals)[0]?.s ?? this.hint()
   }
 
+  /** The board a swap would leave, as far as anyone looking can tell: what comes in has no kind yet. */
+  imagine(a: number, b: number): Board {
+    const next = Object.assign(Object.create(Board.prototype) as object, this, { at: [...this.at], mist: [...this.mist], thought: true }) as unknown as Board
+    next.play(a, b)
+    return next
+  }
+  /** All that is still asked for, every layer and step of it counted. */
+  get asked(): number {
+    let sum = this.basket
+    for (const m of this.mist) sum += m
+    for (const [c, p] of this.at.entries()) {
+      if (!p) continue
+      if (p.kind === SLEEPER) sum += 2 * p.power
+      else if (p.kind === BELL || p.kind === CLOCK) sum += 2
+      else if (p.kind === KITE) {
+        const by = this.level.floats ? -COLS : COLS
+        sum += 1.5
+        for (let k = c + by; k >= 0 && k < CELLS && this.floor[k]; k += by) sum += 1.5
+      }
+    }
+    return sum
+  }
+
+  /** A swap that sets off a breeze or a whirl, for the hand that shows what they do; `null`: none does now. */
+  usesPower(): Swap | null {
+    return this.moves().find((s) => this.foresee(...s, 0).fired > 0) ?? null
+  }
+  /** How much of all it asked for is done, 0 to 1. */
+  get done(): number {
+    return this.all === 0 ? 1 : Math.max(0, 1 - this.asked / this.all)
+  }
+
   // ─── A swap, and what comes of it ──────────────────────────────────────────
 
-  /** A gust takes the whole row of every jelly the swap matched: a match that stands takes three rows, one that lies takes one. */
+  /** A gust takes the whole row of every jelly the swap matched: a match that stands takes three rows, one that lies takes one. From above it takes columns, and a crosswind both. */
   private blown(cells: readonly number[], wind: Wind): number[] {
     if (wind === 0 || cells.length === 0) return [...cells]
-    const rows = new Set(cells.map(rowAt))
-    return [...cells, ...this.floor.flatMap((f, c) => (f && rows.has(rowAt(c)) && !cells.includes(c) ? [c] : []))]
+    const { takes } = this.level
+    const rows = new Set(takes === "column" ? [] : cells.map(rowAt))
+    const cols = new Set(takes === "row" ? [] : cells.map(colAt))
+    return [...cells, ...this.floor.flatMap((f, c) => (f && (rows.has(rowAt(c)) || cols.has(colAt(c))) && !cells.includes(c) ? [c] : []))]
   }
   /** Everything those cells take with them, powers setting off powers. */
   private fire(cells: readonly number[]): { readonly hit: Set<number>; readonly fired: { cell: number; power: number }[] } {
@@ -341,7 +401,7 @@ export class Board {
 
   play(a: number, b: number): Played | null {
     if (this.over || !this.allows(a, b)) return null
-    const { wind } = this
+    const { wind, up } = this
     const [x, y] = [this.at[a] as Piece, this.at[b] as Piece]
     this.at[a] = y
     this.at[b] = x
@@ -394,12 +454,16 @@ export class Board {
         return { cell, left, id: s.id }
       })
       for (const { cell } of landed) this.at[cell] = null
-      steps.push({ chain, cleared, made, fired, mist, stirred, gone, landed, ...this.fall(wind) })
+      if (wind !== 0 && steps.length === 0) this.blew = Math.max(this.blew, cleared.length + made.length)
+      this.whirls += made.filter((m) => m.piece.power === WHIRL).length
+      steps.push({ chain, cleared, made, fired, mist, stirred, gone, landed, ...this.fall(this.side(wind), up) })
       if (steps.length >= LONGEST) break
     }
     this.best = Math.max(this.best, chain)
-    const crept = this.level.creeps && !lifted && !this.won ? this.creep() : null
-    return { wind, steps, crept, shuffled: !this.won && (this.groups().length > 0 || this.moves().length === 0) ? this.shuffle() : null }
+    const crept = !this.thought && this.level.creeps && !lifted && !this.won ? this.creep() : null
+    const drifted = this.level.drifts && !this.won ? this.drift(this.side(wind)) : null
+    const tuned = this.level.tunes && !this.won ? this.tune() : []
+    return { wind, up, steps, crept, drifted, tuned, shuffled: !this.thought && !this.won && (this.groups().length > 0 || this.moves().length === 0) ? this.shuffle() : null }
   }
 
   /** Dusk spreads to a cell beside it, when a swap has lifted none. */
@@ -411,13 +475,41 @@ export class Board {
     return c
   }
 
+  /** A gust takes the mist along, a cell its way, wherever there is room for it. */
+  private drift(way: Wind): readonly number[] | null {
+    if (way === 0) return null
+    let moved = false
+    for (let y = 0; y < ROWS; y++) for (let i = 1; i < COLS; i++) {
+      // From the side it blows to, so that each makes room for the next.
+      const from = y * COLS + (way > 0 ? COLS - 1 - i : i)
+      const to = from + way
+      if ((this.mist[from] ?? 0) === 0 || this.mist[to] !== 0 || !this.floor[to] || FAST.has(this.at[to]?.kind ?? -1)) continue
+      this.mist[to] = this.mist[from] as number
+      this.mist[from] = 0
+      moved = true
+    }
+    return moved ? [...this.mist] : null
+  }
+  /** After every swap each bell asks for the next kind in the garden's own order. */
+  private tune(): { id: number; power: number }[] {
+    const { cast } = this.level
+    return this.at.flatMap((p, c) => {
+      if (p?.kind !== BELL) return []
+      const power = cast[(cast.indexOf(p.power) + 1) % cast.length] as number
+      this.at[c] = { ...p, power }
+      return [{ id: p.id, power }]
+    })
+  }
+
   /** The ways things fall, each from where they come to rest back to where they come in. */
-  private lanes(wind: Wind): number[][] {
+  private lanes(wind: Wind, up: boolean): number[][] {
     const lanes: number[][] = []
     const lines =
       wind === 0
-        ? Array.from({ length: COLS }, (_, x) => Array.from({ length: ROWS }, (__, i) => (this.level.floats ? i : ROWS - 1 - i) * COLS + x))
-        : Array.from({ length: ROWS }, (_, y) => Array.from({ length: COLS }, (__, i) => y * COLS + (wind > 0 ? COLS - 1 - i : i)))
+        ? Array.from({ length: COLS }, (_, x) => Array.from({ length: ROWS }, (__, i) => (up ? i : ROWS - 1 - i) * COLS + x))
+        : this.level.parts
+          ? Array.from({ length: ROWS }, (_, y) => [[0, 1, 2], [5, 4, 3]].map((half) => half.map((x) => y * COLS + x))).flat()
+          : Array.from({ length: ROWS }, (_, y) => Array.from({ length: COLS }, (__, i) => y * COLS + (wind > 0 ? COLS - 1 - i : i)))
     for (const line of lines) {
       let lane: number[] = []
       for (const c of line) {
@@ -431,10 +523,10 @@ export class Board {
     }
     return lanes.filter((l) => l.length > 0)
   }
-  private fall(wind: Wind): Pick<Step, "slides" | "fresh"> {
+  private fall(wind: Wind, up: boolean): Pick<Step, "slides" | "fresh"> {
     const slides: { id: number; from: number; to: number }[] = []
     const fresh: { piece: Piece; to: number; from: number; back: number }[] = []
-    for (const lane of this.lanes(wind)) {
+    for (const lane of this.lanes(wind, up)) {
       let rest = 0
       for (const from of lane) {
         const p = this.at[from]
@@ -447,7 +539,7 @@ export class Board {
         slides.push({ id: p.id, from, to })
       }
       for (let back = 1; rest < lane.length; rest++, back++) {
-        const piece = this.piece(this.level.cast[this.falls.int(this.level.cast.length)] as number)
+        const piece = this.piece(this.thought ? -1 : this.level.cast[this.falls.int(this.level.cast.length)] as number)
         const to = lane[rest] as number
         this.at[to] = piece
         fresh.push({ piece, to, from: lane.at(-1) as number, back })

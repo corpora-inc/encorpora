@@ -5,7 +5,7 @@ import { type Career, simulateVisits } from "../../../parts/career/index.ts"
 import { Rng } from "../../../parts/rng/index.ts"
 import { CHILDREN, type ChildName, choose } from "./core/children.ts"
 import { FINDS, grown } from "./core/finds.ts"
-import { LEVELS, levelOf, PLACES, placeOf } from "./core/levels.ts"
+import { BEYOND, LEVELS, levelOf, PLACES, placeOf, skyOf } from "./core/levels.ts"
 import { bitOf, Seam, TWISTS, twistsOf } from "./game/seam.ts"
 import { nextLevel } from "./save.ts"
 import { WARDROBE } from "./wardrobe.ts"
@@ -38,11 +38,12 @@ export async function visits(who: ChildName, sessions: number, salt = 0): Promis
       record.push(today)
     },
     had: ({ save }) => {
-      const reached = Array.from({ length: Math.min(LEVELS, nextLevel(save)) + 1 }, (_, n) => n).filter((n) => n < LEVELS)
+      const reached = Array.from({ length: nextLevel(save) + 1 }, (_, n) => n)
       return {
-        garden: [...new Set(reached.map((n) => (PLACES[placeOf(n)] as { id: string }).id))],
+        garden: [...new Set(reached.map((n) => (n < LEVELS ? PLACES[placeOf(n)] : BEYOND[skyOf(n)])?.id ?? ""))],
         jelly: [...new Set(reached.flatMap((n) => levelOf(n).cast.map(String)))],
-        thing: TWISTS.filter((t) => (save.seen & bitOf(t)) !== 0),
+        // What changes how it is played: a thing to do, or a way the wind blows.
+        "changes play": TWISTS.filter((t) => (save.seen & bitOf(t)) !== 0),
         find: FINDS.slice(0, grown(save.seeds)),
         kite: [...WARDROBE.keys(save, new Set())],
         level: nextLevel(save),

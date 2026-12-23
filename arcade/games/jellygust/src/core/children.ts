@@ -4,7 +4,7 @@
 
 import { Rng } from "../../../../parts/rng/index.ts"
 import { Board, type Foreseen, type Swap } from "./board.ts"
-import { levelOf } from "./levels.ts"
+import { type Level, levelOf } from "./levels.ts"
 
 export type Child = {
   /** Swaps noticed before choosing. */
@@ -15,12 +15,14 @@ export type Child = {
   readonly plans: number
   /** "no": every swap is judged as in still air. "now": the gust is seen on its own swap. "saves": a match that stands is kept for it. */
   readonly wind: "no" | "now" | "saves"
+  /** Thinks through the few best: what falls into place of itself, and what could be done next. */
+  readonly ahead?: boolean
 }
 export const CHILDREN = {
   blind: { sees: 1, minds: 0, plans: 0, wind: "no" },
   careless: { sees: 5, minds: 0.85, plans: 0, wind: "now" },
   middling: { sees: 10, minds: 0.95, plans: 0.15, wind: "now" },
-  careful: { sees: 99, minds: 1, plans: 0.3, wind: "saves" },
+  careful: { sees: 99, minds: 1, plans: 0.3, wind: "saves", ahead: true },
 } as const satisfies Record<string, Child>
 export type ChildName = keyof typeof CHILDREN
 
@@ -33,6 +35,7 @@ export function choose(board: Board, child: Child, rng: Rng): Swap {
   const saving = child.wind === "saves" && until !== null && until > 0
   // What each would be worth when the wind comes, if it is still there.
   const later = saving ? seen.map((s) => ({ s, ...board.foresee(...s, board.nextWind) })).map((f) => ({ s: f.s, worth: worth(f) })) : []
+  if (child.ahead) return think(board, seen, worth)
   let best = seen[0] as Swap
   let most = -1
   for (const s of seen) {
@@ -52,9 +55,29 @@ export function choose(board: Board, child: Child, rng: Rng): Swap {
   }
   return best
 }
+/** Of the six that promise most now, the one that leaves the garden best: by what is done, and by what could be done after. */
+function think(board: Board, seen: readonly Swap[], worth: (f: Foreseen) => number): Swap {
+  const { asked } = board
+  const few = seen.map((s) => ({ s, now: worth(board.foresee(...s)) })).sort((a, b) => b.now - a.now).slice(0, 6)
+  let best = few[0]?.s as Swap
+  let most = Number.NEGATIVE_INFINITY
+  for (const { s, now } of few) {
+    const then = board.imagine(...s)
+    const next = then.won ? 40 : Math.max(0, ...then.moves().map((m) => then.foresee(...m).goals))
+    const value = asked - then.asked + now * 0.15 + next * 0.6
+    if (value > most) {
+      most = value
+      best = s
+    }
+  }
+  return best
+}
 /** A whole level, to its end. `given`: so many swaps, whatever the level gives. */
 export function playLevel(n: number, seed: number, child: Child, extra = 0, given?: number): Board {
-  const board = new Board(levelOf(n), seed, extra)
+  return playOn(levelOf(n), seed, child, extra, given)
+}
+export function playOn(level: Level, seed: number, child: Child, extra = 0, given?: number): Board {
+  const board = new Board(level, seed, extra)
   if (given !== undefined) board.given = given
   const rng = new Rng(seed ^ 0x2f6e)
   while (!board.over) board.play(...choose(board, child, rng))
