@@ -1,6 +1,6 @@
 import { withArticle } from "./agreement";
 import type { TemplateMetadata } from "./contracts";
-import { defineAxis } from "./variation/axes";
+import { defineAxis, wordingSince } from "./variation/axes";
 import {
   chainFamily,
   choiceSurface,
@@ -59,15 +59,19 @@ export const completeSquareEquationTemplate: TemplateMetadata = {
   version: 2,
   reprintsFrom: 1,
 };
-export const completeSquareStepPropertyTemplate = meta({
-  id: "complete-square-step-property",
-  title: "Name the property that justifies a step of completing the square",
-  skillId: "equation-reasoning",
-  difficultyOffset: 0.35,
-  requiredResponseCapability: "single-choice-v1",
-  description:
-    "A step in solving a quadratic by completing the square adds a number to both sides, moves the constant, or divides by the leading coefficient. Choose the property of equality that justifies it.",
-});
+export const completeSquareStepPropertyTemplate = {
+  ...meta({
+    id: "complete-square-step-property",
+    title: "Name the property that justifies a step of completing the square",
+    skillId: "equation-reasoning",
+    difficultyOffset: 0.35,
+    requiredResponseCapability: "single-choice-v1",
+    description:
+      "A step in solving a quadratic by completing the square adds a number to both sides, moves the constant, or divides by the leading coefficient. Choose the property of equality that justifies it.",
+  }),
+  version: 2,
+  reprintsFrom: 1,
+};
 export const polynomialStructureTemplate = meta({
   id: "polynomial-structure",
   title:
@@ -500,11 +504,33 @@ export const completeSquareEquation = chainFamily({
 /* ------------------------------------------------ step property */
 const properties = [
   "addition property of equality",
+  "subtraction property of equality",
   "multiplication property of equality",
+  "division property of equality",
   "distributive property",
   "commutative property of addition",
   "substitution property of equality",
 ] as const;
+/** Names version 1 did not offer. */
+const namedOnly = new Set<string>([
+  "subtraction property of equality",
+  "division property of equality",
+]);
+/** Subtracting 3 is adding −3, and dividing by 3 is multiplying by 1/3, so the
+ * partner of the right name is never offered as a wrong one. */
+const sameStep: Record<string, string> = {
+  "addition property of equality": "subtraction property of equality",
+  "subtraction property of equality": "addition property of equality",
+  "multiplication property of equality": "division property of equality",
+  "division property of equality": "multiplication property of equality",
+};
+const meaning: Record<string, string> = {
+  "addition property of equality": "adding the same number to both sides",
+  "subtraction property of equality":
+    "subtracting the same number from both sides",
+  "division property of equality":
+    "dividing both sides by the same nonzero number",
+};
 const stepAxes = {
   step: defineAxis("step", [
     "add-square",
@@ -519,6 +545,10 @@ export const completeSquareStepProperty = chainFamily({
   variant: (m) => `h-${m.h}`,
   render: (m, ax, r) => {
     const b = 2 * m.h;
+    // From version 2 a step is named for the operation it does, as in every
+    // other step-reason type. Version 1 filed subtracting under addition and
+    // dividing under multiplication.
+    const named = wordingSince(2);
     let correct: (typeof properties)[number];
     let stepText: string;
     let explain: string;
@@ -529,21 +559,35 @@ export const completeSquareStepProperty = chainFamily({
       explain = `The same number, ${m.h * m.h}, is added to both sides.`;
       hint = `Compare $x^2 + ${b}x = ${m.c}$ with the new equation: the same number, ${m.h * m.h}, is written on both sides. Which operation with ${m.h * m.h} was applied to each side?`;
     } else if (ax.step === "move-constant") {
-      correct = "addition property of equality";
+      correct = named
+        ? "subtraction property of equality"
+        : "addition property of equality";
       stepText = `$x^2 + ${b}x + ${m.c} = 0$ becomes $x^2 + ${b}x = -${m.c}$`;
-      explain = `Subtracting ${m.c} from both sides is adding the opposite, $-${m.c}$, to both sides.`;
+      explain = named
+        ? `The same number, ${m.c}, is subtracted from both sides: $${m.c}-${m.c}=0$ on the left and $0-${m.c}=-${m.c}$ on the right.`
+        : `Subtracting ${m.c} from both sides is adding the opposite, $-${m.c}$, to both sides.`;
       hint = `Compare the two equations: the constant ${m.c} is gone from the left side of $x^2 + ${b}x + ${m.c} = 0$. What operation with ${m.c} on both sides produces that?`;
     } else {
-      correct = "multiplication property of equality";
+      correct = named
+        ? "division property of equality"
+        : "multiplication property of equality";
       stepText = `$${m.a}x^2 + ${m.a * b}x = ${m.a * m.c}$ becomes $x^2 + ${b}x = ${m.c}$`;
-      explain = `Dividing both sides by ${m.a} is multiplying both sides by $\\frac{1}{${m.a}}$.`;
-      hint = `Every term of $${m.a}x^2 + ${m.a * b}x = ${m.a * m.c}$ was divided by ${m.a}. Dividing both sides by the same nonzero number uses which property?`;
+      explain = named
+        ? `Both sides are divided by the same number, ${m.a}: $${m.a}x^2$ becomes $x^2$, $${m.a * b}x$ becomes $${b}x$, and ${m.a * m.c} becomes ${m.c}.`
+        : `Dividing both sides by ${m.a} is multiplying both sides by $\\frac{1}{${m.a}}$.`;
+      hint = named
+        ? `Compare each term of $${m.a}x^2 + ${m.a * b}x = ${m.a * m.c}$ with the new equation. What operation with ${m.a} turns ${m.a * b} into ${b} and ${m.a * m.c} into ${m.c}?`
+        : `Every term of $${m.a}x^2 + ${m.a * b}x = ${m.a * m.c}$ was divided by ${m.a}. Dividing both sides by the same nonzero number uses which property?`;
     }
     const wrong: Record<string, string> = {
       "addition property of equality":
         "The step does not add or subtract a number on both sides; it multiplies or divides every term.",
+      "subtraction property of equality":
+        "The step does not take a number away from both sides; it divides every term.",
       "multiplication property of equality":
         "The step adds or subtracts the same number on both sides; it does not multiply or divide them.",
+      "division property of equality":
+        "The step adds or subtracts the same number on both sides; it does not divide every term.",
       "distributive property":
         "The distributive property rewrites a product over a sum, $a(b+c)=ab+ac$. No such rewriting is the reason for this step.",
       "commutative property of addition":
@@ -556,6 +600,8 @@ export const completeSquareStepProperty = chainFamily({
       properties.filter(
         (p) =>
           p !== correct &&
+          p !== sameStep[correct] &&
+          (named || !namedOnly.has(p)) &&
           !(ax.step === "divide-leading" && p === "distributive property"),
       ),
     ).slice(0, 4);
@@ -573,9 +619,11 @@ export const completeSquareStepProperty = chainFamily({
       explanation: [
         `A property of equality is a rule for changing both sides of an equation so it stays true. Compare the equation before and after the step.`,
         explain,
-        correct === "addition property of equality"
-          ? `The addition property of equality says adding the same number to both sides keeps them equal. Subtracting counts too, as adding a negative.`
-          : `The multiplication property of equality says multiplying both sides by the same nonzero number keeps them equal. Dividing counts too, as multiplying by a fraction.`,
+        named
+          ? `The ${correct} says ${meaning[correct]} keeps them equal.`
+          : correct === "addition property of equality"
+            ? `The addition property of equality says adding the same number to both sides keeps them equal. Subtracting counts too, as adding a negative.`
+            : `The multiplication property of equality says multiplying both sides by the same nonzero number keeps them equal. Dividing counts too, as multiplying by a fraction.`,
         `Doing the same thing to both sides keeps the equation balanced, like equal weights on a scale.`,
         `The reason for this step is the ${correct}.`,
       ],

@@ -118,10 +118,10 @@ export const vasolGrade3 = defineLedger(
       archetypeIds: ["fractions.mixed-improper", "fractions.model"],
       demand:
         "Name the mixed number shaded across several drawn wholes cut in halves",
-      status: "partial",
-      templateIds: ["improper-whole-part", "fraction-unit-count"],
+      status: "covered",
+      templateIds: ["improper-whole-part"],
       limitations:
-        "fraction-unit-count counts shaded equal pieces and improper-whole-part counts the wholes in an improper fraction; naming the mixed number from a drawn model of several wholes is not practiced.",
+        "improper-whole-part name-from-model shades two or three strips cut into 2, 3, 4, 5, 6 or 8 equal pieces and asks for the whole number and the fraction of the mixed number, each chosen from its own options.",
     },
     {
       item: { number: "8", page: "PDF p.12" },

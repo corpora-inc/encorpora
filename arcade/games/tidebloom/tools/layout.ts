@@ -22,6 +22,9 @@
 //   * every piece of visible text lies inside the frame and inside the
 //     control it belongs to, and nothing else is drawn over it.
 //
+// On a phone held sideways it also drags with a finger (real touches): a piece
+// to every row of a small pool and a large one, and a drop in the bottom row.
+//
 // Prints each screen at each size, and exits 1 if anything fails. A
 // screenshot of each lands in .check/layout/.
 
@@ -35,6 +38,8 @@ import { startDevhost } from "../../../devhost/src/server.ts"
 const HERE = fileURLToPath(new URL("..", import.meta.url))
 const PLAYWRIGHT = join(HERE, "..", "..", "check", "node_modules", "playwright", "index.mjs")
 
+type Point = { x: number; y: number }
+type Row = { row: number; x: number; y: number; drag: { from: Point; to: Point } }
 type Insets = { top: number; right: number; bottom: number; left: number }
 const none: Insets = { top: 0, right: 0, bottom: 0, left: 0 }
 
@@ -48,6 +53,13 @@ export const SIZES: readonly { readonly w: number; readonly h: number; readonly 
   { w: 768, h: 1024, inset: { top: 24, right: 0, bottom: 20, left: 0 } },
   { w: 1280, h: 800, inset: none },
 ]
+
+/** Phones held sideways, where the pool runs down to the edge of the glass: a finger drags to every row. */
+const SIDEWAYS = [
+  { w: 568, h: 276 },
+  { w: 667, h: 331 },
+  { w: 800, h: 360 },
+] as const
 
 const MIN_TARGET = 44
 const SHOTS = join(HERE, ".check", "layout")
@@ -69,6 +81,7 @@ type Page = {
   evaluate<T>(fn: () => T): Promise<T>
   waitForFunction(fn: () => unknown, arg?: unknown, options?: { timeout?: number }): Promise<unknown>
   keyboard: { down(key: string): Promise<void>; up(key: string): Promise<void>; press(key: string): Promise<void> }
+  context(): { newCDPSession(page: Page): Promise<{ send(method: string, params: unknown): Promise<unknown> }> }
   on(event: "pageerror", listener: (error: Error) => void): void
   on(event: "console", listener: (message: { type(): string; text(): string }) => void): void
 }
@@ -237,6 +250,53 @@ async function main(): Promise<void> {
       await page.waitForTimeout(200)
     }
 
+    // One finger, as the browser hears a real one.
+    const cdp = await page.context().newCDPSession(page)
+    const finger = (type: "touchStart" | "touchMove" | "touchEnd", at?: Point) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: at ? [{ x: at.x, y: at.y }] : [] })
+    const drag = async (from: Point, to: Point) => {
+      await finger("touchStart", from)
+      for (let i = 1; i <= 6; i++) await finger("touchMove", { x: from.x + ((to.x - from.x) * i) / 6, y: from.y + ((to.y - from.y) * i) / 6 })
+      // The browser hands touches on once a frame.
+      await page.waitForTimeout(120)
+    }
+    /** Every row of the pool now in play, by finger, on phones held sideways; then a drop in the lowest. */
+    const reach = async (pool: string, again: () => Promise<void>) => {
+      await insets(none)
+      for (const size of SIDEWAYS) {
+        await page.setViewportSize({ width: size.w, height: size.h })
+        await again()
+        // From its start: a drop at the last size took a place in the lowest row.
+        await game().evaluate(() => (globalThis as { tidebloomTest?: { restart?: () => void } }).tidebloomTest?.restart?.())
+        await page.waitForTimeout(700)
+        const read = () =>
+          game().evaluate(() => {
+            const t = (globalThis as unknown as { tidebloomTest: { rows(): Row[]; held(): { x: number; y: number } | null; state(): { moves: number; rows: number } } }).tidebloomTest
+            return { rows: t.rows(), held: t.held(), moves: t.state().moves, height: t.state().rows }
+          })
+        const { rows, moves, height } = await read()
+        const wrong: string[] = []
+        if (rows.length < 5) wrong.push(`only ${rows.length} rows have a place to try`)
+        if (!rows.some((r) => r.row === height - 1)) wrong.push("the bottom row has no place to try")
+        for (const r of rows) {
+          await drag(r.drag.from, r.drag.to)
+          const { held } = await read()
+          if (held?.x !== r.x || held.y !== r.y) wrong.push(`row ${r.row + 1}: the finger is at ${Math.round(r.drag.to.x)},${Math.round(r.drag.to.y)} for ${r.x},${r.y}, and the piece would land at ${held ? `${held.x},${held.y}` : "no place"}`)
+          if (r === rows.at(-1)) await page.screenshot({ path: join(SHOTS, `finger-${pool}-${size.w}x${size.h}.png`) })
+          else await finger("touchMove", r.drag.from)
+          await finger("touchEnd")
+          await page.waitForTimeout(r === rows.at(-1) ? 100 : 350)
+        }
+        if ((await read()).moves !== moves + 1) wrong.push("the drop in the lowest row did not land")
+        checked += 1
+        console.log(`  ${wrong.length === 0 ? "ok  " : "FAIL"}  ${`finger, ${pool}`.padEnd(18)} ${size.w}x${size.h}`)
+        for (const line of wrong) console.log(`          ${line}`)
+        if (wrong.length > 0) failures.push(`a finger in ${pool} at ${size.w}x${size.h}: ${wrong.length}`)
+      }
+      await insets(first.inset)
+      await page.setViewportSize({ width: first.w, height: first.h })
+      await page.waitForTimeout(200)
+    }
+
     await game().waitForSelector(".screen.home .play")
     await sweep("title")
 
@@ -284,6 +344,16 @@ async function main(): Promise<void> {
     await page.waitForTimeout(300)
     await sweep("run, four goals")
     await game().evaluate(() => (globalThis as { tidebloomTest?: { level?: (n: number) => void } }).tidebloomTest?.level?.(1))
+
+    // By finger, in the smallest pool there is and in one with four goals.
+    const level = (n: number) => () =>
+      game().evaluate((v: number) => {
+        ;(globalThis as { tidebloomTest?: { level?: (n: number) => void } }).tidebloomTest?.level?.(v)
+      }, n)
+    await reach("pool 1", level(1))
+    await reach("pool 32", level(32))
+    if (process.argv.includes("--finger")) return
+    await level(1)()
 
     // Three pools won by the careful pilot: the third card carries the treasure clam.
     await pilot("careful")

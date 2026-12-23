@@ -6,7 +6,7 @@ kit-leftovers|Find unused items|multistep-whole-stories|4|full-boxes|Count items
 share-whole-items|Share equally among trays|division-meaning|3|share|Find items per share from a total and a given number of equal shares.
 measure-whole-pieces|Measure equal pieces|division-meaning|3|measure-groups|Count fixed-length pieces in an exactly divisible whole-centimeter length, including two-digit lengths whose total is at most 100.
 small-array-total|Count a unit array|arrays|2|array|Count unit squares in arrays no larger than five rows by five columns.
-pairing-leftover|Pair the counters|odd-and-even|2|pairs|Find whether zero or one counter remains after pairing a quantity through twenty.
+pairing-leftover|Pair the counters|odd-and-even|2|pairs|Find whether zero or one counter remains after pairing a quantity through twenty, and name or select odd and even numbers.
 equal-tray-total|Count equal trays|multiplication-meaning|3|equal-groups|Find a total from equal visible groups of items.
 unknown-group-size|Find the group size|missing-factor|3|unknown|Find an unknown factor from a group count and a total.
 unknown-dividend|Find the starting total|missing-factor|3|unknown|Find the unknown dividend in a whole-number division equation.

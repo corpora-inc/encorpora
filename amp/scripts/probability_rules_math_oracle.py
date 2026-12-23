@@ -205,8 +205,70 @@ def number_predicate(text):
 
 
 # ---------------------------------------------------------------- templates
+THREE_SETS = {
+    'students at a school': {'Art': ('take art', 'do not take art'), 'Music': ('take music', 'do not take music'),
+                             'Drama': ('take drama', 'do not take drama')},
+    'households on a street': {'Dog': ('own a dog', 'do not own a dog'), 'Cat': ('own a cat', 'do not own a cat'),
+                               'Bird': ('own a bird', 'do not own a bird')},
+    'customers at a café': {'Coffee': ('bought coffee', 'did not buy coffee'), 'Pastry': ('bought a pastry', 'did not buy a pastry'),
+                            'Juice': ('bought juice', 'did not buy juice')},
+}
+
+
+def solve_three_sets(prompt, public):
+    """Read each count by where it is drawn: a number belongs to the circles it is
+    inside. A circle takes the name written nearest its edge. Element ids, which
+    the learner never sees, are not used."""
+    m = re.fullmatch(r'This Venn diagram sorts (\d+) (.+?): those \w+ (.+?), those \w+ (.+?) and those \w+ (.+?)\. How many (\w+) (.+)\?', prompt)
+    require(m is not None and m[2] in THREE_SETS, f'Unrecognized three-set prompt: {prompt}')
+    traits = THREE_SETS[m[2]]
+    require([m[3], m[4], m[5]] == [does for does, _ in traits.values()], 'The three sets are described')
+    elements = public['figure']['scene']['elements']
+    circles = [e for e in elements if e['type'] == 'circle']
+    texts = [e for e in elements if e['type'] == 'text']
+    words = [t for t in texts if not t['text'].isdigit()]
+    require(len(circles) == 3 and sorted(t['text'] for t in words) == sorted(traits), 'Three named circles')
+
+    def gap(circle, point):
+        return math.dist(circle['center'], point) - circle['r']
+    named = {}
+    for word in words:
+        ranked = sorted(circles, key=lambda c: abs(gap(c, word['at'])))
+        require(abs(gap(ranked[0], word['at'])) + 0.2 < abs(gap(ranked[1], word['at'])), 'Each name is plainly nearest one circle')
+        named[word['text']] = ranked[0]
+    require(len({id(c) for c in named.values()}) == 3, 'Three circles, three names')
+    counts = {}
+    for text in texts:
+        if text['text'].isdigit():
+            gaps = {name: gap(c, text['at']) for name, c in named.items()}
+            require(all(abs(g) > 0.1 for g in gaps.values()), 'A count sits clear of every circle')
+            counts.setdefault(frozenset(n for n, g in gaps.items() if g < 0), []).append(int(text['text']))
+    require(len(counts) == 8 and all(len(v) == 1 for v in counts.values()), 'One count in each of eight regions')
+    counts = {region: v[0] for region, v in counts.items()}
+    require(sum(counts.values()) == int(m[1]), 'The counts fill the group')
+    phrase = m[7]
+    does = {d: n for n, (d, _) in traits.items()}
+    lacks = {d: n for n, (_, d) in traits.items()}
+    if phrase.endswith(' exactly two of the three'):
+        chosen = [r for r in counts if len(r) == 2]
+    elif phrase.endswith(' but neither of the other two'):
+        only = does[phrase.removesuffix(' but neither of the other two')]
+        chosen = [r for r in counts if r == {only}]
+    else:
+        inside, _, outside = phrase.partition(' but ')
+        if inside in lacks:
+            inside, outside = '', inside
+        need = {does[p] for p in inside.split(' and ')} if inside else set()
+        bar = {lacks[outside]} if outside else set()
+        chosen = [r for r in counts if need <= r and not bar & r]
+    require(chosen, 'The question names a region')
+    return Fraction(sum(counts[r] for r in chosen))
+
+
 def solve_event_sets(public):
     prompt = public['prompt']
+    if prompt.startswith('This Venn diagram sorts '):
+        return solve_three_sets(prompt, public)
     m = re.fullmatch(r'A whole number from 1 to (\d+) is chosen at random\. Event A: (.+?)\. Event B: (.+?)\. '
                      r'How many outcomes are in the event (.+)\?', prompt)
     if m:

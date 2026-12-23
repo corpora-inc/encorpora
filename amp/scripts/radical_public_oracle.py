@@ -12,6 +12,17 @@ RADICAL_TYPES = frozenset({'simplify-square-root', 'combine-square-roots',
                           'multiply-square-roots', 'rationalize-radical-denominator'})
 
 
+def divide(numerator, denominator):
+    """Divide by one radical term, or by a rational number plus one radical term."""
+    if len(denominator) != 2 or 1 not in denominator:
+        return divide_by_monomial(numerator, denominator)
+    (radicand, coefficient), = ((r, c) for r, c in denominator.items() if r != 1)
+    whole = denominator[1]
+    # (a + b√r)(a - b√r) = a² - b²r, which is never 0 for a square-free r > 1.
+    norm = whole * whole - coefficient * coefficient * radicand
+    return scale(multiply(numerator, {1: whole, radicand: -coefficient}), Fraction(1) / norm)
+
+
 def tex_value(source):
     """Parse restricted literal TeX with exact radical arithmetic."""
     require(isinstance(source, str) and 0 < len(source) <= 512,
@@ -59,7 +70,7 @@ def tex_value(source):
             take()
             numerator = group('{', '}', depth)
             denominator = group('{', '}', depth)
-            return divide_by_monomial(numerator, denominator)
+            return divide(numerator, denominator)
         raise ValueError('Missing radical expression atom')
 
     def product(depth):
@@ -155,6 +166,12 @@ def public_target(public):
         require(match is not None, 'Malformed radical-product prompt')
         return multiply(bounded_term(match[1], match[2], 100),
                         bounded_term(match[3], match[4], 100))
+    match = re.fullmatch(r'Rationalize the denominator and simplify \$\\frac\{([0-9]+)\}\{([0-9]+) ([+−-]) \\sqrt\{([0-9]+)\}\}\$\.?', prompt)
+    if match is not None:
+        k, p, n = int(match[1]), int(match[2]), int(match[4])
+        require(1 <= k <= 24 and 2 <= p <= 7 and 2 <= n < p * p and square_part(n)[0] == 1,
+                'Binomial denominator outside declared domain')
+        return divide(rational(k), add(rational(p), scale(root(n), 1 if match[3] == '+' else -1)))
     match = re.fullmatch(r'Rationalize the denominator and simplify \$\\frac\{(-?[0-9]+)\}\{([0-9]*)\\sqrt\{([0-9]+)\}\}\$\.?', prompt)
     require(match is not None, 'Malformed radical-quotient prompt')
     a, b, n = int(match[1]), int(match[2] or '1'), int(match[3])
@@ -193,6 +210,8 @@ def review_fixtures():
         ('multiply-square-roots', r'Simplify $(\sqrt{2})(\sqrt{8})$.', '4'),
         ('rationalize-radical-denominator', r'Rationalize the denominator and simplify $\frac{3}{\sqrt{12}}$.', r'\frac{1}{2}\sqrt{3}'),
         ('rationalize-radical-denominator', r'Rationalize the denominator and simplify $\frac{-5}{2\sqrt{3}}$.', r'-\frac{5}{6}\sqrt{3}'),
+        ('rationalize-radical-denominator', r'Rationalize the denominator and simplify $\frac{4}{3 + \sqrt{5}}$.', r'3 - \sqrt{5}'),
+        ('rationalize-radical-denominator', r'Rationalize the denominator and simplify $\frac{3}{4 - \sqrt{10}}$.', r'2 + \frac{1}{2}\sqrt{10}'),
     ]
     cases = []
     for template, prompt, expected in fixtures:

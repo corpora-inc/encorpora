@@ -1,4 +1,5 @@
 """Independent exact answers for equal-group stories, derived only from public givens."""
+import json
 import re
 from oracle_wording import tolerant
 from fractions import Fraction
@@ -78,9 +79,32 @@ def whole_division(total, divisor):
     return result
 
 
+def solve_parity(public):
+    """Odd and even by name: one number, or every such number in a list."""
+    prompt, response, figure = public['prompt'], public['response'], public.get('figure')
+    one = re.fullmatch(r'Is (\d+) odd or even\?', prompt)
+    if one:
+        total = int(one[1])
+        require(1 <= total <= 20, 'Pairing scope is one through twenty')
+        if figure is not None:
+            grouped(figure, total, 2, 'counters')
+        want = 'Odd' if total % 2 else 'Even'
+        require(sorted(o['label'] for o in response['options']) == ['Even', 'Odd'], 'Two names')
+        return next(o['id'] for o in response['options'] if o['label'] == want)
+    many = re.fullmatch(r'Which of these numbers are (odd|even)\? Select every \1 number\.', prompt)
+    require(many is not None and response['kind'] == 'multi-select', 'Unreadable odd or even question')
+    values = {o['id']: int(o['label']) for o in response['options']}
+    require(all(1 <= v <= 20 for v in values.values()) and len(set(values.values())) == len(values), 'Different numbers up to twenty')
+    keys = sorted(i for i, v in values.items() if (v % 2 == 1) == (many[1] == 'odd'))
+    require(len(keys) == response['selectionCount'], 'The stated number of choices')
+    return json.dumps(keys, separators=(',', ':'))
+
+
 def solve_equal_groups(public):
     """No private answer, explanation, seed reconstruction or generator import is used."""
     template, prompt = public['templateId'], public['prompt']
+    if template == 'pairing-leftover' and public['response']['kind'] != 'number':
+        return solve_parity(public)
     require(template in EQUAL_GROUPS and public['response']['kind'] == 'number',
             'Unsupported family or response kind')
     figure = public.get('figure')

@@ -886,17 +886,17 @@ def solve_special_angle(public, prompt):
 
 def solve_odd_sine(public, prompt):
     options = options_of(public)
-    m = re.fullmatch(r'For which values of \$C\$ and \$D\$ is \$f\(x\)=(.+?)\$ an odd function\?', prompt)
+    m = re.fullmatch(r'For which values of \$C\$ and \$D\$ is \$f\(x\)=(.+?)\$ an (odd|even) function\?', prompt)
     require(m, f'Unrecognised odd-function prompt {prompt!r}')
-    function = m[1]
+    function, sign = m[1], 1 if m[2] == 'odd' else -1
     xs = [0.3, 0.7, 1.1, 2.3]
     keys = []
     for o in options:
         mm = re.fullmatch(r'C=(.+?) and D=(.+)', plain(o['label']))
         require(mm, f'Unreadable choice {o["label"]!r}')
         env = {'C': ev(mm[1]), 'D': ev(mm[2])}
-        keys.append(all(abs(float(ev(function, x=x, **env)) + float(ev(function, x=-x, **env))) < 1e-9 for x in xs))
-    require(sum(keys) == 1, f'{sum(keys)} parameter choices make the function odd')
+        keys.append(all(abs(float(ev(function, x=x, **env)) + sign * float(ev(function, x=-x, **env))) < 1e-9 for x in xs))
+    require(sum(keys) == 1, f'{sum(keys)} parameter choices make the function {m[2]}')
     return options[keys.index(True)]['id']
 
 
@@ -1159,7 +1159,73 @@ def quadratic_roots(a, b, c):
     return [(-float(b) + r) / (2 * float(a)), (-float(b) - r) / (2 * float(a))]
 
 
+def real_root_count(coefficients, low=None, high=None):
+    """Distinct real roots of a polynomial (coefficients low to high) in the open
+    interval (low, high), by Sturm's theorem; None is an infinite end."""
+    def trimmed(p):
+        p = list(p)
+        while p and p[-1] == 0:
+            p.pop()
+        return p
+
+    def remainder(a, b):
+        a = trimmed(a)
+        while len(a) >= len(b):
+            factor, shift = a[-1] / b[-1], len(a) - len(b)
+            a = trimmed([v - factor * b[i - shift] if i >= shift else v for i, v in enumerate(a)][:-1])
+        return a
+
+    def value(p, x):
+        return sum(c * x ** i for i, c in enumerate(p))
+    chain = [trimmed(coefficients)]
+    require(len(chain[0]) > 1, 'A polynomial with x')
+    chain.append([i * c for i, c in enumerate(chain[0])][1:])
+    while chain[-1]:
+        chain.append([-v for v in remainder(chain[-2], chain[-1])])
+    chain.pop()
+
+    def changes(x, sign):
+        signs = [value(p, x) if x is not None else p[-1] * sign ** (len(p) - 1) for p in chain]
+        signs = [s for s in signs if s != 0]
+        return sum((a > 0) != (b > 0) for a, b in zip(signs, signs[1:]))
+    total = changes(low, -1) - changes(high, 1)
+    return total - (1 if high is not None and value(chain[0], high) == 0 else 0)
+
+
+def solve_equation_count(public, prompt):
+    """Version 3: the count comes from the equation alone, by exact algebra."""
+    options = options_of(public)
+    m = re.search(r'solutions does the equation \$(.+?) = (.+?)\$ have\?$', prompt)
+    require(m, f'Unrecognised solution-count prompt {prompt!r}')
+    left, right = m[1], m[2]
+    fraction = re.match(r'-?\\frac\{\d+\}\{(.+?)\}(?: [+-] \d+)?$', left)
+    require(fraction, f'Unreadable rational side {left!r}')
+    squared = fraction[1].endswith('^2')
+    base = re.sub(r'\^2$', '', fraction[1])
+    pole = -ev(base, x=Fraction(0))
+    corner = -ev(re.match(r'\|(.+?)\|', right)[1], x=Fraction(0))
+    if public.get('figure'):
+        require(prompt.startswith(f'The graphs of $y = {left}$ and $y = {right}$ are shown.'), 'Prompt names the drawn graphs')
+        fns = [curve_function(f) for f in figure_curves(public['figure'])]
+        for x in (Fraction(7, 2), Fraction(5, 3), Fraction(-9, 2), Fraction(13, 3)):
+            require([fn(x) for fn in fns] == [ev(left, x=x), ev(right, x=x)], 'Figure disagrees with the equation')
+    total = 0
+    for sign, low, high in ((1, corner, None), (-1, None, corner)):
+        # Clearing the denominator leaves a polynomial on each branch of the V.
+        cleared = poly_coefficients(
+            lambda x: (ev(left, x=x) - ev(right, x=x, _abs=sign)) * (x - pole) ** (2 if squared else 1),
+            3, abs(pole) + 1)
+        require(sum(c * pole ** i for i, c in enumerate(cleared)) != 0, 'The pole is not a root')
+        total += real_root_count(cleared, low, high)
+    if pole != corner and ev(left, x=corner) == ev(right, x=corner):
+        total += 1
+    keys = [int(plain(o['label'])) for o in options]
+    return one_correct(options, keys, total, lambda p, q: p == q)
+
+
 def solve_rational_abs_count(public, prompt):
+    if public.get('templateVersion', 1) >= 3:
+        return solve_equation_count(public, prompt)
     options = options_of(public)
     m = re.fullmatch(r'The graphs of \$y = (.+?)\$ and \$y = (.+?)\$ are shown\. How many solutions does the equation \$(.+?) = (.+?)\$ have\?', prompt)
     require(m, f'Unrecognised rational-abs prompt {prompt!r}')
@@ -1290,7 +1356,10 @@ def solve_tide_cosine(public, prompt):
     for o in options:
         body = plain(o['label'])
         require(body.startswith('y = '), f'Unreadable choice {o["label"]!r}')
-        keys.append(all(close(float(ev(body[4:], x=x)), float(fn(x))) for x in xs))
+        # The prompt names the time t; version 1 wrote the choices in x. The
+        # reader refuses a letter it was not given.
+        letter = 'x' if public.get('templateVersion', 2) < 2 else 't'
+        keys.append(all(close(float(ev(body[4:], **{letter: x})), float(fn(x))) for x in xs))
     require(sum(keys) == 1, f'{sum(keys)} equations match the tide graph')
     return options[keys.index(True)]['id']
 

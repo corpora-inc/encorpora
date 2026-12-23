@@ -10,6 +10,10 @@ from radical_public_oracle import RADICAL_TYPES, public_target, solve_radical, r
 from inequality_math_oracle import PublicationParser, PublicationNode
 
 
+# Version 2 adds denominators such as 3 + √5.
+VERSIONS = {'rationalize-radical-denominator': {1, 2}}
+
+
 def own_pairs(rows, expected):
     """A family's own (template, facet) pairs are all present; any extra mapping of its
     templates may only name other facets of the same skill (partial extent is checked by the caller)."""
@@ -34,7 +38,8 @@ def equalities(text):
 
 def check_problem(problem):
     public = problem['public']
-    require(public.get('templateVersion') == 1 and public.get('skillId') == 'rational-exponents',
+    versions = VERSIONS.get(public['templateId'], {1})
+    require(public.get('templateVersion') in versions and public.get('skillId') == 'rational-exponents',
             'Wrong radical problem version or skill')
     require(not any(key in public for key in ('answer', 'hint', 'explanation', 'choiceFeedback')),
             'Private grading content in public radical payload')
@@ -213,7 +218,7 @@ def check_manifest(record):
     templates = record['templates']
     require(len(templates) == 4 and {t['id'] for t in templates} == RADICAL_TYPES,
             'Missing or duplicate radical template')
-    require(all(t['version'] == 1 and t['skillId'] == 'rational-exponents' and t['gradeBand'] == '9–12'
+    require(all(t['version'] == max(VERSIONS.get(t['id'], {1})) and t['skillId'] == 'rational-exponents' and t['gradeBand'] == '9–12'
                 and t['requiredResponseCapability'] == 'single-choice-v1' for t in templates),
             'Wrong radical metadata or response capability')
     skill = record['skill']

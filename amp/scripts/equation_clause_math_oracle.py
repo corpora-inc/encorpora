@@ -81,8 +81,10 @@ def slope_text(text):
 
 def lines(prompt):
     # A unit slope is "x" or "−x". A negative intercept uses a minus, not "+ −".
+    # A fraction may be built up (\\frac{3}{2}x), and a zero constant left out.
+    prompt = re.sub(r"\\frac\{(\d+)\}\{(\d+)\}x", r"\1/\2x", prompt)
     found = re.findall(
-        r"y = ([−-]?)(\d+(?:/\d+)?)?x (?:[−-] (\d+)|\+ (-?\d+))",
+        r"y = ([−-]?)(\d+(?:/\d+)?)?x(?: (?:[−-] (\d+)|\+ (-?\d+))| (?=&))",
         prompt,
     )
     require(len(found) == 2, "two lines")
@@ -92,7 +94,7 @@ def lines(prompt):
             numer, denom = slope_text(("-" if sign in ("-", "−") else "") + number)
         else:
             numer, denom = (-1 if sign in ("-", "−") else 1), 1
-        intercept = -int(minus) if minus else int(plus)
+        intercept = -int(minus) if minus else int(plus or 0)
         parsed.append((numer, denom, intercept))
     return parsed
 

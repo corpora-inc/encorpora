@@ -6,29 +6,32 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 
 import { LEVELS } from "./levels.ts"
-import { BLIND, CHILDREN, endlessDistance, levelTime, type Player } from "../tools/fair.ts"
-import { tapper } from "./sim/pilot.ts"
+import { BLIND, CHILDREN, endlessDistance, flyDrops, levelTime, type Player } from "../tools/fair.ts"
+import { learner as learnerHand, steady as steadyHand, tapper, young as youngHand } from "./sim/pilot.ts"
+import { Sim, TICK_HZ } from "./sim/sim.ts"
+import { buildWorld } from "./sim/world.ts"
 
 const { steady, learner, young } = CHILDREN as Record<"steady" | "learner" | "young", Player>
 const LIMIT = 130
 const BEATS = BLIND
 
 for (const level of LEVELS) {
-  test(`${level.number} ${level.data.name}: no blind finger is as quick and as sure as a steady child; a learner gets home`, () => {
-    const child = levelTime(level.index, steady, 3, LIMIT)
+  test(`${level.number} ${level.data.name}: every blind finger is slower than a steady child, and than a learner, and falls more`, () => {
+    const child = levelTime(level.index, steady, 5, LIMIT)
     assert.ok(child.seconds <= 75, `steady: ${child.seconds.toFixed(0)} s`)
     assert.ok(child.falls <= 2, `steady falls ${child.falls}`)
+    const learning = levelTime(level.index, learner, 5, LIMIT)
     const times: number[] = []
     for (const [on, every] of BEATS) {
-      const blind = levelTime(level.index, (seed) => tapper(on, every, seed), 3, LIMIT)
+      const blind = levelTime(level.index, (seed) => tapper(on, every, seed), 5, LIMIT)
       times.push(blind.seconds)
-      // Never as quick and as sure at once; most are neither.
       assert.ok(blind.falls >= child.falls + 1, `tapping ${on}/${every} falls ${blind.falls}`)
-      assert.ok(blind.seconds > child.seconds || blind.falls >= child.falls + 4, `tapping ${on}/${every}: ${blind.seconds.toFixed(0)} s, ${blind.falls} falls, to a child's ${child.seconds.toFixed(0)} s`)
+      assert.ok(blind.seconds > child.seconds, `tapping ${on}/${every}: ${blind.seconds.toFixed(0)} s, ${blind.falls} falls, to a child's ${child.seconds.toFixed(0)} s`)
+      assert.ok(blind.seconds > learning.seconds, `tapping ${on}/${every}: ${blind.seconds.toFixed(0)} s, to a learner's ${learning.seconds.toFixed(0)} s`)
     }
     const middle = times.sort((a, b) => a - b)[times.length >> 1] as number
     assert.ok(middle > child.seconds * 1.9, `the middle blind finger takes ${middle.toFixed(0)} s to ${child.seconds.toFixed(0)} s`)
-    assert.ok(levelTime(level.index, learner, 3, LIMIT).seconds <= 110, "a learning child gets home")
+    assert.ok(learning.seconds <= 110, "a learning child gets home")
   })
 }
 
@@ -48,4 +51,46 @@ test("in Endless a steady child flies far past any blind finger, a learner too, 
   assert.ok(far.steady > blind * 5, `steady ${far.steady} m, blind at best ${blind} m`)
   assert.ok(far.learner > blind * 3, `learner ${far.learner} m`)
   assert.ok(far.young > blind * 1.5, `young ${far.young} m`)
+})
+
+test("a child who aims takes more moon drops than one who does not, on every level; the first of all is every child's", () => {
+  const taken = (index: number, who: (seed: number) => (sim: Sim) => boolean, flights = 24) => {
+    let n = 0
+    for (let seed = 1; seed <= flights; seed++) n += flyDrops(index, who(seed)).length
+    return n / flights
+  }
+  let aimed = 0
+  let not = 0
+  for (const level of LEVELS) {
+    const a = taken(level.index, (seed) => steadyHand(seed, 1))
+    const b = taken(level.index, (seed) => steadyHand(seed))
+    aimed += a / LEVELS.length
+    not += b / LEVELS.length
+    assert.ok(a > b, `${level.number} ${level.data.name}: aiming ${a.toFixed(2)}, not aiming ${b.toFixed(2)}`)
+  }
+  assert.ok(aimed > not * 1.7 && aimed > 1.35, `aiming ${aimed.toFixed(2)} a level, not aiming ${not.toFixed(2)}`)
+  for (const who of [steadyHand, learnerHand, youngHand]) for (let seed = 1; seed <= 12; seed++) assert.ok(flyDrops(0, who(seed)).includes(0), "the first moon drop")
+})
+
+test("nobody hangs on one vine for ever: no simulated flight stays thirty seconds in one place without a fall", () => {
+  for (const level of LEVELS) {
+    for (const who of [steadyHand, learnerHand, youngHand]) {
+      for (let seed = 1; seed <= 6; seed++) {
+        const sim = new Sim(buildWorld(level.data), { respawn: true })
+        const press = who(seed, seed % 2)
+        let from = sim.x
+        let since = 0
+        let falls = 0
+        for (let t = 0; t < 120 * TICK_HZ && sim.mode !== "done"; t++) {
+          sim.step(press(sim))
+          if (Math.abs(sim.x - from) > 14 || sim.falls !== falls) {
+            from = sim.x
+            falls = sim.falls
+            since = t
+          }
+          assert.ok(t - since < 30 * TICK_HZ, `level ${level.number}, seed ${seed}, at ${sim.x.toFixed(0)} m`)
+        }
+      }
+    }
+  }
 })

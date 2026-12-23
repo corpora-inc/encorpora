@@ -1,6 +1,6 @@
 import type { GeneratedProblem, TemplateMetadata } from "./contracts";
 import { forcingLegacySurfaces } from "./number-domain-axes";
-import { chooseAxes, defineAxis } from "./variation/axes";
+import { chooseAxes, defineAxis, type AxisRevision } from "./variation/axes";
 import {
   choice,
   finish,
@@ -24,6 +24,9 @@ export const congruenceArcEntries: Record<
     since: number;
     task: string;
     capability: NonNullable<TemplateMetadata["requiredResponseCapability"]>;
+    /** Draw weights for the legacy surfaces, then the task, from a later
+     * catalog revision on. Stored tasks keep the ids of `since`. */
+    revised?: AxisRevision;
   }
 > = {
   "arc-length-coefficient": {
@@ -35,6 +38,8 @@ export const congruenceArcEntries: Record<
     since: 3,
     task: "identify-finished-polygon",
     capability: "single-choice-v1",
+    // Inscribed polygons have a skill of their own; here they stay a sidelight.
+    revised: { since: 4, weights: [19, 1] },
   },
   "parallelogram-property-consequences": {
     since: 2,
@@ -65,7 +70,7 @@ export function withCongruenceArcMetadata(
   if (!entry) return meta;
   return {
     ...meta,
-    version: entry.since,
+    version: entry.revised?.since ?? entry.since,
     reprintsFrom: meta.reprintsFrom ?? meta.version,
     ...(!meta.requiredResponseCapability
       ? { hasNumericVariants: true as const }
@@ -800,6 +805,7 @@ export function congruenceArcProblem(
         silentLegacy: true,
         since: entry.since,
         weights: [1, 1],
+        ...(entry.revised ? { revised: entry.revised } : {}),
         needs: { [entry.task]: "scenes-v1" },
       }),
     }).task;

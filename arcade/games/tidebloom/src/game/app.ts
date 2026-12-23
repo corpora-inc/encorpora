@@ -1213,10 +1213,14 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
     pilot?: "careful" | "middle" | "careless" | null
     relayout?: () => void
     aim?: (touch: boolean) => { from: { x: number; y: number }; to: { x: number; y: number } } | null
+    /** A finger's drag to each row of the pool, and where the piece in hand would land. */
+    rows?: () => ReturnType<PlayView["rows"]>
+    held?: () => { x: number; y: number } | null
     level?: (n: number) => void
+    restart?: () => void
     endless?: () => void
     /** The game itself, for a script to read. */
-    state?: () => { screen: string; over: Over | null; score: number; moves: number }
+    state?: () => { screen: string; over: Over | null; score: number; moves: number; rows: number }
   }
   const holder = globalThis as { tidebloomTest?: Test }
   const test: Test = holder.tidebloomTest ?? {}
@@ -1227,6 +1231,7 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
     const level = LEVELS[n - 1]
     if (level) startLevel(level)
   }
+  test.restart = () => restart()
   // The careful player's next move, as a drag: from its tray slot to where to let go.
   test.aim = (touch) => {
     const { game } = desk
@@ -1234,7 +1239,9 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
     const m = carefulMove(game)
     return m ? view.aim(m[0], m[1], m[2], touch) : null
   }
-  test.state = () => ({ screen, over: desk.game?.over ?? null, score: desk.game?.score ?? 0, moves: desk.game?.moves ?? 0 })
+  test.rows = () => view.rows()
+  test.held = () => view.held
+  test.state = () => ({ screen, over: desk.game?.over ?? null, score: desk.game?.score ?? 0, moves: desk.game?.moves ?? 0, rows: desk.game?.board.h ?? 0 })
   if (arcade.settings.pilot) test.pilot = "middle"
   const pilotRng = new Rng(99)
   /** The check's pilot goes from screen to screen by itself: levels, then endless, then levels. */

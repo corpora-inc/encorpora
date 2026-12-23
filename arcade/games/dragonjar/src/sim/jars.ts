@@ -118,7 +118,7 @@ const TEACUP_HALF: readonly (readonly [number, number])[] = (
     [0.3, 4.3],
     [0.9, 7.6],
     [1.9, 9.8],
-    [3.3, 11.1],
+    [3.6, 11.5],
     [5.8, 11.8],
   ] as const
 ).map(([x, y]) => [(x * TEACUP_W) / 11.6, y <= 0 ? y : (y * TEACUP_D) / 11.8] as const)
@@ -161,7 +161,7 @@ export const JARS: readonly Jar[] = [
     gravity: GRAVITY,
     bounce: 0.1,
     friction: 0.3,
-    tilt: { amp: 0.15, period: 9 },
+    tilt: { amp: 0.12, period: 13 },
     bumpers: [],
     gust: null,
     danger: 1.2,

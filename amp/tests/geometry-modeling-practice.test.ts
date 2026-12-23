@@ -16,7 +16,7 @@ const near = (a: number, b: number) => Math.abs(a - b) < 1e-9;
 function read(label: string): Quantity | null {
   let t = label.replace(/\$/g, "").trim();
   t = t.replace(
-    /\s*(L|kg|g|cm³|cm²|cubic meters|square meters|m|cm|cups|dollars|people per km²|g\/cm³)$/,
+    /\s*(L|kg|g|cm³|cm²|cubic meters|cubic centimeters|square meters|m|cm|cups|dollars|people per km²|g\/cm³)$/,
     "",
   );
   const pi = t.includes("\\pi");
@@ -81,6 +81,39 @@ function expected(p: GeneratedProblem): Quantity | string | undefined {
       ))
   )
     return { value: (num(m[1]) ** 2 * num(m[2])) / 3, pi: false };
+  if (
+    (m =
+      /^A tent is a pyramid with a rectangular base (\d+) m long and (\d+) m wide\. It is (\d+) m tall/.exec(
+        t,
+      ))
+  )
+    return { value: (num(m[1]) * num(m[2]) * num(m[3])) / 3, pi: false };
+  if (
+    (m =
+      /^A clay pyramid is (\d+) cm tall\. Its base is a right triangle with legs of (\d+) cm and (\d+) cm/.exec(
+        t,
+      ))
+  )
+    return { value: (num(m[1]) * num(m[2]) * num(m[3])) / 6, pi: false };
+  if ((m = /^A solid clay cube has edges of (\d+) cm/.exec(t))) {
+    const label = correctLabel(p);
+    const [whole, hollow] = label.replace(/ cubic centimeters$/, "").split("-");
+    const ball = read(`${hollow}`)!;
+    const edge = num(m[1]);
+    assert.equal(num(whole!.replace("$", "")), edge ** 3, label);
+    assert.ok(ball.pi && near(ball.value, edge ** 3 / 6), label);
+    return label;
+  }
+  if (
+    (m =
+      /^A metal cylinder has a radius of (\d+) cm and a height of (\d+) cm\. .* is (\d+) cm deep/.exec(
+        t,
+      ))
+  )
+    return {
+      value: num(m[1]) ** 2 * (num(m[2]) - num(m[3]) / 3),
+      pi: true,
+    };
   if (
     (m =
       /^A cylindrical paint can has a radius of (\d+) cm and a height of (\d+) cm\. Use 3\.14/.exec(
@@ -339,8 +372,8 @@ test("numeric answers match an independent computation from the prompt", () => {
           assert.ok(!near(other.value, want.value), `${id}: ${o.label}`);
       }
     }
-  // 23 prompt families have an independent oracle here.
-  assert.ok(recognized.size >= 22, `only ${recognized.size} families checked`);
+  // 27 prompt families have an independent oracle here.
+  assert.ok(recognized.size >= 26, `only ${recognized.size} families checked`);
 });
 
 test("design answers are the true optimum among the listed options", () => {

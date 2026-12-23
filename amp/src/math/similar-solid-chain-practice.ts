@@ -1,10 +1,12 @@
 import type { TemplateMetadata } from "./contracts";
-import { defineAxis } from "./variation/axes";
+import { defineAxis, wordingSince } from "./variation/axes";
 import { chainFamily, dispatch, numberSurface, pick } from "./chain-kit";
 
 export const similarSolidChainTemplate: TemplateMetadata = {
   id: "similar-solid-scale-chain",
-  version: 1,
+  // 2: every surface area and volume belong to a prism that can be built.
+  version: 2,
+  reprintsFrom: 1,
   title: "Surface-area ratio to length scale to volume",
   skillId: "dilation-properties",
   gradeBand: "9–12",
@@ -35,8 +37,36 @@ interface Model {
   volumeUnit: number; // volume of the smaller = volumeUnit * small^3
   knownLarge: boolean;
 }
+/** Edges of the box both prisms are copies of: each prism's edges are these
+ * times its length scale. */
+const boxes = [
+  [1, 1, 2],
+  [1, 1, 3],
+  [1, 1, 4],
+  [1, 1, 5],
+  [1, 2, 2],
+  [1, 2, 3],
+  [1, 2, 4],
+  [1, 2, 5],
+  [1, 3, 3],
+  [1, 3, 4],
+  [2, 2, 2],
+  [2, 2, 3],
+  [2, 3, 3],
+] as const;
 function model(r: (lo: number, hi: number) => number): Model {
   const [small, large] = pick(r, scales);
+  if (wordingSince(2)) {
+    const [a, b, c] = pick(r, boxes);
+    return {
+      small,
+      large,
+      areaUnit: 2 * (a * b + b * c + c * a),
+      volumeUnit: a * b * c,
+      knownLarge: r(0, 1) === 1,
+    };
+  }
+  // Version 1 drew the surface area apart from the volume.
   return {
     small,
     large,

@@ -1,11 +1,11 @@
-// Bobbin's wardrobe: furs, hats, vine glows and trails. Every item is earned by play
+// Bobbin's wardrobe: furs, hats, vine glows, trails and friends. Every item is earned by play
 // (moon drops, berries gathered, how far in endless, golden lanterns, nights
 // flown in tonight's garden); points can buy most of them sooner, and a chest (a problem solved) gives the next one. Prices
 // live in game.json as skus: the host owns them.
 
 import { totalDrops, totalGold, type SaveData } from "./save.ts"
 
-export type Shelf = "fur" | "hat" | "glow" | "trail"
+export type Shelf = "fur" | "hat" | "glow" | "trail" | "friend"
 
 /** What play earns an item by. `null`: every child starts with it. */
 export type Earn = { readonly drops: number } | { readonly berries: number } | { readonly metres: number } | { readonly gold: number } | { readonly nights: number } | null
@@ -70,6 +70,23 @@ export const ITEMS: readonly Item[] = [
   { shelf: "glow", id: "ocean", earn: { nights: 62 }, sku: null },
   { shelf: "fur", id: "opal", earn: { nights: 75 }, sku: null },
   { shelf: "glow", id: "firework", earn: { nights: 90 }, sku: null },
+  { shelf: "friend", id: "none", earn: null, sku: null },
+  { shelf: "friend", id: "pim", earn: { nights: 11 }, sku: null },
+  { shelf: "friend", id: "dot", earn: { nights: 16 }, sku: null },
+  { shelf: "friend", id: "zizz", earn: { nights: 19 }, sku: null },
+  { shelf: "friend", id: "skim", earn: { nights: 23 }, sku: null },
+  { shelf: "friend", id: "lum", earn: { nights: 27 }, sku: null },
+  { shelf: "friend", id: "rosy", earn: { nights: 32 }, sku: null },
+  { shelf: "friend", id: "hum", earn: { nights: 34 }, sku: null },
+  { shelf: "friend", id: "reed", earn: { nights: 39 }, sku: null },
+  { shelf: "friend", id: "ash", earn: { nights: 41 }, sku: null },
+  { shelf: "friend", id: "sunny", earn: { nights: 47 }, sku: null },
+  { shelf: "friend", id: "fuzz", earn: { nights: 50 }, sku: null },
+  { shelf: "friend", id: "glint", earn: { nights: 57 }, sku: null },
+  { shelf: "friend", id: "velvet", earn: { nights: 66 }, sku: null },
+  { shelf: "friend", id: "jet", earn: { nights: 70 }, sku: null },
+  { shelf: "friend", id: "clover", earn: { nights: 84 }, sku: null },
+  { shelf: "friend", id: "star", earn: { nights: 95 }, sku: null },
 ]
 
 /** Every sku the game sells: game.json must declare exactly these. */

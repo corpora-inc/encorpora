@@ -19,7 +19,7 @@ import { CRUST, SHAPES, type Shape } from "../core/shapes.ts"
 import { bestMove, type Move } from "../core/solver.ts"
 import { type Doze, drawCreature, drawSleeper } from "./creatures-art.ts"
 import { Fx, type SplashKind } from "./fx.ts"
-import { computeLayout, type Insets, type Layout, type Rect } from "./layout.ts"
+import { computeLayout, fingerFor, type Insets, type Layout, liftAt, type Rect } from "./layout.ts"
 import { drawBloom, drawBud, drawKelp, drawPearl, paintPool, paintWorld } from "./scenery.ts"
 import type { PieceSkin, PoolSkin } from "./skins.ts"
 import type { Sound } from "./sound.ts"
@@ -53,7 +53,6 @@ type Drag = {
   startX: number
   startY: number
   moved: boolean
-  lift: number
   t: number
   target: { x: number; y: number } | null
 }
@@ -1189,7 +1188,6 @@ export class PlayView {
     }
     const shape = SHAPES[id] as Shape
     const touch = e.pointerType !== "mouse"
-    const l = this.layout
     this.keySlot = null
     this.drag = {
       slot,
@@ -1201,8 +1199,6 @@ export class PlayView {
       startX: p.x,
       startY: p.y,
       moved: false,
-      // A finger lifts the piece well above itself; a mouse a little.
-      lift: touch ? (shape.h * l.cell) / 2 + l.cell * 0.9 + 14 : l.cell * 0.25,
       t: 0,
       target: null,
     }
@@ -1212,7 +1208,8 @@ export class PlayView {
   }
 
   private dragOrigin(d: Drag, size: number): { x: number; y: number } {
-    const lift = d.lift * ease(Math.min(1, d.t / 0.12))
+    // A finger lifts the piece well above itself; a mouse a little.
+    const lift = liftAt(this.layout, d.shape.h, d.y, d.kind === "touch") * ease(Math.min(1, d.t / 0.12))
     return { x: d.x - (d.shape.w * size) / 2, y: d.y - lift - (d.shape.h * size) / 2 }
   }
 
@@ -1291,10 +1288,32 @@ export class PlayView {
     if (!shape) return null
     const l = this.layout
     const r = l.slots[slot] as Rect
-    const lift = touch ? (shape.h * l.cell) / 2 + l.cell * 0.9 + 14 : l.cell * 0.25
     const cx = l.board.x + (x + shape.w / 2) * l.cell
     const cy = l.board.y + (y + shape.h / 2) * l.cell
-    return { from: { x: r.x + r.w / 2, y: r.y + r.h / 2 }, to: { x: cx, y: cy + lift } }
+    return { from: { x: r.x + r.w / 2, y: r.y + r.h / 2 }, to: { x: cx, y: fingerFor(l, shape.h, cy, touch) } }
+  }
+
+  /** Where the piece in hand would land if it were let go now. */
+  get held(): { x: number; y: number } | null {
+    return this.drag?.target ?? null
+  }
+
+  /** For each row of the pool, a piece in the tray that can fill a cell of it now, and the drag that takes it there: the checks try them all with a finger. */
+  rows(): { row: number; x: number; y: number; drag: { from: { x: number; y: number }; to: { x: number; y: number } } }[] {
+    const game = this.game
+    if (!game) return []
+    const list: ReturnType<PlayView["rows"]> = []
+    for (let row = 0; row < game.board.h; row++) {
+      for (const [slot, id] of game.tray.entries()) {
+        const shape = SHAPES[id ?? -1]
+        const at = shape && game.board.grid.placements(shape).find((p) => p >> 4 <= row && row < (p >> 4) + shape.h && (p >> 4 === row || (p >> 4) + shape.h === game.board.h))
+        const drag = at === undefined ? null : this.aim(slot, at & 15, at >> 4, true)
+        if (at === undefined || !drag) continue
+        list.push({ row, x: at & 15, y: at >> 4, drag })
+        break
+      }
+    }
+    return list
   }
 
   /** Place a piece from outside, as a drop would (the checks' pilot). */

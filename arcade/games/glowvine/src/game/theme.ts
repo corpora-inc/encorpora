@@ -309,3 +309,26 @@ export const trailById = (id: string): Trail => TRAILS.find((t) => t.id === id) 
 export const furById = (id: string): Fur => FURS.find((f) => f.id === id) ?? (FURS[0] as Fur)
 export const hatById = (id: string): Hat => HATS.find((h) => h.id === id) ?? (HATS[0] as Hat)
 export const glowById = (id: string): Glow => GLOWS.find((g) => g.id === id) ?? (GLOWS[0] as Glow)
+
+/** A little one that flies along behind Bobbin. Each came to the lantern of a night's garden. */
+export type Friend = { readonly id: string; readonly name: string; readonly kind: "moth" | "ladybird" | "bee" | "dragonfly" | null; readonly light: string; readonly dark: string }
+export const FRIENDS: readonly Friend[] = [
+  { id: "none", name: "On my own", kind: null, light: "#ffffff", dark: "#ffffff" },
+  { id: "pim", name: "Pim the moth", kind: "moth", light: "#e8dcff", dark: "#a58be0" },
+  { id: "dot", name: "Dot the ladybird", kind: "ladybird", light: "#ff6a5e", dark: "#3a2440" },
+  { id: "zizz", name: "Zizz the bee", kind: "bee", light: "#ffd25c", dark: "#4a3226" },
+  { id: "skim", name: "Skim the dragonfly", kind: "dragonfly", light: "#8fe8ff", dark: "#3f7fd0" },
+  { id: "lum", name: "Lum the moth", kind: "moth", light: "#fff2b0", dark: "#f0a84a" },
+  { id: "rosy", name: "Rosy the ladybird", kind: "ladybird", light: "#ff9cc2", dark: "#7a2f5a" },
+  { id: "hum", name: "Hum the bee", kind: "bee", light: "#ffb35c", dark: "#6a3a2a" },
+  { id: "reed", name: "Reed the dragonfly", kind: "dragonfly", light: "#a8f0b0", dark: "#3f9a6a" },
+  { id: "ash", name: "Ash the moth", kind: "moth", light: "#cfd6e0", dark: "#6f7c94" },
+  { id: "sunny", name: "Sunny the ladybird", kind: "ladybird", light: "#ffe45c", dark: "#c96a2a" },
+  { id: "fuzz", name: "Fuzz the bee", kind: "bee", light: "#f4e8d8", dark: "#8a6a50" },
+  { id: "glint", name: "Glint the dragonfly", kind: "dragonfly", light: "#c0f8f0", dark: "#5a6ae0" },
+  { id: "velvet", name: "Velvet the moth", kind: "moth", light: "#c86ae0", dark: "#4a2478" },
+  { id: "jet", name: "Jet the ladybird", kind: "ladybird", light: "#6a7ae8", dark: "#20244a" },
+  { id: "clover", name: "Clover the bee", kind: "bee", light: "#8fe07a", dark: "#2f6a3a" },
+  { id: "star", name: "Star the dragonfly", kind: "dragonfly", light: "#ffffff", dark: "#ffd25c" },
+]
+export const friendById = (id: string): Friend => FRIENDS.find((f) => f.id === id) ?? (FRIENDS[0] as Friend)

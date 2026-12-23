@@ -27,16 +27,16 @@ test("every piece but the starting four is earned by play, and the first of each
     else if (p.sku === null) assert.equal(p.earn, null, `${p.id} is everyone's`)
     else assert.ok(p.earn !== null, `${p.id} can be earned`)
   }
-  const start = { rank: 0, stars: 0, total: 0, folds: 0, pals: 0 }
+  const start = { runs: 0, rank: 0, stars: 0, total: 0, folds: 0, pals: 0 }
   for (const shelf of [ANIMALS, PAPERS, TRAILS]) {
     assert.ok(earned(shelf[0]?.earn ?? null, start), "the first is owned from the start")
     const next = shelf[1]?.earn
     assert.ok(next)
     // The first visit or two: three missions, 120 stars, five folds.
-    assert.ok(earned(next, { rank: 1, stars: 120, total: 1500, folds: 5, pals: 0 }), "the second is a few runs away")
+    assert.ok(earned(next, { runs: 0, rank: 1, stars: 120, total: 1500, folds: 5, pals: 0 }), "the second is a few runs away")
   }
   // Pals: the first after a couple of runs that reach the second land.
-  assert.ok(earned(PALS[1]?.earn ?? null, { rank: 0, stars: 0, total: 0, folds: 0, pals: 3 }))
+  assert.ok(earned(PALS[1]?.earn ?? null, { runs: 0, rank: 0, stars: 0, total: 0, folds: 0, pals: 3 }))
 })
 
 test("pals take more pieces each, and the next one is always named", () => {
@@ -48,7 +48,7 @@ test("pals take more pieces each, and the next one is always named", () => {
 })
 
 test("everything is in reach of a child who keeps playing", () => {
-  const all = { rank: 30, stars: 64_000, total: 300_000, folds: 620, pals: 500 }
+  const all = { runs: 240, rank: 30, stars: 64_000, total: 300_000, folds: 620, pals: 500 }
   for (const p of ALL_PIECES) assert.ok(earned(p.earn, all), p.id)
 })
 
@@ -57,4 +57,10 @@ test("dearer pieces cost more points", () => {
   for (const shelf of [ANIMALS, PAPERS, TRAILS]) {
     for (let i = 2; i < shelf.length; i++) assert.ok(price(shelf[i]?.sku ?? null) >= price(shelf[i - 1]?.sku ?? null), `${shelf[i]?.id}`)
   }
+})
+
+test("every paper and trail has a swatch of its own on the shelf", () => {
+  const css = readFileSync(new URL("./style.css", import.meta.url), "utf8")
+  for (const p of PAPERS) if (p.id !== "own") assert.ok(css.includes(`.paper-chip.${p.id} {`), p.id)
+  for (const t of TRAILS) assert.ok(css.includes(`.trail-chip.${t.id} {`), t.id)
 })
