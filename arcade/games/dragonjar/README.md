@@ -231,9 +231,19 @@ run, and it is itself again.
 ## Something new
 
 A middling child who only taps Play, five minutes a day, no points and no
-problems, opening the game and its save anew each day (`npm run career`):
+problems, opening the game and its save anew each day (`npm run career`). How many
+of each it has met by then:
 
-CAREER
+| Session | place | goal | page | dragon | grown | look | twist | New since |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 1 | 3 | 9 | 0 | 0 | 2 | 0 | 15 |
+| 5 | 4 | 12 | 9 | 1 | 0 | 9 | 3 | 23 |
+| 10 | 4 | 12 | 10 | 2 | 0 | 14 | 8 | 12 |
+| 20 | 4 | 12 | 10 | 4 | 0 | 18 | 11 | 12 |
+| 50 | 6 | 18 | 10 | 6 | 1 | 27 | 12 | 27 |
+| 100 | 6 | 18 | 10 | 6 | 1 | 36 | 12 | 23 |
+
+The longest wait for something new: 8 sessions.
 
 `tools/career.test.ts` holds it for a middling and a clumsy child over sixty
 days: all six jars played, no one jar more than its share, something new in each
