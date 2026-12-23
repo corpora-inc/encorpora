@@ -14,6 +14,18 @@
 //   Lanterns    maqam Bayati: 1 4 5 7 and the second above them, 150 cents up, between
 //   Echo Cave   harmonics 6 to 11 over their own ground
 //
+// And each is a different way to make music, not one music in five tunings:
+//
+//   Meadow      a walk: a bass that strolls, and a weave in eleven over it
+//   Bronze      a cycle a gong closes: a slow core, a low flute, and two small
+//               hands that interlock, neither of them a tune alone
+//   Monsoon     it opens without a drum, a flute thinking over four strings;
+//               then the beat comes; then the strings are struck fast like rain
+//   Lanterns    a refrain that comes back between verses, and a reed and a
+//               zither telling one tune each in its own way over a lute
+//   Echo Cave   a call, and it comes back twice, farther off each time; then
+//               nothing but breath and drips until the next
+//
 // What is taken is how each tradition chooses its notes and counts its time,
 // never a piece. The tunes on the titles are ours. The two harmonic beds and
 // the slendro are a composer's tunings, not measured ones.
@@ -30,7 +42,7 @@
 
 import { dadra, gnawa, type Groove, keherwa, malfuf, rupak } from "../book/grooves.ts"
 import { maqamBayati } from "../book/modes.ts"
-import { defineScore, type Meter, meter, type ScoreSpec, type Space } from "../score.ts"
+import { defineScore, type Layer, type Meter, meter, type ScoreSpec, type Section, type Space } from "../score.ts"
 import { asWritten, harmonics, ratios, type Scale } from "../tuning.ts"
 import { air, drip, fm, type Patch, shaken, skin, string, struck } from "../voices.ts"
 
@@ -53,15 +65,16 @@ type Bed = {
   /** Octaves the child's rows stand above the tonic. */
   readonly up: number
   readonly voices: Readonly<Record<Voice, Patch>>
-  readonly motifs: { readonly call: string; readonly other: string; readonly reply: string; readonly glint: string }
-  readonly home: string
-  readonly away: string
-  readonly bass: readonly string[]
-  readonly far: string
+  readonly motifs: Readonly<Record<string, string>>
+  readonly sections: Readonly<Record<string, Section>>
+  /** The sections of each state, in order. At the child's three speeds the music may go another way. */
+  readonly forms: Readonly<Record<State, string>>
+  /** The bed's own band. The grounds are added to it. */
+  readonly layers: Readonly<Record<string, Layer<Voice>>>
   readonly grounds: readonly [Ground, Ground]
+  /** The sections the drums are in, if not all. */
+  readonly drums?: string
   readonly trim?: number
-  /** Where a drone that is plucked is plucked again, so that it does not die away under a problem. */
-  readonly pluck?: string
 }
 
 const PLAYS = "play slow quick"
@@ -76,6 +89,7 @@ function bed(b: Bed): BedScore {
     fills: true,
     level: -20,
     only: `ground:${name}`,
+    ...(b.drums ? { sections: b.drums } : {}),
   })
   return defineScore<State, Cue, Hand, Voice>({
     id: b.id,
@@ -92,27 +106,16 @@ function bed(b: Bed): BedScore {
     trim: b.trim ?? 10,
     voices: b.voices,
     motifs: b.motifs,
-    sections: { home: { chords: b.home }, away: { chords: b.away } },
+    sections: b.sections,
     states: {
-      title: { form: "home away", fade: 1.2 },
-      play: { form: "home home away", fade: 1 },
-      slow: { form: "home home away", tempo: 3 / 4, fade: 1 },
-      quick: { form: "home home away", tempo: 4 / 3, fade: 1 },
-      problem: { form: "away", tempo: 3 / 4, fade: 2 },
+      title: { form: b.forms.title, fade: 1.2 },
+      play: { form: b.forms.play, fade: 1 },
+      slow: { form: b.forms.slow, tempo: 3 / 4, fade: 1 },
+      quick: { form: b.forms.quick, tempo: 4 / 3, fade: 1 },
+      problem: { form: b.forms.problem, tempo: 3 / 4, fade: 2 },
     },
     choices: { ground: ["first", "second", "none"] },
-    layers: {
-      ground: { part: "chords", voice: "bed", in: EVERY, count: 2, between: [b.tonic * 0.7, b.tonic * 1.6], level: -25, ...(b.pluck ? { rhythm: b.pluck } : {}) },
-      bass: { part: "figure", voice: "bass", in: `title ${PLAYS}`, phrase: b.bass, vary: 0.6, bass: true, octave: -1, level: -18, arc: "78687" },
-      first: under(b.grounds[0], "first"),
-      second: under(b.grounds[1], "second"),
-      // The title has a tune of its own. In play that place is the child's.
-      tune: { part: "line", voice: "one", in: "title", plan: "call . other . | ~call+1 .. reply . | other-1 . call' .. reply ..", octave: b.up, level: -15 },
-      // Eleven steps against the bed's eight, seven or six: it never sits under the child's tune twice the same way.
-      weave: { part: "figure", voice: "two", in: PLAYS, phrase: ["c0:2 .:3 c2?:2 .:1 c1:3", "c1:3 .:2 c0:2 c2?:4", ".:2 c2:3 c0?:2 .:2 c3:2"], vary: 0.65, level: -28, arc: "7.678", pan: 0.15 },
-      far: { part: "drops", voice: "pipe", in: `${PLAYS} problem`, every: 37, grid: 2, notes: b.far, octave: b.up, level: -28, pan: -0.2, arc: "7.6.785" },
-      glints: { part: "drops", voice: "glint", in: EVERY, every: 19, grid: 1, notes: "5 7 8 6 9", octave: b.up, level: -31, pan: 0.25, arc: "67.578.6" },
-    },
+    layers: { ...b.layers, first: under(b.grounds[0], "first"), second: under(b.grounds[1], "second") },
     cues: {
       // Something new has come up.
       open: { on: "beat", parts: [{ voice: "glint", phrase: "0:1 2:1 4:1 5:1 7!:4", level: -12, octave: b.up }, { voice: "bass", phrase: "c0:8", level: -15, octave: -1 }], duck: { by: 3, seconds: 1.2 } },
@@ -171,11 +174,18 @@ export const MEADOW = bed({
     glint: struck({ rings: [[1, 1, 0.7], [2.94, 0.2, 0.22], [5.6, 0.07, 0.08]], around: 1100, beater: [3600, 2, 0.1], bright: 10, room: 0.45 }),
     drop: wet(0.7, 0.35),
   },
-  motifs: { call: "2:2 4:3 3:1 1:2 | 2:3 0:5", other: "0:1 1:1 2:2 1:2 3:2 | 2:4 .:4", reply: "4:2 2:2 1:2 0:2 | 0:8", glint: "4:2 7:6" },
-  home: "[0,2,3] | [0,1,3] | [0,2,4] | [0,2,3]",
-  away: "[3,0,1] | [3,1,4] | [0,2,4] | [3,0,2]",
-  bass: ["c0:3 .:1 c1?:2 c0:2", "c0:4 .:2 c0?:2", "c0:3 c0?:1 .:2 c1:2"],
-  far: "4:4 2:3 3:5 1:4",
+  motifs: { call: "2:2 4:3 3:1 1:2 | 2:3 0:5", other: "0:1 1:1 2:2 1:2 3:2 | 2:4 .:4", reply: "4:2 2:2 1:2 0:2 | 0:8" },
+  sections: { home: { chords: "[0,2,3] | [0,1,3] | [0,2,4] | [0,2,3]" }, away: { chords: "[3,0,1] | [3,1,4] | [0,2,4] | [3,0,2]" } },
+  forms: { title: "home away", play: "home home away", slow: "home away", quick: "home away home", problem: "away" },
+  layers: {
+    ground: { part: "chords", voice: "bed", in: EVERY, count: 2, between: [122, 279], level: -25 },
+    walk: { part: "figure", voice: "bass", in: `title ${PLAYS}`, phrase: ["c0:3 .:1 c1?:2 c0:2", "c0:4 .:2 c0?:2", "c0:3 c0?:1 .:2 c1:2"], vary: 0.6, bass: true, octave: -1, level: -18, arc: "78687" },
+    // The title has a tune of its own. In play that place is the child's.
+    tune: { part: "line", voice: "one", in: "title", plan: "call . other . | ~call+1 .. reply . | other-1 . call' .. reply ..", octave: 1, level: -15 },
+    // Eleven steps against the bed's eight: it never sits under the child's tune twice the same way.
+    weave: { part: "figure", voice: "two", in: PLAYS, phrase: ["c0:2 .:3 c2?:2 .:1 c1:3", "c1:3 .:2 c0:2 c2?:4", ".:2 c2:3 c0?:2 .:2 c3:2"], vary: 0.65, level: -28, arc: "7.678", pan: 0.15 },
+    dew: { part: "drops", voice: "glint", in: EVERY, every: 19, grid: 1, notes: "5 7 8 6 9", octave: 1, level: -31, pan: 0.25, arc: "67.578.6" },
+  },
   grounds: [
     { groove: { id: "bed-walk", name: "Barefoot", origin: "ours", time: "4/4", beats: 4, div: 2, bpm: 92, lanes: [{ role: "thud", key: true, hits: [92, 0, 0, 0, 84, 0, 0, 54] }, { role: "pat", key: false, hits: [0, 0, 74, 0, 0, 0, 78, 0] }, { role: "seed", key: false, hits: [54, 40, 60, 40, 54, 40, 60, 46] }] }, low: "thud", high: "pat", dry: "seed" },
     { groove: keherwa, low: "tabla-bass", high: "tabla" },
@@ -205,11 +215,24 @@ export const BRONZE = bed({
     glint: struck({ rings: [[1, 1, 0.9], [2.76, 0.3, 0.3], [5.4, 0.14, 0.12]], around: 1050, beater: [3300, 2, 0.12], pair: 3.6, rough: 26, bright: 11, room: 0.5 }),
     drop: wet(0.5, 0.25),
   },
-  motifs: { call: "0:2 2:2 3:2 2:2 | 4:4 3:4", other: "4:2 3:2 1:2 3:2 | 2:4 .:4", reply: "3:2 2:2 1:2 2:2 | 0:8", glint: "3:2 5:6" },
-  home: "[0,2,3] | [0,3,4] | [0,1,3] | [0,2,3]",
-  away: "[2,4,0] | [2,3,0] | [3,0,1] | [2,0,3]",
-  bass: ["c0:8", "c0:4 c1?:4", "c0:6 c0?:2"],
-  far: "3:6 4:5 1:6",
+  motifs: { call: "0:2 2:2 3:2 2:2 | 4:4 3:4", other: "4:2 3:2 1:2 3:2 | 2:4 .:4", reply: "3:2 2:2 1:2 2:2 | 0:8", mist: "3:6 4:2 | 2:8" },
+  sections: { still: { chords: "[0,2,3] | [0,2,3] | [0,3,4] | [0,2,3]" }, wave: { chords: "[2,4,0] | [2,3,0] | [3,0,1] | [2,0,3]" }, seat: { chords: "[3,0,1] | [0,1,3]" } },
+  forms: { title: "still seat", play: "still wave seat", slow: "still seat", quick: "wave seat still seat", problem: "still" },
+  layers: {
+    // One stroke closes every four rounds, and everything leans toward it.
+    gong: { part: "figure", voice: "bass", in: EVERY, phrase: "0:32", vary: 0, steady: true, octave: -1, level: -14 },
+    kettle: { part: "figure", voice: "bass", in: `title ${PLAYS}`, phrase: [".:4 3:4 .:4 2:4", ".:4 2:4 .:4 3:4", ".:4 3:8 0?:4"], vary: 0.3, level: -21 },
+    mist: { part: "chords", voice: "bed", in: EVERY, count: 2, between: [130, 290], level: -28, arc: "7687" },
+    // The core: a tune so slow that it is a floor.
+    core: { part: "figure", voice: "two", in: PLAYS, phrase: ["0:4 2:4 3:4 2:4", "4:4 3:4 2:4 1:4", "3:4 2:4 4:4 0:4"], vary: 0.3, level: -25, arc: "78786" },
+    // Two hands at half a step: where one rests the other strikes. Alone neither is a tune.
+    left: { part: "figure", voice: "glint", in: PLAYS, phrase: ["/0.5 0 . 2 0 . 2 . 3 0 . 2 . 3 . 2 .", "/0.5 2 . 3 2 . 3 . 4 2 . 3 . 4 . 3 ."], vary: 0.35, level: -34, over: { intensity: 0.22 }, pan: -0.35, arc: "78.678" },
+    right: { part: "figure", voice: "glint", in: PLAYS, phrase: ["/0.5 . 3 . . 4 . 3 . . 3 . 4 . 3 . 4", "/0.5 . 4 . . 5 . 4 . . 4 . 5 . 4 . 5"], vary: 0.35, level: -34, over: { intensity: 0.22 }, pan: 0.35, arc: "78.678" },
+    flute: { part: "line", voice: "pipe", in: PLAYS, plan: "mist ... .. | ~mist+1 .... . | mist-1 ... ...", octave: 1, level: -30, fit: "free", pan: -0.1 },
+    tune: { part: "line", voice: "one", in: "title", plan: "call .. other . | reply .. ~call .. ", octave: 1, level: -16 },
+    // The small one leads the large: each note twice, and early.
+    leader: { part: "double", of: "tune", voice: "glint", in: "title", twice: true, octave: 1, level: -27, pan: 0.2 },
+  },
   grounds: [
     { groove: { id: "bed-kettle", name: "Kettles", origin: "ours, after how a gong cycle is counted", time: "4/4", beats: 4, div: 2, bpm: 86, lanes: [{ role: "gong", key: true, hits: [90, 0, 0, 0, 0, 0, 0, 0] }, { role: "hand", key: false, hits: [0, 0, 64, 0, 70, 0, 60, 74] }, { role: "clack", key: false, hits: [0, 58, 0, 58, 0, 58, 0, 58] }] }, low: "gong", high: "hand", dry: "clack" },
     { groove: malfuf, low: "doumbek", high: "doumbek-tek" },
@@ -218,7 +241,6 @@ export const BRONZE = bed({
 
 export const MONSOON = bed({
   id: "bed-monsoon",
-  pluck: "0:3 0:4",
   title: "Five Beds: Monsoon",
   about: "Seven steps to the round, three and two and two. The five notes of raga Hamsadhwani in their ratios over a string drone: glad ones, with a leading note that leans home.",
   tonic: 147.3,
@@ -240,11 +262,23 @@ export const MONSOON = bed({
     glint: struck({ rings: [[1, 1, 0.8], [2.4, 0.34, 0.3], [4.6, 0.14, 0.12]], around: 1180, beater: [3900, 2, 0.1], bright: 10, room: 0.45 }),
     drop: wet(0.9, 0.55),
   },
-  motifs: { call: "2:3 3:2 4:2 | 5:3 3:4", other: "0:1 1:1 2:1 3:2 2:2 | 1:3 .:4", reply: "4:3 3:2 1:2 | 0:7", glint: "3:2 5:5" },
-  home: "[0,3] | [0,3] | [0,2,3] | [0,3]",
-  away: "[3,0] | [3,1] | [0,3] | [3,0,1]",
-  bass: ["c0:3 .:2 c1?:2", "c0:7", "c0:3 c1?:4", "c0:2 .:3 c0?:2", "c0:5 c0?:2"],
-  far: "2:5 3:4 4:3 1:5",
+  motifs: { call: "2:3 3:2 4:2 | 5:3 3:4", other: "0:1 1:1 2:1 3:2 2:2 | 1:3 .:4", reply: "4:3 3:2 1:2 | 0:7", glide: "4:2 3~:5 | 1:3 0~:4", long: "0:5 1:2 | 2:7 | 4:5 3:2 | 2:7", rise: "3:7 | 4:3 5:4 | 5:7 | 3:7" },
+  sections: { alap: { chords: "[0,3] | [0,3] | [0,2,3] | [0,3]" }, gat: { chords: "[0,3] | [0,2,3] | [3,0] | [0,3]" }, rain: { chords: "[3,0] | [3,1] | [0,3] | [3,0,1]" } },
+  forms: { title: "alap gat", play: "alap gat gat rain gat rain", slow: "alap gat alap rain", quick: "gat rain rain", problem: "alap" },
+  drums: "gat rain",
+  layers: {
+    // Four strings, one after another, all day long, and never on the beat's own corners.
+    strings: { part: "figure", voice: "bed", in: EVERY, phrase: "/1.75 -2 0 0 -5", vary: 0, steady: true, level: -26 },
+    // Before the drum there is only the first of each round, so that the light still has a floor.
+    sam: { part: "groove", groove: { id: "bed-sam", name: "The first of seven", origin: "ours", time: "7/8", beats: 7, div: 1, bpm: 192, lanes: [{ role: "sam", key: true, hits: [80, 0, 0, 0, 0, 0, 0] }] }, in: PLAYS, sections: "alap", kit: { sam: { voice: "low" } }, fills: false, level: -23 },
+    flute: { part: "line", voice: "pipe", in: `title ${PLAYS}`, sections: "alap", plan: "long rise | ~long+1 . rise-1", octave: 1, level: -24, fit: "free" },
+    reply: { part: "line", voice: "pipe", in: PLAYS, sections: "gat", plan: ".. glide ... | reply .. . glide", octave: 1, level: -28, pan: -0.15 },
+    lute: { part: "figure", voice: "bass", in: `title ${PLAYS}`, sections: "gat rain", phrase: ["c0:3 .:2 c1?:2", "c0:3 c1?:4", "c0:2 .:3 c0?:2", "c0:5 c0?:2", "c0:2 .:1 c1:2 c0:2", "c0:3 .:3 c1?:1"], vary: 0.8, bass: true, octave: -1, level: -18 },
+    // The high strings struck again and again, three two two, as it pours.
+    pour: { part: "figure", voice: "glint", in: PLAYS, sections: "rain", phrase: ["0! 0? 0? 3 0? 3 0?", "0! 0? 3? 0 0? 4 0?", "3! 0? 0? 0 0? 3 0?", "0! 0? 0? 4 0? 0 3?"], vary: 0.6, octave: 1, level: -31, pan: 0.2 },
+    tune: { part: "line", voice: "one", in: "title", sections: "gat", plan: "call . reply . | other . ~call .", octave: 1, level: -16 },
+    drops: { part: "drops", voice: "drop", in: EVERY, every: 8, grid: 1, notes: "5 7 8", octave: 1, level: -31, pan: -0.25, arc: "7.86.68" },
+  },
   grounds: [
     { groove: rupak, low: "tabla-bass", high: "tabla" },
     { groove: { id: "bed-rain", name: "Rain on a tin roof", origin: "ours", time: "7/8", beats: 7, div: 1, bpm: 192, lanes: [{ role: "thud", key: true, hits: [90, 0, 0, 78, 0, 82, 0] }, { role: "pat", key: false, hits: [0, 0, 66, 0, 70, 0, 74] }, { role: "rain", key: false, hits: [44, 60, 44, 60, 44, 60, 52] }] }, low: "thud", high: "pat", dry: "rain" },
@@ -274,11 +308,22 @@ export const LANTERNS = bed({
     glint: struck({ rings: [[1, 1, 0.6], [2.6, 0.28, 0.2], [4.9, 0.1, 0.08]], around: 1290, beater: [4100, 2, 0.12], bright: 10, room: 0.42 }),
     drop: wet(0.6, 0.3),
   },
-  motifs: { call: "0:2 1:1 2:1 3:4 | 2:2 1:2 0:4", other: "4:3 3:1 2:2 3:2 | 1:4 .:4", reply: "3:1 2:1 1:2 2:1 1:1 0:2 | 0:8", glint: "4:2 7:6" },
-  home: "[0,3] | [0,3] | [0,4] | [0,3]",
-  away: "[3,0] | [3,6] | [6,3] | [0,3]",
-  bass: ["c0:3 c0?:1 .:2 c1?:2", "c0:4 c1:2 c0?:2", "c0:6 .:2"],
-  far: "3:4 2:3 4:5 1:3",
+  motifs: { call: "0:2 1:1 2:1 3:4 | 2:2 1:2 0:4", other: "4:3 3:1 2:2 3:2 | 1:4 .:4", reply: "3:1 2:1 1:2 2:1 1:1 0:2 | 0:8", verse: "3:3 4:1 3:2 2:2 | 3:6 .:2", turn: "5:2 4:1 3:1 4:4 | 3:2 2:2 1:4", refrain: "0:1 2:1 3:2 2:1 1:1 0:2" },
+  sections: { verse: { chords: "[0,3] | [0,3] | [0,4] | [0,3]" }, refrain: { chords: "[0,3] | [0,3]" }, high: { chords: "[3,6] | [3,0] | [6,3] | [3,0]" }, lamp: { chords: "[3,0] | [6,3] | [4,0] | [0,3]" } },
+  forms: { title: "verse refrain", play: "verse refrain high refrain lamp refrain", slow: "verse refrain high refrain", quick: "refrain high refrain lamp", problem: "verse" },
+  layers: {
+    drone: { part: "chords", voice: "bed", in: "title problem", count: 2, between: [112, 257], level: -25 },
+    // The lute carries the ground alone: a turn that is busy where the drum rests.
+    lute: { part: "figure", voice: "bass", in: `title ${PLAYS} problem`, phrase: ["c0:1 .:1 c1:1 c0:1 .:1 c1:1 c2?:1 .:1", "c0:2 c1:1 c2:1 c1:2 c0:2", "c0:1 c0?:1 .:1 c1:1 c2:2 c1:2", "c0:3 c1:1 .:1 c2:1 c1:1 c0:1", "c0:1 .:2 c0:1 c1:1 c2:1 c1?:1 c0?:1"], vary: 0.75, octave: -1, level: -20 },
+    // One tune in the verses, told by two: the reed says it, and the zither says it after its own fashion, a little behind.
+    reed: { part: "line", voice: "pipe", in: PLAYS, sections: "verse high lamp", plan: "verse . . | turn . . | ~verse+1 . . | reply . .", octave: 0, level: -26, fit: "free", pan: -0.2 },
+    zither: { part: "double", of: "reed", voice: "two", in: PLAYS, sections: "verse high lamp", after: 0.5, twice: true, octave: 1, level: -32, pan: 0.25 },
+    // And the refrain, always itself: the lamps are lit again.
+    refrain: { part: "line", voice: "glint", in: PLAYS, sections: "refrain", plan: "refrain ~refrain | refrain refrain%+5 | refrain-1 refrain", octave: 1, level: -29 },
+    // Moths at the lamps.
+    moths: { part: "drops", voice: "glint", in: `title ${PLAYS}`, every: 23, grid: 1, notes: "8 10 9 6", octave: 1, level: -34, pan: 0.3, arc: "6.8.7" },
+    tune: { part: "line", voice: "one", in: "title", plan: "call . other . | reply .. ~call .", octave: 1, level: -16 },
+  },
   grounds: [
     { groove: lantern, low: "doumbek", high: "doumbek-tek" },
     { groove: { id: "bed-moths", name: "Moths", origin: "ours", time: "8/8", beats: 8, div: 1, bpm: 200, lanes: [{ role: "thud", key: true, hits: [94, 0, 0, 80, 0, 0, 84, 0] }, { role: "pat", key: false, hits: [0, 0, 60, 0, 0, 72, 0, 64] }, { role: "wing", key: false, hits: [40, 58, 40, 58, 40, 58, 40, 58] }] }, low: "thud", high: "pat", dry: "wing" },
@@ -309,11 +354,21 @@ export const CAVE = bed({
     glint: struck({ rings: [[1, 1, 1.2], [2.71, 0.16, 0.4], [5.1, 0.05, 0.12]], around: 980, beater: [2900, 2, 0.06], bright: 9, room: 0.6 }),
     drop: wet(1.1, 0.5),
   },
-  motifs: { call: "0:2 2:1 4:3 | 3:2 2:4", other: "4:1 3:1 2:1 1:3 | 2:3 .:3", reply: "3:2 1:1 2:3 | 0:6", glint: "4:2 6:4" },
-  home: "[0,2,4] | [0,2,3] | [0,3,4] | [0,2,4]",
-  away: "[3,0] | [2,4,0] | [0,4] | [3,0,2]",
-  bass: ["c0:6", "c0:3 c1?:3", "c0:4 c2?:2", "c0:2 .:1 c1?:3", "c0:5 .:1"],
-  far: "4:4 3:4 1:5",
+  motifs: { call: "0:2 2:1 4:3 | 3:2 2:4", other: "4:1 3:1 2:1 1:3 | 2:3 .:3", reply: "3:2 1:1 2:3 | 0:6", hoo: "4:1 2:2 .:3", low: "2:1 0:3 .:2", asks: "2:1 3:1 5:2 .:2" },
+  sections: { mouth: { chords: "[0,2,4] | [0,2,3] | [0,3,4] | [0,2,4]" }, deep: { chords: "[0,4] | [0,4] | [2,4,0] | [0,4]" }, still: { chords: "[0,2] | [0,2] | [0,3]" } },
+  forms: { title: "mouth deep", play: "mouth deep still deep", slow: "deep still", quick: "mouth deep mouth still", problem: "still" },
+  layers: {
+    // The cave breathes: in for five, and out.
+    breath: { part: "chords", voice: "bed", in: EVERY, count: 2, between: [84, 190], rhythm: "0:5 .:1", level: -24 },
+    // Something large, a long way under, that turns over now and then.
+    under: { part: "figure", voice: "bass", in: `title ${PLAYS}`, phrase: ["0:9 .:15", "0:6 .:6 -1:6 .:12"], vary: 0.2, octave: -1, level: -19 },
+    // A call; and it comes back from the near wall, and from the far one; and then nobody says anything.
+    call: { part: "line", voice: "pipe", in: PLAYS, plan: "hoo ... .. | asks .... . | low ... ..", octave: 1, level: -24, fit: "free" },
+    near: { part: "double", of: "call", voice: "pipe", in: PLAYS, after: 3, level: -30, pan: -0.45 },
+    distant: { part: "double", of: "call", voice: "glint", in: PLAYS, after: 7, level: -35, pan: 0.45 },
+    drips: { part: "drops", voice: "drop", in: EVERY, every: 6, grid: 1, notes: "5 8 6 9", octave: 1, level: -28, pan: 0.3 },
+    tune: { part: "line", voice: "one", in: "title", plan: "call .. other .. | reply ... ~call ..", octave: 1, level: -16 },
+  },
   grounds: [
     { groove: gnawa, low: "djembe", high: "djembe-slap", dry: "castanets" },
     { groove: dadra, low: "tabla-bass", high: "tabla" },
