@@ -82,15 +82,15 @@
       "name": "Star Bridge",
       "stars": [34, 40.5],
       "track": [
-        ["flat", 4], ["down", 18, 5], ["flat", 6], ["bridge", 20, 0.3], ["checkpoint"], ["flat", 6], ["down", 12, 3],
-        ["kicker", 8, 3, 32], ["gap", 18, -5, -24], ["down", 26, 4], ["flat", 8], ["ferry", 20, 6, 3.5], ["flat", 4],
-        ["checkpoint"], ["down", 18, 4], ["kicker", 8, 3, 32], ["gap", 24, -8, -28], ["down", 44, 7], ["flat", 6],
-        ["checkpoint"], ["lift", 8, 7, 3], ["flat", 6], ["bridge", 16, 0.25], ["flat", 4], ["seesaw", 12], ["flat", 8],
-        ["checkpoint"], ["down", 16, 5], ["boost", 8], ["loop", 5.5], ["flat", 16], ["spring", 8, 15], ["flat", 3],
-        ["up", 3, 5], ["checkpoint"], ["flat", 16], ["down", 20, 7], ["kicker", 8, 3, 32], ["gap", 22, -14, -32],
-        ["down", 55, 11], ["flat", 22], ["checkpoint"], ["flat", 6], ["down", 20, 6], ["boost", 8],
-        ["kicker", 8, 3, 34], ["gap", 23, -15, -31], ["down", 46, 11], ["flat", 24], ["flipgate"], ["flat", 10],
-        ["finish"]
+        ["flat", 4], ["down", 18, 5], ["flat", 6], ["bridge", 20, 0.3], ["flat", 4], ["checkpoint"], ["flat", 2],
+        ["down", 12, 3], ["kicker", 8, 3, 32], ["gap", 18, -5, -24], ["down", 26, 4], ["flat", 8],
+        ["ferry", 20, 6, 3.5], ["flat", 4], ["checkpoint"], ["down", 18, 4], ["kicker", 8, 3, 32],
+        ["gap", 24, -8, -28], ["down", 44, 7], ["checkpoint"], ["flat", 6], ["lift", 8, 7, 3], ["flat", 6],
+        ["bridge", 16, 0.25], ["flat", 4], ["seesaw", 12], ["flat", 8], ["checkpoint"], ["down", 16, 5], ["boost", 8],
+        ["loop", 5.5], ["flat", 16], ["spring", 8, 15], ["flat", 3], ["up", 3, 5], ["checkpoint"], ["flat", 16],
+        ["down", 20, 7], ["kicker", 8, 3, 32], ["gap", 22, -14, -32], ["down", 55, 11], ["flat", 22], ["checkpoint"],
+        ["flat", 6], ["down", 20, 6], ["boost", 8], ["kicker", 8, 3, 34], ["gap", 23, -15, -31], ["down", 46, 11],
+        ["flat", 24], ["flipgate"], ["flat", 10], ["finish"]
       ]
     },
     {

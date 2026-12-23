@@ -28,15 +28,15 @@ test("a wild canyon is the same place every time", () => {
   assert.equal(JSON.stringify(wildLevel(7).data), first)
 })
 
-test("a child who flips earns two stars or more in most wild canyons, and finishes all", () => {
+test("a child who flips earns two stars or more in seven wild canyons of eight, and finishes all", () => {
   let better = 0
   for (let n = 1; n <= 8; n++) {
     const level = wildLevel(n)
-    const runs = [1, 2, 3, 4].map((seed) => drive(trackOf(level), VEHICLES[0] as Vehicle, { flips: true, error: 0.06, seed }))
+    const runs = [1, 2].map((seed) => drive(trackOf(level), VEHICLES[0] as Vehicle, { flips: true, error: 0.06, seed }))
     assert.ok(runs.some((r) => r !== null), `wild ${n} is finished`)
     if (runs.some((r) => r && starsFor(level, r.ticks) >= 2)) better++
   }
-  assert.ok(better >= 5, `${better} of 8`)
+  assert.ok(better >= 7, `${better} of 8`)
 })
 
 test("every wild canyon up to the three-hundredth can be built", () => {

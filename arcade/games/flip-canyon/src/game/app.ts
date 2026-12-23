@@ -320,8 +320,9 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
   // ─── Screens ───────────────────────────────────────────────────────────────
 
   const setScreen = (next: Screen, ...children: (HTMLElement | null)[]) => {
+    // A refresh of the same card leaves the guard as it is.
+    if (next !== screen) guard.lower()
     screen = next
-    guard.lower()
     still = null
     screenEl.hidden = false
     screenEl.className = `screen ${next}`
@@ -961,6 +962,8 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
       // Until the first flip the pads light up in the air: press one and see.
       const teachFlip = !run.held && ((save.hint & HINT_FLIP) === 0 || run.wantsFlip) && run.airborne && run.airTicks > 14
       hud.root.classList.toggle("teach-air", teachFlip)
+      // Turned back once: only the pad the thumb is not on, so there is one thing to do.
+      hud.root.classList.toggle("teach-left", teachFlip && run.world.gateMisses > 0)
       if (teachFlip && run.airTicks > 20 && (save.hint & HINT_AIR) === 0) {
         save.hint |= HINT_AIR
         hud.say("↺  Hold to flip!  ↻", now, 2200)

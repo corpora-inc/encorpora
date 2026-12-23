@@ -9,7 +9,7 @@ import type { Vehicle } from "./vehicles.ts"
 import { createSim, type Sim, type SimOptions, step } from "./sim.ts"
 
 /** Bump when the physics changes in a way that would replay old tapes differently. */
-export const PHYSICS_VERSION = 5
+export const PHYSICS_VERSION = 6
 
 export type Tape = readonly number[]
 

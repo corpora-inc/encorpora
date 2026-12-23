@@ -3,7 +3,7 @@
 // Reads the simulation; never changes it.
 
 import { groundAt, SURFACE, type Track } from "../sim/track.ts"
-import { gateReady, moverAt, type Sim } from "../sim/sim.ts"
+import { gateReady, moverAt, plankDelay, type Sim } from "../sim/sim.ts"
 import type { Vehicle } from "../sim/vehicles.ts"
 import { type Art, drawSprite, type PropKind } from "./art.ts"
 import type { Backdrop } from "./backdrop.ts"
@@ -371,7 +371,7 @@ export function drawScene(input: SceneInput): void {
     const plank = track.planks[i] as Track["planks"][number]
     if (plank.bx < left || plank.ax > right) continue
     const touched = sim.planks[i] as number
-    const fallAt = touched >= 0 ? touched + plank.delay * 120 : Number.POSITIVE_INFINITY
+    const fallAt = touched >= 0 ? touched + plankDelay(sim, i) * 120 : Number.POSITIVE_INFINITY
     let dy = 0
     let turn = 0
     let shake = 0

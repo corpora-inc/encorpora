@@ -1346,6 +1346,12 @@ button:focus-visible {
 }
 
 /* The pads do nothing while the menu is open; they go so nothing sits beside its buttons. */
+.hud.teach-air.teach-left .pad.left {
+  transform: scale(1.12);
+}
+.hud.teach-air.teach-left .pad.right {
+  background: rgba(255, 255, 255, 0.14) !important;
+}
 .hud.teach-air .pad {
   background: rgba(255, 207, 63, 0.82);
   border-color: var(--ink);
