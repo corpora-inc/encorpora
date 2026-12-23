@@ -33,8 +33,9 @@ in that package and is never reached from Dynawalla.
   bumped, and MAM has a little one that wakes what comes near her; **twelve trails** by wishes. A **wish** is one small aim a dive.
   None of it is bought.
 - **Harm** is what each creature declares, a second, times the depth
-  (`damage.ts`, `harm.test.ts`). After two short dives in a row the sea is
-  quietly gentler until a good one (`mercy` in `deep.ts`).
+  (`damage.ts`, `harm.test.ts`). After two short dives, or two lost to a
+  guardian, the sea is quietly gentler until a depth is cleared or a long dive
+  goes well (`mercy` in `deep.ts`). A near win never makes it harder.
 - Words come from bags of a dozen (`words.ts`): none again until the rest.
 
 ## The career

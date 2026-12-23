@@ -146,6 +146,8 @@ export type Dive = {
   readonly seconds: number
   readonly cleared: boolean
   readonly wish: boolean
+  /** The guardian was there, and the child fell before it was sent home. */
+  readonly lost?: boolean
   readonly lit: Readonly<Record<string, number>>
 }
 
@@ -162,7 +164,7 @@ export function recordDive(d: Deep, dive: Dive): { readonly deep: Deep; readonly
     cleared: d.cleared.map((n, i) => (i === dive.water && dive.cleared ? Math.max(n, dive.depth) : n)),
     wishes: d.wishes + (dive.wish ? 1 : 0),
     tries: dive.cleared ? 0 : d.tries + 1,
-    short: dive.cleared || dive.seconds >= SHORT * 2 ? 0 : dive.seconds < SHORT ? d.short + 1 : Math.max(0, d.short - 1),
+    short: dive.cleared ? 0 : dive.lost || dive.seconds < SHORT ? d.short + 1 : dive.seconds >= SHORT * 2 ? 0 : d.short,
   }
   const news: News[] = []
   WATERS.forEach((w, i) => {
@@ -185,9 +187,10 @@ export function recordDive(d: Deep, dive: Dive): { readonly deep: Deep; readonly
 export type Mercy = { readonly harm: number; readonly pace: number }
 
 /**
- * After two short dives in a row the sea is quietly gentler: less harm, and a
- * swarm that grows more slowly. It says nothing about it, and one good dive
- * puts it back.
+ * After two short dives, or two lost to a guardian, the sea is quietly gentler:
+ * less harm, and a swarm that grows more slowly. It says nothing about it. A
+ * depth cleared, or a long dive with no guardian lost to, puts it back; a dive
+ * between the two changes nothing.
  */
 export function mercy(d: Deep | undefined): Mercy {
   const step = Math.min(3, Math.max(0, (d?.short ?? 0) - 1))

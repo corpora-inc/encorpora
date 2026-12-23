@@ -113,6 +113,25 @@ test("two short dives make the sea gentler, without a word, and one good one put
   assert.deepEqual(mercy(recordDive(d, { ...short, cleared: true }).deep), { harm: 1, pace: 1 })
 })
 
+test("a near win never makes the sea harder, and a guardian who wins always makes it gentler", () => {
+  const near = { water: 0, depth: 5, seconds: 81, cleared: false, wish: false, lit: {} }
+  const d = { ...freshDeep(), short: 3 }
+  assert.equal(recordDive(d, near).deep.short, 3)
+  assert.equal(recordDive(d, { ...near, lost: true }).deep.short, 4)
+  assert.equal(recordDive(d, { ...near, seconds: 200, lost: true }).deep.short, 4, "a long fight lost is still lost")
+  assert.equal(recordDive(d, { ...near, seconds: 200 }).deep.short, 0)
+  // In the game: the guardian came, and the child fell.
+  const g = inside(headless({ seed: 4 }))
+  g.progress = { ...freshProgress(), deep: d }
+  g.ui.onStart()
+  g.runT = 90
+  g.guardianComes(1)
+  g.invuln = 0
+  g.hurt(1e6)
+  g.step(1 / 60)
+  assert.equal(g.progress.deep.short, 4)
+})
+
 test("wishes are never the same kind twice running, and each can be counted to its end", () => {
   const rng = seeded(7)
   let last = null

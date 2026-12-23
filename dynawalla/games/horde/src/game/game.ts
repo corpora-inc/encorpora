@@ -3469,6 +3469,7 @@ export class Game {
     const record = recordRun(had, { slain: this.kills, seconds: this.runT, level: this.level })
     const dived = recordDive(was, {
       water: d.stage.water, depth: d.stage.depth, seconds: this.runT, cleared: d.cleared, wish: d.wished, lit: d.lit,
+      lost: d.guards > 0 && !d.cleared && this.build.stats.hp <= 0,
     })
     // Still swimming: whether this dive was short is not known yet.
     const deep = over ? dived.deep : { ...dived.deep, short: d.cleared ? 0 : was.short, tries: d.cleared ? 0 : was.tries }
