@@ -50,7 +50,6 @@
 //   best       cue("best")                                milestone  sound("star", { degree: big ? 6 : 0..2 })
 //   gift       cue("gift")                                soft       sound("soft", { degree: 0..2 })
 //   nearly     sound("nearly"): the way to a moon drop is coming clear      now   sound("now"): let go
-//   wake, doze a moon drop wakes to a full swing; is touched while it sleeps
 //   friend     sound("friend", { degree: step })
 //   tap        sound("tap")                               wind(speed) is the layer "breeze", by intensity
 
@@ -299,9 +298,6 @@ export const SCORE = defineScore({
     // The way to a moon drop comes clear: up, and up, and there.
     nearly: { phrase: "0~:1 2~:1 3~:3", voice: "rim", on: "scale", octave: 0, level: -14 },
     now: { phrase: "4+7:5", voice: "chime", on: "scale", octave: 1, level: -12, duck: 3 },
-    // A moon drop opens its eyes; touched too soon, it murmurs and sleeps on.
-    wake: { phrase: "4:1 7:3", voice: "tine", on: "scale", octave: 1, level: -15 },
-    doze: { phrase: "2~:2 0~:3", voice: "rim", on: "scale", octave: -1, level: -17 },
     friend: { phrase: "0:3", voice: "tine", on: "scale", octave: 1, level: -18 },
     help: { phrase: "0:2 1~:2 2~:2 4~:5", voice: "rim", on: "scale", octave: 0, level: -14 },
     hop: { phrase: "0:1 2~:2", voice: "pipe", on: "scale", octave: 0, level: -19 },

@@ -274,13 +274,16 @@ export class Run {
     this.time += step
     this.acc += step
     let steps = 0
+    const gold = this.aim?.now === true
     while (this.acc >= DT && steps < 12) {
       this.acc -= DT
       steps++
       this.px = this.sim.x
       this.py = this.sim.y
       const press = this.piloted ? pilot(this.sim) : (autopilot(this.sim) ?? (this.self ? this.self(this.sim) : hold))
+      const held = this.sim.mode === "swing"
       this.sim.step(press)
+      if (gold && held && this.sim.mode === "air") this.sim.answered()
       for (const e of this.sim.events) this.react(e)
       if (this.piloted && this.sim.mode === "fallen") {
         this.sim.revive()
@@ -342,6 +345,13 @@ export class Run {
 
   private drawX = 0
   private drawY = 0
+
+  /** The kinds of thing well in sight just now. */
+  nearby(): string[] {
+    const { x, world } = this.sim
+    const by = (o: { readonly x: number }) => o.x > x - 1 && o.x < x + 9
+    return [...new Set([...world.anchors.filter(by).map((a) => a.kind), ...world.zones.filter((z) => by(z) || z.rx > 60).map((z) => z.kind), ...(world.hoops.some((h) => by(h) && !h.used) ? ["hoop"] : []), ...(world.caps.some(by) ? ["cap"] : [])])]
+  }
 
   private aimNow(): Run["aim"] {
     const s = this.sim
@@ -504,15 +514,6 @@ export class Run {
           this.hooks.onDrop(e.d)
           this.hooks.onCall(this.caller.say("drop"), false)
         }
-        break
-      case "wake":
-        p.burst(P.star, e.d.x, e.d.y, 10, 3.5, 0.8, 0.3, [pal.drop, "#ffffff"], 0)
-        p.spawn(P.ring, e.d.x, e.d.y, 0, 0, 0.6, 1.8, pal.drop)
-        if (!quiet) this.sound.wake()
-        break
-      case "doze":
-        for (let i = 0; i < 3; i++) p.spawn(P.fluff, e.d.x + 0.4 + i * 0.35, e.d.y + 0.5 + i * 0.3, 0.3, 0.9, 0.9 + i * 0.2, 0.16 + i * 0.06, "#c8d4ff", 0)
-        if (!quiet) this.sound.doze()
         break
       case "puff":
         p.burst(P.petal, e.a.x, e.a.y, 14, 4, 1.6, 0.2, ["#ffffff", "#f4f0ff"], -0.3)

@@ -41,7 +41,7 @@ export type StageAction =
   | { readonly a: "berry"; readonly combo: number }
   | { readonly a: "drop"; readonly index: number }
   | { readonly a: "bounce"; /** 0..1. */ readonly weight: number }
-  | { readonly a: "fling" | "hoop" | "draft" | "moonlight" | "puff" | "pad" | "help" | "hop" | "back" | "bump" | "soft" | "nearly" | "now" | "wake" | "doze" }
+  | { readonly a: "fling" | "hoop" | "draft" | "moonlight" | "puff" | "pad" | "help" | "hop" | "back" | "bump" | "soft" | "nearly" | "now" }
   | { readonly a: "pop"; readonly why: "thorn" | "mist" }
   | { readonly a: "arrive"; readonly steps: readonly number[] }
   | { readonly a: "friend"; readonly step: number }

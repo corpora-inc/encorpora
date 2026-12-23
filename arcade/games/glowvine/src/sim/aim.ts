@@ -1,6 +1,7 @@
 // Where Bobbin would fly, let go of now: for the dotted line that teaches a
 // child to aim at a moon drop, and for the simulated children who aim.
 
+import { atan2, hypot } from "./exact.ts"
 import { DT, type Sim, DRAFT_LIFT, DRAFT_TOP, DROP_REACH, GRAVITY, MOON_GRAVITY, SWEET_MAX_DEG, SWEET_MIN_DEG, SWEET_MIN_SPEED, SWEET_PUSH } from "./sim.ts"
 import type { Drop, World } from "./world.ts"
 
@@ -13,8 +14,8 @@ const NEAR = 14.5
 /** The flight from a release now, a point every fortieth of a second, until it is low or `seconds` have gone. */
 export function flight(from: Moving, world: Pick<World, "zones">, seconds = 1.6): { x: number; y: number }[] {
   let { x, y, vx, vy } = from
-  const speed = Math.hypot(vx, vy)
-  const deg = (Math.atan2(vy, vx) * 180) / Math.PI
+  const speed = hypot(vx, vy)
+  const deg = (atan2(vy, vx) * 180) / Math.PI
   if (vx > 0 && speed >= SWEET_MIN_SPEED && deg >= SWEET_MIN_DEG && deg <= SWEET_MAX_DEG) {
     vx += (vx / speed) * SWEET_PUSH
     vy += (vy / speed) * SWEET_PUSH
@@ -41,7 +42,7 @@ export function flight(from: Moving, world: Pick<World, "zones">, seconds = 1.6)
 /** How near the flight comes to the drop, in metres. */
 export function missOf(path: readonly { readonly x: number; readonly y: number }[], drop: Pick<Drop, "x" | "y">): number {
   let best = Number.POSITIVE_INFINITY
-  for (const p of path) best = Math.min(best, Math.hypot(p.x - drop.x, p.y - drop.y))
+  for (const p of path) best = Math.min(best, hypot(p.x - drop.x, p.y - drop.y))
   return best
 }
 
@@ -127,7 +128,7 @@ export function momentOf(sim: Sim, least = LEAST, prove = true): Moment | null {
     if (i % stride !== 0) continue
     const now = { x: sim.x, y: sim.y, vx: sim.vx, vy: sim.vy, t: sim.t }
     swing.push(now)
-    const good = drop.awake === true && now.vx > 0 && now.vy > (at.y < 7 ? -9 : -1) && missOf(flight(now, sim.world), at) < near
+    const good = now.vx > 0 && now.vy > (at.y < 7 ? -9 : -1) && missOf(flight(now, sim.world), at) < near
     if (good && open) (windows[windows.length - 1] as [number, number])[1] = swing.length - 1
     else if (good) windows.push([swing.length - 1, swing.length - 1])
     open = good
@@ -167,7 +168,7 @@ export function wayOf(moment: Pick<Moment, "swing" | "path" | "best">, t: number
   const out: Dot[] = []
   let last: { x: number; y: number } = bobbin
   const put = (p: { readonly x: number; readonly y: number }, part: Dot["part"], every: number) => {
-    if (Math.hypot(p.x - last.x, p.y - last.y) < (out.length === 0 ? 0.4 : every)) return
+    if (hypot(p.x - last.x, p.y - last.y) < (out.length === 0 ? 0.4 : every)) return
     out.push({ x: p.x, y: p.y, part })
     last = p
   }
@@ -182,9 +183,9 @@ export function wayOf(moment: Pick<Moment, "swing" | "path" | "best">, t: number
   }
   for (const p of path) put(p, "flight", 1.25)
   const end = last
-  const gap = Math.hypot(drop.x - end.x, drop.y - end.y)
+  const gap = hypot(drop.x - end.x, drop.y - end.y)
   for (let k = 0.6; k < gap; k += 0.6) out.push({ x: end.x + ((drop.x - end.x) * k) / gap, y: end.y + ((drop.y - end.y) * k) / gap, part: "float" })
   const tail = out[out.length - 1]
-  if (tail && Math.hypot(tail.x - drop.x, tail.y - drop.y) > 0.4) out.push({ x: drop.x, y: drop.y, part: "float" })
+  if (tail && hypot(tail.x - drop.x, tail.y - drop.y) > 0.4) out.push({ x: drop.x, y: drop.y, part: "float" })
   return out
 }

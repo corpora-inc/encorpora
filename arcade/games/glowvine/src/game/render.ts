@@ -486,6 +486,44 @@ function drawZone(g: CanvasRenderingContext2D, z: Zone, p: Palette, X: (x: numbe
       g.lineTo(x + ppm * 0.7, cy + ppm * 0.45)
       g.stroke()
     }
+  } else if (z.rx > 60) {
+    // A whole night of it: no shape, only light. It falls in long slanting
+    // beams, soft at both sides and fading away upward, with slow motes in them.
+    const top = Y(z.y + z.ry)
+    const bottom = Y(MIST_Y)
+    const wash = g.createLinearGradient(0, top, 0, bottom)
+    wash.addColorStop(0, "rgba(206, 226, 255, 0)")
+    wash.addColorStop(0.6, "rgba(206, 226, 255, 0.1)")
+    wash.addColorStop(1, "rgba(206, 226, 255, 0.2)")
+    g.fillStyle = wash
+    g.fillRect(x - w, top, w * 2, bottom - top)
+    const lean = (bottom - top) * 0.32
+    const seen = g.canvas.width
+    g.transform(1, 0, -0.32, 1, 0.32 * bottom, 0)
+    for (let i = 0; i * 9 < z.rx * 2; i++) {
+      const wide = ppm * (2.6 + ((i * 0.37) % 1) * 2.6)
+      const bx = X(z.x - z.rx + i * 9 + ((i * 0.61) % 1) * 4)
+      if (bx < -lean - wide || bx > seen + lean + wide) continue
+      const breath = 0.75 + 0.25 * Math.sin(time * 0.5 + i * 1.7)
+      // Fading upward a band at a time; each band soft at its sides.
+      const beam = g.createLinearGradient(bx - wide, 0, bx + wide, 0)
+      beam.addColorStop(0, "rgba(232, 243, 255, 0)")
+      beam.addColorStop(0.5, "rgba(232, 243, 255, 0.34)")
+      beam.addColorStop(1, "rgba(232, 243, 255, 0)")
+      g.fillStyle = beam
+      const bands = 24
+      const edge = (k: number) => Math.round(top + ((bottom - top) * k) / bands)
+      for (let k = 0; k < bands; k++) {
+        g.globalAlpha = ((k + 0.5) / bands) * breath
+        g.fillRect(bx - wide, edge(k), wide * 2, edge(k + 1) - edge(k))
+      }
+      g.fillStyle = "#ffffff"
+      for (let k = 0; k < 4; k++) {
+        const u = (((i * 0.29 + k * 0.27 + time * 0.035) % 1) + 1) % 1
+        g.globalAlpha = Math.sin(u * Math.PI) * (0.45 + 0.35 * Math.sin(time * 1.6 + k * 2 + i))
+        sparkle(g, bx + Math.sin(time * 0.6 + k * 2.1 + i) * wide * 0.4, top + (bottom - top) * (0.15 + u * 0.8), ppm * (0.12 + (k % 3) * 0.06))
+      }
+    }
   } else {
     // Moonlight: a great soft bubble of it, slow motes inside.
     const y = Y(z.y)
@@ -747,45 +785,20 @@ function drawOwned(g: CanvasRenderingContext2D, p: Pick<Palette, "drop">, x: num
   g.globalAlpha = 1
 }
 
-export function drawDrop(g: CanvasRenderingContext2D, d: Pick<Drop, "index" | "awake"> | null, p: Pick<Palette, "drop">, x: number, y: number, r: number, time: number): void {
-  const awake = d === null || d.awake === true
-  g.globalAlpha = awake ? 0.7 : 0.28
+export function drawDrop(g: CanvasRenderingContext2D, d: Pick<Drop, "index"> | null, p: Pick<Palette, "drop">, x: number, y: number, r: number, time: number): void {
+  g.globalAlpha = 0.7
   g.globalCompositeOperation = "lighter"
   const s = r * (5 + Math.sin(time * 4 + (d?.index ?? 0)) * 0.6)
   g.drawImage(glowSprite(p.drop), x - s / 2, y - s / 2, s, s)
   g.globalCompositeOperation = "source-over"
   g.globalAlpha = 1
-  const face = crescent(p.drop, awake)
+  const face = crescent(p.drop)
   const w = r * 2.5
   g.save()
   g.translate(x, y)
   g.rotate(Math.sin(time * 1.6 + (d?.index ?? 0)) * 0.12)
-  if (!awake) g.globalAlpha = 0.72
   g.drawImage(face, -w / 2, -w / 2, w, w)
   g.restore()
-  g.globalAlpha = 1
-  if (!awake) {
-    // Little z's of light, up and away.
-    g.strokeStyle = "#dfe6ff"
-    g.lineCap = "round"
-    g.lineJoin = "round"
-    for (let i = 0; i < 2; i++) {
-      const k = (time * 0.45 + i * 0.5 + (d?.index ?? 0) * 0.3) % 1
-      const z = r * (0.22 + 0.2 * k)
-      const zx = x + r * (0.75 + 0.7 * k)
-      const zy = y - r * (0.7 + 1.1 * k)
-      g.globalAlpha = Math.sin(k * Math.PI)
-      g.lineWidth = Math.max(1.5, r * 0.13)
-      g.beginPath()
-      g.moveTo(zx - z, zy - z)
-      g.lineTo(zx + z, zy - z)
-      g.lineTo(zx - z, zy + z)
-      g.lineTo(zx + z, zy + z)
-      g.stroke()
-    }
-    g.globalAlpha = 1
-    return
-  }
   g.fillStyle = "#ffffff"
   const tw = 0.5 + 0.5 * Math.sin(time * 5 + (d?.index ?? 0) * 2)
   sparkle(g, x + r * 0.62, y - r * 0.5, r * (0.3 + 0.22 * tw))
@@ -794,13 +807,12 @@ export function drawDrop(g: CanvasRenderingContext2D, d: Pick<Drop, "index" | "a
 const crescents = new Map<string, HTMLCanvasElement>()
 
 /**
- * A moon drop: a plump crescent, asleep or awake, with a pale edge. Drawn once per
+ * A moon drop: a plump crescent, one bright eye open, with a pale edge. Drawn once per
  * colour on a canvas of its own, so what is cut out of the moon is clear and
  * the sky shows through it.
  */
-function crescent(color: string, awake = false): HTMLCanvasElement {
-  const key = `${color}${awake}`
-  const known = crescents.get(key)
+function crescent(color: string): HTMLCanvasElement {
+  const known = crescents.get(color)
   if (known) return known
   const c = document.createElement("canvas")
   c.width = 160
@@ -835,22 +847,14 @@ function crescent(color: string, awake = false): HTMLCanvasElement {
     g.strokeStyle = "#3a4a80"
     g.lineCap = "round"
     g.lineWidth = 5
-    if (awake) {
-      // One bright eye, wide open.
-      g.fillStyle = "#26335f"
-      g.beginPath()
-      g.ellipse(-31, 3, 8, 11, 0, 0, TAU)
-      g.fill()
-      g.fillStyle = "#ffffff"
-      g.beginPath()
-      g.arc(-34, -1, 3.6, 0, TAU)
-      g.fill()
-    } else {
-      // Asleep, and pleased about it.
-      g.beginPath()
-      g.arc(-31, 4, 8, 0.1 * Math.PI, 0.9 * Math.PI)
-      g.stroke()
-    }
+    g.fillStyle = "#26335f"
+    g.beginPath()
+    g.ellipse(-31, 3, 8, 11, 0, 0, TAU)
+    g.fill()
+    g.fillStyle = "#ffffff"
+    g.beginPath()
+    g.arc(-34, -1, 3.6, 0, TAU)
+    g.fill()
     g.beginPath()
     g.arc(-17, 26, 6, 0.0, 0.75 * Math.PI)
     g.stroke()
@@ -859,7 +863,7 @@ function crescent(color: string, awake = false): HTMLCanvasElement {
     g.ellipse(-38, 21, 8, 5, 0.3, 0, TAU)
     g.fill()
   }
-  crescents.set(key, c)
+  crescents.set(color, c)
   return c
 }
 

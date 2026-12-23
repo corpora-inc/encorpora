@@ -3,6 +3,8 @@
 // from, and the lantern gate at the end. Units are metres, y up; the mist
 // lies under y = 0. No DOM here.
 
+import { cos, sin } from "./exact.ts"
+
 /** A bloom: `still` hangs in place, `drift` moves on a loop, `puff` pops soon after it is grabbed and grows back, `fling` is a snapdragon that throws Bobbin on. */
 export type AnchorKind = "still" | "drift" | "puff" | "fling"
 
@@ -49,7 +51,7 @@ export type Hoop = { readonly x: number; readonly y: number; readonly r: number;
 
 export type Berry = { readonly x: number; readonly y: number; taken: boolean }
 /** `owned`: the child has it from an earlier flight. It hangs there pale, and can be taken again. */
-export type Drop = { x: number; y: number; readonly index: number; taken: boolean; owned?: boolean; /** Woken by a full swing on the vine before it: asleep, it cannot be taken. */ awake?: boolean }
+export type Drop = { x: number; y: number; readonly index: number; taken: boolean; owned?: boolean }
 export type Perch = { readonly x: number; readonly y: number; lit: boolean }
 
 export type World = {
@@ -152,11 +154,11 @@ export function buildWorld(data: LevelData): World {
 /** Where a moving thing is at time `t` seconds: back and forth on one axis, or round an ellipse when it moves on both. */
 export function moveX(bx: number, motion: Motion | null, t: number): number {
   if (!motion) return bx
-  return bx + motion.ax * Math.sin((t / motion.period + motion.phase) * Math.PI * 2)
+  return bx + motion.ax * sin((t / motion.period + motion.phase) * Math.PI * 2)
 }
 
 export function moveY(by: number, motion: Motion | null, t: number): number {
   if (!motion) return by
   const a = (t / motion.period + motion.phase) * Math.PI * 2
-  return by + motion.ay * (motion.ax !== 0 ? Math.cos(a) : Math.sin(a))
+  return by + motion.ay * (motion.ax !== 0 ? cos(a) : sin(a))
 }

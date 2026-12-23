@@ -3,6 +3,7 @@
 // (`momentOf`), and are as late when they aim as when they do not. The proofs
 // that looking pays (src/fair.test.ts) stand on these.
 
+import { cos, sin } from "../src/sim/exact.ts"
 import { dropAhead, flight, missOf } from "../src/sim/aim.ts"
 import { rng } from "../src/sim/endless.ts"
 import { PILOT, type PilotStyle, pilot, type Seen } from "../src/sim/pilot.ts"
@@ -23,8 +24,8 @@ function ahead(sim: Sim, s: number): Seen {
   const rx = sim.x - a.x
   const ry = sim.y - a.y
   const turn = ((rx * sim.vy - ry * sim.vx) / Math.max(1, rx * rx + ry * ry)) * s
-  const c = Math.cos(turn)
-  const n = Math.sin(turn)
+  const c = cos(turn)
+  const n = sin(turn)
   return { mode: sim.mode, anchor: a, airTime: sim.airTime, x: a.x + rx * c - ry * n, y: a.y + rx * n + ry * c, vx: sim.vx * c - sim.vy * n, vy: sim.vx * n + sim.vy * c, reachable: () => sim.reachable() }
 }
 
@@ -121,13 +122,55 @@ export function quick(seed: number, eye = 0): (sim: Sim) => boolean {
   }, eye)
 }
 
-/** As quick, and never on one vine for a whole swing: let go of by three quarters of a second, come what may. */
-export function swift(seed: number, eye = 0): (sim: Sim) => boolean {
-  const hand = quick(seed, eye)
+/** The same hand, on no vine for longer than `most` seconds. */
+export function short(hand: (sim: Sim) => boolean, most: number): (sim: Sim) => boolean {
   let on = 0
   return (sim) => {
     on = sim.mode === "swing" ? on + 1 : 0
     const press = hand(sim)
-    return on < TICK_HZ * 0.75 && press
+    return on < TICK_HZ * most && press
   }
+}
+
+/** Presses `after` seconds into a flight and holds on until a vine catches, as the game's own hand shows it. */
+export function early(hand: (sim: Sim) => boolean, after: number): (sim: Sim) => boolean {
+  let up = 0
+  return (sim) => {
+    up = sim.mode === "air" ? up + 1 : 0
+    const press = hand(sim)
+    return up > TICK_HZ * after || press
+  }
+}
+
+/** Little needless taps in the air, about three a second. */
+export function fidgety(hand: (sim: Sim) => boolean, seed: number): (sim: Sim) => boolean {
+  const r = rng(seed + 977)
+  let wait = 0
+  let tap = 0
+  return (sim) => {
+    const press = hand(sim)
+    if (sim.mode !== "air") {
+      wait = Math.round(TICK_HZ * (0.12 + r() * 0.2))
+      tap = 0
+      return press
+    }
+    if (tap > 0) tap -= 1
+    else if (wait > 0) wait -= 1
+    else {
+      tap = Math.round(TICK_HZ * 0.05)
+      wait = Math.round(TICK_HZ * (0.2 + r() * 0.2))
+    }
+    return press || tap > 0
+  }
+}
+
+/** Careful children whose swings are short: a rule that stops a blind finger must not stop one of these. */
+export const SHORT_HANDS: Readonly<Record<string, (seed: number) => (sim: Sim) => boolean>> = {
+  "a learner who aims": (k) => short(learner(k, 0.7), 0.75),
+  "a young child": (k) => short(young(k, 0.4), 0.75),
+  "a steady child, by 0.6 s": (k) => short(steady(k, 0.95), 0.6),
+  "a learner who presses early and holds": (k) => short(early(learner(k, 0.7), 0.12), 0.75),
+  "a learner who presses a little early and holds": (k) => short(early(learner(k, 0.7), 0.35), 0.75),
+  "a learner with little taps in the air": (k) => short(fidgety(learner(k, 0.7), k), 0.75),
+  "a quick, careful child": (k) => quick(k, 0.95),
 }

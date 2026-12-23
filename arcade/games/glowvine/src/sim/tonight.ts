@@ -9,7 +9,7 @@ import { Sim, TICK_HZ, touchesThorn } from "./sim.ts"
 import { arcBerries, type Drop, makeAnchor, type World } from "./world.ts"
 
 /** A garden with a rule of its own. */
-export type Special = { readonly id: string; readonly name: string; readonly mix: readonly Pattern[]; readonly bend?: (world: World) => World }
+export type Special = { readonly id: string; readonly name: string; readonly mix: readonly Pattern[]; /** Its lily pads may stand over caps: there is one under every gap. */ readonly overCaps?: boolean; readonly bend?: (world: World) => World }
 
 const everyGap = (world: World, put: (from: number, to: number, y: number) => void): World => {
   for (let i = 1; i < world.anchors.length; i++) {
@@ -64,6 +64,7 @@ export const SPECIALS: readonly Special[] = [
   {
     id: "drums",
     name: "Big cap night",
+    overCaps: true,
     // A great mushroom under every gap: fall as often as you like, and bounce.
     mix: ["glide", "run", "wave", "zigzag"],
     bend: (w) => {
@@ -71,6 +72,52 @@ export const SPECIALS: readonly Special[] = [
       return everyGap(w, (from, to) => {
         w.caps.push({ x: (from + to) / 2, y: 2.4, rx: 3.3, ry: 1.7, squash: 0 })
       })
+    },
+  },
+  {
+    id: "road",
+    name: "Comet road",
+    // A ring of light in every gap: each one flown through throws Bobbin at the next.
+    mix: ["run", "wave", "climb"],
+    bend: (w) =>
+      everyGap(w, (from, to, y) => {
+        w.hoops.push({ x: from + (to - from) * 0.45, y: y - 2.4, r: 2, used: false })
+      }),
+  },
+  {
+    id: "bounce",
+    name: "Moon bounce night",
+    // Caps under the whole garden, and moonlight over it: a fall is a slow, high leap.
+    mix: ["glide", "run", "wave"],
+    overCaps: true,
+    bend: (w) => {
+      w.caps.splice(0)
+      w.zones.push({ kind: "moon", x: 135, y: 12, rx: 190, ry: 16 })
+      return everyGap(w, (from, to) => {
+        w.caps.push({ x: (from + to) / 2, y: 2.4, rx: 3, ry: 1.6, squash: 0 })
+      })
+    },
+  },
+  {
+    id: "fountains",
+    name: "Fountain night",
+    // Warm air rises in every other gap: fly into it and be carried up.
+    mix: ["run", "wave", "zigzag"],
+    bend: (w) => {
+      let n = 0
+      return everyGap(w, (from, to) => {
+        if (n++ % 2 === 1) w.zones.push({ kind: "draft", x: (from + to) / 2, y: 6, rx: 2.6, ry: 7 })
+      })
+    },
+  },
+  {
+    id: "moondragons",
+    name: "Dragons by moonlight",
+    // Thrown by a snapdragon where everything floats: the longest flights there are.
+    mix: ["snaps", "snaps", "glide"],
+    bend: (w) => {
+      w.zones.push({ kind: "moon", x: 135, y: 12, rx: 190, ry: 16 })
+      return w
     },
   },
 ]
@@ -120,7 +167,7 @@ function lay(seed: number, ways: readonly Way[], even: number, special: Special 
   for (const want of [LENGTH / 3, (LENGTH * 2) / 3]) {
     const spot = world.anchors
       .map((a) => a.x + 4)
-      .filter((x) => Math.abs(x - want) < 32 && padFits(world, x, special?.id === "drums"))
+      .filter((x) => Math.abs(x - want) < 32 && padFits(world, x, special?.overCaps === true))
       .sort((a, b) => Math.abs(a - want) - Math.abs(b - want))[0]
     if (spot === undefined) return null
     world.perches.push({ x: spot, y: 7, lit: false })

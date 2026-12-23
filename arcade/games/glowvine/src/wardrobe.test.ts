@@ -84,3 +84,11 @@ test("every friend has a drawing nobody else has, and a way of flying and of hel
   assert.ok(new Set(some.map((f) => f.manner)).size >= 6)
   assert.deepEqual([...new Set(some.map((f) => f.does))].sort(), ["glow", "point", "sing"])
 })
+
+test("a friend had when it took fewer nights is still had; a child who never met it waits as anyone does", () => {
+  const pim = ITEMS.find((i) => i.shelf === "friend" && i.id === "pim") as (typeof ITEMS)[number]
+  const none = new Set<string>()
+  assert.ok(has({ ...emptySave(), nights: 13, known: ["friend:pim"] }, pim, none))
+  assert.ok(!has({ ...emptySave(), nights: 13 }, pim, none))
+  assert.ok(!has({ ...emptySave(), nights: 2, known: ["friend:pim"] }, pim, none))
+})

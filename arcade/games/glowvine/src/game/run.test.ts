@@ -76,7 +76,8 @@ test("Endless passes from place to place, each in view before it comes", () => {
 })
 
 /** Fly as a child who looks: let go a quarter of a second after the sign, and touch nothing until the drop is past. */
-function obey(n: number, seed: number, had: number, late = 0.25) {
+/** `stay`: the hand answers `late` after the gold began even when it has gone by then. */
+function obey(n: number, seed: number, had: number, late = 0.25, stay = false) {
   const run = new Run(level(n), { fur: FURS[0] as (typeof FURS)[number], hat: HATS[0] as (typeof HATS)[number] }, GLOWS[0] as (typeof GLOWS)[number], noHooks, new Sound(null), { calm: () => false }, undefined, had)
   run.teachAim = true
   const hand = seed % 2 ? steady(seed) : learner(seed)
@@ -93,12 +94,13 @@ function obey(n: number, seed: number, had: number, late = 0.25) {
       quiet -= 1 / 60
       hold = run.sim.y < 2.5
       if (quiet <= 0) signs.push({ length, took: run.sim.dropsTaken !== before })
-    } else if (run.aim) {
+    } else if (run.aim || (stay && gold > 0 && run.sim.mode === "swing")) {
       hold = true
-      if (run.aim.now) gold += 1 / 60
+      // A drop had on the way, still on the vine, is had.
+      if (gold === 0) before = run.sim.dropsTaken
+      if (run.aim?.now || (stay && gold > 0)) gold += 1 / 60
       if (gold >= late) {
         hold = false
-        before = run.sim.dropsTaken
         length = gold
         gold = 0
         quiet = 1.4
@@ -128,6 +130,17 @@ test("the sign keeps its promise however many drops a child has: answered a quar
     const took = signs.filter((s) => s.took).length
     assert.ok(signs.length >= 30, `${had} drops: ${signs.length} signs`)
     assert.ok(took / signs.length > 0.85, `${had} drops: ${took} of ${signs.length}`)
+  }
+})
+
+test("the sign suits a quick hand and a slow one: answered after 0.15 s or 0.35 s it takes the drop four times in five; long after, half are lost", () => {
+  const share = (late: number, had: number) => {
+    const signs = [1, 2, 3, 4, 5, 6].flatMap((n) => Array.from({ length: 6 }, (_, seed) => obey(n, seed + 1, had, late, true).signs).flat())
+    return signs.filter((s) => s.took).length / signs.length
+  }
+  for (const had of [0, 6, 11]) {
+    for (const late of [0.15, 0.35]) assert.ok(share(late, had) >= 0.8, `${had} drops, ${late} s: ${share(late, had).toFixed(2)}`)
+    assert.ok(share(0.8, had) < 0.65, `${had} drops, 0.8 s: ${share(0.8, had).toFixed(2)}`)
   }
 })
 

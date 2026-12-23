@@ -10,25 +10,27 @@ the next note of a tune.
 Moon drops (three a level) are what there is to aim for. The first of all is
 in the cradle of the first swing, the early ones on the good line, the later
 ones high over a bloom or low under a bramble, with berries leading to them.
-They sleep. One full swing on one vine (0.8 s, `WAKE`) wakes the garden's
-drops: they are dim and breathe little z's, and open their eyes with a ring of
-light and two notes. A quick, sure hand need not swing so long: two vines in a
-row, each caught as the button goes down, and the button then left up, wake the
-drops ahead of that flight (`SURE`). A finger that only taps goes by them
-asleep, and hears one murmur.
 
 Until a child has twelve, the way is shown, whole: small dots along the rest of
 the swing, larger ones along the flight, up to the drop. Two notes rise, and
 dots and ring turn gold when it is time to let go. The sign is tried out before
 it is shown (`momentOf`): a child who answers it a quarter of a second late has
 the drop, and so has one who lets go as the ring touches it, nine times in ten
-and better at every count of drops (`src/game/run.test.ts`). After a real swing
-a drop floats to meet Bobbin, from further off the fewer a child has (`callOf`).
+and better at every count of drops (`src/game/run.test.ts`). A drop floats to
+meet Bobbin, from further off the fewer a child has (`callOf`), and from further
+still when the child let go while the sign was gold (`DROP_PROMISE`), so that a
+quick hand and a slow one are answered too.
 With twelve it is the child's own eye. One had already hangs there as a pale
 outline, and its moon at the top is ringed. Berries mark the easy line between blooms. Red caps bounce
 Bobbin back up. Puffs hold for a moment and then blow away. Some blooms
 drift. Brambles pop Bobbin, and so does the mist at the bottom. In a level
 Bobbin comes back at the last lily pad that was passed, in under a second.
+
+No rule may take a drop from a careful child to stop a blind finger. Drops once
+slept until a vine had been held for 0.8 s; children whose swings are short, or
+who press early and hold, as the game shows them, lost their first moon.
+`SHORT_HANDS` (tools/plain.ts) are those children, and `src/fair.test.ts` holds
+each to what it took before.
 
 Timing pays. A vine let go of before it has swung needs half a second to grow
 again, so hammering the button drops Bobbin; a child who holds and lets go on
@@ -66,9 +68,10 @@ every level, and a child who aims takes more moon drops than one who does not
 - **Tonight's garden**: opens after level 5. A new course each day, the same
   all day, laid from the date and flown by three simulated children before a
   child sees it; its drops hang where they flew. A night missed costs nothing.
-  From the sixth night on, every third garden has a rule of its own, eight in
-  turn: moonfall, berry rain, dragons, dandelions, wind, rings, dancing blooms,
-  great caps.
+  From the sixth night on, every third garden has a rule of its own, twelve
+  in turn: moonfall, berry rain, dragons, dandelions, wind, rings, dancing blooms,
+  great caps, a road of rings, moon bounces, fountains of air, dragons by
+  moonlight.
 - **Coming back**: after the menu or a pause the flight is held still until the
   child presses: on the vine that press is the hand that held it, in the air it
   only sets things going.
@@ -97,12 +100,12 @@ without something new before the fiftieth.
 
 | By session | New things so far | Come since the last row |
 |---|---|---|
-| 1 | 15 | level 1, a place: Dusk Meadow, level 2, level 3, Endless, level 4, fur: mint, fur: berry, fur: ember, hat: acorn, hat: beanie, glow: rose, glow: lilac, fur: moss, trail: petals |
-| 5 | 51 | level 5, level 6, a place: Lantern Falls, Tonight's garden, level 7, level 8, level 9, fur: sky, hat: flowers, glow: aqua, hat: feather, hat: bell, level 10, level 11, a place: Starfall Peaks, level 12, level 13, glow: ember, trail: stars, level 14, level 15, level 16, a place: Breezy Moor, level 17, level 18, fur: night, hat: wizard, glow: frost, trail: leaves, trail: notes, level 19, level 20, level 21, a place: Snapdragon Dell, level 22, fur: coral |
-| 10 | 83 | level 23, level 24, level 25, level 26, a place: Ring Canyon, level 27, glow: rainbow, fur: storm, hat: mushroom, level 28, level 29, level 30, level 31, a place: Frost Hollow, fur: gold, hat: crown, level 32, level 33, a garden: Moonfall night, level 34, level 35, level 36, a place: Comet Garden, hat: earmuffs, hat: snap, trail: snow, level 37, level 38, level 39, level 40, glow: moss, friend: pim |
-| 20 | 97 | a garden: Berry rain, trail: bubbles, trail: hearts, fur: snow, friend: dot, friend: zizz, a garden: Dragon night, hat: lantern, hat: halo, friend: skim, a garden: Dandelion night, trail: rainbow, friend: lum, a garden: Windy night |
-| 50 | 119 | friend: flit, glow: aurora, a garden: Night of rings, glow: galaxy, friend: hoot, a garden: Dancing blooms, fur: twilight, friend: wobble, a garden: Big cap night, friend: trundle, trail: moons, friend: pip, friend: fold, friend: mizzle, glow: candy, trail: comets, friend: whirr, friend: curl, glow: sunset, fur: peach, fur: comet, friend: bristle |
-| 100 | 124 | trail: confetti, friend: twink, glow: ocean, fur: opal, glow: firework |
+| 1 | 14 | level 1, a place: Dusk Meadow, level 2, level 3, Endless, level 4, fur: mint, fur: berry, fur: sky, fur: ember, hat: acorn, glow: rose, glow: lilac, trail: petals |
+| 5 | 47 | level 5, level 6, a place: Lantern Falls, Tonight's garden, level 7, level 8, hat: flowers, glow: aqua, fur: moss, hat: feather, level 9, level 10, level 11, a place: Starfall Peaks, level 12, trail: stars, level 13, level 14, level 15, level 16, a place: Breezy Moor, fur: night, glow: ember, glow: frost, level 17, level 18, level 19, level 20, level 21, a place: Snapdragon Dell, hat: wizard, hat: bell, trail: leaves |
+| 10 | 80 | level 22, level 23, level 24, level 25, glow: rainbow, fur: storm, hat: mushroom, trail: notes, level 26, a place: Ring Canyon, level 27, level 28, level 29, level 30, fur: gold, hat: crown, a garden: Moonfall night, level 31, a place: Frost Hollow, level 32, level 33, level 34, hat: earmuffs, trail: snow, level 35, level 36, a place: Comet Garden, level 37, level 38, level 39, fur: coral, level 40, glow: moss |
+| 20 | 94 | a garden: Berry rain, trail: hearts, hat: beanie, fur: snow, trail: bubbles, a garden: Dragon night, hat: lantern, a garden: Dandelion night, hat: snap, friend: pim, trail: rainbow, friend: dot, a garden: Windy night, hat: halo |
+| 50 | 123 | glow: aurora, a garden: Night of rings, friend: zizz, friend: skim, a garden: Dancing blooms, fur: twilight, friend: lum, a garden: Big cap night, glow: galaxy, friend: flit, trail: moons, a garden: Comet road, friend: hoot, friend: wobble, a garden: Moon bounce night, friend: trundle, a garden: Fountain night, glow: candy, friend: pip, friend: fold, a garden: Dragons by moonlight, friend: mizzle, glow: sunset, friend: whirr, fur: peach, friend: curl, friend: bristle, trail: comets, friend: twink |
+| 100 | 129 | fur: comet, trail: confetti, glow: ocean, fur: opal, hat: comet, glow: firework |
 
 ## Its sound
 
@@ -156,6 +159,8 @@ catches come back in the scale of the place they were played in.
     load, and it plays for scripted checks. `steady`, `learner` and `young` give it a
     child's timing: late by a sixth or a quarter of a second, and a new idea
     each swing of when to let go.
+  - `exact.ts`: sine, angle and length by sums, the same on every machine; no
+    other file here may ask `Math` for them.
   - `tape.ts`: a run as button run-lengths, and its replay.
 - `src/sim/tonight.ts`: the garden of a day.
 - `src/levels.ts`: the 40 levels, written as beats along the way. A beat is a
