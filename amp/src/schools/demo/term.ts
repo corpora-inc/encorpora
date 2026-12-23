@@ -8,6 +8,7 @@ import { randomUUID } from "node:crypto";
 import type { PoolClient } from "pg";
 import { skills } from "../../curriculum/catalog.js";
 import { gradeNumber } from "../../learning/frontier.js";
+import { practiceSurfaceSql } from "../../learning/practice-time.js";
 import { templates } from "../../math/engine.js";
 
 const DAY = 86_400_000;
@@ -127,7 +128,7 @@ export async function sumWeeks(
            CASE WHEN surface='video' THEN active_ms ELSE 0 END AS video_ms,
            CASE WHEN surface='example' THEN active_ms ELSE 0 END AS example_ms,
            0 AS with_hint,0 AS with_lesson,0 AS with_video,0 AS with_example,0 AS with_person
-         FROM amp_active_days WHERE learner_id IN (${learners})
+         FROM amp_active_days WHERE learner_id IN (${learners}) AND ${practiceSurfaceSql("surface")}
          UNION ALL
          SELECT learner_id,date_trunc('week',day)::date,0,attempts,assisted,0,0,0,0,0,0,0,0,0,
            with_hint,with_lesson,with_video,with_example,with_person

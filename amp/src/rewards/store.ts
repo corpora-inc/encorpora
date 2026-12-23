@@ -2,6 +2,7 @@ import { createHash, randomUUID } from "node:crypto";
 import type { PoolClient } from "pg";
 import { ApiError } from "../server/repository.js";
 import { studentInClassSql } from "../schools/principal.js";
+import { practiceSurfaceSql } from "../learning/practice-time.js";
 import {
   rewardsAvailableFor,
   type RewardsAvailability,
@@ -94,10 +95,6 @@ export type RewardCredit = {
   balance: number;
   entrySeconds: number;
 };
-
-/** The surfaces whose active time is practice: the time reports' own
- * (rewards/class-routes.ts, schools/evidence.ts). */
-const PRACTICE_SURFACES = ["practice", "lesson", "feedback"];
 
 /**
  * SQL: whether rewards could matter to a learner now, for the read of the
@@ -590,8 +587,9 @@ export class RewardStore {
    * Earning by active practice time (docs/rewards.md, "Earning by active
    * time"). The minutes are the whole minutes of active practice the
    * learner's own record holds for today and yesterday (their days, the
-   * measure the time reports use: `amp_active_days`, credited by the page's
-   * heartbeat), less those already counted. They are paid only as far as
+   * measure the time reports use: practice time, learning/practice-time.ts,
+   * in `amp_active_days`, credited by the page's heartbeat), less those
+   * already counted. They are paid only as far as
    * answers carry them (`carriedSeconds`, in whole minutes rounded up at
    * each payment); while the guessing floor trips, what is paid is times
    * `integrity.accuracyMultiplier`, as a right answer's pay is. Minutes the
@@ -609,20 +607,14 @@ export class RewardStore {
     const days = (
       await this.db.query(
         `SELECT to_char(a.day,'YYYY-MM-DD') AS day,
-           floor(sum(a.active_ms)/$4::numeric/$5::numeric)::int AS minutes,
+           floor(sum(a.active_ms)/$3::numeric/$4::numeric)::int AS minutes,
            COALESCE((SELECT max(reverse(split_part(reverse(r.source_id),'#',1))::int) FROM amp_reward_ledger r
              WHERE r.learner_id=$1 AND r.reason='active-time'
                AND split_part(r.source_id,'#',1)=to_char(a.day,'YYYY-MM-DD')),0) AS paid
          FROM amp_active_days a
-         WHERE a.learner_id=$1 AND a.surface=ANY($2::text[]) AND a.day>=$3::date-1
+         WHERE a.learner_id=$1 AND ${practiceSurfaceSql("a.surface")} AND a.day>=$2::date-1
          GROUP BY a.day ORDER BY a.day`,
-        [
-          this.learnerId,
-          PRACTICE_SURFACES,
-          today,
-          MS_PER_SECOND,
-          SECONDS_PER_MINUTE,
-        ],
+        [this.learnerId, today, MS_PER_SECOND, SECONDS_PER_MINUTE],
       )
     ).rows as { day: string; minutes: number; paid: number }[];
     const fresh = days.filter(({ minutes, paid }) => minutes > paid);
