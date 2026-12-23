@@ -51,9 +51,11 @@ test("every clause surface validates, has a credited key, and replays determinis
         assert.ok(!gradeAnswer(p, "not-an-answer"));
       }
     // Circle-gap and congruence-arc bumps sit on top of some clause
-    // extensions; the clause surface begins one version below them.
+    // extensions; the clause surface begins one version below them. An
+    // extension whose tasks arrived before a later revision names its version.
     const before =
-      beforeCircleGapMetadata(beforeCongruenceArcMetadata(meta)).version - 1;
+      (extension.since ??
+        beforeCircleGapMetadata(beforeCongruenceArcMetadata(meta)).version) - 1;
     assert.equal(
       withTemplateVersion(before, () => clauseProblem(meta, "old-seed")),
       null,

@@ -1,7 +1,7 @@
 import { circleReading, wave } from "./trig-walkthroughs";
 import { piPlain } from "./unit-circle-extension-kit";
 import type { TemplateMetadata } from "./contracts";
-import { defineAxis } from "./variation/axes";
+import { defineAxis, wordingSince } from "./variation/axes";
 import { chainFamily, choiceSurface, dispatch, pick } from "./chain-kit";
 import { shuffle } from "./distribution-practice";
 import {
@@ -49,13 +49,17 @@ export const specialAngleMatchTemplate = meta(
   0.45,
   "Choose the expression with the same exact value as the sine or cosine of an obtuse special angle, using reference angles and cofunctions.",
 );
-export const oddSineParametersTemplate = meta(
-  "odd-sine-parameters",
-  "Choose the parameters that make a sine function odd",
-  "trigonometric-graphs",
-  0.5,
-  "Decide which phase shift and vertical shift make $A\\sin(Bx-C)+D$ an odd function, using $f(-x)=-f(x)$.",
-);
+export const oddSineParametersTemplate: TemplateMetadata = {
+  ...meta(
+    "odd-sine-parameters",
+    "Choose the parameters that make a sine function odd or even",
+    "trigonometric-graphs",
+    0.5,
+    "Decide which phase shift and vertical shift make $A\\sin(Bx-C)+D$ an odd function, using $f(-x)=-f(x)$, or an even one, using $f(-x)=f(x)$.",
+  ),
+  version: 2,
+  reprintsFrom: 1,
+};
 export const parabolaVertexDistanceTemplate = meta(
   "parabola-vertex-distance",
   "Find the vertex of a parabola from its directrix and the distance to its focus",
@@ -496,6 +500,10 @@ export const specialAngleMatch = chainFamily({
 /* --------------------------------------------------------- odd sine */
 const oddAxes = {
   lead: defineAxis("lead", ["positive", "negative"] as const),
+  symmetry: defineAxis("symmetry", ["odd", "even"] as const, {
+    since: 2,
+    weights: [2, 1],
+  }),
 };
 interface OddModel {
   A: number;
@@ -511,6 +519,96 @@ function oddModel(r: (lo: number, hi: number) => number): OddModel {
     other: pick(r, [2, 3, 4] as const),
   };
 }
+/** Version 2: any multiple of π keeps the sine odd, and any odd multiple of
+ * π/2 makes it even, so neither C = 0 nor D = 0 alone gives the answer away. */
+function sineSymmetry(
+  m: OddModel,
+  lead: number,
+  even: boolean,
+  r: (lo: number, hi: number) => number,
+) {
+  const rule = `f(x)=${lead < 0 ? "-" : ""}${Math.abs(lead)}\\sin(${m.B}x-C)+D`;
+  const pair = (c: string, d: number) => `$C=${c}$ and $D=${d}$`;
+  const whole = pick(r, ["0", "\\pi", "2\\pi", "-\\pi"] as const);
+  const half = pick(r, [
+    "\\dfrac{\\pi}{2}",
+    "\\dfrac{3\\pi}{2}",
+    "-\\dfrac{\\pi}{2}",
+  ] as const);
+  const part = `\\dfrac{\\pi}{${2 * m.other}}`;
+  const inline = (c: string) => c.replace("\\dfrac", "\\frac");
+  const lifted = r(0, 1) === 0 ? m.k : -m.k;
+  const slides = [
+    `$D$ slides the graph up or down, and $C$ slides it sideways by $\\frac{C}{${m.B}}$, because $${m.B}x-C=${m.B}\\left(x-\\frac{C}{${m.B}}\\right)$.`,
+    `Moving the inside of a sine by a whole multiple of $\\pi$ gives $\\sin(${m.B}x)$ or $-\\sin(${m.B}x)$. Moving it by an odd multiple of $\\frac{\\pi}{2}$ gives $\\cos(${m.B}x)$ or $-\\cos(${m.B}x)$.`,
+  ];
+  // One period, from -π/B to π/B, of the function the correct pair makes.
+  const drawn = (form: "sin" | "cos", sign: 1 | -1, d: number) =>
+    wave(
+      -sign * lead,
+      d,
+      form,
+      piPlain(-1, m.B),
+      piPlain(1, m.B),
+      undefined,
+      true,
+    );
+  if (even)
+    return choiceSurface(r, {
+      walkthrough: drawn("cos", half === "\\dfrac{\\pi}{2}" ? -1 : 1, lifted),
+      prompt: `For which values of $C$ and $D$ is $${rule}$ an even function?`,
+      options: [
+        { label: pair(half, lifted), correct: true },
+        {
+          label: pair(whole, 0),
+          feedback: `With $C=${whole}$ and $D=0$ the function is a multiple of $\\sin(${m.B}x)$, which is odd: $f(-x)=-f(x)$.`,
+        },
+        {
+          label: pair(whole, lifted),
+          feedback: `With $C=${whole}$ the function is a multiple of $\\sin(${m.B}x)$ moved ${lifted > 0 ? "up" : "down"} by ${m.k}. Its graph is not a mirror image across the $y$-axis.`,
+        },
+        {
+          label: pair(part, 0),
+          feedback: `A slide by $C=${inline(part)}$ puts neither a high point nor a low point on the $y$-axis, so the two sides of the graph do not match.`,
+        },
+      ],
+      hint: `An even function satisfies $f(-x)=f(x)$, so its graph is a mirror image across the $y$-axis. Which slide of $\\sin(${m.B}x)$ gives a cosine? Then ask what adding $D$ does to a mirror image.`,
+      explanation: [
+        `An even function is one where $f(-x)=f(x)$ for every $x$. Its graph is a mirror image across the $y$-axis. Cosine is even, and sine is not.`,
+        ...slides,
+        `So $C=${inline(half)}$ turns this sine into a cosine, which is even.`,
+        `Adding $D=${lifted}$ moves every point the same distance ${lifted > 0 ? "up" : "down"}. The mirror image stays, so $D$ can be any number.`,
+        `Among these choices, only $C=${inline(half)}$ and $D=${lifted}$ makes the function even.`,
+      ],
+    });
+  return choiceSurface(r, {
+    walkthrough: drawn("sin", whole === "0" || whole === "2\\pi" ? 1 : -1, 0),
+    prompt: `For which values of $C$ and $D$ is $${rule}$ an odd function?`,
+    options: [
+      { label: pair(whole, 0), correct: true },
+      {
+        label: pair(half, 0),
+        feedback: `With $C=${inline(half)}$ the sine becomes a cosine, up to sign. That is even: $f(-x)=f(x)$.`,
+      },
+      {
+        label: pair(whole === "0" ? "\\pi" : "0", lifted),
+        feedback: `$D=${lifted}$ moves the graph ${lifted > 0 ? "up" : "down"}, so $f(0)=${lifted}$. An odd function that is defined at 0 has $f(0)=0$.`,
+      },
+      {
+        label: pair(part, 0),
+        feedback: `A slide by $C=${inline(part)}$ moves the zero of the sine away from the origin, so $f(0)$ is not 0.`,
+      },
+    ],
+    hint: `An odd function satisfies $f(-x)=-f(x)$, so its graph passes through the origin. Test $f(0)=${lead < 0 ? "-" : ""}${Math.abs(lead)}\\sin(-C)+D$ for each choice, and compare $f(-x)$ with $-f(x)$.`,
+    explanation: [
+      `An odd function is one where $f(-x)=-f(x)$ for every $x$. Put $x=0$ into that rule: $f(0)=-f(0)$. Only 0 equals its own opposite, so $f(0)=0$.`,
+      ...slides,
+      `Sine is odd, because $\\sin(-x)=-\\sin(x)$. So $C$ must be a whole multiple of $\\pi$, such as $-\\pi$, 0, $\\pi$ or $2\\pi$.`,
+      `At such a $C$, $\\sin(-C)=0$, so $f(0)$ is $D$ itself. It has to be 0, so $D=0$.`,
+      `Among these choices, only $C=${whole}$ and $D=0$ makes the function odd.`,
+    ],
+  });
+}
 export const oddSineParameters = chainFamily({
   template: oddSineParametersTemplate,
   axes: oddAxes,
@@ -518,6 +616,7 @@ export const oddSineParameters = chainFamily({
   variant: (m) => `period-${m.B}`,
   render: (m, ax, r) => {
     const A = ax.lead === "negative" ? -m.A : m.A;
+    if (wordingSince(2)) return sineSymmetry(m, A, ax.symmetry === "even", r);
     const rule = `f(x)=${A < 0 ? "-" : ""}${Math.abs(A)}\\sin(${m.B}x-C)+D`;
     const pair = (c: string, d: string) => `$C=${c}$ and $D=${d}$`;
     const quarter = `\\dfrac{\\pi}{${2 * m.other}}`;
@@ -1005,7 +1104,13 @@ export const regentsAlgebraTwoFunctionsGenerate = dispatch(
     "normal-probability": (s) => normalProbability.generate(s).problem,
     "tangent-quadrant-cosine": (s) => tangentQuadrantCosine.generate(s).problem,
     "special-angle-match": (s) => specialAngleMatch.generate(s).problem,
-    "odd-sine-parameters": (s) => oddSineParameters.generate(s).problem,
+    "odd-sine-parameters": (s) => {
+      // Version 1 had no symmetry axis, so "odd" is left out of the record.
+      const problem = oddSineParameters.generate(s).problem;
+      const axes = { ...problem.variant!.axes };
+      if (axes.symmetry === "odd") delete axes.symmetry;
+      return { ...problem, variant: { ...problem.variant!, axes } };
+    },
     "parabola-vertex-distance": (s) =>
       parabolaVertexDistance.generate(s).problem,
     "event-complement-set": (s) => eventComplementSet.generate(s).problem,

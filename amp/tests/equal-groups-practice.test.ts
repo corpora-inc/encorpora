@@ -25,9 +25,13 @@ test("twenty bounded families have registry and exact book support without maste
   validateEqualGroupsCoverage();
   for (const t of equalGroupsTemplates) {
     assert.equal(templates.filter((x) => x.id === t.id).length, 1);
+    // A clause draw comes from clause-gap.ts, not from this generator.
+    const seed = Array.from({ length: 20 }, (_, i) => `registry-${i}`).find(
+      (s) => !generateProblem(t.id, s).variant?.axes?.clause,
+    )!;
     assert.deepEqual(
-      generateProblem(t.id, "registry"),
-      asCurrent(polishProblem(generateEqualGroupsProblem(t.id, "registry"))),
+      generateProblem(t.id, seed),
+      asCurrent(polishProblem(generateEqualGroupsProblem(t.id, seed))),
     );
   }
 });

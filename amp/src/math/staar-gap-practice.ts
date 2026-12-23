@@ -1,6 +1,11 @@
 import { withArticle, isAre, article } from "./agreement";
 import { isSweepId, sweepChoose, sweepVariant } from "./number-domain-axes";
-import { axisRecord, chooseAxes, defineAxis } from "./variation/axes";
+import {
+  axisRecord,
+  chooseAxes,
+  defineAxis,
+  wordingSince,
+} from "./variation/axes";
 import type { SemanticFigure, TemplateMetadata } from "./contracts";
 import { MAX_STACK, stackHeights } from "./data-display-models.js";
 import { table } from "./scene/author";
@@ -74,14 +79,17 @@ export const staarGapTemplates: readonly TemplateMetadata[] = [
     "3–5",
     0.4,
     "Evaluate whole-number expressions with brackets around parenthesized groups, or a product or difference written in words with a sum or difference inside it.",
-    { version: 2, reprintsFrom: 1 },
+    // 3: the braces of a nested group are drawn.
+    { version: 3, reprintsFrom: 1 },
   ),
   meta(
     "staar-signed-exponent-order",
     "Order of operations with negatives and exponents",
     "integer-powers",
     "6–8",
-    0.35,
+    // A grade up. Not 1: the planner would then open most sessions with it.
+    // It goes to 1 when the planner is fixed (curriculum-audit-levels.test.ts).
+    0.95,
     "Evaluate an integer expression that mixes a negative factor, a parenthesized difference, a squared number, products and sums or differences.",
   ),
   meta(
@@ -117,8 +125,8 @@ export const staarGapTemplates: readonly TemplateMetadata[] = [
     "multi-operation-stories",
     "3–5",
     0.2,
-    "Choose the multiplication equation with an unknown factor for sharing, the addition equation with an unknown part, or the equation or expression that does not fit the story.",
-    choice,
+    "Choose the multiplication equation with an unknown factor for sharing, the addition equation with an unknown part, or the equation that does not fit the story, all with whole numbers.",
+    { version: 2, reprintsFrom: 1, ...choice },
   ),
   meta(
     "staar-rate-equation-choice",
@@ -171,6 +179,7 @@ export const staarGapTemplates: readonly TemplateMetadata[] = [
     "3–5",
     0.3,
     "Find a rectangle's width from its perimeter and length and then its area, a perimeter with decimal sides, or a square's area from its perimeter.",
+    { version: 2, reprintsFrom: 1 },
   ),
   meta(
     "staar-multistep-stories",
@@ -178,7 +187,8 @@ export const staarGapTemplates: readonly TemplateMetadata[] = [
     "multistep-whole-stories",
     "3–5",
     0.25,
-    "Solve two-step stories: add then subtract, share then regroup, multiply then divide into whole servings, multiply then convert units, or convert from a stated unit row.",
+    "Solve two-step stories: add then subtract, share then regroup, multiply then divide into whole servings, convert liters to milliliters then subtract what was poured, or convert from a stated unit row.",
+    { version: 2, reprintsFrom: 1 },
   ),
   meta(
     "staar-line-from-points",
@@ -319,6 +329,9 @@ function nestedGrouping(r: Random): Built {
     "verbal-sum",
     "verbal-difference",
   ]);
+  // Version 1 printed a full stop after the expression. Version 2 did not: the
+  // engine drops one from the current version only.
+  const stop = wordingSince(2) ? "" : ".";
   if (variant === "bracket") {
     const a = r(2, 9);
     const b = r(2, 9);
@@ -331,7 +344,7 @@ function nestedGrouping(r: Random): Built {
     const inner = `(${a}+${b})\\times(${c}-${d})`;
     return {
       variant,
-      prompt: `Evaluate $[${inner}]-${e}\\times${f}$.`,
+      prompt: `Evaluate $[${inner}]-${e}\\times${f}$${stop}`,
       answer: String(product - e * f),
       hint: `Work from the inside out. Start with the two parenthesized groups, $${a}+${b}$ and $${c}-${d}$, then use the bracket, then multiplication before subtraction.`,
       explanation: [
@@ -353,7 +366,7 @@ function nestedGrouping(r: Random): Built {
     if (d < 1) throw new Error("Need three retry");
     return {
       variant,
-      prompt: `Evaluate $${a}+[(${b}\\times${c})-${d}]\\div${e}$.`,
+      prompt: `Evaluate $${a}+[(${b}\\times${c})-${d}]\\div${e}$${stop}`,
       answer: String(a + q),
       hint: `The bracket is one group, so finish it before the division. Inside it, do the parentheses $${b}\\times${c}$ first, then subtract $${d}$.`,
       explanation: [
@@ -1189,6 +1202,11 @@ function storyModelChoice(r: Random): Built {
     "not-equation",
     "not-expression",
   ]);
+  // Version 1 offered a fraction and a unit-fraction product as ways to share,
+  // and prices in cents. Both come after this skill.
+  const wholeOnly = wordingSince(2);
+  if (wholeOnly && variant === "not-expression")
+    throw new Error("No whole-number form of this story");
   if (variant === "share-unknown-factor") {
     const g = r(3, 9);
     const n = r(3, 12);
@@ -1222,11 +1240,12 @@ function storyModelChoice(r: Random): Built {
     };
   }
   if (variant === "unknown-part") {
-    const a = r(150, 650);
-    const b = r(100, 450);
-    const f = r(100, 700);
+    const a = wholeOnly ? r(3, 25) : r(150, 650);
+    const b = wholeOnly ? r(3, 25) : r(100, 450);
+    const f = wholeOnly ? r(3, 25) : r(100, 700);
     const t = a + b + f;
-    const m2 = (cents: number) => fixed(cents, 2);
+    // Dollars from version 2, cents before.
+    const m2 = (n: number) => (wholeOnly ? String(n) : fixed(n, 2));
     const [x, y, z] = pick(r, [
       ["a notebook", "a pen", "a folder"],
       ["a juice", "a sandwich", "a salad"],
@@ -2230,7 +2249,8 @@ function measureChains(r: Random): Built {
       ],
     };
   }
-  const k = r(8, 28); // side is k / 2, so the perimeter 2k is a whole number
+  // The side is k / 2. From version 2 it is a whole number.
+  const k = wordingSince(2) ? 2 * r(5, 20) : r(8, 28);
   const unit = pick(r, ["inches", "feet", "meters"]);
   const area = k * k * 25;
   return {
@@ -2312,6 +2332,26 @@ function multistepStories(r: Random): Built {
         `All the slices: $${pizzas}\\times${slices}=${total}$.`,
         `Groups of ${serving}: $${total}\\div${serving}=${servings}$ with ${total - servings * serving} slices left over.`,
         `Only full servings count, so the cafeteria makes ${servings}.`,
+      ],
+    };
+  }
+  if (variant === "liters-to-milliliters" && wordingSince(2)) {
+    const each = 50 * r(3, 8);
+    const glasses = r(3, 9);
+    const poured = each * glasses;
+    const jug = Math.max(2, Math.floor(poured / 1000) + r(1, 2));
+    const left = jug * 1000 - poured;
+    // Half a jug would give the same number for what was poured.
+    if (left === poured) throw new Error("No single amount left");
+    return {
+      variant,
+      prompt: `A jug holds ${jug} liters of juice. A server fills ${glasses} glasses with ${each} milliliters each. How many milliliters of juice are left in the jug? Use 1 liter = 1,000 milliliters.`,
+      answer: String(left),
+      hint: `The jug is measured in liters and the glasses in milliliters. Change ${jug} liters to milliliters first, then take away what ${glasses} glasses hold.`,
+      explanation: [
+        `Use one unit. The jug holds $${jug}\\times${groupTex(1000)}=${groupTex(jug * 1000)}$ milliliters.`,
+        `The glasses take $${glasses}\\times${each}=${groupTex(poured)}$ milliliters.`,
+        `What is left is $${groupTex(jug * 1000)}-${groupTex(poured)}=${groupTex(left)}$ milliliters.`,
       ],
     };
   }

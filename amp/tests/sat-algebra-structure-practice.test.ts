@@ -297,7 +297,11 @@ test("every new template is deterministic, public and reaches every variant", ()
       assert.deepEqual(direct.problem, again.problem);
       variants[id]!.add(direct.variant);
       const generated = generateProblem(id, `s${seed}`);
-      assert.deepEqual(generated.public, direct.problem.public);
+      // The engine stamps the version it generated at.
+      assert.deepEqual(generated.public, {
+        ...direct.problem.public,
+        templateVersion: generated.public.templateVersion,
+      });
       assert.equal(generated.answer, direct.problem.answer);
       const options = choiceOf(generated);
       assert.equal(options.length, 4);
@@ -317,7 +321,7 @@ test("every new template is deterministic, public and reaches every variant", ()
     }
   assert.deepEqual(
     [...variants["quadratic-root-relations"]!].sort(),
-    [0, 1, 2, 3, 4, 5],
+    [0, 1, 2, 3, 4, 5, 6],
   );
   assert.deepEqual(
     [...variants["system-expression-value"]!].sort(),
@@ -342,6 +346,32 @@ test("quadratic-root-relations agrees with numeric roots, substitution and the p
   for (let seed = 0; seed < SEEDS; seed++) {
     const p = generateProblem("quadratic-root-relations", `o${seed}`);
     const prompt = p.public.prompt;
+    if (prompt.startsWith("The two real solutions of a quadratic")) {
+      const value = (text: string) => {
+        const part = /^\$(-?)\\frac\{(\d+)\}\{(\d+)\}\$$/.exec(text);
+        return part
+          ? ((part[1] ? -1 : 1) * Number(part[2])) / Number(part[3])
+          : Number(text);
+      };
+      const [, sum, product] =
+        /add to (\S+) and multiply to (\S+)\. Which/.exec(prompt)!;
+      if (p.public.response.kind !== "choice") throw new Error("choice");
+      const fits = p.public.response.options.filter((o) => {
+        const [a, b, c] = parsePoly(
+          o.label.replaceAll("$", "").replace("=0", ""),
+        ).map(Number) as [number, number, number];
+        return (
+          Math.abs(-b / a - value(sum!)) < 1e-9 &&
+          Math.abs(c / a - value(product!)) < 1e-9
+        );
+      });
+      assert.deepEqual(
+        fits.map((o) => o.id),
+        [p.answer],
+        prompt,
+      );
+      continue;
+    }
     let hit = /(sum|product) of the two real solutions of \$(.+)=0\$/.exec(
       prompt,
     );

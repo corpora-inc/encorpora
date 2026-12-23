@@ -9,7 +9,12 @@ import {
   type Random,
 } from "./distribution-practice";
 import { serializeSelection } from "./selection-response";
-import { restrictAxis, type AxisSet, type AxisValues } from "./variation/axes";
+import {
+  restrictAxis,
+  wordingSince,
+  type AxisSet,
+  type AxisValues,
+} from "./variation/axes";
 import {
   defineVariedFamily,
   generateVaried,
@@ -277,8 +282,8 @@ export const mcasGapTemplates: readonly TemplateMetadata[] = [
     "slope",
     "6–8",
     0.2,
-    "Decide whether a linear function's slope is positive, negative, zero or undefined from a description of how the output changes as the input changes.",
-    single,
+    "Decide whether a linear function's slope is positive, negative or zero from a description of how the output changes as the input changes.",
+    { ...single, version: 2, reprintsFrom: 1 },
   ),
   meta(
     "mcas-rotational-symmetry",
@@ -2434,7 +2439,56 @@ function slopeSignDescription(r: Random): Single {
       f: "c",
     },
   ] as const;
-  const c = pick(r, contexts);
+  /** From version 2 a story only moves in ways its situation can. */
+  const natural = [
+    {
+      x: "time $t$ in minutes",
+      y: "the water level $w$ in a tank",
+      moves: ["falls-as-rises", "rises-as-rises", "unchanged"],
+    },
+    {
+      x: "time $t$ in weeks",
+      y: "the balance $b$ in a savings account",
+      moves: ["falls-as-rises", "rises-as-rises", "unchanged"],
+    },
+    {
+      x: "the distance $d$ along a trail",
+      y: "the height $h$ of the trail above sea level",
+      moves: [
+        "falls-as-rises",
+        "rises-as-rises",
+        "rises-as-falls",
+        "falls-as-falls",
+        "unchanged",
+      ],
+    },
+    {
+      x: "the number of tickets $n$ sold",
+      y: "the amount $m$ of money collected",
+      moves: ["rises-as-rises", "falls-as-falls"],
+    },
+    {
+      x: "the distance $d$ climbed",
+      y: "the temperature $T$ of the air",
+      moves: ["falls-as-rises", "rises-as-falls"],
+    },
+    {
+      x: "the number of days $d$ of use",
+      y: "the charge $c$ left on a battery",
+      moves: ["falls-as-rises", "rises-as-falls"],
+    },
+    {
+      x: "the number of people $p$ at a picnic",
+      y: "the amount $a$ of lemonade needed",
+      moves: ["rises-as-rises", "falls-as-falls"],
+    },
+  ];
+  const c = wordingSince(2)
+    ? pick(
+        r,
+        natural.filter((story) => story.moves.includes(variant)),
+      )
+    : pick(r, contexts);
   const answer =
     variant === "falls-as-rises" || variant === "rises-as-falls"
       ? "Negative"

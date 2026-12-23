@@ -1,15 +1,17 @@
 import { areaHeight } from "./trig-walkthroughs";
 import { withArticle } from "./agreement";
 import type { TemplateMetadata } from "./contracts";
-import { defineAxis } from "./variation/axes";
+import { defineAxis, wordingSince } from "./variation/axes";
 import { chainFamily, dispatch, numberSurface, pick } from "./chain-kit";
 import { roundText } from "./regents-kit";
 import {
+  anyPiAgrees,
   clearOfTie,
   cosD,
   retry,
   sinD,
   tanD,
+  usePiKey,
   type R,
 } from "./regents-geometry-kit";
 
@@ -29,12 +31,21 @@ const meta = (
   description,
 });
 
-export const arcLengthRoundedTemplate = meta(
-  "geo-arc-length-rounded",
-  "Arc length from a central angle, rounded",
-  "arc-sector-measure",
-  0.4,
-  "Find the length of an arc cut by a central angle that is not a nice fraction of the circle, from a radius or a diameter, rounded to the stated place.",
+/** Version 2: the value of pi a learner uses cannot change the answer. */
+const piRevision = (t: TemplateMetadata): TemplateMetadata => ({
+  ...t,
+  version: 2,
+  reprintsFrom: 1,
+});
+
+export const arcLengthRoundedTemplate = piRevision(
+  meta(
+    "geo-arc-length-rounded",
+    "Arc length from a central angle, rounded",
+    "arc-sector-measure",
+    0.4,
+    "Find the length of an arc cut by a central angle that is not a nice fraction of the circle, from a radius or a diameter, rounded to the stated place.",
+  ),
 );
 export const trigLegDegreesTemplate = meta(
   "geo-trig-leg-degrees",
@@ -50,19 +61,23 @@ export const sasTriangleAreaTemplate = meta(
   0.45,
   "Find the area of a triangle from two decimal side lengths and an acute or obtuse included angle with a calculator, rounded to the nearest tenth.",
 );
-export const ringAreaTemplate = meta(
-  "geo-ring-area",
-  "Area of a ring around a circle",
-  "composite-measurement",
-  0.4,
-  "Subtract an inner circle from the larger circle formed by adding a uniform border to its radius, from a radius or a diameter, rounded to the nearest square unit.",
+export const ringAreaTemplate = piRevision(
+  meta(
+    "geo-ring-area",
+    "Area of a ring around a circle",
+    "composite-measurement",
+    0.4,
+    "Subtract an inner circle from the larger circle formed by adding a uniform border to its radius, from a radius or a diameter, rounded to the nearest square unit.",
+  ),
 );
-export const sphereDiameterTemplate = meta(
-  "geo-sphere-diameter",
-  "Radius or diameter of a sphere from its volume",
-  "curved-solid-volume",
-  0.5,
-  "Solve the sphere volume formula for the radius from a volume given as a number, then report the radius or the diameter rounded to the nearest tenth.",
+export const sphereDiameterTemplate = piRevision(
+  meta(
+    "geo-sphere-diameter",
+    "Radius or diameter of a sphere from its volume",
+    "curved-solid-volume",
+    0.5,
+    "Solve the sphere volume formula for the radius from a volume given as a number, then report the radius or the diameter rounded to the nearest tenth.",
+  ),
 );
 export const isoscelesTrigTemplate = meta(
   "geo-isosceles-trig",
@@ -71,12 +86,14 @@ export const isoscelesTrigTemplate = meta(
   0.5,
   "Split an isosceles triangle into two right triangles to find its perimeter from the apex angle and altitude, or a base angle from the base and the height.",
 );
-export const volumeContextTemplate = meta(
-  "geo-volume-context",
-  "Weight, mass or trips from a solid's volume",
-  "solid-volume-models",
-  0.5,
-  "Find a decimal volume of a cylinder, a prism with a pyramid, or a cone, then apply a density or load size and round to a whole weight, mass or number of trips.",
+export const volumeContextTemplate = piRevision(
+  meta(
+    "geo-volume-context",
+    "Weight, mass or trips from a solid's volume",
+    "solid-volume-models",
+    0.5,
+    "Find a decimal volume of a cylinder, a prism with a pyramid, or a cone, then apply a density or load size and round to a whole weight, mass or number of trips.",
+  ),
 );
 
 /* -------------------------------------------------------------- helpers */
@@ -121,7 +138,7 @@ export const arcLengthRounded = chainFamily({
         ? `a radius of ${m.radius} ${m.unit}`
         : `a diameter of ${2 * m.radius} ${m.unit}`;
     return numeric(
-      `A circle has ${radiusText}. A central angle of ${tex(`${m.angle}^\\circ`)} intercepts an arc. Find the arc length to the nearest ${places ? "tenth of a unit" : "whole unit"}.`,
+      `A circle has ${radiusText}. A central angle of ${tex(`${m.angle}^\\circ`)} intercepts an arc. Find the arc length to the nearest ${places ? "tenth of a unit" : "whole unit"}.${wordingSince(2) ? usePiKey : ""}`,
       answer,
       `A full turn is 360°, so the ${m.angle}° angle cuts off ${tex(`\\frac{${m.angle}}{360}`)} of the circle. ${a.given === "diameter" ? `Start by halving the diameter ${2 * m.radius} to get the radius, the distance from the center to the circle.` : `Start with the circumference, the distance around the circle with radius ${m.radius}.`}`,
       [
@@ -233,6 +250,11 @@ export const ringArea = chainFamily({
     const outer = m.inner + m.border;
     const area = Math.PI * (outer * outer - m.inner * m.inner);
     if (!clearOfTie(area, 0)) return null;
+    if (
+      wordingSince(2) &&
+      !anyPiAgrees((pi) => pi * (outer * outer - m.inner * m.inner))
+    )
+      return null;
     const answer = roundText(area, 0);
     const u = m.unit === "feet" ? "ft" : "m";
     const pool =
@@ -277,6 +299,12 @@ export const sphereDiameter = chainFamily({
     const radius = Math.cbrt((3 * m.volume) / (4 * Math.PI));
     const value = a.ask === "diameter" ? 2 * radius : radius;
     if (!clearOfTie(value, 1)) return null;
+    const doubled = a.ask === "diameter" ? 2 : 1;
+    if (
+      wordingSince(2) &&
+      !anyPiAgrees((pi) => 10 * doubled * Math.cbrt((3 * m.volume) / (4 * pi)))
+    )
+      return null;
     const answer = roundText(value, 1);
     return numeric(
       `A sphere has a volume of ${tex(`${m.volume}\\ \\text{${m.unit}}^3`)}. Find its ${a.ask} to the nearest tenth of ${withArticle(uw(m.unit)[0])}.`,
@@ -386,7 +414,7 @@ export const volumeContext = chainFamily({
       if (!clearOfTie(w, 0)) return null;
       const answer = roundText(w, 0);
       return numeric(
-        `A cylindrical bucket has an inside diameter of ${tex(m.d)} feet and a height of ${tex(m.h)} feet. It is filled to the top with soil that weighs ${tex(m.density)} pounds per cubic foot. Find the weight of the soil to the nearest pound.`,
+        `A cylindrical bucket has an inside diameter of ${tex(m.d)} feet and a height of ${tex(m.h)} feet. It is filled to the top with soil that weighs ${tex(m.density)} pounds per cubic foot. Find the weight of the soil to the nearest pound.${wordingSince(2) ? usePiKey : ""}`,
         answer,
         `Halve the diameter ${m.d} to get the radius, the distance from the center to the side. Then find the volume ${tex("\\pi r^2h")} in cubic feet.`,
         [
@@ -422,6 +450,14 @@ export const volumeContext = chainFamily({
     const trips = v / m.load;
     const frac = trips - Math.floor(trips);
     if (frac < 0.08 || frac > 0.92) return null;
+    if (
+      wordingSince(2) &&
+      !anyPiAgrees(
+        (pi) => (pi * m.coneR * m.coneR * m.coneH) / 3 / m.load,
+        Math.ceil,
+      )
+    )
+      return null;
     const answer = String(Math.ceil(trips));
     return numeric(
       `A pile of sand is a cone with a radius of ${tex(m.coneR)} feet and a height of ${tex(m.coneH)} feet. A wagon carries ${tex(m.load)} cubic feet of sand per trip. What is the fewest number of trips needed to carry all of the sand?`,

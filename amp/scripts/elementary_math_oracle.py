@@ -189,6 +189,15 @@ def solve_elementary(public):
         def hops(values, step):
             require(step in (10, 100) and all(b - a == step for a, b in zip(values, values[1:])), 'Inconsistent skip-count')
             require(values[-1] <= 1000, 'Count exceeds 1000')
+        twos = re.fullmatch(r'Count by 2s: ([\d□, ]+)\. What number is missing\?', prompt)
+        if twos:
+            terms = twos[1].split(', ')
+            require(len(terms) == 4 and terms.count('□') == 1 and terms[0] != '□', 'One box after the first number')
+            at = terms.index('□')
+            missing = int(terms[at - 1]) + 2
+            filled = [missing if i == at else int(t) for i, t in enumerate(terms)]
+            require(all(b - a == 2 for a, b in zip(filled, filled[1:])) and filled[-1] <= 120, 'A count by twos')
+            return missing
         unstated_next = re.fullmatch(r'What comes next\? (\d+), (\d+), (\d+), □\.', prompt)
         if unstated_next:
             a, b, c = (int(part) for part in unstated_next.groups())

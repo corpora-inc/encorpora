@@ -484,7 +484,7 @@ const entries: WorkEntry[] = [
     method: [
       "Write the equation with one radical on each side of the equal sign.",
       "Square both sides, using $(\\sqrt u+c)^2=u+2c\\sqrt u+c^2$, then isolate the remaining radical and square again.",
-      "Collect the terms into $ax^2+bx+c=0$ and solve it.",
+      "Collect the terms into $ax^2+bx+c=0$. Divide by any number that goes into all three coefficients, then solve.",
       "Substitute each solution into the original equation and keep only those that work.",
     ],
     watch:

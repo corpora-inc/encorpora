@@ -107,19 +107,28 @@ def conversion(public):
     text = untex(public["prompt"])
     m = match(r"One (\w+) is about (\d[\d.]*) (\w+)\.", text, "conversion factor")
     first, rate, second = m[1], F(m[2]), m[3]
-    n = match(r"finds x, the number of (\w+) in (\d[\d,]*) (\w+)", text, "target")
-    second_p, first_p = n[1], n[3]
-    require(second_p.rstrip("s") == second.rstrip("s") and first_p.rstrip("s") == first.rstrip("s"),
-            "The target converts the first unit into the second")
+    n = match(r"finds x, the number of (\w+) in (\d[\d,]*(?:\.\d+)?) (\w+)", text, "target")
+    wanted_unit, known_unit = n[1], n[3]
+    singular = {"feet": "foot", "inches": "inch"}
+    one = lambda unit: singular.get(unit, unit.rstrip("s"))
+    require({one(wanted_unit), one(known_unit)} == {one(first), one(second)} and first != second,
+            "The target converts between the two units of the factor")
     amount = F(n[2].replace(",", ""))
     sentence = sentence_of(public["response"]).replace("\n", " ")
-    require(sentence == f"{first_p.capitalize()} to {second_p}: " + "{a} : {b} = {c} : {d}", "Both ratios put the first unit on the left")
+    order = match(r"the conversion factor, (\w+) to (\w+)\.", text, "unit order")
+    left, right = order[1], order[2]
+    require({left, right} == {wanted_unit, known_unit}, "The order names both units")
+    require(sentence == f"{left.capitalize()} to {right}: " + "{a} : {b} = {c} : {d}", "Both ratios put the first unit on the left")
+    in_factor = lambda unit: N(1) if one(unit) == one(first) else N(rate)
     wanted = {
-        f"The {first_p} in the conversion factor": N(1),
-        f"The {second_p} in the conversion factor": N(rate),
-        f"The {first_p} to convert": N(amount),
-        f"The {second_p} to find": T("x"),
+        f"The {left} in the conversion factor": in_factor(left),
+        f"The {right} in the conversion factor": in_factor(right),
+        f"The {known_unit} to convert": N(amount),
+        f"The {wanted_unit} to find": T("x"),
     }
+    # Each ratio keeps the stated order: factor in a : b, amounts in c : d.
+    for blank_id, unit in (("a", left), ("b", right), ("c", left), ("d", right)):
+        require(blanks[blank_id]["label"].startswith(f"The {unit} "), "Units keep one order in both ratios")
     picks = {}
     for blank_id, blank in blanks.items():
         require(blank["label"] in wanted, f"Unknown slot {blank['label']!r}")

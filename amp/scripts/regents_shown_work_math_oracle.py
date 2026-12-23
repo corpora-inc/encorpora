@@ -228,6 +228,13 @@ def _radical(public):
     lin = padd(padd(first, second, -1), pconst(c * c), -1)
     quad = padd(pmul(lin, lin), pscale(second, 4 * c * c), -1)
     coeffs = [quad.get(2, F(0)), quad.get(1, F(0)), quad.get(0, F(0))]
+    if "divide by any common factor" in p:
+        require("the first one positive" in p, "One spelling of the quadratic")
+        require(all(v.denominator == 1 for v in coeffs) and coeffs[0] > 0, "Whole coefficients")
+        common = math.gcd(*(int(v) for v in coeffs))
+        coeffs = [v / common for v in coeffs]
+    else:
+        require("no common factor divided out" in p, "Which multiple of the quadratic")
 
     def holds(x):
         r1, r2 = pval(first, x), pval(second, x)

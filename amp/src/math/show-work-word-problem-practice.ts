@@ -49,7 +49,7 @@ export const showWorkTemplates: readonly TemplateMetadata[] = [
     title: "Show the work: compare two plans with an inequality",
     skillId: "linear-inequalities",
     gradeBand: "6–8",
-    difficultyOffset: 0.4,
+    difficultyOffset: 1,
     requiredResponseCapability: capability,
     description:
       "Write the cost of each of two plans with a fixed fee and a rate per unit, write the inequality that says one plan costs less or more than the other, and find where the costs are equal, entering each step.",

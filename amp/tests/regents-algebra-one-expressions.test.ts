@@ -138,7 +138,12 @@ test("complete the square", () => {
 });
 
 /** Exact n/d from an integer or a \\frac. */
-function rqOf(sign: string, whole: string | undefined, num: string | undefined, den: string | undefined) {
+function rqOf(
+  sign: string,
+  whole: string | undefined,
+  num: string | undefined,
+  den: string | undefined,
+) {
   const n = whole !== undefined ? Number(whole) : Number(num);
   const d = whole !== undefined ? 1 : Number(den);
   return { n: (sign === "-" ? -1 : 1) * n, d };
@@ -148,11 +153,7 @@ test("nonmonic completed squares keep the same solutions, exactly", () => {
   for (let i = 0; i < 500; i++) {
     const old = generateProblem("complete-square-equation", `nm:${i}`, 1);
     assert.doesNotMatch(old.public.prompt, /nonmonic-equation/);
-    assert.match(
-      old.public.prompt,
-      /solutions as \$x\^2 /,
-      old.public.prompt,
-    );
+    assert.match(old.public.prompt, /solutions as \$x\^2 /, old.public.prompt);
     const p = generateProblem("complete-square-equation", `nm:${i}`);
     if (!p.variant?.axes?.leading) continue;
     assert.equal(p.variant.axes.leading, "nonmonic-equation");
@@ -161,7 +162,9 @@ test("nonmonic completed squares keep the same solutions, exactly", () => {
     );
     assert.ok(eq, p.public.prompt);
     const a = Number(eq![1]);
-    const b = eq![2] ? (eq![2] === "+" ? 1 : -1) * (eq![3] === "" ? 1 : Number(eq![3])) : 0;
+    const b = eq![2]
+      ? (eq![2] === "+" ? 1 : -1) * (eq![3] === "" ? 1 : Number(eq![3]))
+      : 0;
     const cOnLeft = eq![4] ? (eq![4] === "+" ? 1 : -1) * Number(eq![5]) : 0;
     const rhs = Number(eq![6]);
     // ax^2+bx+cOnLeft = rhs is ax^2+bx+(cOnLeft-rhs)=0.
@@ -215,8 +218,10 @@ test("completing-square step property", () => {
     const p = generateProblem("complete-square-step-property", `p:${i}`);
     const want =
       p.variant?.axes?.step === "divide-leading"
-        ? "Multiplication property of equality"
-        : "Addition property of equality";
+        ? "Division property of equality"
+        : p.variant?.axes?.step === "move-constant"
+          ? "Subtraction property of equality"
+          : "Addition property of equality";
     assert.equal(key(p), want);
   }
 });
