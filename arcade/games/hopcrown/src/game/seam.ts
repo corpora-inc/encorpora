@@ -32,6 +32,8 @@ export const PUZZLES_A_GAME = 3
 
 /** The longest a child waits for the save before play begins without it; it is merged when it comes. */
 const LOAD_WAITS_MS = 6000
+/** Askings before play may begin without the save. It is asked for again before anything is stored. */
+const LOAD_TRIES = 3
 const KEEP_WAITS_MS = [500, 1000, 2000, 4000, 8000, 15000]
 
 export type ShopItem = {
@@ -74,6 +76,10 @@ export class Seam {
   private readonly wait: (ms: number) => Promise<void>
   private revision = 0
   private loaded = false
+  /** The host has answered a load: what it keeps has been seen. */
+  private met = false
+  /** Told when a save that would not load at first has come after all. */
+  onLate: () => void = () => {}
   /** Something was chosen or won here before the load answered. */
   private touched = false
   /** Looks and switches chosen by hand since: only these stand over what the save holds. */
@@ -105,27 +111,48 @@ export class Seam {
     let changed = false
     try {
       if (!this.arcade.saves.available) return false
-      const loaded = await this.arcade.saves.load()
-      if (!loaded.ok) console.error(`[hopcrown] the save could not be loaded (${loaded.code})`)
-      else if (loaded.save) {
-        const theirs = readSave(loaded.save.data)
-        const mine = this.save
-        this.save = this.touched ? mergeSaves(mine, theirs) : adopt(mine, theirs)
-        if (this.touched) {
-          // A game begun before this answered chose nothing: the looks, the switches and the easing are the save's.
-          for (const key of ["must", "look", "frogs", "ponds", "crowns"] as const) if (!this.chosen.has(key)) Object.assign(this.save, { [key]: theirs[key] })
-          this.save.ease = { ...theirs.ease, ...mine.ease }
-        }
-        this.revision = Math.max(this.revision, loaded.save.revision)
-        changed = true
+      for (let tries = 0; tries < LOAD_TRIES && !this.met; tries++) {
+        if (tries > 0) await this.wait(KEEP_WAITS_MS[tries - 1] as number)
+        changed = await this.meet()
       }
-    } catch (error) {
-      console.error("[hopcrown] the save could not be loaded", error)
     } finally {
       this.loaded = true
       this.markLoaded()
     }
     return changed
+  }
+
+  /** Ask the host for its save and take it up. Until one asking has been answered, nothing is stored. True if there was a save. */
+  private async meet(): Promise<boolean> {
+    try {
+      const loaded = await this.arcade.saves.load()
+      if (!loaded.ok) {
+        console.error(`[hopcrown] the save could not be loaded (${loaded.code})`)
+        return false
+      }
+      if (loaded.save) {
+        this.take(readSave(loaded.save.data))
+        this.revision = Math.max(this.revision, loaded.save.revision)
+      }
+      this.met = true
+      return loaded.save !== null
+    } catch (error) {
+      console.error("[hopcrown] the save could not be loaded", error)
+      return false
+    }
+  }
+
+  /** Bring the host's save and this one together. The first time, the looks, the switches and the easing are the host's, but for what was chosen by hand since. */
+  private take(theirs: SaveData): void {
+    const mine = this.save
+    if (this.met) {
+      this.save = mergeSaves(mine, theirs)
+      return
+    }
+    this.save = this.touched ? mergeSaves(mine, theirs) : adopt(mine, theirs)
+    if (!this.touched) return
+    for (const key of ["must", "look", "frogs", "ponds", "crowns"] as const) if (!this.chosen.has(key)) Object.assign(this.save, { [key]: theirs[key] })
+    this.save.ease = { ...theirs.ease, ...mine.ease }
   }
 
   /** When the save is here (or is not coming): nothing begins before. A host that takes very long is not waited for. */
@@ -163,7 +190,8 @@ export class Seam {
         tries = 0
         continue
       }
-      if (this.unkept.size === 0) return
+      // With the host's save not yet seen, or a purchase not yet kept, it is tried again.
+      if (this.unkept.size === 0 && (this.met || this.arcade.over)) return
       this.dirty = true
       await this.wait(KEEP_WAITS_MS[Math.min(tries, KEEP_WAITS_MS.length - 1)] as number)
       tries += 1
@@ -171,6 +199,11 @@ export class Seam {
   }
 
   private async storeOnce(): Promise<SaveData | null> {
+    if (!this.met) {
+      const late = await this.meet()
+      if (!this.met) return null
+      if (late) this.onLate()
+    }
     try {
       for (let attempt = 0; attempt < 3; attempt++) {
         const data = JSON.parse(JSON.stringify(this.save)) as SaveData
@@ -183,7 +216,7 @@ export class Seam {
           console.error(`[hopcrown] the save was not kept (${result.code})`)
           return null
         }
-        this.save = mergeSaves(this.save, readSave(result.save.data))
+        this.take(readSave(result.save.data))
         this.revision = Math.max(this.revision, result.save.revision)
       }
       console.error("[hopcrown] the save was not kept (stale three times)")

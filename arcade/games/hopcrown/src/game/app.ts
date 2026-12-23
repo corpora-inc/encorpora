@@ -184,6 +184,11 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
   })
 
   view.chance = () => dice.next()
+  seam.onLate = () => {
+    applySettings()
+    refreshLook()
+    refresh()
+  }
   const boardSize = () => (match?.rules ?? puzzle?.rules ?? AMERICAN).size
 
   const onPond = () => screen === "play" || screen === "result" || screen === "moment" || screen === "end"

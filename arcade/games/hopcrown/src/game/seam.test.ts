@@ -215,6 +215,39 @@ test("a game begun before a slow load answers keeps every choice the save holds,
   }
 })
 
+for (const failure of ["throws", "says no"] as const) {
+  test(`a load that ${failure} costs the child nothing: play goes on, and what was kept is met before anything is stored over it`, async () => {
+    const old = emptySave()
+    Object.assign(old, { frogs: "berry", ponds: "rain", crowns: "daisy", gifts: ["frogs:berry", "ponds:rain", "crowns:daisy"], must: false, look: false, ease: { zizz: 4 }, wins: 9, games: 12, feats: ["double"], puz: [1, 2], buds: 1, since: 2 })
+    const kept = { data: old as unknown as Json, revision: 5 }
+    // The host may be down for the whole of a visit's start, or for one asking.
+    for (const down of [1, 3, 6]) {
+      const fake = fakeArcade()
+      let asked = 0
+      fake.arcade.saves.load = async () => {
+        asked += 1
+        if (asked > down) return { ok: true, save: kept }
+        if (failure === "throws") throw new Error("the host went away")
+        return { ok: false, code: "unavailable" }
+      }
+      const seam = new Seam(fake.arcade, { wait: () => Promise.resolve() })
+      await quietly(async () => {
+        await seam.load()
+        seam.choose({ last: { kind: "little", bot: "dabble" } })
+        seam.keepResume({ mode: "match", kind: "little", bot: "dabble", game: new Match(little.rules).toData() })
+        await seam.settled()
+      })
+      const stored = fake.of("save.store").map((c) => c.input as { data: SaveData; base: number })
+      assert.ok(stored.length > 0)
+      for (const { data, base } of stored) {
+        assert.equal(base >= 5, true, "never stored over a save not seen")
+        for (const key of ["frogs", "ponds", "crowns", "gifts", "must", "look", "ease", "wins", "games", "feats", "puz", "buds", "since"] as const) assert.deepEqual(data[key], old[key], `${key}, down ${down}`)
+      }
+      assert.equal(seam.save.resume?.mode, "match", "and the game begun meanwhile is there")
+    }
+  })
+}
+
 test("what waits for the save runs once it is there, or at once if it is", async () => {
   const fake = fakeArcade()
   let release: (r: LoadResult) => void = () => {}
