@@ -53,8 +53,7 @@ export type SessionReport = {
   session: number
   /** Longest stretch in the session with nothing affordable, seconds. */
   longestDry: number
-  /** Share of the session's seconds in which the best purchase could be afforded, and in which everything on sale could. */
-  bestShare: number
+  /** Share of the session's seconds in which everything on sale could be afforded. */
   allShare: number
   bought: number
   mountain: number
@@ -75,6 +74,8 @@ export type PlayerReport = {
   sessions: SessionReport[]
   /** Session (1-based) and minute of play when each thing first happened. */
   firsts: Record<string, { session: number; minute: number }>
+  /** Minutes of play each mountain took, in the order they were left. */
+  minutesOn: { mountain: number; minutes: number }[]
   state: State
 }
 
@@ -87,7 +88,12 @@ export const HAND: Readonly<Record<Kind, number>> = { careless: 1.5, middle: 2, 
 /** How often each looks for what the springs need before it buys. */
 export const CARE: Readonly<Record<Kind, number>> = { careless: 0.35, middle: 0.65, careful: 1 }
 
-export type SimOptions = { sessions?: number; minutes?: number; step?: number; seed?: number; hand?: number }
+export type SimOptions = {
+  /** A place already under way, as its save was read; else a new child's. Its first visit begins at once. */
+  from?: State
+  /** Stop once this many moves are made (from here). */
+  moves?: number
+   sessions?: number; minutes?: number; step?: number; seed?: number; hand?: number }
 
 /** The save written and read back: what a child finds after closing the game. */
 function reopen(s: State, now: number): State {
@@ -120,7 +126,10 @@ export function simulate(kind: Kind, options: SimOptions = {}): PlayerReport {
   const minutes = options.minutes ?? 8
   const step = options.step ?? 0.5
   const hand = options.hand ?? HAND[kind]
-  let s = newState(options.seed ?? 12345)
+  let s = options.from ? structuredClone(options.from) : newState(options.seed ?? 12345)
+  /** Minutes of play on each mountain left, and on the one begun. */
+  const minutesOn: { mountain: number; minutes: number }[] = []
+  let sinceMove = s.run.played / 60
   const firsts: Record<string, { session: number; minute: number }> = {}
   const reports: SessionReport[] = []
   let clock = 1_000_000_000_000
@@ -174,7 +183,6 @@ export function simulate(kind: Kind, options: SimOptions = {}): PlayerReport {
     startSession(s)
     let dry = 0
     let longestDry = 0
-    let bestOk = 0
     let allOk = 0
     let bought = 0
     let goalsDone = 0
@@ -207,9 +215,8 @@ export function simulate(kind: Kind, options: SimOptions = {}): PlayerReport {
         longestDry = Math.max(longestDry, dry)
       } else dry = 0
       if (affordable.length === sale.length) allOk++
-      const top = best(s)
+      const top = since >= hand && affordable.length > 0 && thinks ? best(s) : null
       const canTop = top !== null && top.price <= s.run.pearls
-      if (canTop) bestOk++
       if (since >= hand && affordable.length > 0) {
         let pick: BuyId | null = null
         if (!thinks) {
@@ -233,20 +240,25 @@ export function simulate(kind: Kind, options: SimOptions = {}): PlayerReport {
         const choices = moveChoices(s)
         const pick = kind === "careless" ? choices[0] : (choices.find((c) => c.id === "soap") ?? choices.find((c) => c.id === "paws") ?? choices[0])
         look()
-        if (move(s, pick?.id ?? "")) mark(`move ${s.mountain}`, n)
+        if (move(s, pick?.id ?? "")) {
+          mark(`move ${s.mountain}`, n)
+          minutesOn.push({ mountain: s.mountain - 1, minutes: sinceMove })
+          sinceMove = 0
+          if (minutesOn.length === options.moves) return { kind, sessions: reports, firsts, minutesOn, state: s }
+        }
       }
       if (s.run.gl[0] as number) mark("geysers", n)
       if ((s.run.lv[4] as number) > 0) mark("shine bench", n)
       if ((s.run.lv[2] as number) > 0) mark("rinse falls", n)
       if (i % 8 === 0) look()
       playMinute += step / 60
+      sinceMove += step / 60
     }
     for (const x of haves(s)) saw(x)
     clock += minutes * 60 * 1000
     reports.push({
       session: n,
       longestDry,
-      bestShare: bestOk / steps,
       allShare: allOk / steps,
       bought,
       mountain: s.mountain,
@@ -261,7 +273,7 @@ export function simulate(kind: Kind, options: SimOptions = {}): PlayerReport {
       news,
     })
   }
-  return { kind, sessions: reports, firsts, state: s }
+  return { kind, sessions: reports, firsts, minutesOn, state: s }
 }
 
 /** Friends into the nests: the careful child the ones that help most, the others whoever comes first. */

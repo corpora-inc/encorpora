@@ -73,6 +73,8 @@ function readRun(v: unknown, version: number): Run {
   run.hurry = 0
   run.toll = d["toll"] === undefined ? 1 : Math.max(PACE_LEAST, num(d["toll"], 1e60))
   run.pace = d["pace"] === undefined ? 1 : Math.max(PACE_LEAST, num(d["pace"], 1))
+  // Friends of one kind add up since the third version. A mountain begun before keeps its pay as it was, and its prices.
+  run.once = version < 3 || d["once"] === true
   // An older save does not say how long: as long as a mountain should take, so the next asks no more and no less for it.
   run.played = d["played"] === undefined ? MOVE_SECONDS : num(d["played"], 1e9)
   return run

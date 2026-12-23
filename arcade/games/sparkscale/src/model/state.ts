@@ -34,7 +34,7 @@ import {
   stationValue,
   TAP_WORK,
 } from "./economy.ts"
-import { emptyCounts, GOAL_SETS, type Goal, goalDone, makeGoals, type SessionCounts } from "./goals.ts"
+import { emptyCounts, GOAL_SETS, type Goal, goalBegun, goalDone, makeGoals, renewGoals, type SessionCounts } from "./goals.ts"
 import { type Card, cardFor } from "./cards.ts"
 import { placeAt, partsLoose, SCRUBS, SLEEPER_PARTS, type Twist } from "./places.ts"
 import {
@@ -86,6 +86,8 @@ export type Run = {
   /** Seconds played on this mountain, and the part of the toll that makes the next one easier after a slow one (never above 1). */
   played: number
   pace: number
+  /** Begun before the third version: until the next move, friends who help in the same way multiply here, as they did. */
+  once: boolean
 }
 
 export type Visitor = { readonly species: string }
@@ -141,6 +143,7 @@ export const newRun = (): Run => ({
   toll: 1,
   played: 0,
   pace: 1,
+  once: false,
 })
 
 export function newState(seed = 1): State {
@@ -210,6 +213,27 @@ export function friends(s: State): { species: Species; k: number }[] {
   return out
 }
 
+/**
+ * What the friends in the nests do together, by way of helping: the best of a
+ * kind helps in full, a second of the same kind two thirds as much, a third half,
+ * and different ways multiply. So a mix of friends does most, and there is a
+ * choice to make at every nest. `once` is what they did in the versions where
+ * every one multiplied, and still do on a mountain begun then (`run.once`).
+ */
+function friendsHelp(s: State): Map<string, { now: number; once: number }> {
+  const extras = new Map<string, number[]>()
+  for (const { species, k } of friends(s)) {
+    const p = species.perk
+    for (const key of p.kind === "value" ? p.stations.map((i) => `value ${i}`) : [p.kind]) extras.set(key, [...(extras.get(key) ?? []), perkPower(p, k) - 1])
+  }
+  const out = new Map<string, { now: number; once: number }>()
+  for (const [key, all] of extras) {
+    all.sort((x, y) => y - x)
+    out.set(key, { now: 1 + all.reduce((n, x, i) => n + x / (1 + i / 2), 0), once: all.reduce((n, x) => n * (1 + x), 1) })
+  }
+  return out
+}
+
 /** Every number the place's speed and prices are multiplied by, from scales, charms and friends. */
 export type Mults = {
   all: number
@@ -227,8 +251,8 @@ export type Mults = {
 }
 
 /** Seconds on one mountain after which the springs quietly begin to pay more, twice as much with each HELP_DOUBLES: nobody is stuck on one. */
-export const HELP_AFTER = 1600
-export const HELP_DOUBLES = 500
+export const HELP_AFTER = 1500
+export const HELP_DOUBLES = 300
 export const helpAfter = (played: number): number => 2 ** Math.min(200, Math.max(0, played - HELP_AFTER) / HELP_DOUBLES)
 
 /** What is different about the mountain the springs are on. */
@@ -261,39 +285,17 @@ export function mults(s: State): Mults {
     else if (def.kind === "kitchen") m.otters *= kitchenMult(lv)
     else if (def.kind === "shop") m.all *= shopMult(lv, collection(s))
   }
-  for (const { species, k } of friends(s)) {
-    const p = species.perk
-    const power = perkPower(p, k)
-    switch (p.kind) {
-      case "value":
-        for (const i of p.stations) m.station[i] = (m.station[i] as number) * power
-        break
-      case "otters":
-        m.otters *= power
-        break
-      case "geyserSpeed":
-        m.geyserSpeed *= power
-        break
-      case "geyserLump":
-        m.geyserLump *= power
-        break
-      case "rush":
-        m.rushLength *= power
-        break
-      case "splash":
-        m.splash *= power
-        break
-      case "away":
-        m.away *= power
-        break
-      case "all":
-        m.all *= power
-        break
-      case "visitors":
-        m.visitors *= power
-        break
-    }
-  }
+  const help = friendsHelp(s)
+  const of = (kind: string) => help.get(kind)?.[s.run.once ? "once" : "now"] ?? 1
+  m.station = m.station.map((x, i) => x * of(`value ${i}`))
+  m.otters *= of("otters")
+  m.geyserSpeed *= of("geyserSpeed")
+  m.geyserLump *= of("geyserLump")
+  m.rushLength *= of("rush")
+  m.splash *= of("splash")
+  m.away *= of("away")
+  m.all *= of("all")
+  m.visitors *= of("visitors")
   return m
 }
 
@@ -1044,9 +1046,10 @@ export function collectAway(s: State, away: { pearls: number; dragons: number },
   return pearls
 }
 
-/** A new session: the goals under way go on where they were; with none, new ones and counts from zero. */
+/** A new session: the goals a child has begun go on where they were, and new ones are dealt for the rest; with none begun, counts from zero too. */
 export function startSession(s: State): void {
-  if (s.goals.length > 0 && s.goals.some((g) => !g.done)) {
+  if (s.goals.some((g) => !g.done && goalBegun(s, g))) {
+    s.goals = renewGoals(s)
     // As many sets again as any visit has.
     s.counts.sets = 1
     return

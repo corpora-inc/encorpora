@@ -85,12 +85,13 @@ export function drawSky(pal: Palette, w: number, h: number, flags: number, look 
   }
   // The star pictures the Sleeper hung, in rows across the upper sky; the newest is brightest.
   const day = look.includes(":")
-  stars.forEach((pic, k) => {
+  // The sky holds four rows: past that, the oldest make way.
+  stars.slice(-24).forEach((pic, k, up) => {
     const n = 6
     const box = Math.min(w / (n + 0.6), h * 0.095)
     const px = w * 0.03 + ((k % n) * (w * 0.94)) / n
     const py = h * 0.13 + Math.floor(k / n) * box * 1.05
-    const bright = k === stars.length - 1 ? 1 : 0.6
+    const bright = k === up.length - 1 ? 1 : 0.6
     const ink = day ? "#5a5a9a" : "#ffffff"
     g.strokeStyle = withAlpha(ink, 0.35 * bright)
     g.lineWidth = Math.max(1, box * 0.012)
