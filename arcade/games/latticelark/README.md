@@ -28,9 +28,10 @@ shown, for this and for the hints.
 
 - **Sizes**: 4×4, 6×6 and 9×9, one tap on the title. Each keeps its own puzzle
   open, so a 9×9 waits while a 4×4 is played; a puzzle survives a reload and
-  the end of time. One left half done for another of its size waits too (the
-  last sixteen): Choose marks its strength with a dot, and playing that kind again
-  brings it back.
+  the end of time. One left half done for another of its size waits too:
+  Choose marks its strength with a dot, playing that kind again brings it back,
+  and Today opens a list of all that wait. None goes by itself: with sixteen
+  waiting, the child is asked which may go before another is begun.
 - **Strengths**: Seed, Sprout, Bud, Bloom, Briar. A strength is the hardest
   technique the puzzle needs (below), not a guess from the number of givens.
 - **Patterns**: boxes; diagonals (both must hold each number once); patches
@@ -44,18 +45,23 @@ shown, for this and for the hints.
   reach for each other. A group filled wrongly stays quiet: no flower opens.
   Nothing else is said unless "Point out slips" is on. A slip costs nothing.
 - **The hint** teaches, and never plays (`src/core/hinting.ts`). The first tap
-  says where to look, and costs nothing. The second says why, drawn as well as
+  says where to look; the square it is about is the bird's finding from then on.
+  The second says why, drawn as well as
   said: the numbers that are there step forward, or a number reaches along its
   lines and strikes out the squares it keeps for itself; one square is ringed.
-  From then on it is the child's turn, however often the bulb is tapped. It
+  Then it is the child's turn, however often the bulb is tapped, and the
+  picture plays on. It
   speaks of a slip first, and lifts out with it every number that was worked out
   from it. A step that only rules numbers out shows the notes that prove it and
-  writes them in. The commonest hints are each said in five ways.
-- **What counts**: a square whose reason the bird drew, or that was sorted out of
-  a board of guesses, is the bird's finding. When most of a board is the bird's
-  (half of a 4×4, two thirds of a larger one), the child still has the song and
-  the flight, and the card says they did it together; no bed grows, and there are
-  no seeds.
+  writes them in. The commonest hints are each said in twelve ways.
+- **What counts**: a square put in right at the first try. One the bulb has lit,
+  one where a wrong number went first, and one where filled-in notes left a single
+  number are not the child's finding. Seeds follow the share that is. With enough
+  of it (45% of a 4×4, 28% of a 6×6, 20% of a 9×9, all above what trying keys
+  finds) the win is full.
+- **Every finished board leaves something**: any other board plants a clover in
+  that kind's bed, and the first of a day grows the bed too and brings a seed.
+  The song and the flight are the same.
 - **Next leads on**: a child who only ever taps Next is taken to the next size as
   soon as a size goes easily (two quick clean boards, or four clean ones), and
   now and then to a pattern newly open, the next strength, or the kind they have
@@ -151,19 +157,21 @@ on the first board; a win is one that counts:
 
 | 4×4 Seed, 60 games | Wins | Progress | Seeds |
 |---|---|---|---|
-| taps anything | 7% | 17% | 0.07 |
-| sweeps along | 5% | 14% | 0.05 |
+| taps anything | 18% | 26% | 0.18 |
+| sweeps along | 12% | 26% | 0.12 |
 | takes every hint | 0% | 0% | 0 |
-| careless | 38% | 46% | 0.42 |
+| careless | 63% | 52% | 0.67 |
 | careful | 100% | 100% | 2 |
 
-On every strength, by the minute, four tricks with the bulb bring less than half
-the wins and half the seeds of the five-year-old, and tapping only the bulb fills
+On every strength, by the minute, nine tricks (with the bulb, by trying keys,
+with notes that fill themselves, by sweeping a number over the board) bring less
+than half the full wins and half the seeds of the five-year-old, and of the
+eight-year-old; and tapping only the bulb fills
 no square at all (`players.test.ts`).
 
 ## What is new, and when
 
-Seeds come with every win: more for a larger and a deeper puzzle, one more for
+Seeds come with every full win: more for a larger and a deeper puzzle, one more for
 a pattern, one more when the bird put nothing in, two more for one of today's. They follow
 the share of the squares the child found.
 Each kind of puzzle has a bed in the garden: one win for a sprout, 4 for a
@@ -185,7 +193,7 @@ the first ten visits, and never more than eight without.
 
 | Only tapping Play | First 6×6 | First 9×9 |
 |---|---|---|
-| Five, just beginning | visit 1, after 10 minutes | visit 87 |
+| Five, just beginning | visit 1, after 10 minutes | visit 86 |
 | Eight, getting the hang of it | visit 1, after 2 minutes | visit 4, after 38 minutes |
 | Twelve, an old hand | visit 1, after 1 minute | visit 1, after 3 minutes |
 
@@ -214,6 +222,9 @@ The music and every sound of the hand are a score, First Light
 a garden before sunrise, where solving lets the sun up. A number put in is a
 string at the number's own pitch. A finished group is sung by the bird, each
 bird in five notes of its own; the puzzle's tune is a note longer each time.
+Every garden has its own: another home note, another pace, and three of the ten
+thaats for before, almost, and solved (`garden(id)` in the score). The bulb's
+last tap and a board done together each have a sound of their own.
 
 `src/game/score.ts` is where play says what music needs: the **mood**
 (`title`, `shelf`, `lesson`, `thinking`, `nearly`, `last`, `hint`, `tangled`,
