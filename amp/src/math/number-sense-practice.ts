@@ -166,12 +166,16 @@ export const numberSenseTemplates: readonly TemplateMetadata[] =
     skillId,
     gradeBand,
     description,
+    // digit-value-ratio 4: a statement naming the two longest places fits a
+    // choice (versions 1 to 3 keep their sentence).
     version:
-      id === "round-large" || id === "digit-value-ratio"
-        ? 3
-        : id === "number-line-hops" || id === "numeral-for-quantity"
-          ? 2
-          : 1,
+      id === "digit-value-ratio"
+        ? 4
+        : id === "round-large"
+          ? 3
+          : id === "number-line-hops" || id === "numeral-for-quantity"
+            ? 2
+            : 1,
     ...(id === "round-large" ||
     id === "digit-value-ratio" ||
     id === "number-line-hops" ||
