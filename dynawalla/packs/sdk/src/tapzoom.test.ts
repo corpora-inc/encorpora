@@ -479,6 +479,9 @@ class FakeScreen {
     for (const old of this.shown) old.connected = boxes.includes(old)
     this.shown = boxes
   }
+  querySelectorAll(): Box[] {
+    return this.shown.filter((b) => b.control)
+  }
   elementFromPoint(x: number, y: number): Box | null {
     const over = (b: Box) => !b.hidden && x >= b.left && x < b.left + b.width && y >= b.top && y < b.top + b.height
     return this.shown.filter(over).at(-1) ?? null
@@ -490,6 +493,7 @@ class Box extends FakeNode {
   readonly tagName = "BUTTON"
   control = true
   disabled = false
+  ariaDisabled = false
   hidden = false
   left = 0
   top = 0
@@ -500,7 +504,8 @@ class Box extends FakeNode {
     this.textContent = name
   }
   closest(selector: string): Box | null {
-    return (selector.includes(":disabled") ? this.disabled : this.control) ? this : null
+    if (selector.includes(":disabled")) return this.disabled || (this.ariaDisabled && selector.includes("aria-disabled")) ? this : null
+    return this.control ? this : null
   }
   contains(other: unknown): boolean {
     return other === this
@@ -680,6 +685,71 @@ test("fast taps that are meant are kept, where the pack asks: one button, one dr
     await tap()
     await tap()
     assert.equal(canvas.clicks.length, 1, "the first move of play is the child's")
+  })
+})
+
+test("a switch drawn again under its other name takes every fast tap, where the pack asks", async () => {
+  await onScreen({ refuseTapThrough: true }, async ({ screen, tap }) => {
+    let along = false
+    let pressed = 0
+    const draw = () => {
+      // Drawn whole, as the arcade's screens are: every control is a new one.
+      const swap = screen.box(along ? "Stay home" : "Come along, now", { width: along ? 160 : 240 })
+      swap.addEventListener("click", () => {
+        pressed += 1
+        along = !along
+        draw()
+      })
+      screen.show(swap, screen.box("Close", { top: 300 }), screen.box("Next", { top: 500 }))
+    }
+    draw()
+    for (let i = 0; i < 10; i++) await tap()
+    assert.equal(pressed, 10)
+  })
+})
+
+test("a new screen is not the old one drawn again, though a button stands in the same place", async () => {
+  await onScreen({ refuseTapThrough: true }, async ({ screen, tap }) => {
+    const levels = screen.box("Levels")
+    const five = screen.box("Level 5")
+    levels.addEventListener("click", () => screen.show(five, screen.box("Level 6", { left: 220 }), screen.box("Close", { top: 700 })))
+    screen.show(levels, screen.box("Play", { top: 300 }), screen.box("Looks", { top: 500 }))
+    await tap()
+    await tap()
+    assert.equal(five.clicks.length, 0)
+  })
+})
+
+test("a button that is only aria-disabled is clicked by a second tap, as a browser does: it may say why it is locked", async () => {
+  await onScreen({}, async ({ screen, tap }) => {
+    const locked = screen.box("Badger, locked")
+    locked.ariaDisabled = true
+    screen.show(locked)
+    await tap()
+    await tap()
+    assert.equal(locked.clicks.length, 2)
+  })
+})
+
+test("taps are timed by when the finger lifted, not by when a slow page heard of it", async () => {
+  await onScreen({ refuseTapThrough: true }, async ({ screen, g }) => {
+    const levels = screen.box("Levels")
+    const five = screen.box("5")
+    levels.addEventListener("click", () => screen.show(five))
+    screen.show(levels)
+    const lift = (node: Box, timeStamp: number) => {
+      g.press(50, 50, node)
+      const event = Object.assign(touchEvent({ clientX: 50, clientY: 50, target: node }), { timeStamp })
+      g.doc.emit("touchend", event)
+      if (!event.prevented) node.dispatchEvent(new NativeClickEvent("click", { clientX: 50, clientY: 50, bubbles: true }))
+      return event.prevented
+    }
+    assert.equal(lift(levels, 5_000), false)
+    // Lifted 150 ms later, heard 600 ms later.
+    g.advance(600)
+    assert.equal(lift(five, 5_150), true, "still a double tap, so the page does not zoom")
+    await flush()
+    assert.equal(five.clicks.length, 0)
   })
 })
 

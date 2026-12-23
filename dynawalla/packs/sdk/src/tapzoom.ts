@@ -106,7 +106,8 @@
 //     (STACK redraws its chips);
 //   * nobody, where it is still in the document but hidden or covered: the
 //     child never touched what covers it;
-//   * never a disabled control.
+//   * never a disabled control. `aria-disabled` is not that: a browser clicks
+//     such a button, and its handler may be what says why it is locked.
 //
 // And a pack may ask for one thing more, `refuseTapThrough`: a second tap whose
 // FIRST tap brought a new screen does not press the button that came up under
@@ -284,6 +285,8 @@ export type GuardTouchEvent = {
   readonly touches?: ArrayLike<GuardTouch>
   readonly changedTouches?: ArrayLike<GuardTouch>
   readonly cancelable?: boolean
+  /** When the finger did it, on a clock of the page's own. */
+  readonly timeStamp?: number
   preventDefault?: () => void
 }
 
@@ -326,7 +329,8 @@ export type TapGuardOptions = {
    * Refuse the second tap of a double tap where the first took away what it
    * pressed and another control has come up under the finger. "Levels", tapped
    * twice, opens the levels and does not start the one that appears there. The
-   * same control drawn again (a "+", a page turned) still takes every tap.
+   * same control drawn again (a "+", a page turned, a switch under its other
+   * name) still takes every tap.
    */
   readonly refuseTapThrough?: boolean
 }
@@ -386,8 +390,11 @@ export function installTapZoomGuard(
     const touch = first(event.changedTouches)
     if (!touch) return
     const at = now()
-    const tapped = guard.tapping ? remember(touch, at) : null
-    if (!guard.end(at, touch.clientX, touch.clientY, count(event.touches))) {
+    // When the finger lifted, not when a busy page got round to hearing of it:
+    // on a slow device the second would make two quick taps look like two slow ones.
+    const lifted = event.timeStamp !== undefined && event.timeStamp > 0 ? event.timeStamp : at
+    const tapped = options.refuseTapThrough && guard.tapping ? remember(touch, lifted) : null
+    if (!guard.end(lifted, touch.clientX, touch.clientY, count(event.touches))) {
       // Nothing was cancelled, so nothing is owed and the click that follows is
       // this tap's own. Dropping the records here is what keeps the guard from
       // swallowing it.
@@ -426,7 +433,7 @@ export function installTapZoomGuard(
       record.restored = true
       const to = receiver(node, clientX, clientY)
       if (to === null) return
-      if (options.refuseTapThrough && previous && at - previous.t <= TAP_THROUGH_MOST_MS && wentThrough(previous, to)) {
+      if (options.refuseTapThrough && previous && lifted - previous.t <= TAP_THROUGH_MOST_MS && wentThrough(previous, to)) {
         // Still the tap that brought the screen: the next one is compared with it too.
         before = previous
         return
@@ -548,7 +555,7 @@ type Place = {
 const CONTROL = `button, a[href], input, select, textarea, label, summary, ${["button", "link", "tab", "checkbox", "radio", "switch", "menuitem", "option"].map((role) => `[role="${role}"]`).join(", ")}`
 
 /** `:disabled` counts a disabled fieldset's controls in, and its legend's out, as the browser does. */
-const DISABLED = 'button:disabled, input:disabled, select:disabled, textarea:disabled, [aria-disabled="true"]'
+const DISABLED = 'button:disabled, input:disabled, select:disabled, textarea:disabled'
 
 function controlOf(node: Place | null): Place | null {
   return node?.closest?.(CONTROL) ?? null
@@ -604,13 +611,56 @@ type Tapped = {
   readonly node: Place
   readonly control: Place | null
   readonly name: string
+  readonly box: Box | null
+  /** The other controls on screen: by them a screen drawn again is told from a new one. */
+  readonly others: readonly Seen[]
 }
+
+type Box = { readonly left: number; readonly top: number; readonly width: number; readonly height: number }
+type Seen = { readonly name: string; readonly box: Box }
+
+/** How far a control drawn again may be from where it was. */
+const SAME_PLACE_PX = 12
+/** The most controls looked at to tell one screen from another. */
+const MOST_CONTROLS = 80
 
 function remember(touch: GuardTouch, t: number): Tapped | null {
   const node = (touch.target ?? null) as Place | null
   if (node === null) return null
   const control = controlOf(node)
-  return { t, x: touch.clientX, y: touch.clientY, node, control, name: control ? nameOf(control) : "" }
+  return { t, x: touch.clientX, y: touch.clientY, node, control, name: control ? nameOf(control) : "", box: control?.getBoundingClientRect?.() ?? null, others: control ? controlsBut(control) : [] }
+}
+
+function controlsBut(control: Place): Seen[] {
+  const doc = (globalThis as { document?: { querySelectorAll?: (selector: string) => Iterable<Place> } }).document
+  const seen: Seen[] = []
+  for (const other of doc?.querySelectorAll?.(CONTROL) ?? []) {
+    if (other === control) continue
+    const box = other.getBoundingClientRect?.()
+    if (box && box.width > 0 && box.height > 0) seen.push({ name: nameOf(other), box })
+    if (seen.length >= MOST_CONTROLS) break
+  }
+  return seen
+}
+
+/** In the same place, as high, and lined up by one side or by the middle: other words may be longer. */
+function samePlace(a: Box, b: Box): boolean {
+  const near = (p: number, q: number) => Math.abs(p - q) <= SAME_PLACE_PX
+  return near(a.top, b.top) && near(a.height, b.height) && (near(a.left, b.left) || near(a.left + a.width, b.left + b.width) || near(a.left + a.width / 2, b.left + b.width / 2))
+}
+
+/**
+ * The button that was tapped, drawn again under other words: "Come along" is
+ * "Stay home" now. It stands where it stood, and so do most of the controls
+ * round it. On a new screen something may stand in its place, but not they.
+ */
+function drawnAgain(before: Tapped, control: Place): boolean {
+  const box = control.getBoundingClientRect?.()
+  if (!before.control || !before.box || !box || before.others.length === 0) return false
+  if (before.control.isConnected !== false || before.control.tagName !== control.tagName || !samePlace(before.box, box)) return false
+  const now = controlsBut(control)
+  const kept = before.others.filter((was) => now.some((is) => is.name === was.name || samePlace(is.box, was.box)))
+  return kept.length * 2 > before.others.length
 }
 
 /** What a control is called, whatever number it shows: "Buy 10" drawn again as "Buy 12" is the same button. */
@@ -623,7 +673,7 @@ function nameOf(control: Place): string {
 function wentThrough(before: Tapped, to: Place): boolean {
   const control = controlOf(to)
   if (control === null || control === before.control) return false
-  if (before.control !== null && nameOf(control) === before.name) return false
+  if (before.control !== null && (nameOf(control) === before.name || drawnAgain(before, control))) return false
   // A canvas under a card still has its middle on show, perhaps; what counts is the spot that was tapped.
   return !(before.control === null ? before.node.isConnected !== false && touches(before.node, before.x, before.y) : isThere(before.node, before.x, before.y))
 }

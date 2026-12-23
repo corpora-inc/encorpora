@@ -280,7 +280,7 @@ What that costs you: nothing, on purpose. The guard cancels the second and later
 taps of a rapid chain — which is the only way to stop the zoom — and then
 re-dispatches the `click` the cancellation swallowed, so a control bound to
 `click` still fires on every tap. That click never reaches a disabled control
-(`disabled`, a disabled fieldset, `aria-disabled="true"`), nor one that has been
+(`disabled`, or a disabled fieldset; `aria-disabled` is clicked, as by a finger), nor one that has been
 hidden or covered since the finger went down. It is a script's click: do not let
 your own guard pass a click because `isTrusted` is false. Read `tapzoom.ts` before you build anything
 that depends on the exact ordering of `touchend` and `click`.

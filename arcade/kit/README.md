@@ -234,7 +234,10 @@ out keeps a game off the web.
 The kit asks the SDK's tap guard for `refuseTapThrough`. When a first tap brings
 a new screen, a quick second tap in the same place (within 350 ms; tapping that
 goes on, 1.2 s at most) does not click the button that came up there. A button
-tapped twice, or drawn again under the same words, takes both. This is for
+tapped twice takes both, and so does one drawn again: under the same words
+(numbers aside), or under others in the same place on the same screen. So
+"Answer 12" drawn again as "Answer 15" takes a second tap too: where that would
+answer a question no one has read, the game refuses it itself. This is for
 touch and for `click` only: a game that acts on `pointerdown`, or wants the same
 for a mouse and for keys, does that itself (`Settle` in
 [`parts/input`](../parts/README.md#input); `Shell` has it). The second click is a
