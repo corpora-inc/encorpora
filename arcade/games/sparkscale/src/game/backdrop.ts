@@ -2,12 +2,14 @@
 // garden's rocks and the nest cliff. Drawn once per size, mountain and roof
 // into bitmaps, then copied each frame.
 
-import { ROOFS, type Palette } from "./theme.ts"
+import { dressRoof } from "./roofs.ts"
+import { ROOFS, type Palette, type RoofCut } from "./theme.ts"
 import type { Stars } from "../model/places.ts"
 import { paintLandmark, paintProp } from "./looks.ts"
+import { hallEave as eaveAt, hallEnds, hallRidge as ridgeAt } from "./spots.ts"
 import { glow, mix, withAlpha } from "./sprites.ts"
 
-export type Rect = { x: number; y: number; w: number; h: number }
+export type { Rect } from "./spots.ts"
 
 function canvas(w: number, h: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
   const c = document.createElement("canvas")
@@ -83,12 +85,13 @@ export function drawSky(pal: Palette, w: number, h: number, flags: number, look 
   }
   // The star pictures the Sleeper hung, in rows across the upper sky; the newest is brightest.
   const day = look.includes(":")
-  stars.forEach((pic, k) => {
+  // The sky holds four rows: past that, the oldest make way.
+  stars.slice(-24).forEach((pic, k, up) => {
     const n = 6
     const box = Math.min(w / (n + 0.6), h * 0.095)
     const px = w * 0.03 + ((k % n) * (w * 0.94)) / n
     const py = h * 0.13 + Math.floor(k / n) * box * 1.05
-    const bright = k === stars.length - 1 ? 1 : 0.6
+    const bright = k === up.length - 1 ? 1 : 0.6
     const ink = day ? "#5a5a9a" : "#ffffff"
     g.strokeStyle = withAlpha(ink, 0.35 * bright)
     g.lineWidth = Math.max(1, box * 0.012)
@@ -136,7 +139,14 @@ export function drawSky(pal: Palette, w: number, h: number, flags: number, look 
     g.closePath()
     g.fill()
   }
-  paintLandmark(g, look.split(":")[0] as string, w * 0.16, h * 0.45, Math.min(h * 0.3, w * 0.4), pal)
+  // The landmark; on an upright frame a volcano stands taller, or it is all foot.
+  const place = look.split(":")[0] as string
+  const ls = Math.min(h * 0.3, w * 0.4)
+  g.save()
+  g.translate(w * 0.16, h * 0.45)
+  if (h > w && (place === "ember" || place === "lava")) g.scale(0.85, 1.4)
+  paintLandmark(g, place, 0, 0, ls, pal)
+  g.restore()
   ridge(g, w, h * 0.62, h * 0.22, pal.mid, 23, 4, null)
   // A soft haze where the hot springs steam.
   const haze = g.createLinearGradient(0, h * 0.45, 0, h * 0.75)
@@ -152,7 +162,7 @@ export type Eave = { x0: number; x1: number; y: number }
 
 export type House = {
   canvas: HTMLCanvasElement
-  /** The highest ridge (where Pip sits). */
+  /** The highest ridge. */
   ridgeY: number
   /** The main hall's eave (its lantern line). */
   eaveY: number
@@ -162,7 +172,7 @@ export type House = {
   eaves: Eave[]
 }
 
-type RoofColors = { tile: string; edge: string; trim: string }
+type RoofColors = { tile: string; edge: string; trim: string; cut: RoofCut }
 
 /** One building: a wall with posts and warm windows under a sweeping roof with turned-up ends. */
 function block(g: CanvasRenderingContext2D, pal: Palette, colors: RoofColors, x0: number, x1: number, ridgeY: number, eaveY: number, floorY: number, gold: boolean): void {
@@ -224,6 +234,7 @@ function block(g: CanvasRenderingContext2D, pal: Palette, colors: RoofColors, x0
   g.fillRect(x0 + w * 0.11, eaveY - band * 0.6, w * 0.78, band)
   g.fillStyle = gold ? "#fff0a0" : colors.trim
   g.fillRect(x0 + w * 0.19, ridgeY - band * 0.5, w * 0.62, band)
+  dressRoof(g, colors.cut, x0 + w * 0.08, x1 - w * 0.08, ridgeY, eaveY, w * 0.11, colors.edge, colors.trim)
   if (gold) {
     // Gilded ridge ends.
     for (const ex of [x0 + w * 0.19, x1 - w * 0.19]) {
@@ -269,10 +280,11 @@ export function drawBathhouse(pal: Palette, roof: string, fullW: number, h: numb
   const gold = grand >= 8
   const eaves: Eave[] = []
   // The hall: small at first, then wide, then lower to make room for floors above.
-  const hx0 = grand <= 0 ? w * 0.22 : w * 0.07
-  const hx1 = grand <= 0 ? w * 0.78 : w * 0.93
-  const hallRidge = top + B * (grand <= 0 ? 0.34 : grand === 1 ? 0.18 : 0.4)
-  const hallEave = top + B * (grand <= 0 ? 0.58 : grand === 1 ? 0.48 : 0.62)
+  const ends = hallEnds(grand)
+  const hx0 = w * ends[0]
+  const hx1 = w * ends[1]
+  const hallRidge = top + B * ridgeAt(grand)
+  const hallEave = top + B * eaveAt(grand)
   // Wings, behind the hall's ends.
   const wingRidge = top + B * 0.52
   const wingEave = top + B * 0.7

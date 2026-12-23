@@ -1,4 +1,4 @@
-// Two outlines everything uses.
+// Outlines everything uses.
 
 type Ctx = CanvasRenderingContext2D
 
@@ -36,4 +36,30 @@ export function blossom(g: Ctx, x: number, y: number, r: number, petal: string, 
   g.beginPath()
   g.arc(x, y, r * 0.24, 0, Math.PI * 2)
   g.fill()
+}
+
+/** A pointing hand, its fingertip at (0, 0) and pointing up. */
+export function hand(g: Ctx, s: number, fill: string, ink: string): void {
+  g.fillStyle = fill
+  g.strokeStyle = ink
+  g.lineWidth = s * 0.07
+  g.lineJoin = "round"
+  g.beginPath()
+  g.moveTo(-s * 0.1, s * 0.5)
+  g.lineTo(-s * 0.1, 0)
+  g.quadraticCurveTo(-s * 0.1, -s * 0.1, 0, -s * 0.1)
+  g.quadraticCurveTo(s * 0.1, -s * 0.1, s * 0.1, 0)
+  g.lineTo(s * 0.1, s * 0.34)
+  g.quadraticCurveTo(s * 0.2, s * 0.26, s * 0.27, s * 0.38)
+  g.quadraticCurveTo(s * 0.38, s * 0.31, s * 0.44, s * 0.44)
+  g.quadraticCurveTo(s * 0.58, s * 0.4, s * 0.58, s * 0.56)
+  g.lineTo(s * 0.55, s * 0.86)
+  g.quadraticCurveTo(s * 0.5, s * 1.08, s * 0.28, s * 1.08)
+  g.lineTo(s * 0.08, s * 1.08)
+  g.quadraticCurveTo(-s * 0.06, s * 1.06, -s * 0.16, s * 0.9)
+  g.lineTo(-s * 0.36, s * 0.62)
+  g.quadraticCurveTo(-s * 0.32, s * 0.46, -s * 0.1, s * 0.64)
+  g.closePath()
+  g.fill()
+  g.stroke()
 }

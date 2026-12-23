@@ -3,10 +3,85 @@
 // then flown by simulated children: a night they cannot fly is laid again.
 // Its three moon drops hang where those flights went, so all can be taken.
 
-import { EndlessGrower, emptyWorld, type Way } from "./endless.ts"
+import { EndlessGrower, emptyWorld, type Pattern, type Way } from "./endless.ts"
 import { steady } from "./pilot.ts"
 import { Sim, TICK_HZ, touchesThorn } from "./sim.ts"
-import type { Drop, World } from "./world.ts"
+import { arcBerries, type Drop, makeAnchor, type World } from "./world.ts"
+
+/** A garden with a rule of its own. */
+export type Special = { readonly id: string; readonly name: string; readonly mix: readonly Pattern[]; readonly bend?: (world: World) => World }
+
+const everyGap = (world: World, put: (from: number, to: number, y: number) => void): World => {
+  for (let i = 1; i < world.anchors.length; i++) {
+    const a = world.anchors[i - 1] as World["anchors"][number]
+    const b = world.anchors[i] as World["anchors"][number]
+    put(a.bx, b.bx, (a.by + b.by) / 2)
+  }
+  return world
+}
+
+/** Each comes the first time as something new, and then again in its turn. */
+export const SPECIALS: readonly Special[] = [
+  {
+    id: "moonfall",
+    name: "Moonfall night",
+    // The whole garden lies in moonlight: Bobbin floats from end to end.
+    mix: ["glide", "wave", "run", "climb"],
+    bend: (w) => {
+      w.zones.push({ kind: "moon", x: 135, y: 12, rx: 190, ry: 16 })
+      return w
+    },
+  },
+  {
+    id: "berries",
+    name: "Berry rain",
+    mix: ["run", "wave", "zigzag", "dip", "caps"],
+    bend: (w) =>
+      everyGap(w, (from, to, y) => {
+        w.berries.push(...arcBerries(from + 1.5, y - 2.4, to - 1.5, y - 2.4, 1.6, 5), ...arcBerries(from + 1.5, y - 5.6, to - 1.5, y - 5.6, -0.8, 5))
+      }),
+  },
+  { id: "dragons", name: "Dragon night", mix: ["snaps", "snaps", "run", "caps"] },
+  {
+    id: "clocks",
+    name: "Dandelion night",
+    // Every bloom but the ones by the pads blows away when it is held too long.
+    mix: ["wave", "run", "climb"],
+    bend: (w) => ({ ...w, anchors: w.anchors.map((a, i) => (i % 5 === 0 || a.motion ? a : makeAnchor(a.bx, a.by, "puff"))) }),
+  },
+  { id: "breezes", name: "Windy night", mix: ["breezes", "breezes", "run", "wave"] },
+  {
+    id: "rings",
+    name: "Night of rings",
+    mix: ["rings", "rings", "zigzag", "run"],
+  },
+  {
+    id: "dance",
+    name: "Dancing blooms",
+    mix: ["wave", "run", "climb"],
+    bend: (w) => ({ ...w, anchors: w.anchors.map((a, i) => (i < 2 ? a : makeAnchor(a.bx, a.by, "drift", { ax: i % 2 ? 1.3 : 0, ay: i % 2 ? 1.2 : 1.6, period: 3.4, phase: (i * 0.37) % 1 }))) }),
+  },
+  {
+    id: "drums",
+    name: "Big cap night",
+    // A great mushroom under every gap: fall as often as you like, and bounce.
+    mix: ["glide", "run", "wave", "zigzag"],
+    bend: (w) => {
+      w.caps.splice(0)
+      return everyGap(w, (from, to) => {
+        w.caps.push({ x: (from + to) / 2, y: 2.4, rx: 3.3, ry: 1.7, squash: 0 })
+      })
+    },
+  },
+]
+const FIRST_SPECIAL = 6
+const SPECIAL_EVERY = 3
+
+/** The special garden of a night, for a child who has flown `nights` before it: every third, from the sixth on. */
+export function specialOf(nights: number): Special | null {
+  if (nights < FIRST_SPECIAL || nights % SPECIAL_EVERY !== 0) return null
+  return SPECIALS[((nights - FIRST_SPECIAL) / SPECIAL_EVERY) % SPECIALS.length] as Special
+}
 
 const LENGTH = 270
 const LIMIT_S = 90
@@ -23,14 +98,14 @@ function seedOf(text: string): number {
   return h >>> 0
 }
 
-function lay(seed: number, ways: readonly Way[], even: number): World | null {
+function lay(seed: number, ways: readonly Way[], even: number, special: Special | null): World | null {
   const grown = emptyWorld()
-  new EndlessGrower(seed, { ways, even }).grow(grown, LENGTH + 40)
+  new EndlessGrower(seed, special ? { ways, even, mix: special.mix } : { ways, even }).grow(grown, LENGTH + 40)
   const last = grown.anchors.findLast((a) => a.x <= LENGTH && a.kind === "still")
   if (!last) return null
   const end = last.x + 12
   const within = <T extends { x: number }>(list: T[], to: number) => list.filter((o) => o.x < to)
-  const world: World = {
+  const plain: World = {
     anchors: grown.anchors.filter((a) => a.x <= last.x),
     caps: within(grown.caps, end - 5),
     thorns: within(grown.thorns, last.x),
@@ -41,10 +116,11 @@ function lay(seed: number, ways: readonly Way[], even: number): World | null {
     hoops: within(grown.hoops, last.x),
     finish: { x: end, y: last.y - 2 },
   }
+  const world = special?.bend ? special.bend(plain) : plain
   for (const want of [LENGTH / 3, (LENGTH * 2) / 3]) {
     const spot = world.anchors
       .map((a) => a.x + 4)
-      .filter((x) => Math.abs(x - want) < 32 && padFits(world, x))
+      .filter((x) => Math.abs(x - want) < 32 && padFits(world, x, special?.id === "drums"))
       .sort((a, b) => Math.abs(a - want) - Math.abs(b - want))[0]
     if (spot === undefined) return null
     world.perches.push({ x: spot, y: 7, lit: false })
@@ -53,9 +129,9 @@ function lay(seed: number, ways: readonly Way[], even: number): World | null {
 }
 
 /** A pad here is clear of everything, and one press from it catches a bloom ahead. */
-function padFits(world: World, x: number): boolean {
+function padFits(world: World, x: number, overCaps: boolean): boolean {
   if (world.thorns.some((t) => touchesThorn(t, x, 7.7, 3) || Math.abs(t.bx - x) < 2.5)) return false
-  if (world.caps.some((c) => Math.abs(c.x - x) < c.rx + 1.6) || world.zones.some((z) => Math.abs(z.x - x) < z.rx + 1)) return false
+  if ((!overCaps && world.caps.some((c) => Math.abs(c.x - x) < c.rx + 1.6)) || world.zones.some((z) => z.kind === "draft" && Math.abs(z.x - x) < z.rx + 1)) return false
   const sim = new Sim(structuredClone(world), { respawn: true })
   sim.placeAt(x, 7)
   for (let i = 0; i < 12; i++) sim.step(true)
@@ -90,11 +166,11 @@ function drops(paths: readonly Point[]): Drop[] | null {
 }
 
 /** The garden of a day. Ask for a fresh one each time it is flown: a run changes it. */
-export function tonight(day: string, ways: readonly Way[] = []): World {
+export function tonight(day: string, ways: readonly Way[] = [], special: Special | null = null): World {
   // Some nights are gentle and some bolder.
   for (let k = 0; k < 60; k++) {
     const seed = seedOf(`${day}:${k}`)
-    const world = lay(seed, ways, 0.12 + (seed % 5) * 0.08)
+    const world = lay(seed, ways, 0.12 + (seed % 5) * 0.08, special)
     if (!world) continue
     const flights = [1, 2, 3].map((n) => flight(world, n))
     if (flights.some((f) => f === null || f.falls > 2)) continue

@@ -8,7 +8,9 @@ import { Thinker } from "../core/animals.ts"
 import { PACK, type Puzzle } from "../core/puzzles.ts"
 import { TWISTS } from "../core/twists.ts"
 import { readSave } from "../save.ts"
-import { Match, PuzzleMatch } from "./match.ts"
+import { PROVEN, Search } from "../core/search.ts"
+import { CLOSE, HINTS } from "./hints.ts"
+import { HINT_NODES, Match, PuzzleMatch } from "./match.ts"
 
 const until = (m: Match) => {
   for (let i = 0; i < 2000; i++) {
@@ -112,7 +114,7 @@ test("puzzles: a wrong drop comes back out, right ones are answered, and the las
       assert.equal(p.tries, 2)
     }
     for (let i = 0; i < 9 && !p.solved; i++) {
-      const step = p.play(moveOf(p.hint(), DROP))
+      const step = p.play(moveOf(p.key(), DROP))
       assert.ok(step === "right" || step === "solved")
       if (step === "right") while (p.tick(0.1) === null) assert.ok(!p.mine)
     }
@@ -121,26 +123,85 @@ test("puzzles: a wrong drop comes back out, right ones are answered, and the las
   }
 })
 
-test("a child who follows every hint can beat the fox", () => {
-  let won = 0
-  for (let seed = 1; seed <= 4; seed++) {
-    const m = new Match({ mode: "game", who: "russetail", twist: "classic", seed, side: 0 })
-    while (!m.over) {
-      if (!m.mine) {
-        until(m)
-        continue
-      }
-      m.askHint()
-      let move: number | null = null
-      for (let i = 0; move === null && i < 5000; i++) {
-        m.tick(0.0001, 50)
-        move = m.hinted()
-      }
-      assert.ok(move !== null && m.play(move))
-    }
-    if (m.pos.result === 0) won += 1
+const hintOf = (m: Match) => {
+  assert.equal(m.askHint(), true)
+  for (let i = 0; i < 5000; i++) {
+    const hint = m.hinted()
+    if (hint) return hint
+    m.tick(0.0001, 50)
   }
-  assert.ok(won >= 3, `${won} of 4`)
+  throw new Error("no hint came")
+}
+
+test("a hint shows a row to finish or to stop, and says nothing of where", () => {
+  // Three of the child's along the ground, and nothing stops the fourth.
+  const mine = new Match({ mode: "game", who: "nodkin", twist: "classic", seed: 1, side: 0, moves: [0, 0, 1, 1, 2, 6] })
+  assert.deepEqual(hintOf(mine), { kind: "look", cells: [0, 6, 12], mine: true })
+  const theirs = new Match({ mode: "game", who: "nodkin", twist: "classic", seed: 1, side: 0, moves: [6, 0, 6, 1, 5, 2] })
+  assert.deepEqual(hintOf(theirs), { kind: "look", cells: [0, 6, 12], mine: false })
+  assert.equal(theirs.helped, true)
+})
+
+test("a hint never points at a drop that loses, and never past a win that can be forced", () => {
+  let pointed = 0
+  let forced = 0
+  for (let seed = 1; seed <= 30; seed++) {
+    const m = new Match({ mode: "game", who: "bristlenub", twist: "classic", seed, side: 0 })
+    // Some way into a game: a win is in sight in some of them.
+    for (let i = 0; i < 6 + (seed % 5) * 4 && !m.over; i++) m.pos.play(new Thinker(m.pos, m.mine ? CHILDREN.middle : m.animal, seed * 7 + i).finish())
+    if (!m.mine) continue
+    const hint = hintOf(m)
+    const { scores } = new Search(m.pos, { depth: 40, nodes: HINT_NODES * 2, margin: CLOSE, farsight: true }).finish()
+    const best = scores[0] as { move: number; score: number }
+    if (best.score >= PROVEN) {
+      forced += 1
+      assert.equal(hint.kind, "look", `seed ${seed}: a win is the child's to find`)
+    }
+    if (hint.kind !== "move") continue
+    pointed += 1
+    const said = scores.find((x) => x.move === hint.move) as { move: number; score: number }
+    assert.ok(best.score <= -PROVEN || said.score > -PROVEN, `seed ${seed}: it loses`)
+  }
+  assert.ok(pointed >= 6 && forced >= 4, `${pointed} pointed, ${forced} wins in sight`)
+})
+
+test("three hints a game, two drops between them, kept with the game, and none where no help is the point", () => {
+  let m = new Match({ mode: "game", who: "hoolow", twist: "classic", seed: 5, side: 0 })
+  let given = 0
+  for (let turn = 0; turn < 12 && !m.over; turn++) {
+    if (m.askHint()) given += 1
+    assert.equal(m.askHint(), false, "not two in one turn")
+    m.play(new Thinker(m.pos, CHILDREN.careful, 3).finish())
+    if (!m.over) m.pos.play(new Thinker(m.pos, CHILDREN.careful, 4).finish())
+    // Leaving and coming back does not fill it again.
+    const kept = readSave(JSON.parse(JSON.stringify({ resume: m.resume() }))).resume
+    if (kept) m = new Match(kept)
+    assert.equal(m.hints.used, given)
+  }
+  assert.equal(given, HINTS.most)
+  for (const start of [{ mode: "run" }, { mode: "game", bare: true }] as const) {
+    const none = new Match({ ...start, who: "nodkin", twist: "classic", seed: 1, side: 0, moves: [3, 3] })
+    assert.deepEqual([none.askHint(), none.canUndo(), none.canTakeBack(), none.helped], [false, false, false, false])
+  }
+  const bare = new Match({ mode: "game", bare: true, who: "nodkin", twist: "classic", seed: 1, side: 0, moves: [3, 3] })
+  assert.equal(readSave(JSON.parse(JSON.stringify({ resume: bare.resume() }))).resume?.bare, true)
+})
+
+test("in a puzzle a hint shows the fruit first, and the drop only after two that came back out", () => {
+  for (const [i, puzzle] of (PACK as Puzzle[]).entries()) {
+    const p = new PuzzleMatch(puzzle)
+    const first = p.hint()
+    assert.equal(first.kind, "look", `puzzle ${i + 1}`)
+    if (first.kind === "look") assert.equal(first.mine, puzzle.kind === "win")
+    assert.equal(p.shown, false)
+    for (let k = 0; k < 2; k++) {
+      const wrong = p.pos.legal().find((c) => c !== puzzle.key) as number
+      assert.equal(p.play(wrong), "wrong", `puzzle ${i + 1}`)
+      while (p.tick(0.1) !== "returned") assert.ok(!p.mine)
+    }
+    assert.deepEqual(p.hint(), { kind: "move", move: moveOf(puzzle.key, DROP) })
+    assert.equal(p.shown, true)
+  }
 })
 
 test("the drop that lost comes back once, the child to move, and never in a run", () => {
@@ -162,6 +223,17 @@ test("the drop that lost comes back once, the child to move, and never in a run"
   assert.equal(lose("run").canTakeBack(), false)
   const won = new Match({ mode: "game", who: "nodkin", twist: "classic", seed: 1, side: 1, moves: [0, 3, 0, 3, 1, 3, 6, 3] })
   assert.equal(won.canTakeBack(), false, "nor is a win")
+})
+
+test("taking it back is worth the while only when the turn it returns to is not lost already", () => {
+  // One row of theirs, and one drop that stops it.
+  const one = new Match({ mode: "game", who: "nodkin", twist: "classic", seed: 1, side: 0, moves: [0, 3, 0, 3, 1, 3, 6, 3] })
+  assert.deepEqual([one.canTakeBack(), one.backHelps()], [true, true])
+  // Theirs along the ground with both ends open: whichever end is stopped, the other is there.
+  const two = new Match({ mode: "game", who: "nodkin", twist: "classic", seed: 1, side: 0, moves: [6, 2, 0, 3, 6, 4, 1, 5] })
+  assert.equal(two.pos.result, 1)
+  assert.deepEqual([two.canTakeBack(), two.backHelps()], [true, false])
+  assert.equal(two.pos.moves.length, 8, "and looking changes nothing")
 })
 
 test("a game picked up again is played by the animal that began it, as sleepy as it was", () => {

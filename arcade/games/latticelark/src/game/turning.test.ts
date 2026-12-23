@@ -22,6 +22,16 @@ test("a quick tap somewhere else on the new screen is answered at once", () => {
   assert.ok(t.click())
 })
 
+test("three quick taps on Next are all the last screen's; two quick taps on the new one are both its own", () => {
+  const t = new Turning()
+  t.down(300, 790, 1000)
+  t.turned(1050)
+  assert.equal(t.down(300, 790, 1150), false)
+  assert.equal(t.down(300, 790, 1300), false)
+  assert.ok(t.down(80, 200, 1320))
+  assert.ok(t.down(80, 200, 1400), "the same square again, soon after the board came")
+})
+
 test("a press that changes the screen leaves no click behind on it", () => {
   const t = new Turning()
   assert.ok(t.down(12, 720, 1000))

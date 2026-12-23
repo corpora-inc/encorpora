@@ -41,9 +41,10 @@ export type StageAction =
   | { readonly a: "berry"; readonly combo: number }
   | { readonly a: "drop"; readonly index: number }
   | { readonly a: "bounce"; /** 0..1. */ readonly weight: number }
-  | { readonly a: "fling" | "hoop" | "draft" | "moonlight" | "puff" | "pad" | "help" | "hop" | "back" | "bump" | "soft" }
+  | { readonly a: "fling" | "hoop" | "draft" | "moonlight" | "puff" | "pad" | "help" | "hop" | "back" | "bump" | "soft" | "nearly" | "now" }
   | { readonly a: "pop"; readonly why: "thorn" | "mist" }
   | { readonly a: "arrive"; readonly steps: readonly number[] }
+  | { readonly a: "friend"; readonly step: number }
   | { readonly a: "milestone"; readonly big: boolean }
   | { readonly a: "gift" | "best" | "tap" }
 
@@ -53,7 +54,7 @@ export type StageListener = {
 }
 
 /** The place Bobbin is in, and how far through the flight, 0..1. */
-export type Where = { readonly look: Look; readonly progress: number }
+export type Where = { readonly look: Look; readonly progress: number; /** Tonight's garden: its own music, wherever it lies. */ readonly night?: boolean }
 
 export class Stage {
   listener: StageListener | null = null
@@ -65,8 +66,8 @@ export class Stage {
   state(state: StageState, level = 0, where: Where = this.where): void {
     const rounded = Math.round(level * 8) / 8
     const progress = Math.round(where.progress * 20) / 20
-    if (state === this.now && rounded === this.level && where.look === this.where.look && progress === this.where.progress) return
-    this.where = { look: where.look, progress }
+    if (state === this.now && rounded === this.level && where.look === this.where.look && where.night === this.where.night && progress === this.where.progress) return
+    this.where = { look: where.look, progress, ...(where.night ? { night: true } : {}) }
     this.now = state
     this.level = rounded
     this.listener?.state(state, rounded, this.where)
@@ -85,8 +86,18 @@ type Said = Names<typeof SCORE>
 /** The part of the engine the game uses; the tests listen in its place. */
 export type Band = Pick<Music<Said["state"], Said["cue"], Said["sound"]>, "to" | "set" | "cue" | "sound">
 
-/** Each place's music: the later ones share with the one they are most like. */
-const PLACE_STATES: Readonly<Record<Look, Said["state"]>> = { meadow: "dusk", falls: "falls", peaks: "peaks", moor: "moor", dell: "dusk", canyon: "falls", frost: "peaks", comet: "moor" }
+/** Each place has a music of its own, and so has tonight's garden. `octave`: how many steps its scale has. */
+export const PLACE_STATES: Readonly<Record<Look | "night", { readonly state: Said["state"]; readonly octave: number }>> = {
+  meadow: { state: "dusk", octave: 8 },
+  falls: { state: "falls", octave: 5 },
+  peaks: { state: "peaks", octave: 5 },
+  moor: { state: "moor", octave: 7 },
+  dell: { state: "dell", octave: 5 },
+  canyon: { state: "canyon", octave: 7 },
+  frost: { state: "frost", octave: 5 },
+  comet: { state: "comet", octave: 7 },
+  night: { state: "night", octave: 5 },
+}
 
 /** Between the notes of a flight played back at the lantern: a third of a beat. */
 const ECHO_MS = 238
@@ -97,6 +108,7 @@ export class Player implements StageListener {
   private readonly over: () => boolean
   private readonly later: (run: () => void, ms: number) => void
   private at: Said["state"] | null = null
+  private here = PLACE_STATES.meadow
   private readonly turns = new Map<Said["sound"], number>()
 
   /** `over`: time is up, and nothing may start the music again. */
@@ -129,13 +141,19 @@ export class Player implements StageListener {
         this.at = "lantern"
         return
       default:
-        this.go(PLACE_STATES[where.look])
+        this.here = PLACE_STATES[where.night ? "night" : where.look]
+        this.go(this.here.state)
         this.band.set({
           intensity: state === "streak" ? 0.5 + level / 2 : state === "rush" ? 0.4 + level * 0.6 : state === "fall" ? 0.1 : 0.25,
           danger: state === "danger" ? 1 : 0,
           progress: Math.max(0, Math.min(1, where.progress)),
         })
     }
+  }
+
+  /** A step of the game's tune, which is written in eight to the octave, in the scale of the place. */
+  private fit(step: number): number {
+    return this.here.octave >= 7 ? step : Math.round((step * this.here.octave) / 7)
   }
 
   /** One of `n` degrees: never the same twice running. */
@@ -152,7 +170,7 @@ export class Player implements StageListener {
     switch (action.a) {
       case "catch":
         // A long chain climbs the same tune an octave up, turn about.
-        band.sound("catch", { degree: action.step + (Math.floor((action.chain - 1) / 16) % 2 === 1 ? 8 : 0), weight: Math.min(1, 0.4 + action.chain / 40) })
+        band.sound("catch", { degree: this.fit(action.step) + (Math.floor((action.chain - 1) / 16) % 2 === 1 ? this.here.octave : 0), weight: Math.min(1, 0.4 + action.chain / 40) })
         if (action.answers > 0) band.sound("answer", { weight: action.answers / 2 })
         return
       case "release":
@@ -164,6 +182,9 @@ export class Player implements StageListener {
         return
       case "drop":
         band.sound("drop", { degree: action.index })
+        return
+      case "friend":
+        band.sound("friend", { degree: this.fit(action.step) })
         return
       case "bounce":
         band.sound("bounce", { weight: action.weight, degree: this.turn("bounce", 3) })
@@ -178,7 +199,7 @@ export class Player implements StageListener {
         band.cue("arrive")
         action.steps.slice(-ECHOES).forEach((degree, i) => {
           this.later(() => {
-            if (!this.over()) band.sound("echo", { degree })
+            if (!this.over()) band.sound("echo", { degree: this.fit(degree) })
           }, (i + 1) * ECHO_MS)
         })
         return

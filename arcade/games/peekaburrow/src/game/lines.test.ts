@@ -104,3 +104,8 @@ test("what Nod says of doors met before is so, and a new door is the way on when
   assert.ok(times.met > 100 && times.same > 20, JSON.stringify(times))
   assert.ok(times.slip > times.met + times.same, `a gentle word is still what a slip mostly brings: ${JSON.stringify(times)}`)
 })
+
+test("golden lines say what the game knows: petals and Nod, and never that it was all remembered", () => {
+  const lines = new Lines()
+  for (let i = 0; i < 300; i++) assert.doesNotMatch(lines.gold(), /memory|mind|rememb|knew/i)
+})

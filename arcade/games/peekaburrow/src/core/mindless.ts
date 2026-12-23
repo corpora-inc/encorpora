@@ -8,11 +8,12 @@ import { Game, type Setup, type Turned } from "./game.ts"
 import { daisiesFor } from "./hills.ts"
 import { Mind, type Traits } from "./mind.ts"
 
-/** A hill alone. `careful`: how the thinking child remembers. `asks`: Nod is woken as a door is opened, whenever he can be. */
-export function hillPlay(setup: Setup, seed: number, careful: Traits, asks = false): Play<number> & { readonly game: Game; readonly last: () => Turned | null } {
+/** A hill alone. `careful`: how the thinking child remembers. `asks`: Nod is woken as a door is opened, whenever he can be. `greeted`: the good morning, every door open at the start, is looked at as a gust is. */
+export function hillPlay(setup: Setup, seed: number, careful: Traits, asks = false, greeted = false): Play<number> & { readonly game: Game; readonly last: () => Turned | null } {
   const game = new Game(setup)
   const mind = new Mind(careful, seed)
   const nod = stream(seed, "nod")
+  if (greeted && setup.hello > 0) for (const c of nod.shuffle(game.closed())) mind.saw(c)
   let last: Turned | null = null
   return {
     game,
