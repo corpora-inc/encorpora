@@ -115,3 +115,56 @@ export function layoutFor(width: number, height: number, safe: Insets, jar: Jar)
     call: { x: left, y: oy + scale * 1.6, w: innerW, h: 60 },
   }
 }
+
+/** How the title's dragon flies: about (x, y), this far to each side and up and down, this big. Jar units. */
+export type Flight = { readonly x: number; readonly y: number; readonly sway: number; readonly bob: number; readonly size: number }
+
+/** What a dragon of size 1 reaches from its middle, facing either way: horns and wings, tail, feet. */
+const REACH = { side: 0.98, up: 0.8, down: 0.44 }
+
+/** Every place the title's dragon comes to, jar units. */
+export const reachOf = (f: Flight): { l: number; t: number; r: number; b: number } => ({
+  l: f.x - f.sway - f.size * REACH.side,
+  t: f.y - f.bob - f.size * REACH.up,
+  r: f.x + f.sway + f.size * REACH.side,
+  b: f.y + f.bob + f.size * REACH.down,
+})
+
+/** Letters drawn wider than here (another machine's font) grow a box by up to this share of its width, half to each side; and a few pixels of air. */
+const WIDER = 0.06
+const AIR = 5
+
+/** Where the title's dragon has the most room to itself: in the jar, with none of these boxes (pixels, as they are measured) over any of it, nor in letters a little wider. */
+export function flightFor(jar: Jar, layout: Layout, boxes: readonly Rect[]): Flight {
+  const middle = jar.width / 2
+  let l = 0
+  let r = jar.width
+  let t = 0
+  let b = jar.depth * 0.72
+  for (const box of boxes) {
+    const beside = (box.w * WIDER) / 2 + AIR
+    const bl = (box.x - beside - layout.ox) / layout.scale
+    const bt = (box.y - AIR - layout.oy) / layout.scale
+    const br = (box.x + box.w + beside - layout.ox) / layout.scale
+    const bb = (box.y + box.h + AIR - layout.oy) / layout.scale
+    if (br <= l || bl >= r || bb <= t || bt >= b) continue
+    // Whichever way out of its way costs the least room.
+    const ways = [(r - l) * (b - Math.max(t, bb)), (r - l) * (Math.min(b, bt) - t), (r - Math.max(l, br)) * (b - t), (Math.min(r, bl) - l) * (b - t)]
+    const best = ways.indexOf(Math.max(...ways))
+    if (best === 0) t = bb
+    else if (best === 1) b = bt
+    else if (best === 2) l = br
+    else r = bl
+  }
+  const w = r - l
+  const hgt = b - t
+  const size = Math.max(0.5, Math.min(jar.width * 0.4, (w * 0.94) / (REACH.side * 2), (hgt * 0.92) / (REACH.up + REACH.down)))
+  const sway = Math.max(0, Math.min(jar.width * 0.13, w / 2 - size * REACH.side))
+  const spare = hgt - size * (REACH.up + REACH.down)
+  const bob = Math.max(0, Math.min(0.35, spare / 2))
+  // Nearer the middle of the jar than the edge of its room, and never out of it.
+  const x = Math.max(l + size * REACH.side + sway, Math.min(r - size * REACH.side - sway, middle))
+  const top = t + size * REACH.up + bob
+  const y = Math.max(top, Math.min(b - size * REACH.down - bob, Math.max(top, jar.depth * 0.34)))
+  return { x, y, sway, bob, size }
+}

@@ -65,3 +65,14 @@ export function starRow(bits: number, label: string | null = null): HTMLElement 
   for (let i = 0; i < 3; i++) row.append(h("span", { class: (bits >> i) & 1 ? "star on" : "star" }))
   return row
 }
+
+/** Where an element stands in the screen, in pixels: its place in the layout, whatever it is doing just now (rising, glowing, bobbing). */
+export function boxOf(el: HTMLElement): { x: number; y: number; w: number; h: number } {
+  let x = 0
+  let y = 0
+  for (let at: HTMLElement | null = el; at; at = at.offsetParent as HTMLElement | null) {
+    x += at.offsetLeft
+    y += at.offsetTop
+  }
+  return { x, y, w: el.offsetWidth, h: el.offsetHeight }
+}

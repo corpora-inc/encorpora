@@ -244,14 +244,14 @@ of each it has met by then:
 
 | Session | place | goal | page | dragon | grown | look | twist | New since |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 1 | 3 | 9 | 0 | 0 | 2 | 0 | 15 |
-| 5 | 4 | 12 | 9 | 1 | 0 | 9 | 3 | 23 |
-| 10 | 4 | 12 | 10 | 2 | 0 | 14 | 8 | 12 |
-| 20 | 4 | 12 | 10 | 4 | 0 | 18 | 11 | 12 |
-| 50 | 6 | 18 | 10 | 6 | 1 | 27 | 12 | 27 |
-| 100 | 6 | 18 | 10 | 6 | 1 | 36 | 12 | 23 |
+| 1 | 1 | 3 | 9 | 0 | 0 | 3 | 0 | 16 |
+| 5 | 4 | 12 | 9 | 0 | 0 | 18 | 1 | 28 |
+| 10 | 5 | 15 | 10 | 1 | 0 | 25 | 3 | 21 |
+| 20 | 6 | 18 | 10 | 2 | 1 | 28 | 7 | 16 |
+| 50 | 6 | 18 | 10 | 4 | 3 | 37 | 11 | 21 |
+| 100 | 6 | 18 | 10 | 6 | 5 | 47 | 12 | 25 |
 
-The longest wait for something new: 8 sessions.
+The longest wait for something new: 8 sessions in a hundred, 4 in the first fifty.
 
 `tools/career.test.ts` holds it for a middling and a clumsy child over sixty
 days, at five minutes a day and at two: all six jars played, the first four within

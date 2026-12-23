@@ -71,10 +71,31 @@ export type RunRecord = {
 }
 
 /** Something new a run brought: a look, a place, or a dragon grown a size. */
+/** Many looks of one shelf at once, as a child back with an older save has: one piece of news, not ten. */
+export type Heap = { readonly shelf: Shelf; readonly items: readonly Item[] }
 export type News = { readonly item: Item } | { readonly jar: JarId } | { readonly mate: JarId; readonly age: Age }
 
 /** One piece of news, by name, as the save keeps it. */
 export const newsKey = (n: News): string => ("item" in n ? itemKey(n.item) : "jar" in n ? `jar:${n.jar}` : `age:${n.mate}:${n.age}`)
+
+const SHELVES: readonly Shelf[] = ["hat", "glass", "trail", "parasol"]
+/** In `told`: the parasols a child had earned before there were any have been put up as news. */
+const PARASOLS_CAME = "parasols-came"
+/** From this many looks of one shelf, they are told together. In play they come one or two at a time, each by its name. */
+const HEAP = 5
+
+/** News as a card shows it: a heap of one shelf's looks as one piece, first of all. */
+export function onCard(news: readonly News[]): (News | Heap)[] {
+  const heaps: Heap[] = []
+  let rest = news
+  for (const shelf of SHELVES) {
+    const items = rest.flatMap((n) => ("item" in n && n.item.shelf === shelf ? [n.item] : []))
+    if (items.length < HEAP) continue
+    heaps.push({ shelf, items })
+    rest = rest.filter((n) => !("item" in n && n.item.shelf === shelf))
+  }
+  return [...heaps, ...rest]
+}
 
 export type RunResult = {
   /** A new best for this jar (or today's jar). */
@@ -238,16 +259,23 @@ export class Seam {
   }
 
   /** A card has drawn these. */
-  tell(news: readonly News[]): void {
-    const fresh = news.map(newsKey).filter((key) => !this.save.told.includes(key))
+  tell(news: readonly (News | Heap)[]): void {
+    const fresh = news.flatMap((n) => ("shelf" in n ? n.items.map(itemKey) : [newsKey(n)])).filter((key) => !this.save.told.includes(key))
     if (fresh.length === 0) return
     this.save.told.push(...fresh)
     void this.store()
   }
 
-  /** A save from before news was kept: whatever is in it, the child knows of. */
+  /**
+   * A save from before news was kept: whatever is in it, the child knows of.
+   * Except the parasols: they came with this version, to a child who had
+   * already earned up to ten of them. Those are news, once.
+   */
   private knowing(save: SaveData): SaveData {
-    if (save.told.includes(TOLD_ALL)) save.told = this.tellable(save).map(newsKey)
+    const older = save.told.includes(TOLD_ALL)
+    if (older) save.told = this.tellable(save).map(newsKey)
+    // An old best says it too: a save of that child's, written before this was put right.
+    if ((older || Object.keys(save.oldBest).length > 0) && !save.told.includes(PARASOLS_CAME)) save.told = [...save.told.filter((key) => !key.startsWith("parasol:")), PARASOLS_CAME]
     return save
   }
 
