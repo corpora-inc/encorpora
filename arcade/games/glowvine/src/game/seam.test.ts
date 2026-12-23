@@ -182,7 +182,7 @@ test("a level is one round: begun once, ended with its moon drops, reported", as
   seam.beginRound()
   assert.equal(of("round.begin").length, 1)
   const result = seam.finishLevel(level(2), 0b101, 12, 1440)
-  assert.deepEqual(of("round.end").map((c) => c.input), [2])
+  assert.deepEqual(of("round.end").map((c) => c.input), [3], "two drops and the lantern")
   assert.deepEqual(of("report")[0]?.input, { name: "level-finished", level: 2, drops: 2, seconds: 12 })
   assert.equal(result.newDrops, 2)
   assert.equal(result.firstFinish, true)

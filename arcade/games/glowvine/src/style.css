@@ -1129,6 +1129,11 @@ button:disabled {
   background: #d7f6ff;
   box-shadow: 0 0 22px rgba(191, 239, 255, 0.9);
 }
+/* Had from an earlier flight. */
+.big-moon.had {
+  background: rgba(215, 246, 255, 0.3);
+  box-shadow: 0 0 0 3px rgba(215, 246, 255, 0.8);
+}
 .big-moons.still .big-moon {
   animation: none;
 }
@@ -1274,6 +1279,40 @@ button:disabled {
   }
   .screen.results {
     padding-right: calc(var(--right) + var(--pad));
+  }
+  /* The lantern has the left; the card keeps to what is left of the width. */
+  .screen.results .result-card {
+    max-width: calc(100% - 17vw);
+    gap: 12px;
+    padding: 10px 14px;
+  }
+  .screen.results .result-level {
+    font-size: 14px;
+    white-space: normal;
+    text-align: center;
+  }
+  .screen.results .big-moons {
+    gap: 8px;
+  }
+  .screen.results .big-moon {
+    width: 32px;
+    height: 32px;
+  }
+  .screen.results .big-moon::after {
+    width: 26px;
+    height: 26px;
+    left: 12px;
+    top: -7px;
+  }
+  .screen.results .primary.next {
+    padding: 8px 16px;
+  }
+  .screen.results .again {
+    padding: 8px 14px;
+  }
+  .screen.results .offer {
+    padding: 8px 14px;
+    font-size: 15px;
   }
   .result-main {
     flex: 0 1 auto;
@@ -1628,5 +1667,12 @@ button:disabled {
   }
   .grid {
     grid-auto-rows: auto;
+  }
+}
+
+/* The smallest phone on its side: the song's lights give way too. */
+@media (max-height: 460px) and (max-width: 640px) {
+  .screen.results .song {
+    display: none;
   }
 }

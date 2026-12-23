@@ -10,8 +10,13 @@ the next note of a tune.
 Moon drops (three a level) are what there is to aim for. The first of all is
 in the cradle of the first swing, the early ones on the good line, the later
 ones high over a bloom or low under a bramble, with berries leading to them.
-Until a child has six, a dotted line shows where letting go now would fly to,
-and turns gold when it meets the drop. One had already hangs there as a pale
+Until a child has twelve, the way is shown: dots along the flight to come light
+up one by one, a ring draws in on the drop, two notes rise, and dots and ring
+turn gold when it is time to let go. The gold lasts a third of a second or
+more, and a child who answers it a quarter of a second late still has the drop
+(four times in five and better, `src/game/run.test.ts`), for a drop floats to
+meet Bobbin from further off the fewer a child has (`callOf`). With twelve it
+is the child's own eye. One had already hangs there as a pale
 outline, and its moon at the top is ringed. Berries mark the easy line between blooms. Red caps bounce
 Bobbin back up. Puffs hold for a moment and then blow away. Some blooms
 drift. Brambles pop Bobbin, and so does the mist at the bottom. In a level
@@ -23,7 +28,7 @@ the rise flies on. `node tools/fair.ts` prints every level and Endless flown by
 three simulated children and twelve blind fingers, and `src/fair.test.ts`
 holds it: every blind finger is slower than the steady child and the learner on
 every level, and a child who aims takes more moon drops than one who does not
-(1.7 a level to 0.7).
+(1.7 a level to 0.6).
 
 - **Levels**: 40, in eight worlds of five, each about 290 to 400 m with three
   or four lily pads. Each world brings something of its own, then mixes it
@@ -53,14 +58,21 @@ every level, and a child who aims takes more moon drops than one who does not
 - **Tonight's garden**: opens after level 5. A new course each day, the same
   all day, laid from the date and flown by three simulated children before a
   child sees it; its drops hang where they flew. A night missed costs nothing.
+  From the sixth night on, every third garden has a rule of its own, eight in
+  turn: moonfall, berry rain, dragons, dandelions, wind, rings, dancing blooms,
+  great caps.
+- **Coming back**: after the menu or a pause the flight is held still until the
+  child presses: on the vine that press is the hand that held it, in the air it
+  only sets things going.
 - **Endless**: opens after level 3. The course grows from a pool of 14
   patterns, and four more as their worlds are met, never the same twice in a
   row, harder up to 1,200 m, and then with fewer and fewer rests. Every 300 m it passes into another place: the
   worlds a child has been to and a glimpse of the next. A signpost stands every
   100 m, and the best distance stands as a pole of light with a "BEST" ribbon.
   A fall can be undone twice a run by a problem ("Float back up").
-- **Wardrobe**: 15 furs, 15 hats, 14 vine glows, 13 trails and 16 friends that
-  fly along behind Bobbin, earned by moon
+- **Wardrobe**: 15 furs, 15 hats, 14 vine glows, 13 trails and 16 friends, each
+  with a drawing, a way of flying and a gift of its own (to point out a moon
+  drop, to sing the next note, to light the way), earned by moon
   drops, berries, metres in Endless, golden lanterns, or nights in the garden.
   Points buy many of them sooner (`skus`, priced by the host). What play earns
   is shown on the card that earned it, with a tap to wear it, and marked in
@@ -78,17 +90,18 @@ without something new before the fiftieth.
 | By session | New things so far | Come since the last row |
 |---|---|---|
 | 1 | 15 | level 1, a place: Dusk Meadow, level 2, level 3, Endless, level 4, fur: mint, fur: berry, fur: ember, hat: acorn, hat: beanie, glow: rose, glow: lilac, fur: moss, trail: petals |
-| 5 | 50 | level 5, level 6, a place: Lantern Falls, Tonight's garden, level 7, level 8, level 9, fur: sky, hat: flowers, glow: aqua, hat: feather, hat: bell, level 10, level 11, a place: Starfall Peaks, level 12, level 13, level 14, glow: ember, trail: stars, trail: notes, level 15, level 16, a place: Breezy Moor, level 17, level 18, fur: night, glow: frost, trail: leaves, level 19, level 20, level 21, a place: Snapdragon Dell, level 22, fur: coral |
-| 10 | 80 | level 23, level 24, level 25, level 26, a place: Ring Canyon, level 27, hat: wizard, fur: storm, hat: mushroom, level 28, level 29, level 30, level 31, a place: Frost Hollow, glow: rainbow, level 32, level 33, level 34, level 35, fur: gold, hat: crown, trail: snow, level 36, a place: Comet Garden, level 37, level 38, level 39, hat: snap, level 40, glow: moss |
-| 20 | 89 | trail: bubbles, trail: hearts, friend: pim, hat: earmuffs, hat: lantern, friend: dot, fur: snow, trail: rainbow, friend: zizz |
-| 50 | 104 | glow: aurora, friend: skim, fur: twilight, hat: halo, friend: lum, trail: moons, friend: rosy, friend: hum, glow: candy, glow: galaxy, friend: reed, glow: sunset, friend: ash, fur: peach, friend: sunny |
-| 100 | 117 | friend: fuzz, trail: confetti, trail: comets, friend: glint, glow: ocean, fur: comet, friend: velvet, friend: jet, fur: opal, friend: clover, glow: firework, friend: star, hat: comet |
+| 5 | 48 | level 5, level 6, a place: Lantern Falls, Tonight's garden, level 7, level 8, fur: sky, hat: flowers, glow: aqua, hat: feather, level 9, level 10, level 11, a place: Starfall Peaks, level 12, hat: bell, trail: stars, level 13, level 14, level 15, fur: night, glow: ember, glow: frost, trail: bubbles, trail: leaves, level 16, a place: Breezy Moor, level 17, level 18, level 19, level 20, hat: wizard, trail: notes |
+| 10 | 84 | level 21, a place: Snapdragon Dell, level 22, level 23, level 24, fur: coral, fur: storm, hat: mushroom, level 25, level 26, a place: Ring Canyon, level 27, level 28, level 29, glow: rainbow, level 30, a garden: Moonfall night, level 31, a place: Frost Hollow, level 32, level 33, fur: gold, hat: crown, hat: snap, trail: snow, level 34, level 35, level 36, a place: Comet Garden, level 37, level 38, hat: earmuffs, level 39, level 40, glow: moss, friend: pim |
+| 20 | 96 | a garden: Berry rain, trail: hearts, friend: dot, friend: zizz, a garden: Dragon night, fur: snow, hat: lantern, friend: skim, a garden: Dandelion night, trail: rainbow, friend: lum, a garden: Windy night |
+| 50 | 118 | friend: flit, glow: aurora, a garden: Night of rings, friend: hoot, a garden: Dancing blooms, hat: halo, fur: twilight, friend: wobble, a garden: Big cap night, friend: trundle, trail: moons, friend: pip, friend: fold, glow: galaxy, friend: mizzle, glow: candy, friend: whirr, friend: curl, glow: sunset, fur: peach, trail: comets, friend: bristle |
+| 100 | 125 | trail: confetti, fur: comet, friend: twink, glow: ocean, fur: opal, hat: comet, glow: firework |
 
 ## Its sound
 
 The score is `Moonvine` (`arcade/parts/music/scores/glowvine.ts`), played by the
-arcade's music engine: a night garden on the harmonics of one low string, in
-four modes, each shared by two places. It thickens with a run of sweet releases, thins after
+arcade's music engine: a night garden on the harmonics of one low string, with
+a system, a pace, instruments and a form of its own for each of the eight places
+and for tonight's garden. It thickens with a run of sweet releases, thins after
 a fall, and darkens low over the mist. Each catch plays the next step of a tune.
 A sweet release slides up to a note that hangs in the air, and the next catch
 answers it: that is the sound of this game. `src/game/score.test.ts` holds what
@@ -96,8 +109,8 @@ play says to it.
 
 ## The seam with AMP
 
-- **Rounds**: a level is one round, and its score is the moon drops taken
-  (0 to 3). An endless run is one round, and its score is the metres flown.
+- **Rounds**: a level, or a garden, is one round, and its score is the moon
+  drops taken, one for the lantern and one more without a fall (up to 5). An endless run is one round, and its score is the metres flown.
 - **Problems**: `chest` is the seed pod on the results card once three
   lanterns have been reached, and waits there until it is opened. `revive` is "Float back up" after a fall in endless. Neither
   is asked in the middle of a swing. Every outcome gets about a second of the

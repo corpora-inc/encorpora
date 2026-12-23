@@ -163,8 +163,10 @@ jobs:
       - name: The game's acceptance check
         if: ${{ !cancelled() && steps.playwright.outcome == 'success' }}
         run: npm run --prefix "arcade/games/${{ matrix.game }}" accept
+      # A red run keeps them to show the fault. A run started by hand keeps them too: whoever asked
+      # for it wants to look at every screen as Linux drew it, green or red.
       - name: Keep the check's screenshots and clips
-        if: failure()
+        if: ${{ !cancelled() && (failure() || github.event_name == 'workflow_dispatch') }}
         uses: actions/upload-artifact@v4
         with:
           name: arcade-check-${{ matrix.game }}

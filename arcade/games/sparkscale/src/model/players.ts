@@ -6,10 +6,12 @@
 //
 // All three buy as a hand can: one thing at a time, seconds apart.
 //
-//   careless: a young child. Taps a lot, buys the cheapest thing it can, greets
-//             visitors only now and then, takes the first charm.
-//   middle:   taps in bursts, buys what the game points at, or something else
-//             it can afford after waiting a while.
+//   careless: a young child. Taps a lot, looks for what the springs need one
+//             time in three and else buys the cheapest thing (any one, when
+//             they cost the same), greets visitors only now and then, takes
+//             the first charm.
+//   middle:   taps in bursts, two times in three buys what the springs need,
+//             and else whatever takes its fancy.
 //   careful:  buys by payback and saves for the best, greets every visitor,
 //             puts the best friends in the nests, picks the strongest charm.
 
@@ -51,8 +53,7 @@ export type SessionReport = {
   session: number
   /** Longest stretch in the session with nothing affordable, seconds. */
   longestDry: number
-  /** Share of the session's seconds in which the best purchase could be afforded, and in which everything on sale could. */
-  bestShare: number
+  /** Share of the session's seconds in which everything on sale could be afforded. */
   allShare: number
   bought: number
   mountain: number
@@ -73,6 +74,8 @@ export type PlayerReport = {
   sessions: SessionReport[]
   /** Session (1-based) and minute of play when each thing first happened. */
   firsts: Record<string, { session: number; minute: number }>
+  /** Minutes of play each mountain took, in the order they were left. */
+  minutesOn: { mountain: number; minutes: number }[]
   state: State
 }
 
@@ -82,7 +85,15 @@ export const AWAY_PATTERN = [2, 5, 3, 14, 1.5, 6, 20, 4] as const
 /** Seconds between one purchase and the next: a hand that finds the button, and an eye that reads it. */
 export const HAND: Readonly<Record<Kind, number>> = { careless: 1.5, middle: 2, careful: 1.5 }
 
-export type SimOptions = { sessions?: number; minutes?: number; step?: number; seed?: number; hand?: number }
+/** How often each looks for what the springs need before it buys. */
+export const CARE: Readonly<Record<Kind, number>> = { careless: 0.35, middle: 0.65, careful: 1 }
+
+export type SimOptions = {
+  /** A place already under way, as its save was read; else a new child's. Its first visit begins at once. */
+  from?: State
+  /** Stop once this many moves are made (from here). */
+  moves?: number
+   sessions?: number; minutes?: number; step?: number; seed?: number; hand?: number }
 
 /** The save written and read back: what a child finds after closing the game. */
 function reopen(s: State, now: number): State {
@@ -115,12 +126,21 @@ export function simulate(kind: Kind, options: SimOptions = {}): PlayerReport {
   const minutes = options.minutes ?? 8
   const step = options.step ?? 0.5
   const hand = options.hand ?? HAND[kind]
-  let s = newState(options.seed ?? 12345)
+  let s = options.from ? structuredClone(options.from) : newState(options.seed ?? 12345)
+  /** Minutes of play on each mountain left, and on the one begun. */
+  const minutesOn: { mountain: number; minutes: number }[] = []
+  let sinceMove = s.run.played / 60
   const firsts: Record<string, { session: number; minute: number }> = {}
   const reports: SessionReport[] = []
   let clock = 1_000_000_000_000
   let playMinute = 0
   let rngTap = 0
+  // The hand's own dice, apart from the springs'.
+  let dice = ((options.seed ?? 12345) * 7919 + 1) >>> 0
+  const roll = () => {
+    dice = (Math.imul(dice, 1664525) + 1013904223) >>> 0
+    return dice / 4294967296
+  }
   const mark = (key: string, session: number) => {
     if (!firsts[key]) firsts[key] = { session, minute: Math.round(playMinute * 10) / 10 }
   }
@@ -163,12 +183,11 @@ export function simulate(kind: Kind, options: SimOptions = {}): PlayerReport {
     startSession(s)
     let dry = 0
     let longestDry = 0
-    let bestOk = 0
     let allOk = 0
     let bought = 0
     let goalsDone = 0
     let since = hand
-    let waited = 0
+    let thinks = roll() < CARE[kind]
     const steps = Math.round((minutes * 60) / step)
     for (let i = 0; i < steps; i++) {
       const t = i * step
@@ -196,23 +215,24 @@ export function simulate(kind: Kind, options: SimOptions = {}): PlayerReport {
         longestDry = Math.max(longestDry, dry)
       } else dry = 0
       if (affordable.length === sale.length) allOk++
-      const top = best(s)
+      const top = since >= hand && affordable.length > 0 && thinks ? best(s) : null
       const canTop = top !== null && top.price <= s.run.pearls
-      if (canTop) bestOk++
       if (since >= hand && affordable.length > 0) {
         let pick: BuyId | null = null
-        if (kind === "careless") pick = affordable.reduce((a, b) => (b.price < a.price ? b : a)).id
-        else if (canTop) pick = top.id
+        if (!thinks) {
+          const least = Math.min(...affordable.map((p) => p.price))
+          const fancy = kind === "careless" ? affordable.filter((p) => p.price <= least) : affordable
+          pick = (fancy[Math.floor(roll() * fancy.length)] as { id: BuyId }).id
+        } else if (canTop) pick = top.id
         else {
-          waited += step
-          // Tired of waiting (middle), or something cheap that pays itself back soon (careful).
-          const other = advise(s).find((a) => a.price <= s.run.pearls && a.gain > 0 && (kind === "middle" ? waited >= 12 : a.price <= 0.2 * s.run.pearls))
+          // Saving for it; something cheap that pays itself back soon does no harm.
+          const other = advise(s).find((a) => a.price <= s.run.pearls && a.gain > 0 && a.price <= 0.2 * s.run.pearls)
           if (other) pick = other.id
         }
         if (pick && buy(s, pick)) {
           bought++
           since = 0
-          waited = 0
+          thinks = roll() < CARE[kind]
         }
       }
       if (roomCount(s) > 0 && i % 40 === 0) fillNests(s, kind)
@@ -220,20 +240,25 @@ export function simulate(kind: Kind, options: SimOptions = {}): PlayerReport {
         const choices = moveChoices(s)
         const pick = kind === "careless" ? choices[0] : (choices.find((c) => c.id === "soap") ?? choices.find((c) => c.id === "paws") ?? choices[0])
         look()
-        if (move(s, pick?.id ?? "")) mark(`move ${s.mountain}`, n)
+        if (move(s, pick?.id ?? "")) {
+          mark(`move ${s.mountain}`, n)
+          minutesOn.push({ mountain: s.mountain - 1, minutes: sinceMove })
+          sinceMove = 0
+          if (minutesOn.length === options.moves) return { kind, sessions: reports, firsts, minutesOn, state: s }
+        }
       }
       if (s.run.gl[0] as number) mark("geysers", n)
       if ((s.run.lv[4] as number) > 0) mark("shine bench", n)
       if ((s.run.lv[2] as number) > 0) mark("rinse falls", n)
       if (i % 8 === 0) look()
       playMinute += step / 60
+      sinceMove += step / 60
     }
     for (const x of haves(s)) saw(x)
     clock += minutes * 60 * 1000
     reports.push({
       session: n,
       longestDry,
-      bestShare: bestOk / steps,
       allShare: allOk / steps,
       bought,
       mountain: s.mountain,
@@ -248,10 +273,11 @@ export function simulate(kind: Kind, options: SimOptions = {}): PlayerReport {
       news,
     })
   }
-  return { kind, sessions: reports, firsts, state: s }
+  return { kind, sessions: reports, firsts, minutesOn, state: s }
 }
 
-function fillNests(s: State, kind: Kind): void {
+/** Friends into the nests: the careful child the ones that help most, the others whoever comes first. */
+export function fillNests(s: State, kind: Kind): void {
   const met = metSpecies(s).map((sp) => sp.id)
   const rooms = roomCount(s)
   if (kind === "careful") {
