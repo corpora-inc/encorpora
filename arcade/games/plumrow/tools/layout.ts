@@ -19,7 +19,13 @@
 //   * every control is at least 44 px each way;
 //   * no two controls overlap;
 //   * every piece of visible text lies inside the frame and inside the
-//     control it belongs to, and nothing else is drawn over it.
+//     control it belongs to, and nothing else is drawn over it;
+//   * the fruit that say how many make a row stand in one row, and a game's
+//     label always has them.
+//
+// It also taps on fast through the end of a lost game, all over the frame, and
+// nothing may open; holds every key that acts, and it acts once; and looks at
+// each menu twice, and something must have moved.
 //
 // Prints each screen at each size, and exits 1 if anything fails. A
 // screenshot of each lands in .check/layout/.
@@ -67,7 +73,8 @@ type Page = {
   frames(): Frame[]
   mainFrame(): Frame
   setViewportSize(size: { width: number; height: number }): Promise<void>
-  screenshot(options: { path: string }): Promise<unknown>
+  screenshot(options?: { path: string }): Promise<Uint8Array>
+  mouse: { click(x: number, y: number): Promise<void> }
   waitForTimeout(ms: number): Promise<void>
   evaluate<T>(fn: () => T): Promise<T>
   waitForFunction(fn: () => unknown, arg?: unknown, options?: { timeout?: number }): Promise<unknown>
@@ -234,6 +241,21 @@ function measure(arg: { minTarget: number; inset: Insets }): string[] {
       break
     }
   }
+  // As many fruit as make a row, in a row.
+  for (const el of document.querySelectorAll(".pips")) {
+    if (!shown(el)) continue
+    const list = [...el.children].map((c) => c.getBoundingClientRect())
+    const [one] = list
+    if (one && list.some((r) => Math.abs(r.top - one.top) > 1)) problems.push(`broken   the ${list.length} fruit of a row are on two lines`)
+    if (one && one.width < 7) problems.push(`tiny     the fruit of a row are ${px(one.width)} px`)
+  }
+  const sign = document.querySelector(".sign:not([hidden])")
+  if (sign && shown(sign)) for (const el of sign.children) if (el.getBoundingClientRect().right > sign.getBoundingClientRect().right + 0.5 || el.scrollWidth > el.clientWidth + 1) problems.push(`spills  "${el.textContent}" out of its sign`)
+  // A label may stand a little proud of its row, and never off the frame.
+  const hud = document.querySelector(".hud:not([hidden]) .hud-label")
+  if (hud && shown(hud) && hud.getBoundingClientRect().bottom > H - inset.bottom + 0.5) problems.push("the label runs off the foot of the frame")
+  const label = document.querySelector(".hud:not([hidden]) .hud-label")
+  if (label && shown(label) && label.querySelector(".hud-sub")?.textContent !== "Puzzle" && (label.querySelector(".goal-row")?.children.length ?? 0) < 4) problems.push("the label does not show what makes a row")
   // Marks drawn without text (a lock, a price, its blossoms) must stay inside their control too.
   for (const el of document.querySelectorAll("button canvas, button .earn, button .price, button .blossoms")) {
     if (!shown(el)) continue
@@ -281,7 +303,9 @@ async function main(): Promise<void> {
       begin?: (who: string, twist: string, moves: number[], side: number, seed?: number) => void
       puzzle?: (index: number) => void
       last?: (move: number) => void
-      state?: () => { screen: string }
+      state?: () => { screen: string; moves: number; mine: boolean }
+      lesson?: (at: number) => void
+      card?: (title: string, big: object) => void
     }
     const test = <A>(fn: (t: Test, arg: A) => void, arg: A) => game().evaluate(new Function("a", `(${fn.toString()})(globalThis.plumrowTest, a)`) as (arg: A) => void, arg)
     /** A game against `who`, these columns already played, the child to move. */
@@ -295,10 +319,11 @@ async function main(): Promise<void> {
       }, inset)
 
     /** Measure the screen as it is now at every size. */
-    const sweep = async (screen: string) => {
-      for (const size of SIZES) {
+    const sweep = async (screen: string, before: () => Promise<unknown> = async () => {}, sizes: readonly (typeof SIZES)[number][] = SIZES) => {
+      for (const size of sizes) {
         await insets(size.inset)
         await page.setViewportSize({ width: size.w, height: size.h })
+        await before()
         await page.waitForTimeout(300)
         const problems = await game().evaluate(measure, { minTarget: MIN_TARGET, inset: size.inset })
         await page.screenshot({ path: join(SHOTS, `${screen.replace(/[^a-z]+/g, "-")}-${size.w}x${size.h}.png`) })
@@ -316,15 +341,38 @@ async function main(): Promise<void> {
       await page.waitForTimeout(200)
     }
 
+    /** Two stills of a menu, a moment apart: something in it lives. */
+    const lives = async (menu: string) => {
+      await page.waitForTimeout(400)
+      const one = Buffer.from(await page.screenshot())
+      await page.waitForTimeout(2500)
+      if (one.equals(Buffer.from(await page.screenshot()))) failures.push(`${menu}: nothing moves`)
+      else console.log(`  ok    ${menu}: it lives`)
+    }
+    const state = () => game().evaluate(() => (globalThis as unknown as { plumrowTest: { state(): { screen: string; moves: number; mine: boolean } } }).plumrowTest.state())
+
     await game().waitForSelector(".screen.home .play")
     await sweep("title")
+    // The name over the clouds of the morning, and a game by day.
+    await host$(`set({ scheme: "light" })`)
+    await page.waitForTimeout(500)
+    await sweep("title, day")
+    await host$(`set({ scheme: "dark" })`)
+    await page.waitForTimeout(500)
+    // The longest that Play can say it leads to.
+    await sweep("title, longest", () => game().evaluate(() => {
+      const sub = document.querySelector(".play-sub")
+      if (sub) sub.textContent = "Five in a row, with Bristlenub"
+    }))
 
     await click(".path-tile")
     await game().waitForSelector(".screen.path")
     await sweep("animals")
+    await lives("animals")
     await click(".card >> nth=0")
     await game().waitForSelector(".sheet-card.animal")
     await sweep("animal, first")
+    await lives("an animal's card")
     await press("Escape")
     await press("Escape")
 
@@ -332,7 +380,8 @@ async function main(): Promise<void> {
     await click(".screen.home .play")
     await game().waitForSelector(".hud:not([hidden])")
     await page.waitForTimeout(500)
-    await sweep("game, first")
+    await sweep("game, first", () => test((t) => t.lesson?.(2.5), null))
+    await sweep("game, hand", () => test((t) => t.lesson?.(4.2), null))
     await host$("pause()")
     await sweep("game, paused")
     await host$("resume()")
@@ -347,6 +396,62 @@ async function main(): Promise<void> {
       await sweep(`game, ${twist}`)
     }
 
+    // A hint: three of the child's own to look at, a place to try, and none to be had for a while.
+    await begin("bristlenub", "classic", "051526")
+    await page.waitForTimeout(400)
+    await click(".hud .hint")
+    await page.waitForTimeout(500)
+    await sweep("hint, look")
+    await begin("bristlenub", "classic", "3324")
+    await page.waitForTimeout(700)
+    await click(".hud .hint")
+    await page.waitForTimeout(2200)
+    await sweep("hint, place")
+
+    // A key held acts once: each that drops, by itself in a new game.
+    for (const key of ["4", "Enter", " ", "ArrowDown", "h", "z"]) {
+      await begin("nodkin", "classic", "00")
+      await page.waitForTimeout(700)
+      for (let i = 0; i < 90; i++) {
+        await page.keyboard.down(key)
+        await page.waitForTimeout(33)
+      }
+      await page.keyboard.up(key)
+      const { moves } = await state()
+      const hints = await game().evaluate(() => document.querySelectorAll(".hint-left .spent").length)
+      const right = key === "h" ? moves === 2 && hints === 1 : key === "z" ? moves === 0 : moves === 4
+      if (right) console.log(`  ok    held: ${key === " " ? "Space" : key} acts once`)
+      else failures.push(`held: ${key} left ${moves} fruit on the trellis, ${hints} hints spent`)
+    }
+
+    // Fast taps through the end of a lost game: at the foot of the trellis, and all over the frame.
+    await host$(`set({ next: "incorrect" })`)
+    for (const size of SIZES) {
+      await insets(size.inset)
+      await page.setViewportSize({ width: size.w, height: size.h })
+      for (const way of ["foot", "everywhere"] as const) {
+        await begin("russetail", "classic", "50516264")
+        await page.waitForTimeout(400)
+        const foot = await game().evaluate(() => (globalThis as unknown as { plumrowTest: { point(c: number): { x: number; y: number } } }).plumrowTest.point(6))
+        await page.mouse.click(foot.x, foot.y)
+        await page.waitForTimeout(40)
+        if (size.w < 720) await page.mouse.click(foot.x, foot.y)
+        const until = performance.now() + 5200
+        let opened = false
+        for (let i = 0; performance.now() < until && !opened; i++) {
+          const x = way === "foot" ? foot.x - (i % 3) * 3 : size.w * (0.08 + 0.14 * (i % 7))
+          const y = way === "foot" ? foot.y + (size.h - foot.y) * (0.2 + 0.1 * (Math.floor(i / 6) % 6)) : size.h * (0.1 + 0.2 * (Math.floor(i / 7) % 5))
+          await page.mouse.click(x, y)
+          await page.waitForTimeout(95)
+          opened = await game().evaluate(() => document.querySelector(".moment-card, .offer-gone") !== null)
+        }
+        if (opened) failures.push(`fast taps ${way} at ${size.w}x${size.h}: a problem opened`)
+        else console.log(`  ok    fast taps ${way} at ${size.w}x${size.h}: nothing opened`)
+      }
+    }
+    await insets(first.inset)
+    await page.setViewportSize({ width: first.w, height: first.h })
+
     // A game lost: the second chance, missed, then on another taken.
     for (const next of ["incorrect", "correct"] as const) {
       await begin("russetail", "classic", "50516264")
@@ -357,7 +462,7 @@ async function main(): Promise<void> {
         await sweep("lost, chance")
         // Declined or not to be had: the very same card, not for one frame out of its place.
         for (const no of ["declined", "unavailable"]) {
-          await page.waitForTimeout(500)
+          await page.waitForTimeout(1000)
           await host$(`set({ next: "${no}" })`)
           await game().evaluate(watchCard)
           await click(".offer.second")
@@ -373,6 +478,8 @@ async function main(): Promise<void> {
         }
       }
       await host$(`set({ next: "${next}" })`)
+      // An offer is taken by a finger that has been still.
+      await page.waitForTimeout(1500)
       await click(".offer.second")
       await game().waitForSelector(".moment-card")
       await host$("pause()")
@@ -398,6 +505,7 @@ async function main(): Promise<void> {
       await sweep(["won, first", "won, second", "won, third"][i] as string)
       if (await game().evaluate(() => document.querySelector(".offer.basket") !== null)) {
         basket = true
+        await page.waitForTimeout(1500)
         await click(".offer.basket")
         await game().waitForSelector(".moment-card")
         await host$("pause()")
@@ -405,6 +513,21 @@ async function main(): Promise<void> {
         await host$("resume()")
         await game().waitForSelector(".result-card.won", { timeout: 5_000 })
         await sweep("won, gift")
+        await page.waitForTimeout(600)
+        await click(".put-on")
+        await page.waitForTimeout(300)
+        if (await game().evaluate(() => document.querySelector(".put-on") !== null)) failures.push("a gift was not put on")
+        // The longest things a card can say, and everywhere the big button can lead.
+        for (const [name, title, big] of [
+          ["five", "They could stop only one!", { kind: "game", who: "bristlenub", twist: "wide" }],
+          ["bare", "One more than you need!", { kind: "game", who: "bristlenub", twist: "classic", bare: true }],
+          ["today", "They began, you finished!", { kind: "daily" }],
+          ["run", "A long one, and yours!", { kind: "run" }],
+          ["puzzle", "Bristlenub went right across", { kind: "puzzle", index: 3 }],
+        ] as const) {
+          await test((t, a: { title: string; big: object }) => t.card?.(a.title, a.big), { title, big })
+          await sweep(`won, to ${name}`)
+        }
       }
     }
     if (!basket) failures.push("no picnic basket in three games")
@@ -473,6 +596,7 @@ async function main(): Promise<void> {
     await click(".result-card .round")
     await game().waitForSelector(".screen.puzzles")
     await sweep("puzzles")
+    await lives("the puzzles")
     await press("Escape")
 
     // Now that there is something in them: the title, the animals, the cellar, the looks.
@@ -490,18 +614,30 @@ async function main(): Promise<void> {
     await game().waitForSelector(".screen.jars")
     await click(".jar.full >> nth=0")
     await sweep("cellar")
+    await lives("the cellar")
+    // Each way of winning, drawn: to be told with the words covered.
+    const small = SIZES[4] as (typeof SIZES)[number]
+    for (let i = 0; i < 24; i++) {
+      await click(`.jar >> nth=${i}`)
+      await sweep(`way, ${String.fromCharCode(97 + i)}`, undefined, [small])
+      await insets(small.inset)
+      await page.setViewportSize({ width: small.w, height: small.h })
+    }
+    await insets(first.inset)
+    await page.setViewportSize({ width: first.w, height: first.h })
     await press("Escape")
     await click(".looks-tile")
     for (let i = 0; i < 3; i++) {
       await click(`.screen.looks [role=tab] >> nth=${i}`)
       await sweep(["looks, fruit", "looks, trellis", "looks, orchard"][i] as string)
     }
+    await lives("the looks")
     await press("Escape")
 
     // All the pack solved: the endless ones, in the orchard.
     await page.evaluate(() => {
       const host = (window as unknown as { devhost: { save(): { data: object } | null; seedSave(s: unknown): void } }).devhost
-      host.seedSave({ ...host.save()?.data, solved: "1".repeat(120), more: 7, resume: null })
+      host.seedSave({ ...host.save()?.data, solved: "1".repeat(120), more: 7, resume: null, run: { at: 5, seed: 9, best: 5, runs: 1 } })
     })
     await page.waitForTimeout(1500)
     await game().waitForSelector(".screen.home .play")

@@ -2,14 +2,14 @@
 
 import { icon } from "./dom.ts"
 import { drawFruit, FRUIT, type FruitSet } from "./fruit.ts"
-import { blossom, roundRect, star } from "./shapes.ts"
+import { blossom, hand, roundRect, star } from "./shapes.ts"
 
 type Ctx = CanvasRenderingContext2D
 
 export type IconName =
   | "menu" | "undo" | "hint" | "path" | "puzzle" | "today" | "run" | "jars" | "looks" | "home" | "play" | "again" | "next" | "close" | "lock" | "tick"
   | "clock" | "basket" | "basket-open" | "basket-shut" | "shake" | "blossom" | "blossom-off" | "ladybird" | "you" | "turns" | "them"
-  | "classic" | "cones" | "pull" | "wild" | "wide" | "mix" | "lantern" | "ribbon" | "ribbon-gold"
+  | "classic" | "cones" | "pull" | "wild" | "wide" | "mix" | "lantern" | "ribbon" | "ribbon-gold" | "alone" | "first"
 
 const INK = "currentColor"
 
@@ -133,11 +133,9 @@ export function paintIcon(g: Ctx, name: IconName, s: number, color = INK): void 
       break
     }
     case "hint":
-      blossom(g, s * 0.5, s * 0.42, s * 0.36, "#ff9cc2", "#ffc845")
-      line(g, s, 0.075, () => {
-        g.moveTo(s * 0.5, s * 0.74)
-        g.quadraticCurveTo(s * 0.52, s * 0.86, s * 0.44, s * 0.96)
-      }, "#6aa53d")
+      // A hand that points: nothing that can be won looks like it.
+      g.translate(s * 0.42, s * 0.2)
+      hand(g, s * 0.68, "#fffdf6", "#4a2a5e")
       break
     case "path":
       line(g, s, 0.07, () => {
@@ -329,6 +327,25 @@ export function paintIcon(g: Ctx, name: IconName, s: number, color = INK): void 
         g.arc(s * x, s * y, s * 0.06, 0, Math.PI * 2)
         g.fill()
       }
+      break
+    case "alone":
+      // No ladybird: no help.
+      g.save()
+      g.translate(s * 0.14, s * 0.12)
+      paintIcon(g, "ladybird", s * 0.72)
+      g.restore()
+      for (const [w, tone] of [[0.17, "#fff8ea"], [0.09, "#43264f"]] as const) {
+        line(g, s, w, () => {
+          g.moveTo(s * 0.12, s * 0.88)
+          g.lineTo(s * 0.88, s * 0.12)
+        }, tone)
+      }
+      break
+    case "first":
+      // Theirs is down before yours.
+      drawFruit(g, plum, "theirs", s * 0.33, s * 0.64, s * 0.62)
+      g.globalAlpha = 0.45
+      drawFruit(g, plum, "mine", s * 0.73, s * 0.3, s * 0.48)
       break
     case "you":
       drawFruit(g, plum, "mine", s / 2, s * 0.53, s * 0.92)

@@ -21,6 +21,7 @@ import { ANIMALS, type AnimalId } from "../core/animals.ts"
 import type { Facts } from "../core/jars.ts"
 import { jarsFrom } from "../core/jars.ts"
 import { PACK, type PuzzleKind } from "../core/puzzles.ts"
+import { Rng } from "../core/rng.ts"
 import { TWISTS, type TwistId } from "../core/twists.ts"
 import type { Match } from "./match.ts"
 import { beaten, emptySave, GOLD_LID, markSolved, mergeSaves, readSave, recordDaily, type Resume, RUN_OPENS, type SaveData, takeUp, twistOpen, WON, WON_ALONE, WON_SECOND } from "../save.ts"
@@ -76,6 +77,16 @@ export type News = {
 }
 
 export type SeamOptions = { readonly wait?: (ms: number) => Promise<void> }
+
+/** The harvest run: which animal, and which twist, stands at each step. */
+export function runStep(save: SaveData, at: number, seed: number): { who: AnimalId; twist: TwistId } {
+  const climb = [0, 1, 2, 3, 4, 5, 5, 6, 6, 7, 7, 8] as const
+  const rng = new Rng((seed + at * 977) >>> 0)
+  const rung = at < climb.length ? (climb[at] as number) : 6 + rng.int(3)
+  const open = TWISTS.filter((t) => t.id !== "classic" && twistOpen(save, t.id))
+  const twist = at % 2 === 1 && open.length > 0 ? rng.pick(open).id : "classic"
+  return { who: (ANIMALS[rung] as { id: AnimalId }).id, twist }
+}
 
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
 
@@ -457,9 +468,8 @@ export class Seam {
       this.save.baskets += 1
       gift = nextGift(this.save, this.owned())
       if (gift) {
-        // Given, and put up at once: the next game shows it.
+        // Given to keep. What the child has put on stays on: the card asks.
         this.save.gifts.push(itemKey(gift))
-        this.save[gift.shelf] = gift.id
       } else {
         lantern = true
         this.save.lanterns += 1

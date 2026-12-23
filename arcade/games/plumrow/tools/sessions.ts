@@ -1,4 +1,5 @@
-// A hundred sessions, simulated, with no points and no problems. How often each
+// A hundred sessions of a child who picks from the menus, simulated, with no
+// points and no problems. (One who only taps Play: rounds.ts.) How often each
 // game is won comes from the measured ladder (src/core/measured.json): as good
 // at the hundredth session as at the first, with each animal easing only as it
 // does in play. What each game was like comes from real games played out here.
@@ -110,6 +111,8 @@ export function career(child: ChildId, sessions: number, seed: number): { at: Ma
       return won
     }
     const next = ANIMALS.findIndex((a) => a.id === nextAnimal(save))
+    // On the first day there is one animal and nothing else: it is played until it is beaten, or the time is up.
+    if (s === 1) for (let n = 0; n < 3 && !(save.animals.nodkin.b & WON); n++) game(next, "classic", "game")
     game(next, "classic", "game")
     if (rng.next() < 0.6) game(next, "classic", "game")
     // An old friend, for the blossoms it still has.
