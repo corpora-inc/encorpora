@@ -156,6 +156,22 @@ async function main(): Promise<void> {
         const still2 = await f.evaluate("window.sparkscale.seam.visit.bought")
         check(after - had >= 4 && still2 === after, `a mouse held on a button buys again and stops when lifted (${after - had}, then ${still2 - after})`)
       }
+      // A double tap on each button opens its card and leaves it open.
+      for (const [button, card] of [
+        [".move-bar", ".move-card"],
+        [".goal-ribbon", ".goal-list"],
+        [".round-btn[aria-label='Dragon Book']", ".book-sheet"],
+        [".round-btn[aria-label='Decor']", ".item-grid"],
+      ] as const) {
+        await press(button)
+        await page.waitForTimeout(90)
+        const b = await (await f.$(button)).boundingBox()
+        if (touch) await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2)
+        else await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2, { clickCount: 2 })
+        await page.waitForTimeout(500)
+        check((await f.$(card)) !== null, `a double ${by} on ${button} leaves its card open`)
+        await f.evaluate("window.sparkscale.close()")
+      }
       // A real press on the crate opens its card, and the same press chooses nothing on it.
       await f.evaluate("(() => { window.sparkscale.state().crate = true })()")
       await page.waitForTimeout(400)
@@ -213,6 +229,7 @@ async function main(): Promise<void> {
       ] as const) {
         if (name === "move") await f.evaluate("(() => { window.sparkscale.state().run.earned = 1e288 })()")
         await f.evaluate(`window.sparkscale.${call}`)
+        await page.waitForTimeout(450)
         if (name === "cards") await f.click(".book-sheet .tab:nth-child(3)", { force: true })
         await page.waitForTimeout(500)
         await still(name)

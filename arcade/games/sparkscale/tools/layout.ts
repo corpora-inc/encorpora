@@ -282,7 +282,7 @@ async function main(): Promise<void> {
     await hook("close()")
     for (const [i, shelf] of ["roof", "lantern", "pip"].entries()) {
       await hook(`sheet("decor")`)
-      await page.waitForTimeout(100)
+      await page.waitForTimeout(450)
       await game().click(`.shelf-tabs .tab:nth-child(${i + 1})`, { force: true })
       await sweep(`decor, ${shelf}`)
     }

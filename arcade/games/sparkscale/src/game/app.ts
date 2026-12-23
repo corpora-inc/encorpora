@@ -53,6 +53,7 @@ import { earned, earnText, ITEMS, type Item, nearness, type Shelf } from "../mod
 import { found, foundWings, WING_TIERS, WINGS } from "../model/wings.ts"
 import type { DragonLook } from "./dragon.ts"
 import { chipFit, chipWindow } from "./chips.ts"
+import { SheetGuard } from "./guard.ts"
 import { Hold } from "./hold.ts"
 import { PressKeys } from "./keys.ts"
 import { say } from "./lines.ts"
@@ -105,11 +106,6 @@ const MOMENT_MS = 1400
 
 /** What ends a press, wherever on the page it happens. */
 const LIFTS = ["pointerup", "pointercancel", "blur"] as const
-
-/** A card that opens by itself takes no taps for this long: one meant for the springs must not choose. */
-const SETTLE_MS = 350
-/** The ones that open from a touch on the scene, or by themselves. */
-const OWN_SHEETS: ReadonlySet<string> = new Set(["welcome", "card", "crate", "nest"])
 
 const AREAS = ["Baths", "Geysers", "Nests", "Garden"] as const
 const SHELF_NAMES: Readonly<Record<Shelf, string>> = { roof: "Roof", lantern: "Lamps", pip: "Pip" }
@@ -1205,7 +1201,7 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
     if (seam.away && !stress) openSheet("welcome")
   }
 
-  let openedAt = 0
+  const guard = new SheetGuard()
   const keys = new PressKeys()
 
   // ─── Sheets ────────────────────────────────────────────────────────────────
@@ -1213,6 +1209,7 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
   function closeSheet(): void {
     if (sheet === null) return
     sheet = null
+    guard.closed()
     moment = null
     sheetEl.hidden = true
     sheetEl.className = "sheet"
@@ -1221,15 +1218,12 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
   }
 
   function setSheet(kind: Exclude<Sheet, null>, card: HTMLElement, dismiss = true): void {
-    if (sheetEl.hidden) {
-      openedAt = performance.now()
-      keys.opened()
-    }
+    // A second tap meant for what was here before must not land on a choice, nor shut the card.
+    if (guard.shown(kind, performance.now())) keys.opened()
     sheet = kind
     sheetEl.hidden = false
     sheetEl.className = `sheet ${kind}`
     sheetEl.dataset["dismiss"] = dismiss ? "1" : "0"
-    // A second tap meant for what was here before must not land on a choice.
     sheetEl.replaceChildren(card)
     ;(sheetEl.querySelector<HTMLButtonElement>("button.primary") ?? sheetEl.querySelector<HTMLButtonElement>("button"))?.focus({ preventScroll: true })
   }
@@ -1237,7 +1231,7 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
   sheetEl.addEventListener(
     "click",
     (event) => {
-      if (event.detail > 0 && OWN_SHEETS.has(sheet ?? "") && performance.now() - openedAt < SETTLE_MS) {
+      if (!guard.takes(event.detail, performance.now())) {
         event.stopPropagation()
         event.preventDefault()
       }
