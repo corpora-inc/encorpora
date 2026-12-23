@@ -801,7 +801,7 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
     } else if (k.kind === "match") {
       const f = c.friend as Friend
       const title = k.result === "won" ? (k.first ? `${f.name} is impressed!` : "You found more!") : k.result === "tied" ? "A tie!" : "Good match!"
-      const said = fresh ? lines.friend(f.id, k.result === "won" ? "lost" : k.result === "lost" ? (game.scores[1] - game.scores[0] <= 2 && Math.random() < 0.7 ? "wonClose" : "won") : "tied") : saidOnCard
+      const said = fresh ? lines.onCard(f.id, k.result === "won" ? "lost" : k.result === "lost" ? (game.scores[1] - game.scores[0] <= 2 && Math.random() < 0.7 ? "wonClose" : "won") : "tied") : saidOnCard
       saidOnCard = said
       main.push(
         cardTitle(title),
@@ -818,9 +818,10 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
     main.push(movedRow())
     const met = errandsMet.slice(0, 2)
     if (met.length > 0) main.push(h("div", { class: "met" }, ...met.map((e) => chip("", ic("flower", 20), h("span", { text: errandText(e) })))))
+    // The layout walk asks for the longest there is, so what fits does not hang on what came up.
+    const thing = lines.longest ? THINGS.reduce((most, _, i) => (thingName(i).length > thingName(most).length ? i : most), 0) : seam.things > thingsBefore ? seam.things - 1 : null
+    if (thing !== null) main.push(h("div", { class: "met" }, chip("gift", thingIcon(thing, 26), h("span", { text: `${thingName(thing)} for the village` }))))
     if (cardAnswer?.gift) main.push(h("div", { class: "met" }, chip("gift", ic("parcel", 20), h("span", { text: cardAnswer.gift.name }))))
-
-    if (seam.things > thingsBefore) main.push(h("div", { class: "met" }, chip("gift", thingIcon(seam.things - 1, 26), h("span", { text: `${thingName(seam.things - 1)} for the village` }))))
     const go = nextUp()
     const actions = cardActions(
       shell.button("secondary round", { label: "Home", on: () => leave("home") }, ic("home", 24)),
@@ -1579,6 +1580,8 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
     relayout?: () => void
     hill?: (n: number, moon?: boolean) => void
     walk?: () => void
+    /** Every card says the longest of what it might. */
+    longest?: () => void
     friend?: (who: string, yard: YardId) => void
     /** Where each card is, and which go together: for a script's own taps. */
     peek?: () => { mates: readonly number[]; done: readonly number[]; open: readonly number[]; over: string | null; turn: number; at: { x: number; y: number }[]; settled: boolean; opened: readonly boolean[]; slips: number } | null
@@ -1597,6 +1600,9 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
     const ref: Ref = { mode: "hill", index: n - 1, moon, seed: freshSeed() }
     seam.forget(ref)
     start(ref)
+  }
+  test.longest = () => {
+    lines.longest = true
   }
   test.walk = () => {
     seam.forget(WALK)
