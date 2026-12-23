@@ -16,8 +16,8 @@ export const ease = {
   in: (t: number) => t * t,
   out: (t: number) => 1 - (1 - t) ** 2,
   inOut: (t: number) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2),
-  /** `by`: how far past. 1.2 is a hop, 2.5 a cartoon. */
-  over: (t: number, by = 1.7) => 1 + (by + 1) * (t - 1) ** 3 + by * (t - 1) ** 2,
+  /** `by`: how far past. 1.2 is a hop, 2.5 a cartoon. The ends are exact: the sum at 0 comes a hair under 0, and a canvas refuses a size below 0. */
+  over: (t: number, by = 1.7) => (t <= 0 ? 0 : t >= 1 ? 1 : 1 + (by + 1) * (t - 1) ** 3 + by * (t - 1) ** 2),
 } as const
 
 /** From one value to another in a time. A new `to` starts from where it is. */

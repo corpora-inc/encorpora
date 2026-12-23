@@ -466,9 +466,50 @@ body {
 .short .gold-why {
   display: none;
 }
+
+/* What a card may hold at its fullest: a title of two lines, a parcel, and the longest thing for the village.
+   The buttons keep their width and the words wrap beside them; a chip wraps too. */
+.card .met {
+  max-width: 100%;
+}
+.card .met .chip {
+  flex: 0 1 auto;
+  max-width: 100%;
+  height: auto;
+  min-height: 34px;
+  padding-block: 3px;
+  white-space: normal;
+  text-wrap: balance;
+  line-height: 1.12;
+}
+.short .card-main {
+  flex: 0 1 auto;
+}
+.short .card-side {
+  flex: none;
+}
+/* Where there is little room, only the newest of what came: the errands are on their own page. */
+.short .card .met:has(~ .met),
+.card:has(.offer) .met:has(~ .met),
+.short .card .met .chip:nth-child(n + 2) {
+  display: none;
+}
+@media (max-width: 350px) {
+  .card-main {
+    gap: 9px;
+  }
+}
 @media (max-height: 345px) {
-  .short .card.hill .met .chip:nth-child(n + 2) {
+  .short .card.match .card-said {
     display: none;
+  }
+}
+@media (max-height: 330px) {
+  .short .card-main {
+    gap: 6px;
+  }
+  .short .card-title {
+    font-size: 20px;
   }
 }
 .friend-keeps {

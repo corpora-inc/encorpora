@@ -54,12 +54,21 @@ export class Lines {
   nod(moment: Moment): string {
     return this.fresh.from(NOD[moment])
   }
+  /** For the layout walk: a card says the longest of what it might, so whether it fits is no matter of chance. */
+  longest = false
+  private card(list: readonly string[]): string {
+    return this.longest ? list.reduce((a, b) => (b.length > a.length ? b : a)) : this.fresh.from(list)
+  }
   /** Over the card of a full hill. */
   title(): string {
-    return this.fresh.from(TITLES)
+    return this.card(TITLES)
   }
   gold(): string {
-    return this.fresh.from(GOLD)
+    return this.card(GOLD)
+  }
+  /** What a friend says on the card after a match. */
+  onCard(who: string, moment: FriendMoment): string {
+    return this.card([...(OWN[who]?.[moment] ?? []), ...COMMON[moment]])
   }
   loved(who: string): string {
     return this.fresh.from(LOVED).replace("{who}", who.replace(/^The/, "the")).replace(/^t/, "T")

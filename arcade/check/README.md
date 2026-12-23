@@ -6,7 +6,7 @@ rule, and prints what failed and why.
 
     node arcade/check/bin/check.ts <game dir> [--only rule,rule]
 
-From a game's directory: `npm run accept`. On GitHub a pull request runs a short smoke of each game it touches (`--only manifest,size,network,first-frame,pause`), and the full check runs on main after the merge: run `npm run accept` yourself before you push. Exits 1 when any rule fails. A
+From a game's directory: `npm run accept`. On GitHub a pull request runs a short smoke of each game it touches (`--only manifest,size,network,first-frame,pause`), and the full check runs on main after the merge: run `npm run accept` yourself before you push. GitHub runs the full check of every game each night, and of the games you name on any pushed branch: `gh workflow run arcade-acceptance.yml --ref <branch> -f games="<id> <id>"`. Exits 1 when any rule fails. A
 rule this machine could judge only in part is shown as `part`, never `pass`,
 with what was not judged and why (in GitHub Actions, also as a notice).
 Screenshots at each viewport and a short play capture (`play.webm`) go to

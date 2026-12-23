@@ -232,4 +232,5 @@ loads.
 
 `tools/layout.ts` walks every screen at seven frame sizes, from 568x276 to
 1280x800, and checks that each control fits, is at least 44 px, is not
-covered and overlaps nothing, and that no text is cut.
+covered and overlaps nothing, and that no text is cut. A card that says one of
+many lines is measured with every one of them.
