@@ -565,7 +565,7 @@ function marginDraft(r: ReturnType<typeof random>): Draft {
             label,
             feedback: same
               ? `Both surveys ask ${a} people in the same way, so neither has less chance variation.`
-              : `Survey ${better} asks ${factor} times as many people. A larger random sample varies less from sample to sample.`,
+              : `Survey ${better} samples ${factor} times as many people. A larger random sample varies less from sample to sample.`,
           })),
         {
           label: `Survey ${better} is guaranteed to have an estimate equal to the population proportion.`,
@@ -580,7 +580,7 @@ function marginDraft(r: ReturnType<typeof random>): Draft {
             "So the margins of error are about the same. The two estimates can still differ, because the samples are different people.",
           ]
         : [
-            `Survey ${better} asks ${factor} times as many people: ${Math.max(a, b)} compared with ${Math.min(a, b)}.`,
+            `Survey ${better} samples ${factor} times as many people: ${Math.max(a, b)} compared with ${Math.min(a, b)}.`,
             "Everything else about the two surveys is alike, so the larger random sample generally gives the smaller margin of error.",
             "That is a statement about chance variation. It does not guarantee a better estimate this time, and it does not repair a biased sample.",
           ],

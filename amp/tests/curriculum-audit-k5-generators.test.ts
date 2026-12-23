@@ -118,16 +118,20 @@ test("multi-step stories stay with whole numbers", () => {
 });
 
 test("types above their skill's grade are placed there, and easier ones below", () => {
+  /* A whole grade up, a type can open most new sessions. The line plot, the two
+     renamings and the equation of two sums keep the level they had until each
+     moves to the skill it belongs to; rounding to blanks stops just short of a
+     grade (curriculum-audit-levels.test.ts). */
   for (const [id, expected] of [
-    ["line-plot-center-range", 1],
-    ["round-place-blanks", 1],
-    ["unit-rename-larger", 0.9],
+    ["line-plot-center-range", 0],
+    ["round-place-blanks", 0.95],
+    ["unit-rename-larger", 0.3],
     ["rename-time-units", 0.3],
-    ["conversion-chain-story", 1],
+    ["conversion-chain-story", 0.5],
     ["mixed-length-total", -0.7],
     ["mixed-unit-border", -0.4],
     ["customary-mixed-units", 0.3],
-    ["fl-equation-truth-100", 1],
+    ["fl-equation-truth-100", 0.1],
     ["fraction-model-choice", 0.5],
   ] as const)
     assert.equal(offset(id), expected, id);

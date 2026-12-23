@@ -316,9 +316,13 @@ test("the triangle bound sits with the triangle angle sum", () => {
 
 /* 68-35, 38 to 40, 43, 44, 51 */
 test("types above or below their skill's grade carry the offset", () => {
+  /* A whole grade up, a type can open most new sessions. These three keep the
+     level they had until each moves to the skill it belongs to; the second
+     stops just short of a grade (curriculum-audit-levels.test.ts). */
+  assert.equal(offset("equivalent-expressions-check"), 0.3);
+  assert.equal(offset("staar-signed-exponent-order"), 0.95);
+  assert.equal(offset("variation-constant"), 0.35);
   for (const id of [
-    "equivalent-expressions-check",
-    "staar-signed-exponent-order",
     "grouped-linear-inequality",
     "cancelled-linear-inequality",
     "inequality-both-sides-number-line",
@@ -329,7 +333,6 @@ test("types above or below their skill's grade carry the offset", () => {
     "interest-table-type",
     "credit-card-balance",
     "credit-cost-concepts",
-    "variation-constant",
   ])
     assert.equal(offset(id), 1, id);
   assert.equal(offset("quartile-list"), -0.8);
