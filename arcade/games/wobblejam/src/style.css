@@ -1904,7 +1904,7 @@ canvas.unwon {
   /* As wide as its number, so its pop stays on screen. */
   width: fit-content;
   margin: 0 auto;
-  top: max(30%, calc(var(--top) + 204px));
+  top: max(30%, calc(var(--top) + 224px));
   text-align: center;
   font-weight: 900;
   font-size: clamp(64px, 20vmin, 140px);
@@ -1914,7 +1914,7 @@ canvas.unwon {
   line-height: 1;
 }
 .hud.lives .hud-count {
-  top: max(30%, calc(var(--top) + 236px));
+  top: max(30%, calc(var(--top) + 256px));
 }
 @media (max-height: 500px) {
   .hud-count,
