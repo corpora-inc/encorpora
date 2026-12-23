@@ -443,6 +443,9 @@ async function main(): Promise<void> {
 
     await seed(EVERYTHING)
     await tap(".screen.home .play")
+    // Until the host has the round: a time-up sent while the game's begin is on
+    // its way is refused and logged by the kit, whatever the game does (src/game/timeup.test.ts).
+    await page.waitForFunction(() => (window as unknown as { devhost: { state(): { round: { open: boolean } } } }).devhost.state().round.open, null, { timeout: 10_000 })
     await host$("timeUp()")
     await game().waitForSelector(".end-card")
     await sweep("end, news")
