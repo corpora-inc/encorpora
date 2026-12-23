@@ -334,6 +334,7 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
 
   const playNext = () => whenLoaded(() => {
     seam.settleDay(today())
+    seam.nextWaiting()
     const kept = Game.from(seam.save.resume)
     if (kept) begin(kept, false)
     else startNext()
@@ -897,6 +898,7 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
 
   function showHome(): void {
     clearTable()
+    if (seam.isLoaded) seam.nextWaiting()
     const kept = seam.save.resume
     const v = variant(kept ? kept.v : seam.hasGame(seam.save.game) ? seam.save.game : "classic")
     const mood = kept ? kept.m : seam.save.mood
@@ -1377,7 +1379,7 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
     const main = found[0]
     const extra = found.slice(1)
     // The newest first, and a basket's gift before all: three have room for a picture.
-    const news = [...(lastAnswer?.gift ? [lastAnswer.gift] : []), ...r.opened].slice(0, 3)
+    const news = [...new Set([...(lastAnswer?.gift ? [lastAnswer.gift] : []), ...r.opened])].slice(0, 3)
     seam.shown(news)
     // With the book full of gold there is nothing to press: Burr turns up an old find instead.
     const old = main ? null : (FINDS[(totalWins(seam.save) * 7) % FINDS.length] as Find)

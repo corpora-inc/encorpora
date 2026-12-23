@@ -21,7 +21,7 @@ import { moved, nextSeed, putBack } from "../core/ladder.ts"
 import { type Deal, Game, type GameData, type Mood } from "../core/game.ts"
 import { DIG, type Step } from "../core/rules.ts"
 import type { VariantId } from "../core/variants.ts"
-import { type Choice, emptySave, markOver, mergeSaves, type Pressed, pressFinds, readSave, recordDay, type SaveData, totalPlayed } from "../save.ts"
+import { type Choice, emptySave, markOver, mergeSaves, type Pressed, pressFinds, readSave, recordDay, type SaveData, totalPlayed, wait } from "../save.ts"
 import { findItem, has, haveKeys, type Item, ITEMS, itemKey, type Look, nextGift, type Shelf } from "../wardrobe.ts"
 
 export type Offer = "chest" | "revive"
@@ -218,7 +218,21 @@ export class Seam {
     }
     const data: GameData | null = game && !game.won ? game.toData() : null
     if (daily) this.save.today = data
-    else this.save.resume = data
+    else {
+      // A merge may have put another deal here while this one lay on the table: that one waits.
+      const other = this.save.resume
+      if (data && other && other.i !== data.i && !(other.v === data.v && other.s === data.s)) wait(this.save, other)
+      this.save.resume = data
+    }
+    void this.store()
+  }
+
+  /** With no deal in hand, one that waits is the next to go on. */
+  nextWaiting(): void {
+    if (this.save.resume !== null || this.save.waiting.length === 0) return
+    const [first, ...rest] = this.save.waiting
+    this.save.resume = first ?? null
+    this.save.waiting = rest
     void this.store()
   }
 
@@ -444,6 +458,8 @@ export class Seam {
         this.save.gifts.push(itemKey(gift))
         if (gift.shelf !== "games") this.choose(gift.shelf, gift.id)
         this.known = haveKeys(this.save, this.owned())
+        // News until a card has drawn it, even if the visit ends first.
+        this.save.unseen = [...new Set([...this.save.unseen, itemKey(gift)])]
       }
       void this.store()
     }

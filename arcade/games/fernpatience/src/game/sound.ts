@@ -130,7 +130,8 @@ export class Sound {
   suit(suit: number): void {
     if (this.at === "flying") return
     this.dance = 0
-    this.owed = null
+    // The dance leads on to the deal by itself: a run goes on after it only if it is asked for.
+    this.owed = this.at === "run" || this.at === "nearly" ? this.at : null
     this.band.cue(SUITS[suit % 4] as (typeof SUITS)[number])
   }
 

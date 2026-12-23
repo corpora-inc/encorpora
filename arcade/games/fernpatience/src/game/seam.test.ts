@@ -333,6 +333,7 @@ test("a basket opened gives the next thing, worn at once; with nothing left to g
   const gift = answer?.gift
   assert.ok(gift && gift.shelf !== "games")
   assert.equal(seam.wearing(gift.shelf), gift.id)
+  assert.ok(seam.fresh.includes(gift), "told on the next card, if the visit ends before this one's")
   assert.equal(seam.pending, null)
   assert.deepEqual(of("report").at(-1)?.input, { name: "offer", reason: "chest", outcome: "correct" })
   seam.save.gifts.push(...GIFT_ORDER)
@@ -531,7 +532,7 @@ test("a deal begun before the save came replaces nothing in it: not the deal the
   eager.play(legalMoves(eager.state)[0] as number)
   seam.keep(eager, false)
   await seam.settled()
-  assert.deepEqual(lastStored(fake.of)?.aside, old.resume)
+  assert.deepEqual(lastStored(fake.of)?.waiting, [old.resume])
   assert.deepEqual([kept?.back, kept?.table, kept?.hat, kept?.mood, kept?.game, kept?.cards], ["toadstool", "autumn", "mushroom", "kind", "cobweb", 900])
 })
 
@@ -547,7 +548,11 @@ test("even with cards already moved, the deal in the save is set aside, never lo
   await seam.settled()
   const kept = lastStored(fake.of)
   assert.equal(kept?.resume?.i, g.id)
-  assert.deepEqual(kept?.aside, old.resume)
+  assert.deepEqual(kept?.waiting, [old.resume])
+  seam.finish(g)
+  seam.nextWaiting()
+  assert.deepEqual(seam.save.resume, old.resume, "it is the next to go on")
+  assert.deepEqual(seam.save.waiting, [])
   assert.equal(kept?.back, "toadstool")
 })
 

@@ -170,3 +170,35 @@ test("one deal kept on two devices: the one that has gone further goes on", () =
   assert.equal(mergeSaves(mine, theirs).resume?.p, "..")
   assert.equal(mergeSaves(theirs, mine).resume?.p, "..")
 })
+
+test("a move taken back stays taken back, though the other device kept more of them", () => {
+  const g = new Game({ variant: "classic", mood: "kind", seed: 3 })
+  g.id = 9
+  for (let i = 0; i < 5; i++) g.play(DRAW)
+  const theirs = emptySave()
+  theirs.resume = g.toData()
+  g.back(2)
+  const mine = emptySave()
+  mine.resume = g.toData()
+  assert.equal(mergeSaves(mine, theirs).resume?.p, "..")
+  assert.equal(mergeSaves(theirs, mine).resume?.p, "..")
+})
+
+test("a deal just set aside, one in hand and one on the other device: all three are kept", () => {
+  const some = (seed: number, id: number) => {
+    const g = new Game({ variant: "classic", mood: "kind", seed })
+    g.id = id
+    g.play(DRAW)
+    return g.toData()
+  }
+  const mine = emptySave()
+  mine.aside = { ...some(11, 1), c: 0 }
+  mine.resume = some(12, 2)
+  mine.ended = [1]
+  const theirs = emptySave()
+  theirs.resume = some(15, 3)
+  const m = mergeSaves(mine, theirs)
+  assert.deepEqual([m.aside?.s, m.resume?.s, m.waiting.map((g) => g.s)], [11, 12, [15]])
+  assert.deepEqual(readSave(JSON.parse(JSON.stringify(m))), m, "and reads back the same")
+  assert.deepEqual(mergeSaves(m, theirs).waiting.map((g) => g.s), [15], "once, however often it is merged")
+})

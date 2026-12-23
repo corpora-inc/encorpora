@@ -53,6 +53,8 @@ export type SaveData = {
   today: GameData | null
   /** The deal last left for a new one: undo on the new one's first cards brings it back. */
   aside: GameData | null
+  /** Deals in progress that another took the place of (two devices, each with its own): the next to go on when the one in hand is done. */
+  waiting: GameData[]
 }
 
 const rungs = (climb: Climb): Rungs => Object.fromEntries(VARIANTS.map((v) => [v.id, { at: foot(v.id, climb), dealt: "" }])) as Rungs
@@ -85,6 +87,7 @@ export const emptySave = (): SaveData => ({
   resume: null,
   today: null,
   aside: null,
+  waiting: [],
 })
 
 /** Days kept for the calendar. */
@@ -183,6 +186,7 @@ export function readSave(data: unknown): SaveData {
   save.resume = readGame(d["resume"])
   save.today = readGame(d["today"])
   save.aside = readGame(d["aside"])
+  if (Array.isArray(d["waiting"])) for (const g of d["waiting"].slice(0, KEEP_WAITING)) wait(save, readGame(g))
   return save
 }
 
@@ -196,6 +200,17 @@ export type Choice = (typeof CHOICES)[number]
 /** A game is over: remembered, so no older save brings it back. */
 export function markOver(save: SaveData, id: number): void {
   if (id !== 0) save.ended = [...save.ended.filter((n) => n !== id), id].slice(-KEEP_ENDED)
+}
+
+const KEEP_WAITING = 3
+/** Text of moves kept in all for deals that wait: the whole save has to fit the host's 32 KB. */
+const WAITING_TEXT = 4000
+
+/** A deal in progress waits its turn, once. One with no move made has nothing to lose. */
+export function wait(save: Pick<SaveData, "waiting" | "ended">, g: GameData | null): void {
+  if (!g || g.p === "" || (g.i && (save.ended.includes(g.i) || save.waiting.some((w) => w.i === g.i)))) return
+  const text = save.waiting.reduce((n, w) => n + w.p.length, g.p.length)
+  if (save.waiting.length < KEEP_WAITING && text <= WAITING_TEXT) save.waiting = [...save.waiting, g]
 }
 
 /** Both devices' rungs dealt; the child stands where the one that has dealt more says. */
@@ -212,8 +227,8 @@ function mergeRungs(a: Rungs, b: Rungs): Rungs {
 /**
  * Two saves of one child (another device saved first, or this one was played
  * before its save came): the better of each. `chose` names the choices made
- * here; the rest are theirs. A game in progress there is never lost: where both
- * have one, theirs is set aside, and undo on a fresh deal brings it back.
+ * here; the rest are theirs. A game in progress is never lost: where both have
+ * one, the other waits its turn, and a deal set aside stays where it was.
  */
 export function mergeSaves(mine: SaveData, theirs: SaveData, chose: ReadonlySet<Choice> = new Set(CHOICES)): SaveData {
   const later = mine.days.date >= theirs.days.date ? mine.days : theirs.days
@@ -225,8 +240,11 @@ export function mergeSaves(mine: SaveData, theirs: SaveData, chose: ReadonlySet<
   const untouched = here !== null && here.p === ""
   const one = here !== null && there !== null && here.i !== undefined && here.i === there.i
   const both = here !== null && there !== null && !one
-  // One game kept twice: the one that has gone further.
-  const further = one && there.p.length > here.p.length ? there : here
+  // One game kept twice: the later one, by how often it was taken back, then by its moves.
+  const further = one && (there.u > here.u || (there.u === here.u && there.p.length > here.p.length)) ? there : here
+  const resume = both && untouched ? there : (further ?? there)
+  const queue: Pick<SaveData, "waiting" | "ended"> = { waiting: [], ended }
+  for (const g of [...mine.waiting, ...theirs.waiting, both && !untouched ? there : null]) if (g && !(g.i && g.i === resume?.i)) wait(queue, g)
   return {
     v: 2,
     cards: Math.max(mine.cards, theirs.cards),
@@ -257,10 +275,10 @@ export function mergeSaves(mine: SaveData, theirs: SaveData, chose: ReadonlySet<
     hat: pick("hat"),
     game: pick("game"),
     mood: pick("mood"),
-    resume: both && untouched ? there : (further ?? there),
+    resume,
     today: alive(mine.today) ?? alive(theirs.today),
-    // Set aside even where it is taken up again: the fresh deal on the table may write over the one just above.
-    aside: both ? there : (alive(mine.aside, -1) ?? alive(theirs.aside, -1)),
+    aside: alive(mine.aside, -1) ?? alive(theirs.aside, -1),
+    waiting: queue.waiting,
   }
 }
 

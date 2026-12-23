@@ -75,6 +75,16 @@ test("a finished suit has its dance to the end; ordinary play waits, and a new s
   assert.deepEqual(take(), ["cue berry", "to shelf"])
 })
 
+test("a suit finished in the middle of a run goes back to the run", () => {
+  const { sound, scene, take, now } = listen()
+  scene("run")
+  sound.suit(2)
+  scene("run")
+  now("deal")
+  for (let i = 0; i < 20; i++) sound.update(0.25)
+  assert.deepEqual(take(), ["to run", "cue maple", "to run"])
+})
+
 test("a card home sounds its rank in its suit's voice, and no action sounds the same three times running", () => {
   const { sound, take } = listen()
   sound.home(2, 5)

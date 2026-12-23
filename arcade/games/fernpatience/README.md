@@ -158,7 +158,7 @@ Points open one thing sooner (`skus`, priced by the host).
   carried over), read defensively and merged field by field. A game is its seed
   and its moves; today's deal has a place of its own. Nothing begins before the
   save has come: a tap waits for it, the hand on the title shuffling. Two games
-  in progress are both kept, one set aside for undo to bring back, and a game
+  in progress are both kept, one waiting to go on after the other, and a game
   that is over is remembered, so no older save revives it.
 - **Music**: *Four Small Dances* (`arcade/parts/music/scores/fernpatience.ts`), a
   slow minuet where each suit has a key, an instrument and a dance of its own.
