@@ -2,14 +2,20 @@
 // empties, no digits: the host's bar shows session time, this is only how
 // long until the bell), who is ahead, the goals, big calls, the count-in, and
 // in the first round two pictures that teach (drag here, press there).
+//
+// The goals are told before play and kept in sight: three cards under the
+// count-in, each a picture and its words, which fly to the corner at "go" and
+// stay there as pictures with their numbers, a ring filling round each.
 
 import type { Goal } from "../goals.ts"
-import { goalText } from "../goals.ts"
+import { goalNumber, goalText } from "../goals.ts"
 import type { ArenaId } from "../sim/arenas.ts"
 import { RIVALS } from "../sim/cast.ts"
-import { score, type State, standings, teamScores } from "../sim/sim.ts"
+import { countOf, score, type State, standings, teamScores } from "../sim/sim.ts"
 import { type Look, paintPortrait } from "./art.ts"
 import { h } from "./dom.ts"
+import { goalIcon } from "./icons.ts"
+import { type Box, callTop } from "./place.ts"
 
 type Chip = { root: HTMLElement; face: HTMLCanvasElement; num: HTMLElement; id: number; shown: number }
 
@@ -20,7 +26,13 @@ export class Hud {
   private readonly board: HTMLElement
   private readonly hearts: HTMLElement
   private readonly goalBox: HTMLElement
+  /** The corner's pictures, one a goal; and the cards of the count-in. */
   private readonly goalStars: HTMLElement[] = []
+  private readonly ask: HTMLElement
+  private readonly top: HTMLElement
+  private readonly filled: number[] = []
+  private callAt: number | null = null
+  private toastAt: number | null = null
   private readonly call: HTMLElement
   private readonly count: HTMLElement
   private readonly toast: HTMLElement
@@ -42,6 +54,8 @@ export class Hud {
     this.board = h("div", { class: "hud-board" })
     this.hearts = h("div", { class: "hud-hearts", attrs: { hidden: "" } })
     this.goalBox = h("div", { class: "hud-goals" })
+    this.ask = h("div", { class: "hud-ask", attrs: { hidden: "" } })
+    this.top = h("div", { class: "hud-top" }, this.menu, this.bell, this.board, this.hearts, this.goalBox)
     this.call = h("div", { class: "hud-call", attrs: { "aria-live": "polite" } })
     this.count = h("div", { class: "hud-count", attrs: { "aria-hidden": "true" } })
     this.toast = h("div", { class: "hud-toast" })
@@ -52,7 +66,8 @@ export class Hud {
     this.root = h(
       "div",
       { class: "hud", attrs: { hidden: "" } },
-      h("div", { class: "hud-top" }, this.menu, this.bell, this.board, this.hearts, this.goalBox),
+      this.top,
+      this.ask,
       this.call,
       this.count,
       this.toast,
@@ -71,18 +86,71 @@ export class Hud {
     this.lastHearts = -1
     this.call.className = "hud-call"
     this.call.textContent = ""
+    this.callTimer = 0
+    this.callAt = null
     this.toast.className = "hud-toast"
     this.goalBox.replaceChildren()
     this.goalStars.length = 0
     for (let i = 0; i < goals.length; i++) {
-      const star = h("span", { class: "goal-star", label: goalText(goals[i] as Goal, this.arena) })
+      const star = this.picture(goals[i] as Goal, 20)
       this.goalStars.push(star)
       this.goalBox.append(star)
     }
+    this.filled.length = 0
+    this.goalBox.hidden = goals.length === 0
+    this.ask.replaceChildren(...goals.map((g) => h("div", { class: "ask-card" }, this.picture(g, 34), h("span", { class: "ask-text", text: goalText(g, this.arena) }))))
+    this.asking(state.phase === "count" && goals.length > 0)
     this.hearts.hidden = state.cfg.mode !== "splash"
     this.buildBoard(state, child)
     this.teach(null)
-    this.bell.classList.remove("ring")
+    this.bell.classList.remove("ring", "rung")
+    this.root.classList.remove("over", "held")
+    this.root.classList.toggle("lives", state.cfg.mode === "splash")
+  }
+
+  /** A goal's picture on a disc, its number beside it, a ring round it that fills. */
+  private picture(g: Goal, size: number): HTMLElement {
+    const n = goalNumber(g)
+    return h("span", { class: "goal-pic", label: goalText(g, this.arena), attrs: { role: "img" } }, goalIcon(g, this.arena, size), n === null ? null : h("span", { class: "goal-n", text: String(n) }))
+  }
+
+  /** What the count-in's cards take of the screen, below the strip or above the floor. */
+  asked(): { top: number; bottom: number } {
+    if (this.ask.hidden) return { top: 0, bottom: 0 }
+    const r = this.ask.getBoundingClientRect()
+    const strip = this.top.getBoundingClientRect()
+    const h = this.root.clientHeight
+    return r.top > h / 2 ? { top: 0, bottom: Math.max(0, h - r.top) } : { top: Math.max(0, r.bottom - strip.bottom), bottom: 0 }
+  }
+
+  /** The goals as a list with their words, for the menu. */
+  goalList(): HTMLElement | null {
+    if (this.goals.length === 0) return null
+    return h("div", { class: "menu-goals" }, ...this.goals.map((g, i) => {
+      const pic = this.picture(g, 24)
+      pic.classList.toggle("on", this.goalStars[i]?.classList.contains("on") ?? false)
+      pic.style.setProperty("--p", String(this.filled[i] ?? 0))
+      return h("div", { class: "menu-goal" }, pic, h("span", { text: goalText(g, this.arena) }))
+    }))
+  }
+
+  /** The count-in's cards are up, or they fly to their pictures in the corner. */
+  private asking(on: boolean): void {
+    this.goalBox.classList.toggle("later", on)
+    if (on) {
+      this.ask.hidden = false
+      this.ask.className = "hud-ask"
+      return
+    }
+    if (this.ask.hidden || this.ask.classList.contains("gone")) return
+    ;[...this.ask.children].forEach((card, i) => {
+      const from = card.getBoundingClientRect()
+      const to = this.goalStars[i]?.getBoundingClientRect()
+      if (!to || !(card instanceof HTMLElement)) return
+      card.style.setProperty("--dx", `${Math.round(to.left + to.width / 2 - from.left - from.width / 2)}px`)
+      card.style.setProperty("--dy", `${Math.round(to.top + to.height / 2 - from.top - from.height / 2)}px`)
+    })
+    this.ask.classList.add("gone")
   }
 
   hide(): void {
@@ -111,8 +179,8 @@ export class Hud {
     void child
   }
 
-  /** Each frame: the bell, the board, the hearts, the count-in. */
-  update(state: State, child: number, fraction: number, now: number): void {
+  /** Each frame: the bell, the board, the hearts, the goals, the count-in. `badges`: the numbers a call may not cover. */
+  update(state: State, child: number, fraction: number, now: number, progress: readonly number[] = [], badges: readonly Box[] = []): void {
     // Turned or resized: as many chips as fit.
     if (this.root.clientWidth !== this.room && this.root.clientWidth > 0) this.buildBoard(state, child)
     this.bell.style.setProperty("--left", fraction.toFixed(3))
@@ -151,16 +219,26 @@ export class Hud {
         this.hearts.setAttribute("aria-label", `${hearts} hearts`)
       }
     }
-    // The count-in: 3, 2, 1.
-    const n = state.phase === "count" ? Math.ceil(state.count / 50) : 0
+    // How far along each goal is.
+    progress.forEach((p, i) => {
+      if (Math.abs((this.filled[i] ?? 0) - p) < 0.005) return
+      this.filled[i] = p
+      this.goalStars[i]?.style.setProperty("--p", p.toFixed(3))
+    })
+    // The count-in: 3, 2, 1, on the tick each is heard (sim.ts, `countOf`).
+    const n = countOf(state)
     if (n !== this.lastCount) {
       this.lastCount = n
+      if (n === 0) this.asking(false)
       this.showCount(n > 0 ? String(n) : "")
     }
     if (this.callTimer && now > this.callTimer) {
       this.call.className = "hud-call"
       this.callTimer = 0
+      this.callAt = null
     }
+    if (this.toastTimer) this.placeToast(badges)
+    if (this.callTimer) this.placeCall(badges)
     if (this.toastTimer && now > this.toastTimer) {
       this.toast.className = "hud-toast"
       this.toastTimer = 0
@@ -199,15 +277,68 @@ export class Hud {
     }
   }
 
-  shout(text: string, now: number, tone: "good" | "bad" | "gold" | undefined = undefined, ms = 1100): void {
-    this.call.textContent = text
+  /** What hangs over the round that a call or a toast keeps off, with a little air round a number. */
+  private taken(els: readonly HTMLElement[], badges: readonly Box[]): Box[] {
+    const shown = els.filter((el) => !el.hidden).map((el) => el.getBoundingClientRect()).filter((b) => b.width > 0)
+    return [...shown, ...badges.map((b) => ({ left: b.left - 6, top: b.top - 6, right: b.right + 6, bottom: b.bottom + 6 }))]
+  }
+
+  /** The toast hangs under the strip, clear of the hearts, the goals and the child's own number. */
+  private placeToast(badges: readonly Box[]): void {
+    const w = this.toast.offsetWidth
+    const mid = this.root.clientWidth / 2
+    const at = callTop({ left: mid - w / 2, right: mid + w / 2, height: this.toast.offsetHeight + 4 }, Math.round(this.top.getBoundingClientRect().bottom + 6), this.root.clientHeight * 0.86, this.taken([this.hearts, this.goalBox], badges), this.toastAt)
+    if (at === this.toastAt) return
+    this.toastAt = at
+    this.toast.style.top = `${at + 2}px`
+  }
+
+  /** A call goes in the band under the strip, and out of the way of the child's own number, the goals and a toast. */
+  private placeCall(badges: readonly Box[]): void {
+    const taken = this.taken([this.hearts, this.goalBox], badges)
+    if (this.toastTimer > 0 && this.toastAt !== null) {
+      const r = this.toast.getBoundingClientRect()
+      taken.push({ left: r.left, right: r.right, top: this.toastAt, bottom: this.toastAt + this.toast.offsetHeight + 4 })
+    }
+    const strip = this.top.getBoundingClientRect()
+    // It lands a little larger than it stays (style.css, `call`).
+    const grow = 0.06
+    const [w, tall] = [this.call.offsetWidth, this.call.offsetHeight]
+    const left = this.call.offsetLeft - w * grow
+    const air = Math.ceil(tall * grow)
+    const at = callTop({ left, right: left + w * (1 + 2 * grow), height: tall + 2 * air }, Math.round(strip.bottom + 6), this.root.clientHeight * 0.86, taken, this.callAt)
+    if (at === this.callAt) return
+    this.callAt = at
+    this.call.style.top = `${at + air}px`
+  }
+
+  /** The round is over, and says so at once: the bell swings, a call, everything else goes quiet. */
+  over(text: string, now: number, met: readonly boolean[]): void {
+    this.bell.classList.remove("ring")
+    this.bell.classList.add("rung")
+    this.root.classList.add("over")
+    this.asking(false)
+    this.alreadyMet(met)
+    this.toast.className = "hud-toast"
+    this.toastTimer = 0
+    this.shout(text, now, "gold", 4000, true)
+  }
+
+  shout(text: string, now: number, tone: "good" | "bad" | "gold" | undefined = undefined, ms = 1100, bell = false): void {
+    this.call.replaceChildren(...(bell ? [h("span", { class: "call-bell", attrs: { "aria-hidden": "true" } }, h("span", { class: "bell-icon" }))] : []), h("span", { class: "call-text", text }))
     this.call.className = "hud-call"
+    // Never wider than the screen, whatever the font.
+    this.call.style.fontSize = ""
+    const room = (this.root.clientWidth || window.innerWidth) - 24
+    const wide = this.call.offsetWidth * 1.06
+    if (wide > room) this.call.style.fontSize = `${Math.floor((Number.parseFloat(getComputedStyle(this.call).fontSize) * room) / wide)}px`
+    this.callAt = null
     void this.call.offsetWidth
-    this.call.className = `hud-call show${tone ? ` ${tone}` : ""}`
+    this.call.className = `hud-call show${bell ? " stay" : ""}${tone ? ` ${tone}` : ""}`
     this.callTimer = now + ms
   }
 
-  goalMet(i: number, now: number): void {
+  goalMet(i: number, now: number, ms = 1800): void {
     const g = this.goals[i]
     if (!g) return
     this.goalStars[i]?.classList.add("on")
@@ -215,7 +346,8 @@ export class Hud {
     this.toast.className = "hud-toast"
     void this.toast.offsetWidth
     this.toast.className = "hud-toast show"
-    this.toastTimer = now + 1800
+    this.toastTimer = now + ms
+    this.toastAt = null
   }
 
   /** Goals met before the round was left: their stars are already lit. */

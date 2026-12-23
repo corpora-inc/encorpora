@@ -1422,8 +1422,8 @@ function timers(state: State, arena: Arena, events: Event[]): void {
     if (c.dash > 0) {
       c.dash -= 1
       if (c.dash === 0) {
-        // It hit nothing. Once is free; again straight after, and the top slides off.
-        if (c.miss < SLIP_TICKS && c.stack.length > 3 && !c.boss) {
+        // It hit nothing. Once is free; again straight after, and the top slides off. Not in a child's first rounds.
+        if (c.miss < SLIP_TICKS && !state.cfg.favour?.always && c.stack.length > 3 && !c.boss) {
           spill(state, c, SLIP_JELLIES, -c.fx, -c.fy, 0.8)
           events.push({ t: "topple", c: c.id })
         }

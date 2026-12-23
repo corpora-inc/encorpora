@@ -23,17 +23,25 @@ export const PILES = {
   wind: ["Wind!", "Hold on!", "Here it blows!", "Gusty!", "Blowy!", "Hold your tower!", "A big breath!", "Lean in!", "Whistling wind!", "Breezy!", "Brace!", "Whoosh coming!"],
   stomp: ["STOMP!", "BOOM!", "THUD!", "WHAM!", "KA-THUMP!", "BA-DOOM!", "QUAKE!", "RUMBLE!", "KER-THUD!", "GADONG!", "STAMP!", "DOOF!"],
   whomp: ["WHOMP!", "SPOONED!", "WHACK!", "SWISH!", "SWOOP!", "STIRRED!", "SWIPE!", "SCOOPED!", "THWOP!", "SWAT!", "FLUMP!", "SPOON!"],
+  hop: ["Hop!", "Boing!", "Hup!", "Over!", "Skip!", "Leap!", "Up!", "Spring!", "Missed me!", "Jump!", "Hoppity!", "Zip!"],
+  again: ["Again!", "Once more!", "And again!", "Two!", "Encore!", "Round two!", "Another!", "More!", "Seconds!", "One-two!", "Double!", "Repeat!"],
+  bank: ["Zing!", "Ping!", "Ricochet!", "Bounce!", "Off the wall!", "Pinball!", "Zwip!", "Zag!", "Tzing!", "Glance!", "Round we go!", "Whizz!"],
+  jam: ["SPLAT!", "SPLODGE!", "SQUELCH!", "STICKY!", "GLOP!", "SMEAR!", "JAMMED!", "BLORP!", "SPLURT!", "GOOEY!", "SQUISH!", "GLOOP!"],
+  bubble: ["Bubble time!", "Float on!", "Up you float!", "You're a bubble!", "Bubble up!", "Puff at them!", "Drift and puff!", "Afloat!", "Bubble power!", "Blow them about!", "Light as air!", "Now you can puff!"],
+  bell: ["Ding!", "The bell!", "Ding ding!", "Ding dong!", "All stop!", "Trays down!", "Bong!", "Ring-a-ding!", "Round over!", "That's the bell!", "Clang-a-lang!", "Time to count!"],
+  bigGold: ["GOT IT!", "GOLDEN!", "MINE!", "JACKPOT!", "KER-CHING!", "BIG GOLD!", "SHINY!", "WHAT A CATCH!", "SOLID GOLD!", "GOLD!", "CAUGHT!", "GLEAMING!"],
   clang: ["CLANG!", "DING!", "TWANG!", "CLUNK!", "TONNNG!", "KLANG!", "BLOCKED!", "DONG!", "PLINK!", "SHELL!", "CLINK!", "GONG!"],
   go: ["Go!", "Jam on!", "Wobble!", "Stack!", "Off we go!", "Jelly time!", "Ready, jam!", "Get stacking!", "Here we go!", "Wobble on!", "Trays up!", "Grab!"],
   won: ["You won!", "Top tower!", "Tallest of all!", "What a tower!", "Jelly champ!", "Winner!", "You did it!", "Tower power!", "First place!", "Wobbly winner!", "Best in the bowl!", "On top!"],
   wonTeam: ["Your team won!", "Team jam!", "What a team!", "You all won!", "Better together!", "Team tower!", "High paws!", "Team winners!", "Buddies win!", "Jam squad!", "Three cheers!", "Great teamwork!"],
   wonWob: ["Big Wob is beaten!", "You beat the giant!", "Taller than Wob!", "Giant toppled!", "Wob went wobble!", "Too tall for Wob!", "You out-wobbled Wob!", "Wob tips his tray!", "Giant win!", "Down came Wob!", "A giant of a win!", "Wob says wow!"],
-  wonSplash: ["Last one on!", "Still standing!", "Nobody left but you!", "Last paws standing!", "You outlasted all!", "All alone up here!", "All in but you!", "One left: you!", "They all fell!", "Not you, though!", "The last of them all!", "Only you!"],
-  wonBalance: ["You won!", "Winner!", "First place!", "You did it!", "Best balance!", "Sure-footed!", "Splash champ!", "Champion paws!", "Steady feet!", "What balance!", "Top of the ledge!", "Hooray for you!"],
+  wonSplash: ["Last one on!", "Still standing!", "Nobody left but you!", "Last paws standing!", "You outlasted all!", "All alone up here!", "All in but you!", "One left: you!", "They all fell!", "You stayed on!", "The last of them all!", "Only you!"],
+  // First with others still on, or level with the next and first by bonks: nothing about who fell, or who is taller.
+  wonFirst: ["You won!", "Winner!", "First place!", "You did it!", "You came first!", "First at the bell!", "The win is yours!", "Champion paws!", "Number one!", "You take it!", "A win for you!", "Hooray for you!"],
   tie: ["A tie!", "Dead level!", "Same height!", "Even towers!", "All square!", "Just the same!", "Neck and neck!", "Side by side!", "Level at the bell!", "A perfect tie!", "Matched!", "Equal jellies!"],
-  hair: ["Just a jelly short!", "By a whisker!", "One jelly!", "One tiny jelly!", "So, so close!", "By a crumb!", "A single jelly!", "By a wobble!", "Photo finish!", "One more and yes!", "By a hair!", "Closest ever!"],
-  closeSplash: ["So close!", "Nearly!", "So near!", "Almost had it!", "What a finish!", "Ooh, close one!", "Near thing!", "Just one ahead!", "Only one beat you!", "Almost the last!", "One place away!", "Next to the top!"],
-  close: ["So close!", "Nearly!", "A few jellies!", "Almost had it!", "Very near!", "What a finish!", "Neck and neck!", "One more bonk!", "Just behind!", "Ooh, close one!", "Down to the bell!", "Near thing!"],
+  hair: ["Just a jelly short!", "By a whisker!", "One jelly!", "One tiny jelly!", "So, so close!", "By a crumb!", "A single jelly!", "By a wobble!", "Photo finish!", "One jelly in it!", "By a hair!", "That close!"],
+  closeSplash: ["So close!", "Nearly!", "So near!", "Almost had it!", "What a finish!", "Ooh, close one!", "Near thing!", "Just one ahead!", "Only one beat you!", "Second to one!", "One place away!", "Next to the top!"],
+  close: ["So close!", "Nearly!", "Not far off!", "Almost had it!", "Very near!", "What a finish!", "So near!", "Right up there!", "Close behind!", "Ooh, close one!", "Down to the bell!", "Near thing!"],
   lost: ["Good jam!", "What a round!", "That was wobbly!", "Fun one!", "Well played!", "What a jumble!", "Jelly everywhere!", "Well jammed!", "Splendid mess!", "All good fun!", "Good round!", "Wobbly times!"],
   saved: ["Tower saved!", "All back on!", "Every jelly back!", "Good as new!", "Tray's full again!", "Not one lost!", "The whole tower!", "Stacked again!", "Phew, all there!", "Rescued!", "Back on the tray!", "Tower's back!"],
   backIn: ["Back in!", "You're back!", "One more heart!", "In you hop!", "Up again!", "Back you go!", "Dried off!", "Ready again!", "Hop hop!", "Not done yet!", "Here you are!", "Welcome back!"],
@@ -56,6 +64,10 @@ export class Dealer {
   }
   /** The layout check's: always the longest, so what fits then fits always. */
   longest = false
+  /** The longest of everything called out big over a round. */
+  longestCall(): string {
+    return (["go", "rush", "rain", "star", "squeeze", "wind", "bubble", "bell"] as const).flatMap((p): readonly string[] => PILES[p]).reduce((a, b) => (b.length > a.length ? b : a))
+  }
   draw(pile: Pile): string {
     if (this.longest) return [...PILES[pile]].sort((a, b) => b.length - a.length)[0] as string
     let left = this.left.get(pile)
@@ -92,7 +104,10 @@ export type ResultLine = { readonly pile: Pile | null; readonly place: string | 
 export function resultLine(news: Pick<News, "won" | "place" | "of" | "mine" | "rival" | "friend">, mode: "scramble" | "buddies" | "boss" | "splash" | "first", alone = false): ResultLine {
   const place = mode === "buddies" || mode === "boss" || news.of <= 2 ? null : ordinal(news.place)
   if (news.friend) return { pile: null, place: null, friend: news.friend }
-  if (news.won) return { pile: mode === "buddies" ? "wonTeam" : mode === "boss" ? "wonWob" : mode === "splash" ? (alone ? "wonSplash" : "wonBalance") : "won", place, friend: null }
+  if (news.won) {
+    const first = mode === "splash" ? !alone : news.mine <= news.rival
+    return { pile: first ? "wonFirst" : mode === "buddies" ? "wonTeam" : mode === "boss" ? "wonWob" : mode === "splash" ? "wonSplash" : "won", place, friend: null }
+  }
   // In Splash Out jellies do not decide: second place is the close one.
   if (mode === "splash") return { pile: news.place === 2 ? "closeSplash" : "lost", place, friend: null }
   return { pile: news.rival === news.mine ? "tie" : news.rival - news.mine === 1 ? "hair" : isClose(news.mine, news.rival) ? "close" : "lost", place, friend: null }

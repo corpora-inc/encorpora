@@ -51,8 +51,8 @@ test("a tap long before the rest ends is not kept, and a press held through it w
 
 test("one miss costs nothing; a second straight after it shakes the top of the tower loose", () => {
   const tower = [0, 1, 2, 3, 4, 5, 0, 1]
-  const miss = (gap: number) => {
-    const s = alone()
+  const miss = (gap: number, always = false) => {
+    const s = alone({ favour: { id: 0, chance: 0, always } })
     const me = s.cs[0] as Critter
     me.stack = [...tower]
     const one = run(s, 60, (t) => t < 5)
@@ -66,6 +66,7 @@ test("one miss costs nothing; a second straight after it shakes the top of the t
   }
   assert.deepEqual(miss(0), { left: tower.length - 2, said: true })
   assert.deepEqual(miss(SLIP_TICKS + 60), { left: tower.length, said: false }, "after a breath it is free again")
+  assert.deepEqual(miss(0, true), { left: tower.length, said: false }, "and always in the first rounds")
 })
 
 test("Splash Out: a child who only stands there is bonked like anyone else, after the first twenty seconds", () => {
