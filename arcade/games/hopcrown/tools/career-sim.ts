@@ -3,6 +3,7 @@
 // result goes through the game's own save, with no points and no problems.
 
 import type { Arcade } from "../../../kit/src/index.ts"
+import { type Career as Visits, simulateVisits } from "../../../parts/career/index.ts"
 import { type Bot, BOTS, botOf } from "../src/core/bots.ts"
 import { KINDS, type Kind } from "../src/core/kinds.ts"
 import { Match } from "../src/core/match.ts"
@@ -12,7 +13,8 @@ import { hashSeed, Rng } from "../src/core/rng.ts"
 import { bendAt } from "../src/core/upstream.ts"
 import { Seam } from "../src/game/seam.ts"
 import { flowersOf, kindOpen, type SaveData, today } from "../src/save.ts"
-import { haveKeys, ITEMS, itemKey, nextUp, openRivals } from "../src/wardrobe.ts"
+import { nextUp } from "../src/tour.ts"
+import { haveKeys, ITEMS, itemKey, openRivals } from "../src/wardrobe.ts"
 
 const bare = (): Arcade => ({
   game: "hopcrown",
@@ -69,7 +71,8 @@ const names = (save: SaveData): string[] => [
   }),
 ]
 
-export function career(child: Child, seed: number, sessions: number): Career {
+/** `each`: the save at the end of every session, for a tool that looks closer. */
+export function career(child: Child, seed: number, sessions: number, each: (session: number, save: SaveData) => void = () => {}): Career {
   const rng = new Rng(hashSeed(`${child} ${seed}`))
   const seam = new Seam(bare(), { wait: () => Promise.resolve() })
   const { save } = seam
@@ -107,6 +110,7 @@ export function career(child: Child, seed: number, sessions: number): Career {
     }
     if (rng.next() < solves * 0.8) seam.finishPuzzle({ day: today(day) }, 0)
     day = new Date(day.getFullYear(), day.getMonth(), day.getDate() + 1)
+    each(session, save)
     for (const what of names(save)) {
       if (known.has(what)) continue
       known.add(what)
@@ -114,4 +118,44 @@ export function career(child: Child, seed: number, sessions: number): Career {
     }
   }
   return { news, save, games }
+}
+
+/** A game played by a child who only taps Play: who, where, how it ended, and the session. */
+export type Tapped = { session: number; kind: string; bot: string; won: boolean; ease: number }
+
+/**
+ * A child who touches nothing but the big button, two games a session: Play on
+ * the title, and the big one on each card. No river, no puzzle, no hint, and
+ * the child gets no better. The save is stored and loaded between sessions.
+ */
+export async function onlyPlay(child: Child, seed: number, sessions: number, games = 2, each: (session: number, save: SaveData) => void = () => {}): Promise<{ visits: Visits; tapped: Tapped[]; opened: Map<string, number>; save: SaveData }> {
+  const rng = new Rng(hashSeed(`play ${child} ${seed}`))
+  const me = hand(child, 0)
+  const tapped: Tapped[] = []
+  const opened = new Map<string, number>()
+  let save!: SaveData
+  const visits = await simulateVisits({
+    sessions,
+    open: (arcade) => new Seam(arcade, { wait: () => Promise.resolve() }),
+    play: (seam, session) => {
+      for (let g = 0; g < games; g++) {
+        const { kind, bot } = nextUp(seam.save)
+        seam.choose({ last: { kind: kind.id, bot: bot.id } })
+        const ease = seam.easeOf(bot)
+        const match = new Match(kind.rules, seam.save.games < 3 || seam.save.games % 2 === 1 ? 1 : -1)
+        const rival = botPlayer(bot, ease)
+        while (!match.over) match.play((match.turn === 1 ? me : rival)(match, match.turn, rng))
+        seam.beginRound()
+        seam.finishMatch(match, kind, bot)
+        tapped.push({ session, kind: kind.id, bot: bot.id, won: match.over.winner === 1, ease })
+      }
+      save = seam.save
+      each(session, save)
+      for (const k of KINDS) if (kindOpen(save, k.id) && !opened.has(k.id)) opened.set(k.id, session)
+    },
+    // A flower more is not something new; nor is a feat, though a card tells it.
+    had: ({ save: s }) => ({ rival: openRivals(s), pond: KINDS.filter((k) => kindOpen(s, k.id)).map((k) => k.id), look: [...haveKeys(s, new Set())], games: s.games, wins: s.wins }),
+    notNews: ["games", "wins"],
+  })
+  return { visits, tapped, opened, save }
 }

@@ -378,6 +378,16 @@ export class BoardView {
     this.hintAt = { from: this.mid ? (this.path[done - 1] as number) : m.from, path: m.path.slice(done), t: 0 }
   }
 
+  /** Only which frog: where it goes is the child's to find. */
+  point(pad: number): void {
+    const f = this.at(pad)
+    if (!f || this.mid) return
+    f.squash = -0.34
+    f.gladFor = 0.8
+    this.teachAt = null
+    this.hintAt = { from: pad, path: [], t: 0 }
+  }
+
   /** A hand shows this move until something is touched. */
   teach(m: Move | null): void {
     const done = this.path.length
@@ -1043,7 +1053,7 @@ export class BoardView {
       g.globalAlpha = 1
       from = to
     }
-    this.glow(g, h.path[n - 1] as number, "#ffe24d", 0.8)
+    this.glow(g, h.path[n - 1] ?? h.from, "#ffe24d", 0.8)
   }
 
   private faceOf(f: Frog): Face {

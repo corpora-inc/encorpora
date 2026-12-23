@@ -22,7 +22,7 @@ export type Why =
 export type Over = { readonly winner: Side | 0; readonly why: Why }
 
 /** A game as saved: the start (when not the usual one), who began, and every move as pads. */
-export type MatchData = { b?: string; f: Side; m: number[][]; h: number; t: number; e?: 1; i?: number }
+export type MatchData = { b?: string; f: Side; m: number[][]; h: number; t: number; e?: 1; i?: number; r?: number }
 
 /** Moves of either side with nothing gained before the game is drawn: forty each. */
 export const QUIET_DRAW = 80
@@ -45,6 +45,8 @@ export class Match {
   readonly keys: string[] = []
   quiet = 0
   hints = 0
+  /** Moves of the child's own since the last hint; as good as any number before the first. */
+  sinceHint = 99
   takebacks = 0
   // What the child did, for flowers and feats.
   bestHop = 0
@@ -88,6 +90,7 @@ export class Match {
     this.quiet = m.caps.length > 0 || kind === 1 ? 0 : this.quiet + 1
     this.board = play(this.rules, this.board, m)
     if (this.turn === 1) {
+      this.sinceHint = Math.min(99, this.sinceHint + 1)
       this.bestHop = Math.max(this.bestHop, m.caps.length)
       if (kind === 2) this.crownHop = Math.max(this.crownHop, m.caps.length)
       if (crowned) {
@@ -153,6 +156,7 @@ export class Match {
 
   private rewind(keep: number): void {
     const log = this.log.slice(0, keep)
+    const since = this.sinceHint
     this.board = this.start.slice()
     this.turn = this.first
     this.over = null
@@ -162,6 +166,8 @@ export class Match {
     this.keys.length = 0
     this.keys.push(keyOf(boardText(this.board), this.turn))
     for (const m of log) this.play(m)
+    // Taking back does not hurry the lamp.
+    this.sinceHint = since
   }
 
   crowns(side: Side): number {
@@ -173,6 +179,7 @@ export class Match {
     if (this.custom) d.b = boardText(this.start)
     if (!this.rules.must) d.e = 1
     if (this.id) d.i = this.id
+    if (this.hints > 0) d.r = this.sinceHint
     return d
   }
 
@@ -197,6 +204,7 @@ export class Match {
     const n = (v: unknown) => (typeof v === "number" && v >= 0 && v < 1e6 ? Math.floor(v) : 0)
     match.hints = n(d.h)
     match.takebacks = n(d.t)
+    match.sinceHint = d.r === undefined ? 99 : Math.min(99, n(d.r))
     if (typeof d.i === "number" && Number.isSafeInteger(d.i) && d.i > 0) match.id = d.i
     return match
   }
