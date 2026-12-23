@@ -17,8 +17,10 @@ import { startGame } from "./app.ts"
 import { allTitles } from "./lines.ts"
 import type { View } from "./view.ts"
 
-type Hook = { win: () => void; start: (garden: number) => void; run: () => Run | null; view: () => View; lesson: () => number | null; guide: () => Guide; wish: () => void; long: () => void; fullest: () => void; busy: () => void }
+type Hook = { win: () => void; start: (garden: number) => void; run: () => Run | null; view: () => View; lesson: () => number | null; guide: () => Guide; wish: () => void; grant: (knot: number, t: number) => void; long: () => void; fullest: () => void; busy: () => void }
 
+/** Every color filled with, in order. */
+const painted: string[] = []
 function open(load?: Promise<LoadResult>, options: FakeOptions = {}, [innerWidth, innerHeight]: readonly [number, number] = [390, 844]) {
   const page = fakePage()
   Object.assign(globalThis.window, { innerWidth, innerHeight })
@@ -28,7 +30,10 @@ function open(load?: Promise<LoadResult>, options: FakeOptions = {}, [innerWidth
       for (const a of args) if (typeof a === "number") assert.ok(Number.isFinite(a), `${String(name)}(${args.join()})`)
       return { width: 10 }
     },
-    set: () => true,
+    set: (_, name, value) => {
+      if (name === "fillStyle") painted.push(String(value))
+      return true
+    },
   })
   FakeElement.prototype.getContext = () => g as null
   Object.assign(globalThis, { ResizeObserver: class { observe() {} }, getComputedStyle: () => ({ fontSize: "40px" }) })
@@ -310,6 +315,118 @@ test("a double tap on Play is one press: the wyrm goes on as it was", async () =
       assert.deepEqual(run().queue, [])
     }
   }
+})
+
+test("a press is on the screen in the next frame: the pad, and the head", async () => {
+  const { page, settle, frames, run } = open()
+  await settle()
+  page.one(".play")?.click()
+  frames(0.6)
+  const { steps } = run()
+  painted.length = 0
+  frames(1 / 60)
+  assert.ok(!painted.includes("#ffd75e"), "no pad is lit")
+  page.press("ArrowUp")
+  painted.length = 0
+  frames(1 / 60)
+  assert.ok(painted.includes("#ffd75e"), "the pad is lit, one frame after the press")
+  assert.equal(run().heading, 0)
+  assert.ok(run().steps <= steps + 1)
+})
+
+test("a whole visit by the keyboard alone: every page, a look put on, a run steered, the menu, the card, the pot", async () => {
+  const { page, of, settle, frames, run, stored, hook } = open(Promise.resolve(saved({ ...widestSave(), heat: "mild" })))
+  await settle()
+  /** The buttons stand one under the other: the arrows go through them all. */
+  const lay = () => page.all("button").forEach((b, i) => {
+    b.spot = { left: 0, top: i * 60, width: 200, height: 50 }
+  })
+  const reach = (what: (b: FakeElement) => boolean) => {
+    for (const way of ["ArrowDown", "ArrowUp"]) for (let i = 0; i < 30; i++) {
+      lay()
+      const at = page.focused
+      if (at?.isConnected && what(at)) return
+      page.press(way)
+    }
+    assert.fail("no arrow leads there")
+  }
+  const press = async (what: (b: FakeElement) => boolean) => {
+    frames(0.6)
+    reach(what)
+    page.press("Enter")
+    await settle()
+    frames(0.6)
+  }
+  const cls = (c: string) => (b: FakeElement) => b.classList.contains(c)
+  const says = (t: string) => (b: FakeElement) => (b.getAttribute("aria-label") ?? b.textContent).startsWith(t)
+  for (const name of ["gardens", "guests"]) {
+    await press(cls(name))
+    assert.ok(page.one(".close-x"))
+    page.press("Escape")
+  }
+  await press(cls("looks"))
+  await press(says("Udon"))
+  assert.equal(stored<SaveData>()?.noodle, "udon")
+  await press(cls("looks-play"))
+  assert.equal(of("round.begin").length, 1)
+  page.press("ArrowUp")
+  assert.equal(run().heading, 0)
+  page.press("Escape")
+  await press(says("Keep going"))
+  const { steps } = run()
+  frames(1)
+  assert.ok(run().steps > steps)
+  hook().win()
+  frames(1.5)
+  await press(cls("offer"))
+  frames(3)
+  await press(says("Home"))
+  assert.ok(page.one(".tile"))
+})
+
+test("a guest on its way over never hides a stone or a dumpling: it is drawn under them", async () => {
+  const { settle, frames, hook } = open(Promise.resolve(saved({ ...fullSave(), heat: "mild" })))
+  await settle()
+  hook().start(1)
+  frames(2)
+  hook().grant(0, 1)
+  painted.length = 0
+  frames(0.02)
+  // Stilt's back, the moss of a stone, the leaf under a dumpling.
+  const [guest, stone, bite] = ["#8fa9c4", "#5c8a47", "#4f9440"].map((c) => painted.indexOf(c)) as [number, number, number]
+  assert.ok(guest >= 0 && stone > guest && bite > guest, `${guest} ${stone} ${bite}`)
+})
+
+test("a child who presses nothing at the path: the wyrm waits twice in a run, once in the next, then not at all; and the path is still there", async () => {
+  const { page, settle, frames, hook, run, stored } = open(Promise.resolve(saved({ ...SAVE.empty(), runs: 1, eaten: 20, seen: 1 })))
+  await settle()
+  const waits: number[] = []
+  for (let r = 0; r < 4; r++) {
+    hook().start(0)
+    frames(0.5)
+    let n = 0
+    for (let i = 0; i < 4; i++) {
+      // At a turn of the path, with nothing pressed.
+      hook().wish()
+      assert.ok(hook().guide().path, "the path is still an offer")
+      const { steps } = run()
+      let still = 0
+      while (run().steps <= steps + 1 && still < 6) {
+        frames(0.1)
+        still += 0.1
+      }
+      // Two steps take under a second.
+      if (still > 1.8) n += 1
+      assert.ok(still < 4, `${still} s`)
+    }
+    waits.push(n)
+    hook().win()
+    frames(1.5)
+    await settle()
+    assert.ok(page.one(".round-card"))
+  }
+  assert.deepEqual(waits, [2, 1, 0, 0])
+  assert.equal(stored<SaveData>()?.unused, 2)
 })
 
 test("the very first wish: the wyrm waits at each turn for the child, who presses what is lit and is given it", async () => {

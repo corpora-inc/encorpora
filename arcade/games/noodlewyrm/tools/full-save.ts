@@ -4,4 +4,4 @@
 
 import { fullSave } from "../src/full.ts"
 
-console.log(JSON.stringify({ save: fullSave(), mayChange: ["news", "last", "pace", "rests"] }))
+console.log(JSON.stringify({ save: fullSave(), mayChange: ["news", "last", "pace", "rests", "unused", "vain"] }))

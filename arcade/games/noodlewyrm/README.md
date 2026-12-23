@@ -27,18 +27,26 @@ the soup rises. The card shows how long the wyrm grew.
   it; if a bump makes it too short the guest goes, and comes again. The picture
   has a dot for each cell, and it and the body turn orange as far as it is
   drawn. A shape counts turned, mirrored, from either end, and a size larger.
-  Most of one, and then another way: "Nearly!", and a ring where it turned off.
+  Most of one along its path, and then another way: "Nearly!", and a ring where
+  it turned off. Nobody hears that who was not drawing.
 - **It is drawn on purpose.** The first shape is not one that going for
   dumplings makes: children who never try get it in 6 (careless) and 12
   (middling) of 400 runs. A horseshoe came by itself in nearly every one.
-- **How to draw one.** For a guest never met, a pale path lies on the soup with
-  an arrow at each turn, and the pad for the next turn is lit. The path is in
-  one piece, never cut by the edge, and clear, so to follow it is never a bump.
-  It stays a while for a child who has left it, and is taken up again. For the
-  very first wish a hand is on the pad too, and the wyrm waits at each turn, a
-  few seconds and eight times a run at most.
+- **How to draw one.** Until a guest's shape has been drawn three times, a pale
+  path lies on the soup with an arrow at each turn, and the pad for the next
+  turn is lit. The path is in one piece, never cut by the edge, and clear, so
+  to follow it is never a bump. A turn late or another way does not throw it
+  away: it slides along, goes on a size larger where it can, or lies there to be
+  taken up again. For the very first wish a hand is on the pad too.
+- **The path is an offer.** The wyrm waits a moment at a turn of it. Two waits
+  that nobody used and it waits no more in that run, and fewer times in the
+  next, until a shape is drawn (`src/core/patience.ts`).
+- **A guest is patient, and then content.** One who has come twice for nothing is
+  glad of a good part of its shape, once the wyrm goes another way; the shape's
+  name is said only when all of it was drawn. So a careless child too has met
+  five of the first six guests by the tenth visit.
 - **Thanks.** The guest's picture draws the shape once more, and the guest comes
-  over the soup, each in its own manner, and leaves something: Stilt drops a
+  through the soup, under all that lies in it, each in its own manner, and leaves something: Stilt drops a
   row of buns, Honka calls the dumplings to the wyrm, Mossback lets it go over
   itself for a while, Slo holds the lanterns still.
 - **Many forms.** Fourteen ways to eat a dumpling and twelve to bump
@@ -99,17 +107,32 @@ turn, stairs and going along every row all stay below the careless child in
 every garden (`thinkingPays`). One who only follows the path for new guests, and
 thinks of nothing else, stays far below the careful child (`hintDoesNotPlay`).
 
+A new guest's path, over fifteen visits (`src/core/patience.test.ts`): children
+who take none of the paths, half of them, or all. A turn that is due is pressed
+in time 6, 8 and 97 times in 10, 10 and 100.
+
+| Child | Paths taken | Seconds waited a run, first visit | After it | Finished, of those taken | Guests by visit 10 |
+|---|---|---|---|---|---|
+| careless | none | 1.2 | 0.0 | | 5.6 |
+| careless | half | 1.4 | 0.7 | 63% | 6 |
+| careless | all | 1.3 | 0.6 | 76% | 6 |
+| middling | none | 0.7 | 0.1 | | 6 |
+| middling | all | 0.5 | 0.2 | 91% | 6 |
+| careful | all | 0.1 | 0.0 | 100% | 6 |
+
+All of these have the four looks that wishes bring (2, 5, 9 and 14) by then.
+
 A career of three runs a visit, tapping only Play, with no points and no
 problems (`node tools/career.ts --table`), the middling child:
 
 | Visit | Gardens | Guests | Peppers | Looks | New since the mark before |
 |---|---|---|---|---|---|
 | 1 | 2 | 1 | | 5 | 4 |
-| 5 | 5 | 4 | yes | 10 | 12 |
-| 10 | 7 | 6 | yes | 15 | 9 |
-| 20 | 8 | 8 | yes | 18 | 6 |
-| 50 | 8 | 10 | yes | 25 | 9 |
-| 100 | 12 | 10 | yes, and guests in twos | 28 | 8 |
+| 5 | 5 | 4 | yes | 13 | 15 |
+| 10 | 7 | 6 | yes | 18 | 9 |
+| 20 | 8 | 8 | yes | 20 | 5 |
+| 50 | 8 | 10 | yes | 26 | 8 |
+| 100 | 12 | 10 | yes, and guests in twos | 29 | 8 |
 
 Something is new in each of the first ten visits for all three children. The
 longest wait in a hundred visits is 8 (careless 8, middling 8, careful 8).
@@ -120,7 +143,10 @@ longest wait in a hundred visits is 8 (careless 8, middling 8, careful 8).
 bowls, a ladle and a long gut string, stirred in three, three and two. The
 band fills as the wyrm grows. A dumpling is a slurp, higher the longer the
 wyrm, and now and then a hiccup, a puff or a hum after it; each way to turn has
-its own note. The music is calm before a problem.
+its own note. Open soup, soup
+among stones and clay, and soup that flows each sound their own way, and so do
+Mossback's ride and Slo's still soup. Each guest has a flourish. A lid knocks when
+something to bump into is close ahead. The music is calm before a problem.
 
 ## Problems
 

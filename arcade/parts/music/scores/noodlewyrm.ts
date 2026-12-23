@@ -11,7 +11,9 @@ import { defineScore, meter } from "../score.ts"
 import { air, drip, shaken, skin, string, struck } from "../voices.ts"
 import { mbira } from "../world.ts"
 
-const ALL = "title play moon problem shelf"
+/** The gardens: open soup, among clay and stones, where it flows; and what a guest may do to it for a while. */
+const SOUP = "play clay river ride slow"
+const ALL = `title ${SOUP} moon problem shelf`
 
 export const SCORE = defineScore({
   id: "slow-soup",
@@ -60,6 +62,11 @@ export const SCORE = defineScore({
     title: { form: "home stir", tempo: 7 / 8, fade: 2 },
     play: { form: "home home stir home deep stir", land: "bar", fade: 1.4 },
     moon: { form: "deep home deep stir", land: "bar", tempo: 7 / 8, fade: 1.8 },
+    clay: { form: "stir home home deep", land: "bar", fade: 1.4 },
+    river: { form: "home stir home stir deep", land: "bar", tempo: 15 / 16, fade: 1.4 },
+    // Over its own back: quick and light. And the soup standing still.
+    ride: { form: "stir home", land: "beat", tempo: 9 / 8, fade: 0.6 },
+    slow: { form: "deep home", land: "beat", tempo: 3 / 4, fade: 0.9 },
     problem: { form: "deep home", tempo: 3 / 4, fade: 2.4 },
     shelf: { form: "stir home", fade: 1.4 },
     supper: { form: "end", tempo: 9 / 8, next: "shelf", land: "beat", fade: 0.7 },
@@ -68,22 +75,39 @@ export const SCORE = defineScore({
 
   layers: {
     steam: { part: "chords", voice: "steam", in: `${ALL} supper burnt`, count: 2, between: [160, 340], level: -23 },
-    pot: { part: "figure", voice: "pot", in: "title play moon shelf supper", phrase: ["c0:3 c0?:3 c1:2", "c0:6 c1?:2", "c0:3 .:3 c0:2"], vary: 0.4, octave: -1, level: -19, arc: "78687" },
-    bowls: { part: "figure", voice: "bowls", in: "title play shelf supper", phrase: ["c0 .:1 c2 c1:2 c2 c0:2", "c1 .:1 c0 c2:2 c1? c2:2", "c2 .:1 c1 c0:2 c1 c2? c0"], vary: 0.45, level: -12, arc: "786.878", pan: -0.2 },
+    pot: { part: "figure", voice: "pot", in: "title play clay river ride moon shelf supper", phrase: ["c0:3 c0?:3 c1:2", "c0:6 c1?:2", "c0:3 .:3 c0:2"], vary: 0.4, octave: -1, level: -19, arc: "78687" },
+    bowls: { part: "figure", voice: "bowls", in: "title play river ride shelf supper", phrase: ["c0 .:1 c2 c1:2 c2 c0:2", "c1 .:1 c0 c2:2 c1? c2:2", "c2 .:1 c1 c0:2 c1 c2? c0"], vary: 0.45, level: -12, arc: "786.878", pan: -0.2 },
     // Seven against eight: it comes round once in seven bars.
-    cross: { part: "figure", voice: "bowls", in: "play moon shelf", phrase: [".:1 c2:2 c0:2 c1?:2", ".:1 c1:2 c2:2 c0:2"], vary: 0.45, level: -15, octave: 1, over: { intensity: 0.3 }, arc: "8.76.", pan: 0.24 },
+    cross: { part: "figure", voice: "bowls", in: "play clay river moon shelf", phrase: [".:1 c2:2 c0:2 c1?:2", ".:1 c1:2 c2:2 c0:2"], vary: 0.45, level: -15, octave: 1, over: { intensity: 0.3 }, arc: "8.76.", pan: 0.24 },
     dough: { part: "figure", voice: "dough", in: ALL, phrase: ["c0:3 c2:3 c1:2", "c1:3 c0:5", "c0:5 c2:3", "c2:3 c1:5"], vary: 0.5, level: -14, arc: "68.5786", pan: 0.14 },
-    pipe: { part: "line", voice: "pipe", in: "title play moon shelf", plan: "call . other .. | ~call+2 .. reply . | other-1 .. call' . | glint ... reply' ..", octave: 1, level: -17, arc: "787.8.6" },
+    pipe: { part: "line", voice: "pipe", in: "title play clay river ride slow moon shelf", plan: "call . other .. | ~call+2 .. reply . | other-1 .. call' . | glint ... reply' ..", octave: 1, level: -17, arc: "787.8.6" },
     cups: { part: "drops", voice: "cups", in: `${ALL} burnt`, every: 19, grid: 1, notes: "4 7 5 9", octave: 1, level: -20, pan: -0.1 },
-    ladle: { part: "figure", voice: "ladle", in: "play shelf supper", phrase: ["0 .:2 0 .:2 0 0?", "0 .:1 0? 0 .:2 0 .:1"], vary: 0.4, level: -22, over: { intensity: 0.15 }, arc: "78.67" },
-    lid: { part: "figure", voice: "lid", in: "play supper", phrase: ["0:6 0?:2", "0:3 0?:3 0:2"], vary: 0.35, level: -18, over: { intensity: 0.45 }, arc: "8778." },
-    sesame: { part: "figure", voice: "sesame", in: "play supper", phrase: "0! 0? 0 0! 0? 0 0! 0?", vary: 0.4, level: -29, over: { intensity: 0.6 }, push: -4 },
+    ladle: { part: "figure", voice: "ladle", in: "play clay ride shelf supper", phrase: ["0 .:2 0 .:2 0 0?", "0 .:1 0? 0 .:2 0 .:1"], vary: 0.4, level: -22, over: { intensity: 0.15 }, arc: "78.67" },
+    lid: { part: "figure", voice: "lid", in: "play clay ride supper", phrase: ["0:6 0?:2", "0:3 0?:3 0:2"], vary: 0.35, level: -18, over: { intensity: 0.45 }, arc: "8778." },
+    // Among clay the bowls are turned over and knocked, low, on the other side of the three.
+    crocks: { part: "figure", voice: "bowls", in: "clay", phrase: ["c0:2 c1 c0:3 c2:2", "c1:3 c0:2 c2 c0:2", "c0 .:1 c0 c2:3 c1:2"], vary: 0.4, octave: -1, level: -12, arc: "78.876", pan: -0.22 },
+    // Where it flows the cups run, up and over and down.
+    flow: { part: "figure", voice: "cups", in: "river", phrase: ["c0 c1 c2 c3 c2 c1 c2 c1", "c1 c2 c3 c4 c3 c2 c1 .", "c0 c2 c1 c3 c2 c4 c3 c2"], vary: 0.45, octave: 1, level: -21, arc: "8767.", pan: 0.2 },
+    skip: { part: "figure", voice: "cups", in: "ride", phrase: ["c2 . c3 c4 . c3 c2 .", "c3 . c4 c2 . c4 c3 ."], vary: 0.4, octave: 1, level: -18, pan: 0.18 },
+    // A wall, a stone or its own tail close ahead: a lid knocks off the beat. It is on the soup to see as well.
+    warn: { part: "figure", voice: "lid", in: `${SOUP} moon`, phrase: [".:2 0 .:2 0 0?:2", ".:2 0:3 0:3"], vary: 0.2, level: -19, over: { danger: 0.5 } },
+    sesame: { part: "figure", voice: "sesame", in: "play river ride supper", phrase: "0! 0? 0 0! 0? 0 0! 0?", vary: 0.4, level: -29, over: { intensity: 0.6 }, push: -4 },
   },
 
   cues: {
     supper: { on: "now", chord: "[0,4,7]", parts: [{ voice: "bowls", phrase: "c0:1 c1:1 c2:1 c1:1 c2:1 c3:3", level: -10 }, { voice: "cups", phrase: ".:2 c2:1 c3:1 c4:1 c5:3", level: -16 }, { voice: "pot", phrase: "c0:5 c0:3", level: -12, octave: -1 }], duck: { by: 4, seconds: 1.6 }, next: "supper" },
     burnt: { on: "now", parts: [{ voice: "lid", phrase: "0:3 0:5", level: -12 }, { voice: "dough", phrase: "c2:2 c1:2 c0:4", level: -12 }], duck: { by: 3, seconds: 1.4 }, next: "burnt" },
-    wish: { on: "now", chord: "[0,4,7]", parts: [{ voice: "cups", phrase: "c0:1 c1:1 c2:1 c3:1 c4:4", level: -11 }, { voice: "pipe", phrase: "c2:3 c3:5", level: -14, octave: 1 }], duck: { by: 3, seconds: 1.2 } },
+    // A flourish for each guest, in the order they come: its gait, on one of the instruments.
+    guest0: { on: "now", chord: "[0,4,7]", parts: [{ voice: "pipe", phrase: "c0:1 c2:1 c4:4", level: -13, octave: 1 }, { voice: "cups", phrase: ".:2 c3:1 c4:3", level: -14, octave: 1 }], duck: { by: 3, seconds: 1.2 } },
+    guest1: { on: "now", chord: "[0,4,7]", parts: [{ voice: "dough", phrase: "c1:1 .:1 c1:1 c3:4", level: -11 }, { voice: "bowls", phrase: ".:4 c2:1 c3:2", level: -13 }], duck: { by: 3, seconds: 1.2 } },
+    guest2: { on: "now", chord: "[0,4,7]", parts: [{ voice: "ladle", phrase: "0:1 0:1 0:1 0:4", level: -14 }, { voice: "cups", phrase: "c0:1 c2:1 c1:1 c3:4", level: -14, octave: 1 }], duck: { by: 3, seconds: 1.2 } },
+    guest3: { on: "now", chord: "[0,4,7]", parts: [{ voice: "pot", phrase: "c0:2 c0:4", level: -12 }, { voice: "cups", phrase: ".:2 c1:1 c2:1 c4:3", level: -14, octave: 1 }], duck: { by: 3, seconds: 1.2 } },
+    guest4: { on: "now", chord: "[0,4,7]", parts: [{ voice: "cups", phrase: "c5:1 c4:1 c3:1 c2:1 c1:3", level: -11, octave: 1 }, { voice: "pipe", phrase: ".:2 c4:4", level: -15, octave: 1 }], duck: { by: 3, seconds: 1.2 } },
+    guest5: { on: "now", chord: "[0,4,7]", parts: [{ voice: "bowls", phrase: "c0:1 c2:1 c0:1 c3:4", level: -10 }, { voice: "ladle", phrase: "0:2 0:2 0:2", level: -18 }], duck: { by: 3, seconds: 1.2 } },
+    guest6: { on: "now", chord: "[0,4,7]", parts: [{ voice: "bowls", phrase: "c1:1 c2:1 c3:1 c2:1 c1:3", level: -10 }, { voice: "pipe", phrase: ".:3 c1:4", level: -15, octave: 1 }], duck: { by: 3, seconds: 1.2 } },
+    guest7: { on: "now", chord: "[0,4,7]", parts: [{ voice: "pipe", phrase: "c4:1 c1:1 c5:4", level: -13, octave: 1 }, { voice: "bowls", phrase: ".:1 c1:2 c3:3", level: -13 }], duck: { by: 3, seconds: 1.2 } },
+    guest8: { on: "now", chord: "[0,4,7]", parts: [{ voice: "dough", phrase: "c0:3 c1:3 c2:4", level: -11 }, { voice: "cups", phrase: ".:6 c3:4", level: -14, octave: 1 }], duck: { by: 3, seconds: 1.2 } },
+    guest9: { on: "now", chord: "[0,4,7]", parts: [{ voice: "lid", phrase: "0:2 0:2 0:2", level: -13 }, { voice: "bowls", phrase: "c0:2 c1:2 c3:4", level: -13 }], duck: { by: 3, seconds: 1.2 } },
     gift: { on: "now", parts: [{ voice: "dough", phrase: "c0:1 c1:1 c2:1 c3:5", level: -11 }], duck: { by: 3, seconds: 1 } },
   },
   sounds: {

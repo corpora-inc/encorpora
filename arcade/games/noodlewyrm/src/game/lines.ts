@@ -40,6 +40,10 @@ export const LINES: readonly Line[] = [
 export const TITLES = 8
 /** When it was the longest yet in this garden. */
 export const BESTS: readonly string[] = ["Your longest here!", "Never so long here!", "Longer than ever here", "A new longest noodle", "Look how long it is!", "It was never this long here", "The longest from this bowl", "This bowl's longest yet", "The longest of all, here", "One for the soup book"]
+/** When it was the longest with peppers in, and a longer one without them stands. */
+export const HOT_BESTS: readonly string[] = ["Your longest with peppers", "Peppers, and never so long", "A new longest, extra hot", "Long and hot: a new best", "The peppers' longest yet"]
+/** And the other way round. */
+export const MILD_BESTS: readonly string[] = ["Your longest, no peppers", "Never so long, and mild", "A new longest, mild soup", "Longest without a pepper"]
 /** When one guest got its wish: who, and the shape. */
 export const THANKS: readonly ((guest: string, shape: string) => string)[] = [
   (g) => `${g} got a wish`,
@@ -55,15 +59,16 @@ export const THANKS: readonly ((guest: string, shape: string) => string)[] = [
   (g) => `Soup, and ${g} too`,
   (g, s) => `${g} dreams of a ${s}`,
 ]
-const thanksOf = (k: Knot) => THANKS.map((t) => t(k.guest, k.id === "stairs" ? "stairway" : k.id === "steps" ? "wide stair" : k.id === "flash" ? "flash" : k.name.toLowerCase()))
+/** `whole`: all of the shape was drawn. If not, only the guest is spoken of. */
+const thanksOf = (k: Knot, whole = true) => THANKS.filter((t) => whole || !t("", "#").includes("#")).map((t) => t(k.guest, k.id === "stairs" ? "stairway" : k.id === "steps" ? "wide stair" : k.id === "flash" ? "flash" : k.name.toLowerCase()))
 /** Every title there is: for the tests, and for the longest. */
-export const allTitles = (): string[] => [...BESTS, ...LINES.map((l) => l.text), ...KNOTS.flatMap(thanksOf)]
+export const allTitles = (): string[] => [...BESTS, ...HOT_BESTS, ...MILD_BESTS, ...LINES.map((l) => l.text), ...KNOTS.flatMap((k) => thanksOf(k))]
 /** The title of a card: a best, a guest who got a wish, or another line that is true of the run. Whatever it is, not one said lately. */
 export function titleOf(d: Done, fresh: Fresh): string {
-  if (d.best) return fresh.from(BESTS)
+  if (d.best) return fresh.from(d.ever ? BESTS : d.hot ? HOT_BESTS : MILD_BESTS)
   const [knot] = d.met
   const one = guests(d) === 1 && knot !== undefined ? KNOTS[knot] : undefined
-  const thanks = one ? thanksOf(one) : []
+  const thanks = one ? thanksOf(one, d.parts === 0) : []
   // A wish is news: it is said about twice as often as the rest.
   const rest = LINES.filter((l) => l.when(d)).map((l) => l.text)
   return fresh.from(thanks.length > 0 ? [...thanks, ...rest.slice(-6)] : rest)

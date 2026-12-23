@@ -5,12 +5,13 @@ import { test } from "node:test"
 import { Fresh } from "../../../../parts/rng/index.ts"
 import { fakeArcade } from "../../../../parts/seam/fake.ts"
 import { Child, CHILDREN, playRun } from "../core/child.ts"
+import { Run } from "../core/run.ts"
 import { nextGarden } from "../save.ts"
 import { WARDROBE } from "../wardrobe.ts"
-import { allTitles, BESTS, goalOf, LINES, THANKS, TITLES, titleOf } from "./lines.ts"
+import { allTitles, BESTS, goalOf, HOT_BESTS, LINES, MILD_BESTS, THANKS, TITLES, titleOf } from "./lines.ts"
 import { type Done, Seam } from "./seam.ts"
 
-const done = (more: Partial<Done>): Done => ({ garden: 0, long: 9, eaten: 6, met: [], best: false, by: "tide", hot: false, bumps: 1, ...more })
+const done = (more: Partial<Done>): Done => ({ garden: 0, long: 9, eaten: 6, met: [], best: false, by: "tide", hot: false, bumps: 1, parts: 0, ever: true, ...more })
 
 test("every title is true of the run it is said of", () => {
   for (let i = 0; i < 40; i++) assert.ok(BESTS.includes(titleOf(done({ best: true, long: 40 }), new Fresh(4))))
@@ -21,6 +22,37 @@ test("every title is true of the run it is said of", () => {
     const line = LINES.find((l) => l.text === said)
     assert.ok(line?.when(d))
   }
+})
+
+test("a wish granted for a part of the shape: no title says it was drawn", () => {
+  const fresh = new Fresh(4)
+  for (let i = 0; i < 200; i++) assert.doesNotMatch(titleOf(done({ met: [0], parts: 1 }), fresh), /hat/)
+})
+
+test("a best with peppers never says it is the longest of all when a longer one without them stands, nor the other way round", async () => {
+  const { arcade } = fakeArcade({ skus: WARDROBE.skus })
+  const seam = new Seam(arcade, { wait: () => Promise.resolve() })
+  await seam.load()
+  const end = (hot: boolean, longest: number) => {
+    seam.save.runs = 60
+    seam.save.heat = hot ? "hot" : "mild"
+    seam.beginRound()
+    seam.begin()
+    const run = new Run(seam.specFor(0, 1))
+    seam.markBest(run)
+    run.longest = longest
+    return seam.finish(run)
+  }
+  end(false, 60)
+  end(true, 8)
+  const hot = end(true, 12)
+  assert.deepEqual([hot.best, hot.ever], [true, false])
+  for (let i = 0; i < 40; i++) assert.ok(HOT_BESTS.includes(titleOf(hot, new Fresh(4))))
+  const all = end(true, 70)
+  assert.ok(BESTS.includes(titleOf(all, new Fresh(4))))
+  const mild = end(false, 65)
+  assert.deepEqual([mild.best, mild.ever], [true, false])
+  assert.ok(MILD_BESTS.includes(titleOf(mild, new Fresh(4))))
 })
 
 test("every title is short enough for a small card", () => {

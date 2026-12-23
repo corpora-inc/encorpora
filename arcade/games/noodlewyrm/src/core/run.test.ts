@@ -260,7 +260,7 @@ test("the first guest's shape does not come by itself to a child who only goes f
   for (const who of ["careless", "middling", "careful"] as const) {
     let by = 0
     for (let seed = 1; seed <= 200; seed++) if (playRun({ garden: home, seed, pace: 0, wishes: [0] }, new Child({ ...CHILDREN[who], draws: 0 }, seed + 7)).met.length > 0) by += 1
-    assert.ok(by <= 40, `${who}: ${by} of 200`)
+    assert.ok(by <= (who === "careful" ? 40 : 10), `${who}: ${by} of 200`)
   }
   for (let seed = 1; seed <= 60; seed++) {
     let got = 0

@@ -6,14 +6,14 @@ import { type Item, Rack } from "../../../../parts/wardrobe/index.ts"
 import { GARDENS } from "../core/gardens.ts"
 import { KNOTS } from "../core/knots.ts"
 import { PACES, type Run, type RunSpec } from "../core/run.ts"
-import { gardenOpen, isHot, pairsOpen, pepperOpen, SAVE, type SaveData, wishList } from "../save.ts"
+import { came, enoughOf, gardenOpen, isHot, pairsOpen, pepperOpen, SAVE, type SaveData, wishList } from "../save.ts"
 import { type Shelf, WARDROBE } from "../wardrobe.ts"
 
 /** Runs between offers. */
 export const POT_EVERY = 3
 export type PotAnswer = Granted<Item | null>
 /** What a card says of a run. */
-export type Done = { readonly garden: number; readonly long: number; readonly eaten: number; readonly met: readonly number[]; readonly best: boolean; readonly by: "tide" | "bump"; readonly hot: boolean; readonly bumps: number }
+export type Done = { readonly garden: number; readonly long: number; readonly eaten: number; readonly met: readonly number[]; /** The longest of its kind in this garden: with peppers, or without. */ readonly best: boolean; /** And longer than any of the other kind. */ readonly ever: boolean; readonly by: "tide" | "bump"; readonly hot: boolean; readonly bumps: number; /** Wishes granted for a part of the shape. */ readonly parts: number }
 
 /** Everything open now that a card can show: gardens, looks, guests, the peppers. */
 export const openKeys = (s: SaveData, owned: ReadonlySet<string> = new Set()): string[] => [
@@ -37,7 +37,7 @@ export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.j
 
   /** The run Play leads to, in that garden, for this child. */
   specFor(garden: number, seed: number): RunSpec {
-    return { garden: GARDENS[garden] as (typeof GARDENS)[number], seed, pace: this.save.pace, hot: isHot(this.save), wishes: wishList(this.save), pairs: pairsOpen(this.save) }
+    return { garden: GARDENS[garden] as (typeof GARDENS)[number], seed, pace: this.save.pace, hot: isHot(this.save), wishes: wishList(this.save), enough: enoughOf(this.save), pairs: pairsOpen(this.save) }
   }
   /** A new run: nothing of it is kept yet. */
   begin(): void {
@@ -79,6 +79,7 @@ export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.j
     this.gather(run)
     const was = new Set(openKeys(save, this.owned()))
     save.runs += 1
+    came(save, run)
     this.visit.runs += 1
     save.plays[garden] = (save.plays[garden] ?? 0) + 1
     save.last = run.garden.id
@@ -94,7 +95,7 @@ export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.j
     this.endRound(run.longest)
     this.rested()
     this.offer("chest")
-    return { garden, long: run.longest, eaten: run.eaten, met: [...run.met], best: run.longest > before && before > 0, by: run.over ?? "tide", hot: run.hot, bumps: run.bumps }
+    return { garden, long: run.longest, eaten: run.eaten, met: [...run.met], best: run.longest > before && before > 0, ever: run.longest > this.otherBest, by: run.over ?? "tide", hot: run.hot, bumps: run.bumps, parts: run.parts }
   }
   /** The host's time is up in the middle of a run: it counts as one. */
   cut(run: Run): void {
@@ -102,8 +103,12 @@ export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.j
   }
   /** The longest in this garden before the run began. */
   bestBefore = 0
+  /** And of the other kind: with peppers for a run without them, and the other way round. */
+  private otherBest = 0
   markBest(run: Run): void {
-    this.bestBefore = (run.hot ? this.save.hotBest : this.save.best)[GARDENS.indexOf(run.garden)] ?? 0
+    const g = GARDENS.indexOf(run.garden)
+    this.bestBefore = (run.hot ? this.save.hotBest : this.save.best)[g] ?? 0
+    this.otherBest = (run.hot ? this.save.best : this.save.hotBest)[g] ?? 0
   }
   /** Up to `most` things a card is about to show; they are struck off the list. */
   takeNews(most: number): string[] {

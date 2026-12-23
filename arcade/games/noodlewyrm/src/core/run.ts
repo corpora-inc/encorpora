@@ -34,7 +34,7 @@ export type Event =
   | { readonly kind: "turn" }
   | { readonly kind: "whirl"; readonly cell: number }
   /** `gifts`: the cells where the guest left something to eat. */
-  | { readonly kind: "wish"; readonly knot: number; readonly gifts: readonly number[] }
+  | { readonly kind: "wish"; readonly knot: number; readonly gifts: readonly number[]; /** Not all of the shape, and the guest was glad of it. */ readonly part?: number }
   /** Most of a wish was drawn, and then it went another way. */
   | { readonly kind: "nearly"; readonly knot: number; readonly cell: number }
   | { readonly kind: "lantern"; readonly n: number }
@@ -49,6 +49,8 @@ export type RunSpec = {
   readonly hot?: boolean
   /** Shapes in the order they may be wished for; none: nobody wishes yet. */
   readonly wishes?: readonly number[]
+  /** How much of each shape is enough, of 1: less for a guest who has come and come again for nothing. All of it if left out. */
+  readonly enough?: readonly number[]
   /** Guests come in twos. */
   readonly pairs?: boolean
 }
@@ -77,6 +79,10 @@ export class Run {
   /** The shape wished for, and those that came true. */
   wish: number | null = null
   readonly met: number[] = []
+  /** Those of them that were not all of the shape. */
+  parts = 0
+  /** Who has wished in this run. */
+  readonly asked = new Set<number>()
   over: "tide" | "bump" | null = null
   /** Turns made by the child: nobody wishes until there have been three. */
   turns = 0
@@ -227,8 +233,15 @@ export class Run {
       events.push({ kind: "eat", cell: to, what: bite.kind })
     }
     this.longest = Math.max(this.longest, this.body.length)
-    if (this.wish !== null && !this.slips && isKnot(this.wish, this.moves)) {
+    const share = this.wish === null ? 0 : drawnOf(this.wish, this.moves).cells / cellsOf(KNOTS[this.wish] as (typeof KNOTS)[number])
+    const whole = this.wish !== null && isKnot(this.wish, this.moves)
+    // It went another way, and what it had drawn is enough: never while it is still drawing.
+    const enough = this.wish === null ? 1 : (this.spec.enough?.[this.wish] ?? 1)
+    const part = !whole && enough < 1 && this.most >= enough && share < this.most * 0.75
+    if (this.wish !== null && !this.slips && (whole || part)) {
       const knot = this.wish
+      const drawn = this.most
+      if (part) this.parts += 1
       this.met.push(knot)
       this.grow += 2
       this.wish = null
@@ -240,9 +253,8 @@ export class Run {
       if (this.second) for (let k = 0; k < 3; k++) this.put("gold", true)
       this.second = (this.spec.pairs ?? false) && !this.second
       this.wishAt = this.steps + (this.second ? 2 : 14)
-      events.push({ kind: "wish", knot, gifts: this.bites.filter((b) => !had.has(b)).map((b) => b.cell) })
+      events.push({ kind: "wish", knot, gifts: this.bites.filter((b) => !had.has(b)).map((b) => b.cell), ...(part ? { part: drawn } : {}) })
     } else if (this.wish !== null) {
-      const share = drawnOf(this.wish, this.moves).cells / cellsOf(KNOTS[this.wish] as (typeof KNOTS)[number])
       if (this.most >= NEARLY && share < 0.6 && this.steps >= this.nearlyAt) {
         this.nearlyAt = this.steps + 12
         events.push({ kind: "nearly", knot: this.wish, cell: to })
@@ -419,5 +431,6 @@ export class Run {
     this.wished = this.steps
     this.most = 0
     this.wish = this.freshFits && this.wishes[0] !== last ? (this.wishes[0] as number) : (can[this.want.int(can.length)] as number)
+    this.asked.add(this.wish)
   }
 }

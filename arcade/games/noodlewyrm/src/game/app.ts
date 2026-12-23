@@ -12,7 +12,8 @@ import { take, wireHost } from "../../../../parts/seam/index.ts"
 import { cardActions, cardTitle, closeButton, endRows, fill, fitWordmark, h, homeFoot, icon, level, lookCard, menuSheet, momentCard, playButton, points, resultCard, Shell, syncOffer, tabs, tile, titleRooms, topbar, wordmark } from "../../../../parts/shell/index.ts"
 import { Child, CHILDREN } from "../core/child.ts"
 import { CELLS, type Garden, GARDENS, SIZE } from "../core/gardens.ts"
-import { Guide } from "../core/guide.ts"
+import { Guide, SHOWN } from "../core/guide.ts"
+import { Patience } from "../core/patience.ts"
 import { drawnOf, KNOTS } from "../core/knots.ts"
 import { type Bite, type Dir, LANTERNS, LEAST, type Event as Happening, opposite, Run } from "../core/run.ts"
 import { gardenOpen, guestsMet, isHot, nextGarden, pepperOpen, SEEN } from "../save.ts"
@@ -22,7 +23,7 @@ import { Steering } from "./input.ts"
 import { allTitles, goalOf, nameOf, titleOf, TITLES } from "./lines.ts"
 import { type Bump, BUMPS, CROSSINGS, type Eat, EATS } from "./moods.ts"
 import { type Done, type PotAnswer, Seam } from "./seam.ts"
-import { Sound } from "./sound.ts"
+import { Sound, stateOf } from "./sound.ts"
 import { centre, type Field, lineOf, PER, playView, RIM, shifts, titleField, VEC, type View } from "./view.ts"
 
 type Screen = "home" | "gardens" | "looks" | "guests" | "play" | "result" | "moment" | "end"
@@ -31,9 +32,6 @@ const WAYS: Readonly<Record<string, Dir>> = { up: 0, right: 1, down: 2, left: 3 
 const NOTE: PopStyle = { font: "900 {px} ui-rounded, system-ui, sans-serif", fill: "#fff6e2", edge: INK, edgeWidth: 0.26 }
 /** A run with no turn for this many steps smells the dumplings: a trail from the nearest. */
 const LOST_STEPS = 16
-/** How long the wyrm waits at a turn of the first wish, and how many times a run it does so for nobody. */
-const HOLD_S = 2.4
-const HOLDS = 8
 /** How long a guest takes over the soup when its wish has come true, and its thanks at the rim. */
 const CROSS_S = 2.2
 const THANKS_S = 3.2
@@ -84,14 +82,13 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   let quiet = 0
   let turned = 0
   let time = 0
-  let thanks: { knot: number; t: number } | null = null
+  let thanks: { knot: number; t: number; part: number } | null = null
   let wishAge = 0
   let wave = 0
-  /** The way to draw what a guest never met wishes for. */
+  /** The way to draw what a new guest wishes for. */
   const guide = new Guide()
-  /** At a turn of the very first wish the wyrm waits for the child, a little, and not for ever. */
-  let held = 0
-  let holds = 0
+  /** At a turn of a path the wyrm waits for the child, a little; not for one who lets it. */
+  let patience = new Patience(0, true)
   const pressed = [0, 0, 0, 0]
   const squash = new Squash(380, 0.32)
   const shake = new Shake({ most: 7, turn: 0.01, fade: 0.45 })
@@ -212,6 +209,8 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     const c = field.c
     drawSoup(g, soup, SIZE, c, GARDENS.indexOf(now.garden) + 1)
     if (now.garden.drifts) drawStream(soup)
+    // Under all that can be bumped into or eaten: a guest never hides a stone.
+    if (now === run) drawCrossing()
     const pulse = ready > 0 && !calm() ? 1 + Math.max(0, Math.sin(time * 9)) * 0.14 : 1
     for (const s of now.garden.stones) {
       const p = centre(s)
@@ -228,12 +227,11 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     if (now.friend) drawFriend(now)
     for (const b of now.bites) drawOne(b, now)
     if (eating) drawOne(eating.bite, now)
-    if (now === run) drawCrossing()
     drawWyrmIn(now)
     if (now === run) drawAfter()
     if (wave > 0) drawTide(soup)
   }
-  /** The guest whose wish came true comes over the soup, under the wyrm, in its own manner. */
+  /** The guest whose wish came true comes through the soup, under everything that lies in it, in its own manner. */
   function drawCrossing(): void {
     if (!thanks || calm()) return
     const u = (THANKS_S - thanks.t) / CROSS_S
@@ -433,7 +431,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     g.save()
     g.translate(0, lift)
     // Which part of the wish is on it now.
-    const gilt = mine && thanks && thanks.t > 0.6 ? (KNOTS[thanks.knot]?.draw.length ?? 0) * PER + PER : mine && now.wish !== null ? drawnOf(now.wish, now.moves).body * PER - PER : 0
+    const gilt = mine && thanks && thanks.part === 1 && thanks.t > 0.6 ? (KNOTS[thanks.knot]?.draw.length ?? 0) * PER + PER : mine && now.wish !== null ? drawnOf(now.wish, now.moves).body * PER - PER : 0
     for (const s of line.stretches) {
       // A wave goes down it from the head, for some dumplings.
       const since = face?.eat.wiggle && mine && !calm() ? face.t : null
@@ -519,8 +517,9 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     g.translate(tall ? -kw / 2 : -w / 2 + r * 2.8, tall ? hh / 2 - kh - 10 : -kh / 2)
     const drawn = drawnOf(knot, now.moves)
     // Come true, it is drawn once more, slowly, cell by cell: this is what you did.
-    const again = thanks ? Math.floor(((THANKS_S - thanks.t) / 1.7) * ((KNOTS[knot]?.draw.length ?? 0) + 2)) : 0
-    drawKnot(g, knot, kw, kh, thanks ? (calm() ? 99 : again) : drawn.cells, !thanks && drawn.fromHead)
+    const cells = (KNOTS[knot]?.draw.length ?? 0) + 2
+    const again = thanks ? Math.floor(Math.min(thanks.part, (THANKS_S - thanks.t) / 1.7) * cells + 0.01) : 0
+    drawKnot(g, knot, kw, kh, thanks ? (calm() ? Math.floor(thanks.part * cells + 0.01) : again) : drawn.cells, !thanks && drawn.fromHead)
     // Two guests came: a lantern each.
     if (now.spec.pairs && !thanks) for (const i of [0, 1]) drawLantern(g, kw - 10, 8 + i * 15, 5.5, now.second && i === 0 ? 1 : 0)
     g.restore()
@@ -562,7 +561,9 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   function steer(d: Dir): void {
     if (!run || run.over || shell.name !== "play" || shell.sheetOpen || arcade.over) return
     pressed[d] = 1
+    const due = run.queue.length === 0 ? guide.turn(run) : null
     const said = run.turn(d)
+    if (due !== null && (said === "kept" || said === "same")) patience.pressed(d === due)
     if (said === "kept") {
       // The eyes, the head and a note answer now; the body follows at the next cell.
       squash.hit(0.24)
@@ -655,7 +656,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
         sound.nearly()
         pops.add("Nearly!", at.x, at.y - field.c, Math.max(16, field.c * 0.7), NOTE)
       } else if (e.kind === "wish") {
-        thanks = { knot: e.knot, t: THANKS_S }
+        thanks = { knot: e.knot, t: THANKS_S, part: e.part ?? 1 }
         nearly = null
         // Something to eat lands where the guest left it.
         for (const cell of e.gifts) {
@@ -663,10 +664,10 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
           for (let i = bits.many(3, 1); i > 0; i--) bits.add("spark", p.x, p.y, (Math.random() - 0.5) * 90, -Math.random() * 90, 0.9, field.c * 0.13)
         }
         wishAge = 0
-        sound.wish()
+        sound.wish(e.knot)
         seam.bank(now)
         const k = KNOTS[e.knot]
-        pops.add(`${k?.name}!`, field.x + (SIZE / 2) * field.c, field.y + field.c * 1.4, Math.min(34, W * 0.075), NOTE, { big: true })
+        pops.add(e.part ? `${k?.guest} likes it!` : `${k?.name}!`, field.x + (SIZE / 2) * field.c, field.y + field.c * 1.4, Math.min(34, W * 0.075), NOTE, { big: true })
         for (const c of now.body.slice(0, (k?.draw.length ?? 0) + 2)) {
           const p = px(centre(c).x, centre(c).y)
           for (let i = bits.many(2, 1); i > 0; i--) bits.add("leaf", p.x, p.y, (Math.random() - 0.5) * 160, -Math.random() * 170, 1.1, field.c * 0.13)
@@ -709,15 +710,10 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     if (eating && phase > 0.55) swallow(now)
     if (phase < 1) return
     if (eating) swallow(now)
-    if (firstWish(now) && holds < HOLDS && guide.turn(now) !== null && now.queue.length === 0) {
-      held += dt
-      if (held < HOLD_S) {
-        phase = 1
-        return
-      }
-      holds += 1
+    if (now === run && !pilot && patience.holds(guide.turn(now) !== null && now.queue.length === 0, guide.made, dt)) {
+      phase = 1
+      return
     }
-    held = 0
     phase = Math.min(0.5, phase - 1)
     const by = now === run ? pilot : demoChild
     const d = by?.press(now) ?? null
@@ -726,13 +722,15 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       else now.turn(d)
     }
     const from = now.wish
-    const events = stepOf(now)
+    // Nearly is said to a child who is drawing, and to nobody else.
+    const { drawing } = guide
+    const events = stepOf(now).filter((e) => e.kind !== "nearly" || drawing)
     if (now === run) {
       refreshHud()
       if (now.wish !== null && now.wish !== from) wishAge = 0
       quiet += 1
-      sound.feel(now.length, now.tide)
-      guide.follow(now, now.wish !== null && seam.save.knots[now.wish] === 0 && !now.met.includes(now.wish) ? now.wish : null)
+      if (!now.over) sound.feel(now)
+      guide.follow(now, now.wish !== null && (seam.save.knots[now.wish] ?? 0) < SHOWN ? now.wish : null)
       happen(now, events)
     }
   }
@@ -789,7 +787,6 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     wishAge = 0
     quiet = turned = 0
     guide.follow(demo, null)
-    held = holds = 0
     pops.clear()
     bits.clear()
   }
@@ -827,10 +824,12 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     run = new Run(seam.specFor(garden, Math.floor(Math.random() * 2 ** 31)))
     seam.begin()
     seam.markBest(run)
+    guide.finished = 0
+    patience = new Patience(seam.save.unused, guestsMet(seam.save) === 0)
     span = run.stepSeconds
     // What is new in a garden is shown before the wyrm sets off.
     ready = first && garden > 0 ? 1.5 : 0.35
-    sound.to(run.garden.dark ? "moon" : "play")
+    sound.to(stateOf(run))
     shell.hud.replaceChildren(h("div", { class: "bar" }, shell.button("round-btn menu-btn", { label: "Menu", on: openMenu }, mark("menu", 24)), h("div", { class: "hud-mid" }, h("div", { class: "hud-title" }, mark("long", 26, "#fff6e2"), count, run.hot ? mark("pepper", 24) : null), place)))
     // The second tap of a double tap on Play is not a turn.
     shell.play("play", { settle: true })
@@ -849,9 +848,14 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     // The host's bar shows the time; the lanterns are the run's own.
     place.textContent = run.garden.name
   }
+  /** Whether the waits were any use: the next run has fewer if not. */
+  const remember = () => {
+    seam.save.unused = patience.after(seam.save.unused, guide.finished > 0)
+  }
   /** Leaving a run: what it gathered stays. */
   function leaveRun(): void {
     if (!run || run.over) return
+    remember()
     seam.bank(run)
     seam.endRound(run.longest)
   }
@@ -878,6 +882,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   function finish(): void {
     const of = run
     if (!of || arcade.over) return
+    remember()
     seam.win(
       () => seam.finish(of),
       (done) => {
@@ -1107,7 +1112,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       const come = n > 0 || s.runs >= k.comes
       return h(
         "div",
-        { class: `guest${n > 0 ? "" : " new"}`, label: come ? `${k.guest}: ${k.name}, ${n} drawn` : `A guest still to come, after ${k.comes - s.runs} more runs`, attrs: { role: "img" } },
+        { class: `guest${n > 0 ? "" : " new"}`, label: come ? `${k.guest}: ${k.name}, ${n} wishes` : `A guest still to come, after ${k.comes - s.runs} more runs`, attrs: { role: "img" } },
         come ? icon(48, (c, size) => {
           c.translate(size / 2, size / 2)
           drawGuest(c, i, size * 0.42, 0, n > 0 ? "glad" : "wait")
@@ -1174,7 +1179,10 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     timeUp: () => {
       waits.cancel()
       // A run cut short counts, and all it gathered is kept.
-      if (run && !run.over && shell.name === "play") seam.cut(run)
+      if (run && !run.over && shell.name === "play") {
+        remember()
+        seam.cut(run)
+      }
       showEnd()
       draw()
     },

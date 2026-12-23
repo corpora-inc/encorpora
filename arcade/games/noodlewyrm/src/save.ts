@@ -3,6 +3,7 @@
 import { choice, defineSave, flags, keys, type SaveOf, tallies, tally } from "../../../parts/save/index.ts"
 import { GARDENS, PAIRS_AT, PEPPER_AT } from "./core/gardens.ts"
 import { KNOTS } from "./core/knots.ts"
+import { WASTE } from "./core/patience.ts"
 import { PACES } from "./core/run.ts"
 
 export const SAVE = defineSave({
@@ -13,6 +14,8 @@ export const SAVE = defineSave({
     runs: tally(),
     /** Times each shape was drawn for the guest who wished for it. */
     knots: tallies(KNOTS.length, 9999),
+    /** Runs each guest has come and gone without, since its last wish came true. */
+    vain: tallies(KNOTS.length, 9),
     /** The longest wyrm of each garden, and with peppers. */
     best: tallies(GARDENS.length, 999),
     hotBest: tallies(GARDENS.length, 999),
@@ -24,6 +27,8 @@ export const SAVE = defineSave({
     pace: tally(PACES),
     /** Runs since a pot was last opened (the seam's `keepRests`). */
     rests: tally(99),
+    /** Runs lately in which the wyrm waited at a path and nobody used it: it waits less. */
+    unused: tally(WASTE),
     seen: flags(),
     /** Opened, and not yet shown on a card. */
     news: keys(),
@@ -58,5 +63,14 @@ export function wishList(s: SaveData): number[] {
   const come = KNOTS.map((_, i) => i).filter((i) => s.runs >= (KNOTS[i] as (typeof KNOTS)[number]).comes)
   const met = come.filter((i) => (s.knots[i] ?? 0) > 0).sort((a, b) => (s.knots[a] ?? 0) - (s.knots[b] ?? 0) || a - b)
   const fresh = come.filter((i) => s.knots[i] === 0)
-  return fresh.length === 0 ? met : [fresh[s.runs % fresh.length] as number, ...met]
+  if (fresh.length === 0) return met
+  // A second one comes too, if the first lets another wish.
+  const at = (n: number) => fresh[(s.runs + n) % fresh.length] as number
+  return [at(0), ...met, ...(fresh.length > 1 ? [at(1)] : [])]
+}
+/** How much of each shape is enough now: all of it at first; for a guest who has come twice for nothing a good part, and then a little less. Nobody says so but the guest, who is glad. */
+export const enoughOf = (s: SaveData): number[] => s.vain.map((n) => (n < 2 ? 1 : n < 3 ? 0.7 : n < 4 ? 0.6 : 0.5))
+/** After a run: who came for nothing, and who did not. */
+export function came(s: SaveData, run: { readonly asked: ReadonlySet<number>; readonly met: readonly number[] }): void {
+  for (const k of run.asked) s.vain[k] = run.met.includes(k) ? 0 : Math.min(9, (s.vain[k] ?? 0) + 1)
 }

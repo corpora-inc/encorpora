@@ -56,6 +56,13 @@ const back = (s: string) => [...s].reverse().join("")
 const FORMS: readonly (readonly string[])[] = KNOTS.map((k) => [...new Set([k.draw, back(k.draw), ...k.forms, ...k.forms.map(back)].flatMap((d) => [d, mirror(d)]))].sort((a, b) => a.length - b.length))
 /** Those of the picture's own size: what a path on the soup shows. */
 export const formsOf = (k: number): readonly string[] => (FORMS[k] as readonly string[]).filter((f) => f.length === (KNOTS[k] as Knot).draw.length)
+/** What is still to draw, from what the front of the body has drawn already, in any size: the shortest first. */
+export function restsOf(k: number, moves: readonly number[]): string[] {
+  const { body } = drawnOf(k, moves)
+  if (body === 0) return []
+  const done = back(turnsOf(moves).slice(0, body - 2))
+  return (FORMS[k] as readonly string[]).filter((f) => f.startsWith(done) && f.length > done.length).map((f) => f.slice(done.length))
+}
 const LONGEST = Math.max(...FORMS.flat().map((f) => f.length))
 
 /** `moves`: which way each cell of the body was entered, the head's first; 0 up, 1 right, 2 down, 3 left. */
