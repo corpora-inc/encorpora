@@ -24,7 +24,7 @@ next card never covers, in a hand of any size on any phone
 
 - **Two cards lie open** beside the stock, from the first round on. When nothing
   goes, take one you can see, or chance the stock.
-- **Same numbers go together**, from the Well on. If one of your fours goes, all
+- **Same numbers go together**, from the Hedge on. If one of your fours goes, all
   of them do, and the one you touch lies on top: it says what comes next. Owls
   go one at a time.
 
@@ -41,6 +41,9 @@ sign beside the pile, and once known another house borrows it now and then:
 | The Snowfield | A card laid on its own number throws a snowball: the next takes one. |
 | The Bandstand | A lantern shines on one suit, whose cards go on anything. With every card laid it moves on: moon, acorn, feather, mushroom. |
 | The Bell Tower | An eight cannot be the last card. |
+
+At the last two each is dealt six cards, not five: cards go fast there. The first
+time nothing in the hand goes, where to take one is shown.
 
 ## Cards that do something
 
@@ -92,30 +95,32 @@ already, or any card would win.
 Each has a body cut its own way, a face and something it wears, so it is known
 by its outline.
 
-The habit is for a child to learn. An owl never misses its own thing, waits for
-it at times with another card that goes, and takes it from the open cards; it may
-even take a card and lay none, which a child is never asked to. So "Marlow keeps
-to moons" is true, and can be used against him. It says a line of its own only
-over a card that is its own thing. A young owl that passes over a card says "Oh!
-I had one!"; an old one, "I'll wait." Once it has been beaten its sign stands
-beside its name among the keepsakes. Each also has its own pace.
+The habit is for a child to learn. An owl never misses its own thing, takes it
+from the open cards, and leaves the suit of one it holds. Once in a round, with
+six cards or fewer, it may hold back: it takes a card and lays none, which a
+child is never asked to. It says so, and a thought beside its head shows the kind
+it waits for. If it passes a card over and then lays it after all, it says "Oh! I
+had one!" It says one thing in a turn (`src/game/speech.ts`), and a test holds
+every line of every owl against the table, over thousands of turns. Once an owl
+has been beaten its sign stands beside its name among the keepsakes. Each also
+has its own pace.
 
 Of all it lays, how much is its own thing, with the habit and without it (600
 rounds each; `rules.test.ts` holds each at 15 more):
 
 | Owl | Known for | With | Without |
 |---|---|---|---|
-| Pipkin | numbers to 3 | 49% | 32% |
-| Bramble | even numbers | 49% | 33% |
+| Pipkin | numbers to 4 | 61% | 42% |
+| Bramble | even numbers | 50% | 31% |
 | Dot | mushrooms | 52% | 25% |
-| Marlow | moons, slowly | 54% | 26% |
-| Tansy | feathers | 53% | 23% |
+| Marlow | moons, slowly | 54% | 27% |
+| Tansy | feathers | 52% | 23% |
 | Hob | numbers from 6 | 47% | 30% |
-| Quill | keeps the suit | 82% | 53% |
-| Sorrel | acorns | 54% | 26% |
-| Flint | the same number | 32% | 16% |
+| Quill | keeps the suit | 82% | 52% |
+| Sorrel | acorns | 54% | 25% |
+| Flint | the same number | 31% | 16% |
 | Wisp | changes the suit, quickly | 68% | 50% |
-| Odette | cards that do something | 56% | 37% |
+| Odette | cards that do something | 56% | 38% |
 | Old Hush | no habit, and misses nothing | | |
 
 How often each simulated child wins (`node tools/owls.ts`, 1,000 rounds each).
@@ -125,23 +130,24 @@ is 25%. "Eased most" is after as many losses as the place counts.
 
 | Place | Players | enter | mindless | careless | middling | careful | careful, eased most | Turns each | With a choice |
 |---|---|---|---|---|---|---|---|---|---|
-| The Stump | 2 | 77% | 78% | 81% | 90% | 93% | 96% | 12.2 | 51% |
-| The Hedge | 2 | 82% | 81% | 86% | 93% | 96% | 97% | 18.1 | 53% |
-| The Well | 2 | 61% | 64% | 73% | 80% | 83% | 86% | 9.2 | 60% |
-| The Jetty | 3 | 50% | 50% | 60% | 70% | 73% | 79% | 7.2 | 60% |
-| The Meadow | 2 | 48% | 50% | 58% | 69% | 76% | 85% | 7.7 | 62% |
-| The Forge | 3 | 53% | 55% | 63% | 71% | 74% | 89% | 7.2 | 59% |
-| The Loft | 2 | 38% | 40% | 51% | 64% | 72% | 81% | 8.0 | 65% |
-| The Hives | 4 | 41% | 38% | 46% | 55% | 59% | 78% | 6.6 | 60% |
-| The Cave | 3 | 45% | 44% | 51% | 57% | 57% | 77% | 5.7 | 63% |
-| The Snowfield | 3 | 39% | 33% | 47% | 56% | 56% | 75% | 7.4 | 61% |
-| The Bandstand | 3 | 43% | 48% | 53% | 58% | 60% | 69% | 3.9 | 66% |
-| The Bell Tower | 4 | 26% | 24% | 31% | 37% | 41% | 56% | 5.2 | 63% |
+| The Stump | 2 | 76% | 74% | 82% | 91% | 95% | 95% | 11.5 | 50% |
+| The Hedge | 2 | 71% | 73% | 82% | 87% | 89% | 89% | 8.4 | 58% |
+| The Well | 2 | 64% | 59% | 69% | 78% | 84% | 85% | 10.4 | 61% |
+| The Jetty | 3 | 52% | 54% | 62% | 69% | 72% | 78% | 7.2 | 59% |
+| The Meadow | 2 | 48% | 49% | 57% | 69% | 75% | 85% | 7.6 | 62% |
+| The Forge | 3 | 55% | 55% | 64% | 74% | 77% | 82% | 7.0 | 59% |
+| The Loft | 2 | 38% | 40% | 51% | 64% | 72% | 82% | 7.9 | 64% |
+| The Hives | 4 | 43% | 41% | 47% | 57% | 60% | 73% | 6.5 | 60% |
+| The Cave | 3 | 43% | 44% | 48% | 56% | 56% | 75% | 5.7 | 63% |
+| The Snowfield | 3 | 39% | 33% | 46% | 55% | 57% | 74% | 7.3 | 61% |
+| The Bandstand | 3 | 46% | 49% | 56% | 62% | 61% | 72% | 4.5 | 68% |
+| The Bell Tower | 4 | 27% | 24% | 31% | 37% | 38% | 53% | 5.7 | 67% |
 
 The arcade's own children (`src/core/children.test.ts`) play every table, the
 first too: thinking beats tapping, Enter alone and every other way of not thinking
 by at least ten in a hundred, and whoever only asks the eye does worse than a child
-who thinks.
+who thinks. Nine rounds in ten end within two minutes at every place, for a child
+who looks at each move for three seconds.
 
 ## What is new, and when
 
@@ -158,50 +164,56 @@ loss), three rounds a session, with no points and no problems (`node
 tools/career.ts --table`; `src/game/seam.test.ts` holds it for twenty seeds of
 each child):
 
-**careless**: 53% of rounds won; the longest run without a win 6
+**careless**: 54% of rounds won; the longest run without a win 7
 
 | Session | place | play | keepsake | gold | look | New since |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 2 | 2 | 1 | 0 | 2 | 3 |
-| 5 | 5 | 5 | 5 | 0 | 5 | 13 |
-| 10 | 8 | 7 | 11 | 0 | 11 | 17 |
-| 20 | 11 | 10 | 23 | 1 | 12 | 20 |
-| 50 | 12 | 11 | 36 | 15 | 18 | 35 |
-| 100 | 12 | 11 | 36 | 31 | 18 | 16 |
+| 1 | 2 | 2 | 2 | 0 | 3 | 5 |
+| 5 | 6 | 6 | 6 | 0 | 5 | 14 |
+| 10 | 8 | 7 | 10 | 0 | 10 | 12 |
+| 20 | 11 | 10 | 22 | 1 | 12 | 21 |
+| 50 | 12 | 11 | 36 | 9 | 18 | 30 |
+| 100 | 12 | 11 | 36 | 26 | 18 | 17 |
 
-The longest wait for something new: 9 sessions.
+The longest wait for something new: 6 sessions.
 
-**middling**: 61% of rounds won; the longest run without a win 4
+**middling**: 60% of rounds won; the longest run without a win 5
 
 | Session | place | play | keepsake | gold | look | New since |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | 2 | 2 | 1 | 0 | 3 | 4 |
-| 5 | 6 | 6 | 7 | 0 | 5 | 16 |
-| 10 | 8 | 7 | 16 | 0 | 11 | 18 |
-| 20 | 11 | 10 | 26 | 5 | 13 | 23 |
-| 50 | 12 | 11 | 36 | 18 | 18 | 30 |
-| 100 | 12 | 11 | 36 | 31 | 18 | 13 |
+| 5 | 6 | 6 | 6 | 0 | 5 | 15 |
+| 10 | 8 | 7 | 12 | 0 | 11 | 15 |
+| 20 | 11 | 10 | 24 | 3 | 13 | 23 |
+| 50 | 12 | 11 | 36 | 14 | 18 | 30 |
+| 100 | 12 | 11 | 36 | 22 | 18 | 8 |
 
-The longest wait for something new: 16 sessions.
+The longest wait for something new: 13 sessions.
 
 **careful**: 64% of rounds won; the longest run without a win 5
 
 | Session | place | play | keepsake | gold | look | New since |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | 2 | 2 | 1 | 0 | 3 | 4 |
-| 5 | 6 | 6 | 8 | 0 | 5 | 17 |
-| 10 | 9 | 8 | 15 | 1 | 12 | 20 |
-| 20 | 12 | 11 | 28 | 4 | 14 | 24 |
-| 50 | 12 | 11 | 36 | 18 | 18 | 26 |
-| 100 | 12 | 11 | 36 | 30 | 18 | 12 |
+| 5 | 6 | 6 | 10 | 0 | 5 | 19 |
+| 10 | 9 | 8 | 19 | 0 | 12 | 21 |
+| 20 | 12 | 11 | 29 | 3 | 14 | 21 |
+| 50 | 12 | 11 | 36 | 14 | 18 | 22 |
+| 100 | 12 | 11 | 36 | 28 | 18 | 14 |
 
-The longest wait for something new: 11 sessions.
+The longest wait for something new: 12 sessions.
 
 `play` is ways to play, rules of a house and cards that do something. `gold`:
 an owl that has given all three keepsakes has three wishes, one after another, at
-its own table: be first down to one card, finish on this suit, lay three at once.
-It asks as the round begins, the wish stands beside its head, and each that comes
-true, won or lost, turns a keepsake to gold.
+its own table, and no two owls the same three (`WISHES` in `src/core/deeds.ts`):
+finish on a card of a kind, lay three of a kind on three turns running, keep an
+eight to the last. The wish stands in a thought beside its head, with a pip for
+each of three as it is laid. Each needs a plan: Enter alone is granted it less than
+half as often as a child who aims (`src/core/wishes.test.ts`). Won or lost, a wish
+that comes true turns a keepsake to gold.
+
+The card after a round tells one true thing the child did, of eleven kinds, and
+not one it has told lately while another is true.
 
 ## What is kept
 
@@ -217,7 +229,8 @@ card has shown them.
 Ptolemy's even diatonic on 244.3 Hz, a bar of ten as 3 2 3 2, and a hollow pipe
 for each player at the table. The child's card is a string of its own, higher for a
 higher number; an owl's is a roof beam on the same ladder. The slap of the paper
-comes when the card lands. The signature is the
+comes when the card lands. In play nobody has the tune: two owls hold every other
+note of it. On the title and the shelves a psaltery tells it whole. The signature is the
 card owl waking: hoo, hoo-hoo.
 
 ## Files

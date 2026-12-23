@@ -41,9 +41,10 @@ export function layout({ w, h, inset }: Room, owls: number, cards: number, open 
   const owlW = wide ? W - bar.w * (W < 900 ? 1 : 2) : W
   const each = Math.min(owlW / owls, 300)
   // Room over the head for tufts and hats.
-  const r = Math.min(owlH * 0.36, each * 0.3)
+  const short = wide && H < 440
+  const r = Math.min(owlH * (short ? 0.32 : 0.36), each * 0.3)
   const mid = owlX + owlW / 2
-  const seats = Array.from({ length: owls }, (_, i) => ({ x: mid + (i - (owls - 1) / 2) * each, y: top + owlH * 0.58, r }))
+  const seats = Array.from({ length: owls }, (_, i) => ({ x: mid + (i - (owls - 1) / 2) * each, y: short ? top + owlH - r * 1.02 : top + owlH * 0.58, r }))
 
   const table: Box = { x: x + W / 2 - Math.min(W, 720) / 2, y: top + owlH, w: Math.min(W, 720), h: midH }
   const cy = table.y + midH / 2
@@ -92,5 +93,13 @@ export function introRoom({ w, h, inset }: Room): { readonly x: number; readonly
   const y = inset.top + (H - rest - u * 2.27) / 2 + u * 1.05
   const words = y + u * 1.22 + px * 0.75
   return { x: inset.left + W / 2, y, u, px, words, button: { y: words + px * 0.6 + 12 + r, r } }
+}
+/** The size of what an owl says. */
+export const sayPx = (room: Room): number => (room.h - room.inset.top - room.inset.bottom < 440 && room.w > room.h ? 12.5 : room.w < 360 ? 14 : 16)
+/** The middle of its words, `half` as wide as they are: over its head, clear of its face and of the bar. */
+export function sayAt(at: Layout, room: Room, i: number, half: number, px: number): { readonly x: number; readonly y: number } {
+  const o = at.owls[i] as Layout["owls"][number]
+  const left = room.inset.left + 3 + (at.wide ? at.bar.x - room.inset.left + at.bar.w : 0)
+  return { x: Math.max(left + half, Math.min(room.w - room.inset.right - half - 3, o.x)), y: Math.max(room.inset.top + px + 1, o.y - o.r * 0.8 - px) }
 }
 export const spotBox = (s: Spot): Box => ({ x: s.x - s.w / 2, y: s.y - (s.w * RATIO) / 2, w: s.w, h: s.w * RATIO })

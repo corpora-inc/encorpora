@@ -425,8 +425,12 @@ body {
 }
 .habit {
   position: absolute;
-  top: 0;
-  right: 8%;
+  top: -4px;
+  right: -8px;
+  --s: 34px;
+}
+.short .habit {
+  --s: 27px;
 }
 .place-lock {
   position: absolute;
@@ -518,7 +522,7 @@ button.gave {
 }
 .look-grid.back .look > * {
   --box: 0.76;
-  --s: min(100cqh, 69cqw, 150px);
+  --s: min(100cqh, 68cqw, 150px);
 }
 .look .swatch-art {
   position: absolute;
@@ -581,6 +585,20 @@ button.gave {
   min-width: 0;
   padding: 6px 8px;
   font-size: 18px;
+}
+@media (max-width: 640px) {
+  .short .look-foot canvas.icon {
+    --s: 11px;
+  }
+  .short .look-foot .coin {
+    width: 10px;
+    height: 10px;
+  }
+  .short .look-foot .earn,
+  .short .look-foot .price {
+    gap: 1px;
+    font-size: 10.5px;
+  }
 }
 /* A phone on its side: the name and five discs fit beside two buttons. */
 .wide.short .hud-title {

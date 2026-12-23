@@ -6,7 +6,8 @@
 // jhaptal, turned round), so nobody's turn is quite as long as the last. The
 // manner is a hocket: no pipe has the tune. Each owl holds one or two notes of
 // it and waits for the others, as pipers do who share a scale between them.
-// What is taken is the principle; no piece is quoted.
+// What is taken is the principle; no piece is quoted. Away from the table, on the
+// title and the shelves, a psaltery tells the whole of it, once in a while.
 //
 // The one idea: a pipe for each player. Two at the table and two pipes trade;
 // a third and a fourth come in as owls sit down, and nothing else brings one
@@ -57,6 +58,13 @@ export const SCORE = defineScore({
     who: "4:3 2:2 3:5 | 1:3 2:2 0:5",
     round: "0:2 1:1 2:2 4:3 3:2 | 2:3 1:2 2:5",
     reply: "5:3 4:2 2:3 1:2 | 0:10",
+    // The same three, dealt out between two owls: where one rests the other speaks.
+    whoA: "4:3 .:2 3:5 | .:3 2:2 .:5",
+    whoB: ".:3 2:2 .:5 | 1:3 .:2 0:5",
+    roundA: "0:2 .:1 2:2 .:3 3:2 | .:3 1:2 .:5",
+    roundB: ".:2 1:1 .:2 4:3 .:2 | 2:3 .:2 2:5",
+    replyA: "5:3 .:2 2:3 .:2 | 0:10",
+    replyB: ".:3 4:2 .:3 1:2 | .:10",
     glint: "7:3 6:2 4~:5",
   },
   sections: {
@@ -86,7 +94,10 @@ export const SCORE = defineScore({
     third: { part: "figure", voice: "pipe", in: "play close", phrase: [".:3 c1:1 .:5 c4:1", ".:4 c2:1 .:2 c5:1 .:2"], vary: 0.4, octave: 1, level: -24, over: { intensity: 0.4 }, arc: "78.67", pan: -0.1 },
     fourth: { part: "figure", voice: "hoot", in: "play close", phrase: ".:4 c3:1 .:4 c1:1 .:3", vary: 0.4, octave: 1, level: -24, over: { intensity: 0.65 }, arc: "7.8", pan: 0.12 },
     strings: { part: "figure", voice: "psaltery", in: "play close shelf", phrase: ["c1:3 c3:2 c2:3 c4?:2", "c2:2 c4:3 c3:3 c1?:2", "c0:3 c2:2 c4:5"], vary: 0.5, octave: 0, level: -20, arc: "6.7857", pan: 0.16 },
-    tune: { part: "line", voice: "psaltery", in: "title play shelf", plan: "who .. round .. | ~who+1 ... reply .. | round|glint . who' ... reply ...", octave: 1, level: -17, arc: "787.8.7", pan: -0.08 },
+    tune: { part: "line", voice: "psaltery", in: "title shelf", plan: "who .. round .. | ~who+1 ... reply .. | round|glint . who' ... reply ...", octave: 1, level: -17, arc: "787.8.7", pan: -0.08 },
+    // In play the tune is nobody's: two owls hold every other note of it, and only between them is it whole.
+    callA: { part: "line", voice: "hoot", in: "play", plan: "whoA .. roundA .. whoA+1 ... replyA .. roundA . whoA+2 ... replyA ...", octave: 1, level: -18, arc: "787.8.7", pan: -0.24 },
+    callB: { part: "line", voice: "pipe", in: "play", plan: "whoB .. roundB .. whoB+1 ... replyB .. roundB . whoB+2 ... replyB ...", octave: 1, level: -19, arc: "787.8.7", pan: 0.24 },
     beam: { part: "figure", voice: "beam", in: "play close win", phrase: "2:3 .:4 1?:2 .:4", vary: 0.3, level: -25, over: { progress: 0.3 }, arc: "7.86", pan: 0.3 },
     drum: { part: "figure", voice: "drum", in: "play close win", phrase: ["0:3 0?:2 0:3 0?:2", "0:5 0:3 0?:2", "0:3 .:2 0?:1 0:4"], vary: 0.4, level: -21, over: { intensity: 0.22 }, arc: "7876." },
     wings: { part: "figure", voice: "wing", in: "close win", phrase: "0?:2 0:1 0?:2", vary: 0.35, level: -27, over: { danger: 0.2 }, push: -4 },
@@ -100,6 +111,8 @@ export const SCORE = defineScore({
     // The owl on the card opens its eyes: hoo, hoo-hoo.
     owl: { on: "now", parts: [{ voice: "hoot", phrase: "4:2 .:1 4?:1 2:4", level: -12 }, { voice: "wing", phrase: "0 0? 0?", level: -21 }], duck: { by: 3, seconds: 1 } },
     gift: { on: "now", parts: [{ voice: "psaltery", phrase: "0 2 4 6 7!:5", level: -13, octave: 1 }, { voice: "bell", phrase: ".:4 9:5", level: -19, octave: 1 }], duck: { by: 3, seconds: 1 } },
+    // What an owl wished for: the reply, passed between two of them, and a bell for the gold.
+    wish: { on: "now", parts: [{ voice: "hoot", phrase: "5:1 .:1 4:1 .:1 7!:4", level: -14 }, { voice: "pipe", phrase: ".:1 2:1 .:1 5:1 .:4", level: -15 }, { voice: "bell", phrase: ".:4 7:4", level: -18, octave: 1 }], duck: { by: 3, seconds: 1 } },
     soft: { on: "now", parts: [{ voice: "gut", phrase: "2:2 0:5", level: -14 }] },
   },
   sounds: {
@@ -119,6 +132,10 @@ export const SCORE = defineScore({
     echo: { phrase: "2:1 2:1 4:3", voice: "pipe", on: "chord", octave: 1, level: -17 },
     wind: { phrase: "0:3", voice: "riffle", on: "drum", level: -15, body: { voice: "wing", level: -16 } },
     flock: { phrase: "0 1 2 4:3", voice: "psaltery", on: "scale", octave: 1, level: -13, body: { voice: "wing", level: -14 } },
+    // An owl holds back: a breath up, and the note that should follow does not.
+    waits: { phrase: "1:1 2~:2", voice: "hoot", on: "smooth", level: -19, gap: 0.2 },
+    // A card tapped early goes back into the wing.
+    back: { phrase: "2:1 0:2", voice: "gut", on: "chord", octave: 0, level: -19, body: { voice: "card", level: -19 } },
     last: { phrase: "4:2 5:3", voice: "bell", on: "chord", octave: 1, level: -17 },
     deal: { phrase: "0", voice: "card", on: "drum", level: -20, gap: 0.03 },
     shuffle: { phrase: "0:4", voice: "riffle", on: "drum", level: -17 },

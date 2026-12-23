@@ -42,6 +42,18 @@ export class Sound {
   ball(): void {
     this.band.sound("ball", { weight: 0.7 })
   }
+  /** An owl holds back: a breath, and nothing after it. */
+  waits(pan: number): void {
+    this.band.sound("waits", { weight: 0.55, pan })
+  }
+  /** A card tapped early goes back into the hand. */
+  back(): void {
+    this.band.sound("back", { weight: 0.5 })
+  }
+  /** A wish come true. */
+  granted(): void {
+    this.band.cue("wish")
+  }
   /** More of the same number under it. */
   mates(rank: number, mine: boolean): void {
     this.band.sound("mates", { degree: rank - 1, weight: mine ? 0.7 : 0.45 })

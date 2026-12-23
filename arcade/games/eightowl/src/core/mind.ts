@@ -8,7 +8,7 @@ import type { Rng } from "../../../../parts/rng/index.ts"
 import type { Opponent } from "../../../../parts/turns/index.ts"
 import { type Card, sorted } from "../../../../parts/deck/index.ts"
 import { teach } from "../../../../parts/search/teach.ts"
-import { DECK, goes, HAND_MOST, isOwl, lay, layable, matesOf, type Move, nextSeat, powerOf, readMove, type State, SUITS, type Table, topOf } from "./rules.ts"
+import { DECK, goes, HAND_MOST, isOwl, lay, layable, matesOf, mayWait, type Move, nextSeat, powerOf, readMove, type State, SUITS, type Table, topOf } from "./rules.ts"
 
 export type View = {
   readonly table: Table
@@ -20,7 +20,7 @@ export type View = {
   /** What may be taken of the open cards: none with a full hand. */
   readonly open: readonly Card[]
   readonly took: boolean
-  /** An owl may take a card and lay none; a child is never asked to. */
+  /** An owl may take a card and lay none, once in a while; a child is never asked to. */
   readonly mayKeep: boolean
   /** Whether the stock can be drawn from. */
   readonly mayTake: boolean
@@ -31,7 +31,7 @@ export type View = {
 }
 export function viewOf(s: State, mayTake: boolean, seat = s.seat): View {
   const others = s.hands.flatMap((h, i) => (i === seat ? [] : [h.length]))
-  return { table: s.table, hand: s.hands[seat] ?? [], top: topOf(s), suit: s.suit, lit: s.lit, open: (s.hands[seat] ?? []).length < HAND_MOST ? s.open : [], took: s.took, mayKeep: seat !== 0, mayTake, next: (s.hands[nextSeat(s, seat)] ?? []).length, least: Math.min(...others) }
+  return { table: s.table, hand: s.hands[seat] ?? [], top: topOf(s), suit: s.suit, lit: s.lit, open: (s.hands[seat] ?? []).length < HAND_MOST ? s.open : [], took: s.took, mayKeep: mayWait(s, seat), mayTake, next: (s.hands[nextSeat(s, seat)] ?? []).length, least: Math.min(...others) }
 }
 
 /**
@@ -55,7 +55,7 @@ export function isOwn(habit: Habit, on: { readonly table: Table; readonly top: C
     case "restless":
       return suit !== on.suit
     case "small":
-      return rank <= 3
+      return rank <= 4
     case "even":
       return !isOwl(c) && rank % 2 === 0
     case "big":
@@ -149,6 +149,10 @@ const UNSEEN = 5
 const nameFor = (v: View, habit: Habit | undefined, rng: Rng): number | null => {
   if (habit?.is === "suit") return habit.suit
   if (habit?.is === "steady") return v.suit
+  if (habit?.is === "small" || habit?.is === "even" || habit?.is === "big" || habit?.is === "show") {
+    const kin = v.hand.filter((c) => !isOwl(c) && isOwn(habit, v, c, null))
+    return kin.length > 0 ? bestSuit(kin, -1) : null
+  }
   if (habit?.is === "restless") return (v.suit + 1 + rng.int(SUITS.length - 1)) % SUITS.length
   return null
 }
@@ -160,7 +164,7 @@ export function choose(v: View, mind: Mind, rng: Rng): Move {
   const noise = () => rng.next() * (1 - mind.care) * 10
   // An eight is its own thing for the suit it would name, but not a reason to throw one away.
   const own = habit && habit.is !== "plain" ? can.filter((c) => !isOwl(c) && isOwn(habit, v, c, null)) : []
-  const waits = own.length > 0 ? 0 : Math.min(0.92, 1 - mind.notice + (habit && habit.is !== "plain" ? (mind.waits ?? 0) : 0))
+  const waits = own.length > 0 ? 0 : Math.min(0.92, 1 - mind.notice + (habit && habit.is !== "plain" && v.mayKeep ? (mind.waits ?? 0) : 0))
   // It would end the round: nobody waits then.
   const ends = can.find((c) => worth(v, c) >= 90)
   if (ends !== undefined && rng.chance(Math.max(mind.care, 0.5))) return isOwl(ends) ? lay(ends, nameFor(v, habit, rng) ?? bestSuit(v.hand, ends)) : lay(ends)
@@ -181,12 +185,14 @@ export function choose(v: View, mind: Mind, rng: Rng): Move {
     return best
   }
   // It took one, and still has nothing of its own kind: it waits, for a while.
-  if (v.took && own.length === 0 && v.mayKeep && v.hand.length < 9 && rng.chance(mind.waits ?? 0)) return "keep"
+  if (v.took && own.length === 0 && v.mayKeep && rng.chance(mind.waits ?? 0)) return "keep"
   const from = own.length > 0 ? own : can
   let best = from[0] as Card
   let most = Number.NEGATIVE_INFINITY
   for (const c of from) {
-    const w = worth(v, c) * mind.care + noise()
+    // With none of its own kind to lay now, it leaves the suit of one it holds.
+    const leads = habit && own.length === 0 && !isOwl(c) && v.hand.some((x) => x !== c && !isOwl(x) && DECK.suitOf(x) === DECK.suitOf(c) && isOwn(habit, { table: v.table, top: c, suit: DECK.suitOf(c) }, x, null)) ? 8 : 0
+    const w = worth(v, c) * mind.care + leads + noise()
     if (w > most) {
       most = w
       best = c

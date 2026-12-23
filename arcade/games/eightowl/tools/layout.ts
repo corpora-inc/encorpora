@@ -15,7 +15,7 @@ later.played.fill(14)
 later.won.fill(4)
 later.beat.fill(6)
 // The owl of the last place still has a wish: its thought stands beside it at the table.
-later.gilt[11] = 1
+later.gilt[11] = 0
 const middle = { ...SAVE.empty(), seen: 4095 }
 Object.assign(middle.played, [6, 4, 3])
 Object.assign(middle.won, [3, 2, 1])
@@ -117,6 +117,16 @@ await walkGame({ dir: new URL("..", import.meta.url), name: "layout", query: "re
   await w.test("T.full()")
   await w.host("pause()")
   await w.sweep("a full wing")
+  await w.host("resume()")
+  await w.test("T.table.ask4()")
+  await w.rest(500)
+  await w.host("pause()")
+  await w.sweep("an owl's wish")
+  await w.host("resume()")
+  await w.test("T.table.show([{ what: 'keep', seat: 1 }, { what: 'keep', seat: 3 }])")
+  await w.rest(500)
+  await w.host("pause()")
+  await w.sweep("owls that wait")
   await w.host("resume()")
   await w.test("T.table.introduce('pairs')")
   await w.rest(1500)

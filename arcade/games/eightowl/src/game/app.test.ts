@@ -239,18 +239,18 @@ test("a card tapped a moment early is laid when the turn comes, and an eager chi
 })
 
 test("what is new is shown until it is touched, then never again", async () => {
-  const save = { ...SAVE.empty(), played: [4], won: [2], seen: 1 }
+  const save = { ...SAVE.empty(), played: [4], won: [2], seen: 1 | (2 << (POWER_LIST.length + WAYS.indexOf("open"))) }
   const { page, settle, frames, hook, stored } = open(Promise.resolve({ ok: true, save: { data: save as unknown as Json, revision: 1 } }))
   await settle()
   page.one(".play")?.click()
   frames(20)
-  assert.equal(hook().table.intro, "gift")
+  assert.equal(hook().table.intro, "pairs")
   assert.equal(hook().round().moves.length, 0)
   hook().table.press(10, 10)
   frames(1)
   assert.equal(hook().table.intro, null)
   await settle()
-  assert.ok(((stored<SaveData>()?.seen ?? 0) & (2 << POWER_LIST.indexOf("gift"))) !== 0)
+  assert.ok(((stored<SaveData>()?.seen ?? 0) & (2 << (POWER_LIST.length + WAYS.indexOf("pairs")))) !== 0)
 })
 
 test("every new thing is drawn from its very first frame, moving or still, on any phone", async () => {
@@ -590,15 +590,15 @@ test("a keepsake can be touched, and its owl is glad; one granted a wish is gold
   assert.ok(page.one(".keepers"), "still on the page")
 })
 
-test("an owl who has given everything asks for something; given it, its keepsake turns to gold and the card says so", async () => {
+test("an owl who has given everything asks for something; given it, its keepsake turns to gold, and the thought with it", async () => {
   const save = { ...SAVE.empty(), played: Array(12).fill(20), won: Array(12).fill(4), beat: Array(12).fill(6), seen: 4095 }
   let golds = 0
-  for (let i = 0; i < 12 && golds === 0; i++) {
+  for (let i = 0; i < 80 && golds === 0; i++) {
     const { settle, page, frames, hook, stored } = open(Promise.resolve({ ok: true, save: { data: save as unknown as Json, revision: 0 } }))
     await settle()
     page.one(".play")?.click()
     frames(2)
-    assert.equal(hook().table.wish?.is, "one")
+    assert.ok(hook().table.wish)
     hook().win()
     frames(2.5)
     await settle()
@@ -607,6 +607,30 @@ test("an owl who has given everything asks for something; given it, its keepsake
     golds += gilt
   }
   assert.equal(golds, 1)
+})
+
+test("the first time nothing goes, where to take one is shown, and only that once", async () => {
+  for (let i = 0; i < 30; i++) {
+    const { frames, start, hook } = open()
+    const { table, round } = await start()
+    assert.notEqual(table.intro, "open")
+    for (let k = 0; k < 200 && round().over === null && table.intro === null; k++) {
+      if (round().mine && !table.mustTake) {
+        table.key("go")
+        if (table.picking !== null) table.name(0)
+      }
+      frames(0.4)
+    }
+    if (table.intro === null) continue
+    assert.equal(hook().table.intro, "open")
+    assert.ok(table.mustTake)
+    frames(1)
+    table.press(10, 10)
+    frames(2)
+    assert.equal(table.intro, null)
+    return
+  }
+  assert.fail("something always went")
 })
 
 test("after a loss the card is there within a second, and what the child did is on it", async () => {

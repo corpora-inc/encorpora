@@ -8,19 +8,20 @@ import { Governor, runLoop, Waits } from "../../../../parts/loop/index.ts"
 import { Rng } from "../../../../parts/rng/index.ts"
 import { take, wireHost } from "../../../../parts/seam/index.ts"
 import { cardActions, cardTitle, clockText, closeButton, endRows, fill, fitWordmark, h, homeFoot, icon, level, lookCard, menuSheet, momentCard, pager, playButton, points, progressBar, resultCard, Shell, syncOffer, tabs, tile, titleRooms, topbar, wordmark } from "../../../../parts/shell/index.ts"
-import { type Deed, deedOf, granted } from "../core/deeds.ts"
+import { type Deed, deedsOf, granted, tellOf } from "../core/deeds.ts"
 import { type Habit, inManner, missed } from "../core/mind.ts"
 import { homeSitting, OWLS, PLACES, tableOf } from "../core/places.ts"
 import { childMove, roundFrom, wonBy } from "../core/round.ts"
-import { DECK, HAND_MOST, type House, lay, type Move, moves, play, type Power, POWER_LIST, POWERS, start, type Way, WAYS, winner } from "../core/rules.ts"
+import { DECK, HAND_MOST, type House, lay, type Move, moves, play, type Power, POWER_LIST, POWERS, playable, readMove, start, type Way, WAYS, winner } from "../core/rules.ts"
 import { keepsOf, nextPlace, placesOpen, wayOn, wishAt } from "../save.ts"
 import { WARDROBE } from "../wardrobe.ts"
-import { CREAM, dot, drawBack, drawFace, drawHabit, drawHouse, drawPower, drawSuit, INK } from "./cards.ts"
+import { CREAM, dot, drawBack, drawFace, drawHabit, drawHouse, drawPower, INK } from "./cards.ts"
 import { drawOwl, REST } from "./owls.ts"
 import { drawGilt, drawKeep, drawLight, drawMark, drawPlace, type Mark } from "./scenes.ts"
 import { BOX_EVERY, type BoxAnswer, type Playing, type Result, Seam } from "./seam.ts"
 import { BACK_WIDE } from "./shelf.ts"
 import { Sound } from "./sound.ts"
+import type { About } from "./speech.ts"
 import { SAYS, Table } from "./table.ts"
 import { DEEDS, deedLine, TITLES, Voice } from "./words.ts"
 
@@ -59,6 +60,8 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   let toMeet: (Power | Way)[] = []
   /** Seconds before the owl whose turn it is begins to think: each at its own pace. */
   let slow = 0
+  /** What went and was not laid by the owl whose turn it is, before it took a card. */
+  let passed: readonly number[] = []
 
   function make(m: Move): void {
     if (!playing?.round.play(m)) return
@@ -69,7 +72,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     moved()
   }
   /** Somebody moved: it is shown, kept, and looked at. */
-  function moved(how: { readonly missed?: boolean; readonly own?: boolean } = {}): void {
+  function moved(how: About = {}): void {
     if (!playing) return
     const { round } = playing
     table.show(round.state.happened, how)
@@ -97,6 +100,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     const s = now.round.state
     toMeet = [...s.table.ways, ...s.table.powers].filter((p) => p !== "open" && !seam.seen(met(p)))
     slow = tempoOf(now)
+    passed = []
     const { back, lamp } = looks()
     table.looks = { back, lamp }
     table.brisk = seam.visit.rounds > 0
@@ -185,12 +189,15 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
 
   type Last = { readonly result: Result; readonly title: string; readonly deed: { readonly is: Deed; readonly text: string } | null; readonly place: number; readonly left: readonly number[]; readonly owls: readonly number[]; readonly winner: number | "draw"; readonly news: readonly string[] }
   let last: Last | null = null
+  /** What the cards of this visit have told, so that no two running tell the same. */
+  const told: Deed["is"][] = []
   const voice = new Voice()
   /** The last card is down, and it is kept now; the card comes when that has been seen. */
   function finish(done: Playing): void {
     if (arcade.over) return
     const winner = wonBy(done.round) ?? "draw"
-    const did = deedOf(done.round)
+    const did = tellOf(deedsOf(done.round), told)
+    if (did) told.push(did.is)
     seam.win(
       () => seam.finish(done),
       (result) => {
@@ -230,8 +237,25 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   /** What the child did, drawn: so many cards at once, the eight that ended it, or one card left. */
   const deedArt = (deed: Deed) => icon(34, (c, s) => {
     c.translate(s / 2, s / 2)
-    if (deed.is === "owl" || deed.is === "one") {
-      drawFace(c, deed.is === "owl" ? DECK.card(2, 8) : DECK.card(1, 1), s * 0.62, { power: null, named: null, awake: 1 })
+    if (deed.is === "owl" || deed.is === "woke" || deed.is === "one") {
+      drawFace(c, deed.is === "one" ? DECK.card(1, 1) : DECK.card(2, 8), s * 0.62, { power: null, named: null, awake: 1 })
+      return
+    }
+    if (deed.is === "snow" || deed.is === "sent" || deed.is === "nap" || deed.is === "change") {
+      dot(c, 0, 0, s * 0.46, deed.is === "change" ? CREAM : "#ffd46e")
+      if (deed.is === "snow") drawHouse(c, "ball", s * 0.66)
+      else if (deed.is === "change") drawHabit(c, { is: "restless" }, s * 0.8)
+      else drawPower(c, deed.is === "sent" ? "gift" : "nap", s * 0.66)
+      return
+    }
+    if (deed.is === "none") {
+      // The stock, untouched.
+      for (const k of [2, 1, 0]) {
+        c.save()
+        c.translate(k * s * 0.05, -k * s * 0.05)
+        drawBack(c, looks().back, s * 0.52)
+        c.restore()
+      }
       return
     }
     const n = Math.min("n" in deed ? deed.n : 1, 5)
@@ -394,15 +418,10 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   }
 
   /** What an owl is known for, once it has been beaten: a clue for next time. */
-  const habitArt = (habit: Habit) => icon(24, (c, z) => {
+  const habitArt = (habit: Habit) => icon(34, (c, z) => {
     c.translate(z / 2, z / 2)
-    if (habit.is === "suit") {
-      dot(c, 0, 0, z / 2, CREAM)
-      drawSuit(c, habit.suit, z * 0.32)
-      return
-    }
     dot(c, 0, 0, z / 2, CREAM)
-    drawHabit(c, habit.is, z)
+    drawHabit(c, habit, z * 0.92)
   }, "habit")
   /** When an owl on the page was last made glad. */
   const touchedAt = new Map<number, number>()
@@ -552,6 +571,12 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
         return
       }
       if (playing.round.mine) {
+        // The first time nothing goes: here is where to take one.
+        if (!table.busy && table.mustTake && playing.sitting.ways.includes("open") && !seam.seen(met("open"))) {
+          table.introduce("open")
+          seam.see(met("open"))
+          return
+        }
         // A wing that is full, with nothing that fits: the turn goes by.
         if (!waits.has("rest") && moves(playing.round.state)[0] === "rest") waits.after(0.9, () => make("rest"), "rest")
         if (!pilot || table.busy) return
@@ -565,7 +590,13 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
         const before = playing.round.state
         const m = playing.round.tick(dt, 4)
         const mind = OWLS[playing.sitting.owls[before.seat - 1] ?? -1]?.mind
-        if (m !== null) moved({ missed: missed(before, m), own: mind !== undefined && inManner(mind.habit, before, m) })
+        if (m === null) return
+        // What it passed over as it took one: it had missed it, if it lays that now; or it waits.
+        const passedNow = missed(before, m)
+        const it = readMove(m)
+        const overlooked = it !== null && passed.includes(it.card)
+        passed = passedNow ? playable(before) : []
+        moved({ passed: passedNow, overlooked, own: mind !== undefined && inManner(mind.habit, before, m) })
       }
     },
     draw,

@@ -4,6 +4,7 @@
 // eight whose eyes open and take the shape of the suit it names.
 
 import type { Wish } from "../core/deeds.ts"
+import type { Habit } from "../core/mind.ts"
 import { DECK, isOwl, OWL, type Power } from "../core/rules.ts"
 import { RATIO } from "./layout.ts"
 
@@ -257,7 +258,7 @@ export function drawHouse(g: G, house: "steps" | "ball" | "light" | "bell", s: n
   g.restore()
 }
 /** What an owl is known for, in a z × z box round 0, 0: a sign of its own for each, and none that a card wears. */
-export function drawHabit(g: G, is: "small" | "even" | "big" | "twin" | "steady" | "restless" | "show" | "suit" | "plain", z: number): void {
+export function drawHabit(g: G, habit: Habit, z: number): void {
   g.save()
   g.scale(z / 24, z / 24)
   g.fillStyle = g.strokeStyle = INK
@@ -265,20 +266,18 @@ export function drawHabit(g: G, is: "small" | "even" | "big" | "twin" | "steady"
   g.lineCap = g.lineJoin = "round"
   g.textAlign = "center"
   g.textBaseline = "middle"
-  const say = (text: string, px: number, x = 0) => {
+  const say = (text: string, px: number, x = 0, y = 0.6) => {
     g.font = `900 ${px}px ${SERIF}`
-    g.fillText(text, x, 0.6)
+    g.fillText(text, x, y)
   }
-  switch (is) {
+  switch (habit.is) {
     case "small":
-      say("1", 8, -6)
-      say("2", 9.5, -0.6)
-      say("3", 11, 5.6)
+      for (const [i, n] of ["1", "2", "3", "4"].entries()) say(n, 11.5, i % 2 ? 4.4 : -4.4, i < 2 ? -4.2 : 5.4)
       break
     case "even":
-      say("2", 9.5, -6)
-      say("4", 9.5, 0)
-      say("6", 9.5, 6)
+      say("2", 12, 0, -4.8)
+      say("4", 12, -5, 4.8)
+      say("6", 12, 5, 4.8)
       break
     case "big":
       say("9", 19)
@@ -315,36 +314,41 @@ export function drawHabit(g: G, is: "small" | "even" | "big" | "twin" | "steady"
       g.stroke()
       break
     case "suit":
+      drawSuit(g, habit.suit, 7.6)
+      break
     case "plain":
       break
   }
   g.restore()
 }
-/** What an owl wishes for, in an s × s box round 0, 0: three cards at once, one card, or the suit to finish on. */
-export function drawWish(g: G, wish: Wish, s: number): void {
+/** What an owl wishes for, in an s × s box round 0, 0: a card with a sign on it, to finish on; or the sign, over three pips that fill as they are laid. */
+export function drawWish(g: G, wish: Wish, s: number, done = 0): void {
   g.save()
   g.scale(s / 24, s / 24)
-  if (wish.is === "end") {
-    drawSuit(g, wish.suit, 8)
-    g.restore()
-    return
-  }
-  for (const k of wish.is === "three" ? [-1, 0, 1] : [0]) {
+  if (wish.is === "run") {
     g.save()
-    g.rotate(k * 0.38)
-    slab(g, -4, -9 + Math.abs(k), 8, 12.5, 1.6)
+    g.translate(0, -3.4)
+    drawHabit(g, wish.kind, 17)
+    g.restore()
+    for (const i of [0, 1, 2]) {
+      dot(g, (i - 1) * 7, 9, 2.6, i < done ? "#2f9e5a" : "#ffffff")
+      g.strokeStyle = INK
+      g.lineWidth = 1.5
+      g.stroke()
+    }
+  } else {
+    slab(g, -8.4, -11.4, 16.8, 22.8, 2.6)
     g.fillStyle = "#ffffff"
     g.fill()
-    g.lineWidth = 1.8
     g.strokeStyle = INK
+    g.lineWidth = 1.8
     g.stroke()
-    g.restore()
+    if (wish.is === "end") drawHabit(g, wish.kind, 15)
+    else {
+      g.translate(0, -3)
+      drawCardOwl(g, 17, null, 1)
+    }
   }
-  g.fillStyle = INK
-  g.font = `900 9px ${SERIF}`
-  g.textAlign = "center"
-  g.textBaseline = "middle"
-  g.fillText(wish.is === "three" ? "3" : "1", 0, 8)
   g.restore()
 }
 

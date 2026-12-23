@@ -3,10 +3,13 @@ import { test } from "node:test"
 
 import { type Box, CardTable, inside, touched } from "../card-table/index.ts"
 import { SIZES } from "../../../../parts/layout-tool/index.ts"
+import { WISHES } from "../core/deeds.ts"
 import { HAND_MOST } from "../core/rules.ts"
 import { IN_CORNER } from "./cards.ts"
-import { introRoom, layout, type Room, spotBox } from "./layout.ts"
+import { MANNERS, WORDS, wishLine } from "./words.ts"
+import { introRoom, layout, type Room, sayAt, sayPx, spotBox } from "./layout.ts"
 
+const LONGEST = Math.max(...[...Object.values(WORDS).flat(), ...MANNERS.flat(), ...WISHES.flat().map(wishLine)].map((x) => x.length))
 const NONE = { top: 0, right: 0, bottom: 0, left: 0 }
 const ROOMS: Room[] = [[320, 568], [375, 667], [390, 844], [430, 932], [768, 1024], [1024, 768], [1280, 720], [1440, 900], [667, 375], [844, 390], [568, 276]].map(([w, h]) => ({ w, h, inset: NONE }) as Room)
 // The very frames the layout walk tries (arcade/parts/layout-tool).
@@ -61,6 +64,25 @@ test("at every size, with every hand and every number of owls: all of it is in t
           assert.ok(!inside(at.bar, o.x - o.r, o.y), `${where}: an owl is under the bar`)
         }
       }
+})
+
+test("what an owl says is clear of its face, of the bar and of the edge, at every size, for the longest words there are", () => {
+  for (const room of ROOMS)
+    for (const owls of [1, 2, 3]) {
+      const at = layout(room, owls, 5, 2)
+      const px = sayPx(room)
+      // The longest line of all, as wide as a wide serif draws it.
+      const half = (LONGEST * px * 0.56) / 2 + px
+      at.owls.forEach((o, i) => {
+        const p = sayAt(at, room, i, half, px)
+        const where = `${room.w}x${room.h}, owl ${i} of ${owls}`
+        assert.ok(p.y + px * 0.95 <= o.y - o.r * 0.7, `${where}: over its face`)
+        assert.ok(p.y - px * 0.95 >= room.inset.top - 1, `${where}: off the top`)
+        assert.ok(p.x - half >= room.inset.left && p.x + half <= room.w - room.inset.right, `${where}: off the side`)
+        const { bar } = at
+        assert.ok(p.x - half >= bar.x + bar.w || p.y - px * 0.95 >= bar.y + bar.h - 1, `${where}: over the bar`)
+      })
+    }
 })
 
 test("something new is shown whole at every size: the picture, the words under it, the button under them", () => {

@@ -5,7 +5,7 @@ import { Rng } from "../../../../parts/rng/index.ts"
 import { advice, bestSuit, choose, type Habit, inManner, isOwn, owlsAt, viewOf } from "./mind.ts"
 import { homeSitting, OWLS, PLACES, sittingAt, tableOf } from "./places.ts"
 import { CHILDREN, type Child, newRound, playOut, roundFrom, wonBy } from "./round.ts"
-import { DECK, fits, HAND, HAND_MOST, isHouse, isOwl, lay, moves, play, playable, POWER_LIST, readMove, start, type State, type Table, topOf, WAYS, winner } from "./rules.ts"
+import { DECK, fits, HAND_MOST, handOf, isHouse, isOwl, lay, moves, play, playable, POWER_LIST, readMove, start, type State, type Table, topOf, WAYS, winner } from "./rules.ts"
 
 const c = (suit: number, rank: number) => DECK.card(suit, rank)
 /** A state with these hands, this card up, and the rest of the deck in the stock. */
@@ -34,7 +34,7 @@ test("every card is somewhere, once, after every move of a thousand rounds, and 
     const rng = new Rng(seed)
     const table: Table = { owls: 1 + (seed % 3), powers: POWER_LIST.filter(() => rng.chance(0.5)), ways: WAYS.filter(() => rng.chance(0.5)) }
     let s = start(table, seed)
-    assert.ok(!isOwl(s.pile[0] as number) && s.hands.every((h) => h.length === HAND))
+    assert.ok(!isOwl(s.pile[0] as number) && s.hands.every((h) => h.length === handOf(table)))
     let n = 0
     while (winner(s) === null) {
       // It lays when it can, most of the time, as anyone does: two who only take go on for as long as they like.
@@ -219,11 +219,13 @@ test("a house's own rule does what its picture says", () => {
   assert.deepEqual(playable(bell), [])
   assert.deepEqual(playable({ ...bell, hands: [[c(3, 8), c(2, 8)], [c(2, 4)]] }).length, 2)
 })
-test("only an owl may take a card and lay none", () => {
+test("only an owl may take a card and lay none, once in a round, and with a small wing", () => {
   const s = given([[c(1, 3)], [c(1, 4), c(3, 3)]], c(0, 6), [], { stock: [c(0, 1)], seat: 1 })
   assert.ok(moves(play(s, "take")).includes("keep"))
   assert.equal(play(play(s, "take"), "keep").seat, 0)
   assert.ok(!moves(play({ ...s, seat: 0 }, "take")).includes("keep"))
+  assert.ok(!moves(play({ ...s, kept: [1] }, "take")).includes("keep"))
+  assert.ok(!moves(play({ ...s, hands: [[c(1, 3)], [c(1, 4), c(3, 3), c(3, 4), c(3, 5), c(3, 7), c(3, 9)]] }, "take")).includes("keep"))
 })
 
 test("the hint can always be laid, wins when a card can win, and names the suit there is most of", () => {

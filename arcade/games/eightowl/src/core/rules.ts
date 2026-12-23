@@ -82,6 +82,8 @@ export type State = {
   readonly took: boolean
   /** Turns running in which nobody could do anything. */
   readonly stuck: number
+  /** The owls that have held back: each may once in a round. */
+  readonly kept: readonly number[]
   /** Times the pile was turned over: each shuffle has chance of its own. */
   readonly turned: number
   readonly happened: readonly Happened[]
@@ -115,9 +117,11 @@ export const nextSeat = (s: State, from = s.seat, way = s.way): number => (from 
 const room = (s: State): boolean => (s.hands[s.seat] as readonly Card[]).length < HAND_MOST
 const canTake = (s: State): boolean => room(s) && (s.stock.length > 0 || s.pile.length > 1)
 
+/** Cards dealt to each: one more in the two last houses, where they go fast and a round would be over in a blink. */
+export const handOf = (table: Table): number => HAND + (table.ways.includes("bell") ? 1 : 0)
 export function start(table: Table, seed: number): State {
   const cards = stream(seed, "deal").shuffle([...DECK.all])
-  const { hands, stock } = deal(cards, table.owls + 1, HAND)
+  const { hands, stock } = deal(cards, table.owls + 1, handOf(table))
   // The first card up is a plain one: nobody is met by a trick.
   // With every power on and four at the table the plain ones may all be dealt: then one that does nothing by lying here.
   const plain = stock.findLastIndex((c) => !isOwl(c) && powerOf(table, c) === null)
@@ -125,8 +129,14 @@ export function start(table: Table, seed: number): State {
   const first = stock[at] as Card
   const rest = stock.filter((_, i) => i !== at)
   const open = table.ways.includes("open") ? rest.splice(-OPEN) : []
-  return { table, seed, hands, stock: rest, open, pile: [first], suit: DECK.suitOf(first), lit: table.ways.includes("light") ? (DECK.suitOf(first) + 2) % SUITS.length : -1, seat: 0, way: 1, took: false, stuck: 0, turned: 0, happened: [] }
+  return { table, seed, hands, stock: rest, open, pile: [first], suit: DECK.suitOf(first), lit: table.ways.includes("light") ? (DECK.suitOf(first) + 2) % SUITS.length : -1, seat: 0, way: 1, took: false, stuck: 0, kept: [], turned: 0, happened: [] }
 }
+
+/** The most cards an owl holds back with. */
+export const KEEPS = 6
+const mayKeep = (s: State): boolean => !s.kept.includes(s.seat) && (s.hands[s.seat] as readonly Card[]).length <= KEEPS
+/** Before it takes one: whether this owl could still end the turn with none laid. */
+export const mayWait = (s: State, seat = s.seat): boolean => seat !== 0 && !s.kept.includes(seat) && (s.hands[seat] as readonly Card[]).length + (s.took ? 0 : 1) <= KEEPS
 
 export function moves(s: State): readonly Move[] {
   if (winner(s) !== null) return []
@@ -135,8 +145,8 @@ export function moves(s: State): readonly Move[] {
     if (canTake(s)) list.push("take")
     list.push(...s.open.map((_, i) => `take${i}`))
   }
-  // An owl that waits for its own thing may take a card and lay none. A child is never asked to.
-  if (s.took && s.seat !== 0 && list.length > 0) list.push("keep")
+  // An owl that waits for its own thing may take a card and lay none: with a small wing, and once in a round. A child is never asked to.
+  if (s.took && s.seat !== 0 && list.length > 0 && mayKeep(s)) list.push("keep")
   return list.length > 0 ? list : ["rest"]
 }
 
@@ -161,7 +171,7 @@ function take(s: State, seat: number, n: number): Taken {
 
 export function play(s: State, m: Move): State {
   const { seat } = s
-  if (m === "keep") return { ...s, seat: nextSeat(s), took: false, stuck: 0, happened: [{ what: "keep", seat }] }
+  if (m === "keep") return { ...s, seat: nextSeat(s), took: false, stuck: 0, kept: [...s.kept, seat], happened: [{ what: "keep", seat }] }
   if (m === "rest") return { ...s, seat: nextSeat(s), took: false, stuck: s.stuck + 1, happened: [{ what: "rest", seat }] }
   if (m.startsWith("take")) {
     const from = m === "take" ? null : Number(m.slice(4))

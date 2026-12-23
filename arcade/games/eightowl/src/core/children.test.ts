@@ -9,7 +9,7 @@ import { sorted } from "../../../../parts/deck/index.ts"
 import { stream } from "../../../../parts/rng/index.ts"
 import { Hints } from "../../../../parts/search/teach.ts"
 import { EYE, shown } from "./mind.ts"
-import { homeSitting, PLACES } from "./places.ts"
+import { homeSitting, OWLS, PLACES } from "./places.ts"
 import { childMove, newRound, wonBy } from "./round.ts"
 import { isOwl, lay, type Move, moves, playable, SUITS } from "./rules.ts"
 
@@ -74,4 +74,35 @@ test("in a first session the child has a real choice in four turns of ten and mo
       }
     }
   assert.ok(choices / turns >= 0.4, String(choices / turns))
+})
+
+/** How long a round takes a child who looks at each move for three seconds: the owls at their own pace, and half a second for each card to go. */
+function secondsOf(place: number, seed: number): { readonly seconds: number; readonly keeps: Map<number, number> } {
+  const sitting = homeSitting(place)
+  const round = newRound(sitting, seed * 7919, 0)
+  const rng = stream(seed, "clock")
+  const [least, more] = sitting.owls.length === 1 ? [0.7, 0.5] : sitting.owls.length === 2 ? [0.6, 0.35] : [0.5, 0.3]
+  const keeps = new Map<number, number>()
+  let seconds = 0
+  while (round.over === null) {
+    const { seat } = round.state
+    if (round.mine) {
+      round.play(childMove(round, "middling", rng))
+      seconds += 3.5
+      continue
+    }
+    const m = round.tick(9, 4)
+    if (m === "keep") keeps.set(seat, (keeps.get(seat) ?? 0) + 1)
+    const tempo = OWLS[sitting.owls[seat - 1] as number]?.mind.tempo ?? 1
+    seconds += least + more / 2 + Math.max(0, tempo * 0.9 - 0.5) + 0.5
+  }
+  return { seconds, keeps }
+}
+test("at every place nine rounds in ten end within two minutes, and no owl holds back more than once in a round", () => {
+  for (const [place, { name }] of PLACES.entries()) {
+    const rounds = Array.from({ length: 400 }, (_, i) => secondsOf(place, i + 1))
+    const long = rounds.map((r) => r.seconds).sort((a, b) => a - b)
+    assert.ok((long[360] as number) <= 120, `${name}: one in ten takes ${long[360]} s`)
+    for (const { keeps } of rounds) for (const n of keeps.values()) assert.ok(n <= 1, name)
+  }
 })
