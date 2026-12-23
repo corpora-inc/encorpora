@@ -124,7 +124,9 @@ button:disabled {
   border-radius: 18px;
   font-weight: 800;
   font-size: 18px;
-  white-space: nowrap;
+  max-width: 100%;
+  line-height: 1.1;
+  text-align: center;
   transition: transform 80ms ease-out;
 }
 .primary {
@@ -383,12 +385,12 @@ button:not(:disabled):active {
 .hud-name {
   font-weight: 900;
   font-size: 18px;
-  white-space: nowrap;
+  max-width: 100%;
 }
 .hud-sub {
   font-weight: 700;
   font-size: 14px;
-  white-space: nowrap;
+  max-width: 100%;
 }
 .clock {
   display: inline-flex;
@@ -494,7 +496,8 @@ button:not(:disabled):active {
   font-size: 13px;
   font-weight: 750;
   color: var(--soft);
-  white-space: nowrap;
+  line-height: 1.12;
+  text-wrap: balance;
 }
 .sign-ask {
   font-size: clamp(17px, 2.6vmin, 24px);
@@ -553,7 +556,11 @@ button:not(:disabled):active {
   color: var(--ink);
   font-weight: 800;
   font-size: 16px;
-  white-space: nowrap;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: calc(100% - var(--left) - var(--right) - 16px);
+  line-height: 1.15;
+  text-align: center;
   box-shadow: 0 4px 14px var(--shade);
   opacity: 0;
   visibility: hidden;
@@ -648,7 +655,7 @@ button:not(:disabled):active {
   min-width: 0;
   font-weight: 900;
   font-size: 24px;
-  white-space: nowrap;
+  line-height: 1.05;
 }
 .head {
   display: flex;
@@ -660,7 +667,7 @@ button:not(:disabled):active {
 .head-name {
   font-weight: 900;
   font-size: 20px;
-  white-space: nowrap;
+  line-height: 1.05;
 }
 .tabs {
   flex: 1;
@@ -790,6 +797,8 @@ button:not(:disabled):active {
   gap: 12px;
 }
 .play-text {
+  min-width: 0;
+  text-align: left;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -1123,7 +1132,8 @@ button:not(:disabled):active {
   background: var(--well);
   font-weight: 750;
   font-size: 13px;
-  white-space: nowrap;
+  line-height: 1.1;
+  text-align: center;
 }
 .goal-art {
   display: flex;
@@ -1678,13 +1688,24 @@ button:not(:disabled):active {
 .news.on {
   box-shadow: 0 0 0 2.5px var(--gold-2) inset;
 }
+/* Every name in one place, one of them seen: the card is as tall as the longest needs, and never jumps. */
 .news-name {
-  height: 20px;
+  display: grid;
+  align-self: stretch;
+  align-items: center;
+  min-height: 20px;
   margin-top: -3px;
+  text-align: center;
   font-weight: 750;
   font-size: 15px;
-  line-height: 20px;
-  white-space: nowrap;
+  line-height: 1.15;
+}
+.news-name > span {
+  grid-area: 1 / 1;
+  visibility: hidden;
+}
+.news-name > .on {
+  visibility: visible;
 }
 .offer-gone {
   align-self: stretch;
@@ -2283,8 +2304,7 @@ button:not(:disabled):active {
   }
   .news-name {
     font-size: 17px;
-    height: 22px;
-    line-height: 22px;
+    min-height: 22px;
   }
   .lantern-why {
     font-size: 16px;

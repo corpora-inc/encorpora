@@ -1249,7 +1249,7 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
       newsRow = null
       return []
     }
-    const name = h("div", { class: "news-name" })
+    const name = h("div", { class: "news-name" }, ...items.map((item) => h("span", { text: item.text })))
     const buttons = items.map((item, i) => h("button", { class: "news", label: item.text, on: () => tellNews(i, false) }, item.art))
     const more = h("button", { class: "news more", label: "More", on: () => {
       if (newsRow) tellNews(newsRow.at - (newsRow.at % newsRow.page) + newsRow.page < items.length ? newsRow.at - (newsRow.at % newsRow.page) + newsRow.page : 0, false)
@@ -1263,7 +1263,7 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
     n.at = at
     n.turn = turn
     n.clock = 0
-    n.name.textContent = n.items[at]?.text ?? ""
+    for (const [i, el] of [...n.name.children].entries()) el.classList.toggle("on", i === at)
     const from = at - (at % n.page)
     for (const [i, b] of n.buttons.entries()) {
       b.hidden = i < from || i >= from + n.page
@@ -1677,7 +1677,7 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
     /** The first game's lesson, so many seconds in. */
     lesson?: (at: number) => void
     /** The card that is up, with this title and leading there. */
-    card?: (title: string, big: Plan) => void
+    card?: (title: string, big: Plan, news?: Partial<News>) => void
   }
   const holder = globalThis as { plumrowTest?: Test }
   const test: Test = holder.plumrowTest ?? {}
@@ -1701,9 +1701,9 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
   test.lesson = (at) => {
     view.lesson = at
   }
-  test.card = (title, big) => {
+  test.card = (title, big, news = {}) => {
     if (ending?.kind !== "game") return
-    ending = { ...ending, title, big }
+    ending = { ...ending, title, big, news: { ...ending.news, ...news }, answer: null }
     refreshCard(true)
   }
   let pilotClock = 0
