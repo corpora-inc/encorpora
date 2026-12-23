@@ -18,13 +18,13 @@ import { Tally, TRICKS, trickBit } from "../core/tricks.ts"
 import { YARD_COUNT, YARDS } from "../core/yards.ts"
 import { front, playYard, toBuild, trickCount, winsToGo, yardOpen } from "../save.ts"
 import { type Measure, type Shelf, WARDROBE } from "../wardrobe.ts"
-import { dotsFor, drawnAt, fromPull, giveFor, isLit, isOwn, isPush, keyAim, OWN, pullFor, toYard, viewOf } from "./aim.ts"
+import { dotsFor, drawnAt, fromPull, giveFor, isLit, isOwn, isPush, keyStand, keyThrow, OWN, pullFor, toYard, viewOf } from "./aim.ts"
 import { type BallId, blob, drawChild, drawHat, drawRival, type G, type HatId, INK, type Pose, REST, type ShapeId } from "./creatures.ts"
 import { drawBauble, drawHand, drawMark, type Mark } from "./marks.ts"
 import { at, CLOSE, drawBehind, drawBough, drawFort, drawFront, drawGround, drawSled, drawSock, drawWall, lantern, lightOf, type View } from "./scene.ts"
 import { type Look, type ParcelAnswer, type Result, Seam } from "./seam.ts"
 import { Sound } from "./sound.ts"
-import { BIG, CLASH, DODGE, ENDING, HEAP, HIT, HOW, KEYS, LAUGH, LEAN, PARCEL, STRUCK, TITLES } from "./words.ts"
+import { BIG, CLASH, DODGE, ENDING, HEAP, COAX, HIT, HOW, KEYS, LAUGH, PARCEL, QUIET, STRUCK, TITLES } from "./words.ts"
 
 type Screen = "home" | "yards" | "tree" | "looks" | "play" | "result" | "moment" | "end"
 type Scene = Setup & { readonly dusk: boolean; readonly snowing: boolean }
@@ -76,8 +76,11 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   /** What the finger is doing. `aim`: the throw it would make. */
   type Pull = { readonly id: number; how: "aim" | "duck"; aim: V | null; x: number; y: number; x0: number; y0: number; size: Size; push: boolean | null }
   let pull: Pull | null = null
-  /** The throw the keys are set to, once one was used; and whether Space is down. */
-  let keys: { aim: V; down: boolean } | null = null
+  /** The stand the keys are set to, once one was used, and how much higher; and whether Space is down. */
+  let keys: { at: number; up: number; down: boolean } | null = null
+  /** What the game aims, playing itself. */
+  let piloted: V | null = null
+  const keyed = (s: Scuffle): V | null => piloted ?? (keys ? keyThrow(s, keys) : null)
   /** A teaching hand: which, and how long it has been up. */
   let hint: { what: "throwing" | "ducking" | "packing"; t: number } | null = null
   /** Something new in the yard, ringed for a moment. */
@@ -124,6 +127,11 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   }
   const say = (list: readonly string[], x: number, y: number, size: number, style = POP, key = "") => pops.add(fresh.from(list), px(x), py(y), Math.max(15, view.k * size), style, { key })
 
+  /** What one of them says: over its head, ears and all, never across its face. */
+  function over(list: readonly string[], s: Scuffle, i: number): void {
+    const r = s.rivals[i]
+    if (r) say(list, SPOTS[r.spot].x, SPOTS[r.spot].y + HIGH[r.kind.id] * drawnAt(view.k) + 3, 4.2, SOFT, `says${i}`)
+  }
   function happened(list: readonly Happening[], s: Scuffle): void {
     tally.see(list, s)
     for (const e of list) {
@@ -133,10 +141,8 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
           if (e.who === -2) allyThrew = 0
           else if (e.who < 0) {
             threw = 0
-            if (hint?.what === "throwing") {
-              hint = null
-              seam.see(SHOWN.throwing)
-            }
+            if (hint?.what === "throwing") hint = null
+            seam.see(SHOWN.throwing)
             if (e.size > 1) seam.see(SHOWN.packing)
           } else rivalThrew[e.who] = 0
           break
@@ -149,9 +155,10 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
           seam.bank(s)
           burst(e.x, e.y, e.size, 16)
           if (e.size === 3) shake.add(0.5)
-          say(e.how === "bough" ? HEAP : e.size === 3 ? BIG : HIT, e.x, e.y + 8, e.size === 3 ? 7 : 5.6, POP, "hit")
+          // To the side the ball came from.
+          say(e.how === "bough" ? HEAP : e.size === 3 ? BIG : HIT, e.x - 15, e.y + 5, e.size === 3 ? 7 : 5.6, POP, "hit")
           waits.after(0.55, () => {
-            if (round === s) say(LAUGH[who], e.far, SPOTS[(s.rivals[e.who] as Scuffle["rivals"][number]).spot].y + 24, 4.2, SOFT, `laugh${e.who}`)
+            if (round === s) over(LAUGH[who], s, e.who)
           }, `laugh${e.who}`)
           scored()
           break
@@ -168,11 +175,10 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
           sound.puff(e.size, pan(e.x))
           burst(e.x, e.y, e.size, 6)
           break
-        case "lean": {
-          const r = s.rivals[e.who]
-          if (r) say(LEAN, SPOTS[r.spot].x, SPOTS[r.spot].y + 25, 4.2, SOFT, `laugh${e.who}`)
+        case "quiet":
+        case "coax":
+          over(e.kind === "quiet" ? QUIET : COAX, s, e.who)
           break
-        }
         case "empty":
           sound.duck()
           empty = 0.4
@@ -296,10 +302,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       const wound = r.doing === "winding" ? Math.min(1, (1 - r.left / r.whole) * 1.7) : 0
       const pose: Pose = { back: calm() ? Math.round(wound) : ease.out(wound), after: (rivalThrew[i] ?? 9) < 0.3 ? 1 : 0, snowy: r.doing === "snowy" ? Math.min(1, r.left * 2) : 0, t: time + i * 1.3, ball: r.doing === "winding" ? RADIUS[r.kind.size] : 0, look: -1, blink: blinks(i) }
       const sink = (1 - r.up) * (HIGH[r.kind.id] - (r.kind.id === "hare" || r.kind.id === "moose" || r.kind.id === "hob" ? 13 : 7))
-      at(g, view, spot.x + Math.sin(r.lean * 6.28) * 5, spot.y - sink * big, () => {
-        g.rotate(Math.sin(r.lean * 6.28) * 0.3)
-        drawRival(g, r.kind.id, pose)
-      }, big)
+      at(g, view, spot.x, spot.y - sink * big, () => drawRival(g, r.kind.id, pose), big)
     })
     drawGround(g, view, light)
     s.rivals.forEach((r, i) => {
@@ -312,7 +315,8 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       if (r.doing === "winding") warn(spot.x - 9, spot.y + 19 + (r.kind.tall - 12) * 1.4)
     })
     if (c.weather !== "still") at(g, view, 39, 0, () => drawSock(g, s.wind, time, (s.next?.in ?? 9) < 1.4))
-    at(g, view, 17, 0, () => drawFort(g, seam.save.fort, time, s.wind, light))
+    // The fort stands a way back, small and to the side: the child is what is looked for here.
+    at(g, view, 5, 3, () => drawFort(g, seam.save.fort, time, s.wind, light), 0.62)
     // The friend on this side, turned the other way.
     if (c.ally) at(g, view, ALLY.x, ALLY.y, () => {
       g.scale(-0.8, 0.8)
@@ -321,11 +325,17 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     // Up on a block of its own, so that both can be seen.
     if (c.ally) at(g, view, ALLY.x, 0, () => drawWall(g, 9, ALLY.y + 3, light))
     // The child: the arm goes back as far as the pull.
-    const aim = pull?.how === "aim" ? pull.aim : keys?.down ? keys.aim : null
+    const aim = pull?.how === "aim" ? pull.aim : keys?.down ? keyed(s) : null
     const size = sizeOf(s.packed)
     const back = s.packing ? (aim ? 0.35 + 0.65 * Math.min(1, Math.hypot(aim.x, aim.y) / 90) : 0.3) : 0
     const crouch = 1 - s.up
-    at(g, view, CHILD_X + Math.sin(empty * 40) * empty * 2, -crouch * 11 * big, () => drawChild(g, shape(), hat(), { back, after: threw < 0.22 ? 1 : 0, snowy: Math.min(1, s.snowy * 2), t: time, ball: s.packing && s.pile >= 1 ? RADIUS[size] * (1 + 0.08 * Math.sin(time * 9)) : 0, look: 1, blink: blinks(7) }), big)
+    // Down behind the wall, and not below it: the snow in front hides what is under its foot.
+    g.save()
+    g.beginPath()
+    g.rect(-50, -50, view.w + 100, py(0) + 50)
+    g.clip()
+    at(g, view, CHILD_X + Math.sin(empty * 40) * empty * 2, -crouch * 13 * big, () => drawChild(g, shape(), hat(), { back, after: threw < 0.22 ? 1 : 0, snowy: Math.min(1, s.snowy * 2), t: time, ball: s.packing && s.pile >= 1 ? RADIUS[size] * (1 + 0.08 * Math.sin(time * 9)) : 0, look: 1, blink: blinks(7) }), big)
+    g.restore()
     at(g, view, 15.5, 0, () => {
       drawWall(g, 15, 9, light)
       if (c.dusk) lantern(g, 6, -9, time)
@@ -362,7 +372,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     }
     // No snow in hand, no dots.
     if (s.packing && aim && s.pile >= 1 && s.over === null) drawDots(s, pilot ? aim : given(s, aim), size)
-    else if (keys && !keys.down && s.pile >= 1 && s.over === null) drawDots(s, given(s, keys.aim), 1)
+    else if (keys && !keys.down && s.pile >= 1 && s.over === null) drawDots(s, given(s, keyThrow(s, keys)), 1)
     if (look) {
       const [x, y, r] = look.what === "sock" ? [42, 18, 10] : look.what === "bough" ? [SPOTS[1].x, SPOTS[1].y + BOUGH.up, 9] : [s.sled?.x ?? -50, RIDGE_Y + 5, 10]
       g.beginPath()
@@ -523,7 +533,10 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
         steps.run(dt, () => {
           if (s.over !== null) return
           const aimed = pilot?.update(s) ?? null
-          if (pilot) keys = aimed ? { aim: aimed, down: true } : null
+          if (pilot) {
+            piloted = aimed
+            keys = aimed ? { at: 0, up: 0, down: true } : null
+          }
           if (pull?.how === "duck" || keyDuck) s.stay()
           if (s.packing && !pilot) {
             const size = sizeOf(s.packed)
@@ -567,7 +580,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   function clear(): void {
     waits.cancel()
     pull = null
-    keys = null
+    keys = piloted = null
     hint = null
     look = null
     how = null
@@ -637,7 +650,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     const row = (el: HTMLElement, n: number, art: Mark, who: string) => {
       el.setAttribute("role", "img")
       el.setAttribute("aria-label", `${who}: ${n} of ${s.setup.goal}`)
-      el.replaceChildren(mark(art, 20, INK), ...Array.from({ length: s.setup.goal }, (_, i) => h("i", { class: i < n ? "on" : "" })), h("b", { text: String(n) }))
+      el.replaceChildren(mark(art, 20, INK), ...Array.from({ length: s.setup.goal }, (_, i) => h("i", { class: i < n ? "on" : "" })), h("b", { text: String(n) }), h("small", { text: `/${s.setup.goal}` }))
     }
     row(mine, s.score, "ball", "You")
     row(theirs, s.against, "mitt", "They")
@@ -659,7 +672,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     shell.openSheet(
       menuSheet(
         (YARDS[yard] as { name: string }).name,
-        isShort(frame.h) ? null : lesson.el,
+        lesson.el,
         isShort(frame.h) || !document.documentElement.hasAttribute("data-keys") ? null : h("div", { class: "said-keys", text: KEYS }),
         shell.button("primary", { on: () => shell.closeSheet() }, h("span", { text: "Keep going" })),
         shell.button("secondary", { on: leave(() => start(yard)) }, h("span", { text: "Start again" })),
@@ -835,11 +848,11 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
         `round-card ${["", "won", "lost", "tied"][winner]}`,
         [
           cardTitle(title),
-          h("div", { class: "count", label: `You ${score}, they ${against}`, attrs: { role: "img" } }, icon(38, (c, s) => {
+          h("div", { class: "count", label: `You ${score} of ${round?.setup.goal ?? score}, they ${against}`, attrs: { role: "img" } }, icon(38, (c, s) => {
             c.translate(s / 2, s * 0.96)
             c.scale(s / 24, s / 24)
             drawChild(c, shape(), hat(), { ...REST, look: 1 })
-          }), h("b", { text: String(score) }), h("i", {}), h("b", { text: String(against) }), ...faces),
+          }), h("b", { text: String(score) }), h("small", { text: `/${round?.setup.goal ?? score}` }), h("i", {}), h("b", { text: String(against) }), ...faces),
           shownNews.length > 0 ? h("div", { class: "news" }, ...shownNews) : null,
           build,
         ],
@@ -977,7 +990,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     keys.down = false
     const s = round
     if (!s || shell.name !== "play" || shell.sheetOpen || s.over !== null) return
-    s.hurl(given(s, keys.aim))
+    s.hurl(given(s, keyThrow(s, keys)))
   }
   window.addEventListener("keyup", (event) => {
     if (meaning(event.key) === "go") keyLift()
@@ -1005,7 +1018,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       if (what === null || what === "back") return false
       // The first key shows where a throw would go, before anything is thrown.
       if (!keys) {
-        keys = { aim: keyAim(s), down: false }
+        keys = { at: keyStand(s), up: 0, down: false }
         if (what !== "go") return true
       }
       if (what === "go") {
@@ -1014,13 +1027,15 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
         sound.pack(1)
         return true
       }
-      const { x, y } = keys.aim
-      keys.aim = { x: Math.max(8, Math.min(88, x + (what === "right" ? 2 : what === "left" ? -2 : 0))), y: Math.max(-20, Math.min(84, y + (what === "up" ? 2 : what === "down" ? -2 : 0))) }
+      // Left and right go from wall to wall, a press each; up and down a little higher or lower.
+      if (what === "right" || what === "left") {
+        if (!event.repeat) Object.assign(keys, { at: Math.max(0, Math.min(2, keys.at + (what === "right" ? 1 : -1))), up: 0 })
+      } else keys.up = Math.max(-40, Math.min(40, keys.up + (what === "up" ? 2 : -2)))
       return true
     },
     back: () => {
       if (shell.name === "play") openMenu()
-      else if (shell.covered) showHome()
+      else if (shell.covered || shell.name === "result") showHome()
     },
   })
 
@@ -1072,6 +1087,8 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       happened(s.step(), s)
     },
     view: () => view,
+    /** The lesson that is up, if one is. */
+    hint: () => hint?.what ?? null,
     round: () => round,
     /** Three friends of your choosing, from the lawn to the hilltop, and one hit wanted on each side: the fullest the yard gets. */
     crowd: (kinds: readonly [RivalId, RivalId, RivalId]) => {

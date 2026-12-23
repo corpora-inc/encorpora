@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 
 import { Rng } from "../../../../parts/rng/index.ts"
-import { type KidId, KIDS, MINDLESS, Mindless, Player, playOut } from "./kids.ts"
+import { BEATS, type KidId, KIDS, MINDLESS, Mindless, Player, playOut } from "./kids.ts"
 import { RIVAL_IDS, RIVALS } from "./rivals.ts"
 import { arm, BELL_S, bodyOf, FASTEST, HAND, type Happening, lob, PILE, Scuffle, type Setup, SPOTS, type V } from "./sim.ts"
 import { record } from "./strengths.ts"
@@ -23,7 +23,7 @@ test("a ball lands where the dots said, in any wind, and through a gust", () => 
   for (let n = 0; n < 300; n++) {
     const s = new Scuffle({ ...plain, weather: "gusts", level: 0.8, seed: n + 1 })
     // Nobody in the way, so that only snow stops it.
-    for (const r of s.rivals) Object.assign(r, { doing: "snowy", left: 99 })
+    for (const r of s.rivals) Object.assign(r, { doing: "hidden", left: 99, up: 0 })
     if (s.next) s.next.in = 0.4
     const v = { x: rng.range(8, 88), y: rng.range(-20, 84) }
     s.pack()
@@ -41,7 +41,7 @@ test("a ball lands where the dots said, in any wind, and through a gust", () => 
 test("the dots stop at a full bough, where the ball will, and at one that fills while the ball is in the air", () => {
   const over = (snow: number) => {
     const s = new Scuffle({ ...plain, bough: true, rivals: [{ kind: "mole", spot: 2 }] })
-    for (const r of s.rivals) Object.assign(r, { doing: "snowy", left: 99 })
+    for (const r of s.rivals) Object.assign(r, { doing: "hidden", left: 99, up: 0 })
     s.snow = snow
     s.pack()
     // The lob at the hilltop: the bough hangs in its way.
@@ -78,6 +78,7 @@ test("let go with no snow: nothing flies, then or later; an early one keeps the 
   s.pack()
   s.hurl({ x: 40, y: 40 })
   for (let i = 0; i < 240; i++) assert.ok(!s.step().some((h) => h.kind === "throw"))
+  s.pile = PILE.most
   s.pack()
   s.hurl({ x: 40, y: 40 })
   const { wind } = s
@@ -107,6 +108,8 @@ function taps(kind: (typeof RIVAL_IDS)[number], level: number, after: number, he
         hold -= 1 / 60
         s.stay()
       }
+      // They go on throwing, though nothing is thrown at them.
+      Object.assign(s, { idle: 0 })
       for (const h of s.step()) {
         if (h.kind === "winding" && ducks && !s.ducking && due < 0) due = after
         if (h.kind === "throw" && h.who >= 0) thrown += 1
@@ -155,7 +158,7 @@ test("a hidden friend is safe from a small ball; a hit gives its snow back, and 
   t.pack()
   t.hurl(lob(HAND, bodyOf(t.rivals[0] as (typeof s.rivals)[number]), 1.2, 0))
   assert.ok(until(t, (h) => h.kind === "hit"))
-  assert.ok(t.pile > 2.4)
+  assert.ok(t.pile >= 2)
 })
 
 test("an aim that passes close goes to them; one that is far off is left alone", () => {
@@ -317,11 +320,14 @@ test("more care wins more, and not thinking wins less than the least care", () =
   for (const how of MINDLESS) assert.ok(all(how) < (kids[0] as number) - 0.15, `${how}: ${all(how)} against ${kids[0]}`)
 })
 
-test("not looking does not win: in every yard it does worse than the least care, and two throws in turn hardly ever win", () => {
+test("not looking does not win: at any pace, in every yard, it does worse than the least care", () => {
   for (const i of YARDS.keys()) {
-    const least = won("careless", i, 0, 0, 60)
-    for (const how of MINDLESS) assert.ok(won(how, i, 0, 0, 60) <= least + 0.05, `${YARDS[i]?.name}, ${how}: ${won(how, i, 0, 0, 60)} against ${least}`)
-    assert.ok(won("two throws", i, 0, 0, 60) < 0.15, YARDS[i]?.name)
+    const least = won("careless", i, 0, 0, 40)
+    // A pace of its own for each yard and hand: `fair.test.ts` tries them all where they do best.
+    for (const [n, how] of MINDLESS.entries()) {
+      const blind = record(how, i, 0, 0, 40, BEATS[(i + n) % BEATS.length]).won / 40
+      assert.ok(blind < least, `${YARDS[i]?.name}, ${how}: ${blind} against ${least}`)
+    }
   }
 })
 

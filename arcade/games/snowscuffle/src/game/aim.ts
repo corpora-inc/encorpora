@@ -1,6 +1,7 @@
 // From a finger to a throw, and from a frame to the yard. No canvas here.
 
-import { CHILD_X, FASTEST, type Rival, type Scuffle, SPOTS, type V, bodyOf, HAND, lob } from "../core/sim.ts"
+import { CHILD_X, FASTEST, type Scuffle, SPOTS, type V } from "../core/sim.ts"
+import { standAim } from "../core/kids.ts"
 import type { Rect } from "../../../../parts/shell/index.ts"
 import type { View } from "./scene.ts"
 
@@ -39,11 +40,13 @@ export const drawnAt = (k: number): number => Math.max(1, Math.min(1.3, 4.1 / k)
 export const LIT = 13
 export const isLit = (s: Scuffle, p: V): boolean => s.setup.dark !== true || Math.hypot(p.x - 21, p.y - 11) < LIT * 1.5 || s.rivals.some((r) => Math.hypot(p.x - SPOTS[r.spot].x + 7, p.y - SPOTS[r.spot].y - 11) < LIT)
 
-/** A first aim for the keys, at whoever is up. */
-export function keyAim(s: Scuffle): V {
-  const up: Rival | undefined = s.rivals.find((r) => r.up > 0.5) ?? s.rivals[0]
-  if (!up) return { x: 40, y: 40 }
-  const b = bodyOf(up)
-  return lob(HAND, { x: b.x, y: SPOTS[up.spot].y + up.kind.tall }, 1.2, s.wind)
+/** The stand the keys begin at: that of whoever is up. */
+export function keyStand(s: Scuffle): number {
+  return (s.rivals.find((r) => r.up > 0.5) ?? s.rivals[0])?.spot ?? 0
+}
+/** Where the keys would throw: at a stand, and so much higher or lower. */
+export const keyThrow = (s: Scuffle, k: { readonly at: number; readonly up: number }): V => {
+  const v = standAim(k.at, s.wind)
+  return { x: v.x, y: Math.max(-20, Math.min(84, v.y + k.up)) }
 }
 export { CHILD_X }

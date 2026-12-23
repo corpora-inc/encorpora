@@ -356,10 +356,10 @@ export function drawBehind(g: G, v: View, p: { readonly yard: number; readonly d
       g.fill()
     }
   }
-  hill(g, v, c.far, 27, 4, 15, p.yard * 1.7)
-  hill(g, v, c.mid, 14, 2.5, 21, p.yard * 2.9 + 1)
   if (p.sled) {
-    // The ridge the sled runs along.
+    // The hill the sled runs along, behind the others, with snow on its top.
+    g.fillStyle = c.far
+    g.fillRect(0, v.y - (RIDGE_Y - 3) * v.k, v.w, RIDGE_Y * v.k)
     g.beginPath()
     g.moveTo(0, v.y - RIDGE_Y * v.k)
     g.lineTo(v.w, v.y - RIDGE_Y * v.k)
@@ -372,6 +372,8 @@ export function drawBehind(g: G, v: View, p: { readonly yard: number; readonly d
     g.lineWidth = 0.8 * v.k
     g.stroke()
   }
+  hill(g, v, c.far, 27, 4, 15, p.yard * 1.7)
+  hill(g, v, c.mid, 14, 2.5, 21, p.yard * 2.9 + 1)
   landmark(g, v, p.yard, p.t, p.dusk, p.wind)
 }
 

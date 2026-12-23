@@ -14,8 +14,9 @@ import { SAVE, type SaveData } from "../save.ts"
 import { pullFor, viewOf } from "./aim.ts"
 import { startGame } from "./app.ts"
 import type { View } from "./scene.ts"
+import { Sound } from "./sound.ts"
 
-type Hook = { win: () => void; start: (i: number) => void; round: () => Scuffle | null; view: () => View; touch: () => readonly { name: string; x: number; y: number; w: number; h: number }[] | null }
+type Hook = { hint: () => string | null; win: () => void; start: (i: number) => void; round: () => Scuffle | null; view: () => View; touch: () => readonly { name: string; x: number; y: number; w: number; h: number }[] | null }
 
 function open(options: { readonly load?: Promise<LoadResult>; readonly save?: Partial<SaveData>; readonly w?: number; readonly h?: number } = {}) {
   const page = fakePage()
@@ -285,4 +286,97 @@ test("a yard's name fits its tile on the smallest screen: no word of it is wider
     const px = [...word].reduce((n, c) => n + (wide[c] ?? Number.NaN), 0) * 0.11
     assert.ok(px < 54, `${word}: ${px.toFixed(0)} px`)
   }
+})
+
+/** What was sounded while `run` ran, by name. */
+async function sounded(run: () => Promise<void>): Promise<Record<string, number>> {
+  const heard: Record<string, number> = {}
+  const own = Sound.prototype as unknown as Record<string, (...args: unknown[]) => void>
+  const was = { ...Object.fromEntries((["throw", "duck", "hit"] as const).map((k) => [k, own[k] as (...args: unknown[]) => void])) }
+  for (const k of Object.keys(was)) own[k] = (...args) => {
+    // Theirs is not the child's.
+    if (k !== "throw" || args[1] === true) heard[k] = (heard[k] ?? 0) + 1
+  }
+  try {
+    await run()
+  } finally {
+    Object.assign(own, was)
+  }
+  return heard
+}
+
+test("one pull is one sound; the first lesson goes with the first throw and stays gone; at the first arm back a hand is at the wall", async () => {
+  const { s, send, at, frames, hook, settle, stored } = await begun()
+  frames(1)
+  assert.equal(hook().hint(), "throwing")
+  const [x, y] = at(50, 0)
+  const heard = await sounded(async () => {
+    send("pointerdown", x, y)
+    send("pointermove", x - 30, y + 30)
+    frames(0.2)
+    send("pointerup", x - 60, y + 50)
+    frames(0.2)
+  })
+  assert.equal(s.thrown, 1)
+  assert.equal(heard["throw"], 1)
+  await settle()
+  let ducking = false
+  for (let i = 0; i < 900 && !ducking; i++) {
+    frames(1 / 30)
+    assert.notEqual(hook().hint(), "throwing")
+    ducking = hook().hint() === "ducking"
+    if (ducking) assert.ok(s.rivals.some((r) => r.doing === "winding"))
+  }
+  assert.ok(ducking, "the wall was shown")
+  const wall = at(14, 6)
+  send("pointerdown", ...wall)
+  send("pointerup", ...wall)
+  frames(0.1)
+  assert.equal(hook().hint(), null)
+  await settle()
+  hook().win()
+  await settle()
+  assert.equal((stored<SaveData>()?.seen ?? 0) & 3, 3, "both are kept as shown")
+})
+
+test("let go with no snow: one small sound, and nothing flies", async () => {
+  const { s, send, at, frames } = await begun()
+  frames(0.7)
+  s.pile = 0
+  const [x, y] = at(50, 0)
+  const heard = await sounded(async () => {
+    send("pointerdown", x, y)
+    send("pointermove", x - 60, y + 50)
+    send("pointerup", x - 60, y + 50)
+    frames(0.3)
+  })
+  assert.equal(s.thrown, 0)
+  assert.deepEqual(heard, { duck: 1 })
+})
+
+test("on keys: left and right go to a wall, Space throws there, and the same again hits again", async () => {
+  const { page, s, frames } = await begun()
+  frames(0.7)
+  const r = s.rivals[0] as Scuffle["rivals"][number]
+  for (const spot of [2, 0, 1, 1, 1] as const) {
+    Object.assign(r, { doing: "up", left: 9, up: 1, spot, here: 0 })
+    s.rivals.splice(1)
+    for (let i = 0; i < 2; i++) page.press("ArrowLeft")
+    for (let i = 0; i < spot; i++) page.press("ArrowRight")
+    page.press(" ")
+    page.lift(" ")
+    const had = s.score
+    frames(1.6)
+    if (s.over === null) assert.equal(s.score, had + 1, `at ${spot}`)
+  }
+})
+
+test("Escape on the card goes home", async () => {
+  const { page, frames, hook } = await begun()
+  hook().win()
+  frames(1.2)
+  assert.ok(page.one(".round-card"))
+  frames(1)
+  page.press("Escape")
+  assert.ok(page.one(".tile.yards"))
 })

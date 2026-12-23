@@ -39,17 +39,14 @@ export const RADIUS: Readonly<Record<Size, number>> = { 1: 1.7, 2: 2.5, 3: 3.6 }
 export const PACK = [0.55, 1.2] as const
 export const sizeOf = (packed: number): Size => (packed >= PACK[1] ? 3 : packed >= PACK[0] ? 2 : 1)
 
-/** Snowballs ready beside the child: the most, and how long one more takes standing and ducked. Made down behind the wall they come quickly, once the child has settled there (`kneel`): bobbing up and down makes none. */
-export const PILE = { most: 4, standing: 2.5, ducked: 0.7, kneel: 0.8 } as const
+/** Snowballs ready beside the child: the most, and how long one more takes, standing and down behind the wall. A ball that finds somebody costs nothing, so it is throwing at nobody that empties the pile. */
+export const PILE = { most: 4, standing: 6, ducked: 4 } as const
+/** After so long with nothing thrown at them, they come out and ask for it. */
+const COAX_S = 9
 /** Snowballs in a ball: the biggest is two. */
 export const costOf = (size: Size): number => (size === 3 ? 2 : 1)
-/** Taps in one place, this near each other: a hand that has stopped looking, or a mouse left lying. A finger on somebody wanders more. A bigger ball takes long enough to be looked at: there it is anywhere about. */
-const SAME_PLACE = { small: 1.2, big: 7 } as const
-/** A tap so soon after the last throw, or after one with no snow, is hurried: it goes wide, by up to so many yards, and is easily seen coming. An arm needs its time, and more for a bigger ball. */
-const HURRY = { within: { 1: 1.1, 2: 1.8, 3: 2.4 }, wide: 18 } as const
-
 export type V = { readonly x: number; readonly y: number }
-export type Ball = { readonly id: number; readonly mine: boolean; /** Which rival threw it; -1 the child. */ readonly by: number; readonly size: Size; readonly wind: number; /** Thrown with a tap. */ readonly tossed: boolean; /** How hurried, 0 to 1. */ readonly hurry: number; x: number; y: number; vx: number; vy: number; t: number; top: number; /** It will open at the top. */ opens: boolean; /** Thrown just so before, and more than once: they lean out of its way and go on with what they were at. */ known: boolean; /** Who has looked at it, a bit each. */ seen: number }
+export type Ball = { readonly id: number; readonly mine: boolean; /** Which rival threw it; -1 the child. */ readonly by: number; readonly size: Size; readonly wind: number; /** Thrown with a tap. */ readonly tossed: boolean; x: number; y: number; vx: number; vy: number; t: number; top: number; /** It will open at the top. */ opens: boolean; /** Somebody stood about there when it was let go. */ readonly met: boolean; /** The throw it came from: all three of a ball that opened have one. */ readonly from: number; /** Who has looked at it, a bit each. */ seen: number }
 
 export type Weather = "still" | "steady" | "gusts"
 export type Setup = {
@@ -67,9 +64,12 @@ export type Setup = {
   /** 0 gentle, 1 as hard as they get; below 0 for a child who has been losing. */
   readonly level: number
   readonly seed: number
+  /** How often a friend comes up somewhere else than where it went down, 0 to 1. */
+  readonly moves?: number
 }
 
-export type Doing = "hidden" | "up" | "winding" | "thrown" | "snowy"
+/** `peeping`: about to stand, and the top of the head shows. */
+export type Doing = "hidden" | "peeping" | "up" | "winding" | "thrown" | "snowy"
 export type Rival = {
   readonly kind: RivalKind
   spot: 0 | 1 | 2
@@ -82,8 +82,8 @@ export type Rival = {
   up: number
   /** Its wall: 1 whole, 0.35 knocked down. */
   wall: number
-  /** Leaning out of the way of a throw it knows, for so long. */
-  lean: number
+  /** The child's throw it is looking at: it was standing in its way when it was let go, and stays till it comes. */
+  watch: number
   /** Winding up, and it will not throw. */
   feint: boolean
   again: number
@@ -106,12 +106,15 @@ export type Happening =
   | { readonly kind: "parcel"; readonly x: number; readonly y: number }
   | { readonly kind: "bough"; readonly x: number; readonly y: number }
   | { readonly kind: "sled" }
-  | { readonly kind: "lean"; readonly who: number }
+  /** "Yoo-hoo!": it stands and waits to be thrown at. */
+  | { readonly kind: "coax"; readonly who: number }
+  /** Two in a row at nobody: they keep their heads down over there. */
+  | { readonly kind: "quiet"; readonly who: number }
   /** Let go, with no snow in the mittens. */
   | { readonly kind: "empty" }
   | { readonly kind: "gust"; readonly wind: number }
   | { readonly kind: "over"; readonly winner: Winner }
-/** 1 the child, 2 the rivals, 3 as many each. */
+/** Who filled their row: 1 the child, 2 the rivals, 3 nobody before the bell. */
 export type Winner = 1 | 2 | 3
 
 /** The speed that goes from one place to another in `t` seconds, in this wind. */
@@ -139,6 +142,11 @@ export const bodyOf = (r: Rival): { x: number; y: number; r: number } => {
   const s = SPOTS[r.spot]
   return { x: s.x, y: s.y + 3.6 + (r.kind.tall - 3.6) * r.up, r: 3.2 + (r.kind.wide - 3.2) * r.up }
 }
+/** Where it is when it stands. */
+export const standing = (r: Rival): { x: number; y: number; r: number } => bodyOf({ ...r, up: 1 })
+/** Somebody to aim at: standing, or about to. One on the way down again, or shaking off snow, is not. */
+export const there = (r: Rival): boolean => r.doing !== "hidden" && r.doing !== "snowy"
+const meets = (p: V, radius: number, body: { x: number; y: number; r: number }, more = 0): boolean => Math.hypot(p.x - body.x, (p.y - body.y) * 0.85) < body.r + radius + more
 const inBox = (x: number, y: number, r: number, b: { x: number; y: number; w: number; h: number }): boolean => x > b.x - r * 0.6 && x < b.x + b.w + r * 0.6 && y < b.y + b.h + r * 0.4
 
 /** Seconds for a bare bough to fill again. */
@@ -182,16 +190,17 @@ export class Scuffle {
   streak = 0
   thrown = 0
   readonly log: Happening[] = []
-  /** How many of the last throws were as good as this one. */
-  private same = 0
-  private readonly throws: V[] = []
-  private readonly places: V[] = []
-  private readonly bigPlaces: V[] = []
-  private last = -9
-  /** Balls in a row that came down near nobody. After two they keep an eye on that arm. */
-  private astray = 0
+  /** Balls in a row that came down where nobody was. */
+  private thuds = 0
+  /** The last throw that gave its snow back. */
+  private paid = -1
+  /** Seconds since the child last threw. */
+  private idle = 0
   private allyIn = -1
-  private queued: { v: V; size: Size; tossed: boolean; at: V; wind: number } | null = null
+  private queued: { v: V; size: Size; tossed: boolean; wind: number } | null = null
+  /** What a hand did since the last step: `step` tells of it. */
+  private readonly heard: Happening[] = []
+  private stepping = false
   private ids = 0
   private calm: number
   private sledIn = 9
@@ -205,7 +214,7 @@ export class Scuffle {
     this.tossing = stream(setup.seed, "toss")
     if (setup.weather !== "still") this.wind = this.newWind(0)
     if (setup.weather === "gusts") this.next = { wind: this.newWind(this.wind), in: 8 }
-    this.rivals = setup.rivals.map((r, i) => ({ kind: RIVALS[r.kind], spot: r.spot, doing: "hidden", left: 0.5 + i * 0.9, whole: 1, up: 0, wall: 1, lean: 0, feint: false, again: 0, hits: 0, here: 0 }))
+    this.rivals = setup.rivals.map((r, i) => ({ kind: RIVALS[r.kind], spot: r.spot, doing: "hidden", left: 0.5 + i * 0.9, whole: 1, up: 0, wall: 1, watch: -1, feint: false, again: 0, hits: 0, here: 0 }))
     // The child has the first throws.
     this.calm = 4.5 - setup.level * 2
   }
@@ -226,41 +235,37 @@ export class Scuffle {
   /** Let go of a tap: an easy lob to about there, or to somebody who stands close by (`give`). */
   toss(at: V, give = 9): void {
     const to = this.near(at, give)
-    const near = 2.6 + 3 * Math.max(0, Math.min(1, this.setup.level)) + HURRY.wide * this.hurry(sizeOf(this.packed))
+    const near = 2.6 + 3 * Math.max(0, Math.min(1, this.setup.level))
     const a = { x: Math.max(28, to.x) + this.tossing.range(-near, near), y: to.y + this.tossing.range(-near, near) * 0.5 }
     // Over whatever hangs in the way, or under it: a tap at the hilltop is not a throw at the bough.
     const ways = [1.28 + a.x * 0.002, 1, 1.75].map((t) => arm(lob(HAND, a, t, this.wind)))
     const clear = ways.find((v) => !this.path(v, 1).some((p) => this.inBough(p.x, p.y, RADIUS[1])))
-    this.send(this.inBough(at.x, at.y, 2) ? (ways[0] as V) : (clear ?? (ways[0] as V)), true, at)
-  }
-  private hurry(size: Size): number {
-    return Math.max(0, 1 - (this.time - this.last) / HURRY.within[size])
+    this.send(this.inBough(at.x, at.y, 2) ? (ways[0] as V) : (clear ?? (ways[0] as V)), true)
   }
   /** Who a tap there is for: small fingers, small friends. */
   private near(p: V, give: number): V {
     let best = p
     let least = give
     for (const r of this.rivals) {
-      const b = bodyOf(r)
-      const d = Math.hypot(b.x - p.x, SPOTS[r.spot].y + r.kind.tall - p.y)
-      if (r.up > 0.3 && d < least) {
+      const b = standing(r)
+      const d = Math.hypot(b.x - p.x, b.y - p.y)
+      if (there(r) && d < least) {
         least = d
         best = b
       }
     }
     return best
   }
-  private send(v: V, tossed: boolean, at: V = v): void {
+  private send(v: V, tossed: boolean): void {
     if (this.over || !this.packing) return
     this.packing = false
     // No snow, no throw: one that went by itself later would go into another wind.
     if (this.pile < 1) {
       this.packed = 0
-      this.last = this.time
-      this.log.push({ kind: "empty" })
+      this.heard.push({ kind: "empty" })
       return
     }
-    this.queued = { v, size: sizeOf(this.packed), tossed, at, wind: this.wind }
+    this.queued = { v, size: sizeOf(this.packed), tossed, wind: this.wind }
     this.packed = 0
     this.fire()
   }
@@ -286,31 +291,38 @@ export class Scuffle {
   }
   private fire(): void {
     if (!this.queued || this.cool > 0 || this.snowy > 0 || this.pile < 1) return
-    const { v, size, tossed, at, wind } = this.queued
+    const { v, size, tossed, wind } = this.queued
     this.queued = null
     this.cool = 0.34
     this.pile -= Math.min(this.pile, costOf(size))
     this.ducking = false
     this.thrown += 1
-    // Throw the same three times, and they know where it comes down.
-    // So too with two or three in turn, and with taps in the very same places.
-    const before = !tossed ? this.throws : size > 1 ? this.bigPlaces : this.places
-    this.same = before.filter((o) => Math.hypot(at.x - o.x, at.y - o.y) < (!tossed ? 3 : size > 1 ? SAME_PLACE.big : SAME_PLACE.small)).length
-    before.push(at)
-    if (before.length > 7) before.shift()
-    const hurry = tossed ? this.hurry(size) : 0
-    this.last = this.time
-    this.launch(true, -1, HAND, v, size, tossed, wind, hurry)
+    this.idle = 0
+    this.launch(true, -1, HAND, v, size, tossed, wind)
   }
-  private launch(mine: boolean, by: number, from: V, v: V, size: Size, tossed = false, wind = this.wind, hurry = 0): void {
-    this.balls.push({ known: by === -1 && this.same >= 2, opens: by === -1 && this.setup.split === true && size > 1 && v.y > 0, id: ++this.ids, mine, by, size, wind, tossed, hurry, x: from.x, y: from.y, vx: v.x, vy: v.y, t: 0, top: from.y, seen: 0 })
-    this.log.push({ kind: "throw", who: by, size, x: from.x, y: from.y })
+  private launch(mine: boolean, by: number, from: V, v: V, size: Size, tossed = false, wind = this.wind): void {
+    const opens = by === -1 && this.setup.split === true && size > 1 && v.y > 0
+    // Whoever stands in its way as it is let go is there when it comes. A child who aims true at a friend who is there hits, every time.
+    const id = ++this.ids
+    let met = false
+    if (by === -1) {
+      const ways = this.ways(v, size, wind, opens)
+      for (const r of this.rivals) {
+        const body = standing(r)
+        if (there(r) && ways.some((way) => way.some((p) => meets(p, RADIUS[opens ? 1 : size], body, 6)))) {
+          met = true
+          r.watch = id
+        }
+      }
+    }
+    this.balls.push({ met, from: id, opens, id, mine, by, size, wind, tossed, x: from.x, y: from.y, vx: v.x, vy: v.y, t: 0, top: from.y, seen: 0 })
+    ;(this.stepping ? this.log : this.heard).push({ kind: "throw", who: by, size, x: from.x, y: from.y })
   }
 
   /** The dots: where a throw goes, step by step, until it meets snow. The same steps the ball takes. */
-  path(v: V, size: Size): V[] {
+  path(v: V, size: Size, wind = this.wind): V[] {
     const a = arm(v)
-    const b = { x: HAND.x, y: HAND.y, vx: a.x, vy: a.y, wind: this.wind }
+    const b = { x: HAND.x, y: HAND.y, vx: a.x, vy: a.y, wind }
     const dots: V[] = []
     for (let i = 0; i < 400; i++) {
       fly(b)
@@ -321,9 +333,12 @@ export class Scuffle {
   }
   /** All the ways a throw goes: one, or the way up and then three. */
   paths(v: V, size: Size): V[][] {
+    return this.ways(v, size, this.wind, this.setup.split === true && size > 1 && arm(v).y > 0)
+  }
+  private ways(v: V, size: Size, wind: number, opens: boolean): V[][] {
     const a = arm(v)
-    if (this.setup.split !== true || size === 1 || a.y <= 0) return [this.path(v, size)]
-    const b = { x: HAND.x, y: HAND.y, vx: a.x, vy: a.y, wind: this.wind }
+    if (!opens) return [this.path(v, size, wind)]
+    const b = { x: HAND.x, y: HAND.y, vx: a.x, vy: a.y, wind }
     const up: V[] = []
     while (b.vy > 0) {
       fly(b)
@@ -350,8 +365,8 @@ export class Scuffle {
     for (let i = 1; i < 200; i++) {
       fly(b)
       for (const r of this.rivals) {
-        if (r.up < 0.5 || r.doing === "snowy") continue
-        const body = bodyOf(r)
+        if (!there(r)) continue
+        const body = standing(r)
         const d = Math.hypot(b.x - body.x, b.y - body.y) - body.r
         if (d < near && i > 30) {
           near = d
@@ -382,6 +397,9 @@ export class Scuffle {
     this.log.length = 0
     if (this.over) return this.log
     this.time += DT
+    // What the hand did since the last one comes first.
+    this.log.push(...this.heard.splice(0))
+    this.stepping = true
     this.weather()
     this.child()
     if (this.allyIn >= 0) {
@@ -390,13 +408,18 @@ export class Scuffle {
     }
     for (const [i, r] of this.rivals.entries()) this.rival(r, i)
     this.flights()
+    this.stepping = false
     if (this.over === null && (this.score >= this.setup.goal || this.against >= this.setup.goal || this.time >= BELL_S)) {
-      this.over = this.score > this.against ? 1 : this.score < this.against ? 2 : 3
+      this.over = this.score >= this.setup.goal ? 1 : this.against >= this.setup.goal ? 2 : 3
       this.log.push({ kind: "over", winner: this.over })
     }
     return this.log
   }
 
+  private nearest(p: V): number {
+    const far = this.rivals.map((r) => Math.hypot(SPOTS[r.spot].x - p.x, SPOTS[r.spot].y - p.y))
+    return far.indexOf(Math.min(...far))
+  }
   /** The friend throws at somebody who is up, and is no better at it than a friend is. */
   private allyThrows(): void {
     const up = this.rivals.filter((r) => r.up > 0.5 && r.doing !== "snowy")
@@ -457,7 +480,7 @@ export class Scuffle {
     this.cool = Math.max(0, this.cool - DT)
     this.snowy = Math.max(0, this.snowy - DT)
     this.safe = Math.max(0, this.safe - DT)
-    this.pile = Math.min(PILE.most, this.pile + DT / (this.ducking && this.down > PILE.kneel ? PILE.ducked : PILE.standing))
+    this.pile = Math.min(PILE.most, this.pile + DT / (this.ducking ? PILE.ducked : PILE.standing))
     // With snow for one, it grows no bigger than that.
     if (this.packing && this.snowy === 0 && this.pile >= 1 && (this.pile >= costOf(3) || this.packed + DT < PACK[1])) this.packed += DT
     this.down = this.ducking ? this.down + DT : 0
@@ -469,6 +492,7 @@ export class Scuffle {
     }
     const to = this.ducking ? 0 : 1
     this.up += Math.max(-DT / 0.1, Math.min(DT / 0.16, to - this.up))
+    this.idle += DT
     this.fire()
   }
 
@@ -482,49 +506,34 @@ export class Scuffle {
   private rival(r: Rival, i: number): void {
     const { level } = this.setup
     r.wall = Math.min(1, r.wall + DT / 14)
-    const want = r.doing === "hidden" ? r.kind.peek : 1
+    const want = r.doing === "hidden" ? r.kind.peek : r.doing === "peeping" ? 0.3 : 1
     r.up += Math.max(-DT / 0.16, Math.min(DT / 0.2, want - r.up))
     r.left -= DT
-    r.lean = Math.max(0, r.lean - DT)
-    if (r.up > 0.5 && r.lean === 0 && r.doing !== "snowy" && this.balls.some((b) => b.known && Math.hypot(b.x - SPOTS[r.spot].x, b.y - bodyOf(r).y) < 16)) {
-      r.lean = 0.5
-      this.log.push({ kind: "lean", who: i })
-    }
-    // Who is standing, idle, and sees one coming may duck; the better they are, the more often. One look for each ball.
-    if (r.doing !== "hidden" && r.doing !== "snowy")
-      for (const b of this.balls) {
-        if (!b.mine || (b.seen & (1 << i)) !== 0 || b.t < 0.5 || Math.hypot(b.x - SPOTS[r.spot].x, b.y - bodyOf(r).y) > 26) continue
-        b.seen |= 1 << i
-        // A bigger ball, only tossed, is slow to come, and there is time to duck; the biggest gets them there all the same.
-        // An arm that throws at nothing is watched; so is one that throws the same again.
-        const warned = this.astray >= 2 && level > 0.05
-        const sees = b.known ? 0 : warned ? 0.85 : Math.max(Math.min(0.8, Math.max(0, level) * r.kind.wary * (r.doing === "winding" ? 0.5 : 1.3)), Math.min(0.9, b.hurry * 1.5), b.tossed && b.size > 1 ? 0.55 : 0)
-        if (this.mind.chance(sees)) this.to(r, "hidden", 0.6 + this.rest(r) * 0.5)
-      }
     if (r.left > 0) return
     if (r.doing === "hidden") {
-      // Hit twice in one place, it tries another; from under the bough only when another takes its place.
-      const moves = r.here >= 2
-      if (r.kind.roams || moves) {
-        const free = (moves && this.setup.bough && r.spot === 1 ? [] : ([0, 1, 2] as const)).filter((s) => s !== r.spot && !this.rivals.some((o) => o !== r && o.spot === s))
-        // No place free: it changes with a friend who is down too.
-        const other = this.rivals.find((o) => o !== r && o.doing === "hidden" && o.up < 0.15)
-        if (free.length > 0 ? moves || this.mind.chance(0.6) : moves && other) {
-          const to = free.length > 0 ? this.mind.pick(free) : (other as Rival).spot
-          if (free.length === 0) Object.assign(other as Rival, { spot: r.spot, here: 0 })
-          r.spot = to
-          r.here = 0
-        }
+      // They take turns: a yard full of heads has nothing to look for.
+      if (this.rivals.some((o) => o !== r && there(o))) {
+        // Who is next, and when, nobody knows: not even hands that go round and round.
+        r.left = this.mind.range(0.3, 2.4)
+        return
       }
-      this.to(r, "up", this.mind.range(r.kind.look[0], r.kind.look[1]) * (1.25 - 0.35 * level))
+      this.move(r)
+      this.to(r, "peeping", 0.65 - 0.25 * level)
       this.log.push({ kind: "pop", who: i })
+    } else if (r.doing === "peeping") {
+      this.to(r, "up", this.mind.range(r.kind.look[0], r.kind.look[1]) * (1.4 - 0.6 * level))
+    } else if (r.doing === "up" && this.idle > COAX_S && !this.threatened) {
+      // Nobody has thrown at them for a while: this one stands there and calls, and leaves its snow where it is.
+      this.idle = COAX_S - 4
+      this.to(r, "thrown", 3)
+      this.log.push({ kind: "coax", who: i })
     } else if (r.doing === "up") {
       // One at a time: another arm is back, or a ball is on its way. Wait for it, or go down again.
       // Two at a time now and then in the harder yards: more often the harder it is, never all at once from one yard to the next.
       const most = this.mind.chance(Math.max(0, Math.min(0.8, (level - 0.62) * 0.9))) ? 2 : 1
       const busy = this.rivals.filter((o) => o !== r && o.doing === "winding").length + this.balls.filter((b) => !b.mine).length >= most
       if (this.time < this.calm || busy) {
-        if (this.time < this.calm || this.mind.chance(0.5)) this.to(r, "hidden", this.rest(r))
+        if (this.time < this.calm || this.mind.chance(0.5)) this.hide(r)
         else r.left = 0.3
         return
       }
@@ -539,8 +548,25 @@ export class Scuffle {
         r.again = 0
         this.to(r, "winding", r.kind.wind * 0.8)
         this.log.push({ kind: "winding", who: i })
-      } else this.to(r, "thrown", r.feint ? 0.25 : 0.55)
-    } else this.to(r, "hidden", this.rest(r))
+      } else this.to(r, "thrown", r.feint ? 0.2 : 0.35)
+    } else this.hide(r)
+  }
+  /** Down again; but whoever has seen a ball leave for them waits to see where it goes. */
+  private hide(r: Rival): void {
+    if (r.doing !== "snowy" && this.balls.some((b) => b.from === r.watch)) r.left = DT
+    else this.to(r, "hidden", this.rest(r))
+  }
+  /** Before it comes up it may go behind another wall, any of them, so that nobody learns whose turn it is, or where; hit twice behind one it always does. */
+  private move(r: Rival): void {
+    const must = r.here >= 2
+    if (!must && !this.mind.chance(Math.min(1, (this.setup.moves ?? 0) + (r.kind.roams ? 0.3 : 0)))) return
+    const to = this.mind.pick(([0, 1, 2] as const).filter((s) => !must || s !== r.spot))
+    const other = this.rivals.find((o) => o !== r && o.spot === to)
+    // Somebody is down there already: they change places. One who can be seen stays.
+    if (to === r.spot || (other && (other.doing !== "hidden" || other.up > 0.2))) return
+    if (other) Object.assign(other, { spot: r.spot, here: 0 })
+    r.spot = to
+    r.here = 0
   }
   private lobAt(r: Rival, i: number): void {
     const s = SPOTS[r.spot]
@@ -554,11 +580,11 @@ export class Scuffle {
     // One who is still shaking it off is not hit again.
     if (r.doing === "snowy") return
     this.score += 1
-    this.astray = Math.max(0, this.astray - 2)
     this.streak += 1
+    this.thuds = Math.max(0, this.thuds - 1)
     r.hits += 1
     r.here += 1
-    this.to(r, "snowy", 2.3)
+    this.to(r, "snowy", 1.7)
     this.log.push({ kind: "hit", who: i, how, x: b.x, y: b.y, size: b.size, hiding: b.hiding, long: b.long, tossed: b.tossed, far: SPOTS[r.spot].x })
   }
 
@@ -580,9 +606,9 @@ export class Scuffle {
       if (b.mine) {
         const other = this.balls.find((o) => !o.mine && !gone.has(o) && Math.hypot(o.x - b.x, o.y - b.y) < r + RADIUS[o.size] + 1.2)
         if (other) {
-          gone.add(b).add(other)
+          // Theirs is burst, and the child's flies on: an aim that was true stays true.
+          gone.add(other)
           this.log.push({ kind: "clash", x: (b.x + other.x) / 2, y: (b.y + other.y) / 2 })
-          continue
         }
         if (this.sled?.parcel && Math.abs(b.x - this.sled.x) < 6 + r && Math.abs(b.y - RIDGE_Y - 4) < 5 + r) {
           this.sled.parcel = false
@@ -601,15 +627,22 @@ export class Scuffle {
         const at = this.rivals.findIndex((o) => {
           const body = bodyOf(o)
           // Behind a wall is safe over there too, but from the biggest ball, or with the wall down.
-          return o.doing !== "snowy" && !b.known && (o.up > 0.4 || b.size === 3 || o.wall < 0.7) && Math.hypot(b.x - body.x, (b.y - body.y) * 0.85) < body.r + r
+          return (o.up > 0.4 || b.size === 3 || o.wall < 0.7) && meets(b, r, body)
         })
         if (at >= 0) {
           const o = this.rivals[at] as Rival
           gone.add(b)
+          // Snow on snow: they are still shaking off the last one. It stops there all the same.
+          if (o.doing === "snowy") {
+            this.log.push({ kind: "puff", on: "wall", x: b.x, y: b.y, size: b.size, mine: true, near: false })
+            continue
+          }
           this.land(o, at, "ball", { x: b.x, y: b.y, size: b.size, hiding: o.up < 0.3, long: b.t > 1.7, tossed: b.tossed })
           // Snow that found somebody is no loss: only a miss empties the pile.
-          if (b.by === -1) this.pile = Math.min(PILE.most, this.pile + 1)
-          if (b.by === -1 && this.setup.ally && this.astray < 2) this.allyIn = 0.3
+          // One throw gives one back, however many it found.
+          if (b.by === -1 && this.paid !== b.from) this.pile = Math.min(PILE.most, this.pile + 1)
+          this.paid = b.from
+          if (b.by === -1 && this.setup.ally) this.allyIn = 0.3
           if (b.size === 3) this.splash(b, at)
           continue
         }
@@ -617,10 +650,14 @@ export class Scuffle {
         if (on === null) continue
         gone.add(b)
         const near = this.rivals.some((o) => o.up > 0.6 && Math.abs(b.x - SPOTS[o.spot].x) < 9 && Math.abs(b.y - bodyOf(o).y) < 12)
-        const close = this.rivals.some((o) => Math.abs(b.x - SPOTS[o.spot].x) < 12 && Math.abs(b.y - SPOTS[o.spot].y - 8) < 15)
-        if (b.by === -1) {
-          if (!close) this.astray += 1
-          else if (this.setup.ally && this.astray < 2) this.allyIn = 0.3
+        // One that came near somebody is followed up by the friend on this side.
+        if (b.by === -1 && near && this.setup.ally) this.allyIn = 0.3
+        // Snow on a wall with nobody up there: they hear it, and keep their heads down; longer for each one more.
+        if (b.by === -1 && b.id === b.from && !near && !b.met) {
+          this.thuds += 1
+          const quiet = Math.min(7, 1 + 1.5 * this.thuds)
+          for (const o of this.rivals) if (o.doing === "hidden") o.left = Math.max(o.left, quiet * this.mind.range(0.9, 1.2))
+          if (this.thuds === 2) this.log.push({ kind: "quiet", who: this.nearest(b) })
         }
         this.log.push({ kind: "puff", on: on === "ground" ? "ground" : "wall", x: b.x, y: b.y, size: b.size, mine: true, near })
         if (typeof on === "number" && b.size === 3) {

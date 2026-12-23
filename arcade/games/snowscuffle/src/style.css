@@ -204,7 +204,8 @@ body {
 .pips i {
   box-sizing: border-box;
   /* In the column beside a small wide yard eleven of them have to be smaller. */
-  flex: 0 1 11px;
+  width: 11px;
+  flex: 0 1 auto;
   min-width: 0;
   aspect-ratio: 1;
   border: 1.6px solid #1f2a44;
@@ -213,7 +214,7 @@ body {
 .pips.theirs i {
   border-radius: 1px;
   rotate: 45deg;
-  flex-basis: 9px;
+  width: 9px;
   margin: 0 1px;
 }
 .wide .pips {
@@ -223,7 +224,15 @@ body {
 .wide .pips.theirs i {
   margin: 0;
 }
+/* How many fill the row. */
+.pips small,
+.count small {
+  margin-left: -3px;
+  font-size: 0.62em;
+  opacity: 0.8;
+}
 .pips canvas,
+.pips small,
 .pips b {
   flex: none;
 }
@@ -419,6 +428,44 @@ body {
   border-radius: 18px 15px 19px 14px;
   background: var(--well);
 }
+/* The lesson beside the buttons, where there is no room above them. */
+.short .sheet-card.menu {
+  display: grid;
+  grid-template-columns: 210px minmax(0, 1fr);
+  align-items: center;
+  width: min(100%, 460px);
+}
+.short .sheet-card.menu .menu-title {
+  grid-column: 1 / 3;
+}
+.short .sheet-card.menu .how-panel {
+  grid-column: 1;
+  grid-row: 2 / 5;
+}
+.short .sheet-card.menu > button {
+  grid-column: 2;
+}
+/* What is to be built, beside what is new. */
+@media (max-height: 330px) {
+  .short .screen.result .card-main:has(.build) {
+    display: grid;
+    grid-template-columns: auto 132px;
+    gap: 6px 12px;
+  }
+  .short .screen.result .build {
+    grid-column: 2;
+    grid-row: 1 / 4;
+  }
+  .short .screen.result .build.done {
+    flex-direction: column;
+  }
+  .short .screen.result .build-row {
+    gap: 6px;
+  }
+  .short .screen.result .card-actions {
+    max-width: 176px;
+  }
+}
 .how-panel {
   max-width: 100%;
   height: auto;
@@ -461,15 +508,19 @@ body {
   gap: 3px;
 }
 .level .yard-art {
-  --s: min(calc(100cqh - 46px), 70cqw, 120px);
+  --s: min(calc(100cqh - 58px), 70cqw, 120px);
 }
 .yard-name {
   font-size: clamp(11px, 13cqw, 16px);
   line-height: 1.05;
   text-align: center;
 }
+/* Up to eight, in two rows. */
 .flags {
-  display: inline-flex;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: 46px;
   gap: 3px;
 }
 .flags i {
