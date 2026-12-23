@@ -15,12 +15,12 @@ import { type Action, laneX, type Move } from "../sim/physics.ts"
 import { BIOME_LEN, type Form } from "../sim/track.ts"
 import { createTension } from "../sim/tension.ts"
 import { emptyCounts, isForm, TIMED, type Timed, World } from "../sim/world.ts"
-import { type Earn, landsAt, nextPal, type PalId, type Piece, type Prize, type Shelf, SHELVES } from "../wardrobe.ts"
+import { type Earn, landsAt, nextPal, nextSurprise, type PalId, type Piece, type Prize, type Shelf, SHELVES } from "../wardrobe.ts"
 import { drawPal, drawPowerIcon, drawRunner, type Mood, type PaperLook, paperLook } from "./art.ts"
 import { gainText, h, mark } from "./dom.ts"
 import { createControls } from "./input.ts"
 import { type Look as SceneLook, Renderer } from "./render.ts"
-import { END_ROOM, type OfferAnswer, type RunResult, Seam } from "./seam.ts"
+import { CARD_ROOM, END_ROOM, NARROW_ROOM, type OfferAnswer, type RunResult, Seam } from "./seam.ts"
 import { Settle } from "./settle.ts"
 import { type PlayState, Sound } from "./sound.ts"
 import { createWords, type Facts, type Occasion } from "./words.ts"
@@ -147,6 +147,11 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
     const box = renderer.runnerBox(world, w)
     // A shelf holds as many as the screen has room for: laid out again when it is turned.
     if (screen === "wardrobe") showWardrobe(true)
+    const tiles = cardRoom()
+    if (tiles !== seam.room) {
+      seam.room = tiles
+      if (screen === "results") showResults(true)
+    }
     canvas.dataset.runner = [box.x, box.top, box.feet].map(Math.round).join(" ")
   }
 
@@ -350,9 +355,11 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
 
   // The wardrobe.
 
+  /** The surprise that comes next. */
+  const isNext = (earn: Earn) => nextSurprise((p) => seam.has(p))?.earn === earn
   const earnText = (earn: Earn) =>
-    "steps" in earn
-      ? format(earn.steps)
+    "surprise" in earn
+      ? isNext(earn) ? "Soon" : "Later"
       : "rank" in earn
       ? `×${earn.rank + 1}`
       : "stars" in earn
@@ -362,11 +369,11 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
           : "folds" in earn
             ? `${Math.min(seam.save.folds, earn.folds)}/${earn.folds}`
             : `${format(earn.total)} m`
-  const earnIcon = (earn: Earn): HTMLElement | SVGSVGElement => ("steps" in earn ? mark("paw") : h("span", { class: `${earnClass(earn)} tiny` }))
+  const earnIcon = (earn: Earn): HTMLElement | SVGSVGElement => ("surprise" in earn ? h("span", { class: "gift-icon tiny" }) : h("span", { class: `${earnClass(earn)} tiny` }))
   const earnClass = (earn: Earn) => ("stars" in earn ? "i-star" : "pals" in earn ? "i-pal" : "folds" in earn ? "i-sheet" : "lock")
   const earnLabel = (earn: Earn) =>
-    "steps" in earn
-      ? `${format(Math.min(seam.save.steps, earn.steps))} of ${format(earn.steps)} steps run`
+    "surprise" in earn
+      ? isNext(earn) ? "a surprise, soon" : "a surprise, later"
       : "rank" in earn
       ? `reach ×${earn.rank + 1}`
       : "stars" in earn
@@ -430,6 +437,12 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
     if (w >= 700 && tall >= 560) return Math.max(6, Math.floor((Math.min(w, 860) + 12) / 124) * Math.max(1, Math.floor((tall - 360) / 144)))
     if (tall <= 460) return Math.max(4, Math.floor((w - 150) / 90) * Math.max(1, Math.floor((tall - 84) / 76)))
     return Math.max(3, Math.floor((w + 8) / 100) * Math.max(1, Math.floor((tall - 288) / 112)))
+  }
+  /** Tiles in one row of a run's card here. */
+  function cardRoom(): number {
+    const css = getComputedStyle(document.documentElement)
+    const inset = (side: string) => Number.parseFloat(css.getPropertyValue(`--arcade-safe-${side}`)) || 0
+    return window.innerWidth - inset("left") - inset("right") < 360 ? NARROW_ROOM : CARD_ROOM
   }
   let page = 0
 
@@ -657,7 +670,7 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
 
   const playing = () => screen === "play" && !arcade.paused && !arcade.over && world.status === "running"
 
-  const controls = createControls(canvas, playing, (action) => world.input(action), undefined, () => renderer.bounce(0.84))
+  const controls = createControls(canvas, playing, (action) => world.input(action), undefined, () => world.jump, () => renderer.bounce(0.84))
 
   // The title's scene is a Run button too.
   canvas.addEventListener("pointerdown", (event) => {
@@ -771,6 +784,8 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
     }
     seam.offerAfterRun()
     const c = world.counts
+    // What the card shows is told, and may be worn: the line speaks of who stands beside it.
+    seam.told(lastResult.prizes)
     lastLine = say(lastResult.furthest ? "furthest" : "run", { metres: lastResult.distance, stars: c.stars, streak: c.bestStreak, folds: c.folds, smashes: c.smashes, boings: c.boings, near: c.near, hops: c.hops, ducks: c.ducks, roof: c.roof, gates: c.gates, newLands: lastResult.newLands, pals: c.pals, planes: c.planes })
     showResults(false)
   }
@@ -784,9 +799,7 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
     const gift = seam.pending
     const answer = lastAnswer?.kind === "chest" ? lastAnswer : null
     const won = r.furthest || r.rankUp !== null || r.prizes.length > 0
-    // Drawn, so told; and what is told may be worn.
-    seam.told(r.prizes)
-    const prizes = prizeRow(r.prizes, r.rankUp, true)
+    const prizes = prizeRow(r.prizes.slice(0, seam.room - (r.rankUp === null ? 0 : 1)), r.rankUp, true)
     pilotAt = time + 2.4
     sound.report("results")
     const card = h(
@@ -1142,6 +1155,7 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
         const a = autopilot(world)
         if (a) world.input(a)
       }
+      controls.step()
       const before = endingTicks()
       world.update(dt)
       if (!stress && endingTicks() > before) sound.warn(Math.min(...TIMED.map((kind) => world.power[kind] || 9)))

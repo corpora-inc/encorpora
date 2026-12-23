@@ -4,7 +4,7 @@
 import { emptySave, type SaveData } from "./save.ts"
 
 /** What one short visit may change in any way: the missions, how runs have gone lately, the land a run begins in, prizes shown and looked at, a gift used. */
-export const MAY_CHANGE: readonly string[] = ["missions", "typ", "ease", "from", "tell", "fresh", "heads"]
+export const MAY_CHANGE: readonly string[] = ["missions", "typ", "ease", "from", "tell", "fresh", "heads", "quietRuns", "quietSteps"]
 
 export function fullSave(): SaveData {
   return {
@@ -28,7 +28,8 @@ export function fullSave(): SaveData {
     planes: 31,
     biome: 6,
     pals: 26,
-    steps: 11_800,
+    quietRuns: 2,
+    quietSteps: 65,
     total: 41_300,
     folds: 88,
     typ: 466,

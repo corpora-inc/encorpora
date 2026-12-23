@@ -165,11 +165,15 @@ for (const config of CONFIGS) {
     assert.equal(all().length, ALL_PIECES.length)
     for (const item of all()) assert.ok(item.have || item.earn !== null, `${item.id} shows what play earns it`)
     for (const item of seam.shop("pals")) assert.equal(item.price, null, `${item.id}: a pal is found, never sold`)
-    seam.save.steps = 37_000
+    // The papers after the first two come one by one, each when nothing else is new.
     seam.save.rank = 30
     seam.save.stars = 64_000
     seam.save.folds = 620
     seam.save.pals = 500
+    for (let i = 0; i < 60; i++) {
+      seam.save.quietSteps = 6500
+      seam.told(ran(seam, 100, 0).result.prizes)
+    }
     for (const item of all()) {
       assert.ok(item.have, `${item.id} is earned`)
       assert.equal(item.action, "choose")
@@ -537,7 +541,7 @@ test("missions counted over many runs keep what a run left without an ending gav
 
 test("coming back changes nothing: every field of a save survives a load, a run begun and another load", async () => {
   const save = emptySave()
-  Object.assign(save, { best: 4321, far: 987, stars: 3210, runs: 33, rank: 4, done: 14, ms: 40, heads: 2, learned: 7, planes: 12, biome: 3, pals: 21, total: 20_500, steps: 5000, folds: 44, typ: 512, ease: 0.35, seen: 0b111011, from: 3, got: ["animals:frog", "papers:sky"], tell: ["papers:sky"], fresh: ["papers:sky"], chose: 5, own: ["trail-comet"] })
+  Object.assign(save, { best: 4321, far: 987, stars: 3210, runs: 33, rank: 4, done: 14, ms: 40, heads: 2, learned: 7, planes: 12, biome: 3, pals: 21, total: 20_500, quietRuns: 3, quietSteps: 41, folds: 44, typ: 512, ease: 0.35, seen: 0b111011, from: 3, got: ["animals:frog", "papers:sky"], tell: ["papers:sky"], fresh: ["papers:sky"], chose: 5, own: ["trail-comet"] })
   save.missions = [
     { k: "hops", t: 7, p: 0, d: false, r: 3, h: 5 },
     { k: "starsTotal", t: 210, p: 120, d: false },
@@ -558,7 +562,7 @@ test("coming back changes nothing: every field of a save survives a load, a run 
 /** A child of long standing, as the host keeps them. */
 function veteran() {
   const save = emptySave()
-  Object.assign(save, { best: 5000, far: 900, stars: 3000, runs: 30, rank: 4, done: 13, total: 20_000, steps: 6000, folds: 40, pals: 23, learned: 7, seen: 0b11111, ease: 0, typ: 600, chose: 15 })
+  Object.assign(save, { best: 5000, far: 900, stars: 3000, runs: 30, rank: 4, done: 13, total: 20_000, quietRuns: 2, quietSteps: 60, folds: 40, pals: 23, learned: 7, seen: 0b11111, ease: 0, typ: 600, chose: 15 })
   save.got = prizesAt(save)
   save.look = { a: "frog", p: "sky", t: "confetti", l: "bird" }
   save.missions = [
@@ -750,15 +754,14 @@ test("a land is new once", async () => {
 
 test("prizes a card had no room for wait for the next one", async () => {
   const { seam } = await ready({ wallet: false, problems: false })
-  seam.save.stars = 3000
-  seam.save.steps = 37_000
+  Object.assign(seam.save, { stars: 3000, folds: 130, rank: 10, done: 30 })
   const drawn: string[] = []
   const waiting = () => seam.save.tell.length
   let left = Number.POSITIVE_INFINITY
   for (let i = 0; i < 40 && left > 0; i++) {
     const { result } = ran(seam, 100, i === 0 ? 10 : 0)
     if (i === 0) assert.ok(waiting() > 6, `${waiting()}`)
-    assert.ok(result.prizes.length <= CARD_ROOM)
+    assert.ok(result.prizes.length + (result.rankUp === null ? 0 : 1) <= CARD_ROOM)
     seam.told(result.prizes)
     drawn.push(...result.prizes.map((p) => p.key))
     left = waiting()
@@ -767,5 +770,46 @@ test("prizes a card had no room for wait for the next one", async () => {
   }
   assert.equal(left, 0)
   assert.equal(new Set(drawn).size, drawn.length, "each once")
-  for (const key of ["papers:sky", "papers:mint", "papers:dots"]) assert.ok(drawn.includes(key), key)
+  for (const key of ["papers:sky", "papers:mint", "trails:bubbles"]) assert.ok(drawn.includes(key), key)
+})
+
+test("what this run won is on this run's card, before what waits", async () => {
+  const { seam } = await ready({ wallet: false, problems: false })
+  Object.assign(seam.save, { folds: 130, rank: 10, done: 30 })
+  const first = ran(seam, 100, 0).result.prizes
+  seam.told(first)
+  assert.ok(seam.save.tell.length > 5)
+  const { result } = ran(seam, 100, 130)
+  assert.equal(result.prizes[0]?.key, "papers:sky")
+  assert.equal(result.prizes.length, CARD_ROOM - (result.rankUp === null ? 0 : 1))
+})
+
+test("a paper comes when four runs have brought nothing new, and what was new starts the wait again", async () => {
+  const { seam } = await ready({ wallet: false, problems: false })
+  Object.assign(seam.save, { folds: 10, seen: 0b11111, missions: seam.save.missions.map((m) => ({ ...m, t: 9999 })) })
+  seam.told(ran(seam, 300, 0).result.prizes)
+  const papers = () => seam.save.got.filter((k) => k.startsWith("papers:"))
+  /** A run of so many seconds that finds nothing. */
+  const quiet = (seconds: number) => {
+    seam.startRun()
+    const world = ranWorld(1)
+    world.time = seconds
+    return seam.finishRun(world, "crash").prizes.filter((p) => p.key.startsWith("papers:")).map((p) => p.key)
+  }
+  seam.save.tell = []
+  for (let i = 0; i < 3; i++) assert.deepEqual(quiet(30), [])
+  assert.deepEqual(quiet(30), ["papers:dots"], "on the card of the fourth")
+  seam.told(seam.prizes(CARD_ROOM))
+  for (let i = 0; i < 3; i++) assert.deepEqual(quiet(30), [])
+  // Stars enough for the sky paper: something new, so the wait begins again.
+  seam.save.stars = 120
+  assert.deepEqual(quiet(30), ["papers:sky"])
+  seam.told(seam.prizes(CARD_ROOM))
+  for (let i = 0; i < 3; i++) assert.deepEqual(quiet(30), [])
+  assert.deepEqual(quiet(30), ["papers:stripes"])
+  seam.told(seam.prizes(CARD_ROOM))
+  // Runs ended at once are no runs for this.
+  const had = papers().length
+  for (let i = 0; i < 40; i++) quiet(8)
+  assert.equal(papers().length, had)
 })

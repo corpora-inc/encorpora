@@ -6,15 +6,14 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 
 import { careerFaults } from "../../../parts/career/index.ts"
-import { type Life, life } from "./career.ts"
+import { type Life, life, type Visit } from "./career.ts"
 import { type Care, CHILDREN } from "./sim/child.ts"
-import { World } from "./sim/world.ts"
-import { PAPERS } from "./wardrobe.ts"
+import { keyOf, PAPERS } from "./wardrobe.ts"
 
 const played = new Map<string, Promise<Life>>()
-const lived = (care: Care, seed = 1) => {
-  const key = `${care.lapse}:${seed}`
-  const known = played.get(key) ?? life(care, 60, seed)
+const lived = (care: Care, seed = 1, visit: Visit = "runs") => {
+  const key = `${care.lapse}:${seed}:${visit}`
+  const known = played.get(key) ?? life(care, 60, seed, visit)
   played.set(key, known)
   return known
 }
@@ -22,7 +21,13 @@ const middle = (list: readonly number[]) => [...list].sort((a, b) => a - b)[list
 
 for (const [name, care] of Object.entries(CHILDREN)) {
   test(`${name}: something new in each of the first ten sessions, and never ten without`, async () => {
-    for (const seed of [1, 2, 3]) assert.deepEqual(careerFaults((await lived(care, seed)).career), [], `seed ${seed}`)
+    for (const seed of [1, 2, 3]) {
+      assert.deepEqual(careerFaults((await lived(care, seed)).career), [], `seed ${seed}`)
+      // A visit of six minutes is two or three runs of a careful child's: one of the first ten may bring nothing, and never ten in a row.
+      const { sessions, longestDry } = (await lived(care, seed, "minutes")).career
+      const empty = sessions.slice(0, 10).filter((s) => s.new.length === 0).length
+      assert.ok(empty <= 1 && longestDry < 10, `six minutes, seed ${seed}: ${empty} empty, ${longestDry} in a row`)
+    }
   })
 }
 
@@ -81,47 +86,36 @@ test("missions stay in reach: every child finishes some in every ten sessions", 
   }
 })
 
-test("papers come from playing: no run ended at once brings them sooner", async () => {
-  // Whoever presses nothing, with no wait at all between one crash and the next run but the look at a card.
-  let clock = 0
-  let steps = 0
-  const idle: { minute: number; steps: number }[] = []
-  for (let i = 0; i < 2500; i++) {
-    const world = new World({ seed: i + 1, learned: ["jump", "slide", "lane"], ease: 1 })
-    while (world.status === "running" && world.time < 600) world.update(1 / 60)
-    steps += world.steps
-    clock += world.time + 5
-    idle.push({ minute: clock / 60, steps })
-  }
-  const paper = (at: number) => PAPERS.filter((p) => p.earn !== null && "steps" in p.earn)[at] as (typeof PAPERS)[number]
-  const lives = await Promise.all(Object.values(CHILDREN).map((care) => lived(care)))
-  let known = 0
-  for (let i = 0; i < 12; i++) {
-    const p = paper(i)
-    const need = p.earn !== null && "steps" in p.earn ? p.earn.steps : 0
-    const nothing = idle.find((x) => x.steps >= need)?.minute ?? Number.POSITIVE_INFINITY
-    const minutes = lives.map(({ runs }) => {
-      let run = 0
-      // The same short look between runs as the one who does nothing takes.
-      let at = 0
-      for (const r of runs) {
-        // Kept as the run goes: a long one brings its paper on the way.
-        if (run + r.steps >= need) return (at + (r.seconds * (need - run)) / r.steps) / 60
-        run += r.steps
-        at += r.seconds + 5
-      }
-      return null
-    })
-    for (const m of minutes) {
-      if (m === null) continue
-      known++
-      assert.ok(m < nothing, `${p.name}: ${m.toFixed(0)} minutes by playing, ${nothing.toFixed(0)} by doing nothing`)
+test("papers come from playing: whoever presses nothing waits longest for every one", async () => {
+  // Minutes to each paper that comes as a surprise, with five seconds between runs.
+  const minutes = (l: Life) => {
+    const out: number[] = []
+    let t = 0
+    for (const r of l.runs) {
+      t += r.seconds
+      for (const key of r.won) if (surprises.has(key)) out.push(t / 60)
+      t += 5
     }
-    const [careful, middling, young] = minutes
-    if (careful != null && middling != null && young != null) {
-      // Running well is never the slow way: a sheet folded stands still a moment, and no more than that is between them.
-      assert.ok(careful <= Math.min(middling, young) * 1.1, `${p.name}: ${minutes.map((m) => m?.toFixed(0)).join(", ")} minutes, careful to young`)
-    }
+    return out
   }
-  assert.ok(known >= 30, `${known} compared`)
+  const surprises = new Set(PAPERS.filter((p) => p.earn !== null && "surprise" in p.earn).map(keyOf))
+  const nothing = minutes(await life(null, 60))
+  for (const [name, care] of Object.entries(CHILDREN)) {
+    const played = minutes(await lived(care))
+    assert.ok(played.length >= 10, `${name}: ${played.length}`)
+    for (const [i, m] of played.entries()) assert.ok(m < (nothing[i] ?? Number.POSITIVE_INFINITY), `${name}, paper ${i + 1}: ${m.toFixed(0)} minutes, ${nothing[i]?.toFixed(0)} for pressing nothing`)
+  }
+})
+
+test("nine prizes in ten are on the card of the run that won them, and the rest on the next or the one after", async () => {
+  for (const [name, care] of Object.entries(CHILDREN)) {
+    const waits: number[] = []
+    for (const seed of [1, 2, 3]) {
+      const { runs } = await lived(care, seed)
+      waits.push(...runs.flatMap((r, i) => r.won.map((key) => runs.findIndex((x) => x.prizes.includes(key)) - i)))
+    }
+    assert.ok(waits.every((w) => w >= 0 && w <= 2), `${name}: ${Math.max(...waits)} runs late`)
+    const late = waits.filter((w) => w > 0).length
+    assert.ok(late <= waits.length / 10, `${name}: ${late} of ${waits.length} told late`)
+  }
 })

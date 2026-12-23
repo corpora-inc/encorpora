@@ -460,9 +460,10 @@ async function main(): Promise<void> {
     await page.waitForTimeout(700)
     await sweep("results, one prize")
 
-    // A child who comes back to many at once, with the gift on the card too: one is drawn, the widest names first, and the rest on the cards after.
+    // A child who comes back to many at once, with the gift on the card too: one row of them, the widest names first, and the rest on the cards after.
     const lands = ["land:5", "land:6", "land:7"]
     const many = [...lands, ...three, "papers:marble", "papers:stripes", "animals:raccoon", "animals:penguin", "trails:snow", "trails:bubbles", "pals:dragonlet", "form:hopper"]
+    const [wideW, wideH] = SIZES[1] as readonly [number, number, Insets]
     for (const [n, word, rank] of [[5, "five", false], [6, "six", true], [8, "eight", false], [14, "fourteen", true]] as const) {
       const tell = many.slice(0, n)
       // With a rank won by the same run: a tile of its own.
@@ -471,12 +472,15 @@ async function main(): Promise<void> {
       await game().click(".screen.title .play")
       await runTo(".screen.revive .done")
       await page.waitForTimeout(700)
+      // Four tiles fit all but the narrowest phones: won on a wider one, and turned to every size after.
+      await page.setViewportSize({ width: wideW, height: wideH })
+      await page.waitForTimeout(250)
       await game().click(".screen.revive .done")
       await game().waitForSelector(".result-card .prizes")
       await game().waitForSelector(".result-card .offer")
       await page.waitForTimeout(700)
       const tiles = await game().evaluate(() => document.querySelectorAll(".result-card .prize").length)
-      if (tiles !== (rank ? 2 : 1)) failures.push(`results, ${word} prizes: ${tiles} tiles`)
+      if (tiles !== 4) failures.push(`results, ${word} prizes: ${tiles} tiles`)
       await sweep(`results, ${word} prizes`)
     }
 

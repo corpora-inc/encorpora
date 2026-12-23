@@ -18,7 +18,7 @@ export type Band = Pick<Music<Said["state"], Said["cue"], Said["sound"]>, "to" |
 /** Where play is. */
 export type PlayState = "title" | "lesson" | "fold" | "run" | "flight" | "boat" | "hopper" | "loss" | "choice" | "countdown" | "results" | "shelf"
 
-/** Each land's music, by index: its own tuning, pace, tune and players. */
+/** Each land's music, by index: its own tuning, ground, tune and players. */
 export const LAND_STATES = ["meadow", "lantern", "sea", "snow", "stars", "canyon", "coral", "cloud"] as const satisfies readonly Said["state"][]
 
 /** The land's tune as jumps play it, a note each, in steps of its scale: whoever jumps along the road hears it go by. */
@@ -68,12 +68,22 @@ export class Sound {
     if (next !== "loss") this.band.to(next)
   }
 
+  private get landState(): (typeof LAND_STATES)[number] {
+    return LAND_STATES[this.land] ?? "meadow"
+  }
+
   private stateOf(state: PlayState): Said["state"] {
     switch (state) {
       case "run":
-        return LAND_STATES[this.land] ?? "meadow"
+        return this.landState
+      // What is folded keeps the scale and the home note of the land it is in.
       case "lesson":
-        return "fold"
+        return `fold-${this.landState}`
+      case "fold":
+      case "flight":
+      case "boat":
+      case "hopper":
+        return `${state}-${this.landState}`
       case "choice":
       case "countdown":
         return "problem"

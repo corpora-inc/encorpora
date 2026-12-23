@@ -6,7 +6,9 @@ import {
   act,
   airTime,
   BLOCK_H,
+  gravity,
   HALF_D,
+  HEDGE_H,
   jumpSpeed,
   laneX,
   type Move,
@@ -141,6 +143,8 @@ export const POWER_TIME: Record<Timed, number> = { plane: 6.5, boat: 8, hopper: 
 export const SPRING = 1.72
 /** Stars a smash or a boing shakes loose. */
 export const LOOSE = 2
+/** Seconds before the last moment a hedge can be jumped at: two slow frames. */
+const LAST = 0.06
 /** Steps the runner takes a second. */
 export const STEPS = 3
 /** Seconds without a star that end a chain of them. */
@@ -307,6 +311,33 @@ export class World {
     // A jump in the air is kept a moment for the landing: it is answered then, or when the moment has gone.
     if (action === "jump") this.buffered = { action, until: this.time + BUFFER }
     else this.events.push({ type: "nudge", action })
+  }
+
+  /**
+   * What a jump would do now, for a thumb that rests on the glass and may yet
+   * swipe. "good": it clears the hedge ahead, or a lesson asks for it. "last":
+   * a moment later it would not. null: nothing here to jump.
+   */
+  get jump(): "good" | "last" | null {
+    const r = this.runner
+    if (this.status !== "running" || this.folding || this.flyY !== null || this.held) return null
+    if (this.teaching) return this.teaching.move === "jump" ? "good" : null
+    if ((!r.grounded && r.coyote <= 0) || this.power.boat > 0) return null
+    const speed = this.speed
+    const g = gravity(speed)
+    const v = jumpSpeed(speed) * (this.power.hopper > 0 ? SPRING : 1)
+    const root = Math.sqrt(Math.max(0, v * v - 2 * g * Math.max(0, HEDGE_H - r.y)))
+    // Seconds from the jump until its feet are over a hedge, and until they are not.
+    const up = (v - root) / g
+    const down = (v + root) / g
+    for (const o of this.track.near(r.z, r.z + speed * down + 1)) {
+      if (o.kind !== "hedge" || o.broken || o.lane !== r.lane) continue
+      const d = o.z - (r.z + HALF_D)
+      if (d <= 0) continue
+      if (d <= speed * (up + LAST)) return "last"
+      return d + o.len + HALF_D * 2 <= speed * down ? "good" : null
+    }
+    return null
   }
 
   /** One swipe of a fold: the right one creases the paper, any other is a wobble. */
