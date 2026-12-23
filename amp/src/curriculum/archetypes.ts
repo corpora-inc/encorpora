@@ -25,7 +25,7 @@ finance.net-worth|Find an unknown asset or the net worth from assets and liabili
 finance.fee-compare|Compare total bank fees from monthly and per-use charges
 number.number-line-position|Pick or place a whole number from its position on a number line between hundreds
 finance.supply-price|Tell how scarce or plentiful supply changes a price and why
-number.multidigit-multiply-context|Multiply multidigit whole numbers in a one-step context
+number.multidigit-multiply-context|Multiply multidigit whole numbers, bare or in a one-step context
 number.round-decimal|Round a decimal to a given place
 number.inverse-rounding|Choose or find a number that rounds to a given decimal value
 number.fraction-as-division|Recognize or use a fraction as the quotient of a whole-number division
@@ -59,7 +59,17 @@ number.real-order|Order real numbers written as roots, fractions, decimals and p
 number.remainder-interpret|Interpret a division remainder in context
 number.strip-diagram|Choose the strip, tile or bar diagram that models a story or a one-step equation, or the story or equation a strip diagram shows
 number.inverse-round-whole|Choose the whole numbers that round to a stated ten or hundred
-rational.negative-fraction-forms|Choose the expressions that equal a negative fraction`,
+rational.negative-fraction-forms|Choose the expressions that equal a negative fraction
+finance.money-roles|Tell income from a gift, saving from spending, a deposit from a withdrawal or a producer from a consumer
+finance.loan-total-cost|Find the total repaid or finance charge of a loan with equal payments, or compare loan offers by total cost
+finance.credit-card-balance|Find the monthly interest on a credit card balance and the balance after a payment
+finance.simple-return-rate|Find a simple yearly rate of return to check a claim or compare investments
+finance.tax-kind|Name the kind of tax that a description or an example shows
+finance.tax-bracket|Find the income tax owed, or the income taxed at one rate, from a table of brackets
+finance.offer-compare|Compare final costs under a coupon, a percent discount and a rebate
+number.scientific-unit-choice|Choose the unit that writes a very large or very small measure as a convenient number, and find that number
+number.fraction-to-decimal|Write a fraction as a terminating or repeating decimal by long division, or tell why it ends or repeats
+`,
   algebra: `
 expression.verbal|Translate a verbal description into an algebraic expression or equation
 expression.parts|Name the terms, coefficients, exponents, constant term and factors of an expression
@@ -113,7 +123,10 @@ expression.description-match|Match a numerical expression with its verbal descri
 function.graph-shape|Describe a graph as linear or nonlinear and increasing or decreasing
 expression.parts-names|Name the coefficient, constant, exponent and variable of a term
 line.slope-sign|Decide whether a slope is positive, negative, zero or undefined from how outputs change
-expression.numerical-structure|Describe a numerical expression with parentheses as a multiple of a quantity without evaluating it`,
+expression.numerical-structure|Describe a numerical expression with parentheses as a multiple of a quantity without evaluating it
+expression.or-equation|Tell an expression from an equation
+system.three-variable|Solve or classify a system of three linear equations by elimination and back-substitution
+`,
   "advanced-math": `
 expression.polynomial|Add, subtract or multiply polynomials and combine like terms
 expression.factor|Factor a polynomial or identify one of its factors
@@ -155,7 +168,7 @@ complex.arithmetic|Multiply or divide complex numbers with the conjugate
 complex.form|Name parts of a+bi, simplify powers of i and write roots of negatives
 complex.quadratic|Solve or factor quadratics with nonreal complex solutions
 complex.root-count|Count complex roots of a polynomial with multiplicity and conjugate pairs
-complex.plane|Read, add, find the modulus, distance or polar form of complex numbers in the plane
+complex.plane|Read, add, multiply as a turn and a stretch, or find the modulus, distance or polar form of complex numbers in the plane
 vector.components|Find components, magnitude, sums and scalar multiples of vectors
 vector.resultant|Combine perpendicular velocities or forces into a resultant
 matrix.data-read|Read entries, totals and dimensions of a data matrix
@@ -190,7 +203,17 @@ exponential.compare-linear|Find when an exponential function first exceeds a lin
 graph.draw-nonlinear|Draw the graph of a nonlinear function from its rule, a stated domain or stated features
 logarithm.graph|Match a logarithmic function with its graph, including bases between zero and one
 exponential.graph|Graph an exponential function from its rule
-exponential.graph-features|Read the intercept, direction or asymptote of an exponential graph`,
+exponential.graph-features|Read the intercept, direction or asymptote of an exponential graph
+vector.dot-product|Compute a dot product, or use one to find a scalar projection or the component that makes two vectors perpendicular
+vector.angle|Find the angle between two vectors or decide whether they are perpendicular, parallel or neither
+discrete.compound-truth|Decide whether a compound statement is true from the truth values of its parts
+conic.plane-section|Name the figure a plane cuts from a double cone from the angle it makes with the axis
+conic.foci|Find the foci of an ellipse or hyperbola, or its equation from the foci and the constant sum or difference of distances
+nonlinear.absolute-formulate|Write an absolute-value equation for two given solutions, a distance on a number line or a stated difference from a target
+nonlinear.rational-formulate|Write the rational equation that models a shared-work or travel situation
+nonlinear.rational-inequality|Solve a rational inequality from its zeros and excluded values and the sign between them
+parametric.eliminate|Convert parametric equations to a rectangular equation by eliminating the parameter, or write a rectangular equation parametrically
+`,
   data: `
 data.graph-read|Read values, extremes or changes from a bar graph, line graph or table
 ratio.units|Convert units of length, rate, area, volume or density
@@ -199,7 +222,7 @@ ratio.rates|Combine work, mixture or average-speed rates
 percent.of|Find a percent of a quantity or what percent one quantity is of another
 percent.change|Find a percent increase or decrease, a changed value or the original value
 percent.successive|Apply successive percent changes with a changing base
-univariate.displays|Read frequencies and summaries from dot plots, histograms or box plots
+univariate.displays|Read or build dot plots, histograms, box plots and frequency tables
 univariate.center|Calculate or compare means, medians and modes
 univariate.spread|Compare ranges or standard deviations of data sets
 univariate.outliers|Describe how removing or adding a value changes mean, median or spread
@@ -241,7 +264,6 @@ bivariate.categorical-association|Decide whether two categorical variables are a
 univariate.quartiles|Find a quartile or the interquartile range of a listed data set
 bivariate.regression-compute|Compute a regression equation from a data table
 bivariate.correlation-coefficient|Interpret the sign and strength of a correlation coefficient
-bivariate.correlation|Interpret the sign and strength of a correlation coefficient
 data.frequency-table-read|Read counts from a tally or frequency table and compare them
 data.graph-error|Find the mismatch between a described data set and its graph or table, or choose the table that fits a description
 data.percent-bar-graph|Read a percentage bar graph
@@ -250,7 +272,11 @@ data.table-to-graph|Match a table of paired values with its plotted points
 probability.prediction|Predict how often an outcome occurs from a probability or a sample
 ratio.part-whole|Find a part of a total from a part-to-part ratio
 ratio.write-simplify|Write a ratio from quantities and simplify it
-univariate.shape|Describe the shape or symmetry of a distribution from a display`,
+univariate.shape|Describe the shape or symmetry of a distribution from a display
+percent.grid-model|Read the percent, decimal or fraction that a shaded hundredths grid shows
+probability.geometric|Find the probability that a random point lands in part of a region as a ratio of areas
+data.display-choice|Choose the kind of graph that best fits a data set and a question
+`,
   geometry: `
 shape.congruent-equal-parts|Pick the congruent figures whose equal-area parts show the same unit fraction
 measure.area|Find perimeters, areas or missing lengths of polygons and composite figures
@@ -311,7 +337,7 @@ measure.compare-attributes|Compare or order objects by length, weight or capacit
 measure.equal-units|Measure a length by laying equal units end to end
 measure.read-scale|Read a temperature, liquid level or balance on a measuring scale
 measure.mass-volume-story|Solve a one-step story in grams, kilograms or liters
-time.read-clock|Read an analog clock to the half hour or five minutes
+time.read-clock|Read an analog clock to the half hour, five minutes or minute
 time.match-clock|Pick the analog clock that shows a written time
 time.elapsed|Find elapsed time between two clock times
 proof.line-angle|Choose the reason or theorem in a line-and-angle proof step
@@ -335,7 +361,26 @@ shape.parallel-perpendicular-sides|Count or identify parallel and perpendicular 
 shape.solid-properties|Compare faces, edges or parallel and congruent faces of solids
 transform.rule|Match a transformation with its coordinate rule
 measure.metric-mass-capacity|Convert between metric units of mass and capacity
-shape.rotational-symmetry|Decide which figure has rotational symmetry`,
+shape.rotational-symmetry|Decide which figure has rotational symmetry
+shape.solid-face-shape|Name the flat shape of a face of a solid
+measure.attribute-choice|Choose whether length, weight or capacity answers a measurement question
+measure.unit-size-count|Relate the length of a unit to the number of units that cover the same length
+measure.unit-relative-size|Order standard units of one kind by size, or tell which unit gives the greater number for the same amount
+measure.benchmark-estimate|Estimate a length by repeating a known benchmark length
+circle.angular-speed|Relate angular speed, linear speed and distance traveled for a point on a rotating wheel
+proof.counterexample|Choose the case that meets a conjecture's condition and breaks its conclusion
+proof.arc-sector|Justify the arc-length ratio or the sector-area formula by similarity or proportion
+proof.pythagorean|Complete, order or check an area proof of the Pythagorean theorem or a proof of its converse
+proof.slope-criteria|Complete a proof that parallel lines have equal slopes, the converse, or that perpendicular slopes are negative reciprocals
+line.spherical-geometry|Compare lines, triangle angles and shortest paths on a sphere with those in the plane
+triangle.similarity-transformations|Explain or decide similarity through a dilation and a sequence of rigid motions
+triangle.construct|Construct a triangle from given sides or angles by placing its third vertex
+angle.name|Recognize an angle as two rays with a common endpoint, name it or its vertex, or count the angles several rays form
+shape.net-solid|Name the solid that a net folds into
+shape.partition-squares|Partition a rectangle into rows and columns of same-size squares and count them
+shape.build|Draw or build a named shape, a shape with a given number of sides or corners, or a copy of a shown shape
+measure.unit-square|Recognize a unit square, the area it covers, and a covering without gaps or overlaps as a measure of area
+`,
   arithmetic: `
 number.estimate|Estimate sums, products or quotients by rounding or compatible numbers, or judge an answer by estimating
 number.whole-unit-stories|Count whole kits, vehicles or leftovers when only whole units count
@@ -418,7 +463,18 @@ fractions.choose-model|Choose the drawn model that shows a stated fraction
 equation.truth|Decide which equations with a value on each side are true
 time.rename-units|Rename hours and minutes as minutes or minutes as hours, or days, weeks and years in smaller units
 number.factors-identify|Choose the numbers that are factors of a given whole number
-fractions.multiply-scaling|Decide whether a product exceeds, equals or falls below a factor from the size of the other factor`,
+fractions.multiply-scaling|Decide whether a product exceeds, equals or falls below a factor from the size of the other factor
+decimal.step-tenth-hundredth|Find the decimal that is 0.1 or 0.01 more or less than a given decimal
+place.tenth-hundredth-factors|Multiply or divide a decimal by 0.1 or 0.01, or find the factor that makes that shift
+money.coin-identify|Name a coin from its picture or write its value with the cent symbol
+whole.divide-by-parts|Divide by splitting the dividend into parts, in an area model or equations, and adding the partial quotients
+fractions.divide-as-multiply|Choose the multiplication that equals dividing by a fraction or a whole number
+early.turn-around|Use a known addition fact to give the fact with its addends in the other order
+early.equal-addends|Match or write the sum of equal addends that gives the total of an array
+early.picture-equation|Match or build a picture of joining or taking away with its addition or subtraction sentence
+whole.strategy-reason|Choose the place-value or property reason for a step in an addition or subtraction method
+whole.computation-error|Find the step that goes wrong in a worked whole-number computation and tell how to correct it
+`,
 };
 /** Frozen legacy rows, then family archetypes from src/families/. */
 export const archetypes: readonly Archetype[] = [

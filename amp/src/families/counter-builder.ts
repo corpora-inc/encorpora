@@ -26,4 +26,7 @@ export const family = {
       extent: "partial",
     },
   ],
+  archetypeLinks: {
+    "build-the-number-sentence": ["early.picture-equation"],
+  },
 } satisfies ContentFamily;

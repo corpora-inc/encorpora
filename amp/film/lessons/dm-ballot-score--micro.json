@@ -1,0 +1,323 @@
+{
+  "id": "dm-ballot-score--micro",
+  "title": "Is half a majority?",
+  "cast": { "teacher": {} },
+  "shots": [
+    {
+      "figure": {
+        "view": [-0.5, -7.1, 8.6, 1.5],
+        "points": {
+          "V": [0, 0], "Vb": [0, -3.6],
+          "R0": [7, 0], "R3": [7, -3], "R4": [7, -3.6], "R7": [7, -6.6],
+          "M1": [-0.4, -3.3], "M2": [7.4, -3.3],
+          "LF": [1.0, 0.65], "LS": [3.5, 0.65], "LT": [6.0, 0.65]
+        },
+        "parts": [
+          { "id": "mid", "seg": ["M1", "M2"], "dash": true, "ink": "warm", "w": 8 },
+          { "id": "v", "grid": [7, 3], "at": "V", "cells": { "from": 1, "to": 21 }, "later": true, "text": "l",
+            "fills": ["warm-fill", "warm-fill", "warm-fill", "warm-fill", "warm-fill", "warm-fill", "warm-fill",
+                      "warm-fill", "warm-fill", "warm-fill", "warm-fill", "warm-fill", "warm-fill", "warm-fill",
+                      "warm-fill", "warm-fill", "warm-fill", "warm-fill", "blue-fill", "blue-fill", "blue-fill"],
+            "start": true },
+          { "id": "w", "grid": [7, 3], "at": "Vb", "cells": { "from": 22, "to": 42 }, "later": true, "text": "l",
+            "fills": ["blue-fill", "blue-fill", "blue-fill", "blue-fill", "blue-fill", "blue-fill", "blue-fill",
+                      "blue-fill", "blue-fill", "violet-fill", "violet-fill", "violet-fill", "violet-fill", "violet-fill",
+                      "violet-fill", "violet-fill", "violet-fill", "violet-fill", "violet-fill", "violet-fill", "violet-fill"],
+            "start": true },
+          { "id": "nF", "label": "\\text{1st: }18", "at": "LF", "dir": "c", "ink": "warm", "size": "l" },
+          { "id": "nS", "label": "\\text{2nd: }12", "at": "LS", "dir": "c", "ink": "blue", "size": "l" },
+          { "id": "nT", "label": "\\text{3rd: }12", "at": "LT", "dir": "c", "ink": "violet", "size": "l" },
+          { "id": "nA", "label": "A\\text{ first}", "at": "LF", "dir": "c", "ink": "warm", "size": "l" },
+          { "id": "dTop", "dim": ["R0", "R3"], "side": "e", "tex": "21" },
+          { "id": "dBot", "dim": ["R4", "R7"], "side": "e", "tex": "21" }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Each voter ranks three candidates. Eighteen voters rank *A* first, twelve rank *A* second, and twelve rank *A* third. A majority is more than half of all the ballots. How many first choices make the smallest majority?",
+          "do": [
+            { "do": "header", "text": "18 first, 12 second, 12 third. Smallest majority of first choices?" },
+            { "do": "highlight", "target": ["v", "w"], "ink": "own", "at": "ranks", "until": "Eighteen" },
+            { "do": "show", "target": ["v.1-18", "nF"], "at": "Eighteen" },
+            { "do": "show", "target": ["v.19-21", "w.1-9", "nS"], "at": "twelve" },
+            { "do": "show", "target": ["w.10-21", "nT"], "at": "twelve", "nth": 2 },
+                        { "do": "highlight", "target": ["v", "w"], "ink": "own", "at": "all", "until": "How" }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Count the ballots: eighteen plus twelve plus twelve is forty-two.",
+          "do": [
+            { "do": "highlight", "target": ["v.1-18", "nF"], "at": "eighteen", "until": "plus" },
+            { "do": "highlight", "target": ["v.19-21", "w.1-9", "nS"], "at": "twelve", "until": "plus", "untilNth": 2 },
+            { "do": "highlight", "target": ["w.10-21", "nT"], "at": "twelve", "nth": 2, "until": "forty-two" },
+            { "do": "write", "tex": "18 + 12 + 12 = 42", "at": "eighteen" },
+            { "do": "highlight", "target": "w.21", "at": "forty-two" }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Half of forty-two is twenty-one. Draw a line after ballot twenty-one: twenty-one ballots above it, twenty-one below.",
+          "do": [
+            { "do": "write", "tex": "42 \\div 2 = 21", "at": "Half" },
+            { "do": "draw", "target": "mid", "at": "Draw", "dur": 1 },
+            { "do": "show", "target": "dTop", "at": "above" },
+            { "do": "show", "target": "dBot", "at": "below" }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "These eighteen ballots have *A* first, and they stop short of the line.",
+          "do": [
+            { "do": "highlight", "target": ["v.1-18", "nF"], "at": "eighteen", "until": "stop" },
+            { "do": "highlight", "target": "mid", "at": "short" }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Suppose three second-choice voters move *A* to first. Nineteen. Twenty. Twenty-one.",
+          "do": [
+            { "do": "hide", "target": ["nF", "nS", "nT"], "at": "Suppose" },
+            { "do": "show", "target": "nA", "at": "first" },
+            { "do": "tint", "target": "v.19", "fill": "warm-fill", "at": "Nineteen" },
+            { "do": "tint", "target": "v.20", "fill": "warm-fill", "at": "Twenty" },
+            { "do": "tint", "target": "v.21", "fill": "warm-fill", "at": "Twenty-one" }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now *A* is first on exactly half: twenty-one above the line, twenty-one below. Half is not more than half, so twenty-one is no majority.",
+          "do": [
+            { "do": "highlight", "target": ["dTop", "v"], "at": "above", "until": "below" },
+            { "do": "highlight", "target": ["dBot", "w"], "at": "below", "until": "not" },
+            { "do": "text", "text": "Exactly half is not a majority.", "at": "not" }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "One more voter moves *A* to first, and the color crosses the line: twenty-two with *A* first, twenty without.",
+          "do": [
+            { "do": "hide", "target": ["dTop", "dBot"], "at": "One" },
+            { "do": "tint", "target": "w.1", "fill": "warm-fill", "at": "moves" },
+            { "do": "highlight", "target": "w.1", "at": "crosses" }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "That is more than half. The smallest majority is twenty-two first choices: half, and one ballot more.",
+          "do": [
+            { "do": "highlight", "target": ["v", "w.1"], "ink": "own", "at": "more", "until": "smallest" },
+            { "do": "answer", "tex": "21 + 1 = 22", "at": "twenty-two" }
+          ],
+          "pause": 1.6
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [-1.45, -8.45, 7.25, 0.25],
+        "points": {
+          "U": [0, 0], "C": [6, -2], "W": [0, -3],
+          "M1": [-0.3, -4.1], "M2": [6.3, -4.1],
+          "R0": [0, 0], "R3": [0, -3], "R46": [0, -4.6], "R52": [0, -5.2], "R82": [0, -8.2]
+        },
+        "parts": [
+          { "id": "mid", "seg": ["M1", "M2"], "dash": true, "ink": "warm", "w": 8 },
+          { "id": "top", "grid": [6, 3], "at": "U", "cells": { "from": 1, "to": 18 }, "later": true, "text": "l", "start": true },
+          { "id": "one", "grid": [1, 1], "at": "C", "cells": { "from": 19, "to": 19 }, "later": true, "text": "l", "start": true },
+          { "id": "bot", "grid": [6, 3], "at": "W", "cells": { "from": 20, "to": 37 }, "later": true, "text": "l", "start": true },
+          { "id": "dTop", "dim": ["R0", "R3"], "side": "w", "tex": "18" },
+          { "id": "dBot", "dim": ["R52", "R82"], "side": "w", "tex": "18" },
+          { "id": "dWin", "dim": ["R0", "R46"], "side": "w", "tex": "19", "ink": "warm" }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now an odd number of ballots: thirteen first, thirteen second and eleven third. That is thirty-seven ballots.",
+          "do": [
+            { "do": "clear" },
+            { "do": "header", "text": "13 first, 13 second, 11 third. Smallest majority of first choices?" },
+            { "do": "show", "target": "top.1-13", "at": "thirteen" },
+            { "do": "show", "target": ["top.14-18", "one.cells", "bot.1-7"], "at": "thirteen", "nth": 2 },
+            { "do": "show", "target": "bot.8-18", "at": "eleven" },
+            { "do": "write", "tex": "13 + 13 + 11 = 37", "at": "thirty-seven" }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Half of thirty-seven is eighteen and a half, so the middle falls on ballot nineteen: eighteen ballots on each side of it.",
+          "do": [
+            { "do": "write", "tex": "37 \\div 2 = 18.5", "at": "Half" },
+            { "do": "move", "points": { "C": [6, -3.6], "W": [0, -5.2] }, "at": "middle", "dur": 1 },
+            { "do": "move", "points": { "C": [2.5, -3.6] }, "at": "nineteen", "dur": 1 },
+            { "do": "draw", "target": "mid", "at": "nineteen", "dur": 1 },
+            { "do": "tint", "target": "one", "fill": "gold-fill", "at": "nineteen" },
+            { "do": "show", "target": ["dTop", "dBot"], "at": "eighteen", "nth": 2 }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "A ballot cannot be split. Eighteen is less than eighteen and a half, and nineteen is more. The eighteen above plus this one make nineteen, which beats the eighteen below.",
+          "do": [
+            { "do": "highlight", "target": "one", "at": "ballot", "until": "Eighteen" },
+            { "do": "write", "tex": "18 < 18.5 < 19", "fresh": true, "at": "Eighteen" },
+            { "do": "highlight", "target": ["top", "dTop"], "ink": "own", "at": "Eighteen", "until": "nineteen" },
+            { "do": "highlight", "target": "one", "at": "nineteen", "until": "The" },
+            { "do": "tint", "target": "top", "fill": "warm-fill", "at": "above" },
+            { "do": "tint", "target": "one", "fill": "warm-fill", "at": "this" },
+            { "do": "hide", "target": "dTop", "at": "make" },
+            { "do": "show", "target": "dWin", "at": "make" },
+            { "do": "highlight", "target": ["bot", "dBot"], "ink": "own", "at": "beats" },
+            { "do": "answer", "tex": "19", "at": "nineteen", "nth": 2 }
+          ],
+          "pause": 1.6
+        }
+      ]
+    },
+    {
+      "figure": {
+        "points": {
+          "F": [0, 0], "S": [0, -3.6], "T": [0, -6.2],
+          "WF": [-0.4, -1.5], "WS": [-0.4, -4.6], "WT": [-0.4, -7.2]
+        },
+        "parts": [
+          { "id": "gF", "grid": [6, 3], "at": "F", "fill": "warm-fill", "text": "l", "later": true,
+            "cells": ["2", "2", "2", "2", "2", "2", "2", "2", "2", "2", "2", "2", "2", "2", "2", "2", "2", "2"], "start": true },
+          { "id": "gS", "grid": [6, 2], "at": "S", "fill": "blue-fill", "text": "l", "later": true,
+            "cells": ["1", "1", "1", "1", "1", "1", "1", "1", "1", "1", "1", "1"], "start": true },
+          { "id": "gT", "grid": [6, 2], "at": "T", "fill": "violet-fill", "text": "l", "later": true,
+            "cells": ["0", "0", "0", "0", "0", "0", "0", "0", "0", "0", "0", "0"], "start": true },
+          { "id": "wF", "label": "\\text{first}", "at": "WF", "dir": "w", "ink": "warm", "start": true },
+          { "id": "wS", "label": "\\text{second}", "at": "WS", "dir": "w", "ink": "blue", "start": true },
+          { "id": "wT", "label": "\\text{third}", "at": "WT", "dir": "w", "ink": "violet", "start": true }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A Borda count scores every rank, not just first: two points for first, one for second, zero for third. How many points does *A* earn?",
+          "do": [
+            { "do": "clear" },
+            { "do": "header", "text": "Borda count: 2 for 1st, 1 for 2nd, 0 for 3rd. A's score?" },
+            { "do": "highlight", "target": "gF", "ink": "own", "at": "just", "until": "two" },
+            { "do": "show", "target": "gF.cells", "at": "two" },
+            { "do": "show", "target": "gS.cells", "at": "one" },
+            { "do": "show", "target": "gT.cells", "at": "zero" }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Eighteen first places, two points each: eighteen times two is thirty-six.",
+          "do": [
+            { "do": "highlight", "target": ["gF", "wF"], "ink": "own", "at": "Eighteen" },
+            { "do": "write", "tex": "18 \\times 2 = 36", "at": "times" }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Twelve second-place ballots are worth one each: twelve. The last twelve are worth zero.",
+          "do": [
+            { "do": "highlight", "target": ["gS", "wS"], "ink": "own", "at": "Twelve", "until": "last" },
+            { "do": "write", "tex": "12 \\times 1 = 12", "fresh": true, "at": "one" },
+            { "do": "highlight", "target": ["gT", "wT"], "ink": "own", "at": "last" },
+            { "do": "write", "tex": "12 \\times 0 = 0", "fresh": true, "at": "zero" }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Add them: thirty-six, plus twelve, plus zero. *A* earns forty-eight points.",
+          "do": [
+            { "do": "answer", "tex": "36 + 12 + 0 = 48", "at": "forty-eight" }
+          ],
+          "pause": 1.4
+        }
+      ]
+    },
+    {
+      "figure": {
+        "points": { "O": [0, 0] },
+        "parts": [
+          { "id": "m", "tape": "O", "w": 14, "totals": true, "start": true,
+            "rows": [
+              { "id": "A", "name": "A's points", "pieces": [
+                { "id": "f", "n": 36, "name": "$18 \\times 2$", "ink": "warm" },
+                { "id": "s", "n": 12, "name": "$12 \\times 1$", "ink": "blue" } ] },
+              { "id": "B", "name": "B's points", "start": false, "pieces": [
+                { "id": "f", "n": 24, "name": "$12 \\times 2$", "ink": "warm", "start": false },
+                { "id": "s", "n": 30, "name": "$30 \\times 1$", "ink": "blue", "start": false } ] }
+            ] }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Rival *B*, on the same ballots, is first on twelve and second on thirty. Who has more first places?",
+          "do": [
+            { "do": "clear" },
+            { "do": "header", "text": "A or B: more first places, or more points?", "at": "Rival" },
+            { "do": "write", "tex": "\\text{A: } 18 \\times 2 + 12 \\times 1 = 48", "fresh": true, "at": "same" },
+            { "do": "show", "target": ["m.B", "m.B.f"], "at": "twelve" },
+            { "do": "highlight", "target": "m.B.f", "at": "twelve", "until": "Who" }
+          ],
+          "pause": 1.0
+        },
+        {
+          "speaker": "teacher",
+          "say": "*A* does: eighteen against twelve. But who scores more?",
+          "do": [
+            { "do": "highlight", "target": "m.A.f", "at": "eighteen", "until": "twelve" },
+            { "do": "highlight", "target": "m.B.f", "at": "twelve", "until": "But" }
+          ],
+          "pause": 1.0
+        },
+        {
+          "speaker": "teacher",
+          "say": "*B* earns twelve times two, plus thirty times one: fifty-four.",
+          "do": [
+            { "do": "highlight", "target": "m.B.f", "at": "twelve", "until": "thirty" },
+            { "do": "show", "target": "m.B.s", "at": "thirty" },
+            { "do": "highlight", "target": "m.B.s", "at": "thirty" },
+            { "do": "write", "tex": "\\text{B: } 12 \\times 2 + 30 \\times 1 = 54", "fresh": true, "at": "earns" }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Fifty-four beats forty-eight. *B* has fewer first places, yet the higher score.",
+          "do": [
+            { "do": "answer", "tex": "54 > 48", "at": "beats" },
+            { "do": "highlight", "target": "m.B", "at": "higher" }
+          ],
+          "pause": 1.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "A majority needs the first whole number above half: half rounded down, plus one. Forty-two gives twenty-two; thirty-seven gives nineteen. It counts only first choices; a Borda count scores every rank, so fewer firsts can still win.",
+          "do": [
+            { "do": "clear" },
+            { "do": "header", "text": "Is half a majority? No: more than half." },
+            { "do": "text", "text": "Majority of $N$ ballots: $\\lfloor N/2 \\rfloor + 1$", "at": "first" },
+            { "do": "text", "text": "$42 \\to 22$ and $37 \\to 19$", "at": "Forty-two" },
+            { "do": "text", "text": "Borda: add up ballots $\\times$ points", "at": "Borda" },
+            { "do": "highlight", "target": "m.B", "at": "fewer" }
+          ],
+          "pause": 1.5
+        }
+      ]
+    }
+  ]
+}

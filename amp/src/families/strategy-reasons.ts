@@ -23,6 +23,12 @@ export const family = {
   methods: strategyReasonsMethods,
   principles: strategyReasonsPrinciples,
   facetMappings: strategyReasonsFacetMappings,
+  archetypeLinks: {
+    "strategy-step-reason": ["whole.strategy-reason"],
+    "strategy-flaw": ["whole.computation-error"],
+    "written-method-meaning": ["place.base-ten-model"],
+    "written-method-reason": ["whole.strategy-reason"],
+  },
   connections: [
     {
       from: "explain-strategies",

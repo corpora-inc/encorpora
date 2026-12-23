@@ -1,0 +1,769 @@
+{
+  "id": "aq-drawdown--micro",
+  "title": "Run the year backward",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "points": {
+          "O": [
+            0,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "m",
+            "tape": "O",
+            "w": 14,
+            "upright": true,
+            "unit": "$",
+            "totals": true,
+            "start": true,
+            "rows": [
+              {
+                "id": "start",
+                "name": "Start",
+                "pieces": []
+              },
+              {
+                "id": "mid",
+                "name": "after $-555$",
+                "pieces": []
+              },
+              {
+                "id": "end",
+                "name": "after $\\times 1.11$",
+                "pieces": [
+                  {
+                    "id": "all",
+                    "n": 2886
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "An account must end the year with two thousand, eight hundred eighty-six dollars. First, withdraw five hundred fifty-five dollars at the start of the year. Then earn eleven percent at year-end. How much at the start?",
+          "pause": 1,
+          "do": [
+            {
+              "do": "header",
+              "tex": "\\$\\,?\\xrightarrow{\\;-\\$555\\;}\\xrightarrow{\\;\\times 1.11\\;}\\$2{,}886",
+              "keep": true
+            },
+            {
+              "do": "problem",
+              "text": "End the year with 2,886 dollars. First, withdraw 555 dollars at the start of the year. Then earn 11% at year-end. How much at the start?"
+            },
+            {
+              "do": "highlight",
+              "target": "m.end",
+              "at": "end",
+              "until": "First",
+              "ink": "own"
+            },
+            {
+              "do": "highlight",
+              "target": "m.end",
+              "at": "dollars",
+              "until": "First"
+            },
+            {
+              "do": "highlight",
+              "target": "m.mid",
+              "at": "First",
+              "until": "Then",
+              "ink": "own"
+            },
+            {
+              "do": "highlight",
+              "target": "m.mid",
+              "at": "five",
+              "until": "Then"
+            },
+            {
+              "do": "highlight",
+              "target": "m.end",
+              "at": "Then",
+              "until": "How",
+              "ink": "own"
+            },
+            {
+              "do": "highlight",
+              "target": "m.start",
+              "at": "How",
+              "ink": "own"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Earning eleven percent means each dollar becomes a dollar and eleven cents: multiply by one point one one, the growth factor.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\$1.00\\;\\to\\;\\$1.11"
+            },
+            {
+              "do": "term",
+              "word": "growth factor",
+              "meaning": "Earn 11%: multiply by 1.11.",
+              "at": "multiply"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "We know the end, not the start, so play the year backward: undo the last thing first.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Play the year backward."
+            },
+            {
+              "do": "text",
+              "text": "Undo the last thing first.",
+              "at": "last"
+            },
+            {
+              "do": "highlight",
+              "target": "m.end",
+              "at": "end",
+              "until": "start"
+            },
+            {
+              "do": "highlight",
+              "target": "m.start",
+              "at": "start",
+              "until": "play"
+            },
+            {
+              "do": "highlight",
+              "target": "m.end",
+              "at": "last",
+              "ink": "own"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The last thing was the growth. Call what was left after the withdrawal the middle amount. Middle times one point one one made twenty-eight eighty-six, so divide by one point one one: the middle was two thousand six hundred dollars.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "m.mid",
+              "at": "Call",
+              "until": "Middle",
+              "untilNth": 2,
+              "ink": "own"
+            },
+            {
+              "do": "clear",
+              "at": "Middle",
+              "nth": 2
+            },
+            {
+              "do": "write",
+              "tex": "\\text{middle}\\times 1.11=\\$2886",
+              "at": "Middle",
+              "nth": 2
+            },
+            {
+              "do": "write",
+              "tex": "\\text{middle}=\\dfrac{\\$2886}{1.11}",
+              "at": "divide"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{middle}=\\$2600",
+              "at": "two"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The growth is the difference: two hundred eighty-six dollars of interest. It is exactly eleven percent of two thousand six hundred.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\$2886-\\$2600=\\$286",
+              "fresh": true,
+              "at": "difference"
+            },
+            {
+              "do": "split",
+              "target": "m.end.all",
+              "into": {
+                "base": 2600,
+                "int": {
+                  "n": 286,
+                  "name": "interest"
+                }
+              },
+              "at": "interest"
+            },
+            {
+              "do": "copy",
+              "target": "m.end",
+              "to": "m.mid",
+              "at": "interest"
+            },
+            {
+              "do": "grow",
+              "target": "m.mid",
+              "by": -286,
+              "name": "interest",
+              "at": "It"
+            },
+            {
+              "do": "write",
+              "tex": "0.11\\times\\$2600=\\$286",
+              "at": "exactly"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Why not take eleven percent of twenty-eight eighty-six? That is about three hundred seventeen, thirty-one dollars too much. The interest grew on the smaller amount.",
+          "pause": 1.91,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "id": "wrong",
+              "tex": "0.11\\times\\$2886\\approx\\$317",
+              "fresh": true,
+              "at": "eleven"
+            },
+            {
+              "do": "highlight",
+              "target": "m.end",
+              "at": "twenty-eight",
+              "until": "That",
+              "ink": "own"
+            },
+            {
+              "do": "highlight",
+              "target": "m.end.int",
+              "at": "thirty-one",
+              "until": "smaller",
+              "ink": "own"
+            },
+            {
+              "do": "strike",
+              "target": "wrong",
+              "at": "much"
+            },
+            {
+              "do": "write",
+              "tex": "\\$317-\\$286=\\$31",
+              "fresh": true,
+              "at": "much"
+            },
+            {
+              "do": "text",
+              "text": "The 11% grew on 2,600 only.",
+              "at": "smaller"
+            },
+            {
+              "do": "highlight",
+              "target": "m.end.base",
+              "at": "smaller",
+              "ink": "own"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Step back once more: the five hundred fifty-five dollars comes back, full size.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Undo the withdrawal: add it back."
+            },
+            {
+              "do": "write",
+              "tex": "\\$2{,}600+\\$555=\\$3{,}155",
+              "at": "full"
+            },
+            {
+              "do": "copy",
+              "target": "m.mid",
+              "to": "m.start",
+              "at": "Step"
+            },
+            {
+              "do": "grow",
+              "target": "m.start",
+              "by": 555,
+              "as": "back",
+              "name": "withdrawal",
+              "at": "comes"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Why full size? It was out of the account before interest was added, so it was never multiplied by one point one one.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "m.start.back",
+              "at": "Why",
+              "until": "out",
+              "ink": "own"
+            },
+            {
+              "do": "highlight",
+              "target": "m.mid",
+              "at": "out",
+              "until": "interest",
+              "ink": "own"
+            },
+            {
+              "do": "highlight",
+              "target": "m.end.int",
+              "at": "interest",
+              "until": "never",
+              "ink": "own"
+            },
+            {
+              "do": "text",
+              "text": "Out before the growth: never $\\times 1.11$.",
+              "at": "never"
+            },
+            {
+              "do": "highlight",
+              "target": "m.start.back",
+              "at": "never",
+              "ink": "own"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the account must start with three thousand, one hundred fifty-five dollars.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "answer",
+              "tex": "\\$3{,}155",
+              "at": "start"
+            },
+            {
+              "do": "highlight",
+              "target": "m.start",
+              "at": "start",
+              "ink": "own"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "points": {
+          "O": [
+            0,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "m",
+            "tape": "O",
+            "w": 14,
+            "upright": true,
+            "unit": "$",
+            "totals": true,
+            "start": true,
+            "rows": [
+              {
+                "id": "start",
+                "name": "Start",
+                "pieces": [
+                  {
+                    "id": "kept",
+                    "n": 2600
+                  },
+                  {
+                    "id": "back",
+                    "n": 555
+                  }
+                ]
+              },
+              {
+                "id": "mid",
+                "name": "after $-555$",
+                "pieces": []
+              },
+              {
+                "id": "end",
+                "name": "after $\\times 1.11$",
+                "pieces": []
+              }
+            ],
+            "limits": [
+              {
+                "id": "goal",
+                "n": 2886,
+                "rows": [
+                  "end"
+                ],
+                "tex": "\\text{goal}"
+              }
+            ]
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Check by playing the year forward. Take out five fifty-five: twenty-six hundred is left.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "answer",
+              "tex": "\\$3{,}155"
+            },
+            {
+              "do": "show",
+              "target": "m.goal",
+              "at": "Check"
+            },
+            {
+              "do": "copy",
+              "target": "m.start",
+              "to": "m.mid",
+              "at": "Take"
+            },
+            {
+              "do": "grow",
+              "target": "m.mid",
+              "by": -555,
+              "at": "out"
+            },
+            {
+              "do": "write",
+              "tex": "3155-555=2600",
+              "fresh": true,
+              "at": "left"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Then it grows eleven percent and lands exactly on the goal: twenty-eight eighty-six.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "copy",
+              "target": "m.mid",
+              "to": "m.end",
+              "at": "Then"
+            },
+            {
+              "do": "grow",
+              "target": "m.end",
+              "times": 1.11,
+              "as": "int",
+              "name": "interest",
+              "at": "grows"
+            },
+            {
+              "do": "write",
+              "tex": "2600\\times 1.11=2886",
+              "at": "lands"
+            },
+            {
+              "do": "highlight",
+              "target": "m.goal",
+              "at": "goal"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "points": {
+          "O": [
+            0,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "m",
+            "tape": "O",
+            "w": 14,
+            "upright": true,
+            "unit": "$",
+            "totals": true,
+            "start": true,
+            "rows": [
+              {
+                "id": "start",
+                "name": "Start",
+                "pieces": []
+              },
+              {
+                "id": "mid",
+                "name": "after $\\times 1.07$",
+                "pieces": []
+              },
+              {
+                "id": "end",
+                "name": "after $-749$",
+                "pieces": [
+                  {
+                    "id": "all",
+                    "n": 6206
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now change the order. Earn seven percent at year-end, which means times one point zero seven, then withdraw seven hundred forty-nine dollars just after. End with six thousand two hundred six dollars. How much at the start?",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "\\$\\,?\\xrightarrow{\\;\\times 1.07\\;}\\xrightarrow{\\;-\\$749\\;}\\$6{,}206"
+            },
+            {
+              "do": "problem",
+              "text": "Earn 7% at year-end, then withdraw 749 dollars just after. End with 6,206 dollars. How much at the start?"
+            },
+            {
+              "do": "highlight",
+              "target": "m.mid",
+              "at": "Earn",
+              "until": "withdraw",
+              "ink": "own"
+            },
+            {
+              "do": "highlight",
+              "target": "m.end",
+              "at": "withdraw",
+              "until": "End",
+              "ink": "own"
+            },
+            {
+              "do": "highlight",
+              "target": "m.end",
+              "at": "End",
+              "until": "How"
+            },
+            {
+              "do": "highlight",
+              "target": "m.start",
+              "at": "How",
+              "ink": "own"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "This time the withdrawal was last, so it comes back first, full size: six thousand nine hundred fifty-five dollars.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Undo the withdrawal first."
+            },
+            {
+              "do": "copy",
+              "target": "m.end",
+              "to": "m.mid",
+              "at": "withdrawal"
+            },
+            {
+              "do": "grow",
+              "target": "m.mid",
+              "by": 749,
+              "as": "back",
+              "name": "withdrawal",
+              "at": "back"
+            },
+            {
+              "do": "highlight",
+              "target": "m.mid.back",
+              "at": "full",
+              "until": "six",
+              "ink": "own"
+            },
+            {
+              "do": "write",
+              "tex": "\\$6{,}206+\\$749=\\$6{,}955",
+              "at": "full"
+            },
+            {
+              "do": "highlight",
+              "target": "m.mid",
+              "at": "six",
+              "ink": "own"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "That whole amount grew by seven percent, so divide by one point zero seven. The start was six thousand five hundred dollars.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\$6{,}955\\div 1.07=\\$6{,}500",
+              "at": "divide"
+            },
+            {
+              "do": "copy",
+              "target": "m.mid",
+              "to": "m.start",
+              "at": "whole"
+            },
+            {
+              "do": "grow",
+              "target": "m.start",
+              "by": -455,
+              "name": "interest",
+              "at": "divide"
+            },
+            {
+              "do": "answer",
+              "tex": "\\$6{,}500",
+              "at": "start"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Check forward: grown, then seven forty-nine taken out, it leaves sixty-two oh six.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\$6{,}500\\times 1.07=\\$6{,}955",
+              "at": "grown"
+            },
+            {
+              "do": "write",
+              "tex": "\\$6{,}955-\\$749=\\$6{,}206",
+              "at": "taken"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "If the withdrawal came first, divide, then add. If it came last, add, then divide.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Withdraw first: divide, then add.",
+              "at": "first"
+            },
+            {
+              "do": "text",
+              "text": "Withdraw last: add, then divide.",
+              "at": "last"
+            },
+            {
+              "do": "highlight",
+              "target": "m.mid.back",
+              "at": "add",
+              "nth": 2,
+              "until": "divide",
+              "untilNth": 2,
+              "ink": "own"
+            },
+            {
+              "do": "highlight",
+              "target": "m.start",
+              "at": "divide",
+              "nth": 2,
+              "ink": "own"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Undo growth by dividing by its factor; undo a withdrawal by adding it back in full. Socks go on first, but shoes come off first: start at the end, and undo the last thing first.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "m.start",
+              "at": "dividing",
+              "until": "undo",
+              "untilNth": 2,
+              "ink": "own"
+            },
+            {
+              "do": "highlight",
+              "target": "m.mid.back",
+              "at": "adding",
+              "until": "Socks",
+              "ink": "own"
+            },
+            {
+              "do": "highlight",
+              "target": "m.end",
+              "at": "end",
+              "ink": "own"
+            },
+            {
+              "do": "text",
+              "text": "Undo the last thing first.",
+              "at": "start"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

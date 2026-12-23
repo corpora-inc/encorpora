@@ -66,6 +66,11 @@ test("a standard is not practiced years before its grade", () => {
   assert.deepEqual(new Set(graph.earlyStandards), known);
 });
 
+test("every problem type names the tasks it practices, and no task has two names", () => {
+  assert.deepEqual(graph.typesWithoutArchetype, []);
+  assert.deepEqual(graph.duplicateArchetypes, []);
+});
+
 test("the graph audit names each fault", () => {
   const skill = (
     id: string,

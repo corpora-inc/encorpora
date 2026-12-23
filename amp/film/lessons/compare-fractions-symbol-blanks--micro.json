@@ -1,0 +1,281 @@
+{
+  "id": "compare-fractions-symbol-blanks--micro",
+  "title": "Compare fractions with one half",
+  "cast": { "teacher": {} },
+  "shots": [
+    {
+      "figure": {
+        "view": [-3, -2.4, 13, 7.0],
+        "points": {
+          "A": [0, 4.6], "B": [0, 1.4],
+          "LA": [-0.35, 3.6], "LB": [-0.35, 0.4],
+          "H1": [6, 5.1], "H2": [6, -1.2], "HB": [6.5, 5.9]
+        },
+        "parts": [
+          { "id": "a", "bar": "A", "w": 12, "h": 2, "title": "", "ink": "accent" },
+          { "id": "b", "bar": "B", "w": 12, "h": 2, "title": "", "ink": "blue" },
+          { "id": "na", "label": "\\tfrac{3}{8}", "at": "LA", "dir": "w", "size": "xl" },
+          { "id": "nb", "label": "\\tfrac{4}{6}", "at": "LB", "dir": "w", "size": "xl" },
+          { "id": "rope", "seg": ["H1", "H2"], "ink": "warm", "w": 5, "dash": true },
+          { "id": "half", "label": "\\tfrac{1}{2}", "at": "H1", "dir": "n", "size": "l", "ink": "warm" },
+          { "id": "bm", "label": "\\text{benchmark}", "at": "HB", "dir": "e", "size": "m", "ink": "warm" }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Which is bigger: three eighths, or four sixths? The box needs one of three symbols: less than, equal to, or greater than.",
+          "do": [
+            { "do": "header", "text": "Compare fractions with one half" },
+            { "do": "problem", "text": "$\\frac{3}{8}\\ \\square\\ \\frac{4}{6}$", "choices": ["$<$", "$=$", "$>$"], "id": "p1" },
+            { "do": "show", "target": "na", "at": "three" },
+            { "do": "show", "target": "nb", "at": "four" },
+            { "do": "draw", "target": "a", "at": "box" },
+            { "do": "draw", "target": "b", "at": "equal" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Both fractions are parts of the same whole, so the two strips are the same length. Cut the top one into eighths and shade three. Cut the bottom one into sixths and shade four.",
+          "do": [
+            { "do": "highlight", "target": ["a", "b"], "ink": "own", "at": "same", "until": "Cut" },
+            { "do": "partition", "target": "a", "into": 8, "at": "eighths" },
+            { "do": "shade", "target": "a", "to": 0.375, "at": "three" },
+            { "do": "partition", "target": "b", "into": 6, "at": "sixths" },
+            { "do": "shade", "target": "b", "to": 0.6666667, "at": "four" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now hang a line at exactly one half of the strip.",
+          "do": [
+            { "do": "draw", "target": "rope", "at": "hang" },
+            { "do": "show", "target": "half", "at": "half" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "This line is our benchmark: a number we know well, that we measure other numbers against. One half is easy to find: it is always half the pieces.",
+          "pause": 0.6,
+          "do": [
+            { "do": "show", "target": "bm", "at": "benchmark" },
+            { "do": "highlight", "target": "rope", "ink": "own", "at": "measure", "until": "easy" },
+            { "do": "highlight", "target": "rope", "ink": "own", "at": "always" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The top strip has eight pieces. Half the strip is half the pieces, and half of eight is four. Three eighths has only three, so it stops short of the half line.",
+          "do": [
+            { "do": "highlight", "target": "a.whole", "at": "eight", "until": "Half" },
+            { "do": "highlight", "target": "rope", "ink": "own", "at": "Half", "until": "Three" },
+            { "do": "highlight", "target": "a.part", "at": "Three", "hold": 1 },
+            { "do": "write", "tex": "\\tfrac{3}{8} < \\tfrac{4}{8} = \\tfrac{1}{2}", "note": "\\text{half of 8 is 4}", "at": "short", "id": "w1" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The bottom strip has six pieces, and half of six is three. Four sixths has four, so it goes past the half line.",
+          "do": [
+            { "do": "highlight", "target": "b.part", "at": "Four", "hold": 1 },
+            { "do": "write", "tex": "\\tfrac{4}{6} > \\tfrac{3}{6} = \\tfrac{1}{2}", "note": "\\text{half of 6 is 3}", "fresh": true, "at": "past", "id": "w2" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "One is less than a half, the other is more than a half. So three eighths is less than four sixths. The open mouth of the symbol faces four sixths, the bigger one.",
+          "pause": 1.6,
+          "do": [
+            { "do": "highlight", "target": "a.part", "ink": "own", "at": "One", "until": "other" },
+            { "do": "highlight", "target": "b.part", "ink": "own", "at": "other", "until": "So" },
+            { "do": "answer", "tex": "\\tfrac{3}{8}\\ \\cg{<}\\ \\tfrac{4}{6}", "at": "So" },
+            { "do": "highlight", "target": "nb", "ink": "own", "at": "faces" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "One is under the half, one is over it, so we know which is bigger without making same-size pieces.",
+          "pause": 0.8,
+          "do": [
+            { "do": "highlight", "target": "a.part", "ink": "own", "at": "under", "until": "over" },
+            { "do": "highlight", "target": "b.part", "ink": "own", "at": "over", "until": "know" },
+            { "do": "highlight", "target": "rope", "ink": "own", "at": "without" }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [-3, -2.4, 13, 7.0],
+        "points": {
+          "A": [0, 4.6], "B": [0, 1.4],
+          "LA": [-0.35, 3.6], "LB": [-0.35, 0.4],
+          "H1": [6, 5.1], "H2": [6, -1.2]
+        },
+        "parts": [
+          { "id": "a", "bar": "A", "w": 12, "h": 2, "title": "", "ink": "accent", "divisions": 10, "start": true },
+          { "id": "b", "bar": "B", "w": 12, "h": 2, "title": "", "ink": "blue", "divisions": 12, "start": true },
+          { "id": "na", "label": "\\tfrac{4}{10}", "at": "LA", "dir": "w", "size": "xl", "start": true },
+          { "id": "nb", "label": "\\tfrac{6}{12}", "at": "LB", "dir": "w", "size": "xl", "start": true },
+          { "id": "rope", "seg": ["H1", "H2"], "ink": "warm", "w": 5, "dash": true, "start": true },
+          { "id": "half", "label": "\\tfrac{1}{2}", "at": "H1", "dir": "n", "size": "l", "ink": "warm", "start": true }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now four tenths and six twelfths. Which symbol goes in the box?",
+          "do": [
+            { "do": "clear" },
+            { "do": "problem", "text": "$\\frac{4}{10}\\ \\square\\ \\frac{6}{12}$", "choices": ["$<$", "$=$", "$>$"], "id": "p2" },
+            { "do": "shade", "target": "a", "to": 0.4, "at": "four" },
+            { "do": "shade", "target": "b", "to": 0.5, "at": "six" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Half of ten is five. Four tenths has only four, so it is below the half line.",
+          "do": [
+            { "do": "highlight", "target": "a.part", "at": "Four", "hold": 1 },
+            { "do": "write", "tex": "\\tfrac{4}{10} < \\tfrac{5}{10} = \\tfrac{1}{2}", "note": "\\text{half of 10 is 5}", "at": "below" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Half of twelve is six, and six twelfths has exactly six. It sits right on the line: six twelfths equals one half. Twelve pieces, and still exactly one half.",
+          "do": [
+            { "do": "highlight", "target": "b.part", "at": "exactly", "hold": 1 },
+            { "do": "highlight", "target": "rope", "ink": "own", "at": "sits" },
+            { "do": "write", "tex": "\\tfrac{6}{12} = \\tfrac{1}{2}", "note": "\\text{half of 12 is 6}", "fresh": true, "at": "equals" },
+            { "do": "highlight", "target": "b.whole", "at": "Twelve", "until": "still" },
+            { "do": "highlight", "target": "rope", "ink": "own", "at": "still" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Less than a half, against exactly a half. So four tenths is less than six twelfths.",
+          "pause": 1.6,
+          "do": [
+            { "do": "answer", "tex": "\\tfrac{4}{10}\\ \\cg{<}\\ \\tfrac{6}{12}", "at": "So" }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [-3, -2.4, 13, 7.0],
+        "points": {
+          "A": [0, 4.6], "B": [0, 1.4],
+          "LA": [-0.35, 3.6], "LB": [-0.35, 0.4],
+          "H1": [6, 5.1], "H2": [6, -1.2]
+        },
+        "parts": [
+          { "id": "a", "bar": "A", "w": 12, "h": 2, "title": "", "ink": "accent", "divisions": 8, "start": true },
+          { "id": "b", "bar": "B", "w": 12, "h": 2, "title": "", "ink": "blue", "divisions": 4, "start": true },
+          { "id": "na", "label": "\\tfrac{7}{8}", "at": "LA", "dir": "w", "size": "xl", "start": true },
+          { "id": "nb", "label": "\\tfrac{3}{4}", "at": "LB", "dir": "w", "size": "xl", "start": true },
+          { "id": "rope", "seg": ["H1", "H2"], "ink": "warm", "w": 5, "dash": true, "start": true },
+          { "id": "half", "label": "\\tfrac{1}{2}", "at": "H1", "dir": "n", "size": "l", "ink": "warm", "start": true }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Last one: seven eighths and three fourths.",
+          "do": [
+            { "do": "clear" },
+            { "do": "problem", "text": "$\\frac{7}{8}\\ \\square\\ \\frac{3}{4}$", "choices": ["$<$", "$=$", "$>$"], "id": "p3" },
+            { "do": "shade", "target": "a", "to": 0.875, "at": "seven" },
+            { "do": "shade", "target": "b", "to": 0.75, "at": "three" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Half of eight is four, and seven is more than four, so seven eighths is past the half line.",
+          "do": [
+            { "do": "highlight", "target": "a.part", "at": "seven", "hold": 1 },
+            { "do": "write", "tex": "\\tfrac{7}{8} > \\tfrac{4}{8} = \\tfrac{1}{2}", "note": "\\text{half of 8 is 4}", "at": "past" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Half of four is two, and three is more than two, so three fourths is past it too. Both are over the half, so this time the half line cannot decide.",
+          "do": [
+            { "do": "highlight", "target": "b.part", "at": "three", "hold": 1 },
+            { "do": "write", "tex": "\\tfrac{3}{4} > \\tfrac{2}{4} = \\tfrac{1}{2}", "note": "\\text{half of 4 is 2}", "fresh": true, "at": "past" },
+            { "do": "highlight", "target": "rope", "ink": "own", "at": "cannot" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So make the pieces the same size. Cut each fourth in two, and three fourths becomes six eighths.",
+          "do": [
+            { "do": "partition", "target": "b", "into": 8, "at": "Cut" },
+            { "do": "write", "tex": "\\tfrac{3}{4} = \\tfrac{6}{8}", "fresh": true, "at": "becomes" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Seven eighths against six eighths: seven pieces beat six pieces of the same size. So seven eighths is greater than three fourths.",
+          "pause": 1.6,
+          "do": [
+            { "do": "highlight", "target": "a.part", "at": "seven" },
+            { "do": "answer", "tex": "\\tfrac{7}{8}\\ \\cg{>}\\ \\tfrac{3}{4}", "at": "So" }
+          ]
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "So, hold each fraction up to one half.",
+          "do": [
+            { "do": "clear" },
+            { "do": "header", "text": "Compare fractions with one half" },
+            { "do": "text", "text": "Hold each fraction up to one half.", "at": "hold" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Is it less than a half, exactly a half, or more than a half?",
+          "do": [
+            { "do": "text", "text": "Less than, equal to, or more than $\\tfrac{1}{2}$?", "at": "less" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "If one is under the half and the other is on it or over it, the half tells you which is bigger, and you are done.",
+          "do": [
+            { "do": "text", "text": "One under, one on or over: done.", "at": "under" },
+            { "do": "write", "tex": "\\tfrac{3}{8} < \\tfrac{1}{2} < \\tfrac{4}{6}", "fresh": true, "at": "over" },
+            { "do": "write", "tex": "\\tfrac{4}{10} < \\tfrac{1}{2} = \\tfrac{6}{12}", "fresh": true, "at": "bigger" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "If both are over the half, or both under it, rewrite them so the pieces are the same size, as we did with fourths and eighths.",
+          "do": [
+            { "do": "text", "text": "Both over or both under: make the pieces the same size, then count shaded pieces.", "at": "both" },
+            { "do": "write", "tex": "\\tfrac{3}{4} = \\tfrac{6}{8}", "fresh": true, "at": "same" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Then the one with more shaded pieces is bigger.",
+          "do": [
+            { "do": "write", "tex": "\\tfrac{7}{8} > \\tfrac{6}{8}", "fresh": true, "at": "shaded" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "And when you write the symbol, remember: the open mouth always faces the bigger number.",
+          "pause": 2,
+          "do": [
+            { "do": "text", "text": "The open mouth of $<$ or $>$ faces the bigger number.", "at": "mouth" }
+          ]
+        }
+      ]
+    }
+  ]
+}
