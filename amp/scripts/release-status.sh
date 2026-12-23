@@ -30,6 +30,9 @@
 # (by its own run, or by the head of its push, which may be this very commit).
 # Otherwise it is held, and the poll passes over it:
 #   held: amp/ last changed in 5d1c0e77aa01, red: amp-core failure
+# An amp/ commit CI passed while skipping `amp` (a film lesson: nothing AMP's
+# checks cover) is `skipped`: no release itself, and it holds nothing. The
+# amp/ commit before it decides.
 # A red or pending commit keeps its own verdict.
 set -euo pipefail
 repo=corpora-inc/encorpora
@@ -101,10 +104,10 @@ later() {
     jq -r --arg next "$next" '[.commits[].sha] | (index($next) // length) as $n | .[0:$n][]'
 }
 
-# verdict <sha>: "green", or "red: …", "pending: …", "not run: …"; then a tab
+# verdict <sha>: "green", or "red: …", "pending: …", "skipped: …", "not run: …"; then a tab
 # and, when green, the time it went green (its later required check).
 verdict() {
-  local runs suite results collected='[]'
+  local runs suite results collected='[]' skipped=""
   runs=$(api "repos/$repo/actions/runs?head_sha=$1&per_page=20" |
     jq -c '[.workflow_runs[] | select(.name == "CI") | {suite: .check_suite_id, status}]')
   [ "$(jq length <<<"$runs")" -gt 0 ] || { printf 'not run: no CI run\t\n'; return; }
@@ -116,34 +119,46 @@ verdict() {
       'map(select(.result == "success") | .name) | unique == ($required | sort)' <<<"$results" > /dev/null; then
       printf 'green\t%s\n' "$(jq -r 'map(.at) | max' <<<"$results")"; return
     fi
+    # CI passed and skipped a required check: it judged that the commit
+    # changes nothing the check covers.
+    [ -n "$skipped" ] || skipped=$(jq -r --argjson required "$required" '
+      if (map(select(.result == "success" or .result == "skipped") | .name) | unique) == ($required | sort) and any(.[]; .result == "success")
+      then map(select(.result == "skipped") | .name) | unique | join(", ") else "" end' <<<"$results")
     collected=$(jq -c --argjson more "$results" '. + $more' <<<"$collected")
   done
-  jq -r --argjson runs "$runs" '
+  jq -r --argjson runs "$runs" --arg skipped "$skipped" '
     map(select(.result | IN("failure", "timed_out", "startup_failure", "action_required"))
       | "\(.name) \(.result | gsub("_"; " "))") | unique as $failed
     | if ($failed | length) > 0 then "red: \($failed | join(", "))"
       elif any($runs[]; .status != "completed") or any(.[]; .result | IN("queued", "in_progress", "pending", "waiting", "requested"))
         then "pending: CI running or queued"
+      elif $skipped != "" then "skipped: CI skipped \($skipped); the rest passed"
       else "not run: cancelled, skipped or superseded" end | . + "\t"' <<<"$collected"
 }
 # merged <sha>: when its pull request merged. pushed <sha>: CI ran for a push of it.
 merged() { api "repos/$repo/commits/$1/pulls" | jq -r 'map(select(.merged_at))[0].merged_at // empty'; }
 pushed() { api "repos/$repo/actions/runs?head_sha=$1&event=push&per_page=20" | jq -e 'any(.workflow_runs[]; .name == "CI")' > /dev/null; }
-# app_before <sha>: the newest commit at or before it that changes this directory.
-app_before() {
+# app_under <sha>: the commits at or before it that change this directory,
+# newest first, at most 10.
+app_under() {
   jq -r --arg s "$1" '([.[].sha] | index($s)) as $i
-    | if $i == null then empty else first(.[$i:][] | select(.app) | .sha) end' <<<"$commits"
+    | if $i == null then empty else [.[$i:][] | select(.app) | .sha][0:10][] end' <<<"$commits"
 }
 # judge <sha>: judge_own, and a green commit that leaves this directory alone
-# is held unless the commit that last changed it is green.
+# is held unless the commit that last changed it is green (one CI skipped
+# passes the question to the commit before it).
 judge() {
   local own under other
   own=$(judge_own "$1")
-  under=$(app_before "$1")
-  if [[ $own != green* ]] || [ -z "$under" ] || [ "$under" = "$1" ]; then echo "$own"; return; fi
-  other=$(judge_own "$under" app)
-  if [[ $other == green* ]]; then echo "$own"
-  else printf 'held: %s/ last changed in %s, %s\t\n' "$app" "${under:0:12}" "${other%%$'\t'*}"; fi
+  if [[ $own != green* ]]; then echo "$own"; return; fi
+  for under in $(app_under "$1"); do
+    if [ "$under" = "$1" ]; then echo "$own"; return; fi
+    other=$(judge_own "$under" app)
+    if [[ $other == green* ]]; then echo "$own"; return; fi
+    [[ $other == skipped* ]] && continue
+    printf 'held: %s/ last changed in %s, %s\t\n' "$app" "${under:0:12}" "${other%%$'\t'*}"; return
+  done
+  printf 'held: no verdict for %s/ under it\t\n' "$app"
 }
 # judge_own <sha> [app]: verdict, or for a commit inside a push, that of the
 # push's head. With `app` the question is only whether this directory's tree
