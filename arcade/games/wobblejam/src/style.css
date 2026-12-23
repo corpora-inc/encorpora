@@ -1802,10 +1802,8 @@ canvas.unwon {
 .hud-call {
   position: absolute;
   left: 0;
-  right: 0;
   /* As wide as its words, so that what it covers can be known (hud.ts, placeCall). */
-  width: fit-content;
-  margin: 0 auto;
+  width: max-content;
   top: 58px;
   line-height: 1.15;
   text-align: center;
@@ -1830,6 +1828,9 @@ canvas.unwon {
 .call-text {
   display: block;
 }
+.hud-call.wordless .call-text {
+  display: none;
+}
 .call-bell {
   position: relative;
   width: 44px;
@@ -1838,6 +1839,8 @@ canvas.unwon {
   background: #ffffff;
   box-shadow: 0 0 0 4px var(--lemon-deep), 0 4px 0 4px rgba(42, 24, 64, 0.35);
   margin-bottom: 6px;
+  /* As much smaller as its words. */
+  zoom: var(--fit, 1);
 }
 .call-bell .bell-icon {
   left: 14px;

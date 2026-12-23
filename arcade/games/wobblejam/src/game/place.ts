@@ -4,16 +4,42 @@
 /** A thing on screen a call must not cover, in CSS pixels. */
 export type Box = { readonly left: number; readonly top: number; readonly right: number; readonly bottom: number }
 
+/** Where a call goes: its middle, its top, and how large, 1 as drawn. */
+export type Spot = { readonly x: number; readonly top: number; readonly size: number }
+
+/** A call shrinks by these steps, and no smaller. */
+const SIZES = [1, 0.92, 0.84, 0.76, 0.68, 0.6, 0.52, 0.44] as const
+
 /**
- * The top of a call: the highest place from `from` down where it covers none
- * of `taken` (the child's own number, the goals, a toast). A call that already
- * stands clear stays where it is (`now`). With no clear place it goes to the top.
+ * Where a call of this width and height covers none of `taken` (the numbers,
+ * the goals, a toast, the bonk button) and stays in the room. Full size
+ * comes first: in the middle, as high as it can be; then beside what is in the
+ * way. Only with no such place is it made smaller. One that stands clear stays
+ * where it is (`now`). Null: there is no place at all.
  */
-export function callTop(call: { readonly left: number; readonly right: number; readonly height: number }, from: number, to: number, taken: readonly Box[], now: number | null = null): number {
-  const clear = (top: number) => taken.every((b) => b.right <= call.left || b.left >= call.right || b.bottom <= top || b.top >= top + call.height)
-  if (now !== null && now >= from && now + call.height <= to && clear(now)) return now
-  for (const top of [from, ...taken.map((b) => Math.ceil(b.bottom) + 2)].sort((a, b) => a - b)) if (top >= from && top + call.height <= to && clear(top)) return top
-  return from
+export function placeCall(call: { readonly width: number; readonly height: number }, room: Box, taken: readonly Box[], now: Spot | null = null, sizes: readonly number[] = SIZES): Spot | null {
+  const middle = (room.left + room.right) / 2
+  const clear = ({ x, top, size }: Spot) => {
+    const [left, right, bottom] = [x - (call.width * size) / 2, x + (call.width * size) / 2, top + call.height * size]
+    if (left < room.left || right > room.right || top < room.top || bottom > room.bottom) return false
+    return taken.every((b) => b.right <= left || b.left >= right || b.bottom <= top || b.top >= bottom)
+  }
+  if (now && clear(now)) return now
+  for (const size of sizes) {
+    const half = (call.width * size) / 2
+    // Just under something, or just over it.
+    const tops = [room.top, ...taken.flatMap((b) => [Math.ceil(b.bottom) + 1, Math.floor(b.top - call.height * size) - 1])].sort((a, b) => a - b)
+    const beside = taken.flatMap((b) => [Math.ceil(b.right + half) + 1, Math.floor(b.left - half) - 1]).sort((a, b) => Math.abs(a - middle) - Math.abs(b - middle))
+    for (const xs of [[middle], beside]) {
+      for (const top of tops) {
+        for (const x of xs) {
+          const spot = { x, top, size }
+          if (clear(spot)) return spot
+        }
+      }
+    }
+  }
+  return null
 }
 
 /** The kick after a hit of `amount`: hits close together keep the strongest, and one on its own is only itself. */

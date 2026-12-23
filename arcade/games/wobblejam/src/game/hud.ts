@@ -15,7 +15,7 @@ import { countOf, score, type State, standings, teamScores } from "../sim/sim.ts
 import { type Look, paintPortrait } from "./art.ts"
 import { h } from "./dom.ts"
 import { goalIcon } from "./icons.ts"
-import { type Box, callTop } from "./place.ts"
+import { type Box, placeCall, type Spot } from "./place.ts"
 
 type Chip = { root: HTMLElement; face: HTMLCanvasElement; num: HTMLElement; id: number; shown: number }
 
@@ -31,8 +31,11 @@ export class Hud {
   private readonly ask: HTMLElement
   private readonly top: HTMLElement
   private readonly filled: number[] = []
-  private callAt: number | null = null
-  private toastAt: number | null = null
+  private callAt: Spot | null = null
+  private callSize: { width: number; height: number; font: number; screen: string } | null = null
+  /** The numbers as last drawn. */
+  private badges: readonly Box[] = []
+  private toastAt: Spot | null = null
   private readonly call: HTMLElement
   private readonly count: HTMLElement
   private readonly toast: HTMLElement
@@ -89,6 +92,7 @@ export class Hud {
     this.callTimer = 0
     this.callAt = null
     this.toast.className = "hud-toast"
+    this.badges = []
     this.goalBox.replaceChildren()
     this.goalStars.length = 0
     for (let i = 0; i < goals.length; i++) {
@@ -237,6 +241,7 @@ export class Hud {
       this.callTimer = 0
       this.callAt = null
     }
+    this.badges = badges
     if (this.toastTimer) this.placeToast(badges)
     if (this.callTimer) this.placeCall(badges)
     if (this.toastTimer && now > this.toastTimer) {
@@ -285,31 +290,67 @@ export class Hud {
 
   /** The toast hangs under the strip, clear of the hearts, the goals and the child's own number. */
   private placeToast(badges: readonly Box[]): void {
-    const w = this.toast.offsetWidth
-    const mid = this.root.clientWidth / 2
-    const at = callTop({ left: mid - w / 2, right: mid + w / 2, height: this.toast.offsetHeight + 4 }, Math.round(this.top.getBoundingClientRect().bottom + 6), this.root.clientHeight * 0.86, this.taken([this.hearts, this.goalBox], badges), this.toastAt)
-    if (at === this.toastAt) return
+    const size = { width: this.toast.offsetWidth, height: this.toast.offsetHeight + 4 }
+    const at = placeCall(size, this.open(), this.taken([this.hearts, this.goalBox, ...this.bonk()], badges), this.toastAt, [1])
+    if (!at || at === this.toastAt) return
     this.toastAt = at
-    this.toast.style.top = `${at + 2}px`
+    this.toast.style.left = `${at.x}px`
+    this.toast.style.top = `${at.top + 2}px`
   }
 
-  /** A call goes in the band under the strip, and out of the way of the child's own number, the goals and a toast. */
-  private placeCall(badges: readonly Box[]): void {
-    const taken = this.taken([this.hearts, this.goalBox], badges)
-    if (this.toastTimer > 0 && this.toastAt !== null) {
-      const r = this.toast.getBoundingClientRect()
-      taken.push({ left: r.left, right: r.right, top: this.toastAt, bottom: this.toastAt + this.toast.offsetHeight + 4 })
-    }
+  /** Where a call or a toast may go: under the strip, off the edges and the very bottom. */
+  private open(): Box {
     const strip = this.top.getBoundingClientRect()
-    // It lands a little larger than it stays (style.css, `call`).
-    const grow = 0.06
-    const [w, tall] = [this.call.offsetWidth, this.call.offsetHeight]
-    const left = this.call.offsetLeft - w * grow
-    const air = Math.ceil(tall * grow)
-    const at = callTop({ left, right: left + w * (1 + 2 * grow), height: tall + 2 * air }, Math.round(strip.bottom + 6), this.root.clientHeight * 0.86, taken, this.callAt)
+    return { left: 8, top: Math.round(strip.bottom + 6), right: this.root.clientWidth - 8, bottom: this.root.clientHeight * 0.86 }
+  }
+
+  private bonk(): HTMLElement[] {
+    const el = document.querySelector<HTMLElement>(".bonk")
+    return el ? [el] : []
+  }
+
+  /** A call as large as it is drawn when nothing is in the way: measured, so that any font will do. */
+  private measureCall(): { width: number; height: number; font: number; screen: string } {
+    this.call.classList.remove("wordless")
+    this.call.style.fontSize = ""
+    this.call.style.setProperty("--fit", "1")
+    return { width: this.call.offsetWidth, height: this.call.offsetHeight, font: Number.parseFloat(getComputedStyle(this.call).fontSize), screen: `${this.root.clientWidth}x${this.root.clientHeight}` }
+  }
+
+  /** A call goes in the band under the strip, and off the numbers, the goals, a toast and the bonk button: aside, lower, or smaller (place.ts). */
+  private placeCall(badges: readonly Box[]): void {
+    const taken = this.taken([this.hearts, this.goalBox, ...this.bonk()], badges)
+    if (this.toastTimer > 0 && this.toastAt) {
+      const { x, top } = this.toastAt
+      const half = this.toast.offsetWidth / 2
+      taken.push({ left: x - half, right: x + half, top, bottom: top + this.toast.offsetHeight + 4 })
+    }
+    if (this.callSize?.screen !== `${this.root.clientWidth}x${this.root.clientHeight}`) {
+      this.callSize = this.measureCall()
+      this.callAt = null
+    }
+    // It lands a little larger than it stays (style.css, `call` and `land`).
+    const air = 1.12
+    const { width, height, font } = this.callSize
+    const at = placeCall({ width: width * air, height: height * air }, this.open(), taken, this.callAt)
+    // No room for the words at any size: the bell swings alone, and any other call waits its turn unseen.
+    this.call.classList.toggle("wordless", at === null)
+    if (at === null) {
+      this.callAt = null
+      const bell = 56
+      const spot = placeCall({ width: bell, height: bell }, this.open(), taken)
+      if (!spot) return
+      this.call.style.setProperty("--fit", "1")
+      this.call.style.left = `${spot.x - 22}px`
+      this.call.style.top = `${spot.top + 6}px`
+      return
+    }
     if (at === this.callAt) return
     this.callAt = at
-    this.call.style.top = `${at + air}px`
+    this.call.style.fontSize = `${font * at.size}px`
+    this.call.style.setProperty("--fit", String(at.size))
+    this.call.style.left = `${at.x - (width * at.size) / 2}px`
+    this.call.style.top = `${at.top + (height * at.size * (air - 1)) / 2}px`
   }
 
   /** The round is over, and says so at once: the bell swings, a call, everything else goes quiet. */
@@ -327,15 +368,12 @@ export class Hud {
   shout(text: string, now: number, tone: "good" | "bad" | "gold" | undefined = undefined, ms = 1100, bell = false): void {
     this.call.replaceChildren(...(bell ? [h("span", { class: "call-bell", attrs: { "aria-hidden": "true" } }, h("span", { class: "bell-icon" }))] : []), h("span", { class: "call-text", text }))
     this.call.className = "hud-call"
-    // Never wider than the screen, whatever the font.
-    this.call.style.fontSize = ""
-    const room = (this.root.clientWidth || window.innerWidth) - 24
-    const wide = this.call.offsetWidth * 1.06
-    if (wide > room) this.call.style.fontSize = `${Math.floor((Number.parseFloat(getComputedStyle(this.call).fontSize) * room) / wide)}px`
     this.callAt = null
+    this.callSize = null
     void this.call.offsetWidth
     this.call.className = `hud-call show${bell ? " stay" : ""}${tone ? ` ${tone}` : ""}`
     this.callTimer = now + ms
+    this.placeCall(this.badges)
   }
 
   goalMet(i: number, now: number, ms = 1800): void {

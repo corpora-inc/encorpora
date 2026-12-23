@@ -16,7 +16,7 @@ import { words } from "./lines.ts"
 import { type Box, kickAfter } from "./place.ts"
 import { Renderer } from "./render.ts"
 import type { ScoreState, Sound } from "./sound.ts"
-import { follow, type Frame, framing, project, TILT, toAxes, type View, zoomRange } from "./view.ts"
+import { follow, type Frame, framing, project, screenToWorldDir, TILT, toAxes, type View, zoomRange } from "./view.ts"
 
 export type RoundHooks = {
   /** A word to call out big, over the arena. */
@@ -261,16 +261,18 @@ export class Round {
             this.renderer.cheer(c.x, c.y, mine ? 1.3 : 0.7, mine ? 18 : 9)
             if (mine) {
               this.fx.pow(c.x, c.y, 1.6, 1.4, "#ffd84a", 0.7)
-              this.fx.word(words.draw("bigGold"), c.x, c.y, this.renderer.topOf(e.c) + 1.9, "#ffd84a", true, 1.3)
+              // Under its feet: the number over the tower has just grown, and is what to look at.
+              this.fx.word(words.draw("bigGold"), c.x, c.y, -1.1, "#ffd84a", true, 1.3)
+              // Only the child's own: a rival's, close by, would read as the child's.
+              this.gain("+5", c, true, 1.3)
               this.renderer.shake(e.c, 0.6, "proud")
               this.hold = Math.max(this.hold, 0.09)
             }
-            this.fx.word("+5", c.x, c.y, this.renderer.topOf(e.c) + 0.7, "#ffd84a", mine, 1.3)
             this.sound.bigGold(mine)
             break
           }
           this.sound.grab(c.stack.length, e.c === me, e.k === GOLD)
-          if (e.k === GOLD && e.c === me) this.fx.word("+3", c.x, c.y, 3.2, "#ffd84a", false, 0.9)
+          if (e.k === GOLD && e.c === me) this.gain("+3", c, false, 0.9)
           break
         }
         case "topple": {
@@ -415,6 +417,14 @@ export class Round {
         this.hooks.goal(i)
       }
     }
+  }
+
+  /** What a gold jelly brought, beside the tower, on the side with more room: never over the number it adds to. */
+  private gain(text: string, c: { readonly x: number; readonly y: number }, big: boolean, life: number): void {
+    const v = this.view
+    const side = v && project(v, c.x, c.y)[0] > v.width / 2 ? -1 : 1
+    const [dx, dy] = screenToWorldDir(v?.turned ?? false, side, 0)
+    this.fx.word(text, c.x + dx * 1.5, c.y + dy * 1.5, 1.1, "#ffd84a", big, life)
   }
 
   /** How far along each goal is, for the rings round their pictures. */
