@@ -26,11 +26,11 @@ const BUDGET = 2500
 const TRIES = 20
 const WANT: Record<VariantId, { gentle: number; kind: number; often: number; loose?: boolean }> = {
   classic: { gentle: 80, kind: 240, often: 0.6 },
-  three: { gentle: 30, kind: 100, often: 0.1 },
-  cobweb: { gentle: 40, kind: 80, often: 0.4 },
-  windfall: { gentle: 40, kind: 80, often: 0.3 },
-  burrows: { gentle: 40, kind: 80, often: 0.3 },
-  tangle: { gentle: 20, kind: 80, often: 0.5, loose: true },
+  three: { gentle: 70, kind: 100, often: 0.1 },
+  cobweb: { gentle: 70, kind: 80, often: 0.4 },
+  windfall: { gentle: 70, kind: 80, often: 0.3 },
+  burrows: { gentle: 70, kind: 80, often: 0.3 },
+  tangle: { gentle: 70, kind: 80, often: 0.5, loose: true },
 }
 
 type Found = { seed: number; ease: number; line: string }

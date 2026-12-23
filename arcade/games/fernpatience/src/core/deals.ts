@@ -35,7 +35,9 @@ const DAILY_KIND = 60
 export function dailyDeal(day: string): Deal {
   const v = WEEK[weekday(day)] as VariantId
   const gentle = POOLS[v].gentle
-  const pool = v === "classic" ? [...gentle, ...POOLS[v].kind.slice(0, DAILY_KIND)] : gentle
+  const all = v === "classic" ? [...gentle, ...POOLS[v].kind.slice(0, DAILY_KIND)] : gentle
+  // A patience has its own day of the week: in a list of so many sevens it would see only a seventh of them.
+  const pool = all.length % 7 === 0 ? all.slice(0, -1) : all
   // Days walk through the list in a fixed scrambled order, so none comes back before all have been.
   const stride = [11, 13, 17, 19].find((k) => pool.length % k !== 0) ?? 1
   const at = (dayNumber(day) * stride + (hashSeed(v) % pool.length)) % pool.length

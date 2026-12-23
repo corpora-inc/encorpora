@@ -246,6 +246,31 @@ button:disabled {
   color: var(--soft);
   opacity: 0.62;
 }
+/* A leaf for each whole move Burr can still show. */
+.leaves {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 5px;
+  display: flex;
+  justify-content: center;
+  gap: 3px;
+}
+.leaves i {
+  width: 6px;
+  height: 6px;
+  border-radius: 0 70% 0 70%;
+  box-sizing: border-box;
+  border: 1.5px solid currentColor;
+  opacity: 0.4;
+}
+.leaves i[data-on] {
+  background: currentColor;
+  opacity: 1;
+}
+.round:has(.leaves) .ic {
+  transform: translateY(-4px);
+}
 .round.glow {
   animation: glow 1.4s ease-in-out infinite;
 }
@@ -267,7 +292,6 @@ button:disabled {
 }
 .clock {
   position: absolute;
-  min-width: 46px;
   text-align: center;
   font-weight: 800;
   font-size: 15px;
@@ -1091,6 +1115,15 @@ button:disabled {
   }
   .bar h1 {
     font-size: 21px;
+  }
+  .book .bar {
+    gap: 6px;
+  }
+  /* Two lines where the letters are wide, never into the badge. */
+  .book .bar h1 {
+    font-size: 18px;
+    line-height: 1.1;
+    white-space: normal;
   }
   .badge {
     padding: 0 9px 0 7px;

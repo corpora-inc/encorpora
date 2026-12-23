@@ -17,7 +17,7 @@ const think = (mind: Mind) => {
   assert.equal(mind.thinking, false)
 }
 
-test("following the hint alone wins every patience", () => {
+test("the way Burr knows leads home in every patience", () => {
   for (const v of VARIANTS) {
     const game = new Game({ variant: v.id, mood: "gentle", seed: pools[v.id].gentle[3] as number })
     const mind = new Mind()
@@ -25,10 +25,10 @@ test("following the hint alone wins every patience", () => {
     think(mind)
     for (let i = 0; i < 600 && !game.won; i++) {
       const m = mind.line?.[0]
-      assert.ok(m !== undefined, `${v.id}: no hint after ${i} moves`)
+      assert.ok(m !== undefined, `${v.id}: no way after ${i} moves`)
       assert.ok(game.play(m))
       mind.follow(game, m)
-      assert.equal(mind.thinking, false, "a followed hint needs no new search")
+      assert.equal(mind.thinking, false, "a way followed needs no new search")
     }
     assert.equal(game.won, true)
   }
@@ -121,7 +121,7 @@ test("no line comes back until the others have been said, the frequent ones are 
   // These stand in large letters on a small card, with a clock under them.
   for (const card of ["gift", "nogift", "dug", "notdug"] as const) for (const l of LINES[card]) assert.ok(l.length <= 24, `"${l}" is long for its card`)
   let total = 0
-  for (const often of ["hello", "back", "ace", "home", "turned", "column", "king", "suit", "run", "undo", "around", "hint", "calm", "stuck", "won", "tickle"] as const) assert.ok(LINES[often].length >= 12, often)
+  for (const often of ["hello", "back", "ace", "home", "turned", "column", "king", "suit", "run", "undo", "around", "hint", "show", "calm", "stuck", "won", "tickle"] as const) assert.ok(LINES[often].length >= 12, often)
   for (const [moment, lines] of Object.entries(LINES) as [Moment, readonly string[]][]) {
     total += lines.length
     assert.equal(new Set(lines).size, lines.length)

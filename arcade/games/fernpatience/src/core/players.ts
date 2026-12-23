@@ -36,6 +36,23 @@ export function looks(s: State, m: number): number {
   return s.v.family === "yukon" || s.v.family === "freecell" ? (target.length === 0 ? 1.5 : 3) : 1.5
 }
 
+/** What the simple child does next, or null when nothing looks worth doing. */
+export function simpleStep(s: State, rng: Rng, stray = 2.4): number | null {
+  let best = -1
+  let at: number | null = null
+  for (const m of legalMoves(s)) {
+    if (m === DRAW && !canMove(s, m)) continue
+    const look = looks(s, m)
+    if (look < 0) continue
+    const score = look + rng.next() * stray
+    if (score > best) {
+      best = score
+      at = m
+    }
+  }
+  return at
+}
+
 /** One game by the simple child. Cards home, and whether it won. */
 export function simpleGame(start: State, seed: number, limit = 400): { home: number; won: boolean; moves: number } {
   const rng = new Rng(seed)
@@ -44,19 +61,8 @@ export function simpleGame(start: State, seed: number, limit = 400): { home: num
   let moves = 0
   const patience = 2 * (s.v.draw === 3 ? 10 : 26)
   while (moves < limit && !isWon(s)) {
-    let best = -1
-    let at = 0
-    for (const m of legalMoves(s)) {
-      if (m === DRAW && !canMove(s, m)) continue
-      const look = looks(s, m)
-      if (look < 0) continue
-      const score = look + rng.next() * 2.4
-      if (score > best) {
-        best = score
-        at = m
-      }
-    }
-    if (best < 0) break
+    const at = simpleStep(s, rng)
+    if (at === null) break
     const before = homeCount(s) * 100 - faceDown(s) * 10 - s.stock.length - s.waste.length
     apply(s, at)
     moves++

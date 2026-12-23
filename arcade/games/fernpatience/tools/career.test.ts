@@ -10,7 +10,11 @@ import { Rng } from "../src/core/rng.ts"
 import { apply, canMove, deal, DRAW, isWon, WASTE } from "../src/core/rules.ts"
 import { finish, tapMove } from "../src/core/tap.ts"
 import { variant } from "../src/core/variants.ts"
-import { CHILDREN, type Child, career } from "./career-sim.ts"
+import { careerFaults } from "../../../parts/career/index.ts"
+import { fakeArcade } from "../../../parts/seam/fake.ts"
+import { moved } from "../src/core/ladder.ts"
+import { Seam } from "../src/game/seam.ts"
+import { CHILDREN, type Child, career, onlyPlay } from "./career-sim.ts"
 
 /** Taps before a deal is left. */
 const TAPS = 1200
@@ -33,6 +37,34 @@ test("something new in each of the first ten visits, and no long wait after", ()
     const big = byVisit(news.filter((n) => !/^(find|gold):/.test(n.what)))
     assert.ok(longestGap(big, 100).sessions < 10, `${child.name}, seed ${seed}: ${JSON.stringify(longestGap(big, 100))}`)
   }
+})
+
+test("a child who only taps Play, one deal a visit, something new in each of the first ten visits, and never ten without to the hundredth, though the hand has no thought in it", async () => {
+  for (const child of [...CHILDREN, "tapper"] as const) for (const seed of [1, 2]) {
+    const name = `${typeof child === "string" ? child : child.name}, seed ${seed}`
+    const c = await onlyPlay(child, { seed })
+    // A hand with no thought in it still never waits ten visits; what each of the first ten brings is for a child who plays.
+    if (child !== "tapper") assert.deepEqual(careerFaults(c), [], name)
+    assert.ok(c.longestDry < 10, `${name}: ${c.longestDry} visits with nothing new`)
+    if (child !== "tapper") assert.equal(c.sessions.at(-1)?.totals["patience"], 6, `${name}: Play never led to some patience`)
+  }
+})
+
+test("Play alone, for two hundred deals: none comes back within sixty of its own patience", () => {
+  const seam = new Seam(fakeArcade({ wallet: false, problems: false }).arcade)
+  seam.save.cards = 1100
+  const rng = new Rng(5)
+  const seen: Record<string, number[]> = {}
+  for (let i = 0; i < 200; i++) {
+    const d = seam.playDeal()
+    const list = seen[d.variant] ?? []
+    seen[d.variant] = list
+    assert.ok(!list.slice(-60).includes(d.seed), `deal ${i + 1}, ${d.variant}`)
+    list.push(d.seed)
+    seam.save.played[d.variant]++
+    moved(d.variant, "gentle", seam.save.climb.gentle[d.variant], rng.next() < 0.9)
+  }
+  assert.equal(Object.keys(seen).length, 6)
 })
 
 test("a child who loses is dealt what they can win: careless, simple and patient all keep a fair share", () => {
