@@ -753,7 +753,7 @@ export class Game {
   /** How far the escalation clock has run: the run's time, at the host's pace. */
   private minutes(): number {
     const d = this.dive
-    if (d) return (this.runT * this.pace * d.mercy.pace) / 60 + 0.22 * Math.min(8, d.stage.depth - 1) + (this.stressed ? STRESS.minutes : 0)
+    if (d) return (this.runT * this.pace * d.mercy.pace) / 60 + 0.22 * Math.min(guardianOf(d.stage) === "roly" ? 4 : 8, d.stage.depth - 1) + (this.stressed ? STRESS.minutes : 0)
     return (this.runT * this.pace) / 60 + (this.stressed ? STRESS.minutes : 0)
   }
 
@@ -1970,7 +1970,7 @@ export class Game {
     E.vy[i] = 0
     E.type[i] = type
     const tough = this.dive?.tough
-    E.hp[i] = Math.round(def.hp * (def.guard === undefined ? hpScale(minutes) * (tough?.hp ?? 1) : (tough?.guard ?? 1) + 0.4 * (this.dive?.guards ?? 0)))
+    E.hp[i] = Math.round(def.hp * (def.guard === undefined ? hpScale(minutes) * (tough?.hp ?? 1) : (def.guard === ROLY ? 1.5 + 0.05 * Math.min(12, (this.dive?.stage.depth ?? 5) - 5) : (tough?.guard ?? 1)) + 0.4 * (this.dive?.guards ?? 0)))
     E.maxHp[i] = E.hp[i]
     E.radius[i] = def.radius
     E.flash[i] = 0.6
@@ -2013,7 +2013,7 @@ export class Game {
 
   private director(dt: number, minutes: number): void {
     const want = this.dive
-      ? Math.round(targetPopulation(minutes, this.T.maxEnemies - 40) * (this.stressed ? 1 : 0.7 * this.dive.tough.crowd))
+      ? Math.round(targetPopulation(minutes, this.T.maxEnemies - 40) * (this.stressed ? 1 : 0.7 * this.dive.tough.crowd * (this.rolyIsHere() ? 0.4 : 1)))
       : targetPopulation(minutes, this.T.maxEnemies - 40)
     const deficit = want - this.E.pool.n
     if (this.stressed) {
@@ -2808,7 +2808,8 @@ export class Game {
     s.critPct += diver.luck
     s.areaPct *= 1 + diver.wide / 100
     return {
-      stage, water, tides: new Tides(water.rule, stage.depth, this.rng), tough: toughness(stage.depth, stage.water), mercy: mercy(this.progress.deep),
+      stage, water, tides: new Tides(water.rule, stage.depth, this.rng), // With OLD ROLY the fight is the hard part: the water round him is never tougher than the fifth depth's.
+      tough: toughness(guardianOf(stage) === "roly" ? 5 : stage.depth, stage.water), mercy: mercy(this.progress.deep),
       wish: makeWish(stage, deep.wishes, this.lastWish, this.rng), wished: false, cleared: false, guardAt: stage.depth === 1 || guardianOf(stage) === "roly" ? GUARD_FIRST : GUARD_AT, guards: 0,
       lit: {}, gems: 0, cores: 0, burst: 0, bestBurst: 0, burstT: 0, unhurt: 0, bestUnhurt: 0, chimes: 0, clearT: 0, hush: 0, had: this.progress, earned: 0, told: new Set(), does: diver.does ?? null, slide: -SLIDE_REST, slideX: 0, slideY: 0, pupX: 0, pupY: 0,
     }
@@ -3031,6 +3032,12 @@ export class Game {
     if (b === 0) return
     this.E.x[i] += (dx / d) * b * 52 * dt
     this.E.y[i] += (dy / d) * b * 52 * dt
+  }
+
+  /** The swarm gives OLD ROLY room: while he rolls, fewer come. */
+  private rolyIsHere(): boolean {
+    const d = this.dive
+    return d !== null && !d.cleared && d.guardAt === Number.POSITIVE_INFINITY && guardianOf(d.stage) === "roly"
   }
 
   private rollUp(i: number): void {

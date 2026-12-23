@@ -93,5 +93,6 @@
   },
   "burn": "standard",
   "stress": true,
-  "pilot": true
+  "pilot": true,
+  "music": true
 }

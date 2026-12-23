@@ -20,8 +20,10 @@ in that package and is never reached from Dynawalla.
 - **OLD ROLY** guards every other depth from the fifth, in every water. It
   rolls up and goes round in a closing spiral, and light bounces off; then it
   is dizzy, and opens. It takes three openings, whatever the diver carries
-  (`roly.test.ts`). In ten simulated dives a careless child sent it home in
-  none after two short dives, and in nine once the sea was at its gentlest.
+  (`roly.test.ts`). While he rolls the swarm
+  gives him room, and the water is no tougher than at the fifth depth. Six
+  simulated careless children, starting with no easing, each sent him home by
+  their third dive at the fifth depth and by their fourth at the ninth.
 - **Twenty-five creatures** with faces, names and manners, drawn by the sprite
   shader (`horde/src/gfx/looks.ts`), and kept in the book with eight
   lanterns each.

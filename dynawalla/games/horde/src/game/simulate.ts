@@ -7,7 +7,7 @@ import { freshProgress } from "./progress.ts"
 
 export type Dived = {
   readonly seconds: number; readonly lit: Record<string, number>; readonly awake: number; readonly level: number
-  readonly cleared: boolean; readonly clearedAt: number; readonly wish: string; readonly wished: boolean; readonly panels: number; readonly panelTimes: number[]
+  readonly cleared: boolean; readonly clearedAt: number; readonly lost: boolean; readonly wish: string; readonly wished: boolean; readonly panels: number; readonly panelTimes: number[]
 }
 
 const rngOf = (seed: number) => {
@@ -60,5 +60,5 @@ export function dive(options: {
     }
   }
   const d = g.dive
-  return { seconds: g.runT, lit: { ...d.lit }, awake: g.kills, level: g.level, cleared: d.cleared, clearedAt, wish: d.wish.kind, wished: d.wished, panels: panelTimes.length, panelTimes }
+  return { seconds: g.runT, lit: { ...d.lit }, awake: g.kills, level: g.level, cleared: d.cleared, clearedAt, lost: d.guards > 0 && !d.cleared && g.mode === "over", wish: d.wish.kind, wished: d.wished, panels: panelTimes.length, panelTimes }
 }

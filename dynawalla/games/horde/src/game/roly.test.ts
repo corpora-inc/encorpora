@@ -2,6 +2,7 @@
 // being beaten. The real game, and then a careless child in it.
 import assert from "node:assert/strict"
 import { test } from "node:test"
+import { type Deep, freshDeep, recordDive } from "./deep.ts"
 import { E_INDEX } from "./enemies.ts"
 import { headless, inside, type Insides } from "./headless.ts"
 import { dive } from "./simulate.ts"
@@ -74,9 +75,21 @@ test("left alone it opens and shuts by itself, for as long as it is there", () =
   }
 })
 
-test("a careless child, after a few short dives, sends it home within a few tries", () => {
-  const tries = [1, 2, 3, 4].map((seed) => dive({ child: "careless", seed, water: 0, start: "swarm", slain: 9000, cap: 190, deep: { short: 4, cleared: [4, 3, 3, 2, 2, 1] } }))
-  const won = tries.filter((d) => d.cleared)
-  assert.ok(won.length >= 2, `${won.length} of four: ${tries.map((d) => Math.round(d.seconds)).join(", ")} s`)
-  for (const d of won) assert.ok((d.lit["roly"] ?? 0) >= 1 && d.clearedAt > 46, "it comes at 38 s, and takes three openings")
+test("a careless child who starts with no help sends it home within six dives, at the fifth depth and the ninth", () => {
+  for (const depth of [5, 9]) {
+    for (const child of [1, 2, 3]) {
+      let deep: Deep = { ...freshDeep(), cleared: [depth - 1, 5, 5, 4, 4, 3, 2] }
+      let won = 0
+      const lasted: number[] = []
+      for (let n = 1; n <= 6 && won === 0; n++) {
+        const d = dive({ child: "careless", seed: child * 100 + n, water: 0, start: "swarm", slain: 9000, cap: 150, deep })
+        lasted.push(Math.round(d.seconds))
+        deep = recordDive(deep, { water: 0, depth, seconds: d.seconds, cleared: d.cleared, wish: d.wished, lost: d.lost, lit: d.lit }).deep
+        if (!d.cleared) continue
+        won = n
+        assert.ok(d.clearedAt > 46, "it comes at 38 s, and takes three openings")
+      }
+      assert.ok(won > 0, `depth ${depth}, child ${child}: not in six dives of ${lasted.join(", ")} s`)
+    }
+  }
 })
