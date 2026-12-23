@@ -287,6 +287,9 @@ test("the last value of a label: value list stays with its label", () => {
     "Week 1 to Week 2: −10; Week 4 to Week 5: +50; Week 5 to Week 6: −20.",
     "Area below 125: $0.8944$. Area below 113.5: $0.0401$.",
     "Savings: 1,200, Rent: 3,450.",
+    // The answer line of a table's blanks: each label names a row and a column.
+    "Answer: Row 2, liters: 4; Row 3, milliliters: 5,000",
+    "Row 2, kilograms: 3; Row 3, grams: 2,000.",
   ];
   for (const text of lists) {
     assert.equal(trailingDisplayMath(text), null, text);
