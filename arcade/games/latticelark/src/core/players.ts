@@ -41,6 +41,8 @@ export function playOut(child: Solver, kind: Kind, turn: number, seed: number, p
   let seconds = 0
   let vain = 0
   let slips = 0
+  /** Steps the bird gave. Being shown a slip is counted by the game as help too, but teaches no step. */
+  let hints = 0
   while (!p.won && seconds < 3600 * 3) {
     seconds += look
     // Twins are plain to see: they are marked.
@@ -75,11 +77,35 @@ export function playOut(child: Solver, kind: Kind, turn: number, seed: number, p
     const hint = p.hint()
     if (!hint) break
     seconds += 12
-    if (hint.clear < 0) p.helped += hint.step?.put ? 0 : 1
+    if (hint.clear < 0) hints++
     p.follow(hint)
     if (hint.clear >= 0) p.removed.fill(0)
   }
-  return { won: p.won, hints: p.helped, seconds, slips }
+  return { won: p.won, hints, seconds, slips }
+}
+
+/** Players who do not think. The sweeper puts one number in every empty square, has the bird sort them, and goes on to the next number; the tapper only taps Hint. */
+export function mindless(how: "sweeper" | "peeker" | "tapper", kind: Kind, turn: number, seed: number): Play {
+  const d = deal(kind, turn, seed)
+  const p = new Play(d.shape, d.givens, d.solution)
+  if (how !== "tapper") {
+    for (let n = 1; n <= kind.size && !p.won; n++) {
+      for (let c = 0; c < p.shape.cells; c++) if (!p.val[c]) p.put(c, n)
+      const hint = p.won ? null : p.hint()
+      if (!hint) continue
+      if (how === "sweeper") p.follow(hint)
+      else {
+        // Looks at what the bird marks, and rubs it out by hand.
+        p.sorted(hint)
+        for (const c of hint.why.targets) p.erase(c)
+      }
+    }
+  }
+  for (let i = 0; i < 400 && !p.won; i++) {
+    const hint = p.hint()
+    if (hint) p.follow(hint)
+  }
+  return p
 }
 
 export type Rate = { readonly won: number; readonly alone: number; readonly hints: number; readonly minutes: number; readonly sitting: number }

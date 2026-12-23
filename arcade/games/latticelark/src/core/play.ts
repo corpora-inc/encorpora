@@ -21,7 +21,7 @@ export type Outcome = {
   readonly won: boolean
 }
 
-export type GameData = { readonly v: string; readonly n: string; readonly r: string; readonly b: number[]; readonly h: number; readonly s: number; /** Squares the bird planted before the start. */ readonly p?: number }
+export type GameData = { readonly v: string; readonly n: string; readonly r: string; readonly b: number[]; readonly h: number; readonly s: number; /** Squares not the child's own finding, and those filled since the bird last sorted them. */ readonly k?: readonly number[]; readonly w?: readonly number[]; /** Squares the bird planted before the start. */ readonly p?: number }
 
 /** What the lark says: words, with {1} to {9} where a number (or its picture) goes. */
 export type Hint = {
@@ -47,12 +47,17 @@ export class Play {
   removed: number[]
   /** Groups that have bloomed, ever, in this puzzle. */
   readonly bloomed = new Set<number>()
-  /** Hints taken to the end (the lark put it in). */
+  /** Times the bird helped: it put a number in, or showed which were wrong. */
   helped = 0
   /** Squares the bird planted before the child began. */
   planted = 0
-  /** The most squares the child has had filled at once: rubbing out and filling again adds nothing. */
-  filled = 0
+  /** Squares that are not the child's own finding: planted, put in by the bird, or guessed and then sorted out by it. */
+  private readonly notOwn = new Set<number>()
+  /** Squares filled since the bird last sorted right from wrong. */
+  private readonly since = new Set<number>()
+  /** Such squares in a board kept by an earlier version, which counted them and did not say which. */
+  private uncounted = 0
+  private shown: Hint | null = null
   private past: Change[][] = []
   private future: Change[][] = []
 
@@ -73,6 +78,11 @@ export class Play {
   }
   get open(): number {
     return this.givens.reduce((n, v) => n + (v ? 0 : 1), 0)
+  }
+  /** Squares the child has found: right, and theirs. Counted by square, so filling one again adds nothing, and a wrong number is none. */
+  get filled(): number {
+    const n = this.val.reduce((sum, v, c) => sum + (v !== 0 && this.givens[c] === 0 && v === this.solution[c] && !this.notOwn.has(c) ? 1 : 0), 0)
+    return Math.max(0, n - this.uncounted)
   }
   get won(): boolean {
     return this.val.every((v, i) => v === this.solution[i])
@@ -165,7 +175,7 @@ export class Play {
     if (this.val[cell] === digit) return this.erase(cell, autoNotes)
     const before = this.val[cell] as number
     const out = this.run("put", cell, digit, this.putting(cell, digit))
-    this.filled = Math.max(this.filled, this.open - this.left - this.helped - this.planted)
+    this.since.add(cell)
     if (autoNotes && before !== 0) this.refresh(cell, before)
     return out
   }
@@ -193,6 +203,7 @@ export class Play {
       if (this.val[c]) continue
       this.val[c] = this.solution[c] as number
       this.planted++
+      this.notOwn.add(c)
     }
     this.bloom()
   }
@@ -279,13 +290,35 @@ export class Play {
     return kind === "box" && this.shape.pattern === "patch" ? "patch" : WORD[kind]
   }
 
+  /**
+   * The bird has shown which numbers are wrong: that is help. If a third or more
+   * of what went in since it last did so was wrong, those were guesses, and
+   * the right ones among them are not the child's finding either. A slip or
+   * two among many good numbers takes nothing from the good ones.
+   */
+  sorted(hint: Hint): void {
+    if (hint.clear < 0 || hint === this.shown) return
+    this.shown = hint
+    this.helped++
+    const right = [...this.since].filter((c) => this.val[c] !== 0 && this.val[c] === this.solution[c])
+    if (hint.why.targets.length * 2 >= right.length) for (const c of right) this.notOwn.add(c)
+    this.since.clear()
+  }
+  /** "Point out slips" is on and has marked this one: what goes in there next was not found alone. */
+  told(cell: number): void {
+    this.helped++
+    this.notOwn.add(cell)
+  }
+
   /** The hint's last touch: the lark does the step. */
   follow(hint: Hint): Outcome {
+    this.sorted(hint)
     if (hint.clear >= 0) return this.run("erase", hint.clear, this.val[hint.clear] as number, hint.why.targets.map((cell) => ({ cell, val: 0, note: 0 })))
     const step = hint.step
     if (!step) return this.report("none", -1, 0, [])
     if (step.put) {
       this.helped++
+      this.notOwn.add(step.put.cell)
       return this.run("hint", step.put.cell, step.put.digit, this.putting(step.put.cell, step.put.digit))
     }
     // The squares it is about get their notes written in, less what was just ruled out.
@@ -300,7 +333,7 @@ export class Play {
 
   toData(): GameData {
     const pack36 = (list: readonly number[]) => (list.some((x) => x) ? list.map((x) => (x ? x.toString(36) : "")).join(".") : "")
-    return { v: this.val.join(""), n: pack36(this.note), r: pack36(this.removed), b: [...this.bloomed], h: this.helped, s: this.filled, ...(this.planted > 0 ? { p: this.planted } : {}) }
+    return { v: this.val.join(""), n: pack36(this.note), r: pack36(this.removed), b: [...this.bloomed], h: this.helped, s: this.filled, k: [...this.notOwn], w: [...this.since], ...(this.planted > 0 ? { p: this.planted } : {}) }
   }
 
   /** Put a kept game back. False, and untouched, if it is not this puzzle's. */
@@ -327,8 +360,14 @@ export class Play {
     if (Array.isArray(d["b"])) for (const u of d["b"]) if (typeof u === "number" && this.shape.units[u] && (this.isRight(u) || !this.isDone(u))) this.bloomed.add(u)
     const count = (x: unknown) => (typeof x === "number" && Number.isFinite(x) ? Math.max(0, Math.min(9999, Math.floor(x))) : 0)
     this.helped = count(d["h"])
-    this.filled = count(d["s"])
     this.planted = count(d["p"])
+    const squares = (x: unknown) => (Array.isArray(x) ? x.filter((c): c is number => Number.isInteger(c) && c >= 0 && c < this.shape.cells) : [])
+    this.notOwn.clear()
+    this.since.clear()
+    this.shown = null
+    for (const c of squares(d["k"])) this.notOwn.add(c)
+    for (const c of squares(d["w"])) this.since.add(c)
+    this.uncounted = Array.isArray(d["k"]) ? 0 : this.helped + this.planted
     this.past = []
     this.future = []
     return true

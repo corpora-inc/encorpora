@@ -89,6 +89,7 @@ test("rubbing out and filling the same square again adds nothing to the squares 
     p.put(cell, p.solution[cell] as number)
     p.erase(cell)
   }
+  p.put(cell, p.solution[cell] as number)
   assert.equal(p.filled, 1)
   const h = p.hint()
   if (h) p.follow(h)

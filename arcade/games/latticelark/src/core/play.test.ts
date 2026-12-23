@@ -119,7 +119,7 @@ test("a slip is what the hint speaks of first, and following it clears the squar
   if (h) p.follow(h)
   assert.equal(p.val[cell], 0)
   assert.notEqual(p.hint()?.tech, "slip")
-  assert.equal(p.helped, 0, "clearing a slip is no help at all")
+  assert.equal(p.helped, 1, "to be shown a slip is help")
 })
 
 test("a kept puzzle comes back as it was; anything else is refused or mended", () => {

@@ -117,7 +117,7 @@ A plain 4×4 has one strength because it can have only one: the maker tried
 children, who look for the easiest step, may not see it, sometimes put a wrong
 number that looks right, and ask the bird after looking in vain
 (`src/core/players.ts`; `players.test.ts` holds the ends of the table). Every
-child finishes every puzzle. "Alone" is with no hint; "helps" is hints a
+child finishes every puzzle. "Alone" is with no step given; "helps" is hints a
 puzzle, and in brackets the same with the gentlest start.
 
 | Plain puzzle | Five, just beginning | Eight, getting the hang of it | Twelve, an old hand |
@@ -136,7 +136,10 @@ puzzle, and in brackets the same with the gentlest start.
 
 Seeds come with every win: more for a larger and a deeper puzzle, one more for
 a pattern, one more when the bird put nothing in, two more for one of today's. They follow
-the share of the squares the child filled, and never fall under one.
+the share of the squares the child found, and never fall under one. A square the
+bird put in, or sorted out from a board of guesses, is not one of them, and to be
+shown which numbers are wrong is help: a player who sweeps the board with one
+number at a time is in `players.test.ts`, and earns less than half.
 Each kind of puzzle has a bed in the garden: one win for a sprout, 4 for a
 bloom, 12 for a grand plant, 30 for a golden one.
 

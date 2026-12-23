@@ -607,7 +607,9 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
       after(out)
       return
     }
-    after(play.put(c, d, auto))
+    const out = play.put(c, d, auto)
+    if (stage.tell && out.kind === "put" && d !== play.solution[c]) play.told(c)
+    after(out)
   }
 
   function erase(): void {
@@ -725,6 +727,7 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
         digits: w.why.digits,
         put: w.step?.put || w.clear >= 0 ? 1 : 0,
       }
+      play.sorted(w)
       stage.show(reasonFor(play.shape, play.val, w), true)
       say(w.why.say, 1e9, 2)
       sound.why()
