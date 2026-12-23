@@ -279,7 +279,18 @@ body {
   --s: 74px;
 }
 .short .won:has(+ .news) .trip-art {
+  --s: 42px;
+}
+.short .new-thing canvas.icon {
   --s: 46px;
+}
+.short .new-thing {
+  font-size: 13px;
+  line-height: 1.1;
+}
+.short .round-card .card-title {
+  font-size: 21px;
+  line-height: 1.05;
 }
 /* The garden's name under Play: on two lines where one is too narrow. */
 .play-text,

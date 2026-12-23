@@ -712,6 +712,8 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     arrived = 0
     finish = null
     shy = 0
+    // What was said of the last hole is not said of this one.
+    pops.clear()
     // Played again from its tee: only the last way is kept.
     trips = [...trips.filter((t) => t.n !== n), { n, hole: played.hole, paths: [] }]
     const laid = (was?.log ?? 0) - 1
@@ -807,6 +809,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   }
   function drawCard(still: boolean): void {
     if (!last) return
+    pops.clear()
     const { all, n, day, title, news } = last
     shell.show(
       "result",
