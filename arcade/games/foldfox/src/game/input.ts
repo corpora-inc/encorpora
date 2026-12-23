@@ -17,8 +17,8 @@ const REST = 150
 const STILL = 5
 /** A second swipe without lifting is quick: this far, in screens' thresholds, within this long. A slow drag is still the first. */
 const QUICK = 160
-/** A finger lifted within this long, milliseconds, was a tap or a flick. */
-const TAP = 350
+/** A finger down this long, milliseconds, and not moved at all is a jump: a slow press answers without waiting to be lifted. */
+const HOLD = 180
 /** A flick this long, pixels, goes where it points; shorter is a tap. */
 const FLICK = 11
 
@@ -30,12 +30,15 @@ const pointing = (dx: number, dy: number): Action => (Math.abs(dx) * 1.15 >= Mat
 /** How far `dx`, `dy` goes along a move's own direction. */
 const along = (action: Action, dx: number, dy: number): number => (action === "left" ? -dx : action === "right" ? dx : action === "jump" ? -dy : dy)
 
-export function createControls(target: HTMLElement, active: () => boolean, send: (action: Action) => void, clock: () => number = () => performance.now()): Controls {
+export function createControls(target: HTMLElement, active: () => boolean, send: (action: Action) => void, clock: () => number = () => performance.now(), later: (run: () => void, ms: number) => void = (run, ms) => void setTimeout(run, ms)): Controls {
   let id: number | null = null
-  // Where this swipe began, and when the finger came down.
+  // Where this swipe began.
   let sx = 0
   let sy = 0
-  let st = 0
+  /** Counts the presses, so that a timer knows its own. */
+  let press = 0
+  /** The finger has moved at all since it came down. */
+  let stirred = false
   // Where the thumb last came to, and when it got there: rest is measured from here.
   let ax = 0
   let ay = 0
@@ -61,7 +64,8 @@ export function createControls(target: HTMLElement, active: () => boolean, send:
     id = event.pointerId
     sx = ax = event.clientX
     sy = ay = event.clientY
-    st = at = clock()
+    at = clock()
+    stirred = false
     trail = []
     rested = false
     spent = null
@@ -71,6 +75,13 @@ export function createControls(target: HTMLElement, active: () => boolean, send:
     } catch (error) {
       console.warn("[foldfox] pointer capture refused", error)
     }
+    const mine = ++press
+    later(() => {
+      if (id === null || mine !== press || fired || stirred || !active()) return
+      send("jump")
+      // The press has had its answer. Moving on from here is a swipe of its own.
+      fired = true
+    }, HOLD)
   })
 
   const fire = (action: Action, x: number, y: number) => {
@@ -90,6 +101,7 @@ export function createControls(target: HTMLElement, active: () => boolean, send:
     const y = event.clientY
     const now = clock()
     const t = threshold()
+    if (x !== sx || y !== sy) stirred = true
     if (!spent) {
       if (Math.abs(x - sx) >= t || Math.abs(y - sy) >= t) fire(pointing(x - sx, y - sy), x, y)
       return
@@ -118,7 +130,7 @@ export function createControls(target: HTMLElement, active: () => boolean, send:
   target.addEventListener("pointerup", (event) => {
     if (event.pointerId !== id) return
     id = null
-    if (!active() || fired || clock() - st >= TAP) return
+    if (!active() || fired) return
     const dx = event.clientX - sx
     const dy = event.clientY - sy
     send(Math.hypot(dx, dy) >= FLICK ? pointing(dx, dy) : "jump")

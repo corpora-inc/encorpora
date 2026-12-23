@@ -9,6 +9,7 @@ import { BIOME_LEN, biomeAt, type PowerKind, type Sheet } from "../sim/track.ts"
 import { waysOf, type World } from "../sim/world.ts"
 import type { AnimalId, PalId, TrailId } from "../wardrobe.ts"
 import { decorSprites, drawForm, type Mood, drawPal, drawPowerIcon, drawRunner, drawSheet, type PaperLook, palPiece, poly, type Pose, powerSprite, star } from "./art.ts"
+import { createFalls, type Ending } from "./falls.ts"
 import { CONFETTI, Particles, PUFF, SPARK } from "./particles.ts"
 import { Air, type CartSkin, drawEdge, drawRails, drawRoadDetail, drawSet, HAY_BED, hash, LANDS, SNOW_EDGE, streamAt, type View } from "./scenery.ts"
 
@@ -102,6 +103,14 @@ export class Renderer implements View {
   private folds = 0
   private turn = 1
   private lastForm: "plane" | "boat" | "hopper" | null = null
+  private readonly falls = createFalls()
+  private ending: Ending = { fall: "ball", end: 0 }
+  private endingFor: Obstacle | null = null
+  /** The next picture is taken from where the camera should be, not on its way there. */
+  private snap = true
+  /** Seconds a new pal has been flying in, and which it is. */
+  private palNow: PalId = "none"
+  private palIn = 1
   private readonly items: Item[] = []
   private itemCount = 0
   private vignette: HTMLCanvasElement | null = null
@@ -133,6 +142,7 @@ export class Renderer implements View {
     const feet = H * (tall ? 0.77 : 0.8)
     this.baseCamY = (feet - this.hy) / s
     this.cx = W / 2
+    this.snap = true
     this.vignette = null
     this.skies.clear()
     this.glows.clear()
@@ -145,6 +155,21 @@ export class Renderer implements View {
 
   flashOnce(alpha: number): void {
     this.flash = Math.max(this.flash, alpha)
+  }
+
+  /** A press that cannot move it: it leans that way and comes back. */
+  nudge(dir: -1 | 0 | 1): void {
+    if (dir === 0) this.squash = 1.08
+    else this.lean = dir * 0.95
+  }
+
+  /** Where the runner's feet and head are drawn, in CSS pixels, for the layout tool. */
+  runnerBox(world: World, cssW: number): { readonly x: number; readonly top: number; readonly feet: number } {
+    const k = cssW / this.W
+    this.project(world.runner.x, world.runner.y, world.runner.z)
+    const [x, feet] = [this.px * k, this.py * k]
+    this.project(world.runner.x, world.runner.y + 1.5, world.runner.z)
+    return { x, top: this.py * k, feet }
   }
 
   /** A landing or take-off: squash (< 1) or stretch (> 1). */
@@ -178,7 +203,9 @@ export class Renderer implements View {
     const k = Math.min(1, dt * 7)
     this.camX += (targetX - this.camX) * k
     this.camY += (targetY - this.camY) * Math.min(1, dt * 5)
-    if (Math.abs(this.camY - targetY) > 8) this.camY = targetY
+    if (this.snap || Math.abs(this.camY - targetY) > 8) this.camY = targetY
+    if (this.snap) this.camX = targetX
+    this.snap = false
     this.camZ = r.z - RUNNER_DZ
     const bendScale = calm ? 0.45 : 1
     this.bendX = (0.0008 * Math.sin(this.camZ / 210) + 0.00045 * Math.sin(this.camZ / 87 + 1)) * bendScale
@@ -1228,6 +1255,10 @@ export class Renderer implements View {
     if (!this.project(r.x, r.y, r.z)) return
     const s = this.ps
     const crumple = input.crashed >= 0 ? Math.min(1, input.crashed / 0.5) : 0
+    if (w.crashedInto !== this.endingFor) {
+      this.endingFor = w.crashedInto
+      if (w.crashedInto) this.ending = this.falls(w.crashedInto.kind)
+    }
     const ghost = w.ghost > 0 && w.status === "running" && !w.flying
     if (ghost) g.globalAlpha = 0.55 + 0.45 * Math.abs(Math.sin(input.time * 16))
     const pose: Pose = {
@@ -1237,7 +1268,9 @@ export class Renderer implements View {
       lean: this.lean,
       squash: this.squash,
       crumple: crumple > 0 ? Math.max(0.01, crumple) : 0,
-      fall: FALLS[w.crashedInto?.kind ?? "hedge"],
+      fall: this.ending.fall,
+      end: this.ending.end,
+      after: Math.max(0, Math.min(1, (input.crashed - 0.5) / 0.42)),
       plane: w.flying,
       time: input.time,
     }
@@ -1358,7 +1391,14 @@ export class Renderer implements View {
   /** The paper pal: beside the runner, on the side with more room, bobbing. */
   private drawCompanion(input: SceneInput): void {
     const id = input.look.pal
+    if (id !== this.palNow) {
+      // A new one flies in from high ahead, round to its place.
+      this.palIn = this.palNow === "none" && id !== "none" && input.world.distance > 5 ? 0 : 1
+      this.palNow = id
+    }
     if (id === "none" || input.crashed >= 0) return
+    this.palIn = Math.min(1, this.palIn + input.dt / 1.6)
+    const away = (1 - this.palIn) ** 2
     const r = input.world.runner
     const out = input.world.flying ? 1.9 : 1.25
     const want = r.lane === 2 ? -out : out
@@ -1367,12 +1407,12 @@ export class Renderer implements View {
     const big = id === "whale"
     const bob = Math.sin(input.time * (big ? 1.6 : 3.2)) * (big ? 0.2 : 0.14)
     const y = r.y + (big ? 3.6 : 0.62) + bob
-    if (!this.project(r.x + this.palX * (big ? 2.1 : 1), y, r.z + (big ? -0.5 : -0.9))) return
+    if (!this.project(r.x + this.palX * (big ? 2.1 : 1) * (1 + away * 2 * Math.cos(this.palIn * 9)), y + away * 4.5, r.z + (big ? -0.5 : -0.9) + away * 16)) return
     const g = this.g
     g.save()
     g.translate(this.px, this.py)
     if (this.palX < 0) g.scale(-1, 1)
-    drawPal(g, id, this.ps * (big ? 0.8 : 0.44), input.time)
+    drawPal(g, id, this.ps * (big ? 0.8 : 0.44) * (1 + away), input.time)
     g.restore()
   }
 
@@ -1627,8 +1667,6 @@ export class Renderer implements View {
     this.g.drawImage(this.vignette, 0, 0, this.W, this.H)
   }
 }
-
-const FALLS = { hedge: "ball", arch: "flat", wall: "pleat", cart: "tumble", block: "pleat" } as const
 
 const CONFETTI_COLORS = ["#ff6b6b", "#ffd23f", "#4fb3ff", "#7be08a", "#ff7aa8"]
 
