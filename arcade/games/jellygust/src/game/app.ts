@@ -845,7 +845,15 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   /** For tools/layout.ts and the tests: what is drawn to be touched, and ways to far places. */
   const test = {
     relayout: resize,
-    touch: (): readonly Touchable[] | null => (shell.name === "play" ? gridTouch(grid, "a jelly") : null),
+    touch: (): readonly Touchable[] | null => {
+      if (shell.name !== "play") return null
+      // The swaps left and the wind's sign have no word the walk would measure: they too must be whole.
+      const signs = [["the swaps left", moves], ["the wind's sign", vane]] as const
+      return [...gridTouch(grid, "a jelly"), ...signs.filter(([, el]) => !el.hidden).map(([name, el]) => {
+        const { x, y, width: w, height: h } = el.getBoundingClientRect()
+        return { name, x, y, w, h }
+      })]
+    },
     at: (cell: number) => centerOf(grid, cell),
     board: () => board,
     stage,

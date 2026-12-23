@@ -338,6 +338,19 @@ button:active:not(:disabled) {
 .vane {
   padding: 0 14px 0 6px;
 }
+/* Two arrows and three swaps to the gust, beside the swaps left, on the narrowest phone. */
+@media (max-width: 350px) {
+  .vane {
+    gap: 3px;
+  }
+  .vane .way {
+    --s: 27px;
+  }
+  .puffs {
+    --puff: 10px;
+    gap: 3px;
+  }
+}
 .vane.now {
   background: #d3f0ff;
   animation: huff 900ms ease-in-out infinite;
