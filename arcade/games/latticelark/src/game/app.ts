@@ -1523,6 +1523,8 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
   let sheetBack: HTMLElement | null = null
   function openSheet(cls: string, ...children: (HTMLElement | null)[]): void {
     sheetBack = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    // A sheet is another screen: the second tap of a double tap on a bed is the garden's, and does not close the bed's page.
+    if (!sheetOpen) turn()
     sheetOpen = true
     sheet.hidden = false
     sheet.replaceChildren(h("div", { class: `sheet-card ${cls}` }, close(() => closeSheet()), ...children))
