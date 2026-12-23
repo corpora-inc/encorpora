@@ -40,12 +40,17 @@ nowhere to land is passed over, and a picture on the tower shows it.
   match that is lost. Found five times, a feather is gold. Each is a small
   picture of its deed (`src/game/deeds.ts`), there before it is found.
 - **Help**: a hint lights the good places, up to three, and the child picks. It
-  is counted to the end of the match, so no place it lights gives a won match
-  away. One in a small tower; two in a large one, for its last ten places. Two
-  take-backs are free; a third, or a hint, costs the egg for no help.
+  is counted to the end of the match, or not given: no place it lights gives a
+  won match away. One in a small tower; two in a large one, for its last ten
+  places. Until then the lamp fills as the tower does; touched early, it shows
+  how many birds each place would turn, and spends nothing. Two take-backs are
+  free; a third, or a hint, costs the egg for no help.
 - **Riddles** (`RIDDLES` in `src/core/board.ts`): every ninth match, from the
   twenty-eighth, is a tower with a few places left, where one landing wins and
-  no other does; it has no hints. Sixteen, each in another tower; the Towers page keeps them.
+  no other does; it has no hints. In the first ten the answer is where the most
+  birds turn, after them not. A place tried and missed is shut the next time.
+  Sixteen, each in another tower, set by a bird the child has met; the Towers
+  page keeps them.
 - **Voices** (`src/game/voices.ts`): each bird has a dozen lines of its own for
   each thing it says, each kind once in a match, and none comes back within a
   dozen matches with it.
@@ -76,7 +81,7 @@ first time. A tower taller than wide lies down in a wide frame. Keys: arrows and
 take back.
 
 **The score** is a Persian dance in six: Mahur, in its own cents, over a drone,
-163.4 Hz. When the other birds are well ahead the tune turns to Delkash, with
+229.6 Hz. When the other birds are well ahead the tune turns to Delkash, with
 the fifth for its home and Shur's narrow second, and comes home when it is
 level. A bird turning is a whistled note; a line of them climbs the scale.
 
@@ -118,19 +123,42 @@ whatever is lit is not helped along. Nobody is told. Eased by five
 | Soot | 20 / 45 / 80 / 88 | 10 / 20 / 65 / 90 |
 
 **Hands with no thought in them** (`ladder.ts --thumbs`; 100 matches: won, and
-eggs of three). One taps anything lit, one holds Enter, one sweeps along the
+eggs of three). One taps anything lit, one takes the first lit place, one sweeps along the
 row, and one takes every hint and then only taps. Held by
 `src/core/thumbs.test.ts`.
 
-| Match | Taps | Holds Enter | Sweeps | Takes hints | Careless | Careful |
+| Match | Taps | First lit place | Sweeps | Takes hints | Careless | Careful |
 |---|---|---|---|---|---|---|
 | Pud, Windowsill | 74%, 2.0 | 74%, 1.9 | 67%, 1.8 | 88%, 1.7 | 88%, 2.5 | 97%, 2.9 |
-| Pud, Four Nests | 61%, 1.5 | 80%, 2.1 | 65%, 1.7 | 78%, 1.3 | 82%, 2.2 | 93%, 2.5 |
+| Pud, Two Doors | 68%, 1.7 | 59%, 1.6 | 62%, 1.4 | 71%, 1.2 | 85%, 2.4 | 99%, 2.9 |
 | Crumb, Courtyard | 32%, 0.8 | 34%, 0.8 | 29%, 0.7 | 49%, 0.7 | 82%, 2.2 | 100%, 3.0 |
 | Wicket, Courtyard | 9%, 0.2 | 21%, 0.5 | 8%, 0.2 | 15%, 0.2 | 56%, 1.4 | 98%, 2.8 |
 | Soot, Courtyard, eased by 6 | 12%, 0.3 | 17%, 0.4 | 21%, 0.5 | 24%, 0.4 | 59%, 1.6 | 93%, 2.7 |
 
 Pud is easy for anyone, on purpose: against Pud thinking shows in the eggs.
+
+**Riddles**: solved at the first try, in a hundred (40 tries each). Held by
+`src/core/riddles.test.ts`.
+
+| Riddle | Tower | Taps | Careless | Middle | Careful |
+|---|---|---|---|---|---|
+| 1 | Windowsill | 23 | 58 | 98 | 100 |
+| 2 | Kite | 20 | 63 | 98 | 100 |
+| 3 | Cradle | 25 | 55 | 93 | 100 |
+| 4 | Hourglass | 28 | 90 | 98 | 100 |
+| 5 | Courtyard | 8 | 48 | 95 | 100 |
+| 6 | Four Nests | 15 | 30 | 98 | 100 |
+| 7 | Two Doors | 28 | 90 | 90 | 100 |
+| 8 | Star | 13 | 78 | 95 | 100 |
+| 9 | Two Towers | 28 | 88 | 98 | 100 |
+| 10 | Wheel | 15 | 80 | 98 | 100 |
+| 11 | Egg Basket | 10 | 15 | 93 | 100 |
+| 12 | Long Stair | 23 | 20 | 95 | 100 |
+| 13 | Steps | 10 | 15 | 95 | 100 |
+| 14 | Rose Window | 18 | 20 | 78 | 100 |
+| 15 | Crown | 10 | 3 | 95 | 100 |
+| 16 | Great Tower | 15 | 15 | 98 | 100 |
+| All | | 18 | 48 | 94 | 100 |
 
 **Does a hint help?** (`node tools/hints.ts 200`.) Each tower with the first bird
 met there: wins in a hundred alone, and with every hint, choosing among the
@@ -142,8 +170,8 @@ places it lights. The same 200 matches both ways.
 | Cradle | Pud | 57 → 70 | 73 → 71 | 91 → 91 | 91 → 92 |
 | Kite | Crumb | 28 → 46 | 31 → 43 | 67 → 76 | 77 → 85 |
 | Courtyard | Pud | 73 → 83 | 82 → 88 | 99 → 99 | 100 → 100 |
-| Four Nests | Pud | 60 → 74 | 73 → 80 | 91 → 89 | 93 → 94 |
-| Two Doors | Wicket | 25 → 34 | 19 → 30 | 63 → 71 | 89 → 91 |
+| Four Nests | Wicket | 32 → 37 | 32 → 42 | 53 → 63 | 66 → 73 |
+| Two Doors | Pud | 55 → 74 | 69 → 80 | 90 → 96 | 99 → 99 |
 | Long Stair | Crumb | 28 → 52 | 38 → 52 | 89 → 94 | 98 → 98 |
 | Star | Wicket | 10 → 21 | 10 → 22 | 59 → 71 | 88 → 89 |
 | Great Tower | Pud | 71 → 83 | 79 → 84 | 97 → 96 | 100 → 100 |
@@ -154,9 +182,8 @@ places it lights. The same 200 matches both ways.
 | Crown | Tansy | 3 → 7 | 4 → 8 | 23 → 28 | 53 → 59 |
 | Full House | Rosehip | 6 → 12 | 11 → 16 | 19 → 30 | 47 → 56 |
 
-The three that fall here by one or two were played again on fresh matches, and
-rose: Cradle, careless, 68 to 75 (1,500 matches); Four Nests, middle, 87 to 89
-(1,500); Great Tower, middle, 94 to 96 (500). Small and large towers are held by
+Where one falls here by one or two, it rose on fresh matches: Cradle, careless,
+68 to 75 (1,500 matches); Great Tower, middle, 94 to 96 (500). Held by
 `src/core/hint.test.ts`, which counts positions to their end.
 
 ## What is new, and when
@@ -167,58 +194,58 @@ stops won and gold feathers are counted but are not called new.
 
 **A mindless child, 50 visits.**
 
-| Session | bird | garden | riddle | stop | feather | gold | look | won | New since |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 2 | 4 | 0 | 2 | 9 | 0 | 3 | 2 | 11 |
-| 5 | 3 | 5 | 0 | 7 | 16 | 6 | 8 | 7 | 14 |
-| 10 | 5 | 7 | 1 | 12 | 17 | 10 | 13 | 12 | 11 |
-| 20 | 5 | 7 | 4 | 13 | 17 | 11 | 14 | 14 | 4 |
-| 50 | 5 | 9 | 14 | 17 | 19 | 14 | 21 | 23 | 21 |
+| Session | bird | garden | riddle | stop | feather | gold | look | won | egg | New since |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 2 | 4 | 0 | 2 | 9 | 0 | 3 | 2 | 5 | 11 |
+| 5 | 3 | 5 | 0 | 7 | 14 | 6 | 8 | 7 | 18 | 12 |
+| 10 | 5 | 6 | 1 | 12 | 17 | 10 | 13 | 13 | 32 | 12 |
+| 20 | 5 | 7 | 4 | 13 | 17 | 10 | 14 | 16 | 35 | 5 |
+| 50 | 5 | 9 | 14 | 17 | 19 | 14 | 21 | 22 | 45 | 21 |
 
 The longest wait for something new: 2 sessions.
 
 **A careless child, 50 visits.**
 
-| Session | bird | garden | riddle | stop | feather | gold | look | won | New since |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 2 | 4 | 0 | 2 | 7 | 0 | 3 | 2 | 9 |
-| 5 | 3 | 5 | 0 | 6 | 14 | 6 | 8 | 6 | 14 |
-| 10 | 5 | 7 | 1 | 12 | 16 | 9 | 13 | 12 | 12 |
-| 20 | 6 | 10 | 4 | 20 | 18 | 12 | 17 | 21 | 13 |
-| 50 | 8 | 14 | 14 | 37 | 18 | 14 | 23 | 41 | 22 |
+| Session | bird | garden | riddle | stop | feather | gold | look | won | egg | New since |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 2 | 4 | 0 | 2 | 7 | 0 | 3 | 2 | 4 | 9 |
+| 5 | 3 | 5 | 0 | 6 | 14 | 6 | 8 | 6 | 14 | 14 |
+| 10 | 4 | 6 | 1 | 11 | 17 | 11 | 13 | 12 | 26 | 11 |
+| 20 | 5 | 8 | 4 | 14 | 17 | 13 | 15 | 18 | 33 | 8 |
+| 50 | 7 | 14 | 14 | 34 | 20 | 16 | 23 | 42 | 88 | 29 |
 
 The longest wait for something new: 2 sessions.
 
-**A middle child, 180 visits.**
+**A middle child, 150 visits.**
 
-| Session | bird | garden | riddle | stop | feather | gold | look | won | New since |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 2 | 4 | 0 | 2 | 12 | 0 | 3 | 2 | 14 |
-| 5 | 4 | 6 | 0 | 9 | 16 | 9 | 8 | 9 | 13 |
-| 10 | 5 | 9 | 1 | 17 | 18 | 13 | 15 | 17 | 14 |
-| 20 | 7 | 13 | 4 | 29 | 18 | 14 | 18 | 31 | 12 |
-| 50 | 8 | 17 | 14 | 52 | 19 | 18 | 24 | 67 | 22 |
-| 100 | 8 | 23 | 16 | 52 | 19 | 18 | 25 | 130 | 9 |
+| Session | bird | garden | riddle | stop | feather | gold | look | won | egg | New since |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 2 | 4 | 0 | 2 | 12 | 0 | 3 | 2 | 5 | 14 |
+| 5 | 4 | 5 | 0 | 9 | 16 | 8 | 8 | 9 | 25 | 12 |
+| 10 | 5 | 9 | 1 | 17 | 18 | 13 | 15 | 18 | 47 | 15 |
+| 20 | 7 | 13 | 4 | 29 | 18 | 14 | 18 | 32 | 81 | 12 |
+| 50 | 8 | 17 | 14 | 52 | 19 | 18 | 24 | 73 | 143 | 22 |
+| 100 | 8 | 23 | 16 | 52 | 19 | 18 | 25 | 144 | 143 | 9 |
 
-The longest wait for something new: 62 sessions.
+The longest wait for something new: 32 sessions.
 
 **A careful child, 50 visits.**
 
-| Session | bird | garden | riddle | stop | feather | gold | look | won | New since |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 2 | 4 | 0 | 2 | 9 | 0 | 3 | 2 | 11 |
-| 5 | 5 | 7 | 0 | 12 | 17 | 10 | 8 | 12 | 19 |
-| 10 | 6 | 10 | 1 | 22 | 19 | 14 | 16 | 23 | 15 |
-| 20 | 7 | 14 | 4 | 34 | 19 | 15 | 18 | 37 | 10 |
-| 50 | 8 | 17 | 14 | 52 | 20 | 18 | 24 | 75 | 21 |
+| Session | bird | garden | riddle | stop | feather | gold | look | won | egg | New since |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 2 | 4 | 0 | 2 | 9 | 0 | 3 | 2 | 6 | 11 |
+| 5 | 5 | 6 | 0 | 12 | 15 | 8 | 8 | 12 | 35 | 16 |
+| 10 | 6 | 10 | 1 | 22 | 19 | 13 | 16 | 23 | 63 | 18 |
+| 20 | 7 | 14 | 4 | 34 | 19 | 15 | 18 | 38 | 96 | 10 |
+| 50 | 8 | 17 | 14 | 52 | 20 | 18 | 24 | 79 | 144 | 21 |
 
 The longest wait for something new: 2 sessions.
 
 `node tools/career.ts --many`, eight careers of each child, fifty visits:
 
 ```
-mindless: stops won 17 22 22 26 24 22 18 20; longest wait 2; faults: none
-careless: stops won 37 34 36 36 35 35 36 37; longest wait 2; faults: none
+mindless: stops won 17 20 22 26 24 22 18 21; longest wait 2; faults: none
+careless: stops won 34 34 36 40 35 35 36 37; longest wait 2; faults: none
 middle: stops won 52 52 52 52 52 52 52 52; longest wait 2; faults: none
 careful: stops won 52 52 52 52 52 52 52 52; longest wait 2; faults: none
 ```
