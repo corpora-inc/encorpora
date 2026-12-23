@@ -222,6 +222,12 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       const { top } = eyesOf(who)
       c.translate(0, -r * top * 0.94)
       c.rotate(Math.PI)
+    } else if (turn < 1 && rooms.wide) {
+      // Under its bubble there is no room to jump: over about its own middle.
+      const middle = (r * eyesOf(who).top) / 2.4
+      c.translate(0, -middle)
+      c.rotate(ease.inOut(turn) * Math.PI * 2 * (who % 2 === 0 ? 1 : -1))
+      c.translate(0, middle)
     } else if (turn < 1) {
       c.translate(0, -r * (0.6 + Math.sin(turn * Math.PI) * 0.9))
       c.rotate(ease.inOut(turn) * Math.PI * 2 * (who % 2 === 0 ? 1 : -1))
