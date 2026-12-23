@@ -3,6 +3,7 @@
 // read defensively (a damaged or newer save never breaks the game), merged
 // field by field when two devices both saved.
 
+import { fitSave, keys, type SaveKind, tally } from "../../../parts/save/index.ts"
 import { FINDS } from "./core/finds.ts"
 import { GUESTS } from "./core/guests.ts"
 import { type Climb, foot, ladder, read as readRungs, type Rung, write as writeRungs } from "./core/ladder.ts"
@@ -14,8 +15,8 @@ export type Counts = Record<VariantId, number>
 export type Rungs = Record<VariantId, Rung>
 
 export type SaveData = {
-  /** 2: a rung in place of how many were dealt; the basket's wins, who has come, and which games are over. */
-  v: 2
+  /** 3: more gentle deals, so the rungs moved. 2: a rung in place of how many were dealt; the basket's wins, who has come, and which games are over. */
+  v: 3
   /** Cards brought home, ever, won or not. */
   cards: number
   wins: Counts
@@ -46,8 +47,15 @@ export type SaveData = {
   table: string
   flourish: string
   hat: string
+  /** The patience Play deals most: the one last chosen by hand. */
   game: VariantId
   mood: Mood
+  /** Deals of it still to come before Play looks in on another. A loss starts the count again. */
+  tour: number
+  /** Deals still to come before Play visits each patience again, after a visit that was lost. */
+  away: Counts
+  /** Deals that waited and had to give way, and nobody has said so yet. */
+  swept: number
   resume: GameData | null
   /** Today's deal in progress. */
   today: GameData | null
@@ -57,11 +65,15 @@ export type SaveData = {
   waiting: GameData[]
 }
 
+/** Deals of the child's own patience between two others that Play deals; and after it was chosen by hand. */
+export const TOUR = 2
+export const CHOSEN = 5
+
 const rungs = (climb: Climb): Rungs => Object.fromEntries(VARIANTS.map((v) => [v.id, { at: foot(v.id, climb), dealt: "" }])) as Rungs
 const counts = (): Counts => Object.fromEntries(VARIANTS.map((v) => [v.id, 0])) as Counts
 
 export const emptySave = (): SaveData => ({
-  v: 2,
+  v: 3,
   cards: 0,
   wins: counts(),
   played: counts(),
@@ -84,6 +96,9 @@ export const emptySave = (): SaveData => ({
   hat: "none",
   game: "classic",
   mood: "gentle",
+  tour: TOUR,
+  away: counts(),
+  swept: 0,
   resume: null,
   today: null,
   aside: null,
@@ -109,13 +124,20 @@ function readCounts(v: unknown): Counts {
 /** Games over that are remembered: far more than two devices could disagree about. */
 const KEEP_ENDED = 24
 
-function readClimb(v: unknown, climb: Climb): Rungs {
+/** Gentle deals there were at version 2. The kind ones came after them, as they do now. */
+const GENTLE_2: Counts = { classic: 80, three: 30, cobweb: 40, windfall: 40, burrows: 40, tangle: 20 }
+
+function readClimb(v: unknown, climb: Climb, version: number): Rungs {
   const from = record(v)
   const out = rungs(climb)
   for (const x of VARIANTS) {
     const r = record(from[x.id])
-    const size = ladder(x.id, climb).length
-    if (typeof r["at"] === "number") out[x.id] = { at: int(r["at"], size - 1), dealt: writeRungs(readRungs(r["dealt"], size)) }
+    const size = ladder(x.id).length
+    // A rung of version 2: as far up the gentle deals as it was, or the same kind deal.
+    const now = foot(x.id, "kind")
+    const was = GENTLE_2[x.id]
+    const rung = (i: number) => (version > 2 ? i : i < was ? Math.floor((i * now) / was) : i + now - was)
+    if (typeof r["at"] === "number") out[x.id] = { at: Math.min(size - 1, rung(int(r["at"], size - 1))), dealt: writeRungs(readRungs(r["dealt"], size).map(rung).filter((i) => i < size)) }
   }
   return out
 }
@@ -126,7 +148,7 @@ function climbFromCount(v: unknown, climb: Climb): Rungs {
   const out = rungs(climb)
   for (const x of VARIANTS) {
     const from = foot(x.id, climb)
-    const size = ladder(x.id, climb).length - from
+    const size = (climb === "gentle" ? foot(x.id, "kind") : ladder(x.id).length) - from
     const been = Math.min(size, n[x.id])
     // Not where the count stands, which only ever grew, but where a child who struggled there can win again.
     out[x.id] = { at: from + Math.min(been, Math.floor(size / 4)), dealt: writeRungs(Array.from({ length: been }, (_, i) => from + i)) }
@@ -154,7 +176,7 @@ export function readSave(data: unknown): SaveData {
     save.since = Math.min(1, totalWins(save))
   } else {
     const climb = record(d["climb"])
-    save.climb = { gentle: readClimb(climb["gentle"], "gentle"), kind: readClimb(climb["kind"], "kind") }
+    save.climb = { gentle: readClimb(climb["gentle"], "gentle", int(d["v"])), kind: readClimb(climb["kind"], "kind", int(d["v"])) }
     save.since = int(d["since"], 99)
   }
   const run = record(d["run"])
@@ -183,6 +205,10 @@ export function readSave(data: unknown): SaveData {
   save.hat = str(d["hat"], save.hat)
   if (isVariantId(d["game"])) save.game = d["game"]
   if (MOODS.includes(d["mood"] as Mood)) save.mood = d["mood"] as Mood
+  if (typeof d["tour"] === "number") save.tour = int(d["tour"], CHOSEN)
+  const away = readCounts(d["away"])
+  for (const v of VARIANTS) save.away[v.id] = Math.min(99, away[v.id])
+  save.swept = int(d["swept"], 99)
   save.resume = readGame(d["resume"])
   save.today = readGame(d["today"])
   save.aside = readGame(d["aside"])
@@ -202,15 +228,22 @@ export function markOver(save: SaveData, id: number): void {
   if (id !== 0) save.ended = [...save.ended.filter((n) => n !== id), id].slice(-KEEP_ENDED)
 }
 
-const KEEP_WAITING = 3
+const KEEP_WAITING = 12
 /** Text of moves kept in all for deals that wait: the whole save has to fit the host's 32 KB. */
-const WAITING_TEXT = 4000
+const WAITING_TEXT = 8000
 
-/** A deal in progress waits its turn, once. One with no move made has nothing to lose. */
-export function wait(save: Pick<SaveData, "waiting" | "ended">, g: GameData | null): void {
-  if (!g || g.p === "" || (g.i && (save.ended.includes(g.i) || save.waiting.some((w) => w.i === g.i)))) return
-  const text = save.waiting.reduce((n, w) => n + w.p.length, g.p.length)
-  if (save.waiting.length < KEEP_WAITING && text <= WAITING_TEXT) save.waiting = [...save.waiting, g]
+/** A deal in progress waits its turn, once. One with no move made has nothing to lose. False where it is too long to wait here. */
+export function wait(save: Pick<SaveData, "waiting" | "ended" | "swept">, g: GameData | null): boolean {
+  if (!g || g.p === "" || (g.i && (save.ended.includes(g.i) || save.waiting.some((w) => w.i === g.i)))) return true
+  if (g.p.length > WAITING_TEXT) return false
+  // With no room for all, the one that has waited longest gives way, never the one just left; and Burr will say so.
+  const queue = [...save.waiting, g]
+  while (queue.length > KEEP_WAITING || queue.reduce((n, w) => n + w.p.length, 0) > WAITING_TEXT) {
+    queue.shift()
+    save.swept++
+  }
+  save.waiting = queue
+  return true
 }
 
 /** Both devices' rungs dealt; the child stands where the one that has dealt more says. */
@@ -243,10 +276,10 @@ export function mergeSaves(mine: SaveData, theirs: SaveData, chose: ReadonlySet<
   // One game kept twice: the later one, by how often it was taken back, then by its moves.
   const further = one && (there.u > here.u || (there.u === here.u && there.p.length > here.p.length)) ? there : here
   const resume = both && untouched ? there : (further ?? there)
-  const queue: Pick<SaveData, "waiting" | "ended"> = { waiting: [], ended }
+  const queue: Pick<SaveData, "waiting" | "ended" | "swept"> = { waiting: [], ended, swept: Math.max(mine.swept, theirs.swept) }
   for (const g of [...mine.waiting, ...theirs.waiting, both && !untouched ? there : null]) if (g && !(g.i && g.i === resume?.i)) wait(queue, g)
   return {
-    v: 2,
+    v: 3,
     cards: Math.max(mine.cards, theirs.cards),
     wins: most(mine.wins, theirs.wins),
     played: most(mine.played, theirs.played),
@@ -275,12 +308,59 @@ export function mergeSaves(mine: SaveData, theirs: SaveData, chose: ReadonlySet<
     hat: pick("hat"),
     game: pick("game"),
     mood: pick("mood"),
+    tour: Math.max(mine.tour, theirs.tour),
+    away: most(mine.away, theirs.away),
+    swept: queue.swept,
     resume,
     today: alive(mine.today) ?? alive(theirs.today),
     aside: alive(mine.aside, -1) ?? alive(theirs.aside, -1),
     waiting: queue.waiting,
   }
 }
+
+const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
+
+/**
+ * The same, with the last save both had in hand: whatever one of them has not
+ * touched since follows the other, so a losing run, a basket spent and a deal
+ * finished stay so. Only what both have changed is settled as above.
+ */
+export function joinSaves(base: SaveData, mine: SaveData, theirs: SaveData, chose: ReadonlySet<Choice> = new Set()): SaveData {
+  const out = mergeSaves(mine, theirs)
+  const settle = <K extends keyof SaveData>(k: K) => {
+    if (chose.has(k as Choice)) out[k] = mine[k]
+    else if (same(mine[k], base[k])) out[k] = theirs[k]
+    else if (same(theirs[k], base[k])) out[k] = mine[k]
+  }
+  const { join: grown } = tally()
+  const { join: listed } = keys()
+  const count = (a: number, b: number, c: number) => grown?.(a, b, c) ?? Math.max(b, c)
+  const list = (a: string[], b: string[], c: string[]) => listed?.(a, b, c) ?? [...new Set([...b, ...c])]
+  out.run = { gentle: count(base.run.gentle, mine.run.gentle, theirs.run.gentle), kind: count(base.run.kind, mine.run.kind, theirs.run.kind) }
+  out.since = count(base.since, mine.since, theirs.since)
+  out.unseen = list(base.unseen, mine.unseen, theirs.unseen)
+  const { waiting, resume, swept } = out
+  const both = !same(mine.resume, base.resume) && !same(theirs.resume, base.resume) && !same(mine.resume, theirs.resume)
+  for (const k of Object.keys(out) as (keyof SaveData)[]) if (k !== "v") settle(k)
+  // Two deals in hand: one of them waits.
+  if (both) Object.assign(out, { waiting, resume, swept })
+  return out
+}
+
+/** What the host is given: with several endless games in it, the ones least missed are left out, so the rest is always kept. */
+export const fitted = (save: SaveData): SaveData =>
+  fitSave(save, (s) => {
+    // First the deal the child gave up: only an undo would have brought it back.
+    if (s.aside) s.aside = null
+    else if (s.waiting.length > 0) {
+      s.waiting.shift()
+      s.swept++
+    } else return false
+    return true
+  })
+
+/** The save as the shared part sees it: what the tests hold it to (`saveFaults`). */
+export const SAVE: SaveKind<SaveData> = { empty: emptySave, read: readSave, merge: (mine, theirs) => mergeSaves(mine, theirs), join: (base, mine, theirs) => joinSaves(base, mine, theirs) }
 
 export const totalWins = (save: SaveData): number => VARIANTS.reduce((n, v) => n + save.wins[v.id], 0)
 export const totalPlayed = (save: SaveData): number => VARIANTS.reduce((n, v) => n + save.played[v.id], 0)

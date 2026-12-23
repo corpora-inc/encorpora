@@ -13,8 +13,10 @@
 
 import type { Game } from "../core/game.ts"
 import type { Guest } from "../core/guests.ts"
+import type { Lit } from "../core/help.ts"
 import { CELL, canMove, countOf, DIG, DRAW, fromOf, HOME, leadOf, liftable, move, type State, suitOf, toOf, WASTE } from "../core/rules.ts"
 import { tapMove } from "../core/tap.ts"
+import { type Variant, variant } from "../core/variants.ts"
 import { Burr } from "./burr.ts"
 import { cardRadius, cardShape, type Deck, makeDeck, paintCard, RANK_SIZE } from "./faces.ts"
 import { dropGoal, type Goal } from "./drop.ts"
@@ -30,6 +32,8 @@ const STOCK = 20
 /** Seconds a guest takes to come or go, and when it goes. */
 const COMES = 1.1
 const STAYS = 15
+/** Seconds the cards that can be moved stay lit. */
+const GLOWS = 4.2
 
 /** Two taps on one spot closer than this are one wish: nobody has seen the card underneath yet. */
 const DOUBLE_TAP = 420
@@ -105,6 +109,8 @@ export class TableView {
   readonly burr = new Burr()
   calm = false
   dark = true
+  /** Whether the game shows a clock of its own. */
+  clocked = false
   interactive = false
   /** The keyboard's place: shown only once a key has been used. */
   keys = false
@@ -112,6 +118,7 @@ export class TableView {
   private chosen: { from: number; n: number; goals: number[]; at: number } | null = null
   private game: Game | null = null
   private shown: State | null = null
+  private patience: Variant = variant("classic")
   private cards: Card[] = []
   private readonly canvas: HTMLCanvasElement
   private readonly g: G
@@ -130,11 +137,13 @@ export class TableView {
   private bits: Bit[] = []
   private motes: Mote[] = []
   private hint: Hint | null = null
+  /** Cards that can be moved, lit all together: a hint that leaves the choice. */
+  private lit: { readonly cards: readonly Lit[]; t: number } | null = null
   private pair: { place: number; t: number } | null = null
   private ribbons = [0, 0, 0, 0]
   private lastTap = { t: -1e9, x: 0, y: 0 }
   private clock = 0
-  private flourish: { kind: FlourishKind | "roll"; t: number; done: () => void; sung: number; caught: readonly number[]; stood: boolean } | null = null
+  private flourish: { kind: FlourishKind | "roll"; seed: number; t: number; done: () => void; sung: number; caught: readonly number[]; stood: boolean } | null = null
   private guest: { who: Guest; t: number; hop: number } | null = null
   private title: { rect: Rect; art: HTMLCanvasElement[]; t: number } | null = null
   private stressing = 0
@@ -174,7 +183,9 @@ export class TableView {
 
   /** Lay out and paint again: a new size, a new patience, new looks, day or dusk. */
   refit(): void {
-    if (this.game) this.layout = layoutFor(this.W, this.H, this.inset, this.game.state.v)
+    // After a win the table is bare, and is laid out for the patience that lay on it.
+    if (this.game) this.patience = this.game.state.v
+    this.layout = layoutFor(this.W, this.H, this.inset, this.patience, this.clocked)
     const { back, table, hat } = this.looks()
     this.burr.hat = hat
     const l = this.layout
@@ -215,6 +226,7 @@ export class TableView {
     this.held = null
     this.pointer = -1
     this.hint = null
+    this.lit = null
     this.pair = null
     this.chosen = null
     this.guest = null
@@ -223,7 +235,7 @@ export class TableView {
     this.game = game
     this.shown = null
     if (!game) return
-    this.layout = layoutFor(this.W, this.H, this.inset, game.state.v)
+    this.layout = layoutFor(this.W, this.H, this.inset, game.state.v, this.clocked)
     this.ribbons = game.state.home.map((n) => (n === 13 ? 1 : 0))
     this.cursor = { place: 0, n: 1 }
     const l = this.layout
@@ -339,10 +351,13 @@ export class TableView {
     return this.flourish !== null
   }
 
-  /** A suit or a run is home: tie its ribbon. */
-  tie(i: number): void {
+  /** A suit or a run is home: tie its ribbon. `nth`: how many there are now, each with a shower of its own. */
+  tie(i: number, nth = 1): void {
     const r = this.layout.homes[i]
-    if (r) this.burst(r.x + r.w / 2, r.y + r.h / 2, 16, "spark", "#ffe08a")
+    if (!r) return
+    const [x, y] = [r.x + r.w / 2, r.y + r.h / 2]
+    if (nth !== 2) this.burst(x, y, 10 + nth * 4, "spark", nth === 3 ? litInk(i) : "#ffe08a")
+    if (nth !== 1) this.burst(x, y, 8 + nth * 3, "leaf", litInk(i))
   }
 
   /** A card landed at home. */
@@ -427,6 +442,7 @@ export class TableView {
     const echo = now - this.lastTap.t < DOUBLE_TAP && Math.hypot(x - this.lastTap.x, y - this.lastTap.y) < 22
     if (hit.place === STOCK) {
       this.hint = null
+      this.lit = null
       this.on.play(DRAW)
       return
     }
@@ -469,6 +485,7 @@ export class TableView {
       over: -1,
     }
     this.hint = null
+    this.lit = null
     this.stale = true
   }
 
@@ -610,6 +627,7 @@ export class TableView {
       if (dir) return true
     }
     this.hint = null
+    this.lit = null
     if (this.chosen) {
       const c = this.chosen
       if (dir) {
@@ -703,7 +721,15 @@ export class TableView {
 
   // ─── Hints ─────────────────────────────────────────────────────────────────
 
+  /** Light every card that can be moved. */
+  showLit(cards: readonly Lit[]): void {
+    this.hint = null
+    this.lit = { cards, t: 0 }
+    this.stale = true
+  }
+
   showHint(m: number | null, loops = 2): void {
+    this.lit = null
     this.hint = m === null ? null : { move: m, t: 0, loops }
     this.stale = true
     if (m === null) return
@@ -721,17 +747,18 @@ export class TableView {
   }
 
   get hinting(): boolean {
-    return this.hint !== null
+    return this.hint !== null || this.lit !== null
   }
 
   // ─── The flourish and the title ────────────────────────────────────────────
 
-  startFlourish(kind: FlourishKind | "roll", done: () => void): void {
+  startFlourish(kind: FlourishKind | "roll", seed: number, done: () => void): void {
     this.release()
     this.guest = null
     this.burr.carrying = false
     this.hint = null
-    this.flourish = { kind, t: 0, done, sung: 0, caught: kind === "roll" ? this.cards.map((_, i) => caughtAt(i, this.W, this.H)) : [], stood: false }
+    this.lit = null
+    this.flourish = { kind, seed, t: 0, done, sung: 0, caught: kind === "roll" ? this.cards.map((_, i) => caughtAt(i, this.W, this.H)) : [], stood: false }
     for (const c of this.cards) {
       c.x = c.tx
       c.y = c.ty
@@ -989,6 +1016,10 @@ export class TableView {
     }
     const home = this.shown?.home
     if (home) for (let i = 0; i < 4; i++) this.ribbons[i] = home[i] === 13 ? Math.min(1, (this.ribbons[i] as number) + dt * 2.6) : 0
+    if (this.lit) {
+      this.lit.t += dt
+      if (this.lit.t > GLOWS) this.lit = null
+    }
     if (this.pair) {
       this.pair.t += dt
       if (this.pair.t > 2.6) this.pair = null
@@ -1034,7 +1065,7 @@ export class TableView {
 
   /** Whether anything but the slow life of the place is moving. */
   get lively(): boolean {
-    return this.stale || (this.guest !== null && (this.guest.t < COMES || this.guest.t > STAYS || this.guest.hop > 0)) || this.held !== null || this.flourish !== null || this.hint !== null || this.pair !== null || this.bits.length > 0 || this.burr.busy || this.stressing > 0 || (this.title !== null && this.title.t < 1.5) || this.cards.some((c) => c.wait > 0 || c.vx !== 0 || c.vy !== 0 || c.face !== c.tface || c.shake > 0)
+    return this.stale || (this.guest !== null && (this.guest.t < COMES || this.guest.t > STAYS || this.guest.hop > 0)) || this.held !== null || this.flourish !== null || this.hint !== null || this.lit !== null || this.pair !== null || this.bits.length > 0 || this.burr.busy || this.stressing > 0 || (this.title !== null && this.title.t < 1.5) || this.cards.some((c) => c.wait > 0 || c.vx !== 0 || c.vy !== 0 || c.face !== c.tface || c.shake > 0)
   }
 
   draw(): void {
@@ -1055,7 +1086,7 @@ export class TableView {
         this.drawRoll(g, this.flourish)
         return
       }
-      this.drawFlourish(g, { kind: this.flourish.kind, t: this.flourish.t })
+      this.drawFlourish(g, { kind: this.flourish.kind, t: this.flourish.t, seed: this.flourish.seed })
       this.burr.draw(g, l.burr.x + l.burr.w / 2, l.burr.y + l.burr.h, l.burr.h * 0.94, this.dark)
       return
     }
@@ -1088,6 +1119,7 @@ export class TableView {
     this.drawGoals(g)
     for (const { id, c } of flying) this.drawCard(g, id, c, 0)
     this.drawHint(g, s)
+    this.drawLit(g, s)
     this.drawPair(g, s)
     if (this.held) {
       const h = this.held
@@ -1127,14 +1159,19 @@ export class TableView {
     g.restore()
   }
 
+  /** What a hint is lit with: pale gold at dusk, and by day a deep amber, which shows on a cream card and on moss. */
+  private get beacon(): string {
+    return this.dark ? "255, 224, 120" : "222, 112, 0"
+  }
+
   private ring(g: G, r: Rect, strength: number, color = "255, 224, 120"): void {
     const q = cardRadius(this.layout.w)
     g.strokeStyle = `rgba(${color}, ${0.28 * strength})`
-    g.lineWidth = 9
+    g.lineWidth = Math.max(9, this.layout.w * 0.1)
     roundRect(g, r.x - 2, r.y - 2, r.w + 4, r.h + 4, q + 2)
     g.stroke()
     g.strokeStyle = `rgba(${color}, ${strength})`
-    g.lineWidth = 3
+    g.lineWidth = Math.max(3, this.layout.w * 0.036)
     roundRect(g, r.x - 1, r.y - 1, r.w + 2, r.h + 2, q + 1)
     g.stroke()
   }
@@ -1192,7 +1229,7 @@ export class TableView {
     const glow = Math.sin(Math.min(1, q * 1.15) * Math.PI)
     if (h.move === DRAW || h.move === DIG) {
       const r = l.stock
-      if (r) this.ring(g, r, 0.25 + glow * 0.75)
+      if (r) this.ring(g, r, 0.25 + glow * 0.75, this.beacon)
       return
     }
     const from = fromOf(h.move)
@@ -1206,8 +1243,8 @@ export class TableView {
     const lands = to < WASTE && (s.cols[to] as number[]).length > 0
     const top = lands ? (columnOffsets(l, (s.cols[to] as number[]).length + n, s.down[to] as number)[(s.cols[to] as number[]).length] as number) - (b.y - (l.cols[to] as { y: number }).y) : 0
     const each = cards.map((id) => (this.cards[id] as Card).ty - first.ty)
-    this.ring(g, { x: first.tx, y: first.ty, w: l.w, h: (this.cards[cards[cards.length - 1] as number] as Card).ty - first.ty + l.h }, 0.3 + glow * 0.7)
-    this.ring(g, b, 0.2 + 0.6 * glow)
+    this.ring(g, { x: first.tx, y: first.ty, w: l.w, h: (this.cards[cards[cards.length - 1] as number] as Card).ty - first.ty + l.h }, 0.3 + glow * 0.7, this.beacon)
+    this.ring(g, b, 0.2 + 0.6 * glow, this.beacon)
     if (this.calm) return
     const go = Math.max(0, Math.min(1, (q - 0.12) / 0.6))
     const e = go * go * (3 - 2 * go)
@@ -1240,6 +1277,25 @@ export class TableView {
     g.ellipse(0, p * 0.2, p * 0.15, p * 0.12, 0, 0, Math.PI * 2)
     g.fill()
     g.restore()
+  }
+
+  /** All of them at once, breathing together, with nothing to say which. */
+  private drawLit(g: G, s: State): void {
+    const lit = this.lit
+    if (!lit) return
+    const l = this.layout
+    const glow = Math.min(1, lit.t * 5, (GLOWS - lit.t) * 2) * (this.calm ? 0.9 : 0.72 + 0.28 * Math.cos(lit.t * 4.6))
+    for (const { from, n } of lit.cards) {
+      if (from === DRAW) {
+        if (l.stock) this.ring(g, l.stock, glow, this.beacon)
+        continue
+      }
+      const cards = this.lifted(s, from, n)
+      if (!cards) continue
+      const first = this.cards[cards[0] as number] as Card
+      const last = this.cards[cards[cards.length - 1] as number] as Card
+      this.ring(g, { x: first.x, y: first.y, w: l.w, h: last.y - first.y + l.h }, glow, this.beacon)
+    }
   }
 
   private drawRibbons(g: G): void {
@@ -1309,13 +1365,13 @@ export class TableView {
     }
   }
 
-  private drawFlourish(g: G, f: { kind: FlourishKind; t: number }): void {
+  private drawFlourish(g: G, f: { kind: FlourishKind; t: number; seed: number }): void {
     if (!this.deck || !this.game) return
     const l = this.layout
     const v = this.game.state.v
     const size = Math.max(30, l.w * 0.5)
     for (const [i, c] of this.cards.entries()) {
-      const p = pose(f.kind, i, f.t, c.tx + l.w / 2, c.ty + l.h / 2, this.W, this.H)
+      const p = pose(f.kind, i, f.t, c.tx + l.w / 2, c.ty + l.h / 2, this.W, this.H, f.seed)
       if (p.alpha <= 0) continue
       g.save()
       g.globalAlpha = p.alpha

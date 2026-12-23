@@ -29,6 +29,7 @@ const rects = (l: Layout): [string, Rect][] => [
   ...(l.waste ? [["waste", { ...l.waste, x: l.waste.x - 2 * l.fan, w: l.w + 2 * l.fan }] as [string, Rect]] : []),
   ...l.buttons.map((r, i): [string, Rect] => [`button ${i}`, r]),
   ["burr", l.burr],
+  ["clock", l.clock],
 ]
 
 for (const [W, H, inset, least] of SIZES) {

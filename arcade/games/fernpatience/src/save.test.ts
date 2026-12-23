@@ -4,10 +4,16 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 
 import { Game, KEEP_MOVES } from "./core/game.ts"
+import { saveFaults } from "../../../parts/save/index.ts"
+import { twoVisits } from "../../../parts/seam/fake.ts"
 import { FINDS } from "./core/finds.ts"
 import { Rng } from "./core/rng.ts"
 import { DRAW, legalMoves } from "./core/rules.ts"
-import { dayBefore, emptySave, findsFound, goldFound, mergeSaves, pressFinds, readSave, recordDay, today, totalPlayed, totalWins } from "./save.ts"
+import { GUESTS } from "./core/guests.ts"
+import { foot, ladder, read as readRungs } from "./core/ladder.ts"
+import { VARIANTS } from "./core/variants.ts"
+import { Seam } from "./game/seam.ts"
+import { dayBefore, emptySave, findsFound, fitted, goldFound, mergeSaves, pressFinds, readSave, recordDay, SAVE, type SaveData, today, totalPlayed, totalWins } from "./save.ts"
 
 test("anything unreadable reads as a fresh save, never a throw", () => {
   for (const junk of [null, undefined, 3, "x", [], [1], { wins: 5 }, { book: "no" }, { resume: { v: "warp" } }, { resume: 9 }, { days: [] }]) assert.deepEqual(readSave(junk), emptySave())
@@ -120,7 +126,7 @@ test("a win presses a new find while there are any, then gold; a wild win presse
   assert.deepEqual(pressFinds(wild, "wild", chance).map((p) => p.gold), [false, true])
 })
 
-test("the fullest save, with three very long games in it, stays under the host's 32 KB", () => {
+test("the fullest save, with three very long games in it, is stored under the host's 32 KB, with the deals in hand", () => {
   const save = emptySave()
   save.book = save.book.map(() => 2)
   for (let i = 0; i < 70; i++) recordDay(save, new Date(Date.UTC(2027, 0, 1 + i)).toISOString().slice(0, 10))
@@ -135,10 +141,22 @@ test("the fullest save, with three very long games in it, stays under the host's
     }
     return g.toData()
   }
+  const all = (v: (typeof VARIANTS)[number]) => ({ at: 9, dealt: Array.from({ length: ladder(v.id).length }, (_, i) => i.toString(36).padStart(2, "0")).join("") })
+  for (const v of VARIANTS) {
+    save.climb.gentle[v.id] = all(v)
+    save.climb.kind[v.id] = all(v)
+  }
   save.resume = long()
   save.today = long("2027-03-11")
   save.aside = long()
-  assert.ok(JSON.stringify(save).length < 32_000, `${JSON.stringify(save).length} bytes`)
+  const kept = fitted(save)
+  assert.ok(JSON.stringify(kept).length < 32_000, `${JSON.stringify(kept).length} bytes`)
+  assert.deepEqual({ ...kept, aside: save.aside }, save)
+  // One that waited and had no room is told of.
+  const crowded = { ...save, aside: null, waiting: [long(), long()] }
+  const left = fitted(crowded)
+  assert.ok(JSON.stringify(left).length < 32_000)
+  assert.deepEqual([left.waiting.length + left.swept, left.resume, left.today], [2, save.resume, save.today])
 })
 
 test("a save of the first kind loads whole: its deals dealt, its deal in progress, its basket", () => {
@@ -146,7 +164,7 @@ test("a save of the first kind loads whole: its deals dealt, its deal in progres
   g.play(DRAW)
   const old = { v: 1, cards: 640, wins: { classic: 9, three: 2 }, played: { classic: 20 }, best: { classic: 101 }, dealt: { gentle: { classic: 14 }, kind: { classic: 3, cobweb: 400 } }, book: [1, 2, 0, 1], days: { date: "2026-12-20", streak: 2, total: 5, list: ["2026-12-20"] }, own: ["back-moth"], gifts: ["hat:scarf"], chests: 1, seen: 1, back: "moth", table: "pond", flourish: "leaves", hat: "scarf", game: "three", mood: "kind", resume: g.toData(), today: null, aside: { ...g.toData(), c: 4 } }
   const save = readSave(JSON.parse(JSON.stringify(old)))
-  assert.equal(save.v, 2)
+  assert.equal(save.v, 3)
   assert.deepEqual([save.cards, save.wins.classic, save.back, save.hat, save.mood, save.game, save.since], [640, 9, "moth", "scarf", "kind", "three", 1])
   assert.equal(save.climb.gentle.classic.dealt.length, 28)
   assert.equal(save.climb.gentle.classic.at, 14)
@@ -201,4 +219,72 @@ test("a deal just set aside, one in hand and one on the other device: all three 
   assert.deepEqual([m.aside?.s, m.resume?.s, m.waiting.map((g) => g.s)], [11, 12, [15]])
   assert.deepEqual(readSave(JSON.parse(JSON.stringify(m))), m, "and reads back the same")
   assert.deepEqual(mergeSaves(m, theirs).waiting.map((g) => g.s), [15], "once, however often it is merged")
+})
+
+/** Every field away from its default. */
+function full(): SaveData {
+  const each = (from: number) => Object.fromEntries(VARIANTS.map((v, i) => [v.id, from + i])) as SaveData["wins"]
+  const begun = (seed: number, id: number, day?: string, left = false) => {
+    const g = new Game({ variant: "classic", mood: "kind", seed, ...(day ? { day } : {}) })
+    for (let i = 0; i < 4; i++) g.play(DRAW)
+    g.undo()
+    Object.assign(g, { id, asked: 3, shown: 2, taught: 1, led: 5, grown: 1, jammed: true, left })
+    return g.toData()
+  }
+  const rungs = (at: number) => Object.fromEntries(VARIANTS.map((v, i) => [v.id, { at: at + i, dealt: "0102030a" }])) as SaveData["climb"]["gentle"]
+  return {
+    v: 3,
+    cards: 812,
+    wins: each(3),
+    played: each(9),
+    best: each(90),
+    climb: { gentle: rungs(5), kind: rungs(75) },
+    run: { gentle: 3, kind: 2 },
+    since: 1,
+    guests: GUESTS.map((_, i) => (i < 7 ? 1 : 0)),
+    ended: [41, -42],
+    book: FINDS.map((_, i) => i % 3),
+    days: { date: "2027-02-02", streak: 2, total: 5, list: ["2027-02-01", "2027-02-02"] },
+    own: ["back-moth"],
+    gifts: ["hat:scarf"],
+    unseen: ["back:acorn"],
+    chests: 2,
+    seen: 1,
+    back: "moth",
+    table: "pond",
+    flourish: "petals",
+    hat: "scarf",
+    game: "cobweb",
+    mood: "kind",
+    tour: 1,
+    away: each(4),
+    swept: 1,
+    resume: begun(5, 51),
+    today: begun(6, 52, "2027-02-03"),
+    aside: begun(7, 53, undefined, true),
+    waiting: [begun(8, 54)],
+  }
+}
+
+test("every field of the save comes back, on this device and beside another", async () => {
+  assert.deepEqual(saveFaults(SAVE, full()), [])
+  assert.deepEqual(await twoVisits(full(), (arcade) => new Seam(arcade, { wait: () => Promise.resolve() })), full())
+})
+
+test("a save from before there were more gentle deals: a child stands as far up as before, and at the same tricky deal", () => {
+  const was = { classic: 80, three: 30, cobweb: 40, windfall: 40, burrows: 40, tangle: 20 }
+  const old = JSON.parse(JSON.stringify(full())) as Record<string, unknown>
+  old["v"] = 2
+  old["climb"] = {
+    gentle: Object.fromEntries(VARIANTS.map((v) => [v.id, { at: was[v.id] / 2, dealt: "" }])),
+    kind: Object.fromEntries(VARIANTS.map((v) => [v.id, { at: was[v.id] + 9, dealt: (was[v.id] + 3).toString(36).padStart(2, "0") }])),
+  }
+  const save = readSave(old)
+  for (const v of VARIANTS) {
+    const kind = foot(v.id, "kind")
+    assert.equal(save.climb.gentle[v.id].at, kind / 2)
+    assert.equal(save.climb.kind[v.id].at, kind + 9)
+    assert.deepEqual(readRungs(save.climb.kind[v.id].dealt, ladder(v.id).length), [kind + 3])
+  }
+  assert.deepEqual(readSave(JSON.parse(JSON.stringify(save))), save, "once")
 })

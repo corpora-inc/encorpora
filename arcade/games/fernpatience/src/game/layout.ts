@@ -42,7 +42,11 @@ export type Layout = {
   readonly burr: Rect
   /** The finish button. */
   readonly finish: Rect
+  /** The game's own small clock, for where the host shows none. */
+  readonly clock: Rect
 }
+
+export const CLOCK = { w: 54, h: 26 } as const
 
 export const RATIO = 1.42
 const BUTTON = 48
@@ -54,11 +58,12 @@ const stripFor = (w: number) => Math.round(indexSize(w) * 0.98 + 1)
 /** A fair long column: six hidden and nine open, uncrowded. */
 const comfort = (w: number) => w * RATIO + 6 * w * 0.1 + 8 * stripFor(w)
 
-export function layoutFor(width: number, height: number, inset: Insets, v: Variant): Layout {
+/** `clock`: whether the game shows a clock of its own, and leaves it room. */
+export function layoutFor(width: number, height: number, inset: Insets, v: Variant, clock = true): Layout {
   // A frame has no size before its first layout, or while it is hidden: draw as if it were small.
   const W = Math.max(width, inset.left + inset.right + 200)
   const H = Math.max(height, inset.top + inset.bottom + 240)
-  const tall = tallLayout(W, H, inset, v)
+  const tall = tallLayout(W, H, inset, v, clock)
   if (W - inset.left - inset.right < (H - inset.top - inset.bottom) * 1.02) return tall
   const side = sideLayout(W, H, inset, v)
   const best = side.w >= tall.w * 0.78 ? side : tall
@@ -76,7 +81,7 @@ function fitTo(wide: number, room: number, needs: (w: number) => number): number
   return w
 }
 
-function tallLayout(W: number, H: number, inset: Insets, v: Variant): Layout {
+function tallLayout(W: number, H: number, inset: Insets, v: Variant, clock: boolean): Layout {
   const pad = Math.max(5, Math.min(14, W * 0.016))
   const left = inset.left + pad
   const right = W - inset.right - pad
@@ -123,8 +128,10 @@ function tallLayout(W: number, H: number, inset: Insets, v: Variant): Layout {
       { x: far - BUTTON * 2 - 8, y: buttonsY, w: BUTTON, h: BUTTON },
       { x: far - BUTTON, y: buttonsY, w: BUTTON, h: BUTTON },
     ],
-    burr: { x: (edge + BUTTON + far - BUTTON * 2 - 8) / 2 - bar * 0.6, y: H - inset.bottom - bar + 2, w: bar * 1.2, h: bar - 6 },
+    // Burr has the middle of the room between the buttons, less what the clock takes.
+    burr: { x: (Math.max(edge + BUTTON + (clock ? 10 + CLOCK.w : 0), Math.min((edge + far - BUTTON - 8) / 2 - bar * 0.6, far - BUTTON * 2 - 8 - bar * 1.2))), y: H - inset.bottom - bar + 2, w: bar * 1.2, h: bar - 6 },
     finish: { x: W / 2 - 105, y: floor - 70, w: 210, h: 56 },
+    clock: { x: edge + BUTTON + 5, y: buttonsY + (BUTTON - CLOCK.h) / 2, ...CLOCK },
   }
 }
 
@@ -190,6 +197,7 @@ function sideLayout(W: number, H: number, inset: Insets, v: Variant): Layout {
         ],
     burr: { x: rx + panel / 2 - burrH * 0.6, y: floor - burrH, w: burrH * 1.2, h: burrH },
     finish: { x: W / 2 - 105, y: floor - 64, w: 210, h: 56 },
+    clock: { x: row ? rowX : bx, y: row ? by - CLOCK.h - 6 : by - BUTTON - 8 + (BUTTON - CLOCK.h) / 2, ...CLOCK, w: row ? CLOCK.w : BUTTON },
   }
 }
 
@@ -252,6 +260,8 @@ function towerLayout(W: number, H: number, inset: Insets, v: Variant): Layout | 
     ],
     burr: { x: lx + panel(w) / 2 - burrH * 0.6, y: by - BUTTON - 12 - burrH, w: burrH * 1.2, h: burrH },
     finish: { x: W / 2 - 105, y: floor - 64, w: 210, h: 56 },
+    // Beside the hint, over the menu: the one corner the three buttons leave free.
+    clock: { x: bx, y: by - BUTTON - 8 + (BUTTON - CLOCK.h) / 2, ...CLOCK, w: BUTTON },
   }
 }
 

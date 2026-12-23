@@ -20,8 +20,8 @@ import { type Guest, guestDue, GUESTS } from "../core/guests.ts"
 import { moved, nextSeed, putBack } from "../core/ladder.ts"
 import { type Deal, Game, type GameData, type Mood } from "../core/game.ts"
 import { DIG, type Step } from "../core/rules.ts"
-import type { VariantId } from "../core/variants.ts"
-import { type Choice, emptySave, markOver, mergeSaves, type Pressed, pressFinds, readSave, recordDay, type SaveData, totalPlayed, wait } from "../save.ts"
+import { VARIANTS, type VariantId } from "../core/variants.ts"
+import { CHOSEN, type Choice, emptySave, fitted, markOver, joinSaves, type Pressed, pressFinds, readSave, recordDay, type SaveData, TOUR, totalPlayed, totalWins, wait } from "../save.ts"
 import { findItem, has, haveKeys, type Item, ITEMS, itemKey, type Look, nextGift, type Shelf } from "../wardrobe.ts"
 
 export type Offer = "chest" | "revive"
@@ -30,6 +30,8 @@ export type Offer = "chest" | "revive"
 const TRIED = 10
 /** Gentle wins in a row before Burr speaks of a trickier deal. */
 const READY = 4
+/** Deals Play stays away from a patience after a visit that was lost: the longer, the harder it is for a young child. */
+const AWAY: Readonly<Record<VariantId, number>> = { classic: 10, three: 20, cobweb: 20, windfall: 20, burrows: 24, tangle: 40 }
 
 /** Wins between offers of a basket. */
 export const CHEST_EVERY = 2
@@ -81,6 +83,8 @@ export class Seam {
   private markLoaded: () => void = () => {}
   private dirty = false
   private draining: Promise<void> | null = null
+  /** The save as the host last had it, and this visit too. */
+  private base: SaveData = emptySave()
   private readonly unkept = new Set<string>()
   private roundOpen = false
   /** The choices made by hand since this visit began: these, and no others, win over a save that comes late. */
@@ -116,7 +120,8 @@ export class Seam {
         const theirs = readSave(loaded.save.data)
         // Before anything was played, every choice comes from the save.
         const fresh = !this.dirty && this.save.cards === 0 && this.save.resume === null
-        this.save = fresh ? theirs : mergeSaves(this.save, theirs, this.chose)
+        this.save = fresh ? structuredClone(theirs) : joinSaves(this.base, this.save, theirs, this.chose)
+        this.base = structuredClone(theirs)
         this.known = null
         this.revision = Math.max(this.revision, loaded.save.revision)
         changed = true
@@ -170,17 +175,20 @@ export class Seam {
   private async storeOnce(): Promise<SaveData | null> {
     try {
       for (let attempt = 0; attempt < 3; attempt++) {
-        const data = JSON.parse(JSON.stringify(this.save)) as SaveData
+        const data = fitted(JSON.parse(JSON.stringify(this.save)) as SaveData)
         const result = await this.arcade.saves.store(data as unknown as Json, this.revision)
         if (result.ok) {
           this.revision = Math.max(this.revision, result.revision)
+          this.base = data
           return data
         }
         if (result.code !== "stale") {
           console.error(`[fernpatience] the save was not kept (${result.code})`)
           return null
         }
-        this.save = mergeSaves(this.save, readSave(result.save.data), this.chose)
+        const theirs = readSave(result.save.data)
+        this.save = joinSaves(this.base, this.save, theirs, this.chose)
+        this.base = structuredClone(theirs)
         this.revision = Math.max(this.revision, result.save.revision)
       }
       console.error("[fernpatience] the save was not kept (stale three times)")
@@ -193,11 +201,72 @@ export class Seam {
 
   // ─── Deals and games in progress ───────────────────────────────────────────
 
-  /** The next deal of a patience: near where the child stands, and new while there are new ones there. */
+  /** The next deal of a patience chosen by hand: near where the child stands, and new while there are new ones there. */
   nextDeal(v: VariantId, mood: Mood): Deal {
+    const before = this.standing()
     this.choose("game", v)
     this.choose("mood", mood)
+    this.save.tour = CHOSEN
+    return this.dealt(this.dealOf(v, mood), before)
+  }
+
+  /** A deal of this patience, whatever the child has chosen. */
+  dealOf(v: VariantId, mood: Mood): Deal {
     return { variant: v, mood, seed: mood === "wild" ? wildSeed(this.chance()) : nextSeed(v, mood, this.save.climb[mood][v]) }
+  }
+
+  /** The child's own patience: the one last chosen by hand. */
+  get own(): VariantId {
+    return this.hasGame(this.save.game) ? this.save.game : "classic"
+  }
+
+  /**
+   * What Play deals next: mostly the child's own patience, in the mood they
+   * chose, and now and then another that is open, so a child who only ever taps
+   * Play sees them all. One just opened comes first; else the one played least.
+   * A visit is always gentle, never follows a loss, and after one that was lost
+   * Play stays away from that patience for a good while.
+   */
+  playsNext(): { variant: VariantId; mood: Mood } {
+    const own = { variant: this.own, mood: this.save.mood }
+    const other = this.visits()
+    return other ? { variant: other, mood: "gentle" } : own
+  }
+
+  private visits(): VariantId | null {
+    const { played, tour, away } = this.save
+    const others = VARIANTS.map((v) => v.id).filter((id) => id !== this.own && this.hasGame(id) && away[id] === 0)
+    const fresh = others.find((id) => played[id] === 0)
+    if (fresh && tour < TOUR) return fresh
+    if (others.length === 0 || tour > 0) return null
+    return others.reduce((a, b) => (played[b] < played[a] ? b : a))
+  }
+
+  playDeal(): Deal {
+    const before = this.standing()
+    const { variant, mood } = this.playsNext()
+    const { away } = this.save
+    this.save.tour = variant === this.own ? Math.max(0, this.save.tour - 1) : TOUR
+    for (const v of VARIANTS) away[v.id] = Math.max(0, away[v.id] - 1)
+    return this.dealt(this.dealOf(variant, mood), before)
+  }
+
+  /** What stood before the last deal was dealt: taking it back puts that back too. */
+  private before: { seed: number; game: VariantId; mood: Mood; tour: number } | null = null
+  private standing() {
+    return { game: this.save.game, mood: this.save.mood, tour: this.save.tour }
+  }
+  private dealt(d: Deal, before: { game: VariantId; mood: Mood; tour: number }): Deal {
+    this.before = { seed: d.seed, ...before }
+    return d
+  }
+
+  /** The finale of this win: the one chosen every other time, and between them the others there are, in turn. */
+  finale(): string {
+    const worn = this.wearing("flourish")
+    const others = ITEMS.filter((i) => i.shelf === "flourish" && i.id !== worn && this.has(i))
+    const wins = totalWins(this.save)
+    return wins % 2 === 1 || others.length === 0 ? worn : (others[(wins / 2) % others.length] as Item).id
   }
 
   /** A choice made by hand. One that only says again what the save says is none. */
@@ -238,7 +307,7 @@ export class Seam {
 
   /** Tells one game from another, on any device: the clock is in it, so a seed alone never makes the same twice. */
   private newId(): number {
-    return 1 + ((Math.floor(this.chance() * 0x7ffffffe) ^ (Date.now() + this.ids++)) & 0x7ffffffe)
+    return 1 + ((Math.floor(this.chance() * 0x7ffffffe) ^ (Date.now() + 2 * this.ids++)) & 0x7ffffffe)
   }
   private ids = 0
 
@@ -258,7 +327,7 @@ export class Seam {
     this.known = after
   }
 
-  /** Today's deal of another day, still unfinished: it goes on as any deal does, where there is room for it. */
+  /** Today's deal of another day, still unfinished: it goes on as any deal does, now or when the one in hand is done. */
   settleDay(day: string): void {
     const kept = this.save.today
     if (!kept || kept.d === day) return
@@ -268,7 +337,8 @@ export class Seam {
       this.count(game)
       const { d: _day, ...plain } = game.toData()
       if (this.save.resume === null) this.save.resume = plain
-      else if (this.save.aside === null) this.save.aside = { ...plain, c: game.counted }
+      // Too long to wait beside the others: it has the place of the deal the child gave up.
+      else if (!wait(this.save, plain)) this.save.aside = { ...plain, c: game.counted }
     }
     void this.store()
   }
@@ -333,6 +403,10 @@ export class Seam {
       moved(variant, mood, this.save.climb[mood][variant], won)
       this.save.run[mood] = won ? this.save.run[mood] + 1 : 0
     }
+    if (touched && !won) {
+      this.save.tour = Math.max(TOUR, this.save.tour)
+      if (variant !== this.own) this.save.away[variant] = AWAY[variant]
+    }
     if (won) this.dropAside()
     else if (game.moves.length > 0) {
       game.left = true
@@ -391,12 +465,28 @@ export class Seam {
     game.id = 0
     markOver(this.save, fresh.id)
     const { variant, mood, seed, day } = fresh.deal
-    if (!day && mood !== "wild" && seed !== game.deal.seed) putBack(variant, mood, this.save.climb[mood][variant], seed)
-    if (!game.deal.day) {
-      this.choose("game", game.deal.variant)
-      this.choose("mood", game.deal.mood)
-    }
+    if (!day && mood !== "wild" && seed !== game.deal.seed) putBack(variant, this.save.climb[mood][variant], seed)
+    if (this.before?.seed === seed) {
+      this.choose("game", this.before.game)
+      this.choose("mood", this.before.mood)
+      this.save.tour = this.before.tour
+    } else if (!game.deal.day) this.choose("mood", game.deal.mood)
     return game
+  }
+
+  /** A child leaves a deal for the next one: a deal that waits is first. */
+  goesOn(): Game | null {
+    this.nextWaiting()
+    return Game.from(this.save.resume)
+  }
+
+  /** Whether a deal that waited had to give way since Burr last said so. */
+  get hasSwept(): boolean {
+    return this.save.swept > 0
+  }
+  saidSwept(): void {
+    this.save.swept = 0
+    void this.store()
   }
 
   timeUp(): void {

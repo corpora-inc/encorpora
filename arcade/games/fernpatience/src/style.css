@@ -246,6 +246,31 @@ button:disabled {
   color: var(--soft);
   opacity: 0.62;
 }
+/* A leaf for each whole move Burr can still show. */
+.leaves {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 5px;
+  display: flex;
+  justify-content: center;
+  gap: 2px;
+}
+.leaves i {
+  width: 5px;
+  height: 5px;
+  border-radius: 0 70% 0 70%;
+  box-sizing: border-box;
+  border: 1px solid currentColor;
+  opacity: 0.45;
+}
+.leaves i[data-on] {
+  background: currentColor;
+  opacity: 1;
+}
+.round:has(.leaves) .ic {
+  transform: translateY(-4px);
+}
 .round.glow {
   animation: glow 1.4s ease-in-out infinite;
 }
@@ -267,7 +292,6 @@ button:disabled {
 }
 .clock {
   position: absolute;
-  min-width: 46px;
   text-align: center;
   font-weight: 800;
   font-size: 15px;
@@ -1092,6 +1116,15 @@ button:disabled {
   .bar h1 {
     font-size: 21px;
   }
+  .book .bar {
+    gap: 6px;
+  }
+  /* Two lines where the letters are wide, never into the badge. */
+  .book .bar h1 {
+    font-size: 18px;
+    line-height: 1.1;
+    white-space: normal;
+  }
   .badge {
     padding: 0 9px 0 7px;
   }
@@ -1503,5 +1536,24 @@ button:disabled {
   .menu-card .actions {
     display: grid;
     grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* A win that brings prizes, on the smallest phones: the find lies beside its
+   name and its fact waits in the leaf book, so the prizes and every button are
+   whole. */
+@media (max-height: 350px) and (min-aspect-ratio: 1/1) {
+  .won-card:has(.news) .pressed {
+    flex-direction: row;
+    gap: 8px;
+    text-align: left;
+  }
+  .won-card:has(.news) .pressed-text p {
+    display: none;
+  }
+}
+@media (max-height: 620px) and (max-aspect-ratio: 1/1) {
+  .won-card:has(.news) .pressed-art {
+    --s: 56px;
   }
 }

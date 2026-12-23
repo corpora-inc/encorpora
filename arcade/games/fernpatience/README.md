@@ -9,7 +9,7 @@ another, each for a while on Burr's back. And now and then, after a win, Burr
 rolls over all fifty-two cards and stands up wearing them.
 
 There is no clock, no score to chase and no way to be told off. Undo has no
-limit, hints are free, and a deal that stops keeps the cards it brought home.
+limit, a hint is always there, and a deal that stops keeps the cards it brought home.
 
 ## The deals
 
@@ -22,12 +22,22 @@ limit, hints are free, and a deal that stops keeps the cards it brought home.
   Both lists run from easiest to hardest. The game calls the second kind
   **Tricky**.
 - **Which comes next** (`src/core/ladder.ts`): a child stands on a rung of the
-  list. A win goes up, a loss goes down, below the first tricky deal too, and the
-  next deal is the nearest one not dealt before. So a child who loses meets
-  deals to win again, and one who wins climbs to the hardest within a hundred.
-  After four gentle wins in a row the card offers *A trickier one*.
+  list, the gentle deals first and the tricky ones after them. A win goes up, a
+  loss goes down, and the next deal is the nearest one not dealt before. So a
+  child who loses meets deals to win again, and one who wins climbs. Within one
+  patience no deal comes back before sixty others have been.
+- **The first deals** of a patience are the kindest: the youngest simulated
+  child, whose hand strays far from what looks best, wins them four times in
+  five or better. The gentle list runs in the order that child finds them.
+- **What Play deals** (`playDeal` in `src/game/seam.ts`): the child's own
+  patience, the one last chosen by hand, in the mood they chose; each new one as
+  it opens; and every third deal another that is open, the one played least. A
+  visit is always gentle, never follows a loss, and after one that was lost Play
+  stays away from that patience for 20 deals or more (Tangle, 40). After a
+  choice by hand five more of it come first. So a child who never opens Games
+  meets all six. After four gentle wins in a row the card offers *A trickier one*.
 - `src/core/deals.json` (the seeds) ships. `src/core/proofs.json` does not: it
-  holds a winning line for each of the 910 deals, and `npm test` replays every
+  holds a winning line for each of the 1,152 deals, and `npm test` replays every
   one, card by card, under the game's own rules.
 - In two suits next to no plain shuffle is one the simple child wins (one in
   130,000 tried), so Tangle's gentle deals come from a loose shuffle: packets of
@@ -40,11 +50,11 @@ limit, hints are free, and a deal that stops keeps the cards it brought home.
 | Patience | Traditional name | Gentle | Kind | The simple child wins (gentle, kind) |
 |---|---|---|---|---|
 | Fern Path | Klondike, draw one | 80 | 240 | 92%, 11% |
-| Three Leaves | Klondike, draw three | 30 | 100 | 56%, 0% |
-| Cobweb | Spiderette, one suit | 40 | 80 | 65%, 15% |
-| Windfall | Yukon | 40 | 80 | 47%, 8% |
-| Burrows | FreeCell | 40 | 80 | 43%, 2% |
-| Tangle | Spiderette, two suits | 20 | 80 | 65%, 0% |
+| Three Leaves | Klondike, draw three | 86 | 100 | 69%, 0% |
+| Cobweb | Spiderette, one suit | 86 | 80 | 70%, 15% |
+| Windfall | Yukon | 86 | 80 | 53%, 8% |
+| Burrows | FreeCell | 76 | 80 | 47%, 2% |
+| Tangle | Spiderette, two suits | 78 | 80 | 67%, 0% |
 
 Three simulated children, on real deals through the real save
 (`node tools/career.ts --table`; `tools/career.test.ts` holds them): the careless
@@ -53,19 +63,72 @@ patient one also begins a deal again up to three times.
 
 | Share of deals won | deals 1 to 40 | 41 to 80 | 81 to 120 |
 |---|---|---|---|
-| Careless, gentle | 75% | 48% | 63% |
-| Careless, tricky | 48% | 50% | 48% |
-| Simple, gentle | 85% | 50% | 68% |
-| Simple, tricky | 48% | 53% | 38% |
-| Patient, gentle | 98% | 95% | 83% |
-| Patient, tricky | 73% | 60% | 65% |
+| Careless, gentle | 88% | 78% | 73% |
+| Careless, tricky | 43% | 48% | 40% |
+| Simple, gentle | 88% | 88% | 83% |
+| Simple, tricky | 45% | 45% | 58% |
+| Patient, gentle | 98% | 100% | 98% |
+| Patient, tricky | 75% | 60% | 68% |
 
-A child who only taps, with no thought at all, wins about two in five of Fern
-Path's twenty easiest deals in 1,200 taps.
+Whether thinking pays, and whether the hint plays the game
+(`node tools/children-sim.ts`; `tools/children.test.ts` and
+`children-tricky.test.ts` hold it). Forty deals from all along each list, up to
+1,200 things done in each, a tricky deal begun again up to three times. The
+tapper taps anything at random; the sweeper goes along the row; the hint-taker
+takes every move the paw shows, every way back, and then taps whatever is lit;
+the careless child thinks half the time; the careful one always, and takes moves
+back when nothing comes of them. Holding Enter wins nothing anywhere.
+
+| Deals won | Tapper | Sweeper | Hint-taker | Careless | Careful |
+|---|---|---|---|---|---|
+| Fern Path, gentle | 60% | 60% | 73% | 90% | 98% |
+| Fern Path, tricky | 23% | 18% | 50% | 60% | 65% |
+| Three Leaves, gentle | 18% | 10% | 28% | 65% | 100% |
+| Three Leaves, tricky | 5% | 8% | 25% | 25% | 65% |
+| Cobweb, gentle | 0% | 3% | 10% | 95% | 98% |
+| Cobweb, tricky | 0% | 0% | 0% | 73% | 88% |
+| Windfall, gentle | 30% | 25% | 45% | 73% | 88% |
+| Windfall, tricky | 8% | 13% | 40% | 57% | 50% |
+| Burrows, gentle | 3% | 3% | 0% | 45% | 83% |
+| Burrows, tricky | 0% | 0% | 3% | 23% | 33% |
+| Tangle, gentle | 0% | 0% | 0% | 85% | 100% |
+| Tangle, tricky | 0% | 0% | 0% | 5% | 35% |
+
+Fern Path's gentle deals are the kindest, and a hand that taps on for a
+thousand taps opens more than half of them by chance. In three hundred, more
+than a sitting, it wins 4% (the sweeper 4%, the hint-taker 45%), the careless
+child 88% and the careful one 97%, over a hundred deals. So the first deals stay
+as kind as they are.
+
+And whether a stuck child gets unstuck (`node tools/lamp-sim.ts`;
+`tools/lamp.test.ts` holds it): the young, the careless and the thinking child
+play their own way, and press the lamp when nothing has come of ten moves. Deals
+won of 24, with Burr's lamp, and in brackets with one that shows every move for
+ever.
+
+| Won of 24 | Young | Careless | Thinking |
+|---|---|---|---|
+| Fern Path, gentle | 24 (24) | 23 (24) | 24 (24) |
+| Fern Path, tricky | 8 (19) | 9 (19) | 10 (19) |
+| Three Leaves, gentle | 18 (20) | 21 (21) | 17 (18) |
+| Three Leaves, tricky | 10 (12) | 10 (12) | 12 (14) |
+| Cobweb, gentle | 19 (19) | 21 (22) | 21 (21) |
+| Cobweb, tricky | 6 (6) | 6 (6) | 7 (7) |
+| Windfall, gentle | 15 (17) | 16 (17) | 19 (19) |
+| Windfall, tricky | 5 (6) | 5 (6) | 7 (9) |
+| Burrows, gentle | 18 (20) | 20 (22) | 22 (22) |
+| Burrows, tricky | 15 (16) | 11 (16) | 15 (18) |
+| Tangle, gentle | 15 (15) | 18 (19) | 20 (20) |
+| Tangle, tricky | 0 (0) | 0 (0) | 2 (2) |
+
+By Play alone, over twenty careers of sixty deals with no hints, the young child
+wins 93% on gentle and never loses more than two in a row.
 
 **Today's deal** is chosen by the date alone, always from the proven lists: the
 gentle ones, and for Fern Path the easiest tricky ones too. The day of the week
-says which patience. One left unfinished at midnight goes on as an ordinary deal.
+says which patience. One left unfinished at midnight goes on as an ordinary deal, now or
+after the one in hand. Twelve can wait; should one ever have to give way, Burr
+says so.
 
 ## The hand
 
@@ -110,14 +173,27 @@ A thing not open yet opens a card about it; only that card has a way to buy.
 ## What Burr knows
 
 `src/core/mind.ts` thinks for a few milliseconds of each frame, from the kit's
-loop, so a pause stops it. It keeps a way to win from here (the hint is its
-first move), the last place there was one, and whether anything is left to do.
+loop, so a pause stops it. It keeps a way to win from here, the last place there was one, and whether anything is left to do.
 When no order of moves can do anything more (`Ahead`, an exhaustive search
 checked against a naive one in `mind.test.ts`) a card says so and offers
-*Back to an open path*, *Burr digs out three* (a problem) and *New deal*. When a
-hint finds no way on, the same card offers the way back; and when the way was lost
-some moves ago and nobody asked, Burr sniffs and the hint button glows. It never claims a deal
-is lost, only that it has lost the scent.
+*Back to an open path*, *Burr digs out three* (a problem) and *New deal*. It
+never claims a deal is lost, only that it has lost the scent.
+
+**A hint** (`src/core/help.ts`) teaches and does not play:
+
+- The first press lights every card that fits somewhere, good moves and poor
+  ones alike. Which to move is the child's to say. It is always there.
+- Pressed again with nothing moved, the paw leads, a move at a time, along a way
+  that wins, until something new comes: a card home, one turned up. The child
+  makes each move. It takes one of the five leaves on the lamp (two in Windfall, and in Fern Path
+  when it is not gentle); so does a way
+  back to an open path. A leaf grows back for every two new things the child
+  brings about alone. The leaves are kept with the deal.
+- In a child's first two deals, and the first of each patience, the paw shows
+  up to four moves unasked (two, if they are not gentle). After them a child who waits sees the cards lit.
+- When the pile has gone round twice with nothing changed, Burr speaks up once:
+  the card, if no way on is known; else the paw or the lit cards.
+- When the way was lost some moves ago, Burr sniffs and the lamp glows.
 
 ## What is new, and when
 
@@ -127,22 +203,33 @@ leaf book (48, each with one true thing about it); a wild win, and any win once
 the book is full, turns one to gold. A thing just opened is shown as a picture on
 the card after the win: a tap puts it on, or deals it.
 
-`npm run --silent career` plays a hundred visits of two deals, by the simple
-child, with no points and no problems. New things, by visit:
+`npm run --silent career` plays a hundred visits of one deal, by the simple
+child, who only ever taps Play: every visit a new one, on the save the last one
+stored, with no points and no problems. New things, by visit:
 
-| Visit | So far | Among them |
+| Visit | New since the row before | Among them |
 |---|---|---|
-| 1 | 7 | Three Leaves, Toadstool, Acorn cap, Ladybird; 2 finds |
-| 5 | 20 | Autumn, Snail, tricky deals, Cobweb, Robin, Fireflies, Orange tip, Frog; 3 finds |
-| 10 | 31 | Windfall, Acorn, Mushroom, Wood mouse, Bumblebee, Garden spider, Stag beetle, Newt; 3 finds |
-| 20 | 48 | Burrows, Moth, Pond, Scarf, Daisies, Wren, Big flower; 9 finds |
-| 50 | 87 | Tangle, Heather, Dragonfly, Snow, River, Mole, Basket, Flock, Bat; 26 finds |
-| 100 | 101 | Lantern, Little owl, Gold leaf, Red squirrel, Caterpillar, Duckling, Grasshopper, Leveret, Twig crown; 5 finds |
+| 1 | 4 | Acorn cap, Ladybird; 1 find |
+| 5 | 10 | Toadstool, Three Leaves, Snail, Autumn, Fireflies, Robin; 4 finds |
+| 10 | 13 | Acorn, Mushroom, Cobweb, Orange tip, Windfall, Frog, Moth, Pond; 5 finds |
+| 20 | 18 | Wood mouse, Bumblebee, Daisies, Burrows, Garden spider, Stag beetle, Big flower, Newt; 10 finds |
+| 50 | 37 | Heather, Tangle, Wren, River, Basket, Flock, Dragonfly, Lantern, Mole; 28 finds |
+| 100 | 7 | Bat, Gold leaf, Glow-worm, Little owl, Red squirrel, Caterpillar, Duckling |
 
-A find turned to gold is not counted. Over twelve careers (three children, four
-seeds each) the longest wait is 7 visits. `tools/career.test.ts` holds them: something
-new in each of the first ten visits, never ten without in the hundred, even with
-every find left out, and something still ahead after the hundredth.
+A find turned to gold is not counted. The longest wait is 8 visits.
+`tools/career.test.ts` holds that child, a careless and a patient one to
+something new in each of the first ten visits and never ten without in the
+hundred, and one who taps with no thought at all to the second. A child who
+chooses from Games and plays two deals a visit is held to the same, even with
+every find left out.
+
+**A win** looks different each time (`src/game/flourish.ts`): the finale chosen
+in Looks comes every other win and the others a child has take turns between;
+each has three forms, and the win's own seed says which way it turns and leans
+and which card goes where. The card says one true thing the child did
+(`src/core/story.ts`): the longest run, the suit home first, no hints asked,
+nothing taken back, out of a tight spot. Each has its turn before one comes again.
+
 Points open one thing sooner (`skus`, priced by the host).
 
 ## The seam with AMP
@@ -157,8 +244,9 @@ Points open one thing sooner (`skus`, priced by the host).
   unavailable, with it, while problems can be asked.
 - **Clock**: none when `settings.hostClock`; else a small one in the bar. At
   time-up a deal in progress is saved as it stands.
-- **Saves**: one JSON document (`src/save.ts`, version 2; version 1 is read and
-  carried over), read defensively and merged field by field. A game is its seed
+- **Saves**: one JSON document (`src/save.ts`, version 3; versions 1 and
+  2 are read and carried over), read defensively and joined field by
+  field with the last one both devices had, so nothing spent or finished comes back. A game is its seed
   and its moves; today's deal has a place of its own. Nothing begins before the
   save has come: a tap waits for it, the hand on the title shuffling. Two games
   in progress are both kept, one waiting to go on after the other, and a game
@@ -176,7 +264,7 @@ Points open one thing sooner (`skus`, priced by the host).
 
 - `src/core/`: pure and deterministic, no DOM. `variants.ts`, `rules.ts`,
   `game.ts` (moves, undo as a replay, text for a save), `tap.ts`, `solver.ts`,
-  `mind.ts`, `players.ts`, `deals.ts`, `ladder.ts`, `finds.ts`, `guests.ts`, `voice.ts` (what Burr says,
+  `mind.ts`, `help.ts`, `story.ts`, `players.ts`, `deals.ts`, `ladder.ts`, `finds.ts`, `guests.ts`, `voice.ts` (what Burr says,
   with a memory).
 - `src/save.ts`, `src/wardrobe.ts`: the save, and what is earned and how.
 - `src/game/`: `app.ts` the screens, `table.ts` the cards and the hand,
@@ -190,16 +278,16 @@ Points open one thing sooner (`skus`, priced by the host).
 
 ## Checks
 
-    npm test                rules, 910 proofs, solver, layout, save, ladder, careers, seam
+    npm test                rules, 1,152 proofs, solver, layout, save, ladder, hints, careers, seam
     node tools/hand.ts      whole deals dragged by finger and mouse, exact and careless
     node tools/taps.ts      every button tapped twice; a save that comes late; time up in mid-drag
     node tools/steady.ts    nothing flashes or replays; undo, double taps, the menu
     npm run accept          the arcade check's rules, then tools/layout.ts
     node tools/layout.ts --wide
 
-`tools/layout.ts` walks every screen at eight frame sizes with safe-area insets
+`tools/layout.ts` walks every screen, dark and light, at eight frame sizes with safe-area insets
 and checks that controls fit, are at least 44 px, overlap nothing and lie over no
-pile, and that no text is cut or covered. In the game's frame,
+pile and not over Burr, and that no text is cut or covered. In the game's frame,
 `fernpatienceTest.pilot = "solver"` or `"simple"` plays for a script.
 
 Commands: [`../README.md`](../README.md#commands).

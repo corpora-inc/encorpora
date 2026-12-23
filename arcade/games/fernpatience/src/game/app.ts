@@ -15,10 +15,12 @@ import { dailyDeal } from "../core/deals.ts"
 import { FINDS, type Find, PAGES } from "../core/finds.ts"
 import { GUESTS, type Guest } from "../core/guests.ts"
 import { type Deal, Game, type Mood, MOODS } from "../core/game.ts"
+import { Help, leavesOf, movable, Rounds, STRAYS, teaches } from "../core/help.ts"
 import { Mind } from "../core/mind.ts"
 import { looks as looksOf } from "../core/players.ts"
 import { Rng } from "../core/rng.ts"
-import { canMove, countOf, DIG, DRAW, deal as dealState, fromOf, HOME, homeCount, legalMoves, liftable, rankOf, type Step, suitOf, type State, toOf, WASTE, warm } from "../core/rules.ts"
+import { countOf, DIG, DRAW, deal as dealState, fromOf, HOME, homeCount, legalMoves, liftable, rankOf, type Step, suitOf, type State, toOf, WASTE, warm } from "../core/rules.ts"
+import { type Deed, story, tell } from "../core/story.ts"
 import { finish as finishMoves } from "../core/tap.ts"
 import { VARIANTS, variant, type VariantId } from "../core/variants.ts"
 import { type Moment, Voice } from "../core/voice.ts"
@@ -82,6 +84,8 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
   const seam = new Seam(arcade, { chance })
   const voice = new Voice(new Rng(seed ^ 0x5bd1e995))
   const mind = new Mind()
+  const help = new Help()
+  const rounds = new Rounds()
   const number = (n: number) => new Intl.NumberFormat(arcade.settings.locale).format(n)
   const dark = () => arcade.settings.scheme === "dark"
 
@@ -156,9 +160,11 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
     layoutFor(320, 568, { top: 0, right: 0, bottom: 0, left: 0 }, variant("classic")),
   )
 
+  /** On the lamp, a leaf for each whole move Burr can still show in this deal. */
+  const leaves = h("span", { class: "leaves", attrs: { "aria-hidden": "true" } }, ...Array.from({ length: 5 }, () => h("i", {})))
   const buttons = {
     menu: h("button", { class: "round", label: "Menu", on: () => openMenu() }, ic("menu")),
-    hint: h("button", { class: "round", label: "Hint", on: () => askHint() }, ic("hint")),
+    hint: h("button", { class: "round", label: "Hint", on: () => askHint() }, ic("hint"), leaves),
     undo: h("button", { class: "round", label: "Undo", on: () => undo() }, ic("undo")),
     finish: h("button", { class: "primary finish", on: () => startFinish(), attrs: { hidden: "" } }, ic("broom", 26), h("span", { text: "Bring them home" })),
   }
@@ -173,10 +179,14 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
     return test
   }
 
+  /** Whether the game shows the time: only where there is one, and the host does not. */
+  const ownClock = () => !arcade.settings.hostClock && arcade.clock.remaining !== null
+
   const resize = () => {
     const w = canvas.clientWidth || window.innerWidth
     const hh = canvas.clientHeight || window.innerHeight
     const dpr = Math.max(0.75, Math.min(2.5, window.devicePixelRatio || 1) * quality)
+    view.clocked = ownClock()
     view.resize(w, hh, dpr, insets())
     if (screen === "home") placeTitle()
     placeHud()
@@ -193,12 +203,10 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
     })
     buttons.finish.style.left = `${l.finish.x}px`
     buttons.finish.style.top = `${l.finish.y}px`
-    // Where the host shows no time, a small one stands over the menu button's side of the bar.
-    const m = l.buttons[0]
-    if (m) {
-      clockEl.style.left = `${l.side ? m.x : m.x + m.w + 6}px`
-      clockEl.style.top = `${l.side ? Math.min(...l.buttons.map((b) => b.y)) - 32 : m.y + 11}px`
-    }
+    // Where the host shows no time, a small one has a corner of its own.
+    clockEl.style.left = `${l.clock.x}px`
+    clockEl.style.top = `${l.clock.y}px`
+    clockEl.style.width = `${l.clock.w}px`
     placeBubble()
   }
 
@@ -243,6 +251,8 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
   }
 
   function show(words: string): void {
+    // Not over a finale: what was about to be said when the last card went home is late.
+    if (!game || game.won) return
     bubble.textContent = words
     placeBubble()
     bubble.classList.add("on")
@@ -290,9 +300,9 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
     guiding = false
     streak = 0
     turnedOver = false
-    lostSince = -1
     sniffed = false
-    toldLost = false
+    toldStill = false
+    litAt = -1
     buttons.hint.classList.remove("glow")
     hosted = false
     dropIn = chance() < 0.5 ? 6 + Math.floor(chance() * 24) : Number.POSITIVE_INFINITY
@@ -304,20 +314,36 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
     screenEl.replaceChildren()
     hudEl.hidden = false
     view.interactive = true
+    if (view.clocked !== ownClock()) resize()
     view.setGame(g, fresh)
     placeHud()
     mind.start(g)
+    help.start()
+    rounds.start(g.state)
     seam.beginRound()
     seam.keep(g, isDaily())
     refresh()
     later(fresh ? 1 : 0.4, () => {
-      if (fresh && canTakeBack() && roomToSpeak()) show("Undo brings it back.")
-      else speak(fresh ? "hello" : "back")
+      if (seam.hasSwept && roomToSpeak()) {
+        // Never in silence: an old deal gave way to newer ones. Its cards were counted as they came home.
+        show(voice.pick("swept"))
+        seam.saidSwept()
+      } else if (fresh && canTakeBack() && roomToSpeak()) show("Undo brings it back.")
+      else speak(fresh ? (visiting ?? "hello") : "back")
+      visiting = null
     })
     view.burr.do(fresh ? "hop" : "look")
   }
 
   const startDeal = (d: Deal) => begin(new Game(d), true)
+  /** The next deal that Play gives: another patience, now and then. */
+  let visiting: "visit" | "revisit" | null = null
+  const startPlay = () => {
+    const d = seam.playDeal()
+    visiting = d.variant === seam.own ? null : seam.save.played[d.variant] > 0 ? "revisit" : "visit"
+    startDeal(d)
+  }
+  /** A deal of a patience chosen by hand. */
   const startNext = (v: VariantId = seam.save.game, mood: Mood = seam.save.mood) => startDeal(seam.nextDeal(seam.hasGame(v) ? v : "classic", mood))
 
   /** What a child asked for before the save had come: done as soon as it is here, so nothing kept is written over. */
@@ -337,7 +363,7 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
     seam.nextWaiting()
     const kept = Game.from(seam.save.resume)
     if (kept) begin(kept, false)
-    else startNext()
+    else startPlay()
   })
 
   const playToday = () => {
@@ -360,11 +386,12 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
 
   /** This game is over, won or not: its cards count, and the next one comes. */
   const nextDeal = () => {
-    const was = game?.deal
     if (game && !game.won) seam.finish(game)
     clearTable()
-    if (was?.day) startNext()
-    else startNext(was?.variant, was?.mood)
+    // One left half done, and waiting, comes before a new one.
+    const waits = seam.goesOn()
+    if (waits) begin(waits, false)
+    else startPlay()
   }
 
   const clearTable = () => {
@@ -386,10 +413,7 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
     finishing = null
     seam.setAside(g)
     if (g.floor > 0 || !g.back(0)) {
-      const again = new Game(g.deal)
-      again.counted = g.counted
-      again.left = g.left
-      begin(again, true)
+      begin(g.again(), true)
       return
     }
     stuckShown = false
@@ -401,6 +425,7 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
     view.sync(16, 0.006)
     sound.around()
     mind.follow(g)
+    rounds.start(g.state)
     seam.keep(g, isDaily())
     refresh()
   }
@@ -410,6 +435,16 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
     if (!g) return
     buttons.undo.toggleAttribute("disabled", !(g.canUndo || canTakeBack()) || finishing !== null)
     buttons.hint.toggleAttribute("disabled", finishing !== null)
+    const all = leavesOf(g.deal)
+    const left = Math.max(0, all - g.shown)
+    if (leaves.dataset["left"] !== `${left}/${all}`) {
+      leaves.dataset["left"] = `${left}/${all}`
+      for (const [i, leaf] of [...leaves.children].entries()) {
+        leaf.toggleAttribute("hidden", i >= all)
+        leaf.toggleAttribute("data-on", i < left)
+      }
+      buttons.hint.setAttribute("aria-label", left > 0 ? `Hint. Press twice and Burr shows the way a little: ${left} left` : "Hint")
+    }
     canFinish = !finishing && !g.won && finishMoves(g.state) !== null
     buttons.finish.hidden = !canFinish
     // A column that grows down to Burr's words comes first.
@@ -456,8 +491,9 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
   const isTurn = (s: State, m: number) => m >= 0 && toOf(m) < WASTE && s.v.family !== "spider" && (s.cols[toOf(m)] as number[]).length > 0
 
   /** What the paw shows a child who waits: until the families have been seen to take turns, a move that shows it. */
-  function guide(g: Game): number {
-    const first = mind.line?.[0] as number
+  function guide(g: Game): number | null {
+    const first = mind.line?.[0]
+    if (first === undefined) return null
     if (taught() || isTurn(g.state, first)) return first
     const s = g.state
     return legalMoves(s).filter((m) => isTurn(s, m) && looksOf(s, m) >= 4).sort((a, b) => looksOf(s, b) - looksOf(s, a))[0] ?? first
@@ -467,6 +503,10 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
     const g = game
     if (!g || screen !== "play" || sheetOpen || arcade.over || arcade.paused || (finishing && !quick)) return false
     const before = g.state
+    if (g.full) {
+      showStuck("full")
+      return false
+    }
     const step = g.play(m)
     if (!step) return false
     const s = g.state
@@ -475,6 +515,9 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
     view.showHint(null)
     wantHint = null
     if (step.recycled) turnedOver = true
+    help.moved(g)
+    rounds.note(s, step.recycled)
+    if (rounds.turns === 0) toldStill = false
     if ((step.home > 0 || (s.v.family === "spider" && g.moves.length > 9)) && !hosted && !view.hosting) callGuest()
     if (step.home > 0 || step.runs > 0 || (m >= 0 && toOf(m) < WASTE && liftable(s, toOf(m)) > 5)) streak++
     else if (m !== DRAW) streak = 0
@@ -499,8 +542,7 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
         view.puff(suit)
         if (rank === 12) {
           sound.suit(suit)
-          view.tie(suit)
-          view.burr.do("cheer")
+          suitDone(suit, s.home.filter((n) => n === 13).length)
           if (!quick) speak("suit")
         } else if (!quick) speak(rank === 0 ? "ace" : "home")
       } else {
@@ -523,8 +565,7 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
       }
       if (step.runs > 0) {
         sound.suit(s.runs.length - 1)
-        view.tie(s.runs.length - 1)
-        view.burr.do("cheer")
+        suitDone(s.runs.length - 1, s.runs.length)
         speak("suit")
       }
       if (step.flipped > 0) {
@@ -552,6 +593,12 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
     return true
   }
 
+  /** A suit is home: each of the four has a shower and a cheer of its own. */
+  function suitDone(at: number, nth: number): void {
+    view.tie(at, nth)
+    view.burr.do((["cheer", "hop", "dance", "cheer"] as const)[nth - 1] ?? "cheer")
+  }
+
   /** Whether undo would bring back the deal that was left for this one. */
   const canTakeBack = () => game !== null && game.moves.length === 0 && seam.save.aside !== null
 
@@ -573,6 +620,7 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
     sound.undo()
     speak("undo")
     mind.follow(g)
+    rounds.start(g.state)
     stuckShown = false
     seam.keep(g, isDaily())
     refresh()
@@ -602,87 +650,106 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
 
   // ─── Hints ─────────────────────────────────────────────────────────────────
 
-  /** The best move to see with open eyes, for when no whole way is known. */
-  function sight(): number | null {
-    const s = game?.state
-    if (!s) return null
-    let best: number | null = null
-    let most = 0
-    for (const m of legalMoves(s)) {
-      const score = looksOf(s, m)
-      if (score > most && canMove(s, m)) {
-        most = score
-        best = m
-      }
-    }
-    return best
-  }
+  /** When the cards were lit: the second press of a double tap asks nothing more. */
+  let litAt = -1
 
   function askHint(): void {
     const g = game
-    if (!g || screen !== "play" || sheetOpen || finishing) return
+    if (!g || screen !== "play" || sheetOpen || finishing || wantHint !== null) return
+    if (litAt >= 0 && performance.now() - litAt < 600) return
     idle = 0
+    guiding = false
     view.burr.do("sniff")
     sound.hint()
+    g.asked++
     wantHint = 1.1
     answerHint(0)
   }
 
   /** The way home was lost: Burr sniffs once, and the hint button glows until it is asked or a way is found. */
-  let lostSince = -1
-  /** A deal with no known way from its first card on: said once, then hints are the best to be seen. */
-  let toldLost = false
   let sniffed = false
+  /** Nothing has changed for two rounds, and Burr has said what can be said. */
+  let toldStill = false
   function noticeLost(): void {
     if (!game || mind.thinking) return
+    help.note(game, mind)
     if (!mind.lost || mind.stuck) {
-      if (lostSince >= 0) buttons.hint.classList.remove("glow")
-      lostSince = -1
+      if (sniffed) buttons.hint.classList.remove("glow")
       sniffed = false
       return
     }
-    if (lostSince < 0) lostSince = game.moves.length
     // Not at once: a child may be about to take it back.
-    if (sniffed || (game.moves.length - lostSince < 8 && idle < 6)) return
+    if (sniffed || (help.strayed(game) < STRAYS && idle < 6)) return
     sniffed = true
     view.burr.do("sniff")
     buttons.hint.classList.add("glow")
   }
 
-  /** Answer a hint as soon as there is something to say. */
-  function answerHint(dt: number): void {
-    if (wantHint === null || !game) return
-    wantHint -= dt
-    const line = mind.line
-    if (line && line.length > 0) {
-      wantHint = null
-      view.showHint(line[0] as number)
-      speak("hint")
+  /** Round and round with nothing changed: Burr speaks up by itself, once. With no way on known, the card; else the paw, or the lit cards. */
+  function noticeStill(): void {
+    const g = game
+    if (!g || toldStill || !rounds.still || mind.thinking || mind.stuck || view.moving || view.holding) return
+    toldStill = true
+    if (mind.lost) {
+      help.told = true
+      showStuck("lost")
       return
     }
-    if (mind.stuck) {
-      wantHint = null
+    teach(g)
+  }
+
+  /** Unasked: a whole move while there are some to teach, then only the cards that can be moved. */
+  function teach(g: Game): void {
+    guiding = true
+    const m = g.taught < teaches(g.deal.mood) ? guide(g) : null
+    if (m === null) {
+      view.showLit(movable(g.state))
+      return
+    }
+    g.taught++
+    view.showHint(m, 3)
+  }
+
+  /** Answer a hint as soon as there is something to say. */
+  function answerHint(dt: number): void {
+    const g = game
+    if (wantHint === null || !g) return
+    wantHint -= dt
+    const tired = g.shown >= leavesOf(g.deal)
+    const again = litAt >= 0 && litOf === g.moves.length
+    const a = help.ask(g, mind, wantHint <= 0)
+    if (a.kind === "wait") return
+    wantHint = null
+    if (a.kind === "stuck") {
       showStuck("stuck")
       return
     }
     buttons.hint.classList.remove("glow")
-    if (mind.lost && (mind.clear !== null || !toldLost)) {
-      wantHint = null
-      toldLost = true
+    if (a.kind === "lost") {
       showStuck("lost")
       return
     }
-    if (wantHint > 0 && mind.thinking) return
-    wantHint = null
-    const m = sight()
-    if (m === null) speak("nohint", true)
-    else {
-      view.showHint(m)
-      speak("hint")
+    if (a.kind === "show") {
+      litAt = -1
+      guiding = true
+      view.showHint(a.move, 3)
+      speak("show")
+    } else {
+      litAt = performance.now()
+      litOf = g.moves.length
+      view.showLit(a.cards)
+      speak(tired && again ? "tired" : "hint")
     }
+    seam.keep(g, isDaily())
+    refresh()
   }
+  let litOf = -1
 
   // ─── Won ───────────────────────────────────────────────────────────────────
+
+  /** What this child did in the game just won, in a few true words; and the kinds already said this visit. */
+  let deed: string | null = null
+  let told: readonly Deed[] = []
 
   function won(g: Game): void {
     finishing = null
@@ -691,6 +758,9 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
     quiet()
     // Counted now, so nothing that happens during the flourish can lose it.
     harvest ??= seam.finish(g)
+    const said = tell(story(g), told)
+    told = said.told
+    deed = said.fact?.text ?? null
     seam.offerAfterWin()
     view.burr.do("cheer")
     later(0.75, () => {
@@ -698,7 +768,7 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
       const wins = totalWins(seam.save)
       const own = !view.calm && (wins === 2 || (wins > 2 && chance() < 1 / 7))
       if (!own) sound.win()
-      view.startFlourish(own || test.roll ? "roll" : (seam.wearing("flourish") as FlourishKind), () => {
+      view.startFlourish(own || test.roll ? "roll" : (seam.finale() as FlourishKind), luck.int(1 << 20), () => {
         if (own) sound.win()
         if (!arcade.over) showWon()
       })
@@ -765,7 +835,7 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
         }
       })
     })
-    if (step.runs > 0) view.tie(s.runs.length - 1)
+    if (step.runs > 0) view.tie(s.runs.length - 1, s.runs.length)
     for (let i = 0; i < 4; i++) if (s.v.family !== "spider" && s.home[i] === 13 && step.dug.some((id) => suitOf(s.v, id) === i)) view.tie(i)
     speak("dug", true)
     if (g.won) {
@@ -773,6 +843,7 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
       return
     }
     mind.follow(g, DIG)
+    rounds.start(g.state)
     stuckShown = false
     seam.keep(g, isDaily())
     refresh()
@@ -900,8 +971,9 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
     clearTable()
     if (seam.isLoaded) seam.nextWaiting()
     const kept = seam.save.resume
-    const v = variant(kept ? kept.v : seam.hasGame(seam.save.game) ? seam.save.game : "classic")
-    const mood = kept ? kept.m : seam.save.mood
+    const next = seam.playsNext()
+    const v = variant(kept ? kept.v : next.variant)
+    const mood = kept ? kept.m : next.mood
     const done = seam.save.days.list.includes(today())
     const tile = (cls: string, label: string, name: IconName, text: string, note: string | null, on: () => void, open = true) =>
       h("button", { class: `tile ${cls}${open ? "" : " locked"}`, label: open ? label : `${label}: bring ${TODAY_CARDS} cards home first`, on }, ic(open ? name : "lock", 28), h("span", { class: "tile-text", text }), note ? h("span", { class: "tile-note", text: note }) : null)
@@ -1372,7 +1444,7 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
     const day = seam.save.days
     if (!again) {
       wonWords = voice.pick(r.day ? "daily" : "won")
-      trickier = seam.pending === null && !game?.deal.day && seam.offerTrickier()
+      trickier = seam.pending === null && !game?.deal.day && game?.deal.variant === seam.own && seam.offerTrickier()
     }
     const was = game?.deal.variant ?? seam.save.game
     const found = r.finds.map((p) => ({ ...p, find: FINDS[p.id] as Find }))
@@ -1404,6 +1476,7 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
           { class: "chips" },
           r.day ? h("span", { class: "chip" }, ic("today", 18), h("span", { text: day.streak > 1 ? `${day.streak} days in a row` : "Today's deal" })) : null,
           r.fewest ? h("span", { class: "chip" }, ic("star", 16), h("span", { text: "Fewest moves yet" })) : null,
+          deed !== null && [r.day, r.fewest, ...extra].filter(Boolean).length < 2 ? h("span", { class: "chip deed" }, icon(20, (g, s) => fallen(g, s / 2, s / 2, s * 0.42, 0.5, "#4f9a4c")), h("span", { text: deed })) : null,
           ...extra.map((x) => h("span", { class: "chip gold" }, ic("star", 16), h("span", { text: `${x.find.name}, in gold` }))),
           ),
         news.length > 0 ? h("div", { class: "news" }, ...news.map((item) => prize(item))) : null,
@@ -1413,7 +1486,7 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
           h("button", { class: "primary next", on: () => nextDeal() }, ic("deal", 26), h("span", { text: "Next deal" })),
           seam.pending === "chest" && seam.canAsk ? h("button", { class: "offer", label: "Open the basket: solve a problem", on: () => void takeBasket() }, ic("basket", 26), h("span", { text: "Open the basket" })) : null,
           trickier && seam.pending === null
-            ? h("button", { class: "secondary trickier", on: () => { trickier = false; clearTable(); startNext(was, "kind") } }, moodIcon("kind"), h("span", { text: "A trickier one" }))
+            ? h("button", { class: "secondary trickier", on: () => { trickier = false; clearTable(); seam.choose("mood", "kind"); startDeal(seam.dealOf(was, "kind")) } }, moodIcon("kind"), h("span", { text: "A trickier one" }))
             : null,
           h("button", { class: "secondary go-home", on: () => showHome() }, ic("home", 24), h("span", { text: "Home" })),
         ),
@@ -1424,7 +1497,7 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
   // ─── Nothing left to turn ──────────────────────────────────────────────────
 
   let stuckWords = ""
-  let stuckWhy: "stuck" | "lost" = "stuck"
+  let stuckWhy: "stuck" | "lost" | "full" = "stuck"
 
   /** What a choice does, in a picture: a card taken back, Burr digging, a fresh hand. */
   const choice = (what: "back" | "dig" | "deal") =>
@@ -1464,7 +1537,7 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
       "choice",
     )
 
-  function showStuck(why: "stuck" | "lost", again = false): void {
+  function showStuck(why: "stuck" | "lost" | "full", again = false): void {
     const g = game
     if (!g) return
     view.release()
@@ -1472,12 +1545,13 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
     stuckShown = true
     stuckWhy = why
     if (!again) {
-      stuckWords = why === "stuck" ? voice.pick("stuck") : voice.pick("lost")
+      stuckWords = voice.pick(why)
       sound.stuck()
       view.burr.do("curl")
     }
     const clear = mind.clear
-    const back = clear !== null && clear >= g.floor && clear < g.moves.length
+    const back = help.canFind(g, mind)
+    if (why === "stuck") g.jammed = true
     setScreen(
       "stuck",
       h(
@@ -1500,7 +1574,7 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
           "div",
           { class: "actions" },
           back
-            ? h("button", { class: "primary", on: () => goBack(clear) }, choice("back"), h("span", { text: "Back to an open path" }))
+            ? h("button", { class: "primary", label: "Back to an open path", on: () => findPath(clear as number) }, choice("back"), h("span", { text: "Back to an open path" }))
             : g.canUndo
               ? h("button", { class: "primary", on: () => goBack(g.moves.length - 1) }, choice("back"), h("span", { text: "Take one back" }))
               : null,
@@ -1511,14 +1585,21 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
     )
   }
 
+  /** Burr's nose finds the way back: it takes a leaf from the lamp, as a move shown does. */
+  function findPath(n: number): void {
+    if (game) game.shown++
+    goBack(n)
+  }
+
   function goBack(n: number): void {
     const g = game
-    if (!g || !g.back(n)) return
+    if (!g?.back(n)) return
     backToTable()
     view.sync(12, 0.012)
     sound.undo()
     speak("undo", true)
     mind.follow(g)
+    rounds.start(g.state)
     stuckShown = false
     seam.keep(g, isDaily())
     refresh()
@@ -1702,8 +1783,14 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
     aim?: () => { from: { x: number; y: number }; to: { x: number; y: number }; move: number } | null
     deal?: (d: Deal) => void
     game?: () => { home: number; moves: number; last: number | null; seed: number; won: boolean; screen: string; line: number | null; stuck: boolean; thinking: boolean; holding: boolean } | null
+    /** Make these moves, one after another. */
+    play?: (moves: readonly number[]) => void
     spots?: () => { x: number; y: number; w: number; h: number }[]
-    stuck?: () => void
+    /** Where Burr stands. */
+    burr?: () => { x: number; y: number; w: number; h: number }
+    /** Ask for a hint. */
+    lit?: () => void
+    stuck?: (why?: "stuck" | "lost" | "full") => void
   }
   const holder = globalThis as { fernpatienceTest?: Test }
   const test: Test = holder.fernpatienceTest ?? {}
@@ -1719,8 +1806,13 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
     return a && m !== undefined ? { ...a, move: m } : null
   }
   test.game = () => (game ? { home: game.home, moves: game.moves.length, last: game.moves.at(-1) ?? null, seed: game.deal.seed, won: game.won, screen, line: mind.line?.length ?? null, stuck: mind.stuck, thinking: mind.thinking, holding: view.holding } : null)
+  test.play = (moves) => {
+    for (const m of moves) play(m)
+  }
   test.spots = () => view.spots()
-  test.stuck = () => showStuck("stuck")
+  test.burr = () => view.layout.burr
+  test.lit = () => askHint()
+  test.stuck = (why = "stuck") => showStuck(why)
   const pilotRng = new Rng(7)
   let pilotClock = 0
   const runPilot = (dt: number) => {
@@ -1784,19 +1876,28 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
       }
       answerHint(dt)
       noticeLost()
+      noticeStill()
       if (!sheetOpen && !view.holding) idle += dt
       if (mind.stuck && !stuckShown && !view.moving && !view.holding && idle > 0.7) showStuck("stuck")
-      else if (guided && !guiding && idle > 2.4 && !view.moving && mind.line?.length) {
-        guiding = true
-        view.showHint(guide(game), 3)
-      } else if (guiding && !view.hinting) {
+      else if (game.led > 0 && !guiding && idle > 0.5 && !view.moving && !mind.thinking) {
+        // The paw leads on, until something new has come of it.
+        const m = help.leads(game, mind)
+        if (m !== null) {
+          guiding = true
+          view.showHint(m, 3)
+        }
+      } else if (guided && !guiding && idle > (game.taught < teaches(game.deal.mood) ? 2.4 : 10) && !view.moving && !mind.thinking) teach(game)
+      else if (guiding && !view.hinting) {
         guiding = false
         idle = 0
       } else if (idle > 24) {
         idle = 0
         speak("calm")
       }
-      if (!arcade.settings.hostClock) refresh()
+      if (!arcade.settings.hostClock) {
+        if (view.clocked !== ownClock()) resize()
+        refresh()
+      }
     }
     view.update(dt)
     // An opaque screen covers the table: nothing under it needs drawing.
