@@ -94,6 +94,11 @@ await walkGame({ dir: new URL("..", import.meta.url), name: "layout", query: "re
   await w.see(".visit")
   await w.sweep("a family")
   await w.key("Escape")
+  // The first plot of someone still to come.
+  await w.read("void [...document.querySelectorAll('.plot')].find((b) => b.getAttribute('aria-label') === 'An empty plot').click()")
+  await w.see(".visit .visit-play")
+  await w.sweep("an empty plot")
+  await w.key("Escape")
   await w.tap(".screen.village [role=tab] >> nth=1")
   for (let i = 0; i < 4; i++) {
     if (i === 0 || i === 3) await w.sweep(`pictures ${i + 1}`)

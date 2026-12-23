@@ -1359,7 +1359,8 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
       basketPage = (basketPage + by + pages) % pages
       visit(i, false, said, glad)
     }
-    const basket = pairs === 0 ? null : basketOrder.length === 0 ? h("div", { class: "basket-none", text: "Plant flowers with errands, and things will come." }) : h(
+    // An empty plot says how a family comes; the way there is right under it.
+    const basket = pairs === 0 ? shell.button("primary visit-play", { quiet: true, on: playNext }, lit("play", 22), h("span", { text: "Play" })) : basketOrder.length === 0 ? h("div", { class: "basket-none", text: "Plant flowers with errands, and things will come." }) : h(
       "div",
       { class: "basket" },
       ...basketOrder.slice(basketPage * PAGE, basketPage * PAGE + PAGE).map((t) => {

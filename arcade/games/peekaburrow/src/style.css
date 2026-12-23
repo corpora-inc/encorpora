@@ -1536,6 +1536,10 @@ body {
   bottom: 1px;
   --s: 20px;
 }
+.visit-play {
+  align-self: center;
+  min-width: 160px;
+}
 .visit-foot {
   width: 100%;
   min-height: 46px;
