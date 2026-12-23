@@ -1621,7 +1621,8 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
       pilotMind = new Mind(CHILDREN[test.pilot], 9)
     }
     pilotClock += dt
-    if (pilotClock < (test.pace ?? 0.3) || view.guarded) return
+    // Playing itself it waits as a child would; a script sets its own pace.
+    if (pilotClock < (test.pace ?? 0.3) || (arcade.settings.pilot && view.guarded)) return
     pilotClock = 0
     const pick = (pilotMind as Mind).pick(game)
     pilotMind?.saw(pick)

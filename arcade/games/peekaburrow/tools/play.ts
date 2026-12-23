@@ -114,7 +114,8 @@ await walkGame({ dir: new URL("..", import.meta.url), name: "play", query: "rema
   await seed()
 
   // One control for each thing on a card.
-  await w.test("T.friend('dabble', 'small'); T.pilot = 'young'; T.pace = 0.04")
+  // By someone who forgets nothing, so the match is over in a few turns: every miss is held open to be looked at.
+  await w.test("T.friend('dabble', 'small'); T.pilot = 'perfect'; T.pace = 0.04")
   await w.see(".card.match", 90)
   await w.test("T.pilot = null")
   await w.rest(900)
