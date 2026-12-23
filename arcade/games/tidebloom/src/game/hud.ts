@@ -124,7 +124,10 @@ export class Hud {
       this.chips.set(goal.kind, { el, num, shown: -1 })
     }
     this.shownScore = -1
-    this.moves.classList.remove("long")
+    this.movesNum.dataset["digits"] = ""
+    this.brief = false
+    this.moves.classList.remove("snug")
+    this.movesNum.style.fontSize = ""
     this.scoreShown = game.score
     this.scoreTarget = game.score
     this.update(game, 0)
@@ -145,11 +148,35 @@ export class Hud {
   private fit(): void {
     if (this.root.hidden) return
     this.root.classList.remove("tight", "tiny")
+    this.fitScore()
     this.sayGoals()
     if (!this.crowded()) return
     this.root.classList.add("tight")
     this.sayGoals()
     if (this.crowded()) this.root.classList.add("tiny")
+  }
+
+  /** The score is said short ("123k"): there is no room for all of it. */
+  private brief = false
+  /** The score as large as its box has room for, whatever the letters: smaller, then in thousands. */
+  private fitScore(): void {
+    const full = this.movesNum.dataset["digits"]
+    if (!full) return
+    const n = Math.max(0, this.shownScore)
+    const over = () => {
+      const s = getComputedStyle(this.moves)
+      return this.movesNum.getBoundingClientRect().width > this.moves.clientWidth - Number.parseFloat(s.paddingLeft) - Number.parseFloat(s.paddingRight) + 0.5
+    }
+    for (const brief of [false, true]) {
+      this.brief = brief
+      this.movesNum.textContent = brief ? short(n) : full
+      this.movesNum.style.fontSize = ""
+      this.moves.classList.remove("snug")
+      if (!over()) return
+      this.moves.classList.add("snug")
+      for (let size = Number.parseFloat(getComputedStyle(this.movesNum).fontSize); over() && size > 17; size--) this.movesNum.style.fontSize = `${size - 1}px`
+      if (!over()) return
+    }
   }
 
   /** Whether the goals, the clock and the swell need more room than there is. */
@@ -234,11 +261,15 @@ export class Hud {
       const n = Math.round(this.scoreShown)
       if (n !== this.shownScore) {
         this.shownScore = n
-        this.movesNum.textContent = n.toLocaleString()
-        this.moves.classList.toggle("long", n >= 10_000)
+        const text = n.toLocaleString()
+        const longer = text.length !== this.movesNum.dataset["digits"]?.length
+        this.movesNum.dataset["digits"] = text
+        if (longer) this.fitScore()
+        else this.movesNum.textContent = this.brief ? short(n) : text
       }
       this.movesLabel.textContent = game.mode === "daily" ? `${game.moves} moves` : "points"
       this.moves.classList.remove("low")
+      this.moves.setAttribute("aria-label", `${this.shownScore} points`)
       this.moves.style.visibility = ""
     } else this.moves.style.visibility = "hidden"
     for (const goal of game.goals) {
@@ -277,7 +308,7 @@ export const RUN_GOAL_ICON: Record<GoalKey, IconName> = {
 }
 
 /** A number for a small chip: 2500 → "2.5k". */
-function short(n: number): string {
+export function short(n: number): string {
   if (n < 1000) return String(n)
   const k = n / 1000
   return `${k >= 10 ? Math.floor(k) : Math.floor(k * 10) / 10}k`

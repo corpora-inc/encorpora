@@ -185,7 +185,11 @@ function measure(arg: { minTarget: number; inset: Insets }): string[] {
   }
   // The score stays in its own box.
   const score = document.querySelector(".moves-num")
-  if (score && shown(score) && (score.parentElement as Element).scrollWidth > (score.parentElement as Element).clientWidth + 1) problems.push(`spills  the score "${score.textContent}" out of its box`)
+  if (score && shown(score)) {
+    const r = score.getBoundingClientRect()
+    const o = (score.parentElement as Element).getBoundingClientRect()
+    if (r.left < o.left - 0.5 || r.right > o.right + 0.5) problems.push(`spills  the score "${score.textContent}" out of its box`)
+  }
   // Marks drawn without text (a lock, a shell row, a cost) must stay inside their control too.
   for (const el of document.querySelectorAll("button canvas, button .cost, button .earn, button .price, button .shells, button .friend-count")) {
     if (!shown(el)) continue
@@ -544,6 +548,7 @@ async function main(): Promise<void> {
     await open("home")
     await game().waitForSelector(".screen.home")
     await doubles()
+    await sweep("title, a great best")
 
     // A new endless run, played carelessly until nothing fits; the wave's problem missed.
     await click(".tile.endless")

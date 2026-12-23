@@ -25,7 +25,7 @@ import { coveScene } from "./cove.ts"
 import { type Current, Desk, type News } from "./desk.ts"
 import { h, icon } from "./dom.ts"
 import type { SplashKind } from "./fx.ts"
-import { Hud, RUN_GOAL_ICON } from "./hud.ts"
+import { Hud, RUN_GOAL_ICON, short } from "./hud.ts"
 import { ic, paintIcon } from "./icons.ts"
 import type { Insets } from "./layout.ts"
 import { PlayView } from "./play.ts"
@@ -541,7 +541,7 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
           "div",
           { class: "home-row" },
           tile("levels", "Levels", "map", "Levels", () => showMap(next.world)),
-          tile("endless", open ? (kept.endless ? "Endless: carry on" : "Endless") : `Endless: win level ${OPEN_AFTER}`, "endless", open && seam.save.best > 0 ? format(seam.save.best) : "Endless", () => startEndless(), open ? null : OPEN_AFTER),
+          tile("endless", open ? (kept.endless ? "Endless: carry on" : "Endless") : `Endless: win level ${OPEN_AFTER}`, "endless", open && seam.save.best > 0 ? (seam.save.best < 10_000 ? format(seam.save.best) : short(seam.save.best)) : "Endless", () => startEndless(), open ? null : OPEN_AFTER),
           tile("today", open ? (kept.daily ? "The day's pool: carry on" : "Today's pool") : `Today's pool: win level ${OPEN_AFTER}`, "today", open && kept.daily ? "Go on" : open && dailyDone ? "Done" : "Today", () => startDaily(), open ? null : OPEN_AFTER, kept.daily !== null || (desk.daily !== null && desk.daily.date === today())),
           tile("cove", "Cove", "cove", `${friendsFound(seam.save)}/${SPECIES.length}`, () => showCove()),
           tile("style", "Wardrobe", "style", "Style", () => {
@@ -1315,7 +1315,7 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
     const run = () => {
       desk.startEndless(true)
       const g = desk.game as Game
-      g.score = 98_765
+      g.score = 987_650
       g.swell = g.tide = 3
       g.starRow = 2
       return g

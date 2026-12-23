@@ -486,7 +486,8 @@ button:disabled {
 .world-name {
   font-weight: 900;
   font-size: 20px;
-  white-space: nowrap;
+  text-wrap: balance;
+  text-align: center;
   overflow: hidden;
   text-overflow: ellipsis;
   max-width: 100%;
@@ -878,7 +879,8 @@ button:disabled {
 .worn-name {
   font-weight: 900;
   font-size: 20px;
-  white-space: nowrap;
+  text-wrap: balance;
+  text-align: center;
 }
 .worn-words {
   display: flex;
@@ -942,12 +944,19 @@ button:disabled {
   gap: 4px;
   font-size: 13px;
   font-weight: 800;
-  white-space: nowrap;
+  /* Too wide for its card, the picture goes over the number. */
+  flex-wrap: wrap;
+  justify-content: center;
+  line-height: 1.15;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 .earn {
   position: relative;
-  padding: 1px 7px 1px 4px;
-  border-radius: 999px;
+  column-gap: 3px;
+  row-gap: 0;
+  padding: 1px 6px 1px 4px;
+  border-radius: 12px;
   overflow: hidden;
   background: rgba(0, 0, 0, 0.3);
 }
@@ -1043,7 +1052,7 @@ button:disabled {
   font-weight: 900;
   font-size: 24px;
   text-align: center;
-  white-space: nowrap;
+  text-wrap: balance;
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1274,7 +1283,8 @@ button:disabled {
   font-size: 17px;
   font-weight: 800;
   color: var(--sun);
-  white-space: nowrap;
+  text-wrap: balance;
+  text-align: center;
 }
 .moment-card.soft .moment-word {
   color: var(--foam);
@@ -1299,7 +1309,8 @@ button:disabled {
 .end-title {
   font-weight: 900;
   font-size: 28px;
-  white-space: nowrap;
+  text-wrap: balance;
+  text-align: center;
 }
 .end-rows {
   display: flex;
@@ -1330,7 +1341,8 @@ button:disabled {
 .end-next strong {
   color: var(--cream);
   font-size: 17px;
-  white-space: nowrap;
+  text-wrap: balance;
+  text-align: center;
 }
 @media (min-aspect-ratio: 5/4) and (max-height: 420px) {
   .end-card {
@@ -1427,7 +1439,12 @@ button:disabled {
   font-size: 28px;
   font-weight: 900;
   text-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+  font-variant-numeric: tabular-nums;
+  /* One number, one line: `fitScore` in hud.ts sizes it to its box. */
   white-space: nowrap;
+}
+.moves.snug {
+  padding: 4px 5px 5px;
 }
 .moves-label {
   font-size: 12px;
@@ -1639,13 +1656,6 @@ button:disabled {
 }
 .hud.roomy .moves-num {
   font-size: 32px;
-}
-/* Ten thousand and more, in the same room. */
-.hud .moves.long .moves-num {
-  font-size: 21px;
-}
-.hud.roomy .moves.long .moves-num {
-  font-size: 28px;
 }
 .hud.roomy .chip {
   height: 38px;
