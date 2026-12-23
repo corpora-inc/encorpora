@@ -7,14 +7,14 @@ import { book, bookAdd, bookCount as inBook, bookHas as metInBook, choice, defin
 import { type Errand, firstErrands, nextErrand, type Open, readErrand } from "./core/errands.ts"
 import { FRIENDS, friendById, YARDS, type YardId } from "./core/friends.ts"
 import { type GameData, readGame } from "./core/game.ts"
-import { HILLS, LANTERNS, NEAR_WORLDS, PER_WORLD } from "./core/hills.ts"
+import { GENTLE, type Gentle, HILLS, LANTERNS, NEAR_WORLDS, PER_WORLD } from "./core/hills.ts"
 import { emptyGarden, PLACES, THINGS } from "./core/garden.ts"
 import type { MindData } from "./core/mind.ts"
 import { FOLK, type SetId, SETS, sizeOf } from "./core/pictures.ts"
 
 /** What is being played, enough to deal it again. */
 export type Ref =
-  | { mode: "hill"; index: number; moon: boolean; seed: number; /** Dealt with fewer doors (`gentler`). */ gentle?: true }
+  | { mode: "hill"; index: number; moon: boolean; seed: number; /** Dealt gently, and in which way (`setupFor`). */ gentle?: Gentle }
   | { mode: "walk"; seed: number; stage: number; pairs: number; lanterns: number; /** The best before this walk set out. */ was: number }
   | { mode: "daily"; date: string }
   | { mode: "friend"; who: string; yard: YardId; seed: number; first: 0 | 1 }
@@ -36,7 +36,7 @@ function readRef(v: unknown): Ref | null {
   if (r["mode"] === "hill") {
     const index = r["index"]
     if (typeof index !== "number" || !Number.isInteger(index) || index < 0 || index >= HILLS.length) return null
-    return { mode: "hill", index, moon: r["moon"] === true, seed, ...(r["gentle"] === true ? { gentle: true as const } : {}) }
+    return { mode: "hill", index, moon: r["moon"] === true, seed, ...(r["gentle"] === true || r["gentle"] === GENTLE ? { gentle: r["gentle"] } : {}) }
   }
   if (r["mode"] === "walk") return { mode: "walk", seed, stage: readInt(r["stage"], 9999), pairs: readInt(r["pairs"], 1e6), lanterns: Math.max(1, readInt(r["lanterns"], LANTERNS)), was: readInt(r["was"], 1e6) }
   if (r["mode"] === "daily") {

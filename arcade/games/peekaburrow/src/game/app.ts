@@ -22,7 +22,7 @@ import { type Errand, errandText } from "../core/errands.ts"
 import { eased, FRIENDS, type Friend, folkIndex, friendById, matchSetup, YARDS, type YardId } from "../core/friends.ts"
 import { type Doing, flowersToThing, landmarksBetween, gardenOf, isLoved, loves, outToday, thingName, THINGS, whereIs } from "../core/garden.ts"
 import { Game, type Setup, type Stir, type Turned } from "../core/game.ts"
-import { dailyHill, daisiesFor, dealt, gentler, type Hill, hillAt, LANTERNS, type Look, PER_WORLD, petalsLeft, walkSetup, WORLDS } from "../core/hills.ts"
+import { dailyHill, daisiesFor, GENTLE, type Hill, hillAt, LANTERNS, type Look, PER_WORLD, petalsLeft, setupFor, walkSetup, WORLDS } from "../core/hills.ts"
 import { Mind } from "../core/mind.ts"
 import { CHILDREN } from "../core/players.ts"
 import { type Folk, FOLK, type Pic, SETS, setOf, sizeOf } from "../core/pictures.ts"
@@ -247,7 +247,7 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
     if (ref.mode === "hill") {
       const hill = hillAt(ref.index, ref.moon)
       if (!hill) return null
-      return { setup: dealt(ref.gentle ? gentler(hill.setup) : hill.setup, ref.seed), current: { ref, name: hill.name, look: (WORLDS[hill.world] as (typeof WORLDS)[number]).look, host: helpNext(ref.seed), hill, friend: null } }
+      return { setup: setupFor(hill, ref.seed, ref.gentle), current: { ref, name: hill.name, look: (WORLDS[hill.world] as (typeof WORLDS)[number]).look, host: helpNext(ref.seed), hill, friend: null } }
     }
     if (ref.mode === "walk") {
       const setup = walkSetup(ref.seed, ref.stage, ref.lanterns)
@@ -351,7 +351,7 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
     else if (n.mode === "daily") startDaily()
     else startWalk()
   }
-  const startHill = (index: number, moon: boolean) => seam.whenLoaded(() => void goOn({ mode: "hill", index, moon, seed: freshSeed(), ...(findsItLong(seam.save, index, moon) ? { gentle: true as const } : {}) }))
+  const startHill = (index: number, moon: boolean) => seam.whenLoaded(() => void goOn({ mode: "hill", index, moon, seed: freshSeed(), ...(findsItLong(seam.save, index, moon) ? { gentle: GENTLE } : {}) }))
   const startWalk = () => goOn({ ...WALK, seed: freshSeed(), was: seam.save.walk.best })
   const startDaily = () => goOn({ mode: "daily", date: today() })
   const startMatch = (who: string, yard: YardId) => {

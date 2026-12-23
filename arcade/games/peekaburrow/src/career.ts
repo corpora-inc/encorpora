@@ -6,7 +6,7 @@ import { type Career, simulateVisits } from "../../../parts/career/index.ts"
 import { eased, FRIENDS, friendById, matchSetup } from "./core/friends.ts"
 import { landmarksBetween, THINGS, thingsFor } from "./core/garden.ts"
 import { Game } from "./core/game.ts"
-import { dailyHill, daisiesFor, dealt, gentler, type Hill, hillAt, LANTERNS, PER_WORLD, walkSetup, WORLDS } from "./core/hills.ts"
+import { dailyHill, daisiesFor, GENTLE, type Hill, hillAt, LANTERNS, PER_WORLD, setupFor, walkSetup, WORLDS } from "./core/hills.ts"
 import { FOLK, SETS, sizeOf } from "./core/pictures.ts"
 import { CHILDREN, playAlone, playMatch } from "./core/players.ts"
 import { waysFor } from "./core/ways.ts"
@@ -97,7 +97,7 @@ export async function career(options: { visits?: number; child?: keyof typeof CH
       return g.turns * TURN_S - CARD_S
     }
     const hill = hillAt(n.index, n.moon) as Hill
-    const g = playAlone(dealt(findsItLong(s(), n.index, n.moon) ? gentler(hill.setup) : hill.setup, seed), who, seed)
+    const g = playAlone(setupFor(hill, seed, findsItLong(s(), n.index, n.moon) ? GENTLE : undefined), who, seed)
     settle(g, hill.index % FOLK.length)
     seam.finishHill(hill, daisiesFor(g.setup, g.slips), g.slips, g)
     return g.turns * TURN_S
