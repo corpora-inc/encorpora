@@ -200,5 +200,6 @@
     "clip": "media/clip.webm"
   },
   "burn": "standard",
-  "pilot": true
+  "pilot": true,
+  "music": true
 }

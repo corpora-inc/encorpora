@@ -523,6 +523,10 @@ button:disabled {
   font-size: 28px;
   animation: glow 2.2s ease-in-out infinite;
 }
+.play.asked {
+  transform: scale(0.96);
+  filter: brightness(1.12);
+}
 .home-level {
   font-weight: 800;
   font-size: 15px;

@@ -7,7 +7,7 @@ import { test } from "node:test"
 import type { Arcade, ArcadeEvents, Json, LoadResult, ProblemResult, SpendResult, StoreResult } from "../../../../kit/src/index.ts"
 import { LEVELS, type LevelRef } from "../levels.ts"
 import { fullSave } from "../full.ts"
-import { emptySave, readSave, recordFinish } from "../save.ts"
+import { emptySave, nextLevelIndex, readSave, recordFinish } from "../save.ts"
 import { GIFT_ORDER, has, ITEMS, itemKey, SKUS } from "../wardrobe.ts"
 import { CHEST_BERRIES, CHEST_EVERY, REVIVES_PER_RUN, Seam } from "./seam.ts"
 
@@ -138,13 +138,13 @@ test("a save from the host is read and merged in", async () => {
   old.hat = "none"
   old.glow = "rose"
   old.trail = "stars"
-  old.at = { level: 1, perch: 1, drops: 0, berries: 3, ticks: 500, falls: 0 }
+  old.at = { 1: { level: 1, perch: 1, drops: 0, berries: 3, ticks: 500, falls: 0 } }
   fake.answers.load.push({ ok: true, save: { data: old as unknown as Json, revision: 4 } })
   const seam = new Seam(fake.arcade, { wait: () => Promise.resolve() })
   assert.equal(await seam.load(), true)
   assert.deepEqual(seam.save.lv["0"], { d: 0b011, b: 9, t: 700, g: 0 })
   for (const [shelf, id] of [["fur", "mint"], ["hat", "none"], ["glow", "rose"], ["trail", "stars"]] as const) assert.equal(seam.save[shelf], id, `${shelf} is as it was left`)
-  assert.equal(seam.save.at?.perch, 1)
+  assert.equal(seam.placeIn(1)?.perch, 1)
   seam.bank(5)
   await seam.settled()
   const stored = fake.of("save.store").at(-1)?.input as { base: number; data: { berries: number } }
@@ -390,13 +390,13 @@ test("a drop taken in a level that is never finished is the child's, and so is t
   await seam.settled()
   const last = of("save.store").at(-1)
   assert.ok(last)
-  const stored = (last.input as { data: { lv: Record<string, { d: number }>; at: { perch: number } } }).data
+  const stored = (last.input as { data: { lv: Record<string, { d: number }>; at: Record<string, { perch: number }> } }).data
   assert.equal(stored.lv["3"]?.d, 0b100)
-  assert.equal(stored.at.perch, 1)
+  assert.equal(stored.at["3"]?.perch, 1)
   assert.equal(seam.visit.drops, 1)
   seam.finishLevel(level(4), 0b101, 3, 900)
   assert.equal(seam.visit.drops, 2, "the one new at the end is counted, the one kept already is not")
-  assert.equal(seam.save.at, null, "the place goes with the finish")
+  assert.equal(seam.placeIn(3), null, "the place goes with the finish")
 })
 
 test("what play earns is news once, until it is shown", async () => {
@@ -431,15 +431,61 @@ test("what is put on before the save has come stays on; the rest is as it was le
   assert.equal(seam.save.fur, "mint")
 })
 
-test("a finished level played again does not take the place kept in an unfinished one", async () => {
+test("each level keeps its own place: a replay takes none and loses none", async () => {
   const { seam } = await ready()
   seam.finishLevel(level(1), 0, 0, 900)
   seam.place({ level: 1, perch: 2, drops: 0, berries: 0, ticks: 900, falls: 0 })
   seam.place({ level: 0, perch: 1, drops: 0, berries: 0, ticks: 300, falls: 0 })
-  assert.equal(seam.save.at?.level, 1)
+  assert.equal(seam.placeIn(1)?.perch, 2)
+  assert.equal(seam.placeIn(0)?.perch, 1, "a replay's place is kept as well")
   seam.finishLevel(level(1), 0, 0, 800)
-  assert.equal(seam.save.at?.level, 1)
+  assert.equal(seam.placeIn(0), null)
+  assert.equal(seam.placeIn(1)?.perch, 2)
 })
+
+test("play asked for before the save has come waits for it: the child's own level, dress and berries", async () => {
+  for (const kept of [true, false]) {
+    const fake = fakeArcade()
+    const old = fullSave()
+    if (!kept) old.at = {}
+    let answer: (r: LoadResult) => void = () => {}
+    fake.arcade.saves.load = () => new Promise((resolve) => (answer = resolve))
+    const seam = new Seam(fake.arcade, { wait: () => new Promise(() => {}) })
+    const loading = seam.load()
+    const played: string[] = []
+    seam.whenLoaded(() => played.push("the first tap"))
+    seam.whenLoaded(() => played.push(`level ${nextLevelIndex(seam.save) + 1} in ${seam.wearing("fur")}, pad ${seam.placeIn(12)?.perch ?? "none"}`))
+    seam.bank(9)
+    await Promise.resolve()
+    assert.deepEqual(played, [], "nothing yet")
+    answer({ ok: true, save: { data: old as unknown as Json, revision: 3 } })
+    await loading
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    assert.deepEqual(played, [`level 13 in mint, pad ${kept ? 1 : "none"}`])
+    assert.equal(seam.save.berries, old.berries + 9)
+    seam.whenLoaded(() => played.push("now"))
+    assert.ok(played.includes("now"), "and at once from then on")
+  }
+})
+
+test("a host that never answers does not keep a child from playing", async () => {
+  const fake = fakeArcade()
+  fake.arcade.saves.load = () => new Promise(() => {})
+  const seam = new Seam(fake.arcade, { wait: () => Promise.resolve() })
+  void seam.load()
+  let played = 0
+  seam.whenLoaded(() => played++)
+  await new Promise((resolve) => setTimeout(resolve, 0))
+  assert.equal(played, 1)
+})
+
+for (const outcome of ["declined", "incorrect", "unavailable"] as const) {
+  test(`a seed pod's problem ${outcome}: the pod still waits`, async () => {
+    const { seam } = await chestReady({ outcome, secondsAdded: 0 })
+    await seam.ask("chest")
+    assert.equal(seam.save.pod, CHEST_EVERY)
+  })
+}
 
 test("the seed pod's count is kept from visit to visit, and the pod waits until it is opened", async () => {
   const { seam } = await ready()
@@ -453,22 +499,6 @@ test("the seed pod's count is kept from visit to visit, and the pod waits until 
   assert.equal(seam.offerAfterFinish(), "chest", "passed by, it is still there")
   await seam.ask("chest")
   assert.equal(seam.save.pod, 0)
-})
-
-test("play begun before the save has come loses nothing of it, the place in a level least of all", async () => {
-  const fake = fakeArcade()
-  const old = fullSave()
-  fake.answers.load.push({ ok: true, save: { data: old as unknown as Json, revision: 4 } })
-  const seam = new Seam(fake.arcade, { wait: () => Promise.resolve() })
-  seam.beginRound()
-  seam.place({ level: 0, perch: 0, drops: 0, berries: 0, ticks: 0, falls: 0 })
-  const stored = seam.store()
-  await seam.load()
-  await stored
-  await seam.settled()
-  const last = fake.of("save.store").at(-1)
-  assert.ok(last)
-  assert.deepEqual((last.input as { data: unknown }).data, old)
 })
 
 test("the full save is away from a new child's in every field, and comes back as it was", () => {

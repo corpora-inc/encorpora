@@ -32,7 +32,8 @@ holds it.
 - **Kindness**: every third fall from one pad, a mushroom grows where Bobbin
   sank, or the bramble that caught Bobbin falls asleep.
 - **What is kept**: a moon drop is the child's the moment it is taken. A level
-  left, or stopped by the clock, goes on from the last lily pad next time.
+  left, or stopped by the clock, goes on from the last lily pad next time. Each
+  level keeps its own place. Play waits for the child's save to come.
   A level flown without a fall lights its golden lantern.
 - **The lantern**: at the end Bobbin settles into the light in full view and
   the last catches of the flight come back as a quick run of notes; on an

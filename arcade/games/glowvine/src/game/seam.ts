@@ -17,7 +17,7 @@
 
 import type { Arcade, Json, ProblemOutcome } from "../../../../kit/src/index.ts"
 import type { LevelRef } from "../levels.ts"
-import { bitCount, emptySave, finished, keepDrop, mergeSaves, type Place, readSave, recordFinish, type SaveData } from "../save.ts"
+import { bitCount, emptySave, keepDrop, mergeSaves, type Place, readSave, recordFinish, type SaveData } from "../save.ts"
 import { TICK_HZ } from "../sim/sim.ts"
 import { findItem, fresh, has, type Item, ITEMS, itemKey, knowOld, nextGift, type Shelf } from "../wardrobe.ts"
 
@@ -99,9 +99,8 @@ export class Seam {
         this.save = mergeSaves(mine, theirs)
         // What Bobbin wears is what was kept, unless the child has dressed Bobbin since the game opened.
         for (const shelf of ["fur", "hat", "glow", "trail"] as const) if (!this.dressed.has(shelf)) this.save[shelf] = theirs[shelf]
-        // Play begun before the save came is in the first level: it does not take the place kept in one still to be finished.
-        const at = theirs.at
-        if (at && mine.at && mine.at.level !== at.level && finished(this.save, mine.at.level) && !finished(this.save, at.level)) this.save.at = at
+        // Nothing is stored before the load, so what was gathered by then is on top of what was kept.
+        this.save.berries = theirs.berries + mine.berries
         const kept = loaded.save.data as { v?: unknown } | null
         if (typeof kept === "object" && kept !== null && kept.v !== 2) knowOld(this.save, this.owned())
         this.revision = Math.max(this.revision, loaded.save.revision)
@@ -114,6 +113,28 @@ export class Seam {
       this.markLoaded()
     }
     return changed
+  }
+
+  private wish: (() => void) | null = null
+
+  /**
+   * Do this once the child's save is here: at once when it is, else as soon as
+   * it comes. Of several asked for, only the last is done. A host that does
+   * not answer is waited for `atMost` milliseconds, and play goes on without.
+   */
+  whenLoaded(run: () => void, atMost = 6000): void {
+    if (this.loaded) {
+      run()
+      return
+    }
+    const first = this.wish === null
+    this.wish = run
+    if (!first) return
+    void Promise.race([this.loading, this.wait(atMost)]).then(() => {
+      const wish = this.wish
+      this.wish = null
+      if (!this.arcade.over) wish?.()
+    })
   }
 
   store(): Promise<void> {
@@ -216,13 +237,20 @@ export class Seam {
     void this.store()
   }
 
-  /** Where a level was left, to go on from; `null` once it is finished or begun again. */
-  place(at: Place | null): void {
-    // Playing a finished level again does not lose the place in one still to be finished.
-    const held = this.save.at
-    if (at && held && held.level !== at.level && finished(this.save, at.level) && !finished(this.save, held.level)) return
-    if (at === null && this.save.at === null) return
-    this.save.at = at
+  /** Where a level was left, to go on from. Each level keeps its own. */
+  place(at: Place): void {
+    this.save.at[String(at.level)] = at
+    void this.store()
+  }
+
+  placeIn(level: number): Place | null {
+    return this.save.at[String(level)] ?? null
+  }
+
+  /** A level finished, or begun again from its start. */
+  leavePlace(level: number): void {
+    if (!this.placeIn(level)) return
+    delete this.save.at[String(level)]
     void this.store()
   }
 
@@ -258,7 +286,7 @@ export class Seam {
   finishLevel(level: LevelRef, drops: number, berries: number, ticks: number, falls = 1): { newDrops: number; bestTime: boolean; firstFinish: boolean; gold: boolean } {
     const firstFinish = (this.save.lv[String(level.index)]?.t ?? 0) === 0
     const result = recordFinish(this.save, level.index, drops, berries, ticks, falls)
-    if (this.save.at?.level === level.index) this.save.at = null
+    delete this.save.at[String(level.index)]
     this.visit.finished += 1
     this.visit.drops += result.newDrops
     this.bank(berries)
@@ -329,8 +357,8 @@ export class Seam {
     } finally {
       this.asking = false
     }
-    // The pod waits, visit after visit, until it is opened; asked and answered, the count begins again.
-    if (kind === "chest" && outcome !== "unavailable") {
+    // The pod waits, visit after visit, until a problem solved opens it; only then does the count begin again.
+    if (kind === "chest" && outcome === "correct") {
       this.save.pod = 0
       void this.store()
     }

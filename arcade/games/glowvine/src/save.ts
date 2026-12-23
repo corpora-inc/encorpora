@@ -34,8 +34,8 @@ export type SaveData = {
   /** Nights whose garden was flown to its lantern, and the last of them with the drops taken there. */
   nights: number
   night: { day: string; d: number; done: boolean }
-  /** Where a level was left. */
-  at: Place | null
+  /** Where each level was left, by level. */
+  at: Record<string, Place>
   /** Lanterns reached since the last seed pod was opened. */
   pod: number
   /** Items the child has been shown are theirs. */
@@ -48,7 +48,7 @@ export type SaveData = {
  * (`knowOld` in wardrobe.ts), so nothing old is called new.
  */
 
-export const emptySave = (): SaveData => ({ v: 2, lv: {}, berries: 0, best: 0, runs: 0, own: [], gifts: [], fur: "cream", hat: "sprout", glow: "honey", chests: 0, seen: 0, trail: "dust", nights: 0, night: { day: "", d: 0, done: false }, at: null, pod: 0, known: [] })
+export const emptySave = (): SaveData => ({ v: 2, lv: {}, berries: 0, best: 0, runs: 0, own: [], gifts: [], fur: "cream", hat: "sprout", glow: "honey", chests: 0, seen: 0, trail: "dust", nights: 0, night: { day: "", d: 0, done: false }, at: {}, pod: 0, known: [] })
 
 const int = (v: unknown, max = 1e9) => (typeof v === "number" && Number.isFinite(v) ? Math.max(0, Math.min(max, Math.floor(v))) : 0)
 const str = (v: unknown, fallback: string) => (typeof v === "string" && /^[a-z0-9-]{1,32}$/.test(v) ? v : fallback)
@@ -83,7 +83,14 @@ export function readSave(data: unknown): SaveData {
   save.nights = int(d["nights"], 1e5)
   const night = d["night"] as Record<string, unknown> | null | undefined
   if (typeof night === "object" && night !== null && typeof night["day"] === "string" && /^\d{4}-\d\d-\d\d$/.test(night["day"])) save.night = { day: night["day"], d: int(night["d"], 7), done: night["done"] === true }
-  save.at = readPlace(d["at"])
+  const at = d["at"]
+  if (typeof at === "object" && at !== null) {
+    // For a day there was one place for all levels.
+    for (const place of "level" in at ? [at] : Object.values(at)) {
+      const read = readPlace(place)
+      if (read) save.at[String(read.level)] = read
+    }
+  }
   save.pod = int(d["pod"], 1000)
   save.known = strs(d["known"], 200)
   return save
@@ -128,7 +135,7 @@ export function mergeSaves(mine: SaveData, theirs: SaveData): SaveData {
   out.known = [...new Set([...mine.known, ...theirs.known])]
   out.pod = Math.max(mine.pod, theirs.pod)
   // A place in a level is where this child last was here; one from elsewhere only when there is none.
-  out.at = mine.at ?? theirs.at
+  out.at = { ...theirs.at, ...mine.at }
   return out
 }
 

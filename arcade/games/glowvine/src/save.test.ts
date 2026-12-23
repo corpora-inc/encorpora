@@ -91,7 +91,7 @@ test("a version 1 save loads: all it had is there, and none of it is called new"
   assert.equal(save.best, 640)
   assert.equal(save.fur, "mint")
   assert.equal(save.hat, "beanie")
-  assert.equal(save.at, null)
+  assert.deepEqual(save.at, {})
   assert.equal(save.trail, "dust")
   assert.equal(nextLevelIndex(save), 2)
   const owned = new Set(save.own)
@@ -106,10 +106,11 @@ test("a drop is kept the moment it is taken; a place is kept, and a nonsense one
   assert.equal(keepDrop(save, 3, 1), false)
   assert.equal(totalDrops(save), 1)
   assert.equal(nextLevelIndex(save), 0, "a drop is not a finish")
-  save.at = { level: 0, perch: 2, drops: 1, berries: 30, ticks: 900, falls: 0 }
+  save.at = { 0: { level: 0, perch: 2, drops: 1, berries: 30, ticks: 900, falls: 0 } }
   assert.deepEqual(readSave(JSON.parse(JSON.stringify(save))), save)
-  assert.equal(readSave({ at: { level: 0, perch: 40 } }).at, null)
-  assert.equal(readSave({ at: { level: 400, perch: 0 } }).at, null)
+  assert.deepEqual(readSave({ at: { level: 0, perch: 40 } }).at, {})
+  assert.equal(readSave({ at: { level: 0, perch: 1 } }).at["0"]?.perch, 1, "the one place of an earlier save")
+  assert.deepEqual(readSave({ at: { 400: { level: 400, perch: 0 } } }).at, {})
 })
 
 test("a level flown without a fall lights its golden lantern, and it stays lit", () => {

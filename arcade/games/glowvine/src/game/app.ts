@@ -248,11 +248,11 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
   }
 
   let pilotRuns = 0
-  const placeIn = (level: LevelRef): Place | null => (seam.save.at?.level === level.index ? seam.save.at : null)
+  const placeIn = (level: LevelRef): Place | null => seam.placeIn(level.index)
   /** Play a level: from the pad it was left at, if it was. */
   const startLevel = (level: LevelRef) => begin({ kind: "level", level }, placeIn(level))
   const startAfresh = (level: LevelRef) => {
-    if (placeIn(level)) seam.place(null)
+    seam.leavePlace(level.index)
     begin({ kind: "level", level })
   }
   /** Endless flies through the places a child has been to, and a glimpse of the next. */
@@ -482,7 +482,11 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
   let freshAt = 0
   let keysDown = false
   const heldKeys = new Set<string>()
-  const tooSoon = () => GUARDED.has(screen) && (keysDown || performance.now() - freshAt < FRESH_MS)
+  // The title and the levels too, when a tap led there: the second of a double tap is not a choice.
+  let tappedAt = -1e9
+  let byTap = false
+  window.addEventListener("click", () => (tappedAt = performance.now()), true)
+  const tooSoon = () => (GUARDED.has(screen) || (byTap && (screen === "home" || screen === "map"))) && (keysDown || performance.now() - freshAt < FRESH_MS)
   window.addEventListener(
     "keydown",
     (event) => {
@@ -522,6 +526,7 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
     screen = next
     still = null
     freshAt = performance.now()
+    byTap = freshAt - tappedAt < 60
     keysDown = heldKeys.size > 0
     screenEl.hidden = false
     screenEl.className = `screen ${next}`
@@ -538,7 +543,17 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
   const berryBadge = () => h("div", { class: "badge", label: "Berries" }, h("span", { class: "berry-mark" }), h("span", { text: format(seam.save.berries) }))
 
   /** What Play plays: the level left part way, else the next one. */
-  const nextUp = (): LevelRef => LEVELS[seam.save.at?.level ?? nextLevelIndex(seam.save)] as LevelRef
+  const nextUp = (): LevelRef => LEVELS[nextLevelIndex(seam.save)] as LevelRef
+
+  /** Play, from the title: once the child's save is here, so it is the child's own level and Bobbin as dressed. The button glows while it waits. */
+  const playNext = (held: () => void = () => {}) => {
+    screenEl.querySelector(".play")?.classList.add("asked")
+    seam.whenLoaded(() => {
+      if (screen !== "home" || arcade.over) return
+      startLevel(nextUp())
+      held()
+    })
+  }
 
   function showHome(): void {
     const next = nextUp()
@@ -549,7 +564,7 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
     const flown = seam.save.night.day === day && seam.save.night.done
     const isNew = seam.news().length > 0
     const openEndless = endlessOpen(seam.save)
-    const play = h("button", { class: "primary play", on: () => startLevel(next) }, h("span", { class: "play-icon" }), h("span", { class: "play-label", text: "Play" }))
+    const play = h("button", { class: "primary play", on: () => playNext() }, h("span", { class: "play-icon" }), h("span", { class: "play-label", text: "Play" }))
     setScreen(
       "home",
       h("div", { class: "home-top" }, dropBadge(), berryBadge()),
@@ -563,25 +578,25 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
       h(
         "div",
         { class: "home-row" },
-        h("button", { class: "tile", label: "Levels", on: () => showMap(next.world) }, h("span", { class: "icon map-icon" }), h("span", { class: "tile-text", text: "Levels" })),
+        h("button", { class: "tile", label: "Levels", on: () => seam.whenLoaded(() => showMap(nextUp().world)) }, h("span", { class: "icon map-icon" }), h("span", { class: "tile-text", text: "Levels" })),
         h(
           "button",
           {
             class: `tile endless${openEndless ? "" : " locked"}`,
             disabled: !openEndless,
             label: openEndless ? "Endless" : `Endless: finish level ${ENDLESS_AFTER}`,
-            on: () => startEndless(),
+            on: () => seam.whenLoaded(startEndless),
           },
           h("span", { class: openEndless ? "icon loop-icon" : "icon lock" }),
           h("span", { class: "tile-text", text: openEndless ? (seam.save.best > 0 ? `${format(seam.save.best)} m` : "Endless") : `Level ${ENDLESS_AFTER}` }),
         ),
         h(
           "button",
-          { class: `tile night${nightOpen ? "" : " locked"}`, disabled: !nightOpen, label: nightOpen ? "Tonight’s garden" : `Tonight’s garden: finish level ${TONIGHT_AFTER}`, on: () => startNight(day) },
+          { class: `tile night${nightOpen ? "" : " locked"}`, disabled: !nightOpen, label: nightOpen ? "Tonight’s garden" : `Tonight’s garden: finish level ${TONIGHT_AFTER}`, on: () => seam.whenLoaded(() => startNight(day)) },
           h("span", { class: nightOpen ? `icon night-icon${flown ? " flown" : ""}` : "icon lock" }),
           h("span", { class: "tile-text", text: nightOpen ? "Tonight" : `Level ${TONIGHT_AFTER}` }),
         ),
-        h("button", { class: "tile", label: isNew ? "Wardrobe, something new" : "Wardrobe", on: () => showWardrobe() }, h("span", { class: "icon hat-icon" }), h("span", { class: "tile-text", text: "Dress up" }), isNew ? h("span", { class: "new-dot", attrs: { "aria-hidden": "true" } }) : null),
+        h("button", { class: "tile", label: isNew ? "Wardrobe, something new" : "Wardrobe", on: () => seam.whenLoaded(showWardrobe) }, h("span", { class: "icon hat-icon" }), h("span", { class: "tile-text", text: "Dress up" }), isNew ? h("span", { class: "new-dot", attrs: { "aria-hidden": "true" } }) : null),
       ),
     )
   }
@@ -1012,7 +1027,7 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
         { class: "result-card end-card" },
         h("div", { class: "end-title", text: ["Lovely swinging!", "What a flight!", "Bobbin loved that!", "Sleep well, Bobbin!", "So many glows!"][(v.finished + v.drops + v.berries) % 5] as string }),
         lines.length > 0 ? h("div", { class: "end-rows" }, ...lines) : null,
-        h("div", { class: "end-next" }, h("span", { text: seam.save.at ? "Your place is kept:" : "Next time:" }), h("strong", { text: `${next.number} · ${next.data.name}` })),
+        h("div", { class: "end-next" }, h("span", { text: placeIn(next) ? "Your place is kept:" : "Next time:" }), h("strong", { text: `${next.number} · ${next.data.name}` })),
       ),
     )
   }
@@ -1084,9 +1099,19 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
   canvas.addEventListener("pointerdown", (event) => {
     if (screen !== "home" || arcade.over) return
     if (event.pointerType === "mouse" && event.button !== 0) return
-    startLevel(nextUp())
-    // The same press is the first swing: a child who holds on is already holding.
-    button.press(event)
+    if (tooSoon()) return
+    // The same press is the first swing: a child who holds on, and is holding still, is already swinging.
+    let down = true
+    const up = (e: PointerEvent) => {
+      if (e.pointerId === event.pointerId) down = false
+    }
+    window.addEventListener("pointerup", up)
+    window.addEventListener("pointercancel", up)
+    playNext(() => {
+      window.removeEventListener("pointerup", up)
+      window.removeEventListener("pointercancel", up)
+      if (down) button.press(event)
+    })
   })
 
   window.addEventListener("keydown", (event) => {
@@ -1100,8 +1125,9 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
     if ((event.key === " " || event.key === "Enter") && !(event.target instanceof HTMLButtonElement)) {
       if (screen === "home") {
         event.preventDefault()
-        startLevel(nextUp())
-        button.pressKey(event.key)
+        playNext(() => {
+          if (heldKeys.has(event.code)) button.pressKey(event.key)
+        })
       } else if (screen === "results" && lastLevel) {
         event.preventDefault()
         const after = LEVELS[lastLevel.level.index + 1]
@@ -1192,7 +1218,7 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
     if (screen === "results") showResults(true)
   })
   arcade.on("clock", () => {
-    if (arcade.clock.grace && screen === "play") hud.say(run?.kind.kind === "level" ? "Your place is kept!" : "Lovely flying!", performance.now(), 3500)
+    if (arcade.clock.grace && screen === "play") hud.say(run?.kind.kind === "level" && placeIn(run.kind.level) ? "Your place is kept!" : "Lovely flying!", performance.now(), 3500)
   })
   arcade.on("pause", () => {
     button.release()
@@ -1210,8 +1236,8 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
       // The drops were kept as they were taken, the pad to go on from as it was reached, a finish as it was made.
       keepPlace(r)
       if (r.kind.kind === "endless" && seam.inRound) seam.finishRun(r.metres, 0, r.revives)
-      else if (r.kind.kind === "level" && s.started && seam.save.at?.level !== r.kind.level.index) {
-        seam.place({ level: r.kind.level.index, perch: 0, drops: s.dropsTaken, berries: 0, ticks: 0, falls: s.falls })
+      else if (r.kind.kind === "level" && s.started && !placeIn(r.kind.level)) {
+        seam.place({ level: r.kind.level.index, perch: 0, drops: s.dropsTaken, berries: 0, ticks: 0, falls: 0 })
       }
     }
     seam.endRound(0)
