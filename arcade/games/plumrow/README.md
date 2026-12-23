@@ -92,7 +92,9 @@ last dozen things ended). After two games without a win, or one by a child who h
 won no more than half of the last eight, what comes next is likely to go well: an
 animal this child usually beats, at something new while there is any. If that is
 not won either, a puzzle. After a win there is something new again. A child who
-has been losing to everybody also meets each animal two losses sleepier (`easeOf`).
+has been losing to everybody also meets each animal Play leads to two losses
+sleepier (`easeOf`). One picked from the menu is met as it is: only the losses to
+it count.
 
 A puzzle Play led to and that was left counts as an ending (`tryPuzzle`): another
 one comes the next time, not for six endings, and for a dozen after two were left;

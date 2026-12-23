@@ -10,7 +10,7 @@ import type { ChildId } from "../src/core/players.ts"
 import { mood, rounds, sameAnimal } from "../tools/rounds.ts"
 import { fakeArcade } from "../../../parts/seam/fake.ts"
 import { Seam } from "./game/seam.ts"
-import { ANIMALS } from "./core/animals.ts"
+import { ANIMALS, animalOf, DROWSY, eased } from "./core/animals.ts"
 import { PACK } from "./core/puzzles.ts"
 import { TWISTS, type TwistId, twistOf } from "./core/twists.ts"
 import { beaten, emptySave, type SaveData, twistOpen, WON } from "./save.ts"
@@ -87,7 +87,7 @@ test("leaving a puzzle is written down: another comes next time, not soon, and l
   // Led there, and the page is closed, or Home is tapped: nothing more is said.
   seam.tryPuzzle(index, now.day)
   assert.equal(nextUp(seam.save, now).kind, "game")
-  assert.ok(easeOf(seam.save, "nodkin") >= 3, "and the animal is as sleepy as can be")
+  assert.ok(easeOf(seam.save, "nodkin", true) >= DROWSY, "and the animal is as sleepy as can be")
   for (let i = 0; i < 6; i++) seam.save.form += i % 2 ? "w" : "l"
   assert.equal(puzzlesWelcome(seam.save), true)
   assert.notEqual(puzzleNext(seam.save), index, "nor is it the same one")
@@ -100,6 +100,36 @@ test("leaving a puzzle is written down: another comes next time, not soon, and l
   seam.finishPuzzle(7, "win", 3)
   assert.equal(seam.save.left.n, before)
   assert.ok(seam.save.form.endsWith("p") && !seam.save.left.puzzles.includes(7))
+})
+
+test("three bad endings put nobody to sleep but the easiest friend Play leads to: from the menu every animal is met as it is", () => {
+  const save = beatenTo(9)
+  for (const form of ["lll", "wllsllql", "lsq", "llllllllllll"]) {
+    save.form = form
+    for (const [i, a] of ANIMALS.entries()) {
+      for (const lost of [0, 1, 3, 8]) {
+        save.animals[a.id] = { b: WON, w: 9, l: lost, s: 0, r: lost }
+        // The losses to this one animal, and nothing else: the mind it has always had.
+        assert.equal(easeOf(save, a.id, false), lost, `${a.name} from the menu, ${form}`)
+        assert.deepEqual(eased(a.mind, easeOf(save, a.id, false)), eased(a.mind, lost))
+        const led = easeOf(save, a.id, true)
+        if (i === 0) assert.ok(led >= DROWSY, "the one Play leads to is as sleepy as can be")
+        else assert.ok(led <= lost + 2, `${a.name}, where Play leads, ${form}: ${led}`)
+        save.animals[a.id] = { b: WON, w: 9, l: 0, s: 0, r: 0 }
+      }
+    }
+    for (const who of ["russetail", "hoolow"] as const) {
+      const { mind } = animalOf(who) as NonNullable<ReturnType<typeof animalOf>>
+      assert.deepEqual(eased(mind, easeOf(save, who, false)), mind, `${who} is wide awake`)
+    }
+  }
+  const plan = nextUp(save, { ...now, daily: false })
+  save.form = "wwwwwwwqlll"
+  const kind = nextUp(save, now)
+  assert.ok(plan.kind !== "run" && kind.kind === "game" && kind.who === "nodkin", JSON.stringify(kind))
+  // One game of it: a win, and it is itself again.
+  save.form += "w"
+  assert.ok(easeOf(save, "nodkin", true) <= 2)
 })
 
 test("a visit well under way with nothing new in it gets something that was kept back", async () => {

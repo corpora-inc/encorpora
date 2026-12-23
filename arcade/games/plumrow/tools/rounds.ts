@@ -102,7 +102,7 @@ export async function rounds(child: ChildId, sessions: number, seed: number, sol
           start = { mode: "run", ...runStep(save, save.run.at, save.run.seed), seed: (save.run.seed + save.run.at) % 0x7fffffff, side: (save.run.at % 2) as Side }
         } else if (typeof plan === "object" && plan.kind === "game") {
           const t = save.animals[plan.who]
-          start = { mode: "game", who: plan.who, twist: plan.twist, seed: s, side: plan.second ? 1 : (((t.w + t.l + t.s) % 2) as Side), ease: easeOf(save, plan.who), ...(plan.bare ? { bare: true } : {}) }
+          start = { mode: "game", who: plan.who, twist: plan.twist, seed: s, side: plan.second ? 1 : (((t.w + t.l + t.s) % 2) as Side), ease: easeOf(save, plan.who, true), ...(plan.bare ? { bare: true } : {}) }
         } else {
           const index = typeof plan === "object" && plan.kind === "puzzle" ? plan.index : null
           seam.tryPuzzle(index, NOW.day)

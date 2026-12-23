@@ -312,7 +312,7 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
     const tally = seam.save.animals[who]
     const { start } = seam.save
     const side: Side = start === "you" ? 0 : start === "them" || second ? 1 : (((tally.w + tally.l + tally.s) % 2) as Side)
-    begin(new Match({ mode: "game", who, twist, seed: fresh(), side, ease: easeOf(seam.save, who), ...(bare ? { bare: true } : {}) }), again ? "again" : "hello")
+    begin(new Match({ mode: "game", who, twist, seed: fresh(), side, ease: easeOf(seam.save, who, touring), ...(bare ? { bare: true } : {}) }), again ? "again" : "hello")
   }
 
   const begin = (m: Match, greeting: Moment | null) => {

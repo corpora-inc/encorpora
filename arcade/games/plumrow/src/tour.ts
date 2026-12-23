@@ -4,7 +4,7 @@
 // the ribbons and blossoms still to be had. It is worked out from the save, so
 // the same child on the same day is led to the same place on any device.
 
-import { ANIMALS, type AnimalId, DROWSY } from "./core/animals.ts"
+import { ANIMALS, type AnimalId, animalOf, DROWSY } from "./core/animals.ts"
 import { PACK } from "./core/puzzles.ts"
 import { TWISTS, type TwistId } from "./core/twists.ts"
 import { BASKET, basketOpen, packSolved, runOpen, type SaveData, stepsOf, twistOpen, WON, WON_ALONE, WON_SECOND } from "./save.ts"
@@ -58,8 +58,20 @@ export function puzzleNext(save: SaveData): number | null {
   const past = PACK.length + save.more
   return packSolved(save) === PACK.length && !puzzles.includes(past) ? past : null
 }
-/** How sleepy an animal is for this child: the losses in a row to it, a little more for one who has been losing to everybody, and as sleepy as can be after three things that did not go well. */
-export const easeOf = (save: SaveData, who: AnimalId): number => save.animals[who].r + (losing(save) ? 2 : 0) + (dry(save) >= 3 ? DROWSY : 0)
+/**
+ * How sleepy an animal is for this child: the losses in a row to it, and no
+ * more for one picked from the menu, who is met as it is. Where Play leads
+ * (`led`), a little more for a child who has been losing to everybody; and
+ * after three things that did not go well the easiest friend, and only that
+ * one, can hardly keep its eyes open.
+ */
+export function easeOf(save: SaveData, who: AnimalId, led: boolean): number {
+  const own = save.animals[who].r
+  if (!led) return own
+  const easiest = idOf(friends(save)[0] ?? 0)
+  const drowsy = dry(save) >= 3 && who === easiest && (animalOf(who)?.mind.depth ?? 9) <= 1
+  return own + (losing(save) ? 2 : 0) + (drowsy ? DROWSY : 0)
+}
 /** The animals this child usually beats, the easiest first; the first of all if there are none. */
 export function friends(save: SaveData): number[] {
   const list = ANIMALS.flatMap((a, i) => {
