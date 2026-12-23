@@ -1584,6 +1584,15 @@ button:focus-visible {
     flex: 1 1 0;
     min-width: 0;
   }
+  /* The end: each half has its own half of the card, and its words wrap in it. */
+  .end-card .result-main,
+  .end-card .result-side {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .end-next {
+    margin-top: 4px;
+  }
   .big-stars {
     font-size: 44px;
   }

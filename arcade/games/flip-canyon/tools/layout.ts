@@ -446,6 +446,15 @@ async function main(): Promise<void> {
     await host$("timeUp()")
     await game().waitForSelector(".end-card")
     await sweep("end, news")
+    // As full as it gets: the longest farewell, every count, and the longest name of a road.
+    await game().evaluate(() => {
+      const main = document.querySelector(".end-card .result-main") as HTMLElement
+      ;(main.querySelector(".end-title") as HTMLElement).textContent = "Tracks all over the canyon!"
+      for (const p of main.querySelectorAll("p")) p.remove()
+      for (const text of ["12 levels finished", "+24 \u2605", "36 flips", "48 clean landings"]) main.append(Object.assign(document.createElement("p"), { textContent: text }))
+      ;(document.querySelector(".end-next strong") as HTMLElement).textContent = "Whistling Lookout \u00b7 Wild canyon 12345"
+    })
+    await sweep("end, fullest")
   } finally {
     await browser.close()
     await host.close()

@@ -722,10 +722,14 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
       h(
         "div",
         { class: "result-card end-card" },
-        h("div", { class: "end-title", text: calls.timeUp(visit.finished) }),
-        ...lines,
-        ...news.map((name) => h("div", { class: "reward", text: `New: ${name}` })),
-        h("div", { class: "end-next" }, h("span", { text: "Next time:" }), h("strong", { text: titleOf(next) })),
+        // Two halves: one over the other, or side by side where the frame is short.
+        h("div", { class: "result-main" }, h("div", { class: "end-title", text: calls.timeUp(visit.finished) }), ...lines),
+        h(
+          "div",
+          { class: "result-side" },
+          ...news.map((name) => h("div", { class: "reward", text: `New: ${name}` })),
+          h("div", { class: "end-next" }, h("span", { text: "Next time:" }), h("strong", { text: titleOf(next) })),
+        ),
       ),
     )
   }
