@@ -13,14 +13,14 @@ import { PONDS } from "../src/core/ponds.ts"
 import { wildId } from "../src/core/wild.ts"
 import { fullSave } from "../src/full.ts"
 import { GATHERINGS } from "../src/game/gather.ts"
-import { CLEAN, FOUND, LIT } from "../src/game/words.ts"
+import { BACK, CLEAN, FOUND, LIT, NEW, UNAIDED, WOKEN } from "../src/game/words.ts"
 import { SAVE, TAUGHT } from "../src/save.ts"
 import { WARDROBE } from "../src/wardrobe.ts"
 
 const longest = <T>(list: readonly T[], name: (t: T) => string): T => [...list].sort((a, b) => name(b).length - name(a).length)[0] as T
 const pondName = longest(PONDS, (p) => p.name).name
 const creature = longest(PICTURES, (p) => p.name)
-const line = longest([...CLEAN, ...LIT, ...FOUND], (l) => l)
+const line = longest([...CLEAN, ...UNAIDED, ...LIT, ...WOKEN, ...FOUND, ...NEW, ...BACK], (l) => l)
 const news = [
   ...PONDS.map((p) => ({ key: `pond:${p.id}`, name: p.name })),
   ...GATHERINGS.map((p) => ({ key: `swim:${p.id}`, name: p.name })),
