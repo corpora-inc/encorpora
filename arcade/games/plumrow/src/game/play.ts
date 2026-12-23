@@ -654,7 +654,12 @@ export class PlayView {
           if (f.dance === "fountain") this.fx.fountain(at, Math.min(cell, 70), colors)
           else if (f.dance === "swirl") this.fx.swirl(at, Math.min(cell, 70), colors)
           else this.fx.shower(this.w, Math.min(cell, 70), colors)
-        } else this.sound.lose()
+        } else {
+          this.sound.lose()
+          const at = f.cells.map((c) => this.center(Math.floor(c / this.rows), c % this.rows))
+          if (f.dance === "seeds") this.fx.seeds(at, Math.min(cell, 70))
+          else if (f.dance === "leaves") this.fx.leaves(this.w, board.y, Math.min(cell, 70))
+        }
       }
     }
     this.fx.update(dt)
@@ -838,6 +843,8 @@ export class PlayView {
         if (t > 0) {
           if (!this.calm) lift = (t < 0.34 ? Math.sin((t / 0.34) * Math.PI) * 0.22 : Math.max(0, Math.sin(t * 3.4)) * 0.045) * cell
           swell = 1.05
+          // Its fruit nod, one after another.
+          if (!this.calm && f.dance === "wave" && t > 0.34) lift += Math.max(0, Math.sin(f.clock * 5 - i * 0.9)) * 0.13 * cell
         }
       }
     }

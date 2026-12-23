@@ -24,7 +24,7 @@ import { PACK, type PuzzleKind } from "../core/puzzles.ts"
 import { Rng } from "../core/rng.ts"
 import { TWISTS, type TwistId } from "../core/twists.ts"
 import type { Match } from "./match.ts"
-import { beaten, emptySave, GOLD_LID, markSolved, mergeSaves, readSave, recordDaily, type Resume, RUN_OPENS, type SaveData, takeUp, twistOpen, WON, WON_ALONE, WON_SECOND } from "../save.ts"
+import { beaten, emptySave, ended, GOLD_LID, LEFT, markSolved, mergeSaves, packSolved, readSave, recordDaily, type Resume, RUN_OPENS, type SaveData, takeUp, twistOpen, WON, WON_ALONE, WON_SECOND } from "../save.ts"
 import { findItem, has, haveKeys, type Item, ITEMS, itemKey, nextGift, type Shelf } from "../wardrobe.ts"
 
 export type Offer = "chest" | "revive"
@@ -76,6 +76,11 @@ export type News = {
   readonly lantern: boolean
 }
 
+/** Things finished in a visit with nothing new, before something kept back is given. */
+export const QUIET = 5
+/** The visits in which there is always something; later, a look is given in one of four such. */
+const FIRST_VISITS = 12
+
 export type SeamOptions = { readonly wait?: (ms: number) => Promise<void> }
 
 /** The harvest run: which animal, and which twist, stands at each step. */
@@ -110,6 +115,11 @@ export class Seam {
   private readonly unkept = new Set<string>()
   private roundOpen = false
   private asking = false
+  /** The puzzle Play led to, until it is solved. */
+  private trying = false
+  /** Things finished in this visit, and whether any of them brought something new. */
+  private done = 0
+  private fresh = false
   private buying = false
   /** The basket on the card, not yet opened. */
   pending: Offer | null = null
@@ -255,8 +265,25 @@ export class Seam {
     const looks = haveKeys(save, owned)
     const wasBeaten = beaten(save)
     const twists = new Set(TWISTS.filter((t) => twistOpen(save, t.id)).map((t) => t.id))
+    const puzzled = packSolved(save) > 0
+    const dailied = save.daily.days > 0
     const did = change()
     const now = beaten(save)
+    this.done += 1
+    if (this.done === 1) save.visits += 1
+    const brought = () => TWISTS.some((t) => !twists.has(t.id) && twistOpen(save, t.id)) || ITEMS.some((i) => !looks.has(itemKey(i)) && has(save, i, owned))
+    if (now > wasBeaten || (did.blossoms ?? 0) > 0 || (did.jars ?? []).length > 0 || did.ribbon || did.goldRibbon || (!puzzled && packSolved(save) > 0) || (!dailied && save.daily.days > 0) || brought()) this.fresh = true
+    // A visit well under way that has brought nothing new: something was kept back for it.
+    let present: Item | null = null
+    if (!this.fresh && this.done >= QUIET && now > 0) {
+      const next = TWISTS.findIndex((t) => !twistOpen(save, t.id))
+      if (next >= 0) save.early = next
+      else if (save.visits <= FIRST_VISITS || save.visits % 4 === 0) {
+        present = nextGift(save, owned)
+        if (present) save.gifts.push(itemKey(present))
+      }
+      this.fresh = next >= 0 || present !== null
+    }
     const news: News = {
       blossoms: did.blossoms ?? 0,
       jars: did.jars ?? [],
@@ -285,6 +312,7 @@ export class Seam {
       if (mode === "run") save.held = null
       else if (save.resume?.mode === "run") save.held = save.resume
       save.resume = null
+      ended(save, facts.won ? "w" : facts.shared ? "s" : "l")
       let fresh = 0
       let ribbon: TwistId | null = null
       let goldRibbon: TwistId | null = null
@@ -347,6 +375,9 @@ export class Seam {
     tally.l = Math.max(0, tally.l - 1)
     tally.r = Math.max(0, tally.r - 1)
     this.save.games = Math.max(0, this.save.games - 1)
+    this.done = Math.max(0, this.done - 1)
+    if (this.done === 0) this.save.visits = Math.max(0, this.save.visits - 1)
+    if (this.save.form.endsWith("l")) this.save.form = this.save.form.slice(0, -1)
     this.visit.games = Math.max(0, this.visit.games - 1)
     this.save.since = Math.max(0, this.save.since - 1)
     void this.store()
@@ -382,10 +413,35 @@ export class Seam {
     return at
   }
 
+  /** Play has led to this puzzle (`null`: the day's). It counts as left until it is solved, whichever way the child goes from it. */
+  tryPuzzle(index: number | null, day: string): void {
+    const { save } = this
+    this.trying = true
+    ended(save, "q")
+    save.left.n += 1
+    if (index === null) save.left.day = day
+    else save.left.puzzles = [...save.left.puzzles.filter((i) => i !== index), index].slice(-LEFT)
+    void this.store()
+  }
+
+  /** Solved: it was not left after all. */
+  private solved(index: number | null): void {
+    const { save } = this
+    if (this.trying) {
+      save.left.n = Math.max(0, save.left.n - 1)
+      if (save.form.endsWith("q")) save.form = save.form.slice(0, -1)
+      if (index === null) save.left.day = ""
+    }
+    if (index !== null) save.left.puzzles = save.left.puzzles.filter((i) => i !== index)
+    this.trying = false
+    ended(save, "p")
+  }
+
   /** A puzzle solved. Its round scores 1. */
   finishPuzzle(index: number, kind: PuzzleKind, tries: number): News {
     const news = this.news(() => {
       if (!markSolved(this.save, index)) return {}
+      this.solved(index)
       this.visit.puzzles += 1
       const lantern = index >= PACK.length && this.save.more % LANTERN_EVERY === 0
       if (lantern) this.save.lanterns += 1
@@ -402,6 +458,7 @@ export class Seam {
   finishDaily(day: string, tries: number): News {
     const news = this.news(() => {
       if (!recordDaily(this.save, day)) return {}
+      this.solved(null)
       this.visit.puzzles += 1
       const lantern = this.save.daily.days % LANTERN_EVERY === 0
       if (lantern) this.save.lanterns += 1
@@ -545,6 +602,11 @@ export class Seam {
 
   seen(bit: number): boolean {
     return (this.save.seen & bit) !== 0
+  }
+
+  unsee(bit: number): void {
+    this.save.seen &= ~bit
+    void this.store()
   }
 
   see(bit: number): void {

@@ -69,11 +69,11 @@ if (process.argv[1]?.endsWith("fair.ts")) {
   // node tools/fair.ts [games]: every animal, at 0, 3 and 8 losses. The owl wide awake with fewer games.
   const { playChildren } = await import("../../../parts/children/index.ts")
   const games = Number(process.argv[2] ?? 100)
-  const shown = ["tapper", "key-holder", "sweeper", "taps the ladybirds", "hint-taker", "careless", "careful"]
+  const shown = ["tapper", "key-holder", "sweeper", "taps the ladybirds", "careless", "careful"]
   console.log(`| Animal, losses | ${shown.join(" | ")} |\n|${"---|".repeat(shown.length + 1)}`)
   for (const losses of [0, 3, 8]) for (const a of animals) {
     const n = losses === 0 && a.mind.nodes > 20_000 ? Math.min(games, a.mind.nodes > 200_000 ? 10 : 40) : games
-    const t = playChildren({ name: a.name, games: n, most: 60, start: fairPlay({ who: a.id, losses, help: "all" }), tricks: { "taps the ladybirds": birds(false) } })
+    const t = playChildren({ name: a.name, games: n, most: 60, start: fairPlay({ who: a.id, losses }), tricks: { "taps the ladybirds": birds(false) } })
     const of = (child: string) => t.rows.find((r) => r.child === child)
     console.log(`| ${a.name}, ${losses} | ${shown.map((c) => `${Math.round((of(c)?.wins ?? 0) * 100)} (${Math.round((of(c)?.progress ?? 0) * 100)})`).join(" | ")} |`)
   }

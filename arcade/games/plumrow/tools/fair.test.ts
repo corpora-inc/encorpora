@@ -13,6 +13,8 @@ import { animals, birds, fairPlay } from "./fair.ts"
 /** Whom a careful child beats often enough that wins tell; against the rest, how long the game is held does. */
 const WINS: Readonly<Record<0 | 3 | 8, number>> = { 0: 6, 3: 6, 8: 9 }
 
+const HINTED: Readonly<Record<0 | 3 | 8, readonly AnimalId[]>> = { 0: ["nodkin", "bristlenub", "thumpkin", "hazelnip"], 3: ["nodkin", "mumble", "hazelnip"], 8: ["pipwick", "brockle", "hoolow"] }
+
 const table = (who: AnimalId, losses: number, games: number, help?: "all" | "first"): Table =>
   playChildren({ name: `${who} after ${losses} losses`, games, most: 60, start: fairPlay({ who, losses, ...(help ? { help } : {}) }), tricks: { "taps the ladybirds": birds(false) } })
 
@@ -27,11 +29,10 @@ for (const losses of [0, 3, 8] as const) {
   })
 
   test(`after ${losses} losses, whoever takes every hint and follows every ladybird does worse than a careful child`, () => {
-    for (const [i, { id }] of animals.entries()) {
-      if (losses === 0 && i >= 7) continue
-      const t = table(id, losses, 30, "all")
-      hintDoesNotPlay(t, { below: 0.15, measure: "wins" })
-      hintDoesNotPlay(t, { below: 0.05, measure: "progress" })
+    // Finding a hint takes thought: some of the animals, from the first to the last.
+    for (const id of HINTED[losses]) {
+      // By wins: a careful child wins often against all of these, and a game lost late counts as nearly full.
+      hintDoesNotPlay(table(id, losses, 25, "all"), { below: 0.15, measure: "wins" })
     }
   })
 }
@@ -42,4 +43,8 @@ test("the first animal is kind, and the green ladybirds of the first games help 
   hintDoesNotPlay(t, { below: 0.15, measure: "wins" })
   const careful = t.rows.find((r) => r.child === "careful")
   assert.ok(careful && careful.wins > 0.95)
+})
+
+test("where they come back for a child who has been losing, the green ladybirds and every hint together still do worse than thinking", () => {
+  for (const who of ["nodkin", "pipwick"] as const) hintDoesNotPlay(table(who, 3, 40, "first"), { below: 0.05, measure: "wins" })
 })

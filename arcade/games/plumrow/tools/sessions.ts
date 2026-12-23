@@ -9,12 +9,15 @@ import { ANIMALS, type AnimalId } from "../src/core/animals.ts"
 import { Position } from "../src/core/board.ts"
 import { type Facts, factsOf, JARS } from "../src/core/jars.ts"
 import measured from "../src/core/measured.json" with { type: "json" }
-import { CHILDREN, type ChildId, playOut } from "../src/core/players.ts"
+import { CHILDREN, type ChildId as AnyChild, playOut } from "../src/core/players.ts"
 import { Rng } from "../src/core/rng.ts"
 import { rulesFor, TWISTS, type TwistId } from "../src/core/twists.ts"
 import { blossoms, dayBefore, emptySave, goldLids, goldRibbons, jarsFilled, nextAnimal, nextPuzzle, puzzlesSolved, readSave, ribbons, runOpen, takeUp, twistOpen, WON, WON_ALONE, WON_SECOND } from "../src/save.ts"
 import { ITEMS } from "../src/wardrobe.ts"
 import { type News, Seam } from "../src/game/seam.ts"
+
+/** The three the ladder has measured. */
+type ChildId = Exclude<AnyChild, "young">
 
 /** An Arcade with nothing: no points, no problems, no saves. All of it must come from play. */
 const bare = (): Arcade => ({

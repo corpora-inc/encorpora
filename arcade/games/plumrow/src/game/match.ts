@@ -10,7 +10,7 @@ import { isRight, type Puzzle, puzzlePosition, savingKeys, stubborn, wins } from
 import { PROVEN, Search } from "../core/search.ts"
 import { type Boards, rulesFor, type TwistId } from "../core/twists.ts"
 import type { Resume } from "../save.ts"
-import { HINTS, plain, rowOf, type Shown, shown } from "./hints.ts"
+import { CLOSE, HINTS, plain, rowOf, type Shown, shown } from "./hints.ts"
 import type { Moment } from "./words.ts"
 
 export type MatchStart = {
@@ -45,11 +45,9 @@ const PACE: Readonly<Record<AnimalId, readonly [number, number]>> = {
 /** The longest any of them thinks, in seconds of play, however slow the machine. */
 const PATIENCE = 3.2
 /** How far a hint looks, and the longest it takes. */
-export const HINT_NODES = 60_000
-const HINT_DEPTH = 12
-/** Every drop scored exactly. */
-const ALL = 30_000
-const HINT_PATIENCE = 1.5
+export const HINT_NODES = 160_000
+const HINT_DEPTH = 40
+const HINT_PATIENCE = 2
 
 export class Match {
   readonly start: MatchStart
@@ -169,11 +167,23 @@ export class Match {
     return this.helpful && !this.taken && this.pos.result === other(this.side)
   }
 
+  /** Whether taking it back is worth a child's while: the turn it returns to is not lost already, whatever is dropped. */
+  backHelps(): boolean {
+    if (!this.canTakeBack()) return false
+    const p = this.pos.before(this.lastTurn())
+    const best = new Search(p, { depth: 8, nodes: 6_000 }).finish().scores[0]
+    return best !== undefined && best.score > -PROVEN
+  }
+
+  /** Their row, or (pulling) a row of theirs the child's own move finished. */
+  private lastTurn(): number {
+    return (this.pos.moves.length - 1) % 2 === this.side ? 1 : 2
+  }
+
   /** The drop that lost comes back out, and the child is to move. How many moves came out. */
   takeBack(): number {
     if (!this.canTakeBack()) return 0
-    // Their row, or (pulling) a row of theirs the child's own move finished.
-    const count = (this.pos.moves.length - 1) % 2 === this.side ? 1 : 2
+    const count = this.lastTurn()
     this.back(count)
     this.taken = true
     this.helped = true
@@ -202,7 +212,7 @@ export class Match {
     this.helped = true
     this.hint = plain(this.pos, this.side)
     if (this.hint) return true
-    this.hinting = new Search(this.pos, { depth: HINT_DEPTH, nodes: HINT_NODES, margin: ALL, farsight: true })
+    this.hinting = new Search(this.pos, { depth: HINT_DEPTH, nodes: HINT_NODES, margin: CLOSE, farsight: true })
     this.hintTime = 0
     return true
   }

@@ -88,6 +88,21 @@ export class Fx {
     }
   }
 
+  /** Dandelion seeds let go from the row, and up. */
+  seeds(from: readonly (readonly [number, number])[], cell: number): void {
+    const r = this.rng
+    for (let i = 0; i < this.count(18); i++) {
+      const [x, y] = from[i % from.length] as readonly [number, number]
+      this.add("spark", x + (r.next() - 0.5) * cell, y, (r.next() - 0.5) * cell * 0.9, -(0.9 + r.next() * 1.3) * cell, cell * (0.05 + r.next() * 0.04), "#fffbe8", 3.4, 0)
+    }
+  }
+
+  /** A breeze takes a few leaves across. */
+  leaves(w: number, y: number, cell: number): void {
+    const r = this.rng
+    for (let i = 0; i < this.count(18); i++) this.add("leaf", -r.next() * w * 0.4, y + (r.next() - 0.2) * cell * 5, (3.2 + r.next() * 3) * cell, r.next() * cell * 0.8, cell * (0.11 + r.next() * 0.06), i % 3 === 0 ? "#e0a23c" : i % 3 === 1 ? "#8cc152" : "#c9763f", 3.6, 0.35 * cell)
+  }
+
   puff(x: number, y: number, cell: number, color: string): void {
     const r = this.rng
     for (let i = 0; i < this.count(7); i++) {

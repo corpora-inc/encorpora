@@ -10,7 +10,7 @@ import { kindOf, other, type Position, Position as Trellis, type Side, WILD } fr
 import { CHILDREN } from "../core/players.ts"
 import { Rng } from "../core/rng.ts"
 import { rulesFor, TWISTS } from "../core/twists.ts"
-import { danceOf, LOST_TITLES, SHARED_TITLES, SOLVED_TITLES, taleOf, Titles, WON_TITLES } from "./tale.ts"
+import { danceOf, lossOf, LOST_TITLES, SHARED_TITLES, SOLVED_TITLES, taleOf, Titles, WON_TITLES } from "./tale.ts"
 import { ALL_LINES, ONLY_WHEN, Words } from "./words.ts"
 
 /** Read off the trellis, with nothing from the game's own reckoning but the finished rows. */
@@ -86,7 +86,7 @@ test("a thousand games: every title and every line is true of the game it is sai
       continue
     }
     const won = p.result === child
-    dances.add(danceOf(tale))
+    dances.add(won ? danceOf(tale) : lossOf(tale))
     const t = truth(p, p.result as Side)
     for (const line of [titles.pick(won ? WON_TITLES : LOST_TITLES, tale), words.say(animal.id, won ? "lost" : "won", p.rules.n, tale)]) {
       heard.add(line)
@@ -98,7 +98,7 @@ test("a thousand games: every title and every line is true of the game it is sai
     }
   }
   assert.ok(claimed > 700, `${claimed} claims checked`)
-  assert.equal(dances.size, 3, "and a win is danced in three ways")
+  assert.equal(dances.size, 6, "and a win is danced in three ways, and a loss in three of its own")
   const said = [...WON_TITLES, ...LOST_TITLES].filter(([text]) => !heard.has(text)).map(([text]) => text)
   assert.ok(said.length <= 1, `never said in a thousand games: ${said}`)
 })

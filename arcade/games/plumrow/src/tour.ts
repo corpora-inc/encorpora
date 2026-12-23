@@ -4,9 +4,10 @@
 // the ribbons and blossoms still to be had. It is worked out from the save, so
 // the same child on the same day is led to the same place on any device.
 
-import { ANIMALS, type AnimalId } from "./core/animals.ts"
+import { ANIMALS, type AnimalId, animalOf, DROWSY } from "./core/animals.ts"
+import { PACK } from "./core/puzzles.ts"
 import { TWISTS, type TwistId } from "./core/twists.ts"
-import { nextPuzzle, packSolved, puzzlesSolved, runOpen, type SaveData, twistOpen, WON, WON_ALONE, WON_SECOND } from "./save.ts"
+import { BASKET, basketOpen, packSolved, runOpen, type SaveData, stepsOf, twistOpen, WON, WON_ALONE, WON_SECOND } from "./save.ts"
 
 export type Plan =
   | {
@@ -34,8 +35,51 @@ export type Now = {
 const idOf = (i: number) => (ANIMALS[i] as { id: AnimalId }).id
 const bitOf = (i: number) => 1 << i
 
-/** How far round: everything finished counts, however it was come to. */
-export const stepsOf = (save: SaveData): number => save.games + puzzlesSolved(save) + save.daily.days
+/** Endings since the last win or puzzle solved: games not won, whoever they were with, and puzzles left. */
+export const dry = (save: SaveData): number => /[lsq]*$/.exec(save.form)?.[0].length ?? 0
+/** No more than half of the last games won. */
+export function losing(save: SaveData): boolean {
+  const games = [...save.form].filter((c) => c !== "p" && c !== "q").slice(-8)
+  return games.length >= 4 && games.filter((c) => c === "w").length * 2 <= games.length
+}
+/** Something that is likely to go well comes next: two without a win, or one by a child who has been losing. After a win there is always something new. */
+export const struggling = (save: SaveData): boolean => dry(save) >= 2 || (losing(save) && !save.form.endsWith("w"))
+/** Whether Play may lead to a puzzle. Not for a while after one was left, and for longer if the last two were. */
+export function puzzlesWelcome(save: SaveData): boolean {
+  const last = save.form.lastIndexOf("q")
+  if (last < 0) return true
+  const two = /q[^p]*q[^p]*$/.test(save.form)
+  return !two && save.form.length - 1 - last >= 6
+}
+/** The puzzle Play leads to: the first not solved that was not left lately. None, if they all were. */
+export function puzzleNext(save: SaveData): number | null {
+  const { puzzles } = save.left
+  for (let i = 0; i < PACK.length; i++) if (save.solved[i] !== "1" && basketOpen(save, Math.floor(i / BASKET)) && !puzzles.includes(i)) return i
+  const past = PACK.length + save.more
+  return packSolved(save) === PACK.length && !puzzles.includes(past) ? past : null
+}
+/**
+ * How sleepy an animal is for this child: the losses in a row to it, and no
+ * more for one picked from the menu, who is met as it is. Where Play leads
+ * (`led`), a little more for a child who has been losing to everybody; and
+ * after three things that did not go well the easiest friend, and only that
+ * one, can hardly keep its eyes open.
+ */
+export function easeOf(save: SaveData, who: AnimalId, led: boolean): number {
+  const own = save.animals[who].r
+  if (!led) return own
+  const easiest = idOf(friends(save)[0] ?? 0)
+  const drowsy = dry(save) >= 3 && who === easiest && (animalOf(who)?.mind.depth ?? 9) <= 1
+  return own + (losing(save) ? 2 : 0) + (drowsy ? DROWSY : 0)
+}
+/** The animals this child usually beats, the easiest first; the first of all if there are none. */
+export function friends(save: SaveData): number[] {
+  const list = ANIMALS.flatMap((a, i) => {
+    const { b, w, l, s } = save.animals[a.id]
+    return b & WON && (w + 1) / (w + l + s + 2) >= 0.5 ? [i] : []
+  })
+  return list.length > 0 ? list : [0]
+}
 
 /** The strongest animal this child holds its own against. */
 export function strength(save: SaveData): number {
@@ -80,11 +124,18 @@ export function nextUp(save: SaveData, now: Now): Plan {
     return null
   }
 
-  /** The easiest thing not yet had: for a child who has just lost a few, something new that is likely to go well. */
-  const gentle = (): Plan | null => {
-    if (packSolved(save) === 0) return { kind: "puzzle", index: nextPuzzle(save) }
-    if (now.daily && save.daily.days === 0) return { kind: "daily" }
-    for (const i of beatenOnes) {
+  /** A puzzle, the day's or the next, if they are welcome. */
+  const day = (): Plan | null => (puzzlesWelcome(save) && now.daily && save.daily.date !== now.day && save.left.day !== now.day ? { kind: "daily" } : null)
+  const puzzle = (): Plan | null => {
+    const index = puzzlesWelcome(save) ? puzzleNext(save) : null
+    return index === null ? null : { kind: "puzzle", index }
+  }
+
+  /** The easiest thing not yet had, with one of these: something new that is likely to go well. */
+  const gentle = (from: readonly number[]): Plan | null => {
+    const first1 = (packSolved(save) === 0 ? puzzle() : null) ?? (save.daily.days === 0 ? day() : null)
+    if (first1) return first1
+    for (const i of from) {
       const who = idOf(i)
       if (who === now.apart) continue
       const { b } = save.animals[who]
@@ -97,8 +148,24 @@ export function nextUp(save: SaveData, now: Now): Plan {
     }
     return null
   }
+  // Nobody goes long without something going well: a friend, and if that was lost too, a puzzle; and if puzzles
+  // are not for this child, the easiest animal there is, sleepier than ever.
+  if (dry(save) >= 3) return day() ?? puzzle() ?? { kind: "game", who: idOf(friends(save)[0] ?? 0), twist: "classic" }
+  if (struggling(save)) {
+    const known = friends(save)
+    const plan = gentle(known)
+    // Something new with a friend while there is any, and then just the friend.
+    if (plan) return plan
+    const ways = [TWISTS[0] as (typeof TWISTS)[number], ...open]
+    return { kind: "game", who: idOf(known[steps % known.length] as number), twist: ways[(steps * 5) % ways.length]?.id ?? "classic" }
+  }
+  // Just won, by a child who wins seldom: the next animal to meet, or the easiest thing still to be had, turn about.
+  if (losing(save)) {
+    const plan = story && steps % 2 === 0 ? story : gentle(beatenOnes)
+    if (plan) return plan
+  }
   if (now.apart) {
-    const plan = gentle()
+    const plan = gentle(beatenOnes)
     if (plan) return plan
   }
 
@@ -119,8 +186,8 @@ export function nextUp(save: SaveData, now: Now): Plan {
   const make: Record<Slot, () => Plan | null> = {
     story: () => story,
     twist: () => inTwist(save.twists, false),
-    puzzle: () => ({ kind: "puzzle", index: nextPuzzle(save) }),
-    daily: () => (now.daily && save.daily.date !== now.day ? { kind: "daily" } : null),
+    puzzle,
+    daily: day,
     run: () => (runOpen(save) ? { kind: "run" } : null),
     // The blossoms still to be had: winning when they began, then winning with no help at all.
     plain: () => {
@@ -154,8 +221,8 @@ export type Ended = {
   readonly mode: "game" | "run"
   readonly who: AnimalId
   readonly twist: TwistId
-  /** The drop that lost can come back out. */
-  readonly canTakeBack: boolean
+  /** The drop that lost can come back out, and the turn it returns to is not lost already. */
+  readonly backHelps: boolean
   /** Play led here, and not a choice in the menus. */
   readonly touring: boolean
   /** A way to play that has just opened. */
@@ -169,9 +236,10 @@ export type Big = "again" | "back" | "on" | "new run" | Plan
 export function bigButton(e: Ended, save: SaveData, now: Now): Big {
   if (e.mode === "run") return e.result !== "lost" ? "on" : e.touring ? nextUp(save, now) : "new run"
   if (e.result === "lost") {
-    if (e.canTakeBack) return "back"
+    if (e.backHelps) return "back"
+    if (e.opened && dry(save) < 3) return { kind: "game", who: idOf(friends(save)[0] ?? 0), twist: e.opened }
     // Twice in a row to one animal: something else for a while. It will be sleepier when they meet again.
-    return e.touring && save.animals[e.who].r % 2 === 0 ? nextUp(save, { ...now, apart: e.who }) : "again"
+    return e.touring && (save.animals[e.who].r % 2 === 0 || struggling(save)) ? nextUp(save, { ...now, apart: e.who }) : "again"
   }
   // What has just opened is played there and then, with somebody already beaten.
   if (e.opened) return { kind: "game", who: ANIMALS[Math.max(0, ANIMALS.findIndex((a) => a.id === e.who) - 1)]?.id ?? e.who, twist: e.opened }
