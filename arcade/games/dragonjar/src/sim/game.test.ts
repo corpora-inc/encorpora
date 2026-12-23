@@ -305,8 +305,8 @@ test("goals: four sets of three a jar, each met by its own stat", () => {
     assert.equal(new Set(GOALS[jar.id].map((g) => goalText(g))).size, PER_SET * SETS, `${jar.id}: no goal twice`)
     for (const g of GOALS[jar.id]) assert.ok(goalText(g).length <= 20, goalText(g))
   }
-  // The first sets a child had before version 2: stars won then are stars still.
-  for (const id of ["pantry", "teacup", "moon", "storm"] as const) assert.equal(metBits(goalsOf(id, 0), stats), 0b111, id)
+  // The first sets a child had before version 2: stars won then are stars still (the Storm Bottle's move: save.test.ts).
+  for (const id of ["pantry", "teacup", "moon"] as const) assert.equal(metBits(goalsOf(id, 0), stats), 0b111, id)
   assert.equal(setOf(0b011), 0)
   assert.equal(setOf(0b111), 1)
   assert.equal(setOf(0b111_111_111_111), 3, "all won: the last set stays up")

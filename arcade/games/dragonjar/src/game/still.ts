@@ -8,7 +8,7 @@ import type { Goal } from "../sim/goals.ts"
 import { DRAGON, radiusOf } from "../sim/kinds.ts"
 import { Physics, TICK_HZ } from "../sim/physics.ts"
 import type { Item } from "../wardrobe.ts"
-import { drawPower, type GlassId, jarLayers, sprite, type TrailId } from "./art.ts"
+import { drawParasol, drawPower, type GlassId, jarLayers, type ParasolId, sprite, type TrailId } from "./art.ts"
 import { type DragonMood, dragonOf, drawDragon, drawFace, type FaceState, type HatId, SPRITE_SPAN } from "./creatures.ts"
 
 type Resting = { readonly tier: number; readonly x: number; readonly y: number; readonly r: number }
@@ -265,6 +265,16 @@ export function paintItem(g: CanvasRenderingContext2D, item: Item, cx: number, c
     const jar = JARS[0] as Jar
     g.translate(-r * 1.25, -r * 1.12)
     drawJarScene(g, jar, r * 2.5, r * 2.5, { glass: item.id as GlassId })
+  } else if (item.shelf === "parasol") {
+    // Open, with a Drip coming down under it.
+    const { body, trim } = dragonOf("pantry")
+    g.save()
+    g.translate(0, r * 0.12)
+    g.scale(r * 0.9, r * 0.9)
+    drawParasol(g, item.id as ParasolId, body, trim)
+    g.restore()
+    g.translate(0, r * 0.52)
+    drawCreature(g, 0, r * 0.3)
   } else paintTrail(g, item.id as TrailId, r)
   g.restore()
 }

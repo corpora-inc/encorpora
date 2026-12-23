@@ -3,10 +3,11 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
-import { BOOK_SIZE, bookCount, emptySave, goalSet, JAR_KEYS, jarOpen, type Kept, mergeSaves, readSave, recordDaily, daysMet, easeOf, keptJar, SAVE_VERSION, totalStars } from "./save.ts"
+import { bitCount, BOOK_SIZE, bookCount, emptySave, goalSet, JAR_KEYS, jarOpen, type Kept, mergeSaves, readSave, recordDaily, daysMet, easeOf, keptJar, SAVE_VERSION, totalStars } from "./save.ts"
 import { SAVE_MAX_BYTES } from "../../../kit/src/contract.ts"
 import { fullSave, MAY_CHANGE } from "./full.ts"
 import { Game } from "./sim/game.ts"
+import { GOALS } from "./sim/goals.ts"
 import { jarById, JARS } from "./sim/jars.ts"
 import { Pilot } from "./sim/pilot.ts"
 import { findItem, has } from "./wardrobe.ts"
@@ -131,7 +132,10 @@ const OLD = {
 test("a version 1 save loads with everything the child had, and the next set of goals out", () => {
   const save = readSave(OLD)
   const { v: _, ...had } = OLD
-  const { v, ...now } = save
+  // Its scores were made when luck paid more: kept, and not to be beaten.
+  assert.deepEqual(save.oldBest, OLD.best)
+  assert.deepEqual(save.best, {})
+  const { v, ...now } = { ...save, best: save.oldBest, daily: { ...save.daily, best: OLD.daily.best } }
   assert.equal(v, SAVE_VERSION)
   for (const [key, value] of Object.entries(had)) assert.deepEqual((now as Record<string, unknown>)[key], value, key)
   assert.equal(totalStars(save), 9)
@@ -145,6 +149,21 @@ test("a version 1 save loads with everything the child had, and the next set of 
     const item = findItem(shelf, id)
     assert.ok(item && has(save, item, none), id)
   }
+})
+
+test("a save from the live game (version 2): its bests become old bests, once, and a new run has a new best to make", () => {
+  const live = { ...OLD, v: 2, trail: "stars", turns: { pantry: 6 }, last: { pantry: 40 }, kept: { pantry: { ...jarInPlay(), turn: 6, best: 5200 } } }
+  const save = readSave(JSON.parse(JSON.stringify(live)))
+  assert.deepEqual(save.oldBest, OLD.best)
+  assert.deepEqual([save.best, save.daily.best, save.kept.pantry?.best], [{}, 0, 0], "nothing under the old counting is in the way")
+  assert.deepEqual([save.stars, save.runs, save.merges, save.daily.done], [OLD.stars, OLD.runs, OLD.merges, true], "and nothing else is lost")
+  // Written, read again and played on: the old number stays as it was.
+  save.best = { pantry: 4100 }
+  const again = readSave(JSON.parse(JSON.stringify(save)))
+  assert.deepEqual(again, save)
+  // The same child on a second device that still holds the live save.
+  const both = mergeSaves(again, readSave(JSON.parse(JSON.stringify(live))))
+  assert.deepEqual([both.best, both.oldBest], [{ pantry: 4100 }, OLD.best])
 })
 
 /** A jar in the middle of a run. */
@@ -230,4 +249,16 @@ test("the full save has every field away from a new child's, and reads back as i
   for (const field of Object.keys(empty)) if (field !== "v") assert.notDeepEqual(full[field], empty[field], field)
   for (const field of MAY_CHANGE) assert.ok(field in full, field)
   assert.deepEqual(readSave(JSON.parse(JSON.stringify(full))), full)
+})
+
+test("the Storm Bottle's goals moved, and every star won there moved with its goal; none is lost", () => {
+  const old = (bits: number) => readSave({ v: 2, stars: { storm: bits } }).stars["storm"] ?? 0
+  const at = (kind: string, more: object) => GOALS.storm.findIndex((g) => JSON.stringify(g) === JSON.stringify({ kind, ...more }))
+  assert.equal(old(0b001), 1 << at("streak", { n: 6 }))
+  assert.ok((old(0b010) >> at("make", { tier: 9 })) & 1, "the egg")
+  assert.ok((old(0b100) >> at("make", { tier: 10 })) & 1, "the dragon")
+  assert.ok((old(0b010) >> at("make", { tier: 8 })) & 1, "and the Wyrmling it was made of")
+  for (let bits = 0; bits < 4096; bits++) assert.ok(bitCount(old(bits)) >= bitCount(bits), `${bits}`)
+  const now = readSave({ v: 3, stars: { storm: 0b110 } })
+  assert.equal(now.stars["storm"], 0b110, "moved once only")
 })
