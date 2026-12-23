@@ -2,7 +2,7 @@
 // little further up the river and with a turn of its own. It goes on until a
 // game is lost. The seed and the bend decide everything.
 
-import { BOTS, type Bot } from "./bots.ts"
+import { BOTS, type Bot, EASE_MOST } from "./bots.ts"
 import { kindOf } from "./kinds.ts"
 import { type Board, type Rules, startBoard } from "./rules.ts"
 import { hashSeed, Rng } from "./rng.ts"
@@ -32,7 +32,13 @@ const TEXT: Record<Twist, string> = {
 /** The bends each rival waits at: up to and including this one. */
 const UNTIL = [1, 3, 5, 7, 9, 12, 16]
 
-export function bendAt(seed: number, n: number): Bend {
+/** How much the rival eases at a bend lost this many times in a row: sooner than on the ponds, for the river does not go round it. */
+export const bendEase = (lost: number): number => (lost > 0 ? Math.min(EASE_MOST, lost + 1) : 0)
+/** Friends who come along to a bend lost twice, and four times. */
+export const friendsAt = (lost: number): number => (lost >= 4 ? 2 : lost >= 2 ? 1 : 0)
+
+/** `friends`: so many of the child's frogs begin with a crown; or, where the first crown wins and a crown is no help, so many toads stay at home. */
+export function bendAt(seed: number, n: number, friends = 0): Bend {
   const at = UNTIL.findIndex((u) => n <= u)
   const bot = BOTS[at < 0 ? BOTS.length - 1 : at] as Bot
   // Each bend differs from the one before it.
@@ -51,6 +57,10 @@ export function bendAt(seed: number, n: number): Bend {
   if (twist === "friend") start[last - 1] = 2
   if (twist === "crowned") start[1] = -2
   if (twist === "few") for (const i of [0, 2]) start[i] = start[last - i] = 0
+  if (twist === "dash") for (let i = 0; i < friends; i++) start[3 + i * 2] = 0
+  else for (const pad of [last - 1, last - 3].slice(0, friends)) if (start[pad]) start[pad] = 2
+  // On the four-frog bend the second of those pads is bare.
+  if (twist === "few" && friends > 1) start[last - 3] = 2
   return { n, bot, twist, text: TEXT[twist], rules, start }
 }
 
