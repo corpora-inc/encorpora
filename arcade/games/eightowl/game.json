@@ -49,7 +49,7 @@
       "outcome": { "type": "enum", "values": ["correct", "incorrect", "declined"] }
     }
   },
-  "media": { "image": "media/card.svg" },
+  "media": { "image": "media/card.webp" },
   "burn": "standard",
   "stress": false,
   "pilot": true,

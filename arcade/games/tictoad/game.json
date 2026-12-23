@@ -111,7 +111,7 @@
     }
   },
   "media": {
-    "image": "media/card.svg"
+    "image": "media/card.webp"
   },
   "burn": "standard",
   "stress": false,
