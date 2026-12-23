@@ -532,6 +532,8 @@ export function drawHat(g: G, hat: string, half: number): void {
 
 /** How quick each beats its wings, times a second. How it brings a comet back is `handOver` (table.ts). */
 const BEATS: Readonly<Record<string, number>> = { wren: 9, owl: 2.6, puffin: 12, heron: 1.7, pelican: 2.2, swift: 4, hoopoe: 3.6 }
+/** How many units across a bird's picture is, so that each fills it. */
+export const BIRD_ROOM: Readonly<Record<string, number>> = { wren: 18, owl: 20, puffin: 18, heron: 23, pelican: 21, swift: 20, hoopoe: 21 }
 /** Facing right, about 6 round 0, 0; what it carries hangs at 0, 5. */
 export function drawBird(g: G, id: string, t: number): void {
   const flap = Math.sin(t * TAU * (BEATS[id] ?? 4))
@@ -661,7 +663,7 @@ export function drawBird(g: G, id: string, t: number): void {
 
 // ─── Small marks for buttons, in an s × s box ────────────────────────────────
 
-export type Mark = "play" | "book" | "hat" | "close" | "menu" | "home" | "again" | "bun" | "bun-off" | "lock" | "oven" | "check" | "clock" | "wall" | "bird" | "comet" | "prev" | "next" | "crumb" | "treat" | "basket" | "biscuit"
+export type Mark = "play" | "book" | "hat" | "close" | "menu" | "home" | "again" | "bun" | "bun-off" | "lock" | "oven" | "check" | "clock" | "wall" | "bird" | "comet" | "prev" | "next" | "crumb" | "treat" | "basket" | "biscuit" | "crumbs"
 export function drawMark(g: G, name: Mark, s: number, color: string): void {
   g.scale(s / 24, s / 24)
   const line = (width: number, ...p: readonly (readonly [number, number])[]) => stroke(g, color, width, ...p)
@@ -760,6 +762,13 @@ export function drawMark(g: G, name: Mark, s: number, color: string): void {
         g.restore()
       }
       break
+    case "crumbs":
+      // A biscuit that was, in bits.
+      for (const [x, y, r] of [[4, 15, 2.4], [9, 10, 3], [14, 16.5, 2.2], [18.5, 11.5, 2.8], [9.5, 18, 1.6], [20.5, 17.5, 1.7], [14, 7.5, 1.5]] as const) {
+        path(g, [[x - r, y - r * 0.4], [x + r * 0.3, y - r], [x + r, y + r * 0.2], [x, y + r]])
+        paint(g, "#eeb25c", 1.1)
+      }
+      break
     case "biscuit":
       g.translate(12, 12)
       g.scale(2.3, 2.6)
@@ -811,8 +820,8 @@ export function drawMark(g: G, name: Mark, s: number, color: string): void {
   }
 }
 
-/** What she would like: about 3 round x, y. */
-export function drawHeart(g: G, x: number, y: number, s: number): void {
+/** What she would like: about 3 round x, y. `plain`: with the shine off it. */
+export function drawHeart(g: G, x: number, y: number, s: number, plain = false): void {
   g.save()
   g.translate(x, y)
   g.scale(s, s)
@@ -820,8 +829,59 @@ export function drawHeart(g: G, x: number, y: number, s: number): void {
   g.moveTo(0, 2)
   g.bezierCurveTo(-4.2, -0.8, -1.7, -3.4, 0, -1.2)
   g.bezierCurveTo(1.7, -3.4, 4.2, -0.8, 0, 2)
-  paint(g, "#ff7fa6", 0.6)
+  paint(g, plain ? "#d5bcc3" : "#ff7fa6", 0.6)
   g.restore()
+}
+
+// ─── What each bun is for, drawn: 68 by 30, no number and no word ────────────
+
+/** The comet, safe on the hat; or a bird for each time it was fetched (three stand for more). */
+export function drawFetched(g: G, birds: number, bird: string, comet: string): void {
+  const n = Math.min(3, birds)
+  if (n === 0) {
+    g.save()
+    g.translate(34, 15)
+    g.scale(1.25, 1.25)
+    drawHat(g, "puff", 12)
+    g.translate(0, -5)
+    drawComet(g, comet, 3.8, 0.3, false)
+    g.restore()
+  }
+  for (let i = 0; i < n; i++) {
+    g.save()
+    g.translate(34 + (i - (n - 1) / 2) * 22, 12)
+    g.scale(1.45, 1.45)
+    drawBird(g, bird, 0.04)
+    g.translate(0, 6)
+    drawComet(g, comet, 2.2, 0.3, false)
+    g.restore()
+  }
+}
+/** A basket with a place for each biscuit she wished for: gold where one was caught. */
+export function drawBasket(g: G, got: number, of: number): void {
+  const cols = of > 4 ? Math.ceil(of / 2) : of
+  const rows = of > 4 ? 2 : 1
+  const [w, h] = rows === 2 ? [11, 8] : [12, 11]
+  path(g, [[2, 9], [66, 9], [60, 29], [8, 29]])
+  paint(g, "#d99a56", 1.4)
+  for (let i = 0; i < of; i++) {
+    const row = Math.floor(i / cols)
+    const here = row === 0 ? cols : of - cols
+    const x = 34 + (i - row * cols - (here - 1) / 2) * w
+    const y = rows === 2 ? 9 + row * h + 2 : 17
+    g.beginPath()
+    g.roundRect(x - 4.6, y - 3.2, 9.2, 6.4, 2.4)
+    if (i < got) paint(g, "#ffe07a", 1.2)
+    else {
+      g.fillStyle = "rgba(67,35,58,0.28)"
+      g.fill()
+      g.setLineDash?.([1.8, 1.8])
+      g.strokeStyle = "#fff4e1"
+      g.lineWidth = 1
+      g.stroke()
+      g.setLineDash?.([])
+    }
+  }
 }
 /** Off to both sides: something that glides. About 6 round 0, 0. */
 export function drawArrows(g: G): void {

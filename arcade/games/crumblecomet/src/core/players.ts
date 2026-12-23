@@ -22,7 +22,7 @@ export type Child = {
 }
 export const CHILDREN = {
   careless: { late: 0.3, wander: 9.5, away: 0.17, sees: 0.35, aims: 0, chases: 0.4, quick: 95 },
-  middling: { late: 0.2, wander: 6, away: 0.06, sees: 0.65, aims: 0.4, chases: 0.6, quick: 130 },
+  middling: { late: 0.2, wander: 6, away: 0.06, sees: 0.65, aims: 0.4, chases: 0.7, quick: 130 },
   careful: { late: 0.13, wander: 3.6, away: 0.012, sees: 0.92, aims: 0.85, chases: 0.95, quick: 180 },
 } as const satisfies Record<string, Child>
 

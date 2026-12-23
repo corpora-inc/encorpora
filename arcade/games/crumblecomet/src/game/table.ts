@@ -4,8 +4,8 @@
 import { type PopStyle, Particles, Pops, Shake, Squash } from "../../../../parts/fx/index.ts"
 import { Bag, Rng } from "../../../../parts/rng/index.ts"
 import type { Rect } from "../../../../parts/shell/index.ts"
-import { BIRD_Y, type Block, CLOUD_Y, FETCH, H, LASTS, LASTING, R, type Round, TOP, type Told, W, WIDEST } from "../core/round.ts"
-import { type Act, CATCHES, DROPS, RALLIES } from "./acts.ts"
+import { BIRD_Y, type Block, CELL_H, CLOUD_Y, FETCH, H, LASTS, LASTING, R, type Round, TOP, type Told, W, WIDEST } from "../core/round.ts"
+import { type Act, CATCHES, DROPS, RALLIES, WISTFUL } from "./acts.ts"
 import { CRUMB, drawBaker, drawBird, drawBlock, drawComet, drawHeart, drawSprinkle, type G, INK, TAIL, TALL } from "./art.ts"
 import { drawSky } from "./skies.ts"
 
@@ -39,6 +39,11 @@ export class Table {
   private trail: { x: number; y: number }[][] = []
   private glad = 0
   private right = false
+  /** The ring round her wish, on its way to where the wish is now. */
+  private ring: { x: number; y: number; w: number } | null = null
+  /** A heart let fall: the wish it was round went to a comet with no shine. */
+  private lost: { x: number; y: number; t: number } | null = null
+  private shone = false
   private pecked: { x: number; y: number; t: number } | null = null
   private doing: { act: Act; t: number; long: number } | null = null
   private leaves: { x: number; a: number; t: number } | null = null
@@ -110,6 +115,8 @@ export class Table {
     this.glad = 0
     this.doing = null
     this.leaves = null
+    this.ring = this.lost = null
+    this.shone = false
   }
 
   private crumbs(b: Block, x: number, y: number, n: number): void {
@@ -157,6 +164,11 @@ export class Table {
         for (let k = this.bits.many(14, 4); k > 0; k--) this.bits.add("star", e.x, e.y, (Math.random() - 0.5) * 90, -10 - Math.random() * 40, 0.6 + Math.random() * 0.4, 0.9 + Math.random()).color = "#ffe07a"
         this.bits.add("ring", e.x, e.y, 0, 0, 0.45, 11)
         break
+      case "spoiled":
+        // She sees it go, and looks up after the next.
+        this.lost = { x: e.x, y: e.y, t: 0 }
+        this.doing = { act: WISTFUL, t: 0, long: 1 }
+        break
       case "full":
         this.act("rally", 1.6)
         this.shake.add(0.3)
@@ -183,7 +195,10 @@ export class Table {
         this.hat.hit(0.15)
         if (!this.doing || this.doing.t > 0.4) this.act("catch")
         this.crumbs(e.block, e.x, CLOUD_Y - 1, 8)
-        if (e.gold) this.bits.add("ring", e.x, CLOUD_Y - 2, 0, 0, 0.4, 7)
+        if (e.gold) {
+          this.bits.add("ring", e.x, CLOUD_Y - 2, 0, 0, 0.4, 7)
+          this.pops.add("+1", e.x, CLOUD_Y - 6, 6, POP, { key: "gold" })
+        }
         break
       case "fell":
         this.act("drop", e.twin ? 0.7 : 1.1)
@@ -221,11 +236,35 @@ export class Table {
       if (this.leaves.t >= 1) this.leaves = null
     }
     this.wallAt.t += dt * 5
+    if (this.lost) {
+      this.lost.t += dt * 1.2
+      if (this.lost.t >= 1) this.lost = null
+    }
+    this.follow(dt, round)
     if (this.pecked) {
       this.pecked.t += dt
       if (this.pecked.t > 1) this.pecked = null
     }
     this.trail = (round?.comets ?? []).map((c, i) => (c.how === "fly" ? [{ x: c.x, y: c.y }, ...(this.trail[i] ?? [])].slice(0, 13) : []))
+  }
+
+  /** The ring goes over to a new wish where it can be seen going; and when the comet's gold is spent, it falls off it. */
+  private follow(dt: number, round: Round | null): void {
+    const list = round?.wish.filter((b) => b.alive) ?? []
+    if (list.length === 0) this.ring = null
+    else {
+      const x = Math.min(...list.map((b) => b.x))
+      const to = { x, y: (list[0] as Block).y, w: Math.max(...list.map((b) => b.x + b.w)) - x }
+      const k = this.ring && !this.calm ? 1 - Math.exp(-dt * 9) : 1
+      const at = this.ring ?? to
+      this.ring = { x: at.x + (to.x - at.x) * k, y: at.y + (to.y - at.y) * k, w: at.w + (to.w - at.w) * k }
+    }
+    const c = round?.comets.find((o) => o.shines) ?? null
+    if (this.shone && !c) {
+      const at = round?.comets.find((o) => o.how === "fly")
+      if (at) for (let k = this.bits.many(8, 3); k > 0; k--) this.bits.add("star", at.x, at.y, (Math.random() - 0.5) * 34, 6 + Math.random() * 20, 0.5 + Math.random() * 0.3, 0.7 + Math.random() * 0.5).color = "#ffe07a"
+    }
+    this.shone = c !== null
   }
 
   draw(g: G, sky: number, round: Round | null, wear: Wearing, more: { readonly hand: boolean; readonly aim: boolean }): void {
@@ -337,25 +376,50 @@ export class Table {
     }
     g.globalAlpha = was
   }
-  /** What she wishes for: a gold ring round it, and a heart. */
+  /**
+   * What she wishes for: a ring round it, and a heart. The ring is gold with
+   * rays while a comet shines that can bring it, just as the comet is; when
+   * the shine is spent, both are plain.
+   */
   private wished(g: G, round: Round): void {
-    const list = round.wish.filter((b) => b.alive)
-    if (list.length === 0) return
-    const x = Math.min(...list.map((b) => b.x))
-    const w = Math.max(...list.map((b) => b.x + b.w)) - x
-    const [y, h] = [(list[0] as Block).y, (list[0] as Block).h]
-    const beat = this.calm ? 0.5 : 0.5 + 0.5 * Math.sin(this.time * 4)
+    if (this.lost) {
+      const { x, y, t } = this.lost
+      g.save()
+      g.globalAlpha = 1 - t * t
+      g.translate(x + (this.calm ? 0 : Math.sin(t * 9) * 2), y + 4 + t * t * 34)
+      g.rotate(this.calm ? 0 : Math.sin(t * 9) * 0.4)
+      drawHeart(g, 0, 0, 1.15, true)
+      g.restore()
+    }
+    if (!this.ring) return
+    const lit = round.comets.some((c) => c.shines || (c.how === "ride" && round.tended))
+    const beat = this.calm || !lit ? 0.3 : 0.5 + 0.5 * Math.sin(this.time * 4)
     const out = 0.5 + beat * 0.7
+    // Whole at the sides of the sky, too.
+    const left = Math.max(1.1, this.ring.x - out)
+    const right = Math.min(W - 1.1, this.ring.x + this.ring.w + out)
+    const top = this.ring.y - out
+    const tall = CELL_H + out * 2
+    if (lit && !this.calm) {
+      g.strokeStyle = "#ffe07a"
+      g.lineWidth = 0.8
+      g.lineCap = "round"
+      for (const [k, x] of [left + 3, (left + right) / 2, right - 3].entries()) {
+        g.beginPath()
+        g.moveTo(x + (k - 1) * 0.6, top - 1.6)
+        g.lineTo(x + (k - 1) * 1.6, top - 3.2 - beat)
+        g.stroke()
+      }
+    }
     g.beginPath()
-    g.roundRect(x - out, y - out, w + out * 2, h + out * 2, 3)
+    g.roundRect(left, top, right - left, tall, 3)
     g.strokeStyle = INK
     g.lineWidth = 2.1
     g.stroke()
-    g.strokeStyle = "#ffe07a"
+    g.strokeStyle = lit ? "#ffe07a" : "#cdb9b0"
     g.lineWidth = 1.2
     g.stroke()
-    const [cx, cy, s] = [x + w / 2, y + h + 2.6, 1 + beat * 0.18]
-    drawHeart(g, cx, cy, s)
+    drawHeart(g, (left + right) / 2, top + tall + 1.9, lit ? 1 + beat * 0.18 : 0.85, !lit)
   }
 
   /** Two sticks of rock and a bar: where the comet turns back. They light where it did. */

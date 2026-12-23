@@ -56,15 +56,15 @@ export type Sky = {
 export const SKIES: readonly Sky[] = [
   { id: "morning", name: "Breakfast Sky", kinds: ["b", "j"], sprinkles: ["wide", "slow"], speed: 64, half: 13, ask: 0.20, spare: null, lift: false, oven: false, between: 0 },
   { id: "cliffs", name: "Cracker Cliffs", kinds: ["b", "j", "c"], sprinkles: ["wide", "slow", "two"], speed: 65, half: 12.5, ask: 0.22, spare: null, lift: false, oven: false, between: 1 },
-  { id: "frost", name: "Sugar Frost", kinds: ["b", "j", "c", "i"], sprinkles: ["wide", "two", "slow", "sticky"], speed: 66, half: 12, ask: 0.28, spare: null, lift: false, oven: false, between: 2 },
-  { id: "roads", name: "Bird Roads", kinds: ["b", "j", "i", "p"], sprinkles: ["wide", "two", "sticky", "slow"], speed: 66, half: 11.4, ask: 0.15, spare: 5, lift: true, oven: false, between: 2 },
-  { id: "ovens", name: "Oven Row", kinds: ["b", "c", "i", "p"], sprinkles: ["two", "sticky", "wide", "shower"], speed: 64, half: 11.6, ask: 0.145, spare: 10, lift: false, oven: true, between: 3 },
-  { id: "hills", name: "Cake Hills", kinds: ["b", "j", "c", "p", "k"], sprinkles: ["two", "shower", "wide", "sticky"], speed: 70, half: 10.8, ask: 0.17, spare: 5, lift: true, oven: false, between: 3 },
-  { id: "night", name: "Night Kitchen", kinds: ["b", "j", "c", "i", "p", "k"], sprinkles: ["two", "hot", "shower", "wide"], speed: 73, half: 10.4, ask: 0.11, spare: 5, lift: false, oven: true, between: 3 },
-  { id: "honey", name: "Honey Dawn", kinds: ["b", "j", "c", "i", "p", "k"], sprinkles: ["two", "hot", "sticky", "shower", "wide"], speed: 76, half: 10, ask: 0.1, spare: 5, lift: true, oven: true, between: 3 },
+  { id: "frost", name: "Sugar Frost", kinds: ["b", "j", "c", "i"], sprinkles: ["wide", "two", "slow", "sticky"], speed: 66, half: 12, ask: 0.31, spare: null, lift: false, oven: false, between: 2 },
+  { id: "roads", name: "Bird Roads", kinds: ["b", "j", "i", "p"], sprinkles: ["wide", "two", "sticky", "slow"], speed: 66, half: 11.4, ask: 0.15, spare: 9, lift: true, oven: false, between: 2 },
+  { id: "ovens", name: "Oven Row", kinds: ["b", "c", "i", "p"], sprinkles: ["two", "sticky", "wide", "shower"], speed: 64, half: 11.6, ask: 0.16, spare: 11, lift: false, oven: true, between: 3 },
+  { id: "hills", name: "Cake Hills", kinds: ["b", "j", "c", "p", "k"], sprinkles: ["two", "shower", "wide", "sticky"], speed: 70, half: 10.8, ask: 0.145, spare: 12, lift: true, oven: false, between: 3 },
+  { id: "night", name: "Night Kitchen", kinds: ["b", "j", "c", "i", "p", "k"], sprinkles: ["two", "hot", "shower", "wide"], speed: 73, half: 10.4, ask: 0.11, spare: 7, lift: false, oven: true, between: 3 },
+  { id: "honey", name: "Honey Dawn", kinds: ["b", "j", "c", "i", "p", "k"], sprinkles: ["two", "hot", "sticky", "shower", "wide"], speed: 76, half: 10, ask: 0.125, spare: 8, lift: true, oven: true, between: 3 },
   // Later skies: their pictures come one at a time, by walls cleared (`from`).
-  { id: "drift", name: "Drifting Sky", kinds: ["b", "j", "c", "i", "p", "k"], sprinkles: ["two", "sticky", "slow", "wide"], speed: 76, half: 9.6, ask: 0.21, spare: 5, lift: true, oven: false, between: 0, drift: 9 },
-  { id: "tins", name: "Cutter Night", kinds: ["b", "j", "p", "T"], sprinkles: ["two", "wide", "sticky"], speed: 78, half: 9.4, ask: 0.21, spare: 5, lift: false, oven: false, between: 0 },
+  { id: "drift", name: "Drifting Sky", kinds: ["b", "j", "c", "i", "p", "k"], sprinkles: ["two", "sticky", "slow", "wide"], speed: 76, half: 9.6, ask: 0.23, spare: 7, lift: true, oven: false, between: 0, drift: 9 },
+  { id: "tins", name: "Cutter Night", kinds: ["b", "j", "p", "T"], sprinkles: ["two", "wide", "sticky"], speed: 78, half: 9.4, ask: 0.21, spare: 6, lift: false, oven: false, between: 0 },
 ]
 
 export type Picture = { readonly id: string; readonly name: string; readonly sky: number; readonly rows: readonly string[]; /** Walls cleared before it comes; `null`: in its turn. */ readonly from: number | null; /** One of the first cutters: as gentle as the first sky. */ readonly soft?: boolean }
@@ -202,10 +202,10 @@ export const TURNS: readonly Turn[] = [
   { id: "wishes", name: "Hungry Baker", from: 588, sky: { eager: true, ask: 0.24 } },
 ]
 
-/** Pieces that fill the basket for a wall: more for one that takes more knocks. Ice slides off by itself, and counts for half. */
+/** Pieces that fill the basket for a wall: more for one that takes more knocks. Ice slides off by itself, and counts for two thirds of one. */
 export function basketFor(rows: readonly string[], ask: number): number {
-  const knocks = [...rows.join("")].reduce((n, k) => n + (k === "." || k === "T" ? 0 : k === "i" ? 0.5 : HITS[k as Kind]), 0)
-  return Math.max(2, Math.min(9, Math.round((knocks - 12) * ask)))
+  const knocks = [...rows.join("")].reduce((n, k) => n + (k === "." || k === "T" ? 0 : k === "i" ? 0.65 : HITS[k as Kind]), 0)
+  return Math.max(3, Math.min(9, Math.round((knocks - 12) * ask)))
 }
 
 /** The biggest piece that comes away by itself. */

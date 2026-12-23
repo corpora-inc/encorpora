@@ -13,7 +13,7 @@ import { CHILDREN, Follower } from "../core/players.ts"
 import { CLOUD_Y, HZ, type Round, type Told, W } from "../core/round.ts"
 import { HAND, isSecret, nextWall, picOpen, picsDone, skyOpen, titleWall, type Wall, wallOf } from "../save.ts"
 import { WARDROBE } from "../wardrobe.ts"
-import { drawArrows, drawBaker, drawBird, drawBlock, drawComet, drawHeart, drawMark, drawSprinkle, drawWall, INK, type Mark } from "./art.ts"
+import { BIRD_ROOM, drawArrows, drawBaker, drawBasket, drawBird, drawBlock, drawComet, drawFetched, drawHeart, drawMark, drawSprinkle, drawWall, INK, type Mark } from "./art.ts"
 import { type Baked, type Cleared, type OvenAnswer, Seam, type Shelf } from "./seam.ts"
 import { Sound } from "./sound.ts"
 import { Table } from "./table.ts"
@@ -93,16 +93,20 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
         sound.loose(e.of, pan(e.block.x))
         break
       case "bite":
-        sound.bite()
+        if (e.gold) sound.gold(round.gold)
+        else sound.bite()
         break
       case "wish":
         sound.wish()
+        break
+      case "spoiled":
+        sound.spoiled(pan(e.x))
         break
       case "met":
         sound.met(pan(e.x))
         break
       case "full":
-        sound.gift()
+        sound.full()
         break
       case "toss":
         sound.toss(e.of)
@@ -368,9 +372,22 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   }
   /** Three buns, and under each what it is for: the wall down, the comet looked after, the basket full. */
   const bunsWon = (c: Cleared) => {
-    const one = (won: boolean, what: Mark, text: string) => h("span", { class: `won-bun${won ? "" : " not"}` }, mark(won ? "bun" : "bun-off", 52), h("span", { class: "won-for" }, mark(what, 24), text ? h("span", { text }) : null))
-    const basket = `${format(Math.min(c.gold, c.basket))}/${format(c.basket)}`
-    return h("div", { class: "buns won-row", label: `${c.buns} of 3 buns. Wall crumbled. Fetched by a bird: ${c.fell}. In the basket: ${basket}`, attrs: { role: "img" } }, one(true, "wall", ""), one(c.safe, "bird", format(c.fell)), one(c.full, "basket", basket))
+    // Drawn 68 by 30 in the middle of a square, which the CSS cuts to its picture.
+    const reason = (draw: (g: CanvasRenderingContext2D) => void) => icon(68, (g) => {
+      g.translate(0, 19)
+      draw(g)
+    }, "won-for")
+    const one = (won: boolean, art: HTMLElement) => h("span", { class: "won-bun" }, mark(won ? "bun" : "bun-off", 52), art)
+    return h(
+      "div",
+      { class: "buns won-row", label: `${c.buns} of 3 buns. The wall is down. Birds that fetched the comet: ${c.fell}. In the basket: ${Math.min(c.gold, c.basket)} of ${c.basket}`, attrs: { role: "img" } },
+      one(true, reason((g) => {
+        g.translate(17, -2)
+        drawMark(g, "crumbs", 34, INK)
+      })),
+      one(c.safe, reason((g) => drawFetched(g, c.fell, seam.rack.wearing("bird"), seam.rack.wearing("comet")))),
+      one(c.full, reason((g) => drawBasket(g, c.gold, c.basket))),
+    )
   }
   function showCard(still: boolean): void {
     if (!last) return
@@ -535,12 +552,14 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       c.translate(s / 2, s / 2)
       if (shelf === "cloud") {
         // On her head, as it will be.
-        c.scale(s / 26, s / 26)
+        c.scale(s / 25, s / 25)
         c.translate(0, -7)
         drawBaker(c, id, 11.5, { gazeX: 0, gazeY: -0.7, blink: false, mood: "glad", sticky: false, t: 0 })
-      } else if (shelf === "comet") drawComet(c, id, s * 0.3, 0.3, false)
+      } else if (shelf === "comet") drawComet(c, id, s * 0.24, 0.3, false)
       else {
-        c.scale(s / 19, s / 19)
+        const room = BIRD_ROOM[id] ?? 23
+        c.scale(s / room, s / room)
+        c.translate(-0.6, 0.6)
         drawBird(c, id, 0.04)
       }
     }, "swatch-art")
@@ -673,6 +692,22 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       keep()
       refreshHud()
     },
+    /** The wish as it goes to a comet with no shine: the round stops just after. */
+    spoil: () => {
+      if (!round) return
+      round.throw()
+      const hand = new Follower(CHILDREN.careful, 5)
+      for (let i = 0; i < 60 * HZ && !round.won; i++) {
+        hand.update(round, 1 / HZ)
+        round.step()
+        const told = round.told.splice(0)
+        table.update(1 / HZ, round)
+        for (const e of told) table.tell(e)
+        if (told.some((e) => e.t === "spoiled")) break
+      }
+      for (let i = 0; i < 24; i++) table.update(1 / HZ, round)
+      refreshHud()
+    },
     /** The bar at its fullest. */
     fill: () => {
       if (!round) return
@@ -684,6 +719,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     win: (bites = 0) => {
       if (!round) return
       round.bites += bites
+      round.steer(round.want + 1)
       if (bites > 0) round.gold = round.basket
       for (const b of round.blocks) if (b.kind !== "O") b.alive = false
       round.left = 0

@@ -61,20 +61,33 @@ export class Sound {
   fell(twin: boolean): void {
     this.band.sound("fell", { degree: twin ? 2 : 0, weight: twin ? 0.3 : 0.6 })
   }
-  /** She has seen something she would like. */
+  /** Her wish: a rise that stops short, and waits. */
   wish(): void {
-    this.band.sound("ting", { degree: 2, weight: 0.6 })
+    this.band.sound("wish", { weight: 0.7 })
   }
+  /** The same rise, and the seventh that it was waiting for. */
   met(pan: number): void {
-    this.band.sound("taste", { degree: 4, weight: 0.9, pan })
+    this.band.sound("met", { weight: 0.9, pan })
   }
-  /** A sprinkle or a piece goes by: a small sigh, lower and softer than a drop. */
+  /** It went to a comet with no shine: the end of the rise, let down again. */
+  spoiled(pan: number): void {
+    this.band.sound("spoiled", { weight: 0.5, pan })
+  }
+  /** Gold on the hat: each piece a note further up the chord. */
+  gold(n: number): void {
+    this.band.sound("gold", { degree: Math.min(8, n - 1), weight: 0.85 })
+  }
+  /** The basket is full: the chord, whole. */
+  full(): void {
+    this.band.sound("full", { weight: 1 })
+  }
+  /** A sprinkle or a piece goes by. */
   missed(pan: number): void {
-    this.band.sound("fell", { degree: 1, weight: 0.18, pan })
+    this.band.sound("missed", { weight: 0.5, pan })
   }
-  /** Thrown up again, one after the other, each a note higher. */
+  /** Thrown up again: down the chord as the gold came up it. */
   toss(of: number): void {
-    this.band.sound("throw", { degree: 1 + of, weight: 0.8 })
+    this.band.sound("toss", { degree: Math.max(0, 7 - of), weight: 0.8 })
   }
   wing(): void {
     this.band.sound("wing", { weight: 0.6 })

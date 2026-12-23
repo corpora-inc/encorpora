@@ -5,10 +5,12 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 
 import type { Json, LoadResult } from "../../../../kit/src/index.ts"
+import { Rng } from "../../../../parts/rng/index.ts"
 import { fakeArcade, type FakeOptions } from "../../../../parts/seam/fake.ts"
 import { FakeElement, fakePage } from "../../../../parts/shell/page.ts"
 import { PICTURES } from "../core/bakes.ts"
 import type { Round } from "../core/round.ts"
+import { fullSave } from "../full.ts"
 import { SAVE, type SaveData } from "../save.ts"
 import { startGame } from "./app.ts"
 
@@ -232,4 +234,78 @@ test("every screen opens and closes, with points and without", async () => {
     page.press("Escape")
     assert.ok(page.one(".play"))
   }
+})
+
+test("with the keys alone: a wall won, its card, the next wall, and the menu opened and closed", async () => {
+  const { page, of, settle, frames, hook } = open()
+  await settle()
+  // As long as a child looks at a new screen before the next key.
+  const look = () => new Promise((resolve) => setTimeout(resolve, 450))
+  await look()
+  page.press("Enter")
+  await settle()
+  assert.equal(of("round.begin").length, 1)
+  const r = hook.round() as Round
+  for (let i = 0; i < 3000 && !r.over; i++) {
+    const c = r.comets.find((o) => o.how === "fly" && o.vy > 0) ?? r.comets[0]
+    const off = (c?.x ?? 50) - r.cloud
+    const key = off < 0 ? "ArrowLeft" : "ArrowRight"
+    if (Math.abs(off) > 5) page.press(key, { held: true })
+    if (r.riding) page.press(" ")
+    frames(0.05)
+    page.lift(key)
+  }
+  assert.equal(r.over, "clear")
+  frames(2)
+  await look()
+  assert.ok(page.one(".round-card"))
+  page.press("Enter")
+  await settle()
+  assert.equal(of("round.begin").length, 2)
+  page.press("Escape")
+  assert.ok(page.one(".sheet-card"))
+  page.press("Escape")
+  assert.equal(page.one(".sheet-card"), null)
+})
+
+test("ten minutes of anything at all: every key and button, pauses and turns, and it is still a game", async () => {
+  const { page, of, settle, frames, emit, hook } = open(fullSave())
+  await settle()
+  const rng = new Rng(77)
+  const keys = ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", " ", "Enter", "Escape", "x", "Tab"]
+  let seconds = 0
+  const wrong: unknown[] = []
+  const { error } = console
+  console.error = (...a: unknown[]) => wrong.push(a)
+  try {
+    for (let i = 0; seconds < 600; i++) {
+      const buttons = page.all("button").filter((b) => !b.disabled)
+      const what = rng.next()
+      if (what < 0.12 && buttons.length > 0) rng.pick(buttons).click()
+      else if (what < 0.8) {
+        const key = rng.pick(keys)
+        page.press(key, { held: rng.chance(0.4) })
+        frames(rng.next() * 0.4)
+        seconds += 0.2
+        page.lift(key)
+      } else if (what < 0.84) {
+        emit("pause")
+        emit("resume")
+      } else {
+        const long = rng.next() * 4
+        frames(long)
+        seconds += long
+      }
+      if (i % 5 === 0) await settle()
+      const r = hook.round()
+      if (r) assert.ok(r.comets.length > 0 && r.comets.every((c) => Number.isFinite(c.x + c.y)) && r.left >= 0)
+    }
+  } finally {
+    console.error = error
+  }
+  assert.deepEqual(wrong, [])
+  assert.ok(of("round.begin").length > 12, `${of("round.begin").length} walls begun`)
+  // A way on from wherever it was left.
+  if (page.one(".sheet-card")) page.press("Escape")
+  assert.ok(hook.round() || page.all("button").some((b) => !b.disabled))
 })

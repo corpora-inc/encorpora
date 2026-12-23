@@ -46,7 +46,7 @@ export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.j
   }
   /** The wall as it was left, or whole, only to be looked at. */
   glance(wall: Wall): Round {
-    return new Round({ rows: wall.rows, sky: this.sky(wall), seed: wall.seed, ease: this.save.ease, left: this.leftOf(wall) })
+    return new Round({ rows: wall.rows, sky: this.sky(wall), seed: wall.seed, ease: this.save.ease, first: this.save.walls === 0, left: this.leftOf(wall) })
   }
   /** What has been done since this was last asked, for the end card: it counts whether or not the wall is finished. */
   private addUp(round: Round): void {
@@ -112,7 +112,7 @@ export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.j
     }
     save.left = save.left.filter((l) => l.id !== wall.id)
     if (round.fell >= 4) save.ease = Math.min(4, save.ease + 1)
-    else if (round.fell === 0) save.ease = Math.max(0, save.ease - 1)
+    else if (round.fell <= 1) save.ease = Math.max(0, save.ease - 1)
     const news = [...SKIES.filter((_, i) => skyOpen(save, i) && !skies[i]).map((s) => `sky:${s.id}`), ...TURNS.filter((t) => t.from === save.walls).map((t) => `turn:${t.id}`), ...[...WARDROBE.keys(save, this.owned())].filter((k) => !had.has(k))]
     save.fresh = [...new Set([...save.fresh, ...news])]
     this.visit.walls += 1

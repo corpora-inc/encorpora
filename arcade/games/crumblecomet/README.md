@@ -7,10 +7,12 @@ she catches it.
 It is the old and loved kind of play with a paddle, a ball and a wall. What is
 ours is the paddle: she is somebody, and she is hungry.
 
-- **She wishes.** A gold ring and a heart stand round a biscuit and its neighbours.
-  A comet straight off the hat shines, and if the first thing it meets is the wish,
-  all of it comes away. Met by any other comet it only breaks. So where to send the
-  comet is a question on every bounce.
+- **She wishes.** A ring and a heart stand round a biscuit and its neighbours. A comet
+  straight off the hat shines gold, and the ring with it; if the first thing it meets
+  is the wish, all of it comes away. When the shine is spent both go plain. A plain
+  comet only breaks a biscuit: the heart falls, she looks after it, and the ring goes
+  over to the nearest one left. A wish is never lost. The first of all is low and in
+  the middle, and the comet goes to it by itself until gold has been caught.
 - **She catches.** What falls has to be caught. The basket on the bar says how many
   of the wished-for pieces fill it: more for a bigger wall, and more in later skies.
 - **She throws it all back.** A full basket goes up again as a fan of biscuits, and
@@ -44,19 +46,19 @@ it waits on the hat, with the hand showing.
   the comet will come down.
 - **Dropping it** costs a moment and never a crumb. A bird
   brings it back. In the first three skies that is all, however often. After that
-  a sky has five to ten fetches (the bird and its number on the bar), and one more
+  a sky has six to twelve fetches (the bird and its number on the bar), and one more
   drop lets the oven go cold: the wall then waits exactly as it is, the next try is
   gentler, and one tap goes on with it.
-- **Buns**, three to a wall, and the card shows what each is for: the wall crumbled;
+- **Buns**, three to a wall, and the card draws what each is for, with no number to read: the wall crumbled;
   the comet looked after (no more than two fetches in the first three skies, one after
   them); and a full basket. With two comets up, losing one costs no bun; it is heard,
   and no line then says that nothing fell.
 - **A treat** from the oven is spent when its wall is first played, not when it is
   looked at, and that wall starts with it again if it is put down.
-- **A hard time** (four drops, or a cold oven) makes the next comet slower, the
-  hat wider, the fetches one more and the basket smaller, in up to four steps, and the
-  comet leans to a block sooner. A wall with nothing
-  dropped takes back one step. It is there tomorrow.
+- **A hard time** (four drops, or a cold oven) makes the next comet slower and the hat
+  wider, with a fetch more for every second step, in up to four steps, and the comet
+  leans to a block sooner. It keeps its shine: with help the basket fills more often,
+  not less. A wall with one drop at most takes back one step. It is there tomorrow.
 
 | Block | Its shape | What it does |
 |---|---|---|
@@ -87,7 +89,8 @@ All in `src/core/round.ts`, in equal steps of 1/120 s, from a seed:
   leans toward the nearest block, more the longer nothing is met. That is under a
   tenth of its rise. For a child who has had a hard time it leans sooner.
 - After 4.8 s with nothing knocked a bird lifts it over the wall and lets go toward a
-  block. After 5.8 s a bird pecks the nearest block away. Both can be seen, and neither
+  block. After 5.8 s a bird pecks the nearest block away (later where there is tin, which
+  turns a comet toward the dough). Both can be seen, and neither
   comes when no hand is there.
 - It never leaves the hat quite straight up.
 
@@ -121,14 +124,14 @@ A visit is five minutes or so, tapping only Play, with no points and no problems
 
 | Session | picture | sky | turn | look | wall | New since |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 3 | 2 | 0 | 5 | 3 | 6 |
-| 5 | 14 | 4 | 0 | 8 | 21 | 16 |
+| 1 | 4 | 2 | 0 | 5 | 4 | 7 |
+| 5 | 14 | 4 | 0 | 8 | 21 | 15 |
 | 10 | 23 | 5 | 1 | 11 | 45 | 14 |
 | 20 | 39 | 9 | 2 | 14 | 95 | 24 |
-| 50 | 52 | 10 | 6 | 19 | 254 | 23 |
-| 100 | 59 | 10 | 6 | 21 | 509 | 9 |
+| 50 | 53 | 10 | 6 | 19 | 262 | 24 |
+| 100 | 59 | 10 | 6 | 21 | 531 | 8 |
 
-The longest wait for something new: 7 sessions.
+The longest wait for something new: 6 sessions.
 
 Walls are counted and are not news. Thirty visits of simulated children
 (`src/core/players.ts`). They see the comet late, guess where it will land, miss by
@@ -136,11 +139,11 @@ some and look away; the better two sometimes aim:
 
 | Child, 30 visits | 3 buns | 2 | 1 | Oven cold | Seconds a wall, middle | Gentlest | Walls | Pictures | Looks |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| careless | 16% | 52% | 30% | 2% | 37 | 3 of 4 | 127 | 48 | 15 |
-| middling | 52% | 43% | 5% | 0% | 31 | 1 of 4 | 150 | 48 | 16 |
-| careful | 62% | 38% | 1% | 0% | 28 | 0 of 4 | 165 | 49 | 17 |
-| a hat left still | 0% | 25% | 75% | 0% | 14 | 4 of 4 | 4 | 4 | 4 |
-| a hat swept to and fro | 0% | 10% | 68% | 21% | 43 | 4 of 4 | 77 | 33 | 12 |
+| careless | 18% | 53% | 29% | 0% | 35 | 2 of 4 | 134 | 48 | 15 |
+| middling | 45% | 53% | 3% | 0% | 32 | 1 of 4 | 150 | 48 | 16 |
+| careful | 58% | 42% | 0% | 0% | 25 | 0 of 4 | 174 | 50 | 17 |
+| a hat left still | 0% | 0% | 100% | 0% | 15 | 4 of 4 | 5 | 5 | 4 |
+| a hat swept to and fro | 1% | 16% | 72% | 12% | 41 | 4 of 4 | 96 | 39 | 14 |
 
 The seconds are of play, for walls that were cleared. By sky, on its pictures, with no
 easing (`src/core/thinking.test.ts` holds that aiming pays, that each sky asks more,
@@ -148,16 +151,33 @@ and that the hat decides where the comet goes):
 
 | Three buns, first try | careful | the same, never aiming | careless | swept to and fro | Cleared by a hand far behind |
 | --- | --- | --- | --- | --- | --- |
-| Breakfast Sky | 90% | 67% | 45% | 0% | 100% |
-| Cracker Cliffs | 80% | 46% | 18% | 0% | 100% |
-| Sugar Frost | 76% | 48% | 20% | 2% | 100% |
-| Bird Roads | 68% | 47% | 10% | 0% | 71% |
-| Oven Row | 79% | 41% | 3% | 0% | 73% |
-| Cake Hills | 58% | 26% | 0% | 0% | 29% |
-| Night Kitchen | 63% | 38% | 5% | 0% | 61% |
-| Honey Dawn | 52% | 34% | 5% | 0% | 45% |
-| Drifting Sky | 54% | 31% | 1% | 0% | 61% |
-| Cutter Night | 52% | 27% | 0% | 0% | 68% |
+| Breakfast Sky | 97% | 73% | 51% | 0% | 100% |
+| Cracker Cliffs | 80% | 52% | 22% | 0% | 100% |
+| Sugar Frost | 74% | 40% | 9% | 0% | 100% |
+| Bird Roads | 77% | 38% | 9% | 0% | 94% |
+| Oven Row | 79% | 36% | 4% | 0% | 83% |
+| Cake Hills | 69% | 38% | 3% | 0% | 83% |
+| Night Kitchen | 64% | 41% | 5% | 0% | 82% |
+| Honey Dawn | 66% | 34% | 0% | 0% | 69% |
+| Drifting Sky | 58% | 29% | 4% | 0% | 78% |
+| Cutter Night | 58% | 37% | 3% | 0% | 83% |
+
+How often the basket fills, with each step of help:
+
+| | none | 1 | 2 | 3 | 4 |
+| --- | --- | --- | --- | --- | --- |
+| careless, Breakfast Sky | 60% | 78% | 83% | 88% | 83% |
+| careless, Bird Roads | 28% | 41% | 49% | 60% | 61% |
+| careless, Cake Hills | 23% | 33% | 40% | 48% | 57% |
+| careless, Cutter Night | 16% | 20% | 33% | 43% | 43% |
+| a hand far behind, Breakfast Sky | 34% | 78% | 75% | 73% | 72% |
+| a hand far behind, Bird Roads | 14% | 48% | 43% | 48% | 47% |
+| a hand far behind, Cake Hills | 4% | 26% | 33% | 33% | 45% |
+| a hand far behind, Cutter Night | 5% | 14% | 16% | 21% | 33% |
+| swept to and fro, Breakfast Sky | 14% | 45% | 46% | 45% | 49% |
+| swept to and fro, Bird Roads | 3% | 15% | 18% | 13% | 18% |
+| swept to and fro, Cake Hills | 0% | 2% | 1% | 0% | 3% |
+| swept to and fro, Cutter Night | 0% | 1% | 3% | 4% | 5% |
 
 The arcade's shared children (`arcade/parts/children`) play it with the keys too
 (`src/core/thinking.ts`). In every sky the careful one earns a bun and a half more
@@ -165,7 +185,8 @@ than tapping, sweeping or a held key.
 
 A hat nobody touches is given two throws a visit and finds almost nothing. One swept
 to and fro without looking still finishes the first three skies, where nothing is
-lost, on purpose: one bun, some nine drops a wall. After them it seldom finishes one.
+lost, on purpose: one bun, some nine drops a wall. After them it finishes a third or so
+at the first try, and hardly ever fills a basket.
 
 ## What is kept
 
@@ -178,7 +199,8 @@ what was won and not yet shown, rounds toward the oven, treats waiting.
 
 *Sugar Seventh* (`arcade/parts/music/scores/crumblecomet.ts`): a bakery kneading in
 ten, round one chord of 4:5:6:7. Each block of a rally is the next note up that
-chord.
+chord. Her wish is the chord as far as its fifth, left waiting; met, it has its seventh.
+Each piece of gold is a note further up, and the throw comes down again.
 
 ## The files
 

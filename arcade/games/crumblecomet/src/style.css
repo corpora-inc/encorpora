@@ -274,25 +274,11 @@ button:active:not(:disabled) {
   gap: 3px;
   min-width: 62px;
 }
-.won-for {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  height: 26px;
-  min-width: 34px;
-  padding: 0 8px;
-  border-radius: 13px;
-  background: var(--well);
-  font-size: 15px;
-  font-weight: 900;
-  font-variant-numeric: tabular-nums;
-}
-.won-for .icon {
-  --s: 20px;
-}
-.won-bun.not .won-for {
-  background: none;
+/* Its picture is a band across the middle of a square. */
+canvas.won-for {
+  --s: 70px;
+  height: 31px;
+  object-fit: cover;
 }
 /* A look's picture is as big as its shelf's card on the shelf, and no bigger than its neighbour here. */
 .news-row canvas {
@@ -385,8 +371,23 @@ button:active:not(:disabled) {
 .shelves .tab {
   max-width: 150px;
 }
+/* As wide as the tile lets it be: what is drawn fills a band across the middle of its square, and the rest is cut away. */
+.look {
+  --words: 42px;
+}
+/* One that is hers has nothing under its name but, for the one she wears, the tick: that goes in the corner. */
+.look:not(.locked) {
+  --words: 21px;
+}
+.look:not(.locked) .look-foot {
+  position: absolute;
+  top: 5px;
+  right: 7px;
+}
 .look > .swatch-art {
-  --s: min(calc(100cqh - 40px), 88cqw, 230px);
+  --s: min(calc((100cqh - var(--words)) * 1.45), 90cqw, 230px);
+  height: calc(var(--s) * 0.69);
+  object-fit: cover;
 }
 /* On a phone the picture stands over its name: side by side, "Comets" is wider than a third of the bar. */
 @media (max-width: 700px) {

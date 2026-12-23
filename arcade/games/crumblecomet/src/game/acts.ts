@@ -10,6 +10,8 @@ export type Move = "still" | "hop" | "dip" | "shake" | "lean" | "sway" | "peek"
 export type Act = { readonly eyes: Eyes; readonly mouth: Mouth; readonly more: Extra | null; readonly move: Move }
 const act = (eyes: Eyes, mouth: Mouth, move: Move, more: Extra | null = null): Act => ({ eyes, mouth, more, move })
 
+/** Her wish went to a comet with no shine. */
+export const WISTFUL: Act = act("open", "wave", "lean")
 /** A comet fell. She is surprised, or finds it funny; she never minds. */
 export const DROPS: readonly Act[] = [
   act("wide", "oh", "still"),

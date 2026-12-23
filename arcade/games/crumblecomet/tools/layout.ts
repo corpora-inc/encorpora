@@ -45,6 +45,10 @@ await walkGame({ dir: new URL("..", import.meta.url), name: "layout", query: "re
   await w.host("pause()")
   await w.sweep("in play")
   await w.host("resume()")
+  await w.test("T.spoil()")
+  await w.host("pause()")
+  await w.sweep("in play, a wish that went")
+  await w.host("resume()")
   // The wish, the shining comet, the baker at work.
   await w.test("T.half(4)")
   await w.host("pause()")
@@ -111,8 +115,11 @@ await walkGame({ dir: new URL("..", import.meta.url), name: "layout", query: "re
   await w.see(".round-card")
 
   // A cutter's name comes out with its card; the news waits for the next.
-  await w.seed({ ...later, pics: done(27, "tin-man") })
+  await w.seed({ ...SAVE.empty(), walls: 2, pics: PICTURES.map((_, i) => (i < 2 ? 3 : 0)), seen: 1 })
+  await w.see(".play-sub")
+  w.check("the title keeps a secret", (await w.text(".play-sub")) === "What is it?", await w.text(".play-sub"))
   await w.sweep("title, a secret")
+  await w.seed({ ...later, pics: done(27, "tin-man") })
   await start("tin-man")
   await w.test("T.longest(); T.win(12)")
   await settled(".round-card .offer")

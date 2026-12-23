@@ -291,6 +291,35 @@ test("put down and picked up, a wall is as it was", () => {
   assert.equal(new Round(spec(rows, 4, { left: { hits: "12", drops: 1, crumbs: 1 } })).fell, 0)
 })
 
+test("a wish is never lost: when a comet with no shine has it, she wants what is left of it or the one nearest, at once", () => {
+  let hops = 0
+  for (const [n, one] of every.entries()) playOut({ rows: one.rows, sky: sky(one.sky), seed: n, ease: 0 }, new Follower(CHILDREN.careless, n), 400, (r) => {
+    for (const e of r.told) if (e.t === "spoiled") {
+      hops += 1
+      // Met in the same step it may be; else it is up.
+      if (r.told.some((o) => o.t === "met")) continue
+      assert.ok(r.wish.length > 0 || r.left <= 4, `${one.name}: none, ${r.left} left`)
+      if (r.wish.length === 0) continue
+      // The nearest there is.
+      const far = (b: (typeof r.blocks)[number]) => Math.hypot(b.x + b.w / 2 - e.x, b.y + b.h / 2 - e.y)
+      const open = r.blocks.filter((b) => b.alive && b.vx === 0 && b.kind !== "O" && b.kind !== "T" && !r.blocks.some((o) => o.alive && o.kind !== "O" && o.y > b.y && Math.abs(o.x - b.x) < 9))
+      assert.ok(Math.min(...r.wish.map(far)) <= Math.min(...open.map(far)) + 25, one.name)
+    }
+  })
+  assert.ok(hops > 60, `${hops}`)
+})
+
+test("in the tin walls it is the comet that does the work: a bird pecks away under one block in twenty", () => {
+  let [pecks, blocks] = [0, 0]
+  for (const [n, p] of PICTURES.filter((q) => q.sky === 9).entries()) for (let k = 0; k < 6; k++) playOut(spec(p.rows, 9, { seed: n * 31 + k }), new Follower(CHILDREN.careless, n * 17 + k), 400, (r) => {
+    for (const e of r.told) {
+      if (e.t === "peck") pecks += 1
+      if (e.t === "break" || e.t === "loose") blocks += 1
+    }
+  })
+  assert.ok(pecks / blocks < 0.05, `${pecks} of ${blocks}`)
+})
+
 test("a wall put down with a wide hat on, a twin lost and two pieces in the basket is picked up with all three", () => {
   const rows = PICTURES[20]?.rows ?? []
   const first = playOut(spec(rows, 4), new Follower(CHILDREN.careful, 4), 15)

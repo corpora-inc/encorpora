@@ -24,6 +24,8 @@ async function ready(options: FakeOptions = {}, save?: SaveData) {
     const round = seam.round(wall)
     seam.beginRound()
     round.fell = fell
+    // A hand was on it.
+    round.steer(60)
     // With all that she wished for.
     round.gold = round.basket
     return seam.clear(wall, round)
