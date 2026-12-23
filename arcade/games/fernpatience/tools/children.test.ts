@@ -15,3 +15,11 @@ for (const v of VARIANTS)
     hintDoesNotPlay(table, { below: 0.15, measure: "wins" })
     if (v.id === "classic") firstIsKind(table, { least: 0.6, measure: "wins" })
   })
+
+test("Fern Path, gentle, in three hundred taps, more than a sitting: thinking wins nine in ten, and a hand that only taps next to none", () => {
+  // Left to tap on for a thousand, chance alone opens half of these kindest deals. No child wins one that way in a visit.
+  const table = childrenAt("classic", "gentle", 100, 300)
+  thinkingPays(table, { by: 0.6, measure: "wins" })
+  hintDoesNotPlay(table, { below: 0.3, measure: "wins" })
+  firstIsKind(table, { least: 0.8, measure: "wins" })
+})

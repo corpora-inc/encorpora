@@ -28,7 +28,7 @@ const GOES = { gentle: 0, kind: 3 } as const
 const near = (s: State) => homeCount(s) * 100 - faceDown(s) * 10 - s.stock.length - s.waste.length
 const picture = (s: State) => JSON.stringify([s.cols, s.cells, s.home, s.waste.length])
 
-function start(v: VariantId, mood: "gentle" | "kind", seeds: readonly number[]): (seed: number) => Play<number> {
+function start(v: VariantId, mood: "gentle" | "kind", seeds: readonly number[], limit: number): (seed: number) => Play<number> {
   return (seed) => {
     const game = new Game({ variant: v, mood, seed: seeds[(seed - 1) % seeds.length] as number })
     const mind = new Mind()
@@ -70,7 +70,7 @@ function start(v: VariantId, mood: "gentle" | "kind", seeds: readonly number[]):
     return {
       moves: () => {
         best = Math.max(best, game.home)
-        if (game.won || done >= MOST) return []
+        if (game.won || done >= limit) return []
         const moves = can()
         const back = opens() ? [BACK] : []
         return [...moves, ...(still(moves) && goes > 0 ? [AGAIN] : []), ...back]
@@ -156,12 +156,12 @@ function start(v: VariantId, mood: "gentle" | "kind", seeds: readonly number[]):
   }
 }
 
-/** `games` deals from all along the list. */
-export function childrenAt(v: VariantId, mood: "gentle" | "kind", games: number): Table {
+/** `games` deals from all along the list. `limit`: things done in each before it is left. */
+export function childrenAt(v: VariantId, mood: "gentle" | "kind", games: number, limit = MOST): Table {
   const all = mood === "gentle" ? gentleSeeds(v) : kindSeeds(v)
   const seeds = Array.from({ length: games }, (_, i) => all[Math.floor((i * all.length) / games)] as number)
   const name = VARIANTS.find((x) => x.id === v)?.name ?? v
-  return playChildren({ name: `${name}, ${mood === "gentle" ? "gentle" : "tricky"}`, games, most: MOST + 1, start: start(v, mood, seeds) })
+  return playChildren({ name: `${name}, ${mood === "gentle" ? "gentle" : "tricky"}`, games, most: limit + 1, start: start(v, mood, seeds, limit) })
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) for (const v of VARIANTS) for (const mood of ["gentle", "kind"] as const) if (!process.argv[2] || process.argv[2] === v.id) console.log(`${childTable(childrenAt(v.id, mood, 40))}\n`)

@@ -88,6 +88,12 @@ the careless child thinks half the time. Holding Enter wins nothing anywhere.
 | Tangle, gentle | 0% | 0% | 0% | 23% | 65% |
 | Tangle, tricky | 0% | 0% | 0% | 3% | 23% |
 
+Fern Path's gentle deals are the kindest, and a hand that taps on for a
+thousand taps opens half of them by chance. In three hundred, more than a
+sitting, it wins 1% (the sweeper 7%, the hint-taker 43%), the careless child 90%
+and the careful one 92%, over a hundred deals. So the first deals stay as kind
+as they are.
+
 **Today's deal** is chosen by the date alone, always from the proven lists: the
 gentle ones, and for Fern Path the easiest tricky ones too. The day of the week
 says which patience. One left unfinished at midnight goes on as an ordinary deal, now or
