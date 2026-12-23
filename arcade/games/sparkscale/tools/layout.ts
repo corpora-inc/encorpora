@@ -320,7 +320,11 @@ async function main(): Promise<void> {
     for (const p of alike.slice(0, 5)) console.log(`        ${p.a} and ${p.b}: ${Math.round(p.apart * 100)}% apart`)
     if ((alike[0]?.apart ?? 0) < APART) failures.push(`${alike[0]?.a} and ${alike[0]?.b} cast nearly the same shadow`)
     // Twenty splashes on one dragon: no two running taken alike.
-    const taken = (await hook("splashes(20)")) as string[]
+    let taken: string[] = []
+    for (let tries = 0; tries < 40 && taken.length === 0; tries++) {
+      await page.waitForTimeout(150)
+      taken = (await hook("splashes(20)")) as string[]
+    }
     checked += 1
     console.log(`        splashes: ${taken.join(", ")}`)
     if (taken.some((x, i) => x === null || x === taken[i - 1]) || new Set(taken).size < 12) failures.push("splashes on a dragon are taken alike")

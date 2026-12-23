@@ -25,6 +25,8 @@ export type Shape = {
   readonly wings: number
   /** A long beard, or whiskers. */
   readonly chin?: "beard" | "whiskers"
+  /** How broad and how tall for its plan: 1 and 1 when left out. */
+  readonly build?: readonly [number, number]
 }
 
 type Pt = readonly [number, number]
@@ -58,41 +60,44 @@ export const FRAMES: Readonly<Record<Plan, Frame>> = {
 
 const shape = (plan: Plan, horns: Horns, ears: Ears, tail: Tail, back: Back, eyes: Eyes, snout: Snout, wings = 1, chin?: "beard" | "whiskers"): Shape => ({ plan, horns, ears, tail, back, eyes, snout, wings, ...(chin ? { chin } : {}) })
 
+/** The same, broader or taller than its plan. */
+const built = (wide: number, tall: number, s: Shape): Shape => ({ ...s, build: [wide, tall] })
+
 export const PLAIN: Shape = shape("drake", "two", "none", "curl", "none", "round", "short")
 export const PIP_SHAPE: Shape = shape("pip", "nubs", "tuft", "curl", "none", "big", "button")
 
 /** By species id. */
 export const SHAPES: Readonly<Record<string, Shape>> = {
   ember: shape("drake", "two", "none", "curl", "spikes", "round", "short"),
-  moss: shape("tank", "antlers", "none", "club", "none", "round", "broad", 0),
+  moss: built(1.08, 0.86, shape("tank", "antlers", "none", "club", "none", "round", "broad", 0)),
   sand: shape("tank", "none", "none", "long", "sail", "sleepy", "long", 0),
-  coral: shape("drake", "none", "frill", "fan", "sail", "big", "button", 0.6),
+  coral: built(0.88, 1.08, shape("drake", "none", "frill", "fan", "sail", "big", "button", 0.6)),
   frost: shape("wyrm", "two", "none", "long", "spikes", "round", "long", 0),
-  storm: shape("tall", "swept", "none", "fork", "mane", "round", "long", 1),
-  night: shape("bat", "none", "bat", "curl", "none", "sleepy", "button", 1),
+  storm: built(1.08, 0.92, shape("tall", "swept", "none", "fork", "mane", "round", "long", 1)),
+  night: built(0.94, 1.1, shape("bat", "none", "bat", "curl", "none", "sleepy", "button", 1)),
   bloom: shape("puff", "none", "long", "fan", "none", "big", "button", 0.8),
-  cloud: shape("puff", "ram", "none", "fluff", "mane", "round", "short", 1),
+  cloud: built(1.22, 0.86, shape("puff", "ram", "none", "fluff", "mane", "round", "short", 1)),
   star: shape("bat", "one", "tuft", "long", "none", "big", "short", 0.85),
-  lava: shape("tank", "ram", "none", "club", "spikes", "slit", "broad", 0),
-  jade: shape("wyrm", "antlers", "none", "fluff", "mane", "round", "long", 0, "whiskers"),
+  lava: built(1, 1.34, shape("tank", "ram", "none", "club", "spikes", "slit", "broad", 0)),
+  jade: built(0.94, 1.14, shape("wyrm", "antlers", "none", "fluff", "mane", "round", "long", 0, "whiskers")),
   aurora: shape("wyrm", "none", "frill", "fan", "sail", "big", "short", 1),
-  sunbeam: shape("drake", "none", "tuft", "fork", "mane", "round", "broad", 0.9),
+  sunbeam: built(1.16, 1.02, shape("drake", "none", "tuft", "fork", "mane", "round", "broad", 0.9)),
   shadow: shape("tall", "two", "bat", "long", "none", "slit", "long", 1.15),
-  opal: shape("tall", "one", "none", "fluff", "mane", "sleepy", "short", 0.6),
-  golden: shape("tall", "antlers", "none", "fan", "sail", "big", "short", 0.8),
+  opal: built(0.84, 1.14, shape("tall", "one", "none", "fluff", "mane", "sleepy", "short", 0.6)),
+  golden: built(1, 1.08, shape("tall", "antlers", "none", "fan", "sail", "big", "short", 0.8)),
   granny: shape("old", "ram", "none", "curl", "cape", "dot", "long", 0, "beard"),
-  snowball: shape("puff", "nubs", "tuft", "none", "none", "dot", "button", 0.5),
-  moon: shape("wyrm", "nubs", "long", "curl", "none", "sleepy", "button", 0),
-  prince: shape("pip", "none", "bat", "fork", "cape", "round", "short", 0),
-  crystal: shape("tank", "one", "none", "fork", "plates", "round", "short", 0),
+  snowball: built(0.84, 0.76, shape("puff", "nubs", "tuft", "none", "none", "dot", "button", 0.5)),
+  moon: built(0.84, 1.02, shape("wyrm", "nubs", "long", "curl", "none", "sleepy", "button", 0)),
+  prince: built(0.8, 0.82, shape("pip", "none", "bat", "fork", "cape", "round", "short", 0)),
+  crystal: built(1.2, 1.06, shape("tank", "one", "none", "fork", "plates", "round", "short", 0)),
   rainbow: shape("bat", "two", "frill", "fluff", "none", "big", "button", 1.25),
-  thunder: shape("old", "swept", "none", "club", "mane", "slit", "broad", 1.7, "beard"),
-  bog: shape("tank", "nubs", "none", "none", "none", "top", "broad", 0),
-  puddle: shape("wyrm", "none", "frill", "fork", "none", "top", "broad", 0, "whiskers"),
-  snowpuff: shape("puff", "two", "bat", "curl", "none", "sleepy", "short", 0.6),
+  thunder: built(1.14, 1.12, shape("old", "swept", "none", "club", "mane", "slit", "broad", 1.7, "beard")),
+  bog: built(0.86, 0.94, shape("tank", "nubs", "none", "none", "none", "top", "broad", 0)),
+  puddle: built(1.16, 0.76, shape("wyrm", "none", "frill", "fork", "none", "top", "broad", 0, "whiskers")),
+  snowpuff: built(0.82, 1.1, shape("puff", "two", "bat", "curl", "none", "sleepy", "short", 0.6)),
   icicle: shape("tall", "two", "none", "club", "plates", "dot", "long", 0),
-  comet: shape("bat", "swept", "none", "fork", "spikes", "round", "short", 1.05),
-  nebula: shape("wyrm", "ram", "none", "club", "plates", "big", "short", 1.3),
+  comet: built(1.14, 0.84, shape("bat", "swept", "none", "fork", "spikes", "round", "short", 1.05)),
+  nebula: built(1.12, 0.9, shape("wyrm", "ram", "none", "club", "plates", "big", "short", 1.3)),
 }
 
 /** How far a shape reaches from its feet: behind, before and up, in its own heights. For pictures that must hold all of it. */
@@ -104,10 +109,11 @@ export function reachOf(s: Shape): { back: number; front: number; up: number } {
   const ears = { none: 0.29, bat: 0.64, frill: 0.58, long: 0.74, tuft: 0.66 }[s.ears]
   const tail = { curl: 0.42, long: 0.64, club: 0.5, fork: 0.54, fan: 0.55, fluff: 0.44, none: 0 }[s.tail]
   const mane = s.back === "sail" ? 0.24 : s.back === "none" || s.back === "cape" ? 0 : 0.14
+  const [wide, tall] = s.build ?? [1, 1]
   return {
-    back: Math.max(F.body[2] - F.body[0], tail - F.tail[0], F.wing[2] * s.wings * 0.46 - F.wing[0] + 0.08),
-    front: Math.max(F.body[0] + F.body[2], hx + (s.chin === "whiskers" ? 0.68 : s.snout === "long" ? 0.5 : 0.4) * k),
-    up: Math.max(-hy + Math.max(horns, ears, 0.45) * k, -Math.min(...F.spine.map((p) => p[1])) + mane),
+    back: wide * Math.max(F.body[2] - F.body[0], tail - F.tail[0], F.wing[2] * s.wings * 0.46 - F.wing[0] + 0.08),
+    front: wide * Math.max(F.body[0] + F.body[2], hx + (s.chin === "whiskers" ? 0.68 : s.snout === "long" ? 0.5 : 0.4) * k),
+    up: tall * Math.max(-hy + Math.max(horns, ears, 0.45) * k, -Math.min(...F.spine.map((p) => p[1])) + mane),
   }
 }
 

@@ -63,6 +63,7 @@ export function drawDragon(g: CanvasRenderingContext2D, x: number, y: number, s:
     g.translate(0, s * 0.45)
   }
   g.scale(f * (2 - p.squash), p.squash)
+  if (shape.build) g.scale(shape.build[0], shape.build[1])
   // From here on, +x is the way the dragon faces.
   if (p.shine > 0) {
     g.globalAlpha = Math.min(1, p.shine)

@@ -2198,11 +2198,11 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
     /** What the layout tool measures in the scene, which is drawn, not laid out. */
     drawn: () => scene.drawn(),
     silhouettes: () => silhouettes(),
-    /** `n` splashes on the first dragon in the bath, and how each was taken. */
-    splashes: (n: number) => Array.from({ length: n }, () => {
-      scene.washTap(0)
-      return scene.lastReaction
-    }),
+    /** `n` splashes on the first dragon found at a station, and how each was taken; none if there is no dragon yet. */
+    splashes: (n: number) => {
+      const at = [0, 1, 2, 3, 4].find((i) => scene.washTap(i))
+      return at === undefined ? [] : Array.from({ length: n }, () => (scene.washTap(at) ? scene.lastReaction : null))
+    },
     /** A new child's springs, nothing earned: the decor's cells are at their tallest. */
     fresh: () => {
       seam.save.state = newState(5)
