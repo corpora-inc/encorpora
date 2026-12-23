@@ -9,8 +9,21 @@
 // every third is in the tune; a flute that plays the same line in its own way;
 // three slats of wood in one hand, off the beat. The tunes are new.
 //
-// A brush of paper goes round in ten against the sixteen of the bar. At danger
-// the lute is damped and rubs its two closest steps; nothing gets louder.
+// That is the Meadow, and home. Each of the other seven lands is a sheet of
+// its own: a system, a home note, a pace, a leading instrument, a ground and a
+// tune that no other has, so that a child knows where they are with their eyes
+// shut. What goes through them all is the crease on every eighth beat.
+//
+//   0 Meadow          ryukyu            1/1  126  lute, barrel and slats, a zither in ten
+//   1 Lantern Lane    miyako-bushi      9/8  105  zither alone in a street, the watchman's two clacks
+//   2 Folded Sea      yo                3/4   95  flute, long pulls on a low lute, a swell
+//   3 Snowfold Peaks  hirajoshi         4/3   84  bamboo and beads, no drum
+//   4 Starfold Night  harmonics 8 to 15 2/3   72  tines that turn in six and in ten, a slow heart
+//   5 Cherry Canyon   after harmonics, a third between major and minor   5/6  135  thumb keys, a dance in three, three and two
+//   6 Coral Deep      just slendro      8/9   90  two rows of bells, each in the other's gaps, and a gong
+//   7 Cloud Kingdom   Lydian, Vallotti  5/4  108  two flutes, one a bar behind; a skip in twelve
+//
+// At danger the closest two steps are rubbed; nothing gets louder.
 //
 // For Foldfox, in place of its sound.ts. States (`report`):
 //   title                    to("title")
@@ -23,10 +36,9 @@
 //   countdown                to("problem") with sound("count", { degree: 3 - left }), and to(land) at the last
 //   win                      cue("win"), once through, then "results"
 //   results, shelf           to("results"), to("shelf")
-// Lands (`setLand`): 0 Meadow, 5 Cherry Canyon "meadow"; 1 Lantern Lane, 7 Cloud Kingdom "lantern";
-//   2 Folded Sea, 6 Coral Deep "sea"; 3 Snowfold Peaks, 4 Starfold Night "snow". biome() is cue("gate"), then to(land).
+// Lands (`setLand`), in order: "meadow", "lantern", "sea", "snow", "stars", "canyon", "coral", "cloud". biome() is cue("gate"), then to(land).
 // Moves:
-//   jump(lift)   sound("jump", { degree: way + lift * 4 })   land(hard)  sound("land", { weight: hard ? 1 : 0.4 })
+//   jump(lift)   sound("jump", { degree }): the next note of the land's own tune, so that jumps play it; lift adds to it. land(hard)  sound("land", { weight: hard ? 1 : 0.4 })
 //   slide        sound("slide")                              lane(dir)   sound("lane", { degree: dir < 0 ? 0 : 2, pan: dir * 0.4 })
 //   star(streak) sound("star", { degree: starStep(streak) }); each tenth, also sound("ten", { degree: starStep(streak) })
 //   crease(step) sound("fold", { degree: step * 2 })         folded(form) cue("plane"), cue("boat"), cue("hopper")
@@ -38,17 +50,19 @@
 //   gentle       sound("gentle", { degree: 0..2 })           teach(up)   sound(up ? "teachUp" : "teachDown")
 //   click        sound("tap")
 
+import { lydian } from "../book/modes.ts"
 import { defineScore, meter } from "../score.ts"
-import { air, shaken, skin, string, struck } from "../voices.ts"
-import { ryukyu, shift } from "../world.ts"
+import { tuned, VALLOTTI } from "../tuning.ts"
+import { air, fm, shaken, skin, string, struck } from "../voices.ts"
+import { hirajoshi, mbira, miyakoBushi, overtone, ryukyu, shift, slendro, yo } from "../world.ts"
 
-const LANDS = "meadow lantern sea snow"
+const LANDS = "meadow lantern sea snow stars canyon coral cloud"
 const RUN = `${LANDS} boat hopper`
 
 export const SCORE = defineScore({
   id: "paper-road",
   title: "Paper Road",
-  about: "A paper fox on the run. The five steps of Okinawa in pure fifths, a picked lute over open strings, bamboo flute, wooden clappers, and paper: brushed, creased, and folded on the beat.",
+  about: "A paper fox on the run through eight lands, each with a tuning, a pace, a tune and players of its own. At home the five steps of Okinawa in pure fifths, a picked lute over open strings, wooden clappers; and everywhere paper: brushed, creased, and folded on the beat.",
   tonic: 252,
   scale: ryukyu,
   pure: false,
@@ -76,6 +90,10 @@ export const SCORE = defineScore({
     // The signature: a sheet creased. A crackle too short to be a hiss.
     crease: shaken({ at: 3300, q: 1.1, long: 0.032, seeds: 13, room: 0.22 }),
     crumple: shaken({ at: 2500, q: 1.7, long: 0.42, seeds: 30, room: 0.2 }),
+    // The lands' own: tines for the night, thumb keys with a rattle for the canyon, bells for the deep.
+    tine: fm({ pairs: [{ carrier: 1, by: 4, bent: 0.9, settles: 0.12, level: 1, t60: 1.5 }, { carrier: 2, by: 7, bent: 0.4, settles: 0.06, level: 0.14, t60: 0.6 }], bright: 13, room: 0.55, echo: 0.45 }),
+    thumb: struck({ rings: [[1, 1, 0.42], [5.4, 0.16, 0.08], [10.3, 0.06, 0.03]], around: 420, beater: [1700, 3, 0.16], rough: 18, body: [[380, 3, 0.8]], bright: 11, room: 0.14 }),
+    bell: struck({ rings: [[1, 1, 1], [2.76, 0.36, 0.55], [5.4, 0.14, 0.3]], around: 440, beater: [3300, 3, 0.06], pair: 1.9, rough: 8, bright: 12, room: 0.45, echo: 0.2 }),
     bead: struck({ rings: [[1, 1, 0.7], [2.71, 0.2, 0.26], [5.15, 0.12, 0.12]], around: 900, beater: [4600, 2, 0.1], pair: 1.3, rough: 12, bright: 12, room: 0.4, echo: 0.3 }),
   },
 
@@ -94,13 +112,39 @@ export const SCORE = defineScore({
     // Snow: single flakes, with air between.
     flake: "8:1 .:1 7:1 .:1 5:1 .:3 6:1 .:1 5:1 .:1 3:1 .:3 | 4:2 5:2 3:2 .:2 2:2 3:2 1:4",
     drift: "1:4 2:4 4:6 3:2 | 2:4 1:4 0:8",
+    // The night: a wide fall down one string's harmonics, and a long look.
+    orbit: "8:6 6:4 4:6 | 5:4 4:4 2:8",
+    comet: "4:2 6:2 9:4 8:8 | 7:4 6:4 4:8",
+    // The canyon: three, three and two.
+    whirl: "4:2 2:1 4:3 7:2 6:1 4:3 2:2 3:2 | 4:3 3:3 2:2 0:4 .:4",
+    stamp: "0:3 0:3 4:2 3:3 2:3 .:2 | 6:3 4:3 3:2 2:2 1:2 0:4",
+    // The deep: fronds that lean and come back.
+    frond: "4:4 3:2 4:2 5:4 3:4 | 2:4 3:2 1:2 0:8",
+    fish: "7:2 5:2 7:2 8:6 .:4 | 5:2 4:2 3:4 2:8",
+    // The clouds: a skip, and a hang in the air on the raised fourth.
+    float: "4:6 3:2 4:4 7:4 | 6:6 4:2 3:8",
+    skip: "0:3 2:1 4:3 6:1 8:8 | 7:3 6:1 4:4 2:8",
   },
   sections: {
     meadow: { chords: "[0,3] | [0,3] | [2,5] | [0,1,3] | [0,3] | [1,3,4] | [2,5] | [3,5,7]" },
     ridge: { chords: "[2,5] | [2,5,6] | [1,4] | [0,1,3] | [2,5] | [3,5,7] | [1,3,4] | [3,5,7]" },
     lane: { chords: "[1,3,4] | [1,3,4] | [2,5,6] | [0,3] | [1,3,4] | [2,5] | [3,5,7] | [0,1,3]" },
     tide: { chords: "[2,5] | [2,5] | [0,3] | [0,3] | [2,5,6] | [1,4] | [3,5,7] | [0,3]" },
-    ice: { chords: "[0,3,4] | [0,3] | [1,3,4] | [2,5,6] | [0,3,4] | [1,4] | [2,5] | [2,5]" },
+    // Each land's own ground, in its own steps: wherever two are three to two apart, there it stands.
+    street: { chords: "[0,3] | [0,3] | [1,4] | [0,3] | [2,5] | [2,5] | [1,4,6] | [0,3,5]" },
+    alley: { chords: "[2,5] | [1,4] | [2,5,7] | [0,3] | [1,4] | [1,4,6] | [2,5] | [3,5,8]" },
+    swell: { chords: "[2,5] | [2,5] | [0,3] | [0,3] | [1,4] | [1,4] | [2,5,7] | [0,3]" },
+    deep: { chords: "[1,4] | [2,5] | [1,4,6] | [0,3] | [2,5] | [1,4] | [0,3,5] | [0,3]" },
+    ice: { chords: "[0,3] | [0,3] | [4,7] | [4,7] | [1,3] | [0,3,5] | [2,4] | [0,3]" },
+    thaw: { chords: "[2,4,7] | [2,4] | [0,3] | [1,3,6] | [4,7] | [2,4] | [1,3] | [0,3]" },
+    night: { chords: "[0,4,6] | [0,4,6] | [0,2,4,6] | [0,4,9] | [1,4,6] | [0,4,6] | [2,4,6,9] | [0,2,4]" },
+    far: { chords: "[1,4,6,9] | [0,4,6] | [1,3,4] | [0,2,4,6]" },
+    feast: { chords: "[0,4] | [3,7] | [0,4] | [6,10] | [0,2,4] | [3,7] | [4,8] | [0,4]" },
+    round: { chords: "[3,7] | [6,10] | [3,7,9] | [0,4] | [6,10] | [3,7] | [4,8] | [4,8,11]" },
+    reef: { chords: "[0,2,5] | [0,2] | [4,7] | [2,5] | [0,2,5] | [4,7] | [2,5,7] | [0,2,5]" },
+    trench: { chords: "[2,5] | [4,7] | [4,7,9] | [0,2]" },
+    high: { chords: "[0,2,4] | [1,3,5] | [0,2,4,6] | [1,3,5] | [4,6,8] | [1,3,5] | [2,4,6] | [0,2,4]" },
+    higher: { chords: "[5,7,9] | [1,3,5,7] | [4,6,8] | [0,2,4,6]" },
     held: { chords: "[3,5,7] | [2,5] | [3,5,7] | [0,2,3]" },
     sky: { chords: "[2,5,6] | [0,1,3] | [3,5,7] | [1,3,4]" },
     spring: { chords: "[0,3] | [2,5] | [0,3] | [3,5,7]" },
@@ -110,9 +154,13 @@ export const SCORE = defineScore({
   states: {
     title: { form: "meadow meadow ridge", tempo: 4 / 5, fade: 1.4 },
     meadow: { form: "meadow meadow ridge meadow lane", fade: 0.7, pickup: { voice: "hand", phrase: "0? 0 0 0!", level: -13 } },
-    lantern: { form: "lane lane meadow lane ridge", shift: shift(9, 8), fade: 0.7 },
-    sea: { form: "tide tide ridge tide lane", shift: shift(3, 4), fade: 0.9 },
-    snow: { form: "ice ice lane ice tide", shift: shift(4, 3), fade: 0.9 },
+    lantern: { form: "street street alley street", scale: miyakoBushi, tempo: 5 / 6, shift: shift(9, 8), fade: 0.7 },
+    sea: { form: "swell swell deep", scale: yo, tempo: 3 / 4, shift: shift(3, 4), fade: 0.9 },
+    snow: { form: "ice thaw ice ice thaw", scale: hirajoshi, tempo: 2 / 3, shift: shift(4, 3), fade: 0.9 },
+    stars: { form: "night far night far far", scale: overtone, tempo: 4 / 7, shift: shift(2, 3), fade: 1.2 },
+    canyon: { form: "feast feast round feast round", scale: mbira, tempo: 15 / 14, shift: shift(5, 6), fade: 0.6 },
+    coral: { form: "reef trench reef", scale: slendro, tempo: 5 / 7, shift: shift(8, 9), fade: 1 },
+    cloud: { form: "high higher high high higher", scale: tuned(lydian, VALLOTTI), tempo: 6 / 7, shift: shift(5, 4), fade: 0.9 },
     fold: { form: "held", tempo: 3 / 4, land: "beat", fade: 0.5 },
     flight: { form: "sky sky tide", shift: shift(4, 3), land: "beat", fade: 0.5 },
     boat: { form: "tide meadow", shift: shift(8, 9), land: "beat", fade: 0.5 },
@@ -125,39 +173,78 @@ export const SCORE = defineScore({
   },
 
   layers: {
-    // The ground: drums, wood, paper. One comes in at a time as the run quickens.
-    barrel: { part: "figure", voice: "barrel", in: `${LANDS} boat win`, phrase: ["3!:6 3?:2 .:4 3:4", "3!:6 3:2 .:2 3?:2 3:4", "3!:4 .:4 3:3 3?:1 .:4"], vary: 0.3, octave: -2, level: -14 },
+    // The ground at home: drums, wood, paper. One comes in at a time as the run quickens.
+    barrel: { part: "figure", voice: "barrel", in: "meadow boat win", phrase: ["3!:6 3?:2 .:4 3:4", "3!:6 3:2 .:2 3?:2 3:4", "3!:4 .:4 3:3 3?:1 .:4"], vary: 0.3, octave: -2, level: -14 },
     hop: { part: "figure", voice: "barrel", in: "hopper", phrase: "3!:3 3:5 3!:3 3:3 3?:2", vary: 0.3, octave: -2, level: -14 },
-    slats: { part: "figure", voice: "slats", in: `${RUN} win`, phrase: [".:2 0:1 .:3 0:1 .:1 .:2 0:1 0?:1 .:2 0:2", ".:2 0:1 .:3 0:1 0?:1 .:2 0:1 .:3 0?:1 0:1"], vary: 0.3, octave: 2, level: -16, over: { intensity: 0.15 }, pan: 0.3, push: -2 },
-    brush: { part: "figure", voice: "brush", in: `${RUN} win`, phrase: ".:2 0:2 .:2 0!:1 0?:1", vary: 0.3, level: -21, over: { intensity: 0.3 }, arc: "78697", pan: -0.25, push: -3 },
-    hands: { part: "figure", voice: "hand", in: LANDS, phrase: [".:4 2:2 2?:1 2:1 .:3 2?:1 2!:2 2:1 2?:1", ".:4 2:3 2?:1 .:2 2:1 2:1 2!:4"], vary: 0.4, level: -13, over: { intensity: 0.5 }, arc: "7869.87", pan: 0.15 },
+    slats: { part: "figure", voice: "slats", in: "meadow boat hopper win", phrase: [".:2 0:1 .:3 0:1 .:1 .:2 0:1 0?:1 .:2 0:2", ".:2 0:1 .:3 0:1 0?:1 .:2 0:1 .:3 0?:1 0:1"], vary: 0.3, octave: 2, level: -16, over: { intensity: 0.15 }, pan: 0.3, push: -2 },
+    brush: { part: "figure", voice: "brush", in: "meadow canyon boat hopper win", phrase: ".:2 0:2 .:2 0!:1 0?:1", vary: 0.3, level: -21, over: { intensity: 0.3 }, arc: "78697", pan: -0.25, push: -3 },
+    hands: { part: "figure", voice: "hand", in: "meadow", phrase: [".:4 2:2 2?:1 2:1 .:3 2?:1 2!:2 2:1 2?:1", ".:4 2:3 2?:1 .:2 2:1 2:1 2!:4"], vary: 0.4, level: -13, over: { intensity: 0.5 }, arc: "7869.87", pan: 0.15 },
     // The crease in the music: the fourth beat of every other bar, and it is steady, so a child can jump on it.
     crease: { part: "figure", voice: "crease", in: `title ${RUN} results shelf`, phrase: ".:28 0!:4", vary: 0, steady: true, level: -16, pan: 0.1 },
-    bass: { part: "figure", voice: "bass", in: `${LANDS} win`, phrase: ["c0:3 .:1 c0?:2 c1:2 c0:3 .:1 c1:2 c0?:2", "c0:4 .:2 c0:2 .:2 c1:2 c2:2 c1:2", "c0:3 c0:3 c1:2 c0:4 .:2 c1?:2"], vary: 0.25, bass: true, octave: -1, level: -15, push: 3 },
+    bass: { part: "figure", voice: "bass", in: "meadow win", phrase: ["c0:3 .:1 c0?:2 c1:2 c0:3 .:1 c1:2 c0?:2", "c0:4 .:2 c0:2 .:2 c1:2 c2:2 c1:2", "c0:3 c0:3 c1:2 c0:4 .:2 c1?:2"], vary: 0.25, bass: true, octave: -1, level: -15, push: 3 },
     leap: { part: "figure", voice: "bass", in: "hopper", phrase: "c0!:2 .:1 c2:2 .:3 c0:2 .:1 c2:2 c1:3", vary: 0.3, bass: true, octave: -1, level: -14 },
     rock: { part: "figure", voice: "bass", in: "boat", phrase: "c0:5 .:1 c1:4 .:2", vary: 0.2, bass: true, octave: -1, level: -14 },
     // The lute's right hand: low string, high string, never quite the same.
-    picking: { part: "figure", voice: "lute", in: `${RUN} win`, phrase: ["c0 . c1 c2? . c1 . . c0 . c1 c2? . . c2 .", "c0 . c2 . . c1 . . c0 c1? . c2 . . c3 .", "c0 . c1 . c2 . . c3 . c1? . . c2 . c1? ."], vary: 0.6, octave: -1, level: -13, arc: "76875", pan: -0.2 },
+    picking: { part: "figure", voice: "lute", in: "meadow boat hopper win", phrase: ["c0 . c1 c2? . c1 . . c0 . c1 c2? . . c2 .", "c0 . c2 . . c1 . . c0 c1? . c2 . . c3 .", "c0 . c1 . c2 . . c3 . c1? . . c2 . c1? ."], vary: 0.6, octave: -1, level: -13, arc: "76875", pan: -0.2 },
     // Ten against sixteen, high up.
-    zither: { part: "figure", voice: "zither", in: `${RUN} flight results shelf`, phrase: "c2:1 c3:1 .:2 c4?:1 c5:2 c3:1 .:2", vary: 0.5, level: -17, over: { intensity: 0.35 }, arc: "78.6.87", pan: 0.32 },
+    zither: { part: "figure", voice: "zither", in: "meadow boat hopper flight results shelf", phrase: "c2:1 c3:1 .:2 c4?:1 c5:2 c3:1 .:2", vary: 0.5, level: -17, over: { intensity: 0.35 }, arc: "78.6.87", pan: 0.32 },
 
-    // Each land folds the tune its own way.
+    // Lantern Lane: two clacks a long way off, one low string, and the street between them.
+    watch: { part: "figure", voice: "slats", in: "lantern", phrase: "0!:4 0:4 .:24", vary: 0, steady: true, octave: 2, level: -13, pan: 0.35 },
+    doorstep: { part: "figure", voice: "bass", in: "lantern", phrase: ["c0:6 .:2 c1:4 .:4", "c0:4 .:4 c0?:2 c1:4 .:2"], vary: 0.25, bass: true, octave: -1, level: -14 },
+    strings: { part: "figure", voice: "zither", in: "lantern", phrase: ["c0:2 c1:2 c2:2 .:2 c1:2 c3:2 .:4", ".:2 c1:2 c0:2 c2:2 .:2 c2?:2 c1:4"], vary: 0.5, octave: -1, level: -15, arc: "78697", pan: -0.25 },
+    footfall: { part: "figure", voice: "hand", in: "lantern", phrase: [".:6 2:2 .:6 2?:1 2:1", ".:6 2:1 2?:1 .:4 2:4"], vary: 0.4, level: -15, over: { intensity: 0.4 }, pan: 0.15 },
+    // The Folded Sea: pull, and let it run.
+    pull: { part: "figure", voice: "barrel", in: "sea", phrase: ["3!:12 3?:4", "3!:10 3?:2 3?:4"], vary: 0.2, octave: -2, level: -13 },
+    keel: { part: "figure", voice: "bass", in: "sea", phrase: "c0:7 .:1 c1:6 .:2", vary: 0.2, bass: true, octave: 0, level: -15 },
+    rope: { part: "figure", voice: "lute", in: "sea", phrase: ["c0:4 c1:2 c2:6 .:4", "c0:4 c2:2 c1:4 .:2 c2?:4"], vary: 0.5, octave: 0, level: -15, arc: "76875", pan: -0.25 },
+    swell: { part: "figure", voice: "wind", in: "sea", phrase: "0:18 .:14", vary: 0, steady: true, level: -25 },
+    // Snow: no drum at all.
+    still: { part: "figure", voice: "bamboo", in: "snow", phrase: ["c0:8 .:4 c1?:4", "c0:6 .:6 c1:4"], vary: 0.3, octave: -1, level: -13, pan: -0.2 },
+    glitter: { part: "figure", voice: "bead", in: "snow", phrase: "c3?:2 .:3 c4?:2 .:3", vary: 0.5, octave: 0, level: -22, over: { intensity: 0.25 }, arc: "78.6.87", pan: 0.3 },
+    // The night: tines in six and in ten, over a heart.
+    heart: { part: "figure", voice: "barrel", in: "stars", phrase: "3!:3 3?:13", vary: 0.1, octave: -2, level: -15 },
+    turning: { part: "figure", voice: "tine", in: "stars", phrase: "c0:1 c1:1 c2:1 c3:1 c2:1 c1:1", vary: 0.4, octave: 0, level: -18, arc: "78687", pan: -0.3 },
+    wheeling: { part: "figure", voice: "tine", in: "stars", phrase: "c3:2 c4:2 .:1 c5:2 c4:2 .:1", vary: 0.5, octave: 0, level: -20, over: { intensity: 0.35 }, arc: "7.86.78", pan: 0.32 },
+    root: { part: "figure", voice: "bass", in: "stars", phrase: "0:14 .:2", vary: 0.1, octave: 0, level: -15 },
+    // Cherry Canyon: three, three, two; the hands, the keys and the low drum each put it somewhere else.
+    stomp: { part: "figure", voice: "barrel", in: "canyon", phrase: ["3!:3 3?:3 3:2 3!:3 3?:3 3?:2", "3!:3 3:3 3?:2 .:3 3:3 3!:2"], vary: 0.3, octave: -2, level: -14 },
+    clap: { part: "figure", voice: "hand", in: "canyon", phrase: [".:3 2:1 2?:2 2!:2 .:3 2:1 2:2 2!:1 2?:1", ".:3 2:3 2!:2 .:1 2?:1 2?:1 2:3 2!:2"], vary: 0.4, level: -13, pan: 0.2 },
+    keys: { part: "figure", voice: "thumb", in: "canyon", phrase: ["c0 c2 c1 c0 c2 c1 c3 c1", "c0 c1 c2 c0 c3 c1 c2 ."], vary: 0.5, octave: 0, level: -15, arc: "78768", pan: -0.28 },
+    floor: { part: "figure", voice: "bass", in: "canyon", phrase: ["c0:3 c1:3 c0:2 c0:3 c2:3 c1:2", "c0:3 .:3 c1:2 c0:3 c1:3 c2?:2"], vary: 0.3, bass: true, octave: -1, level: -14, push: 3 },
+    // Coral Deep: two rows of bells, each in the other's gaps, and a gong every four bars.
+    gong: { part: "figure", voice: "bell", in: "coral", phrase: "0!:32 2:32", vary: 0, steady: true, octave: -2, level: -11 },
+    row: { part: "figure", voice: "bell", in: "coral", phrase: ["c1 . c2 . c1 . c3 .", "c2 . c1 . c2 . c3 ."], vary: 0.4, octave: 0, level: -18, arc: "78687", pan: -0.35 },
+    gaps: { part: "figure", voice: "bell", in: "coral", phrase: [". c2 . c3 . c2 . c4", ". c3 . c2 . c4 . c2"], vary: 0.4, octave: 0, level: -19, over: { intensity: 0.25 }, arc: "7868.77", pan: 0.35 },
+    seabed: { part: "figure", voice: "bass", in: "coral", phrase: "c0:12 .:4", vary: 0.15, bass: true, octave: 0, level: -15 },
+    // The clouds: a skip in twelve across the sixteen, and nothing heavy under it.
+    bounce: { part: "figure", voice: "bass", in: "cloud", phrase: "c0:3 .:3 c1:3 c2:3", vary: 0.3, bass: true, octave: 0, level: -15 },
+    pat: { part: "figure", voice: "hand", in: "cloud", phrase: ".:3 2:2 2?:1 .:3 2:3", vary: 0.4, level: -17, over: { intensity: 0.3 }, pan: 0.2 },
+    harp: { part: "figure", voice: "zither", in: "cloud", phrase: ["c0:1 c1:1 c2:1 c3:3 .:6", "c1:1 c2:1 c3:1 c4:3 .:6"], vary: 0.5, octave: 0, level: -17, arc: "78697", pan: -0.3 },
+
+    // Each land has its own tune, on its own instrument.
     call: { part: "line", voice: "lute", in: "title meadow results", plan: "call .. call+1|call? . path home' .. | ~call+3 . call%+2|glint path+1 home' ... | call . <path home'?", fit: "free", level: -11, arc: "787.8798" },
-    lamp: { part: "line", voice: "lute", in: "lantern shelf", plan: "lamp . wick' .. | lamp+1|lamp? . call-1 wick' ... | ~lamp+5 .. lamp% wick'", fit: "free", level: -11, arc: "78.8797" },
-    oar: { part: "line", voice: "flute", in: "sea boat", plan: "oar . gull .. | oar+1|oar? gull-2 ... | ~gull+6 . oar' ..", fit: "free", octave: 1, level: -15, arc: "787.89" },
+    lamp: { part: "line", voice: "zither", in: "lantern shelf", plan: "lamp . wick' .. | lamp+1|lamp? . lamp-1 wick' ... | ~lamp+5 .. lamp% wick'", fit: "free", level: -11, arc: "78.8797" },
+    oar: { part: "line", voice: "flute", in: "sea boat", plan: "oar . gull .. | oar+1|oar? gull-2 ... | ~gull+6 . oar' ..", fit: "free", octave: 1, level: -14, arc: "787.89" },
     oars: { part: "double", of: "oar", voice: "zither", in: "sea", after: 2, octave: -1, level: -17, pan: -0.2 },
-    flake: { part: "line", voice: "bamboo", in: "snow", plan: "flake . drift' .. | flake-1|flake? . ~flake drift+1 ... | flake% call drift' .", fit: "free", level: -10, arc: "78.8987" },
+    flake: { part: "line", voice: "bamboo", in: "snow", plan: "flake . drift' .. | flake-1|flake? . ~flake drift+1 ... | flake% drift drift' .", fit: "free", level: -10, arc: "78.8987" },
     flakes: { part: "double", of: "flake", voice: "bead", in: "snow", after: 6, octave: 1, level: -24, over: { progress: 0.35 }, pan: 0.35 },
+    orbit: { part: "line", voice: "tine", in: "stars", plan: "orbit . comet .. | orbit+2|orbit? . comet-1 ... | ~orbit+8 . comet% .", fit: "free", octave: 1, level: -14, arc: "787.8", pan: 0.1 },
+    whirl: { part: "line", voice: "thumb", in: "canyon", plan: "whirl . stamp . | whirl+2|whirl? stamp' .. | ~stamp+7 . whirl% stamp'", fit: "free", octave: 1, level: -11, arc: "788.79" },
+    frond: { part: "line", voice: "bell", in: "coral", plan: "frond .. fish . | frond+1|frond? ... | ~fish+5 . frond' ..", fit: "free", octave: 0, level: -13, arc: "787.8" },
+    float: { part: "line", voice: "flute", in: "cloud", plan: "float . skip . | float+2|float? .. skip' . | ~float+7 . skip% ..", fit: "free", octave: 0, level: -14, arc: "78.879", pan: -0.2 },
+    behind: { part: "double", of: "float", voice: "flute", in: "cloud", after: 16, octave: 0, level: -20, pan: 0.35 },
     // The flute has its own say in the tune when the run is quick, and carries it in the air.
-    flute: { part: "line", voice: "flute", in: "meadow lantern snow win", plan: "... home . path+2 .... | .. ~call+4 . wick' ... | gull-1 .....", fit: "free", octave: 1, level: -17, over: { intensity: 0.45 }, arc: "8.79.", pan: 0.18 },
+    flute: { part: "line", voice: "flute", in: "meadow win", plan: "... home . path+2 .... | .. ~call+4 . wick' ... | gull-1 .....", fit: "free", octave: 1, level: -17, over: { intensity: 0.45 }, arc: "8.79.", pan: 0.18 },
     soar: { part: "line", voice: "flute", in: "flight", plan: "gull . home+2 . | call*2 . gull+1' .", fit: "free", octave: 1, level: -13, pan: 0.1 },
 
     // Danger: the lute damped, its two nearest steps rubbed, three against four; and the drum's other hand.
-    rub: { part: "figure", voice: "damped", in: LANDS, phrase: "1!:1 2:1 .:1 1:2 .:1", vary: 0.3, octave: 0, level: -14, over: { danger: 0.45 }, pan: 0.25 },
-    chase: { part: "figure", voice: "barrel", in: LANDS, phrase: ".:2 3:1 3:1 .:3 3?:1 .:2", vary: 0.3, octave: -2, level: -19, over: { danger: 0.65 } },
+    rub: { part: "figure", voice: "damped", in: "meadow sea snow canyon coral cloud", phrase: "1!:1 2:1 .:1 1:2 .:1", vary: 0.3, octave: 0, level: -14, over: { danger: 0.45 }, pan: 0.25 },
+    rubLow: { part: "figure", voice: "damped", in: "lantern stars", phrase: "0!:1 1:1 .:1 0:2 .:1", vary: 0.3, octave: 0, level: -14, over: { danger: 0.45 }, pan: 0.25 },
+    chase: { part: "figure", voice: "barrel", in: "meadow lantern sea canyon cloud", phrase: ".:2 3:1 3:1 .:3 3?:1 .:2", vary: 0.3, octave: -2, level: -19, over: { danger: 0.65 } },
 
     // Stillness: paper held up to the light.
-    sheet: { part: "chords", voice: "sheet", in: "title fold flight problem loss win results shelf", count: 3, between: [230, 640], level: -18, arc: "78768" },
+    sheet: { part: "chords", voice: "sheet", in: "title fold flight problem loss win results shelf stars cloud", count: 3, between: [230, 640], level: -18, arc: "78768" },
     thought: { part: "figure", voice: "zither", in: "fold problem loss", phrase: ["c0:4 c2:4 c3?:2 c1:6", "c1:4 c3:6 c2?:2 c0:4", "c0:6 c1:2 c4:8"], vary: 0.4, level: -13, arc: "787.8" },
     wind: { part: "figure", voice: "wind", in: "flight", phrase: "0:26 .:6", vary: 0, steady: true, level: -25 },
     drops: { part: "drops", voice: "bead", in: "title fold problem flight shelf", every: 20, grid: 2, notes: "c2:2 c3:2 c4:2 c5:2", octave: 0, level: -20, pan: 0.3 },
@@ -182,9 +269,12 @@ export const SCORE = defineScore({
     crash: { on: "now", parts: [{ voice: "crumple", phrase: "0:3 0?", level: -12 }, { voice: "lute", phrase: ".:1 5:1 4:1 2:2 1:2 0:6", level: -13 }, { voice: "barrel", phrase: "3", level: -14, octave: -2 }], duck: { by: 7, seconds: 0.8 }, next: "loss" },
   },
   sounds: {
-    jump: { phrase: "0:1 2:2", voice: "lute", on: "chord", level: -17, body: { voice: "whisk", level: -21 } },
+    // A note of the land's tune, and one that leaps on from it.
+    jump: { phrase: "0:1 2:2", voice: "lute", on: "scale", level: -17, body: { voice: "whisk", level: -21 } },
     land: { phrase: "0", voice: "barrel", on: "drum", level: -13, body: { voice: "brush", level: -23 }, gap: 0.05 },
     slide: { phrase: "0:3", voice: "whisk", on: "drum", level: -21, body: { voice: "crumple", level: -23 } },
+    // In the air: down through the paper, quicker and lighter than a slide on the road.
+    dive: { phrase: "2:1 0~:2", voice: "flute", on: "chord", level: -21, body: { voice: "whisk", level: -18 } },
     lane: { phrase: "0:2", voice: "bamboo", on: "chord", level: -21, body: { voice: "crease", level: -13 } },
     star: { phrase: "0:2", voice: "bead", on: "scale", octave: 1, level: -15, gap: 0.03 },
     ten: { phrase: "2:2 4:4", voice: "bead", on: "chord", octave: 1, level: -17 },

@@ -11,7 +11,7 @@ import { fullSave } from "../full.ts"
 import { emptySave, SAVE } from "../save.ts"
 import { World } from "../sim/world.ts"
 import { ALL_PIECES, prizesAt, SKUS } from "../wardrobe.ts"
-import { GIFT_EVERY, Seam } from "./seam.ts"
+import { CARD_ROOM, END_ROOM, GIFT_EVERY, Seam } from "./seam.ts"
 
 type Call = { method: string; input: unknown }
 
@@ -165,7 +165,7 @@ for (const config of CONFIGS) {
     assert.equal(all().length, ALL_PIECES.length)
     for (const item of all()) assert.ok(item.have || item.earn !== null, `${item.id} shows what play earns it`)
     for (const item of seam.shop("pals")) assert.equal(item.price, null, `${item.id}: a pal is found, never sold`)
-    seam.save.runs = 240
+    seam.save.steps = 37_000
     seam.save.rank = 30
     seam.save.stars = 64_000
     seam.save.folds = 620
@@ -537,7 +537,7 @@ test("missions counted over many runs keep what a run left without an ending gav
 
 test("coming back changes nothing: every field of a save survives a load, a run begun and another load", async () => {
   const save = emptySave()
-  Object.assign(save, { best: 4321, far: 987, stars: 3210, runs: 33, rank: 4, done: 14, ms: 40, heads: 2, learned: 7, planes: 12, biome: 3, pals: 21, total: 20_500, folds: 44, typ: 512, ease: 0.35, seen: 0b111011, from: 3, got: ["animals:frog", "papers:sky"], tell: ["papers:sky"], fresh: ["papers:sky"], chose: 5, own: ["trail-comet"] })
+  Object.assign(save, { best: 4321, far: 987, stars: 3210, runs: 33, rank: 4, done: 14, ms: 40, heads: 2, learned: 7, planes: 12, biome: 3, pals: 21, total: 20_500, steps: 5000, folds: 44, typ: 512, ease: 0.35, seen: 0b111011, from: 3, got: ["animals:frog", "papers:sky"], tell: ["papers:sky"], fresh: ["papers:sky"], chose: 5, own: ["trail-comet"] })
   save.missions = [
     { k: "hops", t: 7, p: 0, d: false, r: 3, h: 5 },
     { k: "starsTotal", t: 210, p: 120, d: false },
@@ -558,7 +558,7 @@ test("coming back changes nothing: every field of a save survives a load, a run 
 /** A child of long standing, as the host keeps them. */
 function veteran() {
   const save = emptySave()
-  Object.assign(save, { best: 5000, far: 900, stars: 3000, runs: 30, rank: 4, done: 13, total: 20_000, folds: 40, pals: 23, learned: 7, seen: 0b11111, ease: 0, typ: 600, chose: 15 })
+  Object.assign(save, { best: 5000, far: 900, stars: 3000, runs: 30, rank: 4, done: 13, total: 20_000, steps: 6000, folds: 40, pals: 23, learned: 7, seen: 0b11111, ease: 0, typ: 600, chose: 15 })
   save.got = prizesAt(save)
   save.look = { a: "frog", p: "sky", t: "confetti", l: "bird" }
   save.missions = [
@@ -667,6 +667,8 @@ test("whoever only taps Run wears what they win, and a choice is kept", async ()
   assert.equal(seam.look().paper, "own")
   const { result } = ran(seam, 300, 130)
   assert.ok(result.prizes.some((p) => p.key === "papers:sky"))
+  assert.equal(seam.look().paper, "own", "not before its card")
+  seam.told(result.prizes)
   assert.equal(seam.look().paper, "sky", "the newest paper is on")
   seam.choose("papers", "own")
   ran(seam, 300, 400)
@@ -685,7 +687,7 @@ test("a pal joins the run it is finished in, and nothing else changes on the way
   seam.keep(world)
   assert.equal(seam.look().pal, "butterfly", "in the run")
   assert.equal(seam.look().paper, "own", "the coat waits for the end")
-  seam.finishRun(world, "crash")
+  seam.told(seam.finishRun(world, "crash").prizes)
   assert.equal(seam.look().paper, "sky")
   seam.choose("pals", "none")
   assert.equal(seam.look().pal, "none", "sent home, and it stays there")
@@ -696,7 +698,7 @@ test("time ending the run hides no prize: it waits until a card has drawn it, at
   seam.save.stars = 100
   const { result } = ran(seam, 300, 60, "time-up")
   assert.ok(result.prizes.some((p) => p.key === "papers:sky"))
-  assert.deepEqual(seam.prizes(), result.prizes, "the end card asks for them")
+  assert.deepEqual(seam.prizes(END_ROOM), result.prizes, "the end card asks for them")
   await seam.settled()
   // The page closed before a card was drawn.
   const kept = of("save.store").at(-1)?.input as { data: Json } | undefined
@@ -731,4 +733,39 @@ test("a new animal is first worn in its own colours, and the next paper goes ove
   assert.deepEqual([seam.look().animal, seam.look().paper], ["frog", "own"])
   seam.save.got.push("papers:mint")
   assert.deepEqual([seam.look().animal, seam.look().paper], ["frog", "mint"])
+})
+
+test("a land is new once", async () => {
+  const { seam } = await ready()
+  const through = (lands: number) => {
+    seam.startRun()
+    const world = ranWorld(1)
+    world.counts.seen = lands
+    return seam.finishRun(world, "crash").newLands
+  }
+  assert.equal(through(0b11), 1)
+  assert.equal(through(0b11), 0, "known now, though a gate was run through")
+  assert.equal(through(0b1111), 2)
+})
+
+test("prizes a card had no room for wait for the next one", async () => {
+  const { seam } = await ready({ wallet: false, problems: false })
+  seam.save.stars = 3000
+  seam.save.steps = 37_000
+  const drawn: string[] = []
+  const waiting = () => seam.save.tell.length
+  let left = Number.POSITIVE_INFINITY
+  for (let i = 0; i < 40 && left > 0; i++) {
+    const { result } = ran(seam, 100, i === 0 ? 10 : 0)
+    if (i === 0) assert.ok(waiting() > 6, `${waiting()}`)
+    assert.ok(result.prizes.length <= CARD_ROOM)
+    seam.told(result.prizes)
+    drawn.push(...result.prizes.map((p) => p.key))
+    left = waiting()
+    // What is still to be shown is not worn yet.
+    assert.ok(!seam.save.tell.includes(`papers:${seam.look().paper}`))
+  }
+  assert.equal(left, 0)
+  assert.equal(new Set(drawn).size, drawn.length, "each once")
+  for (const key of ["papers:sky", "papers:mint", "papers:dots"]) assert.ok(drawn.includes(key), key)
 })
