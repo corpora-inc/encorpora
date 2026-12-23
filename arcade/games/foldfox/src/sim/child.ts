@@ -16,6 +16,8 @@ export type Care = {
   readonly vary: number
   /** Seconds to make each swipe of a fold. */
   readonly fold: number
+  /** Seconds after which it looks away far more, for a watcher who must see runs end. Left out: never. */
+  readonly tires?: number
 }
 
 export const CHILDREN = {
@@ -53,7 +55,7 @@ export function createChild(world: World, care: Care, seed: number): { step(dt: 
       for (const o of w.track.near(r.z, r.z + w.speed * 1.3)) {
         if (seen.has(o.id) || o.lane !== r.lane) continue
         seen.add(o.id)
-        if (o.kind !== "block" && rng.next() < care.lapse) away = Math.max(away, t + (o.z - r.z) / w.speed + 0.1)
+        if (o.kind !== "block" && rng.next() < (care.tires !== undefined && t > care.tires ? 0.7 : care.lapse)) away = Math.max(away, t + (o.z - r.z) / w.speed + 0.1)
       }
       const action = autopilot(w)
       if (action && t > away && t > ready) {

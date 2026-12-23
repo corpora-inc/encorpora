@@ -43,7 +43,7 @@ const MOMENT = 1.25
 const PATIENCE_MS = 4000
 /** For lines said of no run in particular. */
 const NOTHING: Omit<Facts, "animal"> = { metres: 0, stars: 0, streak: 0, folds: 0, smashes: 0, boings: 0, near: 0, hops: 0, ducks: 0, roof: 0, gates: 0, pals: 0, planes: 0 }
-const PILOT: Care = CHILDREN.middling
+const PILOT: Care = { ...CHILDREN.middling, tires: 50 }
 const FORM_NAMES: Record<Form, string> = { plane: "Paper plane", boat: "Paper boat", hopper: "Hopper" }
 
 /** Where the stress load starts: deep in, at night, at speed. */
