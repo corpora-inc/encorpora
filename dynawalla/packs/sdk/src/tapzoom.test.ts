@@ -708,6 +708,25 @@ test("a switch drawn again under its other name takes every fast tap, where the 
   })
 })
 
+test("a button drawn again in a row that grew with its words takes every fast tap, where the pack asks", async () => {
+  await onScreen({ refuseTapThrough: true }, async ({ screen, tap }) => {
+    let pressed = 0
+    // Foldfox's missions: one line of words or two, and the rows below move.
+    const draw = () => {
+      const tall = pressed % 2 === 1
+      const swap = screen.box(`Another mission instead of ${["Jump", "Slide", "Fold"][pressed % 3]}`, { left: 30, top: tall ? 19 : 28, width: 48, height: tall ? 69 : 51 })
+      swap.addEventListener("click", () => {
+        pressed += 1
+        draw()
+      })
+      screen.show(swap, screen.box("Another mission instead of Run", { top: tall ? 96 : 87, left: 30, width: 48, height: 51 }), screen.box("Close", { top: 700 }))
+    }
+    draw()
+    for (let i = 0; i < 10; i++) await tap()
+    assert.equal(pressed, 10)
+  })
+})
+
 test("a new screen is not the old one drawn again, though a button stands in the same place", async () => {
   await onScreen({ refuseTapThrough: true }, async ({ screen, tap }) => {
     const levels = screen.box("Levels")

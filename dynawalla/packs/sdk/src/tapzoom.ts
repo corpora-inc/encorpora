@@ -619,8 +619,6 @@ type Tapped = {
 type Box = { readonly left: number; readonly top: number; readonly width: number; readonly height: number }
 type Seen = { readonly name: string; readonly box: Box }
 
-/** How far a control drawn again may be from where it was. */
-const SAME_PLACE_PX = 12
 /** The most controls looked at to tell one screen from another. */
 const MOST_CONTROLS = 80
 
@@ -643,10 +641,14 @@ function controlsBut(control: Place): Seen[] {
   return seen
 }
 
-/** In the same place, as high, and lined up by one side or by the middle: other words may be longer. */
+/**
+ * In the same place: they share half of the larger. Not the same edges, since
+ * other words may be longer, or wrap and make the whole row taller.
+ */
 function samePlace(a: Box, b: Box): boolean {
-  const near = (p: number, q: number) => Math.abs(p - q) <= SAME_PLACE_PX
-  return near(a.top, b.top) && near(a.height, b.height) && (near(a.left, b.left) || near(a.left + a.width, b.left + b.width) || near(a.left + a.width / 2, b.left + b.width / 2))
+  const across = Math.min(a.left + a.width, b.left + b.width) - Math.max(a.left, b.left)
+  const down = Math.min(a.top + a.height, b.top + b.height) - Math.max(a.top, b.top)
+  return across > 0 && down > 0 && across * down * 2 >= Math.max(a.width * a.height, b.width * b.height)
 }
 
 /**
