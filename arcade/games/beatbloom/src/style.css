@@ -282,9 +282,6 @@ button:active:not(:disabled) {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   max-width: 760px;
 }
-.wide:not(.short) .pot > canvas:first-child {
-  --s: min(170px, 50cqh - 30px);
-}
 .short .pot canvas {
   --s: 74px;
 }
@@ -472,6 +469,10 @@ button:active:not(:disabled) {
   50% {
     transform: translateY(-3px);
   }
+}
+
+.wide:not(.short) .pot > canvas:first-child {
+  --s: min(170px, 50cqh - 30px);
 }
 
 /* ─── Cards ───────────────────────────────────────────────────────────────── */

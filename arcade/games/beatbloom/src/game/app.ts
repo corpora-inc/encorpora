@@ -481,16 +481,17 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     const { cols } = bedOf(bed)
     const as = example(wish, bed)
     const l = look(bed)
-    c.save()
-    c.translate(b * 0.32, b * 0.05)
-    drawMark(c, `dance-${wish}`, b * 0.36, "#8b5a78", l)
-    c.restore()
-    // The picture lies as the bed does: time across, or time down. What is in it is what is to be planted.
+    // The picture lies as the bed does: time across, under the sign, or time down, beside it. What is in it is what is to be planted.
     const tall = place?.tall ?? false
+    c.save()
+    if (tall) c.translate(b * 0.05, b * 0.34)
+    else c.translate(b * 0.32, b * 0.05)
+    drawMark(c, `dance-${wish}`, b * (tall ? 0.3 : 0.36), "#8b5a78", l)
+    c.restore()
     const rows = rowsOf(as.kind)
     const [across, down] = tall ? [rows, cols] : [cols, rows]
-    const cell = Math.min((b * 0.9) / across, (b * 0.54) / down)
-    const [x0, y0] = [(b - cell * across) / 2, b * 0.43 + (b * 0.54 - cell * down) / 2]
+    const cell = tall ? Math.min((b * 0.58) / across, (b * 0.92) / down) : Math.min((b * 0.9) / across, (b * 0.54) / down)
+    const [x0, y0] = tall ? [b * 0.37 + (b * 0.58 - cell * across) / 2, (b - cell * down) / 2] : [(b - cell * across) / 2, b * 0.43 + (b * 0.54 - cell * down) / 2]
     for (let col = 0; col < cols; col++)
       for (let row = 0; row < rows; row++) {
         const [x, y] = tall ? [x0 + row * cell, y0 + col * cell] : [x0 + col * cell, y0 + (rows - 1 - row) * cell]
