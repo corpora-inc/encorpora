@@ -2,7 +2,7 @@
 // stress check times. It holds when a bloom ahead is in reach and Bobbin is
 // falling, and lets go on the rise, as a child learns to.
 
-import { dropAhead, flight, HIT, missOf } from "./aim.ts"
+import { dropAhead, flight, HIT, missOf, momentOf } from "./aim.ts"
 import { rng } from "./endless.ts"
 import { type Sim, TICK_HZ } from "./sim.ts"
 import type { Anchor } from "./world.ts"
@@ -74,6 +74,11 @@ function person(seed: number, lateS: number, sees: readonly [number, number], sw
   const said: boolean[] = []
   let style: PilotStyle = PILOT
   let guess = 0
+  /** World time to let go at for a drop, and when to look for one again. */
+  let goAt = -1
+  let lookAt = 0
+  /** How far off the hand is that lets go for a drop, at most, in seconds. */
+  const loose = lateS * 0.4
   let wasSwinging = false
   let swinging = 0
   const passed = new Set<number>()
@@ -89,13 +94,26 @@ function person(seed: number, lateS: number, sees: readonly [number, number], sw
         passed.add(drop.index)
         return null
       }
-      const s = ahead(sim, guess)
-      return !(s.vx > 0 && missOf(flight(s, sim.world), drop) < HIT)
+      if (goAt < 0 && sim.t >= lookAt) {
+        // The eye runs ahead along the swing to where letting go meets the drop; the hand is a little early or late.
+        const moment = momentOf(sim, 0.02)
+        lookAt = sim.t + 0.5
+        if (moment) goAt = moment.best + (r() + r() - 1) * loose
+      }
+      // No way to it yet: another swing, while there is patience, if this is the bloom to go from.
+      if (goAt < 0) return drop.x - sim.anchor.x < 10 ? true : null
+      return sim.t < goAt
     }
+    goAt = -1
+    lookAt = 0
     if (sim.mode === "air") {
       // On the way to one: no catching a vine short of it.
       const drop = sim.world.drops.find((d) => !d.taken && !d.owned && !passed.has(d.index) && d.x > sim.x && d.x < sim.x + 10)
       if (drop && sim.y > 3 && missOf(flight({ x: sim.x, y: sim.y, vx: sim.vx, vy: sim.vy }, sim.world), drop) < HIT) return false
+      // Not flying past it: the bloom just before a drop is the one to catch.
+      const next = sim.reachable()
+      const coming = sim.world.drops.find((d) => !d.taken && !d.owned && !passed.has(d.index) && d.x > sim.x + 1)
+      if (next && coming && sim.airTime > 0.15 && next.x > sim.x - 1 && next.x < coming.x - 1 && next.x > coming.x - 10) return true
     }
     return null
   }
@@ -103,6 +121,8 @@ function person(seed: number, lateS: number, sees: readonly [number, number], sw
     if (sim.mode === "swing" && !wasSwinging) {
       style = swing(r)
       guess = lateS * (sees[0] + r() * (sees[1] - sees[0]))
+      goAt = -1
+      lookAt = sim.t + 0.1
       swinging = 0
       const drop = sim.anchor ? dropAhead(sim.world, sim.anchor.x) : null
       if (drop && !looked.has(drop.index)) {
@@ -114,7 +134,13 @@ function person(seed: number, lateS: number, sees: readonly [number, number], sw
     if (sim.mode !== "swing" && wasSwinging) said.fill(false)
     wasSwinging = sim.mode === "swing"
     swinging += 1
-    said.push(wants(sim) ?? pilot(wasSwinging ? ahead(sim, guess) : sim, style))
+    const aimed = wants(sim)
+    // Aiming is looking ahead: not late, only a little off.
+    if (aimed !== null && wasSwinging && swinging >= FELT) {
+      said.fill(aimed)
+      return aimed
+    }
+    said.push(aimed ?? pilot(wasSwinging ? ahead(sim, guess) : sim, style))
     if (said.length > late + 1) said.shift()
     // Nobody lets go of a vine before they have felt it catch.
     if (wasSwinging && swinging < FELT) return true
