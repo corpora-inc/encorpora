@@ -183,6 +183,16 @@ export const practicePolicySchema = z
         step: 1,
         probeRise: 1,
       }),
+    /** Meet a skill after what it builds on. A skill not yet practiced loses
+     * `unmetPenalty` points while one of its prerequisites near the learner's
+     * level is unmet: not yet answered right on their own, and no more than
+     * `presumedBelow` grades below the target. Earlier ones are presumed. It
+     * orders new skills and never closes one. Absent, as in policies saved
+     * before it, order is not read. */
+    order: z
+      .object({ unmetPenalty: points, presumedBelow: grades })
+      .strict()
+      .optional(),
     support: z
       .object({
         reserveSlot: z.boolean(),
@@ -209,6 +219,18 @@ export const practicePolicySchema = z
         review: supportScore,
         notDuePenalty: points,
         nearbyRadius: grades,
+        /** The bonuses for nearby work (`unseenBonus`, `uncertaintyWeight`,
+         * `ageGapWeight`) fade around `nearbyRadius` and do not stop at it:
+         * whole up to `inside` grades short of the radius, nothing from
+         * `outside` grades past it, a straight line between. An aim is often
+         * a whole grade (a ceiling), so with a hard edge a type exactly one
+         * grade from it scored about twenty points over a type a twentieth
+         * of a grade further. Absent, as in policies saved before it, the
+         * bonuses stop at the radius. */
+        nearbyFade: z
+          .object({ inside: grades, outside: grades })
+          .strict()
+          .optional(),
         unseenBonus: points,
         uncertaintyWeight: points,
         ageGapWeight: points,

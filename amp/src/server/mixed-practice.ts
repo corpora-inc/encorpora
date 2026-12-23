@@ -383,6 +383,18 @@ export function planMixedPractice(options: {
   const withinWorkingReach = (grade: number, target: number) =>
     grade <=
     Math.max(target + policy.challenge.workingReach, introductoryCeiling);
+  // How much of the bonuses for nearby work a problem this far from the aim
+  // earns: all of it within `nearbyRadius`, none beyond, and with
+  // `nearbyFade` a straight line across the edge in place of a step.
+  const nearness = (distance: number) => {
+    const away = Math.abs(distance) - scoring.nearbyRadius;
+    const fade = scoring.nearbyFade;
+    if (!fade || fade.inside + fade.outside <= 0) return away <= 0 ? 1 : 0;
+    return Math.min(
+      1,
+      Math.max(0, (fade.outside - away) / (fade.inside + fade.outside)),
+    );
+  };
   const attemptedTemplates = new Set(attempts.map((a) => a.templateId));
   const stats = new Map(
     projectSkillEvidence(attempts).map((entry) => [entry.skillId, entry]),
@@ -415,6 +427,21 @@ export function planMixedPractice(options: {
         (a) => a.correct && !a.assisted && (a.evidenceWeight ?? 1) >= 1,
       )
     );
+  };
+  // Whether a skill still waits on something it builds on that this client can
+  // be asked and that is near the learner's level (`policy.order`).
+  const waits = (skillId: string, target: number) => {
+    if (!policy.order) return false;
+    const from = target - policy.order.presumedBelow;
+    return (nodes.get(skillId)?.prerequisites ?? []).some((id) => {
+      const band = nodes.get(id)?.gradeBand;
+      return (
+        implemented.has(id) &&
+        band !== undefined &&
+        gradeNumber[band] >= from &&
+        !stats.get(id)?.independentCorrect
+      );
+    });
   };
   // Cross catalog gaps to the nearest teachable ancestors on each branch.
   // A visited set also bounds malformed/cyclic input without manufacturing credit.
@@ -619,14 +646,17 @@ export function planMixedPractice(options: {
         score = Math.max(score, scoring.review.floor) + scoring.review.bonus;
       if (state?.status === "review-ready" && !overdue)
         score -= scoring.notDuePenalty;
-      if (!state && Math.abs(distance) <= scoring.nearbyRadius)
-        score += scoring.unseenBonus;
+      const near = nearness(distance);
+      if (!state) score += near * scoring.unseenBonus;
+      if (policy.order && !state && waits(template.skillId, target))
+        score -= policy.order.unmetPenalty;
       // Seek information where the estimate is least certain, and lean into
       // strands below the level expected for the learner's age.
       const estimate = strandEstimate(frontier, strand);
-      if (Math.abs(distance) <= scoring.nearbyRadius) {
-        score += scoring.uncertaintyWeight * estimate.sd;
+      if (near > 0) {
+        score += near * scoring.uncertaintyWeight * estimate.sd;
         score +=
+          near *
           scoring.ageGapWeight *
           Math.max(
             0,
