@@ -39,7 +39,10 @@ jobs:
   changes:
     name: changes
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    # A change to many AMP answer checkers takes the test planner past five
+    # minutes: it reads AMP's source once per changed checker. At five minutes
+    # the job was cancelled and the gate failed with every test skipped.
+    timeout-minutes: 15
     outputs:
       corpora_site: ${{ steps.filter.outputs.corpora_site }}
       amp: ${{ steps.filter.outputs.amp }}

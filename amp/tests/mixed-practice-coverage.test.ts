@@ -164,7 +164,7 @@ test("a new third grader who gets the first four right is next offered grade 3, 
 test("the ceiling is the starting grade until it is covered, then one grade past the highest covered grade", () => {
   const answered = (ids: readonly string[]) =>
     ids.map((id, i) => outcome(id, i));
-  // Grade 3 has 27 skills, so 18 cover it; grade 4 has 23, so 16.
+  // Grade 3 has 28 skills, so 19 cover it; grade 4 has 23, so 16.
   const cases: {
     name: string;
     attempts: Outcome[];
@@ -173,20 +173,20 @@ test("the ceiling is the starting grade until it is covered, then one grade past
   }[] = [
     { name: "no answers", attempts: [], covered: null, ceiling: 3 },
     {
-      name: "seventeen grade 3 skills",
-      attempts: answered(familiesOf(3, 17)),
+      name: "eighteen grade 3 skills",
+      attempts: answered(familiesOf(3, 18)),
       covered: null,
       ceiling: 3,
     },
     {
-      name: "eighteen grade 3 skills across the areas",
-      attempts: answered(familiesOf(3, 18)),
+      name: "nineteen grade 3 skills across the areas",
+      attempts: answered(familiesOf(3, 19)),
       covered: 3,
       ceiling: 4,
     },
     {
-      name: "eighteen grade 3 skills in number and algebra alone",
-      attempts: answered(familiesOf(3, 18, ["number", "algebra"])),
+      name: "nineteen grade 3 skills in number and algebra alone",
+      attempts: answered(familiesOf(3, 19, ["number", "algebra"])),
       covered: null,
       ceiling: 3,
     },
@@ -197,20 +197,20 @@ test("the ceiling is the starting grade until it is covered, then one grade past
       ceiling: 3,
     },
     {
-      name: "eighteen of grade 4 alone: grade 4, and grade 3 by harder skills",
-      attempts: answered(familiesOf(4, 18)),
+      name: "nineteen of grade 4 alone: grade 4, and grade 3 by harder skills",
+      attempts: answered(familiesOf(4, 19)),
       covered: 4,
       ceiling: 5,
     },
     {
-      name: "eighteen of grade 3, then sixteen of grade 4",
-      attempts: answered([...familiesOf(3, 18), ...familiesOf(4, 16)]),
+      name: "nineteen of grade 3, then sixteen of grade 4",
+      attempts: answered([...familiesOf(3, 19), ...familiesOf(4, 16)]),
       covered: 4,
       ceiling: 5,
     },
     {
-      name: "eighteen of grade 3, all answered wrong",
-      attempts: familiesOf(3, 18).map((id, i) => outcome(id, i, false)),
+      name: "nineteen of grade 3, all answered wrong",
+      attempts: familiesOf(3, 19).map((id, i) => outcome(id, i, false)),
       covered: null,
       ceiling: 3,
     },

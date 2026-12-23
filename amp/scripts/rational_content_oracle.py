@@ -17,7 +17,7 @@ FACETS = {
     'rational-power': 'rational-exponents.rational-base-fractional-powers',
 }
 PLACEMENT = {
-    'signed-addition': ('7', 'number', {'signed-numbers', 'fraction-addition'}),
+    'signed-addition': ('7', 'number', {'signed-numbers', 'fraction-addition', 'absolute-value'}),
     'signed-multiplication': ('7', 'number', {'signed-addition', 'fraction-division'}),
     'complex-fractions': ('7', 'fractions', {'fraction-division', 'signed-multiplication'}),
     'rational-exponents': ('algebra-2', 'algebra', {'exponent-laws', 'approximate-roots', 'factors-multiples'}),
