@@ -106,8 +106,10 @@ const heartbeatParams = (body: unknown) => {
 
 /** Credits a student's heartbeat to the student's clock: the last moment any
  * of their sign-ins was credited, so two devices at once are never credited
- * the same minute twice. Returns false when the token isn't a live
- * student's. */
+ * the same minute twice. One student's heartbeats take turns (a lock on the
+ * student, held to the commit), so two that arrive together cannot both read
+ * the clock before either moves it: the second reads what the first wrote.
+ * Returns false when the token isn't a live student's. */
 export async function recordHeartbeat(
   pool: Pool,
   token: string,
@@ -115,25 +117,41 @@ export async function recordHeartbeat(
 ): Promise<boolean> {
   const params = heartbeatParams(body);
   if (!/^st_[A-Za-z0-9_-]{43}$/.test(token)) return false;
-  const { rows } = await pool.query(
-    `WITH live AS (
-       SELECT s.id,s.person_id,p.learner_id,p.timezone,
-         (SELECT max(o.last_seen_at) FROM amp_student_sessions o WHERE o.person_id=s.person_id) AS previous
-       FROM amp_student_sessions s
-       JOIN amp_people p ON p.id=s.person_id
-       JOIN amp_learners l ON l.id=p.learner_id AND l.deleted_at IS NULL
-       WHERE s.token_hash=$5 AND s.revoked_at IS NULL AND s.expires_at>now()
-         AND p.deleted_at IS NULL AND ${ACTIVE_STUDENT}
-       FOR UPDATE OF s
-     ), ${HEARTBEAT_CREDIT}, touched AS (
-       UPDATE amp_student_sessions s SET last_seen_at=now() FROM live WHERE s.id=live.id
-     ), demo_seen AS (
-       ${touchDemoOfPersonSql("(SELECT person_id FROM live)")}
-     ), ${helpEventsCte(4)}, ${liveHeartbeatCte(4)}
-     SELECT count(*)::int AS live FROM live`,
-    [...params, hashStudentToken(token)],
-  );
-  return rows[0].live === 1;
+  const hash = hashStudentToken(token);
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    await client.query(
+      `SELECT pg_advisory_xact_lock(hashtextextended('student-clock:'||s.person_id::text,0))
+       FROM amp_student_sessions s WHERE s.token_hash=$1`,
+      [hash],
+    );
+    const { rows } = await client.query(
+      `WITH live AS (
+         SELECT s.id,s.person_id,p.learner_id,p.timezone,
+           (SELECT max(o.last_seen_at) FROM amp_student_sessions o WHERE o.person_id=s.person_id) AS previous
+         FROM amp_student_sessions s
+         JOIN amp_people p ON p.id=s.person_id
+         JOIN amp_learners l ON l.id=p.learner_id AND l.deleted_at IS NULL
+         WHERE s.token_hash=$5 AND s.revoked_at IS NULL AND s.expires_at>now()
+           AND p.deleted_at IS NULL AND ${ACTIVE_STUDENT}
+         FOR UPDATE OF s
+       ), ${HEARTBEAT_CREDIT}, touched AS (
+         UPDATE amp_student_sessions s SET last_seen_at=now() FROM live WHERE s.id=live.id
+       ), demo_seen AS (
+         ${touchDemoOfPersonSql("(SELECT person_id FROM live)")}
+       ), ${helpEventsCte(4)}, ${liveHeartbeatCte(4)}
+       SELECT count(*)::int AS live FROM live`,
+      [...params, hash],
+    );
+    await client.query("COMMIT");
+    return rows[0].live === 1;
+  } catch (error) {
+    await client.query("ROLLBACK").catch(() => {});
+    throw error;
+  } finally {
+    client.release();
+  }
 }
 
 /** Credits a heartbeat sent on an account's own sign-in to a learner who is

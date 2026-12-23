@@ -517,5 +517,55 @@ test(
         );
       },
     );
+
+    await t.test(
+      "two devices in the same instant: the heartbeats take turns, the minute counts once",
+      async () => {
+        const student = await enrolled();
+        const second = await student.device();
+        await age(student.personId, 60);
+        // Both arrive while the student's sign-ins are held, so both have
+        // started before either can be credited.
+        const holder = await db.connect();
+        try {
+          await holder.query("BEGIN");
+          const holding = (await holder.query("SELECT pg_backend_pid() AS pid"))
+            .rows[0].pid as number;
+          await holder.query(
+            "SELECT 1 FROM amp_student_sessions WHERE person_id=$1 FOR UPDATE",
+            [student.personId],
+          );
+          // `inject` starts on `then`.
+          const both = [student.token, second].map((token) =>
+            post(token, {
+              deltas: [{ surface: "practice", activeMs: 60_000 }],
+            }).then((response) => response),
+          );
+          const waiting = async () =>
+            (
+              await db.query(
+                // Behind the holder, or behind the heartbeat that is.
+                `SELECT count(*)::int AS n FROM pg_stat_activity a
+                 WHERE $1=ANY(pg_blocking_pids(a.pid)) OR EXISTS(
+                   SELECT 1 FROM unnest(pg_blocking_pids(a.pid)) b(pid)
+                   WHERE $1=ANY(pg_blocking_pids(b.pid)))`,
+                [holding],
+              )
+            ).rows[0].n as number;
+          for (let tries = 0; tries < 200 && (await waiting()) < 2; tries++)
+            await new Promise((resolve) => setTimeout(resolve, 25));
+          assert.equal(await waiting(), 2, "both heartbeats wait their turn");
+          await holder.query("COMMIT");
+          for (const response of await Promise.all(both))
+            assert.equal(response.statusCode, 204, response.body);
+        } finally {
+          await holder.query("ROLLBACK").catch(() => {});
+          holder.release();
+        }
+        // The first is credited its minute; the second, the slack at most.
+        const total = await stored(student.learnerId);
+        assert.ok(total >= 60_000 && total <= 66_000, String(total));
+      },
+    );
   },
 );

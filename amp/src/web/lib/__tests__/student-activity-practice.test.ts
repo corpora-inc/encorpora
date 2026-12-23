@@ -112,6 +112,36 @@ test("quiet minutes in a game are not thought; a minute on the problem after it 
   expect(counted("practice")).toBe(MINUTE + 30_000);
 });
 
+test("one learner's quiet minutes are never the next learner's thought", async () => {
+  type Sent = { url: string; deltas: Delta[] };
+  const sentTo = (url: string) =>
+    fetchMock.mock.calls
+      .map(([to, init]) => ({
+        url: to,
+        deltas: JSON.parse(init.body as string).deltas,
+      }))
+      .filter((sent: Sent) => sent.url === url)
+      .flatMap((sent: Sent) => sent.deltas)
+      .reduce((sum, delta) => sum + delta.activeMs, 0);
+  let chosen = { url: "/first", token: "t" };
+  const activity = startActivity(() => chosen);
+  noteActiveProblem("problem-1");
+  touch();
+  await vi.advanceTimersByTimeAsync(4 * MINUTE);
+  // Another learner is chosen with no touch on the page (the browser's
+  // Back): the first one's four minutes stay as counted, one minute.
+  activity.flush(chosen);
+  chosen = { url: "/second", token: "t" };
+  noteActiveProblem("problem-2");
+  await vi.advanceTimersByTimeAsync(30_000);
+  touch();
+  await vi.advanceTimersByTimeAsync(30_000);
+  activity.stop();
+  await vi.runOnlyPendingTimersAsync();
+  expect(sentTo("/first")).toBe(MINUTE);
+  expect(sentTo("/second")).toBe(MINUTE);
+});
+
 test("practice's screen with no problem on it is not thought about one", async () => {
   const activity = start();
   touch();

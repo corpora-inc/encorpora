@@ -361,6 +361,9 @@ export function startActivity(
   return {
     flush(to: Destination) {
       void send(true, to);
+      // Another learner is next. The quiet time so far was this one's, who
+      // did not go on with it: none of it is the next learner's thought.
+      clock.restartQuiet();
     },
     navigate(path: string) {
       const next = surfaceOf(path.split(/[?#]/)[0]);
