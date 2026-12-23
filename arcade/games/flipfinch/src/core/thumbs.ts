@@ -23,7 +23,8 @@ export const thumbs = (rival: RivalId, garden: GardenId, games: number, ease = 0
           const hint = hintFor(garden, s)
           hint.think(60_000)
           match.hints += 1
-          return stream(seed, `lit ${match.moves.length}`).pick(hint.places())
+          const lit = hint.places()
+          return lit.length > 0 ? stream(seed, `lit ${match.moves.length}`).pick(lit) : null
         },
       })
     },

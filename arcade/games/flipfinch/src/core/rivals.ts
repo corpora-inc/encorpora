@@ -60,7 +60,7 @@ export function opponent(id: RivalId, garden: GardenId): Opponent<State, number>
 // ─── A hint ──────────────────────────────────────────────────────────────────
 
 /** To the end: a hint is given only where the match can be counted out while a child waits. */
-const TO_THE_END = { depth: 20, nodes: 60_000, margin: Number.POSITIVE_INFINITY } as const
+const TO_THE_END = { depth: 20, nodes: 120_000, margin: Number.POSITIVE_INFINITY } as const
 /** Among places that end alike, which is the plainer. */
 const GLANCE = { depth: 4, nodes: 3_000, margin: Number.POSITIVE_INFINITY } as const
 const small = (s: State) => s.board.perches.length <= 16
@@ -75,6 +75,12 @@ export const hintsIn = (s: State): number => (small(s) ? 1 : 2)
  * often than one who did not (tools/hints.ts).
  */
 export const hintsOpen = (s: State): boolean => emptyLeft(s) <= (small(s) ? 12 : 10)
+/** How near they are, 0 at the first bird to 1 when they open. */
+export const hintsNear = (s: State): number => {
+  const from = s.board.perches.length - 4
+  const to = small(s) ? 12 : 10
+  return from <= to ? 1 : Math.max(0, Math.min(1, (from - emptyLeft(s)) / (from - to)))
+}
 /** The last birds are the child's own. */
 const hintsShut = (s: State): boolean => emptyLeft(s) <= (small(s) ? 5 : 4)
 /** How many are left to ask for, now or later in the match. */
@@ -83,7 +89,7 @@ export const canHint = (s: State, given: number): boolean => hintsLeft(s, given)
 /** What a position is worth to whoever knows how it ends: won, shared, lost. */
 const ending = (score: number) => (score >= PROVEN ? 1 : score <= -PROVEN ? -1 : 0)
 export type Hint = Thinker<number> & {
-  /** The places to light, best first. */
+  /** The places to light, best first. None, if the count was not finished: nothing is shown that is only guessed. */
   readonly places: () => readonly number[]
 }
 /**
@@ -97,16 +103,18 @@ export function hintFor(garden: GardenId, s: State): Hint {
   const end = new Search(rulesOf(garden), s, TO_THE_END)
   const look = new Search(rulesOf(garden), s, GLANCE)
   const places = () => {
-    const known = new Map(end.solved ? end.scores.map((x) => [x.move, ending(x.score)]) : [])
+    const known = new Map(end.scores.map((x) => [x.move, ending(x.score)]))
     const top = Math.max(...known.values())
-    const sound = look.scores.filter((x) => known.size === 0 || known.get(x.move) === top)
+    // The search stops, too, once every place is known to end the same way.
+    if (!end.solved && top !== -1) return []
+    const sound = look.scores.filter((x) => known.get(x.move) === top)
     const [best] = sound
-    if (!best) throw new Error("flipfinch: there is no place to show")
+    if (!best) return []
     return sound.filter((x) => x.score >= best.score - UNIT).slice(0, LIT).map((x) => x.move)
   }
   return {
     think: (ms, clock) => end.think(ms, clock) && look.think(ms, clock),
-    decide: () => places()[0] as number,
+    decide: () => places()[0] ?? (s.moves[0] as number),
     places,
   }
 }
@@ -171,7 +179,8 @@ export function playOut(of: { readonly rival: RivalId; readonly garden: GardenId
       const hint = hintFor(of.garden, match.state)
       hint.think(60_000)
       match.hints += 1
-      match.play(childMove(of.child, of.garden, match.state, of.seed, match.moves.length, hint.places()))
+      const lit = hint.places()
+      match.play(childMove(of.child, of.garden, match.state, of.seed, match.moves.length, lit.length > 0 ? lit : undefined))
     } else if (match.mine) match.play(childMove(of.child, of.garden, match.state, of.seed, match.moves.length))
     else match.tick(10, 60_000)
   }

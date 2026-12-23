@@ -6,7 +6,7 @@
 //     node tools/layout.ts [--wide]
 
 import { walkGame } from "../../../parts/layout-tool/index.ts"
-import { emptyLeft, type GardenId, gardenName, seat, turning } from "../src/core/board.ts"
+import { deal, emptyLeft, type GardenId, gardenName, riddleAgain, RIDDLES, seat, turning } from "../src/core/board.ts"
 import { FEATS } from "../src/core/feats.ts"
 import { playOut, replay, rivalOf } from "../src/core/rivals.ts"
 import { RIDDLE_STOP, riddleRound, TOUR } from "../src/core/tour.ts"
@@ -24,7 +24,7 @@ function nearlyFull(garden: GardenId) {
   const seed = 7
   const match = playOut({ ...(TOUR[stop] as (typeof TOUR)[number]), seed, side: seat(garden, seed), ease: 0, child: "middle" })
   const states = replay(match, garden)
-  const at = states.findLastIndex((s) => emptyLeft(s) >= 4 && s.turn === match.side && s.moves.length > 0)
+  const at = states.findLastIndex((s) => emptyLeft(s) >= 6 && s.turn === match.side && s.moves.length > 0)
   return { stop, wilds: 0, round: 0, match: { ...match.data(), moves: match.moves.slice(0, at) } }
 }
 
@@ -66,6 +66,7 @@ const WATCH = `
       const bird = mark.parentElement.querySelector(".rival-art")
       if (bird && box(mark).left < box(bird).right - 1 && box(mark).bottom > box(bird).top + 1) faults.push(at + ": eggs over " + mark.parentElement.getAttribute("aria-label"))
     }
+    for (const look of innerHeight < 420 ? document.querySelectorAll(".look canvas.swatch-art") : []) if (box(look).height < 48) faults.push(at + ": a look " + Math.round(box(look).height) + " px tall")
     for (const words of document.querySelectorAll(".look .earn, .look .price")) {
       const card = box(words.closest(".look"))
       if (box(words).left < card.left + 5 || box(words).right > card.right - 5) faults.push(at + ": " + words.textContent + " at the edge of its card")
@@ -162,7 +163,31 @@ await walkGame({ dir: new URL("..", import.meta.url), name: "layout", query: "re
   await w.test(`T.start(${RIDDLE_STOP})`)
   await w.see(".hud:not([hidden])")
   await w.host("pause()")
+  await w.sweep("a riddle is set")
+  await w.host("resume()")
+  await w.rest(3200)
+  await w.host("pause()")
   await w.sweep("a riddle")
+  await w.host("resume()")
+  await w.tap(".hint")
+  await w.host("pause()")
+  await w.sweep("a riddle, counted")
+  await w.host("resume()")
+  await w.tap(".menu-btn")
+  await w.see(".sheet:not([hidden])")
+  await w.sweep("menu, a riddle")
+  await w.key("Escape")
+  // Tried and missed: that place is shut.
+  await w.test(`T.start(${RIDDLE_STOP}, undefined, ${riddleAgain(3, deal("riddle", 3).moves.find((m) => m !== RIDDLES[3][3]))})`)
+  await w.rest(3200)
+  await w.host("pause()")
+  await w.sweep("a riddle, one place shut")
+  await w.host("resume()")
+  // The lamp at the start of a large tower waits; it does not look spent.
+  await w.test(`T.start(${stopIn("great")})`)
+  await w.rest(2500)
+  await w.host("pause()")
+  await w.sweep("the lamp, waiting")
   await w.host("resume()")
 
   await w.seed(playing)
@@ -173,6 +198,14 @@ await walkGame({ dir: new URL("..", import.meta.url), name: "layout", query: "re
     await w.host("pause()")
     await w.sweep(`in play, ${garden}`)
     await w.host("resume()")
+    await w.rest(500)
+    if (garden === "great") {
+      await w.tap(".hint")
+      await w.rest(4000)
+      await w.host("pause()")
+      await w.sweep("a hint, great")
+      await w.host("resume()")
+    }
   }
   await w.test("T.start(0)")
   for (let i = 0; i < 60 && !(await w.has(".match-card")); i++) {

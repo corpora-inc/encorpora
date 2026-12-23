@@ -9,10 +9,10 @@ import { deal, emptyLeft, type GardenId, GARDENS, place, rulesOf, type State } f
 import { canHint, childMove, hintFor, hintsIn, hintsLeft, hintTrial, type RivalId } from "./rivals.ts"
 
 const ends = (garden: GardenId, s: State) => new Search(rulesOf(garden), s, { depth: 20, nodes: 400_000, margin: Number.POSITIVE_INFINITY }).finish()
-const lit = (garden: GardenId, s: State) => {
+const lit = (garden: GardenId, s: State, mayBeNone = false) => {
   const hint = hintFor(garden, s)
   hint.think(60_000)
-  assert.ok(hint.places().includes(hint.decide()))
+  if (!mayBeNone) assert.ok(hint.places().includes(hint.decide()))
   return hint.places()
 }
 
@@ -84,4 +84,27 @@ test("each tower's hints light one to three places, all of them open", () => {
       s = place(s, childMove("careless", id, s, 3, n))
     }
   }
+})
+test("a count that is not finished shows nothing: a guess is never given for a hint", () => {
+  let hints = 0
+  for (const garden of ["great", "rose", "palace"] as const) for (let seed = 100; seed < 112; seed++) {
+    let s = deal(garden, seed)
+    for (let n = 0; s.moves.length > 0; n++) {
+      if (canHint(s, 0)) {
+        const { solved, scores } = ends(garden, s)
+        const best = scores[0]?.score ?? 0
+        for (const p of lit(garden, s, true)) {
+          hints += 1
+          assert.ok(solved || best <= -PROVEN)
+          const how = (x: number) => (x >= PROVEN ? 1 : x <= -PROVEN ? -1 : 0)
+          assert.equal(how(scores.find((x) => x.move === p)?.score ?? 0), how(best), `${garden} ${seed}, move ${n}`)
+        }
+      }
+      s = place(s, childMove("middle", garden, s, seed, n))
+    }
+  }
+  assert.ok(hints > 100)
+  // Given no room to count in, it says nothing at all.
+  const s = deal("great", 1)
+  assert.deepEqual(hintFor("great", s).places(), [])
 })

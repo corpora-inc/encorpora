@@ -20,3 +20,13 @@ test("choosing gets plainly further than tapping whatever is lit", async () => {
   const [none, some] = [await stops("mindless"), await stops("careless")]
   assert.ok(none < some * 0.75, `${none} against ${some}`)
 })
+test("over a career, taking every hint and thinking of nothing gets less far than a careless child alone, with fewer eggs", async () => {
+  const far = async (child: "mindless" | "careless", asks: boolean) => {
+    const all = await Promise.all([1, 2].map((salt) => live(child, 40, salt, asks)))
+    const sum = (what: string) => all.reduce((n, c) => n + (c.sessions.at(-1)?.totals[what] ?? 0), 0)
+    return { stops: sum("stop"), eggs: sum("egg") }
+  }
+  const [helped, alone] = [await far("mindless", true), await far("careless", false)]
+  assert.ok(helped.stops < alone.stops * 0.9, `${helped.stops} stops against ${alone.stops}`)
+  assert.ok(helped.eggs < alone.eggs * 0.7, `${helped.eggs} eggs against ${alone.eggs}`)
+})

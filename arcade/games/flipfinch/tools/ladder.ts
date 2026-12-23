@@ -11,7 +11,7 @@ import { type ChildId, playOut, RIVALS, wonBy } from "../src/core/rivals.ts"
 import { type GardenId, seat } from "../src/core/board.ts"
 
 if (process.argv.includes("--thumbs")) {
-  for (const [rival, garden, ease] of [["pud", "sill", 0], ["pud", "nests", 0], ["crumb", "court", 0], ["wicket", "court", 0], ["soot", "court", EASE_MOST]] as const) console.log(`${childTable(thumbs(rival, garden, 100, ease))}\n`)
+  for (const [rival, garden, ease] of [["pud", "sill", 0], ["pud", "pools", 0], ["crumb", "court", 0], ["wicket", "court", 0], ["soot", "court", EASE_MOST]] as const) console.log(`${childTable(thumbs(rival, garden, 100, ease))}\n`)
   process.exit(0)
 }
 const games = Number(process.argv[2] ?? 60)

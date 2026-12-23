@@ -9,8 +9,8 @@ import { centerOf, type Grid } from "../../../../parts/grid/index.ts"
 import { fakeArcade } from "../../../../parts/seam/fake.ts"
 import { FakeElement, fakePage } from "../../../../parts/shell/page.ts"
 import type { Match } from "../../../../parts/turns/index.ts"
-import { deal, type State } from "../core/board.ts"
-import { riddleRound, TOUR } from "../core/tour.ts"
+import { deal, RIDDLES, type State } from "../core/board.ts"
+import { RIDDLE_STOP, riddleRound, TOUR } from "../core/tour.ts"
 import { fullSave } from "../full.ts"
 import { SAVE, type SaveData } from "../save.ts"
 import { startGame } from "./app.ts"
@@ -285,20 +285,23 @@ test("a riddle comes after so many matches, asks once, and Again is the same one
   assert.equal(first.mine, true)
   page.press("h")
   frames(2)
-  assert.deepEqual([first.hints, page.one(".hint")?.disabled], [0, true], "no hint: it would be the answer")
+  assert.equal(first.hints, 0, "no hint: it would be the answer")
   const canvas = page.one(".stage") as FakeElement
   for (let i = 0; i < 400 && first.over === null; i++) {
-    if (first.mine) page.tap(canvas, centerOf(hook().grid(), first.state.moves[0] as number))
+    // Not the answer: the first other place, and then whatever is lit.
+    if (first.mine) page.tap(canvas, centerOf(hook().grid(), first.state.moves.find((m) => m !== RIDDLES[2]?.[3]) as number))
     frames(0.5)
   }
   frames(6)
   assert.ok(page.one(".match-card"))
-  if (!page.one(".match-card.won")) {
-    assert.ok(page.one(".told-row"))
-    page.one(".match-card .primary")?.click()
-    frames(1)
-    assert.deepEqual(hook().match().state.cells, deal("riddle", 2).cells)
-  }
+  assert.notEqual(first.over, first.side)
+  assert.ok(page.one(".told-row"))
+  const tried = first.moves[0] as number
+  page.one(".primary")?.click()
+  frames(1)
+  const again = hook().match()
+  assert.deepEqual(again.state.cells, deal("riddle", 2).cells)
+  assert.deepEqual(deal("riddle", 2).moves.filter((m) => !again.state.moves.includes(m)), [tried], "the place that was tried is shut")
 })
 test("the pages breathe: the bird that is next, the finch, the look that is on; and not with reduced motion", async () => {
   for (const reducedMotion of [false, true]) {
@@ -313,4 +316,41 @@ test("the pages breathe: the bird that is next, the finch, the look that is on; 
       page.one(".close-x")?.click()
     }
   }
+})
+test("in a large tower the lamp waits and fills; touched before it is full it counts birds, and spends nothing", async () => {
+  const { page, settle, frames, hook } = open()
+  await settle()
+  hook().start(TOUR.findIndex((s) => s.garden === "great"))
+  const match = hook().match()
+  const lamp = page.one(".hint") as FakeElement
+  const label = () => lamp.getAttribute("aria-label")
+  for (let i = 0; i < 4000 && match.over === null; i++) {
+    frames(0.1)
+    if (!match.mine || lamp.disabled) continue
+    const left = match.state.board.perches.length - match.state.counts[0] - match.state.counts[1]
+    if (left > 10) {
+      assert.match(lamp.className, /waiting/)
+      assert.equal(label(), "Show how many would turn")
+      lamp.click()
+      frames(0.1)
+      assert.equal(match.hints, 0)
+    } else if (left > 4 && match.state.moves.length > 1) {
+      assert.match(lamp.className, /ready/)
+      assert.equal(label(), "Show me good places")
+      lamp.click()
+      frames(3)
+      assert.equal(match.hints, 1)
+      return
+    }
+    hook().move()
+  }
+  assert.fail("it was never lit")
+})
+test("the menu of a riddle says what a riddle asks, and not how the bird plays when it plays its own way", async () => {
+  const { page, settle, frames, hook } = open()
+  await settle()
+  hook().start(RIDDLE_STOP)
+  frames(1)
+  page.one(".menu-btn")?.click()
+  assert.match(page.one(".menu-who")?.textContent ?? "", /one landing wins/)
 })

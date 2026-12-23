@@ -250,21 +250,40 @@ export const seat = (garden: GardenId, seed: number): Side => (garden === "riddl
 /**
  * Riddles: a tower with a few places left and the child to move, where one
  * landing wins against anybody and every other does not (./riddles.test.ts
- * plays them all out). Which tower, from which seed, and how many are left.
+ * plays them all out). In the first ten it is also where the most birds turn,
+ * so that looking pays; after them it is where fewer do. Which tower, from
+ * which seed, how many places are left, and the answer.
  */
 export const RIDDLES = [
-  ["sill", 37, 4], ["cradle", 8, 5], ["kite", 18, 5], ["court", 50, 5],
-  ["nests", 37, 5], ["pools", 53, 6], ["glass", 49, 6], ["star", 1, 6],
-  ["walk", 118, 6], ["bridge", 93, 6], ["eggs", 28, 7], ["wheel", 108, 6],
-  ["steps", 74, 6], ["rose", 87, 7], ["crown", 69, 7], ["great", 33, 7],
-] as const satisfies readonly (readonly [Exclude<GardenId, "wild" | "riddle">, number, number])[]
+  ["sill", 791, 5, 0], ["kite", 589, 7, 3], ["cradle", 1178, 6, 3], ["glass", 213, 5, 1],
+  ["court", 116, 6, 30], ["nests", 130, 6, 5], ["pools", 255, 5, 34], ["star", 39, 5, 1],
+  ["bridge", 104, 6, 5], ["wheel", 78, 8, 38], ["eggs", 3523, 8, 30], ["walk", 1051, 6, 28],
+  ["steps", 639, 8, 58], ["rose", 190, 7, 58], ["crown", 292, 7, 3], ["great", 297, 8, 0],
+] as const satisfies readonly (readonly [Exclude<GardenId, "wild" | "riddle">, number, number, number])[]
 /** Played by nobody in particular until so many places are left. */
-function riddle(n: number): State {
+function riddleOf(n: number): State {
   const [garden, seed, left] = RIDDLES[n % RIDDLES.length] as (typeof RIDDLES)[number]
   const rng = stream(seed, "riddle")
   let s = deal(garden, seed)
   while (s.moves.length > 0 && emptyLeft(s) > left) s = place(s, rng.pick(s.moves))
   return { ...s, last: null, passed: false }
+}
+/** `seed`: which riddle, and above that a bit for each of its places that is shut: the first landing cannot be there. */
+function riddle(seed: number): State {
+  const s = riddleOf(seed)
+  const shut = Math.floor(seed / RIDDLES.length)
+  return { ...s, moves: s.moves.filter((_, i) => ((shut >> i) & 1) === 0) }
+}
+/** The places of this riddle that are shut. */
+export const riddleShut = (seed: number): readonly number[] => {
+  const open = riddle(seed).moves
+  return riddleOf(seed).moves.filter((c) => !open.includes(c))
+}
+/** The same riddle for another try, after `first` was tried and did not win: that place is shut. Never the answer, and two are always left to choose from. */
+export function riddleAgain(seed: number, first: number | undefined): number {
+  const answer = (RIDDLES[seed % RIDDLES.length] as (typeof RIDDLES)[number])[3]
+  const i = first === undefined || first === answer || riddle(seed).moves.length <= 2 ? -1 : riddleOf(seed).moves.indexOf(first)
+  return i < 0 ? seed : (Math.floor(seed / RIDDLES.length) | (1 << i)) * RIDDLES.length + (seed % RIDDLES.length)
 }
 
 /** The first position of a garden for this seed: which way round it lies, and how the first four birds stand. */

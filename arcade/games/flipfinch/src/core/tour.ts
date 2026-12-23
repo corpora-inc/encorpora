@@ -15,7 +15,7 @@ export const TOUR: readonly Stop[] = [
   ...at("pud", "court"),
   ...at("crumb", "cradle"),
   ...at("wicket", "sill", "court"),
-  ...at("pud", "nests"),
+  ...at("pud", "pools"),
   ...at("crumb", "court"),
   ...at("rosehip", "cradle"),
   ...at("wicket", "pools"),
@@ -75,6 +75,12 @@ export const riddleAt = (games: number): number | null => (games >= FIRST_RIDDLE
 export const riddlesMet = (games: number): number => (games <= FIRST_RIDDLE ? 0 : Math.min(RIDDLES.length, Math.floor((games - FIRST_RIDDLE - 1) / RIDDLE_EVERY) + 1))
 export const riddleRound = (n: number): number => FIRST_RIDDLE + n * RIDDLE_EVERY
 
+/** Who sets it: the eight in turn, but only one the child has met. */
+const riddler = (n: number, met: readonly RivalId[]): RivalId => {
+  const { id } = RIVALS[n % RIVALS.length] as (typeof RIVALS)[number]
+  return met.includes(id) ? id : (met[n % met.length] ?? "pud")
+}
+
 /** Gardens past the end of the tour, and how many wins out there open each: a new one every few visits, to the hundredth. */
 export const FAR: readonly { readonly garden: GardenId; readonly wins: number }[] = (["wheel", "sieve", "eggs", "steps", "pair", "wings", "crowd", "sun", "arrow", "market", "moon", "palace"] as const).map((garden, i) => ({ garden, wins: i * 8 }))
 export const farOpen = (won: Won, wilds: number): GardenId[] => (stopsWon(won) < TOUR.length ? [] : FAR.filter((f) => wilds >= f.wins).map((f) => f.garden))
@@ -83,12 +89,13 @@ export const farOpen = (won: Won, wilds: number): GardenId[] => (stopsWon(won) <
  * Where a match is: a stop of the tour, or past its end (`TOUR.length`), where
  * it goes on. Out there the newest garden comes until it has been won in, and
  * then any of them, or one nobody has seen; the bird is the next one round,
- * won or lost. `wilds`: wins out there; `round`: matches in all.
+ * won or lost. `wilds`: wins out there; `round`: matches in all; `won`: what
+ * has been, so that a riddle is set by a bird the child knows.
  */
-export function stopAt(i: number, wilds: number, round: number): Stop {
+export function stopAt(i: number, wilds: number, round: number, won: Won = TOUR.map(() => 1)): Stop {
   const stop = TOUR[i]
   if (stop) return stop
-  if (i === RIDDLE_STOP) return { rival: (RIVALS[(riddleAt(round) ?? 0) % RIVALS.length] as (typeof RIVALS)[number]).id, garden: "riddle" }
+  if (i === RIDDLE_STOP) return { rival: riddler(riddleAt(round) ?? 0, birdsMet(won)), garden: "riddle" }
   const rival = (RIVALS[2 + (round % (RIVALS.length - 2))] as (typeof RIVALS)[number]).id
   const open = FAR.filter((f) => wilds >= f.wins)
   const newest = open.at(-1)

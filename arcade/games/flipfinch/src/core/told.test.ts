@@ -28,7 +28,7 @@ test("fifty matches that were not won each have something the child did, it is s
       if (t.kind === "ways") assert.equal(t.at.last?.ways, count)
       if (t.kind === "ahead") assert.equal(t.at.counts[side] - t.at.counts[side === 0 ? 1 : 0], count)
       if (t.kind === "shut") assert.ok(t.at.passed && t.at.turn === side)
-      if (t.kind === "nest" || t.kind === "corner") assert.equal(t.at.board.perches.filter((c) => (t.kind === "nest" ? t.at.board.nest[c] : t.at.board.safe[c]) && t.at.cells[c] === birdOf(side)).length, count)
+      if (t.kind === "nest" || t.kind === "corner") assert.equal(t.at.board.perches.filter((c) => (t.kind === "nest" ? t.at.board.nest[c] : t.at.board.safe[c]) && t.at.cells[c] === birdOf(side) && states[0]?.cells[c] !== birdOf(side)).length, count)
       assert.ok(t.say.length <= 34, t.say)
     }
   }

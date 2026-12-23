@@ -257,6 +257,23 @@ body {
 .hint {
   position: relative;
 }
+/* A hint waits until the tower is nearly full: the lamp fills with it, and its eggs open when it is lit. */
+.hint.waiting {
+  background: linear-gradient(to top, rgba(242, 180, 64, 0.55) var(--fill), var(--paper) var(--fill));
+}
+.hint.ready {
+  background: linear-gradient(rgba(242, 180, 64, 0.55), rgba(242, 180, 64, 0.55)), var(--paper);
+  animation: lit 420ms ease-out 2;
+}
+@keyframes lit {
+  50% {
+    transform: translateY(-9px);
+  }
+}
+.hint.waiting .pips i {
+  background: var(--paper);
+  border-style: dashed;
+}
 .pips {
   position: absolute;
   left: 0;
@@ -328,10 +345,32 @@ body {
 .short .lean {
   height: 11px;
 }
+/* A phone on its side: it speaks above its head, for the moment it speaks in place of the clock. */
 @media (max-height: 420px) {
-  /* No room for talk beside the board on a phone on its side: what it says is said by the board too. */
   .short .bubble {
-    display: none;
+    padding: 4px 8px;
+    font-size: 13px;
+    line-height: 1.12;
+  }
+  .short .bar:has(+ .strip .bubble.on) .hud-left {
+    visibility: hidden;
+  }
+}
+@media (max-height: 300px) {
+  .short .strip {
+    gap: 2px;
+  }
+  .short .bubble {
+    padding: 3px 7px;
+    font-size: 12px;
+  }
+  .short .face {
+    width: 54px;
+    height: 54px;
+  }
+  .short .helps .round-btn {
+    width: 45px;
+    height: 45px;
   }
 }
 @media (max-width: 350px) {
@@ -643,8 +682,39 @@ body {
     grid-template-columns: repeat(5, 1fr);
   }
 }
+/* On its side: the look at the left, and beside it what it asks, one under another. */
+@media (max-width: 700px) and (max-height: 420px) {
+  .look .swatch-art {
+    --s: min(calc(100cqh - 30px), 54cqw, 64px);
+  }
+  .look:has(.price, .earn) {
+    display: grid;
+    grid-template-columns: auto auto;
+    align-content: center;
+    justify-content: center;
+    gap: 2px 4px;
+  }
+  .look:has(.price, .earn) .swatch-art {
+    grid-row: 1;
+  }
+  .look:has(.price, .earn) .look-name {
+    grid-row: 2;
+    grid-column: 1 / 3;
+    justify-self: center;
+  }
+  .look:has(.price, .earn) .look-foot {
+    grid-row: 1;
+    grid-column: 2;
+    flex-direction: column;
+    height: auto;
+    gap: 3px;
+  }
+  .look .earn {
+    flex-direction: column;
+  }
+}
 /* Three figures of three and a price: one over the other, where a card is narrow. */
-@media (max-width: 350px), (max-width: 700px) and (max-height: 420px) {
+@media (max-width: 350px) {
   .look .swatch-art {
     --s: min(calc(100cqh - 62px), 86cqw, 140px);
   }

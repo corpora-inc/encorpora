@@ -34,21 +34,21 @@ export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.j
   isGoing(stop: number): boolean {
     return this.save.going.some((g) => g.stop === stop)
   }
-  /** Sit down at a stop: to the match left there, or a new one. `which`: the riddle set in that round, if not the one that is next. */
-  sit(stop: number, seed = Math.floor(Math.random() * 2 ** 31), which?: number): Table {
+  /** Sit down at a stop: to the match left there, or a new one. `seed`: a riddle with places shut (`riddleAgain`). `which`: the riddle set in that round, if not the one that is next. */
+  sit(stop: number, seed?: number, which?: number): Table {
     const { save } = this
     const round = which ?? save.games
     const left = save.going.find((g) => g.stop === stop && (which === undefined || g.round === which))
     if (left) {
-      const of = stopAt(stop, left.wilds, left.round)
+      const of = stopAt(stop, left.wilds, left.round, save.won)
       const match = Match.from(rulesOf(of.garden), opponent(of.rival, of.garden), left.match)
       if (match && match.over === null) return { stop, wilds: left.wilds, round: left.round, of, match }
     }
-    const of = stopAt(stop, save.wilds, round)
+    const of = stopAt(stop, save.wilds, round, save.won)
     const bird = RIVALS.findIndex((r) => r.id === of.rival)
     save.met[bird] = (save.met[bird] ?? 0) + 1
     void this.store()
-    const from = stop === RIDDLE_STOP ? (riddleAt(round) ?? 0) : seed
+    const from = seed ?? (stop === RIDDLE_STOP ? (riddleAt(round) ?? 0) % RIDDLES.length : Math.floor(Math.random() * 2 ** 31))
     return { stop, wilds: save.wilds, round, of, match: new Match(rulesOf(of.garden), opponent(of.rival, of.garden), { seed: from, side: seat(of.garden, from), ease: easeOf(save.lost, of.rival) }) }
   }
   /** After every move: a match put down is there tomorrow. One with nothing of the child's in it is not worth keeping. */

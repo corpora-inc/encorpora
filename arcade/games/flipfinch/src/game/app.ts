@@ -12,9 +12,9 @@ import { Fresh } from "../../../../parts/rng/index.ts"
 import { take, wireHost } from "../../../../parts/seam/index.ts"
 import { badge, cardActions, cardSaid, cardTitle, clockText, closeButton, endRows, fill, fitWordmark, h, homeFoot, icon, level, lookCard, menuSheet, momentCard, playButton, playRooms, points, resultCard, Shell, syncOffer, tabs, tile, titleRooms, topbar, turnButton, wordmark } from "../../../../parts/shell/index.ts"
 import { otherSide, type Side } from "../../../../parts/turns/index.ts"
-import { birdOf, deal, emptyLeft, gardenName, place, RIDDLES, type State, turning } from "../core/board.ts"
+import { birdOf, deal, emptyLeft, gardenName, place, riddleAgain, RIDDLES, riddleShut, type State, turning } from "../core/board.ts"
 import { type Feat, FEATS } from "../core/feats.ts"
-import { canHint, childMove, type Hint, hintFor, hintsIn, hintsLeft, type RivalId, rivalOf, RIVALS } from "../core/rivals.ts"
+import { canHint, childMove, type Hint, hintFor, hintsIn, hintsLeft, hintsNear, hintsOpen, type RivalId, rivalOf, RIVALS } from "../core/rivals.ts"
 import { isOpen, RIDDLE_STOP, riddleRound, riddlesMet, stopAt, stopsWon, TOUR } from "../core/tour.ts"
 import { featsFound, GOLD } from "../save.ts"
 import { type Shelf, WARDROBE } from "../wardrobe.ts"
@@ -203,6 +203,8 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   let twice: number | null = null
   /** A touch where nobody can land: the places that are open show themselves. */
   let asked = 0
+  /** Asked before there is a hint to give: for so long each open place says how many would turn. */
+  let counting = 0
 
   function move(cell: number): void {
     if (!table || !myTurn() || !table.match.play(cell)) return
@@ -218,6 +220,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     const deed = s.last
     if (!deed) return
     hint = []
+    counting = 0
     still = 0
     hands.letGo()
     flock.play(deed, calm())
@@ -277,10 +280,11 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       const swell = calm() ? 1 : 1 + 0.09 * Math.sin(time * 4) + (asked > 0 ? 0.35 * Math.sin((asked / 0.7) * Math.PI) : 0)
       for (const cell of s.moves) {
         const at = centerOf(grid, toGrid(cell))
+        if (hint.includes(cell)) light(at.x, at.y)
         if (cell === looked) continue
         // Where a finch of yours may land: a small one waits there, in a ring.
         g.beginPath()
-        g.arc(at.x, at.y, r * 0.62 * swell, 0, 7)
+        g.arc(at.x, at.y, r * (counting > 0 ? 0.76 : 0.62) * swell, 0, 7)
         g.fillStyle = CREAM
         g.fill()
         g.strokeStyle = LINE
@@ -288,12 +292,23 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
         g.stroke()
         g.save()
         g.translate(at.x, at.y)
+        if (counting > 0) {
+          g.fillStyle = LINE
+          g.font = `800 ${Math.round(r * 1.1)}px "Trebuchet MS", sans-serif`
+          g.textAlign = "center"
+          g.textBaseline = "middle"
+          g.fillText(String(turning(s, cell).turned.length), 0, r * 0.06)
+        }
         // A riddle asks: which one?
-        if (table?.stop === RIDDLE_STOP) question(r * 0.42 * swell)
+        else if (table?.stop === RIDDLE_STOP) question(r * 0.42 * swell)
         else drawFinch(g, true, coat(), who, r * 0.42 * swell)
         g.restore()
       }
       if (looked >= 0 && s.moves.includes(looked)) preview(s, looked, r)
+      if (table?.stop === RIDDLE_STOP && table.match.moves.length === 0) for (const cell of riddleShut(table.match.seed)) {
+        const at = centerOf(grid, toGrid(cell))
+        boards(at.x - r * 0.92, at.y - r * 0.1, r * 1.84)
+      }
     }
     for (const [cell, p] of flock.perches.entries()) {
       if (p.bird === 0) continue
@@ -320,6 +335,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       if (last !== null && !flock.busy) lastMark(last, r)
       lesson(s, open)
       skipMark()
+      posedMark()
     }
     bits.draw(g)
   }
@@ -336,6 +352,76 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     g.fillStyle = "#a83a10"
     g.fill()
   }
+  /** The niche of a place a hint shows, full of light: seen from afar, and without color. */
+  function light(x: number, y: number): void {
+    const w = grid.cw * 0.47
+    g.beginPath()
+    g.roundRect(x - w, y - w, w * 2, w * 2, w * 0.3)
+    g.fillStyle = "#fff3a6"
+    g.fill()
+    g.strokeStyle = LINE
+    g.lineWidth = Math.max(2, grid.cw * 0.05)
+    g.stroke()
+  }
+  /** Two boards across a niche: nobody lands here now. */
+  function boards(x: number, y: number, w: number): void {
+    for (const dy of [0, 0.3]) {
+      g.beginPath()
+      g.roundRect(x, y + w * dy, w, w * 0.17, w * 0.045)
+      g.fillStyle = "#b9743f"
+      g.fill()
+      g.strokeStyle = LINE
+      g.lineWidth = Math.max(1.5, w * 0.034)
+      g.stroke()
+      g.fillStyle = LINE
+      for (const dx of [0.07, 0.89]) {
+        g.beginPath()
+        g.arc(x + w * dx, y + w * (dy + 0.085), w * 0.02, 0, 7)
+        g.fill()
+      }
+    }
+  }
+  /** A riddle has just been set: how long its picture stays. */
+  let posed = 0
+  const POSED = 2.8
+  /** What a riddle asks, with no words: three doors, and behind one of them an egg. */
+  function posedMark(): void {
+    if (posed <= 0) return
+    const { box } = grid
+    const s = Math.min(box.w, box.h) * 0.36
+    const [x, y] = [box.x + box.w / 2, box.y + box.h / 2]
+    panel(x, y, s)
+    const open = POSED - posed > 0.8
+    for (const i of [-1, 0, 1]) {
+      const at = x + i * s * 0.7
+      g.beginPath()
+      g.roundRect(at - s * 0.29, y - s * 0.44, s * 0.58, s * 0.88, [s * 0.29, s * 0.29, s * 0.04, s * 0.04])
+      g.fillStyle = i === 0 && open ? "#ffd24a" : "#d9a878"
+      g.fill()
+      g.strokeStyle = LINE
+      g.lineWidth = Math.max(1.5, s * 0.04)
+      g.stroke()
+      g.save()
+      g.translate(at, y + s * 0.02)
+      if (i === 0 && open) {
+        g.beginPath()
+        g.ellipse(0, s * 0.1, s * 0.17, s * 0.23, 0, 0, 7)
+        g.fillStyle = "#ffffff"
+        g.fill()
+        g.stroke()
+      } else question(s * 0.24)
+      g.restore()
+    }
+  }
+  function panel(x: number, y: number, s: number): void {
+    g.beginPath()
+    g.roundRect(x - s * 1.15, y - s * 0.68, s * 2.3, s * 1.36, s * 0.2)
+    g.fillStyle = CREAM
+    g.fill()
+    g.strokeStyle = LINE
+    g.lineWidth = Math.max(2, s * 0.045)
+    g.stroke()
+  }
   let last: number | null = null
   /** A side has nowhere to land and is passed over: whose, and how long the picture of it stays. */
   let skipped: { mine: boolean; left: number } | null = null
@@ -351,30 +437,10 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       drawFinch(g, mine, coat(), theirsNow(), s * 0.36, { wing, sing: 0, blink })
       g.restore()
     }
-    g.beginPath()
-    g.roundRect(x - s * 1.15, y - s * 0.68, s * 2.3, s * 1.36, s * 0.2)
-    g.fillStyle = CREAM
-    g.fill()
-    g.strokeStyle = LINE
-    g.lineWidth = Math.max(2, s * 0.045)
-    g.stroke()
+    panel(x, y, s)
     finch(-s * 0.58, s * 0.06, skipped.mine, 1, 0)
     // Asleep behind two boards: this one waits.
-    for (const dy of [0.2, 0.46]) {
-      g.beginPath()
-      g.roundRect(x - s * 1.02, y + s * (dy - 0.07), s * 0.88, s * 0.15, s * 0.04)
-      g.fillStyle = "#b9743f"
-      g.fill()
-      g.strokeStyle = LINE
-      g.lineWidth = Math.max(1.5, s * 0.03)
-      g.stroke()
-      g.fillStyle = LINE
-      for (const dx of [-0.96, -0.24]) {
-        g.beginPath()
-        g.arc(x + s * dx, y + s * (dy + 0.005), s * 0.018, 0, 7)
-        g.fill()
-      }
-    }
+    boards(x - s * 1.02, y + s * 0.13, s * 0.88)
     const hop = calm() ? 0 : Math.abs(Math.sin((1.9 - skipped.left) * 5))
     finch(s * 0.55, s * 0.12 - hop * s * 0.24, !skipped.mine, 0, hop * 0.8)
     // Two footprints: twice.
@@ -483,7 +549,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     if (!pen || !table) return
     pen.setTransform(1, 0, 0, 1, 0, 0)
     pen.clearRect(0, 0, 176, 176)
-    drawRival(pen, table.of.rival, 176, mood === "calm" && table.match.theirs && !flock.busy ? "think" : mood, calm() ? 1 : time)
+    drawRival(pen, table.of.rival, 176, mood === "calm" && (table.match.hinting || (table.match.theirs && !flock.busy)) ? "think" : mood, calm() ? 1 : time)
   }
   function say(line: string): void {
     if (!table) return
@@ -531,10 +597,16 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     clock.textContent = left
     undoBtn.disabled = !table.match.canUndo || ended !== null
     const { match } = table
-    // A riddle has one answer: a hint would be it.
+    // A riddle has one answer: a hint would be it. There, and before a hint can be counted out, the button counts birds.
     const riddle = table.stop === RIDDLE_STOP
     const more = riddle ? 0 : hintsLeft(match.state, match.hints)
-    hintBtn.disabled = riddle || !canHint(match.state, match.hints) || !myTurn() || match.hinting
+    const ready = more > 0 && hintsOpen(match.state)
+    // The lamp fills as the tower does, and is full when there is a hint.
+    hintBtn.style.setProperty("--fill", `${Math.round(100 * (more > 0 ? hintsNear(match.state) : 0))}%`)
+    hintBtn.classList.toggle("waiting", more > 0 && !ready)
+    hintBtn.classList.toggle("ready", ready)
+    hintBtn.setAttribute("aria-label", ready ? "Show me good places" : "Show how many would turn")
+    hintBtn.disabled = !myTurn() || match.hinting
     pips.replaceChildren(...Array.from({ length: riddle ? 0 : hintsIn(match.state) }, (_, i) => h("i", { class: i < more ? "on" : "" })))
   }
   const undoBtn = shell.button("round-btn undo", { label: "Take it back", quiet: true, on: undo })
@@ -546,6 +618,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     // What was said was about a landing that is no more.
     hush()
     hint = []
+    counting = 0
     skipped = null
     last = table.match.state.last?.at ?? null
     hands.letGo()
@@ -555,7 +628,12 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   }
   function askHint(): void {
     if (!table || !myTurn() || arcade.over) return
-    if (table.stop === RIDDLE_STOP || !canHint(table.match.state, table.match.hints)) return
+    if (table.stop === RIDDLE_STOP || !canHint(table.match.state, table.match.hints)) {
+      // Nothing is spent: what anyone can count, counted.
+      counting = 5
+      sound.aim(3)
+      return
+    }
     const { garden: at } = table.of
     table.match.askHint((s) => {
       advice = hintFor(at, s)
@@ -599,6 +677,8 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       time += dt
       still += dt
       asked = Math.max(0, asked - dt)
+      counting = Math.max(0, counting - dt)
+      posed = Math.max(0, posed - dt)
       flock.update(dt, calm())
       bits.calm = calm()
       bits.update(dt)
@@ -636,6 +716,11 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     if (match.hinted() !== null && advice) {
       hint = advice.places()
       advice = null
+      if (hint.length === 0) {
+        // It could not be counted out: nothing is shown, and nothing is spent.
+        match.hints -= 1
+        counting = 5
+      }
       // One that has been given is counted, whatever happens next.
       seam.keep(at)
       sound.hint()
@@ -674,7 +759,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     leaveTable()
     if (wasTable) flock.set(show)
     sound.to("title")
-    const next = stopAt(seam.next, seam.save.wilds, seam.save.games)
+    const next = stopAt(seam.next, seam.save.wilds, seam.save.games, seam.save.won)
     const won = stopsWon(seam.save.won)
     const found = featsFound(seam.save)
     shell.show(
@@ -692,17 +777,19 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
 
   /** From the title, before the save has come: the stop is chosen once it has. */
   const playNext = () => seam.whenLoaded(() => start(seam.next))
-  const start = (stop: number, round?: number) => seam.startRound(() => {
+  const start = (stop: number, round?: number, seed?: number) => seam.startRound(() => {
     waits.cancel()
     leaveTable()
     seam.dropOffer()
-    const at = seam.sit(stop, undefined, round)
+    const at = seam.sit(stop, seed, round)
     table = at
     ended = null
     hint = []
     advice = null
     spoken.clear()
     skipped = null
+    counting = 0
+    posed = at.stop === RIDDLE_STOP && at.match.moves.length === 0 ? POSED : 0
     twice = null
     still = 0
     mood = "calm"
@@ -734,7 +821,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     shell.openSheet(
       menuSheet(
         gardenName(of.garden),
-        h("div", { class: "menu-who" }, rivalArt(of.rival, 72), h("span", { text: `${rivalOf(of.rival).name} the ${rivalOf(of.rival).kind} ${rivalOf(of.rival).manner}.` })),
+        h("div", { class: "menu-who" }, rivalArt(of.rival, 72), h("span", { text: stop === RIDDLE_STOP ? `${rivalOf(of.rival).name} asks: one landing wins. Which?` : `${rivalOf(of.rival).name} the ${rivalOf(of.rival).kind} ${rivalOf(of.rival).manner}.` })),
         shell.button("primary", { on: () => shell.closeSheet() }, h("span", { text: "Keep going" })),
         shell.button("secondary", { on: () => {
           if (table) seam.giveUp(table)
@@ -790,8 +877,8 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     if (!ended) return
     const { how, mine, theirs, table: at } = ended
     const next = seam.next
-    // A riddle is the same one again.
-    const same = () => start(at.stop, at.stop === RIDDLE_STOP ? at.round : undefined)
+    // A riddle is the same one again, and a place that was tried and did not win is shut.
+    const same = () => (at.stop === RIDDLE_STOP ? start(at.stop, at.round, how === "won" ? at.match.seed % RIDDLES.length : riddleAgain(at.match.seed, at.match.moves[0])) : start(at.stop))
     const { told } = ended
     shell.show(
       "result",
@@ -868,7 +955,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       const met = riddlesMet(save.games)
       const first = save.riddles.findIndex((x, k) => k < met && x === 0)
       const round = riddle ? riddleRound(first >= 0 ? first : Math.max(0, met - 1)) : save.games
-      const of = stopAt(i, save.wilds, round)
+      const of = stopAt(i, save.wilds, round, save.won)
       const open = riddle ? met > 0 || i === next : wild ? stopsWon(save.won) >= TOUR.length : isOpen(save.won, i)
       const n = save.won[i] ?? 0
       const said = riddle ? "Riddles" : `${wild ? "Any bird" : rivalOf(of.rival).name}, ${wild ? "always another tower" : gardenName(of.garden)}`
@@ -967,8 +1054,11 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     }
     if (shell.name !== "play") return
     // The picture of a passed turn is in front: a touch puts it away, and does nothing under it.
-    if (skipped && !flock.busy) {
-      if (act.kind === "press") skipped = null
+    if (posed > 0 || (skipped && !flock.busy)) {
+      if (act.kind === "press") {
+        skipped = null
+        posed = 0
+      }
       return
     }
     if (!hands.hand(act) && act.kind === "press") flock.hurry()
@@ -977,8 +1067,9 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     playing: () => shell.name === "play",
     play: (event, onButton) => {
       const { key } = event
-      if (skipped && !flock.busy && key !== "Escape") {
+      if ((posed > 0 || (skipped && !flock.busy)) && key !== "Escape") {
         skipped = null
+        posed = 0
         return true
       }
       if (key === "h" || key === "H") askHint()
