@@ -454,18 +454,45 @@ test("a dream of the bed that is not up makes the way to it beckon, from the flo
     }
 })
 
-test("the keys reach the dancer, and a drum is not read out as a flower", async () => {
-  const save = { ...fullSave(), guest: 0 }
-  const o = await open({ save })
+test("a dream asked for and put down leaves the guest; two quick touches ask once; and under news it waits to be seen", async () => {
+  for (const news of [false, true]) {
+    const o = await open({ save: { ...fullSave(), guest: 5 } })
+    o.play()
+    if (news) o.hook.news({ kind: "wind", wind: "slow" })
+    o.page.press("0")
+    o.frames(0.2)
+    o.page.press("0")
+    o.frames(news ? 3.5 : 0.2)
+    assert.ok(o.hook.rings() > 0, `the second touch of two does not put it away${news ? ", nor under news" : ""}`)
+    o.frames(1.5)
+    o.page.press("0")
+    o.frames(0.1)
+    assert.equal(o.hook.rings(), 0)
+    await o.settle()
+    assert.equal(o.stored<SaveData>()?.guest, 5)
+  }
+})
+
+test("the guest is touched, and the next one comes", async () => {
+  const o = await open({ save: { ...fullSave(), guest: 5 }, size: [1280, 800] })
   o.play()
-  const guest = () => o.stored<SaveData>()?.guest
+  const { stage } = o.hook.plot() as Plot
+  o.at("pointerdown", stage.x + stage.w * 0.72, stage.y + stage.h - 20)
+  o.at("pointerup", stage.x + stage.w * 0.72, stage.y + stage.h - 20)
+  await o.settle()
+  assert.notEqual(o.stored<SaveData>()?.guest, 5)
+  assert.equal(o.hook.rings(), 0)
+})
+
+test("the keys reach the dancer, and a drum is not read out as a flower", async () => {
+  const o = await open({ save: fullSave() })
+  o.play()
   o.page.press("0")
-  await o.settle()
-  const first = guest()
-  assert.ok((first ?? 0) > 0, "somebody comes along")
+  o.frames(1.5)
+  assert.ok(o.hook.rings() > 0)
   o.page.one(".dancer-spot")?.click()
-  await o.settle()
-  assert.notEqual(guest(), first)
+  o.frames(0.1)
+  assert.equal(o.hook.rings(), 0, "Tab and Enter reach it too")
   o.page.press("ArrowUp")
   for (let i = 0; i < 5; i++) o.page.press("ArrowLeft")
   const said: string[] = []
@@ -637,6 +664,9 @@ test("asked by a touch, the dream stands in the bed and stays while it is plante
   for (let c = 0; c < 6; c++) {
     o.draw("tune", [[c, Math.min(c, 7 - c)]])
     o.frames(9)
+    // News has the word first; the dream is there when it is told.
+    for (let k = 0; k < 20 && o.hook.telling(); k++) o.frames(1)
+    o.frames(3)
     assert.equal(o.hook.rings(), 8, `after ${c + 1}`)
   }
   touch()

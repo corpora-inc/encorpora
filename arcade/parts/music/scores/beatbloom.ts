@@ -4,7 +4,9 @@
 // and then something far away. A bed has tunes of its own only while the
 // child's is short: whoever sings in it (a reed, a flute, a call, a refrain)
 // falls silent as the bed fills (`WHILE_BARE`), and stands under the child's
-// octave or over it, never in it. The game lays the child's notes on this
+// octave or over it, never in it. And under a full bed each keeps one quiet
+// voice that is its own (`ONCE_FULL`): the weave, the two hands, a low flute, a
+// reed that glows, a murmur that comes back. The game lays the child's notes on this
 // score's own grid (arcade/games/beatbloom/src/game/sequencer.ts), one step to
 // a column of the bed, so nothing here swings and nothing here is quick.
 //
@@ -82,6 +84,7 @@ type Bed = {
 
 /** `intensity` is how full the bed is (the game's sound.ts): five flowers or so, and the tunes of the bed itself stop. */
 const WHILE_BARE = { intensity: 0.38 }
+const ONCE_FULL = { intensity: 0.4 }
 const PLAYS = "play slow quick"
 const EVERY = `title ${PLAYS} problem`
 
@@ -280,9 +283,11 @@ export const MONSOON = bed({
     // Under the thinking the low string is touched now and then, never twice the same way.
     low: { part: "figure", voice: "bass", in: PLAYS, sections: "alap", phrase: ["0:7", ".:3 3:4", "0:4 2?:3", ".:5 -2:2", "0:2 .:3 0?:2", ".:2 0:2 2?:3", "0:1 .:4 1:2"], vary: 0.95, octave: -1, level: -25 },
     reply: { part: "line", voice: "pipe", in: PLAYS, sections: "gat", plan: ".. glide ... | reply .. . glide", octave: 1, level: -28, pan: -0.15, under: WHILE_BARE },
+    // When the child sings the flute goes down, and thinks on by itself.
+    under: { part: "figure", voice: "two", in: PLAYS, phrase: ["4:5 3:2", ".:3 2:4", "1:2 0:5", "0:7", ".:5 3?:2"], vary: 0.6, level: -33, over: ONCE_FULL, pan: -0.15 },
     lute: { part: "figure", voice: "bass", in: `title ${PLAYS}`, sections: "gat rain", phrase: ["c0:3 .:2 c1?:2", "c0:3 c1?:4", "c0:2 .:3 c0?:2", "c0:5 c0?:2", "c0:2 .:1 c1:2 c0:2", "c0:3 .:3 c1?:1", "c0:1 .:2 c1:1 .:1 c0:1 c1?:1", "c0:3 c0?:1 .:1 c-1:2"], vary: 0.95, bass: true, octave: -1, level: -18 },
     // The high strings struck again and again, three two two, as it pours.
-    pour: { part: "figure", voice: "glint", in: PLAYS, sections: "rain", phrase: ["0! 0? 0? 3 0? 3 0?", "0! 0? 3? 0 0? 4 0?", "3! 0? 0? 0 0? 3 0?", "0! 0? 0? 4 0? 0 3?"], vary: 0.6, octave: 1, level: -31, pan: 0.2 },
+    pour: { part: "figure", voice: "glint", in: PLAYS, sections: "rain", phrase: ["0! 0? 0? 3 0? 3 0?", "0! 0? 3? 0 0? 4 0?", "3! 0? 0? 0 0? 3 0?", "0! 0? 0? 4 0? 0 3?"], vary: 0.6, octave: 2, level: -31, pan: 0.2 },
     tune: { part: "line", voice: "one", in: "title", sections: "gat", plan: "call . reply . | other . ~call .", octave: 1, level: -16 },
     drops: { part: "drops", voice: "drop", in: EVERY, every: 7, grid: 1, notes: "5 7 8", octave: 1, level: -31, pan: -0.25, arc: "7686.68" },
   },
@@ -327,6 +332,8 @@ export const LANTERNS = bed({
     zither: { part: "double", of: "reed", voice: "two", in: PLAYS, sections: "verse high lamp", after: 0.5, twice: true, level: -32, pan: 0.25, under: WHILE_BARE },
     // And the refrain, always itself: the lamps are lit again.
     refrain: { part: "line", voice: "glint", in: PLAYS, sections: "refrain", plan: "refrain ~refrain | refrain refrain%+5 | refrain-1 refrain", octave: 2, level: -30, under: WHILE_BARE },
+    // What is left of the reed when the child sings: the glow of it, low down.
+    ember: { part: "figure", voice: "three", in: PLAYS, phrase: ["0:6 .:2", "-1:3 0:5", ".:4 1?:2 0:2", "0:3 .:2 -2:3", "2:4 1:2 0:2"], vary: 0.6, level: -32, over: ONCE_FULL, pan: -0.2 },
     // Moths at the lamps.
     moths: { part: "drops", voice: "glint", in: `title ${PLAYS}`, every: 9, grid: 1, notes: "8 10 9 13 12", octave: 1, level: -35, pan: 0.3, arc: "6786" },
     tune: { part: "line", voice: "one", in: "title", plan: "call . other . | reply .. ~call .", octave: 1, level: -16 },
@@ -373,6 +380,9 @@ export const CAVE = bed({
     call: { part: "line", voice: "pipe", in: PLAYS, plan: "hoo ... .. | asks .... . | low ... ..", octave: 1, level: -24, fit: "free", under: WHILE_BARE },
     near: { part: "double", of: "call", voice: "pipe", in: PLAYS, after: 3, level: -30, pan: -0.45, under: WHILE_BARE },
     distant: { part: "double", of: "call", voice: "glint", in: PLAYS, after: 7, level: -35, pan: 0.45, under: WHILE_BARE },
+    // Under a full bed the call is a murmur, and it comes back all the same.
+    murmur: { part: "figure", voice: "three", in: PLAYS, phrase: ["4:1 2:2 .:9", "2:2 0:4 .:6", ".:6 1:2 0:3 .:1", "0:3 -1:3 .:6"], vary: 0.4, level: -33, over: ONCE_FULL, pan: -0.3 },
+    back: { part: "double", of: "murmur", voice: "pipe", in: PLAYS, after: 5, level: -37, over: ONCE_FULL, pan: 0.4 },
     drips: { part: "drops", voice: "drop", in: EVERY, every: 5, grid: 1, notes: "5 8 6 9", octave: 1, level: -28, pan: 0.3 },
     tune: { part: "line", voice: "one", in: "title", plan: "call .. other .. | reply ... ~call ..", octave: 1, level: -16 },
   },

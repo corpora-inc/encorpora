@@ -13,15 +13,22 @@ import { beatBits, blown, chordBits, dancesOf, duetsOf, HELD, MOST, POTS, pots, 
 
 /** Things that come up between one packet and the next. */
 export const PACKET_EVERY = 2
-/** What a tune, a groove or a shape the dancer knows adds to the growing when it is left to play a whole round as it is, after it was made: hearing it is part of making it. */
-const FOR_LISTENING = 8
+/**
+ * Hearing it is part of making it, and the greater part. What a tune, a groove or
+ * a shape the dancer knows adds, once, when the child stops for it: it plays on as
+ * it is for longer than this hand has lately waited between one change and the
+ * next. So a slow hand is not taken for a listening one, nor held to a quick one's
+ * measure.
+ */
+const FOR_STOPPING = 20
+/** Played again so often after the first, a tune has been heard, however long the one before was left on. */
+const HEARD = 3
 /** A groove alone, with no tune over it, has fewer dances and no chords to find: it grows the garden by so many times as much. */
 const GROOVE = 1.5
-/** What a change adds, and what it adds when there is a tune in the bed, or a groove (core/harmony.ts). */
+/** What a change adds, once the light has crossed it: the same in a tune as out of one, or two flowers marched down the columns would bring as much as a tune that is listened to. */
 const FOR_A_CHANGE = 1
 /** Changes that add so, in a visit, with no tune, groove or shape in the bed: anybody's first flowers bring something, and strewing on and on does not. */
 const STREWN = 5
-const FOR_A_TUNE = 7
 /** What a shaped dance adds to the growing, the first time in a visit in each bed: making a shape brings more than planting anywhere. */
 const FOR_A_SHAPE = 5
 
@@ -55,8 +62,11 @@ export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.j
   private readonly shapes = new Set<string>()
   /** The shaped dances danced in this visit, by bed. */
   private readonly found = new Set<string>()
-  /** Those that were left to play. */
-  private readonly listened = new Set<string>()
+  /** Those the child stopped for. */
+  private readonly stopped = new Set<string>()
+  /** Rounds the bed has now played unchanged; and how many it did each of the last times, before it was changed. */
+  private still = 0
+  private waits: number[] = []
   private strewn = 0
   /** The garden has grown in the night: once a visit. */
   private woke = false
@@ -226,15 +236,24 @@ export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.j
       if (!again) void this.store()
       return NOTHING
     }
-    const listened = again && (made || this.unheard(pot)) && this.shapes.has(sung) && !this.listened.has(sung)
-    if (again && !listened) return NOTHING
+    if (again) this.still += 1
+    else {
+      // How long the bed was still before the first change says nothing of the hand.
+      if (this.shapes.size > 0) this.waits = [Math.min(this.still, HEARD - 1), ...this.waits].slice(0, 4)
+      this.still = 0
+    }
+    const stops = this.still > (this.waits.length > 0 ? Math.min(...this.waits) : 0)
+    const listened = again && stops && this.shapes.has(sung) && !this.stopped.has(sung) && (made || this.unheard(pot))
+    // A chord lights up when the child stops to hear the tune it is in: one a round, so that each is heard for itself.
+    const chord = isTune && stops && this.shapes.has(sung) ? (pot.tune.slice(0, cols).find((bits) => chordsOf(pot.bed).includes(bits) && !this.hasChord(pot.bed, bits)) ?? null) : null
+    if (again && !listened && chord === null) return NOTHING
     const times = beat !== null && !isTune ? GROOVE : 1
     const before = upTo(this.save.grown, this.save.gifts)
     const [moths, hats] = [byThemselves(this.save.grown), hatsOf(this.save.grown)]
     if (listened) {
-      this.listened.add(sung)
+      this.stopped.add(sung)
       for (const d of this.shapesIn(pot)) this.heardOut.add(`${id}:${d}`)
-      this.save.grown += FOR_LISTENING * times
+      this.save.grown += Math.round(FOR_STOPPING * times)
     } else if (!this.shapes.has(sung)) {
       this.shapes.add(sung)
       if (!this.woke) {
@@ -242,7 +261,7 @@ export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.j
         this.save.grown = overnight(this.save.grown, this.save.nights)
         this.save.nights += 1
       }
-      this.save.grown += made ? FOR_A_TUNE * times : this.knows(pot) || this.strewn++ < STREWN ? FOR_A_CHANGE : 0
+      this.save.grown += made ? Math.round(FOR_A_CHANGE * times) : this.knows(pot) || this.strewn++ < STREWN ? FOR_A_CHANGE : 0
     }
     const got = dancesOf(this.save, pot.bed)
     const now = danceOf(pot.tune, pot.drums, pot.bed, got)
@@ -260,7 +279,8 @@ export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.j
     const came = this.asksForMoth && !again && mothTune(dreamed).slice(0, cols).join() === pot.tune.slice(0, cols).join()
     if (came) this.save.called += 1
     const things: Thing[] = []
-    if (upTo(this.save.grown, this.save.gifts) > before) things.push(ORDER[before] as Thing)
+    // A tune heard out can bring two at once: the child is told of each.
+    things.push(...ORDER.slice(before, upTo(this.save.grown, this.save.gifts)))
     if (came) things.push({ kind: "moth", n: dreamed })
     if (byThemselves(this.save.grown) > moths) things.push({ kind: "moth", n: moths * 3 })
     if (hatsOf(this.save.grown) > hats) things.push({ kind: "hat", n: hats })
@@ -271,8 +291,6 @@ export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.j
       this.visit.dances += 1
       this.report("dance", { bed: pot.bed, dance: DANCES.indexOf(dance) })
     }
-    // One new chord a round, so that each is heard for itself; and only where there is a tune, not a heap.
-    const chord = isTune ? (pot.tune.slice(0, cols).find((bits) => chordsOf(pot.bed).includes(bits) && !this.hasChord(pot.bed, bits)) ?? null) : null
     if (chord !== null) {
       bookAdd(this.save.chords, id, chordsOf(pot.bed).indexOf(chord))
       this.visit.chords += 1

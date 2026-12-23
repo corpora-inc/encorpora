@@ -401,3 +401,22 @@ test("the middle is the child's: as the bed fills, whoever sings in it stops, an
     assert.ok(tune.all > 60, "the ground goes on")
   }
 })
+
+test("under a full bed each bed keeps a quiet voice of its own, and out of the child's octave", () => {
+  const OWN = [["weave"], ["left", "right"], ["under"], ["ember"], ["murmur", "back"]] as const
+  for (const [bed, own] of OWN.entries()) {
+    const score = ALL[bed] as BedScore
+    const seq = new Sequencer(score, 5)
+    seq.set({ intensity: 0.8 })
+    seq.start(0, "play")
+    const notes = seq.advance(120).filter(isNote)
+    const { cents } = score.scale
+    const row = (r: number) => 2 * score.tonic * 2 ** (((cents[stepOf(bed, r, cents.length) % cents.length] as number) + 1200 * Math.floor(stepOf(bed, r, cents.length) / cents.length)) / 1200)
+    for (const layer of own) {
+      const mine = notes.filter((n) => n.layer === layer)
+      assert.ok(mine.length >= 10, `${bedOf(bed).name}: ${layer} ${mine.length}`)
+      const among = mine.filter((n) => (n.freq as number) > row(0) * 1.01 && (n.freq as number) < row(ROWS - 1) * 0.99).length
+      assert.ok(among / mine.length < 0.25, `${bedOf(bed).name}: ${layer} is ${among} times of ${mine.length} where the child sings`)
+    }
+  }
+})

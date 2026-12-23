@@ -117,20 +117,38 @@ test("the rows of each bed are where its score has them, and each has chords of 
   assert.equal(sweet(0, 1, 4), false, "14 to 9 does not")
 })
 
-test("what is made: a line, a harmony, a groove; and what is strewn is none of them", () => {
+test("what is made: tunes children know, chords with rests, one note in a rhythm, and the beat of every band; and what is strewn is none of them", () => {
   const none = [0, 0, 0, 0, 0, 0, 0, 0]
-  assert.equal(madeOf([1, 0, 4, 0, 8, 16, 2, 0], none, 0).tune, true, "a line with rests")
-  assert.equal(madeOf([5, 2, 10, 1, 9, 4, 0, 0], none, 0).tune, true, "twos that ring, and ones between")
-  assert.equal(madeOf([31, 31, 31, 31, 0, 0, 0, 0], none, 0).tune, false, "everything at once")
-  assert.equal(madeOf([3, 6, 18, 3, 6, 0, 0, 0], none, 0).tune, true, "any two together, side by side")
-  assert.equal(madeOf([3, 0, 18, 0, 5, 0, 6, 0], none, 0).tune, false, "twos strewn about")
-  assert.equal(madeOf([1, 8, 8, 1, 1, 8, 8, 1], none, 3).tune, true, "two notes, by turns")
-  assert.equal(madeOf([3, 3, 3, 3, 1, 1, 1, 1], none, 0).tune, false, "a hand drawn along the rows")
-  assert.equal(madeOf(none, [1, 4, 2, 4, 1, 4, 2, 4], 0).beat, "said twice")
-  assert.equal(madeOf(none, [1, 0, 2, 0, 1, 0, 2, 0], 0).beat, "gourd and mushroom")
-  assert.equal(madeOf(none, [1, 3, 2, 0, 5, 2, 0, 0], 0).beat, null, "several at once")
-  assert.equal(madeOf(none, [1, 1, 1, 1, 0, 0, 0, 0], 0).beat, null, "one drum alone")
-  assert.equal(madeOf([3, 0, 18, 0, 0, 5, 0, 0], [1, 0, 2, 0, 1, 0, 2, 0], 0).beat, null, "a groove under strewn flowers is not heard")
+  /** Rows by column: -1 a rest, a list a chord. */
+  const of = (...rows: (number | number[])[]) => rows.map((x) => (Array.isArray(x) ? x.reduce((bits, r) => bits | (1 << r), 0) : x < 0 ? 0 : 1 << x))
+  for (const [name, tune] of Object.entries({
+    "a climb and a fall, with an end": of(0, 0, 3, 3, 4, 4, 3, -1),
+    "steps down and home": of(2, 1, 0, 1, 2, 2, 2, -1),
+    "three down, and again": of(2, 1, 0, -1, 2, 1, 0, -1),
+    "one note in a rhythm": of(2, -1, 2, 2, -1, 2, -1, 2),
+    "two bells by turns": of(3, -1, 1, -1, 3, -1, 1, -1),
+    "chord, rest, chord, rest": of([0, 3], -1, [1, 3], -1, [0, 2], -1, [0, 3], -1),
+    "a tune with rests that ends on a chord": of(0, -1, 2, -1, 3, -1, 2, [0, 3]),
+    "twos with ones between": of([0, 2], 1, [1, 3], 0, [0, 3], 2, -1, -1),
+    "any two together, side by side": of([0, 1], [1, 2], [1, 4], [0, 1], [1, 2], -1, -1, -1),
+  })) assert.equal(madeOf(tune, none, 0).tune, true, name)
+  for (const [bed, { name, cols, beats }] of BEDS.entries()) assert.equal(madeOf(none.map((_, c) => (c < cols && beats.includes(c) ? 9 : 0)), none, bed).tune, true, `chords on the beats of ${name}`)
+  for (const [name, tune] of Object.entries({
+    "everything at once": of([0, 1, 2, 3, 4], [0, 1, 2, 3, 4], [0, 1, 2, 3, 4], [0, 1, 2, 3, 4], -1, -1, -1, -1),
+    "twos strewn about": of([0, 1], -1, -1, [1, 4], [0, 2], -1, [1, 2], -1),
+    "a hand drawn along a row": of(0, 0, 0, 0, 0, 0, 0, 0),
+    "and along the next": of([0, 1], [0, 1], [0, 1], [0, 1], 0, 0, 0, 0),
+  })) assert.equal(madeOf(tune, none, 0).tune, false, name)
+  for (const [name, drums, beat] of [
+    ["said twice", [1, 4, 2, 4, 1, 4, 2, 4], "said twice"],
+    ["the beat of every band", [5, 4, 6, 4, 5, 4, 6, 4], "said twice"],
+    ["gourd and pod on the beats", [5, 0, 5, 0, 5, 0, 5, 0], "said twice"],
+    ["gourd on the beats, pod on every column but one", [5, 4, 5, 4, 5, 4, 5, 0], "gourd and pod"],
+    ["by turns", [1, 0, 2, 0, 1, 0, 2, 0], "gourd and mushroom"],
+    ["several at once, anywhere", [1, 3, 2, 0, 5, 2, 0, 0], null],
+    ["one drum alone", [1, 1, 1, 1, 0, 0, 0, 0], null],
+  ] as const) assert.equal(madeOf(none, drums, 0).beat, beat, name)
+  assert.equal(madeOf(of([0, 1], -1, [1, 4], -1, -1, [0, 2], -1, -1), [1, 0, 2, 0, 1, 0, 2, 0], 0).beat, null, "a groove under strewn flowers is not heard")
 })
 
 test("hats: none like another for years, each dancer's its own", () => {

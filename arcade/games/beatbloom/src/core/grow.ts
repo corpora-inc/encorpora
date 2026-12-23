@@ -32,8 +32,8 @@ const guest = (b: number): Thing => ({ kind: "guest", bed: b })
 
 export const ORDER: readonly Thing[] = [
   wind("canon"), seed(0, 1), bed(1), wind("mirror"), ground(0), seed(1, 1), wind("slow"), bed(2), seed(0, 2), guest(0),
-  ground(1), wind("back"), seed(2, 1), bed(3), wind("climb"), ground(2), seed(1, 2), guest(1), seed(3, 1), wind("quick"),
-  bed(4), ground(3), seed(2, 2), seed(4, 1), guest(2), wind("ripple"), ground(4), seed(3, 2), guest(3), seed(4, 2), guest(4),
+  bed(3), wind("back"), bed(4), ground(1), seed(2, 1), wind("climb"), ground(2), seed(1, 2), guest(1), seed(3, 1), wind("quick"),
+  ground(3), seed(2, 2), seed(4, 1), guest(2), wind("ripple"), ground(4), seed(3, 2), guest(3), seed(4, 2), guest(4),
 ]
 /** How grown the garden is when each comes up: close together at first, then further and further. */
 const gap = (i: number): number => (i === 0 ? 4 : i < 6 ? 10 : 10 + (i - 5) * 9)

@@ -49,50 +49,70 @@ export function comesAgain(row: Tune, cols: number): boolean {
   const first = all[0] as readonly number[]
   return all.every((p) => p.some((c) => (row[c] ?? 0) > 0) && p.every((c, i) => (row[c] ?? 0) === (row[first[i] as number] ?? 0)))
 }
-/** The groove in a bed of drums: four strokes or more, one at a time, on two drums or more. `null`: none. */
+/** One drum keeps a pattern: on beats only, between them only, on every column but one at most, three or more in a row, or a phrase that comes again. */
+function keeps(columns: readonly number[], bed: number): boolean {
+  const { cols, beats } = bedOf(bed)
+  const on = columns.filter((c) => beats.includes(c)).length
+  const run = columns.every((c, i) => i === 0 || c === (columns[i - 1] as number) + 1)
+  return on === 0 || on === columns.length || columns.length >= cols - 1 || (columns.length > 2 && run) || comesAgain(Array.from({ length: cols }, (_, c) => (columns.includes(c) ? 1 : 0)), cols)
+}
+/** The groove in a bed of drums: four strokes or more on two drums or more, either one at a time or, where they are struck together, each drum keeping its own pattern. `null`: none. */
 export function beatOf(drums: Tune, bed: number): Beat | null {
   const { cols } = bedOf(bed)
   const heard = drums.slice(0, cols)
-  const n = flowers(heard, cols)
-  if (n < 4 || heard.some((bits) => rowsIn(bits).length > 1)) return null
-  if (n >= 5 && comesAgain(heard, cols)) return "said twice"
-  const [low, high, dry] = [1, 2, 4].map((bit) => heard.includes(bit))
-  return low && high && dry ? "all three" : low && high ? "gourd and mushroom" : low && dry ? "gourd and pod" : high && dry ? "mushroom and pod" : null
+  if (flowers(heard, cols) < 4) return null
+  const played = [0, 1, 2].map((row) => heard.flatMap((bits, c) => (((bits >> row) & 1) === 1 ? [c] : [])))
+  const used = played.filter((columns) => columns.length > 0)
+  if (used.length < 2) return null
+  if (heard.some((bits) => rowsIn(bits).length > 1) && !used.every((columns) => keeps(columns, bed))) return null
+  if (flowers(heard, cols) >= 5 && comesAgain(heard, cols)) return "said twice"
+  const [low, high, dry] = played.map((columns) => columns.length > 0)
+  return low && high && dry ? "all three" : low && high ? "gourd and mushroom" : low && dry ? "gourd and pod" : "mushroom and pod"
 }
 
 // ─── What is made ──────────────────────────────────────────────────────────────────
 
 /** So many columns side by side make a harmony. */
 const A_TUNE = 4
-/** Empty columns inside a harmony, at most. */
-const GAPS = 0
 /** Fewer flowers than this are no tune, good or bad: they do not get in a groove's way. */
 const A_FEW = 5
 /** The flowers alone: "line", "harmony", or strewn (`null`). */
 function shapeOf(tune: Tune, bed: number): "line" | "harmony" | null {
-  const heard = tune.slice(0, bedOf(bed).cols)
-  const planted = heard.filter((bits) => bits > 0)
+  const { cols, beats } = bedOf(bed)
+  const heard = tune.slice(0, cols)
+  const at = heard.flatMap((bits, c) => (bits > 0 ? [c] : []))
+  const planted = at.map((c) => heard[c] as number)
   const sizes = planted.map((bits) => rowsIn(bits).length)
-  // Two came with the bed: three more, at least, are the child's own.
-  if (sizes.reduce((n, k) => n + k, 0) < 5) return null
-  // It goes somewhere: a hand drawn along the rows does not.
-  if (planted.filter((bits, i) => i > 0 && bits !== planted[i - 1]).length < Math.max(3, (planted.length - 1) / 2)) return null
-  const most = Math.max(...sizes)
+  const n = sizes.reduce((sum, k) => sum + k, 0)
+  const most = Math.max(0, ...sizes)
+  // Not piled up: any two together, and three that ring.
+  if (n < 4 || most > 3 || planted.some((bits) => rowsIn(bits).length === 3 && !rings(bed, bits))) return null
+  const gaps = (at.at(-1) as number) - (at[0] as number) + 1 - at.length
+  // Placed in time: on the beats and nowhere else, or as far from each other all the way. Then rests are part of it.
+  const even = at.length > 1 && (at.every((c) => beats.includes(c)) || (gaps > 0 && at.every((c, i) => i < 2 || c - (at[i - 1] as number) === (at[1] as number) - (at[0] as number))))
+  const stacked = sizes.filter((k) => k > 1).length
+  if (even && stacked === at.length) return "harmony"
+  // One note in a rhythm: what makes it a tune is where it is not.
+  const rows = rowsIn(planted.reduce((all, bits) => all | bits, 0)).length
+  if (rows === 1) return n >= A_FEW && gaps >= 2 ? "line" : null
+  // It moves, at least half of the time: a hand drawn along the rows does not.
+  if (planted.filter((bits, i) => i > 0 && bits !== planted[i - 1]).length < Math.max(planted.length < 5 ? 2 : 3, (planted.length - 1) / 2)) return null
+  // Two notes are enough on the way home to a chord.
+  if (n < A_FEW && !even && !(stacked === 1 && planted.length > 2 && (sizes.at(-1) as number) > 1)) return null
   if (most === 1) return "line"
-  // Placed, and not piled up: columns side by side, and any two together; three must ring.
-  if (most > 3 || planted.some((bits) => rowsIn(bits).length === 3 && !rings(bed, bits))) return null
-  const [from, to] = [heard.findIndex((bits) => bits > 0), heard.findLastIndex((bits) => bits > 0)]
-  return planted.length >= A_TUNE && to - from + 1 - planted.length <= GAPS ? "harmony" : null
+  // It comes home to a chord, or sets out from one.
+  if (stacked === 1 && ((sizes.at(-1) as number) > 1 || (sizes[0] as number) > 1)) return "line"
+  return planted.length >= A_TUNE && (gaps === 0 || even) ? "harmony" : null
 }
 export type Made = { readonly tune: boolean; readonly beat: Beat | null }
 /**
- * What is made in a bed, and not strewn. It has five flowers or more, and it
- * moves: from one column to the next at least three times, and half the time. A line: one flower to
- * a column, on two rows or more, with rests where the child likes. A harmony:
- * four columns side by side or more, of one flower, of any two together, or of
- * three that ring. Under either a groove, or no more than a stroke or two; a line
- * of six carries over any drums. And a groove, alone or under a tune, but not
- * lost under flowers that are strewn.
+ * What is made in a bed, and not strewn. A line: one flower to a column, moving,
+ * with rests where the child likes, and a chord to end on if they will; or one
+ * note in a rhythm. A harmony: columns of one flower, of any two together or of
+ * three that ring, side by side, or with rests if they stand on the beats or
+ * come evenly. Under either a groove, or no more than a stroke or two; a line of
+ * six carries over any drums. And a groove, alone or under a tune, but not lost
+ * under flowers that are strewn.
  */
 export function madeOf(tune: Tune, drums: Tune, bed: number): Made {
   const { cols } = bedOf(bed)

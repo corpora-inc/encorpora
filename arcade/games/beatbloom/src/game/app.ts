@@ -164,7 +164,8 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       squash(active, col, row).hit(0.16)
       return
     }
-    const dream = onBed()
+    // It may be under news just now: it is held all the same.
+    const dream = asked > 0 || holding > 0 ? dreaming() : null
     if (dream?.kind === active && has(dream.squares, col, row)) holding = 45
     put(pot[active], col, row, true)
     pulled = []
@@ -228,6 +229,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   /** It has crossed the whole bed. */
   function crossed(): void {
     if (shell.name !== "play" || arcade.over) return
+    const wished = seam.asksForMoth ? seam.dreamed : -1
     const { things, dance: first, chord, beat, listened } = seam.round()
     sound.motif(seam.pot)
     // The round just over was the guest's.
@@ -269,8 +271,8 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       sound.dance()
       cheer.hit(-0.3)
     }
-    // Made: the dream need be held no longer.
-    if (first || things.some((t) => t.kind === "moth")) holding = 0
+    // Made: the dream need be held no longer. A moth that comes because the garden has grown is not the one it asked for.
+    if (first || things.some((t) => t.kind === "moth" && t.n === wished)) holding = 0
     if (things.length > 0) {
       waiting = [...waiting, ...things]
       sound.open()
@@ -493,6 +495,8 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   type Dream = { readonly dance: Dance | null; readonly moth: number; readonly kind: Kind; readonly squares: Tune }
   /** It was asked, by a touch: it dreams on for so long, and shows it on the bed. Only then: the bed is the child's. */
   let asked = 0
+  /** And has stood there for so long. */
+  let seenFor = 0
   /** Some of what was asked for is planted: it holds still so long after each flower of it, until it is made or raked. */
   let holding = 0
   const dreaming = (): Dream | null => {
@@ -817,8 +821,12 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
         if (thing) news = { thing, left: 3.4 }
         waiting = rest
       }
-      asked = Math.max(0, asked - dt)
-      holding = Math.max(0, holding - dt)
+      // Its time runs while it is there to be seen, and not under news.
+      if (onBed()) {
+        seenFor += dt
+        asked = Math.max(0, asked - dt)
+        holding = Math.max(0, holding - dt)
+      }
       // It waits its turn: one sign at a time over the dancer's head.
       if (found && !news) found.left -= dt
       if (found && found.left <= 0) found = null
@@ -1343,7 +1351,11 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       }
       if (hands.hand(act)) holder = act.id
       const { stage } = place
-      if (under(act.x, act.y) === null && act.x > stage.x && act.x < stage.x + stage.w && act.y > stage.y && act.y < stage.y + stage.h) greet()
+      if (under(act.x, act.y) === null && act.x > stage.x && act.x < stage.x + stage.w && act.y > stage.y && act.y < stage.y + stage.h) {
+        const beside = seam.save.guest > 0 && seam.save.guest - 1 !== bedNow() && !news && !found && !shownDream()
+        if (beside && act.x > stage.x + stage.w * 0.55) visitor()
+        else greet()
+      }
       return
     }
     if (act.kind === "hover") active = under(act.x, act.y) ?? active
@@ -1354,18 +1366,26 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       keep()
     }
   }, { capture: true })
-  /** The dancer is touched: it hops, dreams aloud, and somebody else may come. */
+  /** The guest is touched: it goes, and the next one comes, or nobody. */
+  function visitor(): void {
+    cheer.hit(0.4)
+    seam.nextGuest()
+    changed()
+    sound.press()
+  }
+  /** The dancer is touched: it hops, and dreams aloud. Whoever is beside it stays. */
   function greet(): void {
     cheer.hit(0.4)
     react()
     seam.see(ASKED)
-    // Asked again, it puts its dream down, and the bed is as it was.
-    if (asked > 0 || holding > 0) asked = holding = since = 0
-    else {
+    // Asked again, it puts its dream down, and the bed is as it was; but not by the second tap of two, nor before the dream has been seen.
+    if (asked > 0 || holding > 0) {
+      if (seenFor > 1) asked = holding = since = 0
+    } else {
       since = 7.5
       asked = 24
+      seenFor = 0
     }
-    seam.nextGuest()
     changed()
     sound.press()
   }

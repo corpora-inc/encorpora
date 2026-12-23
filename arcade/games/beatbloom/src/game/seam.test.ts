@@ -13,7 +13,7 @@ import { career } from "../career.ts"
 import { BEDS, bedOf, DRUMS, flowers, has, type Kind, move, newPot, pack, type Pot, put, ROWS, rowsIn } from "../core/bed.ts"
 import { CHILDREN } from "../core/children.ts"
 import { DANCES, dancesFor, example, wishOf } from "../core/dance.ts"
-import { ORDER } from "../core/grow.ts"
+import { ORDER, type Thing, upTo } from "../core/grow.ts"
 import { dreamedMoth, mothTune } from "../core/moths.ts"
 import { fullSave } from "../full.ts"
 import { BASKET, dancesOf, MOST, POTS, readPot, SAVE } from "../save.ts"
@@ -66,15 +66,37 @@ test("only a bed that has changed and been heard makes the garden grow", async (
   grown = seam.save.grown
   for (let i = 0; i < 20; i++) assert.equal(seam.round().listened, false)
   assert.equal(seam.save.grown, grown, "left playing alone it brings nothing more")
-  // One flower to a column, a line to sing: it brings more than a heap does.
+  // One flower to a column, a line to sing: stopped for, it brings much, and a heap nothing.
   change()
-  assert.equal(seam.save.grown, grown + 7)
+  assert.equal(seam.save.grown, grown + 1)
+  // The last one was left on for twenty rounds. This one need not be.
+  assert.ok(Array.from({ length: 4 }, () => seam.round().listened).includes(true))
+  assert.ok(seam.save.grown >= grown + 15)
+  grown = seam.save.grown
   const pot = seam.goTo()
   pot.tune = [31, 31, 31, 0, 0, 0, 0, 0]
   seam.round()
-  assert.equal(seam.save.grown, grown + 8)
+  assert.equal(seam.save.grown, grown + 1)
+  assert.equal(seam.round().listened, false)
+  assert.equal(seam.save.grown, grown + 1)
 })
 
+test("two things that come up at once are both told of", async () => {
+  const { seam, change } = await ready()
+  const told: Thing[] = []
+  const before = upTo(seam.save.grown, seam.save.gifts)
+  let most = 0
+  for (let i = 0; i < 12; i++)
+    for (const { things } of [change(), seam.round(), seam.round(), seam.round()]) {
+      const up = things.filter((t) => t.kind !== "moth" && t.kind !== "hat")
+      told.push(...up)
+      most = Math.max(most, up.length)
+    }
+  assert.ok(most > 1, "two at once")
+  assert.ok(told.length > 5)
+  assert.deepEqual(told, ORDER.slice(before, before + told.length))
+  assert.equal(before + told.length, upTo(seam.save.grown, seam.save.gifts))
+})
 test("one flower pulled and planted again and again brings nothing more", async () => {
   const { seam, change } = await ready()
   for (let i = 0; i < 6; i++) change()
@@ -396,7 +418,9 @@ const maker: Parameters<typeof visit>[3] = (pot, _seam, rng, n) => {
     return { kind: "tune", col, row: rowsIn(pot.tune[col] as number)[0] as number }
   }
   const last = free > 0 ? (rowsIn(pot.tune[free - 1] as number)[0] as number) : 2
-  return { kind: "tune", col: free, row: Math.max(0, Math.min(ROWS - 1, last + ([-1, 0, 1, 1, 2][rng.int(5)] as number))) }
+  const by = [-1, 0, 1, 1, 2][rng.int(5)] as number
+  // At the edge of the bed a tune turns back; it does not stay there.
+  return { kind: "tune", col: free, row: last + by < 0 || last + by >= ROWS ? last - by : last + by }
 }
 test("copying a dream brings much more than planting anywhere, on the first visit and long after, and the first visit is kind", () => {
   for (const grown of [0, 200]) {
@@ -444,13 +468,13 @@ const harmonist = (): Parameters<typeof visit>[3] => {
   }
 }
 /** Any two flowers in each column, whatever they are, and then other twos. */
-const pairs = (): Parameters<typeof visit>[3] => {
+const pairs = (stops = true): Parameters<typeof visit>[3] => {
   let at = -1
   let then: Square[] = []
   return (pot, _seam, rng, n) => {
     const next = then.shift()
     if (next) return next
-    if (n % 3 === 2) return "listens"
+    if (stops && n % 3 === 2) return "listens"
     const slip = mend(pot)
     if (slip) return slip
     const { cols } = bedOf(pot.bed)
@@ -495,27 +519,112 @@ const drummer: Parameters<typeof visit>[3] = (pot, _seam, rng, n) => {
   const col = rng.int(cols)
   return { kind: "drums", col, row: own(col) }
 }
-/** Taps in a visit, and how many to a crossing of the light. In one table all visits are as long, so more in a visit is more in a minute. */
-const PACES = [[30, 1], [30, 2], [24, 1 / 2]] as const
-const MAKERS = [["a line", () => maker], ["a harmony", harmonist], ["any two together", pairs], ["two notes", twoNotes], ["a groove", () => drummer]] as const
+/** Any two flowers on each beat, with rests between; and then another two in place of the first. */
+const chords = (): Parameters<typeof visit>[3] => {
+  let at = -1
+  let then: Square[] = []
+  return (pot, _seam, rng, n) => {
+    const next = then.shift()
+    if (next) return next
+    if (n % 3 === 2) return "listens"
+    const { beats } = bedOf(pot.bed)
+    // Between the beats nothing is meant to stand, nor any drum.
+    const stray = pot.tune.findIndex((bits, c) => bits > 0 && !beats.includes(c))
+    if (stray >= 0) return { kind: "tune", col: stray, row: rowsIn(pot.tune[stray] as number)[0] as number }
+    const slip = mend(pot)
+    if (slip) return slip
+    const col = beats[++at % beats.length] as number
+    const old = rowsIn(pot.tune[col] as number)
+    const low = rng.int(ROWS)
+    const two = [low, (low + 1 + rng.int(ROWS - 1)) % ROWS]
+    then = [...old.filter((r) => !two.includes(r)), ...two.filter((r) => !old.includes(r))].map((row) => ({ kind: "tune", col, row }))
+    return then.shift() ?? "listens"
+  }
+}
+/** A line on every other column, and a chord to end on. */
+const ending = (): Parameters<typeof visit>[3] => {
+  let plan: number[][] | null = null
+  return (pot, _seam, rng, n) => {
+    if (n % 3 === 2) return "listens"
+    const slip = mend(pot)
+    if (slip) return slip
+    const { cols } = bedOf(pot.bed)
+    plan ??= Array.from({ length: cols }, (_, c) => (c === cols - 1 ? [0, 3] : c % 2 === 0 ? [(c * 3) % ROWS] : []))
+    for (let col = 0; col < cols; col++) {
+      const want = plan[col] as number[]
+      const old = rowsIn(pot.tune[col] as number)
+      const wrong = old.find((r) => !want.includes(r)) ?? want.find((r) => !old.includes(r))
+      if (wrong !== undefined) return { kind: "tune", col, row: wrong }
+    }
+    // It stands: one flower of it another way.
+    const col = 2 * rng.int(Math.floor((cols - 1) / 2))
+    const was = (plan[col] as number[])[0] as number
+    plan[col] = [(was + 1 + rng.int(ROWS - 1)) % ROWS]
+    return { kind: "tune", col, row: was }
+  }
+}
+/** The beat of every band: the gourd on the beats and the pod on every column, struck together. */
+const together: Parameters<typeof visit>[3] = (pot, _seam, rng, n) => {
+  if (n % 3 === 2) return "listens"
+  const { cols, beats } = bedOf(pot.bed)
+  const flower = pot.tune.findIndex((bits) => bits > 0)
+  if (flowers(pot.tune, 8) > 3) return { kind: "tune", col: flower, row: rowsIn(pot.tune[flower] as number)[0] as number }
+  for (let col = 0; col < cols; col++) {
+    const want = beats.includes(col) ? 0b101 : 0b100
+    const row = [0, 1, 2].find((r) => (((pot.drums[col] as number) ^ want) >> r) & 1)
+    if (row !== undefined) return { kind: "drums", col, row }
+  }
+  return { kind: "drums", col: rng.int(cols), row: 2 }
+}
+/** Two flowers in each column, one column after another, and never a stop to hear. */
+const marching = () => pairs(false)
+/** Taps in a visit, and how many to a crossing of the light: a quick hand and a slow one. In one table all visits are as long, so more in a visit is more in a minute. */
+const PACES = [[30, 1], [24, 1 / 2], [36, 1 / 2]] as const
+const MAKERS = [["a line", () => maker], ["a harmony", harmonist], ["any two together", pairs], ["two notes", twoNotes], ["chords with rests", chords], ["a tune that ends on a chord", ending], ["a groove", () => drummer], ["two drums together", () => together]] as const
+type Maker = () => Parameters<typeof visit>[3]
+const rowsOf = (bed: number, grown: number, taps: number, per: number, think: Maker, name: string) => {
+  const table = playChildren({ name: `${BEDS[bed]?.name}, ${grown} grown, ${name}, ${taps} taps, the light after ${per}`, games: 40, most: 80, start: () => visit(grown, taps, per, think(), bed) })
+  if (process.env["TABLE"]) console.log(childTable(table))
+  return table
+}
+const careful = (table: ReturnType<typeof rowsOf>) => table.rows.find((r) => r.child === "careful")?.rewards as number
 for (const [bed, { name: where }] of BEDS.entries())
-  test(`${where}: a line, a harmony, any two together, a tune on two notes and a groove each bring more than any hand with no thought in it, at a quick pace and a slow one`, () => {
-    for (const [name, think] of MAKERS)
+  test(`${where}: each of eight kinds of music, stopped for a third of the time, brings more than any hand with no thought in it and more than pairs marched from column to column, quick or slow, early or late`, () => {
+    // Every shortfall is told, not only the first.
+    const short: string[] = []
+    for (const grown of [0, 200])
       for (const [taps, per] of PACES) {
-        const table = playChildren({ name: `${where}, ${name}, ${taps} taps, the light after ${per}`, games: 50, most: 80, start: () => visit(0, taps, per, think(), bed) })
-        if (process.env["TABLE"]) console.log(childTable(table))
-        thinkingPays(table, { by: 1.5, measure: "rewards" })
+        const marched = careful(rowsOf(bed, grown, taps, per, marching, "marched pairs"))
+        for (const [name, think] of MAKERS) {
+          const table = rowsOf(bed, grown, taps, per, think, name)
+          const best = Math.max(...table.rows.filter((r) => r.mindless).map((r) => r.rewards))
+          if (careful(table) < best + 1.5) short.push(`${table.name}: ${careful(table)}, a mindless hand ${best}`)
+          if (careful(table) < marched + 0.5) short.push(`${table.name}: ${careful(table)}, marched ${marched}`)
+          // In twenty-four taps, a third of them stops, a child whose hand slips every other time has not the time to mend it.
+          if (taps !== 24) thinkingPays(table, { by: 1.5, measure: "rewards" })
+        }
       }
+    assert.deepEqual(short, [])
   })
-test("and in a garden long grown, in the first bed and the last", () => {
-  for (const bed of [0, 4])
-    for (const [name, think] of MAKERS)
-      for (const [taps, per] of [[72, 2], [16, 1 / 4]] as const) {
-        const table = playChildren({ name: `${BEDS[bed]?.name}, long grown, ${name}, ${taps} taps, the light after ${per}`, games: 50, most: 80, start: () => visit(200, taps, per, think(), bed) })
-        if (process.env["TABLE"]) console.log(childTable(table))
-        // In sixteen taps a child whose hand slips every other time has no time to mend it: there only the careful one is asked for.
-        if (taps > 16) thinkingPays(table, { by: 1, measure: "rewards" })
-        const best = Math.max(...table.rows.filter((r) => r.mindless).map((r) => r.rewards))
-        assert.ok((table.rows.find((r) => r.child === "careful")?.rewards ?? 0) >= best + 0.5, childTable(table))
-      }
+test("a bed full of chords, stopped for, is worth no less than a line; and marched without a stop it is worth less than itself", () => {
+  for (const bed of BEDS.keys()) {
+    const [line, full, marched] = ([() => maker, pairs, marching] as readonly Maker[]).map((think) => careful(rowsOf(bed, 0, 30, 1, think, "full"))) as [number, number, number]
+    assert.ok(full >= line - 0.3, `${BEDS[bed]?.name}: chords ${full}, a line ${line}`)
+    assert.ok(full > marched + 1, `${BEDS[bed]?.name}: ${full}, marched ${marched}`)
+  }
+})
+test("a chord lights up when the child stops to hear the tune it is in, and not as it is planted; each more round of listening, one more", async () => {
+  const { seam } = await ready()
+  const pot = seam.goTo()
+  pot.tune = [0b01001, 0b00100, 0b00101, 0b00010, 0b01010, 0b00001, 0, 0]
+  assert.equal(seam.round().chord, null)
+  const lit = Array.from({ length: 5 }, () => seam.round().chord)
+  assert.deepEqual(lit, [0b01001, 0b00101, 0b01010, null, null])
+})
+test("every bed has come by the twentieth visit, to every simulated child", async () => {
+  for (const who of Object.keys(CHILDREN) as (keyof typeof CHILDREN)[])
+    for (const seed of [1, 2, 3]) {
+      const { sessions } = await career(who, 20, seed)
+      for (const bed of [1, 2, 3, 4]) assert.ok(sessions.some((s) => s.new.includes(`thing bed:${bed}`)), `${who}, ${seed}: ${BEDS[bed]?.name}`)
+    }
 })

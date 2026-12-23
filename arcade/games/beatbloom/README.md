@@ -41,11 +41,11 @@ crossing them. A hand taps an empty square. That is all there is to know.
   Now and then it dreams of a dance: a sign over its head, and no more, for the bed is the
   child's. Touched, it shows the dream on the bed: a broken line round each square where
   something goes, with the ghost of what goes there, while what does not belong grows faint.
-  It stays while it is being planted. Touched again, or raked, it is put down. If it goes in
+  It stays while it is being planted. Touched again once it has been seen, or raked, it is put down. If it goes in
   the bed that is not up, the way there beckons. A child may take that up or leave it. On the Dancers page each dance it has found can be seen again.
 - **Chords and grooves** are found too. Two or three flowers in a column that ring together,
   by their ratios in that bed's own tuning (`src/core/harmony.ts`), light up the first time
-  they are heard in a tune; so does a beat in which every drum keeps to its place, or a
+  the child stops to hear the tune they are in, one a round; so does a beat in which every drum keeps to its place, or a
   phrase of drums said twice. Each bed has from four to eleven chords and five grooves, on
   the other side of its dancer's page, where a tap says a chord again.
 - **Hats** are given to the dancers, one after another, for as long as the garden grows, and
@@ -59,7 +59,7 @@ crossing them. A hand taps an empty square. That is all there is to know.
 - **A guest** who comes along brings a tune: the last one the child left in the guest's
   own bed. It sings it in every fourth round, in the tuning of the bed it is visiting,
   and the wind makes way. So a finished tune has somewhere to go, and two of a child's
-  tunes make a longer piece. Tap the dancer to change guests.
+  tunes make a longer piece. Tap the guest to change it, or choose on a dancer's page. Asking the dancer for its dream leaves the guest where it is.
 
 On a tall frame time runs down the bed, on a wide one across, so that no square is
 ever less than 44 px. Keys: arrows, Space or Enter; over the edge of one bed is the
@@ -83,7 +83,9 @@ gong closes, and two hands that interlock (Bronze); a flute with no drum, then t
 strings like rain (Monsoon); a refrain between verses that a reed and a zither tell together
 (Lanterns); a call that comes back twice from farther off, and then nearly nothing (the Cave).
 Whoever sings in a bed does so while it is nearly bare, under the child's octave or over it,
-and stops as the child's own tune fills it.
+and stops as the child's own tune fills it. Under a full bed each keeps one quiet voice of its
+own out of the child's octave: the weave, the two hands, a low flute, a reed that glows, a
+murmur that comes back.
 
 ## In time
 
@@ -112,13 +114,17 @@ is the same.
 
 A round of the light over a tune not heard yet in this visit, or a wind not heard on it,
 with three things in the bed, makes the garden grow. What is made counts for more than what is
-strewn: five flowers or more that move from column to column, as a line (one to a column, on two
-rows or more), as a harmony (four columns side by side, any two together or three that ring), or
-a groove (four strokes or more, one at a time, on two drums or more). It grows the garden by
-seven, and by eight more when it is left to play a whole round as it is; a groove alone by half
-as much again, as it has fewer other finds. Anything else grows it by one, five times in a
-visit. A shape the dancer knows, and each kind of groove, adds five, the first time in a visit in
-each bed. So making and listening bring new things; waiting does
+strewn (`src/core/harmony.ts`, with tunes children know as its tests): five flowers or so that
+move from column to column, with rests where the child likes and a chord to end on; one note in
+a rhythm; chords side by side, or with rests on the beats; a groove, its drums by turns or
+struck together. Any change grows the garden by one, once the light has crossed it; when nothing
+is made of it, only five times in a visit. **Stopping to hear what is made grows it by
+twenty**: it plays on as it is for longer than this hand has lately waited between one change
+and the next, and never for more than four times round, so that a slow hand and a quick one are
+asked for the same. A groove alone
+is worth half as much again, as it has fewer other finds. A chord lights up when the tune it is
+in is left to play, one a round. A shape the dancer knows, and each kind of groove, adds five, the first
+time in a visit in each bed. So making and listening bring new things; waiting does
 not, nor does one flower pulled and planted again. Thirty-one things come up (`src/core/grow.ts`): beds, instruments, drums, winds,
 and dancers who will come along to other beds. In a child's first twelve visits the
 garden has also grown overnight, so the next is always near, and every night after by a little. From the first weeks on a moth
@@ -134,38 +140,40 @@ hats, chords, grooves, things, duets, dances, and what is new since the row abov
 
 | Visit | Careless | Middling | Careful |
 |---|---|---|---|
-| 1 | 0, 0, 0, 0, 2, 0, 2 (+4) | 0, 0, 2, 0, 4, 0, 3 (+9) | 0, 0, 0, 0, 3, 0, 4 (+7) |
-| 5 | 0, 0, 3, 1, 8, 0, 2 (+10) | 1, 0, 4, 1, 10, 0, 4 (+11) | 5, 3, 2, 2, 13, 0, 11 (+29) |
-| 10 | 4, 3, 6, 2, 13, 1, 4 (+19) | 7, 7, 7, 1, 15, 0, 5 (+22) | 19, 13, 3, 4, 18, 0, 12 (+33) |
-| 20 | 11, 10, 9, 3, 17, 2, 4 (+23) | 14, 14, 8, 2, 18, 1, 7 (+22) | 49, 29, 9, 7, 23, 2, 14 (+64) |
-| 50 | 19, 19, 10, 4, 20, 3, 4 (+23) | 30, 31, 15, 2, 24, 6, 14 (+58) | 156, 59, 16, 9, 31, 7, 14 (+159) |
-| 100 | 36, 38, 12, 7, 26, 9, 6 (+55) | 71, 55, 22, 9, 30, 13, 14 (+92) | 319, 108, 28, 17, 31, 17, 14 (+242) |
-| longest wait in 100 | 3 visits | 3 | 1 |
+| 1 | 0, 0, 1, 0, 5, 0, 2 (+8) | 0, 0, 1, 0, 4, 0, 3 (+8) | 0, 0, 0, 0, 6, 0, 4 (+10) |
+| 5 | 4, 2, 4, 3, 12, 0, 2 (+19) | 3, 1, 6, 2, 11, 0, 4 (+19) | 8, 7, 2, 4, 15, 0, 11 (+37) |
+| 10 | 11, 10, 8, 3, 17, 0, 3 (+25) | 9, 9, 7, 2, 16, 0, 5 (+21) | 24, 18, 3, 6, 20, 0, 12 (+36) |
+| 20 | 19, 19, 10, 4, 20, 0, 4 (+24) | 17, 18, 9, 4, 20, 0, 6 (+26) | 56, 37, 7, 9, 26, 2, 14 (+68) |
+| 50 | 34, 36, 14, 6, 26, 6, 5 (+51) | 39, 41, 16, 6, 27, 7, 14 (+76) | 181, 81, 25, 15, 31, 12, 14 (+208) |
+| 100 | 56, 60, 21, 10, 31, 12, 7 (+70) | 88, 80, 27, 11, 31, 13, 14 (+114) | 356, 147, 36, 18, 31, 15, 14 (+258) |
+| longest wait in 100 | 2 visits | 2 | none |
 
-Does thought bring more than a hand that goes anywhere? One visit, sixty times over, in every
+Does thought bring more than a hand that goes anywhere? One visit, forty times over, in every
 bed: what came up, and dances, chords and grooves found. The makers never look at the dream, and
-stop to hear a third of the time; the slow ones hear the light cross twice between taps. In a row
-all visits are as long, so it is as much a minute. `src/game/seam.test.ts` holds five kinds of
-maker over every mindless hand, in all five beds, at three paces, with the shared `thinkingPays`
+stop to hear a third of the time; the slow ones hear the light cross twice between taps. The
+marcher plants two flowers in one column after another and never stops: it brings less than any
+music that is listened to. In a row all visits are as long, so it is as much a minute.
+`src/game/seam.test.ts` holds eight kinds of maker over every mindless hand and over the marcher,
+in all five beds, at three paces, in a new garden and an old one, with the shared `thinkingPays`
 (`TABLE=1 npm test` prints its tables; its makers are a little different).
 
-| Visit | Taps anywhere | A line | A harmony | Any two together | Two notes only | Only drums |
-|---|---|---|---|---|---|---|
-| Meadow, first visit, 30 taps | 4.9 | 12.0 | 15.9 | 18.8 | 8.9 | 11.8 |
-| Bronze, first visit, 30 taps | 4.7 | 10.5 | 13.9 | 17.8 | 8.5 | 11.3 |
-| Monsoon, first visit, 30 taps | 5.0 | 11.3 | 16.9 | 18.6 | 9.2 | 10.0 |
-| Lanterns, first visit, 30 taps | 4.7 | 10.8 | 14.1 | 16.0 | 8.2 | 11.4 |
-| Echo Cave, first visit, 30 taps | 4.8 | 10.9 | 14.7 | 17.6 | 9.6 | 7.6 |
-| Meadow, first visit, 24 slow taps | 5.8 | 12.3 | 15.4 | 18.0 | 9.1 | 11.7 |
-| Bronze, first visit, 24 slow taps | 5.8 | 10.3 | 13.8 | 17.1 | 8.6 | 11.3 |
-| Monsoon, first visit, 24 slow taps | 6.7 | 10.6 | 16.5 | 17.6 | 9.2 | 9.1 |
-| Lanterns, first visit, 24 slow taps | 6.3 | 10.3 | 13.6 | 15.4 | 7.7 | 10.9 |
-| Echo Cave, first visit, 24 slow taps | 6.5 | 10.8 | 14.4 | 16.9 | 8.6 | 7.3 |
-| Meadow, long grown, 30 taps | 4.4 | 11.5 | 15.1 | 18.9 | 7.6 | 12.6 |
-| Bronze, long grown, 30 taps | 4.1 | 9.1 | 12.9 | 16.5 | 6.7 | 12.2 |
-| Monsoon, long grown, 30 taps | 4.2 | 9.6 | 15.5 | 17.5 | 7.7 | 9.6 |
-| Lanterns, long grown, 30 taps | 4.9 | 9.2 | 13.1 | 15.3 | 7.1 | 11.7 |
-| Echo Cave, long grown, 30 taps | 4.6 | 9.5 | 13.7 | 16.9 | 7.2 | 8.0 |
+| Visit | Taps anywhere | Pairs marched, never heard | A line | Pairs, heard | Chords on the beats | A tune ending on a chord | Two drums together |
+|---|---|---|---|---|---|---|---|
+| Meadow, first visit, 30 taps | 4.1 | 6.3 | 12.8 | 16.3 | 17.0 | 12.9 | 14.0 |
+| Bronze, first visit, 30 taps | 4.2 | 6.4 | 11.4 | 14.8 | 14.8 | 12.8 | 12.9 |
+| Monsoon, first visit, 30 taps | 4.0 | 6.6 | 11.4 | 15.7 | 15.6 | 14.6 | 12.9 |
+| Lanterns, first visit, 30 taps | 4.5 | 6.3 | 11.1 | 14.3 | 14.8 | 12.1 | 14.0 |
+| Echo Cave, first visit, 30 taps | 4.2 | 6.8 | 11.8 | 14.6 | 15.8 | 12.1 | 11.0 |
+| Meadow, first visit, 24 slow taps | 4.2 | 5.3 | 11.3 | 13.8 | 16.0 | 11.6 | 14.0 |
+| Bronze, first visit, 24 slow taps | 4.4 | 5.0 | 9.2 | 13.4 | 13.3 | 11.2 | 12.6 |
+| Monsoon, first visit, 24 slow taps | 4.5 | 5.3 | 9.7 | 13.8 | 14.9 | 13.3 | 12.4 |
+| Lanterns, first visit, 24 slow taps | 4.3 | 5.4 | 9.4 | 12.4 | 13.7 | 10.8 | 14.0 |
+| Echo Cave, first visit, 24 slow taps | 4.0 | 5.8 | 10.3 | 12.6 | 14.3 | 10.1 | 11.0 |
+| Meadow, long grown, 30 taps | 3.9 | 5.0 | 12.2 | 14.8 | 16.4 | 11.8 | 12.0 |
+| Bronze, long grown, 30 taps | 3.8 | 5.2 | 10.1 | 13.4 | 13.8 | 11.9 | 11.0 |
+| Monsoon, long grown, 30 taps | 3.8 | 5.3 | 10.1 | 14.3 | 14.5 | 13.5 | 11.0 |
+| Lanterns, long grown, 30 taps | 4.1 | 5.2 | 9.9 | 12.6 | 14.3 | 11.1 | 12.0 |
+| Echo Cave, long grown, 30 taps | 3.8 | 5.5 | 10.3 | 13.3 | 14.6 | 10.6 | 9.0 |
 
 One key again and again brings nothing.
 

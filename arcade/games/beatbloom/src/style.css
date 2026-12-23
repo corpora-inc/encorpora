@@ -543,6 +543,11 @@ button:active:not(:disabled) {
 .one-dancer .sounds .step {
   height: 45px;
 }
+@media (min-width: 700px) {
+  :not(.short) > .screen .one-dancer .sounds .step canvas {
+    --s: 62px;
+  }
+}
 .sang {
   display: flex;
   gap: 8px;
