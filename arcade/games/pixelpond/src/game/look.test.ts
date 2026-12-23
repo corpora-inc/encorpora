@@ -6,7 +6,7 @@ import { test } from "node:test"
 
 import { SIZES } from "../../../../parts/layout-tool/index.ts"
 import { playRooms, titleRooms } from "../../../../parts/shell/index.ts"
-import { cluesOf } from "../core/logic.ts"
+import { cluesOf, linesOf } from "../core/logic.ts"
 import { kindsOf, type Picture, PICTURES } from "../core/pictures.ts"
 import { PONDS, pondAt } from "../core/ponds.ts"
 import { pictureFor } from "../core/round.ts"
@@ -15,7 +15,7 @@ import { nextId, SAVE, type SaveData } from "../save.ts"
 import { bendOf, drawCreature, drawFirefly, drawMark, drawShore } from "./art.ts"
 import { LEAST } from "./app.ts"
 import { ENTRANCES, EXITS, LINES, SINKS } from "./manners.ts"
-import { layTable } from "./table.ts"
+import { clueAt, layTable, readRoom } from "./table.ts"
 import { inLane, laneHolds, PICTURE, titlePlan } from "./title.ts"
 
 const css = readFileSync(new URL("../style.css", import.meta.url), "utf8")
@@ -149,11 +149,51 @@ test("nothing on any shore stands, floats or falls where the bar is read, at ten
         const { pen, points } = plotter()
         drawShore(pen, w, h, id, t, clear)
         // The first light is a glow on the sky and not a thing: its two points are the corners of the frame.
+        // Nor among the numbers: what drifts there is not drawn.
         const solid = points.filter((p) => !(id === "dawn" && (p.y === 0 || Math.abs(p.y - h * 0.4) < 0.01)))
         const meter = wide ? { x: bar.x + bar.w, y: bar.y + 150 } : { x: w, y: bar.y + bar.h }
         assert.ok(solid.every((p) => (wide ? p.x > meter.x || p.y > Math.min(h * 0.45, meter.y) : p.y > meter.y - 1)), `${id} at ${w}x${h}`)
       }
   }
+})
+
+test("petals, snow, bubbles and small lights keep off the board and its numbers, at ten sizes", () => {
+  for (const { w, h, inset } of SIZES) {
+    const { bar, wide, area } = playRooms(w, h, inset)
+    for (const name of ["grebe", "otter", "dragonkoi"]) {
+      const p = pictureFor(name) as Picture
+      const clues = cluesOf(p.rows.length, kindsOf(p))
+      const table = layTable(clues, area)
+      const board = readRoom(table, clues)
+      // Every number is in that room.
+      for (const line of linesOf(clues.n)) {
+        const count = (line.axis === "row" ? clues.rows : clues.cols)[line.at]?.length ?? 0
+        for (let k = 0; k < count; k++) {
+          const at = clueAt(table, line, k, count)
+          assert.ok(at.x > board.x && at.y > board.y && at.x < board.x + board.w && at.y < board.y + board.h, `${name} at ${w}x${h}`)
+        }
+      }
+      const clear = { ...(wide ? { top: 0, left: bar.x + bar.w } : { top: bar.y + bar.h, left: 0 }), board }
+      for (const id of ["plum", "ice", "deep"] as const)
+        for (let t = 0; t < 40; t += 2.3) {
+          // Small round things only: a stem or a plate of ice under the board is behind it, and hidden.
+          const small: { x: number; y: number }[] = []
+          const pen = new Proxy({} as Record<string, unknown>, { get: (_, k) => (k === "ellipse" || k === "arc" ? (x: number, y: number) => small.push({ x, y }) : () => ({ addColorStop: () => {} })), set: () => true })
+          // The branch is drawn from its own corner: its flowers are at small numbers, near 0, 0.
+          drawShore(pen as unknown as CanvasRenderingContext2D, w, h, id, t, clear)
+          const inside = small.filter((s) => (id !== "plum" || (Math.abs(s.x) > 16 && s.y > 16)) && s.x > board.x - 5 && s.x < board.x + board.w + 5 && s.y > board.y - 5 && s.y < board.y + board.h + 5)
+          assert.ok(id === "deep" ? inside.every((s) => s.x < w * 0.2 || s.x > w * 0.8) : inside.length === 0, `${id} at ${w}x${h}: ${JSON.stringify(inside[0])}`)
+        }
+    }
+  }
+})
+
+test("every drawn creature has squares large enough to play at all ten sizes, so everyone can be met on any screen", () => {
+  for (const { w, h, inset } of SIZES)
+    for (const p of PICTURES) {
+      const { cw } = layTable(cluesOf(p.rows.length, kindsOf(p)), playRooms(w, h, inset).area).grid
+      assert.ok(cw >= LEAST, `${p.id} at ${w}x${h}: ${cw.toFixed(1)}`)
+    }
 })
 
 test("Play never leads to squares too small to read or touch, at any of the ten sizes, and never runs out of ponds", () => {

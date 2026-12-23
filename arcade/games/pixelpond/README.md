@@ -28,12 +28,16 @@ The second pond is shown the same way; the tools come with the third.
   gone by. In a child's first ponds every slip costs one. After two close together,
   a line that can be worked out lights by itself.
 - **Fireflies**: three watch. When a pond has cost too much one drops off to
-  sleep. One slip puts one to sleep at the most, and the last never sleeps. What a
+  sleep. One slip puts one to sleep at the most, and the last never sleeps. A
+  sleeper wakes after a run of pads the numbers had proved (`WAKES`: seven on an
+  eight): a lucky pad starts the run again, one the hint showed is no part of it, nor
+  are the last squares of a pond, where there is little left to be wrong about. What a
   pond allows is `CARE` in `src/core/round.ts`; `CARE_TWO` and `CARE_VEILED` allow
   more where there is more to think about.
 - **The pebble** means "not here". It is the child's own note. A child who stops to
   think sees what it is for, on water the numbers prove, twice in all and once in a
-  pond; that is about the tool, and does not count as help. The game never says a
+  pond; that is about the tool, and does not count as help, but "All by yourself" is
+  not said of that pond. The game never says a
   pebble is wrong unless the hint is asked.
 - **A number touched** lights its line, and plants nothing.
 - **A finished line** is struck through, and the water left in it goes still.
@@ -82,7 +86,7 @@ in all, and not how they lie. Later ponds have both. As few are told as the proo
 can spare, and logic alone still reaches the picture. The first pond of each is
 shown a run at a time.
 
-A stranger's pond also goes deeper for a child who plants one alone, up to three
+A stranger's pond, of one kind of pad or of two, also goes deeper for a child who plants one alone, up to three
 steps, and comes up again after a hard one (`deep` in the save).
 
 ## Waking
@@ -146,35 +150,35 @@ hint after looking in vain. "Mindless" plants anywhere; "swiper" swipes each row
 from the left, and again from where it sank, which is the best a thumb can do. They are made up, and
 say nothing of real children.
 
-| --- | --- | --- | --- | --- | --- | --- | --- |
 | Child, 30 visits | 3 fireflies | 2 | 1 | Gentlest start | Creatures | Ponds | Pads |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| careless | 40% | 47% | 13% | 1 of 4 | 45 | 5 | 7 |
-| middling | 74% | 26% | 0% | 0 of 4 | 45 | 5 | 7 |
+| careless | 53% | 44% | 3% | 2 of 4 | 45 | 5 | 7 |
+| middling | 89% | 11% | 0% | 1 of 4 | 45 | 5 | 7 |
 | careful | 98% | 2% | 0% | 0 of 4 | 45 | 5 | 7 |
-| mindless | 10% | 16% | 74% | 4 of 4 | 45 | 5 | 6 |
-| swiper | 6% | 21% | 73% | 1 of 4 | 45 | 5 | 6 |
+| mindless | 11% | 23% | 66% | 4 of 4 | 45 | 5 | 6 |
+| swiper | 6% | 48% | 45% | 4 of 4 | 45 | 5 | 6 |
 
 The children every game is asked with (`arcade/parts/children`), and thumbs that swipe
-the lines in order or the largest numbers first: mean fireflies over 30 or 42 ponds.
-`src/core/children.test.ts` holds the careful child a whole firefly above the best of
-the mindless, the careless one above them all, and whoever asks for every square
-above them too.
+the lines in order or the largest numbers first: mean fireflies over 90 or 126 ponds,
+and how often all three are lit at the end. `src/core/children.test.ts` holds the order
+at every size: whoever thinks a whole firefly above every thumb; a careless child who
+tries, slips and reads on above one who asks for every square, and ahead of every
+thumb on both counts; and asking above them all but those two.
 
-| Pond | Best with no thought | Careless | Every square asked for | Careful |
+| Pond | Best thumb | Every square asked for | Careless | Careful |
 | --- | --- | --- | --- | --- |
-| 5 by 5, drawn | 1.93 | 2.1 | 2 | 3 |
-| 8 by 8, drawn | 1.5 | 1.57 | 2 | 3 |
-| 10 by 10, drawn | 1.5 | 1.86 | 2 | 3 |
-| 5 by 5, drawn, two kinds | 1.02 | 1.81 | 2 | 3 |
-| 8 by 8, drawn, two kinds | 1 | 1.64 | 2 | 3 |
-| 10 by 10, drawn, two kinds | 1 | 1.64 | 2 | 3 |
-| 5 by 5, strangers | 1.7 | 2.3 | 2 | 3 |
-| 8 by 8, strangers | 1.37 | 1.73 | 2 | 3 |
-| 10 by 10, strangers | 1.5 | 1.67 | 2 | 3 |
-| 5 by 5, strangers, numbers asleep and in rings | 1.9 | 2.1 | 2 | 3 |
-| 8 by 8, strangers, numbers asleep and in rings | 1.4 | 1.7 | 2 | 3 |
-| 10 by 10, strangers, numbers asleep and in rings | 1.63 | 1.77 | 2 | 3 |
+| 5 by 5, drawn | 1.93 (21%) | 2 | 2.2 (46%) | 3 |
+| 8 by 8, drawn | 1.86 (21%) | 2 | 2.13 (26%) | 3 |
+| 10 by 10, drawn | 1.71 (10%) | 2 | 2.04 (15%) | 3 |
+| 5 by 5, drawn, two kinds | 1.03 (0%) | 2 | 2.01 (20%) | 3 |
+| 8 by 8, drawn, two kinds | 1.33 (0%) | 2 | 2.14 (17%) | 3 |
+| 10 by 10, drawn, two kinds | 1.33 (0%) | 2 | 2.07 (7%) | 3 |
+| 5 by 5, strangers | 1.73 (20%) | 2 | 2.09 (34%) | 3 |
+| 8 by 8, strangers | 1.93 (27%) | 2 | 2.31 (39%) | 3 |
+| 10 by 10, strangers | 1.83 (7%) | 2 | 2.02 (16%) | 3 |
+| 5 by 5, strangers, numbers asleep and in rings | 1.9 (17%) | 2 | 2.32 (47%) | 3 |
+| 8 by 8, strangers, numbers asleep and in rings | 1.77 (13%) | 2 | 2.17 (29%) | 3 |
+| 10 by 10, strangers, numbers asleep and in rings | 1.87 (7%) | 2 | 2.19 (21%) | 3 |
 
 ## Files
 
@@ -197,4 +201,8 @@ above them too.
 
 The score: the scale of Kalyan in its shruti from 137.6 Hz, never retuned, in bars
 of eleven (3+3+3+2) at 62, china bowls with water in them. Its signature is a bowl
-one step higher for each pad of a run.
+one step higher for each pad of a run. Each pond has players of its own over one
+ground: bowls in Reed Pond, a silk string in Plum Pool, glass at First Ice, a reed and
+a slit drum on Lantern Water, slow low bowls and rising bubbles in The Deep End, and a
+tune answered by another in Nearly Dawn. A second part joins as a third of the picture
+is there, and glass over all of it at two thirds.

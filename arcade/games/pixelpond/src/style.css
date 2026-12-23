@@ -201,6 +201,21 @@ button:active:not(:disabled) {
 .fly.dozed {
   animation: doze 900ms ease-in;
 }
+/* One wakes: up it goes, once round, and glows. */
+.fly.woke {
+  animation: wake 900ms ease-out, hover 2.6s ease-in-out 900ms infinite;
+}
+@keyframes wake {
+  0% {
+    transform: translateY(6px) rotate(24deg) scale(0.8);
+  }
+  40% {
+    transform: translateY(-9px) rotate(-22deg) scale(1.6);
+  }
+  70% {
+    transform: translateY(-4px) rotate(12deg) scale(1.25);
+  }
+}
 @keyframes doze {
   0% {
     transform: translateY(-16px) rotate(-30deg) scale(1.5);

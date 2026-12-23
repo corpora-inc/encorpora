@@ -7,16 +7,21 @@ import type { Round } from "../core/round.ts"
 export const CLEAN = [
   "You read every number right.",
   "Not one pad sank.",
-  "All by yourself, start to finish.",
   "Every pad grew where you put it.",
   "You found it without a single splash.",
   "The numbers told you, and you listened.",
   "The water had nothing to give back.",
   "Pad after pad, all of them right.",
-  "You worked it out, square by square.",
   "Quiet water the whole way.",
   "That took real looking.",
   "Straight through, and every line right.",
+  "No pad out of its place.",
+  "Every number got just what it asked for.",
+] as const
+/** That, and the game did not show a thing. */
+export const UNAIDED = [
+  "All by yourself, start to finish.",
+  "You worked it out, square by square.",
 ] as const
 /** All three fireflies are lit: none has gone to sleep. */
 export const LIT = [
@@ -28,6 +33,25 @@ export const LIT = [
   "You brought it up with every light on.",
   "The whole pond is lit for this one.",
   "Three fireflies are following it home.",
+  "Nobody nodded off. Look at them glow.",
+  "All three saw it wake.",
+  "Three little lamps, lit to the last.",
+  "Bright enough to count its toes.",
+] as const
+/** All three are lit, and one had been asleep: the child woke it. */
+export const WOKEN = [
+  "You woke the firefly up again.",
+  "One dozed off, and your pads brought it back.",
+  "It went dim, and you lit it again.",
+  "All three are up, and one of them had been asleep.",
+  "A slip, and then pad after pad. All lit.",
+  "The sleepy one would not miss this.",
+  "Three lights again. That was good reading.",
+  "You found the way back.",
+  "It opened one eye, then flew.",
+  "The water got tricky, and you got it back.",
+  "One little nap, and all three to see it out.",
+  "Good pads wake fireflies. You showed it.",
 ] as const
 /** Always true: the picture is whole. */
 export const FOUND = [
@@ -60,4 +84,4 @@ export const BACK = [
 ] as const
 
 /** `first`: never met before. What the child did is said first; who came is said where there is less to say of that. */
-export const said = (r: Pick<Round, "alone" | "glow">, first: boolean): readonly string[] => (r.alone ? CLEAN : r.glow === 3 ? LIT : [...FOUND, ...(first ? NEW : BACK)])
+export const said = (r: Pick<Round, "alone" | "glow" | "tipped" | "woken">, first: boolean): readonly string[] => (r.alone ? (r.tipped ? CLEAN : [...CLEAN, ...UNAIDED]) : r.glow === 3 ? (r.woken > 0 ? WOKEN : LIT) : [...FOUND, ...(first ? NEW : BACK)])

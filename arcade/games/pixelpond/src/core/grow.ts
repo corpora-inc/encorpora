@@ -318,6 +318,9 @@ export type Growth = {
   /** 0 to 4: how many times over the board it takes, at the least, beyond the first few. */
   readonly deep?: number
 }
+/** Runs in a line, on average, at the most: each is a stroke. */
+const MOST = 3
+const strokes = (clues: Clues["rows"]): number => clues.reduce((sum, c) => sum + c.length, 0)
 /** Plans with two sides that match. */
 const ALIKE: ReadonlySet<Plan> = new Set<Plan>(["winged", "legged", "belled", "eared"])
 /** Asked for in vain so many times, it takes the deepest it has seen. */
@@ -343,6 +346,8 @@ export function grow(id: string, seed: number, n: GrownSize, { two = false, veil
     const marked = rows.join("").replace(/[^o]/g, "").length / (share * n * n)
     if (two && (marked < 0.2 || marked > 0.6)) continue
     const open = cluesOf(n, kinds)
+    // Checkers: rows of ones, and a stroke for every square.
+    if (Math.min(strokes(open.rows), strokes(open.cols)) > n * MOST) continue
     if (!solve(open).solved) continue
     const hidden = veils.length > 0 ? veil(open, veils, n === 5 ? 2 : n === 8 ? 4 : 6, rng) : null
     if (hidden && (hidden.size < 2 || veils.some((v) => ![...hidden.values()].includes(v)))) continue

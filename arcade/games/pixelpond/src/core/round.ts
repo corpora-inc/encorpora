@@ -37,8 +37,14 @@ export type Kept = {
   readonly strokes: number
   readonly looks: number
   readonly leans: number
-  /** Fireflies that have gone to sleep: 0 to 2. */
+  /** Fireflies asleep now: 0 to 2. */
   readonly asleep: number
+  /** How often one has woken, what that forgave, and good pads in a row toward the next. */
+  readonly woken: number
+  readonly forgiven: number
+  readonly good: number
+  /** The game has shown a square by itself, to say what a pebble is for. 0 or 1. */
+  readonly tipped: number
   /** One of a child's first, where a slip is never more than a slip. 0 or 1. */
   readonly early: number
   /** Pads that were there at the start. */
@@ -57,11 +63,14 @@ export function pictureFor(id: string): Picture | null {
 }
 
 /** What a pond may cost (`Round.cost`) and still leave three fireflies, and two. */
-export const CARE: Readonly<Record<number, readonly [number, number]>> = { 3: [2, 4], 5: [1, 4], 8: [1, 8], 10: [2, 15] }
+export const CARE: Readonly<Record<number, readonly [number, number]>> = { 3: [2, 4], 5: [1, 4], 8: [4, 16], 10: [5, 25] }
 /** The same where two kinds grow: every square asks two questions, so a child who is learning slips more, and a thumb with no thought in it far more. */
-export const CARE_TWO: Readonly<Record<number, readonly [number, number]>> = { 5: [1, 7], 8: [3, 22], 10: [4, 40] }
+export const CARE_TWO: Readonly<Record<number, readonly [number, number]>> = { 5: [1, 10], 8: [8, 42], 10: [16, 72] }
 /** And where numbers are asleep or in rings: there is less to go by. */
-export const CARE_VEILED: Readonly<Record<number, readonly [number, number]>> = { 5: [1, 5], 8: [2, 11], 10: [3, 17] }
+export const CARE_VEILED: Readonly<Record<number, readonly [number, number]>> = { 5: [1, 5], 8: [5, 20], 10: [6, 30] }
+/** So many pads in a row, each one the numbers had proved and nobody had shown, wake a firefly. */
+export const WAKES: Readonly<Record<number, number>> = { 3: 3, 5: 9, 8: 7, 10: 9 }
+const LATE = 0.4
 /** Squares the hint may show and still leave three fireflies. Past that it leaves two, and never fewer: to ask is not to slip. */
 export const ASKS: Readonly<Record<number, number>> = { 3: 9, 5: 1, 8: 1, 10: 2 }
 
@@ -82,7 +91,12 @@ export class Round {
   leans = 0
   given = 0
   asleep = 0
+  woken = 0
+  forgiven = 0
+  good = 0
   early = 0
+  /** Squares the hint has shown: planting them is not the child's own finding. */
+  private readonly told = new Set<number>()
   /** Slips with fewer than three good strokes between them. */
   astray = 0
   private well = 0
@@ -102,6 +116,10 @@ export class Round {
   get done(): boolean {
     return this.answer.every((on, i) => !on || isPad(this.cells[i]))
   }
+  /** 0 to 1: squares nothing is known of. */
+  private get left(): number {
+    return this.cells.filter((c) => c === EMPTY || c === PEBBLE).length / this.cells.length
+  }
   /** 0 to 1: pads planted. */
   get share(): number {
     return this.cells.filter(isPad).length / this.answer.filter(Boolean).length
@@ -110,12 +128,18 @@ export class Round {
   get begun(): boolean {
     return this.cells.join("") !== this.asPutDown
   }
+  /** The game has shown a square by itself, to say what a pebble is for. 0 or 1. */
+  tipped = 0
   /** Every pad was the child's own idea: none sank, none was there already, and nothing was asked. */
   get alone(): boolean {
     return this.slips + this.looks + this.leans + this.given === 0
   }
   get cost(): number {
-    return this.slips + this.guessed
+    return this.slips + this.guessed - this.forgiven
+  }
+  /** It went hard, whatever is lit at the end: the next begins more gently. */
+  get hard(): boolean {
+    return this.glow === 1 || (this.glow === 2 && this.slips >= this.n / 2)
   }
   /** Strokes made with hardly a look: too many of them sank for the pond to have been hard. */
   get blind(): boolean {
@@ -134,15 +158,30 @@ export class Round {
     if (this.cells[i] !== EMPTY || this.done) return { kind: "none" }
     const grows = this.answer[i]
     const guess = grows !== as && this.n > 3 && this.early === 0
-    // A square the numbers already speak of was misread; one they say nothing of was a guess.
-    const blind = guess && !stepsFrom(this.clues, this.known).some((s) => s.found.some((f) => f.cell === i))
+    // A square the numbers already speak of was read, or misread; one they say nothing of yet was a guess.
+    const spoken = (guess || this.asleep > 0) && stepsFrom(this.clues, this.known).some((s) => s.found.some((f) => f.cell === i))
     this.cells[i] = grows === 1 ? LILY : grows === 2 ? OTHER : STILL
     const lines = grows ? this.settle([{ axis: "row", at: Math.floor(i / this.n) }, { axis: "col", at: i % this.n }]) : []
-    if (grows === as) return { kind: "pad", lines }
-    this.slips += 1
-    if (guess) this.guessed += (blind ? 1 : 0) + Math.min(2, this.astray)
-    // However much it cost, one slip puts one firefly to sleep.
     const [three, two] = (this.two ? CARE_TWO : this.clues.veils ? CARE_VEILED : CARE)[this.n] as readonly [number, number]
+    if (grows === as) {
+      if (this.asleep > 0) {
+        // A lucky one starts the count again, and one that was shown is no part of it. Nor is the end of a pond, where
+        // hardly a square is left to be wrong about.
+        if (!this.told.has(i)) this.good = spoken ? this.good + (this.left > LATE ? 1 : 0) : 0
+        if (this.good >= (WAKES[this.n] ?? 9)) {
+          this.good = 0
+          this.asleep -= 1
+          this.woken += 1
+          // It wakes as watchful as it was: what comes after counts from there.
+          this.forgiven += Math.max(0, this.cost - (this.asleep === 0 ? three : two))
+        }
+      }
+      return { kind: "pad", lines }
+    }
+    this.good = 0
+    this.slips += 1
+    if (guess) this.guessed += (spoken ? 0 : 1) + Math.min(2, this.astray)
+    // However much it cost, one slip puts one firefly to sleep.
     this.asleep = Math.max(this.asleep, Math.min(this.asleep + 1, this.cost <= three ? 0 : this.cost <= two ? 1 : 2))
     this.astray += 1
     this.well = 0
@@ -227,8 +266,9 @@ export class Round {
     this.looks += 1
   }
   /** Asked again, it shows the square. That counts. */
-  shown(): void {
+  shown(hint?: Hint): void {
     this.leans += 1
+    if (hint) this.told.add(hint.cell)
   }
   /** What a hint shows, done: only what is still there to do, and at no further cost. On the screen the child does it, but for water, which goes still when asked about again. */
   take(hint: Hint): Outcome {
@@ -255,8 +295,8 @@ export class Round {
   }
 
   data(): Kept {
-    const { slips, guessed, strokes, looks, leans, asleep, early, given } = this
-    return { id: this.picture.id, cells: this.cells.join(""), slips, guessed, strokes, looks, leans, asleep, early, given, aside: 0 }
+    const { slips, guessed, strokes, looks, leans, asleep, woken, forgiven, good, tipped, early, given } = this
+    return { id: this.picture.id, cells: this.cells.join(""), slips, guessed, strokes, looks, leans, asleep, woken, forgiven, good, tipped, early, given, aside: 0 }
   }
   /** `null` when it is not a game that can be gone on with. */
   static from(kept: Kept): Round | null {
@@ -270,7 +310,7 @@ export class Round {
       if (round.answer[i] ? c === (round.answer[i] === 1 ? LILY : OTHER) || c === PEBBLE : c === PEBBLE || c === STILL) round.cells[i] = c
     }
     round.settle(linesOf(round.n))
-    for (const k of ["slips", "guessed", "strokes", "looks", "leans", "asleep", "early", "given"] as const) round[k] = kept[k]
+    for (const k of ["slips", "guessed", "strokes", "looks", "leans", "asleep", "woken", "forgiven", "good", "tipped", "early", "given"] as const) round[k] = kept[k]
     return round.done ? null : round
   }
 }

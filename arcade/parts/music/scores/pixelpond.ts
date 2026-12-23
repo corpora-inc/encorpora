@@ -12,7 +12,15 @@
 // on the first, third, fifth, sixth and seventh, where the fifths are pure.
 //
 // Under the bowls a slow string counts seven against the eleven, so the two meet
-// once in seven bars. As the picture fills, a second row of bowls joins.
+// once in seven bars.
+//
+// Each pond has players of its own over that ground, chosen by the game (`pond`).
+// Reed Pond: the bowls, and crickets. Plum Pool: a silk string whose tune falls as
+// petals do. First Ice: rods of glass, high and seldom. Lantern Water: a reed that
+// dances over a slit drum. The Deep End: low bowls at half the pace, and bubbles
+// that rise. Nearly Dawn: a tune that climbs, answered a bar later by another.
+// As a picture fills, a second part joins at a third of the way, and at two thirds
+// a ring of glass over all of it.
 
 import { thaatKalyan } from "../book/modes.ts"
 import { defineScore, meter } from "../score.ts"
@@ -35,6 +43,7 @@ export const SCORE = defineScore({
   rush: 0.05,
   space: { seconds: 2.6, bright: 3900, before: 24, level: -9, echo: { steps: 3, back: 0.22, bright: 1800, level: -15 } },
   trim: 9,
+  choices: { pond: ["reed", "plum", "ice", "lantern", "deep", "dawn"] },
 
   voices: {
     // Thin china, half full: the rim's second and third ways of bending, damped by the water.
@@ -45,6 +54,12 @@ export const SCORE = defineScore({
     wire: string({ at: 0.27, edge: 0.3, sustain: 2.6, gut: 0.32, stiff: 0.00006, body: [[210, 2, 0.8], [560, 3, 0.4]], bright: 12, ring: true, room: 0.3 }),
     breath: air({ partials: [1, 0.3, 0.2, 0.09, 0.05], wide: 14, breath: 0.12, breathAt: [760, 1.3], body: [[420, 2, 0.5]], spread: 0.4, attack: 1.1, release: 1.8, bright: 7, room: 0.4 }),
     reed: air({ partials: [1, 0.2, 0.34, 0.1, 0.12, 0.04], wide: 6, breath: 0.2, breathAt: [2100, 1.3], body: [[780, 3, 0.7]], spread: 0.18, attack: 0.08, release: 0.3, glide: 0.16, vibrato: { rate: 4.5, cents: 16, after: 0.5 }, room: 0.55, echo: 0.2 }),
+    // A silk string over a small box, plucked near its end: it speaks at once and is soon gone.
+    silk: string({ at: 0.13, edge: 0.55, sustain: 1.3, gut: 0.5, stiff: 0.00003, body: [[430, 3, 0.7], [980, 3, 0.35]], bright: 9, room: 0.36, echo: 0.24 }),
+    // A rod of glass, touched: almost one pure tone, and long.
+    glass: struck({ rings: [[1, 1, 1.9], [2.76, 0.16, 0.7], [5.4, 0.07, 0.25]], around: 830, beater: [4200, 3, 0.06], pair: 0.9, rough: 5, bright: 14, room: 0.6, echo: 0.34 }),
+    // A slit drum with two tongues.
+    slit: struck({ rings: [[1, 1, 0.24], [2.4, 0.34, 0.1], [4.1, 0.12, 0.05]], around: 260, beater: [1200, 4, 0.2], body: [[320, 3, 0.7]], bright: 12, room: 0.24 }),
     stone: struck({ rings: [[1, 1, 0.11], [1.72, 0.6, 0.07], [3.3, 0.3, 0.03]], around: 412.8, fixed: 412.8, beater: [1700, 4, 0.4], room: 0.24 }),
     hand: skin({ tune: 103.2, head: "plain", t60: 0.5, drop: 2, edge: 0.14, slap: [520, 7, 0.16], room: 0.2 }),
     drop: drip({ t60: 0.15, rise: 1.4, splash: 0.12, room: 0.5, echo: 0.35 }),
@@ -59,6 +74,11 @@ export const SCORE = defineScore({
     twoTwo: "0:3 2:3 .:1 4:2 5:2 | 6:3 5:3 4:5",
     home: "4:3 2:3 1:3 2:2 | 0:8 .:3",
     far: "7:1 9:1 8:4 .:5",
+    petals: "7 5 4 2:3 . 4 2 1:2 | 0:4 . 2:3 .:3",
+    icicle: "9:4 7:2 .:5 | 8:3 .:8",
+    lamps: "2 4 5:2 4 2 . 1:4 | 0:2 1 2:3 .:5",
+    tide: "0:6 4:5 | 3:4 2:7",
+    lark: "4 5 7:2 . 7 8 7:4 | 5:3 4:3 .:5",
   },
   sections: {
     still: { chords: "[0,4,7] | [2,6,9] | [0,2,4] | [4,8,9]" },
@@ -79,8 +99,21 @@ export const SCORE = defineScore({
     crock: { part: "figure", voice: "crock", in: "title play shelf win", phrase: ["c0:6 .:3 c1?:2", "c0:3 .:6 c0?:2", "c0:9 c1?:2"], vary: 0.3, octave: -1, bass: true, level: -15, arc: "7868.", push: 5 },
     // Seven against the eleven.
     wire: { part: "figure", voice: "wire", in: ALL, phrase: ["c1:3 c2:4", "c2:3 c0:4", "c1:2 c3:5"], vary: 0.4, level: -18, arc: "78.6877", pan: -0.2 },
-    bowls: { part: "line", voice: "bowl", in: "title play shelf win", plan: "threeTwo .. twoTwo . | oneFour .. home' ... | threeTwo+2 . ~twoTwo+1 .. home' . | oneFour%+2 ... twoTwo? . home' ..", octave: 1, level: -14, arc: "787.868", pan: 0.12 },
-    second: { part: "figure", voice: "bowl", in: "play win", phrase: ["c2 c3 c2 .:3 c4 c3 . c2:2", "c3 . c2 c4:2 .:3 c3 c2:2", ".:3 c4 c3 c2 .:3 c3 c4"], vary: 0.55, level: -20, over: { progress: 0.35 }, arc: "78.76.8", pan: -0.28 },
+    bowls: { part: "line", voice: "bowl", only: "pond:reed", in: "title play shelf win", plan: "threeTwo .. twoTwo . | oneFour .. home' ... | threeTwo+2 . ~twoTwo+1 .. home' . | oneFour%+2 ... twoTwo? . home' ..", octave: 1, level: -14, arc: "787.868", pan: 0.12 },
+    second: { part: "figure", voice: "bowl", only: "pond:reed", in: "play win", phrase: ["c2 c3 c2 .:3 c4 c3 . c2:2", "c3 . c2 c4:2 .:3 c3 c2:2", ".:3 c4 c3 c2 .:3 c3 c4"], vary: 0.55, level: -20, over: { progress: 0.35 }, arc: "78.76.8", pan: -0.28 },
+    silk: { part: "line", voice: "silk", only: "pond:plum", in: "title play shelf win", plan: "petals .. lamps? .. | petals+2 . home' ... | ~lark .. petals-2 . | oneFour? ... petals .. home .", octave: 1, level: -13, arc: "78.78.8", pan: 0.1 },
+    falling: { part: "figure", voice: "bowl", only: "pond:plum", in: "play win", phrase: ["c4 . c3 . c2:3 c1:2 .:2", ".:2 c4 c3 .:3 c2 c1 c0:2", "c5 c4 .:4 c3 c2 .:3"], vary: 0.5, level: -21, over: { progress: 0.35 }, arc: "78.76.8", pan: -0.26 },
+    ice: { part: "line", voice: "glass", only: "pond:ice", in: "title play shelf win", plan: "icicle .. far . icicle+2 .. | home*2 . far-1 .. | icicle-2 . twoTwo?*2 .. | far .. icicle ..", octave: 0, level: -14, arc: "78.878", pan: 0.14 },
+    frost: { part: "figure", voice: "silk", only: "pond:ice", in: "play win", phrase: ["c2:3 c4:3 c3:3 .:2", ".:3 c3:3 c2:5", "c4:6 c2:5"], vary: 0.4, level: -21, over: { progress: 0.35 }, octave: 1, arc: "76.87.7", pan: -0.24 },
+    lanterns: { part: "line", voice: "reed", only: "pond:lantern", in: "title play shelf win", plan: "lamps . lamps+1? . | threeTwo .. home .. | lamps+2 . ~petals .. | lamps . twoTwo ... home .", octave: 1, level: -15, arc: "787.868", pan: 0.08 },
+    slits: { part: "figure", voice: "slit", only: "pond:lantern", in: "title play win", phrase: ["c0 . c2? c1 . . c0 c2? . c1 .", "c0 c2? . c1 . c0? . c2 . c1 c0?", "c0 . . c1 c2? . c0 . c1 c2 ."], vary: 0.5, level: -19, arc: "8787.", push: 4 },
+    lamplight: { part: "figure", voice: "bowl", only: "pond:lantern", in: "play win", phrase: ["c3 . . c4 . . c2 . . c4 .", ".:3 c3 c4 . c3 c2 .:3", "c4 . c3 c2:3 .:2 c3 c4 ."], vary: 0.5, level: -21, over: { progress: 0.35 }, arc: "78.76.8", pan: -0.28 },
+    tides: { part: "line", voice: "bowl", only: "pond:deep", in: "title play shelf win", plan: "tide . tide+2 . | home*2 .. tide-2 . | oneFour*2 .. tide+4 . | ~tide . home*2 .", octave: 0, level: -14, arc: "78878", pan: 0.06 },
+    rising: { part: "figure", voice: "drop", only: "pond:deep", in: "play win", phrase: ["c0:2 c1:2 c2:2 c3:2 .:3", ".:4 c1 c2 c3 c4 .:3", "c2:3 c3:3 c4:5"], vary: 0.5, level: -20, over: { progress: 0.35 }, octave: 1, arc: "78.76.8", pan: -0.26 },
+    lark: { part: "line", voice: "silk", only: "pond:dawn", in: "title play shelf win", plan: "lark ... lark+2? ... | threeTwo ... home' ... | lark-2 ... far .... | ~petals ... lark ...", octave: 1, level: -14, arc: "787.878", pan: 0.16 },
+    answer: { part: "double", of: "lark", voice: "bowl", only: "pond:dawn", in: "title play shelf win", after: 22, level: -18, pan: -0.24 },
+    waking: { part: "figure", voice: "reed", only: "pond:dawn", in: "play win", phrase: ["c1:6 c2:5", "c2:3 c3:8", ".:3 c1:3 c2:5"], vary: 0.4, level: -23, over: { progress: 0.35 }, octave: 1, arc: "76.87.7", pan: -0.1 },
+    ring: { part: "figure", voice: "glass", in: "play win", phrase: ["c2:3 c3:3 c4:3 c3:2", "c4:3 .:3 c3:3 c2:2", ".:3 c3:3 c4:5"], vary: 0.5, level: -24, over: { progress: 0.68 }, arc: "878.8", pan: 0.3 },
     reed: { part: "line", voice: "reed", in: "title play", plan: "... far .. home . | .... twoTwo-2 ... far+2 .", octave: 0, level: -20, arc: "76.87", fit: "free", pan: 0.05 },
     hand: { part: "figure", voice: "hand", in: "play win", phrase: ["0:3 0?:3 .:3 0?:2", "0:6 0?:3 .:2"], vary: 0.4, level: -20, over: { intensity: 0.5 }, arc: "78.67" },
     crickets: { part: "figure", voice: "crickets", in: `${ALL}`, phrase: "0:1 0?:1 0?:1 .:20", vary: 0, steady: true, level: -31, arc: "67576", pan: 0.32 },
@@ -97,11 +130,13 @@ export const SCORE = defineScore({
     // The signature: a bowl that answers one step higher for every pad of a run.
     pad: { phrase: "0:3", voice: "near", on: "scale", octave: 1, level: -9, body: { voice: "drop", level: -18 } },
     line: { phrase: "0:1 2:1 4:3", voice: "bowl", on: "scale", octave: 1, level: -14 },
-    line2: { phrase: "4:1 2:1 0:3", voice: "bowl", on: "scale", octave: 1, level: -14 },
-    line3: { phrase: "0:1 4:1 2:1 4:2", voice: "bowl", on: "scale", octave: 1, level: -14.5 },
+    line2: { phrase: "7:1 5:1 3:1 4:2", voice: "silk", on: "scale", octave: 1, level: -13 },
+    line3: { phrase: "0:2 1:1 6:3", voice: "glass", on: "scale", octave: 1, level: -14 },
     slip: { phrase: "0:2", voice: "gulp", on: "scale", octave: 0, level: -12 },
     slip2: { phrase: "2:1 0:2", voice: "gulp", on: "scale", octave: 0, level: -13 },
     slip3: { phrase: "0:1 1:1", voice: "gulp", on: "scale", octave: 0, level: -13, body: { voice: "drop", level: -22 } },
+    // A firefly is awake again: up a fifth and an octave, and a drop off its wing.
+    wake: { phrase: "0:1 4:1 7:3", voice: "glass", on: "scale", octave: 1, level: -13, body: { voice: "drop", level: -20 } },
     pebble: { phrase: "0:1", voice: "stone", on: "drum", level: -13, body: { voice: "drop", level: -24 } },
     lift: { phrase: "0:1", voice: "drop", on: "scale", octave: 1, level: -17 },
     none: { phrase: "0:1", voice: "stone", on: "drum", level: -23 },

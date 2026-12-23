@@ -41,7 +41,13 @@ export const SCENE: Scene = {
 }
 
 /** What is read over the water: nothing on a shore stands or falls above `top`, or left of `left`. */
-export type Clear = { readonly top: number; readonly left: number }
+export type Clear = { readonly top: number; readonly left: number; /** The board and its numbers: what drifts goes dark as it comes near. */ readonly board?: { readonly x: number; readonly y: number; readonly w: number; readonly h: number } }
+/** How much of something small shows at a place: none on the board or beside its numbers, all of it a little way off. */
+export function shoreShare({ board }: Clear, x: number, y: number): number {
+  if (!board) return 1
+  const off = Math.max(board.x - x, x - board.x - board.w, board.y - y, y - board.y - board.h)
+  return Math.max(0, Math.min(1, (off - 6) / 18))
+}
 export function drawPond(g: G, w: number, h: number, id: PondId, t: number, clear: Clear = { top: 0, left: 0 }): void {
   const p = PALETTE[id]
   const water = g.createLinearGradient(0, 0, 0, h)
@@ -135,9 +141,12 @@ const BANKS: Readonly<Record<PondId, Bank>> = {
     g.fillStyle = "#e9a3c4"
     for (let i = 0; i < 9; i++) {
       const fall = (t * 0.035 + scatter(i + 1, 0.618)) % 1
-      g.globalAlpha = 0.6 * Math.min(1, (1 - fall) * 4)
+      const [x, y] = [clear.left + (0.03 + 0.94 * scatter(i + 3, 0.377) + Math.sin(t * 0.6 + i) * 0.03) * (w - clear.left), clear.top + 6 + fall * (h - clear.top)]
+      const seen = shoreShare(clear, x, y)
+      if (seen === 0) continue
+      g.globalAlpha = 0.6 * Math.min(1, (1 - fall) * 4) * seen
       g.beginPath()
-      g.ellipse(clear.left + (0.03 + 0.94 * scatter(i + 3, 0.377) + Math.sin(t * 0.6 + i) * 0.03) * (w - clear.left), clear.top + 6 + fall * (h - clear.top), 5, 2.6, t * 0.5 + i, 0, TAU)
+      g.ellipse(x, y, 5, 2.6, t * 0.5 + i, 0, TAU)
       g.fill()
     }
   },
@@ -159,8 +168,11 @@ const BANKS: Readonly<Record<PondId, Bank>> = {
     g.fillStyle = p.moon
     for (let i = 0; i < 24; i++) {
       const fall = (t * (0.03 + scatter(i + 1, 0.29) * 0.03) + scatter(i + 1, 0.618)) % 1
-      g.globalAlpha = 0.5
-      spot(g, clear.left + (0.02 + 0.96 * scatter(i + 1, 0.377) + Math.sin(t * 0.5 + i) * 0.02) * (w - clear.left), clear.top + 4 + fall * (h - clear.top), 1.2 + scatter(i + 1, 0.71) * 1.6)
+      const [x, y] = [clear.left + (0.02 + 0.96 * scatter(i + 1, 0.377) + Math.sin(t * 0.5 + i) * 0.02) * (w - clear.left), clear.top + 4 + fall * (h - clear.top)]
+      const seen = shoreShare(clear, x, y)
+      if (seen === 0) continue
+      g.globalAlpha = 0.5 * seen
+      spot(g, x, y, 1.2 + scatter(i + 1, 0.71) * 1.6)
     }
   },
   // Paper lanterns let go upstream, each with its light under it.
@@ -208,9 +220,12 @@ const BANKS: Readonly<Record<PondId, Bank>> = {
     g.lineWidth = 1.4
     for (let i = 0; i < 12; i++) {
       const rise = (t * 0.05 + scatter(i + 1, 0.618)) % 1
-      g.globalAlpha = 0.4 * (1 - rise)
+      const [x, y] = [clear.left + (0.02 + 0.96 * scatter(i + 1, 0.377) + Math.sin(t + i) * 0.01) * (w - clear.left), clear.top + 8 + (1 - rise) * (h - clear.top)]
+      const seen = shoreShare(clear, x, y)
+      if (seen === 0) continue
+      g.globalAlpha = 0.4 * (1 - rise) * seen
       g.beginPath()
-      g.arc(clear.left + (0.02 + 0.96 * scatter(i + 1, 0.377) + Math.sin(t + i) * 0.01) * (w - clear.left), clear.top + 8 + (1 - rise) * (h - clear.top), 2 + scatter(i + 1, 0.71) * 4, 0, TAU)
+      g.arc(x, y, 2 + scatter(i + 1, 0.71) * 4, 0, TAU)
       g.stroke()
     }
   },

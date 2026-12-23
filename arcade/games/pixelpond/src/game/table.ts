@@ -78,3 +78,10 @@ export function asideOf(t: Table, clues: Clues, area: Rect): { readonly x: numbe
   const r = Math.max(14, Math.min(27, (box.x - area.x) / 2, (box.y - area.y) / 2))
   return { x: area.x + r, y: area.y + r, r }
 }
+
+/** Where the numbers and the board stand, all of it: nothing small may drift there. */
+export function readRoom({ grid, font, across, down }: Table, c: Clues): Rect {
+  const most = (list: Clues["rows"]) => Math.max(1, ...list.map((k) => k.length))
+  const [left, top] = [most(c.rows) * across + font * 0.5, most(c.cols) * down + font * 0.4]
+  return { x: grid.box.x - left, y: grid.box.y - top, w: grid.box.w + left, h: grid.box.h + top }
+}

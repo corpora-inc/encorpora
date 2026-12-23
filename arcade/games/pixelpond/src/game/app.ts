@@ -18,13 +18,13 @@ import { type Cell, EMPTY, type Hint, isPad, LILY, OTHER, PEBBLE, pictureFor, ty
 import { readWild, WILD_SIZES } from "../core/wild.ts"
 import { friendCount, metCount, PAIRED, PEBBLED, playId, RINGED, SHOWN, SHOWN_AGAIN, SLEEPY, strangerId, TAUGHT } from "../save.ts"
 import { WARDROBE } from "../wardrobe.ts"
-import { type Clear, drawAsleep, drawCreature, drawFirefly, drawHand, drawMark, drawPad, drawPebble, drawPond, drawStill, type Mark, PAD_EDGE, type PadId, PALETTE } from "./art.ts"
+import { type Clear, shoreShare, drawAsleep, drawCreature, drawFirefly, drawHand, drawMark, drawPad, drawPebble, drawPond, drawStill, type Mark, PAD_EDGE, type PadId, PALETTE } from "./art.ts"
 import { company, GATHERINGS, gathered, progress, Troupe } from "./gather.ts"
 import { ENTRANCES, type Entrance, EXITS, type Exit, type LineForm, Manners, SINKS } from "./manners.ts"
 import { type Gift, Seam, type Won } from "./seam.ts"
 import { Sound } from "./sound.ts"
 import { inLane, laneHolds, titlePlan } from "./title.ts"
-import { asideOf, clueAt, layTable, loupeAt, numberAt, type Table } from "./table.ts"
+import { asideOf, clueAt, layTable, loupeAt, numberAt, type Table, readRoom } from "./table.ts"
 import { said } from "./words.ts"
 
 type Screen = "home" | "book" | "strangers" | "looks" | "together" | "play" | "result" | "moment" | "end"
@@ -54,10 +54,10 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   const format = (n: number) => new Intl.NumberFormat(arcade.settings.locale).format(n)
   const calm = () => arcade.settings.reducedMotion
   const mark = (name: Mark, size = 24, color = INK) => icon(size, (c, s) => drawMark(c, name, s, color))
-  const flies = (n: number, size: number, dozed = false) => h("span", { class: "flies", label: `${n} of 3 fireflies`, attrs: { role: "img" } }, ...[0, 1, 2].map((i) => icon(size, (c, s) => {
+  const flies = (n: number, size: number, dozed = false, woke = false) => h("span", { class: "flies", label: `${n} of 3 fireflies`, attrs: { role: "img" } }, ...[0, 1, 2].map((i) => icon(size, (c, s) => {
     c.translate(s / 2, s / 2)
     drawFirefly(c, s * 0.42, i < n ? 1 : 0, 0.6, 0.98)
-  }, `icon fly${i < n ? " lit" : dozed && i === n ? " dozed" : ""}`)))
+  }, `icon fly${i < n ? (woke && i === n - 1 ? " woke" : " lit") : dozed && i === n ? " dozed" : ""}`)))
   const creatureArt = (p: Picture, size: number, cls = "icon creature") => icon(size, (c, s) => {
     c.translate(s / 2, s / 2)
     drawCreature(c, p, s * 0.92, 0, { bend: 0 })
@@ -369,7 +369,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       sound.hint()
     } else if (told === 1) {
       told = 2
-      r.shown()
+      r.shown(hint)
       sound.hint()
     } else if (hint.kind === "still") {
       // Open water is something to know, not a move: it is told, and there is something else to ask about.
@@ -847,10 +847,12 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     for (let i = 0; i < 6; i++) {
       const t = calm() ? i : time * 0.22 + i * 1.9
       const y = clear.top + (0.52 + 0.43 * Math.sin(t)) * (frame.h - clear.top)
-      // Beside a number a small light would read as part of it.
-      if (table && reveal < 0 && shell.name === "play" && !clear.left && y < table.grid.box.y + table.grid.box.h + 10) continue
       const x = i % 2 ? 0.965 + 0.025 * Math.sin(t * 2.1) : 0.035 + 0.025 * Math.sin(t * 2.3)
+      // Beside a number a small light would read as part of it.
+      const seen = shoreShare(clear, clear.left + x * (frame.w - clear.left), y)
+      if (seen === 0) continue
       g.save()
+      g.globalAlpha = seen
       // The meter's own three are not to be taken for these.
       g.translate(clear.left + x * (frame.w - clear.left), y)
       drawFirefly(g, 5, 0.55 + 0.45 * Math.sin(t * 5 + i), Math.sin(time * 40))
@@ -874,8 +876,9 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     frame = { w, h: hh }
     const rooms = (shell.name === "home" ? titleRooms : playRooms)(w, hh, inset)
     stage = rooms.area
-    clear = shell.name !== "play" ? { top: 0, left: 0 } : rooms.wide ? { top: 0, left: rooms.bar.x + rooms.bar.w } : { top: rooms.bar.y + rooms.bar.h, left: 0 }
     if (round && stage.w > 60 && stage.h > 60) table = layTable(round.clues, stage)
+    clear = shell.name !== "play" ? { top: 0, left: 0 } : rooms.wide ? { top: 0, left: rooms.bar.x + rooms.bar.w } : { top: rooms.bar.y + rooms.bar.h, left: 0 }
+    if (table && round) clear = { ...clear, board: readRoom(table, round.clues) }
     shell.place(rooms)
     fitWordmark(shell.el)
     gatherIn()
@@ -908,7 +911,10 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
           // Twice in all, and once in a pond. It is about the tool, and not counted as help; after that its button only beckons.
           searched = true
           pebbling = round.water()
-          if (pebbling) seam.see(seam.seen(SHOWN) ? SHOWN_AGAIN : SHOWN)
+          if (pebbling) {
+            round.tipped = 1
+            seam.see(seam.seen(SHOWN) ? SHOWN_AGAIN : SHOWN)
+          }
         }
       }
       busy = Math.max(0, busy - dt * 0.12)
@@ -945,6 +951,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     waits.cancel()
     leave()
     pond = here().id
+    sound.place(pond)
     gather()
     sound.to("title")
     const kept = seam.save.open.some((k) => k.aside === 0)
@@ -979,6 +986,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     seam.dropOffer()
     round = seam.round(id)
     pond = here().id
+    sound.place(pond)
     beds = round.cells.map((_, i) => ({ squash: new Squash(380, 0.32), grow: 1, sink: 0, how: 0, turn: (i * 2.399) % 6.28 }))
     tool = "pad"
     stroke = newStroke()
@@ -1012,7 +1020,11 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   function refreshHud(): void {
     if (!round) return
     showTime()
-    if (lit !== round.glow) hudFlies.replaceChildren(flies(round.glow, 34, lit > round.glow))
+    if (lit !== round.glow) {
+      const wakes = lit > 0 && lit < round.glow
+      hudFlies.replaceChildren(flies(round.glow, 34, lit > round.glow, wakes))
+      if (wakes) sound.wake()
+    }
     lit = round.glow
     // The buttons stay, so the focus does: only what they say changes.
     for (const [t, button] of [["pad", tools?.pad], ["other", tools?.other], ["pebble", tools?.pebble]] as const) {

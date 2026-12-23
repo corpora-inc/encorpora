@@ -68,7 +68,7 @@ const GROWTH: Readonly<Record<WildKind, Growth>> = { plain: {}, two: { two: true
 /** The deepest a pond is made. */
 export const DEEPEST = 3
 /** `deep`: 0 to `DEEPEST`, how much more it takes to work out. */
-export const wildId = (seed: number, n: WildSize, kind: WildKind = "plain", deep = 0): string => `${LETTER[kind]}${seed}x${n}${deep > 0 && n > 5 && kind !== "two" ? `d${deep}` : ""}`
+export const wildId = (seed: number, n: WildSize, kind: WildKind = "plain", deep = 0): string => `${LETTER[kind]}${seed}x${n}${deep > 0 && n > 5 ? `d${deep}` : ""}`
 export type Wild = { readonly seed: number; readonly n: WildSize; readonly kind: WildKind; readonly two: boolean; readonly deep: number; /** From a body plan, and not a blob of the first sort. */ readonly grown: boolean }
 export const readWild = (id: string): Wild | null => {
   const m = /^([wtvusrq])(\d{1,6})x(5|8|10)(?:d([1-3]))?$/.exec(id)

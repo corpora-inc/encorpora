@@ -15,7 +15,7 @@ import { type Hint, pictureFor } from "../core/round.ts"
 import { SAVE, type SaveData, TAUGHT } from "../save.ts"
 import { startGame } from "./app.ts"
 import { Sound } from "./sound.ts"
-import { CLEAN, NEW } from "./words.ts"
+import { CLEAN, NEW, UNAIDED, WOKEN } from "./words.ts"
 
 type Hook = { plant: (cell: number) => void; win: () => void; card: (id: string, line: string, news: readonly string[]) => void; start: (id: string) => void; state: () => { told: number; manner: string; glow: number; lesson: readonly number[] | null; shows: number | null; two: boolean; tool: string; troupe: { x: number; y: number; hop: number }[] | null; lit: Line | null; looks: number; leans: number; cells: string; id: string; hint: Hint | null; box: Rect | null; tight: boolean } }
 
@@ -198,7 +198,7 @@ test("following the light for every pad is not all by yourself; with no help it 
     frames(4)
     const said = page.one(".card-said")?.textContent ?? ""
     assert.ok(said !== "")
-    assert.equal((CLEAN as readonly string[]).includes(said), !helped, said)
+    assert.equal(([...CLEAN, ...UNAIDED] as readonly string[]).includes(said), !helped, said)
   }
 })
 
@@ -529,9 +529,12 @@ test("ten ponds with long pauses and never a pebble: its lesson comes twice in a
   await settle()
   let shown = 0
   let clean = 0
+  /** Lines that say nobody helped, after a pond in which a square was shown. */
+  const untrue: string[] = []
   for (const id of ["minnow", "frog", "crab", "turtle", "swan", "clam", "beetle", "jelly", "tadpole", "moth"]) {
     hook().start(id)
     let was: number | null = null
+    const before = shown
     for (let k = 0; k < 60 && hook().state().hint; k++) {
       frames(8)
       const { shows, hint } = hook().state()
@@ -545,10 +548,13 @@ test("ten ponds with long pauses and never a pebble: its lesson comes twice in a
       }
     }
     frames(4)
-    if ((CLEAN as readonly string[]).includes(page.one(".card-said")?.textContent ?? "")) clean += 1
+    const line = page.one(".card-said")?.textContent ?? ""
+    if (([...CLEAN, ...UNAIDED] as readonly string[]).includes(line)) clean += 1
+    if (shown > before && (UNAIDED as readonly string[]).includes(line)) untrue.push(line)
   }
   assert.equal(shown, 2)
   assert.equal(clean, 10)
+  assert.deepEqual(untrue, [])
 })
 const answerOf = (id: string) => kindsOf(pictureFor(id) as Picture)
 
@@ -589,7 +595,7 @@ test("a creature met again is not a new friend on the card or at the end, and a 
   const lines = new Set<string>()
   for (let i = 0; i < 12; i++) {
     hook().start("frog")
-    // Three wrong ones first, so that the card speaks of who came.
+    // Wrong ones first, so that the card speaks of who came.
     for (const cell of [1, 2, 3, 15, 19, 22]) hook().plant(cell)
     hook().win()
     frames(4)
@@ -602,6 +608,24 @@ test("a creature met again is not a new friend on the card or at the end, and a 
   emit("time-up")
   const rows = page.all(".end-row").map((r) => r.textContent)
   assert.ok(rows.some((r) => r === "Friends seen again12") && !rows.some((r) => r.startsWith("Friends found")), rows.join())
+})
+
+test("a firefly that wakes is seen to wake, and the card says so", async () => {
+  const { settle, hook, page, frames } = open(undefined, later({ seen: 127, rounds: 30 }))
+  await settle()
+  hook().start("grebe")
+  const water = (kindsOf(pictureFor("grebe") as Picture)).flatMap((on, i) => (on ? [] : [i]))
+  for (const cell of water.slice(0, 2)) hook().plant(cell)
+  assert.equal(hook().state().glow, 2)
+  for (let k = 0; k < 40 && hook().state().glow < 3; k++) {
+    const h = hook().state().hint
+    if (h?.kind === "pad") hook().plant(h.cell)
+    else if (h) for (let i = 0; i < 3; i++) page.one(".tool.hint")?.click()
+  }
+  assert.equal(page.all(".hud-flies .woke, .woke").length, 1)
+  hook().win()
+  frames(4)
+  assert.ok((WOKEN as readonly string[]).includes(page.one(".card-said")?.textContent ?? ""))
 })
 
 test("the first pond with a number asleep, and the first with one in a ring, are shown a run at a time", async () => {

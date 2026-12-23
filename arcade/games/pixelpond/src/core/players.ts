@@ -80,7 +80,7 @@ export function playOut(round: Round, child: Child, rng: Rng): number {
       else round.pebble(hint.cell)
       continue
     }
-    round.shown()
+    round.shown(hint)
     round.take(hint)
   }
   return acts

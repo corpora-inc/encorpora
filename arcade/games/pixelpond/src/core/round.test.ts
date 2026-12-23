@@ -6,7 +6,7 @@ import { arrangements, countAnswers, cluesOf, type Kind, PAD, prove, runs, SECON
 import { facing, kindsOf, PICTURES } from "./pictures.ts"
 import { grow, PLANS, planOf, together } from "./grow.ts"
 import { CHILDREN, playOut } from "./players.ts"
-import { EMPTY, isPad, LILY, OTHER, PEBBLE, pictureFor, proven, Round, STILL } from "./round.ts"
+import { CARE, EMPTY, WAKES, isPad, LILY, OTHER, PEBBLE, pictureFor, proven, Round, STILL } from "./round.ts"
 import { readWild, wild, WILD_SIZES, type WildKind, wildId, wildTwo } from "./wild.ts"
 
 const round = (id: string) => new Round(pictureFor(id) as NonNullable<ReturnType<typeof pictureFor>>)
@@ -230,11 +230,51 @@ test("a new child's two slips in the first real pond leave two fireflies awake, 
   assert.equal(Round.from(r.data())?.glow, 2)
 })
 
+test("a sleeping firefly wakes after a run of pads the numbers had proved: read, and not swept, shown or lucky", () => {
+  /** Two slips far from a pad, and then every proved pad, until `stop` says so. */
+  const asleep = () => {
+    const r = round("grebe")
+    for (const i of r.answer.flatMap((on, i) => (on ? [] : [i])).slice(0, 2)) r.plant(i)
+    assert.equal(r.glow, 2)
+    return r
+  }
+  const read = (r: Round, shown: boolean) => {
+    let most: number = r.glow
+    for (let h = r.hint(); h; h = r.hint()) {
+      if (h.kind === "still") {
+        r.take(h)
+        continue
+      }
+      if (shown) r.shown(h)
+      r.plant(h.cell)
+      most = Math.max(most, r.glow)
+    }
+    return most
+  }
+  const reader = asleep()
+  assert.equal(read(reader, false), 3)
+  assert.deepEqual([reader.glow, reader.woken, reader.alone], [3, 1, false])
+  const asker = asleep()
+  assert.equal(read(asker, true), 2, "what was shown wakes nobody")
+  // One slip on an eight is forgiven as it is on a ten, and the next puts it to sleep.
+  for (const id of ["grebe", "otter"]) {
+    const r = round(id)
+    r.plant(r.answer.indexOf(0))
+    assert.equal(r.glow, 3, id)
+  }
+  for (const n of [8, 10]) assert.ok((CARE[n]?.[0] ?? 0) >= 2)
+  assert.ok((WAKES[8] ?? 0) >= 6)
+  // Kept in the middle of a run, the run goes on.
+  const half = asleep()
+  for (let k = 0; k < 3; k++) half.plant(half.hint()?.cell as number)
+  assert.deepEqual(Round.from(half.data())?.data(), half.data())
+})
+
 test("to ask is not to slip: every square asked for leaves two fireflies, at every size", () => {
   for (const id of ["frog", "grebe", "otter", "ladybird", "kingfisher", "mantis"]) {
     const r = round(id)
     for (let h = r.hint(); h; h = r.hint()) {
-      r.shown()
+      r.shown(h)
       r.take(h)
     }
     assert.deepEqual([r.done, r.glow], [true, 2], id)
@@ -342,7 +382,7 @@ test("the hint is always there, always right and always enough, from any muddle 
   }
 })
 
-const NEW = { slips: 0, guessed: 0, strokes: 0, looks: 0, leans: 0, asleep: 0, early: 0, given: 0, aside: 0 }
+const NEW = { slips: 0, guessed: 0, strokes: 0, looks: 0, leans: 0, asleep: 0, woken: 0, forgiven: 0, good: 0, tipped: 0, early: 0, given: 0, aside: 0 }
 test("put down and picked up it is the same pond; a damaged one is mended or refused", () => {
   const r = round("koi")
   r.looked()

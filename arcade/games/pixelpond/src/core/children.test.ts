@@ -11,7 +11,7 @@ import { EMPTY, pictureFor, Round } from "./round.ts"
 import { wildId } from "./wild.ts"
 
 /** One stroke of one kind of pad. */
-type Move = { readonly cells: readonly number[]; readonly as: 1 | 2; readonly swipe?: "row" | "col"; /** The number beside it, all told. */ readonly total?: number }
+type Move = { readonly cells: readonly number[]; readonly as: 1 | 2; readonly swipe?: "row" | "col"; /** The number beside it, all told. */ readonly total?: number; /** From the far end. */ readonly back?: true }
 
 function pondOf(picture: Picture): Play<Move> {
   const r = new Round(picture)
@@ -33,7 +33,7 @@ function pondOf(picture: Picture): Play<Move> {
     }
   }
   return {
-    moves: () => (r.done ? [] : [...open().flatMap((i): Move[] => (r.two ? [{ cells: [i], as: 1 }, { cells: [i], as: 2 }] : [{ cells: [i], as: 1 }])), ...swipes("row"), ...swipes("col"), ...proved()]),
+    moves: () => (r.done ? [] : [...open().flatMap((i): Move[] => (r.two ? [{ cells: [i], as: 1 }, { cells: [i], as: 2 }] : [{ cells: [i], as: 1 }])), ...swipes("row"), ...swipes("col"), ...swipes("row").map(({ cells, as, total }): Move => ({ cells: [...cells].reverse(), as, ...(total === undefined ? {} : { total }), back: true })), ...proved()]),
     play: ({ cells, as }) => {
       for (const i of cells) if (r.plant(i, as).kind === "slip") return
       r.strokeWell()
@@ -47,7 +47,7 @@ function pondOf(picture: Picture): Play<Move> {
       for (; h?.kind === "still"; h = r.hint()) r.take(h)
       if (!h) return null
       r.looked()
-      r.shown()
+      r.shown(h)
       return { cells: [h.cell], as: r.answer[h.cell] === 2 ? 2 : 1 }
     },
   }
@@ -57,10 +57,10 @@ const swiper = (axis: "row" | "col") => (): Mind<Move> => (p) => p.moves().find(
 const biggest = (axes: readonly ("row" | "col")[], back = false) => (): Mind<Move> => (p) => {
   const lines = p.moves().filter((m) => m.swipe && axes.includes(m.swipe))
   const best = lines.reduce((a, b) => ((b.total ?? 0) > (a.total ?? 0) ? b : a))
-  return back ? { ...best, cells: [...best.cells].reverse() } : best
+  return back ? (p.moves().find((m) => m.back && m.swipe === undefined && m.total === best.total && m.cells[0] === best.cells.at(-1)) ?? best) : best
 }
 const table = (name: string, ponds: readonly Picture[], games = 60) => {
-  return playChildren({ name, games, most: 600, start: (seed) => pondOf(ponds[seed % ponds.length] as Picture), tricks: { "swipes rows": swiper("row"), "swipes columns": swiper("col"), "largest rows first": biggest(["row"]), "largest columns first": biggest(["col"]), "largest of all first": biggest(["row", "col"]) } })
+  return playChildren({ name, games, most: 600, start: (seed) => pondOf(ponds[seed % ponds.length] as Picture), tricks: { "swipes rows": swiper("row"), "swipes columns": swiper("col"), "largest rows first": biggest(["row"]), "largest columns first": biggest(["col"]), "largest of all first": biggest(["row", "col"]), "largest rows first, from the right": biggest(["row"], true) } })
 }
 
 test("the first ponds are kind to a careless child", () => {
@@ -73,12 +73,17 @@ test("thinking pays at every size, and whoever takes every hint does worse than 
       const two = sort.endsWith("two kinds")
       const strange = sort.startsWith("strangers")
       const ponds = strange ? Array.from({ length: 30 }, (_, i) => pictureFor(wildId(i + 1, n, sort === "strangers" ? "plain" : "both")) as Picture) : PICTURES.filter((p) => p.rows.length === n && (p.two === true) === two)
-      const t = table(`${n} by ${n}, ${sort}`, ponds, strange ? 30 : 42)
+      const t = table(`${n} by ${n}, ${sort}`, ponds, strange ? 90 : 126)
       thinkingPays(t, { by: 1, measure: "rewards" })
       hintDoesNotPlay(t, { below: 1, measure: "rewards" })
-      // To ask for everything is no worse than to look at nothing.
-      const asked = t.rows.find((r) => r.child === "hint-taker")?.rewards ?? 0
-      assert.ok(t.rows.every((r) => !r.mindless || r.rewards < asked), `${t.name}: a thumb does better than a child who asks\n${childTable(t)}`)
+      // Trying, slipping and reading on beats asking for everything; and asking beats every thumb there is.
+      const of = (child: string) => t.rows.find((r) => r.child === child) as (typeof t.rows)[number]
+      const [tries, asks] = [of("careless"), of("hint-taker")]
+      assert.ok(tries.rewards > asks.rewards, `${t.name}: asking for everything does as well as trying\n${childTable(t)}`)
+      for (const r of t.rows) if (r.mindless) {
+        assert.ok(r.rewards < asks.rewards, `${t.name}: ${r.child} does better than a child who asks\n${childTable(t)}`)
+        assert.ok(r.wins <= tries.wins, `${t.name}: ${r.child} keeps all three more often than a child who tries\n${childTable(t)}`)
+      }
       if (process.env["TABLE"]) console.log(childTable(t))
       assert.ok(t.rows.every((r) => r.stuck === 0), t.name)
     }

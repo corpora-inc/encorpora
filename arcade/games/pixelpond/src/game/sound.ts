@@ -6,6 +6,7 @@ import type { Arcade } from "../../../../kit/src/index.ts"
 import { Vary } from "../../../../parts/audio/index.ts"
 import { Music } from "../../../../parts/music/index.ts"
 import { SCORE } from "../../../../parts/music/scores/pixelpond.ts"
+import type { PondId } from "../core/ponds.ts"
 
 type State = "title" | "play" | "problem" | "shelf"
 
@@ -21,6 +22,14 @@ export class Sound {
     if (this.at === null) this.band.start(state)
     else this.band.to(state)
     this.at = state
+  }
+  /** Each pond has its own players. */
+  place(pond: PondId): void {
+    this.band.choose("pond", pond)
+  }
+  /** A firefly is awake again. */
+  wake(): void {
+    this.band.sound("wake", { degree: 0, weight: 0.6 })
   }
   /** How much of the picture is there, and how lively the hand is, 0 to 1. */
   feel(share: number, busy: number): void {

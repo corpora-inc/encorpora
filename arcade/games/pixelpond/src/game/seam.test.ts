@@ -19,7 +19,7 @@ import { PAD_EDGE, PALETTE } from "./art.ts"
 import { GATHERINGS } from "./gather.ts"
 import { BASKET_EVERY, Seam } from "./seam.ts"
 import { asideOf, clueAt, layTable, loupeAt, numberAt } from "./table.ts"
-import { BACK, CLEAN, FOUND, LIT, NEW, said } from "./words.ts"
+import { BACK, CLEAN, FOUND, LIT, NEW, said, UNAIDED, WOKEN } from "./words.ts"
 
 async function ready(options: FakeOptions = {}) {
   const fake = fakeArcade({ skus: WARDROBE.skus, ...options })
@@ -119,7 +119,8 @@ test("swiping the large ponds with no look seldom makes the next one easier; a c
     seam.save.ease = 0
     const round = seam.round(large[k % large.length]?.id as string)
     playOut(round, CHILDREN.careless, new Rng(k))
-    if (seam.finish(round).glow > 1) continue
+    seam.finish(round)
+    if (!round.hard) continue
     hard += 1
     helped += seam.save.ease
   }
@@ -253,12 +254,17 @@ test("the magnifier and the count never cover a number, and a finger on a number
 })
 
 test("praise is true, comes in many forms, and names no amount", () => {
-  assert.equal(said({ alone: true, glow: 3 }, true), CLEAN)
-  assert.equal(said({ alone: false, glow: 3 }, false), LIT)
-  assert.deepEqual(said({ alone: false, glow: 1 }, true), [...FOUND, ...NEW])
-  assert.deepEqual(said({ alone: false, glow: 1 }, false), [...FOUND, ...BACK])
+  const was = { alone: false, glow: 3, tipped: 0, woken: 0 } as const
+  assert.deepEqual(said({ ...was, alone: true }, true), [...CLEAN, ...UNAIDED])
+  assert.equal(said({ ...was, alone: true, tipped: 1 }, true), CLEAN, "the game had shown a square")
+  assert.equal(said(was, false), LIT)
+  assert.equal(said({ ...was, woken: 1 }, false), WOKEN)
+  assert.doesNotMatch(CLEAN.join(" "), /yourself|worked it out|alone|nobody helped/i)
+  assert.doesNotMatch(WOKEN.join(" "), /never|stayed/i)
+  assert.deepEqual(said({ ...was, glow: 1 }, true), [...FOUND, ...NEW])
+  assert.deepEqual(said({ ...was, glow: 1 }, false), [...FOUND, ...BACK])
   // What only a first meeting makes true is said of nothing else.
   assert.doesNotMatch([...CLEAN, ...LIT, ...FOUND, ...BACK].join(" "), /new|one more|not met/i)
-  assert.ok(CLEAN.length >= 12 && FOUND.length >= 12 && LIT.length >= 8)
-  for (const line of [...CLEAN, ...LIT, ...FOUND, ...NEW, ...BACK]) assert.doesNotMatch(line, /minute|second|point|\d|hurry|quick|fast/i)
+  assert.ok([CLEAN, FOUND, LIT, WOKEN].every((l) => new Set(l).size >= 12))
+  for (const line of [...CLEAN, ...UNAIDED, ...LIT, ...WOKEN, ...FOUND, ...NEW, ...BACK]) assert.doesNotMatch(line, /minute|second|point|\d|hurry|quick|fast/i)
 })
