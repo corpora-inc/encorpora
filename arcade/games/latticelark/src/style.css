@@ -309,6 +309,26 @@ button:disabled {
   height: 13px;
   stroke-width: 4;
 }
+.key .note-mark {
+  position: absolute;
+  left: 4px;
+  top: 4px;
+  width: 19px;
+  height: 19px;
+  border-radius: 7px;
+  display: none;
+  place-items: center;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.key .note-mark .ic {
+  width: 13px;
+  height: 13px;
+  stroke-width: 3;
+}
+.key.noted .note-mark {
+  display: grid;
+}
 .key.home .home-mark {
   display: grid;
 }
@@ -1200,6 +1220,16 @@ canvas.said {
   font-weight: 800;
   white-space: nowrap;
 }
+.chip-wear {
+  height: 44px;
+  box-shadow:
+    inset 0 0 0 2px var(--accent),
+    0 3px 0 color-mix(in srgb, var(--accent) 66%, #3a1020);
+}
+.chip-wear .ic {
+  width: 18px;
+  height: 18px;
+}
 .offer {
   display: flex;
   align-items: center;
@@ -1572,19 +1602,27 @@ canvas.said {
   }
   .sheet-card.menu {
     width: min(560px, 100%);
-    padding: 10px;
-    gap: 8px;
+    padding: 8px 10px 12px;
+    gap: 6px;
   }
   .menu-title {
-    height: 40px;
+    height: 36px;
+  }
+  .sheet-card.menu > .close {
+    top: 4px;
+    width: 44px;
+    height: 44px;
+  }
+  .sheet-card.menu > .primary {
+    min-height: 44px;
   }
   .menu-grid {
     grid-template-columns: 1fr 1fr;
-    gap: 8px;
+    gap: 6px 8px;
   }
   .menu-grid .secondary,
   .switch {
-    min-height: 46px;
+    min-height: 44px;
     font-size: 15.5px;
     padding: 0 12px;
   }

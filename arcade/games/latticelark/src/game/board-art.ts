@@ -81,6 +81,47 @@ function paneColor(shape: Shape, c: number, t: Theme): string {
   return (Math.floor(b / across) + (b % across)) % 2 ? t.paneAlt : t.pane
 }
 
+/** A weave for each colour of patch, so that a patch is seen without its colour: plain, slanted, dotted, level. */
+function texture(g: G, b: Board, shape: Shape, t: Theme): void {
+  const { x, y, cell, n } = b
+  const tint = tintsOf(shape)
+  g.save()
+  g.strokeStyle = fade(t.ink, t.dark ? 0.17 : 0.13)
+  g.fillStyle = fade(t.ink, t.dark ? 0.2 : 0.15)
+  g.lineWidth = Math.max(0.8, cell * 0.02)
+  for (let c = 0; c < shape.cells; c++) {
+    const kind = tint[shape.box[c] as number] as number
+    if (kind === 0) continue
+    const x0 = x + (c % n) * cell
+    const y0 = y + Math.floor(c / n) * cell
+    const k = cell / 4
+    g.beginPath()
+    if (kind === 1) {
+      for (let i = 1; i < 8; i += 2) {
+        const a = Math.max(0, i - 4)
+        g.moveTo(x0 + Math.min(4, i) * k, y0 + a * k)
+        g.lineTo(x0 + a * k, y0 + Math.min(4, i) * k)
+      }
+      g.stroke()
+    } else if (kind === 2) {
+      for (let i = 0; i < 16; i++) {
+        const px = x0 + ((i % 4) + 0.5) * k
+        const py = y0 + (Math.floor(i / 4) + 0.5) * k
+        g.moveTo(px, py)
+        g.arc(px, py, Math.max(0.7, cell * 0.024), 0, TAU)
+      }
+      g.fill()
+    } else {
+      for (let i = 0; i < 4; i++) {
+        g.moveTo(x0 + k * 0.3, y0 + (i + 0.5) * k)
+        g.lineTo(x0 + cell - k * 0.3, y0 + (i + 0.5) * k)
+      }
+      g.stroke()
+    }
+  }
+  g.restore()
+}
+
 /** The wood and the empty panes: painted once for a puzzle and a size. */
 export function paintLattice(g: G, b: Board, shape: Shape, t: Theme): void {
   const { x, y, size, cell, n, edge } = b
@@ -105,7 +146,8 @@ export function paintLattice(g: G, b: Board, shape: Shape, t: Theme): void {
   roundRect(g, x, y, size, size, Math.min(6, cell * 0.12))
   g.fill()
   // Panes.
-  const thick = Math.max(3, cell * (n === 9 ? 0.095 : 0.075))
+  // Patches have no straight sides to go by: their edges are drawn heavier.
+  const thick = Math.max(3, cell * (n === 9 ? 0.095 : 0.075)) * (shape.pattern === "patch" ? 1.4 : 1)
   const hair = Math.max(0.5, cell * 0.012)
   const corner = Math.max(2, cell * 0.09)
   for (let c = 0; c < shape.cells; c++) {
@@ -115,6 +157,7 @@ export function paintLattice(g: G, b: Board, shape: Shape, t: Theme): void {
     roundRect(g, x + cx * cell + hair, y + cy * cell + hair, cell - hair * 2, cell - hair * 2, corner)
     g.fill()
   }
+  if (shape.pattern === "patch") texture(g, b, shape, t)
   if (shape.pattern === "cross") {
     g.strokeStyle = fade(t.accent, t.dark ? 0.34 : 0.36)
     g.lineWidth = Math.max(1.5, cell * 0.05)

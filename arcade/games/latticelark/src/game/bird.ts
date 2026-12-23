@@ -39,7 +39,7 @@ export const BIRDS: Readonly<Record<string, BirdLook>> = {
   owl: { body: "#9a7a5e", belly: "#f3e2c8", wing: "#745642", tip: "#4f3a2c", crest: "#745642", crestKind: "ears", beak: "#f2b23a", beakLong: 0.7, cheek: "#e8b79a", tail: "none", marks: "discs", round: 1.14, size: 0.88, wide: 1.06, tall: 1.16, legs: 0.03, neck: 0.03, head: 1.26, lean: -0.22, carry: -0.46, habit: "turn" },
   hummingbird: { body: "#17b487", belly: "#e9fff2", wing: "#5bdcc0", tip: "#0c7f6d", crest: "#17b487", crestKind: "none", beak: "#3a3440", beakLong: 2.6, cheek: "#ff4f8b", tail: "fan", marks: "bib", round: 0.88, size: 0.76, wide: 0.72, tall: 1.12, legs: 0, neck: 0.06, head: 0.92, lean: -0.35, carry: 1, habit: "hover" },
   nightingale: { body: "#7a6bd6", belly: "#efe9ff", wing: "#5346ab", tip: "#2f2873", crest: "#b9acff", crestKind: "plume", beak: "#ffc65a", beakLong: 1, cheek: "#ff9ed2", tail: "long", marks: "specks", round: 1, size: 0.88, wide: 0.82, tall: 0.92, legs: 0.1, neck: 0.06, head: 0.88, lean: 0.24, carry: -0.52, habit: "swell" },
-  sunbird: { body: "#ff8a1f", belly: "#fff0a3", wing: "#e6463a", tip: "#ffd23f", crest: "#ffd23f", crestKind: "plume", beak: "#7a2f1d", beakLong: 1.5, cheek: "#ffe06b", tail: "stream", marks: "glow", round: 1, size: 0.9, wide: 0.9, tall: 0.94, legs: 0.05, neck: 0.1, head: 0.86, lean: -0.05, carry: 0.35, habit: "stream" },
+  sunbird: { body: "#ff8a1f", belly: "#fff0a3", wing: "#e6463a", tip: "#ffd23f", crest: "#ffd23f", crestKind: "plume", beak: "#7a2f1d", beakLong: 1.5, cheek: "#ffe06b", tail: "stream", marks: "glow", round: 1, size: 0.84, wide: 0.9, tall: 0.94, legs: 0.09, neck: 0.1, head: 0.86, lean: -0.05, carry: 0.35, habit: "stream" },
 }
 
 export type Pose = {

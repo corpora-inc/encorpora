@@ -25,8 +25,8 @@ import { bloomsFound, doneToday, kindFor, leadOn, type Open, plantedFor, type Sl
 import { h, icon } from "./dom.ts"
 import { ic, type IconName, numeral } from "./icons.ts"
 import { paintEgg, paintItem } from "./item-art.ts"
-import { homeLayout, type Insets, type PlayLayout, playLayout, type Rect } from "./layout.ts"
-import { LINES, RULE, START } from "./lines.ts"
+import { birdBox, clearPerches, homeLayout, type Insets, type PlayLayout, playLayout, type Rect } from "./layout.ts"
+import { HINTS, LINES, RULE, START } from "./lines.ts"
 import { Pilot } from "./pilot.ts"
 import { drawPlant } from "./plant-art.ts"
 import type { Mood } from "./score.ts"
@@ -288,7 +288,7 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
     keyEls = Array.from({ length: play.shape.n }, (_, i) => {
       const d = i + 1
       const face = set ? icon(64, (g, s) => drawSymbol(g, set, d, s / 2, s / 2, s * 0.94), "key-pic") : numeral(d, "key-num")
-      return quick(h("button", { class: "key", attrs: { "data-digit": String(d) } }, h("span", { class: "face" }, face), h("span", { class: "still" }, h("i", {})), h("span", { class: "home-mark" }, ic("check"))), () => press(d))
+      return quick(h("button", { class: "key", attrs: { "data-digit": String(d) } }, h("span", { class: "face" }, face), h("span", { class: "still" }, h("i", {})), h("span", { class: "home-mark" }, ic("check")), h("span", { class: "note-mark" }, ic("pencil"))), () => press(d))
     })
     el.keys.replaceChildren(...keyEls)
   }
@@ -321,6 +321,8 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
       const d = i + 1
       const need = play.need(d)
       k.classList.toggle("held", stage.hand === d)
+      // The chosen square's own notes, large: on the keys.
+      k.classList.toggle("noted", stage.chosen >= 0 && !play.val[stage.chosen] && ((play.note[stage.chosen] as number) >> (d - 1)) % 2 === 1)
       const home = play.isHome(d)
       k.classList.toggle("home", home)
       k.style.setProperty("--left", String(1 - need / play.shape.n))
@@ -855,20 +857,29 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
   // The bird walks the shelves with the child: from one card's edge to the next.
   type Spot = { x: number; y: number }
   let stroll: { from: Spot; to: Spot; p: number; wait: number; s: number } | null = null
+  /** Everything that is read on a shelf. The bird stands on none of it. */
+  const WORDS = ".bar-title, .badge, .seg-btn, .worn-name, .option-name, .earn, .price, .day-size, .day-kind, .month-head, .date, .earlier-day, .bar .close"
+  const rectOf = (e: Element): Rect => {
+    const b = e.getBoundingClientRect()
+    return { x: b.left, y: b.top, w: b.width, h: b.height }
+  }
   const strollSpots = (): { spots: Spot[]; s: number } => {
-    const on = screen === "today" ? ".day-card" : screen === "choose" ? ".patterns .option" : screen === "garden" ? ".bed" : shelf === "bird" ? "" : ".goods"
+    const on = screen === "today" ? ".day-card" : screen === "choose" ? ".patterns .option" : screen === "garden" ? ".bed" : shelf === "bird" ? "" : ".worn canvas.big"
     if (!on) return { spots: [], s: 0 }
     const boxes = [...screenEl.querySelectorAll<HTMLElement>(on)].map((e) => e.getBoundingClientRect()).filter((b) => b.width > 0)
     const first = boxes[0]
     if (!first) return { spots: [], s: 0 }
-    // In the garden it stands in the beds nobody lives in; elsewhere on the cards' top edges, where there is sky.
+    const words = [...screenEl.querySelectorAll(WORDS)].map(rectOf).filter((r) => r.w > 0)
+    // In the garden it stands in the beds nobody lives in; elsewhere on a top edge, where there is sky: a card's, or, in the Nest, the picture's.
     if (screen === "garden") {
-      const free = boxes.filter((_, i) => !visitorOf(i))
-      return { spots: free.map((b) => ({ x: b.left + b.width * 0.76, y: b.bottom - b.height * 0.07 })), s: first.height * 0.46 }
+      const s = first.height * 0.46
+      return { spots: clearPerches(boxes.flatMap((b, i) => (visitorOf(i) ? [] : [{ x: b.left + b.width * 0.72, y: b.bottom - b.height * 0.07 }])), s, words), s }
     }
     const top = Math.min(...boxes.map((b) => b.top))
     const s = Math.min(76, Math.max(0, top - (screenEl.querySelector(".bar")?.getBoundingClientRect().bottom ?? 0) - 6))
-    return { spots: boxes.filter((b) => b.top < top + 2).flatMap((b) => (screen === "today" ? [0.3, 0.55, 0.8] : [0.5]).map((k) => ({ x: b.left + b.width * k, y: b.top + 1 }))), s: s < 30 ? 0 : s }
+    if (s < 30) return { spots: [], s: 0 }
+    const along = screen === "choose" ? [0.5] : [0.25, 0.5, 0.75]
+    return { spots: clearPerches(boxes.filter((b) => b.top < top + 2).flatMap((b) => along.map((k) => ({ x: b.left + b.width * k, y: b.top + 1 }))), s, words), s }
   }
   const strollStep = (dt: number) => {
     const { spots, s } = strollSpots()
@@ -1292,7 +1303,21 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
         sound.hush()
         showHome()
       })),
-      h("div", { class: "nest-body" }, h("div", { class: "worn" }, shelf === "bird" ? alive(150, (g, s) => paintItem(g, worn, s, scheme(), stage.theme, stage.perch.pose()), "item-pic big") : itemPic(worn, 150, "item-pic big"), h("div", { class: "worn-name", text: worn.name }), h("div", { class: "worn-badges" }, seeds(), points())), h("div", { class: `goods-grid g${items.length}` }, ...cards)),
+      h("div", { class: "nest-body" }, h("div", { class: "worn" }, shelf === "bird" ? alive(150, (g, s) => paintItem(g, worn, s, scheme(), stage.theme, stage.perch.pose()), "item-pic big") : alive(
+            150,
+            (g, s, t) => {
+              // It breathes a little: nothing on a shelf is quite still.
+              g.save()
+              g.translate(s / 2, s * 0.95)
+              g.rotate(stage.calm ? 0 : Math.sin(t * 1.1) * 0.018)
+              const k = 0.97 + (stage.calm ? 0 : Math.sin(t * 1.7) * 0.008)
+              g.scale(k, k)
+              g.translate(-s / 2, -s * 0.95)
+              paintItem(g, worn, s, scheme(), stage.theme)
+              g.restore()
+            },
+            "item-pic big",
+          ), h("div", { class: "worn-name", text: worn.name }), h("div", { class: "worn-badges" }, seeds(), points())), h("div", { class: `goods-grid g${items.length}` }, ...cards)),
     )
     screenEl.querySelector<HTMLButtonElement>(".close")?.focus({ preventScroll: true })
   }
@@ -1334,7 +1359,7 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
             result.together ? null : h("div", { class: "card-facts" }, h("span", { class: "fact seeds-won", label: `${result.seeds} seeds` }, ic("seed"), h("span", { text: `+${result.seeds}` })), next === null ? null : h("span", { class: "fact", label: `${result.wins} of ${next} to grow` }, ic("flower"), h("span", { text: `${result.wins}/${next}` }))),
           ),
         ),
-        chips.length > 0 ? h("div", { class: "chips" }, ...chips.map(([, i]) => h("span", { class: "chip-new", label: `New: ${i.name}` }, itemPic(i, 30, "chip-pic"), h("span", { text: i.name })))) : null,
+        chips.length > 0 ? h("div", { class: "chips" }, ...chips.map(([why, i]) => (why === "Hatched" && i.shelf !== "pattern" && i.shelf !== "visitor" && seam.wearing(i.shelf) !== i.id ? wearChip(i.shelf, i) : h("span", { class: "chip-new", label: `New: ${i.name}` }, itemPic(i, 30, "chip-pic"), h("span", { text: i.name }))))) : null,
         answer && answer.seeds > 0 ? h("div", { class: "chips" }, h("span", { class: "chip-new" }, ic("seed"), h("span", { text: `+${answer.seeds}` }))) : null,
         seam.egg ? h("button", { class: "offer", attrs: seam.canAsk ? {} : { hidden: "" }, on: () => void hatch() }, alive(
               40,
@@ -1364,6 +1389,15 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
     if (!again && won.named.some((i) => i.shelf === "visitor")) sound.visitor()
     if (!again) for (let i = 0; i < 3; i++) stage.fx.petals(stage.board.x + stage.board.size * (0.2 + i * 0.3), stage.board.y + stage.board.size * 0.3, 4, 9, ["#ffc247", "#ff7f9b", "#ffffff"], i * 0.12)
   }
+
+  /** Just hatched, and not what the child has on: a touch puts it on. */
+  const wearChip = (on: Worn, i: Item): HTMLElement =>
+    h("button", { class: "chip-new chip-wear", label: `${i.name}. Put it on`, on: () => {
+      seam.wear(on, i.id)
+      dress()
+      sound.good()
+      showResult(true)
+    } }, itemPic(i, 30, "chip-pic"), h("span", { text: i.name }), ic("check"))
 
   /** Only the egg comes and goes with the host's problems; the card itself stays as it is. */
   const syncOffer = () => {
@@ -2063,6 +2097,13 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
       for (let c = 0; c < play.shape.cells && play.left > leaving; c++) if (!play.val[c]) after(play.put(c, play.solution[c] as number))
     },
     lesson: () => (lesson ? { goal: lesson.goal, digit: lesson.digit, kind: lesson.kind } : null),
+    /** Where the bird may stand on this shelf, and the room it takes there. */
+    perches: () => {
+      const { spots, s } = strollSpots()
+      return spots.map((p) => birdBox(p.x, p.y, s))
+    },
+    /** A hint's words, every way there is. */
+    hintLines: (): string[] => Object.values(HINTS).flatMap((h) => [...h.look, ...h.why]).map((l) => l.replaceAll("{d}", "{8}").replaceAll("{w}", "diagonal")),
     /** Everything the bird may say. */
     lines: (): string[] => [...Object.values(LINES).flat(), ...Object.values(RULE).flat(), ...START].map((l) => l.replace("{d}", "{8}")),
     say: (text: string) => say(text, 9),

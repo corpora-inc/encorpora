@@ -350,8 +350,8 @@ export class Seam {
       gift = nextGift(this.save, this.owned())
       if (gift) {
         this.save.gifts.push(itemKey(gift))
-        // A bird, a garden or a picture set is worn at once: the next puzzle shows it.
-        if (gift.shelf !== "pattern" && gift.shelf !== "visitor") this.save[gift.shelf] = gift.id
+        // Worn at once by a child who has chosen nothing yet. Over a choice of theirs it is only offered, on the card.
+        if (gift.shelf !== "pattern" && gift.shelf !== "visitor" && findItem(gift.shelf, this.wearing(gift.shelf))?.earn === null) this.save[gift.shelf] = gift.id
       } else {
         seeds = EGG_SEEDS
         this.save.seeds += seeds

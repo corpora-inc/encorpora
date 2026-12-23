@@ -40,7 +40,9 @@ import { join } from "node:path"
 import { fileURLToPath } from "node:url"
 
 import { startDevhost } from "../../../devhost/src/server.ts"
+import { dailyPuzzle, slotOf } from "../src/core/daily.ts"
 import { answers } from "../src/core/pick.ts"
+import { Play } from "../src/core/play.ts"
 
 const HERE = fileURLToPath(new URL("..", import.meta.url))
 const PLAYWRIGHT = join(HERE, "..", "..", "check", "node_modules", "playwright", "index.mjs")
@@ -266,6 +268,23 @@ async function main(): Promise<void> {
           const over = Math.min(Math.min(card.right, b.x + side) - Math.max(card.x, b.x), Math.min(card.bottom, b.y + side) - Math.max(card.y, b.y))
           if (over > 1) problems.push(`card     covers ${over.toFixed(0)} px of the board`)
         }
+        // Wherever the bird may stand on this shelf, it stands on no words.
+        problems.push(
+          ...(await game().evaluate(() => {
+            const boxes = (globalThis as unknown as { latticelarkTest: { perches(): { x: number; y: number; w: number; h: number }[] } }).latticelarkTest.perches()
+            const out: string[] = []
+            if (boxes.length === 0) return out
+            const walk = document.createTreeWalker(document.querySelector(".screen") as Element, NodeFilter.SHOW_TEXT)
+            for (let t = walk.nextNode(); t; t = walk.nextNode()) {
+              if (!t.textContent?.trim() || !t.parentElement?.checkVisibility()) continue
+              const range = document.createRange()
+              range.selectNodeContents(t)
+              const r = range.getBoundingClientRect()
+              for (const b of boxes) if (Math.min(r.right, b.x + b.w) - Math.max(r.left, b.x) > 1 && Math.min(r.bottom, b.y + b.h) - Math.max(r.top, b.y) > 1) out.push(`bird     stands on "${t.textContent.trim().slice(0, 28)}" at ${Math.round(b.x + b.w / 2)},${Math.round(b.y + b.h)}`)
+            }
+            return [...new Set(out)]
+          })),
+        )
         await page.screenshot({ path: join(SHOTS, `${screen.replace(/[^a-z0-9]+/g, "-")}-${size.w}x${size.h}.png`) })
         report(`${screen.padEnd(20)} ${`${size.w}x${size.h}`.padEnd(9)}`, problems)
       }
@@ -363,8 +382,8 @@ async function main(): Promise<void> {
     for (const size of SIZES) {
       await frameAt(size)
       const out = await game().evaluate(() => {
-        const t = (globalThis as unknown as { latticelarkTest: { lines(): string[]; say(text: string): void } }).latticelarkTest
-        return t.lines().filter((line) => {
+        const t = (globalThis as unknown as { latticelarkTest: { lines(): string[]; hintLines(): string[]; say(text: string): void } }).latticelarkTest
+        return [...t.lines(), ...t.hintLines()].filter((line) => {
           t.say(line)
           const box = (document.querySelector(".bubble") as HTMLElement).clientHeight
           return (document.querySelector(".bubble .words") as HTMLElement).offsetHeight > box
@@ -373,18 +392,39 @@ async function main(): Promise<void> {
       report(`${"every line said".padEnd(20)} ${`${size.w}x${size.h}`.padEnd(9)}`, out.map((l) => `bubble   "${l}" is taller than its bubble`))
     }
     await frameAt(first)
+    /** The bulb has said where. Once more for why; and then the child puts it in, or the bird writes its notes. */
+    const putHinted = async () => {
+      await click(".tool.hint")
+      const s = await test$<State>("state()")
+      if (s.chosen >= 0 && !s.val[s.chosen]) await click(`[data-digit="${s.solution[s.chosen]}"]`)
+      else await click(".tool.hint")
+    }
     // The longest hint: a step that rules numbers out, in both its stages.
     await test$('start(9, "plain", 4)')
     for (let i = 0; i < 200; i++) {
       await click(".tool.hint")
       const words = await game().evaluate(() => document.querySelector(".bubble")?.textContent ?? "")
       if (/share| and .*go in/.test(words)) break
+      await putHinted()
       // Solved without one: another puzzle.
       if ((await test$<State & { left: number }>("state()")).left < 6) await test$('start(9, "plain", 4)')
     }
     await sweep("hint, where")
     await click(".tool.hint")
     await sweep("hint, why")
+    // Over to the child: a number's place shown, and the bird does not put it in.
+    await test$('start(6, "plain", 1)')
+    for (let i = 0; i < 3; i++) await click(".tool.hint")
+    await sweep("hint, your turn")
+    // A whole board by the bulb: they did it together.
+    await test$('start(4, "plain", 1)')
+    for (let i = 0; i < 40 && (await test$<State>("state()")).screen === "play" && (await test$<State>("state()")).left > 0; i++) {
+      await click(".tool.hint")
+      await putHinted()
+    }
+    await see(".card.won")
+    await sweep("won, together")
+    await test$('start(9, "plain", 1)')
     await click(".menu-btn")
     await see(".sheet-card.menu")
     await sweep("menu 9x9")
@@ -427,12 +467,39 @@ async function main(): Promise<void> {
     await see(".card.won .chips")
     await sweep("won, hatched")
 
+    // Something hatched over what the child has chosen: offered on the card, not put on.
+    await page.evaluate(() => {
+      ;(window as unknown as { devhost: { seedSave(data: unknown): void } }).devhost.seedSave({ v: 1, salt: 9, wins: { "6-plain-1": 5 }, seeds: 10, seen: 1, gifts: ["bird:wren", "pics:fruit", "garden:orchard"], bird: "wren", garden: "orchard", pics: "fruit", toEgg: 8 })
+    })
+    await page.waitForTimeout(600)
+    await connected()
+    await see(".screen.home .play")
+    await dressed()
+    await test$('start(6, "plain", 1)')
+    await test$("fill(0)")
+    await see(".card .offer")
+    await host$('set({ next: "correct" })')
+    await click(".card .offer")
+    await see(".moment-card")
+    await see(".card.won .chip-wear")
+    await sweep("won, a gift offered")
+
     // A twentieth session, seeded: full shelves, a garden in every stage.
     const month = new Date().toISOString().slice(0, 7)
-    await page.evaluate((m: string) => {
+    // Three days ago and the two before: one of Today's begun on each, and not finished.
+    const begunOn = (back: number, size: 4 | 6 | 9) => {
+      const on = new Date(Date.now() - back * 86_400_000)
+      const date = `${on.getFullYear()}-${String(on.getMonth() + 1).padStart(2, "0")}-${String(on.getDate()).padStart(2, "0")}`
+      const d = dailyPuzzle(date, slotOf(size))
+      const p = new Play(d.shape, d.givens, d.solution)
+      for (let i = 0; i < 3; i++) p.put(p.val.indexOf(0), d.solution[p.val.indexOf(0)] as number)
+      return { kind: d.kind, turn: 0, salt: 0, date, at: 1, late: true, game: p.toData() }
+    }
+    const aside = [begunOn(3, 9), begunOn(4, 6), begunOn(5, 9)]
+    await page.evaluate(({ m, waiting }: { m: string; waiting: unknown }) => {
       const wins: Record<string, number> = { "4-plain-1": 31, "4-cross-2": 13, "6-plain-1": 12, "6-plain-2": 14, "6-plain-3": 5, "6-cross-3": 4, "6-patch-1": 2, "9-plain-1": 12, "9-plain-2": 4, "9-plain-5": 1, day: 28 }
-      ;(window as unknown as { devhost: { seedSave(data: unknown): void } }).devhost.seedSave({ v: 1, salt: 9, wins, solo: 60, seeds: 12345, daily: { date: "", done: 0, days: 128, months: { [m]: 0x3fffffff } }, own: [], gifts: [], eggs: 9, seen: 1, bird: "finch", garden: "orchard", pics: "bugs", prefs: { size: 6, tier: { 6: 2 }, pattern: { 6: "cross" }, pics: true, tell: true, auto: true }, open: {} })
-    }, month)
+      ;(window as unknown as { devhost: { seedSave(data: unknown): void } }).devhost.seedSave({ v: 1, salt: 9, wins, solo: 60, seeds: 12345, daily: { date: "", done: 0, days: 128, months: { [m]: 0x3fffffff } }, own: [], gifts: [], eggs: 9, seen: 1, bird: "finch", garden: "orchard", pics: "bugs", prefs: { size: 6, tier: { 6: 2 }, pattern: { 6: "cross" }, pics: true, tell: true, auto: true }, open: {}, aside: waiting, toEgg: 8 })
+    }, { m: month, waiting: aside })
     await page.waitForTimeout(600)
     await connected()
     await see(".screen.home .play")

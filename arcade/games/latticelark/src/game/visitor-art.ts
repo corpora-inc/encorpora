@@ -98,6 +98,7 @@ function standing(g: G, c: Critter, p: CritterPose, f: NonNullable<Critter["four
   if (c.tail === "bush" && c.marks !== "horn") {
     // A fox carries it low and long behind.
     g.rotate(wag * 0.7)
+    g.scale(0.84, 0.95)
     path(g, "M.06 -.07C-.12 -.12 -.32 -.06 -.42 .1C-.3 .2 -.08 .16 .06 .07Z", c.body)
     path(g, "M-.42 .1C-.4 .04 -.35 0 -.3 -.03C-.28 .04 -.27 .1 -.25 .15C-.31 .17 -.38 .15 -.42 .1Z", c.belly)
   } else if (c.marks === "horn") {
@@ -460,7 +461,7 @@ const OWN: Readonly<Record<string, (g: G, p: CritterPose) => void>> = {
     path(g, "M-.03 -.248L-.018 -.215L-.004 -.242ZM.03 -.248L.018 -.215L.004 -.242Z", "#ffffff")
   },
   moth: (g, p) => {
-    g.translate(0, -0.12 + Math.sin(p.t * 1.8) * 0.04)
+    g.translate(0, -0.24 + Math.sin(p.t * 1.8) * 0.04)
     const f = 0.72 + 0.28 * Math.abs(Math.sin(p.t * 3))
     for (const s of [-1, 1]) {
       g.save()
