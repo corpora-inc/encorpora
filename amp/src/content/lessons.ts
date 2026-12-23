@@ -733,7 +733,7 @@ export const baseLessons: Lesson[] = [
   },
   {
     id: "quadratics",
-    title: "Read a quadratic minimum",
+    title: "Find a quadratic minimum or maximum",
     summary:
       "A real number is any number on the number line, including fractions and negative numbers, the numbers less than 0. A number squared is the number multiplied by itself, and it is never negative. The input is the number you put into a rule, and the output is the number you get out. We write $f(x)$, read “$f$ of $x$”, for the output of a rule $f$ at the input $x$. A rule that doubles a square and then adds 5 has a lowest output of 5. That lowest output is called the minimum value.",
     senses: {
@@ -745,8 +745,8 @@ export const baseLessons: Lesson[] = [
     noLink: ["multiple", "face", "more than", "part", "side"],
     templateIds: ["quadratic-vertex"],
     objectives: [
-      "Interpret a positive multiple of a square.",
-      "Distinguish the minimum value from the input where it occurs.",
+      "Find the minimum or maximum value of a quadratic from vertex form or standard form.",
+      "Distinguish that value from the input where it occurs.",
     ],
     sections: [
       {
@@ -762,7 +762,15 @@ export const baseLessons: Lesson[] = [
         title: "Input and output are different",
         paragraphs: [
           "The input $h$ tells where the minimum happens. The output $k$ tells the minimum value. Read the question carefully to see which one it asks for.",
-          "A negative number in front, $a<0$, turns the curve upside down. Then $k$ is the maximum, the highest output, instead. This lesson’s practice uses positive $a$ and real-number inputs.",
+          "A negative number in front, $a<0$, turns the curve upside down. Then $k$ is the maximum, the highest output, instead. In $f(x)=-2(x-3)^{2}+5$, the squared part only takes away from 5, so the maximum value is 5, reached at $x=3$.",
+        ],
+      },
+      {
+        title: "When the rule is multiplied out",
+        paragraphs: [
+          "Multiplying out $2(x-3)^{2}+5$ gives $2x^{2}-12x+23$. This way of writing the rule, $ax^{2}+bx+c$, is called standard form. Here $a=2$, $b=-12$ and $c=23$. The vertex no longer shows, so find its input first.",
+          "Compare the two forms. The number multiplying $x$ is $-12=-2 \\times 2 \\times 3$, which is $-2ah$. So $h=-\\frac{b}{2a}$. Here $-\\frac{-12}{2 \\times 2}=3$.",
+          "Then put that input into the rule to get the output: $2 \\times 9-12 \\times 3+23=18-36+23=5$. The minimum value is 5, the same as before.",
         ],
       },
     ],

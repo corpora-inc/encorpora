@@ -306,16 +306,18 @@ export const distributionMethods: Record<string, ProblemMethod> = {
       "A count of a group, such as how many members it has, is one answer.",
   },
   "dot-plot-mean": {
-    goal: "Find the exact mean of the values in a dot plot.",
+    goal: "Find the mean of the values in a dot plot, or the median or range of a list.",
     senses: { mean: "mean-average", balance: "balance-scale" },
     intuition:
-      "A dot plot puts one dot above a number line for each value. Three dots above 7 show that the value 7 appears three times. The mean is the fair share: add all the values to get the total, then divide by how many values there are.",
+      "A dot plot puts one dot above a number line for each value. Three dots above 7 show that the value 7 appears three times. The mean is the fair share: add all the values to get the total, then divide by how many values there are. The median is the middle value once the values are in order from least to greatest. The range is the greatest value minus the least. For 8, 3, 9, 3, 6 the order is 3, 3, 6, 8, 9. The median is 6 and the range is 9 − 3 = 6.",
     terms: ["mean-average"],
     method: [
-      "Multiply each value by the number of dots above it. Add the results to get the total.",
-      "Divide the total by the number of dots.",
+      "For the mean, multiply each value by the number of dots above it. Add the results, then divide the total by the number of dots.",
+      "For the median, write the values in order and take the middle one. With an even count, two values share the middle: add them and divide by 2.",
+      "For the range, subtract the least value from the greatest.",
     ],
-    watch: "Count every dot in a stack as its own value.",
+    watch:
+      "Count every dot in a stack as its own value. Put a list in order before you look for its middle.",
   },
   "mean-missing-value": {
     goal: "Find the missing value from a mean, the count and the other values.",
@@ -424,7 +426,7 @@ export const distributionPrinciples: Record<string, string> = {
   "statistical-question-choice":
     "A question is statistical when answering it produces data that vary.",
   "dot-plot-mean":
-    "The mean is the total of the values divided by how many there are. It is the balance point of the data.",
+    "The mean is the total of the values divided by how many there are. It is the balance point of the data. The median is the middle of the ordered values. The range is the greatest value minus the least.",
   "mean-missing-value":
     "Mean × count = total. So a known mean and count fix the total, and the total fixes any one missing value.",
   "histogram-read":

@@ -1,5 +1,6 @@
 import { numberLine, scene } from "./scene/author";
 import type { Element, PathOp, Scene } from "./scene/spec";
+import { wordingSince } from "./variation/axes";
 
 /** Hundredths grids, tenths circles and number lines for decimal-model tasks.
  * Every hundredths grid is drawn as one path of its 22 lines, laid over its
@@ -69,12 +70,7 @@ export function hundredthsGrid(
 }
 
 export type ProductKind =
-  | "overlap"
-  | "union"
-  | "columns"
-  | "rows"
-  | "place"
-  | "added";
+  "overlap" | "union" | "columns" | "rows" | "place" | "added";
 
 /** One hundredths picture of a tenths product, or of a named wrong reading.
  * Ids carry `prefix`, so several models can share one scene. */
@@ -185,7 +181,11 @@ function tenthsAsGrids(tenthsCount: number, prefix: string): Element[] {
   return elements;
 }
 
-export function productSquares(kind: ProductKind, a: number, b: number): number {
+export function productSquares(
+  kind: ProductKind,
+  a: number,
+  b: number,
+): number {
   if (kind === "overlap") return a * b;
   if (kind === "union") return 10 * a + 10 * b - a * b;
   if (kind === "columns") return 10 * a;
@@ -237,7 +237,10 @@ function outline(cells: [number, number][]): [number, number][] {
   return points.filter((p, i) => {
     const prev = points[(i + points.length - 1) % points.length]!;
     const next = points[(i + 1) % points.length]!;
-    return (next[0] - p[0]) * (p[1] - prev[1]) !== (next[1] - p[1]) * (p[0] - prev[0]);
+    return (
+      (next[0] - p[0]) * (p[1] - prev[1]) !==
+      (next[1] - p[1]) * (p[0] - prev[0])
+    );
   });
 }
 
@@ -258,10 +261,7 @@ export const MAX_DRAWN_GROUPS = 50;
 /** `total` hundredths dealt in snake order into equal groups of
  * `groupSize`, on as many grids as they need, side by side. Each group is
  * outlined; its ids are `g<group>p<part>`, one part per grid it reaches. */
-export function groupedHundredths(
-  total: number,
-  groupSize: number,
-): Element[] {
+export function groupedHundredths(total: number, groupSize: number): Element[] {
   if (total < 1 || groupSize < 1 || total % groupSize !== 0)
     throw new Error("Groups must cover every shaded hundredth");
   if (total > 200) throw new Error("At most two grids");
@@ -292,7 +292,9 @@ export function groupedHundredths(
   const grids = Math.ceil(total / 100);
   return [
     ...runs,
-    ...Array.from({ length: grids }, (_, g) => gridPath(`lines${g}`, g * 12, 0)),
+    ...Array.from({ length: grids }, (_, g) =>
+      gridPath(`lines${g}`, g * 12, 0),
+    ),
   ];
 }
 
@@ -346,7 +348,8 @@ export function gridSet(
   const elements: Element[] = [
     {
       type: "text",
-      at: [0, y0 + 11.4],
+      // From version 5 the name stands clear of the grid.
+      at: [0, y0 + (wordingSince(5) ? 12.6 : 11.4)],
       text: prefix === "a" ? "Set A" : "Set B",
       font: "sans",
       bold: true,

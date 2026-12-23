@@ -125,6 +125,35 @@ def solve_solid(public):
         r, v = numbers(prompt)[:2]
         require(r > 0, 'radius')
         return pick(options, (3 * v / (r * r), ''), 'm', 'gravel height')
+    if prompt.startswith('A tent is a pyramid with a rectangular base'):
+        l, w, h = numbers(prompt)
+        require(l != w, 'Two different sides')
+        return pick(options, (l * w * h / 3, ''), 'cubic meters', 'tent')
+    if prompt.startswith('A clay pyramid'):
+        h, a, b = numbers(prompt)
+        require('right triangle with legs' in prompt, 'Legs meet at a right angle')
+        return pick(options, (a * b * h / 6, ''), 'cubic centimeters', 'triangular pyramid')
+    if prompt.startswith('A solid clay cube'):
+        edge = numbers(prompt)[0]
+        require('just touches all six faces' in prompt, 'Inscribed sphere')
+        # What is left, as (whole part, coefficient of pi): the ball is pi/6 of its box.
+        values = []
+        for option in options:
+            m = re.fullmatch(r'\$(?:(\d+)([+-]))?(.+)\$ cubic centimeters', option['label'])
+            require(m is not None, f'Unreadable choice: {option["label"]}')
+            (coef, kind), _ = parse_value(f'${m[3]}$')
+            require(kind == 'pi', 'A multiple of pi')
+            values.append((Fraction(m[1] or 0), -coef if m[2] == '-' else coef))
+        require(len(set(values)) == 4, 'Four different volumes')
+        matches = [o['id'] for o, v in zip(options, values) if v == (edge ** 3, -edge ** 3 / 6)]
+        require(len(matches) == 1, 'Exactly one volume left in the cube')
+        return matches[0]
+    if prompt.startswith('A metal cylinder'):
+        m = re.search(r'radius of (\d+) cm and a height of (\d+) cm\. A cone-shaped hollow .* same radius as the cylinder and is (\d+) cm deep', prompt)
+        require(m is not None, 'Cylinder and cone givens')
+        r, h, deep = (frac(x) for x in m.groups())
+        require(0 < deep < h, 'The hollow stays inside the cylinder')
+        return pick(options, (r * r * (h - deep / 3), 'pi'), 'cubic centimeters', 'hollowed cylinder')
     if prompt.startswith('A glass pyramid'):
         s, h = numbers(prompt)[:2]
         return pick(options, (s * s * h / 3, ''), 'cubic meters', 'pyramid')

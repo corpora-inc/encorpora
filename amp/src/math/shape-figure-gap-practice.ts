@@ -2,7 +2,7 @@ import { withArticle } from "./agreement";
 import type { TemplateMetadata } from "./contracts";
 import { triangle } from "./scene/author";
 import { place, type Pt, type ShapeItem } from "./shape-figures";
-import { defineAxis } from "./variation/axes";
+import { defineAxis, wordingSince } from "./variation/axes";
 import { chainFamily, choiceSurface, dispatch, pick } from "./chain-kit";
 import {
   an,
@@ -27,7 +27,8 @@ export const congruentFiguresTemplate: TemplateMetadata = {
 };
 export const triangleSidesTemplate: TemplateMetadata = {
   id: "classify-triangle-by-sides",
-  version: 1,
+  version: 2,
+  reprintsFrom: 1,
   ...scenes,
   requiredResponseCapability: "single-choice-v1",
   title: "Scalene, isosceles or equilateral",
@@ -35,7 +36,7 @@ export const triangleSidesTemplate: TemplateMetadata = {
   gradeBand: "3–5",
   difficultyOffset: -0.1,
   description:
-    "Name a triangle from its three side lengths, or pick the drawn triangle with no equal sides, exactly two equal sides or three equal sides.",
+    "Give the most exact name of a triangle from its three side lengths, or pick the drawn triangle with no equal sides, at least two equal sides or three equal sides.",
 };
 export const cutShapeTemplate: TemplateMetadata = {
   id: "name-cut-shape-pieces",
@@ -234,16 +235,31 @@ export const congruentFigures = chainFamily({
 });
 /* ----------------------------------------------------------- triangles */
 type TriType = "scalene" | "isosceles" | "equilateral";
-const typeName: Record<TriType, string> = {
-  scalene: "Scalene (no sides equal)",
-  isosceles: "Isosceles (exactly two sides equal)",
-  equilateral: "Equilateral (all three sides equal)",
-};
-const typeRule: Record<TriType, string> = {
-  scalene: "no two sides equal",
-  isosceles: "exactly two equal sides",
-  equilateral: "three equal sides",
-};
+/** Version 1 taught "exactly two". Categories nest in this skill, so from
+ * version 2 an equilateral triangle is isosceles too. */
+const typeName = (kind: TriType): string =>
+  ({
+    scalene: "Scalene (no sides equal)",
+    isosceles: wordingSince(2)
+      ? "Isosceles (at least two sides equal)"
+      : "Isosceles (exactly two sides equal)",
+    equilateral: "Equilateral (all three sides equal)",
+  })[kind];
+const typeRule = (kind: TriType): string =>
+  ({
+    scalene: "no two sides equal",
+    isosceles: wordingSince(2)
+      ? "at least two equal sides"
+      : "exactly two equal sides",
+    equilateral: "three equal sides",
+  })[kind];
+
+/** What one drawn triangle shows, so an isosceles triangle beside an
+ * equilateral one is told apart from it. */
+const typeSeen = (kind: TriType): string =>
+  kind === "isosceles" && wordingSince(2)
+    ? "only two equal sides"
+    : typeRule(kind);
 
 /** The smallest interior angle in degrees, from the three side lengths. */
 function smallestAngle(s: number[]): number {
@@ -350,6 +366,7 @@ export const classifyTriangle = chainFamily({
   render: (m, _a, r) => {
     if (m.ask === "name-type") {
       const s = m.sides[0]!;
+      const exact = wordingSince(2);
       const pts = trianglePoints(s, r(0, 359));
       const fig = triangle(pts);
       // Side i runs from vertex i to vertex i + 1: lengths c, a, b.
@@ -360,10 +377,13 @@ export const classifyTriangle = chainFamily({
         ["scalene", "isosceles", "equilateral"] as TriType[]
       ).map((k) =>
         k === m.target
-          ? { label: typeName[k], correct: true as const }
+          ? { label: typeName(k), correct: true as const }
           : {
-              label: typeName[k],
-              feedback: `${withArticle(k, true)} triangle has ${typeRule[k]}. This triangle has sides ${s[0]}, ${s[1]} and ${s[2]} cm, so it does not match.`,
+              label: typeName(k),
+              feedback:
+                exact && k === "isosceles" && m.target === "equilateral"
+                  ? "This triangle is isosceles too, because two of its sides are equal. All three are equal, so a more exact name fits."
+                  : `${withArticle(k, true)} triangle has ${typeRule(k)}. This triangle has sides ${s[0]}, ${s[1]} and ${s[2]} cm, so it does not match.`,
             },
       );
       options.push({
@@ -372,7 +392,7 @@ export const classifyTriangle = chainFamily({
           "A right triangle is named by its angle. The lengths of the sides decide whether a triangle is scalene, isosceles or equilateral.",
       } as never);
       const surface = orderedChoiceSurface({
-        prompt: `A triangle has sides of ${s[0]} cm, ${s[1]} cm and ${s[2]} cm. What kind of triangle is it?`,
+        prompt: `A triangle has sides of ${s[0]} cm, ${s[1]} cm and ${s[2]} cm. ${exact ? "What is its most exact name?" : "What kind of triangle is it?"}`,
         options: shuffled(r, options),
         hint: `Compare the three lengths ${s[0]}, ${s[1]} and ${s[2]}. Count how many of them are equal to each other.`,
         explanation: [
@@ -380,9 +400,9 @@ export const classifyTriangle = chainFamily({
           m.target === "scalene"
             ? "No two of the lengths are equal."
             : m.target === "isosceles"
-              ? `Exactly two lengths are equal (${s.find((v, i) => s.indexOf(v) !== i)} and ${s.find((v, i) => s.indexOf(v) !== i)}), and the third is different.`
+              ? `${exact ? "Two" : "Exactly two"} lengths are equal (${s.find((v, i) => s.indexOf(v) !== i)} and ${s.find((v, i) => s.indexOf(v) !== i)}), and the third is different.`
               : "All three lengths are equal.",
-          `A triangle with ${typeRule[m.target]} is ${an(m.target)} ${m.target} triangle.`,
+          `A triangle with ${typeRule(m.target)} is ${an(m.target)} ${m.target} triangle.${exact && m.target === "equilateral" ? " It is isosceles too, but equilateral says more." : ""}`,
         ],
       });
       return (
@@ -404,17 +424,17 @@ export const classifyTriangle = chainFamily({
         ? { label: `Triangle $${letters[i]}$`, correct: true as const }
         : {
             label: `Triangle $${letters[i]}$`,
-            feedback: `Triangle $${letters[i]}$ has ${typeRule[kinds[i]!]}, so it is ${an(kinds[i]!)} ${kinds[i]} triangle, not ${an(m.target)} ${m.target} one.`,
+            feedback: `Triangle $${letters[i]}$ has ${typeSeen(kinds[i]!)}, so it is ${an(kinds[i]!)} ${kinds[i]} triangle, not ${an(m.target)} ${m.target} one.`,
           },
     );
     const surface = orderedChoiceSurface({
-      prompt: `Matching tick marks show sides of equal length. Which triangle is ${m.target} (${typeRule[m.target]})?`,
+      prompt: `Matching tick marks show sides of equal length. Which triangle is ${m.target} (${typeRule(m.target)})?`,
       options,
-      hint: `Count the tick marks on the sides of each triangle: sides with the same number of ticks are equal. Here ${matching} of the 4 triangles ${matching === 1 ? "shows" : "show"} matching sides. ${withArticle(m.target, true)} triangle has ${typeRule[m.target]}.`,
+      hint: `Count the tick marks on the sides of each triangle: sides with the same number of ticks are equal. Here ${matching} of the 4 triangles ${matching === 1 ? "shows" : "show"} matching sides. ${withArticle(m.target, true)} triangle has ${typeRule(m.target)}.`,
       explanation: [
-        `${withArticle(m.target, true)} triangle has ${typeRule[m.target]}. Matching ticks mark equal sides.`,
+        `${withArticle(m.target, true)} triangle has ${typeRule(m.target)}. Matching ticks mark equal sides.`,
         kinds
-          .map((k, i) => `Triangle $${letters[i]}$ has ${typeRule[k]}`)
+          .map((k, i) => `Triangle $${letters[i]}$ has ${typeSeen(k)}`)
           .join("; ") + ".",
         `Triangle $${letters[m.correct]}$ is the ${m.target} triangle.`,
       ],

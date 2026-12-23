@@ -9,6 +9,7 @@ import { Game } from "./core/game.ts"
 import { dailyHill, daisiesFor, dealt, gentler, type Hill, hillAt, LANTERNS, PER_WORLD, walkSetup, WORLDS } from "./core/hills.ts"
 import { FOLK, SETS, sizeOf } from "./core/pictures.ts"
 import { CHILDREN, playAlone, playMatch } from "./core/players.ts"
+import { waysFor } from "./core/ways.ts"
 import { TIER_NAMES, tierOf } from "./core/village.ts"
 import { Seam } from "./game/seam.ts"
 import { bookCount, findsItLong, friendOpen, goldAt, type Next, newestGame, nextHill, nextPlay, opened, type SaveData, today } from "./save.ts"
@@ -35,6 +36,7 @@ function had(s: SaveData) {
     beaten: FRIENDS.flatMap((f) => ["small", "middle", "large"].filter((_, bit) => ((s.friends[f.id]?.y ?? 0) & (1 << bit)) !== 0).map((yard) => `${f.name}, ${yard}`)),
     look: [...haveKeys(s, new Set())],
     place: landmarksBetween(0, s.walk.best).map((l) => l.name),
+    home: waysFor(s.pairs).map((w) => w.name),
     thing: THINGS.slice(0, thingsFor(s.flowers)) as readonly string[],
     book: SETS.filter((x) => bookCount(s, x.id) === sizeOf(x)).map((x) => x.name),
     // From the garden on: what grows there, and all after it, is each family's own. A child is told as it comes.
@@ -97,7 +99,7 @@ export async function career(options: { visits?: number; child?: keyof typeof CH
     const hill = hillAt(n.index, n.moon) as Hill
     const g = playAlone(dealt(findsItLong(s(), n.index, n.moon) ? gentler(hill.setup) : hill.setup, seed), who, seed)
     settle(g, hill.index % FOLK.length)
-    seam.finishHill(hill, daisiesFor(hill.setup, g.slips), g.slips)
+    seam.finishHill(hill, daisiesFor(hill.setup, g.slips), g.slips, g)
     return g.turns * TURN_S
   }
   const pick = (date: string): Next => {

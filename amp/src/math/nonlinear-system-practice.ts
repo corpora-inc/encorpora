@@ -13,7 +13,12 @@ import {
 import { f, graph } from "./scene/author";
 import { buildReadPair, readTaskAxes } from "./nonlinear-read-pair";
 import { buildTangency, countTaskAxes } from "./nonlinear-tangency";
-import { chooseAxes, defineAxis, surfaceStream } from "./variation/axes";
+import {
+  chooseAxes,
+  defineAxis,
+  surfaceStream,
+  wordingSince,
+} from "./variation/axes";
 
 /** A short thread from reading shared points to substitution and counting roots. */
 export const nonlinearSystemTemplates: readonly TemplateMetadata[] = [
@@ -47,7 +52,7 @@ export const nonlinearSystemTemplates: readonly TemplateMetadata[] = [
       : t.id === "nonlinear-system-count"
         ? "nonlinear-intersection-count"
         : "nonlinear-systems",
-  version: 2,
+  version: t.id === "nonlinear-system-solve" ? 3 : 2,
   gradeBand: "9–12" as const,
   reprintsFrom: 1,
 })) as readonly TemplateMetadata[];
@@ -73,7 +78,8 @@ type PlotPoint = { x: number; y: number };
 const GRID = { xMin: -8, xMax: 8, yMin: -10, yMax: 10 };
 const onGrid = (x: number, y: number) =>
   x >= GRID.xMin && x <= GRID.xMax && y >= GRID.yMin && y <= GRID.yMax;
-const gdiv = (a: number, b: number): number => (b ? gdiv(b, a % b) : Math.abs(a));
+const gdiv = (a: number, b: number): number =>
+  b ? gdiv(b, a % b) : Math.abs(a);
 function reduced(n: number, d: number) {
   if (d < 0) {
     n = -n;
@@ -110,8 +116,9 @@ function plotIntersections(
   task: PlotTask,
 ) {
   const roll = surfaceStream(meta.id, seed)(0, 99);
-  const tangent = roll < 15;
-  const circle = !tangent && roll < 35;
+  // The question compares two solutions, so from version 3 there are two.
+  const tangent = roll < 15 && !wordingSince(3);
+  const circle = roll >= 15 && roll < 35;
   let quadratic = "";
   let line = "";
   let points: PlotPoint[] = [];
@@ -138,11 +145,10 @@ function plotIntersections(
       const m = reduced(dy, dx);
       const b = reduced(bn, dx);
       const onLine = (pt: PlotPoint) =>
-        pt.y * m.d * b.d === (m.n * pt.x * b.d + b.n * m.d);
+        pt.y * m.d * b.d === m.n * pt.x * b.d + b.n * m.d;
       if (
         points.some(
-          (pt) =>
-            pt.x * pt.x + pt.y * pt.y !== radius * radius || !onLine(pt),
+          (pt) => pt.x * pt.x + pt.y * pt.y !== radius * radius || !onLine(pt),
         )
       ) {
         points = [];
@@ -173,18 +179,24 @@ function plotIntersections(
       ];
       if (
         pair.some(
-          (pt) => A * pt.x * pt.x + B * pt.x + C !== pt.y || m * pt.x + b !== pt.y,
+          (pt) =>
+            A * pt.x * pt.x + B * pt.x + C !== pt.y || m * pt.x + b !== pt.y,
         )
       )
         continue;
       points = tangent ? [pair[0]!] : pair.sort((p, q) => p.x - q.x);
     }
   }
-  if (!points.length) throw new Error("No plot-intersection system on the grid");
+  if (!points.length)
+    throw new Error("No plot-intersection system on the grid");
   const smaller = points[0]!;
   const larger = points[points.length - 1]!;
   const value =
-    task === "smaller-x" ? smaller.x : task === "larger-x" ? larger.x : smaller.y;
+    task === "smaller-x"
+      ? smaller.x
+      : task === "larger-x"
+        ? larger.x
+        : smaller.y;
   const question =
     task === "smaller-x"
       ? "What is the smaller $x$-coordinate of a solution?"
@@ -197,20 +209,39 @@ function plotIntersections(
   const listed = points
     .map((pt) => `$\\left(${n(pt.x)}, ${n(pt.y)}\\right)$`)
     .join(" and ");
+  const solved = wordingSince(3);
   const built = assemble(
     meta,
     seed,
     {
-      prompt: `The graphs of ${eqs} are shown on the grid from $x=-8$ to $8$ and $y=-10$ to $10$. Plot every solution of the system. ${question}`,
+      // Before version 3 the prompt said the graphs were shown and asked for a
+      // plot, but the item has no figure and takes one number.
+      prompt: solved
+        ? `Find every solution of the system ${eqs}. ${question}`
+        : `The graphs of ${eqs} are shown on the grid from $x=-8$ to $8$ and $y=-10$ to $10$. Plot every solution of the system. ${question}`,
       answer: rat(value),
-      hint: `The equations are ${eqs}. The solutions are where the graphs meet, not a curve's zeros and not its vertex. A second crossing still counts.`,
+      hint: solved
+        ? `In ${circle ? `$x^2+y^2=${radius * radius}$` : `$y = ${quadratic}$`}, replace $y$ by $${line}$ and collect every term on one side. The solutions are where the two graphs meet, so look for a second one.`
+        : `The equations are ${eqs}. The solutions are where the graphs meet, not a curve's zeros and not its vertex. A second crossing still counts.`,
       explanation: [
+        ...(solved
+          ? [
+              circle
+                ? `At a shared point $y$ is the same in both equations, so replace $y$ in the circle: $x^2+\\left(${line}\\right)^2=${radius * radius}$. This quadratic is true at $x = ${n(smaller.x)}$ and $x = ${n(larger.x)}$.`
+                : `At a shared point $y$ is the same in both equations, so set the right sides equal: $${quadratic} = ${line}$. This quadratic is true at ${smaller.x === larger.x ? `$x = ${n(smaller.x)}$ only` : `$x = ${n(smaller.x)}$ and $x = ${n(larger.x)}$`}.`,
+              `Put each $x$ into $y = ${line}$ to find its $y$.`,
+            ]
+          : []),
         `The curves meet at ${listed}.`,
         points.length === 1
           ? "They touch at one point, so the smaller and larger $x$-coordinates are the same."
           : `The smaller $x$-coordinate is ${n(smaller.x)} and the larger is ${n(larger.x)}.`,
         `The $y$-coordinate that goes with $x = ${n(smaller.x)}$ is ${n(smaller.y)}.`,
-        "Each stored point satisfies both equations, and both points lie on the grid.",
+        !solved
+          ? "Each stored point satisfies both equations, and both points lie on the grid."
+          : points.length === 1
+            ? "The point satisfies both equations."
+            : "Both points satisfy both equations.",
       ],
       tags: [
         "plot-intersections",
@@ -287,7 +318,7 @@ export function nonlinearSystemCase(id: string, seed: string) {
     : [
         `A solution of the system is a point on both graphs: the parabola and the line. There both equations give the same $y$.`,
         `So set the two right sides equal: $${quadratic} = ${line}$. Subtract the line's expression from both sides: $${reduced} = 0$.`,
-        `Factor: $${a === 1 ? "" : n(a)}(x${constText(-left)})(x${constText(-right)}) = 0$. A product is zero only when a factor is zero, so $x = ${n(left)}$ or $x = ${n(right)}$.`,
+        `Factor: $${a === 1 ? "" : a === -1 && wordingSince(3) ? "−" : n(a)}(x${constText(-left)})(x${constText(-right)}) = 0$. A product is zero only when a factor is zero, so $x = ${n(left)}$ or $x = ${n(right)}$.`,
         `Find each $y$ by putting $x$ into the simpler equation, $y = ${line}$. The shared points are $\\left(${n(left)}, ${n(m * left + b)}\\right)$ and $\\left(${n(right)}, ${n(m * right + b)}\\right)$.`,
         `The ${small ? "smaller" : "larger"} $x$-coordinate is ${n(selected)}. So the requested $${coordinate}$-coordinate is ${n(answer)}.`,
       ];

@@ -24,12 +24,13 @@ def handles(public):
 
 
 def affine(text, u):
-    match = re.fullmatch(r'(-?\d+)?(?:([+-]?)u)?', text)
+    match = re.fullmatch(r'(-?\d+(?=[+-]|$))?(?:([+-]?)(\d*)u)?', text)
     require(match and text, 'Coordinate must be affine in u')
     base = F(match[1]) if match[1] else F(0)
     if 'u' not in text:
         return base
-    return base + (-u if match[2] == '-' else u)
+    size = int(match[3] or 1) * u
+    return base + (-size if match[2] == '-' else size)
 
 
 def shift_words(text):
@@ -179,6 +180,9 @@ def solve(public):
         return json.dumps([[str(v) for v in p] for p in values], separators=(',', ':'))
     coordinates = re.findall(r'([ABCDE])\(([^,]+),([^\)]+)\)', text)
     require(len(coordinates) == 5 and 'u>0' in text, 'Five vertices and positive parameter')
+    # Version 3 drew equal legs, so its key was always 90 - t = 45.
+    if public.get('templateVersion', 1) >= 4:
+        return dilated_angle(public, coordinates)
     # Squared lengths and dot products are degree two in u; three exact values
     # establish each identity for every u, not just a sampled drawing.
     for u in (F(1), F(3), F(8)):
@@ -198,6 +202,31 @@ def solve(public):
     return correct[0]
 
 
+def dilated_angle(public, coordinates):
+    """Measure the asked angle from the coordinates for several u, and find the
+    one expression in t and u that equals it every time."""
+    text = plain(public['prompt'])
+    asked = re.search(r'which expression gives \\angle (A[DE][DE])\?', text)
+    require(asked is not None and asked[1] in ('ADE', 'AED'), 'Asked angle of the second triangle')
+    require('If \\angle ABC=t^\\circ' in text, 'Given angle of the first triangle')
+
+    def angle(pts, name):
+        end, corner, other = (pts[c] for c in name)
+        a, b = ([float(p[j] - corner[j]) for j in (0, 1)] for p in (end, other))
+        return math.degrees(math.atan2(abs(a[0]*b[1] - a[1]*b[0]), a[0]*b[0] + a[1]*b[1]))
+    alive = {o['id'] for o in public['response']['options']}
+    for u in (F(1), F(5, 2), F(7)):
+        pts = {name: (affine(x, u), affine(y, u)) for name, x, y in coordinates}
+        require(abs(angle(pts, 'BAC') - 90) < 1e-9 and abs(angle(pts, 'DAE') - 90) < 1e-9, 'Right angles at A')
+        t, target = angle(pts, 'ABC'), angle(pts, asked[1])
+        require(abs(t - 45) > 1, 'The two acute angles differ')
+        values = {o['id']: angle_value(o['label'], t, float(u)) for o in public['response']['options']}
+        require(len(values) == 4, 'Four expressions')
+        alive &= {ident for ident, value in values.items() if abs(value - target) < 1e-9}
+    require(len(alive) == 1, 'Exactly one expression gives the angle for every u')
+    return alive.pop()
+
+
 def review_problem(problem):
     expected = solve(problem['public'])
     if problem['public']['response']['kind'] == 'structured-work':
@@ -212,6 +241,7 @@ def self_test():
     require(affine('-7+u', F(4)) == -3, 'Positive parameter offset')
     require(affine('8-u', F(4)) == 4, 'Negative parameter offset')
     require(affine('u', F(4)) == 4 and affine('-u', F(4)) == -4, 'Bare parameter coordinate')
+    require(affine('3u', F(4)) == 12 and affine('-2-3u', F(4)) == -14, 'Multiple of the parameter')
     require(shift_words('3 units right and 1 unit down') == (3, -1), 'Translation words')
     require(angle_value('$(90-(t-u))^\\circ$', 45, 2) == 47, 'Nested angle expression')
     concave = [(-3,-1),(-1,-1),(-1,-2),(3,-2),(3,1),(1,1),(1,2),(-3,2)]

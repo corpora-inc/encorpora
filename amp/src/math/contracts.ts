@@ -320,6 +320,9 @@ export const responseCapabilities = [
   /** Structured work laid out as a written column method (a `columns`
    * diagram). A client without it is served the version before. */
   "work-columns-v1",
+  /** Point plots with a half-unit lattice or with circles drawn among the
+   * givens. A client without it is served the version before. */
+  "point-plot-v2",
 ] as const;
 export type ResponseCapability = (typeof responseCapabilities)[number];
 /** The response and figure families a client declares it can show. */

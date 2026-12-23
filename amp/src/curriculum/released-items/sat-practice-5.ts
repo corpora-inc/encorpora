@@ -587,9 +587,9 @@ export const satPractice5 = defineLedger(
       demand:
         "Use the triangle angle sum to decide which measure is possible for a second angle",
       status: "covered",
-      templateIds: ["angle-claim-reasoning"],
+      templateIds: ["triangle-angle-sum"],
       limitations:
-        "Single-choice triangle-bound items decide which second-angle measure is possible or impossible from one obtuse angle, with the exact remaining sum as a distractor.",
+        "The bound variant asks for the greatest whole-number measure a second angle can have, by entry; the released item chooses a possible measure from four.",
     },
     {
       section: "Math module 2",

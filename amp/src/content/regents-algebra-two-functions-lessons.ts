@@ -103,7 +103,7 @@ export const regentsAlgebraTwoFunctionsMethods: Record<string, ProblemMethod> =
         "Check the sign: cosine is negative in Quadrant II. Two expressions can have the same size but different signs.",
     },
     "odd-sine-parameters": {
-      goal: "Use $f(-x)=-f(x)$ to decide which shifts keep a sine function odd.",
+      goal: "Use $f(-x)$ to decide which shifts keep a sine function odd, and which make it even.",
       senses: { opposite: "opposite-number", quarter: "fourth" },
       noLink: ["rule"],
       intuition:
@@ -118,7 +118,8 @@ export const regentsAlgebraTwoFunctionsMethods: Record<string, ProblemMethod> =
       method: [
         "Compute $f(0)$. An odd function defined at 0 must give 0, because $f(0)=-f(0)$ only when $f(0)=0$.",
         "Test $f(-x)$ against $-f(x)$ with the given $C$ and $D$.",
-        "A quarter-period phase shift, a slide by a quarter of one full wave, turns sine into cosine. Cosine is even, not odd.",
+        "A slide by half of one full wave, which is $C=\\pi$, turns sine into its opposite, and that is still odd.",
+        "A quarter-period phase shift, a slide by a quarter of one full wave, turns sine into cosine. Cosine is even, not odd: $f(-x)=f(x)$, so its graph is a mirror image across the $y$-axis. Adding $D$ keeps that mirror image.",
       ],
       watch:
         "A vertical shift $D\\ne0$ means the function cannot be odd. With $C=0$, it makes $f(0)=D$, not 0.",
@@ -249,7 +250,7 @@ export const regentsAlgebraTwoFunctionsPrinciples: Record<string, string> = {
   "special-angle-match":
     "Let $\\alpha$ (alpha) be an angle with $0<\\alpha<\\frac{\\pi}{2}$. Then $\\sin(\\pi-\\alpha)=\\sin\\alpha$, $\\cos(\\pi-\\alpha)=-\\cos\\alpha$ and $\\sin\\alpha=\\cos\\left(\\frac{\\pi}{2}-\\alpha\\right)$.",
   "odd-sine-parameters":
-    "A function is odd when $f(-x)=-f(x)$ for every $x$. For $f(x)=A\\sin(Bx-C)+D$ with $A\\ne0$ and $B\\ne0$, $f$ is odd exactly when $D=0$ and $C$ is an integer multiple of $\\pi$, such as $-\\pi$, 0 or $\\pi$. The answer choices in these problems include only one such value, $C=0$.",
+    "A function is odd when $f(-x)=-f(x)$ for every $x$. For $f(x)=A\\sin(Bx-C)+D$ with $A\\ne0$ and $B\\ne0$, $f$ is odd exactly when $D=0$ and $C$ is an integer multiple of $\\pi$, such as $-\\pi$, 0 or $\\pi$. A function is even when $f(-x)=f(x)$ for every $x$. This $f$ is even exactly when $C$ is an odd multiple of $\\frac{\\pi}{2}$, such as $\\frac{\\pi}{2}$ or $\\frac{3\\pi}{2}$, with any $D$.",
   "parabola-vertex-distance":
     "A parabola with focus $F$ and directrix $\\ell$ is the set of points the same distance from both. Its vertex lies on the line through $F$ at a right angle to $\\ell$, halfway between $F$ and $\\ell$.",
   "event-complement-set":

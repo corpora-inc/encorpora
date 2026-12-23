@@ -250,7 +250,7 @@ export const vasolGrade5 = defineLedger(
       status: "partial",
       templateIds: ["pairing-leftover"],
       limitations:
-        "pairing-leftover finds the leftover of counters paired through twenty; classifying two-digit numbers as odd or even is not practiced.",
+        "pairing-leftover select-odd-or-even selects every odd, or every even, number among five numbers through twenty; numbers above twenty are not practiced.",
     },
     {
       item: { number: "18", page: "PDF p.24" },
@@ -262,7 +262,7 @@ export const vasolGrade5 = defineLedger(
       status: "partial",
       templateIds: ["pairing-leftover"],
       limitations:
-        "pairing-leftover finds the leftover of counters paired through twenty; picking every odd number from a picture is not practiced.",
+        "pairing-leftover select-odd-or-even selects every odd, or every even, number among five numbers through twenty, written as choices; reading them from a picture is not practiced.",
     },
     {
       item: { number: "19", page: "PDF p.25" },
