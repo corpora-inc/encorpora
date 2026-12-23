@@ -60,7 +60,7 @@ function atFlag(level: LevelRef, vehicle: Vehicle, flag: number): Sim {
   const sim = createSim(track, vehicle)
   step(sim, GAS)
   sim.checkpoint = flag
-  sim.gatesOpen = track.flipGates.filter((g) => g.x < (track.checkpoints[flag] as { x: number }).x).length
+  sim.gatesOpen = track.flipGates.filter((g) => g.x <= (track.checkpoints[flag] as { x: number }).x).length
   sim.status = "crashed"
   sim.crashTick = -1000
   step(sim, 0)

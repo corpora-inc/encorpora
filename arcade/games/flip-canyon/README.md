@@ -196,7 +196,10 @@ on a wall. `tools/inspect.ts` draws each run's path over the track.
 From level 4 on, and once in every wild canyon, a striped bar stands across the
 road after a big jump. A flip landed since the last gate opens it. With none,
 the bar turns the buggy back to the flag before the jump: a few seconds, no
-crash. The pads light up in the air on the way, and after being turned back
+crash. The gate waits for the landing before it judges, and neither a later
+flag nor the finish is given past a shut one. From every flag, in every buggy,
+a careless child can go on: after a crash every plank is whole, and holds longer
+each time. The pads light up in the air on the way, and after being turned back
 twice any lean in the air is enough, so the gate asks for a try and never for
 perfection. Holding gas and nothing else never opens one.
 
@@ -208,27 +211,27 @@ how long the middle one took (`node tools/gates.ts`; held by `src/gates.test.ts`
 | 1 First Flight | 0 | yes | 100%, 20 s | 100%, 16 s |
 | 2 Big Drop | 0 | yes | 100%, 28 s | 100%, 20 s |
 | 3 Spring Fling | 0 | yes | 100%, 39 s | 100%, 70 s |
-| 4 Bounce Bridge | 1 | no | 90%, 41 s | 100%, 25 s |
-| 5 Rocket Road | 1 | no | 100%, 53 s | 100%, 25 s |
-| 6 Flip Flop | 1 | no | 100%, 51 s | 100%, 26 s |
-| 7 Mesa Hopper | 1 | no | 100%, 50 s | 100%, 36 s |
-| 8 Grand Canyon | 1 | no | 100%, 63 s | 100%, 51 s |
-| 9 Slippy Slopes | 1 | no | 100%, 45 s | 100%, 24 s |
-| 10 Ice Rink | 1 | no | 100%, 54 s | 100%, 31 s |
-| 11 Crumble Crossing | 1 | no | 100%, 56 s | 100%, 34 s |
-| 12 Shaky Planks | 1 | no | 100%, 45 s | 100%, 28 s |
-| 13 Loop-de-Loop | 1 | no | 100%, 50 s | 100%, 42 s |
-| 14 Double Twist | 1 | no | 100%, 46 s | 100%, 32 s |
-| 15 Avalanche Run | 1 | no | 100%, 48 s | 100%, 31 s |
-| 16 Summit | 1 | no | 100%, 45 s | 100%, 41 s |
-| 17 Moonwalk | 1 | no | 100%, 44 s | 100%, 17 s |
-| 18 Crater Hop | 1 | no | 100%, 56 s | 100%, 25 s |
-| 19 Space Ferry | 1 | no | 100%, 68 s | 100%, 33 s |
-| 20 Going Up | 1 | no | 100%, 66 s | 100%, 31 s |
-| 21 Tip Top | 1 | no | 100%, 44 s | 100%, 23 s |
-| 22 Rocket Garden | 1 | no | 100%, 64 s | 100%, 25 s |
-| 23 Star Bridge | 1 | no | 100%, 54 s | 100%, 33 s |
-| 24 Moon Grand Prix | 1 | no | 100%, 71 s | 100%, 31 s |
+| 4 Bounce Bridge | 1 | no | 80%, 62 s | 100%, 25 s |
+| 5 Rocket Road | 1 | no | 100%, 57 s | 100%, 25 s |
+| 6 Flip Flop | 1 | no | 100%, 68 s | 100%, 26 s |
+| 7 Mesa Hopper | 1 | no | 100%, 60 s | 100%, 36 s |
+| 8 Grand Canyon | 1 | no | 100%, 89 s | 100%, 51 s |
+| 9 Slippy Slopes | 1 | no | 100%, 53 s | 100%, 24 s |
+| 10 Ice Rink | 1 | no | 100%, 69 s | 100%, 31 s |
+| 11 Crumble Crossing | 1 | no | 100%, 61 s | 100%, 34 s |
+| 12 Shaky Planks | 1 | no | 100%, 53 s | 100%, 28 s |
+| 13 Loop-de-Loop | 1 | no | 100%, 78 s | 100%, 42 s |
+| 14 Double Twist | 1 | no | 100%, 59 s | 100%, 32 s |
+| 15 Avalanche Run | 1 | no | 100%, 56 s | 100%, 31 s |
+| 16 Summit | 1 | no | 100%, 71 s | 100%, 43 s |
+| 17 Moonwalk | 1 | no | 100%, 66 s | 100%, 17 s |
+| 18 Crater Hop | 1 | no | 100%, 58 s | 100%, 25 s |
+| 19 Space Ferry | 1 | no | 100%, 75 s | 100%, 33 s |
+| 20 Going Up | 1 | no | 100%, 72 s | 100%, 31 s |
+| 21 Tip Top | 1 | no | 100%, 72 s | 100%, 23 s |
+| 22 Rocket Garden | 1 | no | 100%, 68 s | 100%, 25 s |
+| 23 Star Bridge | 1 | no | 100%, 62 s | 100%, 33 s |
+| 24 Moon Grand Prix | 1 | no | 100%, 79 s | 100%, 31 s |
 
 ### Star times
 

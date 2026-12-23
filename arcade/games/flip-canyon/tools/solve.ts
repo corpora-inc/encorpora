@@ -62,7 +62,11 @@ function solve(level: LevelRef): { gas: Drive; best: Drive; stars: [number, numb
   if (best.ticks / TICK_HZ > stars[0]) throw new Error(`level ${level.number}: no run earns three stars`)
   // The proof that it can be finished: gas alone at first; past the first flip gate, a child who presses anything in the air.
   let plain: Drive | null = track.flipGates.length === 0 ? gas : null
-  for (let seed = 1; seed < 40 && !plain; seed++) plain = drive(track, scout, { flips: false, fumbles: true, seed })
+  // The quickest of eight such children, or the first of more to finish.
+  for (let seed = 1; track.flipGates.length > 0 && seed < 40 && (seed <= 8 || !plain); seed++) {
+    const run = drive(track, scout, { flips: false, fumbles: true, seed })
+    if (run && (!plain || run.ticks < plain.ticks)) plain = run
+  }
   return { gas: plain ?? best, best, stars }
 }
 
