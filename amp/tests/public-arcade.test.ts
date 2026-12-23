@@ -54,9 +54,9 @@ const documents = new Map(
   arcadeDocuments(assets).map(([page, html]) => [page.path, html]),
 );
 
-test("the arcade is off unless this line or the environment turns it on", () => {
-  assert.equal(PUBLIC_ARCADE, false);
-  assert.equal(publicArcadeOn({}), false);
+test("the arcade is on, and the environment can say otherwise for one build", () => {
+  assert.equal(PUBLIC_ARCADE, true);
+  assert.equal(publicArcadeOn({}), true);
   assert.equal(publicArcadeOn({ AMP_PUBLIC_ARCADE: "on" }), true);
   assert.equal(publicArcadeOn({ AMP_PUBLIC_ARCADE: "off" }), false);
   assert.throws(() => publicArcadeOn({ AMP_PUBLIC_ARCADE: "yes" }), /"yes" is neither/);
