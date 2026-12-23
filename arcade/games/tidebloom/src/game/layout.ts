@@ -20,6 +20,8 @@ export type Layout = {
   readonly slots: readonly Rect[]
   /** The size of a cell for a piece resting in the tray. */
   readonly trayCell: number
+  /** The lowest a finger comes with ease: a little above the edge of the glass, or of the safe area. */
+  readonly low: number
 }
 
 /** The widest a cell grows, in CSS pixels. */
@@ -29,6 +31,8 @@ export const HUD_TALL = 96
 /** On a tall phone, where the pool is as wide as it can be, the bar takes some of the spare height. */
 export const HUD_ROOMY = 116
 export const HUD_WIDE_MIN = 136
+/** A finger's middle does not come nearer the edge than this. */
+export const EDGE = 10
 
 /**
  * `title`: the pool that plays itself behind the title and the menus. Upright
@@ -44,6 +48,7 @@ export function computeLayout(width: number, height: number, inset: Insets, cols
   const W = right - left
   const H = bottom - top
   const wide = width > height * 1.15
+  const low = height - inset.bottom - EDGE
 
   if (!wide) {
     // A tall phone: the pool is as wide as the screen, so the spare height goes to the bar and the tray.
@@ -65,7 +70,7 @@ export function computeLayout(width: number, height: number, inset: Insets, cols
     const x0 = left + (W - slotW * 3) / 2
     const slots = [0, 1, 2].map((i) => ({ x: x0 + i * slotW, y: tray.y, w: slotW, h: tray.h }))
     const trayCell = Math.max(8, Math.min(cell * 0.62, (slotW - 8) / 5, (tray.h - 8) / 5))
-    return { wide, roomy, board, cell, hud, tray, slots, trayCell }
+    return { wide, roomy, board, cell, hud, tray, slots, trayCell, low }
   }
 
   if (mode === "title") {
@@ -78,7 +83,7 @@ export function computeLayout(width: number, height: number, inset: Insets, cols
     const hud: Rect = { x: left, y: top, w: uiW, h: H }
     const tray: Rect = { x: right, y: top, w: 0, h: H }
     const slots = [0, 1, 2].map(() => ({ ...tray }))
-    return { wide, roomy: false, board, cell, hud, tray, slots, trayCell: cell * 0.6 }
+    return { wide, roomy: false, board, cell, hud, tray, slots, trayCell: cell * 0.6, low }
   }
 
   // Wide: bar | pool | tray.
@@ -95,10 +100,41 @@ export function computeLayout(width: number, height: number, inset: Insets, cols
   const slotH = tray.h / 3
   const slots = [0, 1, 2].map((i) => ({ x: tray.x, y: tray.y + i * slotH, w: tray.w, h: slotH }))
   const trayCell = Math.max(8, Math.min(cell * 0.62, (tray.w - 8) / 5, (slotH - 6) / 5))
-  return { wide, roomy: false, board, cell, hud, tray, slots, trayCell }
+  return { wide, roomy: false, board, cell, hud, tray, slots, trayCell, low }
 }
 
 /** Board cell under a point, fractional. */
 export function toGrid(l: Layout, px: number, py: number): { gx: number; gy: number } {
   return { gx: (px - l.board.x) / l.cell, gy: (py - l.board.y) / l.cell }
+}
+
+/** Over how many cells above the lowest reach the piece comes down to the finger. */
+const SINK = 4
+
+/**
+ * A finger lifts a piece well clear of itself: this far from the finger up to
+ * the piece's lower edge. Where the pool runs down to the edge of the glass (a
+ * phone held sideways) there is no room under it for the finger, so the piece
+ * sinks toward the finger as it nears the edge, and every row can be reached.
+ */
+function fingerGap(l: Layout): { full: number; least: number; span: number } {
+  const full = l.cell * 0.9 + 14
+  return { full, least: Math.min(full, l.low - (l.board.y + l.board.h)), span: l.cell * SINK }
+}
+
+/** How far above the finger (or the mouse) the middle of a held piece is, with the finger at `y`. */
+export function liftAt(l: Layout, rows: number, y: number, touch: boolean): number {
+  if (!touch) return l.cell * 0.25
+  const { full, least, span } = fingerGap(l)
+  const p = Math.max(0, Math.min(1, (l.low - y) / span))
+  return (rows * l.cell) / 2 + least + (full - least) * p
+}
+
+/** Where the finger (or the mouse) is when the middle of a held piece is at `middle`: `liftAt`, the other way round. */
+export function fingerFor(l: Layout, rows: number, middle: number, touch: boolean): number {
+  if (!touch) return middle + l.cell * 0.25
+  const { full, least, span } = fingerGap(l)
+  const edge = middle + (rows * l.cell) / 2
+  if (edge + full <= l.low - span) return edge + full
+  return l.low - (l.low - least - edge) / (1 + (full - least) / span)
 }

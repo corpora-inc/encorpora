@@ -4,22 +4,8 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
+import { FRAMES } from "./bench.ts"
 import { computeLayout, type Insets, type Rect } from "./layout.ts"
-
-const none: Insets = { top: 0, right: 0, bottom: 0, left: 0 }
-const FRAMES: readonly [number, number, Insets][] = [
-  [320, 568, { ...none, top: 20 }],
-  [390, 844, { top: 47, right: 0, bottom: 34, left: 0 }],
-  [430, 932, { top: 59, right: 0, bottom: 34, left: 0 }],
-  [768, 1024, { top: 24, right: 0, bottom: 20, left: 0 }],
-  [1024, 768, { top: 24, right: 0, bottom: 20, left: 0 }],
-  [1280, 800, none],
-  [1920, 1080, none],
-  [832, 384, { top: 0, right: 47, bottom: 21, left: 47 }],
-  [667, 331, none],
-  [568, 276, none],
-  [568, 320, none],
-]
 
 const inside = (r: Rect, w: number, h: number, i: Insets) => r.x >= i.left - 0.5 && r.y >= i.top - 0.5 && r.x + r.w <= w - i.right + 0.5 && r.y + r.h <= h - i.bottom + 0.5
 const apart = (a: Rect, b: Rect) => a.x + a.w <= b.x + 0.5 || b.x + b.w <= a.x + 0.5 || a.y + a.h <= b.y + 0.5 || b.y + b.h <= a.y + 0.5
