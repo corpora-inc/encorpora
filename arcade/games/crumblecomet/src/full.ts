@@ -12,7 +12,8 @@ function partWay(id: string, seed: number, seconds: number, treat: 0 | 1): Left 
   if (!wall) throw new Error(`crumblecomet: no wall ${id}`)
   const round = playOut({ rows: wall.rows, sky: SKIES[wall.sky] as Sky, seed, ease: 0 }, new Follower(CHILDREN.careless, seed), seconds)
   if (round.won || round.crumbs === 0) throw new Error(`crumblecomet: ${id} is not half eaten`)
-  return { id, seed, hits: round.hits, drops: round.fell, crumbs: round.crumbs, treat }
+  // As after a hard minute: every count there is.
+  return { id, seed, hits: round.hits, drops: round.fell, crumbs: round.crumbs, treat, bites: 4, gold: 2, twins: 1, missed: 3, working: [40, 0, 25, 0] }
 }
 
 export function fullSave(): SaveData {

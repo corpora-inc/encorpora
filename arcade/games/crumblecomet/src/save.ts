@@ -2,10 +2,11 @@
 
 import { choice, defineSave, flags, keys, kept, readInt, readObject, type SaveOf, tallies, tally } from "../../../parts/save/index.ts"
 import { type Kind, PICTURES, pictureAt, SKIES, type Turn, TURNS } from "./core/bakes.ts"
+import { LASTING } from "./core/round.ts"
 import { wild } from "./core/wild.ts"
 
 /** A wall put down half eaten. */
-export type Left = { readonly id: string; readonly seed: number; readonly hits: string; readonly drops: number; readonly crumbs: number; /** 1: it was started with a treat, and starts with it again. */ readonly treat: number }
+export type Left = { readonly id: string; readonly seed: number; readonly hits: string; readonly drops: number; readonly crumbs: number; /** 1: it was started with a treat, and starts with it again. */ readonly treat: number; readonly bites: number; readonly gold: number; readonly twins: number; readonly missed: number; /** Tenths of a second left of each lasting sprinkle (`LASTING`). */ readonly working: readonly number[] }
 
 export const SAVE = defineSave({
   version: 1,
@@ -32,7 +33,7 @@ export const SAVE = defineSave({
       read: (v) => {
         const o = readObject(v)
         if (!o || typeof o["id"] !== "string" || typeof o["hits"] !== "string" || !/^[0-3]{1,90}$/.test(o["hits"]) || !wallOf(o["id"], 0)) return null
-        return { id: o["id"], seed: readInt(o["seed"], 2 ** 32 - 1), hits: o["hits"], drops: readInt(o["drops"], 999), crumbs: readInt(o["crumbs"], 9999), treat: readInt(o["treat"], 1) }
+        return { id: o["id"], seed: readInt(o["seed"], 2 ** 32 - 1), hits: o["hits"], drops: readInt(o["drops"], 999), crumbs: readInt(o["crumbs"], 9999), treat: readInt(o["treat"], 1), bites: readInt(o["bites"], 999), gold: readInt(o["gold"], 999), twins: readInt(o["twins"], 999), missed: readInt(o["missed"], 999), working: LASTING.map((_, i) => readInt(Array.isArray(o["working"]) ? o["working"][i] : 0, 200)) }
       },
     }),
     /** Won, and not yet shown on a card. */
@@ -111,6 +112,13 @@ export function nextWall(s: SaveData, seed: number): Wall {
   if (s.since >= 3 && short !== undefined) return wallOf((PICTURES[short] as (typeof PICTURES)[number]).id, seed) as Wall
   // The skies with everything in them, in turn.
   return wallOf(`wild-${3 + (s.walls % 5)}${turnFor(s)}`, seed) as Wall
+}
+/** A cutter whose shape is not out yet: nobody says what it is. */
+export const isSecret = (s: SaveData, w: Wall): boolean => w.sky === 9 && w.picture !== null && !s.pics[w.picture]
+/** What the baker plays on the title: the wall that Play leads to; for a secret one, some wall of biscuits. */
+export function titleWall(s: SaveData, seed: number): Wall {
+  const next = nextWall(s, seed)
+  return isSecret(s, next) ? (wallOf("wild-0", seed) as Wall) : next
 }
 /** Past the last picture the comet goes on getting quicker and the cloud smaller, a very little for each wall. */
 export const pushOf = (s: SaveData): number => (nextMain(s) >= 0 ? 0 : Math.min(1, Math.max(0, s.walls - 90) / 160))

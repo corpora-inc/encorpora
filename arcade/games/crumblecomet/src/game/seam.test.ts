@@ -7,10 +7,11 @@ import { saveFaults } from "../../../../parts/save/index.ts"
 import { missingTokens } from "../../../../parts/shell/tokens.ts"
 import { PICTURES } from "../core/bakes.ts"
 import { CHILDREN, Follower } from "../core/players.ts"
+import { HZ } from "../core/round.ts"
 import { fullSave } from "../full.ts"
-import { nextWall, SAVE, type SaveData } from "../save.ts"
+import { isSecret, nextWall, SAVE, type SaveData, titleWall, wallOf } from "../save.ts"
 import { WARDROBE } from "../wardrobe.ts"
-import { OVEN_EVERY, Seam } from "./seam.ts"
+import { type Cleared, OVEN_EVERY, Seam } from "./seam.ts"
 import { COLD, LINES, linesFor } from "./words.ts"
 
 async function ready(options: FakeOptions = {}, save?: SaveData) {
@@ -23,6 +24,8 @@ async function ready(options: FakeOptions = {}, save?: SaveData) {
     const round = seam.round(wall)
     seam.beginRound()
     round.fell = fell
+    // With all that she wished for.
+    round.gold = round.basket
     return seam.clear(wall, round)
   }
   return { ...fake, seam, play }
@@ -136,17 +139,94 @@ test("after the last picture, the ones short of a bun come round in turn", () =>
   assert.equal(new Set(came).size, 5, came.join())
 })
 
-test("what is said is true, comes in a dozen forms, and names no amount", () => {
-  const base = { wall: nextWall(SAVE.empty(), 1), buns: 3, crumbs: 40, first: true, twins: 0 } as const
-  assert.ok(linesFor({ ...base, fell: 0, chain: 2 }).length >= 12)
-  assert.ok(linesFor({ ...base, fell: 1, chain: 2 }).length >= 12)
+test("what is said comes in a dozen forms and more, names no amount, and a tin never hears that nothing is left", () => {
+  const base = { wall: nextWall(SAVE.empty(), 1), buns: 1, crumbs: 40, first: true, fell: 1, twins: 0, chain: 2, missed: 2, bites: 1, gold: 0, basket: 4, safe: true, full: false, tin: false } as const
+  for (const c of [{ ...base, fell: 0 }, base, { ...base, twins: 1 }, { ...base, tin: true }, { ...base, tin: true, fell: 5 }]) assert.ok(linesFor(c).length >= 12)
   assert.ok(COLD.length >= 12)
-  for (const c of [{ ...base, fell: 0, twins: 1, chain: 9 }, { ...base, fell: 1, chain: 9 }, { ...base, fell: 6, chain: 9 }]) for (const l of linesFor(c)) assert.doesNotMatch(l, /never|not one|every catch|held it/i, l)
   for (const l of [...LINES.map((l) => l.text), ...COLD]) {
     assert.doesNotMatch(l, /\d|minute|second|point|hurry|quick/i)
     assert.ok(l.length <= 28, l)
   }
   assert.equal(new Set(LINES.map((l) => l.text)).size, LINES.length)
+})
+
+test("every line is true of the wall it is said of: real walls, by three children, and what happened written down apart", async () => {
+  const { seam } = await ready()
+  const said = new Set<string>()
+  for (const child of Object.values(CHILDREN)) for (const [i, pic] of PICTURES.entries()) for (const seed of [1, 2]) {
+    const wall = wallOf(pic.id, seed * 31 + i) as NonNullable<ReturnType<typeof wallOf>>
+    const round = seam.round(wall)
+    const hand = new Follower(child, i * 7 + seed)
+    const was = { fell: 0, missed: 0, caught: 0, gold: 0, run: 0, best: 0 }
+    let falling = new Set<object>()
+    let won: Cleared | null = null
+    while (!round.over && round.time < 300) {
+      hand.update(round, 2 / HZ)
+      for (let k = 0; k < 2 && !round.over; k++) {
+        const bites = round.bites
+        round.step()
+        const now = new Set<object>([...round.loose, ...round.drops])
+        const landed = [...falling].filter((o) => !now.has(o)).length
+        falling = now
+        let caught = round.bites - bites
+        for (const e of round.told.splice(0)) {
+          if (e.t === "caught") caught += 1
+          if (e.t === "bite" && e.gold) was.gold += 1
+          if (e.t === "fell") was.fell += 1
+          if (e.t === "cloud") was.run = 0
+          if (e.t === "break") was.best = Math.max(was.best, ++was.run)
+          if (e.t === "won") won = seam.clear(wall, round)
+        }
+        was.caught += caught
+        was.missed += landed - caught
+      }
+    }
+    if (!won || round.over !== "clear") continue
+    const tin = pic.rows.some((r) => r.includes("T"))
+    for (const l of linesFor(seam.landed(won, round))) {
+      said.add(l)
+      if (/never|all the way|under it every|stayed up|always|safe on|hat magic|steady|soft landings|no bird/i.test(l)) assert.equal(was.fell, 0, `${l} (${pic.id})`)
+      if (/every catch|nothing got past|not a piece/i.test(l)) assert.ok(was.missed === 0 && was.caught >= 3, `${l} (${pic.id}): ${was.missed} missed`)
+      if (/full of gold|asked for|delighted|catcher|brim/i.test(l)) assert.ok(was.gold >= round.basket, `${l} (${pic.id})`)
+      if (/rally|on and on|storm|round and round/i.test(l)) assert.ok(was.best >= 7, `${l} (${pic.id})`)
+      if (/clean|clear sky|nothing left|all gone|all crumbled|eaten up|down to crumbs/i.test(l)) assert.ok(!tin, `${l} (${pic.id})`)
+      if (/tin|dough!|dough kept|hidden|what was in there|in there all along|shiny|cutter|now you can see/i.test(l) && !/steady/i.test(l)) assert.ok(tin, `${l} (${pic.id})`)
+      if (/kept at it|back up|stayed with/i.test(l)) assert.ok(was.fell >= 4, `${l} (${pic.id})`)
+    }
+  }
+  assert.ok(said.size > LINES.length - 4, `${said.size} of ${LINES.length} lines were tried`)
+})
+
+test("the title plays the wall that Play leads to, inside the sky, and tells no secret", async () => {
+  const { seam } = await ready()
+  const saves: SaveData[] = PICTURES.map((_, i) => ({ ...SAVE.empty(), pics: PICTURES.map((q, k) => (k < i || (q.from !== null && k < i) ? 3 : 0)), walls: 700, since: 9 }))
+  saves.push(SAVE.empty(), { ...SAVE.empty(), walls: 2, pics: PICTURES.map((_, i) => (i < 2 ? 3 : 0)) }, { ...SAVE.empty(), pics: PICTURES.map(() => 3), walls: 701 })
+  let secrets = 0
+  for (const s of saves) {
+    Object.assign(seam.save, s)
+    const next = nextWall(s, 5)
+    const wall = titleWall(s, 5)
+    if (isSecret(s, next)) {
+      secrets += 1
+      assert.ok(!wall.rows.some((r) => r.includes("T")))
+    } else assert.equal(wall.id, next.id)
+    const round = seam.glance(wall)
+    for (let i = 0; i < HZ * 20 && !round.over; i++) {
+      round.step()
+      for (const b of round.blocks) if (b.alive && b.vx === 0) assert.ok(b.x >= 0 && b.x + b.w <= 100, `${wall.id}: ${b.x}`)
+    }
+  }
+  assert.ok(secrets > 5)
+})
+
+test("a cutter with a shape in its dough comes in the first visit, as gentle as the first sky", async () => {
+  const { seam, play } = await ready()
+  const came: string[] = []
+  for (let i = 0; i < 12; i++) came.push(play().wall.id)
+  assert.deepEqual(came.filter((id) => id.startsWith("tin")), ["tin-man", "tin-sock"])
+  assert.equal(came.indexOf("tin-man"), 2)
+  const sky = seam.sky(wallOf("tin-man", 1) as NonNullable<ReturnType<typeof wallOf>>)
+  assert.deepEqual([sky.spare, sky.half], [null, 13])
 })
 
 test("game.json sells exactly what the wardrobe does, and the theme is whole", () => {

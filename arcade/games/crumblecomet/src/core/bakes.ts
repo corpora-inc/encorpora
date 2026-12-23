@@ -7,13 +7,14 @@
 //   j  jam puff      one, and a sprinkle falls out of it
 //   p  popping sugar one, and its neighbours feel it
 //   k  layer cake    three: a layer each
-//   T  a cutter      tin: never breaks, and is what is left when the dough is gone
+//   T  a cutter      tin, with dough over it: looks like a biscuit until it is met,
+//                    never breaks, and is what is left when the dough is gone
 //   O  the oven      glides to and fro and gives a sprinkle for each knock; it
 //                    is not part of the wall, and leaves when the wall is gone
 
 export type Kind = "b" | "c" | "i" | "j" | "p" | "k" | "O" | "T"
 export const KINDS: readonly Kind[] = ["b", "j", "c", "i", "p", "O", "k", "T"]
-export const HITS: Readonly<Record<Kind, number>> = { b: 1, c: 2, i: 1, j: 1, p: 1, k: 3, O: 3, T: 1 }
+export const HITS: Readonly<Record<Kind, number>> = { b: 1, c: 2, i: 1, j: 1, p: 1, k: 3, O: 3, T: 2 }
 
 /** What falls out of a puff, and what it does to the comet or the cloud. */
 export type Sprinkle = "wide" | "slow" | "two" | "sticky" | "shower" | "hot"
@@ -31,6 +32,8 @@ export type Sky = {
   readonly speed: number
   /** Half of the cloud's width. */
   readonly half: number
+  /** How much the baker asks for: wished-for pieces to each knock the wall takes. */
+  readonly ask: number
   /** How many comets may fall before the oven cools. `null`: as many as they like. */
   readonly spare: number | null
   /** The bird that crosses this sky and lifts a comet over the wall. */
@@ -44,25 +47,27 @@ export type Sky = {
   readonly pair?: boolean
   /** Two sprinkles fall where one did. */
   readonly feast?: boolean
+  /** One wish has hardly been met before she has the next. */
+  readonly eager?: boolean
   /** The bird of the lift is hardly gone before it is back. */
   readonly flock?: boolean
 }
 
 export const SKIES: readonly Sky[] = [
-  { id: "morning", name: "Breakfast Sky", kinds: ["b", "j"], sprinkles: ["wide", "slow"], speed: 64, half: 13, spare: null, lift: false, oven: false, between: 0 },
-  { id: "cliffs", name: "Cracker Cliffs", kinds: ["b", "j", "c"], sprinkles: ["wide", "slow", "two"], speed: 65, half: 12.5, spare: null, lift: false, oven: false, between: 1 },
-  { id: "frost", name: "Sugar Frost", kinds: ["b", "j", "c", "i"], sprinkles: ["wide", "two", "slow", "sticky"], speed: 65, half: 11.5, spare: null, lift: false, oven: false, between: 2 },
-  { id: "roads", name: "Bird Roads", kinds: ["b", "j", "i", "p"], sprinkles: ["wide", "two", "sticky", "slow"], speed: 62, half: 11.2, spare: 6, lift: true, oven: false, between: 2 },
-  { id: "ovens", name: "Oven Row", kinds: ["b", "c", "i", "p"], sprinkles: ["two", "sticky", "wide", "shower"], speed: 65, half: 11, spare: 6, lift: false, oven: true, between: 3 },
-  { id: "hills", name: "Cake Hills", kinds: ["b", "j", "c", "p", "k"], sprinkles: ["two", "shower", "wide", "sticky"], speed: 67, half: 10.6, spare: 5, lift: true, oven: false, between: 3 },
-  { id: "night", name: "Night Kitchen", kinds: ["b", "j", "c", "i", "p", "k"], sprinkles: ["two", "hot", "shower", "wide"], speed: 68, half: 10.3, spare: 5, lift: false, oven: true, between: 3 },
-  { id: "honey", name: "Honey Dawn", kinds: ["b", "j", "c", "i", "p", "k"], sprinkles: ["two", "hot", "sticky", "shower", "wide"], speed: 70, half: 10, spare: 5, lift: true, oven: true, between: 3 },
+  { id: "morning", name: "Breakfast Sky", kinds: ["b", "j"], sprinkles: ["wide", "slow"], speed: 64, half: 13, ask: 0.20, spare: null, lift: false, oven: false, between: 0 },
+  { id: "cliffs", name: "Cracker Cliffs", kinds: ["b", "j", "c"], sprinkles: ["wide", "slow", "two"], speed: 65, half: 12.5, ask: 0.22, spare: null, lift: false, oven: false, between: 1 },
+  { id: "frost", name: "Sugar Frost", kinds: ["b", "j", "c", "i"], sprinkles: ["wide", "two", "slow", "sticky"], speed: 66, half: 12, ask: 0.28, spare: null, lift: false, oven: false, between: 2 },
+  { id: "roads", name: "Bird Roads", kinds: ["b", "j", "i", "p"], sprinkles: ["wide", "two", "sticky", "slow"], speed: 66, half: 11.4, ask: 0.15, spare: 5, lift: true, oven: false, between: 2 },
+  { id: "ovens", name: "Oven Row", kinds: ["b", "c", "i", "p"], sprinkles: ["two", "sticky", "wide", "shower"], speed: 64, half: 11.6, ask: 0.145, spare: 10, lift: false, oven: true, between: 3 },
+  { id: "hills", name: "Cake Hills", kinds: ["b", "j", "c", "p", "k"], sprinkles: ["two", "shower", "wide", "sticky"], speed: 70, half: 10.8, ask: 0.17, spare: 5, lift: true, oven: false, between: 3 },
+  { id: "night", name: "Night Kitchen", kinds: ["b", "j", "c", "i", "p", "k"], sprinkles: ["two", "hot", "shower", "wide"], speed: 73, half: 10.4, ask: 0.11, spare: 5, lift: false, oven: true, between: 3 },
+  { id: "honey", name: "Honey Dawn", kinds: ["b", "j", "c", "i", "p", "k"], sprinkles: ["two", "hot", "sticky", "shower", "wide"], speed: 76, half: 10, ask: 0.1, spare: 5, lift: true, oven: true, between: 3 },
   // Later skies: their pictures come one at a time, by walls cleared (`from`).
-  { id: "drift", name: "Drifting Sky", kinds: ["b", "j", "c", "i", "p", "k"], sprinkles: ["two", "sticky", "slow", "wide"], speed: 66, half: 10.4, spare: 5, lift: true, oven: false, between: 0, drift: 9 },
-  { id: "tins", name: "Cutter Night", kinds: ["b", "j", "p", "T"], sprinkles: ["two", "wide", "sticky"], speed: 66, half: 10.4, spare: 5, lift: false, oven: false, between: 0 },
+  { id: "drift", name: "Drifting Sky", kinds: ["b", "j", "c", "i", "p", "k"], sprinkles: ["two", "sticky", "slow", "wide"], speed: 76, half: 9.6, ask: 0.21, spare: 5, lift: true, oven: false, between: 0, drift: 9 },
+  { id: "tins", name: "Cutter Night", kinds: ["b", "j", "p", "T"], sprinkles: ["two", "wide", "sticky"], speed: 78, half: 9.4, ask: 0.21, spare: 5, lift: false, oven: false, between: 0 },
 ]
 
-export type Picture = { readonly id: string; readonly name: string; readonly sky: number; readonly rows: readonly string[]; /** Walls cleared before it comes; `null`: in its turn. */ readonly from: number | null }
+export type Picture = { readonly id: string; readonly name: string; readonly sky: number; readonly rows: readonly string[]; /** Walls cleared before it comes; `null`: in its turn. */ readonly from: number | null; /** One of the first cutters: as gentle as the first sky. */ readonly soft?: boolean }
 const draw = (sky: number, id: string, name: string, rows: string): Picture => ({ id, name, sky, rows: rows.trim().split(/\s+/), from: null })
 
 const MAIN: readonly Picture[] = [
@@ -161,13 +166,26 @@ function dough(mask: string): string[] {
     return n % 13 === 5 ? "j" : n % 9 === 0 ? "p" : "b"
   }).join(""))
 }
-/** The first comes after so many walls, and the next each so many more: a drifter, a cutter, a drifter. */
-const LATER_FROM = 60
-const LATER_EVERY = 32
+/**
+ * Walls cleared before each later picture comes. The first cutters come in the
+ * first days, for what is in the dough is the best thing there is to find out;
+ * the wall that drifts waits for the sixtieth.
+ */
+const DRIFT_FROM = [60, 88, 122, 156, 206, 258, 304, 352, 426, 500]
+const TIN_FROM: Readonly<Record<string, number>> = { "tin-man": 2, "tin-sock": 9, "tin-bolt": 21, "tin-plane": 40, "tin-hammer": 100, "tin-ladder": 172, "tin-glasses": 232, "tin-flag": 389, "tin-bone": 463, "tin-arrow": 538 }
+/** Cutters before this many walls are soft. */
+const SOFT_TO = 30
+/** The rules of a soft one: the first sky's. */
+export const SOFT = { speed: 64, half: 13, spare: null, ask: 0.17, sprinkles: ["wide", "slow"] } as const satisfies Partial<Sky>
 export const PICTURES: readonly Picture[] = [
   ...MAIN,
-  ...DRIFTERS.map(([id, name, rows], i) => ({ id, name, sky: 8, rows: rows.split(" ").map((r) => `..${r}.`), from: LATER_FROM + LATER_EVERY * 2 * i })),
-  ...TINS.map(([id, name, mask], i) => ({ id, name, sky: 9, rows: dough(mask), from: LATER_FROM + LATER_EVERY * (2 * i + 1) })),
+  ...DRIFTERS.map(([id, name, rows], i) => ({ id, name, sky: 8, rows: rows.split(" ").map((r) => `..${r}.`), from: DRIFT_FROM[i] as number })),
+  ...TINS.map(([id, name, mask]) => {
+    const from = TIN_FROM[id] as number
+    const soft = from < SOFT_TO
+    // No popping sugar before its own sky has shown it.
+    return { id, name, sky: 9, rows: soft ? dough(mask).map((r) => r.replaceAll("p", "b")) : dough(mask), from, soft }
+  }),
 ]
 export const pictureAt = (id: string): Picture | null => PICTURES.find((p) => p.id === id) ?? null
 
@@ -181,7 +199,14 @@ export const TURNS: readonly Turn[] = [
   { id: "flock", name: "Busy Birds", from: 146, sky: { lift: true, flock: true } },
   { id: "pop", name: "Popping Night", from: 180, sky: {}, lay: (k, x, y) => (k === "b" && (x + y) % 2 === 0 ? "p" : k) },
   { id: "tower", name: "Layer on Layer", from: 218, sky: { feast: true }, lay: (k, _x, y) => (k === "b" && y === 0 ? "k" : k) },
+  { id: "wishes", name: "Hungry Baker", from: 588, sky: { eager: true, ask: 0.24 } },
 ]
+
+/** Pieces that fill the basket for a wall: more for one that takes more knocks. Ice slides off by itself, and counts for half. */
+export function basketFor(rows: readonly string[], ask: number): number {
+  const knocks = [...rows.join("")].reduce((n, k) => n + (k === "." || k === "T" ? 0 : k === "i" ? 0.5 : HITS[k as Kind]), 0)
+  return Math.max(2, Math.min(9, Math.round((knocks - 12) * ask)))
+}
 
 /** The biggest piece that comes away by itself. */
 export const PIECE = 3

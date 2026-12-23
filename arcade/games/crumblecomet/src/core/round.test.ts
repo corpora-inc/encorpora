@@ -291,6 +291,81 @@ test("put down and picked up, a wall is as it was", () => {
   assert.equal(new Round(spec(rows, 4, { left: { hits: "12", drops: 1, crumbs: 1 } })).fell, 0)
 })
 
+test("a wall put down with a wide hat on, a twin lost and two pieces in the basket is picked up with all three", () => {
+  const rows = PICTURES[20]?.rows ?? []
+  const first = playOut(spec(rows, 4), new Follower(CHILDREN.careful, 4), 15)
+  first.taste("wide")
+  first.taste("sticky")
+  Object.assign(first, { twins: 1, gold: 2, bites: 3, missed: 1 })
+  const again = new Round(spec(rows, 4, { left: first.kept }))
+  assert.deepEqual(again.kept, first.kept)
+  assert.ok(again.half > new Round(spec(rows, 4)).half * 1.4)
+})
+
+test("a full basket is thrown back up, once, and each piece knocks one block", () => {
+  const r = new Round(spec(PICTURES[0]?.rows ?? []))
+  r.throw()
+  Object.assign(r.comets[0] as object, { x: 5, y: 100, vx: 0, vy: -1 })
+  r.gold = r.basket - 1
+  r.loose.push({ gold: true, block: r.blocks[0] as (typeof r.blocks)[number], x: r.cloud, y: CLOUD_Y - 4, vy: 40 })
+  const told: string[] = []
+  const left = r.left
+  for (let i = 0; i < HZ * 2.5; i++) {
+    Object.assign(r.comets[0] as object, { x: 5, y: 100, vx: 0, vy: -1 })
+    r.step()
+    for (const e of r.told.splice(0)) told.push(e.t)
+  }
+  assert.deepEqual([told.filter((t) => t === "full").length, told.filter((t) => t === "toss").length], [1, r.basket])
+  assert.ok(r.full && r.left <= left - r.basket + 1, `${left} to ${r.left}`)
+})
+
+test("only a comet straight off the hat brings her what she wished for, and then all of it, never more than three", () => {
+  let [met, spoiled] = [0, 0]
+  for (const [n, one] of every.entries()) {
+    const r = new Round({ rows: one.rows, sky: sky(one.sky), seed: n, ease: 0 })
+    const hand = new Follower(CHILDREN.careful, n)
+    let fresh = false
+    while (!r.over && r.time < 60) {
+      if (Math.round(r.time * HZ) % 2 === 0) hand.update(r, 2 / HZ)
+      const wish = r.wish
+      assert.ok(wish.length <= 3 && wish.every((b) => b.kind !== "T"))
+      r.step()
+      for (const e of r.told.splice(0)) {
+        if (e.t === "met") {
+          assert.ok(fresh, one.name)
+          assert.ok(wish.every((b) => !b.alive), one.name)
+          met += 1
+        }
+        if (e.t === "cloud" || e.t === "throw") fresh = true
+        else if ((e.t === "break" || e.t === "crack" || e.t === "slide" || e.t === "ting") && r.comets.every((c) => !c.shines)) {
+          if (e.block.kind !== "T" && wish.includes(e.block)) spoiled += 1
+          fresh = false
+        }
+      }
+    }
+  }
+  assert.ok(met > 150 && spoiled > 20, `${met} met, ${spoiled} spoiled`)
+})
+
+test("the comet bounces only on the hat, and when the wall is down it is off over the top", () => {
+  for (const [n, one] of every.entries()) playOut({ rows: one.rows, sky: sky(one.sky), seed: n, ease: 0 }, new Follower(CHILDREN.careless, n), 400, (r) => {
+    for (const e of r.told) if (e.t === "cloud") assert.ok(!r.won && Math.abs(e.x - r.cloud) <= r.half + R + 8, one.name)
+    if (r.won) assert.ok(r.comets.every((c) => c.how === "away" || c.how === "fetch"), one.name)
+  })
+})
+
+test("a comet on the hat rolls from side to side, and goes the way it points when it is thrown", () => {
+  const ways = [0.2, 0.7, 1.2, 1.7, 2.2, 2.7].map((t) => {
+    const r = new Round(spec(PICTURES[0]?.rows ?? []))
+    for (let i = 0; i < t * HZ; i++) r.step()
+    const at = r.comets[0]?.at ?? 0
+    r.throw()
+    assert.equal(Math.sign(r.comets[0]?.vx ?? 0), Math.sign(at))
+    return at
+  })
+  assert.ok(Math.min(...ways) < -0.4 && Math.max(...ways) > 0.4, ways.join())
+})
+
 test("the same seed and the same hand make the same round", () => {
   const one = () => playOut(spec(PICTURES[16]?.rows ?? [], 3), new Follower(CHILDREN.careless, 9))
   const [a, b] = [one(), one()]
@@ -301,7 +376,8 @@ test("a careless child clears a wall in about a minute most of the time; a hat l
   const run = (hand: (i: number) => ConstructorParameters<typeof Object>[0] & { update: (r: Round, dt: number) => void }, places: readonly number[]) => {
     const seconds: number[] = []
     let [fell, cold] = [0, 0]
-    const list = every.filter((e) => places.includes(e.sky))
+    // Six rounds of each: one alone is luck.
+    const list = Array.from({ length: 6 }, () => every.filter((e) => places.includes(e.sky))).flat()
     for (const [i, e] of list.entries()) {
       const r = playOut({ rows: e.rows, sky: sky(e.sky), seed: i * 13 + 1, ease: 0 }, hand(i), 400)
       fell += r.fell
@@ -322,7 +398,7 @@ test("a careless child clears a wall in about a minute most of the time; a hat l
   // Nobody there: two throws, and the wall waits for a hand.
   for (const e of every) {
     const r = playOut({ rows: e.rows, sky: sky(e.sky), seed: 3, ease: 0 }, STILL, 120)
-    assert.ok(r.waiting && r.over === null && r.fell === 2, `${e.name}: ${r.over} after ${r.fell}`)
+    assert.ok(r.waiting && r.riding && r.over === null && r.fell <= 2, `${e.name}: ${r.over} after ${r.fell}`)
   }
 })
 

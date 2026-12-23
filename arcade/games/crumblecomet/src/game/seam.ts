@@ -3,7 +3,7 @@
 import type { Arcade } from "../../../../kit/src/index.ts"
 import { type Granted, type NamesOf, Seam as HostSeam, type SeamOptions } from "../../../../parts/seam/index.ts"
 import { type Item, Rack } from "../../../../parts/wardrobe/index.ts"
-import { type Sky, SKIES, TURNS } from "../core/bakes.ts"
+import { PICTURES, type Sky, SKIES, SOFT, TURNS } from "../core/bakes.ts"
 import { Round } from "../core/round.ts"
 import { nextWall, pushOf, SAVE, type SaveData, skyOpen, type Wall } from "../save.ts"
 import { WARDROBE } from "../wardrobe.ts"
@@ -15,11 +15,16 @@ export type Shelf = "cloud" | "comet" | "bird"
 export type Baked = Item<Shelf> | "treat"
 export type OvenAnswer = Granted<Baked | null>
 /** What a cleared wall was, for its card. */
-export type Cleared = { readonly wall: Wall; readonly buns: 1 | 2 | 3; readonly crumbs: number; readonly fell: number; readonly twins: number; readonly chain: number; /** The first time this picture was finished. */ readonly first: boolean }
+export type Cleared = { readonly wall: Wall; readonly buns: 1 | 2 | 3; readonly crumbs: number; readonly fell: number; readonly twins: number; readonly chain: number; /** Pieces and sprinkles that went past the hat, and pieces it caught. */ readonly missed: number; readonly bites: number; /** Of what she wished for, and how many fill the basket. */ readonly gold: number; readonly basket: number; readonly safe: boolean; readonly full: boolean; /** What is left standing is tin. */ readonly tin: boolean; /** The first time this picture was finished. */ readonly first: boolean }
+
+const gone = (round: Round): number => round.blocks.filter((b) => !b.alive).length
+const result = (round: Round) => ({ buns: round.buns, crumbs: round.crumbs, fell: round.fell, twins: round.twins, chain: round.bestChain, missed: round.missed, bites: round.bites, gold: round.gold, basket: round.basket, safe: round.safe, full: round.full, tin: round.blocks.some((b) => b.kind === "T") })
 
 export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.json")>> {
   /** This visit, for the end card. */
-  readonly visit = { walls: 0, buns: 0, crumbs: 0 }
+  readonly visit = { walls: 0, buns: 0, crumbs: 0, blocks: 0 }
+  /** Of the wall under way, what this visit has counted already. */
+  private soFar = { crumbs: 0, blocks: 0 }
   readonly rack: Rack<SaveData, Shelf, "walls" | "buns" | "caught">
   constructor(arcade: Arcade, options: SeamOptions = {}) {
     super(arcade, { game: "crumblecomet", save: SAVE, offers: { chest: { every: OVEN_EVERY } }, offerEvent: "offer", keepRests: true }, options)
@@ -33,12 +38,28 @@ export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.j
   sky(wall: Wall): Sky {
     const sky = SKIES[wall.sky] as Sky
     const push = wall.picture === null ? pushOf(this.save) : 0
+    if (wall.picture !== null && PICTURES[wall.picture]?.soft) return { ...sky, ...SOFT }
     return { ...sky, ...wall.turn?.sky, speed: sky.speed + 20 * push, half: sky.half - 1.8 * push }
+  }
+  private leftOf(wall: Wall) {
+    return this.save.left.find((l) => l.id === wall.id && l.seed === wall.seed) ?? null
+  }
+  /** The wall as it was left, or whole, only to be looked at. */
+  glance(wall: Wall): Round {
+    return new Round({ rows: wall.rows, sky: this.sky(wall), seed: wall.seed, ease: this.save.ease, left: this.leftOf(wall) })
+  }
+  /** What has been done since this was last asked, for the end card: it counts whether or not the wall is finished. */
+  private addUp(round: Round): void {
+    const now = { crumbs: round.crumbs, blocks: gone(round) }
+    this.visit.crumbs += Math.max(0, now.crumbs - this.soFar.crumbs)
+    this.visit.blocks += Math.max(0, now.blocks - this.soFar.blocks)
+    this.soFar = now
   }
   /** The wall as it was left, or whole. A treat is used here. */
   round(wall: Wall): Round {
-    const left = this.save.left.find((l) => l.id === wall.id && l.seed === wall.seed) ?? null
-    const round = new Round({ rows: wall.rows, sky: this.sky(wall), seed: wall.seed, ease: this.save.ease, left })
+    const left = this.leftOf(wall)
+    const round = this.glance(wall)
+    this.soFar = { crumbs: round.crumbs, blocks: gone(round) }
     this.treated = left ? (left.treat > 0 ? "again" : null) : this.save.treats > 0 ? "new" : null
     if (this.treated) {
       round.taste("wide")
@@ -68,7 +89,9 @@ export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.j
   }
   private putDown(wall: Wall, round: Round): void {
     this.spendTreat()
-    this.save.left = [{ id: wall.id, seed: wall.seed, hits: round.hits, drops: round.fell, crumbs: round.crumbs, treat: this.treated ? 1 : 0 }, ...this.save.left.filter((l) => l.id !== wall.id)].slice(0, 4)
+    this.addUp(round)
+    const { bites = 0, gold = 0, twins = 0, missed = 0, working = [], ...rest } = round.kept
+    this.save.left = [{ id: wall.id, seed: wall.seed, ...rest, treat: this.treated ? 1 : 0, bites, gold, twins, missed, working }, ...this.save.left.filter((l) => l.id !== wall.id)].slice(0, 4)
   }
 
   /** The last block is gone: all that the wall earned, at once (`win`). */
@@ -94,15 +117,21 @@ export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.j
     save.fresh = [...new Set([...save.fresh, ...news])]
     this.visit.walls += 1
     this.visit.buns += buns
-    this.visit.crumbs += round.crumbs
+    this.addUp(round)
     this.done(wall, round, buns)
-    return { wall, buns, crumbs: round.crumbs, fell: round.fell, twins: round.twins, chain: round.bestChain, first }
+    return { wall, first, ...result(round) }
   }
-  /** Pieces caught after the wall was won, as the last of it came down. */
-  caughtMore(n: number): void {
-    if (n <= 0) return
-    this.save.caught += n
+  /** The last pieces are down: what was caught of them counts too, and may have filled the basket. */
+  landed(won: Cleared, round: Round): Cleared {
+    const now = { ...won, ...result(round) }
+    const { save } = this
+    save.caught += now.bites - won.bites
+    save.buns += now.buns - won.buns
+    this.visit.buns += now.buns - won.buns
+    this.addUp(round)
+    if (won.wall.picture !== null) save.pics[won.wall.picture] = Math.max(save.pics[won.wall.picture] ?? 0, now.buns)
     void this.store()
+    return now
   }
   /** The oven went cold: the wall waits as it is, and the next try is gentler. */
   cold(wall: Wall, round: Round): void {

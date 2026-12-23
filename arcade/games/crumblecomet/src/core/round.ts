@@ -4,11 +4,12 @@
 // The sky is 100 wide and 120 tall. A comet moves less than half of its own
 // width in a step at its quickest, so it cannot pass through a block or the
 // cloud. What keeps a rally from stalling is here too, and gentle: a comet
-// that goes nearly flat is turned a little, and one that has met nothing for a
-// while leans toward the nearest block, more the longer it lasts.
+// that goes nearly flat is turned a little, and one that has met nothing for
+// four seconds leans toward the nearest block. Until then it goes where the hat
+// sent it; only a child who has had a hard time gets the lean sooner.
 
 import { Bag, type Rng, stream } from "../../../../parts/rng/index.ts"
-import { HITS, type Kind, PIECE, type Sky, type Sprinkle } from "./bakes.ts"
+import { basketFor, HITS, type Kind, PIECE, type Sky, type Sprinkle } from "./bakes.ts"
 
 export const W = 100
 export const H = 120
@@ -21,7 +22,7 @@ export const R = 2.1
 export const HZ = 120
 const DT = 1 / HZ
 /** The furthest the cloud's edge sends it from straight up. */
-export const WIDEST = (60 * Math.PI) / 180
+export const WIDEST = (46 * Math.PI) / 180
 /** Of its speed, how much must go up or down. Less, and it is turned. */
 export const FLAT = 0.3
 /** A comet that nobody throws goes by itself. */
@@ -33,27 +34,44 @@ const STICK = 1.3
 const EASE = 0.35
 export const LASTS: Readonly<Record<Sprinkle, number>> = { wide: 13, slow: 9, sticky: 13, hot: 6, two: 0, shower: 0 }
 /** With nothing knocked for so long, a bird takes the comet over the wall. */
-export const ENOUGH = 5
+export const ENOUGH = 4.8
 /** And if that did not help, a bird pecks the nearest block away. */
-export const PECK = 6.5
+export const PECK = 5.8
 /** Falls with nobody's hand on the hat; after them the comet waits to be thrown. */
 export const ALONE = 2
+/** Or so many seconds with no hand at all, however lucky the hat. */
+export const UNTENDED = 14
 const part = (b: Block) => b.kind !== "O" && b.kind !== "T"
-/** So many blocks left, and the comet leans at once. */
+/** Nothing knocked for so long, and a rising comet leans to the nearest block. */
+export const STALL = 4
+/** For a child who has had a hard time: sooner, and at once with few blocks left. */
 export const FEW = 7
+/** Fetches that still leave the wall its bun for the comet: in the first three skies, and after them. */
+export const FETCHED = [2, 1] as const
+/** Seconds between two wishes, and so few blocks left that she makes no more. */
+const WISH_REST = 1.6
+const WISH_LEAST = 4
+/** A comet on the hat rolls slowly from edge to edge, and is thrown the way it points. */
+const ROLL = { most: 0.62, pace: 2.1 } as const
 
 export type Block = { readonly i: number; readonly kind: Kind; x: number; readonly y: number; readonly w: number; readonly h: number; hits: number; alive: boolean; /** Sliding. */ vx: number }
-export type Comet = { x: number; y: number; vx: number; vy: number; how: "ride" | "fly" | "fetch" | "lift"; /** On the cloud: how far from its middle, -1 to 1. */ at: number; /** In this state, seconds. */ t: number; /** Since it met anything but a wall. */ idle: number; from: number }
+export type Comet = { x: number; y: number; vx: number; vy: number; how: "ride" | "fly" | "fetch" | "lift" | "away"; /** Where it is in its roll. */ roll: number; /** Straight off the hat, and has knocked nothing yet: it shines, and only so does it bring her what she wished for. */ shines: boolean; /** On the cloud: how far from its middle, -1 to 1. */ at: number; /** In this state, seconds. */ t: number; /** Since it met anything but a wall. */ idle: number; from: number }
 /** A piece cut off from the rest: it comes away, and falls to the cloud. */
-export type Loose = { readonly block: Block; readonly x: number; y: number; vy: number }
+export type Loose = { /** One she wished for. */ readonly gold: boolean; readonly block: Block; readonly x: number; y: number; vy: number }
+/** A caught piece, thrown back up by the baker: it knocks the first block it meets. */
+export type Tossed = { readonly kind: Kind; readonly i: number; x: number; y: number; vx: number; vy: number; /** Seconds until it goes. */ wait: number }
 export type Drop = { readonly what: Sprinkle; x: number; y: number }
 export type Told =
   | { readonly t: "break"; readonly block: Block; readonly chain: number }
   | { readonly t: "crack"; readonly block: Block }
   | { readonly t: "slide"; readonly block: Block }
-  | { readonly t: "ting"; readonly block: Block }
+  | { readonly t: "ting"; readonly block: Block; /** Its dough came off just now. */ readonly first: boolean }
   | { readonly t: "loose"; readonly block: Block; readonly of: number }
-  | { readonly t: "bite"; readonly block: Block; readonly x: number }
+  | { readonly t: "bite"; readonly block: Block; readonly x: number; readonly gold: boolean }
+  | { readonly t: "wish"; readonly x: number; readonly y: number }
+  | { readonly t: "met"; readonly x: number; readonly y: number }
+  | { readonly t: "full"; readonly x: number }
+  | { readonly t: "toss"; readonly x: number; readonly of: number }
   | { readonly t: "cloud"; readonly x: number; readonly at: number }
   | { readonly t: "wall"; readonly x: number; readonly y: number }
   | { readonly t: "throw"; readonly x: number }
@@ -74,10 +92,12 @@ export type RoundSpec = {
   readonly seed: number
   /** 0 to 4: slower, wider, for a child who has had a hard time. */
   readonly ease: number
-  /** Put down and picked up: what is left of each block, one digit each, and what it had cost. */
-  readonly left?: { readonly hits: string; readonly drops: number; readonly crumbs: number } | null
+  /** Put down and picked up: what is left of each block, one digit each, what it had cost, what was caught, and what was working. */
+  readonly left?: Kept | null
 }
 
+export type Kept = { readonly hits: string; readonly drops: number; readonly crumbs: number; readonly bites?: number; readonly gold?: number; readonly twins?: number; readonly missed?: number; /** Tenths of a second left of each lasting sprinkle, in the order of `LASTING`. */ readonly working?: readonly number[] }
+export const LASTING = ["wide", "slow", "sticky", "hot"] as const
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v))
 
 export class Round {
@@ -85,7 +105,13 @@ export class Round {
   comets: Comet[] = []
   drops: Drop[] = []
   loose: Loose[] = []
+  tossed: Tossed[] = []
+  /** Pieces the hat has caught; those she had wished for; and how many of these fill the basket. */
   bites = 0
+  gold = 0
+  readonly basket: number
+  /** Pieces and sprinkles that went past the hat. */
+  missed = 0
   /** Comets that fell, over every visit to this wall; and since it was last picked up. */
   fell = 0
   fellNow = 0
@@ -115,8 +141,15 @@ export class Round {
   private sinceLift = 9
   private shift = 0
   private twoWaits = false
+  /** The biscuit the baker would like, with what stands on each side of it; empty between two wishes. */
+  wish: readonly Block[] = []
+  /** Wishes met. */
+  met = 0
+  private wishIn = 1.5
   /** Falls since a hand last moved the hat. */
   private alone = 0
+  /** Seconds since a hand last did anything. */
+  private untended = 0
   /** Comets that fell while another was up. */
   twins = 0
   private birdIn: number
@@ -124,6 +157,7 @@ export class Round {
   constructor(spec: RoundSpec) {
     this.sky = spec.sky
     this.ease = spec.ease
+    this.basket = Math.max(2, basketFor(spec.rows, spec.sky.ask) - Math.floor(spec.ease / 2))
     this.birdIn = spec.sky.flock ? 1 : 7
     this.rng = stream(spec.seed, "sky")
     this.bag = new Bag(spec.sky.sprinkles, stream(spec.seed, "sprinkles"))
@@ -145,6 +179,13 @@ export class Round {
       }
       this.fell = left.drops
       this.crumbs = left.crumbs
+      this.bites = left.bites ?? 0
+      this.gold = left.gold ?? 0
+      this.twins = left.twins ?? 0
+      this.missed = left.missed ?? 0
+      LASTING.forEach((k, i) => {
+        this.for[k] = clamp((left.working?.[i] ?? 0) / 10, 0, LASTS[k])
+      })
     }
     this.left = this.blocks.filter((b) => b.alive && part(b)).length
     // A wall that was kept with nothing left would never end.
@@ -168,9 +209,20 @@ export class Round {
   get hits(): string {
     return this.blocks.map((b) => (b.alive ? b.hits : 0)).join("")
   }
-  /** Buns for the wall: three with nothing dropped. */
+  /** All there is to keep. */
+  get kept(): Kept {
+    return { hits: this.hits, drops: this.fell, crumbs: this.crumbs, bites: this.bites, gold: this.gold, twins: this.twins, missed: this.missed, working: LASTING.map((k) => Math.round(this.for[k] * 10)) }
+  }
+  get full(): boolean {
+    return this.gold >= this.basket
+  }
+  /** Few enough fetches for the bun that is for looking after the comet. */
+  get safe(): boolean {
+    return this.fell <= FETCHED[this.sky.spare === null ? 0 : 1]
+  }
+  /** Buns for the wall: one for crumbling it, one for the comet looked after, one for a full basket. */
   get buns(): 1 | 2 | 3 {
-    return this.fell === 0 ? 3 : this.fell <= 2 ? 2 : 1
+    return (1 + (this.safe ? 1 : 0) + (this.full ? 1 : 0)) as 1 | 2 | 3
   }
   /** How many more times a bird will bring it back; `null`: as often as it falls. */
   get fetches(): number | null {
@@ -178,7 +230,7 @@ export class Round {
   }
   /** Nobody is there: the comet stays on the hat until a hand comes. */
   get waiting(): boolean {
-    return this.alone >= ALONE
+    return this.alone >= ALONE || this.untended > UNTENDED
   }
   get riding(): boolean {
     return this.comets.some((c) => c.how === "ride")
@@ -188,17 +240,21 @@ export class Round {
 
   /** Where the cloud should be. */
   steer(x: number): void {
-    if (Math.abs(x - this.want) > 0.5) this.alone = 0
+    if (Math.abs(x - this.want) > 0.5) this.alone = this.untended = 0
+    this.want = x
+  }
+  /** Nobody has a hand on it yet: it glides a little, to show that it can. */
+  glide(x: number): void {
     this.want = x
   }
   /** So far from where it is, in the next step: for keys. */
   nudge(by: number): void {
-    if (by !== 0) this.alone = 0
+    if (by !== 0) this.alone = this.untended = 0
     this.want = this.cloud + by / EASE
   }
   /** Throw what rides on the cloud. */
   throw(): boolean {
-    this.alone = 0
+    this.alone = this.untended = 0
     let any = false
     for (const c of this.comets) if (c.how === "ride" && !this.over) {
       this.send(c, c.at)
@@ -209,7 +265,7 @@ export class Round {
   }
 
   private ride(at: number): void {
-    this.comets.push({ x: this.cloud + at * this.half, y: CLOUD_Y - R, vx: 0, vy: 0, how: "ride", at, t: 0, idle: 0, from: PATIENCE })
+    this.comets.push({ x: this.cloud + at * this.half, y: CLOUD_Y - R, vx: 0, vy: 0, how: "ride", shines: false, roll: Math.asin(clamp(at / ROLL.most, -1, 1)), at, t: 0, idle: 0, from: PATIENCE })
   }
   /** Off the cloud: where it was met says which way. Never quite straight up, or it would come straight back for ever. */
   private send(c: Comet, at: number): void {
@@ -219,6 +275,7 @@ export class Round {
     c.vx = Math.sin(angle) * this.speed
     c.vy = -Math.cos(angle) * this.speed
     c.how = "fly"
+    c.shines = true
     c.t = c.idle = 0
   }
 
@@ -229,6 +286,7 @@ export class Round {
     this.time += DT
     if (this.comets.some((c) => c.how !== "ride")) this.since += DT
     this.sinceLift += DT
+    this.untended += DT
     for (const k of ["wide", "slow", "sticky", "hot"] as const) this.for[k] = Math.max(0, this.for[k] - DT)
     // Quick enough to be under any finger, never a jump that skips a comet.
     const { half } = this
@@ -240,16 +298,25 @@ export class Round {
       this.later.splice(this.later.indexOf(w), 1)
       w.run()
     }
-    if (this.since > PECK && this.left > 0) this.peck()
+    // The birds help a child who is there.
+    if (this.since > PECK && this.left > 0 && !this.waiting) this.peck()
+    this.wishing()
     this.moveBlocks()
     this.moveBird()
     for (const c of [...this.comets]) this.moveComet(c)
     for (const d of [...this.drops]) this.moveDrop(d)
     for (const l of [...this.loose]) this.moveLoose(l)
+    for (const o of [...this.tossed]) this.moveTossed(o)
     if (this.left > 0 || this.over) return
     if (!this.won) {
       this.won = true
       this.told.push({ t: "won" })
+      // The comet's work is done: it flies off over the top, and only the last pieces are left to catch.
+      for (const c of this.comets) if (c.how !== "fetch") {
+        c.how = "away"
+        c.t = 0
+      }
+      this.tossed = []
     }
     // What came loose last still falls, and can be caught; then it is over.
     if (this.loose.length > 0) return
@@ -310,7 +377,18 @@ export class Round {
       this.twoWaits = false
       this.taste("two")
     }
+    if (c.how === "away") {
+      c.vx *= 1 - 1.5 * DT
+      c.vy = Math.max(-150, c.vy - 260 * DT)
+      if (c.y > -20) {
+        c.x = clamp(c.x + c.vx * DT, R, W - R)
+        c.y = Math.min(CLOUD_Y - R, c.y + c.vy * DT)
+      }
+      return
+    }
     if (c.how === "ride") {
+      c.roll += ROLL.pace * DT
+      c.at = Math.sin(c.roll) * ROLL.most
       c.x = this.cloud + c.at * this.half
       c.y = CLOUD_Y - R
       if (c.t >= c.from && !this.waiting) {
@@ -374,15 +452,16 @@ export class Round {
     if (c.vy > 0 && c.y >= line && before < line + 3.2) {
       const off = c.x - this.cloud
       const { half } = this
-      if (Math.abs(off) <= half + R || this.won) {
+      if (Math.abs(off) <= half + R) {
         c.y = line
         const at = clamp(off / half, -1, 1)
         this.touches += 1
         this.chain = 0
         this.told.push({ t: "cloud", x: c.x, at })
-        if (this.for.sticky > 0) {
+        if (this.for.sticky > 0 || this.waiting) {
           c.how = "ride"
-          c.at = at * 0.92
+          c.at = clamp(at, -ROLL.most, ROLL.most)
+          c.roll = Math.asin(c.at / ROLL.most)
           c.t = 0
           c.from = STICK
         } else this.send(c, at)
@@ -410,7 +489,7 @@ export class Round {
   /** The nudges. */
   private guide(c: Comet): void {
     c.idle += DT
-    if (this.since > ENOUGH && this.sinceLift > 3.4 && this.left > 0) {
+    if (this.since > ENOUGH && this.sinceLift > 3.4 && this.left > 0 && !this.waiting) {
       this.lift(c)
       return
     }
@@ -422,10 +501,8 @@ export class Round {
       const down = slope >= 0 ? 1 : -1
       angle += 2.6 * DT * down * (c.vx >= 0 ? 1 : -1)
     }
-    // In the skies with nothing to lose it leans sooner: a small child's wall is not a long one.
-    const gentle = this.sky.spare === null
-    const few = this.left <= (gentle ? FEW * 2 : FEW) || this.time > (gentle ? 20 : 40)
-    const wait = few ? 0.8 : gentle ? 1.6 : 2.6
+    const wait = this.lean
+    if (this.since > wait) c.shines = false
     if (this.since > wait && (c.vy < 0 ? c.y < CLOUD_Y - 8 : c.y < this.foot)) {
       const to = this.nearest(c)
       if (to) {
@@ -437,6 +514,14 @@ export class Round {
     }
     c.vx = Math.cos(angle) * speed
     c.vy = Math.sin(angle) * speed
+  }
+  /** Seconds with nothing knocked before a comet leans. */
+  get lean(): number {
+    if (this.ease === 0) return STALL
+    return this.left <= FEW || this.time > 40 ? 0.8 : 2.2
+  }
+  get leaning(): boolean {
+    return this.since > this.lean
   }
   /** The foot of the wall: under it nothing turns a comet that is coming down. */
   private get foot(): number {
@@ -477,11 +562,14 @@ export class Round {
       }
       if (!best) return
       const b = best
+      const { shines } = c
+      c.shines = false
       c.idle = 0
       if (this.for.hot > 0 && part(b)) {
         // A hot comet melts straight through, and that is all it does.
         b.hits = 1
-        this.knock(b, c.vx, true)
+        if (shines && this.wish.includes(b)) this.grant(b)
+        else this.knock(b, c.vx, true)
         continue
       }
       let nx = c.x - clamp(c.x, b.x, b.x + b.w)
@@ -522,7 +610,8 @@ export class Round {
             c.vy = Math.sin(a) * s
           }
         }
-        this.knock(b, Math.abs(c.vx) > 1 ? c.vx : c.x < b.x + b.w / 2 ? 1 : -1)
+        if (shines && this.wish.includes(b)) this.grant(b)
+        else this.knock(b, Math.abs(c.vx) > 1 ? c.vx : c.x < b.x + b.w / 2 ? 1 : -1)
       }
     }
   }
@@ -535,7 +624,9 @@ export class Round {
   private knock(b: Block, way: number, melt = false): void {
     if (!b.alive) return
     if (b.kind === "T") {
-      this.told.push({ t: "ting", block: b })
+      // The dough is off it: it shows for what it is.
+      this.told.push({ t: "ting", block: b, first: b.hits > 1 })
+      b.hits = 1
       return
     }
     this.since = 0
@@ -589,14 +680,14 @@ export class Round {
       for (const [i, o] of piece.entries()) this.release(o, i)
     }
   }
-  private release(o: Block, of: number): void {
+  private release(o: Block, of: number, gold = false): void {
     if (!o.alive) return
     o.alive = false
     o.hits = 0
     this.left -= 1
     this.since = 0
     this.crumbs += 1
-    this.loose.push({ block: o, x: o.x + o.w / 2, y: o.y + o.h / 2, vy: -14 })
+    this.loose.push({ gold, block: o, x: o.x + o.w / 2, y: o.y + o.h / 2, vy: -14 })
     this.told.push({ t: "loose", block: o, of })
     if (o.kind === "j") this.puff(o)
   }
@@ -606,12 +697,45 @@ export class Round {
   private moveLoose(l: Loose): void {
     l.vy = Math.min(48, l.vy + 90 * DT)
     l.y += l.vy * DT
-    if (l.y >= CLOUD_Y - 3 && l.y <= CLOUD_Y + 5 && Math.abs(l.x - this.cloud) <= this.half + 4) {
+    if (l.y >= CLOUD_Y - 3 && l.y <= CLOUD_Y + 5 && Math.abs(l.x - this.cloud) <= this.half + 1) {
       this.bites += 1
+      if (l.gold) this.gold += 1
       this.crumbs += 2
-      this.told.push({ t: "bite", block: l.block, x: l.x })
+      this.told.push({ t: "bite", block: l.block, x: l.x, gold: l.gold })
+      if (l.gold && this.gold === this.basket) this.toss()
     } else if (l.y < H + 5) return
+    else this.missed += 1
     this.loose = this.loose.filter((o) => o !== l)
+  }
+  /** The basket is full: she throws it all back up at the wall. */
+  private toss(): void {
+    this.told.push({ t: "full", x: this.cloud })
+    if (this.won) return
+    const n = this.basket
+    for (let i = 0; i < n; i++) this.tossed.push({ kind: "b", i, x: this.cloud, y: CLOUD_Y, vx: 0, vy: 0, wait: 0.25 + i * 0.13 })
+  }
+  private moveTossed(o: Tossed): void {
+    if (o.wait > 0) {
+      o.wait -= DT
+      if (o.wait > 0) return
+      // From wherever she is now, in a fan.
+      const a = ((o.i + 0.5) / this.basket - 0.5) * 1.3
+      o.x = this.cloud
+      o.vx = Math.sin(a) * 110
+      o.vy = -Math.cos(a) * 110
+      this.told.push({ t: "toss", x: o.x, of: o.i })
+    }
+    o.x += o.vx * DT
+    o.y += o.vy * DT
+    if (o.x < R || o.x > W - R) o.vx = o.x < R ? Math.abs(o.vx) : -Math.abs(o.vx)
+    const met = this.blocks.find((b) => b.alive && b.kind !== "T" && o.x > b.x - 1 && o.x < b.x + b.w + 1 && o.y > b.y - 1 && o.y < b.y + b.h + 1)
+    if (met) {
+      // Her throw is not the comet's rally.
+      const { chain, bestChain } = this
+      this.knock(met, o.vx)
+      Object.assign(this, { chain, bestChain })
+    }
+    if (met || o.y < 0) this.tossed = this.tossed.filter((q) => q !== o)
   }
   private puff(b: Block): void {
     const what = this.bag.draw()
@@ -629,6 +753,7 @@ export class Round {
       this.taste(d.what)
     } else if (d.y > H + 4) {
       this.drops = this.drops.filter((o) => o !== d)
+      this.missed += 1
       this.told.push({ t: "missed", what: d.what, x: d.x })
     }
   }
@@ -653,6 +778,38 @@ export class Round {
         this.later.push({ t: 0.15 + i * 0.12, run: () => this.knock(b, this.rng.chance(0.5) ? 1 : -1) })
       })
     } else this.for[what] = LASTS[what]
+  }
+
+  private get rest(): number {
+    return this.sky.eager ? 0.2 : WISH_REST
+  }
+  /** She fixes on a biscuit in the open, and holds to it until something has it. */
+  private wishing(): void {
+    if (this.wish.length > 0) {
+      if (this.wish.every((b) => b.alive && b.vx === 0)) return
+      this.wish = []
+      this.wishIn = this.rest
+    }
+    this.wishIn -= DT
+    if (this.wishIn > 0 || this.left <= WISH_LEAST) return
+    const wall = this.blocks.filter((b) => b.alive && part(b) && b.vx === 0)
+    const open = wall.filter((b) => !this.blocks.some((o) => o.alive && o.kind !== "O" && o.y > b.y + 0.01 && Math.abs(o.x - b.x) < CELL_W - 0.01))
+    if (open.length === 0) return
+    const b = this.rng.pick(open)
+    this.wish = wall.filter((o) => Math.abs(o.y - b.y) < 0.01 && Math.abs(o.x - b.x) < CELL_W * 1.1)
+    this.told.push({ t: "wish", x: b.x + b.w / 2, y: b.y + b.h / 2 })
+  }
+  /** The comet met what she wished for: all of it comes away. */
+  private grant(b: Block): void {
+    const piece = this.wish
+    this.wish = []
+    this.wishIn = this.rest
+    this.met += 1
+    this.told.push({ t: "met", x: b.x + b.w / 2, y: b.y + b.h / 2 })
+    piece.forEach((o, i) => {
+      this.release(o, i, true)
+      this.later.push({ t: 0.2, run: () => this.cut(o) })
+    })
   }
 
   private lose(c: Comet): void {

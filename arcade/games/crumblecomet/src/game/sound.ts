@@ -61,6 +61,21 @@ export class Sound {
   fell(twin: boolean): void {
     this.band.sound("fell", { degree: twin ? 2 : 0, weight: twin ? 0.3 : 0.6 })
   }
+  /** She has seen something she would like. */
+  wish(): void {
+    this.band.sound("ting", { degree: 2, weight: 0.6 })
+  }
+  met(pan: number): void {
+    this.band.sound("taste", { degree: 4, weight: 0.9, pan })
+  }
+  /** A sprinkle or a piece goes by: a small sigh, lower and softer than a drop. */
+  missed(pan: number): void {
+    this.band.sound("fell", { degree: 1, weight: 0.18, pan })
+  }
+  /** Thrown up again, one after the other, each a note higher. */
+  toss(of: number): void {
+    this.band.sound("throw", { degree: 1 + of, weight: 0.8 })
+  }
   wing(): void {
     this.band.sound("wing", { weight: 0.6 })
   }

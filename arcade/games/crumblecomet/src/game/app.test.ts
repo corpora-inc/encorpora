@@ -7,11 +7,12 @@ import { test } from "node:test"
 import type { Json, LoadResult } from "../../../../kit/src/index.ts"
 import { fakeArcade, type FakeOptions } from "../../../../parts/seam/fake.ts"
 import { FakeElement, fakePage } from "../../../../parts/shell/page.ts"
+import { PICTURES } from "../core/bakes.ts"
 import type { Round } from "../core/round.ts"
 import { SAVE, type SaveData } from "../save.ts"
 import { startGame } from "./app.ts"
 
-type Hook = { win: () => void; cold: () => void; start: (id: string) => void; round: () => Round | null }
+type Hook = { win: (bites?: number) => void; cold: () => void; start: (id: string) => void; round: () => Round | null }
 
 function open(load?: Promise<LoadResult> | SaveData, options: FakeOptions = {}) {
   const page = fakePage()
@@ -41,7 +42,7 @@ test("Play tapped before the save has come starts the child's own wall, once it 
   page.one(".play")?.click()
   await settle()
   assert.equal(of("round.begin").length, 0)
-  const save = { ...SAVE.empty(), pics: SAVE.empty().pics.map((_, i) => (i < 4 ? 3 : 0)), walls: 4, cloud: "loaf", gifts: ["cloud:loaf"] }
+  const save = { ...SAVE.empty(), pics: PICTURES.map((p, i) => (i < 4 || p.id === "tin-man" ? 3 : 0)), walls: 5, cloud: "loaf", gifts: ["cloud:loaf"] }
   release({ ok: true, save: { data: save as unknown as Json, revision: 3 } })
   await settle()
   assert.equal(of("round.begin").length, 1)
@@ -49,7 +50,7 @@ test("Play tapped before the save has come starts the child's own wall, once it 
   hook.win()
   await settle()
   assert.equal(stored<SaveData>()?.cloud, "loaf")
-  assert.equal(stored<SaveData>()?.walls, 5)
+  assert.equal(stored<SaveData>()?.walls, 6)
 })
 
 test("the last block gone and time up a moment later: the wall is kept, before its last piece is down", async () => {
@@ -57,7 +58,7 @@ test("the last block gone and time up a moment later: the wall is kept, before i
     const { page, of, settle, stored, emit, frames, hook } = open()
     await settle()
     page.one(".play")?.click()
-    hook.win()
+    hook.win(4)
     frames(wait)
     emit("time-up")
     await settle()
@@ -150,6 +151,39 @@ test("time runs out in the middle of a wall: it is kept, all but the last few kn
   assert.ok(kept && knocks(kept) - knocks(r.hits) <= 6 && knocks(kept) < r.blocks.length, `${kept} against ${r.hits}`)
 })
 
+test("time runs out in the middle of a wall: the card says what was done in this visit, and shows the wall as it stands", async () => {
+  const { page, settle, frames, emit, hook } = open()
+  await settle()
+  page.one(".play")?.click()
+  const r = hook.round() as Round
+  for (let i = 0; i < 160; i++) {
+    r.throw()
+    r.steer(r.comets[0]?.x ?? 50)
+    frames(0.1)
+  }
+  const [crumbs, down] = [r.crumbs, r.blocks.filter((b) => !b.alive).length]
+  assert.ok(crumbs > 5 && !r.won)
+  emit("time-up")
+  await settle()
+  const rows = page.all(".end-row").map((e) => e.textContent)
+  assert.ok(rows.some((t) => t?.includes("Crumbs") && t.includes(String(crumbs))), `${rows.join()} for ${crumbs}`)
+  assert.ok(rows.some((t) => t?.includes("Biscuits") && t.includes(String(down))), `${rows.join()} for ${down}`)
+  assert.ok(page.one(".card-wall"))
+})
+
+test("the hand glides with the hat until somebody steers, and stands still on a calm device", async () => {
+  for (const reducedMotion of [false, true]) {
+    const { page, settle, frames, hook } = open(undefined, { settings: { reducedMotion } })
+    await settle()
+    page.one(".play")?.click()
+    const r = hook.round() as Round
+    frames(0.6)
+    const one = r.cloud
+    frames(1)
+    assert.equal(Math.abs(r.cloud - one) > 4, !reducedMotion, `${one} to ${r.cloud}`)
+  }
+})
+
 test("a cold oven: one tap and the same wall goes on, with what crumbled still down", async () => {
   const { page, settle, frames, hook, stored } = open({ ...SAVE.empty(), pics: SAVE.empty().pics.map((_, i) => (i < 15 ? 2 : 0)), walls: 20 })
   await settle()
@@ -183,7 +217,7 @@ test("nobody touches anything: the comet goes by itself twice, and then waits fo
 
 test("every screen opens and closes, with points and without", async () => {
   for (const wallet of [true, false]) {
-    const { page, settle } = open({ ...SAVE.empty(), walls: 40, buns: 90, pics: SAVE.empty().pics.fill(2, 0, 12) }, { wallet })
+    const { page, settle } = open({ ...SAVE.empty(), walls: 40, buns: 90, pics: PICTURES.map((p, i) => (i < 12 || p.sky === 9 ? 2 : 0)) }, { wallet })
     await settle()
     page.one(".tile.book")?.click()
     assert.equal(page.all(".page-wall").length, 6)

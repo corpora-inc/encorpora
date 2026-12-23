@@ -2,14 +2,27 @@
 // fly. It is told what happened (`tell`) and answers on the same frame.
 
 import { type PopStyle, Particles, Pops, Shake, Squash } from "../../../../parts/fx/index.ts"
+import { Bag, Rng } from "../../../../parts/rng/index.ts"
 import type { Rect } from "../../../../parts/shell/index.ts"
-import { BIRD_Y, type Block, CLOUD_Y, FETCH, H, LASTS, R, type Round, TOP, type Told, W, WIDEST } from "../core/round.ts"
-import { CRUMB, drawBaker, drawBird, drawBlock, drawComet, drawSprinkle, FLIGHT, type G, INK, TAIL, TALL } from "./art.ts"
+import { BIRD_Y, type Block, CLOUD_Y, FETCH, H, LASTS, LASTING, R, type Round, TOP, type Told, W, WIDEST } from "../core/round.ts"
+import { type Act, CATCHES, DROPS, RALLIES } from "./acts.ts"
+import { CRUMB, drawBaker, drawBird, drawBlock, drawComet, drawHeart, drawSprinkle, type G, INK, TAIL, TALL } from "./art.ts"
 import { drawSky } from "./skies.ts"
 
 export type Wearing = { readonly cloud: string; readonly comet: string; readonly bird: string }
 const POP: PopStyle = { font: "900 {px} ui-rounded, 'SF Pro Rounded', system-ui, sans-serif", fill: "#fff6df", edge: INK, edgeWidth: 0.2 }
-const TIMED = ["wide", "slow", "sticky", "hot"] as const
+/** The sky is drawn to here: the hat, the baker to her chin, and a little under her. */
+export const VIEW = 123
+/** The same on a phone on its side, where a finger needs the room and there is no strip under the play. */
+const VIEW_SHORT = 127
+/** Blocks of one rally that make her take notice. */
+const RALLY = 5
+type Shape = "crumb" | "dust" | "star" | "chip"
+/** How a block bursts: how many bits, how far out, how high, how big a ring, and a second kind of bit. */
+export const BURSTS: readonly (readonly [number, number, number, number, Shape])[] = [
+  [11, 60, 10, 4.5, "crumb"], [7, 90, 4, 6, "dust"], [14, 36, 34, 3, "crumb"], [9, 70, 18, 5, "star"], [6, 110, 0, 7, "chip"], [16, 50, 0, 4, "dust"],
+  [8, 24, 46, 2.5, "chip"], [12, 84, 22, 5.5, "crumb"], [10, 44, -14, 6.5, "dust"], [7, 60, 40, 4, "star"], [13, 100, 10, 3.5, "chip"], [9, 30, 24, 8, "star"],
+]
 
 export class Table {
   /** Where the play is, and pixels to a unit. */
@@ -27,7 +40,9 @@ export class Table {
   private glad = 0
   private right = false
   private pecked: { x: number; y: number; t: number } | null = null
-  private oh = 0
+  private doing: { act: Act; t: number; long: number } | null = null
+  private leaves: { x: number; a: number; t: number } | null = null
+  private readonly bags = { drop: new Bag(DROPS, new Rng(11)), catch: new Bag(CATCHES, new Rng(12)), rally: new Bag(RALLIES, new Rng(13)), burst: new Bag(BURSTS, new Rng(14)) }
   private wallAt = { side: 0, t: 1 }
   readonly bits = new Particles(
     {
@@ -38,6 +53,26 @@ export class Table {
         g.lineTo(b.r * 0.4, -b.r)
         g.lineTo(b.r, b.r * 0.4)
         g.lineTo(-b.r * 0.3, b.r)
+        g.closePath()
+        g.fillStyle = b.color
+        g.fill()
+      } },
+      chip: { colors: ["#fff"], gravity: 190, drag: { x: 0.4, y: 0.1 }, draw: (g, b) => {
+        g.rotate(b.turn)
+        g.fillStyle = b.color
+        g.fillRect(-b.r * 1.7, -b.r * 0.5, b.r * 3.4, b.r)
+      } },
+      dust: { colors: ["#fff"], gravity: -14, drag: { x: 3, y: 3 }, draw: (g, b, t) => {
+        g.globalAlpha *= 0.6
+        g.beginPath()
+        g.arc(0, 0, b.r * (0.8 + t * 1.6), 0, Math.PI * 2)
+        g.fillStyle = b.color
+        g.fill()
+      } },
+      star: { colors: ["#fff"], gravity: 60, drag: { x: 1.2, y: 1 }, draw: (g, b, t) => {
+        g.rotate(b.turn)
+        g.beginPath()
+        for (let i = 0; i < 8; i++) g.lineTo(Math.cos((i / 8) * Math.PI * 2) * b.r * (i % 2 ? 0.5 : 1.8 - t), Math.sin((i / 8) * Math.PI * 2) * b.r * (i % 2 ? 0.5 : 1.8 - t))
         g.closePath()
         g.fillStyle = b.color
         g.fill()
@@ -57,9 +92,10 @@ export class Table {
   place(area: Rect, w: number, h: number): void {
     this.w = w
     this.h = h
-    this.s = Math.min(area.w / W, area.h / H)
+    const tall = h < 460 ? VIEW_SHORT : VIEW
+    this.s = Math.min(area.w / W, area.h / tall)
     this.x = area.x + (area.w - W * this.s) / 2
-    this.y = area.y + (area.h - H * this.s) / 2
+    this.y = area.y + (area.h - tall * this.s) / 2
   }
   /** From the screen to the sky. */
   toSky(x: number): number {
@@ -71,7 +107,9 @@ export class Table {
     this.pops.clear()
     this.trail = []
     this.pecked = null
-    this.glad = this.oh = 0
+    this.glad = 0
+    this.doing = null
+    this.leaves = null
   }
 
   private crumbs(b: Block, x: number, y: number, n: number): void {
@@ -81,12 +119,19 @@ export class Table {
       bit.color = colors[k % 2] as string
     }
   }
+  /** She does it at once, whatever she was doing. */
+  private act(from: keyof Omit<Table["bags"], "burst">, long = 1): void {
+    this.doing = { act: this.bags[from].draw(), t: 0, long }
+  }
   tell(e: Told): void {
     switch (e.t) {
       case "break": {
         const [x, y] = [e.block.x + e.block.w / 2, e.block.y + e.block.h / 2]
-        this.crumbs(e.block, x, y, 11)
-        this.bits.add("ring", x, y, 0, 0, 0.28, 4.5)
+        const [n, wide, up, ring, shape] = this.bags.burst.draw()
+        const colors = CRUMB[e.block.kind]
+        for (let k = this.bits.many(n, 3); k > 0; k--) this.bits.add(k % 2 ? "crumb" : shape, x + (Math.random() - 0.5) * 7, y + (Math.random() - 0.5) * 3, (Math.random() - 0.5) * wide, -up - Math.random() * 28, 0.45 + Math.random() * 0.45, 0.5 + Math.random() * 0.8).color = colors[k % 2] as string
+        this.bits.add("ring", x, y, 0, 0, 0.28, ring)
+        if (e.chain === RALLY) this.act("rally", 1.3)
         if (e.block.kind === "p" || e.block.kind === "O") this.shake.add(0.35)
         if (e.chain >= 3) this.pops.add(`${e.chain}`, x, y, 5 + Math.min(4, e.chain * 0.3), POP, { key: "chain" })
         this.glad = 0.5
@@ -97,12 +142,29 @@ export class Table {
         this.crumbs(e.block, e.block.x + e.block.w / 2, e.block.y + e.block.h, 5)
         break
       case "ting":
+        if (e.first) this.crumbs(e.block, e.block.x + e.block.w / 2, e.block.y + e.block.h / 2, 9)
+        this.bumps.set(e.block.i, 1)
+        break
       case "slide":
         this.bumps.set(e.block.i, 1)
         break
       case "cloud":
         this.hat.hit(0.42)
         this.bits.add("ring", e.x, CLOUD_Y, 0, 0, 0.25, 3)
+        this.leaves = { x: e.x, a: e.at * WIDEST, t: 0 }
+        break
+      case "met":
+        for (let k = this.bits.many(14, 4); k > 0; k--) this.bits.add("star", e.x, e.y, (Math.random() - 0.5) * 90, -10 - Math.random() * 40, 0.6 + Math.random() * 0.4, 0.9 + Math.random()).color = "#ffe07a"
+        this.bits.add("ring", e.x, e.y, 0, 0, 0.45, 11)
+        break
+      case "full":
+        this.act("rally", 1.6)
+        this.shake.add(0.3)
+        for (let k = this.bits.many(22, 5); k > 0; k--) this.bits.add("star", e.x, CLOUD_Y - 1, (Math.random() - 0.5) * 120, -30 - Math.random() * 60, 0.7 + Math.random() * 0.4, 0.9 + Math.random()).color = ["#ffe07a", "#fffbe8"][k % 2] as string
+        break
+      case "toss":
+        this.hat.hit(-0.35)
+        this.bits.add("ring", e.x, CLOUD_Y, 0, 0, 0.3, 5)
         break
       case "throw":
         this.hat.hit(-0.3)
@@ -113,15 +175,18 @@ export class Table {
       case "caught":
         this.glad = 1
         this.hat.hit(0.2)
+        this.act("catch")
         this.bits.add("ring", e.x, CLOUD_Y, 0, 0, 0.45, 8)
         break
       case "bite":
         this.glad = 0.8
         this.hat.hit(0.15)
+        if (!this.doing || this.doing.t > 0.4) this.act("catch")
         this.crumbs(e.block, e.x, CLOUD_Y - 1, 8)
+        if (e.gold) this.bits.add("ring", e.x, CLOUD_Y - 2, 0, 0, 0.4, 7)
         break
       case "fell":
-        this.oh = e.twin ? 0.5 : 0.9
+        this.act("drop", e.twin ? 0.7 : 1.1)
         this.bits.add("ring", e.x, H - 1, 0, 0, 0.4, e.twin ? 4 : 7)
         break
       case "peck":
@@ -147,7 +212,14 @@ export class Table {
     this.bits.update(dt)
     this.pops.update(dt)
     this.glad = Math.max(0, this.glad - dt)
-    this.oh = Math.max(0, this.oh - dt)
+    if (this.doing) {
+      this.doing.t += dt / this.doing.long
+      if (this.doing.t >= 1) this.doing = null
+    }
+    if (this.leaves) {
+      this.leaves.t += dt * 1.7
+      if (this.leaves.t >= 1) this.leaves = null
+    }
     this.wallAt.t += dt * 5
     if (this.pecked) {
       this.pecked.t += dt
@@ -178,14 +250,19 @@ export class Table {
         for (let k = 1; k < 4; k++) g.fillRect(-Math.sign(b.vx) * (4 + k * 2.4) - 0.8, -1.5 + k * 0.6, 1.6, 0.6)
       }
       if (b.kind !== "O") g.scale(1, TALL)
-      drawBlock(g, b.kind, b.hits, b.i, t)
+      // When the last biscuit is gone, whatever tin was never met shows itself.
+      drawBlock(g, b.kind, b.kind === "T" && round.won ? 1 : b.hits, b.i, t)
       g.restore()
     }
     if (round.bird) this.flying(g, wear.bird === "heron" ? "swift" : "heron", round.bird.x, BIRD_Y, round.bird.way)
+    this.wished(g, round)
     if (more.aim) this.landing(g, round)
+    // Which way it went off the hat, for as long as it takes to see it.
+    if (this.leaves) this.dots(g, this.leaves.x, CLOUD_Y - R, this.leaves.a, 7, 0.9 * (1 - this.leaves.t), 0)
     for (const l of round.loose) {
       g.save()
       g.translate(l.x, l.y)
+      if (l.gold) this.halo(g, 7.5)
       if (!this.calm) g.rotate(Math.sin(l.y * 0.12 + l.block.i) * 0.5)
       g.scale(1, TALL)
       drawBlock(g, l.block.kind, 1, l.block.i, t)
@@ -198,34 +275,32 @@ export class Table {
       g.restore()
     }
     this.baker(g, round, wear)
+    for (const o of round.tossed) {
+      if (o.wait > 0) continue
+      g.save()
+      g.translate(o.x, o.y)
+      this.halo(g, 6)
+      g.rotate(this.calm ? 0 : o.y * 0.13)
+      g.scale(0.8, 0.8 * TALL)
+      drawBlock(g, o.kind, 1, o.i, t)
+      g.restore()
+    }
     // It had one block, and is away with it.
     if (this.pecked) this.flying(g, wear.bird, this.pecked.x + this.pecked.t * 60, this.pecked.y - 3 - this.pecked.t * 34, 1)
     round.comets.forEach((c, i) => {
       if (c.how === "fetch") {
-        // Up beside the hat and over it, the way this bird flies.
-        const f = FLIGHT[wear.bird] ?? { sway: 2, sag: 0 }
         const k = Math.min(1, c.t / FETCH)
-        const e = k * k * (3 - 2 * k)
-        const x = c.x + (round.cloud - c.x) * e + (this.calm ? 0 : Math.sin(k * Math.PI * 2) * f.sway)
-        const y = H + 6 + (CLOUD_Y - R - 5 - H - 6) * e - Math.sin(k * Math.PI) * 8 + f.sag * Math.sin(k * Math.PI)
+        const [x, y, hangs] = handOver(wear.bird, k, c.x, round.cloud, this.calm)
         this.flying(g, wear.bird, x, y, round.cloud >= c.x ? 1 : -1)
-        this.comet(g, wear.comet, x, y + 5, false, [])
+        this.comet(g, wear.comet, x, y + hangs, false, [])
         return
       }
       if (c.how === "lift") this.flying(g, wear.bird === "heron" ? "swift" : "heron", c.x, c.y - 6, 1)
       if (c.how === "ride" && !round.over) {
-        // Which way it will go.
-        const a = c.at * WIDEST
-        g.fillStyle = "#fffbe8"
-        for (let k = 1; k <= 5; k++) {
-          const far = 3.5 + k * 3.6 + (this.calm ? 0 : ((t * 5) % 3.6))
-          g.globalAlpha = 0.85 - k * 0.13
-          g.beginPath()
-          g.arc(c.x + Math.sin(a) * far, c.y - Math.cos(a) * far, 0.75, 0, Math.PI * 2)
-          g.fill()
-        }
-        g.globalAlpha = 1
+        // Which way it will go: it rolls, and the line with it.
+        this.dots(g, c.x, c.y, c.at * WIDEST, 6, 0.95, this.calm ? 0 : (t * 5) % 3.6)
       }
+      if (c.shines && c.how === "fly") this.halo(g, 5.4, c.x, c.y)
       this.comet(g, wear.comet, c.x, c.y, round.for.hot > 0, this.trail[i] ?? [])
     })
     this.bits.draw(g)
@@ -234,6 +309,53 @@ export class Table {
     this.pops.draw(g, W, 0)
     g.restore()
     g.globalAlpha = 1
+  }
+
+  private dots(g: G, x: number, y: number, a: number, n: number, alpha: number, on: number): void {
+    g.fillStyle = "#fffbe8"
+    for (let k = 1; k <= n; k++) {
+      const far = 3.5 + k * 3.6 + on
+      g.globalAlpha = Math.max(0, alpha * (1 - k / (n + 1.5)))
+      g.beginPath()
+      g.arc(x + Math.sin(a) * far, y - Math.cos(a) * far, 0.8, 0, Math.PI * 2)
+      g.fill()
+    }
+    g.globalAlpha = 1
+  }
+  /** The baker's gold: round what she wishes for, the comet that can bring it, and the piece on its way. */
+  private halo(g: G, r: number, x = 0, y = 0): void {
+    const was = g.globalAlpha
+    g.strokeStyle = "#ffe07a"
+    g.lineWidth = 0.9
+    g.lineCap = "round"
+    for (let k = 0; k < 8; k++) {
+      const a = (k / 8) * Math.PI * 2 + (this.calm ? 0 : this.time * 1.5)
+      g.beginPath()
+      g.moveTo(x + Math.cos(a) * r * 0.72, y + Math.sin(a) * r * 0.72)
+      g.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r)
+      g.stroke()
+    }
+    g.globalAlpha = was
+  }
+  /** What she wishes for: a gold ring round it, and a heart. */
+  private wished(g: G, round: Round): void {
+    const list = round.wish.filter((b) => b.alive)
+    if (list.length === 0) return
+    const x = Math.min(...list.map((b) => b.x))
+    const w = Math.max(...list.map((b) => b.x + b.w)) - x
+    const [y, h] = [(list[0] as Block).y, (list[0] as Block).h]
+    const beat = this.calm ? 0.5 : 0.5 + 0.5 * Math.sin(this.time * 4)
+    const out = 0.5 + beat * 0.7
+    g.beginPath()
+    g.roundRect(x - out, y - out, w + out * 2, h + out * 2, 3)
+    g.strokeStyle = INK
+    g.lineWidth = 2.1
+    g.stroke()
+    g.strokeStyle = "#ffe07a"
+    g.lineWidth = 1.2
+    g.stroke()
+    const [cx, cy, s] = [x + w / 2, y + h + 2.6, 1 + beat * 0.18]
+    drawHeart(g, cx, cy, s)
   }
 
   /** Two sticks of rock and a bar: where the comet turns back. They light where it did. */
@@ -287,7 +409,7 @@ export class Table {
     g.save()
     g.translate(round.cloud, CLOUD_Y + (this.calm ? 0 : Math.sin(this.time * 2.3) * 0.25))
     g.scale(1, this.hat.y)
-    drawBaker(g, wear.cloud, round.half, { gazeX: dx / far, gazeY: dy / far, blink: !this.calm && this.time % 3.7 < 0.13, mood: this.oh > 0 ? "oh" : this.glad > 0 ? "glad" : "calm", sticky: round.for.sticky > 0, t: this.time })
+    drawBaker(g, wear.cloud, round.half, { gazeX: dx / far, gazeY: dy / far, blink: !this.calm && this.time % 3.7 < 0.13, mood: this.glad > 0 ? "glad" : "calm", act: this.doing ? { act: this.doing.act, at: this.doing.t } : null, calm: this.calm, sticky: round.for.sticky > 0, t: this.time })
     g.restore()
   }
   /** Where it will come down, for a child who is learning to be there. */
@@ -308,11 +430,12 @@ export class Table {
       g.globalAlpha = 1
     }
   }
-  /** The hand, for a child who has not moved yet: to and fro under the baker, with her going along. */
+  /** The hand, for a child who has not moved yet: beside her face, whole, and going along as she glides (`Round.glide`). */
   private hand(g: G, round: Round): void {
     const x = round.cloud
     g.save()
-    g.translate(x + 7.5, CLOUD_Y + 9.5)
+    g.translate(x + 12.5, CLOUD_Y + 8.2)
+    g.scale(0.86, 0.86)
     g.beginPath()
     g.moveTo(-1.2, 0)
     g.quadraticCurveTo(0, -1.6, 1.2, 0)
@@ -346,7 +469,7 @@ export class Table {
     if (round.cloud < 34) this.right = true
     else if (round.cloud > 66) this.right = false
     let x = 6
-    for (const what of TIMED) {
+    for (const what of LASTING) {
       const left = round.for[what] / LASTS[what]
       if (left <= 0) continue
       g.save()
@@ -361,5 +484,38 @@ export class Table {
       g.restore()
       x += 12
     }
+  }
+}
+
+/** How each bird brings the comet back: where the bird is, `k` of the way, and how far under it the comet hangs. */
+export function handOver(bird: string, k: number, from: number, to: number, calm: boolean): readonly [number, number, number] {
+  const e = k * k * (3 - 2 * k)
+  const [low, high] = [H + 6, CLOUD_Y - R - 5]
+  const x = from + (to - from) * e
+  const y = low + (high - low) * e
+  const arc = Math.sin(k * Math.PI)
+  if (calm) return [x, y - arc * 8, 5]
+  switch (bird) {
+    case "owl":
+      // Out of the side, without a sound, and flat along the top.
+      return [to + (from < to ? -1 : 1) * 46 * (1 - e), high - 10 * (1 - k), 5]
+    case "puffin":
+      // Straight up like a cork, and down to her.
+      return [from + (to - from) * k ** 3, low + (high - low) * Math.min(1, k * 2.2) - Math.max(0, Math.sin((k - 0.3) * 4.4)) * 12, 5]
+    case "heron":
+      // High over, in one slow bow.
+      return [x, y - arc * 34, 5]
+    case "pelican":
+      // Low, with it in the bill, and tosses it the last of the way.
+      return [x + (from < to ? -12 : 12) * e, y + arc * 5, k < 0.6 ? 0 : 5 - Math.sin(((k - 0.6) / 0.4) * Math.PI) * 13]
+    case "swift":
+      // Once round the loop.
+      return [x + Math.sin(k * Math.PI * 2) * 17, y - (1 - Math.cos(k * Math.PI * 2)) * 11, 5]
+    case "hoopoe":
+      // Three hops on nothing.
+      return [x, y - Math.abs(Math.sin(k * Math.PI * 3)) * 11, 5]
+    default:
+      // The wren: this way, that way.
+      return [x + Math.sin(k * Math.PI * 5) * 10 * (1 - k), y - arc * 8, 5]
   }
 }

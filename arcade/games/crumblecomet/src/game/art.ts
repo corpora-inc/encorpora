@@ -3,6 +3,7 @@
 // outline of its own, so it can be told without its color.
 
 import type { Kind, Sprinkle } from "../core/bakes.ts"
+import type { Act, Extra } from "./acts.ts"
 
 export type G = CanvasRenderingContext2D
 export const INK = "#43233a"
@@ -140,6 +141,11 @@ export function drawBlock(g: G, kind: Kind, hits: number, seed: number, t: numbe
       break
     }
     case "T":
+      // With its dough still on, it is a biscuit like any other.
+      if (hits === 2) {
+        drawBlock(g, "b", 1, seed, t)
+        break
+      }
       // A cutter: a hollow tin, bright along its edge.
       g.beginPath()
       g.roundRect(-4.6, -2.7, 9.2, 5.4, 0.5)
@@ -287,37 +293,148 @@ export function drawComet(g: G, id: string, r: number, turn: number, hot: boolea
 
 // ─── The baker: her hat is the cloud ─────────────────────────────────────────
 
-export type Baker = { /** Where she looks, -1 to 1 each way. */ readonly gazeX: number; readonly gazeY: number; readonly blink: boolean; readonly mood: "calm" | "glad" | "oh"; readonly sticky: boolean; readonly t: number }
+export type Baker = { /** Where she looks, -1 to 1 each way. */ readonly gazeX: number; readonly gazeY: number; readonly blink: boolean; readonly mood: "calm" | "glad"; /** What she is doing about what just happened, and how far through it, 0 to 1. */ readonly act?: { readonly act: Act; readonly at: number } | null; readonly calm?: boolean; readonly sticky: boolean; readonly t: number }
+/** What rises beside her head. */
+function extra(g: G, what: Extra, at: number): void {
+  g.save()
+  g.globalAlpha *= Math.max(0, 1 - at * at)
+  for (const s of [-1, 1]) {
+    const [x, y] = [s * (7.4 + at * 2.4), 11 - at * 3.4]
+    switch (what) {
+      case "heart":
+        g.beginPath()
+        g.moveTo(x, y + 1.3)
+        g.bezierCurveTo(x - 2.6, y - 0.6, x - 1, y - 2, x, y - 0.7)
+        g.bezierCurveTo(x + 1, y - 2, x + 2.6, y - 0.6, x, y + 1.3)
+        paint(g, "#ff7fa6", 0.4)
+        break
+      case "stars":
+        path(g, Array.from({ length: 10 }, (_, i) => [x + Math.cos((i / 10) * TAU + at * 3) * (i % 2 ? 0.7 : 1.6), y + Math.sin((i / 10) * TAU + at * 3) * (i % 2 ? 0.7 : 1.6)]))
+        paint(g, "#ffe07a", 0.4)
+        break
+      case "note":
+        stroke(g, INK, 0.5, [x + 0.7, y + 0.8], [x + 0.7, y - 1.8], [x + 1.9, y - 1.2])
+        dot(g, x, y + 0.9, 0.8, INK)
+        break
+      case "steam":
+        stroke(g, "#ffffff", 0.9, [x - s, y + 1], [x, y + 0.3], [x + s * 1.2, y + 0.8], [x + s * 2.2, y])
+        break
+      default:
+        g.beginPath()
+        for (let i = 0; i <= 18; i++) g.lineTo(x + Math.cos(i * 0.6 + at * 6) * i * 0.1, y + Math.sin(i * 0.6 + at * 6) * i * 0.1)
+        g.strokeStyle = "#fffbe8"
+        g.lineWidth = 0.55
+        g.stroke()
+    }
+  }
+  g.restore()
+}
 /** 0, 0 is the middle of the hat's top. `half`: half its width. */
 export function drawBaker(g: G, hat: string, half: number, b: Baker): void {
-  // Her head, under it.
+  // Her arms hold it up; it is only her head that acts, for the hat is what the comet meets.
   const sway = Math.sin(b.t * 2.1) * 0.25
   for (const s of [-1, 1]) {
-    // Two arms up, holding it.
     stroke(g, INK, 2.1, [s * 3.6, 12], [s * 6.3, 10.6], [s * 6.6 + sway, 7])
     stroke(g, "#f1b58c", 1.1, [s * 3.6, 12], [s * 6.3, 10.6], [s * 6.6 + sway, 7])
   }
+  const a = b.act
+  // In quickly, and gone gently.
+  const k = a ? Math.sin(Math.PI * Math.min(1, a.at * 1.4 + 0.12) * (a.at < 0.3 ? 1 : 0.9)) : 0
+  const beat = a && !b.calm ? a.at * TAU : 0
+  g.save()
+  g.translate(0, 10.4)
+  if (a && !b.calm) switch (a.act.move) {
+    case "hop":
+      g.translate(0, -Math.abs(Math.sin(beat * 1.5)) * 1.7 * k)
+      break
+    case "dip":
+      g.translate(0, 1.3 * k)
+      g.scale(1 + 0.1 * k, 1 - 0.14 * k)
+      break
+    case "shake":
+      g.translate(Math.sin(beat * 4) * 0.9 * k, 0)
+      break
+    case "lean":
+      g.rotate((b.gazeX < 0 ? -1 : 1) * 0.3 * k)
+      break
+    case "sway":
+      g.rotate(Math.sin(beat * 2) * 0.26 * k)
+      break
+    case "peek":
+      // Up under the hat, and out again on one side.
+      g.translate(Math.sin(beat) * 2.2, -3.4 * Math.max(0, Math.sin(beat * 1.5)))
+      break
+    default:
+  }
+  g.translate(0, -10.4)
   g.beginPath()
   g.ellipse(0, 10.4, 4.7, 4.1, 0, 0, TAU)
   paint(g, "#f1b58c", 0.7)
+  const eyes = b.blink ? "shut-flat" : (a?.act.eyes ?? "open")
+  const mouth = a?.act.mouth ?? (b.mood === "glad" ? "grin" : "smile")
   for (const s of [-1, 1]) {
     dot(g, s * 4.5, 9.2, 1.5, "#7a3b22", 0.5)
-    dot(g, s * 2.9, 11.6, 0.85, "#ee8f7f")
-    if (b.blink) stroke(g, INK, 0.6, [s * 1.7 - 0.7, 10.1], [s * 1.7 + 0.7, 10.1])
+    dot(g, s * (mouth === "puff" ? 3 : 2.9), 11.7, mouth === "puff" ? 1.5 : 0.85, "#ee8f7f", mouth === "puff" ? 0.4 : 0)
+    const x = s * 1.7
+    if (eyes === "shut-flat") stroke(g, INK, 0.6, [x - 0.7, 10.1], [x + 0.7, 10.1])
+    else if (eyes === "shut" || (eyes === "wink" && s > 0)) stroke(g, INK, 0.65, [x - 0.85, 10.4], [x, 9.5], [x + 0.85, 10.4])
     else {
-      dot(g, s * 1.7, 10, 1.15, "#ffffff", 0.4)
-      dot(g, s * 1.7 + b.gazeX * 0.5, 10 + b.gazeY * 0.5, 0.6, INK)
+      dot(g, x, 10, eyes === "wide" ? 1.5 : 1.15, "#ffffff", 0.4)
+      const [lx, ly] = eyes === "down" ? [0, 0.6] : eyes === "side" ? [0.6, 0] : eyes === "cross" ? [-s * 0.55, 0.15] : [b.gazeX * 0.5, b.gazeY * 0.5]
+      dot(g, x + lx, 10 + ly, eyes === "wide" ? 0.5 : 0.6, INK)
     }
   }
-  g.beginPath()
-  if (b.mood === "oh") g.ellipse(0, 12.8, 0.7, 0.9, 0, 0, TAU)
-  else g.arc(0, 11.9, b.mood === "glad" ? 1.6 : 1, 0.15 * Math.PI, 0.85 * Math.PI)
-  if (b.mood === "oh") paint(g, INK, 0)
-  else {
-    g.strokeStyle = INK
-    g.lineWidth = 0.6
-    g.stroke()
+  switch (mouth) {
+    case "oh":
+      g.beginPath()
+      g.ellipse(0, 12.8, 0.75, 0.95, 0, 0, TAU)
+      paint(g, INK, 0)
+      break
+    case "grin":
+      g.beginPath()
+      g.arc(0, 11.8, 1.7, 0.05 * Math.PI, 0.95 * Math.PI)
+      g.closePath()
+      paint(g, "#a8323f", 0.5)
+      break
+    case "tongue":
+      g.beginPath()
+      g.arc(0, 11.8, 1.5, 0.1 * Math.PI, 0.9 * Math.PI)
+      g.strokeStyle = INK
+      g.lineWidth = 0.6
+      g.stroke()
+      dot(g, 0.8, 13.3, 0.75, "#f0708a", 0.4)
+      break
+    case "teeth":
+      g.beginPath()
+      g.roundRect(-1.6, 12, 3.2, 1.3, 0.5)
+      paint(g, "#ffffff", 0.5)
+      stroke(g, INK, 0.35, [0, 12.1], [0, 13.2])
+      break
+    case "nibble": {
+      // To and fro, on a crumb.
+      const open = b.calm ? 0.5 : Math.abs(Math.sin(beat * 3))
+      g.beginPath()
+      g.ellipse(0, 12.6, 1, 0.3 + open * 0.6, 0, 0, TAU)
+      paint(g, "#a8323f", 0.5)
+      dot(g, 1.1, 12.3, 0.55, "#eeb25c", 0.3)
+      break
+    }
+    case "puff":
+      stroke(g, INK, 0.6, [-0.5, 12.6], [0.5, 12.6])
+      break
+    case "wave":
+      stroke(g, INK, 0.6, [-1.5, 12.7], [-0.7, 12.2], [0.1, 12.8], [0.8, 12.2], [1.5, 12.6])
+      break
+    default:
+      g.beginPath()
+      g.arc(0, 11.9, 1, 0.15 * Math.PI, 0.85 * Math.PI)
+      g.strokeStyle = INK
+      g.lineWidth = 0.6
+      g.stroke()
   }
+  if (a?.act.more === "crumbs") for (const [x, y] of [[-1.9, 12.9], [0.2, 11.4], [2, 12.8]] as const) dot(g, x, y, 0.42, "#eeb25c", 0.25)
+  g.restore()
+  if (a?.act.more && a.act.more !== "crumbs") extra(g, a.act.more, b.calm ? 0.4 : a.at)
   drawHat(g, hat, half)
   if (b.sticky) {
     // Honey over the top, running down in drips.
@@ -413,13 +530,11 @@ export function drawHat(g: G, hat: string, half: number): void {
 
 // ─── The birds: each its own shape and way of flying ─────────────────────────
 
-/** How each flies, for the drawing of a fetch: beats a second, how far it sways, how far it sinks with the weight. */
-export const FLIGHT: Readonly<Record<string, { readonly beat: number; readonly sway: number; readonly sag: number }>> = {
-  wren: { beat: 9, sway: 1.5, sag: 1 }, owl: { beat: 2.6, sway: 5, sag: 0 }, puffin: { beat: 12, sway: 0.6, sag: 3 }, heron: { beat: 1.7, sway: 7, sag: 0.5 }, pelican: { beat: 2.2, sway: 2, sag: 6 }, swift: { beat: 4, sway: 14, sag: 0 }, hoopoe: { beat: 3.6, sway: 4, sag: 4 },
-}
+/** How quick each beats its wings, times a second. How it brings a comet back is `handOver` (table.ts). */
+const BEATS: Readonly<Record<string, number>> = { wren: 9, owl: 2.6, puffin: 12, heron: 1.7, pelican: 2.2, swift: 4, hoopoe: 3.6 }
 /** Facing right, about 6 round 0, 0; what it carries hangs at 0, 5. */
 export function drawBird(g: G, id: string, t: number): void {
-  const flap = Math.sin(t * TAU * (FLIGHT[id]?.beat ?? 4))
+  const flap = Math.sin(t * TAU * (BEATS[id] ?? 4))
   const wing = (color: string, x: number, y: number, long: number, wide: number) => {
     g.save()
     g.translate(x, y)
@@ -546,7 +661,7 @@ export function drawBird(g: G, id: string, t: number): void {
 
 // ─── Small marks for buttons, in an s × s box ────────────────────────────────
 
-export type Mark = "play" | "book" | "hat" | "close" | "menu" | "home" | "again" | "bun" | "bun-off" | "lock" | "oven" | "check" | "clock" | "wall" | "bird" | "comet" | "prev" | "next" | "crumb" | "treat" | "basket"
+export type Mark = "play" | "book" | "hat" | "close" | "menu" | "home" | "again" | "bun" | "bun-off" | "lock" | "oven" | "check" | "clock" | "wall" | "bird" | "comet" | "prev" | "next" | "crumb" | "treat" | "basket" | "biscuit"
 export function drawMark(g: G, name: Mark, s: number, color: string): void {
   g.scale(s / 24, s / 24)
   const line = (width: number, ...p: readonly (readonly [number, number])[]) => stroke(g, color, width, ...p)
@@ -645,6 +760,11 @@ export function drawMark(g: G, name: Mark, s: number, color: string): void {
         g.restore()
       }
       break
+    case "biscuit":
+      g.translate(12, 12)
+      g.scale(2.3, 2.6)
+      drawBlock(g, "b", 1, 0, 0)
+      break
     case "bird":
       g.translate(11.5, 13)
       g.scale(1.75, 1.75)
@@ -691,21 +811,46 @@ export function drawMark(g: G, name: Mark, s: number, color: string): void {
   }
 }
 
-/** A picture's wall, small, for the book and the cards: in a w × h box. */
-export function drawWall(g: G, rows: readonly string[], w: number, h: number): void {
+/** What she would like: about 3 round x, y. */
+export function drawHeart(g: G, x: number, y: number, s: number): void {
+  g.save()
+  g.translate(x, y)
+  g.scale(s, s)
+  g.beginPath()
+  g.moveTo(0, 2)
+  g.bezierCurveTo(-4.2, -0.8, -1.7, -3.4, 0, -1.2)
+  g.bezierCurveTo(1.7, -3.4, 4.2, -0.8, 0, 2)
+  paint(g, "#ff7fa6", 0.6)
+  g.restore()
+}
+/** Off to both sides: something that glides. About 6 round 0, 0. */
+export function drawArrows(g: G): void {
+  for (const s of [-1, 1]) stroke(g, INK, 0.9, [s * 5, -1.4], [s * 6.3, 0], [s * 5, 1.4])
+}
+
+/**
+ * A picture's wall, small, for the book and the cards: in a w × h box. `hits`:
+ * as it stands (`Round.hits`), with what has gone left as a shadow.
+ */
+export function drawWall(g: G, rows: readonly string[], w: number, h: number, hits: string | null = null): void {
   const s = Math.min(w / 100, h / (rows.length * 7))
   g.save()
   g.translate((w - 100 * s) / 2, (h - rows.length * 7 * s) / 2)
   g.scale(s, s)
   // A cutter's wall is what is left of it.
-  const tins = rows.some((r) => r.includes("T"))
+  const tins = hits === null && rows.some((r) => r.includes("T"))
+  let i = -1
   rows.forEach((row, r) => {
     ;[...row].forEach((k, c) => {
-      if (k === "." || (tins && k !== "T")) return
+      if (k === ".") return
+      i += 1
+      if (tins && k !== "T") return
+      const left = hits === null ? 3 : Number(hits[i])
       g.save()
+      if (left === 0) g.globalAlpha *= 0.16
       g.translate(c * 10 + 5, r * 7 + 3.5)
       g.scale(1, TALL)
-      drawBlock(g, k as Kind, 3, c + r, 0)
+      drawBlock(g, k as Kind, left || 3, c + r, 0)
       g.restore()
     })
   })
