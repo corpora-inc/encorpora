@@ -159,7 +159,9 @@ given, it gives a power for the next run. The run's card names what is new.
   play earns it.
 - **Saves**: one small JSON document, read defensively and merged field by
   field with another device's save (the better of each; the nest's two
-  counts only grow). Version 3; an older save loads with all it had, and the Storm Bottle's stars moved
+  counts only grow). Version 3; an older save loads with all it had, its bests
+  as old bests (scores made when luck paid more: shown on the jar's card until the
+  child does better, and never the number to beat), and the Storm Bottle's stars moved
   with their goals. Stars and
   today's goal are stored when they are won, a new page or a dragon when it is
   met, and the jar in play every five seconds, on a pause, on the menu and at
@@ -229,6 +231,10 @@ for a careful child in a middling run, and hardly any of its last three. After
 two or more short runs in a row (under 110 drops) the parasol is quietly kinder:
 up to six times in ten it holds a twin of something that lies open. One longer
 run, and it is itself again.
+
+One known soft spot: in the Rocking Teacup, dropping everything on one spot comes
+close to a clumsy child's score over whole runs (about two thirds of a careful
+one's). The same place twice is often the right drop, so it is never paid less.
 
 ## Something new
 
