@@ -135,18 +135,23 @@ export function replay(match: Match<State, number>, garden: GardenId): State[] {
  * and tapping without looking should not need any to get far.
  */
 export function care(states: readonly State[], side: Side): number {
+  const end = states.at(-1)
+  return end ? looking(end, side).care : 0.5
+}
+/** The same up to here, and over how many landings. */
+function looking(end: State, side: Side): { readonly care: number; readonly landings: number } {
   let sum = 0
   let n = 0
-  for (const [i, s] of states.entries()) {
-    const deed = states[i + 1]?.last
-    if (!deed || deed.side !== side || s.moves.length < 2) continue
-    const worth = (cell: number) => turning(s, cell).turned.length + (s.board.safe[cell] ? 3 : 0)
+  for (let s: State = end; s.before; s = s.before) {
+    const { last: deed, before } = s
+    if (!deed || deed.side !== side || before.moves.length < 2) continue
+    const worth = (cell: number) => turning(before, cell).turned.length + (before.board.safe[cell] ? 3 : 0)
     const mine = worth(deed.at)
-    const all = s.moves.map(worth)
+    const all = before.moves.map(worth)
     sum += all.reduce((t, w) => t + (w < mine ? 1 : w === mine ? 0.5 : 0), -0.5) / (all.length - 1)
     n += 1
   }
-  return n === 0 ? 0.5 : sum / n
+  return { care: n === 0 ? 0.5 : sum / n, landings: n }
 }
 /** Above this, over a match, a child is choosing. */
 export const TRYING = 0.62

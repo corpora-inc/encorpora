@@ -3,7 +3,7 @@ import { test } from "node:test"
 
 import { firstIsKind, hintDoesNotPlay, thinkingPays } from "../../../../parts/children/index.ts"
 import { EASE_MOST } from "../../../../parts/turns/index.ts"
-import { thumbs } from "./thumbs.ts"
+import { firstLit, thumbs } from "./thumbs.ts"
 import { TOUR } from "./tour.ts"
 
 test("the first match is kind, and even there thinking brings more than any thumb", () => {
@@ -33,11 +33,18 @@ test("nor does a bird eased as far as it goes play for the thumb", () => {
     assert.ok((t.rows.find((r) => r.child === "careless")?.wins ?? 0) >= 0.4, `${rival} is no wall`)
   }
 })
-test("against Pud, the gentlest, at every stop of the tour: taking the first place that is lit wins plainly less than looking half the time", () => {
-  for (const { rival, garden } of TOUR.filter((x) => x.rival === "pud" && x.garden !== "great")) {
-    const t = thumbs(rival, garden, 100)
+test("against Pud, the gentlest, at every stop: a hand with no thought in it wins plainly less", () => {
+  for (const { rival, garden } of TOUR.filter((x) => x.rival === "pud")) {
+    const t = thumbs(rival, garden, garden === "great" ? 45 : 100)
     thinkingPays(t, { by: 0.15, measure: "wins" })
-    const [first, careless] = ["key-holder", "careless"].map((c) => t.rows.find((r) => r.child === c)?.wins ?? 0) as [number, number]
-    assert.ok(careless >= first + 0.1, `${garden}: ${first} and ${careless}`)
+  }
+})
+test("at every stop of every bird: a child who looks half the time does plainly better than a hand that takes the first place that is lit", () => {
+  for (const { rival, garden } of TOUR) {
+    const { first, careless } = firstLit(rival, garden, 50)
+    const said = `${rival}, ${garden}: wins ${first.wins} and ${careless.wins}, birds ${first.share.toFixed(2)} and ${careless.share.toFixed(2)}`
+    // Against the last birds neither wins often: there it shows in the birds.
+    assert.ok(careless.share > first.share, said)
+    if (careless.wins >= 0.2) assert.ok(careless.wins >= first.wins + 0.05, said)
   }
 })

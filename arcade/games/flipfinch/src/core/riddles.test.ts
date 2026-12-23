@@ -2,26 +2,36 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 
 import { PROVEN, Search } from "../../../../parts/search/index.ts"
-import { birdOf, deal, outcome, place, riddleAgain, RIDDLES, riddleShut, rulesOf, seat, type State, turning } from "./board.ts"
-import { type ChildId, childMove, playOut, replay, RIVALS, wonBy } from "./rivals.ts"
-import { tellings } from "./told.ts"
+import { deal, place, riddleAgain, riddleAnswer, riddleEggs, RIDDLES, riddleShut, riddleTurns, rulesOf, type State, turning } from "./board.ts"
+import { type ChildId, childMove, RIVALS } from "./rivals.ts"
 import { birdsMet, RIDDLE_STOP, riddleAt, riddleRound, riddlesMet, stopAt, TOUR } from "./tour.ts"
 
 const RULES = rulesOf("riddle")
 const ends = (s: State) => new Search(RULES, s, { depth: 20, nodes: 400_000, margin: Number.POSITIVE_INFINITY }).finish().scores
-/** Wins in twenty tries at a riddle, by the game's own bird. */
-const solves = (child: ChildId, seed: number, tries = 20) => {
-  let won = 0
-  for (let k = 0; k < tries; k++) {
-    let t = deal("riddle", seed)
-    const me = t.turn
-    for (let i = 0; t.moves.length > 0; i++) t = place(t, t.turn === me ? childMove(child, "riddle", t, k * 101 + 7, i) : (ends(t)[0]?.move as number))
-    if (outcome(t) === me) won += 1
+/** How often the answer is the first place tried, how many it takes with each miss shut, and the eggs it brings, each on average. */
+const tries = (child: ChildId, n: number, times = child === "mindless" || child === "careless" ? 300 : 40) => {
+  let first = 0
+  let took = 0
+  let eggs = 0
+  let six = 0
+  for (let k = 0; k < times; k++) {
+    let seed = n
+    for (let t = 1; ; t++) {
+      const m = childMove(child, "riddle", deal("riddle", seed), k * 101 + 7, t)
+      if (m === riddleAnswer(seed)) {
+        first += t === 1 ? 1 : 0
+        took += t
+        eggs += riddleEggs(seed)
+        six += t <= 6 ? 1 : 0
+        break
+      }
+      seed = riddleAgain(seed, m)
+    }
   }
-  return won / tries
+  return { first: first / times, took: took / times, eggs: eggs / times, six: six / times }
 }
+type Tried = ReturnType<typeof tries>
 const all = RIDDLES.map((_, n) => n)
-const mean = (list: readonly number[]) => list.reduce((a, b) => a + b, 0) / list.length
 
 test("every riddle has one answer, the one written down, of four places or more: in the first ten it is where the most birds turn, and after them not", () => {
   for (const n of all) {
@@ -33,32 +43,45 @@ test("every riddle has one answer, the one written down, of four places or more:
     assert.equal(turning(s, answers[0] as number).turned.length === most, n < 10, `riddle ${n}`)
   }
 })
-test("a riddle is solved by looking: a careful child solves each, a middle one most, a careless one far more than a hand that only taps", () => {
-  const by = Object.fromEntries((["mindless", "careless", "middle", "careful"] as const).map((c) => [c, all.map((n) => solves(c, n))])) as Record<ChildId, number[]>
+test("looking pays at every riddle: a middle child and a careful one find it far sooner than a hand that taps, and in the first ten so does a careless one", () => {
   for (const n of all) {
-    assert.ok((by.careful[n] ?? 0) >= 0.75, `careful, riddle ${n}: ${by.careful[n]}`)
-    assert.ok((by.middle[n] ?? 0) >= 0.5, `middle, riddle ${n}: ${by.middle[n]}`)
+    const [taps, careless, middle, careful] = (["mindless", "careless", "middle", "careful"] as const).map((c) => tries(c, n)) as [Tried, Tried, Tried, Tried]
+    assert.ok(careful.first >= 0.9 && middle.first >= 0.7, `riddle ${n}: ${careful.first} ${middle.first}`)
+    assert.ok(taps.first <= 0.35, `riddle ${n}: ${taps.first}`)
+    assert.ok(middle.eggs >= taps.eggs + 0.8, `riddle ${n}: ${middle.eggs} eggs, and ${taps.eggs} for tapping`)
+    if (n < 10) assert.ok(careless.eggs >= taps.eggs + 0.4 && careless.first >= taps.first + 0.2, `riddle ${n}: ${careless.eggs} and ${taps.eggs}`)
+    // The last six lay a trap for whoever takes the most birds. It is no wall.
+    assert.ok(careless.took <= 5 && careless.six >= 0.9, `riddle ${n}: ${careless.took} tries`)
   }
-  assert.ok(mean(by.careless.slice(0, 8)) >= 0.5, `careless, the first eight: ${mean(by.careless.slice(0, 8))}`)
-  assert.ok(mean(by.careless.slice(0, 8)) >= mean(by.mindless.slice(0, 8)) + 0.3)
-  assert.ok(mean(by.careless) >= mean(by.mindless) + 0.2, `${mean(by.careless)} against ${mean(by.mindless)}`)
-  assert.ok(mean(by.mindless) <= 0.25, `mindless ${mean(by.mindless)}`)
 })
-test("a place that was tried and did not win is shut the next time, never the answer, and two are always left", () => {
+test("a place that was tried is shut the next time, never the answer; and an egg fewer for each, but never none", () => {
   for (const n of all) {
-    const answer = RIDDLES[n]?.[3] as number
+    const answer = riddleAnswer(n)
+    assert.equal(riddleAgain(n, answer), n)
     let seed = n
-    assert.equal(riddleAgain(seed, answer), seed)
-    for (let tries = 0; tries < 9; tries++) {
+    for (let misses = 0; ; misses++) {
       const { moves } = deal("riddle", seed)
-      assert.ok(moves.includes(answer) && moves.length >= 2)
-      const tried = moves.find((m) => m !== answer) as number
-      const next = riddleAgain(seed, tried)
-      if (moves.length > 2) assert.ok(riddleShut(next).includes(tried) && deal("riddle", next).moves.length === moves.length - 1)
-      else assert.equal(next, seed)
-      seed = next
+      assert.ok(moves.includes(answer))
+      assert.equal(riddleShut(seed).length, misses)
+      assert.equal(riddleEggs(seed), Math.max(1, 3 - misses))
       assert.equal(seed % RIDDLES.length, n)
+      const tried = moves.find((m) => m !== answer)
+      if (tried === undefined) break
+      seed = riddleAgain(seed, tried)
+      assert.ok(riddleShut(seed).includes(tried))
     }
+  }
+})
+test("the lamp points at no wrong answer: where it counts birds the most is the answer, and where that is a trap it counts the places left to the other side, and the fewest is", () => {
+  for (const n of all) {
+    const s = deal("riddle", n)
+    const answer = riddleAnswer(n)
+    const left = (m: number) => {
+      const t = place(s, m)
+      return t.turn === s.turn ? 0 : t.moves.length
+    }
+    if (riddleTurns(n)) assert.equal(turning(s, answer).turned.length, Math.max(...s.moves.map((m) => turning(s, m).turned.length)), `riddle ${n}`)
+    else assert.equal(left(answer), Math.min(...s.moves.map(left)), `riddle ${n}`)
   }
 })
 test("one comes every ninth match, the next one each time, whatever was won; and each can be gone back to", () => {
@@ -77,20 +100,4 @@ test("it is set by a bird the child has met, however few that is", () => {
     for (const n of all) assert.ok(birdsMet(marks).includes(stopAt(RIDDLE_STOP, 0, riddleRound(n), marks).rival), `${won} won, riddle ${n}`)
   }
   assert.equal(new Set(all.map((n) => stopAt(RIDDLE_STOP, 0, riddleRound(n)).rival)).size, RIVALS.length)
-})
-test("what the card says of a riddle the child did in it, and not whoever was there before", () => {
-  for (const n of all) for (const child of ["mindless", "careful"] as const) {
-    const side = seat("riddle", n)
-    const match = playOut({ rival: "crumb", garden: "riddle", seed: n, side, ease: 0, child })
-    const states = replay(match, "riddle")
-    const landed = new Set(states.flatMap((s) => (s.last?.side === side ? [s.last.at, ...s.last.turned] : [])))
-    const start = states[0] as State
-    const safe = (s: State, nest: boolean) => s.board.perches.filter((c) => s.board.safe[c] && s.board.nest[c] === nest && s.cells[c] === birdOf(side))
-    for (const t of tellings(states, side)) {
-      const count = Number(/\d+/.exec(t.say)?.[0] ?? 1)
-      if (t.kind === "nest" || t.kind === "corner") assert.equal(safe(t.at, t.kind === "nest").filter((c) => landed.has(c)).length, count, `riddle ${n}: ${t.say}`)
-      if (t.kind === "ahead") assert.ok(count > start.counts[side] - start.counts[side === 0 ? 1 : 0], `riddle ${n}: ${t.say}`)
-    }
-    assert.notEqual(wonBy(match.over, side), undefined)
-  }
 })

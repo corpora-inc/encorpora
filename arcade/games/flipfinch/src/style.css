@@ -647,6 +647,11 @@ body {
   outline: 4px solid var(--warm);
   outline-offset: -5px;
 }
+/* Found since the page was last seen. */
+.leaf.newly {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px var(--gold);
+}
 .level.locked,
 .look.locked:disabled,
 .leaf.blank {

@@ -42,6 +42,8 @@ export type State = {
   readonly last: Deed | null
   /** The other side had nowhere to go, and this one moves again. */
   readonly passed: boolean
+  /** The position before the last landing: `null` at the start. */
+  readonly before: State | null
 }
 
 const WAYS = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]] as const
@@ -124,7 +126,7 @@ export function begin(board: Board, birds: readonly (readonly [cell: number, sid
     cells[c] = birdOf(side)
     counts[side] += 1
   }
-  return { board, cells, turn: 0, moves: movesFor(board, cells, 0), counts, last: null, passed: false }
+  return { board, cells, turn: 0, moves: movesFor(board, cells, 0), counts, last: null, passed: false, before: null }
 }
 
 /** A side with nowhere to go is passed over: the child is never asked to press "pass". */
@@ -140,9 +142,9 @@ export function place(s: State, at: number): State {
   counts[them] -= turned.length
   const last = { at, side: turn, turned, ways }
   const theirs = movesFor(board, cells, them)
-  if (theirs.length > 0) return { board, cells, turn: them, moves: theirs, counts, last, passed: false }
+  if (theirs.length > 0) return { board, cells, turn: them, moves: theirs, counts, last, passed: false, before: s }
   const again = movesFor(board, cells, turn)
-  return { board, cells, turn, moves: again, counts, last, passed: again.length > 0 }
+  return { board, cells, turn, moves: again, counts, last, passed: again.length > 0, before: s }
 }
 export const outcome = (s: State): Result | null => (s.moves.length > 0 ? null : s.counts[0] === s.counts[1] ? "draw" : s.counts[0] > s.counts[1] ? 0 : 1)
 export const emptyLeft = (s: State): number => s.board.perches.length - s.counts[0] - s.counts[1]
@@ -255,9 +257,9 @@ export const seat = (garden: GardenId, seed: number): Side => (garden === "riddl
  * which seed, how many places are left, and the answer.
  */
 export const RIDDLES = [
-  ["sill", 791, 5, 0], ["kite", 589, 7, 3], ["cradle", 1178, 6, 3], ["glass", 213, 5, 1],
-  ["court", 116, 6, 30], ["nests", 130, 6, 5], ["pools", 255, 5, 34], ["star", 39, 5, 1],
-  ["bridge", 104, 6, 5], ["wheel", 78, 8, 38], ["eggs", 3523, 8, 30], ["walk", 1051, 6, 28],
+  ["glass", 213, 5, 1], ["pools", 255, 5, 34], ["bridge", 104, 6, 5], ["star", 39, 5, 1],
+  ["nests", 130, 6, 5], ["wheel", 78, 8, 38], ["kite", 589, 7, 3], ["court", 116, 6, 30],
+  ["sill", 791, 5, 0], ["cradle", 1178, 6, 3], ["eggs", 3523, 8, 30], ["walk", 1051, 6, 28],
   ["steps", 639, 8, 58], ["rose", 190, 7, 58], ["crown", 292, 7, 3], ["great", 297, 8, 0],
 ] as const satisfies readonly (readonly [Exclude<GardenId, "wild" | "riddle">, number, number, number])[]
 /** Played by nobody in particular until so many places are left. */
@@ -266,7 +268,7 @@ function riddleOf(n: number): State {
   const rng = stream(seed, "riddle")
   let s = deal(garden, seed)
   while (s.moves.length > 0 && emptyLeft(s) > left) s = place(s, rng.pick(s.moves))
-  return { ...s, last: null, passed: false }
+  return { ...s, last: null, passed: false, before: null }
 }
 /** `seed`: which riddle, and above that a bit for each of its places that is shut: the first landing cannot be there. */
 function riddle(seed: number): State {
@@ -279,12 +281,16 @@ export const riddleShut = (seed: number): readonly number[] => {
   const open = riddle(seed).moves
   return riddleOf(seed).moves.filter((c) => !open.includes(c))
 }
-/** The same riddle for another try, after `first` was tried and did not win: that place is shut. Never the answer, and two are always left to choose from. */
+export const riddleAnswer = (seed: number): number => (RIDDLES[seed % RIDDLES.length] as (typeof RIDDLES)[number])[3]
+/** The same riddle for another try, after `first` was tried and is not the answer: that place is shut. */
 export function riddleAgain(seed: number, first: number | undefined): number {
-  const answer = (RIDDLES[seed % RIDDLES.length] as (typeof RIDDLES)[number])[3]
-  const i = first === undefined || first === answer || riddle(seed).moves.length <= 2 ? -1 : riddleOf(seed).moves.indexOf(first)
+  const i = first === undefined || first === riddleAnswer(seed) ? -1 : riddleOf(seed).moves.indexOf(first)
   return i < 0 ? seed : (Math.floor(seed / RIDDLES.length) | (1 << i)) * RIDDLES.length + (seed % RIDDLES.length)
 }
+/** Eggs for a riddle that is answered: three at the first try, one fewer for each miss, and never none. */
+export const riddleEggs = (seed: number): number => Math.max(1, 3 - riddleShut(seed).length)
+/** In the last six the most birds are a trap, and to say how many turn would point at it: there the lamp tells how many places the other side would have to go. */
+export const riddleTurns = (seed: number): boolean => seed % RIDDLES.length < 10
 
 /** The first position of a garden for this seed: which way round it lies, and how the first four birds stand. */
 export function deal(garden: GardenId, seed: number): State {

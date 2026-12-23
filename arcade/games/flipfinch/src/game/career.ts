@@ -2,6 +2,7 @@
 // and save: for tools/career.ts and the test.
 
 import { type Career, simulateVisits } from "../../../../parts/career/index.ts"
+import { riddleAnswer } from "../core/board.ts"
 import { canHint, type ChildId, childMove, hintFor } from "../core/rivals.ts"
 import { birdsMet, farOpen, gardensOpen, RIDDLE_STOP, riddlesMet, stopsWon } from "../core/tour.ts"
 import { FEATS } from "../core/feats.ts"
@@ -14,13 +15,28 @@ export const MATCHES_A_VISIT = 3
 /** Play what Play leads to, to its end. */
 export function playNext(seam: Seam, child: ChildId, seed: number, asks = false): void {
   const { next } = seam
-  const table = seam.sit(next, next === RIDDLE_STOP ? undefined : seed)
+  if (next === RIDDLE_STOP) {
+    // One place after another, until the answer: what is tried and missed is shut.
+    for (let tries = 0; ; tries++) {
+      const at = seam.sit(next)
+      const { state } = at.match
+      if (tries === 0) seam.beginRound()
+      at.match.play(childMove(child, "riddle", state, seed, tries))
+      if (at.match.moves[0] !== riddleAnswer(at.match.seed)) {
+        seam.keep(at)
+        continue
+      }
+      seam.win(() => seam.solve(at), () => seam.takeNews(2, seam.riddleOver(at)))
+      return
+    }
+  }
+  const table = seam.sit(next, seed)
   const { match, of } = table
   seam.beginRound()
   while (match.over === null) {
     if (match.mine) {
       let lit: readonly number[] = []
-      if (asks && next !== RIDDLE_STOP && canHint(match.state, match.hints)) {
+      if (asks && canHint(match.state, match.hints)) {
         const hint = hintFor(of.garden, match.state)
         hint.think(60_000)
         match.hints += 1
@@ -30,7 +46,7 @@ export function playNext(seam: Seam, child: ChildId, seed: number, asks = false)
     }
     else match.tick(10, 60_000)
   }
-  seam.win(() => seam.finish(table), () => seam.takeNews(3))
+  seam.win(() => seam.finish(table), (ended) => seam.takeNews(ended.how === "won" ? 3 : 2, ended))
 }
 /** `asks`: takes every hint there is. */
 export const live = (child: ChildId, sessions: number, salt = 0, asks = false): Promise<Career> =>

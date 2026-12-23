@@ -38,7 +38,9 @@ nowhere to land is passed over, and a picture on the tower shows it.
 - **Twenty feathers** (`src/core/feats.ts`), found by doing something: turning
   birds three ways at once, keeping a nest, coming from behind. Many come in a
   match that is lost. Found five times, a feather is gold. Each is a small
-  picture of its deed (`src/game/deeds.ts`), there before it is found.
+  picture of its deed (`src/game/deeds.ts`), there before it is found. A card
+  shows only the feathers of its own match; one it had no room for is marked as
+  new on their page.
 - **Help**: a hint lights the good places, up to three, and the child picks. It
   is counted to the end of the match, or not given: no place it lights gives a
   won match away. One in a small tower; two in a large one, for its last ten
@@ -47,10 +49,14 @@ nowhere to land is passed over, and a picture on the tower shows it.
   free; a third, or a hint, costs the egg for no help.
 - **Riddles** (`RIDDLES` in `src/core/board.ts`): every ninth match, from the
   twenty-eighth, is a tower with a few places left, where one landing wins and
-  no other does; it has no hints. In the first ten the answer is where the most
-  birds turn, after them not. A place tried and missed is shut the next time.
-  Sixteen, each in another tower, set by a bird the child has met; the Towers
-  page keeps them.
+  no other does. A riddle is solved when that place is found: it is said and
+  stored at once, and the birds then play on by themselves to show why. A place
+  that is not the one is answered, undone and shut, and nothing is lost; the
+  shut places are kept until it is solved. Three eggs at the first try, two at
+  the second, one after. In the first ten the answer is where the most birds
+  turn; in the last six that is a trap, and there the lamp counts the places
+  left to the other bird instead. Sixteen, each in another tower, set by a bird
+  the child has met; the Towers page keeps them.
 - **Voices** (`src/game/voices.ts`): each bird has a dozen lines of its own for
   each thing it says, each kind once in a match, and none comes back within a
   dozen matches with it.

@@ -100,6 +100,18 @@ export const RIDDLE: Readonly<Record<RivalId, string>> = {
   soot: "One door leads out. Only one!",
 }
 
+/** The place has been found: the one landing that wins. */
+export const FOUND: Readonly<Record<RivalId, readonly [string, string]>> = {
+  pud: ["Quack! That's the spot!", "You found it! Splash!"],
+  crumb: ["That's the very crumb!", "You found it! It was mine!"],
+  wicket: ["Over the line! That's it!", "Found! My tail says so!"],
+  rosehip: ["That's the door! Come in!", "You found the way home!"],
+  bossun: ["Hmf! That is the key.", "Found. I hid it so well!"],
+  tansy: ["That's the stitch, dear!", "You found it. Cocoa?"],
+  quill: ["Yes. That stone.", "Found. Hm!"],
+  soot: ["The door! It opens! Creak!", "You found it! Curses! Bravo!"],
+}
+
 const DOZEN = 12
 /** Which of the dozen: the `met`th match with this bird has its own, and each kind begins somewhere else. */
 export const lineOf = (who: RivalId, what: Said, met: number): string => {
@@ -107,4 +119,4 @@ export const lineOf = (who: RivalId, what: Said, met: number): string => {
   const from = ["hello", "turned", "took", "kept", "stuck", "again"].indexOf(what) * 5
   return list[(((met + from) % DOZEN) + DOZEN) % DOZEN] as string
 }
-export const EVERY_VOICE: readonly string[] = [...Object.values(VOICES).flatMap((v) => Object.values(v).flat()), ...Object.values(RIDDLE)]
+export const EVERY_VOICE: readonly string[] = [...Object.values(VOICES).flatMap((v) => Object.values(v).flat()), ...Object.values(RIDDLE), ...Object.values(FOUND).flat()]

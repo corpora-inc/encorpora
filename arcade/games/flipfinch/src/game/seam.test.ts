@@ -6,8 +6,9 @@ import { fakeArcade, type FakeOptions, twoVisits } from "../../../../parts/seam/
 import { saveFaults } from "../../../../parts/save/index.ts"
 import { missingTokens } from "../../../../parts/shell/tokens.ts"
 import { GARDENS } from "../core/board.ts"
+import { FEATS } from "../core/feats.ts"
 import { type ChildId, childMove, replay, RIVALS } from "../core/rivals.ts"
-import { TOUR } from "../core/tour.ts"
+import { RIDDLE_STOP, TOUR } from "../core/tour.ts"
 import { fullSave } from "../full.ts"
 import { SAVE, type SaveData } from "../save.ts"
 import { WARDROBE } from "../wardrobe.ts"
@@ -72,7 +73,7 @@ test("a match is kept, reported and ended with its birds; it is no more in progr
   assert.equal(kept.won[0], how === "won" ? (mine >= 10 ? 3 : 2) : 0)
   const all = [...kept.news]
   assert.ok(all.length > 0)
-  assert.deepEqual([...seam.takeNews(2), ...seam.takeNews(99)], all, "each once, none lost")
+  assert.deepEqual([...seam.takeNews(2, { news: all }), ...seam.takeNews(99, { news: all })], all, "each once, none lost")
   assert.equal(seam.save.news.length, 0)
 })
 
@@ -95,6 +96,32 @@ test("a hint given is kept, even before the first move, and a match left behind 
     eased += Object.keys(seam.save.lost).length
   }
   assert.ok(eased > 0, "to one who was choosing")
+})
+
+test("a card shows only what is so of its own match: over careers, no feather that says won on one that was not, nor one found in another; and those there was no room for wait on their page", async () => {
+  let waited = 0
+  for (const [child, from] of [["careless", 0], ["middle", 500]] as const) {
+    const { seam } = await ready()
+    for (let i = 0; i < 60; i++) {
+      const { next } = seam
+      if (next === RIDDLE_STOP) {
+        seam.save.games += 1
+        continue
+      }
+      seam.beginRound()
+      const ended = seam.finish(through(seam.sit(next, from + i), 99, child))
+      const shown = seam.takeNews(ended.how === "won" ? 3 : 2, ended)
+      for (const key of shown.filter((k) => /^(feat|gold):/.test(k))) {
+        assert.ok(ended.news.includes(key), key)
+        const say = FEATS.find((f) => f.id === key.split(":")[1])?.say ?? ""
+        assert.ok(ended.how === "won" || !say.startsWith("won"), `${key} on a match that was ${ended.how}`)
+      }
+      waited = Math.max(waited, seam.newFeathers.length)
+    }
+    seam.seenFeathers()
+    assert.deepEqual([seam.newFeathers, seam.save.news.filter((k) => /^(feat|gold):/.test(k))], [[], []])
+  }
+  assert.ok(waited > 0)
 })
 
 test("a basket comes every few matches, and a right answer gives the next look, put on", async () => {

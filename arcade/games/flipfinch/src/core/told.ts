@@ -5,7 +5,7 @@ import type { Side } from "../../../../parts/turns/index.ts"
 import { birdOf, type State } from "./board.ts"
 
 export type Told = {
-  readonly kind: "many" | "ways" | "corner" | "nest" | "ahead" | "shut" | "all"
+  readonly kind: "found" | "many" | "ways" | "corner" | "nest" | "ahead" | "shut" | "all"
   /** After "You". */
   readonly say: string
   /** The tower as it stood then. */
