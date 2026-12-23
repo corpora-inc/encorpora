@@ -5,7 +5,7 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 
 import { pilot } from "./pilot.ts"
-import { BOUNCE_MIN, HERO_R, MIST_Y, PUFF_HOLD, pickAnchor, RANGE, Sim, type SimEvent, segmentDistance, TICK_HZ, touchesThorn } from "./sim.ts"
+import { BOUNCE_MIN, HERO_R, MIST_Y, PUFF_HOLD, pickAnchor, RANGE, Sim, type SimEvent, segmentDistance, TICK_HZ, touchesThorn, WAKE } from "./sim.ts"
 import { buildWorld, type LevelData, makeAnchor, makeThorn } from "./world.ts"
 
 const course = (over: Partial<LevelData> = {}): LevelData => ({
@@ -177,8 +177,35 @@ test("the mist pops Bobbin; endless stops at fallen and a revive floats Bobbin b
   assert.equal(sim.mode, "swing")
 })
 
+test("moon drops sleep until Bobbin has swung a full moment on one vine; tapping never wakes it", () => {
+  const world = () => buildWorld(course({ anchors: [[4, 12]], drops: [[14, 9]] }))
+  const held = new Sim(world(), { respawn: true })
+  const drop = held.world.drops[0]
+  let on = 0
+  for (let i = 0; i < 4 * TICK_HZ && !drop?.awake; i++) {
+    held.step(true)
+    on = held.mode === "swing" ? on + 1 : 0
+  }
+  assert.equal(drop?.awake, true)
+  assert.ok(Math.abs(on / TICK_HZ - WAKE) < 0.05, `woken after ${on / TICK_HZ} s`)
+
+  const tapped = new Sim(world(), { respawn: true })
+  for (let i = 0; i < 30 * TICK_HZ; i++) tapped.step(i % 96 < 78)
+  assert.ok(!tapped.world.drops[0]?.awake, "0.65 s at a time")
+
+  const asleep = new Sim(buildWorld(course({ anchors: [], drops: [[0.2, 9]] })), { respawn: true })
+  asleep.placeAt(0.2, 5)
+  asleep.mode = "air"
+  asleep.started = true
+  asleep.vy = 12
+  const events = run(asleep, 0.4, false)
+  assert.ok(kinds(events).includes("doze") && !kinds(events).includes("drop"))
+  assert.equal(asleep.dropsTaken, 0)
+})
+
 test("berries and moon drops are taken by flying through them", () => {
   const sim = new Sim(buildWorld(course({ anchors: [], berries: [[0.2, 7.5]], drops: [[0.2, 9]] })), { respawn: true })
+  for (const d of sim.world.drops) d.awake = true
   sim.placeAt(0.2, 5)
   sim.mode = "air"
   sim.started = true
@@ -247,4 +274,13 @@ test("holding on from rest grows a swing, wherever on the vine Bobbin hangs", ()
     }
     assert.ok(fastest > 9, `from ${off}: ${fastest.toFixed(1)} m/s`)
   }
+})
+
+test("what a sleeping drop had been is kept: a level's drops of before are still a child's, awake or not", () => {
+  const world = buildWorld(course({ anchors: [[4, 12]], drops: [[14, 9]] }))
+  for (const d of world.drops) d.owned = true
+  const sim = new Sim(world, { respawn: true })
+  const events = run(sim, 2, true)
+  assert.ok(!kinds(events).includes("wake"), "nothing wakes that is had")
+  assert.equal(world.drops[0]?.owned, true)
 })

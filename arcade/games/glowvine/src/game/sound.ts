@@ -47,6 +47,14 @@ export class Sound {
   nearly(): void {
     this.stage.action({ a: "nearly" })
   }
+  /** A moon drop wakes to the swing. */
+  wake(): void {
+    this.stage.action({ a: "wake" })
+  }
+  /** Touched while it sleeps. */
+  doze(): void {
+    this.stage.action({ a: "doze" })
+  }
   now(): void {
     this.stage.action({ a: "now" })
   }

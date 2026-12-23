@@ -4,7 +4,7 @@
 
 import type { LevelRef } from "../levels.ts"
 import { EndlessGrower, emptyWorld, type Way } from "../sim/endless.ts"
-import { type Moment, momentOf } from "../sim/aim.ts"
+import { type Dot, dropAhead, type Moment, momentOf, wayOf } from "../sim/aim.ts"
 import { learner, pilot, steady } from "../sim/pilot.ts"
 import { callOf, DT, GRAVITY, HERO_R, MIST_Y, Sim, type SimEvent } from "../sim/sim.ts"
 import { type Special, tonight } from "../sim/tonight.ts"
@@ -129,7 +129,7 @@ export class Run {
   private fx = 0
   private fy = 0
   /** The flight to the drop ahead; `now`: let go. Before that, how near the moment is, 0..1. */
-  aim: { readonly path: readonly { readonly x: number; readonly y: number }[]; readonly now: boolean; readonly near: number; readonly drop: number } | null = null
+  aim: { readonly way: readonly Dot[]; readonly now: boolean; readonly near: number; readonly ring: number; readonly drop: number } | null = null
   private moment: Moment | null = null
   private lookAgain = 0
   private told = 0
@@ -311,6 +311,7 @@ export class Run {
     }
     if (!this.piloted) this.tellStage()
     this.aim = this.teachAim ? this.aimNow() : null
+    this.camera.see = this.sim.mode === "swing" && this.sim.anchor ? (dropAhead(this.sim.world, this.sim.anchor.x)?.x ?? null) : null
     this.camera.follow(frame, dt, hx, hy, this.sim.vx, this.sim.vy, calm)
     this.feel(dt, hx, hy)
     // The friend dances round Bobbin in its own way; one that points flies out to a moon drop ahead and circles it.
@@ -370,7 +371,10 @@ export class Run {
       this.told = 2
       this.sound.now()
     }
-    return { path: m.path, now: left <= 0, near: Math.max(0, Math.min(1, 1 - left / 0.9)), drop: m.drop }
+    const drop = s.world.drops.find((d) => d.index === m.drop)
+    if (!drop) return null
+    // The ring draws in all the way, through the gold, and touches the drop at the very middle of the moment.
+    return { way: wayOf(m, s.t, s, s.world, drop), now: left <= 0, near: Math.max(0, Math.min(1, 1 - left / 0.9)), ring: Math.max(0, Math.min(1, (m.best - s.t) / 0.9)), drop: m.drop }
   }
 
   /** What a score should know of the moment. */
@@ -500,6 +504,15 @@ export class Run {
           this.hooks.onDrop(e.d)
           this.hooks.onCall(this.caller.say("drop"), false)
         }
+        break
+      case "wake":
+        p.burst(P.star, e.d.x, e.d.y, 10, 3.5, 0.8, 0.3, [pal.drop, "#ffffff"], 0)
+        p.spawn(P.ring, e.d.x, e.d.y, 0, 0, 0.6, 1.8, pal.drop)
+        if (!quiet) this.sound.wake()
+        break
+      case "doze":
+        for (let i = 0; i < 3; i++) p.spawn(P.fluff, e.d.x + 0.4 + i * 0.35, e.d.y + 0.5 + i * 0.3, 0.3, 0.9, 0.9 + i * 0.2, 0.16 + i * 0.06, "#c8d4ff", 0)
+        if (!quiet) this.sound.doze()
         break
       case "puff":
         p.burst(P.petal, e.a.x, e.a.y, 14, 4, 1.6, 0.2, ["#ffffff", "#f4f0ff"], -0.3)

@@ -96,7 +96,7 @@ function person(seed: number, lateS: number, sees: readonly [number, number], sw
       }
       if (goAt < 0 && sim.t >= lookAt) {
         // The eye runs ahead along the swing to where letting go meets the drop; the hand is a little early or late.
-        const moment = momentOf(sim, 0.02)
+        const moment = momentOf(sim, 0.02, false)
         lookAt = sim.t + 0.5
         if (moment) goAt = moment.best + (r() + r() - 1) * loose
       }
@@ -108,7 +108,7 @@ function person(seed: number, lateS: number, sees: readonly [number, number], sw
     lookAt = 0
     if (sim.mode === "air") {
       // On the way to one: no catching a vine short of it.
-      const drop = sim.world.drops.find((d) => !d.taken && !d.owned && !passed.has(d.index) && d.x > sim.x && d.x < sim.x + 10)
+      const drop = sim.world.drops.find((d) => d.awake && !d.taken && !d.owned && !passed.has(d.index) && d.x > sim.x && d.x < sim.x + 10)
       if (drop && sim.y > 3 && missOf(flight({ x: sim.x, y: sim.y, vx: sim.vx, vy: sim.vy }, sim.world), drop) < HIT) return false
       // Not flying past it: the bloom just before a drop is the one to catch.
       const next = sim.reachable()

@@ -102,7 +102,7 @@ export function readSave(data: unknown): SaveData {
     }
   }
   save.pod = int(d["pod"], 1000)
-  save.known = strs(d["known"], 200)
+  save.known = strs(d["known"], 200).map((k) => (k.startsWith("friend:") ? `friend:${RENAMED[k.slice(7)] ?? k.slice(7)}` : k))
   return save
 }
 

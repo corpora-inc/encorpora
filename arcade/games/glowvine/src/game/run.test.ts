@@ -6,7 +6,7 @@ import { test } from "node:test"
 
 import { LEVELS, type LevelRef } from "../levels.ts"
 import { endLine } from "./calls.ts"
-import type { Frame } from "./camera.ts"
+import type { Camera, Frame } from "./camera.ts"
 import { noHooks, PLACE_LONG, Run, type RunKind } from "./run.ts"
 import { learner, steady } from "../sim/pilot.ts"
 import type { StageAction, StageState } from "./score.ts"
@@ -122,6 +122,56 @@ test("the gold line can be seen and answered: a quarter of a second late takes t
   }
 })
 
+test("the sign keeps its promise however many drops a child has: answered a quarter of a second late it takes the drop, more than 85 in 100", () => {
+  for (const had of [0, 3, 6, 9, 11]) {
+    const signs = [1, 2, 3, 4, 5, 6].flatMap((n) => Array.from({ length: 8 }, (_, seed) => obey(n, seed + 1, had).signs).flat())
+    const took = signs.filter((s) => s.took).length
+    assert.ok(signs.length >= 30, `${had} drops: ${signs.length} signs`)
+    assert.ok(took / signs.length > 0.85, `${had} drops: ${took} of ${signs.length}`)
+  }
+})
+
+test("letting go as the ring touches the drop takes it, nine times in ten and better; the dots run from Bobbin to the drop", () => {
+  for (const had of [0, 6, 11]) {
+    let signs = 0
+    let took = 0
+    for (let n = 1; n <= 6; n++) for (let seed = 1; seed <= 8; seed++) {
+      const run = new Run(level(n), { fur: FURS[0] as (typeof FURS)[number], hat: HATS[0] as (typeof HATS)[number] }, GLOWS[0] as (typeof GLOWS)[number], noHooks, new Sound(null), { calm: () => false }, undefined, had)
+      run.teachAim = true
+      const hand = seed % 2 ? steady(seed) : learner(seed)
+      let quiet = 0
+      let before = 0
+      for (let i = 0; i < 100 * 60 && run.sim.mode !== "done"; i++) {
+        hand(run.sim)
+        let hold = hand(run.sim)
+        const aim = run.aim
+        if (quiet > 0) {
+          quiet -= 1 / 60
+          hold = run.sim.y < 2.5
+          if (quiet <= 0 && run.sim.dropsTaken !== before) took += 1
+        } else if (aim) {
+          hold = true
+          const first = aim.way[0]
+          const last = aim.way[aim.way.length - 1]
+          const drop = run.sim.world.drops.find((d) => d.index === aim.drop)
+          assert.ok(first && last && drop)
+          assert.ok(Math.hypot(first.x - run.sim.x, first.y - run.sim.y) < 1.5, `level ${n}: the first dot is ${Math.hypot(first.x - run.sim.x, first.y - run.sim.y).toFixed(1)} m from Bobbin`)
+          assert.ok(Math.hypot(last.x - drop.x, last.y - drop.y) < 0.5, `level ${n}: the last dot is ${Math.hypot(last.x - drop.x, last.y - drop.y).toFixed(1)} m from the drop`)
+          if (aim.ring === 0) {
+            hold = false
+            signs += 1
+            before = run.sim.dropsTaken
+            quiet = 1.6
+          }
+        }
+        run.update(1 / 60, hold, FRAME)
+      }
+    }
+    assert.ok(signs >= 25, `${signs} signs`)
+    assert.ok(took / signs >= 0.9, `${had} drops: ${took} of ${signs}`)
+  }
+})
+
 test("the sign lasts a third of a second and more, when nobody answers it", () => {
   const lengths: number[] = []
   for (let n = 1; n <= 6; n++) for (let seed = 1; seed <= 6; seed++) {
@@ -197,4 +247,32 @@ test("coming back in the air, a tap sets the flight going and is not a catch", (
 test("the end card praises a flight, and nothing when nothing was flown", () => {
   assert.equal(endLine({ finished: 0, drops: 0, berries: 0, best: 0 }), null)
   assert.equal(typeof endLine({ finished: 0, drops: 0, berries: 3, best: 0 }), "string")
+})
+
+test("at the gold line the moon drop and Bobbin are both on the screen, on an upright phone and a sideways one", () => {
+  for (const frame of [FRAME, { ...FRAME, width: 390, height: 844 }, { ...FRAME, width: 320, height: 568 }, { ...FRAME, width: 568, height: 276 }]) {
+    let seen = 0
+    for (let n = 1; n <= 5; n++) {
+      for (let seed = 1; seed <= 4; seed++) {
+        const run = new Run(level(n), { fur: FURS[0] as (typeof FURS)[number], hat: HATS[0] as (typeof HATS)[number] }, GLOWS[0] as (typeof GLOWS)[number], noHooks, new Sound(null), { calm: () => false })
+        run.teachAim = true
+        run.snapCamera(frame)
+        const hand = steady(seed, 1)
+        let gold = 0
+        for (let i = 0; i < 60 * 60 && run.sim.mode !== "done"; i++) {
+          hand(run.sim)
+          run.update(1 / 60, hand(run.sim), frame)
+          gold = run.aim?.now ? gold + 1 : 0
+          if (gold !== 1) continue
+          const { camera } = run as unknown as { camera: Camera }
+          const drop = run.sim.world.drops.find((d) => d.index === run.aim?.drop)
+          const half = frame.width / camera.ppm / 2
+          seen += 1
+          assert.ok(drop && drop.x + 0.6 < camera.x + half, `level ${n}, seed ${seed}, ${frame.width}x${frame.height}: the drop is ${((drop?.x ?? 0) - camera.x - half).toFixed(1)} m past the edge`)
+          assert.ok(run.sim.x - 0.5 > camera.x - half, `level ${n}: Bobbin is off the left edge`)
+        }
+      }
+    }
+    assert.ok(seen > 10, `${seen}`)
+  }
 })

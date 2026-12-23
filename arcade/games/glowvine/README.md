@@ -10,13 +10,21 @@ the next note of a tune.
 Moon drops (three a level) are what there is to aim for. The first of all is
 in the cradle of the first swing, the early ones on the good line, the later
 ones high over a bloom or low under a bramble, with berries leading to them.
-Until a child has twelve, the way is shown: dots along the flight to come light
-up one by one, a ring draws in on the drop, two notes rise, and dots and ring
-turn gold when it is time to let go. The gold lasts a third of a second or
-more, and a child who answers it a quarter of a second late still has the drop
-(four times in five and better, `src/game/run.test.ts`), for a drop floats to
-meet Bobbin from further off the fewer a child has (`callOf`). With twelve it
-is the child's own eye. One had already hangs there as a pale
+They sleep. One full swing on one vine (0.8 s, `WAKE`) wakes the garden's
+drops: they are dim and breathe little z's, and open their eyes with a ring of
+light and two notes. A quick, sure hand need not swing so long: two vines in a
+row, each caught as the button goes down, and the button then left up, wake the
+drops ahead of that flight (`SURE`). A finger that only taps goes by them
+asleep, and hears one murmur.
+
+Until a child has twelve, the way is shown, whole: small dots along the rest of
+the swing, larger ones along the flight, up to the drop. Two notes rise, and
+dots and ring turn gold when it is time to let go. The sign is tried out before
+it is shown (`momentOf`): a child who answers it a quarter of a second late has
+the drop, and so has one who lets go as the ring touches it, nine times in ten
+and better at every count of drops (`src/game/run.test.ts`). After a real swing
+a drop floats to meet Bobbin, from further off the fewer a child has (`callOf`).
+With twelve it is the child's own eye. One had already hangs there as a pale
 outline, and its moon at the top is ringed. Berries mark the easy line between blooms. Red caps bounce
 Bobbin back up. Puffs hold for a moment and then blow away. Some blooms
 drift. Brambles pop Bobbin, and so does the mist at the bottom. In a level
@@ -90,11 +98,11 @@ without something new before the fiftieth.
 | By session | New things so far | Come since the last row |
 |---|---|---|
 | 1 | 15 | level 1, a place: Dusk Meadow, level 2, level 3, Endless, level 4, fur: mint, fur: berry, fur: ember, hat: acorn, hat: beanie, glow: rose, glow: lilac, fur: moss, trail: petals |
-| 5 | 48 | level 5, level 6, a place: Lantern Falls, Tonight's garden, level 7, level 8, fur: sky, hat: flowers, glow: aqua, hat: feather, level 9, level 10, level 11, a place: Starfall Peaks, level 12, hat: bell, trail: stars, level 13, level 14, level 15, fur: night, glow: ember, glow: frost, trail: bubbles, trail: leaves, level 16, a place: Breezy Moor, level 17, level 18, level 19, level 20, hat: wizard, trail: notes |
-| 10 | 84 | level 21, a place: Snapdragon Dell, level 22, level 23, level 24, fur: coral, fur: storm, hat: mushroom, level 25, level 26, a place: Ring Canyon, level 27, level 28, level 29, glow: rainbow, level 30, a garden: Moonfall night, level 31, a place: Frost Hollow, level 32, level 33, fur: gold, hat: crown, hat: snap, trail: snow, level 34, level 35, level 36, a place: Comet Garden, level 37, level 38, hat: earmuffs, level 39, level 40, glow: moss, friend: pim |
-| 20 | 96 | a garden: Berry rain, trail: hearts, friend: dot, friend: zizz, a garden: Dragon night, fur: snow, hat: lantern, friend: skim, a garden: Dandelion night, trail: rainbow, friend: lum, a garden: Windy night |
-| 50 | 118 | friend: flit, glow: aurora, a garden: Night of rings, friend: hoot, a garden: Dancing blooms, hat: halo, fur: twilight, friend: wobble, a garden: Big cap night, friend: trundle, trail: moons, friend: pip, friend: fold, glow: galaxy, friend: mizzle, glow: candy, friend: whirr, friend: curl, glow: sunset, fur: peach, trail: comets, friend: bristle |
-| 100 | 125 | trail: confetti, fur: comet, friend: twink, glow: ocean, fur: opal, hat: comet, glow: firework |
+| 5 | 51 | level 5, level 6, a place: Lantern Falls, Tonight's garden, level 7, level 8, level 9, fur: sky, hat: flowers, glow: aqua, hat: feather, hat: bell, level 10, level 11, a place: Starfall Peaks, level 12, level 13, glow: ember, trail: stars, level 14, level 15, level 16, a place: Breezy Moor, level 17, level 18, fur: night, hat: wizard, glow: frost, trail: leaves, trail: notes, level 19, level 20, level 21, a place: Snapdragon Dell, level 22, fur: coral |
+| 10 | 83 | level 23, level 24, level 25, level 26, a place: Ring Canyon, level 27, glow: rainbow, fur: storm, hat: mushroom, level 28, level 29, level 30, level 31, a place: Frost Hollow, fur: gold, hat: crown, level 32, level 33, a garden: Moonfall night, level 34, level 35, level 36, a place: Comet Garden, hat: earmuffs, hat: snap, trail: snow, level 37, level 38, level 39, level 40, glow: moss, friend: pim |
+| 20 | 97 | a garden: Berry rain, trail: bubbles, trail: hearts, fur: snow, friend: dot, friend: zizz, a garden: Dragon night, hat: lantern, hat: halo, friend: skim, a garden: Dandelion night, trail: rainbow, friend: lum, a garden: Windy night |
+| 50 | 119 | friend: flit, glow: aurora, a garden: Night of rings, glow: galaxy, friend: hoot, a garden: Dancing blooms, fur: twilight, friend: wobble, a garden: Big cap night, friend: trundle, trail: moons, friend: pip, friend: fold, friend: mizzle, glow: candy, trail: comets, friend: whirr, friend: curl, glow: sunset, fur: peach, fur: comet, friend: bristle |
+| 100 | 124 | trail: confetti, friend: twink, glow: ocean, fur: opal, glow: firework |
 
 ## Its sound
 
@@ -104,8 +112,9 @@ a system, a pace, instruments and a form of its own for each of the eight places
 and for tonight's garden. It thickens with a run of sweet releases, thins after
 a fall, and darkens low over the mist. Each catch plays the next step of a tune.
 A sweet release slides up to a note that hangs in the air, and the next catch
-answers it: that is the sound of this game. `src/game/score.test.ts` holds what
-play says to it.
+answers it: that is the sound of this game. At the lantern the last nine
+catches come back in the scale of the place they were played in.
+`src/game/score.test.ts` holds what play says to it.
 
 ## The seam with AMP
 
@@ -160,6 +169,8 @@ play says to it.
   score is told of play (states, and each action with its pitch), and
   `seam.ts` the save, rounds, offers and the shop (tested against a fake
   `Arcade` in `seam.test.ts`).
+- `tools/plain.ts`: simulated children who guess at the swing, for the proofs that
+  looking pays (`src/fair.test.ts`).
 - `tools/solve.ts`: the level solver. `tools/durations.ts`: how long each
   level takes the solver, the pilot, a steady child and a learning child.
   `tools/layout.ts`: the layout test.

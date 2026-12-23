@@ -49,7 +49,7 @@ export type Hoop = { readonly x: number; readonly y: number; readonly r: number;
 
 export type Berry = { readonly x: number; readonly y: number; taken: boolean }
 /** `owned`: the child has it from an earlier flight. It hangs there pale, and can be taken again. */
-export type Drop = { x: number; y: number; readonly index: number; taken: boolean; owned?: boolean }
+export type Drop = { x: number; y: number; readonly index: number; taken: boolean; owned?: boolean; /** Woken by a full swing on the vine before it: asleep, it cannot be taken. */ awake?: boolean }
 export type Perch = { readonly x: number; readonly y: number; lit: boolean }
 
 export type World = {

@@ -9,7 +9,9 @@ import { LEVELS } from "./levels.ts"
 import { BLIND, CHILDREN, endlessDistance, flyDrops, levelTime, type Player } from "../tools/fair.ts"
 import { scoreOf } from "./game/seam.ts"
 import { learner as learnerHand, steady as steadyHand, tapper, young as youngHand } from "./sim/pilot.ts"
-import { Sim, TICK_HZ } from "./sim/sim.ts"
+import { learner as plainLearner, quick as plainQuick, swift as plainSwift, young as plainYoung } from "../tools/plain.ts"
+import { bitCount } from "./save.ts"
+import { CALLS_UNTIL, callOf, Sim, TICK_HZ } from "./sim/sim.ts"
 import { buildWorld } from "./sim/world.ts"
 
 const { steady, learner, young } = CHILDREN as Record<"steady" | "learner" | "young", Player>
@@ -96,29 +98,66 @@ test("nobody hangs on one vine for ever: no simulated flight stays thirty second
   }
 })
 
-test("looking pays in every flight: a learner takes more moon drops than any blind finger, and brings home nearly twice the score", () => {
-  const bring = (who: (seed: number) => (sim: Sim) => boolean) => {
-    let drops = 0
-    let score = 0
-    let flights = 0
-    for (const level of LEVELS) {
-      for (let seed = 1; seed <= 6; seed++) {
-        const sim = new Sim(buildWorld(level.data), { respawn: true })
-        const press = who(seed)
-        for (let t = 0; t < 150 * TICK_HZ && sim.mode !== "done"; t++) sim.step(press(sim))
-        const n = sim.world.drops.filter((d) => d.taken).length
-        flights += 1
-        drops += n
-        if (sim.mode === "done") score += scoreOf(sim.dropsTaken, sim.falls)
-      }
+/** Blind beats slower than any in `BLIND`: a finger that holds long enough to wake the moon drops, and still does not look. */
+const SLOW = [
+  [0.9, 1.3],
+  [1.2, 1.6],
+] as const
+
+/** What a flight brings, over some levels; `had`: how many drops the child has, which says how far one floats. */
+function bring(levels: typeof LEVELS, who: (seed: number) => (sim: Sim) => boolean, seeds: number, had: number) {
+  let drops = 0
+  let score = 0
+  let seconds = 0
+  for (const level of levels) {
+    for (let seed = 1; seed <= seeds; seed++) {
+      const sim = new Sim(buildWorld(level.data), { respawn: true, call: callOf(had) })
+      const press = who(seed)
+      for (let t = 0; t < 150 * TICK_HZ && sim.mode !== "done"; t++) sim.step(press(sim))
+      drops += bitCount(sim.dropsTaken)
+      seconds += sim.t
+      if (sim.mode === "done") score += scoreOf(sim.dropsTaken, sim.falls)
     }
-    return { drops: drops / flights, score: score / flights }
   }
-  const learner = bring((seed) => learnerHand(seed, 0.8))
-  // The quick beats take half as many as these (tools/fair.ts has them all).
-  for (const [on, every] of BLIND.filter(([on]) => on >= 0.3)) {
-    const blind = bring((seed) => tapper(on, every, seed))
-    assert.ok(learner.drops > blind.drops, `tapping ${on}/${every} takes ${blind.drops.toFixed(2)}, a learner ${learner.drops.toFixed(2)}`)
-    assert.ok(learner.score > blind.score * 1.7, `tapping ${on}/${every} brings ${blind.score.toFixed(2)}, a learner ${learner.score.toFixed(2)}`)
+  const flights = levels.length * seeds
+  return { drops: drops / flights, minute: (drops / seconds) * 60, score: score / flights }
+}
+
+// The child here only guesses at the swing (tools/plain.ts): seven drops in ten seen, a quarter of a second late.
+test("looking pays: a learner who guesses takes more moon drops than any blind finger, quick or slow, in a flight and in a minute, and brings a far better score", () => {
+  const learner = bring(LEVELS, (seed) => plainLearner(seed, 0.7), 6, CALLS_UNTIL)
+  assert.ok(learner.drops >= 1.35, `a learner takes ${learner.drops.toFixed(2)}`)
+  for (const [on, every] of [...BLIND, ...SLOW]) {
+    const blind = bring(LEVELS, (seed) => tapper(on, every, seed), 2, CALLS_UNTIL)
+    const said = `tapping ${on}/${every}: ${JSON.stringify(blind)}, a learner ${JSON.stringify(learner)}`
+    assert.ok(learner.drops > blind.drops * 1.15, said)
+    assert.ok(learner.minute > blind.minute * 2, said)
+    assert.ok(learner.score > blind.score * 1.7, said)
+  }
+})
+
+test("aiming shows from the first: on levels 1 to 6, drops floating, a learner who aims takes more than one who does not and than any blind finger; a young one is never left without for long", () => {
+  const early = LEVELS.slice(0, 6)
+  const aims = bring(early, (seed) => plainLearner(seed, 0.7), 12, 0)
+  const not = bring(early, (seed) => plainLearner(seed), 12, 0)
+  const young = bring(early, (seed) => plainYoung(seed, 0.4), 12, 0)
+  assert.ok(aims.drops > not.drops * 1.2, `aiming ${aims.drops.toFixed(2)}, not ${not.drops.toFixed(2)}`)
+  assert.ok(young.drops >= 1.4, `a young child ${young.drops.toFixed(2)}`)
+  for (const [on, every] of [...BLIND, ...SLOW]) {
+    const blind = bring(early, (seed) => tapper(on, every, seed), 6, 0)
+    assert.ok(aims.drops > blind.drops * 1.12 && aims.minute > blind.minute * 2, `tapping ${on}/${every} ${JSON.stringify(blind)}, aiming ${JSON.stringify(aims)}`)
+  }
+})
+
+test("a quick, careful child loses nothing to the sleeping drops: in short swings, and with never a whole one, it takes what it took when they were always awake", () => {
+  // Measured in the game before drops slept, on the same levels: 1.66 a flight and 2.31 a minute; and, let go of by 0.75 s every time, 1.27 and 1.11.
+  const short = bring(LEVELS, (seed) => plainQuick(seed, 0.95), 3, CALLS_UNTIL)
+  assert.ok(short.drops >= 1.66 && short.minute >= 2.31, JSON.stringify(short))
+  const swift = bring(LEVELS, (seed) => plainSwift(seed, 0.95), 2, CALLS_UNTIL)
+  assert.ok(swift.drops >= 1.2 && swift.minute >= 1.05, JSON.stringify(swift))
+  // And tapping brings it to no more than half of that.
+  for (const [on, every] of BLIND) {
+    const blind = bring(LEVELS, (seed) => tapper(on, every, seed), 2, CALLS_UNTIL)
+    assert.ok(blind.drops < swift.drops * 0.6, `tapping ${on}/${every}: ${JSON.stringify(blind)}`)
   }
 })

@@ -27,6 +27,8 @@ import { fileURLToPath } from "node:url"
 
 import { startDevhost } from "../../../devhost/src/server.ts"
 import { fullSave } from "../src/full.ts"
+import { SPECIALS } from "../src/sim/tonight.ts"
+import { ITEMS } from "../src/wardrobe.ts"
 
 const HERE = fileURLToPath(new URL("..", import.meta.url))
 const PLAYWRIGHT = join(HERE, "..", "..", "check", "node_modules", "playwright", "index.mjs")
@@ -374,6 +376,23 @@ async function main(): Promise<void> {
     await page.waitForTimeout(1800)
     await sweep("flying together")
     await autopilot(false)
+
+    // The gardens with a rule of their own, each on its night, flown a little way.
+    for (const [i, special] of SPECIALS.entries()) {
+      const save = { ...fullSave(), nights: 6 + i * 3, night: { day: "", d: 0, done: false }, friend: ITEMS.filter((x) => x.shelf === "friend")[i * 2 + 1]?.id ?? "none" }
+      await page.setViewportSize(i % 2 ? { width: 832, height: 384 } : { width: 390, height: 844 })
+      await page.evaluate((text: string) => void (window as unknown as { devhost: { seedSave(data: unknown): void } }).devhost.seedSave(JSON.parse(text)), JSON.stringify(save))
+      await page.waitForTimeout(2500)
+      await game().waitForSelector(".screen.home .tile.night")
+      await autopilot(true)
+      await game().click(".screen.home .tile.night")
+      await game().waitForSelector(".hud:not([hidden])")
+      await page.waitForTimeout(6000)
+      expect(`${special.name} is flown`, await game().evaluate(() => document.querySelector(".screen.home") === null || document.querySelector(".hud:not([hidden])") !== null))
+      await page.screenshot({ path: join(SHOTS, `garden-${special.id}.png`) })
+      await autopilot(false)
+    }
+    await page.setViewportSize({ width: w0, height: h0 })
 
     await host$("timeUp()")
     await game().waitForSelector(".end-card")
