@@ -138,7 +138,18 @@ export function mergeDeep(mine: Deep, theirs: Deep): Deep {
 export const divers = (d: Deep): readonly Diver[] => DIVERS.filter((x) => clearsOf(d.cleared) >= x.at)
 export const trails = (d: Deep): readonly Trail[] => TRAILS.filter((x) => d.wishes >= x.at)
 
-export type News = { readonly kind: "creature" | "guardian" | "depth" | "water" | "diver" | "trail" | "lantern"; readonly id: string; readonly says: string }
+export type News = { readonly kind: "creature" | "guardian" | "depth" | "water" | "diver" | "trail" | "lantern" | "light" | "best"; readonly id: string; readonly says: string }
+
+/** One line about each creature, not one for every lantern: who was met, or the brightest lantern lit. */
+export function joinNews(news: readonly News[]): News[] {
+  const about = (n: News) => (n.kind === "creature" || n.kind === "guardian" ? n.id : n.kind === "lantern" ? (n.id.split(":")[0] as string) : null)
+  const met = new Set(news.filter((n) => n.kind === "creature" || n.kind === "guardian").map((n) => n.id))
+  return news.filter((n, i) => {
+    if (n.kind !== "lantern") return true
+    const who = about(n) as string
+    return !met.has(who) && !news.slice(i + 1).some((m) => m.kind === "lantern" && about(m) === who)
+  })
+}
 
 export type Dive = {
   readonly water: number

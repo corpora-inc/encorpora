@@ -360,6 +360,13 @@ vec4 beast(int id, vec2 p, float t, vec3 c) {
     lay(o, deep, cap(p, vec2(0.62, 0.00), vec2(0.40, -0.05), 0.012));
     lay(o, deep, cap(p, vec2(0.62, -0.05), vec2(0.42, -0.14), 0.012));
     eye(o, p, vec2(0.42, 0.22), 0.13);
+  } else if (id == 37) {                           // ink: a fat round drop with a dark heart, trailing two more
+    lay(o, vec3(1.0, 0.93, 0.95), length(p - vec2(-0.82, 0.03 * sin(t * 3.0))) - 0.13);
+    lay(o, vec3(1.0, 0.93, 0.95), length(p - vec2(-0.48, 0.05 * sin(t * 3.0 + 1.0))) - 0.22);
+    lay(o, vec3(1.0, 0.93, 0.95), length(p - vec2(0.24, 0.0)) - 0.60);
+    lay(o, c, length(p - vec2(0.24, 0.0)) - 0.49);
+    lay(o, vec3(0.10, 0.02, 0.12), length(p - vec2(0.26, -0.02)) - 0.32);
+    lay(o, c, length(p - vec2(-0.48, 0.05 * sin(t * 3.0 + 1.0))) - 0.13);
   } else {                                         // chest
     ink(o, c, max(abs(p.x) - 0.78, abs(p.y + 0.24) - 0.40));
     ink(o, c * 1.2, max(ell(p, vec2(0.0, 0.14), vec2(0.82, 0.56)), -p.y + 0.12));

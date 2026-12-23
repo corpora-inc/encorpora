@@ -213,7 +213,7 @@ for (const [i, w] of WATERS.entries()) {
     if (g.E.pool.alive[guard] === 1) g.slay(guard)
     assert.equal(g.dive.cleared, true)
     g.hurt(1e9)
-    g.ui.onRestart()
+    g.wallT += 1; g.ui.onRestart()
     assert.equal(g.progress.deep.cleared[i], 1)
   })
 }

@@ -27,6 +27,10 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls: string, text?: s
   return e
 }
 
+/** A trail's colour, for a dot on a page. */
+export const trailPaint = (t: (typeof TRAILS)[number]): string =>
+  t.id === "rainbow" ? "conic-gradient(#ff5a5a,#ffd84a,#5aff8a,#5ac8ff,#b06aff,#ff5a5a)" : `rgb(${t.col.map((x) => Math.round(x * 255)).join(",")})`
+
 export class Shelf {
   readonly row: HTMLElement
   readonly sheet: HTMLElement
@@ -79,7 +83,9 @@ export class Shelf {
       const by = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0
       if (by === 0) return
       e.preventDefault()
-      moveFocus(this.sheet, by)
+      // The book has nothing to choose: its arrows turn it, a good half page at a time.
+      if (this.page === "book") this.body.scrollTop += by * this.body.clientHeight * 0.6
+      else moveFocus(this.sheet, by)
     }
   }
 
@@ -220,7 +226,7 @@ export class Shelf {
       b.type = "button"
       b.disabled = !open
       b.setAttribute("aria-label", open ? t.name : "Not found yet")
-      if (open) b.style.background = t.id === "rainbow" ? "conic-gradient(#ff5a5a,#ffd84a,#5aff8a,#5ac8ff,#b06aff,#ff5a5a)" : `rgb(${t.col.map((x) => Math.round(x * 255)).join(",")})`
+      if (open) b.style.background = trailPaint(t)
       b.onclick = () => this.onTrail(t.id)
       row.appendChild(b)
     }

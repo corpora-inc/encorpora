@@ -64,7 +64,7 @@ test("kept five times over, a dive is counted once", () => {
   g.keepDive(false)
   g.invuln = 0
   g.hurt(1e6)
-  g.ui.onRestart()
+  g.wallT += 1; g.ui.onRestart()
   assert.equal(h.kept().runs, 1)
   assert.equal(h.kept().slain, 60)
   assert.equal(h.kept().deep?.cleared[0], 1)
@@ -87,7 +87,7 @@ test("with RISE AGAIN on offer, the map still chooses the next dive", () => {
   g.invuln = 0
   g.hurt(1e6)
   g.ui.onChooseWater(1)
-  g.ui.onRestart()
+  g.wallT += 1; g.ui.onRestart()
   assert.equal(g.dive.stage.water, 1)
 })
 
@@ -160,7 +160,7 @@ test("after a revive, the last card tells only what is new since the fallen one"
   const news = () => (h.told.last("showOver")?.[2] as { news: { says: string }[] }).news.map((n) => n.says)
   fall()
   assert.ok(news().includes("KELP WOOD IS OPEN"))
-  g.ui.onRevive()
+  g.wallT += 1; g.ui.onRevive()
   await settle()
   g.endMoment(g.moment.id)
   g.dive.lit["husk"] = 1

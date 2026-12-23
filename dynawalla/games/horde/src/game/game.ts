@@ -27,7 +27,7 @@ import { contactHarm, shotHarm } from "./damage.ts"
 import { bloomScale, clusterDeaths, type Death, type FxBudget, fxBudget, shareBudget } from "./effects.ts"
 import { Feel } from "./feel.ts"
 import { deal, deckXp, type Ranks, treasure } from "./deck.ts"
-import { type Deep, DIVERS, divers, freshDeep, type Mercy, mercy, type News, recordDive, TRAILS, trails } from "./deep.ts"
+import { type Deep, DIVERS, divers, freshDeep, type Mercy, mercy, joinNews, type News, recordDive, TRAILS, trails } from "./deep.ts"
 import { guardianOf, isOpen, kindOf, nextStage, type Stage, Tides, toughness, type Water, WATERS } from "./waters.ts"
 import { type Doings, makeWish, type Wish, wishAt, type WishKind } from "./wishes.ts"
 import { Words } from "./words.ts"
@@ -63,6 +63,12 @@ const PILOT_TIRES = 22
 const PILOT_HARM = 6
 /** A child steering has a finger down when cards arrive: they take no press this soon. */
 const CARD_GUARD_SECONDS = 0.4
+/** The same for the end card, whose button in the middle asks for a problem. */
+const OVER_GUARD_SECONDS = 0.45
+/** Seconds the diver lies still before a hand shows how to swim. */
+const STILL_SECONDS = 3
+/** Into a first dive: after its burst nothing more comes, and nothing hurts, until the child has swum. */
+const LESSON_AT = 3.2
 /** The longest a first dive waits for the save. */
 const SAVE_WAIT_SECONDS = 5
 /** The longest the first picture stays dark while its look is chosen. */
@@ -134,6 +140,12 @@ type Dive = {
   earned: number
   /** News already on a card. */
   readonly told: Set<string>
+  /** What the end card said, to say again if it comes back. */
+  card: News[] | null
+  /** A child's very first dive, until they swim. */
+  lesson: boolean
+  /** Seconds the diver has lain still. */
+  still: number
   readonly does: "slide" | "pup" | null
   /** PIP: seconds of slide left, and the way it goes. */
   slide: number
@@ -191,12 +203,18 @@ export class Game {
   private sealAsked = false
   /** A revive was won and the light is on its way up. */
   private rising = false
+  /** News no card has had room for yet. */
+  private readonly untold: News[] = []
+  /** The way the teaching hand pulls now, so the page is told only of a change. */
+  private teaching: number | null = null
   /** What each great wave has already reached, by its place in the pool. */
   private readonly swept: (Set<number> | undefined)[] = []
   /** The save has answered. */
   private loaded = false
   /** DIVE was pressed before it did. */
   private eager = false
+  /** This child has swum: the first lesson is over, for good. */
+  private swum = false
   /** The sea is still dark, while the governor sees what this device can draw. */
   private settling = false
   /** When the diver fell, on the game's clock. */
@@ -513,7 +531,7 @@ export class Game {
       this.sayDive()
     }
     this.ui.onRestart = () => {
-      if (this.play && (this.mode !== "over" || this.play.over || this.asking)) return
+      if (this.play && (this.mode !== "over" || this.play.over || this.asking || this.overTooSoon())) return
       // From the fallen panel with the revive still on offer: the run counts
       // as it stood. Diving again is free and immediate either way.
       if (this.play) this.closeRun("fell")
@@ -772,7 +790,9 @@ export class Game {
     // — on the first frame the game is back in ordinary play — and never in the
     // middle of the step that earned it. See `levelup.ts`.
     // And never over the farewell: the last gems still count, and deal nothing.
-    if (!reading && this.finale <= 0 && this.levels.take(this.mode)) this.levelUp()
+    // Nor over the first lesson: a child swims before they are asked to choose.
+    if (!reading && this.finale <= 0 && !this.dive?.lesson && this.levels.take(this.mode)) this.levelUp()
+    if (this.play) this.showHand()
 
     // Every creature slain counts at once, written at most once a frame.
     if (this.kills !== this.shownKills) {
@@ -863,7 +883,8 @@ export class Game {
     // reward for reaching the core.
     const pdt = rawDt * (0.62 + 0.38 * this.timeScale)
 
-    if (this.mode === "play") this.runT += dt
+    // A first dive waits, after its burst, for the child to find out how to swim.
+    if (this.mode === "play" && !this.waits()) this.runT += dt
     const minutes = this.minutes()
 
     this.movePlayer(pdt)
@@ -884,7 +905,7 @@ export class Game {
         this.sweep -= dt
         for (let k = 0; k < this.G.pool.cap; k++) if (this.G.pool.alive[k] === 1) this.G.pulled[k] = 1
       }
-      if (!this.windDown && this.finale <= 0) this.director(dt, minutes)
+      if (!this.windDown && this.finale <= 0 && !this.waits()) this.director(dt, minutes)
       this.regen(dt)
       this.checkCore()
       if (this.dive && this.finale <= 0) this.waterStep(dt, minutes)
@@ -928,6 +949,14 @@ export class Game {
     this.pvx = d.vx
     this.pvy = d.vy
     if (st.mag > 0.02) this.pAng = Math.atan2(this.pvy, this.pvx)
+    if (this.dive) {
+      this.dive.still = st.mag > 0.2 ? 0 : this.dive.still + dt
+      if (st.mag > 0.2 && this.dive.lesson) {
+        this.dive.lesson = false
+        this.swum = true
+        this.invuln = Math.max(this.invuln, 1.5)
+      }
+    }
 
     // Wake bubbles.
     if (st.mag > 0.3 && this.rng() < 0.5) {
@@ -937,6 +966,27 @@ export class Game {
         0.5, 5 + this.rng() * 4, ...this.trailColour(), SHAPE.DISC, 0.3,
       )
     }
+  }
+
+  /** The first lesson: the burst has been, and the water waits for a first stroke. */
+  private waits(): boolean {
+    return this.dive !== null && this.dive.lesson && this.runT >= LESSON_AT
+  }
+
+  /** The hand that shows how to swim: early in a first dive, and whenever the diver has lain still a while. */
+  private showHand(): void {
+    const d = this.dive
+    const on = d !== null && this.mode === "play" && this.finale <= 0 && !this.pilot && !this.stressed && (d.lesson ? this.runT > 1 : d.still > STILL_SECONDS)
+    let way: number | null = null
+    if (on) {
+      const g = this.nearGem(this.px, this.py, 900)
+      const angle = g >= 0 ? Math.atan2(this.G.y[g] - this.py, this.G.x[g] - this.px) : 0.6
+      way = (Math.round((angle * 4) / Math.PI) * Math.PI) / 4
+    }
+    // One way for as long as it is up: a hand that turns with every gem teaches nothing.
+    if ((way === null) === (this.teaching === null)) return
+    this.teaching = way
+    this.ui.setTeach(way)
   }
 
   private buildGrid(): void {
@@ -1747,7 +1797,9 @@ export class Game {
   private hurt(amount: number, harm = shotHarm(amount, this.build.stats.armor)): void {
     if (this.invuln > 0 || this.mode !== "play") return
     // Under stress the diver stays in the swarm for as long as frames are timed.
+    // And nothing hurts a child who has not yet found out how to swim.
     if (this.stressed) return
+    if (this.dive?.lesson) return
     const s = this.build.stats
     s.hp -= harm
     if (this.dive) this.dive.unhurt = 0
@@ -2414,6 +2466,7 @@ export class Game {
   private revive(): void {
     this.revives++
     this.rising = false
+    if (this.dive) this.dive.card = null
     this.ui.hideRift()
     this.mode = "play"
     this.lastT = performance.now()
@@ -2598,6 +2651,11 @@ export class Game {
     const EB = this.EB
     for (let i = 0; i < EB.pool.cap; i++) {
       if (EB.pool.alive[i] === 0) continue
+      if (this.play) {
+        // Round and dark-hearted, with a tail: nothing that hurts is shaped like a gem.
+        r.sprite(EB.x[i], EB.y[i], 21, 21, Math.atan2(EB.vy[i], EB.vx[i]), 1, 0.22, 0.42, 1, LOOK.INK, this.reduced ? 0 : t * 2, 0)
+        continue
+      }
       r.sprite(EB.x[i], EB.y[i], 11, 11, t * 4, 1, 0.34, 0.24, 0.95, SHAPE.SHARD, 0.3, 0.2)
       r.sprite(EB.x[i], EB.y[i], 26, 26, 0, 1, 0.3, 0.2, 0.28, SHAPE.DISC, 1.9, 0)
     }
@@ -2851,7 +2909,8 @@ export class Game {
       stage, water, tides: new Tides(water.rule, stage.depth, this.rng), // With OLD ROLY the fight is the hard part: the water round him is never tougher than the fifth depth's.
       tough: toughness(guardianOf(stage) === "roly" ? 5 : stage.depth, stage.water), mercy: mercy(this.progress.deep),
       wish: makeWish(stage, deep.wishes, this.lastWish, this.rng), wished: false, cleared: false, guardAt: stage.depth === 1 || guardianOf(stage) === "roly" ? GUARD_FIRST : GUARD_AT, guards: 0,
-      lit: {}, gems: 0, cores: 0, burst: 0, bestBurst: 0, burstT: 0, unhurt: 0, bestUnhurt: 0, chimes: 0, clearT: 0, hush: 0, had: this.progress, earned: 0, told: new Set(), does: diver.does ?? null, slide: -SLIDE_REST, slideX: 0, slideY: 0, pupX: 0, pupY: 0, pupT: 0,
+      lit: {}, gems: 0, cores: 0, burst: 0, bestBurst: 0, burstT: 0, unhurt: 0, bestUnhurt: 0, chimes: 0, clearT: 0, hush: 0, had: this.progress, earned: 0, told: new Set(), card: null,
+      lesson: this.progress.runs === 0 && !this.swum && !this.stressed, still: 0, does: diver.does ?? null, slide: -SLIDE_REST, slideX: 0, slideY: 0, pupX: 0, pupY: 0, pupT: 0,
     }
   }
 
@@ -3538,13 +3597,63 @@ export class Game {
     this.progress = { ...record.progress, start, deep: { ...deep, diver: now.diver, trail: now.trail, picks: now.picks } }
     this.store()
     const news: News[] = [...dived.news]
-    for (const name of record.earned) news.unshift({ kind: "depth", id: name, says: `${name} DIVES WITH YOU NOW` })
-    if (record.newBest) news.push({ kind: "depth", id: "best", says: "YOUR BRIGHTEST DIVE" })
-    if (!over) return news
-    // Told on the fallen card, then the child rose and swam on: the last card says only what came after.
-    const fresh = this.revives > 0 ? news.filter((n) => !d.told.has(n.says)) : news
-    for (const n of news) d.told.add(n.says)
-    return fresh
+    for (const name of record.earned) news.unshift({ kind: "light", id: BONUS_WEAPONS.find((w) => w.name === name)?.key ?? "", says: `${name} DIVES WITH YOU NOW` })
+    if (record.newBest) news.push({ kind: "best", id: "best", says: "YOUR BRIGHTEST DIVE" })
+    return joinNews(news)
+  }
+
+  /**
+   * As much of the news as the card has room for. What does not fit waits for
+   * the next card, so everything is told, once. The same card shown again (the
+   * dark held, time ran out) says what it said.
+   */
+  private tell(news: readonly News[]): News[] {
+    const d = this.dive
+    if (!d) return [...news]
+    const fresh = news.filter((n) => !d.told.has(n.says))
+    if (fresh.length === 0 && d.card) return d.card
+    for (const n of fresh) d.told.add(n.says)
+    this.untold.push(...fresh)
+    d.card = this.untold.splice(0, this.ui.newsRoom() ?? 4)
+    return d.card
+  }
+
+  /** One true thing about this dive: its wish, or how near its guardian was to home. */
+  private diveLine(): string {
+    const d = this.dive
+    if (!d) return ""
+    if (d.wished) return `WISH GRANTED: ${d.wish.says}`
+    const at = d.cleared ? -1 : this.ownGuardian()
+    if (at >= 0) {
+      const name = kindOf(ENEMIES[this.E.type[at]].key)?.name ?? ""
+      const left = this.E.hp[at] / this.E.maxHp[at]
+      return `${name} ${left <= 0.34 ? "WAS NEARLY HOME" : left <= 0.67 ? "WAS HALFWAY HOME" : left < 1 ? "SAW YOUR LIGHT" : "CAME TO MEET YOU"}`
+    }
+    const have = wishAt(d.wish, this.doings())
+    return have > 0 ? `${d.wish.says}: ${have} OF ${d.wish.goal}` : ""
+  }
+
+  /** The guardian of this dive, if it is in the water; else -1. */
+  private ownGuardian(): number {
+    const key = this.dive ? guardianOf(this.dive.stage) : ""
+    for (let i = 0; i < this.E.pool.cap; i++) if (this.E.pool.alive[i] === 1 && ENEMIES[this.E.type[i]].key === key) return i
+    return -1
+  }
+
+  /** The end card. It takes no press at first: a child still tapping means the water. */
+  private endCard(title: string, extras: { news?: readonly News[]; revive: boolean; again: string | null; swap?: boolean }): void {
+    this.fellAt = this.wallT
+    this.ui.showOver(this.runStats(), title, { ...extras, ...(extras.news ? { news: this.tell(extras.news) } : {}), line: this.diveLine() })
+    this.ui.setOverReady(false)
+    const at = this.fellAt
+    this.after(OVER_GUARD_SECONDS, () => {
+      if (this.mode === "over" && this.fellAt === at) this.ui.setOverReady(true)
+    })
+  }
+
+  /** The end card has only just come up. */
+  private overTooSoon(): boolean {
+    return this.play !== null && this.mode === "over" && this.wallT - this.fellAt < OVER_GUARD_SECONDS
   }
 
   private store(): void {
@@ -3563,7 +3672,8 @@ export class Game {
     return [
       { label: "AWAKE", value: this.kills.toLocaleString("en-US") },
       { label: "LEVEL", value: String(this.level) },
-      { label: "MOST AWAKE", value: Math.max(this.progress.best.slain, this.kills).toLocaleString("en-US") },
+      // Only when it is another number: the same one twice says nothing.
+      ...(this.progress.best.slain > this.kills ? [{ label: "MOST AWAKE", value: this.progress.best.slain.toLocaleString("en-US") }] : []),
     ]
   }
 
@@ -3603,21 +3713,20 @@ export class Game {
   private fall(): void {
     if (!this.play) return
     this.mode = "over"
-    this.fellAt = this.wallT
     const line = this.words.say("fell")
     const revive = this.revives === 0 && this.play.offersOpen && !this.play.clock.grace && !this.play.over
     if (!revive) {
       const { news } = this.closeRun("fell")
-      this.ui.showOver(this.runStats(), line, { news, revive: false, again: "DIVE AGAIN" })
+      this.endCard(line, { news, revive: false, again: "DIVE AGAIN" })
       return
     }
     this.report({ name: "seal", kind: "revive", step: "offered" })
     // Kept and told now: the news is not behind the problem.
-    this.ui.showOver(this.runStats(), line, { news: this.keepDive(true), revive: true, again: "DIVE AGAIN" })
+    this.endCard(line, { news: this.keepDive(true), revive: true, again: "DIVE AGAIN" })
   }
 
   private async askRevive(): Promise<void> {
-    if (!this.play || this.mode !== "over" || !this.roundOpen || this.revives > 0 || this.asking) return
+    if (!this.play || this.mode !== "over" || !this.roundOpen || this.revives > 0 || this.asking || this.overTooSoon()) return
     const line = this.words.say("fell")
     this.ui.holdRevive()
     this.asking = true
@@ -3637,7 +3746,7 @@ export class Game {
       // No problem can be shown now: the run counts as it stood, and DIVE AGAIN is the way on.
       this.ui.withdrawRevive()
       const { news } = this.closeRun("fell")
-      this.ui.showOver(this.runStats(), line, { news, revive: false, again: "DIVE AGAIN" })
+      this.endCard(line, { news, revive: false, again: "DIVE AGAIN" })
       return
     }
     // Answered: the fallen card goes at once, and the moment says what it meant.
@@ -3655,7 +3764,7 @@ export class Game {
     const { news } = this.closeRun("fell")
     this.celebrateTime(result.secondsAdded)
     this.showMoment(momentFor(step, result.secondsAdded), () =>
-      this.ui.showOver(this.runStats(), line, { news, revive: false, again: "DIVE AGAIN", swap: true }),
+      this.endCard(line, { news, revive: false, again: "DIVE AGAIN", swap: true }),
     )
   }
 
@@ -3894,7 +4003,7 @@ export class Game {
     if (this.mode === "over") {
       // Fallen, with the revive still on offer: count the run as it stood.
       const { news } = this.closeRun("fell")
-      this.ui.showOver(this.runStats(), this.farewell, { news, revive: false, again: null })
+      this.endCard(this.farewell, { news, revive: false, again: null })
       return
     }
     if (this.mode === "levelup") {
@@ -3919,7 +4028,7 @@ export class Game {
     this.finale = 0
     this.mode = "over"
     const { news } = this.closeRun("time-up")
-    this.ui.showOver(this.runStats(), this.farewell, { news, revive: false, again: null })
+    this.endCard(this.farewell, { news, revive: false, again: null })
   }
 
   /**
@@ -3933,9 +4042,9 @@ export class Game {
       this.finale = 0
       this.mode = "over"
       const { news } = this.closeRun(fell ? "fell" : "time-up")
-      this.ui.showOver(this.runStats(), this.farewell, { news, revive: false, again: null })
+      this.endCard(this.farewell, { news, revive: false, again: null })
     } else if (this.mode === "over") {
-      this.ui.showOver(this.runStats(), this.farewell, { revive: false, again: null })
+      this.endCard(this.farewell, { revive: false, again: null })
     } else if (this.mode === "title") {
       this.ui.hideTitle()
       this.mode = "over"
