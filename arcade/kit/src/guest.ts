@@ -185,6 +185,8 @@ export async function connect(root: HTMLElement | null, options: { timeoutMs?: n
       ready: { event: "ready", protocol: PROTOCOL_VERSION, contract: CONTRACT, input: true },
       timeoutMs,
       noHost: "this game is not framed by an arcade host",
+      // The second tap of a double tap does not press what the first brought up.
+      refuseTapThrough: true,
     })
     return makeClient(message, port)
   } catch (error) {

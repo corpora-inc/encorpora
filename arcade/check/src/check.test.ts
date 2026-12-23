@@ -18,13 +18,13 @@ const failures = (results: readonly { rule: Rule; ok: boolean; problems: readonl
   results.filter((result) => !result.ok).map((result) => `${result.rule}: ${result.problems.join(" | ")}`)
 
 // The sample game's acceptance, in one place: CI's per-game loop skips hello for this.
-test("the sample game passes every rule", { timeout: 600_000 }, async () => {
+test("the sample game passes every rule", { timeout: 900_000 }, async () => {
   const report = await runCheck({ gameDir: hello })
   assert.deepEqual(report.results.map((result) => result.rule), [...RULES])
   assert.deepEqual(failures(report.results), [])
 })
 
-test("the unbroken fixture passes every rule", { timeout: 600_000 }, async () => {
+test("the unbroken fixture passes every rule", { timeout: 900_000 }, async () => {
   const report = await runCheck({ gameDir: fixture("fine") })
   assert.deepEqual(failures(report.results), [])
   // The slowdown reaches the game's own frame, measured there, in play and under stress.
@@ -67,6 +67,7 @@ const BROKEN: readonly (readonly [Rule, RegExp])[] = [
   ["soak", /^the heap grew by \d+(\.\d)? MB in \d+ s, from [\d.]+ MB to [\d.]+ MB; at most \d+ MB$/m],
   ["reload", /^started again: hat was "red" and is "none" again$/m],
   ["held", /^Space held for 5 s from the title did [2-9] things; one press is one act \(tapped, it did 1\)$/m],
+  ["double-tap", /^"Levels" tapped twice: the second tap fell on "Level 5", and 1 more begun or asked for than one tap does$/m],
   ["pilot", /^the pilot ended 0 rounds in \d+ s; at least 1$/m],
   ["career", /^12 sessions in a row with nothing new, after session 20; fewer than 10 before session 50$/],
 ]
@@ -114,6 +115,14 @@ test("a game that takes a held key as one press passes held, though its rounds l
   const report = await runCheck({ gameDir: fixture("frame-rate-idle"), only: ["held"] })
   assert.deepEqual(report.results[0]?.problems, [])
   assert.match(report.results[0]?.detail ?? "", /^Space tapped 1, held 1; Enter tapped 1, held 1$/)
+})
+
+test("a button drawn again under other words, on a screen that stayed, is tapped fast on purpose and passes double-tap", { timeout: 240_000 }, async () => {
+  const report = await runCheck({ gameDir: fixture("double-tap-again"), only: ["double-tap"] })
+  assert.deepEqual(report.results[0]?.problems, [])
+  // The three on the title, and the three again behind the first swap, where the button stands at its other height.
+  assert.match(report.results[0]?.detail ?? "", /^6 controls tapped twice/)
+  assert.equal(statusOf(report.results[0] as Parameters<typeof statusOf>[0]), "pass")
 })
 
 // The mode switch, with the calibration stubbed: a machine that draws fast
