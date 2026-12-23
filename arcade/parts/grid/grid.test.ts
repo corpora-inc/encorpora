@@ -55,6 +55,26 @@ test("on every screen, cells to pixels and back: the middle, each corner and eve
   })
 })
 
+test("a cell planned at 44 px is not tight for a rounding error: one tap acts", () => {
+  // Eight beats of a drum bed at 320x568, and other rooms cut to 44 px a cell.
+  let under = 0
+  for (const cols of [2, 3, 5, 7])
+    for (let rows = 3; rows <= 12; rows++)
+      for (const y of [68, 77.3, 101.7])
+        for (const ratio of [1, 0.66, 0.7, 0.93]) {
+          const g = fitGrid({ cols, rows, area: { x: 3.6, y, w: 900, h: y + rows * FINGER - y }, frame: 0, most: 104, ratio })
+          if (g.ch < FINGER) under += 1
+          assert.equal(g.tight, false, `${cols}x${rows}: ${g.ch}`)
+        }
+  assert.ok(under > 0, "some do come out a hair under")
+  const g = { ...fitGrid({ cols: 4, rows: 8, area: { x: 0, y: 0, w: 300, h: 43.99999999999999 * 8 }, frame: 0, most: 104 }) }
+  assert.ok(g.ch < FINGER)
+  const { tap, c, did } = hands(g, { on: "press" })
+  tap(c(9))
+  assert.deepEqual(did(), [9])
+  assert.equal(fitGrid({ cols: 4, rows: 8, area: { x: 0, y: 0, w: 300, h: 43.9 * 8 }, frame: 0, most: 104 }).tight, true)
+})
+
 test("cells may be taller than wide, and a board that is none is refused", () => {
   const g = fitGrid({ cols: 4, rows: 3, area: { x: 10, y: 20, w: 400, h: 390 }, frame: 0, most: 200, ratio: 1.3 })
   assert.deepEqual([g.cw, g.ch], [100, 130])
@@ -276,6 +296,32 @@ test("a stroke acts in every cell it goes through, once each, and none is missed
   send("press", c(5))
   send("release", c(5))
   assert.equal(did().length, 6, "a new stroke is new")
+})
+
+test("a stroke that leaves the board and comes back elsewhere touches only where it comes in", () => {
+  const { send, c, did } = hands(ROOMY, { on: "stroke" })
+  send("press", c(0))
+  send("move", c(0, -200))
+  send("move", c(20, -200))
+  send("move", c(20))
+  send("move", c(22))
+  send("release", c(22))
+  assert.deepEqual(did(), [0, 20, 21, 22])
+})
+
+test("on a tight board a wobble no longer than a tap is not a slide: the first touch only looks, the second acts where it was chosen", () => {
+  for (const by of [3, 6, 10, 14]) {
+    const { send, c, did, h } = hands(TIGHT)
+    const edge = TIGHT.cw / 2 - 1
+    send("press", c(40, edge))
+    send("move", c(40, edge + by))
+    send("release", c(40, edge + by))
+    assert.deepEqual([did(), h.chosen], [[], 40], String(by))
+    send("press", c(40, edge))
+    send("move", c(40, edge + by))
+    send("release", c(40, edge + by))
+    assert.deepEqual(did(), [40], String(by))
+  }
 })
 
 test("on a tight board a touch looks before a stroke may begin", () => {

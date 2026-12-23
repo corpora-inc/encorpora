@@ -16,7 +16,7 @@
 // width about the cell that was chosen, acts. So nothing is ever done on less
 // than 44 px, and a finger a little off moves the choice and costs nothing.
 
-import { type Act, meaning, nearest, type Way } from "../input/index.ts"
+import { type Act, meaning, nearest, TAP_PX, type Way } from "../input/index.ts"
 import type { Touchable } from "../layout-tool/measure.ts"
 import type { Rect } from "../shell/rooms.ts"
 
@@ -39,7 +39,7 @@ export type Grid = {
   readonly ch: number
   /** The whole board with its frame. */
   readonly outer: Rect
-  /** A cell is less than a finger: look first, then act. */
+  /** A cell is less than a finger: look first, then act. One planned at 44 px may come out a hair under, and is not. */
   readonly tight: boolean
 }
 export type GridSpec = {
@@ -63,7 +63,7 @@ export function fitGrid({ cols, rows, area, frame, most, ratio = 1 }: GridSpec):
   const ch = cw * ratio
   const [w, h] = [cw * cols, ch * rows]
   const box = { x: area.x + (area.w - w) / 2, y: area.y + (area.h - h) / 2, w, h }
-  return { cols, rows, box, cw, ch, outer: { x: box.x - frame, y: box.y - frame, w: w + frame * 2, h: h + frame * 2 }, tight: Math.min(cw, ch) < FINGER }
+  return { cols, rows, box, cw, ch, outer: { x: box.x - frame, y: box.y - frame, w: w + frame * 2, h: h + frame * 2 }, tight: Math.min(cw, ch) < FINGER - 0.01 }
 }
 
 export const colOf = (g: Grid, cell: number): number => cell % g.cols
@@ -120,7 +120,7 @@ export type HandsSpec = {
   readonly tell: (act: GridAct) => void
 }
 
-type Touch = { readonly id: number; readonly start: number; readonly touch: boolean; at: number; slid: boolean; carried: boolean; readonly x: number; readonly y: number; /** Cells of this stroke so far. */ stroke: Set<number> | null }
+type Touch = { readonly id: number; readonly start: number; readonly touch: boolean; at: number; slid: boolean; /** Has gone further than a tap wobbles. */ far: boolean; /** A stroke that has left the board. */ out: boolean; carried: boolean; readonly x: number; readonly y: number; /** Cells of this stroke so far. */ stroke: Set<number> | null }
 
 /** Feed it `listen`'s acts (../input) and the shell's keys. It draws nothing and keeps no rules. */
 export class GridHands {
@@ -175,7 +175,7 @@ export class GridHands {
       this.forget()
       return false
     }
-    this.held = { id, start, touch, at: start, slid: false, carried: false, x, y, stroke: null }
+    this.held = { id, start, touch, at: start, slid: false, far: false, out: false, carried: false, x, y, stroke: null }
     const grabs = this.spec.grabs?.(start) ?? false
     if (this.spec.on === "stroke" && !grabs && (!(touch && g.tight) || this.chosen === start)) {
       this.held.stroke = new Set([start])
@@ -189,7 +189,7 @@ export class GridHands {
     const t = this.held
     if (!t || t.id !== id) return false
     const g = this.spec.grid()
-    const cell = this.over(g, t.at, x, y)
+    const cell = this.under(t, g, x, y)
     if (!t.carried && this.spec.grabs?.(t.start) && (cell !== t.start || Math.hypot(x - t.x, y - t.y) > Math.min(g.cw, g.ch) * 0.35)) {
       t.carried = true
       this.chosen = null
@@ -197,12 +197,14 @@ export class GridHands {
       this.spec.tell({ kind: "grab", cell: t.start })
     }
     if (t.stroke) {
-      for (const on of between(g, t.at, cell)) {
+      // Back on the board, it goes on from where it came in: nothing between was touched.
+      for (const on of t.out && cell >= 0 ? [cell] : between(g, t.at, cell)) {
         if (t.stroke.has(on)) continue
         t.stroke.add(on)
         this.act(on)
       }
     }
+    t.out = cell < 0
     if (cell !== t.at) {
       // Off the board a stroke waits where it left.
       if (t.stroke && cell < 0) return true
@@ -212,6 +214,11 @@ export class GridHands {
     }
     if (t.carried) this.spec.tell({ kind: "carry", from: t.start, over: cell, x, y })
     return true
+  }
+  /** The cell under a held finger. On a tight board a wobble is not a slide: until it has gone further than a tap may, it is where it was pressed. */
+  private under(t: Touch, g: Grid, x: number, y: number): number {
+    t.far ||= Math.hypot(x - t.x, y - t.y) > TAP_PX
+    return t.touch && g.tight && !t.far && !t.stroke ? t.at : this.over(g, t.at, x, y)
   }
   private release(id: number, x: number, y: number): boolean {
     const t = this.held
@@ -224,7 +231,7 @@ export class GridHands {
     }
     this.held = null
     const g = this.spec.grid()
-    const cell = this.over(g, t.at, x, y)
+    const cell = this.under(t, g, x, y)
     // Shown under the finger before it lifted, not only as it did.
     const seen = t.slid && cell === t.at
     if (t.carried) {
