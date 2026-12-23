@@ -1538,3 +1538,22 @@ button:disabled {
     grid-template-columns: 1fr 1fr;
   }
 }
+
+/* A win that brings prizes, on the smallest phones: the find lies beside its
+   name and its fact waits in the leaf book, so the prizes and every button are
+   whole. */
+@media (max-height: 350px) and (min-aspect-ratio: 1/1) {
+  .won-card:has(.news) .pressed {
+    flex-direction: row;
+    gap: 8px;
+    text-align: left;
+  }
+  .won-card:has(.news) .pressed-text p {
+    display: none;
+  }
+}
+@media (max-height: 620px) and (max-aspect-ratio: 1/1) {
+  .won-card:has(.news) .pressed-art {
+    --s: 56px;
+  }
+}
