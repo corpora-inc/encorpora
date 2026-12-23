@@ -57,6 +57,8 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     const n = seam.hatOn(who)
     drawDancer(c, who, size, pose, n < 0 ? null : hatAt(n))
   }
+  /** In a hat it is taller, and is drawn so much smaller where there is little room over it. */
+  const hatRoom = (who: number) => (seam.hatOn(who) < 0 ? 1 : 0.84)
   const usingKeys = () => document.documentElement.hasAttribute("data-keys")
 
   // ─── What moves ────────────────────────────────────────────────────────────
@@ -341,7 +343,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     const as = seam.pot ? danceNow(seam.pot) : "sway"
     g.save()
     g.translate(cx, floor)
-    dancer(g, bedNow(), s, poseOf(as === null ? "sway" : as, beats, calm(), bedNow()))
+    dancer(g, bedNow(), s * hatRoom(bedNow()), poseOf(as === null ? "sway" : as, beats, calm(), bedNow()))
     g.restore()
     row(6, s * 0.16, s * 0.12, 0)
     drawMoths({ x, y, w, h: hh * 0.6 })
@@ -516,7 +518,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       g.save()
       g.translate(x, floor)
       g.scale(cheer.x, cheer.y)
-      dancer(g, who, size, who === pot.bed ? (calm() ? pose : withGesture(pose, gesture.which, gesture.k)) : poseOf(dance, beats, calm(), who))
+      dancer(g, who, size * hatRoom(who), who === pot.bed ? (calm() ? pose : withGesture(pose, gesture.which, gesture.k)) : poseOf(dance, beats, calm(), who))
       g.restore()
     }
     if (guest !== null && !(beside && !over)) stand(guest, stage.x + stage.w * 0.72, s * (seam.song && light.turn % VERSE === VERSE - 1 ? 0.98 : 0.8))
@@ -1102,7 +1104,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       return
     }
     c.translate(s * 0.5, s * 0.94)
-    dancer(c, i, s * 0.8, poseOf("hop", 0, true, i))
+    dancer(c, i, s * 0.8 * hatRoom(i), poseOf("hop", 0, true, i))
   }, "portrait")
   function showFriends(): void {
     const { beds, guests } = seam.shed
@@ -1168,8 +1170,10 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
           seam.wear(who, own[(own.indexOf(seam.hatOn(who)) + 1) % own.length] as number)
           shell.again(() => showDancer(who, shown, side), ".hat")
         } }, icon(34, (p, s) => {
-          p.translate(s * 0.5, s * 0.8)
-          drawHat(p, hatAt(hats[0] as number), s * 0.7)
+          // On dark, whatever its cloth and whatever the button's own color.
+          block(p, 0, 0, s, s, s * 0.28, look(who).edge)
+          p.translate(s * 0.5, s * 0.82)
+          drawHat(p, hatAt(hats[0] as number), s * 0.62)
         })) : null,
         may ? shell.button(`come along-with${along ? " on" : ""}`, { label: along ? `${called} comes along to other beds: stay home` : `Bring ${called} along to other beds`, on: () => {
           seam.save.guest = along ? 0 : who + 1

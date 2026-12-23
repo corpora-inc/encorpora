@@ -14,7 +14,7 @@ import { type Dance, DANCES, dancesFor } from "../core/dance.ts"
 import type { Thing } from "../core/grow.ts"
 import { brimSave, fullSave } from "../full.ts"
 import type { SaveData } from "../save.ts"
-import { dugEarth, GESTURES, LOOKS } from "./art.ts"
+import { CLOTH, dugEarth, GESTURES, LOOKS } from "./art.ts"
 import type { Plot } from "./layout.ts"
 import { DANCE_NAMES, GREW, SLEEP } from "./lines.ts"
 import { startGame } from "./app.ts"
@@ -592,6 +592,13 @@ test("a moth's page plants its tune in a new pot", async () => {
   o.page.one(".moth-card")?.click()
   o.page.press("Escape")
   assert.ok(o.page.one(".moth-card"), "Escape goes back a page")
+})
+
+test("a hat of any cloth is seen on the dark it is shown on, and on every night sky", () => {
+  for (const { day, night } of LOOKS) for (const [cloth] of CLOTH) {
+    for (const l of [day, night]) assert.ok(contrast(cloth, l.edge) >= 3, `${cloth} on ${l.edge}`)
+    assert.ok(contrast(cloth, night.sky[0]) >= 3, `${cloth} on ${night.sky[0]}`)
+  }
 })
 
 test("the clock can be read on its paper, by day and by night", () => {

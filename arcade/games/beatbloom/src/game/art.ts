@@ -296,7 +296,8 @@ export function drawDancer(g: G, who: number, s: number, p: Pose, hat: Hat | nul
 }
 /** Where each one's hat sits, and how wide it is. */
 const CROWN = [[0, -0.79, 0.34], [0, -0.77, 0.32], [0.13, -0.87, 0.24], [0.02, -0.86, 0.36], [0, -0.63, 0.34]] as const
-const CLOTH: readonly (readonly [string, string])[] = [["#e8505b", "#ffe3b0"], ["#ffd23f", "#b8433f"], ["#58b8a8", "#fff3d6"], ["#7c8fe0", "#ffe58f"], ["#f08ab8", "#7a2f5c"], ["#f4f0e4", "#d8344a"], ["#5a3f6e", "#ffc145"]]
+/** Cloth and trimming. No cloth is dark: a hat must be seen on a night sky. */
+export const CLOTH: readonly (readonly [string, string])[] = [["#e8505b", "#ffe3b0"], ["#ffd23f", "#b8433f"], ["#58b8a8", "#fff3d6"], ["#7c8fe0", "#ffe58f"], ["#f08ab8", "#7a2f5c"], ["#f4f0e4", "#d8344a"], ["#a98bee", "#ffe58f"]]
 /** A hat, `w` wide, its brim's middle at 0, 0. Out of what grows in a garden. */
 export function drawHat(g: G, h: Hat, w: number): void {
   const u = (n: number) => n * w
