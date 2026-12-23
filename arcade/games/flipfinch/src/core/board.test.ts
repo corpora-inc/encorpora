@@ -4,7 +4,6 @@ import { test } from "node:test"
 import { Rng } from "../../../../parts/rng/index.ts"
 import type { Side } from "../../../../parts/turns/index.ts"
 import { begin, boardOf, deal, emptyLeft, GARDENS, movesFor, outcome, place, seat, type State, turning } from "./board.ts"
-import { canHint, hintFor, hintsIn } from "./rivals.ts"
 
 /** A position from a picture: "x" side 0, "o" side 1, "." nobody; nests and gaps from `rows`. */
 const drawn = (rows: readonly string[], birds: readonly string[]): State =>
@@ -107,29 +106,4 @@ test("every start of the smallest tower is lost for whoever begins, so there the
   const of = truth()
   for (const s of starts.values()) assert.equal(of(s, 0), -1)
   assert.equal(new Set(Array.from({ length: 20 }, (_, i) => seat("court", i))).size, 2, "elsewhere both begin")
-})
-
-test("a hint is sound and not the best there is; a few in a match, and none for the last birds", () => {
-  let other = 0
-  let asked = 0
-  for (let seed = 1; seed <= 30; seed++) {
-    let s = deal("court", seed)
-    const rng = new Rng(seed)
-    for (let n = 0; n < 14 && outcome(s) === null; n++) s = place(s, rng.pick(s.moves))
-    if (!canHint(s, 0)) continue
-    const hint = hintFor("court", s)
-    hint.think(60_000)
-    const cell = hint.decide()
-    assert.ok(s.moves.includes(cell))
-    asked += 1
-    const most = Math.max(...s.moves.map((m) => turning(s, m).turned.length))
-    if (turning(s, cell).turned.length < most) other += 1
-    assert.equal(canHint(s, hintsIn(s)), false)
-  }
-  assert.ok(asked > 20 && other > asked / 3)
-  let s = deal("court", 2)
-  while (outcome(s) === null) {
-    if (emptyLeft(s) <= 12) assert.equal(canHint(s, 0), false)
-    s = place(s, s.moves[0] as number)
-  }
 })

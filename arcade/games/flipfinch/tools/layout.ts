@@ -6,12 +6,12 @@
 //     node tools/layout.ts [--wide]
 
 import { walkGame } from "../../../parts/layout-tool/index.ts"
-import { emptyLeft, type GardenId, gardenName, seat } from "../src/core/board.ts"
+import { emptyLeft, type GardenId, gardenName, seat, turning } from "../src/core/board.ts"
 import { FEATS } from "../src/core/feats.ts"
 import { playOut, replay, rivalOf } from "../src/core/rivals.ts"
-import { TOUR } from "../src/core/tour.ts"
-import { AGAIN, HELLO, KEPT, STUCK, TOOK, TURNED } from "../src/game/lines.ts"
-import { SAVE } from "../src/save.ts"
+import { RIDDLE_STOP, riddleRound, TOUR } from "../src/core/tour.ts"
+import { EVERY_VOICE } from "../src/game/voices.ts"
+import { type Going, SAVE } from "../src/save.ts"
 
 /** Where the longest of these is. */
 const longest = (list: readonly string[]) => list.reduce((best, s, i) => (s.length > (list[best] as string).length ? i : best), 0)
@@ -40,15 +40,56 @@ later.seen = 3
 later.rests = 2
 const playing = structuredClone(later)
 playing.going = TOWERS.map(nearlyFull)
+/** A child's first match, where the landing the hand shows turns birds along this one way. */
+function lesson(dx: number, dy: number): Going {
+  for (let seed = 1; seed < 4000; seed++) {
+    const match = playOut({ rival: "pud", garden: "sill", seed, side: 1, ease: 0, child: "careful" })
+    const s = replay(match, "sill")[1]
+    if (s?.turn !== 1) continue
+    const best = [...s.moves].sort((a, b) => turning(s, b).turned.length - turning(s, a).turned.length)[0] as number
+    const { turned, ways } = turning(s, best)
+    const near = turned[0] as number
+    if (ways === 1 && (near % 4) - (best % 4) === dx && Math.floor(near / 4) - Math.floor(best / 4) === dy) return { stop: 0, wilds: 0, round: 0, match: { ...match.data(), moves: match.moves.slice(0, 1), hints: 1 } }
+  }
+  throw new Error(`no first match shows ${dx}, ${dy}`)
+}
+/** What the sweep's own measure does not look at, asked each time the screen is sized: nothing over a bird, and no words at a card's edge. */
+const WATCH = `
+  const relayout = T.relayout
+  const faults = T.faults = []
+  T.relayout = () => {
+    relayout()
+    const at = innerWidth + "x" + innerHeight
+    const box = (el) => el.getBoundingClientRect()
+    for (const mark of document.querySelectorAll(".stop-mark")) {
+      const bird = mark.parentElement.querySelector(".rival-art")
+      if (bird && box(mark).left < box(bird).right - 1 && box(mark).bottom > box(bird).top + 1) faults.push(at + ": eggs over " + mark.parentElement.getAttribute("aria-label"))
+    }
+    for (const words of document.querySelectorAll(".look .earn, .look .price")) {
+      const card = box(words.closest(".look"))
+      if (box(words).left < card.left + 5 || box(words).right > card.right - 5) faults.push(at + ": " + words.textContent + " at the edge of its card")
+    }
+  }`
+
 // Nothing earned yet: every look shows its price, and how far there is to go.
 const early = SAVE.empty()
 early.games = 5
 early.wins = 5
+// And a hundred matches in: three figures of three, beside a price.
+const hundred = SAVE.empty()
+hundred.games = 100
+hundred.wins = 79
+const puzzled = structuredClone(later)
+puzzled.games = riddleRound(3)
 
-const said = [...Object.values(HELLO).flat(), ...TURNED, ...TOOK, ...KEPT, ...STUCK, ...AGAIN].map((s) => s.replaceAll("{n}", "12"))
+const said = EVERY_VOICE.map((s) => s.replaceAll("{n}", "12"))
 const talker = longest(TOUR.map((s) => `${rivalOf(s.rival).name} ${rivalOf(s.rival).kind} ${rivalOf(s.rival).manner}`))
 
 await walkGame({ dir: new URL("..", import.meta.url), name: "layout", query: "remaining=3000&balance=700" }, async (w) => {
+  const clear = async (screen: string) => {
+    const faults = await w.read<string[]>("globalThis.arcadeTest.faults ?? ['nobody watched']")
+    w.check(`${screen}: nothing over a bird, no words at an edge`, faults.length === 0, faults.join("; "))
+  }
   await w.see(".screen.home .play")
   await w.sweep("title, first")
   await w.tap(".tile.feathers")
@@ -67,19 +108,40 @@ await walkGame({ dir: new URL("..", import.meta.url), name: "layout", query: "re
   await w.sweep("menu")
   await w.key("Escape")
 
-  await w.seed(early)
-  for (const shelf of ["Finch", "Tower", "Sky"]) {
-    if (shelf === "Finch") await w.tap(".tile.looks")
-    else await w.tap(`.tab:nth-child(${shelf === "Tower" ? 2 : 3})`)
-    await w.see(".look-grid")
-    await w.sweep(`looks to earn, ${shelf}`)
+  // From whichever side the line runs, the hand is not on it: to be looked at.
+  for (const [name, dx, dy] of [["across", -1, 0], ["down", 0, 1], ["to lower right", 1, 1], ["to upper left", -1, -1], ["to lower left", -1, 1], ["to upper right", 1, -1]] as const) {
+    const first = SAVE.empty()
+    first.going = [lesson(dx, dy)]
+    await w.seed(first)
+    await w.tap(".screen.home .play")
+    await w.see(".hud:not([hidden])")
+    await w.rest(1500)
+    await w.host("pause()")
+    await w.sweep(`the hand, ${name}`)
+    await w.host("resume()")
+  }
+
+  for (const [when, save] of [["", early], [" a hundred in,", hundred]] as const) {
+    await w.seed(save)
+    await w.test(WATCH)
+    for (const shelf of ["Finch", "Tower", "Sky"]) {
+      if (shelf === "Finch") await w.tap(".tile.looks")
+      else await w.tap(`.tab:nth-child(${shelf === "Tower" ? 2 : 3})`)
+      await w.see(".look-grid")
+      await w.sweep(`looks to earn,${when} ${shelf}`)
+    }
+    await clear(`looks${when}`)
   }
 
   await w.seed(later)
   await w.sweep("title, later")
   await w.tap(".tile.map")
   await w.see(".levels")
+  await w.test(WATCH)
   await w.sweep("gardens")
+  await w.tap(".page-head > :last-child")
+  await w.sweep("gardens, the next page")
+  await clear("gardens")
   await w.key("Escape")
   await w.see(".screen.home .play")
   await w.tap(".tile.feathers")
@@ -93,6 +155,14 @@ await walkGame({ dir: new URL("..", import.meta.url), name: "layout", query: "re
   await w.see(".look-grid")
   await w.sweep("looks")
   await w.key("Escape")
+
+  await w.seed(puzzled)
+  await w.sweep("title, a riddle next")
+  await w.test(`T.start(${RIDDLE_STOP})`)
+  await w.see(".hud:not([hidden])")
+  await w.host("pause()")
+  await w.sweep("a riddle")
+  await w.host("resume()")
 
   await w.seed(playing)
   for (const garden of TOWERS) {

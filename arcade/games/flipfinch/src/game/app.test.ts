@@ -9,13 +9,16 @@ import { centerOf, type Grid } from "../../../../parts/grid/index.ts"
 import { fakeArcade } from "../../../../parts/seam/fake.ts"
 import { FakeElement, fakePage } from "../../../../parts/shell/page.ts"
 import type { Match } from "../../../../parts/turns/index.ts"
-import type { State } from "../core/board.ts"
-import { TOUR } from "../core/tour.ts"
+import { deal, type State } from "../core/board.ts"
+import { riddleRound, TOUR } from "../core/tour.ts"
+import { fullSave } from "../full.ts"
 import { SAVE, type SaveData } from "../save.ts"
 import { startGame } from "./app.ts"
 
 type Hook = { fullest: (how: "won" | "lost") => void; start: (stop: number) => void; move: () => void; match: () => Match<State, number>; grid: () => Grid }
 
+/** How often anything was cleared to be drawn again. */
+let clears = 0
 function open(load?: Promise<LoadResult>, width = 390) {
   const page = fakePage()
   Object.assign((globalThis as unknown as { window: object }).window, { innerWidth: width })
@@ -23,6 +26,7 @@ function open(load?: Promise<LoadResult>, width = 390) {
   const wrong: string[] = []
   const g: unknown = new Proxy(() => {}, {
     get: (_, name) => (...args: unknown[]) => {
+      if (name === "clearRect") clears += 1
       if (args.some((a) => typeof a === "number" && !Number.isFinite(a))) wrong.push(String(name))
       return { width: 10, addColorStop: () => {} }
     },
@@ -66,11 +70,11 @@ test("Play tapped before the save has come goes on with the child's own match, o
     s.won = s.won.map((_, i) => (i < 6 ? 1 : 0))
     s.games = 12
     s.coat = "petal"
-  }), revision: 3 } })
+  }), revision: 0 } })
   await settle()
   assert.equal(of("round.begin").length, 1)
   assert.equal(hook().match().state.board.text, "..../..../..../....", "the seventh stop")
-  assert.ok(!stored<SaveData>() || stored<SaveData>()?.coat === "petal")
+  assert.equal(stored<SaveData>()?.coat, "petal")
 })
 
 test("the last bird down and time up a moment later: the match is kept", async () => {
@@ -234,6 +238,76 @@ test("a new look on the card is as small as the other news: its picture is not t
   for (const how of ["lost", "won"] as const) {
     hook().fullest(how)
     assert.equal(page.all(".news").length, 3)
+    assert.equal(page.all(".told-row").length, how === "lost" ? 1 : 0)
     assert.equal(page.all(".swatch-art").length, 0, how)
+  }
+})
+
+test("a landing taken back takes back what was said of it", async () => {
+  const { page, settle, frames, hook } = open()
+  await settle()
+  page.one(".play")?.click()
+  frames(4)
+  const bubble = page.one(".bubble") as FakeElement
+  for (let i = 0; i < 60; i++) {
+    hook().move()
+    if (bubble.className.includes("on")) break
+    frames(4)
+    if (hook().match().over !== null) hook().start(0)
+  }
+  assert.match(bubble.className, /\bon\b/)
+  page.press("u")
+  assert.doesNotMatch(bubble.className, /\bon\b/)
+})
+test("time up before anything is done still stores: a match gone on with is there as it was", async () => {
+  const save = later((s) => {
+    s.going = fullSave().going
+    s.games = 5
+  })
+  const { page, settle, stored, emit, frames } = open(Promise.resolve({ ok: true, save: { data: save, revision: 0 } }))
+  await settle()
+  page.one(".play")?.click()
+  frames(0.2)
+  emit("time-up")
+  await settle()
+  assert.deepEqual(stored<SaveData>()?.going, fullSave().going)
+})
+test("a riddle comes after so many matches, asks once, and Again is the same one", async () => {
+  const { page, settle, frames, hook } = open(Promise.resolve({ ok: true, save: { data: later((s) => {
+    s.games = riddleRound(2)
+    s.won[0] = 1
+  }), revision: 0 } }))
+  await settle()
+  page.one(".play")?.click()
+  frames(1)
+  const first = hook().match()
+  assert.equal(first.state.board.text, deal("riddle", 2).board.text)
+  assert.equal(first.mine, true)
+  const canvas = page.one(".stage") as FakeElement
+  for (let i = 0; i < 400 && first.over === null; i++) {
+    if (first.mine) page.tap(canvas, centerOf(hook().grid(), first.state.moves[0] as number))
+    frames(0.5)
+  }
+  frames(6)
+  assert.ok(page.one(".match-card"))
+  if (!page.one(".match-card.won")) {
+    assert.ok(page.one(".told-row"))
+    page.one(".match-card .primary")?.click()
+    frames(1)
+    assert.deepEqual(hook().match().state.cells, deal("riddle", 2).cells)
+  }
+})
+test("the pages breathe: the bird that is next, the finch, the look that is on; and not with reduced motion", async () => {
+  for (const reducedMotion of [false, true]) {
+    const { page, settle, frames, arcade } = open()
+    ;(arcade.settings as { reducedMotion: boolean }).reducedMotion = reducedMotion
+    await settle()
+    for (const id of ["map", "feathers", "looks"]) {
+      page.one(`.tile.${id}`)?.click()
+      const drawn = clears
+      frames(0.5)
+      assert.equal(clears > drawn, !reducedMotion, `${id}, ${reducedMotion}`)
+      page.one(".close-x")?.click()
+    }
   }
 })

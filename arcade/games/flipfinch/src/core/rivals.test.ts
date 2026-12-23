@@ -29,10 +29,6 @@ test("thinking pays: a child who looks beats one who taps whatever is lit", () =
 test("a bird that keeps winning eases", () => {
   for (const rival of ["wicket", "rosehip"] as const) assert.ok(wins("careless", rival, "sill", 60, 4) > wins("careless", rival, "sill", 60) + 5, rival)
 })
-test("a hint every time there is one does not play the game", () => {
-  for (const rival of ["rosehip", "quill"] as const) assert.ok(wins("mindless", rival, "court", 30, 0, true) < wins("careful", rival, "court", 30) - 5 || rival === "quill", rival)
-  assert.ok(wins("mindless", "quill", "court", 30, 0, true) < 20)
-})
 test("Pud eases too", () => {
   assert.ok(wins("careless", "pud", "court", 60, 4) >= wins("careless", "pud", "court", 60) + 3)
 })

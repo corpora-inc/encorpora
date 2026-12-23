@@ -4,17 +4,18 @@ import type { Arcade } from "../../../../kit/src/index.ts"
 import { type Granted, type NamesOf, Seam as HostSeam, type SeamOptions } from "../../../../parts/seam/index.ts"
 import { afterMatch, easeOf, Match } from "../../../../parts/turns/index.ts"
 import { type Item, Rack } from "../../../../parts/wardrobe/index.ts"
-import { rulesOf, seat, type State } from "../core/board.ts"
+import { RIDDLES, rulesOf, seat, type State } from "../core/board.ts"
 import { FEATS, featsOf } from "../core/feats.ts"
-import { care, eggsOf, opponent, replay, TRYING, wonBy } from "../core/rivals.ts"
-import { nextStop, type Stop, stopAt, TOUR } from "../core/tour.ts"
+import { care, eggsOf, opponent, replay, RIVALS, TRYING, wonBy } from "../core/rivals.ts"
+import { nextStop, RIDDLE_STOP, riddleAt, type Stop, stopAt, TOUR } from "../core/tour.ts"
 import { going, openKeys, SAVE, type SaveData } from "../save.ts"
+import { type Told, toldOf } from "../core/told.ts"
 import { type Measure, type Shelf, WARDROBE } from "../wardrobe.ts"
 
 /** Matches between offers. */
 export const BASKET_EVERY = 3
 export type Table = { readonly stop: number; readonly wilds: number; readonly round: number; readonly of: Stop; readonly match: Match<State, number> }
-export type Ended = { readonly how: "won" | "lost" | "draw"; readonly mine: number; readonly theirs: number; readonly marks: number; readonly table: Table }
+export type Ended = { readonly how: "won" | "lost" | "draw"; readonly mine: number; readonly theirs: number; readonly marks: number; readonly told: Told | null; readonly table: Table }
 export type BasketAnswer = Granted<Item<Shelf, Measure> | null>
 
 export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.json")>> {
@@ -28,22 +29,27 @@ export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.j
 
   /** What Play leads to: the match put down last, else the tour. */
   get next(): number {
-    return this.save.going[0]?.stop ?? nextStop(this.save.won, this.save.lostAt)
+    return this.save.going[0]?.stop ?? (riddleAt(this.save.games) !== null ? RIDDLE_STOP : null) ?? nextStop(this.save.won, this.save.lostAt)
   }
   isGoing(stop: number): boolean {
     return this.save.going.some((g) => g.stop === stop)
   }
-  /** Sit down at a stop: to the match left there, or a new one. */
-  sit(stop: number, seed = Math.floor(Math.random() * 2 ** 31)): Table {
+  /** Sit down at a stop: to the match left there, or a new one. `which`: the riddle set in that round, if not the one that is next. */
+  sit(stop: number, seed = Math.floor(Math.random() * 2 ** 31), which?: number): Table {
     const { save } = this
-    const left = save.going.find((g) => g.stop === stop)
+    const round = which ?? save.games
+    const left = save.going.find((g) => g.stop === stop && (which === undefined || g.round === which))
     if (left) {
       const of = stopAt(stop, left.wilds, left.round)
       const match = Match.from(rulesOf(of.garden), opponent(of.rival, of.garden), left.match)
       if (match && match.over === null) return { stop, wilds: left.wilds, round: left.round, of, match }
     }
-    const of = stopAt(stop, save.wilds, save.games)
-    return { stop, wilds: save.wilds, round: save.games, of, match: new Match(rulesOf(of.garden), opponent(of.rival, of.garden), { seed, side: seat(of.garden, seed), ease: easeOf(save.lost, of.rival) }) }
+    const of = stopAt(stop, save.wilds, round)
+    const bird = RIVALS.findIndex((r) => r.id === of.rival)
+    save.met[bird] = (save.met[bird] ?? 0) + 1
+    void this.store()
+    const from = stop === RIDDLE_STOP ? (riddleAt(round) ?? 0) : seed
+    return { stop, wilds: save.wilds, round, of, match: new Match(rulesOf(of.garden), opponent(of.rival, of.garden), { seed: from, side: seat(of.garden, from), ease: easeOf(save.lost, of.rival) }) }
   }
   /** After every move: a match put down is there tomorrow. One with nothing of the child's in it is not worth keeping. */
   keep(table: Table): void {
@@ -60,7 +66,7 @@ export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.j
   giveUp(table: Table): void {
     const { match, of } = table
     const [a, b] = match.state.counts
-    if (match.moves.length >= 6 && (match.side === 0 ? a < b : b < a) && care(replay(match, of.garden), match.side) >= TRYING) afterMatch(this.save.lost, of.rival, "lost")
+    if (table.stop !== RIDDLE_STOP && match.moves.length >= 6 && (match.side === 0 ? a < b : b < a) && care(replay(match, of.garden), match.side) >= TRYING) afterMatch(this.save.lost, of.rival, "lost")
     this.leave(table)
   }
 
@@ -75,16 +81,21 @@ export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.j
     save.going = going.drop(save.going, { stop, wilds: 0, round: 0, match: match.data() })
     save.games += 1
     const states = replay(match, of.garden)
-    // Nobody is eased for who taps without looking.
-    if (how !== "lost" || care(states, match.side) >= TRYING) afterMatch(save.lost, of.rival, how)
+    const riddle = stop === RIDDLE_STOP
+    // Nobody is eased for who taps without looking; nor by a riddle, which asks one thing of everyone.
+    if (!riddle && (how !== "lost" || care(states, match.side) >= TRYING)) afterMatch(save.lost, of.rival, how)
     const theirs = counts[match.side === 0 ? 1 : 0]
     const marks = eggsOf(match)
     if (how === "won") {
       save.wins += 1
       if (stop < TOUR.length) save.won[stop] = Math.max(save.won[stop] ?? 0, marks)
-      else save.wilds += 1
+      else if (riddle) {
+        const n = match.seed % RIDDLES.length
+        save.riddles[n] = Math.max(save.riddles[n] ?? 0, marks)
+      } else save.wilds += 1
     } else if (how === "lost" && stop < TOUR.length) save.lostAt[stop] = Math.min(99, (save.lostAt[stop] ?? 0) + 1)
-    for (const f of featsOf(match, states)) {
+    // A riddle begins with most of the tower full: nobody did that here.
+    for (const f of riddle ? [] : featsOf(match, states)) {
       const i = FEATS.indexOf(f)
       save.feats[i] = Math.min(99, (save.feats[i] ?? 0) + 1)
     }
@@ -101,7 +112,7 @@ export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.j
     this.endRound(mine)
     this.rested()
     this.offer("chest")
-    return { how, mine, theirs, marks, table }
+    return { how, mine, theirs, marks, told: toldOf(states, match.side, save.games), table }
   }
   private had(): string[] {
     return [...openKeys(this.save), ...WARDROBE.keys(this.save, this.owned())]

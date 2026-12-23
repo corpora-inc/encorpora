@@ -3,7 +3,7 @@
 
 import { type Career, simulateVisits } from "../../../../parts/career/index.ts"
 import { type ChildId, childMove } from "../core/rivals.ts"
-import { birdsMet, farOpen, gardensOpen, stopsWon } from "../core/tour.ts"
+import { birdsMet, farOpen, gardensOpen, riddlesMet, stopsWon } from "../core/tour.ts"
 import { FEATS } from "../core/feats.ts"
 import { GOLD } from "../save.ts"
 import { WARDROBE } from "../wardrobe.ts"
@@ -32,6 +32,7 @@ export const live = (child: ChildId, sessions: number, salt = 0): Promise<Career
     had: ({ save }) => ({
       bird: birdsMet(save.won),
       garden: [...gardensOpen(save.won), ...farOpen(save.won, save.wilds)],
+      riddle: Array.from({ length: riddlesMet(save.games) }, (_, i) => String(i)),
       stop: stopsWon(save.won),
       feather: FEATS.filter((_, i) => (save.feats[i] ?? 0) > 0).map((f) => f.id),
       gold: FEATS.filter((_, i) => (save.feats[i] ?? 0) >= GOLD).map((f) => f.id),

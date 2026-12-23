@@ -6,7 +6,7 @@
 import { choose, PROVEN, rival, Search, type Skill, skillAt } from "../../../../parts/search/index.ts"
 import { Match, type Opponent, type Result, type Side, type Thinker } from "../../../../parts/turns/index.ts"
 import { stream } from "../../../../parts/rng/index.ts"
-import { deal, emptyLeft, type GardenId, place, rulesOf, type State, type Taste, turning, UNIT } from "./board.ts"
+import { deal, emptyLeft, type GardenId, place, rulesOf, seat, type State, type Taste, turning, UNIT } from "./board.ts"
 
 export type RivalId = "pud" | "crumb" | "wicket" | "rosehip" | "bossun" | "tansy" | "quill" | "soot"
 export type Rival = {
@@ -41,6 +41,8 @@ export const rivalOf = (id: RivalId): Rival => RIVALS.find((r) => r.id === id) a
 /** The bird, sitting down to a match in this garden. */
 export function opponent(id: RivalId, garden: GardenId): Opponent<State, number> {
   const r = rivalOf(id)
+  // A riddle is answered to its end, whoever sets it, or the answer would not be one.
+  if (garden === "riddle") return rival(rulesOf(garden), { skill: { depth: 12, nodes: 6_000, blur: 0, slip: 0 }, unit: UNIT, pace: r.pace })
   const rules = rulesOf(garden, r.taste)
   const dialled = skillAt(r.dial, BEST, UNIT)
   const skill = r.slip === undefined ? dialled : { ...dialled, slip: r.slip }
@@ -57,26 +59,52 @@ export function opponent(id: RivalId, garden: GardenId): Opponent<State, number>
 
 // ─── A hint ──────────────────────────────────────────────────────────────────
 
-const LOOK = { depth: 4, nodes: 2_500, margin: Number.POSITIVE_INFINITY } as const
-/** How many a match has: two in a small tower, three in a large one. */
-export const hintsIn = (s: State): number => (s.board.perches.length <= 16 ? 2 : 3)
-/** The last birds are the child's own: no hint for the last third. */
-export const canHint = (s: State, given: number): boolean => given < hintsIn(s) && s.moves.length > 1 && emptyLeft(s) > s.board.perches.length / 3
+/** To the end, where that can be done while a child waits: a tower of sixteen from its second bird, any tower from its last nine. */
+const TO_THE_END = { depth: 20, nodes: 12_000, margin: Number.POSITIVE_INFINITY } as const
+const countable = (s: State) => emptyLeft(s) <= (s.board.perches.length <= 16 ? 12 : 9)
+const LOOK = { depth: 4, nodes: 4_000, margin: Number.POSITIVE_INFINITY } as const
+/** Places lit at once, at most. */
+const LIT = 3
+/** How many a match has: one in a small tower, where the child lands five times or so, three in a large one. */
+export const hintsIn = (s: State): number => (s.board.perches.length <= 16 ? 1 : 3)
 /**
- * A hint teaches; it does not play. It shows a place that is sound, not the
- * best one: the next after it, where that loses nothing it can see (`arcade/parts/
- * search`'s `advise` gives only the best, so this asks `Search` itself).
+ * In a large tower they open half way: before that no place is plainly better,
+ * and a child led by the nose there won less often than alone (tools/hints.ts).
  */
-export function hintFor(garden: GardenId, s: State): Thinker<number> {
-  const search = new Search(rulesOf(garden), s, LOOK)
+export const hintsOpen = (s: State): boolean => s.board.perches.length <= 16 || emptyLeft(s) <= s.board.perches.length / 2
+/** The last birds are the child's own: no hint for the last third. */
+const hintsShut = (s: State): boolean => emptyLeft(s) <= s.board.perches.length / 3
+/** How many are left to ask for, now or later in the match. */
+export const hintsLeft = (s: State, given: number): number => (hintsShut(s) ? 0 : Math.max(0, hintsIn(s) - given))
+export const canHint = (s: State, given: number): boolean => hintsLeft(s, given) > 0 && hintsOpen(s) && s.moves.length > 1
+/** What a position is worth to whoever knows how it ends: won, shared, lost. */
+const ending = (score: number) => (score >= PROVEN ? 1 : score <= -PROVEN ? -1 : 0)
+export type Hint = Thinker<number> & {
+  /** The places to light, best first. */
+  readonly places: () => readonly number[]
+}
+/**
+ * A hint teaches; it does not play, and it never leads the wrong way. It lights
+ * the good places, up to three, and the child chooses among them: no place is
+ * lit that is a bird worse than the best there is, nor, where the match can be
+ * counted to its end, one that gives a won match away. Where one place alone is
+ * good, that one is lit: anything else would be a trap.
+ */
+export function hintFor(garden: GardenId, s: State): Hint {
+  const end = countable(s) ? new Search(rulesOf(garden), s, TO_THE_END) : null
+  const look = new Search(rulesOf(garden), s, LOOK)
+  const places = () => {
+    const known = new Map(end?.solved ? end.scores.map((x) => [x.move, ending(x.score)]) : [])
+    const top = Math.max(...known.values())
+    const sound = look.scores.filter((x) => known.size === 0 || known.get(x.move) === top)
+    const [best] = sound
+    if (!best) throw new Error("flipfinch: there is no place to show")
+    return sound.filter((x) => x.score >= best.score - UNIT).slice(0, LIT).map((x) => x.move)
+  }
   return {
-    think: (ms, clock) => search.think(ms, clock),
-    decide: () => {
-      const [best] = search.scores
-      if (!best) throw new Error("flipfinch: there is no place to show")
-      const sound = search.scores.filter((x) => x.score > best.score - 8 * UNIT && (x.score > -PROVEN || best.score <= -PROVEN))
-      return (sound[1] ?? best).move
-    },
+    think: (ms, clock) => (end === null || end.think(ms, clock)) && look.think(ms, clock),
+    decide: () => places()[0] as number,
+    places,
   }
 }
 
@@ -126,30 +154,46 @@ export const CHILDREN: Readonly<Record<ChildId, Child>> = {
   // Thirteen, and means it.
   careful: { taste: { birds: 2, room: 8, safe: 90, beside: 28 }, skill: { depth: 3, nodes: 700, blur: 4, slip: 0 } },
 }
-/** The move this child makes; `n` keeps one turn's chance from the next's. */
-export function childMove(who: ChildId, garden: GardenId, s: State, seed: number, n: number): number {
+/** The move this child makes; `n` keeps one turn's chance from the next's. `lit`: the places a hint shows, and it chooses among them. */
+export function childMove(who: ChildId, garden: GardenId, s: State, seed: number, n: number, lit: readonly number[] = s.moves): number {
   const { taste, skill } = CHILDREN[who]
   const search = new Search(rulesOf(garden, taste), s, { depth: skill.depth, nodes: skill.nodes, margin: skill.blur * 3 }).finish()
-  return choose(search.scores, skill, stream(seed, `child ${n}`))
+  return choose(search.scores.filter((x) => lit.includes(x.move)), skill, stream(seed, `child ${n}`))
 }
 /** A match played out, by the game's own rules and clock. */
-export function playOut(of: { readonly rival: RivalId; readonly garden: GardenId; readonly seed: number; readonly side: Side; readonly ease: number; readonly child: ChildId; /** It asks for a hint whenever there is one, and does as it says. */ readonly asks?: boolean }): Match<State, number> {
+export function playOut(of: { readonly rival: RivalId; readonly garden: GardenId; readonly seed: number; readonly side: Side; readonly ease: number; readonly child: ChildId; /** It asks for a hint whenever there is one, and chooses among the places it lights. */ readonly asks?: boolean }): Match<State, number> {
   const match = new Match(rulesOf(of.garden), opponent(of.rival, of.garden), of)
   while (match.over === null) {
     if (match.mine && of.asks === true && canHint(match.state, match.hints)) {
       const hint = hintFor(of.garden, match.state)
       hint.think(60_000)
       match.hints += 1
-      match.play(hint.decide())
+      match.play(childMove(of.child, of.garden, match.state, of.seed, match.moves.length, hint.places()))
     } else if (match.mine) match.play(childMove(of.child, of.garden, match.state, of.seed, match.moves.length))
     else match.tick(10, 60_000)
   }
   return match
 }
+/** Take-backs that are nobody's business: a finger slips. */
+const FREE_BACKS = 2
+/** Whether a match was played with help: a hint, or more take-backs than that. */
+export const helped = (match: Pick<Match<State, number>, "undone" | "hints">): boolean => match.hints > 0 || match.undone > FREE_BACKS
 /** What a match came to, in eggs: one for winning, one for no help, one for winning by a quarter of the tower. */
 export function eggsOf(match: Match<State, number>): number {
   const { counts, board } = match.state
   const by = counts[match.side] - counts[match.side === 0 ? 1 : 0]
-  return wonBy(match.over, match.side) !== "won" ? 0 : 1 + (match.undone + match.hints === 0 ? 1 : 0) + (by >= board.perches.length / 4 ? 1 : 0)
+  return wonBy(match.over, match.side) !== "won" ? 0 : 1 + (helped(match) ? 0 : 1) + (by >= board.perches.length / 4 ? 1 : 0)
 }
 export const wonBy = (over: Result | null, side: Side): "won" | "lost" | "draw" => (over === side ? "won" : over === "draw" ? "draw" : "lost")
+/** The same matches played alone and with every hint: how many of `games` were won. */
+export function hintTrial(at: { readonly rival: RivalId; readonly garden: GardenId }, child: ChildId, games: number): { readonly alone: number; readonly helped: number } {
+  const won = (asks: boolean) => {
+    let n = 0
+    for (let seed = 1; seed <= games; seed++) {
+      const side = seat(at.garden, seed)
+      if (wonBy(playOut({ rival: at.rival, garden: at.garden, seed, side, ease: 0, child, asks }).over, side) === "won") n += 1
+    }
+    return n
+  }
+  return { alone: won(false), helped: won(true) }
+}

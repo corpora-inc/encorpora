@@ -7,7 +7,7 @@
 //
 // Pure: a seed and the same moves make the same game.
 
-import { Rng } from "../../../../parts/rng/index.ts"
+import { Rng, stream } from "../../../../parts/rng/index.ts"
 import type { SearchGame } from "../../../../parts/search/index.ts"
 import type { Result, Side } from "../../../../parts/turns/index.ts"
 
@@ -179,11 +179,13 @@ export const GARDENS = [
   { id: "market", name: "Market Day" },
   { id: "moon", name: "Moon Gate" },
   { id: "palace", name: "Palace" },
+  // A match near its end (`RIDDLES`).
+  { id: "riddle", name: "Riddle" },
 ] as const
 export type GardenId = (typeof GARDENS)[number]["id"]
 export const gardenName = (id: GardenId): string => (GARDENS.find((g) => g.id === id) as (typeof GARDENS)[number]).name
 
-const ROWS: Readonly<Record<Exclude<GardenId, "wild">, readonly string[]>> = {
+const ROWS: Readonly<Record<Exclude<GardenId, "wild" | "riddle">, readonly string[]>> = {
   sill: ["....", "....", "....", "...."],
   cradle: ["....", "o...", "...o", "...."],
   kite: ["##..##", "#....#", "......", "......", "#....#", "##..##"],
@@ -243,10 +245,31 @@ function wild(rng: Rng): readonly string[] {
  * Who begins. All three starts of the smallest are lost for whoever begins,
  * if nobody errs (./board.test.ts solves them): there the other side does.
  */
-export const seat = (garden: GardenId, seed: number): Side => (garden === "sill" || !new Rng(seed ^ 0x5ea7).chance(0.5) ? 1 : 0)
+export const seat = (garden: GardenId, seed: number): Side => (garden === "riddle" ? deal(garden, seed).turn : garden === "sill" || !new Rng(seed ^ 0x5ea7).chance(0.5) ? 1 : 0)
+
+/**
+ * Riddles: a tower with a few places left and the child to move, where one
+ * landing wins against anybody and every other does not (./riddles.test.ts
+ * plays them all out). Which tower, from which seed, and how many are left.
+ */
+export const RIDDLES = [
+  ["sill", 37, 4], ["cradle", 8, 5], ["kite", 18, 5], ["court", 50, 5],
+  ["nests", 37, 5], ["pools", 53, 6], ["glass", 49, 6], ["star", 1, 6],
+  ["walk", 118, 6], ["bridge", 93, 6], ["eggs", 28, 7], ["wheel", 108, 6],
+  ["steps", 74, 6], ["rose", 87, 7], ["crown", 69, 7], ["great", 33, 7],
+] as const satisfies readonly (readonly [Exclude<GardenId, "wild" | "riddle">, number, number])[]
+/** Played by nobody in particular until so many places are left. */
+function riddle(n: number): State {
+  const [garden, seed, left] = RIDDLES[n % RIDDLES.length] as (typeof RIDDLES)[number]
+  const rng = stream(seed, "riddle")
+  let s = deal(garden, seed)
+  while (s.moves.length > 0 && emptyLeft(s) > left) s = place(s, rng.pick(s.moves))
+  return { ...s, last: null, passed: false }
+}
 
 /** The first position of a garden for this seed: which way round it lies, and how the first four birds stand. */
 export function deal(garden: GardenId, seed: number): State {
+  if (garden === "riddle") return riddle(seed)
   const rng = new Rng(seed)
   const plain = garden === "wild" ? wild(rng) : ROWS[garden]
   const turned = rng.chance(0.5)

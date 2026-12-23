@@ -12,19 +12,21 @@ import { Fresh } from "../../../../parts/rng/index.ts"
 import { take, wireHost } from "../../../../parts/seam/index.ts"
 import { badge, cardActions, cardSaid, cardTitle, clockText, closeButton, endRows, fill, fitWordmark, h, homeFoot, icon, level, lookCard, menuSheet, momentCard, playButton, playRooms, points, resultCard, Shell, syncOffer, tabs, tile, titleRooms, topbar, turnButton, wordmark } from "../../../../parts/shell/index.ts"
 import { otherSide, type Side } from "../../../../parts/turns/index.ts"
-import { birdOf, deal, emptyLeft, gardenName, place, type State, turning } from "../core/board.ts"
+import { birdOf, deal, emptyLeft, gardenName, place, RIDDLES, type State, turning } from "../core/board.ts"
 import { type Feat, FEATS } from "../core/feats.ts"
-import { canHint, childMove, hintFor, hintsIn, type RivalId, rivalOf } from "../core/rivals.ts"
-import { isOpen, stopAt, stopsWon, TOUR } from "../core/tour.ts"
+import { canHint, childMove, type Hint, hintFor, hintsIn, hintsLeft, type RivalId, rivalOf, RIVALS } from "../core/rivals.ts"
+import { isOpen, RIDDLE_STOP, riddleRound, riddlesMet, stopAt, stopsWon, TOUR } from "../core/tour.ts"
 import { featsFound, GOLD } from "../save.ts"
 import { type Shelf, WARDROBE } from "../wardrobe.ts"
 import { COATS, type CoatId, drawFinch, drawRival, KINDS, LINE, type Mood } from "./birds.ts"
-import { drawDeed } from "./deeds.ts"
+import { drawDeed, drawStood } from "./deeds.ts"
 import { Flock, turnPose } from "./flock.ts"
-import { AGAIN, EVEN, HELLO, KEPT, LOST, STUCK, TOOK, TURNED, WON } from "./lines.ts"
+import { handFrom } from "./hand.ts"
+import { EVEN, LOST, WON } from "./lines.ts"
 import { drawMark, type Mark } from "./marks.ts"
 import { BITS, type GardenLook, type LatticeId, paintGarden, paintLattice, SKIES } from "./scene.ts"
 import { type BasketAnswer, type Ended, Seam, type Table } from "./seam.ts"
+import { lineOf, RIDDLE, type Said } from "./voices.ts"
 import { Sound } from "./sound.ts"
 
 type Screen = "home" | "map" | "feathers" | "looks" | "play" | "result" | "moment" | "end"
@@ -55,6 +57,33 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   const night = () => arcade.settings.scheme === "dark"
   const ink = () => (night() ? CREAM : LINE)
   const mark = (name: Mark, size = 24, color = ink()) => icon(size, (c, s) => drawMark(c, name, s, color))
+  /** Pictures that breathe on the pages, where the canvas behind is not drawn. */
+  let alive: { readonly canvas: HTMLCanvasElement; readonly paint: () => void }[] = []
+  let breath = 0
+  function living(size: number, paint: (c: CanvasRenderingContext2D, s: number, t: number) => void, cls?: string): HTMLCanvasElement {
+    const canvas = icon(size, (c, s) => paint(c, s, 0.6), cls)
+    const c = canvas.getContext("2d")
+    if (c) alive.push({ canvas, paint: () => {
+      c.setTransform(2, 0, 0, 2, 0, 0)
+      c.clearRect(0, 0, size, size)
+      c.save()
+      paint(c, size, breath)
+      c.restore()
+    } })
+    return canvas
+  }
+  function breathe(dt: number): void {
+    breath += dt
+    if (!shell.covered || calm()) return
+    alive = alive.filter((a) => a.canvas.isConnected)
+    for (const a of alive) a.paint()
+  }
+  /** Your finch as it sits and looks about: it hops, sings a little and blinks. */
+  const perched = (c: CanvasRenderingContext2D, of: typeof COATS[CoatId], r: number, t: number) => {
+    const hop = Math.max(0, Math.sin(t * 2.6)) ** 6
+    c.translate(0, -hop * r * 0.16)
+    drawFinch(c, true, of, "pud", r, { wing: hop * 0.5, sing: t % 4.4 < 0.8 ? 0.5 + 0.5 * Math.sin(t * 16) : 0, blink: t % 3.1 < 0.13 ? 1 : 0 })
+  }
   const close = () => closeButton(shell, mark("close", 20), showHome)
   const coat = () => COATS[seam.rack.wearing("coat") as CoatId]
   const garden = () => seam.rack.wearing("garden") as GardenLook
@@ -98,7 +127,9 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   let time = 0
   /** Seconds since the child last did something. */
   let still = 0
-  let hint: number | null = null
+  /** The places a hint lights. */
+  let hint: readonly number[] = []
+  let advice: Hint | null = null
   let mood: Mood = "calm"
   let grid: Grid = { cols: 4, rows: 4, box: { x: 0, y: 0, w: 4, h: 4 }, cw: 1, ch: 1, outer: { x: 0, y: 0, w: 4, h: 4 }, tight: false }
   /** A lattice taller than it is wide lies down in a wide frame: columns for rows. */
@@ -186,7 +217,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     const s = match.state
     const deed = s.last
     if (!deed) return
-    hint = null
+    hint = []
     still = 0
     hands.letGo()
     flock.play(deed, calm())
@@ -205,9 +236,9 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     if (s.passed) {
       sound.skip()
       skipped = { mine: !mine, left: 1.9 }
-      say(fresh.from(mine ? STUCK : AGAIN))
-    } else if (mine && kept) say(fresh.from(KEPT))
-    else if (n >= 4 || (n === 3 && match.moves.length % 3 === 0)) say(fresh.from(mine ? TURNED : TOOK).replaceAll("{n}", String(n)))
+      speak(mine ? "stuck" : "again")
+    } else if (mine && kept) speak("kept")
+    else if (n >= 3) speak(mine ? "turned" : "took", n)
     sound.going(1 - emptyLeft(s) / s.board.perches.length, (s.counts[match.side] - s.counts[otherSide(match.side)]) / Math.max(1, s.counts[0] + s.counts[1]))
   }
 
@@ -257,7 +288,9 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
         g.stroke()
         g.save()
         g.translate(at.x, at.y)
-        drawFinch(g, true, coat(), who, r * 0.42 * swell)
+        // A riddle asks: which one?
+        if (table?.stop === RIDDLE_STOP) question(r * 0.42 * swell)
+        else drawFinch(g, true, coat(), who, r * 0.42 * swell)
         g.restore()
       }
       if (looked >= 0 && s.moves.includes(looked)) preview(s, looked, r)
@@ -283,12 +316,25 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       const keys = document.documentElement.hasAttribute("data-keys")
       if (hands.chosen !== null) marks.chosen(g, grid, hands.chosen, calm() ? 0 : time)
       else if (hands.shown && keys) marks.cursor(g, grid, hands.cursor)
-      if (hint !== null && open) hintMark(hint, r)
+      if (open) for (const cell of hint) hintMark(cell, r)
       if (last !== null && !flock.busy) lastMark(last, r)
       lesson(s, open)
       skipMark()
     }
     bits.draw(g)
+  }
+  function question(r: number): void {
+    g.strokeStyle = "#a83a10"
+    g.lineWidth = r * 0.36
+    g.lineCap = g.lineJoin = "round"
+    g.beginPath()
+    g.arc(0, -r * 0.35, r * 0.5, -Math.PI, Math.PI * 0.35)
+    g.lineTo(0, r * 0.4)
+    g.stroke()
+    g.beginPath()
+    g.arc(0, r * 0.95, r * 0.22, 0, 7)
+    g.fillStyle = "#a83a10"
+    g.fill()
   }
   let last: number | null = null
   /** A side has nowhere to land and is passed over: whose, and how long the picture of it stays. */
@@ -339,7 +385,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       g.fill()
     }
   }
-  /** A place worth looking at: rays about it, which no other mark has. */
+  /** A place worth looking at, one of a few: rays about it, which no other mark has. */
   function hintMark(cell: number, r: number): void {
     const { x, y } = centerOf(grid, toGrid(cell))
     const out = calm() ? 0 : 0.06 * Math.sin(time * 5)
@@ -404,13 +450,17 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     hand(best)
   }
   function hand(cell: number): void {
+    const from = toGrid(cell)
+    const lines = turning(state(), cell).turned.map((c) => Math.atan2(rowOf(grid, toGrid(c)) - rowOf(grid, from), colOf(grid, toGrid(c)) - colOf(grid, from)))
     const { x, y } = centerOf(grid, toGrid(cell))
     const down = calm() ? 0 : Math.max(0, Math.sin(time * 3.2)) * grid.cw * 0.16
     const u = Math.max(30, grid.cw * 0.62) / 24
     g.save()
-    // From the side, so that whoever turns is still seen.
-    g.translate(x + 5 * u, y + 4 * u + grid.cw * 0.1 - down)
-    g.rotate(-0.75)
+    // From the side away from the lines, so that whoever turns is still seen.
+    const way = handFrom(lines, { x, y }, u * 24, size)
+    const off = 6 * u + down
+    g.translate(x + Math.cos(way) * off, y + Math.sin(way) * off)
+    g.rotate(way - Math.PI / 2)
     g.scale(u, u)
     g.lineJoin = "round"
     g.beginPath()
@@ -443,6 +493,16 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     waits.after(3.2, () => bubble.classList.toggle("on", false), "said")
   }
 
+  /** Of each kind of thing a bird says, once in a match: it is company, and not a commentary. */
+  const spoken = new Set<Said>()
+  function speak(what: Said, n = 0): void {
+    if (!table || spoken.has(what)) return
+    spoken.add(what)
+    const { rival } = table.of
+    say(lineOf(rival, what, seam.save.met[RIVALS.findIndex((r) => r.id === rival)] ?? 0).replaceAll("{n}", String(n)))
+  }
+  const hush = () => bubble.classList.toggle("on", false)
+
   const mineN = h("strong", { class: "n" })
   const theirsN = h("strong", { class: "n" })
   const lean = h("i")
@@ -471,17 +531,19 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     clock.textContent = left
     undoBtn.disabled = !table.match.canUndo || ended !== null
     const { match } = table
-    const more = canHint(match.state, match.hints)
-    hintBtn.disabled = !more || !myTurn() || match.hinting
-    pips.replaceChildren(...Array.from({ length: hintsIn(match.state) }, (_, i) => h("i", { class: more && i < hintsIn(match.state) - match.hints ? "on" : "" })))
+    const more = hintsLeft(match.state, match.hints)
+    hintBtn.disabled = !canHint(match.state, match.hints) || !myTurn() || match.hinting
+    pips.replaceChildren(...Array.from({ length: hintsIn(match.state) }, (_, i) => h("i", { class: i < more ? "on" : "" })))
   }
   const undoBtn = shell.button("round-btn undo", { label: "Take it back", quiet: true, on: undo })
-  const hintBtn = shell.button("round-btn hint", { label: "Show me a good place", quiet: true, on: askHint })
+  const hintBtn = shell.button("round-btn hint", { label: "Show me good places", quiet: true, on: askHint })
   function undo(): void {
     if (!table || ended || arcade.over || table.match.undo() === 0) return
     sound.undo()
     flock.back(table.match.state)
-    hint = null
+    // What was said was about a landing that is no more.
+    hush()
+    hint = []
     skipped = null
     last = table.match.state.last?.at ?? null
     hands.letGo()
@@ -493,7 +555,10 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     if (!table || !myTurn() || arcade.over) return
     if (!canHint(table.match.state, table.match.hints)) return
     const { garden: at } = table.of
-    table.match.askHint((s) => hintFor(at, s))
+    table.match.askHint((s) => {
+      advice = hintFor(at, s)
+      return advice
+    })
   }
 
   // ─── Size, quality, the loop ───────────────────────────────────────────────
@@ -527,6 +592,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     governor,
     held: () => shell.sheetOpen && shell.name === "play",
     covered: () => shell.covered,
+    always: breathe,
     update: (dt) => {
       time += dt
       still += dt
@@ -565,9 +631,9 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       played(at)
       return
     }
-    const found = match.hinted()
-    if (found !== null) {
-      hint = found
+    if (match.hinted() !== null && advice) {
+      hint = advice.places()
+      advice = null
       // One that has been given is counted, whatever happens next.
       seam.keep(at)
       sound.hint()
@@ -624,14 +690,16 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
 
   /** From the title, before the save has come: the stop is chosen once it has. */
   const playNext = () => seam.whenLoaded(() => start(seam.next))
-  const start = (stop: number) => seam.startRound(() => {
+  const start = (stop: number, round?: number) => seam.startRound(() => {
     waits.cancel()
     leaveTable()
     seam.dropOffer()
-    const at = seam.sit(stop)
+    const at = seam.sit(stop, undefined, round)
     table = at
     ended = null
-    hint = null
+    hint = []
+    advice = null
+    spoken.clear()
     skipped = null
     twice = null
     still = 0
@@ -654,11 +722,12 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     resize()
     refreshHud()
     drawFace()
-    say(fresh.from(HELLO[at.of.rival]))
+    if (at.stop === RIDDLE_STOP) say(RIDDLE[at.of.rival])
+    else speak("hello")
   })
   function openMenu(): void {
     if (!table || ended || arcade.over) return
-    const { stop, of } = table
+    const { stop, of, round } = table
     hands.letGo()
     shell.openSheet(
       menuSheet(
@@ -668,7 +737,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
         shell.button("secondary", { on: () => {
           if (table) seam.giveUp(table)
           leaveTable()
-          start(stop)
+          start(stop, stop === RIDDLE_STOP ? round : undefined)
         } }, h("span", { text: "Start again" })),
         shell.button("secondary", { on: showHome }, h("span", { text: "Home" })),
       ),
@@ -693,7 +762,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
             if (p.bird === birdOf(at.match.side) && what.how !== "lost") flock.nudge(c, -0.35)
           })
           waits.after(1.3, () => {
-            news = seam.takeNews(3)
+            news = seam.takeNews(what.how === "won" ? 3 : 2)
             title = fresh.from(what.how === "won" ? WON : what.how === "lost" ? LOST : EVEN)
             showCard(false)
             if (pilot) waits.after(3, playNext, "pilot")
@@ -719,7 +788,9 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     if (!ended) return
     const { how, mine, theirs, table: at } = ended
     const next = seam.next
-    const same = () => start(at.stop)
+    // A riddle is the same one again.
+    const same = () => start(at.stop, at.stop === RIDDLE_STOP ? at.round : undefined)
+    const { told } = ended
     shell.show(
       "result",
       resultCard(
@@ -728,6 +799,8 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
           cardTitle(title),
           h("div", { class: "tally", label: `You ${mine}, ${rivalOf(at.of.rival).name} ${theirs}`, attrs: { role: "img" } }, finchArt(54), h("strong", { text: String(mine) }), h("span", { class: "dash" }), h("strong", { text: String(theirs) }), rivalArt(at.of.rival, 62, how === "won" ? "low" : "glad")),
           how === "won" ? eggs(ended.marks, 34) : null,
+          // What the child did in it, where the card has room: always, if it was not won.
+          told && news.length < 3 ? h("div", { class: "news told-row" }, icon(44, (c, s) => drawStood(c, told.at, at.match.side, s, coat(), at.of.rival)), h("strong", { text: `You ${told.say}` })) : null,
           ...news.map(newsRow),
         ],
         [
@@ -782,21 +855,26 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   function showMap(page: number | null): void {
     const { save } = seam
     const next = seam.next
-    const pages = Math.ceil((TOUR.length + 1) / TO_A_PAGE)
+    const pages = Math.ceil((TOUR.length + 2) / TO_A_PAGE)
     const p = page === null ? Math.floor(next / TO_A_PAGE) : (page + pages) % pages
     sound.to("shelf")
-    const cells = Array.from({ length: Math.min(TO_A_PAGE, TOUR.length + 1 - p * TO_A_PAGE) }, (_, k) => {
+    const cells = Array.from({ length: Math.min(TO_A_PAGE, TOUR.length + 2 - p * TO_A_PAGE) }, (_, k) => {
       const i = p * TO_A_PAGE + k
       const wild = i === TOUR.length
-      const of = stopAt(i, save.wilds, save.games)
-      const open = wild ? stopsWon(save.won) >= TOUR.length : isOpen(save.won, i)
+      const riddle = i === RIDDLE_STOP
+      // Of the riddles that have been set, the first not answered yet; or the last.
+      const met = riddlesMet(save.games)
+      const first = save.riddles.findIndex((x, k) => k < met && x === 0)
+      const round = riddle ? riddleRound(first >= 0 ? first : Math.max(0, met - 1)) : save.games
+      const of = stopAt(i, save.wilds, round)
+      const open = riddle ? met > 0 || i === next : wild ? stopsWon(save.won) >= TOUR.length : isOpen(save.won, i)
       const n = save.won[i] ?? 0
-      const said = `${wild ? "Any bird" : rivalOf(of.rival).name}, ${wild ? "always another tower" : gardenName(of.garden)}`
+      const said = riddle ? "Riddles" : `${wild ? "Any bird" : rivalOf(of.rival).name}, ${wild ? "always another tower" : gardenName(of.garden)}`
       return level(
         shell,
-        { cls: `stop${n > 0 ? " won" : ""}`, open, chosen: open && i === next, label: open ? `${said}${n > 0 ? `, won, ${n} of 3 eggs` : seam.isGoing(i) ? ", left half way" : ""}` : `${said}, locked`, on: () => start(i) },
-        open ? rivalArt(of.rival, 58) : mark("lock", 26),
-        h("span", { class: "stop-name" }, wild ? null : plan(of.garden, 20), h("span", { text: gardenName(of.garden) })),
+        { cls: `stop${n > 0 ? " won" : ""}`, open, chosen: open && i === next, label: open ? `${said}${n > 0 ? `, won, ${n} of 3 eggs` : seam.isGoing(i) ? ", left half way" : ""}` : `${said}, locked`, on: () => start(i, riddle && i !== next ? round : undefined) },
+        open ? (i === next ? living(58, (c, s, t) => drawRival(c, of.rival, s, "calm", t), "rival-art") : rivalArt(of.rival, 58)) : mark("lock", 26),
+        h("span", { class: "stop-name" }, wild || riddle ? null : plan(of.garden, 20), h("span", { text: riddle ? `Riddles ${save.riddles.filter((x) => x > 0).length}/${RIDDLES.length}` : gardenName(of.garden) })),
         n > 0 ? h("span", { class: "stop-mark" }, eggs(n, 15)) : seam.isGoing(i) ? h("span", { class: "stop-mark half" }, mark("again", 18, LINE)) : null,
       )
     })
@@ -816,7 +894,10 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     shell.show(
       "feathers",
       topbar("Feathers", close()),
-      h("div", { class: "told" }, told ? h("strong", { text: told.name }) : null, h("span", { text: told ? (n >= GOLD ? `Gold: ${told.say}` : n > 0 ? `You ${told.say}. ${n} of ${GOLD} to gold` : `Not found yet: ${told.say}`) : `${featsFound(save)} of ${FEATS.length} found` })),
+      h("div", { class: "told" }, living(40, (c, s, t) => {
+        c.translate(s / 2, s * 0.58)
+        perched(c, coat(), s * 0.4, t)
+      }), h("div", {}, told ? h("strong", { text: told.name }) : null, h("span", { text: told ? (n >= GOLD ? `Gold: ${told.say}` : n > 0 ? `You ${told.say}. ${n} of ${GOLD} to gold` : `Not found yet: ${told.say}`) : `${featsFound(save)} of ${FEATS.length} found` }))),
       fill("", h("div", { class: "pages feathers-grid" }, ...FEATS.map((f, i) => {
         const has = (save.feats[i] ?? 0) > 0
         return shell.button(`leaf${has ? "" : " blank"}${i === on ? " chosen" : ""}`, { label: `${f.name}: ${has ? "" : "not found yet, "}${f.say}`, on: () => shell.again(() => showFeathers(i), ".leaf.chosen") }, featherArt(i, 56))
@@ -825,10 +906,10 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   }
 
   /** On its shelf a look is as large as its card has room for (`swatch-art`); anywhere else, `s` (`icon`). */
-  const lookArt = (shelf: Shelf, id: string, s: number, cls: "swatch-art" | "icon" = "swatch-art") => icon(s, (c, n) => {
+  const lookArt = (shelf: Shelf, id: string, s: number, cls: "swatch-art" | "icon" = "swatch-art", on = false) => (on ? living : icon)(s, (c: CanvasRenderingContext2D, n: number, t = 0.6) => {
     if (shelf === "coat") {
       c.translate(n / 2, n * 0.55)
-      drawFinch(c, true, COATS[id as CoatId], "pud", n * 0.42)
+      perched(c, COATS[id as CoatId], n * 0.42, t)
       return
     }
     c.beginPath()
@@ -840,6 +921,10 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       c.fillRect(0, 0, n, n)
       paintLattice(c, fitGrid({ cols: 2, rows: 2, area: { x: 0, y: 0, w: n, h: n }, frame: n * 0.06, most: n }), () => true, () => false, id as LatticeId)
     }
+    if (!on) return
+    // The one that is on has the finch in it.
+    c.translate(n * 0.28, n * 0.76)
+    perched(c, coat(), n * 0.17, t)
   }, cls)
   function showLooks(shelf: Shelf): void {
     sound.to("shelf")
@@ -850,7 +935,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       const by = Object.keys(item.earn ?? {})[0] ?? ""
       const art: Mark = by === "feathers" || by === "golds" ? "feather" : by === "wins" ? "wins" : by === "stops" ? "map" : "lattice"
       const what = { wins: "matches won", games: "matches played", stops: "towers won", feathers: "feathers found", golds: "gold feathers" }[by] ?? ""
-      return lookCard(shell, { name: item.name, art: lookArt(shelf, item.id, 104), on: item.id === wearing, have: e.have, check: () => mark("check", 18), goal: item.earn && !e.have ? { art: icon(18, (c, s) => drawMark(c, art, s, ink(), by === "golds" ? "#d9a21e" : undefined)), have, need, what } : null, price: e.price, action: e.action, format, words: { on: "on now", wear: "put it on" }, take: () => void takeLook(shelf, item.id, e.action) })
+      return lookCard(shell, { name: item.name, art: lookArt(shelf, item.id, 104, "swatch-art", item.id === wearing), on: item.id === wearing, have: e.have, check: () => mark("check", 18), goal: item.earn && !e.have ? { art: icon(18, (c, s) => drawMark(c, art, s, ink(), by === "golds" ? "#d9a21e" : undefined)), have, need, what } : null, price: e.price, action: e.action, format, words: { on: "on now", wear: "put it on" }, take: () => void takeLook(shelf, item.id, e.action) })
     })
     const purse = points(arcade.wallet.balance, format)
     shell.show("looks", topbar(tabs<Shelf>(shell, "named", SHELVES.map((s) => ({ id: s.id, content: [mark(s.mark, 20), h("span", { text: s.name })] })), shelf, showLooks), close()), purse ? h("div", { class: "wallet" }, purse) : null, fill("", h("div", { class: "look-grid" }, ...cells)))
@@ -934,6 +1019,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     timeUp: () => {
       waits.cancel()
       // Kept after every move: it is there tomorrow.
+      if (table) seam.keep(table)
       seam.endRound(table?.match.state.counts[mySide()] ?? 0)
       showEnd()
       draw()
@@ -955,11 +1041,11 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     /** The card and the end as full as they come, on a table that has been played: the longest words there are, and room for no more. */
     fullest: (how: "won" | "lost") => {
       if (!table) return
-      ended = { how, mine: how === "won" ? 44 : 20, theirs: how === "won" ? 20 : 44, marks: 3, table }
+      ended = { how, mine: how === "won" ? 44 : 20, theirs: how === "won" ? 20 : 44, marks: 3, told: { kind: "ways", say: "turned birds 8 ways at once", at: table.match.state }, table }
       const byLength = (list: readonly string[]) => [...list].sort((a, b) => b.length - a.length)
       const wordy = [...FEATS].sort((a, b) => b.say.length - a.say.length).slice(0, 3).map((f) => `feat:${f.id}`)
-      // Won: three feathers, the most words. Lost: one of each of the other kinds, with its picture.
-      news = how === "won" ? wordy : ["bird:rosehip", "place:rose", "lattice:ebony"]
+      // Won: three feathers, the most words. Lost: what the child did, a tower and a look, each with its picture.
+      news = how === "won" ? wordy : ["place:rose", "lattice:ebony"]
       title = byLength(how === "won" ? WON : LOST)[0] as string
       Object.assign(seam.visit, { games: 24, wins: 12, feathers: 13 })
       showCard(true)

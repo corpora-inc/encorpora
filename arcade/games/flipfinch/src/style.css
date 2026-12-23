@@ -419,6 +419,16 @@ body {
 .match-card .card-main {
   gap: 9px;
 }
+/* The menu holds the game still: only the bird that is asked about breathes. */
+.menu-who canvas {
+  transform-origin: 50% 90%;
+  animation: breathe 2.8s ease-in-out infinite;
+}
+@keyframes breathe {
+  50% {
+    transform: scale(1.02, 1.05);
+  }
+}
 .menu-who {
   display: flex;
   align-items: center;
@@ -558,6 +568,13 @@ body {
 .level .rival-art {
   --s: min(58cqh, 60cqw, 96px);
 }
+/* The eggs are at the right: on a small card the bird sits at the left, and nothing lies over it. */
+@container (max-width: 230px) {
+  .stop.won .rival-art {
+    align-self: flex-start;
+    margin-left: 4px;
+  }
+}
 .plan {
   display: block;
   flex: none;
@@ -605,10 +622,9 @@ body {
   min-height: 46px;
   margin: 0 auto;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  text-align: center;
+  gap: 10px;
   font-size: 16px;
   line-height: 1.2;
 }
@@ -625,6 +641,17 @@ body {
 @container (min-aspect-ratio: 1/1) {
   .look-grid {
     grid-template-columns: repeat(5, 1fr);
+  }
+}
+/* Three figures of three and a price: one over the other, where a card is as narrow as a thumb. */
+@media (max-width: 350px) {
+  .look .swatch-art {
+    --s: min(calc(100cqh - 62px), 86cqw, 140px);
+  }
+  .look .look-foot {
+    flex-direction: column;
+    height: 36px;
+    gap: 2px;
   }
 }
 @media (max-width: 420px) {
@@ -644,11 +671,20 @@ body {
   background: var(--main);
   color: #ffffff;
 }
+.told div {
+  display: flex;
+  flex-direction: column;
+}
 .short .told {
-  min-height: 24px;
+  min-height: 28px;
+  font-size: 14px;
+}
+.short .told div {
   flex-direction: row;
   gap: 8px;
-  font-size: 14px;
+}
+.short .told canvas {
+  --s: 28px;
 }
 @media (max-height: 330px) {
   .short .screen.page {

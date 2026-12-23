@@ -10,7 +10,9 @@ test("the first match is kind, and even there thinking brings more than any thum
   firstIsKind(first, { least: 0.75, measure: "wins" })
   thinkingPays(first, { by: 0.5, measure: "rewards" })
   thinkingPays(first, { by: 0.15, measure: "wins" })
-  hintDoesNotPlay(first, { below: 0.2, measure: "wins" })
+  // In five landings one good place goes far. It is not all of the match, and it costs the egg for no help.
+  hintDoesNotPlay(first, { below: 0.05, measure: "wins" })
+  hintDoesNotPlay(first, { below: 1, measure: "rewards" })
 })
 test("a thumb that taps, holds a key or sweeps, and one that takes every hint, stay well below a child who thinks", () => {
   for (const [rival, garden] of [["crumb", "court"], ["wicket", "court"], ["rosehip", "court"]] as const) {

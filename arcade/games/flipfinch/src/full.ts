@@ -1,9 +1,9 @@
 // A save with every field away from a new child's: for the tests and the check
 // (`npm run full-save`). The game itself does not use it.
 
-import { seat } from "./core/board.ts"
+import { RIDDLES, seat } from "./core/board.ts"
 import { FEATS } from "./core/feats.ts"
-import { playOut } from "./core/rivals.ts"
+import { playOut, RIVALS } from "./core/rivals.ts"
 import { TOUR } from "./core/tour.ts"
 import { type Going, SAVE, type SaveData } from "./save.ts"
 
@@ -25,6 +25,8 @@ export const fullSave = (): SaveData => ({
   games: 61,
   wins: 40,
   wilds: 3,
+  riddles: RIDDLES.map((_, i) => 1 + (i % 3)),
+  met: RIVALS.map((_, i) => 3 + i),
   going: [partWay(4, 9, 6), partWay(13, 5, 9)],
   news: ["feat:nest", "coat:snow"],
   rests: 2,

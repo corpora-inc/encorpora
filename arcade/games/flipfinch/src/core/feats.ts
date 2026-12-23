@@ -4,6 +4,7 @@
 import type { Match, Side } from "../../../../parts/turns/index.ts"
 import type { Board, State } from "./board.ts"
 import { birdOf } from "./board.ts"
+import { helped } from "./rivals.ts"
 
 type Told = {
   readonly side: Side
@@ -75,6 +76,6 @@ export function featsOf(match: Match<State, number>, states: readonly State[]): 
   const end = states.at(-1) as State
   const { side } = match
   const [mine, theirs] = side === 0 ? end.counts : [end.counts[1], end.counts[0]]
-  const told: Told = { side, board: end.board, states, end, mine, theirs, won: mine > theirs, helped: match.undone + match.hints > 0 }
+  const told: Told = { side, board: end.board, states, end, mine, theirs, won: mine > theirs, helped: helped(match) }
   return FEATS.filter((f) => f.did(told))
 }

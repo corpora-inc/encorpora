@@ -2,9 +2,10 @@
 
 import { choice, defineSave, flags, kept, keys, readInt, readObject, type SaveOf, tallies, tally } from "../../../parts/save/index.ts"
 import { losses, type MatchData, readMatch } from "../../../parts/turns/index.ts"
+import { RIDDLES } from "./core/board.ts"
 import { FEATS } from "./core/feats.ts"
 import { RIVALS } from "./core/rivals.ts"
-import { birdsMet, farOpen, gardensOpen, stopsWon, TOUR } from "./core/tour.ts"
+import { birdsMet, farOpen, gardensOpen, RIDDLE_STOP, stopsWon, TOUR } from "./core/tour.ts"
 
 /** A match in progress: the stop it is, which wild garden it was, and its moves. */
 export type Going = { readonly stop: number; readonly wilds: number; readonly round: number; readonly match: MatchData<number> }
@@ -14,7 +15,7 @@ export const going = kept<Going>({
   read: (v) => {
     const o = readObject(v)
     const match = readMatch<number>(o?.["match"], 64)
-    return o && match ? { stop: readInt(o["stop"], TOUR.length), wilds: readInt(o["wilds"]), round: readInt(o["round"]), match } : null
+    return o && match ? { stop: readInt(o["stop"], RIDDLE_STOP), wilds: readInt(o["wilds"]), round: readInt(o["round"]), match } : null
   },
 })
 /** Times a feather is found until it is gold. */
@@ -34,6 +35,10 @@ export const SAVE = defineSave({
     wins: tally(),
     /** Wild gardens won past the end of the tour. */
     wilds: tally(),
+    /** The best marks of each riddle. */
+    riddles: tallies(RIDDLES.length, 3),
+    /** Matches sat down to with each bird: it has something else to say each time. */
+    met: tallies(RIVALS.length, 9_999),
     going,
     /** New, and not yet shown on a card. */
     news: keys(),
