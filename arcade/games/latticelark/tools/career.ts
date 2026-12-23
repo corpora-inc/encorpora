@@ -1,27 +1,22 @@
 #!/usr/bin/env node
-// The simulated career the acceptance check reads: a hundred sessions of the
-// nine-year-old, through the game's own save and rules, with no points and no
-// problems, and what each one brought. `--all` prints all three children in a
-// form for a person.
+// The simulated career the acceptance check reads: a hundred visits of the
+// eight-year-old who only ever taps Play, every square looked for, each visit
+// from the save the last one stored, with no points and no problems. `--all`
+// prints all three children, and when each first met a larger board.
 //
 //     npm run --silent career
 //     node tools/career.ts --all
 
-import { careerReport, longestGap } from "../../../kit/src/career.ts"
-import { career, CHILDREN } from "../src/core/career.ts"
+import { careerTable, printCareer } from "../../../parts/career/index.ts"
+import { playAlone } from "../src/core/career.ts"
+import { SOLVERS, type Solver } from "../src/core/players.ts"
 
-const report = (name: string) => {
-  const child = CHILDREN.find((c) => c.name === name)
-  if (!child) throw new Error(`no child called ${name}`)
-  const { log } = career(child, 100)
-  return careerReport({ game: "latticelark", session: "one sitting: about three small puzzles, two middling or one large, and often one of today's", sessions: 100, news: log.flatMap((s) => s.news.map((what) => ({ session: s.n, what }))) })
-}
-
+const about = { game: "latticelark", session: "ten minutes of Play and Next, a puzzle not finished waiting for the next visit" }
 if (process.argv.includes("--all")) {
-  for (const { name } of CHILDREN) {
-    const r = report(name)
-    console.log(`\n${name}: longest with nothing new, ${longestGap(r.news, 50).sessions} sessions to the 50th, ${r.longestGap.sessions} to the 100th`)
-    console.log(`  new by session ${r.marks.map((m) => `${m.session}: ${m.total}`).join(", ")}`)
-    for (const [n, what] of Object.entries(r.news)) console.log(`  ${n.padStart(3)}  ${what.join(", ")}`)
+  for (const child of SOLVERS) {
+    const { career, met } = await playAlone(child, 100, 1)
+    console.log(`\n${child.name}: the longest with nothing new, ${career.longestDry} visits`)
+    for (const [kind, at] of met) console.log(`  ${kind.padEnd(12)} visit ${String(at.session).padStart(3)}, puzzle ${String(at.puzzle).padStart(3)}, after ${Math.round(at.minutes)} minutes of play`)
+    console.log(careerTable(career))
   }
-} else console.log(JSON.stringify(report("nine"), null, 2))
+} else printCareer((await playAlone(SOLVERS[1] as Solver, 100, 1)).career, about)

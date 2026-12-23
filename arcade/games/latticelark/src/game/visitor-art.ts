@@ -44,36 +44,41 @@ type Critter = {
   readonly tail: "bush" | "puff" | "thin" | "ring" | "curl" | "none"
   readonly marks?: "mask" | "stripe" | "spots" | "patches" | "wool" | "horn" | "kid" | "snout" | "teeth"
   readonly wide?: number
+  /** On four feet, seen from the side: how long its legs, its body and how deep, how high it carries its head and how large. Left out: it sits up. */
+  readonly four?: { readonly legs: number; readonly long: number; readonly deep: number; readonly neck: number; readonly head: number }
+  /** Sitting up: taller than most, or smaller altogether. */
+  readonly tall?: number
+  readonly small?: number
+  /** Larger ears than most. */
+  readonly ear?: number
+  /** What it sits in, or holds. */
+  readonly with?: "hill" | "branch" | "bamboo" | "acorn"
 }
 
 const CRITTERS: Readonly<Record<string, Critter>> = {
   rabbit: { body: "#d9c3a8", belly: "#fff6e8", dark: "#b5977a", ears: "long", nose: "#f08a96", tail: "puff" },
-  mouse: { body: "#a9b0c0", belly: "#eef1f7", dark: "#7e869a", ears: "round", nose: "#f58fa3", tail: "thin", wide: 0.9 },
-  squirrel: { body: "#d9743a", belly: "#ffeeda", dark: "#a9501f", ears: "point", nose: "#5a2f1c", tail: "bush" },
-  mole: { body: "#5b5266", belly: "#7d7389", dark: "#3e3748", ears: "tiny", nose: "#ff9fb0", tail: "none", marks: "snout", wide: 1.1 },
-  cat: { body: "#f2a94e", belly: "#fff3dc", dark: "#cf7f2a", ears: "point", nose: "#e8707f", tail: "curl", marks: "stripe" },
-  piglet: { body: "#ffb3bf", belly: "#ffd6dc", dark: "#e68899", ears: "flop", nose: "#e0788b", tail: "curl", marks: "snout", wide: 1.1 },
-  fox: { body: "#ee7a33", belly: "#fff7ec", dark: "#8c3b18", ears: "point", nose: "#2a1c22", tail: "bush", marks: "mask" },
-  lamb: { body: "#fbf6ec", belly: "#ffffff", dark: "#5b4a48", ears: "flop", nose: "#5b4a48", tail: "puff", marks: "wool", wide: 1.08 },
-  badger: { body: "#6d6f7a", belly: "#d9dbe2", dark: "#26262e", ears: "round", nose: "#26262e", tail: "puff", marks: "stripe", wide: 1.1 },
-  fawn: { body: "#c98a55", belly: "#fff0dc", dark: "#8f5a30", ears: "fawn", nose: "#40261a", tail: "puff", marks: "spots", wide: 0.92 },
-  otter: { body: "#8a6248", belly: "#e9cfae", dark: "#5f402c", ears: "tiny", nose: "#2f1e17", tail: "thin", wide: 0.94 },
-  kid: { body: "#efe6d6", belly: "#ffffff", dark: "#a08a70", ears: "flop", nose: "#a8707a", tail: "puff", marks: "kid", wide: 0.94 },
-  koala: { body: "#9fa9b8", belly: "#eef1f5", dark: "#747f90", ears: "round", nose: "#33303c", tail: "none", marks: "patches", wide: 1.06 },
-  raccoon: { body: "#8f949f", belly: "#dfe2e8", dark: "#34343e", ears: "point", nose: "#26262e", tail: "ring", marks: "mask", wide: 1.04 },
-  bear: { body: "#96613a", belly: "#e2b98a", dark: "#6c4224", ears: "round", nose: "#33201a", tail: "puff", marks: "patches", wide: 1.14 },
-  panda: { body: "#c9552b", belly: "#4a2620", dark: "#7c2c14", ears: "point", nose: "#2a1c22", tail: "ring", marks: "patches", wide: 1.04 },
-  unicorn: { body: "#fff6fd", belly: "#ffffff", dark: "#c9a4f2", ears: "point", nose: "#f0a0c0", tail: "bush", marks: "horn" },
+  mouse: { body: "#a9b0c0", belly: "#eef1f7", dark: "#7e869a", ears: "round", nose: "#f58fa3", tail: "thin", wide: 0.86, small: 0.74, ear: 1.7 },
+  squirrel: { body: "#c4602c", belly: "#ffeeda", dark: "#8f4218", ears: "point", nose: "#5a2f1c", tail: "none", wide: 0.84, with: "acorn" },
+  mole: { body: "#5b5266", belly: "#7d7389", dark: "#3e3748", ears: "tiny", nose: "#ff9fb0", tail: "none", marks: "snout", wide: 1.1, with: "hill" },
+  cat: { body: "#f2a94e", belly: "#fff3dc", dark: "#cf7f2a", ears: "point", nose: "#e8707f", tail: "curl", marks: "stripe", wide: 0.92 },
+  piglet: { body: "#ffb3bf", belly: "#ffd6dc", dark: "#e68899", ears: "flop", nose: "#e0788b", tail: "curl", marks: "snout", four: { legs: 0.11, long: 0.66, deep: 0.44, neck: -0.06, head: 0.84 } },
+  fox: { body: "#ee7a33", belly: "#fff7ec", dark: "#8c3b18", ears: "point", nose: "#2a1c22", tail: "bush", marks: "mask", four: { legs: 0.2, long: 0.56, deep: 0.25, neck: 0.12, head: 0.8 } },
+  lamb: { body: "#fbf6ec", belly: "#ffffff", dark: "#5b4a48", ears: "flop", nose: "#5b4a48", tail: "puff", marks: "wool", four: { legs: 0.17, long: 0.58, deep: 0.38, neck: 0.04, head: 0.68 } },
+  badger: { body: "#6d6f7a", belly: "#d9dbe2", dark: "#26262e", ears: "round", nose: "#26262e", tail: "puff", marks: "stripe", four: { legs: 0.07, long: 0.78, deep: 0.33, neck: -0.05, head: 0.7 } },
+  fawn: { body: "#c98a55", belly: "#fff0dc", dark: "#8f5a30", ears: "fawn", nose: "#40261a", tail: "puff", marks: "spots", four: { legs: 0.33, long: 0.46, deep: 0.23, neck: 0.24, head: 0.66 } },
+  otter: { body: "#8a6248", belly: "#e9cfae", dark: "#5f402c", ears: "tiny", nose: "#2f1e17", tail: "thin", wide: 0.72, tall: 1.55, small: 0.84 },
+  kid: { body: "#efe6d6", belly: "#ffffff", dark: "#a08a70", ears: "flop", nose: "#a8707a", tail: "puff", marks: "kid", four: { legs: 0.2, long: 0.5, deep: 0.32, neck: 0.08, head: 0.86 } },
+  koala: { body: "#9fa9b8", belly: "#eef1f5", dark: "#747f90", ears: "round", nose: "#33303c", tail: "none", marks: "patches", wide: 0.96, small: 0.86, ear: 1.35, with: "branch" },
+  raccoon: { body: "#8f949f", belly: "#dfe2e8", dark: "#34343e", ears: "point", nose: "#26262e", tail: "ring", marks: "mask", four: { legs: 0.1, long: 0.54, deep: 0.36, neck: 0.04, head: 0.84 } },
+  bear: { body: "#96613a", belly: "#e2b98a", dark: "#6c4224", ears: "round", nose: "#33201a", tail: "puff", marks: "patches", wide: 1.36 },
+  panda: { body: "#c9552b", belly: "#4a2620", dark: "#7c2c14", ears: "point", nose: "#2a1c22", tail: "ring", marks: "patches", wide: 1.0, small: 0.9, with: "bamboo" },
+  unicorn: { body: "#fff6fd", belly: "#ffffff", dark: "#c9a4f2", ears: "point", nose: "#f0a0c0", tail: "bush", marks: "horn", four: { legs: 0.27, long: 0.5, deep: 0.27, neck: 0.2, head: 0.72 } },
 }
 
-function critter(g: G, c: Critter, p: CritterPose): void {
-  const k = c.wide ?? 1
-  const breath = 1 + Math.sin(p.t * 2.1) * 0.012
-  const wag = Math.sin(p.t * 1.9) * 0.12
-  // Tail, behind.
-  g.save()
-  g.translate(-0.2 * k, -0.14)
-  g.rotate(wag)
+/** Where the head goes, and how large, once the body is drawn. */
+type Neck = { readonly x: number; readonly y: number; readonly s: number }
+
+function tailOf(g: G, c: Critter): void {
   if (c.tail === "bush" || c.tail === "ring") {
     path(g, "M0 .06C-.3 .1 -.42 -.18 -.3 -.44C-.24 -.56 -.08 -.52 -.1 -.38C-.12 -.22 -.02 -.18 .08 -.12Z", c.marks === "horn" ? "#ff9ed2" : c.body)
     if (c.tail === "ring") for (const [x, y, a] of [[-0.24, -0.06, 0.5], [-0.27, -0.22, 0.1], [-0.2, -0.4, -0.5]] as const) oval(g, x, y, 0.1, 0.032, a, c.dark)
@@ -81,23 +86,124 @@ function critter(g: G, c: Critter, p: CritterPose): void {
   } else if (c.tail === "puff") oval(g, -0.08, -0.02, 0.09, 0.085, 0, c.marks === "wool" ? c.body : c.belly)
   else if (c.tail === "thin") line(g, "M0 .04C-.16 .08 -.3 .02 -.32 -.12", c.dark, 0.045)
   else if (c.tail === "curl") line(g, "M0 .04C-.18 .06 -.26 -.1 -.18 -.22C-.13 -.29 -.04 -.24 -.09 -.17", c.dark, 0.05)
-  g.restore()
-  // Feet.
-  for (const x of [-0.13, 0.13]) oval(g, x * k, -0.035, 0.1, 0.045, 0, c.dark)
+}
+
+/** On four feet, from the side. */
+function standing(g: G, c: Critter, p: CritterPose, f: NonNullable<Critter["four"]>): Neck {
+  const wag = Math.sin(p.t * 1.9) * 0.12
+  const y = -(f.legs + f.deep / 2)
+  const back = -f.long / 2 - 0.02
   g.save()
-  g.scale(1 / breath, breath)
-  // Body.
-  if (c.marks === "wool") for (let i = 0; i < 9; i++) oval(g, Math.cos((i / 9) * TAU) * 0.2 * k, -0.24 + Math.sin((i / 9) * TAU) * 0.16, 0.11, 0.11, 0, i % 2 ? c.body : mix(c.body, "#b9a98f", 0.14))
+  g.translate(back + 0.05, y - f.deep * 0.12)
+  if (c.tail === "bush" && c.marks !== "horn") {
+    // A fox carries it low and long behind.
+    g.rotate(wag * 0.7)
+    path(g, "M.06 -.07C-.12 -.12 -.32 -.06 -.42 .1C-.3 .2 -.08 .16 .06 .07Z", c.body)
+    path(g, "M-.42 .1C-.4 .04 -.35 0 -.3 -.03C-.28 .04 -.27 .1 -.25 .15C-.31 .17 -.38 .15 -.42 .1Z", c.belly)
+  } else if (c.marks === "horn") {
+    g.rotate(wag * 0.7)
+    path(g, "M.05 -.08C-.12 -.16 -.24 -.02 -.2 .16C-.18 .26 -.26 .28 -.28 .3C-.14 .34 -.06 .24 -.07 .12C-.08 .04 -.02 .02 .05 .04Z", "#ff9ed2")
+    path(g, "M.04 -.03C-.08 -.08 -.15 .02 -.12 .16C-.11 .22 -.14 .26 -.17 .28C-.09 .27 -.06 .2 -.07 .12C-.08 .05 -.02 .03 .04 .03Z", "#ffe07a")
+  } else {
+    g.rotate(wag)
+    if (c.tail === "ring") g.scale(0.9, 0.95)
+    tailOf(g, c)
+  }
+  g.restore()
+  const leg = (x: number, color: string) => {
+    g.strokeStyle = color
+    g.lineWidth = f.legs > 0.2 ? 0.065 : 0.1
+    g.beginPath()
+    g.moveTo(x, y)
+    g.lineTo(x, -0.035)
+    g.stroke()
+    oval(g, x + 0.012, -0.03, f.legs > 0.2 ? 0.045 : 0.062, 0.03, 0, c.dark)
+  }
+  const coat = c.marks === "wool" ? c.dark : c.body
+  for (const x of [-0.22, 0.34]) leg(x * f.long, mix(coat, c.dark, 0.45))
+  for (const x of [-0.36, 0.2]) leg(x * f.long, coat)
+  const breath = Math.sin(p.t * 2.1) * 0.006
+  if (c.marks === "wool") for (let i = 0; i < 12; i++) oval(g, Math.cos((i / 12) * TAU) * f.long * 0.42, y + Math.sin((i / 12) * TAU) * f.deep * 0.4, 0.1, 0.1, 0, i % 2 ? c.body : mix(c.body, "#b9a98f", 0.14))
+  oval(g, 0, y, f.long / 2, f.deep / 2 + breath, 0, c.body)
+  if (f.neck > 0.1) {
+    g.strokeStyle = c.body
+    g.lineWidth = 0.17
+    g.beginPath()
+    g.moveTo(f.long * 0.32, y)
+    g.lineTo(f.long * 0.44, y - f.deep * 0.4 - f.neck * 0.7)
+    g.stroke()
+  }
+  oval(g, 0.02, y + f.deep * 0.24, f.long * 0.36, f.deep * 0.22, 0, c.belly)
+  if (c.marks === "spots") for (const [x, dy] of [[-0.16, -0.06], [-0.09, -0.02], [-0.04, -0.07], [0.04, -0.05], [-0.13, 0.02]] as const) oval(g, x, y + dy, 0.022, 0.018, 0, "#fff3df")
+  return { x: f.long * 0.46, y: -(f.legs + f.deep) - f.neck - 0.02, s: f.head }
+}
+
+/** Sitting up, facing out. */
+function sitting(g: G, c: Critter, p: CritterPose): Neck {
+  const k = c.wide ?? 1
+  const tall = c.tall ?? 1
+  const breath = 1 + Math.sin(p.t * 2.1) * 0.012
+  if (c.with === "branch") {
+    // Up a stump of a gum tree.
+    line(g, "M-.16 0V-.98", "#a9826a", 0.13)
+    line(g, "M-.16 -.8C-.24 -.86 -.3 -.86 -.36 -.92M-.16 -.12H-.2", "#a9826a", 0.05)
+    for (const [x, y, a] of [[-0.4, -0.96, -0.7], [-0.34, -0.84, 0.5], [-0.1, -1, -1.2]] as const) oval(g, x, y, 0.075, 0.032, a, "#7fae6a")
+    g.translate(0.08, 0)
+  }
+  if (c.with === "acorn") {
+    // All tail: up behind the back and over at the top.
+    g.save()
+    g.translate(-0.14, -0.05)
+    g.rotate(Math.sin(p.t * 1.9) * 0.05)
+    path(g, "M.08 .04C-.2 .08 -.4 -.12 -.36 -.42C-.34 -.72 -.2 -.96 .02 -.96C.12 -.96 .14 -.84 .05 -.8C-.08 -.74 -.06 -.6 -.02 -.46C.04 -.3 .06 -.16 .12 -.1Z", c.body)
+    path(g, "M0 0C-.18 0 -.28 -.18 -.25 -.42C-.23 -.62 -.16 -.78 -.04 -.84C-.14 -.68 -.13 -.56 -.09 -.42C-.05 -.26 -.02 -.14 0 0Z", mix(c.body, "#ffe2c4", 0.45))
+    g.restore()
+  } else {
+    g.save()
+    g.translate(-0.2 * k, -0.14)
+    g.rotate(Math.sin(p.t * 1.9) * 0.12)
+    tailOf(g, c)
+    g.restore()
+  }
+  if (c.with !== "hill") for (const x of [-0.13, 0.13]) oval(g, x * k, -0.035, 0.1, 0.045, 0, c.dark)
+  g.save()
+  g.scale(1 / breath, breath * tall)
   oval(g, 0, -0.24, 0.25 * k, 0.22, 0, c.body)
   oval(g, 0.03, -0.2, 0.16 * k, 0.155, 0, c.belly)
-  if (c.marks === "spots") for (const [x, y] of [[-0.17, -0.34], [-0.2, -0.24], [-0.15, -0.16], [0.2, -0.32]] as const) oval(g, x, y, 0.024, 0.02, 0, "#fff3df")
-  for (const x of [-0.15, 0.19]) oval(g, x * k, -0.2, 0.05, 0.085, x > 0 ? 0.35 : -0.35, mix(c.body, c.dark, 0.3))
+  if (c.with !== "hill") for (const x of [-0.15, 0.19]) oval(g, x * k, -0.2, 0.05, 0.085, x > 0 ? 0.35 : -0.35, mix(c.body, c.dark, 0.3))
+  g.restore()
+  if (c.with === "acorn") {
+    oval(g, 0.05, -0.2, 0.06, 0.07, 0, "#c98f45")
+    path(g, "M-.03 -.23C-.02 -.31 .12 -.31 .13 -.23Z", "#7a4f28")
+  } else if (c.with === "bamboo") {
+    line(g, "M.3 .0L.36 -.98", "#7fb24a", 0.055)
+    line(g, "M.29 -.3L.35 -.31M.32 -.6L.38 -.61", "#5b8a32", 0.02)
+    for (const [x, y, a] of [[0.46, -0.86, 0.4], [0.27, -0.94, -2.6], [0.45, -0.52, 0.2]] as const) oval(g, x, y, 0.09, 0.028, a, "#93c65a")
+    oval(g, 0.24, -0.3, 0.09, 0.05, -0.3, c.body)
+  } else if (c.with === "hill") {
+    // Just up, with half the lawn on its shoulders.
+    path(g, "M-.5 0C-.42 -.16 -.3 -.24 -.18 -.22C-.06 -.3 .1 -.28 .2 -.22C.32 -.24 .44 -.14 .52 0Z", "#8a5d3e")
+    for (const [x, y] of [[-0.3, -0.12], [0, -0.17], [0.28, -0.1], [-0.12, -0.06]] as const) oval(g, x, y, 0.035, 0.022, 0, "#6b4630")
+    for (const x of [-0.17, 0.2]) {
+      oval(g, x, -0.27, 0.075, 0.05, x > 0 ? 0.3 : -0.3, c.nose)
+      line(g, `M${x - 0.03} -.27V-.21M${x} -.27V-.2M${x + 0.03} -.27V-.21`, mix(c.nose, "#5a1f30", 0.35), 0.014)
+    }
+  }
+  return { x: 0.02, y: 0.24 - 0.44 * tall - 0.4, s: 1 }
+}
+
+function critter(g: G, c: Critter, p: CritterPose): void {
+  const k = c.four ? 1 : Math.min(1.06, c.wide ?? 1)
+  g.save()
+  if (c.small) g.scale(c.small, c.small)
+  const neck = c.four ? standing(g, c, p, c.four) : sitting(g, c, p)
   // Head.
-  g.translate(0.02 + (p.look ?? 0) * 0.02, -0.6)
+  g.translate(neck.x + (p.look ?? 0) * 0.02, neck.y)
+  g.scale(neck.s, neck.s)
   g.rotate(Math.sin(p.t * 0.8) * 0.05)
   ears(g, c, p.t)
   if (c.marks === "wool") for (let i = 0; i < 6; i++) oval(g, -0.17 + i * 0.068, -0.18 - Math.sin((i / 5) * Math.PI) * 0.05, 0.065, 0.06, 0, c.body)
-  oval(g, 0, 0, 0.25 * Math.min(1.06, k), 0.22, 0, c.marks === "wool" ? c.dark : c.body)
+  oval(g, 0, 0, 0.25 * k, 0.22, 0, c.marks === "wool" ? c.dark : c.body)
   if (c.marks === "mask") {
     if (c.tail === "ring") {
       oval(g, -0.1, 0.01, 0.105, 0.07, -0.2, c.dark)
@@ -160,7 +266,7 @@ function ears(g: G, c: Critter, t: number): void {
   for (const side of [-1, 1]) {
     g.save()
     g.translate(side * 0.13 + 0.01, -0.13)
-    g.scale(side, 1)
+    g.scale(side * (c.ear ?? 1), c.ear ?? 1)
     if (c.ears === "long") {
       g.rotate(0.16 + (side > 0 ? twitch : 0))
       oval(g, 0, -0.17, 0.06, 0.2, 0, c.body)
