@@ -243,7 +243,10 @@ export async function serveBatch(
   // Everything the planner reads for this request, apart from the pool, the
   // number of problems and the seed: a type that cannot be served is planned
   // around from the same state (`another`, below).
-  const planning = focused
+  const planning: Omit<
+    Parameters<typeof planMixedPractice>[0],
+    "templates" | "count" | "seed"
+  > | null = focused
     ? null
     : {
         policy: selectionPolicy,
@@ -292,6 +295,8 @@ export async function serveBatch(
   const problems: PublicProblem[] = [];
   const hints: Record<string, ProblemHint> = {};
   const generate = options.generate ?? generateProblemFor;
+  // Types found unservable while filling this request: not drawn again.
+  const unservable = new Set<string>();
   for (const [index, planned] of selected.entries()) {
     // A type whose generator throws or breaks the problem contract on every
     // draw gives way to another: the planner's next choice from the same
@@ -314,19 +319,33 @@ export async function serveBatch(
           );
           return sibling && focusChoice(sibling);
         }
+        // The narrowest pool the planner will serve from: this request's
+        // without what the batch already holds, then all of it, then
+        // everything the client can draw (a held skill or an area may have
+        // no other type the planner serves this learner yet).
         const taken = new Set(selected.map((entry) => entry.template.id));
-        const working = practicePool.filter((t) => !broken.has(t.id));
-        const unasked = working.filter((t) => !taken.has(t.id));
-        const pool = unasked.length ? unasked : working;
-        return pool.length
-          ? planMixedPractice({
-              ...planning,
-              templates: pool,
-              count: 1,
-              seed: randomUUID(),
-            })[0]
-          : undefined;
+        const sound = (pool: readonly (typeof templates)[number][]) =>
+          pool.filter((t) => !broken.has(t.id));
+        const working = sound(practicePool);
+        for (const pool of [
+          working.filter((t) => !taken.has(t.id)),
+          working,
+          practicePool === supported ? [] : sound(supported),
+        ]) {
+          const [next] = pool.length
+            ? planMixedPractice({
+                ...planning,
+                templates: pool,
+                count: 1,
+                seed: randomUUID(),
+              })
+            : [];
+          if (next) return next;
+        }
+        return undefined;
       },
+      undefined,
+      unservable,
     );
     selected[index] = choice;
     const problem: SavedProblem = drawn;

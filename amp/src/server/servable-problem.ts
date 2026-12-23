@@ -60,34 +60,43 @@ export function servableProblem(
  * `SUBSTITUTES` times, and the swap is logged. So one broken type costs the
  * learner nothing they can see. Only when every substitute fails too, or
  * there is none, does the request fail as a server error.
+ * `broken` is the request's: a type found broken for one problem of a batch
+ * is not drawn again for the next.
  */
 export function servableChoice<C extends { template: { id: string } }>(
   first: C,
   draw: (choice: C, seed: string) => GeneratedProblem,
   another: (broken: ReadonlySet<string>) => C | undefined,
   seed: () => string = randomUUID,
+  broken: Set<string> = new Set(),
 ): { choice: C; problem: GeneratedProblem } {
-  const broken = new Set<string>();
   let choice = first;
-  for (;;) {
+  for (let substitutes = 0; ; substitutes++) {
     const current = choice;
-    try {
-      return {
-        choice: current,
-        problem: servableProblem(
-          current.template.id,
-          (at) => draw(current, at),
-          seed,
-        ),
-      };
-    } catch (failure) {
-      broken.add(current.template.id);
-      const next = broken.size <= SUBSTITUTES ? another(broken) : undefined;
-      if (!next || broken.has(next.template.id)) throw failure;
-      console.error(
-        `AMP serves ${next.template.id} in place of ${current.template.id}, which gave no servable problem`,
+    let failure: unknown;
+    if (broken.has(current.template.id))
+      failure = new Error(
+        `AMP template ${current.template.id} gave no servable problem earlier in this request`,
       );
-      choice = next;
-    }
+    else
+      try {
+        return {
+          choice: current,
+          problem: servableProblem(
+            current.template.id,
+            (at) => draw(current, at),
+            seed,
+          ),
+        };
+      } catch (cause) {
+        failure = cause;
+        broken.add(current.template.id);
+      }
+    const next = substitutes < SUBSTITUTES ? another(broken) : undefined;
+    if (!next || broken.has(next.template.id)) throw failure;
+    console.error(
+      `AMP serves ${next.template.id} in place of ${current.template.id}, which gave no servable problem`,
+    );
+    choice = next;
   }
 }
