@@ -6,7 +6,7 @@ import { type Item, Rack } from "../../../../parts/wardrobe/index.ts"
 import { GARDENS } from "../core/gardens.ts"
 import { KNOTS } from "../core/knots.ts"
 import { PACES, type Run, type RunSpec } from "../core/run.ts"
-import { came, enoughOf, gardenOpen, isHot, pairsOpen, pepperOpen, SAVE, type SaveData, wishList } from "../save.ts"
+import { enoughOf, gardenOpen, isHot, pairsOpen, pepperOpen, SAVE, type SaveData, wishList } from "../save.ts"
 import { type Shelf, WARDROBE } from "../wardrobe.ts"
 
 /** Runs between offers. */
@@ -79,7 +79,6 @@ export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.j
     this.gather(run)
     const was = new Set(openKeys(save, this.owned()))
     save.runs += 1
-    came(save, run)
     this.visit.runs += 1
     save.plays[garden] = (save.plays[garden] ?? 0) + 1
     save.last = run.garden.id

@@ -24,11 +24,6 @@ test("every title is true of the run it is said of", () => {
   }
 })
 
-test("a wish granted for a part of the shape: no title says it was drawn", () => {
-  const fresh = new Fresh(4)
-  for (let i = 0; i < 200; i++) assert.doesNotMatch(titleOf(done({ met: [0], parts: 1 }), fresh), /hat/)
-})
-
 test("a best with peppers never says it is the longest of all when a longer one without them stands, nor the other way round", async () => {
   const { arcade } = fakeArcade({ skus: WARDROBE.skus })
   const seam = new Seam(arcade, { wait: () => Promise.resolve() })
@@ -53,6 +48,11 @@ test("a best with peppers never says it is the longest of all when a longer one 
   const mild = end(false, 65)
   assert.deepEqual([mild.best, mild.ever], [true, false])
   assert.ok(MILD_BESTS.includes(titleOf(mild, new Fresh(4))))
+})
+
+test("a wish granted for a part of the shape: no title says it was drawn", () => {
+  const fresh = new Fresh(4)
+  for (let i = 0; i < 200; i++) assert.doesNotMatch(titleOf(done({ met: [0], parts: 1 }), fresh), /hat/)
 })
 
 test("every title is short enough for a small card", () => {

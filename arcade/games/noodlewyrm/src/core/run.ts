@@ -49,7 +49,7 @@ export type RunSpec = {
   readonly hot?: boolean
   /** Shapes in the order they may be wished for; none: nobody wishes yet. */
   readonly wishes?: readonly number[]
-  /** How much of each shape is enough, of 1: less for a guest who has come and come again for nothing. All of it if left out. */
+  /** How much of each shape is enough, of 1: less for a new guest whose path the child has gone along in vain. All of it if left out. */
   readonly enough?: readonly number[]
   /** Guests come in twos. */
   readonly pairs?: boolean
@@ -81,8 +81,8 @@ export class Run {
   readonly met: number[] = []
   /** Those of them that were not all of the shape. */
   parts = 0
-  /** Who has wished in this run. */
-  readonly asked = new Set<number>()
+  /** Said by whoever shows the path: the child is drawing along it. Without that nothing but a whole shape counts. */
+  drawing = false
   over: "tide" | "bump" | null = null
   /** Turns made by the child: nobody wishes until there have been three. */
   turns = 0
@@ -235,9 +235,9 @@ export class Run {
     this.longest = Math.max(this.longest, this.body.length)
     const share = this.wish === null ? 0 : drawnOf(this.wish, this.moves).cells / cellsOf(KNOTS[this.wish] as (typeof KNOTS)[number])
     const whole = this.wish !== null && isKnot(this.wish, this.moves)
-    // It went another way, and what it had drawn is enough: never while it is still drawing.
+    // It went another way, and what was drawn is enough: never while it is still drawing.
     const enough = this.wish === null ? 1 : (this.spec.enough?.[this.wish] ?? 1)
-    const part = !whole && enough < 1 && this.most >= enough && share < this.most * 0.75
+    const part = !whole && enough < 1 && this.drawing && this.most >= enough && share < this.most * 0.75
     if (this.wish !== null && !this.slips && (whole || part)) {
       const knot = this.wish
       const drawn = this.most
@@ -431,6 +431,5 @@ export class Run {
     this.wished = this.steps
     this.most = 0
     this.wish = this.freshFits && this.wishes[0] !== last ? (this.wishes[0] as number) : (can[this.want.int(can.length)] as number)
-    this.asked.add(this.wish)
   }
 }

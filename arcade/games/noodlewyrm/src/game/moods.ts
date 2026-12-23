@@ -83,3 +83,60 @@ export const CROSSINGS: readonly ((u: number) => At)[] = [
   // Grub pops up here, there and there.
   (u) => ({ x: [0.25, 0.7, 0.45][Math.min(2, Math.floor(u * 3))] as number, y: [0.35, 0.45, 0.65][Math.min(2, Math.floor(u * 3))] as number, turn: 0, size: Math.max(0, Math.sin(((u * 3) % 1) * Math.PI)) * 1.9 }),
 ]
+
+// ─── The way over, clear of the stones ───────────────────────────────────────
+
+/** Where each guest's face is, from its middle, in its own size; and how wide it is. */
+const FACES: readonly (readonly [x: number, y: number, r: number])[] = [[0.3, -0.6, 0.35], [0.45, -0.4, 0.45], [0.2, 0.25, 0.45], [0.72, 0.18, 0.32], [0, -0.15, 0.3], [0, 0.15, 0.4], [0, -0.15, 0.4], [0, 0, 0.4], [0.68, -0.05, 0.3], [0, 0, 0.45]]
+const SIDE = 11
+/** A crossing moved aside, by so much of the soup's side, and drawn so large. */
+export type Lane = { readonly dx: number; readonly dy: number; readonly size: number }
+export function crossingAt(knot: number, u: number, lane: Lane): At {
+  const p = (CROSSINGS[knot] as (typeof CROSSINGS)[number])(u)
+  return { ...p, x: p.x + lane.dx, y: p.y + lane.dy, size: p.size * lane.size }
+}
+/** The guest's face at `u`, in cells of the soup. */
+export function faceAt(knot: number, u: number, lane: Lane): { readonly x: number; readonly y: number; readonly r: number } {
+  const p = crossingAt(knot, u, lane)
+  const [fx, fy, r] = FACES[knot] as (typeof FACES)[number]
+  const [c, s] = [Math.cos(p.turn), Math.sin(p.turn)]
+  return { x: p.x * SIDE + (fx * c - fy * s) * p.size, y: p.y * SIDE + (fx * s + fy * c) * p.size, r: r * p.size }
+}
+/** Whether what lies in a cell is over any of the face. `half`: how far it reaches from the middle of its cell. */
+export const hides = (f: { readonly x: number; readonly y: number; readonly r: number }, cell: number, half: number): boolean => {
+  const [dx, dy] = [Math.max(0, Math.abs(f.x - (cell % SIDE) - 0.5) - half), Math.max(0, Math.abs(f.y - Math.floor(cell / SIDE) - 0.5) - half)]
+  return Math.hypot(dx, dy) < f.r
+}
+/** Ways aside, in half cells, the nearest first. */
+const ASIDE = Array.from({ length: 25 * 25 }, (_, n) => ({ i: (n % 25) - 12, j: Math.floor(n / 25) - 12 })).sort((a, b) => Math.abs(a.i) + Math.abs(a.j) - Math.abs(b.i) - Math.abs(b.j))
+const TIMES = Array.from({ length: 50 }, (_, i) => (i + 0.5) / 50)
+/** The way over on which nothing `hard` (stones, clay) lies on the face at any time, and little of the rest: near its own way, and as large as there is room for. It is asked for in the middle of play, so it looks no further than it must. */
+export function laneFor(knot: number, hard: readonly number[], soft: readonly number[]): Lane {
+  for (const size of [1, 0.85, 0.7, 0.6]) {
+    let best: Lane | null = null
+    let least = Number.POSITIVE_INFINITY
+    let found = 0
+    for (const { i, j } of ASIDE) {
+      const lane = { dx: i / 2 / SIDE, dy: j / 2 / SIDE, size }
+      const faces: ReturnType<typeof faceAt>[] = []
+      let seen = 0
+      for (const u of TIMES) {
+        const f = faceAt(knot, u, lane)
+        const on = f.x > 0 && f.x < SIDE && f.y > 0 && f.y < SIDE
+        if (hard.some((c) => Math.abs((c % SIDE) + 0.5 - f.x) < 2 && hides(f, c, 0.45))) break
+        if (on) seen += 1
+        faces.push(f)
+      }
+      // Most of the way it is on the soup, to be seen.
+      if (faces.length < TIMES.length || seen < 28) continue
+      const cost = faces.reduce((n, f, k) => n + (k % 3 === 0 ? soft.filter((c) => hides(f, c, 0.4)).length : 0), 0)
+      if (cost < least) {
+        least = cost
+        best = lane
+      }
+      if (cost === 0 || ++found === 12) break
+    }
+    if (best) return best
+  }
+  return { dx: 0, dy: 0, size: 0.6 }
+}

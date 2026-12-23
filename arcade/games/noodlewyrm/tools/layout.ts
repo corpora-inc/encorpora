@@ -5,6 +5,8 @@
 //     node tools/layout.ts [--wide]
 
 import { walkGame } from "../../../parts/layout-tool/index.ts"
+import { GARDENS } from "../src/core/gardens.ts"
+import { KNOTS } from "../src/core/knots.ts"
 import { earlySave, widestSave } from "../src/full.ts"
 
 await walkGame({ dir: new URL("..", import.meta.url), name: "layout", query: "remaining=3000&balance=12345" }, async (w) => {
@@ -39,6 +41,16 @@ await walkGame({ dir: new URL("..", import.meta.url), name: "layout", query: "re
   // It comes true, and the guest is over the soup.
   await w.test("T.grant(0, 1.1)")
   await w.sweep("a wish come true")
+  // Every guest on its way over, among the stones; then a part of a shape, and one nearly drawn.
+  for (const [i, { guest }] of KNOTS.entries()) if (i > 0) {
+    await w.test(`T.grant(${i}, 1.1)`)
+    await w.sweep(`thanks of ${guest}`)
+  }
+  await w.test("T.grant(0, 0.6, 0.75)")
+  await w.sweep("a part of a wish")
+  await w.test("T.nearly()")
+  await w.sweep("nearly")
+  await w.test("T.hush()")
   await w.host("resume()")
   // Here, where a bump ends nothing: with peppers in the run may be over before the menu is up.
   await w.tap(".menu-btn")
@@ -85,6 +97,17 @@ await walkGame({ dir: new URL("..", import.meta.url), name: "layout", query: "re
   await w.host("pause()")
   await w.sweep("moment, the lid stays on")
   await w.host("resume()")
+
+  // The bowls of another shape, in play.
+  for (const [i, { name, clay }] of GARDENS.entries()) if (clay) {
+    await w.seed({ ...widestSave(), heat: "mild" })
+    await w.test(`T.start(${i})`)
+    await w.see(".hud:not([hidden])")
+    await w.rest(2500)
+    await w.host("pause()")
+    await w.sweep(`in play, ${name}`)
+    await w.host("resume()")
+  }
 
   // The next look a pot gives here has the longest name of all.
   await w.seed(widestSave())

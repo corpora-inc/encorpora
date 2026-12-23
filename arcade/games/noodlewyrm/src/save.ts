@@ -3,7 +3,7 @@
 import { choice, defineSave, flags, keys, type SaveOf, tallies, tally } from "../../../parts/save/index.ts"
 import { GARDENS, PAIRS_AT, PEPPER_AT } from "./core/gardens.ts"
 import { KNOTS } from "./core/knots.ts"
-import { WASTE } from "./core/patience.ts"
+import { LONGEST_WAIT, WASTE } from "./core/patience.ts"
 import { PACES } from "./core/run.ts"
 
 export const SAVE = defineSave({
@@ -14,7 +14,7 @@ export const SAVE = defineSave({
     runs: tally(),
     /** Times each shape was drawn for the guest who wished for it. */
     knots: tallies(KNOTS.length, 9999),
-    /** Runs each guest has come and gone without, since its last wish came true. */
+    /** Runs in which the child drew along a new guest's path and did not finish. */
     vain: tallies(KNOTS.length, 9),
     /** The longest wyrm of each garden, and with peppers. */
     best: tallies(GARDENS.length, 999),
@@ -29,6 +29,8 @@ export const SAVE = defineSave({
     rests: tally(99),
     /** Runs lately in which the wyrm waited at a path and nobody used it: it waits less. */
     unused: tally(WASTE),
+    /** Tenths of a second this child takes to press at a path; 0: not known. */
+    takes: tally(LONGEST_WAIT * 10),
     seen: flags(),
     /** Opened, and not yet shown on a card. */
     news: keys(),
@@ -68,9 +70,11 @@ export function wishList(s: SaveData): number[] {
   const at = (n: number) => fresh[(s.runs + n) % fresh.length] as number
   return [at(0), ...met, ...(fresh.length > 1 ? [at(1)] : [])]
 }
-/** How much of each shape is enough now: all of it at first; for a guest who has come twice for nothing a good part, and then a little less. Nobody says so but the guest, who is glad. */
-export const enoughOf = (s: SaveData): number[] => s.vain.map((n) => (n < 2 ? 1 : n < 3 ? 0.7 : n < 4 ? 0.6 : 0.5))
-/** After a run: who came for nothing, and who did not. */
-export function came(s: SaveData, run: { readonly asked: ReadonlySet<number>; readonly met: readonly number[] }): void {
-  for (const k of run.asked) s.vain[k] = run.met.includes(k) ? 0 : Math.min(9, (s.vain[k] ?? 0) + 1)
+/** The least of a shape a guest is ever glad of. */
+export const LEAST_PART = 0.7
+/** How much of each shape is enough now: all of it, but for a guest not met yet whose path the child has twice gone along in vain; and not for a child who lets the waits go by. */
+export const enoughOf = (s: SaveData): number[] => s.vain.map((n, k) => (n >= 2 && s.unused === 0 && s.knots[k] === 0 ? LEAST_PART : 1))
+/** After a run: along whose paths the child drew (`tried`) and got nowhere. Shown one and let be, it starts again: only one try after another is trying. */
+export function came(s: SaveData, { shown, tried }: { readonly shown: ReadonlySet<number>; readonly tried: ReadonlySet<number> }, met: readonly number[]): void {
+  for (const k of shown) s.vain[k] = !tried.has(k) || met.includes(k) || (s.knots[k] ?? 0) > 0 ? 0 : Math.min(9, (s.vain[k] ?? 0) + 1)
 }

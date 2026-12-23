@@ -41,12 +41,18 @@ the soup rises. The card shows how long the wyrm grew.
 - **The path is an offer.** The wyrm waits a moment at a turn of it. Two waits
   that nobody used and it waits no more in that run, and fewer times in the
   next, until a shape is drawn (`src/core/patience.ts`).
-- **A guest is patient, and then content.** One who has come twice for nothing is
-  glad of a good part of its shape, once the wyrm goes another way; the shape's
-  name is said only when all of it was drawn. So a careless child too has met
-  five of the first six guests by the tenth visit.
+- **Slow is not unwilling.** Whoever presses the way the path went, only late,
+  and does it twice, was trying: from then on the wyrm waits as long as this
+  child takes and a little longer, up to six seconds, and it is remembered. A
+  child who takes three seconds for each press draws all of the first shape
+  within two runs.
+- **A guest is patient, and then content.** Whoever goes along a new guest's path
+  in two runs, one after another, and does not finish it, is thanked for seven
+  tenths of it, and the shape's name is not said. Never a child who lets the
+  waits go by, and never once that guest has been met: a child who ignores the
+  paths is given nothing but a whole shape, drawn by chance now and then.
 - **Thanks.** The guest's picture draws the shape once more, and the guest comes
-  through the soup, under all that lies in it, each in its own manner, and leaves something: Stilt drops a
+  through the soup, under all that lies in it and with no stone on its face, each in its own manner, and leaves something: Stilt drops a
   row of buns, Honka calls the dumplings to the wyrm, Mossback lets it go over
   itself for a while, Slo holds the lanterns still.
 - **Many forms.** Fourteen ways to eat a dumpling and twelve to bump
@@ -72,12 +78,12 @@ the soup rises. The card shows how long the wyrm grew.
 | Whirl Ponds | 21 and 147 | in at one whirl, out at the other |
 | Slow River | 30 and 210 | dumplings drift |
 | Garden Wall | 42 and 294 | the edge is a wall |
-| Ring Pot | 158 and 1,106 | no soup in the middle |
-| Clover Plate | 194 and 1,358 | four notches in the sides |
-| Round Dish | 218 and 1,526 | no corners |
-| Twin Ponds | 250 and 1,750 | two halves, two ways between, and the friend |
+| Ring Pot | 98 and 686 | no soup in the middle |
+| Clover Plate | 164 and 1,148 | four notches in the sides |
+| Round Dish | 212 and 1,484 | no corners |
+| Twin Ponds | 266 and 1,862 | two halves, two ways between, and the friend |
 
-From 275 runs guests come in twos: one wish, and at once another.
+From 130 runs guests come in twos: one wish, and at once another.
 
 A careless child eats 16 dumplings a run, so for any child who steers the runs
 are what counts. One who never presses has two to four gardens after twenty visits.
@@ -113,29 +119,30 @@ in time 6, 8 and 97 times in 10, 10 and 100.
 
 | Child | Paths taken | Seconds waited a run, first visit | After it | Finished, of those taken | Guests by visit 10 |
 |---|---|---|---|---|---|
-| careless | none | 1.2 | 0.0 | | 5.6 |
-| careless | half | 1.4 | 0.7 | 63% | 6 |
-| careless | all | 1.3 | 0.6 | 76% | 6 |
-| middling | none | 0.7 | 0.1 | | 6 |
-| middling | all | 0.5 | 0.2 | 91% | 6 |
-| careful | all | 0.1 | 0.0 | 100% | 6 |
+| careless | none | 1.2 | 0.1 | | 1.4 |
+| careless | half | 1.4 | 0.8 | 60% | 5.9 |
+| careless | all | 1.3 | 0.6 | 79% | 6 |
+| middling | none | 0.7 | 0.0 | | 2.5 |
+| middling | all | 0.5 | 0.2 | 92% | 6 |
+| careful | all | 0.1 | 0.0 | 98% | 6 |
 
-All of these have the four looks that wishes bring (2, 5, 9 and 14) by then.
+A child who takes 1.8, 2.4 or 3 seconds for each press is given the first wish
+within three runs. The looks for wishes cost 2, 10, 30 and 45.
 
 A career of three runs a visit, tapping only Play, with no points and no
 problems (`node tools/career.ts --table`), the middling child:
 
 | Visit | Gardens | Guests | Peppers | Looks | New since the mark before |
 |---|---|---|---|---|---|
-| 1 | 2 | 1 | | 5 | 4 |
-| 5 | 5 | 4 | yes | 13 | 15 |
-| 10 | 7 | 6 | yes | 18 | 9 |
-| 20 | 8 | 8 | yes | 20 | 5 |
-| 50 | 8 | 10 | yes | 26 | 8 |
-| 100 | 12 | 10 | yes, and guests in twos | 29 | 8 |
+| 1 | 2 | 1 | | 6 | 5 |
+| 5 | 5 | 4 | yes | 11 | 12 |
+| 10 | 7 | 6 | yes | 17 | 10 |
+| 20 | 8 | 8 | yes | 20 | 6 |
+| 50 | 9 | 10 | yes, and guests in twos | 26 | 10 |
+| 100 | 12 | 10 | the same | 29 | 6 |
 
-Something is new in each of the first ten visits for all three children. The
-longest wait in a hundred visits is 8 (careless 8, middling 8, careful 8).
+These children take half of the paths shown. Something is new in each of the first ten visits for all three children. The
+longest wait before the fiftieth is 5 visits, and 11 after it.
 
 ## Its sound
 
@@ -145,8 +152,8 @@ band fills as the wyrm grows. A dumpling is a slurp, higher the longer the
 wyrm, and now and then a hiccup, a puff or a hum after it; each way to turn has
 its own note. Open soup, soup
 among stones and clay, and soup that flows each sound their own way, and so do
-Mossback's ride and Slo's still soup. Each guest has a flourish. A lid knocks when
-something to bump into is close ahead. The music is calm before a problem.
+Mossback's ride and Slo's still soup. Each guest has a flourish, on the beat and in
+a chord of its own. A lid knocks once when something new to bump into is close ahead. The music is calm before a problem.
 
 ## Problems
 

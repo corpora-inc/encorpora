@@ -2,8 +2,9 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 
 import { Fresh } from "../../../../parts/rng/index.ts"
+import { GARDENS } from "../core/gardens.ts"
 import { KNOTS } from "../core/knots.ts"
-import { BUMPS, CROSSINGS, EATS } from "./moods.ts"
+import { BUMPS, CROSSINGS, EATS, faceAt, hides, laneFor } from "./moods.ts"
 
 test("a dozen ways and more to eat a dumpling, a dozen to bump, no two alike", () => {
   assert.ok(EATS.length >= 12 && BUMPS.length >= 12)
@@ -36,5 +37,20 @@ test("every guest crosses the soup in a manner of its own, in and out of sight, 
       if (p.x > 0 && p.x < 1 && p.y > 0 && p.y < 1 && p.size > 1) seen += 1
     }
     assert.ok(seen >= 25, `${KNOTS[i]?.guest}: ${seen} of 51`)
+  }
+})
+
+test("no stone and no clay ever lies on the face of a guest on its way over, in any garden", () => {
+  for (const garden of GARDENS) for (const [k, { guest }] of KNOTS.entries()) {
+    const hard = [...garden.stones, ...(garden.whirls ?? []), ...(garden.clay ?? [])]
+    const lane = laneFor(k, hard, [])
+    assert.ok(lane.size >= 0.55)
+    let seen = 0
+    for (let u = 0; u <= 1; u += 0.02) {
+      const f = faceAt(k, u, lane)
+      if (f.x > 0 && f.x < 11 && f.y > 0 && f.y < 11) seen += 1
+      for (const c of hard) assert.ok(!hides(f, c, 0.42), `${guest} in ${garden.name}, at ${u.toFixed(2)}`)
+    }
+    assert.ok(seen >= 24, `${guest} in ${garden.name}: seen ${seen} of 51`)
   }
 })

@@ -41,12 +41,12 @@ export const GARDENS: readonly Garden[] = [
   { id: "drift", name: "Slow River", opens: 30, eats: 210, wraps: true, stones: four(4, 4), drifts: true },
   { id: "wall", name: "Garden Wall", opens: 42, eats: 294, wraps: false, stones: [], hops: true },
   // For a child of fifty visits and more: bowls of another shape.
-  { id: "ringpot", name: "Ring Pot", opens: 158, eats: 1106, wraps: true, stones: [], clay: block(4, 4, 3, 3) },
-  { id: "clover", name: "Clover Plate", opens: 194, eats: 1358, wraps: true, stones: [], clay: [...block(4, 0, 3, 1), ...block(4, 10, 3, 1), ...block(0, 4, 1, 3), ...block(10, 4, 1, 3)], row: 7, hops: true },
-  { id: "round", name: "Round Dish", opens: 218, eats: 1526, wraps: true, stones: [], clay: [0, 1, 2].flatMap((y) => [0, 1, 2].filter((x) => x + y < 3).flatMap((x) => four(x, y))), row: 5, hops: true },
-  { id: "twin", name: "Twin Ponds", opens: 250, eats: 1750, wraps: true, stones: [], clay: [...block(5, 0, 1, 4), ...block(5, 7, 1, 4)], row: 5, friend: true },
+  { id: "ringpot", name: "Ring Pot", opens: 98, eats: 686, wraps: true, stones: [], clay: block(4, 4, 3, 3) },
+  { id: "clover", name: "Clover Plate", opens: 164, eats: 1148, wraps: true, stones: [], clay: [...block(4, 0, 3, 1), ...block(4, 10, 3, 1), ...block(0, 4, 1, 3), ...block(10, 4, 1, 3)], row: 7, hops: true },
+  { id: "round", name: "Round Dish", opens: 212, eats: 1484, wraps: true, stones: [], clay: [0, 1, 2].flatMap((y) => [0, 1, 2].filter((x) => x + y < 3).flatMap((x) => four(x, y))), row: 5, hops: true },
+  { id: "twin", name: "Twin Ponds", opens: 266, eats: 1862, wraps: true, stones: [], clay: [...block(5, 0, 1, 4), ...block(5, 7, 1, 4)], row: 5, friend: true },
 ]
 /** Runs before two guests come together, one wish and then another at once. */
-export const PAIRS_AT = 275
+export const PAIRS_AT = 130
 /** Runs before the peppers can be chosen: with them one bump ends the run. */
 export const PEPPER_AT = 8

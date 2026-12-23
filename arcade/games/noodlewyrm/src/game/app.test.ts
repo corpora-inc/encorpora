@@ -17,7 +17,7 @@ import { startGame } from "./app.ts"
 import { allTitles } from "./lines.ts"
 import type { View } from "./view.ts"
 
-type Hook = { win: () => void; start: (garden: number) => void; run: () => Run | null; view: () => View; lesson: () => number | null; guide: () => Guide; wish: () => void; grant: (knot: number, t: number) => void; long: () => void; fullest: () => void; busy: () => void }
+type Hook = { win: () => void; start: (garden: number) => void; run: () => Run | null; view: () => View; lesson: () => number | null; guide: () => Guide; wish: () => void; grant: (knot: number, t: number, part?: number) => void; nearly: () => void; hush: () => void; long: () => void; fullest: () => void; busy: () => void }
 
 /** Every color filled with, in order. */
 const painted: string[] = []
@@ -236,6 +236,13 @@ test("the ways tools/layout.ts takes lead where it says: the first wish, a card 
     assert.equal(early.run().wish, 0)
     assert.ok(early.hook().guide().path)
     assert.equal(early.run().over, null)
+
+    for (let i = 0; i < 10; i++) early.hook().grant(i, 1.1)
+    early.hook().grant(0, 0.6, 0.75)
+    early.frames(0.1)
+    early.hook().nearly()
+    early.frames(0.1)
+    early.hook().hush()
 
     const { page, settle, frames, hook, run, answers } = open(Promise.resolve(saved(widestSave())))
     await settle()

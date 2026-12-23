@@ -18,6 +18,7 @@ export const fullSave = (): SaveData => ({
   pace: 4,
   rests: 2,
   unused: 1,
+  takes: 21,
   seen: 1,
   news: ["bowl:tile"],
   own: ["hat-crown"],

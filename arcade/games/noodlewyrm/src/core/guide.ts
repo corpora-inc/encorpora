@@ -78,6 +78,10 @@ export class Guide {
   at = 0
   /** Turns made along it: the child is drawing. */
   made = 0
+  /** Whose path was gone along for two turns or more, since this was cleared. */
+  readonly tried = new Set<number>()
+  /** And whose path was shown. */
+  readonly shown = new Set<number>()
   /** Paths gone along to the end. */
   finished = 0
   /** Paths laid anew, for the tests. */
@@ -94,6 +98,10 @@ export class Guide {
   get drawing(): boolean {
     return this.on && this.made >= 2
   }
+  /** And three turns: by chance nobody goes so far. */
+  get close(): boolean {
+    return this.on && this.made >= 3
+  }
   /** After every step. `knot`: the shape to show; `null`: none. */
   follow(run: Run, knot: number | null): void {
     const { path } = this
@@ -106,6 +114,7 @@ export class Guide {
     if (path && path.knot === knot && run.dizzy === 0 && !run.slips) {
       if (this.on && run.head === path.cells[this.at] && this.at + 1 < path.cells.length) {
         if (path.dirs[this.at] !== run.moves[1]) this.made += 1
+        if (this.made >= 2) this.tried.add(path.knot)
         this.at += 1
         return
       }
@@ -150,7 +159,10 @@ export class Guide {
     if (this.rests > 0) this.rests -= 1
     else this.path = pathFor(run, knot)
     this.slid = 0
-    if (this.path) this.laid += 1
+    if (this.path) {
+      this.laid += 1
+      this.shown.add(knot)
+    }
   }
   /** The turn that is due at the next step; `null`: straight on, or no path. */
   turn(run: Run): Dir | null {

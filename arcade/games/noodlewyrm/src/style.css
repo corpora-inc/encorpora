@@ -137,6 +137,9 @@ button,
 .tile {
   border-radius: 24px 24px 30px 30px;
 }
+.tile > canvas.icon {
+  --s: clamp(44px, 24cqh, 76px);
+}
 
 /* ─── In play ─────────────────────────────────────────────────────────── */
 
