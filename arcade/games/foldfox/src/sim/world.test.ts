@@ -421,3 +421,63 @@ test("the newest move wins: one that could not happen never comes back to undo i
   const seen = frames(air, 0.3)
   assert.equal(seen.filter((e) => e.type === "jump").length, 0, "the slide stands")
 })
+
+test("every press in a run gets an answer: at the road's edge, in the air, on a plane, in a lesson, at a sheet", () => {
+  const cases: [string, World][] = []
+  const put = (name: string, set: (w: World) => void, options: Partial<ConstructorParameters<typeof World>[0]> = {}) => {
+    const world = new World({ seed: 1, learned: [...ALL], ...options })
+    frames(world, 0.2)
+    set(world)
+    world.drain()
+    cases.push([name, world])
+  }
+  for (const action of ["left", "right", "jump", "slide"] as const) {
+    cases.length = 0
+    put("running", () => {})
+    put("left lane", (w) => { w.input("left"); frames(w, 0.3) })
+    put("right lane", (w) => { w.input("right"); frames(w, 0.3) })
+    put("rising", (w) => { w.input("jump"); frames(w, 0.1) })
+    put("falling", (w) => { w.input("jump"); frames(w, 0.45) })
+    put("sliding", (w) => { w.input("slide"); frames(w, 0.1) })
+    put("flying", () => {}, { headStart: true })
+    put("a lesson", (w) => { until(w, (x) => x.teaching !== null && x.timeScale === 0) }, { learned: [] })
+    for (const form of FORMS) cases.push([`a sheet for a ${form}`, toSheet(form)])
+    for (const [name, world] of cases) {
+      world.input(action)
+      // The early right move of a lesson waits for its spot: it is answered there.
+      const seen = [...world.drain(), ...(name === "a lesson" ? frames(world, 0.4) : [])]
+      assert.ok(seen.length > 0, `${action}, ${name}: nothing`)
+    }
+  }
+})
+
+test("every ring begins full and falls from the first moment", () => {
+  const rings: [string, World, Form | "fan" | "gold"][] = []
+  for (const form of FORMS) {
+    for (const folded of [0, 200]) {
+      const world = new World({ seed: 5, learned: [...ALL], forms: [form], folded })
+      world.track.extend(400)
+      for (let i = 0; i < 60 * 60 && !world.folding; i++) {
+        const a = autopilot(world)
+        if (a) world.input(a)
+        world.update(FRAME)
+      }
+      while (world.folding) world.input(world.folding.want)
+      rings.push([`${form} after ${folded}`, world, form])
+    }
+  }
+  const start = new World({ seed: 5, headStart: true, learned: [...ALL] })
+  rings.push(["a plane from a gift", start, "plane"])
+  for (const [name, world, kind] of rings) {
+    assert.equal(world.left(kind), 1, name)
+    let last = 1
+    for (let i = 0; i < 15; i++) {
+      // Four frames at a time: a fold lets time go again gently.
+      for (let k = 0; k < 4; k++) world.update(FRAME)
+      const now = world.left(kind)
+      assert.ok(now < last, `${name}: ${now} after ${last}`)
+      last = now
+    }
+    assert.ok(last < 1, name)
+  }
+})

@@ -3,6 +3,7 @@
 // what stands beside the track is baked once into sprites per land.
 
 import { type Biome, BIOMES, type DecorKind, mix, type Palette, paletteOf } from "../biomes.ts"
+import type { Fall } from "./falls.ts"
 import { ANIMAL_COLORS, type AnimalId, type PalId, type PaperId } from "../wardrobe.ts"
 
 type Ctx = CanvasRenderingContext2D
@@ -59,6 +60,7 @@ export const PAPER_BASE: Record<PaperId, string | null> = {
   leaf: "#79b85a",
   rainbow: "#ff9d5c",
   galaxy: "#3b1f5e",
+  comic: "#ffd84a",
 }
 
 export function paperLook(animal: AnimalId, paper: PaperId): PaperLook {
@@ -208,6 +210,25 @@ function patternTile(paper: PaperId): HTMLCanvasElement | null {
         g.fillRect(0, i * 7, 42, 7)
       }
     })
+  else if (paper === "comic")
+    tile = make(32, (g) => {
+      // Newspaper dots, small to large, and a bang.
+      g.fillStyle = "#ff5a4a"
+      for (let y = 0; y < 4; y++)
+        for (let x = 0; x < 4; x++) {
+          g.beginPath()
+          g.arc(4 + x * 8, 4 + y * 8, 0.9 + y * 0.75, 0, Math.PI * 2)
+          g.fill()
+        }
+      g.strokeStyle = "#2b6fe0"
+      g.lineWidth = 2
+      g.beginPath()
+      g.moveTo(0, 30)
+      g.lineTo(9, 19)
+      g.lineTo(15, 27)
+      g.lineTo(32, 10)
+      g.stroke()
+    })
   else if (paper === "galaxy")
     tile = make(48, (g) => {
       const glow = g.createRadialGradient(24, 24, 2, 24, 24, 22)
@@ -251,6 +272,9 @@ export type Pose = {
   readonly crumple: number
   /** Which way it crumples: a ball, a pleat, a flat sheet, a tumble. */
   readonly fall?: Fall
+  /** Which of that fall's ends, and how far into it, 0 to 1. */
+  readonly end?: number
+  readonly after?: number
   /** Flying a paper plane. */
   readonly plane: boolean
   readonly time: number
@@ -260,8 +284,20 @@ export type Pose = {
   readonly wave?: number
 }
 
-export type Fall = "ball" | "pleat" | "flat" | "tumble"
 export type Mood = "happy" | "wow" | "proud" | "oops" | "calm"
+
+/** How each animal is built, against the fox: body and head, wide and high, how long its legs are, and how it goes. */
+type Build = { readonly bw: number; readonly bh: number; readonly hw: number; readonly hh: number; readonly leg: number; readonly gait: "trot" | "hop" | "waddle" | "lope" | "stomp" }
+const BUILDS: Record<AnimalId, Build> = {
+  fox: { bw: 0.9, bh: 1, hw: 1, hh: 1, leg: 1, gait: "trot" },
+  frog: { bw: 1.22, bh: 0.62, hw: 1.24, hh: 0.84, leg: 0.7, gait: "hop" },
+  bunny: { bw: 0.8, bh: 0.84, hw: 0.88, hh: 0.96, leg: 0.95, gait: "hop" },
+  bear: { bw: 1.38, bh: 1.06, hw: 1.16, hh: 1, leg: 0.8, gait: "stomp" },
+  penguin: { bw: 1.12, bh: 1.2, hw: 0.86, hh: 0.86, leg: 0.4, gait: "waddle" },
+  tiger: { bw: 1.12, bh: 0.96, hw: 1.1, hh: 1.02, leg: 1.05, gait: "lope" },
+  raccoon: { bw: 1.14, bh: 0.78, hw: 1.2, hh: 0.88, leg: 0.75, gait: "trot" },
+  dragon: { bw: 0.86, bh: 1.16, hw: 0.82, hh: 0.92, leg: 0.9, gait: "stomp" },
+}
 
 /**
  * Draw the runner, from behind or facing us, feet at (x, y) on screen, `s` pixels a metre.
@@ -271,66 +307,84 @@ export function drawRunner(g: Ctx, x: number, y: number, s: number, animal: Anim
   g.save()
   g.translate(x, y)
   if (pose.crumple > 0) {
-    drawCrumple(g, s, paper, pose.crumple, pose.fall ?? "ball")
+    drawCrumple(g, s, animal, paper, pose.crumple, pose.fall ?? "ball", pose.end ?? 0, pose.after ?? 0)
     g.restore()
     return
   }
   if (pose.plane) drawPlane(g, s, pose.time)
-  g.rotate(pose.lean * 0.16)
-  const sy = pose.squash * (1 - pose.slide * 0.55)
-  const sx = (1 / Math.sqrt(pose.squash)) * (1 + pose.slide * 0.3)
+  const build = BUILDS[animal]
+  const running = !pose.air && pose.slide <= 0.5
+  // The penguin rocks from foot to foot; the bear and the dragon a little.
+  const rock = running && !pose.plane ? Math.sin(pose.phase) * (build.gait === "waddle" ? 0.15 : build.gait === "stomp" ? 0.05 : 0) : 0
+  g.rotate(pose.lean * 0.16 + rock)
+  const belly = animal === "penguin" && pose.slide > 0.5
+  const sy = pose.squash * (1 - pose.slide * (belly ? 0.62 : 0.55))
+  const sx = (1 / Math.sqrt(pose.squash)) * (1 + pose.slide * (belly ? 0.45 : 0.3))
   g.scale(s * sx, -s * sy)
   // Now in metres, y up, feet at 0.
-  const bob = pose.air || pose.slide > 0.5 ? 0 : Math.abs(Math.sin(pose.phase)) * 0.06
-  const [base, belly, accent] = [paper.base, paper.belly, paper.accent]
+  const stride = Math.abs(Math.sin(pose.phase))
+  const bob = running ? stride * (build.gait === "hop" ? 0.17 : build.gait === "stomp" ? 0.035 : 0.06) : 0
+  const [base, bellyC, accent] = [paper.base, paper.belly, paper.accent]
   const dark = mix(base, "#1a1030", 0.35)
   const legC = animal === "penguin" ? "#ffb03b" : mix(base, "#1a1030", 0.25)
+  const hip = 0.42 * build.leg
 
-  // Legs: two folded strips, swinging.
-  if (!pose.plane) {
+  // Legs: folded strips. Hoppers push off with both at once; the others swing.
+  if (belly) for (const side of [-1, 1] as const) poly(g, [[side * 0.1, 0.9], [side * 0.34, 0.95], [side * 0.42, 1.22], [side * 0.2, 1.2]], legC)
+  else if (!pose.plane) {
     const swing = pose.air ? 0 : Math.sin(pose.phase)
+    const hops = build.gait === "hop"
+    const apart = 0.15 * build.bw + (animal === "frog" ? 0.12 : 0)
     for (const side of [-1, 1] as const) {
-      const lift = pose.air ? 0.22 : Math.max(0, side * swing) * 0.2
-      const reach = pose.air ? 0.05 : side * swing * 0.06
-      const hx = side * 0.15
-      poly(
-        g,
-        [
-          [hx - 0.08, 0.42 + bob],
-          [hx + 0.08, 0.42 + bob],
-          [hx + 0.07 + reach, lift + 0.02],
-          [hx - 0.09 + reach, lift],
-        ],
-        legC,
-      )
-      poly(
-        g,
-        [
-          [hx - 0.1 + reach, lift],
-          [hx + 0.09 + reach, lift + 0.02],
-          [hx + 0.07 + reach, lift + 0.09],
-          [hx - 0.09 + reach, lift + 0.08],
-        ],
-        accent,
-      )
+      const lift = pose.air ? 0.22 * build.leg : hops ? bob * 0.8 : Math.max(0, side * swing) * 0.2 * build.leg
+      const reach = pose.air ? side * 0.05 : hops ? side * bob * 0.5 : side * swing * 0.06
+      const hx = side * apart
+      const thick = animal === "bear" ? 1.5 : animal === "frog" ? 1.25 : 1
+      poly(g, [[hx - 0.08 * thick, hip + bob], [hx + 0.08 * thick, hip + bob], [hx + 0.07 * thick + reach, lift + 0.02], [hx - 0.09 * thick + reach, lift]], legC)
+      // Feet: the frog's and the penguin's are broad.
+      const foot = animal === "frog" ? 0.2 : animal === "penguin" ? 0.17 : 0.1 * thick
+      poly(g, [[hx - foot + reach, lift], [hx + foot + reach, lift + 0.02], [hx + 0.07 * thick + reach, lift + 0.09], [hx - 0.09 * thick + reach, lift + 0.08]], animal === "penguin" ? "#e8902a" : accent)
+      if (animal === "frog") {
+        // Haunches, folded out wide.
+        const out = pose.air ? 0.1 : 0.34
+        poly(g, [[side * 0.3, 0.3 + bob], [side * (0.42 + out * 0.6), 0.34 + bob + out * 0.4], [side * (0.46 + out * 0.3), 0.06 + lift], [side * 0.34, 0.1 + lift]], side < 0 ? mix(base, "#ffffff", 0.12) : dark)
+      }
     }
   }
 
-  g.translate(0, bob)
+  g.translate(0, hip - 0.42 + bob)
   // The tail, behind the body: drawn first.
-  drawTail(g, animal, base, belly, accent, pose)
+  drawTail(g, animal, base, bellyC, accent, pose)
 
-  // Body: a six-sided fold.
-  const body: Pt[] = [
-    [-0.34, 0.38],
-    [0.34, 0.38],
-    [0.38, 0.86],
-    [0.2, 1.06],
-    [-0.2, 1.06],
-    [-0.38, 0.86],
-  ]
-  folded(g, body, [0, 1.06], [0, 0.38], base)
+  // Body: a six-sided fold, as wide and as high as the animal is.
+  const at = (x: number, y: number): Pt => [x * build.bw, 0.38 + (y - 0.38) * build.bh]
+  const body: Pt[] =
+    animal === "penguin"
+      ? [at(-0.24, 0.38), at(0.24, 0.38), at(0.4, 0.62), at(0.3, 0.94), at(0.15, 1.08), at(-0.15, 1.08), at(-0.3, 0.94), at(-0.4, 0.62)]
+      : animal === "bear"
+        ? [at(-0.36, 0.38), at(0.36, 0.38), at(0.41, 0.7), at(0.3, 1.02), at(0, 1.1), at(-0.3, 1.02), at(-0.41, 0.7)]
+        : [at(-0.34, 0.38), at(0.34, 0.38), at(0.38, 0.86), at(0.2, 1.06), at(-0.2, 1.06), at(-0.38, 0.86)]
+  const neck = 0.38 + 0.68 * build.bh
+  folded(g, body, [0, neck], [0, 0.38], base)
   patternOver(g, body, paper.pattern)
+  // A crisp edge round the body, and later the head.
+  g.lineJoin = "round"
+  g.lineWidth = 0.035
+  g.strokeStyle = "rgba(30,20,50,0.55)"
+  const edge = (shape: readonly Pt[]) => {
+    g.beginPath()
+    for (const [i, [x, y]] of shape.entries()) {
+      if (i === 0) g.moveTo(x, y)
+      else g.lineTo(x, y)
+    }
+    g.closePath()
+    g.stroke()
+  }
+  edge(body)
+  g.save()
+  // Everything marked on the coat follows its shape.
+  g.translate(0, 0.38 * (1 - build.bh))
+  g.scale(build.bw, build.bh)
   if (animal === "tiger") {
     for (const yy of [0.55, 0.74, 0.92]) {
       poly(
@@ -355,10 +409,18 @@ export function drawRunner(g: Ctx, x: number, y: number, s: number, animal: Anim
   }
   if (pose.face && animal !== "penguin") {
     // Its front: a pale bib folded into the coat.
-    poly(g, [[-0.2, 1.04], [0.2, 1.04], [0.17, 0.62], [0, 0.46], [-0.17, 0.62]], belly)
+    poly(g, [[-0.2, 1.04], [0.2, 1.04], [0.17, 0.62], [0, 0.46], [-0.17, 0.62]], bellyC)
     poly(g, [[0, 1.04], [0.2, 1.04], [0.17, 0.62], [0, 0.46]], "rgba(20,10,40,0.1)")
-  } else if (pose.face) poly(g, [[-0.26, 1.02], [0.26, 1.02], [0.28, 0.6], [0, 0.42], [-0.28, 0.6]], belly)
-  if (animal === "dragon") drawWings(g, belly, accent, pose.time)
+  } else if (pose.face) poly(g, [[-0.26, 1.02], [0.26, 1.02], [0.28, 0.6], [0, 0.42], [-0.28, 0.6]], bellyC)
+  if (animal === "dragon") {
+    drawWings(g, bellyC, accent, pose.time)
+    // A row of plates down its back.
+    if (!pose.face) for (const yy of [0.52, 0.72, 0.92]) poly(g, [[-0.09, yy], [0.09, yy], [0, yy + 0.2]], bellyC)
+  }
+  if (animal === "bear") {
+    // Heavy arms.
+    for (const side of [-1, 1] as const) poly(g, [[side * 0.36, 0.98], [side * 0.5, 0.86], [side * 0.5, 0.52], [side * 0.38, 0.5]], side < 0 ? mix(base, "#1a1030", 0.12) : dark)
+  }
   if ((pose.wave ?? 0) > 0) {
     // One paw up, waving.
     const a = 0.5 + Math.sin(pose.time * 9) * 0.28
@@ -390,31 +452,26 @@ export function drawRunner(g: Ctx, x: number, y: number, s: number, animal: Anim
     )
   }
 
-  // Head: the back of it, a folded diamond.
-  const head: Pt[] = [
-    [-0.31, 1.08],
-    [0, 0.98],
-    [0.31, 1.08],
-    [0.28, 1.36],
-    [0, 1.46],
-    [-0.28, 1.36],
-  ]
+  g.restore()
+
+  // The head, on the neck, as big as the animal's: a folded diamond.
+  g.translate(0, neck - 1.06 * build.hh)
+  g.scale(build.hw, build.hh)
+  const head: Pt[] =
+    animal === "raccoon"
+      ? // Cheek tufts out to the sides.
+        [[-0.26, 1.08], [0, 0.98], [0.26, 1.08], [0.42, 1.14], [0.3, 1.24], [0.26, 1.38], [0, 1.45], [-0.26, 1.38], [-0.3, 1.24], [-0.42, 1.14]]
+      : animal === "bear" || animal === "penguin"
+        ? [[-0.24, 1.06], [0.24, 1.06], [0.33, 1.2], [0.25, 1.39], [0, 1.47], [-0.25, 1.39], [-0.33, 1.2]]
+        : animal === "frog"
+          ? [[-0.33, 1.12], [-0.18, 1.02], [0.18, 1.02], [0.33, 1.12], [0.26, 1.34], [0, 1.38], [-0.26, 1.34]]
+          : [[-0.31, 1.08], [0, 0.98], [0.31, 1.08], [0.28, 1.36], [0, 1.46], [-0.28, 1.36]]
   folded(g, head, [0, 1.46], [0, 0.98], base, 0.2)
   patternOver(g, head, paper.pattern)
-  drawEars(g, animal, base, belly, accent, dark, pose.time)
-  if (pose.face) drawFace(g, animal, base, belly, accent, pose.face, pose.time)
+  drawEars(g, animal, base, bellyC, accent, dark, pose.time, pose.air ? 1 : 0)
+  if (pose.face) drawFace(g, animal, base, bellyC, accent, pose.face, pose.time)
 
-  // A crisp edge round the whole.
-  g.lineJoin = "round"
-  g.lineWidth = 0.035
-  g.strokeStyle = "rgba(30,20,50,0.55)"
-  g.beginPath()
-  for (const shape of [body, head]) {
-    g.moveTo((shape[0] as Pt)[0], (shape[0] as Pt)[1])
-    for (let i = 1; i < shape.length; i++) g.lineTo((shape[i] as Pt)[0], (shape[i] as Pt)[1])
-    g.closePath()
-  }
-  g.stroke()
+  edge(head)
   g.restore()
 }
 
@@ -521,7 +578,7 @@ function drawWings(g: Ctx, belly: string, accent: string, time: number): void {
   }
 }
 
-function drawEars(g: Ctx, animal: AnimalId, base: string, belly: string, accent: string, dark: string, time: number): void {
+function drawEars(g: Ctx, animal: AnimalId, base: string, belly: string, accent: string, dark: string, time: number, trailing = 0): void {
   if (animal === "bear") {
     for (const side of [-1, 1] as const) {
       g.fillStyle = side < 0 ? base : dark
@@ -556,15 +613,17 @@ function drawEars(g: Ctx, animal: AnimalId, base: string, belly: string, accent:
       )
     }
   } else if (animal === "bunny") {
-    const flop = Math.sin(time * 6) * 0.03
+    // Up as it runs; in a jump they stream out behind.
+    const flop = Math.sin(time * 6) * 0.03 + trailing * 0.24
+    const tip = trailing * 0.22
     for (const side of [-1, 1] as const) {
       poly(
         g,
         [
           [side * 0.2, 1.36],
           [side * 0.06, 1.42],
-          [side * (0.12 + flop), 2.0],
-          [side * (0.25 + flop), 1.95],
+          [side * (0.12 + flop), 2.0 - tip],
+          [side * (0.25 + flop), 1.95 - tip],
         ],
         side < 0 ? base : dark,
       )
@@ -573,8 +632,8 @@ function drawEars(g: Ctx, animal: AnimalId, base: string, belly: string, accent:
         [
           [side * 0.17, 1.45],
           [side * 0.11, 1.47],
-          [side * (0.15 + flop), 1.88],
-          [side * (0.2 + flop), 1.86],
+          [side * (0.15 + flop), 1.88 - tip],
+          [side * (0.2 + flop), 1.86 - tip],
         ],
         belly,
       )
@@ -597,7 +656,7 @@ function drawEars(g: Ctx, animal: AnimalId, base: string, belly: string, accent:
         [
           [side * 0.2, 1.36],
           [side * 0.1, 1.42],
-          [side * 0.34, 1.68],
+          [side * 0.4, 1.82],
         ],
         belly,
       )
@@ -918,10 +977,13 @@ function drawPlane(g: Ctx, s: number, time: number): void {
   g.restore()
 }
 
-function drawCrumple(g: Ctx, s: number, paper: PaperLook, t: number, fall: Fall): void {
+function drawCrumple(g: Ctx, s: number, animal: AnimalId, paper: PaperLook, t: number, fall: Fall, end: number, after: number): void {
+  const ease = after * (2 - after)
   if (fall === "pleat") {
-    // Pressed into pleats against a wall, then it sits down.
-    const tall = (1.35 - 0.75 * t) * s
+    // Pressed into pleats against a wall. Then it sits; or springs half up again; or leans over like a closed fan.
+    const spring = end === 1 ? Math.sin(after * Math.PI * 3) * (1 - after) * 0.3 + ease * 0.35 : 0
+    const tall = (1.35 - 0.75 * t + spring) * s
+    if (end === 2) g.rotate(ease * 0.62)
     const n = 6
     for (let i = 0; i < n; i++) {
       const y0 = -(i / n) * tall
@@ -946,7 +1008,17 @@ function drawCrumple(g: Ctx, s: number, paper: PaperLook, t: number, fall: Fall)
   if (fall === "flat") {
     // Unfolded flat, it rocks down like a dropped sheet.
     const down = (1 - t) * 1.3 * s
-    g.translate(Math.sin(t * 9) * (1 - t) * 0.5 * s, -0.12 * s - down)
+    g.translate(Math.sin(t * 9) * (1 - t) * 0.5 * s + (end === 2 ? ease * 0.5 * s : 0), -0.12 * s - down - (end === 2 ? Math.sin(after * Math.PI) * 0.35 * s : 0))
+    if (end === 2) g.rotate(ease * Math.PI)
+    if (end === 1 && after > 0) {
+      // One corner lifts, and the ears look out from under it.
+      g.save()
+      g.translate(0.1 * s, 0.02 * s)
+      g.scale(s * 0.55, -s * 0.55 * ease)
+      g.translate(0, -1.2)
+      drawEars(g, animal, paper.base, paper.belly, paper.accent, mix(paper.base, "#1a1030", 0.35), 0)
+      g.restore()
+    }
     g.rotate(Math.sin(t * 9) * (1 - t) * 0.5)
     const w = 0.72 * s
     const h2 = (0.16 + 0.2 * (1 - t)) * s
@@ -963,15 +1035,58 @@ function drawCrumple(g: Ctx, s: number, paper: PaperLook, t: number, fall: Fall)
     return
   }
   if (fall === "tumble") {
-    // Bowled over sideways.
-    g.translate(Math.sin(t * Math.PI * 0.5) * 0.7 * s, 0)
-    g.rotate(t * 3)
+    // Bowled over sideways: to the right, to the left, or round and round on the spot.
+    const way = end === 1 ? -1 : 1
+    g.translate(end === 2 ? 0 : Math.sin(t * Math.PI * 0.5) * 0.7 * s * way + ease * 0.25 * s * way, 0)
+    if (end === 2) g.scale(Math.cos(ease * Math.PI * 2) * 0.5 + 0.5 || 0.05, 1)
   }
   // Folded up into a little paper ball, bouncing.
   const r = 0.42 * s
   const bounce = Math.abs(Math.sin(t * Math.PI * 2.2)) * (1 - t) * 0.5 * s
-  g.translate(0, -r - bounce)
-  g.rotate(t * 5)
+  const rolls = fall === "ball" && end === 0 ? ease * -0.55 * s : 0
+  g.translate(rolls, -r - bounce)
+  if (fall === "ball" && end === 2 && after > 0.35) {
+    // It opens as a paper hat.
+    const up = Math.min(1, (after - 0.35) / 0.3)
+    const w = r * (1 + 0.35 * up)
+    poly(g, [[-w, r], [w, r], [w * 0.62, r * 0.45], [-w * 0.62, r * 0.45]], mix(paper.base, "#ffffff", 0.3))
+    poly(g, [[-w * 0.62, r * 0.47], [w * 0.62, r * 0.47], [0, r * 0.45 - r * 1.35 * up]], paper.base)
+    poly(g, [[0, r * 0.47], [w * 0.62, r * 0.47], [0, r * 0.45 - r * 1.35 * up]], "rgba(20,10,40,0.18)")
+    g.lineWidth = 2
+    g.strokeStyle = "rgba(30,20,50,0.5)"
+    g.beginPath()
+    g.moveTo(-w, r)
+    g.lineTo(w, r)
+    g.lineTo(w * 0.62, r * 0.47)
+    g.lineTo(0, r * 0.45 - r * 1.35 * up)
+    g.lineTo(-w * 0.62, r * 0.47)
+    g.closePath()
+    g.stroke()
+    return
+  }
+  if (fall === "ball" && after > 0 && (end === 1 || end === 4)) {
+    // Ears pop out of the top: both, or only the one.
+    g.save()
+    g.beginPath()
+    if (end === 4) g.rect(-2 * s, -2 * s, 2 * s, 4 * s)
+    else g.rect(-2 * s, -2 * s, 4 * s, 4 * s)
+    g.clip()
+    g.scale(s * 0.8, -s * 0.8)
+    g.translate(0, -1.32 + 0.3 * ease + (end === 4 ? Math.sin(after * 14) * 0.03 : 0))
+    drawEars(g, animal, paper.base, paper.belly, paper.accent, mix(paper.base, "#1a1030", 0.35), 0)
+    g.restore()
+  }
+  if (fall === "ball" && end === 3 && after > 0) {
+    // A paw comes out and waves: no harm done.
+    const a = Math.sin(after * 16) * 0.3
+    g.save()
+    g.translate(r * 0.6, -r * 0.55)
+    g.rotate(0.5 + a)
+    poly(g, [[-0.07 * s, 0], [0.07 * s, 0], [0.08 * s, -0.42 * s * ease], [-0.06 * s, -0.42 * s * ease]], paper.base)
+    poly(g, [[-0.09 * s, -0.38 * s * ease], [0.11 * s, -0.38 * s * ease], [0.08 * s, -0.56 * s * ease], [-0.06 * s, -0.56 * s * ease]], paper.accent)
+    g.restore()
+  }
+  g.rotate(t * 5 + (rolls !== 0 ? -ease * 2.5 : 0))
   const n = 9
   const pts: Pt[] = []
   for (let i = 0; i < n; i++) {
