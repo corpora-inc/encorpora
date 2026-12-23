@@ -151,7 +151,10 @@ def test_native_change_runs_the_native_job(tmp_path, repo, event, path):
     values = repo.select(tmp_path, event, base, head)
     assert values['native'] == 'true'
     if not path.startswith(('amp/', 'corpan/dja/')):
-        assert values['amp'] == values['amp_core'] == values['amp_database'] == 'false'
+        assert values['amp_core'] == values['amp_database'] == values['amp_build'] == 'false'
+        # The api image is built from dynawalla/ too (amp/release-inputs.txt):
+        # `amp` reports there, so the poll can release the commit.
+        assert values['amp'] == ('true' if path.startswith('dynawalla/') else 'false')
 
 
 @pytest.mark.parametrize('event', ['pull_request', 'merge_group', 'push'])
@@ -159,7 +162,10 @@ def test_an_arcade_change_runs_only_the_arcade_job(tmp_path, repo, event):
     base = repo.git('rev-parse', 'HEAD')
     head = repo.commit(['arcade/games/hello/game.json', 'arcade/devhost/src/main.ts', 'arcade/README.md'])
     values = repo.select(tmp_path, event, base, head)
-    assert on(values) == {'arcade', 'arcade_check'}
+    # `amp` is the release check, not a job of AMP's: the api image builds the
+    # games, and the deploy poll releases only a commit where `amp` succeeded.
+    # None of AMP's lanes is selected.
+    assert on(values) == {'arcade', 'arcade_check', 'amp'}
 
 
 @pytest.mark.parametrize('event', ['pull_request', 'merge_group', 'push'])
@@ -167,7 +173,9 @@ def test_a_change_to_one_game_accepts_that_game_and_a_shared_one_accepts_all(tmp
     base = repo.git('rev-parse', 'HEAD')
     game = repo.commit(['arcade/games/plumrow/src/main.ts'])
     values = repo.select(tmp_path, event, base, game)
-    assert on(values) == {'arcade'}  # a game alone: the check's own suite stays out of the gate
+    # A game alone: the check's own suite stays out of the gate. `amp` reports
+    # (and runs nothing) so the game can be released.
+    assert on(values) == {'arcade', 'amp'}
     assert values['arcade_games'] == '["plumrow"]'
     words = repo.commit(['arcade/README.md', 'arcade/games/hello/src/game.ts'])
     assert repo.select(tmp_path, event, game, words)['arcade_games'] == '[]'
@@ -198,7 +206,7 @@ def test_a_pack_sdk_change_runs_the_arcade_kit_that_compiles_it(tmp_path, repo, 
     base = repo.git('rev-parse', 'HEAD')
     head = repo.commit([path])
     values = repo.select(tmp_path, 'pull_request', base, head)
-    assert on(values) == {'arcade', 'arcade_check', 'dynawalla_packs'}
+    assert on(values) == {'arcade', 'arcade_check', 'dynawalla_packs', 'amp'}
 
 
 @pytest.mark.parametrize('path', [

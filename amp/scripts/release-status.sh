@@ -8,8 +8,12 @@
 #   reads it); see `json` at the end.
 #   Env: AMP_PROD_URL (default https://amp.corpora.inc),
 #        AMP_STAGE_URL (default https://amp-stage.corpora.inc),
-#        AMP_STATUS_SCAN (amp commits searched for the newest green; default
-#        30 with gh, 12 anonymously)
+#        AMP_STATUS_SCAN (release commits searched for the newest green;
+#        default 30 with gh, 12 anonymously)
+#
+# A release commit is a main commit that touches a directory the images are
+# built from. ../release-inputs.txt lists them; the deploy poll reads the same
+# file.
 #
 # "Green" is the deploy rule (docs/deployment.md, Releases): some run of the CI
 # workflow on that commit concluded `amp` and `ci-gate`
@@ -19,8 +23,8 @@
 # over the whole push. A commit with no CI result and no push run of its own
 # takes the verdict of the head of its push: the nearest later main commit
 # with a push run, if its pull request merged at the same moment and it comes
-# before the next commit touching amp/ (main's history is linear: same tree):
-#   green (via b68d85f51ed4, same amp/ tree)
+# before the next release commit (main's history is linear: same trees):
+#   green (via b68d85f51ed4, same amp/ arcade/ dynawalla/ trees)
 # A red or pending commit keeps its own verdict.
 set -euo pipefail
 repo=corpora-inc/encorpora
@@ -41,19 +45,40 @@ else
   scan=${scan:-12}
 fi
 
-commits=$(api "repos/$repo/commits?sha=main&path=amp&per_page=100")
-main=$(api "repos/$repo/commits?sha=main&per_page=100")
+# The directories the images are built from, and how a stand-in is described.
+inputs_file=$(cd "$(dirname "$0")/.." && pwd)/release-inputs.txt
+[ -f "$inputs_file" ] || { echo "release-status: $inputs_file is missing: it lists the directories the images are built from" >&2; exit 1; }
+inputs=()
+while IFS= read -r line; do
+  line=$(tr -d '[:space:]' <<<"${line%%#*}")
+  [ -z "$line" ] || inputs+=("$line")
+done < "$inputs_file"
+[ "${#inputs[@]}" -gt 0 ] || { echo "release-status: $inputs_file lists no directory" >&2; exit 1; }
+touching=$(printf '%s/ ' "${inputs[@]}"); touching=${touching% }
+if [ "${#inputs[@]}" -eq 1 ]; then same="same $touching tree"; else same="same $touching trees"; fi
+
+# main's newest commits, then those touching each directory, as one list,
+# newest first. The API lists one path at a time; main's own list gives the
+# order (a commit older than its 100 is placed by date).
+slim='map({sha, date: .commit.committer.date, commit: {message: (.commit.message | split("\n")[0])}})'
+main=$(api "repos/$repo/commits?sha=main&per_page=100" | jq -c "$slim")
+commits=$({
+  printf '%s\n' "$main"
+  for input in "${inputs[@]}"; do api "repos/$repo/commits?sha=main&path=$input&per_page=100" | jq -c "$slim"; done
+} | jq -cs '(.[0] | map(.sha)) as $order
+  | [.[1:][][]] | unique_by(.sha) | map(. + {at: (.sha as $s | $order | index($s))})
+  | (map(select(.at != null)) | sort_by(.at)) + (map(select(.at == null)) | sort_by(.date) | reverse)')
 sha_at() { jq -r ".[$1].sha // empty" <<<"$commits"; }
 subject() { jq -r --arg s "$1" '.[] | select(.sha == $s) | .commit.message | split("\n")[0] | if length > 60 then .[0:59] + "…" else . end' <<<"$commits"; }
 index_of() { jq -r --arg s "$1" '[.[].sha] | index($s) // empty' <<<"$commits"; }
-# amp_index_of <sha>: index_of, or for a main commit that does not touch amp/
-# (a manual deploy of main's head) the newest amp commit before it: same tree.
+# amp_index_of <sha>: index_of, or for a main commit that is no release commit
+# (a manual deploy of main's head) the newest release commit before it: same trees.
 amp_index_of() {
   jq -r --arg s "$1" --argjson amp "$(jq -c '[.[].sha]' <<<"$commits")" '
     [.[].sha] | index($s) as $i | if $i == null then empty
     else first(.[$i:][] as $c | $amp | index($c) // empty) end' <<<"$main"
 }
-# later <sha>: the main commits after it up to the next commit touching amp/,
+# later <sha>: the main commits after it up to the next release commit,
 # nearest first, at most 10 (a merge queue push holds at most 5).
 later() {
   local i next=""
@@ -103,8 +128,8 @@ judge() {
     pushed "$standin" || continue
     other=$(verdict "$standin")
     [[ $other == "not run"* ]] && break
-    if [[ $other == green$'\t'* ]]; then printf 'green (via %s, same amp/ tree)\t%s\n' "${standin:0:12}" "${other#*$'\t'}"
-    else printf '%s, via %s, same amp/ tree\t\n' "${other%%$'\t'*}" "${standin:0:12}"; fi
+    if [[ $other == green$'\t'* ]]; then printf 'green (via %s, %s)\t%s\n' "${standin:0:12}" "$same" "${other#*$'\t'}"
+    else printf '%s, via %s, %s\t\n' "${other%%$'\t'*}" "${standin:0:12}" "$same"; fi
     return
   done
   echo "$own"
@@ -127,21 +152,21 @@ if [[ $head_verdict == green* ]]; then green_sha=$head_sha green_verdict=$head_v
   done
 fi
 
-# behind <env> <commit>: sets `line`, and `lag` (amp commits behind green;
+# behind <env> <commit>: sets `line`, and `lag` (release commits behind green;
 # negative when ahead of it, empty when unknown).
 behind() {
   local live=$2 i g
   lag=""
   i=$(amp_index_of "$live")
   if [ -z "$i" ]; then
-    line="$1 runs a commit outside the newest 100 amp commits on main (or not on main)."
+    line="$1 runs a commit outside the newest release commits on main (or not on main)."
     return
   fi
-  if [ -z "$green_sha" ]; then line="$1 is $i amp commits behind main; no green commit to compare."; return; fi
+  if [ -z "$green_sha" ]; then line="$1 is $i release commits behind main; no green commit to compare."; return; fi
   g=$(index_of "$green_sha")
   lag=$((i - g))
-  if [ "$i" -ge "$g" ]; then line="$1 is $i amp commits behind main and $((i - g)) behind green."
-  else line="$1 is $i amp commits behind main and $((g - i)) ahead of green: it runs an unverified commit."; fi
+  if [ "$i" -ge "$g" ]; then line="$1 is $i release commits behind main and $((i - g)) behind green."
+  else line="$1 is $i release commits behind main and $((g - i)) ahead of green: it runs an unverified commit."; fi
 }
 row() { printf '%-13s %-13s %s\n' "$1" "$2" "$3"; }
 summary=() rows=() envs='{}'
@@ -170,12 +195,12 @@ if [ "$format" = json ]; then
   exit
 fi
 
-echo "AMP release status: $repo main, commits touching amp/"
+echo "AMP release status: $repo main, commits touching $touching"
 echo
 row "main head" "${head_sha:0:12}" "$head_verdict · $(subject "$head_sha")"
 via=${green_verdict#green}
 if [ -n "$green_sha" ]; then row "newest green" "${green_sha:0:12}" "${via:+${via# } · }$(subject "$green_sha")"
-else row "newest green" "none" "in the newest $scan amp commits; production holds"; fi
+else row "newest green" "none" "in the newest $scan release commits; production holds"; fi
 printf '%s\n' "${rows[@]}"
 echo
 [ "${#summary[@]}" -eq 0 ] || printf '%s\n' "${summary[@]}"

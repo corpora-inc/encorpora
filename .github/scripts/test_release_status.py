@@ -17,12 +17,14 @@ SCRIPT = Path(__file__).resolve().parents[2] / 'amp/scripts/release-status.sh'
 AMP = 'bb5c417f187993af5bb0006fd8678dce943d34ec'
 HEAD_OF_PUSH = 'b68d85f51ed434349579f3ae3ce983898610c063'
 OLDER = 'c4edc52830ef503d693f98cfceb4bd16e98fa10e'
+# A game fix: it changes arcade/ only, and the api image builds the games.
+GAME = '7cc870192f0e3a1d5b9c4e6f8a0b2d4c6e8f0a1b'
 PROD = 'https://prod.test'
 STAGE = 'https://stage.test'
 
 
-def commit(sha, subject):
-    return {'sha': sha, 'commit': {'message': subject}}
+def commit(sha, subject, date=None):
+    return {'sha': sha, 'commit': {'message': subject, 'committer': {'date': date}}}
 
 
 def ci(suite, status='completed'):
@@ -40,6 +42,9 @@ def responses(head_run, older_run=None):
     return {
         'repos/corpora-inc/encorpora/commits?sha=main&path=amp&per_page=100': [
             commit(AMP, 'feat(amp): aln-pilot (#2948)'), commit(OLDER, 'fix(amp): the class header (#2932)')],
+        # The other directories the images are built from (amp/release-inputs.txt).
+        'repos/corpora-inc/encorpora/commits?sha=main&path=arcade&per_page=100': [],
+        'repos/corpora-inc/encorpora/commits?sha=main&path=dynawalla&per_page=100': [],
         'repos/corpora-inc/encorpora/commits?sha=main&per_page=100': [
             commit(HEAD_OF_PUSH, 'feat(uni): pm (#2949)'), commit(AMP, 'feat(amp): aln-pilot (#2948)'),
             commit(OLDER, 'fix(amp): the class header (#2932)')],
@@ -94,22 +99,22 @@ LIVE = {f'{PROD}/api/v1/health': health(OLDER)}
 def test_a_commit_inside_a_push_is_green_by_the_push_heads_run(tmp_path):
     status = json.loads(run(tmp_path, responses(GREEN_HEAD), LIVE, '--json'))
     assert status['main_head'] == AMP
-    assert status['green'] == {'commit': AMP, 'verdict': 'green (via b68d85f51ed4, same amp/ tree)',
+    assert status['green'] == {'commit': AMP, 'verdict': 'green (via b68d85f51ed4, same amp/ arcade/ dynawalla/ trees)',
                                'at': '2026-12-18T23:34:49Z'}
     assert status['prod'] == {'url': PROD, 'commit': OLDER, 'built': '2026-12-18T06:44:46Z',
                               'reachable': True, 'behind_green': 1}
     assert status['stage']['reachable'] is False and status['stage']['behind_green'] is None
     text = run(tmp_path, responses(GREEN_HEAD), LIVE)
-    assert 'main head     bb5c417f1879  green (via b68d85f51ed4, same amp/ tree) · feat(amp): aln-pilot (#2948)' in text
-    assert 'newest green  bb5c417f1879  (via b68d85f51ed4, same amp/ tree) · feat(amp): aln-pilot (#2948)' in text
-    assert 'prod is 1 amp commits behind main and 1 behind green.' in text
+    assert 'main head     bb5c417f1879  green (via b68d85f51ed4, same amp/ arcade/ dynawalla/ trees) · feat(amp): aln-pilot (#2948)' in text
+    assert 'newest green  bb5c417f1879  (via b68d85f51ed4, same amp/ arcade/ dynawalla/ trees) · feat(amp): aln-pilot (#2948)' in text
+    assert 'prod is 1 release commits behind main and 1 behind green.' in text
     assert 'stage is unreachable.' in text
 
 
 @pytest.mark.parametrize('head_run, verdict', [
-    (('in_progress', checks(('amp', 'in_progress', None))), 'pending: CI running or queued, via b68d85f51ed4, same amp/ tree'),
+    (('in_progress', checks(('amp', 'in_progress', None))), 'pending: CI running or queued, via b68d85f51ed4, same amp/ arcade/ dynawalla/ trees'),
     (('completed', checks(('amp', 'failure', '2026-12-18T23:30:00Z'), ('ci-gate', 'failure', '2026-12-18T23:31:00Z'))),
-     'red: amp failure, ci-gate failure, via b68d85f51ed4, same amp/ tree'),
+     'red: amp failure, ci-gate failure, via b68d85f51ed4, same amp/ arcade/ dynawalla/ trees'),
     # A later push that did not touch amp/ skips `amp`: no result, no verdict.
     (('completed', checks(('amp', 'skipped', None), ('ci-gate', 'success', '2026-12-18T23:31:00Z'))),
      'not run: cancelled, skipped or superseded'),
@@ -153,3 +158,55 @@ def test_production_on_a_main_commit_outside_amp_is_placed_by_its_tree(tmp_path)
     # A manual deploy of main's head (b68d85f51) runs bb5c417f1's amp/ tree.
     status = json.loads(run(tmp_path, responses(GREEN_HEAD), {f'{PROD}/api/v1/health': health(HEAD_OF_PUSH)}, '--json'))
     assert status['prod']['behind_green'] == 0
+
+
+def game_on_top(run_of_game):
+    """main: a game fix (arcade/ only) pushed alone after the AMP commit OLDER."""
+    api = responses(GREEN_HEAD)
+    api['repos/corpora-inc/encorpora/commits?sha=main&path=amp&per_page=100'] = [commit(OLDER, 'fix(amp): the class header (#2932)')]
+    api['repos/corpora-inc/encorpora/commits?sha=main&path=arcade&per_page=100'] = [commit(GAME, 'Fernpatience: the hint (#3179)')]
+    api['repos/corpora-inc/encorpora/commits?sha=main&per_page=100'] = [
+        commit(GAME, 'Fernpatience: the hint (#3179)'), commit(OLDER, 'fix(amp): the class header (#2932)')]
+    api[f'repos/corpora-inc/encorpora/actions/runs?head_sha={GAME}&per_page=20'] = ci(5)
+    api[f'repos/corpora-inc/encorpora/actions/runs?head_sha={GAME}&event=push&per_page=20'] = ci(5)
+    api['repos/corpora-inc/encorpora/check-suites/5/check-runs?filter=latest&per_page=100'] = run_of_game
+    return api
+
+
+def test_a_commit_that_changes_only_the_arcade_is_a_release(tmp_path):
+    # 2026-12-23: three game fixes sat on main behind production, because only
+    # commits touching amp/ counted. The images are built from arcade/ too.
+    api = game_on_top(checks(('amp', 'success', '2026-12-23T20:50:00Z'), ('ci-gate', 'success', '2026-12-23T20:58:00Z')))
+    status = json.loads(run(tmp_path, api, LIVE, '--json'))
+    assert status['main_head'] == GAME
+    assert status['green'] == {'commit': GAME, 'verdict': 'green', 'at': '2026-12-23T20:58:00Z'}
+    assert status['prod']['behind_green'] == 1
+    text = run(tmp_path, api, LIVE)
+    assert 'commits touching amp/ arcade/ dynawalla/' in text
+    assert 'main head     7cc870192f0e  green · Fernpatience: the hint (#3179)' in text
+    assert 'prod is 1 release commits behind main and 1 behind green.' in text
+
+
+def test_a_red_game_on_top_of_a_green_amp_commit_is_not_the_newest_green(tmp_path):
+    api = game_on_top(checks(('amp', 'success', '2026-12-23T20:50:00Z'), ('ci-gate', 'failure', '2026-12-23T20:58:00Z')))
+    status = json.loads(run(tmp_path, api, LIVE, '--json'))
+    assert status['main_head'] == GAME and status['head_verdict'] == 'red: ci-gate failure'
+    assert status['green']['commit'] == OLDER and status['prod']['behind_green'] == 0
+
+
+def test_release_commits_are_ordered_by_main_then_by_date(tmp_path):
+    # The API lists one directory at a time. main's own list orders the merged
+    # list; a commit older than main's newest 100 is placed by its date.
+    old_game, older_amp = 'a' * 40, 'b' * 40
+    red = checks(('amp', 'success', '2026-12-23T20:50:00Z'), ('ci-gate', 'failure', '2026-12-23T20:58:00Z'))
+    green = checks(('amp', 'success', '2026-12-02T00:20:00Z'), ('ci-gate', 'success', '2026-12-02T00:30:00Z'))
+    api = game_on_top(red)
+    api['repos/corpora-inc/encorpora/check-suites/3/check-runs?filter=latest&per_page=100'] = red
+    api['repos/corpora-inc/encorpora/commits?sha=main&path=amp&per_page=100'] += [commit(older_amp, 'older amp', '2026-12-01T00:00:00Z')]
+    api['repos/corpora-inc/encorpora/commits?sha=main&path=arcade&per_page=100'] += [commit(old_game, 'old game', '2026-12-02T00:00:00Z')]
+    for sha, suite in ((old_game, 6), (older_amp, 7)):
+        api[f'repos/corpora-inc/encorpora/actions/runs?head_sha={sha}&per_page=20'] = ci(suite)
+        api[f'repos/corpora-inc/encorpora/check-suites/{suite}/check-runs?filter=latest&per_page=100'] = green
+    status = json.loads(run(tmp_path, api, LIVE, '--json'))
+    assert status['main_head'] == GAME and status['green']['commit'] == old_game
+    assert status['prod']['behind_green'] == -1

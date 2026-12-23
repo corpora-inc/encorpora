@@ -38,6 +38,7 @@ on:
       - '.github/workflows/amp-production-check.yml'
       - 'amp/scripts/check-production-entry.mjs'
       - 'amp/scripts/release-status.sh'
+      - 'amp/release-inputs.txt'
       - '.github/scripts/amp_pipeline_stall.py'
 
 permissions:
@@ -259,6 +260,7 @@ jobs:
         with:
           sparse-checkout: |
             amp/scripts/release-status.sh
+            amp/release-inputs.txt
             .github/scripts/amp_pipeline_stall.py
           sparse-checkout-cone-mode: false
       - name: Is the pipeline stalled?

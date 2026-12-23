@@ -8,8 +8,9 @@ import subprocess
 import pytest
 import yaml
 
-from amp_ci_plan import (COMPLETENESS_TEST, MIN_SHARD_SECONDS, RATCHET_TEST, ROOT, SHARDS, WEIGHTS, browser_entries,
-                         browser_inputs, file_weights, plan, split, test_catalog as catalog)
+from amp_ci_plan import (COMPLETENESS_TEST, MIN_SHARD_SECONDS, RATCHET_TEST, RELEASE_REASON, ROOT, SHARDS, WEIGHTS,
+                         browser_entries, browser_inputs, file_weights, github_outputs, plan, release_inputs, split,
+                         test_catalog as catalog)
 
 
 def test_single_database_regression_does_not_rebuild_or_sweep_unrelated_suites():
@@ -127,6 +128,45 @@ def test_fast_checks_retain_focused_database_coverage_for_sensitive_paths(path, 
 def test_unrelated_changes_do_not_enable_amp_even_in_quick_mode():
     result = plan(['corpan/corpan-app/src/App.tsx'], quick=True)
     assert not result['affected'] and not result['core'] and not result['database']
+
+
+# The api image builds the arcade's games, so a game fix is a release. The
+# poll releases only a commit whose `amp` check succeeded: on 2026-12-23 three
+# merged game fixes (arcade/ only) had `amp` skipped, were never green, and
+# waited for the next change to amp/.
+@pytest.mark.parametrize('path', [
+    'arcade/games/fernpatience/src/main.ts', 'arcade/README.md', 'dynawalla/games/horde/src/index.ts',
+])
+def test_a_release_input_outside_amp_makes_amp_report_and_selects_no_amp_check(path):
+    for quick in (False, True):
+        result = plan([path], quick=quick)
+        assert result['affected'] and result['reasons'] == [RELEASE_REASON]
+        assert not any(result[name] for name in (
+            'core', 'database', 'build', 'typecheck', 'colors', 'browser', 'browser_scripts', 'content', 'native'))
+        assert github_outputs(result)['amp'] == 'true'
+        assert github_outputs(result)['amp_core'] == github_outputs(result)['amp_build'] == 'false'
+
+
+def test_the_release_inputs_are_one_file_read_the_way_the_poll_reads_it(tmp_path):
+    (tmp_path / 'amp/tests').mkdir(parents=True)
+    (tmp_path / 'amp/package.json').write_text('{"scripts":{}}')
+    (tmp_path / 'amp/tests/example.test.ts').write_text('')
+    (tmp_path / 'amp/tests/example.integration.ts').write_text('')
+    assert release_inputs(tmp_path) == () and not plan(['games/a.ts'], root=tmp_path)['affected']
+    (tmp_path / 'amp/release-inputs.txt').write_text('# Why.\namp\n\ngames  # beside the app\n')
+    assert release_inputs(tmp_path) == ('amp', 'games')
+    assert plan(['games/a.ts'], root=tmp_path)['affected']
+    # A directory is matched whole, and only a listed one.
+    assert not plan(['gamesmanship/a.ts', 'arcade/a.ts', 'games'], root=tmp_path)['affected']
+    # The list in this repository: the build context first, then the arcade's.
+    assert release_inputs(ROOT)[0] == 'amp' and {'arcade', 'dynawalla'} <= set(release_inputs(ROOT))
+
+
+def test_a_game_change_beside_an_amp_change_keeps_the_amp_plan():
+    alone = plan(['amp/src/math/engine.ts'], quick=True)
+    both = plan(['amp/src/math/engine.ts', 'arcade/games/fernpatience/src/main.ts'], quick=True)
+    assert both['core'] == alone['core'] and both['database'] == alone['database']
+    assert set(both['reasons']) == set(alone['reasons']) | {RELEASE_REASON}
 
 
 @pytest.mark.parametrize('path', [
@@ -833,6 +873,11 @@ def test_an_arcade_kit_change_runs_amps_checks(path):
     assert plan([path]) == plan(['amp/src/arcade-kit/' + path.removeprefix('arcade/kit/')])
 
 
-def test_the_rest_of_the_arcade_leaves_amp_alone():
+def test_the_rest_of_the_arcade_runs_no_amp_check():
+    """It is built into the api image, so `amp` reports and the poll can
+    release it (RELEASE_REASON). It selects nothing of AMP's to run."""
     for path in ('arcade/games/flip-canyon/src/main.ts', 'arcade/devhost/src/server.ts', 'arcade/README.md'):
-        assert not plan([path])['affected'], path
+        for quick in (False, True):
+            result = plan([path], quick=quick)
+            assert result['reasons'] == [RELEASE_REASON], path
+            assert not any(result[name] for name in ('core', 'database', 'build', 'typecheck', 'browser', 'content')), path
