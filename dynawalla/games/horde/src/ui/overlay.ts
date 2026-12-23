@@ -124,6 +124,8 @@ export class Overlay {
   onChooseWater: (i: number) => void = () => {}
   onChooseDiver: (id: string) => void = () => {}
   onChooseTrail: (id: string) => void = () => {}
+  /** What the diver wears; "" takes it off. */
+  onChooseHat: (id: string) => void = () => {}
   /** A page behind the title was opened or closed. */
   onShelf: (open: boolean) => void = () => {}
   onPortrait: Portrait = () => null
@@ -222,6 +224,7 @@ export class Overlay {
     // lettering. The other three panels are short and narrow and keep the
     // design's own sizes — see `style.css`.
     this.cardModal = h("div", "hz-modal hz-picks")
+    this.cardModal.setAttribute("data-modal", "")
     this.cardTitle = h("div", "hz-title", "CHOOSE")
     this.cardRow = h("div", "hz-cards")
     this.cardModal.append(this.cardTitle, this.cardRow)
@@ -279,6 +282,7 @@ export class Overlay {
     this.shelf.onWater = (i) => this.onChooseWater(i)
     this.shelf.onDiver = (id) => this.onChooseDiver(id)
     this.shelf.onTrail = (id) => this.onChooseTrail(id)
+    this.shelf.onHat = (id) => this.onChooseHat(id)
     this.shelf.onLight = (key) => this.onChooseLoadout(key)
     if (arcade) {
       // No reading needed to start: the whole screen is the DIVE button, and
@@ -307,6 +311,7 @@ export class Overlay {
     // and nothing under it can be reached while it is up.
     this.momentEl = h("div", "hz-moment")
     this.momentEl.setAttribute("role", "status")
+    this.momentEl.setAttribute("data-modal", "")
     this.momentEl.setAttribute("aria-live", "polite")
     this.momentEl.onclick = (e) => {
       e.stopPropagation()
@@ -688,9 +693,9 @@ export class Overlay {
 
   /** The picture beside a line of news: its creature, its light, its trail, its water's guardian. */
   private pictureFor(n: News): HTMLElement | null {
-    if (n.kind === "creature" || n.kind === "guardian" || n.kind === "diver") return this.shelf.pictureOf(n.id)
+    if (n.kind === "creature" || n.kind === "guardian" || n.kind === "diver" || n.kind === "hat") return this.shelf.pictureOf(n.id)
     if (n.kind === "lantern") return this.shelf.pictureOf(n.id.split(":")[0] as string)
-    if (n.kind === "water" || n.kind === "depth") {
+    if (n.kind === "water" || n.kind === "depth" || n.kind === "manner") {
       const w = WATERS.find((x) => x.id === n.id.split(":")[0])
       return w ? this.shelf.pictureOf(w.guardian) : null
     }
@@ -702,6 +707,7 @@ export class Overlay {
     if (n.kind === "trail") {
       const el = h("span", "hz-newsart hz-newsdot")
       const t = TRAILS.find((x) => x.id === n.id)
+      if (t?.of) return this.shelf.pictureOf(t.of)
       if (t) el.style.background = trailPaint(t)
       return el
     }

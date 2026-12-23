@@ -1121,6 +1121,9 @@
 }
 .hz-root[data-hz-host="arcade"] .hz-overbtns { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 0 14px; }
 
+/* Three cards or four, never under the sensor housing of a phone on its side. */
+.hz-root[data-hz-host="arcade"] .hz-cards { max-width: 100%; }
+
 /* The first picture: dark water, then the sea comes up out of it. */
 .hz-root[data-hz-host="arcade"] { background: linear-gradient(#0a4a62, #052236); }
 .hz-root[data-hz-host="arcade"] .hz-canvas { transition: opacity 360ms ease-out; }
@@ -1231,7 +1234,7 @@
 .hz-tile b { font-size: 13px; font-weight: 900; letter-spacing: 0.06em; }
 .hz-tile span { font-size: 12px; line-height: 1.3; color: #bfe0f2; }
 .hz-page { cursor: default; }
-.hz-tile.hz-chosen, .hz-chipbtn.hz-chosen, .hz-dot.hz-chosen { border-color: #ffd166; }
+.hz-tile.hz-chosen, .hz-chipbtn.hz-chosen, .hz-dot.hz-chosen, .hz-peg.hz-chosen { border-color: #ffd166; }
 .hz-locked { opacity: 0.8; cursor: default; }
 .hz-unmet { filter: brightness(0) opacity(0.45); }
 .hz-lamps { display: flex; gap: 4px; margin-top: auto; padding-top: 5px; }
@@ -1241,9 +1244,13 @@
 .hz-sheet .hz-chipbtn { display: inline-flex; align-items: center; gap: 8px; min-width: 48px; justify-content: center; border-width: 3px; border-radius: 14px; }
 .hz-sheet .hz-chipbtn .hz-art { width: 24px; height: 24px; }
 .hz-dot { width: 48px; height: 48px; border-radius: 50%; border: 4px solid rgba(160, 220, 255, 0.24); background: rgba(20, 70, 120, 0.42); color: #bfe0f2; font: 900 16px/1 inherit; font-family: inherit; cursor: pointer; }
-.hz-chipbtn:disabled, .hz-dot:disabled { opacity: 0.6; cursor: default; }
-.hz-tab:focus, .hz-tile:focus, .hz-dot:focus, .hz-close:focus { outline: none; }
-.hz-tab:focus-visible, .hz-tile:focus-visible, .hz-dot:focus-visible, .hz-close:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.hz-peg { display: grid; place-items: center; width: 60px; height: 60px; padding: 4px; border-radius: 16px; border: 3px solid rgba(160, 220, 255, 0.24); background: rgba(20, 70, 120, 0.42); color: #bfe0f2; font: 900 16px/1 inherit; font-family: inherit; cursor: pointer; }
+.hz-peg .hz-portrait { width: 44px; height: 44px; }
+.hz-dot { display: grid; place-items: center; padding: 0; }
+.hz-dot .hz-portrait { width: 32px; height: 32px; }
+.hz-chipbtn:disabled, .hz-dot:disabled, .hz-peg:disabled { opacity: 0.6; cursor: default; }
+.hz-tab:focus, .hz-tile:focus, .hz-dot:focus, .hz-peg:focus, .hz-close:focus { outline: none; }
+.hz-tab:focus-visible, .hz-tile:focus-visible, .hz-dot:focus-visible, .hz-peg:focus-visible, .hz-close:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 
 /* The end card and the cards have the frame to themselves: words behind words are read as one. */
 .hz-root[data-hz-host="arcade"].hz-ended .hz-hud { display: none; }
@@ -1279,7 +1286,7 @@
 .hz-teach-keys i:nth-child(2) { grid-column: 1; }
 @media (hover: hover) and (pointer: fine) { .hz-teach-keys { display: grid; } }
 /* On its side the diver is in the middle of a low frame: the hand works beside it. */
-@media (max-height: 440px) { .hz-teach { left: 74%; top: 52%; } }
+@media (max-height: 440px) { .hz-teach { left: 74%; top: 44%; } .hz-teach-keys { display: none; } }
 .hz-root[data-hz-motion="reduce"] .hz-teach * { animation: none; }
 .hz-root[data-hz-motion="reduce"] .hz-teach-knob, .hz-root[data-hz-motion="reduce"] .hz-teach-hand { transform: translate(var(--hz-pull-x, 40px), var(--hz-pull-y, 0px)); }
 

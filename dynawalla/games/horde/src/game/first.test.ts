@@ -37,7 +37,7 @@ test("a child who taps DIVE and waits is not hurt, is not rushed, and is shown a
   assert.equal(h.told.last("setTeach")?.[0], null)
   const at = g.runT
   frames(g, 6)
-  if (g.mode === "levelup") { g.wallT += 1; g.pickCard(0) }
+  if ((g.mode as string) === "levelup") { g.wallT += 1; g.pickCard(0) }
   frames(g, 6)
   assert.ok(g.runT > at)
   assert.ok(g.E.pool.n > 4, "the sea stayed empty")

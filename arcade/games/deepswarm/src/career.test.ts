@@ -3,9 +3,11 @@ import { readFileSync } from "node:fs"
 import { test } from "node:test"
 
 import { careerFaults, careerTable } from "../../../parts/career/index.ts"
-import { WATERS } from "../../../../dynawalla/games/horde/src/game/waters.ts"
+import { clearsOf, WATERS } from "../../../../dynawalla/games/horde/src/game/waters.ts"
 import { career, type Child, like } from "./career.ts"
 import measured from "./measured.json" with { type: "json" }
+import mindless from "./mindless.json" with { type: "json" }
+import { played } from "../tools/played.ts"
 
 test("something new in each of the first ten sessions, and never ten without before the fiftieth, for every child", async () => {
   for (const child of ["careless", "middling", "careful"] as const) assert.deepEqual(careerFaults(await career(child)), [], child)
@@ -19,10 +21,29 @@ test("each measured dive was in the water it says: its own first creatures were 
   assert.equal(new Set(measured.map((c) => c.water)).size, WATERS.length)
 })
 
-test("a water, creatures and guardians are still to be met after the twentieth session", async () => {
-  const late = (await career("middling")).sessions.slice(20, 50).flatMap((s) => s.new)
-  assert.ok(late.includes("water moon"))
-  for (const key of ["flutter", "lop", "mooncalf"]) assert.ok(late.includes(`creature ${key}`), key)
+test("much is still to be met after the twentieth session, and it is not counts going up", async () => {
+  for (const child of ["careless", "middling", "careful"] as const) {
+    const all = await career(child)
+    const late = all.sessions.slice(20).flatMap((s) => s.new)
+    // Another light in a known water, a second way it has, things to wear, trails.
+    for (const kind of ["hour", "hat", "trail"]) assert.ok(late.some((n) => n.startsWith(`${kind} `)), `${child}: no ${kind}`)
+    assert.ok(late.length >= 15, `${child}: ${late.length} new things after the twentieth`)
+    assert.ok(!late.some((n) => /^(depth|lantern) /.test(n)))
+  }
+})
+
+test("in every water a careful child does better than hands with no thought in them", () => {
+  for (const [water, { name }] of WATERS.entries()) {
+    const careful = measured.find((c) => c.child === "careful" && c.water === water && c.depth === 1)?.cleared ?? 0
+    for (const h of mindless.filter((x) => x.water === water)) assert.ok(careful - h.cleared >= 0.3, `${name}: careful ${careful}, ${h.hand} ${h.cleared}`)
+  }
+  assert.equal(new Set(mindless.map((h) => h.hand)).size, 4)
+})
+
+test("a careless child's first fifteen sessions, really played: no depth is a wall", () => {
+  const { places, deep } = played("careless", 15, 1)
+  for (const p of places) assert.ok(p.cleared || p.offered <= 8, `${WATERS[p.water]?.name} depth ${p.depth} was offered ${p.offered} times and never cleared`)
+  assert.ok(clearsOf(deep.cleared) >= 15, `${clearsOf(deep.cleared)} depths cleared`)
 })
 
 test("the README's table is the career", async () => {

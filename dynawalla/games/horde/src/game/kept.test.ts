@@ -78,7 +78,7 @@ test("a wish is kept when it is granted", () => {
   g.dive = { ...g.dive, wish: { kind: "gems", key: "", goal: 1, says: "GATHER 1 GEM" }, gems: 1 }
   g.waterStep(1 / 60, 0)
   assert.equal(h.kept().deep?.wishes, 1)
-  assert.equal(h.kept().deep?.short, 0, "a dive still going is not yet a short one")
+  assert.equal(h.kept().deep?.short[0], 0, "a dive still going is not yet a short one")
 })
 
 test("with RISE AGAIN on offer, the map still chooses the next dive", () => {

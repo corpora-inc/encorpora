@@ -1,9 +1,9 @@
 // A child's hundred sessions, from dives measured in the real game
 // (measured.json) and counted by the game's own rules and save.
 
-import { type Dive, divers, freshDeep, lanterns, recordDive, trails } from "../../../../dynawalla/games/horde/src/game/deep.ts"
+import { type Dive, divers, freshDeep, hats, lanterns, recordDive, trails } from "../../../../dynawalla/games/horde/src/game/deep.ts"
 import { freshProgress, recordRun, unlocked } from "../../../../dynawalla/games/horde/src/game/progress.ts"
-import { guardianOf, isOpen, KINDS, nextStage, WATERS } from "../../../../dynawalla/games/horde/src/game/waters.ts"
+import { CHANGES_AT, guardianOf, HOURS_AT, isOpen, KINDS, nextStage, WATERS } from "../../../../dynawalla/games/horde/src/game/waters.ts"
 import { type Career, simulate } from "../../../parts/career/index.ts"
 import measured from "./measured.json" with { type: "json" }
 
@@ -14,6 +14,8 @@ const CELLS = measured as Cell[]
 /** A session: ten minutes, of which a dive takes its own length and about half a minute of cards and cards read. */
 const SESSION = 600
 const BETWEEN = 35
+/** What one more hard dive in a water adds to the chance of the next clearing it. */
+const EASED = 0.13
 
 const seeded = (seed: number) => () => {
   seed = (seed * 48271) % 2147483647
@@ -46,23 +48,30 @@ export async function career(child: Child, sessions = 100, seed = 11): Promise<C
         const c = like(child, water, depth)
         const luck = 0.6 + rng() * 0.8
         const seconds = Math.min(left, c.seconds * luck)
-        const cleared = seconds > 60 && rng() < c.cleared
+        // The sea is gentler where dives have gone badly (`mercy`). How much that is worth is set by careers really played (`tools/played.ts`).
+        const eased = EASED * Math.max(0, Math.min(6, progress.deep.short[water] ?? 0) - 1)
+        const cleared = seconds > (eased > 0 ? 30 : 60) && rng() < Math.min(0.9, c.cleared + eased)
         const guardian = guardianOf({ water, depth })
         const own = WATERS[water]?.guardian
         const lit = Object.fromEntries(Object.entries(c.lit).map(([k, n]) => {
           const many = (n ?? 0) * (seconds / c.seconds)
+          // A guardian visits only from a water that is open. The measured child had them all.
+          const home = WATERS.findIndex((w) => w.guardian === k)
+          if (home >= 0 && !isOpen(progress.deep.cleared, home)) return [k, 0]
           // A part of a creature is a chance of one.
           if (k === own && own !== guardian) return [k, 0]
           return [k, k === guardian ? (cleared ? Math.max(1, Math.round(many)) : 0) : Math.floor(many + rng())]
         }))
         if (cleared) lit[guardian] ??= 1
-        const dive: Dive = { water, depth, seconds, cleared, wish: rng() < c.wished, lit }
+        const dive: Dive = { water, depth, seconds, cleared, lost: !cleared && seconds > 45 && seconds < left, wish: rng() < c.wished, lit }
         const slain = Object.values(lit).reduce((x, n) => x + n, 0)
         const run = recordRun(progress, { slain, seconds, level: c.level }).progress
         progress = { ...run, deep: recordDive(progress.deep, dive).deep }
         left -= seconds + BETWEEN
       }
     },
+    // Depths and lanterns are counts going up: a child is told, and they are not what brings one back.
+    notNews: ["depth", "lantern"],
     had: () => {
       const d = progress.deep
       return {
@@ -71,6 +80,9 @@ export async function career(child: Child, sessions = 100, seed = 11): Promise<C
         creature: KINDS.filter((k) => (d.lit[k.key] ?? 0) > 0).map((k) => k.key),
         lantern: KINDS.flatMap((k) => Array.from({ length: Math.max(0, lanterns(k.key, d.lit[k.key] ?? 0) - 1) }, (_, n) => `${k.key}:${n + 2}`)),
         light: unlocked(progress),
+        change: WATERS.filter((_, i) => (d.cleared[i] ?? 0) >= CHANGES_AT).map((w) => w.id),
+        hour: WATERS.flatMap((w, i) => HOURS_AT.filter((at) => (d.cleared[i] ?? 0) >= at).map((at) => `${w.id}:${at}`)),
+        hat: hats(d).map((x) => x.id),
         diver: divers(d).map((x) => x.id),
         trail: trails(d).map((x) => x.id),
       }

@@ -10,6 +10,9 @@ export type Dived = {
   readonly cleared: boolean; readonly clearedAt: number; readonly lost: boolean; readonly wish: string; readonly wished: boolean; readonly panels: number; readonly panelTimes: number[]
 }
 
+/** Hands with no thought in them: still, anywhere, round and round, one way. */
+export type Mindless = "still" | "anywhere" | "circles" | "one way"
+
 const rngOf = (seed: number) => {
   let a = seed >>> 0
   return () => {
@@ -21,7 +24,7 @@ const rngOf = (seed: number) => {
 }
 
 export function dive(options: {
-  child: keyof typeof CHILDREN; seed: number; water?: number; deep?: Partial<Deep>; start?: WeaponKey | null; slain?: number; cap?: number; w?: number; h?: number; idle?: boolean
+  child: keyof typeof CHILDREN; seed: number; water?: number; deep?: Partial<Deep>; start?: WeaponKey | null; slain?: number; cap?: number; w?: number; h?: number; mindless?: Mindless
 }): Dived {
   const slain = options.slain ?? 0
   const h = headless({
@@ -38,8 +41,20 @@ export function dive(options: {
   const dt = 1 / 60
   const panelTimes: number[] = []
   let clearedAt = 0
+  const any = rngOf(options.seed * 104_729 + 7)
+  let way = any() * Math.PI * 2
+  let turn = 0
   while (g.mode !== "over" && g.runT < cap) {
-    if (!options.idle) {
+    if (options.mindless) {
+      if (options.mindless === "anywhere" && (turn -= dt) <= 0) {
+        turn = 0.2 + any() * 0.5
+        way = any() * Math.PI * 2
+      } else if (options.mindless === "circles") way += dt * 1.2
+      const swims = options.mindless === "still" ? 0 : 1
+      g.input.stick.x = Math.cos(way) * swims
+      g.input.stick.y = Math.sin(way) * swims
+      g.input.stick.mag = swims
+    } else {
       child.steer(dt, () => g.around(child.care.sees))
       g.input.stick.x = child.x
       g.input.stick.y = -child.y

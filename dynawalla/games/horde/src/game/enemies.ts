@@ -121,7 +121,8 @@ export const ENEMIES: EnemyDef[] = [
   arcadeOnly("snap", 18, 118, 13, 5, 2, [1.0, 0.70, 0.40], BEHAVIOUR.THIEF, 1.3),
   guardian("queen", 0, [0.30, 0.86, 1.0]),
   guardian("captain", 1, [1.0, 0.48, 0.32]),
-  guardian("inkwell", 2, [0.78, 0.50, 1.0]),
+  // It keeps its distance and never stops throwing, so it is reached less: less life.
+  { ...guardian("inkwell", 2, [0.78, 0.50, 1.0]), hp: 170 },
   guardian("bellows", 3, [1.0, 0.72, 0.30]),
   guardian("sail", 4, [0.62, 0.84, 1.0]),
   guardian("oldlamp", 5, [0.34, 0.66, 0.62]),

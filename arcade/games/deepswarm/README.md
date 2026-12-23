@@ -16,7 +16,18 @@ in that package and is never reached from Dynawalla.
 - **A guardian** comes a minute in. Send it home and that depth is cleared;
   the dive goes on for as long as the light lasts, with visitors. Waters open
   at 1, 3, 6, 10, 15 and 30 depths cleared, and each always has one depth more.
-  After two dives that clear nothing, another water is offered.
+  After two dives that do not clear a water it waits behind the others, longer
+  each time (`nextStage`).
+- **A guardian opens** to a child who stays near it, keeps swimming and is not
+  touched for six seconds: for four it draws the light and takes two and a half
+  times as much. So care is the quick way (`guards.test.ts`). One who only
+  swims straight away does not charm it, and is not followed. Hands with no
+  thought in them (still, anywhere, circles, one way) are measured beside the
+  children in every water: `src/mindless.json`, held by `career.test.ts`.
+- **A water a child knows changes.** Cleared four deep it has a second way
+  (the reef a current, the moon pool rings that rise); cleared seven and
+  twelve deep it is met in another light: at sunset, by night
+  (`also`, `HOURS` in `waters.ts`).
 - **OLD ROLY** guards every other depth from the fifth, in every water. It
   rolls up and goes round in a closing spiral, and light bounces off; then it
   is dizzy, and opens. It takes three openings, whatever the diver carries
@@ -32,12 +43,22 @@ in that package and is never reached from Dynawalla.
   it in the real game, and measures.
 - **Eight divers** by depths cleared, each better at one thing and worse at
   another. The last two do something of their own: PIP slides clear when
-  bumped, and MAM has a little one that wakes what comes near her; **twelve trails** by wishes. A **wish** is one small aim a dive.
+  bumped, and MAM has a little one that wakes what comes near her; **sixteen trails** by wishes,
+  and **twelve things to wear** by lanterns lit in the book. A **wish** is one small aim a dive.
   None of it is bought.
 - **Harm** is what each creature declares, a second, times the depth
-  (`damage.ts`, `harm.test.ts`). After two short dives, or two lost to a
-  guardian, the sea is quietly gentler until a depth is cleared or a long dive
-  goes well (`mercy` in `deep.ts`). A near win never makes it harder.
+  (`damage.ts`, `harm.test.ts`). After two short dives in a water, or two lost
+  to its guardian, that water is quietly gentler, and its guardian sooner sent
+  home, until its depth is cleared or a long dive there goes well (`mercy` in
+  `deep.ts`). A near win never makes it harder, and nor does winning elsewhere.
+- **The first dive** shows a hand that pulls the way to swim, and after its
+  opening burst the sea waits: nothing hurts and no more come until the first
+  stroke. The hand comes back whenever the diver has lain still for three
+  seconds (`first.test.ts`).
+- **The end card** has the frame to itself. It takes no press for its first
+  0.45 s, so a child still tapping asks for nothing. It says one true thing
+  about the dive, and as much of the news as fits; the rest is on the next.
+- What harms is round with a dark heart; what is gathered is a diamond.
 - Words come from bags of a dozen (`words.ts`): none again until the rest.
 
 ## The career
@@ -47,22 +68,25 @@ water at two depths and writes `src/measured.json`. `npm run career` works a
 middling child's hundred sessions out from that, through the game's own save
 and rules; `src/career.test.ts` holds it, and this table.
 
-| Session | water | depth | creature | lantern | light | diver | trail | New since |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 3 | 3 | 13 | 14 | 3 | 2 | 2 | 37 |
-| 5 | 5 | 12 | 21 | 44 | 7 | 4 | 4 | 57 |
-| 10 | 6 | 21 | 22 | 57 | 8 | 6 | 6 | 29 |
-| 20 | 6 | 28 | 22 | 76 | 10 | 6 | 8 | 30 |
-| 50 | 7 | 46 | 25 | 107 | 10 | 8 | 12 | 59 |
-| 100 | 7 | 62 | 25 | 122 | 10 | 8 | 12 | 31 |
+| Session | water | depth | creature | lantern | light | change | hour | hat | diver | trail | New since |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 2 | 2 | 12 | 14 | 4 | 0 | 0 | 0 | 2 | 2 | 19 |
+| 5 | 5 | 12 | 20 | 42 | 7 | 1 | 0 | 3 | 4 | 4 | 22 |
+| 10 | 6 | 22 | 22 | 59 | 8 | 3 | 0 | 5 | 6 | 6 | 12 |
+| 20 | 7 | 42 | 25 | 90 | 10 | 7 | 3 | 9 | 8 | 8 | 21 |
+| 50 | 7 | 77 | 25 | 115 | 10 | 7 | 8 | 11 | 8 | 12 | 11 |
+| 100 | 7 | 116 | 25 | 133 | 10 | 7 | 11 | 12 | 8 | 16 | 8 |
 
-The longest wait for something new: 7 sessions.
+The longest wait for something new: 11 sessions.
 
-A careless child waits at most 5 sessions for something new before the
-fiftieth, a careful one 2. These are simulated children: four dives in each
+Depths cleared and lanterns lit are in the table and are not counted as new.
+`npm run played` plays a child's first sessions for real, dive after dive, and
+is what the career's easing was set by: a careless child cleared 24 and 26
+depths in fifteen sessions, and was never offered one more than six times.
+
+These are simulated children: six dives in each
 place at depths 1 and 4, and depths past 4 are drawn on from those, a little
-harder each. In the first water a careless child's dives last a
-little over a minute, and one in four clears it.
+harder each.
 
 ## Its sound
 
@@ -82,7 +106,7 @@ the game makes its own sounds as it always has.
 | `src/adapter.test.ts` | The seam's tests: outcomes, rounds, events, stale saves. |
 | `game.json` | The manifest. |
 | `src/career.ts`, `src/measured.json` | A hundred sessions, from dives measured in the real game. |
-| `tools/` | `measure`, `career`. |
+| `tools/` | `measure`, `career`, `played`, and `layout`: every screen at every size, in both schemes, with a new save and a full one. |
 | `media/` | The card image and clip, captured from real play. |
 
 The game is built from `horde/src/arcade.ts`, which never imports
@@ -111,7 +135,10 @@ area from the host's settings, and may not ship `env()`.
 The game drops ornament, never mechanics, when a device cannot keep up
 (`horde/src/core/tiers.ts`): it starts at a quality tier from the device and,
 on the title screen and in play, steps down on a slow 90th percentile or on
-about half a second of long frames, and comes back after 20 s of calm. A
+about half a second of long frames, and comes back after 20 s of calm,
+twice at most in a visit. What it judges is how long a frame takes to draw,
+not how often the display asks for one: a screen that shows 30 a second gets
+the sharp sea. A
 device that cannot hold the title steps down before the first dive. On the
 CI runner, which draws in software, a title held at the mid tier at desktop
 sizes drew about 8 frames a second, and the host's pause took longer than
@@ -135,6 +162,7 @@ few frames a second each.
     npm run dev        # the dev host, with every dial
     npm run dev -- --play --host 0.0.0.0
                        # the player's page, for a phone on the same network
+    npm run layout     # every screen, every size, both schemes
     npm run accept     # the arcade's check
     npm test && npm run lint && npm run typecheck
 

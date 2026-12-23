@@ -18,6 +18,9 @@ export type Water = {
   /** One short line, the first time. */
   readonly line: string
   readonly rule: Rule
+  /** Once it has been cleared `CHANGES_AT` deep, it has this way as well, and says so. */
+  readonly also: Rule
+  readonly changes: string
   readonly cast: readonly Cast[]
   readonly guardian: string
   /** The water, the light in it, and what grows on its floor: 0 to 1 each. */
@@ -25,41 +28,44 @@ export type Water = {
   readonly glow: readonly [number, number, number]
 }
 
+/** A water a child knows well changes: past this depth it has a second way of its own. */
+export const CHANGES_AT = 4
+
 const c = (key: string, from: number, weight: number): Cast => ({ key, from, weight })
 
 export const WATERS: readonly Water[] = [
   {
-    id: "reef", name: "SUNNY REEF", line: "Wake them with your light", rule: "calm", guardian: "queen",
+    id: "reef", name: "SUNNY REEF", line: "Wake them with your light", rule: "calm", also: "current", changes: "SUNNY REEF HAS A CURRENT NOW", guardian: "queen",
     cast: [c("drifter", 0, 100), c("darter", 0.5, 60), c("husk", 1.5, 26), c("splitter", 2.6, 24), c("snap", 1.1, 16)],
     deep: [0.030, 0.190, 0.260], glow: [0.16, 0.52, 0.50],
   },
   {
-    id: "kelp", name: "KELP WOOD", line: "The current carries you", rule: "current", guardian: "captain",
+    id: "kelp", name: "KELP WOOD", line: "The current carries you", rule: "current", also: "treasure", changes: "TREASURE IN THE KELP WOOD NOW", guardian: "captain",
     cast: [c("drifter", 0, 40), c("sidle", 0, 80), c("ribbon", 0.8, 50), c("darter", 1.6, 40), c("splitter", 2.4, 26)],
     deep: [0.024, 0.130, 0.092], glow: [0.20, 0.50, 0.18],
   },
   {
-    id: "wreck", name: "LOST SHIP", line: "Treasure lies in the sand", rule: "treasure", guardian: "inkwell",
+    id: "wreck", name: "LOST SHIP", line: "Treasure lies in the sand", rule: "treasure", also: "breath", changes: "THE LOST SHIP BREATHES NOW", guardian: "inkwell",
     cast: [c("darter", 0, 70), c("mimsy", 0, 50), c("spitter", 0.9, 30), c("snap", 0.5, 34), c("sidle", 1.6, 40), c("leech", 2.6, 26)],
     deep: [0.052, 0.050, 0.088], glow: [0.40, 0.28, 0.16],
   },
   {
-    id: "vents", name: "WARM VENTS", line: "Keep off the glowing rings", rule: "vents", guardian: "bellows",
+    id: "vents", name: "WARM VENTS", line: "Keep off the glowing rings", rule: "vents", also: "treasure", changes: "TREASURE BY THE WARM VENTS NOW", guardian: "bellows",
     cast: [c("drifter", 0, 60), c("husk", 0, 50), c("prick", 0.4, 26), c("lancer", 1.4, 22), c("ribbon", 1.0, 40), c("spitter", 2.2, 24)],
     deep: [0.090, 0.032, 0.040], glow: [0.55, 0.20, 0.08],
   },
   {
-    id: "ice", name: "UNDER THE ICE", line: "Everything slides here", rule: "ice", guardian: "sail",
+    id: "ice", name: "UNDER THE ICE", line: "Everything slides here", rule: "ice", also: "current", changes: "A CURRENT UNDER THE ICE NOW", guardian: "sail",
     cast: [c("glide", 0, 40), c("drifter", 0, 60), c("leech", 0.6, 40), c("lancer", 1.8, 24), c("sidle", 1.0, 30), c("snap", 1.4, 22)],
     deep: [0.070, 0.170, 0.270], glow: [0.44, 0.62, 0.74],
   },
   {
-    id: "trench", name: "THE QUIET DEEP", line: "Only your light shows the way", rule: "dark", guardian: "oldlamp",
+    id: "trench", name: "THE QUIET DEEP", line: "Only your light shows the way", rule: "dark", also: "breath", changes: "THE QUIET DEEP BREATHES NOW", guardian: "oldlamp",
     cast: [c("glimmer", 0, 46), c("mimsy", 0, 50), c("drifter", 0, 50), c("glide", 1.0, 26), c("prick", 0.8, 22), c("spitter", 1.8, 26)],
     deep: [0.014, 0.018, 0.055], glow: [0.14, 0.16, 0.44],
   },
   {
-    id: "moon", name: "MOON POOL", line: "The water breathes in, and out", rule: "breath", guardian: "mooncalf",
+    id: "moon", name: "MOON POOL", line: "The water breathes in, and out", rule: "breath", also: "vents", changes: "RINGS RISE IN THE MOON POOL NOW", guardian: "mooncalf",
     cast: [c("flutter", 0, 70), c("lop", 0, 56), c("leech", 0.8, 28), c("glide", 1.2, 24), c("mimsy", 1.8, 24)],
     deep: [0.105, 0.085, 0.190], glow: [0.62, 0.58, 0.80],
   },
@@ -112,18 +118,51 @@ export const isOpen = (cleared: readonly number[], water: number): boolean => cl
 /**
  * The dive to offer next: the newest water first, then one depth more in each
  * of the others, so places take turns and nobody is sent down one hole.
- * `tries` is how many dives in a row cleared nothing: after every two, the
- * offer moves on to another water, and comes back round in time.
+ * `tries` is how many dives in a row did not clear each water: after every two
+ * it waits behind the others, longer each time, and then comes round again.
  */
-export function nextStage(cleared: readonly number[], tries = 0): Stage {
-  const order: number[] = []
-  for (let round = 0; round < 1200 && order.length < WATERS.length; round++) {
-    for (let water = Math.min(round, WATERS.length - 1); water >= 0; water--) {
-      if (!order.includes(water) && isOpen(cleared, water) && (cleared[water] ?? 0) < round - water + 1) order.push(water)
-    }
-  }
-  const water = order[Math.floor(tries / 2) % Math.max(1, order.length)] ?? 0
+export function nextStage(cleared: readonly number[], tries: readonly number[] = []): Stage {
+  let water = 0
+  let least = Number.POSITIVE_INFINITY
+  WATERS.forEach((_, i) => {
+    if (!isOpen(cleared, i)) return
+    const lost = Math.floor((tries[i] ?? 0) / 2)
+    const turn = i + (cleared[i] ?? 0) + (lost * (lost + 1)) / 2
+    // Of two whose turn it is, the newer.
+    if (turn > least) return
+    least = turn
+    water = i
+  })
   return { water, depth: (cleared[water] ?? 0) + 1 }
+}
+
+type Light = readonly [number, number, number]
+export type Hour = { readonly says: string; readonly deep: Light; readonly glow: Light }
+
+/** Depths cleared in a water before each of its other hours: a place known by day is met again in another light. */
+export const HOURS_AT = [7, 12] as const
+const SUNSET = { deep: [0.112, 0.046, 0.070], glow: [0.86, 0.38, 0.20] } as const
+const NIGHT = { deep: [0.018, 0.028, 0.088], glow: [0.24, 0.34, 0.80] } as const
+const DAWN = { deep: [0.074, 0.062, 0.122], glow: [0.74, 0.56, 0.74] } as const
+const GREEN = { deep: [0.010, 0.060, 0.054], glow: [0.14, 0.66, 0.42] } as const
+export const HOURS: readonly (readonly [Hour, Hour])[] = [
+  [{ says: "SUNNY REEF AT SUNSET", ...SUNSET }, { says: "SUNNY REEF BY NIGHT", ...NIGHT }],
+  [{ says: "KELP WOOD AT DAWN", ...DAWN }, { says: "KELP WOOD BY NIGHT", ...NIGHT }],
+  [{ says: "LOST SHIP AT SUNSET", ...SUNSET }, { says: "LOST SHIP IN A GREEN GLOW", ...GREEN }],
+  [{ says: "WARM VENTS AT DAWN", ...DAWN }, { says: "WARM VENTS BY NIGHT", ...NIGHT }],
+  [{ says: "SUNSET OVER THE ICE", ...SUNSET }, { says: "GREEN LIGHTS OVER THE ICE", ...GREEN }],
+  [{ says: "A GREEN GLOW IN THE DEEP", ...GREEN }, { says: "A RED GLOW IN THE DEEP", ...SUNSET }],
+  [{ says: "MOON POOL AT SUNSET", ...SUNSET }, { says: "MOON POOL IN A GREEN GLOW", ...GREEN }],
+]
+
+/** The light in a water at a depth: its own, and in turn with it every other hour it has shown. The newest is seen at once. */
+export function lightAt(water: number, depth: number): { readonly deep: Light; readonly glow: Light } {
+  const own = WATERS[water] ?? (WATERS[0] as Water)
+  const hours = HOURS[water] ?? HOURS[0]!
+  const [first, second] = HOURS_AT
+  if (depth <= first) return own
+  if (depth <= second) return (depth - first) % 2 === 1 ? hours[0] : own
+  return [own, hours[1], hours[0]][(depth - second) % 3] as Hour
 }
 
 /** How much more there is of everything at a depth. The first is 1 throughout. */
@@ -145,6 +184,7 @@ export type WaterEvent =
 /** One dive's water, moving. Pure: `game.ts` draws it and carries out what it says. */
 export class Tides {
   readonly rule: Rule
+  readonly also: Rule | null
   readonly depth: number
   /** The current, world units a second. */
   cx = 0
@@ -155,27 +195,37 @@ export class Tides {
   private lung = 0
   chest: { x: number; y: number } | null = null
   private angle: number
-  private next = 4
+  private readonly next: Partial<Record<Rule, number>> = {}
   private readonly rng: () => number
 
-  constructor(rule: Rule, depth: number, rng: () => number) {
+  constructor(rule: Rule, depth: number, rng: () => number, also: Rule | null = null) {
     this.rule = rule
+    this.also = also
     this.depth = depth
     this.rng = rng
     this.angle = rng() * Math.PI * 2
   }
 
+  has(rule: Rule): boolean {
+    return this.rule === rule || this.also === rule
+  }
+
+  /** Whether it is time for a way's next thing. */
+  private due(rule: Rule): boolean {
+    return (this.next[rule] ?? 4) <= 0
+  }
+
   /** How quickly the diver answers: 1 everywhere but on the ice. */
   get grip(): number {
-    return this.rule === "ice" ? 0.3 : 1
+    return this.has("ice") ? 0.3 : 1
   }
 
   update(dt: number, x: number, y: number): WaterEvent[] {
     const out: WaterEvent[] = []
-    this.next -= dt
-    if (this.rule === "current") {
-      if (this.next <= 0) {
-        this.next = 7 + this.rng() * 3
+    for (const rule of ["current", "vents", "treasure"] as const) this.next[rule] = (this.next[rule] ?? 4) - dt
+    if (this.has("current")) {
+      if (this.due("current")) {
+        this.next.current = 7 + this.rng() * 3
         this.angle += 1.2 + this.rng() * 2.2
         out.push({ kind: "turn" })
       }
@@ -183,22 +233,25 @@ export class Tides {
       const k = Math.min(1, dt * 1.1)
       this.cx += (Math.cos(this.angle) * speed - this.cx) * k
       this.cy += (Math.sin(this.angle) * speed - this.cy) * k
-    } else if (this.rule === "vents") {
-      if (this.next <= 0) {
-        this.next = Math.max(2.4, 4.6 - this.depth * 0.25)
+    }
+    if (this.has("vents")) {
+      if (this.due("vents")) {
+        this.next.vents = Math.max(2.4, 4.6 - this.depth * 0.25)
         for (let i = 0; i < 2 + Math.min(3, this.depth >> 1); i++) {
           const a = this.rng() * Math.PI * 2
           const d = 40 + this.rng() * 230
           this.vents.push({ x: x + Math.cos(a) * d, y: y + Math.sin(a) * d, t: VENT_WARN + i * 0.18, r: 78 })
         }
       }
-    } else if (this.rule === "breath") {
+    }
+    if (this.has("breath")) {
       const was = this.breath
       this.lung += dt
       this.breath = Math.sin((this.lung * Math.PI * 2) / 10)
       if (was <= 0 && this.breath > 0) out.push({ kind: "turn" })
-    } else if (this.rule === "treasure") {
-      if (this.chest === null && this.next <= 0) {
+    }
+    if (this.has("treasure")) {
+      if (this.chest === null && this.due("treasure")) {
         const a = this.rng() * Math.PI * 2
         const d = 250 + this.rng() * 120
         this.chest = { x: x + Math.cos(a) * d, y: y + Math.sin(a) * d }
@@ -206,7 +259,7 @@ export class Tides {
       if (this.chest && Math.hypot(this.chest.x - x, this.chest.y - y) < 44) {
         out.push({ kind: "treasure", x: this.chest.x, y: this.chest.y })
         this.chest = null
-        this.next = 16 + this.rng() * 8
+        this.next.treasure = 16 + this.rng() * 8
       }
     }
     // Rings on the floor, the water's own and a guardian's, wherever they are.
