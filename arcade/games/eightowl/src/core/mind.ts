@@ -54,7 +54,7 @@ export function isOwn(habit: Habit, on: { readonly table: Table; readonly top: C
     case "restless":
       return suit !== on.suit
     case "small":
-      return rank <= 4
+      return rank <= 3
     case "even":
       return !isOwl(c) && rank % 2 === 0
     case "big":

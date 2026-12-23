@@ -272,7 +272,9 @@ export function drawHabit(g: G, habit: Habit, z: number): void {
   }
   switch (habit.is) {
     case "small":
-      for (const [i, n] of ["1", "2", "3", "4"].entries()) say(n, 11.5, i % 2 ? 4.4 : -4.4, i < 2 ? -4.2 : 5.4)
+      say("1", 12, 0, -4.8)
+      say("2", 12, -5, 4.8)
+      say("3", 12, 5, 4.8)
       break
     case "even":
       say("2", 12, 0, -4.8)
@@ -321,29 +323,90 @@ export function drawHabit(g: G, habit: Habit, z: number): void {
   }
   g.restore()
 }
-/** What an owl wishes for, in an s × s box round 0, 0: its sign, over a pip for each to be laid. They fill as they are; on a string where they have to follow one another. */
-export function drawWish(g: G, wish: Wish, s: number, done = 0): void {
-  g.save()
-  g.scale(s / 24, s / 24)
-  g.save()
-  g.translate(0, -3.4)
-  if (wish.is === "lay") drawSuit(g, wish.suit, 6)
-  else drawHabit(g, wish.kind, 17)
-  g.restore()
-  g.strokeStyle = INK
-  g.lineWidth = 1.5
-  const at = (i: number) => (i - (wish.n - 1) / 2) * (wish.n > 3 ? 5.6 : 7)
+/** What a wish is drawn from: the suit to match now, the suit the lantern is on, and the suits laid toward it. */
+export type Along = { readonly suit: number; readonly lit: number; readonly laid: readonly number[] }
+/** Between the cards of a wish, in shares of one's width. */
+const WISH_GAP = 0.16
+/** How wide a wish is drawn, its cards `w` wide. */
+export const wishWide = (wish: Wish, w: number): number => (wish.is === "wake" ? w * 2.1 : wish.n * w + (wish.n - 1) * w * WISH_GAP)
+/** The suit on each card of a wish: what to lay, as it stands now. For the same suit, the one on the pile; for a new one, each unlike the last. */
+export function wishSuits(wish: Wish, { suit, lit, laid }: Along): number[] {
+  return Array.from({ length: wish.n }, (_, i) => {
+    if (wish.is === "each") return i
+    if (i < laid.length) return laid[i] as number
+    if (wish.is === "lit") return Math.max(0, lit)
+    if (wish.is !== "run") return wish.suit
+    if (wish.kind.is === "suit") return wish.kind.suit
+    return wish.kind.is === "steady" ? suit : (suit + 1 + i - laid.length) % 4
+  })
+}
+/**
+ * What an owl wishes for, round 0, 0: the cards themselves, in a row, each with
+ * its suit, and gold once it is laid. A string runs behind those that must follow
+ * one another; a light stands over those the lantern must be on; and the eight has
+ * the suit to call in its eyes.
+ */
+export function drawWish(g: G, wish: Wish, w: number, along: Along): void {
+  const h = w * RATIO
+  if (wish.is === "wake") {
+    // The face of the eight, close to: two wide eyes with the suit in them.
+    const done = along.laid.length > 0
+    g.beginPath()
+    g.moveTo(-w * 1.05, -h * 0.5)
+    g.quadraticCurveTo(0, -h * 0.28, w * 1.05, -h * 0.5)
+    g.bezierCurveTo(w * 1.12, h * 0.36, w * 0.6, h * 0.5, 0, h * 0.5)
+    g.bezierCurveTo(-w * 0.6, h * 0.5, -w * 1.12, h * 0.36, -w * 1.05, -h * 0.5)
+    g.closePath()
+    g.fillStyle = "#6a4a86"
+    g.fill()
+    g.strokeStyle = INK
+    g.lineWidth = 1.6
+    g.stroke()
+    for (const side of [-1, 1]) {
+      dot(g, side * w * 0.5, -h * 0.02, w * 0.46, done ? "#ffd046" : "#ffffff")
+      g.stroke()
+      g.save()
+      g.translate(side * w * 0.5, -h * 0.02)
+      drawSuit(g, wish.suit, w * 0.31, SUIT_INK[wish.suit], done ? "#ffd046" : "#ffffff")
+      g.restore()
+    }
+    g.beginPath()
+    g.moveTo(-w * 0.12, h * 0.24)
+    g.lineTo(w * 0.12, h * 0.24)
+    g.lineTo(0, h * 0.42)
+    g.closePath()
+    g.fillStyle = "#e88a2a"
+    g.fill()
+    return
+  }
+  const wide = wishWide(wish, w)
   if (wish.is === "run") {
     g.beginPath()
-    g.moveTo(at(0), 9)
-    g.lineTo(at(wish.n - 1), 9)
+    g.moveTo(-wide / 2, 0)
+    g.lineTo(wide / 2, 0)
+    g.strokeStyle = INK
+    g.lineWidth = 3
     g.stroke()
   }
-  for (let i = 0; i < wish.n; i++) {
-    dot(g, at(i), 9, wish.n > 3 ? 2.2 : 2.6, i < done ? "#2f9e5a" : "#ffffff")
+  wishSuits(wish, along).forEach((suit, i) => {
+    const done = wish.is === "each" ? along.laid.includes(suit) : i < along.laid.length
+    g.save()
+    g.translate(-wide / 2 + w / 2 + i * w * (1 + WISH_GAP), 0)
+    slab(g, -w / 2, -h / 2, w, h, w * 0.16)
+    g.fillStyle = done ? "#ffd046" : "#ffffff"
+    g.fill()
+    g.strokeStyle = INK
+    g.lineWidth = 1.6
     g.stroke()
-  }
-  g.restore()
+    if (wish.is === "lit") {
+      dot(g, 0, -h * 0.3, w * 0.13, "#ffb52e")
+      g.lineWidth = 1
+      g.stroke()
+      g.translate(0, h * 0.12)
+    }
+    drawSuit(g, suit, w * 0.36, SUIT_INK[suit], done ? "#ffd046" : "#ffffff")
+    g.restore()
+  })
 }
 
 /** The middle and half the size of each, in shares of the width, from the top left. All inside `CORNER` (`layout.ts`). */

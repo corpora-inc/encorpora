@@ -34,7 +34,7 @@ test("every card is somewhere, once, after every move of a thousand rounds, and 
     const rng = new Rng(seed)
     const table: Table = { owls: 1 + (seed % 3), powers: POWER_LIST.filter(() => rng.chance(0.5)), ways: WAYS.filter(() => rng.chance(0.5)) }
     let s = start(table, seed)
-    assert.ok(!isOwl(s.pile[0] as number) && s.hands.every((h) => h.length === handOf(table)))
+    assert.ok(!isOwl(s.pile[0] as number) && s.hands.every((h, seat) => h.length === handOf(table, seat)))
     let n = 0
     while (winner(s) === null) {
       // It lays when it can, most of the time, as anyone does: two who only take go on for as long as they like.

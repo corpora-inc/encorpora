@@ -98,12 +98,12 @@ function secondsOf(place: number, seed: number, child: "careless" | "middling"):
   }
   return { seconds, keeps }
 }
-test("at every place nine rounds in ten end within two minutes, and no owl holds back more than once in a round", () => {
+test("at every place nine rounds in ten end within two minutes, with room to spare at the first, and no owl holds back more than once in a round", () => {
   for (const [place, { name }] of PLACES.entries()) {
     for (const child of ["careless", "middling"] as const) {
       const rounds = Array.from({ length: 1000 }, (_, i) => secondsOf(place, i + 1, child))
       const long = rounds.map((r) => r.seconds).sort((a, b) => a - b)
-      assert.ok((long[900] as number) <= 120, `${name}, ${child}: one in ten takes ${long[900]} s`)
+      assert.ok((long[900] as number) <= (place === 0 ? 112 : 120), `${name}, ${child}: one in ten takes ${long[900]} s`)
       for (const { keeps } of rounds) for (const n of keeps.values()) assert.ok(n <= 1, name)
     }
   }

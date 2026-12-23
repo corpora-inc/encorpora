@@ -22,7 +22,7 @@ const CLAIMS: readonly (readonly [words: RegExp, so: (f: Facts) => boolean])[] =
   [/\b(acorns?|nutty|nuts|oak|crunch|cup|winter)\b/i, (f) => suit(f) === 1],
   [/\b(feathers?|down it floats|drift|float|soft as down|so light|light as air)\b/i, (f) => suit(f) === 2 || f.line === "last" || f.line === "ball"],
   [/\b(mushrooms?|red|spots|dotty|dots)\b/i, (f) => suit(f) === 3],
-  [/\b(little|tiny|small|itty|wee|teeny|fewer|too big|my size)\b/i, (f) => f.line !== "manner" || f.owl !== 0 || rank(f) <= 4],
+  [/\b(little|tiny|small|itty|wee|teeny|fewer|too big|my size)\b/i, (f) => f.line !== "manner" || f.owl !== 0 || rank(f) <= 3],
   [/\b(evens?|two, four|two by two|splits|half|pairs of)\b/i, (f) => rank(f) > 0 && rank(f) % 2 === 0],
   [/\b(odd)\b/i, (f) => !holds(f, (c) => DECK.rankOf(c) % 2 === 1)],
   [/\b(big|heavy|great|thud|bang|clang|weight)\b/i, (f) => f.line !== "manner" || f.owl !== 5 || rank(f) >= 6],
@@ -98,6 +98,9 @@ test("an owl that holds back says so once and shows it, after a take that says n
   assert.ok(isOwl(7))
 })
 
+test("no line names a place or its things: an owl says it wherever it visits", () => {
+  for (const line of [...MANNERS.flat(), ...Object.values(WORDS).flat()]) assert.doesNotMatch(line, /\b(stump|hedge|jetty|meadow|forge|loft|hives?|cave|snowfield|bandstand|tower|bells?|here at|in the well)\b/i, line)
+})
 test("a dozen lines for each owl, no two owls with the same", () => {
   const all = MANNERS.flat()
   assert.equal(new Set(all).size, all.length)

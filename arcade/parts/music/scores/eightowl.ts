@@ -65,6 +65,11 @@ export const SCORE = defineScore({
     roundB: ".:2 1:1 .:2 4:3 .:2 | 2:3 .:2 2:5",
     replyA: "5:3 .:2 2:3 .:2 | 0:10",
     replyB: ".:3 4:2 .:3 1:2 | .:10",
+    // Between the lines: the first two trade, and leave room for whoever else sits down.
+    tradeA: "2:2 .:3 1:2 .:3 | 2:2 .:3 3:1 .:4",
+    tradeB: ".:2 3:1 .:4 2:2 .:1 | .:3 4:2 .:3 3:1 .:1",
+    answer: ".:3 5:1 .:6 | .:2 4:1 .:3 2:1 .:3",
+    echo: ".:4 4:1 .:4 5:1 | .:7 5:1 .:1 2:1",
     glint: "7:3 6:2 4~:5",
   },
   sections: {
@@ -88,16 +93,14 @@ export const SCORE = defineScore({
     night: { part: "figure", voice: "night", in: "title play close shelf problem", phrase: ".:4 0:11 .:7", vary: 0, steady: true, level: -31, arc: "78697" },
     rafters: { part: "chords", voice: "rafters", in: "title play close shelf problem win loss", count: 3, between: [160, 480], level: -22, arc: "76785" },
     bass: { part: "figure", voice: "gut", in: "title play close shelf win", phrase: ["c0:5 c0?:3 c2:2", "c0:3 .:2 c2:3 c1?:2", "c0:8 c2?:2", "c0:3 c1?:2 c2:5"], vary: 0.35, bass: true, octave: -1, level: -15, arc: "78687", push: 5 },
-    // The hocket: where one rests, another speaks. Nobody has the tune.
-    first: { part: "figure", voice: "hoot", in: "title play close win", phrase: ["c2:2 .:3 c1:2 .:3", "c2:2 .:3 c3:1 .:4", ".:5 c1:2 .:3"], vary: 0.35, octave: 0, level: -17, arc: "787.678", pan: -0.24 },
-    second: { part: "figure", voice: "pipe", in: "play close win", phrase: [".:2 c3:1 .:4 c2:2 .:1", ".:3 c4:2 .:2 c3:1 .:2", ".:2 c3:1 .:7"], vary: 0.35, octave: 0, level: -18, arc: "8767.", pan: 0.24 },
-    third: { part: "figure", voice: "pipe", in: "play close", phrase: [".:3 c1:1 .:5 c4:1", ".:4 c2:1 .:2 c5:1 .:2"], vary: 0.4, octave: 1, level: -24, over: { intensity: 0.4 }, arc: "78.67", pan: -0.1 },
-    fourth: { part: "figure", voice: "hoot", in: "play close", phrase: ".:4 c3:1 .:4 c1:1 .:3", vary: 0.4, octave: 1, level: -24, over: { intensity: 0.65 }, arc: "7.8", pan: 0.12 },
+    // The hocket, and the whole of it: a pipe for each at the table, and no pipe that is nobody's. The first two hold every
+    // other note of the tune; between its lines they trade two notes each, and there the third and the fourth answer, in what the others leave.
+    first: { part: "line", voice: "hoot", in: "play close win", plan: "whoA tradeA roundA tradeA whoA+1 tradeA replyA tradeA", octave: 1, level: -18, arc: "787678", pan: -0.24 },
+    second: { part: "line", voice: "pipe", in: "play close win", plan: "whoB tradeB roundB tradeB whoB+1 tradeB replyB tradeB", octave: 1, level: -18, arc: "787678", pan: 0.24 },
+    third: { part: "line", voice: "pipe", in: "play close", plan: ".. answer .. answer .. answer .. answer+1", octave: 1, level: -18, over: { intensity: 0.4 }, arc: "78767", pan: -0.1 },
+    fourth: { part: "line", voice: "hoot", in: "play close", plan: ".. echo .. echo+1 .. echo .. echo", octave: 1, level: -18, over: { intensity: 0.65 }, arc: "7876", pan: 0.12 },
     strings: { part: "figure", voice: "psaltery", in: "play close shelf", phrase: ["c1:3 c3:2 c2:3 c4?:2", "c2:2 c4:3 c3:3 c1?:2", "c0:3 c2:2 c4:5"], vary: 0.5, octave: 0, level: -20, arc: "6.7857", pan: 0.16 },
     tune: { part: "line", voice: "psaltery", in: "title shelf", plan: "who .. round .. | ~who+1 ... reply .. | round|glint . who' ... reply ...", octave: 1, level: -17, arc: "787.8.7", pan: -0.08 },
-    // In play the tune is nobody's: two owls hold every other note of it, and only between them is it whole.
-    callA: { part: "line", voice: "hoot", in: "play", plan: "whoA .. roundA .. whoA+1 ... replyA .. roundA . whoA+2 ... replyA ...", octave: 1, level: -18, arc: "787.8.7", pan: -0.24 },
-    callB: { part: "line", voice: "pipe", in: "play", plan: "whoB .. roundB .. whoB+1 ... replyB .. roundB . whoB+2 ... replyB ...", octave: 1, level: -19, arc: "787.8.7", pan: 0.24 },
     beam: { part: "figure", voice: "beam", in: "play close win", phrase: "2:3 .:4 1?:2 .:4", vary: 0.3, level: -25, over: { progress: 0.3 }, arc: "7.86", pan: 0.3 },
     drum: { part: "figure", voice: "drum", in: "play close win", phrase: ["0:3 0?:2 0:3 0?:2", "0:5 0:3 0?:2", "0:3 .:2 0?:1 0:4"], vary: 0.4, level: -21, over: { intensity: 0.22 }, arc: "7876." },
     wings: { part: "figure", voice: "wing", in: "close win", phrase: "0?:2 0:1 0?:2", vary: 0.35, level: -27, over: { danger: 0.2 }, push: -4 },

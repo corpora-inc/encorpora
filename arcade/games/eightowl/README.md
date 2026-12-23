@@ -43,7 +43,8 @@ sign beside the pile, and once known another house borrows it now and then:
 | The Bell Tower | An eight cannot be the last card. |
 
 At the last two each is dealt six cards, not five: cards go fast there. At the
-first place it is four, so that a first round is a short one. The first
+first place the child has four and the owl five, so that a first round is a short
+one and kind. The first
 time nothing in the hand goes, where to take one is shown.
 
 ## Cards that do something
@@ -113,14 +114,14 @@ rounds each; `rules.test.ts` holds each at 15 more):
 
 | Owl | Known for | With | Without |
 |---|---|---|---|
-| Pipkin | numbers to 4 | 62% | 42% |
+| Pipkin | numbers to 3 | 49% | 32% |
 | Bramble | even numbers | 50% | 31% |
 | Dot | mushrooms | 51% | 25% |
-| Marlow | moons, slowly | 54% | 27% |
+| Marlow | moons, slowly | 55% | 26% |
 | Tansy | feathers | 52% | 23% |
 | Hob | numbers from 6 | 47% | 30% |
 | Quill | keeps the suit | 82% | 52% |
-| Sorrel | acorns | 55% | 25% |
+| Sorrel | acorns | 54% | 26% |
 | Flint | the same number | 31% | 16% |
 | Wisp | changes the suit, quickly | 68% | 50% |
 | Odette | cards that do something | 54% | 38% |
@@ -133,14 +134,14 @@ is 25%. "Eased most" is after as many losses as the place counts.
 
 | Place | Players | enter | mindless | careless | middling | careful | careful, eased most | Turns each | With a choice |
 |---|---|---|---|---|---|---|---|---|---|
-| The Stump | 2 | 72% | 73% | 80% | 89% | 91% | 92% | 10.1 | 48% |
+| The Stump | 2 | 74% | 75% | 81% | 89% | 94% | 95% | 9.7 | 48% |
 | The Hedge | 2 | 71% | 73% | 82% | 87% | 89% | 89% | 8.4 | 58% |
 | The Well | 2 | 58% | 55% | 64% | 75% | 80% | 83% | 9.5 | 61% |
-| The Jetty | 3 | 51% | 55% | 63% | 69% | 72% | 78% | 7.2 | 60% |
+| The Jetty | 3 | 50% | 53% | 61% | 69% | 72% | 77% | 7.0 | 60% |
 | The Meadow | 2 | 48% | 49% | 57% | 69% | 75% | 85% | 7.6 | 62% |
 | The Forge | 3 | 55% | 55% | 64% | 74% | 77% | 82% | 7.0 | 59% |
 | The Loft | 2 | 38% | 40% | 51% | 64% | 72% | 82% | 7.9 | 64% |
-| The Hives | 4 | 41% | 40% | 46% | 57% | 57% | 73% | 6.2 | 59% |
+| The Hives | 4 | 42% | 37% | 44% | 56% | 56% | 73% | 6.1 | 59% |
 | The Cave | 3 | 43% | 44% | 48% | 56% | 56% | 75% | 5.7 | 63% |
 | The Snowfield | 3 | 39% | 33% | 46% | 55% | 57% | 74% | 7.3 | 61% |
 | The Bandstand | 3 | 43% | 48% | 56% | 62% | 63% | 75% | 5.2 | 71% |
@@ -167,54 +168,55 @@ loss), three rounds a session, with no points and no problems (`node
 tools/career.ts --table`; `src/game/seam.test.ts` holds it for twenty seeds of
 each child):
 
-**careless**: 54% of rounds won; the longest run without a win 7
+**careless**: 54% of rounds won; the longest run without a win 9
+
+| Session | place | play | keepsake | gold | look | New since |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 2 | 2 | 2 | 0 | 3 | 5 |
+| 5 | 6 | 6 | 6 | 0 | 6 | 15 |
+| 10 | 8 | 7 | 15 | 0 | 11 | 17 |
+| 20 | 11 | 10 | 27 | 3 | 13 | 23 |
+| 50 | 12 | 11 | 36 | 22 | 18 | 35 |
+| 100 | 12 | 11 | 36 | 26 | 18 | 4 |
+
+The longest wait for something new: 15 sessions.
+
+**middling**: 62% of rounds won; the longest run without a win 4
 
 | Session | place | play | keepsake | gold | look | New since |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | 2 | 2 | 1 | 0 | 3 | 4 |
-| 5 | 6 | 6 | 7 | 0 | 5 | 16 |
-| 10 | 8 | 7 | 14 | 0 | 11 | 16 |
-| 20 | 11 | 10 | 27 | 3 | 13 | 24 |
-| 50 | 12 | 11 | 36 | 15 | 18 | 28 |
-| 100 | 12 | 11 | 36 | 30 | 18 | 15 |
+| 5 | 6 | 6 | 7 | 0 | 6 | 17 |
+| 10 | 8 | 7 | 13 | 0 | 11 | 14 |
+| 20 | 11 | 10 | 26 | 3 | 13 | 24 |
+| 50 | 12 | 11 | 36 | 14 | 18 | 28 |
+| 100 | 12 | 11 | 36 | 32 | 18 | 18 |
+
+The longest wait for something new: 19 sessions.
+
+**careful**: 64% of rounds won; the longest run without a win 6
+
+| Session | place | play | keepsake | gold | look | New since |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 2 | 2 | 1 | 0 | 3 | 4 |
+| 5 | 6 | 6 | 10 | 0 | 6 | 20 |
+| 10 | 9 | 8 | 18 | 0 | 12 | 19 |
+| 20 | 12 | 11 | 28 | 1 | 14 | 19 |
+| 50 | 12 | 11 | 36 | 13 | 18 | 24 |
+| 100 | 12 | 11 | 36 | 30 | 18 | 17 |
 
 The longest wait for something new: 8 sessions.
-
-**middling**: 63% of rounds won; the longest run without a win 4
-
-| Session | place | play | keepsake | gold | look | New since |
-| --- | --- | --- | --- | --- | --- | --- |
-| 1 | 2 | 2 | 1 | 0 | 3 | 4 |
-| 5 | 6 | 6 | 7 | 0 | 5 | 16 |
-| 10 | 8 | 7 | 13 | 0 | 11 | 15 |
-| 20 | 11 | 10 | 26 | 3 | 13 | 24 |
-| 50 | 12 | 11 | 36 | 13 | 18 | 27 |
-| 100 | 12 | 11 | 36 | 32 | 18 | 19 |
-
-The longest wait for something new: 9 sessions.
-
-**careful**: 65% of rounds won; the longest run without a win 5
-
-| Session | place | play | keepsake | gold | look | New since |
-| --- | --- | --- | --- | --- | --- | --- |
-| 1 | 2 | 2 | 1 | 0 | 3 | 4 |
-| 5 | 6 | 6 | 10 | 0 | 5 | 19 |
-| 10 | 9 | 8 | 19 | 0 | 12 | 21 |
-| 20 | 12 | 11 | 31 | 1 | 14 | 21 |
-| 50 | 12 | 11 | 36 | 18 | 18 | 26 |
-| 100 | 12 | 11 | 36 | 34 | 18 | 16 |
-
-The longest wait for something new: 7 sessions.
 
 `play` is ways to play, rules of a house and cards that do something. `gold`:
 an owl that has given all three keepsakes has three wishes, one after another, at
 its own table, and no two owls the same three (`WISHES` in `src/core/deeds.ts`):
-two of a suit on turns running, three of a suit in the round, the same suit or a
-new one turn after turn. The wish stands in a thought beside its head, with a pip
-for each to be laid, on a string where they must follow one another. A child who
-sets out for it in the plainest way, one of that kind whenever one goes, has it
-more often than not; Enter alone in under a third of rounds, and less than half as
-often (`src/core/wishes.test.ts`). Won or lost, a wish
+two of a suit on turns running, three of a suit in the round, an eight laid to call
+a suit, one of every suit, four with the lantern's light, or the same suit or a new
+one turn after turn. The wish stands over its head as the cards themselves, each with
+its suit and gold once it is laid: for the same suit the one on the pile, for a new
+one a row in which each is unlike the last. A child who sets out for it in the
+plainest way has it more often than not; Enter alone in under a third of rounds, and
+less than half as often (`src/core/wishes.test.ts`). Won or lost, a wish
 that comes true turns a keepsake to gold.
 
 The card after a round tells one true thing the child did, of eleven kinds, and
@@ -234,8 +236,10 @@ card has shown them.
 Ptolemy's even diatonic on 244.3 Hz, a bar of ten as 3 2 3 2, and a hollow pipe
 for each player at the table. The child's card is a string of its own, higher for a
 higher number; an owl's is a roof beam on the same ladder. The slap of the paper
-comes when the card lands. In play nobody has the tune: two owls hold every other
-note of it. On the title and the shelves a psaltery tells it whole. The signature is the
+comes when the card lands. In play there are as many pipes as players, and none that
+is nobody's: the first two hold every other note of the tune, and the third and the
+fourth answer in what they leave. On the title and the shelves a psaltery tells the
+tune whole. The signature is the
 card owl waking: hoo, hoo-hoo.
 
 ## Files

@@ -6,7 +6,7 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 
 import { Rng } from "../../../../parts/rng/index.ts"
-import { along, granted, type Wish, WISHES } from "./deeds.ts"
+import { granted, toward, type Wish, WISHES } from "./deeds.ts"
 import { bestSuit, isOwn } from "./mind.ts"
 import { OWLS, PLACES, sittingAt } from "./places.ts"
 import { childMove, newRound, type Round } from "./round.ts"
@@ -17,7 +17,14 @@ function plainly(wish: Wish, round: Round, rng: Rng): Move {
   const s = round.state
   const hand = s.hands[0] as readonly number[]
   const on = { table: s.table, top: topOf(s), suit: s.suit }
-  const likes = (c: number) => !isOwl(c) && (wish.is === "lay" ? DECK.suitOf(c) === wish.suit : isOwn(wish.kind, on, c, null))
+  const had = toward(wish, round.history)
+  const likes = (c: number) => {
+    if (wish.is === "wake") return isOwl(c)
+    if (isOwl(c)) return false
+    if (wish.is === "lay") return DECK.suitOf(c) === wish.suit
+    if (wish.is === "each") return !had.includes(DECK.suitOf(c))
+    return wish.is === "lit" ? DECK.suitOf(c) === s.lit : isOwn(wish.kind, on, c, null)
+  }
   const can = playable(s, 0)
   if (can.length === 0) {
     const all = moves(s)
@@ -29,10 +36,12 @@ function plainly(wish: Wish, round: Round, rng: Rng): Move {
   const plain = can.filter((c) => !isOwl(c))
   const card = rng.pick(liked.length > 0 ? liked : eights.length > 0 ? eights : plain)
   if (!isOwl(card)) return lay(card)
-  if (wish.is === "lay") return lay(card, wish.suit)
+  if (wish.is === "lay" || wish.is === "wake") return lay(card, wish.suit)
+  if (wish.is === "each") return lay(card, [0, 1, 2, 3].find((n) => !had.includes(n)) ?? 0)
+  const to = bestSuit(hand, card)
+  if (wish.is === "lit") return lay(card, s.lit)
   if (wish.kind.is === "suit") return lay(card, wish.kind.suit)
   if (wish.kind.is === "steady") return lay(card, s.suit)
-  const to = bestSuit(hand, card)
   return lay(card, to === s.suit ? (to + 1) % 4 : to)
 }
 
@@ -59,6 +68,13 @@ test("every wish comes to a child with the plainest plan more often than not, an
     }
   assert.deepEqual(poor, [])
 })
+test("the wishes are many: a dozen and more different ones, none asked by half the owls, and the lantern's only where there is one", () => {
+  const asked = WISHES.flatMap((list, owl) => list.map((w) => [JSON.stringify(w), owl] as const))
+  const kinds = new Set(asked.map(([w]) => w))
+  assert.ok(kinds.size >= 13, String(kinds.size))
+  for (const kind of kinds) assert.ok(asked.filter(([w]) => w === kind).length <= 5, kind)
+  for (const [owl, list] of WISHES.entries()) if (list.some((w) => w.is === "lit")) assert.ok(PLACES[owl]?.ways.includes("light"))
+})
 test("three wishes for each owl, no two owls with the same three; how far along one is only ever its own count", () => {
   assert.equal(WISHES.length, OWLS.length)
   assert.equal(new Set(WISHES.map((w) => JSON.stringify([...w].map((x) => JSON.stringify(x)).sort()))).size, OWLS.length)
@@ -70,7 +86,7 @@ test("three wishes for each owl, no two owls with the same three; how far along 
   while (round.over === null) {
     if (round.mine) round.play(plainly(wish, round, rng))
     else round.tick(9, 1)
-    const now = along(wish, round.history)
+    const now: number = toward(wish, round.history).length
     assert.ok(now >= before && now <= wish.n)
     before = now
   }

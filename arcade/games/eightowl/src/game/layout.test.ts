@@ -5,11 +5,11 @@ import { type Box, CardTable, inside, touched } from "../card-table/index.ts"
 import { SIZES } from "../../../../parts/layout-tool/index.ts"
 import { WISHES } from "../core/deeds.ts"
 import { HAND_MOST } from "../core/rules.ts"
-import { IN_CORNER } from "./cards.ts"
+import { IN_CORNER, wishSuits, wishWide } from "./cards.ts"
 import { MANNERS, WORDS, wishLine } from "./words.ts"
-import { introRoom, layout, type Room, sayAt, sayPx, spotBox } from "./layout.ts"
+import { introRoom, layout, type Room, sayAt, sayHalf, sayPx, spotBox, wishCard } from "./layout.ts"
 
-const LONGEST = Math.max(...[...Object.values(WORDS).flat(), ...MANNERS.flat(), ...WISHES.flat().map(wishLine)].map((x) => x.length))
+const LONGEST = Math.max(...[...Object.values(WORDS).flat(), ...MANNERS.flat()].map((x) => x.length))
 const NONE = { top: 0, right: 0, bottom: 0, left: 0 }
 const ROOMS: Room[] = [[320, 568], [375, 667], [390, 844], [430, 932], [768, 1024], [1024, 768], [1280, 720], [1440, 900], [667, 375], [844, 390], [568, 276]].map(([w, h]) => ({ w, h, inset: NONE }) as Room)
 // The very frames the layout walk tries (arcade/parts/layout-tool).
@@ -71,18 +71,37 @@ test("what an owl says is clear of its face, of the bar and of the edge, at ever
     for (const owls of [1, 2, 3]) {
       const at = layout(room, owls, 5, 2)
       const px = sayPx(room)
-      // The longest line of all, as wide as a wide serif draws it.
-      const half = (LONGEST * px * 0.56) / 2 + px
-      at.owls.forEach((o, i) => {
-        const p = sayAt(at, room, i, half, px)
-        const where = `${room.w}x${room.h}, owl ${i} of ${owls}`
-        assert.ok(p.y + px * 0.95 <= o.y - o.r * 0.7, `${where}: over its face`)
-        assert.ok(p.y - px * 0.95 >= room.inset.top - 1, `${where}: off the top`)
-        assert.ok(p.x - half >= room.inset.left && p.x + half <= room.w - room.inset.right, `${where}: off the side`)
-        const { bar } = at
-        assert.ok(p.x - half >= bar.x + bar.w || p.y - px * 0.95 >= bar.y + bar.h - 1, `${where}: over the bar`)
-      })
+      // The longest line of all, as wide as a wide serif draws it; and every wish, its cards beside its words.
+      const wide = (text: string) => text.length * px * 0.56
+      const bubbles = [{ half: (LONGEST * px * 0.56) / 2 + px, tall: sayHalf(px, false) }, ...WISHES.flat().map((w) => ({ half: (wishWide(w, wishCard(px)) + wide(wishLine(w)) + px * 0.6) / 2 + px * 0.55, tall: sayHalf(px, true) }))]
+      // A suit's mark on a wish's card can be made out on the smallest phone.
+      assert.ok(wishCard(px) * 0.72 >= 11, `${room.w}x${room.h}: a mark ${wishCard(px) * 0.72} px wide`)
+      for (const { half, tall } of bubbles)
+        at.owls.forEach((o, i) => {
+          const p = sayAt(at, room, i, half, tall)
+          const where = `${room.w}x${room.h}, owl ${i} of ${owls}`
+          assert.ok(p.y + tall <= o.y - o.r * 0.7, `${where}: over its face`)
+          assert.ok(p.y - tall >= room.inset.top - 1, `${where}: off the top`)
+          assert.ok(p.x - half >= room.inset.left && p.x + half <= room.w - room.inset.right, `${where}: off the side`)
+          const { bar } = at
+          assert.ok(p.x - half >= bar.x + bar.w || p.y - tall >= bar.y + bar.h - 1, `${where}: over the bar`)
+        })
     }
+})
+
+test("a wish shows what to lay: the suit on the pile again for the same, one unlike the last for a new one, and every suit for each", () => {
+  const now = { suit: 2, lit: 3, laid: [] }
+  assert.deepEqual(wishSuits({ is: "run", kind: { is: "steady" }, n: 3 }, now), [2, 2, 2])
+  for (const laid of [[], [1], [1, 2]]) {
+    const row = wishSuits({ is: "run", kind: { is: "restless" }, n: 3 }, { ...now, laid })
+    assert.deepEqual(row.slice(0, laid.length), laid)
+    row.forEach((x, i) => {
+      if (i >= laid.length) assert.notEqual(x, i === 0 || i === laid.length ? now.suit : row[i - 1])
+    })
+  }
+  assert.deepEqual(wishSuits({ is: "each", n: 4 }, now), [0, 1, 2, 3])
+  assert.deepEqual(wishSuits({ is: "lit", n: 4 }, now), [3, 3, 3, 3])
+  assert.deepEqual(wishSuits({ is: "lay", suit: 1, n: 3 }, now), [1, 1, 1])
 })
 
 test("something new is shown whole at every size: the picture, the words under it, the button under them", () => {

@@ -5,6 +5,7 @@
 //     node tools/layout.ts [--wide]
 
 import { SIZES, type Walk, walkGame } from "../../../parts/layout-tool/index.ts"
+import { WISHES as ALL_WISHES, type Wish } from "../src/core/deeds.ts"
 import { begunAt, fullSave } from "../src/full.ts"
 import { BACK_WIDE, BOX } from "../src/game/shelf.ts"
 import { SAVE } from "../src/save.ts"
@@ -16,6 +17,7 @@ later.won.fill(4)
 later.beat.fill(6)
 // The owl of the last place still has a wish: its thought stands beside it at the table.
 later.gilt[11] = 0
+const WISHES = ALL_WISHES as readonly (readonly [Wish, Wish, Wish])[] & { readonly 1: readonly [Wish, Wish, Wish]; readonly 10: readonly [Wish, Wish, Wish]; readonly 11: readonly [Wish, Wish, Wish] }
 const middle = { ...SAVE.empty(), seen: 4095 }
 Object.assign(middle.played, [6, 4, 3])
 Object.assign(middle.won, [3, 2, 1])
@@ -118,11 +120,13 @@ await walkGame({ dir: new URL("..", import.meta.url), name: "layout", query: "re
   await w.host("pause()")
   await w.sweep("a full wing")
   await w.host("resume()")
-  await w.test("T.table.ask4()")
-  await w.rest(500)
-  await w.host("pause()")
-  await w.sweep("an owl's wish")
-  await w.host("resume()")
+  for (const [name, wish] of [["same suit", WISHES[11][0]], ["new suit", WISHES[1][2]], ["every suit", WISHES[11][1]], ["an eight", WISHES[11][2]], ["the light", WISHES[10][0]]] as const) {
+    await w.test(`T.table.wish = ${JSON.stringify(wish)}; T.table.remember(); T.table.ask4()`)
+    await w.rest(500)
+    await w.host("pause()")
+    await w.sweep(`a wish: ${name}`)
+    await w.host("resume()")
+  }
   await w.test("T.table.show([{ what: 'keep', seat: 1 }, { what: 'keep', seat: 3 }])")
   await w.rest(500)
   await w.host("pause()")

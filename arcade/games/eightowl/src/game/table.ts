@@ -7,13 +7,13 @@ import { Rng } from "../../../../parts/rng/index.ts"
 import { type Box, CardTable, inside, type Spot, touched } from "../card-table/index.ts"
 import { type Advice, advice, bestSuit, EYE } from "../core/mind.ts"
 import { OWLS } from "../core/places.ts"
-import { along, type Wish } from "../core/deeds.ts"
+import { toward, type Wish } from "../core/deeds.ts"
 import type { Playing } from "./seam.ts"
 import { DECK, type Happened, isHouse, isOwl, matesOf, type Move, moves, OPEN, OWL, playable, type Power, powerOf, POWERS, type State, SUITS, topOf, type Way } from "../core/rules.ts"
 import { sorted } from "../../../../parts/deck/index.ts"
 import { Hints } from "../../../../parts/search/teach.ts"
-import { CREAM, CardPrinter, dot, drawBack, drawFace, drawHabit, drawHouse, drawPower, drawWish, drawSuit, type G, INK, SERIF, slab, SUIT_INK } from "./cards.ts"
-import { introRoom, type Layout, layout, type Room, sayAt, sayPx, spotBox } from "./layout.ts"
+import { CREAM, CardPrinter, dot, drawBack, drawFace, drawHabit, drawHouse, drawPower, drawWish, wishWide, drawSuit, type G, INK, SERIF, slab, SUIT_INK } from "./cards.ts"
+import { introRoom, type Layout, layout, type Room, sayAt, sayHalf, sayPx, spotBox, wishCard } from "./layout.ts"
 import { drawOwl, drawSaid, REST } from "./owls.ts"
 import { drawDrift, drawLight, drawPlace } from "./scenes.ts"
 import type { Sound } from "./sound.ts"
@@ -24,7 +24,7 @@ import { type Moment, Voice, wishLine } from "./words.ts"
 export type Asked = { readonly card: number; readonly named: number | null } | { readonly take: Move }
 export type Looks = { readonly back: string; readonly lamp: string }
 
-type Seat = { readonly owl: number; readonly hop: Spring; readonly wing: Spring; blink: number; nap: number; /** It holds back for its own kind: the thought beside its head shows which, so many seconds. */ waits: number; look: [number, number]; said: { text: string; t: number; readonly long: number } | null; readonly tempo: number }
+type Seat = { readonly owl: number; readonly hop: Spring; readonly wing: Spring; blink: number; nap: number; /** It holds back for its own kind: the thought beside its head shows which, so many seconds. */ waits: number; look: [number, number]; said: { text: string; t: number; readonly long: number; /** Its wish. */ readonly asks?: boolean } | null; readonly tempo: number }
 type Sign = { readonly power: Power | "rest" | "ball" | "wish"; readonly x: number; readonly y: number; t: number }
 
 /** The words beside what is new: the picture says the same. */
@@ -68,8 +68,10 @@ export class Table {
   private readonly voice = new Voice()
   private readonly sound: Sound
   private readonly ask: (asked: Asked) => void
-  private readonly bits: Particles<"mote" | "plume" | "dust">
+  private readonly bits: Particles<"mote" | "plume" | "dust" | "mark">
   private cheers = 0
+  /** The suit of the card that ended the round. */
+  private ended = 0
   /** Who laid the last card. */
   private byChild = false
   private signs: Sign[] = []
@@ -108,6 +110,7 @@ export class Table {
     this.bits = new Particles(
       {
         mote: { colors: ["#ffe9a8", "#ffd046", "#ffffff"], gravity: 160, drag: { x: 1.4, y: 1 }, draw: (c, b) => dot(c, 0, 0, b.r, b.color) },
+        mark: { colors: SUIT_INK, gravity: 60, drag: { x: 1.6, y: 1.8 }, draw: (c, b) => drawSuit(c, this.ended, b.r * 2.6, SUIT_INK[this.ended]) },
         dust: { colors: ["#f6e6c4", "#e2cba0"], gravity: -10, drag: { x: 5, y: 5 }, draw: (c, b) => dot(c, 0, 0, b.r * 1.3, b.color) },
         plume: {
           colors: ["#8fe0d0", "#ffd46e", "#f0a0b8", "#cfd8ff"],
@@ -287,7 +290,7 @@ export class Table {
       if (line === "manner") owl.said = { text: this.voice.manner(owl.owl), t: 0, long: SAID }
       else this.say(seat, line)
     }
-    this.along = this.wish && this.playing ? along(this.wish, this.playing.round.history) : 0
+    this.along = this.wish && this.playing ? toward(this.wish, this.playing.round.history) : []
     this.sync()
     this.refocus()
   }
@@ -311,32 +314,34 @@ export class Table {
       if (this.hand.length === 0) this.say(1 + Math.floor(Math.random() * this.seats.length), "lost")
     }
     const [x, y] = this.above(typeof winner === "number" ? winner : 0)
+    this.ended = this.state?.suit ?? 0
     this.cheer(x, y)
   }
-  /** Feathers for whoever is out, four ways, never the same twice running. */
+  /** For whoever is out: feathers, lights, or the marks of the card that ended it, thrown four ways. Twelve in all, and never the same twice running. */
   private cheer(x: number, y: number): void {
-    this.cheers = (this.cheers + 1 + Math.floor(Math.random() * 3)) % 4
-    const throwAt = (kind: "plume" | "mote", n: number, from: (k: number) => readonly [x: number, y: number, vx: number, vy: number]) => {
-      const many = this.bits.many(n, 6)
-      for (let i = 0; i < many; i++) {
-        const [px, py, vx, vy] = from(i / many)
-        this.bits.add(kind, px, py, vx, vy, 1 + Math.random() * 0.8, 2 + Math.random() * 3)
-      }
-    }
+    this.cheers = (this.cheers + 1 + Math.floor(Math.random() * 11)) % 12
+    const kind = (["plume", "mote", "mark"] as const)[Math.floor(this.cheers / 4)] as "plume" | "mote" | "mark"
     const { w } = this.room
-    if (this.cheers === 0) {
-      this.puff("plume", x, y, 26)
-      this.puff("mote", x, y, 20)
-    } else if (this.cheers === 1) {
+    const floor = this.at.handRoom.y
+    const ways: readonly ((k: number) => readonly [x: number, y: number, vx: number, vy: number])[] = [
+      // A burst.
+      () => {
+        const a = Math.random() * Math.PI * 2
+        const v = 60 + Math.random() * 190
+        return [x, y, Math.cos(a) * v, Math.sin(a) * v - 70]
+      },
       // A ring that opens.
-      throwAt("plume", 30, (k) => [x, y, Math.cos(k * Math.PI * 2) * 210, Math.sin(k * Math.PI * 2) * 210 - 60])
-    } else if (this.cheers === 2) {
+      (k) => [x, y, Math.cos(k * Math.PI * 2) * 210, Math.sin(k * Math.PI * 2) * 210 - 60],
       // Down from the rafters.
-      throwAt("plume", 34, (k) => [k * w, -10 - Math.random() * 60, (Math.random() - 0.5) * 60, 90 + Math.random() * 80])
-    } else {
+      (k) => [k * w, -10 - Math.random() * 60, (Math.random() - 0.5) * 60, 90 + Math.random() * 80],
       // Two fountains, one from each side.
-      throwAt("plume", 32, (k) => [k < 0.5 ? 0 : w, this.at.handRoom.y, (k < 0.5 ? 1 : -1) * (90 + Math.random() * 170), -190 - Math.random() * 120])
-      throwAt("mote", 16, (k) => [k < 0.5 ? 0 : w, this.at.handRoom.y, (k < 0.5 ? 1 : -1) * (120 + Math.random() * 120), -240])
+      (k) => [k < 0.5 ? 0 : w, floor, (k < 0.5 ? 1 : -1) * (90 + Math.random() * 170), -190 - Math.random() * 120],
+    ]
+    const from = ways[this.cheers % 4] as (typeof ways)[number]
+    const many = this.bits.many(34, 6)
+    for (let i = 0; i < many; i++) {
+      const [px, py, vx, vy] = from(i / many)
+      this.bits.add(kind, px, py, vx, vy, 1 + Math.random() * 0.8, 2 + Math.random() * 3)
     }
   }
 
@@ -345,15 +350,15 @@ export class Table {
     if (owl) owl.said = { text: this.voice.say(moment), t: 0, long: SAID }
   }
   /** How far along the wish is. */
-  private along = 0
+  private along: readonly number[] = []
   /** A round goes on that has some of the wish done already. */
   remember(): void {
-    this.along = this.wish && this.playing ? along(this.wish, this.playing.round.history) : 0
+    this.along = this.wish && this.playing ? toward(this.wish, this.playing.round.history) : []
   }
   /** The owl of the house says what it would like. */
   ask4(): void {
     const owl = this.seats[0]
-    if (owl && this.wish && !this.wishDone) owl.said = { text: wishLine(this.wish), t: 0, long: ASKED }
+    if (owl && this.wish && !this.wishDone) owl.said = { text: wishLine(this.wish), t: 0, long: ASKED, asks: true }
   }
   /** It has it. */
   grant(): void {
@@ -952,23 +957,20 @@ export class Table {
       g.textAlign = "center"
       g.textBaseline = "middle"
       g.fillText(String(n), bx, r * 0.65)
-      // A thought beside its head: its own kind while it holds back for it; or what it would like, gold once it has it.
+      // A thought beside its head while it holds back: the kind it waits for.
       const habit = OWLS[seat.owl]?.mind.habit
-      const wish = i === 0 ? this.wish : null
-      if ((seat.waits > 0 && habit) || wish) {
+      if (seat.waits > 0 && habit) {
         const wr = Math.max(r < 26 ? 15 : 17, r * 0.42)
         // Clear of its eyes, and of the bar and the edge.
         const wx = Math.max(-(r * 0.62 + wr), wr + 3 - o.x + (this.at.wide ? this.at.bar.x + this.at.bar.w : 0))
         const wy = -r * 0.2
         for (const [dx, dy, dr] of [[0.8, 0.86, 0.17], [1.02, 1.16, 0.1]] as const) dot(g, wx + wr * dx, wy + wr * dy, wr * dr, CREAM)
-        dot(g, wx, wy, wr, seat.waits > 0 || !this.wishDone ? CREAM : "#ffd046")
+        dot(g, wx, wy, wr, CREAM)
         g.strokeStyle = INK
         g.lineWidth = 2
         g.stroke()
         g.translate(wx, wy)
-        if (seat.waits > 0 && habit) {
-          drawHabit(g, habit, wr * 1.6)
-        } else if (wish) drawWish(g, wish, wr * 1.42, this.along)
+        drawHabit(g, habit, wr * 1.6)
       }
       g.restore()
     })
@@ -1099,19 +1101,53 @@ export class Table {
   private drawSaying(g: G): void {
     const px = sayPx(this.room)
     this.seats.forEach((seat, i) => {
-      const o = this.at.owls[i]
-      if (!o || !seat.said) return
+      if (!this.at.owls[i]) return
+      const wish = i === 0 ? this.wish : null
+      // Its wish stands over its head all the while, as cards; when it asks, the words stand beside them. What else it says takes their place for a moment.
+      if (wish && (!seat.said || seat.said.asks)) {
+        this.drawAsking(g, wish, seat.said, px)
+        return
+      }
+      if (!seat.said) return
       const { text, t, long } = seat.said
       g.save()
       g.font = `800 ${px}px ${SERIF}`
       const half = g.measureText(text).width / 2 + px
-      const at = sayAt(this.at, this.room, i, half, px)
+      const at = sayAt(this.at, this.room, i, half, sayHalf(px, false))
       g.translate(at.x, at.y)
       const k = this.calm ? 1 : ease.over(Math.min(1, t * 6))
       g.scale(k, k)
       drawSaid(g, text, px, Math.max(0, Math.min(1, (long - t) * 4)))
       g.restore()
     })
+  }
+  private drawAsking(g: G, wish: Wish, said: Seat["said"], px: number): void {
+    const s = this.state
+    if (!s) return
+    const w = wishCard(px)
+    const tall = sayHalf(px, true)
+    const cards = wishWide(wish, w)
+    g.save()
+    g.font = `800 ${px}px ${SERIF}`
+    const words = said ? g.measureText(said.text).width + px * 0.6 : 0
+    const half = (cards + words) / 2 + px * 0.55
+    const at = sayAt(this.at, this.room, 0, half, tall)
+    g.translate(at.x, at.y)
+    slab(g, -half, -tall, half * 2, tall * 2, tall * 0.5)
+    g.fillStyle = this.wishDone ? "#fff0b0" : CREAM
+    g.fill()
+    g.strokeStyle = this.wishDone ? "#a96f0c" : INK
+    g.lineWidth = 2
+    g.stroke()
+    if (said) {
+      g.fillStyle = INK
+      g.textAlign = "center"
+      g.textBaseline = "middle"
+      g.fillText(said.text, half - px * 0.55 - (words - px * 0.6) / 2, px * 0.05)
+    }
+    g.translate(-half + px * 0.55 + cards / 2, 0)
+    drawWish(g, wish, w, { suit: s.suit, lit: s.lit, laid: this.along })
+    g.restore()
   }
   /** What a card did, over whoever it was done to. */
   private drawSign(g: G, { power, x, y, t }: Sign): void {
@@ -1137,7 +1173,7 @@ export class Table {
       g.stroke()
     } else if (power === "ball") drawHouse(g, "ball", r * 1.4)
     else if (power === "wish") {
-      if (this.wish) drawWish(g, this.wish, r * 1.4)
+      drawHabit(g, { is: "show" }, r * 1.7)
     } else drawPower(g, power, r * 1.3)
     g.restore()
   }

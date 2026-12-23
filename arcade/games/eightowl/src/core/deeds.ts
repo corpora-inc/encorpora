@@ -62,44 +62,72 @@ export function tellOf(deeds: readonly Deed[], told: readonly string[]): Deed | 
 
 /**
  * What an owl asks for once it has given all three keepsakes: a new way to play
- * its table, and a keepsake turns to gold. `run`: lay `n` of a kind on turns
- * running. `lay`: lay `n` of a suit in the round, however they go. Each comes to
- * a child who sets out for it in the plainest way (one of that kind whenever one
- * goes) more often than not, won or lost; and seldom to one who only presses
- * Enter (`wishes.test.ts`).
+ * its table, and a keepsake turns to gold. Each comes to a child who sets out for
+ * it in the plainest way more often than not, won or lost; and seldom to one who
+ * only presses Enter (`wishes.test.ts`).
+ *
+ * `run`: `n` of a kind on turns running. `lay`: `n` of a suit in the round,
+ * however they go. `wake`: an eight, laid to call that suit. `each`: one of every
+ * suit. `lit`: cards the lantern is on.
  */
-export type Wish = { readonly is: "run"; readonly kind: Habit; readonly n: 2 | 3 | 4 } | { readonly is: "lay"; readonly suit: number; readonly n: 3 }
+export type Wish =
+  | { readonly is: "run"; readonly kind: Habit; readonly n: 2 | 3 | 4 }
+  | { readonly is: "lay"; readonly suit: number; readonly n: 3 }
+  | { readonly is: "wake"; readonly suit: number; readonly n: 1 }
+  | { readonly is: "each"; readonly n: 4 }
+  | { readonly is: "lit"; readonly n: 4 }
 const [ACORN, FEATHER, MUSHROOM] = [1, 2, 3]
 const two = (suit: number): Wish => ({ is: "run", kind: { is: "suit", suit }, n: 2 })
 const three = (suit: number): Wish => ({ is: "lay", suit, n: 3 })
+const wake = (suit: number): Wish => ({ is: "wake", suit, n: 1 })
+const EACH: Wish = { is: "each", n: 4 }
+/** Only at the Bandstand, whose owl asks for it. */
+const LIT: Wish = { is: "lit", n: 4 }
 /** Four turns, each on the same suit, or three where rounds are quick; and three, each on a new one. */
 const SAME: Wish = { is: "run", kind: { is: "steady" }, n: 4 }
 const STAY: Wish = { is: "run", kind: { is: "steady" }, n: 3 }
 const NEW: Wish = { is: "run", kind: { is: "restless" }, n: 3 }
 /** By owl, as in `places.ts`: three each, and no two owls ask the same three. */
 export const WISHES: readonly (readonly [Wish, Wish, Wish])[] = [
-  [two(MUSHROOM), three(FEATHER), SAME],
-  [three(FEATHER), NEW, two(MUSHROOM)],
-  [three(MUSHROOM), SAME, two(FEATHER)],
-  [NEW, two(FEATHER), two(MUSHROOM)],
-  [two(FEATHER), three(ACORN), three(MUSHROOM)],
-  [three(ACORN), two(MUSHROOM), NEW],
-  [STAY, two(FEATHER), two(MUSHROOM)],
-  [three(ACORN), two(FEATHER), STAY],
-  [NEW, STAY, two(FEATHER)],
-  [NEW, three(FEATHER), three(MUSHROOM)],
-  [two(MUSHROOM), STAY, three(ACORN)],
-  [SAME, two(MUSHROOM), NEW],
+  [two(MUSHROOM), wake(FEATHER), EACH],
+  [three(FEATHER), wake(MUSHROOM), NEW],
+  [three(MUSHROOM), EACH, two(FEATHER)],
+  [NEW, wake(ACORN), three(FEATHER)],
+  [two(FEATHER), wake(ACORN), SAME],
+  [three(ACORN), EACH, wake(MUSHROOM)],
+  [STAY, two(MUSHROOM), wake(FEATHER)],
+  [three(ACORN), STAY, wake(MUSHROOM)],
+  [NEW, two(FEATHER), wake(ACORN)],
+  [EACH, three(MUSHROOM), NEW],
+  [LIT, wake(FEATHER), two(MUSHROOM)],
+  [SAME, EACH, wake(ACORN)],
 ]
-/** How far along a wish is, 0 to `n`. Once done it stays done. An eight counts as the suit it names. */
-export function along(wish: Wish, states: readonly State[]): number {
-  let n = 0
+/** The suits laid toward a wish so far, `n` of them at the most. Once it is done it stays done. An eight counts as the suit it names. */
+export function toward(wish: Wish, states: readonly State[]): number[] {
+  let got: number[] = []
   for (const { before, e } of laysOf(states, 0)) {
-    if (wish.is === "lay") n += (e.named ?? DECK.suitOf(e.card)) === wish.suit ? 1 : 0
-    if (wish.is === "lay") n += [...e.mates, ...e.flock].filter((c) => DECK.suitOf(c) === wish.suit).length
-    else n = isOwn(wish.kind, { table: before.table, top: topOf(before), suit: before.suit }, e.card, e.named) ? n + 1 : 0
-    if (n >= wish.n) return wish.n
+    const suit = e.named ?? DECK.suitOf(e.card)
+    const all = [suit, ...[...e.mates, ...e.flock].map(DECK.suitOf)]
+    switch (wish.is) {
+      case "run":
+        got = isOwn(wish.kind, { table: before.table, top: topOf(before), suit: before.suit }, e.card, e.named) ? [...got, suit] : []
+        break
+      case "lay":
+        got.push(...all.filter((x) => x === wish.suit))
+        break
+      case "wake":
+        if (isOwl(e.card) && suit === wish.suit) got.push(suit)
+        break
+      case "each":
+        // The suit on top, that everyone sees; not what flew under it.
+        if (!got.includes(suit)) got.push(suit)
+        break
+      case "lit":
+        if (suit === before.lit) got.push(suit)
+        break
+    }
+    if (got.length >= wish.n) return got.slice(0, wish.n)
   }
-  return n
+  return got
 }
-export const granted = (wish: Wish, states: readonly State[]): boolean => along(wish, states) >= wish.n
+export const granted = (wish: Wish, states: readonly State[]): boolean => toward(wish, states).length >= wish.n

@@ -37,7 +37,7 @@ export type Moment = keyof typeof WORDS
 
 /** What each owl says now and then as it lays a card its own way: a clue to its habit, for a child who listens. By owl, as in `places.ts`. */
 export const MANNERS: readonly (readonly string[])[] = [
-  ["Little ones first!", "A tiny one!", "Small as me!", "Four or fewer!", "Itty bitty!", "Little is best!", "A wee one!", "Not too big!", "Teeny!", "Just my size!", "A little one, hop!", "Easy to carry!"],
+  ["Little ones first!", "A tiny one!", "Small as me!", "Three or fewer!", "Itty bitty!", "Little is best!", "A wee one!", "Not too big!", "Teeny!", "Just my size!", "A little one, hop!", "Easy to carry!"],
   ["Two, four, six!", "Evens for me!", "Pairs of pips!", "An even one!", "Even steven!", "Two by two!", "I like it even!", "Even goes down!", "Nice and even!", "Pip pip, even!", "It splits in two!", "Half and half!"],
   ["Red for me!", "Mushrooms, please!", "I love spots!", "Red caps up!", "Spots, spots, spots!", "Mushroom time!", "A mushroom, hop!", "Red and round!", "Hats with dots!", "Mushrooms on top!", "Dotty for dots!", "My kind of hat!"],
   ["Moonlight...", "Moons, always.", "By the moon.", "Night and stars.", "Bright moon...", "Hello, moon.", "The moon is up.", "Moon on the water.", "Slow as the moon.", "A moon, of course.", "Silver, please.", "Tide and moon."],
@@ -45,10 +45,10 @@ export const MANNERS: readonly (readonly string[])[] = [
   ["Big ones first!", "Heavy one down!", "Clear the shelf!", "A great big one!", "Mind your toes!", "Clang! A big one!", "Thud!", "A real weight!", "Room for a big one!", "That one was heavy!", "Big and bold!", "Bang it down!"],
   ["Same again, please.", "Let it stay.", "Why change it?", "This one is nice.", "Keep it so.", "No need to change.", "As it was.", "The same will do.", "Stay a while.", "Let us stay here.", "Steady now.", "I like it here."],
   ["Acorns! Yum!", "Nutty!", "One for winter!", "Crunch, crunch!", "Acorn by acorn!", "Into the cup!", "Acorns, always!", "A good acorn!", "Tuck in an acorn!", "Oak tree treats!", "Nuts about these!", "Roll, little acorn!"],
-  ["Same number!", "Twins!", "A matching one!", "Number for number!", "Like for like!", "Snap goes the twin!", "Two of a kind!", "It has a twin!", "The number again!", "Match and match!", "Echo in the cave!", "A mirror number!"],
+  ["Same number!", "Twins!", "A matching one!", "Number for number!", "Like for like!", "Snap goes the twin!", "Two of a kind!", "It has a twin!", "The number again!", "Match and match!", "Echo, echo!", "A mirror number!"],
   ["Change, change!", "Something new!", "Blow it about!", "Not that one again!", "Round we turn!", "A new wind!", "Off we go again!", "Swap it over!", "Never the same!", "Whirl it round!", "New one, please!", "Away with the old!"],
   ["Watch this!", "Ta-da!", "A little show!", "Curtain up!", "My best trick!", "And now... this!", "Drum roll!", "Look here!", "A trick for you!", "Spotlight, please!", "Abracadabra!", "See what it does!"],
-  ["Hush.", "Just so.", "Hmm. Yes.", "As I thought.", "Quietly now.", "There.", "So be it.", "In good time.", "Softly.", "The bell knows.", "Mm-hm.", "Down it goes."],
+  ["Hush.", "Just so.", "Hmm. Yes.", "As I thought.", "Quietly now.", "There.", "So be it.", "In good time.", "Softly.", "The night knows.", "Mm-hm.", "Down it goes."],
 ]
 
 /** On the card, by what happened. */
@@ -84,6 +84,9 @@ const SUIT_WORDS = ["moons", "acorns", "feathers", "mushrooms"] as const
 /** What an owl asks for, in words: its thought shows the same. */
 export function wishLine(wish: Wish): string {
   if (wish.is === "lay") return `Lay three ${SUIT_WORDS[wish.suit]}?`
+  if (wish.is === "wake") return `An eight for ${SUIT_WORDS[wish.suit]}?`
+  if (wish.is === "each") return "One of every suit?"
+  if (wish.is === "lit") return "Four with the light?"
   if (wish.kind.is === "suit") return `Two ${SUIT_WORDS[wish.kind.suit]} running?`
   return wish.kind.is === "steady" ? `Same suit, ${wish.n === 4 ? "four" : "three"} turns?` : "New suit, three turns?"
 }

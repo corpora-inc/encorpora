@@ -7,7 +7,7 @@ import { HOUSE, isHouse, type Power, type Table, WAYS, type Way } from "./rules.
 
 export type Owl = { readonly id: string; readonly name: string; readonly mind: Mind; /** What it gives a child who beats it: the first win, the third, the sixth. */ readonly gives: readonly [string, string, string] }
 export const OWLS = [
-  { id: "pipkin", name: "Pipkin", mind: { notice: 0.22, care: 0.2, waits: 1, habit: { is: "small" }, tempo: 0.8 }, gives: ["Fluff", "Eggshell", "Button"] },
+  { id: "pipkin", name: "Pipkin", mind: { notice: 0.68, care: 0, waits: 1, habit: { is: "small" }, tempo: 0.6 }, gives: ["Fluff", "Eggshell", "Button"] },
   { id: "bramble", name: "Bramble", mind: { notice: 0.55, care: 0.05, waits: 0.55, habit: { is: "even" }, tempo: 0.7 }, gives: ["Thorn", "Berry", "Leaf"] },
   { id: "dot", name: "Dot", mind: { notice: 0.8, care: 0.1, waits: 0.14, habit: { is: "suit", suit: 3 }, tempo: 0.9 }, gives: ["Spot", "Bead", "Ladybird"] },
   { id: "marlow", name: "Marlow", mind: { notice: 0.6, care: 0.3, waits: 0.14, habit: { is: "suit", suit: 0 }, tempo: 1.3 }, gives: ["Shell", "Knot", "Fish"] },

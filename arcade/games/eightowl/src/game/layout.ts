@@ -96,10 +96,13 @@ export function introRoom({ w, h, inset }: Room): { readonly x: number; readonly
 }
 /** The size of what an owl says. */
 export const sayPx = (room: Room): number => (room.h - room.inset.top - room.inset.bottom < 440 && room.w > room.h ? 12.5 : room.w < 360 ? 14 : 16)
-/** The middle of its words, `half` as wide as they are: over its head, clear of its face and of the bar. */
-export function sayAt(at: Layout, room: Room, i: number, half: number, px: number): { readonly x: number; readonly y: number } {
+/** Half the height of its words, and of a wish, whose cards are `wishCard` wide. */
+export const sayHalf = (px: number, wish: boolean): number => (wish ? (wishCard(px) * RATIO + 7) / 2 : px * 0.95)
+export const wishCard = (px: number): number => px * 1.25
+/** The middle of its words, `half` as wide as they are and `tall` as high: over its head, clear of its face and of the bar. */
+export function sayAt(at: Layout, room: Room, i: number, half: number, tall: number): { readonly x: number; readonly y: number } {
   const o = at.owls[i] as Layout["owls"][number]
   const left = room.inset.left + 3 + (at.wide ? at.bar.x - room.inset.left + at.bar.w : 0)
-  return { x: Math.max(left + half, Math.min(room.w - room.inset.right - half - 3, o.x)), y: Math.max(room.inset.top + px + 1, o.y - o.r * 0.8 - px) }
+  return { x: Math.max(left + half, Math.min(room.w - room.inset.right - half - 3, o.x)), y: Math.max(room.inset.top + tall + 1, o.y - o.r * 0.76 - tall) }
 }
 export const spotBox = (s: Spot): Box => ({ x: s.x - s.w / 2, y: s.y - (s.w * RATIO) / 2, w: s.w, h: s.w * RATIO })

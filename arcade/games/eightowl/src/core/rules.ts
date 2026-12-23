@@ -117,11 +117,17 @@ export const nextSeat = (s: State, from = s.seat, way = s.way): number => (from 
 const room = (s: State): boolean => (s.hands[s.seat] as readonly Card[]).length < HAND_MOST
 const canTake = (s: State): boolean => room(s) && (s.stock.length > 0 || s.pile.length > 1)
 
-/** Cards dealt to each: one fewer at the first table, so that a first round is a short one; one more in the two last houses, where they go fast. */
-export const handOf = (table: Table): number => HAND + (table.ways.includes("light") || table.ways.includes("bell") ? 1 : table.ways.includes("open") && !table.ways.includes("pairs") ? -1 : 0)
+/** The first table: two cards open and nothing more to know. */
+const isFirst = (table: Table): boolean => table.ways.includes("open") && !table.ways.includes("pairs")
+/** Cards dealt to a seat: at the first table four to the child and five to the owl, so that a first round is a short one and kind; one more to each in the two last houses, where they go fast. */
+export const handOf = (table: Table, seat: number): number => HAND + (table.ways.includes("light") || table.ways.includes("bell") ? 1 : isFirst(table) && seat === 0 ? -1 : 0)
 export function start(table: Table, seed: number): State {
   const cards = stream(seed, "deal").shuffle([...DECK.all])
-  const { hands, stock } = deal(cards, table.owls + 1, handOf(table))
+  const { hands: dealt, stock: under } = deal(cards, table.owls + 1, handOf(table, 1))
+  // What the child is not dealt goes back under the rest.
+  const spare = (dealt[0] as readonly Card[]).slice(handOf(table, 0))
+  const hands = dealt.map((h, seat) => h.slice(0, handOf(table, seat)))
+  const stock = [...spare, ...under]
   // The first card up is a plain one: nobody is met by a trick.
   // With every power on and four at the table the plain ones may all be dealt: then one that does nothing by lying here.
   const plain = stock.findLastIndex((c) => !isOwl(c) && powerOf(table, c) === null)
