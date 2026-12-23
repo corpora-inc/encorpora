@@ -8,7 +8,7 @@ export type Moving = { readonly x: number; readonly y: number; readonly vx: numb
 
 const STEP = 1 / 40
 /** A drop this far past the bloom, or less, can be flown to from it. */
-const NEAR = 11.5
+const NEAR = 14.5
 
 /** The flight from a release now, a point every fortieth of a second, until it is low or `seconds` have gone. */
 export function flight(from: Moving, world: Pick<World, "zones">, seconds = 1.6): { x: number; y: number }[] {

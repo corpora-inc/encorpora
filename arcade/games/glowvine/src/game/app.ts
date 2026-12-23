@@ -764,7 +764,7 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
     if (item.shelf === "friend") {
       const friend = friendById(item.id)
       if (friend.kind === null) drawHero(g, cx, cy + r * 0.18, r * 0.58, pose, look)
-      else drawFriend(g, friend, cx - r * 0.1, cy + r * 0.3, r * 0.42, 1)
+      else drawFriend(g, friend, cx - r * 0.15, cy + r * 0.32, r * 0.56, 1)
       return
     }
     if (item.shelf === "trail") {

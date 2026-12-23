@@ -295,10 +295,11 @@ export class Run {
 
   private aimNow(): Run["aim"] {
     const s = this.sim
-    if (s.mode !== "swing" || !s.anchor || s.vx <= 0 || s.vy <= 0) return null
+    // From the bottom of the swing on, once the vine has carried Bobbin a little.
+    if (s.mode !== "swing" || !s.anchor || this.vineAge < 0.3 || s.vx <= 0 || s.vy < -2) return null
     const drop = dropAhead(s.world, s.anchor.x)
     if (!drop) return null
-    const path = flight(s, s.world, 1.1)
+    const path = flight(s, s.world, 1.4)
     const at = path.findIndex((p) => Math.hypot(p.x - drop.x, p.y - drop.y) < HIT)
     return { path: at >= 0 ? path.slice(0, at + 1) : path, hits: at >= 0 && missOf(path, drop) < HIT }
   }

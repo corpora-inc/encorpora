@@ -72,3 +72,27 @@ test("Endless passes from place to place, each in view before it comes", () => {
   assert.ok(run.metres > PLACE_LONG, `${run.metres} m`)
   assert.ok(looks.size >= 2, [...looks].join())
 })
+
+test("the dotted line is honest: let go when it turns gold and the moon drop is taken", () => {
+  let gold = 0
+  let had = 0
+  for (let flown = 0; flown < 48; flown++) {
+    const n = 1 + (flown % 8)
+    const run = new Run(level(n), { fur: FURS[0] as (typeof FURS)[number], hat: HATS[0] as (typeof HATS)[number] }, GLOWS[0] as (typeof GLOWS)[number], noHooks, new Sound(null), { calm: () => false })
+    run.teachAim = true
+    run.flySelf(flown, true)
+    for (let i = 0; i < 60 * 60 && run.sim.mode !== "done"; i++) {
+      run.update(1 / 60, false, FRAME)
+      if (!run.aim?.hits) continue
+      // Let go here, in a copy of the sky, and touch nothing until the drop is past.
+      const kept = run.sim.snapshot()
+      const before = run.sim.dropsTaken
+      for (let t = 0; t < 150; t++) run.sim.step(false)
+      gold += 1
+      if (run.sim.dropsTaken !== before) had += 1
+      run.sim.restore(kept)
+    }
+  }
+  assert.ok(gold >= 20, `${gold} golden moments`)
+  assert.ok(had / gold > 0.95, `${had} of ${gold}`)
+})

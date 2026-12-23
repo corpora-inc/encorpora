@@ -26,6 +26,7 @@ import { join } from "node:path"
 import { fileURLToPath } from "node:url"
 
 import { startDevhost } from "../../../devhost/src/server.ts"
+import { fullSave } from "../src/full.ts"
 
 const HERE = fileURLToPath(new URL("..", import.meta.url))
 const PLAYWRIGHT = join(HERE, "..", "..", "check", "node_modules", "playwright", "index.mjs")
@@ -58,6 +59,7 @@ type Page = {
   screenshot(options: { path: string }): Promise<unknown>
   waitForTimeout(ms: number): Promise<void>
   evaluate<T>(fn: () => T): Promise<T>
+  evaluate<T, A>(fn: (arg: A) => T, arg: A): Promise<T>
   waitForFunction(fn: () => unknown, arg?: unknown, options?: { timeout?: number }): Promise<unknown>
   keyboard: { down(key: string): Promise<void>; up(key: string): Promise<void>; press(key: string): Promise<void> }
   on(event: "pageerror", listener: (error: Error) => void): void
@@ -173,6 +175,13 @@ async function main(): Promise<void> {
     /** The pilot flies for the script: a level reaches its end without a person. */
     const autopilot = (on: boolean) => game().evaluate((v: boolean) => ((globalThis as { glowvineAutopilot?: boolean }).glowvineAutopilot = v), on)
 
+    /** Something the walk does, and what must come of it. */
+    const expect = (what: string, so: boolean) => {
+      checked += 1
+      console.log(`  ${so ? "ok   " : "FAIL "} ${what}`)
+      if (!so) failures.push(what)
+    }
+
     /** Measure the screen as it is now at every size. */
     const sweep = async (screen: string) => {
       for (const [width, height] of SIZES) {
@@ -221,10 +230,21 @@ async function main(): Promise<void> {
     await game().click(".hud-menu")
     await game().waitForSelector(".menu:not([hidden])")
     await sweep("menu")
+    // Escape, then the key for flying: the flight goes on, nothing begun again.
+    await autopilot(true)
     await page.keyboard.press("Escape")
+    await page.waitForTimeout(2500)
+    const far = () => game().evaluate(() => Number(document.querySelector(".hud-berries .hud-num")?.textContent))
+    const before = await far()
+    const rounds = () => page.evaluate(() => (window as unknown as { devhost: { state(): { round: { begun: number } } } }).devhost.state().round.begun)
+    const begun = await rounds()
+    await page.keyboard.press("Escape")
+    await game().waitForSelector(".menu:not([hidden])")
+    await page.keyboard.press("Space")
+    await page.waitForTimeout(300)
+    expect("the menu, Escape then Space: the flight goes on", (await game().evaluate(() => document.querySelector(".menu")?.hasAttribute("hidden") === true)) && (await rounds()) === begun && (await far()) >= before && before > 0)
 
     // Three levels flown by the pilot, so the third results card carries the seed pod.
-    await autopilot(true)
     for (let i = 0; i < 3; i++) {
       await game().waitForSelector(".screen.results .result-card", { timeout: 60_000 })
       if (i < 2) {
@@ -236,6 +256,13 @@ async function main(): Promise<void> {
     await autopilot(false)
     await game().waitForSelector(".result-card .offer")
     await sweep("results, offer")
+    // On the smallest phone the lantern stands in the upper third, and the card stays below it.
+    await page.setViewportSize({ width: 320, height: 568 })
+    await page.waitForTimeout(900)
+    expect("the lantern is in sight over the card at 320x568", await game().evaluate(() => (document.querySelector(".result-card")?.getBoundingClientRect().top ?? 0) >= window.innerHeight * 0.33))
+    await page.screenshot({ path: join(SHOTS, "lantern-over-card-320x568.png") })
+    await page.setViewportSize({ width: w0, height: h0 })
+    await page.waitForTimeout(300)
 
     // A problem answered: the moment after it, held by the host's pause while measured.
     await host$(`set({ next: "correct" })`)
@@ -251,6 +278,23 @@ async function main(): Promise<void> {
     // Endless: let go early, fall into the mist, and the revive card.
     await game().click(".result-card .round")
     await game().waitForSelector(".screen.map")
+    // Four quick taps on the arrow turn four pages.
+    await page.waitForTimeout(700)
+    for (let i = 0; i < 4; i++) {
+      await game().click(".step.on-right")
+      await page.waitForTimeout(200)
+    }
+    expect("four quick taps move four worlds", (await game().evaluate(() => document.querySelector(".world-name")?.textContent)) === "Snapdragon Dell")
+    for (let i = 0; i < 4; i++) await game().click(".step.on-left")
+    // A level flown again: the drops the child has are pale in the sky and ringed at the top.
+    await game().click(".grid .card >> nth=0")
+    await game().waitForSelector(".hud:not([hidden])")
+    await page.waitForTimeout(500)
+    expect("a drop already had is marked", (await game().evaluate(() => document.querySelectorAll(".hud .moon.had").length)) > 0)
+    await sweep("level again")
+    await page.keyboard.press("Escape")
+    await game().click(".menu .secondary >> nth=1")
+    await game().waitForSelector(".screen.map")
     await page.keyboard.press("Escape")
     await game().waitForSelector(".tile.endless:not([disabled])")
     await game().click(".tile.endless")
@@ -264,6 +308,24 @@ async function main(): Promise<void> {
     await game().click(".revive-card .offer")
     await game().waitForSelector(".screen.summary .result-card", { timeout: 10_000 })
     await sweep("summary")
+    expect("a first flight is told no record", !(await game().evaluate(() => document.body.textContent ?? "")).includes("New best"))
+
+    // A child some weeks in: everything had, and a friend that flies along.
+    await page.evaluate((text: string) => void (window as unknown as { devhost: { seedSave(data: unknown): void } }).devhost.seedSave(JSON.parse(text)), JSON.stringify(fullSave()))
+    await page.waitForTimeout(2500)
+    await game().waitForSelector(".screen.home .play")
+    await sweep("full title")
+    await game().click(".home-row .tile:nth-child(4)")
+    await game().waitForSelector(".screen.wardrobe")
+    await game().click(".screen.wardrobe [role=tab] >> nth=4")
+    await sweep("full friends")
+    await page.keyboard.press("Escape")
+    await autopilot(true)
+    await game().click(".screen.home .play")
+    await game().waitForSelector(".hud:not([hidden])")
+    await page.waitForTimeout(1800)
+    await sweep("flying together")
+    await autopilot(false)
 
     await host$("timeUp()")
     await game().waitForSelector(".end-card")

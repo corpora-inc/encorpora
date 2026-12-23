@@ -7,8 +7,12 @@ air to catch the next bloom. Letting go on the rise, moving forward, is a
 **sweet release**: a little push, a spin, a chime. Each catch in a row plays
 the next note of a tune.
 
-Moon drops (three a level) sit on the risky lines: high over a bloom, low
-under a bramble. Berries mark the easy line between blooms. Red caps bounce
+Moon drops (three a level) are what there is to aim for. The first of all is
+in the cradle of the first swing, the early ones on the good line, the later
+ones high over a bloom or low under a bramble, with berries leading to them.
+Until a child has six, a dotted line shows where letting go now would fly to,
+and turns gold when it meets the drop. One had already hangs there as a pale
+outline, and its moon at the top is ringed. Berries mark the easy line between blooms. Red caps bounce
 Bobbin back up. Puffs hold for a moment and then blow away. Some blooms
 drift. Brambles pop Bobbin, and so does the mist at the bottom. In a level
 Bobbin comes back at the last lily pad that was passed, in under a second.
@@ -17,7 +21,9 @@ Timing pays. A vine let go of before it has swung needs half a second to grow
 again, so hammering the button drops Bobbin; a child who holds and lets go on
 the rise flies on. `node tools/fair.ts` prints every level and Endless flown by
 three simulated children and twelve blind fingers, and `src/fair.test.ts`
-holds it.
+holds it: every blind finger is slower than the steady child and the learner on
+every level, and a child who aims takes more moon drops than one who does not
+(1.7 a level to 0.7).
 
 - **Levels**: 40, in eight worlds of five, each about 290 to 400 m with three
   or four lily pads. Each world brings something of its own, then mixes it
@@ -33,9 +39,11 @@ holds it.
   sank, or the bramble that caught Bobbin falls asleep.
 - **What is kept**: a moon drop is the child's the moment it is taken. A level
   left, or stopped by the clock, goes on from the last lily pad next time. Each
-  level keeps its own place. Play waits for the child's save to come. When every
-  level is done, Play goes on to tonight's garden, then by turns to a level
-  with something still to find and to Endless.
+  level keeps its own place. Play waits for the child's save to come. Play,
+  and the bright button of every card, follow one tour, kept in the save: new
+  levels, and after every third tonight's garden or Endless; when every level
+  is done, the garden, then by turns a level with something still to find and
+  Endless.
   A level flown without a fall lights its golden lantern.
 - **The lantern**: at the end Bobbin settles into the light in full view and
   the last catches of the flight come back as a quick run of notes; on an
@@ -51,7 +59,8 @@ holds it.
   worlds a child has been to and a glimpse of the next. A signpost stands every
   100 m, and the best distance stands as a pole of light with a "BEST" ribbon.
   A fall can be undone twice a run by a problem ("Float back up").
-- **Wardrobe**: 15 furs, 15 hats, 14 vine glows and 13 trails, earned by moon
+- **Wardrobe**: 15 furs, 15 hats, 14 vine glows, 13 trails and 16 friends that
+  fly along behind Bobbin, earned by moon
   drops, berries, metres in Endless, golden lanterns, or nights in the garden.
   Points buy many of them sooner (`skus`, priced by the host). What play earns
   is shown on the card that earned it, with a tap to wear it, and marked in
@@ -60,7 +69,8 @@ holds it.
 
 ## A hundred sessions
 
-A learning child, five minutes a day, no points and no problems
+A learning child, five minutes a day, no points and no problems, who taps
+only the bright button, with the save stored and read back between visits
 (`node tools/career.ts --table`; `steady` and `young` print the others).
 `src/career.test.ts` holds this table, and that no child goes ten sessions
 without something new before the fiftieth.
@@ -68,11 +78,11 @@ without something new before the fiftieth.
 | By session | New things so far | Come since the last row |
 |---|---|---|
 | 1 | 15 | level 1, a place: Dusk Meadow, level 2, level 3, Endless, level 4, fur: mint, fur: berry, fur: ember, hat: acorn, hat: beanie, glow: rose, glow: lilac, fur: moss, trail: petals |
-| 5 | 49 | level 5, level 6, a place: Lantern Falls, Tonight's garden, level 7, level 8, fur: sky, hat: flowers, hat: feather, hat: bell, level 9, level 10, level 11, a place: Starfall Peaks, level 12, level 13, glow: aqua, glow: ember, fur: coral, trail: stars, trail: notes, level 14, level 15, level 16, a place: Breezy Moor, level 17, fur: night, glow: frost, level 18, level 19, level 20, level 21, a place: Snapdragon Dell, trail: leaves |
-| 10 | 81 | level 22, level 23, level 24, level 25, level 26, a place: Ring Canyon, hat: wizard, glow: rainbow, fur: storm, hat: mushroom, level 27, level 28, level 29, level 30, level 31, a place: Frost Hollow, hat: crown, hat: snap, level 32, level 33, level 34, level 35, fur: gold, trail: snow, level 36, a place: Comet Garden, level 37, level 38, level 39, level 40, hat: earmuffs, glow: moss |
-| 20 | 89 | trail: bubbles, trail: hearts, friend: pim, hat: lantern, fur: snow, friend: dot, trail: rainbow, friend: zizz |
-| 50 | 105 | glow: aurora, friend: skim, fur: twilight, friend: lum, trail: moons, hat: halo, friend: rosy, friend: hum, trail: comets, glow: candy, glow: sunset, friend: reed, friend: ash, glow: galaxy, fur: peach, friend: sunny |
-| 100 | 117 | friend: fuzz, trail: confetti, friend: glint, glow: ocean, fur: comet, friend: velvet, friend: jet, fur: opal, friend: clover, hat: comet, glow: firework, friend: star |
+| 5 | 50 | level 5, level 6, a place: Lantern Falls, Tonight's garden, level 7, level 8, level 9, fur: sky, hat: flowers, glow: aqua, hat: feather, hat: bell, level 10, level 11, a place: Starfall Peaks, level 12, level 13, level 14, glow: ember, trail: stars, trail: notes, level 15, level 16, a place: Breezy Moor, level 17, level 18, fur: night, glow: frost, trail: leaves, level 19, level 20, level 21, a place: Snapdragon Dell, level 22, fur: coral |
+| 10 | 80 | level 23, level 24, level 25, level 26, a place: Ring Canyon, level 27, hat: wizard, fur: storm, hat: mushroom, level 28, level 29, level 30, level 31, a place: Frost Hollow, glow: rainbow, level 32, level 33, level 34, level 35, fur: gold, hat: crown, trail: snow, level 36, a place: Comet Garden, level 37, level 38, level 39, hat: snap, level 40, glow: moss |
+| 20 | 89 | trail: bubbles, trail: hearts, friend: pim, hat: earmuffs, hat: lantern, friend: dot, fur: snow, trail: rainbow, friend: zizz |
+| 50 | 104 | glow: aurora, friend: skim, fur: twilight, hat: halo, friend: lum, trail: moons, friend: rosy, friend: hum, glow: candy, glow: galaxy, friend: reed, glow: sunset, friend: ash, fur: peach, friend: sunny |
+| 100 | 117 | friend: fuzz, trail: confetti, trail: comets, friend: glint, glow: ocean, fur: comet, friend: velvet, friend: jet, fur: opal, friend: clover, glow: firework, friend: star, hat: comet |
 
 ## Its sound
 
@@ -105,8 +115,8 @@ play says to it.
   it had. It is read defensively and merged field
   by field when another device saved first (`src/save.ts`).
 - **Reports**: `level-finished`, `endless-run`, `tonight`, `offer`.
-- **Playing itself**: `settings.pilot` flies two levels, then an endless run, and
-  so on: a steady child first, a learning one after.
+- **Playing itself**: `settings.pilot` taps the bright button and flies: a steady
+  child twice, then a learning one, both with an eye for moon drops.
 - **Stress**: `settings.stress` flies endless from 1,500 m with the pilot.
   That is the hardest course with the most on screen.
 
@@ -121,7 +131,7 @@ play says to it.
   - `world.ts`: level data to blooms, caps, brambles, berries and drops.
   - `endless.ts`: the seeded course that grows for endless.
   - `pilot.ts`: a simple player. It flies the title screen and the stress
-    load, and it plays for scripted checks. `steady` and `learner` give it a
+    load, and it plays for scripted checks. `steady`, `learner` and `young` give it a
     child's timing: late by a sixth or a quarter of a second, and a new idea
     each swing of when to let go.
   - `tape.ts`: a run as button run-lengths, and its replay.
