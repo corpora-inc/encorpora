@@ -3,7 +3,7 @@
 
 import { ease } from "../../../../parts/fx/index.ts"
 import type { KiteId } from "../wardrobe.ts"
-import { CALM, drawBell, drawClock, drawJelly, drawKite, drawMark, drawMist, drawSleeper, drawSock, INK } from "./art.ts"
+import { CALM, drawBell, drawClock, drawJelly, drawKite, drawMark, drawMist, drawSleeper, drawSock, drawWay, INK } from "./art.ts"
 import type { Twist } from "./seam.ts"
 
 type G = CanvasRenderingContext2D
@@ -20,6 +20,15 @@ export const SAID: Readonly<Record<Twist, string>> = {
   dusk: "Dusk spreads after a swap that lifts none of it.",
   float: "Here everything floats up.",
   power: "Four in a line leave a breeze. Match it, and its whole line goes. Two of them may change places.",
+  above: "Here the wind comes from above: it takes the whole column of every jelly you match.",
+  drift: "The wind takes the mist along with it.",
+  tune: "The bells ask for another jelly after every swap.",
+  tip: "After each gust everything falls the other way.",
+  seventh: "This is Pip. Three of a kind, like all the others.",
+  rise: "Here the kites go home to the sky: clear the jellies over them.",
+  cross: "A crosswind takes the row and the column of every jelly you match.",
+  gale: "Here the wind blows with every swap.",
+  part: "Here the wind blows from the middle to both sides.",
   deep: "A sleeper under a blanket wakes after two matches beside it.",
 }
 
@@ -61,6 +70,7 @@ export function paintTwist(g: G, twist: Twist, kite: KiteId, t: number): void {
     case "gust": {
       const full = Math.floor(part(t, 0, 0.36) * 3.99)
       at(g, 4, 0, () => drawSock(g, 62, 3 - full, 4, 1, s))
+      at(g, 10, 100, () => drawWay(g, 40, "right"))
       const pop = part(t, 0.42, 0.52)
       const go = ease.inOut(part(t, 0.54, 0.76))
       // Three that stand: their three rows go, and three more blow in.
@@ -144,6 +154,7 @@ export function paintTwist(g: G, twist: Twist, kite: KiteId, t: number): void {
     case "clock": {
       const full = Math.floor(part(t, 0, 0.36) * 3.99)
       at(g, 4, 0, () => drawSock(g, 62, 3 - full, 4, 1, s))
+      at(g, 72, 8, () => drawWay(g, 40, "right"))
       const pop = part(t, 0.44, 0.52)
       for (const x of [0, 1, 2]) jelly(0, 34 + x * 46, h * 0.72, pop)
       if (t < 0.76) at(g, w - 44, h * 0.72, () => drawClock(g, r * 1.2, s, part(t, 0.52, 0.76)))
@@ -171,21 +182,92 @@ export function paintTwist(g: G, twist: Twist, kite: KiteId, t: number): void {
       }
       break
     }
-    case "power": {
-      const one = part(t, 0.2, 0.3)
-      const two = part(t, 0.6, 0.7)
-      for (const x of [0, 1, 2, 3]) if (x !== 1) jelly(0, 48 + x * 48, h / 2, one)
-      if (two < 1) at(g, 96, h / 2, () => drawJelly(g, 0, r * (1 - two), one > 0 ? 1 : 0, { ...CALM, t: s }))
-      if (t > 0.42) for (const x of [0, 2, 3]) jelly(x === 3 ? 4 : 0, 48 + x * 48, h / 2, two)
-      if (two > 0 && t < 0.86) {
-        g.strokeStyle = "#ffffff"
-        g.lineWidth = 22 * (1 - part(t, 0.6, 0.86))
-        g.lineCap = "round"
-        g.beginPath()
-        g.moveTo(20, h / 2)
-        g.lineTo(w - 20, h / 2)
-        g.stroke()
+    case "above":
+    case "cross":
+    case "gale": {
+      const pop = part(t, 0.4, 0.5)
+      const go = ease.inOut(part(t, 0.56, 0.8))
+      at(g, 6, 8, () => drawSock(g, 56, twist === "gale" ? 0 : 3 - Math.floor(part(t, 0, 0.34) * 3.99), 4, 1, s))
+      if (twist !== "above") at(g, 8, 70, () => drawWay(g, 36, "right"))
+      if (twist !== "gale") at(g, 8, twist === "above" ? 90 : 114, () => drawWay(g, 36, "down"))
+      const k = 0.62
+      for (let y = 0; y < 4; y++) for (let x = 0; x < 5; x++) {
+        const matched = y === 2 && x > 0 && x < 4
+        const gone = matched || (twist !== "gale" && x > 0 && x < 4) || (twist !== "above" && y === 2)
+        const kind = matched ? 2 : [0, 1, 3, 4, 5][(x * 2 + y * 3) % 5] as number
+        const [px, py] = [82 + x * 35, 28 + y * 35]
+        const small = gone ? k * (1 - pop) : k
+        if (small > 0.02) at(g, px, py, () => {
+          g.scale(small, small)
+          drawJelly(g, kind, r, 0, { ...CALM, t: s, glad: matched && pop > 0 })
+        })
+        if (gone && go > 0) at(g, twist === "above" ? px : px - (1 - go) * 60, twist === "above" ? py - (1 - go) * 60 : py, () => {
+          g.globalAlpha = go
+          g.scale(k, k)
+          drawJelly(g, (x + y * 2) % 6, r, 0, { ...CALM, t: s })
+        })
       }
+      break
+    }
+    case "part": {
+      const pop = part(t, 0.36, 0.46)
+      const go = ease.inOut(part(t, 0.52, 0.76))
+      at(g, mid - 28, 2, () => drawSock(g, 56, 3 - Math.floor(part(t, 0, 0.3) * 3.99), 4, 1, s))
+      at(g, 24, 12, () => drawWay(g, 42, "left"))
+      at(g, w - 66, 12, () => drawWay(g, 42, "right"))
+      for (const side of [-1, 1]) for (const i of [0, 1]) {
+        jelly(i === 0 ? 2 : 3, mid + side * (22 + i * 44), h * 0.7, pop)
+        if (go > 0) at(g, mid + side * (22 + i * 44) * go, h * 0.7, () => {
+          g.globalAlpha = go
+          drawJelly(g, i === 0 ? 4 : 0, r, 0, { ...CALM, t: s })
+        })
+      }
+      break
+    }
+    case "drift": {
+      const go = ease.inOut(part(t, 0.5, 0.74))
+      at(g, 6, 4, () => drawSock(g, 56, 3 - Math.floor(part(t, 0, 0.46) * 3.99), 4, 1, s))
+      at(g, 70, 12, () => drawWay(g, 40, "right"))
+      for (const x of [0, 1]) at(g, 60 + (x + go) * 52, h * 0.68, () => drawMist(g, 50, 1, 1, s, x))
+      for (const x of [0, 1, 2]) jelly([1, 0, 2][x] as number, 60 + x * 52, h * 0.68)
+      break
+    }
+    case "tune": {
+      const now = Math.floor(t * 3.999) % 3
+      at(g, mid - 40, h / 2, () => {
+        g.rotate(Math.sin(((t * 4) % 1) * 25) * 0.24 * (1 - ((t * 4) % 1)))
+        drawBell(g, [2, 3, 0][now] as number, r * 1.7, s)
+      })
+      for (const y of [-1, 0, 1]) jelly([2, 3, 0][now] as number, mid + 52, h / 2 + y * 48, part((t * 4) % 1, 0.7, 0.95))
+      break
+    }
+    case "tip": {
+      // Down, a gust, and then up.
+      const [down, up] = [ease.in(part(t, 0.06, 0.26)), ease.in(part(t, 0.56, 0.78))]
+      const blown = part(t, 0.32, 0.5)
+      at(g, 8, 8, () => drawSock(g, 56, blown > 0 ? 0 : 1, 2, 1, s))
+      at(g, 14, 92, () => drawWay(g, 44, t < 0.46 ? "down" : "up", "#ffc53d"))
+      for (const x of [0, 1, 2]) at(g, 104 + x * 48, 34 + (h - 68) * (down - up), () => {
+        g.transform(1, 0, -Math.sin(blown * Math.PI) * 0.5, 1, 0, 0)
+        drawJelly(g, [0, 4, 2][x] as number, r, 0, { ...CALM, t: s })
+      })
+      break
+    }
+    case "seventh": {
+      const pop = part(t, 0.62, 0.74)
+      const come = ease.over(part(t, 0.04, 0.24))
+      for (const x of [-1, 0, 1]) at(g, mid + x * 56, h / 2 + (1 - come) * h, () => {
+        g.scale(1.2 * (1 - pop), 1.2 * (1 - pop))
+        if (pop < 1) drawJelly(g, 6, r, 0, { ...CALM, t: s, glad: t > 0.5 })
+      })
+      break
+    }
+    case "rise": {
+      const pop = part(t, 0.34, 0.44)
+      const up = ease.in(part(t, 0.48, 0.66))
+      for (const x of [-1, 0, 1]) jelly(3, mid + x * 48, 34, pop)
+      at(g, mid, 90 - 54 * up, () => drawKite(g, kite, r * 1.15, s))
+      if (t > 0.7) at(g, mid + 30, 22, () => drawMark(g, "check", 34, INK))
       break
     }
     default: {

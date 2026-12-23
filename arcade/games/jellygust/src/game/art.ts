@@ -54,6 +54,7 @@ export const JELLIES = [
   { name: "Mizzle", body: "#8a5be0", lit: "#cdb2ff" },
   { name: "Lumb", body: "#f0603c", lit: "#ffb798" },
   { name: "Flit", body: "#ff9fcb", lit: "#ffe1ef" },
+  { name: "Pip", body: "#1f9d98", lit: "#b6f2e6" },
 ] as const
 
 export type Mood = {
@@ -219,7 +220,7 @@ export function drawJelly(g: G, kind: number, r: number, power: number, m: Mood)
       else stroke(g, INK, r * 0.09)
       break
     }
-    default: {
+    case 5: {
       // Flit: four wings about a small round body. It flutters.
       const beat = 0.9 + Math.abs(Math.sin(m.t * 4.2)) * 0.12
       for (const s of [-1, 1]) {
@@ -245,6 +246,25 @@ export function drawJelly(g: G, kind: number, r: number, power: number, m: Mood)
       }
       face(g, r, -0.16, 0.13, 0.11, m, shut)
       smile(g, r, 0.06, 0.09, m.glad)
+      break
+    }
+    default: {
+      // Pip: a heart that stands on its point, with freckles. It beats, twice and a rest.
+      const beat = 1 + (Math.max(0, Math.sin(m.t * 5)) ** 8 + Math.max(0, Math.sin(m.t * 5 - 1.1)) ** 8 * 0.6) * (Math.sin(m.t * 2.5) > 0 ? 0.07 : 0)
+      g.scale(beat, beat)
+      g.beginPath()
+      g.moveTo(0, r * 1.0)
+      g.quadraticCurveTo(-r * 0.3, r * 0.72, -r * 0.8, r * 0.18)
+      g.quadraticCurveTo(-r * 1.18, -r * 0.36, -r * 0.78, -r * 0.74)
+      g.quadraticCurveTo(-r * 0.3, -r * 1.06, 0, -r * 0.5)
+      g.quadraticCurveTo(r * 0.3, -r * 1.06, r * 0.78, -r * 0.74)
+      g.quadraticCurveTo(r * 1.18, -r * 0.36, r * 0.8, r * 0.18)
+      g.quadraticCurveTo(r * 0.3, r * 0.72, 0, r * 1.0)
+      both(g, body, w)
+      oval(g, -r * 0.54, -r * 0.58, r * 0.2, r * 0.11, lit, -0.5)
+      for (const [x, y] of [[-0.58, 0.12], [0.58, 0.12], [-0.42, 0.3], [0.42, 0.3]] as const) dot(g, x * r, y * r, r * 0.06, lit)
+      face(g, r, -0.14, 0.28, 0.18, m, shut)
+      smile(g, r, 0.2, 0.17, true)
     }
   }
   g.restore()
@@ -1014,6 +1034,56 @@ export function drawFind(g: G, id: Find, r: number, t: number): void {
   g.restore()
 }
 
+/** How long a find that was touched goes on. */
+export const POKE_S = 1.4
+/** What each does when it is touched, beside what it does of itself. */
+const DOES: Readonly<Record<Find, "spin" | "hop" | "nod" | "ring" | "creep" | "grow" | "fly" | "beat">> = {
+  pinwheel: "spin", birdhouse: "nod", "watering can": "nod", snail: "creep", bell: "ring", swing: "ring", mushroom: "grow", beehive: "beat", lantern: "ring", teapot: "nod",
+  nest: "beat", weathercock: "spin", "paper boat": "creep", umbrella: "spin", balloon: "fly", drum: "beat", ladder: "nod", telescope: "nod", owl: "hop", fountain: "grow",
+  scarecrow: "ring", hedgehog: "creep", cake: "hop", bridge: "beat", swan: "creep", "moon lamp": "ring", treehouse: "grow", rocket: "fly", "seed clock": "spin", rainbow: "grow",
+}
+/** A find `t` seconds after it was touched; at 0 it stands as it always does. */
+export function moveFind(g: G, id: Find, r: number, t: number, calm: boolean): void {
+  const k = Math.min(1, t / POKE_S)
+  const much = Math.sin(k * Math.PI)
+  const quick = Math.sin(t * 16) * (1 - k)
+  g.save()
+  if (calm) g.scale(1 - much * 0.12, 1 - much * 0.12)
+  else {
+    g.translate(0, r * 0.9)
+    switch (DOES[id]) {
+      case "spin":
+        g.scale(Math.cos(k * TAU * 2), 1)
+        break
+      case "hop":
+        g.translate(0, -Math.abs(Math.sin(t * 7)) * r * 0.22 * (1 - k))
+        break
+      case "nod":
+        g.rotate(much * 0.3)
+        break
+      case "ring":
+        g.rotate(quick * 0.2)
+        break
+      case "creep":
+        g.translate(-much * r * 0.24, -Math.abs(quick) * r * 0.06)
+        break
+      case "grow":
+        g.scale(1 - much * 0.24, 1 - much * 0.24 + quick * 0.05)
+        break
+      case "fly":
+        g.translate(Math.sin(t * 9) * r * 0.05 * much, -much * r * 0.34)
+        break
+      case "beat":
+        g.scale(1 - quick * 0.07, 1 + quick * 0.07 - 0.04 * much)
+        break
+    }
+    g.translate(0, -r * 0.9)
+  }
+  // Its own small life runs faster while it is awake.
+  drawFind(g, id, r, 0.6 + (calm ? 0 : t * 2.4))
+  g.restore()
+}
+
 // ─── Marks ───────────────────────────────────────────────────────────────────
 
 export type Mark = "play" | "levels" | "garden" | "close" | "menu" | "home" | "again" | "sun" | "sun-off" | "lock" | "basket" | "check" | "clock" | "leaf" | "seed" | "prev" | "next" | "chain" | "wind"
@@ -1179,26 +1249,32 @@ export function drawMark(g: G, name: Mark, s: number, color: string): void {
 
 /** The windsock: limp in still air, fuller each swap, straight out when the gust is next. `dir` is where it will blow. */
 export function drawSock(g: G, s: number, until: number, every: number, dir: number, t: number): void {
-  // The way it will blow, from the first swap of the count: an arrow under the sock.
-  const [mid, at, long] = [s * 0.6, s * 0.86, s * 0.24 * (dir < 0 ? -1 : 1)]
-  for (const [color, w] of [[INK, 0.15], ["#8fd0f5", 0.075]] as const) {
-    path(g, [mid - long, at], [mid + long, at], [mid + long * 0.45, at - s * 0.12], [mid + long, at], [mid + long * 0.45, at + s * 0.12])
-    stroke(g, color, s * w)
-  }
-  const full = every === 0 ? 0 : 1 - until / Math.max(1, every - 1)
+  const full = every <= 1 ? 1 : 1 - until / (every - 1)
   g.save()
   g.translate(s / 2, s * 0.24)
   if (dir < 0) g.scale(-1, 1)
-  path(g, [-s * 0.3, s * 0.68], [-s * 0.3, -s * 0.14])
+  path(g, [-s * 0.34, s * 0.7], [-s * 0.34, -s * 0.16])
   stroke(g, INK, s * 0.07)
-  g.translate(-s * 0.3, -s * 0.06)
+  g.translate(-s * 0.34, -s * 0.02)
   g.rotate((1 - full) * 1.25 + Math.sin(t * (2 + full * 8)) * 0.05)
   for (let i = 0; i < 4; i++) {
-    const [a, b] = [i * 0.17 * s, (i + 1) * 0.17 * s]
-    const [ha, hb] = [(0.15 - i * 0.02) * s, (0.13 - i * 0.02) * s]
+    const [a, b] = [i * 0.19 * s, (i + 1) * 0.19 * s]
+    const [ha, hb] = [(0.17 - i * 0.02) * s, (0.15 - i * 0.02) * s]
     path(g, [a, -ha], [b, -hb], [b, hb], [a, ha])
     g.closePath()
     both(g, i % 2 === 0 ? "#ef4f5f" : "#ffffff", s * 0.035)
   }
+  g.restore()
+}
+/** Which way the wind will take things: an arrow that fills its own box and touches no edge of it. */
+export type Way = "left" | "right" | "down" | "up"
+export function drawWay(g: G, s: number, way: Way, color = "#4db4f2"): void {
+  g.save()
+  g.translate(s / 2, s / 2)
+  g.rotate({ right: 0, down: Math.PI / 2, left: Math.PI, up: -Math.PI / 2 }[way])
+  // Nothing past 0.44 of the box from its middle, the rim's half counted.
+  path(g, [-s * 0.4, -s * 0.13], [0, -s * 0.13], [0, -s * 0.36], [s * 0.4, 0], [0, s * 0.36], [0, s * 0.13], [-s * 0.4, s * 0.13])
+  g.closePath()
+  both(g, color, s * 0.08)
   g.restore()
 }

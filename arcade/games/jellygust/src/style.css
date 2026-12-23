@@ -260,7 +260,9 @@ button:active:not(:disabled) {
   letter-spacing: 0.01em;
 }
 .hud-left {
-  color: var(--ink);
+  color: #ffffff;
+  -webkit-text-stroke: 3.5px var(--ink);
+  paint-order: stroke fill;
   font-weight: 800;
 }
 .hud-left:empty {
@@ -283,6 +285,10 @@ button:active:not(:disabled) {
   box-sizing: border-box;
   font-size: 18px;
   font-variant-numeric: tabular-nums;
+}
+.goal.bells {
+  gap: 1px;
+  padding: 0 5px;
 }
 .goal.met {
   background: var(--mint);
@@ -346,8 +352,8 @@ button:active:not(:disabled) {
   gap: 5px;
 }
 .puffs i {
-  width: 13px;
-  height: 13px;
+  width: var(--puff, 13px);
+  height: var(--puff, 13px);
   box-sizing: border-box;
   border-radius: 50%;
   border: 2.5px solid var(--ink);
@@ -388,8 +394,18 @@ button:active:not(:disabled) {
   height: 50px;
   font-size: 25px;
 }
+.wide.short .vane {
+  gap: 3px;
+}
 .wide.short .vane .icon {
-  --s: 42px;
+  --s: 36px;
+}
+.wide.short .vane .way {
+  --s: 26px;
+}
+.wide.short .puffs {
+  --puff: 10px;
+  gap: 3px;
 }
 .wide.short .goals {
   gap: 4px;
@@ -451,6 +467,30 @@ button:active:not(:disabled) {
   from {
     transform: scale(0.1);
   }
+}
+.did {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 12px;
+}
+.deed {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 42px;
+  box-sizing: border-box;
+  padding: 0 13px 0 9px;
+  border-radius: 21px;
+  background: var(--cloud-2);
+  font-size: 22px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.short .deed {
+  height: 34px;
+  font-size: 19px;
 }
 .toward {
   display: flex;
@@ -579,12 +619,39 @@ button:active:not(:disabled) {
   background: rgba(43, 35, 80, 0.2);
 }
 .find {
-  display: contents;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 20px;
+}
+.shade-find .grow {
+  position: absolute;
+  bottom: 5px;
+  width: 64%;
+  height: 7px;
+  border-radius: 4px;
+  background: var(--cloud);
+  border: 1.5px solid var(--ink);
+}
+.shade-find .grow i {
+  background: #7ed08e;
+}
+.find-name {
+  align-self: center;
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: 19px;
+  font-weight: 800;
 }
 .leaf-art,
 .swatch-art {
   transform-origin: 50% 90%;
   animation: sway 3.4s ease-in-out infinite;
+}
+.find .leaf-art {
+  --s: min(82cqw, 82cqh, 112px);
 }
 .leaf:nth-child(3n) .leaf-art,
 .look:nth-child(2n) .swatch-art {

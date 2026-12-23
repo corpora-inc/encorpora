@@ -9,9 +9,9 @@ export const WORDS = {
   /** Of four or five. */
   four: ["What a tumble!", "On and on!", "Hold on tight!", "Look at them go!", "Up the ladder!", "Up another rung!", "They will not stop!", "Such a chain!", "Listen to that!", "More and more!", "Jelly weather!", "Round they go!"],
   /** Of six or more. */
-  six: ["Jellies everywhere!", "Oh my, oh my!", "Ever so high!", "What was that?", "The sky is wobbling!", "Did you see that?"],
+  six: ["Jellies everywhere!", "Oh my, oh my!", "Ever so high!", "What was that?", "The sky is wobbling!", "Did you see that?", "All the way up!", "Bowls and bowls!", "It rains jellies!", "Goodness, more!", "Tumble-umble!", "The ladder sings!"],
   /** The board had no swap left and is mixed. */
-  mixed: ["All change!", "Everyone up!", "Round and round!", "Change places!", "A little twirl!", "Mix, mix, mix!"],
+  mixed: ["All change!", "Everyone up!", "Round and round!", "Change places!", "A little twirl!", "Mix, mix, mix!", "Hop along, all!", "New neighbors!", "Up, up and about!", "Shuffle shuffle!", "Swap your seats!", "Musical jellies!"],
   /** Out of swaps. */
   out: ["The wind dropped", "Quiet now", "A rest for the wind", "The air is still", "Everyone sits down", "The breeze went home", "Hush, says the wind", "The leaves lie still", "The wind is out of puff", "All calm", "The pinwheel stopped", "Not a leaf moves"],
 } as const satisfies Record<string, readonly string[]>
@@ -45,6 +45,5 @@ export const CARDS = {
   blows: "The wind is back!",
   seeds: "Seeds for the garden!",
   end: "Good night, garden",
-  beyond: "Past the last garden",
 } as const
 export const ALL_LINES: readonly string[] = [...Object.values(WORDS).flat(), ...Object.values(DONE).flat(), ...Object.values(CARDS)]

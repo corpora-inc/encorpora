@@ -34,7 +34,7 @@ export class Sound {
   }
   /** The n-th link of a chain: the ladder, a rung at a time. */
   link(n: number, size: number, pan: number): void {
-    this.band.sound("link", { degree: n - 1, weight: Math.min(1, 0.45 + size * 0.07), pan })
+    this.band.sound("link", { degree: Math.min(n - 1, 13), weight: Math.min(1, 0.45 + size * 0.07), pan })
   }
   /** Up the board is up the chord. */
   swap(up: number, pan: number): void {

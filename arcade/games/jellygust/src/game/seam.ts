@@ -5,7 +5,7 @@ import { type Granted, type NamesOf, Seam as HostSeam, type SeamOptions } from "
 import { type Item, itemKey, Rack } from "../../../../parts/wardrobe/index.ts"
 import { Board, pairOf } from "../core/board.ts"
 import { FINDS, grown, SEEDS } from "../core/finds.ts"
-import { LEVELS, type Level, levelOf, placeOf, RULE } from "../core/levels.ts"
+import { BEYOND, LEVELS, type Level, levelOf, placeOf, RULE, skyOf, UNDER } from "../core/levels.ts"
 import { easeOf, left, nextLevel, SAVE, type SaveData, totalSuns } from "../save.ts"
 import { WARDROBE } from "../wardrobe.ts"
 
@@ -15,7 +15,7 @@ export const BASKET_EVERY = 4
 export const SECOND_WIND = 5
 
 /** Things met for the first time, each a bit of `save.seen`: shown before the level that has it. */
-export const TWISTS = ["gust", "kite", "sleeper", "basket", "wool", "deep", "bell", "clock", "dusk", "float", "power"] as const
+export const TWISTS = ["gust", "kite", "sleeper", "basket", "wool", "deep", "bell", "clock", "dusk", "float", "power", "above", "drift", "tune", "tip", "seventh", "rise", "cross", "gale", "part"] as const
 export type Twist = (typeof TWISTS)[number]
 export function twistsOf(level: Level): Twist[] {
   const has: Record<Twist, boolean> = {
@@ -29,21 +29,39 @@ export function twistsOf(level: Level): Twist[] {
     clock: level.clocks.length > 0,
     dusk: level.creeps,
     float: level.floats,
-    // Shown when the first one is made (the board tells).
+    // No picture: where the first one stands, the hand shows what it does.
     power: false,
+    above: level.takes === "column",
+    drift: level.drifts,
+    tune: level.tunes,
+    tip: level.tips,
+    seventh: level.cast.includes(6),
+    rise: level.floats && level.kites.length > 0,
+    cross: level.takes === "both",
+    gale: level.gust === 1,
+    part: level.parts,
   }
   return TWISTS.filter((t) => has[t])
 }
 /** The first mist lifted, which play itself shows: a bit past the pictures. */
 export const MIST_SEEN = 1 << 12
-export const bitOf = (t: Twist): number => 1 << TWISTS.indexOf(t)
+/** The first eleven have the first bits; those that came after the mist's, the ones past it. */
+export const bitOf = (t: Twist): number => {
+  const i = TWISTS.indexOf(t)
+  return 1 << (i < 11 ? i : i + 2)
+}
+export const ALL_SEEN = TWISTS.reduce((bits, t) => bits | bitOf(t), MIST_SEEN)
 
-/** Suns for what is left of the swaps the level gives. Finishing is one. */
+/** Swaps left of those the level itself gives: what was added after a loss makes finishing easier, and no sun. */
+const spare = (board: Board): number => Math.max(0, board.level.budget - board.used)
+/** Finishing is one sun; two and three are for swaps left, as many as are something on this level. */
 export function sunsFor(board: Board): 0 | 1 | 2 | 3 {
   if (!board.won) return 0
-  const share = board.movesLeft / board.given
-  return share >= 0.3 ? 3 : share >= 0.12 ? 2 : 1
+  const [two, three] = board.level.suns
+  return spare(board) >= three ? 3 : spare(board) >= two ? 2 : 1
 }
+/** A round's score: how well it was thought out, and never how long it took. Unfinished, how much of the garden is done, under anything finished. */
+export const scoreOf = (board: Board): number => (board.won ? 10 * sunsFor(board) + Math.min(9, spare(board)) : Math.floor(9.99 * board.done))
 export type Won = { readonly suns: 1 | 2 | 3; readonly best: boolean }
 
 export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.json")>> {
@@ -81,7 +99,7 @@ export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.j
     const suns = sunsFor(board) as 1 | 2 | 3
     const s = this.save
     const before = totalSuns(s)
-    const place = placeOf(nextLevel(s))
+    const came = nextLevel(s)
     const best = suns > (s.suns[n] ?? 0)
     const news = this.news(() => {
       if (n < LEVELS) s.suns[n] = Math.max(s.suns[n] ?? 0, suns)
@@ -89,7 +107,11 @@ export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.j
       s.lost = Math.max(0, s.lost - 1)
       this.played(board, SEEDS.won)
     })
-    if (placeOf(nextLevel(s)) !== place && nextLevel(s) <= LEVELS) news.unshift(nextLevel(s) === LEVELS ? "beyond:0" : `place:${placeOf(nextLevel(s))}`)
+    const next = nextLevel(s)
+    if (next !== came && next <= LEVELS + UNDER * (BEYOND.length - 1)) {
+      if (skyOf(next) !== skyOf(came)) news.unshift(`beyond:${skyOf(next)}`)
+      else if (next < LEVELS && placeOf(next) !== placeOf(came)) news.unshift(`place:${placeOf(next)}`)
+    }
     s.news = [...new Set([...s.news, ...news])]
     this.visit.suns += totalSuns(s) - before
     this.report("level-over", { level: Math.min(999, n + 1), suns })
@@ -124,7 +146,7 @@ export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.j
   private readonly freedBefore = new WeakMap<Board, number>()
   private close(board: Board): void {
     this.drop(board)
-    this.endRound(board.freed - (this.freedBefore.get(board) ?? 0))
+    this.endRound(scoreOf(board))
     this.freedBefore.set(board, board.freed)
   }
   /** What a change brought that is new. */

@@ -10,7 +10,7 @@ import { CHILDREN, choose } from "../core/children.ts"
 import { fullSave } from "../full.ts"
 import { SAVE, type SaveData } from "../save.ts"
 import { WARDROBE } from "../wardrobe.ts"
-import { BASKET_EVERY, Seam, SECOND_WIND } from "./seam.ts"
+import { BASKET_EVERY, Seam, scoreOf, SECOND_WIND, sunsFor } from "./seam.ts"
 import { ALL_LINES, doneLines, WORDS } from "./words.ts"
 import { levelOf, RULE } from "../core/levels.ts"
 
@@ -69,7 +69,7 @@ test("a level finished is kept, reported and ended with its score, and no longer
   const { suns, board } = win(0)
   assert.equal(seam.save.suns[0], suns)
   assert.deepEqual(of("report")[0]?.input, { name: "level-over", level: 1, suns })
-  assert.deepEqual(of("round.end").map((c) => c.input), [board.freed])
+  assert.deepEqual(of("round.end").map((c) => c.input), [scoreOf(board)])
   assert.deepEqual(seam.save.left, [])
   assert.ok(seam.save.news.includes("find:0"), "the first level finished brings the first find")
 })
@@ -144,13 +144,12 @@ test("a level that goes on with a second wind is one level, and no jelly is coun
   seam.beginRound()
   seam.runOut(board)
   board.given = 99
-  const before = board.freed
   const [a, b] = board.hint()
   board.play(a, b)
   seam.beginRound()
   seam.runOut(board)
   assert.deepEqual([seam.visit.levels, seam.visit.freed, seam.save.rounds], [1, board.freed, 1])
-  assert.deepEqual(of("round.end").map((c) => c.input), [before, board.freed - before])
+  assert.equal(of("round.end").length, 2)
 })
 test("with points and problems off the game is whole", async () => {
   const { seam, of, win } = await ready({ wallet: false, problems: false })
@@ -175,4 +174,20 @@ test("a dozen of what is often said, none twice, and no line names an amount or 
 test("a finished level is praised only for what it asked", () => {
   assert.ok(!doneLines(levelOf(0)).some((l) => /down|basket|morning|awake/i.test(l)))
   assert.ok(!doneLines(levelOf(3)).some((l) => /mist|sky|clear/i.test(l)))
+})
+test("a round's score is for thought: more suns score more, fewer swaps score more, and nothing left half done scores as much", async () => {
+  const { swap } = await ready()
+  const boards = Array.from({ length: 60 }, (_, i) => swap(8 + (i % 20), 300 + i))
+  const half = Array.from({ length: 20 }, (_, i) => swap(8 + i, 400 + i, 2)).filter((b) => !b.won)
+  const won = boards.filter((b) => b.won)
+  for (const a of won) for (const b of won) if (sunsFor(a) > sunsFor(b)) assert.ok(scoreOf(a) > scoreOf(b))
+  assert.ok(Math.max(...half.map(scoreOf)) < Math.min(...won.map(scoreOf)))
+})
+test("swaps added after a loss make finishing easier, and no sun", async () => {
+  const { seam, swap } = await ready()
+  const plain = swap(20, 9)
+  seam.save.lost = 4
+  const eased = swap(20, 9)
+  assert.equal(eased.given, plain.given + 8)
+  assert.equal(sunsFor(eased), sunsFor(plain))
 })

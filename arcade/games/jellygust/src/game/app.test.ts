@@ -8,18 +8,31 @@ import type { Json, LoadResult } from "../../../../kit/src/index.ts"
 import { Rng } from "../../../../parts/rng/index.ts"
 import { fakeArcade } from "../../../../parts/seam/fake.ts"
 import { FakeElement, fakePage } from "../../../../parts/shell/page.ts"
-import { type Board, COLS, colAt, PAIRS } from "../core/board.ts"
+import { BELL, type Board, COLS, colAt, PAIRS, type Played } from "../core/board.ts"
+import { WORDS } from "./words.ts"
 import { SAVE, type SaveData } from "../save.ts"
+import { drawWay } from "./art.ts"
 import { startGame } from "./app.ts"
+import { ALL_SEEN } from "./seam.ts"
 import type { Stage } from "./stage.ts"
 
-type Hook = { win: () => void; fullest: (news: readonly string[]) => void; lose: () => void; start: (n: number) => void; board: () => Board | null; stage: Stage; at: (c: number) => { x: number; y: number } }
+type Hook = { swap: (a: number, b: number) => void; win: () => void; fullest: (news: readonly string[]) => void; lose: () => void; start: (n: number) => void; board: () => Board | null; stage: Stage; at: (c: number) => { x: number; y: number } }
 
 function open(load?: Promise<LoadResult> | Partial<SaveData>, size: readonly [number, number] = [390, 844], pilot = false) {
   const page = fakePage()
   Object.assign((globalThis as unknown as { window: object }).window, { innerWidth: size[0], innerHeight: size[1], devicePixelRatio: 1 })
-  // Drawing goes nowhere.
-  const g: unknown = new Proxy(() => {}, { get: () => () => ({ width: 10, addColorStop: () => {} }), set: () => true })
+  // Drawing goes nowhere, but what is written is noted with its size and its place.
+  const wrote: { text: string; x: number; y: number; px: number }[] = []
+  const strokes = { n: 0 }
+  let px = 10
+  const wide = (text: string) => ({ width: text.length * px * 0.58, addColorStop: () => {} })
+  const g: unknown = new Proxy(() => {}, {
+    get: (_, k) => (k === "measureText" ? wide : k === "fillText" ? (text: string, x: number, y: number) => void wrote.push({ text, x, y, px }) : k === "stroke" ? () => void strokes.n++ : () => ({ width: 10, addColorStop: () => {} })),
+    set: (_, k, v) => {
+      if (k === "font") px = Number(/([\d.]+)px/.exec(String(v))?.[1] ?? 10)
+      return true
+    },
+  })
   FakeElement.prototype.getContext = () => g as null
   Object.assign(globalThis, { ResizeObserver: class { observe() {} }, getComputedStyle: () => ({ fontSize: "40px" }) })
   const fake = fakeArcade(pilot ? { settings: { pilot: true } } : {})
@@ -53,11 +66,11 @@ function open(load?: Promise<LoadResult> | Partial<SaveData>, size: readonly [nu
     for (let i = 1; i <= steps; i++) send("pointermove", p.x + (dx * i) / steps, p.y + (dy * i) / steps)
     send("pointerup", p.x + dx, p.y + dy)
   }
-  return { ...fake, page, settle, hook, rest, board, drag, title: () => page.one(".hud-title")?.textContent }
+  return { ...fake, page, wrote, strokes, settle, hook, rest, board, drag, title: () => page.one(".hud-title")?.textContent }
 }
 const inside = (page: ReturnType<typeof fakePage>, outer: string, inner: string) => page.one(outer)?.querySelector(inner) ?? null
 /** All twists seen, so that no picture stands before the play. */
-const KNOWN = { seen: 4095 }
+const KNOWN = { seen: ALL_SEEN }
 
 test("Play tapped before the save has come starts the child's own level, once it has", async () => {
   let release: (r: LoadResult) => void = () => {}
@@ -350,5 +363,153 @@ test("the layout walk's ways lead where it waits: a win, a loss and the fullest 
     hook().fullest(["place:6", "find:2"])
     assert.ok(inside(page, ".level-card", ".offer"), "the offer is on it still")
     assert.equal(page.all(".new").length, 2)
+  }
+})
+
+/** A swap whose chain runs on for so many links, whatever the board would do. */
+const longChain = (links: number, from: readonly number[]): Played => ({
+  wind: 0, up: false, crept: null, tuned: [], drifted: null, shuffled: null,
+  steps: Array.from({ length: links }, (_, i) => ({ chain: i + 1, cleared: from.map((cell) => ({ cell, piece: { id: 90_000 + i * 10 + cell, kind: 0, power: 0 } })), made: [], fired: [], mist: [], stirred: [], gone: [], landed: [], slides: [], fresh: [] })),
+})
+test("a chain has one line of words at a time, and its number never stands in it, at every size and wherever it runs", async () => {
+  const lines = new Set<string>([...WORDS.three, ...WORDS.four, ...WORDS.six])
+  for (const size of [[320, 568], [390, 844], [568, 276], [1024, 768]] as const) for (const cells of [[0, 1, 2], [14, 15, 16], [33, 34, 35], [5, 11, 17]]) {
+    const { settle, hook, frames, wrote } = open(KNOWN, size)
+    await settle()
+    hook().start(0)
+    frames(1)
+    hook().stage.play(0, 1, longChain(12, cells))
+    const said = new Set<string>()
+    for (let i = 0; i < 60 * 8; i++) {
+      wrote.length = 0
+      frames(1 / 60)
+      const words = wrote.filter((w) => lines.has(w.text))
+      const numbers = wrote.filter((w) => w.text.startsWith("×"))
+      for (const w of words) said.add(w.text)
+      assert.ok(words.length <= 1, `${size}: ${words.map((w) => w.text).join(" over ")}`)
+      assert.ok(numbers.length <= 1)
+      const [w, n] = [words[0], numbers[0]]
+      if (w) assert.ok(w.text.length * w.px * 0.58 <= size[0] - 16, `${w.text} runs from edge to edge`)
+      // The edge drawn round each letter is counted.
+      if (w && n) assert.ok(n.y - n.px * 0.62 >= w.y + w.px * 0.62, `${size}, ${cells}: ${n.text} stands in "${w.text}"`)
+    }
+    assert.equal(said.size, 3, "each of its three lines was said")
+  }
+})
+test("no card opens before the third swap, on three hundred deals of the first level; a power swells instead, and the hand shows it", async () => {
+  const rng = new Rng(5)
+  let powers = 0
+  // A child who has used one needs no showing: a new child for every six deals.
+  for (let child = 0; child < 50; child++) {
+    const { page, settle, hook, board, frames } = open()
+    await settle()
+    for (let deal = 0; deal < 6; deal++) {
+     hook().start(0)
+     frames(0.5, 1 / 20)
+     for (let i = 0; i < 3 && !board().over; i++) {
+       const [a, b] = rng.pick(board().moves())
+       hook().swap(a, b)
+       for (let k = 0; k < 400 && hook().stage.busy; k++) frames(1 / 20, 1 / 20)
+       assert.equal(inside(page, ".sheet", ".how-panel"), null, `deal ${deal}`)
+       if (hook().stage.novel) powers += 1
+     }
+     if (hook().stage.novel && !board().over && board().used >= 2) {
+       frames(1.4, 1 / 20)
+       const { hint, hand } = hook().stage
+       const use = board().usesPower()
+       if (use) assert.deepEqual([hint, hand], [use, true])
+     }
+    }
+   }
+  assert.ok(powers > 20, `${powers}`)
+})
+test("the bells over the board are the bells still to ring, kind for kind, on every level that has them", async () => {
+  const { page, settle, hook, board, frames } = open({ ...KNOWN, suns: SAVE.empty().suns.map(() => 1), far: 170 })
+  await settle()
+  for (const n of [40, 41, 44, 47, 73, 77, 126, 130, 141]) {
+    hook().start(n)
+    frames(0.6)
+    const kinds = () => board().at.flatMap((p) => (p?.kind === BELL ? [p.power] : [])).join(" ")
+    assert.ok(kinds() !== "", `level ${n + 1} has bells`)
+    for (let i = 0; i < 6 && !board().over; i++) {
+      assert.equal(page.one(".goal.bells")?.getAttribute("data-kinds"), kinds(), `level ${n + 1}, swap ${i}`)
+      const [a, b] = board().moves()[0] as [number, number]
+      hook().swap(a, b)
+      for (let k = 0; k < 600 && hook().stage.busy; k++) frames(1 / 30, 1 / 30)
+    }
+  }
+})
+test("a swap asked for while others tumble is done when they rest, or they shake their heads: never nothing", async () => {
+  const { settle, hook, board, frames, rest } = open(KNOWN)
+  await settle()
+  let [kept, shaken] = [0, 0]
+  let heads = 0
+  const no = hook().stage.no.bind(hook().stage)
+  hook().stage.no = (...cells) => {
+    heads += 1
+    no(...cells)
+  }
+  for (let i = 0; i < 60; i++) {
+    if (!hook().board() || board().over || i % 8 === 0) hook().start(12)
+    rest()
+    hook().swap(...(board().moves()[0] as [number, number]))
+    frames(0.25)
+    if (!hook().stage.busy || board().over) continue
+    heads = 0
+    const { used } = board()
+    hook().swap(...(board().moves()[i % board().moves().length] as [number, number]))
+    rest()
+    if (heads === 0) {
+      assert.equal(board().used, used + 1)
+      kept += 1
+    } else shaken += 1
+  }
+  assert.ok(kept > 5 && shaken > 5, `${kept} done, ${shaken} answered`)
+})
+test("the card says one true thing of the board: its longest chain, its greatest gust, its whirls", async () => {
+  const { page, settle, hook, board, frames, rest } = open({ ...KNOWN, suns: SAVE.empty().suns.map((_, i) => (i < 30 ? 1 : 0)) })
+  await settle()
+  for (const [best, blew, whirls, says] of [[7, 20, 2, "×7"], [3, 18, 2, "18"], [2, 3, 2, "2"], [2, 0, 0, "×2"]] as const) {
+    hook().start(30)
+    rest()
+    hook().lose()
+    Object.assign(board(), { best, blew, whirls })
+    rest()
+    frames(1.5)
+    assert.equal(page.one(".deed")?.textContent, says)
+  }
+  const { freed } = board()
+  assert.ok(freed > 0)
+})
+test("every find can be touched, and does something; the next three are there as shapes", async () => {
+  const { page, settle, frames, strokes } = open({ ...KNOWN, seeds: 40 })
+  await settle()
+  page.one(".tile.garden")?.click()
+  const finds = page.all("button.find")
+  assert.ok(finds.length >= 6)
+  assert.equal(page.all(".shade-find").length, 3)
+  for (const f of finds) {
+    f.click()
+    const before = strokes.n
+    frames(0.5)
+    assert.ok(strokes.n > before + 20, "it is drawn again as it moves")
+    assert.equal(page.one(".find-name")?.textContent, f.getAttribute("aria-label"))
+  }
+})
+test("the arrow of the wind is whole inside its box, whichever way it points", () => {
+  for (const way of ["left", "right", "up", "down"] as const) {
+    const at: [number, number][] = []
+    let [dx, dy, turn, width] = [0, 0, 0, 0]
+    const g = {
+      save() {}, restore() {}, beginPath() {}, closePath() {}, fill() {}, stroke() {},
+      translate: (x: number, y: number) => { dx = x; dy = y },
+      rotate: (a: number) => { turn = a },
+      moveTo: (x: number, y: number) => void at.push([x, y]),
+      lineTo: (x: number, y: number) => void at.push([x, y]),
+      set lineWidth(w: number) { width = w },
+    }
+    drawWay(g as unknown as CanvasRenderingContext2D, 34, way)
+    assert.ok(width > 0)
+    for (const [x, y] of at) for (const v of [dx + x * Math.cos(turn) - y * Math.sin(turn), dy + x * Math.sin(turn) + y * Math.cos(turn)]) assert.ok(v - width / 2 >= 0 && v + width / 2 <= 34, `${way}: ${v}`)
   }
 })

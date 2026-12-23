@@ -2,14 +2,14 @@
 // have already put it. The rules decide a swap and all that follows at once;
 // this plays it, a link at a time, each on the music's next step.
 
-import { ease, Particles, Pops, Spring, Squash } from "../../../../parts/fx/index.ts"
+import { ease, Particles, type PopStyle, Pops, Spring, Squash } from "../../../../parts/fx/index.ts"
 import { cellRect, centerOf, type Grid, gridMarks } from "../../../../parts/grid/index.ts"
 import { ALONG, BELL, type Board, CLOCK, CELLS, COLS, colAt, KITE, type Piece, type Played, rowAt, ROWS, SLEEPER, type Step, type Swap, UPDOWN, WHIRL, type Wind } from "../core/board.ts"
 import type { KiteId } from "../wardrobe.ts"
 import { drawBell, drawClock, drawHedge, drawJelly, drawKite, drawMist, drawSleeper, INK, JELLIES, SKIES } from "./art.ts"
 
 type G = CanvasRenderingContext2D
-type Way = "fall" | "swap" | "hop"
+type Way = "fall" | "swap" | "hop" | "leap"
 type Actor = {
   piece: Piece
   x: number
@@ -27,6 +27,8 @@ type Actor = {
   how: "pop" | "land" | "wake" | "ring" | "blow"
   /** Seconds it is still glad. */
   glad: number
+  /** Seconds it still shakes its head. */
+  no: number
 }
 export type StageEvents = {
   readonly link: (step: Step) => void
@@ -53,6 +55,8 @@ export class Stage {
   hint: Swap | null = null
   /** A hand that shows the swap, not only two that lean to one another. */
   hand = false
+  /** A power nobody here has used yet: whoever has one swells and sinks. */
+  novel = false
   /** Where lifted mist flies to: its number over the board. */
   goal: readonly [number, number] = [90, 40]
   /** Seconds the mist that is left still breathes, so that it is seen: the first time, longest. */
@@ -66,6 +70,7 @@ export class Stage {
   private line: { at: number; run: () => void }[] = []
   private clock = 0
   private hintT = 0
+  private ways = 0
   private streak: { wind: Wind; t: number } | null = null
   private readonly lean = new Spring(0, 60, 0.5)
   private readonly on: StageEvents
@@ -111,7 +116,7 @@ export class Stage {
     this.line.push({ at: this.clock + after, run })
   }
   private actor(piece: Piece, x: number, y: number): Actor {
-    const a: Actor = { piece, x, y, from: [x, y], to: [x, y], t: 1, dur: 1, way: "fall", door: null, squash: new Squash(380, 0.32), leaving: null, how: "pop", glad: 0 }
+    const a: Actor = { piece, x, y, from: [x, y], to: [x, y], t: 1, dur: 1, way: "fall", door: null, squash: new Squash(380, 0.32), leaving: null, how: "pop", glad: 0, no: 0 }
     this.actors.set(piece.id, a)
     return a
   }
@@ -140,7 +145,7 @@ export class Stage {
       if (!p) return
       const a = this.actor(p, colAt(c), rowAt(c))
       if (this.calm || p.kind >= SLEEPER) return
-      const over = board.level.floats ? 1 : -1
+      const over = board.up ? 1 : -1
       a.y += (ROWS + 1) * over
       a.door = [colAt(c), over < 0 ? -0.5 : ROWS - 0.5]
       this.send(a, c, 0.42, "fall", colAt(c) * 0.035 + (ROWS - rowAt(c)) * 0.02)
@@ -170,6 +175,20 @@ export class Stage {
     return (p && this.actors.get(p.id)) || null
   }
 
+  /** What a chain is called, one line at a time, along the top of the garden. */
+  say(text: string, grid: Grid, style: PopStyle): void {
+    const { outer, cw } = grid
+    // As large as leaves room at both sides.
+    const size = Math.min(cw * 0.62, (outer.w * 0.84) / (text.length * 0.58))
+    this.pops.add(text, outer.x + outer.w / 2, outer.y + cw * 0.95, size, style, { big: true, key: "words" })
+  }
+  /** Its number, where the link was, and never so high that it climbs into the words. */
+  count(chain: number, cell: number, grid: Grid, style: PopStyle): void {
+    const { x, y } = centerOf(grid, cell)
+    const size = grid.cw * Math.min(1, 0.5 + chain * 0.07)
+    this.pops.add(`×${chain}`, x, chain < 3 ? y : Math.max(y, grid.outer.y + grid.cw * 1.45 + size * 2.2), size, style, { key: "chain" })
+  }
+
   /** Nothing comes of it: they try the other place, and slide home. */
   refuse(a: number, b: number): void {
     this.hint = null
@@ -184,7 +203,7 @@ export class Stage {
   }
 
   /** Play what the rules said came of a swap. */
-  play(a: number, b: number, { steps, wind, shuffled, crept }: Played): void {
+  play(a: number, b: number, { steps, wind, up, shuffled, crept, tuned, drifted }: Played): void {
     this.hint = null
     const find = (cell: number) => [...this.actors.values()].find((x) => x.leaving === null && x.to[0] === colAt(cell) && x.to[1] === rowAt(cell))
     const [x, y] = [find(a), find(b)]
@@ -196,19 +215,30 @@ export class Stage {
       if (!step) {
         // Dusk comes over one more cell.
         if (crept !== null) this.mist[crept] = { layers: 1, show: 1 }
+        // The mist has gone along with the gust, and the bells ask for others.
+        if (drifted) this.mist = drifted.map((layers) => ({ layers, show: layers > 0 ? 1 : 0 }))
+        for (const { id, power } of tuned) {
+          const bell = this.actors.get(id)
+          if (!bell) continue
+          bell.piece = { ...bell.piece, power }
+          bell.squash.hit(0.3)
+        }
         if (shuffled) this.mix(shuffled)
         else this.on.done()
         return
       }
       // The gust takes whole rows.
-      if (i === 0 && wind !== 0) for (const row of new Set(step.cleared.map((c) => rowAt(c.cell)))) this.beams.push({ cell: row * COLS + 2, power: ALONG, t: 0 })
-      const fall = this.link(step, wind)
+      const takes = this.board?.level.takes ?? "row"
+      const hit = [...step.cleared, ...step.made].map((c) => c.cell)
+      if (i === 0 && wind !== 0 && takes !== "column") for (const row of new Set(hit.map(rowAt))) this.beams.push({ cell: row * COLS + 2, power: ALONG, t: 0 })
+      if (i === 0 && wind !== 0 && takes !== "row") for (const col of new Set(hit.map(colAt))) this.beams.push({ cell: col + 2 * COLS, power: UPDOWN, t: 0 })
+      const fall = this.link(step, takes === "column" ? 0 : wind, up)
       this.on.link(step)
       this.later(Math.max(0.2, this.on.inTime(TIMING.pop + fall + TIMING.rest)), () => run(i + 1))
     }
     this.later(TIMING.swap, () => run(0))
   }
-  private link(step: Step, wind: Wind): number {
+  private link(step: Step, wind: Wind, up: boolean): number {
     for (const { piece } of step.cleared) this.leave(piece.id, "pop")
     for (const { piece } of step.landed) this.leave(piece.id, "land")
     for (const { id, kind } of step.gone) this.leave(id, kind === BELL ? "ring" : "blow")
@@ -240,7 +270,7 @@ export class Stage {
         this.send(a, s.to, fallFor(Math.abs(colAt(s.to) - colAt(s.from)) + Math.abs(rowAt(s.to) - rowAt(s.from))), "fall")
       }
       for (const f of step.fresh) {
-        const [dx, dy] = wind === 0 ? [0, this.board?.level.floats ? f.back : -f.back] : [-wind * f.back, 0]
+        const [dx, dy] = wind !== 0 && this.board?.level.parts ? [colAt(f.from) < COLS / 2 ? f.back : -f.back, 0] : wind === 0 ? [0, up ? f.back : -f.back] : [-wind * f.back, 0]
         const a = this.actor(f.piece, colAt(f.from) + dx, rowAt(f.from) + dy)
         a.door = [colAt(f.from), rowAt(f.from)]
         this.send(a, f.to, fallFor(Math.abs(colAt(f.to) - a.x) + Math.abs(rowAt(f.to) - a.y)), "fall")
@@ -256,25 +286,34 @@ export class Stage {
     a.leaving = 0
     a.how = how
   }
-  /** Nobody could move: all change places, in a ring. */
+  /** Asked for what cannot be done now: they shake their heads. */
+  no(...cells: readonly number[]): void {
+    for (const c of cells) {
+      const a = this.seen(c)
+      if (a) a.no = 0.36
+    }
+  }
+  /** Nobody could move: all change places, in a ring, or each with a high jump, by turns. */
   private mix(now: readonly (Piece | null)[]): void {
     this.on.mixed()
     now.forEach((p, c) => {
       if (!p) return
       const a = this.actors.get(p.id) ?? this.actor(p, colAt(c), -1)
-      this.send(a, c, TIMING.mix, "hop", (c % 7) * 0.02)
+      this.send(a, c, TIMING.mix, this.ways % 2 === 0 ? "hop" : "leap", (c % 7) * 0.02)
     })
+    this.ways += 1
     for (const [id] of this.actors) if (!now.some((p) => p?.id === id)) this.leave(id, "pop")
     this.later(TIMING.mix + 0.2, () => this.on.done())
   }
-  /** Finished: everyone hops, a wave from the middle. */
+  /** Finished: everyone hops: a wave from the middle, along the garden, or up it, by turns. */
   cheer(): void {
     for (const a of this.actors.values()) {
       if (a.piece.kind >= KITE) continue
-      const d = Math.hypot(a.x - 2.5, a.y - 2.5)
+      const d = [Math.hypot(a.x - 2.5, a.y - 2.5), a.x * 0.9, (ROWS - 1 - a.y) * 0.9][this.ways % 3] as number
       a.glad = 4
       this.line.push({ at: this.clock + d * 0.07, run: () => a.squash.hit(0.55) })
     }
+    this.ways += 1
   }
 
   // ─── Time ──────────────────────────────────────────────────────────────────
@@ -296,6 +335,7 @@ export class Stage {
         if (a.leaving >= 1) this.actors.delete(id)
       }
       a.glad = Math.max(0, a.glad - dt)
+      a.no = Math.max(0, a.no - dt)
       if (a.t < 1) {
         a.t = Math.min(1, a.t + dt / a.dur)
         const k = Math.max(0, a.t)
@@ -306,7 +346,7 @@ export class Stage {
           const out = Math.sin(k * Math.PI)
           a.x += (2.5 - a.y) * 0.3 * out
           a.y -= (2.5 - a.x) * 0.3 * out
-        }
+        } else if (a.way === "leap" && !this.calm && a.t < 1) a.y -= Math.sin(k * Math.PI) * (0.8 + (a.piece.id % 4) * 0.35)
         if (a.t >= 1) {
           a.door = null
           if (a.way === "fall") {
@@ -329,7 +369,7 @@ export class Stage {
       if (this.streak.t >= 1) this.streak = null
     }
     const { board } = this
-    this.lean.goal = this.streak ? this.streak.wind * 0.3 : board && !board.over && !this.busy ? board.wind * 0.17 : 0
+    this.lean.goal = board?.level.takes === "column" || board?.level.parts ? 0 : this.streak ? this.streak.wind * 0.3 : board && !board.over && !this.busy ? board.wind * 0.17 : 0
     this.lean.update(dt, this.calm)
     // Seeds drift past while a gust is waiting.
     if (board && !this.calm && (this.lean.goal !== 0) && Math.random() < dt * (this.streak ? 26 : 5)) {
@@ -447,6 +487,8 @@ export class Stage {
       y += held.dy
       size *= 1.1
     }
+    if (a.no > 0) x += Math.sin(a.no * 52) * 0.09 * (a.no / 0.36)
+    if (this.novel && a.piece.kind < KITE && a.piece.power > 0) size *= 1 + Math.sin(this.time * 6) * (this.calm ? 0.03 : 0.1)
     if (hint && a.t >= 1 && hint.includes(cell)) {
       const other = hint[0] === cell ? hint[1] : hint[0]
       const k = Math.max(0, Math.sin(this.hintT * 4)) * (this.calm ? 0.1 : 0.2)
@@ -535,23 +577,35 @@ export class Stage {
     const { board, streak } = this
     if (!board) return
     const { outer, cw } = grid
+    const { takes } = board.level
     g.save()
     g.lineCap = g.lineJoin = "round"
     if (streak) {
+      if (takes === "column") {
+        // From above: the same curls, turned to come down.
+        g.translate(outer.x + outer.w / 2, outer.y + outer.h / 2)
+        g.rotate(streak.wind > 0 ? Math.PI / 2 : -Math.PI / 2)
+        g.translate(-outer.x - outer.w / 2, -outer.y - outer.h / 2)
+        if (streak.wind < 0) {
+          g.translate(outer.x * 2 + outer.w, 0)
+          g.scale(-1, 1)
+        }
+      }
       g.beginPath()
       g.rect(outer.x - cw, outer.y, outer.w + cw * 2, outer.h)
       g.clip()
       g.globalAlpha = Math.sin(streak.t * Math.PI) * 0.85
       for (let i = 0; i < 7; i++) {
         const k = streak.t * 1.7 - (i % 3) * 0.22
-        const along = streak.wind > 0 ? k : 1 - k
+        const blow = board.level.parts ? (i % 2 === 0 ? 1 : -1) : streak.wind
+        const along = board.level.parts ? 0.5 + (blow * k) / 2 : blow > 0 ? k : 1 - k
         const [x, y] = [outer.x + along * outer.w, outer.y + ((i + 0.5) / 7) * outer.h]
         g.strokeStyle = "#ffffff"
         g.lineWidth = cw * (0.07 + (i % 2) * 0.05)
         g.beginPath()
-        g.moveTo(x - streak.wind * cw * 1.7, y)
-        g.quadraticCurveTo(x - streak.wind * cw * 0.7, y - cw * 0.24, x, y)
-        g.arc(x, y - cw * 0.18, cw * 0.18, Math.PI / 2, streak.wind > 0 ? -2.4 : 5.5, streak.wind > 0)
+        g.moveTo(x - blow * cw * 1.7, y)
+        g.quadraticCurveTo(x - blow * cw * 0.7, y - cw * 0.24, x, y)
+        g.arc(x, y - cw * 0.18, cw * 0.18, Math.PI / 2, blow > 0 ? -2.4 : 5.5, blow > 0)
         g.stroke()
       }
     } else if (board.nextWind !== 0 && !board.over && !this.busy) {
@@ -559,19 +613,29 @@ export class Stage {
       const wind = board.nextWind
       const now = board.wind !== 0
       const slip = this.calm || !now ? 0.5 : (t * 1.6) % 1
-      for (const row of now ? [1, 2.5, 4] : [2.5]) for (const n of now ? [0, 1] : [0]) {
-        // Inside the frame, on the smallest phone too.
-        const x = (wind > 0 ? Math.max(outer.x, cw * 0.08) : outer.x + outer.w - cw * 0.08) + wind * (n * cw * 0.24 + slip * cw * 0.12 + cw * 0.17)
-        const y = grid.box.y + (row + 0.5) * grid.ch
+      const mark = (x: number, y: number, turn: number) => {
         for (const [color, w] of [[INK, 0.15], ["#ffffff", 0.08]] as const) {
+          g.save()
+          g.translate(x, y)
+          g.rotate(turn)
           g.strokeStyle = color
           g.lineWidth = cw * w
           g.beginPath()
-          g.moveTo(x - wind * cw * 0.1, y - cw * 0.17)
-          g.lineTo(x + wind * cw * 0.07, y)
-          g.lineTo(x - wind * cw * 0.1, y + cw * 0.17)
+          g.moveTo(-cw * 0.1, -cw * 0.17)
+          g.lineTo(cw * 0.07, 0)
+          g.lineTo(-cw * 0.1, cw * 0.17)
           g.stroke()
+          g.restore()
         }
+      }
+      if (takes !== "row") for (const col of now ? [1, 2.5, 4] : [2.5]) for (const n of now ? [0, 1] : [0]) mark(grid.box.x + (col + 0.5) * cw, Math.max(outer.y, cw * 0.08) + n * cw * 0.24 + slip * cw * 0.12 + cw * 0.17, Math.PI / 2)
+      if (takes !== "column") for (const row of now ? [1, 2.5, 4] : [2.5]) for (const n of now ? [0, 1] : [0]) {
+        // Inside the frame, on the smallest phone too.
+        const x = (wind > 0 ? Math.max(outer.x, cw * 0.08) : outer.x + outer.w - cw * 0.08) + wind * (n * cw * 0.24 + slip * cw * 0.12 + cw * 0.17)
+        const y = grid.box.y + (row + 0.5) * grid.ch
+        if (!board.level.parts) mark(x, y, wind > 0 ? 0 : Math.PI)
+        // To both sides: at each edge, on its way out.
+        else for (const out of [-1, 1]) mark(outer.x + outer.w / 2 + out * (outer.w / 2 - cw * (0.3 + n * 0.24)), y, out > 0 ? 0 : Math.PI)
       }
     }
     g.restore()

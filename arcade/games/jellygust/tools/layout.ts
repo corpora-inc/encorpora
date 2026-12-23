@@ -8,13 +8,15 @@
 
 import { walkGame } from "../../../parts/layout-tool/index.ts"
 import { FINDS } from "../src/core/finds.ts"
-import { LEVELS, levelOf, PLACES } from "../src/core/levels.ts"
+import { BEYOND, LEVELS, levelOf, PLACES, UNDER } from "../src/core/levels.ts"
+import { ALL_SEEN } from "../src/game/seam.ts"
 import { CARDS } from "../src/game/words.ts"
 import { SAVE } from "../src/save.ts"
 
 const longest = (list: readonly string[]) => list.reduce((best, x, i) => (x.length > (list[best] ?? "").length ? i : best), 0)
 const FIND = longest(FINDS)
 const PLACE = longest(PLACES.map((p) => p.name))
+const SKY = longest(BEYOND.map((p) => p.name))
 /** The level that asks for the most things at once; of several the last, so that nearly everything is owned by then and the basket has its longest word. */
 const asks = (n: number) => {
   const l = levelOf(n)
@@ -28,18 +30,18 @@ later.suns.fill(0, MOST)
 later.seeds = 420
 later.rounds = 160
 later.chain = 12
-later.seen = 4095
+later.seen = ALL_SEEN
 later.rests = 9
 later.news = ["place:8", `find:${FIND}`]
 
-/** Past the last garden, whose name is the longest, with a level of three figures. */
+/** Under the sky with the longest name, with a level of three figures. */
 const all = SAVE.empty()
 all.suns.fill(3)
-all.far = 58
+all.far = UNDER * SKY + 3
 all.seeds = 1e5
 all.rounds = 500
 all.chain = 24
-all.seen = 4095
+all.seen = ALL_SEEN
 
 /** Seconds for the last chain and the cheer, on a machine that draws slowly. */
 const SLOW = 30
@@ -105,6 +107,21 @@ await walkGame({ dir: new URL("..", import.meta.url), name: "layout", query: "re
   await w.sweep("moment")
   await w.host("resume()")
   await w.see(".level-card")
+
+  // The gardens' own ideas in play: the sign with the gust next, and the gust itself, held still. Then each sky.
+  for (const [level, name, blow] of [[3, "gust", true], [41, "bells", true], [57, "dusk", true], [73, "moon", true], ...BEYOND.map((s, i) => [LEVELS + 1 + i * UNDER + 5, s.id, i % 3 === 0] as const)] as const) {
+    await w.test(`T.start(${level - 1})`)
+    await w.see(".hud:not([hidden])")
+    await w.rest(1000)
+    await w.test("T.windy()")
+    await w.sweep(`${name}, gust next`)
+    if (!blow) continue
+    await w.test("T.go()")
+    await w.rest(420)
+    await w.host("pause()")
+    await w.sweep(`${name}, blowing`)
+    await w.host("resume()")
+  }
 
   await w.seed(all)
   await w.see(".tile.gardens .tile-sub")

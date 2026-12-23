@@ -11,15 +11,15 @@ import { Governor, runLoop, Waits } from "../../../../parts/loop/index.ts"
 import { Fresh, Rng } from "../../../../parts/rng/index.ts"
 import { take, wireHost } from "../../../../parts/seam/index.ts"
 import { badge, cardActions, cardTitle, closeButton, collection, clockText, endRows, fill, fitWordmark, h, homeFoot, howTo, icon, level, menuSheet, momentCard, pager, playButton, playRooms, progressBar, type Rect, resultCard, Shell, syncOffer, tile, titleRooms, topbar, wordmark } from "../../../../parts/shell/index.ts"
-import { BELL, beside, type Board, CLOCK, COLS, colAt, KITE, type Left, ROWS, rowAt, SLEEPER, type Swap } from "../core/board.ts"
+import { BELL, beside, WHIRL, type Board, CLOCK, COLS, colAt, KITE, type Left, ROWS, rowAt, SLEEPER, type Swap } from "../core/board.ts"
 import { CHILDREN, choose } from "../core/children.ts"
 import { FINDS, grown, growing } from "../core/finds.ts"
-import { EACH, LEVELS, PLACES, placeOf } from "../core/levels.ts"
+import { BEYOND, EACH, LEVELS, PLACES, placeOf, skyOf } from "../core/levels.ts"
 import { levelOpen, nextLevel, totalSuns } from "../save.ts"
 import { type KiteId, WARDROBE } from "../wardrobe.ts"
-import { CALM, drawBell, drawClock, drawFind, drawIsland, drawJelly, drawKite, drawMark, drawMist, drawSky, drawSleeper, drawSock, INK, JELLIES, type Mark, SKIES } from "./art.ts"
+import { CALM, drawBell, drawClock, drawFind, moveFind, POKE_S, drawIsland, drawJelly, drawKite, drawMark, drawMist, drawSky, drawSleeper, drawPower, drawSock, drawWay, INK, JELLIES, type Mark, SKIES, type Way } from "./art.ts"
 import { LESSON, paintTwist, SAID } from "./lesson.ts"
-import { bitOf, MIST_SEEN, Seam, type Twist, twistsOf } from "./seam.ts"
+import { bitOf, MIST_SEEN, Seam, scoreOf, type Twist, twistsOf } from "./seam.ts"
 import { Sound } from "./sound.ts"
 import { Stage } from "./stage.ts"
 import { CARDS, doneLines, WORDS } from "./words.ts"
@@ -71,7 +71,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   const suns = (n: number, size: number) => h("span", { class: "suns", label: `${n} of 3 suns`, attrs: { role: "img" } }, ...[0, 1, 2].map((i) => mark(i < n ? "sun" : "sun-off", size, i < n ? "#ef9a1a" : "#8a83ac")))
   const close = () => closeButton(shell, mark("close", 20), showHome)
   const lines = new Fresh<string>(30)
-  const placeName = (n: number) => (n < LEVELS ? (PLACES[placeOf(n)]?.name ?? "") : CARDS.beyond)
+  const placeName = (n: number) => (n < LEVELS ? (PLACES[placeOf(n)]?.name ?? "") : (BEYOND[skyOf(n)]?.name ?? ""))
 
   // ─── The board ─────────────────────────────────────────────────────────────
 
@@ -112,18 +112,15 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       if (awake.length > 0) sound.wake(awake.length)
       else if (stirred.length > 0) sound.stir()
       stage.burst(grid, step)
-      if (chain >= 2 && cells.length > 0) {
-        const { x, y } = centerOf(grid, cells[cells.length >> 1]?.cell ?? 14)
-        stage.pops.add(`×${chain}`, x, y, grid.cw * Math.min(1, 0.5 + chain * 0.07), POP, { key: "chain" })
-      }
+      if (chain >= 2 && cells.length > 0) stage.count(chain, cells[cells.length >> 1]?.cell ?? 14, grid, POP)
       const words = cells.length === 0 ? null : chain === 3 ? WORDS.three : chain === 4 ? WORDS.four : chain === 6 ? WORDS.six : null
-      if (words) stage.pops.add(lines.from(words), grid.outer.x + grid.outer.w / 2, grid.outer.y + grid.outer.h * 0.36, grid.cw * 0.62, POP, { big: true })
+      if (words) stage.say(lines.from(words), grid, POP)
       refreshHud()
     },
     landed: (many) => sound.settle(Math.min(0.7, 0.2 + many * 0.06)),
     mixed: () => {
       sound.shuffle()
-      stage.pops.add(lines.from(WORDS.mixed), grid.outer.x + grid.outer.w / 2, grid.outer.y + grid.outer.h / 2, grid.cw * 0.7, POP, { big: true })
+      stage.say(lines.from(WORDS.mixed), grid, POP)
     },
     done: () => {
       refreshHud()
@@ -133,12 +130,10 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
         end()
         return
       }
-      // The first breeze or whirl is explained where it stands.
-      if (board?.at.some((p) => p !== null && p.kind < KITE && p.power > 0) && !seam.seen(bitOf("power")) && !shell.sheetOpen && shell.name === "play") {
-        queued = null
-        showTwist(["power"])
-        return
-      }
+      // The first breeze or whirl swells where it stands, and nothing stops: soon the hand shows its use.
+      const novel = !seam.seen(bitOf("power")) && (board?.at.some((p) => p !== null && p.kind < KITE && p.power > 0) ?? false)
+      if (novel && !stage.novel) shell.canvas.setAttribute("aria-label", SAID.power)
+      stage.novel = novel
       const next = queued
       queued = null
       if (next) swap(...next)
@@ -233,7 +228,14 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     idle = 0
     if (stage.busy) {
       // Asked for while others still tumble: done when they rest, if these two are at rest for good.
-      if (stage.settled(a) && stage.settled(b)) queued = [a, b]
+      // Anything else is answered: they shake their heads.
+      const can = stage.settled(a) && stage.settled(b) && now.canTouch(a, b)
+      const not = can ? queued : ([a, b] as const)
+      if (can) queued = [a, b]
+      if (not && !(can && not[0] === a && not[1] === b)) {
+        stage.no(...not)
+        sound.back(up(not[0]))
+      }
       return
     }
     stage.hint = null
@@ -251,6 +253,8 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       return
     }
     if (wind !== 0) sound.gust()
+    // Used once by the child's own hand, it needs no showing.
+    if (played.steps[0]?.fired.length) seam.see(bitOf("power"))
     seam.keep(now, a, b)
     swaps = seam.save.left.find((l) => l.n === now.level.n)?.swaps ?? swaps
     // What this swap won is kept now; the card waits until it has been seen.
@@ -360,11 +364,27 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   /** Seconds it has looked at the picture that is up. */
   let looked = 0
   let moving: ((dt: number) => void) | null = null
+  /** A find that was touched, and does its thing. */
+  let poke: { readonly i: number; readonly art: HTMLCanvasElement; t: number } | null = null
+  const poked = (dt: number) => {
+    if (!poke) return
+    poke.t += dt
+    const { i, art, t } = poke
+    const c = art.getContext("2d")
+    const s = art.width
+    if (t >= POKE_S) poke = null
+    if (!c) return
+    c.setTransform(1, 0, 0, 1, 0, 0)
+    c.clearRect(0, 0, s, s)
+    c.translate(s / 2, s / 2)
+    moveFind(c, FINDS[i] ?? FINDS[0], s * 0.44, poke ? t : 0, calm())
+  }
   runLoop(arcade, {
     waits,
     governor,
     held: () => shell.sheetOpen && shell.name === "play" && moving === null,
     covered: () => shell.covered,
+    always: poked,
     update: (dt) => {
       if (shell.sheetOpen) {
         moving?.(dt)
@@ -381,9 +401,12 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       if (!board || !live() || stage.busy) return
       idle += dt
       const first = board.level.n === 0 && board.used < 2
-      if (!stage.hint && idle > (first ? FIRST_HINT_S : HINT_S)) {
-        stage.hint = first ? board.lesson() : board.hint()
-        stage.hand = first
+      if (!stage.hint && idle > FIRST_HINT_S) {
+        const use = !first && stage.novel ? board.usesPower() : null
+        if (first || use || idle > HINT_S) {
+          stage.hint = first ? board.lesson() : (use ?? board.hint())
+          stage.hand = first || use !== null
+        }
       }
       if (pilot && idle > 0.9) swap(...choose(board, CHILDREN.careless, pilot))
     },
@@ -476,7 +499,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
         goal("kites", l.kites.length > 0, () => kiteArt(kite(), 28), "Kites"),
         goal("sleepers", l.sleepers.length > 0, () => middle(28, 0.4, (c, r) => drawSleeper(c, r, 1, 0.2)), "Sleepers"),
         goal("basket", l.basket !== null, () => middle(28, 0.4, (c, r) => drawJelly(c, l.basket?.kind ?? 0, r, 0, CALM)), JELLIES[l.basket?.kind ?? 0]?.name ?? ""),
-        goal("bells", l.bells.length > 0, () => middle(28, 0.4, (c, r) => drawBell(c, l.bells[0]?.kind ?? 0, r, 0)), "Bells"),
+        l.bells.length > 0 ? bellGoal(board, 26, seen !== null && left.bells < seen.bells) : null,
         goal("clocks", l.clocks.length > 0, () => middle(28, 0.4, (c, r) => drawClock(c, r, 0)), "Seed clocks"),
       ].filter((x) => x !== null),
     )
@@ -489,9 +512,11 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     vane.hidden = until === null
     if (until !== null) {
       const way = board.nextWind
-      vane.setAttribute("aria-label", until === 0 ? `The wind blows ${way > 0 ? "right" : "left"} with this swap` : `The wind blows ${way > 0 ? "right" : "left"} in ${until + 1} swaps`)
+      const side: Way = way > 0 ? "right" : "left"
+      const ways: readonly Way[] = l.parts ? ["left", "right"] : l.takes === "row" ? [side] : l.takes === "column" ? ["down"] : [side, "down"]
+      vane.setAttribute("aria-label", `The wind blows ${ways.join(" and ")} ${until === 0 ? "with this swap" : `in ${until + 1} swaps`}${l.tips ? `; everything falls ${board.up ? "up" : "down"}` : ""}`)
       vane.className = `vane${until === 0 ? " now" : ""}`
-      vane.replaceChildren(icon(56, (c, s) => drawSock(c, s, until, l.gust, way, 0)), h("span", { class: "puffs" }, ...Array.from({ length: l.gust - 1 }, (_, i) => h("i", { class: i < l.gust - 1 - until ? "on" : "" }))))
+      vane.replaceChildren(icon(50, (c, s) => drawSock(c, s, until, l.gust, way, 0)), ...ways.map((w) => icon(34, (c, s) => drawWay(c, s, w), "icon way")), l.tips ? icon(34, (c, s) => drawWay(c, s, board?.up ? "up" : "down", "#ffc53d"), "icon way") : "", h("span", { class: "puffs" }, ...Array.from({ length: l.gust - 1 }, (_, i) => h("i", { class: i < l.gust - 1 - until ? "on" : "" }))))
     }
     const all = [...l.mist].filter((m) => m > 0).length + l.kites.length + l.sleepers.length + (l.basket?.count ?? 0) + l.bells.length + l.clocks.length
     const some = Object.values(left).reduce((a, b) => a + b, 0)
@@ -526,12 +551,12 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
         shell.button("primary", { on: () => shell.closeSheet() }, h("span", { text: "Keep going" })),
         shell.button("secondary", { on: () => {
           seam.drop(now)
-          seam.endRound(now.freed)
+          seam.endRound(scoreOf(now))
           start(n)
         } }, h("span", { text: "Start again" })),
         // The level is kept as it stands: Play comes back to it.
         shell.button("secondary", { on: () => {
-          seam.endRound(now.freed)
+          seam.endRound(scoreOf(now))
           showHome()
         } }, h("span", { text: "Home" })),
       ),
@@ -544,7 +569,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     const [kind, id = ""] = key.split(":")
     if (kind === "find") return h("div", { class: "new" }, findArt(Number(id), 76, "new-art"), h("span", { text: FINDS[Number(id)] ?? "" }))
     if (kind === "kite") return h("div", { class: "new" }, kiteArt(id as KiteId, 76, "new-art"), h("span", { text: WARDROBE.find("kite", id)?.name ?? "" }))
-    if (kind === "place" || kind === "beyond") return h("div", { class: "new wide-new" }, placeArt(kind === "place" ? Number(id) : 9, 132, 76), h("span", { text: kind === "place" ? (PLACES[Number(id)]?.name ?? "") : CARDS.beyond }))
+    if (kind === "place" || kind === "beyond") return h("div", { class: "new wide-new" }, placeArt(Number(id), 132, 76), h("span", { text: (kind === "place" ? PLACES : BEYOND)[Number(id)]?.name ?? "" }))
     return null
   }
   let cardTitleText = ""
@@ -565,7 +590,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       "result",
       resultCard(
         `level-card${won ? "" : " calm-card"}`,
-        [cardTitle(cardTitleText), won ? suns(n, 52) : wasLeft(was), cardNews.length > 0 ? h("div", { class: "news" }, ...cardNews.map(newsArt)) : null, toward],
+        [cardTitle(cardTitleText), h("div", { class: "did" }, won ? suns(n, 46) : wasLeft(was), deed(was)), cardNews.length > 0 ? h("div", { class: "news" }, ...cardNews.map(newsArt)) : null, toward],
         [
           cardActions(
             shell.button("secondary round", { label: "Home", on: showHome }, mark("home", 26)),
@@ -579,6 +604,23 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     refreshOffer()
     if (pilot) waits.after(2.5, () => start(nextUp), "pilot")
   }
+  /** One bell for each that has still to ring, with the jelly it rings for. */
+  function bellGoal(b: Board, size: number, fell: boolean): HTMLElement {
+    const kinds = b.at.flatMap((p) => (p?.kind === BELL ? [p.power] : []))
+    const names = kinds.map((k) => JELLIES[k]?.name ?? "").join(" and ")
+    return h("span", { class: `goal bells${kinds.length === 0 ? " met" : ""}${fell ? " fell" : ""}`, label: kinds.length === 0 ? "Bells: done" : `Bells: ${kinds.length} to go, for ${names}`, attrs: { role: "img", "data-kinds": kinds.join(" ") } }, ...(kinds.length === 0 ? [middle(size, 0.4, (c, r) => drawBell(c, b.level.bells[0]?.kind ?? 0, r, 0)), mark("check", 20, "#1f8a4c")] : kinds.map((k) => middle(size, 0.43, (c, r) => drawBell(c, k, r, 0)))))
+  }
+  /** One true thing the child did on this board: a picture and its number, as the board counted it. */
+  function deed(b: Board): HTMLElement | null {
+    const chain = () => [mark("chain", 26, "#5b54a0"), `×${b.best}`, `The longest chain: ${b.best}`] as const
+    const [art, text, label] =
+      b.best >= 4 ? chain()
+      : b.blew >= 8 ? ([mark("wind", 28, "#2f7fc4"), String(b.blew), `Taken by one gust: ${b.blew}`] as const)
+      : b.whirls > 0 ? ([middle(30, 0.34, (c, r) => drawPower(c, WHIRL, r, 0)), String(b.whirls), `Whirls made: ${b.whirls}`] as const)
+      : b.best >= 2 ? chain()
+      : ([middle(30, 0.4, (c, r) => drawJelly(c, b.level.cast[0] ?? 0, r, 0, CALM)), String(b.freed), `Jellies set free: ${b.freed}`] as const)
+    return h("span", { class: "deed", label, attrs: { role: "img" } }, art, h("strong", { text }))
+  }
   /** What the garden still wanted, as pictures. */
   function wasLeft(was: Board): HTMLElement {
     const { left, level: l } = was
@@ -587,7 +629,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       some(left.mist, () => mistArt(l, 40)),
       some(left.kites, () => kiteArt(kite(), 40)),
       some(left.sleepers, () => middle(40, 0.4, (c, r) => drawSleeper(c, r, 1, 0.2))),
-      some(left.bells, () => middle(40, 0.4, (c, r) => drawBell(c, l.bells[0]?.kind ?? 0, r, 0))),
+      left.bells > 0 ? bellGoal(was, 38, false) : null,
       some(left.clocks, () => middle(40, 0.4, (c, r) => drawClock(c, r, 0))),
       some(left.basket, () => middle(40, 0.4, (c, r) => drawJelly(c, l.basket?.kind ?? 0, r, 0, CALM))))
   }
@@ -657,14 +699,29 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     shell.show(
       "gardens",
       topbar(h("div", { class: "badges" }, badge(mark("sun", 22, "#ef9a1a"), String(totalSuns(s)), "Suns"), s.chain > 1 ? badge(mark("chain", 22, "#5b54a0"), `×${s.chain}`, "Longest chain") : null), close()),
-      pager(shell, { prev: mark("prev", 24), next: mark("next", 24), title: p < PLACES.length ? (PLACES[p]?.name ?? "") : CARDS.beyond, sub: `${p + 1} of ${PLACES.length + 1}`, turn: (by) => showLevels(p + by) }),
+      pager(shell, { prev: mark("prev", 24), next: mark("next", 24), title: placeName(first), sub: `${p + 1} of ${PLACES.length + 1}`, turn: (by) => showLevels(p + by) }),
       fill("plots", h("div", { class: "levels" }, ...cells)),
     )
   }
   function showGarden(): void {
     const have = grown(seam.save.seeds)
     sound.to("shelf")
-    shell.show("garden", topbar(h("div", { class: "badges" }, badge(mark("garden", 22, "#2f8f63"), `${have}/${FINDS.length}`, "Finds")), close()), fill("", collection(FINDS.map((name, i) => (i < have ? h("span", { class: "find", label: name, attrs: { role: "img" } }, findArt(i, 96, "leaf-art")) : null)))))
+    const said = h("span", { class: "find-name", attrs: { "aria-live": "polite" } })
+    const next = growing(seam.save.seeds)
+    shell.show(
+      "garden",
+      topbar(h("div", { class: "badges" }, badge(mark("garden", 22, "#2f8f63"), `${have}/${FINDS.length}`, "Finds"), said), close()),
+      fill("", collection(FINDS.map((name, i) => {
+        // The next few are there as shapes, the first with how near it is.
+        if (i >= have) return i < have + 3 ? h("span", { class: "find shade-find", label: "Still to come", attrs: { role: "img" } }, h("span", { class: "shade" }, findArt(i, 96, "leaf-art")), i === have && next ? progressBar(next.share, 0.04) : null) : null
+        const art = findArt(i, 96, "leaf-art")
+        return shell.button("find", { label: name, quiet: true, on: () => {
+          said.textContent = name
+          sound.pick(i % 8, 0)
+          poke = { i, art, t: 0 }
+        } }, art)
+      }))),
+    )
   }
   function showLooks(): void {
     const wearing = kite()
@@ -777,9 +834,9 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     problems: refreshOffer,
     timeUp: () => {
       // A level cut short is kept as it stands; what it reached still counts.
-      const freed = board?.freed ?? 0
+      const score = board ? scoreOf(board) : 0
       leavePlay()
-      seam.endRound(freed)
+      seam.endRound(score)
       showEnd()
       draw()
     },
@@ -793,10 +850,30 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     board: () => board,
     stage,
     start,
+    swap,
     visit: seam.visit,
+    /** The next swap is the gust's. */
+    windy: () => {
+      if (!board) return
+      const wait = board.untilGust ?? 0
+      board.used += wait
+      board.given += wait
+      stage.hint = null
+      refreshHud()
+    },
+    /** A chain of so many links, shown and not played. */
+    chain: (links: number) => {
+      const from = [13, 14, 15]
+      stage.play(20, 26, { wind: 0, up: false, crept: null, tuned: [], drifted: null, shuffled: null, steps: Array.from({ length: links }, (_, i) => ({ chain: i + 1, cleared: from.map((cell) => ({ cell, piece: { id: -1, kind: i % 6, power: 0 } })), made: [], fired: [], mist: [], stirred: [], gone: [], landed: [], slides: [], fresh: [] })) })
+    },
+    /** A swap that does what the garden asks. */
+    go: () => {
+      if (board) swap(...board.lesson())
+    },
     /** The card that is up at its fullest: the longest line it could have, and this news. */
     fullest: (news: readonly string[]) => {
       if (!last) return
+      last.board.best = 24
       cardTitleText = [...(last.won ? doneLines(last.board.level) : WORDS.out)].sort((a, b) => b.length - a.length)[0] ?? ""
       cardNews = news
       showCard(true)

@@ -7,7 +7,8 @@ import { LEVELS, RULE } from "./core/levels.ts"
 /** A level in the middle: the seed and the swaps are the whole of it. */
 export type Left = { readonly rule: number; readonly n: number; readonly seed: number; readonly extra: number; readonly swaps: readonly number[] }
 export const left = kept<Left>({
-  max: 4,
+  // More than a child leaves half done: none is ever pushed out unsaid.
+  max: 12,
   same: (a, b) => a.n === b.n,
   read: (v) => {
     const o = readObject(v)
