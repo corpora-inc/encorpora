@@ -81,7 +81,13 @@ test("time up after any move of any mode: play comes back to exactly that move",
       state.over = true
       desk.timeUp()
       const back = await again(seam)
-      back.desk.playNext()
+      // Play goes on with a level. A run or a day's pool from before waits behind its own button.
+      if (mode === "level") back.desk.playNext()
+      else {
+        assert.equal(back.desk.next.kind, "level")
+        if (mode === "endless") back.desk.startEndless()
+        else back.desk.startDaily()
+      }
       assert.equal(back.desk.current?.kind, mode)
       assert.deepEqual(back.desk.game?.toData(), at, `${mode}, ${stop} moves in`)
     }
@@ -120,7 +126,7 @@ test("time up on the No room card: the host hears the points, the best is kept, 
   assert.deepEqual(of("round.end").map((c) => c.input), [score])
   assert.equal(seam.save.best, score)
   const back = await again(seam)
-  back.desk.playNext()
+  back.desk.startEndless()
   assert.equal(back.desk.game?.over, "stuck")
   assert.equal(back.desk.game?.score, score)
   const done = back.desk.finish()
@@ -140,7 +146,7 @@ test("a day's pool left unfinished opens on a later day, before today's has been
   desk.leave()
   const back = await again(seam)
   assert.equal(back.desk.daily, null)
-  back.desk.playNext()
+  back.desk.startDaily()
   assert.equal(back.desk.current?.kind, "daily")
   assert.deepEqual(back.desk.game?.toData(), at)
   playOut(back.desk)
@@ -154,7 +160,7 @@ test("a day's pool left unfinished opens on a later day, before today's has been
     delete kept.seed
     delete kept.par
   }
-  old.desk.playNext()
+  old.desk.startDaily()
   assert.deepEqual(old.desk.game?.toData(), at)
 })
 
@@ -443,5 +449,68 @@ test("time up as the winning piece lands: what the pool opened is told on the ne
   const next = await again(seam)
   assert.ok(next.seam.save.untold.includes("open"))
   next.desk.playNext()
-  assert.equal(next.desk.current?.kind, "endless", "and Play goes there")
+  assert.equal(next.desk.current?.kind, "level", "a visit begins with the levels")
+  playOut(next.desk)
+  assert.equal(next.desk.news()[0]?.kind, "open")
+  next.desk.playNext()
+  assert.equal(next.desk.current?.kind, "endless", "and then Next goes there")
+})
+
+test("a run left unfinished never takes over Play: a new visit goes on with the pools, and the run waits on its tile", async () => {
+  const { desk, seam } = await table()
+  for (let i = 0; i < 9; i++) recordWin(seam.save, i, 2, 9)
+  desk.startEndless()
+  for (let i = 0; i < 6; i++) move(desk)
+  const at = desk.game?.toData()
+  desk.leave()
+  assert.equal(desk.kept?.mode, "endless", "in the same visit it is what Continue opens")
+  const back = await again(seam)
+  assert.equal(back.desk.kept, null)
+  back.desk.playNext()
+  assert.equal(back.desk.current?.kind === "level" && back.desk.current.level.number, 10)
+  back.desk.startEndless()
+  assert.deepEqual(back.desk.game?.toData(), at)
+})
+
+test("a look earned in a run is told whatever ends it: left for the menu, time up, or a pool started again", async () => {
+  for (const how of ["leave", "time up", "again"] as const) {
+    const { desk, seam, state } = await table()
+    for (let i = 0; i < 4; i++) recordWin(seam.save, i, 1, 9)
+    if (how === "again") desk.startLevel(level(8))
+    else desk.startEndless()
+    // Friends freed on the way: a look by friends, a treasure by how many. In a run, a look by its points too.
+    if (how === "again") for (let i = 0; i < 8; i++) desk.settle({ outcome: { ...(desk.game as Game).board.sweep(new Uint16Array(8)), freed: [{ x: 0, y: 0, who: i }, { x: 1, y: 0, who: i }] }, tide: [] })
+    else {
+      move(desk)
+      ;(desk.game as Game).score = 1600
+    }
+    if (how === "leave") desk.leave()
+    else if (how === "again") desk.restart()
+    else {
+      state.over = true
+      desk.timeUp()
+    }
+    const want = how === "again" ? ["look:splash:fish", "look:pieces:moonstone", "treasure:castle"] : ["look:pieces:ember"]
+    for (const word of want) assert.ok(seam.save.untold.includes(word), `${how}: ${word} waits (${seam.save.untold.join()})`)
+    const back = await again(seam)
+    back.desk.startLevel(level(1))
+    playOut(back.desk)
+    assert.ok(back.desk.news().some((n) => n.kind === "look"), `${how}: told on the next card`)
+  }
+})
+
+test("what a card has shown is not told again with the next, though the run it came in was started over", async () => {
+  const { desk, seam } = await table()
+  for (let i = 0; i < 4; i++) recordWin(seam.save, i, 1, 9)
+  desk.startEndless()
+  move(desk)
+  ;(desk.game as Game).score = 1600
+  desk.restart()
+  assert.deepEqual(seam.save.untold, ["look:pieces:ember"])
+  desk.finish()
+  assert.equal(desk.news().length, 1)
+  desk.startEndless()
+  move(desk)
+  desk.finish()
+  assert.deepEqual(desk.news(), [])
 })

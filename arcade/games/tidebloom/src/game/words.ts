@@ -29,7 +29,7 @@ export const WORDS = {
   /** An endless run over. */
   run: ["What a swim!", "Good long swim!", "Swim, swam, swum!", "Splashing run!", "Time for a rest!", "What a ride!", "Waves and waves!", "Back to shore!", "Sandy toes!", "Salty hair!", "A sea of splashes!", "Ahoy, land!", "Dry land again!", "Towel time!", "Bye for now, sea!", "Out you hop!"],
   /** An endless pool with no place for a piece. */
-  full: ["No room!", "Out of room!", "None of these fit!", "Nowhere to land!", "A tight spot!", "Too snug for these!", "Not one fits!", "Where would it go?", "No gap this shape!", "Bump! No space.", "These are too big!", "Stuck like a limpet!", "What a full pool!", "Packed in tight!", "Snug as a clam!", "Chock-a-block!", "Squeezed in!", "Not a gap left!", "Full to the brim!", "Wall to wall!"],
+  full: ["No room!", "Out of room!", "Nowhere to land!", "A tight spot!", "Bump! No space.", "Stuck like a limpet!", "Boop! No way in.", "What a squeeze!", "No landing spot!", "No more room!", "Can't squeeze in!", "The pool says no!", "None of these fit!", "Too snug for these!", "These are too big!", "This one won't fit!", "Where would it go?", "No gap this shape!", "What a full pool!", "Packed in tight!", "Snug as a clam!", "Chock-a-block!", "Squeezed in!", "Not a gap left!", "Full to the brim!", "Wall to wall!"],
 } as const
 
 export type WordKind = keyof typeof WORDS
@@ -46,6 +46,8 @@ export type Facts = {
   readonly tiles?: number
   readonly open?: number
   readonly filled?: number
+  /** Pieces left in the tray. */
+  readonly pieces?: number
   /** Of the whole run. */
   readonly moves?: number
   readonly lines?: number
@@ -53,6 +55,8 @@ export type Facts = {
 
 const freed = (f: Facts) => (f.friends ?? 0) > 0
 const crowded = (f: Facts) => (f.filled ?? 0) >= 0.7
+const several = (f: Facts) => (f.pieces ?? 0) > 1
+const single = (f: Facts) => f.pieces === 1
 const packed = (f: Facts) => f.open === 0
 /** The lines that are not always true, and when they are. Any other is true whenever its kind is said. */
 export const WHEN: Readonly<Record<string, (f: Facts) => boolean>> = {
@@ -68,6 +72,12 @@ export const WHEN: Readonly<Record<string, (f: Facts) => boolean>> = {
   "Splashing run!": (f) => (f.lines ?? 0) >= 3,
   "Waves and waves!": (f) => (f.lines ?? 0) >= 6,
   "A sea of splashes!": (f) => (f.lines ?? 0) >= 15,
+  "None of these fit!": several,
+  "Too snug for these!": several,
+  "These are too big!": several,
+  "This one won't fit!": single,
+  "Where would it go?": single,
+  "No gap this shape!": single,
   "What a full pool!": crowded,
   "Packed in tight!": crowded,
   "Snug as a clam!": crowded,

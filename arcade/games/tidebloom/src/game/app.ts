@@ -18,7 +18,7 @@ import { carefulMove, carelessMove, middleMove } from "../core/players.ts"
 import { Rng } from "../core/rng.ts"
 import { POOLS, shapeByName } from "../core/shapes.ts"
 import { TREASURES, treasuresAt } from "../core/treasures.ts"
-import { endlessOpen, friendsFound, friendsFreed, glowsFound, levelOpen, levelWaiting, nextPool, OPEN_AFTER, today, totalShells, waiting } from "../save.ts"
+import { endlessOpen, friendsFound, friendsFreed, glowsFound, levelOpen, levelWaiting, nextPool, OPEN_AFTER, today, totalShells } from "../save.ts"
 import { type Earn, type Item, nearness, type Shelf } from "../wardrobe.ts"
 import { drawCreature } from "./creatures-art.ts"
 import { coveScene } from "./cove.ts"
@@ -31,6 +31,7 @@ import type { Insets } from "./layout.ts"
 import { PlayView } from "./play.ts"
 import { drawBud, drawKelp, drawPearl } from "./scenery.ts"
 import { type OfferAnswer, Seam, type ShopItem } from "./seam.ts"
+import { moves } from "../core/solver.ts"
 import { PIECE_SKINS, POOL_SKINS, pieceSkin, poolSkin, SPLASH_SKINS } from "./skins.ts"
 import type { ScoreState } from "./score.ts"
 import { attachMusic } from "../music.ts"
@@ -507,7 +508,7 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
     showDemo(WORLDS[next.world]?.look ?? "shallows")
     resize()
     const open = endlessOpen(seam.save)
-    const r = waiting(seam.save)
+    const r = desk.kept
     const kept = seam.save.pools
     const resumeText = r ? (r.mode === "level" ? `${r.level} · ${LEVELS[r.level - 1]?.data.name ?? ""}` : r.mode === "endless" ? "Endless" : "The day's pool") : up.kind === "endless" ? "Endless" : up.kind === "daily" ? "Today's pool" : null
     const dailyDone = seam.save.daily.date === today()
@@ -541,7 +542,7 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
           "div",
           { class: "home-row" },
           tile("levels", "Levels", "map", "Levels", () => showMap(next.world)),
-          tile("endless", open ? (kept.endless ? "Endless: carry on" : "Endless") : `Endless: win level ${OPEN_AFTER}`, "endless", open && seam.save.best > 0 ? (seam.save.best < 10_000 ? format(seam.save.best) : short(seam.save.best)) : "Endless", () => startEndless(), open ? null : OPEN_AFTER),
+          tile("endless", open ? (kept.endless ? "Endless: carry on" : "Endless") : `Endless: win level ${OPEN_AFTER}`, "endless", open && kept.endless ? "Go on" : open && seam.save.best > 0 ? (seam.save.best < 10_000 ? format(seam.save.best) : short(seam.save.best)) : "Endless", () => startEndless(), open ? null : OPEN_AFTER),
           tile("today", open ? (kept.daily ? "The day's pool: carry on" : "Today's pool") : `Today's pool: win level ${OPEN_AFTER}`, "today", open && kept.daily ? "Go on" : open && dailyDone ? "Done" : "Today", () => startDaily(), open ? null : OPEN_AFTER, kept.daily !== null || (desk.daily !== null && desk.daily.date === today())),
           tile("cove", "Cove", "cove", `${friendsFound(seam.save)}/${SPECIES.length}`, () => showCove()),
           tile("style", "Wardrobe", "style", "Style", () => {
@@ -1009,7 +1010,7 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
       cells += 1
       if (g.board.grid.isSolid(x, y)) tiles += 1
     }
-    return { friends: g.friends.length, asleep: g.board.count(SLEEPER), tiles, open: g.board.grid.openCells(), filled: tiles / Math.max(1, cells), moves: g.moves, lines: g.lines }
+    return { friends: g.friends.length, asleep: g.board.count(SLEEPER), tiles, open: g.board.grid.openCells(), filled: tiles / Math.max(1, cells), moves: g.moves, lines: g.lines, pieces: g.tray.filter((id) => id !== null).length }
   }
 
   function showWon(): void {
@@ -1342,10 +1343,21 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
       g.tray[0] = shapeByName("twin-v").id
       table()
       view.place(0, 5, 6)
+    } else if (what === "sprouts") {
+      // Two hands put down on one side: kelp has sprouted on the other.
+      desk.startEndless(true)
+      const g = desk.game as Game
+      for (let i = 0; i < 4; i++) {
+        const [slot, x, y] = moves(g)[0] ?? [0, 0, 0]
+        g.playAhead(slot, x, y)
+      }
+      table()
     } else {
       const g = run()
       // The longest goals there are, for the fullest bar.
-      if (what === "goals") seam.save.goals = { ...seam.save.goals, list: [{ key: "score", need: 10_000 }, { key: "barnacles", need: 20 }, { key: "swell", need: 8 }], met: [false, false, false] }
+      seam.save.pearls = what === "few pearls" ? 0 : 9999
+      if (what === "few pearls") g.score = 0
+      else if (what === "goals") seam.save.goals = { ...seam.save.goals, list: [{ key: "score", need: 10_000 }, { key: "barnacles", need: 20 }, { key: "swell", need: 8 }], met: [false, false, false] }
       else g.over = "stuck"
       table()
       if (what === "summary") showSummary()

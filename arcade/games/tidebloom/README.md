@@ -17,16 +17,26 @@ Two lines at once score four times one; three, nine. So the game rewards
 setting up clears that come one after another, not just taking each one.
 
 In endless there is a **sea star** too: a row splashed is one half of it (it
-shows on the pool's left edge), a column the other (on the top edge). With both, a star opens where
-they cross, washes the water two cells each way around it, wakes who sleeps
-there and scores 100, then 200, up to 500. While a piece is held where it would
-finish a star, the star and its water show. So one corner filled over and over
-brings little, and looking both ways a great deal.
+shows on the pool's left edge), a column the other (on the top edge). With both,
+a star opens where they cross, washes the water two cells each way around it,
+wakes who sleeps there and scores 120. While a piece is held where it would
+finish a star, the star and its water show.
+
+And in endless **kelp sprouts in quiet water**: with each new hand, three small
+sprouts stand in any quarter of the pool where nothing was put down since the
+last one. One piece anywhere in that quarter sends them away, for ten points
+each; a piece held over it makes them bow. Left alone for another hand (the first
+of a run for two), they take root in the very cells where they stood. So filling
+one corner over and over closes the rest of the pool. The star and the kelp are
+what make looking about pay (`src/thinking.test.ts`). A line in endless is worth 5, and a piece 1
+whatever its size, so that a score is worth what it was before there were
+stars.
 
 - **Shells**: the moves set them. Three for finishing at or under the
   level's budget, two for a little over (`twoLine`: half again, at least four
   moves), one for finishing at all. Each tide the pool needed costs a shell,
-  never below one. So a young child finishes every level with a shell and an
+  never below one. A pool gone on so long that one shell is all it can bring
+  gets a hand from the sea every five moves, at no cost. So a young child finishes every level with a shell and an
   older one chases three; the bar shows the moves left before the next
   shell slips.
 - **Levels**: 80 in ten places of eight. The first four are drawn by hand;
@@ -53,13 +63,16 @@ brings little, and looking both ways a great deal.
   has won each of its deals within its line (`src/replay.ts`,
   `tools/deals.ts`). Only the teaching pools keep their own deal.
 - **Play is a tour** (`nextUp` in `src/save.ts`): the next pool not won yet, and
-  after every three of them a run in endless or the day's pool, in turn. With
-  every pool won it goes on all round the sea, first to pools short of three
-  shells. Next, on every card, leads the same way, and a card says so when
-  something opens. New things a card has no room for wait in the save
-  (`untold`) for the next one.
+  now and then the day's pool or endless, in turn: the first when the two have
+  just opened, then when the first place is done and at the end of every third
+  place after it. With every pool won the turn comes after every three, and the
+  tour goes on all round the sea, first to pools short of three shells. A visit
+  begins with the levels: a run or a day's pool left from another visit waits
+  on its own tile. Next, on every card, leads the same way, and a card says so
+  when something opens. News a card has no room for, or that came as no card
+  was shown, waits in the save (`untold`) for the next one.
 - **Endless**: opens after level 3. Hands are always fair, and
-  until 1,500 points one of the three can always clear a line, if there is such
+  until 600 points one of the three can always clear a line, if there is such
   a hand. From 300 points,
   barnacles drift in with each hand; from 1,500, kelp takes root, more and
   more as the score climbs, so every run meets its tide. Friends and pearls
@@ -174,24 +187,28 @@ shells per level and per world. Mean shells, held by `levels.test.ts`:
 
 | | Careless | Middle | Careful |
 |---|---:|---:|---:|
-| Hand-drawn worlds | 1.4 | 2.4 | 3.0 |
+| Hand-drawn worlds | 1.5 | 2.4 | 3.0 |
 | Open sea | 1.1 | 1.5 | 2.1 |
-| Endless, median points | 525 | 3,880 | 11,613 |
+| Endless, median points | 344 | 1,281 | 9,275 |
 
 `src/thinking.test.ts` holds that thinking pays. The shared simulated children
 (`arcade/parts/children`), 200 runs and 160 pools of each place, on average; the
-first six have no thought in them:
+first ten have no thought in them:
 
 | | Endless, points | Sunny Shallows, shells | Coral Garden, shells | Barnacle Bay, shells | Moonlit Kelp, shells |
 |---|---:|---:|---:|---:|---:|
-| tapper | 234.96 | 1.29 | 1.38 | 1.06 | 1.24 |
-| key-holder | 681.67 | 1.25 | 1.25 | 1.25 | 1.25 |
-| sweeper | 242.57 | 1.25 | 1.38 | 1.13 | 1.13 |
-| column by column | 685.08 | 1.13 | 1.13 | 1 | 1.25 |
-| from the last place | 710.79 | 1.38 | 1.25 | 1.25 | 1.25 |
-| out from the corner | 797.98 | 1.5 | 1.75 | 1 | 1.25 |
-| careless | 1327.95 | 2.08 | 1.79 | 1.46 | 1.53 |
-| careful | 4193.93 | 2.66 | 2.27 | 2.37 | 2.17 |
+| tapper | 259.07 | 1.28 | 1.38 | 1.04 | 1.2 |
+| key-holder | 263.18 | 1.29 | 1.29 | 1.14 | 1.37 |
+| sweeper | 219.99 | 1.13 | 1.33 | 1.13 | 1.13 |
+| column by column | 222.85 | 1.05 | 1.24 | 1.08 | 1.09 |
+| from the last place | 264.98 | 1.29 | 1.4 | 1.09 | 1.17 |
+| out from the corner | 402.17 | 1.3 | 1.39 | 1 | 1.14 |
+| biggest, first gap | 299.89 | 1.46 | 1.24 | 1.08 | 1.24 |
+| biggest, by columns | 310.9 | 1.18 | 1.28 | 1.13 | 1.25 |
+| biggest, last gap | 299.71 | 1.25 | 1.24 | 1.18 | 1.3 |
+| biggest, corner out | 456.65 | 1.38 | 1.29 | 1.27 | 1.18 |
+| careless | 715.48 | 2.11 | 1.79 | 1.43 | 1.51 |
+| careful | 1673.63 | 2.6 | 2.34 | 2.26 | 2 |
 
 ## What is new, and when
 
@@ -199,19 +216,20 @@ first six have no thought in them:
 and loaded between them, with no points and no problems, by a child who taps
 only Play and Next. `career.test.ts` holds that each of the first ten visits
 brings something new, that no more than five in a row bring nothing before the
-fiftieth, and that in any ten visits Play goes to endless and to at least four
-other places, for all three children. How many new things so far, and the last
+fiftieth, that every visit begins with a level, and that the turns elsewhere
+cost no more than a tenth of the pools won by visits 10 and 60 when Play never
+left the levels. How many new things so far, and the last
 few of them:
 
 | Session | Careless | Middle | Careful |
 |---:|---|---|---|
-| 1 | 14: pool First Splash, pool Two Sleepers, pool Up and Down | 14: pool First Splash, pool Two Sleepers, pool Up and Down | 14: pool First Splash, pool Two Sleepers, pool Up and Down |
-| 5 | 27: pool Make Waves, pool Shallows Party, pool First Bloom | 35: pool Shallows Party, pool First Bloom, friend Seahorse | 29: friend Urchin, friend Sea lion pup, treasure Mermaid's mirror |
-| 10 | 49: friend Otter pup, place Barnacle Bay, pool Coral Crown | 53: pool Twin Pools, treasure Glow lantern, pool Swell Garden | 51: pool First Bloom, friend Glow squid, friend Seahorse |
-| 20 | 73: pool Puffer Pals, friend Lanternfish, pool Kelp Maze | 82: pool Kelp Knots, pool Puffer Pals, pool Kelp Maze | 74: goal 3 lines at once, goal Swell ×5, pool Coral Crown |
-| 50 | 117: treasure Moon crystal, pool Snow Drift, pool Two Floes | 137: pool The Big Thaw, pool First Pearl, treasure Ship's wheel | 121: pool Evening Swim, pool Warm Stones, pool Long Shadows |
-| 100 | 161: treasure Paper boat, goal Swell ×5, goal Cut 12 kelp | 175: goal Find 8 pearls, treasure Treasure chest, goal 4 lines at once | 181: pool Blue Miles, pool Swell and Swing, treasure Treasure chest |
-| longest with nothing new | 9 (after 82) | 10 (after 90) | 5 (after 79) |
+| 1 | 17: pool First Splash, pool Two Sleepers, pool Up and Down | 19: pool First Splash, pool Two Sleepers, pool Up and Down | 23: pool Up and Down, pool A Full Tray, pool Double Splash |
+| 5 | 35: friend Sea slug, pool Ring Pool, pool Coral Steps | 41: friend Urchin, pool Garden Gate, pool Twin Pools | 45: pool Twin Pools, pool Swell Garden, pool Coral Crown |
+| 10 | 58: pool Under the Crust, pool Barnacle Wall, pool Busy Bay | 64: place Moonlit Kelp, pool Bay Party, pool Kelp Knots | 69: pool Puffer Pals, pool Kelp Maze, pool Moon Pool |
+| 20 | 82: pool Wide Water, pool Orange Ripples, pool Sandbar | 92: pool Broken Mast, pool Rusty Hold, pool Captain's Table | 101: place Icy Inlet, pool Safe Harbour, pool Thin Ice |
+| 50 | 140: treasure Coral arch, way Endless, look pool:twilight | 146: goal Open 5 sea stars, goal Wake 5 friends, treasure Ship's wheel | 146: friend Shimmering manta, treasure Brass telescope, look pool:rosy |
+| 100 | 156: look splash:snow, goal 2 lines at once, treasure Sunken teapot | 158: treasure Treasure chest, look pieces:nightsea, treasure Tiny submarine | 161: treasure Tiny submarine, treasure Striped parasol, treasure Kelp swing |
+| longest with nothing new | 7 (after 93) | 9 (after 74) | 10 (after 83) |
 
 ## The code
 

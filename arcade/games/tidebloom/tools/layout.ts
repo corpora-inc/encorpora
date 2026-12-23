@@ -541,8 +541,13 @@ async function main(): Promise<void> {
     await page.keyboard.press("Escape")
     await page.keyboard.press("Escape")
 
-    await open("goals")
-    await sweep("run, longest goals")
+    // Each size as it first comes up: a bar that is fitted again by the turn of the frame hides one that was not.
+    await sweep("run, longest goals", async () => {
+      await open("few pearls")
+      await page.waitForTimeout(120)
+      await open("goals")
+    })
+    await sweep("run, kelp sprouts", () => open("sprouts"))
     await sweep("run, a sea star", () => open("star"))
     await sweep("won, much that is new", () => open("news"))
     await open("home")

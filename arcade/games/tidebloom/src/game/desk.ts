@@ -10,13 +10,13 @@
 
 import { Board } from "../core/board.ts"
 import { type Daily, dailyFrom, dailyShells, makeDaily } from "../core/daily.ts"
-import { Game, type MoveResult } from "../core/game.ts"
+import { Game, type Mode, type MoveResult } from "../core/game.ts"
 import { goalProgress, GOAL_PEARLS, type RunGoal } from "../core/goals.ts"
 import { LEVELS, type LevelRef, LEVELS_PER_WORLD, levelSetup, shellsFor, type World, WORLDS } from "../core/levels.ts"
 import { POOLS } from "../core/shapes.ts"
 import { type Treasure, TREASURES } from "../core/treasures.ts"
 import { replaySetup } from "../replay.ts"
-import { endlessOpen, friendsFreed, levelOpen, levelWaiting, type NextUp, nextUp, type Resume, waiting, won } from "../save.ts"
+import { endlessOpen, friendsFreed, levelOpen, levelWaiting, nextPool, type NextUp, nextUp, type Resume, waiting, won } from "../save.ts"
 import { type Item, itemKey, ITEMS } from "../wardrobe.ts"
 import type { Seam } from "./seam.ts"
 
@@ -65,6 +65,10 @@ export class Desk {
   /** The looks had when this pool began: what is new since is told on its card. */
   private had: ReadonlySet<Item> = new Set()
   private counted = false
+  /** What has been played in this visit. */
+  private readonly here = new Set<Mode>()
+  /** News a card has shown in this visit: not told twice. */
+  private readonly said = new Set<string>()
   private deal: number | null = null
   private earlier: number | null = null
   /** This pool was put away before and carried on. */
@@ -80,6 +84,7 @@ export class Desk {
 
   private begin(current: Current, game: Game): void {
     this.put()
+    this.here.add(current.kind)
     this.seam.dropOffer()
     this.current = current
     this.game = game
@@ -118,19 +123,29 @@ export class Desk {
     return true
   }
 
-  /** Where Play leads now, with no pool waiting. */
+  /** The pool Continue opens, if one waits. */
+  get kept(): Resume | null {
+    return waiting(this.seam.save, this.here)
+  }
+
+  /** Where Play leads now, with no pool waiting. A visit begins with the levels: a turn elsewhere waits for the first Next. */
   get next(): NextUp {
-    return nextUp(this.seam.save, this.daily?.date ?? null)
+    const { save } = this.seam
+    return this.here.size === 0 ? { kind: "level", index: nextPool(save) } : nextUp(save, this.daily?.date ?? null)
   }
 
   /** Continue, or the next of the tour (`nextUp`). */
   playNext(): void {
-    const kept = waiting(this.seam.save)
+    const { kept } = this
     if (kept && this.resume(kept)) return
     const { next } = this
+    if (next.kind === "level") {
+      this.startLevel(LEVELS[next.index] as LevelRef)
+      return
+    }
+    this.seam.takeTurn()
     if (next.kind === "endless") this.startEndless()
-    else if (next.kind === "daily") this.startDaily()
-    else this.startLevel(LEVELS[next.index] as LevelRef)
+    else this.startDaily()
   }
 
   /** Put a kept pool back. One that no longer fits is let go. */
@@ -189,7 +204,8 @@ export class Desk {
   }
   /** What is new goes into the save until a card shows it. */
   private tell(more: readonly string[] = []): void {
-    this.seam.tell([...more, ...this.newLooks().map((item) => `look:${itemKey(item)}`), ...this.treasures.map((t) => `treasure:${t.key}`)])
+    const all = [...more, ...this.newLooks().map((item) => `look:${itemKey(item)}`), ...this.treasures.map((t) => `treasure:${t.key}`)]
+    this.seam.tell(all.filter((word) => !this.said.has(word)))
   }
 
   /** What this pool's card shows that is new. Asked again, the same; and it is told. `room`: how many lines the card has for it. */
@@ -200,6 +216,7 @@ export class Desk {
     const words = untold.toSorted((a, b) => rank(a) - rank(b)).slice(0, room)
     this.shown = words.map(readNews).filter((x) => x !== null)
     this.seam.told(words)
+    for (const word of words) this.said.add(word)
     return this.shown
   }
 
@@ -310,9 +327,10 @@ export class Desk {
       return
     }
     this.keep()
-    this.tell()
     if (current.kind === "endless") this.seam.parkRun(game.score)
     else this.seam.endRound(0)
+    // After the run's best is kept: a look may come by it. No card is shown, so what is new waits for the next.
+    this.tell()
   }
 
   leave(): void {
@@ -348,6 +366,8 @@ export class Desk {
   }
 
   private startAfresh(start: () => void): void {
+    // What the pool had brought is the child's, and is told on the next card.
+    this.tell()
     this.seam.endRound(0)
     if (this.current?.kind === "level") this.seam.forget(this.current.level.number)
     else if (this.current) this.seam.keep(this.current.kind, null)

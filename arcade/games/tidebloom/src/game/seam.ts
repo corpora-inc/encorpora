@@ -238,6 +238,13 @@ export class Seam {
     void this.store()
   }
 
+  /** Play goes elsewhere than to the levels: its turn is taken, however long the child stays. */
+  takeTurn(): void {
+    this.save.since = 0
+    this.save.sides += 1
+    void this.store()
+  }
+
   /** Something new, to be shown on this card or the next. */
   tell(things: readonly string[]): void {
     const fresh = things.filter((x) => !this.save.untold.includes(x))
@@ -292,8 +299,6 @@ export class Seam {
     const best = s > this.save.best || (carried && s > 0 && s === this.save.best)
     if (best) this.save.best = s
     this.save.runs += 1
-    this.save.since = 0
-    this.save.sides += 1
     const pearls = Math.floor(s / POINTS_PER_PEARL)
     this.save.pearls = Math.min(9999, this.save.pearls + pearls)
     this.keep("endless", null)
@@ -320,8 +325,6 @@ export class Seam {
     this.save.pearls = Math.min(9999, this.save.pearls + pearls)
     this.keep("daily", null)
     this.save.clam = Math.min(99, this.save.clam + 1)
-    this.save.since = 0
-    this.save.sides += 1
     this.visit.daily += 1
     void this.store()
     if (!this.arcade.over) this.arcade.report("daily", { shells, moves: Math.min(999, moves) })

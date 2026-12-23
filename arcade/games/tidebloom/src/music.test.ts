@@ -71,32 +71,36 @@ test("each place is told to the music once, as it is come to", () => {
   assert.deepEqual(places, ["shallows", "ice", "wreck"])
 })
 
-/** Five minutes of play in one place, as notes. */
-const five = (look: Look) => {
+/** Five minutes in one place, as notes. */
+const five = (look: Look, state: string) => {
   const c = new Conductor(inPlace(look) as ScoreSpec, 3)
-  c.set({ intensity: 0.4, danger: 0, progress: 0.2 })
-  c.start(0, "play")
+  c.set({ intensity: state === "rising" ? 0.8 : 0.4, danger: 0, progress: 0.2 })
+  c.start(0, state)
   return c.advance(300).filter((e): e is Note => "voice" in e)
 }
 
-test("every place has its own music: the tune's voice, or its line, and what goes under it", () => {
+test("every place has its own music, with room and without: its tune, its voice, and what goes under them", () => {
   assert.deepEqual([...LOOKS].sort(), WORLDS.map((w) => w.look).sort())
-  const shares = LOOKS.map((look) => {
-    const notes = five(look)
-    const tune = notes.filter((n) => /^tune( in|$)/.test(n.layer))
-    assert.ok(tune.length >= 30, `${look}: the tune plays (${tune.length} notes)`)
-    assert.ok(new Set(tune.map((n) => n.layer)).size === 1, `${look}: one tune, its own`)
-    // No hole: something struck or sung at least every six seconds.
-    const at = notes.filter((n) => n.freq !== null).map((n) => n.time).sort((a, b) => a - b)
-    for (let i = 1; i < at.length; i++) assert.ok((at[i] as number) - (at[i - 1] as number) < 6, `${look}: silent at ${at[i - 1]}`)
-    // What a listener tells apart: how much each voice has in each octave.
-    const share = new Map<string, number>()
-    for (const n of notes) if (n.freq !== null && !["bass", "choir"].includes(n.voice)) share.set(`${n.voice} ${Math.round(Math.log2(n.freq))}`, (share.get(`${n.voice} ${Math.round(Math.log2(n.freq))}`) ?? 0) + 1 / notes.length)
-    return { look, share }
-  })
-  for (const a of shares) for (const b of shares) {
-    if (a.look >= b.look) continue
-    const far = [...new Set([...a.share.keys(), ...b.share.keys()])].reduce((n, k) => n + Math.abs((a.share.get(k) ?? 0) - (b.share.get(k) ?? 0)), 0)
-    assert.ok(far > 0.35, `${a.look} and ${b.look} are ${far.toFixed(2)} apart`)
+  for (const state of ["play", "rising"]) {
+    const shares = LOOKS.map((look) => {
+      const notes = five(look, state)
+      const tune = notes.filter((n) => n.layer.startsWith("tune"))
+      assert.ok(tune.length >= 30, `${look}, ${state}: the tune plays (${tune.length} notes)`)
+      assert.equal(new Set(tune.map((n) => n.layer)).size, 1, `${look}, ${state}: one tune, its own`)
+      // No hole: something struck or sung at least every six seconds.
+      const at = notes.filter((n) => n.freq !== null).map((n) => n.time).sort((a, b) => a - b)
+      for (let i = 1; i < at.length; i++) assert.ok((at[i] as number) - (at[i - 1] as number) < 6, `${look}, ${state}: silent at ${at[i - 1]}`)
+      // How much each voice has in each octave: 0 apart is the same, 2 shares nothing.
+      const share = new Map<string, number>()
+      const pitched = notes.filter((n) => n.freq !== null)
+      for (const n of pitched) {
+        const key = `${n.voice} ${Math.round(Math.log2(n.freq as number))}`
+        share.set(key, (share.get(key) ?? 0) + 1 / pitched.length)
+      }
+      return { look, share }
+    })
+    const pairs = shares.flatMap((a, i) => shares.slice(i + 1).map((b) => ({ of: `${a.look} and ${b.look}`, far: [...new Set([...a.share.keys(), ...b.share.keys()])].reduce((n, k) => n + Math.abs((a.share.get(k) ?? 0) - (b.share.get(k) ?? 0)), 0) }))).sort((a, b) => a.far - b.far)
+    console.log(`${state}: ${pairs.slice(0, 4).map((x) => `${x.of} ${x.far.toFixed(2)}`).join(", ")}`)
+    for (const x of pairs) assert.ok(x.far > 0.5, `${state}: ${x.of} are ${x.far.toFixed(2)} apart`)
   }
 })

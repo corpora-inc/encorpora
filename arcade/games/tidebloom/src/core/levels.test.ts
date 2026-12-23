@@ -140,3 +140,37 @@ test("the curve: the careless always finish, the middling earn about half the sh
   assert.ok(careful[1] <= 2.4, "looking one move ahead is not enough out here")
   assert.ok(careful[1] > middle[1] && middle[1] > careless[1] - 0.05)
 })
+
+test("a pool that goes on and on gets a hand from the sea, and only when it can cost nothing", () => {
+  for (const level of LEVELS) {
+    const setup = levelSetup(level)
+    assert.ok((setup.relief ?? 0) > twoLine(level.budget as number) && (setup.relief ?? 0) > (level.hint as number), `level ${level.number}`)
+  }
+  const moves = (relief: boolean) => {
+    let n = 0
+    for (const level of LEVELS.slice(8)) for (let r = 0; r < 3; r++) {
+      const { relief: from, ...rest } = levelSetup(level)
+      const game = new Game(relief && from !== undefined ? { ...rest, relief: from } : rest)
+      const rng = new Rng(900 + r * 77)
+      while (!game.over) {
+        const m = carelessMove(game, rng)
+        assert.ok(m)
+        const result = game.playAhead(m[0], m[1], m[2])
+        if (result.tide.length > 0 && game.moves === from) assert.equal(shellsFor(level, game.moves, game.tides), 1)
+      }
+      n += game.moves
+    }
+    return n
+  }
+  const [on, off] = [moves(true), moves(false)]
+  assert.ok(on < off * 0.92, `${on} moves with it, ${off} without`)
+})
+
+test("the hint still thinks after a tide has come", () => {
+  const level = LEVELS[24]
+  assert.ok(level)
+  const game = new Game(levelSetup(level))
+  game.tides = 1
+  const again = new Game(levelSetup(level))
+  assert.deepEqual(carefulMove(game), carefulMove(again))
+})

@@ -287,7 +287,10 @@ export class Hud {
     this.swell.classList.toggle("live", game.swell >= 1)
     this.swell.classList.toggle("high", game.swell >= 3)
     for (let i = 0; i < this.tideDots.length; i++) (this.tideDots[i] as HTMLElement).classList.toggle("on", game.swell > 0 && i < game.tide)
+    const longer = String(pearls).length !== this.pearlNum.textContent?.length
     this.pearlNum.textContent = String(pearls)
+    // More pearls leave the score less room.
+    if (longer) this.fit()
     const canHint = !game.over && (teach || pearls >= 1)
     this.hintButton.disabled = !canHint
     this.undoButton.disabled = !canUndo
