@@ -146,15 +146,15 @@ export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.j
   }
 
   /** A hill done. New daisies, and errands met by it. */
-  finishHill(hill: Hill, daisies: 1 | 2 | 3, slips: number, woken = 0, looked = false): { more: number; gold: boolean; errands: Errand[] } {
+  finishHill(hill: Hill, daisies: 1 | 2 | 3, slips: number, help: { readonly woken?: number; readonly looked?: boolean; readonly winds?: number } = {}): { more: number; gold: boolean; errands: Errand[] } {
     const list = hill.moon ? this.save.moon : this.save.day
     const before = list[hill.index] ?? 0
     list[hill.index] = Math.max(before, daisies)
     const more = Math.max(0, daisies - before)
     this.visit.hills += 1
     this.visit.daisies += more
-    // Every petal, and by the child's own memory: the golden one.
-    const gold = slips === 0 && woken === 0 && !looked
+    // Every petal, and by the child's own memory: Nod asleep, no second look on another day, and no pair shown by the wind.
+    const gold = slips === 0 && !help.woken && !help.looked && !help.winds
     this.save.gold[goldAt(hill.index, hill.moon)] = Math.max(this.save.gold[goldAt(hill.index, hill.moon)] ?? 0, Number(gold))
     const errands = slips === 0 ? this.deed({ clean: true }) : []
     this.save.plays += 1

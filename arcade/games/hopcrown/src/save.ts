@@ -12,8 +12,8 @@ export type Resume =
   | { mode: "match"; kind: KindId; bot: BotId; game: MatchData }
   | { mode: "up"; seed: number; bend: number; game: MatchData }
 
-/** The save's shape. 2 added `since`; one written as 1 reads with it at nothing. */
-export const SAVE_VERSION = 2
+/** The save's shape. 2 added `since`; 3 `been`, `trail`, `unshown` and `up.lost`. An older one reads with them at nothing, but for the ponds its flowers and last game show it has been on. */
+export const SAVE_VERSION = 3
 
 export type SaveData = {
   v: typeof SAVE_VERSION
@@ -27,7 +27,8 @@ export type SaveData = {
   puz: number[]
   /** The daily puzzle: the last day solved (YYYY-MM-DD), the streak, days solved ever. */
   daily: { date: string; streak: number; days: number }
-  up: { best: number; runs: number }
+  /** `lost`: times in a row the first bend not yet passed was lost, so it may ease. */
+  up: { best: number; runs: number; lost: number }
   feats: string[]
   own: string[]
   gifts: string[]
@@ -43,6 +44,12 @@ export type SaveData = {
   look: boolean
   /** The pond and rival played last. */
   last: { kind: KindId; bot: BotId } | null
+  /** Ponds played on at least once. */
+  been: string[]
+  /** The last games against rivals, the latest first: "pond:rival:w", or l or d, and f after it when that rival had not been beaten yet. */
+  trail: string[]
+  /** What has opened or been won and no card has shown yet, the oldest first: "pond:dash", "rival:nibble", "look:frogs:lemon", "feat:double". */
+  unshown: string[]
   /** Games lost in a row to each rival, so it may ease a little. */
   ease: Record<string, number>
   resume: Resume | null
@@ -60,6 +67,10 @@ export const resumeKey = (r: Resume): string => (r.mode === "up" ? "up" : `${r.k
 
 /** How many finished games are remembered. */
 const ENDED = 24
+/** How many games back the way is remembered. */
+export const TRAIL = 12
+/** The most that waits to be shown: more than there is to find in a week. */
+const UNSHOWN = 48
 
 /** A game is over: remember it. */
 export function markEnded(save: SaveData, id: number): void {
@@ -94,7 +105,7 @@ export const emptySave = (): SaveData => ({
   clean: 0,
   puz: [],
   daily: { date: "", streak: 0, days: 0 },
-  up: { best: 0, runs: 0 },
+  up: { best: 0, runs: 0, lost: 0 },
   feats: [],
   own: [],
   gifts: [],
@@ -107,6 +118,9 @@ export const emptySave = (): SaveData => ({
   must: true,
   look: true,
   last: null,
+  been: [],
+  trail: [],
+  unshown: [],
   ease: {},
   resume: null,
   parked: [],
@@ -135,6 +149,28 @@ function distinct(latest: Resume | null, list: readonly (Resume | null)[]): Resu
     out.push(r)
   }
   return out.slice(0, PARKED)
+}
+
+/** One game of the trail. */
+export type Step = { readonly kind: KindId; readonly bot: BotId; readonly how: "w" | "l" | "d"; /** The rival had not been beaten before it. */ readonly first: boolean }
+
+export function readStep(text: string): Step | null {
+  const [k, b, end] = text.split(":")
+  const kind = kindId(k)
+  const bot = botId(b)
+  const how = end?.[0]
+  return kind && bot && (how === "w" || how === "l" || how === "d") ? { kind, bot, how, first: end?.[1] === "f" } : null
+}
+
+/** A game against a rival is over: the pond has been played on, and the trail has it. */
+export function markStep(save: SaveData, s: Step): void {
+  if (!save.been.includes(s.kind)) save.been = [...save.been, s.kind]
+  save.trail = [`${s.kind}:${s.bot}:${s.how}${s.first ? "f" : ""}`, ...save.trail].slice(0, TRAIL)
+}
+
+/** Wait for a card, each once. */
+export function tell(save: SaveData, keys: readonly string[]): void {
+  save.unshown = [...save.unshown, ...keys.filter((k) => !save.unshown.includes(k))].slice(-UNSHOWN)
 }
 
 function readResume(v: unknown): Resume | null {
@@ -169,7 +205,7 @@ export function readSave(data: unknown): SaveData {
   const daily = record(d["daily"])
   if (daily) save.daily = { date: date(daily["date"]), streak: int(daily["streak"], 9999), days: int(daily["days"], 99999) }
   const up = record(d["up"])
-  if (up) save.up = { best: int(up["best"], 9999), runs: int(up["runs"]) }
+  if (up) save.up = { best: int(up["best"], 9999), runs: int(up["runs"]), lost: int(up["lost"], 99) }
   save.feats = strs(d["feats"]).filter((f) => FEATS.some((x) => x.id === f))
   save.own = strs(d["own"])
   save.gifts = strs(d["gifts"])
@@ -185,6 +221,10 @@ export function readSave(data: unknown): SaveData {
   const kind = kindId(last?.["kind"])
   const bot = botId(last?.["bot"])
   if (kind && bot) save.last = { kind, bot }
+  if (Array.isArray(d["been"])) save.been = strs(d["been"]).filter((k) => kindId(k))
+  else save.been = [...new Set([...Object.keys(save.fl).map((k) => k.split(":")[0] as string), ...(save.last ? [save.last.kind] : [])])]
+  if (Array.isArray(d["trail"])) save.trail = (d["trail"] as unknown[]).filter((x): x is string => typeof x === "string" && readStep(x) !== null).slice(0, TRAIL)
+  save.unshown = strs(d["unshown"]).slice(0, UNSHOWN)
   for (const [key, value] of Object.entries(record(d["ease"]) ?? {})) if (botId(key)) save.ease[key] = int(value, 9)
   save.resume = readResume(d["resume"])
   if (Array.isArray(d["ended"])) save.ended = d["ended"].filter((x): x is number => Number.isSafeInteger(x) && (x as number) > 0).slice(0, ENDED)
@@ -204,7 +244,8 @@ export function mergeSaves(mine: SaveData, theirs: SaveData): SaveData {
   out.puz = union(mine.puz, theirs.puz).sort((a, b) => a - b)
   const later = mine.daily.date >= theirs.daily.date ? mine.daily : theirs.daily
   out.daily = { ...later, days: Math.max(mine.daily.days, theirs.daily.days) }
-  out.up = { best: Math.max(mine.up.best, theirs.up.best), runs: Math.max(mine.up.runs, theirs.up.runs) }
+  const further = mine.up.best === theirs.up.best ? Math.max(mine.up.lost, theirs.up.lost) : (mine.up.best > theirs.up.best ? mine : theirs).up.lost
+  out.up = { best: Math.max(mine.up.best, theirs.up.best), runs: Math.max(mine.up.runs, theirs.up.runs), lost: further }
   out.feats = union(mine.feats, theirs.feats)
   out.own = union(mine.own, theirs.own)
   out.gifts = union(mine.gifts, theirs.gifts)
@@ -212,6 +253,9 @@ export function mergeSaves(mine: SaveData, theirs: SaveData): SaveData {
   out.since = Math.max(mine.since, theirs.since)
   out.seen = mine.seen | theirs.seen
   out.last = mine.last ?? theirs.last
+  out.been = union(mine.been, theirs.been)
+  out.trail = mine.trail.length > 0 ? mine.trail : theirs.trail
+  out.unshown = union(mine.unshown, theirs.unshown).slice(-UNSHOWN)
   out.ended = union(mine.ended, theirs.ended).sort((a, b) => b - a).slice(0, ENDED)
   // A game finished on either device is finished.
   const going = (x: Resume | null): x is Resume => x !== null && !out.ended.includes(x.game.i ?? 0)
@@ -221,16 +265,26 @@ export function mergeSaves(mine: SaveData, theirs: SaveData): SaveData {
   return out
 }
 
-/** Before the first load answers nothing has been chosen: take the looks and switches of the save. */
-export function adopt(blank: SaveData, theirs: SaveData): SaveData {
-  const out = mergeSaves(blank, theirs)
-  out.frogs = theirs.frogs
-  out.ponds = theirs.ponds
-  out.crowns = theirs.crowns
-  out.must = theirs.must
-  out.look = theirs.look
-  out.ease = { ...theirs.ease }
-  return out
+/** These say one thing together: which games are under way, and which are over. */
+const GOING = ["resume", "parked", "ended"] as const
+
+/**
+ * The child's two saves, and the last one both had (the empty one, before a
+ * first load). What only one of them has changed since is as that one has it;
+ * what both have is merged. So a look, a switch or a losing run is never lost
+ * to a default nobody chose.
+ */
+export function joinSaves(base: SaveData, mine: SaveData, theirs: SaveData): SaveData {
+  const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
+  const out = mergeSaves(mine, theirs)
+  const settle = (keys: readonly (keyof SaveData)[]) => {
+    const still = (s: SaveData) => keys.every((k) => same(s[k], base[k]))
+    const from = still(mine) ? theirs : still(theirs) ? mine : null
+    if (from) for (const k of keys) Object.assign(out, { [k]: from[k] })
+  }
+  for (const k of Object.keys(out) as (keyof SaveData)[]) if (k !== "v" && !(GOING as readonly string[]).includes(k)) settle([k])
+  settle(GOING)
+  return JSON.parse(JSON.stringify(out)) as SaveData
 }
 
 export const flowerKey = (kind: KindId, bot: BotId) => `${kind}:${bot}`

@@ -19,6 +19,10 @@ same pond three times, and so on. A side with frogs left and no move is shown
 first: its frogs shake, and the pads that stop them are ringed. Before a tie by
 the same pond three times, the second time is said.
 
+What opened or was won is on the card with its picture, a pond or a rival first
+(`Seam.news`). There is room for three things; the rest, and what time ran out
+on, wait in the save for the next card.
+
 **The grand hop.** Three frogs or more in one turn: the last hop hangs in the
 air while the pond leans in; where it lands a wave runs out, every pad dips,
 every frog of the child's leaps with it and sings, the rival topples over, and
@@ -46,8 +50,25 @@ other side's log and dries off there, watching.
 - At a fork, a take-back undoes only the half-made hop, and a hint shows the
   way on from there.
 - A puzzle's goal is a row of frogs, one for each move, before a crown.
-- Hints and take-backs are free and unlimited. A win without them earns the
-  third flower.
+- Take-backs are free and unlimited. The lamp (`src/core/hints.ts`) teaches and
+  does not play: three hints a game, five while a rival has been easing, with
+  two moves between, and the button shows how many are left. It shows a move
+  that is safe and not the best; where only one move will do it lights the frog
+  and leaves the pad to be found. In a puzzle it lights the frog first, and the
+  pad on a second ask, once in the whole puzzle. A win with no hint and no
+  take-back earns the third flower.
+- A press on a screen that has only just come does nothing (`src/game/guard.ts`),
+  whoever sends it: the second of two quick taps comes back from the pack SDK as
+  a script's click, not as the browser's own.
+
+## Where Play leads
+
+`src/tour.ts`. The big button takes a child round: first a pond that has opened
+and has not been seen, with somebody they can beat; then the next rival not yet
+beaten; and between them, games on the ponds longest away with rivals they know,
+the gentlest first after more losses than wins. A game lost is offered again.
+Two in a row without a win against one rival, and somebody else is next: the
+hard one comes back later, and still eased.
 
 ## The rivals
 
@@ -67,14 +88,24 @@ keeps its own stack, so it can stop after any number of positions: a bot
 thinks at most 4 ms a frame, and not at all while the host holds the game.
 Strength is counted in positions, not time, so a slow phone meets the same
 rival. From the second loss in a row to one rival it eases, a step for each loss
-up to six (more wandering, a little less depth), and a win takes back one step.
-Games won in 100 at each step, from none to six (80 games each, 30 for
-Mossback, so within ten or so):
+up to six (more wandering, and it looks less far, two moves at the last), and a
+win takes back one step. Games won in 100 at each step, from none to six (Big
+Pond, 80 games each, so within ten or so):
 
-    eager     v Zizz       14  23  38  54  56  80  76     Big Pond
-    eager     v Nibble      0  11  21  43  51  70  83     Big Pond
-    careless  v Zizz        0   9  28  26  39  39  55     Big Pond
-    thinking  v Mossback   10  40  43  70  60  90  80     Big Pond
+    careless  v Zizz        5  10  39  38  46  54  60
+    eager     v Zizz        6  26  54  44  70  74  78
+    careless  v Nibble      0   0   9  21  40  49  66
+    eager     v Nibble      0  15  30  51  69  75  79
+    careless  v Mossback    0   1   8  18  16  38  58
+    eager     v Mossback    0   1  11  25  43  65  81
+    thinking  v Mossback   16  76  99  99 100 100 100
+    careless  v Tumble      0   0   3  13  25  45  59
+    eager     v Tumble      0   0   9  29  46  65  79
+    thinking  v Tumble      1  68  98  98 100 100 100
+
+`src/core/curve.test.ts` holds every rival to it (the eager child wins four in
+ten or more at the last step), and holds thinking above tapping, and whoever
+takes every hint below whoever thinks.
 
 `node tools/ladder.ts 40 classic` plays them against each other and against
 three simulated children (`src/core/players.ts`). Big Pond, 40 games a pair,
@@ -95,7 +126,8 @@ three simulated children (`src/core/players.ts`). Big Pond, 40 games a pair,
     thinking  v Nibble     59 won   4 lost  17 drawn     looks a move and its answer ahead
     thinking  v Mossback   12 won  45 lost  23 drawn
 
-Every rival has its own lines for nine moments (a hop, a long hop, a crown,
+A rival says a game was close only when it was (`isClose`: one or two frogs
+between them). Every rival has its own lines for nine moments (a hop, a long hop, a crown,
 the end): twelve or more for what is heard often, six or more for what comes
 once a game, dealt like a deck, so a line does not return until the rest of its
 list has been heard. None says anything about how well the child plays.
@@ -124,6 +156,9 @@ a win with no hint and no take-back. 216 in all.
   own turn (rocks, four frogs each, a crown to start with, and so on) and
   rivals that get sharper. A draw passes. A bend that is lost is played again,
   the very same one, free; and the river waits at the first bend not yet passed.
+  It eases too: the rival at once, and after two losses a crowned friend comes
+  along (two after four; where the first crown wins, toads stay at home). The
+  eager child passes any bend up to the tenth within six tries, nine times in ten.
 - **Puzzles**: eight chapters of eight. "Win in 2" and the like, each proven:
   whatever the rival answers there is a win in that many moves, no faster
   one, and exactly one first move that does it. Any move that still wins in
@@ -134,30 +169,32 @@ a win with no hint and no take-back. 216 in all.
 - **Feats**: 24 things to do once.
 - **Looks**: twenty frogs (nineteen real ones, each with one true thing about
   it and most with a shape of their own, and one that is ours), nine ponds,
-  twelve crowns. All earned by play, fourteen of them by games played, won or not. Points buy
+  twelve crowns. All earned by play, half of them by games played, won or not. Points buy
   most of them sooner; six (the five last frogs and the Teacup)
   are never sold.
 
 ## What is new, and when
 
-`npm run career` plays it out: a child who plays three games (one of them up the
-river), a puzzle or two and most daily puzzles each session, every game move by
-move against the rival as it is that day, through the real save. New is a
-rival, a pond with its own rule, or a look; a flower or a bend more is not.
-The middling child (`eager`):
+`npm run career` plays it out: a child who touches nothing but Play and the big
+button on each card, two games a session, every game move by move against the
+rival as it is that day, the save stored and loaded between sessions. No river,
+no puzzle, and the child gets no better. New is a rival, a pond with its own
+rule, or a look; a flower or a feat more is not. The middling child (`eager`):
 
 | Session | New so far | Since the mark before |
 |---|---|---|
-| 1 | 3 | Crown Dash, Golden Poison Frog, Daisy Ring |
-| 5 | 8 | Lotus Pond, Shell Crown, Long Leaps, Acorn Cap, Paper Boat |
-| 10 | 16 | Nibble, Tomato Frog, Milk Frog, Wood Frog, Leaf Crown, Topsy Pond, Strawberry Frog, Toadstool |
-| 20 | 23 | Mossback, Horned Frog, Star Crown, Boulder Pond, Rainy Pond, Moor Frog, Maple Pond |
-| 50 | 38 | Whirl Pond, Snowy Pond, Tumble, Mossy Frog, Sunset Pond, Blue Dart Frog, Glass Frog, Red-Eyed Tree Frog, Duskwing, Topsy Puddle, Flying Frog, Bluebell, Four Rocks, Moonfin, Desert Rain Frog |
-| 100 | 49 | Northern Pond, Bamboo Pond, Paradox Frog, Moonlit Frog, Sun Crown, Teacup, Crescent, Purple Frog, Pinocchio Frog, Corroboree Frog, Marsupial Frog |
-
-`tools/career.test.ts` holds a careless, an eager and a thinking child to fewer
-than ten sessions in a row with nothing new before the fiftieth, and something
-new in the very first. Upstream and the daily puzzle do not run out.
+| 1 | 2 | Golden Poison Frog, Daisy Ring |
+| 5 | 8 | Crown Dash, Lotus Pond, Leaf Crown, Acorn Cap, Strawberry Frog, Wood Frog |
+| 10 | 17 | Nibble, Long Leaps, Milk Frog, Paper Boat, Maple Pond, Toadstool, Red-Eyed Tree Frog, Tomato Frog, Blue Dart Frog |
+| 20 | 28 | Mossback, Topsy Pond, Shell Crown, Star Crown, Moor Frog, Rainy Pond, Boulder Pond, Horned Frog, Snowy Pond, Tumble, Mossy Frog |
+| 50 | 38 | Glass Frog, Duskwing, Whirl Pond, Sunset Pond, Crescent, Moonfin, Topsy Puddle, Flying Frog, Moonlit Frog, Northern Pond |
+| 100 | 44 | Bluebell, Four Rocks, Sun Crown, Desert Rain Frog, Bamboo Pond, Paradox Frog |
+`tools/career.test.ts` holds a careless, an eager and a thinking child who tap
+only Play to something new in each of the first ten sessions, never ten in a row
+with nothing before the fiftieth, each pond played within three sessions of
+opening, and no rival but the duckling met three times running without a win. It
+holds the same three to the same gap when they choose from the menus, go up the
+river and solve puzzles. Upstream and the daily puzzle do not run out.
 
 ## The seam with AMP
 
@@ -179,9 +216,9 @@ new in the very first. Upstream and the daily puzzle do not run out.
   where it can be paid.
 - **Unfinished games**: each rival on each pond, and the river, keeps its own; the
   latest is what Continue opens, up to six more wait on their rival's card.
-- **Saves**: one small JSON document (`src/save.ts`, version 2; a version 1 save
-  loads whole), read defensively, merged
-  field by field. A game in progress is kept as its list of moves and played
+- **Saves**: one small JSON document (`src/save.ts`, version 3; an older one
+  loads whole), read defensively. Two devices' saves are joined over the last one
+  both had: what one has not touched is as the other has it. A game in progress is kept as its list of moves and played
   again by the rules, so a damaged one is refused.
 - **Reports**: `game`, `upstream`, `puzzle`, `offer`.
 - **Pilot**: `settings.pilot` plays from the title through game after game as a
@@ -202,8 +239,9 @@ new in the very first. Upstream and the daily puzzle do not run out.
 - `src/core/`: the rules and the thinking, pure and deterministic, no DOM.
   `rules.ts`, `search.ts`, `bots.ts`, `match.ts` (a game, its draws and
   take-backs), `kinds.ts`, `upstream.ts`, `puzzles.ts` and `book.ts`,
-  `lines.ts`, `endings.ts`, `feats.ts`, `players.ts` (simulated).
-- `src/save.ts`, `src/wardrobe.ts`: the save, and what is earned and how.
+  `lines.ts`, `endings.ts`, `hints.ts`, `feats.ts`, `players.ts` (simulated).
+- `src/save.ts`, `src/wardrobe.ts`, `src/tour.ts`: the save, what is earned and
+  how, and where Play leads.
 - `src/game/`: what is seen and heard. `app.ts` the screens and turns,
   `board.ts` the pond in play, `frogs.ts` and `captains.ts` the characters,
   `scenery.ts`, `themes.ts`, `fx.ts`, `title.ts`, `layout.ts`, `sound.ts`, `icons.ts`, `pictures.ts`, `scene.ts`, and `seam.ts`.
@@ -220,9 +258,12 @@ the menu. On other screens the arrows walk between buttons.
 ## Checks
 
     npm test                      rules, search, rivals, matches, puzzles, save, looks, seam, layout
-    npm run accept                the arcade check's rules, then tools/layout.ts (every
-                                  screen fits, every button sounds, a pond brings its tune)
-    node tools/play.ts            a scripted child: taps, drags, keys, a pause, every offer, a reload, time-up
+    npm run accept                the arcade check's rules, then the next two
+    node tools/layout.ts          every screen fits, and every line of every rival in its
+                                  bubble; every button sounds, a pond brings its tune
+    node tools/play.ts            a scripted child: every tile tapped twice, taps, drags, keys, a
+                                  pause, every offer, a reload, time-up
+    npm run full-save             a save with every field set, for the check's `reload`
     node tools/ladder.ts 40       the ladder above
     node tools/puzzles.ts         finds the book again
     node tools/tour.ts out 390x844,320x568:dark      a picture of every screen, to look at

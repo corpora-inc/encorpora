@@ -8,6 +8,7 @@ import { test } from "node:test"
 import { LEVELS } from "./levels.ts"
 import { emptySave, recordFinish } from "./save.ts"
 import { earned, findItem, GIFT_ORDER, has, ITEMS, itemKey, nearness, nextGift, SKUS } from "./wardrobe.ts"
+import { DRAWINGS } from "./game/friend.ts"
 import { FRIENDS, FURS, GLOWS, HATS, TRAILS } from "./game/theme.ts"
 
 const manifest = JSON.parse(readFileSync(new URL("../game.json", import.meta.url), "utf8")) as { skus: Record<string, number>; awards: Record<string, unknown> }
@@ -73,4 +74,13 @@ test("a chest gives the next thing in order, skipping what the child has", () =>
   assert.equal(second && itemKey(second), GIFT_ORDER[2])
   for (const key of GIFT_ORDER) save.gifts.push(key)
   assert.equal(nextGift(save, owned), null)
+})
+
+test("every friend has a drawing nobody else has, and a way of flying and of helping", () => {
+  const some = FRIENDS.filter((f) => f.kind !== null)
+  assert.equal(some.length, 16)
+  assert.equal(new Set(some.map((f) => f.kind)).size, 16)
+  for (const f of some) assert.ok(f.kind !== null && f.kind in DRAWINGS, f.name)
+  assert.ok(new Set(some.map((f) => f.manner)).size >= 6)
+  assert.deepEqual([...new Set(some.map((f) => f.does))].sort(), ["glow", "point", "sing"])
 })

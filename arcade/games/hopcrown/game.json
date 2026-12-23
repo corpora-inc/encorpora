@@ -211,5 +211,6 @@
   },
   "burn": "standard",
   "pilot": true,
+  "bar": true,
   "music": true
 }

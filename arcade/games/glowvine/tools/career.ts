@@ -13,7 +13,7 @@ import { emptySave, finished, keepDrop, levelOpen, nextPlay, readSave, recordFin
 import { EndlessGrower, emptyWorld } from "../src/sim/endless.ts"
 import { learner, steady, young } from "../src/sim/pilot.ts"
 import { Sim, TICK_HZ } from "../src/sim/sim.ts"
-import { dayKey, tonight } from "../src/sim/tonight.ts"
+import { dayKey, specialOf, tonight } from "../src/sim/tonight.ts"
 import { buildWorld, type World } from "../src/sim/world.ts"
 import { fresh, itemKey } from "../src/wardrobe.ts"
 
@@ -26,7 +26,7 @@ const BETWEEN_S = 8
 const LIMIT_S = 200
 
 /** How often each sees a moon drop ahead and flies for it. */
-const EYE: Readonly<Record<Child, number>> = { steady: 0.95, learner: 0.7, young: 0.4 }
+const EYE: Readonly<Record<Child, number>> = { steady: 0.95, learner: 0.8, young: 0.4 }
 
 export type Visit = { readonly session: number; readonly played: readonly string[] }
 
@@ -68,9 +68,10 @@ export function career(child: Child, sessions = 100, first = 1): CareerReport & 
         for (const d of sim.world.drops) if (d.taken) keepDrop(save, index, d.index)
         if (sim.mode === "done") recordFinish(save, index, sim.dropsTaken, sim.berriesTaken, sim.endTick - sim.startTick, sim.falls)
       } else if (next.play === "night") {
-        played.push("tonight")
-        add("Tonight's garden")
-        const { sim, seconds } = fly(tonight(day, waysOf(worlds())), true, null)
+        const special = specialOf(save.nights)
+        played.push(special ? special.id : "tonight")
+        add(special ? `a garden: ${special.name}` : "Tonight's garden")
+        const { sim, seconds } = fly(tonight(day, waysOf(worlds()), special), true, null)
         left -= seconds
         save.berries += sim.berriesTaken
         if (sim.mode === "done") {

@@ -768,10 +768,13 @@ button:focus-visible {
   min-height: 26px;
   object-fit: contain;
 }
+/* A long name takes a second line before it leaves its tile: "Little dragon" is 95 px in a Linux
+   font and a tile is 93 px on the narrowest phone. The picture above it gives up the room. */
 .swatch-name {
   flex: none;
-  line-height: 16px;
-  white-space: nowrap;
+  max-width: 100%;
+  line-height: 15px;
+  text-align: center;
 }
 .deal {
   flex: none;

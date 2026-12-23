@@ -1,9 +1,11 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
+import { type SaveKind, saveFaults } from "../../../parts/save/index.ts"
 import { BOTS, type BotId } from "./core/bots.ts"
 import type { MatchData } from "./core/match.ts"
-import { dayBefore, emptySave, flowers, leftAt, markEnded, mergeSaves, PARKED, park, readSave, recordDaily, type Resume, resumeKey, SAVE_VERSION, unpark } from "./save.ts"
+import { fullSave } from "./full.ts"
+import { dayBefore, emptySave, flowers, joinSaves, leftAt, markEnded, mergeSaves, PARKED, park, readSave, recordDaily, type Resume, resumeKey, SAVE_VERSION, type SaveData, tell, unpark } from "./save.ts"
 
 test("anything unreadable is dropped, never thrown on", () => {
   for (const bad of [null, 1, "x", [], { fl: 3, puz: "a", daily: [], up: null, resume: { mode: "match", kind: "nope", game: {} } }]) assert.deepEqual(readSave(bad), emptySave())
@@ -104,8 +106,10 @@ test("a save written by the first version still loads, whole", () => {
   assert.equal(s.v, SAVE_VERSION)
   assert.equal(s.since, 0)
   assert.deepEqual(s.ended, [])
-  const { v: _v, since: _since, ended: _ended, ...rest } = s
-  const { v: _w, ...was } = old
+  assert.deepEqual([s.trail, s.unshown, s.up.lost], [[], [], 0])
+  assert.deepEqual(s.been, ["little", "classic"], "the ponds its flowers were won on")
+  const { v: _v, since: _since, ended: _ended, been: _been, trail: _trail, unshown: _unshown, ...rest } = s
+  const { v: _w, ...was } = { ...old, up: { ...old.up, lost: 0 } }
   assert.deepEqual(rest, was, "nothing of it is lost")
   assert.deepEqual(readSave(JSON.parse(JSON.stringify(s))), s)
 })
@@ -128,4 +132,19 @@ test("a game finished here is not brought back by another device's older save, h
     park(old, left("dabble", moves))
     assert.equal(mergeSaves(mine, old).resume?.mode, "match")
   }
+})
+
+const KIND: SaveKind<SaveData> = { version: SAVE_VERSION, empty: emptySave, read: readSave, merge: mergeSaves, join: joinSaves } as never
+
+test("every field comes back, whatever another device or a slow load did meanwhile", () => {
+  assert.deepEqual(saveFaults(KIND, fullSave()), [])
+})
+
+test("what waits to be shown waits once, in order, and the list has an end", () => {
+  const s = emptySave()
+  tell(s, ["pond:dash", "look:frogs:lemon"])
+  tell(s, ["rival:nibble", "pond:dash"])
+  assert.deepEqual(s.unshown, ["pond:dash", "look:frogs:lemon", "rival:nibble"])
+  tell(s, Array.from({ length: 200 }, (_, i) => `feat:f${i}`))
+  assert.ok(s.unshown.length <= 48)
 })

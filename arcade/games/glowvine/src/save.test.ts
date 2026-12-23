@@ -5,7 +5,7 @@ import { test } from "node:test"
 
 import { LEVELS } from "./levels.ts"
 import { has, ITEMS, knowOld, fresh } from "./wardrobe.ts"
-import { bitCount, emptySave, ENDLESS_AFTER, endlessOpen, keepDrop, levelOpen, mergeSaves, nextLevelIndex, nextPlay, readSave, recordFinish, type SaveData, totalDrops, totalGold } from "./save.ts"
+import { bitCount, emptySave, ENDLESS_AFTER, endlessOpen, keepDrop, levelOpen, mergeSaves, nextLevelIndex, nextPlay, readSave, recordFinish, RENAMED, type SaveData, totalDrops, totalGold } from "./save.ts"
 
 test("anything unreadable reads as a fresh save, never a throw", () => {
   for (const junk of [null, undefined, 3, "x", [], { lv: 5 }, { lv: { 99: { d: 1 } } }]) {
@@ -164,4 +164,15 @@ test("when every level is done Play goes on: the garden, what is still to find, 
   assert.equal(long[0], "night")
   assert.equal(long.filter((x) => x === "endless").length, 4)
   assert.ok(new Set(long).size >= 5, long.join())
+})
+
+test("a friend with a new name is still there for a child who had the old one", () => {
+  const old = { rosy: 32, hum: 34, reed: 39, ash: 41, sunny: 47, fuzz: 50, glint: 57, velvet: 66, jet: 70, clover: 84, star: 95 }
+  assert.deepEqual(Object.keys(RENAMED).sort(), Object.keys(old).sort())
+  for (const [friend, nights] of Object.entries(old)) {
+    const save = readSave({ ...emptySave(), nights, friend })
+    const item = ITEMS.find((i) => i.shelf === "friend" && i.id === save.friend)
+    assert.ok(item, `${friend} is now ${save.friend}`)
+    assert.ok(has(save, item, new Set()), `${save.friend} at ${nights} nights`)
+  }
 })

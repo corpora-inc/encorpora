@@ -239,3 +239,48 @@ test("a kept game that is not whole is not read", () => {
   for (const bad of [null, 3, "x", []]) assert.equal(readGame(bad), null)
   assert.equal(readGame({ ...whole, shown: [0, 0] })?.shown, undefined, "an order that is no order is dropped, the game kept")
 })
+
+test("the same doors together again: told once, and after that it costs a petal; any others never do", () => {
+  const g = new Game(setup({ cells: 16 }))
+  const knock = (a: number, b: number) => {
+    g.openDoor(a)
+    return g.openDoor(b)
+  }
+  assert.deepEqual([knock(0, 2)?.again, g.slips], [null, 0], "both were new")
+  assert.deepEqual([knock(0, 4)?.again, g.slips], [null, 0], "one was")
+  assert.deepEqual([knock(2, 4)?.again, g.slips], ["met", 0], "each met, never together: forgetting where is free")
+  assert.deepEqual([knock(2, 0)?.again, g.slips], ["same", 0], "told, in whatever order")
+  const kept = new Game(setup({ cells: 16 }))
+  assert.ok(kept.restore(JSON.parse(JSON.stringify(g.toData()))))
+  assert.deepEqual([knock(0, 2)?.slip, g.slips], [true, 1])
+  kept.openDoor(0)
+  assert.equal(kept.openDoor(2)?.slip, true, "and a kept hill counts on the same")
+  // The match met already: a slip as ever, and no advice to look for a new door.
+  knock(6, 1)
+  const t = knock(0, 2)
+  assert.deepEqual([t?.slip, t?.again], [true, null])
+  for (const more of [{ versus: true }, { lanterns: 5 }]) {
+    const other = new Game(setup({ cells: 16, ...more }))
+    for (let i = 0; i < 12; i++) other.openDoor(i % 2 ? 2 : 0)
+    assert.equal(other.slips, 0)
+  }
+})
+
+test("doors that walked have other faces behind them: opening those two together again is not the same doors", () => {
+  let checked = 0
+  for (let seed = 1; seed <= 12; seed++) {
+    const g = new Game(setup({ cells: 16, seed, twists: { swap: { every: 4, size: 2 } } }))
+    const knock = (a: number, b: number) => {
+      g.openDoor(a)
+      return g.openDoor(b)
+    }
+    knock(0, 2)
+    knock(4, 6)
+    knock(8, 10)
+    const walked = (knock(12, 14)?.stirs ?? []).flatMap((s) => (s.kind === "swap" ? s.cards : []))
+    const walkedToo = walked.includes(0) || walked.includes(2)
+    if (walkedToo) checked += 1
+    assert.equal(knock(0, 2)?.again, walkedToo ? "met" : "same")
+  }
+  assert.ok(checked > 0 && checked < 12, String(checked))
+})
