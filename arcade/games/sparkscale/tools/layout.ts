@@ -22,6 +22,10 @@
 // A card that says one of many lines is measured with every one of them, and
 // a card is measured at rest, never part way through opening.
 //
+// It also asks the scene, which is drawn and not laid out: Pip is all in view
+// with a finger's room, no station's number is under 11 px, no two kinds of
+// dragon cast the same shadow, and no two splashes running are taken alike.
+//
 // Prints each screen at each size and exits 1 if anything fails. A screenshot
 // of each lands in .check/layout/.
 
@@ -32,6 +36,7 @@ import { fileURLToPath } from "node:url"
 
 import { startDevhost } from "../../../devhost/src/server.ts"
 import { linesOf } from "../src/game/lines.ts"
+import { LEAST_LABEL, LEAST_TOUCH } from "../src/game/spots.ts"
 
 const HERE = fileURLToPath(new URL("..", import.meta.url))
 const PLAYWRIGHT = join(HERE, "..", "..", "check", "node_modules", "playwright", "index.mjs")
@@ -48,6 +53,8 @@ export const SIZES: readonly (readonly [number, number])[] = [
 ]
 
 const MIN_TARGET = 44
+/** The least of two kinds' shadows that is not shared. */
+const APART = 0.2
 const SHOTS = join(HERE, ".check", "layout")
 
 type Frame = {
@@ -168,6 +175,22 @@ function measure(minTarget: number): string[] {
   return problems
 }
 
+/** Runs inside the game's frame: what is wrong with what the scene draws: Pip all in view and big enough to tap, no number too small to read. */
+function drawnWrong([label, touch]: readonly [number, number]): string[] {
+  type Drawn = { pip: { top: number; bottom: number; left: number; right: number; reach: number }; label: number; rect: { x: number; y: number; w: number; h: number } }
+  const d = (window as unknown as { sparkscale: { drawn(): Drawn } }).sparkscale.drawn()
+  const out: string[] = []
+  const { pip, rect } = d
+  if (d.label < label) out.push(`small    a station's number is ${d.label} px`)
+  if (pip.reach < touch) out.push(`small    Pip's touch area is ${Math.round(pip.reach)} px`)
+  if (pip.top < rect.y || pip.left < rect.x || pip.right > rect.x + rect.w) out.push(`clipped  Pip from ${Math.round(pip.left)},${Math.round(pip.top)}, the scene from ${Math.round(rect.x)},${Math.round(rect.y)}`)
+  for (const el of document.querySelectorAll(".hud .purse, .hud .round-btn, .hud .goal-ribbon, .hud .move-bar, .panel")) {
+    const r = el.getBoundingClientRect()
+    if (r.width > 0 && pip.left < r.right && pip.right > r.left && pip.top < r.bottom && pip.bottom > r.top) out.push(`covered  Pip, by ${el.className}`)
+  }
+  return out
+}
+
 /** Runs inside the game's frame: a card still opening is taken to its end, even one the host's pause has stopped part way. */
 function settle(): void {
   for (const sheet of document.querySelectorAll(".sheet:not([hidden])")) {
@@ -249,6 +272,7 @@ async function main(): Promise<void> {
         await page.waitForTimeout(260)
         await game().evaluate(settle)
         const problems = await game().evaluate(measure, MIN_TARGET)
+        if (screen === "springs, busy" || screen.startsWith("house")) problems.push(...(await game().evaluate(drawnWrong, [LEAST_LABEL, LEAST_TOUCH] as const)))
         let before: string | null = null
         // The longest last, so it is the one in the screenshot.
         for (const line of [...(said?.lines ?? [])].sort((a, b) => a.length - b.length)) {
@@ -283,6 +307,23 @@ async function main(): Promise<void> {
     await game().evaluate(MID)
     await page.waitForTimeout(400)
     await sweep("springs, busy")
+    // The bathhouse small, and at its next size: Pip has room on both.
+    for (const m of [0, 1]) {
+      await game().evaluate(`(() => { window.sparkscale.state().mountain = ${m}; window.sparkscale.refresh() })()`)
+      await page.waitForTimeout(300)
+      await sweep(`house, mountain ${m + 1}`)
+    }
+    await game().evaluate(MID)
+    // No two kinds of dragon cast the same shadow.
+    const alike = (await hook("silhouettes()")) as { a: string; b: string; apart: number }[]
+    checked += 1
+    for (const p of alike.slice(0, 5)) console.log(`        ${p.a} and ${p.b}: ${Math.round(p.apart * 100)}% apart`)
+    if ((alike[0]?.apart ?? 0) < APART) failures.push(`${alike[0]?.a} and ${alike[0]?.b} cast nearly the same shadow`)
+    // Twenty splashes on one dragon: no two running taken alike.
+    const taken = (await hook("splashes(20)")) as string[]
+    checked += 1
+    console.log(`        splashes: ${taken.join(", ")}`)
+    if (taken.some((x, i) => x === null || x === taken[i - 1]) || new Set(taken).size < 12) failures.push("splashes on a dragon are taken alike")
     await hook("area(1)")
     await sweep("geysers")
     await hook("area(2)")
@@ -328,6 +369,19 @@ async function main(): Promise<void> {
     await hook(`sheet("decor")`)
     await sweep("decor, turned")
     await hook("close()")
+
+    // A new child's decor: nothing earned, every cell at its tallest.
+    await hook("fresh()")
+    await hook("refresh()")
+    for (const [i, shelf] of ["roof", "lantern", "pip"].entries()) {
+      await hook(`sheet("decor")`)
+      await page.waitForTimeout(450)
+      await game().click(`.shelf-tabs .tab:nth-child(${i + 1})`, { force: true })
+      await sweep(`decor, new, ${shelf}`)
+    }
+    await hook("close()")
+    await sweep("springs, a new child's")
+    await game().evaluate(MID)
 
     await hook(`sheet("move")`)
     await sweep("move, ready")

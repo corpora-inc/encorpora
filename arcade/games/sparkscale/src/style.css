@@ -797,10 +797,56 @@ button:disabled {
 .buy {
   container-type: inline-size;
 }
-@container (max-width: 168px) {
+@container (max-width: 270px) {
   .buy-gain {
     display: none;
   }
+}
+/* A picture of what is bought, for a child who does not read yet. */
+.buy-pic {
+  position: absolute;
+  right: 8px;
+  bottom: 6px;
+  width: 26px;
+  height: 26px;
+}
+.buy-unit {
+  font-size: 0.86em;
+}
+/* How many one tap buys: on the corner, over nothing else. */
+.buy-many {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #fff4e0;
+  color: var(--ink);
+  font-weight: 900;
+  font-size: 12px;
+  line-height: 17px;
+}
+.wide-buy .buy-pic {
+  position: relative;
+  right: auto;
+  bottom: auto;
+  width: 34px;
+  height: 34px;
+}
+.wide-buy {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-content: center;
+  align-items: center;
+  column-gap: 10px;
+}
+.wide-buy .buy-pic {
+  grid-row: 1 / span 2;
+  grid-column: 1;
+}
+.wide-buy .buy-text,
+.wide-buy .buy-price {
+  grid-column: 2;
 }
 .buy-price {
   font-weight: 900;
@@ -808,6 +854,68 @@ button:disabled {
 }
 .wide-buy {
   flex: 1 1 auto;
+}
+/* A narrow button is its picture, and the price beside it on two lines: the number, then its name. */
+@container (max-width: 176px) {
+  .buy-text {
+    display: none;
+  }
+  .buy-pic {
+    left: 9px;
+    right: auto;
+    top: 50%;
+    bottom: auto;
+    width: 30px;
+    height: 30px;
+    margin-top: -15px;
+  }
+  .buy-price {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    justify-items: start;
+    column-gap: 4px;
+    row-gap: 0;
+    margin-left: 36px;
+    width: auto;
+    align-self: flex-start;
+    line-height: 1.15;
+  }
+  .buy-price .pearl {
+    width: 13px;
+    height: 13px;
+  }
+  .buy-unit {
+    grid-column: 1 / -1;
+    font-size: 12px;
+  }
+}
+/* Narrower still, room for the longest name and how many on one button. */
+@container (max-width: 150px) {
+  .buy-pic {
+    left: 5px;
+    width: 26px;
+    height: 26px;
+  }
+  .buy-price {
+    margin-left: 23px;
+    margin-top: 8px;
+    column-gap: 2px;
+    font-size: 14px;
+  }
+  .buy-price .pearl {
+    width: 11px;
+    height: 11px;
+  }
+  .buy-unit {
+    font-size: 11px;
+  }
+  .buy-many {
+    top: 3px;
+    right: 4px;
+    padding: 0 4px;
+    font-size: 11px;
+    line-height: 15px;
+  }
 }
 /* The first steps: the button to press glows and bounces. */
 .buy.teach {
@@ -1186,6 +1294,36 @@ button:disabled {
   width: 44px;
   height: 44px;
   flex: none;
+}
+.perk-pic {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  margin-left: auto;
+}
+.help-pic {
+  flex: none;
+  width: 24px;
+  height: 24px;
+}
+.help-row {
+  flex-wrap: nowrap;
+}
+.friend-card {
+  container-type: inline-size;
+}
+/* Friends side by side: what each does goes under its face. */
+@container (max-width: 230px) {
+  .friend-card > .portrait {
+    align-self: flex-start;
+  }
+  .friend-card > .perk-pic {
+    position: absolute;
+    left: 12px;
+    bottom: 5px;
+    width: 26px;
+    height: 26px;
+  }
 }
 .friend-text {
   display: flex;
@@ -2217,6 +2355,9 @@ button:disabled {
 }
 /* A small phone on its side: the move shows how near it is in beads, and what it brings once it is ready. */
 @media (max-height: 420px) and (max-width: 760px) {
+  :root[data-shape="wide"] .purse-num.long {
+    font-size: 17px;
+  }
   :root[data-shape="wide"] .move-bar {
     position: relative;
     min-width: 66px;
@@ -2303,6 +2444,52 @@ button:disabled {
   .move-card .charm-pic {
     width: 30px;
     height: 30px;
+  }
+}
+@container (max-width: 290px) {
+  .purse-num.long {
+    font-size: 18px;
+  }
+}
+/* The book's four tabs, on a phone on its side: the title gives way. */
+@media (max-height: 420px) and (max-width: 760px) {
+  .book-sheet .sheet-head {
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+  .book-sheet .sheet-head h2 {
+    flex: 1 1 0;
+    min-width: 0;
+    font-size: 15px;
+    line-height: 1.1;
+  }
+  .book-sheet .sheet-head .tabs {
+    flex: 0 0 min(330px, 62%);
+  }
+  .book-sheet .tab {
+    font-size: 12px;
+  }
+}
+/* The move on the smallest phone on its side: its buttons beside the picture's foot, all inside the card. */
+@media (max-height: 300px) {
+  .move-gain-num {
+    font-size: 18px;
+    line-height: 1.05;
+  }
+  .move-gain-text {
+    font-size: 12px;
+    line-height: 1.1;
+  }
+  .move-gain-row .scale-pic.big {
+    width: 24px;
+    height: 24px;
+  }
+  .move-left .move-top {
+    min-height: 0;
+    gap: 8px;
+  }
+  .move-left {
+    gap: 3px;
   }
 }
 /* On a narrow purse the rush sits on the lower line, beside the rate, clear of a long number. */
