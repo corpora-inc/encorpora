@@ -58,3 +58,9 @@ test("dearer pieces cost more points", () => {
     for (let i = 2; i < shelf.length; i++) assert.ok(price(shelf[i]?.sku ?? null) >= price(shelf[i - 1]?.sku ?? null), `${shelf[i]?.id}`)
   }
 })
+
+test("every paper and trail has a swatch of its own on the shelf", () => {
+  const css = readFileSync(new URL("./style.css", import.meta.url), "utf8")
+  for (const p of PAPERS) if (p.id !== "own") assert.ok(css.includes(`.paper-chip.${p.id} {`), p.id)
+  for (const t of TRAILS) assert.ok(css.includes(`.trail-chip.${t.id} {`), t.id)
+})

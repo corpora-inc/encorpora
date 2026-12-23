@@ -2171,3 +2171,6 @@ button:focus-visible {
     gap: 0;
   }
 }
+.paper-chip.comic {
+  background: linear-gradient(-28deg, transparent 44%, #2b6fe0 45% 52%, transparent 53%), radial-gradient(circle, #ff5a4a 0 2.6px, transparent 3px) 0 0 / 9px 9px, #ffd84a;
+}
