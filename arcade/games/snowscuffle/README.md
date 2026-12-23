@@ -128,7 +128,8 @@ best, from three presses a second to one in two seconds.
 as far as it goes, the careful child of `playChildren` beats the best of the hands
 that do not look by twenty rounds in a hundred or more; every child wins the first
 yard nine times in ten; a truer aim never wins less; and a ball aimed true at
-somebody who stands there hits, by finger, keys or mouse.
+somebody who stands there hits, by a pull or by the keys. A tap or a click is a soft
+lob, a little off by design, and now and then lands beside.
 
 ## What is new, and when
 
