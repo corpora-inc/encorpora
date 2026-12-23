@@ -283,6 +283,9 @@ test("a riddle comes after so many matches, asks once, and Again is the same one
   const first = hook().match()
   assert.equal(first.state.board.text, deal("riddle", 2).board.text)
   assert.equal(first.mine, true)
+  page.press("h")
+  frames(2)
+  assert.deepEqual([first.hints, page.one(".hint")?.disabled], [0, true], "no hint: it would be the answer")
   const canvas = page.one(".stage") as FakeElement
   for (let i = 0; i < 400 && first.over === null; i++) {
     if (first.mine) page.tap(canvas, centerOf(hook().grid(), first.state.moves[0] as number))

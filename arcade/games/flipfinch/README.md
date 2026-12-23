@@ -45,7 +45,7 @@ nowhere to land is passed over, and a picture on the tower shows it.
   take-backs are free; a third, or a hint, costs the egg for no help.
 - **Riddles** (`RIDDLES` in `src/core/board.ts`): every ninth match, from the
   twenty-eighth, is a tower with a few places left, where one landing wins and
-  no other does. Sixteen, each in another tower; the Towers page keeps them.
+  no other does; it has no hints. Sixteen, each in another tower; the Towers page keeps them.
 - **Voices** (`src/game/voices.ts`): each bird has a dozen lines of its own for
   each thing it says, each kind once in a match, and none comes back within a
   dozen matches with it.

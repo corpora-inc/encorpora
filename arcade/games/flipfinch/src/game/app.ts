@@ -531,9 +531,11 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     clock.textContent = left
     undoBtn.disabled = !table.match.canUndo || ended !== null
     const { match } = table
-    const more = hintsLeft(match.state, match.hints)
-    hintBtn.disabled = !canHint(match.state, match.hints) || !myTurn() || match.hinting
-    pips.replaceChildren(...Array.from({ length: hintsIn(match.state) }, (_, i) => h("i", { class: i < more ? "on" : "" })))
+    // A riddle has one answer: a hint would be it.
+    const riddle = table.stop === RIDDLE_STOP
+    const more = riddle ? 0 : hintsLeft(match.state, match.hints)
+    hintBtn.disabled = riddle || !canHint(match.state, match.hints) || !myTurn() || match.hinting
+    pips.replaceChildren(...Array.from({ length: riddle ? 0 : hintsIn(match.state) }, (_, i) => h("i", { class: i < more ? "on" : "" })))
   }
   const undoBtn = shell.button("round-btn undo", { label: "Take it back", quiet: true, on: undo })
   const hintBtn = shell.button("round-btn hint", { label: "Show me good places", quiet: true, on: askHint })
@@ -553,7 +555,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   }
   function askHint(): void {
     if (!table || !myTurn() || arcade.over) return
-    if (!canHint(table.match.state, table.match.hints)) return
+    if (table.stop === RIDDLE_STOP || !canHint(table.match.state, table.match.hints)) return
     const { garden: at } = table.of
     table.match.askHint((s) => {
       advice = hintFor(at, s)

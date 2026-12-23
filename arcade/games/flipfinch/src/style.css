@@ -643,8 +643,8 @@ body {
     grid-template-columns: repeat(5, 1fr);
   }
 }
-/* Three figures of three and a price: one over the other, where a card is as narrow as a thumb. */
-@media (max-width: 350px) {
+/* Three figures of three and a price: one over the other, where a card is narrow. */
+@media (max-width: 350px), (max-width: 700px) and (max-height: 420px) {
   .look .swatch-art {
     --s: min(calc(100cqh - 62px), 86cqw, 140px);
   }
