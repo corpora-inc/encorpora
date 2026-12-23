@@ -96,6 +96,7 @@ export class Overlay {
   private againBtn: HTMLButtonElement
   private reviveBtn: HTMLButtonElement
   private titleWhere: HTMLElement
+  private titleGo: HTMLButtonElement
   private shelf: Shelf
   private wish: HTMLElement
   private water: HTMLElement
@@ -258,6 +259,7 @@ export class Overlay {
     const go = h("button", "hz-btn", "DIVE")
     go.type = "button"
     go.onclick = () => this.onStart()
+    this.titleGo = go
     const hint = h("div", "hz-hint")
     this.titleWhere = h("div", "hz-goto")
     this.shelf = new Shelf()
@@ -745,6 +747,12 @@ export class Overlay {
     const w = WATERS[info.water]
     this.titleWhere.textContent = w ? `${w.name}, DEPTH ${info.depth}` : ""
     this.shelf.set(info)
+  }
+
+  /** DIVE was heard, and is waiting for the child's save. */
+  setWaiting(on: boolean): void {
+    this.titleGo.classList.toggle("hz-waiting", on)
+    this.titleGo.setAttribute("aria-busy", String(on))
   }
 
   /** The dive's wish and how near it is; `null` for none. */

@@ -1127,6 +1127,8 @@
   justify-content: space-between;
 }
 .hz-tapstart > .hz-big { margin-top: clamp(4px, 7vh, 76px); color: #fff; text-shadow: 0 3px 0 rgba(2, 20, 40, 0.65), 0 0 34px rgba(90, 220, 255, 0.7); }
+/* Pressed, and gathering light until the save is in. */
+.hz-btn.hz-waiting { background: linear-gradient(180deg, #fff6d0, #ffd166); box-shadow: 0 0 0 5px rgba(255, 233, 168, 0.55), 0 0 60px rgba(255, 209, 102, 0.95); }
 .hz-titlesea { flex: 1 1 auto; min-height: 60px; }
 .hz-goto {
   margin-top: 8px;

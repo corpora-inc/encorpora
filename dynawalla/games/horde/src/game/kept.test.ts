@@ -2,7 +2,7 @@
 // home, the dive is kept as it happens, and a choice is a choice.
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { ENEMIES } from "./enemies.ts"
+import { E_INDEX, ENEMIES } from "./enemies.ts"
 import { freshDeep } from "./deep.ts"
 import { freshProgress, type Progress } from "./progress.ts"
 import { headless, inside, type Insides } from "./headless.ts"
@@ -180,4 +180,45 @@ test("a guardian that comes in a moment of danger leaves the music in danger", (
   g.guardianComes(1)
   g.tellMood()
   assert.deepEqual(said.filter((x) => x === "danger" || x === "guardian-comes"), ["danger", "guardian-comes", "danger"])
+})
+
+test("a sun reaches a guardian whatever else is touching it: HALO's blades, or MAM's little one", () => {
+  for (const how of ["halo", "mam"]) {
+    for (let seed = 1; seed <= 12; seed++) {
+      const g = inside(headless({ seed }))
+      g.progress = { ...freshProgress(), start: how === "halo" ? "halo" : null, slain: 9000, deep: { ...freshDeep(), cleared: [9, 9, 9, 9, 9, 9, 9], diver: how === "mam" ? "mam" : "lumi" } }
+      g.water = 0
+      g.ui.onStart()
+      g.shoaled = g.burst = true
+      g.director = () => {}
+      g.invuln = 99
+      const i = g.spawnAt(g.px + 82, g.py, E_INDEX["queen"], 1)
+      const hold = () => { g.E.x[i] = g.px + 82; g.E.y[i] = g.py; g.E.st[i] = 9 }
+      for (let k = 0; k < 10 + seed * 3; k++) { hold(); g.step(1 / 60) }
+      g.E.hp[i] = g.E.maxHp[i] = 900
+      g.surge()
+      let biggest = 0
+      let hits = 0
+      let last = 900
+      for (let k = 0; k < 40; k++) { hold(); g.step(1 / 60); const lost = last - g.E.hp[i]; last = g.E.hp[i]; if (lost > 280) hits++; biggest = Math.max(biggest, lost) }
+      assert.equal(hits, 1, `${how}, seed ${seed}: the sun landed ${hits} times`)
+    }
+  }
+})
+
+test("opening the shelf while DIVE waits for the save calls the dive off", async () => {
+  let answer: (p: Progress) => void = () => {}
+  const h = headless({ load: new Promise<Progress>((r) => (answer = r)) })
+  const g = inside(h)
+  g.ui.onStart()
+  assert.deepEqual(h.told.last("setWaiting"), [true], "DIVE shows it was pressed")
+  g.ui.onShelf(true)
+  assert.deepEqual(h.told.last("setWaiting"), [false])
+  answer(far)
+  await settle()
+  assert.equal(g.mode, "title")
+  assert.deepEqual(h.rounds, [])
+  g.ui.onShelf(false)
+  g.ui.onStart()
+  assert.equal(g.mode, "play")
 })

@@ -140,6 +140,7 @@ type Dive = {
   /** MAM's little one. */
   pupX: number
   pupY: number
+  pupT: number
 }
 
 /** PIP: seconds a slide lasts, and before he can slide again. */
@@ -188,6 +189,8 @@ export class Game {
   private sealAsked = false
   /** A revive was won and the light is on its way up. */
   private rising = false
+  /** What each great wave has already reached, by its place in the pool. */
+  private readonly swept: (Set<number> | undefined)[] = []
   /** The save has answered. */
   private loaded = false
   /** DIVE was pressed before it did. */
@@ -485,7 +488,9 @@ export class Game {
       if (this.play && !this.loaded) {
         // The child's own water, diver and light are on their way: the dive waits for them, not for long.
         if (!this.eager) this.after(SAVE_WAIT_SECONDS, () => this.saveIsIn())
+        if (!this.eager) this.audio.press()
         this.eager = true
+        this.ui.setWaiting(true)
         return
       }
       this.ui.hideTitle()
@@ -529,6 +534,11 @@ export class Game {
     this.ui.onMomentSkip = () => this.skipMoment()
     this.ui.onShelf = (open) => {
       this.shelf = open
+      // Looking round instead: a dive asked for before the save came must not begin behind the page.
+      if (open && this.eager) {
+        this.eager = false
+        this.ui.setWaiting(false)
+      }
       this.audio.press()
     }
     this.ui.onPortrait = (key, size) => this.portrait(key, size)
@@ -1538,6 +1548,7 @@ export class Game {
   ): void {
     const i = this.S.pool.spawn()
     if (i < 0) return
+    this.swept[i]?.clear()
     this.S.x[i] = x
     this.S.y[i] = y
     this.S.r[i] = 6
@@ -1576,8 +1587,12 @@ export class Game {
             const d = Math.hypot(dx, dy)
             // Only the leading edge of the ring bites, so it reads as a wave.
             if (d > S.r[i] + E.radius[j] || d < prev - E.radius[j] - 10) continue
-            if (E.hitCd[j] > 0) continue
-            E.hitCd[j] = 0.22
+            // A sun's wave passes once, and reaches everything once, whatever else is touching it.
+            const great = this.dive !== null && S.dmg[i] >= 9999
+            const swept = this.swept[i]
+            if (great ? swept?.has(j) : E.hitCd[j] > 0) continue
+            if (great) (this.swept[i] ??= new Set()).add(j)
+            else E.hitCd[j] = 0.22
             const all = this.dive !== null && S.dmg[i] >= 9999 && ENEMIES[E.type[j]].elite === true
             // A sun or a revive takes a third of a guardian, and the farewell passes it by: it is sent home, not swept away.
             if (all && this.finale > 0) continue
@@ -2811,7 +2826,7 @@ export class Game {
       stage, water, tides: new Tides(water.rule, stage.depth, this.rng), // With OLD ROLY the fight is the hard part: the water round him is never tougher than the fifth depth's.
       tough: toughness(guardianOf(stage) === "roly" ? 5 : stage.depth, stage.water), mercy: mercy(this.progress.deep),
       wish: makeWish(stage, deep.wishes, this.lastWish, this.rng), wished: false, cleared: false, guardAt: stage.depth === 1 || guardianOf(stage) === "roly" ? GUARD_FIRST : GUARD_AT, guards: 0,
-      lit: {}, gems: 0, cores: 0, burst: 0, bestBurst: 0, burstT: 0, unhurt: 0, bestUnhurt: 0, chimes: 0, clearT: 0, hush: 0, had: this.progress, earned: 0, told: new Set(), does: diver.does ?? null, slide: -SLIDE_REST, slideX: 0, slideY: 0, pupX: 0, pupY: 0,
+      lit: {}, gems: 0, cores: 0, burst: 0, bestBurst: 0, burstT: 0, unhurt: 0, bestUnhurt: 0, chimes: 0, clearT: 0, hush: 0, had: this.progress, earned: 0, told: new Set(), does: diver.does ?? null, slide: -SLIDE_REST, slideX: 0, slideY: 0, pupX: 0, pupY: 0, pupT: 0,
     }
   }
 
@@ -2931,7 +2946,13 @@ export class Game {
     if (Math.hypot(d.pupX - this.px, d.pupY - this.py) > 420) { d.pupX = this.px; d.pupY = this.py }
     d.pupX += (tx - d.pupX) * k
     d.pupY += (ty - d.pupY) * k
-    this.meleeHit(d.pupX, d.pupY, 15, (5 * s.dmgPct) / 100, 60)
+    // Its own time between nudges: sharing the lights' would take hits from them.
+    d.pupT -= dt
+    if (d.pupT > 0) return
+    const near = this.nearest(d.pupX, d.pupY, 80)
+    if (near < 0 || Math.hypot(this.E.x[near] - d.pupX, this.E.y[near] - d.pupY) > 15 + this.E.radius[near]) return
+    d.pupT = 0.16
+    this.damage(near, (5 * s.dmgPct) / 100, false, d.pupX, d.pupY, 60)
   }
 
   private doings(): Doings {
@@ -3390,6 +3411,7 @@ export class Game {
     this.loaded = true
     if (!this.eager) return
     this.eager = false
+    this.ui.setWaiting(false)
     this.ui.onStart()
   }
 
