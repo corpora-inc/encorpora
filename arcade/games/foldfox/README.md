@@ -68,17 +68,17 @@ in the sky. Small detail thins out when the quality governor steps down.
 - **Missions**, three at a time, each sized to the child's own typical run. One
   held long comes down to the child; any can be swapped for another, free.
   Every three finished raise the rank; the rank multiplies the score.
-- **The wardrobe**: eight animals (by rank), twenty papers (two by stars, the rest
-  as surprises), eight trails (by sheets folded), nine pals (by pal pieces, never
+- **The wardrobe**: eight animals (by rank), twenty papers (two by stars, twelve
+  by runs run, five as surprises), eight trails (by sheets folded), nine pals (by pal pieces, never
   sold). Each animal has its own body and way of going: the frog hops, the
   penguin waddles and slides on its belly, the bear is broad, the bunny's ears
   stream out in a jump. Every piece is earned by play and kept for good. Where
   the host has a wallet, points open an animal, paper or trail sooner, but for the
   last five papers.
-- **Surprises.** When four runs in a row have brought nothing new, no prize, no
-  land, no shape, the fourth brings the next paper; the last six take up to 33. Only
-  the steps of a run past its first twenty seconds count towards one, so runs
-  ended at once bring none (`surpriseIsDue` in `src/wardrobe.ts`).
+- **Surprises.** Five papers have no goal on the shelf, only a gift. When five
+  runs in a row have brought nothing new, no prize, no land, no shape, the fifth
+  brings the first of them; the others take 25 or 30. Every run with a move in
+  it counts, however short (`QUIET` in `src/wardrobe.ts`).
 - **Prizes are seen.** Each is a picture on the run's card, and one that can be
   worn is a button: on, or off again. When time ends the run they are on the end
   card. A run's card shows four, or three on the narrowest phones, the rank among
@@ -132,44 +132,31 @@ whole.
 
 ## Simulated children
 
-Three children (`src/sim/child.ts`) play five runs a session through the
+Five children (`src/sim/child.ts`) play five runs a session through the
 game's real save, missions and rules, with no points and no problems
-(`src/career.ts`). A visit of six minutes, two or three
-runs for the careful child, may find nothing new once in the first ten. They are the game's autopilot, made late and now and then
+(`src/career.ts`). They are the game's autopilot, made late and now and then
 not answering at all.
 
-| Child | Typical run, sessions 1 to 10, then 40 to 50 | First session | Longest wait for something new before the 50th, tested lives |
-|---|---|---|---|
-| young | 398 m, 312 m; 36 s | reaches the third land | 7 sessions |
-| middling | 403 m, 436 m; 41 s | reaches every one of the first five | 6 |
-| careful | 2,460 m, 635 m; 97 s | reaches every one of the first five | 8 |
+| Child | Typical run, sessions 1 to 10, then 40 to 50 | First session |
+|---|---|---|
+| young | 398 m, 312 m; 36 s | reaches the third land |
+| middling | 403 m, 436 m; 41 s | reaches every one of the first five |
+| careful | 2,460 m, 635 m; 97 s | reaches every one of the first five |
 
-Minutes to each surprise paper, with five seconds between runs, on average.
-Whoever presses nothing gets none: their runs end in about eight seconds.
-The careful child, who wins more of everything else, waits longer for these
-than the others do, and less long than when papers came by the run:
-
-| Child | 1st | 3rd | 5th | 8th | 10th |
-|---|---|---|---|---|---|
-| young | 12 | 20 | 29 | 43 | 50 |
-| middling | 11 | 25 | 35 | 51 | 59 |
-| careful | 30 | 54 | 77 | 107 | 130 |
-| careful, when papers came by the run | 33 | 59 | 83 | 115 | 320 |
-
-They only ever tap Run. New is what was put in front of them: a prize a card
-drew and the runner wore, a land run in, a shape folded. In the tested
-lives every one of the first ten sessions brings something, for each of the
-three. In 24 others, two young lives had one session of the ten with nothing. The middling child
+Two more, newer to it, have runs of about sixteen seconds and twelve. They only
+ever tap Run. New is what was put in front of them: a prize a card
+drew and the runner wore, a land run in, a shape folded. Every one of the first ten
+sessions brings something, for each of the five. The middling child
 (`npm run --silent career -- --table`):
 
 | Session | Lands | Shapes | Animals | Papers | Trails | Pals | New since |
 |---|---|---|---|---|---|---|---|
 | 1 | 5 | 2 | 1 | 2 | 1 | 1 | 11 |
-| 5 | 5 | 3 | 3 | 4 | 2 | 3 | 8 |
-| 10 | 6 | 3 | 4 | 9 | 3 | 4 | 9 |
-| 20 | 7 | 3 | 5 | 13 | 4 | 5 | 8 |
-| 50 | 8 | 3 | 6 | 15 | 7 | 8 | 10 |
-| 100 | 8 | 3 | 7 | 19 | 8 | 8 | 6 |
+| 5 | 5 | 3 | 3 | 5 | 2 | 3 | 9 |
+| 10 | 6 | 3 | 4 | 10 | 3 | 4 | 9 |
+| 20 | 7 | 3 | 5 | 11 | 4 | 5 | 5 |
+| 50 | 8 | 3 | 6 | 17 | 7 | 8 | 14 |
+| 100 | 8 | 3 | 7 | 19 | 8 | 8 | 4 |
 
 When the game plays itself for a watcher (the check's `pilot`, `sound` and
 `soak`) it is the middling child. In its first two runs it tires after 25

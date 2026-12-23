@@ -7,8 +7,8 @@ import type { Form } from "./sim/track.ts"
 
 export type Shelf = "animals" | "papers" | "trails" | "pals"
 
-/** How play earns a piece: as a surprise (its place in their order), fold rank, stars ever grabbed, metres ever run, sheets ever folded, or pal pieces found. */
-export type Earn = { readonly surprise: number } | { readonly rank: number } | { readonly stars: number } | { readonly total: number } | { readonly folds: number } | { readonly pals: number }
+/** How play earns a piece: runs run, as a surprise (its place in their order), fold rank, stars ever grabbed, metres ever run, sheets ever folded, or pal pieces found. */
+export type Earn = { readonly runs: number } | { readonly surprise: number } | { readonly rank: number } | { readonly stars: number } | { readonly total: number } | { readonly folds: number } | { readonly pals: number }
 
 export type Piece = {
   readonly id: string
@@ -39,24 +39,24 @@ export const PAPERS: readonly (Piece & { readonly id: PaperId })[] = [
   { id: "own", shelf: "papers", name: "Classic", sku: null, earn: null },
   { id: "sky", shelf: "papers", name: "Sky", sku: "paper-sky", earn: { stars: 120 } },
   { id: "mint", shelf: "papers", name: "Mint", sku: "paper-mint", earn: { stars: 500 } },
-  { id: "dots", shelf: "papers", name: "Dots", sku: "paper-dots", earn: { surprise: 1 } },
-  { id: "stripes", shelf: "papers", name: "Stripes", sku: "paper-stripes", earn: { surprise: 2 } },
-  { id: "washi", shelf: "papers", name: "Blossom", sku: "paper-washi", earn: { surprise: 3 } },
-  { id: "news", shelf: "papers", name: "Newsprint", sku: "paper-news", earn: { surprise: 4 } },
-  { id: "leaf", shelf: "papers", name: "Leaf", sku: "paper-leaf", earn: { surprise: 5 } },
-  { id: "map", shelf: "papers", name: "Old map", sku: "paper-map", earn: { surprise: 6 } },
-  { id: "night", shelf: "papers", name: "Night", sku: "paper-night", earn: { surprise: 7 } },
-  { id: "marble", shelf: "papers", name: "Marble", sku: "paper-marble", earn: { surprise: 8 } },
-  { id: "comic", shelf: "papers", name: "Comic", sku: "paper-comic", earn: { surprise: 9 } },
-  { id: "rainbow", shelf: "papers", name: "Rainbow", sku: "paper-rainbow", earn: { surprise: 10 } },
-  { id: "gold", shelf: "papers", name: "Gold", sku: "paper-gold", earn: { surprise: 11 } },
-  { id: "galaxy", shelf: "papers", name: "Galaxy", sku: "paper-galaxy", earn: { surprise: 12 } },
-  // The last five are met by playing on, and never sold.
-  { id: "picnic", shelf: "papers", name: "Picnic", sku: null, earn: { surprise: 13 } },
-  { id: "waves", shelf: "papers", name: "Waves", sku: null, earn: { surprise: 14 } },
-  { id: "aurora", shelf: "papers", name: "Aurora", sku: null, earn: { surprise: 15 } },
-  { id: "pebbles", shelf: "papers", name: "Pebbles", sku: null, earn: { surprise: 16 } },
-  { id: "window", shelf: "papers", name: "Window", sku: null, earn: { surprise: 17 } },
+  { id: "dots", shelf: "papers", name: "Dots", sku: "paper-dots", earn: { runs: 13 } },
+  { id: "stripes", shelf: "papers", name: "Stripes", sku: "paper-stripes", earn: { runs: 18 } },
+  { id: "washi", shelf: "papers", name: "Blossom", sku: "paper-washi", earn: { runs: 23 } },
+  { id: "news", shelf: "papers", name: "Newsprint", sku: "paper-news", earn: { runs: 28 } },
+  { id: "leaf", shelf: "papers", name: "Leaf", sku: "paper-leaf", earn: { runs: 33 } },
+  { id: "map", shelf: "papers", name: "Old map", sku: "paper-map", earn: { runs: 38 } },
+  { id: "night", shelf: "papers", name: "Night", sku: "paper-night", earn: { runs: 43 } },
+  { id: "marble", shelf: "papers", name: "Marble", sku: "paper-marble", earn: { runs: 48 } },
+  { id: "comic", shelf: "papers", name: "Comic", sku: "paper-comic", earn: { runs: 104 } },
+  { id: "rainbow", shelf: "papers", name: "Rainbow", sku: "paper-rainbow", earn: { runs: 140 } },
+  { id: "gold", shelf: "papers", name: "Gold", sku: "paper-gold", earn: { runs: 195 } },
+  { id: "galaxy", shelf: "papers", name: "Galaxy", sku: "paper-galaxy", earn: { runs: 240 } },
+  // The last five are surprises: each comes when a while has brought nothing new, and none is sold.
+  { id: "picnic", shelf: "papers", name: "Picnic", sku: null, earn: { surprise: 1 } },
+  { id: "waves", shelf: "papers", name: "Waves", sku: null, earn: { surprise: 2 } },
+  { id: "aurora", shelf: "papers", name: "Aurora", sku: null, earn: { surprise: 3 } },
+  { id: "pebbles", shelf: "papers", name: "Pebbles", sku: null, earn: { surprise: 4 } },
+  { id: "window", shelf: "papers", name: "Window", sku: null, earn: { surprise: 5 } },
 ]
 
 export const TRAILS: readonly (Piece & { readonly id: TrailId })[] = [
@@ -154,31 +154,16 @@ export function earnedBefore(old: { readonly rank: number; readonly stars: numbe
 
 // ─── Surprises: something new when nothing else is ───────────────────────────
 
-/** Steps of a run that count towards a surprise are those past its first twenty seconds: a run ended at once brings none nearer. */
-const WARM = 60
-export const stepsThatCount = (steps: number): number => Math.max(0, steps - WARM)
-
-/** A surprise comes after so many runs that found nothing new, if they counted for so many steps; or after so many steps, however few the runs. */
-type Wait = { readonly runs: number; readonly steps: number; readonly long: number }
-/** The first few come soonest to whoever runs far. */
-const FIRST: Wait = { runs: 4, steps: 40, long: 400 }
-const SOON: Wait = { runs: 4, steps: 40, long: 550 }
-/** The last ones are for a child with nearly everything. */
-const RARE: Wait = { runs: 33, steps: 1500, long: 6500 }
-const FIRST_ONES = 3
-const SOON_ONES = 11
-
 const SURPRISES: readonly Piece[] = PAPERS.filter((p) => p.earn !== null && "surprise" in p.earn)
+
+/** Runs in a row that find nothing new before each surprise. */
+const QUIET: readonly number[] = [5, 25, 30, 30, 30]
 
 /** The next surprise for a child with these. */
 export const nextSurprise = (has: (p: Piece) => boolean): Piece | null => SURPRISES.find((p) => !has(p)) ?? null
 
-/** Whether it is time for this one. */
-export function surpriseIsDue(piece: Piece, runs: number, steps: number): boolean {
-  const at = SURPRISES.indexOf(piece)
-  const wait = at < FIRST_ONES ? FIRST : at < SOON_ONES ? SOON : RARE
-  return (runs >= wait.runs && steps >= wait.steps) || steps >= wait.long
-}
+/** Whether it is time for this one: `runs` in a row have found nothing new. */
+export const surpriseIsDue = (piece: Piece, runs: number): boolean => runs >= (QUIET[SURPRISES.indexOf(piece)] ?? Number.POSITIVE_INFINITY)
 
 /** Every sku the game sells, as in game.json. */
 export const SKUS: readonly string[] = ALL_PIECES.flatMap((p) => (p.sku ? [p.sku] : []))
@@ -207,12 +192,13 @@ export function prizesAt(p: Progress): string[] {
 /** Each shelf's bit in a save's `chose`. */
 export const SHELF_BIT: Record<Shelf, number> = { animals: 1, papers: 2, trails: 4, pals: 8 }
 
-export type Progress = { readonly rank: number; readonly stars: number; readonly total: number; readonly folds: number; readonly pals: number }
+export type Progress = { readonly runs: number; readonly rank: number; readonly stars: number; readonly total: number; readonly folds: number; readonly pals: number }
 
 export function earned(earn: Earn | null, p: Progress): boolean {
   if (earn === null) return true
   // Given by the run that finds nothing else new (`Seam.surprise`), and kept by name.
   if ("surprise" in earn) return false
+  if ("runs" in earn) return p.runs >= earn.runs
   if ("rank" in earn) return p.rank >= earn.rank
   if ("stars" in earn) return p.stars >= earn.stars
   if ("pals" in earn) return p.pals >= earn.pals

@@ -38,9 +38,8 @@ export type SaveData = {
   biome: number
   /** Pal pieces found ever. */
   pals: number
-  /** Runs, and the steps in them that count, since anything was new: a surprise is due after some. */
-  quietRuns: number
-  quietSteps: number
+  /** Runs in a row that found nothing new: a surprise is due after some. */
+  quiet: number
   /** Metres run ever, and sheets folded ever. */
   total: number
   folds: number
@@ -83,8 +82,7 @@ export function emptySave(): SaveData {
     planes: 0,
     biome: 0,
     pals: 0,
-    quietRuns: 0,
-    quietSteps: 0,
+    quiet: 0,
     total: 0,
     folds: 0,
     typ: 200,
@@ -166,8 +164,7 @@ export function readSave(data: unknown): SaveData {
     save.ease = save.far < 400 ? NEW_EASE : 0
     save.seen = 2 ** (Math.min(4, save.biome) + 1) - 1
   }
-  save.quietRuns = int(o.quietRuns, 0, 1e6, 0)
-  save.quietSteps = int(o.quietSteps, 0, 1e9, 0)
+  save.quiet = int(o.quiet, 0, 1e6, 0)
   if (Array.isArray(o.missions)) {
     const list = o.missions.map(readMission).filter((m): m is Mission => m !== null)
     // A row of stars now means one with no gaps: the first version's long counts are no longer in reach.
@@ -221,8 +218,7 @@ export function mergeSaves(a: SaveData, b: SaveData): SaveData {
     planes: Math.max(a.planes, b.planes),
     biome: Math.max(a.biome, b.biome),
     pals: Math.max(a.pals, b.pals),
-    quietRuns: Math.max(a.quietRuns, b.quietRuns),
-    quietSteps: Math.max(a.quietSteps, b.quietSteps),
+    quiet: Math.max(a.quiet, b.quiet),
     total: Math.max(a.total, b.total),
     folds: Math.max(a.folds, b.folds),
     typ: lead.typ,
@@ -246,7 +242,7 @@ const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 export function joinSaves(base: SaveData, mine: SaveData, theirs: SaveData): SaveData {
   const lead = mine.done - base.done > theirs.done - base.done && mine.done > theirs.done ? mine : theirs
   const both = mergeSaves(theirs, mine)
-  for (const k of ["stars", "runs", "quietRuns", "quietSteps", "pals", "total", "folds", "planes", "done"] as const) both[k] = Math.max(0, theirs[k] + mine[k] - base[k])
+  for (const k of ["stars", "runs", "quiet", "pals", "total", "folds", "planes", "done"] as const) both[k] = Math.max(0, theirs[k] + mine[k] - base[k])
   both.heads = Math.max(0, Math.min(MAX_HEADS, theirs.heads + mine.heads - base.heads))
   for (const k of ["typ", "ease", "from"] as const) both[k] = lead[k]
   both.missions = lead.missions.map((m) => ({ ...m }))

@@ -92,34 +92,33 @@ function run(care: Care, seed: number, hold: number, before: boolean, trembles =
 
 const middle = (list: readonly number[]) => [...list].sort((a, b) => a - b)[list.length >> 1] as number
 
-export function measure(care: Care, hold: number, before: boolean, runs: number, trembles = 0) {
+function measure(care: Care, hold: number, before: boolean, runs: number, trembles = 0) {
   const metres = Array.from({ length: runs }, (_, i) => run(care, i + 1, hold, before, trembles))
   return { typical: middle(metres), crashes: (runs * 1000) / metres.reduce((a, b) => a + b, 0) }
 }
 
-const RUNS = Number(process.env.PRESS_RUNS ?? 150)
+/** Runs of each hold: more of those around the moment a still press is answered. */
+const HOLDS: readonly (readonly [number, number])[] = [[60, 300], [100, 300], [150, 600], [200, 600], [250, 300], [300, 600], [350, 300], [400, 300]]
 /** What chance alone moves a figure from so many runs: about one part in the root of them. */
-const CHANCE = 1.1 / Math.sqrt(RUNS)
+const chance = (runs: number) => 1.1 / Math.sqrt(runs)
 
 for (const [name, care] of [["young", CHILDREN.young], ["middling", CHILDREN.middling]] as const) {
   test(`${name}: no hold from 60 to 400 ms makes a shorter run than a jump at 180 ms did, still or trembling`, () => {
     let [then, now] = [0, 0]
-    for (const ms of [60, 100, 150, 200, 250, 300, 350, 400]) {
-      const before = measure(care, ms / 1000, true, RUNS)
-      const still = measure(care, ms / 1000, false, RUNS)
+    for (const [ms, runs] of HOLDS) {
+      const before = measure(care, ms / 1000, true, runs)
+      const still = measure(care, ms / 1000, false, runs)
       const said = `${ms} ms: ${before.typical.toFixed(0)} m and ${before.crashes.toFixed(2)} crashes a km before, ${still.typical.toFixed(0)} m and ${still.crashes.toFixed(2)} now`
-      if (process.env.PRESS_RUNS) console.log(name, said)
-      assert.ok(still.crashes <= before.crashes * (1 + CHANCE), said)
-      assert.ok(still.typical >= before.typical * (1 - CHANCE), said)
+      assert.ok(still.crashes <= before.crashes * (1 + chance(runs)), said)
+      assert.ok(still.typical >= before.typical * (1 - chance(runs)), said)
       then += before.crashes
       now += still.crashes
     }
-    assert.ok(now <= then * 1.02, `over them all: ${(then / 8).toFixed(2)} crashes a km before, ${(now / 8).toFixed(2)} now`)
-    // A thumb that trembles used to wait for the lift: it is answered like a still one now.
-    // Its presses differ, so its runs do: twice the chance.
-    const shaky = measure(care, 0.3, false, RUNS, 4)
-    const steady = measure(care, 0.3, true, RUNS)
-    assert.ok(shaky.crashes <= steady.crashes * (1 + 2 * CHANCE), `trembling: ${shaky.crashes.toFixed(2)}, still ${steady.crashes.toFixed(2)}`)
+    assert.ok(now <= then * 1.02, `over them all: ${(then / HOLDS.length).toFixed(2)} crashes a km before, ${(now / HOLDS.length).toFixed(2)} now`)
+    // A thumb that trembles used to wait for the lift: it is answered like a still one now. Its presses differ, so its runs do: twice the chance.
+    const shaky = measure(care, 0.3, false, 300, 4)
+    const steady = measure(care, 0.3, true, 300)
+    assert.ok(shaky.crashes <= steady.crashes * (1 + 2 * chance(300)), `trembling: ${shaky.crashes.toFixed(2)}, still ${steady.crashes.toFixed(2)}`)
   })
 }
 

@@ -15,7 +15,7 @@ import { type Action, laneX, type Move } from "../sim/physics.ts"
 import { BIOME_LEN, type Form } from "../sim/track.ts"
 import { createTension } from "../sim/tension.ts"
 import { emptyCounts, isForm, TIMED, type Timed, World } from "../sim/world.ts"
-import { type Earn, landsAt, nextPal, nextSurprise, type PalId, type Piece, type Prize, type Shelf, SHELVES } from "../wardrobe.ts"
+import { type Earn, landsAt, nextPal, type PalId, type Piece, type Prize, type Shelf, SHELVES } from "../wardrobe.ts"
 import { drawPal, drawPowerIcon, drawRunner, type Mood, type PaperLook, paperLook } from "./art.ts"
 import { gainText, h, mark } from "./dom.ts"
 import { createControls } from "./input.ts"
@@ -355,11 +355,11 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
 
   // The wardrobe.
 
-  /** The surprise that comes next. */
-  const isNext = (earn: Earn) => nextSurprise((p) => seam.has(p))?.earn === earn
   const earnText = (earn: Earn) =>
-    "surprise" in earn
-      ? isNext(earn) ? "Soon" : "Later"
+    "runs" in earn
+      ? `${Math.min(seam.save.runs, earn.runs)}/${earn.runs}`
+      : "surprise" in earn
+      ? ""
       : "rank" in earn
       ? `×${earn.rank + 1}`
       : "stars" in earn
@@ -369,11 +369,13 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
           : "folds" in earn
             ? `${Math.min(seam.save.folds, earn.folds)}/${earn.folds}`
             : `${format(earn.total)} m`
-  const earnIcon = (earn: Earn): HTMLElement | SVGSVGElement => ("surprise" in earn ? h("span", { class: "gift-icon tiny" }) : h("span", { class: `${earnClass(earn)} tiny` }))
+  const earnIcon = (earn: Earn): HTMLElement | SVGSVGElement => ("runs" in earn ? mark("paw") : "surprise" in earn ? h("span", { class: "gift-icon tiny" }) : h("span", { class: `${earnClass(earn)} tiny` }))
   const earnClass = (earn: Earn) => ("stars" in earn ? "i-star" : "pals" in earn ? "i-pal" : "folds" in earn ? "i-sheet" : "lock")
   const earnLabel = (earn: Earn) =>
-    "surprise" in earn
-      ? isNext(earn) ? "a surprise, soon" : "a surprise, later"
+    "runs" in earn
+      ? `${Math.min(seam.save.runs, earn.runs)} of ${earn.runs} runs`
+      : "surprise" in earn
+      ? "a surprise"
       : "rank" in earn
       ? `reach ×${earn.rank + 1}`
       : "stars" in earn

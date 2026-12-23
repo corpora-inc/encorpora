@@ -4,7 +4,7 @@ import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 import { test } from "node:test"
 
-import { ALL_PIECES, ANIMALS, earned, nextPal, nextSurprise, PALS, PAPERS, SKUS, stepsThatCount, surpriseIsDue, TRAILS } from "./wardrobe.ts"
+import { ALL_PIECES, ANIMALS, earned, nextPal, nextSurprise, PALS, PAPERS, SKUS, surpriseIsDue, TRAILS } from "./wardrobe.ts"
 
 const manifest = JSON.parse(readFileSync(new URL("../game.json", import.meta.url), "utf8")) as {
   skus: Record<string, { price: number }>
@@ -31,16 +31,16 @@ test("every piece but the starting four is earned by play, and the first of each
     else if (p.sku === null) assert.equal(p.earn, null, `${p.id} is everyone's`)
     else assert.ok(p.earn !== null, `${p.id} can be earned`)
   }
-  const start = { rank: 0, stars: 0, total: 0, folds: 0, pals: 0 }
+  const start = { runs: 0, rank: 0, stars: 0, total: 0, folds: 0, pals: 0 }
   for (const shelf of [ANIMALS, PAPERS, TRAILS]) {
     assert.ok(earned(shelf[0]?.earn ?? null, start), "the first is owned from the start")
     const next = shelf[1]?.earn
     assert.ok(next)
     // The first visit or two: three missions, 120 stars, five folds.
-    assert.ok(earned(next, { rank: 1, stars: 120, total: 1500, folds: 5, pals: 0 }), "the second is a few runs away")
+    assert.ok(earned(next, { runs: 0, rank: 1, stars: 120, total: 1500, folds: 5, pals: 0 }), "the second is a few runs away")
   }
   // Pals: the first after a couple of runs that reach the second land.
-  assert.ok(earned(PALS[1]?.earn ?? null, { rank: 0, stars: 0, total: 0, folds: 0, pals: 3 }))
+  assert.ok(earned(PALS[1]?.earn ?? null, { runs: 0, rank: 0, stars: 0, total: 0, folds: 0, pals: 3 }))
 })
 
 test("pals take more pieces each, and the next one is always named", () => {
@@ -52,11 +52,11 @@ test("pals take more pieces each, and the next one is always named", () => {
 })
 
 test("everything is in reach of a child who keeps playing", () => {
-  const all = { rank: 30, stars: 64_000, total: 300_000, folds: 620, pals: 500 }
+  const all = { runs: 240, rank: 30, stars: 64_000, total: 300_000, folds: 620, pals: 500 }
   const have = new Set(ALL_PIECES.filter((p) => earned(p.earn, all)))
   // The rest come one after another, each after a while with nothing else new.
   for (let next = nextSurprise((p) => have.has(p)); next; next = nextSurprise((p) => have.has(p))) {
-    assert.ok(surpriseIsDue(next, 35, 2500) && surpriseIsDue(next, 1, 6500), next.id)
+    assert.ok(surpriseIsDue(next, 30) && !surpriseIsDue(next, 4), next.id)
     have.add(next)
   }
   for (const p of ALL_PIECES) assert.ok(have.has(p), p.id)
@@ -76,12 +76,7 @@ test("every paper and trail has a swatch of its own on the shelf", () => {
   for (const t of TRAILS) assert.ok(css.includes(`.trail-chip.${t.id} {`), t.id)
 })
 
-test("a run ended at once brings no surprise nearer, however many there are", () => {
-  // Whoever presses nothing is at the first hedge in about eight seconds.
-  assert.equal(stepsThatCount(24), 0)
-  assert.equal(stepsThatCount(60), 0)
-  assert.ok(stepsThatCount(110) > 40)
-  const first = nextSurprise((p) => p.earn === null) as (typeof ALL_PIECES)[number]
-  assert.equal(surpriseIsDue(first, 1000, 0), false)
-  assert.equal(surpriseIsDue(first, 4, 200), true)
+test("papers that come by the run take as many as they always did", () => {
+  const goals = PAPERS.flatMap((p) => (p.earn && "runs" in p.earn ? [[p.id, p.earn.runs]] : []))
+  assert.deepEqual(goals, [["dots", 13], ["stripes", 18], ["washi", 23], ["news", 28], ["leaf", 33], ["map", 38], ["night", 43], ["marble", 48], ["comic", 104], ["rainbow", 140], ["gold", 195], ["galaxy", 240]])
 })

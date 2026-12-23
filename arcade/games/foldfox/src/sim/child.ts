@@ -26,6 +26,12 @@ export const CHILDREN = {
   young: { lapse: 0.22, late: 0.07, vary: 0.07, fold: 1.4 },
 } as const satisfies Record<string, Care>
 
+/** The two who are newest to it: runs of about sixteen seconds, and of twelve. */
+export const NEWEST = {
+  beginner: { lapse: 0.45, late: 0.1, vary: 0.1, fold: 1.6 },
+  "first steps": { lapse: 0.65, late: 0.12, vary: 0.12, fold: 1.8 },
+} as const satisfies Record<string, Care>
+
 /** One child's hands on one run: call every frame with the seconds since the last. */
 export function createChild(world: World, care: Care, seed: number): { step(dt: number): void } {
   const rng = new Rng(seed * 7 + 3)

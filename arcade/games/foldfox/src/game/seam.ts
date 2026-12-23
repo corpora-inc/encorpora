@@ -21,7 +21,7 @@ import { emptySave, fitSave, joinSaves, learn, learnedMoves, MAX_HEADS, readSave
 import type { Move } from "../sim/physics.ts"
 import type { Form } from "../sim/track.ts"
 import type { World } from "../sim/world.ts"
-import { ANIMALS, type AnimalId, type Earn, earned, formsAt, keyOf, landsAt, nextSurprise, type Prize, prizeOf, prizesAt, SHELF_BIT, PALS, type PalId, PAPERS, type PaperId, type Piece, type Progress, type Shelf, SHELVES, stepsThatCount, surpriseIsDue, TRAILS, type TrailId } from "../wardrobe.ts"
+import { ANIMALS, type AnimalId, type Earn, earned, formsAt, keyOf, landsAt, nextSurprise, type Prize, prizeOf, prizesAt, SHELF_BIT, PALS, type PalId, PAPERS, type PaperId, type Piece, type Progress, type Shelf, SHELVES, surpriseIsDue, TRAILS, type TrailId } from "../wardrobe.ts"
 
 export type Offer = "revive" | "chest"
 
@@ -389,8 +389,8 @@ export class Seam {
   }
 
   /**
-   * The next paper, when a while has brought nothing new: no prize, no land,
-   * no shape. It comes sooner to nobody for ending runs at once.
+   * A paper of its own kind, when some runs in a row have brought nothing new:
+   * no prize, no land, no shape. However short they were.
    */
   private surprise(world: World, land: boolean): void {
     if (!this.known) return
@@ -398,14 +398,15 @@ export class Seam {
     const shape = s.folds > 0 && s.folds === world.counts.folds
     // What waits for a card is news too: this run's shows it.
     if (s.tell.length > 0 || land || shape) {
-      s.quietRuns = s.quietSteps = 0
+      s.quiet = 0
       return
     }
-    s.quietRuns += 1
-    s.quietSteps += stepsThatCount(world.steps)
+    // A run nobody made a move in is nobody's.
+    if (!world.moved) return
+    s.quiet += 1
     const next = nextSurprise((p) => this.has(p))
-    if (!next || !surpriseIsDue(next, s.quietRuns, s.quietSteps)) return
-    s.quietRuns = s.quietSteps = 0
+    if (!next || !surpriseIsDue(next, s.quiet)) return
+    s.quiet = 0
     s.got.push(keyOf(next))
     s.tell.push(keyOf(next))
     s.fresh.push(keyOf(next))
@@ -480,7 +481,7 @@ export class Seam {
   }
 
   progress(): Progress {
-    return { rank: this.save.rank, stars: this.save.stars, total: this.save.total, folds: this.save.folds, pals: this.save.pals }
+    return { runs: this.save.runs, rank: this.save.rank, stars: this.save.stars, total: this.save.total, folds: this.save.folds, pals: this.save.pals }
   }
 
   /** The run is over: keep its records, finish its missions, end its round with its score. */

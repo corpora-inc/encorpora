@@ -6,27 +6,30 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 
 import { careerFaults } from "../../../parts/career/index.ts"
-import { type Life, life, type Visit } from "./career.ts"
-import { type Care, CHILDREN } from "./sim/child.ts"
-import { keyOf, PAPERS } from "./wardrobe.ts"
+import { type Life, life } from "./career.ts"
+import { type Care, CHILDREN, NEWEST } from "./sim/child.ts"
+import { keyOf, PAPERS, prizesAt, type Progress } from "./wardrobe.ts"
 
 const played = new Map<string, Promise<Life>>()
-const lived = (care: Care, seed = 1, visit: Visit = "runs") => {
-  const key = `${care.lapse}:${seed}:${visit}`
-  const known = played.get(key) ?? life(care, 60, seed, visit)
+const lived = (care: Care, seed = 1) => {
+  const key = `${care.lapse}:${seed}`
+  const known = played.get(key) ?? life(care, 60, seed)
   played.set(key, known)
   return known
 }
 const middle = (list: readonly number[]) => [...list].sort((a, b) => a - b)[list.length >> 1] ?? 0
 
-for (const [name, care] of Object.entries(CHILDREN)) {
+const surprises = new Set(PAPERS.filter((p) => p.earn !== null && "surprise" in p.earn).map(keyOf))
+
+for (const [name, care] of Object.entries({ ...CHILDREN, ...NEWEST })) {
   test(`${name}: something new in each of the first ten sessions, and never ten without`, async () => {
-    for (const seed of [1, 2, 3]) {
-      assert.deepEqual(careerFaults((await lived(care, seed)).career), [], `seed ${seed}`)
-      // A visit of six minutes is two or three runs of a careful child's: one of the first ten may bring nothing, and never ten in a row.
-      const { sessions, longestDry } = (await lived(care, seed, "minutes")).career
-      const empty = sessions.slice(0, 10).filter((s) => s.new.length === 0).length
-      assert.ok(empty <= 1 && longestDry < 10, `six minutes, seed ${seed}: ${empty} empty, ${longestDry} in a row`)
+    for (const seed of [1, 2, 3, 4]) {
+      const { career, runs } = await lived(care, seed)
+      assert.deepEqual(careerFaults(career), [], `seed ${seed}`)
+      // The surprises are on top of what the same runs always brought: nothing else gives way to them.
+      const others = runs.flatMap((r) => r.won).filter((k) => !surprises.has(k))
+      const last = runs.at(-1)?.totals
+      assert.deepEqual([...others].sort(), prizesAt(last as Progress).sort(), `seed ${seed}`)
     }
   })
 }
@@ -86,24 +89,11 @@ test("missions stay in reach: every child finishes some in every ten sessions", 
   }
 })
 
-test("papers come from playing: whoever presses nothing waits longest for every one", async () => {
-  // Minutes to each paper that comes as a surprise, with five seconds between runs.
-  const minutes = (l: Life) => {
-    const out: number[] = []
-    let t = 0
-    for (const r of l.runs) {
-      t += r.seconds
-      for (const key of r.won) if (surprises.has(key)) out.push(t / 60)
-      t += 5
-    }
-    return out
-  }
-  const surprises = new Set(PAPERS.filter((p) => p.earn !== null && "surprise" in p.earn).map(keyOf))
-  const nothing = minutes(await life(null, 60))
-  for (const [name, care] of Object.entries(CHILDREN)) {
-    const played = minutes(await lived(care))
-    assert.ok(played.length >= 10, `${name}: ${played.length}`)
-    for (const [i, m] of played.entries()) assert.ok(m < (nothing[i] ?? Number.POSITIVE_INFINITY), `${name}, paper ${i + 1}: ${m.toFixed(0)} minutes, ${nothing[i]?.toFixed(0)} for pressing nothing`)
+test("whoever presses nothing is never surprised, and every child who plays is, now and then", async () => {
+  assert.deepEqual((await life(null, 60)).runs.flatMap((r) => r.won).filter((k) => surprises.has(k)), [])
+  for (const [name, care] of Object.entries({ ...CHILDREN, ...NEWEST })) {
+    const came = (await lived(care)).runs.flatMap((r, i) => r.won.filter((k) => surprises.has(k)).map(() => i + 1))
+    assert.ok(came.length >= 2 && (came[0] as number) <= 75, `${name}: after ${came.join(", ")} runs`)
   }
 })
 

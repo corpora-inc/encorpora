@@ -145,8 +145,6 @@ export const SPRING = 1.72
 export const LOOSE = 2
 /** Seconds before the last moment a hedge can be jumped at: two slow frames. */
 const LAST = 0.06
-/** Steps the runner takes a second. */
-export const STEPS = 3
 /** Seconds without a star that end a chain of them. */
 export const CHAIN = 1.1
 export const FLY_Y = 4.3
@@ -189,6 +187,8 @@ export class World {
   readonly multiplier: number
   readonly counts: RunCounts = emptyCounts()
   status: "running" | "crashed" = "running"
+  /** Somebody has made a move in it. */
+  moved = false
   /** The obstacle it crashed into. */
   crashedInto: Obstacle | null = null
   /** Seconds of play, unscaled by teaching. */
@@ -283,11 +283,6 @@ export class World {
     return this.landAt(this.runner.z)
   }
 
-  /** Steps run: as many a second for whoever runs, however far a second takes them. */
-  get steps(): number {
-    return Math.floor(this.time * STEPS)
-  }
-
   /** How much of a timed thing is left, 1 to 0. */
   left(kind: Timed): number {
     return this.given[kind] > 0 ? Math.max(0, Math.min(1, this.power[kind] / this.given[kind])) : 0
@@ -301,6 +296,7 @@ export class World {
   /** A move from the child. Held a moment if it cannot happen yet. */
   input(action: Action): void {
     if (this.status !== "running") return
+    this.moved = true
     if (this.folding) {
       this.fold(action)
       return
