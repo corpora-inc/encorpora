@@ -36,7 +36,7 @@ const down = (s: number) => Math.floor(s * 2) / 2
 
 /** Three- and two-star seconds, from the gas-only time and the flipping driver's, fastest first. */
 export function starTimes(number: number, gas: number, flips: readonly number[]): [number, number] {
-  const usual = flips[Math.min(2, flips.length - 1)] as number
+  const usual = flips[Math.min(3, flips.length - 1)] as number
   // Two seconds or more between them, so that two stars is a place to stop on the way.
   const three = Math.min(up(usual + 0.3), number <= GENTLE ? down(gas - 0.6) : down(gas - 0.05) - 2)
   const two = number <= GENTLE ? Math.max(three + 3, Math.ceil(gas * 1.25)) : down(gas - 0.05)

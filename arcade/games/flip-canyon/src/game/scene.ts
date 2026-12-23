@@ -30,6 +30,8 @@ export type Pose = {
   mood: Mood
   age: number
   turn: number
+  /** The way the driver throws their weight, the moment a pad is pressed in the air: 1 back, -1 forward. */
+  lean: number
 }
 
 export const emptyPose = (): Pose => ({
@@ -48,6 +50,7 @@ export const emptyPose = (): Pose => ({
   mood: "calm",
   age: 0,
   turn: 0,
+  lean: 0,
 })
 
 export type Rider = {
@@ -149,6 +152,8 @@ export type SceneInput = {
   readonly springAge: readonly number[]
   /** Seconds since each flip gate's bar went up, and since it last turned a buggy back, and how. */
   readonly gateAge: readonly { readonly open: number; readonly shut: number; readonly show: Show }[]
+  /** A sign at the start: the road is a new one. */
+  readonly newRoad: boolean
   /** Planks' fall times are in sim ticks. */
   readonly tick: number
 }
@@ -445,6 +450,7 @@ export function drawScene(input: SceneInput): void {
     if (point.x < left - 2 || point.x > right + 2) return
     drawSprite(ctx, art.pickup(sim.checkpoint >= i ? "checkpoint-on" : "checkpoint", p), point.x - 1.5, point.y - 0.1)
   })
+  if (input.newRoad && left < 8) drawNewRoad(ctx, p, 4.6, groundY(track, 4.6), input.time)
   // Flip gates: a striped bar between posts, a turning arrow on it; up and out of the way once a flip has opened it.
   track.flipGates.forEach((gate, i) => {
     if (gate.x < left - 5 || gate.x > right + 5) return
@@ -552,6 +558,76 @@ function drawJets(ctx: CanvasRenderingContext2D, x: number, y: number, width: nu
       ctx.closePath()
       ctx.fill()
     }
+  }
+}
+
+/** No words: a roller, a fresh road over a hill, and stars that shine on it. A child sees that it has just been made. */
+function drawNewRoad(ctx: CanvasRenderingContext2D, p: Palette, x: number, y: number, time: number): void {
+  ctx.strokeStyle = p.outline
+  ctx.lineWidth = 0.1
+  ctx.fillStyle = "#6b4a2b"
+  for (const px of [x - 1.05, x + 0.9]) {
+    ctx.beginPath()
+    ctx.roundRect(px, y - 0.1, 0.16, 1.5, 0.05)
+    ctx.fill()
+    ctx.stroke()
+  }
+  ctx.save()
+  ctx.beginPath()
+  ctx.roundRect(x - 1.5, y + 1.2, 3, 1.9, 0.2)
+  ctx.fillStyle = "#7fd0ff"
+  ctx.fill()
+  ctx.stroke()
+  ctx.clip()
+  // The road: dark and smooth, with a bright line, over green.
+  const hill = (up: number) => {
+    ctx.beginPath()
+    ctx.moveTo(x - 1.6, y + 1.45 + up)
+    ctx.quadraticCurveTo(x - 0.4, y + 1.35 + up, x + 0.3, y + 1.75 + up)
+    ctx.quadraticCurveTo(x + 0.9, y + 2.05 + up, x + 1.6, y + 1.8 + up)
+  }
+  hill(0)
+  ctx.lineWidth = 0.9
+  ctx.strokeStyle = "#5fbf5a"
+  ctx.stroke()
+  hill(0.16)
+  ctx.lineWidth = 0.34
+  ctx.strokeStyle = "#2b2734"
+  ctx.stroke()
+  hill(0.16)
+  ctx.lineWidth = 0.06
+  ctx.strokeStyle = "#ffd23f"
+  ctx.setLineDash([0.22, 0.18])
+  ctx.stroke()
+  ctx.setLineDash([])
+  ctx.restore()
+  // The roller that has just been over it.
+  ctx.strokeStyle = p.outline
+  ctx.lineWidth = 0.08
+  ctx.fillStyle = "#ffd23f"
+  ctx.beginPath()
+  ctx.roundRect(x - 0.86, y + 2.02, 0.62, 0.34, 0.07)
+  ctx.fill()
+  ctx.stroke()
+  ctx.fillStyle = "#c9cede"
+  for (const [wx, r] of [[x - 0.34, 0.2], [x - 0.84, 0.15]] as const) {
+    ctx.beginPath()
+    ctx.arc(wx, y + 1.9, r, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.stroke()
+  }
+  ctx.fillStyle = "#ffffff"
+  for (const [sx, sy, turn] of [[0.55, 2.75, 0], [1.15, 2.5, 2], [1.5, 3.2, 4]] as const) {
+    const size = 0.22 * (0.75 + 0.25 * Math.sin(time * 4 + turn))
+    ctx.beginPath()
+    for (let k = 0; k < 8; k++) {
+      const a = (k * Math.PI) / 4
+      const r = k % 2 === 0 ? size : size * 0.3
+      ctx.lineTo(x + sx + Math.cos(a) * r, y + sy + Math.sin(a) * r)
+    }
+    ctx.closePath()
+    ctx.stroke()
+    ctx.fill()
   }
 }
 
@@ -762,10 +838,10 @@ export function drawRider(ctx: CanvasRenderingContext2D, art: Art, rider: Rider,
   const squash = pose.squash
   drawSprite(ctx, art.body(vehicle, rider.paint, rider.decal), pose.x, pose.y, c, s, 1 + squash * 0.5, 1 - squash)
   const seat = headAt(vehicle.look.shape, pose.mood, pose.age, pose.turn, calm)
-  const hx = -0.04 + pose.headX + seat.x
+  const hx = -0.04 + pose.headX + seat.x - pose.lean * 0.13
   const hy = 0.7 * (1 - squash) + pose.headY + seat.y
-  const tc = Math.cos(seat.tilt)
-  const ts = Math.sin(seat.tilt)
+  const tc = Math.cos(seat.tilt + pose.lean * 0.38)
+  const ts = Math.sin(seat.tilt + pose.lean * 0.38)
   drawSprite(ctx, art.head(vehicle, rider.paint, pose.mood), pose.x + c * hx - s * hy, pose.y + s * hx + c * hy, c * tc - s * ts, s * tc + c * ts)
   if (rider.marker) {
     ctx.fillStyle = rider.marker

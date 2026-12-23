@@ -28,6 +28,12 @@ export type Input = number
 export const PERFECT_BOOST = 0.25
 export const FLIP_BOOST = 1.3
 const MAX_BOOST_TICKS = 4 * TICK_HZ
+/** How long back may stay down after a landing before it wastes the boost. */
+const BRAKE_TICKS = 0.25 * TICK_HZ
+/** With both pedals down on open road: the speed it eases to, how fast (m/s, m/s²), and how far off (m) the next thing to be fast for must be. */
+const BRAKED_SPEED = 11
+const BRAKED_DRAG = 20
+const OPEN_ROAD = 34
 /** How much faster than top speed the motor drives while boosting. */
 const BOOST_SPEED = 1.6
 /** Air time that counts as a jump, and that a perfect landing needs. */
@@ -59,6 +65,11 @@ const HULL_GRIP = 0.55
 const ROUND = 3
 /** And how much sooner than any other turn it steadies there. */
 const STEADY = 3
+/** A flip made, back has this long (ticks) to come up. */
+export const LET_GO = 0.3 * TICK_HZ
+/** Held longer, the nose goes this much higher than the way it flies (radians, as a sine), and the landing takes this share of the speed. */
+const OVER_LEAN = 0.4
+const HARD_LANDING = 0.22
 /** Let go this near (radians) to where a lean stops by itself, a flip is made all the same. */
 const NEARLY = 1.2
 /** How hard the nose turns toward the flight path when nobody leans (1/s per radian). */
@@ -85,6 +96,8 @@ export type SimEvent =
   | { readonly kind: "crash"; readonly why: "roof" | "fall" | "stuck" | "gate" }
   | { readonly kind: "gate"; readonly index: number; /** What opened it: a flip, a try, or nothing the child did. */ readonly by: "flip" | "try" | "itself" }
   | { readonly kind: "respawn" }
+  /** Back held too long after a flip: down on the tail. */
+  | { readonly kind: "hard" }
   | { readonly kind: "spring"; readonly index: number }
   | { readonly kind: "boost-pad" }
   | { readonly kind: "plank"; readonly index: number }
@@ -102,8 +115,12 @@ export type Sim = {
   readonly chassis: Body
   readonly wheels: readonly [Body, Body]
   layer: 1 | 2
-  /** Ticks of boost left. */
+  /** Ticks of boost left; and how many of them a pad on the road gave, not a stunt. */
   boost: number
+  padBoost: number
+  /** Ticks back has been held with a wheel on the ground. */
+  braking: number
+  slowing: boolean
   /** Ticks since all wheels and hull last touched something. */
   air: number
   airTurn: number
@@ -123,6 +140,8 @@ export type Sim = {
   leanUntil: number
   /** A flip just made: it comes round to the wheels by itself, pressed or not. */
   rounding: boolean
+  /** Ticks back has stayed down since the flip was made: past `LET_GO`, the buggy leans too far back and comes down hard. */
+  over: number
   /** A touchdown being judged: -1, or ticks since it started. */
   landing: number
   landingFlips: number
@@ -132,6 +151,7 @@ export type Sim = {
   landingHull: boolean
   landingImpact: number
   landingBack: boolean
+  landingHard: boolean
   /** Contacts this tick: bit 1 rear wheel, 2 front wheel, 4 hull. */
   touching: number
   /** Strongest closing speed into the ground this tick. */
@@ -219,6 +239,9 @@ export function createSim(track: Track, vehicle: Vehicle, options: SimOptions = 
     wheels: [wheel(0), wheel(1)],
     layer: 1,
     boost: Math.round((options.startBoost ?? 0) * TICK_HZ),
+    padBoost: 0,
+    braking: 0,
+    slowing: false,
     air: 0,
     airTurn: 0,
     wheelAir: 0,
@@ -227,6 +250,7 @@ export function createSim(track: Track, vehicle: Vehicle, options: SimOptions = 
     leaning: 0,
     leanUntil: 0,
     rounding: false,
+    over: 0,
     landing: -1,
     landingFlips: 0,
     landingAir: 0,
@@ -235,6 +259,7 @@ export function createSim(track: Track, vehicle: Vehicle, options: SimOptions = 
     landingHull: false,
     landingImpact: 0,
     landingBack: false,
+    landingHard: false,
     touching: 0,
     impact: 0,
     checkpoint: -1,
@@ -345,6 +370,8 @@ function physicsTick(sim: Sim, input: Input, live: boolean): void {
   // Contacts are judged over the whole tick.
   const touchingWheel = (sim.touching & 3) !== 0
   sim.wheelAir = touchingWheel ? 0 : sim.wheelAir + 1
+  // A lean held on after its flip is made.
+  if (!touchingWheel && leanCaught(sim) && (input & BACK) !== 0) sim.over += 1
   if (touchingWheel) {
     sim.leaning = 0
     sim.rounding = false
@@ -689,6 +716,7 @@ function substep(sim: Sim, input: Input, live: boolean): void {
     if (pressed !== sim.leaning) {
       if (pressed !== 0) {
         sim.rounding = false
+        sim.over = 0
         // Short of a whole turn by what the spin still carries.
         let until = TAU - v.airSpin / v.airSettle
         while (until <= sim.airTurn * pressed + 0.4) until += TAU
@@ -710,7 +738,7 @@ function substep(sim: Sim, input: Input, live: boolean): void {
         const uy = ch.vy / speed
         const along = ch.c * ux + ch.s * uy
         caught = sim.rounding && along > 0.2
-        if (along > 0.2) target = AIM * (ch.c * uy - ch.s * ux)
+        if (along > 0.2) target = AIM * (ch.c * uy - ch.s * ux + (sim.over > LET_GO ? OVER_LEAN : 0))
         // A flip just made: on round to the way it flies, and back to it if it went past.
         else if (sim.rounding) target = sim.airTurn < sim.leanUntil + 1.6 ? ROUND : -ROUND
       }
@@ -804,6 +832,17 @@ function substep(sim: Sim, input: Input, live: boolean): void {
     const now = Math.sqrt(ch.vx * ch.vx + ch.vy * ch.vy)
     if (now > top) {
       const f = Math.max(top, now - OVER_DRAG * H) / now
+      for (const b of [ch, sim.wheels[0], sim.wheels[1]]) {
+        b.vx *= f
+        b.vy *= f
+      }
+    }
+  }
+
+  if (sim.slowing && sim.wheelAir === 0) {
+    const now = Math.sqrt(ch.vx * ch.vx + ch.vy * ch.vy)
+    if (now > BRAKED_SPEED) {
+      const f = Math.max(BRAKED_SPEED, now - BRAKED_DRAG * H) / now
       for (const b of [ch, sim.wheels[0], sim.wheels[1]]) {
         b.vx *= f
         b.vy *= f
@@ -1181,6 +1220,7 @@ function respawn(sim: Sim): void {
   sim.airTurn = 0
   sim.wheelAir = 0
   sim.landing = -1
+  sim.over = 0
   sim.again += 1
   // A flip landed before this flag still counts; a try counts again only if it ended on the roof.
   if (sim.gateFlipX > point.x) sim.gateFlip = false
@@ -1241,6 +1281,16 @@ function judge(sim: Sim, input: Input): void {
     }
   }
 
+  // Back is the brake: a thumb left on it wastes the boost a stunt gave, and on
+  // open road slows the buggy a little. There is time to lift it after a
+  // landing; and nothing is lost where speed is needed (what a pad gives, the
+  // way to a jump or a loop, a climb, ice), so both pedals held get everywhere
+  // that gas does.
+  sim.braking = (input & BACK) !== 0 && sim.wheelAir === 0 ? sim.braking + 1 : 0
+  if (sim.padBoost > 0) sim.padBoost -= 1
+  if (sim.onBoostPad) sim.padBoost = Math.round(TICK_HZ * 0.7)
+  if (sim.braking > BRAKE_TICKS && sim.boost > sim.padBoost) sim.boost = Math.max(sim.padBoost, sim.boost - 5)
+  sim.slowing = sim.braking > BRAKE_TICKS && ch.vy < 0.5 && !sim.groundSurface.includes(SURFACE.ice) && !track.features.some((f) => f.x > ch.x - 8 && f.x < ch.x + OPEN_ROAD)
   if (sim.onBoostPad) {
     if (sim.boost < TICK_HZ * 0.5) sim.events.push({ kind: "boost-pad" })
     sim.boost = Math.max(sim.boost, Math.round(TICK_HZ * 0.7))
@@ -1286,6 +1336,13 @@ function judge(sim: Sim, input: Input): void {
       if (sim.air / TICK_HZ > sim.stats.bestAir) sim.stats.bestAir = sim.air / TICK_HZ
       sim.events.push({ kind: "land", impact: sim.impact, air: sim.air / TICK_HZ })
       sim.landingBack = sim.airTurn > 0
+      // Leaned too far back: the tail slams down. It is no crash, and the flip is a flip; but it costs speed, and pays nothing.
+      sim.landingHard = sim.over > LET_GO
+      if (sim.landingHard) {
+        for (const b of [ch, sim.wheels[0], sim.wheels[1]]) b.vx *= 1 - HARD_LANDING
+        sim.events.push({ kind: "hard" })
+      }
+      sim.over = 0
     } else if (sim.air >= 8) {
       sim.events.push({ kind: "land", impact: sim.impact, air: sim.air / TICK_HZ })
     }
@@ -1313,11 +1370,11 @@ function judge(sim: Sim, input: Input): void {
 }
 
 function settleLanding(sim: Sim): void {
-  const perfect = sim.landingWheelsFirst && sim.landingWheels === 3 && !sim.landingHull && sim.landingAir >= PERFECT_AIR_TICKS
+  const perfect = !sim.landingHard && sim.landingWheelsFirst && sim.landingWheels === 3 && !sim.landingHull && sim.landingAir >= PERFECT_AIR_TICKS
   const flips = sim.landingFlips
   sim.landing = -1
   if (!perfect && flips === 0) return
-  const seconds = ((perfect ? PERFECT_BOOST : 0) + flips * FLIP_BOOST) * sim.vehicle.stuntBoost
+  const seconds = sim.landingHard ? 0 : ((perfect ? PERFECT_BOOST : 0) + flips * FLIP_BOOST) * sim.vehicle.stuntBoost
   sim.boost = Math.min(MAX_BOOST_TICKS, sim.boost + Math.round(seconds * TICK_HZ))
   sim.stats.flips += flips
   if (flips > 0) {

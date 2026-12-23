@@ -138,10 +138,12 @@ export class LevelRun {
   private readonly hooks: RunHooks
   private readonly sound: Sound
   private readonly settings: RunSettings
+  /** The road has been rebuilt since this child left it: a sign stands at its start. */
+  newRoad = false
   /** Going on from a flag: the world holds still until a pedal is pressed. */
   private waiting = false
 
-  constructor(level: LevelRef, vehicle: Vehicle, look: Look3, startBoost: number, ghost: Ghost | null, hooks: RunHooks, sound: Sound, settings: RunSettings, resume: { readonly tape: Tape; readonly attempts: number } | null = null, misses = 0) {
+  constructor(level: LevelRef, vehicle: Vehicle, look: Look3, startBoost: number, ghost: Ghost | null, hooks: RunHooks, sound: Sound, settings: RunSettings, resume: { readonly tape: Tape; readonly attempts: number; /** Driven on the roads before these. */ readonly before?: boolean } | null = null, misses = 0) {
     this.level = level
     this.track = trackOf(level)
     this.vehicle = vehicle
@@ -155,18 +157,25 @@ export class LevelRun {
     this.gateAge = this.track.flipGates.map(() => ({ open: 9, shut: 9, show: SHUTS[0] as Show }))
     this.misses = misses
     this.sim = this.fresh()
-    if (resume) this.resumeAt(resume.tape, resume.attempts)
+    if (resume) this.resumeAt(resume.tape, resume.attempts, resume.before ?? false)
   }
 
-  /** Drive the kept inputs again, at once: the same run, at its flag. */
-  private resumeAt(tape: Tape, attempts: number): void {
+  /**
+   * Drive the kept inputs again, at once: the same run, at its flag. A tape
+   * ends on the tick its flag was taken, so one from the roads `before` these
+   * has come to the same place if it takes a flag on its last tick, and only
+   * then. Else the road is new, and a sign at its start says so.
+   */
+  private resumeAt(tape: Tape, attempts: number, before: boolean): void {
     const player = new TapePlayer(tape)
     let ticks = 0
+    let flagLast = false
     for (let i = 0; i < tape.length; i += 2) ticks += tape[i] as number
     for (let t = 0; t < ticks; t++) {
       const input = player.next()
       this.recorder.push(input)
       step(this.sim, input)
+      flagLast = this.sim.events.some((event) => event.kind === "checkpoint")
       this.sim.events.length = 0
       if (this.ghostSim && this.ghostPlayer && this.ghostSim.status !== "finished") step(this.ghostSim, this.ghostPlayer.next())
     }
@@ -175,8 +184,9 @@ export class LevelRun {
       snapshot(this.ghostSim, this.gCur)
       copyPose(this.gCur, this.gPrev)
     }
-    if (this.sim.status !== "running" || this.sim.checkpoint < 0) {
+    if (this.sim.status !== "running" || this.sim.checkpoint < 0 || (before && !flagLast)) {
       this.sim = this.fresh()
+      this.newRoad = before
       return
     }
     this.attempts = attempts
@@ -291,6 +301,11 @@ export class LevelRun {
     this.sound.respawn()
   }
 
+  /** As it is drawn now. */
+  get drawn(): Readonly<Pose> {
+    return this.pose
+  }
+
   snapCamera(frame: Frame): void {
     this.camera.calm = this.settings.reducedMotion()
     this.camera.snap(this.sim.chassis.x, this.sim.chassis.y, frame)
@@ -357,6 +372,7 @@ export class LevelRun {
     this.pose.mood = this.mood(ch)
     this.pose.age = this.time
     this.pose.turn = ch.w
+    this.pose.lean = this.sim.wheelAir > 2 ? this.sim.leaning : 0
     if (this.guide) lerpPose(this.guidePrev, this.guideCur, alpha, this.guidePose)
     if (this.ghostSim) {
       lerpPose(this.gPrev, this.gCur, alpha, this.gPose)
@@ -474,7 +490,7 @@ export class LevelRun {
       }
       case "stunt": {
         if (event.perfect && (event.flips > 0 || event.air >= LONG_JUMP)) this.cleans += 1
-        if (event.flips > 0 || event.perfect) this.glad = event.flips > 0 ? 1.4 : 0.8
+        if ((event.flips > 0 || event.perfect) && this.shaken === 0) this.glad = event.flips > 0 ? 1.4 : 0.8
         this.hooks.onStunt({ flips: event.flips, back: event.back, perfect: event.perfect, air: event.air })
         if (event.perfect) {
           // Hit-stop: a short freeze that sells the landing.
@@ -507,6 +523,15 @@ export class LevelRun {
         crashShow(this.particles, crashes.draw(), ch.x, ch.y)
         this.hooks.onCrash()
         if (sim.checkpoint < 0) this.restartAt = now + RESTART_MS
+        break
+      }
+      case "hard": {
+        // Down on the tail: a thump, a shower of road, a shaken driver.
+        this.shaken = 0.7
+        this.camera.shake(0.45)
+        this.squashV += 3
+        this.burst(sim.wheels[0], 14, 1)
+        for (let i = 0; i < 4; i++) this.particles.spawn(P.star, ch.x - 0.6, ch.y + 1.1, (Math.random() - 0.5) * 4, 3 + Math.random() * 2, 0.7, 0.26, "#ffd23f")
         break
       }
       case "respawn": {
@@ -617,6 +642,7 @@ export class LevelRun {
       seed,
       springAge: this.springAge,
       gateAge: this.gateAge,
+      newRoad: this.newRoad,
       tick: this.sim.tick,
     })
     if (this.flash > 0) {

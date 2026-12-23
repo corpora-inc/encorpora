@@ -35,7 +35,7 @@ import { join } from "node:path"
 import { fileURLToPath } from "node:url"
 
 import { startDevhost } from "../../../devhost/src/server.ts"
-import { PHYSICS_VERSION } from "../src/sim/tape.ts"
+import { encodeTape, PHYSICS_VERSION } from "../src/sim/tape.ts"
 
 const HERE = fileURLToPath(new URL("..", import.meta.url))
 const PLAYWRIGHT = join(HERE, "..", "..", "check", "node_modules", "playwright", "index.mjs")
@@ -146,6 +146,9 @@ function measure(minTarget: number): string[] {
   if (call && note && shown(call) && shown(note) && Number(getComputedStyle(call).opacity) > 0 && Number(getComputedStyle(note).opacity) > 0) {
     if (call.getBoundingClientRect().bottom > note.getBoundingClientRect().top + 1) problems.push("the call lies over the note")
   }
+  // On a short frame the buggy drives under the name: LOGO_PX in camera.ts.
+  const logo = document.querySelector(".screen.home .logo")
+  if (logo && H <= 460 && logo.getBoundingClientRect().bottom > 66.5) problems.push(`the name reaches ${px(logo.getBoundingClientRect().bottom)}, and the buggy drives from 66`)
   // A card's own edge is on the screen, whatever is on it.
   for (const el of document.querySelectorAll(".result-card, .menu-card, .garage-hero, .locked-world")) {
     if (!shown(el)) continue
@@ -329,6 +332,30 @@ async function main(): Promise<void> {
     await tap(".screen.home .play")
     await game().waitForSelector(".hud:not([hidden])")
     await page.waitForTimeout(400)
+    // How many frames are drawn from a press to the pad lit under it.
+    await game().evaluate(() => {
+      const lit = window as unknown as { padFrames: number }
+      lit.padFrames = -1
+      window.addEventListener(
+        "pointerdown",
+        () => {
+          let frames = 0
+          const look = () => {
+            frames += 1
+            if (document.querySelector(".pad.left")?.classList.contains("held")) lit.padFrames = frames
+            else if (frames < 30) requestAnimationFrame(look)
+          }
+          requestAnimationFrame(look)
+        },
+        { once: true, capture: true },
+      )
+    })
+    await page.mouse.move(w0 * 0.25, h0 * 0.6)
+    await page.mouse.down()
+    await page.waitForTimeout(600)
+    await page.mouse.up()
+    const frames = await game().evaluate(() => (window as unknown as { padFrames: number }).padFrames)
+    check("the pad lights in the next drawn frame after a press", frames === 1, `frame ${frames}`)
     await sweep("run")
     await host$("pause()")
     await sweep("run, paused")
@@ -397,6 +424,69 @@ async function main(): Promise<void> {
       await page.keyboard.press("Escape")
     }
 
+    // A session with no pointer at all.
+    await page.setViewportSize({ width: 1280, height: 756 })
+    await seed(FIRST_SESSION)
+    const press = async (key: string) => {
+      await pause()
+      await page.keyboard.press(key)
+      await page.waitForTimeout(250)
+    }
+    /** Tab until the focus is on this. */
+    const tabTo = async (selector: string) => {
+      for (let i = 0; i < 40; i++) {
+        if (await game().evaluate((sel: string) => document.activeElement?.matches(sel) ?? false, selector)) return
+        await page.keyboard.press("Tab")
+      }
+      check(`the Tab key reaches ${selector}`, false)
+    }
+    const inFront = async (what: string, expected: string) => {
+      const now = await game().evaluate(front)
+      check(`by keyboard: ${what}`, now === expected, now === expected ? "" : `${now} is in front`)
+    }
+    await tabTo(".home-row .tile:nth-child(2)")
+    await press("Enter")
+    await inFront("the garage", "garage")
+    await tabTo(".shelf.cars .car:nth-child(2)")
+    await press("Enter")
+    check("by keyboard: another buggy", await game().evaluate(() => document.querySelector(".shelf.cars .car:nth-child(2)")?.classList.contains("on") ?? false))
+    await tabTo(".screen.garage .tab:nth-child(2)")
+    await press("Enter")
+    await tabTo(".shelf.swatches .swatch:nth-child(2)")
+    await press("Enter")
+    await press("Escape")
+    await inFront("back to the title", "home")
+    await tabTo(".home-row .tile:nth-child(1)")
+    await press("Enter")
+    await inFront("the map", "map")
+    await tabTo(".screen.map .card:nth-child(1)")
+    await press("Enter")
+    await inFront("a level", "play")
+    await press("Escape")
+    await inFront("the menu", "menu")
+    await tabTo(".menu .primary")
+    await press("Enter")
+    await inFront("the level again", "play")
+    await page.keyboard.down("ArrowRight")
+    await game().waitForSelector(".result-card", { timeout: 60_000 })
+    await page.keyboard.up("ArrowRight")
+    await page.waitForTimeout(1200)
+    await inFront("the flag, and the card", "results")
+    await press("Enter")
+    await inFront("the next level", "play")
+    await press("Escape")
+    await tabTo(".menu .secondary")
+    await press("Enter")
+    await press("Escape")
+    await inFront("the title at the end", "home")
+
+    // A run kept on the old road, whose flag is not on this one: the sign at the start.
+    await page.setViewportSize({ width: w0, height: h0 })
+    await seed({ ...FIRST_SESSION, mid: { i: 4, g: encodeTape([400, 1]), gv: PHYSICS_VERSION - 1, gc: "scout", gb: 0, n: 1 } })
+    await tap(".screen.home .play")
+    await game().waitForSelector(".hud:not([hidden])")
+    await sweep("run, new road")
+
     // The road to the first gate, with a thumb that only holds gas.
     for (const [width, height] of [[384, 788], [568, 276]] as const) {
       await page.setViewportSize({ width, height })
@@ -429,9 +519,12 @@ async function main(): Promise<void> {
 
     await seed(EVERYTHING)
     await menus("everything")
-    // The next wild canyon takes a while; the results card at its fullest is level 1's, with news and an offer.
+    // The results card at its fullest, with news and an offer: level 1's, which gas alone finishes in twenty seconds.
+    // The map opens on the world last looked at, so the canyon is chosen first.
     await tap(".home-row .tile:nth-child(1)")
+    await tap(".screen.map [role=tab] >> nth=0")
     await tap(".screen.map .card")
+    check("the first card of the first world is level 1", await game().evaluate(() => document.querySelector(".hud-name")?.textContent === "1"))
     await host$("warn(60)")
     await page.keyboard.down("ArrowRight")
     await game().waitForSelector(".result-card .offer", { timeout: 60_000 })

@@ -1,31 +1,81 @@
-// Thinking pays, on every road, from one start. Eight children of each kind
-// drive each level once: careful ones, who flip where a flip fits; careless
-// ones, who press something in the air; and hands with no thought in them.
+// Thinking pays, on every road, from one start. Children of each kind
+// drive each level once: careful ones, who flip where a flip fits; learning
+// ones, who try now and then; careless ones, who press something in the air;
+// and hands with no thought in them.
 //
 // The measure is the stars a start brings, 0 for not getting to the flag.
 
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
-import { bestMindless, careful, careless, tally } from "../tools/gates.ts"
+import { careful, careless, learner, tally } from "../tools/gates.ts"
 import { LEVELS, type LevelRef, trackOf } from "./levels.ts"
 import { starsFor } from "./progress.ts"
-import { createSim, GAS, GATE_RISE, step, TICK_HZ } from "./sim/sim.ts"
+import { driveWith, MINDLESS, seeded } from "./sim/driver.ts"
+import { BACK, createSim, GAS, GATE_RISE, step, TICK_HZ } from "./sim/sim.ts"
 import { VEHICLES, type Vehicle } from "./sim/vehicles.ts"
 import { FINDS, wildLevel } from "./wild.ts"
 
 const scout = VEHICLES[0] as Vehicle
 
-test("on every level, and in the first wild canyons, the careful driver's stars beat the careless one's and the best of no thought", () => {
+/** Stars a start, and stars a minute: a start that comes to nothing has taken about twenty seconds, and each card six. */
+function pay(level: LevelRef, hands: Parameters<typeof tally>[1], tries: number): { start: number; minute: number } {
+  let stars = 0
+  let seconds = 0
+  for (let i = 1; i <= tries; i++) {
+    const run = driveWith(trackOf(level), scout, hands(seeded(i)))
+    if (run) stars += starsFor(level, run.ticks)
+    seconds += (run ? run.ticks / TICK_HZ : 20) + 6
+  }
+  return { start: stars / tries, minute: (60 * stars) / seconds }
+}
+
+const ROADS = [...LEVELS, ...Array.from({ length: 8 }, (_, i) => wildLevel(i + 1))]
+const nameOf = (level: LevelRef) => `${level.world > 2 ? "wild " : ""}${level.number} ${level.data.name}`
+
+/**
+ * A learning child tries a flip in one jump in three, the timing well off. That
+ * is the child every hand with no thought must stay under. (One who presses
+ * just anything in the air cannot be the mark: gas alone gets to every flag for
+ * one star, so that nobody is stuck, and that child does no better.)
+ */
+test("a learning child does better than every hand with no thought, a start and a minute; a careful one better than all", () => {
   const wrong: string[] = []
-  for (const level of [...LEVELS, ...Array.from({ length: 8 }, (_, i) => wildLevel(i + 1))]) {
-    const good = tally(level, careful, 8)
-    const some = tally(level, careless, 8)
-    const none = bestMindless(level, 6)
-    const say = `${level.world > 2 ? "wild " : ""}${level.number} ${level.data.name}: careful ${good.stars} (${good.finished * 8} of 8), careless ${some.stars}, ${none.name} ${none.stars}`
-    if (good.stars < some.stars + 0.5 || good.stars < none.stars + 0.3 || good.finished < 0.8) wrong.push(say)
+  const all = { careful: 0, learning: 0, idle: 0 }
+  for (const level of ROADS) {
+    const good = pay(level, careful, 8)
+    const some = pay(level, learner, 16)
+    let best = 0
+    for (const [name, hands] of Object.entries(MINDLESS)) {
+      // In the first three levels a flip in every jump is what the hand on the pad teaches: that child is following, not idle.
+      if (name.endsWith("to the ground") && level.world < 3 && level.number <= 3) continue
+      const none = pay(level, hands, name === "holds gas" ? 1 : 12)
+      best = Math.max(best, none.start)
+      if (none.start > some.start || none.minute > some.minute) wrong.push(`${nameOf(level)}: ${name} ${none.start.toFixed(2)} a start, ${none.minute.toFixed(1)} a minute; learning ${some.start.toFixed(2)}, ${some.minute.toFixed(1)}`)
+      if (good.start < none.start + 0.3 || good.minute < none.minute * 1.2) wrong.push(`${nameOf(level)}: careful ${good.start.toFixed(2)}, ${name} ${none.start.toFixed(2)}`)
+    }
+    if (good.start <= some.start || tally(level, careless, 8).stars > some.start) wrong.push(`${nameOf(level)}: careful ${good.start.toFixed(2)}, learning ${some.start.toFixed(2)}`)
+    all.careful += good.start
+    all.learning += some.start
+    all.idle += best
   }
   assert.deepEqual(wrong, [])
+  const each = (n: number) => n / ROADS.length
+  assert.ok(each(all.learning) > each(all.idle) + 0.3 && each(all.careful) > each(all.learning) + 0.6, JSON.stringify(all))
+})
+
+test("both pedals held get everywhere that gas does, in every buggy", () => {
+  for (const level of [...LEVELS, ...FINDS.map((f) => wildLevel(f.at))]) {
+    for (const vehicle of VEHICLES) {
+      const [gas, both] = [GAS, GAS | BACK].map((input) => {
+        const sim = createSim(trackOf(level), vehicle, { openGates: true })
+        while (sim.status !== "finished" && sim.tick < 100 * TICK_HZ) step(sim, input)
+        return sim
+      })
+      assert.equal(both?.status, "finished", `${nameOf(level)}, ${vehicle.name}`)
+      assert.ok((both?.stats.crashes ?? 9) <= (gas?.stats.crashes ?? 0) + 1, `${nameOf(level)}, ${vehicle.name}`)
+    }
+  }
 })
 
 test("the first level is kind: a careless child gets to the flag, and one who holds gas and nothing else too", () => {

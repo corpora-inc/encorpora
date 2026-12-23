@@ -28,22 +28,22 @@
     },
     {
       "name": "Spring Fling",
-      "stars": [31.5, 42],
+      "stars": [30.5, 43],
       "track": [
         ["flat", 4], ["down", 16, 3], ["checkpoint"], ["flat", 10], ["spring", 8, 15], ["flat", 2], ["up", 2.5, 4],
         ["flat", 20], ["down", 16, 4], ["flat", 10], ["spring", 8, 16], ["gap", 14, 0, 0], ["flat", 14],
         ["dip", 24, 2], ["flat", 20], ["spring", 8, 15], ["flat", 1.5], ["up", 3, 4], ["flat", 28],
-        ["kicker", 8, 2, 24], ["gap", 15, -8, -24], ["down", 35, 6], ["checkpoint"], ["flat", 12], ["spring", 8, 17],
-        ["flat", 1.5], ["up", 3, 5.5], ["flat", 16], ["down", 14, 4], ["flat", 6], ["spring", 8, 16],
-        ["gap", 14, 0, 0], ["flat", 30], ["down", 16, 5], ["flat", 14], ["spring", 8, 16], ["flat", 1.5],
-        ["up", 3, 5.5], ["checkpoint"], ["flat", 20], ["down", 18, 5], ["flat", 8], ["hill", 26, 4], ["flat", 6],
-        ["bumps", 20, 0.8, 3], ["flat", 8], ["flat", 14], ["spring", 8, 16], ["flat", 1.5], ["up", 3, 5.5],
-        ["flat", 20], ["down", 18, 5], ["flat", 8], ["flat", 14], ["finish"]
+        ["kicker", 8, 2, 24], ["gap", 15, -8, -24], ["down", 35, 6], ["checkpoint"], ["flat", 20], ["spring", 8, 17],
+        ["flat", 1.5], ["up", 3, 4], ["flat", 24], ["down", 14, 4], ["flat", 6], ["spring", 8, 16], ["gap", 14, 0, 0],
+        ["flat", 30], ["down", 16, 5], ["flat", 14], ["spring", 8, 16], ["flat", 1.5], ["up", 3, 5.5], ["checkpoint"],
+        ["flat", 20], ["down", 18, 5], ["flat", 8], ["hill", 26, 4], ["flat", 6], ["bumps", 20, 0.8, 3], ["flat", 8],
+        ["flat", 14], ["spring", 8, 16], ["flat", 1.5], ["up", 3, 5.5], ["flat", 20], ["down", 18, 5], ["flat", 8],
+        ["flat", 14], ["finish"]
       ]
     },
     {
       "name": "Bounce Bridge",
-      "stars": [25, 30.5],
+      "stars": [25.5, 30.5],
       "track": [
         ["flat", 4], ["down", 18, 4], ["flat", 8], ["spring", 8, 16], ["gap", 16, 2, 0], ["flat", 6], ["checkpoint"],
         ["flat", 10], ["down", 14, 4], ["flat", 6], ["kicker", 8, 2, 24], ["gap", 14, -3, -18], ["down", 28, 3],
@@ -72,7 +72,7 @@
     },
     {
       "name": "Flip Flop",
-      "stars": [27, 32],
+      "stars": [26, 32],
       "track": [
         ["flat", 4], ["down", 20, 5], ["flat", 4], ["boost", 8], ["kicker", 8, 3, 34], ["gap", 22, -14, -30],
         ["down", 42, 9], ["flat", 12], ["checkpoint"], ["up", 18, 5], ["flat", 6], ["kicker", 8, 2.5, 30],

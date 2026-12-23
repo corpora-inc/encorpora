@@ -14,7 +14,8 @@ export type Drive = { readonly tape: Tape; readonly ticks: number; readonly cras
 export const REACTION = 16
 const PLANS: readonly Lean[] = [BACK, GAS].flatMap((lean) => [
   ...[36, 54, 72, 90, 108, 126].map((hold) => ({ lean, hold, again: false })),
-  ...[126, 150, 180, 220].map((hold) => ({ lean, hold, again: true })),
+  // A second flip, with room on either side: the first that can be made is made only just.
+  ...[168, 195, 225].map((hold) => ({ lean, hold, again: true })),
 ])
 
 export function seeded(seed: number): () => number {
@@ -115,6 +116,17 @@ export const MINDLESS: Readonly<Record<string, (random: () => number) => Hands>>
   "lets go every two seconds": beat(240, (t) => (t < 15 ? 0 : GAS)),
   "taps gas fast": beat(36, (t) => (t < 20 ? GAS : 0)),
   "holds gas, taps back": beat(90, (t) => (t < 45 ? GAS : GAS | BACK)),
+  "holds gas, back a second on and a second off": beat(240, (t) => (t < 120 ? GAS : GAS | BACK)),
+  "holds gas, back a second and a half on and off": beat(360, (t) => (t < 180 ? GAS : GAS | BACK)),
+  "holds gas, back two seconds on and off": beat(480, (t) => (t < 240 ? GAS : GAS | BACK)),
+  "holds gas, back three seconds on and off": beat(720, (t) => (t < 360 ? GAS : GAS | BACK)),
+  "holds gas, back in every jump to the ground": (random) => {
+    let late = 0
+    return (sim) => {
+      if (sim.wheelAir === 1) late = 14 + Math.floor(random() * 30)
+      return sim.wheelAir > late && sim.wheelAir > 1 ? GAS | BACK : GAS
+    }
+  },
   "one pedal, then the other": beat(120, (t) => (t < 90 ? GAS : BACK)),
   "presses anything": (random) => {
     let t = 0

@@ -53,6 +53,7 @@ test("everything that happens in a run is heard, a flip by its way and its size"
     [{ kind: "crash", why: "roof" }, "cue crash"],
     [{ kind: "gate", index: 0, by: "flip" }, "cue chest"],
     [{ kind: "crash", why: "gate" }, "latch"],
+    [{ kind: "hard" }, "plank"],
     [{ kind: "respawn" }, "respawn"],
     [{ kind: "spring", index: 0 }, "spring"],
     [{ kind: "boost-pad" }, "boost"],
