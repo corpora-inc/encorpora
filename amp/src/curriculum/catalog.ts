@@ -326,7 +326,7 @@ equality|1|algebra|Decide whether both sides of an equation have equal value|add
 missing-addend|1|algebra|Find an unknown in an addition or subtraction equation|equality,subtraction-within-20|1.OA.D.8,1.OA.A.1
 tens-and-ones|1|number|Read, write, and decompose two-digit quantities|teen-place-value,count-to-100|1.NBT.A.1,1.NBT.B.2,K.CC.A.2
 compare-two-digit|1|number|Compare two-digit values using tens and ones|tens-and-ones,compare-numerals|1.NBT.B.3,2.MD.B.6
-add-two-digit|1|operations|Add a two-digit number using tens and ones|tens-and-ones,addition-within-20|1.NBT.C.4
+add-two-digit|1|operations|Add ones or tens to a two-digit number using place value|tens-and-ones,addition-within-20|1.NBT.C.4
 ten-more-less|1|operations|Find ten more or less without recounting|tens-and-ones|1.NBT.C.5,1.NBT.C.6
 measure-equal-units|1|measurement|Measure length with repeated equal units without gaps|compare-attributes|1.MD.A.1,1.MD.A.2,2.MD.A.2
 clock-half-hours|1|measurement|Read clocks to the hour and half hour|count-to-100|1.MD.B.3
@@ -340,7 +340,7 @@ addition-within-100|2|operations|Add within one hundred with regrouping|add-two-
 subtraction-within-100|2|operations|Subtract within one hundred with regrouping|addition-within-100,subtraction-within-20|2.NBT.B.5
 regroup-hundreds|2|operations|Add and subtract through one thousand using place value|hundreds-place-value,subtraction-within-100|2.NBT.B.7
 multiple-addends|2|operations|Combine several two-digit addends|addition-within-100,three-addends,hundreds-place-value|2.NBT.B.6
-two-step-stories|2|modeling|Represent and solve two-step addition and subtraction stories|addition-stories,subtraction-within-100|2.OA.A.1,3.MD.A.1,3.OA.D.8
+two-step-stories|2|modeling|Represent and solve one- and two-step addition and subtraction stories|addition-stories,subtraction-within-100|2.OA.A.1,3.MD.A.1,3.OA.D.8
 addition-facts|2|operations|Recall addition and subtraction facts within twenty|subtraction-within-20,turn-around-facts|2.OA.B.2,1.OA.B.4,1.OA.C.6
 odd-and-even|2|number|Determine parity by pairing or grouping|count-to-20,skip-counting,addition-facts|2.OA.C.3
 arrays|2|operations|Count rectangular arrays using equal rows|three-addends|2.OA.C.4,2.G.A.2
@@ -425,7 +425,7 @@ decimal-algorithms|6|decimals|Compute accurately with multidigit decimal operati
 gcf-lcm|6|number|Find greatest common factors and least common multiples|factors-multiples|6.NS.B.4
 signed-numbers|6|number|Use signed numbers to represent opposite quantities|number-line-arithmetic,fraction-as-division,decimal-arithmetic|6.NS.C.5,6.NS.C.6,6.NS.B.3
 absolute-value|6|number|Order signed values and interpret absolute value|signed-numbers|6.NS.C.7,6.EE.B.5
-coordinate-four-quadrants|6|geometry|Plot signed coordinate pairs and find aligned distances|signed-numbers,coordinate-first-quadrant|6.NS.C.6
+coordinate-four-quadrants|6|geometry|Plot and read points with positive and negative coordinates|signed-numbers,coordinate-first-quadrant|6.NS.C.6
 integer-powers|6|algebra|Evaluate whole-number powers|powers-of-ten,factors-multiples|6.EE.A.1,7.NS.A.3
 variable-expressions|6|algebra|Translate and evaluate expressions with variables|numerical-expressions,integer-powers|6.EE.A.2,6.EE.B.6,7.EE.B.4
 expression-properties|6|algebra|Generate equivalent expressions using algebraic properties|variable-expressions,operation-properties|6.EE.A.3,6.EE.A.4,7.EE.A.1
@@ -504,7 +504,7 @@ quadratic-minimum|algebra-1|functions|Find the minimum value of an upward-openin
 exponential-models|algebra-1|functions|Build exponential models and compare them with linear models|geometric-sequences,percent-change,function-evaluation,function-domain-range|HSF,SAT.advanced-math
 residuals-correlation|algebra-1|data|Interpret residuals, association, and limits of correlation|scatterplots|HSS,SAT.data
 geometric-definitions|geometry|geometry|Use precise definitions of geometric objects and relations|angle-relationships,triangle-angle-theorems|HSG
-geometric-proof|geometry|reasoning|Construct and critique deductive geometric arguments|geometric-definitions,triangle-angle-theorems|HSG
+geometric-proof|geometry|reasoning|Form and judge conditional statements and choose the reason for a step|geometric-definitions,triangle-angle-theorems|HSG
 congruence-criteria|geometry|geometry|Justify triangle congruence with transformations and criteria|rigid-motions,geometric-proof,transformation-invariants|HSG
 similarity-proofs|geometry|geometry|Justify triangle similarity and proportional side relationships|dilations-similarity,geometric-proof,congruence-criteria|HSG,SAT.geometry,8.G.A.4
 geometric-constructions|geometry|geometry|Construct bisectors, perpendiculars, and parallel lines with justified steps|geometric-definitions|HSG
@@ -516,7 +516,7 @@ circle-equations|geometry|geometry|Interpret and construct coordinate equations 
 coordinate-proofs|geometry|geometry|Use slopes, distances, and midpoints to prove geometric claims|slope,coordinate-distance,geometric-proof,slope-proofs,parallelogram-proofs|HSG
 geometric-modeling|geometry|modeling|Choose geometric models for design, density, and measurement problems|composite-measurement,curved-solid-volume,special-right-triangles,pythagorean-theorem|HSG,HSM,7.G.B.6,8.G.B.7
 conditional-probability|geometry|probability|Calculate conditional probabilities from tables and sample spaces|compound-probability,two-way-tables,event-sets|HSS,SAT.data
-independent-events|geometry|probability|Distinguish independence from mutually exclusive outcomes|conditional-probability,probability-addition|HSS,SAT.data
+independent-events|geometry|probability|Decide whether two events are independent and find probabilities of independent events|conditional-probability,probability-addition|HSS,SAT.data
 rational-exponents|algebra-2|algebra|Connect rational exponents and radicals|exponent-laws,approximate-roots,factors-multiples|HSN,SAT.advanced-math
 square-root-equations|algebra-2|algebra|Isolate a square root and solve an equation with a constant right side|rational-exponents,linear-equations|HSA,SAT.advanced-math
 radical-equations|algebra-2|algebra|Solve radical equations and reject extraneous candidates|square-root-equations,quadratic-equations,polynomial-arithmetic|HSA,SAT.advanced-math
@@ -536,13 +536,13 @@ inverse-functions|algebra-2|functions|Find inverses and restrict domains where n
 logarithms|algebra-2|functions|Use logarithms as inverses of exponential functions|exponential-models,inverse-functions,rational-exponents,function-transformations|HSF
 logarithm-properties|algebra-2|functions|Rewrite and evaluate logarithms with the product, quotient, and power rules and change of base|logarithms,exponent-laws|
 exponential-equations|algebra-2|algebra|Solve exponential and logarithmic equations with domain checks|logarithms,logarithm-properties,exponent-laws|HSF
-sequence-sums|algebra-2|functions|Calculate finite geometric sums and interpret them in context|geometric-sequences,arithmetic-sequences|HSA
+sequence-sums|algebra-2|functions|Write a sum in sigma notation and find finite and infinite geometric sums|geometric-sequences,arithmetic-sequences|HSA
 radians-unit-circle|algebra-2|trigonometry|Connect radians, arc length, and unit-circle coordinates|arc-sector-measure,special-right-triangles,right-triangle-trigonometry|HSF,SAT.geometry
 trigonometric-graphs|algebra-2|trigonometry|Interpret period, amplitude, phase, and midline|radians-unit-circle,function-transformations|HSF
 normal-distributions|algebra-2|data|Use mean and standard deviation to interpret normal models|statistical-summary-comparison|HSS
 study-design|algebra-2|data|Distinguish observational studies, experiments, and sampling designs|causal-claims|HSS,SAT.data
 statistical-inference|algebra-2|data|Interpret sampling variability, margin of error, and supported claims|study-design,sampling,simulation-model-checks|HSS,SAT.data,7.SP.A.2
-expected-value|algebra-2|probability|Use weighted outcomes to compare decisions|statistics-mean,probability|HSS
+expected-value|algebra-2|probability|Weight each outcome by its probability to find a long-run average or an expected net gain|statistics-mean,probability|HSS
 polynomial-behavior|precalculus|functions|Analyze polynomial end behavior, multiplicities, and turning behavior|polynomial-zeros,qualitative-graphs|HSF
 rational-function-behavior|precalculus|functions|Analyze holes, asymptotes, intercepts, and domain of rational functions|rational-expressions,function-domain-range|HSF
 inverse-trigonometry|precalculus|trigonometry|Interpret inverse trigonometric functions with restricted domains|inverse-functions,trigonometric-graphs,special-angle-values|HSF
@@ -558,7 +558,7 @@ polar-coordinates|precalculus|trigonometry|Translate between polar and Cartesian
 model-validation|precalculus|modeling|Compare model predictions to evidence and communicate limitations|regression-interpretation,linear-models|HSM
 counting-arithmetic|1|operations|Connect counting forward and backward to addition and subtraction|count-to-100,addition-within-10|1.OA.C.5,1.OA.C.6
 mental-tens-hundreds|2|operations|Mentally add or subtract ten or one hundred within one thousand|hundreds-place-value,ten-more-less|2.NBT.B.8
-fraction-plot-arithmetic|4|data|Solve addition and subtraction questions from fractional measurement plots|fraction-line-plots,like-fraction-addition|4.MD.B.4,3.MD.B.4,4.NF.B.3,5.MD.B.2,6.SP.B.5
+fraction-plot-arithmetic|4|data|Make line plots of fractional measurements and add or subtract the lengths they show|fraction-line-plots,like-fraction-addition|4.MD.B.4,3.MD.B.4,4.NF.B.3,5.MD.B.2,6.SP.B.5
 frequency-bar-graphs|4|data|Build frequency tables and answer multi-step questions from frequency tables and scaled bar graphs|picture-bar-graphs,scaled-graphs|3.MD.B.3
 measurement-conversions|5|measurement|Convert measurements within one system in multistep problems|unit-conversion,decimal-arithmetic,powers-of-ten|5.MD.A.1,4.MD.A.1,4.MD.A.2,4.MD.A.3,5.NBT.B.7,6.RP.A.3
 fraction-plot-computation|5|data|Use fraction operations to solve problems from measurement line plots|fraction-plot-arithmetic,fraction-addition,unit-fraction-division|5.MD.B.2
@@ -575,7 +575,7 @@ matrix-inverses|precalculus|algebra|Use identity matrices and determinants to de
 matrix-transformations|precalculus|geometry|Apply matrices to vectors and connect determinants with area changes|matrices,vectors,rigid-motions|
 polynomial-identities|algebra-2|reasoning|Prove polynomial identities and use them to establish numerical relationships|polynomial-arithmetic|
 binomial-theorem|precalculus|algebra|Expand integer powers of binomials using combinatorial coefficients|polynomial-arithmetic,permutations-combinations|
-nonlinear-equation-modeling|algebra-2|modeling|Construct quadratic, rational, and exponential constraints with valid contextual domains|quadratic-equations,exponential-models,quadratic-graphs|
+nonlinear-equation-modeling|algebra-2|modeling|Construct quadratic and exponential models with valid contextual domains|quadratic-equations,exponential-models,quadratic-graphs|
 equation-reasoning|algebra-1|reasoning|Justify each equation transformation by equality-preserving operations|linear-equations|8.EE.C.7
 symbolic-linear-constraints|algebra-1|algebra|Solve linear equations and inequalities with literal coefficients and state exceptional cases|linear-equations,linear-inequalities,linear-systems,formula-rearrangement|8.EE.C.7
 elimination-proof|algebra-1|reasoning|Prove that elimination preserves a linear system's solution set|linear-systems,equation-reasoning|
@@ -597,7 +597,7 @@ polygon-symmetries|geometry|geometry|Describe rotations and reflections preservi
 transformation-constructions|geometry|geometry|Construct transformed figures and describe compositions carrying one figure to another|transformation-invariants|8.G.A.2,8.G.A.3
 line-angle-proofs|geometry|reasoning|Prove vertical-angle, parallel-line, and perpendicular-bisector relationships|geometric-proof|
 triangle-proofs|geometry|reasoning|Prove triangle-angle, base-angle, midsegment, and median relationships|geometric-proof,congruence-criteria,line-angle-proofs,parallelogram-proofs|
-parallelogram-proofs|geometry|reasoning|Prove parallelogram and rectangle side, angle, and diagonal properties|geometric-proof,congruence-criteria,line-angle-proofs|7.G.B.5
+parallelogram-proofs|geometry|reasoning|Prove and use side, angle, and diagonal properties of parallelograms, rectangles, and trapezoids|geometric-proof,congruence-criteria,line-angle-proofs|7.G.B.5
 inscribed-polygons|geometry|geometry|Construct equilateral triangles, squares, and regular hexagons in circles|geometric-constructions,circle-theorems|
 measurement-formula-proofs|geometry|reasoning|Justify circle, cylinder, cone, and pyramid formulas using dissection and comparison|geometric-proof,circle-measurement,curved-solid-volume|7.G.B.4
 cavalieri-principle|geometry|reasoning|Use equal cross-sectional areas to justify solid volumes including spheres|measurement-formula-proofs,pythagorean-theorem|
@@ -724,7 +724,7 @@ const skillTitles: Record<string, string> = {
   "set-operations": "Combining sets",
   "set-relations": "Relations and inverses",
   "set-equivalence": "Equivalence classes",
-  "set-identities": "Proving set identities",
+  "set-identities": "Proofs about sets and relations",
   "discrete-counting": "Counting by cases and stages",
   "discrete-feasibility": "Feasible plans",
   "discrete-optimization": "Linear optimization",
@@ -766,7 +766,7 @@ const skillTitles: Record<string, string> = {
   "missing-addend": "Finding a missing number",
   "tens-and-ones": "Reading and writing tens and ones",
   "compare-two-digit": "Compare two-digit numbers",
-  "add-two-digit": "Add two-digit numbers",
+  "add-two-digit": "Add ones or tens to a two-digit number",
   "ten-more-less": "Ten more and ten less",
   "measure-equal-units": "Measuring length with equal units",
   "clock-half-hours": "Telling time to the half-hour",
@@ -780,7 +780,7 @@ const skillTitles: Record<string, string> = {
   "subtraction-within-100": "Subtracting within 100",
   "regroup-hundreds": "Regrouping within 1,000",
   "multiple-addends": "Adding several two-digit numbers",
-  "two-step-stories": "Two-step word problems",
+  "two-step-stories": "One- and two-step word problems",
   "addition-facts": "Addition and subtraction facts",
   "odd-and-even": "Odd and even numbers",
   arrays: "Rectangular arrays",
@@ -836,7 +836,7 @@ const skillTitles: Record<string, string> = {
   "fraction-times-whole": "A fraction times a whole number",
   "decimal-fractions": "Tenths and hundredths as decimals",
   "compare-decimals": "Comparing decimals to hundredths",
-  "decimal-money-operations": "Money with decimals",
+  "decimal-money-operations": "Adding and subtracting decimals and money",
   "unit-conversion": "Converting to a smaller unit",
   "area-perimeter-models": "Area and perimeter problems",
   "angle-measure": "Measuring angles",
@@ -945,7 +945,7 @@ const skillTitles: Record<string, string> = {
   "exponential-models": "Building an exponential model",
   "residuals-correlation": "Residuals and correlation",
   "geometric-definitions": "Precise definitions in geometry",
-  "geometric-proof": "Writing and critiquing a geometric proof",
+  "geometric-proof": "Conditionals, converses, and counterexamples",
   "congruence-criteria": "Congruence criteria for triangles",
   "similarity-proofs": "Proving triangles similar",
   "geometric-constructions": "Constructions with compass and straightedge",
@@ -957,7 +957,7 @@ const skillTitles: Record<string, string> = {
   "coordinate-proofs": "Proofs that use coordinates",
   "geometric-modeling": "Modeling with geometry",
   "conditional-probability": "Finding a conditional probability",
-  "independent-events": "Independence and mutual exclusion",
+  "independent-events": "Independence of two events",
   "rational-exponents": "Rational exponents and radicals",
   "square-root-equations": "Equations with one square root",
   "radical-equations": "Solving radical equations",
@@ -978,13 +978,13 @@ const skillTitles: Record<string, string> = {
   logarithms: "Logarithms as inverses of exponentials",
   "logarithm-properties": "Properties of logarithms",
   "exponential-equations": "Solving exponential and logarithmic equations",
-  "sequence-sums": "Sums of a finite geometric sequence",
+  "sequence-sums": "Sums of sequences",
   "radians-unit-circle": "Radians and the unit circle",
   "trigonometric-graphs": "Period, amplitude, and midline",
   "normal-distributions": "The normal distribution",
   "study-design": "Studies, experiments, and samples",
   "statistical-inference": "Margin of error and what a sample supports",
-  "expected-value": "Using expected value to compare choices",
+  "expected-value": "Expected value of a game",
   "polynomial-behavior": "End behavior of a polynomial",
   "rational-function-behavior": "Asymptotes, holes, and intercepts",
   "inverse-trigonometry": "Inverse trigonometric functions",
@@ -1000,7 +1000,7 @@ const skillTitles: Record<string, string> = {
   "model-validation": "Checking a model against evidence",
   "counting-arithmetic": "Counting on and counting back",
   "mental-tens-hundreds": "Adding or subtracting 10 or 100 mentally",
-  "fraction-plot-arithmetic": "Adding and subtracting from a line plot",
+  "fraction-plot-arithmetic": "Line plots with fourths and eighths",
   "frequency-bar-graphs": "Frequency tables and scaled bar graphs",
   "measurement-conversions": "Converting within one measurement system",
   "fraction-plot-computation": "Fraction operations on a line plot",
@@ -1017,8 +1017,7 @@ const skillTitles: Record<string, string> = {
   "matrix-transformations": "Matrices as transformations of the plane",
   "polynomial-identities": "Proving a polynomial identity",
   "binomial-theorem": "The binomial theorem",
-  "nonlinear-equation-modeling":
-    "Quadratic, rational, and exponential constraints",
+  "nonlinear-equation-modeling": "Quadratic and exponential models in context",
   "equation-reasoning": "Why each equation step is valid",
   "symbolic-linear-constraints": "Linear equations with letter coefficients",
   "elimination-proof": "Why elimination keeps the same solutions",
@@ -1038,10 +1037,10 @@ const skillTitles: Record<string, string> = {
   "tangent-construction": "A tangent from a point outside a circle",
   "transformation-invariants": "What a transformation keeps",
   "polygon-symmetries": "Symmetries of a polygon",
-  "transformation-constructions": "Constructing the image of a figure",
+  "transformation-constructions": "Moves that carry one figure onto another",
   "line-angle-proofs": "Proofs about lines and angles",
   "triangle-proofs": "Proofs about triangles",
-  "parallelogram-proofs": "Proofs about parallelograms",
+  "parallelogram-proofs": "Properties of parallelograms and trapezoids",
   "inscribed-polygons": "Regular polygons inscribed in a circle",
   "measurement-formula-proofs": "Why the circle and solid formulas hold",
   "cavalieri-principle": "Cavalieri's principle",
