@@ -576,8 +576,9 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
         if (t.slip) {
           if (game.lanterns !== null) sound.puff()
           tell(game, t.card)
-          nodSays("slip", 0.7)
-        } else nodSays("near", 0.35)
+          nodSays(t.again ? "again" : "slip", t.again ? 1 : 0.7)
+        } else if (t.again) nodSays("again")
+        else nodSays("near", 0.35)
         friendSays("missYou", 0.4)
       } else {
         friendSays("miss", 0.6)
@@ -705,7 +706,7 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
     const n = daisiesFor(g.setup, g.slips)
     let gold = false
     if (c.hill) {
-      const r = seam.finishHill(c.hill, n, g.slips, g.woken, g.looked)
+      const r = seam.finishHill(c.hill, n, g.slips, g)
       gold = r.gold
       errandsMet.push(...r.errands)
     } else if (c.ref.mode === "daily") errandsMet.push(...seam.finishDaily(c.ref.date, n, g.slips).errands)

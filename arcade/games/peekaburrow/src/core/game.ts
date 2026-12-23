@@ -3,9 +3,10 @@
 // seed; the picture and the time belong to the view.
 //
 // What is counted is a *slip*: opening a wrong door when a door you, or your
-// friend, had already opened held the one you wanted. Looking somewhere new
-// is never a slip, so luck does not decide the daisies. A glimpse (the good
-// morning at the start, Nod's yawn, a gust) does not count as having looked.
+// friend, had already opened held the one you wanted; or going round doors
+// already looked behind, a second turn running. Looking somewhere new is never
+// a slip, so luck does not decide the daisies. A glimpse (the good morning at
+// the start, Nod's yawn, a gust) does not count as having looked.
 
 import { choose, type Near, type Pic, type SetId } from "./pictures.ts"
 import { Rng } from "../../../../parts/rng/index.ts"
@@ -52,6 +53,8 @@ export type Turned = {
   /** Every door of this turn, in the order opened. */
   readonly cards: readonly number[]
   readonly slip: boolean
+  /** A miss that opened no door not looked behind before. */
+  readonly again: boolean
   readonly stirs: readonly Stir[]
   readonly over: Over | null
   /** Whose turn it is now. */
@@ -80,6 +83,8 @@ export type GameData = {
   woken?: number
   /** Every door was shown again, on coming back. */
   looked?: boolean
+  winds?: number
+  round?: number
   /** Which card the child last saw at each cell, where a trade of places was not yet shown. */
   shown?: number[]
 }
@@ -98,6 +103,8 @@ export function readGame(v: unknown): GameData | null {
 
 /** Matches Nod sleeps through before he can be woken again. */
 export const NAP = 4
+/** Turns running round doors already looked behind before one costs a petal: the first is only told. */
+export const GRACE = 1
 
 export class Game {
   readonly setup: Setup
@@ -132,6 +139,12 @@ export class Game {
   /** Doors the wind is holding open. */
   held: number[] = []
   over: Over | null = null
+  /** Whether this turn has opened a door not looked behind before. */
+  private fresh = false
+  /** Turns running that opened nothing new. */
+  round = 0
+  /** Kind gusts so far: the wind has shown a whole pair. */
+  winds = 0
   private readonly rng: Rng
 
   constructor(setup: Setup) {
@@ -185,11 +198,14 @@ export class Game {
     const wanted = first === undefined ? null : (this.mateOf[first] as number)
     // Could it have been known? Judged before this door counts as seen.
     const known = wanted !== null && this.closed().some((c) => this.mateOf[c] === wanted && this.seen[c] === true)
+    // Or was there nothing to learn: every door of the turn one already looked behind?
+    if (first === undefined) this.fresh = this.seen[card] !== true
+    else if (this.seen[card] !== true) this.fresh = true
     this.open.push(card)
     this.seen[card] = true
     const cards = [...this.open]
     if (wanted === null || (this.mateOf[card] === wanted && cards.length < this.setup.group)) {
-      return { card, pic, by, kind: "more", cards, slip: false, stirs: [], over: null, turn: this.turn }
+      return { card, pic, by, kind: "more", cards, slip: false, again: false, stirs: [], over: null, turn: this.turn }
     }
     this.open = []
     this.turns += 1
@@ -198,16 +214,21 @@ export class Game {
       this.scores[by] += 1
       this.streak += 1
       this.dry = 0
+      this.round = 0
       if (by === 0 && this.helped > 0) this.helped -= 1
       this.held = []
       this.bestStreak = Math.max(this.bestStreak, by === 0 ? this.streak : 0)
       if (this.naps > 0) this.naps -= 1
       if (this.left === 0) this.over = "done"
-      return { card, pic, by, kind: "match", cards, slip: false, stirs: this.stir(cards), over: this.over, turn: this.turn }
+      return { card, pic, by, kind: "match", cards, slip: false, again: false, stirs: this.stir(cards), over: this.over, turn: this.turn }
     }
     this.streak = 0
     this.dry += 1
-    const slip = known && by === 0
+    // Round the same doors again teaches nothing, and the wind comes all the same: so it is a slip too, after the first time.
+    // Not on a walk or with a friend, where no wind blows a pair open and nothing comes of it.
+    const again = by === 0 && !this.fresh && !this.setup.versus
+    this.round = again ? this.round + 1 : 0
+    const slip = by === 0 && (known || (this.round > GRACE && this.lanterns === null))
     if (slip) {
       this.slips += 1
       if (this.lanterns !== null) {
@@ -216,7 +237,7 @@ export class Game {
       }
     }
     if (this.setup.versus) this.turn = by === 0 ? 1 : 0
-    return { card, pic, by, kind: "miss", cards, slip, stirs: this.stir(cards), over: this.over, turn: this.turn }
+    return { card, pic, by, kind: "miss", cards, slip, again, stirs: this.stir(cards), over: this.over, turn: this.turn }
   }
 
   /** The hill's own doings, due after some turns. Never the doors just opened. */
@@ -245,6 +266,7 @@ export class Game {
       const cards = this.closed().filter((c) => this.mateOf[c] === kind)
       this.dry = 0
       this.helped += 1
+      this.winds += 1
       const stay = this.helped >= 3
       if (stay) this.held = cards
       out.push(stay ? { kind: "gust", cards, stay } : { kind: "gust", cards })
@@ -302,12 +324,15 @@ export class Game {
       rng: this.rng.state,
       woken: this.woken,
       looked: this.looked,
+      winds: this.winds,
+      round: this.round,
     }
   }
 
   /** Another day, or another game since: what was seen then is not held against anyone now. */
   forget(): void {
     this.seen.fill(false)
+    this.round = 0
   }
 
   /** Put a kept game back. False, and nothing changed, if it does not fit this hill. */
@@ -345,6 +370,8 @@ export class Game {
     this.held = []
     this.woken = int(d["woken"])
     this.looked = d["looked"] === true
+    this.winds = int(d["winds"])
+    this.round = int(d["round"])
     this.rng.state = int(d["rng"]) >>> 0
     this.open = []
     this.over = null
