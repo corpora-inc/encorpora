@@ -119,7 +119,14 @@ with gas still down or not, flips.
 And one press of back is one flip, however long it is held: the lean stops
 where the spin will carry the buggy round to its wheels, and it steadies there
 (`leaning`, `rounding`). Pressing again goes round again. A press let go half
-way is half a flip, on the roof. The skill is in seeing where there is room.
+way is half a flip, on the roof. One held on more than about a third of a second
+past the turn leans too far back and comes down on its tail: no crash, but a
+thump that costs speed and pays no boost (`LET_GO`, `HARD_LANDING`). So the turn
+is the child's to judge, and so is where there is room for one; in the first
+lessons the hand on the pad lifts when it is time (`src/game/press.test.ts`).
+On the ground back is the brake: held with the gas for more than a quarter of a second it
+wastes a stunt's boost and slows the buggy on open road, never on the way to a
+jump, a loop or a climb.
 Leaning forward (gas, pressed again in the air) has no such help.
 
 A change to anything in `src/sim/` that changes a run must bump
@@ -230,7 +237,8 @@ itself leaves the next gate two turns nearer to it.
 Ten simulated children of each kind, one start each: how many get to the flag,
 their stars on average (0 for not getting there), and the middle one's time
 (`node tools/gates.ts`; held by `src/fair.test.ts`: on every level the careful
-one's stars beat the careless one's and the best of six ways of not thinking).
+one's stars beat everyone's, and a learning child's, who flips one jump in three,
+beat every one of ten ways of not thinking, a start and a minute).
 The shared `thinkingPays` is not used: its careless child takes a random pedal
 nearly half the time, on the road too, and no child drives like that.
 
@@ -273,7 +281,7 @@ Two simulated drivers play each level through the real physics
 and, in each jump, picks one lean (which way, how long) that should land, with
 its timing up to 90 ms off.
 
-- **Three stars**: the flipping driver's third best of eight runs and 0.3 s,
+- **Three stars**: the flipping driver's fourth best of eight runs and 0.3 s,
   rounded up to the half second; and two seconds or more under two stars.
 - **Two stars**: on the first three levels, the gas-only run with a quarter to
   spare. From level 4, and in every wild canyon, just under the gas-only run with
@@ -300,7 +308,8 @@ are the game's own, quiet under the band, the engine's idle in key.
 The camera leads the buggy and pulls back as speed builds. Before a gap, a
 ferry or a lift it pulls back and leads toward the far side, so a child sees
 where a platform goes, and where to land. It never pulls back so far that the
-buggy is a speck: 56 px long at least on an upright screen, where the far side
+buggy is a speck, and held sideways the buggy always keeps to the right of the
+menu button (`src/deadends.test.ts`): 56 px long at least on an upright screen, where the far side
 of a wide gap comes into view in the air (`src/game/camera.test.ts`). At the
 flag it rests on the arch, and the buggy slides to a stop beside it. Platforms are thick decks in the world's own rock, with
 chevrons at their ends and a shadow under them.
@@ -401,7 +410,10 @@ clamped, so a bad message draws nothing strange.
   time`), or, for a wrong answer, "The chest stays shut" (or "The clock runs on
   as it was") where the offer was.
 - A run that has passed a checkpoint is kept there (its inputs, replayed), so
-  when time runs out or the page closes, Play goes on from that flag.
+  when time runs out or the page closes, Play goes on from that flag. One kept
+  on the roads before physics 7 is driven again on the new road: if it still
+  takes a flag on its very last tick it goes on from there; if not, the road
+  starts afresh, with a sign at its start that shows a road just made.
 - A finish is saved, reported and its round ended on the tick the flag is
   crossed; the flourish and the card follow. The card ignores presses for a
   moment, so a thumb still driving does not answer it (`src/game/guard.ts`). On

@@ -39,6 +39,9 @@ export type MidRun = {
   m: number
 }
 
+/** The physics and the roads before these. A run left at a flag then may still stand in the same place now. */
+export const BEFORE = PHYSICS_VERSION - 1
+
 /** Where the wild canyons' indexes start (src/wild.ts). */
 export const WILD_BASE = 1000
 
@@ -110,8 +113,10 @@ const midRun = field<MidRun | null>({
     const m = readObject(value)
     const i = m?.["i"]
     if (!m || !Number.isSafeInteger(i) || (i as number) < 0 || ((i as number) >= LEVELS.length && (i as number) <= WILD_BASE)) return null
-    if (m["gv"] !== PHYSICS_VERSION || typeof m["g"] !== "string" || m["g"].length >= 8000 || decodeTape(m["g"]) === null) return null
-    return { i: i as number, g: m["g"], gv: PHYSICS_VERSION, gc: str(m["gc"], "scout"), gb: num(m["gb"], 0, 0, 5), n: Math.round(num(m["n"], 1, 1, 999)), m: Math.round(num(m["m"], 0, 0, GATE_RISE)) }
+    // One from the roads before these is kept until Play has tried it on the new one (`LevelRun`).
+    const gv = m["gv"]
+    if ((gv !== PHYSICS_VERSION && gv !== BEFORE) || typeof m["g"] !== "string" || m["g"].length >= 8000 || decodeTape(m["g"]) === null) return null
+    return { i: i as number, g: m["g"], gv, gc: str(m["gc"], "scout"), gb: num(m["gb"], 0, 0, 5), n: Math.round(num(m["n"], 1, 1, 999)), m: Math.round(num(m["m"], 0, 0, GATE_RISE)) }
   },
   merge: (mine) => mine,
 })

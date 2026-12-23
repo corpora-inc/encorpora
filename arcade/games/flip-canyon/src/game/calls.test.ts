@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 import { test } from "node:test"
 
-import { Calls, FLAG, OPEN, PARKED, RODE } from "./calls.ts"
+import { Calls, FLAG, KEPT, OPEN, PARKED, RODE } from "./calls.ts"
 
 test("a dozen flips in a row are called a dozen ways", () => {
   const calls = new Calls()
@@ -34,9 +34,13 @@ test("flags, gates and the end are said a dozen ways or more", () => {
 
 test("a child who finished nothing is not told how the driving was", () => {
   const calls = new Calls()
-  for (let i = 0; i < 40; i++) assert.ok(PARKED.includes(calls.timeUp(0)))
-  for (let i = 0; i < 40; i++) assert.ok(RODE.includes(calls.timeUp(2)))
-  for (const line of PARKED) assert.doesNotMatch(line, /good|great|well|ride!|best/i)
+  for (let i = 0; i < 40; i++) assert.ok(PARKED.includes(calls.timeUp(0, false)))
+  for (let i = 0; i < 40; i++) assert.ok(RODE.includes(calls.timeUp(2, true)))
+  for (const line of [...PARKED, ...KEPT]) assert.doesNotMatch(line, /good|great|well|ride!|best/i)
+  // That a place or a flag waits is said only when a run is kept at one.
+  for (const line of [...PARKED, ...RODE]) assert.doesNotMatch(line, /place|kept|flag will/i)
+  const said = new Set(Array.from({ length: PARKED.length + KEPT.length }, () => calls.timeUp(0, true)))
+  for (const line of KEPT) assert.ok(said.has(line), line)
 })
 
 test("no line names an amount of time or points, hurries, or judges", () => {

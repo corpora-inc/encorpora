@@ -11,9 +11,11 @@ export const FLAG = ["Checkpoint", "Flag up!", "Got the flag!", "Back to here no
 /** The bar goes up. */
 export const OPEN = ["Open!", "Up goes the bar!", "Come on through!", "Way clear!", "Gate’s open!", "After you!", "Bar’s up!", "Through you go!", "The road is yours!", "Beep beep, open!", "Wide open!", "Green light!"]
 /** Time up, for a child who reached a flag at the end of a level in this visit. */
-export const RODE = ["What a ride!", "Dusty wheels!", "The canyon says bye!", "The flags wave bye!", "Engine off. Good rolling!", "Parked by the flag!", "Wheels up!", "The road will wait!", "See you on the road!", "Boots off, helmets off!", "The buggy naps now!", "Tracks all over the canyon!"]
+export const RODE = ["What a ride!", "Dusty wheels!", "The canyon says bye!", "The flags wave bye!", "Engine off. Good rolling!", "Good and dusty!", "Wheels up!", "The road will wait!", "See you on the road!", "Boots off, feet up!", "The buggy naps now!", "Tracks all over the canyon!"]
 /** Time up, whatever happened before: nothing is said of the driving. */
-export const PARKED = ["Parked!", "Engine off.", "The road will wait.", "The canyon says bye!", "The buggy naps now.", "Your place is kept.", "Shh. Cooling down.", "The flag will wait.", "See you on the road!", "Wheels at rest.", "Lights off.", "Night night, buggy."]
+export const PARKED = ["Parked!", "Engine off.", "The road will wait.", "The canyon says bye!", "The buggy naps now.", "Shh. Cooling down.", "See you on the road!", "Wheels at rest.", "Lights off.", "Night night, buggy.", "All quiet now.", "Sweet dreams, engine."]
+/** And these, only while a run is kept at a flag. */
+export const KEPT = ["Your place is kept.", "The flag will wait."]
 
 const TIMES = ["", "", "Double ", "Triple ", "Quadruple "]
 
@@ -25,6 +27,7 @@ export class Calls {
   private readonly gates: Bag<string>
   private readonly rode: Bag<string>
   private readonly parked: Bag<string>
+  private readonly kept: Bag<string>
   constructor(seed: number = Math.floor(Math.random() * 2 ** 32)) {
     const rng = new Rng(seed)
     this.clean = new Bag(CLEAN, rng)
@@ -34,6 +37,7 @@ export class Calls {
     this.gates = new Bag(OPEN, rng)
     this.rode = new Bag(RODE, rng)
     this.parked = new Bag(PARKED, rng)
+    this.kept = new Bag([...PARKED, ...KEPT], rng)
   }
 
   /** The call for a stunt, or `null` for a small clean landing: those are only heard. */
@@ -54,8 +58,8 @@ export class Calls {
     return this.gates.draw()
   }
 
-  /** `finished`: how many levels this visit. */
-  timeUp(finished: number): string {
-    return (finished > 0 ? this.rode : this.parked).draw()
+  /** `finished`: how many levels this visit; `kept`: a run stands at a flag for next time. */
+  timeUp(finished: number, kept: boolean): string {
+    return (finished > 0 ? this.rode : kept ? this.kept : this.parked).draw()
   }
 }

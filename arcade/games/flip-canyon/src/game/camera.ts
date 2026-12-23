@@ -2,11 +2,17 @@
 // as speed builds ("breathes"), and shakes on hard landings. With reduced
 // motion: no shake, and gentler, slower framing changes.
 
-export type Frame = { width: number; height: number; safeTop: number; safeBottom: number }
+export type Frame = { width: number; height: number; safeTop: number; safeBottom: number; /** The device's own left edge (a notch), 0 if left out. */ safeLeft?: number }
 
-/** The buggy's middle keeps this far (m) from the left edge; on an upright phone a little more. */
-export const EDGE = 2
+/** An upright screen: the buggy's middle keeps this far (m) from the left edge. */
 const EDGE_UPRIGHT = 3
+/** The menu button, from the safe corner: its right and lower edges, shadow and all (style.css, `.hud-menu`). */
+export const MENU_PX = { right: 58, bottom: 60 }
+/** On a short frame, the lower edge of the game's name on the title (style.css, `.logo`; tools/layout.ts holds it there). */
+export const LOGO_PX = 66
+/** Half a buggy, exhaust to bumper, and the most a landing shakes the picture (m). */
+const HALF_BUGGY = 1.6
+const SHAKEN = 0.35
 /** Bumper to bumper, in metres, and the fewest pixels that may be: on an upright screen, and on its side. */
 export const BUGGY_LONG = 2.72
 export const BUGGY_PX = 56
@@ -27,6 +33,8 @@ export class Camera {
   calm = false
   /** Where the buggy sits vertically, as a fraction of the screen below centre (menus put it low). */
   lower = 0
+  /** Pixels at the top of the frame that the buggy keeps out of; 0 for none. */
+  ceiling = 0
 
   static upright(frame: Frame): boolean {
     return frame.height > frame.width * 1.2
@@ -36,6 +44,15 @@ export class Camera {
   static basePpm(frame: Frame): number {
     const usable = frame.height - frame.safeTop - frame.safeBottom
     return Math.min(frame.width / 13.5, Math.max(usable / 16, Math.min(usable / 11, 20)))
+  }
+
+  /**
+   * How near the left edge (m) the buggy's middle may come at this scale. Held
+   * sideways a high jump goes up beside the menu button, so the buggy always
+   * keeps to the right of it; upright, it never flies that high on the screen.
+   */
+  static edge(frame: Frame, ppm: number): number {
+    return Camera.upright(frame) ? EDGE_UPRIGHT : ((frame.safeLeft ?? 0) + MENU_PX.right) / ppm + HALF_BUGGY + SHAKEN
   }
 
   /** How far the camera may pull back: never so far that the buggy is a speck. */
@@ -108,8 +125,8 @@ export class Camera {
     this.rise += (wantRise - this.rise) * Math.min(1, dt * 2)
     // The buggy stays wholly in the frame, however fast the far side pulls the camera on.
     const half = frame.width / this.ppm / 2
-    this.lead = Math.min(this.lead, half - (portrait ? EDGE_UPRIGHT : EDGE))
-    if (rest) this.lead = Math.max(this.lead, -half + EDGE)
+    this.lead = Math.min(this.lead, half - Camera.edge(frame, this.ppm))
+    if (rest) this.lead = Math.max(this.lead, -half + 2)
     this.x = x + this.lead
 
     const targetY = y + this.rise + this.biasFor(frame)
@@ -119,6 +136,8 @@ export class Camera {
     const margin = halfH * 0.55
     if (y > this.y + margin) this.y = y - margin
     if (y < this.y - margin) this.y = y + margin
+
+    if (this.ceiling > 0) this.y = Math.max(this.y, y + 1.7 - (halfH - (this.ceiling - frame.safeTop) / this.ppm))
 
     // Shake: trauma squared, coherent wobble, decays linearly.
     this.trauma = Math.max(0, this.trauma - dt * 1.6)

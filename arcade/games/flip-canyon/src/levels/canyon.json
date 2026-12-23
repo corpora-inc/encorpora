@@ -28,7 +28,7 @@
     },
     {
       "name": "Spring Fling",
-      "stars": [31.5, 42],
+      "stars": [32.5, 42],
       "track": [
         ["flat", 4], ["down", 16, 3], ["checkpoint"], ["flat", 10], ["spring", 8, 15], ["flat", 2], ["up", 2.5, 4],
         ["flat", 20], ["down", 16, 4], ["flat", 10], ["spring", 8, 16], ["gap", 14, 0, 0], ["flat", 14],
@@ -43,7 +43,7 @@
     },
     {
       "name": "Bounce Bridge",
-      "stars": [25, 30.5],
+      "stars": [25.5, 30.5],
       "track": [
         ["flat", 4], ["down", 18, 4], ["flat", 8], ["spring", 8, 16], ["gap", 16, 2, 0], ["flat", 6], ["checkpoint"],
         ["flat", 10], ["down", 14, 4], ["flat", 6], ["kicker", 8, 2, 24], ["gap", 14, -3, -18], ["down", 28, 3],
@@ -72,7 +72,7 @@
     },
     {
       "name": "Flip Flop",
-      "stars": [27, 32],
+      "stars": [26, 32],
       "track": [
         ["flat", 4], ["down", 20, 5], ["flat", 4], ["boost", 8], ["kicker", 8, 3, 34], ["gap", 22, -14, -30],
         ["down", 42, 9], ["flat", 12], ["checkpoint"], ["up", 18, 5], ["flat", 6], ["kicker", 8, 2.5, 30],

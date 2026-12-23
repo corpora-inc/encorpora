@@ -6,55 +6,57 @@
   "levels": [
     {
       "name": "Moonwalk",
-      "stars": [18, 25],
+      "stars": [19, 27.5],
       "track": [
         ["checkpoint"], ["flat", 4], ["down", 24, 6], ["flat", 4], ["kicker", 8, 2.5, 30], ["gap", 22, -6, -24],
         ["down", 56, 8], ["flat", 10], ["flipgate"], ["hill", 30, 5], ["checkpoint"], ["flat", 8], ["down", 12, 3],
         ["kicker", 8, 3, 34], ["gap", 22, -10, -30], ["down", 66, 12], ["flat", 10], ["bumps", 30, 0.7, 3],
-        ["checkpoint"], ["flat", 8], ["up", 16, 4], ["kicker", 8, 3, 36], ["gap", 30, -16, -34], ["down", 56, 13],
-        ["flat", 22], ["finish"]
+        ["flat", 6], ["kicker", 6, 0.8, 11], ["gap", 8, -1, -8], ["down", 18, 1.2], ["flat", 10], ["checkpoint"],
+        ["flat", 8], ["up", 16, 4], ["kicker", 8, 3, 36], ["gap", 30, -16, -34], ["down", 56, 13], ["flat", 22],
+        ["finish"]
       ]
     },
     {
       "name": "Crater Hop",
-      "stars": [24.5, 30.5],
+      "stars": [27, 32.5],
       "track": [
         ["flat", 4], ["down", 20, 5], ["flat", 6], ["dip", 24, 3], ["checkpoint"], ["flat", 10],
-        ["kicker", 8, 2.5, 30], ["gap", 16, -4, -22], ["down", 50, 6], ["flat", 6], ["flipgate"], ["dip", 30, 4],
-        ["flat", 8], ["up", 10, 2], ["flat", 16], ["spring", 8, 13.5], ["flat", 3], ["up", 3, 5], ["checkpoint"],
+        ["kicker", 8, 2.5, 30], ["gap", 18, -7, -25], ["down", 56, 8], ["flat", 6], ["flipgate"], ["dip", 30, 4],
+        ["flat", 8], ["up", 10, 2], ["flat", 30], ["spring", 8, 13.5], ["flat", 3], ["up", 3, 5], ["checkpoint"],
         ["flat", 10], ["down", 18, 5], ["kicker", 8, 3, 34], ["gap", 27, -8, -28], ["down", 45, 7], ["dip", 26, 6],
-        ["flat", 26], ["spring", 8, 13], ["gap", 20, 2, 0], ["flat", 14], ["down", 16, 5], ["kicker", 8, 3, 36],
+        ["flat", 34], ["spring", 8, 13], ["gap", 17, 1, 0], ["flat", 22], ["down", 16, 5], ["kicker", 8, 3, 36],
         ["gap", 30, -14, -34], ["down", 52, 11], ["flat", 22], ["finish"]
       ]
     },
     {
       "name": "Space Ferry",
-      "stars": [33.5, 43],
+      "stars": [35, 45.5],
       "track": [
         ["checkpoint"], ["flat", 4], ["down", 16, 4], ["kicker", 8, 3, 32], ["gap", 20, -6, -26], ["down", 30, 5],
         ["flat", 8], ["flipgate"], ["ferry", 20, 6, 3], ["flat", 6], ["down", 14, 4], ["kicker", 8, 2.5, 30],
         ["gap", 20, -6, -24], ["down", 34, 6], ["flat", 8], ["ferry", 20, 6, 3], ["flat", 6], ["checkpoint"],
-        ["down", 14, 4], ["kicker", 8, 3, 32], ["gap", 20, -6, -26], ["down", 30, 5], ["flat", 8],
-        ["ferry", 18, 5, 2.5], ["flat", 6], ["down", 12, 3], ["kicker", 8, 3, 32], ["gap", 18, -5, -24],
-        ["down", 26, 4], ["flat", 8], ["ferry", 18, 5, 2.5], ["flat", 6], ["down", 16, 5], ["kicker", 8, 3, 34],
-        ["gap", 26, -10, -30], ["down", 48, 9], ["flat", 16], ["finish"]
+        ["flat", 6], ["kicker", 6, 0.8, 11], ["gap", 8, -1, -8], ["down", 18, 1.2], ["flat", 16], ["down", 14, 4],
+        ["kicker", 8, 3, 32], ["gap", 20, -6, -26], ["down", 30, 5], ["flat", 8], ["ferry", 18, 5, 2.5], ["flat", 6],
+        ["down", 12, 3], ["kicker", 8, 3, 32], ["gap", 18, -5, -24], ["down", 26, 4], ["flat", 8],
+        ["ferry", 18, 5, 2.5], ["flat", 6], ["down", 16, 5], ["kicker", 8, 3, 34], ["gap", 26, -10, -30],
+        ["down", 48, 9], ["flat", 16], ["finish"]
       ]
     },
     {
       "name": "Going Up",
-      "stars": [30.5, 39.5],
+      "stars": [32.5, 41],
       "track": [
         ["checkpoint"], ["flat", 4], ["down", 26, 7], ["kicker", 8, 3, 34], ["gap", 20, -6, -26], ["down", 26, 5],
         ["flat", 6], ["flipgate"], ["lift", 8, 6, 4], ["flat", 8], ["down", 18, 5], ["kicker", 8, 3, 34],
         ["gap", 24, -10, -30], ["down", 40, 8], ["flat", 8], ["lift", 8, 7, 4], ["flat", 6], ["checkpoint"],
-        ["down", 12, 3], ["kicker", 8, 3, 32], ["gap", 18, -5, -24], ["down", 26, 4], ["flat", 8], ["lift", 8, 8, 4],
-        ["flat", 6], ["down", 20, 8], ["kicker", 8, 3, 34], ["gap", 27, -12, -30], ["down", 51, 10], ["flat", 16],
-        ["finish"]
+        ["flat", 6], ["kicker", 6, 0.8, 11], ["gap", 8, -1, -8], ["down", 18, 1.2], ["flat", 10], ["down", 12, 3],
+        ["kicker", 8, 3, 32], ["gap", 18, -5, -24], ["down", 26, 4], ["flat", 8], ["lift", 8, 8, 4], ["flat", 6],
+        ["down", 20, 8], ["kicker", 8, 3, 34], ["gap", 27, -12, -30], ["down", 51, 10], ["flat", 16], ["finish"]
       ]
     },
     {
       "name": "Tip Top",
-      "stars": [26, 33],
+      "stars": [26.5, 33],
       "track": [
         ["flat", 4], ["down", 14, 3], ["flat", 8], ["seesaw", 12], ["flat", 4], ["checkpoint"], ["flat", 8],
         ["down", 12, 3], ["seesaw", 14], ["flat", 8], ["kicker", 8, 2.5, 30], ["gap", 21, -6, -24], ["down", 41, 6],
@@ -67,12 +69,12 @@
     },
     {
       "name": "Rocket Garden",
-      "stars": [26, 28],
+      "stars": [25, 29],
       "track": [
         ["flat", 4], ["boost", 8], ["checkpoint"], ["flat", 6], ["kicker", 8, 2.5, 26], ["gap", 33, -6, -24],
         ["down", 67, 10], ["flat", 16], ["flipgate"], ["spring", 8, 15], ["flat", 3], ["up", 3, 5], ["flat", 14],
-        ["seesaw", 12], ["flat", 6], ["checkpoint"], ["boost", 8], ["loop", 5], ["flat", 16], ["spring", 8, 12],
-        ["gap", 24, 2, 0], ["flat", 8], ["seesaw", 14], ["flat", 6], ["down", 18, 6], ["flat", 8],
+        ["seesaw", 12], ["flat", 6], ["checkpoint"], ["boost", 8], ["loop", 5], ["flat", 30], ["spring", 8, 12],
+        ["gap", 20, 2, 0], ["flat", 16], ["seesaw", 14], ["flat", 6], ["down", 18, 6], ["flat", 8],
         ["kicker", 8, 3, 36], ["gap", 34, -14, -34], ["down", 56, 11], ["flat", 10], ["seesaw", 12], ["flat", 6],
         ["down", 22, 6], ["kicker", 8, 2.5, 30], ["gap", 22, -6, -24], ["down", 44, 10], ["flat", 12], ["flat", 22],
         ["finish"]
@@ -80,7 +82,7 @@
     },
     {
       "name": "Star Bridge",
-      "stars": [35.5, 43],
+      "stars": [36, 43],
       "track": [
         ["flat", 4], ["down", 18, 5], ["flat", 6], ["bridge", 20, 0.3], ["flat", 4], ["checkpoint"], ["flat", 2],
         ["down", 12, 3], ["kicker", 8, 3, 32], ["gap", 18, -5, -24], ["down", 26, 4], ["flat", 8],
@@ -95,7 +97,7 @@
     },
     {
       "name": "Moon Grand Prix",
-      "stars": [32.5, 42.5],
+      "stars": [31.5, 42.5],
       "track": [
         ["checkpoint"], ["flat", 4], ["down", 24, 7], ["kicker", 8, 3, 32], ["gap", 27, -8, -28], ["down", 36, 7],
         ["flat", 8], ["flipgate"], ["ferry", 22, 6, 3], ["flat", 8], ["seesaw", 14], ["flat", 6], ["checkpoint"],

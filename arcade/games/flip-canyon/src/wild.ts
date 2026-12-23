@@ -43,6 +43,10 @@ const MOON_COMMON: readonly Stretch[] = [
 const GATED: Stretch = [["down", 20, 6], ["boost", 8], ["kicker", 8, 3, 34], ["gap", 23, -15, -31], ["down", 46, 11], ["flat", 24], ["flipgate"], ["flat", 8]]
 const MOON_GATED: Stretch = [["down", 24, 6], ["flat", 4], ["kicker", 8, 2.5, 30], ["gap", 22, -6, -24], ["down", 56, 8], ["flat", 24], ["flipgate"], ["flat", 8]]
 
+/** A little jump: gas sails over it, and a flip has no room. */
+const HOP: Stretch = [["flat", 6], ["kicker", 6, 1.1, 16], ["gap", 8, -1.5, -10], ["down", 16, 1.5], ["flat", 24]]
+const MOON_HOP: Stretch = [["flat", 6], ["kicker", 6, 0.8, 11], ["gap", 8, -1, -8], ["down", 18, 1.2], ["flat", 26]]
+
 const OWN: readonly (readonly Stretch[])[] = [
   [
     [["spring", 8, 16], ["flat", 1.5], ["up", 3, 5.5], ["flat", 24], ["down", 16, 5], ["flat", 10]],
@@ -89,7 +93,7 @@ export const FINDS: readonly Find[] = [
   { at: 160, kind: "place", id: "lavender", name: "Lavender Peaks", world: 1 },
 ]
 export const STRETCHES: Readonly<Record<string, Stretch>> = {
-  stairs: [["flat", 8], ["spring", 8, 15], ["flat", 1.5], ["up", 3, 4.5], ["flat", 22], ["spring", 8, 15], ["flat", 1.5], ["up", 3, 4.5], ["flat", 22], ["spring", 8, 15], ["flat", 1.5], ["up", 3, 4.5], ["flat", 24], ["down", 36, 12], ["flat", 10]],
+  stairs: [["flat", 8], ["spring", 8, 15], ["flat", 1.5], ["up", 3, 3.8], ["flat", 30], ["spring", 8, 15], ["flat", 1.5], ["up", 3, 3.8], ["flat", 30], ["spring", 8, 15], ["flat", 1.5], ["up", 3, 3.8], ["flat", 24], ["down", 34, 10], ["flat", 10]],
   loops: [["boost", 8], ["loop", 4], ["flat", 4], ["boost", 8], ["loop", 5], ["flat", 4], ["boost", 8], ["loop", 6], ["flat", 18]],
   geyser: [["flat", 10], ["spring", 8, 26], ["flat", 1.5], ["up", 3, 12], ["flat", 34], ["down", 44, 13], ["flat", 12]],
   ferries: [["flat", 8], ["ferry", 18, 6, 2.5], ["flat", 7], ["ferry", 18, 6, 2.5], ["flat", 7], ["ferry", 18, 6, 2.5], ["flat", 12]],
@@ -133,6 +137,8 @@ function build(number: number, attempt: number): LevelRef {
     last = stretch
     track.push(...stretch)
     if (i < count - 1) track.push(["checkpoint"], ["flat", 4 + Math.round(random() * 6)])
+    // After the first flag, a hop with no time to turn over in: not every jump is for a flip.
+    if (i === 0) track.push(...(world === 2 ? MOON_HOP : HOP))
   }
   track.push(["flat", 14], ["finish"])
   const name = first?.kind === "place" ? first.name : `${FIRST[(number * 5 + Math.floor(number / 16)) % FIRST.length]} ${LAST[(number * 4) % LAST.length]}`

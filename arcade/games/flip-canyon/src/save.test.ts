@@ -151,7 +151,17 @@ test("a run stopped past a flag goes on exactly where it was; a broken one is le
   assert.ok(again.state.x > still + 1)
   assert.equal(readSave({ ...emptySave(), mid: { i: 1, g: "!!", gv: PHYSICS_VERSION } }).mid, null)
   assert.equal(readSave({ ...emptySave(), mid: { i: 1002, g: kept, gv: PHYSICS_VERSION } }).mid, null)
-  assert.equal(readSave({ ...emptySave(), mid: { i: 1, g: kept, gv: PHYSICS_VERSION - 1 } }).mid, null)
+  assert.equal(readSave({ ...emptySave(), mid: { i: 1, g: kept, gv: PHYSICS_VERSION - 2 } }).mid, null)
+  // From the roads before these: the flag is kept where the same drive still ends on one.
+  const before = readSave({ ...emptySave(), mid: { i: 1, g: kept, gv: PHYSICS_VERSION - 1, gc: "scout", gb: 0, n: 2 } }).mid
+  assert.ok(before, "it is still there to be tried")
+  const goOn = (inputs: readonly number[]) => new LevelRun(level, VEHICLES[0] as (typeof VEHICLES)[number], look, 0, null, hooks, quiet, { reducedMotion: () => true }, { tape: inputs, attempts: 2, before: true })
+  const same = goOn(tape)
+  assert.ok(same.held && !same.newRoad && Math.abs(same.state.x - where) < 0.5, "set down at the same flag")
+  // A drive that ended on a flag of the old road, and ends between flags on this one.
+  const moved = goOn([(tape[0] as number) + 90, 1])
+  assert.ok(moved.newRoad && !moved.held && moved.state.x < 1, "at the start, with the sign")
+  assert.equal(moved.missesAtStart, 0)
 })
 
 test("the finish is reported on the tick the flag is crossed, before the flourish and the card", async () => {

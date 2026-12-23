@@ -13,7 +13,7 @@ import { decodeTape, PHYSICS_VERSION } from "../sim/tape.ts"
 import { VEHICLES, type Vehicle, vehicleById } from "../sim/vehicles.ts"
 import { drawSprite, headAt, ProceduralArt } from "./art.ts"
 import { type Backdrop, makeBackdrop } from "./backdrop.ts"
-import type { Frame } from "./camera.ts"
+import { type Frame, LOGO_PX } from "./camera.ts"
 import { gainText, h, starRow, timeText } from "./dom.ts"
 import { CardGuard } from "./guard.ts"
 import { Hud } from "./hud.ts"
@@ -150,7 +150,8 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
     canvas.width = Math.max(1, Math.round(w * dpr))
     canvas.height = Math.max(1, Math.round(hh * dpr))
     const inset = arcade.settings.safeArea
-    frame = { width: w, height: hh, safeTop: inset.top, safeBottom: inset.bottom + padSpace() }
+    frame = { width: w, height: hh, safeTop: inset.top, safeBottom: inset.bottom + padSpace(), safeLeft: inset.left }
+    if (attract) attract.camera.ceiling = frame.height <= 460 ? LOGO_PX : 0
     for (const r of [run, attract]) r?.snapCamera(frame)
     still = null
     // Turned on its side, the card has room for fewer.
@@ -188,6 +189,8 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
     attractAge = attractDone = 0
     attract = new LevelRun(level, currentVehicle(), currentLook(), 0, null, noHooks, silent, settings)
     attract.camera.lower = 0.2
+    // On a short frame the name is at the top: the buggy keeps under it.
+    attract.camera.ceiling = frame.height <= 460 ? LOGO_PX : 0
     attract.snapCamera(frame)
   }
   const settings = { reducedMotion: () => arcade.settings.reducedMotion }
@@ -225,7 +228,9 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
     const mid = seam.save.mid?.i === level.index && seam.save.mid.gc === currentVehicle().id ? seam.save.mid : null
     const tape = mid ? decodeTape(mid.g) : null
     const boost = tape && mid ? mid.gb : seam.takeStartBoost()
-    run = new LevelRun(level, currentVehicle(), currentLook(), boost, ghostFor(level), runHooks, sound, settings, tape && mid ? { tape, attempts: mid.n } : null, tape && mid ? mid.m : seam.save.miss)
+    run = new LevelRun(level, currentVehicle(), currentLook(), boost, ghostFor(level), runHooks, sound, settings, tape && mid ? { tape, attempts: mid.n, before: mid.gv !== PHYSICS_VERSION } : null, tape && mid ? mid.m : seam.save.miss)
+    // The flag is not on this road any more: the child is told once, by a sign, and starts it afresh.
+    if (run.newRoad) seam.dropRun()
     run.snapCamera(frame)
     attract = null
     attractAge = 0
@@ -521,7 +526,7 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
         return h(
           "button",
           { class: `car${on ? " on" : ""}${open ? "" : " locked"}`, disabled: !open, on: () => choose("car", v.id), label: open ? `${v.name}: ${v.blurb}` : `${v.name}: ${v.unlock} stars` },
-          preview(v, look, 72, 48),
+          preview(v, look, 144, 96),
           h("span", { class: "car-name", text: v.name }),
           // Its price in stars stands under it: the buggy itself can be seen.
           open ? null : h("span", { class: "need" }, h("span", { class: "lock" }), h("span", { text: `${v.unlock}★` })),
@@ -723,7 +728,7 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
         "div",
         { class: "result-card end-card" },
         // Two halves: one over the other, or side by side where the frame is short.
-        h("div", { class: "result-main" }, h("div", { class: "end-title", text: calls.timeUp(visit.finished) }), ...lines),
+        h("div", { class: "result-main" }, h("div", { class: "end-title", text: calls.timeUp(visit.finished, seam.save.mid !== null) }), ...lines),
         h(
           "div",
           { class: "result-side" },

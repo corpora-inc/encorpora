@@ -1514,8 +1514,21 @@ button:focus-visible {
     justify-self: end;
     align-self: start;
   }
+  /* The name in one line at the top, and the buggy drives under it (LOGO_PX in camera.ts). */
   .logo {
     grid-area: logo;
+    align-self: start;
+    flex-direction: row;
+    align-items: baseline;
+    gap: 0.5em;
+    margin: 0;
+    transform: rotate(-1.5deg);
+  }
+  .logo-flip {
+    font-size: clamp(32px, 6.2vw, 46px);
+  }
+  .logo-canyon {
+    font-size: clamp(23px, 4.3vw, 32px);
     margin: 0;
   }
   .home-play {
@@ -1635,6 +1648,19 @@ button:focus-visible {
 @media (min-width: 900px) and (min-height: 600px) {
   .garage-body {
     zoom: 1.6;
+  }
+  /* Six buggies to look at, big enough to fill the shelf under the one that is driven. */
+  .shelf.cars {
+    --cell: 142px;
+    grid-template-columns: repeat(3, var(--cell));
+    gap: 8px;
+  }
+  .car canvas {
+    width: 108px;
+    height: 72px;
+  }
+  .car-name {
+    font-size: 13px;
   }
   .grid {
     max-width: 1080px;
