@@ -288,6 +288,13 @@ async function main(): Promise<void> {
     }
     await hook("close()")
 
+    // Opened upright and then turned: the page of decor is laid out again.
+    await page.setViewportSize({ width: 320, height: 568 })
+    await page.waitForTimeout(260)
+    await hook(`sheet("decor")`)
+    await sweep("decor, turned")
+    await hook("close()")
+
     await hook(`sheet("move")`)
     await sweep("move, ready")
     await hook("close()")

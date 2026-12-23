@@ -7,6 +7,9 @@ export const CHIP_GAP = 4
 /** How many things of a chip's least width fit across. */
 export const chipFit = (width: number): number => Math.max(3, Math.floor((width + CHIP_GAP) / (CHIP_LEAST + CHIP_GAP)))
 
+/** Pieces of decor on a page: with the pager in the last cell, as many as fit without scrolling. */
+export const decorPerPage = (height: number): number => (height < 420 ? 4 : height < 640 ? 5 : 7)
+
 /** Which chips show: from `from`, `count` of them, with arrows or without. */
 export function chipWindow(total: number, chosen: number, width: number): { from: number; count: number; arrows: boolean } {
   const fit = chipFit(width)

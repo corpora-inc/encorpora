@@ -18,6 +18,9 @@ const HERE = fileURLToPath(new URL("..", import.meta.url))
 const PLAYWRIGHT = join(HERE, "..", "..", "check", "node_modules", "playwright", "index.mjs")
 const SHOTS = join(HERE, ".check", "play-hands")
 
+/** The Pebble Geyser fills by itself in this many seconds at level 1; one splash is 0.06 of it. */
+const PEBBLE_SECONDS = 19
+
 /** A place on a late mountain, with everything still to build in the garden and at the geysers. */
 const late = (mountain: number, moon = 0) => `(() => {
   const s = window.sparkscale.state()
@@ -131,9 +134,10 @@ async function main(): Promise<void> {
         await page.keyboard.up(key)
       }
       const fill = await f.evaluate("window.sparkscale.state().run.gf[0]")
+      const began = Date.now()
       await hold("Space", 40)
       const burst = await f.evaluate("[window.sparkscale.state().life.eruptions, window.sparkscale.state().run.gf[0]]")
-      check(burst[0] === 0 && burst[1] - fill < 0.5, `Space held on a geyser is one splash (${burst[0]} bursts, ${Math.round((burst[1] - fill) * 100)}% fuller)`)
+      check(burst[0] === 0 && burst[1] - fill < 0.06 * 1.5 + (Date.now() - began) / 1000 / PEBBLE_SECONDS, `Space held on a geyser is one splash (${burst[0]} bursts, ${Math.round((burst[1] - fill) * 100)}% fuller)`)
       await f.evaluate("window.sparkscale.area(0)")
       await f.evaluate("(() => { window.sparkscale.state().run.earned = 1e60 })()")
       const mountain = await f.evaluate("window.sparkscale.state().mountain")

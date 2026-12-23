@@ -202,7 +202,8 @@ running, a sound moves a step.
   garden, `dragon.ts` and `otter.ts` the characters, `backdrop.ts` the
   mountains, sky and bathhouse, `looks.ts` the places' colours, landmarks and
   the Sleeper, `lines.ts` what is said (a dozen ways each), `hold.ts` a buy
-  button's press, `sound.ts` what is told to the score, `keys.ts` one act
+  button's press, `guard.ts` a new card's deaf moment, `pips.ts` the move's
+  beads, `chips.ts` what fits a row, `sound.ts` what is told to the score, `keys.ts` one act
   a key press, `seam.ts` the kit.
 - `tools/simulate.ts`: prints the three players' tables.
 - `tools/career.ts`: a hundred visits, as the check reads them.

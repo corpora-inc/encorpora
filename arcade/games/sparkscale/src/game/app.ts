@@ -52,7 +52,7 @@ import {
 import { earned, earnText, ITEMS, type Item, nearness, type Shelf } from "../model/wardrobe.ts"
 import { found, foundWings, WING_TIERS, WINGS } from "../model/wings.ts"
 import type { DragonLook } from "./dragon.ts"
-import { chipFit, chipWindow } from "./chips.ts"
+import { chipFit, chipWindow, decorPerPage } from "./chips.ts"
 import { SheetGuard } from "./guard.ts"
 import { Hold } from "./hold.ts"
 import { PressKeys } from "./keys.ts"
@@ -184,6 +184,7 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
     const rect = sceneRect()
     scene.setRect(rect, { w, h: hh }, dpr)
     if (screen === "play" && chipsFor > 0 && chipFit(chipsWidth()) !== chipsFor) buildChips()
+    if (sheet === "decor" && decorPerPage(window.innerHeight) !== decorPer) showDecor()
     still = false
   }
 
@@ -633,6 +634,9 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
         if (!to) return
         select(Number(to.dataset["i"]))
         buildChips()
+        // The arrow pressed was replaced: its place keeps the keyboard, or the other one at an end.
+        const arrow = (cls: string) => chipsEl.querySelector<HTMLButtonElement>(`.page-btn.${cls}:not(:disabled)`)
+        ;(arrow(d < 0 ? "prev" : "next") ?? arrow(d < 0 ? "next" : "prev"))?.focus({ preventScroll: true })
       }
       row = [
         h("button", { class: "page-btn prev", label: "The one before", disabled: at === 0, on: go(-1) }),
@@ -1516,10 +1520,13 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
 
   let decorShelf: Shelf = "roof"
   let decorAt = 0
+  /** What the page was laid out for: a frame turned lays it out again. */
+  let decorPer = 0
   function showDecor(shelf: Shelf = decorShelf, at = shelf === decorShelf ? decorAt : 0): void {
     decorShelf = shelf
     // As many as fit the screen without scrolling; the pager is the grid's last cell.
-    const per = window.innerHeight < 420 ? 4 : window.innerHeight < 640 ? 5 : 7
+    const per = decorPerPage(window.innerHeight)
+    decorPer = per
     const pages = Math.max(1, Math.ceil(ITEMS.filter((i) => i.shelf === shelf).length / per))
     const on0 = Math.max(0, Math.min(pages - 1, at))
     decorAt = on0

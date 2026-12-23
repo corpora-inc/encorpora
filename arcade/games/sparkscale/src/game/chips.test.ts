@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
-import { CHIP_GAP, CHIP_LEAST, chipWindow } from "./chips.ts"
+import { CHIP_GAP, CHIP_LEAST, chipWindow, decorPerPage } from "./chips.ts"
 
 test("a row of chips never runs past its card, and the chosen one is always in it", () => {
   // From a small phone on its side (237) to a tablet.
@@ -15,5 +15,23 @@ test("a row of chips never runs past its card, and the chosen one is always in i
         assert.ok(w.from >= 0 && w.from + w.count <= total && w.count >= 1)
       }
     }
+  }
+})
+
+test("a page of decor and its pager fit the frame whichever way it is held", () => {
+  // Width, height, and how many columns of 96 px with 6 between fit the card.
+  for (const [w, h] of [
+    [320, 568],
+    [568, 276],
+    [390, 844],
+    [844, 390],
+    [667, 331],
+  ] as const) {
+    const inner = Math.min(w - 20, 680) - 32
+    const columns = Math.floor((inner + 6) / 102)
+    const pagerAlone = w >= 380 && h >= 500
+    const rows = pagerAlone ? Math.ceil(decorPerPage(h) / columns) : Math.ceil((decorPerPage(h) + 1) / columns)
+    const used = rows * 112 + (rows - 1) * 6 + (pagerAlone ? 50 : 0)
+    assert.ok(used <= h - 20 - (h < 420 ? 60 : 120), `${w}x${h}: ${rows} rows`)
   }
 })
