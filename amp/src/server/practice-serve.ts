@@ -320,18 +320,18 @@ export async function serveBatch(
           return sibling && focusChoice(sibling);
         }
         // The narrowest pool the planner will serve from: this request's
-        // without what the batch already holds, then all of it, then
-        // everything the client can draw (a held skill or an area may have
-        // no other type the planner serves this learner yet).
+        // (one area after a skip, a held skill), then the learner's mix (SAT
+        // practice stays SAT), then everything the client can draw: a held
+        // skill may have no other type the planner serves this learner yet.
+        // Each pool first without what the batch already holds.
         const taken = new Set(selected.map((entry) => entry.template.id));
-        const sound = (pool: readonly (typeof templates)[number][]) =>
-          pool.filter((t) => !broken.has(t.id));
-        const working = sound(practicePool);
-        for (const pool of [
-          working.filter((t) => !taken.has(t.id)),
-          working,
-          practicePool === supported ? [] : sound(supported),
-        ]) {
+        const pools = [practicePool, mixedPool, supported]
+          .filter((pool, i, all) => all.indexOf(pool) === i)
+          .map((pool) => pool.filter((t) => !broken.has(t.id)));
+        for (const pool of pools.flatMap((pool) => [
+          pool.filter((t) => !taken.has(t.id)),
+          pool,
+        ])) {
           const [next] = pool.length
             ? planMixedPractice({
                 ...planning,
@@ -364,7 +364,12 @@ export async function serveBatch(
       practiceFingerprint: selectionPolicy.fingerprint,
       ...("selection" in choice ? { trace: choice.selection } : {}),
       epoch: practice.epoch,
-      focusSkillId: practice.focusSkillId,
+      // A problem served in place of a broken type from outside the held
+      // skill was not chosen by anyone.
+      focusSkillId:
+        choice !== planned && choice.template.skillId !== practice.focusSkillId
+          ? null
+          : practice.focusSkillId,
     };
     saved.push(problem);
     problems.push(problem.public);

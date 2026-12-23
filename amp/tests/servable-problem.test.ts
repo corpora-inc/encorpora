@@ -352,26 +352,39 @@ test("a held skill whose one whole problem type throws gives a problem from the 
     )
     .slice(0, 3);
   assert.ok(held.length > 0);
-  for (const skillId of held) {
-    const { tx, saved } = transaction(skillId);
-    const { result } = await loggedAsync(() =>
-      serveBatch(
-        tx,
-        learner,
-        batchInputSchema.parse({ count: 1, ...everything }),
-        {
-          development: true,
-          generate: (templateId, ...rest) =>
-            templateId === whole(skillId)[0]!.id
-              ? thrown()
-              : generateProblemFor(templateId, ...rest),
-        },
-      ),
-    );
-    assert.equal(result.problems.length, 1);
-    assert.notEqual(result.problems[0]!.skillId, skillId);
-    describesWhatWasServed(result, saved);
-  }
+  for (const skillId of held)
+    for (const count of [1, 5]) {
+      const { tx, saved } = transaction(skillId);
+      const { result } = await loggedAsync(() =>
+        serveBatch(
+          tx,
+          learner,
+          batchInputSchema.parse({ count, ...everything }),
+          {
+            development: true,
+            generate: (templateId, ...rest) =>
+              templateId === whole(skillId)[0]!.id
+                ? thrown()
+                : generateProblemFor(templateId, ...rest),
+          },
+        ),
+      );
+      // As varied as the mix always is, and not recorded as the held skill:
+      // nobody chose these.
+      assert.equal(result.problems.length, count);
+      assert.equal(
+        new Set(result.problems.map((p) => p.templateId)).size,
+        count,
+      );
+      for (const problem of result.problems)
+        assert.notEqual(problem.skillId, skillId);
+      for (const problem of saved)
+        assert.equal(
+          (problem.selection as { focusSkillId: unknown }).focusSkillId,
+          null,
+        );
+      describesWhatWasServed(result, saved);
+    }
 });
 
 test("in a held skill a type that throws gives way to the skill's other types, already in the batch or not", async () => {
