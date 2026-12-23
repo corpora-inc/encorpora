@@ -5,6 +5,7 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 
 import type { Arcade, ArcadeEvents, Json, LoadResult, ProblemResult, SpendResult, StoreResult } from "../../../../kit/src/index.ts"
+import { jsonBytes } from "../../../../kit/src/contract.ts"
 import { wildLevel } from "../wild.ts"
 import { LEVELS, type LevelRef } from "../levels.ts"
 import { emptySave, readSave } from "../save.ts"
@@ -100,6 +101,7 @@ function fakeArcade(options: { wallet?: boolean; problems?: boolean; saves?: boo
       },
       store: async (data: Json, base: number) => {
         calls.push({ method: "save.store", input: { data: JSON.parse(JSON.stringify(data)), base } })
+        assert.ok(jsonBytes(data) !== null, "the host takes plain JSON only")
         const answer = answers.store.shift()
         if (answer) {
           if (answer.ok) revision = answer.revision
@@ -333,7 +335,7 @@ test("play waits for the save, and what the child had chosen comes through a loa
   })
   await flush()
   assert.equal(go, false)
-  const kept = { v: 1, lv: { "0": { s: 3, t: 1950, tv: 4 }, "1": { s: 2, t: 3000, tv: 4 } }, car: "hopper", paint: "sky", wheels: "star", decal: "bolt", own: ["wheels-star"], decals: ["none", "bolt"], hint: 7, boost: 1.5, stunts: 31, wild: 3, wildStars: 7, wildLast: 2, miss: 2, news: ["Mint paint"] }
+  const kept = { v: 1, lv: { "0": { s: 3, t: 1950, tv: 4 }, "1": { s: 2, t: 3000, tv: 4 } }, car: "hopper", paint: "sky", wheels: "star", decal: "bolt", own: ["wheels-star"], decals: ["none", "bolt"], hint: 7, boost: 1.5, stunts: 31, wild: 3, wildStars: 7, wildLast: 2, miss: 2, news: ["Mint paint"], mid: null }
   loaded({ ok: true, save: { data: kept, revision: 5 } })
   await load
   await waiting

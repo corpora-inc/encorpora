@@ -104,13 +104,13 @@ const levels = field<Record<string, LevelSave>>({
 /** What is spent or let go of here and untouched there stays spent (`reconcile`); if both changed it, the more. */
 const amount = (most: number) => field<number>({ empty: () => 0, read: (v) => num(v, 0, 0, most), merge: Math.max })
 
-const midRun = field<MidRun | undefined>({
-  empty: () => undefined,
+const midRun = field<MidRun | null>({
+  empty: () => null,
   read: (value) => {
     const m = readObject(value)
     const i = m?.["i"]
-    if (!m || !Number.isSafeInteger(i) || (i as number) < 0 || ((i as number) >= LEVELS.length && (i as number) <= WILD_BASE)) return undefined
-    if (m["gv"] !== PHYSICS_VERSION || typeof m["g"] !== "string" || m["g"].length >= 8000 || decodeTape(m["g"]) === null) return undefined
+    if (!m || !Number.isSafeInteger(i) || (i as number) < 0 || ((i as number) >= LEVELS.length && (i as number) <= WILD_BASE)) return null
+    if (m["gv"] !== PHYSICS_VERSION || typeof m["g"] !== "string" || m["g"].length >= 8000 || decodeTape(m["g"]) === null) return null
     return { i: i as number, g: m["g"], gv: PHYSICS_VERSION, gc: str(m["gc"], "scout"), gb: num(m["gb"], 0, 0, 5), n: Math.round(num(m["n"], 1, 1, 999)), m: Math.round(num(m["m"], 0, 0, GATE_RISE)) }
   },
   merge: (mine) => mine,
@@ -147,7 +147,7 @@ export const SAVE = defineSave({
     miss: amount(GATE_RISE),
     /** What was won and not yet shown to the child. */
     news: names,
-    /** A run stopped past a checkpoint: its level, its inputs up to the flag, and what drove it. */
+    /** A run stopped past a checkpoint: its level, its inputs up to the flag, and what drove it. `null`, not `undefined`: the host takes plain JSON only. */
     mid: midRun,
   },
   join: (out, mine, theirs) => {
@@ -166,7 +166,7 @@ export function readSave(raw: unknown): SaveData {
   // One star each for canyons finished before stars were kept.
   save.wildStars = Math.max(save.wildStars, save.wild)
   save.wildLast = save.wild > 0 ? Math.max(1, save.wildLast) : 0
-  if (save.mid && save.mid.i > WILD_BASE + save.wild + 1) save.mid = undefined
+  if (save.mid && save.mid.i > WILD_BASE + save.wild + 1) save.mid = null
   return save
 }
 

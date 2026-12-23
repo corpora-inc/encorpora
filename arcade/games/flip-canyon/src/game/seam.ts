@@ -257,7 +257,7 @@ export class Seam {
   /** The kept run is over, or the child let it go. */
   dropRun(): void {
     if (!this.save.mid) return
-    this.save.mid = undefined
+    this.save.mid = null
     void this.store()
   }
 
@@ -286,7 +286,7 @@ export class Seam {
   finish(level: LevelRef, finish: Finish, look: Look): FinishResult {
     const stars = starsFor(level, finish.ticks)
     const hadBefore = this.haves()
-    this.save.mid = undefined
+    this.save.mid = null
     if (isWild(level)) {
       // A wild canyon is new each time: no best to beat. Its stars count once; the newest can be driven again for more.
       if (level.number > this.save.wild) {

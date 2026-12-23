@@ -422,7 +422,7 @@ async function main(): Promise<void> {
     await twice("Levels on the results, 568x276", ".result-actions .round", "map")
     await page.setViewportSize({ width: w0, height: h0 })
 
-    await seed({ ...EVERYTHING, mid: undefined })
+    await seed(EVERYTHING)
     await tap(".screen.home .play")
     await host$("timeUp()")
     await game().waitForSelector(".end-card")
