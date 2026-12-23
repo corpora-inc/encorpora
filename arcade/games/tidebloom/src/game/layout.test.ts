@@ -5,7 +5,7 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 
 import { FRAMES } from "./bench.ts"
-import { computeLayout, type Insets, type Rect } from "./layout.ts"
+import { computeLayout, type Insets, type Rect, visitorPath } from "./layout.ts"
 
 const inside = (r: Rect, w: number, h: number, i: Insets) => r.x >= i.left - 0.5 && r.y >= i.top - 0.5 && r.x + r.w <= w - i.right + 0.5 && r.y + r.h <= h - i.bottom + 0.5
 const apart = (a: Rect, b: Rect) => a.x + a.w <= b.x + 0.5 || b.x + b.w <= a.x + 0.5 || a.y + a.h <= b.y + 0.5 || b.y + b.h <= a.y + 0.5
@@ -41,5 +41,18 @@ test("the title's pool leaves the name and buttons room on the left when wide", 
     const l = computeLayout(w, h, inset, 8, 8, "title")
     assert.ok(inside(l.board, w, h, inset), `${w}x${h}: the pool is inside`)
     if (l.wide) assert.ok(l.board.x - inset.left >= (w - inset.left - inset.right) * 0.45, `${w}x${h}: half the width is free`)
+  }
+})
+
+test("a friend swimming by never crosses the tray, at any size", () => {
+  for (const [w, h, inset] of FRAMES) {
+    for (const lane of [0, 0.5, 1]) {
+      const l = computeLayout(w, h, inset, 8, 8)
+      const { r, y, from, to } = visitorPath(l, w, h, lane)
+      // Its whole body, as it bobs.
+      const path: Rect = { x: from - r * 1.2, y: y - r * 1.4, w: to - from + r * 2.4, h: r * 2.8 }
+      for (const slot of l.slots) assert.ok(apart(path, slot), `${w}x${h}`)
+      assert.ok(r >= 8, `${w}x${h}: still to be seen, ${r}`)
+    }
   }
 })

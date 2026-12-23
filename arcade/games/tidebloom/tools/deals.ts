@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Find the deals a won pool is played again with: for each hand-drawn pool
+// Find the deals a won pool is played again with: for each pool
 // past the teaching ones, seeds the careful player wins inside the three-shell
 // line with no tide. Written to src/core/deals.json, so nothing is searched
 // for while a child waits.
@@ -18,7 +18,7 @@ import { dealSetup } from "../src/replay.ts"
 const EACH = 24
 const out: Record<string, number[]> = {}
 for (const level of LEVELS) {
-  if (level.data.teach || level.data.fixed || level.budget === null) continue
+  if (level.data.teach || level.budget === null) continue
   const rng = new Rng(level.number * 7919)
   const good: number[] = []
   const hands = new Set<string>()

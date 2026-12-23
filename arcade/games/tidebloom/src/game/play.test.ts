@@ -128,3 +128,24 @@ test("a finger dragged down to the edge of the glass drops the piece in the bott
   }
   for (const size of ["568x276", "667x331", "800x360", "832x384"]) assert.ok(tried.includes(size), size)
 })
+
+test("a second finger on the tray, or a key, does not take the piece from the first", () => {
+  const { view, canvas, moves, game } = paper(new Game(levelSetup(LEVELS[7] as LevelRef)))
+  const m = carefulMove(game)
+  assert.ok(m)
+  const aim = view.aim(m[0], m[1], m[2], true)
+  const other = view.aim((m[0] + 1) % 3, 0, 0, true)
+  assert.ok(aim && other)
+  canvas.fire("pointerdown", aim.from.x, aim.from.y, 1)
+  canvas.fire("pointermove", aim.to.x, aim.to.y, 1)
+  const held = view.held
+  assert.deepEqual(held, { x: m[1], y: m[2] })
+  canvas.fire("pointerdown", other.from.x, other.from.y, 2)
+  canvas.fire("pointermove", other.from.x, other.from.y - 60, 2)
+  view.key({ key: "1", repeat: false } as KeyboardEvent)
+  assert.deepEqual(view.held, held)
+  canvas.fire("pointerup", other.from.x, other.from.y - 60, 2)
+  assert.equal(moves.length, 0)
+  canvas.fire("pointerup", aim.to.x, aim.to.y, 1)
+  assert.deepEqual(moves.map((r) => [r.slot, r.x, r.y]), [[...m]])
+})

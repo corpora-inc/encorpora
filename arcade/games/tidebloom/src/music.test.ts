@@ -3,19 +3,25 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
+import { Conductor, type Note } from "../../../parts/music/conductor.ts"
+import type { ScoreSpec } from "../../../parts/music/score.ts"
+import { type Look, WORLDS } from "./core/levels.ts"
+import { inPlace, LOOKS } from "./places.ts"
 import type { ScoreActionKind, ScoreNow } from "./game/score.ts"
 import { type Band, LowWater } from "./music.ts"
 
 function band() {
   const said: string[] = []
   const levels: { intensity: number; progress: number }[] = []
+  const places: string[] = []
   const fake: Band = {
     to: (state) => said.push(`to ${state}`),
     set: (l) => levels.push(l),
+    choose: (_slot, look) => places.push(look),
     cue: (name) => said.push(`cue ${name}`),
     sound: (name) => said.push(name),
   }
-  return { said, levels, water: new LowWater(fake) }
+  return { said, levels, places, water: new LowWater(fake) }
 }
 const now = (state: ScoreNow["state"], full = 0.2, swell = 0): ScoreNow => ({ state, full, swell, look: "shallows", progress: 0 })
 const act = (kind: ScoreActionKind, n = 1) => ({ kind, n, weight: 0.5, high: 2 })
@@ -57,4 +63,40 @@ test("the names are the score's own", () => {
   const { said, water } = band()
   for (const kind of ["tide", "crack", "kelp", "puff", "deal"] as const) water.action(act(kind))
   assert.deepEqual(said, ["cue tide", "crack", "kelp", "puff", "deal"])
+})
+
+test("each place is told to the music once, as it is come to", () => {
+  const { places, water } = band()
+  for (const look of ["shallows", "shallows", "ice", "ice", "wreck"] as const) water.state({ ...now("calm"), look })
+  assert.deepEqual(places, ["shallows", "ice", "wreck"])
+})
+
+/** Five minutes of play in one place, as notes. */
+const five = (look: Look) => {
+  const c = new Conductor(inPlace(look) as ScoreSpec, 3)
+  c.set({ intensity: 0.4, danger: 0, progress: 0.2 })
+  c.start(0, "play")
+  return c.advance(300).filter((e): e is Note => "voice" in e)
+}
+
+test("every place has its own music: the tune's voice, or its line, and what goes under it", () => {
+  assert.deepEqual([...LOOKS].sort(), WORLDS.map((w) => w.look).sort())
+  const shares = LOOKS.map((look) => {
+    const notes = five(look)
+    const tune = notes.filter((n) => /^tune( in|$)/.test(n.layer))
+    assert.ok(tune.length >= 30, `${look}: the tune plays (${tune.length} notes)`)
+    assert.ok(new Set(tune.map((n) => n.layer)).size === 1, `${look}: one tune, its own`)
+    // No hole: something struck or sung at least every six seconds.
+    const at = notes.filter((n) => n.freq !== null).map((n) => n.time).sort((a, b) => a - b)
+    for (let i = 1; i < at.length; i++) assert.ok((at[i] as number) - (at[i - 1] as number) < 6, `${look}: silent at ${at[i - 1]}`)
+    // What a listener tells apart: how much each voice has in each octave.
+    const share = new Map<string, number>()
+    for (const n of notes) if (n.freq !== null && !["bass", "choir"].includes(n.voice)) share.set(`${n.voice} ${Math.round(Math.log2(n.freq))}`, (share.get(`${n.voice} ${Math.round(Math.log2(n.freq))}`) ?? 0) + 1 / notes.length)
+    return { look, share }
+  })
+  for (const a of shares) for (const b of shares) {
+    if (a.look >= b.look) continue
+    const far = [...new Set([...a.share.keys(), ...b.share.keys()])].reduce((n, k) => n + Math.abs((a.share.get(k) ?? 0) - (b.share.get(k) ?? 0)), 0)
+    assert.ok(far > 0.35, `${a.look} and ${b.look} are ${far.toFixed(2)} apart`)
+  }
 })

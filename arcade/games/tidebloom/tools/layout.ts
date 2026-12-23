@@ -22,6 +22,12 @@
 //   * every piece of visible text lies inside the frame and inside the
 //     control it belongs to, and nothing else is drawn over it.
 //
+//   * every goal in the bar has its picture.
+//
+// It taps every kind of button twice, quickly, at five sizes: the second tap
+// must do nothing on the screen the first one brought up, and nothing may be
+// spent.
+//
 // On a phone held sideways it also drags with a finger (real touches): a piece
 // to every row of a small pool and a large one, and a drop in the bottom row.
 //
@@ -76,6 +82,7 @@ type Page = {
   frames(): Frame[]
   mainFrame(): Frame
   setViewportSize(size: { width: number; height: number }): Promise<void>
+  mouse: { click(x: number, y: number): Promise<void> }
   screenshot(options: { path: string }): Promise<unknown>
   waitForTimeout(ms: number): Promise<void>
   evaluate<T>(fn: () => T): Promise<T>
@@ -169,6 +176,16 @@ function measure(arg: { minTarget: number; inset: Insets }): string[] {
       break
     }
   }
+  // A goal without its picture says nothing to a child who cannot read, and little to one who can.
+  for (const el of document.querySelectorAll(".goals .chip")) {
+    if (!shown(el)) continue
+    const art = el.querySelector("canvas")
+    const r = art?.getBoundingClientRect()
+    if (!art || !shown(art) || !r || r.width < 14 || r.height < 14) problems.push(`goal     "${name(el)}" has no picture`)
+  }
+  // The score stays in its own box.
+  const score = document.querySelector(".moves-num")
+  if (score && shown(score) && (score.parentElement as Element).scrollWidth > (score.parentElement as Element).clientWidth + 1) problems.push(`spills  the score "${score.textContent}" out of its box`)
   // Marks drawn without text (a lock, a shell row, a cost) must stay inside their control too.
   for (const el of document.querySelectorAll("button canvas, button .cost, button .earn, button .price, button .shells, button .friend-count")) {
     if (!shown(el)) continue
@@ -200,7 +217,7 @@ async function main(): Promise<void> {
       if (message.type() === "error") failures.push(`logged: ${message.text().slice(0, 200)}`)
     })
     // The whole frame is the game's, as on the player's page.
-    await page.goto(`${host.url}?layout=frame&viewport=fill&remaining=900`)
+    await page.goto(`${host.url}?layout=frame&viewport=fill&remaining=3000&balance=3000`)
     await page.waitForFunction(() => (window as unknown as { devhost?: { state(): { connected: boolean } } }).devhost?.state().connected === true, null, { timeout: 20_000 })
     const game = () => {
       const frame = page.frames().find((f) => f !== page.mainFrame())
@@ -216,10 +233,11 @@ async function main(): Promise<void> {
       game().evaluate((v: string | null) => {
         ;((globalThis as { tidebloomTest?: Test }).tidebloomTest as Test).pilot = v
       }, who)
-    // A card that has just come up takes no touch for a moment, on purpose
-    // (`arriving`, in app.ts): wait, as a finger would, until it does.
+    // A screen that has just come up takes no second tap for a moment, on
+    // purpose (`Settle`, in app.ts): wait, as a finger would, until it does.
     const click = async (selector: string) => {
-      await game().waitForSelector("#app:not(.arriving)")
+      await game().waitForSelector(selector, { state: "attached" })
+      await page.waitForTimeout(500)
       await game().click(selector, { force: true })
     }
     const insets = (inset: Insets) =>
@@ -229,10 +247,16 @@ async function main(): Promise<void> {
       }, inset)
 
     /** Measure the screen as it is now at every size. */
-    const sweep = async (screen: string) => {
+    const sweep = async (screen: string, put: (() => Promise<unknown>) | null = null) => {
       for (const size of SIZES) {
         await insets(size.inset)
         await page.setViewportSize({ width: size.w, height: size.h })
+        // One that is not the same at every size is put up anew.
+        if (put) {
+          await page.waitForTimeout(200)
+          await put()
+          await page.waitForTimeout(500)
+        }
         await page.waitForTimeout(300)
         const problems = await game().evaluate(measure, { minTarget: MIN_TARGET, inset: size.inset })
         await page.screenshot({ path: join(SHOTS, `${screen.replace(/[^a-z]+/g, "-")}-${size.w}x${size.h}.png`) })
@@ -297,7 +321,78 @@ async function main(): Promise<void> {
       await page.waitForTimeout(200)
     }
 
+    type Hooks = { open(what: string): void; state(): { card: string } }
+    const open = (what: string) =>
+      game().evaluate((v: string) => (globalThis as unknown as { tidebloomTest: Hooks }).tidebloomTest.open(v), what)
+    const balance = () => page.evaluate(() => (window as unknown as { devhost: { state(): { balance: number | null } } }).devhost.state().balance)
+    /** Every kind of button, tapped twice as a child taps: the second must not press the screen the first brought up. */
+    const doubles = async () => {
+      await game().evaluate(() => {
+        const w = window as unknown as { presses: string[]; tidebloomTest: Hooks }
+        w.presses = []
+        document.addEventListener("click", (e) => {
+          const button = (e.target as Element).closest("button")
+          if (button) w.presses.push(`${w.tidebloomTest.state().card} | ${button.getAttribute("aria-label") ?? button.textContent ?? ""}`)
+        }, true)
+      })
+      const had = await balance()
+      const steps: readonly (readonly [string, string])[] = [
+        ["home", ".screen button:not(:disabled)"],
+        ["map", ".close-x, .turn:not(:disabled), .level:not(:disabled)"],
+        ["cove", ".close-x, .friend"],
+        ["wardrobe", ".close-x, .tab, .swatch"],
+        ["won", ".result-card button:not(.offer):not(:disabled)"],
+        ["stuck", ".result-card button:not(.offer):not(:disabled)"],
+        ["summary", ".result-card button:not(:disabled)"],
+      ]
+      for (const size of SIZES.filter((s) => s.w !== 667 && s.w !== 1280)) {
+        await insets(size.inset)
+        await page.setViewportSize({ width: size.w, height: size.h })
+        await page.waitForTimeout(300)
+        const wrong: string[] = []
+        let tapped = 0
+        for (const [what, selector] of steps) {
+          for (let k = 0; k < 8; k++) {
+            await open(what)
+            await page.waitForTimeout(500)
+            const spot = await game().evaluate(({ q, i }: { q: string; i: number }) => {
+              const r = document.querySelectorAll(q)[i]?.getBoundingClientRect()
+              return r ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null
+            }, { q: selector, i: k })
+            if (!spot) {
+              if (k === 0) wrong.push(`${what}: no button to tap`)
+              break
+            }
+            await game().evaluate(() => {
+              ;(window as unknown as { presses: string[] }).presses = []
+            })
+            await page.mouse.click(spot.x, spot.y)
+            await page.waitForTimeout(110)
+            await page.mouse.click(spot.x, spot.y)
+            await page.waitForTimeout(40)
+            const presses = await game().evaluate(() => (window as unknown as { presses: string[] }).presses)
+            tapped += 1
+            if (presses.length === 0) wrong.push(`${what}: the first tap at ${Math.round(spot.x)},${Math.round(spot.y)} did nothing`)
+            if (new Set(presses.map((p) => p.split(" | ")[0])).size > 1) wrong.push(`${what}: ${presses.join(", then ")}`)
+          }
+        }
+        if ((await balance()) !== had) wrong.push(`points went from ${had} to ${await balance()}`)
+        checked += 1
+        console.log(`  ${wrong.length === 0 ? "ok  " : "FAIL"}  ${`double taps (${tapped})`.padEnd(18)} ${size.w}x${size.h}`)
+        for (const line of wrong) console.log(`          ${line}`)
+        if (wrong.length > 0) failures.push(`double taps at ${size.w}x${size.h}: ${wrong.length}`)
+      }
+      await open("home")
+      await insets(first.inset)
+      await page.setViewportSize({ width: first.w, height: first.h })
+      await page.waitForTimeout(600)
+    }
+
     await game().waitForSelector(".screen.home .play")
+    if (process.argv.includes("--doubles")) {
+      await doubles()
+      return
+    }
     await sweep("title")
 
     await click(".tile.levels")
@@ -324,6 +419,13 @@ async function main(): Promise<void> {
       const label = await game().evaluate((n: number) => document.querySelectorAll(".screen.wardrobe [role=tab]")[n]?.textContent?.trim() ?? String(n), i)
       await sweep(`wardrobe ${label.toLowerCase()}`)
     }
+    // A look not had yet, tapped: large, with its price on a button of its own, and nothing spent.
+    const before = await balance()
+    await click(".screen.wardrobe [role=tab] >> nth=0")
+    await click(`.screen.wardrobe .swatch.shop[aria-label*="900"]`)
+    await game().waitForSelector(".screen.wardrobe .get")
+    if ((await balance()) !== before) failures.push("a look only looked at was paid for")
+    await sweep("wardrobe, a price")
     await page.keyboard.press("Escape")
 
     // The first pool, taught by a hand.
@@ -434,6 +536,14 @@ async function main(): Promise<void> {
     await sweep("friend")
     await page.keyboard.press("Escape")
     await page.keyboard.press("Escape")
+
+    await open("goals")
+    await sweep("run, longest goals")
+    await sweep("run, a sea star", () => open("star"))
+    await sweep("won, much that is new", () => open("news"))
+    await open("home")
+    await game().waitForSelector(".screen.home")
+    await doubles()
 
     // A new endless run, played carelessly until nothing fits; the wave's problem missed.
     await click(".tile.endless")

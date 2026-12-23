@@ -238,6 +238,20 @@ export class Seam {
     void this.store()
   }
 
+  /** Something new, to be shown on this card or the next. */
+  tell(things: readonly string[]): void {
+    const fresh = things.filter((x) => !this.save.untold.includes(x))
+    if (fresh.length === 0) return
+    this.save.untold.push(...fresh)
+    void this.store()
+  }
+  /** A card drew these. */
+  told(things: readonly string[]): void {
+    if (things.length === 0) return
+    this.save.untold = this.save.untold.filter((x) => !things.includes(x))
+    void this.store()
+  }
+
   spendPearl(): boolean {
     if (this.save.pearls < 1) return false
     this.save.pearls -= 1
@@ -252,6 +266,8 @@ export class Seam {
     this.save.pearls = Math.min(9999, this.save.pearls + pearls)
     this.forget(level.number)
     this.save.clam = Math.min(99, this.save.clam + 1)
+    this.save.rounds += 1
+    this.save.since = Math.min(99, this.save.since + 1)
     this.visit.won += 1
     this.visit.shells += result.newShells
     void this.store()
@@ -276,6 +292,8 @@ export class Seam {
     const best = s > this.save.best || (carried && s > 0 && s === this.save.best)
     if (best) this.save.best = s
     this.save.runs += 1
+    this.save.since = 0
+    this.save.sides += 1
     const pearls = Math.floor(s / POINTS_PER_PEARL)
     this.save.pearls = Math.min(9999, this.save.pearls + pearls)
     this.keep("endless", null)
@@ -302,6 +320,8 @@ export class Seam {
     this.save.pearls = Math.min(9999, this.save.pearls + pearls)
     this.keep("daily", null)
     this.save.clam = Math.min(99, this.save.clam + 1)
+    this.save.since = 0
+    this.save.sides += 1
     this.visit.daily += 1
     void this.store()
     if (!this.arcade.over) this.arcade.report("daily", { shells, moves: Math.min(999, moves) })

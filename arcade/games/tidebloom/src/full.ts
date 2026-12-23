@@ -52,5 +52,9 @@ export function fullSave(): SaveData {
     },
     last: "level",
     aside: [level(9, 3), level(14, 5)],
+    rounds: 26,
+    since: 2,
+    sides: 5,
+    untold: ["look:splash:petals", "place:2", "treasure:anchor"],
   }
 }

@@ -6,6 +6,8 @@
 export const WORDS = {
   /** Two lines at once. */
   double: ["Double!", "Two at once!", "Splash splash!", "Twin waves!", "Double dip!", "Both of them!", "Two by two!", "Criss-cross!", "Side by side!", "Double splash!", "Two for one!", "What a pair!"],
+  /** A row and a column made a sea star. */
+  star: ["Sea star!", "Starburst!", "Across and down!", "Both ways!", "A star is born!", "Twinkle, splash!", "Row and column!", "Shine, little star!", "Starfish splash!", "Five shiny arms!", "Wish on a sea star!", "Hello, sea star!"],
   /** Three. */
   triple: ["Triple!", "Three at once!", "Splish splash splosh!", "Triple tide!", "Three cheers!", "One, two, three!", "Three in one!", "Big splash!", "Triple dip!", "All three!", "Whoosh!", "Three waves!"],
   /** Four and more. */
@@ -23,16 +25,60 @@ export const WORDS = {
   /** A problem missed: the clam stays shut. */
   later: ["Next time!", "The clam is napping.", "Shh, still asleep.", "Another day!", "Not just yet.", "It'll keep.", "Maybe later!", "Still snug inside.", "The sea can wait.", "Sleepy clam!", "It's in no hurry.", "See you soon!"],
   /** A pool won. */
-  won: ["All clear!", "Everyone's awake!", "Hooray!", "Splash!", "The pool is happy!", "Off they swim!", "Lovely waves!", "Sparkling!", "What a pool!", "Bubbles for all!", "Wide awake!", "Home to the cove!", "Fins up!", "The sea says thanks!"],
+  won: ["All clear!", "Everyone's awake!", "Hooray!", "Splash!", "The pool is happy!", "Off they swim!", "Lovely waves!", "Sparkling!", "What a pool!", "Bubbles for all!", "Wide awake!", "Home to the cove!", "Fins up!", "The sea says thanks!", "Splish, splash, done!", "Waves hello!", "Hip hip hooray!", "Ripples and rainbows!", "The water's dancing!"],
   /** An endless run over. */
-  run: ["What a swim!", "Good long swim!", "Swim, swam, swum!", "Splashing run!", "Time for a rest!", "What a ride!", "Waves and waves!", "Back to shore!", "That was fun!", "Salty hair!", "A sea of splashes!", "Ahoy, land!"],
-  /** An endless pool full. */
-  full: ["No room!", "Full to the brim!", "What a full pool!", "Packed in tight!", "Snug as a clam!", "Not a gap left!", "The pool is full!", "Wall to wall!", "Chock-a-block!", "Squeezed in!", "All filled up!", "Up to the top!"],
+  run: ["What a swim!", "Good long swim!", "Swim, swam, swum!", "Splashing run!", "Time for a rest!", "What a ride!", "Waves and waves!", "Back to shore!", "Sandy toes!", "Salty hair!", "A sea of splashes!", "Ahoy, land!", "Dry land again!", "Towel time!", "Bye for now, sea!", "Out you hop!"],
+  /** An endless pool with no place for a piece. */
+  full: ["No room!", "Out of room!", "None of these fit!", "Nowhere to land!", "A tight spot!", "Too snug for these!", "Not one fits!", "Where would it go?", "No gap this shape!", "Bump! No space.", "These are too big!", "Stuck like a limpet!", "What a full pool!", "Packed in tight!", "Snug as a clam!", "Chock-a-block!", "Squeezed in!", "Not a gap left!", "Full to the brim!", "Wall to wall!"],
 } as const
 
 export type WordKind = keyof typeof WORDS
 
-/** Says each line of a kind once before any comes again, and never the same twice running. */
+/** What is so when a line is said. What is left out is not so. */
+export type Facts = {
+  /** Two lines: a row and a column; or two next to each other. */
+  readonly cross?: boolean
+  readonly beside?: boolean
+  /** Friends freed in this pool; and whether any still sleep. */
+  readonly friends?: number
+  readonly asleep?: number
+  /** Tiles left in the pool, open cells, and the share filled. */
+  readonly tiles?: number
+  readonly open?: number
+  readonly filled?: number
+  /** Of the whole run. */
+  readonly moves?: number
+  readonly lines?: number
+}
+
+const freed = (f: Facts) => (f.friends ?? 0) > 0
+const crowded = (f: Facts) => (f.filled ?? 0) >= 0.7
+const packed = (f: Facts) => f.open === 0
+/** The lines that are not always true, and when they are. Any other is true whenever its kind is said. */
+export const WHEN: Readonly<Record<string, (f: Facts) => boolean>> = {
+  "Criss-cross!": (f) => f.cross === true,
+  "Side by side!": (f) => f.beside === true,
+  "All clear!": (f) => f.tiles === 0,
+  "Everyone's awake!": (f) => freed(f) && f.asleep === 0,
+  "Wide awake!": freed,
+  "Off they swim!": (f) => (f.friends ?? 0) > 1,
+  "Home to the cove!": freed,
+  "Fins up!": freed,
+  "Good long swim!": (f) => (f.moves ?? 0) >= 60,
+  "Splashing run!": (f) => (f.lines ?? 0) >= 3,
+  "Waves and waves!": (f) => (f.lines ?? 0) >= 6,
+  "A sea of splashes!": (f) => (f.lines ?? 0) >= 15,
+  "What a full pool!": crowded,
+  "Packed in tight!": crowded,
+  "Snug as a clam!": crowded,
+  "Chock-a-block!": crowded,
+  "Squeezed in!": crowded,
+  "Not a gap left!": packed,
+  "Full to the brim!": packed,
+  "Wall to wall!": packed,
+}
+
+/** Says each true line of a kind once before any comes again, and never the same twice running. One that is not true now waits its turn. */
 export class Words {
   private readonly bags = new Map<WordKind, string[]>()
   private readonly last = new Map<WordKind, string>()
@@ -42,18 +88,22 @@ export class Words {
     this.random = random
   }
 
-  say(kind: WordKind): string {
-    let bag = this.bags.get(kind)
-    if (!bag || bag.length === 0) {
-      bag = [...WORDS[kind]]
-      for (let i = bag.length - 1; i > 0; i--) {
+  say(kind: WordKind, facts: Facts = {}): string {
+    const now = (line: string) => WHEN[line]?.(facts) ?? true
+    let bag = this.bags.get(kind) ?? []
+    if (!bag.some(now)) {
+      const fresh: string[] = WORDS[kind].filter((line) => !bag.includes(line))
+      for (let i = fresh.length - 1; i > 0; i--) {
         const j = Math.floor(this.random() * (i + 1))
-        ;[bag[i], bag[j]] = [bag[j] as string, bag[i] as string]
+        ;[fresh[i], fresh[j]] = [fresh[j] as string, fresh[i] as string]
       }
-      if (bag.at(-1) === this.last.get(kind)) bag.reverse()
+      if (fresh.findLast(now) === this.last.get(kind)) fresh.reverse()
+      // Those still waiting to be true come first when they are.
+      bag = [...fresh, ...bag]
       this.bags.set(kind, bag)
     }
-    const line = bag.pop() as string
+    const line = bag.findLast(now) as string
+    bag.splice(bag.lastIndexOf(line), 1)
     this.last.set(kind, line)
     return line
   }

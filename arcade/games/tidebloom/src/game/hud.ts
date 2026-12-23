@@ -14,7 +14,7 @@ import type { Rect } from "./layout.ts"
 const GOAL_ICON: Record<GoalKind, IconName> = { free: "friend", bloom: "bud", crust: "crust", kelp: "kelp", pearl: "pearl", score: "score", lines: "lines" }
 const GOAL_LABEL: Record<GoalKind, string> = { free: "Friends to free", bloom: "Buds to bloom", crust: "Crusts to clear", kelp: "Kelp to cut", pearl: "Pearls to find", score: "Points", lines: "Lines" }
 
-export type HudActions = { menu: () => void; hint: () => void; undo: () => void }
+export type HudActions = { menu: () => void; hint: () => void; undo: () => void; goal: (words: string) => void }
 
 export class Hud {
   readonly root: HTMLElement
@@ -43,7 +43,10 @@ export class Hud {
   private scoreTarget = 0
   private scoreShown = 0
 
+  private readonly actions: HudActions
+
   constructor(actions: HudActions) {
+    this.actions = actions
     const menu = h("button", { class: "hud-btn menu-btn", label: "Menu", on: actions.menu }, ic("menu", 26))
     this.movesNum = h("span", { class: "moves-num", text: "0" })
     this.movesLabel = h("span", { class: "moves-label", text: "moves" })
@@ -100,7 +103,9 @@ export class Hud {
     }
     this.runGoals = list.map((goal, i) => {
       const num = h("span", { class: "chip-num" })
-      const el = h("div", { class: `chip run-goal${met[i] ? " done" : ""}`, label: goalText(goal) }, ic(RUN_GOAL_ICON[goal.key], 20, "icon chip-icon"), num)
+      const el = h("div", { class: `chip run-goal${met[i] ? " done" : ""}`, label: goalText(goal), attrs: { "data-goal": "" } }, ic(RUN_GOAL_ICON[goal.key], 20, "icon chip-icon"), num)
+      // It says what it is in words, in the hand that touches it.
+      el.addEventListener("click", () => this.actions.goal(goalText(goal)))
       return { goal, el, num, met: met[i] === true, shown: "" }
     })
   }
@@ -109,6 +114,7 @@ export class Hud {
     this.root.hidden = false
     this.goals.replaceChildren()
     this.chips.clear()
+    this.run = game
     if (game.mode === "endless") for (const r of this.runGoals) this.goals.append(r.el)
     for (const goal of game.goals) {
       const num = h("span", { class: "chip-num" })
@@ -118,6 +124,7 @@ export class Hud {
       this.chips.set(goal.kind, { el, num, shown: -1 })
     }
     this.shownScore = -1
+    this.moves.classList.remove("long")
     this.scoreShown = game.score
     this.scoreTarget = game.score
     this.update(game, 0)
@@ -134,12 +141,14 @@ export class Hud {
     if (text !== null && this.clockNum.textContent !== text) this.clockNum.textContent = text
   }
 
-  /** When the bar is crowded (four goals and a clock on a small screen), the swell drops its dots and endless goals their pictures; still crowded, everything draws in. */
+  /** When the bar is crowded (four goals and a clock on a small screen), the swell drops its dots and each endless goal says only what it is after, beside its picture; still crowded, everything draws in. */
   private fit(): void {
     if (this.root.hidden) return
     this.root.classList.remove("tight", "tiny")
+    this.sayGoals()
     if (!this.crowded()) return
     this.root.classList.add("tight")
+    this.sayGoals()
     if (this.crowded()) this.root.classList.add("tiny")
   }
 
@@ -159,6 +168,22 @@ export class Hud {
     let bottom = 0
     for (const el of [this.goals, this.swell, this.clockEl, this.pearls, this.moves]) if (!el.hidden) bottom = Math.max(bottom, el.getBoundingClientRect().bottom)
     return bottom > top - 4
+  }
+
+  private run: Game | null = null
+  /** The run's goals, as the room allows. */
+  private sayGoals(game = this.run): void {
+    this.run = game
+    if (game?.mode !== "endless") return
+    // Crowded, a goal keeps its picture and says only what it is after.
+    const tight = this.root.classList.contains("tight")
+    for (const r of this.runGoals) {
+      const have = Math.min(r.goal.need, goalProgress(game, r.goal.key))
+      const text = r.met ? "✓" : !tight ? `${short(have)}/${short(r.goal.need)}` : r.goal.key === "swell" ? `×${r.goal.need}` : short(r.goal.need)
+      if (text === r.shown) continue
+      r.shown = text
+      r.num.textContent = text
+    }
   }
 
   hide(): void {
@@ -210,6 +235,7 @@ export class Hud {
       if (n !== this.shownScore) {
         this.shownScore = n
         this.movesNum.textContent = n.toLocaleString()
+        this.moves.classList.toggle("long", n >= 10_000)
       }
       this.movesLabel.textContent = game.mode === "daily" ? `${game.moves} moves` : "points"
       this.moves.classList.remove("low")
@@ -225,16 +251,7 @@ export class Hud {
         chip.el.classList.toggle("done", have >= goal.need)
       }
     }
-    if (game.mode === "endless") {
-      for (const r of this.runGoals) {
-        const have = Math.min(r.goal.need, goalProgress(game, r.goal.key))
-        const text = r.met ? "✓" : `${short(have)}/${short(r.goal.need)}`
-        if (text !== r.shown) {
-          r.shown = text
-          r.num.textContent = text
-        }
-      }
-    }
+    this.sayGoals(game)
     this.swellNum.textContent = `×${Math.max(1, game.swell)}`
     this.swell.classList.toggle("live", game.swell >= 1)
     this.swell.classList.toggle("high", game.swell >= 3)
@@ -252,7 +269,8 @@ export const RUN_GOAL_ICON: Record<GoalKey, IconName> = {
   swell: "wave",
   score: "score",
   lines: "lines",
-  multi: "lines",
+  multi: "multi",
+  stars: "star",
   kelp: "kelp",
   barnacles: "crust",
   pearls: "pearl",
