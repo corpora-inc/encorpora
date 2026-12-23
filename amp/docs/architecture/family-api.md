@@ -407,7 +407,8 @@ The download path is `paths.progress + ".pdf"`.
 ## Individual time
 
 `GET /api/v1/families/:family/children/:learner/time?period=week|weeks|term&from=YYYY-MM-DD`
-returns one owned child's daily active time. Authorization is the same as individual
+returns one owned child's daily practice time (`src/learning/practice-time.ts`: time
+on problems and their help, never a game's or the market's). Authorization is the same as individual
 progress: the family's holder or active second parent, with live non-adult learner
 ownership checked on every read. Teaching the host class does not grant this access.
 Student sessions, co-teachers and unrelated families cannot read or export it.

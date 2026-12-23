@@ -265,7 +265,9 @@ test(
         const base = `/api/v1/families/${externalFamily}/children/${approved.learnerId}`;
         const classBase = `/api/v1/school/classes/${fa.class_id}`;
         const today = schoolDay();
-        // Every heartbeat surface shares the class aggregation, including fractional minutes.
+        // Every practice surface shares the class aggregation, including
+        // fractional minutes. Pathways (`map`) and every other screen
+        // (`other`) are stored and are not practice time: 9 s each, uncounted.
         for (const surface of [
           "lesson",
           "feedback",
@@ -304,7 +306,7 @@ test(
               assert.equal(child.minutes, student.minutes);
               assert.equal(child.problems, student.problems);
               assert.equal(child.problems, 47);
-              assert.equal(child.days[0].minutes, 24.1);
+              assert.equal(child.days[0].minutes, 23.8);
               assert.equal(child.timezone, "America/New_York");
               assert.equal(child.period, period);
               assert.deepEqual(

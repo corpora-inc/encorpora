@@ -7,6 +7,7 @@ import type { PoolClient } from "pg";
 import { skills } from "../curriculum/catalog.js";
 import type { GradeBand } from "../curriculum/types.js";
 import { gradeNumber } from "../learning/frontier.js";
+import { practiceSurfaceSql } from "../learning/practice-time.js";
 import { gradeName } from "../learning/level-check.js";
 import { answerText } from "../math/selection-response.js";
 import { displayAnswer } from "../math/polish.js";
@@ -284,6 +285,7 @@ export async function activityBySpan(
          FROM amp_skill_days s WHERE s.learner_id=r.learner_id AND s.day BETWEEN r.day_from AND r.day_to
          UNION ALL
          SELECT day,0,0,0,0,0,active_ms FROM amp_active_days a WHERE a.learner_id=r.learner_id AND a.day BETWEEN r.day_from AND r.day_to
+           AND ${practiceSurfaceSql("a.surface")}
        ) f ON true
        GROUP BY r.person_id,f.day
      )

@@ -9,6 +9,11 @@ import { meKey, queryClient, sessionOptions } from "./query";
 import { isStudentDevice, studentSession } from "./student-device";
 import { HelpQueue, onHelp } from "./help-events";
 import type { HelpEvent } from "../../schools/help-contracts";
+import {
+  isPracticeSurface,
+  THINKING_MS,
+  type ActivitySurface,
+} from "../../learning/practice-time";
 
 /** Active time for a learner's own record, credited to whoever the tab is
  * (lib/student-device.ts: one tab is one person):
@@ -24,16 +29,11 @@ import type { HelpEvent } from "../../schools/help-contracts";
  * Not analytics: it is the learner's record, so it ignores DNT and GPC, and
  * it carries no identifiers beyond the sign-in and the learner. Time counts
  * only while the page is visible and the learner has touched it within the
- * last minute. */
-type Surface =
-  | "practice"
-  | "lesson"
-  | "feedback"
-  | "map"
-  | "other"
-  | "hint"
-  | "video"
-  | "example";
+ * last minute; with a problem on screen, the quiet time before a touch that
+ * goes on with the work counts too (learning/practice-time.ts, where
+ * practice time is defined). Every stretch is labelled with what was on
+ * screen, so a game's or the market's time is never read as practice. */
+type Surface = ActivitySurface;
 /** What is showing over the route, so its time is its own: help, or a
  * practice problem over a paused game (features/practice-overlay), whose
  * time is practice time. */
@@ -54,6 +54,10 @@ const SEND_EVERY_MS = 30_000;
  * heartbeat: a teacher's live screen shows it as it happens. */
 export const HELP_SEND_AFTER_MS = 1_500;
 const MAX_DELTAS = 10;
+/** The longest stretch one delta names (the server's own bound,
+ * `HEARTBEAT_DELTA_MAX_MS`); a longer one, a stretch of thought, goes as
+ * several. */
+const DELTA_MAX_MS = 90_000;
 
 export function surfaceOf(path: string): Surface {
   if (path === "/") return "practice";
@@ -214,7 +218,7 @@ export function startActivity(
   });
   const visible = () =>
     document.visibilityState === "visible" && document.hasFocus();
-  let clock = new EngagementClock(performance.now(), visible());
+  const clock = new EngagementClock(performance.now(), visible(), THINKING_MS);
   let banked = 0;
   /** Moves the clock's active time into the queue, under what is showing now. */
   function bank() {
@@ -223,6 +227,9 @@ export function startActivity(
     const fresh = total - banked;
     banked = total;
     const { surface, problemId, skillId } = showing();
+    // Quiet time with no problem showing (a game, the market, any other
+    // screen) is not thought about one: no later touch counts it.
+    if (!working()) clock.restartQuiet();
     if (fresh <= 0 || !counts(surface)) return;
     const last = queue[queue.length - 1];
     if (
@@ -261,11 +268,7 @@ export function startActivity(
     }
     const takenAt = performance.now();
     const batches: { deltas: Delta[]; events: HelpEvent[] }[] = [];
-    do
-      batches.push({
-        deltas: queue.splice(0, MAX_DELTAS),
-        events: help.take(takenAt),
-      });
+    do batches.push({ deltas: takeDeltas(), events: help.take(takenAt) });
     while (flushing && (queue.length || help.size));
     // More help than one request carries goes in the next early send.
     if (!flushing && help.size) sendHelpSoon();
@@ -282,10 +285,7 @@ export function startActivity(
             "Content-Type": "application/json",
           },
           body: JSON.stringify({
-            deltas: deltas.map((d) => ({
-              ...d,
-              activeMs: Math.min(90_000, d.activeMs),
-            })),
+            deltas,
             ...(events.length ? { events } : {}),
           }),
         });
@@ -311,7 +311,29 @@ export function startActivity(
         console.error("Active time not saved", error);
       }
   }
-  const interact = () => clock.sample(performance.now(), visible(), true);
+  /** One request's deltas from the front of the queue: at most
+   * `MAX_DELTAS`, none over `DELTA_MAX_MS`. */
+  function takeDeltas(): Delta[] {
+    const taken: Delta[] = [];
+    while (queue.length && taken.length < MAX_DELTAS) {
+      const next = queue[0]!;
+      if (next.activeMs <= DELTA_MAX_MS) taken.push(queue.shift()!);
+      else {
+        taken.push({ ...next, activeMs: DELTA_MAX_MS });
+        next.activeMs -= DELTA_MAX_MS;
+      }
+    }
+    return taken;
+  }
+  /** A problem is on screen, or its help: quiet time here can be thought. */
+  const working = () => {
+    const { surface, problemId } = showing();
+    return isPracticeSurface(surface) && problemId !== undefined;
+  };
+  /** A touch. With a problem on screen it goes on with the work, so the
+   * quiet time before it was thought (`THINKING_MS`). */
+  const interact = () =>
+    clock.sample(performance.now(), visible(), true, working());
   const leave = () => void send(true);
   const interactions = [
     "pointerdown",
@@ -339,6 +361,9 @@ export function startActivity(
   return {
     flush(to: Destination) {
       void send(true, to);
+      // Another learner is next. The quiet time so far was this one's, who
+      // did not go on with it: none of it is the next learner's thought.
+      clock.restartQuiet();
     },
     navigate(path: string) {
       const next = surfaceOf(path.split(/[?#]/)[0]);

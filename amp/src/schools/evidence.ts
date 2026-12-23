@@ -10,6 +10,11 @@ import {
   MAX_HELP_EVENTS,
 } from "./help-events.js";
 import { liveHeartbeatCte } from "./live/events.js";
+import {
+  ACTIVITY_SURFACES,
+  practiceSurfaceSql,
+  THINKING_MS,
+} from "../learning/practice-time.js";
 
 /** Evidence read model: rollups written by the `amp_attempts` trigger, level
  * days written by `/batches`, and the student heartbeat. Every read takes a
@@ -17,19 +22,14 @@ import { liveHeartbeatCte } from "./live/events.js";
 export type RosterMember = { personId: string; learnerId: string };
 export type DateRange = { from: string; to: string };
 
-export const activitySurfaces = [
-  "practice",
-  "lesson",
-  "feedback",
-  "map",
-  "other",
-  // Help showing over the route: its time is its own (migration 0111).
-  "hint",
-  "video",
-  "example",
-] as const;
-/** Longest time one heartbeat can claim, and the slack over wall time. */
-export const HEARTBEAT_MAX_MS = 90_000;
+export const activitySurfaces = ACTIVITY_SURFACES;
+/** Longest time one delta can name. A longer stretch comes as several. */
+export const HEARTBEAT_DELTA_MAX_MS = 90_000;
+/** Longest time one heartbeat can claim, and the slack over wall time: a
+ * stretch of thought (`THINKING_MS`, learning/practice-time.ts) and the half
+ * minute between heartbeats. Wall time since the last credit is the bound
+ * that matters; this one holds when that time is long. */
+export const HEARTBEAT_MAX_MS = THINKING_MS + 30_000;
 export const HEARTBEAT_SLACK_MS = 5_000;
 /** Ten deltas and twenty help events, with room. */
 export const HEARTBEAT_BODY_LIMIT = 8192;
@@ -43,7 +43,7 @@ export const heartbeatSchema = z.strictObject({
         /** The lesson's skill when no problem is showing; a skill the
          * catalog doesn't know counts with none. */
         skillId: z.string().min(1).max(100).optional(),
-        activeMs: z.number().int().min(0).max(HEARTBEAT_MAX_MS),
+        activeMs: z.number().int().min(0).max(HEARTBEAT_DELTA_MAX_MS),
       }),
     )
     .max(10),
@@ -68,7 +68,7 @@ export const CREDITED_SKILL =
  * outside the learner lock, whose `live` CTE names the learner it credits
  * (`learner_id`, `timezone`, `previous`: when time was last credited). The
  * deltas' total is scaled down to the time since `previous` plus five
- * seconds, and to 90 seconds at most. A problem that isn't this learner's
+ * seconds, and to `HEARTBEAT_MAX_MS` at most. A problem that isn't this learner's
  * counts toward its surface with no skill. Help events ride along
  * (`helpEventsCte(4)`), and so does a running class session's note of them
  * (`liveHeartbeatCte(4)`). Parameters: $1 deltas, $2 cap, $3 slack, $4 help
@@ -104,8 +104,15 @@ const heartbeatParams = (body: unknown) => {
   ];
 };
 
-/** Credits a student's heartbeat to their session's clock. Returns false
- * when the token isn't a live student's. */
+/** Credits a student's heartbeat to the student's clock: when this sign-in
+ * was last seen or, if later, when another of their sign-ins was last
+ * credited (`credited_at`), so two devices at once are never credited the
+ * same minute twice. Another sign-in that is only open, sending requests and
+ * no active time, takes nothing from this one: being seen is not credit.
+ * One student's heartbeats take turns (a lock on the
+ * student, held to the commit), so two that arrive together cannot both read
+ * the clock before either moves it: the second reads what the first wrote.
+ * Returns false when the token isn't a live student's. */
 export async function recordHeartbeat(
   pool: Pool,
   token: string,
@@ -113,24 +120,42 @@ export async function recordHeartbeat(
 ): Promise<boolean> {
   const params = heartbeatParams(body);
   if (!/^st_[A-Za-z0-9_-]{43}$/.test(token)) return false;
-  const { rows } = await pool.query(
-    `WITH live AS (
-       SELECT s.id,s.person_id,s.last_seen_at AS previous,p.learner_id,p.timezone
-       FROM amp_student_sessions s
-       JOIN amp_people p ON p.id=s.person_id
-       JOIN amp_learners l ON l.id=p.learner_id AND l.deleted_at IS NULL
-       WHERE s.token_hash=$5 AND s.revoked_at IS NULL AND s.expires_at>now()
-         AND p.deleted_at IS NULL AND ${ACTIVE_STUDENT}
-       FOR UPDATE OF s
-     ), ${HEARTBEAT_CREDIT}, touched AS (
-       UPDATE amp_student_sessions s SET last_seen_at=now() FROM live WHERE s.id=live.id
-     ), demo_seen AS (
-       ${touchDemoOfPersonSql("(SELECT person_id FROM live)")}
-     ), ${helpEventsCte(4)}, ${liveHeartbeatCte(4)}
-     SELECT count(*)::int AS live FROM live`,
-    [...params, hashStudentToken(token)],
-  );
-  return rows[0].live === 1;
+  const hash = hashStudentToken(token);
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    await client.query(
+      `SELECT pg_advisory_xact_lock(hashtextextended('student-clock:'||s.person_id::text,0))
+       FROM amp_student_sessions s WHERE s.token_hash=$1`,
+      [hash],
+    );
+    const { rows } = await client.query(
+      `WITH live AS (
+         SELECT s.id,s.person_id,p.learner_id,p.timezone,
+           GREATEST(s.last_seen_at,(SELECT max(o.credited_at) FROM amp_student_sessions o
+             WHERE o.person_id=s.person_id AND o.id<>s.id)) AS previous
+         FROM amp_student_sessions s
+         JOIN amp_people p ON p.id=s.person_id
+         JOIN amp_learners l ON l.id=p.learner_id AND l.deleted_at IS NULL
+         WHERE s.token_hash=$5 AND s.revoked_at IS NULL AND s.expires_at>now()
+           AND p.deleted_at IS NULL AND ${ACTIVE_STUDENT}
+         FOR UPDATE OF s
+       ), ${HEARTBEAT_CREDIT}, touched AS (
+         UPDATE amp_student_sessions s SET last_seen_at=now(),credited_at=now() FROM live WHERE s.id=live.id
+       ), demo_seen AS (
+         ${touchDemoOfPersonSql("(SELECT person_id FROM live)")}
+       ), ${helpEventsCte(4)}, ${liveHeartbeatCte(4)}
+       SELECT count(*)::int AS live FROM live`,
+      [...params, hash],
+    );
+    await client.query("COMMIT");
+    return rows[0].live === 1;
+  } catch (error) {
+    await client.query("ROLLBACK").catch(() => {});
+    throw error;
+  } finally {
+    client.release();
+  }
 }
 
 /** Credits a heartbeat sent on an account's own sign-in to a learner who is
@@ -234,13 +259,16 @@ export async function studentRoster(
   ).rows;
 }
 
-/** Skill rollup rows and active-time rows as one stream of facts. */
+/** Skill rollup rows and practice-time rows as one stream of facts. Active
+ * time is practice time only (learning/practice-time.ts): time in a game,
+ * the market or any other screen is not in these sums. */
 const FACTS = `(
   SELECT learner_id,day,skill_id,attempts,correct,independent,assisted,review,review_independent,0::bigint AS active_ms
   FROM amp_skill_days WHERE learner_id=ANY($1::text[]) AND day BETWEEN $2::date AND $3::date
   UNION ALL
   SELECT learner_id,day,skill_id,0,0,0,0,0,0,active_ms
   FROM amp_active_days WHERE learner_id=ANY($1::text[]) AND day BETWEEN $2::date AND $3::date
+    AND ${practiceSurfaceSql("surface")}
 ) f`;
 const SUMS = `sum(f.attempts)::int AS problems,sum(f.correct)::int AS correct,sum(f.independent)::int AS independent,
   sum(f.assisted)::int AS assisted,sum(f.review)::int AS review,sum(f.review_independent)::int AS "reviewIndependent",
@@ -282,6 +310,7 @@ export async function totals(
          SELECT learner_id,max(day)::text AS last_day FROM (
            SELECT learner_id,day FROM amp_skill_days WHERE learner_id=ANY($1::text[])
            UNION ALL SELECT learner_id,day FROM amp_active_days WHERE learner_id=ANY($1::text[])
+             AND ${practiceSurfaceSql("surface")}
          ) d GROUP BY learner_id
        )
        SELECT r.person_id AS "personId",COALESCE(s.problems,0) AS problems,COALESCE(s.correct,0) AS correct,
@@ -316,7 +345,7 @@ export async function perDay(
 }
 
 export type ActivitySkill = Omit<ActivityDay, "day"> & { skillId: string };
-/** Active time with no skill (maps, lessons) reads under skill `""`. */
+/** Practice time with no skill (a lesson's page) reads under skill `""`. */
 export async function perSkill(
   pool: Pool,
   roster: RosterMember[],

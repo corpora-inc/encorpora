@@ -331,7 +331,7 @@ A new staff account isn't treated as a new parent: the guard sends them to `/sch
 
 - An `AFTER INSERT` trigger on `amp_attempts` (same pattern as `0008-skill-evidence.sql`) upserts `amp_skill_days`, using `weight>=1` from `0079` for independence.
 - `/batches` stores `amp_level_days`; paper results also write one. Term start and end levels are read, not replayed.
-- Active time is a heartbeat on student sessions only, reusing `EngagementClock`'s 60-second idle rule, written in one statement outside the learner lock with deltas clamped to elapsed time.
+- Active time is a heartbeat on student sessions only, reusing `EngagementClock`'s 60-second idle rule, written in one statement outside the learner lock with deltas clamped to elapsed time. What a report calls active or practice minutes is practice time (`src/learning/practice-time.ts`): the problem and help surfaces, never a game's, the market's or another screen's.
 - Today's rules (`src/schools/today.ts`) run over the rollup and `amp_skill_evidence` for the roster: stuck, shared gap, no practice against target, ready for more, a good day. Thresholds sit in the grade policy.
 - Pending migrations share one transaction, so the trigger ships in a later PR than the base tables.
 

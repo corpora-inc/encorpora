@@ -65,7 +65,7 @@ Every number in the reward economy is a variable in one registry, `src/rewards/v
 
 ## Earning by active time
 
-When an adult chooses `active-time` for `earn.basis`, the minutes come from the practice heartbeat (`amp_active_days`), but only answers pay for them. Each answer pays for the time since the answer before it, at most `integrity.activeMinutesPerAnswer` (5 minutes); an answer at a guess's pace pays `integrity.paceMultiplier` of that (nothing by default), and while the guessing floor trips the pay is times `integrity.accuracyMultiplier`, as for a right answer. Minutes no answer pays for are counted and never paid, so practice left open with no answers earns nothing, now or later. Each payment rounds the answers' time up to whole minutes, the child's way (`payActiveTime`, `store.ts`).
+When an adult chooses `active-time` for `earn.basis`, the minutes are practice time (`src/learning/practice-time.ts`: a problem and its help, from the page's heartbeat in `amp_active_days`; never a game's or the market's time), but only answers pay for them. Each answer pays for the time since the answer before it, at most `integrity.activeMinutesPerAnswer` (5 minutes); an answer at a guess's pace pays `integrity.paceMultiplier` of that (nothing by default), and while the guessing floor trips the pay is times `integrity.accuracyMultiplier`, as for a right answer. Minutes no answer pays for are counted and never paid, so practice left open with no answers earns nothing, now or later. Each payment rounds the answers' time up to whole minutes, the child's way (`payActiveTime`, `store.ts`).
 
 ## The market's bar
 

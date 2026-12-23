@@ -3,6 +3,7 @@ import { z } from "zod";
 import { actorPerson, can, type SchoolTarget } from "../schools/authz.js";
 import { SchoolError } from "../schools/contracts.js";
 import { rangeSchema } from "../schools/evidence.js";
+import { practiceSurfaceSql } from "../learning/practice-time.js";
 import { activeToday } from "../schools/principal.js";
 import type { defineSchoolRoute, SchoolServices } from "../schools/routes.js";
 import { STUDENT_LABEL, STUDENT_NAME } from "../schools/sign-in.js";
@@ -399,7 +400,7 @@ export function defineRewardClassRoutes(define: typeof defineSchoolRoute) {
                sum(floor(charged)) AS charged
              FROM amp_reward_sessions WHERE learner_id=r.learner_id AND day BETWEEN $3::date AND $4::date) v ON true
            LEFT JOIN LATERAL (SELECT sum(active_ms) AS ms FROM amp_active_days
-             WHERE learner_id=r.learner_id AND surface IN ('practice','lesson','feedback')
+             WHERE learner_id=r.learner_id AND ${practiceSurfaceSql("surface")}
                AND day BETWEEN $3::date AND $4::date) a ON true
            ORDER BY r.person_id`,
           [
