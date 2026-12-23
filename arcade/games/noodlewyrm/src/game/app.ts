@@ -498,7 +498,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     const { x, y, w, h: hh } = view.wish
     const knot = thanks ? thanks.knot : now.wish
     if (knot === null) return
-    const pop = calm() ? 1 : Math.min(1, wishAge * 4) + Math.sin(Math.min(1, wishAge * 2) * Math.PI) * 0.14
+    const pop = calm() ? 1 : Math.min(1, wishAge * 4) + Math.sin(Math.min(1, wishAge * 2) * Math.PI) * 0.06
     g.save()
     g.translate(x + w / 2, y + hh / 2)
     g.scale(pop, pop)
@@ -1215,6 +1215,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
         guide.follow(run, run.wish)
       }
       moved = false
+      wishAge = 1
       refreshHud()
       if (run.wish === null || guide.turn(run) === null) throw new Error("no guest came to the rim: has this child played a run?")
     },

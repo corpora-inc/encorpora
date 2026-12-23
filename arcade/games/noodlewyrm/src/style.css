@@ -411,6 +411,37 @@ button,
     --s: 14px;
   }
 }
+/* Upright there is room for a large picture over the name. */
+@media (orientation: portrait) {
+  .few .level {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 1fr auto auto;
+    justify-items: center;
+    row-gap: 4px;
+    padding: 8px;
+  }
+  .few .garden-art {
+    --s: min(62cqh, 80cqw);
+  }
+  .few .garden-art,
+  .few .garden-lock {
+    grid-area: 1 / 1;
+  }
+  .few .garden-name {
+    font-size: 14px;
+    text-align: center;
+  }
+}
+/* The smallest phone on its side. */
+@container (max-width: 115px) {
+  .garden-art {
+    --s: min(94cqh, calc(100cqw - 67px));
+    margin-right: -4px;
+  }
+  .garden-best {
+    font-size: 10.5px;
+  }
+}
 .level.chosen,
 .look.chosen {
   background: #ffe9a8;
