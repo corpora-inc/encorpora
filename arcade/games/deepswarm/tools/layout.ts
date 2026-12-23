@@ -51,6 +51,9 @@ async function walk(w: Walk, scheme: "dark" | "light"): Promise<void> {
   // A child's first session.
   await w.host(`set({ scheme: ${JSON.stringify(scheme)} })`)
   await w.seed(null)
+  // The sea comes up once its first frame is drawn: a machine that draws in software takes seconds.
+  await w.see(".hz-root:not(.hz-settling)", 60)
+  await w.rest(600)
   await sweep("title, first")
   await dive()
   await w.rest(2600)

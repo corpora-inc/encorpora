@@ -1369,7 +1369,7 @@
 .hz-pic .hz-card-tag { padding: 0; font-size: clamp(12px, 3.4vw, 16px); letter-spacing: 0.03em; }
 .hz-pic-line { font-size: clamp(11px, 3vw, 14px); font-weight: 700; color: #a9cbe2; }
 .hz-pips { display: flex; gap: 5px; }
-.hz-pips { max-width: 100%; }
+.hz-pips { width: 100%; }
 .hz-pips i { flex: 0 1 11px; min-width: 0; height: auto; aspect-ratio: 1; border-radius: 50%; border: 2px solid var(--hue); opacity: 0.55; }
 .hz-pips i.hz-lit { background: var(--hue); opacity: 1; }
 .hz-pips i.hz-next { background: #fff; border-color: #fff; opacity: 1; }
@@ -1378,6 +1378,7 @@
 @media (min-aspect-ratio: 4/5) {
   .hz-pic { flex-direction: column; text-align: center; }
   .hz-pic-text { align-items: center; }
+  .hz-pips { justify-content: center; }
   .hz-pic-art { width: clamp(50px, 19vh, 124px); height: clamp(50px, 19vh, 124px); }
   .hz-pic .hz-card-title { font-size: clamp(12px, 1.9vw, 22px); }
   .hz-pic .hz-card-tag { font-size: clamp(11px, 1.5vw, 16px); }
