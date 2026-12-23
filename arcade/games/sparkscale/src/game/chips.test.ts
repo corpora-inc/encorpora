@@ -29,9 +29,10 @@ test("a page of decor and its pager fit the frame whichever way it is held", () 
   ] as const) {
     const inner = Math.min(w - 20, 680) - 32
     const columns = Math.floor((inner + 6) / 102)
-    const pagerAlone = w >= 380 && h >= 500
-    const rows = pagerAlone ? Math.ceil(decorPerPage(h) / columns) : Math.ceil((decorPerPage(h) + 1) / columns)
-    const used = rows * 112 + (rows - 1) * 6 + (pagerAlone ? 50 : 0)
+    const pagerAlone = (w >= 380 && h >= 500) || decorPerPage(h) % columns === 0
+    const rows = Math.ceil(decorPerPage(h) / columns)
+    // 141 px: a piece not earned yet, with its price, what earns it and its bar.
+    const used = rows * 141 + (rows - 1) * 6 + (pagerAlone ? 50 : 0)
     assert.ok(used <= h - 20 - (h < 420 ? 60 : 120), `${w}x${h}: ${rows} rows`)
   }
 })
