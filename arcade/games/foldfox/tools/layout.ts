@@ -16,6 +16,11 @@
 //   * no two controls overlap;
 //   * every piece of visible text lies inside the frame, and inside the
 //     control it belongs to;
+//   * no mark in a tile (a picture, a lock, a coin) is cut by it, by the edge
+//     of its own canvas, or drawn over another mark or a word;
+//   * the runner is wholly on screen in a run, and the results card shows all
+//     three missions;
+//   * the eight animals, in one paper, differ in outline alone;
 //   * no text is cut by its own box (an ellipsis, a squeezed line) or by a
 //     box around it, and nothing else on the screen draws over it.
 //
@@ -28,6 +33,7 @@ import { join } from "node:path"
 import { fileURLToPath } from "node:url"
 
 import { startDevhost } from "../../../devhost/src/server.ts"
+import { fullSave } from "../src/full.ts"
 
 const HERE = fileURLToPath(new URL("..", import.meta.url))
 const PLAYWRIGHT = join(HERE, "..", "..", "check", "node_modules", "playwright", "index.mjs")
@@ -197,6 +203,50 @@ function measure(args: { minTarget: number; insets: Insets }): string[] {
       }
     }
   }
+  // In a tile or a row, every mark and word has a place of its own, inside it.
+  for (const tile of document.querySelectorAll(".swatch, .prize, .chip-stat, .mission, .tile, .result-actions button, .swap, .offer, .carry")) {
+    if (!shown(tile)) continue
+    const t = tile.getBoundingClientRect()
+    const marks: { what: string; l: number; t: number; r: number; b: number }[] = []
+    for (const el of tile.querySelectorAll("*")) {
+      if (!shown(el) || el.closest(".new-mark, .check") || (el.closest("svg") && el.tagName.toLowerCase() !== "svg")) continue
+      const words = textRect(el)
+      const q = words ?? el.getBoundingClientRect()
+      const box4 = words ?? { l: (q as DOMRect).left, t: (q as DOMRect).top, r: (q as DOMRect).right, b: (q as DOMRect).bottom }
+      const style = getComputedStyle(el)
+      const paints = words !== null || el.tagName === "CANVAS" || el.tagName.toLowerCase() === "svg" || (el.children.length === 0 && (style.backgroundImage !== "none" || (style.backgroundColor !== "rgba(0, 0, 0, 0)" && style.backgroundColor !== "transparent")))
+      if (!paints || box4.r - box4.l < 1 || box4.b - box4.t < 1) continue
+      const what = words ? `"${(el.textContent ?? "").trim().slice(0, 16)}"` : el.getAttribute("class") || el.tagName.toLowerCase()
+      marks.push({ what, ...box4 })
+    }
+    for (const [i, a] of marks.entries()) {
+      if (a.l < t.left - 0.5 || a.t < t.top - 0.5 || a.r > t.right + 0.5 || a.b > t.bottom + 0.5) problems.push(`cut mark ${a.what} runs out of "${name(tile)}" at ${px(a.l)},${px(a.t)} to ${px(a.r)},${px(a.b)}, tile ${px(t.left)},${px(t.top)} to ${px(t.right)},${px(t.bottom)}`)
+      for (const c of marks.slice(i + 1)) {
+        const w = Math.min(a.r, c.r) - Math.max(a.l, c.l)
+        const h = Math.min(a.b, c.b) - Math.max(a.t, c.t)
+        // A picture keeps some air round it, and a line of type has some above and below.
+        if (w > 1 && h > 2.5) problems.push(`over     ${a.what} and ${c.what} in "${name(tile)}" by ${px(w)}x${px(h)}`)
+      }
+    }
+  }
+  // A picture is not cut by the edge of its own canvas.
+  for (const c of document.querySelectorAll<HTMLCanvasElement>(".swatch canvas, .prize canvas, canvas.portrait")) {
+    if (!shown(c) || c.width === 0) continue
+    const g = c.getContext("2d")
+    if (!g) continue
+    const cut = (x: number, y: number, w: number, h: number) => g.getImageData(x, y, w, h).data.some((v, i) => i % 4 === 3 && v > 60)
+    const sides = [cut(0, 0, c.width, 1) && "top", cut(0, 0, 1, c.height) && "left", cut(c.width - 1, 0, 1, c.height) && "right", cut(0, c.height - 1, c.width, 1) && "bottom"].filter(Boolean)
+    const land = c.closest(".prize")?.getAttribute("data-key")?.startsWith("land:")
+    if (sides.length > 0 && !land) problems.push(`picture  "${name(c.closest(".swatch, .prize") ?? c)}" is cut at its ${sides.join(" and ")}`)
+  }
+  const missions = [...document.querySelectorAll(".result-card .mission")]
+  if (missions.length > 0 && missions.filter(shown).length !== 3) problems.push(`missions ${missions.filter(shown).length} of 3 on the card`)
+  // In a run the runner is wholly on screen, however the screen was turned.
+  if (document.querySelector(".hud:not([hidden])")) {
+    const at = (document.querySelector<HTMLElement>("canvas.stage")?.dataset.runner ?? "").split(" ").map(Number)
+    const [x = -1, top = -1, feet = 1e9] = at
+    if (x < 0 || x > W || top < 0 || feet > H) problems.push(`runner   drawn at ${at.join(" ")} on ${W}x${H}`)
+  }
   // Marks drawn without text (a lock, a star row) must stay inside their control too.
   for (const el of document.querySelectorAll("button .lock, button .price, button .earn, button canvas, button .paper-chip, button .trail-chip, button .dots")) {
     if (!shown(el)) continue
@@ -209,6 +259,35 @@ function measure(args: { minTarget: number; insets: Insets }): string[] {
   }
   return problems
 }
+
+/** Runs inside the game's frame, on the shelf of animals: how alike the outlines are, 1 being the same. */
+function outlines(): { a: string; b: string; alike: number }[] {
+  const size = 44
+  const shapes = [...document.querySelectorAll(".swatch:not(.page-on)")].map((tile) => {
+    const from = tile.querySelector("canvas") as HTMLCanvasElement
+    const c = document.createElement("canvas")
+    c.width = c.height = size
+    const g = c.getContext("2d") as CanvasRenderingContext2D
+    g.drawImage(from, 0, 0, size, size)
+    const d = g.getImageData(0, 0, size, size).data
+    return { name: tile.querySelector(".swatch-name")?.textContent ?? "", ink: Array.from({ length: size * size }, (_, i) => (d[i * 4 + 3] ?? 0) > 100) }
+  })
+  const out: { a: string; b: string; alike: number }[] = []
+  for (const [i, a] of shapes.entries()) {
+    for (const b of shapes.slice(i + 1)) {
+      let both = 0
+      let either = 0
+      for (let k = 0; k < a.ink.length; k++) {
+        if (a.ink[k] && b.ink[k]) both++
+        if (a.ink[k] || b.ink[k]) either++
+      }
+      out.push({ a: a.name, b: b.name, alike: both / Math.max(1, either) })
+    }
+  }
+  return out.sort((x, y) => y.alike - x.alike)
+}
+/** Two outlines nearer than this are one animal at arm's length. */
+const TOO_ALIKE = 0.86
 
 async function main(): Promise<void> {
   const built = spawnSync("npm", ["run", "build"], { cwd: HERE, encoding: "utf8" })
@@ -232,9 +311,13 @@ async function main(): Promise<void> {
     await page.goto(`${host.url}?layout=frame&viewport=fill&remaining=900&next=correct`)
     await page.waitForFunction(() => (window as unknown as { devhost?: { state(): { connected: boolean } } }).devhost?.state().connected === true, null, { timeout: 20_000 })
     const host$ = (call: string) => page.evaluate(new Function(`return window.devhost.${call}`) as () => unknown)
-    await host$(`seedSave(${JSON.stringify({ v: 1, learned: 7, runs: 2, best: 400, far: 300, stars: 180, done: 4, rank: 1 })})`)
-    await page.waitForTimeout(400)
-    await page.waitForFunction(() => (window as unknown as { devhost?: { state(): { connected: boolean } } }).devhost?.state().connected === true, null, { timeout: 20_000 })
+    /** The game again, from this save. */
+    const seed = async (save: object) => {
+      await host$(`seedSave(${JSON.stringify(save)})`)
+      await page.waitForTimeout(400)
+      await page.waitForFunction(() => (window as unknown as { devhost?: { state(): { connected: boolean } } }).devhost?.state().connected === true, null, { timeout: 20_000 })
+    }
+    await seed({ v: 1, learned: 7, runs: 2, best: 400, far: 300, stars: 180, done: 4, rank: 1 })
     const game = () => {
       const frame = page.frames().find((f) => f !== page.mainFrame())
       if (!frame) throw new Error("no game frame")
@@ -328,9 +411,68 @@ async function main(): Promise<void> {
     await runTo(".result-card .offer")
     await sweep("results, gift")
 
+    // Another child: three prizes no card has drawn yet, and points enough to buy with.
+    const won = { v: 2, learned: 7, runs: 14, best: 2600, far: 5000, stars: 160, done: 5, rank: 1, pals: 3, folds: 6, total: 4200, seen: 7, chose: 0 }
+    const three = ["animals:frog", "papers:sky", "pals:butterfly"]
+    const got = [...three, "trails:confetti", "papers:dots", "form:boat"]
+    await host$("set({ balance: 3000 })")
+    await page.waitForTimeout(400)
+    await seed({ ...won, got, tell: three, fresh: three })
+    await game().waitForSelector(".screen.title .new-mark")
+    await sweep("title, something new")
+    await page.waitForTimeout(400)
+    await game().click(".title-row .tile:nth-child(2)")
+    await game().waitForSelector(".screen.wardrobe")
+    await sweep("wardrobe, on sale")
+    await page.keyboard.press("Escape")
+    await page.waitForTimeout(400)
+    await game().click(".screen.title .play")
+    await runTo(".screen.revive .done")
+    await page.waitForTimeout(700)
+    await game().click(".screen.revive .done")
+    await game().waitForSelector(".result-card .prizes")
+    await page.waitForTimeout(700)
+    await sweep("results, prizes")
+
+    // One prize, and a land and a shape among many, as the time runs out in a run.
+    await seed({ ...won, got: [...got, "form:hopper", "land:5"], tell: ["animals:frog"], fresh: [] })
+    await game().click(".screen.title .play")
+    await runTo(".screen.revive .done")
+    await page.waitForTimeout(700)
+    await game().click(".screen.revive .done")
+    await game().waitForSelector(".result-card .prizes")
+    await page.waitForTimeout(700)
+    await sweep("results, one prize")
+
+    // The fullest save there is, page by page, and every animal in one dark paper.
+    await seed({ ...fullSave(), rank: 30, runs: 300, pals: 900, folds: 900, tell: [], look: { a: "fox", p: "galaxy", t: "comet", l: "kit" } })
+    await page.waitForTimeout(400)
+    await game().click(".title-row .tile:nth-child(2)")
+    await game().waitForSelector(".screen.wardrobe")
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await page.waitForTimeout(400)
+    const alike = await game().evaluate(outlines)
+    console.log(`  outlines nearest: ${alike.slice(0, 3).map((x) => `${x.a} and ${x.b} ${x.alike.toFixed(2)}`).join(", ")}`)
+    if (alike.length !== 28) failures.push(`outlines: ${alike.length} pairs of animals on the shelf, not 28`)
+    for (const x of alike) if (x.alike > TOO_ALIKE) failures.push(`outlines: the ${x.a} and the ${x.b} are ${x.alike.toFixed(2)} alike`)
+    for (let i = 0; i < shelves; i++) {
+      await game().click(`.screen.wardrobe [role=tab] >> nth=${i}`)
+      await sweep(`wardrobe full ${"abcd"[i]}`)
+      if ((await game().evaluate(() => document.querySelectorAll(".page-on").length)) > 0) {
+        await game().click(".page-on")
+        await sweep(`wardrobe full ${"abcd"[i]} next`)
+      }
+    }
+    await page.keyboard.press("Escape")
+
+    await seed({ ...won, got: [...got, "form:hopper", "land:5"], tell: [...three, "form:hopper", "land:5"], fresh: three })
+    await game().click(".screen.title .play")
+    await game().waitForSelector(".hud:not([hidden])")
+    await page.waitForTimeout(1500)
+
     await host$("timeUp()")
     await game().waitForSelector(".end-card")
-    await sweep("end")
+    await sweep("end, prizes")
   } finally {
     await browser.close()
     await host.close()

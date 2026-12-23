@@ -142,6 +142,8 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
     still = false
     draw(0)
     const box = renderer.runnerBox(world, w)
+    // A shelf holds as many as the screen has room for: laid out again when it is turned.
+    if (screen === "wardrobe") showWardrobe(true)
     canvas.dataset.runner = [box.x, box.top, box.feet].map(Math.round).join(" ")
   }
 
@@ -426,8 +428,8 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
   }
   let page = 0
 
-  function showWardrobe(): void {
-    sound.click()
+  function showWardrobe(quiet = false): void {
+    if (!quiet) sound.click()
     sound.report("shelf")
     const items = seam.shop(shelf)
     const pieces = SHELVES[shelf]
@@ -1224,10 +1226,10 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
     if (screen === "wardrobe") showWardrobe()
   })
   arcade.on("wallet", () => {
-    if (screen === "wardrobe") showWardrobe()
+    if (screen === "wardrobe") showWardrobe(true)
   })
   arcade.on("owned", () => {
-    if (screen === "wardrobe") showWardrobe()
+    if (screen === "wardrobe") showWardrobe(true)
   })
   arcade.on("problems", () => {
     if (screen === "results") showResults(true)
