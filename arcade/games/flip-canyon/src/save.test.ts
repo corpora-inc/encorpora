@@ -1,7 +1,12 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
-import { emptySave, fitSave, mergeSaves, readSave, recordFinish, SAVE_LIMIT } from "./save.ts"
+import { saveFaults } from "../../../parts/save/index.ts"
+import { twoVisits } from "../../../parts/seam/fake.ts"
+import { jsonBytes } from "../../../kit/src/contract.ts"
+import { fullSave } from "./full.ts"
+import { Seam } from "./game/seam.ts"
+import { emptySave, fitSave, mergeSaves, readSave, recordFinish, SAVE, SAVE_LIMIT } from "./save.ts"
 import { PHYSICS_VERSION } from "./sim/tape.ts"
 
 const ghost = (n: number) => ({ tape: Array.from({ length: n * 2 }, (_, i) => (i % 2 === 0 ? 3 + (i % 7) : (i / 2) % 3)), car: "scout", paint: "tomato", wheels: "classic", decal: "none", boost: 0 })
@@ -144,9 +149,9 @@ test("a run stopped past a flag goes on exactly where it was; a broken one is le
   assert.equal(again.state.x, still, "it waits for a pedal")
   for (let t = 1; t < 30; t++) again.update(1 / 60, 1, t * 16, frame)
   assert.ok(again.state.x > still + 1)
-  assert.equal(readSave({ ...emptySave(), mid: { i: 1, g: "!!", gv: PHYSICS_VERSION } }).mid, undefined)
-  assert.equal(readSave({ ...emptySave(), mid: { i: 1002, g: kept, gv: PHYSICS_VERSION } }).mid, undefined)
-  assert.equal(readSave({ ...emptySave(), mid: { i: 1, g: kept, gv: PHYSICS_VERSION - 1 } }).mid, undefined)
+  assert.equal(readSave({ ...emptySave(), mid: { i: 1, g: "!!", gv: PHYSICS_VERSION } }).mid, null)
+  assert.equal(readSave({ ...emptySave(), mid: { i: 1002, g: kept, gv: PHYSICS_VERSION } }).mid, null)
+  assert.equal(readSave({ ...emptySave(), mid: { i: 1, g: kept, gv: PHYSICS_VERSION - 1 } }).mid, null)
 })
 
 test("the finish is reported on the tick the flag is crossed, before the flourish and the card", async () => {
@@ -170,4 +175,16 @@ test("the finish is reported on the tick the flag is crossed, before the flouris
   assert.deepEqual([finished, settled], [1, 0])
   for (let t = 0; t < 120; t++) frames(0)
   assert.deepEqual([finished, settled], [1, 1])
+})
+
+test("nothing a child has or chose is lost between two visits, a refused store or a failed load", async () => {
+  assert.deepEqual(saveFaults(SAVE, fullSave()), [])
+  const held = await twoVisits(fullSave(), (arcade) => new Seam(arcade))
+  assert.deepEqual(JSON.parse(JSON.stringify(held)), JSON.parse(JSON.stringify(fullSave())))
+})
+
+test("the host takes every save there is: plain JSON, for a new child, after a finish and with everything set", () => {
+  const finished = emptySave()
+  recordFinish(finished, 0, 2, 2000, ghost(10))
+  for (const save of [emptySave(), readSave({}), readSave({ mid: "nonsense" }), finished, fitSave(finished), fullSave(), mergeSaves(emptySave(), fullSave())]) assert.ok(jsonBytes(save) !== null, JSON.stringify(save).slice(0, 200))
 })

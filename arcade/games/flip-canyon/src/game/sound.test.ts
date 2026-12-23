@@ -51,7 +51,7 @@ test("everything that happens in a run is heard, a flip by its way and its size"
     [{ kind: "stunt", flips: 2, back: true, perfect: false, air: 2, boost: 2 }, "cue flip-big"],
     [{ kind: "stunt", flips: 0, back: false, perfect: true, air: 1, boost: 1 }, "perfect"],
     [{ kind: "crash", why: "roof" }, "cue crash"],
-    [{ kind: "gate", index: 0 }, "cue chest"],
+    [{ kind: "gate", index: 0, by: "flip" }, "cue chest"],
     [{ kind: "crash", why: "gate" }, "latch"],
     [{ kind: "respawn" }, "respawn"],
     [{ kind: "spring", index: 0 }, "spring"],

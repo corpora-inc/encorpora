@@ -27,7 +27,7 @@ export type PickupKind = "spring" | "flag" | "checkpoint" | "checkpoint-on" | "p
 
 export interface Art {
   body(vehicle: Vehicle, paint: Paint, decal: string): Sprite
-  head(vehicle: Vehicle, paint: Paint): Sprite
+  head(vehicle: Vehicle, paint: Paint, mood: Mood): Sprite
   wheel(vehicle: Vehicle, index: 0 | 1, wheels: WheelSet): Sprite
   prop(look: Look, palette: Palette, kind: PropKind, variant: number): Sprite
   pickup(kind: PickupKind, palette: Palette): Sprite
@@ -88,50 +88,54 @@ const TUBS: Record<Shape, readonly (readonly [number, number])[]> = {
     [-0.62, 0.32],
     [-1.18, 0.42],
   ],
+  // A round little pod.
   hopper: [
-    [-1.08, -0.12],
-    [0.98, -0.16],
-    [1.22, 0.1],
-    [1.02, 0.36],
-    [0.4, 0.38],
-    [-0.55, 0.36],
-    [-1.12, 0.46],
+    [-0.8, -0.2],
+    [0.74, -0.22],
+    [1.08, 0.24],
+    [0.86, 0.84],
+    [0.1, 1.04],
+    [-0.74, 0.92],
+    [-1.06, 0.3],
   ],
+  // A block on wheels.
   boulder: [
-    [-1.22, -0.2],
-    [1.12, -0.22],
-    [1.34, 0.08],
-    [1.22, 0.42],
-    [0.6, 0.48],
-    [-0.7, 0.48],
-    [-1.24, 0.5],
+    [-1.34, -0.24],
+    [1.3, -0.26],
+    [1.42, 0.06],
+    [1.38, 0.52],
+    [0.66, 0.56],
+    [-0.7, 0.56],
+    [-1.38, 0.56],
   ],
+  // A long low wedge.
   zip: [
-    [-1.2, -0.12],
-    [1.0, -0.16],
-    [1.42, -0.02],
-    [1.1, 0.18],
-    [0.4, 0.28],
-    [-0.7, 0.28],
-    [-1.25, 0.36],
+    [-1.24, -0.12],
+    [1.0, -0.2],
+    [1.74, -0.12],
+    [0.98, 0.1],
+    [0.36, 0.24],
+    [-0.6, 0.28],
+    [-1.28, 0.24],
   ],
+  // High and square, over giant wheels.
   mammoth: [
-    [-1.2, -0.2],
-    [1.08, -0.24],
-    [1.32, 0.1],
-    [1.2, 0.46],
-    [0.6, 0.5],
-    [-0.62, 0.5],
-    [-1.22, 0.56],
+    [-1.24, -0.06],
+    [1.12, -0.08],
+    [1.36, 0.2],
+    [1.24, 0.6],
+    [0.6, 0.66],
+    [-0.62, 0.66],
+    [-1.28, 0.7],
   ],
+  // A rocket: a nose to a point.
   comet: [
-    [-1.2, -0.14],
-    [0.9, -0.18],
-    [1.44, 0.06],
-    [0.96, 0.3],
-    [0.3, 0.34],
-    [-0.7, 0.34],
-    [-1.22, 0.4],
+    [-1.16, -0.16],
+    [0.6, -0.22],
+    [1.84, 0.08],
+    [0.7, 0.36],
+    [-0.2, 0.42],
+    [-1.18, 0.36],
   ],
 }
 
@@ -167,15 +171,38 @@ function drawCage(ctx: CanvasRenderingContext2D, shape: Shape, trim: string): vo
     ctx.strokeStyle = trim
     ctx.stroke()
   }
-  if (shape === "zip" || shape === "comet") {
+  if (shape === "hopper" || shape === "comet") return
+  if (shape === "zip") {
+    // A screen in front, and a wing on tall legs behind.
     tube([
-      [-0.62, 0.28],
-      [-0.32, 0.9],
-      [0.12, 0.88],
-      [0.42, 0.3],
+      [0.34, 0.2],
+      [0.12, 0.72],
+      [0.02, 0.74],
+    ])
+    for (const x of [-1.24, -0.94])
+      tube([
+        [x + 0.1, 0.22],
+        [x, 0.6],
+        [x - 0.04, 0.98],
+      ])
+  } else if (shape === "mammoth") {
+    // A rack over the head, with a row of lamps.
+    tube([
+      [-0.8, 0.6],
+      [-0.72, 1.42],
+      [0.62, 1.42],
+      [0.78, 0.6],
+    ])
+  } else if (shape === "boulder") {
+    // Behind the seat only: the bear needs the room.
+    tube([
+      [-0.98, 0.5],
+      [-0.86, 1.12],
+      [-0.5, 1.14],
+      [-0.42, 0.5],
     ])
   } else {
-    const top = shape === "boulder" || shape === "mammoth" ? 1.04 : 1.0
+    const top = 1.0
     tube([
       [-0.66, 0.3],
       [-0.42, top],
@@ -268,64 +295,68 @@ function drawTub(ctx: CanvasRenderingContext2D, shape: Shape, paint: Paint, deca
   if (decal !== "none") drawDecal(ctx, decal, -0.32, 0.12, paint)
 
   // Bumpers and lights.
-  blob(ctx, paint.trim, OUT, LINE * 1.6, () => {
-    ctx.roundRect(1.08, -0.2, 0.32, 0.2, 0.08)
-  })
+  if (shape === "scout" || shape === "mammoth" || shape === "hopper") {
+    blob(ctx, paint.trim, OUT, LINE * 1.6, () => {
+      ctx.roundRect(shape === "hopper" ? 0.8 : 1.08, shape === "mammoth" ? -0.1 : -0.2, 0.32, 0.2, 0.08)
+    })
+  }
   blob(ctx, paint.trim, OUT, LINE * 1.6, () => {
     ctx.roundRect(-1.32, -0.18, 0.28, 0.2, 0.08)
   })
-  blob(ctx, "#fff6b0", OUT, LINE * 1.2, () => circle(ctx, 1.12, 0.14, 0.075))
+  const [lampX, lampY] = { scout: [1.12, 0.14], hopper: [0.86, 0.36], boulder: [1.2, 0.3], zip: [1.14, -0.02], mammoth: [1.14, 0.36], comet: [1.06, 0.1] }[shape] as [number, number]
+  blob(ctx, "#fff6b0", OUT, LINE * 1.2, () => circle(ctx, lampX, lampY, 0.085))
   // Exhaust.
-  blob(ctx, "#8d93a6", OUT, LINE * 1.2, () => {
+  if (shape !== "comet") blob(ctx, "#8d93a6", OUT, LINE * 1.2, () => {
     ctx.roundRect(-1.42, 0.22, 0.3, 0.12, 0.05)
   })
 
-  // Per-shape extras.
+  // What each has that no other has.
   if (shape === "hopper") {
     ctx.lineWidth = 0.05
     ctx.strokeStyle = OUT
     ctx.beginPath()
-    ctx.moveTo(-0.95, 0.44)
-    ctx.quadraticCurveTo(-1.2, 1.0, -1.05, 1.35)
+    ctx.moveTo(-0.8, 0.7)
+    ctx.quadraticCurveTo(-1.25, 1.0, -1.12, 1.42)
     ctx.stroke()
-    blob(ctx, paint.trim, OUT, LINE * 1.2, () => circle(ctx, -1.05, 1.38, 0.1))
+    blob(ctx, paint.trim, OUT, LINE * 1.2, () => circle(ctx, -1.12, 1.46, 0.17))
   } else if (shape === "boulder") {
-    for (const x of [-0.85, -0.2, 0.45]) {
+    // A bar in front that nothing gets past, and plates along the side.
+    blob(ctx, paint.trim, OUT, LINE * 1.5, () => {
+      ctx.roundRect(1.42, -0.3, 0.17, 1.0, 0.07)
+    })
+    for (const x of [-0.95, -0.28, 0.4]) {
       blob(ctx, paint.shade, OUT, LINE * 1.2, () => {
-        ctx.roundRect(x, -0.12, 0.42, 0.18, 0.05)
+        ctx.roundRect(x, -0.16, 0.48, 0.2, 0.05)
       })
       ctx.fillStyle = "#cfd3de"
-      for (const bx of [x + 0.07, x + 0.35]) {
+      for (const bx of [x + 0.08, x + 0.4]) {
         ctx.beginPath()
-        circle(ctx, bx, -0.03, 0.025)
+        circle(ctx, bx, -0.06, 0.028)
         ctx.fill()
       }
     }
   } else if (shape === "zip") {
-    blob(ctx, paint.trim, OUT, LINE * 1.4, () => {
-      ctx.moveTo(-1.18, 0.34)
-      ctx.lineTo(-1.32, 0.66)
-      ctx.lineTo(-0.82, 0.66)
-      ctx.lineTo(-0.86, 0.36)
+    blob(ctx, paint.trim, OUT, LINE * 1.5, () => {
+      ctx.moveTo(-1.72, 1.12)
+      ctx.lineTo(-0.78, 0.98)
+      ctx.lineTo(-0.78, 0.86)
+      ctx.lineTo(-1.72, 0.94)
     })
   } else if (shape === "comet") {
-    blob(ctx, paint.trim, OUT, LINE * 1.4, () => {
-      ctx.moveTo(-0.9, 0.36)
-      ctx.lineTo(-1.25, 0.86)
-      ctx.lineTo(-1.05, 0.88)
-      ctx.lineTo(-0.5, 0.36)
+    // A tail fin, a small one below, and the rocket's bell.
+    blob(ctx, paint.trim, OUT, LINE * 1.5, () => {
+      ctx.moveTo(-0.52, 0.38)
+      ctx.lineTo(-1.42, 1.2)
+      ctx.lineTo(-1.24, 0.34)
     })
     blob(ctx, "#8d93a6", OUT, LINE * 1.4, () => {
-      ctx.moveTo(-1.22, -0.08)
-      ctx.lineTo(-1.5, -0.16)
-      ctx.lineTo(-1.5, 0.42)
-      ctx.lineTo(-1.22, 0.34)
+      ctx.moveTo(-1.16, -0.08)
+      ctx.lineTo(-1.56, -0.24)
+      ctx.lineTo(-1.56, 0.48)
+      ctx.lineTo(-1.16, 0.32)
     })
   } else if (shape === "mammoth") {
-    blob(ctx, paint.trim, OUT, LINE * 1.4, () => {
-      ctx.roundRect(0.7, 0.48, 0.5, 0.14, 0.05)
-    })
-    for (const x of [0.78, 0.98]) blob(ctx, "#fff6b0", OUT, LINE, () => circle(ctx, x + 0.06, 0.7, 0.07))
+    for (const x of [-0.46, -0.08, 0.3]) blob(ctx, "#fff6b0", OUT, LINE * 1.2, () => circle(ctx, x, 1.52, 0.1))
   }
 }
 
@@ -378,82 +409,235 @@ function drawDecal(ctx: CanvasRenderingContext2D, decal: string, x: number, y: n
   ctx.restore()
 }
 
-/** Each buggy's driver has their own helmet: ears, eyes, a crest, tusks, an antenna. Drawn behind the shell. */
-function drawCrest(ctx: CanvasRenderingContext2D, shape: Vehicle["look"]["shape"], paint: Paint): void {
-  const fur = "#f4f1ea"
+// ─── Drivers ─────────────────────────────────────────────────────────────────
+//
+// Six animals, each a size, a shape and a face of its own, looking the way
+// they drive. How each one moves in the seat is `headAt`.
+
+/** Calm on the road, wide-eyed on the way down, glad of a landing, shaken by a crash. */
+export type Mood = "calm" | "wide" | "glad" | "shaken"
+
+function eye(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, mood: Mood): void {
+  ctx.strokeStyle = OUT
+  ctx.lineWidth = r * 0.55
+  if (mood === "glad") {
+    ctx.beginPath()
+    ctx.arc(x, y - r * 0.4, r * 0.9, Math.PI * 0.12, Math.PI * 0.88)
+    ctx.stroke()
+    return
+  }
+  if (mood === "shaken") {
+    ctx.beginPath()
+    for (const s of [-1, 1]) {
+      ctx.moveTo(x - r * 0.7, y - s * r * 0.7)
+      ctx.lineTo(x + r * 0.7, y + s * r * 0.7)
+    }
+    ctx.stroke()
+    return
+  }
+  const big = mood === "wide" ? 1.25 : 1
+  blob(ctx, "#ffffff", OUT, LINE * 0.7, () => circle(ctx, x, y, r * big))
+  ctx.fillStyle = OUT
+  ctx.beginPath()
+  circle(ctx, x + r * 0.3, y - (mood === "wide" ? r * 0.35 : 0), r * 0.55)
+  ctx.fill()
+}
+
+/** A mouth from (x, y) back and up to the cheek; open when wide-eyed. */
+function mouth(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, mood: Mood): void {
+  if (mood === "wide") {
+    blob(ctx, "#8c2f3f", OUT, LINE * 0.7, () => ctx.ellipse(x - w * 0.4, y - 0.02, w * 0.34, w * 0.42, 0, 0, Math.PI * 2))
+    return
+  }
+  ctx.strokeStyle = OUT
+  ctx.lineWidth = 0.045
+  ctx.beginPath()
+  ctx.moveTo(x, y)
+  if (mood === "shaken") {
+    for (let k = 1; k <= 4; k++) ctx.lineTo(x - (w * k) / 4, y + (k % 2 === 0 ? 0 : 0.05))
+  } else ctx.quadraticCurveTo(x - w * 0.5, y - (mood === "glad" ? 0.16 : 0.08), x - w, y + 0.03)
+  ctx.stroke()
+}
+
+function drawHead(ctx: CanvasRenderingContext2D, shape: Vehicle["look"]["shape"], paint: Paint, mood: Mood): void {
   switch (shape) {
-    case "scout": // Pip: a fox's pointed ears.
-      for (const x of [-0.17, 0.08]) {
-        blob(ctx, "#ff9a3c", OUT, LINE * 1.3, () => {
-          ctx.moveTo(x - 0.09, 0.16)
-          ctx.lineTo(x - 0.02, 0.45)
-          ctx.lineTo(x + 0.11, 0.18)
+    case "scout": {
+      // Pip, a fox: tall ears, a long nose, and a scarf in the wind.
+      blob(ctx, paint.trim, OUT, LINE * 1.2, () => {
+        ctx.moveTo(0.04, -0.2)
+        ctx.lineTo(-0.62, -0.06)
+        ctx.lineTo(-0.5, -0.18)
+        ctx.lineTo(-0.6, -0.32)
+        ctx.lineTo(0.04, -0.32)
+      })
+      for (const x of [-0.24, 0.04]) {
+        blob(ctx, "#f58a2e", OUT, LINE * 1.4, () => {
+          ctx.moveTo(x - 0.1, 0.14)
+          ctx.lineTo(x - 0.06, 0.6)
+          ctx.lineTo(x + 0.17, 0.2)
         })
       }
+      blob(ctx, "#ff9a3c", OUT, LINE * 1.6, () => {
+        ctx.moveTo(-0.28, 0.1)
+        ctx.quadraticCurveTo(-0.2, 0.32, 0.08, 0.28)
+        ctx.quadraticCurveTo(0.24, 0.22, 0.52, -0.02)
+        ctx.quadraticCurveTo(0.3, -0.24, 0, -0.27)
+        ctx.quadraticCurveTo(-0.3, -0.2, -0.28, 0.1)
+      })
+      blob(ctx, "#fff4e2", "#fff4e2", 0.001, () => {
+        ctx.moveTo(0.46, -0.05)
+        ctx.quadraticCurveTo(0.26, -0.2, 0, -0.22)
+        ctx.quadraticCurveTo(-0.02, -0.08, 0.2, -0.04)
+      })
+      blob(ctx, OUT, OUT, 0.001, () => circle(ctx, 0.5, -0.01, 0.065))
+      eye(ctx, 0.12, 0.1, 0.085, mood)
+      mouth(ctx, 0.4, -0.1, 0.24, mood)
       return
-    case "hopper": // Boing: a frog's round eyes on top.
-      for (const x of [-0.13, 0.12]) {
-        blob(ctx, "#7ed957", OUT, LINE * 1.2, () => circle(ctx, x, 0.27, 0.12))
-        ctx.fillStyle = "#1f1a2e"
+    }
+    case "hopper": {
+      // Boing, a frog: wide and flat, with eyes on top.
+      blob(ctx, "#7ed957", OUT, LINE * 1.6, () => ctx.ellipse(0.02, -0.02, 0.47, 0.29, 0, 0, Math.PI * 2))
+      blob(ctx, "#d9f7b8", "#d9f7b8", 0.001, () => ctx.ellipse(0.1, -0.15, 0.32, 0.12, 0, 0, Math.PI * 2))
+      for (const x of [-0.18, 0.22]) {
+        blob(ctx, "#7ed957", OUT, LINE * 1.4, () => circle(ctx, x, 0.3, 0.17))
+        eye(ctx, x + 0.02, 0.32, 0.1, mood)
+      }
+      mouth(ctx, 0.44, -0.04, 0.6, mood)
+      return
+    }
+    case "boulder": {
+      // Bruno, a bear: big, round and brown, under a small cap.
+      for (const x of [-0.32, 0.18]) {
+        blob(ctx, "#8a5a3c", OUT, LINE * 1.5, () => circle(ctx, x, 0.4, 0.15))
+        blob(ctx, "#c79a72", "#c79a72", 0.001, () => circle(ctx, x, 0.4, 0.07))
+      }
+      blob(ctx, "#8a5a3c", OUT, LINE * 1.7, () => circle(ctx, -0.02, 0.06, 0.45))
+      blob(ctx, "#d9b48c", OUT, LINE * 1.1, () => ctx.ellipse(0.29, -0.1, 0.22, 0.17, 0, 0, Math.PI * 2))
+      blob(ctx, OUT, OUT, 0.001, () => ctx.ellipse(0.42, 0, 0.085, 0.06, 0, 0, Math.PI * 2))
+      eye(ctx, 0.12, 0.16, 0.075, mood)
+      mouth(ctx, 0.42, -0.14, 0.2, mood)
+      return
+    }
+    case "zip": {
+      // Kit, a hawk: small, sharp and swept back.
+      for (const [dy, k] of [[0.02, 1], [0.14, 0.84], [-0.1, 0.8]] as const) {
+        blob(ctx, dy === 0.02 ? "#ff5a7a" : "#ff8aa0", OUT, LINE * 1.3, () => {
+          ctx.moveTo(-0.08, 0.1 + dy)
+          ctx.quadraticCurveTo(-0.4 * k, 0.32 + dy, -0.86 * k, 0.26 + dy)
+          ctx.quadraticCurveTo(-0.5 * k, 0.1 + dy, -0.12, -0.08 + dy)
+        })
+      }
+      blob(ctx, "#3f7bd9", OUT, LINE * 1.5, () => ctx.ellipse(0, 0.02, 0.27, 0.24, 0, 0, Math.PI * 2))
+      blob(ctx, "#ffcf3f", OUT, LINE * 1.3, () => {
+        ctx.moveTo(0.2, 0.14)
+        ctx.quadraticCurveTo(0.5, 0.1, 0.52, -0.14)
+        ctx.quadraticCurveTo(0.36, -0.06, 0.18, -0.08)
+      })
+      eye(ctx, 0.1, 0.09, 0.085, mood)
+      if (mood !== "glad" && mood !== "shaken") {
+        ctx.strokeStyle = OUT
+        ctx.lineWidth = 0.055
         ctx.beginPath()
-        circle(ctx, x + 0.03, 0.29, 0.045)
-        ctx.fill()
+        ctx.moveTo(-0.02, 0.22)
+        ctx.lineTo(0.22, 0.14)
+        ctx.stroke()
       }
       return
-    case "boulder": // Bruno: a bear's small round ears.
-      for (const x of [-0.2, 0.14]) blob(ctx, "#8a5a3c", OUT, LINE * 1.3, () => circle(ctx, x, 0.21, 0.11))
-      return
-    case "zip": // Kit: a tall swept feather.
-      blob(ctx, paint.trim, OUT, LINE * 1.3, () => {
-        ctx.moveTo(0.1, 0.2)
-        ctx.quadraticCurveTo(-0.08, 0.5, -0.42, 0.42)
-        ctx.quadraticCurveTo(-0.24, 0.3, -0.2, 0.1)
+    }
+    case "mammoth": {
+      // Moss, a mammoth: a woolly dome, a trunk, a tusk.
+      const up = mood === "glad" || mood === "wide"
+      ctx.lineCap = "round"
+      for (const [width, color] of [[0.25, OUT], [0.17, "#a96d36"]] as const) {
+        ctx.lineWidth = width
+        ctx.strokeStyle = color
+        ctx.beginPath()
+        ctx.moveTo(0.3, 0)
+        if (up) ctx.bezierCurveTo(0.62, -0.16, 0.86, 0.1, 0.78, 0.4)
+        else ctx.bezierCurveTo(0.6, 0.02, 0.62, -0.3, 0.8, -0.34)
+        ctx.stroke()
+      }
+      blob(ctx, "#a96d36", OUT, LINE * 1.7, () => {
+        ctx.moveTo(-0.44, -0.24)
+        ctx.quadraticCurveTo(-0.52, 0.34, -0.12, 0.5)
+        ctx.lineTo(-0.06, 0.64)
+        ctx.lineTo(0.04, 0.5)
+        ctx.lineTo(0.14, 0.6)
+        ctx.lineTo(0.2, 0.46)
+        ctx.quadraticCurveTo(0.48, 0.3, 0.42, -0.1)
+        ctx.quadraticCurveTo(0.2, -0.32, -0.44, -0.24)
       })
-      return
-    case "mammoth": // Moss: a woolly tuft and a tusk.
-      blob(ctx, "#a96d36", OUT, LINE * 1.3, () => {
-        ctx.moveTo(-0.22, 0.14)
-        ctx.lineTo(-0.2, 0.38)
-        ctx.lineTo(-0.07, 0.3)
-        ctx.lineTo(0.02, 0.45)
-        ctx.lineTo(0.09, 0.3)
-        ctx.lineTo(0.2, 0.34)
-        ctx.lineTo(0.2, 0.14)
+      blob(ctx, "#8a5526", OUT, LINE * 1.2, () => ctx.ellipse(-0.24, 0.02, 0.17, 0.25, 0.2, 0, Math.PI * 2))
+      blob(ctx, "#fff7e6", OUT, LINE * 1.1, () => {
+        ctx.moveTo(0.18, -0.14)
+        ctx.quadraticCurveTo(0.42, -0.36, 0.6, -0.1)
+        ctx.quadraticCurveTo(0.4, -0.2, 0.3, -0.04)
       })
-      blob(ctx, fur, OUT, LINE, () => {
-        ctx.moveTo(0.16, -0.14)
-        ctx.quadraticCurveTo(0.42, -0.22, 0.44, 0.02)
-        ctx.quadraticCurveTo(0.34, -0.1, 0.16, -0.05)
-      })
+      eye(ctx, 0.17, 0.16, 0.075, mood)
       return
-    case "comet": // Nova: an antenna with a light.
+    }
+    case "comet": {
+      // Nova, from the moon: one great eye, under glass.
       ctx.strokeStyle = OUT
-      ctx.lineWidth = LINE * 1.6
+      ctx.lineWidth = LINE * 1.4
+      for (const [x, y] of [[-0.24, 0.62], [0.12, 0.7]] as const) {
+        ctx.beginPath()
+        ctx.moveTo(x * 0.5, 0.2)
+        ctx.lineTo(x, y)
+        ctx.stroke()
+        blob(ctx, "#ffd23f", OUT, LINE * 1.1, () => circle(ctx, x, y, 0.075))
+      }
+      blob(ctx, "#5cf2d0", OUT, LINE * 1.5, () => {
+        ctx.moveTo(-0.3, 0.06)
+        ctx.quadraticCurveTo(-0.28, 0.42, 0.02, 0.42)
+        ctx.quadraticCurveTo(0.34, 0.42, 0.33, 0.06)
+        ctx.quadraticCurveTo(0.2, -0.28, 0, -0.28)
+        ctx.quadraticCurveTo(-0.22, -0.26, -0.3, 0.06)
+      })
+      eye(ctx, 0.08, 0.13, 0.15, mood)
+      mouth(ctx, 0.2, -0.12, 0.18, mood)
+      ctx.fillStyle = "rgba(190, 235, 255, 0.28)"
+      ctx.strokeStyle = OUT
+      ctx.lineWidth = LINE
       ctx.beginPath()
-      ctx.moveTo(-0.04, 0.22)
-      ctx.lineTo(-0.12, 0.44)
+      ctx.arc(0, 0.02, 0.52, -0.55, Math.PI + 0.55)
+      ctx.closePath()
+      ctx.fill()
       ctx.stroke()
-      blob(ctx, "#5cf2d0", OUT, LINE * 1.2, () => circle(ctx, -0.12, 0.47, 0.08))
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.85)"
+      ctx.lineWidth = 0.05
+      ctx.beginPath()
+      ctx.arc(0, 0.02, 0.41, Math.PI * 0.62, Math.PI * 0.86)
+      ctx.stroke()
       return
+    }
   }
 }
 
-function drawHead(ctx: CanvasRenderingContext2D, shape: Vehicle["look"]["shape"], paint: Paint): void {
-  drawCrest(ctx, shape, paint)
-  // Helmet, visor, a highlight. Drawn at the origin; placed by the renderer.
-  const grad = ctx.createRadialGradient(-0.08, 0.1, 0.02, 0, 0, 0.3)
-  grad.addColorStop(0, "#ffffff")
-  grad.addColorStop(1, "#e9ecf5")
-  blob(ctx, grad, OUT, LINE * 1.6, () => circle(ctx, 0, 0, 0.26))
-  ctx.fillStyle = paint.body
-  ctx.fillRect(-0.26, -0.03, 0.52, 0.07)
-  blob(ctx, "#2d3550", OUT, LINE * 1.2, () => {
-    ctx.roundRect(0.02, -0.06, 0.26, 0.18, 0.08)
-  })
-  ctx.fillStyle = "rgba(170, 220, 255, 0.85)"
-  ctx.beginPath()
-  ctx.roundRect(0.12, 0.04, 0.1, 0.05, 0.025)
-  ctx.fill()
+/**
+ * Where each driver holds their head: metres from the seat, and a tilt. Pip
+ * leans in; Boing leaves the seat; Bruno hardly stirs, and nods; Kit pecks at
+ * the road; Moss sways; Nova floats, and turns right over when glad.
+ */
+export function headAt(shape: Vehicle["look"]["shape"], mood: Mood, age: number, turn: number, calm: boolean): { x: number; y: number; tilt: number } {
+  const beat = calm ? 0 : 1
+  const glad = mood === "glad" ? beat : 0
+  const air = mood === "wide" ? 1 : 0
+  const follow = Math.max(-0.35, Math.min(0.35, turn * 0.05))
+  switch (shape) {
+    case "scout":
+      return { x: 0.04, y: 0.04 + glad * Math.abs(Math.sin(age * 13)) * 0.1, tilt: -0.08 + follow + glad * Math.sin(age * 13) * 0.12 }
+    case "hopper":
+      return { x: 0, y: 0.46 + air * 0.2 + glad * Math.abs(Math.sin(age * 8)) * 0.34, tilt: follow * 0.6 }
+    case "boulder":
+      return { x: -0.02, y: 0.02, tilt: follow * 0.25 - glad * Math.max(0, Math.sin(age * 6)) * 0.22 }
+    case "zip":
+      return { x: 0.02 + glad * Math.max(0, Math.sin(age * 17)) * 0.16, y: -0.04, tilt: -0.14 + follow * 1.3 }
+    case "mammoth":
+      return { x: beat * Math.sin(age * 2.2) * 0.04, y: 0.1, tilt: beat * Math.sin(age * 2.2) * 0.06 + follow * 0.4 + glad * 0.16 }
+    case "comet":
+      return { x: 0, y: 0.08 + beat * Math.sin(age * 3.1) * 0.05, tilt: glad * ((age * 7) % (Math.PI * 2)) + follow * 0.5 }
+  }
 }
 
 function drawWheel(ctx: CanvasRenderingContext2D, r: number, set: WheelSet): void {
@@ -883,15 +1067,17 @@ export class ProceduralArt implements Art {
   body(vehicle: Vehicle, paint: Paint, decal: string): Sprite {
     const shape = vehicle.look.shape
     return this.memo(`body:${shape}:${paint.id}:${decal}`, () =>
-      bake(-1.6, -0.4, 1.55, 1.5, (ctx) => {
+      bake(-1.9, -0.5, 1.95, 1.8, (ctx) => {
         drawCage(ctx, shape, paint.trim)
         drawTub(ctx, shape, paint, decal)
       }),
     )
   }
 
-  head(vehicle: Vehicle, paint: Paint): Sprite {
-    return this.memo(`head:${vehicle.look.shape}:${paint.id}`, () => bake(-0.6, -0.4, 0.6, 0.66, (ctx) => drawHead(ctx, vehicle.look.shape, paint)))
+  head(vehicle: Vehicle, paint: Paint, mood: Mood): Sprite {
+    // Only the fox wears the paint's colour.
+    const coat = vehicle.look.shape === "scout" ? paint.id : ""
+    return this.memo(`head:${vehicle.look.shape}:${coat}:${mood}`, () => bake(-1.0, -0.6, 1.0, 0.95, (ctx) => drawHead(ctx, vehicle.look.shape, paint, mood)))
   }
 
   wheel(vehicle: Vehicle, index: 0 | 1, wheels: WheelSet): Sprite {

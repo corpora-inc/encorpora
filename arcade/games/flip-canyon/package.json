@@ -17,7 +17,8 @@
     "test": "node --test \"src/**/*.test.ts\"",
     "typecheck": "tsc --noEmit",
     "solve": "node tools/solve.ts",
-    "career": "node tools/career.ts"
+    "career": "node tools/career.ts",
+    "full-save": "node tools/full-save.ts"
   },
   "nx": {
     "includedScripts": []

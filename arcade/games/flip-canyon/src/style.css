@@ -381,7 +381,9 @@ button:focus-visible {
 .home-row {
   margin-top: auto;
   display: flex;
-  gap: 14px;
+  justify-content: center;
+  gap: clamp(6px, 2.4vw, 14px);
+  max-width: 100%;
 }
 .tile {
   display: flex;
@@ -389,9 +391,10 @@ button:focus-visible {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-width: 112px;
+  box-sizing: border-box;
+  min-width: min(112px, 29vw);
   min-height: 76px;
-  padding: 8px 14px;
+  padding: 8px clamp(6px, 2.4vw, 14px);
   background: var(--panel);
   color: var(--panel-ink);
   border: 3px solid var(--ink);
@@ -593,9 +596,11 @@ button:focus-visible {
   grid-row: 1;
   font-weight: 800;
   font-size: 14px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  /* Whole names, on two lines where one is not enough. */
+  line-height: 1.02;
+  min-height: 2.04em;
+  display: flex;
+  align-items: center;
 }
 .card .stars,
 .card > .lock {
@@ -720,8 +725,8 @@ button:focus-visible {
   position: relative;
 }
 .car canvas {
-  width: 48px;
-  height: 32px;
+  width: 60px;
+  height: 40px;
 }
 .car.on,
 .swatch.on {
@@ -729,20 +734,36 @@ button:focus-visible {
   color: var(--ink);
 }
 .car.locked canvas {
-  filter: grayscale(1) brightness(1.5) opacity(0.45);
+  /* Not the child's yet: a little faded, and still itself. */
+  filter: saturate(0.35) opacity(0.8);
 }
 .car-name {
   font-weight: 800;
   font-size: 11px;
 }
+/* Under the name, so that nothing is printed over the buggy. */
 .need {
-  position: absolute;
-  top: 6px;
   display: flex;
   align-items: center;
   gap: 3px;
   font-weight: 900;
-  font-size: 14px;
+  font-size: 12px;
+  line-height: 14px;
+}
+.need .lock {
+  transform: scale(0.7);
+  margin: 4px 0 0;
+}
+/* A lock on a dark panel is drawn in the panel's own light. */
+.need .lock,
+.card > .lock,
+.locked-world .lock {
+  background: currentColor;
+}
+.need .lock::before,
+.card > .lock::before,
+.locked-world .lock::before {
+  border-color: currentColor;
 }
 .swatch {
   flex: 0 0 auto;
@@ -763,6 +784,44 @@ button:focus-visible {
 /* Not yet the child's: the face dims; the price (where sold) and what play earns it show below. */
 .swatch.shop > :first-child {
   opacity: 0.55;
+}
+/* The paints, a page at a time. */
+.pager {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.page {
+  width: 48px;
+  height: 44px;
+  border: 3px solid var(--ink);
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: 0 3px 0 var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.page::before {
+  content: "";
+  border-left: 14px solid var(--ink);
+  border-top: 9px solid transparent;
+  border-bottom: 9px solid transparent;
+}
+.page.back::before {
+  transform: scaleX(-1);
+}
+.page:disabled {
+  opacity: 0.35;
+}
+.page-at {
+  min-width: 3.2em;
+  text-align: center;
+  font-weight: 800;
+  font-size: 15px;
+  color: #ffffff;
+  -webkit-text-stroke: 3px var(--ink);
+  paint-order: stroke fill;
 }
 .chip {
   width: 26px;
@@ -1246,18 +1305,28 @@ button:focus-visible {
 .hud-ghost::after {
   background: rgba(255, 255, 255, 0.6);
 }
-.hud-call {
+/* What is called out, and the note under it, however many lines the call takes. */
+.hud-said {
   position: absolute;
   top: calc(var(--top) + 88px);
-  left: 50%;
-  transform: translate(-50%, 0);
-  max-width: 92%;
+  left: 4%;
+  right: 4%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.hud-call {
+  min-height: 1.05em;
+  /* The longest calls take two lines on an upright phone. */
+  text-align: center;
+  text-wrap: balance;
+  line-height: 1.05;
   font-weight: 900;
   font-size: 24px;
   color: #ffffff;
   -webkit-text-stroke: 5px var(--ink);
   paint-order: stroke fill;
-  white-space: nowrap;
   opacity: 0;
 }
 .hud-call.big {
@@ -1265,10 +1334,6 @@ button:focus-visible {
   color: var(--sun);
 }
 .hud-note {
-  position: absolute;
-  top: calc(var(--top) + 128px);
-  left: 50%;
-  transform: translateX(-50%);
   padding: 6px 14px;
   border-radius: 999px;
   background: rgba(31, 26, 46, 0.78);
@@ -1323,40 +1388,83 @@ button:focus-visible {
 .hud.airborne .pad.right .pad-icon::before {
   content: "↻";
 }
-.hud.teach .pad {
+/* The hand: it presses the pad the child should press, and says nothing. */
+.hand {
+  position: absolute;
+  right: 12%;
+  bottom: 4px;
+  width: 44px;
+  height: 52px;
+  opacity: 0;
+  pointer-events: none;
+}
+.pad.left .hand {
+  right: auto;
+  left: 58%;
+}
+.hand svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: #fff7e8;
+  stroke: var(--ink);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+.hand .key {
+  display: none;
+}
+.hud.show-left .pad.left,
+.hud.show-right .pad.right {
+  background: rgba(255, 207, 63, 0.86);
   border-color: var(--ink);
-  background: rgba(255, 255, 255, 0.34);
+  transform: scale(1.08);
 }
-.hud.teach .pad.right {
-  background: rgba(255, 207, 63, 0.75);
+.hud.show-left .pad.right,
+.hud.show-right .pad.left {
+  background: rgba(255, 255, 255, 0.12);
 }
-.hud.teach .pad.right .pad-icon::after {
-  content: "Hold";
-  font-size: 18px;
-  margin-left: 8px;
-  vertical-align: middle;
+.hud.show-left .pad.left .hand,
+.hud.show-right .pad.right .hand {
+  opacity: 1;
+  animation: hand-press 620ms ease-in-out infinite;
 }
-.hud.keys.teach .pad.right .pad-icon::after {
-  content: "→";
+.hud.show-left .pad.left.held .hand,
+.hud.show-right .pad.right.held .hand,
+:root[data-calm] .hud .hand {
+  animation: none;
 }
-.hud.keys.teach .pad.left .pad-icon::after {
-  content: "←";
-  font-size: 18px;
-  margin-left: 8px;
+@keyframes hand-press {
+  0%,
+  100% {
+    transform: translateY(16px) rotate(-8deg);
+  }
+  45%,
+  70% {
+    transform: translateY(0) rotate(-8deg) scale(0.9);
+  }
+}
+/* On the keyboard: the key. */
+.hud.keys .hand svg {
+  display: none;
+}
+.hud.keys .hand .key {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  box-sizing: border-box;
+  border: 3px solid var(--ink);
+  border-radius: 10px;
+  background: #fff7e8;
+  box-shadow: 0 4px 0 var(--ink);
+  color: var(--ink);
+  font-weight: 900;
+  font-size: 22px;
 }
 
 /* The pads do nothing while the menu is open; they go so nothing sits beside its buttons. */
-.hud.teach-air.teach-left .pad.left {
-  transform: scale(1.12);
-}
-.hud.teach-air.teach-left .pad.right {
-  background: rgba(255, 255, 255, 0.14) !important;
-}
-.hud.teach-air .pad {
-  background: rgba(255, 207, 63, 0.82);
-  border-color: var(--ink);
-  opacity: 1;
-}
 .hud.menu-open .pad {
   visibility: hidden;
 }
@@ -1397,7 +1505,7 @@ button:focus-visible {
     grid-template-areas:
       "logo top"
       "logo play"
-      "row play";
+      "row row";
     align-items: center;
     justify-items: center;
   }
@@ -1414,9 +1522,11 @@ button:focus-visible {
     grid-area: play;
     margin: 0;
   }
+  /* Three tiles across the whole frame: half of it holds two (Wild comes with the third level). */
   .home-row {
     grid-area: row;
     margin: 0;
+    max-width: 100%;
   }
   .play {
     min-width: 180px;
@@ -1424,7 +1534,9 @@ button:focus-visible {
     font-size: 30px;
   }
   .tile {
-    min-height: 60px;
+    min-height: 52px;
+    flex-direction: row;
+    gap: 10px;
   }
 
   /* Levels: four to a row, with slim pictures. */
@@ -1472,6 +1584,15 @@ button:focus-visible {
     flex: 1 1 0;
     min-width: 0;
   }
+  /* The end: each half has its own half of the card, and its words wrap in it. */
+  .end-card .result-main,
+  .end-card .result-side {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .end-next {
+    margin-top: 4px;
+  }
   .big-stars {
     font-size: 44px;
   }
@@ -1484,6 +1605,29 @@ button:focus-visible {
     flex-direction: row;
     align-items: center;
     padding: 18px 64px 18px 18px;
+  }
+}
+
+/* The shortest: every star and time won, and the names on two lines, still fit. */
+@media (max-height: 300px) {
+  .screen.map .card {
+    padding: 2px 8px;
+  }
+  .screen.map .card canvas {
+    height: 15px;
+    margin: 1px 0;
+  }
+  .card-name {
+    font-size: 11px;
+  }
+  .card .stars {
+    font-size: 15px;
+  }
+}
+/* Beside the longest of names, six buggies stand in two rows. */
+@media (max-height: 460px) and (max-width: 760px) {
+  .shelf.cars {
+    grid-template-columns: repeat(3, var(--cell));
   }
 }
 

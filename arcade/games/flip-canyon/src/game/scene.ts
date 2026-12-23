@@ -5,12 +5,14 @@
 import { groundAt, SURFACE, type Track } from "../sim/track.ts"
 import { gateReady, moverAt, plankDelay, type Sim } from "../sim/sim.ts"
 import type { Vehicle } from "../sim/vehicles.ts"
-import { type Art, drawSprite, type PropKind } from "./art.ts"
+import { type Art, drawSprite, headAt, type Mood, type PropKind } from "./art.ts"
+import { barAngle, type Show } from "./shows.ts"
 import type { Backdrop } from "./backdrop.ts"
 import type { Camera, Frame } from "./camera.ts"
 import type { Particles } from "./particles.ts"
 import type { Look, Paint, Palette, WheelSet } from "./theme.ts"
 
+export type { Mood }
 export type WheelPose = { x: number; y: number; spin: number }
 export type Pose = {
   x: number
@@ -24,6 +26,10 @@ export type Pose = {
   /** The driver's head lags the body a little (metres, chassis frame). */
   headX: number
   headY: number
+  /** How the driver feels, for how long the run has gone on, and how fast the buggy turns. */
+  mood: Mood
+  age: number
+  turn: number
 }
 
 export const emptyPose = (): Pose => ({
@@ -39,6 +45,9 @@ export const emptyPose = (): Pose => ({
   squash: 0,
   headX: 0,
   headY: 0,
+  mood: "calm",
+  age: 0,
+  turn: 0,
 })
 
 export type Rider = {
@@ -138,6 +147,8 @@ export type SceneInput = {
   readonly seed: number
   /** Seconds since each spring last launched, for its bounce. */
   readonly springAge: readonly number[]
+  /** Seconds since each flip gate's bar went up, and since it last turned a buggy back, and how. */
+  readonly gateAge: readonly { readonly open: number; readonly shut: number; readonly show: Show }[]
   /** Planks' fall times are in sim ticks. */
   readonly tick: number
 }
@@ -437,14 +448,18 @@ export function drawScene(input: SceneInput): void {
   // Flip gates: a striped bar between posts, a turning arrow on it; up and out of the way once a flip has opened it.
   track.flipGates.forEach((gate, i) => {
     if (gate.x < left - 5 || gate.x > right + 5) return
-    drawFlipGate(ctx, p, gate.x, gate.y, i < sim.gatesOpen, i === sim.gatesOpen && gateReady(sim))
+    const age = input.gateAge[i]
+    // Up in a third of a second, a little too far and back; a shut one shakes when it is met.
+    const up = i < sim.gatesOpen ? Math.min(1, (age?.open ?? 9) / 0.34) : 0
+    const angle = up > 0 ? (Math.PI / 2) * (up + Math.sin(up * Math.PI) * 0.12) : age ? barAngle(age.show, age.shut) : 0
+    drawFlipGate(ctx, p, gate.x, gate.y, angle, up, i < sim.gatesOpen || gateReady(sim), input.time)
   })
   if (track.finishX > left - 5 && track.finishX < right + 5) {
     drawSprite(ctx, art.pickup("flag", p), track.finishX - 1.86, track.finishY - 0.1)
   }
 
   // Buggies: ghosts first, the player last.
-  for (const rider of input.riders) drawRider(ctx, art, rider)
+  for (const rider of input.riders) drawRider(ctx, art, rider, camera.calm)
 
   input.particles.draw(ctx, left, right)
   ctx.setTransform(1, 0, 0, 1, 0, 0)
@@ -540,45 +555,53 @@ function drawJets(ctx: CanvasRenderingContext2D, x: number, y: number, width: nu
   }
 }
 
-function drawFlipGate(ctx: CanvasRenderingContext2D, p: Palette, x: number, y: number, open: boolean, ready: boolean): void {
+/**
+ * A bar across the road on a post, `angle` from level, `up` 0 to 1 as it
+ * opens; and over it a little buggy that turns over and over: what opens it.
+ */
+function drawFlipGate(ctx: CanvasRenderingContext2D, p: Palette, x: number, y: number, angle: number, up: number, lit: boolean, time: number): void {
   ctx.strokeStyle = p.outline
   ctx.lineWidth = 0.1
-  // The post and its lamp: a ring with an arrow round it, lit when the way is clear.
   ctx.fillStyle = "#f4f4f8"
   ctx.beginPath()
   ctx.roundRect(x - 0.14, y - 0.1, 0.28, 3.5, 0.1)
   ctx.fill()
   ctx.stroke()
-  // The bar: across the road, or straight up.
+  // The bar hangs at the post and reaches back over the road.
   ctx.save()
-  ctx.translate(x, y + (open ? 3.2 : 1.1))
-  if (open) ctx.rotate(Math.PI / 2)
-  for (let k = 0; k < 5; k++) {
+  ctx.translate(x, y + 1.1 + up * 0.5)
+  ctx.rotate(-angle)
+  for (let k = 0; k < 4; k++) {
     ctx.fillStyle = k % 2 === 0 ? "#ff4f5e" : "#ffffff"
-    ctx.fillRect(-1.5 + k * 0.6, -0.17, 0.6, 0.34)
+    ctx.fillRect(-2 + k * 0.6, -0.17, 0.6, 0.34)
   }
   ctx.beginPath()
-  ctx.roundRect(-1.5, -0.17, 3, 0.34, 0.1)
+  ctx.roundRect(-2, -0.17, 2.4, 0.34, 0.1)
   ctx.stroke()
   ctx.restore()
-  const lit = open || ready
   ctx.fillStyle = lit ? "#5ee87a" : "#ffcf3f"
   ctx.beginPath()
-  ctx.arc(x, y + 4, 0.72, 0, Math.PI * 2)
+  ctx.arc(x, y + 4.1, 0.92, 0, Math.PI * 2)
   ctx.fill()
   ctx.stroke()
   ctx.strokeStyle = "#1f1a2e"
-  ctx.lineWidth = 0.15
+  ctx.lineWidth = 0.1
   ctx.beginPath()
-  ctx.arc(x, y + 4, 0.38, 0.5, Math.PI * 1.8)
+  ctx.arc(x, y + 4.1, 0.7, 0.6, Math.PI * 1.75)
   ctx.stroke()
+  ctx.save()
+  ctx.translate(x, y + 4.1)
+  ctx.rotate(lit ? 0 : time * 3)
   ctx.fillStyle = "#1f1a2e"
   ctx.beginPath()
-  ctx.moveTo(x + 0.55, y + 4)
-  ctx.lineTo(x + 0.12, y + 3.92)
-  ctx.lineTo(x + 0.42, y + 3.55)
-  ctx.closePath()
+  ctx.roundRect(-0.38, -0.08, 0.76, 0.2, 0.07)
+  ctx.roundRect(-0.16, 0.08, 0.34, 0.2, 0.08)
+  for (const wx of [-0.22, 0.22]) {
+    ctx.moveTo(wx + 0.13, -0.14)
+    ctx.arc(wx, -0.14, 0.13, 0, Math.PI * 2)
+  }
   ctx.fill()
+  ctx.restore()
 }
 
 function drawIce(ctx: CanvasRenderingContext2D, pts: number[], from: number, to: number, p: Palette): void {
@@ -675,7 +698,7 @@ function drawLoopRing(ctx: CanvasRenderingContext2D, cx: number, cy: number, tra
 
 // ─── A buggy ─────────────────────────────────────────────────────────────────
 
-export function drawRider(ctx: CanvasRenderingContext2D, art: Art, rider: Rider): void {
+export function drawRider(ctx: CanvasRenderingContext2D, art: Art, rider: Rider, calm = false): void {
   const { pose, vehicle } = rider
   ctx.globalAlpha = rider.alpha
   const c = pose.c
@@ -738,9 +761,12 @@ export function drawRider(ctx: CanvasRenderingContext2D, art: Art, rider: Rider)
   }
   const squash = pose.squash
   drawSprite(ctx, art.body(vehicle, rider.paint, rider.decal), pose.x, pose.y, c, s, 1 + squash * 0.5, 1 - squash)
-  const hx = -0.04 + pose.headX
-  const hy = 0.7 * (1 - squash) + pose.headY
-  drawSprite(ctx, art.head(vehicle, rider.paint), pose.x + c * hx - s * hy, pose.y + s * hx + c * hy, c, s)
+  const seat = headAt(vehicle.look.shape, pose.mood, pose.age, pose.turn, calm)
+  const hx = -0.04 + pose.headX + seat.x
+  const hy = 0.7 * (1 - squash) + pose.headY + seat.y
+  const tc = Math.cos(seat.tilt)
+  const ts = Math.sin(seat.tilt)
+  drawSprite(ctx, art.head(vehicle, rider.paint, pose.mood), pose.x + c * hx - s * hy, pose.y + s * hx + c * hy, c * tc - s * ts, s * tc + c * ts)
   if (rider.marker) {
     ctx.fillStyle = rider.marker
     ctx.strokeStyle = "#1f1a2e"

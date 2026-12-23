@@ -4,8 +4,13 @@
 
 export type Frame = { width: number; height: number; safeTop: number; safeBottom: number }
 
-/** The buggy's middle keeps this far (m) from the left edge. */
+/** The buggy's middle keeps this far (m) from the left edge; on an upright phone a little more. */
 export const EDGE = 2
+const EDGE_UPRIGHT = 3
+/** Bumper to bumper, in metres, and the fewest pixels that may be: on an upright screen, and on its side. */
+export const BUGGY_LONG = 2.72
+export const BUGGY_PX = 56
+const BUGGY_PX_WIDE = 40
 
 export class Camera {
   x = 0
@@ -23,10 +28,19 @@ export class Camera {
   /** Where the buggy sits vertically, as a fraction of the screen below centre (menus put it low). */
   lower = 0
 
-  /** The base scale for a screen: about 15 m across a phone held upright, more on a laptop. */
+  static upright(frame: Frame): boolean {
+    return frame.height > frame.width * 1.2
+  }
+
+  /** The base scale for a screen: about 13 m across a phone held upright, more on a laptop. A short frame shows less sky rather than a tiny buggy. */
   static basePpm(frame: Frame): number {
     const usable = frame.height - frame.safeTop - frame.safeBottom
-    return Math.min(frame.width / 13.5, usable / 16)
+    return Math.min(frame.width / 13.5, Math.max(usable / 16, Math.min(usable / 11, 20)))
+  }
+
+  /** How far the camera may pull back: never so far that the buggy is a speck. */
+  static leastZoom(frame: Frame): number {
+    return Math.min(1, (Camera.upright(frame) ? BUGGY_PX : BUGGY_PX_WIDE) / BUGGY_LONG / Camera.basePpm(frame))
   }
 
   snap(x: number, y: number, frame: Frame): void {
@@ -50,22 +64,23 @@ export class Camera {
     // Upright phones: show more of what lies below and ahead.
     const usable = frame.height - frame.safeTop - frame.safeBottom
     const visibleH = usable / (Camera.basePpm(frame) * this.zoom)
-    const portrait = frame.height > frame.width * 1.2
-    // Controls sit at the bottom; keep the buggy above them.
-    return (portrait ? visibleH * 0.13 : visibleH * 0.06) + visibleH * this.lower
+    // Controls sit at the bottom; keep the buggy above them, and no more bare earth than that needs.
+    return (Camera.upright(frame) ? visibleH * 0.24 : visibleH * 0.06) + visibleH * this.lower
   }
 
   /**
    * `ahead`: the far side of a crossing coming up (a gap, a ferry, a lift).
    * The camera pulls back and leads until it is on screen, so a child sees
    * where the platform goes and where to land before committing.
+   * `rest`: the arch at the end, once it is reached: the camera stays there.
    */
-  update(dt: number, x: number, y: number, vx: number, vy: number, frame: Frame, airborne = false, ahead: { x: number; y: number } | null = null): void {
+  update(dt: number, x: number, y: number, vx: number, vy: number, frame: Frame, airborne = false, ahead: { x: number; y: number } | null = null, rest: { x: number; y: number } | null = null): void {
     const speed = Math.sqrt(vx * vx + vy * vy)
     const range = this.calm ? 0.12 : 0.28
     const t = Math.min(1, Math.max(0, (speed - 7) / 18))
     // In the air, pull back further so the landing is in view (most on an upright phone).
-    const portrait = frame.height > frame.width * 1.2
+    const portrait = Camera.upright(frame)
+    const least = Camera.leastZoom(frame)
     const air = airborne ? (portrait ? 0.14 : 0.08) : 0
     let wantZoom = 1 - range * t * t * (3 - 2 * t) - (this.calm ? air * 0.5 : air)
     const visibleAtBase = frame.width / Camera.basePpm(frame)
@@ -74,19 +89,27 @@ export class Camera {
     if (ahead) {
       // The buggy a tenth of the way in, the far side 2 m inside the right edge.
       const span = Math.max(0, ahead.x + 2 - x) / 0.85
-      const zoomFor = Math.max(0.4, Math.min(1, visibleAtBase / span))
+      const zoomFor = Math.min(1, visibleAtBase / span)
       if (zoomFor < wantZoom) wantZoom = zoomFor
       wantLead = Math.max(wantLead, (visibleAtBase / wantZoom) * 0.4)
       wantRise = Math.max(-4, Math.min(4, (ahead.y - y) * 0.5))
     }
+    if (rest) {
+      // Room for the arch and the whole slide to a stop.
+      wantZoom = Math.min(1, visibleAtBase / 17)
+      wantLead = rest.x - x
+      wantRise = 0
+    }
+    wantZoom = Math.max(least, wantZoom)
     this.zoom += (wantZoom - this.zoom) * Math.min(1, dt * (this.calm ? 0.8 : ahead ? 2.4 : airborne ? 1.2 : 1.6))
     this.ppm = Camera.basePpm(frame) * this.zoom
 
-    this.lead += (wantLead - this.lead) * Math.min(1, dt * (this.calm ? 1.2 : 2.2))
+    this.lead += (wantLead - this.lead) * Math.min(1, dt * (rest ? 9 : this.calm ? 1.2 : 2.2))
     this.rise += (wantRise - this.rise) * Math.min(1, dt * 2)
     // The buggy stays wholly in the frame, however fast the far side pulls the camera on.
     const half = frame.width / this.ppm / 2
-    this.lead = Math.min(this.lead, half - EDGE)
+    this.lead = Math.min(this.lead, half - (portrait ? EDGE_UPRIGHT : EDGE))
+    if (rest) this.lead = Math.max(this.lead, -half + EDGE)
     this.x = x + this.lead
 
     const targetY = y + this.rise + this.biasFor(frame)

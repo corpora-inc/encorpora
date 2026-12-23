@@ -60,11 +60,11 @@ function solve(level: LevelRef): { gas: Drive; best: Drive; stars: [number, numb
   const stars = starTimes(level.number, gas.ticks / TICK_HZ, runs.map((r) => r.ticks / TICK_HZ))
   console.log(`level ${String(level.number).padStart(2)} ${level.data.name.padEnd(17)} gas ${(gas.ticks / TICK_HZ).toFixed(1)} s; flips ${(best.ticks / TICK_HZ).toFixed(1)} s with ${best.flips} (${runs.length} runs); stars [${stars.join(", ")}]`)
   if (best.ticks / TICK_HZ > stars[0]) throw new Error(`level ${level.number}: no run earns three stars`)
-  // The proof that it can be finished: gas alone at first; past the first flip gate, a child who presses anything in the air.
+  // The proof that it can be finished in good time: gas alone at first; past the first flip gate, a child who tries a flip in one jump in three.
   let plain: Drive | null = track.flipGates.length === 0 ? gas : null
   // The quickest of eight such children, or the first of more to finish.
   for (let seed = 1; track.flipGates.length > 0 && seed < 40 && (seed <= 8 || !plain); seed++) {
-    const run = drive(track, scout, { flips: false, fumbles: true, seed })
+    const run = drive(track, scout, { flips: true, error: 0.12, skip: 0.67, seed })
     if (run && (!plain || run.ticks < plain.ticks)) plain = run
   }
   return { gas: plain ?? best, best, stars }

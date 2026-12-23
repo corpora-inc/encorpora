@@ -1,5 +1,6 @@
-// The road asks for a flip, and helps: gas alone opens no gate, a flip opens
-// it, and after two misses any lean in the air is enough.
+// The road asks for a flip, and helps: a flip opens a gate, after two misses
+// any lean in the air is enough, and after four the bar goes up by itself
+// (who gets how far, and for how many stars: fair.test.ts).
 
 import assert from "node:assert/strict"
 import { test } from "node:test"
@@ -8,7 +9,7 @@ import { LEVELS, type LevelRef, trackOf } from "./levels.ts"
 import { drive, seeded } from "./sim/driver.ts"
 import { BACK, createSim, GAS, type Sim, step, TICK_HZ } from "./sim/sim.ts"
 import { VEHICLES, type Vehicle } from "./sim/vehicles.ts"
-import { wildLevel } from "./wild.ts"
+import { FINDS, wildLevel } from "./wild.ts"
 
 const scout = VEHICLES[0] as Vehicle
 
@@ -23,18 +24,10 @@ test("from level 4 on every road has a flip gate, with a flag before it to go ba
   }
 })
 
-test("gas alone finishes the first three levels and none after, nor any wild canyon", () => {
+test("gas alone meets a gate from level 4 on, and in every wild canyon, and never opens it at the first try", () => {
   for (const level of [...LEVELS, wildLevel(1), wildLevel(2), wildLevel(3)]) {
     const run = drive(trackOf(level), scout, { flips: false })
-    assert.equal(run !== null, level.number < 4 && level.world < 3, `${level.data.name}`)
-  }
-})
-
-test("a careful driver finishes every level, and one who presses anything in the air does too", () => {
-  for (const level of LEVELS) {
-    const track = trackOf(level)
-    assert.ok([1, 2, 3, 4].some((seed) => drive(track, scout, { flips: true, error: 0.06, seed })), `careful, level ${level.number}`)
-    assert.ok([1, 2, 3, 4, 5, 6].some((seed) => drive(track, scout, { flips: false, fumbles: true, seed })), `careless, level ${level.number}`)
+    assert.equal((run?.misses ?? 0) > 0, level.number > 3 || level.world > 2, `${level.data.name}`)
   }
 })
 
@@ -46,7 +39,7 @@ test("after two misses the gate opens for a short lean", () => {
   for (let t = 0; t < 90 * TICK_HZ && opened < 0; t++) {
     const lean = sim.gateMisses >= 2 && sim.wheelAir > 20 && pressed < 16
     if (lean) pressed++
-    step(sim, lean ? BACK : GAS)
+    step(sim, lean ? GAS | BACK : GAS)
     if (sim.gatesOpen > 0) opened = sim.gateMisses
     sim.events.length = 0
   }
@@ -91,7 +84,7 @@ function goesOn(sim: Sim, seed: number, seconds: number): boolean {
 
 test("from every flag, in every buggy, a careless child can always go on", () => {
   const stuck: string[] = []
-  for (const level of [...LEVELS, ...Array.from({ length: 24 }, (_, i) => wildLevel(i + 1))]) {
+  for (const level of [...LEVELS, ...Array.from({ length: 24 }, (_, i) => wildLevel(i + 1)), ...FINDS.filter((f) => f.at > 24).map((f) => wildLevel(f.at))]) {
     const flags = trackOf(level).checkpoints.length
     for (const vehicle of level.world < 3 ? VEHICLES : [VEHICLES[level.number % VEHICLES.length] as Vehicle]) {
       for (let flag = 0; flag < flags; flag++) if (!goesOn(atFlag(level, vehicle, flag), flag + 1, 150)) stuck.push(`${level.data.name} flag ${flag + 1} ${vehicle.name}`)
