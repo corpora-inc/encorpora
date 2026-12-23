@@ -421,7 +421,8 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
       // One word for the whole of a chain, and a grander one when it goes on and on.
       if (chain === 3) r.chainWord = speaker.say("chain")
       else if (chain === 6) r.chainWord = speaker.say("bigChain")
-      hud.shout(chainCall(r.chainWord || speaker.say("chain"), mult), performance.now(), { big: chain >= 6, gold: mult > 1 })
+      const { text, more } = chainCall(r.chainWord || speaker.say("chain"), chain)
+      hud.shout(text, performance.now(), { big: chain >= 6, more, gold: mult > 1 })
     }
     checkGoals(r)
   }

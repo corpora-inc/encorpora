@@ -33,7 +33,9 @@ import { fileURLToPath } from "node:url"
 
 import { startDevhost } from "../../../devhost/src/server.ts"
 import { fullSave } from "../src/full.ts"
-import { JAR_IDS, JARS } from "../src/sim/jars.ts"
+import { emptySave } from "../src/save.ts"
+import { Game } from "../src/sim/game.ts"
+import { JAR_IDS, JARS, jarById } from "../src/sim/jars.ts"
 
 const HERE = fileURLToPath(new URL("..", import.meta.url))
 const PLAYWRIGHT = join(HERE, "..", "..", "check", "node_modules", "playwright", "index.mjs")
@@ -59,6 +61,12 @@ const SLACK = { px: 2, grow: 0.06 }
 const WIDE_FONT = `*, *::before, *::after { font-family: Verdana, "DejaVu Sans", sans-serif !important; }`
 /** Everything won, in every jar: the most a screen has to show. */
 const LATE = { ...fullSave(), stars: { pantry: 4095, teacup: 4095, moon: 511, storm: 511, honey: 63, globe: 7 }, best: { pantry: 128_400, teacup: 90_200, moon: 71_000, storm: 65_300, honey: 41_000, globe: 39_900 }, oldBest: { pantry: 1_512_000, teacup: 104_800, moon: 88_300, storm: 80_100, honey: 52_600, globe: 47_700 }, dragons: { pantry: 21, teacup: 9, moon: 12, storm: 4, honey: 3, globe: 2 }, merges: 18_000, streak: { last: "2026-12-20", days: 60 }, told: [] }
+/** The Pantry's third star won on another day; its jar, left in the middle, has made a Hoppit since, and no chain. */
+const THREE_STARS = (() => {
+  const game = new Game({ jar: jarById("pantry"), seed: 3 }).keep()
+  const stats = { ...game.stats, score: 240, drops: 30, merges: 9, highest: 4, bestChain: 1 }
+  return { ...emptySave(), stars: { pantry: 0b100 }, met: 0b11111, runs: 3, turns: { pantry: 1 }, last: { pantry: 4 }, seen: 3, kept: { pantry: { turn: 1, day: "", stars: 0b100, best: 0, set: 0, mate: "", game: { ...game, stats } } } }
+})()
 const SHOTS = join(HERE, ".check", "layout")
 
 type Frame = {
@@ -212,6 +220,23 @@ function measure(rules: { minTarget: number; slack: number; grow: number }): str
     for (const run of runs) if (overlap(dragon, run.box)) problems.push(`covered  the title's dragon (${at(dragon)}) by "${run.text}" (${at(run.box)})`)
     for (const c of controls) if (overlap(dragon, boxOf(c.getBoundingClientRect()))) problems.push(`covered  the title's dragon by "${name(c)}"`)
   }
+  // The stars on a run's card, in grey: won now, won before and still to win are three different things, in that order.
+  const grey = (el: Element) => {
+    const style = getComputedStyle(el)
+    const colors = [...`${style.backgroundColor} ${style.backgroundImage}`.matchAll(/rgba?\(([^)]+)\)/g)].map((m) => (m[1] ?? "").split(",").map(Number)).filter((c) => c[3] !== 0)
+    const light = colors.reduce((sum, [cr = 0, cg = 0, cb = 0, a = 1]) => sum + (0.299 * cr + 0.587 * cg + 0.114 * cb) * a + 28 * (1 - a), 0) / Math.max(1, colors.length)
+    return light * Number(style.opacity) + 28 * (1 - Number(style.opacity))
+  }
+  const greys = (selector: string) => [...document.querySelectorAll(`.result-card .goal-row${selector} > .star`)].filter(shown).map(grey)
+  const now = greys(".done")
+  const was = greys(".before")
+  const open = greys(".open")
+  const apart = (a: number[], b: number[], what: string) => {
+    if (a.length > 0 && b.length > 0 && Math.min(...a) - Math.max(...b) < 35) problems.push(`stars    ${what}: ${px(Math.min(...a))} and ${px(Math.max(...b))} in grey`)
+  }
+  apart(now, was, "won now and won before look alike")
+  apart(was, open, "won before looks like one still to win")
+  apart(now, open, "won now looks like one still to win")
   // A hint points at what it is about, and never lies over its picture.
   for (const hint of document.querySelectorAll(".coach-dot")) {
     if (!shown(hint)) continue
@@ -466,6 +491,22 @@ async function main(): Promise<void> {
     await twice(".revive-card .secondary", "summary", false)
     await sweep("card, late")
     await twice(".result-actions .round", "home", false)
+
+    // A star won now, one won before, and one still to win, on one card: a jar left in the middle, that has just made its first Hoppit.
+    await host$(`seedSave(${JSON.stringify(THREE_STARS)})`)
+    await game().waitForSelector('.screen.home .play[aria-label="Play Pantry Jar"] ~ .home-jar .kept')
+    await page.waitForTimeout(1500)
+    await game().click(".screen.home .play")
+    await game().waitForSelector(".hud:not([hidden])")
+    await overflow()
+    if (await game().evaluate(() => document.querySelector(".screen.revive") !== null)) {
+      await awake()
+      await game().click(".revive-card .secondary, .revive-card .primary")
+    }
+    await game().waitForSelector(".screen.summary .result-card")
+    const looks = await game().evaluate(() => [...document.querySelectorAll(".result-card .goal-row")].map((el) => ["done", "before", "open"].find((c) => el.classList.contains(c)) ?? "?").join(" "))
+    if (looks !== "done open before") failures.push(`the card of three stars shows "${looks}"`)
+    await sweep("card, three stars")
   } finally {
     await browser.close()
     await host.close()

@@ -1,6 +1,6 @@
 // What sits over a run: the menu button, the score, the jar's three goals,
 // what comes next, the power (or the magic filling toward one), calls
-// ("Chain ×4"), and on a first run a finger that shows what to do. No play
+// ("Tumble! 4 in a chain"), and on a first run a finger that shows what to do. No play
 // clock: the host's bar shows the time left.
 
 import type { PowerKind } from "../sim/game.ts"

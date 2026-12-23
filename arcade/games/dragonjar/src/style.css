@@ -1570,13 +1570,13 @@ button.page.along {
 .goal-row.done {
   color: var(--cream);
 }
-/* Won on another day: still the child's, but not what this run did. */
+/* Won on another day: still the child's, a gold star like the rest, only quieter than one this run won. Never fainter than a star still to win. */
 .goal-row.before {
-  color: var(--soft);
+  color: var(--cream);
 }
 .star.was {
-  opacity: 0.4;
-  filter: saturate(0.6);
+  background: var(--gold);
+  opacity: 0.62;
 }
 .goal-row.fresh .star {
   animation: pop 520ms ease-out both;
