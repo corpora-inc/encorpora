@@ -1,9 +1,0 @@
-{
-  "name": "encorpora/arcade/games/jellygust",
-  "targets": {
-    "build": {
-      "cache": true,
-      "outputs": ["{projectRoot}/dist"]
-    }
-  }
-}

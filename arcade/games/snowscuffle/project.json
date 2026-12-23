@@ -1,9 +1,0 @@
-{
-  "name": "encorpora/arcade/games/snowscuffle",
-  "targets": {
-    "build": {
-      "cache": true,
-      "outputs": ["{projectRoot}/dist"]
-    }
-  }
-}
