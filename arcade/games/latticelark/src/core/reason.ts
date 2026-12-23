@@ -14,6 +14,8 @@ export type Reason = {
   /** Filled squares that step forward, one after another. */
   readonly roll: readonly number[]
   readonly beams: readonly Beam[]
+  /** The number cannot go at all where the beams reach: those squares are struck out. */
+  readonly strike: boolean
   /** The square it is all about, or -1. */
   readonly goal: number
   /** The number that belongs there, or 0. */
@@ -25,11 +27,11 @@ export type Lesson = Reason & { /** The kind of group it teaches; "all" where se
 export function reasonFor(shape: Shape, val: readonly number[], hint: Hint): Reason {
   if (hint.clear >= 0) {
     const twins = hint.why.cells.filter((c) => c !== hint.clear)
-    return { roll: [hint.clear, ...twins], beams: twins.map((from) => ({ from, to: [hint.clear] })), goal: -1, digit: 0 }
+    return { roll: [hint.clear, ...twins], beams: twins.map((from) => ({ from, to: [hint.clear] })), strike: false, goal: -1, digit: 0 }
   }
   const step = hint.step
-  if (!step) return { roll: [], beams: [], goal: -1, digit: 0 }
-  if (step.tech === "last" || step.tech === "only") return { roll: step.because.filter((c) => val[c]), beams: [], goal: step.put?.cell ?? -1, digit: step.put?.digit ?? 0 }
+  if (!step) return { roll: [], beams: [], strike: false, goal: -1, digit: 0 }
+  if (step.tech === "last" || step.tech === "only") return { roll: step.because.filter((c) => val[c]), beams: [], strike: false, goal: step.put?.cell ?? -1, digit: step.put?.digit ?? 0 }
   if (step.put) {
     // The only place: every other empty square of the group is struck out by a number that sees it.
     const { cell, digit } = step.put
@@ -40,11 +42,11 @@ export function reasonFor(shape: Shape, val: readonly number[], hint: Hint): Rea
       const from = (step.because.find((b) => (shape.sees[b] as readonly boolean[])[c]) ?? (shape.peers[c] as readonly number[]).find((p) => val[p] === digit)) as number | undefined
       if (from !== undefined) reach.set(from, [...(reach.get(from) ?? []), c])
     }
-    return { roll: [], beams: [...reach].map(([from, to]) => ({ from, to })), goal: cell, digit }
+    return { roll: [], beams: [...reach].map(([from, to]) => ({ from, to })), strike: true, goal: cell, digit }
   }
   // Numbers ruled out: from the squares that hold them between them, to where they can no longer be.
-  const targets = step.out.map((o) => o.cell)
-  return { roll: [], beams: step.because.flatMap((from) => (targets.some((c) => (shape.sees[from] as readonly boolean[])[c]) ? [{ from, to: targets.filter((c) => (shape.sees[from] as readonly boolean[])[c]) }] : [])), goal: -1, digit: 0 }
+  const targets = step.out.map((o) => o.cell).filter((c) => !step.because.includes(c))
+  return { roll: [], beams: step.because.flatMap((from) => (targets.some((c) => (shape.sees[from] as readonly boolean[])[c]) ? [{ from, to: targets.filter((c) => (shape.sees[from] as readonly boolean[])[c]) }] : [])), strike: false, goal: -1, digit: 0 }
 }
 
 /** A lesson about one square: a group with only that square empty, or numbers round it that leave it one. */
@@ -55,7 +57,7 @@ export function lessonAt(shape: Shape, val: readonly number[], cell: number, see
   const digit = only(cand)
   const full = (shape.unitsOf[cell] as readonly number[]).map((u) => shape.units[u] as Shape["units"][number]).filter((u) => u.cells.every((c) => c === cell || val[c]))
   const unit = full.find((u) => !seen.has(u.kind)) ?? full[0]
-  if (unit) return { kind: unit.kind, cells: unit.cells, roll: unit.cells.filter((c) => c !== cell), beams: [], goal: cell, digit }
+  if (unit) return { kind: unit.kind, cells: unit.cells, roll: unit.cells.filter((c) => c !== cell), beams: [], strike: false, goal: cell, digit }
   const met = new Set<number>()
   const roll = (shape.peers[cell] as readonly number[]).filter((p) => {
     const v = val[p] as number
@@ -63,7 +65,7 @@ export function lessonAt(shape: Shape, val: readonly number[], cell: number, see
     met.add(v)
     return true
   })
-  return { kind: "all", cells: [...roll, cell], roll, beams: [], goal: cell, digit }
+  return { kind: "all", cells: [...roll, cell], roll, beams: [], strike: false, goal: cell, digit }
 }
 
 /** The best lesson on the board now: a row, a column and a box each once before any comes again. */

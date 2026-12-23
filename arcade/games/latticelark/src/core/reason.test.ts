@@ -40,6 +40,29 @@ test("every hint can be seen without a word: what is shown is enough to know the
   assert.ok(seen.size >= 8, [...seen].join())
 })
 
+test("a square is struck out only where the number cannot go at all: never one a hint is about, nor one that loses only a note", () => {
+  let ruled = 0
+  for (const kind of KINDS) {
+    for (let t = 0; t < 4; t++) {
+      const d = deal(kind, t, 33)
+      const p = new Play(d.shape, d.givens, d.solution)
+      while (!p.won) {
+        const h = p.hint()
+        assert.ok(h)
+        const r = reasonFor(p.shape, p.val, h)
+        if (r.strike) for (const b of r.beams) for (const c of b.to) assert.notEqual(p.solution[c], r.digit, `${kindKey(kind)}: ${h.tech} strikes out the right square`)
+        if (h.step && !h.step.put) {
+          ruled++
+          assert.equal(r.strike, false, h.tech)
+          for (const b of r.beams) for (const c of b.to) assert.ok(!h.why.cells.includes(c), `${h.tech}: the squares it is about do not reach for each other`)
+        }
+        p.follow(h)
+      }
+    }
+  }
+  assert.ok(ruled > 50)
+})
+
 test("two that meet are shown reaching for each other", () => {
   const d = deal({ size: 4, pattern: "plain", tier: 1 }, 0, 8)
   const p = new Play(d.shape, d.givens, d.solution)

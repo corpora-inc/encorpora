@@ -682,7 +682,7 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
       if (out.clash.length > 0) {
         sound.clash(out.digit)
         // The two reach for each other, so that it is plain which two.
-        stage.show({ roll: [], beams: out.clash.map((from) => ({ from, to: [out.cell] })), goal: -1, digit: 0 })
+        stage.show({ roll: [], beams: out.clash.map((from) => ({ from, to: [out.cell] })), strike: false, goal: -1, digit: 0 })
         twinsFor = 1.9
         stage.perch.do("tilt")
       } else sound.put(out.digit, play.fullness(out.cell))
