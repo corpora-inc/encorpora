@@ -21,8 +21,15 @@ export function record(who: Who, yard: number, wins: number, losses: number, n: 
 }
 /** Hands that do not look, at the pace that suits them best. */
 export const best = (who: Who, yard: number, wins: number, losses: number, n: number): number => (who in KIDS ? record(who, yard, wins, losses, n).won : Math.max(...BEATS.map((beat) => record(who, yard, wins, losses, n, beat).won)))
+/** The rest of the hands that do not look, whichever does best. */
+const REST = ["taps", "pulls", "one key", "two throws", "one place"] as const satisfies readonly MindlessId[]
 export function strengths(n: number): (string | number)[][] {
-  const who: readonly Who[] = [...(Object.keys(KIDS) as KidId[]), ...MINDLESS]
-  const pct = (w: Who, y: number, wins: number) => Math.round((best(w, y, wins, 0, n) / n) * 100)
-  return [["Yard", ...who, "seconds"], ["---", ...who.map(() => "---"), "---"], ...YARDS.flatMap((y, i) => [0, 20].map((wins) => [`${y.name}${wins ? ", all wins in" : ""}`, ...who.map((w) => pct(w, i, wins)), Math.round(record("middling", i, wins, 0, n).seconds)]))]
+  const kids = Object.keys(KIDS) as KidId[]
+  const blind = MINDLESS.filter((m) => !(REST as readonly string[]).includes(m))
+  const pct = (won: number) => Math.round((won / n) * 100)
+  return [
+    ["Yard", ...kids, ...blind, "other blind hands", "seconds"],
+    ["---", ...[...kids, ...blind, "", ""].map(() => "---")],
+    ...YARDS.flatMap((y, i) => [0, 12].map((wins) => [`${y.name}${wins ? ", all wins in" : ""}`, ...[...kids, ...blind].map((w) => pct(best(w, i, wins, 0, n))), pct(Math.max(...REST.map((w) => best(w, i, wins, 0, n)))), Math.round(record("middling", i, wins, 0, n).seconds)])),
+  ]
 }

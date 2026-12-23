@@ -49,13 +49,19 @@ for (const last of [...looks].sort((a, b) => b.name.length - a.name.length)) {
   if (WARDROBE.nextGift(full, new Set())) break
 }
 
-await walkGame({ dir: new URL("..", import.meta.url), name: "layout", query: "remaining=3000&balance=700" }, async (w) => {
+await walkGame({ dir: new URL("..", import.meta.url), name: "layout", query: "remaining=3000&balance=700", marks: ".flags i" }, async (w) => {
   await w.see(".screen.home .play")
   await w.sweep("title, first")
   await w.tap(".screen.home .play")
   await w.see(".hud:not([hidden])")
   await w.host("pause()")
   await w.sweep("in play")
+  await w.host("resume()")
+  // Down behind the wall; and the hand of a lesson, which is up by now.
+  await w.test("T.round().duck(9)")
+  await w.rest(400)
+  await w.host("pause()")
+  await w.sweep("ducked")
   await w.host("resume()")
   await w.tap(".menu-btn")
   await w.see(".sheet:not([hidden])")

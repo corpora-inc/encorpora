@@ -1,28 +1,18 @@
 #!/usr/bin/env node
-// Finds how hard each yard must be for wins to fall gently from the first to
-// the last: the mean of the four simulated children, a little lower in each.
-// Prints `hard` for `core/yards.ts`.
+// How the climb goes: rounds won in a hundred by each simulated child, yard by
+// yard, new and with its wins in, and the mean of the four that aim by eye.
+// The hits to win (`goal`) and `hard` in `core/yards.ts` are set by it.
+//
+//     node tools/even.ts [rounds]
 
-import { KIDS, Player, playOut } from "../src/core/kids.ts"
-import { RIVAL_IDS } from "../src/core/rivals.ts"
-import { Scuffle } from "../src/core/sim.ts"
-import { setupFor, YARDS } from "../src/core/yards.ts"
+import { type KidId, KIDS } from "../src/core/kids.ts"
+import { record } from "../src/core/strengths.ts"
+import { YARDS } from "../src/core/yards.ts"
 
-const N = Number(process.argv[2] ?? 100)
-const mean = (i: number, level: number): number => {
-  let won = 0
-  for (const kid of Object.values(KIDS)) for (let k = 1; k <= N; k++) won += playOut(new Scuffle({ ...setupFor(i, 0, 0, RIVAL_IDS, k * 7919 + i), level }), new Player(kid, k * 31 + 5)).over === 1 ? 1 : 0
-  return won / (4 * N)
-}
-for (const [i, y] of YARDS.entries()) {
-  const want = 0.98 - (0.28 * i) / (YARDS.length - 1)
-  let lo = i === 0 ? 0 : 0.03
-  // Never quicker than its place in the row: a young child meets the slow ones first.
-  let hi = Math.min(1, 0.14 + i * 0.075)
-  for (let n = 0; n < 7; n++) {
-    const mid = (lo + hi) / 2
-    if (mean(i, mid) > want) lo = mid
-    else hi = mid
-  }
-  console.log(y.id, lo.toFixed(2), `wanted ${want.toFixed(2)}, got ${mean(i, lo).toFixed(2)}, at the gentlest ${mean(i, 0.03).toFixed(2)}`)
+const n = Number(process.argv[2] ?? 100)
+const kids = Object.keys(KIDS) as KidId[]
+for (const [i, y] of YARDS.entries()) for (const wins of [0, 12]) {
+  const won = kids.map((kid) => Math.round((100 * record(kid, i, wins, 0, n).won) / n))
+  const mean = Math.round(won.slice(0, 4).reduce((a, b) => a + b, 0) / 4)
+  console.log(y.name.padEnd(15), String(wins).padStart(2), "wins |", kids.map((kid, k) => `${kid} ${won[k]}`).join("  "), `| mean ${mean}`)
 }
