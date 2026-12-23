@@ -219,7 +219,10 @@ sounds; the game makes none of its own.
 ## Feel
 
 A finger lifts the piece above itself (half its height plus most of a cell)
-so the finger never hides where it goes; a mouse lifts it a little. The
+so the finger never hides where it goes; a mouse lifts it a little. On a phone
+held sideways the pool runs down to the edge of the glass: there the piece
+comes down to the finger as it nears the edge, so every row can be reached
+(`liftAt` in `layout.ts`). The
 ghost shows where it would land and the lines it would clear glow. While a piece is held where
 it would wake a friend, the friend peeks; a friend whose line is nearly full
 stirs. The snap
@@ -238,7 +241,8 @@ changes piece, Escape lets go (or opens the menu), H hints, Z undoes.
 1280x800, each with that device's safe-area insets, and checks that each
 control fits outside the insets, is at least 44 px and overlaps nothing, and
 that no text is cut, spills out of its control, or has something drawn over
-it. In the game's frame, `tidebloomTest.pilot = "careful"` or `"careless"`
+it. On three small phones held sideways it also drags a piece to every row with
+real touches (`node tools/layout.ts --finger` stops after that). In the game's frame, `tidebloomTest.pilot = "careful"` or `"careless"`
 plays for a script, and `tidebloomInsets` sets the insets.
 
 Commands: [`../README.md`](../README.md#commands).
