@@ -93,7 +93,7 @@ export class Lines {
 }
 const TITLES = ["All home!", "What a day!", "Every door found!", "Full house!", "Sweet dreams, hill!", "Kettles on!", "Everyone’s in!", "Slippers on!", "Room for everybody!", "A hill of friends!", "Lights in every window!", "Tea for the whole hill!", "Nobody left outside!", "Knock, knock, all found!"]
 /** Over golden daisies: every petal kept, Nod left asleep, and no pair shown by the wind. Each is so of every such hill. */
-const GOLD = ["All from memory!", "Golden, every one!", "Nod slept right through.", "Not one petal fell!", "Pure gold.", "The bees came to look.", "You kept them all in mind!", "Every petal, every door!", "He never even stirred.", "Three small suns!", "Shh. He’s still asleep.", "That’s what gold looks like."]
+const GOLD = ["Not a petal out of place!", "Golden, every one!", "Nod slept right through.", "Not one petal fell!", "Pure gold.", "The bees came to look.", "Nine petals, three times!", "Every petal, every door!", "He never even stirred.", "Three small suns!", "Shh. He’s still asleep.", "That’s what gold looks like."]
 /** Over a match won, after the first; lost; and tied. Each is so of any such match. */
 const WON = ["You found more!", "What a match!", "More of the flags are yours!", "Well found!", "Your half is the big half!", "A fine day for you!", "You knew those doors!", "Hats off to you!", "Sharp ears today!", "Look at all your homes!", "You had this hill!", "Paws up for you!"]
 const LOST = ["Good match!", "What a hill that was!", "Everybody’s home!", "Tea for everyone!", "Nobody left outside!", "Well knocked!", "A full hill! Thank you!", "Shake paws!", "That was a good one!", "Lamps on, everybody!", "Every door found!", "A hill for two!"]

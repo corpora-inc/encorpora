@@ -28,6 +28,7 @@ await walkGame({ dir: new URL("..", import.meta.url), name: "layout", query: "re
       const cross = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1
       const now = []
       for (const a of box(".hud:not([hidden]) .bubble.on")) for (const b of box(".hud-score, .menu-btn, .hud-title, .hud-left")) if (cross(a.r, b.r)) now.push("a bubble over the score or the bar")
+      for (const a of box(".hud:not([hidden]) .hud-score")) for (const b of box(".hud .bar")) if (a.r.right > b.r.right + 1) now.push("the score out of its bar")
       for (const a of box(".card .side")) {
         for (const c of box(".card")) if (a.r.left < c.r.left + 8 || a.r.right > c.r.right - 8 || a.r.top < c.r.top + 4) now.push("a score tile at the edge of its card")
         for (const b of box(".card button")) if (cross(a.r, b.r)) now.push("a score tile on a button")
@@ -125,6 +126,19 @@ await walkGame({ dir: new URL("..", import.meta.url), name: "layout", query: "re
   await w.test("T.say()")
   await w.sweep("thirty-six doors")
   await clear("thirty-six doors")
+  // The same two doors a second time: nothing is lost yet, and a petal trembles over the door.
+  await w.test("T.hill(12)")
+  await w.rest(700)
+  const other = await w.read<number>("arcadeTest.peek().mates.findIndex((m) => m !== arcadeTest.peek().mates[0])")
+  for (const card of [0, other, 0, other]) {
+    await w.test(`T.knock(${card})`)
+    await w.rest(card === other ? 400 : 300)
+  }
+  await w.host("pause()")
+  const told = await w.read<{ slips: number; told: number; telling: boolean }>("arcadeTest.peek()")
+  w.check("the same two doors again: shown, and free the first time", told.slips === 0 && told.told === 1 && told.telling, JSON.stringify([told.slips, told.told, told.telling]))
+  await w.sweep("the same two doors")
+  await w.host("resume()")
   await w.test("T.hill(37)")
   await w.rest(700)
   await w.sweep("threes")
@@ -158,6 +172,7 @@ await walkGame({ dir: new URL("..", import.meta.url), name: "layout", query: "re
   await w.test("T.walk()")
   await playing(w)
   await w.sweep("the walk")
+  await clear("the walk")
   await pilot(w, "young")
   await carded(w, "dark-card")
   await pilot(w, null)

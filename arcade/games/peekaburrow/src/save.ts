@@ -188,10 +188,10 @@ export function nextPlay(s: SaveData, day = today()): Next {
   return { mode: "hill", ...nextHill(s) }
 }
 
-/** Whether the three hills before this one were each won with a single daisy: then this one is dealt smaller. Nobody says so. */
+/** Whether the three hills before this one were won with a single daisy each, or one of them with two: then this one is dealt gently. A second daisy does not end the help at once. Nobody says so. */
 export function findsItLong(s: SaveData, index: number, moon: boolean): boolean {
   const before = (moon ? s.moon : s.day).slice(Math.max(0, index - 3), index)
-  return before.length === 3 && before.every((n) => n === 1)
+  return before.length === 3 && before.every((n) => n > 0) && before.reduce((a, b) => a + b, 0) <= 4
 }
 
 /** Hills done to open friends, today's hill, and the lantern walk. */

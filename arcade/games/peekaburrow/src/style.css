@@ -255,6 +255,9 @@ body {
 .hud-left {
   font-weight: 800;
 }
+.hud-left .part {
+  white-space: nowrap;
+}
 .hud-score {
   padding: 0 8px;
   gap: 1px;
@@ -423,6 +426,10 @@ body {
   min-width: 56px;
   padding: 0 6px;
 }
+/* Five lanterns, and clear of the first door. */
+.short.wide .lanterns canvas.icon {
+  --s: 24px;
+}
 /* The smallest phone on its side: the name goes up beside the menu, so that what is said above a friend's head, or Nod's, starts below the score. */
 @media (max-height: 345px) {
   .wide.short .bar {
@@ -440,6 +447,19 @@ body {
     font-size: 12px;
     line-height: 1.1;
     white-space: normal;
+  }
+  /* The time on a line of its own, with no dot before it. */
+  .wide.short .hud-left .part {
+    display: block;
+  }
+  .wide.short .hud-left .dot {
+    display: none;
+  }
+  .wide.short .hud-score {
+    padding: 0 6px;
+  }
+  .wide.short .lanterns canvas.icon {
+    --s: 21px;
   }
   .wide.short .strip {
     gap: 7px;

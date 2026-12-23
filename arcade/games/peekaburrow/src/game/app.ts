@@ -416,6 +416,7 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
     const key = `${what} ${g.scores} ${g.lanterns} ${g.slips} ${g.turn} ${scheme()}`
     if (all || key !== shownScore) {
       shownScore = key
+      hud.score.classList.toggle("lanterns", what === "lanterns")
       if (what === "versus") {
         const f = c.friend as Friend
         hud.score.replaceChildren(
@@ -433,7 +434,7 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
     const pairs = c.ref.mode === "walk" ? `${c.ref.pairs + g.found} found` : g.left === 0 ? "All home" : `${g.left} to find`
     // The host shows the time in its bar; a host that does not, gets it here.
     const line = arcade.settings.hostClock || arcade.clock.remaining === null ? pairs : g.setup.versus ? clockText(arcade.clock.remaining) : `${pairs} · ${clockText(arcade.clock.remaining)}`
-    if (hud.left.textContent !== line) hud.left.textContent = line
+    if (hud.left.textContent !== line) hud.left.replaceChildren(...line.split(" · ").flatMap((part, i) => [...(i > 0 ? [h("span", { class: "dot", text: " · " })] : []), h("span", { class: "part", text: part })]))
     paintNod()
   }
 
@@ -460,6 +461,12 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
     const lost = now.findLastIndex((n, i) => n < (was[i] as number))
     const which = lost >= 0 ? lost : Math.max(0, now.findLastIndex((n) => n > 0))
     view.lose(card, (q, t) => drawDaisy(q, now[which] as number, "#fff6e0", Math.max(0, (t - 0.12) / 0.7)))
+  }
+
+  /** The same doors a first time again cost nothing yet: over the door a petal trembles, slips a little way out, and holds. */
+  function warn(g: Game, card: number): void {
+    const keep = petalsLeft(g.setup, g.slips).findLast((n) => n > 0) ?? 1
+    view.lose(card, (q, t) => drawDaisy(q, keep, "#fff6e0", null, t < 0.15 || t > 0.8 ? 0 : 0.55 + 0.45 * Math.sin(t * 34)))
   }
 
   let nodMood = ""
@@ -594,7 +601,7 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
         if (t.slip) {
           if (game.lanterns !== null) sound.puff()
           tell(game, t.card)
-        }
+        } else if (t.again === "same" && game.lanterns === null) warn(game, t.card)
         const say = afterMiss(t)
         nodSays(say, { same: 1, met: 0.5, slip: 0.7, near: 0.35 }[say])
         friendSays("missYou", 0.4)
@@ -1610,9 +1617,11 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
     longest?: () => void
     /** The longest thing that can be said on this hill is said, and stays. */
     say?: () => void
+    /** Knock on this card's door. */
+    knock?: (card: number) => void
     friend?: (who: string, yard: YardId) => void
     /** Where each card is, and which go together: for a script's own taps. */
-    peek?: () => { mates: readonly number[]; done: readonly number[]; open: readonly number[]; over: string | null; turn: number; at: { x: number; y: number }[]; settled: boolean; opened: readonly boolean[]; slips: number } | null
+    peek?: () => { mates: readonly number[]; done: readonly number[]; open: readonly number[]; over: string | null; turn: number; at: { x: number; y: number }[]; settled: boolean; opened: readonly boolean[]; slips: number; told: number; telling: boolean } | null
     /** Every door's touch area. */
     touch?: () => readonly Touchable[] | null
   }
@@ -1637,6 +1646,7 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
     bubble(ALL_LINES.reduce((a, b) => (b.length > a.length ? b : a)), 600)
     pinned = true
   }
+  test.knock = (card) => void view.open(card)
   test.walk = () => {
     seam.forget(WALK)
     startWalk()
@@ -1645,7 +1655,7 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
     seam.forget({ mode: "friend", who, yard, seed: 0, first: 0 })
     startMatch(who, yard)
   }
-  test.peek = () => (game ? { mates: game.mateOf, done: game.done, open: game.open, over: game.over, turn: game.turn, at: game.at.map((_, c) => view.doorAt(c)), settled: view.settled, opened: game.at.map((_, c) => view.opened(c)), slips: game.slips } : null)
+  test.peek = () => (game ? { mates: game.mateOf, done: game.done, open: game.open, over: game.over, turn: game.turn, at: game.at.map((_, c) => view.doorAt(c)), settled: view.settled, opened: game.at.map((_, c) => view.opened(c)), slips: game.slips, told: game.told, telling: view.telling } : null)
   test.touch = () => {
     const { cw, ch } = view.layout
     return game && shell.name === "play" ? game.at.map((_, c) => ({ name: "a door", x: view.doorAt(c).x - cw / 2, y: view.doorAt(c).y - ch / 2, w: cw, h: ch / 2 + view.foot })) : null
