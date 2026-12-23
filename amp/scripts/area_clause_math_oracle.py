@@ -168,6 +168,25 @@ def missing_vertex(public):
 
 def cone_or_cavalieri(public):
     prompt = public["prompt"]
+    solid = re.match(
+        r"A (?:pyramid|cone) has base area (\d+) square centimeters and height (\d+) centimeters\. (.+)$",
+        prompt,
+    )
+    if solid:
+        base, height, rest = int(solid[1]), int(solid[2]), solid[3]
+        if rest == "What is its volume, in cubic centimeters?":
+            require(base * height % 3 == 0, "whole volume")
+            return str(base * height // 3)
+        plane = re.fullmatch(
+            r"A plane parallel to the base cuts the (?:pyramid|cone) (\d+) centimeters "
+            r"(above the base|below the apex)\. What is the area of the cross-section, in square centimeters\?",
+            rest,
+        )
+        require(plane is not None, "section prompt")
+        level = int(plane[1]) if plane[2] == "below the apex" else height - int(plane[1])
+        require(0 < level < height, "the plane cuts the solid")
+        require(base * level * level % (height * height) == 0, "whole section area")
+        return str(base * level * level // (height * height))
     section = re.search(
         r"base area (\d+) and height (\d+)\. A plane parallel to the base at height (\d+)",
         prompt,

@@ -9,7 +9,9 @@ empty burrow was. A hill is done when everyone is home.
 ## What is counted
 
 A **slip** (a word the child never sees): opening a wrong door when a door
-already opened held the one you wanted. Looking somewhere new is never a slip,
+already opened held the one you wanted. Opening the very same doors together again,
+once they were seen not to match, is a slip as well, after the first time on a hill, which is
+only told; forgetting where a face was never is. Looking somewhere new is never a slip,
 so luck does not decide the daisies, only memory does. A glimpse (the good
 morning, Nod's yawn, a gust) does not count as having looked. A slip lets a
 petal fall over the door that did it, where the child is looking, from one of
@@ -19,6 +21,18 @@ moonlight (`allowance` in `src/core/hills.ts`).
 
 A child who has won one daisy on each of the last three hills is dealt the next with
 fewer doors, less alike (`gentler` in `src/core/hills.ts`): nobody says so.
+
+**Knocking without thinking** does not pay. `src/core/players.test.ts` plays every hill with
+children who keep nothing in mind (the same two doors, a new one each time Nod says so, the
+first few, any door, along the rows, one door with all the others, each taking the pair the wind holds open; and one who wakes Nod for
+every door). They win about one daisy of three, on the first world between one and two; a
+middling child wins 2.7 to 2.9. The first two hills have six doors, and there nearly
+everyone wins three: with no slip let by, one door with all the others would still win 2.8 there,
+and a young child would go from 2.7 to 2.45.
+
+**Going home**: five ways from the start (a hop, two hops, head over heels, with a suitcase,
+with a wave) and sixteen more as families move in, by umbrella to on a warm pie, each told on
+the card (`src/core/ways.ts`).
 
 **Coming back** is as fair as starting. A hill left for another day, or for
 another game, is come back to with every door as it was, and nothing looked
@@ -56,7 +70,7 @@ buy or run out of.
   last moonlit hill are two more worlds. Shadow Fell: one of each pair stands
   with the light behind, and only its outline shows (no hill holds two outlines
   alike). Kite Crest: a set of kites, and all the rest. A hill with every petal kept,
-  Nod left asleep and no second look on another day wins its three daisies in gold: a middling child on a quarter of the
+  Nod left asleep, no pair shown by the kind wind and no second look on another day wins its three daisies in gold: a middling child on a quarter of the
   day's hills, one who forgets little on seven in ten.
 - **Play** leads to the next hill, and one round in four to a friend not yet beaten,
   and one in four to today's hill or, every other time, a walk (`nextPlay` in `src/save.ts`).
@@ -110,16 +124,16 @@ counted as news; `house` counts a family's garden and all that is built after it
 or a keen child has a visit with nothing new in the first ten, or more than nine such in
 the first fifty.
 
-| Session | way | world | friend | beaten | look | place | thing | book | house | golden | hills | New since |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 3 | 2 | 2 | 2 | 10 | 0 | 2 | 0 | 0 | 0 | 10 | 18 |
-| 5 | 3 | 4 | 6 | 7 | 14 | 6 | 6 | 2 | 6 | 0 | 30 | 33 |
-| 10 | 4 | 7 | 6 | 12 | 15 | 6 | 10 | 8 | 17 | 0 | 53 | 31 |
-| 20 | 4 | 12 | 6 | 21 | 17 | 6 | 17 | 10 | 33 | 0 | 93 | 41 |
-| 50 | 4 | 16 | 6 | 21 | 20 | 6 | 37 | 11 | 69 | 0 | 128 | 64 |
-| 100 | 4 | 16 | 6 | 21 | 21 | 6 | 48 | 11 | 101 | 5 | 128 | 49 |
+| Session | way | world | friend | beaten | look | place | home | thing | book | house | golden | hills | New since |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 3 | 2 | 2 | 2 | 10 | 0 | 5 | 2 | 0 | 0 | 0 | 10 | 18 |
+| 5 | 3 | 4 | 6 | 7 | 14 | 6 | 6 | 6 | 2 | 6 | 0 | 30 | 34 |
+| 10 | 4 | 7 | 6 | 12 | 15 | 6 | 7 | 10 | 8 | 17 | 0 | 53 | 32 |
+| 20 | 4 | 12 | 6 | 21 | 17 | 6 | 9 | 17 | 10 | 33 | 0 | 93 | 43 |
+| 50 | 4 | 16 | 6 | 21 | 20 | 6 | 12 | 37 | 11 | 68 | 0 | 128 | 66 |
+| 100 | 4 | 16 | 6 | 21 | 21 | 6 | 20 | 48 | 11 | 101 | 5 | 128 | 58 |
 
-The longest wait for something new: 3 sessions.
+The longest wait for something new: 4 sessions.
 
 `npm run career` prints it as the acceptance check reads it, `-- --table` as above.
 The same test file also plays a child who does two hills, a match and a walk or today's

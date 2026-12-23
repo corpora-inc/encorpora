@@ -287,7 +287,7 @@ def solve_dilation_line(public):
 # ------------------------------------------------------------ measure
 def solve_arc(public):
     prompt = clean(public['prompt'])
-    m = re.fullmatch(r'A circle has a (radius|diameter) of (\d+) (\w+)\. A central angle of (\d+)\^\\circ intercepts an arc\. Find the arc length to the nearest (tenth of a unit|whole unit)\.', prompt)
+    m = re.fullmatch(r'A circle has a (radius|diameter) of (\d+) (\w+)\. A central angle of (\d+)\^\\circ intercepts an arc\. Find the arc length to the nearest (tenth of a unit|whole unit)\.(?: Use the \\pi key on a calculator\.)?', prompt)
     require(m is not None, 'Unrecognized arc prompt')
     r = int(m[2]) / (2 if m[1] == 'diameter' else 1)
     value = int(m[4]) / 360 * 2 * math.pi * r
@@ -353,7 +353,7 @@ def solve_volume_context(public):
         s, hp, hy = int(m[1]), int(m[2]), int(m[3])
         volume = Fraction(s * s * hp) + Fraction(s * s * hy, 3)
         return rounded(float(volume * Fraction(m[4])), 0)
-    m = re.fullmatch(r'A cylindrical bucket has an inside diameter of ([\d.]+) feet and a height of ([\d.]+) feet\. It is filled to the top with soil that weighs (\d+) pounds per cubic foot\. Find the weight of the soil to the nearest pound\.', prompt)
+    m = re.fullmatch(r'A cylindrical bucket has an inside diameter of ([\d.]+) feet and a height of ([\d.]+) feet\. It is filled to the top with soil that weighs (\d+) pounds per cubic foot\. Find the weight of the soil to the nearest pound\.(?: Use the \\pi key on a calculator\.)?', prompt)
     if m:
         r = float(m[1]) / 2
         return rounded(math.pi * r * r * float(m[2]) * int(m[3]), 0)

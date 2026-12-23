@@ -38,7 +38,9 @@ import {
   clauseRevisions,
   clauseVariants,
   generateClauseVariant,
+  revisedBases,
 } from "../math/clause-variants";
+import { withLegacySurfaces } from "../math/number-domain-axes";
 import { principles } from "./problem-principles";
 import { answerText } from "../math/selection-response";
 import type { MultiPartChoiceResponse } from "../math/multi-part-choice";
@@ -201,6 +203,19 @@ const referenceDraws: Readonly<Record<string, number>> = {
   "dm-remainder-seat": 6, // The named district wins the extra seat.
 };
 
+/** Types with a `task` axis of their own, outside the fraction families. */
+const taskedTypes: ReadonlySet<string> = new Set([
+  "dot-plot-mean",
+  "circle-area-coefficient",
+  "circle-circumference-coefficient",
+  "plot-points",
+  "event-set-count",
+]);
+/** Types whose forms are told apart by an axis of another name. */
+const formAxes: Readonly<Record<string, string>> = {
+  "quadratic-vertex": "rule",
+  "rationalize-radical-denominator": "denominator",
+};
 /** The example is another instance of the same template, never the problem the
  * learner is working on, so the lesson teaches the method without the answer. */
 export function problemLesson(
@@ -276,24 +291,53 @@ export function problemLesson(
             generateClauseVariant(template, exampleSeed, activeClause))
           : null) ??
         withLessonWalkthroughs(() =>
-          generateProblemFor(
-            id,
-            exampleSeed,
-            lessonFigures(template),
-            exampleVersion,
-            responseCapabilities,
-          ),
+          revisedBases.has(id)
+            ? withLegacySurfaces(() =>
+                generateProblemFor(
+                  id,
+                  exampleSeed,
+                  lessonFigures(template),
+                  undefined,
+                  responseCapabilities,
+                ),
+              )
+            : generateProblemFor(
+                id,
+                exampleSeed,
+                lessonFigures(template),
+                exampleVersion,
+                responseCapabilities,
+              ),
         ));
   // A fraction type holds several surfaces on its `task` axis (the stored
   // problem and its clause variants, some harder or in another form). The
   // example is on the learner's own: a fraction of whole liters is never
   // taught with a mixed-number recipe. Opened with no problem (the
   // library), the lesson teaches the stored surface, the type's own.
-  const exampleTask = fractionTasks[templateId]
-    ? learnerProblem
-      ? taskOf(learnerProblem)
-      : "legacy"
-    : undefined;
+  // A type that asks for the mean or the median, or for a circle's area or
+  // its radius, keeps its example on the learner's question the same way.
+  const exampleTask =
+    fractionTasks[templateId] || taskedTypes.has(templateId)
+      ? learnerProblem
+        ? taskOf(learnerProblem)
+        : "legacy"
+      : undefined;
+  const formAxis = formAxes[templateId];
+  // A learner on the type's own exercise is never shown one of its added
+  // tasks, whichever version of the type the example is drawn at.
+  const ownExercise =
+    !!learnerProblem && !activeClause && !!clauseExtensions[templateId];
+  const onSurface = (drawn: GeneratedProblem) =>
+    (exampleTask === undefined || taskOf(drawn) === exampleTask) &&
+    (!formAxis ||
+      !learnerProblem ||
+      drawn.variant?.axes?.[formAxis] ===
+        learnerProblem.variant?.axes?.[formAxis]) &&
+    (!ownExercise || (drawn.variant?.axes?.clause ?? "legacy") === "legacy") &&
+    // The question about the greatest possible angle has no drawing.
+    (templateId !== "triangle-angle-sum" ||
+      !!drawn.public.figure ===
+        (!learnerProblem || !!learnerProblem.public.figure));
   // A generator turns down a seed it cannot build from ("Need four sums",
   // "Fewer than three distinct wrong options"), as its own retries expect:
   // the next seed is tried.
@@ -312,14 +356,13 @@ export function problemLesson(
   };
   const generateProblem = (id: string, exampleSeed: string) => {
     const first = firstDraw(id, exampleSeed);
-    if (exampleTask === undefined || taskOf(first) === exampleTask)
-      return first;
+    if (onSurface(first)) return first;
     // The nearest seed that draws it. A surface this client cannot draw is
     // never found, and the first draw stands.
     for (let k = 1; k < NEAR_SEEDS; k++)
       try {
         const drawn = drawProblem(id, nearSeed(exampleSeed, k));
-        if (taskOf(drawn) === exampleTask) return drawn;
+        if (onSurface(drawn)) return drawn;
       } catch (error) {
         if (!turnedDown(error)) throw error;
       }

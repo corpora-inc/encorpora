@@ -11,11 +11,13 @@ import { scene, table, graph, f } from "./scene/author";
 import { dataGraph } from "./algebra-statistics-scenes";
 import {
   defineAxis,
-  versionGatedAxes,
+  generatingVersion,
+  wordingSince,
   type AxisValues,
 } from "./variation/axes";
 import { literalIsolate } from "./literal-radical-reciprocal";
 import { generateWithAxes } from "./variation/legacy";
+import { times } from "./signed-terms";
 
 /** Surface axes of the SAT-completion families that share one model across
  * several ways of giving or asking it. The first value of each axis is the
@@ -118,7 +120,14 @@ export const satCompletionExtraAxes = {
         "letter-result",
         "closure-statement",
       ] as const,
-      { legacy: "combine", silentLegacy: true, since: 2 },
+      {
+        legacy: "combine",
+        silentLegacy: true,
+        since: 2,
+        // A sum of two number fractions is grade 5 work, so version 3 stops
+        // drawing it.
+        revised: { since: 3, weights: [1, 1, 0, 1, 1] },
+      },
     ),
   },
   /** Squared formulas stay the stored task. A radical or a reciprocal is later. */
@@ -242,24 +251,30 @@ const numeric = new Set([
   "similar-solid-volume",
   "quadratic-parameter-root",
 ]);
+/** Families past version 1. Every version from 1 on still replays. The clause
+ * tasks of "degree-radian-conversion" add one more to its number. */
+const versions: Record<string, number> = {
+  "rational-expression-operation": 3,
+  "nonlinear-formula-isolate": 2,
+  "standard-deviation-compare": 2,
+  "sample-size-margin": 2,
+  "quadratic-parameter-root": 2,
+  "degree-radian-conversion": 2,
+  "unit-circle-coordinate": 2,
+  // 2: a stated surface area and volume belong to a solid that can exist.
+  "similar-solid-volume": 2,
+};
 export const satCompletionTemplates: readonly TemplateMetadata[] =
   definitions.map(([id, title, skillId, description]) => ({
     id,
     title,
     skillId,
     description,
-    version:
-      id === "rational-expression-operation" ||
-      id === "nonlinear-formula-isolate"
-        ? 2
-        : 1,
+    version: versions[id] ?? 1,
     ...(id === "exponential-time-scale"
       ? { hasNumericVariants: true as const }
       : {}),
-    ...(id === "rational-expression-operation" ||
-    id === "nonlinear-formula-isolate"
-      ? { reprintsFrom: 1 as const }
-      : {}),
+    ...(versions[id] ? { reprintsFrom: 1 as const } : {}),
     gradeBand: "9–12",
     ...(!numeric.has(id)
       ? { requiredResponseCapability: "single-choice-v1" as const }
@@ -288,6 +303,7 @@ const piMultiple = (numerator: number, denominator: number) => {
   const q = rational(numerator, denominator);
   if (q === "1") return "\\pi";
   const [n, d] = q.split("/");
+  if (d && n === "1" && wordingSince(3)) return `\\frac{\\pi}{${d}}`;
   return d ? `\\frac{${n}\\pi}{${d}}` : `${n}\\pi`;
 };
 const lin = (k: number) => (k > 0 ? `x+${k}` : `x-${-k}`);
@@ -433,6 +449,218 @@ function closureAt(
   return nums[which]!;
 }
 
+/** Two data sets whose spreads are equal, or differ by scale, by the outer
+ * values or by clustering alone. Either set may be the first. */
+function spreadDraft(r: ReturnType<typeof random>): Draft {
+  const kind = (
+    ["shifted", "shifted", "scaled", "outer", "clustered", "clustered"] as const
+  )[r(0, 5)]!;
+  const center = 5 * r(3, 8),
+    s = r(1, 4),
+    shift = r(2, 12),
+    scale = r(2, 5),
+    baseFirst = r(0, 1) === 0;
+  const at = (steps: number[]) => steps.map((k) => center + k * s);
+  const even = [-2, -1, 0, 1, 2];
+  const tight = r(0, 1) ? [-2, 0, 0, 0, 2] : even;
+  const [base, other] =
+    kind === "shifted"
+      ? [at(even), at(even).map((v) => v + shift)]
+      : kind === "scaled"
+        ? [at(even), at(even).map((v) => v * scale)]
+        : kind === "outer"
+          ? [at(even), at([-3, -1, 0, 1, 3])]
+          : [at(tight), at([-2, -2, 0, 2, 2])];
+  const [a, b] = baseFirst ? [base!, other!] : [other!, base!];
+  const mean = (values: number[]) =>
+    values.reduce((sum, v) => sum + v, 0) / values.length;
+  const distances = (values: number[]) =>
+    values.map((v) => Math.abs(v - mean(values)));
+  const listed = (values: number[]) =>
+    `${values.slice(0, -1).join(", ")} and ${values.at(-1)}`;
+  const baseName = baseFirst ? "A" : "B",
+    otherName = baseFirst ? "B" : "A";
+  const larger = (name: string) =>
+    `Data set ${name} has the larger standard deviation.`;
+  const equal = "The standard deviations are equal.";
+  const result = kind === "shifted" ? equal : larger(otherName);
+  const why: Record<string, string> = {
+    [equal]:
+      kind === "clustered"
+        ? "The two sets have the same mean and the same range, but the values between the ends sit at different distances from the mean."
+        : "The values of the two sets are not equally far from their own means.",
+    [larger("A")]:
+      `The values of data set A are ${kind === "shifted" ? "exactly as far" : "not as far"} from their mean as the values of data set B are from theirs.`,
+    [larger("B")]:
+      `The values of data set B are ${kind === "shifted" ? "exactly as far" : "not as far"} from their mean as the values of data set A are from theirs.`,
+  };
+  return {
+    walkthrough: spreadComparison(a, b),
+    prompt: `Data set A is ${a.join(", ")}. Data set B is ${b.join(", ")}. Which statement compares their standard deviations? Standard deviation measures how far values typically lie from their mean.`,
+    answer: "",
+    hint: `The mean of data set A is ${mean(a)}, and the mean of data set B is ${mean(b)}. How far is each value from the mean of its own set?`,
+    choices: [
+      { label: result, correct: true },
+      ...[equal, larger("A"), larger("B")]
+        .filter((label) => label !== result)
+        .map((label) => ({ label, feedback: why[label]! })),
+      {
+        label:
+          "Standard deviation cannot be compared unless the means are equal.",
+        feedback:
+          "Each standard deviation is measured from the set's own mean, so the two can be compared whatever the means are.",
+      },
+    ],
+    explanation: [
+      `The mean of data set A is ${mean(a)}. Its values are ${listed(distances(a))} away from it.`,
+      `The mean of data set B is ${mean(b)}. Its values are ${listed(distances(b))} away from it.`,
+      kind === "shifted"
+        ? "The distances are the same, so the standard deviations are equal. Adding one number to every value moves the data and keeps its spread."
+        : kind === "scaled"
+          ? `Every distance in data set ${otherName} is ${scale} times the matching distance in data set ${baseName}, so its standard deviation is ${scale} times as large.`
+          : kind === "outer"
+            ? `The outer distances are larger in data set ${otherName} and the others are the same, so data set ${otherName} has the larger standard deviation.`
+            : `The smallest and largest values match, so the range does not decide it. More of data set ${otherName} sits far from the mean, so it has the larger standard deviation.`,
+    ],
+  };
+}
+
+/** Sample size against margin of error: which survey is surer, and by how
+ * much. The margin of a simple random sample varies as 1/√n. */
+function marginDraft(r: ReturnType<typeof random>): Draft {
+  const form = (
+    [
+      "larger",
+      "larger",
+      "equal",
+      "new-margin",
+      "new-margin",
+      "new-size",
+    ] as const
+  )[r(0, 5)]!;
+  const conditions =
+    "Two surveys use independent simple random samples from the same large population, the same question and confidence level, and comparable sample proportions.";
+  if (form === "larger" || form === "equal") {
+    const n = 50 * r(4, 16),
+      factor = r(2, 4),
+      firstLarger = r(0, 1) === 0;
+    const same = form === "equal";
+    const a = !same && firstLarger ? n * factor : n,
+      b = !same && !firstLarger ? n * factor : n;
+    const better = firstLarger ? "A" : "B";
+    const smaller = (name: string) =>
+      `Survey ${name} generally has a smaller margin of error.`;
+    const equal = "The two surveys have about the same margin of error.";
+    const result = same ? equal : smaller(better);
+    return {
+      walkthrough: surveyMargins(n, same ? 1 : factor, firstLarger),
+      prompt: `${conditions} Survey A samples ${a} people; survey B samples ${b} people. Which statement is justified?`,
+      answer: "",
+      hint: `The surveys differ only in how many people they ask: ${a} and ${b}. What does the number of people do to the chance variation of an estimate?`,
+      choices: [
+        { label: result, correct: true },
+        ...[equal, smaller("A"), smaller("B")]
+          .filter((label) => label !== result)
+          .map((label) => ({
+            label,
+            feedback: same
+              ? `Both surveys ask ${a} people in the same way, so neither has less chance variation.`
+              : `Survey ${better} samples ${factor} times as many people. A larger random sample varies less from sample to sample.`,
+          })),
+        {
+          label: `Survey ${better} is guaranteed to have an estimate equal to the population proportion.`,
+          feedback:
+            "No random sample guarantees an exact estimate. A margin of error says how far off it could reasonably be.",
+        },
+      ],
+      explanation: same
+        ? [
+            `Each survey asks ${a} people, chosen the same way, about the same question.`,
+            "With the same sample size and the same conditions, the estimates vary by chance to about the same degree.",
+            "So the margins of error are about the same. The two estimates can still differ, because the samples are different people.",
+          ]
+        : [
+            `Survey ${better} samples ${factor} times as many people: ${Math.max(a, b)} compared with ${Math.min(a, b)}.`,
+            "Everything else about the two surveys is alike, so the larger random sample generally gives the smaller margin of error.",
+            "That is a statement about chance variation. It does not guarantee a better estimate this time, and it does not repair a biased sample.",
+          ],
+    };
+  }
+  const [n, margin] = (
+    [
+      [100, 10],
+      [400, 5],
+      [625, 4],
+      [2500, 2],
+    ] as const
+  )[r(0, 3)]!;
+  const root = ([2, 4, 5] as const)[r(0, 2)]!,
+    times = root * root;
+  const points = (v: number) =>
+    `${Number(v.toFixed(4))} percentage point${v === 1 ? "" : "s"}`;
+  const rule = `The margin of error of a random sample shrinks with the square root of the sample size: to divide the margin by a number $k$, sample $k^2$ times as many people.`;
+  if (form === "new-size") {
+    return {
+      walkthrough: surveyMargins(n, times),
+      prompt: `A simple random sample of ${n} people gives a margin of error of about ${points(margin)}. About how many people should a new simple random sample from the same large population have, at the same confidence level, to bring the margin of error down to about ${points(margin / root)}?`,
+      answer: "",
+      hint: `The margin must go from ${margin} to ${Number((margin / root).toFixed(4))}. The margin shrinks with the square root of the sample size, not with the sample size itself.`,
+      choices: [
+        { label: `${n * times} people`, correct: true },
+        {
+          label: `${n * root} people`,
+          feedback: `Multiplying the sample by ${root} divides the margin only by $\\sqrt{${root}}$.`,
+        },
+        {
+          label: `${n + times} people`,
+          feedback: `Adding ${times} people barely changes a sample of ${n}. The sample has to be multiplied.`,
+        },
+        {
+          label: `${n} people`,
+          feedback:
+            "The same sample size gives about the same margin of error.",
+        },
+      ],
+      explanation: [
+        rule,
+        `The margin must be divided by $${margin} \\div ${Number((margin / root).toFixed(4))} = ${root}$.`,
+        `So the sample must be $${root}^2 = ${times}$ times as large: $${times} \\times ${n} = ${times * n}$ people.`,
+      ],
+    };
+  }
+  const grows = r(0, 2) === 0;
+  const [first, second] = grows ? [n * times, n] : [n, n * times];
+  const given = grows ? margin / root : margin,
+    asked = grows ? margin : margin / root;
+  return {
+    walkthrough: surveyMargins(n, times, grows),
+    prompt: `${conditions} Survey A samples ${first} people and has a margin of error of about ${points(given)}. Survey B samples ${second} people. About what is the margin of error of survey B?`,
+    answer: "",
+    hint: `Compare the sample sizes ${first} and ${second}: one is ${times} times the other. The margin changes with the square root of that number.`,
+    choices: [
+      { label: points(asked), correct: true },
+      {
+        label: points(grows ? given * times : given / times),
+        feedback: `This ${grows ? "multiplies" : "divides"} the margin by ${times}. The margin follows the square root of the sample size, so use $\\sqrt{${times}}$.`,
+      },
+      {
+        label: points(grows ? given / root : given * root),
+        feedback: `This goes the wrong way. A ${grows ? "smaller" : "larger"} random sample gives a ${grows ? "larger" : "smaller"} margin of error.`,
+      },
+      {
+        label: points(given),
+        feedback:
+          "The margin of error depends on the sample size, and the two samples are different sizes.",
+      },
+    ],
+    explanation: [
+      rule,
+      `Survey B samples ${grows ? `$\\frac{1}{${times}}$ as many` : `${times} times as many`} people, and $\\sqrt{${times}} = ${root}$.`,
+      `So its margin is ${grows ? "multiplied" : "divided"} by ${root}: $${Number(given.toFixed(4))} ${grows ? "\\times" : "\\div"} ${root} = ${Number(asked.toFixed(4))}$. That is about ${points(asked)}.`,
+    ],
+  };
+}
+
 function draft(
   id: string,
   r: ReturnType<typeof random>,
@@ -475,6 +703,9 @@ function draft(
       ],
     };
   }
+  if (id === "standard-deviation-compare" && wordingSince(2))
+    return spreadDraft(r);
+  if (id === "sample-size-margin" && wordingSince(2)) return marginDraft(r);
   if (id === "standard-deviation-compare") {
     const mode = r(0, 2),
       shift = r(2, 12),
@@ -687,20 +918,15 @@ function draft(
       quadrant = r(0, 3),
       degree = [a, 180 - a, 180 + a, 360 - a][quadrant]!,
       sin = r(0, 1) === 1;
-    const base = sin
-      ? a === 30
-        ? "1/2"
-        : a === 45
-          ? "\\sqrt{2}/2"
-          : "\\sqrt{3}/2"
-      : a === 60
-        ? "1/2"
-        : a === 45
-          ? "\\sqrt{2}/2"
-          : "\\sqrt{3}/2";
+    // From version 2 a negative value is a minus sign before the fraction, not
+    // a negative number on top of it.
+    const [half, root2, root3] = wordingSince(2)
+      ? ["\\frac{1}{2}", "\\frac{\\sqrt{2}}{2}", "\\frac{\\sqrt{3}}{2}"]
+      : ["1/2", "\\sqrt{2}/2", "\\sqrt{3}/2"];
+    const base = a === 45 ? root2! : a === (sin ? 30 : 60) ? half! : root3!;
     const negative = sin ? quadrant >= 2 : quadrant === 1 || quadrant === 2;
     const answer = (negative ? "-" : "") + base;
-    const other = base === "1/2" ? "\\sqrt{3}/2" : "1/2";
+    const other = base === half ? root3! : half!;
     return {
       walkthrough: circleReading((degree * Math.PI) / 180),
       prompt: `On the unit circle centered at the origin, an angle of ${degree} degrees is measured counterclockwise from the positive $x$-axis. What is the ${sin ? "$y$" : "$x$"}-coordinate of its endpoint?`,
@@ -725,14 +951,23 @@ function draft(
     let volume = drawnVolume;
     if (axes["scale-given"] === "surface-areas") {
       // Same similarity model, given by surface areas: area scales by k², volume by k³.
-      const area = r(6, 40),
+      // The smaller solid has the measures of a box with these edges, so both can
+      // be true of one solid. Version 1 drew the area apart from the volume.
+      const box = wordingSince(2)
+        ? ([r(1, 4), r(2, 5), r(2, 6)] as const)
+        : null;
+      const area = box
+          ? 2 * (box[0] * box[1] + box[1] * box[2] + box[2] * box[0])
+          : r(6, 40),
         large = area * k ** 2;
+      if (box) volume = box[0] * box[1] * box[2];
       // The answer must not equal a number the problem states (the units differ,
       // so a learner could otherwise copy a given): step the volume until it does not.
       const clash = (v: number) =>
         reverse
           ? [area, v, v * k ** 3].includes(large)
           : [area, v, large].includes(v * k ** 3);
+      if (box && clash(volume)) throw new Error("Need three: draw another box");
       while (clash(volume)) volume++;
       return {
         prompt: reverse
@@ -1099,7 +1334,7 @@ function draft(
         explanation: [
           `The divisor must be nonzero, and neither denominator may be 0. Those inputs are excluded even after a factor cancels.`,
           squares
-            ? `Multiply by the reciprocal, then cancel $x-${a > 0 ? a : `(${a})`}$ from the difference of squares. The hole stays.`
+            ? `Multiply by the reciprocal, then cancel $${wordingSince(3) ? lin(-a) : `x-${a > 0 ? a : `(${a})`}`}$ from the difference of squares. The hole stays.`
             : `Multiply by the reciprocal of the divisor, then cancel the shared factor $${lin(a)}$. The hole at that factor stays.`,
           `The quotient is ${model.correct.split(",")[0]}. Check it at $x=${safe}$.`,
         ],
@@ -1181,9 +1416,13 @@ function draft(
               "Combine like number fractions. Canceling a factor does not change the excluded inputs.",
             ),
             explanation: [
-              `Work the letters the same way as the numbers $${numeric}$.`,
+              wordingSince(3)
+                ? `Work it the way you would work the number fractions $${numeric}$, which is the case $x=${n}$.`
+                : `Work the letters the same way as the numbers $${numeric}$.`,
               `The combined expression is $${exprs.simplified}$.`,
-              `At $x=${n}$ it equals $${twinTex}$, the same value as the numeric twin.`,
+              wordingSince(3)
+                ? `Check at $x=${n}$: both sides equal $${twinTex}$.`
+                : `At $x=${n}$ it equals $${twinTex}$, the same value as the numeric twin.`,
             ],
           };
         if (
@@ -1200,8 +1439,15 @@ function draft(
             "Rational expressions stay rational under the four operations, with one exception: you cannot divide by the zero expression.",
           ),
           explanation: [
-            `The numeric twin is $${twinTex}$ and the letter result is $${exprs.simplified}$. Each is a polynomial over a polynomial.`,
-            `At $x=${n}$ the letter result equals the numeric twin.`,
+            ...(wordingSince(3)
+              ? [
+                  `The number result is $${twinTex}$ and the letter result is $${exprs.simplified}$. Each is a polynomial over a polynomial.`,
+                  `Check at $x=${n}$: the letter result also equals $${twinTex}$.`,
+                ]
+              : [
+                  `The numeric twin is $${twinTex}$ and the letter result is $${exprs.simplified}$. Each is a polynomial over a polynomial.`,
+                  `At $x=${n}$ the letter result equals the numeric twin.`,
+                ]),
             `That is true for addition, subtraction and multiplication of any two rational expressions.`,
             `Division stays in the system only when the divisor is not the zero expression, for numbers and for letters.`,
             `$x+2=\\frac{x+2}{1}$, so a polynomial is still a rational expression.`,
@@ -1220,7 +1466,13 @@ function draft(
         : mode === 1
           ? `\\frac{${a}}{x}-\\frac{${b}}{x+${c}}`
           : `\\frac{x+${c}}{x}\\cdot\\frac{${a}}{x+${c}}`;
-    const numerator = mode === 0 ? `${a + b}x+${a * c}` : `${a - b}x+${a * c}`;
+    const slope = mode === 0 ? a + b : a - b;
+    // Before version 3 a difference could read "1x+30", "-1x+4" or "0x+12".
+    const numerator = !wordingSince(3)
+      ? `${slope}x+${a * c}`
+      : slope === 0
+        ? `${a * c}`
+        : `${times(slope, "x")}+${a * c}`;
     const result =
       mode === 2 ? `\\frac{${a}}{x}` : `\\frac{${numerator}}{x(x+${c})}`;
     return {
@@ -1334,7 +1586,9 @@ function draft(
       a = negative ? -magnitude : magnitude,
       b = -2 * a * root,
       c = a * root * root;
-    const lead = negative ? `-${magnitude === 1 ? "" : magnitude}` : `${a}`;
+    // Version 1 printed a leading 1: "1x^2".
+    const plus = a === 1 && wordingSince(2) ? "" : `${a}`;
+    const lead = negative ? `-${magnitude === 1 ? "" : magnitude}` : plus;
     return {
       prompt: `For which value of $c$ does $${lead}x^2${b < 0 ? "-" : "+"}${Math.abs(b)}x+c=0$ have exactly one distinct real solution?`,
       answer: String(c),
@@ -1344,7 +1598,7 @@ function draft(
       explanation: [
         `Set the discriminant equal to zero: $${b < 0 ? `(${b})` : b}^2-${negative ? `(${4 * a})` : 4 * a}c=0$.`,
         `Thus $c=\\frac{${b * b}}{${negative ? `(${4 * a})` : 4 * a}}=${c}$.`,
-        `Check: the equation becomes $${negative ? (magnitude === 1 ? "-" : `-${magnitude}`) : a}(x${root < 0 ? "+" : "-"}${Math.abs(root)})^2=0$, with the single distinct real root $x=${root}$.`,
+        `Check: the equation becomes $${lead}(x${root < 0 ? "+" : "-"}${Math.abs(root)})^2=0$, with the single distinct real root $x=${root}$.`,
       ],
     };
   }
@@ -1474,7 +1728,6 @@ export function generateSatCompletionProblem(
     id !== "nonlinear-formula-isolate"
   )
     return problem;
-  const gated = versionGatedAxes().some((axis) => axis.id === "task");
   const task = problem.variant?.axes?.task;
   const legacyTask = id === "nonlinear-formula-isolate" ? "squared" : "combine";
   const silent = task === undefined || task === legacyTask;
@@ -1488,7 +1741,7 @@ export function generateSatCompletionProblem(
     ...printed,
     public: {
       ...printed.public,
-      templateVersion: gated ? 1 : meta.version,
+      templateVersion: generatingVersion() ?? meta.version,
     },
   };
 }

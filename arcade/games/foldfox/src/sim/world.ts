@@ -101,6 +101,8 @@ export type WorldEvent =
   | { readonly type: "boing"; readonly obstacle: Obstacle }
   /** A move that does nothing now: a lesson or a fold asks for another. */
   | { readonly type: "wobble" }
+  /** A press that cannot move the runner now: off the road's edge, or in the air. It still gets an answer. */
+  | { readonly type: "nudge"; readonly action: Action }
 
 /** What a run counts, for missions and the results card. */
 export type RunCounts = {
@@ -187,6 +189,8 @@ export class World {
   timeScale = 1
   /** Seconds left of each timed power-up. */
   readonly power: Record<Timed, number> = { plane: 0, boat: 0, hopper: 0, fan: 0, gold: 0, crane: 0 }
+  /** Seconds each was given when it began: its ring is measured against this. */
+  readonly given: Record<Timed, number> = { plane: 0, boat: 0, hopper: 0, fan: 0, gold: 0, crane: 0 }
   /** The crane's guard is up. */
   guard = false
   /** Seconds in which nothing is solid. */
@@ -271,6 +275,11 @@ export class World {
     return this.landAt(this.runner.z)
   }
 
+  /** How much of a timed thing is left, 1 to 0. */
+  left(kind: Timed): number {
+    return this.given[kind] > 0 ? Math.max(0, Math.min(1, this.power[kind] / this.given[kind])) : 0
+  }
+
   /** The folded shape it goes as now, if any. */
   get form(): Form | null {
     return this.power.plane > 0 ? "plane" : this.power.boat > 0 ? "boat" : this.power.hopper > 0 ? "hopper" : null
@@ -285,7 +294,9 @@ export class World {
     }
     // The newest move wins: one still waiting never comes back to undo it. A step off the road's edge is not kept.
     this.buffered = null
-    if (!this.apply(action) && action === "jump") this.buffered = { action, until: this.time + BUFFER }
+    if (this.apply(action)) return
+    this.events.push({ type: "nudge", action })
+    if (action === "jump") this.buffered = { action, until: this.time + BUFFER }
   }
 
   /** One swipe of a fold: the right one creases the paper, any other is a wobble. */
@@ -334,7 +345,10 @@ export class World {
     }
     if (this.flyY !== null) {
       // In the air on a plane only lanes change.
-      if (action !== "left" && action !== "right") return true
+      if (action !== "left" && action !== "right") {
+        this.events.push({ type: "nudge", action })
+        return true
+      }
     }
     // A lesson cannot be failed: any other move while it asks, or before what was asked is behind, is a wobble.
     if ((t && !this.answers(action)) || (!t && (this.held !== null || r.z < this.carried))) {
@@ -350,7 +364,7 @@ export class World {
       this.counts.lanes += 1
       this.events.push({ type: "lane", dir: action === "left" ? -1 : 1 })
     } else if (action === "jump") this.events.push({ type: "jump" })
-    else if (action === "slide" && grounded) this.events.push({ type: "slide" })
+    else if (action === "slide") this.events.push(grounded ? { type: "slide" } : { type: "nudge", action })
     this.answerTeaching(action)
     return true
   }
@@ -557,6 +571,7 @@ export class World {
     }
     if (isForm(kind)) for (const other of ["boat", "hopper"] as const) this.power[other] = 0
     this.power[kind] = Math.max(this.power[kind], seconds)
+    this.given[kind] = this.power[kind]
     if (kind === "plane") {
       this.counts.planes += 1
       this.flyY = FLY_Y

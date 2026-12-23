@@ -104,8 +104,13 @@ body {
   clip-path: polygon(30% 0, 70% 0, 100% 22%, 86% 44%, 76% 36%, 76% 100%, 24% 100%, 24% 36%, 14% 44%, 0 22%);
 }
 .i-run {
-  background: linear-gradient(135deg, var(--fox) 50%, var(--fox-deep) 50%);
-  clip-path: polygon(0 70%, 40% 70%, 40% 40%, 100% 40%, 60% 0, 100% 0, 100% 100%, 0 100%);
+  /* A paw print. */
+  background:
+    radial-gradient(ellipse 13% 17% at 18% 40%, var(--fox) 96%, transparent),
+    radial-gradient(ellipse 13% 18% at 38% 18%, var(--fox) 96%, transparent),
+    radial-gradient(ellipse 13% 18% at 63% 18%, var(--fox) 96%, transparent),
+    radial-gradient(ellipse 13% 17% at 83% 40%, var(--fox) 96%, transparent),
+    radial-gradient(ellipse 30% 25% at 50% 70%, var(--fox-deep) 96%, transparent);
 }
 .i-jump {
   background: linear-gradient(135deg, #7be08a 50%, #2fae5a 50%);
@@ -192,7 +197,9 @@ body {
 }
 .lock {
   width: 12px;
-  height: 12px;
+  height: 9px;
+  /* The shackle is inside its own line, over nothing else. */
+  margin-top: 6px;
   border-radius: 3px;
   background: currentColor;
   position: relative;
@@ -761,17 +768,22 @@ button:focus-visible {
   min-height: 26px;
   object-fit: contain;
 }
+/* A long name takes a second line before it leaves its tile: "Little dragon" is 95 px in a Linux
+   font and a tile is 93 px on the narrowest phone. The picture above it gives up the room. */
 .swatch-name {
   flex: none;
-  line-height: 16px;
-  white-space: nowrap;
+  max-width: 100%;
+  line-height: 15px;
+  text-align: center;
 }
 .deal {
   flex: none;
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  align-items: center;
   justify-content: center;
-  gap: 0 7px;
+  gap: 6px;
+  max-width: 100%;
   line-height: 16px;
 }
 .price,
@@ -785,6 +797,10 @@ button:focus-visible {
 }
 .earn {
   color: var(--soft);
+}
+.earn .mark.paw {
+  width: 13px;
+  height: 13px;
 }
 .earn .tiny {
   width: 13px;
@@ -1072,12 +1088,37 @@ button:focus-visible {
   flex: 1;
   max-width: 220px;
 }
-.again-icon {
-  width: 18px;
-  height: 18px;
-  border: 4px solid var(--ink);
-  border-right-color: transparent;
-  border-radius: 50%;
+.mark {
+  flex: none;
+  display: inline-block;
+  width: 22px;
+  height: 22px;
+  overflow: visible;
+}
+.mark-line {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 3.6;
+  stroke-linecap: round;
+}
+.mark-fill {
+  fill: var(--ink);
+}
+.mark.again {
+  width: 26px;
+  height: 26px;
+}
+.mark.paw {
+  width: 19px;
+  height: 19px;
+}
+.mark.paw .mark-fill {
+  fill: var(--fox);
+}
+.mark.twinkle .mark-fill {
+  fill: var(--sun);
+  stroke: var(--ink);
+  stroke-width: 1.6;
 }
 .offer {
   display: flex;
@@ -1214,7 +1255,7 @@ button:focus-visible {
   -webkit-text-stroke: 0;
   text-shadow: none;
 }
-.power-chip > span {
+.power-chip > span:first-child {
   scale: 0.8;
 }
 .power-chip.ending {
@@ -1630,9 +1671,6 @@ button:focus-visible {
     padding: 2px 6px;
     font-size: 12px;
   }
-  .mission-list.compact .mission:nth-child(n + 3) {
-    display: none;
-  }
   .result-actions .primary,
   .result-actions .secondary {
     min-height: 46px;
@@ -1835,8 +1873,8 @@ button:focus-visible {
     height: 34px;
   }
   .swatch canvas {
-    width: 50px;
-    height: 50px;
+    width: 52px;
+    height: 52px;
   }
 }
 @media (max-height: 460px) {
@@ -1908,4 +1946,234 @@ button:focus-visible {
     width: 14px;
     height: 14px;
   }
+}
+
+/* Something the child has not looked at yet. */
+.new-mark {
+  position: absolute;
+  top: -9px;
+  right: -7px;
+  display: block;
+  width: 24px;
+  height: 24px;
+  pointer-events: none;
+}
+.new-mark .mark {
+  width: 24px;
+  height: 24px;
+  display: block;
+  animation: wiggle 2.4s ease-in-out infinite;
+}
+.swatch .new-mark {
+  top: 3px;
+  right: 3px;
+}
+.tab {
+  position: relative;
+}
+:root[data-calm] .new-mark .mark {
+  animation: none;
+}
+
+/* A shape's last seconds, counted. */
+.chip-count {
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  translate: -50% -4px;
+  font-weight: 900;
+  font-size: 17px;
+  line-height: 1;
+  color: #ffffff;
+  -webkit-text-stroke: 3px var(--ink);
+  paint-order: stroke fill;
+}
+
+/* Prizes: each a picture on the card. */
+.prizes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+.prizes {
+  /* Room for the ticks at their corners. */
+  padding-top: 6px;
+}
+.prize {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  box-sizing: border-box;
+  min-width: 74px;
+  height: 78px;
+  padding: 4px 6px;
+  border-radius: 14px;
+  border: 3px solid var(--sun-deep);
+  background: #fff6d6;
+  color: #2a1408;
+  font-weight: 900;
+  animation: pop 0.4s 0.15s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+.prize canvas {
+  width: 46px;
+  height: 46px;
+}
+:root[data-scheme="dark"] .prize canvas {
+  background: none;
+}
+.prize .paper-chip,
+.prize .trail-chip {
+  width: 36px;
+  height: 36px;
+  margin: 5px 0;
+  min-height: 0;
+}
+.prize-name {
+  max-width: 100%;
+  font-size: 11px;
+  line-height: 13px;
+  text-align: center;
+  white-space: nowrap;
+}
+.prize-rank {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  clip-path: polygon(50% 0, 63% 31%, 98% 35%, 72% 58%, 80% 92%, 50% 74%, 20% 92%, 28% 58%, 2% 35%, 37% 31%);
+  background: linear-gradient(135deg, #ffe066 50%, #f2b01e 50%);
+  font-size: 14px;
+}
+.prize .check {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  width: 24px;
+  height: 24px;
+  border-color: var(--ink);
+  background-color: #ffffff;
+}
+.prize .check.on {
+  background-color: var(--mint);
+}
+.prize .check.on::after {
+  left: 5px;
+  top: 1px;
+}
+:root[data-calm] .prize {
+  animation: none;
+}
+.chip-stat.crowned {
+  background: var(--sun);
+  color: var(--ink);
+}
+.chip-stat.crowned .i-crown {
+  background: var(--ink);
+}
+.end-lines {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 16px;
+}
+
+/* With prizes to show, or on a short screen, each mission is its sign and its count: all three, always. */
+.result-card.tight .mission-list.compact {
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.result-card.tight .mission-list.compact .mission {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+}
+.result-card.tight .mission-list.compact .mission-text,
+.result-card.tight .mission-list.compact .mission-bar {
+  display: none;
+}
+.result-card.tight .mission-list.compact .rank-bar {
+  flex-basis: 100%;
+}
+@media (max-height: 460px) {
+  .mission-list.compact {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .mission-list.compact .mission {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 9px;
+  }
+  .mission-list.compact .mission-text,
+  .mission-list.compact .mission-bar {
+    display: none;
+  }
+  .mission-list.compact .rank-bar {
+    flex-basis: auto;
+  }
+  .prize {
+    min-width: 62px;
+    height: 58px;
+    padding: 2px 4px;
+    border-width: 2px;
+  }
+  .prize canvas,
+  .prize-rank {
+    width: 36px;
+    height: 36px;
+  }
+  .prize .paper-chip,
+  .prize .trail-chip {
+    width: 28px;
+    height: 28px;
+    margin: 4px 0;
+  }
+  .prize-name {
+    font-size: 10px;
+    line-height: 12px;
+  }
+  .end-card {
+    width: min(100%, 520px);
+    gap: 3px;
+  }
+  /* The goal alone on a short tile; the price is one tap or one turn of the screen away. */
+  .swatch .price {
+    display: none;
+  }
+  .swatch.shop.sale .price {
+    display: inline-flex;
+  }
+  .swatch.shop.sale .earn {
+    display: none;
+  }
+}
+@media (max-width: 380px) and (min-height: 461px) {
+  /* Three across a small phone: the price over the goal, each on its own line. */
+  .deal {
+    flex-direction: column;
+    gap: 0;
+  }
+  .result-main {
+    gap: 6px;
+  }
+  .result-main .portrait {
+    --shown: 88px;
+  }
+}
+@media (min-width: 381px) and (min-height: 461px) {
+  .deal {
+    flex-direction: column;
+    gap: 0;
+  }
+}
+.paper-chip.comic {
+  background: linear-gradient(-28deg, transparent 44%, #2b6fe0 45% 52%, transparent 53%), radial-gradient(circle, #ff5a4a 0 2.6px, transparent 3px) 0 0 / 9px 9px, #ffd84a;
 }

@@ -30,6 +30,8 @@
   "stage": "internal",
   "public": true,
   "pilot": true,
+  "music": true,
+  "bar": true,
   "orientation": "any",
   "problems": [
     "chest",

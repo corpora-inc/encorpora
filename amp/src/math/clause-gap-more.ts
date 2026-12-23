@@ -1,5 +1,6 @@
 import type { SemanticFigure } from "./contracts.js";
 import type { ClauseCtx } from "./clause-gap-kit.js";
+import { wordingSince } from "./variation/axes.js";
 import { multiSelect, problem, shuffle, singleChoice, slots } from "./clause-gap-kit.js";
 
 const moneySkill = "money-values";
@@ -247,13 +248,17 @@ function braces(ctx: ClauseCtx) {
     // The flattened wrong method must not equal the key. If it does, keep looking.
     if (value <= 1000 && factor * outer - bracket !== value) break;
   }
-  const expression = `${factor}\\times{${outer}-[${times}\\times(${left}+${right})]}`;
+  // Version 2 wrote bare TeX braces, which group and draw nothing.
+  const [open, close] = wordingSince(3) ? ["\\{", "\\}"] : ["{", "}"];
+  const expression = `${factor}\\times${open}${outer}-[${times}\\times(${left}+${right})]${close}`;
   return problem({
     id: ctx.id,
     seed: ctx.seed,
     task: ctx.task,
     skillId: "numerical-expressions",
-    prompt: `Evaluate $${expression}$.`,
+    // No full stop: the engine drops one from the current version only, and
+    // version 2 was printed without it.
+    prompt: `Evaluate $${expression}$`,
     response: { kind: "number", label: "Value" },
     answer: String(value),
     hint: `Parentheses, brackets and braces all mean the same thing: make this one number. Start at (${left}+${right}).`,

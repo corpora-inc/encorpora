@@ -20,23 +20,23 @@ export const shapeFigureGapMethods: Record<string, ProblemMethod> = {
       "Same shape is not enough: a bigger copy is not congruent. A turned or flipped copy is congruent, even though it faces another way.",
   },
   "classify-triangle-by-sides": {
-    goal: "Name a triangle as scalene, isosceles or equilateral by counting its equal sides.",
+    goal: "Give the most exact name of a triangle, scalene, isosceles or equilateral, by counting its equal sides.",
     intuition:
-      "A triangle has 3 sides. Compare their lengths and count how many are equal. A scalene triangle has no two sides equal. An isosceles triangle has exactly two equal sides. An equilateral triangle has all three sides equal. Tick marks are small dashes drawn across sides. Sides with the same number of tick marks are equal.",
+      "A triangle has 3 sides. Compare their lengths and count how many are equal. A scalene triangle has no two sides equal. An isosceles triangle has at least two equal sides. An equilateral triangle has all three sides equal, so it is isosceles too. The most exact name is the one that says the most. Tick marks are small dashes drawn across sides. Sides with the same number of tick marks are equal.",
     senses: { side: "side", square: "square-shape" },
     noLink: ["third", "sort"],
     terms: [
       "scalene",
       [
         "isosceles",
-        "In these problems, isosceles means exactly two equal sides, so an equilateral triangle is not counted as isosceles.",
+        "At least two equal sides, so an equilateral triangle is a special isosceles triangle.",
       ],
       "equilateral",
     ],
     method: [
       "Write the three side lengths, or find the sides with the same tick marks.",
       "Count how many sides are equal to each other.",
-      "No two equal means scalene. Exactly two equal means isosceles. All three equal means equilateral.",
+      "No two equal means scalene. Two equal means isosceles. All three equal means equilateral, the most exact name.",
     ],
     watch:
       "Sort by sides, not by looks. A right triangle, one with a square corner, can be scalene or isosceles. A drawing that looks even may have sides of different lengths.",
@@ -62,7 +62,7 @@ export const shapeFigureGapPrinciples: Record<string, string> = {
   "congruent-figure-pair":
     "Two shapes are congruent when turns, flips and slides can move one exactly onto the other. Then each side lands on a side just as long, and each corner on a corner just as wide. A copy of a different size is called similar, not congruent.",
   "classify-triangle-by-sides":
-    "A triangle is equilateral if all three sides are equal, isosceles if exactly two are equal, and scalene if none are equal. Many books count an equilateral triangle as a special isosceles triangle. Here, isosceles means exactly two equal sides. The sides of any triangle also obey this: each side is shorter than the other two added together.",
+    "A triangle is equilateral if all three sides are equal, isosceles if at least two are equal, and scalene if none are equal. So every equilateral triangle is isosceles, and equilateral is its more exact name. The sides of any triangle also obey this: each side is shorter than the other two added together.",
   "name-cut-shape-pieces":
     "A shape with straight sides, cut with straight cuts, falls into pieces with straight sides. Each piece is a polygon, a closed shape with straight sides, named by its sides and corners. 3 sides make a triangle. 4 sides with 4 square corners make a rectangle, and a square if the sides are also equally long. 4 sides with exactly one pair of parallel sides make a trapezoid. Cutting does not change each piece's own shape.",
 };
@@ -119,7 +119,7 @@ export const shapeFigureGapLessons: Lesson[] = [
     id: "triangles-by-sides-lesson",
     title: "Triangles by their sides",
     summary:
-      "A triangle has 3 sides. Compare their lengths and count how many are equal. A scalene triangle has no two sides equal. An isosceles triangle has exactly two equal sides. An equilateral triangle has all three sides equal.",
+      "A triangle has 3 sides. Compare their lengths and count how many are equal. A scalene triangle has no two sides equal. An isosceles triangle has at least two equal sides. An equilateral triangle has all three sides equal, so it is isosceles too.",
     noLink: ["sort"],
     templateIds: ["classify-triangle-by-sides"],
     senses: { side: "side", square: "square-shape" },
@@ -131,31 +131,32 @@ export const shapeFigureGapLessons: Lesson[] = [
     opening: [
       "Think of a triangle with sides 6 cm, 6 cm and 9 cm. Two sides are 6 cm long, so those two are equal. The 9 cm side is different.",
       "A drawing may show tick marks instead of lengths. Tick marks are small dashes drawn across sides. Sides with the same number of tick marks are equal in length.",
-      "There are three possible counts, and each has a name. No two sides equal: scalene. Exactly two sides equal: isosceles. All three sides equal: equilateral.",
+      "No two sides equal: scalene. At least two sides equal: isosceles. All three sides equal: equilateral. An equilateral triangle has two equal sides and one more, so it is isosceles too. Equilateral is its most exact name, the one that says the most.",
     ],
     example: {
-      prompt: "A triangle has sides of 6 cm, 6 cm and 9 cm. What kind is it?",
+      prompt:
+        "A triangle has sides of 6 cm, 6 cm and 9 cm. What is its most exact name?",
       steps: [
         "Compare the lengths. The two 6 cm sides are equal, and the 9 cm side is different.",
-        "So exactly two sides are equal: not zero and not all three.",
-        "A triangle with exactly two equal sides is called isosceles.",
+        "So two sides are equal, but not all three. Equilateral does not fit.",
+        "A triangle with at least two equal sides is called isosceles.",
       ],
       answer: "Isosceles",
     },
     methodTitle: "From the count to the name",
     method: [
-      "Count the equal sides. No two equal means scalene. Exactly two equal means isosceles. All three equal means equilateral.",
+      "Count the equal sides. No two equal means scalene. Two equal means isosceles. All three equal means equilateral, which says more than isosceles.",
       "Use the side lengths or the tick marks. A drawing can look even when its sides are different.",
     ],
     formalTitle: "Sides and names",
     formal: [
-      "Scalene: no two sides are equal. Isosceles: exactly two sides are equal. Equilateral: all three sides are equal.",
-      "Many books also call an equilateral triangle isosceles, because two of its sides are equal. In this lesson, isosceles means exactly two equal sides, so the three groups never overlap.",
+      "Scalene: no two sides are equal. Isosceles: at least two sides are equal. Equilateral: all three sides are equal.",
+      "Every equilateral triangle is isosceles, because two of its sides are equal. Not every isosceles triangle is equilateral. Some books use isosceles only when the third side is different.",
     ],
     pitfalls: [
       "Use the lengths or tick marks, not how the picture looks.",
       "Sort by sides, not by angles. A right angle is a square corner. An acute angle is an angle narrower than a square corner. An obtuse angle is an angle wider than a square corner. These words describe angles, not sides.",
-      "An equilateral triangle is not called isosceles here. Isosceles means exactly two equal sides, and an equilateral triangle has three.",
+      "When all three sides are equal, isosceles is true but not the most exact name. Choose equilateral.",
     ],
     parentGuide:
       "Before your learner says a name, ask how many sides are the same length.",

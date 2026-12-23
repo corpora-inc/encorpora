@@ -566,8 +566,8 @@ test("decimal operations, salaries, measurement and stories match independent ar
     "staar-multistep-stories",
     "liters-to-milliliters",
   )) {
-    const [liters, glasses] = nums(c.problem.public.prompt);
-    assert.ok(near(exact(c), Math.round(liters! * glasses! * 1000)));
+    const [liters, glasses, each] = nums(c.problem.public.prompt);
+    assert.equal(exact(c), liters! * 1000 - glasses! * each!);
   }
   for (const c of ofVariant("staar-multistep-stories", "conversion-row")) {
     const m = /that (\d+) \w+ = ([\d,]+) \w+\. How many \w+ are in (\d+)/.exec(

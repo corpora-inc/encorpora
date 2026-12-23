@@ -173,6 +173,8 @@ export class Game {
   match = 0
   /** How good the child's eye is just now, 0..MATCH_MOST: a match raises it, a miss lowers it by one. It multiplies what a match pays. */
   eye = 0
+  /** The last drop landed on its twin: what it sets off was meant, and the chain and the streak multiply it. What comes about by itself pays its face value. */
+  private aimed = false
   private fresh: number | null = null
   /** Powers waiting for the slot to be free. */
   readonly queue: PowerKind[] = []
@@ -357,6 +359,7 @@ export class Game {
     this.mergedSinceDrop = false
     // A chain is what one drop sets off: the next drop starts a new one.
     this.chain = 0
+    this.aimed = "power" in piece
     this.cooldown = DROP_COOLDOWN
     this.events.push({ type: "drop", x: this.aimX, piece })
     if (egg) {
@@ -432,8 +435,9 @@ export class Game {
     this.waiting = null
     this.nextPower()
     this.cooldown = DROP_COOLDOWN
-    // What a trick sets off is one chain of its own.
+    // What a trick or a power sets off was meant, and is one chain of its own.
     this.chain = 0
+    this.aimed = true
     const at: [number, number][] = []
     const mark = (b: Body) => at.push([b.x, b.y])
     if (trick === "flame") {
@@ -639,6 +643,7 @@ export class Game {
       }
       if (a.tier === b.tier && a.tier >= 0) {
         const matched = a.id === this.fresh || b.id === this.fresh
+        if (matched) this.aimed = true
         this.merge(a, b)
         if (matched) this.matched((a.x + b.x) / 2, Math.min(a.y, b.y))
       }
@@ -693,7 +698,7 @@ export class Game {
         this.events.push({ type: "power-ready", power: this.held })
       }
     }
-    return this.chain + Math.floor(this.streak / 3)
+    return this.aimed ? this.chain + Math.floor(this.streak / 3) : 1
   }
 
   private merge(a: Body, b: Body): void {

@@ -6,6 +6,7 @@ import { BOTS } from "./core/bots.ts"
 import { FEATS } from "./core/feats.ts"
 import { bendAt } from "./core/upstream.ts"
 import { movesFor } from "./core/rules.ts"
+import { FROG_SKINS } from "./game/frogs.ts"
 import { ALL_FLOWERS, emptySave } from "./save.ts"
 import { GIFT_ORDER, ITEMS, itemKey, openRivals, progress, SKUS } from "./wardrobe.ts"
 
@@ -45,4 +46,21 @@ test("every bend of the river can be played, and it gets harder", () => {
   }
   assert.equal(bendAt(3, 1).bot.id, "dabble")
   assert.equal(bendAt(3, 30).bot.id, "moonfin")
+})
+
+test("the frogs a child meets first are each a shape of their own, not one frog in other colours", () => {
+  const byGames = ITEMS.filter((i) => i.shelf === "frogs" && i.earn !== null)
+  const first = ["lemon", "berry", "milk", "tomato"].map((id) => FROG_SKINS[id]?.shape)
+  assert.ok(first.every(Boolean))
+  assert.equal(new Set(first).size, first.length)
+  assert.ok(byGames.filter((i) => FROG_SKINS[i.id]?.shape).length >= 14)
+})
+
+test("a look won by puzzles, days or bends comes by games played too, for a child who taps only Play; only The Spring is the river's own", () => {
+  for (const i of ITEMS) if (i.earn && i.id !== "spring" && ["puzzles", "days", "bends"].includes(i.earn.by)) assert.ok("or" in i.earn && (i.earn.or ?? 0) > 0, itemKey(i))
+  const s = emptySave()
+  s.games = 5
+  assert.deepEqual(progress(s, { by: "puzzles", n: 16, or: 20 }), [5, 20])
+  s.puz = Array.from({ length: 8 }, (_, i) => i)
+  assert.deepEqual(progress(s, { by: "puzzles", n: 16, or: 20 }), [8, 16])
 })

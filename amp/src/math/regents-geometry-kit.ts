@@ -10,6 +10,16 @@ export function clearOfTie(x: number, places: number): boolean {
   const s = Math.abs(x) * 10 ** places;
   return Math.abs(s - Math.floor(s) - 0.5) > 0.03;
 }
+/** The value of pi a learner may use: the pi key, 3.14 or 22/7. */
+const piValues = [Math.PI, 3.14, 22 / 7] as const;
+/** True when every usual value of pi gives the same rounded result, so a
+ * prompt that does not name one has a single answer. */
+export const anyPiAgrees = (
+  value: (pi: number) => number,
+  round: (x: number) => number = Math.round,
+): boolean => new Set(piValues.map((pi) => round(value(pi)))).size === 1;
+/** For a result the usual values of pi round differently. */
+export const usePiKey = " Use the $\\pi$ key on a calculator.";
 /** Simplest radical form a*sqrt(b) of sqrt(n): returns [a, b]. */
 export function radical(n: number): [number, number] {
   let a = 1;

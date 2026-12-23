@@ -113,6 +113,17 @@ await walkGame({ dir: new URL("..", import.meta.url), name: "play", query: "rema
   w.check("a double tap on the title starts the hill and opens no door", (await w.has(".hud:not([hidden])")) && (await w.read<number>("arcadeTest.peek().open.length")) === 0)
   await seed()
 
+  // From an empty plot straight to play.
+  await w.host("clearSave()")
+  await w.reload()
+  await w.tap(".tile.village")
+  await w.see(".plot")
+  await w.tap(".plot >> nth=4")
+  await w.tap(".visit-play")
+  await w.rest(500)
+  w.check("an empty plot leads to play", (await w.has(".hud:not([hidden])")) && !(await w.has(".sheet:not([hidden])")))
+  await seed()
+
   // One control for each thing on a card.
   // By someone who forgets nothing, so the match is over in a few turns: every miss is held open to be looked at.
   await w.test("T.friend('dabble', 'small'); T.pilot = 'perfect'; T.pace = 0.04")

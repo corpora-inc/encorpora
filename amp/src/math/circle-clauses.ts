@@ -548,6 +548,8 @@ export const circleClauseExtensions: Record<string, ClauseExtension> = {
   },
   "circle-angles": {
     variants: ["circumscribed-angle"],
+    // Most draws go to the inscribed, same-arc, diameter and tangent cases.
+    revised: { since: 4, weights: [4, 1] },
     build: tangentAngles,
     capability: "single-choice-v1",
   },

@@ -271,6 +271,7 @@ export const radicalLessons: Lesson[] = [
     objectives: [
       "Explain why multiplying numerator and denominator by the same nonzero root preserves value.",
       "Rationalize a single-radical denominator and reduce the resulting coefficient.",
+      "Rationalize a denominator with a whole number and a root by using its conjugate.",
     ],
     sections: [
       ...foundations,
@@ -295,6 +296,13 @@ export const radicalLessons: Lesson[] = [
         paragraphs: [
           "If a denominator's root contains a square factor, extract it first. For $\\frac{6}{2\\sqrt{12}}$, use $\\sqrt{12} = 2\\sqrt{3}$ to obtain $\\frac{6}{4\\sqrt{3}}$. Multiplying both parts by $\\sqrt{3}$ gives $\\frac{6\\sqrt{3}}{12} = \\frac{1}{2}\\sqrt{3}$.",
           "The final denominator is a positive integer, the rational coefficient is reduced, and the radicand is square-free. A negative numerator keeps its negative sign. Check by multiplying the answer by the original denominator: the result must be the original numerator.",
+        ],
+      },
+      {
+        title: "When the denominator has two terms",
+        paragraphs: [
+          "In $\\frac{4}{3+\\sqrt{5}}$, multiplying the bottom by $\\sqrt{5}$ gives $3\\sqrt{5}+5$, which still has a root. Multiply by $3-\\sqrt{5}$ instead. It has the same two terms with the opposite sign between them, and it is called the conjugate.",
+          "The products with one root cancel: $(3+\\sqrt{5})(3-\\sqrt{5}) = 9-3\\sqrt{5}+3\\sqrt{5}-5 = 4$. So $\\frac{4}{3+\\sqrt{5}} = \\frac{4(3-\\sqrt{5})}{4} = 3-\\sqrt{5}$.",
         ],
       },
     ],
@@ -383,6 +391,7 @@ export const radicalMethods: Record<string, ProblemMethod> = {
       "Simplify the root in the denominator.",
       "Multiply numerator and denominator by the remaining square root.",
       "Replace that root multiplied by itself with its radicand.",
+      "If the denominator is a whole number plus or minus a root, multiply by the same two terms with the opposite sign between them, called the conjugate. For $3+\\sqrt5$ that is $3-\\sqrt5$, and the product is $9-5=4$.",
       "Reduce the rational coefficient and keep the radicand square-free.",
     ],
     watch:

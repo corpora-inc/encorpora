@@ -17,18 +17,22 @@
 
 import type { Arcade, Json, ProblemOutcome } from "../../../../kit/src/index.ts"
 import type { Bot } from "../core/bots.ts"
-import { botRank, EASE_MOST } from "../core/bots.ts"
-import { type FeatId, featsOfMatch, featsOfSave } from "../core/feats.ts"
-import type { Kind } from "../core/kinds.ts"
+import { BOTS, botRank, EASE_MOST } from "../core/bots.ts"
+import { type FeatId, FEATS, featsOfMatch, featsOfSave } from "../core/feats.ts"
+import { type Kind, KINDS } from "../core/kinds.ts"
 import type { Match } from "../core/match.ts"
-import { adopt, emptySave, flowerKey, flowersOf, markEnded, mergeSaves, park, readSave, recordDaily, type Resume, type SaveData, unpark } from "../save.ts"
-import { findItem, freeItem, has, haveKeys, type Item, ITEMS, itemKey, nextGift, type Shelf } from "../wardrobe.ts"
+import { bendEase, friendsAt } from "../core/upstream.ts"
+import { beaten, emptySave, flowerKey, flowersOf, joinSaves, kindOpen, markEnded, markStep, park, readSave, recordDaily, type Resume, type SaveData, tell, unpark } from "../save.ts"
+import { findItem, freeItem, has, haveKeys, type Item, ITEMS, itemKey, nextGift, openRivals, type Shelf } from "../wardrobe.ts"
 
 export type Offer = "chest"
 
 /** Games (or as many puzzles as `PUZZLES_A_GAME` each) between lotus buds, over as many visits as they take. */
 export const BUD_EVERY = 3
 export const PUZZLES_A_GAME = 3
+
+/** The ponds and the rivals the child has, as they wait to be told. */
+const openings = (save: SaveData): string[] => [...KINDS.filter((k) => kindOpen(save, k.id)).map((k) => `pond:${k.id}`), ...openRivals(save).map((id) => `rival:${id}`)]
 
 /** The longest a child waits for the save before play begins without it; it is merged when it comes. */
 const LOAD_WAITS_MS = 6000
@@ -80,10 +84,8 @@ export class Seam {
   private met = false
   /** Told when a save that would not load at first has come after all. */
   onLate: () => void = () => {}
-  /** Something was chosen or won here before the load answered. */
-  private touched = false
-  /** Looks and switches chosen by hand since: only these stand over what the save holds. */
-  private readonly chosen = new Set<"must" | "look" | Shelf>()
+  /** The last save the host and this visit both had: what differs from it has changed since. */
+  private base: SaveData = emptySave()
   private readonly loading: Promise<void>
   /** One wait for the visit. */
   private patience: Promise<void> | null = null
@@ -144,17 +146,10 @@ export class Seam {
     }
   }
 
-  /** Bring the host's save and this one together. The first time, the looks, the switches and the easing are the host's, but for what was chosen by hand since. */
+  /** Bring the host's save and this one together: what this visit has not touched is as the host has it. */
   private take(theirs: SaveData): void {
-    const mine = this.save
-    if (this.met) {
-      this.save = mergeSaves(mine, theirs)
-      return
-    }
-    this.save = this.touched ? mergeSaves(mine, theirs) : adopt(mine, theirs)
-    if (!this.touched) return
-    for (const key of ["must", "look", "frogs", "ponds", "crowns"] as const) if (!this.chosen.has(key)) Object.assign(this.save, { [key]: theirs[key] })
-    this.save.ease = { ...theirs.ease, ...mine.ease }
+    this.save = joinSaves(this.base, this.save, theirs)
+    this.base = theirs
   }
 
   /** When the save is here (or is not coming): nothing begins before. A host that takes very long is not waited for. */
@@ -213,6 +208,7 @@ export class Seam {
         const result = await this.arcade.saves.store(data as unknown as Json, this.revision)
         if (result.ok) {
           this.revision = Math.max(this.revision, result.revision)
+          this.base = data
           return data
         }
         if (result.code !== "stale") {
@@ -246,8 +242,6 @@ export class Seam {
   /** A switch flipped or a pond chosen. */
   choose(change: Partial<Pick<SaveData, "must" | "look" | "last">>): void {
     Object.assign(this.save, change)
-    for (const key of ["must", "look"] as const) if (change[key] !== undefined) this.chosen.add(key)
-    this.touched = true
     void this.store()
   }
 
@@ -289,6 +283,7 @@ export class Seam {
   /** What changed in the save, told as feats and looks that are new. */
   private haul(change: () => { bits: number; newBits: number; feats: readonly FeatId[] }): Haul {
     const before = haveKeys(this.save, this.owned())
+    const open = openings(this.save)
     const { bits, newBits, feats } = change()
     const fresh: FeatId[] = []
     for (const f of [...feats, ...featsOfSave(this.save)]) {
@@ -297,9 +292,29 @@ export class Seam {
       fresh.push(f)
     }
     const after = haveKeys(this.save, this.owned())
-    this.touched = true
+    const items = ITEMS.filter((i) => after.has(itemKey(i)) && !before.has(itemKey(i)))
+    // They wait in the save until a card has shown them: time may run out first, or there may be too many for one.
+    tell(this.save, [...openings(this.save).filter((k) => !open.includes(k)), ...items.map((i) => `look:${itemKey(i)}`), ...fresh.map((f) => `feat:${f}`)])
     void this.store()
-    return { bits, newBits, feats: fresh, items: ITEMS.filter((i) => after.has(itemKey(i)) && !before.has(itemKey(i))) }
+    return { bits, newBits, feats: fresh, items }
+  }
+
+  /** What a card has room to tell now: a pond or a rival first, then looks, then feats. */
+  news(big = 2, most = 3): string[] {
+    const list = this.save.unshown.filter((k) => {
+      if (k.startsWith("feat:")) return FEATS.some((f) => `feat:${f.id}` === k)
+      if (k.startsWith("look:")) return ITEMS.some((i) => `look:${itemKey(i)}` === k)
+      return KINDS.some((x) => `pond:${x.id}` === k) || BOTS.some((b) => `rival:${b.id}` === k)
+    })
+    const of = (...kinds: string[]) => list.filter((k) => kinds.includes(k.split(":")[0] as string))
+    return [...[...of("pond", "rival"), ...of("look")].slice(0, big), ...of("feat")].slice(0, most)
+  }
+
+  /** These are on a card before the child. */
+  shown(keys: readonly string[]): void {
+    if (keys.length === 0) return
+    this.save.unshown = this.save.unshown.filter((k) => !keys.includes(k))
+    void this.store()
   }
 
   /** A game against a rival is over. */
@@ -312,6 +327,7 @@ export class Seam {
       this.save.games += 1
       unpark(this.save, flowerKey(kind.id, bot.id))
       markEnded(this.save, match.id)
+      markStep(this.save, { kind: kind.id, bot: bot.id, how: won ? "w" : match.over?.winner === -1 ? "l" : "d", first: !beaten(this.save, bot.id) })
       if (bits) this.save.fl[flowerKey(kind.id, bot.id)] = had | bits
       if (won) {
         this.save.wins += 1
@@ -340,7 +356,11 @@ export class Seam {
       unpark(this.save, "up")
       markEnded(this.save, match.id)
       if (match.over?.winner === 1) this.save.wins += 1
-      if (passed) this.save.up.best = Math.max(this.save.up.best, n)
+      if (n > this.save.up.best) {
+        // As with a rival: a step easier for each loss, and not all of it back for one pass.
+        this.save.up.lost = passed ? Math.max(0, this.save.up.lost - 2) : this.save.up.lost + 1
+        if (passed) this.save.up.best = n
+      }
       return { bits: 0, newBits: 0, feats: featsOfMatch(match, null, bot) }
     })
     this.visit.games += 1
@@ -362,6 +382,16 @@ export class Seam {
   /** How much a rival eases after wins of its own: from the second in a row. */
   easeOf(bot: Bot): number {
     return Math.min(EASE_MOST, Math.max(0, (this.save.ease[bot.id] ?? 0) - 1))
+  }
+
+  /** How much the rival at this bend eases. */
+  easeOfBend(n: number): number {
+    return n > this.save.up.best ? bendEase(this.save.up.lost) : 0
+  }
+
+  /** Lost a few times: friends come along. */
+  friendsAt(n: number): number {
+    return n > this.save.up.best ? friendsAt(this.save.up.lost) : 0
   }
 
   /** A puzzle solved: one of the book, or the day's. */
@@ -442,9 +472,7 @@ export class Seam {
         // Given, and worn at once: the next game shows it.
         this.save.gifts.push(itemKey(gift))
         this.save[gift.shelf] = gift.id
-        this.chosen.add(gift.shelf)
       }
-      this.touched = true
       void this.store()
     }
     return { kind, outcome, secondsAdded, gift }
@@ -487,8 +515,6 @@ export class Seam {
     const item = findItem(shelf, id)
     if (!item || !this.has(item)) return false
     this.save[shelf] = id
-    this.chosen.add(shelf)
-    this.touched = true
     void this.store()
     return true
   }

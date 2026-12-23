@@ -588,6 +588,14 @@ button:disabled {
   background: var(--pink);
   box-shadow: 0 0 8px var(--pink);
 }
+/* Today's jar has not been played: its sun is up, whatever else is waiting. */
+.tile.due {
+  background: linear-gradient(rgba(120, 70, 30, 0.9), rgba(52, 22, 60, 0.9));
+  box-shadow: 0 0 0 2px var(--gold) inset, 0 0 18px rgba(255, 207, 74, 0.5), 0 4px 0 rgba(0, 0, 0, 0.35);
+}
+.tile.due .sun-icon {
+  animation: bob 1.8s ease-in-out infinite;
+}
 .tile-text {
   white-space: nowrap;
 }
@@ -852,6 +860,17 @@ button:disabled {
 .jar-best {
   color: var(--gold);
 }
+/* The room at its sides is what a wider font grows into: a long number goes to a second line before it meets the card's edge. */
+.jar-once {
+  max-width: 100%;
+  box-sizing: border-box;
+  padding-inline: 6px;
+  color: var(--soft);
+  font-weight: 700;
+  font-size: 13px;
+  line-height: 1.15;
+  text-align: center;
+}
 .lock-need {
   color: var(--soft);
 }
@@ -926,7 +945,6 @@ button:disabled {
 .jar-card:not(.locked) .jar-art,
 .page:not(.unknown) .page-art,
 .daily-card .jar-art,
-.roost-art,
 .wardrobe-preview,
 .swatch.on .swatch-art {
   animation: breathe 3.2s ease-in-out infinite;
@@ -1095,6 +1113,13 @@ button.page.along {
   font-size: 11px;
   color: var(--gold);
 }
+/* How many, beside the creature and never on it. */
+@media (max-width: 380px) {
+  .page-count {
+    position: static;
+    line-height: 1;
+  }
+}
 @media (max-width: 380px) {
   .book-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1134,8 +1159,34 @@ button.page.along {
 
 @media (max-height: 300px) {
   .jar-name {
+    /* Two short lines before one that touches the card's edge. */
+    max-width: 68px;
     font-size: 12px;
     letter-spacing: -0.02em;
+  }
+}
+
+/* An upright tablet: room for everything to be big. */
+@media (min-width: 700px) and (min-height: 900px) {
+  .wardrobe-hero canvas {
+    --pic-w: 300px;
+    --pic-h: 317px;
+  }
+  .wardrobe-body .shelf-side .shelf {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .shelf-side .shelf .swatch {
+    min-height: 170px;
+    font-size: 17px;
+  }
+  .shelf-side .swatch .swatch-art {
+    --pic-w: 112px;
+    --pic-h: 112px;
+  }
+  .shelf-side .swatch .earn {
+    font-size: 16px;
+    padding: 3px 10px;
   }
 }
 
@@ -1338,8 +1389,9 @@ button.page.along {
     min-height: 60px;
   }
   .swatch .swatch-art {
-    --pic-w: 34px;
-    --pic-h: 34px;
+    --pic-w: 50px;
+    --pic-h: 50px;
+    margin: -3px 0;
   }
 }
 
@@ -2007,6 +2059,16 @@ button.page.along {
 .coach[data-what="aim"] .coach-dot {
   animation: slide 2.4s ease-in-out infinite;
 }
+/* Round the power, never over it: the child must see what it won. */
+.coach[data-what="power"] .coach-dot {
+  display: none;
+}
+.coach[data-what="power"] .coach-ring {
+  left: -40px;
+  top: -40px;
+  width: 80px;
+  height: 80px;
+}
 .coach[data-what="power"] .coach-ring {
   animation: press 1s ease-in-out infinite;
 }
@@ -2048,9 +2110,14 @@ button.page.along {
     flex: 1 0 100%;
   }
   .bar .tab {
-    flex: 1 1 0;
+    /* As wide as its word asks: four fit the narrowest phone. */
+    flex: 1 1 auto;
     min-width: 0;
-    padding: 4px 8px;
+    padding: 4px 6px;
+    font-size: 13px;
+  }
+  .bar .tabs {
+    gap: 4px;
   }
 }
 
