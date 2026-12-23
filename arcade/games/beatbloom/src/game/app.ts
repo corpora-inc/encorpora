@@ -10,20 +10,22 @@ import { cellAt, cellRect, centerOf, type Grid, GridHands, gridMarks, gridTouch,
 import { listen, meaning } from "../../../../parts/input/index.ts"
 import type { Touchable } from "../../../../parts/layout-tool/measure.ts"
 import { Governor, runLoop, Waits } from "../../../../parts/loop/index.ts"
+import { Bag, Fresh, Rng } from "../../../../parts/rng/index.ts"
 import { take, wireHost } from "../../../../parts/seam/index.ts"
 import { cardTitle, clockText, closeButton, endRows, fill, fitWordmark, h, homeFoot, icon, momentCard, playButton, playRooms, resultCard, Shell, syncOffer, tile, titleRooms, topbar, turnButton, wordmark } from "../../../../parts/shell/index.ts"
-import { BEDS, bedOf, COLS, DRUMS, flowers, has, isBare, type Kind, move, type Pot, put, rake, ROWS, rowsIn, rowsOf, Stroke } from "../core/bed.ts"
-import { type Dance, DANCES, danced, danceOf, example, wishOf } from "../core/dance.ts"
+import { BEDS, bedOf, canBring, COLS, DRUMS, flowers, has, type Kind, move, type Pot, put, ROWS, rowsIn, rowsOf, Stroke } from "../core/bed.ts"
+import { type Dance, danced, danceOf, dancesFor, example, wishOf } from "../core/dance.ts"
 import { nearness, nextOf, type Thing } from "../core/grow.ts"
 import { windOf } from "../core/winds.ts"
 import { dancesOf } from "../save.ts"
-import { block, drawDancer, drawDrum, drawFlower, drawMark, drawPetal, drawPlace, lookOf, type Mark, poseOf } from "./art.ts"
+import { block, dugEarth, drawDancer, drawDrum, drawFlower, drawMark, drawPetal, drawPlace, drawPotShape, GESTURES, lookOf, type Mark, poseOf, withGesture } from "./art.ts"
+import { DANCE_NAMES, DRUM_NAMES, GREW, SLEEP } from "./lines.ts"
 import { cellFor, type Plot, plot, squareAt } from "./layout.ts"
 import { type PacketAnswer, Seam } from "./seam.ts"
 import { type Growing, guestSings, VERSE, windIn } from "./sequencer.ts"
 import { BedSound } from "./sound.ts"
 
-type Screen = "home" | "pots" | "friends" | "play" | "moment" | "end"
+type Screen = "home" | "pots" | "friends" | "dancer" | "play" | "moment" | "end"
 /** Bits of `save.seen`. */
 const SHOWN = 1
 /** Pots on a page. */
@@ -35,7 +37,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   const waits = new Waits()
   const sound = new BedSound(arcade)
   const seam = new Seam(arcade)
-  const shell = new Shell<Screen>(arcade, root, { label: "A bed of flowers that sings", first: "home", pages: ["pots", "friends"], waits, sounds: { press: () => sound.press(), step: () => sound.nudge() } })
+  const shell = new Shell<Screen>(arcade, root, { label: "A bed of flowers that sings", first: "home", pages: ["pots", "friends", "dancer"], waits, sounds: { press: () => sound.press(), step: () => sound.nudge() } })
   const context = shell.canvas.getContext("2d", { alpha: false })
   if (!context) throw new Error("beatbloom needs a 2D canvas")
   const g = context
@@ -86,9 +88,31 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     },
     140,
   )
+  const chance = new Rng(Math.floor(Math.random() * 2 ** 31))
+  /** Up like a fountain, out like a ring, off on the wind to either side. */
+  const throws = new Bag<(r: number, i: number, n: number) => readonly [number, number]>([
+    (r) => [(Math.random() - 0.5) * r * 7, -Math.random() * r * 6],
+    (r, i, n) => [Math.cos((i / n) * Math.PI * 2) * r * 3.4, Math.sin((i / n) * Math.PI * 2) * r * 3.4],
+    (r) => [r * (2 + Math.random() * 4), -r * (1 + Math.random() * 3)],
+    (r) => [-r * (2 + Math.random() * 4), -r * (1 + Math.random() * 3)],
+  ], chance)
   const burst = (x: number, y: number, r: number, n: number) => {
-    for (let k = bits.many(n, 2); k > 0; k--) bits.add("petal", x, y, (Math.random() - 0.5) * r * 7, -Math.random() * r * 6, 0.7, r * (0.1 + Math.random() * 0.08))
+    const way = throws.draw()
+    const many = bits.many(n, 2)
+    for (let k = 0; k < many; k++) {
+      const [vx, vy] = way(r, k, many)
+      bits.add("petal", x, y, vx, vy, 0.7, r * (0.1 + Math.random() * 0.08))
+    }
   }
+  /** A small thing the dancer does when something is planted: one of many, none again until the others have been. */
+  const gestures = new Bag(Array.from({ length: GESTURES }, (_, i) => i), chance)
+  const gesture = { which: 0, k: 1 }
+  const react = () => {
+    if (gesture.k < 0.5) return
+    gesture.which = gestures.draw()
+    gesture.k = 0
+  }
+  const lines = new Fresh(20)
 
   // ─── The hand ──────────────────────────────────────────────────────────────
 
@@ -113,7 +137,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     const { pot } = seam
     if (!pot || !place) return
     const { col, row } = squareAt(here(), place.tall, cell)
-    shell.canvas.setAttribute("aria-label", sayCell(here(), cell, has(pot[active], col, row) ? "a flower" : "empty"))
+    shell.canvas.setAttribute("aria-label", sayCell(here(), cell, has(pot[active], col, row) ? (active === "tune" ? "a flower" : (DRUM_NAMES[row] as string)) : "empty"))
   }
 
   function touch(cell: number): void {
@@ -133,6 +157,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     squash(active, col, row).hit(-0.5)
     const { x, y } = centerOf(grid, cell)
     burst(x, y, Math.min(grid.cw, grid.ch) * 0.4, 5)
+    react()
     // Two of the child's own: it knows how.
     if (flowers(pot.tune, COLS) + flowers(pot.drums, COLS) > 3) seam.see(SHOWN)
     changed()
@@ -161,12 +186,13 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     holder = null
     stroke = new Stroke()
   }
+  const danceNow = (pot: Pot) => danceOf(pot.tune, pot.drums, pot.bed, dancesOf(seam.save, pot.bed))
   /** Something about the pot is different. */
   function changed(): void {
     const { pot } = seam
     if (!pot) return
     const { cols } = bedOf(pot.bed)
-    const next = danceOf(pot.tune, pot.drums, cols)
+    const next = danceNow(pot)
     if (next !== dance) {
       dance = next
       since = 0
@@ -185,7 +211,8 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   /** It has crossed the whole bed. */
   function crossed(): void {
     if (shell.name !== "play" || arcade.over) return
-    const { thing, dance: first } = seam.round()
+    const { thing, dance: first, listened } = seam.round()
+    sound.motif(seam.pot)
     // The round just over was the guest's.
     if (light.turn % VERSE === 0 && lastTurn % VERSE === VERSE - 1 && seam.sang()) {
       cheer.hit(-0.3)
@@ -194,7 +221,14 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       if (at) burst(at.x + at.w * 0.7, at.y + at.h * 0.5, 24, 14)
     }
     const stage = place?.stage
+    // Heard out: the sprout has had a drink of it.
+    if (listened) {
+      react()
+      if (sprout) burst(sprout.x, sprout.y, 12, 6)
+    }
     if (first) {
+      dance = first
+      since = 0
       found = { dance: first, left: 2.6 }
       cheer.hit(-0.35)
       sound.dance()
@@ -270,7 +304,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     g.ellipse(cx, floor + s * 0.62, Math.max(w * 0.72, s * 1.1), s * 0.74, 0, 0, Math.PI * 2)
     g.fill()
     row(5, -s * 0.12, s * 0.09, 1)
-    const as = seam.pot ? danceOf(seam.pot.tune, seam.pot.drums, bedOf(bedNow()).cols) : "sway"
+    const as = seam.pot ? danceNow(seam.pot) : "sway"
     g.save()
     g.translate(cx, floor)
     drawDancer(g, bedNow(), s, poseOf(as === null ? "sway" : as, beats, calm(), bedNow()))
@@ -322,6 +356,11 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       for (const row of rowsIn(pot[kind][col] ?? 0)) {
         const { x, y } = centerOf(grid, cellFor(grid, tall, col, row))
         const q = squash(kind, col, row)
+        // It stands in dug earth, dark enough for every petal; struck, the earth has a rim of light.
+        const at = cellRect(grid, cellFor(grid, tall, col, row), Math.max(2, unit * 0.05))
+        const rim = col === lit ? Math.max(2, unit * 0.05) : 0
+        if (rim > 0) block(g, at.x, at.y, at.w, at.h, unit * 0.2, l.light)
+        block(g, at.x + rim, at.y + rim, at.w - rim * 2, at.h - rim * 2, unit * 0.17, dugEarth(l))
         g.save()
         g.translate(x, y)
         // Struck, it opens: bigger all round, so that it reads at arm's length.
@@ -371,11 +410,14 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   }
 
   const dreaming = () => {
-    const wish = wishOf(dancesOf(seam.save, bedNow()))
+    const wish = wishOf(dancesOf(seam.save, bedNow()), bedNow())
     return wish && wish !== dance && since > 7 && since % 18 < 10 ? wish : null
   }
+  /** Where the sprout's leaves are, for what falls on them. */
+  let sprout: { readonly x: number; readonly y: number } | null = null
   function drawStage(l: ReturnType<typeof look>, pot: Pot): void {
-    const { stage } = place as Plot
+    const { stage, tall: upright } = place as Plot
+    sprout = null
     if (stage.h < 30) return
     const guest = seam.save.guest > 0 && seam.save.guest - 1 !== pot.bed ? seam.save.guest - 1 : null
     const dream = news || found ? null : dreaming()
@@ -383,14 +425,15 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     // The thought goes beside it on a low stage, and over it on a high one.
     const over = stage.h > stage.w * 0.95
     const s = Math.min(stage.h * (over && beside ? 0.5 : 0.75), stage.w * (beside && !over ? 0.44 : guest === null ? 0.7 : 0.42), 250)
-    const floor = stage.y + stage.h - 6
+    // Upright, it stands on the edge of the bed.
+    const floor = stage.y + stage.h - (upright ? -2 : 6)
     const cx = stage.x + stage.w * (beside && !over ? 0.27 : guest === null ? 0.5 : 0.32)
     const pose = poseOf(dance, beats, calm(), pot.bed)
     const stand = (who: number, x: number, size: number) => {
       g.save()
       g.translate(x, floor)
       g.scale(cheer.x, cheer.y)
-      drawDancer(g, who, size, who === pot.bed ? pose : poseOf(dance, beats, calm(), who))
+      drawDancer(g, who, size, who === pot.bed ? (calm() ? pose : withGesture(pose, gesture.which, gesture.k)) : poseOf(dance, beats, calm(), who))
       g.restore()
     }
     if (guest !== null && !(beside && !over)) stand(guest, stage.x + stage.w * 0.72, s * (seam.song && light.turn % VERSE === VERSE - 1 ? 0.98 : 0.8))
@@ -398,11 +441,18 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     // How near the next thing is: a sprout that gets taller, at the dancer's feet.
     const tall = nearness(seam.save.grown)
     if (tall < 1 && seam.hasMore) {
-      const size = Math.min(40, stage.h * 0.36) * (0.5 + 0.6 * tall)
+      const size = Math.max(30, Math.min(56, stage.h * 0.5)) * (0.7 + 0.4 * tall)
+      // In earth of its own, at the dancer's feet.
+      const x = Math.max(stage.x + size * 0.45, cx - s * 0.46 - size * 0.4)
+      g.fillStyle = l.edge
+      g.beginPath()
+      g.ellipse(x, floor, size * 0.42, size * 0.16, 0, Math.PI, Math.PI * 2)
+      g.fill()
       g.save()
-      g.translate(stage.x + stage.w * 0.06 - size / 2 + 6, floor - size * 0.9)
+      g.translate(x - size / 2, floor - size * 0.98)
       drawMark(g, "sprout", size, ink(), l)
       g.restore()
+      sprout = { x, y: floor - size * 0.6 }
     }
     if (!beside) return
     const b = over ? Math.min(stage.w * 0.72, stage.h * 0.36, 140) : Math.min(stage.h * 0.8, stage.w * 0.46, 120)
@@ -422,29 +472,36 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     else if (found) {
       g.translate(b * 0.16, b * 0.16)
       drawMark(g, `dance-${found.dance}`, b * 0.68, "#d8344a", l)
-    } else if (dream) paintDream(g, dream, pot.bed, b)
+    } else if (dream) paintDream(g, dream, pot, b)
     g.restore()
   }
   /** A dance, and under it a bed that brings it. */
-  function paintDream(c: CanvasRenderingContext2D, wish: Dance, bed: number, b: number): void {
+  function paintDream(c: CanvasRenderingContext2D, wish: Dance, pot: Pot, b: number): void {
+    const { bed } = pot
     const { cols } = bedOf(bed)
-    const as = example(wish, cols)
-    const drums = as.drums.some((n) => n > 0)
+    const as = example(wish, bed)
+    const l = look(bed)
     c.save()
     c.translate(b * 0.32, b * 0.05)
-    drawMark(c, `dance-${wish}`, b * 0.36, "#8b5a78", look(bed))
+    drawMark(c, `dance-${wish}`, b * 0.36, "#8b5a78", l)
     c.restore()
-    // The picture lies as the bed does: time across, or time down.
+    // The picture lies as the bed does: time across, or time down. What is in it is what is to be planted.
     const tall = place?.tall ?? false
-    const rows = drums ? DRUMS : ROWS
+    const rows = rowsOf(as.kind)
     const [across, down] = tall ? [rows, cols] : [cols, rows]
-    const cell = Math.min((b * 0.84) / across, (b * 0.52) / down)
-    const [x0, y0] = [(b - cell * across) / 2, b * 0.43 + (b * 0.52 - cell * down) / 2]
+    const cell = Math.min((b * 0.9) / across, (b * 0.54) / down)
+    const [x0, y0] = [(b - cell * across) / 2, b * 0.43 + (b * 0.54 - cell * down) / 2]
     for (let col = 0; col < cols; col++)
       for (let row = 0; row < rows; row++) {
         const [x, y] = tall ? [x0 + row * cell, y0 + col * cell] : [x0 + col * cell, y0 + (rows - 1 - row) * cell]
-        const on = has(drums ? as.drums : as.tune, col, row)
-        block(c, x + cell * 0.08, y + cell * 0.08, cell * 0.84, cell * 0.84, cell * 0.3, on ? "#d8344a" : "#e6d8cc")
+        const on = has(as[as.kind], col, row)
+        block(c, x + cell * 0.05, y + cell * 0.05, cell * 0.9, cell * 0.9, cell * 0.24, on ? l.edge : "#e6d8cc")
+        if (!on) continue
+        c.save()
+        c.translate(x + cell / 2, y + cell / 2)
+        if (as.kind === "tune") drawFlower(c, l, pot.seed, row, cell * 0.42)
+        else drawDrum(c, l, row, cell * 0.42)
+        c.restore()
       }
   }
   /** What has come up, as it looks on its tool. */
@@ -509,6 +566,9 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
         hands.cursor = 0
       }
       hands.cursor = Math.min(hands.cursor, here().cols * here().rows - 1)
+      const { stage } = place
+      dancerButton.hidden = stage.h < 44 || stage.w < 44
+      for (const [side, n] of [["left", stage.x + 8], ["top", stage.y], ["width", stage.w - 16], ["height", stage.h]] as const) dancerButton.style.setProperty(side, `${n}px`)
     } else fitWordmark(shell.el)
     draw()
   }
@@ -544,6 +604,8 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       since += dt
       sound.update()
       if (shell.name === "play" || shell.name === "home") moveLight(dt)
+      if (shell.name === "dancer") live?.(dt)
+      gesture.k = Math.min(1, gesture.k + dt / 0.6)
       if (arcade.settings.pilot && shell.name === "play") pilot(dt)
       // The host's bar shows the time; a host that does not, gets it here.
       const left = arcade.settings.hostClock || arcade.clock.remaining === null ? "" : clockText(arcade.clock.remaining)
@@ -555,8 +617,9 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       if (found && found.left <= 0) found = null
       for (const list of [jump.tune, jump.drums]) for (const s of list) s.update(dt, calm())
       cheer.update(dt, calm())
-      // A dream of drums, while only the flowers are up: the way to the drums beckons.
-      flip.classList.toggle("fresh", shell.name === "play" && showing === "tune" && !news && !found && dreaming() === "stomp")
+      // A dream of the bed that is not up: the way to it beckons.
+      const wish = shell.name === "play" && !news && !found ? dreaming() : null
+      flip.classList.toggle("fresh", wish !== null && !flip.hidden && example(wish, bedNow()).kind !== showing)
       bits.calm = calm()
       bits.update(dt)
     },
@@ -573,20 +636,37 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       "home",
       wordmark("Beatbloom"),
       homeFoot(playButton(shell, { art: mark("play", 28, "#ffffff"), text: "Play", sub: bedOf(bedNow()).name, on: () => start() }), [
-        ...(has ? [tile(shell, { id: "pots", art: mark("pots", 44), name: "Pots", on: () => seam.whenLoaded(() => showPots(0)) })] : []),
-        ...(has ? [tile(shell, { id: "friends", art: mark("friends", 44), name: "Dancers", on: () => seam.whenLoaded(showFriends) })] : []),
+        ...(has ? [tile(shell, { id: "pots", art: seam.pot ? potArt(seam.pot, 170) : mark("pots", 44), name: "Pots", on: () => seam.whenLoaded(() => showPots(0, "shelf")) })] : []),
+        ...(has ? [tile(shell, { id: "friends", art: icon(170, paintFriends), name: "Dancers", on: () => seam.whenLoaded(showFriends) })] : []),
       ]),
     )
     sound.to(bedNow(), "title")
+    sound.motif(seam.pot)
     sound.grow(null, 0.3)
     resize()
     if (arcade.settings.pilot) waits.after(1.5, () => start(seam.save.pots.length > 0 && Math.random() < 0.5 ? "new" : undefined, bedNow()), "pilot")
+  }
+
+  /** Everybody met so far, up to three in front and the rest behind them. */
+  function paintFriends(c: CanvasRenderingContext2D, s: number): void {
+    const met = seam.shed.beds
+    const spots = met.length === 1 ? [[0.5, 0.94, 0.86]] : met.length === 2 ? [[0.3, 0.92, 0.66], [0.7, 0.94, 0.66]] : [[0.24, 0.95, 0.52], [0.76, 0.95, 0.52], [0.5, 0.97, 0.56], [0.33, 0.56, 0.46], [0.69, 0.56, 0.46]]
+    for (const i of [3, 4, 0, 1, 2]) {
+      const [who, spot] = [met[i], spots[i]]
+      if (who === undefined || !spot) continue
+      c.save()
+      c.translate((spot[0] as number) * s, (spot[1] as number) * s)
+      drawDancer(c, who, (spot[2] as number) * s, poseOf("hop", 0, true, who))
+      c.restore()
+    }
   }
 
   // ─── A bed ─────────────────────────────────────────────────────────────────
 
   const flip = shell.button("round-btn flip", { label: "The other bed", quiet: true, on: () => show(showing === "tune" ? "drums" : "tune") })
   const strip = h("div", { class: "strip" })
+  /** For the keys: a finger touches the dancer itself, on the canvas. */
+  const dancerButton = shell.button("dancer-spot", { label: "The dancer", quiet: true, on: () => greet() })
   const clock = h("div", { class: "hud-left" })
   let toolCount = 2
 
@@ -603,7 +683,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     lastCol = -1
     light = { col: 0, turn: 0 }
     since = 0
-    shell.hud.replaceChildren(h("div", { class: "bar" }, shell.button("round-btn menu-btn", { label: "Home", on: leave }, mark("home", 26)), h("div", { class: "hud-mid" }, clock), flip), strip)
+    shell.hud.replaceChildren(h("div", { class: "bar" }, shell.button("round-btn menu-btn", { label: "Home", on: leave }, mark("home", 26)), h("div", { class: "hud-mid" }, clock), flip), strip, dancerButton)
     // The second tap of a double tap does not reach a tune the child has kept.
     shell.play("play", { settle: true })
     enter()
@@ -615,7 +695,8 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     const { pot } = seam
     if (!pot) return
     sound.to(pot.bed, "play", pot.water)
-    dance = danceOf(pot.tune, pot.drums, bedOf(pot.bed).cols)
+    dance = danceNow(pot)
+    sound.motif(pot)
     drawTools()
     changed()
   }
@@ -668,7 +749,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
         changed()
         sound.taste(pot.seed)
       }),
-      tool("ground", ["Drums", "Other drums", "No drums"][pot.ground] as string, mark(`ground${pot.ground as 0 | 1 | 2}`, 38), fresh("ground", grounds.map((n) => `${bed}:${n}`)), () => {
+      tool("ground", ["The mole drums", "Two moles drum", "The mole sleeps"][pot.ground] as string, mark(`ground${pot.ground as 0 | 1 | 2}`, 38), fresh("ground", grounds.map((n) => `${bed}:${n}`)), () => {
         pot.ground = nextOf(grounds, pot.ground, (n) => seam.isFresh(`ground:${bed}:${n}`))
         seam.tried(`ground:${bed}:${pot.ground}`)
         sound.leaf()
@@ -697,7 +778,11 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
           put(pot[back.kind], back.col, back.row, true)
           sound.plant(back.kind, back.col, back.row, pot.seed)
           squash(back.kind, back.col, back.row).hit(-0.5)
-        } else if (rake(pot)) sound.rake()
+          return
+        }
+        const did = seam.rake()
+        if (did === "raked") sound.rake()
+        else if (did === "back") sound.leaf()
       }),
     ].filter((x): x is HTMLButtonElement => x !== false)
     strip.replaceChildren(...all)
@@ -717,12 +802,12 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     drawDancer(c, bed, s * 0.74, poseOf("hop", 0, true))
   })
   let rakeAs = ""
-  /** After a flower is pulled, or on a bare bed that was raked, the rake brings it back. */
+  /** After a flower is pulled, or on a bed with less in it than was raked, the rake brings it back. */
   function syncRake(): void {
     const { pot } = seam
     const button = strip.querySelector<HTMLElement>(".rake")
     if (!pot || !button) return
-    const as = pulled.length > 0 || (isBare(pot) && pot.raked.length > 0) ? "back" : "rake"
+    const as = pulled.length > 0 || canBring(pot) ? "back" : "rake"
     const key = `${as}:${pot.bed}:${dark()}`
     if (key === rakeAs && button.dataset["as"] === as) return
     rakeAs = key
@@ -733,40 +818,62 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
 
   // ─── Pots ──────────────────────────────────────────────────────────────────
 
-  /** A pot with its tune in it, as the bed would show it lying across. */
+  /** A pot: its tune, as the bed would show it lying across, and its dancer looking out. */
   const potArt = (pot: Pot, size: number) => icon(size, (c, s) => {
     const l = look(pot.bed)
     c.save()
     c.beginPath()
-    c.roundRect(0, 0, s, s * 0.7, s * 0.1)
+    c.roundRect(0, 0, s, s, s * 0.1)
     c.clip()
-    drawPlace(c, l, pot.bed, s, s * 0.7, 0)
-    c.restore()
+    drawPlace(c, l, pot.bed, s, s, 0)
     const { cols } = bedOf(pot.bed)
-    const cell = Math.min((s * 0.9) / cols, (s * 0.6) / ROWS)
-    const [x0, y0] = [(s - cell * cols) / 2, s * 0.05]
+    const cell = Math.min((s * 0.92) / cols, (s * 0.54) / ROWS)
+    const [x0, y0] = [(s - cell * cols) / 2, s * 0.04]
+    block(c, x0 - s * 0.02, y0 - s * 0.02, cell * cols + s * 0.04, cell * ROWS + s * 0.04, s * 0.04, l.edge)
     for (let col = 0; col < cols; col++)
       for (let row = 0; row < ROWS; row++) {
-        const on = has(pot.tune, col, row)
-        block(c, x0 + col * cell + cell * 0.06, y0 + (ROWS - 1 - row) * cell + cell * 0.06, cell * 0.88, cell * 0.88, cell * 0.3, on ? (l.petals[row] as string) : l.soil)
+        const [x, y] = [x0 + col * cell, y0 + (ROWS - 1 - row) * cell]
+        block(c, x + cell * 0.05, y + cell * 0.05, cell * 0.9, cell * 0.9, cell * 0.24, l.soil)
+        if (!has(pot.tune, col, row)) continue
+        c.save()
+        c.translate(x + cell / 2, y + cell / 2)
+        drawFlower(c, l, pot.seed, row, cell * 0.46)
+        c.restore()
       }
-    c.translate(s * 0.5, s)
-    drawDancer(c, pot.bed, s * 0.3, poseOf(danceOf(pot.tune, pot.drums, cols), 0.4, true))
+    c.save()
+    c.translate(s * 0.5, s * 0.9)
+    drawDancer(c, pot.bed, s * 0.42, poseOf(danceNow(pot), 0.4, true, pot.bed))
+    c.restore()
+    drawPotShape(c, s * 0.5, s * 1.02, s * 0.44, "#c9683f", "#a34f30")
+    c.restore()
   }, "pot-art")
   let page = 0
-  function showPots(at = page): void {
-    const list = seam.save.pots
-    const cells: HTMLElement[] = list.map((pot, i) => shell.button(`pot${i === 0 ? " chosen" : ""}`, { label: `Pot ${i + 1}: ${bedOf(pot.bed).name}, ${flowers(pot.tune, COLS)} flowers`, on: () => start(pot.id) }, potArt(pot, 104)))
-    if (seam.canPot) cells.unshift(shell.button("pot new", { label: "A new pot", on: () => start("new", bedNow()) }, mark("new", 84)))
+  /** What the page of pots is for: to play one, to put some away, or to fetch one back. */
+  let shelf: "shelf" | "tidy" | "cellar" = "shelf"
+  function showPots(at = page, how = shelf): void {
+    // Nothing to put away, or nothing there: the shelf.
+    shelf = (how === "tidy" && seam.shelf.length < 2) || (how === "cellar" && seam.cellar.length === 0) ? "shelf" : how
+    const list = shelf === "cellar" ? seam.cellar : seam.shelf
+    const does = shelf === "tidy" ? "put it away" : shelf === "cellar" ? "bring it back" : "play it"
+    const cells: HTMLElement[] = list.map((pot, i) => shell.button(`pot${i === 0 && shelf === "shelf" ? " chosen" : ""}${shelf === "tidy" ? " going" : ""}`, { label: `Pot ${i + 1}: ${bedOf(pot.bed).name}, ${flowers(pot.tune, COLS)} flowers: ${does}`, on: () => {
+      if (shelf !== "tidy") return start(pot.id)
+      seam.putAway(pot.id)
+      showPots(page)
+    } }, potArt(pot, 170), shelf === "tidy" ? mark("putAway", 34) : null))
+    if (shelf === "shelf") cells.unshift(seam.canPot ? shell.button("pot new", { label: "A new pot", on: () => start("new", bedNow()) }, mark("new", 84)) : shell.button("pot full", { label: "The shelf is full: put a pot away to make room", on: () => showPots(0, "tidy") }, mark("full", 84), mark("putAway", 34)))
     const pages = Math.max(1, Math.ceil(cells.length / PAGE))
     page = ((at % pages) + pages) % pages
     const turn = (by: 1 | -1) => showPots(page + by)
-    shell.show("pots", topbar("Pots", closeButton(shell, mark("close", 22), showHome)), fill("", h("div", { class: "pot-grid" }, ...cells.slice(page * PAGE, page * PAGE + PAGE))), h("div", { class: "shelf-foot" }, pages > 1 ? turnButton(shell, -1, mark("prev", 24), turn) : null, h("div", { class: "packet-side" }), pages > 1 ? turnButton(shell, 1, mark("next", 24), turn) : null))
+    const to = (which: typeof shelf) => showPots(0, shelf === which ? "shelf" : which)
+    const top = h("div", { class: "pots-top" }, h("div", { class: "bar-title", text: shelf === "tidy" ? "Put away" : shelf === "cellar" ? "Cellar" : "Pots" }),
+      shelf !== "cellar" && seam.shelf.length > 1 ? shell.button(`round-btn tidy${shelf === "tidy" ? " on" : ""}`, { label: shelf === "tidy" ? "Done putting away" : "Put pots away", on: () => shell.again(() => to("tidy"), ".tidy") }, mark("putAway", 32)) : null,
+      shelf !== "tidy" && seam.cellar.length > 0 ? shell.button(`round-btn cellar${shelf === "cellar" ? " on" : ""}`, { label: shelf === "cellar" ? "Back to the shelf" : "Pots put away", on: () => shell.again(() => to("cellar"), ".cellar") }, mark("cellar", 32)) : null)
+    shell.show("pots", topbar(top, closeButton(shell, mark("close", 22), showHome)), fill("", h("div", { class: "pot-grid" }, ...cells.slice(page * PAGE, page * PAGE + PAGE))), h("div", { class: "shelf-foot" }, pages > 1 ? turnButton(shell, -1, mark("prev", 24), turn) : null, h("div", { class: "packet-side" }), pages > 1 ? turnButton(shell, 1, mark("next", 24), turn) : null))
     sound.to(bedNow(), "title")
     refreshOffer()
   }
   const refreshOffer = () => {
-    if (shell.name === "pots") syncOffer(shell.el.querySelector(".packet-side"), seam.packetWaits(), () => shell.button("offer", { label: "Open a seed packet", on: () => void openPacket() }, mark("packet", 40), h("span", { text: "Seeds" })))
+    if (shell.name === "pots" && shelf === "shelf") syncOffer(shell.el.querySelector(".packet-side"), seam.packetWaits(), () => shell.button("offer", { label: "Open a seed packet", on: () => void openPacket() }, mark("packet", 40), h("span", { text: "Seeds" })))
   }
   const openPacket = () => {
     sound.to(bedNow(), "problem")
@@ -778,55 +885,93 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   function showMoment({ outcome, given, secondsAdded }: PacketAnswer): void {
     const good = outcome === "correct"
     sound.to(bedNow(), "title")
+    sound.motif(seam.pot)
     if (good) sound.good()
     else sound.soft()
     const art = given ? icon(150, (c, s) => paintThing(c, given, s)) : mark("packet", 120)
-    shell.moment("moment", (skip) => momentCard({ good, word: given ? "It grew!" : "The seeds sleep on", art, secondsAdded, clock: () => mark("clock", 18), skip }), 2, () => showPots())
+    shell.moment("moment", (skip) => momentCard({ good, word: lines.from(given ? GREW : SLEEP), art, secondsAdded, clock: () => mark("clock", 18), skip }), 2, () => showPots(0, "shelf"))
   }
 
   // ─── Dancers ───────────────────────────────────────────────────────────────
 
+  const portraitOf = (i: number, met: boolean, size: number) => icon(size, (c, s) => {
+    c.beginPath()
+    c.roundRect(0, 0, s, s, s * 0.2)
+    c.clip()
+    drawPlace(c, look(i), i, s, s, 0)
+    if (!met) {
+      c.fillStyle = "rgba(30, 18, 36, 0.62)"
+      c.fillRect(0, 0, s, s)
+      c.translate(s * 0.32, s * 0.36)
+      drawMark(c, "lock", s * 0.38, "#fff6e4", look(i))
+      return
+    }
+    c.translate(s * 0.5, s * 0.94)
+    drawDancer(c, i, s * 0.8, poseOf("hop", 0, true, i))
+  }, "portrait")
   function showFriends(): void {
     const { beds, guests } = seam.shed
     const cards = BEDS.map((b, i) => {
-      const [met, may] = [beds.includes(i), guests.includes(i)]
+      const met = beds.includes(i)
+      const all = dancesFor(i)
       const got = dancesOf(seam.save, i)
+      const n = all.filter((d) => danced(got, d)).length
       const along = seam.save.guest - 1 === i
-      const n = DANCES.filter((d) => danced(got, d)).length
-      const portrait = icon(92, (c, s) => {
-        c.beginPath()
-        c.roundRect(0, 0, s, s, s * 0.2)
-        c.clip()
-        drawPlace(c, look(i), i, s, s, 0)
-        if (!met) {
-          c.fillStyle = "rgba(30, 18, 36, 0.62)"
-          c.fillRect(0, 0, s, s)
-          c.translate(s * 0.32, s * 0.36)
-          drawMark(c, "lock", s * 0.38, "#fff6e4", look(i))
-          return
-        }
-        c.translate(s * 0.5, s * 0.94)
-        drawDancer(c, i, s * 0.8, poseOf("hop", 0, true))
-      }, "portrait")
-      const steps = h("span", { class: "steps" }, ...DANCES.map((d) => (danced(got, d) ? mark(`dance-${d}`, 22, dark() ? "#ffd98a" : "#b3283f") : h("i", { class: "not-yet" }))), ...(may ? BEDS.flatMap((_, at) => (((seam.heardIn(at) >> i) & 1) === 1 ? [placeArt(at, 22)] : [])) : []))
-      return shell.button(`friend${along ? " along" : ""}${may && seam.isFresh(`guest:${i}`) ? " fresh" : ""}`, { label: met ? `${b.dancer}: ${n} of ${DANCES.length} dances${along ? ", comes along" : ""}` : "Someone not met yet", disabled: !may, on: () => {
-        seam.save.guest = along ? 0 : i + 1
-        seam.tried(`guest:${i}`)
-        void seam.store()
-        shell.again(showFriends, `.friend:nth-child(${i + 1})`)
-      } }, portrait, h("span", { class: "friend-side" }, h("span", { class: "friend-name", text: met ? b.dancer : "?" }), steps))
+      return shell.button(`friend${along ? " along" : ""}${guests.includes(i) && seam.isFresh(`guest:${i}`) ? " fresh" : ""}`, { label: met ? `${b.dancer}: ${n} of ${all.length} dances${along ? ", comes along" : ""}` : "Someone not met yet", disabled: !met, on: () => showDancer(i) },
+        portraitOf(i, met, 160), h("span", { class: "friend-side" }, h("span", { class: "friend-name", text: met ? b.dancer : "?" }), h("span", { class: "steps" }, ...(met ? all.map((d) => h("i", { class: danced(got, d) ? "yes" : "" })) : []))))
     })
     shell.show("friends", topbar("Dancers", closeButton(shell, mark("close", 22), showHome)), fill("", h("div", { class: "friend-grid" }, ...cards)))
+  }
+  /** Draws the dancer on its own page, a moment on. */
+  let live: ((dt: number) => void) | null = null
+  /** One dancer, dancing: each dance it has found is there to be seen again. */
+  function showDancer(who: number, shown: Dance = "sway"): void {
+    const { dancer } = bedOf(who)
+    const got = dancesOf(seam.save, who)
+    const may = seam.shed.guests.includes(who)
+    const along = seam.save.guest - 1 === who
+    seam.tried(`guest:${who}`)
+    const size = 200
+    let t = 0
+    const canvas = icon(size, () => {}, "live")
+    const c = canvas.getContext("2d")
+    live = (dt) => {
+      t += dt * 1.7
+      if (!c) return
+      c.save()
+      c.beginPath()
+      c.roundRect(0, 0, size, size, size * 0.14)
+      c.clip()
+      drawPlace(c, look(who), who, size, size, calm() ? 0 : t)
+      c.translate(size * 0.5, size * 0.9)
+      drawDancer(c, who, size * 0.6, poseOf(shown, t, calm(), who))
+      c.restore()
+    }
+    live(0)
+    const steps = dancesFor(who).map((d) => danced(got, d)
+      ? shell.button(`step${d === shown ? " on" : ""}`, { label: DANCE_NAMES[d], on: () => shell.again(() => showDancer(who, d), ".step.on") }, mark(`dance-${d}`, 34, dark() ? "#ffd98a" : "#b3283f"))
+      : h("span", { class: "step not-yet", label: "A dance not found yet", attrs: { role: "img" } }))
+    const sang = BEDS.flatMap((_, at) => (((seam.heardIn(at) >> who) & 1) === 1 ? [placeArt(at, 40)] : []))
+    shell.show("dancer", topbar(dancer, closeButton(shell, mark("close", 22), showFriends)), fill("", h("div", { class: "one-dancer" },
+      h("div", { class: "one-stage" }, canvas, may ? shell.button(`come${along ? " on" : ""}`, { label: along ? `${dancer} comes along to other beds: stay home` : `Bring ${dancer} along to other beds`, on: () => {
+        seam.save.guest = along ? 0 : who + 1
+        void seam.store()
+        shell.again(() => showDancer(who, shown), ".come")
+      } }, mark(along ? "home" : "friends", 30), h("span", { text: along ? "Stay home" : "Come along" })) : null),
+      h("div", { class: "one-side" }, h("div", { class: "step-grid" }, ...steps), sang.length > 0 ? h("div", { class: "sang", label: `Has sung in ${sang.length} other beds`, attrs: { role: "img" } }, ...sang) : null))))
   }
 
   function showEnd(): void {
     letGo()
-    const { visit } = seam
-    const rows = endRows([{ art: mark("flowers", 30), text: "Tunes", n: visit.tunes.size }, { art: mark("friends", 30), text: "New dances", n: visit.dances }, { art: mark("friends", 30), text: "New duets", n: visit.duets }, { art: mark("sprout", 30), text: "Came up", n: visit.things }].filter((r) => r.n > 0), format)
-    shell.show("end", resultCard("end-card", [icon(130, (c, s) => {
-      c.translate(s / 2, s * 0.96)
-      drawDancer(c, bedNow(), s * 0.9, poseOf(null, 0, true))
-    }), cardTitle(arcade.saves.available ? "Your garden is kept" : "Good night, garden")], rows))
+    const { visit, pot } = seam
+    const rows = endRows([{ art: mark("friends", 30), text: "New dances", n: visit.dances }, { art: mark("ground1", 30), text: "New duets", n: visit.duets }, { art: mark("sprout", 30), text: "Came up", n: visit.things }].filter((r) => r.n > 0), format)
+    const title = cardTitle("Good night, garden")
+    // The child's own tune, and who danced to it.
+    shell.show("end", resultCard("end-card", [pot ? potArt(pot, 170) : mark("friends", 130), title], rows))
+    // Said once it is so.
+    void seam.isKept().then((kept) => {
+      if (kept) title.textContent = "Your garden is kept"
+    })
   }
 
   // ─── Hands ─────────────────────────────────────────────────────────────────
@@ -867,6 +1012,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   /** The dancer is touched: it hops, dreams aloud, and somebody else may come. */
   function greet(): void {
     cheer.hit(0.4)
+    react()
     since = 7.5
     seam.nextGuest()
     changed()
@@ -896,6 +1042,10 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
         strip.querySelectorAll<HTMLButtonElement>(".tool")[n - 1]?.click()
         return true
       }
+      if (event.key === "0") {
+        greet()
+        return true
+      }
       if (overTheEdge(event.key)) return true
       stroke = new Stroke()
       const used = hands.key(event)
@@ -907,6 +1057,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     },
     back: () => {
       if (shell.name === "play") leave()
+      else if (shell.name === "dancer") showFriends()
       else if (shell.covered) showHome()
     },
   })
@@ -916,7 +1067,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   const redraw = () => {
     if (shell.name === "home") showHome()
     else if (shell.name === "pots") showPots()
-    else if (shell.name === "friends") showFriends()
+    else if (shell.name === "friends" || shell.name === "dancer") showFriends()
     else if (shell.name === "play") {
       drawTools()
       shell.hud.querySelector(".menu-btn")?.replaceChildren(mark("home", 26))
@@ -950,6 +1101,13 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       return grid && place ? centerOf(grid, cellFor(grid, place.tall, col, row)) : null
     },
     plot: () => place,
+    /** Whether the way to the other bed beckons, and what is dreamed of. */
+    beckons: () => ({ flip: flip.className.includes("fresh"), wish: dreaming(), showing }),
+    /** A card after a problem, with the longest there is to say on it. */
+    longest: () => {
+      const word = shell.el.querySelector(".moment-word")
+      if (word) word.textContent = [...GREW, ...SLEEP].reduce((a, b) => (b.length > a.length ? b : a))
+    },
     dream: () => {
       since = 8
     },
@@ -959,7 +1117,6 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     /** A visit in which some of everything was found: the end card at its fullest. */
     visited: () => {
       const { visit } = seam
-      for (let id = 0; id < 12; id++) visit.tunes.add(id)
       visit.dances = visit.things = visit.duets = 24
     },
   }

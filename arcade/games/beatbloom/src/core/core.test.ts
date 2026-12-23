@@ -4,8 +4,9 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 
 import { ALL } from "../../../../parts/music/scores/beatbloom.ts"
-import { BEDS, COLS, DRUMS, firstPot, flowers, newPot, put, rake, ROWS, Stroke, type Tune } from "./bed.ts"
-import { DANCES, danceOf, example, wishOf } from "./dance.ts"
+import { BEDS, bringBack, canBring, COLS, DRUMS, flowers, newPot, put, rake, ROWS, Stroke, type Tune } from "./bed.ts"
+import { type Dance, DANCES, danceOf, dancesFor, dancesIn, example, ownOf, wishOf } from "./dance.ts"
+import { stream } from "../../../../parts/rng/index.ts"
 import { AT, keyOf, nearness, nextOf, ORDER, shed, things, upTo } from "./grow.ts"
 import { gust, WINDS, windOf } from "./winds.ts"
 
@@ -38,14 +39,27 @@ test("a finger held or dragged back plants a square once; from a flower it plant
   assert.deepEqual(run(7), { planted: [7], pulled: null, again: null }, "what a tap has just planted, its lift does not pull")
 })
 
-test("the rake keeps what it cleared, and brings it back", () => {
-  const pot = firstPot(1)
-  const was = JSON.stringify([pot.tune, pot.drums])
-  assert.ok(rake(pot))
+test("the rake keeps what it cleared, and brings it back over a bed with less in it, which is kept in turn", () => {
+  const pot = newPot(1)
+  pot.tune = [1, 2, 4, 8, 16, 8, 4, 2]
+  const was = [...pot.tune]
+  assert.equal(canBring(pot), false)
+  rake(pot)
   assert.equal(flowers(pot.tune, COLS), 0)
-  assert.ok(rake(pot))
-  assert.equal(JSON.stringify([pot.tune, pot.drums]), was)
-  assert.equal(rake(newPot(2)), false)
+  assert.ok(canBring(pot))
+  put(pot.tune, 0, 0, true)
+  assert.ok(canBring(pot), "one flower later it is still there to be had")
+  bringBack(pot)
+  assert.deepEqual(pot.tune, was)
+  assert.deepEqual(pot.raked.slice(0, COLS), [1, 0, 0, 0, 0, 0, 0, 0])
+  assert.equal(rake(pot), null, "one flower is no tune to find a place for")
+  put(pot.tune, 0, 0, true)
+  bringBack(pot)
+  assert.deepEqual(pot.tune, was)
+  // As much in the bed as was raked: what was raked is handed over, not written over.
+  pot.raked = [...was].reverse().concat(new Array<number>(COLS).fill(0))
+  assert.deepEqual(rake(pot)?.slice(0, COLS), [...was].reverse())
+  assert.equal(rake(newPot(2)), null)
 })
 
 test("each wind is what it says", () => {
@@ -88,16 +102,36 @@ test("every note of a wind falls in one round and only one; an answer waits for 
     }
 })
 
-test("the picture in the dancer's thought brings the dance, in every bed", () => {
-  for (const { cols, id } of BEDS)
-    for (const d of DANCES) {
-      const as = example(d, cols)
-      assert.equal(danceOf(as.tune, as.drums, cols), d, `${d} in ${id}`)
-      assert.ok(flowers(as.tune, cols) + flowers(as.drums, cols) >= 3)
+test("the picture in the dancer's thought brings the dance, whatever stands in the other bed", () => {
+  const rng = stream(3, "dreams")
+  for (const [bed, { cols, id }] of BEDS.entries())
+    for (const d of dancesFor(bed)) {
+      const as = example(d, bed)
+      assert.ok(flowers(as[as.kind], cols) >= 3)
+      // All the others have been danced, so the shape itself must be there; and as the dream would find it.
+      const got = dancesFor(bed).slice(0, dancesFor(bed).indexOf(d)).reduce((bits, x) => bits | (1 << DANCES.indexOf(x)), 0)
+      assert.equal(wishOf(got, bed), d)
+      for (const n of [0, 3, 5, 8, 12]) {
+        const other = new Array<number>(COLS).fill(0)
+        const rows = as.kind === "drums" ? ROWS : DRUMS
+        for (let k = 0; k < n; ) if (put(other, rng.int(cols), rng.int(rows), true)) k++
+        const [tune, drums] = as.kind === "tune" ? [as.tune, other] : [other, as.drums]
+        assert.ok(dancesIn(tune, drums, bed).includes(d), `${d} in ${id} with ${n} in the other bed`)
+        const now = danceOf(tune, drums, bed, got) as Dance
+        assert.ok(now === d || !dancesFor(bed).slice(0, dancesFor(bed).indexOf(d)).includes(now), `${d} in ${id}: ${now}`)
+      }
     }
-  assert.equal(danceOf(newPot(1).tune, newPot(1).drums, 8), null)
-  assert.equal(wishOf(0), "sway")
-  assert.equal(wishOf(2 ** DANCES.length - 1), null)
+  assert.equal(danceOf(newPot(1).tune, newPot(1).drums, 0), null)
+  for (const bed of BEDS.keys()) assert.equal(wishOf(2 ** DANCES.length - 1, bed), null)
+})
+
+test("each bed has a dance of its own, and no other bed's picture or tune brings it", () => {
+  const own = BEDS.map((_, i) => ownOf(i))
+  assert.equal(new Set(own).size, BEDS.length)
+  for (const [bed, d] of own.entries()) for (const other of BEDS.keys()) if (other !== bed) {
+    const as = example(d, bed)
+    assert.ok(!dancesFor(other).includes(d) && !dancesIn(as.tune, as.drums, other).includes(d), `${d} in ${other}`)
+  }
 })
 
 test("everything comes up once, in an order where nothing needs what is not there yet", () => {

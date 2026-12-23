@@ -6,9 +6,10 @@ import { BEDS, COLS, DRUMS, type Pot, ROWS } from "./core/bed.ts"
 import { DANCES } from "./core/dance.ts"
 import { windOf } from "./core/winds.ts"
 
-/** A child has this many pots. A save may hold more: two devices each with their own, and none of them is dropped. */
-export const POTS = 12
-const HELD = 36
+/** The shelf takes this many pots before one must be put away for a new one. It may come to hold more: a pot always comes back, and two devices each have their own. */
+export const POTS = 11
+/** With those put away. The last places are for another device's. */
+export const HELD = 48
 
 export function readPot(v: unknown): Pot | null {
   const o = readObject(v)
@@ -26,6 +27,7 @@ export function readPot(v: unknown): Pot | null {
     wind: windOf(String(o["wind"])).id,
     ways: readInts(o["ways"], BEDS.length, 8),
     raked,
+    away: o["away"] === true,
   }
 }
 /** The newest first: the one Play goes back to. */

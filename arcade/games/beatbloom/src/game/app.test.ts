@@ -5,16 +5,20 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 
 import type { Json, LoadResult } from "../../../../kit/src/index.ts"
+import { contrast } from "../../../../parts/grid/index.ts"
 import { fakeArcade } from "../../../../parts/seam/fake.ts"
 import { FakeElement, fakePage } from "../../../../parts/shell/page.ts"
 import { flowers, has, type Kind } from "../core/bed.ts"
+import { type Dance, DANCES, dancesFor } from "../core/dance.ts"
 import type { Thing } from "../core/grow.ts"
 import { brimSave, fullSave } from "../full.ts"
 import type { SaveData } from "../save.ts"
+import { dugEarth, GESTURES, LOOKS } from "./art.ts"
 import type { Plot } from "./layout.ts"
+import { DANCE_NAMES, GREW, SLEEP } from "./lines.ts"
 import { startGame } from "./app.ts"
 
-type Hook = { square: (kind: Kind, col: number, row: number) => { x: number; y: number } | null; plot: () => Plot | null; news: (t: Thing) => void; visited: () => void }
+type Hook = { square: (kind: Kind, col: number, row: number) => { x: number; y: number } | null; plot: () => Plot | null; news: (t: Thing) => void; visited: () => void; dream: () => void; beckons: () => { flip: boolean; wish: string | null; showing: Kind } }
 /** The shell turns a second tap away by the clock on the wall: this moves it on. */
 let ahead = 0
 const real = performance.now.bind(performance)
@@ -424,5 +428,105 @@ test("the layout walk's fullest save has every tool, each with something new, an
   o.page.one(".menu-btn")?.click()
   o.hook.visited()
   o.emit("time-up")
-  assert.equal(o.page.all(".end-row").length, 4)
+  assert.equal(o.page.all(".end-row").length, 3)
+})
+
+test("a dream of the bed that is not up makes the way to it beckon, from the flowers and from the drums", async () => {
+  // All but one dance found: the one that is left is dreamed of.
+  const left = (d: Dance) => ({ meadow: dancesFor(0).reduce((bits, x) => (x === d ? bits : bits | (1 << DANCES.indexOf(x))), 0).toString(16) })
+  for (const [dance, kind] of [["stomp", "drums"], ["bow", "tune"], ["leap", "tune"]] as const)
+    for (const showing of ["tune", "drums"] as const) {
+      const o = await open({ save: { ...fullSave(), dances: left(dance), pots: fullSave().pots.map((p) => ({ ...p, tune: [1, 0, 0, 0, 4, 0, 0, 0], drums: [0, 0, 0, 0, 0, 0, 0, 0] })) } })
+      o.play()
+      if (showing === "drums") o.page.one(".flip")?.click()
+      o.hook.dream()
+      o.frames(0.05)
+      assert.deepEqual(o.hook.beckons(), { flip: kind !== showing, wish: dance, showing })
+    }
+})
+
+test("the keys reach the dancer, and a drum is not read out as a flower", async () => {
+  const save = { ...fullSave(), guest: 0 }
+  const o = await open({ save })
+  o.play()
+  const guest = () => o.stored<SaveData>()?.guest
+  o.page.press("0")
+  await o.settle()
+  const first = guest()
+  assert.ok((first ?? 0) > 0, "somebody comes along")
+  o.page.one(".dancer-spot")?.click()
+  await o.settle()
+  assert.notEqual(guest(), first)
+  o.page.press("ArrowUp")
+  for (let i = 0; i < 5; i++) o.page.press("ArrowLeft")
+  const said: string[] = []
+  for (const k of ["ArrowLeft", "ArrowLeft", "ArrowDown", "ArrowDown", "ArrowRight", "ArrowRight"]) {
+    o.page.press(k)
+    said.push(o.page.one("canvas")?.getAttribute("aria-label") ?? "")
+  }
+  assert.ok(said.some((x) => /drum|pod/.test(x)), said.join(" | "))
+  assert.ok(!said.some((x) => /flower/.test(x)))
+})
+
+test("a full shelf says so: its pot leads to putting one away, and what was put away comes back", async () => {
+  const save = brimSave()
+  const full = 11
+  const o = await open({ save: { ...save, pots: save.pots.slice(0, full).map((p) => ({ ...p, away: false })) } })
+  o.page.one(".tile.pots")?.click()
+  assert.equal(o.page.one(".pot.new"), null)
+  o.page.one(".pot.full")?.click()
+  assert.ok(o.page.one(".pot.going"))
+  o.page.one(".pot.going")?.click()
+  await o.settle()
+  const away = () => (o.stored<SaveData>()?.pots ?? []).filter((p) => p.away).map((p) => p.id)
+  assert.equal(away().length, 1)
+  o.page.one(".tidy")?.click()
+  assert.ok(o.page.one(".pot.new"), "there is room for a new one")
+  o.page.one(".cellar")?.click()
+  const [gone] = away()
+  o.page.one(".pot")?.click()
+  await o.settle()
+  assert.equal(o.pot()?.id, gone)
+  assert.equal(away().length, 0)
+})
+
+test("each dance a dancer has found is there to be seen again, and the rest are not said", async () => {
+  const o = await open({ save: brimSave() })
+  o.page.one(".tile.friends")?.click()
+  o.page.all(".friend")[2]?.click()
+  assert.equal(o.page.all(".step").length, dancesFor(2).length)
+  o.page.all(".step")[4]?.click()
+  o.frames(1)
+  assert.equal(o.page.one(".step.on")?.getAttribute("aria-label"), "The wade")
+  o.page.press("Escape")
+  assert.ok(o.page.one(".friend"))
+  const few = await open({ save: fullSave() })
+  few.page.one(".tile.friends")?.click()
+  few.page.all(".friend")[2]?.click()
+  assert.ok(few.page.all(".step.not-yet").length > 0)
+})
+
+test("the last card says the garden is kept only if it is", async () => {
+  for (const fails of [false, true]) {
+    const o = await open()
+    o.play()
+    await o.settle()
+    if (fails) o.answers.store.push(new Error("no disk"), new Error("no disk"))
+    o.draw("tune", [[2, 3]])
+    o.emit("time-up")
+    for (let i = 0; i < 5; i++) await o.settle()
+    assert.equal(o.page.one(".card-title")?.textContent, fails ? "Good night, garden" : "Your garden is kept")
+  }
+})
+
+test("what is said often has a dozen forms and more, and no two dances have one name", () => {
+  for (const list of [GREW, SLEEP]) assert.ok(new Set(list).size >= 12)
+  assert.equal(new Set(Object.values(DANCE_NAMES)).size, DANCES.length)
+  for (const line of [...GREW, ...SLEEP]) assert.doesNotMatch(line, /\d|minute|second|point|hurry|wrong|try/i)
+  assert.ok(GESTURES >= 12)
+})
+
+test("every petal and pod stands out from the earth it is in without its color, struck or not, in every bed by day and by night", () => {
+  for (const [bed, { day, night }] of LOOKS.entries())
+    for (const l of [day, night]) for (const petal of [...l.petals, l.leaf]) assert.ok(contrast(petal, dugEarth(l)) >= 3, `${petal} in bed ${bed}: ${contrast(petal, dugEarth(l)).toFixed(2)}`)
 })

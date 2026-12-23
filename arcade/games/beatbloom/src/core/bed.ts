@@ -56,11 +56,13 @@ export type Pot = {
   wind: string
   /** The instrument and the ground last chosen in each bed, as seed * 3 + ground: going round the beds comes back to them. */
   ways: number[]
-  /** What was in the bed before it was raked, tune then drums. Empty: it was not. */
+  /** What was in the bed before it was raked, tune then drums, or what stood there when that came back. Empty: nothing. */
   raked: number[]
+  /** Put away off the shelf. Nothing in it is lost, and it can come back. */
+  away: boolean
 }
 const bare = () => new Array<number>(COLS).fill(0)
-export const newPot = (id: number, bed = 0): Pot => ({ id, bed, tune: bare(), drums: bare(), seed: 0, ground: 0, water: 1, wind: "still", ways: BEDS.map(() => 0), raked: [] })
+export const newPot = (id: number, bed = 0): Pot => ({ id, bed, tune: bare(), drums: bare(), seed: 0, ground: 0, water: 1, wind: "still", ways: BEDS.map(() => 0), raked: [], away: false })
 /** To another bed, with the instrument and the ground it had there last. */
 export function move(pot: Pot, bed: number): void {
   pot.ways[pot.bed] = pot.seed * 3 + pot.ground
@@ -89,20 +91,28 @@ export const rowsIn = (bits: number): number[] => Array.from({ length: ROWS }, (
 export const flowers = (tune: Tune, cols: number): number => tune.slice(0, cols).reduce((n, bits) => n + rowsIn(bits).length, 0)
 export const isBare = (pot: Pot): boolean => pot.tune.every((b) => b === 0) && pot.drums.every((b) => b === 0)
 
-/** Clears the bed and keeps what was in it; asked again of a bare bed, brings it back. True if anything changed. */
-export function rake(pot: Pot): boolean {
-  if (!isBare(pot)) {
-    pot.raked = [...pot.tune, ...pot.drums]
-    pot.tune = bare()
-    pot.drums = bare()
-    return true
-  }
-  if (pot.raked.length === 0) return false
+const all = (bits: readonly number[]): number => bits.reduce((n, b) => n + rowsIn(b).length, 0)
+const now = (pot: Pot) => [...pot.tune, ...pot.drums]
+/** Whether the rake brings back what was raked: to a bed with less in it than that. */
+export const canBring = (pot: Pot): boolean => all(pot.raked) > all(now(pot))
+/** What was raked is in the bed again, and what stood there is kept in its place. */
+export function bringBack(pot: Pot): void {
+  const stood = now(pot)
   pot.tune = pot.raked.slice(0, COLS)
   pot.drums = pot.raked.slice(COLS)
-  pot.raked = []
-  return true
+  pot.raked = all(stood) > 0 ? stood : []
 }
+/** Clears the bed and keeps what was in it. Returns what it had kept before, if that was a tune of its own: whoever calls must find it a place. */
+export function rake(pot: Pot): number[] | null {
+  if (isBare(pot)) return null
+  const older = pot.raked
+  pot.raked = now(pot)
+  pot.tune = bare()
+  pot.drums = bare()
+  return all(older) >= TUNE && older.join() !== pot.raked.join() ? older : null
+}
+/** So many flowers and drums are a tune: worth a pot, and heard by the garden. */
+export const TUNE = 3
 
 /**
  * One stroke of a finger. Drawn along the bed it plants, wherever it began: a

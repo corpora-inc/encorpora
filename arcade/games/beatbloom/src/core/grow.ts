@@ -1,7 +1,8 @@
 // What comes up in the garden, in what order, and after how much planting.
 //
 // A round of the light over a bed that has changed since the last one, with
-// three flowers in it or more, makes the garden grow by one. So it is making
+// three flowers in it or more, makes the garden grow by one; a tune left to
+// play, and a shape the dancer knows, by more (game/seam.ts). So it is making
 // something and hearing it that brings new things: not waiting, not time, and
 // not being good at it.
 
@@ -30,7 +31,7 @@ export const ORDER: readonly Thing[] = [
   bed(4), ground(3), seed(2, 2), seed(4, 1), guest(2), wind("ripple"), ground(4), seed(3, 2), guest(3), seed(4, 2), guest(4),
 ]
 /** How grown the garden is when each comes up: close together at first, then further and further. */
-const gap = (i: number): number => (i === 0 ? 4 : i < 15 ? 10 : 10 + (i - 14) * 9)
+const gap = (i: number): number => (i === 0 ? 4 : i < 6 ? 10 : 10 + (i - 5) * 9)
 export const AT: readonly number[] = ORDER.map((_, i) => ORDER.slice(0, i + 1).reduce((sum, _t, k) => sum + gap(k), 0))
 
 /** Rounds from the next thing, at most, when a child comes back: the garden has grown in the night. */

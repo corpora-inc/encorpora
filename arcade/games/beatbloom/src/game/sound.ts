@@ -118,6 +118,10 @@ export class BedSound {
     here.band.choose("ground", GROUNDS[pot?.ground ?? 0] ?? "first")
     here.band.set({ intensity: 0.2 + 0.6 * share })
   }
+  /** The child's last tune, for the flourishes: kept while the bed is still. */
+  motif(pot: Pot | null): void {
+    if (this.here) this.here.seq.motif = pot && { bed: pot.bed, tune: [...pot.tune] }
+  }
   /** Where the light is, or `null` when nothing sounds and the picture keeps its own time. */
   light(): { readonly col: number; readonly turn: number; readonly step: number } | null {
     return this.here?.band.beat() ? (this.here.seq.light() ?? null) : null

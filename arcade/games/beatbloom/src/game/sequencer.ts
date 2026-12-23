@@ -40,12 +40,32 @@ export function windIn(g: Growing, cols: number, turn: number): readonly Petal[]
   return g.guest && (turn % VERSE) + (turn % w.rounds === 0 ? w.rounds : 1) > VERSE - 1 ? [] : gust(w, g.tune, cols, turn)
 }
 
+/** The ways round a tune can be said back. */
+const WAYS: readonly ((rows: readonly number[]) => number[])[] = [
+  (rows) => [...rows],
+  (rows) => [...rows].reverse(),
+  (rows) => rows.map((r) => ROWS - 1 - r),
+  (rows) => rows.map((r) => ROWS - 1 - r).reverse(),
+  (rows) => rows.flatMap((r, i) => (i % 2 ? [r, r] : [r])),
+]
+/** How each flourish goes: on which voice, when its notes fall, in columns, and the row it comes home to (5 is the lowest again, over the top). */
+const FLOURISH: Readonly<Record<string, { readonly voice: string; readonly level: number; readonly end: number; readonly rhythms: readonly (readonly number[])[] }>> = {
+  open: { voice: "glint", level: -12, end: 5, rhythms: [[0, 1, 2, 3, 4], [0, 0.5, 1, 2, 3], [0, 1.5, 2, 3, 4], [0, 1, 1.5, 2, 4]] },
+  dance: { voice: "pipe", level: -13, end: 4, rhythms: [[0, 1, 2, 3], [0, 0.5, 1, 3], [0, 1.5, 2, 3], [0, 1, 1.5, 2.5]] },
+  good: { voice: "glint", level: -12, end: 5, rhythms: [[0, 1, 2, 3], [0, 0.5, 1.5, 3], [0, 1, 1.5, 3], [0, 1.5, 2, 4]] },
+  soft: { voice: "pipe", level: -17, end: 0, rhythms: [[0, 2], [0, 1, 3], [0, 1.5, 3], [0, 3]] },
+}
+
 type Round = { at: number; readonly step: number; end: number; readonly turn: number; readonly heard: boolean }
 export type Touched = { readonly what: "plant" | "pull"; readonly kind: Kind; readonly col: number; readonly row: number } | { readonly what: "rake" }
 
 export class Sequencer extends Conductor {
   /** What grows. The game sets it, and changes it in place. */
   growing: Growing | null = null
+  /** The child's last tune, and its bed: what a flourish is made of. It stays when the bed is still. */
+  motif: { readonly bed: number; readonly tune: Tune } | null = null
+  private flourishes = 0
+  private recent: string[] = []
   /** What the hand did, for the next `sound`. */
   touched: Touched | null = null
   private rounds: Round[] = []
@@ -169,6 +189,42 @@ export class Sequencer extends Conductor {
     return { kind: "music", time, seconds: step * 1.6, voice: s.voice, layer, freq, gain: db(s.level + more) * (0.45 + 0.5 * touch), touch, pan }
   }
 
+  /**
+   * A flourish is the child's own tune, said back: from another of its notes,
+   * another way round and in another rhythm each time. The score's own phrase
+   * is for a bed with no tune in it yet.
+   */
+  override cue(name: string, now: number): Event[] {
+    const own = super.cue(name, now)
+    const { motif } = this
+    const how = FLOURISH[name]
+    if (!motif || !how) return own
+    const { cols } = bedOf(motif.bed)
+    const sung = motif.tune.slice(0, cols).flatMap((bits) => rowsIn(bits).slice(-1))
+    if (sung.length < 3) return own
+    let said: { readonly row: number; readonly at: number }[] = []
+    // Not one of the last twenty again, while the tune has another way to be said.
+    for (let tries = 0; tries < 60; tries++) {
+      const n = this.flourishes++
+      const rows = (WAYS[n % WAYS.length] as (rows: readonly number[]) => number[])(sung)
+      const beat = how.rhythms[Math.floor(n / WAYS.length) % how.rhythms.length] as readonly number[]
+      said = beat.map((at, i) => ({ at, row: i === beat.length - 1 ? how.end : (rows[(n + i) % rows.length] as number) }))
+      if (!this.recent.includes(JSON.stringify(said))) break
+    }
+    this.recent = [...this.recent.slice(-19), JSON.stringify(said)]
+    const start = Math.min(...own.flatMap((e) => ("voice" in e ? [e.time] : [])), Number.POSITIVE_INFINITY)
+    if (!Number.isFinite(start)) return own
+    const step = this.light()?.step ?? 60 / (this.score.bpm * (this.score.meter.groups[0] as number))
+    const long = this.score.scale.cents.length
+    const out: Event[] = own.filter((e) => e.kind === "duck")
+    for (const [i, { at, row }] of said.entries()) {
+      const last = i === said.length - 1
+      const x = this.note("one", `cue:${name}`, stepOf(motif.bed, row, long), start + at * step, last ? step * 3 : step, 0, 0.6 + 0.3 * (i / said.length), 0)
+      out.push({ ...x, kind: "cue", voice: how.voice, gain: db(how.level) * x.touch })
+    }
+    return out.sort((a, b) => a.time - b.time)
+  }
+
   override sound(name: string, now: number, how: { degree?: number; weight?: number; pan?: number } = {}): Event[] {
     const out = super.sound(name, now, how)
     const t = this.touched
@@ -177,12 +233,14 @@ export class Sequencer extends Conductor {
     // Raked: the whole bed is still at once, and not when what was written ahead runs out.
     if (t.what === "rake") {
       const squares = Array.from({ length: COLS }, (_, c) => [...Array.from({ length: ROWS }, (_x, r) => `tune:${c}:${r}`), ...Array.from({ length: DRUMS }, (_x, r) => `drums:${c}:${r}`)]).flat()
-      return [...out, ...[...squares, "wind", "guest"].map((l) => ({ kind: "release" as const, time: now, layer: l, seconds: 0.15 }))]
+      return [...out, ...[...squares, ...squares.map((l) => `hand:${l}`), "wind", "guest"].map((l) => ({ kind: "release" as const, time: now, layer: l, seconds: 0.15 }))]
     }
     const layer = `${t.kind}:${t.col}:${t.row}`
     // Pulled: what was to come of it does not come, and what the light last struck of it is hushed.
-    if (t.what === "pull") return [...out, { kind: "release", time: now, layer, seconds: 0.1 }]
+    if (t.what === "pull") return [...out, ...[layer, `hand:${layer}`].map((l) => ({ kind: "release" as const, time: now, layer: l, seconds: 0.1 }))]
     this.spent.push({ layer, until: now + NEAR })
+    // The hand's own note is a note of the bed's too: pulled while it rings, it is hushed.
+    for (const [i, e] of out.entries()) if ("voice" in e) out[i] = { ...e, kind: "music", layer: `hand:${layer}` }
     return [...out, ...this.between(now, this.handed).filter((n) => n.layer === layer)]
   }
 }

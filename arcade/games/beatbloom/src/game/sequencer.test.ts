@@ -206,7 +206,7 @@ test("pulled, it is taken back out of the time already handed out", () => {
   const b = band(0, firstPot(1))
   b.run(5)
   const out = b.tap("pull", "tune", 4, 2)
-  assert.deepEqual(out.filter((e) => e.kind === "release").map((e) => (e.kind === "release" ? [e.layer, e.time] : [])), [["tune:4:2", 5]])
+  assert.deepEqual(out.filter((e) => e.kind === "release").map((e) => (e.kind === "release" ? [e.layer, e.time] : [])), [["tune:4:2", 5], ["hand:tune:4:2", 5]], "and the hand's own note is hushed with it")
   const before = mine(b.all).length
   b.run(12)
   assert.ok(mine(b.all).slice(before).every((n) => n.layer !== "tune:4:2"))
@@ -357,4 +357,27 @@ test("a tap in a bed just come to is never silent, whether or not its instrument
     }
     for (const m of (Reflect.get(sound, "made") as Map<number, { band: { dispose: () => void } }>).values()) m.band.dispose()
   }
+})
+
+test("a flourish is the child's own tune, and twenty in a row are twenty different ones, in the bed's tuning", () => {
+  for (const bed of BEDS.keys())
+    for (const name of ["open", "dance", "good", "soft"]) {
+      const seq = new Sequencer(ALL[bed] as BedScore, 7)
+      seq.start(0, "play")
+      seq.advance(1)
+      const plain = seq.cue(name, 0.5).filter(isNote).length
+      assert.ok(plain > 0, "with no tune yet it is the score's own")
+      seq.motif = { bed, tune: [1, 4, 2, 8, 16, 4, 2, 0] }
+      const heard = Array.from({ length: 20 }, () => {
+        const notes = seq.cue(name, 0.5).filter(isNote)
+        assert.ok(notes.length >= 2 && notes.every((n) => n.kind === "cue" && n.time >= 0.5))
+        const { cents } = (ALL[bed] as BedScore).scale
+        for (const n of notes) {
+          const at = 1200 * Math.log2((n.freq as number) / (ALL[bed] as BedScore).tonic)
+          assert.ok(cents.some((c) => Math.abs((((at - c) % 1200) + 1800) % 1200 - 600) < 1), `${name} in ${bed}: ${at}`)
+        }
+        return notes.map((n) => `${n.freq?.toFixed(1)}@${n.time.toFixed(3)}`).join(" ")
+      })
+      assert.equal(new Set(heard).size, 20, `${name} in ${bed}`)
+    }
 })

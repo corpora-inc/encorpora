@@ -24,11 +24,10 @@ export const CHILDREN = {
 export function tend(pot: Pot, child: Child, found: number, rng: Rng): void {
   if (rng.next() > child.busy) return
   const { cols } = bedOf(pot.bed)
-  const wish = wishOf(found)
+  const wish = wishOf(found, pot.bed)
   if (wish && rng.next() < child.dreams) {
-    const as = example(wish, cols)
-    pot.tune = [...as.tune]
-    pot.drums = [...as.drums]
+    const as = example(wish, pot.bed)
+    pot[as.kind] = [...as[as.kind]]
     return
   }
   // A bed too full to hear is raked, now and then.

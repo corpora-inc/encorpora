@@ -50,7 +50,7 @@
       "dance": {
         "type": "integer",
         "min": 0,
-        "max": 9
+        "max": 13
       }
     },
     "offer": {

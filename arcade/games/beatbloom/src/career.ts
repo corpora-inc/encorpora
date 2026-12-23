@@ -4,13 +4,13 @@ import { type Career, simulateVisits } from "../../../parts/career/index.ts"
 import { stream } from "../../../parts/rng/index.ts"
 import { BEDS, move } from "./core/bed.ts"
 import { CHILDREN, tend } from "./core/children.ts"
-import { DANCES, danced } from "./core/dance.ts"
+import { danced, dancesFor } from "./core/dance.ts"
 import { keyOf, nextOf, things } from "./core/grow.ts"
 import { Seam } from "./game/seam.ts"
 import { VERSE } from "./game/sequencer.ts"
 import { dancesOf, duetsOf } from "./save.ts"
 
-export const career = (who: keyof typeof CHILDREN, sessions: number, seed = 1): Promise<Career> =>
+export const career = (who: keyof typeof CHILDREN, sessions: number, seed = 1, onlyPlay = false): Promise<Career> =>
   simulateVisits({
     sessions,
     open: (arcade) => new Seam(arcade),
@@ -19,12 +19,12 @@ export const career = (who: keyof typeof CHILDREN, sessions: number, seed = 1): 
       // Play goes back to the last pot. Every second visit the child goes on to another bed; every fourth it is a new pot
       // that goes there; and every third the dancer is tapped, and somebody else comes along.
       const pot = seam.goTo()
-      if (n % 2 === 0) {
+      if (n % 2 === 0 && !onlyPlay) {
         const to = nextOf(seam.shed.beds, pot.bed, (b) => seam.isFreshBed(b))
         if (n % 4 !== 0 || !seam.potNew(to)) move(pot, to)
         for (const key of [`bed:${to}`, ...[1, 2].flatMap((k) => [`seed:${to}:${k}`, `ground:${to}:${k}`])]) seam.tried(key)
       }
-      if (n % 3 === 0) seam.nextGuest()
+      if (n % 3 === 0 && !onlyPlay) seam.nextGuest()
       for (let i = 0; i < CHILDREN[who].rounds; i++) {
         if (seam.pot) tend(seam.pot, CHILDREN[who], dancesOf(seam.save, seam.pot.bed), rng)
         seam.round()
@@ -34,6 +34,7 @@ export const career = (who: keyof typeof CHILDREN, sessions: number, seed = 1): 
     had: ({ save }) => ({
       thing: things(save.grown, save.gifts).map(keyOf),
       duet: BEDS.flatMap((b, i) => BEDS.filter((_, g) => ((duetsOf(save, i) >> g) & 1) === 1).map((g) => `${g.id} in ${b.id}`)),
-      dance: BEDS.flatMap((b, i) => DANCES.filter((d) => danced(dancesOf(save, i), d)).map((d) => `${b.id}:${d}`)),
+      // A dance found again by another dancer is not counted: it is the same shape.
+      dance: [...new Set(BEDS.flatMap((_, i) => dancesFor(i).filter((d) => danced(dancesOf(save, i), d))))],
     }),
   })
