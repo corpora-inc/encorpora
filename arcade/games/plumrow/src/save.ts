@@ -31,6 +31,10 @@ export type Resume = {
   taken?: boolean
   /** Losses in a row the animal had eased for when the game began. Absent from older saves. */
   ease?: number
+  /** Hints spent, and drops since the last. Absent when there were none. */
+  hints?: { used: number; since: number }
+  /** Played for the blossom that takes no help. */
+  bare?: boolean
   /** The trellises of its day (see `rulesFor`), where that matters. */
   boards?: Boards
 }
@@ -115,11 +119,13 @@ function readResume(v: unknown): Resume | null {
   if ((mode !== "game" && mode !== "run") || !who || !twist || !Array.isArray(moves) || moves.length > 200) return null
   const seed = int(r["seed"], 0x7fffffff)
   const ease = int(r["ease"], 99)
+  const hints = obj(r["hints"])
+  const used = int(hints["used"], 99)
   if (!moves.every((m): m is number => Number.isInteger(m))) return null
   const boards: Boards = r["boards"] === 2 ? 2 : 1
   const p = Position.replay(rulesFor(twist.id, seed, boards), moves)
   if (!p || p.result !== -1) return null
-  return { mode, who: who.id, twist: twist.id, seed, side: r["side"] === 1 ? 1 : 0, moves, helped: r["helped"] === true, revived: r["revived"] === true, ...(r["taken"] === true ? { taken: true } : {}), ...(ease > 0 ? { ease } : {}), ...(twist.id === "wide" || twist.id === "mix" ? { boards } : {}) }
+  return { mode, who: who.id, twist: twist.id, seed, side: r["side"] === 1 ? 1 : 0, moves, helped: r["helped"] === true, revived: r["revived"] === true, ...(r["taken"] === true ? { taken: true } : {}), ...(ease > 0 ? { ease } : {}), ...(used > 0 ? { hints: { used, since: int(hints["since"], 99) } } : {}), ...(r["bare"] === true ? { bare: true } : {}), ...(twist.id === "wide" || twist.id === "mix" ? { boards } : {}) }
 }
 
 /** Whatever came back from the host, as a save. Anything unreadable is dropped, never thrown on. */

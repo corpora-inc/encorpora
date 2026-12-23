@@ -66,6 +66,28 @@ export class Fx {
     }
   }
 
+  /** Up out of the row that was made, and down again over it. */
+  fountain(from: readonly (readonly [number, number])[], cell: number, colors: readonly string[]): void {
+    const r = this.rng
+    for (let i = 0; i < this.count(52); i++) {
+      const [x, y] = from[i % from.length] as readonly [number, number]
+      this.add(i % 6 === 0 ? "blossom" : i % 3 === 0 ? "spark" : "petal", x, y, (r.next() - 0.5) * cell * 7, -(7 + r.next() * 7) * cell, cell * (0.1 + r.next() * 0.09), colors[i % colors.length] as string, 2.9, 8 * cell)
+    }
+  }
+
+  /** Round and out from the middle of the row, blossoms in two arms. */
+  swirl(from: readonly (readonly [number, number])[], cell: number, colors: readonly string[]): void {
+    const r = this.rng
+    const x = from.reduce((n, p) => n + p[0], 0) / from.length
+    const y = from.reduce((n, p) => n + p[1], 0) / from.length
+    const n = this.count(54)
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 5 + (i % 2) * Math.PI
+      const v = (1.5 + (i / n) * 6.5) * cell
+      this.add(i % 5 === 0 ? "blossom" : "petal", x + Math.cos(a) * cell * 0.4, y + Math.sin(a) * cell * 0.4, Math.cos(a) * v, Math.sin(a) * v, cell * (0.1 + r.next() * 0.09), colors[i % colors.length] as string, 2.6, 0.7 * cell)
+    }
+  }
+
   puff(x: number, y: number, cell: number, color: string): void {
     const r = this.rng
     for (let i = 0; i < this.count(7); i++) {

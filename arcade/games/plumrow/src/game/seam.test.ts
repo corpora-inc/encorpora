@@ -10,7 +10,7 @@ import type { AnimalId } from "../core/animals.ts"
 import { type Facts, JARS } from "../core/jars.ts"
 import { PACK } from "../core/puzzles.ts"
 import { emptySave, goldRibbons, readSave, type SaveData, WON, WON_ALONE, WON_SECOND } from "../save.ts"
-import { GIFT_ORDER, SKUS } from "../wardrobe.ts"
+import { GIFT_ORDER, SHELVES, SKUS } from "../wardrobe.ts"
 import { Match } from "./match.ts"
 import { BASKET_EVERY, Seam } from "./seam.ts"
 
@@ -358,15 +358,18 @@ test("no offer with problems off, in grace, or after time is up", async () => {
   }
 })
 
-test("a basket solved gives the next look, puts it up, and says time was added", async () => {
+test("a basket solved gives the next look, leaves on what the child chose, and says time was added", async () => {
   const { seam, of } = await ready()
   for (let i = 0; i < BASKET_EVERY; i++) play(seam)
+  const chosen = SHELVES.map((s) => seam.wearing(s))
   const answer = await seam.ask("chest")
   assert.equal(answer?.outcome, "correct")
   assert.equal(answer?.secondsAdded, 30)
   assert.ok(answer?.gift)
   assert.equal(seam.pending, null)
   assert.ok(seam.save.gifts.includes(`${answer.gift.shelf}:${answer.gift.id}`))
+  assert.deepEqual(SHELVES.map((s) => seam.wearing(s)), chosen)
+  assert.equal(seam.wear(answer.gift.shelf, answer.gift.id), true, "and it can be put on there and then")
   assert.equal(seam.wearing(answer.gift.shelf), answer.gift.id)
   assert.deepEqual(of("report").at(-1)?.input, { name: "offer", reason: "chest", outcome: "correct" })
 })

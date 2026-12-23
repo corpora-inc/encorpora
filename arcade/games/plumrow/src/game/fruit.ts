@@ -174,6 +174,7 @@ export const FRUIT: readonly FruitSet[] = [
         round(g, 0.14, 0.14, d, x, y)
         round(g, 0.03, 0.022, "rgba(255,255,255,0.8)", x - 0.045, y - 0.055)
       }
+      blossomMark(g, "rgba(236, 226, 255, 0.95)", 0.17, 0, 0.06)
       for (const a of [-2.5, -1.95, -1.2, -0.65]) leaf(g, 0, -0.34, 0.2, a + 0.1, "#79b648", "#4b8427")
     },
     theirs: (g) => {
@@ -187,6 +188,7 @@ export const FRUIT: readonly FruitSet[] = [
         round(g, 0.19, 0.19, d, x, y)
         round(g, 0.045, 0.03, "rgba(255,255,255,0.85)", x - 0.07, y - 0.08)
       }
+      ringMark(g, "rgba(140, 60, 6, 0.8)", 0.15, 0, 0.02)
     },
   },
   {
@@ -204,7 +206,8 @@ export const FRUIT: readonly FruitSet[] = [
         g.closePath()
         g.fill()
       }
-      round(g, 0.05, 0.05, "#ffe3cf")
+      round(g, 0.21, 0.21, "#9c1626")
+      blossomMark(g, "#fff3e6", 0.145, 0, 0.005)
       shine(g, -0.2, -0.24, 0.8)
     },
     theirs: (g) => {
@@ -243,7 +246,8 @@ export const FRUIT: readonly FruitSet[] = [
       g.bezierCurveTo(0.36, 0.38, 0.18, 0.42, 0, 0.42)
       g.bezierCurveTo(-0.18, 0.42, -0.36, 0.38, -0.42, 0.18)
       g.fill()
-      shine(g, -0.2, -0.12)
+      blossomMark(g, "rgba(255, 224, 190, 0.92)", 0.13, 0, -0.08)
+      shine(g, -0.24, -0.14)
     },
     theirs: (g) => {
       g.fillStyle = shaded(g, "#fff6cf", "#e6cf8a", "#a98a3a")
@@ -284,6 +288,7 @@ export const FRUIT: readonly FruitSet[] = [
       g.arc(0.1, -0.05, 0.22, TAU - 0.75, 0.75, true)
       g.fill()
       for (const [x, y, r] of [[0.2, -0.14, 0.035], [0.27, 0.1, 0.026], [0.13, 0.25, 0.02]] as const) round(g, r, r, "#fff3b8", x, y)
+      blossomMark(g, "#8fa9e8", 0.1, -0.17, 0.03)
       stroke(g, "rgba(190, 210, 255, 0.55)", 0.03, () => g.arc(0, 0, 0.435, 0, TAU))
       shine(g, -0.2, -0.26, 0.7, 0.6)
     },

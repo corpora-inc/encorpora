@@ -24,17 +24,25 @@ color.
   The first four are made to be beaten: they miss things, as a person does. To
   a child who keeps losing to it, any animal grows sleepier (`eased`): the first
   four a little after each of three losses, the deeper ones from the third loss
-  to the eighth, looking less far and beginning to miss things. One win, and it
+  to the eighth, looking less far and beginning to miss things, slants most of
+  all. None of them ever misses a plain tower more than it did, so tapping one
+  column over and over wins no more than before. One win, and it
   is itself again. Each speaks in its own words (a dozen lines or more for every
   moment that comes often, a line said not said again until the others have
   been, and none that counts to four where it takes five) and its own voice.
 - **Blossoms**: three from each animal: win; win when it starts; win with no help
   (no hint, no undo, ladybirds off).
-- **Help**: undo and hints are free. The drop that lost a game can be taken back
-  too, once a game, from its card; the loss goes with it, and it counts as help. A hint looks as deep as the owl does.
-  Ladybirds, an option that is on at first, sit on each place where a row would
-  be finished next: a green one on a blossom for yours, a red one in a ring for
-  theirs, the marks the fruit carry.
+- **Help**: undo is free. The drop that lost a game can be taken back too, once
+  a game, from its card, where it is the big button; the loss goes with it, and
+  it counts as help. Hints are three a game with two drops between them, the dots
+  under the hand say how many are left, and none of them plays: where there is a
+  row to finish or to stop it lights up the three fruit and says nothing of the
+  place; else it points at a drop that does not lose and is not the best
+  (`hints.ts`). Ladybirds, an option that is on at first, sit where a row would
+  be finished next: a red one in a ring for theirs, and in the first games a
+  green one on a blossom for yours, until two are won (`marks.ts`).
+- **No help** (`bare`): a game with no ladybirds, no hint and no undo, for the
+  third blossom and the gold ribbons. It says so on its sign.
 - **Twists** (`src/core/twists.ts`), each opened by beating animals: *Pine
   cones* (some places are taken, new ones each game), *Pull one out* (your own
   fruit from the foot of a column), *Dewdrop* (one wild fruit each, which
@@ -46,7 +54,8 @@ color.
   dot on it.
 - **Puzzles**: 120 in five baskets: win in one to four drops, or find the one
   drop that saves you. Each has exactly one right first move, proven by a full
-  search of every reply. After those the game makes its own without end, and every
+  search of every reply. A hint lights up the fruit to think about, and shows the
+  drop only after two that came back out. After those the game makes its own without end, and every
   tenth of them hangs a lantern on the title's trellis. A
   wrong drop comes back out; try as often as you like. What is asked is drawn as
   fruit: as many of yours as there are drops, or three of theirs and one of yours
@@ -55,43 +64,68 @@ color.
   Short ones early in the week, the longest on Sunday. Every tenth, whenever
   it comes, hangs a lantern too.
 - **Harvest run**: one animal after another, stronger and stronger, every
-  second game a twist, no undo and no hints, as far as it goes. A shared
+  second game a twist, no undo and no hints, as far as it goes. A basket for each animal
+  passed hangs in its label. A shared
   trellis carries the run on. A game of the run left for another waits as it was.
 - **The cellar**: 24 jars of jam, each filled by a different way of winning (a
   slanting row, a row that touches the top, two rows with one fruit, a shared
-  trellis). Filled ten times, a jar gets a gold lid.
+  trellis), each drawn on a tiny trellis when its jar is touched (`way.ts`). Filled ten times, a jar gets a gold lid.
 - **Looks**: six pairs of fruit, six trellises, five orchards, each by day and
   by night. Earned by play (blossoms, jars, puzzles, ribbons, the longest run,
   days of today's puzzle); points buy one sooner; a picnic basket (a problem
-  solved) gives the next. With every look given, a basket holds a lantern for
+  solved) gives the next, with "Put it on" beside it: what the child has chosen
+  stays on until they change it. With every look given, a basket holds a lantern for
   the title's trellis.
+
+## Where Play leads
+
+`src/tour.ts`. A child who only ever taps Play, and the big button on every card,
+is led round the whole orchard. The next animal is most of it until all are
+beaten; a way to play that opens is played there and then, from its own card;
+puzzles, the day's one and a harvest run come in between; and after the ninth
+animal, the ribbons, the blossoms that ask for more, and old friends. After two
+losses running to one animal the big button goes somewhere kinder and new, and
+the animal is sleepier when they meet again. It is worked out from the save
+alone. What was chosen in a menu is stayed with.
 
 ## What is new, and when
 
-A simulated child who plays as a ten-year-old might, with no points and no
-problems, five or six games a session (`tools/sessions.ts`; the mean of five).
-It wins as often as the ladder below says and never gets better: only the
-animals ease, as they do in play. `npm run --silent career` prints one such child's
-hundred sessions by name.
+A simulated child who only taps Play, six games and puzzles a session, with no
+points and no problems (`tools/rounds.ts`; `npm run career`). Every game is really
+played, the drop that lost is taken back when the card offers it, and the save
+goes out and comes back between sessions. This is the careless child, who wins
+least and so waits longest:
+
+| Session | animal | way | blossom | jar | ribbon | gold ribbon | look | basket | lids | puzzles | run | New since |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 3 | 2 | 2 | 7 | 2 | 0 | 5 | 0 | 0 | 0 | 0 | 18 |
+| 5 | 5 | 6 | 7 | 16 | 5 | 2 | 8 | 0 | 0 | 1 | 2 | 28 |
+| 10 | 6 | 7 | 9 | 21 | 8 | 4 | 9 | 0 | 1 | 1 | 2 | 15 |
+| 20 | 9 | 8 | 14 | 24 | 12 | 9 | 10 | 0 | 6 | 2 | 2 | 22 |
+| 50 | 9 | 8 | 16 | 24 | 24 | 16 | 13 | 1 | 13 | 12 | 2 | 25 |
+| 100 | 9 | 8 | 19 | 24 | 35 | 26 | 13 | 1 | 18 | 17 | 2 | 24 |
+
+The longest wait for something new: 5 sessions.
+
+Lids, puzzles and the best run are counts, and never counted as new. A test holds
+that a careless, a middle and a careful child each find something new in every
+one of the first ten sessions, and none goes ten without before the fiftieth.
+
+A child who picks from the menus (`tools/sessions.ts`; the mean of five middle
+children; how often they win is taken from the ladder below):
 
 | Session | Animals beaten | Blossoms (27) | Jars (24) | Gold lids (24) | Ribbons (45) | Gold ribbons (45) | Looks (17) | Puzzles | Best run |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | 1 | 2.2 | 5.8 | 0 | 0 | 0 | 4.4 | 1 | 0 |
-| 5 | 4 | 9.4 | 14.8 | 1 | 2.2 | 1.6 | 9 | 4.4 | 3.4 |
-| 10 | 6 | 15.8 | 17.8 | 4.6 | 4.8 | 3 | 12.2 | 9 | 4.4 |
-| 20 | 8.4 | 22.2 | 21 | 7 | 8.4 | 4.8 | 12.8 | 16.4 | 5.2 |
-| 50 | 9 | 26.6 | 23.6 | 13 | 18.8 | 15.4 | 14 | 38.4 | 5.8 |
-| 100 | 9 | 27 | 23.8 | 18.4 | 31.6 | 27.6 | 15.8 | 73.4 | 5.8 |
+| 1 | 1 | 2 | 5.2 | 0 | 0 | 0 | 4 | 0.8 | 0 |
+| 5 | 4 | 9.4 | 14.8 | 1.2 | 2.8 | 2 | 8.6 | 3.6 | 3 |
+| 10 | 5.8 | 15 | 18.4 | 4.2 | 4.6 | 3.8 | 11.6 | 7.8 | 4.4 |
+| 20 | 8.4 | 21.6 | 22 | 6.6 | 8.4 | 6.6 | 12.4 | 15.4 | 4.8 |
+| 50 | 9 | 26.4 | 24 | 12.2 | 19.2 | 16 | 14.2 | 37.8 | 5.6 |
+| 100 | 9 | 27 | 24 | 17.8 | 31.4 | 27.4 | 15.8 | 74.4 | 5.8 |
 
-The first session brings the first jars and blossoms and the second animal; by
-the fifth, three twists and the harvest run are open; about the tenth, every
-twist but the mixed basket; about the twentieth, that too, and the owl. Most
-of the ribbons, half the gold lids and the last looks come after that. A test holds
-that no child, careless, middle or careful, goes ten sessions with nothing new
-before the fiftieth. After it, a middle child still has new things in
-twelve or more of the next fifty. A lantern is not counted as new after the
-first. Puzzles past 120, the day's puzzle, the mixed basket and
-the run do not end.
+After the fiftieth a middle child still has new things in twelve or more of the
+next fifty. A lantern is not counted as new after the first. Puzzles past 120, the
+day's puzzle, the mixed basket and the run do not end.
 
 ## The strengths, measured
 
@@ -102,9 +136,9 @@ tests hold the ladder to its order.
 
 | Animal | wins against the one below | a careless child beats it | a middle one | a careful one |
 |---|---|---|---|---|
-| Nodkin |  | 74% | 99% | 100% |
-| Pipwick | 80% | 35% | 91% | 98% |
-| Mumble | 67% | 27% | 88% | 95% |
+| Nodkin |  | 72% | 99% | 100% |
+| Pipwick | 78% | 35% | 91% | 97% |
+| Mumble | 68% | 26% | 87% | 94% |
 | Bristlenub | 69% | 8% | 64% | 85% |
 | Thumpkin | 73% | 1% | 31% | 62% |
 | Hazelnip | 58% | 1% | 16% | 49% |
@@ -120,28 +154,66 @@ measures only these), before that child's next win:
 
 | Animal | careless, 4 losses | 8 losses | middle, 4 | 8 | careful, 4 | 8 |
 |---|---|---|---|---|---|---|
-| Nodkin | 83% | 83% | 98% | 98% | 100% | 100% |
+| Nodkin | 80% | 80% | 96% | 96% | 100% | 100% |
 | Pipwick | 63% | 63% | 96% | 96% | 99% | 99% |
-| Mumble | 45% | 45% | 96% | 96% | 96% | 96% |
-| Bristlenub | 28% | 28% | 85% | 85% | 98% | 98% |
-| Thumpkin | 13% | 38% | 73% | 91% | 86% | 94% |
-| Hazelnip | 4% | 45% | 34% | 94% | 64% | 94% |
-| Brockle | 0% | 30% | 33% | 90% | 45% | 93% |
-| Russetail | 4% | 31% | 26% | 88% | 33% | 96% |
-| Hoolow | 4% | 40% | 30% | 89% | 31% | 95% |
+| Mumble | 38% | 38% | 96% | 96% | 96% | 96% |
+| Bristlenub | 21% | 21% | 83% | 83% | 95% | 95% |
+| Thumpkin | 13% | 30% | 69% | 85% | 85% | 94% |
+| Hazelnip | 4% | 35% | 34% | 93% | 64% | 93% |
+| Brockle | 0% | 29% | 33% | 88% | 43% | 90% |
+| Russetail | 1% | 23% | 23% | 84% | 30% | 95% |
+| Hoolow | 1% | 34% | 26% | 84% | 28% | 94% |
 
 The harvest run does not ease.
+
+Not thinking does not pay (`tools/fair.ts`, held by `tools/fair.test.ts`). Wins in a
+hundred, and in brackets how full the trellis was when it ended, a win counting
+as full. The tapper taps anywhere; the key-holder presses Enter alone; the sweeper
+goes along the columns; the fourth taps the ladybirds and else anywhere; the
+hint-taker takes every hint and every ladybird. The careless child here is the
+arcade's: it thinks a little more than half the time. (60 games; 40 against the
+badger and the fox at no losses, 10 against the owl.)
+
+| Animal, losses | tapper | key-holder | sweeper | taps the ladybirds | hint-taker | careless | careful |
+|---|---|---|---|---|---|---|---|
+| Nodkin, 0 | 15 (47) | 48 (66) | 50 (69) | 53 (83) | 56 (83) | 59 (77) | 100 (100) |
+| Pipwick, 0 | 3 (36) | 13 (42) | 20 (49) | 16 (60) | 23 (66) | 41 (69) | 98 (100) |
+| Mumble, 0 | 3 (43) | 13 (55) | 8 (44) | 3 (44) | 7 (52) | 29 (66) | 90 (99) |
+| Bristlenub, 0 | 0 (39) | 2 (45) | 0 (38) | 2 (40) | 3 (47) | 22 (60) | 93 (99) |
+| Thumpkin, 0 | 0 (25) | 0 (36) | 0 (28) | 0 (43) | 2 (51) | 2 (49) | 72 (97) |
+| Hazelnip, 0 | 0 (24) | 0 (35) | 0 (24) | 0 (39) | 0 (48) | 2 (48) | 57 (96) |
+| Brockle, 0 | 0 (25) | 0 (32) | 0 (25) | 0 (39) | 0 (48) | 1 (50) | 23 (88) |
+| Russetail, 0 | 0 (27) | 0 (28) | 0 (32) | 0 (41) | 0 (45) | 0 (57) | 20 (92) |
+| Hoolow, 0 | 0 (23) | 0 (29) | 0 (30) | 0 (39) | 0 (44) | 0 (52) | 10 (78) |
+| Nodkin, 3 | 25 (61) | 60 (77) | 63 (81) | 65 (91) | 70 (91) | 79 (89) | 100 (100) |
+| Pipwick, 3 | 9 (49) | 23 (55) | 25 (60) | 37 (78) | 52 (85) | 63 (83) | 100 (100) |
+| Mumble, 3 | 11 (52) | 35 (66) | 27 (60) | 16 (57) | 23 (70) | 56 (81) | 93 (99) |
+| Bristlenub, 3 | 0 (46) | 18 (57) | 31 (63) | 13 (54) | 28 (69) | 44 (74) | 97 (100) |
+| Thumpkin, 3 | 0 (26) | 0 (34) | 0 (28) | 0 (48) | 5 (53) | 10 (53) | 78 (98) |
+| Hazelnip, 3 | 0 (30) | 0 (45) | 0 (35) | 0 (42) | 0 (47) | 8 (58) | 67 (98) |
+| Brockle, 3 | 0 (28) | 0 (39) | 0 (34) | 0 (38) | 2 (49) | 8 (54) | 34 (93) |
+| Russetail, 3 | 0 (27) | 0 (25) | 2 (36) | 0 (40) | 0 (46) | 3 (49) | 20 (91) |
+| Hoolow, 3 | 0 (25) | 0 (24) | 0 (36) | 0 (39) | 0 (46) | 3 (48) | 20 (91) |
+| Nodkin, 8 | 25 (61) | 60 (77) | 63 (81) | 65 (91) | 70 (91) | 79 (89) | 100 (100) |
+| Pipwick, 8 | 9 (49) | 23 (55) | 25 (60) | 37 (78) | 52 (85) | 63 (83) | 100 (100) |
+| Mumble, 8 | 11 (52) | 35 (66) | 27 (60) | 16 (57) | 23 (70) | 56 (81) | 93 (99) |
+| Bristlenub, 8 | 0 (46) | 18 (57) | 31 (63) | 13 (54) | 28 (69) | 44 (74) | 97 (100) |
+| Thumpkin, 8 | 2 (44) | 8 (53) | 33 (61) | 11 (55) | 13 (57) | 46 (75) | 95 (100) |
+| Hazelnip, 8 | 3 (45) | 13 (55) | 35 (62) | 8 (52) | 13 (57) | 48 (77) | 95 (100) |
+| Brockle, 8 | 2 (46) | 10 (53) | 32 (60) | 13 (55) | 13 (57) | 49 (78) | 98 (100) |
+| Russetail, 8 | 3 (46) | 10 (53) | 32 (60) | 11 (54) | 13 (57) | 49 (78) | 99 (100) |
+| Hoolow, 8 | 3 (45) | 10 (53) | 32 (60) | 11 (53) | 13 (56) | 46 (76) | 99 (100) |
 
 In the twists (`--twists`), the share of games in a hundred that a careless, a
 middle and a careful child win. The owl is not measured here.
 
 | Twist | Nodkin | Pipwick | Mumble | Bristlenub | Thumpkin | Hazelnip | Brockle | Russetail |
 |---|---|---|---|---|---|---|---|---|
-| Pine cones (60 games) | 70 / 98 / 100 | 38 / 95 / 100 | 18 / 85 / 98 | 5 / 55 / 78 | 2 / 22 / 62 | 0 / 13 / 35 | 2 / 13 / 20 | 0 / 3 / 18 |
-| Pull one out (60 games) | 77 / 100 / 100 | 37 / 90 / 98 | 18 / 75 / 100 | 15 / 55 / 88 | 3 / 33 / 92 | 0 / 8 / 75 | 2 / 0 / 40 | 0 / 2 / 2 |
-| Dewdrop (60 games) | 67 / 100 / 100 | 38 / 92 / 97 | 18 / 92 / 95 | 17 / 58 / 78 | 0 / 32 / 67 | 0 / 18 / 43 | 0 / 17 / 33 | 0 / 2 / 5 |
-| Mixed basket (40 games) | 70 / 95 / 100 | 38 / 98 / 100 | 25 / 75 / 88 | 5 / 75 / 80 | 3 / 28 / 58 | 0 / 5 / 53 | 0 / 18 / 18 | 0 / 5 / 15 |
-| Five in a row (30 games) | 77 / 97 / 100 | 33 / 97 / 93 | 13 / 87 / 83 | 0 / 63 / 73 | 0 / 3 / 43 | 0 / 13 / 40 | 0 / 7 / 3 | 0 / 7 / 7 |
+| Pine cones (60 games) | 68 / 98 / 100 | 38 / 95 / 100 | 18 / 85 / 98 | 5 / 55 / 78 | 2 / 22 / 62 | 0 / 13 / 35 | 2 / 13 / 20 | 0 / 3 / 18 |
+| Pull one out (60 games) | 75 / 100 / 100 | 35 / 90 / 98 | 18 / 75 / 100 | 15 / 55 / 88 | 3 / 33 / 92 | 0 / 8 / 75 | 2 / 0 / 40 | 0 / 2 / 2 |
+| Dewdrop (60 games) | 65 / 100 / 100 | 37 / 92 / 95 | 18 / 92 / 95 | 17 / 58 / 78 | 0 / 32 / 67 | 0 / 18 / 43 | 0 / 17 / 33 | 0 / 2 / 5 |
+| Mixed basket (40 games) | 68 / 95 / 100 | 35 / 98 / 100 | 23 / 75 / 88 | 5 / 75 / 80 | 3 / 28 / 58 | 0 / 5 / 53 | 0 / 18 / 18 | 0 / 5 / 15 |
+| Five in a row (30 games) | 73 / 93 / 100 | 33 / 97 / 93 | 13 / 87 / 83 | 0 / 63 / 73 | 0 / 3 / 43 | 0 / 13 / 40 | 0 / 7 / 3 | 0 / 7 / 7 |
 
 How many fruit a middle child's games take, half of them no more than the first
 number and none more than the one in brackets (`--lengths`, 30 games each):
@@ -183,6 +255,9 @@ flowered; a tap brings the card sooner, but not before that. Then the trellis
 moves over and the card stands beside it (under it, on an upright phone), so the
 finished row stays in full sight, undimmed, for as long as the card is up. What
 was won is a row of small pictures; each says its name in turn, or when touched.
+Its title, and what the animal says, are picked from what was true of that game
+(`tale.ts`): two ways at once, straight up, from the very top. A win is danced in
+one of three ways, by how the row ran.
 A problem declined or not to be had leaves the very same card standing, and the
 moment after an answer happens in the card's own place.
 
@@ -193,7 +268,10 @@ moment after an answer happens in the card's own place.
 - **Problems**: `chest` is the picnic basket on the card after every third game
   or puzzle. `revive` is "Shake a few back out" on the card of a lost game, once a
   game: the last few turns come back out, to the latest one that was not yet
-  lost. Neither is asked in a game, and playing again never asks. Each answer
+  lost. Neither is asked in a game, and playing again never asks. The free way
+  back is the big button on that card; the offer is quiet, stands last, and opens
+  only for a finger that has been still (`turning.ts`): one still tapping at the
+  trellis as the card comes presses nothing on it. Each answer
   gets about a second of the game's own card, which a tap skips. Declined or
   unavailable, the card the child chose from comes back, with the offer on it
   only while `problems.available` is true.
@@ -225,23 +303,24 @@ second touch within a finger's width of that column drops it (`touched` in
 
 ## Keys
 
-Arrows aim, Enter, Space or Down drops, 1 to 9 drops in that column. Down again
+Arrows aim, Enter, Space or Down drops, 1 to 9 drops in that column. Held, a key
+steers and does nothing else. Down again
 takes hold of the fruit at the foot (Pull one out). D the dewdrop, H a hint,
 Z undo, Escape the menu.
 
 ## The code
 
 - `src/core/`: the rules, the animals, the puzzles; pure and deterministic, no DOM.
-- `src/save.ts`, `src/wardrobe.ts`: the save, and what is earned and how.
+- `src/save.ts`, `src/wardrobe.ts`: the save, and what is earned and how. `src/tour.ts`: where Play leads.
 - `src/game/`: `match.ts` (turns, thinking, undo, the second chance; no DOM),
   `seam.ts` (the kit), `play.ts` (the trellis in play), `app.ts` (the screens),
   `critters.ts`, `fruit.ts`, `trellis.ts`, `scenery.ts`, `icons.ts` (all drawn
   in code), `sound.ts` (what the score is told, and the animals' voices), `words.ts`, `layout.ts`, `fx.ts`.
-- `tools/`: `ladder.ts`, `sessions.ts` and `career.ts` (the simulated career), `puzzles.ts` (makes the pack), `layout.ts`.
+- `tools/`: `ladder.ts`, `rounds.ts` and `career.ts` (the simulated career, tapping only Play), `sessions.ts` (one from the menus), `fair.ts` (children who do not think), `puzzles.ts` (makes the pack), `layout.ts`.
 
 ## Checks
 
-    npm test          rules, search, puzzles, jars, save, seam, match, words, layout, a career of 100 sessions, easing, sound
+    npm test          rules, search, puzzles, jars, save, seam, match, words, layout, careers of 50 and 100 sessions, easing, fairness, what is said, sound
     npm run accept    the arcade check's rules, then tools/layout.ts
 
 `tools/layout.ts` walks every screen at eight frame sizes from 568x276 to
@@ -251,6 +330,8 @@ text is cut, spills out of its control, or has something drawn over it. It also
 finishes games with a row at the bottom, the top, the left, the right and both
 slants, on every size of trellis, won and lost, and checks that no place of the
 row is covered or dimmed while the card is up; and it watches the card, frame by
-frame, through a declined problem.
+frame, through a declined problem. It taps on fast through the end of a lost game,
+all over the frame, and nothing may open; holds down each key that acts; and
+looks at each menu twice, a moment apart, and something must have moved.
 
 Commands: [`../README.md`](../README.md#commands).

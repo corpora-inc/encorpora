@@ -16,6 +16,8 @@ export type Mind = {
   readonly stop: number
   /** The same for slanting rows, as a share of the above. */
   readonly slant: number
+  /** Chance of noticing three straight up a column: anybody sees a tower. Easing leaves it alone, so dropping in one column over and over wins no more than it did. */
+  readonly tower: number
   /** Chance of noticing that a drop hands over the place above it. */
   readonly care: number
   readonly depth: number
@@ -44,7 +46,7 @@ export const ANIMALS: readonly Animal[] = [
     kind: "dormouse",
     about: "Half asleep. Forgets to look.",
     manner: "sleepy",
-    mind: { win: 0.6, stop: 0.22, slant: 0.5, care: 0.1, depth: 0, nodes: 0, loose: 26, farsight: false },
+    mind: { win: 0.6, stop: 0.22, slant: 0.5, tower: 0.5, care: 0.1, depth: 0, nodes: 0, loose: 26, farsight: false },
   },
   {
     id: "pipwick",
@@ -52,7 +54,7 @@ export const ANIMALS: readonly Animal[] = [
     kind: "wren",
     about: "Lands next to wherever you just played.",
     manner: "copycat",
-    mind: { win: 0.85, stop: 0.55, slant: 0.7, care: 0.3, depth: 0, nodes: 0, loose: 12, farsight: false },
+    mind: { win: 0.85, stop: 0.55, slant: 0.7, tower: 0.7, care: 0.3, depth: 0, nodes: 0, loose: 12, farsight: false },
   },
   {
     id: "mumble",
@@ -60,7 +62,7 @@ export const ANIMALS: readonly Animal[] = [
     kind: "mole",
     about: "Digs low. Can't make out slanting rows.",
     manner: "digger",
-    mind: { win: 1, stop: 0.92, slant: 0.2, care: 0.6, depth: 1, nodes: 400, loose: 9, farsight: false },
+    mind: { win: 1, stop: 0.92, slant: 0.2, tower: 0.95, care: 0.6, depth: 1, nodes: 400, loose: 9, farsight: false },
   },
   {
     id: "bristlenub",
@@ -68,7 +70,7 @@ export const ANIMALS: readonly Animal[] = [
     kind: "hedgehog",
     about: "Guards everything. Slow to pounce.",
     manner: "guard",
-    mind: { win: 0.96, stop: 0.99, slant: 0.92, care: 0.9, depth: 1, nodes: 800, loose: 7, farsight: false },
+    mind: { win: 0.96, stop: 0.99, slant: 0.92, tower: 0.99, care: 0.9, depth: 1, nodes: 800, loose: 7, farsight: false },
   },
   {
     id: "thumpkin",
@@ -76,7 +78,7 @@ export const ANIMALS: readonly Animal[] = [
     kind: "rabbit",
     about: "Quick on its feet, always attacking.",
     manner: "racer",
-    mind: { win: 1, stop: 1, slant: 0.97, care: 1, depth: 2, nodes: 2_000, loose: 4, farsight: false },
+    mind: { win: 1, stop: 1, slant: 0.97, tower: 1, care: 1, depth: 2, nodes: 2_000, loose: 4, farsight: false },
   },
   {
     id: "hazelnip",
@@ -84,7 +86,7 @@ export const ANIMALS: readonly Animal[] = [
     kind: "squirrel",
     about: "Saves the middle for later.",
     manner: "hoarder",
-    mind: { win: 1, stop: 1, slant: 1, care: 1, depth: 4, nodes: 6_000, loose: 2.5, farsight: false },
+    mind: { win: 1, stop: 1, slant: 1, tower: 1, care: 1, depth: 4, nodes: 6_000, loose: 2.5, farsight: false },
   },
   {
     id: "brockle",
@@ -92,7 +94,7 @@ export const ANIMALS: readonly Animal[] = [
     kind: "badger",
     about: "In no hurry. Counts the empty places.",
     manner: "patient",
-    mind: { win: 1, stop: 1, slant: 1, care: 1, depth: 6, nodes: 24_000, loose: 1.5, farsight: true },
+    mind: { win: 1, stop: 1, slant: 1, tower: 1, care: 1, depth: 6, nodes: 24_000, loose: 1.5, farsight: true },
   },
   {
     id: "russetail",
@@ -100,7 +102,7 @@ export const ANIMALS: readonly Animal[] = [
     kind: "fox",
     about: "Sets two traps at once.",
     manner: "trickster",
-    mind: { win: 1, stop: 1, slant: 1, care: 1, depth: 9, nodes: 90_000, loose: 1, farsight: true },
+    mind: { win: 1, stop: 1, slant: 1, tower: 1, care: 1, depth: 9, nodes: 90_000, loose: 1, farsight: true },
   },
   {
     id: "hoolow",
@@ -108,7 +110,7 @@ export const ANIMALS: readonly Animal[] = [
     kind: "owl",
     about: "Has seen this orchard for a hundred autumns.",
     manner: "sage",
-    mind: { win: 1, stop: 1, slant: 1, care: 1, depth: 40, nodes: 420_000, loose: 0.4, farsight: true },
+    mind: { win: 1, stop: 1, slant: 1, tower: 1, care: 1, depth: 40, nodes: 420_000, loose: 0.4, farsight: true },
   },
 ]
 
@@ -132,6 +134,7 @@ export function winningMoves(p: Position): number[] {
   return out
 }
 
+const UP = 1
 const SLANT = 4
 
 /** Losses in a row after which an animal is as easy as it gets. */
@@ -141,16 +144,18 @@ export const EASIEST = 8
  * A mind after so many losses in a row to it. The first four, who miss things
  * anyway, miss a little more after each of the first three. The deeper ones
  * are themselves for two games; then they look less far, and begin to miss
- * things, a little more each time.
+ * things, a little more each time. None of them misses a tower more than it
+ * did: what gets past a sleepy animal still has to be thought of.
  */
 export function eased(mind: Mind, losses: number): Mind {
   if (mind.depth <= 1) {
-    const dull = 1 - Math.min(3, losses) * 0.2
-    return { ...mind, win: mind.win * dull, stop: mind.stop * dull }
+    const steps = Math.min(3, losses)
+    return { ...mind, win: mind.win * (1 - steps * 0.2), stop: mind.stop * (1 - steps * 0.15), slant: mind.slant * (1 - steps * 0.15) }
   }
   const k = Math.max(0, Math.min(EASIEST, losses) - 2) / (EASIEST - 2)
   if (k === 0) return mind
   return {
+    ...mind,
     win: mind.win * (1 - 0.3 * k),
     stop: mind.stop * (1 - 0.5 * k),
     slant: mind.slant * (1 - 0.35 * k),
@@ -253,7 +258,8 @@ export class Thinker {
     let blind = false
     if (danger.length > 0) {
       const slantOnly = danger.every((c) => p.threatDirs(foe, p.landing(c)) === SLANT)
-      if (notices(mind.stop, slantOnly)) {
+      const tower = danger.some((c) => (p.threatDirs(foe, p.landing(c)) & UP) !== 0)
+      if (notices(tower ? Math.max(mind.tower, mind.stop) : mind.stop, slantOnly)) {
         // With pulling there may be a better answer than a block: let the search say.
         const blocks = danger.map((c) => moveOf(c, DROP))
         if (!p.rules.pop || mind.depth < 2) list = blocks
