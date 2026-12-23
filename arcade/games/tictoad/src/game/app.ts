@@ -916,9 +916,12 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   function trickButton(who: number): HTMLElement {
     const paint = (c: CanvasRenderingContext2D, s: number, turn: number, still: boolean) => {
       c.save()
-      c.translate(s / 2, s * 0.94)
-      tumble(c, who, s * 0.3, turn, still)
-      drawToad(c, who, s * 0.3, { gazeX: 0, gazeY: 0, lids: 1, mood: "glad", breath: 0.5, tongue: false }, "none")
+      // Over about its own middle: a card has no room to jump.
+      const r = s * 0.37
+      c.translate(s / 2, s / 2)
+      c.rotate(still ? Math.PI : ease.inOut(turn) * Math.PI * 2)
+      c.translate(0, (r * eyesOf(who).top) / 2.4)
+      drawToad(c, who, r, { gazeX: 0, gazeY: 0, lids: 1, mood: "glad", breath: 0.5, tongue: false }, "none")
       c.restore()
     }
     const art = icon(64, (c, s) => paint(c, s, 1, false))
@@ -936,7 +939,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     return shell.button("new-thing trick", { on: () => {
       sound.croak(who)
       go()
-    } }, art, h("span", { text: `${pondAt(who).toad} ${CARDS.trick}` }))
+    } }, art, h("span", { text: `${CARDS.trick} ${pondAt(who).toad}` }))
   }
   /** Something new, as a picture with its name. */
   function newThing(key: string): HTMLElement | null {
@@ -1065,9 +1068,9 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       const n = fliesAt(s, i)
       return level(
         shell,
-        { cls: "pond", open, chosen: open && i === next, label: open ? `${p.name}, with ${p.toad}: ${n} of ${FLIES} fireflies` : `${p.name}: opens with ${p.opens} fireflies`, on: () => start(i) },
+        { cls: "pond", open, chosen: open && i === next, label: open ? `${p.name}${p.rules.nine ? `, ${CARDS.long}` : ""}, with ${p.toad}: ${n} of ${FLIES} fireflies` : `${p.name}: opens with ${p.opens} fireflies`, on: () => start(i) },
         pondIcon(i, 64),
-        h("span", { class: "pond-name", text: p.name }, p.rules.nine ? h("span", { class: "pond-long", text: ` ${CARDS.long}` }) : null),
+        h("span", { class: "pond-name", text: p.name }, p.rules.nine ? mark("clock", 15) : null),
         open ? lantern(n, mothsAt(s, i), 92, 20, (s.shares[i] ?? 0) % 2 === 1) : h("span", { class: "pond-lock" }, mark("lock", 16), h("span", { text: `${totalFlies(s)}/${p.opens}` }), mark("firefly", 16)),
       )
     })

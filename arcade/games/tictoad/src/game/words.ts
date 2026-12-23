@@ -51,7 +51,7 @@ export const CARDS = {
   another: "Another will come by.",
   noLook: "A big splash!",
   /** The toad on the card does it, when tapped. */
-  trick: "learned a trick. Tap it!",
+  trick: "New trick! Tap",
   moth: "Silver moth",
   half: "Half a firefly",
   firstHere: "First time here!",

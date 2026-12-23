@@ -268,6 +268,7 @@ body {
   text-align: left;
   font-size: 17px;
   line-height: 1.15;
+  text-wrap: balance;
 }
 .first-here {
   margin-top: 3px;
@@ -292,9 +293,11 @@ button.new-thing {
 button.new-thing > canvas {
   --s: 60px;
 }
-.pond-long {
-  font-size: 12px;
-  font-weight: 400;
+/* The one that is long has a clock by its name. */
+.pond-name > canvas {
+  display: inline-block;
+  margin-left: 5px;
+  vertical-align: -2px;
 }
 .lantern-box {
   display: inline-block;
@@ -365,7 +368,7 @@ canvas.lantern {
     --s: 28px;
   }
   .short button.new-thing > canvas {
-    --s: 32px;
+    --s: 44px;
   }
   /* The lantern shows its half. */
   .short .card .half {

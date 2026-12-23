@@ -397,7 +397,7 @@ test("a full lantern's trick is seen on the row and again on the card, where it 
     frames(1.2)
     assert.ok(page.one(".round-card"))
     const button = page.one(".trick") as FakeElement
-    assert.match(button.textContent, /Dollop learned a trick/)
+    assert.match(button.textContent, /New trick! Tap Dollop/)
     frames(3)
     assert.ok(!going(trick().card))
     button.click()

@@ -7,7 +7,7 @@ import { FLIES, playGame, PondGame, PONDS } from "../src/core/ponds.ts"
 import { CHILDREN, type ChildName } from "../src/core/toad.ts"
 
 const games = Number(process.argv[2] ?? 200)
-console.log("| Pond | Fireflies | Mindless | Careless | Middling | Careful | Moves |\n| --- | --- | --- | --- | --- | --- | --- |")
+console.log("| Pond | Fireflies | In order | Mindless | Careless | Middling | Careful | Moves |\n| --- | --- | --- | --- | --- | --- | --- | --- |")
 for (const [i, p] of PONDS.entries())
   for (const flies of [0, FLIES]) {
     let moves = 0
@@ -22,5 +22,5 @@ for (const [i, p] of PONDS.entries())
       }
       return `${Math.round((won / games) * 100)} won, ${Math.round((lost / games) * 100)} lost`
     })
-    console.log(`| ${[p.name, flies, ...cells, Math.round(moves / games / 4)].join(" | ")} |`)
+    console.log(`| ${[p.name, flies, ...cells, Math.round(moves / games / cells.length)].join(" | ")} |`)
   }

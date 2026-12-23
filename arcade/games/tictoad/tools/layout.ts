@@ -90,7 +90,7 @@ await walkGame({ dir: new URL("..", import.meta.url), name: "layout", query: "re
   await w.host("set({ reducedMotion: false })")
 
   // The toad wants a pad: its eyes shine there.
-  await w.seed({ ...almost, pond: 0, left: [{ pond: 0, first: 1, match: { seed: 7, side: 0, ease: 0, moves: [4, 0, 5, 3], undone: 0, hints: 0 } }] })
+  await w.seed({ ...almost, wins: almost.wins.with(0, 1), pond: 0, left: [{ pond: 0, first: 1, match: { seed: 7, side: 0, ease: 0, moves: [4, 0, 5, 3], undone: 0, hints: 0 } }] })
   await w.test("T.start(0)")
   await w.see(".hud:not([hidden])")
   await w.rest(1500)
@@ -147,13 +147,20 @@ await walkGame({ dir: new URL("..", import.meta.url), name: "layout", query: "re
   await w.sweep("won, fullest")
   // The trick a full lantern teaches, and the board of every kind, on the card.
   await w.seed({ ...later, wins: later.wins.with(0, 10), pond: 0 })
+  // Held still in the middle of it, on the row and then on the card.
   await w.test("T.start(0); T.win()")
-  await w.rest(800)
+  await w.rest(850)
+  await w.host("pause()")
+  await w.sweep("the trick on the row")
+  await w.host("resume()")
   await w.see(".round-card .trick")
+  await w.rest(2500)
   await w.tap(".round-card .trick")
-  await w.rest(200)
+  await w.rest(330)
+  await w.host("pause()")
   await w.sweep("won, a trick")
-  await w.seed(later)
+  await w.host("resume()")
+  await w.seed({ ...later, rests: 9 })
   await w.test("T.start(6); T.win()")
   await w.see(".round-card")
   await w.rest(500)

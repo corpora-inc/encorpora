@@ -108,6 +108,12 @@ export function paintBoard(g: CanvasRenderingContext2D, b: Board, look: PondLook
       // Your pad picks the pond: a line from the one to the other.
       const [a, z] = [table.at(b.last, true), table.board(b.target)]
       stem(g, a.x, a.y, z.x + z.w / 2, z.y + z.h / 2, side * 0.035, "#ffe45c")
+      // What was just set down lies on the line, not under it.
+      g.save()
+      g.translate(a.x, a.y)
+      if (b.cells[b.last] === 1) drawBloom(g, bloom, a.s * 0.5, 1)
+      else drawSnail(g, a.s * 0.44, 0)
+      g.restore()
     }
   }
   if (b.winner !== 1 && b.winner !== 2) return
