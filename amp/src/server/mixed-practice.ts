@@ -373,6 +373,14 @@ export function planMixedPractice(options: {
   const withinWorkingReach = (grade: number, target: number) =>
     grade <=
     Math.max(target + policy.challenge.workingReach, introductoryCeiling);
+  // How much of the nearby bonuses a problem this far from the aim gets:
+  // all of them, then a straight line down to nothing at `nearbyRadius`.
+  const nearness = (distance: number) => {
+    const inside = scoring.nearbyRadius - Math.abs(distance);
+    const fade = scoring.nearbyFade ?? 0;
+    if (fade <= 0) return inside >= 0 ? 1 : 0;
+    return Math.min(1, Math.max(0, inside / fade));
+  };
   const attemptedTemplates = new Set(attempts.map((a) => a.templateId));
   const stats = new Map(
     projectSkillEvidence(attempts).map((entry) => [entry.skillId, entry]),
@@ -609,14 +617,15 @@ export function planMixedPractice(options: {
         score = Math.max(score, scoring.review.floor) + scoring.review.bonus;
       if (state?.status === "review-ready" && !overdue)
         score -= scoring.notDuePenalty;
-      if (!state && Math.abs(distance) <= scoring.nearbyRadius)
-        score += scoring.unseenBonus;
+      const near = nearness(distance);
+      if (!state) score += near * scoring.unseenBonus;
       // Seek information where the estimate is least certain, and lean into
       // strands below the level expected for the learner's age.
       const estimate = strandEstimate(frontier, strand);
-      if (Math.abs(distance) <= scoring.nearbyRadius) {
-        score += scoring.uncertaintyWeight * estimate.sd;
+      if (near > 0) {
+        score += near * scoring.uncertaintyWeight * estimate.sd;
         score +=
+          near *
           scoring.ageGapWeight *
           Math.max(
             0,

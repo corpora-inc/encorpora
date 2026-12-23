@@ -1,5 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import {
+  createPracticePolicy,
+  practiceParameters,
+  type PracticePolicy,
+} from "../src/learning/practice-policy";
 import { planMixedPractice, reviewDueAt } from "../src/server/mixed-practice";
 import { summarize } from "../src/server/progress";
 import { projectSkillEvidence } from "../src/server/evidence.js";
@@ -194,6 +199,64 @@ test("variety counts only this session: yesterday's template may return", () => 
       plan(today, 1, `today-${i}`)[0]!.template.id,
       "integer-power",
     );
+});
+
+test("a type exactly one grade above its skill opens no more new sessions than one just short of it", () => {
+  // Yesterday's learner again: their aim today is a whole grade, and one type
+  // of integer powers is placed above its skill. The bonuses for work near
+  // the aim used to stop all at once one grade from it, so at exactly one
+  // grade up that type alone had them and opened every new session, where at
+  // 0.95 it opened one in six. Now they fade over the last quarter grade.
+  const yesterday = now - 86400000;
+  const history = Array.from({ length: 6 }, (_, i) =>
+    answer(
+      i % 2 ? "integer-addition" : "integer-power",
+      i,
+      true,
+      false,
+      yesterday + i * 60000,
+    ),
+  );
+  const evidence = projectSkillEvidence(history);
+  const type = "staar-signed-exponent-order";
+  const sessions = 60;
+  const opens = (difficultyOffset: number, policy?: PracticePolicy) => {
+    const moved = templates.map((template) =>
+      template.id === type ? { ...template, difficultyOffset } : template,
+    );
+    let opened = 0;
+    for (let i = 0; i < sessions; i++)
+      if (
+        planMixedPractice({
+          policy,
+          templates: moved,
+          skills,
+          attempts: history,
+          count: 1,
+          seed: `day-${i}`,
+          now,
+          evidence,
+        })[0]!.template.id === type
+      )
+        opened++;
+    return opened;
+  };
+  const short = opens(0.95);
+  const whole = opens(1);
+  assert.ok(
+    Math.abs(whole - short) <= sessions / 6,
+    `opened ${short} of ${sessions} at 0.95 and ${whole} at 1`,
+  );
+  assert.ok(whole <= sessions / 2, `opened ${whole} of ${sessions} at 1`);
+  // A policy saved before the fade keeps what it had: the step.
+  const parameters = practiceParameters();
+  parameters.version = "before-the-fade";
+  delete parameters.scoring.nearbyFade;
+  const before = createPracticePolicy(parameters);
+  assert.ok(
+    opens(1, before) - opens(0.95, before) > sessions / 2,
+    "the step this test guards against is gone from the policy before",
+  );
 });
 
 test("a prerequisite answered twice in a row leaves remediation", () => {

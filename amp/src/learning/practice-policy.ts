@@ -201,6 +201,14 @@ export const practicePolicySchema = z
         review: supportScore,
         notDuePenalty: points,
         nearbyRadius: grades,
+        /** The bonuses for work near the aim (`unseenBonus`,
+         * `uncertaintyWeight`, `ageGapWeight`) fall in a straight line over
+         * the last `nearbyFade` grades inside `nearbyRadius`, to nothing at
+         * the radius. Absent, as in policies saved before it, they stop all
+         * at once at the radius: a problem exactly one grade from a
+         * whole-grade aim then outscored its skill's other problems by the
+         * whole bonus, and a problem a hair further got none of it. */
+        nearbyFade: grades.optional(),
         unseenBonus: points,
         uncertaintyWeight: points,
         ageGapWeight: points,
@@ -452,10 +460,15 @@ export const GRADE_COVERAGE_PRACTICE_POLICY = createPracticePolicy(
  * estimate and half its uncertainty further, so they open on work they very
  * likely know (founder, 2026-12-02: "an easier start"). Before, they opened at
  * their start and the first answers were right less than half the time in
- * production. Measured in `scripts/simulate-warm-start.ts`. */
+ * production. Measured in `scripts/simulate-warm-start.ts`.
+ * The bonuses for work near the aim fade over the last quarter grade
+ * (2026-12-22, `scoring.nearbyFade`): before, a type exactly one grade
+ * above its skill could open every new session for a learner whose aim was
+ * a whole grade, where the same type at 0.95 opened one in five. */
 export const DEFAULT_PRACTICE_POLICY = createPracticePolicy({
   ...gradeCoverageParameters,
-  version: "pathways-budget-v7-visit-start",
+  version: "pathways-budget-v8-nearby-fade",
+  scoring: { ...gradeCoverageParameters.scoring, nearbyFade: 0.25 },
   warmup: { answers: 5, levelOffset: -1, uncertaintyWeight: -0.5, missStep: 1 },
   visitWarmup: {
     answers: 5,
