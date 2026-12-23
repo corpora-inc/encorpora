@@ -105,10 +105,14 @@ export const SCORE = defineScore({
   sounds: {
     lift: { phrase: "0", voice: "card", on: "drum", level: -17 },
     // A card laid: a slap of paper and a string, higher for a higher number.
-    lay: { phrase: "0:3", voice: "harp", on: "scale", octave: 0, level: -11, body: { voice: "card", level: -11 } },
+    lay: { phrase: "0:3", voice: "harp", on: "scale", octave: 0, level: -11, body: { voice: "card", level: -19 } },
+    // It comes to rest: the slap of paper on wood, when it lands and not before.
+    land: { phrase: "0", voice: "card", on: "drum", level: -12, gap: 0.05, body: { voice: "drum", level: -25 } },
+    // A snowball: a soft rush of air and a thump.
+    ball: { phrase: "0:2 0:3", voice: "wing", on: "drum", level: -15, body: { voice: "drum", level: -18 } },
     // Two of a number, or three: the string answered an octave up, once more.
     mates: { phrase: "0:1 7:3", voice: "harp", on: "scale", octave: 0, level: -12, body: { voice: "card", level: -13 } },
-    owls: { phrase: "0:2", voice: "beam", on: "scale", octave: 0, level: -12, body: { voice: "card", level: -12 } },
+    owls: { phrase: "0:2", voice: "beam", on: "scale", octave: 0, level: -12, body: { voice: "card", level: -19 } },
     take: { phrase: "0:2", voice: "gut", on: "chord", octave: 0, level: -15, body: { voice: "card", level: -14 } },
     named: { phrase: "0:1 2:4", voice: "bell", on: "scale", octave: 1, level: -16 },
     nap: { phrase: "4~:3 2~:2 0~:5", voice: "hoot", on: "scale", level: -16 },

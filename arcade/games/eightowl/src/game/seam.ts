@@ -4,10 +4,11 @@ import type { Arcade } from "../../../../kit/src/index.ts"
 import { type Granted, type NamesOf, Seam as HostSeam, type SeamOptions } from "../../../../parts/seam/index.ts"
 import { afterMatch, easeOf } from "../../../../parts/turns/index.ts"
 import { type Item, Rack } from "../../../../parts/wardrobe/index.ts"
+import { granted } from "../core/deeds.ts"
 import { homeSitting, PLACES, type Sitting } from "../core/places.ts"
 import { newRound, type Round, roundFrom, wonBy } from "../core/round.ts"
 import { isOwl, playable } from "../core/rules.ts"
-import { GOING, keepKeys, nextPlace, nextSitting, placesOpen, roundsOf, SAVE, type SaveData } from "../save.ts"
+import { giltKeys, GOING, keepKeys, nextPlace, nextSitting, placesOpen, roundsOf, SAVE, type SaveData, wishAt } from "../save.ts"
 import { WARDROBE } from "../wardrobe.ts"
 
 /** Rounds between nest boxes. */
@@ -18,7 +19,7 @@ export type Result = "won" | "lost" | "draw"
 export type Playing = { readonly sitting: Sitting; readonly round: Round }
 
 /** Everything a child has found, by key: what is there after and not before is new. */
-export const found = (s: SaveData, owned: ReadonlySet<string> = new Set()): string[] => [...Array.from({ length: placesOpen(s) }, (_, i) => `place:${i}`), ...keepKeys(s).map((k) => `keep:${k}`), ...WARDROBE.keys(s, owned)]
+export const found = (s: SaveData, owned: ReadonlySet<string> = new Set()): string[] => [...Array.from({ length: placesOpen(s) }, (_, i) => `place:${i}`), ...keepKeys(s).map((k) => `keep:${k}`), ...giltKeys(s).map((k) => `gilt:${k}`), ...WARDROBE.keys(s, owned)]
 
 export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.json")>> {
   /** This visit, for the end card. */
@@ -64,6 +65,8 @@ export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.j
     const before = new Set(found(s, this.owned()))
     s.going = s.going.filter((k) => k.sitting.place !== place)
     s.played[place] = (s.played[place] ?? 0) + 1
+    const wish = wishAt(s, sitting)
+    if (wish && granted(wish, round.history)) s.gilt[owls[0] as number] = (s.gilt[owls[0] as number] ?? 0) + 1
     if (result === "won") {
       s.won[place] = (s.won[place] ?? 0) + 1
       for (const o of new Set(owls)) s.beat[o] = (s.beat[o] ?? 0) + 1

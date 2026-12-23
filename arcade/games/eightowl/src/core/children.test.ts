@@ -49,9 +49,8 @@ const at = (place: number, ease = 0) => playChildren({ name: `${PLACES[place]?.n
 test("at the first table a careless child wins most rounds", () => {
   firstIsKind(at(0), { least: 0.75, measure: "wins" })
 })
-test("at every table after it, thinking beats every kind of not thinking, and the eye does not play the round", () => {
+test("at every table, the first too, thinking beats every kind of not thinking, and the eye does not play the round", () => {
   for (const place of PLACES.keys()) {
-    if (place === 0) continue
     const t = at(place)
     thinkingPays(t, { by: 0.1, measure: "wins" })
     hintDoesNotPlay(t, { below: 0.05, measure: "wins" })
@@ -59,4 +58,20 @@ test("at every table after it, thinking beats every kind of not thinking, and th
 })
 test("and so it is with owls who have eased as far as they go, wherever a child may lose often enough for that", () => {
   for (const [i, { eases }] of PLACES.entries()) if (i >= 3) thinkingPays(at(i, eases), { by: 0.1, measure: "wins" })
+})
+
+test("in a first session the child has a real choice in four turns of ten and more", () => {
+  let [turns, choices] = [0, 0]
+  for (let seed = 1; seed <= 300; seed++)
+    for (const place of [0, 0, 1]) {
+      const p = table(place, seed + place * 1000)
+      const rng = stream(seed, "first")
+      for (let can = p.moves(); can.length > 0; can = p.moves()) {
+        turns += 1
+        // The four suits of one eight are one card.
+        if (new Set(can.map((m) => m.split(">")[0])).size > 1) choices += 1
+        p.play(rng.chance(0.55) && p.think ? p.think(rng) : rng.pick(can))
+      }
+    }
+  assert.ok(choices / turns >= 0.4, String(choices / turns))
 })

@@ -2,10 +2,10 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 
 import { Rng } from "../../../../parts/rng/index.ts"
-import { advice, bestSuit, choose, type Habit, owlsAt, viewOf } from "./mind.ts"
+import { advice, bestSuit, choose, type Habit, inManner, isOwn, owlsAt, viewOf } from "./mind.ts"
 import { homeSitting, OWLS, PLACES, sittingAt, tableOf } from "./places.ts"
 import { CHILDREN, type Child, newRound, playOut, roundFrom, wonBy } from "./round.ts"
-import { DECK, fits, HAND, HAND_MOST, isOwl, lay, moves, play, playable, POWER_LIST, powerOf, readMove, start, type State, type Table, WAYS, winner } from "./rules.ts"
+import { DECK, fits, HAND, HAND_MOST, isHouse, isOwl, lay, moves, play, playable, POWER_LIST, readMove, start, type State, type Table, topOf, WAYS, winner } from "./rules.ts"
 
 const c = (suit: number, rank: number) => DECK.card(suit, rank)
 /** A state with these hands, this card up, and the rest of the deck in the stock. */
@@ -136,7 +136,7 @@ test("cards of one number go together: one of them has to fit, the one chosen li
 test("each owl has a manner that shows: it does its own thing much more often than one with no manner, and no two have the same", () => {
   const seen = new Set<string>()
   for (const owl of OWLS) {
-    const { habit } = owl.mind
+    const habit: Habit = owl.mind.habit
     seen.add(JSON.stringify(habit))
     if (habit.is === "plain") continue
     const share = (like: Habit) => {
@@ -144,7 +144,7 @@ test("each owl has a manner that shows: it does its own thing much more often th
       for (let seed = 1; seed <= 4000; seed++) {
         const s = start({ owls: 1, powers: ["gift", "flock", "echo"], ways: ["open", "pairs"] }, seed)
         const can = playable(s)
-        const does = (x: number) => habit.is === "suit" ? DECK.suitOf(x) === habit.suit && !isOwl(x) : habit.is === "small" ? DECK.rankOf(x) === Math.min(...can.filter((y) => !isOwl(y)).map(DECK.rankOf)) : habit.is === "big" ? !isOwl(x) && DECK.rankOf(x) === Math.max(...can.filter((y) => !isOwl(y)).map(DECK.rankOf)) : habit.is === "eager" ? isOwl(x) : habit.is === "steady" ? !isOwl(x) && DECK.suitOf(x) === s.suit : habit.is === "restless" ? !isOwl(x) && DECK.suitOf(x) !== s.suit : habit.is === "show" ? powerOf(s.table, x) !== null : powerOf(s.table, x) === null
+        const does = (x: number) => !isOwl(x) && isOwn(habit, { table: s.table, top: topOf(s), suit: s.suit }, x, null)
         const n = can.filter(does).length
         if (n === 0 || n === can.length) continue
         could += 1
@@ -158,6 +158,72 @@ test("each owl has a manner that shows: it does its own thing much more often th
     assert.ok(own > none + 0.15, `${owl.name}: ${own}, ${none} without`)
   }
   assert.equal(seen.size, OWLS.length)
+})
+
+/** Over whole rounds at its own table: the share of what this owl lays that is its own thing; and every word it may say is true. */
+function ownShare(at: number, like: Habit): number {
+  const owl = OWLS[at] as (typeof OWLS)[number]
+  const sitting = homeSitting(at)
+  let [own, lays] = [0, 0]
+  for (let seed = 1; seed <= 600; seed++) {
+    let s = start(tableOf(sitting), seed)
+    const rng = new Rng(seed)
+    for (let i = 0; i < 300 && winner(s) === null; i++) {
+      const mind = s.seat === 0 ? CHILDREN.middling : s.seat === 1 ? { ...owl.mind, habit: like } : (OWLS[sitting.owls[s.seat - 1] as number] as (typeof OWLS)[number]).mind
+      const m = choose(viewOf(s, moves(s).includes("take")), mind, rng)
+      const it = readMove(m)
+      if (s.seat === 1 && it) {
+        const is = isOwn(owl.mind.habit, { table: s.table, top: topOf(s), suit: s.suit }, it.card, it.named)
+        lays += 1
+        if (is) own += 1
+        if (owl.mind.habit.is !== "plain") assert.equal(inManner(owl.mind.habit, s, m), is)
+      }
+      assert.ok(moves(s).includes(m), m)
+      s = play(s, m)
+    }
+  }
+  return own / lays
+}
+test("an owl's habit shows over whole rounds: its own thing at least 15 in 100 more than without it", () => {
+  for (const [i, { name, mind }] of OWLS.entries()) {
+    if (mind.habit.is === "plain") continue
+    const [own, none] = [ownShare(i, mind.habit), ownShare(i, { is: "plain" })]
+    assert.ok(own - none >= 0.15, `${name}: ${own.toFixed(2)}, and ${none.toFixed(2)} without`)
+  }
+})
+test("an owl says it likes small ones over a small one, and never over an eight", () => {
+  const s = given([[c(0, 3)], [c(0, 2), c(1, 8), c(0, 9)]], c(0, 6), [], { seat: 1 })
+  const says = (habit: Habit, m: string) => inManner(habit, s, m)
+  assert.ok(says({ is: "small" }, lay(c(0, 2))))
+  assert.ok(!says({ is: "small" }, lay(c(1, 8), 0)))
+  assert.ok(!says({ is: "suit", suit: 3 }, lay(c(0, 2))))
+  assert.ok(says({ is: "suit", suit: 3 }, lay(c(1, 8), 3)))
+  assert.ok(!says({ is: "suit", suit: 3 }, "take"))
+})
+
+test("a house's own rule does what its picture says", () => {
+  const steps = given([[c(1, 5), c(1, 7), c(1, 4), c(2, 8)], [c(3, 1)]], c(0, 6), [], {}, ["steps"])
+  assert.deepEqual(playable(steps).sort((a, b) => a - b), [c(1, 5), c(1, 7), c(2, 8)].sort((a, b) => a - b))
+  // A card on its own number: the next has one more. On its suit: nobody has.
+  const ball = given([[c(1, 6), c(0, 2), c(2, 1)], [c(3, 1)]], c(0, 6), [], {}, ["ball"])
+  assert.equal(play(ball, lay(c(1, 6))).hands[1]?.length, 2)
+  assert.ok(play(ball, lay(c(1, 6))).happened.some((e) => e.what === "ball" && e.seat === 1))
+  assert.equal(play(ball, lay(c(0, 2))).hands[1]?.length, 1)
+  // The lit suit goes on anything; the lantern moves on with each card laid.
+  const light = given([[c(3, 2), c(1, 1)], [c(2, 4), c(2, 5)]], c(0, 6), [], { lit: 3 }, ["light"])
+  assert.deepEqual(playable(light), [c(3, 2)])
+  assert.equal(play(light, lay(c(3, 2))).lit, 0)
+  assert.equal(play(light, "take").lit, 3)
+  // An eight does not go last, and one of two does.
+  const bell = given([[c(3, 8)], [c(2, 4), c(2, 5)]], c(0, 6), [], {}, ["bell"])
+  assert.deepEqual(playable(bell), [])
+  assert.deepEqual(playable({ ...bell, hands: [[c(3, 8), c(2, 8)], [c(2, 4)]] }).length, 2)
+})
+test("only an owl may take a card and lay none", () => {
+  const s = given([[c(1, 3)], [c(1, 4), c(3, 3)]], c(0, 6), [], { stock: [c(0, 1)], seat: 1 })
+  assert.ok(moves(play(s, "take")).includes("keep"))
+  assert.equal(play(play(s, "take"), "keep").seat, 0)
+  assert.ok(!moves(play({ ...s, seat: 0 }, "take")).includes("keep"))
 })
 
 test("the hint can always be laid, wins when a card can win, and names the suit there is most of", () => {
@@ -206,7 +272,12 @@ test("places: every owl keeps one, the new cards come one at a time, and guests 
     assert.ok(s.owls.length >= 1 && s.owls.length <= 3 && new Set(s.owls).size === s.owls.length)
     assert.ok(s.owls.every((o) => o < 4) && s.powers.every((x) => x === "gift" || x === "wind"))
     if (s.owls.length === 1) assert.ok(!s.powers.includes("wind"))
-    assert.deepEqual(s.ways, ["open"])
+    assert.deepEqual(s.ways, ["open", "pairs"])
+    // A house keeps its own rule, and no table has two.
+    const late = sittingAt(seed % PLACES.length, 9, PLACES.length, seed).ways.filter(isHouse)
+    assert.ok(late.length <= 1)
+    const own = PLACES[seed % PLACES.length]?.ways.find(isHouse)
+    if (own) assert.deepEqual(late, [own])
   }
 })
 

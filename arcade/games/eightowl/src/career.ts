@@ -6,7 +6,7 @@ import { type Career, simulateVisits } from "../../../parts/career/index.ts"
 import { Rng } from "../../../parts/rng/index.ts"
 import { type Child, playOut } from "./core/round.ts"
 import { type Playing, Seam } from "./game/seam.ts"
-import { keepKeys, placesOpen } from "./save.ts"
+import { giltKeys, keepKeys, placesOpen } from "./save.ts"
 import { PLACES } from "./core/places.ts"
 import { WARDROBE } from "./wardrobe.ts"
 
@@ -36,7 +36,10 @@ export async function careerOf(child: Child, sessions: number, seed = 1, told: T
     },
     had: ({ save }) => ({
       place: PLACES.slice(0, placesOpen(save)).map((p) => p.id),
+      // Ways to play and cards that do something, apart from pictures.
+      play: [...new Set(PLACES.slice(0, placesOpen(save)).flatMap((p) => [...p.ways, ...p.powers]))],
       keepsake: keepKeys(save),
+      gold: giltKeys(save),
       look: [...WARDROBE.keys(save, new Set())],
     }),
   })

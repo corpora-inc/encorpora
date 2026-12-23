@@ -3,6 +3,7 @@
 // number as a numeral and as that many marks to count, and an owl for the
 // eight whose eyes open and take the shape of the suit it names.
 
+import type { Wish } from "../core/deeds.ts"
 import { DECK, isOwl, OWL, type Power } from "../core/rules.ts"
 import { RATIO } from "./layout.ts"
 
@@ -206,6 +207,144 @@ export function drawPower(g: G, power: Power, s: number, color = INK): void {
       }
       break
   }
+  g.restore()
+}
+
+/** The rule of a house, as a small picture in an s × s box round 0, 0. */
+export function drawHouse(g: G, house: "steps" | "ball" | "light" | "bell", s: number, color = INK): void {
+  g.save()
+  g.scale(s / 24, s / 24)
+  g.strokeStyle = g.fillStyle = color
+  g.lineWidth = 2.6
+  g.lineCap = g.lineJoin = "round"
+  g.beginPath()
+  switch (house) {
+    case "steps":
+      // A stair, going up.
+      for (const [x, y] of [[-9, 8], [-3, 8], [-3, 2], [3, 2], [3, -4], [9, -4], [9, -9]] as const) g.lineTo(x, y)
+      g.stroke()
+      break
+    case "ball":
+      // A snowball, flying.
+      dot(g, 3, -1, 6, "#ffffff")
+      g.stroke()
+      g.beginPath()
+      for (const y of [-5, 0, 5]) {
+        g.moveTo(-10, y + 3)
+        g.lineTo(-5.4, y + 1.4)
+      }
+      g.stroke()
+      break
+    case "light":
+      slab(g, -5, -5, 10, 12, 3)
+      g.stroke()
+      g.beginPath()
+      g.arc(0, -6, 4, Math.PI, 0)
+      g.stroke()
+      dot(g, 0, 1, 2.4, color)
+      break
+    case "bell":
+      g.moveTo(-8, 6)
+      g.quadraticCurveTo(-5, 3, -5, -3)
+      g.quadraticCurveTo(-4, -9, 0, -9)
+      g.quadraticCurveTo(4, -9, 5, -3)
+      g.quadraticCurveTo(5, 3, 8, 6)
+      g.closePath()
+      g.stroke()
+      dot(g, 0, 9, 2, color)
+      break
+  }
+  g.restore()
+}
+/** What an owl is known for, in a z × z box round 0, 0: a sign of its own for each, and none that a card wears. */
+export function drawHabit(g: G, is: "small" | "even" | "big" | "twin" | "steady" | "restless" | "show" | "suit" | "plain", z: number): void {
+  g.save()
+  g.scale(z / 24, z / 24)
+  g.fillStyle = g.strokeStyle = INK
+  g.lineWidth = 2
+  g.lineCap = g.lineJoin = "round"
+  g.textAlign = "center"
+  g.textBaseline = "middle"
+  const say = (text: string, px: number, x = 0) => {
+    g.font = `900 ${px}px ${SERIF}`
+    g.fillText(text, x, 0.6)
+  }
+  switch (is) {
+    case "small":
+      say("1", 8, -6)
+      say("2", 9.5, -0.6)
+      say("3", 11, 5.6)
+      break
+    case "even":
+      say("2", 9.5, -6)
+      say("4", 9.5, 0)
+      say("6", 9.5, 6)
+      break
+    case "big":
+      say("9", 19)
+      break
+    case "twin":
+      say("5", 12.5, -4.2)
+      say("5", 12.5, 4.2)
+      break
+    case "steady":
+      // The same, and the same.
+      for (const x of [-4.4, 4.4]) dot(g, x, 0, 3.4, "#3b479c")
+      break
+    case "restless":
+      // One thing, and then another.
+      dot(g, -4.6, 0, 3.4, "#3b479c")
+      g.beginPath()
+      for (const [x, y] of [[4.6, -4], [8.6, 3.4], [0.6, 3.4]] as const) g.lineTo(x, y)
+      g.closePath()
+      g.fillStyle = "#b02a3c"
+      g.fill()
+      break
+    case "show":
+      // A star with its points out.
+      g.beginPath()
+      for (let i = 0; i < 16; i++) {
+        const a = (i * Math.PI) / 8 - Math.PI / 2
+        const r = i % 2 === 0 ? 8.6 : 3.6
+        g.lineTo(Math.cos(a) * r, Math.sin(a) * r)
+      }
+      g.closePath()
+      g.fillStyle = "#e8a81c"
+      g.fill()
+      g.lineWidth = 1.4
+      g.stroke()
+      break
+    case "suit":
+    case "plain":
+      break
+  }
+  g.restore()
+}
+/** What an owl wishes for, in an s × s box round 0, 0: three cards at once, one card, or the suit to finish on. */
+export function drawWish(g: G, wish: Wish, s: number): void {
+  g.save()
+  g.scale(s / 24, s / 24)
+  if (wish.is === "end") {
+    drawSuit(g, wish.suit, 8)
+    g.restore()
+    return
+  }
+  for (const k of wish.is === "three" ? [-1, 0, 1] : [0]) {
+    g.save()
+    g.rotate(k * 0.38)
+    slab(g, -4, -9 + Math.abs(k), 8, 12.5, 1.6)
+    g.fillStyle = "#ffffff"
+    g.fill()
+    g.lineWidth = 1.8
+    g.strokeStyle = INK
+    g.stroke()
+    g.restore()
+  }
+  g.fillStyle = INK
+  g.font = `900 9px ${SERIF}`
+  g.textAlign = "center"
+  g.textBaseline = "middle"
+  g.fillText(wish.is === "three" ? "3" : "1", 0, 8)
   g.restore()
 }
 

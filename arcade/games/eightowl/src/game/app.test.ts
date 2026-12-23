@@ -153,9 +153,9 @@ test("when a round ends no card is left lying where it is not", async () => {
     const hook = await start()
     hook.win()
     frames(1.2)
-    const { hands, pile } = hook.round().state
+    const { hands, pile, open: lies } = hook.round().state
     const on = DECK.all.filter((c) => hook.table.shows(c))
-    assert.ok(on.every((c) => (hands[0] as number[]).includes(c) || pile.slice(-4).includes(c)), String(on))
+    assert.ok(on.every((c) => (hands[0] as number[]).includes(c) || pile.slice(-4).includes(c) || lies.includes(c)), String(on))
   }
 })
 
@@ -244,13 +244,13 @@ test("what is new is shown until it is touched, then never again", async () => {
   await settle()
   page.one(".play")?.click()
   frames(20)
-  assert.equal(hook().table.intro, "open")
+  assert.equal(hook().table.intro, "gift")
   assert.equal(hook().round().moves.length, 0)
   hook().table.press(10, 10)
   frames(1)
   assert.equal(hook().table.intro, null)
   await settle()
-  assert.ok(((stored<SaveData>()?.seen ?? 0) & (2 << 5)) !== 0)
+  assert.ok(((stored<SaveData>()?.seen ?? 0) & (2 << POWER_LIST.indexOf("gift"))) !== 0)
 })
 
 test("every new thing is drawn from its very first frame, moving or still, on any phone", async () => {
@@ -480,7 +480,7 @@ test("time up in a visit where no card was laid: the save is kept all the same",
 })
 
 test("what the layout walk asks for is what it gets: the fullest card, its nest, and the fullest table", async () => {
-  const save = { ...SAVE.empty(), played: [6, 4, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0], won: [3, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0], seen: 255 }
+  const save = { ...SAVE.empty(), played: [6, 4, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0], won: [3, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0], seen: 4095 }
   const { settle, page, frames, hook } = open(Promise.resolve({ ok: true, save: { data: save as unknown as Json, revision: 1 } }))
   await settle()
   hook().crowd()
@@ -493,7 +493,7 @@ test("what the layout walk asks for is what it gets: the fullest card, its nest,
   frames(2)
   assert.ok(page.one(".round-card"))
   assert.ok(!page.one(".offer"))
-  const all = open(Promise.resolve({ ok: true, save: { data: { ...fullSave(), won: Array(12).fill(4), played: Array(12).fill(14), going: [begunAt(11)], seen: 255 } as unknown as Json, revision: 1 } }))
+  const all = open(Promise.resolve({ ok: true, save: { data: { ...fullSave(), won: Array(12).fill(4), played: Array(12).fill(14), going: [begunAt(11)], seen: 4095 } as unknown as Json, revision: 1 } }))
   await all.settle()
   assert.match(all.page.one(".play")?.textContent ?? "", /Go on/)
   all.page.one(".play")?.click()
@@ -505,4 +505,126 @@ test("what the layout walk asks for is what it gets: the fullest card, its nest,
   all.hook().win()
   all.frames(2)
   assert.ok(all.page.one(".offer"), "a nest on the card")
+})
+
+test("a card tapped early that does not fit when the turn comes is answered: a shake, and nothing is laid", async () => {
+  let shaken = 0
+  for (let i = 0; i < 60 && shaken < 3; i++) {
+    const { frames, start } = open()
+    const { table, round } = await start()
+    const first = playable(round().state, 0).find((c) => !isOwl(c))
+    if (first === undefined) continue
+    const sorted = () => [...(round().state.hands[0] as number[])].sort((a, b) => a - b)
+    table.focus = sorted().indexOf(first)
+    table.key("go")
+    frames(0.5)
+    if (round().mine || round().over !== null) continue
+    const shakes: number[] = []
+    const cards = (table as unknown as { cards: { shake: (card: number, by: number) => void } }).cards
+    const shake = cards.shake.bind(cards)
+    cards.shake = (card, by) => {
+      shakes.push(card)
+      shake(card, by)
+    }
+    table.focus = 0
+    const early = sorted()[0] as number
+    table.key("go")
+    const before = round().moves.filter((m) => m.startsWith("c")).length
+    for (let k = 0; k < 60 && !round().mine && round().over === null; k++) frames(0.1)
+    if (!round().mine || playable(round().state, 0).includes(early)) continue
+    frames(1.2)
+    assert.ok(shakes.includes(early), "no answer")
+    assert.ok(round().moves.filter((m) => m.startsWith("c")).length >= before && !round().moves.includes(`c${early}`))
+    shaken += 1
+  }
+  assert.ok(shaken >= 3, String(shaken))
+})
+
+test("while an owl plays the hand lies lower than on the child's turn, and nothing in it is lifted", async () => {
+  const { frames, start } = open()
+  const { table, round } = await start()
+  const cards = (table as unknown as { cards: { where: (card: number) => { y: number } | null } }).cards
+  const [, , third] = round().state.hands[0] as number[]
+  const heights = () => (round().state.hands[0] as number[]).map((c) => (cards.where(c)?.y ?? 0) - (table.at.hand.spots[[...(round().state.hands[0] as number[])].sort((a, b) => a - b).indexOf(c)]?.y ?? 0))
+  assert.ok(third !== undefined && heights().some((y) => y < -5), "something is lifted")
+  for (let i = 0; i < 40 && round().mine; i++) {
+    if (table.mustTake) table.takeOne()
+    else table.key("go")
+    if (table.picking !== null) table.name(0)
+    frames(0.45)
+  }
+  assert.ok(table.waiting)
+  assert.ok(heights().every((y) => y > 3), String(heights()))
+})
+
+test("on every page something is painted again as time goes by; with reduced motion nothing is", async () => {
+  for (const reducedMotion of [false, true]) {
+    const { settle, page, frames } = open(Promise.resolve({ ok: true, save: { data: fullSave() as unknown as Json, revision: 1 } }), { settings: { reducedMotion } })
+    await settle()
+    for (const [name, picture] of [["places", ".place-art"], ["keeps", ".who-art"], ["looks", ".swatch-art"]] as const) {
+      page.one(`.tile.${name}`)?.click()
+      let painted = 0
+      for (const el of page.all(picture)) {
+        const canvas = el as unknown as { getContext: () => unknown }
+        const g = canvas.getContext()
+        canvas.getContext = () => {
+          painted += 1
+          return g
+        }
+      }
+      frames(3)
+      assert.equal(painted > 20, !reducedMotion, `${name}: ${painted}`)
+      page.press("Escape")
+    }
+  }
+})
+
+test("a keepsake can be touched, and its owl is glad; one granted a wish is gold", async () => {
+  const { settle, page, frames } = open(Promise.resolve({ ok: true, save: { data: fullSave() as unknown as Json, revision: 1 } }))
+  await settle()
+  page.one(".tile.keeps")?.click()
+  assert.ok(page.all("button.gave").length > 0)
+  assert.ok(page.all(".gave.gold").length > 0)
+  page.one("button.gave")?.click()
+  frames(1)
+  assert.ok(page.one(".keepers"), "still on the page")
+})
+
+test("an owl who has given everything asks for something; given it, its keepsake turns to gold and the card says so", async () => {
+  const save = { ...SAVE.empty(), played: Array(12).fill(20), won: Array(12).fill(4), beat: Array(12).fill(6), seen: 4095 }
+  let golds = 0
+  for (let i = 0; i < 12 && golds === 0; i++) {
+    const { settle, page, frames, hook, stored } = open(Promise.resolve({ ok: true, save: { data: save as unknown as Json, revision: 0 } }))
+    await settle()
+    page.one(".play")?.click()
+    frames(2)
+    assert.equal(hook().table.wish?.is, "one")
+    hook().win()
+    frames(2.5)
+    await settle()
+    const gilt = (stored<SaveData>()?.gilt ?? []).reduce((a, b) => a + b, 0)
+    assert.equal(hook().table.wishDone, gilt === 1)
+    golds += gilt
+  }
+  assert.equal(golds, 1)
+})
+
+test("after a loss the card is there within a second, and what the child did is on it", async () => {
+  const { frames, page, start } = open()
+  const { round } = await start()
+  // The child only takes, or lays when made to: an owl gets out first, sooner or later.
+  const r = round()
+  for (let i = 0; i < 2000 && r.over === null; i++) {
+    if (!r.mine) r.tick(9, 4)
+    else {
+      const s = r.state
+      const can = playable(s, 0)
+      r.play(can.length > 0 && s.took ? (isOwl(can[0] as number) ? `c${can[0]}>0` : `c${can[0]}`) : s.hands[0]?.length === 12 && can.length === 0 ? "rest" : s.took ? "rest" : (s.hands[0]?.length ?? 0) < 12 ? "take" : isOwl(can[0] as number) ? `c${can[0]}>0` : `c${can[0]}`)
+    }
+  }
+  assert.notEqual(r.over, 0)
+  ;(globalThis as unknown as { arcadeTest: { moved: () => void } }).arcadeTest.moved()
+  frames(0.9)
+  assert.ok(page.one(".round-card"))
+  assert.equal(page.one(".primary")?.textContent, "Again")
 })

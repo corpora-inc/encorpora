@@ -3,9 +3,12 @@
 import { stream } from "../../../parts/rng/index.ts"
 import { choice, defineSave, flags, kept, keys, readInt, readObject, type SaveOf, tallies, tally } from "../../../parts/save/index.ts"
 import { losses, type MatchData, readMatch } from "../../../parts/turns/index.ts"
+import { type Wish, wishOf } from "./core/deeds.ts"
 import { AT_HOME, OWLS, PLACES, type Sitting, sittingAt } from "./core/places.ts"
 import { type Move, POWER_LIST, type Power, WAYS } from "./core/rules.ts"
 
+/** An owl has a wish for each thing it gives. */
+export const GILT_MOST = 3
 /** A round put down: who sat there, and every move. */
 export type Going = { readonly sitting: Sitting; readonly match: MatchData<Move> }
 export const GOING = kept<Going>({
@@ -31,11 +34,13 @@ export const SAVE = defineSave({
     won: tallies(PLACES.length, 1e6),
     /** Wins with each owl at the table: what it has given. */
     beat: tallies(OWLS.length, 1e6),
+    /** Wishes granted to each owl: its keepsakes that have turned to gold. */
+    gilt: tallies(OWLS.length, GILT_MOST),
     /** Losses not yet won back, by place: the owls there ease (arcade/parts/turns). */
     lost: losses(PLACES.map((p) => p.id)),
     /** Rounds since a nest box was last opened (the seam's `keepRests`). */
     rests: tally(99),
-    /** What is new and has not been shown on a card yet: "place:3", "keep:0-1", "back:moss". */
+    /** What is new and has not been shown on a card yet: "place:3", "keep:0-1", "gilt:0-1", "back:moss". */
     news: keys(),
     going: GOING,
     seen: flags(),
@@ -65,6 +70,12 @@ export function wayOn(s: SaveData, trailed = trail(s)): { readonly place: number
 /** Wins over an owl for each thing it gives. */
 export const KEEP_AT = [1, 3, 6] as const
 export const keepsOf = (s: SaveData, owl: number): number => KEEP_AT.filter((n) => (s.beat[owl] ?? 0) >= n).length
+/** What an owl asks for at its own table: nothing until it has given all it has, nor after its last wish. */
+export const wishAt = (s: SaveData, { owls }: Sitting): Wish | null => {
+  const owl = owls[0] as number
+  return keepsOf(s, owl) < KEEP_AT.length ? null : wishOf(owl, (OWLS[owl] as (typeof OWLS)[number]).mind.habit, s.gilt[owl] ?? 0)
+}
+export const giltKeys = (s: SaveData): string[] => OWLS.flatMap((_, o) => Array.from({ length: s.gilt[o] ?? 0 }, (_, k) => `${o}-${k}`))
 export const keepKeys = (s: SaveData): string[] => OWLS.flatMap((_, o) => Array.from({ length: keepsOf(s, o) }, (_, k) => `${o}-${k}`))
 
 /** Where Play goes: the newest place until it is known, then anywhere, and never twice running. */

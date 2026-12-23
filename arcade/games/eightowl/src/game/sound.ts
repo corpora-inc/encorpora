@@ -35,6 +35,13 @@ export class Sound {
   lay(rank: number, mine: boolean, pan: number): void {
     this.band.sound(mine ? "lay" : "owls", { degree: rank - 1, weight: mine ? 0.75 : 0.55, pan })
   }
+  /** A card comes to rest on the pile. */
+  land(mine: boolean): void {
+    this.band.sound("land", { weight: mine ? 0.8 : 0.55 })
+  }
+  ball(): void {
+    this.band.sound("ball", { weight: 0.7 })
+  }
   /** More of the same number under it. */
   mates(rank: number, mine: boolean): void {
     this.band.sound("mates", { degree: rank - 1, weight: mine ? 0.7 : 0.45 })
@@ -68,6 +75,10 @@ export class Sound {
   }
   tickle(owl: number): void {
     this.band.sound("tickle", { degree: 5 - (owl % 6), weight: 0.6 })
+  }
+  /** A keepsake touched: its owl's own note, and one for each thing it gave. */
+  keepsake(owl: number, k: number): void {
+    this.band.sound("tickle", { degree: (owl + k * 2) % 7, weight: 0.6 })
   }
   press(): void {
     this.band.sound("tap", { degree: 1 })

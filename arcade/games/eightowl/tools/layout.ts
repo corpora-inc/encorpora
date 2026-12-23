@@ -4,19 +4,30 @@
 //
 //     node tools/layout.ts [--wide]
 
-import { walkGame } from "../../../parts/layout-tool/index.ts"
+import { SIZES, type Walk, walkGame } from "../../../parts/layout-tool/index.ts"
 import { begunAt, fullSave } from "../src/full.ts"
+import { BACK_WIDE } from "../src/game/shelf.ts"
 import { SAVE } from "../src/save.ts"
 
 /** Everywhere open, every keepsake, everything new already met, a round put down at the last place; some looks still to come, and a nest after one more round. */
-const later = { ...fullSave(), going: [begunAt(11)], news: [], seen: 255 }
+const later = { ...fullSave(), going: [begunAt(11)], news: [], seen: 4095 }
 later.played.fill(14)
 later.won.fill(4)
 later.beat.fill(6)
-const middle = { ...SAVE.empty(), seen: 255 }
+// The owl of the last place still has a wish: its thought stands beside it at the table.
+later.gilt[11] = 1
+const middle = { ...SAVE.empty(), seen: 4095 }
 Object.assign(middle.played, [6, 4, 3])
 Object.assign(middle.won, [3, 2, 1])
 Object.assign(middle.beat, [3, 2, 1])
+
+/** Two looks a second and a half apart: is this picture painted again? */
+async function moves(w: Walk, page: string, picture: string): Promise<void> {
+  const look = () => w.read<string>(`[...document.querySelectorAll(${JSON.stringify(picture)})].map((c) => c.toDataURL()).join()`)
+  const before = await look()
+  await w.rest(1500)
+  w.check(`${page} moves`, before !== (await look()))
+}
 
 await walkGame({ dir: new URL("..", import.meta.url), name: "layout", query: "remaining=3000&balance=700" }, async (w) => {
   await w.see(".screen.home .play")
@@ -27,6 +38,13 @@ await walkGame({ dir: new URL("..", import.meta.url), name: "layout", query: "re
   await w.host("pause()")
   await w.sweep("in play")
   await w.host("resume()")
+  await w.test("T.theirs()")
+  await w.rest(400)
+  await w.host("pause()")
+  await w.sweep("an owl's turn")
+  await w.host("resume()")
+  await w.test("T.deal()")
+  await w.rest(1500)
   await w.test("T.pick(true)")
   await w.rest(500)
   await w.host("pause()")
@@ -70,10 +88,13 @@ await walkGame({ dir: new URL("..", import.meta.url), name: "layout", query: "re
   await w.tap(".tile.places")
   await w.see(".screen.places")
   await w.sweep("places")
+  await moves(w, "places", ".place-art")
   await w.key("Escape")
   await w.see(".screen.home")
   await w.tap(".tile.keeps")
   await w.see(".screen.keeps")
+  await moves(w, "keepsakes", ".who-art")
+  await w.tap("button.gave")
   for (const page of [1, 2, 3]) {
     await w.sweep(`keepsakes ${page}`)
     await w.tap(".turn.nxt")
@@ -83,6 +104,7 @@ await walkGame({ dir: new URL("..", import.meta.url), name: "layout", query: "re
   await w.tap(".tile.looks")
   await w.see(".screen.looks")
   await w.sweep("card backs")
+  await moves(w, "card backs", ".swatch-art")
   await w.tap(".tab:not(.on)")
   await w.sweep("lights")
   await w.key("Escape")
@@ -102,9 +124,17 @@ await walkGame({ dir: new URL("..", import.meta.url), name: "layout", query: "re
   await w.sweep("something new")
   await w.host("resume()")
   await w.test("T.table.dismiss()")
+  for (const rule of ["steps", "ball", "light", "bell"]) {
+    await w.test(`T.table.introduce('${rule}')`)
+    await w.rest(1700)
+    await w.host("pause()")
+    await w.sweep(`new: ${rule}`)
+    await w.host("resume()")
+    await w.test("T.table.dismiss()")
+  }
   await w.tap(".menu-btn")
   await w.see(".sheet:not([hidden])")
-  await w.sweep("menu, seven rules")
+  await w.sweep("menu, eight rules")
   await w.key("Escape")
   await w.test("T.win()")
   await w.see(".card .offer")
@@ -122,3 +152,14 @@ await walkGame({ dir: new URL("..", import.meta.url), name: "layout", query: "re
   await w.see(".end-card")
   await w.sweep("end")
 })
+
+// The looks are prizes: at the two smallest frames a card back is still 44 px wide and more.
+for (const at of SIZES.filter((s) => s.w === 320 || s.w === 568))
+  await walkGame({ dir: new URL("..", import.meta.url), name: "looks", query: "remaining=3000&balance=700", at, sizes: [at] }, async (w) => {
+    await w.seed(later)
+    await w.tap(".tile.looks")
+    await w.see(".screen.looks")
+    const wide = await w.read<number>("Math.min(...[...document.querySelectorAll('.swatch-art')].map((c) => c.getBoundingClientRect().width))")
+    w.check(`a card back is 44 px wide at ${at.w}x${at.h}`, wide * BACK_WIDE >= 44, `${Math.round(wide * BACK_WIDE)} px`)
+    await w.sweep("card backs")
+  })

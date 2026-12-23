@@ -188,20 +188,23 @@ body {
 .hud-left {
   display: flex;
   align-items: center;
-  gap: 3px;
+  gap: 2px;
+  padding: 1px 4px;
+  border-radius: 13px;
+  background: rgba(16, 17, 40, 0.72);
 }
 .power {
   display: inline-flex;
   align-items: center;
   gap: 1px;
   height: 22px;
-  padding: 0 3px;
+  padding: 0 3px 0 4px;
   border-radius: 11px;
   background: var(--paper);
   font-size: 14px;
 }
 .power canvas.icon {
-  --s: 17px;
+  --s: 16px;
 }
 .hud-clock {
   color: #fff3d2;
@@ -251,6 +254,25 @@ body {
 .seat.first {
   background: rgba(242, 182, 50, 0.42);
   outline: 2.5px solid var(--main);
+}
+/* What the child did, beside its picture. */
+.deed {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+.short .deed {
+  font-size: 16px;
+}
+.short .deed canvas.icon {
+  --s: 24px;
+}
+.short .round-card .card-main {
+  gap: 5px;
 }
 .founds {
   display: flex;
@@ -436,6 +458,12 @@ body {
   font-size: 15px;
   line-height: 1.1;
 }
+button.gave {
+  width: 100%;
+  height: 100%;
+  justify-content: center;
+  color: inherit;
+}
 .gave small {
   min-height: 15px;
   font-size: 13px;
@@ -472,6 +500,39 @@ body {
   .look-grid.back {
     grid-template-columns: repeat(5, 1fr);
   }
+}
+
+/* A look: its picture on the left, as large as the tile is high, and the words beside it. */
+.look {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: 1fr auto auto 1fr;
+  align-items: center;
+  justify-items: center;
+  gap: 1px 2px;
+  padding: 2px 3px;
+}
+.look .swatch-art {
+  grid-row: 1 / -1;
+  --s: min(100cqh, 52cqw, 132px);
+}
+.look-name {
+  grid-row: 2;
+  white-space: normal;
+  text-align: center;
+}
+.look-foot,
+.short .look-foot {
+  grid-row: 3;
+  flex-direction: column;
+  height: auto;
+  min-height: 17px;
+  gap: 1px;
+}
+/* A card is taller than it is wide: the empty sides of its picture are given back. */
+.look-grid.back .swatch-art {
+  --s: min(100cqh, 67cqw, 150px);
+  margin: 0 calc(var(--s) * -0.145);
 }
 
 /* ─── Small things that win over what is above ────────────────────────────── */
@@ -519,23 +580,21 @@ body {
   gap: 2px;
 }
 .short .power {
-  width: 20px;
   height: 20px;
-  padding: 0;
-  justify-content: center;
+  padding: 0 2px;
+  font-size: 12px;
 }
-.short .power b {
-  display: none;
+.short .power canvas.icon {
+  --s: 14px;
 }
-/* The smallest phone, upright: the discs keep their pictures, and the menu with seven rules stays in the frame. */
+/* The smallest phone, upright: the discs keep their numbers, and the menu with seven rules stays in the frame. */
 @media (max-width: 350px) {
   .power {
-    width: 22px;
-    padding: 0;
-    justify-content: center;
+    padding: 0 2px;
+    font-size: 13px;
   }
-  .power b {
-    display: none;
+  .power canvas.icon {
+    --s: 14px;
   }
   .sheet-card.menu {
     gap: 10px;

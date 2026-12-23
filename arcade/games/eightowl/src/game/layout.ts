@@ -29,7 +29,7 @@ export function layout({ w, h, inset }: Room, owls: number, cards: number, open 
   const W = w - inset.left - inset.right - 12
   const H = h - inset.top - inset.bottom - 8
   const wide = W > H * 1.12
-  const bar: Box = { x, y, w: wide ? Math.min(330, Math.max(260, W * 0.32)) : W, h: 50 }
+  const bar: Box = { x, y, w: wide ? Math.min(330, Math.max(280, W * 0.32)) : W, h: 50 }
   // A wide frame has the owls beside the bar; a tall one under it.
   const top = wide ? y : y + bar.h + 4
   const free = y + H - top

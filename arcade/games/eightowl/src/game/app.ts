@@ -8,19 +8,21 @@ import { Governor, runLoop, Waits } from "../../../../parts/loop/index.ts"
 import { Rng } from "../../../../parts/rng/index.ts"
 import { take, wireHost } from "../../../../parts/seam/index.ts"
 import { cardActions, cardTitle, clockText, closeButton, endRows, fill, fitWordmark, h, homeFoot, icon, level, lookCard, menuSheet, momentCard, pager, playButton, points, progressBar, resultCard, Shell, syncOffer, tabs, tile, titleRooms, topbar, wordmark } from "../../../../parts/shell/index.ts"
-import { type Habit, missed } from "../core/mind.ts"
+import { type Deed, deedOf, granted } from "../core/deeds.ts"
+import { type Habit, inManner, missed } from "../core/mind.ts"
 import { homeSitting, OWLS, PLACES, tableOf } from "../core/places.ts"
 import { childMove, roundFrom, wonBy } from "../core/round.ts"
-import { DECK, HAND_MOST, lay, type Move, moves, play, type Power, POWER_LIST, POWERS, start, type Way, WAYS, winner } from "../core/rules.ts"
-import { keepsOf, nextPlace, placesOpen, wayOn } from "../save.ts"
+import { DECK, HAND_MOST, type House, lay, type Move, moves, play, type Power, POWER_LIST, POWERS, start, type Way, WAYS, winner } from "../core/rules.ts"
+import { keepsOf, nextPlace, placesOpen, wayOn, wishAt } from "../save.ts"
 import { WARDROBE } from "../wardrobe.ts"
-import { CREAM, dot, drawBack, drawFace, drawPower, drawSuit, INK } from "./cards.ts"
+import { CREAM, dot, drawBack, drawFace, drawHabit, drawHouse, drawPower, drawSuit, INK } from "./cards.ts"
 import { drawOwl, REST } from "./owls.ts"
-import { drawKeep, drawLight, drawMark, drawPlace, type Mark } from "./scenes.ts"
+import { drawGilt, drawKeep, drawLight, drawMark, drawPlace, type Mark } from "./scenes.ts"
 import { BOX_EVERY, type BoxAnswer, type Playing, type Result, Seam } from "./seam.ts"
+import { BACK_WIDE } from "./shelf.ts"
 import { Sound } from "./sound.ts"
 import { SAYS, Table } from "./table.ts"
-import { TITLES, Voice } from "./words.ts"
+import { DEEDS, deedLine, TITLES, Voice } from "./words.ts"
 
 type Screen = "home" | "places" | "keeps" | "looks" | "play" | "result" | "moment" | "end"
 /** Bits of `save.seen`: the first lesson; then one for each card that does something. */
@@ -67,10 +69,11 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     moved()
   }
   /** Somebody moved: it is shown, kept, and looked at. */
-  function moved(oops = false): void {
+  function moved(how: { readonly missed?: boolean; readonly own?: boolean } = {}): void {
     if (!playing) return
     const { round } = playing
-    table.show(round.state.happened, oops)
+    table.show(round.state.happened, how)
+    if (table.wish && granted(table.wish, round.history)) table.grant()
     slow = tempoOf(playing)
     const least = Math.min(...round.state.hands.map((x) => x.length))
     sound.feel(round.state.hands.length, least)
@@ -92,10 +95,13 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     const now = next()
     playing = now
     const s = now.round.state
-    toMeet = [...s.table.ways, ...s.table.powers].filter((p) => !seam.seen(met(p)))
+    toMeet = [...s.table.ways, ...s.table.powers].filter((p) => p !== "open" && !seam.seen(met(p)))
     slow = tempoOf(now)
     const { back, lamp } = looks()
     table.looks = { back, lamp }
+    table.brisk = seam.visit.rounds > 0
+    table.wish = wishAt(seam.save, now.sitting)
+    table.wishDone = table.wish !== null && granted(table.wish, now.round.history)
     drawHud(now)
     shell.play("play", { settle: true })
     table.begin(now, now.resumed ?? false)
@@ -104,7 +110,8 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     if (!now.resumed) table.begin(now, false)
     sound.feel(s.hands.length, 5)
     sound.to("play")
-    if (!now.resumed) for (let i = 0; i < 5; i++) waits.after(i * 0.11, () => sound.deal(), `deal${i}`)
+    if (table.wish) waits.after(now.resumed ? 0.4 : 1.2, () => table.ask4(), "wish")
+    if (!now.resumed) for (let i = 0; i < 5; i++) waits.after(i * (table.brisk ? 0.06 : 0.11), () => sound.deal(), `deal${i}`)
   })
   const looks = () => ({ back: seam.rack.wearing("back"), lamp: seam.rack.wearing("lamp") })
   const playNext = () => sit(() => seam.goOn(seed()))
@@ -133,6 +140,14 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
 
   const ruleArt = (p: Power | Way, size: number) => icon(size, (c, s) => {
     c.translate(s / 2, s / 2)
+    if (p !== "open" && p !== "pairs" && !(p in POWERS)) {
+      dot(c, 0, 0, s * 0.42, "#ffd46e")
+      c.strokeStyle = INK
+      c.lineWidth = 1.6
+      c.stroke()
+      drawHouse(c, p as House, s * 0.62)
+      return
+    }
     const two = (a: number, b: number) => {
       for (const [i, card] of [a, b].entries()) {
         c.save()
@@ -144,7 +159,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     }
     if (p === "open") two(DECK.card(0, 3), DECK.card(3, 6))
     else if (p === "pairs") two(DECK.card(1, 4), DECK.card(2, 4))
-    else drawFace(c, DECK.card(1, POWERS[p]), s * 0.68, { power: p, named: null, awake: 1 })
+    else drawFace(c, DECK.card(1, POWERS[p as Power]), s * 0.68, { power: p as Power, named: null, awake: 1 })
   })
   function openMenu(): void {
     if (!playing || playing.round.over !== null || arcade.over) return
@@ -157,30 +172,32 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       menuSheet(
         (PLACES[sitting.place] as (typeof PLACES)[number]).name,
         sitting.powers.length + sitting.ways.length > 0 ? h("div", { class: "rules" }, ...[...sitting.ways, ...sitting.powers].map((p) => h("div", { class: "rule" }, ruleArt(p, 46), h("span", { text: SAYS[p] })))) : null,
-        shell.button("primary wide-one", { on: () => shell.closeSheet() }, h("span", { text: "Keep playing" })),
-        shell.button("secondary", { on: leave(() => dealAgain(sitting.place)) }, h("span", { text: "Deal again" })),
+        shell.button("primary wide-one", { on: () => shell.closeSheet() }, mark("play", 22, INK), h("span", { text: "Keep playing" })),
+        shell.button("secondary", { on: leave(() => dealAgain(sitting.place)) }, mark("again", 22), h("span", { text: "Deal again" })),
         // The round is kept: Play goes on with it.
-        shell.button("secondary", { on: leave(showHome) }, h("span", { text: "Home" })),
+        shell.button("secondary", { on: leave(showHome) }, mark("home", 22), h("span", { text: "Home" })),
       ),
     )
   }
 
   // ─── After it ──────────────────────────────────────────────────────────────
 
-  type Last = { readonly result: Result; readonly title: string; readonly place: number; readonly left: readonly number[]; readonly owls: readonly number[]; readonly winner: number | "draw"; readonly news: readonly string[] }
+  type Last = { readonly result: Result; readonly title: string; readonly deed: { readonly is: Deed; readonly text: string } | null; readonly place: number; readonly left: readonly number[]; readonly owls: readonly number[]; readonly winner: number | "draw"; readonly news: readonly string[] }
   let last: Last | null = null
   const voice = new Voice()
   /** The last card is down, and it is kept now; the card comes when that has been seen. */
   function finish(done: Playing): void {
     if (arcade.over) return
     const winner = wonBy(done.round) ?? "draw"
+    const did = deedOf(done.round)
     seam.win(
       () => seam.finish(done),
       (result) => {
-        last = { result, title: voice.title(result !== "draw" && done.round.state.hands[winner as number]?.length !== 0 ? "fewest" : result), place: done.sitting.place, left: done.round.state.hands.map((x) => x.length), owls: done.sitting.owls, winner, news: seam.save.news.slice(0, 3) }
+        last = { result, deed: did ? { is: did, text: voice.deed(did) } : null, title: voice.title(result !== "draw" && done.round.state.hands[winner as number]?.length !== 0 ? "fewest" : result), place: done.sitting.place, left: done.round.state.hands.map((x) => x.length), owls: done.sitting.owls, winner, news: seam.save.news.slice(0, 3) }
         table.finish(winner)
         sound.over(result === "won")
-        waits.after(1.5, () => {
+        // A win is looked at a moment; after a loss the next try is near.
+        waits.after(result === "won" ? 1.5 : 0.8, () => {
           showCard(false)
           if (pilot) waits.after(3, playNext, "pilot")
         }, "finish")
@@ -201,12 +218,33 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       const o = OWLS[owl]
       return o ? row(icon(58, (c, s) => drawKeep(c, owl, k, s)), o.gives[k] ?? o.name) : null
     }
+    if (kind === "gilt") {
+      const [owl = 0, k = 0] = id.split("-").map(Number)
+      const o = OWLS[owl]
+      return o ? row(icon(58, (c, s) => drawGilt(c, owl, k, s, 0)), `Gold ${(o.gives[k] ?? o.name).toLowerCase()}`) : null
+    }
     const item = kind === "back" || kind === "lamp" ? WARDROBE.find(kind, id) : null
     return item ? row(lookArt(item.shelf, item.id, 58), item.name) : null
   }
+  /** What the child did, drawn: so many cards at once, the eight that ended it, or one card left. */
+  const deedArt = (deed: Deed) => icon(34, (c, s) => {
+    c.translate(s / 2, s / 2)
+    if (deed.is === "owl" || deed.is === "one") {
+      drawFace(c, deed.is === "owl" ? DECK.card(2, 8) : DECK.card(1, 1), s * 0.62, { power: null, named: null, awake: 1 })
+      return
+    }
+    const n = Math.min("n" in deed ? deed.n : 1, 5)
+    for (let i = 0; i < n; i++) {
+      c.save()
+      c.translate((i - (n - 1) / 2) * s * 0.12, s * 0.06)
+      c.rotate((i - (n - 1) / 2) * 0.2)
+      drawBack(c, looks().back, s * 0.5)
+      c.restore()
+    }
+  })
   function showCard(still: boolean): void {
     if (!last) return
-    const { result, title, place, left, owls, winner, news } = last
+    const { result, title, deed, place, left, owls, winner, news } = last
     sound.to("shelf")
     const seat = (i: number, art: HTMLElement) => h("span", { class: `seat${winner === i ? " first" : ""}`, label: `${i === 0 ? "You" : (OWLS[owls[i - 1] as number] as (typeof OWLS)[number]).name}: ${left[i]} left`, attrs: { role: "img" } }, art, h("b", { text: String(left[i]) }))
     const seats = [seat(0, mark(winner === 0 ? "trophy" : "looks", 40)), ...owls.map((o, i) => seat(i + 1, owlArt(o, 46, "icon", winner === i + 1 ? { ...REST, wing: 1 } : REST)))]
@@ -218,13 +256,13 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       "result",
       resultCard(
         "round-card",
-        [cardTitle(title), h("div", { class: "seats" }, ...seats), found.length > 0 ? h("div", { class: "founds" }, ...found) : null, path],
+        [cardTitle(title), deed ? h("div", { class: "deed" }, deedArt(deed.is), h("span", { text: deed.text })) : null, h("div", { class: "seats" }, ...seats), found.length > 0 ? h("div", { class: "founds" }, ...found) : null, path],
         [
           cardActions(
             shell.button("secondary round", { label: "Home", on: showHome }, mark("home", 24)),
             result === "won" ? shell.button("secondary round", { label: "Play here again", on: () => playAt(place) }, mark("again", 24)) : null,
             // After a loss the big button is the same table again: two taps, and no walk.
-            shell.button("primary", { on: () => (result === "won" ? sit(() => seam.goTo(nextPlace(seam.save), seed())) : playAt(place)) }, h("span", { text: result === "won" ? "Next" : "Again" })),
+            shell.button("primary", { on: () => (result === "won" ? sit(() => seam.goTo(nextPlace(seam.save), seed())) : playAt(place)) }, mark(result === "won" ? "play" : "again", 22, INK), h("span", { text: result === "won" ? "Next" : "Again" })),
           ),
         ],
         still,
@@ -299,12 +337,58 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       c.fillRect(0, 0, s, s)
     }
   }, "place-art")
+  /** The same on its page, where whoever lives there looks about: the place is painted once, and only the owl again. */
+  const placeAlive = (i: number, size: number) => {
+    const owl = (PLACES[i] as (typeof PLACES)[number]).owls[0] as number
+    const scene = icon(size, (c, s) => {
+      c.beginPath()
+      c.arc(s / 2, s / 2, s * 0.48, 0, Math.PI * 2)
+      c.clip()
+      drawPlace(c, i, s, s, { x: s * 0.06, y: s * 0.62, w: s * 0.88, h: s * 0.34 }, arcade.settings.scheme !== "dark")
+    })
+    return living(size, (c, s, t) => {
+      c.drawImage(scene, 0, 0, s, s)
+      c.translate(s / 2, s * 0.55)
+      drawOwl(c, owl, s * 0.27, idly(owl, t))
+    }, "place-art")
+  }
+  // ─── What moves on the pages ───────────────────────────────────────────────
+
+  /** Pictures that are painted again as time goes by. Cleared with the screen they stand on. */
+  let alive: { readonly canvas: HTMLCanvasElement; readonly s: number; readonly paint: (c: CanvasRenderingContext2D, s: number, t: number) => void }[] = []
+  let lived = 0
+  let since = 0
+  const living = (size: number, paint: (c: CanvasRenderingContext2D, s: number, t: number) => void, cls = "icon"): HTMLCanvasElement => {
+    const canvas = icon(size, (c, s) => paint(c, s, 0), cls)
+    alive.push({ canvas, s: size, paint })
+    return canvas
+  }
+  /** Fifteen times a second is enough for a blink. */
+  function live(dt: number): void {
+    lived += dt
+    since += dt
+    if (since < 1 / 15 || calm() || !shell.covered) return
+    since = 0
+    for (const { canvas, s, paint } of alive) {
+      const c = canvas.getContext("2d")
+      if (!c) continue
+      c.setTransform(2, 0, 0, 2, 0, 0)
+      c.clearRect(0, 0, s, s)
+      c.save()
+      paint(c, s, lived)
+      c.restore()
+    }
+  }
+  /** Each blinks and looks about in its own time. */
+  const idly = (owl: number, t: number) => ({ ...REST, look: [Math.sin(t * 0.7 + owl * 1.9) * 0.8, 0.3 + Math.sin(t * 0.43 + owl) * 0.4] as const, open: t > 0 && (t + owl * 1.3) % (3.1 + (owl % 4) * 0.5) < 0.16 ? 0 : 1, breath: Math.sin(t * 2 + owl), tilt: Math.sin(t * 0.8 + owl * 2) * 0.5 })
+
   function showPlaces(): void {
+    alive = []
     sound.to("shelf")
     const s = seam.save
     const open = placesOpen(s)
     const next = nextPlace(s)
-    const cells = PLACES.map((p, i) => level(shell, { cls: "place", open: i < open, chosen: i === next, label: i < open ? `${p.name}, ${s.won[i]} won` : `${p.name}, not open yet`, on: () => playAt(i) }, placeArt(i, 96, i < open), s.going.some((k) => k.sitting.place === i) ? h("span", { class: "place-going", label: "A round to go on with", attrs: { role: "img" } }, mark("round", 20, INK)) : null, h("span", { class: "place-name", text: i < open ? p.name.replace(/^The /, "") : "" }), i < open ? null : h("span", { class: "place-lock" }, mark("lock", 22, "#fbf1da"))))
+    const cells = PLACES.map((p, i) => level(shell, { cls: "place", open: i < open, chosen: i === next, label: i < open ? `${p.name}, ${s.won[i]} won` : `${p.name}, not open yet`, on: () => playAt(i) }, i < open ? placeAlive(i, 96) : placeArt(i, 96, false), s.going.some((k) => k.sitting.place === i) ? h("span", { class: "place-going", label: "A round to go on with", attrs: { role: "img" } }, mark("round", 20, INK)) : null, h("span", { class: "place-name", text: i < open ? p.name.replace(/^The /, "") : "" }), i < open ? null : h("span", { class: "place-lock" }, mark("lock", 22, "#fbf1da"))))
     shell.show("places", topbar("Places", close()), fill("", h("div", { class: "place-grid" }, ...cells)))
   }
 
@@ -316,19 +400,36 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       drawSuit(c, habit.suit, z * 0.32)
       return
     }
-    const card = habit.is === "small" ? DECK.card(1, 1) : habit.is === "big" ? DECK.card(1, 9) : habit.is === "eager" ? DECK.card(1, 8) : null
-    if (card !== null) {
-      drawFace(c, card, z * 0.7, { power: null, named: null, awake: 1 })
-      return
-    }
-    dot(c, 0, 0, z / 2, "#ffd46e")
-    if (habit.is === "show" || habit.is === "sly") drawPower(c, habit.is === "show" ? "flock" : "nap", z * 0.75)
-    else if (habit.is === "restless" || habit.is === "steady") drawPower(c, habit.is === "steady" ? "echo" : "wind", z * 0.75)
-    else drawSuit(c, 0, z * 0.3, INK, "#ffd46e")
+    dot(c, 0, 0, z / 2, CREAM)
+    drawHabit(c, habit.is, z)
   }, "habit")
+  /** When an owl on the page was last made glad. */
+  const touchedAt = new Map<number, number>()
+  /** One on the shelf. Touched, it does its own small thing, and whoever gave it is glad. */
+  const keepsake = (o: number, k: number, name: string, gold: boolean) => {
+    let at = -9
+    const art = living(56, (c, z, t) => {
+      const e = Math.max(0, 1 - (t - at) / 0.9)
+      const swing = Math.sin((1 - e) * Math.PI * 4) * e
+      c.translate(z / 2, z / 2)
+      // The first swings, the second hops, the third turns right round.
+      if (k === 0) c.rotate(swing * 0.5)
+      else if (k === 1) c.translate(0, -Math.abs(swing) * z * 0.2)
+      else c.scale(Math.max(0.05, Math.abs(Math.cos((1 - e) * e * 4 * Math.PI))), 1)
+      c.translate(-z / 2, -z / 2)
+      if (gold) drawGilt(c, o, k, z, t)
+      else drawKeep(c, o, k, z)
+    }, "gave-art")
+    return shell.button(`gave${gold ? " gold" : ""}`, { label: gold ? `${name}, gold` : name, quiet: true, on: () => {
+      at = lived
+      touchedAt.set(o, lived)
+      sound.keepsake(o, k)
+    } }, art, h("small", { text: name }))
+  }
   let keepPage = 0
   function showKeeps(page: number): void {
     sound.to("shelf")
+    alive = []
     const pages = Math.ceil(OWLS.length / OWLS_A_PAGE)
     keepPage = (page + pages) % pages
     const s = seam.save
@@ -336,7 +437,11 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       const o = keepPage * OWLS_A_PAGE + i
       const have = keepsOf(s, o)
       const known = PLACES.slice(0, placesOpen(s)).some((p) => p.owls.includes(o))
-      return h("div", { class: "keeper", label: known ? `${owl.name}: ${have} of 3` : "An owl you have not met", attrs: { role: "img" } }, h("span", { class: `who${known ? "" : " unmet"}` }, owlArt(o, 84, "who-art"), h("b", { text: known ? owl.name : "?" }), have > 0 ? habitArt(owl.mind.habit) : null), ...owl.gives.map((name, k) => h("span", { class: `gave${k < have ? "" : " blank"}` }, k < have ? icon(56, (c, z) => drawKeep(c, o, k, z), "gave-art") : h("i"), h("small", { text: k < have ? name : "" }))))
+      return h("div", { class: "keeper", label: known ? `${owl.name}: ${have} of 3` : "An owl you have not met", attrs: { role: "group" } }, h("span", { class: `who${known ? "" : " unmet"}` }, living(84, (c, z, t) => {
+        c.translate(z / 2, z * 0.54)
+        const glad = Math.max(0, 1 - (lived - (touchedAt.get(o) ?? -9)) / 0.9)
+        drawOwl(c, o, z * 0.42, { ...idly(o, t), hop: Math.sin(glad * Math.PI) * 0.16, wing: glad })
+      }, "who-art"), h("b", { text: known ? owl.name : "?" }), have > 0 && owl.mind.habit.is !== "plain" ? habitArt(owl.mind.habit) : null), ...owl.gives.map((name, k) => (k < have ? keepsake(o, k, name, k < (s.gilt[o] ?? 0)) : h("span", { class: "gave blank" }, h("i"), h("small")))))
     })
     shell.show("keeps", topbar("Keepsakes", close()), pager(shell, { prev: icon(22, (c, z) => {
       c.translate(z, 0)
@@ -345,29 +450,35 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     }), next: mark("play", 22), title: `${keepPage + 1} of ${pages}`, sub: "", turn: (by) => showKeeps(keepPage + by) }), fill("", h("div", { class: "keepers" }, ...rows)))
   }
 
-  const lookArt = (shelf: "back" | "lamp", id: string, size: number) => icon(size, (c, s) => {
+  const paintLook = (shelf: "back" | "lamp", id: string) => (c: CanvasRenderingContext2D, s: number, t = 0) => {
     c.translate(s / 2, s / 2)
-    if (shelf === "back") drawBack(c, id, s * 0.64)
-    else {
+    if (shelf === "back") {
+      // Each in turn leans over, as if somebody were about to take it.
+      const turn = Math.max(0, Math.sin(t * 1.1 - WARDROBE.items.findIndex((x) => x.id === id) * 0.63))
+      c.rotate(turn ** 4 * 0.07)
+      drawBack(c, id, s * BACK_WIDE)
+    } else {
       c.beginPath()
       c.arc(0, 0, s * 0.48, 0, Math.PI * 2)
       c.fillStyle = "#252a50"
       c.fill()
       c.clip()
-      drawLight(c, id, s * 0.2, 1.2)
+      drawLight(c, id, s * 0.2, 1.2 + t)
     }
-  }, "swatch-art")
+  }
+  const lookArt = (shelf: "back" | "lamp", id: string, size: number) => icon(size, paintLook(shelf, id), "swatch-art")
   let shelf: "back" | "lamp" = "back"
   function showLooks(on: "back" | "lamp"): void {
     sound.to("shelf")
     shelf = on
+    alive = []
     const wearing = seam.rack.wearing(on)
     const cells = seam.rack.shop(on).map((e) => {
       const { item } = e
       const [have, need] = item.earn ? WARDROBE.progress(seam.save, item.earn) : [0, 0]
       const wins = item.earn !== null && "wins" in item.earn
       const goal = item.earn && !e.have ? { art: mark(wins ? "trophy" : "round", 18), have, need, what: wins ? "rounds won" : "rounds" } : null
-      return lookCard(shell, { name: item.name, art: lookArt(on, item.id, 104), on: item.id === wearing, have: e.have, check: () => mark("check", 18), goal, price: e.price, action: e.action, format, words: { on: "in use", wear: "use it" }, take: () => void takeLook(item.id, e.action) })
+      return lookCard(shell, { name: item.name, art: living(104, paintLook(on, item.id), "swatch-art"), on: item.id === wearing, have: e.have, check: () => mark("check", 18), goal, price: e.price, action: e.action, format, words: { on: "in use", wear: "use it" }, take: () => void takeLook(item.id, e.action) })
     })
     const purse = points(arcade.wallet.balance, format)
     const shelves = tabs(shell, "named", [{ id: "back" as const, content: ["Cards"] }, { id: "lamp" as const, content: ["Lights"] }], on, showLooks)
@@ -411,6 +522,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   runLoop(arcade, {
     waits,
     governor,
+    always: live,
     held: () => shell.sheetOpen && shell.name === "play",
     covered: () => shell.covered,
     update: (dt) => {
@@ -451,7 +563,8 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
         if (slow > 0) return
         const before = playing.round.state
         const m = playing.round.tick(dt, 4)
-        if (m !== null) moved(missed(before, m))
+        const mind = OWLS[playing.sitting.owls[before.seat - 1] ?? -1]?.mind
+        if (m !== null) moved({ missed: missed(before, m), own: mind !== undefined && inManner(mind.habit, before, m) })
       }
     },
     draw,
@@ -546,6 +659,15 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       moved()
     },
     round: () => playing?.round ?? null,
+    deal: () => dealAgain(playing?.sitting.place ?? 0),
+    /** The child moves until it is an owl's turn, with a card tapped early in the hand. */
+    theirs: () => {
+      for (let i = 0; i < 40 && playing?.round.mine; i++) make(childMove(playing.round, "careful", new Rng(i)))
+      const early = playing?.round.state.hands[0]?.at(-1)
+      if (early !== undefined && table.waiting) table.want(early)
+    },
+    /** The round was moved on from outside: show where it stands. */
+    moved: () => moved(),
     table,
     /** The fullest a table gets: a wing of twelve, three owls, or a suit to name. */
     full: () => {
@@ -559,7 +681,10 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
           // Whatever leaves the most in the hand.
           const seat = state.seat
           const left = (x: Move) => play(state, x).hands[seat]?.length ?? 0
-          const m = can.includes("take") ? "take" : can.reduce((a, b) => (left(b) > left(a) ? b : a))
+          // The owls lay what they can, or the deck runs out first.
+          const lays = can.filter((x) => x.startsWith("c"))
+          const from = seat !== 0 && lays.length > 0 ? lays : can
+          const m = from.includes("take") ? "take" : from.reduce((a, b) => (left(b) > left(a) ? b : a))
           made.push(m)
           state = play(state, m)
         }
@@ -576,7 +701,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     /** The most a card after a round can hold: the longest title, four at the table, three finds with long names, the path, the nest. */
     crowd: () => {
       const title = Object.values(TITLES).flat().reduce((a, b) => (b.length > a.length ? b : a))
-      last = { result: "won", title, place: 0, left: [0, HAND_MOST, HAND_MOST, HAND_MOST], owls: [11, 8, 9], winner: 0, news: [`place:${PLACES.length - 1}`, "keep:9-1", "lamp:chimes"] }
+      last = { result: "won", title, place: 0, deed: { is: { is: "many", n: 12 }, text: Object.values(DEEDS).flat().map((x) => deedLine(x, 12)).reduce((a, b) => (b.length > a.length ? b : a)) }, left: [0, HAND_MOST, HAND_MOST, HAND_MOST], owls: [11, 8, 9], winner: 0, news: [`place:${PLACES.length - 1}`, "gilt:9-1", "lamp:chimes"] }
       seam.save.rests = BOX_EVERY
       seam.offer("chest")
       showCard(true)

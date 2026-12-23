@@ -516,4 +516,31 @@ export function drawKeep(g: G, owl: number, k: number, s: number): void {
   }
   g.restore()
 }
+/** The same turned to gold: on a sunburst, with a glint that goes round. */
+export function drawGilt(g: G, owl: number, k: number, s: number, t: number): void {
+  g.save()
+  g.translate(s / 2, s / 2)
+  g.save()
+  g.rotate(t * 0.25)
+  g.beginPath()
+  for (let i = 0; i < 24; i++) {
+    const a = (i * Math.PI) / 12
+    g.lineTo(Math.cos(a) * s * (i % 2 ? 0.4 : 0.5), Math.sin(a) * s * (i % 2 ? 0.4 : 0.5))
+  }
+  g.closePath()
+  g.fillStyle = "#ffcf4a"
+  g.fill()
+  g.lineWidth = s * 0.03
+  g.strokeStyle = "#a96f0c"
+  g.stroke()
+  g.restore()
+  dot(g, 0, 0, s * 0.36, "#fff0b8")
+  g.save()
+  g.translate(-s * 0.31, -s * 0.31)
+  drawKeep(g, owl, k, s * 0.62)
+  g.restore()
+  const a = t * 1.3 + owl
+  dot(g, Math.cos(a) * s * 0.4, Math.sin(a) * s * 0.4, s * 0.045, "#ffffff")
+  g.restore()
+}
 export const KEEP_ART = KEEPS

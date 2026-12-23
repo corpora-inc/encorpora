@@ -21,6 +21,7 @@ export function fullSave(): SaveData {
     played: PLACES.map((_, i) => 30 - i),
     won: PLACES.map((_, i) => 14 - i),
     beat: OWLS.map((_, i) => i + 1),
+    gilt: OWLS.map((_, i) => 1 + (i % 3)),
     lost: { stump: 2, tower: 4 },
     rests: 3,
     news: ["keep:0-1", "place:2"],
