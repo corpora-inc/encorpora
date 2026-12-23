@@ -28,7 +28,7 @@ export const DOUBLE_TAP = {
 export type Second = {
   readonly name: string | null
   readonly locked: boolean
-  /** The very element the first finger came down on. */
+  /** What the first finger came down on: the very element, or it drawn again in its place on the same screen, under whatever words. */
   readonly same: boolean
 }
 export type Outcome = {
@@ -96,17 +96,37 @@ export async function doubleTaps(tools: {
       await frame.evaluate(() => {
         const presses: Second[] = []
         const lifts: number[] = []
-        let last: Element | null = null
+        const CONTROLS = "button, a[href], input, select, textarea, summary, [role=button], [role=link], [role=tab]"
+        type Seen = { readonly name: string; readonly box: DOMRect }
+        let last: { readonly el: Element; readonly box: DOMRect; readonly others: readonly Seen[] } | null = null
+        const others = (but: Element): Seen[] =>
+          Array.from(document.querySelectorAll(CONTROLS))
+            .filter((el) => el !== but)
+            .map((el) => ({ name: el.getAttribute("aria-label") ?? el.textContent ?? "", box: el.getBoundingClientRect() }))
+            .filter(({ box }) => box.width > 0 && box.height > 0)
+        /** They share half of the larger. */
+        const overlap = (a: DOMRect, b: DOMRect) => {
+          const across = Math.min(a.right, b.right) - Math.max(a.left, b.left)
+          const down = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top)
+          return across > 0 && down > 0 && across * down * 2 >= Math.max(a.width * a.height, b.width * b.height)
+        }
+        // As the tap guard tells it (`drawnAgain` in the pack SDK's tapzoom.ts).
+        const drawnAgain = (on: Element) => {
+          if (!last || last.el.isConnected || last.el.tagName !== on.tagName || !overlap(last.box, on.getBoundingClientRect())) return false
+          const now = others(on)
+          const kept = last.others.filter((was) => now.some((is) => is.name === was.name || overlap(is.box, was.box)))
+          return kept.length * 2 > last.others.length
+        }
         Object.assign(window, { __presses: presses, __lifts: lifts })
         window.addEventListener("pointerup", (event) => lifts.push(event.timeStamp), true)
         window.addEventListener("pointerdown", (event) => {
-          const on = event.target instanceof Element ? event.target.closest("button, a[href], input, select, textarea, summary, [role=button], [role=link], [role=tab]") : null
+          const on = event.target instanceof Element ? event.target.closest(CONTROLS) : null
           presses.push({
             name: on ? ((on.getAttribute("aria-label") ?? "").trim() || (on.textContent ?? "").replace(/\s+/g, " ").trim()).slice(0, 80) : null,
-            same: on !== null && on === last,
+            same: on !== null && (on === last?.el || drawnAgain(on)),
             locked: on !== null && (on.matches(":disabled") || on.getAttribute("aria-disabled") === "true"),
           })
-          last = on
+          last = on && { el: on, box: on.getBoundingClientRect(), others: others(on) }
         }, true)
       })
       const look = () => frame.evaluate(controlsInFrame)
