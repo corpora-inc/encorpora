@@ -22,7 +22,7 @@ export type Why =
 export type Over = { readonly winner: Side | 0; readonly why: Why }
 
 /** A game as saved: the start (when not the usual one), who began, and every move as pads. */
-export type MatchData = { b?: string; f: Side; m: number[][]; h: number; t: number; e?: 1 }
+export type MatchData = { b?: string; f: Side; m: number[][]; h: number; t: number; e?: 1; i?: number }
 
 /** Moves of either side with nothing gained before the game is drawn: forty each. */
 export const QUIET_DRAW = 80
@@ -39,6 +39,8 @@ export class Match {
   turn: Side
   over: Over | null = null
   readonly log: Move[] = []
+  /** This game and no other, on any device; 0 when it was begun before games had numbers. */
+  id = 0
   /** Every position so far with its turn, the start first. */
   readonly keys: string[] = []
   quiet = 0
@@ -170,6 +172,7 @@ export class Match {
     const d: MatchData = { f: this.first, m: this.log.map((m) => [m.from, ...m.path]), h: this.hints, t: this.takebacks }
     if (this.custom) d.b = boardText(this.start)
     if (!this.rules.must) d.e = 1
+    if (this.id) d.i = this.id
     return d
   }
 
@@ -194,6 +197,7 @@ export class Match {
     const n = (v: unknown) => (typeof v === "number" && v >= 0 && v < 1e6 ? Math.floor(v) : 0)
     match.hints = n(d.h)
     match.takebacks = n(d.t)
+    if (typeof d.i === "number" && Number.isSafeInteger(d.i) && d.i > 0) match.id = d.i
     return match
   }
 }

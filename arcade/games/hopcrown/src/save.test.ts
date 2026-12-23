@@ -110,20 +110,22 @@ test("a save written by the first version still loads, whole", () => {
   assert.deepEqual(readSave(JSON.parse(JSON.stringify(s))), s)
 })
 
-test("a game finished here is not brought back by another device's older save", () => {
-  const mine = emptySave()
-  const theirs = emptySave()
-  const nearEnd = left("dabble", 20)
-  park(theirs, river(3))
-  park(theirs, nearEnd)
-  markEnded(mine, resumeKey(nearEnd), [...nearEnd.game.m, [21, 17]])
-  const m = mergeSaves(mine, theirs)
-  assert.deepEqual([m.resume, ...m.parked].map((x) => x && resumeKey(x)), ["up"])
-  // Another game in the same place, begun another way, is kept.
-  const other = emptySave()
-  park(other, { ...nearEnd, game: { ...nearEnd.game, m: [[22, 18], ...nearEnd.game.m] } } as Resume)
-  assert.equal(mergeSaves(mine, other).resume?.mode, "match")
-  // And so is one played again move for move, once it is under way.
-  park(mine, nearEnd)
-  assert.equal(mergeSaves(emptySave(), mine).resume?.mode, "match")
+test("a game finished here is not brought back by another device's older save, however young its copy; another game is never taken for it", () => {
+  const numbered = (r: Resume, i: number): Resume => ({ ...r, game: { ...r.game, i } })
+  for (const moves of [2, 6, 20]) {
+    const mine = emptySave()
+    const theirs = emptySave()
+    park(theirs, numbered(river(3), 70))
+    park(theirs, numbered(left("dabble", moves), 71))
+    markEnded(mine, 71)
+    assert.deepEqual([mergeSaves(mine, theirs).resume, ...mergeSaves(mine, theirs).parked].map((x) => x && resumeKey(x)), ["up"], `${moves} moves`)
+    // The same place and the same moves, but begun another time.
+    const other = emptySave()
+    park(other, numbered(left("dabble", moves), 72))
+    assert.equal(mergeSaves(mine, other).resume?.mode, "match")
+    // And one from before games had numbers.
+    const old = emptySave()
+    park(old, left("dabble", moves))
+    assert.equal(mergeSaves(mine, old).resume?.mode, "match")
+  }
 })

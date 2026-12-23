@@ -496,6 +496,12 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
     view.show(match.rules, match.board, { mine: match.hopped(1), theirs: match.hopped(-1) }, match.turn === 1 ? (match.log[match.log.length - 1] ?? null) : null)
   }
 
+  /** A game just begun, with a number of its own; later ones have larger numbers. */
+  const numbered = (m: Match): Match => {
+    m.id = Date.now() * 1000 + dice.int(1000)
+    return m
+  }
+
   const beginMatch = (c: Extract<Current, { mode: "match" | "up" }>, m: Match, fresh: boolean) => {
     if (arcade.over) return
     clearPlay()
@@ -521,12 +527,12 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
   const startMatch = (kind: Kind, bot: Bot) => {
     // The child begins the first games; after that the two take turns.
     const first: Side = seam.save.games < 3 || seam.save.games % 2 === 1 ? 1 : -1
-    beginMatch({ mode: "match", kind, bot }, new Match(rulesOf(kind, seam.save.must), first), true)
+    beginMatch({ mode: "match", kind, bot }, numbered(new Match(rulesOf(kind, seam.save.must), first)), true)
   }
 
   const startBend = (seed: number, n: number) => {
     const bend = bendAt(seed, n)
-    beginMatch({ mode: "up", seed, bend }, new Match(bend.rules, 1, bend.start), true)
+    beginMatch({ mode: "up", seed, bend }, numbered(new Match(bend.rules, 1, bend.start)), true)
   }
   /** The furthest bend passed when this stretch of the river began. */
   let furthestBefore = 0
@@ -1056,7 +1062,7 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
     // Between bends the next one is what is saved.
     if (match.over.winner !== -1) {
       const next = bendAt(current.seed, current.bend.n + 1)
-      seam.keepResume({ mode: "up", seed: current.seed, bend: next.n, game: new Match(next.rules, 1, next.start).toData() })
+      seam.keepResume({ mode: "up", seed: current.seed, bend: next.n, game: numbered(new Match(next.rules, 1, next.start)).toData() })
     }
     return haul
   }
