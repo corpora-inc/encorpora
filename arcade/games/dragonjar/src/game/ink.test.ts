@@ -7,7 +7,7 @@ import { test } from "node:test"
 
 import { JAR_IDS } from "../sim/jars.ts"
 import { SKY } from "./art.ts"
-import { AIM, AIM_TWIN, contrast, EDGE, line, over, type Rgb } from "./ink.ts"
+import { AIM, AIM_TWIN, contrast, EDGE, line, over, pointsSize, type Rgb } from "./ink.ts"
 
 const rgb = (hex: string): Rgb => [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16)) as unknown as Rgb
 
@@ -25,4 +25,9 @@ test("the danger line and the aim stand out 3 to 1 on every jar's sky", () => {
       }
     }
   }
+})
+
+test("points that luck set off are written as large as they were, and aimed ones larger", () => {
+  assert.ok(pointsSize(false, 1) >= 0.6, `luck: ${pointsSize(false, 1)}`)
+  for (const mult of [1, 2, 4, 8]) assert.ok(pointsSize(true, mult) > pointsSize(false, 1), `aimed, ×${mult}: ${pointsSize(true, mult)}`)
 })

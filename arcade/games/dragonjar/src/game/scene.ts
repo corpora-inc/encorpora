@@ -11,7 +11,7 @@ import type { Body } from "../sim/physics.ts"
 import { backdrop, drawParasol, drawPower, type GlassId, jarLayers, type ParasolId, POWER_COLORS, portrait, sprite, type TrailId } from "./art.ts"
 import { type DragonLook, dragonOf, drawDragon, drawFace, type FaceState, type HatId, PALETTES, SPRITE_SPAN, shadowOf } from "./creatures.ts"
 import { breathKind, Hatch, WAYS, type HatchWorld } from "./hatch.ts"
-import { AIM, AIM_TWIN, css, EDGE, line } from "./ink.ts"
+import { AIM, AIM_TWIN, css, EDGE, line, pointsSize } from "./ink.ts"
 import type { Flight, Layout } from "./layout.ts"
 import { ARRIVALS, HABITS, type Manner } from "./manners.ts"
 import { Kind, Particles } from "./particles.ts"
@@ -418,7 +418,7 @@ export class Scene {
         // Gold is what was aimed: the ring, the glow and the points, with a "×" only where they were multiplied. Luck pays in white.
         if (e.aimed) p.ring(e.x, e.y, r + 0.35, AIMED, 0.6)
         const label = e.mult > 1 ? `+${e.points}  ×${e.mult}` : `+${e.points}`
-        if (!this.attract) p.text(e.x, e.y - r - 0.2, label, e.aimed ? AIMED : "#ffffff", e.aimed ? 0.6 + Math.min(0.35, e.mult * 0.06) : 0.5)
+        if (!this.attract) p.text(e.x, e.y - r - 0.2, label, e.aimed ? AIMED : "#ffffff", pointsSize(e.aimed, e.mult))
         if (e.chain >= 3 && !this.attract) {
           const n = Math.min(5, e.chain - 2)
           for (let i = 0; i < n; i++) p.firework(0.8 + Math.random() * (this.game.jar.width - 1.6), -0.4, RAINBOW[(e.chain + i) % RAINBOW.length] as string, 2.6 + Math.random() * 2.4)
