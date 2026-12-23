@@ -1,0 +1,1289 @@
+{
+  "id": "composite-rectangle-measure--micro",
+  "title": "Around an L shape",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -1.4,
+          -1.1,
+          9.6,
+          9.9
+        ],
+        "points": {
+          "A": [
+            0,
+            0
+          ],
+          "B": [
+            8,
+            0
+          ],
+          "C": [
+            8,
+            5
+          ],
+          "D": [
+            4,
+            5
+          ],
+          "E": [
+            4,
+            9
+          ],
+          "F": [
+            0,
+            9
+          ],
+          "G": [
+            0,
+            5
+          ],
+          "H": [
+            4,
+            0
+          ],
+          "DL": [
+            2.9,
+            4.4
+          ],
+          "M1": [
+            4,
+            2.5
+          ],
+          "M2": [
+            2,
+            7.5
+          ],
+          "M3": [
+            2,
+            4.5
+          ],
+          "M4": [
+            6,
+            2.5
+          ],
+          "LU": [
+            4,
+            7.7
+          ],
+          "LF": [
+            7,
+            5
+          ],
+          "Q1": [
+            8,
+            5
+          ],
+          "Q2": [
+            4,
+            5
+          ],
+          "R1": [
+            4,
+            5
+          ],
+          "R2": [
+            4,
+            9
+          ],
+          "K1": [
+            4,
+            5
+          ],
+          "K2": [
+            8,
+            5
+          ],
+          "K3": [
+            8,
+            9
+          ],
+          "K4": [
+            4,
+            9
+          ],
+          "KC": [
+            6,
+            7
+          ],
+          "W": [
+            0,
+            0
+          ],
+          "P1": [
+            1.2,
+            7.6
+          ],
+          "P2": [
+            1.5,
+            2.6
+          ]
+        },
+        "parts": [
+          {
+            "id": "soil",
+            "poly": [
+              "A",
+              "B",
+              "C",
+              "D",
+              "E",
+              "F"
+            ],
+            "fill": "wood",
+            "ink": "wood",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "plantsT",
+            "things": "flower",
+            "n": 2,
+            "at": "P1",
+            "size": 1.1,
+            "group": "plants",
+            "start": true
+          },
+          {
+            "id": "plantsB",
+            "things": "flower",
+            "n": 4,
+            "at": "P2",
+            "size": 1.1,
+            "group": "plants",
+            "start": true
+          },
+          {
+            "id": "corner",
+            "poly": [
+              "K1",
+              "K2",
+              "K3",
+              "K4"
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "w": 2
+          },
+          {
+            "id": "cornerL",
+            "label": "16\\text{ m}^2\\text{ empty}",
+            "at": "KC",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted"
+          },
+          {
+            "id": "gb",
+            "grid": [
+              8,
+              5
+            ],
+            "at": "G",
+            "size": 1,
+            "fill": "none",
+            "ink": "muted",
+            "w": 1
+          },
+          {
+            "id": "gt",
+            "grid": [
+              4,
+              4
+            ],
+            "at": "F",
+            "size": 1,
+            "fill": "none",
+            "ink": "muted",
+            "w": 1
+          },
+          {
+            "id": "dash",
+            "seg": [
+              "G",
+              "D"
+            ],
+            "ink": "ink",
+            "w": 3,
+            "dash": true,
+            "start": true
+          },
+          {
+            "id": "vcut",
+            "seg": [
+              "H",
+              "D"
+            ],
+            "ink": "ink",
+            "w": 3,
+            "dash": true
+          },
+          {
+            "id": "sBot",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "ink",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "sR",
+            "seg": [
+              "B",
+              "C"
+            ],
+            "ink": "ink",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "sF",
+            "seg": [
+              "Q1",
+              "Q2"
+            ],
+            "ink": "ink",
+            "w": 6,
+            "start": true,
+            "group": "flat"
+          },
+          {
+            "id": "sU",
+            "seg": [
+              "R1",
+              "R2"
+            ],
+            "ink": "ink",
+            "w": 6,
+            "start": true,
+            "group": "upr"
+          },
+          {
+            "id": "sTop",
+            "seg": [
+              "E",
+              "F"
+            ],
+            "ink": "ink",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "sL",
+            "seg": [
+              "F",
+              "A"
+            ],
+            "ink": "ink",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "lBot",
+            "label": "8\\text{ m}",
+            "at": "sBot",
+            "dir": "s",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "lR",
+            "label": "5\\text{ m}",
+            "at": "sR",
+            "dir": "e",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "lF",
+            "label": "4\\text{ m}",
+            "at": "LF",
+            "dir": "n",
+            "size": "l",
+            "start": true,
+            "group": "flat"
+          },
+          {
+            "id": "lU",
+            "label": "4\\text{ m}",
+            "at": "LU",
+            "dir": "e",
+            "size": "l",
+            "start": true,
+            "group": "upr"
+          },
+          {
+            "id": "dashL",
+            "label": "\\text{inside: not border}",
+            "at": "DL",
+            "dir": "c",
+            "size": "m",
+            "halo": true,
+            "ink": "warm"
+          },
+          {
+            "id": "a1",
+            "label": "8 \\times 5 = 40",
+            "at": "M1",
+            "dir": "c",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "a2",
+            "label": "4 \\times 4 = 16",
+            "at": "M2",
+            "dir": "c",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "b1",
+            "label": "4 \\times 9 = 36",
+            "at": "M3",
+            "dir": "c",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "b2",
+            "label": "4 \\times 5 = 20",
+            "at": "M4",
+            "dir": "c",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "lTop",
+            "label": "4\\text{ m}",
+            "at": "sTop",
+            "dir": "n",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "lL",
+            "label": "9\\text{ m}",
+            "at": "sL",
+            "dir": "w",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "walker",
+            "dot": "W",
+            "ink": "accent",
+            "r": 14
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Seen from above, this garden is two rectangles joined together. The dashed line shows where they meet. How much border goes around the garden?",
+          "do": [
+            {
+              "do": "problem",
+              "text": "How much border goes around the garden?",
+              "at": "garden"
+            },
+            {
+              "do": "highlight",
+              "target": "soil",
+              "at": "two",
+              "until": "dashed"
+            },
+            {
+              "do": "highlight",
+              "target": "dash",
+              "at": "dashed",
+              "until": "How",
+              "ink": "warm"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sBot",
+                "sR",
+                "sF",
+                "sU",
+                "sTop",
+                "sL"
+              ],
+              "at": "border",
+              "ink": "accent"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "The distance all the way around the outside is called the perimeter. Hear the word rim inside perimeter: it is the length of the rim.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "sBot",
+                "sR",
+                "sF",
+                "sU",
+                "sTop",
+                "sL"
+              ],
+              "at": "around",
+              "until": "Hear",
+              "ink": "accent"
+            },
+            {
+              "do": "term",
+              "word": "Perimeter",
+              "meaning": "the distance all the way around the outside: the rim",
+              "at": "perimeter"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Walk the rim once, one side at a time. Eight, five, four, four, four, nine. That makes thirty-four meters.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "How much border goes around the garden?"
+            },
+            {
+              "do": "show",
+              "target": "walker",
+              "at": "Walk"
+            },
+            {
+              "do": "move",
+              "points": {
+                "W": "B"
+              },
+              "at": "Eight",
+              "dur": 0.7
+            },
+            {
+              "do": "highlight",
+              "target": "sBot",
+              "at": "Eight",
+              "ink": "accent",
+              "hold": 1
+            },
+            {
+              "do": "move",
+              "points": {
+                "W": "C"
+              },
+              "at": "five",
+              "dur": 0.6
+            },
+            {
+              "do": "highlight",
+              "target": "sR",
+              "at": "five",
+              "ink": "accent",
+              "hold": 1
+            },
+            {
+              "do": "move",
+              "points": {
+                "W": "D"
+              },
+              "at": "four",
+              "dur": 0.6
+            },
+            {
+              "do": "highlight",
+              "target": "sF",
+              "at": "four",
+              "ink": "accent",
+              "hold": 1
+            },
+            {
+              "do": "move",
+              "points": {
+                "W": "E"
+              },
+              "at": "four",
+              "nth": 2,
+              "dur": 0.6
+            },
+            {
+              "do": "highlight",
+              "target": "sU",
+              "at": "four",
+              "nth": 2,
+              "ink": "accent",
+              "hold": 1
+            },
+            {
+              "do": "move",
+              "points": {
+                "W": "F"
+              },
+              "at": "four",
+              "nth": 3,
+              "dur": 0.6
+            },
+            {
+              "do": "highlight",
+              "target": "sTop",
+              "at": "four",
+              "nth": 3,
+              "ink": "accent",
+              "hold": 1
+            },
+            {
+              "do": "move",
+              "points": {
+                "W": "A"
+              },
+              "at": "nine",
+              "dur": 0.7
+            },
+            {
+              "do": "highlight",
+              "target": "sL",
+              "at": "nine",
+              "ink": "accent",
+              "hold": 1
+            },
+            {
+              "do": "write",
+              "tex": "8 + 5 + 4 + 4 + 4 + 9 = 34",
+              "at": "thirty-four"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "The walk never stepped on the dashed line. It is inside the garden, so it is not border.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "dash",
+              "at": "dashed",
+              "ink": "warm"
+            },
+            {
+              "do": "show",
+              "target": "dashL",
+              "at": "inside"
+            },
+            {
+              "do": "hide",
+              "target": "walker",
+              "at": "border"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now look at the dent, the corner that bends inward. Slide its upright side straight out to the right, and its flat side straight up. Neither side gets longer or shorter.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "sF",
+                "sU"
+              ],
+              "at": "dent",
+              "until": "Slide",
+              "ink": "warm"
+            },
+            {
+              "do": "slide",
+              "target": "upr",
+              "by": [
+                4,
+                0
+              ],
+              "at": "upright",
+              "dur": 1.6
+            },
+            {
+              "do": "slide",
+              "target": "flat",
+              "by": [
+                0,
+                4
+              ],
+              "at": "flat",
+              "dur": 1.6
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sF",
+                "sU"
+              ],
+              "at": "Neither",
+              "ink": "warm"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "They click into place: the L is now a plain rectangle. Its right side is five plus four, nine meters, like the left side. Its top is four plus four, eight meters, like the bottom.",
+          "do": [
+            {
+              "do": "hide",
+              "target": "dashL",
+              "at": "click"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sBot",
+                "sR",
+                "sF",
+                "sU",
+                "sTop",
+                "sL"
+              ],
+              "at": "click",
+              "until": "Its",
+              "ink": "accent"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sR",
+                "sU"
+              ],
+              "at": "right",
+              "until": "top",
+              "ink": "warm"
+            },
+            {
+              "do": "highlight",
+              "target": "sL",
+              "at": "left",
+              "until": "top",
+              "ink": "warm"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sF",
+                "sTop"
+              ],
+              "at": "top",
+              "ink": "blue"
+            },
+            {
+              "do": "highlight",
+              "target": "sBot",
+              "at": "bottom",
+              "ink": "blue"
+            },
+            {
+              "do": "text",
+              "text": "Right side $5 + 4 = 9$. Top $4 + 4 = 8$.",
+              "at": "nine"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "The border is exactly as long as before. Eight plus nine is seventeen, and twice seventeen is thirty-four. The same answer, checked.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "2 \\times (8 + 9) = 2 \\times 17 = 34",
+              "fresh": true,
+              "at": "Eight"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{Perimeter} = 34\\text{ m}",
+              "at": "checked"
+            }
+          ],
+          "pause": 2.22
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now the garden needs new soil. How much ground does the soil cover? That is area: how many squares, one meter on each side, cover the inside.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "The garden needs new soil. How much ground does the soil cover?",
+              "at": "garden"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "plantsT",
+                "plantsB"
+              ],
+              "at": "area"
+            },
+            {
+              "do": "term",
+              "word": "Area",
+              "meaning": "how many unit squares cover the inside",
+              "at": "area"
+            },
+            {
+              "do": "show",
+              "target": [
+                "gb",
+                "gt"
+              ],
+              "at": "squares"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "The box would also count this empty corner, four by four, sixteen square meters where nothing grows. So slide the dent back in.",
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "corner",
+                "cornerL"
+              ],
+              "at": "empty"
+            },
+            {
+              "do": "slide",
+              "target": "upr",
+              "by": [
+                -4,
+                0
+              ],
+              "at": "slide",
+              "dur": 1.4
+            },
+            {
+              "do": "slide",
+              "target": "flat",
+              "by": [
+                0,
+                -4
+              ],
+              "at": "slide",
+              "dur": 1.4
+            },
+            {
+              "do": "hide",
+              "target": [
+                "corner",
+                "cornerL"
+              ],
+              "at": "back"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Cut along the dashed line. The bottom piece is eight by five: forty square meters. The top piece is four by four: sixteen. Forty plus sixteen is fifty-six square meters.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "The garden needs new soil. How much ground does the soil cover?"
+            },
+            {
+              "do": "highlight",
+              "target": "dash",
+              "at": "Cut",
+              "until": "bottom",
+              "ink": "warm"
+            },
+            {
+              "do": "tint",
+              "target": "gb",
+              "fill": "warm-fill",
+              "at": "bottom"
+            },
+            {
+              "do": "show",
+              "target": "a1",
+              "at": "forty"
+            },
+            {
+              "do": "tint",
+              "target": "gt",
+              "fill": "blue-fill",
+              "at": "top"
+            },
+            {
+              "do": "show",
+              "target": "a2",
+              "at": "sixteen"
+            },
+            {
+              "do": "write",
+              "tex": "8 \\times 5 + 4 \\times 4 = 40 + 16 = 56",
+              "at": "plus"
+            }
+          ],
+          "pause": 1.0
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now rub out the dashed line and cut the other way, straight down. The left piece is four by nine: thirty-six. The right piece is four by five: twenty.",
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "dash",
+                "a1",
+                "a2"
+              ],
+              "at": "rub"
+            },
+            {
+              "do": "draw",
+              "target": "vcut",
+              "at": "straight",
+              "dur": 1.2
+            },
+            {
+              "do": "tint",
+              "target": [
+                "gt",
+                "gb.col.1",
+                "gb.col.2",
+                "gb.col.3",
+                "gb.col.4"
+              ],
+              "fill": "violet-fill",
+              "at": "left"
+            },
+            {
+              "do": "show",
+              "target": "b1",
+              "at": "thirty-six"
+            },
+            {
+              "do": "tint",
+              "target": [
+                "gb.col.5",
+                "gb.col.6",
+                "gb.col.7",
+                "gb.col.8"
+              ],
+              "fill": "gold-fill",
+              "at": "right"
+            },
+            {
+              "do": "show",
+              "target": "b2",
+              "at": "twenty"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Thirty-six plus twenty is fifty-six again. The same ground, however you cut it.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "4 \\times 9 + 4 \\times 5 = 36 + 20 = 56",
+              "fresh": true,
+              "at": "plus"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{Area} = 56\\text{ m}^2",
+              "at": "same"
+            }
+          ],
+          "pause": 1.8
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -2.4,
+          -1.8,
+          16.4,
+          11.2
+        ],
+        "points": {
+          "A": [
+            0,
+            0
+          ],
+          "B": [
+            13,
+            0
+          ],
+          "C": [
+            13,
+            7
+          ],
+          "D": [
+            10,
+            7
+          ],
+          "E": [
+            10,
+            9
+          ],
+          "F": [
+            0,
+            9
+          ],
+          "T": [
+            13,
+            9
+          ],
+          "Q1": [
+            13,
+            7
+          ],
+          "Q2": [
+            10,
+            7
+          ],
+          "R1": [
+            10,
+            7
+          ],
+          "R2": [
+            10,
+            9
+          ]
+        },
+        "parts": [
+          {
+            "id": "run",
+            "poly": [
+              "A",
+              "B",
+              "C",
+              "D",
+              "E",
+              "F"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "sBot",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "ink",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "sR",
+            "seg": [
+              "B",
+              "C"
+            ],
+            "ink": "ink",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "sF",
+            "seg": [
+              "Q1",
+              "Q2"
+            ],
+            "ink": "ink",
+            "w": 6,
+            "start": true,
+            "group": "flat"
+          },
+          {
+            "id": "sU",
+            "seg": [
+              "R1",
+              "R2"
+            ],
+            "ink": "ink",
+            "w": 6,
+            "start": true,
+            "group": "upr"
+          },
+          {
+            "id": "sTop",
+            "seg": [
+              "E",
+              "F"
+            ],
+            "ink": "ink",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "sL",
+            "seg": [
+              "F",
+              "A"
+            ],
+            "ink": "ink",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "lBot",
+            "label": "13\\text{ ft}",
+            "at": "sBot",
+            "dir": "s",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "lR",
+            "label": "7\\text{ ft}",
+            "at": "sR",
+            "dir": "e",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "lF",
+            "label": "3\\text{ ft}",
+            "at": "sF",
+            "dir": "n",
+            "size": "l",
+            "start": true,
+            "group": "flat"
+          },
+          {
+            "id": "lU",
+            "label": "2\\text{ ft}",
+            "at": "sU",
+            "dir": "e",
+            "size": "l",
+            "start": true,
+            "group": "upr"
+          },
+          {
+            "id": "lTop",
+            "label": "10\\text{ ft}",
+            "at": "sTop",
+            "dir": "n",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "lL",
+            "label": "9\\text{ ft}",
+            "at": "sL",
+            "dir": "w",
+            "size": "l",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "One more. How much fence goes around this dog run?",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "How much fence goes around this dog run?",
+              "at": "fence"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sBot",
+                "sR",
+                "sF",
+                "sU",
+                "sTop",
+                "sL"
+              ],
+              "at": "around",
+              "ink": "accent"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "Push out the dent. Now the top is thirteen, like the bottom, and the right side is nine, like the left. Thirteen plus nine is twenty-two, and twice twenty-two is forty-four feet.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "sF",
+                "sU"
+              ],
+              "at": "Push",
+              "until": "Now",
+              "ink": "warm"
+            },
+            {
+              "do": "slide",
+              "target": "flat",
+              "by": [
+                0,
+                2
+              ],
+              "at": "Push",
+              "dur": 1.3
+            },
+            {
+              "do": "slide",
+              "target": "upr",
+              "by": [
+                3,
+                0
+              ],
+              "at": "dent",
+              "dur": 1.3
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sF",
+                "sTop",
+                "sBot"
+              ],
+              "at": "top",
+              "until": "right",
+              "ink": "blue"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sR",
+                "sU",
+                "sL"
+              ],
+              "at": "right",
+              "until": "Thirteen",
+              "untilNth": 2,
+              "ink": "warm"
+            },
+            {
+              "do": "write",
+              "tex": "13 + 9 = 22",
+              "at": "Thirteen",
+              "nth": 2
+            },
+            {
+              "do": "write",
+              "tex": "2 \\times 22 = 44",
+              "at": "twice"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "Check by adding all six sides: thirteen, seven, three and two make twenty-five. Ten and nine more make forty-four again.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "sBot",
+              "at": "thirteen",
+              "ink": "accent"
+            },
+            {
+              "do": "highlight",
+              "target": "sR",
+              "at": "seven",
+              "ink": "accent"
+            },
+            {
+              "do": "highlight",
+              "target": "sF",
+              "at": "three",
+              "ink": "accent"
+            },
+            {
+              "do": "highlight",
+              "target": "sU",
+              "at": "two",
+              "ink": "accent"
+            },
+            {
+              "do": "highlight",
+              "target": "sTop",
+              "at": "Ten",
+              "ink": "accent"
+            },
+            {
+              "do": "highlight",
+              "target": "sL",
+              "at": "nine",
+              "ink": "accent"
+            },
+            {
+              "do": "write",
+              "tex": "13 + 7 + 3 + 2 = 25",
+              "fresh": true,
+              "at": "twenty-five"
+            },
+            {
+              "do": "write",
+              "tex": "25 + 10 + 9 = 44",
+              "at": "forty-four"
+            },
+            {
+              "do": "answer",
+              "tex": "44\\text{ ft of fence}",
+              "at": "again"
+            }
+          ],
+          "pause": 2.21
+        },
+        {
+          "speaker": "teacher",
+          "say": "So, to go around: walk the outside only, and check it with the box. To fill the inside: cut it into rectangles, and add their areas.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Around: walk the outside only. Check it with the box.",
+              "at": "around"
+            },
+            {
+              "do": "text",
+              "text": "Inside: cut into rectangles and add their areas.",
+              "at": "inside"
+            }
+          ],
+          "pause": 2.5
+        }
+      ]
+    }
+  ]
+}
