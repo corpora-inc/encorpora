@@ -104,9 +104,12 @@ const heartbeatParams = (body: unknown) => {
   ];
 };
 
-/** Credits a student's heartbeat to the student's clock: the last moment any
- * of their sign-ins was credited, so two devices at once are never credited
- * the same minute twice. One student's heartbeats take turns (a lock on the
+/** Credits a student's heartbeat to the student's clock: when this sign-in
+ * was last seen or, if later, when another of their sign-ins was last
+ * credited (`credited_at`), so two devices at once are never credited the
+ * same minute twice. Another sign-in that is only open, sending requests and
+ * no active time, takes nothing from this one: being seen is not credit.
+ * One student's heartbeats take turns (a lock on the
  * student, held to the commit), so two that arrive together cannot both read
  * the clock before either moves it: the second reads what the first wrote.
  * Returns false when the token isn't a live student's. */
@@ -129,7 +132,8 @@ export async function recordHeartbeat(
     const { rows } = await client.query(
       `WITH live AS (
          SELECT s.id,s.person_id,p.learner_id,p.timezone,
-           (SELECT max(o.last_seen_at) FROM amp_student_sessions o WHERE o.person_id=s.person_id) AS previous
+           GREATEST(s.last_seen_at,(SELECT max(o.credited_at) FROM amp_student_sessions o
+             WHERE o.person_id=s.person_id AND o.id<>s.id)) AS previous
          FROM amp_student_sessions s
          JOIN amp_people p ON p.id=s.person_id
          JOIN amp_learners l ON l.id=p.learner_id AND l.deleted_at IS NULL
@@ -137,7 +141,7 @@ export async function recordHeartbeat(
            AND p.deleted_at IS NULL AND ${ACTIVE_STUDENT}
          FOR UPDATE OF s
        ), ${HEARTBEAT_CREDIT}, touched AS (
-         UPDATE amp_student_sessions s SET last_seen_at=now() FROM live WHERE s.id=live.id
+         UPDATE amp_student_sessions s SET last_seen_at=now(),credited_at=now() FROM live WHERE s.id=live.id
        ), demo_seen AS (
          ${touchDemoOfPersonSql("(SELECT person_id FROM live)")}
        ), ${helpEventsCte(4)}, ${liveHeartbeatCte(4)}

@@ -9,6 +9,14 @@
 -- Weeks already stored are not rewritten here. They are recomputed from
 -- amp_active_days, which holds each surface apart, by
 -- scripts/recompute-practice-weeks.ts (a dry run unless told to apply).
+--
+-- A student's active time is credited on one clock, whichever sign-in sends
+-- it, so two devices at once never count the same minute twice. credited_at
+-- is when a sign-in's heartbeat was last credited. last_seen_at cannot say
+-- it: any request moves that, and an open page that sends no active time
+-- would take a working device's minutes.
+ALTER TABLE amp_student_sessions ADD COLUMN credited_at timestamptz;
+
 CREATE OR REPLACE FUNCTION amp_add_active_week() RETURNS trigger LANGUAGE plpgsql AS $$
 DECLARE
   added bigint := NEW.active_ms;

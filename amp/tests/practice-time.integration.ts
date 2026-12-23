@@ -13,6 +13,7 @@ import {
 } from "../src/learning/practice-time.js";
 import { generateProblem } from "../src/math/engine.js";
 import { firstSession } from "../src/parent-followup/summary.js";
+import { hashStudentToken } from "../src/schools/principal.js";
 import { SchoolRepository } from "../src/schools/repository.js";
 import { registerSchoolRoutes } from "../src/schools/routes.js";
 import { buildApp } from "../src/server/app.js";
@@ -385,7 +386,7 @@ test(
     /** The student's sign-ins were all last credited `seconds` ago. */
     const age = (personId: string, seconds: number) =>
       db.query(
-        "UPDATE amp_student_sessions SET last_seen_at=now()-make_interval(secs=>$2) WHERE person_id=$1",
+        "UPDATE amp_student_sessions SET last_seen_at=now()-make_interval(secs=>$2),credited_at=now()-make_interval(secs=>$2) WHERE person_id=$1",
         [personId, seconds],
       );
     const stored = async (learnerId: string, surface?: string) =>
@@ -515,6 +516,30 @@ test(
           (await stored(student.learnerId)) - 60_000 - gained,
           60_000,
         );
+      },
+    );
+
+    await t.test(
+      "another sign-in that is only open takes nothing from the one at work",
+      async () => {
+        const student = await enrolled();
+        const open = await student.device();
+        await age(student.personId, 210);
+        // The other device's page asked for something ten seconds ago: it
+        // was seen, and credited nothing.
+        await db.query(
+          "UPDATE amp_student_sessions SET last_seen_at=now()-interval '10 seconds' WHERE token_hash=$1",
+          [hashStudentToken(open)],
+        );
+        const thought = await post(student.token, {
+          deltas: [
+            { surface: "practice", activeMs: 90_000 },
+            { surface: "practice", activeMs: 90_000 },
+            { surface: "practice", activeMs: 30_000 },
+          ],
+        });
+        assert.equal(thought.statusCode, 204, thought.body);
+        assert.equal(await stored(student.learnerId), 210_000);
       },
     );
 
