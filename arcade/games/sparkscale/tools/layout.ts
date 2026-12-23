@@ -19,6 +19,9 @@
 //   * every piece of visible text lies inside the frame, inside the control
 //     it belongs to, and is not covered.
 //
+// A card that says one of many lines is measured with every one of them, and
+// a card is measured at rest, never part way through opening.
+//
 // Prints each screen at each size and exits 1 if anything fails. A screenshot
 // of each lands in .check/layout/.
 
@@ -28,6 +31,7 @@ import { join } from "node:path"
 import { fileURLToPath } from "node:url"
 
 import { startDevhost } from "../../../devhost/src/server.ts"
+import { linesOf } from "../src/game/lines.ts"
 
 const HERE = fileURLToPath(new URL("..", import.meta.url))
 const PLAYWRIGHT = join(HERE, "..", "..", "check", "node_modules", "playwright", "index.mjs")
@@ -164,6 +168,27 @@ function measure(minTarget: number): string[] {
   return problems
 }
 
+/** Runs inside the game's frame: a card still opening is taken to its end, even one the host's pause has stopped part way. */
+function settle(): void {
+  for (const sheet of document.querySelectorAll(".sheet:not([hidden])")) {
+    for (const animation of sheet.getAnimations({ subtree: true })) {
+      if (Number.isFinite(Number(animation.effect?.getComputedTiming().endTime))) animation.finish()
+    }
+  }
+}
+
+/** Runs inside the game's frame: puts `text` where a card says its line, and gives back what was there. */
+function put([selector, text]: readonly [string, string]): string {
+  const el = document.querySelector(selector)
+  if (!el) throw new Error(`nothing at ${selector}`)
+  const before = el.textContent ?? ""
+  el.textContent = text
+  return before
+}
+
+/** Where a card says something that differs from time to time, and all it can say there. */
+type Said = { readonly at: string; readonly lines: readonly string[] }
+
 /**
  * Text is measured in Verdana: wider than the rounded system font here, and
  * near the width of the font CI's Chromium falls back to, so what fits here
@@ -217,13 +242,22 @@ async function main(): Promise<void> {
     const host$ = (call: string) => page.evaluate(new Function(`return window.devhost.${call}`) as () => unknown)
     const hook = (call: string) => game().evaluate(`window.sparkscale.${call}`)
 
-    /** Measure the screen as it is now at every size. */
-    const sweep = async (screen: string) => {
+    /** Measure the screen as it is now at every size, and with each line it could say. */
+    const sweep = async (screen: string, said?: Said) => {
       for (const [width, height] of SIZES) {
         await page.setViewportSize({ width, height })
         await page.waitForTimeout(260)
+        await game().evaluate(settle)
         const problems = await game().evaluate(measure, MIN_TARGET)
+        let before: string | null = null
+        // The longest last, so it is the one in the screenshot.
+        for (const line of [...(said?.lines ?? [])].sort((a, b) => a.length - b.length)) {
+          const was = await game().evaluate(put, [said?.at ?? "", line] as const)
+          before ??= was
+          for (const p of await game().evaluate(measure, MIN_TARGET)) problems.push(`saying "${line}": ${p}`)
+        }
         await page.screenshot({ path: join(SHOTS, `${screen.replace(/[^a-z0-9]+/g, "-")}-${width}x${height}.png`) })
+        if (said && before !== null) await game().evaluate(put, [said.at, before] as const)
         checked += 1
         const where = `${screen.padEnd(18)} ${`${width}x${height}`.padEnd(9)}`
         if (problems.length === 0) console.log(`  ok    ${where}`)
@@ -304,7 +338,7 @@ async function main(): Promise<void> {
 
     await hook("away(5)")
     await game().waitForSelector(".welcome-card")
-    await sweep("welcome back")
+    await sweep("welcome back", { at: ".welcome-card h2", lines: linesOf("hello") })
     await host$(`set({ next: "correct" })`)
     await game().click(".welcome-card .boost", { force: true })
     await game().waitForSelector(".moment-card")
@@ -320,7 +354,7 @@ async function main(): Promise<void> {
     await game().click(".crate-card .primary", { force: true })
     await game().waitForSelector(".moment-card")
     await host$("pause()")
-    await sweep("moment, crate")
+    await sweep("moment, crate", { at: ".moment-word > span:last-child", lines: ["+888 Universe++"] })
     await host$("resume()")
     await hook("close()")
     await game().evaluate(`(() => { window.sparkscale.state().crate = true; window.sparkscale.sheet("crate") })()`)
@@ -330,13 +364,13 @@ async function main(): Promise<void> {
     await game().click(".crate-card .primary", { force: true })
     await game().waitForSelector(".moment-card.soft")
     await host$("pause()")
-    await sweep("moment, shut")
+    await sweep("moment, shut", { at: ".moment-word > span:last-child", lines: linesOf("shut") })
     await host$("resume()")
     await hook("close()")
 
     await host$("timeUp()")
     await game().waitForSelector(".end-card")
-    await sweep("end")
+    await sweep("end", { at: ".end-card h2", lines: linesOf("rest") })
   } finally {
     await browser.close()
     await host.close()
