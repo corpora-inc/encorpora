@@ -14,6 +14,7 @@ import { BASELINE_ROUNDS } from "./baseline.ts"
 import { clippingInFrame, drawLoadInFrame, frameTimesInFrame, workInFrame } from "./probe.ts"
 import { career } from "./career.ts"
 import { controlsInFrame } from "./controls.ts"
+import { doubleTaps } from "./double-tap.ts"
 import { type Hands, handsOn } from "./hands.ts"
 import { judgeMonkey, judgePilot, judgeSoak, judgeSound, judgeTargets, PLAY_LIMITS, pilotSeconds } from "./judge.ts"
 import { type Mode, type Played, type PlayOptions, play, rejoin } from "./play.ts"
@@ -41,6 +42,7 @@ export const RULES = [
   "soak",
   "reload",
   "held",
+  "double-tap",
   "pilot",
   "career",
 ] as const
@@ -50,7 +52,7 @@ export type Rule = (typeof RULES)[number]
  * The rules newer than most games. They fail a game that says `"bar": true` in
  * its game.json; for any other, what they find is reported and fails nothing.
  */
-export const BAR_RULES: ReadonlySet<Rule> = new Set<Rule>(["idle-life", "monkey", "sound", "targets", "soak", "reload", "held", "pilot", "career"])
+export const BAR_RULES: ReadonlySet<Rule> = new Set<Rule>(["idle-life", "monkey", "sound", "targets", "soak", "reload", "held", "double-tap", "pilot", "career"])
 
 export const LIMITS = {
   /** From the page starting to load to the game's first drawn frame. */
@@ -864,6 +866,27 @@ export async function runCheck(options: {
           if (held > Math.max(1, tapped)) problems.push(`${key} held for ${PLAY_LIMITS.heldMs / 1000} s from the title did ${held} things; one press is one act (tapped, it did ${tapped})`)
         }
         record("held", { ok: problems.length === 0, detail: seen.join("; "), problems })
+      })
+    }
+
+    // ─── A double tap ────────────────────────────────────────────────────────
+
+    if (wanted.has("double-tap") && !manifest.inputs.touch) record("double-tap", { ok: true, detail: "touch not offered", problems: [] })
+    else if (wanted.has("double-tap")) {
+      await part(["double-tap"], async () => {
+        say("tapping each control twice")
+        record("double-tap", await doubleTaps({
+          close,
+          open: async () => {
+            const session = await open({ next: "correct", confirm: "yes" }, phone, { hasTouch: true })
+            await until(5_000, () => drawn(session))
+            return session
+          },
+          asked: async (session) => {
+            const rounds = await begun(session)
+            return { begun: rounds, asked: rounds + (await gameCalls(session, "wallet.spend")) + (await gameCalls(session, "problem.ask")) }
+          },
+        }))
       })
     }
 

@@ -40,6 +40,8 @@ export type Break =
   | "reload-slow"
   /** Takes every repeat of a held key for a press; its rounds last a second. */
   | "held"
+  /** "Levels" opens a page whose level starts as a finger comes down, however soon. */
+  | "double-tap"
   /** A button 30 px high that no one excused. */
   | "targets"
   /** Says it plays itself, and waits for a tap. */
@@ -75,6 +77,20 @@ export async function startFixture(broken: Break): Promise<void> {
   // One its game.json excuses, in every fixture that does; one it does not.
   if (broken === "fine") small("Tiny", 16)
   if (broken === "targets") small("Hint", 96)
+  if (broken === "double-tap") {
+    const place = "position:absolute;left:16px;top:calc(var(--arcade-safe-top) + 48px);width:160px;height:60px"
+    const levels = document.createElement("button")
+    levels.textContent = "Levels"
+    levels.style.cssText = place
+    levels.addEventListener("click", () => {
+      const level = document.createElement("button")
+      level.textContent = "Level 5"
+      level.style.cssText = place
+      level.addEventListener("pointerdown", begin)
+      levels.replaceWith(level)
+    })
+    root.append(levels)
+  }
   const context = canvas.getContext("2d")
   if (!context) throw new Error("fixture: no 2D canvas")
   const ctx: CanvasRenderingContext2D = context

@@ -67,6 +67,7 @@ const BROKEN: readonly (readonly [Rule, RegExp])[] = [
   ["soak", /^the heap grew by \d+(\.\d)? MB in \d+ s, from [\d.]+ MB to [\d.]+ MB; at most \d+ MB$/m],
   ["reload", /^started again: hat was "red" and is "none" again$/m],
   ["held", /^Space held for 5 s from the title did [2-9] things; one press is one act \(tapped, it did 1\)$/m],
+  ["double-tap", /^"Levels" tapped twice: the second tap fell on "Level 5", and 1 more begun or asked for than one tap does$/m],
   ["pilot", /^the pilot ended 0 rounds in \d+ s; at least 1$/m],
   ["career", /^12 sessions in a row with nothing new, after session 20; fewer than 10 before session 50$/],
 ]
