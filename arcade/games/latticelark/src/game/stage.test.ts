@@ -91,3 +91,34 @@ test("everyone who lives here is drawn at every moment", () => {
   const g = context() as CanvasRenderingContext2D
   for (const v of VISITORS) for (let t = 0; t < 12; t += 0.13) drawVisitor(g, v.id, 50, 50, 40, { t, blink: t % 2 < 0.2, hop: 0.1, look: Math.sin(t) }, t > 6)
 })
+
+test("one stage, a large board and then smaller ones, changed with a square chosen, a number in hand and a reason showing", () => {
+  const stage = new Stage(canvas(), theme("morning", "light"))
+  stage.resize(390, 800, 1)
+  const step = () => {
+    for (let t = 0; t < 1.2; t += 0.1) {
+      stage.update(0.1)
+      stage.draw()
+    }
+  }
+  for (const kind of [...KINDS].reverse()) {
+    const d = deal(kind, 2, 9)
+    const p = new Play(d.shape, d.givens, d.solution)
+    stage.place({ x: 10, y: 60, cell: 360 / kind.size, n: kind.size, size: 360, edge: 6 }, { x: 60, y: 54, s: 46 })
+    stage.dress(theme("morning", "light"), kind.size < 9 ? "flowers" : null, "lark")
+    stage.setPlay(p)
+    assert.deepEqual([stage.chosen, stage.hand, stage.hover, stage.shown], [-1, 0, -1, null], "nothing of the last board is left")
+    step()
+    // Left in the middle of everything, at the far corner.
+    const last = p.shape.cells - 1
+    stage.choose(last)
+    stage.hand = kind.size
+    stage.hover = last
+    stage.popped(last)
+    stage.bloom([p.shape.units.length - 1], last)
+    const hint = p.hint()
+    if (hint) stage.show(reasonFor(p.shape, p.val, hint), true)
+    stage.press = { x: 360, y: 400, held: 1, touch: true, slid: true }
+    step()
+  }
+})

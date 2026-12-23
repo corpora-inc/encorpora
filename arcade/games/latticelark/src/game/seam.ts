@@ -80,6 +80,8 @@ export class Seam {
         const theirs = readSave(loaded.save.data)
         // Nothing has been done yet: the kept save is the save, whole. The screens wait for it (`whenLoaded`).
         this.save = this.touched ? mergeSaves(this.save, theirs) : { ...theirs, salt: theirs.salt || this.save.salt }
+        // One of today's from another day has no place to come back to.
+        for (const slot of ["d4", "d6", "d9"] as const) if (this.save.open[slot] && this.save.open[slot].date !== today()) delete this.save.open[slot]
         this.revision = Math.max(this.revision, loaded.save.revision)
         changed = true
       }
@@ -237,13 +239,25 @@ export class Seam {
     if (open?.late) this.finished(open)
     else if (!date) this.nextTurn(slot)
     const after = haveKeys(this.save, this.owned())
+    const fresh = ITEMS.filter((i) => after.has(itemKey(i)) && !before.has(itemKey(i)))
+    this.save.unnamed.push(...fresh.map(itemKey))
     this.visit.won += 1
     this.visit.seeds += won.seeds
     this.save.toEgg += won.seeds
     void this.store()
     if (!this.arcade.over) this.arcade.report("puzzle-finished", { size: kind.size, pattern: kind.pattern, strength: kind.tier, helped: Math.min(81, play.helped), daily: date ? "yes" : "no" })
     this.endRound(squares)
-    return { ...won, fresh: ITEMS.filter((i) => after.has(itemKey(i)) && !before.has(itemKey(i))) }
+    return { ...won, fresh }
+  }
+
+  /** Two things earned that no card has named, a visitor first; asked for by the card that draws them, and kept in the save until then. */
+  nameTwo(): Item[] {
+    const waiting = ITEMS.filter((i) => this.save.unnamed.includes(itemKey(i))).sort((a, b) => Number(b.shelf === "visitor") - Number(a.shelf === "visitor"))
+    const now = waiting.slice(0, 2)
+    if (now.length === 0) return now
+    this.save.unnamed = waiting.slice(2).map(itemKey)
+    void this.store()
+    return now
   }
 
   // ─── The egg ───────────────────────────────────────────────────────────────

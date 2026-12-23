@@ -146,6 +146,7 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
 
   /** Every place, from the frame and what is on it. */
   function arrange(): void {
+    glide = null
     const w = canvas.clientWidth || window.innerWidth
     const hh = canvas.clientHeight || window.innerHeight
     const n = stage.play?.shape.n ?? 4
@@ -508,6 +509,7 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
     }
     stage.perch.rejoice()
     seam.whenLoaded(() => {
+      if (arcade.over) return
       // The bird and the garden the child had on.
       dress()
       run()
@@ -766,10 +768,8 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
   let won: { result: WinResult; kind: Kind; date: string; answer: EggAnswer | null; up: Kind | null; line: string; named: Item[] } | null = null
   let finishIn = -1
   /** What wins have brought that no card has named yet: two to a card, a visitor first. */
-  const unnamed: Item[] = []
   const nameTwo = (): Item[] => {
-    unnamed.sort((a, b) => Number(b.shelf === "visitor") - Number(a.shelf === "visitor"))
-    return unnamed.splice(0, 2)
+    return seam.nameTwo()
   }
 
   function onWon(): void {
@@ -779,7 +779,6 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
     dropHint()
     handEl.hidden = true
     const result = seam.win(slot, puzzle.kind, date, play, Math.max(1, play.filled - current.filledBefore))
-    unnamed.push(...result.fresh)
     seam.see(SEEN.taught)
     seam.offerEgg()
     won = { result, kind: puzzle.kind, date, answer: null, up: date ? null : stepUp(seam.save, puzzle.kind), line: deck.won.draw(rng), named: [] }
@@ -815,9 +814,11 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
   const live = (dt: number) => {
     lifeTime += dt
     lifeWait -= dt
-    if (lifeWait > 0 || stage.calm) return
+    if (lifeWait > 0) return
     lifeWait = 1 / 20
+    // Pictures that have left the page are let go, moving or not.
     living = living.filter((x) => x.c.isConnected)
+    if (stage.calm) return
     for (const x of living) {
       x.g.clearRect(0, 0, x.s, x.s)
       x.paint(x.g, x.s, lifeTime + x.at)
@@ -910,6 +911,7 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
     closeSheet()
     won = null
     if (screen !== "home") turn()
+    stroll = null
     screen = "home"
     stage.birdShown = true
     demo()

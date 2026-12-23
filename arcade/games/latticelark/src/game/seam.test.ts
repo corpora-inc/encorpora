@@ -10,7 +10,7 @@ import { GIFT_ORDER, SKUS } from "../catalog.ts"
 import type { Kind } from "../core/bank.ts"
 import { Play } from "../core/play.ts"
 import { deal } from "../core/scramble.ts"
-import { emptySave, recordWin, type SaveData } from "../save.ts"
+import { emptySave, recordWin, type SaveData, today } from "../save.ts"
 import { EGG_SEEDS, Seam } from "./seam.ts"
 
 type Call = { method: string; input: unknown }
@@ -316,7 +316,10 @@ test("every field of a save survives a load, a store and another load", async ()
   for (let i = 0; i < 6; i++) recordWin(theirs, small, i % 2 === 0, i < 2 ? "2027-01-05" : "")
   Object.assign(theirs, { own: ["bird-owl"], gifts: ["bird:wren"], eggs: 3, seen: 1, bird: "wren", garden: "orchard", pics: "fruit", lean: 2, toEgg: 5, met: { date: "2027-01-05", n: 4 }, gone: ["9-5-1"], turn: { 4: 6, 9: 2 } })
   Object.assign(theirs.prefs, { size: 9, tier: { 9: 3 }, pattern: { 9: "cross" }, pics: false, tell: true, auto: true })
-  for (const [key, empty] of Object.entries(emptySave(5))) if (key !== "v" && key !== "salt" && key !== "open" && key !== "aside") assert.notDeepEqual((theirs as unknown as Record<string, unknown>)[key], empty, `the test sets ${key}`)
+  const board = deal(large, 1, 5)
+  const half = { kind: large, turn: 1, salt: 5, date: "", at: 9, game: new Play(board.shape, board.givens, board.solution).toData() }
+  Object.assign(theirs, { unnamed: ["bird:owl"], open: { 9: half }, aside: [{ ...half, turn: 0, late: true }] })
+  for (const [key, empty] of Object.entries(emptySave(5))) if (key !== "v" && key !== "salt") assert.notDeepEqual((theirs as unknown as Record<string, unknown>)[key], empty, `the test sets ${key}`)
   const first = fakeArcade()
   first.answers.load.push({ ok: true, save: { data: JSON.parse(JSON.stringify(theirs)) as Json, revision: 4 } })
   const seam = new Seam(first.arcade, { wait: () => Promise.resolve(), salt: 7 })
@@ -329,6 +332,25 @@ test("every field of a save survives a load, a store and another load", async ()
   const again = new Seam(second.arcade, { wait: () => Promise.resolve(), salt: 8 })
   await again.load()
   assert.deepEqual(again.save, theirs)
+})
+
+test("what a win brought waits in the save until a card names it, two at a time, a visitor first", async () => {
+  const { seam } = await ready()
+  const brought = new Set<string>()
+  for (let i = 0; i < 6; i++) for (const x of win(seam).fresh) brought.add(`${x.shelf}:${x.id}`)
+  assert.ok(brought.size >= 3)
+  const kept = JSON.parse(JSON.stringify(seam.save)) as SaveData
+  const fake = fakeArcade()
+  fake.answers.load.push({ ok: true, save: { data: kept as unknown as Json, revision: 4 } })
+  const next = new Seam(fake.arcade, { wait: () => Promise.resolve(), salt: 8 })
+  await next.load()
+  const first = next.nameTwo()
+  assert.equal(first.length, 2)
+  assert.equal(first[0]?.shelf, "visitor")
+  const named = [...first]
+  for (let two = next.nameTwo(); two.length > 0; two = next.nameTwo()) named.push(...two)
+  assert.deepEqual(new Set(named.map((x) => `${x.shelf}:${x.id}`)), brought)
+  assert.deepEqual(next.save.unnamed, [])
 })
 
 test("a start asked for goes ahead when the save cannot be had", async () => {
@@ -345,13 +367,15 @@ test("a start asked for goes ahead when the save cannot be had", async () => {
 test("one of today's, won and half way through again, is still there after a reload", async () => {
   const fake = fakeArcade()
   const theirs = emptySave(5)
-  recordWin(theirs, small, true, "2027-01-05")
+  recordWin(theirs, small, true, today())
   const d = deal(small, 0, 5)
-  theirs.open["d4"] = { kind: small, turn: 0, salt: 0, date: "2027-01-05", at: 9, game: new Play(d.shape, d.givens, d.solution).toData() }
+  theirs.open["d6"] = { kind: { size: 6, pattern: "plain", tier: 1 }, turn: 0, salt: 0, date: "2020-01-05", at: 9, game: new Play(d.shape, d.givens, d.solution).toData() }
+  theirs.open["d4"] = { kind: small, turn: 0, salt: 0, date: today(), at: 9, game: new Play(d.shape, d.givens, d.solution).toData() }
   fake.answers.load.push({ ok: true, save: { data: theirs as unknown as Json, revision: 4 } })
   const seam = new Seam(fake.arcade, { wait: () => Promise.resolve(), salt: 7 })
   await seam.load()
   assert.ok(seam.save.open["d4"])
+  assert.equal(seam.save.open["d6"], undefined, "one from another day is not promised")
 })
 
 test("the egg is reached over several visits, and waits through one that time ran out on", async () => {

@@ -54,6 +54,8 @@ export type SaveData = {
   prefs: Prefs
   open: Partial<Record<Slot, Open>>
   aside: Open[]
+  /** What has been earned and no card has named yet. */
+  unnamed: string[]
   /** Work done toward the next egg, in seeds. */
   toEgg: number
   /** Days of play on which a visitor called, and the last of them. */
@@ -83,6 +85,7 @@ export const emptySave = (salt = 0): SaveData => ({
   open: {},
   aside: [],
   gone: [],
+  unnamed: [],
   toEgg: 0,
   met: { date: "", n: 0 },
   lean: 0,
@@ -143,6 +146,7 @@ export function readSave(data: unknown): SaveData {
     if (o && `${o.date ? "d" : ""}${o.kind.size}` === slot) save.open[slot] = o
   }
   if (Array.isArray(d["aside"])) save.aside = d["aside"].map(readOpen).filter((o): o is Open => o !== null && !o.date).slice(0, ASIDE_MAX)
+  save.unnamed = words(d["unnamed"])
   save.toEgg = int(d["toEgg"], 1000)
   const met = obj(d["met"])
   save.met = { date: day(met["date"]), n: int(met["n"], 9999) }
@@ -168,6 +172,7 @@ export function mergeSaves(mine: SaveData, theirs: SaveData): SaveData {
   out.gifts = [...new Set([...mine.gifts, ...theirs.gifts])]
   out.eggs = Math.max(mine.eggs, theirs.eggs)
   out.seen = mine.seen | theirs.seen
+  out.unnamed = [...new Set([...mine.unnamed, ...theirs.unnamed])]
   out.toEgg = Math.max(mine.toEgg, theirs.toEgg)
   out.lean = Math.max(mine.lean, theirs.lean)
   out.met = { date: mine.met.date > theirs.met.date ? mine.met.date : theirs.met.date, n: Math.max(mine.met.n, theirs.met.n) }
