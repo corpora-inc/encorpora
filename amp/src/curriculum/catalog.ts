@@ -516,7 +516,7 @@ circle-equations|geometry|geometry|Interpret and construct coordinate equations 
 coordinate-proofs|geometry|geometry|Use slopes, distances, and midpoints to prove geometric claims|slope,coordinate-distance,geometric-proof,slope-proofs,parallelogram-proofs|HSG
 geometric-modeling|geometry|modeling|Choose geometric models for design, density, and measurement problems|composite-measurement,curved-solid-volume,special-right-triangles,pythagorean-theorem|HSG,HSM,7.G.B.6,8.G.B.7
 conditional-probability|geometry|probability|Calculate conditional probabilities from tables and sample spaces|compound-probability,two-way-tables,event-sets|HSS,SAT.data
-independent-events|geometry|probability|Distinguish independence from mutually exclusive outcomes|conditional-probability,probability-addition|HSS,SAT.data
+independent-events|geometry|probability|Decide whether two events are independent and find probabilities of independent events|conditional-probability,probability-addition|HSS,SAT.data
 rational-exponents|algebra-2|algebra|Connect rational exponents and radicals|exponent-laws,approximate-roots,factors-multiples|HSN,SAT.advanced-math
 square-root-equations|algebra-2|algebra|Isolate a square root and solve an equation with a constant right side|rational-exponents,linear-equations|HSA,SAT.advanced-math
 radical-equations|algebra-2|algebra|Solve radical equations and reject extraneous candidates|square-root-equations,quadratic-equations,polynomial-arithmetic|HSA,SAT.advanced-math
@@ -957,7 +957,7 @@ const skillTitles: Record<string, string> = {
   "coordinate-proofs": "Proofs that use coordinates",
   "geometric-modeling": "Modeling with geometry",
   "conditional-probability": "Finding a conditional probability",
-  "independent-events": "Independent events",
+  "independent-events": "Independence of two events",
   "rational-exponents": "Rational exponents and radicals",
   "square-root-equations": "Equations with one square root",
   "radical-equations": "Solving radical equations",
