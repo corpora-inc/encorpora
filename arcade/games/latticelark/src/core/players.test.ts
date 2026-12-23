@@ -94,7 +94,7 @@ test("no child earns less for the same play than the game paid before: on every 
   for (const k of KINDS)
     for (const [i, child] of [...SOLVERS, ...LEANING].entries())
       for (const notes of [false, true])
-        for (const [turn, was] of (live.pays[kindKey(k)]?.[`${i}${notes ? "n" : ""}`] as number[]).entries()) {
+        for (const [turn, was] of ((live.pays[kindKey(k)] as Record<string, number[]>)[`${i}${notes ? "n" : ""}`] as number[]).entries()) {
           const { play } = playOut(child, k, turn, 50 + turn, 0, notes)
           const now = paid(k, play, false)
           if (now < was || !play.worked) less.push(`${child.name}, ${kindKey(k)}${notes ? ", notes filling in" : ""}, ${turn}: ${now} seeds, and ${was} before`)
