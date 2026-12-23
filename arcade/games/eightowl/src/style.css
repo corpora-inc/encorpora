@@ -203,6 +203,10 @@ body {
   background: var(--paper);
   font-size: 14px;
 }
+/* Something new has the whole frame until it is touched. */
+.hud.hushed {
+  visibility: hidden;
+}
 .power canvas.icon {
   --s: 16px;
 }
@@ -417,6 +421,7 @@ body {
 }
 .who {
   position: relative;
+  justify-self: center;
 }
 .habit {
   position: absolute;
@@ -469,10 +474,10 @@ button.gave {
   font-size: 13px;
 }
 .who-art {
-  --s: min(calc(100cqh - 22px), 24cqw, 96px);
+  --s: min(calc(100cqh - 22px), 24cqw, 124px);
 }
 .gave-art {
-  --s: min(calc(100cqh - 30px), 19cqw, 66px);
+  --s: min(calc(100cqh - 30px), 19cqw, 88px);
 }
 .unmet .who-art {
   filter: brightness(0.25) saturate(0.2);
@@ -502,37 +507,42 @@ button.gave {
   }
 }
 
-/* A look: its picture on the left, as large as the tile is high, and the words beside it. */
+/* A look: its picture on the left, as large as the tile lets it be, and the words beside it.
+   `--box`: how much of the square picture is shown; a card back leaves its empty sides out. */
 .look {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  grid-template-rows: 1fr auto auto 1fr;
-  align-items: center;
-  justify-items: center;
-  gap: 1px 2px;
-  padding: 2px 3px;
+  padding: 2px 1px;
 }
-.look .swatch-art {
-  grid-row: 1 / -1;
+.look > * {
+  --box: 1;
   --s: min(100cqh, 52cqw, 132px);
 }
+.look-grid.back .look > * {
+  --box: 0.76;
+  --s: min(100cqh, 69cqw, 150px);
+}
+.look .swatch-art {
+  position: absolute;
+  left: 2px;
+  top: calc(50% - var(--s) / 2);
+  width: calc(var(--s) * var(--box));
+  object-fit: cover;
+}
+.look-name,
+.look-foot {
+  align-self: stretch;
+  margin-left: calc(var(--s) * var(--box) + 2px);
+}
 .look-name {
-  grid-row: 2;
   white-space: normal;
   text-align: center;
 }
 .look-foot,
 .short .look-foot {
-  grid-row: 3;
+  display: flex;
   flex-direction: column;
   height: auto;
   min-height: 17px;
   gap: 1px;
-}
-/* A card is taller than it is wide: the empty sides of its picture are given back. */
-.look-grid.back .swatch-art {
-  --s: min(100cqh, 67cqw, 150px);
-  margin: 0 calc(var(--s) * -0.145);
 }
 
 /* ─── Small things that win over what is above ────────────────────────────── */

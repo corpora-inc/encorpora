@@ -133,6 +133,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   }
   /** The host's bar shows the time; a host that does not, gets it here. */
   function tellTime(): void {
+    shell.hud.classList.toggle("hushed", table.intro !== null)
     shell.hud.querySelector(".hint-btn")?.classList.toggle("spent", !table.sees)
     const text = arcade.settings.hostClock || arcade.clock.remaining === null ? "" : clockText(arcade.clock.remaining)
     if (clock.textContent !== text) clock.textContent = text

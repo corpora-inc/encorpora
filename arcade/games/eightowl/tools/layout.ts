@@ -6,7 +6,7 @@
 
 import { SIZES, type Walk, walkGame } from "../../../parts/layout-tool/index.ts"
 import { begunAt, fullSave } from "../src/full.ts"
-import { BACK_WIDE } from "../src/game/shelf.ts"
+import { BACK_WIDE, BOX } from "../src/game/shelf.ts"
 import { SAVE } from "../src/save.ts"
 
 /** Everywhere open, every keepsake, everything new already met, a round put down at the last place; some looks still to come, and a nest after one more round. */
@@ -159,7 +159,8 @@ for (const at of SIZES.filter((s) => s.w === 320 || s.w === 568))
     await w.seed(later)
     await w.tap(".tile.looks")
     await w.see(".screen.looks")
-    const wide = await w.read<number>("Math.min(...[...document.querySelectorAll('.swatch-art')].map((c) => c.getBoundingClientRect().width))")
-    w.check(`a card back is 44 px wide at ${at.w}x${at.h}`, wide * BACK_WIDE >= 44, `${Math.round(wide * BACK_WIDE)} px`)
+    const box = await w.read<number>("Math.min(...[...document.querySelectorAll('.swatch-art')].map((c) => c.getBoundingClientRect().width))")
+    const wide = (box / BOX) * BACK_WIDE
+    w.check(`a card back is 44 px wide at ${at.w}x${at.h}`, wide >= 44, `${Math.round(wide)} px`)
     await w.sweep("card backs")
   })

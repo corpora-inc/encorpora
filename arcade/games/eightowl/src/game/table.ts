@@ -403,7 +403,7 @@ export class Table {
     const n = s.hands.length
     const up = new Set(this.playableAt())
     // While others play the hand lies lower, and what was tapped early stands up in it.
-    const low = this.waiting ? Math.min(12, this.at.hand.w * 0.1) : 0
+    const low = this.waiting ? Math.max(0, Math.min(12, this.room.h - this.room.inset.bottom - Math.max(...this.at.hand.spots.map((c) => c.y + c.w * 0.7)))) : 0
     this.hand.forEach((card, i) => {
       const spot = this.at.hand.spots[i] as Spot
       const lift = this.picking === card ? this.at.hand.lift * 1.6 : up.has(i) || this.grace?.card === card ? this.at.hand.lift : -low

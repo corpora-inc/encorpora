@@ -16,6 +16,7 @@ import { fullSave } from "../full.ts"
 import { keepsOf, nextPlace, placesOpen, SAVE, type SaveData } from "../save.ts"
 import { WARDROBE } from "../wardrobe.ts"
 import { BOX_EVERY, Seam } from "./seam.ts"
+import { BOX } from "./shelf.ts"
 import { KEEP_ART, SCENES } from "./scenes.ts"
 import { MANNERS, TITLES, WORDS } from "./words.ts"
 
@@ -161,6 +162,7 @@ test("game.json is one the host takes, and sells exactly what the wardrobe does;
   assert.ok(manifest.ok, JSON.stringify(manifest))
   assert.deepEqual(Object.keys((JSON.parse(read("game.json")) as { skus: object }).skus).sort(), [...WARDROBE.skus].sort())
   assert.deepEqual(missingTokens(read("src/style.css")), [])
+  assert.ok(read("src/style.css").includes(`--box: ${BOX}`), "the layout walk measures card backs by it")
 })
 
 test("a dozen and more of what is often said; short; and nothing names time, points or a hurry", () => {
