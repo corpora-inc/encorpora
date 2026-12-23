@@ -1,0 +1,218 @@
+name: Arcade acceptance
+
+# Every game's full acceptance check: every rule, its layout walk, its play
+# script (arcade/check/README.md). Feedback, never a required context: the
+# gate runs a short smoke of each game a change touches (`arcade-accept` in
+# ci.yml), and the full check of those games runs on main after the merge.
+#
+# Here: every game each night on main, and on demand on any branch, so a
+# layout fix can be proven before it merges:
+#   gh workflow run arcade-acceptance.yml --ref <branch> -f games="plumrow sparkscale"
+on:
+  schedule:
+    - cron: '41 7 * * *'
+  workflow_dispatch:
+    inputs:
+      games:
+        description: 'Games to accept, separated by spaces. Empty: every game.'
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+concurrency:
+  group: arcade-acceptance-${{ github.ref }}-${{ inputs.games }}
+  cancel-in-progress: true
+
+env:
+  npm_config_fetch_retries: '2'
+  npm_config_fetch_retry_mintimeout: '20000'
+  npm_config_fetch_retry_maxtimeout: '120000'
+  NODE_OPTIONS: --use-openssl-ca
+
+jobs:
+  games:
+    name: list the games
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      games: ${{ steps.list.outputs.games }}
+    steps:
+      - name: Initialize verified client trust
+        id: ci-trust
+        shell: bash
+        working-directory: ${{ runner.temp }}
+        run: |
+          python3 -I - <<'PY'
+          import hashlib, os, pathlib, subprocess, sys, tempfile, urllib.request
+          url = 'https://raw.githubusercontent.com/corpora-inc/encorpora/7ac9640a94395e199ea6edf38318b3aa1efb2212/.github/scripts/ci_trust.py'
+          opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+          with opener.open(url, timeout=30) as response:
+              if response.url != url:
+                  raise SystemExit('Unexpected CI trust helper redirect')
+              source = response.read(50001)
+          if hashlib.sha256(source).hexdigest() != 'd28194d064f7e633e894d99a40bf8521da9c7bb1b749e8a38a1a3d832d56717c':
+              raise SystemExit('CI trust helper checksum mismatch')
+          descriptor, name = tempfile.mkstemp(prefix='corpora-ci-bootstrap-', suffix='.py', dir=os.environ['RUNNER_TEMP'])
+          try:
+              with os.fdopen(descriptor, 'wb') as output:
+                  output.write(source)
+              subprocess.run([sys.executable, '-I', name, '--source-commit', '7ac9640a94395e199ea6edf38318b3aa1efb2212'], check=True)
+          finally:
+              pathlib.Path(name).unlink()
+          PY
+      - uses: actions/checkout@v4
+      - id: list
+        name: List the games
+        env:
+          ASKED: ${{ inputs.games }}
+        run: |
+          set -euo pipefail
+          if [ -z "${ASKED}" ]; then
+            games="$(python3 .github/scripts/arcade_games.py --all < /dev/null)"
+          else
+            # A name becomes a path and a job's name: only a game that exists.
+            for game in ${ASKED}; do
+              if ! [[ "${game}" =~ ^[a-z0-9-]+$ ]] || [ ! -f "arcade/games/${game}/game.json" ]; then
+                echo "::error::no such game: ${game}"; exit 1
+              fi
+            done
+            games="$(jq -cn --arg asked "${ASKED}" '$asked | split(" ") | map(select(length > 0)) | unique')"
+          fi
+          echo "games=${games}" >> "${GITHUB_OUTPUT}"
+          echo "${games}"
+
+  accept:
+    name: accept ${{ matrix.game }}
+    needs: games
+    if: needs.games.outputs.games != '[]'
+    # A runner has no GPU: a game that draws a great deal takes twice the others.
+    timeout-minutes: 60
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        game: ${{ fromJSON(needs.games.outputs.games) }}
+    steps:
+      - name: Initialize verified client trust
+        id: ci-trust
+        shell: bash
+        working-directory: ${{ runner.temp }}
+        run: |
+          python3 -I - <<'PY'
+          import hashlib, os, pathlib, subprocess, sys, tempfile, urllib.request
+          url = 'https://raw.githubusercontent.com/corpora-inc/encorpora/7ac9640a94395e199ea6edf38318b3aa1efb2212/.github/scripts/ci_trust.py'
+          opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+          with opener.open(url, timeout=30) as response:
+              if response.url != url:
+                  raise SystemExit('Unexpected CI trust helper redirect')
+              source = response.read(50001)
+          if hashlib.sha256(source).hexdigest() != 'd28194d064f7e633e894d99a40bf8521da9c7bb1b749e8a38a1a3d832d56717c':
+              raise SystemExit('CI trust helper checksum mismatch')
+          descriptor, name = tempfile.mkstemp(prefix='corpora-ci-bootstrap-', suffix='.py', dir=os.environ['RUNNER_TEMP'])
+          try:
+              with os.fdopen(descriptor, 'wb') as output:
+                  output.write(source)
+              subprocess.run([sys.executable, '-I', name, '--source-commit', '7ac9640a94395e199ea6edf38318b3aa1efb2212'], check=True)
+          finally:
+              pathlib.Path(name).unlink()
+          PY
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.23.4"
+          cache: "npm"
+          cache-dependency-path: |
+            arcade/package-lock.json
+            arcade/*/package-lock.json
+            arcade/games/${{ matrix.game }}/package-lock.json
+      - id: install
+        name: Install
+        run: |
+          set -euo pipefail
+          # A game with no lockfile of its own finds the arcade's one install
+          # of the tools (arcade/package.json) by looking upward.
+          for dir in arcade arcade/kit arcade/parts arcade/devhost arcade/check "arcade/games/${{ matrix.game }}"; do
+            if [ -f "${dir}/package-lock.json" ]; then npm ci --no-audit --no-fund --prefix "${dir}"; fi
+          done
+      - name: Lint, typecheck and test
+        run: |
+          set -euo pipefail
+          for script in lint typecheck test; do npm run --prefix "arcade/games/${{ matrix.game }}" "${script}"; done
+      # The game is played whatever its own tests found, so one run tells both.
+      - id: playwright
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        name: Read the check's Playwright version
+        run: echo "version=$(jq -r '.packages["node_modules/playwright"].version' arcade/check/package-lock.json)" >> "$GITHUB_OUTPUT"
+      - id: chromium-cache
+        if: ${{ !cancelled() && steps.playwright.outcome == 'success' }}
+        name: Cache Chromium
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: arcade-chromium-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+      - name: Install Chromium's system libraries
+        if: ${{ !cancelled() && steps.playwright.outcome == 'success' }}
+        working-directory: arcade/check
+        run: bash "$GITHUB_WORKSPACE/.github/scripts/browser-deps.sh" chromium
+      - name: Install Chromium
+        if: ${{ !cancelled() && steps.playwright.outcome == 'success' && steps.chromium-cache.outputs.cache-hit != 'true' }}
+        working-directory: arcade/check
+        run: npx playwright install --only-shell chromium
+      # Every rule, then the game's own layout walk and play script.
+      - name: The game's acceptance check
+        if: ${{ !cancelled() && steps.playwright.outcome == 'success' }}
+        run: npm run --prefix "arcade/games/${{ matrix.game }}" accept
+      - name: Keep the check's screenshots and clips
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: arcade-check-${{ matrix.game }}
+          path: arcade/games/${{ matrix.game }}/.check/
+          # .check/ is a hidden directory: without this the step finds nothing.
+          include-hidden-files: true
+          retention-days: 7
+
+  report:
+    name: file an issue when the nightly run is red
+    needs: accept
+    if: ${{ failure() && github.event_name == 'schedule' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Initialize verified client trust
+        id: ci-trust
+        shell: bash
+        working-directory: ${{ runner.temp }}
+        run: |
+          python3 -I - <<'PY'
+          import hashlib, os, pathlib, subprocess, sys, tempfile, urllib.request
+          url = 'https://raw.githubusercontent.com/corpora-inc/encorpora/7ac9640a94395e199ea6edf38318b3aa1efb2212/.github/scripts/ci_trust.py'
+          opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+          with opener.open(url, timeout=30) as response:
+              if response.url != url:
+                  raise SystemExit('Unexpected CI trust helper redirect')
+              source = response.read(50001)
+          if hashlib.sha256(source).hexdigest() != 'd28194d064f7e633e894d99a40bf8521da9c7bb1b749e8a38a1a3d832d56717c':
+              raise SystemExit('CI trust helper checksum mismatch')
+          descriptor, name = tempfile.mkstemp(prefix='corpora-ci-bootstrap-', suffix='.py', dir=os.environ['RUNNER_TEMP'])
+          try:
+              with os.fdopen(descriptor, 'wb') as output:
+                  output.write(source)
+              subprocess.run([sys.executable, '-I', name, '--source-commit', '7ac9640a94395e199ea6edf38318b3aa1efb2212'], check=True)
+          finally:
+              pathlib.Path(name).unlink()
+          PY
+      - name: File or update the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title="Arcade: the nightly acceptance run is red"
+          n=$(gh issue list -R "$GITHUB_REPOSITORY" --state open --search "\"$title\" in:title" --json number --jq '.[0].number // empty')
+          body="A game failed its full acceptance check on main at ${GITHUB_SHA::12}: $RUN_URL. The run names the game and the screen or rule."
+          if [ -n "$n" ]; then gh issue comment "$n" -R "$GITHUB_REPOSITORY" --body "$body"
+          else gh issue create -R "$GITHUB_REPOSITORY" --title "$title" --body "$body"; fi
