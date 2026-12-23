@@ -74,11 +74,13 @@ double tap lays nothing. An eight opens the four suits, each with a small mark
 for every card of it you hold; a tap beside them takes the eight back. Keys:
 left and right along the hand, up for the stock and the open cards, Enter, Escape, H for the eye.
 
-The eye points at a good card, or a good one to take, and never lays it. It is
-not the best while there is a better one to find, unless it wins at once. It is
-free, three times a round, with two of the child's own turns between; past that
-it still makes everything that goes give a hop, as it does by itself for a child
-who waits. In the first lesson the wing tip points at the best. The very first
+The eye points at the best card the game knows, or the best to take, and never
+lays it. It is free, three times a round, with two of the child's own turns
+between; past that it still makes everything that goes give a hop, as it does by
+itself for a child who waits. It used to point at a good one and not the best, and
+that cost a child who trusted it up to eight rounds in a hundred. Now nobody wins
+less for asking, and nobody who takes every hint wins more than a child who thinks
+(`src/core/children.test.ts`). In the first lesson the wing tip points at the best. The very first
 hand always has a card that goes.
 
 ## The owls

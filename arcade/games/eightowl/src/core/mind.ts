@@ -7,7 +7,6 @@
 import type { Rng } from "../../../../parts/rng/index.ts"
 import type { Opponent } from "../../../../parts/turns/index.ts"
 import { type Card, sorted } from "../../../../parts/deck/index.ts"
-import { teach } from "../../../../parts/search/teach.ts"
 import { DECK, goes, HAND_MOST, isOwl, lay, layable, matesOf, mayWait, type Move, nextSeat, powerOf, readMove, type State, SUITS, type Table, topOf } from "./rules.ts"
 
 export type View = {
@@ -243,21 +242,10 @@ export const inManner = (habit: Habit, before: State, m: Move): boolean => (habi
 /** That a card fitted, and it took one: a small owl did not see it, a wise one waits for its own thing. */
 export const missed = (before: State, m: Move): boolean => m.startsWith("take") && layable(before.table, before.hands[before.seat] ?? [], topOf(before), before.suit, before.lit).length > 0
 
-/** What the eye may show in a round, and how many turns of the child's own lie between one and the next. */
-export const EYE = { most: 3, rest: 2 } as const
 /**
- * What the eye shows: something good to do, and not the best while there is a
- * better one to find. Only a card that would win at once is shown for what it
- * is, and an owl only when nothing else goes.
+ * What the eye may show in a round, and how many turns of the child's own lie
+ * between one and the next. It shows the best the game knows (`advice`): a hint
+ * that is only good costs a child who thinks the round. That it does not play
+ * for whoever only asks is this budget's work (`children.test.ts`).
  */
-export function shown(s: State, mayTake: boolean, rng: Rng): Advice | null {
-  const best = advice(s, mayTake)
-  if (best === null) return null
-  const v = viewOf(s, mayTake, 0)
-  if ("take" in best) return { take: teach([...(mayTake ? [{ move: "take", score: UNSEEN }] : []), ...v.open.map((c, i) => ({ move: `take${i}`, score: worthTaking(v, c) }))], rng, Number.NEGATIVE_INFINITY).move }
-  const can = sorted(layable(v.table, v.hand, v.top, v.suit, v.lit))
-  if (worth(v, best.card) >= 90) return best
-  const plain = can.filter((c) => !isOwl(c))
-  const { move: card } = teach((plain.length > 0 ? plain : can).map((c) => ({ move: c, score: worth(v, c) })), rng, Number.NEGATIVE_INFINITY)
-  return { card, named: isOwl(card) ? bestSuit(v.hand, card) : null }
-}
+export const EYE = { most: 3, rest: 2 } as const

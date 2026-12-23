@@ -3,9 +3,9 @@
 // and hears what the hand asked for (`Asked`).
 
 import { ease, Particles, Spring } from "../../../../parts/fx/index.ts"
-import { Rng, stream } from "../../../../parts/rng/index.ts"
+import { Rng } from "../../../../parts/rng/index.ts"
 import { type Box, CardTable, inside, type Spot, touched } from "../card-table/index.ts"
-import { type Advice, advice, bestSuit, EYE, shown } from "../core/mind.ts"
+import { type Advice, advice, bestSuit, EYE } from "../core/mind.ts"
 import { OWLS } from "../core/places.ts"
 import { along, type Wish } from "../core/deeds.ts"
 import type { Playing } from "./seam.ts"
@@ -475,7 +475,7 @@ export class Table {
     return this.eye.ready
   }
 
-  /** The child wants help: a good card stands up and shines, or something good to take. It is not laid, and a better one may be there to find. */
+  /** The child wants help: the best card stands up and shines, or the best to take. It is not laid: the child does that. */
   help(): void {
     const s = this.state
     const { playing } = this
@@ -490,7 +490,7 @@ export class Table {
     round.hints = this.eye.used
     this.sound.hint()
     this.hint = 2.6
-    this.seen = shown(s, moves(s).includes("take"), stream(round.seed, `eye ${round.moves.length}`))
+    this.seen = advice(s, moves(s).includes("take"))
     if (this.seen && "card" in this.seen) this.cards.hop(this.seen.card, 330)
     else if (this.seen) this.nudge(this.seen.take, 1.6)
   }
