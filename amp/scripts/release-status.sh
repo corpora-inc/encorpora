@@ -24,7 +24,12 @@
 # takes the verdict of the head of its push: the nearest later main commit
 # with a push run, if its pull request merged at the same moment and it comes
 # before the next release commit (main's history is linear: same trees):
-#   green (via b68d85f51ed4, same amp/ arcade/ dynawalla/ trees)
+#   green (via b68d85f51ed4, same <the listed directories> trees)
+# CI chooses AMP's tests by what a commit changes, so a commit that leaves
+# amp/ alone is green only if the commit that last changed amp/ is green too
+# (by its own run, or by the head of its push, which may be this very commit).
+# Otherwise it is held, and the poll passes over it:
+#   held: amp/ last changed in 5d1c0e77aa01, red: amp-core failure
 # A red or pending commit keeps its own verdict.
 set -euo pipefail
 repo=corpora-inc/encorpora
@@ -49,24 +54,29 @@ fi
 inputs_file=$(cd "$(dirname "$0")/.." && pwd)/release-inputs.txt
 [ -f "$inputs_file" ] || { echo "release-status: $inputs_file is missing: it lists the directories the images are built from" >&2; exit 1; }
 inputs=()
-while IFS= read -r line; do
+while IFS= read -r line || [ -n "$line" ]; do
   line=$(tr -d '[:space:]' <<<"${line%%#*}")
   [ -z "$line" ] || inputs+=("$line")
 done < "$inputs_file"
 [ "${#inputs[@]}" -gt 0 ] || { echo "release-status: $inputs_file lists no directory" >&2; exit 1; }
+# This directory first, listed or not: the app itself.
+app=$(basename "$(dirname "$inputs_file")")
+listed=("${inputs[@]}"); inputs=("$app")
+for input in "${listed[@]}"; do [ "$input" = "$app" ] || inputs+=("$input"); done
 touching=$(printf '%s/ ' "${inputs[@]}"); touching=${touching% }
 if [ "${#inputs[@]}" -eq 1 ]; then same="same $touching tree"; else same="same $touching trees"; fi
 
 # main's newest commits, then those touching each directory, as one list,
 # newest first. The API lists one path at a time; main's own list gives the
-# order (a commit older than its 100 is placed by date).
+# order (a commit older than its 100 is placed by date). `app` marks a commit
+# that changes this directory.
 slim='map({sha, date: .commit.committer.date, commit: {message: (.commit.message | split("\n")[0])}})'
 main=$(api "repos/$repo/commits?sha=main&per_page=100" | jq -c "$slim")
 commits=$({
   printf '%s\n' "$main"
   for input in "${inputs[@]}"; do api "repos/$repo/commits?sha=main&path=$input&per_page=100" | jq -c "$slim"; done
-} | jq -cs '(.[0] | map(.sha)) as $order
-  | [.[1:][][]] | unique_by(.sha) | map(. + {at: (.sha as $s | $order | index($s))})
+} | jq -cs '(.[0] | map(.sha)) as $order | (.[1] | map(.sha)) as $app
+  | [.[1:][][]] | unique_by(.sha) | map(. + {at: (.sha as $s | $order | index($s)), app: (.sha as $s | $app | index($s) != null)})
   | (map(select(.at != null)) | sort_by(.at)) + (map(select(.at == null)) | sort_by(.date) | reverse)')
 sha_at() { jq -r ".[$1].sha // empty" <<<"$commits"; }
 subject() { jq -r --arg s "$1" '.[] | select(.sha == $s) | .commit.message | split("\n")[0] | if length > 60 then .[0:59] + "…" else . end' <<<"$commits"; }
@@ -78,13 +88,15 @@ amp_index_of() {
     [.[].sha] | index($s) as $i | if $i == null then empty
     else first(.[$i:][] as $c | $amp | index($c) // empty) end' <<<"$main"
 }
-# later <sha>: the main commits after it up to the next release commit,
-# nearest first, at most 10 (a merge queue push holds at most 5).
+# later <sha> [app]: the main commits after it up to the next release commit
+# (with `app`: the next that changes this directory), nearest first, at most
+# 10 (a merge queue push holds at most 5).
 later() {
   local i next=""
   i=$(index_of "$1")
   [ -n "$i" ] || return 0
-  [ "$i" -eq 0 ] || next=$(sha_at $((i - 1)))
+  if [ -n "${2:-}" ]; then next=$(jq -r --argjson i "$i" '[.[0:$i][] | select(.app) | .sha] | last // empty' <<<"$commits")
+  elif [ "$i" -gt 0 ]; then next=$(sha_at $((i - 1))); fi
   api "repos/$repo/compare/$1...main?per_page=10" |
     jq -r --arg next "$next" '[.commits[].sha] | (index($next) // length) as $n | .[0:$n][]'
 }
@@ -117,13 +129,31 @@ verdict() {
 # merged <sha>: when its pull request merged. pushed <sha>: CI ran for a push of it.
 merged() { api "repos/$repo/commits/$1/pulls" | jq -r 'map(select(.merged_at))[0].merged_at // empty'; }
 pushed() { api "repos/$repo/actions/runs?head_sha=$1&event=push&per_page=20" | jq -e 'any(.workflow_runs[]; .name == "CI")' > /dev/null; }
-# judge <sha>: verdict, or for a commit inside a push, that of the push's head.
+# app_before <sha>: the newest commit at or before it that changes this directory.
+app_before() {
+  jq -r --arg s "$1" '([.[].sha] | index($s)) as $i
+    | if $i == null then empty else first(.[$i:][] | select(.app) | .sha) end' <<<"$commits"
+}
+# judge <sha>: judge_own, and a green commit that leaves this directory alone
+# is held unless the commit that last changed it is green.
 judge() {
+  local own under other
+  own=$(judge_own "$1")
+  under=$(app_before "$1")
+  if [[ $own != green* ]] || [ -z "$under" ] || [ "$under" = "$1" ]; then echo "$own"; return; fi
+  other=$(judge_own "$under" app)
+  if [[ $other == green* ]]; then echo "$own"
+  else printf 'held: %s/ last changed in %s, %s\t\n' "$app" "${under:0:12}" "${other%%$'\t'*}"; fi
+}
+# judge_own <sha> [app]: verdict, or for a commit inside a push, that of the
+# push's head. With `app` the question is only whether this directory's tree
+# passed: the head answers even when it changes another listed directory.
+judge_own() {
   local own other standin push
   own=$(verdict "$1")
   if [[ $own != "not run"* ]] || pushed "$1"; then echo "$own"; return; fi
   push=$(merged "$1")
-  for standin in $(later "$1"); do
+  for standin in $(later "$1" "${2:-}"); do
     [ -n "$push" ] && [ "$(merged "$standin")" = "$push" ] || break
     pushed "$standin" || continue
     other=$(verdict "$standin")

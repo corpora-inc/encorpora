@@ -194,6 +194,34 @@ def test_a_red_game_on_top_of_a_green_amp_commit_is_not_the_newest_green(tmp_pat
     assert status['green']['commit'] == OLDER and status['prod']['behind_green'] == 0
 
 
+def test_a_green_game_on_top_of_a_red_amp_commit_is_held(tmp_path):
+    # CI ran no AMP test for the game commit: its `amp` says nothing about the
+    # app under it. The poll passes over it, so it is not the newest green.
+    older_amp = 'b' * 40
+    red = checks(('amp', 'failure', '2026-12-23T20:40:00Z'), ('ci-gate', 'failure', '2026-12-23T20:41:00Z'))
+    green = checks(('amp', 'success', '2026-12-02T00:20:00Z'), ('ci-gate', 'success', '2026-12-02T00:30:00Z'))
+    api = game_on_top(checks(('amp', 'success', '2026-12-23T20:50:00Z'), ('ci-gate', 'success', '2026-12-23T20:58:00Z')))
+    api['repos/corpora-inc/encorpora/check-suites/3/check-runs?filter=latest&per_page=100'] = red
+    api['repos/corpora-inc/encorpora/commits?sha=main&path=amp&per_page=100'] += [commit(older_amp, 'older amp', '2026-12-01T00:00:00Z')]
+    api[f'repos/corpora-inc/encorpora/actions/runs?head_sha={older_amp}&per_page=20'] = ci(7)
+    api['repos/corpora-inc/encorpora/check-suites/7/check-runs?filter=latest&per_page=100'] = green
+    status = json.loads(run(tmp_path, api, LIVE, '--json'))
+    assert status['main_head'] == GAME
+    assert status['head_verdict'] == f'held: amp/ last changed in {OLDER[:12]}, red: amp failure, ci-gate failure'
+    assert status['green']['commit'] == older_amp
+
+
+def test_a_game_at_the_head_of_a_push_that_changed_amp_is_green_by_its_own_run(tmp_path):
+    # One push: AMP (amp/), then a game. CI ran once, on the game, over both
+    # changes, so the game is not held. AMP alone is another arcade tree, which
+    # no run tested: it is not green.
+    api = responses(GREEN_HEAD)
+    api['repos/corpora-inc/encorpora/commits?sha=main&path=arcade&per_page=100'] = [commit(HEAD_OF_PUSH, 'Plumrow: the fix (#2949)')]
+    status = json.loads(run(tmp_path, api, LIVE, '--json'))
+    assert status['main_head'] == HEAD_OF_PUSH and status['head_verdict'] == 'green'
+    assert status['green']['commit'] == HEAD_OF_PUSH
+
+
 def test_release_commits_are_ordered_by_main_then_by_date(tmp_path):
     # The API lists one directory at a time. main's own list orders the merged
     # list; a commit older than main's newest 100 is placed by its date.

@@ -66,10 +66,11 @@ test("every file a module's key reads is under a listed directory", () => {
     const outside = paths.filter((path: string) => !listed(path));
     assert.deepEqual(outside, [], `${name} reads outside release-inputs.txt`);
   }
-  // Dynawalla is in the arcade context because games import it.
-  assert.ok(
-    moduleInputs("shelf", { with: beside }).paths.some((path: string) =>
-      path.startsWith("dynawalla/"),
-    ),
-  );
+  // Each of those is in the arcade context because the games read it.
+  const read: string[] = moduleInputs("shelf", { with: beside }).paths;
+  for (const input of beside)
+    assert.ok(
+      read.some((path) => path.startsWith(`${input}/`)),
+      input,
+    );
 });
