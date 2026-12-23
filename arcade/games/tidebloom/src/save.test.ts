@@ -120,12 +120,14 @@ test("levels open in order; endless and today's pool open after the third", () =
   assert.equal(endlessOpen(save), true)
 })
 
-test("Play is a tour: three pools, then the open sea or the day's pool in turn, before and after every pool is won", () => {
+test("Play is a tour: the day's pool when it opens, the open sea after the first place, then at every third place; every three pools once all are won", () => {
   const save = emptySave()
-  const went: string[] = []
-  for (let n = 0; n < 24; n++) {
-    const up = nextUp(save, "2027-01-05")
-    went.push(up.kind)
+  const went: { kind: string; won: number }[] = []
+  let day = 1
+  for (let n = 0; n < 110; n++) {
+    const up = nextUp(save, `2027-01-${String(day).padStart(2, "0")}`)
+    const won = Object.keys(save.lv).length
+    went.push({ kind: up.kind, won })
     if (up.kind === "level") {
       recordWin(save, up.index, 1, 9)
       save.rounds += 1
@@ -133,12 +135,19 @@ test("Play is a tour: three pools, then the open sea or the day's pool in turn, 
     } else {
       save.since = 0
       save.sides += 1
-      if (up.kind === "daily") recordDaily(save, "2027-01-05", 1)
+      if (up.kind === "daily") recordDaily(save, `2027-01-${String(day++).padStart(2, "0")}`, 1)
     }
   }
-  const three = Array.from({ length: TOUR }, () => "level")
-  assert.deepEqual(went.slice(0, 16), [...three, "endless", ...three, "daily", ...three, "endless", ...three, "endless"], "the day's pool once a day")
-  assert.deepEqual(nextUp({ ...save, since: TOUR, sides: 1 }, null), { kind: "endless" }, "today's pool not found yet")
+  const turns = went.filter((w) => w.kind !== "level")
+  assert.deepEqual(turns.slice(0, 5), [{ kind: "daily", won: 3 }, { kind: "endless", won: 8 }, { kind: "daily", won: 32 }, { kind: "endless", won: 56 }, { kind: "daily", won: 80 }])
+  const after = went.slice(went.findIndex((w) => w.won === LEVELS.length)).map((w) => w.kind)
+  assert.deepEqual(after.slice(0, 9), ["daily", "level", "level", "level", "endless", "level", "level", "level", "daily"])
+  // Put off by a visit that began with a level, a turn still comes.
+  const late = emptySave()
+  for (let i = 0; i < 9; i++) recordWin(late, i, 1, 9)
+  assert.deepEqual(nextUp({ ...late, since: 6, sides: 1 }), { kind: "endless" })
+  assert.deepEqual(nextUp({ ...late, since: 1, sides: 2 }), { kind: "level", index: 9 }, "and only once")
+  assert.deepEqual(nextUp({ ...save, since: TOUR, sides: 2 }, null), { kind: "endless" }, "today's pool not found yet")
 })
 
 test("with every pool won, Play goes all round the sea: no pool again until most others have been, then those short of three shells", () => {

@@ -6,7 +6,7 @@
 import { baseOf, GLOW, SPECIES } from "./core/creatures.ts"
 import type { GameData, Mode } from "./core/game.ts"
 import { firstGoals, nextGoal, readGoal, type RunGoal } from "./core/goals.ts"
-import { LEVELS } from "./core/levels.ts"
+import { LEVELS, LEVELS_PER_WORLD } from "./core/levels.ts"
 
 /** One level: shells (0: never won), fewest moves to win. */
 export type LevelRecord = { s: number; m: number }
@@ -53,7 +53,7 @@ export type SaveData = {
   last: Mode | null
   /** Other levels left part way, the newest first: the map carries them on. */
   aside: LevelResume[]
-  /** Pools of the levels won, all told; those since the last run or day's pool; and how many of the two there have been. Play goes by them (`nextUp`). */
+  /** Pools of the levels won, all told; those since Play last went elsewhere; and how often it has. Play goes by them (`nextUp`). */
   rounds: number
   since: number
   sides: number
@@ -245,9 +245,14 @@ export function mergeSaves(mine: SaveData, theirs: SaveData, base?: SaveData): S
   return out
 }
 
-/** The pool Continue opens: the last one left, or else a level part way. A run or a day's pool from before waits behind its own button. */
-export function waiting(save: SaveData): Resume | null {
-  return (save.last && save.pools[save.last]) || save.pools.level
+/**
+ * The pool Continue opens. A level part way, or what was left last if it was
+ * played in this visit (`here`). A new visit goes on with the pools: a run or a
+ * day's pool from before waits behind its own button.
+ */
+export function waiting(save: SaveData, here: ReadonlySet<Mode>): Resume | null {
+  const last = save.last !== null && (save.last === "level" || here.has(save.last)) ? save.pools[save.last] : null
+  return last ?? save.pools.level
 }
 
 /** A level left part way, if this one was. */
@@ -318,20 +323,31 @@ export const levelOpen = (save: SaveData, index: number) => index === 0 || won(s
 export const OPEN_AFTER = 3
 export const endlessOpen = (save: SaveData) => won(save, OPEN_AFTER - 1)
 
-/** Pools of the levels in a row before Play brings a run, or the day's pool. */
+/** Play goes elsewhere after this many pools of the levels at least. */
 export const TOUR = 3
+
+/** Places from one turn elsewhere to the next. */
+const PLACES_APART = 3
 
 export type NextUp = { readonly kind: "level"; readonly index: number } | { readonly kind: "endless" } | { readonly kind: "daily" }
 
 /**
- * Where Play goes: a tour. The next pools not won yet, and after every three of
- * them the open sea or the day's pool, in turn. `day`: today's pool, once it has
- * been found. With every pool won the tour goes on through all of them, dealt
- * anew: one still short of three shells, never the same one over and over.
+ * Where Play goes: a tour. The next pools not won yet, and now and then the
+ * day's pool or the open sea, in turn: the one when the two have just opened, the
+ * other when the first place is done, and so on at the end of every third place
+ * after it. More often, and a child who only taps Play sees far fewer new pools. `day`: today's pool, once it has
+ * been found. With every pool won the turn comes after every three, and the
+ * tour goes on through all of them, dealt anew: those still short of three
+ * shells first, never the same one over and over.
  */
 export function nextUp(save: SaveData, day: string | null = null): NextUp {
-  if (endlessOpen(save) && save.since >= TOUR) return save.sides % 2 === 1 && day !== null && day > save.daily.date ? { kind: "daily" } : { kind: "endless" }
-  return { kind: "level", index: nextPool(save) }
+  const index = nextPool(save)
+  // The last place whose end is a turn, if it was finished since the last one: a visit that began with a level has not lost it.
+  const end = index - (index % (PLACES_APART * LEVELS_PER_WORLD)) + LEVELS_PER_WORLD
+  const finished = [end, end - PLACES_APART * LEVELS_PER_WORLD].some((at) => at > 0 && at <= index && at > index - save.since)
+  const due = endlessOpen(save) && save.since >= TOUR && (save.sides === 0 || won(save, index) || finished)
+  if (due) return save.sides % 2 === 0 && day !== null && day > save.daily.date ? { kind: "daily" } : { kind: "endless" }
+  return { kind: "level", index }
 }
 
 /** The first pool not won; then one after another from all over the sea. */

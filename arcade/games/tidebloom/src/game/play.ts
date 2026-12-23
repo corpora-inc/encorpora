@@ -13,7 +13,7 @@
 
 import { BUD, type Outcome, PEARL, SLEEPER } from "../core/board.ts"
 import { friendOf, SPECIES, type Species } from "../core/creatures.ts"
-import { type Game, type MoveResult, starArea, type Over, SWELL_MAX } from "../core/game.ts"
+import { type Game, type MoveResult, SPROUT_POINTS, starArea, type Over, SWELL_MAX } from "../core/game.ts"
 import type { Look } from "../core/levels.ts"
 import { CRUST, SHAPES, type Shape } from "../core/shapes.ts"
 import { bestMove, type Move } from "../core/solver.ts"
@@ -147,6 +147,7 @@ export class PlayView {
   private visitIn = 6
   private tideUntil = 0
   /** A sea star just opened. */
+  private starEnds = 0
   private star: { x: number; y: number; t: number } | null = null
   private readonly words: Words
 
@@ -194,6 +195,7 @@ export class PlayView {
     this.pendingSwell = null
     this.visit = null
     this.star = null
+    this.starEnds = 0
     this.visitIn = 6
     this.fx.clear()
     this.dealt = [0, 0.06, 0.12]
@@ -432,6 +434,19 @@ export class PlayView {
     const { cell, board } = this.layout
     const t = this.calm ? 0 : this.time
     const sand = this.looks().pool.sand[1]
+    // Kelp about to take root: a sprout in the very cell. Hold a piece over its quarter of the pool, and it bows.
+    const at = game.sprouts.length > 0 ? this.landing() : null
+    const over = new Set(at?.shape.cells.map(([cx, cy]) => game.quarterOf({ x: at.target.x + cx, y: at.target.y + cy })))
+    for (const c of game.sprouts) {
+      const size = cell * (over.has(game.quarterOf(c)) ? 0.34 : 0.56)
+      const x = board.x + (c.x + 0.5) * cell
+      const y = board.y + (c.y + 0.86) * cell
+      g.fillStyle = "rgba(40, 110, 70, 0.22)"
+      g.beginPath()
+      g.ellipse(x, y, cell * 0.32, cell * 0.12, 0, 0, Math.PI * 2)
+      g.fill()
+      drawKelp(g, x - size / 2, y - size, size, t === 0 ? 0 : Math.sin(t * 2.6 + c.x + c.y) * 0.16)
+    }
     for (let y = 0; y < b.h; y++) {
       for (let x = 0; x < b.w; x++) {
         const i = b.index(x, y)
@@ -985,8 +1000,9 @@ export class PlayView {
       this.sound.wash(lineCount)
       const r = this.cellRect(centre.x + 0.5, centre.y)
       const pts = `+${result.clearPoints}`
-      this.fx.float(pts, r.x, r.y, "#fff7c2", l.cell * 0.62, false, "points")
-      if (lineCount >= 2) {
+      // With a sea star to come, the star speaks first and the points of both come after it.
+      if (!result.star) this.fx.float(pts, r.x, r.y, "#fff7c2", l.cell * 0.62, false, "points")
+      if (lineCount >= 2 && !result.star) {
         const word = this.words.say(lineCount === 2 ? "double" : lineCount === 3 ? "triple" : "huge", {
           cross: out.rows.length > 0 && out.cols.length > 0,
           beside: [out.rows, out.cols].some((l) => l.length === 2 && Math.abs((l[0] as number) - (l[1] as number)) === 1),
@@ -996,7 +1012,7 @@ export class PlayView {
     }
     if (result.swellRose && result.swell >= 2) {
       // The swell grows with every clearing move: its word shows from three, one at a time, warmer as it climbs.
-      if (result.swell >= 3) {
+      if (result.swell >= 3 && !result.star) {
         const top = result.swell >= SWELL_MAX
         const color = top ? "#ffe27a" : result.swell >= 6 ? "#c6f7ff" : "#9ff7ff"
         this.fx.float(top ? this.words.say("crest") : `Swell ×${result.swell}`, l.board.x + l.board.w / 2, l.board.y + l.board.h * (lineCount >= 2 ? 0.62 : 0.5), color, Math.min(l.board.w / 9, l.cell * 0.7), true, "swell", l.board.w * 0.92)
@@ -1033,6 +1049,21 @@ export class PlayView {
       const r = this.cellRect(s.x + 0.5, s.y + 0.5)
       this.fx.ripple(r.x, r.y, l.cell * 0.8, "rgba(255,255,255,0.8)", 0.8)
     }
+    // Kelp sent away by a piece in its water, and more sprouting where it is quiet.
+    for (const c of result.shooed) {
+      const r = this.cellRect(c.x + 0.5, c.y + 0.6)
+      this.fx.burst(r.x, r.y, l.cell * 0.6, "#3fae5a", "petals", 0.4)
+    }
+    const first = result.shooed[0]
+    if (first && lineCount === 0) {
+      const r = this.cellRect(first.x + 0.5, first.y + 0.5)
+      this.fx.float(`+${result.shooed.length * SPROUT_POINTS}`, r.x, r.y, "#d6ffd9", l.cell * 0.5, false, "points")
+      this.pendingSounds.push({ at: this.time + 0.08, play: () => this.sound.kelp() })
+    }
+    if (result.dealt) for (const c of game.sprouts) {
+      const r = this.cellRect(c.x + 0.5, c.y + 0.7)
+      this.fx.ripple(r.x, r.y, l.cell * 0.8, "rgba(120, 220, 140, 0.9)", 0.9)
+    }
     // A row and a column: the sea star opens where they cross.
     if (result.star) {
       const star = result.star
@@ -1041,9 +1072,10 @@ export class PlayView {
       this.pendingSounds.push({ at: this.time + at, play: () => {
         this.star = { x: star.x, y: star.y, t: 0 }
         this.fx.ripple(r.x, r.y, l.cell * 2.6, "rgba(255, 214, 120, 0.95)", 0.8)
-        this.fx.float(`+${star.points}`, r.x, Math.max(l.board.y + l.cell * 0.7, r.y - l.cell * 1.7), "#ffe27a", l.cell * 0.7, false, "points")
         this.sound.good("goal")
       } })
+      this.starEnds = this.time + at + STAR_LIFE + 0.35
+      this.pendingSounds.push({ at: this.starEnds, play: () => this.fx.float(`+${star.points + result.clearPoints}`, r.x, r.y, "#ffe27a", l.cell * 0.7, false, "points") })
       last = Math.max(last, this.showWash(star.outcome, at + 0.1, this.words.say("star"), (c) => Math.hypot(c.x - star.x, c.y - star.y) * 2))
     }
     // Nothing fit: the tide comes in, after the splash has played.
@@ -1126,6 +1158,11 @@ export class PlayView {
 
   /** Endless: a run goal met. Its words rise over the pool. */
   goalMet(text: string): void {
+    // One thing said at a time: a goal met by a sea star waits until the star has gone.
+    if (this.time < this.starEnds) {
+      this.pendingSounds.push({ at: this.starEnds + 0.6, play: () => this.goalMet(text) })
+      return
+    }
     const l = this.layout
     this.fx.float(`Goal! ${text}`, l.board.x + l.board.w / 2, l.board.y + l.board.h * 0.22, "#ffe27a", Math.min(l.board.w / 11, l.cell * 0.6), true, "goal", l.board.w * 0.92)
     this.fx.ripple(l.board.x + l.board.w / 2, l.board.y + l.board.h * 0.22, l.cell * 1.6, "rgba(255, 226, 122, 0.9)", 0.7)
@@ -1177,7 +1214,7 @@ export class PlayView {
     }
     for (const c of out.pearls) {
       const r = this.cellRect(c.x + 0.5, c.y + 0.5)
-      this.pendingSounds.push({ at: this.time + at + 0.15, play: () => {
+      this.pendingSounds.push({ at: Math.max(this.time + at + 0.15, this.starEnds), play: () => {
         this.fx.float("+1", r.x, r.y, "#f4ecff", l.cell * 0.5)
         this.sound.pearl()
       } })

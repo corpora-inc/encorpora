@@ -5,7 +5,7 @@
 
 import { type Career, type Had, simulateVisits } from "../../../parts/career/index.ts"
 import { friendOf, GLOW, SPECIES } from "./core/creatures.ts"
-import { makeDaily } from "./core/daily.ts"
+import { type Daily, makeDaily } from "./core/daily.ts"
 import type { Game } from "./core/game.ts"
 import { goalText } from "./core/goals.ts"
 import { LEVELS, LEVELS_PER_WORLD, WORLDS } from "./core/levels.ts"
@@ -17,7 +17,8 @@ import { Seam } from "./game/seam.ts"
 import { endlessOpen, friendsFreed, levelOpen, type SaveData, today, won } from "./save.ts"
 import { haveKeys } from "./wardrobe.ts"
 
-export type Child = "careless" | "middle" | "careful"
+/** `young`: the careless one, in visits half as long. */
+export type Child = "young" | "careless" | "middle" | "careful"
 
 /** Pieces placed in a visit: a few minutes, two pools or so. */
 export const PIECES = 40
@@ -35,10 +36,20 @@ function had(save: SaveData): Had {
   }
 }
 
-export type Visited = { readonly career: Career; /** What was played, by visit: "level 4", "endless", "daily". */ readonly went: readonly (readonly string[])[] }
+export type Visited = { readonly career: Career; /** What was played, by visit: "level 4", "endless", "daily". */ readonly went: readonly (readonly string[])[]; /** Pools of the levels won by the end of each visit. */ readonly pools: readonly number[] }
 
-export async function simulateChild(child: Child, sessions: number): Promise<Visited> {
-  const rng = new Rng(41)
+/** A day's pool is the same for every child. */
+const days = new Map<string, Daily>()
+const dayPool = (n: number): Daily => {
+  const date = today(new Date(2027, 0, n))
+  const daily = days.get(date) ?? makeDaily(date)
+  days.set(date, daily)
+  return daily
+}
+
+export async function simulateChild(child: Child, sessions: number, luck = 41): Promise<Visited> {
+  const rng = new Rng(luck)
+  const pools: number[] = []
   const pick = (g: Game) => (child === "careful" ? carefulMove(g) : child === "middle" ? middleMove(g, rng) : carelessMove(g, rng))
   let seed = 500
   const went: string[][] = []
@@ -48,10 +59,10 @@ export async function simulateChild(child: Child, sessions: number): Promise<Vis
     open: (arcade) => new Seam(arcade, { wait: () => Promise.resolve() }),
     play: (seam, n) => {
       const desk = new Desk(seam, () => ++seed)
-      desk.daily = makeDaily(today(new Date(2027, 0, n)))
+      desk.daily = dayPool(n)
       const here: string[] = []
       went.push(here)
-      let left = PIECES
+      let left = child === "young" ? PIECES / 2 : PIECES
       while (left > 0) {
         // Play on the title, or Next on the card.
         desk.playNext()
@@ -67,6 +78,7 @@ export async function simulateChild(child: Child, sessions: number): Promise<Vis
         if (desk.game?.over) desk.news()
       }
       desk.leave()
+      pools.push(LEVELS.filter((l) => won(seam.save, l.index)).length)
     },
     // Goals come and go: one seen before is not new again.
     had: (seam) => {
@@ -81,5 +93,5 @@ export async function simulateChild(child: Child, sessions: number): Promise<Vis
       )
     },
   })
-  return { career, went }
+  return { career, went, pools }
 }
