@@ -84,7 +84,7 @@ export type Marks = {
   /** How far the lantern has risen. */
   readonly lift: number
   /** For a child learning to aim: where letting go now would fly to. */
-  readonly aim: { readonly path: readonly { readonly x: number; readonly y: number }[]; readonly hits: boolean } | null
+  readonly aim: { readonly path: readonly { readonly x: number; readonly y: number }[]; readonly now: boolean; readonly near: number; readonly drop: number } | null
 }
 
 export function render(view: View, sim: Sim, hero: HeroDraw, particles: Particles, marks: Marks, target: Anchor | null): void {
@@ -144,17 +144,35 @@ export function render(view: View, sim: Sim, hero: HeroDraw, particles: Particle
   drawPickups(g, world, view.at, X, Y, ppm, time, left, right)
 
   if (marks.aim) {
-    // Dots along the flight; gold and larger when they lead to the moon drop.
-    const { path, hits } = marks.aim
-    for (let i = 3; i < path.length; i += 3) {
-      const q = path[i] as { x: number; y: number }
-      g.globalAlpha = hits ? 0.95 : 0.55 * (1 - i / path.length) + 0.15
-      g.fillStyle = hits ? "#ffe9a0" : "#ffffff"
+    // The way to the moon drop, in dots with a dark edge: they light one after
+    // another as the moment nears, and are all gold, and larger, while it lasts.
+    const { path, now, near } = marks.aim
+    const beat = now ? 1 + 0.18 * Math.sin(time * 22) : 1
+    const shown = path.filter((_, i) => i >= 3 && i % 3 === 0)
+    for (const [i, q] of shown.entries()) {
+      const lit = now || (i + 1) / shown.length <= near
+      const r = Math.max(now ? 5 : 3.2, ppm * (now ? 0.24 : lit ? 0.17 : 0.12)) * beat
+      g.globalAlpha = lit ? 1 : 0.5
+      g.fillStyle = "rgba(38, 18, 66, 0.85)"
       g.beginPath()
-      g.arc(X(q.x), Y(q.y), Math.max(2.5, ppm * (hits ? 0.16 : 0.1)), 0, TAU)
+      g.arc(X(q.x), Y(q.y), r + Math.max(1.5, ppm * 0.06), 0, TAU)
+      g.fill()
+      g.fillStyle = now ? "#ffd84a" : lit ? "#fff0b0" : "#ffffff"
+      g.beginPath()
+      g.arc(X(q.x), Y(q.y), r, 0, TAU)
       g.fill()
     }
     g.globalAlpha = 1
+    const drop = world.drops.find((d) => d.index === marks.aim?.drop && !d.taken)
+    if (drop) {
+      // The drop answers: a ring that draws in on it, and closes as the moment comes.
+      const r = ppm * (now ? 1.15 + 0.12 * Math.sin(time * 22) : 1.15 + (1 - near) * 1.6)
+      g.lineWidth = Math.max(2.5, ppm * (now ? 0.2 : 0.11))
+      g.strokeStyle = now ? "#ffd84a" : `rgba(255, 255, 255, ${0.25 + 0.6 * near})`
+      g.beginPath()
+      g.arc(X(drop.x), Y(drop.y), r, 0, TAU)
+      g.stroke()
+    }
   }
 
   if (hero.friend) drawFriend(g, hero.friend.who, X(hero.friend.x), Y(hero.friend.y), ppm * 0.3, time * 22)

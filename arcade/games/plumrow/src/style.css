@@ -124,7 +124,9 @@ button:disabled {
   border-radius: 18px;
   font-weight: 800;
   font-size: 18px;
-  white-space: nowrap;
+  max-width: 100%;
+  line-height: 1.1;
+  text-align: center;
   transition: transform 80ms ease-out;
 }
 .primary {
@@ -161,6 +163,18 @@ button:disabled {
     0 4px 0 var(--rose-2),
     0 8px 18px var(--shade);
   padding: 4px 20px 4px 12px;
+}
+/* A second chance: an offer, and never what a child reads first. */
+.offer.second {
+  color: var(--soft);
+  background: none;
+  box-shadow: 0 0 0 2px var(--edge) inset;
+  font-size: 15px;
+  font-weight: 750;
+}
+.back,
+.put-on {
+  align-self: stretch;
 }
 .round {
   padding: 0;
@@ -270,6 +284,90 @@ button:not(:disabled):active {
     0 0 0 3px #2f9fb4 inset,
     0 3px 0 #2f9fb4;
 }
+/* How many hints are left. */
+.hud-btn.hint {
+  grid-template-rows: auto auto;
+  align-content: center;
+  gap: 2px;
+}
+.hint-left {
+  display: flex;
+  gap: 4px;
+}
+.hint-left i {
+  width: 6px;
+  height: 6px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  background: var(--ink);
+}
+.hint-left i.spent {
+  background: none;
+  border: 1.5px solid var(--ink);
+  opacity: 0.45;
+}
+.hud-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  margin-top: 2px;
+}
+.hud-row .pips {
+  flex: 0 1 auto;
+  margin-top: 0;
+  gap: 2px;
+}
+.hud-row .pips > canvas[data-icon] {
+  min-width: 7px;
+}
+/* With no room for both side by side, the clock goes under them. */
+#app.wide .hud-row {
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1px 6px;
+}
+#app.wide .hud-row .pips {
+  flex: none;
+}
+#app.wide .hud-row .pips > canvas[data-icon] {
+  flex: none;
+}
+@media (max-width: 420px) {
+  .hud-row .clock > canvas {
+    display: none;
+  }
+  .hud-row .clock {
+    padding: 1px 6px;
+  }
+}
+.hud-row .clock {
+  margin-top: 0;
+}
+.baskets {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  max-width: 100%;
+  margin-top: 1px;
+  font-weight: 850;
+  font-size: 14px;
+}
+#app:not(.wide) .hud-label:has(.baskets) {
+  flex-flow: row wrap;
+  align-items: center;
+  justify-content: flex-start;
+  column-gap: 6px;
+}
+#app:not(.wide) .hud-label:has(.baskets) .hud-sub {
+  display: none;
+}
+#app:not(.wide) .hud-label:has(.baskets) .hud-row {
+  flex: 1 0 100%;
+}
+.next-basket {
+  opacity: 0.4;
+}
 .hud-label {
   flex: 0 1 auto;
   margin-right: auto;
@@ -287,12 +385,12 @@ button:not(:disabled):active {
 .hud-name {
   font-weight: 900;
   font-size: 18px;
-  white-space: nowrap;
+  max-width: 100%;
 }
 .hud-sub {
   font-weight: 700;
   font-size: 14px;
-  white-space: nowrap;
+  max-width: 100%;
 }
 .clock {
   display: inline-flex;
@@ -398,18 +496,32 @@ button:not(:disabled):active {
   font-size: 13px;
   font-weight: 750;
   color: var(--soft);
-  white-space: nowrap;
+  line-height: 1.12;
+  text-wrap: balance;
 }
 .sign-ask {
   font-size: clamp(17px, 2.6vmin, 24px);
   font-weight: 900;
   line-height: 1.15;
 }
+/* What makes a row is drawn as a row: it shrinks, and never breaks. */
 .pips {
   display: flex;
-  flex-wrap: wrap;
   justify-content: center;
   gap: 4px;
+  margin-top: 4px;
+  min-width: 0;
+}
+.pips > canvas[data-icon] {
+  flex: 0 1 var(--n);
+  min-width: 0;
+  height: auto;
+  aspect-ratio: 1;
+}
+.sign-marks {
+  display: flex;
+  justify-content: center;
+  gap: 5px;
   margin-top: 4px;
 }
 :root[data-scheme="dark"] .number-ask:not(:empty),
@@ -437,14 +549,18 @@ button:not(:disabled):active {
   position: absolute;
   left: 50%;
   top: calc(var(--top) + 10px);
-  transform: translate(-50%, -20px);
+  transform: translate(-50%, -6px);
   padding: 8px 18px;
   border-radius: 999px;
   background: var(--paper);
   color: var(--ink);
   font-weight: 800;
   font-size: 16px;
-  white-space: nowrap;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: calc(100% - var(--left) - var(--right) - 16px);
+  line-height: 1.15;
+  text-align: center;
   box-shadow: 0 4px 14px var(--shade);
   opacity: 0;
   visibility: hidden;
@@ -479,6 +595,7 @@ button:not(:disabled):active {
 .screen.puzzles,
 .screen.jars,
 .screen.looks {
+  isolation: isolate;
   background:
     radial-gradient(70% 40% at 82% 0%, rgba(255, 240, 180, 0.5), transparent 70%),
     linear-gradient(var(--wall-1), var(--wall-2));
@@ -490,6 +607,41 @@ button:not(:disabled):active {
   background:
     radial-gradient(70% 45% at 82% 0%, rgba(255, 196, 110, 0.26), transparent 70%),
     linear-gradient(var(--wall-1), var(--wall-2));
+}
+/* Petals behind the menus. */
+.screen > .drift {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.drift i {
+  position: absolute;
+  top: -20px;
+  width: 13px;
+  height: 9px;
+  border-radius: 100% 0;
+  background: #ffd3e4;
+  opacity: 0.85;
+  animation: drift 13s linear infinite;
+}
+.drift i:nth-child(1) { left: 4%; animation-delay: -1s; }
+.drift i:nth-child(2) { left: 15%; animation-delay: -8s; background: #fff6ec; }
+.drift i:nth-child(3) { left: 27%; animation-delay: -4.5s; animation-duration: 16s; }
+.drift i:nth-child(4) { left: 39%; animation-delay: -11s; background: #fff6ec; }
+.drift i:nth-child(5) { left: 50%; animation-delay: -6.5s; animation-duration: 15s; }
+.drift i:nth-child(6) { left: 62%; animation-delay: -2.4s; }
+.drift i:nth-child(7) { left: 73%; animation-delay: -9.6s; background: #fff6ec; }
+.drift i:nth-child(8) { left: 85%; animation-delay: -5.2s; animation-duration: 17s; }
+.drift i:nth-child(9) { left: 95%; animation-delay: -12s; }
+@keyframes drift {
+  50% {
+    transform: translate(26px, 52vh) rotate(260deg);
+  }
+  to {
+    transform: translate(-14px, calc(100vh + 40px)) rotate(540deg);
+  }
 }
 .bar {
   display: flex;
@@ -503,7 +655,7 @@ button:not(:disabled):active {
   min-width: 0;
   font-weight: 900;
   font-size: 24px;
-  white-space: nowrap;
+  line-height: 1.05;
 }
 .head {
   display: flex;
@@ -515,7 +667,7 @@ button:not(:disabled):active {
 .head-name {
   font-weight: 900;
   font-size: 20px;
-  white-space: nowrap;
+  line-height: 1.05;
 }
 .tabs {
   flex: 1;
@@ -606,6 +758,18 @@ button:not(:disabled):active {
   color: #fffdf2;
   filter: drop-shadow(0 2px 0 #5a2c8c) drop-shadow(0 3px 0 #43206c) drop-shadow(0 5px 12px rgba(50, 20, 80, 0.45));
 }
+/* A plum edge all round each letter: they are read against it, and not against the clouds. */
+.logo-part {
+  text-shadow:
+    0 -2px 0 #43206c,
+    0 2px 0 #43206c,
+    2px 0 0 #43206c,
+    -2px 0 0 #43206c,
+    1.5px 1.5px 0 #43206c,
+    -1.5px 1.5px 0 #43206c,
+    1.5px -1.5px 0 #43206c,
+    -1.5px -1.5px 0 #43206c;
+}
 .logo-plum {
   --s: 0.74em;
   margin: 0.1em -0.02em 0 0.01em;
@@ -633,6 +797,8 @@ button:not(:disabled):active {
   gap: 12px;
 }
 .play-text {
+  min-width: 0;
+  text-align: left;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -966,7 +1132,13 @@ button:not(:disabled):active {
   background: var(--well);
   font-weight: 750;
   font-size: 13px;
-  white-space: nowrap;
+  line-height: 1.1;
+  text-align: center;
+}
+.goal-art {
+  display: flex;
+  align-items: center;
+  gap: 3px;
 }
 .twists {
   display: grid;
@@ -1236,6 +1408,45 @@ button:not(:disabled):active {
   position: relative;
   z-index: 1;
 }
+/* The jam catches the light, one jar after another. */
+.jar.full::before {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  inset: 26% 24% 12%;
+  border-radius: 10px;
+  background: linear-gradient(105deg, transparent 40%, rgba(255, 255, 255, 0.75) 50%, transparent 60%) no-repeat;
+  background-size: 300% 100%;
+  background-position: 120% 0;
+  animation: glint 5.2s ease-in-out infinite;
+  pointer-events: none;
+}
+.jar.full:nth-child(3n + 1)::before {
+  animation-delay: -1.7s;
+}
+.jar.full:nth-child(3n + 2)::before {
+  animation-delay: -3.4s;
+}
+@keyframes glint {
+  70% {
+    background-position: 120% 0;
+  }
+  100% {
+    background-position: -20% 0;
+  }
+}
+.number.next .number-n,
+.look.on .look-art {
+  animation: sway 2.6s ease-in-out infinite alternate;
+}
+@keyframes sway {
+  from {
+    transform: rotate(-2.5deg);
+  }
+  to {
+    transform: rotate(2.5deg);
+  }
+}
 .jar.on {
   background: rgba(255, 226, 130, 0.45);
 }
@@ -1244,13 +1455,23 @@ button:not(:disabled):active {
   min-height: 62px;
   box-sizing: border-box;
   align-self: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
   width: min(100%, 460px);
   margin-top: 6px;
-  padding: 9px 16px;
+  padding: 7px 14px;
   border-radius: 18px;
   text-align: center;
   background: var(--paper);
   box-shadow: 0 0 0 2px var(--edge) inset;
+}
+.way-art {
+  --s: 76px;
+}
+.caption-words {
+  min-width: 0;
 }
 .caption-name {
   font-weight: 900;
@@ -1273,6 +1494,9 @@ button:not(:disabled):active {
     padding: 4px 14px;
     width: min(100%, 560px);
     line-height: 1.15;
+  }
+  .way-art {
+    --s: 62px;
   }
   .caption-name {
     font-size: 15px;
@@ -1430,6 +1654,22 @@ button:not(:disabled):active {
     0 14px 40px var(--shade);
   animation: up 230ms cubic-bezier(0.2, 1.2, 0.4, 1);
 }
+/* Where the card leaves the animal no room beside the trellis, its face stands on the card. */
+.result-head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  max-width: 100%;
+}
+.result-head > .face {
+  display: none;
+}
+@media (max-width: 359px), (max-height: 300px) {
+  .result-head > .face {
+    display: block;
+  }
+}
 .result-title {
   font-weight: 900;
   font-size: 28px;
@@ -1464,13 +1704,24 @@ button:not(:disabled):active {
 .news.on {
   box-shadow: 0 0 0 2.5px var(--gold-2) inset;
 }
+/* Every name in one place, one of them seen: the card is as tall as the longest needs, and never jumps. */
 .news-name {
-  height: 20px;
+  display: grid;
+  align-self: stretch;
+  align-items: center;
+  min-height: 20px;
   margin-top: -3px;
+  text-align: center;
   font-weight: 750;
   font-size: 15px;
-  line-height: 20px;
-  white-space: nowrap;
+  line-height: 1.15;
+}
+.news-name > span {
+  grid-area: 1 / 1;
+  visibility: hidden;
+}
+.news-name > .on {
+  visibility: visible;
 }
 .offer-gone {
   align-self: stretch;
@@ -1495,11 +1746,16 @@ button:not(:disabled):active {
   justify-content: center;
   gap: 10px;
 }
-.actions .primary {
+.actions .primary,
+.actions .secondary:not(.round) {
   flex: 1;
 }
 .meet {
   padding: 4px 14px 4px 8px;
+}
+/* A way to play and who with: the way is the news. */
+.meet.by-way > .face {
+  display: none;
 }
 #app.wide .end-card {
   margin-left: auto;
@@ -2017,7 +2273,12 @@ button:not(:disabled):active {
     gap: 5px;
   }
   .screen.result .meet {
-    font-size: 16px;
+    font-size: 15px;
+    padding: 4px;
+    gap: 3px;
+  }
+  .screen.result .meet > .icon {
+    --s: 21px;
   }
   .screen.result .offer {
     padding: 2px 6px;
@@ -2059,8 +2320,7 @@ button:not(:disabled):active {
   }
   .news-name {
     font-size: 17px;
-    height: 22px;
-    line-height: 22px;
+    min-height: 22px;
   }
   .lantern-why {
     font-size: 16px;
@@ -2075,5 +2335,28 @@ button:not(:disabled):active {
 @media (min-width: 700px) and (max-width: 1240px) and (min-height: 481px) and (orientation: landscape) {
   .screen.result .meet-play {
     display: none;
+  }
+}
+/* The cellar on a small phone on its side: what a jar asks stands in the bar, where its picture has room. */
+@media (max-height: 340px) {
+  .screen.jars .bar-title {
+    visibility: hidden;
+  }
+  .screen.jars .caption {
+    position: absolute;
+    top: calc(var(--top) + var(--pad));
+    left: calc(var(--left) + var(--pad));
+    right: calc(var(--right) + var(--pad) + 158px);
+    width: auto;
+    height: 50px;
+    min-height: 0;
+    margin: 0;
+    padding: 1px 10px;
+    border-radius: 14px;
+    justify-content: flex-start;
+    text-align: left;
+  }
+  .screen.jars .way-art {
+    --s: 48px;
   }
 }

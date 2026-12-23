@@ -29,7 +29,7 @@
 //     drop pull undo no click    no degree
 //     aim                { degree: column }          jar     { degree: i % 4 }
 //     hint               { degree: turn % 3 }
-//   Actions, as cues: win or win2 or win3, in turn; lose, shared, gift, dew, tumble, soft
+//   Actions, as cues: win or win2 or win3, in turn; lose or lose2 or lose3, shared or shared2, gift or gift2, tumble or tumble2 or tumble3, dew, soft
 //   speak(): the nine voices stay the game's own; connect them to music.desk()?.effects.
 //   Signature: fruit on wood, tuned by the row it lands in; the animal's is an octave lower, on darker wood.
 
@@ -142,10 +142,16 @@ export const SCORE = defineScore({
     win2: { on: "now", parts: [{ voice: "lath", phrase: "c3 c2 c3 c4 c5 c4 c6!:4", level: -14, octave: 1 }, { voice: "fole", phrase: ".:2 c1+c2:2 c2+c3:2 c3+c4+c5:5", level: -20, octave: 1 }, { voice: "zabumba", phrase: ".:6 -5:4", level: -17 }], duck: { by: 4, seconds: 1.2 }, next: "won" },
     win3: { on: "now", parts: [{ voice: "lath", phrase: "c0 c0 c2 c4 . c3 . c6!:4", level: -14, octave: 1 }, { voice: "viola", phrase: ".:4 c3 c4 c5 c6 c7:5", level: -16, octave: 0 }, { voice: "zabumba", phrase: "-5:3 -5:4 -5:4", level: -18 }], duck: { by: 4, seconds: 1.2 }, next: "won" },
     lose: { on: "now", parts: [{ voice: "nylon", phrase: "c4:3 c3:3 c2:2 c1:3 c0:6", level: -14 }], duck: { by: 3, seconds: 1.2 }, next: "lost" },
+    lose2: { on: "now", parts: [{ voice: "fole", phrase: "c3+c4:4 c2+c3:4 c1+c2:3 c0+c2:6", level: -20 }, { voice: "beam", phrase: ".:4 c2:4 c1:3 c0:5", level: -17 }], duck: { by: 3, seconds: 1.2 }, next: "lost" },
+    lose3: { on: "now", parts: [{ voice: "viola", phrase: "c2:2 c4:2 c3:3 c1:2 c2:2 c0:6", level: -17, octave: 0 }, { voice: "nylon", phrase: ".:7 c1+c3:4 c0+c2:6", level: -17 }], duck: { by: 3, seconds: 1.2 }, next: "lost" },
     shared: { on: "now", parts: [{ voice: "lath", phrase: "c1:2 c2:2 c1:2 c3:5", level: -14, octave: 1 }, { voice: "beam", phrase: ".:2 c1:2 c2:2 c0:5", level: -15 }], duck: { by: 3, seconds: 1 }, next: "shared" },
+    shared2: { on: "now", parts: [{ voice: "beam", phrase: "c0:2 c2:2 c1:2 c2:5", level: -15 }, { voice: "lath", phrase: ".:2 c3:2 c2:2 c4:5", level: -14, octave: 1 }], duck: { by: 3, seconds: 1 }, next: "shared" },
+    gift2: { on: "now", parts: [{ voice: "glass", phrase: "c2 c4 c3 c5 . c6 c7!:4", level: -16, octave: 1 }, { voice: "nylon", phrase: ".:4 c2+c4:3 c3+c5+c6:6", level: -16 }], duck: { by: 3, seconds: 1 } },
     gift: { on: "now", parts: [{ voice: "glass", phrase: "c0 c1 c2 c3 c4 c6!:5", level: -16, octave: 1 }, { voice: "viola", phrase: ".:5 c3+c5+c6:6", level: -17 }], duck: { by: 3, seconds: 1 } },
     dew: { on: "now", parts: [{ voice: "dew", phrase: "c3 c5 c4 c6 . c7:2", level: -14, octave: 1 }, { voice: "glass", phrase: ".:3 c5:4", level: -21, octave: 1 }] },
     tumble: { on: "now", parts: [{ voice: "beam", phrase: "9:1/2 7:1/2 8:1/2 5:1/2 6:1/2 4:1/2 3:1/2 4:1/2 2:1/2 1:1/2 0:3", level: -17 }, { voice: "lath", phrase: ".:1 7 5 . 3 2:2", level: -18, octave: 1 }, { voice: "leaf", phrase: "0:2 0:2 0", level: -22, octave: 1 }], duck: { by: 2, seconds: 0.8 } },
+    tumble2: { on: "now", parts: [{ voice: "beam", phrase: "8:1/2 9:1/2 6:1/2 7:1/2 4:1/2 5:1/2 3:1/2 1:1/2 2:1/2 0:3", level: -17 }, { voice: "lath", phrase: "7 . 6 4 . 2:2", level: -18, octave: 1 }, { voice: "leaf", phrase: "0:3 0:2", level: -22, octave: 1 }], duck: { by: 2, seconds: 0.8 } },
+    tumble3: { on: "now", parts: [{ voice: "beam", phrase: "7:1/2 5:1/2 9:1/2 6:1/2 4:1/2 7:1/2 2:1/2 4:1/2 1:1/2 2:1/2 0:3", level: -17 }, { voice: "lath", phrase: ".:2 5 . 7 3:1/2 4:1/2 2:2", level: -18, octave: 1 }, { voice: "leaf", phrase: "0 .:1 0:2 0", level: -22, octave: 1 }], duck: { by: 2, seconds: 0.8 } },
     soft: { on: "now", parts: [{ voice: "nylon", phrase: "c2:3 c1:6", level: -15, octave: 1 }] },
   },
   sounds: {

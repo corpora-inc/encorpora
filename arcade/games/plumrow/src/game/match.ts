@@ -5,10 +5,12 @@
 
 import { ANIMALS, type Animal, type AnimalId, Thinker } from "../core/animals.ts"
 import { DROP, kindOf, moveOf, other, Position, type Side } from "../core/board.ts"
+import { Hints, type HintsData } from "../../../../parts/search/index.ts"
 import { isRight, type Puzzle, puzzlePosition, savingKeys, stubborn, wins } from "../core/puzzles.ts"
 import { PROVEN, Search } from "../core/search.ts"
 import { type Boards, rulesFor, type TwistId } from "../core/twists.ts"
 import type { Resume } from "../save.ts"
+import { CLOSE, HINTS, plain, rowOf, type Shown, shown } from "./hints.ts"
 import type { Moment } from "./words.ts"
 
 export type MatchStart = {
@@ -23,6 +25,9 @@ export type MatchStart = {
   readonly revived?: boolean
   readonly taken?: boolean
   readonly boards?: Boards
+  readonly hints?: HintsData
+  /** For the blossom that takes no help: no ladybirds, no hint, no undo, and nothing taken back. */
+  readonly bare?: boolean
 }
 
 /** How long each animal seems to think, at least: seconds, and how much that varies. */
@@ -40,8 +45,9 @@ const PACE: Readonly<Record<AnimalId, readonly [number, number]>> = {
 /** The longest any of them thinks, in seconds of play, however slow the machine. */
 const PATIENCE = 3.2
 /** How far a hint looks, and the longest it takes. */
-export const HINT_NODES = 420_000
-const HINT_PATIENCE = 1.5
+export const HINT_NODES = 160_000
+const HINT_DEPTH = 40
+const HINT_PATIENCE = 2
 
 export class Match {
   readonly start: MatchStart
@@ -56,6 +62,9 @@ export class Match {
   private thought = 0
   private hinting: Search | null = null
   private hintTime = 0
+  private hint: Shown | null = null
+  /** How many hints are left, and when the next may come. */
+  readonly hints: Hints
   private least = 0
   /** Seconds the child has had this turn. */
   waited = 0
@@ -69,6 +78,7 @@ export class Match {
     this.helped = start.helped ?? false
     this.revived = start.revived ?? false
     this.taken = start.taken ?? false
+    this.hints = new Hints(HINTS, start.hints ?? null)
   }
 
   get over(): boolean {
@@ -92,6 +102,8 @@ export class Match {
     this.waited = 0
     this.thinker = null
     this.hinting = null
+    this.hint = null
+    this.hints.moved()
     return true
   }
 
@@ -132,8 +144,13 @@ export class Match {
     return move
   }
 
+  /** Whether this game has help in it at all: the harvest run and a game for the last blossom have none. */
+  get helpful(): boolean {
+    return this.start.mode === "game" && !this.start.bare
+  }
+
   canUndo(): boolean {
-    return !this.over && this.pos.moves.some((_, i) => i % 2 === this.side)
+    return !this.over && this.helpful && this.pos.moves.some((_, i) => i % 2 === this.side)
   }
 
   /** Back to the child's last turn. How many moves came out. */
@@ -147,14 +164,26 @@ export class Match {
 
   /** Lost just now, where undo is allowed at all: the last turn may come back once. */
   canTakeBack(): boolean {
-    return this.start.mode === "game" && !this.taken && this.pos.result === other(this.side)
+    return this.helpful && !this.taken && this.pos.result === other(this.side)
+  }
+
+  /** Whether taking it back is worth a child's while: the turn it returns to is not lost already, whatever is dropped. */
+  backHelps(): boolean {
+    if (!this.canTakeBack()) return false
+    const p = this.pos.before(this.lastTurn())
+    const best = new Search(p, { depth: 8, nodes: 6_000 }).finish().scores[0]
+    return best !== undefined && best.score > -PROVEN
+  }
+
+  /** Their row, or (pulling) a row of theirs the child's own move finished. */
+  private lastTurn(): number {
+    return (this.pos.moves.length - 1) % 2 === this.side ? 1 : 2
   }
 
   /** The drop that lost comes back out, and the child is to move. How many moves came out. */
   takeBack(): number {
     if (!this.canTakeBack()) return 0
-    // Their row, or (pulling) a row of theirs the child's own move finished.
-    const count = (this.pos.moves.length - 1) % 2 === this.side ? 1 : 2
+    const count = this.lastTurn()
     this.back(count)
     this.taken = true
     this.helped = true
@@ -165,23 +194,39 @@ export class Match {
     this.pos = this.pos.before(count)
     this.thinker = null
     this.hinting = null
+    this.hint = null
     this.waited = 0
   }
 
-  /** Begin to look for a good move for the child, as deep as the owl does: `tick` thinks, `hinted` tells. */
-  askHint(): void {
-    if (!this.mine || this.hinting) return
+  /** Whether a hint may be asked for now. */
+  get canHint(): boolean {
+    return this.helpful && this.mine && this.hinting === null && this.hints.ready
+  }
+
+  /**
+   * Spend a hint. What anybody could see is shown at once; for the rest it
+   * looks ahead: `tick` thinks, `hinted` tells. False if there is none to have.
+   */
+  askHint(): boolean {
+    if (!this.canHint || !this.hints.ask()) return false
     this.helped = true
-    this.hinting = new Search(this.pos, { depth: 40, nodes: HINT_NODES, farsight: true })
+    this.hint = plain(this.pos, this.side)
+    if (this.hint) return true
+    this.hinting = new Search(this.pos, { depth: HINT_DEPTH, nodes: HINT_NODES, margin: CLOSE, farsight: true })
     this.hintTime = 0
+    return true
   }
 
   /** The hint, once, when it has been found. */
-  hinted(): number | null {
+  hinted(): Shown | null {
     const s = this.hinting
-    if (!s || !(s.done || (this.hintTime > HINT_PATIENCE && s.reached > 0))) return null
-    this.hinting = null
-    return s.bestMove
+    if (s && (s.done || (this.hintTime > HINT_PATIENCE && s.reached > 0))) {
+      this.hinting = null
+      this.hint = shown(this.pos, this.side, s.scores, this.start.seed + this.pos.moves.length)
+    }
+    const { hint } = this
+    this.hint = null
+    return hint
   }
 
   /**
@@ -211,7 +256,7 @@ export class Match {
   resume(): Resume | null {
     if (this.over || this.pos.moves.length === 0) return null
     const { mode, who, twist, seed, ease = 0, boards = 2 } = this.start
-    return { mode, who, twist, seed, side: this.side, moves: [...this.pos.moves], helped: this.helped, revived: this.revived, ...(this.taken ? { taken: true } : {}), ...(ease > 0 ? { ease } : {}), ...(twist === "wide" || twist === "mix" ? { boards } : {}) }
+    return { mode, who, twist, seed, side: this.side, moves: [...this.pos.moves], helped: this.helped, revived: this.revived, ...(this.taken ? { taken: true } : {}), ...(ease > 0 ? { ease } : {}), ...(this.hints.used > 0 ? { hints: this.hints.data() } : {}), ...(this.start.bare ? { bare: true } : {}), ...(twist === "wide" || twist === "mix" ? { boards } : {}) }
   }
 
   /** What there is to remark on, after a move by `mover`. */
@@ -256,6 +301,10 @@ export class PuzzleMatch {
   private pending: "reply" | "return" | null = null
   private clock = 0
   waited = 0
+  /** Drops that came back out since the last right one. */
+  private missed = 0
+  /** A drop was pointed at: finding it is not all the child's own. */
+  shown = false
 
   constructor(puzzle: Puzzle) {
     this.puzzle = puzzle
@@ -274,11 +323,13 @@ export class PuzzleMatch {
     this.pos.play(move)
     this.waited = 0
     if (!right) {
+      this.missed += 1
       this.pending = "return"
       this.clock = RETURN
       return "wrong"
     }
     this.left -= 1
+    this.missed = 0
     if (this.puzzle.kind === "save" || this.pos.result === this.side) {
       this.solved = true
       return "solved"
@@ -316,8 +367,20 @@ export class PuzzleMatch {
     return out
   }
 
-  /** A right move here. */
-  hint(): number {
+  /** The fruit to think about; and after two drops that came back out, the drop. */
+  hint(): Shown {
+    const key = this.key()
+    if (this.missed < 2) {
+      const mine = this.puzzle.kind === "win"
+      const side = mine ? this.side : other(this.side)
+      for (const cells of [rowOf(this.pos, side, 2, this.pos.landing(key)), rowOf(this.pos, side, 2)]) if (cells.length > 0) return { kind: "look", cells, mine }
+    }
+    this.shown = true
+    return { kind: "move", move: moveOf(key, DROP) }
+  }
+
+  /** A right move here: for the game playing itself, and the tests. */
+  key(): number {
     // The first move is known: no need to prove it again.
     if (this.left === this.puzzle.n) return this.puzzle.key
     if (this.puzzle.kind === "save") return savingKeys(this.pos, this.puzzle.n)[0] ?? this.puzzle.key

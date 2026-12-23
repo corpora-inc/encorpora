@@ -3,7 +3,7 @@ import { test } from "node:test"
 
 import { answers } from "../core/pick.ts"
 import { SIZES } from "../core/shape.ts"
-import { homeLayout, type Insets, MIN, playLayout, type Rect } from "./layout.ts"
+import { homeLayout, type Insets, MIN, playLayout, type Rect, clearPerches } from "./layout.ts"
 
 const none: Insets = { top: 0, right: 0, bottom: 0, left: 0 }
 const FRAMES: readonly (readonly [number, number, Insets])[] = [
@@ -67,3 +67,11 @@ for (const [w, h, i] of FRAMES) {
     }
   })
 }
+
+test("the bird on a shelf stands only where it covers no words", () => {
+  const badge = { x: 150, y: 290, w: 90, h: 34 }
+  const name = { x: 140, y: 250, w: 110, h: 30 }
+  // On the goods under them, as it once did: on the name and the seeds. On the picture above, clear of both.
+  assert.deepEqual(clearPerches([{ x: 195, y: 330 }], 70, [badge, name]), [])
+  assert.deepEqual(clearPerches([{ x: 195, y: 330 }, { x: 195, y: 140 }], 70, [badge, name]), [{ x: 195, y: 140 }])
+})

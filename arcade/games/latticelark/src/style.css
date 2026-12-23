@@ -309,6 +309,26 @@ button:disabled {
   height: 13px;
   stroke-width: 4;
 }
+.key .note-mark {
+  position: absolute;
+  left: 4px;
+  top: 4px;
+  width: 19px;
+  height: 19px;
+  border-radius: 7px;
+  display: none;
+  place-items: center;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.key .note-mark .ic {
+  width: 13px;
+  height: 13px;
+  stroke-width: 3;
+}
+.key.noted .note-mark {
+  display: grid;
+}
 .key.home .home-mark {
   display: grid;
 }
@@ -959,6 +979,77 @@ canvas.said {
   background: color-mix(in srgb, var(--vine) 22%, transparent);
 }
 
+/* Begun on an earlier day: a row of its own under today's. */
+.earlier {
+  display: flex;
+  gap: 8px;
+}
+.earlier-day {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--vine) 20%, var(--ui));
+  box-shadow:
+    inset 0 0 0 1.5px var(--vine),
+    0 3px 0 color-mix(in srgb, var(--wood2) 82%, #203030);
+  white-space: nowrap;
+}
+.earlier-size {
+  font-size: 16px;
+  font-weight: 900;
+}
+.earlier-on {
+  font-size: 13px;
+}
+
+/* Every one that waits. */
+.bar .bar-waiting {
+  display: none;
+  flex: none;
+  padding: 0 14px;
+}
+.earlier-day .ic {
+  width: 20px;
+  height: 20px;
+  color: var(--vine);
+}
+.sheet-card.waiting {
+  width: min(520px, 100%);
+}
+.waiting-say {
+  padding: 0 6px;
+  font-size: 15px;
+  line-height: 1.2;
+}
+.waiting-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(86px, 1fr));
+  gap: 7px;
+  /* Two devices' lists together may be longer than any screen. */
+  max-height: calc(100vh - 116px);
+  overflow-y: auto;
+  padding-bottom: 4px;
+}
+.waiting-grid .earlier-day {
+  height: auto;
+  min-height: 44px;
+  flex-direction: column;
+  gap: 0;
+  padding: 3px 4px;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.12;
+}
+.fact .clover-pic {
+  width: 20px;
+  height: 20px;
+}
+
 /* The garden */
 .bar .bar-title {
   flex: 0 1 auto;
@@ -1171,6 +1262,16 @@ canvas.said {
   font-size: 14.5px;
   font-weight: 800;
   white-space: nowrap;
+}
+.chip-wear {
+  height: 44px;
+  box-shadow:
+    inset 0 0 0 2px var(--accent),
+    0 3px 0 color-mix(in srgb, var(--accent) 66%, #3a1020);
+}
+.chip-wear .ic {
+  width: 18px;
+  height: 18px;
 }
 .offer {
   display: flex;
@@ -1491,6 +1592,24 @@ canvas.said {
     height: clamp(54px, 18vh, 74px);
     --s: 42px;
   }
+  /* No room for a row of its own: one button beside the title opens them all. */
+  .day-cards .earlier {
+    display: none;
+  }
+  .bar .bar-waiting {
+    display: flex;
+  }
+  /* Seven across: three rows hold them all. */
+  .sheet-card.waiting {
+    width: min(560px, 100%);
+  }
+  .waiting-grid {
+    grid-template-columns: repeat(auto-fill, minmax(62px, 1fr));
+    gap: 6px;
+  }
+  .waiting-grid .earlier-day {
+    padding: 3px 2px;
+  }
   .month {
     padding: 4px 8px 6px;
   }
@@ -1544,19 +1663,27 @@ canvas.said {
   }
   .sheet-card.menu {
     width: min(560px, 100%);
-    padding: 10px;
-    gap: 8px;
+    padding: 8px 10px 12px;
+    gap: 6px;
   }
   .menu-title {
-    height: 40px;
+    height: 36px;
+  }
+  .sheet-card.menu > .close {
+    top: 4px;
+    width: 44px;
+    height: 44px;
+  }
+  .sheet-card.menu > .primary {
+    min-height: 44px;
   }
   .menu-grid {
     grid-template-columns: 1fr 1fr;
-    gap: 8px;
+    gap: 6px 8px;
   }
   .menu-grid .secondary,
   .switch {
-    min-height: 46px;
+    min-height: 44px;
     font-size: 15.5px;
     padding: 0 12px;
   }
@@ -1642,6 +1769,18 @@ canvas.said {
   }
 }
 @media (max-width: 359px) {
+  .earlier {
+    gap: 6px;
+  }
+  .earlier-day {
+    gap: 4px;
+  }
+  .earlier-size {
+    font-size: 14px;
+  }
+  .earlier-on {
+    font-size: 11.5px;
+  }
   .option-name {
     font-size: 12px;
   }

@@ -115,15 +115,18 @@ export const PALETTES: Readonly<Record<string, Palette>> = {
   },
 }
 
-export const ROOFS: Readonly<Record<string, { tile: string; edge: string; trim: string }>> = {
-  cedar: { tile: "#8a4a3a", edge: "#5e2e26", trim: "#e8b86a" },
-  cherry: { tile: "#e88aa8", edge: "#b45a7a", trim: "#fff0f4" },
-  jade: { tile: "#3fa88a", edge: "#22705c", trim: "#f4e6a8" },
-  midnight: { tile: "#2c3570", edge: "#181e48", trim: "#ffe08a" },
-  gold: { tile: "#f2c03a", edge: "#b48416", trim: "#fff6d0" },
-  coral: { tile: "#ff8f7a", edge: "#c85a50", trim: "#fff0d8" },
-  frost: { tile: "#a8dcf4", edge: "#5a94bc", trim: "#ffffff" },
-  scale: { tile: "#4fb890", edge: "#2a7a68", trim: "#f0ffd0" },
+/** What is laid over a roof's tiles (./roofs.ts). */
+export type RoofCut = "plain" | "blossom" | "scallop" | "stars" | "dome" | "waves" | "icicles" | "scales"
+
+export const ROOFS: Readonly<Record<string, { tile: string; edge: string; trim: string; cut: RoofCut }>> = {
+  cedar: { tile: "#8a4a3a", edge: "#5e2e26", trim: "#e8b86a", cut: "plain" },
+  cherry: { tile: "#e88aa8", edge: "#b45a7a", trim: "#fff0f4", cut: "blossom" },
+  jade: { tile: "#3fa88a", edge: "#22705c", trim: "#f4e6a8", cut: "scallop" },
+  midnight: { tile: "#2c3570", edge: "#181e48", trim: "#ffe08a", cut: "stars" },
+  gold: { tile: "#f2c03a", edge: "#b48416", trim: "#fff6d0", cut: "dome" },
+  coral: { tile: "#ff8f7a", edge: "#c85a50", trim: "#fff0d8", cut: "waves" },
+  frost: { tile: "#a8dcf4", edge: "#5a94bc", trim: "#ffffff", cut: "icicles" },
+  scale: { tile: "#4fb890", edge: "#2a7a68", trim: "#f0ffd0", cut: "scales" },
 }
 
 export const LANTERNS: Readonly<Record<string, { body: string; glow: string; kind: "paper" | "jar" | "crystal" | "star" | "rainbow" }>> = {

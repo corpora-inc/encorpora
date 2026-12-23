@@ -3,7 +3,9 @@ import { test } from "node:test"
 
 import { careerProblems, careerReport, longestGap } from "../../../../kit/src/career.ts"
 import { ITEMS } from "../catalog.ts"
-import { career, CHILDREN, nextOnly } from "./career.ts"
+import { careerFaults } from "../../../../parts/career/index.ts"
+import { career, CHILDREN, nextOnly, playAlone } from "./career.ts"
+import { SOLVERS, type Solver } from "./players.ts"
 
 for (const child of CHILDREN) {
   test(`a hundred sessions, aged ${child.name}: something new in each of the first ten, and never ten without`, () => {
@@ -38,5 +40,28 @@ test("a child who only taps Play and Next is led through patterns, strengths and
         assert.ok(dry <= (i < 50 ? 5 : 8), `${at}: ${dry} sessions with nothing new, to ${i + 1}`)
       }
     }
+  }
+})
+
+test("a child who only taps Play, every square really looked for and every visit from the save the last one stored", async () => {
+  for (const child of SOLVERS) {
+    for (let seed = 1; seed <= 6; seed++) {
+      const { career: c } = await playAlone(child, 100, seed)
+      const at = `${child.name}, seed ${seed}`
+      assert.deepEqual(careerFaults(c), [], at)
+      assert.ok(c.longestDry <= 8, `${at}: ${c.longestDry} visits with nothing new`)
+    }
+  }
+})
+
+test("an old hand who only taps Play has a 6x6 in the first visit and a 9x9 within three; the youngest is not hurried", async () => {
+  const [five, eight, twelve] = SOLVERS as [Solver, Solver, Solver]
+  const first = async (child: Solver, size: string, seed: number) => Math.min(...[...(await playAlone(child, 40, seed)).met].filter(([k]) => k.startsWith(size)).map(([, m]) => m.session), 99)
+  for (let seed = 1; seed <= 12; seed++) {
+    assert.equal(await first(twelve, "6", seed), 1, `seed ${seed}`)
+    assert.ok((await first(twelve, "9", seed)) <= 3, `seed ${seed}`)
+    assert.ok((await first(eight, "6", seed)) <= 2, `seed ${seed}`)
+    assert.ok((await first(eight, "9", seed)) <= 20, `seed ${seed}`)
+    assert.ok((await first(five, "9", seed)) > 20, `seed ${seed}`)
   }
 })
