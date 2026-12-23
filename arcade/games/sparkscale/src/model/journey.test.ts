@@ -8,8 +8,8 @@ import { test } from "node:test"
 
 import { LIVE_SAVES } from "./live-saves.ts"
 import { simulate } from "./players.ts"
-import { readSave } from "./save.ts"
-import { buy, HELP_AFTER, move, moveChoices, moveReady, newState, purchases, type State, startSession, tick } from "./state.ts"
+import { emptySave, readSave, type SaveData, writeSave } from "./save.ts"
+import { buy, HELP_AFTER, move, moveChoices, moveReady, newState, purchases, rates, type State, startSession, tick } from "./state.ts"
 
 /** The longest any mountain may be for a middling child, minutes. */
 const LONGEST = 25
@@ -28,6 +28,34 @@ for (const from of [5, 14, 24, 41]) {
     assert.ok(on >= 14 && on <= 24, said(minutesOn))
   })
 }
+
+/** What the live rules gave the same four saves with the nests full of friends who all make everything pay more: pearls a second as shown, and minutes to the next move. */
+const SIX_ALIKE: Readonly<Record<number, { shown: number; minutes: number }>> = {
+  5: { shown: 1.10476e22, minutes: 10.9 },
+  14: { shown: 3.23838e48, minutes: 10.8 },
+  24: { shown: 3.47333e80, minutes: 8.8 },
+  41: { shown: 2.05509e130, minutes: 9.4 },
+}
+
+test("a save from before, its nests full of friends of one kind: the pay it was left with, and the next move as near", () => {
+  for (const from of [5, 14, 24, 41]) {
+    const data = structuredClone(LIVE_SAVES[from]) as SaveData
+    const six = ["golden", "rainbow", "opal", "aurora", "cloud", "nebula"]
+    for (const id of six) data.state.book[id] = Math.max(data.state.book[id] ?? 0, 9)
+    data.state.nests = data.state.nests.map((id, i) => six[i] ?? (six.includes(id) ? "" : id))
+    const s = readSave(data).state
+    const live = SIX_ALIKE[from] as { shown: number; minutes: number }
+    const shown = (x: State) => rates(x).baths + rates(x).geysers
+    assert.ok(shown(s) >= live.shown, `${from}: ${shown(s) / live.shown} of what it was`)
+    // And still at the visit after, from a save this version wrote.
+    const again = readSave(JSON.parse(JSON.stringify(writeSave({ ...emptySave(1), state: s }, 1)))).state
+    assert.ok(Math.abs(shown(again) / shown(s) - 1) < 1e-9)
+    const { minutesOn, state } = simulate("middle", { from: s, sessions: 10, moves: 1 })
+    assert.ok((minutesOn[0]?.minutes ?? 99) <= live.minutes + 0.1, `${from}: ${minutesOn[0]?.minutes} minutes, ${live.minutes} before`)
+    // The new mountain counts friends the new way.
+    assert.equal(state.run.once, false)
+  }
+})
 
 test("a new child's first twelve mountains: none over twenty-five minutes, and the first few quick", () => {
   assert.ok(HELP_AFTER / 60 >= LONGEST, "no middling child needs the help")

@@ -86,6 +86,8 @@ export type Run = {
   /** Seconds played on this mountain, and the part of the toll that makes the next one easier after a slow one (never above 1). */
   played: number
   pace: number
+  /** Begun before the third version: until the next move, friends who help in the same way multiply here, as they did. */
+  once: boolean
 }
 
 export type Visitor = { readonly species: string }
@@ -141,6 +143,7 @@ export const newRun = (): Run => ({
   toll: 1,
   played: 0,
   pace: 1,
+  once: false,
 })
 
 export function newState(seed = 1): State {
@@ -215,7 +218,7 @@ export function friends(s: State): { species: Species; k: number }[] {
  * kind helps in full, a second of the same kind two thirds as much, a third half,
  * and different ways multiply. So a mix of friends does most, and there is a
  * choice to make at every nest. `once` is what they did in the versions where
- * every one multiplied (`friendsMultiplied`).
+ * every one multiplied, and still do on a mountain begun then (`run.once`).
  */
 function friendsHelp(s: State): Map<string, { now: number; once: number }> {
   const extras = new Map<string, number[]>()
@@ -283,7 +286,7 @@ export function mults(s: State): Mults {
     else if (def.kind === "shop") m.all *= shopMult(lv, collection(s))
   }
   const help = friendsHelp(s)
-  const of = (kind: string) => help.get(kind)?.now ?? 1
+  const of = (kind: string) => help.get(kind)?.[s.run.once ? "once" : "now"] ?? 1
   m.station = m.station.map((x, i) => x * of(`value ${i}`))
   m.otters *= of("otters")
   m.geyserSpeed *= of("geyserSpeed")
@@ -976,22 +979,6 @@ export function tollFor(s: State): number {
   const plain = at({ ...s, charms: {}, nests: [], scales: leastScales(s.mountain) })
   const toll = mine / plain
   return Number.isFinite(toll) ? Math.max(1, toll) : 1
-}
-
-/**
- * How many times over the springs paid more in the versions where friends who
- * help in the same way multiplied: what a price weighed then has to come down
- * by, so a mountain begun there is no dearer for it.
- */
-export function friendsMultiplied(s: State): number {
-  let out = 1
-  // The late stations pay nearly all of it: the most any one station lost stands for them.
-  let station = 1
-  for (const [key, { now, once }] of friendsHelp(s)) {
-    if (key.startsWith("value")) station = Math.max(station, once / now)
-    else if (key === "all" || key === "otters") out *= once / now
-  }
-  return out * station
 }
 
 /** The least a mountain asks of a child who takes its time: a fifth. */
