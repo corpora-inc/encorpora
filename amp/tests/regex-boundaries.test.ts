@@ -53,6 +53,22 @@ test("toTex groups a thousands separator with its numeral", () => {
   for (const [input, tex] of cases) assert.equal(toTex(input), tex, input);
 });
 
+test("toTex keeps a root over a slash on top of the fraction", () => {
+  // "18√3/3 = 6√3" was set as 18 times the root of 3/3, which is 18.
+  const cases: [string, string][] = [
+    ["18√3/3 = 6√3", "\\tfrac{18\\sqrt{3}}{3} = 6\\sqrt 3"],
+    ["√3/3", "\\tfrac{\\sqrt{3}}{3}"],
+    ["5√2/2", "\\tfrac{5\\sqrt{2}}{2}"],
+    ["1.5√2/2", "\\tfrac{1.5\\sqrt{2}}{2}"],
+    ["√x/y", "\\tfrac{\\sqrt{x}}{y}"],
+    // No slash after the root: as before.
+    ["6√3", "6\\sqrt 3"],
+    ["18/√3", "18/\\sqrt 3"],
+    ["3/4", "\\tfrac{3}{4}"],
+  ];
+  for (const [input, tex] of cases) assert.equal(toTex(input), tex, input);
+});
+
 test("toTex reads a standalone run of underscores as a blank", () => {
   const blank = "\\boxed{\\phantom{0}}";
   const cases: [string, string][] = [
