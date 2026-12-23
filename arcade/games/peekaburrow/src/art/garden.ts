@@ -540,6 +540,8 @@ export function drawTrip(g: G, prop: string): void {
     oval(g, 0, 0.06, 0.1, 0.1, "#fff0c8", 0.04)
     return
   }
+  // A book flies flat.
+  if (prop === "book") g.rotate(-1.35)
   const thing = (THINGS as readonly string[]).indexOf(prop)
   // The balloon and the boat of the garden are for sitting in; the attic's are toys.
   if (prop === "wheelbarrow" || prop === "rocket") drawGardenThing(g, thing)
