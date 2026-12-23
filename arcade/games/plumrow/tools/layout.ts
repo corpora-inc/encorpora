@@ -353,6 +353,12 @@ async function main(): Promise<void> {
 
     await game().waitForSelector(".screen.home .play")
     await sweep("title")
+    // The name over the clouds of the morning, and a game by day.
+    await host$(`set({ scheme: "light" })`)
+    await page.waitForTimeout(500)
+    await sweep("title, day")
+    await host$(`set({ scheme: "dark" })`)
+    await page.waitForTimeout(500)
     // The longest that Play can say it leads to.
     await sweep("title, longest", () => game().evaluate(() => {
       const sub = document.querySelector(".play-sub")
