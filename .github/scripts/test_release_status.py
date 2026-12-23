@@ -236,6 +236,16 @@ def test_a_game_over_a_red_game_is_green_when_amp_last_passed(tmp_path):
     assert status['green']['commit'] == OLDER
 
 
+def test_a_game_over_an_amp_commit_whose_run_is_still_going_is_held(tmp_path):
+    # `amp` passed and the run's other jobs are still going: its verdict is to come.
+    api = game_on_top(checks(*GAME_PASSED))
+    api[f'repos/corpora-inc/encorpora/actions/runs?head_sha={OLDER}&per_page=20'] = ci(3, status='in_progress')
+    api['repos/corpora-inc/encorpora/check-suites/3/check-runs?filter=latest&per_page=100'] = checks(
+        ('amp', 'success', '2026-12-23T20:40:00Z'), ('ci-gate', 'queued', None))
+    status = json.loads(run(tmp_path, api, LIVE, '--json'))
+    assert status['main_head'] == GAME and status['head_verdict'] == f'held: CI is running for {OLDER[:12]}'
+
+
 def test_a_game_over_a_red_kit_commit_is_held(tmp_path):
     # CI runs `amp` for a change to the arcade kit, which is outside amp/. Red
     # there holds the next game, though the amp/ commit under both is green.

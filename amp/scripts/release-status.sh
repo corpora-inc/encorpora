@@ -37,7 +37,8 @@
 # finished: held, and the poll passes over the game. The run finished with a
 # verdict and ran no `amp`: on another game, green or red, the commit before
 # it is asked; on a commit that changes this directory (a film lesson), held,
-# because CI checked nothing for a change to the app. At most 10 are asked.
+# because CI checked nothing for a change to the app. As many are asked as
+# are searched (AMP_STATUS_SCAN).
 # A red or pending commit keeps its own verdict.
 set -euo pipefail
 repo=corpora-inc/encorpora
@@ -135,7 +136,7 @@ verdict() {
         | all($names[]; . as $n | $got | index($n));
       def without($names): all(.results[]; (.name as $n | $names | index($n) | not) or .result == "skipped");
     [.[] | select(.event == "push")] as $pushes
-    | (if any($pushes[]; has($app; ["success"])) then "passed"
+    | (if any($pushes[]; .status == "completed" and has($app; ["success"])) then "passed"
        elif any($pushes[].results[]; (.name as $n | $app | index($n)) and (.result as $r | $bad | index($r))) then "failed"
        elif any($pushes[]; .status != "completed") then "pending"
        elif any($pushes[]; without($app) and has($required - $app; ["success"] + $bad)) then "none"
@@ -170,8 +171,8 @@ judge() {
     printf '%s\t%s\n' "$text" "$at"; return
   fi
   names=$(jq -r 'join(", ")' <<<"$app_checks")
-  # The release commits before it, newest first, at most 10.
-  for under in $(jq -r --argjson i "$i" '.[$i + 1:$i + 11][].sha' <<<"$commits"); do
+  # The release commits before it, newest first, as many as are searched.
+  for under in $(jq -r --argjson i "$i" --argjson n "$scan" '.[$i + 1:$i + 1 + $n][].sha' <<<"$commits"); do
     line=$(judge_own "$under" push)
     via=$(field 4 "$line")
     case "$(field 3 "$line")" in
