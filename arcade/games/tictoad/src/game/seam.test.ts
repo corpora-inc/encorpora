@@ -12,6 +12,7 @@ import { MOON, MOON_BOARDS, moonKind, playGame, PondGame, PONDS } from "../core/
 import { CHILDREN } from "../core/toad.ts"
 import { fullSave } from "../full.ts"
 import { type Kept, lostTo, playPond, SAVE, totalFlies } from "../save.ts"
+import { HANDS, lived, TRYING, watcher } from "../sim/trying.ts"
 import { visits } from "../sim/visits.ts"
 import { WARDROBE } from "../wardrobe.ts"
 import { BASKET_EVERY, Seam } from "./seam.ts"
@@ -62,17 +63,12 @@ test("a win is a firefly, reported, and the toad begins the next; a loss makes i
   assert.deepEqual(of("report")[0]?.input, { name: "game-over", pond: 1, result: "won" })
   assert.equal(of("round.begin").length, of("round.end").length)
   assert.equal(seam.open(0, 3).first, 2)
-  // Three rows for the toad, against a child who stopped one of them.
-  const game = (moves: number[]) => PondGame.from(0, 1, 0, { seed: 1, side: 0, ease: 0, moves, undone: 0, hints: 0 }) as PondGame
-  const beaten = game([4, 0, 8, 2, 1, 6, 5, 3])
+  // Three rows for the toad.
+  const beaten = PondGame.from(0, 1, 0, { seed: 1, side: 0, ease: 0, moves: [0, 4, 1, 2, 8, 6], undone: 0, hints: 0 }) as PondGame
   assert.equal(beaten.match.over, 1)
   for (let i = 0; i < 3; i++) seam.finish(beaten)
   assert.equal(lostTo(seam.save, 0), 3)
   assert.equal(seam.open(0, 3).match.ease, 2)
-  // One who does not look meets the toad it met at first, and no sleepier.
-  seam.finish(game([0, 4, 1, 2, 8, 6]))
-  assert.equal(lostTo(seam.save, 0), 4)
-  assert.equal(seam.open(0, 3).match.ease, 0)
   assert.equal(seam.open(0, 3).first, 1)
 })
 
@@ -128,24 +124,45 @@ test("with points and problems off the game is whole", async () => {
   assert.ok(seam.rack.shop("bloom").some((e) => e.item.earn && e.have), "a look earned by play")
 })
 
-test("sixty visits: a child who looks wins well more than one who only presses pads, and every one of them wins now and then", async () => {
-  const won = async (child: "inOrder" | "mindless" | "careless" | "middling" | "careful") => {
-    const { record } = await visits(child, 60)
-    let dry = 0
-    let longest = 0
-    for (const r of record) {
-      dry = r[0] > 0 ? 0 : dry + 1
-      longest = Math.max(longest, dry)
-    }
-    return { n: record.reduce((sum, r) => sum + r[0], 0), longest }
+test("children who try in reading order win as often as before any toad minded how a hand moves", async () => {
+  for (const { name, play, before } of TRYING) {
+    const { first, all, longest } = await lived(play, 40, 10)
+    const what = `${name}: ${first} and ${all}, was ${before.join(" and ")}`
+    assert.ok(first >= before[0] - 5 && all >= before[1] - 5, what)
+    assert.ok(longest <= 3, `${what}; ${longest} visits running without a win`)
   }
-  const [inOrder, mindless, careless, middling, careful] = [await won("inOrder"), await won("mindless"), await won("careless"), await won("middling"), await won("careful")]
-  const all = JSON.stringify({ inOrder, mindless, careless, middling, careful })
-  for (const idle of [inOrder, mindless]) {
-    assert.ok(careless.n >= idle.n + 30, all)
-    assert.ok(idle.longest <= 9, all)
+})
+
+test("sixty visits: every hand that does not look wins less than a careless child, and none goes long without a win", async () => {
+  const careless = await lived("careless", 4, 60)
+  for (const [name, hand] of Object.entries(HANDS)) {
+    const { all, longest } = await lived(hand, 4, 60)
+    assert.ok(all <= careless.all - 3, `${name}: ${all}, and the careless child ${careless.all}`)
+    assert.ok(longest <= 3, `${name}: ${longest}`)
   }
-  assert.ok(middling.n >= careless.n - 5 && careful.n >= middling.n + 20, all)
+})
+
+test("sixty visits: the same child wins more once it watches the toad's eyes", async () => {
+  const [with_, without] = [await lived(watcher(true), 3, 60), await lived(watcher(false), 3, 60)]
+  assert.ok(with_.all >= without.all + 6, `${with_.all} and ${without.all}`)
+})
+
+test("a stopped row keeps a toad sleepy after a win; two visits without a win lead home to a toad fast asleep", async () => {
+  const { seam } = await ready()
+  const game = (pond: number, moves: number[]) => PondGame.from(pond, 1, 0, { seed: 1, side: 0, ease: 0, moves, undone: 0, hints: 0 }) as PondGame
+  const beaten = game(0, [0, 4, 1, 2, 8, 6])
+  for (let i = 0; i < 3; i++) seam.finish(beaten)
+  // 4, 0, 5, 3: the toad wants 6. The child stops it there, and wins.
+  const seen = game(0, [4, 0, 5, 3, 6, 1, 2])
+  assert.equal(seen.match.over, 0)
+  seam.finish(seen)
+  assert.equal(lostTo(seam.save, 0), 3)
+  seam.finish(game(0, [0, 3, 1, 4, 2]))
+  assert.equal(lostTo(seam.save, 0), 2)
+  seam.save.pond = 1
+  for (let i = 0; i < 10; i++) seam.finish(beaten)
+  assert.equal(playPond(seam.save), 0)
+  assert.equal(seam.open(0, 3).level, 0)
 })
 
 test("the Moon Pond deals every board before any comes again, and never the same twice running", async () => {
@@ -218,7 +235,7 @@ test("the toads name no amount of time or points, and say what comes often in a 
     assert.ok(line.length <= 36, `${line} (${line.length})`)
   }
   assert.equal(new Set(all).size, all.length)
-  for (const v of [TITLES.lost, TITLES.shared, WORDS.again, WORDS.mineAgain, WORDS.guessed, WORDS.blocked]) assert.ok(v.length >= 12, v[0])
+  for (const v of [WORDS.startSinks, WORDS.startFour, TITLES.lost, TITLES.shared, WORDS.again, WORDS.mineAgain, WORDS.blocked]) assert.ok(v.length >= 12, v[0])
   for (const often of ["start", "won", "lost"] as const) assert.ok(WORDS[often].length >= 12, often)
   assert.deepEqual([HELLO.length, VOICES.length], [PONDS.length, PONDS.length])
   for (const v of VOICES) assert.ok(v.start.length + v.won.length + v.lost.length >= 6)

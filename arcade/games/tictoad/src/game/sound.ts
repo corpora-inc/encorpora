@@ -9,10 +9,15 @@ import { SCORE } from "../../../../parts/music/scores/tictoad.ts"
 type State = "title" | "play" | "problem" | "shelf"
 
 const CROAKS = [2, 7, 4, 1, 0, 5, 3, 6] as const
+/** Each toad's own rhythm, by the order of the ponds. */
+const CRIES = ["croak", "croakSkitter", "croakGlub", "croakWallow", "croakMoss", "croakThistle", "croakNinepence", "croakMoonwart"] as const
+/** The ways each ending is played: they take turns. */
+const ENDS = { 1: ["win", "winOver", "winRound"], 2: ["lost", "lostSlow", "lostHop"], 3: ["shared", "sharedTurn"] } as const
 
 export class Sound {
   private readonly band: Music<keyof typeof SCORE.states & string, keyof typeof SCORE.cues & string, keyof typeof SCORE.sounds & string>
   private at: State | null = null
+  private readonly ended = { 1: 0, 2: 0, 3: 0 }
   constructor(arcade: Arcade) {
     this.band = Music.of(arcade, SCORE)
   }
@@ -35,7 +40,7 @@ export class Sound {
   }
   /** Each toad has its own note under its croak. */
   croak(who: number): void {
-    this.band.sound("croak")
+    this.band.sound(CRIES[who] ?? "croak")
     this.band.sound("snail", { degree: CROAKS[who] ?? 0, weight: 0.4 })
   }
   /** The k-th pad of a winning row. */
@@ -59,7 +64,8 @@ export class Sound {
   }
   /** Each flourish leads back to the play by itself. */
   over(winner: 1 | 2 | 3): void {
-    this.band.cue(winner === 1 ? "win" : winner === 2 ? "lost" : "shared")
+    const ways = ENDS[winner]
+    this.band.cue(ways[this.ended[winner]++ % ways.length] as (typeof ways)[number])
     this.at = "play"
   }
   gift(): void {

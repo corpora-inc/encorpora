@@ -7,7 +7,7 @@ import { afterMatch, easeOf } from "../../../../parts/turns/index.ts"
 import { type Item, itemKey, Rack } from "../../../../parts/wardrobe/index.ts"
 import { type Pebble, PEBBLES, pebbleBit, pebblesFor } from "../core/pebbles.ts"
 import { guestsAt } from "../core/guests.ts"
-import { easeFor, FLIES, looked, MOON, MOON_BOARDS, moonKind, PondGame, PONDS } from "../core/ponds.ts"
+import { easeFor, FLIES, MOON, MOON_BOARDS, moonKind, PondGame, PONDS, stopsIn } from "../core/ponds.ts"
 import { fliesAt, GAMES, lostTo, mothsAt, pondOpen, SAVE, type SaveData } from "../save.ts"
 import { WARDROBE } from "../wardrobe.ts"
 
@@ -59,7 +59,7 @@ export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.j
       const kind = this.dealt()
       while (moonKind(seed) !== kind) seed = (seed + 1) >>> 0
     }
-    return PondGame.open(pond, s.led[pond] === 1 ? 2 : 1, flies, { seed, ease: easeFor(pond, flies, easeOf(s.lost, (PONDS[pond] as { id: string }).id), s.blind[pond] !== 1) })
+    return PondGame.open(pond, s.led[pond] === 1 ? 2 : 1, flies, { seed, ease: easeFor(easeOf(s.lost, (PONDS[pond] as { id: string }).id), s.dry) })
   }
   /** The Moon Pond's next board: each of them once before any comes again, and never the same twice running. */
   private dealt(): number {
@@ -121,9 +121,13 @@ export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.j
     if (winner === 1) s.wins[pond] = (s.wins[pond] ?? 0) + 1
     if (winner === 3) s.shares[pond] = (s.shares[pond] ?? 0) + 1
     s.ties[pond] = winner === 3 ? Math.min(99, (s.ties[pond] ?? 0) + 1) : 0
+    // Every loss eases the toad for the next one, whoever lost it and however; a win takes one back, but not a win
+    // in which one of its rows was stopped: a toad that was seen through stays as sleepy as it was.
     // Two shared in a row ease the toad as a loss does: nobody is getting anywhere.
-    afterMatch(s.lost, (PONDS[pond] as { id: string }).id, winner === 1 ? "won" : winner === 2 || (winner === 3 && (s.ties[pond] ?? 0) % 2 === 0) ? "lost" : "draw")
-    s.blind[pond] = looked(m) ? 0 : 1
+    afterMatch(s.lost, (PONDS[pond] as { id: string }).id, winner === 1 ? (stopsIn(m) > 0 ? "draw" : "won") : winner === 2 || (winner === 3 && (s.ties[pond] ?? 0) % 2 === 0) ? "lost" : "draw")
+    // One who has lost a few there and did stop a row gets a step more: that is a child finding out how it is done.
+    if (winner === 2 && stopsIn(m) > 0 && lostTo(s, pond) > 2) afterMatch(s.lost, (PONDS[pond] as { id: string }).id, "lost")
+    s.dry = winner === 1 ? 0 : s.dry + 1
     s.led[pond] = winner === 1 ? 1 : winner === 2 ? 0 : m.first === 1 ? 1 : 0
     if (pond === MOON) {
       s.run = winner === 2 ? 0 : s.run + 1

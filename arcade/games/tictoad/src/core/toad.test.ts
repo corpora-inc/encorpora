@@ -4,7 +4,7 @@ import { test } from "node:test"
 import { firstIsKind, hintDoesNotPlay, ofMatch, playChildren, thinkingPays } from "../../../../parts/children/index.ts"
 import { Rng } from "../../../../parts/rng/index.ts"
 import { Board } from "./board.ts"
-import { childMove, easeFor, FLIES, levelFor, looked, NINE_PACE, playGame, PondGame, PONDS, rulesFor, toadPlays } from "./ponds.ts"
+import { childMove, FLIES, levelFor, NINE_PACE, playGame, PondGame, PONDS, rulesFor, toadPlays } from "./ponds.ts"
 import { adviser, CHILDREN, type ChildName, hintFor, lostAlready, mindOf, MOST_WITS, turnRules, witsOf } from "./toad.ts"
 
 /** The share of games a child wins, and loses, half of them begun by each side. */
@@ -64,31 +64,48 @@ test("one key held, pads pressed in order, or every hand followed: thinking beat
   }
 })
 
-test("the first free pad pressed every time wins at least ten in a hundred fewer than a careless child's play, at every pond", () => {
-  for (const [i, p] of PONDS.entries()) {
-    const inOrder = share(i, 0, "inOrder", 200).won
-    const careless = share(i, 0, "careless", 200).won
-    assert.ok(inOrder <= careless - 0.1, `${p.id}: ${inOrder} and ${careless}`)
+test("a row is stopped as often whichever way it lies and whichever end it is begun from", () => {
+  // Not Dollop: half asleep, it likes the first empty pad there is, whoever wants it.
+  for (const [pond, ways] of [
+    [1, [[0, 1, 2], [2, 1, 0], [3, 4, 5], [8, 7, 6], [0, 3, 6], [8, 5, 2], [0, 4, 8], [6, 4, 2]]],
+    [3, [[0, 1, 2], [3, 2, 1], [4, 5, 6], [15, 14, 13], [0, 4, 8], [12, 8, 4], [0, 5, 10], [15, 10, 5]]],
+  ] as const) {
+    const shares = ways.map(([one, two, three]) => {
+      let [sat, all] = [0, 0]
+      for (let seed = 1; seed <= 600; seed++) {
+        const m = PondGame.open(pond, 1, 0, { seed: seed * 7919, ease: 0 })
+        if (!m.board.can(one)) continue
+        m.match.play(one)
+        toadPlays(m)
+        if (!m.board.can(two) || !m.board.can(three) || m.board.fly === two || m.board.fly === three) continue
+        m.match.play(two)
+        if (m.board.turn !== 2 || m.board.winner !== 0) continue
+        all += 1
+        if (toadPlays(m) === three) sat += 1
+      }
+      return sat / all
+    })
+    assert.ok(Math.max(...shares) - Math.min(...shares) <= 0.1, `${PONDS[pond]?.id}: ${shares.map((x) => x.toFixed(2)).join()}`)
   }
-  // And it is not shut out where a small child begins.
-  assert.ok(share(0, 0, "inOrder", 200).won > 0.2)
 })
 
-test("a toad reads a hand that goes pad after pad, from either end, and no other", () => {
-  const at = (...moves: number[]) => moves.reduce((b, m) => b.after(m), new Board({ size: 5, need: 4 }, 1))
-  assert.equal(at(0, 12, 1).guess(), 2)
-  assert.equal(at(24, 12, 23).guess(), 22)
-  assert.equal(at(6, 12, 7, 20, 8).guess(), 9)
-  assert.equal(at(12, 0, 7).guess(), -1)
-  assert.equal(at(0, 12).guess(), -1)
-})
-
-test("a toad gives way below where it began only for a child who looks", () => {
-  assert.equal(easeFor(4, 0, 3, true), 3)
-  assert.equal(easeFor(4, 0, 3, false), 0)
-  assert.ok(levelFor(4, 4, easeFor(4, 4, 6, false)) >= (PONDS[4]?.wits ?? 0))
-  const played = (child: ChildName) => Array.from({ length: 200 }, (_, s) => looked(playGame(PondGame.open(3, 1, 1, { seed: s * 31, ease: 0 }), CHILDREN[child]))).filter(Boolean).length
-  assert.ok(played("middling") > 160 && played("careless") > played("inOrder") + 25, `${played("middling")}, ${played("careless")}, ${played("inOrder")}`)
+test("a toad whose row was stopped loses its thread, and one whose row was left open goes for it", () => {
+  const after = (moves: readonly number[]) => moves.reduce((b, m) => b.after(m), new Board({ size: 4, need: 3 }, 1))
+  /** How often a toad so awake makes a row it could. */
+  const takes = (b: Board, level: number) => {
+    let n = 0
+    for (let k = 0; k < 400; k++) if (b.finishes(mindOf(b, witsOf(level), new Rng(k)).decide(), 2)) n += 1
+    return n / 400
+  }
+  // Its snails at 0 and 1 want 2. The child leaves it.
+  const open = after([15, 0, 14, 1, 7])
+  assert.deepEqual([open.open, open.startled], [true, 0])
+  assert.ok(takes(open, 2.6) > 0.85, "its eyes did not lie")
+  // The child stops that one, and the toad has another.
+  const stopped = after([15, 0, 14, 1, 7, 5, 2])
+  assert.deepEqual([stopped.startled, stopped.finishes(9, 2)], [1, true])
+  assert.ok(takes(stopped, 2.6) < 0.1)
+  assert.ok(takes(stopped, MOST_WITS) > 0.7, "a bright toad has its wits about it again at once")
 })
 
 test("Nine Ponds is over in two minutes at a child's pace", () => {
@@ -218,8 +235,7 @@ test("the same game is answered the same way, and the brightest still overlooks 
   const wits = witsOf(MOST_WITS)
   assert.ok(wits.see < 1 && wits.guard < 1 && wits.plan < 1)
   let missed = 0
-  // Pressed from the middle outward: pad after pad it would be read, which is another thing (`guess`).
-  const b = [1, 4, 0].reduce((x, m) => x.after(m), new Board({ size: 3, need: 3 }, 1))
+  const b = [0, 4, 1].reduce((x, m) => x.after(m), new Board({ size: 3, need: 3 }, 1))
   for (let seed = 0; seed < 400; seed++) {
     const mind = mindOf(b, { ...wits, plan: 0 }, new Rng(seed))
     if (mind.decide() !== 2) missed += 1

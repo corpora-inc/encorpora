@@ -22,6 +22,8 @@ export type Wits = {
   readonly depth: number
   /** Never leaves the child with no way to save the game. */
   readonly gentle: boolean
+  /** The chance, move by move, that it is still lost once its row has been stopped. A bright toad has its wits about it again at once. */
+  readonly flusters?: number
 }
 /** A toad's own way of playing, on top of how bright it is. */
 export type Manner = {
@@ -41,7 +43,7 @@ const mix = (a: number, b: number, t: number) => a + (b - a) * t
 export function witsOf(level: number): Wits {
   const w = Math.max(0, Math.min(MOST_WITS, level))
   const t = w / MOST_WITS
-  return { see: mix(0.16, 0.97, t ** 0.7), guard: mix(0.08, 0.94, t ** 0.85), plan: mix(0, 0.85, t), depth: w < 3 ? 1 : w < 6 ? 2 : w < 9 ? 3 : 4, gentle: w < 1.5 }
+  return { see: mix(0.05, 0.97, t ** 0.7), guard: mix(0.12, 0.94, t ** 0.85), plan: mix(0, 0.85, t), depth: w < 3 ? 1 : w < 6 ? 2 : w < 9 ? 3 : 4, gentle: w < 1.5, flusters: Math.max(0.1, Math.min(1, (6.5 - w) / 3.5)) }
 }
 
 /** Positions a toad looks at, at most. */
@@ -111,19 +113,21 @@ export function lostAlready(board: Board): boolean {
   return (search.scores[0]?.score ?? 0) <= -PROVEN
 }
 
-/** How often a hand that goes pad after pad wakes a toad right up. */
-const WAKES = 0.5
+
+/** For so many of its own moves a toad may be lost after its row was stopped (`Wits.flusters`). */
+const FLUSTER = 9
 
 /** One of these at work on a move: a toad, or a simulated child. `rng` is the move's own: the same seed errs the same way. */
 export function mindOf(board: Board, wits: Wits, rng: Rng, manner: Manner = PLAIN): Thinker<number> {
   const side = board.turn
   const legal = board.legal()
-  // A hand that goes pad after pad is easy to read, and as often as not it wakes the sleepiest toad: that one overlooks nothing, and sits where the hand goes next.
-  const guess = side === 2 ? board.guess() : -1
-  const wakes = guess >= 0 && rng.chance(WAKES)
-  const sees = rng.chance(wits.see + manner.see) || wakes
-  const guards = rng.chance(wits.guard + manner.guard) || wakes
-  const plans = rng.chance(wits.plan)
+  // A toad that has been seen through loses its thread: that is what watching its eyes is worth.
+  const lost = side === 2 && board.startled > 0 && board.startled <= FLUSTER && rng.chance(wits.flusters ?? 0)
+  // Its eyes do not lie: a row it was seen wanting, and that was left open, it goes for. Only a toad half asleep forgets.
+  const see = wits.see + manner.see
+  const sees = !lost && rng.chance(side === 2 && board.open ? see + (1 - see) * (wits.gentle ? 0.3 : 0.9) : see)
+  const guards = !lost && rng.chance(wits.guard + manner.guard)
+  const plans = !lost && rng.chance(wits.plan)
   // On nine boards a small one is worth having, and is not the game: one who plans weighs it with the rest.
   const atOnce = !(plans && board.rules.nine)
   const mine = legal.filter((c) => board.finishes(c, side))
@@ -134,7 +138,6 @@ export function mindOf(board: Board, wits: Wits, rng: Rng, manner: Manner = PLAI
     if (seen === mine) return rng.pick(mine)
     let pick: number
     if (seen) pick = rng.pick(seen)
-    else if (guess >= 0) pick = guess
     else if (search) pick = pickOf(search.scores, { blur: 0, slip: 0 }, rng)
     else {
       // Where it likes: what it did not see, it does not play by luck.

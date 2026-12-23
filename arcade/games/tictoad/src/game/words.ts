@@ -5,13 +5,11 @@ import type { Fact } from "../core/facts.ts"
 
 export const WORDS = {
   start: ["Ready when you are.", "Nice evening for it.", "I like your flower.", "Three in a row, was it?", "I had a fly for lunch.", "The water is warm.", "Let us see, then.", "Hello again, hello.", "Mind the splash.", "I washed my snails.", "Plop away.", "A good pond, this."],
-  startSinks: ["Three each. The oldest sinks.", "Mind: the old ones go under.", "We keep three each here."],
-  startFour: ["Four in a row here.", "Four, on this pond.", "A big one. Four in a row!", "It takes four here.", "Count with me: four.", "Lots of room. Four!"],
+  startSinks: ["Three each. The oldest sinks.", "Mind: the old ones go under.", "We keep three each here.", "The fourth one sinks the first.", "It leans, and then it goes.", "Old ones to the bottom!", "Only three stay up.", "Down goes the oldest. Plip!", "Watch for the one that leans.", "Three afloat, and no more.", "Which of yours goes next?", "This pond never fills."],
+  startFour: ["Four in a row here.", "Four, on this pond.", "A big one. Four in a row!", "It takes four here.", "Count with me: four.", "Lots of room. Four!", "One, two, three, and one more.", "Three will not do here.", "Four of them, side by side.", "Long rows on this pond.", "Bring four flowers.", "Four makes a row here."],
   blocked: ["Oh! You saw that.", "You spotted it!", "That was my pad.", "Bother. Good eyes.", "You were too awake.", "I wanted that pad.", "Well stopped.", "Hmm! Not there, then.", "You were looking!", "My row! Good eyes.", "And I was so near.", "You read my face."],
   again: ["The dragonfly! Go again.", "Two hops for you.", "Off it goes. Your turn still.", "Lucky wings! Again.", "One more for you.", "Again, again!", "Zzzip! Still you.", "You landed on it. Go on!", "A free hop!", "It likes your flower. Again!", "Up it flies. You go.", "Buzz! Once more, you."],
   mineAgain: ["Dragonfly! I go again.", "Two hops for me.", "Wings! Me again.", "I get one more.", "Buzz! Still me.", "I landed on it. My go.", "A free hop for the toad.", "Off it flies. I stay.", "Missed lunch. I go again.", "Once more, me.", "It tickled! My turn still.", "Hop, and hop."],
-  /** The child went pad after pad, and the toad sits where the next one would be. */
-  guessed: ["I guessed that pad!", "Pad after pad? I sit here.", "I knew where you were going.", "Next one along? Mine.", "I can count pads too.", "Surprise me!", "In a line, one by one? Hop!", "I saw you coming.", "Along you go. Here I am!", "Try a pad I cannot guess.", "This one was next, was it?", "I sat in your way."],
   won: ["You did it! I am clapping.", "What a row!", "That was a good one.", "You beat me fair.", "I did not stop that.", "Splendid. Splash!", "Your row, your pond.", "My snails are cheering.", "Croak! You won.", "I shall think about that.", "All in a row, too.", "Show me that again!"],
   lost: ["My row this time.", "Another? I am not tired.", "That one was mine.", "I got there first.", "Good game. Again?", "My snails lined up.", "Watch my eyes next time.", "A row for the toad.", "That was fun.", "I like playing you.", "Phew. That was thinking.", "One for me."],
   /** Only when it is: a sinking game stopped because it would go on for ever. */
@@ -63,7 +61,7 @@ export const CARDS = {
 export const TITLES = {
   won: ["You won!", "Your row!", "Hop hooray!", "Lovely!", "In a row!", "Got it!", "Splash!", "Yes!", "What a hop!", "Well hopped!", "Ta-da!", "Blooming!"],
   lost: ["Toad's row", "Toad got it", "Plop!", "The toad this time", "Snails in a row", "One for the toad", "Glub!", "Toad hops home", "Slimy but fair", "The snails have it", "Ribbit!", "Toad's turn to win"],
-  shared: ["Shared!", "Side by side", "A tie!", "Even!", "You both held on", "Nobody's row", "Half each", "Two winners", "Flower and snail", "All square", "A pond for two", "Friends' ending"],
+  shared: ["Shared!", "Side by side", "A tie!", "Even!", "You both held on", "Nobody's row", "Half each", "Nose to nose", "Flower and snail", "All square", "A pond for two", "Friends' ending"],
 } as const
 
 /** What a card says of the game itself (core/facts.ts). A win is told by how it was won (core/pebbles.ts). */

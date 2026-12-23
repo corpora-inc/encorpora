@@ -359,7 +359,7 @@ export function drawGuest(g: G, id: GuestId, r: number, time: number): void {
 
 export type HatId = "none" | "leaf" | "acorn" | "bow" | "shell" | "party" | "daisies" | "crown"
 export type Mood = "calm" | "think" | "want" | "glad" | "gasp" | "proud"
-export type Face = { readonly gazeX: number; readonly gazeY: number; /** 1 open, 0 shut. */ readonly lids: number; readonly mood: Mood; readonly breath: number; readonly tongue: boolean }
+export type Face = { readonly gazeX: number; readonly gazeY: number; /** 1 open, 0 shut. */ readonly lids: number; readonly mood: Mood; readonly breath: number; readonly tongue: boolean; /** Off the ground: its shadow is drawn where that is (`drawShade`). */ readonly aloft?: boolean }
 
 /** A hat over 0, 0, about 2r wide. */
 export function drawHat(g: G, id: HatId, r: number): void {
@@ -472,6 +472,10 @@ export function eyesOf(who: number): { readonly top: number; readonly foot: numb
 /** Where the tongue comes from, as a share of the toad's size over its seat. */
 export const mouthOf = (who: number): number => -(BUILDS[who] as Build).h * 0.58
 
+/** What toad `who` throws on the ground at 0, 0. */
+export function drawShade(g: G, who: number, r: number): void {
+  oval(g, 0, r * 0.05, r * ((BUILDS[who] as Build).w + 0.2), r * 0.16, "rgba(0, 20, 20, 0.3)")
+}
 /** Toad `who`, sitting with its seat at 0, 0. */
 export function drawToad(g: G, who: number, r: number, face: Face, hat: HatId): void {
   const look = LOOKS[who] as PondLook
@@ -483,7 +487,7 @@ export function drawToad(g: G, who: number, r: number, face: Face, hat: HatId): 
     g.lineWidth = Math.max(1.2, r * 0.045)
     g.stroke()
   }
-  oval(g, 0, r * 0.05, r * (b.w + 0.2), r * 0.16, "rgba(0, 20, 20, 0.3)")
+  if (!face.aloft) drawShade(g, who, r)
   const w = r * (b.w + breath * 0.03)
   const t = r * b.h
   for (const s of [-1, 1]) {

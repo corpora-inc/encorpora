@@ -82,8 +82,14 @@ export const SCORE = defineScore({
 
   cues: {
     win: { on: "now", chord: "[0,2,3]", parts: [{ voice: "logs", phrase: "c0:1 c1:1 c2:1 c3:1 c2:1 c4:1 c3:1 c5!:5", level: -10 }, { voice: "high", phrase: ".:1 c2:1 c3:1 c4:1 c3:1 c5:1 c4:1 c6:5", level: -17, octave: 1 }, { voice: "pit", phrase: ".:7 c0:5", level: -12, octave: -1 }], duck: { by: 4, seconds: 1.6 }, next: "win" },
+    // The same thing said otherwise: they take turns, so no ending is heard twice running.
+    winOver: { on: "now", chord: "[0,2,3]", parts: [{ voice: "logs", phrase: "c3:1 c1:1 c2:1 c0:1 c3:1 c2:1 c4:1 c3+c5!:5", level: -10 }, { voice: "high", phrase: ".:2 c4:1 c2:1 c5:1 c3:1 c4:1 c6:5", level: -17, octave: 1 }, { voice: "pit", phrase: "c0:3 .:4 c0:5", level: -12, octave: -1 }], duck: { by: 4, seconds: 1.6 }, next: "win" },
+    winRound: { on: "now", chord: "[0,2,3]", parts: [{ voice: "logs", phrase: "c0:2 c2:1 c3:2 c1:1 c4:1 c5!:5", level: -10 }, { voice: "high", phrase: "c3:1 .:2 c4:1 .:2 c5:1 c4+c6:5", level: -17, octave: 1 }, { voice: "pit", phrase: ".:3 c0:4 c0:5", level: -12, octave: -1 }], duck: { by: 4, seconds: 1.6 }, next: "win" },
     lost: { on: "now", parts: [{ voice: "croak", phrase: "0:2 0:4", level: -12 }, { voice: "lyre", phrase: "c3:2 c2:2 c1:2 c0:6", level: -13 }], duck: { by: 3, seconds: 1.4 }, next: "loss" },
+    lostSlow: { on: "now", parts: [{ voice: "croak", phrase: ".:3 0:1 0:2 0:3", level: -12 }, { voice: "lyre", phrase: "c2:3 c3:1 c1:3 c0:6", level: -13 }], duck: { by: 3, seconds: 1.4 }, next: "loss" },
+    lostHop: { on: "now", parts: [{ voice: "croak", phrase: "0:1 .:1 0:1 .:3 0:4", level: -12 }, { voice: "lyre", phrase: "c1:2 c3:2 c2:3 c0:6", level: -13 }], duck: { by: 3, seconds: 1.4 }, next: "loss" },
     shared: { on: "now", chord: "[0,2,3]", parts: [{ voice: "logs", phrase: "c0:2 c2:2 c0+c2:6", level: -13 }, { voice: "croak", phrase: ".:4 0:2", level: -15 }], duck: { by: 3, seconds: 1.2 } },
+    sharedTurn: { on: "now", chord: "[0,2,3]", parts: [{ voice: "logs", phrase: "c2:2 c0:2 c1:2 c0+c3:6", level: -13 }, { voice: "croak", phrase: "0:2 .:4 0:2", level: -15 }], duck: { by: 3, seconds: 1.2 } },
     gift: { on: "now", parts: [{ voice: "lyre", phrase: "c1:1 c2:1 c3:1 c4:1 c5:4", level: -12, octave: 1 }], duck: { by: 3, seconds: 1 } },
   },
   sounds: {
@@ -91,7 +97,15 @@ export const SCORE = defineScore({
     place: { phrase: "0:3", voice: "logs", on: "scale", level: -10, body: { voice: "plop", level: -15 } },
     // The toad's answer comes from the pit.
     snail: { phrase: "0:3", voice: "pit", on: "scale", level: -11, body: { voice: "croak", level: -17 } },
-    croak: { phrase: "0:2 0:3", voice: "croak", on: "drum", level: -13 },
+    // Eight toads, eight ways to croak.
+    croak: { phrase: "0:4 0:5", voice: "croak", on: "drum", level: -13 },
+    croakSkitter: { phrase: "0:1 0:1 0:1 0:2", voice: "croak", on: "drum", level: -14 },
+    croakGlub: { phrase: "0:3 0:1 0:3", voice: "croak", on: "drum", level: -13 },
+    croakWallow: { phrase: "0:6", voice: "croak", on: "drum", level: -12 },
+    croakMoss: { phrase: "0:5 0:1 0:4", voice: "croak", on: "drum", level: -12 },
+    croakThistle: { phrase: "0:1 0:3 0:1 0:3", voice: "croak", on: "drum", level: -13 },
+    croakNinepence: { phrase: "0:2 0:2 0:3", voice: "croak", on: "drum", level: -13 },
+    croakMoonwart: { phrase: "0:2 0:4 0:1 0:4", voice: "croak", on: "drum", level: -14 },
     row: { phrase: "0:1", voice: "high", on: "chord", level: -16, octave: 1 },
     fly: { phrase: "3:1 4:1 5:1 7:2", voice: "high", on: "scale", level: -17, octave: 1 },
     sink: { phrase: "2~:2 0:2", voice: "reed", on: "scale", level: -21 },

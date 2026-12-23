@@ -45,19 +45,19 @@ export const PONDS: readonly Pond[] = [
   // child who thinks can count on it; one who only presses the next pad cannot.
   { id: "home", name: "Home Pond", toad: "Dollop", rules: { size: 3, need: 3 }, opens: 0, wits: 0, wakes: 1.3, manner: { see: 0, guard: 0, bumbles: true, likes: (b, c) => (c === b.legal()[0] ? 5 : 1) } },
   // Mad about the dragonfly.
-  { id: "dragonfly", name: "Dragonfly Pond", toad: "Skitter", rules: { size: 3, need: 3, dragonfly: true }, opens: 1, wits: 0.8, wakes: 1.3, manner: { see: 0.05, guard: -0.05, likes: (b, c) => (c === b.fly ? 12 : corner(b, c) ? 2 : 1) } },
+  { id: "dragonfly", name: "Dragonfly Pond", toad: "Skitter", rules: { size: 3, need: 3, dragonfly: true }, opens: 1, wits: 0.8, wakes: 1.3, manner: { see: 0.05, guard: 0.05, likes: (b, c) => (c === b.fly ? 12 : corner(b, c) ? 2 : 1) } },
   // A copycat: next to wherever the child went.
   { id: "sinking", name: "Sinking Pond", toad: "Glub", rules: { size: 3, need: 3, sinks: true }, opens: 3, wits: 1.6, wakes: 1.3, manner: { see: -0.05, guard: 0.05, likes: (b, c) => (beside(b, c, 1) ? 4 : 1) } },
   // Sits in the middle.
-  { id: "wide", name: "Wide Pond", toad: "Wallow", rules: { size: 4, need: 3, reeds: 2 }, opens: 6, wits: 2.6, wakes: 1.4, polite: true, manner: { see: 0, guard: 0, likes: (b, c) => (fromMiddle(b, c) < 1 ? 6 : 1) } },
+  { id: "wide", name: "Wide Pond", toad: "Wallow", rules: { size: 4, need: 3, reeds: 2 }, opens: 6, wits: 2.6, wakes: 1.4, polite: true, manner: { see: 0, guard: 0.2, likes: (b, c) => (fromMiddle(b, c) < 1 ? 6 : 1) } },
   // Stops nearly everything, slow to pounce.
-  { id: "big", name: "Big Pond", toad: "Old Moss", rules: { size: 5, need: 4 }, opens: 9, wits: 2.2, wakes: 1.3, manner: { see: -0.12, guard: 0.12, likes: (b, c) => (beside(b, c, 1) ? 3 : 1) } },
+  { id: "big", name: "Big Pond", toad: "Old Moss", rules: { size: 5, need: 4 }, opens: 9, wits: 2.2, wakes: 1.3, manner: { see: -0.12, guard: 0.2, likes: (b, c) => (beside(b, c, 1) ? 3 : 1) } },
   // Always after a row of its own.
-  { id: "reed", name: "Reed Pond", toad: "Thistle", rules: { size: 5, need: 4, reeds: 3, dragonfly: true }, opens: 13, wits: 2.6, wakes: 1.3, manner: { see: 0.1, guard: -0.15, likes: (b, c) => (beside(b, c, 2) ? 5 : 1) } },
+  { id: "reed", name: "Reed Pond", toad: "Thistle", rules: { size: 5, need: 4, reeds: 3, dragonfly: true }, opens: 13, wits: 2.6, wakes: 1.3, manner: { see: 0.1, guard: 0.2, likes: (b, c) => (beside(b, c, 2) ? 5 : 1) } },
   // Collects corners.
   { id: "nine", name: "Nine Ponds", toad: "Ninepence", rules: { size: 3, need: 3, nine: true }, opens: 17, wits: 1.6, wakes: 1.4, manner: { see: 0, guard: 0, likes: (b, c) => (corner(b, c) ? 4 : 1) } },
   // A mirror.
-  { id: "moon", name: "Moon Pond", toad: "Moonwart", rules: { size: 3, need: 3 }, opens: 22, wits: 3, wakes: 1.2, manner: { see: 0, guard: 0, likes: (b, c) => (mirrored(b, c) ? 9 : 1) } },
+  { id: "moon", name: "Moon Pond", toad: "Moonwart", rules: { size: 3, need: 3 }, opens: 22, wits: 3, wakes: 1.2, manner: { see: 0, guard: 0.2, likes: (b, c) => (mirrored(b, c) ? 9 : 1) } },
 ]
 export const POND_COUNT = PONDS.length
 export const MOON = POND_COUNT - 1
@@ -93,29 +93,16 @@ export const levelFor = (pond: number, flies: number, ease: number): number => {
   const p = pondAt(pond)
   return Math.max(0, Math.min(MOST_WITS, p.wits + flies * p.wakes) - ease * 1.9)
 }
-/**
- * How much of its ease a toad gives. A child who looks (stops a row, or takes
- * its own) and still loses meets a toad as sleepy as it takes. One who only
- * presses pads meets the toad as it was at first, and no sleepier: else not
- * looking would win as often as looking.
- */
-export const easeFor = (pond: number, flies: number, ease: number, looks: boolean): number => (looks ? ease : Math.min(ease, Math.floor((Math.min(MOST_WITS, pondAt(pond).wits + flies * pondAt(pond).wakes) - pondAt(pond).wits) / 1.9)))
-/** Whether the child looked, in a game that is over: at a third at least of the turns where a row could be made or stopped, it was. */
-export function looked(m: PondGame): boolean {
-  let could = 0
-  let did = 0
-  for (const [i, move] of m.match.moves.entries()) {
-    const b = m.match.history[i] as Board
-    if (b.turn !== 1) continue
-    const free = b.legal()
-    const mine = free.filter((c) => b.finishes(c, 1))
-    const stops = free.filter((c) => b.finishes(c, 2))
-    if (mine.length + stops.length === 0) continue
-    could += 1
-    if (mine.includes(move) || stops.includes(move)) did += 1
-  }
-  return did * 3 >= could
-}
+/** Games without a win, wherever they were played, after which the next toad is as sleepy as a toad can be: two visits. */
+export const DRY = 10
+/** How much of its ease a toad gives: all of it, and as much as there is to a child who has not won for two visits. */
+export const easeFor = (ease: number, dry: number): number => (dry >= DRY ? Math.ceil(MOST_WITS / 1.9) : ease)
+/** How many of the toad's rows the child's pads stopped, in a game that is over. */
+export const stopsIn = (m: PondGame): number =>
+  m.match.moves.filter((move, i) => {
+    const before = m.match.history[i] as Board
+    return before.turn === 1 && before.finishes(move, 2) && (m.match.history[i + 1] as Board).threats(2).length < before.threats(2).length
+  }).length
 /** On nine boards it dawdles less: there are twenty moves of it. */
 export const NINE_PACE = [0.4, 0.3] as const
 const toadAt = (pond: number, flies: number): Opponent<Board, number> => ({ pace: pondAt(pond).rules.nine ? NINE_PACE : [0.6, 0.5], patience: 1.6, mind: (b, { rng, ease }) => mindOf(b, witsOf(levelFor(pond, flies, ease)), rng, pondAt(pond).manner) })
@@ -150,9 +137,12 @@ export class PondGame {
     return this.match.seed
   }
 }
+/** A simulated child who is not one of `CHILDREN`: its pad, for the board it sees. */
+export type Player = (m: PondGame) => number
 /** What a simulated child plays now. */
-export function childMove(m: PondGame, child: Wits): number {
+export function childMove(m: PondGame, child: Wits | Player): number {
   const rng = stream(m.seed, `child ${m.board.count}`)
+  if (typeof child === "function") return child(m)
   if (child === CHILDREN.inOrder) return m.board.legal()[0] as number
   if (child === CHILDREN.mindless) return rng.pick(m.board.legal())
   const mind = mindOf(m.board, child, rng)
@@ -166,7 +156,7 @@ export function toadPlays(m: PondGame): number {
   return cell
 }
 /** A whole game with a simulated child. */
-export function playGame(m: PondGame, child: Wits): PondGame {
+export function playGame(m: PondGame, child: Wits | Player): PondGame {
   while (m.match.over === null) {
     if (m.match.mine) m.match.play(childMove(m, child))
     else toadPlays(m)

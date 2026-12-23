@@ -5,9 +5,11 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 
 import type { Json, LoadResult } from "../../../../kit/src/index.ts"
+import { Rng } from "../../../../parts/rng/index.ts"
 import { fakeArcade, type FakeOptions } from "../../../../parts/seam/fake.ts"
 import { FakeElement, fakePage } from "../../../../parts/shell/page.ts"
-import { PONDS } from "../core/ponds.ts"
+import { type Player, playGame, PondGame, PONDS } from "../core/ponds.ts"
+import { HANDS } from "../sim/trying.ts"
 import { SAVE, type SaveData } from "../save.ts"
 import { startGame } from "./app.ts"
 
@@ -16,6 +18,9 @@ type Hook = { win: () => void; start: (pond: number) => void; at: (cell: number)
 
 /** `drawn`: what the drawing was asked for that is not a number: a hidden fault. */
 function open(load?: Promise<LoadResult>, options: FakeOptions = {}, [innerWidth, innerHeight]: readonly [number, number] = [390, 844]) {
+  // Chance from a seed: the page deals the same games every time a test runs.
+  const rng = new Rng(20261223)
+  Math.random = () => rng.next()
   const page = fakePage()
   Object.assign(globalThis.window, { innerWidth, innerHeight })
   const g: unknown = new Proxy(() => {}, {
@@ -407,16 +412,12 @@ test("a full lantern's trick is seen on the row and again on the card, where it 
 })
 
 test("a lost Nine Ponds is not covered by the lens when the phone is turned", async () => {
-  // Three small boards for the toad, the top row: the child is a move away from seeing it lost.
-  const { page, settle, frames, hook, state, wait } = open(Promise.resolve(saved({ seen: 1023, games: 20, wins: PONDS.map(() => 2) })))
+  // A game the toad wins, kept as it stood before its last move.
+  const lost = Array.from({ length: 200 }, (_, seed) => playGame(PondGame.open(6, 1, 2, { seed, ease: 0 }), HANDS["first free"] as Player)).find((m) => m.board.winner === 2) as PondGame
+  const { page, settle, frames, hook, state, wait } = open(Promise.resolve(saved({ seen: 1023, games: 20, pond: 6, wins: PONDS.map(() => 2), left: [{ pond: 6, first: 1, match: { ...lost.match.data(), moves: lost.match.moves.slice(0, -1) } }] })))
   await settle()
   hook().start(6)
-  for (let k = 0; k < 90 && state().winner === 0; k++) {
-    wait()
-    if (state().winner !== 0) break
-    ;(hook() as unknown as { press: (c: number) => void }).press(state().legal[0] as number)
-    frames(0.5)
-  }
+  wait()
   assert.equal(state().winner, 2)
   assert.equal(state().turn, 1)
   Object.assign(globalThis.window, { innerWidth: 568, innerHeight: 276 })
@@ -478,4 +479,52 @@ test("on nine ponds the arrows stay where a blossom may go, and a window that gr
   Object.assign(globalThis.window, { innerWidth: 1280, innerHeight: 900 })
   ;(hook() as unknown as { relayout: () => void }).relayout()
   assert.equal(state().lens, -1)
+})
+
+test("a whole session by the keys alone: a game won, its trick, its basket, a page, a look, and the next pond", async () => {
+  const { page, settle, frames, hook, state, wait, answers, of, stored } = open(Promise.resolve(saved({ seen: 1023, games: 20, pebbles: 4095, rests: 9, wins: [10, 1, 1, 1, 1, 1, 1, 1], pond: 0 })))
+  await settle()
+  const focused = () => globalThis.document.activeElement as unknown as FakeElement | null
+  const go = () => {
+    page.press("Enter")
+    frames(0.8)
+  }
+  /** Tab to a button, as a child without a pointer does. */
+  const to = (selector: string) => {
+    const el = page.one(selector) as FakeElement
+    assert.ok(el, selector)
+    el.focus()
+    assert.equal(focused(), el, selector)
+    go()
+  }
+  assert.match(focused()?.className ?? "", /play/)
+  go()
+  assert.equal(state().pond, 0)
+  // A pad by the arrows.
+  page.press("ArrowLeft")
+  page.press("Enter")
+  assert.deepEqual(state().moves, [3])
+  wait()
+  hook().win()
+  frames(5)
+  assert.ok(page.one(".round-card"))
+  to(".trick")
+  answers.ask.push({ outcome: "correct", secondsAdded: 0 })
+  to(".offer")
+  await settle()
+  frames(3)
+  assert.ok(page.one(".round-card"), "back at the card by itself")
+  assert.equal(stored<SaveData>()?.gifts.length, 1)
+  page.press("Escape")
+  const home = page.one(".card-actions")?.querySelectorAll("button")[0] as FakeElement
+  if (page.one(".round-card")) {
+    home.focus()
+    go()
+  }
+  to(".tile.looks")
+  assert.ok(page.one(".look-grid"))
+  page.press("Escape")
+  frames(0.8)
+  to(".play")
+  assert.equal(of("round.begin").length, 2)
 })

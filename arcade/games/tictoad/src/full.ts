@@ -11,7 +11,7 @@ export const fullSave = (): SaveData => ({
   shares: PONDS.map((_, i) => i + 2),
   ties: PONDS.map(() => 1),
   lost: { home: 2, big: 4 },
-  blind: PONDS.map((_, i) => (i % 2 ? 1 : 0)),
+  dry: 4,
   led: PONDS.map((_, i) => (i % 2 ? 0 : 1)),
   pond: 4,
   pebbles: 37,

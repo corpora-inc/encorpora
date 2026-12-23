@@ -57,84 +57,110 @@ the smallest phone are told apart.
 `src/core/toad.ts`, on `arcade/parts/turns` and `arcade/parts/search`. It looks
 for its own row, then for the child's, then a few moves ahead, and each of those
 has a chance of not happening: it overlooks things, as a child does. From 0 to
-10, the chance that it sees its own row goes from 16 to 97 in a hundred, the
-child's from 8 to 94, and looking ahead from never to 85, one to four moves
+10, the chance that it sees its own row goes from 5 to 97 in a hundred, the
+child's from 12 to 94, and looking ahead from never to 85, one to four moves
 deep. No toad is ever perfect. The mistakes come from the game's seed.
 
 Asleep (below 1.5: at the Home Pond, until the second firefly), it never makes a move that leaves the child no way out while it
 has another. From the second loss to a toad not yet won back, that toad eases a
-step for each; a win takes back one. Two shared in a row count as a loss. It gives
-way below where it began only for a child who looked in the last game there: who
-stopped a row or took one in at least a third of the turns that offered it.
+step for each; a win takes back one. Two shared in a row count as a loss.
 
-A hand that goes pad after pad (the first free one each time, the last, or the next
-along) can be read. After two such pads the toad sits where the third would go, and
-as often as not it is woken right up for that move. It says that it guessed.
+**What watching is worth.** The eyes tell the truth: a row they have shown and
+the child has left open, an awake toad goes for (nine times in ten; half asleep,
+three). And a toad whose row was stopped is startled: wide-eyed, it has lost its
+thread, and for some moves sees neither its rows nor the child's. The sleepier it
+is, the longer that lasts; a bright one has its wits about it again at once. A win
+in which a row was stopped takes back none of its ease, and a child who has lost a
+few and did stop one gets a step more.
+
+Every loss eases the toad, whoever lost it and however. After ten games without
+a win, two visits, Play leads home, to a toad fast asleep, until there is one. No
+toad knows in what order pads were pressed.
 
 ## The curve
 
 `node tools/strengths.ts`: games won and lost in a hundred by simulated
 children, half begun by each side, with no easing. The mindless one
-presses any pad; the one in order presses the first free pad every time. A test
-holds that one at least ten in a hundred below the careless child at every pond, and
-both of them well behind over sixty visits with easing. Who loses three at a pond
-without looking is led home, to the sleepiest toad. None of them watches the toad's eyes, so a child who does will win
+presses any pad; the one in order presses the first free pad every time. None of them watches the toad's eyes, so a child who does will win
 more.
 
 | Pond | Fireflies | In order | Mindless | Careless | Middling | Careful | Moves |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Home Pond | 0 | 40 won, 45 lost | 58 won, 31 lost | 70 won, 17 lost | 82 won, 3 lost | 92 won, 1 lost | 7 |
-| Home Pond | 5 | 4 won, 85 lost | 8 won, 81 lost | 9 won, 82 lost | 23 won, 40 lost | 29 won, 3 lost | 7 |
-| Dragonfly Pond | 0 | 20 won, 71 lost | 42 won, 47 lost | 54 won, 37 lost | 72 won, 14 lost | 83 won, 10 lost | 7 |
-| Dragonfly Pond | 5 | 3 won, 96 lost | 8 won, 81 lost | 12 won, 84 lost | 27 won, 55 lost | 46 won, 43 lost | 7 |
-| Sinking Pond | 0 | 17 won, 83 lost | 38 won, 62 lost | 57 won, 43 lost | 85 won, 16 lost | 99 won, 1 lost | 9 |
-| Sinking Pond | 5 | 6 won, 94 lost | 6 won, 95 lost | 7 won, 93 lost | 36 won, 65 lost | 70 won, 30 lost | 10 |
-| Wide Pond | 0 | 11 won, 87 lost | 18 won, 80 lost | 48 won, 52 lost | 72 won, 27 lost | 95 won, 5 lost | 7 |
-| Wide Pond | 5 | 4 won, 93 lost | 1 won, 97 lost | 4 won, 95 lost | 31 won, 60 lost | 84 won, 11 lost | 7 |
-| Big Pond | 0 | 2 won, 81 lost | 8 won, 88 lost | 37 won, 57 lost | 67 won, 18 lost | 97 won, 1 lost | 15 |
-| Big Pond | 5 | 0 won, 96 lost | 0 won, 100 lost | 0 won, 100 lost | 7 won, 86 lost | 49 won, 36 lost | 12 |
-| Reed Pond | 0 | 4 won, 68 lost | 6 won, 88 lost | 24 won, 66 lost | 57 won, 20 lost | 86 won, 3 lost | 14 |
-| Reed Pond | 5 | 1 won, 79 lost | 0 won, 97 lost | 2 won, 91 lost | 4 won, 60 lost | 22 won, 22 lost | 14 |
-| Nine Ponds | 0 | 38 won, 56 lost | 31 won, 59 lost | 63 won, 27 lost | 87 won, 9 lost | 99 won, 1 lost | 41 |
-| Nine Ponds | 5 | 2 won, 99 lost | 1 won, 98 lost | 8 won, 87 lost | 18 won, 72 lost | 53 won, 34 lost | 39 |
-| Moon Pond | 0 | 8 won, 69 lost | 12 won, 74 lost | 28 won, 59 lost | 50 won, 20 lost | 83 won, 4 lost | 12 |
-| Moon Pond | 5 | 1 won, 79 lost | 2 won, 89 lost | 4 won, 85 lost | 15 won, 53 lost | 37 won, 20 lost | 12 |
+| Home Pond | 0 | 62 won, 28 lost | 49 won, 41 lost | 67 won, 21 lost | 79 won, 6 lost | 95 won, 1 lost | 7 |
+| Home Pond | 5 | 9 won, 89 lost | 6 won, 82 lost | 14 won, 80 lost | 32 won, 36 lost | 48 won, 5 lost | 7 |
+| Dragonfly Pond | 0 | 51 won, 43 lost | 42 won, 43 lost | 49 won, 40 lost | 75 won, 7 lost | 95 won, 1 lost | 7 |
+| Dragonfly Pond | 5 | 4 won, 95 lost | 6 won, 81 lost | 13 won, 81 lost | 31 won, 54 lost | 50 won, 42 lost | 7 |
+| Sinking Pond | 0 | 37 won, 63 lost | 32 won, 68 lost | 50 won, 50 lost | 87 won, 13 lost | 100 won, 1 lost | 8 |
+| Sinking Pond | 5 | 4 won, 96 lost | 5 won, 96 lost | 8 won, 92 lost | 41 won, 60 lost | 71 won, 28 lost | 9 |
+| Wide Pond | 0 | 36 won, 64 lost | 21 won, 78 lost | 46 won, 54 lost | 85 won, 14 lost | 100 won, 0 lost | 7 |
+| Wide Pond | 5 | 1 won, 99 lost | 1 won, 96 lost | 6 won, 92 lost | 34 won, 58 lost | 86 won, 11 lost | 7 |
+| Big Pond | 0 | 36 won, 64 lost | 11 won, 87 lost | 40 won, 59 lost | 85 won, 10 lost | 98 won, 0 lost | 13 |
+| Big Pond | 5 | 0 won, 100 lost | 1 won, 100 lost | 1 won, 98 lost | 10 won, 83 lost | 51 won, 34 lost | 11 |
+| Reed Pond | 0 | 20 won, 77 lost | 7 won, 81 lost | 23 won, 63 lost | 60 won, 13 lost | 84 won, 1 lost | 14 |
+| Reed Pond | 5 | 0 won, 100 lost | 0 won, 97 lost | 1 won, 93 lost | 4 won, 60 lost | 21 won, 22 lost | 13 |
+| Nine Ponds | 0 | 50 won, 46 lost | 49 won, 37 lost | 87 won, 9 lost | 98 won, 1 lost | 100 won, 0 lost | 42 |
+
+Hands that press without looking, in any order, and children who try (`src/sim/trying.ts`),
+in visits of five games with easing. Wins in a hundred, and the most visits
+running without one. Tests hold every hand under the careless child, the three
+who try at what they won before, and nobody past three visits.
+
+| Who | First visit | Ten visits | Sixty visits | Longest without a win |
+| --- | --- | --- | --- | --- |
+| first free | 53 | 42 | 51 | 1 |
+| last free | 59 | 41 | 51 | 1 |
+| columns | 57 | 43 | 51 | 1 |
+| slants | 51 | 41 | 49 | 1 |
+| spiral | 43 | 37 | 45 | 2 |
+| middle of what is free | 54 | 41 | 49 | 1 |
+| random | 42 | 35 | 40 | 2 |
+| careless | 56 | 46 | 56 | 1 |
+| reading order, takes half of its rows, stops one in five | 63 | 48 | 56 | 1 |
+| reading order, takes most of its rows, stops one in three | 68 | 50 | 58 | 1 |
+| builds left to right, takes every row, stops one in ten | 74 | 53 | 57 | 0 |
+| tries, does not watch the eyes | 59 | 45 | 53 | 1 |
+| the same child, watching them | 84 | 59 | 66 | 1 |
+
+A hand going along a line does make rows, and every loss eases the toad, so the
+gap is small. At some ponds alone, the Dragonfly and Reed Ponds and with one or
+two of the orders the Home Pond, a hand still does as well as the careless child
+or a little better against a fresh toad: that child scatters its pads.
 
 `node tools/career.ts --children`: thirty visits of five games, pressing only
 Play, the save loaded again for each visit, no points and no problems.
 
 | Child | Visit | Won, lost, shared so far | Ponds | Fireflies | Pebbles | Looks | Longest wait |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| inOrder | 1 | 3, 2, 0 | 3 | 3 | 3 | 3 |  |
-| inOrder | 3 | 5, 9, 1 | 3 | 5 | 3 | 4 |  |
-| inOrder | 5 | 9, 15, 1 | 4 | 7 | 7 | 7 |  |
-| inOrder | 10 | 11, 34, 5 | 5 | 10 | 8 | 12 |  |
-| inOrder | 20 | 18, 72, 10 | 7 | 17 | 11 | 12 |  |
-| inOrder | 30 | 28, 104, 18 | 8 | 25 | 12 | 12 | 3 |
-| mindless | 1 | 2, 2, 1 | 2 | 2 | 2 | 3 |  |
-| mindless | 3 | 5, 9, 1 | 3 | 5 | 5 | 4 |  |
-| mindless | 5 | 8, 15, 2 | 4 | 7 | 8 | 7 |  |
-| mindless | 10 | 15, 32, 3 | 5 | 12 | 10 | 12 |  |
-| mindless | 20 | 24, 66, 10 | 7 | 20 | 12 | 12 |  |
-| mindless | 30 | 35, 101, 14 | 8 | 27 | 12 | 12 | 3 |
-| careless | 1 | 3, 2, 0 | 3 | 3 | 3 | 3 |  |
-| careless | 3 | 10, 5, 0 | 4 | 8 | 10 | 5 |  |
-| careless | 5 | 11, 12, 2 | 5 | 9 | 10 | 7 |  |
-| careless | 10 | 18, 25, 7 | 6 | 15 | 11 | 12 |  |
-| careless | 20 | 38, 51, 11 | 8 | 27 | 12 | 12 |  |
-| careless | 30 | 57, 74, 19 | 8 | 33 | 12 | 12 | 3 |
-| middling | 1 | 3, 2, 0 | 3 | 3 | 3 | 3 |  |
-| middling | 3 | 10, 5, 0 | 4 | 8 | 7 | 5 |  |
-| middling | 5 | 14, 10, 1 | 5 | 11 | 9 | 7 |  |
-| middling | 10 | 26, 17, 7 | 7 | 20 | 11 | 12 |  |
-| middling | 20 | 49, 37, 14 | 8 | 30 | 11 | 12 |  |
-| middling | 30 | 72, 56, 22 | 8 | 37 | 11 | 13 | 2 |
-| careful | 1 | 4, 1, 0 | 3 | 4 | 4 | 3 |  |
-| careful | 3 | 13, 2, 0 | 5 | 11 | 10 | 5 |  |
-| careful | 5 | 20, 4, 1 | 6 | 15 | 11 | 7 |  |
-| careful | 10 | 36, 11, 3 | 8 | 22 | 11 | 12 |  |
-| careful | 20 | 64, 21, 15 | 8 | 34 | 12 | 12 |  |
-| careful | 30 | 89, 34, 27 | 8 | 40 | 12 | 14 | 2 |
+| inOrder | 1 | 2, 2, 1 | 2 | 2 | 2 | 3 |  |
+| inOrder | 3 | 5, 9, 1 | 3 | 5 | 5 | 4 |  |
+| inOrder | 5 | 9, 14, 2 | 4 | 8 | 8 | 7 |  |
+| inOrder | 10 | 20, 27, 3 | 6 | 15 | 9 | 12 |  |
+| inOrder | 20 | 42, 52, 6 | 8 | 27 | 12 | 12 |  |
+| inOrder | 30 | 67, 74, 9 | 8 | 35 | 12 | 12 | 3 |
+| mindless | 1 | 1, 3, 1 | 2 | 1 | 1 | 3 |  |
+| mindless | 3 | 6, 7, 2 | 3 | 5 | 6 | 5 |  |
+| mindless | 5 | 9, 12, 4 | 4 | 8 | 9 | 7 |  |
+| mindless | 10 | 18, 24, 8 | 6 | 15 | 12 | 12 |  |
+| mindless | 20 | 34, 51, 15 | 8 | 26 | 12 | 12 |  |
+| mindless | 30 | 54, 76, 20 | 8 | 32 | 12 | 12 | 3 |
+| careless | 1 | 2, 1, 2 | 2 | 2 | 2 | 3 |  |
+| careless | 3 | 8, 4, 3 | 4 | 8 | 8 | 5 |  |
+| careless | 5 | 12, 10, 3 | 5 | 11 | 9 | 7 |  |
+| careless | 10 | 22, 23, 5 | 7 | 19 | 11 | 12 |  |
+| careless | 20 | 43, 45, 12 | 8 | 29 | 12 | 12 |  |
+| careless | 30 | 76, 62, 12 | 8 | 37 | 12 | 14 | 3 |
+| middling | 1 | 3, 1, 1 | 3 | 3 | 3 | 3 |  |
+| middling | 3 | 11, 3, 1 | 5 | 9 | 8 | 5 |  |
+| middling | 5 | 15, 6, 4 | 5 | 12 | 10 | 7 |  |
+| middling | 10 | 31, 9, 10 | 8 | 23 | 11 | 12 |  |
+| middling | 20 | 58, 21, 21 | 8 | 34 | 12 | 12 |  |
+| middling | 30 | 85, 31, 34 | 8 | 40 | 12 | 14 | 3 |
+| careful | 1 | 5, 0, 0 | 3 | 5 | 5 | 3 |  |
+| careful | 3 | 15, 0, 0 | 5 | 12 | 10 | 5 |  |
+| careful | 5 | 21, 1, 3 | 6 | 16 | 11 | 7 |  |
+| careful | 10 | 40, 2, 8 | 8 | 26 | 12 | 12 |  |
+| careful | 20 | 77, 11, 12 | 8 | 38 | 12 | 14 |  |
+| careful | 30 | 103, 20, 27 | 8 | 40 | 12 | 15 | 3 |
 
 Each of the first ten visits brings each of them something new. A test holds
 that, that no wait is longer than four visits in the first thirty, and that no
@@ -148,11 +174,11 @@ are counts of wins, so they are listed and are not counted as new.
 | Session | pond | firefly | moth | pebble | moon board | trick | visitor | look | New since |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | 3 | 3 | 0 | 3 | 0 | 0 | 0 | 3 | 6 |
-| 5 | 5 | 11 | 0 | 9 | 0 | 0 | 1 | 7 | 13 |
-| 10 | 7 | 20 | 0 | 11 | 0 | 0 | 1 | 12 | 9 |
-| 20 | 8 | 30 | 0 | 11 | 7 | 2 | 3 | 12 | 12 |
-| 50 | 8 | 40 | 9 | 12 | 7 | 8 | 10 | 15 | 17 |
-| 100 | 8 | 40 | 24 | 12 | 7 | 8 | 18 | 16 | 9 |
+| 5 | 5 | 12 | 0 | 10 | 0 | 0 | 1 | 7 | 14 |
+| 10 | 8 | 23 | 0 | 11 | 3 | 1 | 1 | 12 | 13 |
+| 20 | 8 | 34 | 0 | 12 | 7 | 3 | 3 | 12 | 9 |
+| 50 | 8 | 40 | 18 | 12 | 7 | 8 | 10 | 16 | 16 |
+| 100 | 8 | 40 | 24 | 12 | 7 | 8 | 18 | 16 | 8 |
 
 The longest wait for something new: 5 sessions.
 

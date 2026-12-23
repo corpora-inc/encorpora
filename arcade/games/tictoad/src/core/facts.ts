@@ -2,16 +2,12 @@
 // its moves, so each is so, and no two games need say the same.
 
 import { type Board, placeOf } from "./board.ts"
-import type { PondGame } from "./ponds.ts"
+import { type PondGame, stopsIn } from "./ponds.ts"
 
 export type Fact =
   | { readonly kind: "stopped" | "boards"; readonly n: number }
   | { readonly kind: "near" | "fly" | "two" | "both" | "full" | "round" | "across" | "down" | "slant" }
 
-/** Rows of the toad's that the child's pads stopped: it could have finished there, and then could not. */
-export function stopsIn(m: PondGame): number {
-  return count(m, (b, move, after) => b.finishes(move, 2) && after.threats(2).length < b.threats(2).length)
-}
 function count(m: PondGame, is: (before: Board, move: number, after: Board) => boolean): number {
   return m.match.moves.filter((move, i) => {
     const before = m.match.history[i] as Board

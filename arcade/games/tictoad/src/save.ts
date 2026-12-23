@@ -3,7 +3,7 @@
 import { choice, defineSave, type Field, field, flags, kept, keys, readInt, readInts, readObject, type SaveOf, tallies, tally } from "../../../parts/save/index.ts"
 import { losses, type MatchData, readMatch } from "../../../parts/turns/index.ts"
 import type { Side } from "./core/board.ts"
-import { FLIES, fliesFor, MOON_BOARDS, mothsFor, POND_COUNT, PondGame, PONDS } from "./core/ponds.ts"
+import { DRY, FLIES, fliesFor, MOON_BOARDS, mothsFor, POND_COUNT, PondGame, PONDS } from "./core/ponds.ts"
 
 /** A game left in the middle: the pond, who began, and the match (arcade/parts/turns). */
 export type Kept = { readonly pond: number; readonly first: Side; readonly match: MatchData<number> }
@@ -37,8 +37,8 @@ export const SAVE = defineSave({
     games: tally(),
     /** Losses to each toad not yet won back: it grows sleepier. */
     lost: losses(PONDS.map((p) => p.id)),
-    /** 1: the last game there was played without looking (`looked`). */
-    blind: standing(1),
+    /** Games running without a win, wherever. */
+    dry: field<number>({ empty: () => 0, read: (v) => readInt(v, 9999), merge: (mine) => mine }),
     /** 1: that toad starts next. Whoever won lets the other begin. */
     led: standing(1),
     /** Where the child last played. */
@@ -88,12 +88,12 @@ const played = (s: SaveData, i: number): boolean => (s.wins[i] ?? 0) + (s.shares
  * two games there in a row were shared. Then the one with least in its lantern.
  */
 export function playPond(s: SaveData): number {
+  // Two visits without a win: home, where the toad is asleep, until there is one.
+  if (s.dry >= DRY) return 0
   const fresh = PONDS.findIndex((_, i) => pondOpen(s, i) && !played(s, i))
   if (fresh >= 0) return fresh
   const here = pondOpen(s, s.pond) ? s.pond : 0
   if (fliesAt(s, here) < FLIES && lostTo(s, here) < 3 && (s.ties[here] ?? 0) < 2) return here
-  // Three lost without looking: home, where the toad is half asleep.
-  if (here !== 0 && lostTo(s, here) >= 3 && s.blind[here] === 1 && lostTo(s, 0) < 3) return 0
   const lit = (i: number) => fliesAt(s, i) + mothsAt(s, i)
   const others = [...PONDS.keys()].filter((i) => i !== here && pondOpen(s, i)).sort((a, b) => lit(a) - lit(b))
   return others[0] ?? here

@@ -18,7 +18,7 @@ import { childMove, FLIES, MOON, MOTHS, POND_COUNT, pondAt, PondGame } from "../
 import { adviser, CHILDREN, hintFor } from "../core/toad.ts"
 import { fliesAt, lostTo, mothsAt, pebbleCount, playPond, pondOpen, totalFlies } from "../save.ts"
 import { WARDROBE } from "../wardrobe.ts"
-import { type BloomId, drawBloom, drawDragonfly, drawEyesOn, drawGuest, drawHand, drawHat, drawLantern, drawMark, drawMoth, drawPad, drawPebble, drawReeds, drawSnail, drawToad, drawTongue, drawWater, eyesOf, type HatId, INK, LOOKS, type Mark, type Mood, mouthOf, type PondLook } from "./art.ts"
+import { type BloomId, drawBloom, drawDragonfly, drawEyesOn, drawGuest, drawHand, drawHat, drawLantern, drawMark, drawMoth, drawPad, drawPebble, drawReeds, drawShade, drawSnail, drawToad, drawTongue, drawWater, eyesOf, type HatId, INK, LOOKS, type Mark, type Mood, mouthOf, type PondLook } from "./art.ts"
 import { type BasketAnswer, type Look, type Result, Seam, type Shelf } from "./seam.ts"
 import { Sound } from "./sound.ts"
 import { lessonFor, paintBoard, paintLesson } from "./lesson.ts"
@@ -188,8 +188,14 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     const r = Math.max(24, Math.min(46, frame.w * 0.07))
     const share = calm() ? 0.86 : (time % 13) / 11
     if (share > 1) return
+    // Never behind the pond's name and how many make a row: it comes out of the mist beside them, or passes under them.
+    const beside = match !== null && rooms.wide
+    const from = beside ? rooms.area.x + r * 0.6 : -r * 1.4
+    const x = from + (frame.w + r * 1.4 - from) * share
+    const top = match && !beside ? rooms.bar.y + rooms.bar.h + r * 1.2 : frame.h * 0.16
     g.save()
-    g.translate(-r * 1.4 + (frame.w + r * 2.8) * share, frame.h * (0.16 + 0.6 * ((n * 0.618) % 1)) + (calm() ? 0 : Math.sin(time * 1.7) * 5))
+    if (beside) g.globalAlpha = Math.max(0, Math.min(1, (x - from) / (r * 2)))
+    g.translate(x, top + frame.h * 0.6 * ((n * 0.618) % 1) + (calm() ? 0 : Math.sin(time * 1.7) * 5))
     drawGuest(g, id, r, calm() ? 0 : time)
     g.restore()
   }
@@ -209,10 +215,13 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     if (who === 5 && t % 6 < 0.5) g.translate(Math.sin(t * 50) * toad.r * 0.02, 0)
     if (who === 7) g.rotate(Math.sin(t * 0.8) * 0.05)
     g.rotate(lean.value)
+    // Its shadow stays on the ground while it is over.
+    const over = spin < 1 || stand > 0
+    if (over) drawShade(g, who, toad.r)
     tumble(g, who, toad.r, spin, stand > 0)
     g.scale(hop.x, hop.y)
     const breath = calm() ? 0.5 : 0.5 + 0.5 * Math.sin(time * (mood === "think" ? 5 : who === 3 || who === 4 ? 1.2 : 2.1))
-    drawToad(g, who, toad.r, { gazeX: gaze.x.value, gazeY: gaze.y.value, lids: blink ? 0 : 1, mood, breath, tongue: tongue !== null || tongueBack !== null }, seam.rack.wearing("hat") as HatId)
+    drawToad(g, who, toad.r, { gazeX: gaze.x.value, gazeY: gaze.y.value, lids: blink ? 0 : 1, mood, breath, tongue: tongue !== null || tongueBack !== null, aloft: over }, seam.rack.wearing("hat") as HatId)
     g.restore()
   }
 
@@ -482,7 +491,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     bubble.className = "bubble on"
   }
   /** The toad's own way of saying it, or one they all have. */
-  const lines = (moment: Moment): readonly string[] => [...WORDS[moment], ...(moment === "start" || moment === "won" || moment === "lost" ? (VOICES[pond()]?.[moment] ?? []) : [])]
+  const lines = (moment: Moment): readonly string[] => [...WORDS[moment], ...(moment === "won" || moment === "lost" ? (VOICES[pond()]?.[moment] ?? []) : moment.startsWith("start") ? (VOICES[pond()]?.start ?? []) : [])]
   const speak = (moment: Moment) => say(oneOf(lines(moment)))
   const up = (cell: number) => {
     const at = table.at(cell, true)
@@ -594,7 +603,8 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       looking = table.at(legal[(m.seed + k * 5 + m.board.count * 7) % legal.length] as number, true)
     }
     waits.after(late, () => {
-      mood = "think"
+      // One that has been seen through stays wide-eyed: it has lost its thread, and it shows.
+      mood = m.board.startled > 0 ? "gasp" : "think"
       glance(1)
     }, "glance1")
     waits.after(late + 0.3, () => glance(2), "glance2")
@@ -609,7 +619,6 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   }
   function lands(m: PondGame, { cell, before }: Tongue): void {
     tongue = null
-    const guessed = before.guess() === cell
     mood = "calm"
     looking = null
     moved(m, cell, 2, before.sinking(2))
@@ -618,10 +627,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       sound.fly()
       speak("mineAgain")
       toadsTurn(m, 0.35)
-    } else {
-      if (guessed) speak("guessed")
-      childsTurn(m)
-    }
+    } else childsTurn(m)
   }
 
   // ─── Size, quality, the loop ───────────────────────────────────────────────
@@ -924,10 +930,15 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       c.save()
       // Over about its own middle: a card has no room to jump.
       const r = s * 0.37
+      const seat = s / 2 + (r * eyesOf(who).top) / 2.4
+      c.save()
+      c.translate(s / 2, seat)
+      drawShade(c, who, r)
+      c.restore()
       c.translate(s / 2, s / 2)
       c.rotate(still ? Math.PI : ease.inOut(turn) * Math.PI * 2)
       c.translate(0, (r * eyesOf(who).top) / 2.4)
-      drawToad(c, who, r, { gazeX: 0, gazeY: 0, lids: 1, mood: "glad", breath: 0.5, tongue: false }, "none")
+      drawToad(c, who, r, { gazeX: 0, gazeY: 0, lids: 1, mood: "glad", breath: 0.5, tongue: false, aloft: true }, "none")
       c.restore()
     }
     const art = icon(64, (c, s) => paint(c, s, 1, false))
@@ -1259,7 +1270,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     /** From now on every line said is the longest; and one is said now, of all this toad may say in play. */
     wordy: () => {
       wordy = true
-      if (match) say(longest([...(["start", "startSinks", "startFour", "blocked", "again", "mineAgain", "guessed", "won", "lost"] as const).flatMap(lines), ...(seam.save.run > 0 && match.pond === MOON ? [] : [HELLO[match.pond] as string])]))
+      if (match) say(longest([...(["start", "startSinks", "startFour", "blocked", "again", "mineAgain", "won", "lost"] as const).flatMap(lines), ...(seam.save.run > 0 && match.pond === MOON ? [] : [HELLO[match.pond] as string])]))
     },
     /** The child wins this game, against a toad who looks away. */
     win: () => {
