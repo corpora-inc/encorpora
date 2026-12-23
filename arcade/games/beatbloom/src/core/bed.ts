@@ -56,7 +56,7 @@ export type Pot = {
   wind: string
   /** The instrument and the ground last chosen in each bed, as seed * 3 + ground: going round the beds comes back to them. */
   ways: number[]
-  /** What was raked out of this bed, the last first, each written small (`pack`). They are not pots: a few are kept for the way back, and the oldest leaves. */
+  /** What was raked out of this bed, the last made first, each written small (`pack`). They are not pots: a few are kept for the way back, and the oldest leaves for the basket (save.ts, `blown`). */
   raked: string[]
   /** Put away off the shelf. Nothing in it is lost, and it can come back. */
   away: boolean
@@ -104,25 +104,31 @@ const sizeOf = (text: string): number => {
   const { tune, drums } = unpack(text)
   return flowers(tune, COLS) + flowers(drums, COLS)
 }
-/** Clears the bed, whatever is in it, and keeps that for the way back. Returns the tune that had to leave for it, if one did: the child is told. */
+/** Puts what stands in the bed at the head of the list, if it is not in it. The order is the order of making, and looking through the list never changes it: so what leaves is always the oldest. A flower or two takes no tune's place. */
+function remember(pot: Pot): string | null {
+  const was = pack(pot)
+  if (isBare(pot) || pot.raked.includes(was)) return null
+  const others = pot.raked.filter((t) => sizeOf(t) >= TUNE)
+  pot.raked = [was, ...others].slice(0, BACK)
+  return others[BACK - 1] ?? null
+}
+/** Clears the bed, whatever is in it, and keeps that for the way back. `left`: the oldest, if it had to leave for it. */
 export function rake(pot: Pot): { readonly did: boolean; readonly left: string | null } {
   if (isBare(pot)) return { did: false, left: null }
-  const was = pack(pot)
-  // A flower or two takes no tune's place.
-  const others = pot.raked.filter((t) => t !== was && sizeOf(t) >= TUNE)
-  pot.raked = [was, ...others].slice(0, BACK)
+  const left = remember(pot)
   pot.tune = bare()
   pot.drums = bare()
-  return { did: true, left: others[BACK - 1] ?? null }
+  return { did: true, left }
 }
-/** The last raked is in the bed again; what stood there goes behind the others. Asked again and again, it goes through them all and round. */
-export function bringBack(pot: Pot): boolean {
-  const [first, ...rest] = pot.raked
-  if (first === undefined) return false
-  const stood = pack(pot)
-  pot.raked = isBare(pot) || rest.includes(stood) || stood === first ? rest : [...rest, stood]
-  Object.assign(pot, unpack(first))
-  return true
+/** Whether there is something to bring back that does not stand in the bed. */
+export const hasBack = (pot: Pot): boolean => pot.raked.some((t) => t !== pack(pot))
+/** From a bare bed, the last raked; from one of those, the one made before it, and round. What stood there and was new is remembered first. */
+export function bringBack(pot: Pot): { readonly did: boolean; readonly left: string | null } {
+  if (!hasBack(pot)) return { did: false, left: null }
+  const left = remember(pot)
+  const at = isBare(pot) ? -1 : pot.raked.indexOf(pack(pot))
+  Object.assign(pot, unpack(pot.raked[(at + 1) % pot.raked.length] as string))
+  return { did: true, left }
 }
 /** So many flowers and drums are a tune: worth a pot, and heard by the garden. */
 export const TUNE = 3

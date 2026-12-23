@@ -8,9 +8,19 @@ import { COLS, ROWS, type Tune } from "./bed.ts"
 
 /** How grown the garden is when the first comes by itself, and from each to the next. */
 const FIRST = 150
-const EVERY = 60
-/** How many have come. */
-export const mothsOf = (grown: number, called: number): number => called + (grown < FIRST ? 0 : 1 + Math.floor((grown - FIRST) / EVERY))
+const EVERY = 50
+export const byThemselves = (grown: number): number => (grown < FIRST ? 0 : 1 + Math.floor((grown - FIRST) / EVERY))
+/**
+ * Who has come, the last first of each kind. They come by three roads, and each
+ * road has moths of its own: by themselves, for a tune that was dreamed of, and
+ * out of a packet. So the one that is dreamed of stays the same until its tune
+ * is made, whatever else comes meanwhile.
+ */
+export function mothsHere(grown: number, called: number, brought: number): readonly number[] {
+  const of = (count: number, road: number) => Array.from({ length: count }, (_, k) => k * 3 + road)
+  return [...of(byThemselves(grown), 0), ...of(called, 1), ...of(brought, 2)].sort((a, b) => b - a)
+}
+export const dreamedMoth = (called: number): number => called * 3 + 1
 /** When the next will come by itself, and when the last one did. */
 export function mothTimes(grown: number): { readonly last: number; readonly next: number } {
   if (grown < FIRST) return { last: 0, next: FIRST }

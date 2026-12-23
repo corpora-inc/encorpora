@@ -7,7 +7,9 @@ import { ALL } from "../../../../parts/music/scores/beatbloom.ts"
 import { BACK, BEDS, bringBack, COLS, DRUMS, flowers, newPot, pack, put, rake, ROWS, Stroke, type Tune, unpack } from "./bed.ts"
 import { type Dance, DANCES, danceOf, dancesFor, dancesIn, example, ownOf, wishOf } from "./dance.ts"
 import { stream } from "../../../../parts/rng/index.ts"
-import { mothAt, mothTune } from "./moths.ts"
+import { CENTS, chordsOf, madeOf, sweet } from "./harmony.ts"
+import { hatAt, hatsFor } from "./hats.ts"
+import { dreamedMoth, mothAt, mothsHere, mothTune } from "./moths.ts"
 import { AT, keyOf, nearness, nextOf, ORDER, shed, things, upTo } from "./grow.ts"
 import { gust, WINDS, windOf } from "./winds.ts"
 
@@ -42,29 +44,101 @@ test("a finger held or dragged back plants a square once; from a flower it plant
 
 test("one tap of the rake clears any bed, and the way back goes through the last few rakings and round", () => {
   const pot = newPot(1)
-  const tunes = Array.from({ length: 6 }, (_, i) => [1, 2, 4, 8, 16, 1 << (i % 5), 1 + i, 0])
-  const left: (string | null)[] = []
-  for (const t of tunes) {
-    pot.tune = [...t]
-    pot.drums = [1, 0, 0, 7, 0, 0, 0, 2]
-    const { did, left: gone } = rake(pot)
-    assert.ok(did && flowers(pot.tune, COLS) + flowers(pot.drums, COLS) === 0)
-    left.push(gone)
+  for (let i = 0; i < BACK; i++) {
+    pot.tune = [1, 2, 4, 8, 16, 1 << i, 1 + i, 0]
+    assert.deepEqual(rake(pot), { did: true, left: null })
+    assert.equal(flowers(pot.tune, COLS), 0)
   }
-  assert.equal(pot.raked.length, BACK)
-  assert.deepEqual(left.map((x) => x && unpack(x).tune), [null, null, null, null, tunes[0], tunes[1]], "the child is told which has gone, and only then")
-  // A few flowers planted and cleared: gone in one tap, and no tune has made room for them.
-  put(pot.tune, 0, 0, true)
-  assert.deepEqual(rake(pot).left, tunes[2] && pack({ tune: tunes[2], drums: [1, 0, 0, 7, 0, 0, 0, 2] }))
-  assert.equal(flowers(pot.tune, COLS), 0)
-  put(pot.tune, 1, 1, true)
-  assert.equal(rake(pot).left, null, "a flower or two takes the place of a flower or two")
-  const heard = Array.from({ length: BACK }, () => (bringBack(pot), pot.tune.join()))
-  assert.equal(new Set(heard).size, BACK, "each comes back in its turn")
-  bringBack(pot)
-  assert.equal(pot.tune.join(), heard[0], "and round")
+  const looked = Array.from({ length: BACK + 1 }, () => {
+    bringBack(pot)
+    return pot.tune[6]
+  })
+  assert.deepEqual(looked, [4, 3, 2, 1, 4], "the last made first, and round")
   assert.equal(rake(newPot(2)).did, false)
-  assert.equal(bringBack(newPot(2)), false)
+  assert.equal(bringBack(newPot(2)).did, false)
+})
+
+test("a fifth tune is made, the way back tapped once to look, and then the rake: it is the oldest that leaves, and the newest is there", () => {
+  const pot = newPot(1)
+  const tune = (n: number) => [1 << (n % 5), 2, 4, 8, 16, 1 << ((n + 1) % 5), 1 << ((n + 2) % 5), 1 + n]
+  const text = (n: number) => pack({ tune: tune(n), drums: [0, 0, 0, 0, 0, 0, 0, 0] })
+  for (let n = 0; n < 4; n++) {
+    pot.tune = tune(n)
+    rake(pot)
+  }
+  pot.tune = tune(4)
+  const looked = bringBack(pot)
+  const raked = rake(pot)
+  assert.deepEqual([looked.left, raked.left], [text(0), null])
+  assert.deepEqual(pot.raked, [4, 3, 2, 1].map(text))
+})
+
+test("every way through the rake and the way back: nothing made is lost untold, and what leaves is always the oldest", () => {
+  // All orders of making, raking and looking back, nine deep.
+  const OPS = ["make", "rake", "back"] as const
+  for (let path = 0; path < 3 ** 9; path++) {
+    const pot = newPot(1)
+    /** By when it was last put there by the hand, the oldest first. */
+    let there: string[] = []
+    let made = 0
+    let p = path
+    for (let k = 0; k < 9; k++, p = Math.floor(p / 3)) {
+      const op = OPS[p % 3]
+      if (op === "make") {
+        made++
+        // Over whatever stands there: that was the hand's own doing, if it was never raked.
+        there = there.filter((t) => pot.raked.includes(t))
+        pot.tune = [1, 2, 4, 8, 1 + (made % 31), 1 + (made >> 5), 0, 0]
+        there.push(pack(pot))
+      } else {
+        const { left } = op === "rake" ? rake(pot) : bringBack(pot)
+        if (left) {
+          assert.equal(left, there[0], `path ${path}`)
+          there.shift()
+        }
+      }
+      const kept = new Set([...pot.raked, pack(pot)])
+      for (const t of there) assert.ok(kept.has(t), `path ${path}, step ${k}: a tune is gone, and nobody was told`)
+      assert.deepEqual(pot.raked, [...there].reverse().filter((t) => pot.raked.includes(t)), "in the order of making")
+    }
+  }
+})
+
+test("the rows of each bed are where its score has them, and each has chords of its own that ring", () => {
+  for (const [i, bed] of BEDS.entries()) {
+    const { cents } = (ALL[i] as (typeof ALL)[number]).scale
+    for (const [row, at] of CENTS[bed.id].entries()) {
+      const step = bed.steps[row] as number
+      assert.ok(Math.abs((cents[step % cents.length] as number) + Math.floor(step / cents.length) * 1200 - at) < 1, `${bed.id}, row ${row}`)
+    }
+    assert.ok(chordsOf(i).length >= 4 && chordsOf(i).length <= 11, bed.id)
+    assert.ok(sweet(i, 0, bed.id === "lanterns" ? 2 : 3), "a fifth rings everywhere")
+  }
+  assert.equal(sweet(0, 1, 4), false, "14 to 9 does not")
+})
+
+test("what is made: a line, a harmony, a groove; and what is strewn is none of them", () => {
+  const none = [0, 0, 0, 0, 0, 0, 0, 0]
+  assert.equal(madeOf([1, 0, 4, 0, 8, 16, 2, 0], none, 0).tune, true, "a line with rests")
+  assert.equal(madeOf([5, 2, 10, 1, 9, 4, 0, 0], none, 0).tune, true, "twos that ring, and ones between")
+  assert.equal(madeOf([31, 31, 31, 31, 0, 0, 0, 0], none, 0).tune, false, "everything at once")
+  assert.equal(madeOf([3, 6, 18, 3, 6, 0, 0, 0], none, 0).tune, false, "sour in every column")
+  assert.equal(madeOf(none, [1, 4, 2, 4, 1, 4, 2, 4], 0).beat, "said twice")
+  assert.equal(madeOf(none, [1, 0, 2, 0, 1, 0, 0, 0], 0).beat, "gourd and mushroom")
+  assert.equal(madeOf(none, [1, 1, 2, 0, 0, 2, 0, 0], 0).beat, null, "on the beat and off it")
+  assert.equal(madeOf([3, 0, 18, 0, 0, 5, 0, 0], [1, 0, 2, 0, 1, 0, 0, 0], 0).beat, null, "a groove under strewn flowers is not heard")
+})
+
+test("hats: none like another for years, each dancer's its own", () => {
+  const all = Array.from({ length: 280 }, (_, n) => hatAt(n))
+  assert.equal(new Set(all.map(({ n: _n, ...look }) => JSON.stringify(look))).size, 280)
+  for (const bed of BEDS.keys()) assert.deepEqual(hatsFor(bed, 5000).map((n) => n % BEDS.length), hatsFor(bed, 5000).map(() => bed))
+})
+
+test("a moth that is dreamed of stays the same, whoever comes meanwhile", () => {
+  for (let grown = 0; grown < 3000; grown += 50) assert.ok(!mothsHere(grown, 4, grown % 7).includes(dreamedMoth(4)))
+  const here = mothsHere(900, 5, 3)
+  assert.equal(new Set(here).size, here.length)
 })
 
 test("what is packed small comes out as it was", () => {
@@ -165,7 +239,7 @@ test("everything comes up once, in an order where nothing needs what is not ther
   const beds = new Set([0])
   for (const t of ORDER) {
     if (t.kind === "bed") beds.add(t.bed)
-    else if (t.kind !== "wind" && t.kind !== "moth") assert.ok(beds.has(t.bed), keyOf(t))
+    else if (t.kind !== "wind" && t.kind !== "moth" && t.kind !== "hat") assert.ok(beds.has(t.bed), keyOf(t))
   }
   const all = shed(ORDER)
   assert.deepEqual(all.beds, [0, 1, 2, 3, 4])

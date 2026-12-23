@@ -479,6 +479,22 @@ button:active:not(:disabled) {
   font-weight: 800;
   white-space: nowrap;
 }
+.one-does {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+.come.hat,
+.come.other-side {
+  padding: 4px 10px;
+}
+/* On its side a phone has no room for the words: the picture says it. */
+.short .come.along-with span {
+  display: none;
+}
+.short .come.along-with {
+  padding: 4px 10px;
+}
 .step-grid {
   display: grid;
   grid-template-columns: repeat(5, 54px);
@@ -499,6 +515,13 @@ button:active:not(:disabled) {
 .step.not-yet {
   background: none;
   border: 3px dashed var(--well);
+}
+.one-dancer .step-grid.sounds {
+  grid-template-columns: repeat(6, 45px);
+  gap: 5px;
+}
+.one-dancer .sounds .step {
+  height: 45px;
 }
 .sang {
   display: flex;

@@ -28,7 +28,9 @@ crossing them. A hand taps an empty square. That is all there is to know.
   it means something new.
 - **The rake** clears a bed in one tap, whatever is in it. Beside the way home stands the
   **way back**: each flower pulled, then the last four rakings, one after another and round.
-  When a fifth is raked the oldest blows away, and the child is shown it go.
+  Looking never changes their order. When there is a fifth, the one made longest ago goes to
+  the **basket**, and the child is shown it go. The basket stands first in the cellar and
+  holds the last ninety-six; a tap plants one in a pot of its own.
 - **The dancer** hears the shape of the tune: stairs going up make it spin, a bed
   that is the same from both ends makes it bow, a phrase said twice makes it hop its own
   echo, low drums like steps make it stomp. Each bed has a dance of its own besides,
@@ -40,10 +42,19 @@ crossing them. A hand taps an empty square. That is all there is to know.
   each with the ghost of what goes there; if that is the bed that is not up, the way there
   beckons. Touched, it dreams aloud, and what does not belong grows faint. A child may take
   that up or leave it. On the Dancers page each dance it has found can be seen again.
+- **Chords and grooves** are found too. Two or three flowers in a column that ring together,
+  by their ratios in that bed's own tuning (`src/core/harmony.ts`), light up the first time
+  they are heard in a tune; so does a beat in which every drum keeps to its place, or a
+  phrase of drums said twice. Each bed has from four to eleven chords and five grooves, on
+  the other side of its dancer's page, where a tap says a chord again.
+- **Hats** are given to the dancers, one after another, for as long as the garden grows, and
+  no two of the first 280 are alike. The newest is put on; the child may choose another, or none.
 - **Moths** come to a garden that sings, for as long as there is one. No two of thousands
   look alike. Each brings a small tune, to be heard on its page, or planted in a new pot and
   gone on with. The last three fly about over the bed. A dancer with no dance left to find
-  dreams of the next moth's tune, and planting it brings the moth.
+  dreams of the next moth's tune, and planting it brings the moth. That dream stays the same
+  until its tune is made, whoever else comes meanwhile, and while it is being planted it
+  stays in sight.
 - **A guest** who comes along brings a tune: the last one the child left in the guest's
   own bed. It sings it in every fourth round, in the tuning of the bed it is visiting,
   and the wind makes way. So a finished tune has somewhere to go, and two of a child's
@@ -97,48 +108,52 @@ is the same.
 ## What is new, and when
 
 A round of the light over a tune not heard yet in this visit, or a wind not heard on it,
-with three things in the bed, makes the garden grow by one; by four if it is a line to sing,
-one flower to a column and four or more. A tune made in this visit and then left to play a
-whole round as it is grows it by eight, once, if it is such a line or a shape the dancer knows. A shape the dancer knows grows it by five, the
-first time in a visit in each bed. So making and listening bring new things; waiting does
+with three things in the bed, makes the garden grow. What is made counts for more than what is
+strewn. A line (five flowers or more on three rows or more, one to a column), a harmony (four
+columns side by side, their stacks sweet together but for one) or a groove grows it by four,
+and by eight more when it is left to play a whole round as it is. A groove alone grows it by
+twice as much, as it has fewer other finds. Anything else grows it by one, five
+times in a visit. A shape the dancer knows, and each kind of groove, adds five, the first time
+in a visit in each bed. So making and listening bring new things; waiting does
 not, nor does one flower pulled and planted again. Thirty-one things come up (`src/core/grow.ts`): beds, instruments, drums, winds,
 and dancers who will come along to other beds. In a child's first twelve visits the
-garden has also grown overnight, so the next is always near. From the first weeks on a moth
-comes at every sixtieth step, and that does not end. There are fourteen dances, nine
+garden has also grown overnight, so the next is always near, and every night after by a little. From the first weeks on a moth
+comes at every fiftieth step and a hat at every forty-fifth, and neither ends. There are fourteen dances, nine
 that any dancer can find and one for each bed alone, and twenty duets of a guest and a bed.
 A dance found again by another dancer is not counted as new.
 
 Two minutes a visit, with no points and no problems. The simulated child taps Play, goes
 on to another bed every second visit, takes a new pot every fourth until the shelf is full,
 and taps the dancer every third
-(`npm run career -- --table careless`, `middling`, `careful`). Each cell is moths, things,
-duets, dances, and what is new since the row above:
+(`npm run career -- --table careless`, `middling`, `careful`). Each cell is moths,
+hats, chords, grooves, things, duets, dances, and what is new since the row above:
 
 | Visit | Careless | Middling | Careful |
 |---|---|---|---|
-| 1 | 0, 4, 0, 2 (+6) | 0, 3, 0, 3 (+6) | 0, 6, 0, 4 (+10) |
-| 5 | 0, 8, 0, 2 (+4) | 1, 9, 0, 4 (+8) | 11, 16, 0, 11 (+28) |
-| 10 | 4, 13, 0, 3 (+10) | 6, 14, 0, 5 (+11) | 26, 21, 0, 12 (+21) |
-| 20 | 9, 15, 0, 3 (+7) | 13, 18, 0, 9 (+15) | 63, 27, 3, 14 (+48) |
-| 50 | 16, 19, 2, 5 (+15) | 30, 24, 6, 14 (+34) | 178, 31, 10, 14 (+126) |
-| 100 | 29, 24, 3, 5 (+19) | 68, 30, 8, 14 (+46) | 357, 31, 17, 14 (+186) |
-| longest wait in 100 | 5 visits | 3 | 1 |
+| 1 | 0, 0, 0, 0, 2, 0, 2 (+4) | 0, 0, 2, 1, 8, 0, 3 (+14) | 0, 0, 0, 0, 3, 0, 4 (+7) |
+| 5 | 2, 1, 5, 1, 11, 0, 2 (+18) | 6, 5, 8, 3, 13, 0, 4 (+25) | 6, 4, 0, 0, 13, 0, 11 (+27) |
+| 10 | 11, 10, 9, 3, 16, 2, 4 (+33) | 15, 15, 13, 4, 18, 0, 4 (+30) | 23, 17, 8, 3, 18, 0, 12 (+47) |
+| 20 | 19, 19, 12, 3, 19, 3, 4 (+24) | 24, 25, 17, 5, 21, 2, 7 (+32) | 52, 32, 12, 3, 23, 2, 14 (+57) |
+| 50 | 32, 34, 21, 4, 23, 6, 4 (+45) | 45, 48, 26, 6, 27, 6, 13 (+70) | 163, 65, 22, 10, 30, 6, 14 (+172) |
+| 100 | 54, 59, 26, 7, 29, 11, 7 (+69) | 92, 81, 35, 11, 31, 13, 14 (+106) | 333, 121, 34, 16, 31, 11, 14 (+250) |
+| longest wait in 100 | 3 visits | 2 | 1 |
 
-Does thought bring more than a hand that goes anywhere? One visit, 300 times over: what came
-up, and dances found. The maker never looks at the dream: it makes a tune, mostly by near
+Does thought bring more than a hand that goes anywhere? One visit, 120 times over: what came
+up, and dances, chords and grooves found. In a row all visits are as long, so it is as much a minute. The maker never looks at the dream: it makes a tune, mostly by near
 steps, and stops to hear it a third of the time. `src/game/seam.test.ts` holds the gap with
 the shared `thinkingPays` (`TABLE=1 npm test` prints its tables, whose taps are a little
 different).
 
-| Visit | Taps anywhere | Makes a tune, listens | Copies the dream |
-|---|---|---|---|
-| First, 30 taps, the light after each | 6.0 | 11.4 | 13.0 |
-| First, 30 taps, the light after two | 4.5 | 8.3 | 12.0 |
-| First, 72 taps, the light after two | 6.6 | 12.3 | 17.1 |
-| First, 24 slow taps, the light twice between | 6.7 | 12.0 | 15.0 |
-| Long grown, 30 taps, the light after two | 3.2 | 4.4 | 8.0 |
-| Long grown, 72 taps, the light after two | 3.8 | 7.5 | 13.9 |
-| Long grown, 24 slow taps, the light twice between | 4.2 | 7.4 | 10.0 |
+| Visit | Taps anywhere | A line | A harmony | Only drums | Copies the dream |
+|---|---|---|---|---|---|
+| First, 30 taps, the light after each | 5.8 | 10.9 | 13.1 | 13.8 | 12.0 |
+| First, 30 taps, the light after two | 5.2 | 8.2 | 10.6 | 9.7 | 11.0 |
+| First, 72 taps, the light after two | 5.3 | 12.1 | 14.4 | 16.1 | 18.1 |
+| First, 24 slow taps, the light twice between | 6.8 | 11.3 | 13.2 | 15.1 | 12.0 |
+| First, 16 slower taps, four times between | 7.0 | 9.8 | 11.3 | 10.5 | 9.0 |
+| Long grown, 30 taps, the light after two | 3.4 | 5.4 | 8.0 | 8.7 | 9.0 |
+| Long grown, 72 taps, the light after two | 3.1 | 10.8 | 13.1 | 17.2 | 16.4 |
+| Long grown, 24 slow taps, the light twice between | 6.8 | 10.4 | 11.7 | 16.7 | 11.0 |
 
 One key again and again brings nothing.
 
@@ -147,12 +162,12 @@ One key again and again brings nothing.
 ## What is kept
 
 Every pot (a tune, its drums, its bed, its instrument, its speed, its wind, and the last four
-rakings), as the finger lifts. The shelf takes eleven. Then the place for a new pot shows a
-full one, and a tap on it is the way to put one in the cellar, with all that is in it; any of
-those comes back with a tap. With thirty-six in all the same tap leads to composting one of the
-child's choosing, which can be had back until the game is closed. A raking is not a pot, so
-raking never fills anything. A new pot is always a few taps away, and nothing leaves that the
-child did not send. Three devices' full gardens, joined, fit the save.
+rakings), as the finger lifts, and the basket. The shelf takes eleven, and the pot played
+longest ago goes to the cellar by itself when another comes; a child may put any away, and any
+comes back with a tap. A garden makes thirty pots; then the place for a new one shows a full
+pot, and a tap on it leads to composting one of the child's choosing, which can be had back
+until the game is closed. A raking is not a pot, so raking never fills anything. Three
+devices' full gardens, joined, fit the save, and there is room for a new pot at once.
 If the same pot is changed on two devices at once, the one
 that stores last keeps its version. Also kept: what has come up, what has not been tried,
 the dances and duets found, who comes along, and the instrument and drums last chosen in each bed.
@@ -163,6 +178,7 @@ next thing, or a moth when all are up, on a right answer. It is only ever an off
 | File | Holds |
 |---|---|
 | `src/core/` | Beds, strokes, winds, dances, growing: pure, no sound, no screen. |
+| `src/core/harmony.ts` | What rings together, what is a groove, and what is made and not strewn. |
 | `src/game/sequencer.ts` | The child's notes in the engine's time. |
 | `src/game/sound.ts` | The five bands, and what the hand says to them. |
 | `src/game/seam.ts` | What planting earns. |

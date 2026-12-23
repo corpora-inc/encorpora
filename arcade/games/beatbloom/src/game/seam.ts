@@ -3,30 +3,34 @@
 import type { Arcade } from "../../../../kit/src/index.ts"
 import { bookAdd } from "../../../../parts/save/index.ts"
 import { type Granted, type NamesOf, Seam as HostSeam, type SeamOptions } from "../../../../parts/seam/index.ts"
-import { BEDS, bedOf, bringBack, firstPot, flowers, newPot, type Pot, rake, rowsIn, TUNE, type Tune } from "../core/bed.ts"
+import { BEDS, bedOf, bringBack, firstPot, flowers, newPot, type Pot, rake, TUNE, type Tune, unpack } from "../core/bed.ts"
 import { type Dance, DANCES, danceOf, dancesIn, danced, shaped, wishOf } from "../core/dance.ts"
-import { mothsOf, mothTune } from "../core/moths.ts"
+import { BEATS, chordsOf, madeOf } from "../core/harmony.ts"
+import { hatsFor, hatsOf, wearerOf } from "../core/hats.ts"
+import { byThemselves, dreamedMoth, mothsHere, mothTune } from "../core/moths.ts"
 import { keyOf, ORDER, overnight, type Shed, shed, type Thing, things, upTo } from "../core/grow.ts"
-import { dancesOf, duetsOf, MOST, POTS, pots, SAVE, type SaveData } from "../save.ts"
+import { beatBits, blown, chordBits, dancesOf, duetsOf, HELD, MOST, POTS, pots, SAVE, type SaveData } from "../save.ts"
 
 /** Things that come up between one packet and the next. */
 export const PACKET_EVERY = 2
-/** What a line to sing, or a shape the dancer knows, adds to the growing when it is left to play a whole round as it is, after it was made: hearing it is part of making it. */
+/** What a tune, a groove or a shape the dancer knows adds to the growing when it is left to play a whole round as it is, after it was made: hearing it is part of making it. */
 const FOR_LISTENING = 8
-/** What a new tune adds, and what it adds when it is one to sing: one flower to a column, four or more. */
+/** A groove alone, with no tune over it, has fewer dances and no chords to find: it grows the garden by so many times as much. */
+const GROOVE = 2
+/** What a change adds, and what it adds when there is a tune in the bed, or a groove (core/harmony.ts). */
 const FOR_A_CHANGE = 1
-const FOR_A_LINE = 4
-/** Something to sing: four flowers or more, one to a column. */
-const singable = (tune: Tune, cols: number): boolean => flowers(tune, cols) >= 4 && tune.slice(0, cols).every((bits) => rowsIn(bits).length <= 1)
+/** Changes that add so, in a visit, with no tune, groove or shape in the bed: anybody's first flowers bring something, and strewing on and on does not. */
+const STREWN = 5
+const FOR_A_TUNE = 4
 /** What a shaped dance adds to the growing, the first time in a visit in each bed: making a shape brings more than planting anywhere. */
 const FOR_A_SHAPE = 5
 
 /** What a packet had in it, or nothing. */
 export type PacketAnswer = Granted<Thing | null>
 
-/** What came of a round of the light: what came up, a thing or a moth or both; a dance found. `listened`: a tune just made was left to play. */
-export type Round = { readonly things: readonly Thing[]; readonly dance: Dance | null; readonly listened: boolean }
-const NOTHING: Round = { things: [], dance: null, listened: false }
+/** What came of a round of the light: what came up; a dance found; a chord heard for the first time in this bed, as its column of flowers; a groove. `listened`: what was just made was left to play. */
+export type Round = { readonly things: readonly Thing[]; readonly dance: Dance | null; readonly chord: number | null; readonly beat: number | null; readonly listened: boolean }
+const NOTHING: Round = { things: [], dance: null, chord: null, beat: null, listened: false }
 
 /** The host as it is, but for each answer to a store, which is noted: the screen says a garden is kept only when it is. */
 function listening(arcade: Arcade, told: { kept: boolean | null }): Arcade {
@@ -42,7 +46,7 @@ function listening(arcade: Arcade, told: { kept: boolean | null }): Arcade {
 
 export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.json")>> {
   /** This visit, for the end card. */
-  readonly visit = { dances: 0, things: 0, duets: 0, moths: 0 }
+  readonly visit = { dances: 0, things: 0, duets: 0, moths: 0, hats: 0, chords: 0, beats: 0 }
   /** The bed as it was when the light last crossed it whole. */
   private heard = ""
   /** Every shape heard in this visit: the same one again is not something made. */
@@ -51,6 +55,7 @@ export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.j
   private readonly found = new Set<string>()
   /** Those that were left to play. */
   private readonly listened = new Set<string>()
+  private strewn = 0
   /** The garden has grown in the night: once a visit. */
   private woke = false
   /** Whether the last save was kept. `null`: none has been answered. */
@@ -98,10 +103,16 @@ export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.j
   }
   /** Every place is taken, in the cellar too: one must be composted. */
   get full(): boolean {
-    return this.save.pots.length >= MOST && this.cellar.length > 0
+    return !this.canPot
   }
+  /** Two gardens joined may hold more than one makes by itself: then there is room to go on, up to what a save holds. */
   get canPot(): boolean {
-    return this.shelf.length < POTS && this.save.pots.length < MOST
+    const n = this.save.pots.length
+    return n < MOST || (n > MOST && n < HELD)
+  }
+  /** One more stands on the shelf: the one played longest ago makes room, and is in the cellar. */
+  settle(): void {
+    for (const p of this.shelf.slice(POTS)) p.away = true
   }
   /** Off the shelf, with all that is in it. The last one stays. */
   putAway(id: number): boolean {
@@ -135,26 +146,45 @@ export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.j
     const pot = this.save.pots.find((p) => p.id === id) ?? this.pot ?? firstPot(this.newId())
     pot.away = false
     this.save.pots = pots.put(this.save.pots, pot)
+    this.settle()
     this.heard = this.sung(pot)
     return pot
   }
-  /** A new pot, in a bed. `tune`: a moth's. When there is no room for another, `null`: nothing is ever thrown out to make some. */
-  potNew(bed: number, tune: Tune | null = null): Pot | null {
+  /** A new pot, in a bed. `from`: a moth's tune, or one out of the basket. When there is no room for another, `null`: nothing is ever thrown out to make some. */
+  potNew(bed: number, from: { readonly tune: Tune; readonly drums?: Tune } | null = null): Pot | null {
     if (!this.canPot) return null
     const pot = newPot(this.newId(), bed)
-    if (tune) pot.tune = [...tune]
+    if (from) pot.tune = [...from.tune]
+    if (from?.drums) pot.drums = [...from.drums]
     this.save.pots = pots.put(this.save.pots, pot)
+    this.settle()
     this.heard = this.sung(pot)
     void this.store()
     return pot
   }
-  /** The rake: one tap clears any bed, and keeps what was in it for the way back. `left`: the raking, long ago, that it took the place of. */
+  /** The rake: one tap clears any bed, and keeps what was in it for the way back. `left`: the oldest raking, that went to the basket for it. */
   rake(): { readonly did: boolean; readonly left: string | null } {
-    return this.pot ? rake(this.pot) : { did: false, left: null }
+    return this.basketed((pot) => rake(pot))
   }
-  /** The way back: what was raked last, then the one before it, and round. */
-  back(): boolean {
-    return this.pot !== null && bringBack(this.pot)
+  /** The way back: what was raked last, then the one made before it, and round. */
+  back(): { readonly did: boolean; readonly left: string | null } {
+    return this.basketed((pot) => bringBack(pot))
+  }
+  private basketed(act: (pot: Pot) => { readonly did: boolean; readonly left: string | null }): { readonly did: boolean; readonly left: string | null } {
+    const { pot } = this
+    if (!pot) return { did: false, left: null }
+    const done = act(pot)
+    if (done.left) this.save.blown = blown.put(this.save.blown, `${pot.bed}${done.left}`)
+    return done
+  }
+  /** Out of the basket, into a pot of its own. `null`: there is no room for one yet, and it stays where it is. */
+  fetch(text: string): Pot | null {
+    if (!this.save.blown.includes(text)) return null
+    const pot = this.potNew(Number(text[0]), unpack(text.slice(1)))
+    if (!pot) return null
+    this.save.blown = blown.drop(this.save.blown, text)
+    void this.store()
+    return pot
   }
   /** By chance and not by count, so that pots made on two devices are two pots. */
   private newId(): number {
@@ -179,20 +209,23 @@ export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.j
     if (!pot) return NOTHING
     const sung = this.sung(pot)
     const { cols, id } = bedOf(pot.bed)
-    const n = flowers(pot.tune, cols)
+    const { tune: isTune, beat } = madeOf(pot.tune, pot.drums, pot.bed)
+    const made = isTune || beat !== null
     const again = sung === this.heard
     this.heard = sung
-    if (n + flowers(pot.drums, cols) < TUNE) {
+    if (flowers(pot.tune, cols) + flowers(pot.drums, cols) < TUNE) {
       if (!again) void this.store()
       return NOTHING
     }
-    const listened = again && (singable(pot.tune, cols) || this.knows(pot)) && this.shapes.has(sung) && !this.listened.has(sung)
+    const listened = again && (made || this.unheard(pot)) && this.shapes.has(sung) && !this.listened.has(sung)
     if (again && !listened) return NOTHING
+    const times = beat !== null && !isTune ? GROOVE : 1
     const before = upTo(this.save.grown, this.save.gifts)
-    const moths = this.moths
+    const [moths, hats] = [byThemselves(this.save.grown), hatsOf(this.save.grown)]
     if (listened) {
       this.listened.add(sung)
-      this.save.grown += FOR_LISTENING
+      for (const d of this.shapesIn(pot)) this.heardOut.add(`${id}:${d}`)
+      this.save.grown += FOR_LISTENING * times
     } else if (!this.shapes.has(sung)) {
       this.shapes.add(sung)
       if (!this.woke) {
@@ -200,7 +233,7 @@ export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.j
         this.save.grown = overnight(this.save.grown, this.save.nights)
         this.save.nights += 1
       }
-      this.save.grown += singable(pot.tune, cols) ? FOR_A_LINE : FOR_A_CHANGE
+      this.save.grown += made ? FOR_A_TUNE * times : this.knows(pot) || this.strewn++ < STREWN ? FOR_A_CHANGE : 0
     }
     const got = dancesOf(this.save, pot.bed)
     const now = danceOf(pot.tune, pot.drums, pot.bed, got)
@@ -208,11 +241,20 @@ export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.j
       this.found.add(`${id}:${now}`)
       this.save.grown += FOR_A_SHAPE
     }
+    // A groove is a shape too.
+    if (beat && !this.found.has(`${id}:${beat}`)) {
+      this.found.add(`${id}:${beat}`)
+      this.save.grown += FOR_A_SHAPE
+    }
     // The next moth's own tune brings it, once there is no dance left to dream of.
-    if (this.asksForMoth && !again && mothTune(moths).slice(0, cols).join() === pot.tune.slice(0, cols).join()) this.save.called += 1
+    const dreamed = this.dreamed
+    const came = this.asksForMoth && !again && mothTune(dreamed).slice(0, cols).join() === pot.tune.slice(0, cols).join()
+    if (came) this.save.called += 1
     const things: Thing[] = []
     if (upTo(this.save.grown, this.save.gifts) > before) things.push(ORDER[before] as Thing)
-    if (this.moths > moths) things.push({ kind: "moth", n: moths })
+    if (came) things.push({ kind: "moth", n: dreamed })
+    if (byThemselves(this.save.grown) > moths) things.push({ kind: "moth", n: moths * 3 })
+    if (hatsOf(this.save.grown) > hats) things.push({ kind: "hat", n: hats })
     for (const t of things) this.came(t)
     const dance = now && !danced(got, now) ? now : null
     if (dance) {
@@ -220,24 +262,63 @@ export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.j
       this.visit.dances += 1
       this.report("dance", { bed: pot.bed, dance: DANCES.indexOf(dance) })
     }
+    // One new chord a round, so that each is heard for itself; and only where there is a tune, not a heap.
+    const chord = isTune ? (pot.tune.slice(0, cols).find((bits) => chordsOf(pot.bed).includes(bits) && !this.hasChord(pot.bed, bits)) ?? null) : null
+    if (chord !== null) {
+      bookAdd(this.save.chords, id, chordsOf(pot.bed).indexOf(chord))
+      this.visit.chords += 1
+    }
+    const kind = beat === null ? -1 : BEATS.indexOf(beat)
+    const groove = kind >= 0 && bookAdd(this.save.beats, id, kind) ? kind : null
+    if (groove !== null) this.visit.beats += 1
     void this.store()
-    return { things, dance, listened }
+    return { things, dance, chord, beat: groove, listened }
   }
   /** A shape the dancer knows is in the bed, not only flowers. */
   private knows(pot: Pot): boolean {
-    return dancesIn(pot.tune, pot.drums, pot.bed).some(shaped)
+    return this.shapesIn(pot).length > 0
   }
-  /** Moths that have come to this garden. */
-  get moths(): number {
-    return mothsOf(this.save.grown, this.save.called)
+  private shapesIn(pot: Pot): readonly Dance[] {
+    return dancesIn(pot.tune, pot.drums, pot.bed).filter(shaped)
+  }
+  /** One of them has not been left to play in this visit: a shape that only stays, while other things are strewn round it, is heard out once. */
+  private unheard(pot: Pot): boolean {
+    return this.shapesIn(pot).some((d) => !this.heardOut.has(`${bedOf(pot.bed).id}:${d}`))
+  }
+  private readonly heardOut = new Set<string>()
+  hasChord(bed: number, bits: number): boolean {
+    return ((chordBits(this.save, bed) >> chordsOf(bed).indexOf(bits)) & 1) === 1
+  }
+  hasBeat(bed: number, kind: number): boolean {
+    return ((beatBits(this.save, bed) >> kind) & 1) === 1
+  }
+  /** Moths that have come to this garden, the last first. */
+  get moths(): readonly number[] {
+    return mothsHere(this.save.grown, this.save.called, this.save.brought)
+  }
+  /** The moth a dancer dreams of. It stays the same until its tune is made. */
+  get dreamed(): number {
+    return dreamedMoth(this.save.called)
+  }
+  /** The hat a dancer has on, or -1. */
+  hatOn(bed: number): number {
+    const own = hatsFor(bed, this.save.grown)
+    const pick = this.save.worn[bed] ?? 0
+    return pick === 1 ? -1 : own.includes(pick - 2) ? pick - 2 : (own[0] ?? -1)
+  }
+  wear(bed: number, n: number): void {
+    this.save.worn = this.save.worn.map((w, i) => (i === bed ? n + 2 : w))
+    void this.store()
   }
   /** The dancer of this bed has danced all it can: it dreams of the next moth. */
   get asksForMoth(): boolean {
     return this.pot !== null && wishOf(dancesOf(this.save, this.pot.bed), this.pot.bed) === null
   }
   private came(thing: Thing): void {
-    if (thing.kind === "moth") {
-      this.visit.moths += 1
+    if (thing.kind === "moth" || thing.kind === "hat") {
+      this.visit[thing.kind === "moth" ? "moths" : "hats"] += 1
+      // A new hat is put on as it is given.
+      if (thing.kind === "hat") this.wear(wearerOf(thing.n), thing.n)
       this.rested()
       this.offer("chest")
       return
@@ -257,9 +338,9 @@ export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.j
         const thing = ORDER[n]
         if (!thing) {
           // All of the shed is up: a moth.
-          this.save.called += 1
+          this.save.brought += 1
           this.visit.moths += 1
-          return { kind: "moth", n: this.moths - 1 }
+          return { kind: "moth", n: (this.save.brought - 1) * 3 + 2 }
         }
         this.save.gifts += 1
         this.save.fresh = [...new Set([...this.save.fresh, keyOf(thing)])]

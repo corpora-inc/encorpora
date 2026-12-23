@@ -477,13 +477,12 @@ test("the keys reach the dancer, and a drum is not read out as a flower", async 
   assert.ok(!said.some((x) => /flower/.test(x)))
 })
 
-test("a full shelf says so: its pot leads to putting one away, and what was put away comes back", async () => {
+test("what is put away comes back", async () => {
   const save = brimSave()
   const full = 11
   const o = await open({ save: { ...save, pots: save.pots.slice(0, full).map((p) => ({ ...p, away: false })) } })
   o.page.one(".tile.pots")?.click()
-  assert.equal(o.page.one(".pot.new"), null)
-  o.page.one(".pot.full")?.click()
+  o.page.one(".tidy")?.click()
   assert.ok(o.page.one(".pot.going"))
   o.page.one(".pot.going")?.click()
   await o.settle()
@@ -493,7 +492,8 @@ test("a full shelf says so: its pot leads to putting one away, and what was put 
   assert.ok(o.page.one(".pot.new"), "there is room for a new one")
   o.page.one(".cellar")?.click()
   const [gone] = away()
-  o.page.one(".pot")?.click()
+  assert.ok(o.page.one(".pot.basket"), "old rakings stand first")
+  o.page.all(".pot").at(-1)?.click()
   await o.settle()
   assert.equal(o.pot()?.id, gone)
   assert.equal(away().length, 0)
@@ -542,7 +542,7 @@ test("every petal and pod stands out from the earth it is in without its color, 
 
 test("the full pot leads somewhere in every state a garden can be in, and a tap or two later there is a new pot", async () => {
   const made = (shelf: number, cellar: number) => Array.from({ length: shelf + cellar }, (_, i) => ({ ...(fullSave().pots[0] as SaveData["pots"][number]), id: 1000 + i, raked: [], away: i >= shelf }))
-  for (const [shelf, cellar] of [[11, 0], [11, 5], [1, 35], [11, 25], [36, 0], [20, 30], [1, 70]] as const) {
+  for (const [shelf, cellar] of [[11, 0], [11, 5], [1, 29], [11, 19], [30, 0], [36, 0], [20, 30], [1, 99], [50, 50]] as const) {
     const o = await open({ save: { ...fullSave(), pots: made(shelf, cellar) } })
     o.page.one(".tile.pots")?.click()
     let taps = 0

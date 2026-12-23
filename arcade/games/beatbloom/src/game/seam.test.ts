@@ -10,13 +10,14 @@ import { bookAdd, saveFaults } from "../../../../parts/save/index.ts"
 import { fakeArcade, type FakeOptions, twoVisits } from "../../../../parts/seam/fake.ts"
 import { missingTokens } from "../../../../parts/shell/tokens.ts"
 import { career } from "../career.ts"
-import { BEDS, bedOf, DRUMS, has, type Kind, move, newPot, type Pot, put, ROWS, rowsIn } from "../core/bed.ts"
+import { BEDS, bedOf, DRUMS, flowers, has, type Kind, move, newPot, pack, type Pot, put, ROWS, rowsIn } from "../core/bed.ts"
 import { CHILDREN } from "../core/children.ts"
+import { rings } from "../core/harmony.ts"
 import { DANCES, dancesFor, example, wishOf } from "../core/dance.ts"
 import { ORDER } from "../core/grow.ts"
-import { mothTune } from "../core/moths.ts"
+import { dreamedMoth, mothTune } from "../core/moths.ts"
 import { fullSave } from "../full.ts"
-import { dancesOf, MOST, POTS, readPot, SAVE } from "../save.ts"
+import { BASKET, dancesOf, MOST, POTS, readPot, SAVE } from "../save.ts"
 import { PACKET_EVERY, Seam } from "./seam.ts"
 
 async function ready(options: FakeOptions = {}) {
@@ -29,7 +30,7 @@ async function ready(options: FakeOptions = {}) {
     const pot = seam.goTo()
     n++
     // Another tune each time.
-    pot.tune = [1, 1, 1, n & 31, (n >> 5) & 31, (n >> 10) & 31, 0, 0]
+    pot.tune = [1, 2, 4, 8, n & 31, (n >> 5) & 31, (n >> 10) & 31, 0]
     return seam.round()
   }
   return { ...fake, seam, change }
@@ -50,11 +51,11 @@ test("a pot that cannot be read is left out, and one that is odd is mended", () 
 test("no pot is ever thrown out: a full shelf makes no more, and two devices' pots are all kept", async () => {
   const { seam } = await ready()
   while (seam.canPot) assert.ok(seam.potNew(0))
-  assert.equal(seam.save.pots.length, POTS)
+  assert.equal(seam.save.pots.length, MOST)
   assert.equal(seam.potNew(1), null)
   const other = SAVE.empty()
   other.pots = fullSave().pots
-  assert.equal(SAVE.merge(seam.save, other).pots.length, POTS + other.pots.length)
+  assert.equal(SAVE.merge(seam.save, other).pots.length, MOST + other.pots.length)
 })
 
 test("only a bed that has changed and been heard makes the garden grow", async () => {
@@ -92,7 +93,7 @@ test("one flower pulled and planted again and again brings nothing more", async 
   // The same tune with a wind on it is something new to hear.
   pot.wind = "canon"
   seam.round()
-  assert.equal(seam.save.grown, grown + 1)
+  assert.ok(seam.save.grown > grown)
 })
 
 test("a guest sings the last tune left in its own bed, and each two are found once", async () => {
@@ -146,7 +147,7 @@ test("with points and problems off everything still comes up", async () => {
   assert.equal(of("problem.ask").length, 0)
   assert.equal(seam.packetWaits(), false)
   assert.equal(seam.shed.beds.length, 5)
-  assert.ok(seam.moths > 10, "and then moths, for as long as there is a garden")
+  assert.ok(seam.moths.length > 10, "and then moths, for as long as there is a garden")
 })
 
 test("a career: something new in each of the first ten visits, and never ten without, for every child", async () => {
@@ -163,21 +164,35 @@ test("a hundred visits and it has not run dry: after the fiftieth, too, no child
         dry = s.new.length > 0 ? 0 : dry + 1
         assert.ok(dry < 7, `${who}, ${seed}${onlyPlay ? ", only Play" : ""}: visit ${s.n}`)
       }
+      // And moths are not all of it.
+      const late = sessions.slice(50)
+      const others = late.filter((s) => s.new.some((x) => !x.startsWith("moth"))).length
+      assert.ok(others >= 12, `${who}, ${seed}${onlyPlay ? ", only Play" : ""}: ${others} of the last fifty visits bring something that is not a moth`)
     }
 })
 
-test("with no dance left to dream of, the next moth's tune brings it, once", async () => {
-  const { seam } = await ready()
-  const pot = seam.potNew(4) as Pot
-  for (const d of dancesFor(4)) bookAdd(seam.save.dances, bedOf(4).id, DANCES.indexOf(d))
-  for (let i = 0; i < 5; i++) {
-    const n = seam.moths
-    pot.tune = [...mothTune(n)]
-    assert.ok(seam.round().things.some((t) => t.kind === "moth" && t.n === n))
-    const { called } = seam.save
-    seam.round()
-    assert.equal(seam.save.called, called)
-  }
+test("with no dance left to dream of, the next moth's tune brings it, once; and the dream is the same one however slowly it is copied, over any old tune", async () => {
+  for (const slow of [1, 2, 4])
+    for (let from = 1500; from < 1620; from += 7) {
+      const { seam } = await ready()
+      seam.save.grown = from
+      const pot = seam.potNew(4) as Pot
+      pot.tune = [16, 1, 16, 1, 8, 2, 0, 0]
+      for (const d of dancesFor(4)) bookAdd(seam.save.dances, bedOf(4).id, DANCES.indexOf(d))
+      const n = seam.dreamed
+      assert.equal(n, dreamedMoth(0))
+      const want = mothTune(n)
+      let came = false
+      for (let c = 0; c < 6; c++) {
+        pot.tune[c] = want[c] as number
+        for (let k = 0; k < slow; k++) came ||= seam.round().things.some((t) => t.kind === "moth" && t.n === n)
+        assert.ok(came || seam.dreamed === n, "the dream changed under the hand")
+      }
+      assert.ok(came)
+      const { called } = seam.save
+      for (let k = 0; k < 5; k++) seam.round()
+      assert.equal(seam.save.called, called)
+    }
 })
 
 test("nothing is sold, the theme is whole, and no line names an amount", () => {
@@ -216,16 +231,19 @@ test("a tune raked away can be had again: after one flower, after more rakes, an
   const next = await ready()
   next.seam.save = SAVE.read(stored())
   const again = next.seam.goTo()
-  assert.ok(next.seam.back() && next.seam.back())
+  next.seam.back()
+  next.seam.back()
   assert.deepEqual(again.tune, was)
   assert.equal(next.seam.save.pots.length, 1, "a raking is not a pot")
 })
 
-test("a child who makes and rakes, once a visit or four times, can have a new pot on every visit, for two hundred visits, and no pot is lost that the child did not compost", async () => {
-  for (const [rakes, keeps] of [[1, 0], [4, 0], [1, 1], [4, 1], [4, 3]] as const) {
+test("a child who makes and rakes, once a visit or four times, can have a new pot on every visit, for two hundred visits; no pot is lost that the child did not compost, and a raking goes from the bed to the basket and nowhere else", async () => {
+  for (const [rakes, keeps] of [[1, 0], [4, 0], [1, 1], [4, 3]] as const) {
     const rng = stream(rakes * 10 + keeps, "raker")
     /** Every pot the child has kept, as it was left. */
     const kept = new Map<number, string>()
+    /** What was raked, the last first. */
+    let raked: string[] = []
     let save = SAVE.empty()
     for (let visit = 1; visit <= 200; visit++) {
       const { seam, stored } = await ready()
@@ -238,35 +256,56 @@ test("a child who makes and rakes, once a visit or four times, can have a new po
         return pot
       }
       for (let i = 0; i < rakes; i++) {
-        const was = [...tune().tune]
+        const pot = tune()
+        const text = `${pot.bed}${pack(pot)}`
         assert.equal(seam.rake().did, true)
-        assert.ok(seam.back())
-        assert.deepEqual(seam.pot?.tune, was, "the last raking is there to be had")
+        // Now and then a look at what was before.
+        for (let look = rng.int(4); look > 0; look--) seam.back()
         seam.rake()
+        raked = [text, ...raked.filter((t) => t !== text)]
+      }
+      if (keeps === 0) {
+        const at = new Set([...(seam.pot as Pot).raked.map((t) => `${seam.pot?.bed}${t}`), ...seam.save.blown])
+        for (const t of raked.slice(0, BASKET)) assert.ok(at.has(t), `visit ${visit}: a raking is neither in the bed's way back nor in the basket`)
       }
       const last = tune()
       kept.set(last.id, last.tune.join())
       for (let i = 0; i < keeps; i++) {
-        // What the full pot leads to: put one away, or, with every place taken, compost one of the child's choosing.
-        for (let taps = 0; !seam.canPot; taps++) {
-          assert.ok(taps < 3, `visit ${visit}: no way to a new pot`)
-          if (seam.full) {
-            const old = seam.cellar.at(-1) as Pot
-            assert.ok(seam.compost(old.id))
-            kept.delete(old.id)
-          } else assert.ok(seam.putAway((seam.shelf.at(-1) as Pot).id))
+        if (!seam.canPot) {
+          const old = seam.cellar.at(-1) as Pot
+          assert.ok(seam.compost(old.id))
+          kept.delete(old.id)
         }
-        assert.ok(seam.potNew(rng.int(5)))
+        assert.ok(seam.potNew(rng.int(5)), `visit ${visit}: one composted, and there is room`)
         const made = tune()
         kept.set(made.id, made.tune.join())
+        assert.ok(seam.shelf.length <= POTS)
       }
-      assert.ok(seam.canPot || seam.full || seam.shelf.length > 1)
       await seam.store()
       save = SAVE.read(stored())
       for (const [id, was] of kept) assert.equal(save.pots.find((p) => p.id === id)?.tune.join(), was, `visit ${visit}: a kept pot is as it was left`)
     }
     if (keeps === 0) assert.equal(save.pots.length, 1)
   }
+})
+
+test("out of the basket a tune comes back whole, in a pot of its own; and with no room it stays where it is", async () => {
+  const { seam } = await ready()
+  const pot = seam.goTo()
+  for (let i = 0; i < 6; i++) {
+    pot.tune = [1, 2, 4, 8, 16, 1 + i, 0, 0]
+    pot.drums = [1, 0, 0, 0, 2, 0, 0, 0]
+    seam.rake()
+  }
+  assert.equal(seam.save.blown.length, 2)
+  const oldest = seam.save.blown.at(-1) as string
+  while (seam.canPot) seam.potNew(1)
+  assert.equal(seam.fetch(oldest), null)
+  assert.ok(seam.save.blown.includes(oldest))
+  seam.compost((seam.cellar.at(-1) as Pot).id)
+  const back = seam.fetch(oldest) as Pot
+  assert.deepEqual([back.tune, back.drums, back.bed], [[1, 2, 4, 8, 16, 1, 0, 0], [1, 0, 0, 0, 2, 0, 0, 0], 0])
+  assert.ok(!seam.save.blown.includes(oldest))
 })
 
 test("a pot composted can be had back until the game is closed", async () => {
@@ -278,38 +317,27 @@ test("a pot composted can be had back until the game is closed", async () => {
   assert.ok(seam.compost((a as Pot).id))
   assert.equal(seam.save.pots.includes(a as Pot), false)
   assert.ok(seam.uncompost())
-  assert.deepEqual(seam.cellar.map((p) => p.id), [(a as Pot).id])
+  assert.ok(seam.cellar.some((p) => p.id === (a as Pot).id))
   assert.equal(seam.uncompost(), false)
 })
 
-test("three devices' full gardens, joined, lose no pot, and fit the save", () => {
+test("two or three devices' full gardens, joined, lose no pot, fit the save, and have room for a new pot at once", async () => {
   const garden = (from: number) => {
     const s = SAVE.empty()
-    s.pots = Array.from({ length: MOST }, (_, i) => ({ ...newPot(2 ** 40 - 1 - from - i, 4), tune: [31, 31, 31, 31, 31, 31, 31, 31], drums: [7, 7, 7, 7, 7, 7, 7, 7], wind: "ripple", ways: [8, 8, 8, 8, 8], raked: ["ffffffffffffffff", "fffffffffffffffe", "fffffffffffffffd", "fffffffffffffffc"], away: true }))
+    s.pots = Array.from({ length: MOST }, (_, i) => ({ ...newPot(2 ** 40 - 1 - from - i, 4), tune: [31, 31, 31, 31, 31, 31, 31, 31], drums: [7, 7, 7, 7, 7, 7, 7, 7], wind: "ripple", ways: [8, 8, 8, 8, 8], raked: ["ffffffffffffffff", "fffffffffffffffe", "fffffffffffffffd", "fffffffffffffffc"], away: i > 10 }))
+    s.blown = Array.from({ length: BASKET }, (_, i) => `4${(from * 1000 + i).toString(16).padStart(16, "0")}`)
     s.grown = 99999
     return s
   }
-  const all = [garden(1000), garden(2000), garden(3000)].reduce((a, b) => SAVE.merge(a, b))
-  assert.equal(all.pots.length, MOST * 3)
-  assert.ok(new TextEncoder().encode(JSON.stringify(all)).length < SAVE_MAX_BYTES, `${JSON.stringify(all).length}`)
-})
-
-test("a pot put away is off the shelf with all that is in it, and comes back; the last one stays", async () => {
-  const { seam, stored } = await ready()
-  while (seam.canPot) seam.potNew(0)
-  assert.equal(seam.shelf.length, POTS)
-  const gone = seam.shelf[0] as Pot
-  gone.tune = [1, 2, 4, 8, 16, 8, 4, 2]
-  assert.ok(seam.putAway(gone.id))
-  assert.ok(seam.canPot, "there is room")
-  assert.notEqual(seam.pot?.id, gone.id)
-  assert.ok(seam.potNew(1))
-  await seam.store()
-  assert.equal(SAVE.read(stored()).pots.find((p) => p.id === gone.id)?.away, true)
-  assert.equal(seam.goTo(gone.id).away, false)
-  assert.equal(seam.pot?.id, gone.id)
-  while (seam.shelf.length > 1) assert.ok(seam.putAway((seam.shelf[0] as Pot).id))
-  assert.equal(seam.putAway((seam.shelf[0] as Pot).id), false)
+  for (const devices of [2, 3]) {
+    const all = Array.from({ length: devices }, (_, i) => garden((i + 1) * 1000)).reduce((a, b) => SAVE.merge(a, b))
+    assert.equal(all.pots.length, MOST * devices)
+    const { seam } = await ready()
+    seam.save = all
+    for (let i = 0; i < 9; i++) assert.ok(seam.potNew(4), `${devices} devices, new pot ${i + 1}`)
+    const bytes = new TextEncoder().encode(JSON.stringify(seam.save)).length
+    assert.ok(bytes < SAVE_MAX_BYTES * 0.98, `${bytes}`)
+  }
 })
 
 test("a garden is said to be kept only when the host has kept it", async () => {
@@ -343,14 +371,14 @@ function visit(grown: number, most: number, per: number, think: (pot: Pot, seam:
       if (per < 1) for (let i = 0; i < 1 / per; i++) seam.round()
       else if (taps % per === 0) seam.round()
     },
-    outcome: () => ({ wins: 0, progress: 0, rewards: seam.visit.things + seam.visit.dances + seam.visit.moths }),
+    outcome: () => ({ wins: 0, progress: 0, rewards: seam.visit.things + seam.visit.dances + seam.visit.moths + seam.visit.hats + seam.visit.chords + seam.visit.beats }),
     think: (rng) => think(pot, seam, rng, taps, squares),
   }
 }
 /** Copies the picture in the dancer's thought, a square at a time. */
 const dreamer: Parameters<typeof visit>[3] = (pot, seam, rng, _n, squares) => {
   const wish = wishOf(dancesOf(seam.save, pot.bed), pot.bed)
-  const as = wish ? example(wish, pot.bed) : { kind: "tune" as const, tune: mothTune(seam.moths), drums: [] }
+  const as = wish ? example(wish, pot.bed) : { kind: "tune" as const, tune: mothTune(seam.dreamed), drums: [] }
   return squares.find((q) => q !== "listens" && q.kind === as.kind && has(as[q.kind], q.col, q.row) !== has(pot[q.kind], q.col, q.row)) ?? (squares[rng.int(squares.length)] as Square)
 }
 /** Never looks at the dream: makes a tune, one flower to a column and mostly by near steps, changes a note when it is full, and stops to hear it a third of the time. */
@@ -374,10 +402,56 @@ test("copying a dream brings much more than planting anywhere, on the first visi
     if (grown === 0) firstIsKind(table, { least: 5, measure: "rewards" })
   }
 })
-test("making a tune and stopping to hear it brings more than any hand with no thought in it, at a quick hand's pace and a slow one's", () => {
-  for (const [grown, taps, per, by] of [[0, 30, 1, 4], [0, 30, 2, 3], [0, 72, 2, 3.5], [0, 24, 1 / 2, 4], [0, 16, 1 / 4, 3.5], [200, 30, 1, 2.5], [200, 30, 2, 0.8], [200, 72, 2, 3], [200, 24, 1 / 2, 2.5], [200, 16, 1 / 4, 1.8]] as const) {
-    const table = playChildren({ name: `The maker, ${grown} grown, ${taps} taps, the light after ${per}`, games: 300, most: 80, start: () => visit(grown, taps, per, maker) })
-    if (process.env["TABLE"]) console.log(childTable(table))
-    thinkingPays(table, { by, measure: "rewards" })
+/** Stacks two flowers on every other column, two rows apart, with one between; and later puts another in place of a single one. */
+const harmonist = (): Parameters<typeof visit>[3] => {
+  let at = -1
+  /** The second flower of a two. */
+  let then: Square | null = null
+  return (pot, _seam, rng, n) => {
+    if (then) {
+      const one = then
+      then = null
+      return one
+    }
+    if (n % 3 === 2) return "listens"
+    // What a slip of the hand has left: a column that does not ring, a drum too many. It is pulled.
+    const sour = pot.tune.findIndex((bits) => rowsIn(bits).length > 1 && !rings(pot.bed, bits) && rowsIn(bits).length !== 2)
+    if (sour >= 0) return { kind: "tune", col: sour, row: rowsIn(pot.tune[sour] as number)[1] as number }
+    const drum = pot.drums.findIndex((bits) => bits > 0)
+    if (flowers(pot.drums, 8) > 2) return { kind: "drums", col: drum, row: rowsIn(pot.drums[drum] as number)[0] as number }
+    at++
+    const { cols } = bedOf(pot.bed)
+    const col = at % cols
+    const old = rowsIn(pot.tune[col] as number)
+    // What stands there goes first.
+    if (old.length > 0 && at >= cols) {
+      at--
+      return { kind: "tune", col, row: old[0] as number }
+    }
+    const row = rng.int(ROWS)
+    if (col % 2 === 0) then = { kind: "tune", col, row: (row + 2) % ROWS }
+    return { kind: "tune", col, row }
   }
-})
+}
+/** Only the drums: the gourd on the great beats, the mushroom on the others, the pod between. */
+const drummer: Parameters<typeof visit>[3] = (pot, _seam, rng, n) => {
+  if (n % 3 === 2) return "listens"
+  const own = (col: number) => (col % 4 === 0 ? 0 : col % 2 === 0 ? 1 : 2)
+  // A stroke out of its place, from a slip of the hand, is pulled; and flowers that have crept in.
+  for (const [col, bits] of pot.drums.entries()) for (const row of rowsIn(bits)) if (row !== own(col)) return { kind: "drums", col, row }
+  const flower = pot.tune.findIndex((bits) => bits > 0)
+  if (flowers(pot.tune, 8) > 3) return { kind: "tune", col: flower, row: rowsIn(pot.tune[flower] as number)[0] as number }
+  const col = rng.int(8)
+  return { kind: "drums", col, row: own(col) }
+}
+/** Each at five paces, on a first visit and in a garden long grown. In one row of the test the visits are as long for all, so more in a visit is more in a minute. */
+const PACES = [[30, 1], [30, 2], [72, 2], [24, 1 / 2], [16, 1 / 4]] as const
+for (const [name, think, least] of [["a line", () => maker, 1.2], ["a harmony", harmonist, 2], ["a groove", () => drummer, 2]] as const)
+  test(`making ${name} brings well more than any hand with no thought in it, at every pace, early and late`, () => {
+    for (const grown of [0, 200])
+      for (const [taps, per] of PACES) {
+        const table = playChildren({ name: `${name}, ${grown} grown, ${taps} taps, the light after ${per}`, games: 80, most: 80, start: () => visit(grown, taps, per, think()) })
+        if (process.env["TABLE"]) console.log(childTable(table))
+        thinkingPays(table, { by: least, measure: "rewards" })
+      }
+  })

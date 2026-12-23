@@ -4,6 +4,7 @@
 // one it has not danced yet, so a dream copied over a tune still comes true.
 
 import { bedOf, type BedId, COLS, flowers, type Kind, rowsIn, type Tune } from "./bed.ts"
+import { comesAgain } from "./harmony.ts"
 
 /** Kept as bits in this order: add at the end. The last five belong to one bed each. */
 export const DANCES = ["sway", "hop", "spin", "stomp", "tumble", "bow", "shimmy", "arch", "echo", "leap", "swing", "wade", "drift", "hum"] as const
@@ -18,9 +19,6 @@ export const dancesFor = (bed: number): readonly Dance[] => ["sway", "hop", "spi
 /** Those that come of planting alone, however it is done. The rest come of a shape: stairs, a mirror, a phrase said again, a beat. */
 const LOOSE: ReadonlySet<Dance> = new Set<Dance>(["sway", "hop"])
 export const shaped = (d: Dance): boolean => !LOOSE.has(d)
-
-/** The columns of a phrase that is said again, each time it is said: halves, or in a round of seven the first two of each beat. */
-const phrases = (cols: number): readonly (readonly number[])[] => (cols === 7 ? [[0, 1], [3, 4], [5, 6]] : [0, cols / 2].map((from) => Array.from({ length: cols / 2 }, (_, i) => from + i)))
 
 /** Every dance there is in a bed, the plainest shape first. Empty: nothing is planted, and the dancer sleeps. */
 export function dancesIn(tune: Tune, drums: Tune, bed: number): Dance[] {
@@ -51,7 +49,7 @@ export function dancesIn(tune: Tune, drums: Tune, bed: number): Dance[] {
   // One note, said again and again.
   say("hum", id === "cave" && line && !many)
   say("arch", line && turn > 0 && steps.every((s, i) => s === (i < turn ? 1 : -1)))
-  say("echo", n >= 4 && many && phrases(cols).every((p) => p.some((c) => (heard[c] ?? 0) > 0) && p.every((c, i) => heard[c] === heard[(phrases(cols)[0] as readonly number[])[i] as number])))
+  say("echo", n >= 4 && many && comesAgain(heard, cols))
   say("bow", n >= 4 && many && heard.every((bits, i) => bits === heard[cols - 1 - i]))
   // A weave: two or three in every column, and none beside another.
   say("shimmy", heard.every((bits, c) => rowsIn(bits).length >= 2 && (c === 0 || (bits & (heard[c - 1] as number)) === 0)))

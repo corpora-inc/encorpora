@@ -19,8 +19,10 @@ export type Thing =
   | { readonly kind: "guest"; readonly bed: number }
   /** The nth moth: they are not in `ORDER`, and never run out. */
   | { readonly kind: "moth"; readonly n: number }
+  /** The nth hat, for one of the dancers: nor do these. */
+  | { readonly kind: "hat"; readonly n: number }
 
-export const keyOf = (t: Thing): string => (t.kind === "wind" ? `wind:${t.wind}` : t.kind === "moth" ? `moth:${t.n}` : t.kind === "bed" || t.kind === "guest" ? `${t.kind}:${t.bed}` : `${t.kind}:${t.bed}:${t.n}`)
+export const keyOf = (t: Thing): string => (t.kind === "wind" ? `wind:${t.wind}` : t.kind === "moth" || t.kind === "hat" ? `${t.kind}:${t.n}` : t.kind === "bed" || t.kind === "guest" ? `${t.kind}:${t.bed}` : `${t.kind}:${t.bed}:${t.n}`)
 
 const bed = (n: number): Thing => ({ kind: "bed", bed: n })
 const wind = (id: string): Thing => ({ kind: "wind", wind: id })
@@ -41,10 +43,12 @@ export const AT: readonly number[] = ORDER.map((_, i) => ORDER.slice(0, i + 1).r
 const MORNING = 4
 /** For so many visits. After that there is the rest of the garden to play with. */
 const NIGHTS = 12
+/** And every night after those it grows by so much, for whoever comes back and plants. */
+const LATER = 8
 /** How grown it is at the start of a visit, after so many nights. */
 export function overnight(grown: number, nights: number): number {
   const next = AT.find((at) => at > grown)
-  return nights >= NIGHTS || next === undefined ? grown : Math.max(grown, next - MORNING)
+  return nights >= NIGHTS || next === undefined ? grown + LATER : Math.max(grown, next - MORNING)
 }
 
 /** How many are up. `gifts`: how many of them a right answer brought early. */

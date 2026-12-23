@@ -5,7 +5,7 @@
 //     node tools/layout.ts [--wide]
 
 import { type Walk, walkGame } from "../../../parts/layout-tool/index.ts"
-import { brimSave, fullSave } from "../src/full.ts"
+import { brimSave, fullGarden, fullSave } from "../src/full.ts"
 
 /** The host's word takes a moment to come: go on once the game has it. */
 const pause = async (w: Walk) => {
@@ -50,6 +50,15 @@ await walkGame({ dir: new URL("..", import.meta.url), name: "layout", query: "re
       await w.tap(".cellar")
       await w.see(".cellar.on")
       await w.sweep("the cellar")
+      await w.tap(".pot.basket")
+      await w.see(".moth-card, .pot:not(.basket)")
+      await w.sweep("the basket")
+      await w.key("Escape")
+      await w.see(".screen.home .play")
+      await w.tap(".tile.pots")
+      await w.see(".tidy")
+      await w.tap(".cellar")
+      await w.see(".cellar.on")
       await w.tap(".compost")
       await w.see(".pot.going")
       await w.tap(".pot.going")
@@ -110,6 +119,9 @@ await walkGame({ dir: new URL("..", import.meta.url), name: "layout", query: "re
   await w.tap(".friend:nth-child(3)")
   await w.see(".one-dancer")
   await w.sweep("one dancer")
+  await w.tap(".other-side")
+  await w.see(".sounds")
+  await w.sweep("what rings in a bed")
   await w.key("Escape")
   await w.see(".friend-grid")
   await home(w)
@@ -122,10 +134,17 @@ await walkGame({ dir: new URL("..", import.meta.url), name: "layout", query: "re
   await w.key("Escape")
   await w.see(".moth-card")
   await home(w)
+  // Every place taken: the way to a new pot is to compost one.
+  await w.seed(fullGarden())
   await w.tap(".tile.pots")
   await w.see(".pot.full")
-  await w.sweep("a full shelf")
+  await w.sweep("a full garden")
+  await w.tap(".pot.full")
+  await w.see(".pot.going")
   await home(w)
+  await w.seed(brimSave())
+  await w.tap(".screen.home .play")
+  await w.see(".tool.place.fresh")
   await w.test("T.visited()")
   await w.host("timeUp()")
   await arrived(w, ".end-card")

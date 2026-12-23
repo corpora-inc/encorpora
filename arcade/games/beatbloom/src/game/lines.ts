@@ -16,3 +16,5 @@ export const DANCE_NAMES: Readonly<Record<Dance, string>> = {
   sway: "The sway", hop: "The hop", spin: "The spin", stomp: "The stomp", tumble: "The tumble", bow: "The bow", shimmy: "The shimmy",
   arch: "The rainbow", echo: "The echo", leap: "The leapfrog", swing: "The great swing", wade: "The wade", drift: "The drift", hum: "The hum",
 }
+/** As they are said: which flowers of a column, from the lowest. */
+export const ROW_NAMES: readonly string[] = ["first", "second", "third", "fourth", "fifth"]

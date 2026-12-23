@@ -4,6 +4,7 @@
 // told by color alone.
 
 import type { Dance } from "../core/dance.ts"
+import { type Hat, hatAt } from "../core/hats.ts"
 import { type Moth, mothAt } from "../core/moths.ts"
 
 type G = CanvasRenderingContext2D
@@ -276,7 +277,7 @@ const eyes = (g: G, x: number, y: number, r: number, gap: number, asleep: boolea
 const smile = (g: G, x: number, y: number, r: number, ink = "#2a1c2c"): void => line(g, ink, r * 0.34, () => g.arc(x, y, r, 0.25, Math.PI - 0.25))
 
 /** A dancer, its feet at 0, 0, `s` tall. Five of them, five ways to be built. */
-export function drawDancer(g: G, who: number, s: number, p: Pose): void {
+export function drawDancer(g: G, who: number, s: number, p: Pose, hat: Hat | null = null): void {
   egg(g, p.x * s, 0, s * 0.3, s * 0.045, "rgba(20, 12, 30, 0.22)")
   g.save()
   g.translate(p.x * s, -p.y * s)
@@ -286,7 +287,102 @@ export function drawDancer(g: G, who: number, s: number, p: Pose): void {
   g.scale((Math.abs(p.face) < 0.15 ? 0.15 * (p.face < 0 ? -1 : 1) : p.face) / Math.sqrt(p.tall), p.tall)
   g.translate(0, s * 0.45)
   DRAW[who]?.(g, s, p)
+  if (hat) {
+    const [x, y, w] = CROWN[who] ?? CROWN[0]
+    g.translate(x * s, y * s)
+    drawHat(g, hat, w * s)
+  }
   g.restore()
+}
+/** Where each one's hat sits, and how wide it is. */
+const CROWN = [[0, -0.79, 0.34], [0, -0.77, 0.32], [0.13, -0.87, 0.24], [0.02, -0.86, 0.36], [0, -0.63, 0.34]] as const
+const CLOTH: readonly (readonly [string, string])[] = [["#e8505b", "#ffe3b0"], ["#ffd23f", "#b8433f"], ["#58b8a8", "#fff3d6"], ["#7c8fe0", "#ffe58f"], ["#f08ab8", "#7a2f5c"], ["#f4f0e4", "#d8344a"], ["#5a3f6e", "#ffc145"]]
+/** A hat, `w` wide, its brim's middle at 0, 0. Out of what grows in a garden. */
+export function drawHat(g: G, h: Hat, w: number): void {
+  const u = (n: number) => n * w
+  const [cloth, trim] = CLOTH[h.color] as readonly [string, string]
+  /** How high the trimming goes. */
+  let top = 0.5
+  const cone = (half: number, high: number, lean = 0) => shape(g, cloth, () => {
+    g.moveTo(-u(half), u(0.03))
+    g.lineTo(u(lean), -u(high))
+    g.lineTo(u(half), u(0.03))
+  })
+  switch (h.shape) {
+    case 0:
+      cone(0.36, 0.85)
+      top = 0.85
+      break
+    case 1:
+      // An acorn's cup.
+      shape(g, cloth, () => g.arc(0, 0, u(0.44), Math.PI, TAU))
+      line(g, trim, u(0.05), () => {
+        g.moveTo(-u(0.4), -u(0.12))
+        g.lineTo(u(0.4), -u(0.12))
+      })
+      top = 0.44
+      break
+    case 2:
+      block(g, -u(0.26), -u(0.62), u(0.52), u(0.62), u(0.05), cloth)
+      block(g, -u(0.5), -u(0.08), u(1), u(0.12), u(0.06), cloth)
+      top = 0.62
+      break
+    case 3:
+      // A crown of three.
+      shape(g, cloth, () => {
+        g.moveTo(-u(0.4), u(0.02))
+        for (const [x, y] of [[-0.44, -0.48], [-0.2, -0.22], [0, -0.56], [0.2, -0.22], [0.44, -0.48], [0.4, 0.02]] as const) g.lineTo(u(x), u(y))
+      })
+      top = 0.56
+      break
+    case 4:
+      // A mushroom's.
+      shape(g, cloth, () => {
+        g.moveTo(-u(0.56), 0)
+        g.quadraticCurveTo(-u(0.46), -u(0.62), 0, -u(0.62))
+        g.quadraticCurveTo(u(0.46), -u(0.62), u(0.56), 0)
+      })
+      for (const [x, y] of [[-0.26, -0.24], [0.04, -0.42], [0.3, -0.2]] as const) dot(g, u(x), u(y), u(0.07), trim)
+      top = 0.62
+      break
+    case 5:
+      // Two leaves.
+      for (const d of [-1, 1]) egg(g, d * u(0.24), -u(0.16), u(0.3), u(0.13), cloth, d * -0.5)
+      top = 0.2
+      break
+    case 6:
+      // A night cap, over to one side.
+      shape(g, cloth, () => {
+        g.moveTo(-u(0.4), u(0.02))
+        g.quadraticCurveTo(-u(0.2), -u(0.72), u(0.34), -u(0.5))
+        g.quadraticCurveTo(u(0.62), -u(0.36), u(0.58), -u(0.06))
+        g.quadraticCurveTo(u(0.44), -u(0.3), u(0.4), u(0.02))
+      })
+      dot(g, u(0.58), -u(0.02), u(0.1), trim)
+      top = 0.56
+      break
+    default:
+      // A bell flower, upside down.
+      shape(g, cloth, () => {
+        g.moveTo(-u(0.52), u(0.04))
+        g.quadraticCurveTo(-u(0.28), -u(0.08), -u(0.26), -u(0.4))
+        g.quadraticCurveTo(0, -u(0.72), u(0.26), -u(0.4))
+        g.quadraticCurveTo(u(0.28), -u(0.08), u(0.52), u(0.04))
+        g.quadraticCurveTo(u(0.26), -u(0.04), 0, u(0.06))
+        g.quadraticCurveTo(-u(0.26), -u(0.04), -u(0.52), u(0.04))
+      })
+      top = 0.55
+  }
+  if (h.trim === 0) block(g, -u(0.38), -u(0.09), u(0.76), u(0.12), u(0.05), trim)
+  else if (h.trim === 1) dot(g, 0, -u(top), u(0.12), trim)
+  else if (h.trim === 2) line(g, trim, u(0.06), () => {
+    g.moveTo(u(0.2), -u(0.08))
+    g.quadraticCurveTo(u(0.5), -u(0.5), u(0.36), -u(top + 0.2))
+  })
+  else if (h.trim === 3) {
+    for (let i = 0; i < 5; i++) dot(g, u(0.24) + Math.cos((i * TAU) / 5) * u(0.09), -u(0.1) + Math.sin((i * TAU) / 5) * u(0.09), u(0.07), trim)
+    dot(g, u(0.24), -u(0.1), u(0.05), cloth)
+  } else for (const x of [-0.26, 0, 0.26]) dot(g, u(x), -u(0.04), u(0.06), trim)
 }
 const foot = (g: G, s: number, p: Pose, x: number, w: number, color: string): void => {
   for (const side of [-1, 1]) egg(g, side * x * s, -s * 0.035 - Math.max(0, side * p.step) * s * 0.09, w * s, s * 0.045, color)
@@ -435,7 +531,7 @@ const DRAW: readonly ((g: G, s: number, p: Pose) => void)[] = [
 
 // ─── Signs ───────────────────────────────────────────────────────────────────
 
-export type Mark = "play" | "home" | "close" | "pots" | "friends" | "new" | "packet" | "clock" | "sprout" | "drums" | "flowers" | "rake" | "back" | "next" | "prev" | "hand" | "lock" | "can0" | "can1" | "can2" | "ground0" | "ground1" | "ground2" | "duet" | "compost" | "moths" | "putAway" | "cellar" | "full" | `wind-${string}` | `dance-${Dance}`
+export type Mark = "play" | "home" | "close" | "pots" | "friends" | "new" | "packet" | "clock" | "sprout" | "drums" | "flowers" | "rake" | "back" | "next" | "prev" | "hand" | "lock" | "can0" | "can1" | "can2" | "ground0" | "ground1" | "ground2" | "duet" | "chord" | "groove" | "hat" | "compost" | "moths" | "basket" | "putAway" | "cellar" | "full" | `wind-${string}` | `dance-${Dance}`
 /** A sign, `s` square, from 0, 0. */
 export function drawMark(g: G, name: Mark, s: number, ink: string, look: Look): void {
   const w = s * 0.095
@@ -598,6 +694,20 @@ export function drawMark(g: G, name: Mark, s: number, ink: string, look: Look): 
     case "ground2":
       at(0.5, 0, () => drawMole(g, u(1), 0, false))
       return
+    case "chord":
+      // Two flowers in one column, and how they ring.
+      at(0.5, 0.3, () => drawFlower(g, look, 0, 2, u(0.2)))
+      at(0.5, 0.74, () => drawFlower(g, look, 0, 0, u(0.22)))
+      for (const d of [-1, 1]) for (const k of [0.3, 0.43]) line(g, ink, w * 0.55, () => g.arc(u(0.5), u(0.52), u(k), d < 0 ? Math.PI - 0.6 : -0.6, d < 0 ? Math.PI + 0.6 : 0.6))
+      return
+    case "groove":
+      at(0.26, 0.62, () => drawDrum(g, look, 0, u(0.22)))
+      at(0.56, 0.36, () => drawDrum(g, look, 1, u(0.2)))
+      at(0.82, 0.64, () => drawDrum(g, look, 2, u(0.2)))
+      return
+    case "hat":
+      at(0.5, 0.82, () => drawHat(g, hatAt(0), u(0.74)))
+      return
     case "duet":
       // Two dancers, and what they sing.
       at(0.27, 0.97, () => drawDancer(g, 0, u(0.56), UPRIGHT))
@@ -624,6 +734,27 @@ export function drawMark(g: G, name: Mark, s: number, ink: string, look: Look): 
         g.lineTo(u(0.5), u(0.26))
       })
       for (const d of [-1, 1]) egg(g, u(0.5 + d * 0.15), u(0.2), u(0.17), u(0.09), look.leaf, d * -0.5)
+      return
+    case "basket":
+      // A round one with a handle, and notes in it.
+      line(g, "#a8752f", w * 0.7, () => g.arc(u(0.5), u(0.5), u(0.32), Math.PI, TAU))
+      for (const [x, y] of [[0.36, 0.42], [0.6, 0.36]] as const) {
+        dot(g, u(x), u(y), u(0.075), ink)
+        line(g, ink, w * 0.55, () => {
+          g.moveTo(u(x + 0.055), u(y))
+          g.lineTo(u(x + 0.055), u(y - 0.2))
+        })
+      }
+      shape(g, "#d8a558", () => {
+        g.moveTo(u(0.1), u(0.5))
+        g.lineTo(u(0.9), u(0.5))
+        g.quadraticCurveTo(u(0.84), u(0.94), u(0.5), u(0.94))
+        g.quadraticCurveTo(u(0.16), u(0.94), u(0.1), u(0.5))
+      })
+      for (const y of [0.63, 0.77]) line(g, "#a8752f", w * 0.45, () => {
+        g.moveTo(u(0.2), u(y))
+        g.lineTo(u(0.8), u(y))
+      })
       return
     case "putAway":
     case "cellar":
