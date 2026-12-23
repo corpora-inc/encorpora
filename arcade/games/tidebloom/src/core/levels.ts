@@ -433,6 +433,7 @@ export function levelSetup(level: LevelRef, budget: number | null = level.budget
     board,
     goals: goalsOf(level.data, board),
     budget,
+    ...(budget === null || level.hint === null ? {} : { relief: Math.max(twoLine(budget), level.hint) + 1 }),
     pool: POOLS[level.data.pool],
     seed: level.data.seed,
     script: (level.data.script ?? []).map((deal) => deal.map((name) => shapeByName(name).id)),

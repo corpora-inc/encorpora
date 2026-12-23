@@ -138,3 +138,17 @@ export function fingerFor(l: Layout, rows: number, middle: number, touch: boolea
   if (edge + full <= l.low - span) return edge + full
   return l.low - (l.low - least - edge) / (1 + (full - least) / span)
 }
+
+/**
+ * Where a friend from the cove swims by, and how large: never over the tray,
+ * where it would look like a piece to pick up. Upright it goes behind the bar,
+ * over the pool; wide, in and out beside the pool on the bar's side.
+ */
+export function visitorPath(l: Layout, width: number, height: number, lane: number): { r: number; y: number; from: number; to: number } {
+  if (l.wide) {
+    const r = Math.min(l.cell * 0.5, 22)
+    return { r, y: height * (0.6 + lane * 0.2), from: -r * 2, to: l.board.x + r }
+  }
+  const r = Math.min(l.cell * 0.42, 16)
+  return { r, y: Math.min(l.hud.y + l.hud.h, l.board.y - r * 1.3), from: -r * 2, to: width + r * 2 }
+}

@@ -10,17 +10,38 @@
 
 import { Board } from "../core/board.ts"
 import { type Daily, dailyFrom, dailyShells, makeDaily } from "../core/daily.ts"
-import { Game, type MoveResult } from "../core/game.ts"
+import { Game, type Mode, type MoveResult } from "../core/game.ts"
 import { goalProgress, GOAL_PEARLS, type RunGoal } from "../core/goals.ts"
-import { LEVELS, type LevelRef, levelSetup, shellsFor } from "../core/levels.ts"
+import { LEVELS, type LevelRef, LEVELS_PER_WORLD, levelSetup, shellsFor, type World, WORLDS } from "../core/levels.ts"
 import { POOLS } from "../core/shapes.ts"
-import type { Treasure } from "../core/treasures.ts"
+import { type Treasure, TREASURES } from "../core/treasures.ts"
 import { replaySetup } from "../replay.ts"
-import { endlessOpen, friendsFreed, levelWaiting, nextLevelIndex, type Resume, waiting, won } from "../save.ts"
-import { type Item, ITEMS } from "../wardrobe.ts"
+import { endlessOpen, friendsFreed, levelOpen, levelWaiting, nextPool, type NextUp, nextUp, type Resume, waiting, won } from "../save.ts"
+import { type Item, itemKey, ITEMS } from "../wardrobe.ts"
 import type { Seam } from "./seam.ts"
 
 export type Current = { readonly kind: "level"; readonly level: LevelRef } | { readonly kind: "endless"; readonly seed: number } | { readonly kind: "daily"; readonly daily: Daily }
+
+/** Something new for a card to show. In the save it is a word: "open", "place:3", "look:pool:frost", "treasure:bell". */
+export type News = { readonly kind: "open" } | { readonly kind: "place"; readonly world: World } | { readonly kind: "look"; readonly item: Item } | { readonly kind: "treasure"; readonly treasure: Treasure }
+/** A card has room for this many. The rest wait in the save for the next one. */
+export const NEWS_MOST = 2
+
+function readNews(word: string): News | null {
+  if (word === "open") return { kind: "open" }
+  const [kind, ...rest] = word.split(":")
+  const id = rest.join(":")
+  if (kind === "place") {
+    const world = WORLDS[Number(id)]
+    return world ? { kind, world } : null
+  }
+  if (kind === "look") {
+    const item = ITEMS.find((i) => itemKey(i) === id)
+    return item ? { kind, item } : null
+  }
+  const treasure = TREASURES.find((t) => t.key === id)
+  return kind === "treasure" && treasure ? { kind, treasure } : null
+}
 
 export type Win = { readonly shells: number; readonly pearls: number; readonly newShells: number; readonly treasures: readonly Treasure[]; readonly looks: readonly Item[] }
 /** `earlier`: a new best made by the run this one was started over from, not told yet. */
@@ -37,10 +58,17 @@ export class Desk {
   /** The pool just won: banked already, its card still to come. */
   win: Win | null = null
   private summary: Summary | null = null
+  /** What this pool's card shows that is new: chosen as it is first drawn. */
+  private shown: News[] | null = null
   /** Treasures the cove has gained since this pool began. */
   private treasures: Treasure[] = []
   /** The looks had when this pool began: what is new since is told on its card. */
   private had: ReadonlySet<Item> = new Set()
+  private counted = false
+  /** What has been played in this visit. */
+  private readonly here = new Set<Mode>()
+  /** News a card has shown in this visit: not told twice. */
+  private readonly said = new Set<string>()
   private deal: number | null = null
   private earlier: number | null = null
   /** This pool was put away before and carried on. */
@@ -56,11 +84,13 @@ export class Desk {
 
   private begin(current: Current, game: Game): void {
     this.put()
+    this.here.add(current.kind)
     this.seam.dropOffer()
     this.current = current
     this.game = game
     this.win = null
     this.summary = null
+    this.shown = null
     this.treasures = []
     this.recount()
     this.carried = false
@@ -93,13 +123,29 @@ export class Desk {
     return true
   }
 
-  /** Continue, or the next pool, or a run once every pool has all its shells. */
+  /** The pool Continue opens, if one waits. */
+  get kept(): Resume | null {
+    return waiting(this.seam.save, this.here)
+  }
+
+  /** Where Play leads now, with no pool waiting. A visit begins with the levels: a turn elsewhere waits for the first Next. */
+  get next(): NextUp {
+    const { save } = this.seam
+    return this.here.size === 0 ? { kind: "level", index: nextPool(save) } : nextUp(save, this.daily?.date ?? null)
+  }
+
+  /** Continue, or the next of the tour (`nextUp`). */
   playNext(): void {
-    const kept = waiting(this.seam.save)
+    const { kept } = this
     if (kept && this.resume(kept)) return
-    const next = nextLevelIndex(this.seam.save)
-    if (next === null && endlessOpen(this.seam.save)) this.startEndless()
-    else this.startLevel(LEVELS[next ?? 0] as LevelRef)
+    const { next } = this
+    if (next.kind === "level") {
+      this.startLevel(LEVELS[next.index] as LevelRef)
+      return
+    }
+    this.seam.takeTurn()
+    if (next.kind === "endless") this.startEndless()
+    else this.startDaily()
   }
 
   /** Put a kept pool back. One that no longer fits is let go. */
@@ -150,26 +196,49 @@ export class Desk {
   /** Count again what the child has: a pool begins, or the save has come at last. */
   recount(): void {
     this.had = new Set(this.looks())
+    this.counted = this.seam.isLoaded
   }
 
   private looks(): Item[] {
     return ITEMS.filter((item) => this.seam.has(item))
   }
+  /** What is new goes into the save until a card shows it. */
+  private tell(more: readonly string[] = []): void {
+    const all = [...more, ...this.newLooks().map((item) => `look:${itemKey(item)}`), ...this.treasures.map((t) => `treasure:${t.key}`)]
+    this.seam.tell(all.filter((word) => !this.said.has(word)))
+  }
+
+  /** What this pool's card shows that is new. Asked again, the same; and it is told. `room`: how many lines the card has for it. */
+  news(room = NEWS_MOST): readonly News[] {
+    if (this.shown) return this.shown
+    const { untold } = this.seam.save
+    const rank = (word: string) => ["open", "look", "place", "treasure"].indexOf(word.split(":")[0] as string)
+    const words = untold.toSorted((a, b) => rank(a) - rank(b)).slice(0, room)
+    this.shown = words.map(readNews).filter((x) => x !== null)
+    this.seam.told(words)
+    for (const word of words) this.said.add(word)
+    return this.shown
+  }
+
   private newLooks(): Item[] {
+    // Counted before the save had come, everything in it would look new.
+    if (!this.counted && this.seam.isLoaded) this.recount()
     return this.looks().filter((item) => !this.had.has(item))
   }
 
   /** What a move brought, kept at once: friends, pearls, goals met, and the win itself. The endless goals it met. */
-  settle(result: Pick<MoveResult, "outcome" | "tide">): RunGoal[] {
+  settle(result: Pick<MoveResult, "outcome" | "tide"> & Partial<Pick<MoveResult, "star">>): RunGoal[] {
     const { current, game } = this
     if (!current || !game) return []
-    const all = [result.outcome, ...result.tide]
+    const all = [result.outcome, ...(result.star ? [result.star.outcome] : []), ...result.tide]
     this.treasures.push(...this.seam.bank(all.flatMap((o) => o.freed.map((f) => f.who)), all.reduce((n, o) => n + o.pearls.length, 0)))
     const met = current.kind === "endless" ? this.seam.save.goals.list.filter((goal, i) => goalProgress(game, goal.key) >= goal.need && this.seam.meetGoal(i)) : []
     if (game.over !== "won") {
       this.keep()
       return met
     }
+    const { save } = this.seam
+    const before = { open: endlessOpen(save), places: WORLDS.map((_, i) => levelOpen(save, i * LEVELS_PER_WORLD)) }
     if (current.kind === "level") {
       const shells = shellsFor(current.level, game.moves, game.tides)
       this.win = { shells, ...this.seam.winLevel(current.level, shells, game.moves), treasures: this.treasures, looks: this.newLooks() }
@@ -177,6 +246,7 @@ export class Desk {
       const shells = dailyShells(current.daily.par, game.moves, game.tides)
       this.win = { shells, pearls: this.seam.winDaily(current.daily.date, shells, game.moves).pearls, newShells: 0, treasures: this.treasures, looks: this.newLooks() }
     }
+    this.tell([...(!before.open && endlessOpen(save) ? ["open"] : []), ...before.places.flatMap((was, i) => (!was && levelOpen(save, i * LEVELS_PER_WORLD) ? [`place:${i}`] : []))])
     return met
   }
 
@@ -245,6 +315,7 @@ export class Desk {
     const met = seam.save.goals.list.filter((_, i) => seam.save.goals.met[i])
     const run = seam.finishRun(game.score, this.carried)
     this.summary = { score: game.score, best: run.best, earlier: run.best ? null : this.earlier, pearls: run.pearls + met.length * GOAL_PEARLS, met, treasures: this.treasures, looks: this.newLooks() }
+    this.tell()
     return this.summary
   }
 
@@ -258,6 +329,8 @@ export class Desk {
     this.keep()
     if (current.kind === "endless") this.seam.parkRun(game.score)
     else this.seam.endRound(0)
+    // After the run's best is kept: a look may come by it. No card is shown, so what is new waits for the next.
+    this.tell()
   }
 
   leave(): void {
@@ -271,6 +344,7 @@ export class Desk {
     this.current = null
     this.win = null
     this.summary = null
+    this.shown = null
   }
 
   /** The same pool from its start. An endless run is finished first, so what it earned is kept. */
@@ -292,6 +366,8 @@ export class Desk {
   }
 
   private startAfresh(start: () => void): void {
+    // What the pool had brought is the child's, and is told on the next card.
+    this.tell()
     this.seam.endRound(0)
     if (this.current?.kind === "level") this.seam.forget(this.current.level.number)
     else if (this.current) this.seam.keep(this.current.kind, null)

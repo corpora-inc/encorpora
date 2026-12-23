@@ -1,12 +1,13 @@
-// Low Water, the game's score (`parts/music/scores/tidepool.ts`), fitted to
-// play. The game reports what it is like and what the hand does (`score.ts`);
+// Low Water, the game's score (`parts/music/scores/tidepool.ts`, in its ten
+// places: `places.ts`), fitted to play. The game reports what it is like and what the hand does (`score.ts`);
 // this says it in the score's own names.
 
 import type { Arcade } from "../../../kit/src/index.ts"
 import { Music } from "../../../parts/music/index.ts"
-import { SCORE } from "../../../parts/music/scores/tidepool.ts"
 import type { Score, ScoreAction, ScoreNow } from "./game/score.ts"
 import type { Sound } from "./game/sound.ts"
+import type { Look } from "./core/levels.ts"
+import { SCORE } from "./places.ts"
 
 type StateName = keyof typeof SCORE.states
 type CueName = keyof typeof SCORE.cues
@@ -16,6 +17,8 @@ type SoundName = keyof typeof SCORE.sounds
 export type Band = {
   to(state: StateName): unknown
   set(levels: { readonly intensity: number; readonly progress: number }): void
+  /** Which place the music is in, from the next bar. */
+  choose(slot: "place", look: Look): void
   cue(name: CueName): void
   sound(name: SoundName, how?: { readonly degree?: number; readonly weight?: number }): void
 }
@@ -28,6 +31,7 @@ export class LowWater implements Score {
   private readonly band: Band
   private at: StateName = "title"
   private before: ScoreNow["state"] = "title"
+  private look: Look | null = null
   /** This move has had its flourish. */
   private flourished = false
 
@@ -38,6 +42,10 @@ export class LowWater implements Score {
   state(now: ScoreNow): void {
     // About forty tiles is a full score; the swell brings some of it in sooner.
     this.band.set({ intensity: Math.min(1, now.full * 1.4 + now.swell * 0.05), progress: now.progress })
+    if (now.look !== this.look) {
+      this.look = now.look
+      this.band.choose("place", now.look)
+    }
     const next = this.place(now)
     this.before = now.state
     if (next === null || next === this.at) return
