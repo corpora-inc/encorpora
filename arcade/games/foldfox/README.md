@@ -29,7 +29,9 @@ in the sky. Small detail thins out when the quality governor steps down.
 ## How it plays
 
 - **One swipe is one move**, however slow and however long. A thumb that stays
-  down can swipe again, quickly, after a rest, or by turning back. A tap jumps.
+  down can swipe again, quickly, after a rest, or by turning back. A tap jumps, and so does a
+  slow press, before it is lifted. A press that can do nothing now (off the
+  road's edge, up on the plane) still gets a lean and a rustle.
 - **Teaching by play.** A new player's first hedge, arch and pair of walls come
   first. Time eases to a stop at the spot where the move works, a finger shows
   the swipe, and the right move carries on. Any other move is a wobble: a
@@ -62,10 +64,22 @@ in the sky. Small detail thins out when the quality governor steps down.
 - **Missions**, three at a time, each sized to the child's own typical run. One
   held long comes down to the child; any can be swapped for another, free.
   Every three finished raise the rank; the rank multiplies the score.
-- **The wardrobe**: eight animals (by rank), fourteen papers (by stars ever
-  grabbed), eight trails (by sheets folded), nine pals (by pal pieces, never
-  sold). Every piece is earned by play and kept for good. Where
+- **The wardrobe**: eight animals (by rank), fifteen papers (by stars, then by
+  runs run), eight trails (by sheets folded), nine pals (by pal pieces, never
+  sold). Each animal has its own body and way of going: the frog hops, the
+  penguin waddles and slides on its belly, the bear is broad, the bunny's ears
+  stream out in a jump. Every piece is earned by play and kept for good. Where
   the host has a wallet, points open an animal, paper or trail sooner.
+- **Prizes are seen.** Each is a picture on the run's card, and one that can be
+  worn is a button: on, or off again. When time ends the run they are on the end
+  card, and one no card has drawn waits for the next (`tell` in the save). On a
+  shelf the child has never chosen from, the newest piece is worn, so whoever
+  only taps Run sees what they won. A pal joins the run it is finished in. A
+  twinkle marks the wardrobe, the shelf and the piece until they are looked at.
+- **What is said is so.** The best is the furthest, in metres: the rank, which
+  multiplies the score, has no part in it. A line that praises something has its
+  condition beside it (`src/game/words.ts`), and a line about paws is for an
+  animal with paws.
 - **Nothing is lost.** What a run has gathered is stored at each gate and
   whenever the host pauses, so a run left without an ending keeps it.
 
@@ -106,24 +120,39 @@ game's real save, missions and rules, with no points and no problems
 (`src/career.ts`). They are the game's autopilot, made late and now and then
 not answering at all.
 
-| Child | Typical run | First session | Sessions with nothing new, longest before the 50th |
+| Child | Typical run, sessions 1 to 10, then 40 to 50 | First session | Longest wait for something new before the 50th |
 |---|---|---|---|
-| young | 312 to 401 m, 38 s | reaches the second land | 8 |
-| middling | 402 to 443 m, 41 s | reaches every one of the first five | 6 |
-| careful | 1.0 to 2.2 km, 89 s | reaches the sixth | 9 |
+| young | 401 m, 323 m; 39 s | reaches the second land | 7 sessions |
+| middling | 402 m, 436 m; 41 s | reaches every one of the first five | 5 |
+| careful | 2,172 m, 1,215 m; 98 s | reaches the sixth | 8 |
 
-New to the middling child (`npm run --silent career` prints it all):
+They only ever tap Run. New is what was put in front of them: a prize a card
+drew and the runner wore, a land run in, a shape folded. Every one of the first
+ten sessions brings something, for each of the three. The middling child
+(`npm run --silent career -- --table`):
 
-| By session | New so far | Since the mark before |
-|---|---|---|
-| 1 | 23 | five lands, the plane and the boat, the frog, two papers, confetti, the butterfly, goals |
-| 5 | 38 | the hopper, the bunny and the bear, dots, petals, two pals, goals |
-| 10 | 46 | Cherry Canyon, the penguin, two papers, leaves, a pal, goals |
-| 20 | 51 | Coral Deep, the tiger, newsprint, sparkle, the owl |
-| 50 | 63 | Cloud Kingdom, the raccoon, four papers, three trails, three pals |
-| 100 | 67 | the dragon, rainbow and gold papers, snowflakes |
+| Session | Lands | Shapes | Animals | Papers | Trails | Pals | New since |
+|---|---|---|---|---|---|---|---|
+| 1 | 5 | 2 | 1 | 2 | 1 | 1 | 11 |
+| 5 | 5 | 3 | 3 | 5 | 2 | 3 | 9 |
+| 10 | 6 | 3 | 4 | 10 | 3 | 4 | 9 |
+| 20 | 7 | 3 | 5 | 10 | 4 | 5 | 4 |
+| 50 | 8 | 3 | 6 | 14 | 7 | 8 | 12 |
+| 100 | 8 | 3 | 7 | 14 | 8 | 8 | 2 |
 
-`src/career.test.ts` holds the curve, the gaps, the second land in a young
+Looking at the road pays, and nothing else does (`node tools/players.ts`;
+progress is of 1,500 m, rewards are stars):
+
+| A run, 200 games | Wins | Progress | Rewards |
+|---|---|---|---|
+| taps anywhere | 0% | 7% | 7 |
+| waits | 0% | 6% | 13 |
+| each move in turn | 0% | 6% | 7 |
+| holds one move: left, right, jump, slide | 0% | 5%, 5%, 6%, 7% | 2, 2, 14, 13 |
+| careless | 0% | 13% | 24 |
+| careful | 88% | 94% | 210 |
+
+`src/players.test.ts` holds that, and `src/career.test.ts` the curve, the gaps, the second land in a young
 child's first session, and missions finished in every ten sessions.
 
 ## Files
@@ -144,8 +173,9 @@ child's first session, and missions finished in every ten sessions.
   `render.ts` and `art.ts` draw everything in Canvas 2D (no images);
   `sound.ts` tells the score what is happening. `scenery.ts` holds each land's
   road, edge, set pieces and air; `words.ts` every line the game says.
-- `tools/layout.ts`: every screen at every frame size, with safe areas; no
-  text cut by its box or covered by another element.
+- `tools/layout.ts`: every screen at every frame size, with safe areas, for a
+  new child and for the fullest save; no text or mark cut or covered, the runner
+  on screen however it is turned, and eight animals told apart by outline.
 
 Commands: [`../README.md`](../README.md#commands).
 
