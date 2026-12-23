@@ -41,15 +41,17 @@ the soup rises. The card shows how long the wyrm grew.
 - **The path is an offer.** The wyrm waits a moment at a turn of it. Two waits
   that nobody used and it waits no more in that run, and fewer times in the
   next, until a shape is drawn (`src/core/patience.ts`).
-- **Slow is not unwilling.** Whoever presses the way the path went, only late,
-  and does it twice, was trying: from then on the wyrm waits as long as this
-  child takes and a little longer, up to six seconds, and it is remembered. A
-  child who takes three seconds for each press draws all of the first shape
-  within two runs.
+- **Slow is not unwilling, nor is the wrong pad.** A child who tries presses when
+  a pad is lit, right or wrong, soon or late, and little else while a path lies
+  there. For such a child the wyrm waits as long as they take and a little
+  longer, up to six seconds, and it is remembered. While it waits, the first
+  press of another pad only makes it shake its head; the second is obeyed. What
+  is waited over eighteen seconds is the run's own time, so that a run still
+  fits two minutes.
 - **A guest is patient, and then content.** Whoever goes along a new guest's path
   in two runs, one after another, and does not finish it, is thanked for seven
-  tenths of it, and the shape's name is not said. Never a child who lets the
-  waits go by, and never once that guest has been met: a child who ignores the
+  tenths of it, and the shape's name is not said. Never a child who was not trying,
+  and never once that guest has been met: a child who ignores the
   paths is given nothing but a whole shape, drawn by chance now and then.
 - **Thanks.** The guest's picture draws the shape once more, and the guest comes
   through the soup, under all that lies in it and with no stone on its face, each in its own manner, and leaves something: Stilt drops a
@@ -119,15 +121,22 @@ in time 6, 8 and 97 times in 10, 10 and 100.
 
 | Child | Paths taken | Seconds waited a run, first visit | After it | Finished, of those taken | Guests by visit 10 |
 |---|---|---|---|---|---|
-| careless | none | 1.2 | 0.1 | | 1.4 |
+| careless | none | 2.8 | 0.4 | | 1.4 |
 | careless | half | 1.4 | 0.8 | 60% | 5.9 |
 | careless | all | 1.3 | 0.6 | 79% | 6 |
 | middling | none | 0.7 | 0.0 | | 2.5 |
 | middling | all | 0.5 | 0.2 | 92% | 6 |
 | careful | all | 0.1 | 0.0 | 98% | 6 |
 
-A child who takes 1.8, 2.4 or 3 seconds for each press is given the first wish
-within three runs. The looks for wishes cost 2, 10, 30 and 45.
+With a hand that varies from press to press, in ten visits, taking every path:
+
+| Seconds to press | Wrong pads in 10 | First wish by run 3 | Guests by visit 10 |
+|---|---|---|---|
+| 1.8, 2.4, 3 or 4 | 0 | all | 6 |
+| 1 | 4 | 12 of 12 | 5.8 |
+| 1 | 6 | 11 of 12 | 5.2 |
+| 2.4 | 4 | 12 of 12 | 5.1 |
+ The looks for wishes cost 2, 10, 30 and 45.
 
 A career of three runs a visit, tapping only Play, with no points and no
 problems (`node tools/career.ts --table`), the middling child:

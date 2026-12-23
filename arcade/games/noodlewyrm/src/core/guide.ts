@@ -80,6 +80,8 @@ export class Guide {
   made = 0
   /** Whose path was gone along for two turns or more, since this was cleared. */
   readonly tried = new Set<number>()
+  /** The child is trying: the next path is laid at once. */
+  eager = false
   /** And whose path was shown. */
   readonly shown = new Set<number>()
   /** Paths gone along to the end. */
@@ -151,7 +153,7 @@ export class Guide {
       }
     }
     // A child who had begun gets the next one at once.
-    if (path && path.knot === knot) this.rests = this.made > 0 ? 0 : RESTS
+    if (path && path.knot === knot) this.rests = this.made > 0 || this.eager ? 0 : RESTS
     this.made = 0
     this.at = 0
     this.away = 0

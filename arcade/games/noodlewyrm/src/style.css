@@ -132,13 +132,17 @@ button,
 .tiles {
   grid-template-columns: repeat(3, 1fr);
   grid-template-rows: 1fr;
-  flex-basis: 96px;
+  flex-basis: clamp(96px, 38cqh, 160px);
 }
 .tile {
   border-radius: 24px 24px 30px 30px;
 }
+/* The picture takes what the name leaves of its own tile, whatever size that is. */
+.tile {
+  container-type: size;
+}
 .tile > canvas.icon {
-  --s: clamp(44px, 24cqh, 76px);
+  --s: min(calc(100cqh - 30px), 76cqw, 88px);
 }
 
 /* ─── In play ─────────────────────────────────────────────────────────── */

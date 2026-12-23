@@ -27,7 +27,7 @@ export async function career(who: keyof typeof CHILDREN, sessions = 100, log: Lo
         const { run, patience, guide } = playAlong(seam.specFor(nextGarden(save), seed), { who, follows: 0.5, unused: save.unused, takes: save.takes, met: save.knots })
         save.unused = patience.after(save.unused, guide.finished > 0)
         save.takes = Math.round(patience.takes * 10)
-        came(save, guide, run.met)
+        came(save, guide, run.met, patience)
         seam.beginRound()
         seam.finish(run)
         log.push({ session: n, long: run.longest, eaten: run.eaten, pace, bumps: run.bumps })

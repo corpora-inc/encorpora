@@ -83,6 +83,8 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   let turned = 0
   let time = 0
   let thanks: { knot: number; t: number; part: number } | null = null
+  /** The wyrm shakes its head, for so long still. */
+  let shakes = 0
   let lane: Lane = { dx: 0, dy: 0, size: 1 }
   let wishAge = 0
   let wave = 0
@@ -447,7 +449,8 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     for (const ox of shifts(line.head.x)) for (const oy of shifts(line.head.y)) {
       g.save()
       const up = mine && face?.eat.hop && !calm() ? Math.max(0, Math.sin(Math.min(1, face.t * 3.2) * Math.PI)) * 0.42 : 0
-      g.translate((line.head.x + ox - back.x * bump) * c, (line.head.y + oy - back.y * bump - up) * c)
+      const no = mine && shakes > 0 && !calm() ? Math.sin(shakes * 38) * 0.1 : 0
+      g.translate((line.head.x + ox - back.x * bump + no) * c, (line.head.y + oy - back.y * bump - up) * c)
       g.scale(squash.x, squash.y)
       drawHead(g, noodle, seam.rack.wearing("hat"), c * 0.47, (now.dir * Math.PI) / 2 - Math.PI / 2, { lookX: look.x, lookY: look.y, mouth: near ? 0.4 + 0.6 * t : 0, mood: dizzy ? sore.eyes : mine && face && !(near && face.t > 0.3) ? face.eat.mood : (time % 4.2) < 0.13 ? "blink" : "glad", t: time })
       g.restore()
@@ -563,8 +566,16 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     if (!run || run.over || shell.name !== "play" || shell.sheetOpen || arcade.over) return
     pressed[d] = 1
     const due = run.queue.length === 0 ? guide.turn(run) : null
+    if (patience.forgives(d, due)) {
+      // Not that way: it shakes its head, and the pad to press is still lit.
+      squash.hit(0.16)
+      shakes = 0.5
+      sound.no()
+      return
+    }
     const said = run.turn(d)
-    if (said === "kept" || said === "same") patience.pressed(d, due)
+    if (said === "kept" || (said === "same" && due !== null)) patience.pressed(d, due, guide.path !== null)
+    guide.eager = patience.trying
     if (said === "kept") {
       // The eyes, the head and a note answer now; the body follows at the next cell.
       squash.hit(0.24)
@@ -714,7 +725,8 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     if (eating && phase > 0.55) swallow(now)
     if (phase < 1) return
     if (eating) swallow(now)
-    if (now === run && !pilot && patience.holds(now.queue.length === 0 ? guide.turn(now) : null, guide.made, dt)) {
+    if (now === run && !pilot && patience.holds(now.queue.length === 0 && !now.ending ? guide.turn(now) : null, guide.made, dt)) {
+      now.spend(patience.owed(dt))
       phase = 1
       return
     }
@@ -771,6 +783,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       face = face && face.t < 1.05 ? { ...face, t: face.t + dt } : null
       nearly = nearly && nearly.t > dt ? { ...nearly, t: nearly.t - dt } : null
       rings = rings.map((r) => ({ ...r, t: r.t + dt * 1.1 })).filter((r) => r.t < 1)
+      shakes = Math.max(0, shakes - dt)
       squash.update(dt, calm())
       shake.update(dt, calm())
       pops.calm = bits.calm = calm()
@@ -859,7 +872,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   const remember = () => {
     seam.save.unused = patience.after(seam.save.unused, guide.finished > 0)
     seam.save.takes = Math.round(patience.takes * 10)
-    came(seam.save, guide, run?.met ?? [])
+    came(seam.save, guide, run?.met ?? [], patience)
   }
   /** Leaving a run: what it gathered stays. */
   function leaveRun(): void {
@@ -1204,8 +1217,9 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       resize()
       // A word is gone with the frame it was said in: said again for its picture.
       if (said) pops.add(said, field.x + (SIZE / 2) * field.c, field.y + field.c * 4, Math.max(16, field.c * 0.7), NOTE)
+      draw()
       // The pictures on the shelves are what tells one thing from another: large enough to see.
-      for (const el of shell.el.querySelectorAll(".swatch-art, .garden-art")) {
+      for (const el of shell.el.querySelectorAll(".swatch-art, .garden-art, .tile > canvas")) {
         const least = el.classList.contains("swatch-art") ? 48 : 40
         const { width } = el.getBoundingClientRect()
         if (width < least) console.error(`[noodlewyrm] at ${W}x${H} a picture on ${shell.name} is ${Math.round(width)} px across, and should be ${least}`)

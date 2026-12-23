@@ -95,6 +95,8 @@ export class Run {
   /** How much of the wish has been drawn, of 1. */
   private most = 0
   private nearlyAt = 0
+  /** Lanterns that have been told of. */
+  private lit = 0
   /** The cell the tail has just left. */
   left: number
   private grow = 0
@@ -182,10 +184,17 @@ export class Run {
     return i >= 0 && !(i === this.body.length - 1 && this.grow === 0)
   }
 
+  /** The time is up, and the next step is the last: nothing is waited for. */
+  get ending(): boolean {
+    return this.tide >= 1 - 1e-9
+  }
+  /** Time that is the run's though no step was taken: a long wait at a path. */
+  spend(seconds: number): void {
+    this.tide = Math.min(1, this.tide + seconds / TIDE)
+  }
   step(): Event[] {
     const events: Event[] = []
     if (this.over) return events
-    const lit = this.lanterns
     if (this.slow > 0) this.slow -= 1
     else this.tide = Math.min(1, this.tide + this.stepSeconds / TIDE)
     this.steps += 1
@@ -193,7 +202,8 @@ export class Run {
     else this.go(events)
     if (!this.over) {
       this.stir()
-      if (this.lanterns > lit) events.push({ kind: "lantern", n: this.lanterns })
+      if (this.lanterns > this.lit) events.push({ kind: "lantern", n: this.lanterns })
+      this.lit = this.lanterns
       if (this.tide >= 1 - 1e-9) {
         this.over = "tide"
         events.push({ kind: "over" })

@@ -72,9 +72,9 @@ export function wishList(s: SaveData): number[] {
 }
 /** The least of a shape a guest is ever glad of. */
 export const LEAST_PART = 0.7
-/** How much of each shape is enough now: all of it, but for a guest not met yet whose path the child has twice gone along in vain; and not for a child who lets the waits go by. */
-export const enoughOf = (s: SaveData): number[] => s.vain.map((n, k) => (n >= 2 && s.unused === 0 && s.knots[k] === 0 ? LEAST_PART : 1))
-/** After a run: along whose paths the child drew (`tried`) and got nowhere. Shown one and let be, it starts again: only one try after another is trying. */
-export function came(s: SaveData, { shown, tried }: { readonly shown: ReadonlySet<number>; readonly tried: ReadonlySet<number> }, met: readonly number[]): void {
-  for (const k of shown) s.vain[k] = !tried.has(k) || met.includes(k) || (s.knots[k] ?? 0) > 0 ? 0 : Math.min(9, (s.vain[k] ?? 0) + 1)
+/** How much of each shape is enough now: all of it, but for a guest not met yet whose path the child has twice gone along in vain. */
+export const enoughOf = (s: SaveData): number[] => s.vain.map((n, k) => (n >= 2 && s.knots[k] === 0 ? LEAST_PART : 1))
+/** After a run: along whose paths the child drew (`tried`) and got nowhere, trying (core/patience.ts). Shown one and let be, it starts again. */
+export function came(s: SaveData, { shown, tried }: { readonly shown: ReadonlySet<number>; readonly tried: ReadonlySet<number> }, met: readonly number[], { trying }: { readonly trying: boolean }): void {
+  for (const k of shown) s.vain[k] = !(trying && tried.has(k)) || met.includes(k) || (s.knots[k] ?? 0) > 0 ? 0 : Math.min(9, (s.vain[k] ?? 0) + 1)
 }
