@@ -18,6 +18,7 @@
     "tests/frontier.test.ts": 93,
     "tests/content-oracle-entrypoints.test.ts": 89,
     "tests/problem-type-complete.test.ts": 88,
+    "tests/generator-draws.test.ts": 80,
     "tests/contracts.test.ts": 76,
     "tests/guessing-placement.test.ts": 62,
     "tests/glossary-rendered.test.ts": 62

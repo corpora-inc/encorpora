@@ -1498,6 +1498,13 @@ function percentApplications(r: Random): Built {
             usd(cost * rate * 2 + cost * 100),
             `Use ${rate}/100 of the cost for the markup.`,
           ],
+          // A cost of 50 dollars at 50% leaves two distinct amounts above:
+          // the markup equals the cost less the markup, and the cost plus 50
+          // equals the cost plus twice the markup. Only that draw reaches here.
+          [
+            word(cost),
+            "That is what the store paid. The markup has not been added.",
+          ],
         ]),
         explanation: [
           `A markup is the amount a store adds to what it paid, so the price goes up. Percent means "out of 100", so ${rate}% of an amount is that amount × ${rate}/100.`,
