@@ -280,6 +280,29 @@ test("in the MOON POOL a breath in brings the creatures and gems, and a breath o
   assert.ok(inE < outE - 40 && inG < outG - 60)
 })
 
+test("MOONCALF draws a still child in, then breathes out twelve bubbles; one who swims away gets clear", () => {
+  const breath = (swim: boolean) => {
+    const g = inside(headless({ seed: 5 }))
+    g.ui.onStart()
+    g.shoaled = g.burst = true
+    g.director = () => {}
+    g.build.weapons.length = 0
+    g.build.stats.hp = g.build.stats.maxHp = 1e6
+    const i = g.spawnAt(g.px + 330, g.py, E_INDEX["mooncalf"], 1)
+    g.E.st[i] = 0.01
+    const from = g.px
+    g.input.stick.x = swim ? -1 : 0
+    g.input.stick.mag = swim ? 1 : 0
+    let bubbles = 0
+    for (let k = 0; k < 60 * 2.6 && bubbles === 0; k++) { g.step(1 / 60); bubbles = g.EB.pool.n }
+    return { moved: g.px - from, bubbles }
+  }
+  const still = breath(false)
+  assert.ok(still.moved > 80, `drawn in ${still.moved.toFixed(0)}`)
+  assert.equal(still.bubbles, 12)
+  assert.ok(breath(true).moved < -80)
+})
+
 test("a LOP sits, then leaps; a FLUTTER never holds a line", () => {
   const path = (key: string) => {
     const g = inside(headless({ seed: 5 }))

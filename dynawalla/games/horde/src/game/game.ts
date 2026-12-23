@@ -3257,6 +3257,10 @@ export class Game {
       r.sprite(c.x, c.y, 34, 34, 0, 0.72, 0.42, 0.18, 1, LOOK.CHEST, t, 0)
       this.drawOffscreenMarker(c.x, c.y, hw, hh, 1, 0.8, 0.34)
     }
+    if (d.water.rule === "breath" && this.reduced && this.mode === "play") {
+      // Held still for less motion: one ring that brightens on the breath in, and goes dim on the breath out.
+      r.sprite(this.px, this.py, 210, 210, 0, 0.86, 0.84, 1, 0.1 + 0.22 * (1 + d.tides.breath), SHAPE.RING, 0.03, 0.1)
+    }
     if (d.water.rule === "breath" && !this.reduced && this.mode === "play") {
       // Rings closing on the diver as it breathes in, opening as it breathes out.
       const b = d.tides.breath
