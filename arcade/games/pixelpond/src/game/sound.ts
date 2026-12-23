@@ -3,6 +3,7 @@
 // hand did.
 
 import type { Arcade } from "../../../../kit/src/index.ts"
+import { Vary } from "../../../../parts/audio/index.ts"
 import { Music } from "../../../../parts/music/index.ts"
 import { SCORE } from "../../../../parts/music/scores/pixelpond.ts"
 
@@ -11,6 +12,7 @@ type State = "title" | "play" | "problem" | "shelf"
 export class Sound {
   private readonly band: Music<keyof typeof SCORE.states & string, keyof typeof SCORE.cues & string, keyof typeof SCORE.sounds & string>
   private at: State | null = null
+  private readonly forms = { line: new Vary(), slip: new Vary(), low: new Vary() }
   constructor(arcade: Arcade) {
     this.band = Music.of(arcade, SCORE)
   }
@@ -29,10 +31,11 @@ export class Sound {
     this.band.sound("pad", { degree: Math.min(9, n - 1), weight: 0.7, pan })
   }
   line(n: number): void {
-    this.band.sound("line", { degree: n % 4, weight: 0.6 })
+    this.band.sound((["line", "line2", "line3"] as const)[this.forms.line.of(3)] ?? "line", { degree: n % 4, weight: 0.6 })
   }
   slip(pan: number): void {
-    this.band.sound("slip", { degree: 1, weight: 0.4, pan })
+    // Three gulps on five notes, and never the same gulp twice running.
+    this.band.sound((["slip", "slip2", "slip3"] as const)[this.forms.slip.of(3)] ?? "slip", { degree: this.forms.low.of(5) - 1, weight: 0.4, pan })
   }
   pebble(pan: number): void {
     this.band.sound("pebble", { weight: 0.5, pan })

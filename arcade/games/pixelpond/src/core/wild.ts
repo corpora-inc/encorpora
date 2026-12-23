@@ -1,8 +1,10 @@
-// A creature nobody has drawn: made from a seed, and held to the same proof as
-// the drawn ones. The same seed is the same creature for ever: saves hold it.
+// The names of creatures nobody has drawn, and the first way they were made: a
+// blob from a seed. New ones are grown (./grow.ts); these stay as they are,
+// since the same seed is the same creature for ever, and saves hold it.
 
 import { Rng } from "../../../../parts/rng/index.ts"
 import { cluesOf, type Kind, solve } from "./logic.ts"
+import { type Growth, grow } from "./grow.ts"
 import { kindsOf, type Picture } from "./pictures.ts"
 
 export type WildSize = 5 | 8 | 10
@@ -58,12 +60,24 @@ function whole(n: number, on: readonly boolean[]): boolean {
   return seen.size === on.filter(Boolean).length && edge((k) => k) && edge((k) => (n - 1) * n + k) && edge((k) => k * n) && edge((k) => k * n + n - 1)
 }
 
-/** `two`: planted with two kinds of pad. */
-export const wildId = (seed: number, n: WildSize, two = false): string => `${two ? "t" : "w"}${seed}x${n}`
-export const readWild = (id: string): { seed: number; n: WildSize; two: boolean } | null => {
-  const m = /^([wt])(\d{1,6})x(5|8|10)$/.exec(id)
-  return m ? { seed: Number(m[2]), n: Number(m[3]) as WildSize, two: m[1] === "t" } : null
+/** How its pond is played: every number told; two kinds of pad; some numbers asleep; some in a ring, that say how many and not how they lie; or both of those. */
+export type WildKind = "plain" | "two" | "asleep" | "ring" | "both"
+const LETTER: Readonly<Record<WildKind, string>> = { plain: "v", two: "u", asleep: "s", ring: "r", both: "q" }
+const KIND: Readonly<Record<string, WildKind>> = { w: "plain", t: "two", v: "plain", u: "two", s: "asleep", r: "ring", q: "both" }
+const GROWTH: Readonly<Record<WildKind, Growth>> = { plain: {}, two: { two: true }, asleep: { veils: ["asleep"] }, ring: { veils: ["ring"] }, both: { veils: ["ring", "asleep"] } }
+/** The deepest a pond is made. */
+export const DEEPEST = 3
+/** `deep`: 0 to `DEEPEST`, how much more it takes to work out. */
+export const wildId = (seed: number, n: WildSize, kind: WildKind = "plain", deep = 0): string => `${LETTER[kind]}${seed}x${n}${deep > 0 && n > 5 && kind !== "two" ? `d${deep}` : ""}`
+export type Wild = { readonly seed: number; readonly n: WildSize; readonly kind: WildKind; readonly two: boolean; readonly deep: number; /** From a body plan, and not a blob of the first sort. */ readonly grown: boolean }
+export const readWild = (id: string): Wild | null => {
+  const m = /^([wtvusrq])(\d{1,6})x(5|8|10)(?:d([1-3]))?$/.exec(id)
+  if (!m) return null
+  const letter = m[1] as string
+  const kind = KIND[letter] as WildKind
+  return { seed: Number(m[2]), n: Number(m[3]) as WildSize, kind, two: kind === "two", deep: Number(m[4] ?? 0), grown: letter !== "w" && letter !== "t" }
 }
+export const wildFor = (id: string, w: Wild): Picture => (w.grown ? grow(id, w.seed, w.n, { ...GROWTH[w.kind], deep: w.deep }) : (w.two ? wildTwo : wild)(w.seed, w.n))
 /** A stranger in two colors: a body, and on it a mask, bands, a saddle or socks. Held to the prover with both colors told apart. */
 export function wildTwo(seed: number, n: WildSize): Picture {
   const rng = new Rng((Math.imul(seed, 0x85ebca6b) ^ (n * 104_729)) >>> 0)
@@ -81,7 +95,7 @@ export function wildTwo(seed: number, n: WildSize): Picture {
     const rows = body.rows.map((r, y) => [...r].map((c, x) => (c === "." || c === "e" ? c : marked(x, y) ? "o" : "#")).join(""))
     const second = rows.join("").replace(/[^o]/g, "").length / (n * n * share)
     if (second < 0.22 || second > 0.6) continue
-    const picture: Picture = { ...body, id: wildId(seed, n, true), rows, two: true }
+    const picture: Picture = { ...body, id: `t${seed}x${n}`, rows, two: true }
     if (solve(cluesOf(n, kindsOf(picture))).solved) return picture
   }
 }
@@ -119,5 +133,5 @@ function dress(seed: number, n: WildSize, on: readonly boolean[], rng: Rng): Pic
       return inside && y >= n * belly - 1 && y < n * belly + 1.5 ? "o" : "#"
     }).join(""),
   )
-  return { id: wildId(seed, n), name: `${rng.pick(FIRST_WORD)} ${rng.pick(LAST_WORD)}`, colors: rng.pick(COLORS), rows }
+  return { id: `w${seed}x${n}`, name: `${rng.pick(FIRST_WORD)} ${rng.pick(LAST_WORD)}`, colors: rng.pick(COLORS), rows }
 }

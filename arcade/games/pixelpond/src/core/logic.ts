@@ -18,8 +18,17 @@ export type Kind = 0 | 1 | 2
  * them; two of different colors may touch.
  */
 export type Clue = readonly number[]
-export type Clues = { readonly n: number; readonly rows: readonly Clue[]; readonly cols: readonly Clue[] }
+/**
+ * A line that does not say all its runs. "asleep": it says nothing until it is
+ * finished. "ring": one number in a ring, how many pads there are in all, with
+ * nothing of how they lie. Only in ponds of one kind of pad.
+ */
+export type Veil = "asleep" | "ring"
+export type Clues = { readonly n: number; readonly rows: readonly Clue[]; readonly cols: readonly Clue[]; readonly veils?: ReadonlyMap<string, Veil> }
 export type Line = { readonly axis: "row" | "col"; readonly at: number }
+export const veilKey = (l: Line): string => `${l.axis}${l.at}`
+export const veilOf = (c: Clues, l: Line): Veil | null => c.veils?.get(veilKey(l)) ?? null
+export const totalOf = (clue: Clue): number => clue.reduce((sum, x) => sum + Math.abs(x), 0)
 
 /** The runs of a line. An empty line has none. */
 export function runs(line: readonly Kind[]): number[] {
@@ -71,9 +80,21 @@ export function arrangements(clue: Clue, n: number): readonly number[] {
   return out
 }
 
+/** Every way so many pads can lie in `n` squares, in any runs. */
+function anyhow(total: number, n: number): readonly number[] {
+  const key = `${n}:in all ${total}`
+  const had = placed.get(key)
+  if (had) return had
+  const count = (bits: number) => Array.from({ length: n }, (_, i) => (bits >> i) & 1).reduce((a, b) => a + b, 0)
+  const out = Array.from({ length: 1 << n }, (_, bits) => bits).filter((bits) => count(bits) === total)
+  placed.set(key, out)
+  return out
+}
+
 /** What a line's clue and what is known of it prove. `ways`: how many arrangements are left; 0 is a contradiction. */
-export function prove(clue: Clue, line: readonly Known[]): { readonly known: Known[]; readonly ways: number } {
+export function prove(clue: Clue, line: readonly Known[], veil: Veil | null = null): { readonly known: Known[]; readonly ways: number } {
   const n = line.length
+  if (veil === "asleep") return { known: [...line], ways: 1 }
   const whole = (1 << n) - 1
   // Squares that must be a pad, and squares that must not, of each color.
   let pads = 0
@@ -91,7 +112,7 @@ export function prove(clue: Clue, line: readonly Known[]): { readonly known: Kno
   let every = whole | (whole << UP)
   let any = 0
   let ways = 0
-  for (const bits of arrangements(clue, n)) {
+  for (const bits of veil === "ring" ? anyhow(totalOf(clue), n) : arrangements(clue, n)) {
     if ((bits & pads) !== pads || (bits & not) !== 0) continue
     every &= bits
     any |= bits
@@ -110,7 +131,7 @@ export function stepsFrom(c: Clues, known: readonly Known[]): Step[] {
     const cells = cellsOf(c.n, line)
     const before = cells.map((i) => known[i] as Known)
     if (!before.includes(UNKNOWN)) continue
-    const { known: after, ways } = prove(clueOf(c, line), before)
+    const { known: after, ways } = prove(clueOf(c, line), before, veilOf(c, line))
     const found = cells.flatMap((cell, k) => (before[k] === UNKNOWN && after[k] !== UNKNOWN ? [{ cell, is: after[k] as 1 | 2 | 3 }] : []))
     if (found.length > 0) out.push({ line, ways, found })
   }
@@ -145,9 +166,12 @@ export function countAnswers(c: Clues, most = 2): number {
   const { n } = c
   type Reading = { readonly i: number; readonly run: number }
   const long = (clue: Clue, i: number) => Math.abs(clue[i] ?? 0)
-  const closed = (clue: Clue, r: Reading) => (r.run > 0 ? r.i === clue.length - 1 && r.run === long(clue, r.i) : r.i === clue.length)
+  const [rowVeils, colVeils] = (["row", "col"] as const).map((axis) => Array.from({ length: n }, (_, at) => veilOf(c, { axis, at }))) as [(Veil | null)[], (Veil | null)[]]
+  const closed = (clue: Clue, r: Reading, veil: Veil | null) => (veil === "asleep" ? true : veil === "ring" ? r.run === totalOf(clue) : r.run > 0 ? r.i === clue.length - 1 && r.run === long(clue, r.i) : r.i === clue.length)
   /** The reading after one more square of this kind, or `null` where the clue forbids it. */
-  const read = (clue: Clue, { i, run }: Reading, kind: Kind): Reading | null => {
+  const read = (clue: Clue, { i, run }: Reading, kind: Kind, veil: Veil | null): Reading | null => {
+    if (veil === "asleep") return { i, run }
+    if (veil === "ring") return { i, run: run + (kind === 0 ? 0 : 1) }
     if (kind === 0) return run === 0 ? { i, run } : run === long(clue, i) ? { i: i + 1, run: 0 } : null
     const sign = kind === 2 ? -1 : 1
     // The run goes on, or begins.
@@ -159,19 +183,19 @@ export function countAnswers(c: Clues, most = 2): number {
   let count = 0
   const down = (row: number, cols: readonly Reading[]) => {
     if (row === n) {
-      if (cols.every((r, x) => closed(c.cols[x] as Clue, r))) count += 1
+      if (cols.every((r, x) => closed(c.cols[x] as Clue, r, colVeils[x] ?? null))) count += 1
       return
     }
     const clue = c.rows[row] as Clue
     const across = (x: number, at: Reading, next: readonly Reading[]) => {
       if (count >= most) return
       if (x === n) {
-        if (closed(clue, at)) down(row + 1, next)
+        if (closed(clue, at, rowVeils[row] ?? null)) down(row + 1, next)
         return
       }
       for (const kind of kinds) {
-        const along = read(clue, at, kind)
-        const deep = along && read(c.cols[x] as Clue, cols[x] as Reading, kind)
+        const along = read(clue, at, kind, rowVeils[row] ?? null)
+        const deep = along && read(c.cols[x] as Clue, cols[x] as Reading, kind, colVeils[x] ?? null)
         if (along && deep) across(x + 1, along, [...next, deep])
       }
     }

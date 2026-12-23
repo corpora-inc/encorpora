@@ -97,7 +97,11 @@ export const SCORE = defineScore({
     // The signature: a bowl that answers one step higher for every pad of a run.
     pad: { phrase: "0:3", voice: "near", on: "scale", octave: 1, level: -9, body: { voice: "drop", level: -18 } },
     line: { phrase: "0:1 2:1 4:3", voice: "bowl", on: "scale", octave: 1, level: -14 },
+    line2: { phrase: "4:1 2:1 0:3", voice: "bowl", on: "scale", octave: 1, level: -14 },
+    line3: { phrase: "0:1 4:1 2:1 4:2", voice: "bowl", on: "scale", octave: 1, level: -14.5 },
     slip: { phrase: "0:2", voice: "gulp", on: "scale", octave: 0, level: -12 },
+    slip2: { phrase: "2:1 0:2", voice: "gulp", on: "scale", octave: 0, level: -13 },
+    slip3: { phrase: "0:1 1:1", voice: "gulp", on: "scale", octave: 0, level: -13, body: { voice: "drop", level: -22 } },
     pebble: { phrase: "0:1", voice: "stone", on: "drum", level: -13, body: { voice: "drop", level: -24 } },
     lift: { phrase: "0:1", voice: "drop", on: "scale", octave: 1, level: -17 },
     none: { phrase: "0:1", voice: "stone", on: "drum", level: -23 },

@@ -7,15 +7,16 @@ import { type Child, playOut } from "./core/players.ts"
 import { opened } from "./core/ponds.ts"
 import { Seam } from "./game/seam.ts"
 import { gathered } from "./game/gather.ts"
-import { friendCount, playId } from "./save.ts"
+import { friendCount, PAIRED, playId, RINGED, SLEEPY } from "./save.ts"
 import { WARDROBE } from "./wardrobe.ts"
 
-export type Visits = { readonly career: Career; /** How often each number of fireflies was left, 1 to 3. */ readonly glows: readonly [number, number, number]; /** The gentlest start it came to. */ readonly ease: number }
+export type Visits = { readonly career: Career; /** How often each number of fireflies was left, 1 to 3. */ readonly glows: readonly [number, number, number]; /** The gentlest start it came to. */ readonly ease: number; /** How deep its strangers go at the end. */ readonly deep: number }
 
 /** Two ponds a visit; the small first ones go quicker. */
 export async function visits(sessions: number, child: Child, seed = 1): Promise<Visits> {
   const glows: [number, number, number] = [0, 0, 0]
   let ease = 0
+  let deep = 0
   const career = await simulateVisits({
     sessions,
     open: (arcade) => new Seam(arcade),
@@ -26,12 +27,13 @@ export async function visits(sessions: number, child: Child, seed = 1): Promise<
         seam.beginRound()
         playOut(round, child, new Rng(seed * 100_003 + n * 101 + i))
         const { glow } = seam.finish(round)
+        deep = seam.save.deep
         glows[glow - 1] = (glows[glow - 1] as number) + 1
       }
     },
-    had: ({ save }) => ({ creature: Object.keys(save.met), stranger: save.wilds + save.twos, gathering: gathered(save).map((g) => g.id), pond: opened(friendCount(save)).map((p) => p.id), pad: [...WARDROBE.keys(save, new Set())] }),
+    had: ({ save }) => ({ "way to play": ["runs", ...([[PAIRED, "two kinds"], [SLEEPY, "asleep"], [RINGED, "ring"]] as const).filter(([bit]) => (save.seen & bit) !== 0).map(([, name]) => name)], creature: Object.keys(save.met), stranger: save.wilds + save.twos, gathering: gathered(save).map((g) => g.id), pond: opened(friendCount(save)).map((p) => p.id), pad: [...WARDROBE.keys(save, new Set())] }),
     // Strangers never run out, so they would hide a drought: they are counted, and not news.
     notNews: ["stranger"],
   })
-  return { career, glows, ease }
+  return { career, glows, ease, deep }
 }

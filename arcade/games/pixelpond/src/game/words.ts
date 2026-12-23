@@ -18,7 +18,7 @@ export const CLEAN = [
   "That took real looking.",
   "Straight through, and every line right.",
 ] as const
-/** All three fireflies are lit. */
+/** All three fireflies are lit: none has gone to sleep. */
 export const LIT = [
   "All three fireflies stayed to see.",
   "The fireflies never went to sleep.",
@@ -38,11 +38,26 @@ export const FOUND = [
   "Every line of it is planted.",
   "It is glad you came.",
   "The picture is whole.",
-  "One more friend in the water.",
   "It was hiding. You found it anyway.",
   "That was a tricky bit of water.",
   "It waited for you.",
   "Hello down there!",
+  "The pond gave it up at last.",
+] as const
+/** It has never been met before. */
+export const NEW = [
+  "One more friend in the water.",
+  "You two have not met before.",
+  "Somebody new. Hello!",
+  "A face this pond has not shown you.",
+] as const
+/** It has. */
+export const BACK = [
+  "Back again, and glad of it.",
+  "You two know each other.",
+  "An old friend comes up for air.",
+  "It remembers this pond.",
 ] as const
 
-export const said = (r: Pick<Round, "alone" | "glow">): readonly string[] => (r.alone ? CLEAN : r.glow === 3 ? LIT : FOUND)
+/** `first`: never met before. What the child did is said first; who came is said where there is less to say of that. */
+export const said = (r: Pick<Round, "alone" | "glow">, first: boolean): readonly string[] => (r.alone ? CLEAN : r.glow === 3 ? LIT : [...FOUND, ...(first ? NEW : BACK)])

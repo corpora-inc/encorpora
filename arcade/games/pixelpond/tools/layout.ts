@@ -113,13 +113,39 @@ await walkGame({ dir: new URL("..", import.meta.url), name: "layout", query: "re
   w.check("pads still to earn, with their prices", (await w.read<number>('document.querySelectorAll(".look .earn").length')) >= 2)
   await w.sweep("pads")
   await w.key("Escape")
-  for (const [p, what] of [[deepest(SMALL), "five by five"], [deepest(MIDDLE), "eight by eight"], [deepest(LARGE), "ten by ten"], [deepest(TWO), "two kinds"], [{ id: "t2x10" }, "two kinds, ten by ten"]] as const) {
+  for (const [p, what] of [[deepest(SMALL), "five by five"], [deepest(MIDDLE), "eight by eight"], [deepest(LARGE), "ten by ten"], [deepest(TWO), "two kinds"], [{ id: "u2x10" }, "two kinds, ten by ten"], [{ id: "s2x10" }, "numbers asleep"], [{ id: "q4x8" }, "numbers asleep and in rings"]] as const) {
     await w.test(`T.start("${p.id}")`)
     await w.see(".tool.hint")
     await w.host("pause()")
     await w.sweep(what)
     await w.host("resume()")
   }
+  // Every shore, behind the fullest bar.
+  await w.test('T.start("grebe")')
+  await w.see(".tool.hint")
+  await w.host("pause()")
+  for (const { id, name } of PONDS) {
+    await w.test(`T.shore("${id}")`)
+    await w.sweep(`shore, ${name}`)
+  }
+  await w.host("resume()")
+  // The best moment, in the middle of a bend and on the way home.
+  for (const [id, what] of [["spark", "star"], ["frog", "frog"], ["dragonfly", "dragonfly"], ["koi", "koi"], ["v3x10", "stranger"], ["u4x8", "stranger of two kinds"]] as const) {
+    await w.test(`T.start("${id}")`)
+    await w.see(".hud:not([hidden])")
+    await w.test("T.win()")
+    await w.rest(1500)
+    await w.host("pause()")
+    await w.sweep(`${what} awake`)
+    await w.host("resume()")
+    await w.rest(1150)
+    await w.host("pause()")
+    await w.sweep(`${what} going home`)
+    await w.host("resume()")
+    await w.see(".met-card")
+  }
+  await w.test('T.start("grebe")')
+  await w.see(".tool.hint")
   await w.tap(".menu-btn")
   await w.see(".sheet:not([hidden])")
   await w.sweep("menu")
@@ -144,6 +170,8 @@ await walkGame({ dir: new URL("..", import.meta.url), name: "layout", query: "re
     await seed(fullSave())
     if (next === "correct") {
       await w.sweep("title, everyone met")
+      await w.rest(6000)
+      await w.sweep("title, a while later")
       await w.tap(".tile.swim")
       await w.see(".swim-name")
       for (let i = 0; i < GATHERINGS.length && (await w.text(".swim-name")) !== swim; i++) await w.tap(".turn.nxt")

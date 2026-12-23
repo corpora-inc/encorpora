@@ -13,6 +13,16 @@ test("only Play, no points, no problems: something new in each of the first ten 
   }
 })
 
+test("a new way to play comes every ten visits or so until there are four, and a careful child's strangers go deeper", async () => {
+  const { career, deep } = await visits(60, CHILDREN.careful)
+  const came = career.sessions.flatMap((s, i) => ((s.totals["way to play"] ?? 0) > (career.sessions[i - 1]?.totals["way to play"] ?? 1) ? [s.n] : []))
+  assert.equal(came.length, 3, came.join())
+  assert.ok((came[0] as number) <= 11 && (came[1] as number) - (came[0] as number) <= 12 && (came[2] as number) - (came[1] as number) <= 12, came.join())
+  assert.equal(deep, 3)
+  // Swiping goes no deeper, however long.
+  assert.equal((await visits(60, CHILDREN.swiper)).deep, 0)
+})
+
 test("thirty visits: the careful keep more fireflies than the careless, and both more than a thumb on the glass", async () => {
   const mean = async (child: (typeof CHILDREN)[keyof typeof CHILDREN]) => {
     const { glows } = await visits(30, child, 3)

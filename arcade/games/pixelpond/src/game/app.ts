@@ -5,23 +5,25 @@
 import type { Arcade } from "../../../../kit/src/index.ts"
 import { ease, Particles, Squash } from "../../../../parts/fx/index.ts"
 import { cellAt, centerOf, cellRect, type GridAct, GridHands, gridMarks, gridTouch, sayCell } from "../../../../parts/grid/index.ts"
-import { listen } from "../../../../parts/input/index.ts"
+import { listen, TAP_PX } from "../../../../parts/input/index.ts"
 import type { Touchable } from "../../../../parts/layout-tool/measure.ts"
 import { Governor, runLoop, Waits } from "../../../../parts/loop/index.ts"
 import { Fresh } from "../../../../parts/rng/index.ts"
 import { type Granted, take, wireHost } from "../../../../parts/seam/index.ts"
 import { cardActions, cardSaid, cardTitle, clockText, closeButton, endRows, fill, fitWordmark, h, homeFoot, icon, level, lookCard, menuSheet, momentCard, playButton, playRooms, points, type Rect, resultCard, Shell, syncOffer, tabs, tile, titleRooms, topbar, turnButton, wordmark } from "../../../../parts/shell/index.ts"
-import { clueOf, type Line, linesOf } from "../core/logic.ts"
-import { facing, FIRST, LARGE, MIDDLE, type Picture, PICTURES, SMALL, TWO } from "../core/pictures.ts"
+import { cellsOf, clueOf, cluesOf, type Line, linesOf, totalOf, veilOf } from "../core/logic.ts"
+import { facing, FIRST, kindsOf, LARGE, MIDDLE, type Picture, PICTURES, SMALL, TWO } from "../core/pictures.ts"
 import { type PondId, pondAt, PONDS } from "../core/ponds.ts"
 import { type Cell, EMPTY, type Hint, isPad, LILY, OTHER, PEBBLE, pictureFor, type Round, STILL } from "../core/round.ts"
-import { readWild, WILD_SIZES, wildId } from "../core/wild.ts"
-import { friendCount, metCount, PAIRED, PEBBLED, playId, strangerId, TAUGHT } from "../save.ts"
+import { readWild, WILD_SIZES } from "../core/wild.ts"
+import { friendCount, metCount, PAIRED, PEBBLED, playId, RINGED, SHOWN, SHOWN_AGAIN, SLEEPY, strangerId, TAUGHT } from "../save.ts"
 import { WARDROBE } from "../wardrobe.ts"
-import { drawCreature, drawFirefly, drawHand, drawMark, drawPad, drawPebble, drawPond, drawStill, type Mark, PAD_EDGE, type PadId, PALETTE } from "./art.ts"
+import { type Clear, drawAsleep, drawCreature, drawFirefly, drawHand, drawMark, drawPad, drawPebble, drawPond, drawStill, type Mark, PAD_EDGE, type PadId, PALETTE } from "./art.ts"
 import { company, GATHERINGS, gathered, progress, Troupe } from "./gather.ts"
+import { ENTRANCES, type Entrance, EXITS, type Exit, type LineForm, Manners, SINKS } from "./manners.ts"
 import { type Gift, Seam, type Won } from "./seam.ts"
 import { Sound } from "./sound.ts"
+import { inLane, laneHolds, titlePlan } from "./title.ts"
 import { asideOf, clueAt, layTable, loupeAt, numberAt, type Table } from "./table.ts"
 import { said } from "./words.ts"
 
@@ -29,7 +31,7 @@ type Screen = "home" | "book" | "strangers" | "looks" | "together" | "play" | "r
 /** `other`: the second kind of pad. */
 type Tool = "pad" | "other" | "pebble"
 /** What one square is doing. */
-type Bed = { readonly squash: Squash; /** 0 to 1 as a pad opens. */ grow: number; /** 1 to 0 as a pad goes under. */ sink: number; readonly turn: number }
+type Bed = { readonly squash: Squash; /** 0 to 1 as a pad opens. */ grow: number; /** 1 to 0 as a pad goes under, */ sink: number; /** and which way it goes (`SINKS`). */ how: number; readonly turn: number }
 /** One touch, from press to lift: a run is planted along one line, and a slip ends it. */
 type Stroke = { first: number; axis: Line["axis"] | null; does: Tool | "lift" | null; ended: boolean; changed: boolean }
 const newStroke = (): Stroke => ({ first: -1, axis: null, does: null, ended: false, changed: false })
@@ -37,6 +39,8 @@ const newStroke = (): Stroke => ({ first: -1, axis: null, does: null, ended: fal
 const INK = "#eef3ea"
 /** From the last pad to the card. */
 const REVEAL = 3.4
+/** The least a square may be for Play to lead there. */
+export const LEAST = 20
 
 export function startGame(arcade: Arcade, root: HTMLElement): void {
   const waits = new Waits()
@@ -80,7 +84,9 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   /** A number was touched: its line is lit for a moment. */
   let pointed: { readonly line: Line; left: number } | null = null
   /** On squares smaller than a finger a stroke is laid out first, and planted where it is lifted. */
-  let reach: { readonly from: number; to: number } | null = null
+  let reach: { readonly from: number; to: number; /** Begun by sliding from a first touch: back where it began, it is only a look. */ readonly slid: boolean } | null = null
+  /** Where a finger came down on such a board, until it is seen to slide or lifts. */
+  let down: { readonly cell: number; readonly x: number; readonly y: number } | null = null
   let finger = false
   /** The square a first touch has already sounded for. */
   let sounded = -1
@@ -95,8 +101,13 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   let pond: PondId = "reed"
   let frame = { w: 1, h: 1 }
   let stage: Rect = { x: 0, y: 0, w: 1, h: 1 }
+  /** Where the bar is read: the shore keeps out of it. */
+  let clear: Clear = { top: 0, left: 0 }
   /** Lines just finished: their light fades. */
   const glows = new Map<string, number>()
+  const manners = new Manners()
+  /** How this one comes up and goes home. */
+  let manner: { readonly entrance: Entrance; readonly exit: Exit } = { entrance: "swell", exit: "glide" }
   const keyOf = (l: Line) => `${l.axis}${l.at}`
 
   const bits = new Particles(
@@ -149,7 +160,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     on: "stroke",
     tell: (act: GridAct) => {
       if (act.kind === "act") {
-        if (finger && !keyed && table?.grid.tight) reach ??= { from: act.cell, to: act.cell }
+        if (finger && !keyed && table?.grid.tight) reach ??= { from: act.cell, to: act.cell, slid: false }
         else touch(act.cell, tool)
       }
       else if (act.kind === "look") {
@@ -166,7 +177,13 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   function describe(cell: number): void {
     if (!round || !table) return
     const words = { [EMPTY]: "", [LILY]: "a pad", [PEBBLE]: "a pebble", [STILL]: "open water", [OTHER]: "a blossom" }
-    const clue = (l: Line) => clueOf((round as Round).clues, l).map((x) => (x < 0 ? `${-x} blossom` : String(x))).join(" ") || "0"
+    const clue = (l: Line) => {
+      const { clues } = round as Round
+      const veil = (round as Round).lineDone(l) ? null : veilOf(clues, l)
+      if (veil === "asleep") return "asleep"
+      if (veil === "ring") return `${totalOf(clueOf(clues, l))} in all`
+      return clueOf(clues, l).map((x) => (x < 0 ? `${-x} blossom` : String(x))).join(" ") || "0"
+    }
     const [row, col] = [Math.floor(cell / round.n), cell % round.n]
     shell.canvas.setAttribute("aria-label", `${sayCell(table.grid, cell, words[round.cells[cell] ?? EMPTY])}. Row ${clue({ axis: "row", at: row })}. Column ${clue({ axis: "col", at: col })}.`)
   }
@@ -214,7 +231,6 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     }
     still = 0
     nudge = pebbling = null
-    searched = false
     const was = r.cells[cell]
     stroke.does ??= was === PEBBLE ? "lift" : how
     const bed = beds[cell] as Bed
@@ -225,10 +241,13 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
         stroke.ended = stroke.changed = true
         // The other kind comes up in its place, or open water does.
         if (isPad(r.cells[cell])) bed.grow = 0
-        else bed.sink = 1
+        else {
+          bed.sink = 1
+          bed.how = manners.sink()
+        }
         for (const d of out.lines) glows.set(keyOf(d.line), 1)
         sound.slip(panOf(cell))
-        splash(cell, "bubble", 7)
+        gulp(cell)
         // Twice in a row, or nearly: here is a line that can be worked out.
         if (r.astray > 1 && !hint && !lesson) light(r)
         if (r.done) finish()
@@ -267,9 +286,41 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     for (const d of done) {
       glows.set(keyOf(d.line), 1)
       sound.line(d.line.at)
-      splash(cell, "spark", 4)
+      answer(d.line, manners.line(), cell)
     }
     if (round?.done) finish()
+  }
+  let gulps = 0
+  /** What comes up where a pad went down: a few bubbles, one large one and its small ones, or a ring of drops. */
+  function gulp(cell: number): void {
+    gulps += 1 + Math.floor(Math.random() * 2)
+    if (gulps % 3 === 0) splash(cell, "bubble", 5 + Math.floor(Math.random() * 5))
+    else if (gulps % 3 === 1 && table) {
+      const { x, y } = centerOf(table.grid, cell)
+      bits.add("bubble", x, y, 0, -table.grid.cw * 0.5, 0.9, table.grid.cw * 0.13)
+      splash(cell, "bubble", 3)
+    } else {
+      splash(cell, "drop", 5)
+      splash(cell, "bubble", 2)
+    }
+  }
+  /** A line is finished, and answers in its own way. Its number is struck through whichever it is. */
+  function answer(line: Line, form: LineForm, at: number): void {
+    const r = round
+    if (!r) return
+    const pads = cellsOf(r.n, line).filter((i) => isPad(r.cells[i]))
+    const ends = [pads[0], pads[pads.length - 1]] as [number, number]
+    const each = (gap: number, tell: (cell: number) => void) => {
+      if (calm()) return
+      for (const [k, cell] of pads.entries()) waits.after(0.03 + k * gap, () => {
+        if (round === r) tell(cell)
+      }, `line ${keyOf(line)} ${k}`)
+    }
+    if (form === "glow") splash(at, "spark", 4)
+    else if (form === "runner") each(0.05, (cell) => splash(cell, "spark", 1))
+    else if (form === "bow") each(0.07, (cell) => beds[cell]?.squash.hit(0.34))
+    else if (form === "ends") for (const cell of ends) splash(cell, "spark", 3)
+    else each(0.03, (cell) => splash(cell, "drop", 2))
   }
   /** The finger is up: what it did is kept. */
   function lifted(): void {
@@ -295,7 +346,8 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   }
   /** What the first ponds show, worked out again after everything that changes. */
   function look(): void {
-    const taught = !round || (round.two ? seam.seen(PAIRED) : round.n > 3 || seam.seen(TAUGHT))
+    const veils = new Set(round?.clues.veils?.values())
+    const taught = !round || (round.two ? seam.seen(PAIRED) : veils.size > 0 ? (!veils.has("asleep") || seam.seen(SLEEPY)) && (!veils.has("ring") || seam.seen(RINGED)) : round.n > 3 || seam.seen(TAUGHT))
     const next = round && !round.done && !taught ? round.hint() : null
     // One stroke at a time: what is of one kind, side by side.
     const step = next?.line.axis === "col" ? (round?.n ?? 1) : 1
@@ -357,7 +409,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     // The line to look at: a band under its squares and its number.
     if (line && reveal < 0) {
       const { axis, at } = line
-      const out = font * 0.4 + table[axis === "row" ? "across" : "down"] * Math.max(1, clueOf(r.clues, line).length)
+      const out = font * 0.4 + table[axis === "row" ? "across" : "down"] * Math.max(1, shownClue(r, line).length)
       g.fillStyle = p.light
       g.globalAlpha = 0.2 + (calm() ? 0.06 : 0.06 * Math.sin(time * 4))
       if (axis === "row") rounded(box.x - out, box.y + at * cw + 1, box.w + out + 3, cw - 2, cw * 0.24)
@@ -389,10 +441,11 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
         drawStill(g, cw * 0.42, p.ink)
         g.globalAlpha = fade
         if (bed.sink > 0) {
+          const at = (SINKS[bed.how] as (typeof SINKS)[number])(1 - bed.sink)
           g.globalAlpha = fade * Math.min(1, bed.sink * 1.6)
-          g.translate(0, (1 - bed.sink) * cw * 0.16)
-          g.rotate(Math.sin((1 - bed.sink) * 12) * 0.35)
-          g.scale(0.35 + bed.sink * 0.65, 0.35 + bed.sink * 0.65)
+          g.translate(at.x * cw, at.y * cw)
+          g.rotate(at.turn)
+          g.scale(at.wide, at.tall)
           drawPad(g, padId(1), cw * 0.43, bed.turn)
         }
       }
@@ -423,13 +476,19 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     g.globalAlpha = 1
   }
 
+  /** What stands beside a line: its runs, or while it is veiled one thing. */
+  const shownClue = (r: Round, line: Line): readonly number[] => {
+    const clue = clueOf(r.clues, line)
+    return veilOf(r.clues, line) === null || r.lineDone(line) ? clue : [totalOf(clue)]
+  }
   function drawClues(r: Round, t: Table, look: Line | null, fade: number): void {
     const p = colors()
     g.textAlign = "center"
     g.textBaseline = "middle"
     for (const line of linesOf(r.n)) {
-      const clue = clueOf(r.clues, line)
+      const clue = shownClue(r, line)
       const done = r.lineDone(line)
+      const veil = done ? null : veilOf(r.clues, line)
       const lit = look?.axis === line.axis && look.at === line.at
       const glow = glows.get(keyOf(line)) ?? 0
       const pop = calm() ? 1 : 1 + glow * 0.35 + (lit ? 0.12 + 0.05 * Math.sin(time * 4) : 0)
@@ -439,6 +498,27 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
         const { x, y } = clueAt(t, line, k, numbers.length)
         g.globalAlpha = fade * (done ? 0.42 + glow * 0.58 : 1)
         g.fillStyle = lit || glow > 0 ? p.light : p.ink
+        if (veil === "asleep") {
+          // It wakes when its line is finished.
+          g.save()
+          g.translate(x, y)
+          drawAsleep(g, t.font * 0.5 * pop, lit ? p.light : p.ink)
+          g.restore()
+          return
+        }
+        if (veil === "ring") {
+          g.strokeStyle = p.light
+          g.lineWidth = Math.max(1.6, t.font * 0.11)
+          g.beginPath()
+          g.arc(x, y, t.font * 0.6, 0, Math.PI * 2)
+          g.stroke()
+          g.save()
+          g.translate(x, y)
+          g.scale(n > 9 ? 0.72 : 0.84, n > 9 ? 0.72 : 0.84)
+          g.fillText(String(n), 0, t.font * 0.04)
+          g.restore()
+          return
+        }
         if (n < 0) {
           // The second kind stands on a blossom of its own: a shape, not only a color.
           g.save()
@@ -484,7 +564,8 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     const hand = (x: number, y: number, press: 0 | 1) => {
       g.save()
       g.translate(x + cw * 0.08, y + cw * 0.12)
-      drawHand(g, Math.max(54, cw * 0.72), press)
+      // On small squares a small hand: it points at one, and hides none of the next.
+      drawHand(g, cw < 32 ? cw * 1.3 : Math.max(48, cw * 0.72), press)
       g.restore()
     }
     if (shown.kind === "lift") {
@@ -619,15 +700,27 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     if (!round || !table || reveal < 0) return
     const { box } = table.grid
     const t = reveal
-    const away = calm() ? 0 : ease.in(Math.max(0, Math.min(1, (t - 2.1) / 1.2)))
+    const away = calm() ? 0 : Math.max(0, Math.min(1, (t - 2) / 1.35))
     const come = Math.min(1, t / 0.7)
-    g.save()
-    g.globalAlpha = come * (calm() ? 1 : 1 - Math.max(0, away - 0.8) * 5)
-    // Off it goes, the way it looks.
     const way = facing(round.picture)
-    g.translate(box.x + box.w / 2 + away * way * (way > 0 ? frame.w - box.x : box.x + box.w), box.y + box.h / 2 - Math.sin(away * 3) * box.h * 0.16)
-    if (!calm()) g.scale(1 + Math.sin(come * Math.PI) * 0.07 - away * 0.3, 1 + Math.sin(come * Math.PI) * 0.07 - away * 0.3)
-    drawCreature(g, round.picture, box.w, time, { bend: calm() ? 0 : Math.max(0, Math.min(1, (t - 0.9) * 2)), shut: t < 0.8 || (t > 1.05 && t < 1.17) })
+    const [cx, cy] = [box.x + box.w / 2, box.y + box.h / 2]
+    const back = manner.exit === "sidle" || manner.exit === "flick" ? -way : way
+    const room = { way, off: (back > 0 ? frame.w - cx : cx) + box.w * 0.62, up: cy + box.h * 0.62, down: frame.h - cy + box.h * 0.62, size: box.w }
+    const at = calm() ? null : away > 0 ? EXITS[manner.exit](away, room) : ENTRANCES[manner.entrance](come, room)
+    g.save()
+    g.globalAlpha = at ? at.alpha : come
+    g.translate(cx + (at?.x ?? 0), cy + (at?.y ?? 0))
+    if (at) {
+      g.rotate(at.turn)
+      g.scale(at.wide, at.tall)
+      if (away > 0 && away < 0.9 && wake < t) {
+        // What it leaves on the water.
+        wake = t + 0.07
+        const kind = manner.exit === "paddle" || manner.exit === "glide" || manner.exit === "hop" ? "drop" : manner.exit === "spiral" || manner.exit === "zigzag" ? "spark" : "bubble"
+        bits.add(kind, cx + at.x + (Math.random() - 0.5) * box.w * 0.4, cy + at.y + box.h * 0.3 * at.tall, (Math.random() - 0.5) * 50, kind === "drop" ? -70 : -12, 0.7, 3 + Math.random() * 4)
+      }
+    }
+    drawCreature(g, round.picture, box.w, time, { bend: calm() ? 0 : Math.max(0, Math.min(1, (t - 0.9) * 2)), shut: t < 0.8 || (t > 1.05 && t < 1.17) || (manner.exit === "sink" && away > 0.52 && away < 0.6) })
     g.restore()
   }
 
@@ -643,6 +736,29 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   function drawFriends(): void {
     const t = calm() ? 6 : time
     const { w, h: hh } = frame
+    if (shell.name === "home") {
+      const { lanes } = titlePlan(stage, swimmers.length > 0)
+      const all: readonly (Picture | null)[] = [...swimmers.map((s) => s.picture), ...new Array<null>(Math.min(8, seam.save.koi)).fill(null)]
+      lanes.forEach((lane, l) => {
+        const here = all.filter((_, i) => i % lanes.length === l).slice(0, laneHolds(stage, lane))
+        here.forEach((one, i) => {
+          const { x, alpha } = inLane(stage, lane, i, here.length, t)
+          g.save()
+          g.globalAlpha = alpha * 0.82
+          g.translate(x, lane.y + Math.sin(t * 0.9 + i * 2.3) * 4)
+          if (one) {
+            g.scale(facing(one) * lane.way, 1)
+            drawCreature(g, one, lane.size * (one.rows.length > 5 ? 1 : 0.84), t * 0.7 + i, { bend: calm() ? 0 : 0.8, shut: (t + i * 2.2) % 4.3 < 0.13 })
+          } else {
+            g.scale(lane.way, 1)
+            g.translate(-13, -13)
+            drawMark(g, "koi", 26, INK)
+          }
+          g.restore()
+        })
+      })
+      return
+    }
     for (const s of swimmers) {
       const span = w + s.size * 2
       const x = ((s.from * span + t * s.speed) % span) - s.size
@@ -665,10 +781,8 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   }
   /** The title's own picture: five pads that bob, and two eyes between them that watch. */
   function drawTitle(): void {
-    const { x, y, w, h: hh } = stage
-    const s = Math.min(w / 4.6, hh / 3, 104)
     const t = calm() ? 1 : time
-    const [cx, cy] = [x + w / 2, y + hh / 2]
+    const { x: cx, y: cy, s } = titlePlan(stage, swimmers.length > 0)
     const wearing = seam.rack.wearing("pad") as PadId
     for (const [i, [dx, dy]] of ([[-1.5, 0.35], [-0.72, -0.85], [0.8, -0.75], [1.55, 0.3], [0.05, 0.98]] as const).entries()) {
       const next = calm() ? 0 : Math.max(0, Math.sin(t * 1.4 - i * 1.25)) ** 8
@@ -728,13 +842,14 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   function draw(): void {
     const scale = governor.scale(window.devicePixelRatio)
     g.setTransform(scale, 0, 0, scale, 0, 0)
-    drawPond(g, frame.w, frame.h, pond, calm() ? 2 : time)
+    drawPond(g, frame.w, frame.h, pond, calm() ? 2 : time, clear)
     // Fireflies keep to the edges, and behind the board.
     for (let i = 0; i < 6; i++) {
       const t = calm() ? i : time * 0.22 + i * 1.9
       const x = i % 2 ? 0.965 + 0.025 * Math.sin(t * 2.1) : 0.035 + 0.025 * Math.sin(t * 2.3)
       g.save()
-      g.translate(x * frame.w, (0.5 + 0.43 * Math.sin(t)) * frame.h)
+      // The meter's own three are not to be taken for these.
+      g.translate(clear.left + x * (frame.w - clear.left), clear.top + (0.52 + 0.43 * Math.sin(t)) * (frame.h - clear.top))
       drawFirefly(g, 5, 0.55 + 0.45 * Math.sin(t * 5 + i), Math.sin(time * 40))
       g.restore()
     }
@@ -756,6 +871,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     frame = { w, h: hh }
     const rooms = (shell.name === "home" ? titleRooms : playRooms)(w, hh, inset)
     stage = rooms.area
+    clear = shell.name !== "play" ? { top: 0, left: 0 } : rooms.wide ? { top: 0, left: rooms.bar.x + rooms.bar.w } : { top: rooms.bar.y + rooms.bar.h, left: 0 }
     if (round && stage.w > 60 && stage.h > 60) table = layTable(round.clues, stage)
     shell.place(rooms)
     fitWordmark(shell.el)
@@ -785,11 +901,11 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       }
       if (round && live() && round.n > 3 && !hint && !nudge && !lesson) {
         if (still > 11 && seam.save.rounds < 8) light(round)
-        else if (still > 2.5 && !searched && !lesson && seam.save.rounds > 2 && !seam.seen(PEBBLED)) {
-          // Once for each state of the board.
+        else if (still > 6 && !searched && !pebbling && seam.save.rounds > 2 && !seam.seen(PEBBLED) && !seam.seen(SHOWN_AGAIN)) {
+          // Twice in all, and once in a pond. It is about the tool, and not counted as help; after that its button only beckons.
           searched = true
           pebbling = round.water()
-          if (pebbling) round.looked()
+          if (pebbling) seam.see(seam.seen(SHOWN) ? SHOWN_AGAIN : SHOWN)
         }
       }
       busy = Math.max(0, busy - dt * 0.12)
@@ -847,20 +963,26 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   const hudFlies = h("div", { class: "hud-flies" })
   const strip = h("div", { class: "strip" })
   /** From the title, before the save has come: the pond is chosen once it has. */
-  const playNext = () => seam.whenLoaded(() => start(playId(seam.save)))
+  const playNext = () => seam.whenLoaded(() => start(playId(seam.save, fits)))
+  /** Its squares can be read and touched in this frame. */
+  const fits = (id: string): boolean => {
+    const picture = pictureFor(id)
+    if (!picture) return false
+    return layTable(cluesOf(picture.rows.length, kindsOf(picture)), playRooms(frame.w, frame.h, shell.insets()).area).grid.cw >= LEAST
+  }
   const start = (id: string) => seam.startRound(() => {
     waits.cancel()
     leave()
     seam.dropOffer()
     round = seam.round(id)
     pond = here().id
-    beds = round.cells.map((_, i) => ({ squash: new Squash(380, 0.32), grow: 1, sink: 0, turn: (i * 2.399) % 6.28 }))
+    beds = round.cells.map((_, i) => ({ squash: new Squash(380, 0.32), grow: 1, sink: 0, how: 0, turn: (i * 2.399) % 6.28 }))
     tool = "pad"
     stroke = newStroke()
     hint = nudge = pebbling = null
     searched = false
     told = 0
-    pointed = reach = null
+    pointed = reach = down = null
     sounded = -1
     glows.clear()
     bits.clear()
@@ -958,6 +1080,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     start(strangerId(seam.save, n > 8 ? 8 : 5))
   }
 
+  let wake = 0
   let last: { readonly won: Won; readonly picture: Picture; readonly line: string; readonly news: readonly string[] } | null = null
   /** The picture is whole and the pond says so: it is kept now, and the card comes when the creature has gone by. */
   function finish(): void {
@@ -968,12 +1091,13 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     told = 0
     pointed = reach = null
     hands.letGo()
-    if (done.two) seam.see(PAIRED)
+    manner = manners.reveal(done.picture)
+    wake = 0
     if (done.picture.id === (FIRST[FIRST.length - 1] as Picture).id) seam.see(TAUGHT)
     seam.win(
       () => seam.finish(done),
       (won) => {
-        const line = lines.from(said(done))
+        const line = lines.from(said(done, won.first))
         sound.win()
         if (table) for (let i = 0; i < done.n; i++) splash(i * done.n + ((i * 3) % done.n), "spark", 3)
         waits.after(REVEAL, () => {
@@ -1066,7 +1190,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     page = which
     sound.to("shelf")
     const { met } = seam.save
-    const pictures = which === "friends" ? seam.save.friends.flatMap((id) => pictureFor(id) ?? []) : PAGES[which]
+    const pictures = which === "friends" ? seam.save.friends.slice(0, 14).flatMap((id) => pictureFor(id) ?? []) : PAGES[which]
     const cells = pictures.map((p) => {
       // A stranger once met is a friend, however it went.
       const best = which === "friends" ? 3 : (met[p.id] ?? 0)
@@ -1093,9 +1217,8 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   function showStrangers(): void {
     leave()
     sound.to("shelf")
-    const { wilds } = seam.save
     const next = WILD_SIZES.map((n) => {
-      const id = wildId(wilds + 1, n)
+      const id = strangerId(seam.save, n)
       const begun = seam.save.open.some((k) => k.id === id)
       return level(shell, { cls: "size", open: true, chosen: begun, label: `A stranger, ${n} by ${n}${begun ? ", begun" : ""}`, on: () => start(id) }, sizeArt(n, 64), h("strong", { text: `${n} × ${n}` }))
     })
@@ -1189,7 +1312,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       const { item } = e
       const [have, need] = item.earn ? WARDROBE.progress(seam.save, item.earn) : [0, 0]
       const byGlow = item.earn !== null && "glow" in item.earn
-      const goal = item.earn && !e.have ? { art: byGlow ? mark("hint", 20) : mark("creature", 20), have, need, what: byGlow ? "fireflies" : "ponds" } : null
+      const goal = item.earn && !e.have ? { art: byGlow ? mark("hint", 20) : mark("creature", 20), have, need, what: byGlow ? "fireflies" : "friends" } : null
       return lookCard(shell, { name: item.name, art: padArt(item.id as PadId, 104), on: item.id === wearing, have: e.have, check: () => mark("check", 18), goal, price: e.price, action: e.action, format, words: { on: "planted now", wear: "plant it" }, take: () => void takeLook(item.id, e.action) })
     })
     const purse = points(arcade.wallet.balance, format)
@@ -1205,7 +1328,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
 
   function showEnd(): void {
     const { visit } = seam
-    const rows = endRows([{ art: mark("creature", 28), text: "Friends found", n: visit.met }, { art: mark("hint", 28), text: "Fireflies", n: visit.glow }], format)
+    const rows = endRows([{ art: mark("creature", 28), text: "Friends found", n: visit.met }, { art: mark("again", 28), text: "Friends seen again", n: visit.again }, { art: mark("hint", 28), text: "Fireflies", n: visit.glow }], format)
     shell.show("end", resultCard("end-card", [cardTitle("Good night, pond"), ...rows], []))
   }
 
@@ -1238,6 +1361,16 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
         return
       }
     }
+    // A finger that slides along a line from its first touch lays the stroke out at once: the lift still allows a change of mind.
+    if (a.kind === "press") down = finger && table.grid.tight && !reach ? { cell: cellAt(table.grid, a.x, a.y), x: a.x, y: a.y } : null
+    else if (a.kind === "move" && down && !reach && round && down.cell >= 0) {
+      const over = cellAt(table.grid, a.x, a.y, 1e4)
+      const same = Math.floor(over / round.n) === Math.floor(down.cell / round.n) || over % round.n === down.cell % round.n
+      if (over !== down.cell && same && Math.hypot(a.x - down.x, a.y - down.y) > TAP_PX) {
+        reach = { from: down.cell, to: down.cell, slid: true }
+        hands.letGo()
+      }
+    }
     if (reach && round && (a.kind === "move" || a.kind === "release")) {
       const over = cellAt(table.grid, a.x, a.y, 1e4)
       const [dc, dr] = [(over % round.n) - (reach.from % round.n), Math.floor(over / round.n) - Math.floor(reach.from / round.n)]
@@ -1245,9 +1378,10 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       if (to !== reach.to) sound.step(to)
       reach.to = to
     }
-    hands.hand(a)
+    if (!reach?.slid) hands.hand(a)
     if (a.kind !== "release" && a.kind !== "cancel") return
-    if (reach && round && a.kind === "release") {
+    down = null
+    if (reach && round && a.kind === "release" && !(reach.slid && reach.to === reach.from)) {
       const cells = reached(round)
       reach = null
       for (const cell of cells) touch(cell, tool)
@@ -1320,7 +1454,18 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       last = { won: { glow: 3, first: true }, picture, line, news }
       showCard(false)
     },
-    state: () => ({ two: round?.two ?? false, tool, troupe: troupe?.places.map((p) => ({ ...p })) ?? null, told, shows: pebbling?.cell ?? null, lesson: lesson?.found ?? null, lit: (hint ?? nudge)?.line ?? pointed?.line ?? null, looks: round?.looks ?? 0, leans: round?.leans ?? 0, cells: round?.cells.join("") ?? "", id: round?.picture.id ?? "", hint: round?.hint() ?? null, box: table?.grid.box ?? null, tight: table?.grid.tight ?? false }),
+    state: () => ({ manner: reveal >= 0 ? `${manner.entrance} ${manner.exit}` : "", glow: round?.glow ?? 0, two: round?.two ?? false, tool, troupe: troupe?.places.map((p) => ({ ...p })) ?? null, told, shows: pebbling?.cell ?? null, lesson: lesson?.found ?? null, lit: (hint ?? nudge)?.line ?? pointed?.line ?? null, looks: round?.looks ?? 0, leans: round?.leans ?? 0, cells: round?.cells.join("") ?? "", id: round?.picture.id ?? "", hint: round?.hint() ?? null, box: table?.grid.box ?? null, tight: table?.grid.tight ?? false }),
+    /** The shore of another pond, for its picture. */
+    shore: (id: PondId) => {
+      pond = id
+      draw()
+    },
+    /** One square, as a stroke of its own. */
+    plant: (cell: number) => {
+      stroke = newStroke()
+      touch(cell, "pad")
+      lifted()
+    },
     win: () => {
       while (round && !round.done) {
         const next = round.hint()

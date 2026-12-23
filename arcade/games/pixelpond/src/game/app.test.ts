@@ -10,13 +10,14 @@ import type { Rect } from "../../../../parts/shell/index.ts"
 import { fakeArcade } from "../../../../parts/seam/fake.ts"
 import { FakeElement, fakePage } from "../../../../parts/shell/page.ts"
 import type { Line } from "../core/logic.ts"
-import type { Hint } from "../core/round.ts"
+import { kindsOf, type Picture, PICTURES } from "../core/pictures.ts"
+import { type Hint, pictureFor } from "../core/round.ts"
 import { SAVE, type SaveData, TAUGHT } from "../save.ts"
 import { startGame } from "./app.ts"
 import { Sound } from "./sound.ts"
-import { CLEAN } from "./words.ts"
+import { CLEAN, NEW } from "./words.ts"
 
-type Hook = { win: () => void; card: (id: string, line: string, news: readonly string[]) => void; start: (id: string) => void; state: () => { told: number; lesson: readonly number[] | null; shows: number | null; two: boolean; tool: string; troupe: { x: number; y: number; hop: number }[] | null; lit: Line | null; looks: number; leans: number; cells: string; id: string; hint: Hint | null; box: Rect | null; tight: boolean } }
+type Hook = { plant: (cell: number) => void; win: () => void; card: (id: string, line: string, news: readonly string[]) => void; start: (id: string) => void; state: () => { told: number; manner: string; glow: number; lesson: readonly number[] | null; shows: number | null; two: boolean; tool: string; troupe: { x: number; y: number; hop: number }[] | null; lit: Line | null; looks: number; leans: number; cells: string; id: string; hint: Hint | null; box: Rect | null; tight: boolean } }
 
 function open(load?: Promise<LoadResult>, save?: SaveData, settings: Partial<Settings> = {}) {
   const page = fakePage()
@@ -322,7 +323,7 @@ test("every page opens, and a basket is opened and shown", async () => {
   }
   page.one(".tile.strangers")?.click()
   page.all(".size")[2]?.click()
-  assert.equal(hook().state().id, "w1x10")
+  assert.equal(hook().state().id, "v1x10")
   hook().win()
   frames(4)
   page.one(".offer")?.click()
@@ -345,12 +346,12 @@ test("tired of this one: someone else comes, no larger, and this one waits", asy
   const press = (text: string) => page.all("button").find((b) => b.textContent === text)?.click()
   page.one(".menu-btn")?.click()
   press("Someone else")
-  assert.equal(hook().state().id, "w1x5")
+  assert.equal(hook().state().id, "v1x5")
   drag([12])
   page.one(".menu-btn")?.click()
   press("Home")
   page.one(".play")?.click()
-  assert.equal(hook().state().id, "w1x5", "Play does not go back to it by itself")
+  assert.equal(hook().state().id, "v1x5", "Play does not go back to it by itself")
   hook().start("minnow")
   assert.equal(hook().state().cells.slice(10, 15), "11111")
 })
@@ -421,6 +422,8 @@ test("what a pebble is for is shown once, on water the numbers prove, and not ag
   assert.ok(page.one(".tool.beckon"))
   drag([0, 4])
   frames(3)
+  assert.equal(hook().state().shows, null, "there is time to think first")
+  frames(4)
   const { shows } = hook().state()
   assert.ok(shows !== null)
   page.one(".tool.pebble")?.click()
@@ -518,5 +521,97 @@ test("one first touch on small squares sounds once, however it is held; another 
     assert.equal(heard, 2)
   } finally {
     Sound.prototype.lift = lift
+  }
+})
+
+test("ten ponds with long pauses and never a pebble: its lesson comes twice in all, and what was done alone is said to be", async () => {
+  const { settle, hook, page, drag, frames } = open(undefined, later({ rounds: 10, seen: 125 & ~2 & ~24 }))
+  await settle()
+  let shown = 0
+  let clean = 0
+  for (const id of ["minnow", "frog", "crab", "turtle", "swan", "clam", "beetle", "jelly", "tadpole", "moth"]) {
+    hook().start(id)
+    let was: number | null = null
+    for (let k = 0; k < 60 && hook().state().hint; k++) {
+      frames(8)
+      const { shows, hint } = hook().state()
+      if (shows !== null && was === null) shown += 1
+      was = shows
+      if (hint?.kind === "pad") for (const cell of hint.found) drag([cell])
+      else if (hint) {
+        // Worked out with no pebble: what follows from this water is planted.
+        const next = Array.from(hook().state().cells).findIndex((c, i) => c === "0" && answerOf(id)[i])
+        drag([next])
+      }
+    }
+    frames(4)
+    if ((CLEAN as readonly string[]).includes(page.one(".card-said")?.textContent ?? "")) clean += 1
+  }
+  assert.equal(shown, 2)
+  assert.equal(clean, 10)
+})
+const answerOf = (id: string) => kindsOf(pictureFor(id) as Picture)
+
+test("on a small phone's ten a finger that slides from its first touch plants the run it lays, and back where it began it only looks", async () => {
+  const { settle, hook, drag } = open(undefined, later())
+  await settle()
+  hook().start("otter")
+  // Its third row: water, a run of eight, water.
+  drag([21, 24, 29, 28])
+  assert.equal(hook().state().cells.slice(20, 30), "3111111113")
+  assert.equal(hook().state().glow, 3)
+  const before = hook().state().cells
+  drag([31, 35, 31])
+  assert.equal(hook().state().cells, before)
+})
+
+test("forty reveals: a dozen ways to go home and more, and never two alike running", async () => {
+  const { settle, hook, frames } = open(undefined, later())
+  await settle()
+  const seen: string[] = []
+  for (const id of [...PICTURES.slice(0, 32).map((p) => p.id), ...Array.from({ length: 8 }, (_, i) => `v${i + 1}x8`)]) {
+    hook().start(id)
+    hook().win()
+    seen.push(hook().state().manner)
+    frames(4)
+  }
+  const [comes, goes] = [0, 1].map((k) => seen.map((s) => s.split(" ")[k] as string)) as [string[], string[]]
+  assert.ok(new Set(goes).size >= 12, [...new Set(goes)].join())
+  assert.equal(new Set(comes).size, 5)
+  for (const list of [comes, goes]) for (const [i, s] of list.entries()) assert.notEqual(s, list[i + 1])
+  // A new child's first four, all told apart.
+  assert.equal(new Set(goes.slice(0, 4)).size, 4)
+})
+
+test("a creature met again is not a new friend on the card or at the end, and a locked pad counts friends", async () => {
+  const { settle, hook, page, frames, emit } = open(undefined, later({ met: { spark: 3, shell: 3, frog: 2 } }))
+  await settle()
+  const lines = new Set<string>()
+  for (let i = 0; i < 12; i++) {
+    hook().start("frog")
+    // Three wrong ones first, so that the card speaks of who came.
+    for (const cell of [1, 2, 3, 15, 19, 22]) hook().plant(cell)
+    hook().win()
+    frames(4)
+    lines.add(page.one(".card-said")?.textContent ?? "")
+  }
+  assert.ok(lines.size > 5 && [...lines].every((l) => !(NEW as readonly string[]).includes(l)), [...lines].join(" "))
+  page.all("button").find((b) => b.getAttribute("aria-label") === "Home")?.click()
+  page.one(".tile.looks")?.click()
+  assert.ok(page.all(".look").some((b) => /of 28 friends/.test(b.getAttribute("aria-label") ?? "")))
+  emit("time-up")
+  const rows = page.all(".end-row").map((r) => r.textContent)
+  assert.ok(rows.some((r) => r === "Friends seen again12") && !rows.some((r) => r.startsWith("Friends found")), rows.join())
+})
+
+test("the first pond with a number asleep, and the first with one in a ring, are shown a run at a time", async () => {
+  const { settle, hook } = open(undefined, later({ seen: 7, rounds: 40 }))
+  await settle()
+  for (const id of ["s1x5", "r2x5"]) {
+    hook().start(id)
+    assert.ok((hook().state().lesson?.length ?? 0) > 0, id)
+    hook().win()
+    hook().start(id)
+    assert.equal(hook().state().lesson, null, id)
   }
 })

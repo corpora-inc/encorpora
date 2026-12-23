@@ -4,19 +4,20 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
-import { firstIsKind, hintDoesNotPlay, type Mind, type Play, playChildren, thinkingPays } from "../../../../parts/children/index.ts"
-import { cellsOf, SECOND, stepsFrom, WATER } from "./logic.ts"
+import { childTable, firstIsKind, hintDoesNotPlay, type Mind, type Play, playChildren, thinkingPays } from "../../../../parts/children/index.ts"
+import { cellsOf, clueOf, SECOND, stepsFrom, totalOf, WATER } from "./logic.ts"
 import { type Picture, PICTURES } from "./pictures.ts"
-import { EMPTY, Round } from "./round.ts"
+import { EMPTY, pictureFor, Round } from "./round.ts"
+import { wildId } from "./wild.ts"
 
 /** One stroke of one kind of pad. */
-type Move = { readonly cells: readonly number[]; readonly as: 1 | 2; readonly swipe?: "row" | "col" }
+type Move = { readonly cells: readonly number[]; readonly as: 1 | 2; readonly swipe?: "row" | "col"; /** The number beside it, all told. */ readonly total?: number }
 
 function pondOf(picture: Picture): Play<Move> {
   const r = new Round(picture)
   const open = () => r.cells.flatMap((c, i) => (c === EMPTY ? [i] : []))
   const swipes = (axis: "row" | "col"): Move[] =>
-    Array.from({ length: r.n }, (_, at): Move => ({ cells: cellsOf(r.n, { axis, at }).filter((i) => r.cells[i] === EMPTY), as: 1, swipe: axis })).filter((m) => m.cells.length > 0)
+    Array.from({ length: r.n }, (_, at): Move => ({ cells: cellsOf(r.n, { axis, at }).filter((i) => r.cells[i] === EMPTY), as: 1, swipe: axis, total: totalOf(clueOf(r.clues, { axis, at })) })).filter((m) => m.cells.length > 0)
   /** What the numbers prove, a run at a time; found with no look at the answer. */
   const proved = (): Move[] => {
     const known = [...r.known]
@@ -41,7 +42,9 @@ function pondOf(picture: Picture): Play<Move> {
     think: () => proved()[0] as Move,
     // The button pressed until the square is shown, and that square planted.
     hint: () => {
-      const h = r.hint()
+      let h = r.hint()
+      // Water that was shown goes still when it is asked about again.
+      for (; h?.kind === "still"; h = r.hint()) r.take(h)
       if (!h) return null
       r.looked()
       r.shown()
@@ -50,21 +53,33 @@ function pondOf(picture: Picture): Play<Move> {
   }
 }
 const swiper = (axis: "row" | "col") => (): Mind<Move> => (p) => p.moves().find((m) => m.swipe === axis) as Move
-const table = (name: string, of: (p: Picture) => boolean) => {
-  const ponds = PICTURES.filter(of)
-  return playChildren({ name, games: 60, most: 600, start: (seed) => pondOf(ponds[seed % ponds.length] as Picture), tricks: { "swipes rows": swiper("row"), "swipes columns": swiper("col") } })
+/** A glance at the numbers: the line with the largest first, then the next, and never a closer look. */
+const biggest = (axes: readonly ("row" | "col")[], back = false) => (): Mind<Move> => (p) => {
+  const lines = p.moves().filter((m) => m.swipe && axes.includes(m.swipe))
+  const best = lines.reduce((a, b) => ((b.total ?? 0) > (a.total ?? 0) ? b : a))
+  return back ? { ...best, cells: [...best.cells].reverse() } : best
+}
+const table = (name: string, ponds: readonly Picture[], games = 60) => {
+  return playChildren({ name, games, most: 600, start: (seed) => pondOf(ponds[seed % ponds.length] as Picture), tricks: { "swipes rows": swiper("row"), "swipes columns": swiper("col"), "largest rows first": biggest(["row"]), "largest columns first": biggest(["col"]), "largest of all first": biggest(["row", "col"]) } })
 }
 
 test("the first ponds are kind to a careless child", () => {
-  firstIsKind(table("three by three", (p) => p.rows.length === 3), { least: 2.5, measure: "rewards" })
+  firstIsKind(table("three by three", PICTURES.filter((p) => p.rows.length === 3)), { least: 2.5, measure: "rewards" })
 })
 
 test("thinking pays at every size, and whoever takes every hint does worse than one who thinks", () => {
-  for (const two of [false, true])
-    for (const n of [5, 8, 10]) {
-      const t = table(`${n} by ${n}${two ? ", two kinds" : ""}`, (p) => p.rows.length === n && (p.two === true) === two)
+  for (const sort of ["drawn", "drawn, two kinds", "strangers", "strangers, numbers asleep and in rings"])
+    for (const n of [5, 8, 10] as const) {
+      const two = sort.endsWith("two kinds")
+      const strange = sort.startsWith("strangers")
+      const ponds = strange ? Array.from({ length: 30 }, (_, i) => pictureFor(wildId(i + 1, n, sort === "strangers" ? "plain" : "both")) as Picture) : PICTURES.filter((p) => p.rows.length === n && (p.two === true) === two)
+      const t = table(`${n} by ${n}, ${sort}`, ponds, strange ? 30 : 42)
       thinkingPays(t, { by: 1, measure: "rewards" })
       hintDoesNotPlay(t, { below: 1, measure: "rewards" })
+      // To ask for everything is no worse than to look at nothing.
+      const asked = t.rows.find((r) => r.child === "hint-taker")?.rewards ?? 0
+      assert.ok(t.rows.every((r) => !r.mindless || r.rewards < asked), `${t.name}: a thumb does better than a child who asks\n${childTable(t)}`)
+      if (process.env["TABLE"]) console.log(childTable(t))
       assert.ok(t.rows.every((r) => r.stuck === 0), t.name)
     }
 })

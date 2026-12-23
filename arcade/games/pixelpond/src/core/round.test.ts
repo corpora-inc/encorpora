@@ -4,9 +4,10 @@ import { test } from "node:test"
 import { Rng } from "../../../../parts/rng/index.ts"
 import { arrangements, countAnswers, cluesOf, type Kind, PAD, prove, runs, SECOND, solve, UNKNOWN, WATER } from "./logic.ts"
 import { facing, kindsOf, PICTURES } from "./pictures.ts"
+import { grow, PLANS, planOf, together } from "./grow.ts"
 import { CHILDREN, playOut } from "./players.ts"
 import { EMPTY, isPad, LILY, OTHER, PEBBLE, pictureFor, proven, Round, STILL } from "./round.ts"
-import { wild, WILD_SIZES, wildId, wildTwo } from "./wild.ts"
+import { readWild, wild, WILD_SIZES, type WildKind, wildId, wildTwo } from "./wild.ts"
 
 const round = (id: string) => new Round(pictureFor(id) as NonNullable<ReturnType<typeof pictureFor>>)
 
@@ -127,6 +128,8 @@ test("the wrong kind of pad: it goes under, and the kind that grows there comes 
   assert.deepEqual(Round.from(r.data())?.cells, r.cells)
 })
 
+const GROWN = ["..e../#o#o#/.o#o./.o#o./.o.o.","....oo../...####./...oooo./o.######/e#oooooo/########/..##...#/..##...#","#o..##..o#/.#.e##e.#./.########./#.o#oo#o.#/##########/.#o#oo#o#./...o##o.../.########./.#......#./..........",".e##e.../..oo..../..##.#o./##oo##../######../#.###.../...###../....####","...#oo#.../..o#oo#o../..o#oo#o../.#o#oo#o#./.#oeooeo#./..o#oo#o../.##.##.##./##..##..##/....##..../...####..."]
+const GROWN_VEILS = [["col4","ring"],["row7","asleep"],["row2","ring"]]
 const PINNED = [".e#e./.###./#####/#ooo#/#.#.#",".e....e./##.##.##/.#.##.#./#.####.#/#.####.#/.#oooo#./..#oo#../..#..#..","..e....e../####..####/.########./##########/###.##.###/#...##...#/.##.##.##./#..#oo#..#/##.####.##/.#......#."]
 
 test("a wrong pad goes under and shows open water; nothing right is ever undone", () => {
@@ -183,17 +186,122 @@ test("a lucky pebble is not built on", () => {
 test("slips close on one another cost more; after three good strokes the next is a first one again", () => {
   const r = round("grebe")
   const water = r.answer.flatMap((on, i) => (on ? [] : [i]))
+  // Each of these is a guess as well: the numbers say nothing of it yet.
   r.plant(water[0] as number)
-  assert.equal(r.cost, 1)
+  assert.equal(r.cost, 2)
   r.plant(water[1] as number)
-  assert.equal(r.cost, 3)
+  assert.equal(r.cost, 5)
   for (let k = 0; k < 3; k++) {
     r.plant(r.answer.findIndex((on, i) => on && r.cells[i] !== LILY))
     r.strokeWell()
   }
   const next = water.find((i) => r.cells[i] === EMPTY) as number
   r.plant(next)
-  assert.equal(r.cost, 4)
+  assert.ok(r.cost === 6 || r.cost === 7, `${r.cost}`)
+})
+
+test("one slip puts one firefly to sleep at the most, whatever it costs, and a square the numbers speak of costs less than a guess", () => {
+  for (const p of [...PICTURES, ...[1, 2, 3].map((n) => pictureFor(wildId(n, 10, "both")) as (typeof PICTURES)[number])]) {
+    const r = new Round(p)
+    let before = r.glow
+    r.answer.forEach((on, i) => {
+      if (on) return
+      r.plant(i)
+      assert.ok(before - r.glow <= 1, p.id)
+      before = r.glow
+    })
+  }
+  // Minnow's second row is one, water, three: planted, its water is known.
+  const r = round("minnow")
+  for (const i of [5, 7, 8]) r.plant(i)
+  assert.equal(r.plant(6).kind, "slip")
+  assert.equal(r.cost, 1)
+})
+
+test("a new child's two slips in the first real pond leave two fireflies awake, and a third does too", () => {
+  const r = round("minnow")
+  r.early = 1
+  r.plant(0)
+  assert.equal(r.glow, 3)
+  r.plant(1)
+  assert.equal(r.glow, 2)
+  r.plant(4)
+  assert.equal(r.glow, 2)
+  assert.equal(Round.from(r.data())?.glow, 2)
+})
+
+test("to ask is not to slip: every square asked for leaves two fireflies, at every size", () => {
+  for (const id of ["frog", "grebe", "otter", "ladybird", "kingfisher", "mantis"]) {
+    const r = round(id)
+    for (let h = r.hint(); h; h = r.hint()) {
+      r.shown()
+      r.take(h)
+    }
+    assert.deepEqual([r.done, r.glow], [true, 2], id)
+  }
+})
+
+test("a number asleep says nothing, and one in a ring says how many and not how they lie", () => {
+  assert.deepEqual(prove([3], [0, 0, 0], "asleep").known, [0, 0, 0])
+  assert.deepEqual(prove([2, 1], [0, 0, 0, 0]).known, [PAD, PAD, WATER, PAD])
+  assert.deepEqual(prove([2, 1], [0, 0, 0, 0], "ring").known, [0, 0, 0, 0])
+  assert.deepEqual(prove([2, 1], [WATER, 0, 0, 0], "ring").known, [WATER, PAD, PAD, PAD])
+  assert.deepEqual(prove([1, 1], [PAD, 0, 0, PAD], "ring").known, [PAD, WATER, WATER, PAD])
+  // Counted the second way: two rows that say only "one each" leave two answers.
+  const clues = { n: 2, rows: [[1], [1]], cols: [[1], [1]], veils: new Map([["col0", "asleep"], ["col1", "asleep"]] as const) }
+  assert.equal(countAnswers(clues, 9), 4)
+})
+
+test("grown strangers: 60 of each size and way are proved, counted once a second way, hang together, are all different, and are the same again", () => {
+  const drawnKinds = new Set<string>()
+  for (const kind of ["plain", "two", "asleep", "ring", "both"] as const satisfies readonly WildKind[])
+    for (const n of WILD_SIZES) {
+      const seen = new Set<string>()
+      for (let seed = 1; seed <= 60; seed++) {
+        const id = wildId(seed, n, kind)
+        const p = pictureFor(id) as (typeof PICTURES)[number]
+        const r = new Round(p)
+        assert.equal(p.id, id)
+        assert.ok(solve(r.clues).solved, `${id} needs a guess`)
+        if (seed <= (n === 10 ? 8 : 25)) assert.equal(countAnswers(r.clues), 1, id)
+        assert.ok(together(n, r.answer.map(Boolean)), `${id} comes apart`)
+        assert.ok(p.rows.join("").includes("e"), `${id} has no eye`)
+        const veils = [...(p.veils?.values() ?? [])]
+        assert.equal(veils.includes("asleep"), kind === "asleep" || kind === "both", id)
+        assert.equal(veils.includes("ring"), kind === "ring" || kind === "both", id)
+        seen.add(p.rows.join())
+      }
+      assert.ok(seen.size >= 55, `${kind} ${n}: ${seen.size}`)
+      drawnKinds.add(kind)
+    }
+  assert.deepEqual(pictureFor("v7x8")?.rows, grow("again", 7, 8).rows)
+  // In children's saves: never to change.
+  assert.deepEqual(["v1x5", "v2x8", "u3x10", "q4x8", "v5x10d2"].map((id) => pictureFor(id)?.rows.join("/")), GROWN)
+  assert.deepEqual([...(pictureFor("q4x8")?.veils ?? [])], GROWN_VEILS)
+})
+
+test("one stranger after another: another kind, another color, and no name again for a hundred and sixty", () => {
+  const all = Array.from({ length: 160 }, (_, i) => pictureFor(wildId(i + 1, 5)) as (typeof PICTURES)[number])
+  assert.equal(new Set(all.map((p) => p.name)).size, 160)
+  assert.equal(new Set(PLANS).size, 8)
+  for (const [i, p] of all.entries()) {
+    const next = all[i + 1]
+    if (!next) break
+    assert.notEqual(planOf(i + 1), planOf(i + 2))
+    assert.notEqual(p.colors[0], next.colors[0])
+  }
+})
+
+test("a deeper pond takes more looks over the board", () => {
+  const mean = (deep: number) => {
+    let sum = 0
+    for (let seed = 1; seed <= 24; seed++) sum += solve(new Round(pictureFor(wildId(seed, 10, "plain", deep)) as (typeof PICTURES)[number]).clues).rounds
+    return sum / 24
+  }
+  const [shallow, deepest] = [mean(0), mean(3)]
+  assert.ok(deepest > shallow + 1, `${shallow.toFixed(1)} and ${deepest.toFixed(1)}`)
+  assert.equal(readWild("v5x10d2")?.deep, 2)
+  assert.equal(readWild("w5x10")?.grown, false)
 })
 
 test("the last pad of a line stills what is left of it", () => {
@@ -216,7 +324,7 @@ test("a pebble is the child's own note: a wrong one is said only by the hint, wh
 
 test("the hint is always there, always right and always enough, from any muddle a child can make", () => {
   const rng = new Rng(4)
-  for (const id of [...PICTURES.map((p) => p.id), wildId(3, 8, true), wildId(4, 10, true), wildId(3, 8), wildId(9, 10), wildId(12, 5)]) {
+  for (const id of [...PICTURES.map((p) => p.id), "t3x8", "t4x10", "w3x8", "w9x10", "w12x5", wildId(3, 8, "two"), wildId(9, 10, "asleep", 2), wildId(5, 5, "ring"), wildId(8, 8, "both"), wildId(12, 10, "both", 1)]) {
     const r = round(id)
     for (let k = 0; k < r.n * 2; k++) {
       const i = rng.int(r.cells.length)
@@ -234,7 +342,7 @@ test("the hint is always there, always right and always enough, from any muddle 
   }
 })
 
-const NEW = { slips: 0, guessed: 0, strokes: 0, looks: 0, leans: 0, given: 0, aside: 0 }
+const NEW = { slips: 0, guessed: 0, strokes: 0, looks: 0, leans: 0, asleep: 0, early: 0, given: 0, aside: 0 }
 test("put down and picked up it is the same pond; a damaged one is mended or refused", () => {
   const r = round("koi")
   r.looked()

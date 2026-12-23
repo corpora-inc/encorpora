@@ -6,8 +6,8 @@ import { type Item, Rack } from "../../../../parts/wardrobe/index.ts"
 import { opened } from "../core/ponds.ts"
 import { gathered } from "./gather.ts"
 import { pictureFor, Round } from "../core/round.ts"
-import { readWild } from "../core/wild.ts"
-import { FRIENDS, friendCount, type SaveData, SAVE } from "../save.ts"
+import { DEEPEST, readWild } from "../core/wild.ts"
+import { EARLY, FRIENDS, friendCount, PAIRED, RINGED, type SaveData, SAVE, SLEEPY } from "../save.ts"
 import { WARDROBE } from "../wardrobe.ts"
 
 /** Ponds between baskets. */
@@ -21,7 +21,7 @@ export type Won = { readonly glow: 1 | 2 | 3; /** Never met before. */ readonly 
 
 export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.json")>> {
   /** This visit, for the end card. */
-  readonly visit = { met: 0, glow: 0 }
+  readonly visit = { met: 0, again: 0, glow: 0 }
   readonly rack: Rack<SaveData, "pad", "glow" | "met">
   constructor(arcade: Arcade, options: SeamOptions = {}) {
     super(arcade, { game: "pixelpond", save: SAVE, offers: { chest: { every: BASKET_EVERY } }, offerEvent: "offer", keepRests: true }, options)
@@ -36,6 +36,7 @@ export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.j
     const picture = pictureFor(id)
     if (!picture) throw new Error(`no pond is called ${id}`)
     const round = new Round(picture)
+    if (this.save.rounds < EARLY && round.n === 5) round.early = 1
     if (this.save.ease > 0 && round.n > 3) round.start(this.save.ease * EASE_STEP)
     return round
   }
@@ -71,9 +72,14 @@ export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.j
     save.glow += glow
     // Swiping with no look at a number does not make the next pond easier.
     if (n > 3) save.ease = glow === 1 && !round.blind ? Math.min(4, save.ease + 1) : glow === 3 ? Math.max(0, save.ease - 1) : save.ease
+    // A stranger's pond goes deeper for a child who reads it alone, and comes up again after a hard one.
+    if (wild && n > 5) save.deep = round.alone ? Math.min(DEEPEST, save.deep + 1) : glow === 1 ? Math.max(0, save.deep - 1) : save.deep
+    if (round.two) save.seen |= PAIRED
+    for (const veil of picture.veils?.values() ?? []) save.seen |= veil === "ring" ? RINGED : SLEEPY
     save.open = save.open.filter((k) => k.id !== picture.id)
     for (const key of this.opened()) if (!had.has(key) && !save.news.includes(key)) save.news.push(key)
-    this.visit.met += 1
+    if (first) this.visit.met += 1
+    else this.visit.again += 1
     this.visit.glow += glow
     void this.store()
     this.report("round-over", { size: n, glow, stranger: wild ? 1 : 0, colors: round.two ? 2 : 1 })

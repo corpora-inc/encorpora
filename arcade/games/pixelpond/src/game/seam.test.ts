@@ -19,7 +19,7 @@ import { PAD_EDGE, PALETTE } from "./art.ts"
 import { GATHERINGS } from "./gather.ts"
 import { BASKET_EVERY, Seam } from "./seam.ts"
 import { asideOf, clueAt, layTable, loupeAt, numberAt } from "./table.ts"
-import { CLEAN, FOUND, LIT, said } from "./words.ts"
+import { BACK, CLEAN, FOUND, LIT, NEW, said } from "./words.ts"
 
 async function ready(options: FakeOptions = {}) {
   const fake = fakeArcade({ skus: WARDROBE.skus, ...options })
@@ -141,13 +141,13 @@ test("the tour goes to every creature once, then to strangers for ever", async (
     went.add(id)
     play()
   }
-  assert.ok(nextId(seam.save).startsWith("w"))
+  assert.match(nextId(seam.save), /^[vusrq]\d/)
 })
 
 test("what opens is told, once, and never lost for want of room", async () => {
   const { seam, play } = await ready()
   const told: string[] = []
-  for (let i = 0; i < 230; i++) {
+  for (let i = 0; i < 380; i++) {
     play()
     if (i % 3 === 0) told.push(...seam.tellNews(2))
   }
@@ -253,9 +253,12 @@ test("the magnifier and the count never cover a number, and a finger on a number
 })
 
 test("praise is true, comes in many forms, and names no amount", () => {
-  assert.equal(said({ alone: true, glow: 3 }), CLEAN)
-  assert.equal(said({ alone: false, glow: 3 }), LIT)
-  assert.equal(said({ alone: false, glow: 1 }), FOUND)
+  assert.equal(said({ alone: true, glow: 3 }, true), CLEAN)
+  assert.equal(said({ alone: false, glow: 3 }, false), LIT)
+  assert.deepEqual(said({ alone: false, glow: 1 }, true), [...FOUND, ...NEW])
+  assert.deepEqual(said({ alone: false, glow: 1 }, false), [...FOUND, ...BACK])
+  // What only a first meeting makes true is said of nothing else.
+  assert.doesNotMatch([...CLEAN, ...LIT, ...FOUND, ...BACK].join(" "), /new|one more|not met/i)
   assert.ok(CLEAN.length >= 12 && FOUND.length >= 12 && LIT.length >= 8)
-  for (const line of [...CLEAN, ...LIT, ...FOUND]) assert.doesNotMatch(line, /minute|second|point|\d|hurry|quick|fast/i)
+  for (const line of [...CLEAN, ...LIT, ...FOUND, ...NEW, ...BACK]) assert.doesNotMatch(line, /minute|second|point|\d|hurry|quick|fast/i)
 })

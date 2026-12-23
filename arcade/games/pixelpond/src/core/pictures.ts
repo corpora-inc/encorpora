@@ -3,7 +3,7 @@
 // done. `pictures.test.ts` proves every one of them: one answer, reached by
 // logic alone.
 
-import type { Kind } from "./logic.ts"
+import type { Kind, Veil } from "./logic.ts"
 
 export type Picture = {
   readonly id: string
@@ -12,6 +12,8 @@ export type Picture = {
   readonly rows: readonly string[]
   /** Its two colors are two kinds of pad, and its numbers say which. */
   readonly two?: true
+  /** Lines whose number is asleep, or stands in a ring: by `veilKey`. Strangers only. */
+  readonly veils?: ReadonlyMap<string, Veil>
 }
 const p = (id: string, name: string, main: string, second: string, drawn: string): Picture => ({ id, name, colors: [main, second], rows: drawn.trim().split(/\s+/) })
 
@@ -24,12 +26,12 @@ export const FIRST: readonly Picture[] = [
 export const SMALL: readonly Picture[] = [
   p("minnow", "Minnow", "#7fd3e6", "#d8f6ff", "..##. #.#e# ##### #.### ..oo."),
   p("frog", "Frog", "#7ccf6b", "#e6f5b0", "e...e ##### #ooo# .###. ##.##"),
-  p("dragonfly", "Dragonfly", "#5b7be0", "#bfe6f5", "oo#oo .o#o. oo#oo ..#.. ..e.."),
-  p("snail", "Snail", "#c98d5e", "#f0c98a", ".oo.e oo#o# o##o# .oo## #####"),
+  p("dragonfly", "Dragonfly", "#5b7be0", "#bfe6f5", "o.#.o oo#oo ..#.. .o#o. ..e.."),
+  p("snail", "Snail", "#c98d5e", "#f0c98a", ".oo.e oo#o# o#.o# .oo## ####."),
   p("crab", "Mitten crab", "#e8734f", "#ffc09a", "#...# #e.e# .###. ##### #.#.#"),
   p("moth", "Marsh moth", "#c7b2ea", "#f5e8c8", "##.## #o#o# .e#e. #o#o# ##.##"),
-  p("beetle", "Diving beetle", "#3f8f8a", "#e2b65a", ".e.e. ##o## .###. ##o## .###."),
-  p("turtle", "Turtle", "#6fae5a", "#a98a4e", ".ooo. ooooo oooo# ####e #..#."),
+  p("beetle", "Diving beetle", "#3f8f8a", "#e2b65a", "e.#.e ##### .o#o. ##### .o.o."),
+  p("turtle", "Turtle", "#6fae5a", "#a98a4e", "..oo. .oooo ooooo ####e #..#."),
   p("tadpole", "Tadpole", "#5a6b8c", "#93a7c9", "###.. #e##. ####. .###. ...##"),
   p("jelly", "Lake jellyfish", "#e9a7e0", "#fbdcf6", ".###. #e#e# ooooo #.#.# #.#.#"),
   p("swan", "Swan", "#cfd6e4", "#8a93ab", "o#... e#... .#.## .#### .###."),
@@ -40,8 +42,8 @@ export const SMALL: readonly Picture[] = [
 
 export const MIDDLE: readonly Picture[] = [
   p("treefrog", "Tree frog", "#5fc27a", "#f6e58a", ".ee..ee. .##..##. ######## #oooooo# ######## .######. ##.##.## ##....##"),
-  p("koi", "Koi", "#f47a48", "#fff1e2", "...##... ..####.. #.##oo#. ####oo#e #######. #.##oo#. ..####.. ...##..."),
-  p("darter", "Red darter", "#e2574c", "#cfeaf2", "...ee... ooo##ooo ooo##ooo ...##... .oo##oo. .oo##oo. ...##... ...##..."),
+  p("koi", "Koi", "#f47a48", "#fff1e2", "..##.... ..####.. #..oo##. ##.oo##e .####### ##.oo##. #.####.. ..##...."),
+  p("darter", "Red darter", "#e2574c", "#cfeaf2", "...ee... oo.##.oo .oo##oo. ...##... .oo##oo. oo.##.oo ...##... ....#..."),
   p("crayfish", "Crayfish", "#d8553f", "#ffb58a", "##....## ##.##.## .#e##e#. ..####.. .######. ..#oo#.. .######. ..#..#.."),
   p("pondturtle", "Pond turtle", "#79b356", "#8d7040", "..oooo.. .oo##oo. oo#oo#oo oooooo## o#oo#o#e oooooo## .##..##. .##..##."),
   p("ramshorn", "Ramshorn snail", "#d99a6c", "#a7603f", "..oooo.. .oo##oo. .o#oo#o. .o#o##oe .oo#oo## ..oooo## .######. #######."),
@@ -50,7 +52,7 @@ export const MIDDLE: readonly Picture[] = [
   p("toad", "Toad", "#a08a4c", "#dcc98a", "..#..#.. .e####e. .######. ##oooo## ##oooo## .######. ###..### ##....##"),
   p("vole", "Water vole", "#a77c55", "#ecd2ae", "..#..... .####... #e#####. ######## oo###### ..#####. ..#..#.# .....###"),
   p("catfish", "Catfish", "#6f86a8", "#d6e2ee", "..###... #..####. ##.##### ######e# ######## ##.ooooo #...ooo. ....#..."),
-  p("newt", "Newt", "#e39a3b", "#7a5a9b", "..####.. ..e##e.. ######## ..#oo#.. ..#oo#.. ######## ...##... ....###."),
+  p("newt", "Newt", "#e39a3b", "#7a5a9b", "..e##e.. ..####.. ######## #..oo..# ..#oo#.. .######. .#.##.#. ....###."),
   p("duck", "Mallard", "#3f9d74", "#c9a27a", "..###... .#e##... oo###... ..###..# ..oooooo .ooooooo .oooooo. ..oooo.."),
   p("grebe", "Grebe", "#7d5f86", "#f2c46a", "##.##... .###.... oe##.... .###.... ..##..## ..###### ..#####. ...###.."),
 ]
@@ -58,10 +60,10 @@ export const MIDDLE: readonly Picture[] = [
 export const LARGE: readonly Picture[] = [
   p("otter", "Otter", "#9a6b4b", "#e9cba6", ".##....##. .########. .#e####e#. ###oooo### ##oo##oo## .#oooooo#. ..######.. .########. ##.####.## ##.####.##"),
   p("axolotl", "Axolotl", "#f7a9c4", "#e0628f", "o.o....o.o oo.####.oo .o######o. oo#e##e#oo ..######.. o.##oo##.o ..######.. .########. ..######.. ....##...."),
-  p("emperor", "Emperor dragonfly", "#4b86d9", "#c5eef5", "....ee.... .ooo##ooo. oooo##oooo .ooo##ooo. ....##.... .ooo##ooo. ..oo##oo.. ....##.... ....##.... ....##...."),
+  p("emperor", "Emperor dragonfly", "#4b86d9", "#c5eef5", "....ee.... ooo.##.ooo .ooo##ooo. ....##.... .ooo##ooo. ooo.##.ooo ....##.... ....##.... ....##.... ....##...."),
   p("beaver", "Beaver", "#8a5a3c", "#d9b48c", "...##.##.. ..######.. ..#e##e#.. ..######.. ..##oo##.. .###oo###. ########## ##oooooo## .########. .##.##.##."),
   p("oldturtle", "Old turtle", "#6fa85d", "#937447", "...oooo... ..oo##oo.. .oo#oo#oo. oo#oooo#oo ooo####ooo ooooooooo# .oooooooo# .########e ##..##..## ##..##..##"),
-  p("carp", "Moon carp", "#e9e4f7", "#8f7fe0", "....###... ...#####.. #.#######. ##ooo##e## ###ooo#### ##ooo##### #.#######. ...#####.. ....###... ...##....."),
+  p("carp", "Moon carp", "#e9e4f7", "#8f7fe0", "....###... ...#####.. #.######.. ##.oo##e#. .##ooo#### ##.oo####. #.######.. ...#####.. ....##.... ...##....."),
   p("pike", "Pike", "#7fa04a", "#e8edb2", "##........ ##..##.... ########.. ########## #######e## ##ooooo### ##oooooooo #...ooo... #...##.... #...##...."),
   p("heron", "Night heron", "#8fa3c8", "#f2f5fb", "..###..... oo#e#..... ...##..... ...##..... ...###.... ...######. ...######o ....####.o .....#.#.. ....##.##."),
   p("kingcrab", "Lantern crab", "#ef6f56", "#ffd27a", "##......## ##......## .#.e..e.#. .#.#..#.#. .########. ..#oooo#.. ########## ..######.. .##.##.##. .#..##..#."),

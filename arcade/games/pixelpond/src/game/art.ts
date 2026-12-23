@@ -40,7 +40,9 @@ export const SCENE: Scene = {
   reeds: Array.from({ length: 15 }, (_, i) => ({ x: i < 8 ? scatter(i + 1, 0.618) * 0.2 : 1 - scatter(i + 1, 0.618) * 0.17, tall: 0.1 + scatter(i + 1, 0.29) * 0.2, lean: scatter(i + 1, 0.71) - 0.5, head: i % 3 !== 1 })),
 }
 
-export function drawPond(g: G, w: number, h: number, id: PondId, t: number): void {
+/** What is read over the water: nothing on a shore stands or falls above `top`, or left of `left`. */
+export type Clear = { readonly top: number; readonly left: number }
+export function drawPond(g: G, w: number, h: number, id: PondId, t: number, clear: Clear = { top: 0, left: 0 }): void {
   const p = PALETTE[id]
   const water = g.createLinearGradient(0, 0, 0, h)
   water.addColorStop(0, p.far)
@@ -77,11 +79,13 @@ export function drawPond(g: G, w: number, h: number, id: PondId, t: number): voi
   }
   g.globalAlpha = 1
   g.lineCap = "round"
-  BANKS[id](g, w, h, p, t)
+  BANKS[id](g, w, h, p, t, clear)
   g.globalAlpha = 1
 }
+/** The shore alone, for its test. */
+export const drawShore = (g: G, w: number, h: number, id: PondId, t: number, clear: Clear): void => BANKS[id](g, w, h, PALETTE[id], t, clear)
 
-type Bank = (g: G, w: number, h: number, p: Palette, t: number) => void
+type Bank = (g: G, w: number, h: number, p: Palette, t: number, clear: Clear) => void
 const reeds: Bank = (g, w, h, p, t) => {
   g.strokeStyle = g.fillStyle = p.reeds
   for (const s of SCENE.reeds) {
@@ -103,13 +107,13 @@ const reeds: Bank = (g, w, h, p, t) => {
 /** What stands round each pond, at its edges: no two are the same place. */
 const BANKS: Readonly<Record<PondId, Bank>> = {
   reed: reeds,
-  // A branch hangs over, and lets its petals go.
-  plum: (g, w, h, p, t) => {
+  // A branch reaches in from the near bank, where nothing is read, and petals come down.
+  plum: (g, w, h, p, t, clear) => {
     const u = Math.min(w, h) / 320
     const sway = Math.sin(t * 0.5) * 3
     g.save()
-    g.translate(w, 0)
-    g.scale(u, u)
+    g.translate(w, h)
+    g.scale(u, -u)
     g.strokeStyle = p.reeds
     for (const [x, y, x2, y2, thick] of [[10, 30, -120, 26 + sway, 9], [-50, 26, -96, 62 + sway, 5], [-12, 32, -34, 88 + sway, 6]] as const) {
       g.lineWidth = thick
@@ -133,13 +137,13 @@ const BANKS: Readonly<Record<PondId, Bank>> = {
       const fall = (t * 0.035 + scatter(i + 1, 0.618)) % 1
       g.globalAlpha = 0.6 * Math.min(1, (1 - fall) * 4)
       g.beginPath()
-      g.ellipse((scatter(i + 3, 0.377) + Math.sin(t * 0.6 + i) * 0.03) * w, fall * h, 5, 2.6, t * 0.5 + i, 0, TAU)
+      g.ellipse(clear.left + (0.03 + 0.94 * scatter(i + 3, 0.377) + Math.sin(t * 0.6 + i) * 0.03) * (w - clear.left), clear.top + 6 + fall * (h - clear.top), 5, 2.6, t * 0.5 + i, 0, TAU)
       g.fill()
     }
   },
   // Plates of ice along the shore, and a little snow.
-  ice: (g, w, h, p, t) => {
-    for (const [x, y, size, turn] of [[0.03, 0.97, 78, 0.1], [0.25, 1.01, 52, -0.3], [0.97, 0.95, 84, 0.4], [0.76, 1.01, 56, 0], [0.99, 0.02, 60, 0.8]] as const) {
+  ice: (g, w, h, p, t, clear) => {
+    for (const [x, y, size, turn] of [[0.03, 0.97, 78, 0.1], [0.25, 1.01, 52, -0.3], [0.97, 0.95, 84, 0.4], [0.76, 1.01, 56, 0], [1.01, 0.84, 44, 0.8]] as const) {
       g.save()
       g.translate(x * w, y * h + Math.sin(t * 0.7 + x * 9) * 3)
       g.rotate(turn)
@@ -156,12 +160,12 @@ const BANKS: Readonly<Record<PondId, Bank>> = {
     for (let i = 0; i < 24; i++) {
       const fall = (t * (0.03 + scatter(i + 1, 0.29) * 0.03) + scatter(i + 1, 0.618)) % 1
       g.globalAlpha = 0.5
-      spot(g, (scatter(i + 1, 0.377) + Math.sin(t * 0.5 + i) * 0.02) * w, fall * h, 1.2 + scatter(i + 1, 0.71) * 1.6)
+      spot(g, clear.left + (0.02 + 0.96 * scatter(i + 1, 0.377) + Math.sin(t * 0.5 + i) * 0.02) * (w - clear.left), clear.top + 4 + fall * (h - clear.top), 1.2 + scatter(i + 1, 0.71) * 1.6)
     }
   },
   // Paper lanterns let go upstream, each with its light under it.
-  lantern: (g, w, h, p, t) => {
-    reeds(g, w, h, p, t)
+  lantern: (g, w, h, p, t, clear) => {
+    reeds(g, w, h, p, t, clear)
     for (let i = 0; i < 6; i++) {
       const along = (t * 0.012 + i / 6) % 1
       // Under the board, or on its side in the open water left of it: never behind a number.
@@ -183,7 +187,7 @@ const BANKS: Readonly<Record<PondId, Bank>> = {
     }
   },
   // No shore: weed from below that glows at its tips, and bubbles.
-  deep: (g, w, h, p, t) => {
+  deep: (g, w, h, p, t, clear) => {
     for (let i = 0; i < 12; i++) {
       const side = i % 2
       const x = (side ? 1 - scatter(i + 1, 0.618) * 0.16 : scatter(i + 1, 0.618) * 0.16) * w
@@ -206,18 +210,18 @@ const BANKS: Readonly<Record<PondId, Bank>> = {
       const rise = (t * 0.05 + scatter(i + 1, 0.618)) % 1
       g.globalAlpha = 0.4 * (1 - rise)
       g.beginPath()
-      g.arc((scatter(i + 1, 0.377) + Math.sin(t + i) * 0.01) * w, (1 - rise) * h, 2 + scatter(i + 1, 0.71) * 4, 0, TAU)
+      g.arc(clear.left + (0.02 + 0.96 * scatter(i + 1, 0.377) + Math.sin(t + i) * 0.01) * (w - clear.left), clear.top + 8 + (1 - rise) * (h - clear.top), 2 + scatter(i + 1, 0.71) * 4, 0, TAU)
       g.stroke()
     }
   },
   // The first light behind the far bank, and mist over the water.
-  dawn: (g, w, h, p, t) => {
+  dawn: (g, w, h, p, t, clear) => {
     const sun = g.createRadialGradient(w * 0.82, 0, 0, w * 0.82, 0, h * 0.4)
     sun.addColorStop(0, "rgba(255, 206, 150, 0.32)")
     sun.addColorStop(1, "rgba(255, 206, 150, 0)")
     g.fillStyle = sun
     g.fillRect(0, 0, w, h * 0.4)
-    reeds(g, w, h, p, t)
+    reeds(g, w, h, p, t, clear)
     g.fillStyle = p.moon
     for (let i = 0; i < 5; i++) {
       g.globalAlpha = 0.09
@@ -438,53 +442,127 @@ export function drawStill(g: G, r: number, color: string): void {
 // ─── The creatures ───────────────────────────────────────────────────────────
 
 /**
- * A creature round 0, 0 in a box `size` wide. Its squares are drawn as one soft
- * body that bends as it swims: a corner is round where nothing is beside it.
+ * How a creature bends: how far the place `x` squares from its left edge is
+ * lifted, in squares, at a time. Smooth everywhere, so nothing in it is ever
+ * torn. One that looks straight at the child bends the same on both sides, and
+ * its eyes stay level; one seen from the side bends from its head to its tail.
+ */
+export function bendOf(p: Pick<Picture, "rows">, t: number): (x: number) => number {
+  const n = p.rows.length
+  const eyes = p.rows.flatMap((r, y) => [...r].flatMap((c, x) => (c === "e" ? [{ x: x + 0.5, y }] : [])))
+  const head = eyes.reduce((a, e) => a + e.x, 0) / Math.max(1, eyes.length)
+  const level = eyes.every((e) => e.y === eyes[0]?.y)
+  if (level && Math.abs(head - n / 2) < 0.6)
+    return (x) => {
+      const d = ((x - n / 2) / (n / 2)) ** 2
+      return Math.sin(t * 5 - d * 1.5) * 0.17 * (0.4 + 0.6 * d)
+    }
+  // Two eyes that are not level lie as they were drawn: the head hardly moves.
+  return (x) => {
+    const d = Math.sqrt(((x - head) / n) ** 2 + 0.02) - 0.1414
+    return Math.sin(t * 5 - d * 4.4) * 0.26 * (0.22 + 0.78 * Math.min(1, d * 1.25))
+  }
+}
+
+/**
+ * A creature round 0, 0 in a box `size` wide: one soft body that bends as it
+ * swims, a corner round where nothing is beside it. Its squares are drawn a
+ * run at a time, every point of a run lifted by the same smooth curve.
  * `shut`: its eyes. `shade`: a shape in the dark, for one not met.
  */
 export function drawCreature(g: G, p: Picture, size: number, t: number, how: { readonly bend: number; readonly shut?: boolean; readonly shade?: string }): void {
   const n = p.rows.length
   const s = size / n
   const at = (x: number, y: number) => p.rows[y]?.[x] ?? "."
-  const dy = (x: number) => Math.sin(t * 5 - x * (5 / n)) * how.bend * s * 0.24
+  const curve = bendOf(p, t)
+  const lift = (x: number) => curve(x) * how.bend
   const [main, second] = p.colors
-  const over = s * 0.04
+  const over = 0.04
+  const r = 0.46 + over
+  let first = true
+  const point = (x: number, y: number) => {
+    const [px, py] = [(x - n / 2) * s, (y - n / 2 + lift(x)) * s]
+    if (first) g.moveTo(px, py)
+    else g.lineTo(px, py)
+    first = false
+  }
+  /** A quarter of a circle, from one angle on. */
+  const corner = (cx: number, cy: number, from: number) => {
+    for (let k = 0; k <= 5; k++) point(cx + Math.cos(from + (k * Math.PI) / 10) * r, cy + Math.sin(from + (k * Math.PI) / 10) * r)
+  }
+  const along = (x0: number, x1: number, y: number) => {
+    const steps = Math.max(1, Math.ceil(Math.abs(x1 - x0) * 3))
+    for (let k = 0; k <= steps; k++) point(x0 + ((x1 - x0) * k) / steps, y)
+  }
   // Each color is one shape, so it can be seen through as it comes up, with no seams.
   for (const [marks, color] of how.shade ? ([["#eo", how.shade]] as const) : ([["#e", main], ["o", second]] as const)) {
     g.fillStyle = color
     g.beginPath()
     for (let y = 0; y < n; y++)
       for (let x = 0; x < n; x++) {
-        if (!marks.includes(at(x, y))) continue
-        const round = (ax: number, ay: number) => (at(x + ax, y) === "." && at(x, y + ay) === "." ? s * 0.46 : 0)
-        g.roundRect((x - n / 2) * s - over, (y - n / 2) * s - over + dy(x), s + over * 2, s + over * 2, [round(-1, -1), round(1, -1), round(1, 1), round(-1, 1)])
+        if (!marks.includes(at(x, y)) || (x > 0 && marks.includes(at(x - 1, y)))) continue
+        let end = x
+        while (end + 1 < n && marks.includes(at(end + 1, y))) end += 1
+        const bare = (cx: number, ax: number, ay: number) => at(cx + ax, y) === "." && at(cx, y + ay) === "."
+        const [l, u, right, b] = [x - over, y - over, end + 1 + over, y + 1 + over]
+        const [lu, ru, rb, lb] = [bare(x, -1, -1), bare(end, 1, -1), bare(end, 1, 1), bare(x, -1, 1)]
+        first = true
+        if (lu) corner(l + r, u + r, Math.PI)
+        along(l + (lu ? r : 0), right - (ru ? r : 0), u)
+        if (ru) corner(right - r, u + r, -Math.PI / 2)
+        if (rb) corner(right - r, b - r, 0)
+        along(right - (rb ? r : 0), l + (lb ? r : 0), b)
+        if (lb) corner(l + r, b - r, Math.PI / 2)
+        g.closePath()
       }
     g.fill()
   }
   if (how.shade) return
-  for (let y = 0; y < n; y++)
-    for (let x = 0; x < n; x++) {
-      if (at(x, y) !== "e") continue
-      const ex = (x + 0.5 - n / 2) * s
-      const ey = (y + 0.5 - n / 2) * s + dy(x)
-      if (how.shut) {
-        // Asleep, or a blink: a lid.
-        g.strokeStyle = "#17202e"
-        g.lineCap = "round"
-        g.lineWidth = Math.max(1.4, s * 0.11)
-        g.beginPath()
-        g.moveTo(ex - s * 0.27, ey)
-        g.quadraticCurveTo(ex, ey + s * 0.26, ex + s * 0.27, ey)
-        g.stroke()
-        continue
-      }
-      g.fillStyle = "#ffffff"
-      spot(g, ex, ey, s * 0.38)
-      g.fillStyle = "#17202e"
-      spot(g, ex + s * 0.05, ey, s * 0.21)
-      g.fillStyle = "#ffffff"
-      spot(g, ex - s * 0.03, ey - s * 0.08, s * 0.07)
-    }
+  const eyes = p.rows.flatMap((row, y) => [...row].flatMap((c, x) => (c === "e" ? [[x + 0.5, y + 0.5] as const] : [])))
+  // A small round one with a single square for its face has two eyes in it, and a smile.
+  const face = n === 3 && eyes.length === 1
+  const k = face ? 0.62 : 1
+  for (const [x, y] of face ? eyes.flatMap(([x, y]) => [[x - 0.27, y - 0.08] as const, [x + 0.27, y - 0.08] as const]) : eyes) drawEye(g, (x - n / 2) * s, (y - n / 2 + lift(x)) * s, s * k, how.shut === true)
+  if (!face) return
+  g.strokeStyle = "#17202e"
+  g.lineCap = "round"
+  g.lineWidth = Math.max(1.2, s * 0.06)
+  g.beginPath()
+  g.arc(0, (lift(n / 2) + 0.12) * s, s * 0.17, 0.35, Math.PI - 0.35)
+  g.stroke()
+}
+function drawEye(g: G, x: number, y: number, s: number, shut: boolean): void {
+  if (shut) {
+    // Asleep, or a blink: a lid.
+    g.strokeStyle = "#17202e"
+    g.lineCap = "round"
+    g.lineWidth = Math.max(1.4, s * 0.11)
+    g.beginPath()
+    g.moveTo(x - s * 0.27, y)
+    g.quadraticCurveTo(x, y + s * 0.26, x + s * 0.27, y)
+    g.stroke()
+    return
+  }
+  g.fillStyle = "#ffffff"
+  spot(g, x, y, s * 0.38)
+  g.fillStyle = "#17202e"
+  spot(g, x + s * 0.05, y, s * 0.21)
+  g.fillStyle = "#ffffff"
+  spot(g, x - s * 0.03, y - s * 0.08, s * 0.07)
+}
+/** A number that is asleep: a shut eye with its lashes, `r` across from its middle. */
+export function drawAsleep(g: G, r: number, color: string): void {
+  g.strokeStyle = color
+  g.lineCap = "round"
+  g.lineWidth = Math.max(1.6, r * 0.2)
+  g.beginPath()
+  g.moveTo(-r * 0.7, -r * 0.1)
+  g.quadraticCurveTo(0, r * 0.75, r * 0.7, -r * 0.1)
+  for (const [x, y, x2, y2] of [[-0.42, 0.2, -0.6, 0.55], [0, 0.33, 0, 0.72], [0.42, 0.2, 0.6, 0.55]] as const) {
+    g.moveTo(x * r, y * r)
+    g.lineTo(x2 * r, y2 * r)
+  }
+  g.stroke()
 }
 
 /** A child's hand, its fingertip at 0, 0. */

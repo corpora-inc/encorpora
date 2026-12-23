@@ -3,6 +3,8 @@
 // where each one is, and how it lies. The drawing is app.ts's.
 
 import { PICTURES } from "../core/pictures.ts"
+import { type Plan, planOf } from "../core/grow.ts"
+import { readWild } from "../core/wild.ts"
 import { metCount, type SaveData } from "../save.ts"
 
 export type Act = "sing" | "follow" | "shoal" | "dance" | "stack" | "flutter" | "ring" | "parade" | "bloom"
@@ -11,7 +13,7 @@ export type Gathering = {
   readonly name: string
   readonly act: Act
   /** These, by id; or so many strangers; or everyone drawn. */
-  readonly needs: readonly string[] | { readonly strangers: number } | "everyone"
+  readonly needs: readonly string[] | { readonly strangers: number; /** Only those made this way come. */ readonly plan?: Plan } | "everyone"
 }
 export const GATHERINGS: readonly Gathering[] = [
   { id: "frogs", name: "Frog song", act: "sing", needs: ["frog", "treefrog", "toad"] },
@@ -28,6 +30,14 @@ export const GATHERINGS: readonly Gathering[] = [
   { id: "chorus", name: "Strangers' chorus", act: "sing", needs: { strangers: 114 } },
   { id: "tower", name: "Tower of strangers", act: "stack", needs: { strangers: 130 } },
   { id: "masks", name: "Midnight dance", act: "dance", needs: { strangers: 145 } },
+  { id: "wingbeat", name: "Wings at midnight", act: "flutter", needs: { strangers: 161, plan: "winged" } },
+  { id: "longswim", name: "The long swim", act: "follow", needs: { strangers: 180, plan: "long" } },
+  { id: "shells", name: "Shell parade", act: "parade", needs: { strangers: 199, plan: "shelled" } },
+  { id: "bells", name: "Bells in the deep", act: "bloom", needs: { strangers: 218, plan: "belled" } },
+  { id: "crawlers", name: "The crawlers' ball", act: "dance", needs: { strangers: 237, plan: "legged" } },
+  { id: "earsup", name: "Ears up", act: "sing", needs: { strangers: 256, plan: "eared" } },
+  { id: "banners", name: "Tails in the reeds", act: "shoal", needs: { strangers: 275, plan: "tailed" } },
+  { id: "waders", name: "Long necks last", act: "stack", needs: { strangers: 294, plan: "necked" } },
 ]
 /** The most on screen at once. */
 export const TROUPE = 12
@@ -49,7 +59,15 @@ export const gathered = (s: SaveData): readonly Gathering[] => GATHERINGS.filter
 export function company(s: SaveData, g: Gathering, turn: number): readonly string[] {
   const { needs } = g
   if (needs !== "everyone" && !("strangers" in needs)) return needs.slice(0, most(g.act))
-  if (needs !== "everyone") return s.friends.slice(0, most(g.act))
+  if (needs !== "everyone") {
+    const { plan } = needs
+    const alike = plan ? s.friends.filter((id) => {
+      const wild = readWild(id)
+      return wild?.grown === true && planOf(wild.seed) === plan
+    }) : []
+    // Too few of them lately: whoever is there comes along.
+    return [...alike, ...s.friends.filter((id) => !alike.includes(id))].slice(0, plan && alike.length > 2 ? Math.min(alike.length, most(g.act)) : most(g.act))
+  }
   return Array.from({ length: TROUPE }, (_, i) => (PICTURES[(turn * TROUPE + i) % PICTURES.length] as { id: string }).id)
 }
 
