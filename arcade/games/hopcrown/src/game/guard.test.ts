@@ -27,6 +27,17 @@ test("a list drawn again at a tab goes on taking presses; a card after a card is
   assert.equal(g.takes(4001), false)
 })
 
+test("a sheet that has just come over the pond takes no press either, and the page under it is not made new", () => {
+  const g = new Guard()
+  g.drawn("home", 0)
+  g.drawn("rivals", 1000)
+  g.opened(3000)
+  assert.equal(g.takes(3100), false)
+  assert.equal(g.takes(3000 + FRESH_MS), true)
+  g.drawn("rivals", 5000)
+  assert.equal(g.takes(5001), true, "a tab under it goes on taking presses")
+})
+
 test("how a game ended is seen before a press brings the card, longer when frogs are stuck", () => {
   assert.equal(endSeen(0.3, false), false)
   assert.equal(endSeen(0.7, false), true)

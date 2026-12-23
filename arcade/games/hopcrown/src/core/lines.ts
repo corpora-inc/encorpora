@@ -3,6 +3,7 @@
 // so a line does not come back until the rest have been heard.
 
 import type { BotId } from "./bots.ts"
+import type { Match } from "./match.ts"
 import type { Rng } from "./rng.ts"
 
 export type Moment =
@@ -26,11 +27,11 @@ export const LINES: Record<BotId, Record<Moment, readonly string[]>> = {
     hello: ["Quack! Is it my turn?", "I like the wobbly pads.", "Splash, splash, hello!", "My feet are already wet!", "Hello! I brought my feet.", "Is this pad taken? Quack!", "I practised my splash!", "Can we play all day?", "Bubbles first, then frogs!", "I fluffed up just for you!", "Ready, steady, waddle!", "Look, the pond is awake!"],
     nice: ["Plop! There it goes.", "Ooh, a big hop!", "That one likes swimming.", "Wheee, over the top!", "Up and over! Quack!", "Can you do that again?", "Splish! He's all wet!", "Your frog has springs!", "He waved as he went by!", "I felt the drips!", "Hoppity! I like that.", "Now he can swim with me!"],
     wow: ["Hop hop hop! Again!", "I lost count!", "Boing, boing, boing!", "They flew like dragonflies!", "My tail feathers fell off!", "Quack quack quack quack!", "I need to sit down. Splash.", "That was a whole parade!", "Did they plan that?", "Who taught them to fly?", "I forgot how to blink!", "Even the reeds clapped!"],
-    mine: ["Oh! Did I do that?", "Quack! I hopped!", "Sorry, was that yours?", "My first hop today!", "I went over! I went OVER!", "Was that my foot?", "Oops-a-hop!", "Look what my toad did!", "He just jumped by himself!", "Quack! Sorry! Quack!", "That tickled my tummy!", "I'll dry your frog with a wing."],
+    mine: ["Oh! Did I do that?", "Quack! I hopped!", "Sorry, was that yours?", "Hop! That was me! Me!", "I went over! I went OVER!", "Was that my foot?", "Oops-a-hop!", "Look what my toad did!", "He just jumped by himself!", "Quack! Sorry! Quack!", "That tickled my tummy!", "I'll dry your frog with a wing."],
     crownYou: ["Shiny hat!", "Ooh, can I hold it?", "It sparkles like water!", "It's bigger than my head!", "Do crowns float?", "A royal frog! I'll bow."],
     crownMe: ["I got a hat!", "Look, look, a crown!", "Does it fit my frog?", "Do I look taller?", "It keeps slipping off!", "King of the puddle!"],
-    lost: ["Yay, you! Now let's swim.", "That was splashy!", "Quack-quack-hooray!", "All my frogs are bathing!", "You did it! Belly flop time!", "That was my best day!", "I'll tell my mum about you!"],
-    won: ["Oh! Is it over? Again?", "Quack? I think I won.", "What a lovely puddle that was!", "Did I win? How? Quack?", "Let's do it all again!", "You nearly had me! Splash!"],
+    lost: ["Yay, you! Now let's swim.", "That was splashy!", "Quack-quack-hooray!", "My toads want bubbles now!", "You did it! Belly flop time!", "That was my best day!", "I'll tell my mum about you!"],
+    won: ["Oh! Is it over? Again?", "Quack? I think I won.", "What a lovely puddle that was!", "Did I win? How? Quack?", "Let's do it all again!", "Ooh! Who wants a wet hug?"],
     draw: ["Same same! Let's paddle.", "We both get a biscuit.", "Nobody sank!", "We match! Like socks!", "Both of us did it!", "Halfsies!"],
   },
   dozer: {
@@ -52,7 +53,7 @@ export const LINES: Record<BotId, Record<Moment, readonly string[]>> = {
     crownYou: ["You beat me to the bank!", "Crown! Now it turns too!", "Fast frog, that one!", "You found the finish line!", "Gold! For speed!", "A flying start for that frog!"],
     crownMe: ["First to the bank! Zip!", "Crown! Full speed back!", "Told you I'd race!", "Crown! Didn't even slow down!", "Bzz! Gold on my wings!", "I'd know that finish anywhere!"],
     lost: ["What a race! Again!", "Zoom, you got there!", "My wings are tired!", "Too quick for me!", "You left me in the breeze!", "You were a blur! Bzz!", "First place! That's you!"],
-    won: ["Zip! Rematch? Rematch!", "Photo finish! Again?", "That was close by a wing!", "By a whisker! And I have none!", "Whew! What a sprint!", "Go again before I cool down?"],
+    won: ["Zip! Rematch? Rematch!", "Buzz buzz! One more lap!", "My wings are humming!", "I never even landed!", "Whew! What a sprint!", "Go again before I cool down?"],
     draw: ["A tie! Race again?", "Same time! Bzz!", "Neck and neck!", "Dead heat! Bzz!", "Two winners, one ribbon!", "Side by side at the line!"],
   },
   nibble: {
@@ -74,7 +75,7 @@ export const LINES: Record<BotId, Record<Moment, readonly string[]>> = {
     crownYou: ["You got past me. Well, well.", "Someone found the gate.", "A crown on my own bank!", "I see the wall has a door.", "Welcome to my bank, Your Majesty.", "You climbed it. Well done, frog."],
     crownMe: ["I walked all that way.", "Took me ages. Worth it.", "Moss and gold. Handsome.", "I'll plant it. See if it grows.", "I set off last Tuesday for this.", "A crown on moss. Very smart."],
     lost: ["My bank is yours today.", "Even old walls open.", "I'll tell the reeds of this.", "Solid hopping, friend.", "I'll build it higher. Come back.", "You knew just where to push.", "The bank is glad of the company."],
-    won: ["The bank held. This time.", "Come knock again.", "Old shells know old tricks.", "Still standing. Shall we again?", "The moss held on. Only just.", "You had me rocking there."],
+    won: ["The bank held. This time.", "Come knock again.", "Old shells know old tricks.", "Still standing. Shall we again?", "The moss sends its thanks.", "I shall sweep up. Then again?"],
     draw: ["Neither wall fell.", "A fair, firm draw.", "Let's sit in the sun.", "Two walls, one garden.", "We both stood firm.", "Good stones, good neighbours."],
   },
   tumble: {
@@ -96,7 +97,7 @@ export const LINES: Record<BotId, Record<Moment, readonly string[]>> = {
     crownYou: ["A crown by moonlight.", "It shines. I must squint.", "Wise frog, that one.", "A little moon of its own.", "Hoo. Gold, even at night.", "The stars make room for it."],
     crownMe: ["Now I see both ways.", "A crown for the night watch.", "Hoo. It suits the dark.", "A lantern for my head.", "Now the dark has a king.", "Hoo. I shall sleep in it. By day."],
     lost: ["Dawn already. Well hopped.", "You saw further than I.", "Hoo. I'll think of this all day.", "The night is yours.", "Hoo. The dawn chorus is for you.", "You flew where I could not.", "I will be up all night over that."],
-    won: ["The night is long. Again?", "Hoo. That was a near thing.", "I'd watch that game twice.", "The dark was kind to me. Again?", "Hoo. You lit up the whole pond.", "Stay. The night is young."],
+    won: ["The night is long. Again?", "Hoo. I shall hoot of this one.", "I'd watch that game twice.", "The dark was kind to me. Again?", "Hoo. You lit up the whole pond.", "Stay. The night is young."],
     draw: ["Dusk and dawn. Even.", "Neither blinked.", "Hoo. A balanced night.", "Half moon. Half each.", "Hoo. Night and day agree.", "Two owls on one branch."],
   },
   moonfin: {
@@ -112,6 +113,21 @@ export const LINES: Record<BotId, Record<Moment, readonly string[]>> = {
   },
 }
 
+/** What a rival says on winning when the game was close (`isClose`), and never otherwise. */
+export const CLOSE: Record<BotId, readonly string[]> = {
+  dabble: ["You nearly had me! Splash!", "Quack! That was SO close!", "One more hop and you had me!"],
+  dozer: ["Close. I nearly woke up.", "By the tip of my shell.", "That was near. I felt it."],
+  zizz: ["Photo finish! Again?", "That was close by a wing!", "By a whisker! And I have none!"],
+  nibble: ["Close! I was down to crumbs.", "By one bite! One bite!", "You almost had my last crust."],
+  mossback: ["The moss held on. Only just.", "You had me rocking there.", "One more push and it falls."],
+  tumble: ["I nearly dropped that one!", "Phew! No net, that time!", "So close! I forgot my trick!"],
+  duskwing: ["Hoo. That was a near thing.", "A feather between us.", "You were one star away."],
+  moonfin: ["A ripple between us.", "The water was nearly yours.", "So near. The deep held still."],
+}
+
+/** Whether a finished game was close: the two had nearly as many frogs left, on a pond where frogs left is what counts. */
+export const isClose = (match: Match): boolean => match.over !== null && match.rules.goal === "last" && Math.abs(match.frogs(1) - match.frogs(-1)) <= 2
+
 export class Talk {
   private readonly decks = new Map<string, string[]>()
   private readonly last = new Map<string, string>()
@@ -123,6 +139,10 @@ export class Talk {
 
   say(bot: BotId, moment: Moment): string {
     return this.deal(`${bot} ${moment}`, LINES[bot][moment])
+  }
+
+  close(bot: BotId): string {
+    return this.deal(`${bot} close`, CLOSE[bot])
   }
 
   /** The next from any list, dealt like a deck: never the same twice running. */
@@ -149,7 +169,9 @@ export const HOPS: Record<2 | 3 | 4 | 5, readonly string[]> = {
 
 /** The words on the card when a game is won, or is not. */
 export const WON: readonly string[] = ["The pond is yours!", "Croak of triumph!", "Hop hop hooray!", "Lily legend!", "What a splash!", "Ribbit royalty!", "Top of the pads!", "The frogs are singing!", "Hooray for the hoppers!", "Pads of glory!", "The reeds are cheering!", "Hip hip hop-ray!"]
-export const LOST: readonly string[] = ["Good game!", "What a match!", "Splashy one!", "The pond says encore!", "So many hops!", "That was close to the reeds!", "Dry off, hop on!", "That was a good one!", "Shake off the drips!", "The frogs want more!", "Well hopped, everyone!", "A game to croak about!"]
+export const LOST: readonly string[] = ["Good game!", "That was fun!", "Splashy one!", "The pond says encore!", "Hop back in!", "The lilies want another!", "Dry off, hop on!", "That was a good one!", "Shake off the drips!", "The frogs want more!", "Well hopped, everyone!", "A game to croak about!"]
 export const DREW: readonly string[] = ["Even pond!", "A tie on the tide!", "Shake wet hands!", "Level water!", "Same splash, both sides!", "Half the pond each!", "Nobody's crown today!", "Friends all round!"]
-export const SOLVED: readonly string[] = ["Solved!", "Just so!", "Clever hops!", "Plip, plop, done!", "Neat as a newt!", "You saw it!", "Toad-ally right!", "Smooth water!", "That's the one!", "Every hop in place!", "The owl is nodding!", "Clear as spring water!"]
-export const AWAY: readonly string[] = ["It slipped away. Look again!", "So close to the reeds!", "Another pad, maybe?", "The rival wriggled out!", "Ooh! Try a different hop.", "Nearly! What else is there?", "That one floats off. Again?", "The toad found a gap!", "Not that pad. Which one?", "Close! Have another look.", "It wriggled free this time!", "Hm! There's a better hop."]
+export const SOLVED: readonly string[] = ["Solved!", "Just so!", "Clever hops!", "Plip, plop, done!", "Neat as a newt!", "Toad-ally right!", "Smooth water!", "That's the one!", "Every hop in place!", "The owl is nodding!", "Clear as spring water!", "Solved, with a splash!"]
+/** Only when the lamp did not show the way. */
+export const SOLVED_ALONE: readonly string[] = ["You saw it!", "Sharp eyes!", "All by yourself!"]
+export const AWAY: readonly string[] = ["It slipped away. Look again!", "The reeds got in the way!", "Another pad, maybe?", "The rival wriggled out!", "Ooh! Try a different hop.", "Hop back. What else is there?", "That one floats off. Again?", "The toad found a gap!", "Not that pad. Which one?", "Shake it off. Look again.", "It wriggled free this time!", "Hm! There's a better hop."]

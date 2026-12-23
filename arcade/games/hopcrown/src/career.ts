@@ -12,12 +12,14 @@ export function twentieth(): SaveData {
   s.clean = 22
   s.puz = Array.from({ length: 19 }, (_, i) => i)
   s.daily = { date: "2026-12-19", streak: 4, days: 13 }
-  s.up = { best: 8, runs: 12 }
+  s.up = { best: 8, runs: 12, lost: 0 }
   s.feats = ["double", "triple", "crown", "hop-crown", "crown-hop", "dry", "quick", "bends-5", "book-16", "days-7", "own-eyes"]
   s.frogs = "sky"
   s.ponds = "lotus"
   s.crowns = "daisy"
   s.seen = 1
+  s.been = ["little", "classic", "dash", "leaps"]
+  s.trail = ["classic:mossback:wf", "dash:zizz:w", "leaps:nibble:w", "classic:mossback:lf"]
   s.last = { kind: "classic", bot: "mossback" }
   return s
 }

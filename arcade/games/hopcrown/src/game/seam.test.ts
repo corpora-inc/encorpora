@@ -7,7 +7,9 @@ import { readFileSync } from "node:fs"
 import { test } from "node:test"
 
 import type { Arcade, ArcadeEvents, Json, LoadResult, ProblemResult, SpendResult, StoreResult } from "../../../../kit/src/index.ts"
-import { BOTS, type Bot } from "../core/bots.ts"
+import { twoVisits } from "../../../../parts/seam/fake.ts"
+import { fullSave } from "../full.ts"
+import { BOTS, type Bot, EASE_MOST } from "../core/bots.ts"
 import { KINDS, type Kind } from "../core/kinds.ts"
 import { Match } from "../core/match.ts"
 import { emptySave, type SaveData } from "../save.ts"
@@ -603,3 +605,77 @@ for (const wallet of [true, false]) {
     })
   }
 }
+
+// ─── What is new is told ─────────────────────────────────────────────────────
+
+test("a full save goes through two visits, a refused store and a failed load, and nothing of it is lost", async () => {
+  const full = fullSave()
+  assert.deepEqual(await twoVisits(full, (arcade) => new Seam(arcade, { wait: () => Promise.resolve() })), full)
+})
+
+test("a pond or a rival that opens is on a card once: first in line, and next time if there was no room or no time", async () => {
+  let data: Json | null = null
+  const cards: string[][] = []
+  for (let visit = 0; visit < 4; visit++) {
+    const fake = fakeArcade()
+    if (data !== null) fake.answers.load.push({ ok: true, save: { data, revision: visit } })
+    const seam = new Seam(fake.arcade, { wait: () => Promise.resolve() })
+    await seam.load()
+    if (visit === 0) {
+      // Two wins and five games so far: this win opens Crown Dash and brings Nibble, with looks and feats besides.
+      Object.assign(seam.save, { wins: 2, games: 5, fl: { "little:dabble": 7, "classic:dabble": 1 } })
+      const match = ended(1, classic)
+      match.bestHop = 3
+      seam.finishMatch(match, classic, BOTS[2] as Bot)
+      assert.ok(seam.save.unshown.length > 3, "more than one card holds")
+      // Time runs out before any card.
+      fake.state.over = true
+    } else {
+      const told = seam.news()
+      cards.push(told)
+      seam.shown(told)
+    }
+    await seam.settled()
+    data = lastStored(fake.of) as unknown as Json
+  }
+  assert.deepEqual(cards[0]?.slice(0, 2), ["pond:dash", "rival:nibble"])
+  const all = cards.flat()
+  assert.equal(new Set(all).size, all.length, "each once")
+  assert.ok(all.some((k) => k.startsWith("look:")) && all.some((k) => k.startsWith("feat:")))
+  for (const c of cards) assert.ok(c.length <= 3)
+})
+
+test("every pond and every rival is told when it opens, and nothing that was there from the start", async () => {
+  const { seam } = await ready()
+  const told = new Set<string>()
+  for (let g = 0; g < 140; g++) {
+    playOne(seam, 1, BOTS[g % 8] as Bot, KINDS[g % 9] as Kind)
+    for (let k = seam.news(); k.length > 0; k = seam.news()) {
+      for (const x of k) {
+        assert.equal(told.has(x), false, x)
+        told.add(x)
+      }
+      seam.shown(k)
+    }
+  }
+  assert.deepEqual([...told].filter((k) => k.startsWith("pond:")).sort(), KINDS.slice(2).map((k) => `pond:${k.id}`).sort())
+  assert.deepEqual([...told].filter((k) => k.startsWith("rival:")).sort(), BOTS.slice(3).map((b) => `rival:${b.id}`).sort())
+})
+
+test("a bend lost eases and brings a friend; passed, some of it stays for the next; an old bend is as it was", async () => {
+  const { seam } = await ready()
+  const zizz = BOTS[2] as Bot
+  seam.finishBend(ended(1), 1, dabble)
+  const seen: [number, number][] = []
+  for (let i = 0; i < 6; i++) {
+    seen.push([seam.easeOfBend(2), seam.friendsAt(2)])
+    seam.finishBend(ended(-1), 2, zizz)
+  }
+  assert.deepEqual(seen, [[0, 0], [2, 0], [3, 1], [4, 1], [5, 2], [6, 2]])
+  assert.equal(seam.easeOfBend(2), EASE_MOST)
+  assert.equal(seam.easeOfBend(1), 0)
+  seam.finishBend(ended(1), 2, zizz)
+  assert.equal(seam.save.up.best, 2)
+  assert.equal(seam.save.up.lost, 4)
+  assert.equal(seam.easeOfBend(2), 0)
+})

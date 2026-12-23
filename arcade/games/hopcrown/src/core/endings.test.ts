@@ -12,7 +12,7 @@ test("every way a game can end says why, in short words", () => {
     for (const goal of ["last", "lose", "crown"] as const) {
       for (const winner of [1, -1, 0] as const) {
         const list = reasonsFor({ winner, why }, goal)
-        assert.ok(list.length >= 3, `${why} ${goal} ${winner}`)
+        assert.ok(list.length >= (why === "cleared" && goal === "last" && winner !== 0 ? 12 : 6), `${why} ${goal} ${winner}`)
         for (const line of list) assert.ok(line.replace("@", "Mossback").length <= 46, line)
       }
     }
