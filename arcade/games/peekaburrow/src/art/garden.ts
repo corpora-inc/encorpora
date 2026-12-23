@@ -530,3 +530,18 @@ const DRAW: Record<(typeof THINGS)[number], (g: G) => void> = {
 
 export const drawGardenThing = (g: G, thing: number): void => DRAW[THINGS[thing] as (typeof THINGS)[number]](g)
 export const drawProp = (g: G, prop: string): void => drawThing(g, prop)
+
+/** What a family goes home by (core/ways.ts), out of the attic, the pantry or the garden, in the -1..1 box. */
+export function drawTrip(g: G, prop: string): void {
+  if (prop === "case") {
+    stroke(g, (p) => p.arc(0, -0.42, 0.26, Math.PI, 0), 0.12, DEEP)
+    box(g, -0.68, -0.42, 1.36, 0.96, 0.16, "#c9743a")
+    for (const x of [-0.36, 0.36]) box(g, x - 0.09, -0.42, 0.18, 0.96, 0.02, "#ffd68a", 0.03)
+    oval(g, 0, 0.06, 0.1, 0.1, "#fff0c8", 0.04)
+    return
+  }
+  const thing = (THINGS as readonly string[]).indexOf(prop)
+  // The balloon and the boat of the garden are for sitting in; the attic's are toys.
+  if (prop === "wheelbarrow" || prop === "rocket") drawGardenThing(g, thing)
+  else drawProp(g, prop)
+}

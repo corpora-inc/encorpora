@@ -30,3 +30,24 @@ test("asked for the longest, a card says it every time; else never the same twic
     last = next
   }
 })
+
+test("what is said often comes in a dozen forms or more", () => {
+  const lines = new Lines()
+  const many = (say: () => string, least: number) => {
+    const said = new Set(Array.from({ length: 400 }, say))
+    assert.ok(said.size >= least, [...said].join(", "))
+  }
+  many(() => lines.title(), 12)
+  many(() => lines.gold(), 12)
+  many(() => lines.match("won"), 12)
+  many(() => lines.match("lost"), 12)
+  many(() => lines.nod("again"), 12)
+  many(() => lines.nod("match"), 12)
+  // Twenty matches in a row, and no title a second time until seven others have been.
+  const last: string[] = []
+  for (let i = 0; i < 20; i++) {
+    const t = lines.match("lost")
+    assert.ok(!last.slice(-7).includes(t), t)
+    last.push(t)
+  }
+})

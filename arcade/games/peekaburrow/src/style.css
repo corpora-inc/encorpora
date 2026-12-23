@@ -423,6 +423,39 @@ body {
   min-width: 56px;
   padding: 0 6px;
 }
+/* The smallest phone on its side: the name goes up beside the menu, so that what is said above a friend's head, or Nod's, starts below the score. */
+@media (max-height: 345px) {
+  .wide.short .bar {
+    flex-flow: row wrap;
+    gap: 6px;
+  }
+  .wide.short .hud-mid {
+    flex: 1 1 88px;
+    width: auto;
+  }
+  .wide.short .hud-title {
+    font-size: 13px;
+  }
+  .wide.short .hud-left {
+    font-size: 12px;
+    line-height: 1.1;
+    white-space: normal;
+  }
+  .wide.short .strip {
+    gap: 7px;
+  }
+  .wide.short .nod {
+    width: 100px;
+  }
+  .wide.short .friend-seat {
+    width: 74px;
+  }
+  .wide.short .bubble {
+    padding: 4px 9px;
+    font-size: 13px;
+    line-height: 1.15;
+  }
+}
 @media (max-width: 350px) {
   .hud-score canvas.icon {
     --s: 23px;
@@ -660,7 +693,9 @@ body {
   gap: 14px;
 }
 .side {
-  min-width: 82px;
+  box-sizing: border-box;
+  flex: 0 1 98px;
+  min-width: 64px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -755,8 +790,25 @@ body {
     gap: 6px;
   }
   .match-score canvas.icon {
-    --s: 70px;
+    --s: 62px;
   }
+  .side {
+    flex-basis: 84px;
+  }
+}
+/* Beside a parcel on a phone on its side there is little room: smaller, and clear of the button. */
+.short .card:has(.offer) .match-score {
+  gap: 8px;
+}
+.short .card:has(.offer) .match-score canvas {
+  --s: 50px;
+}
+.short .card:has(.offer) .side {
+  flex-basis: 72px;
+  padding: 5px 3px 4px;
+}
+.short .card:has(.offer) .side-name {
+  font-size: 13px;
 }
 
 /* ─── Whole pages: hills, friends, village, looks ───────────────────────── */

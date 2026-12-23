@@ -17,6 +17,34 @@ const playing = (w: Walk) => w.see(".hud:not([hidden])")
 const carded = (w: Walk, kind: string) => w.see(`.screen.result .card.${kind}`, 120)
 
 await walkGame({ dir: new URL("..", import.meta.url), name: "layout", query: "remaining=3000&balance=700", marks, loose }, async (w) => {
+  // The shared measure asks what a tap would meet, and a bubble takes no taps; so what lies over what is asked here,
+  // all through a sweep: a bubble over a score or the menu, a score tile out of its card or on a button.
+  const watch = () => w.read(`(() => {
+    const seen = {}
+    globalThis.clashes = {}
+    setInterval(() => {
+      const size = innerWidth + "x" + innerHeight
+      const box = (s) => [...document.querySelectorAll(s)].filter((e) => e.checkVisibility({ opacityProperty: true, visibilityProperty: true })).map((e) => ({ what: s, r: e.getBoundingClientRect() }))
+      const cross = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1
+      const now = []
+      for (const a of box(".hud:not([hidden]) .bubble.on")) for (const b of box(".hud-score, .menu-btn, .hud-title, .hud-left")) if (cross(a.r, b.r)) now.push("a bubble over the score or the bar")
+      for (const a of box(".card .side")) {
+        for (const c of box(".card")) if (a.r.left < c.r.left + 8 || a.r.right > c.r.right - 8 || a.r.top < c.r.top + 4) now.push("a score tile at the edge of its card")
+        for (const b of box(".card button")) if (cross(a.r, b.r)) now.push("a score tile on a button")
+      }
+      for (const what of new Set(now)) {
+        const key = what + " at " + size
+        seen[key] = (seen[key] ?? 0) + 1
+        // Not while the frame is still turning.
+        if (seen[key] === 3) globalThis.clashes[key] = true
+      }
+    }, 50)
+  })()`)
+  const clear = async (screen: string) => {
+    const found = await w.read<string[]>("Object.keys(globalThis.clashes)")
+    w.check(`${screen}: nothing lies over a score, and no score leaves its card`, found.length === 0, found.join("; "))
+    await w.read("void (globalThis.clashes = {})")
+  }
   // Titles, lines and what is new come by chance: each card is looked at with the longest it can say.
   const longest = () => w.test("T.longest()")
   await w.see(".screen.home .play")
@@ -42,6 +70,7 @@ await walkGame({ dir: new URL("..", import.meta.url), name: "layout", query: "re
   // Some twenty visits in.
   await w.seed(twentieth())
   await longest()
+  await watch()
   await w.sweep("title, twentieth")
   await w.tap(".tile.hills")
   await w.see(".screen.hills")
@@ -88,18 +117,37 @@ await walkGame({ dir: new URL("..", import.meta.url), name: "layout", query: "re
   await pilot(w, "perfect", 0.12)
   await w.rest(2500)
   await pilot(w, null)
+  await w.test("T.say()")
   await w.sweep("thirty-six doors")
+  await clear("thirty-six doors")
   await w.test("T.hill(37)")
   await w.rest(700)
   await w.sweep("threes")
   await w.test("T.friend('nibble', 'large')")
   await w.rest(700)
+  await w.test("T.say()")
   await w.sweep("with a friend")
+  await clear("with a friend")
   await pilot(w, "perfect")
   await carded(w, "match")
   await pilot(w, null)
   await w.rest(500)
   await w.sweep("match over")
+  await clear("match over")
+
+  // A match that ends with a parcel due, with the friend whose name is longest.
+  await w.seed({ ...twentieth(), rests: 3 })
+  await longest()
+  await watch()
+  await w.test("T.friend('moonwit', 'small')")
+  await playing(w)
+  await pilot(w, "perfect")
+  await carded(w, "match")
+  await pilot(w, null)
+  await w.see(".card.match .offer")
+  await w.rest(900)
+  await w.sweep("match over, parcel")
+  await clear("match over, parcel")
 
   // The walk, until the lanterns are out; lit again by a right answer; out for good.
   await w.test("T.walk()")
