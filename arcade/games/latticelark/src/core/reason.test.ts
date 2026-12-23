@@ -53,7 +53,9 @@ test("a square is struck out only where the number cannot go at all: never one a
         if (r.strike) for (const b of r.beams) for (const c of b.to) assert.notEqual(p.solution[c], r.digit, `${kindKey(kind)}: ${h.tech} strikes out the right square`)
         if (h.step && !h.step.put) {
           ruled++
-          assert.equal(r.strike, false, h.tech)
+          const hidden = h.tech.startsWith("hidden")
+          assert.equal(r.strike, hidden, h.tech)
+          if (hidden) for (const b of r.beams) for (const c of b.to) assert.equal(h.step.digits & bit(p.solution[c] as number), 0, `${h.tech}: none of these numbers goes there`)
           for (const b of r.beams) for (const c of b.to) assert.ok(!h.why.cells.includes(c), `${h.tech}: the squares it is about do not reach for each other`)
         }
         p.follow(h)

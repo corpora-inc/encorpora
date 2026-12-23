@@ -5,7 +5,7 @@
 // first puzzle, to a child who cannot read a word of it.
 
 import type { Hint } from "./play.ts"
-import { bit, bitCount, only, type Shape, type UnitKind } from "./shape.ts"
+import { bit, bitCount, digitsOf, only, type Shape, type UnitKind } from "./shape.ts"
 import { candidates } from "./teach.ts"
 
 /** The number standing at `from` keeps itself out of every square in `to`. */
@@ -43,6 +43,18 @@ export function reasonFor(shape: Shape, val: readonly number[], hint: Hint): Rea
       if (from !== undefined) reach.set(from, [...(reach.get(from) ?? []), c])
     }
     return { roll: [], beams: [...reach].map(([from, to]) => ({ from, to })), strike: true, goal: cell, digit }
+  }
+  if (step.tech === "hiddenPair" || step.tech === "hiddenTriple") {
+    // These numbers fit nowhere else in the group: every other empty square is struck out by the ones that stand round about.
+    const reach = new Map<number, number[]>()
+    for (const c of (shape.units[step.units[0] as number] as Shape["units"][number]).cells) {
+      if (step.because.includes(c) || val[c]) continue
+      for (const d of digitsOf(step.digits)) {
+        const from = (shape.peers[c] as readonly number[]).find((p) => val[p] === d)
+        if (from !== undefined) reach.set(from, [...(reach.get(from) ?? []), c])
+      }
+    }
+    return { roll: [], beams: [...reach].map(([from, to]) => ({ from, to })), strike: true, goal: -1, digit: 0 }
   }
   // Numbers ruled out: from the squares that hold them between them, to where they can no longer be.
   const targets = step.out.map((o) => o.cell).filter((c) => !step.because.includes(c))
