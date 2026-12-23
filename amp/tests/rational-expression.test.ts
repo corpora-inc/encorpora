@@ -82,6 +82,7 @@ test("excluded inputs connect existing foundations to rational expressions witho
   assert.deepEqual(nodes.get("rational-expression-domain")!.prerequisites, [
     "linear-equations",
     "function-domain-range",
+    "quadratic-equations",
   ]);
   assert(
     nodes
