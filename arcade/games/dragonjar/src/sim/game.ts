@@ -62,7 +62,7 @@ export type RunConfig = {
 export type GameEvent =
   | { readonly type: "drop"; readonly x: number; readonly piece: Piece }
   | { readonly type: "impact"; readonly id: number; readonly tier: number; readonly speed: number; readonly nx: number; readonly ny: number; readonly x: number; readonly y: number }
-  | { readonly type: "merge"; readonly tier: number; readonly id: number; readonly x: number; readonly y: number; readonly chain: number; readonly mult: number; readonly points: number }
+  | { readonly type: "merge"; readonly tier: number; readonly id: number; readonly x: number; readonly y: number; readonly chain: number; readonly mult: number; /** What set it off was aimed: a creature let go on its own twin, or a power. */ readonly aimed: boolean; readonly points: number }
   | { readonly type: "dragon"; readonly x: number; readonly y: number; readonly chain: number; readonly points: number }
   /** A moment after the eggs meet, the dragon roars: what is near is thrown up. */
   | { readonly type: "roar"; readonly x: number; readonly y: number }
@@ -735,7 +735,7 @@ export class Game {
     this.stats.score += points
     this.stats.made[up] = (this.stats.made[up] ?? 0) + 1
     if (up > this.stats.highest) this.stats.highest = up
-    this.events.push({ type: "merge", tier: up, id: born.id, x, y, chain: this.chain, mult, points })
+    this.events.push({ type: "merge", tier: up, id: born.id, x, y, chain: this.chain, mult, aimed: this.aimed, points })
   }
 
   private usePower(power: PowerKind, p: Body, other: Body): void {

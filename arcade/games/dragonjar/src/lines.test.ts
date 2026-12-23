@@ -4,7 +4,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
-import { byeScore, LINES, type Moment, Speaker } from "./lines.ts"
+import { byeScore, chainCall, LINES, type Moment, Speaker } from "./lines.ts"
 import { Rng } from "./sim/rng.ts"
 
 test("a dozen lines or more for every moment that comes often, all different, all short", () => {
@@ -38,4 +38,11 @@ test("the goodbye calls a score a best only when it is one", () => {
   assert.equal(byeScore({ best: 322, record: 0 }), "This time")
   assert.equal(byeScore({ best: 5400, record: 5400 }), "New best!")
   assert.equal(byeScore({ best: 900, record: 300 }), "This time", "a best in one jar, and a higher score in another that is none")
+})
+
+test("a chain's call has a multiplication sign only when its points were multiplied", () => {
+  for (const word of [...LINES.chain, ...LINES.bigChain]) {
+    assert.equal(chainCall(word, 1), `${word}!`)
+    assert.equal(chainCall(word, 4), `${word} ×4`)
+  }
 })

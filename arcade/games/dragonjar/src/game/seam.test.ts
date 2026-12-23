@@ -13,7 +13,7 @@ import { JAR_IDS, type JarId, jarById } from "../sim/jars.ts"
 import { AGES } from "../sim/mates.ts"
 import { DRAGON, KINDS } from "../sim/kinds.ts"
 import { GIFT_ORDER, ITEMS, itemKey, SKUS } from "../wardrobe.ts"
-import { CHEST_EVERY, newsKey, REVIVES_PER_RUN, Seam } from "./seam.ts"
+import { CHEST_EVERY, newsKey, onCard, REVIVES_PER_RUN, Seam } from "./seam.ts"
 
 type Call = { method: string; input: unknown }
 
@@ -662,7 +662,7 @@ test("loading loses nothing the child had: every field of a kept save comes back
   Object.assign(save, {
     stars: { pantry: 15 }, best: { pantry: 900 }, oldBest: { pantry: 1300 }, met: 255, made: KINDS.map((_, i) => i + 1), dragons: { moon: 2 }, merges: 321, runs: 12,
     daily: { day: dayKey(new Date()), best: 77, done: true }, streak: { last: "2027-01-02", days: 4 }, own: ["hat-crown"], gifts: ["trail:hearts"],
-    hat: "crown", glass: "honey", trail: "hearts", parasol: "dots", chests: 3, jar: "moon", seen: 3, nest: { warmth: 50, hatched: 1 }, turns: { pantry: 2 }, mate: "moon", chose: true, grown: { moon: 5 }, bonus: "pop", sinceGift: 1, short: 2, last: { pantry: 2, moon: 3 }, told: ["jar:teacup", "hat:party"],
+    hat: "crown", glass: "honey", trail: "hearts", parasol: "dots", chests: 3, jar: "moon", seen: 3, nest: { warmth: 50, hatched: 1 }, turns: { pantry: 2 }, mate: "moon", chose: true, grown: { moon: 5 }, bonus: "pop", sinceGift: 1, short: 2, last: { pantry: 2, moon: 3 }, told: ["jar:teacup", "hat:party", "parasols-came"],
   })
   save.kept.pantry = { ...inPlay(640), turn: 2 }
   for (const [field, value] of Object.entries(save)) if (field !== "v") assert.notDeepEqual(value, (emptySave() as Record<string, unknown>)[field], `${field} is set, so that losing it would show`)
@@ -761,5 +761,20 @@ test("news won in a jar that is put away, or that no card had room for, is told 
   const third = await visit(lastStore(second.of))
   assert.deepEqual(third.seam.untold().map(newsKey), ["hat:party"])
   const { told: _, ...before } = { ...emptySave(), stars: { pantry: 7 }, merges: 900 }
-  assert.deepEqual((await visit(before)).seam.untold(), [], "a save from before news was kept brings no flood of it")
+  const older = (await visit(before)).seam
+  const news = older.untold()
+  assert.ok(news.length >= 5 && news.every((n) => "item" in n && n.item.shelf === "parasol"), "a save from before news was kept brings only the parasols, which are new")
+  // On a card they are one piece, true to its number, and once.
+  const card = onCard(news)
+  assert.equal(card.length, 1)
+  const heap = card[0]
+  assert.ok(heap && "shelf" in heap && heap.items.length === news.length)
+  older.tell(card)
+  assert.deepEqual(older.untold(), [])
+  assert.deepEqual((await visit(JSON.parse(JSON.stringify(older.save)))).seam.untold(), [], "and never again")
+  // The same child, whose save was written again before anyone told of them.
+  const silent = { ...older.save, oldBest: { pantry: 5200 }, told: older.save.told.filter((key) => key !== "parasols-came") }
+  assert.equal((await visit(JSON.parse(JSON.stringify(silent)))).seam.untold().length, news.length)
+  // One or two at a time, each goes by its name.
+  assert.deepEqual(onCard(news.slice(0, 2)), news.slice(0, 2))
 })

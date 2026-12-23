@@ -12,7 +12,7 @@ import { backdrop, drawParasol, drawPower, type GlassId, jarLayers, type Parasol
 import { type DragonLook, dragonOf, drawDragon, drawFace, type FaceState, type HatId, PALETTES, SPRITE_SPAN, shadowOf } from "./creatures.ts"
 import { breathKind, Hatch, WAYS, type HatchWorld } from "./hatch.ts"
 import { AIM, AIM_TWIN, css, EDGE, line } from "./ink.ts"
-import type { Layout } from "./layout.ts"
+import type { Flight, Layout } from "./layout.ts"
 import { ARRIVALS, HABITS, type Manner } from "./manners.ts"
 import { Kind, Particles } from "./particles.ts"
 import type { Sound } from "./sound.ts"
@@ -23,6 +23,7 @@ export type Look = { hat: HatId; glass: GlassId; trail: TrailId; parasol: Paraso
 export type SceneHooks = {
   /** A kind appeared in the jar (dropped or made). */
   onKind(tier: number): void
+  /** `mult`: what its points were multiplied by; 1 when luck set it off. */
   onMerge(tier: number, chain: number, mult: number): void
   onDragon(): void
   /** The hatching burst: the dragon is out. */
@@ -45,11 +46,14 @@ const LAND_GAP = 0.12
 /** How long the fly-past of every dragon takes, in seconds. */
 const PARADE = 3.4
 /** How long its trick's flight takes. */
+/** What was aimed pays in this colour, and glows for this long, seconds. */
+const AIMED = "#ffe45c"
+const GLOW = 0.8
 const FLIGHT = 1.05
 
 export const quietHooks: SceneHooks = { onKind() {}, onMerge() {}, onDragon() {}, onRoar() {}, onOverflow() {}, onPowerReady() {}, onStreak() {}, onGust() {}, onMatch() {} }
 
-type Vis = { manner: Manner | null; since: number; sq: number; sqv: number; sqx: number; sqy: number; born: number; seed: number }
+type Vis = { manner: Manner | null; since: number; sq: number; sqv: number; sqx: number; sqy: number; born: number; /** When a merge that was aimed made it: it glows. */ gold: number; seed: number }
 
 const TAU = Math.PI * 2
 
@@ -113,8 +117,8 @@ export class Scene {
   /** Every dragon the child has hatched, and how long until their fly-past is over. */
   friends: readonly DragonLook[] = []
   private parade = 0
-  /** A short screen: the title's words leave the dragon less room. */
-  titleSmall = false
+  /** Where the title's dragon flies (`flightFor`). */
+  titleWay: Flight = { x: 0, y: 0, sway: 0, bob: 0, size: 1 }
 
   constructor(game: Game, look: Look, sound: Sound, hooks: SceneHooks, calm: () => boolean) {
     this.game = game
@@ -272,10 +276,11 @@ export class Scene {
     const jar = this.game.jar
     const t = this.calm() ? 0 : this.time
     const at = this.titleDragon
-    const x = jar.width * (0.5 + 0.13 * Math.sin(t * 0.55))
+    const way = this.titleWay
+    const x = way.x + way.sway * Math.sin(t * 0.55)
     if (Math.abs(Math.cos(t * 0.55)) > 0.25) at.face = Math.cos(t * 0.55) >= 0 ? 1 : -1
     at.x = x
-    at.y = jar.depth * (this.titleSmall ? 0.31 : 0.4) + Math.sin(t * 1.4) * 0.35
+    at.y = way.y + Math.sin(t * 1.4) * way.bob
     if (this.calm()) return
     if (t % 7 > 5.9 && t % 7 < 6.6) this.breath(at.x + at.face * 1.4, at.y - 0.7, dragonOf(jar.id), at.face)
     // On the title a pop tosses nobody out of the jar, even on the moon.
@@ -297,7 +302,7 @@ export class Scene {
     const jar = this.game.jar
     const at = this.titleDragon
     const look = dragonOf(jar.id)
-    const size = jar.width * (this.titleSmall ? 0.34 : 0.4)
+    const size = this.titleWay.size
     const roar = this.time % 7 > 5.8 && this.time % 7 < 6.7 && !this.calm()
     g.save()
     const glow = g.createRadialGradient(at.x, at.y, size * 0.1, at.x, at.y, size * 1.1)
@@ -346,7 +351,7 @@ export class Scene {
   private visOf(b: Body): Vis {
     let v = this.vis.get(b.id)
     if (!v) {
-      v = { manner: null, since: 0, sq: 0, sqv: 0, sqx: 0, sqy: 1, born: -10, seed: (b.id * 2654435761) % 1000 }
+      v = { manner: null, since: 0, sq: 0, sqv: 0, sqx: 0, sqy: 1, born: -10, gold: -10, seed: (b.id * 2654435761) % 1000 }
       this.vis.set(b.id, v)
     }
     return v
@@ -399,6 +404,7 @@ export class Scene {
         if (b) {
           const v = this.visOf(b)
           v.born = this.time
+          if (e.aimed) v.gold = this.time
           v.manner = this.arrival()
           v.since = this.time
         }
@@ -409,8 +415,10 @@ export class Scene {
         p.ring(e.x, e.y, r, pal.light, 0.42)
         p.burst(e.x, e.y, pal.body, 8 + e.tier * 2, 4 + e.tier * 0.5, 0.1 + e.tier * 0.012)
         p.burst(e.x, e.y, "#ffffff", 4 + e.tier, 3, 0.07)
+        // Gold is what was aimed: the ring, the glow and the points, with a "×" only where they were multiplied. Luck pays in white.
+        if (e.aimed) p.ring(e.x, e.y, r + 0.35, AIMED, 0.6)
         const label = e.mult > 1 ? `+${e.points}  ×${e.mult}` : `+${e.points}`
-        if (!this.attract) p.text(e.x, e.y - r - 0.2, label, e.mult > 1 ? "#ffe45c" : "#ffffff", 0.55 + Math.min(0.35, e.mult * 0.06))
+        if (!this.attract) p.text(e.x, e.y - r - 0.2, label, e.aimed ? AIMED : "#ffffff", e.aimed ? 0.6 + Math.min(0.35, e.mult * 0.06) : 0.5)
         if (e.chain >= 3 && !this.attract) {
           const n = Math.min(5, e.chain - 2)
           for (let i = 0; i < n; i++) p.firework(0.8 + Math.random() * (this.game.jar.width - 1.6), -0.4, RAINBOW[(e.chain + i) % RAINBOW.length] as string, 2.6 + Math.random() * 2.4)
@@ -444,12 +452,12 @@ export class Scene {
       }
       case "match": {
         // A ring of light where the twins met, and a chime that climbs with each in a row.
-        p.ring(e.x, e.y, 0.9, "#ffe45c", 0.5)
+        p.ring(e.x, e.y, 0.9, AIMED, 0.5)
         for (let i = 0; i < 6; i++) {
           const a = (i / 6) * TAU
           p.add(Kind.Star, e.x, e.y, Math.cos(a) * 3, Math.sin(a) * 3, 0.45, 0.12, "#fff3a8", 0)
         }
-        if (e.run >= 2) p.text(e.x, e.y + 0.8, `+${e.points}`, "#8ff5c8", 0.5)
+        if (!this.attract) p.text(e.x, e.y + 0.8, `+${e.points}`, AIMED, 0.5)
         this.sound.match(e.run)
         this.hooks.onMatch(e.run)
         break
@@ -763,6 +771,16 @@ export class Scene {
     const tier = b.tier
     const full = radiusOf(tier)
     const age = this.time - v.born
+    const lit = 1 - (this.time - v.gold) / GLOW
+    if (lit > 0) {
+      const halo = g.createRadialGradient(0, 0, b.r * 0.8, 0, 0, b.r * 1.7)
+      halo.addColorStop(0, `rgba(255, 228, 92, ${(0.85 * lit).toFixed(3)})`)
+      halo.addColorStop(1, "rgba(255, 228, 92, 0)")
+      g.fillStyle = halo
+      g.beginPath()
+      g.arc(0, 0, b.r * 1.7, 0, TAU)
+      g.fill()
+    }
     let pop = 1
     if (age < 0.4 && !this.calm()) pop = 1 + Math.sin((age / 0.4) * Math.PI) * 0.22 * (1 - age / 0.4)
     const k = (b.r / full) * pop

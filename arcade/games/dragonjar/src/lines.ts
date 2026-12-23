@@ -4,7 +4,7 @@
 
 /** The moments, and their lines. */
 export const LINES = {
-  /** Merges set off by one drop; the count follows. */
+  /** Merges set off by one drop; what they multiplied by follows, when they did (`chainCall`). */
   chain: ["Chain", "Pop pop pop", "Boing", "Off they go", "Tumble", "One more", "What a wobble", "Splendid", "Bubbling", "Rumble", "Look at that", "All together", "Whoosh"],
   /** A long chain. */
   bigChain: ["Avalanche", "Marvelous", "The whole jar", "Dragon-sized", "Unstoppable", "Fireworks", "Thunderous", "Glorious", "Oh my scales", "Jar magic", "Wonderful", "Hooray"],
@@ -32,6 +32,9 @@ export const LINES = {
   rainbow: ["Rainbow!", "Any twin you like!", "A twin for anyone!", "All the colors!", "Rainbow ball!", "It matches all!", "Every color!", "A magic twin!", "Swirly rainbow!", "Paint a pair!", "Wild twin!", "Rainbow time!"],
   shrink: ["Shrink!", "A shrinking potion!", "Make one small!", "Teeny tiny!", "One size down!", "Sip and shrink!", "Smaller, please!", "Drink me!", "Itty bitty!", "Potion's ready!", "Squeak size!", "Less is more!"],
 } as const
+
+/** What is called for a chain: a "×" only when the points just paid were multiplied by it. A lucky tumble is a joy too, and says no number. */
+export const chainCall = (word: string, mult: number): string => (mult > 1 ? `${word} ×${mult}` : `${word}!`)
 
 export type Moment = keyof typeof LINES
 
