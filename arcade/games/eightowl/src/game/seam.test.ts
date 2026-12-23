@@ -156,6 +156,14 @@ test("a career, tapping only the big button: something new in each of the first 
   assert.ok(rates.every((r) => r > 0.45 && r < 0.75), String(rates))
 })
 
+test("to the hundredth session nobody waits more than ten for something new, whoever wins and whatever the luck", async () => {
+  for (const child of ["careless", "middling", "careful"] as const)
+    for (let seed = 1; seed <= 12; seed++) {
+      const { longestDry } = await careerOf(child, 100, seed)
+      assert.ok(longestDry <= 10, `${child} ${seed}: ${longestDry} sessions`)
+    }
+})
+
 test("game.json is one the host takes, and sells exactly what the wardrobe does; the theme is whole", () => {
   const read = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8")
   const manifest = parseManifest(JSON.parse(read("game.json")))

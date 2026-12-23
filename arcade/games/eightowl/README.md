@@ -181,10 +181,10 @@ each child):
 | 5 | 6 | 6 | 6 | 0 | 6 | 15 |
 | 10 | 8 | 7 | 15 | 0 | 11 | 17 |
 | 20 | 11 | 10 | 27 | 3 | 13 | 23 |
-| 50 | 12 | 11 | 36 | 22 | 18 | 35 |
-| 100 | 12 | 11 | 36 | 28 | 18 | 6 |
+| 50 | 12 | 11 | 36 | 23 | 18 | 36 |
+| 100 | 12 | 11 | 36 | 31 | 18 | 8 |
 
-The longest wait for something new: 15 sessions.
+The longest wait for something new: 6 sessions.
 
 **middling**: 63% of rounds won; the longest run without a win 4
 
@@ -195,9 +195,9 @@ The longest wait for something new: 15 sessions.
 | 10 | 8 | 7 | 13 | 0 | 11 | 13 |
 | 20 | 12 | 11 | 26 | 1 | 13 | 24 |
 | 50 | 12 | 11 | 36 | 16 | 18 | 30 |
-| 100 | 12 | 11 | 36 | 31 | 18 | 15 |
+| 100 | 12 | 11 | 36 | 34 | 18 | 18 |
 
-The longest wait for something new: 19 sessions.
+The longest wait for something new: 6 sessions.
 
 **careful**: 63% of rounds won; the longest run without a win 6
 
@@ -208,9 +208,9 @@ The longest wait for something new: 19 sessions.
 | 10 | 9 | 8 | 17 | 0 | 11 | 17 |
 | 20 | 12 | 11 | 26 | 1 | 13 | 18 |
 | 50 | 12 | 11 | 36 | 13 | 18 | 27 |
-| 100 | 12 | 11 | 36 | 31 | 18 | 18 |
+| 100 | 12 | 11 | 36 | 32 | 18 | 19 |
 
-The longest wait for something new: 8 sessions.
+The longest wait for something new: 6 sessions.
 
 `play` is ways to play, rules of a house and cards that do something. `gold`:
 an owl that has given all three keepsakes has three wishes, one after another, at
@@ -224,6 +224,9 @@ to who is asking; where the words have no room beside the cards the bar says the
 plainest way has it more often than not; Enter alone in under a third of rounds, and
 less than half as often (`src/core/wishes.test.ts`). Won or lost, a wish
 that comes true turns a keepsake to gold.
+
+After seven sessions with nothing new an owl gives a gold keepsake unasked, so that
+nobody waits more than ten sessions, up to the hundredth (`seam.test.ts`).
 
 The card after a round tells one true thing the child did, of eleven kinds, and
 not one it has told lately while another is true, today or tomorrow.
@@ -251,6 +254,18 @@ in twenty minutes no passage of eight seconds comes back note for note
 browser and holds two, three and four players between -26 and -16 LUFS. On the title and the shelves a psaltery tells the
 tune whole. The signature is the
 card owl waking: hoo, hoo-hoo.
+
+**For whoever listens.** No measure can answer these:
+
+- Does the tune come through? Two pipes share it, a note each, and trade between its
+  lines; `whoA` and `whoB` in the score are its first line. It should be the line you
+  hum afterwards, and not a wander.
+- With three and four players, is it a table talking, or a crowd? The third and fourth
+  pipes are meant to answer: shorter, and two decibels under the tune.
+- Does it bear an hour, in the room with an adult, at 74 to the minute?
+- Shut your eyes and lay a card: the string is yours, and higher for a higher number.
+- The owl's wish coming true, the breath of an owl that holds back, and the hoo,
+  hoo-hoo of the eight: is each one plain, and none a fright?
 
 ## Files
 

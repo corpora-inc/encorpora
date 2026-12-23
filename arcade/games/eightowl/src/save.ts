@@ -36,6 +36,8 @@ export const SAVE = defineSave({
     beat: tallies(OWLS.length, 1e6),
     /** Wishes granted to each owl: its keepsakes that have turned to gold. */
     gilt: tallies(OWLS.length, GILT_MOST),
+    /** Rounds since anything new was found. */
+    dry: tally(99),
     /** Losses not yet won back, by place: the owls there ease (arcade/parts/turns). */
     lost: losses(PLACES.map((p) => p.id)),
     /** Rounds since a nest box was last opened (the seam's `keepRests`). */
@@ -76,6 +78,15 @@ export const keepsOf = (s: SaveData, owl: number): number => KEEP_AT.filter((n) 
 export const wishAt = (s: SaveData, { owls }: Sitting): Wish | null => {
   const owl = owls[0] as number
   return keepsOf(s, owl) < KEEP_AT.length ? null : (WISHES[owl]?.[s.gilt[owl] ?? 0] ?? null)
+}
+/** After so many rounds with nothing new an owl gives a gold keepsake unasked: about seven sessions. */
+export const DRY_MOST = 21
+/** The owl that would give one: whoever keeps the table if it has a wish left, else the first that has. `null`: every keepsake there is, is gold, or none is complete yet. */
+export function giver(s: SaveData, { owls }: Sitting): number | null {
+  const may = (o: number) => keepsOf(s, o) >= KEEP_AT.length && (s.gilt[o] ?? 0) < GILT_MOST
+  if (may(owls[0] as number)) return owls[0] as number
+  const other = OWLS.findIndex((_, o) => may(o))
+  return other < 0 ? null : other
 }
 export const giltKeys = (s: SaveData): string[] => OWLS.flatMap((_, o) => Array.from({ length: s.gilt[o] ?? 0 }, (_, k) => `${o}-${k}`))
 export const keepKeys = (s: SaveData): string[] => OWLS.flatMap((_, o) => Array.from({ length: keepsOf(s, o) }, (_, k) => `${o}-${k}`))

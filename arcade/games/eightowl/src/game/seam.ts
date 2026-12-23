@@ -8,7 +8,7 @@ import { granted } from "../core/deeds.ts"
 import { homeSitting, PLACES, type Sitting } from "../core/places.ts"
 import { newRound, type Round, roundFrom, wonBy } from "../core/round.ts"
 import { isOwl, playable } from "../core/rules.ts"
-import { giltKeys, GOING, keepKeys, nextPlace, nextSitting, placesOpen, roundsOf, SAVE, type SaveData, wishAt } from "../save.ts"
+import { DRY_MOST, giltKeys, giver, GOING, keepKeys, nextPlace, nextSitting, placesOpen, roundsOf, SAVE, type SaveData, wishAt } from "../save.ts"
 import { WARDROBE } from "../wardrobe.ts"
 
 /** Rounds between nest boxes. */
@@ -72,7 +72,15 @@ export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.j
       for (const o of new Set(owls)) s.beat[o] = (s.beat[o] ?? 0) + 1
     }
     afterMatch(s.lost, (PLACES[place] as (typeof PLACES)[number]).id, result)
-    const news = found(s, this.owned()).filter((k) => !before.has(k))
+    const fresh = () => found(s, this.owned()).filter((k) => !before.has(k))
+    // Nobody waits for ever: after a long time with nothing new an owl gives one of its keepsakes in gold.
+    s.dry = fresh().length > 0 ? 0 : s.dry + 1
+    const giving = s.dry >= DRY_MOST ? giver(s, sitting) : null
+    if (giving !== null) {
+      s.gilt[giving] = (s.gilt[giving] ?? 0) + 1
+      s.dry = 0
+    }
+    const news = fresh()
     s.news.push(...news.filter((k) => !s.news.includes(k)))
     this.visit.rounds += 1
     this.visit.wins += result === "won" ? 1 : 0

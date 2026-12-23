@@ -46,7 +46,7 @@ export function layout({ w, h, inset }: Room, owls: number, cards: number, open 
   const short = wide && H < 440
   const r = Math.min(owlH * (short ? 0.32 : 0.36), each * 0.3)
   const mid = owlX + owlW / 2
-  const seats = Array.from({ length: owls }, (_, i) => ({ x: mid + (i - (owls - 1) / 2) * each, y: short ? top + owlH - r * 1.02 : top + owlH * 0.63, r }))
+  const seats = Array.from({ length: owls }, (_, i) => ({ x: mid + (i - (owls - 1) / 2) * each, y: short ? top + owlH - r * 1.02 + 4 : top + owlH * 0.67, r }))
 
   const table: Box = { x: x + W / 2 - Math.min(W, 720) / 2, y: top + owlH, w: Math.min(W, 720), h: midH }
   const cy = table.y + midH / 2

@@ -1154,7 +1154,8 @@ export class Table {
     g.translate(at.x, at.y + tall)
     g.scale(beat, beat)
     g.translate(0, -tall)
-    const tip = Math.max(-half + 14, Math.min(half - 14, o.x - at.x))
+    // To the side of its head: a crown stands in the middle.
+    const tip = Math.max(-half + 14, Math.min(half - 14, o.x - o.r * 0.62 - at.x))
     slab(g, -half, -tall, half * 2, tall * 2, tall * 0.5)
     g.fillStyle = this.wishDone ? "#fff0b0" : CREAM
     g.fill()

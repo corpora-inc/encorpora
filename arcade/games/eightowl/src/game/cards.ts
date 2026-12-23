@@ -327,8 +327,13 @@ export function drawHabit(g: G, habit: Habit, z: number): void {
 export type Along = { readonly suit: number; readonly lit: number; readonly laid: readonly number[] }
 /** Between the cards of a wish, in shares of one's width. */
 const WISH_GAP = 0.16
+/** The next card of "a new suit" is this much wider: three marks stand on it, large enough to tell apart. */
+const NEXT_WIDE = 1.9
+const isNew = (wish: Wish): boolean => wish.is === "run" && wish.kind.is === "restless"
 /** How wide a wish is drawn, its cards `w` wide. */
-export const wishWide = (wish: Wish, w: number): number => (wish.is === "wake" ? w * 2.1 : wish.n * w + (wish.n - 1) * w * WISH_GAP)
+export const wishWide = (wish: Wish, w: number): number => (wish.is === "wake" ? w * 2.1 : (wish.n + (isNew(wish) ? NEXT_WIDE - 1 : 0)) * w + (wish.n - 1) * w * WISH_GAP)
+/** How wide a mark on the next card is, for the test: the smallest a child has to read. */
+export const nextMark = (wish: Wish, w: number): number => w * (isNew(wish) ? 0.29 : 0.36) * 2
 /**
  * The suits on each card of a wish: what to lay, as it stands now. For the same
  * suit, the one on the pile. For a new one, any of the three that are not on the
@@ -346,7 +351,7 @@ export function wishSuits(wish: Wish, { suit, lit, laid }: Along): readonly (rea
   })
 }
 /** Where one, three or four marks stand on a small card, in shares of its width. */
-const FEW: Readonly<Record<number, readonly (readonly [x: number, y: number])[]>> = { 1: [[0, 0]], 3: [[0, -0.32], [-0.24, 0.2], [0.24, 0.2]], 4: [[-0.24, -0.3], [0.24, -0.3], [-0.24, 0.26], [0.24, 0.26]] }
+const FEW: Readonly<Record<number, readonly (readonly [x: number, y: number])[]>> = { 1: [[0, 0]], 3: [[-0.6, 0.06], [0, -0.06], [0.6, 0.06]], 4: [[-0.24, -0.3], [0.24, -0.3], [-0.24, 0.26], [0.24, 0.26]] }
 /**
  * What an owl wishes for, round 0, 0: the cards themselves, in a row, each with
  * its suit, and gold once it is laid. A string runs behind those that must follow
@@ -395,11 +400,16 @@ export function drawWish(g: G, wish: Wish, w: number, along: Along): void {
     g.lineWidth = 3
     g.stroke()
   }
+  let x = -wide / 2
   wishSuits(wish, along).forEach((suits, i) => {
+    // The wide one: the next to lay, or the last of them once all are down.
+    const cw = isNew(wish) && i === Math.min(along.laid.length, wish.n - 1) ? w * NEXT_WIDE : w
+    const middle = x + cw / 2
+    x += cw + w * WISH_GAP
     const done = wish.is === "each" ? along.laid.includes(i) : i < along.laid.length
     g.save()
-    g.translate(-wide / 2 + w / 2 + i * w * (1 + WISH_GAP), 0)
-    slab(g, -w / 2, -h / 2, w, h, w * 0.16)
+    g.translate(middle, 0)
+    slab(g, -cw / 2, -h / 2, cw, h, w * 0.16)
     g.fillStyle = done ? "#ffd046" : "#ffffff"
     g.fill()
     g.strokeStyle = INK
@@ -412,13 +422,13 @@ export function drawWish(g: G, wish: Wish, w: number, along: Along): void {
       g.translate(0, h * 0.12)
     }
     const places = FEW[suits.length] ?? []
-    for (const [k, [x, y]] of places.entries()) {
+    for (const [k, [px, py]] of places.entries()) {
       const suit = suits[k] as number
       g.save()
-      g.translate(x * w, y * w)
+      g.translate(px * w, py * w)
       // The next card is what to look at; those after it wait, fainter.
       if (suits.length === 4) g.globalAlpha *= 0.45
-      drawSuit(g, suit, w * (suits.length === 1 ? 0.36 : 0.21), SUIT_INK[suit], done ? "#ffd046" : "#ffffff")
+      drawSuit(g, suit, w * (suits.length === 1 ? 0.36 : suits.length === 3 ? 0.29 : 0.21), SUIT_INK[suit], done ? "#ffd046" : "#ffffff")
       g.restore()
     }
     g.restore()

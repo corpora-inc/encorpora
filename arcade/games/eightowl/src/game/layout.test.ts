@@ -5,7 +5,7 @@ import { type Box, CardTable, inside, touched } from "../card-table/index.ts"
 import { SIZES } from "../../../../parts/layout-tool/index.ts"
 import { WISHES } from "../core/deeds.ts"
 import { HAND_MOST } from "../core/rules.ts"
-import { IN_CORNER, wishSuits, wishWide } from "./cards.ts"
+import { IN_CORNER, nextMark, wishSuits, wishWide } from "./cards.ts"
 import { MANNERS, WORDS, wishLine } from "./words.ts"
 import { fitsPlace, introRoom, layout, type Room, sayAt, sayHalf, sayPx, spotBox, wishCard } from "./layout.ts"
 
@@ -79,6 +79,7 @@ test("what an owl says is clear of its face, of the bar and of the edge, at ever
           const bare = wishWide(w, wishCard(px)) / 2 + px * 0.4
           const said = bare + (wide(wishLine(w)) + px * 0.6) / 2
           // Its cards always stand inside its own place; its words beside them only where they do too.
+          assert.ok(nextMark(w, wishCard(px)) >= 9, `${room.w}x${room.h}: a mark of ${nextMark(w, wishCard(px))} px`)
           assert.ok(fitsPlace(at, bare), `${room.w}x${room.h}, ${owls} owls: ${wishLine(w)} is wider than its place`)
           return [{ half: bare, tall: sayHalf(px, true), within: true }, ...(fitsPlace(at, said) ? [{ half: said, tall: sayHalf(px, true), within: true }] : [])]
         }),
