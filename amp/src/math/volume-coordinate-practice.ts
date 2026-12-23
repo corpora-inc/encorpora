@@ -76,7 +76,7 @@ export const volumeCoordinateTemplates: readonly TemplateMetadata[] =
     title,
     skillId,
     description,
-    version: id === "unit-cube-volume" ? 2 : 1,
+    version: id === "unit-cube-volume" ? 3 : 1,
     ...(id === "unit-cube-volume" ? { reprintsFrom: 1 } : {}),
     gradeBand: "3–5",
     requiredFigureCapability: "scenes-v1",
@@ -284,7 +284,11 @@ function namedUnitVolume(
       context === 0
         ? "A shipping crate is packed with cubes that have 1-foot edges, with no gaps."
         : context === 1
-          ? "A storage cube is packed with cubes that have 1-foot edges, with no gaps."
+          ? // Version 2 called this box "a storage cube" over a drawing that
+            // was seldom a cube (3 by 3 by 6).
+            (generatingVersion() ?? 3) >= 3
+            ? "A storage bin is packed with cubes that have 1-foot edges, with no gaps."
+            : "A storage cube is packed with cubes that have 1-foot edges, with no gaps."
           : "A trailer is packed with hay bales that have 1-foot edges, with no gaps.";
     prompt = `${lead} What is its volume, in cubic feet?`;
   } else if (unit === "improvised") {
