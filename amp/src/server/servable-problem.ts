@@ -6,17 +6,20 @@ import {
 
 /** Draws before a template counts as broken for this request. */
 const TRIES = 3;
+/** Other types tried for one problem before the request fails. */
+const SUBSTITUTES = 3;
 
 /**
  * A freshly generated problem that keeps the problem contract, drawn from a
  * new seed each try. The contract is what makes every served problem
  * answerable: a choice offers 2 to 4 labelled options, a multi-select more
- * labelled options than it asks for. A draw that breaks it is never served.
- * It is logged loudly with its template, seed and the broken rules, and the
- * learner gets another draw of the same template. A template that breaks it
+ * labelled options than it asks for. A draw that breaks it is never served,
+ * and neither is a draw whose generator throws (a type can fail on one seed
+ * in thousands). Each is logged loudly with its template and seed, and the
+ * learner gets another draw of the same template. A template that fails
  * every time is a server error (logged by the app's error handler), not a
  * request error: the contract's own ZodError would read as a bad request
- * and go unlogged.
+ * and go unlogged. `servableChoice` keeps that error from the learner.
  */
 export function servableProblem(
   templateId: string,
@@ -25,7 +28,17 @@ export function servableProblem(
 ): GeneratedProblem {
   for (let i = 0; i < TRIES; i++) {
     const at = seed();
-    const parsed = generatedProblemSchema.safeParse(draw(at));
+    let drawn: GeneratedProblem;
+    try {
+      drawn = draw(at);
+    } catch (cause) {
+      console.error(
+        `AMP generator threw; drawing again: ${templateId} seed ${at}`,
+        cause,
+      );
+      continue;
+    }
+    const parsed = generatedProblemSchema.safeParse(drawn);
     if (parsed.success) return parsed.data;
     console.error(
       `AMP generated a problem that breaks the problem contract; drawing again: ${templateId} seed ${at}`,
@@ -36,6 +49,45 @@ export function servableProblem(
     );
   }
   throw new Error(
-    `AMP template ${templateId} broke the problem contract on ${TRIES} draws`,
+    `AMP template ${templateId} gave no servable problem on ${TRIES} draws`,
   );
+}
+
+/**
+ * A servable problem for a choice of the planner's, or for the choice made
+ * in its place. A type that gives no servable problem on any draw gives way:
+ * `another` is asked for a choice that is none of the broken types, up to
+ * `SUBSTITUTES` times, and the swap is logged. So one broken type costs the
+ * learner nothing they can see. Only when every substitute fails too, or
+ * there is none, does the request fail as a server error.
+ */
+export function servableChoice<C extends { template: { id: string } }>(
+  first: C,
+  draw: (choice: C, seed: string) => GeneratedProblem,
+  another: (broken: ReadonlySet<string>) => C | undefined,
+  seed: () => string = randomUUID,
+): { choice: C; problem: GeneratedProblem } {
+  const broken = new Set<string>();
+  let choice = first;
+  for (;;) {
+    const current = choice;
+    try {
+      return {
+        choice: current,
+        problem: servableProblem(
+          current.template.id,
+          (at) => draw(current, at),
+          seed,
+        ),
+      };
+    } catch (failure) {
+      broken.add(current.template.id);
+      const next = broken.size <= SUBSTITUTES ? another(broken) : undefined;
+      if (!next || broken.has(next.template.id)) throw failure;
+      console.error(
+        `AMP serves ${next.template.id} in place of ${current.template.id}, which gave no servable problem`,
+      );
+      choice = next;
+    }
+  }
 }
