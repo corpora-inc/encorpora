@@ -2,9 +2,9 @@
 
 A snowball fight. You are a creature made of snow behind a snow wall; a hare, a
 badger, a heron and others are behind theirs. Pull back and let go, and the
-ball flies where the dots said. When an arm goes back over there, tap your wall
-and duck: down behind it you are safe. The first side to fill its row of hits
-wins.
+ball flies where the dots said. When one of theirs comes, tap your wall and duck:
+down behind it you are safe. Whoever has more hits when the bell rings has won,
+and a full row ends it there and then.
 
 Built on the arcade's [parts](../../parts/README.md). `internal`; nobody has
 heard it, no child has played it.
@@ -20,21 +20,28 @@ heard it, no child has played it.
   one of theirs in the air bursts it and flies on.
 - **Hold longer** and the ball in the mittens grows. The biggest takes the snow
   of two, and bursts: it gets whoever stands beside, and knocks a wall down for a
-  while. Holding, you stand in the open.
-- **Duck.** On the press. Down in time is down until it is over: one tap when an
-  arm goes back is safe from every friend. With nothing coming you are up again soon.
-- **Snowballs** lie by the wall, four at most, and one more takes six seconds (four
-  behind the wall). A throw that finds somebody gives one back, so it is throwing
-  at nobody that empties the pile.
+  while, so that whoever is behind it can be reached. Whoever sees a throw being
+  aimed at them stays for it a moment; and leaning back to throw, the child is a
+  smaller mark.
+- **Duck** from a ball, on the press. An arrow over the child says when. Every ball
+  takes a second and a half or more, and one tap keeps the child down till it has
+  gone by; then whoever threw it comes up to see, and is there to be hit. An arm
+  that goes back over there is a warning: a child who is down already is not thrown
+  at till they look up, and nobody can hide for ever.
+- **Snowballs** lie by the wall, four at most, and one more takes six seconds (two
+  and a half behind the wall). A throw that finds somebody gives one back, so it is
+  throwing at nobody that empties the pile. One at somebody still laughing under
+  snow comes back too.
 - **The other side** comes up one at a time, behind any of the three walls: first
-  the top of a head, then it stands, looks, winds up where a child can see it (an
-  arm, a lean, three strokes over it, a drum) and throws. Hit twice behind one
-  wall, it always tries another. A ball at a wall with nobody up is heard over
-  there, and they keep their heads down for a while: longer for each one more.
-- **A round** is won by filling the row. If the sun goes down and the bell rings
-  first, nobody has won it, whoever has more. Nobody is ever out: a hit is a hat
-  of snow, a laugh, and on. If nothing is thrown at them for a while they stand up
-  and call, and leave their snow where it is.
+  the top of a head, then it stands and looks. Any of them may throw, standing or
+  with an arm over the wall: three strokes over it and a drum say so. Hit, it laughs
+  and sinks down with snow on its head; hit twice behind one wall, it always tries
+  another. A ball at a wall with nobody up is heard over there, and they keep their
+  heads down for a while: longer for each one more.
+- **A round** ends when a row is full, or when the sun is down and the bell rings.
+  Whoever has more has won; as many each is a tie, and called one. A full row brings
+  more snow for the fort. Nobody is ever out: a hit is a hat of snow, a laugh, and
+  on. If nothing is thrown at them for a while they stand up and call.
 - **Keys.** Left and right go from wall to wall, up and down a little higher or
   lower, Space throws (hold it for a bigger ball), C or X ducks, for as long as it
   is held, Escape is the menu.
@@ -79,57 +86,60 @@ where the dots show only by lantern; and a yard dealt anew every time.
 
 ## Who wins
 
-Rounds won in a hundred, by `node tools/strengths.ts 60`: a yard as it is first
+Rounds won in a hundred, by `node tools/strengths.ts 40`: a yard as it is first
 met, and with twelve wins there. A child who loses meets an easier yard from the
-next round on, there and a little in every other: fewer hits to fill the row, and
-slower friends (this table has none of that). `steady` has found the throw that
-hits and does it again; `shaky` is the same with a hand that shakes; `keys` and
-`mouse` never move a hair. The columns from `in turn` on do not look: a tap at
-each wall in turn, the same with every third beat a duck, the same and down
-whenever an arm goes back, and big balls. Each is given the pace that suits it
-best, from three presses a second to one in two seconds.
+next round on, there and a little in every other: a shorter row, and slower
+friends (this table has none of that). `steady` has found the throw that hits and
+does it again; `shaky` is the same with a hand that shakes; `keys` and `mouse` never
+move a hair. `stands` is the careful child who never ducks, and `ducks` the same one
+who ducks from every ball; `wild` is slow and wide and never ducks; `viewer` taps
+once a second at anybody in view. The columns from `in turn` on do not look: a tap
+at each wall in turn, the same with every third beat a duck, the same and down
+whenever an arm goes back, big balls at each, and a big ball held at the middle wall
+with a duck at every arm. Each is given the pace that suits it best.
 
-| Yard | tapper | careless | middling | careful | steady | shaky | keys | mouse | in turn | turn and duck | arms | big ones | other blind hands | seconds |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Garden Gate | 100 | 100 | 100 | 100 | 100 | 100 | 100 | 100 | 0 | 27 | 0 | 0 | 2 | 33 |
-| Garden Gate, all wins in | 100 | 98 | 100 | 100 | 100 | 100 | 100 | 100 | 23 | 23 | 13 | 22 | 7 | 33 |
-| Milk Lane | 100 | 100 | 100 | 100 | 100 | 100 | 100 | 100 | 13 | 13 | 7 | 22 | 5 | 35 |
-| Milk Lane, all wins in | 100 | 83 | 100 | 100 | 100 | 100 | 100 | 100 | 17 | 7 | 2 | 8 | 0 | 45 |
-| Pear Orchard | 100 | 95 | 100 | 100 | 100 | 100 | 100 | 100 | 45 | 35 | 33 | 22 | 2 | 43 |
-| Pear Orchard, all wins in | 100 | 52 | 83 | 95 | 97 | 97 | 100 | 100 | 22 | 7 | 5 | 7 | 0 | 54 |
-| Mill Hill | 100 | 98 | 100 | 100 | 100 | 100 | 100 | 100 | 20 | 8 | 13 | 17 | 5 | 38 |
-| Mill Hill, all wins in | 100 | 73 | 97 | 100 | 100 | 100 | 100 | 100 | 10 | 3 | 5 | 7 | 2 | 50 |
-| Sled Run | 100 | 92 | 100 | 100 | 100 | 100 | 100 | 100 | 22 | 13 | 12 | 30 | 3 | 39 |
-| Sled Run, all wins in | 98 | 50 | 95 | 98 | 100 | 100 | 100 | 100 | 10 | 0 | 7 | 13 | 0 | 50 |
-| Lantern Square | 100 | 92 | 100 | 100 | 100 | 100 | 100 | 100 | 17 | 5 | 12 | 7 | 3 | 43 |
-| Lantern Square, all wins in | 100 | 53 | 98 | 100 | 100 | 98 | 100 | 100 | 17 | 0 | 8 | 5 | 0 | 52 |
-| Fox Hedge | 100 | 62 | 88 | 100 | 100 | 100 | 100 | 100 | 23 | 8 | 5 | 17 | 0 | 50 |
-| Fox Hedge, all wins in | 93 | 40 | 90 | 100 | 100 | 100 | 100 | 100 | 7 | 3 | 20 | 5 | 0 | 53 |
-| Long Lake | 100 | 83 | 95 | 100 | 100 | 100 | 100 | 100 | 12 | 0 | 2 | 5 | 0 | 49 |
-| Long Lake, all wins in | 98 | 22 | 65 | 85 | 95 | 93 | 100 | 100 | 12 | 2 | 8 | 5 | 0 | 59 |
-| Whisper Pines | 100 | 67 | 90 | 100 | 100 | 100 | 100 | 100 | 23 | 5 | 10 | 8 | 3 | 51 |
-| Whisper Pines, all wins in | 97 | 35 | 88 | 97 | 98 | 98 | 100 | 100 | 17 | 3 | 13 | 5 | 0 | 57 |
-| Moose Meadow | 100 | 78 | 100 | 100 | 100 | 100 | 100 | 100 | 20 | 5 | 13 | 15 | 5 | 46 |
-| Moose Meadow, all wins in | 87 | 10 | 83 | 98 | 100 | 100 | 98 | 100 | 7 | 0 | 5 | 7 | 0 | 58 |
-| Storm Ridge | 100 | 78 | 93 | 100 | 100 | 100 | 100 | 100 | 15 | 0 | 15 | 12 | 0 | 53 |
-| Storm Ridge, all wins in | 93 | 3 | 25 | 57 | 75 | 68 | 92 | 97 | 3 | 0 | 5 | 5 | 0 | 63 |
-| Hob's Hollow | 97 | 42 | 92 | 100 | 100 | 100 | 100 | 100 | 13 | 3 | 12 | 13 | 3 | 51 |
-| Hob's Hollow, all wins in | 85 | 2 | 35 | 65 | 83 | 92 | 97 | 95 | 5 | 3 | 3 | 2 | 0 | 62 |
-| Two by Two | 100 | 62 | 97 | 100 | 100 | 100 | 100 | 100 | 17 | 0 | 3 | 15 | 0 | 53 |
-| Two by Two, all wins in | 63 | 2 | 30 | 78 | 82 | 82 | 95 | 97 | 7 | 0 | 7 | 5 | 2 | 62 |
-| Burst Hill | 98 | 47 | 82 | 100 | 100 | 100 | 100 | 100 | 12 | 12 | 10 | 37 | 0 | 54 |
-| Burst Hill, all wins in | 68 | 3 | 42 | 75 | 78 | 72 | 92 | 100 | 5 | 2 | 7 | 10 | 0 | 62 |
-| Lantern Night | 100 | 45 | 98 | 100 | 100 | 100 | 100 | 100 | 8 | 3 | 12 | 17 | 27 | 51 |
-| Lantern Night, all wins in | 92 | 2 | 40 | 58 | 82 | 80 | 93 | 100 | 5 | 2 | 12 | 5 | 0 | 62 |
-| Lucky Yard | 95 | 33 | 78 | 97 | 98 | 98 | 98 | 100 | 3 | 2 | 5 | 15 | 0 | 57 |
-| Lucky Yard, all wins in | 55 | 3 | 20 | 33 | 57 | 55 | 68 | 90 | 7 | 0 | 7 | 3 | 0 | 63 |
+| Yard | tapper | careless | middling | careful | steady | shaky | keys | mouse | stands | ducks | wild | viewer | in turn | turn and duck | arms | big ones | big at arms | other blind hands | seconds |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Garden Gate | 98 | 95 | 100 | 100 | 100 | 100 | 100 | 100 | 98 | 100 | 83 | 100 | 18 | 45 | 57 | 20 | 40 | 13 | 31 |
+| Garden Gate, all wins in | 100 | 100 | 100 | 100 | 100 | 100 | 100 | 100 | 100 | 100 | 90 | 100 | 33 | 33 | 65 | 15 | 25 | 13 | 33 |
+| Milk Lane | 100 | 100 | 100 | 100 | 100 | 100 | 100 | 100 | 100 | 100 | 88 | 100 | 33 | 48 | 48 | 20 | 20 | 10 | 34 |
+| Milk Lane, all wins in | 98 | 93 | 100 | 100 | 100 | 100 | 100 | 100 | 90 | 100 | 57 | 100 | 25 | 48 | 63 | 18 | 8 | 3 | 45 |
+| Pear Orchard | 100 | 100 | 100 | 100 | 100 | 100 | 100 | 100 | 100 | 100 | 80 | 100 | 40 | 40 | 65 | 18 | 20 | 15 | 40 |
+| Pear Orchard, all wins in | 98 | 93 | 100 | 100 | 100 | 100 | 98 | 100 | 93 | 100 | 43 | 100 | 13 | 35 | 48 | 10 | 13 | 5 | 54 |
+| Mill Hill | 100 | 98 | 100 | 100 | 100 | 100 | 100 | 100 | 100 | 100 | 73 | 100 | 33 | 43 | 48 | 28 | 18 | 8 | 37 |
+| Mill Hill, all wins in | 95 | 93 | 100 | 100 | 100 | 100 | 100 | 100 | 75 | 100 | 43 | 100 | 13 | 33 | 43 | 10 | 0 | 3 | 52 |
+| Sled Run | 98 | 100 | 100 | 100 | 100 | 100 | 100 | 100 | 100 | 100 | 75 | 100 | 35 | 35 | 50 | 20 | 28 | 5 | 32 |
+| Sled Run, all wins in | 80 | 100 | 100 | 100 | 100 | 100 | 100 | 100 | 100 | 100 | 57 | 100 | 20 | 23 | 33 | 8 | 5 | 5 | 46 |
+| Lantern Square | 100 | 95 | 100 | 100 | 100 | 100 | 100 | 100 | 98 | 100 | 45 | 100 | 18 | 15 | 60 | 8 | 30 | 5 | 41 |
+| Lantern Square, all wins in | 80 | 98 | 100 | 100 | 100 | 100 | 100 | 100 | 93 | 100 | 38 | 100 | 33 | 23 | 53 | 10 | 23 | 3 | 52 |
+| Fox Hedge | 98 | 100 | 100 | 100 | 100 | 100 | 100 | 100 | 98 | 100 | 85 | 100 | 28 | 43 | 68 | 35 | 33 | 8 | 44 |
+| Fox Hedge, all wins in | 88 | 95 | 100 | 100 | 100 | 100 | 100 | 100 | 98 | 100 | 65 | 100 | 28 | 35 | 63 | 20 | 20 | 10 | 49 |
+| Long Lake | 100 | 100 | 100 | 100 | 100 | 100 | 100 | 100 | 100 | 100 | 80 | 100 | 20 | 43 | 70 | 15 | 13 | 5 | 48 |
+| Long Lake, all wins in | 75 | 93 | 100 | 100 | 100 | 100 | 100 | 100 | 93 | 100 | 18 | 98 | 30 | 33 | 35 | 13 | 10 | 0 | 54 |
+| Whisper Pines | 98 | 98 | 100 | 100 | 100 | 100 | 100 | 100 | 90 | 100 | 53 | 100 | 5 | 33 | 65 | 10 | 53 | 5 | 49 |
+| Whisper Pines, all wins in | 85 | 98 | 100 | 100 | 98 | 100 | 98 | 100 | 88 | 100 | 23 | 98 | 35 | 20 | 55 | 5 | 30 | 3 | 55 |
+| Moose Meadow | 70 | 98 | 100 | 100 | 100 | 100 | 100 | 100 | 100 | 100 | 50 | 100 | 23 | 15 | 38 | 5 | 13 | 5 | 43 |
+| Moose Meadow, all wins in | 63 | 80 | 100 | 100 | 98 | 98 | 100 | 100 | 68 | 100 | 23 | 95 | 10 | 13 | 45 | 0 | 23 | 3 | 56 |
+| Storm Ridge | 93 | 95 | 100 | 100 | 100 | 100 | 100 | 100 | 95 | 100 | 38 | 100 | 20 | 18 | 55 | 8 | 8 | 3 | 50 |
+| Storm Ridge, all wins in | 53 | 88 | 100 | 100 | 95 | 98 | 100 | 100 | 60 | 100 | 5 | 100 | 15 | 18 | 63 | 3 | 20 | 0 | 62 |
+| Hob's Hollow | 90 | 95 | 100 | 100 | 100 | 100 | 100 | 100 | 95 | 100 | 50 | 95 | 35 | 35 | 45 | 15 | 8 | 13 | 45 |
+| Hob's Hollow, all wins in | 48 | 70 | 98 | 100 | 98 | 90 | 98 | 98 | 45 | 100 | 15 | 90 | 10 | 15 | 38 | 3 | 3 | 3 | 60 |
+| Two by Two | 85 | 80 | 100 | 100 | 100 | 98 | 100 | 100 | 78 | 100 | 13 | 95 | 18 | 13 | 55 | 3 | 35 | 3 | 56 |
+| Two by Two, all wins in | 48 | 73 | 100 | 100 | 95 | 93 | 95 | 98 | 60 | 100 | 15 | 90 | 5 | 38 | 55 | 5 | 20 | 3 | 62 |
+| Burst Hill | 80 | 95 | 100 | 100 | 100 | 100 | 100 | 100 | 90 | 100 | 45 | 98 | 30 | 23 | 55 | 57 | 45 | 5 | 51 |
+| Burst Hill, all wins in | 65 | 78 | 100 | 100 | 98 | 100 | 100 | 100 | 93 | 100 | 33 | 88 | 15 | 28 | 55 | 35 | 18 | 5 | 60 |
+| Lantern Night | 73 | 90 | 100 | 100 | 98 | 100 | 98 | 100 | 88 | 100 | 35 | 93 | 23 | 38 | 38 | 8 | 3 | 10 | 48 |
+| Lantern Night, all wins in | 35 | 60 | 100 | 100 | 85 | 93 | 88 | 100 | 28 | 100 | 3 | 83 | 10 | 35 | 40 | 0 | 13 | 5 | 61 |
+| Lucky Yard | 55 | 88 | 100 | 100 | 98 | 98 | 100 | 100 | 80 | 100 | 43 | 98 | 20 | 28 | 53 | 15 | 20 | 3 | 57 |
+| Lucky Yard, all wins in | 53 | 78 | 100 | 100 | 83 | 93 | 90 | 93 | 43 | 100 | 13 | 75 | 18 | 33 | 45 | 5 | 15 | 3 | 63 |
 
-`src/core/fair.test.ts` holds this: in every yard, new, with its wins in and eased
-as far as it goes, the careful child of `playChildren` beats the best of the hands
-that do not look by twenty rounds in a hundred or more; every child wins the first
-yard nine times in ten; a truer aim never wins less; and a ball aimed true at
-somebody who stands there hits, by a pull or by the keys. A tap or a click is a soft
-lob, a little off by design, and now and then lands beside.
+`src/core/fair.test.ts` holds this, in every yard, new and with its wins in: the
+careful child of `playChildren` beats the best of the hands that do not look by
+twenty rounds in a hundred or more; who ducks from every ball does better than the
+same child who never does; a pull does as well as a tap by the same child, taking all
+yards together; whoever is ahead at the end has won; a truer aim never wins less; and
+a ball aimed true at somebody who stands there hits, by a pull or by the keys. A tap
+or a click is a soft lob, a little off by design, and now and then lands beside.
 
 ## What is new, and when
 
@@ -141,12 +151,12 @@ A five-year-old who taps:
 
 | Session | yard | rival | fort | bauble | look | wins | New since |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 3 | 2 | 1 | 5 | 3 | 3 | 10 |
-| 5 | 6 | 5 | 6 | 6 | 5 | 15 | 14 |
-| 10 | 9 | 6 | 9 | 8 | 10 | 30 | 14 |
-| 20 | 12 | 8 | 13 | 8 | 11 | 60 | 10 |
-| 50 | 14 | 8 | 20 | 8 | 14 | 147 | 12 |
-| 100 | 16 | 8 | 20 | 9 | 19 | 283 | 8 |
+| 1 | 3 | 2 | 2 | 3 | 3 | 3 | 9 |
+| 5 | 6 | 5 | 6 | 8 | 5 | 15 | 17 |
+| 10 | 9 | 6 | 9 | 9 | 11 | 30 | 14 |
+| 20 | 12 | 8 | 13 | 9 | 12 | 55 | 10 |
+| 50 | 14 | 8 | 18 | 10 | 15 | 134 | 11 |
+| 100 | 16 | 8 | 20 | 10 | 19 | 253 | 8 |
 
 The longest wait for something new: 8 sessions.
 
@@ -154,27 +164,27 @@ A careless child:
 
 | Session | yard | rival | fort | bauble | look | wins | New since |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 3 | 2 | 1 | 5 | 3 | 3 | 10 |
-| 5 | 6 | 5 | 6 | 7 | 5 | 15 | 15 |
-| 10 | 8 | 6 | 9 | 8 | 10 | 28 | 12 |
-| 20 | 11 | 7 | 12 | 9 | 12 | 48 | 10 |
-| 50 | 14 | 8 | 19 | 9 | 15 | 121 | 14 |
-| 100 | 16 | 8 | 20 | 9 | 19 | 221 | 7 |
+| 1 | 3 | 2 | 2 | 2 | 3 | 3 | 8 |
+| 5 | 6 | 5 | 6 | 6 | 5 | 15 | 16 |
+| 10 | 9 | 6 | 9 | 7 | 10 | 30 | 13 |
+| 20 | 12 | 8 | 12 | 8 | 11 | 59 | 10 |
+| 50 | 14 | 8 | 18 | 10 | 15 | 142 | 14 |
+| 100 | 16 | 8 | 20 | 11 | 19 | 275 | 9 |
 
-The longest wait for something new: 9 sessions.
+The longest wait for something new: 8 sessions.
 
 A careful one:
 
 | Session | yard | rival | fort | bauble | look | wins | New since |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 3 | 2 | 1 | 5 | 3 | 3 | 10 |
-| 5 | 6 | 5 | 6 | 7 | 5 | 15 | 15 |
-| 10 | 9 | 6 | 9 | 8 | 10 | 30 | 13 |
-| 20 | 12 | 8 | 13 | 8 | 11 | 60 | 10 |
-| 50 | 14 | 8 | 20 | 10 | 15 | 149 | 15 |
-| 100 | 16 | 8 | 20 | 10 | 19 | 283 | 6 |
+| 1 | 3 | 2 | 2 | 5 | 3 | 3 | 11 |
+| 5 | 6 | 5 | 6 | 8 | 5 | 15 | 15 |
+| 10 | 9 | 6 | 9 | 9 | 11 | 30 | 14 |
+| 20 | 12 | 8 | 12 | 10 | 12 | 60 | 10 |
+| 50 | 14 | 8 | 18 | 10 | 15 | 150 | 11 |
+| 100 | 16 | 8 | 20 | 10 | 19 | 300 | 8 |
 
-The longest wait for something new: 9 sessions.
+The longest wait for something new: 8 sessions.
 
 ## What is kept
 
