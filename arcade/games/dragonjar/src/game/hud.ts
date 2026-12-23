@@ -1,6 +1,6 @@
 // What sits over a run: the menu button, the score, the jar's three goals,
 // what comes next, the power (or the magic filling toward one), calls
-// ("Chain ×4!"), and on a first run a finger that shows what to do. No play
+// ("Tumble! 4 in a chain"), and on a first run a finger that shows what to do. No play
 // clock: the host's bar shows the time left.
 
 import type { PowerKind } from "../sim/game.ts"
@@ -224,8 +224,9 @@ export class Hud {
     }
   }
 
-  shout(text: string, now: number, big = false): void {
-    this.call.replaceChildren(h("span", { class: "call-plate", text }))
+  /** `more`: a small line under it. `gold`: what was called was aimed, and paid for it. */
+  shout(text: string, now: number, { big = false, more = "", gold = false }: { big?: boolean; more?: string; gold?: boolean } = {}): void {
+    this.call.replaceChildren(h("span", { class: `call-plate${gold ? " gold" : ""}${more ? " two" : ""}` }, h("span", { text }), more ? h("span", { class: "call-more", text: more }) : null))
     this.call.classList.toggle("big", big)
     this.callStart = now
     this.callUntil = now + (big ? 1600 : 1000)

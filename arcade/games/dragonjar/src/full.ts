@@ -39,7 +39,7 @@ export function fullSave(): SaveData {
     chests: 2,
     jar: "moon",
     last: { pantry: 30, teacup: 31, moon: 33, storm: 32 },
-    told: ["jar:teacup", "jar:moon", "jar:storm", "hat:party", "trail:hearts"],
+    told: ["jar:teacup", "jar:moon", "jar:storm", "hat:party", "trail:hearts", "parasols-came"],
     seen: 3,
     nest: { warmth: 47, hatched: 1 },
     kept: { moon: { turn: 9, day: "", stars: 0b11, best: 5300, set: 0, mate: "moon", game: game.keep() } },

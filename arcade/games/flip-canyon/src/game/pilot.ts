@@ -2,7 +2,7 @@
 // flip: gas on the ground, a lean in some of the jumps, its timing a little
 // off. It says which pedals to hold; the game takes them as from a finger.
 
-import { pickLean, REACTION } from "../sim/driver.ts"
+import { type Lean, pickLean, press, REACTION } from "../sim/driver.ts"
 import { GAS, type Sim } from "../sim/sim.ts"
 
 export type Pilot = { pedals(sim: Sim): number }
@@ -14,7 +14,7 @@ const OFF = 12
 
 export function createPilot(random: () => number = Math.random): Pilot {
   let flying = false
-  let lean = 0
+  let plan: Lean | null = null
   let until = 0
   return {
     pedals(sim) {
@@ -24,12 +24,11 @@ export function createPilot(random: () => number = Math.random): Pilot {
       }
       if (!flying && sim.wheelAir >= REACTION) {
         flying = true
-        const pick = random() < SKIP ? null : pickLean(sim)
-        lean = pick?.lean ?? 0
-        until = sim.tick + (pick?.hold ?? 0) + (random() * 2 - 1) * OFF
+        plan = random() < SKIP ? null : pickLean(sim)
+        until = sim.tick + (plan?.hold ?? 0) + (random() * 2 - 1) * OFF
       }
       if (!flying) return GAS
-      return sim.tick < until ? lean : 0
+      return plan && sim.tick < until ? press(sim, plan) : 0
     },
   }
 }

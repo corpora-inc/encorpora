@@ -61,6 +61,11 @@ export const PAPER_BASE: Record<PaperId, string | null> = {
   rainbow: "#ff9d5c",
   galaxy: "#3b1f5e",
   comic: "#ffd84a",
+  picnic: "#fff4ea",
+  waves: "#1f8fa8",
+  aurora: "#123a4a",
+  pebbles: "#f3ead9",
+  window: "#3f8fd2",
 }
 
 export function paperLook(animal: AnimalId, paper: PaperId): PaperLook {
@@ -227,6 +232,101 @@ function patternTile(paper: PaperId): HTMLCanvasElement | null {
       g.lineTo(9, 19)
       g.lineTo(15, 27)
       g.lineTo(32, 10)
+      g.stroke()
+    })
+  else if (paper === "picnic")
+    tile = make(24, (g) => {
+      // A checked cloth: where two bands cross the red is full.
+      g.fillStyle = "rgba(226,60,72,0.5)"
+      g.fillRect(0, 0, 12, 24)
+      g.fillRect(0, 0, 24, 12)
+    })
+  else if (paper === "waves")
+    tile = make(32, (g) => {
+      // Rows of round waves, each row over the one behind it.
+      for (const [y, from] of [
+        [16, 0],
+        [32, -16],
+        [48, 0],
+      ] as const)
+        for (let x = from; x <= 32; x += 32)
+          for (const [r, color] of [
+            [16, "#e8fbff"],
+            [13, "#1f8fa8"],
+            [9, "#bdeef5"],
+            [6, "#1f8fa8"],
+          ] as const) {
+            g.fillStyle = color
+            g.beginPath()
+            g.arc(x + 16, y, r, Math.PI, Math.PI * 2)
+            g.fill()
+          }
+    })
+  else if (paper === "aurora")
+    tile = make(48, (g) => {
+      for (const [color, y] of [
+        ["rgba(90,255,190,0.75)", 8],
+        ["rgba(120,200,255,0.6)", 24],
+        ["rgba(210,130,255,0.6)", 38],
+      ] as const) {
+        g.strokeStyle = color
+        g.lineWidth = 7
+        g.beginPath()
+        g.moveTo(0, y)
+        g.bezierCurveTo(16, y - 9, 32, y + 9, 48, y)
+        g.stroke()
+      }
+      g.fillStyle = "#ffffff"
+      for (const [x, y] of [
+        [10, 16],
+        [34, 3],
+        [40, 31],
+        [20, 45],
+      ] as const) {
+        g.beginPath()
+        g.arc(x, y, 1.3, 0, Math.PI * 2)
+        g.fill()
+      }
+    })
+  else if (paper === "pebbles")
+    tile = make(36, (g) => {
+      for (const [x, y, w, h, turn, color] of [
+        [8, 8, 7, 5, 0.4, "#e2725b"],
+        [26, 6, 6, 4, -0.5, "#4a7c86"],
+        [18, 18, 5, 4, 1, "#e9b44c"],
+        [6, 26, 6, 4, -0.8, "#7a9e7e"],
+        [28, 28, 7, 5, 0.7, "#8a6f9e"],
+      ] as const) {
+        g.fillStyle = color
+        g.beginPath()
+        g.ellipse(x, y, w, h, turn, 0, Math.PI * 2)
+        g.fill()
+      }
+    })
+  else if (paper === "window")
+    tile = make(36, (g) => {
+      // Coloured glass, leaded.
+      for (const [color, points] of [
+        ["#e8505b", [[0, 0], [18, 0], [18, 18]]],
+        ["#f9d56e", [[18, 0], [36, 0], [18, 18]]],
+        ["#14b1ab", [[0, 0], [18, 18], [0, 36]]],
+        ["#9b5de5", [[36, 0], [36, 36], [18, 18]]],
+      ] as const) {
+        g.fillStyle = color
+        g.beginPath()
+        for (const [x, y] of points) g.lineTo(x, y)
+        g.closePath()
+        g.fill()
+      }
+      g.strokeStyle = "#2a2f45"
+      g.lineWidth = 2
+      g.beginPath()
+      g.moveTo(0, 0)
+      g.lineTo(36, 36)
+      g.moveTo(36, 0)
+      g.lineTo(0, 36)
+      g.moveTo(18, 0)
+      g.lineTo(18, 18)
       g.stroke()
     })
   else if (paper === "galaxy")

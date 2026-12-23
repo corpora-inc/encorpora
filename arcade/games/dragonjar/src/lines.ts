@@ -4,7 +4,7 @@
 
 /** The moments, and their lines. */
 export const LINES = {
-  /** Merges set off by one drop; the count follows. */
+  /** Merges set off by one drop; how many follows (`chainCall`). */
   chain: ["Chain", "Pop pop pop", "Boing", "Off they go", "Tumble", "One more", "What a wobble", "Splendid", "Bubbling", "Rumble", "Look at that", "All together", "Whoosh"],
   /** A long chain. */
   bigChain: ["Avalanche", "Marvelous", "The whole jar", "Dragon-sized", "Unstoppable", "Fireworks", "Thunderous", "Glorious", "Oh my scales", "Jar magic", "Wonderful", "Hooray"],
@@ -32,6 +32,9 @@ export const LINES = {
   rainbow: ["Rainbow!", "Any twin you like!", "A twin for anyone!", "All the colors!", "Rainbow ball!", "It matches all!", "Every color!", "A magic twin!", "Swirly rainbow!", "Paint a pair!", "Wild twin!", "Rainbow time!"],
   shrink: ["Shrink!", "A shrinking potion!", "Make one small!", "Teeny tiny!", "One size down!", "Sip and shrink!", "Smaller, please!", "Drink me!", "Itty bitty!", "Potion's ready!", "Squeak size!", "Less is more!"],
 } as const
+
+/** What is called for a chain, lucky or aimed: a word, and under it the chain's true length, as the goals count it. What it was multiplied by stands on the points alone. */
+export const chainCall = (word: string, chain: number): { readonly text: string; readonly more: string } => ({ text: `${word}!`, more: `${chain} in a chain` })
 
 export type Moment = keyof typeof LINES
 

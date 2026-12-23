@@ -6,27 +6,28 @@
   "levels": [
     {
       "name": "Slippy Slopes",
-      "stars": [24, 28.5],
+      "stars": [23.5, 30.5],
       "track": [
-        ["flat", 4], ["down", 24, 6], ["flat", 8], ["down", 20, 5, {"ice": true}], ["flat", 16, {"ice": true}],
-        ["up", 18, 4, {"ice": true}], ["flat", 8], ["kicker", 8, 2, 24], ["gap", 14, -5, -20],
-        ["down", 36, 6, {"ice": true}], ["flat", 10, {"ice": true}], ["hill", 24, 3, {"ice": true}], ["checkpoint"],
-        ["flat", 8], ["down", 18, 5], ["flat", 6, {"ice": true}], ["up", 14, 5, {"ice": true}], ["flat", 6],
-        ["kicker", 8, 2, 26], ["gap", 15, -6, -24], ["down", 41, 7, {"ice": true}], ["flat", 12], ["flipgate"],
-        ["bumps", 20, 0.7, 3], ["flat", 10], ["down", 16, 4, {"ice": true}], ["down", 18, 5, {"ice": true}],
-        ["flat", 10, {"ice": true}], ["up", 14, 4, {"ice": true}], ["checkpoint"], ["flat", 8], ["flat", 6],
-        ["down", 16, 5], ["kicker", 8, 2.5, 28], ["gap", 16, -8, -26], ["down", 56, 10, {"ice": true}], ["flat", 12],
-        ["flat", 20], ["finish"]
+        ["flat", 4], ["down", 24, 6], ["flat", 8], ["checkpoint"], ["down", 20, 5, {"ice": true}],
+        ["flat", 16, {"ice": true}], ["up", 18, 4, {"ice": true}], ["flat", 8], ["kicker", 8, 2, 24],
+        ["gap", 14, -5, -20], ["down", 36, 6, {"ice": true}], ["flat", 10, {"ice": true}],
+        ["hill", 24, 3, {"ice": true}], ["checkpoint"], ["flat", 8], ["down", 18, 5], ["flat", 6, {"ice": true}],
+        ["up", 14, 5, {"ice": true}], ["flat", 6], ["kicker", 8, 2, 26], ["gap", 15, -6, -24],
+        ["down", 41, 7, {"ice": true}], ["flat", 12], ["flipgate"], ["bumps", 20, 0.7, 3], ["flat", 10], ["flat", 6],
+        ["kicker", 6, 1.1, 16], ["gap", 8, -1.5, -10], ["down", 16, 1.5], ["flat", 10], ["down", 16, 4, {"ice": true}],
+        ["down", 18, 5, {"ice": true}], ["flat", 10, {"ice": true}], ["up", 14, 4, {"ice": true}], ["checkpoint"],
+        ["flat", 8], ["flat", 6], ["down", 16, 5], ["kicker", 8, 2.5, 28], ["gap", 16, -8, -26],
+        ["down", 56, 10, {"ice": true}], ["flat", 12], ["flat", 20], ["finish"]
       ]
     },
     {
       "name": "Ice Rink",
-      "stars": [26, 35],
+      "stars": [27, 35],
       "track": [
         ["flat", 4], ["down", 20, 6, {"ice": true}], ["flat", 20, {"ice": true}], ["kicker", 8, 2, 26],
         ["gap", 16, -6, -24], ["down", 38, 6, {"ice": true}], ["bumps", 24, 0.8, 4, {"ice": true}], ["flat", 6],
-        ["up", 16, 5], ["flat", 4], ["down", 14, 5, {"ice": true}], ["up", 12, 4, {"ice": true}], ["checkpoint"],
-        ["flat", 6], ["checkpoint"], ["down", 18, 6, {"ice": true}], ["flat", 6, {"ice": true}],
+        ["checkpoint"], ["up", 16, 5], ["flat", 4], ["down", 14, 5, {"ice": true}], ["up", 12, 4, {"ice": true}],
+        ["checkpoint"], ["flat", 6], ["down", 18, 6, {"ice": true}], ["flat", 6, {"ice": true}],
         ["kicker", 8, 2.5, 30], ["gap", 20, -10, -28], ["down", 42, 9, {"ice": true}], ["flat", 8], ["flipgate"],
         ["hill", 26, 4, {"ice": true}], ["flat", 6], ["dip", 20, 3, {"ice": true}], ["flat", 6], ["down", 14, 4],
         ["kicker", 8, 2, 24], ["gap", 15, -4, -20], ["down", 33, 4, {"ice": true}], ["down", 18, 5, {"ice": true}],
@@ -38,23 +39,23 @@
     },
     {
       "name": "Crumble Crossing",
-      "stars": [34.5, 38],
+      "stars": [35, 38],
       "track": [
-        ["flat", 4], ["down", 18, 4], ["flat", 10], ["bridge", 16], ["flat", 12], ["down", 14, 3], ["flat", 4],
-        ["bridge", 22], ["flat", 10], ["kicker", 8, 2, 24], ["gap", 14, -5, -20], ["down", 34, 5], ["flat", 8],
-        ["bridge", 14, 0.25], ["flat", 6], ["up", 10, 3], ["bridge", 18, 0.3], ["flat", 4], ["checkpoint"],
-        ["flat", 8], ["hill", 22, 3], ["flat", 6], ["down", 16, 5, {"ice": true}], ["bridge", 28, 0.25], ["flat", 6],
-        ["bridge", 18, 0.25], ["flat", 8], ["down", 12, 3], ["bridge", 14, 0.22], ["flat", 4], ["checkpoint"],
-        ["flat", 6], ["down", 18, 5, {"ice": true}], ["flat", 10, {"ice": true}], ["up", 14, 4, {"ice": true}],
-        ["flat", 8], ["flat", 6], ["bridge", 18, 0.25], ["flat", 8], ["down", 12, 3], ["bridge", 14, 0.22],
-        ["flat", 10], ["checkpoint"], ["flat", 22], ["up", 20, 7], ["flat", 5], ["kicker", 7, 2, 28],
-        ["gap", 24, -18, -34], ["down", 48, 13], ["flat", 16], ["flipgate"], ["down", 26, 7], ["kicker", 9, 2.6, 28],
-        ["gap", 19, -8, -26], ["down", 44, 9], ["flat", 16], ["finish"]
+        ["flat", 4], ["down", 18, 4], ["flat", 10], ["bridge", 16], ["flat", 6], ["checkpoint"], ["flat", 8],
+        ["down", 14, 3], ["flat", 4], ["bridge", 22], ["flat", 10], ["kicker", 8, 2, 24], ["gap", 14, -5, -20],
+        ["down", 34, 5], ["flat", 8], ["bridge", 14, 0.25], ["flat", 6], ["up", 10, 3], ["bridge", 18, 0.3],
+        ["flat", 4], ["checkpoint"], ["flat", 8], ["hill", 22, 3], ["flat", 6], ["down", 16, 5, {"ice": true}],
+        ["bridge", 28, 0.25], ["flat", 6], ["bridge", 18, 0.25], ["flat", 8], ["down", 12, 3], ["bridge", 14, 0.22],
+        ["flat", 4], ["checkpoint"], ["flat", 6], ["down", 18, 5, {"ice": true}], ["flat", 10, {"ice": true}],
+        ["up", 14, 4, {"ice": true}], ["flat", 8], ["flat", 6], ["bridge", 18, 0.25], ["flat", 8], ["down", 12, 3],
+        ["bridge", 14, 0.22], ["flat", 10], ["checkpoint"], ["flat", 22], ["up", 20, 7], ["flat", 5],
+        ["kicker", 7, 2, 28], ["gap", 24, -18, -34], ["down", 48, 13], ["flat", 16], ["flipgate"], ["down", 26, 7],
+        ["kicker", 9, 2.6, 28], ["gap", 19, -8, -26], ["down", 44, 9], ["flat", 16], ["finish"]
       ]
     },
     {
       "name": "Shaky Planks",
-      "stars": [28.5, 30.5],
+      "stars": [26.5, 29],
       "track": [
         ["flat", 4], ["down", 20, 6], ["flat", 4], ["bridge", 20, 0.25], ["kicker", 8, 2, 24], ["gap", 12, -4, -20],
         ["down", 30, 4, {"ice": true}], ["bridge", 18, 0.25], ["flat", 8], ["up", 14, 4], ["flat", 4],
@@ -62,39 +63,41 @@
         ["down", 18, 6, {"ice": true}], ["flat", 6, {"ice": true}], ["kicker", 8, 2.5, 28], ["gap", 22, -8, -26],
         ["bridge", 20, 0.25], ["flat", 6], ["down", 12, 3], ["bridge", 26, 0.22], ["flat", 8], ["kicker", 8, 2, 22],
         ["gap", 14, -2, -14], ["down", 12, 2], ["flat", 6], ["bridge", 18, 0.25], ["flat", 8], ["down", 12, 3],
-        ["bridge", 14, 0.22], ["flat", 10], ["checkpoint"], ["flat", 6], ["down", 16, 5], ["kicker", 8, 2.5, 28],
-        ["gap", 16, -8, -26], ["down", 56, 10, {"ice": true}], ["flat", 12], ["flipgate"], ["flat", 6],
-        ["bridge", 18, 0.25], ["flat", 8], ["down", 12, 3], ["bridge", 14, 0.22], ["flat", 10], ["flat", 20],
-        ["finish"]
+        ["bridge", 14, 0.22], ["flat", 10], ["checkpoint"], ["flat", 6], ["down", 16, 5], ["boost", 6],
+        ["kicker", 8, 2.5, 28], ["gap", 16, -8, -26], ["down", 56, 10, {"ice": true}], ["flat", 12], ["flipgate"],
+        ["flat", 6], ["bridge", 18, 0.25], ["flat", 8], ["down", 12, 3], ["bridge", 14, 0.22], ["flat", 10],
+        ["flat", 20], ["finish"]
       ]
     },
     {
       "name": "Loop-de-Loop",
-      "stars": [41, 43],
+      "stars": [37.5, 41.5],
       "track": [
-        ["flat", 4], ["down", 20, 5], ["flat", 4], ["boost", 8], ["loop", 4], ["flat", 12], ["down", 14, 4],
-        ["kicker", 8, 2, 24], ["gap", 14, -5, -20], ["down", 34, 5], ["flat", 6], ["boost", 8], ["loop", 4.5],
-        ["flat", 10], ["up", 14, 4], ["flat", 4], ["down", 18, 6, {"ice": true}], ["flat", 4], ["boost", 8],
-        ["loop", 5], ["flat", 8], ["kicker", 8, 2, 24], ["gap", 16, -8, -26], ["down", 52, 9], ["flat", 6],
-        ["boost", 6], ["loop", 4.5], ["flat", 6], ["checkpoint"], ["flat", 8], ["down", 18, 5, {"ice": true}],
-        ["flat", 10, {"ice": true}], ["up", 14, 4, {"ice": true}], ["flat", 20], ["flat", 6], ["checkpoint"],
-        ["flat", 6], ["down", 16, 5], ["kicker", 8, 2.5, 28], ["gap", 16, -8, -26], ["down", 56, 10, {"ice": true}],
-        ["flat", 12], ["flipgate"], ["checkpoint"], ["flat", 22], ["down", 26, 7], ["kicker", 9, 2.6, 28],
-        ["gap", 19, -8, -26], ["down", 44, 9], ["flat", 24], ["up", 20, 7], ["flat", 5], ["kicker", 7, 2, 28],
-        ["gap", 24, -18, -34], ["down", 48, 13], ["flat", 16], ["up", 20, 7], ["flat", 5], ["kicker", 7, 2, 28],
-        ["gap", 24, -18, -34], ["down", 48, 13], ["flat", 16], ["finish"]
+        ["flat", 4], ["down", 20, 5], ["flat", 4], ["boost", 8], ["loop", 4], ["flat", 12], ["checkpoint"],
+        ["down", 14, 4], ["kicker", 8, 2, 24], ["gap", 14, -5, -20], ["down", 34, 5], ["flat", 6], ["boost", 8],
+        ["loop", 4.5], ["flat", 10], ["checkpoint"], ["up", 14, 4], ["flat", 4], ["down", 18, 6, {"ice": true}],
+        ["flat", 4], ["boost", 8], ["loop", 5], ["flat", 10], ["boost", 6], ["kicker", 8, 2, 24], ["gap", 16, -8, -26],
+        ["down", 52, 9], ["flat", 6], ["boost", 6], ["loop", 4.5], ["flat", 6], ["checkpoint"], ["flat", 8],
+        ["down", 18, 5, {"ice": true}], ["flat", 10, {"ice": true}], ["up", 14, 4, {"ice": true}], ["flat", 20],
+        ["flat", 6], ["checkpoint"], ["flat", 6], ["down", 16, 5], ["boost", 6], ["kicker", 8, 2.5, 28],
+        ["gap", 16, -8, -26], ["down", 56, 10, {"ice": true}], ["flat", 12], ["flipgate"], ["checkpoint"],
+        ["flat", 22], ["down", 26, 7], ["kicker", 9, 2.6, 28], ["gap", 19, -8, -26], ["down", 44, 9], ["flat", 24],
+        ["up", 20, 7], ["flat", 5], ["kicker", 7, 2, 28], ["gap", 24, -18, -34], ["down", 48, 13], ["flat", 16],
+        ["up", 20, 7], ["flat", 5], ["kicker", 7, 2, 28], ["gap", 24, -18, -34], ["down", 48, 13], ["flat", 16],
+        ["finish"]
       ]
     },
     {
       "name": "Double Twist",
-      "stars": [30.5, 32.5],
+      "stars": [31, 34.5],
       "track": [
         ["flat", 4], ["down", 22, 6], ["boost", 8], ["loop", 4.5], ["flat", 4], ["boost", 6], ["loop", 4.5],
-        ["flat", 10], ["bridge", 18, 0.25], ["flat", 8], ["kicker", 8, 2.5, 28], ["gap", 18, -8, -26],
-        ["down", 40, 7, {"ice": true}], ["flat", 6], ["checkpoint"], ["up", 16, 5], ["flat", 4],
+        ["flat", 4], ["checkpoint"], ["flat", 8], ["bridge", 18, 0.25], ["flat", 8], ["kicker", 8, 2.5, 28],
+        ["gap", 18, -8, -26], ["down", 40, 7, {"ice": true}], ["flat", 6], ["checkpoint"], ["up", 16, 5], ["flat", 4],
         ["down", 16, 5, {"ice": true}], ["boost", 8], ["loop", 5], ["flat", 4], ["bridge", 16, 0.22], ["flat", 4],
         ["checkpoint"], ["flat", 2], ["down", 14, 4], ["kicker", 8, 3, 32], ["gap", 21, -12, -30], ["down", 45, 10],
-        ["flat", 6], ["boost", 6], ["loop", 4.5], ["flat", 14], ["flat", 6], ["bridge", 18, 0.25], ["flat", 8],
+        ["flat", 6], ["boost", 6], ["loop", 4.5], ["flat", 14], ["flat", 6], ["kicker", 6, 1.1, 16],
+        ["gap", 8, -1.5, -10], ["down", 16, 1.5], ["flat", 10], ["flat", 6], ["bridge", 18, 0.25], ["flat", 8],
         ["down", 12, 3], ["bridge", 14, 0.22], ["flat", 10], ["flat", 6], ["boost", 6], ["loop", 4.5], ["flat", 14],
         ["flat", 22], ["checkpoint"], ["flat", 6], ["down", 20, 6], ["boost", 8], ["kicker", 8, 3, 34],
         ["gap", 23, -15, -31], ["down", 46, 11], ["flat", 24], ["flipgate"], ["flat", 10], ["finish"]
@@ -102,35 +105,37 @@
     },
     {
       "name": "Avalanche Run",
-      "stars": [29.5, 33],
+      "stars": [29, 31.5],
       "track": [
         ["flat", 4], ["down", 30, 9, {"ice": true}], ["flat", 10, {"ice": true}], ["kicker", 8, 2.5, 28],
-        ["gap", 18, -8, -26], ["down", 40, 7, {"ice": true}], ["bridge", 20, 0.25], ["flat", 6], ["boost", 8],
-        ["loop", 4.5], ["flat", 8], ["up", 16, 5], ["checkpoint"], ["flat", 6], ["down", 18, 6, {"ice": true}],
-        ["bumps", 20, 0.8, 3, {"ice": true}], ["bridge", 14, 0.2], ["flat", 2], ["bridge", 14, 0.2], ["flat", 6],
-        ["kicker", 8, 2.5, 28], ["gap", 20, -10, -28], ["down", 42, 9], ["flat", 6], ["checkpoint"], ["boost", 8],
-        ["loop", 5], ["flat", 6], ["up", 12, 4, {"ice": true}], ["flat", 6], ["down", 16, 5], ["bridge", 24, 0.22],
-        ["flat", 8], ["kicker", 8, 3, 32], ["gap", 22, -14, -32], ["down", 48, 11, {"ice": true}], ["checkpoint"],
-        ["flat", 6], ["down", 16, 5], ["kicker", 8, 2.5, 28], ["gap", 16, -8, -26], ["down", 56, 10, {"ice": true}],
-        ["flat", 12], ["flipgate"], ["flat", 6], ["boost", 6], ["loop", 4.5], ["flat", 14], ["flat", 22], ["finish"]
+        ["gap", 18, -8, -26], ["down", 40, 7, {"ice": true}], ["bridge", 20, 0.25], ["flat", 6], ["checkpoint"],
+        ["boost", 8], ["loop", 4.5], ["flat", 8], ["up", 16, 5], ["checkpoint"], ["flat", 6],
+        ["down", 18, 6, {"ice": true}], ["bumps", 20, 0.5, 3, {"ice": true}], ["bridge", 14, 0.2], ["flat", 2],
+        ["bridge", 14, 0.2], ["flat", 6], ["kicker", 8, 2.5, 28], ["gap", 20, -10, -28], ["down", 42, 9], ["flat", 6],
+        ["checkpoint"], ["boost", 8], ["loop", 5], ["flat", 6], ["up", 12, 4, {"ice": true}], ["flat", 6],
+        ["down", 16, 5], ["bridge", 24, 0.22], ["flat", 8], ["kicker", 8, 3, 32], ["gap", 22, -14, -32],
+        ["down", 48, 11, {"ice": true}], ["checkpoint"], ["flat", 6], ["down", 16, 5], ["boost", 6],
+        ["kicker", 8, 2.5, 28], ["gap", 16, -8, -26], ["down", 56, 10, {"ice": true}], ["flat", 12], ["flipgate"],
+        ["flat", 6], ["boost", 6], ["loop", 4.5], ["flat", 14], ["flat", 22], ["finish"]
       ]
     },
     {
       "name": "Summit",
-      "stars": [37.5, 40.5],
+      "stars": [36.5, 40.5],
       "track": [
-        ["flat", 4], ["down", 24, 7], ["boost", 8], ["loop", 4.5], ["flat", 8], ["up", 20, 7, {"ice": true}],
-        ["flat", 14], ["kicker", 8, 2.5, 28], ["gap", 20, -9, -26], ["down", 40, 7, {"ice": true}],
-        ["bridge", 18, 0.22], ["flat", 6], ["checkpoint"], ["down", 16, 5], ["boost", 8], ["loop", 5], ["flat", 4],
-        ["boost", 6], ["loop", 4.5], ["flat", 8], ["bumps", 24, 1, 4, {"ice": true}], ["flat", 6], ["up", 18, 6],
-        ["checkpoint"], ["flat", 4], ["bridge", 14, 0.2], ["flat", 2], ["bridge", 14, 0.2], ["flat", 2],
-        ["bridge", 14, 0.2], ["flat", 8], ["down", 20, 7, {"ice": true}], ["kicker", 8, 3, 32], ["gap", 22, -14, -32],
-        ["down", 48, 11], ["flat", 8], ["checkpoint"], ["boost", 8], ["loop", 5.5], ["flat", 6], ["checkpoint"],
-        ["flat", 6], ["down", 18, 6], ["flat", 4], ["kicker", 8, 2.5, 28], ["gap", 21, -10, -28],
-        ["down", 45, 9, {"ice": true}], ["flat", 6], ["flipgate"], ["bridge", 18, 0.25], ["flat", 8], ["down", 12, 3],
-        ["bridge", 14, 0.22], ["flat", 10], ["flat", 6], ["boost", 6], ["loop", 4.5], ["flat", 14], ["checkpoint"],
-        ["flat", 6], ["down", 16, 5], ["kicker", 8, 2.5, 28], ["gap", 16, -8, -26], ["down", 56, 10, {"ice": true}],
-        ["flat", 12], ["flat", 24], ["finish"]
+        ["flat", 4], ["down", 24, 7], ["checkpoint"], ["boost", 8], ["loop", 4.5], ["flat", 8],
+        ["up", 20, 7, {"ice": true}], ["flat", 14], ["kicker", 8, 2.5, 28], ["gap", 20, -9, -26],
+        ["down", 40, 7, {"ice": true}], ["bridge", 18, 0.22], ["flat", 6], ["checkpoint"], ["down", 16, 5],
+        ["boost", 8], ["loop", 5], ["flat", 4], ["boost", 6], ["loop", 4.5], ["flat", 8],
+        ["bumps", 24, 1, 4, {"ice": true}], ["flat", 6], ["up", 18, 6], ["checkpoint"], ["flat", 4],
+        ["bridge", 14, 0.2], ["flat", 2], ["bridge", 14, 0.2], ["flat", 2], ["bridge", 14, 0.2], ["flat", 8],
+        ["down", 20, 7, {"ice": true}], ["kicker", 8, 3, 32], ["gap", 22, -14, -32], ["down", 48, 11], ["flat", 8],
+        ["checkpoint"], ["boost", 8], ["loop", 5.5], ["flat", 6], ["checkpoint"], ["flat", 6], ["down", 18, 6],
+        ["flat", 4], ["kicker", 8, 2.5, 28], ["gap", 21, -10, -28], ["down", 45, 9, {"ice": true}], ["flat", 6],
+        ["flipgate"], ["bridge", 18, 0.25], ["flat", 8], ["down", 12, 3], ["bridge", 14, 0.22], ["flat", 10],
+        ["flat", 6], ["boost", 6], ["loop", 4.5], ["flat", 14], ["checkpoint"], ["flat", 6], ["down", 16, 5],
+        ["kicker", 8, 2.5, 28], ["gap", 16, -8, -26], ["down", 56, 10, {"ice": true}], ["flat", 12], ["flat", 24],
+        ["finish"]
       ]
     }
   ]

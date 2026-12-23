@@ -77,6 +77,9 @@ export function metBits(goals: readonly Goal[], stats: Stats): number {
   return bits
 }
 
+/** How a run's card shows goal `i`: won by this run, won on another day, or still to win. */
+export const goalLook = (have: number, now: number, i: number): "done" | "before" | "open" => ((now >> i) & 1 ? "done" : (have >> i) & 1 ? "before" : "open")
+
 /** A short line for a goal. */
 export function goalText(goal: Goal, format: (n: number) => string = String): string {
   switch (goal.kind) {

@@ -15,13 +15,18 @@ flag; stars come from the time.
 
 Each world brings its things in one at a time, then mixes them. Six buggies
 unlock with stars (handling differs a little; none is bought), each with its own driver: Pip,
-Boing, Bruno, Kit, Moss and Nova.
+Boing, Bruno, Kit, Moss and Nova: a fox, a frog, a bear, a hawk, a mammoth and
+someone from the moon, each with a face that shows how it is going and a way of
+sitting (`headAt` in `src/game/art.ts`).
 
 After three levels the **wild canyons** open: a new level every time, without
 end. Each is built from its number by a seed out of its world's own stretches
 (`src/wild.ts`), and kept only if holding gas finishes it without a crash with its gate open, so
 wild canyon 12 is the same place for every child. When every level is finished,
-Play goes to the next one. The stars won there bring new paints, one after another.
+Play goes to the next one. The stars won there bring new paints, one after another,
+and every dozen canyons or so finds something no level has: a place with its own
+colours, a stretch (spring stairs, a triple loop, a geyser), a second gate and a
+third (`FINDS`). It is named on the card, is there in the next canyon, and stays in the mix.
 
 The game is whole with points or problems turned off. Every paint and wheel
 set is earned by stars or wild canyons, and every sticker by levels finished or stunts landed.
@@ -30,6 +35,7 @@ Where the host has a wallet, points buy a paint or wheel set sooner; a chest
 prices: each item shows what play earns it.
 
 - `src/wild.ts`: the wild canyons. `src/sim/driver.ts`: the simulated drivers.
+- `src/sim/guide.ts`: the buggy that shows how to flip. `src/game/lesson.ts`: when the hand is on a pad, and which.
 - `src/sim/`: the physics and the track. Pure, deterministic, no DOM.
   - `dmath.ts`: the only maths the simulation may use (see Determinism).
   - `track.ts`: level data → segments, planks, platforms, seesaws, springs.
@@ -101,12 +107,27 @@ The handling lives in `src/sim/vehicles.ts` (per buggy) and at the top of
 | `RIDE_BOOST` | sim.ts | how much faster a platform travels when the buggy arrives on it boosting |
 | `JUMP_TICKS`, `PERFECT_AIR_TICKS` | sim.ts | air time that counts as a jump, that a perfect landing needs |
 | `AIM` | sim.ts | how hard the nose turns toward the flight path when nobody leans |
+| `NEARLY`, `ROUND`, `STEADY` | sim.ts | how a flip that has been made comes round by itself: from how near, how fast, how soon it steadies |
+| `FLIP_SLACK` | sim.ts | how far short of a whole turn still is one: a buggy leaves a ramp nose up and lands on a slope nose down |
 | `RESPAWN_TICKS`, `STUCK_TICKS` | sim.ts | crash to checkpoint; seconds stopped before it counts as stuck |
 
-The air control has one rule worth knowing: a button already held when the
-wheels leave the ground does not lean until it is pressed again. Holding gas
-over a jump sails straight, so level 1 is won by holding gas; pressing again
-in the air (or pressing back) flips.
+The air control has two rules worth knowing. A button already held when the
+wheels leave the ground does not lean until it is pressed again: holding gas
+over a jump sails straight, so level 1 is won by holding gas, and pressing back,
+with gas still down or not, flips.
+
+And one press of back is one flip, however long it is held: the lean stops
+where the spin will carry the buggy round to its wheels, and it steadies there
+(`leaning`, `rounding`). Pressing again goes round again. A press let go half
+way is half a flip, on the roof. One held on more than about a third of a second
+past the turn leans too far back and comes down on its tail: no crash, but a
+thump that costs speed and pays no boost (`LET_GO`, `HARD_LANDING`). So the turn
+is the child's to judge, and so is where there is room for one; in the first
+lessons the hand on the pad lifts when it is time (`src/game/press.test.ts`).
+On the ground back is the brake: held with the gas for more than a quarter of a second it
+wastes a stunt's boost and slows the buggy on open road, never on the way to a
+jump, a loop or a climb.
+Leaning forward (gas, pressed again in the air) has no such help.
 
 A change to anything in `src/sim/` that changes a run must bump
 `PHYSICS_VERSION` in `tape.ts` and re-run `npm run solve -- --write`: saved ghosts from
@@ -193,57 +214,77 @@ on a wall. `tools/inspect.ts` draws each run's path over the track.
 
 ### Flip gates
 
-From level 4 on, and once in every wild canyon, a striped bar stands across the
+From level 4 on, and at least once in every wild canyon, a striped bar stands across the
 road after a big jump. A flip landed since the last gate opens it. With none,
 the bar turns the buggy back to the flag before the jump: a few seconds, no
 crash. The gate waits for the landing before it judges, and neither a later
 flag nor the finish is given past a shut one. From every flag, in every buggy,
 a careless child can go on: after a crash every plank is whole, and holds longer
-each time. The pads light up in the air on the way, and after being turned back
-twice any lean in the air is enough, so the gate asks for a try and never for
-perfection. Holding gas and nothing else never opens one.
+each time.
 
-Ten simulated children of each kind, each given four starts: how many finish, and
-how long the middle one took (`node tools/gates.ts`; held by `src/gates.test.ts`).
+A gate is a lesson, never a wall, and the lesson has no words:
 
-| Level | Gates | Gas alone | Careless | Careful |
-|---|---|---|---|---|
-| 1 First Flight | 0 | yes | 100%, 20 s | 100%, 16 s |
-| 2 Big Drop | 0 | yes | 100%, 28 s | 100%, 20 s |
-| 3 Spring Fling | 0 | yes | 100%, 39 s | 100%, 70 s |
-| 4 Bounce Bridge | 1 | no | 80%, 62 s | 100%, 25 s |
-| 5 Rocket Road | 1 | no | 100%, 57 s | 100%, 25 s |
-| 6 Flip Flop | 1 | no | 100%, 68 s | 100%, 26 s |
-| 7 Mesa Hopper | 1 | no | 100%, 60 s | 100%, 36 s |
-| 8 Grand Canyon | 1 | no | 100%, 89 s | 100%, 51 s |
-| 9 Slippy Slopes | 1 | no | 100%, 53 s | 100%, 24 s |
-| 10 Ice Rink | 1 | no | 100%, 69 s | 100%, 31 s |
-| 11 Crumble Crossing | 1 | no | 100%, 61 s | 100%, 34 s |
-| 12 Shaky Planks | 1 | no | 100%, 53 s | 100%, 28 s |
-| 13 Loop-de-Loop | 1 | no | 100%, 78 s | 100%, 42 s |
-| 14 Double Twist | 1 | no | 100%, 59 s | 100%, 32 s |
-| 15 Avalanche Run | 1 | no | 100%, 56 s | 100%, 31 s |
-| 16 Summit | 1 | no | 100%, 71 s | 100%, 43 s |
-| 17 Moonwalk | 1 | no | 100%, 66 s | 100%, 17 s |
-| 18 Crater Hop | 1 | no | 100%, 58 s | 100%, 25 s |
-| 19 Space Ferry | 1 | no | 100%, 75 s | 100%, 33 s |
-| 20 Going Up | 1 | no | 100%, 72 s | 100%, 31 s |
-| 21 Tip Top | 1 | no | 100%, 72 s | 100%, 23 s |
-| 22 Rocket Garden | 1 | no | 100%, 68 s | 100%, 25 s |
-| 23 Star Bridge | 1 | no | 100%, 62 s | 100%, 33 s |
-| 24 Moon Grand Prix | 1 | no | 100%, 79 s | 100%, 31 s |
+- Turned back once, a hand presses the free pad in the air, and a second buggy
+  leaves the flag beside the child's own and turns over in the jump
+  (`Guide`: it drives ahead in secret, a little each frame, to find when to press).
+- Turned back twice, any lean in the air is enough.
+- Turned back four times, the bar goes up by itself.
 
-### Star times
+How often is kept in the save (`miss`), so the help goes on where it was, on the
+next try and the next day. A flip takes it back to none; a bar that went up by
+itself leaves the next gate two turns nearer to it.
+
+Ten simulated children of each kind, one start each: how many get to the flag,
+their stars on average (0 for not getting there), and the middle one's time
+(`node tools/gates.ts`; held by `src/fair.test.ts`: on every level the careful
+one's stars beat everyone's, and a learning child's, who flips one jump in three,
+beat every one of ten ways of not thinking, a start and a minute).
+The shared `thinkingPays` is not used: its careless child takes a random pedal
+nearly half the time, on the road too, and no child drives like that.
+
+| Level | Holds gas | Best with no thought | Careless | Learning | Careful |
+|---|---|---|---|---|---|
+| 1 First Flight | 10, 2.0★, 20 s | holds gas: 10, 2.0★, 20 s | 9, 1.8★, 21 s | 10, 2.2★, 18 s | 10, 3.0★, 16 s |
+| 2 Big Drop | 10, 2.0★, 28 s | holds gas, back in every jump to the ground: 9, 2.3★, 24 s | 10, 1.8★, 28 s | 10, 2.6★, 25 s | 10, 2.8★, 26 s |
+| 3 Spring Fling | 10, 2.0★, 34 s | holds gas: 10, 2.0★, 34 s | 10, 1.5★, 49 s | 10, 2.0★, 34 s | 10, 2.5★, 31 s |
+| 4 Bounce Bridge | 10, 1.0★, 53 s | holds gas: 10, 1.0★, 53 s | 9, 0.9★, 53 s | 10, 2.0★, 29 s | 10, 2.5★, 25 s |
+| 5 Rocket Road | 10, 1.0★, 50 s | holds gas: 10, 1.0★, 50 s | 9, 0.9★, 47 s | 10, 1.5★, 33 s | 10, 2.1★, 25 s |
+| 6 Flip Flop | 10, 1.0★, 58 s | holds gas: 10, 1.0★, 58 s | 10, 1.0★, 59 s | 10, 1.8★, 31 s | 10, 2.6★, 26 s |
+| 7 Mesa Hopper | 10, 1.0★, 60 s | holds gas: 10, 1.0★, 60 s | 9, 0.9★, 69 s | 10, 1.5★, 37 s | 10, 2.6★, 29 s |
+| 8 Grand Canyon | 10, 1.0★, 82 s | holds gas: 10, 1.0★, 82 s | 9, 0.9★, 83 s | 10, 2.0★, 42 s | 10, 2.8★, 37 s |
+| 9 Slippy Slopes | 10, 1.0★, 63 s | holds gas: 10, 1.0★, 63 s | 10, 1.0★, 56 s | 10, 1.4★, 36 s | 10, 2.5★, 23 s |
+| 10 Ice Rink | 10, 1.0★, 64 s | holds gas: 10, 1.0★, 64 s | 9, 0.9★, 64 s | 10, 1.4★, 40 s | 10, 2.7★, 26 s |
+| 11 Crumble Crossing | 10, 1.0★, 73 s | holds gas: 10, 1.0★, 73 s | 10, 1.0★, 68 s | 10, 1.6★, 53 s | 10, 3.0★, 34 s |
+| 12 Shaky Planks | 10, 1.0★, 53 s | holds gas: 10, 1.0★, 53 s | 9, 0.9★, 52 s | 10, 1.7★, 29 s | 10, 2.9★, 26 s |
+| 13 Loop-de-Loop | 10, 1.0★, 65 s | holds gas, back a second on and a second off: 10, 1.2★, 59 s | 10, 1.0★, 66 s | 10, 1.5★, 45 s | 10, 2.5★, 38 s |
+| 14 Double Twist | 10, 1.0★, 61 s | holds gas, back a second on and a second off: 10, 1.4★, 39 s | 10, 1.0★, 61 s | 10, 1.7★, 34 s | 10, 2.2★, 32 s |
+| 15 Avalanche Run | 10, 1.0★, 55 s | holds gas, back a second and a half on and off: 10, 1.1★, 33 s | 9, 0.9★, 55 s | 10, 1.9★, 31 s | 10, 2.4★, 30 s |
+| 16 Summit | 10, 1.0★, 68 s | holds gas: 10, 1.0★, 68 s | 10, 1.0★, 69 s | 10, 1.7★, 40 s | 10, 2.9★, 36 s |
+| 17 Moonwalk | 10, 1.0★, 60 s | holds gas, back a second on and a second off: 9, 1.1★, 34 s | 10, 1.0★, 61 s | 10, 1.4★, 32 s | 10, 2.9★, 19 s |
+| 18 Crater Hop | 10, 1.0★, 61 s | holds gas, back a second on and a second off: 10, 1.1★, 66 s | 10, 1.0★, 72 s | 10, 1.4★, 49 s | 10, 2.4★, 27 s |
+| 19 Space Ferry | 10, 1.0★, 70 s | holds gas: 10, 1.0★, 70 s | 10, 1.0★, 71 s | 10, 1.5★, 47 s | 10, 2.4★, 42 s |
+| 20 Going Up | 10, 1.0★, 67 s | holds gas, back a second and a half on and off: 10, 1.1★, 72 s | 10, 1.0★, 73 s | 10, 1.4★, 44 s | 10, 2.8★, 32 s |
+| 21 Tip Top | 10, 1.0★, 68 s | holds gas, back a second on and a second off: 10, 1.3★, 36 s | 10, 1.0★, 63 s | 10, 2.1★, 32 s | 10, 2.4★, 26 s |
+| 22 Rocket Garden | 10, 1.0★, 58 s | holds gas: 10, 1.0★, 58 s | 10, 1.0★, 58 s | 10, 1.3★, 40 s | 10, 2.3★, 27 s |
+| 23 Star Bridge | 10, 1.0★, 79 s | lets go every two seconds: 10, 1.5★, 52 s | 10, 1.0★, 71 s | 10, 1.9★, 42 s | 10, 2.8★, 35 s |
+| 24 Moon Grand Prix | 10, 1.0★, 71 s | holds gas: 10, 1.0★, 71 s | 10, 1.0★, 72 s | 10, 1.5★, 49 s | 10, 2.7★, 31 s |
+| 1 Rumble Mesa | 10, 1.0★, 46 s | holds gas: 10, 1.0★, 46 s | 9, 0.9★, 44 s | 10, 1.6★, 20 s | 10, 2.2★, 19 s |
+| 2 Thunder Drop | 10, 1.0★, 51 s | holds gas, back a second and a half on and off: 10, 1.1★, 27 s | 10, 1.0★, 51 s | 10, 2.3★, 22 s | 10, 2.9★, 20 s |
+| 3 Tumble Run | 10, 1.0★, 68 s | holds gas, taps back: 10, 1.4★, 45 s | 9, 0.9★, 68 s | 10, 1.7★, 30 s | 9, 2.5★, 28 s |
+| 4 Sleepy Pass | 10, 1.0★, 54 s | holds gas, back a second on and a second off: 10, 1.1★, 41 s | 10, 1.0★, 54 s | 10, 1.8★, 27 s | 10, 3.0★, 23 s |
+| 5 Wobbly Bend | 10, 1.0★, 48 s | lets go every two seconds: 10, 1.2★, 35 s | 10, 1.0★, 48 s | 10, 2.1★, 20 s | 10, 2.6★, 17 s |
+| 6 Whistling Lookout | 10, 1.0★, 70 s | holds gas: 10, 1.0★, 70 s | 9, 0.9★, 70 s | 10, 1.8★, 42 s | 9, 2.3★, 25 s |
 
 Two simulated drivers play each level through the real physics
 (`src/sim/driver.ts`). One only holds gas, with the flip gates standing open. The other holds gas on the ground
 and, in each jump, picks one lean (which way, how long) that should land, with
 its timing up to 90 ms off.
 
-- **Three stars**: the flipping driver's third best of eight runs and 0.3 s,
+- **Three stars**: the flipping driver's fourth best of eight runs and 0.3 s,
   rounded up to the half second; and two seconds or more under two stars.
 - **Two stars**: on the first three levels, the gas-only run with a quarter to
-  spare. From level 4, just under the gas-only run: a flip or two earns it.
+  spare. From level 4, and in every wild canyon, just under the gas-only run with
+  its gates open: a flip or two earns it, and holding gas never does.
 
 So flipping is what wins. Every run is seeded, so the same commit always gives the
 same proofs and star times.
@@ -264,9 +305,12 @@ the score where play is, how fast and what happened; the engine, tyres and wind
 are the game's own, quiet under the band, the engine's idle in key.
 
 The camera leads the buggy and pulls back as speed builds. Before a gap, a
-ferry or a lift it pulls back and leads until the far side is on screen, so a
-child sees where a platform goes, and where to land, before committing; on an
-upright phone too. Platforms are thick decks in the world's own rock, with
+ferry or a lift it pulls back and leads toward the far side, so a child sees
+where a platform goes, and where to land. It never pulls back so far that the
+buggy is a speck, and held sideways the buggy always keeps to the right of the
+menu button (`src/deadends.test.ts`): 56 px long at least on an upright screen, where the far side
+of a wide gap comes into view in the air (`src/game/camera.test.ts`). At the
+flag it rests on the arch, and the buggy slides to a stop beside it. Platforms are thick decks in the world's own rock, with
 chevrons at their ends and a shadow under them.
 
 Reduced motion: no screen shake, no flashes, a calmer camera. Sound off is
@@ -277,30 +321,65 @@ pedal held two seconds with nothing moving, or gas held eight seconds without
 new ground, sends the buggy back to its checkpoint (`src/deadends.test.ts` stops it near every edge
 and along the ice). The camera never lets the buggy leave the frame.
 
-Until the first flip the two pads light up in the air. Calls after a stunt come
-from decks of a dozen or more, none again until the others are used
-(`src/game/calls.ts`); small clean landings are heard, not called. Behind the
+Until the first flip a hand presses the pad the thumb is not on, in every jump
+with time to turn over, and lifts when the flip is made: a child who does just
+what it shows flips in the first level's first jump (`src/game/lesson.test.ts`).
+Calls after a stunt, at a flag, at a gate and at the end come from bags of a
+dozen or more, none again until the others are used (`src/game/calls.ts`);
+small clean landings are heard, not called. Crashes, gates that open, gates
+that stay shut and finishes each look a dozen ways (`src/game/shows.ts`). Behind the
 title the child's own buggy drives the next level.
 
 ## The simulated career
 
 `npm run career -- --table`: a session is two minutes, one a day, with no
-points and no problems. Each cell is levels finished, stars, wild canyons, and
-new things so far (a level, a world, a buggy, a paint, wheels, a sticker).
+points and no problems, Play and Next and nothing else. Every run is really
+driven, the canyons too, and every session opens the game again on the save the
+last one stored (`simulateVisits`). "New since" leaves out stars and canyons.
 
-| Session | Presses anything in the air | Flips one jump in three | Flips wherever one fits |
-|---|---|---|---|
-| 1 | 3, 5★, 0, 9 | 4, 8★, 0, 11 | 4, 11★, 0, 13 |
-| 5 | 8, 10★, 0, 18 | 12, 20★, 0, 27 | 13, 33★, 0, 31 |
-| 10 | 16, 18★, 0, 30 | 21, 31★, 0, 39 | 24, 55★, 4, 49 |
-| 20 | 24, 26★, 11, 45 | 24, 35★, 21, 50 | 24, 55★, 35, 55 |
-| 50 | 24, 26★, 101, 53 | 24, 35★, 111, 57 | 24, 55★, 125, 62 |
-| 100 | 24, 26★, 251, 58 | 24, 35★, 261, 63 | 24, 55★, 275, 68 |
+presses anything in the air
 
-The first eight sessions each bring something new, and never ten in a row
-bring nothing (the longest is nine, late on), not counting that every
-wild canyon is a new level. Held by `src/career.test.ts`. The simulated child
-takes the first stars it gets and moves on; going back for more is not counted.
+| Session | level | world | buggy | wild canyons | place | stretch | gates | paint | wheels | sticker | star | canyon | New since |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 3 | 1 | 2 | 1 | 0 | 0 | 0 | 3 | 1 | 3 | 5 | 0 | 8 |
+| 5 | 10 | 2 | 3 | 1 | 0 | 0 | 0 | 4 | 2 | 5 | 12 | 0 | 13 |
+| 10 | 20 | 3 | 4 | 1 | 0 | 0 | 0 | 5 | 3 | 6 | 22 | 0 | 15 |
+| 20 | 24 | 3 | 4 | 1 | 1 | 2 | 0 | 10 | 3 | 6 | 26 | 17 | 12 |
+| 50 | 24 | 3 | 4 | 1 | 3 | 4 | 1 | 14 | 3 | 6 | 26 | 62 | 9 |
+| 100 | 24 | 3 | 4 | 1 | 6 | 6 | 2 | 18 | 3 | 6 | 26 | 127 | 10 |
+
+The longest wait for something new: 8 sessions.
+
+tries a flip in one jump in three
+
+| Session | level | world | buggy | wild canyons | place | stretch | gates | paint | wheels | sticker | star | canyon | New since |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 3 | 1 | 2 | 1 | 0 | 0 | 0 | 3 | 1 | 3 | 7 | 0 | 8 |
+| 5 | 14 | 3 | 4 | 1 | 0 | 0 | 0 | 6 | 3 | 6 | 28 | 0 | 23 |
+| 10 | 24 | 3 | 5 | 1 | 0 | 1 | 0 | 9 | 3 | 6 | 45 | 3 | 15 |
+| 20 | 24 | 3 | 5 | 1 | 1 | 2 | 1 | 15 | 3 | 6 | 45 | 25 | 9 |
+| 50 | 24 | 3 | 5 | 1 | 4 | 5 | 1 | 20 | 3 | 6 | 45 | 82 | 11 |
+| 100 | 24 | 3 | 5 | 1 | 8 | 7 | 2 | 24 | 3 | 6 | 45 | 166 | 11 |
+
+The longest wait for something new: 9 sessions.
+
+flips wherever there is room
+
+| Session | level | world | buggy | wild canyons | place | stretch | gates | paint | wheels | sticker | star | canyon | New since |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 4 | 2 | 2 | 1 | 0 | 0 | 0 | 4 | 2 | 4 | 11 | 0 | 13 |
+| 5 | 16 | 3 | 5 | 1 | 0 | 0 | 0 | 7 | 3 | 6 | 38 | 0 | 22 |
+| 10 | 24 | 3 | 6 | 1 | 0 | 1 | 0 | 12 | 4 | 6 | 56 | 8 | 16 |
+| 20 | 24 | 3 | 6 | 1 | 2 | 3 | 1 | 18 | 4 | 6 | 56 | 38 | 11 |
+| 50 | 24 | 3 | 6 | 1 | 6 | 6 | 2 | 24 | 4 | 6 | 56 | 118 | 14 |
+| 100 | 24 | 3 | 6 | 1 | 8 | 7 | 2 | 30 | 4 | 6 | 56 | 242 | 9 |
+
+The longest wait for something new: 8 sessions.
+
+Something new in each of the first ten sessions, and to the fiftieth never ten in a
+row without, nor ten with nothing but paint, for all three. Held by
+`src/career.test.ts`. The simulated child takes the first stars it gets and
+moves on; going back for more is not counted.
 
 ## Rooms
 
@@ -318,7 +397,11 @@ clamped, so a bad message draws nothing strange.
   has loaded, or where saves are not kept. Ownership is read through one
   function, `Seam.owned()`, ready to take the host's own list.
 - Nothing is stored before the load resolves, and the save's revision never
-  goes down.
+  goes down. The save is a `defineSave` of the shared part: what a visit has not
+  touched follows the kept save (`src/save.test.ts` runs every field through two
+  visits, a refused store and a failed load).
+- What was won and not yet shown (a sticker from the tenth stunt, in the middle
+  of a run) waits in the save, `news`, until a card has named it.
 - Offers come only between levels. One not answered goes quietly; nothing is
   reported after time-up; a `declined` or `unavailable` answer gives the offer
   back. On return the results card says what the answer meant, popping in
@@ -326,10 +409,14 @@ clamped, so a bad message draws nothing strange.
   time`), or, for a wrong answer, "The chest stays shut" (or "The clock runs on
   as it was") where the offer was.
 - A run that has passed a checkpoint is kept there (its inputs, replayed), so
-  when time runs out or the page closes, Play goes on from that flag.
+  when time runs out or the page closes, Play goes on from that flag. One kept
+  on the roads before physics 7 is driven again on the new road: if it still
+  takes a flag on its very last tick it goes on from there; if not, the road
+  starts afresh, with a sign at its start that shows a road just made.
 - A finish is saved, reported and its round ended on the tick the flag is
   crossed; the flourish and the card follow. The card ignores presses for a
-  moment, so a thumb still driving does not answer it (`src/game/guard.ts`).
+  moment, so a thumb still driving does not answer it (`src/game/guard.ts`). On
+  every other screen the second tap of a double tap does nothing (`Settle`, a shared part).
 - The game names no amount of time or points of its own: added time is the
   host's `secondsAdded` with a clock; prices and the balance are the host's
   bare numbers beside the coin.
@@ -353,13 +440,17 @@ clamped, so a bad message draws nothing strange.
   tabs and its ✕; under 460 px tall the header is one row and each screen's
   parts sit side by side (the logo beside Play, the buggy beside its shelf,
   the run's time beside what to do next, the menu's buttons in a row). The
-  garage shows one shelf at a time (Buggy, Paint, Wheels, Stickers).
+  garage shows one shelf at a time (Buggy, Paint, Wheels, Stickers), and the
+  paints, over fifty in the end, a page at a time.
   `npm run layout` (also run by `npm run accept`) mounts the built game in the
   development host and walks every screen (title, levels, each garage shelf, a
   run, a run under the host's pause, the menu, results with an offer, the end
-  card) at 832x340, 667x331, 568x276, 384x788, 320x524, 1280x756 and 768x980.
-  It fails if a control is cut off or under 44 px, if two controls overlap,
-  or if text leaves the frame or the control it belongs to. Screenshots land
-  in `.check/layout/`.
+  card) at 832x340, 667x331, 568x276, 384x788, 320x524, 1280x756 and 768x980,
+  with a new child's save, one from after a first session and one with
+  everything won. It fails if a control is cut off or under 44 px, if two
+  controls overlap, or if text is cut short, or leaves the frame or the control
+  it belongs to. Then it taps every button twice at five sizes, watches the
+  hand on the way to a shut gate, and holds the six buggies' outlines against
+  each other. Screenshots land in `.check/layout/`.
 - Hosts own pause and closing. The in-level menu offers Restart and Levels and
   hushes the engine while open; Escape on the home screen does nothing.

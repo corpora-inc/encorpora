@@ -445,8 +445,10 @@ test("every press in a run gets an answer: at the road's edge, in the air, on a 
     for (const [name, world] of cases) {
       world.input(action)
       // The early right move of a lesson waits for its spot: it is answered there.
-      const seen = [...world.drain(), ...(name === "a lesson" ? frames(world, 0.4) : [])]
-      assert.ok(seen.length > 0, `${action}, ${name}: nothing`)
+      // A jump in the air is kept a moment, and answered on landing or when the moment has gone.
+      const waits = name === "a lesson" || (action === "jump" && (name === "rising" || name === "falling"))
+      const seen = [...world.drain(), ...(waits ? frames(world, 0.4) : [])]
+      assert.ok(seen.some((e) => !["star", "land", "cleared"].includes(e.type)), `${action}, ${name}: nothing`)
     }
   }
 })
@@ -480,4 +482,26 @@ test("every ring begins full and falls from the first moment", () => {
     }
     assert.ok(last < 1, name)
   }
+})
+
+test("a press that moves the runner never sounds like one that does not", () => {
+  const early = new World({ seed: 1, learned: [...ALL] })
+  early.input("jump")
+  until(early, (w) => w.runner.vy < 0 && w.runner.y < 0.3)
+  early.drain()
+  early.input("jump")
+  const landed = frames(early, 0.4)
+  assert.ok(landed.some((e) => e.type === "jump"))
+  assert.ok(!landed.some((e) => e.type === "nudge"), "kept, and used")
+  const dive = new World({ seed: 1, learned: [...ALL] })
+  dive.input("jump")
+  frames(dive, 0.2)
+  dive.input("slide")
+  const down = frames(dive, 0.3)
+  assert.ok(down.some((e) => e.type === "dive") && !down.some((e) => e.type === "nudge"))
+  const lost = new World({ seed: 1, learned: [...ALL] })
+  lost.input("jump")
+  frames(lost, 0.05)
+  lost.input("jump")
+  assert.equal(frames(lost, 0.4).filter((e) => e.type === "nudge").length, 1, "nothing came of it: one rustle")
 })

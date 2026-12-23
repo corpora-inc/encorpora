@@ -7,7 +7,7 @@ import { test } from "node:test"
 
 import { CHAIN_TICKS, DROP_COOLDOWN, Game, type GameEvent, MAGIC_FULL, MATCH_MOST, OVERFLOW_TICKS, ROAR_TICKS, type TrickKind, TRICKS } from "./game.ts"
 import { DAILY_GOALS, dailyFor, fair, TWISTS } from "./daily.ts"
-import { GOALS, goalsOf, goalText, met, metBits, PER_SET, SETS, setOf, starsIn } from "./goals.ts"
+import { GOALS, goalLook, goalsOf, goalText, met, metBits, PER_SET, SETS, setOf, starsIn } from "./goals.ts"
 import { jarById, JARS } from "./jars.ts"
 import { DRAGON, DRAGON_POINTS, EGG, KINDS, kindOf, radiusOf } from "./kinds.ts"
 import { TICK_HZ } from "./physics.ts"
@@ -533,4 +533,32 @@ test("two by two stays two by two after a break", () => {
     const all = [...first, ...Array.from({ length: 12 - drops }, () => serve(again))]
     for (let i = 0; i < 12; i += 2) assert.equal(all[i], all[i + 1], all.join(" "))
   }
+})
+
+test("what luck sets off pays its face value and says so; what was aimed is multiplied, and says so", () => {
+  let lucky = 0
+  let aimed = 0
+  for (let seed = 1; seed <= 6; seed++) {
+    const game = new Game({ jar: jarById("pantry"), seed })
+    const pilot = new Pilot("clumsy", seed)
+    for (let i = 0; i < 60 * 120 && !game.over; i++) {
+      pilot.play(game, 1 / 60)
+      game.update(1 / 60)
+      for (const e of game.events) {
+        if (e.type !== "merge") continue
+        assert.equal(e.points, kindOf(e.tier).points * e.mult)
+        if (!e.aimed) assert.equal(e.mult, 1)
+        if (e.chain < 3) continue
+        if (e.aimed) aimed += 1
+        else lucky += 1
+      }
+      game.events.length = 0
+    }
+  }
+  assert.ok(lucky > 0 && aimed > 0, `long chains: ${lucky} lucky, ${aimed} aimed`)
+})
+
+test("a run's card shows gold only for what this run did", () => {
+  assert.deepEqual([0, 1, 2].map((i) => goalLook(0b111, 0, i)), ["before", "before", "before"], "all won, and a run of nothing")
+  assert.deepEqual([0, 1, 2].map((i) => goalLook(0b011, 0b010, i)), ["before", "done", "open"])
 })

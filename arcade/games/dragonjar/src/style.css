@@ -749,7 +749,10 @@ button:disabled {
   text-align: center;
   font-weight: 900;
   font-size: 22px;
-  white-space: nowrap;
+  line-height: 1.1;
+  min-width: 0;
+  /* A long name takes two lines before it pushes Close out of its corner. */
+  text-wrap: balance;
 }
 .bar .tabs {
   flex: 1;
@@ -833,6 +836,8 @@ button:disabled {
   overflow: hidden;
 }
 .jar-card .jar-art {
+  --pic-w: 92px;
+  --pic-h: 100px;
   flex: 0 1 auto;
   min-height: 0;
   max-width: 100%;
@@ -1093,6 +1098,10 @@ button.page.along {
   background: var(--panel);
   box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.14) inset;
 }
+.page .page-art {
+  --pic-w: 56px;
+  --pic-h: 56px;
+}
 .page.dragon:not(.unknown) {
   box-shadow: 0 0 0 2px var(--gold) inset, 0 0 16px rgba(255, 207, 74, 0.45);
 }
@@ -1105,20 +1114,12 @@ button.page.along {
 .page.unknown .page-name {
   color: var(--soft);
 }
+/* How many, under the creature's name and never on the creature. */
 .page-count {
-  position: absolute;
-  right: 6px;
-  top: 4px;
   font-weight: 800;
   font-size: 11px;
+  line-height: 1;
   color: var(--gold);
-}
-/* How many, beside the creature and never on it. */
-@media (max-width: 380px) {
-  .page-count {
-    position: static;
-    line-height: 1;
-  }
 }
 @media (max-width: 380px) {
   .book-grid {
@@ -1142,6 +1143,15 @@ button.page.along {
   }
   .page-name {
     font-size: 11px;
+  }
+}
+@media (max-height: 360px) {
+  .page {
+    padding: 3px 2px;
+  }
+  .page .page-art {
+    --pic-w: 32px;
+    --pic-h: 32px;
   }
 }
 @media (max-height: 300px) {
@@ -1168,6 +1178,32 @@ button.page.along {
 
 /* An upright tablet: room for everything to be big. */
 @media (min-width: 700px) and (min-height: 900px) {
+  .jar-grid {
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+    align-content: stretch;
+    gap: 16px;
+  }
+  .jar-card {
+    gap: 8px;
+  }
+  .jar-card .jar-art {
+    --pic-h: 178px;
+    --pic-w: 164px;
+  }
+  .book-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: repeat(4, minmax(0, 1fr));
+    align-content: stretch;
+    gap: 14px;
+  }
+  .page {
+    justify-content: center;
+    gap: 8px;
+  }
+  .page .page-art {
+    --pic-w: 128px;
+    --pic-h: 128px;
+  }
   .wardrobe-hero canvas {
     --pic-w: 300px;
     --pic-h: 317px;
@@ -1187,6 +1223,61 @@ button.page.along {
   .shelf-side .swatch .earn {
     font-size: 16px;
     padding: 3px 10px;
+  }
+}
+
+/* A tablet or a laptop on its side: the jars in two rows, the Book in three, as big as the screen allows. */
+@media (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 1/1) {
+  .jar-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    align-content: stretch;
+    max-width: 1080px;
+  }
+  .jar-card .jar-art {
+    --pic-h: clamp(110px, 21vh, 200px);
+    --pic-w: auto;
+  }
+  .book-grid {
+    /* Ten creatures in two rows of five, and the six dragons in a row of their own. */
+    grid-template-columns: repeat(30, minmax(0, 1fr));
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+    align-content: stretch;
+    max-width: 1080px;
+    gap: 12px;
+  }
+  .page {
+    grid-column: span 6;
+  }
+  .page.dragon {
+    grid-column: span 5;
+  }
+  .page {
+    justify-content: center;
+    gap: 6px;
+  }
+  .page .page-art {
+    --pic-w: clamp(80px, 14vh, 128px);
+    --pic-h: clamp(80px, 14vh, 128px);
+  }
+}
+/* Big cards, big words. */
+@media (min-width: 700px) and (min-height: 600px) {
+  .jar-name {
+    font-size: 21px;
+  }
+  .jar-meta {
+    font-size: 18px;
+    gap: 10px;
+  }
+  .jar-once {
+    font-size: 16px;
+  }
+  .page-name {
+    font-size: 17px;
+  }
+  .page-count {
+    font-size: 15px;
   }
 }
 
@@ -1478,6 +1569,14 @@ button.page.along {
 }
 .goal-row.done {
   color: var(--cream);
+}
+/* Won on another day: still the child's, a gold star like the rest, only quieter than one this run won. Never fainter than a star still to win. */
+.goal-row.before {
+  color: var(--cream);
+}
+.star.was {
+  background: var(--gold);
+  opacity: 0.62;
 }
 .goal-row.fresh .star {
   animation: pop 520ms ease-out both;
@@ -2001,9 +2100,24 @@ button.page.along {
 }
 /* Read on any sky: a dark plate behind the words. */
 .call-plate {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   padding: 3px 16px 5px;
   border-radius: 999px;
   background: rgba(28, 10, 48, 0.66);
+}
+.call-plate.two {
+  border-radius: 20px;
+  line-height: 1.15;
+}
+/* It was aimed, and it paid: gold, like the points and the glow. */
+.call-plate.gold {
+  color: var(--gold);
+  box-shadow: 0 0 0 2px var(--gold) inset, 0 0 18px rgba(255, 207, 74, 0.5);
+}
+.call-more {
+  font-size: 15px;
 }
 .hud-call.big {
   font-size: clamp(24px, 6.4vmin, 44px);
@@ -2101,7 +2215,7 @@ button.page.along {
 
 /* An upright phone: tabs take a row of their own. */
 @media (max-width: 560px) {
-  .bar {
+  .bar:has(.tabs) {
     flex-wrap: wrap;
     justify-content: space-between;
   }

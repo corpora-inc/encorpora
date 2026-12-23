@@ -16,6 +16,13 @@ export const line = (danger: number): Ink => ({ rgb: [255, 255, 255], a: Number(
 export const AIM: Ink = { rgb: [255, 255, 255], a: 0.85 }
 export const AIM_TWIN: Ink = { rgb: [255, 232, 120], a: 0.98 }
 
+/**
+ * How large a merge's points are written, in the jar's units. What luck set off
+ * is as large as it has always been: a young child's merges are mostly these.
+ * What was aimed is larger, and larger again with what it was multiplied by.
+ */
+export const pointsSize = (aimed: boolean, mult: number): number => (aimed ? 0.6 + Math.min(0.35, mult * 0.06) : 0.61)
+
 /** An ink as it looks over a colour. */
 export const over = (ink: Ink, under: Rgb): Rgb => ink.rgb.map((c, i) => c * ink.a + (under[i] as number) * (1 - ink.a)) as unknown as Rgb
 

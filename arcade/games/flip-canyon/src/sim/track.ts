@@ -125,6 +125,8 @@ export type Track = {
   /** Segment indices by column (CELL metres wide), offset by cellBase. */
   readonly cells: readonly (readonly number[])[]
   readonly cellBase: number
+  /** The highest point of any segment in each column: a buggy flying over it touches nothing there. */
+  readonly cellTops: readonly number[]
   readonly chains: readonly Chain[]
   readonly planks: readonly Plank[]
   readonly movers: readonly Mover[]
@@ -463,11 +465,13 @@ export function buildTrack(level: LevelData, world: { gravity: number }): Track 
     const b = Math.floor(Math.max(s.ax, s.bx) / CELL)
     for (let c = a; c <= b; c++) (cells[c - lo] as number[]).push(index)
   })
+  const cellTops = cells.map((cell) => cell.reduce((top, i) => Math.max(top, (segments[i] as Segment).ay, (segments[i] as Segment).by), Number.NEGATIVE_INFINITY))
 
   return {
     segments,
     cells,
     cellBase: lo,
+    cellTops,
     chains,
     planks,
     movers,

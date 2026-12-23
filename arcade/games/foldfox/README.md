@@ -30,8 +30,12 @@ in the sky. Small detail thins out when the quality governor steps down.
 
 - **One swipe is one move**, however slow and however long. A thumb that stays
   down can swipe again, quickly, after a rest, or by turning back. A tap jumps, and so does a
-  slow press, before it is lifted. A press that can do nothing now (off the
-  road's edge, up on the plane) still gets a lean and a rustle.
+  slow press: after 180 ms if a jump clears the hedge ahead, at the last moment
+  it still can, or else as it is lifted, since with nothing to jump it may yet
+  be a swipe. Until then the runner crouches. One press is one jump, so holding
+  on is no way to play. A press that can do nothing now (off the road's edge, up
+  on the plane) still gets a lean and a rustle, and one that works never does: a
+  jump pressed a moment early is answered when it lands, or when it lapses.
 - **Teaching by play.** A new player's first hedge, arch and pair of walls come
   first. Time eases to a stop at the spot where the move works, a finger shows
   the swipe, and the right move carries on. Any other move is a wobble: a
@@ -64,15 +68,22 @@ in the sky. Small detail thins out when the quality governor steps down.
 - **Missions**, three at a time, each sized to the child's own typical run. One
   held long comes down to the child; any can be swapped for another, free.
   Every three finished raise the rank; the rank multiplies the score.
-- **The wardrobe**: eight animals (by rank), fifteen papers (by stars, then by
-  runs run), eight trails (by sheets folded), nine pals (by pal pieces, never
+- **The wardrobe**: eight animals (by rank), twenty papers (two by stars, twelve
+  by runs run, five as surprises), eight trails (by sheets folded), nine pals (by pal pieces, never
   sold). Each animal has its own body and way of going: the frog hops, the
   penguin waddles and slides on its belly, the bear is broad, the bunny's ears
   stream out in a jump. Every piece is earned by play and kept for good. Where
-  the host has a wallet, points open an animal, paper or trail sooner.
+  the host has a wallet, points open an animal, paper or trail sooner, but for the
+  last five papers.
+- **Surprises.** Five papers have no goal on the shelf, only a gift. When five
+  runs in a row have brought nothing new, no prize, no land, no shape, the fifth
+  brings the first of them; the others take 25 or 30. Every run with a move in
+  it counts, however short (`QUIET` in `src/wardrobe.ts`).
 - **Prizes are seen.** Each is a picture on the run's card, and one that can be
   worn is a button: on, or off again. When time ends the run they are on the end
-  card, and one no card has drawn waits for the next (`tell` in the save). On a
+  card. A run's card shows four, or three on the narrowest phones, the rank among
+  them if it rose, this run's own first; the end card shows five. What no card has drawn waits for the next
+  (`tell` in the save) and is not worn before it. On a
   shelf the child has never chosen from, the newest piece is worn, so whoever
   only taps Run sees what they won. A pal joins the run it is finished in. A
   twinkle marks the wardrobe, the shelf and the piece until they are looked at.
@@ -87,11 +98,17 @@ in the sky. Small detail thins out when the quality governor steps down.
 
 The score is *Paper Road* ([`parts/music/scores/foldfox.ts`](../../parts/music/scores/foldfox.ts)):
 the five steps of Okinawa in pure fifths, a picked lute, bamboo, wooden slats,
-and paper folded on the beat. `src/game/sound.ts` puts play in its words: a
-state for each group of lands, for folding, for each shape, for a crash, a
+and paper folded on the beat. Each of the eight lands has its own tuning, home
+note, ground, tune and lead: a street with one zither, a flute over long
+pulls, bamboo in the snow, tines in the harmonics of one string, thumb keys in
+three, three and two, two rows of bells, two flutes a bar apart.
+The pace is the road's: it rises a fifth with the speed and never falls from one
+land to the next. Folding and the folded shapes keep the land's own scale.
+`src/game/sound.ts` puts play in the score's words: a state for each land, for
+folding, for each shape, for a crash, a
 choice, the card and the shelf; how fast the run is, how close the next thing
 is and how far into the land; and every move, in key. A row of stars climbs the
-scale. The music is calm before a problem is asked for. The game makes no sound
+scale, and the jumps play the land's own tune, a note each. The music is calm before a problem is asked for. The game makes no sound
 of its own.
 
 ## Problems
@@ -115,20 +132,21 @@ whole.
 
 ## Simulated children
 
-Three children (`src/sim/child.ts`) play five runs a session through the
+Five children (`src/sim/child.ts`) play five runs a session through the
 game's real save, missions and rules, with no points and no problems
 (`src/career.ts`). They are the game's autopilot, made late and now and then
 not answering at all.
 
-| Child | Typical run, sessions 1 to 10, then 40 to 50 | First session | Longest wait for something new before the 50th |
-|---|---|---|---|
-| young | 401 m, 323 m; 39 s | reaches the second land | 7 sessions |
-| middling | 402 m, 436 m; 41 s | reaches every one of the first five | 5 |
-| careful | 2,172 m, 1,215 m; 98 s | reaches the sixth | 8 |
+| Child | Typical run, sessions 1 to 10, then 40 to 50 | First session |
+|---|---|---|
+| young | 398 m, 312 m; 36 s | reaches the third land |
+| middling | 403 m, 436 m; 41 s | reaches every one of the first five |
+| careful | 2,460 m, 635 m; 97 s | reaches every one of the first five |
 
-They only ever tap Run. New is what was put in front of them: a prize a card
-drew and the runner wore, a land run in, a shape folded. Every one of the first
-ten sessions brings something, for each of the three. The middling child
+Two more, newer to it, have runs of about sixteen seconds and twelve. They only
+ever tap Run. New is what was put in front of them: a prize a card
+drew and the runner wore, a land run in, a shape folded. Every one of the first ten
+sessions brings something, for each of the five. The middling child
 (`npm run --silent career -- --table`):
 
 | Session | Lands | Shapes | Animals | Papers | Trails | Pals | New since |
@@ -136,9 +154,15 @@ ten sessions brings something, for each of the three. The middling child
 | 1 | 5 | 2 | 1 | 2 | 1 | 1 | 11 |
 | 5 | 5 | 3 | 3 | 5 | 2 | 3 | 9 |
 | 10 | 6 | 3 | 4 | 10 | 3 | 4 | 9 |
-| 20 | 7 | 3 | 5 | 10 | 4 | 5 | 4 |
-| 50 | 8 | 3 | 6 | 14 | 7 | 8 | 12 |
-| 100 | 8 | 3 | 7 | 14 | 8 | 8 | 2 |
+| 20 | 7 | 3 | 5 | 11 | 4 | 5 | 5 |
+| 50 | 8 | 3 | 6 | 17 | 7 | 8 | 14 |
+| 100 | 8 | 3 | 7 | 19 | 8 | 8 | 4 |
+
+When the game plays itself for a watcher (the check's `pilot`, `sound` and
+`soak`) it is the middling child. In its first two runs it tires after 25
+seconds and soon crashes, so that the watch sees rounds end; every run after
+them is as long as that child makes it, so `sound` and `soak` hear and measure
+long play too.
 
 Looking at the road pays, and nothing else does (`node tools/players.ts`;
 progress is of 1,500 m, rewards are stars):
@@ -152,7 +176,7 @@ progress is of 1,500 m, rewards are stars):
 | careless | 0% | 13% | 24 |
 | careful | 88% | 94% | 210 |
 
-`src/players.test.ts` holds that, and `src/career.test.ts` the curve, the gaps, the second land in a young
+`src/players.test.ts` holds that, and `src/career.test.ts` the curve, the gaps, what brings a paper, the second land in a young
 child's first session, and missions finished in every ten sessions.
 
 ## Files
@@ -186,6 +210,8 @@ mirrored and not, and with the most help a child can get, at the slowest and fas
 choice moments shifted by half a step so no pattern needs a frame-perfect
 press. It also runs whole generated tracks from the start into the fastest
 stretch over eight seeds, and checks that the solver rejects impossible rows.
+`src/game/press.test.ts` plays whole runs with a thumb that stays down 60 to 400
+ms at every jump, against the jump at 180 ms whatever was ahead: none is worse.
 `src/game/input.test.ts` replays swipes of 30 to 320 px, quick and slow, on four
 screens: each is one move. `src/sim/lesson.test.ts` tries every wrong move, and
 every two, before the right one in each lesson.

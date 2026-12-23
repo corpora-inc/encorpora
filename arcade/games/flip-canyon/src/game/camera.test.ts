@@ -1,0 +1,90 @@
+// What is on screen: a buggy a child can see, and at the end the arch, the
+// buggy and what is thrown up, all together.
+
+import assert from "node:assert/strict"
+import { test } from "node:test"
+
+import { LEVELS, type LevelRef, trackOf } from "../levels.ts"
+import { drive } from "../sim/driver.ts"
+import { TICK, TICK_HZ } from "../sim/sim.ts"
+import { VEHICLES, type Vehicle } from "../sim/vehicles.ts"
+import { BUGGY_LONG, BUGGY_PX, type Frame } from "./camera.ts"
+import { Particles } from "./particles.ts"
+import { LevelRun } from "./play.ts"
+import { FINISHES, finishShow } from "./shows.ts"
+import { Sound } from "./sound.ts"
+import { PAINTS, WHEELS } from "./theme.ts"
+
+const scout = VEHICLES[0] as Vehicle
+const look = { paint: PAINTS[0] as (typeof PAINTS)[number], wheels: WHEELS[0] as (typeof WHEELS)[number], decal: "none" }
+const hooks = { onFinish: () => {}, onSettled: () => {}, onStunt: () => {}, onCrash: () => {}, onStart: () => {}, onGate: () => {}, onCheckpoint: () => {}, others: () => [] }
+const frameOf = (width: number, height: number): Frame => ({ width, height, safeTop: 0, safeBottom: height > width ? Math.min(110, height * 0.13) : 70 })
+const UPRIGHT = [[390, 844], [320, 524], [384, 788], [768, 980]] as const
+const WIDE = [[568, 276], [832, 340], [1280, 756]] as const
+
+/** Drive a flipping child's run through the real run and camera, a look at every frame. */
+function watch(level: LevelRef, frame: Frame, calm: boolean, each: (run: LevelRun, sinceFlag: number) => void): void {
+  const ride = drive(trackOf(level), scout, { flips: true, error: 0.06, seed: 5 }) ?? drive(trackOf(level), scout, { flips: false })
+  assert.ok(ride)
+  const inputs: number[] = []
+  for (let i = 0; i + 1 < ride.tape.length; i += 2) for (let n = 0; n < (ride.tape[i] as number); n++) inputs.push(ride.tape[i + 1] as number)
+  const run = new LevelRun(level, scout, look, 0, null, hooks, new Sound(null), { reducedMotion: () => calm })
+  run.snapCamera(frame)
+  let since = 0
+  // A tick to a frame, so that the tape drives the very same run.
+  const dt = TICK * 1.000001
+  for (let t = 0; t < 130 * TICK_HZ && since < 0.7; t++) {
+    run.update(dt, inputs[run.world.tick] ?? 0, t * dt * 1000, frame)
+    if (run.status === "finished") since += dt
+    each(run, since)
+  }
+  assert.ok(since > 0.6, `level ${level.number}: the flag was reached`)
+}
+
+test("upright, the buggy is never less than 56 px long, nor pressed to the edge", () => {
+  for (const [width, height] of UPRIGHT) {
+    for (const n of [1, 5, 9]) {
+      watch(LEVELS[n - 1] as LevelRef, frameOf(width, height), false, (run, since) => {
+        const long = run.camera.ppm * BUGGY_LONG
+        assert.ok(long >= BUGGY_PX - 0.5, `level ${n} at ${width}x${height}: ${long.toFixed(0)} px`)
+        const left = width / 2 + (run.state.x - run.camera.x) * run.camera.ppm
+        if (since === 0) assert.ok(left > 50, `level ${n} at ${width}x${height}: its middle ${left.toFixed(0)} px from the edge`)
+      })
+    }
+  }
+})
+
+test("half a second after the flag the arch, the buggy and the confetti are in the picture", () => {
+  for (const [width, height] of [...UPRIGHT, ...WIDE]) {
+    for (const calm of [false, true]) {
+      for (const n of [1, 6, 17]) {
+        const level = LEVELS[n - 1] as LevelRef
+        const { finishX } = trackOf(level)
+        let looked = false
+        watch(level, frameOf(width, height), calm, (run, since) => {
+          if (since < 0.5 || looked) return
+          looked = true
+          const px = (x: number) => width / 2 + (x - run.camera.x) * run.camera.ppm
+          const where = `level ${n} at ${width}x${height}${calm ? ", calm" : ""}`
+          assert.ok(px(finishX - 1.9) >= 0 && px(finishX + 2.1) <= width, `${where}: the arch from ${px(finishX - 1.9).toFixed(0)} to ${px(finishX + 2.1).toFixed(0)}`)
+          const at = run.state.x
+          assert.ok(px(at - 1.4) >= 0 && px(at + 1.4) <= width, `${where}: the buggy at ${px(at).toFixed(0)}`)
+          const thrown = run.particles.live(({ x }) => px(x) >= 0 && px(x) <= width)
+          assert.ok(thrown >= 8, `${where}: ${thrown} bits of confetti`)
+        })
+      }
+    }
+  }
+})
+
+test("a finish is a finish with reduced motion too: every one of its dozen looks, every time", () => {
+  for (const show of FINISHES) {
+    for (let again = 0; again < 40; again++) {
+      const particles = new Particles()
+      particles.calm = true
+      finishShow(particles, show, 0, 0, true)
+      const thrown = particles.live(() => true)
+      assert.ok(thrown >= 16 && thrown <= 30, `${JSON.stringify(show)}: ${thrown}`)
+    }
+  }
+})

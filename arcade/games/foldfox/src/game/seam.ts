@@ -21,7 +21,7 @@ import { emptySave, fitSave, joinSaves, learn, learnedMoves, MAX_HEADS, readSave
 import type { Move } from "../sim/physics.ts"
 import type { Form } from "../sim/track.ts"
 import type { World } from "../sim/world.ts"
-import { ANIMALS, type AnimalId, type Earn, earned, formsAt, keyOf, landsAt, type Prize, prizeOf, prizesAt, SHELF_BIT, PALS, type PalId, PAPERS, type PaperId, type Piece, type Progress, type Shelf, SHELVES, TRAILS, type TrailId } from "../wardrobe.ts"
+import { ANIMALS, type AnimalId, type Earn, earned, formsAt, keyOf, landsAt, nextSurprise, type Prize, prizeOf, prizesAt, SHELF_BIT, PALS, type PalId, PAPERS, type PaperId, type Piece, type Progress, type Shelf, SHELVES, surpriseIsDue, TRAILS, type TrailId } from "../wardrobe.ts"
 
 export type Offer = "revive" | "chest"
 
@@ -66,6 +66,8 @@ export type RunResult = {
   readonly completed: readonly Mission[]
   /** The three missions as they stood in the run, each in its place, with what the run did for it. */
   readonly missions: readonly { readonly mission: Mission; readonly value: number; readonly fresh: boolean }[]
+  /** Lands this run was the first to reach. */
+  readonly newLands: number
   /** The new rank, when it rose. */
   readonly rankUp: number | null
   /** Every prize no card has drawn yet: this run's, and any from a run that had no ending. */
@@ -95,6 +97,11 @@ export type SeamOptions = {
 }
 
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
+
+/** Tiles in the one row of a run's card, the rank's among them, and on the narrowest phones; and prizes on the end card, which has little else. */
+export const CARD_ROOM = 4
+export const NARROW_ROOM = 3
+export const END_ROOM = 5
 
 export class Seam {
   save: SaveData = emptySave()
@@ -128,6 +135,12 @@ export class Seam {
   private revived = false
   /** The furthest run before this one, metres, and what of this one is kept already. */
   private before = 0
+  /** Tiles a run's card has room for on this screen. */
+  room = CARD_ROOM
+  /** Prizes that waited for a card when this run began. */
+  private waiting: ReadonlySet<string> = new Set()
+  /** Lands known before this run, one bit each. */
+  private knew = 0
   private banked = { stars: 0, pals: 0, metres: 0, folds: 0 }
 
   /** What is worn while a run goes on: a prize opened in it is put on after. */
@@ -185,7 +198,11 @@ export class Seam {
     // Missions finished here count here, before the other's take their places.
     this.settleMissions()
     this.runCompleted = []
-    if (this.roundOpen && !this.met) this.before = theirs.far
+    if (this.roundOpen && !this.met) {
+      this.before = theirs.far
+      this.waiting = new Set([...this.waiting, ...theirs.tell])
+      this.knew = theirs.seen
+    }
     this.save = joinSaves(this.base, this.save, theirs)
     this.save.rank = Math.max(this.save.rank, Math.min(MAX_RANK, Math.floor(this.save.done / PER_RANK)))
     this.base = structuredClone(theirs)
@@ -295,7 +312,9 @@ export class Seam {
     this.runCompleted = []
     this.revived = false
     this.keepEarned()
+    this.waiting = new Set(this.save.tell)
     this.before = this.save.far
+    this.knew = this.save.seen
     const { animal, paper, trail } = this.look()
     this.worn = { animal, paper, trail }
     this.banked = { stars: 0, pals: 0, metres: 0, folds: 0 }
@@ -369,9 +388,38 @@ export class Seam {
     }
   }
 
-  /** Prizes no card has drawn yet, oldest first. */
-  prizes(): Prize[] {
-    return this.save.tell.map(prizeOf).filter((p): p is Prize => p !== null)
+  /**
+   * A paper of its own kind, when some runs in a row have brought nothing new:
+   * no prize, no land, no shape. However short they were.
+   */
+  private surprise(world: World, land: boolean): void {
+    if (!this.known) return
+    const s = this.save
+    const shape = s.folds > 0 && s.folds === world.counts.folds
+    // What waits for a card is news too: this run's shows it.
+    if (s.tell.length > 0 || land || shape) {
+      s.quiet = 0
+      return
+    }
+    // A run nobody made a move in is nobody's.
+    if (!world.moved) return
+    s.quiet += 1
+    const next = nextSurprise((p) => this.has(p))
+    if (!next || !surpriseIsDue(next, s.quiet)) return
+    s.quiet = 0
+    s.got.push(keyOf(next))
+    s.tell.push(keyOf(next))
+    s.fresh.push(keyOf(next))
+  }
+
+  /**
+   * Prizes no card has drawn yet, this run's own first and then the oldest: as
+   * many as a card has room for. The rest wait for the next.
+   */
+  prizes(room: number): Prize[] {
+    const { tell } = this.save
+    const own = tell.filter((k) => !this.waiting.has(k))
+    return [...own, ...tell.filter((k) => this.waiting.has(k))].map(prizeOf).filter((p): p is Prize => p !== null).slice(0, room)
   }
 
   /** A card has drawn these. */
@@ -442,6 +490,8 @@ export class Seam {
     const score = world.score
     const distance = Math.floor(world.distance)
     const furthest = this.goesFurthest(world)
+    let newLands = 0
+    if (this.known) for (let bits = world.counts.seen & ~this.knew; bits > 0; bits &= bits - 1) newLands++
     this.bank(world)
     s.runs += 1
     s.planes += world.counts.planes
@@ -457,6 +507,7 @@ export class Seam {
     const rankBefore = s.rank
     this.settleMissions(s.missions.filter((m) => tire(m)))
     this.keepEarned()
+    this.surprise(world, newLands > 0)
     this.worn = null
     this.visit.runs += 1
     this.visit.stars += world.counts.stars
@@ -476,7 +527,8 @@ export class Seam {
     }
     this.endRound(score)
     this.sinceGift += 1
-    return { score, distance, stars: world.counts.stars, furthest, completed, missions, rankUp: this.known && s.rank > rankBefore ? s.rank : null, prizes: this.prizes() }
+    const rankUp = this.known && s.rank > rankBefore ? s.rank : null
+    return { score, distance, stars: world.counts.stars, furthest, newLands, completed, missions, rankUp, prizes: this.prizes(this.room - (rankUp === null ? 0 : 1)) }
   }
 
   endRound(score: number): void {
@@ -583,7 +635,8 @@ export class Seam {
       if ((this.save.chose & SHELF_BIT[shelf]) !== 0) return p && this.has(p) ? p : (list[0] as T)
       for (let i = this.save.got.length - 1; i >= 0; i--) {
         const newest = list.find((x) => keyOf(x) === this.save.got[i])
-        if (newest) return newest
+        // What no card has shown yet is not worn yet; a pal has flown in already.
+        if (newest && (shelf === "pals" || !this.save.tell.includes(keyOf(newest)))) return newest
       }
       return list[0] as T
     }
