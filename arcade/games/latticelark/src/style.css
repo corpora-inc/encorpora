@@ -1754,6 +1754,18 @@ canvas.said {
   }
 }
 @media (max-width: 359px) {
+  .earlier {
+    gap: 6px;
+  }
+  .earlier-day {
+    gap: 4px;
+  }
+  .earlier-size {
+    font-size: 14px;
+  }
+  .earlier-on {
+    font-size: 11.5px;
+  }
   .option-name {
     font-size: 12px;
   }

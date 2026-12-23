@@ -598,7 +598,7 @@ async function main(): Promise<void> {
     await see(".screen.today")
     await sweep("today, seventeen")
     const waitButtons = () => game().evaluate(() => document.querySelectorAll("[data-waiting]").length)
-    await click(".all-waiting")
+    await click(":is(.all-waiting, .bar-waiting) >> visible=true")
     await see("[data-waiting]")
     if ((await waitButtons()) !== 17) trouble(`${await waitButtons()} of 17 waiting puzzles can be reached`)
     await sweep("waiting")

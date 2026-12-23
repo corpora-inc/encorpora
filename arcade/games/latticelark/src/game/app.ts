@@ -1232,7 +1232,7 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
     grid.style.setProperty("--side", `${Math.floor(Math.min(best.side, 164))}px`)
   }
 
-  const cloverPic = (size: number) => icon(size, (g, s) => drawClover(g, s / 2, s * 0.98, s * 0.95, 1), "clover-pic")
+  const cloverPic = (size: number) => icon(size, (g, s) => drawClover(g, s / 2, s * 0.98, s * 0.95, 1, 0, true), "clover-pic")
   /** What a bed's plant stands before: a golden one is lit from behind (`.bed.s4`). */
   const bedColor = (growth: Growth) => (growth === 4 ? mix("#ffe27a", stage.theme.ui, 0.28) : stage.theme.ui)
   /** A bed, its plant in the breeze, and who lives by it. */
@@ -1241,7 +1241,7 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
       size,
       (g, s, t) => {
         drawPlant(g, p, s * (guest ? 0.42 : 0.5), s * 0.9, s * (guest ? 0.84 : 0.92), growth, stage.calm ? 0 : t, undefined, bedColor(growth))
-        if (clovers > 0) drawClover(g, s * (guest ? 0.36 : 0.44), s * 0.97, s * 0.17, clovers, stage.calm ? 0 : t)
+        if (clovers > 0) drawClover(g, s * (guest ? 0.42 : 0.5), s * 0.96, s * 0.24, clovers, stage.calm ? 0 : t)
         if (guest) drawVisitor(g, guest.id, s * 0.76, s * 0.95, s * 0.4, { t: stage.calm ? 1 : t, blink: !stage.calm && Math.sin(t * 0.9) > 0.985, look: stage.calm ? 0 : Math.sin(t * 0.4) }, false, bedColor(growth))
       },
       cls,

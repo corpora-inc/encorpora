@@ -254,11 +254,13 @@ export function drawPlant(g: G, plant: Plant, x: number, y: number, h: number, s
 
 /** A patch of clover at a bed's foot, for boards finished with a great deal of help: one, and up to seven, however many there have been. */
 export const CLOVERS_SEEN = 7
-export function drawClover(g: G, x: number, y: number, s: number, count: number, t = 0): void {
+/** Where each stands from the plant's foot, by its own height: out where they are seen first, then in between. */
+const STANDS = [-1.3, 1.3, -0.8, 0.85, -1.62, 1.62, -0.3]
+export function drawClover(g: G, x: number, y: number, s: number, count: number, t = 0, alone = false): void {
   const n = Math.min(CLOVERS_SEEN, count)
   for (let i = 0; i < n; i++) {
     const k = s * (0.8 + ((i * 7) % 5) * 0.08)
-    const px = x + ((i % 2 ? 1 : -1) * Math.ceil(i / 2)) * s * 0.52
+    const px = x + (alone ? 0 : (STANDS[i] as number) * s)
     const sway = Math.sin(t * 1.6 + i) * 0.06
     g.save()
     g.translate(px, y)
