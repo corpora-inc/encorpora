@@ -16,6 +16,7 @@
     "test": "node --test \"src/**/*.test.ts\"",
     "career": "node tools/career.ts",
     "layout": "node tools/layout.ts",
+    "full-save": "node tools/full-save.ts",
     "played": "node tools/played.ts",
     "measure": "node tools/measure.ts",
     "typecheck": "tsc --noEmit"

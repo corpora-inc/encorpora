@@ -11,21 +11,11 @@
 // cache, each moment after a problem, the end card at its emptiest and its
 // fullest, the farewell, and the three pages, at the top and at the end.
 
-import { freshDeep, LAMPS, lanternsAt } from "../../../../dynawalla/games/horde/src/game/deep.ts"
-import { KINDS, WATERS } from "../../../../dynawalla/games/horde/src/game/waters.ts"
 import { LINES } from "../../../../dynawalla/games/horde/src/game/words.ts"
 import { type Walk, walkGame } from "../../../parts/layout-tool/index.ts"
+import { FULL } from "./full-save.ts"
 
 const longest = (lines: readonly string[]): string => lines.reduce((a, b) => (b.length > a.length ? b : a))
-
-/** Everything met, most of it lit, every diver and trail. */
-const FULL = {
-  v: 1, runs: 240, slain: 214_000, best: { slain: 4105, seconds: 580, level: 31 }, start: "chime",
-  deep: {
-    ...freshDeep(), cleared: WATERS.map((_, i) => 12 - i), wishes: 140, diver: "mam", trail: "rainbow", hat: "topper", picks: 9,
-    lit: Object.fromEntries(KINDS.map((k, i) => [k.key, lanternsAt(k.key)[i % LAMPS]])),
-  },
-}
 
 /** Nothing comes and nothing hurts while a screen is measured. */
 const still = "const g = T.game; g.director = () => {}; g.invuln = 1e9; g.levels.take = () => false;"

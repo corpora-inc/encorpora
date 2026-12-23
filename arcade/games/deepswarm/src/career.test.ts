@@ -3,10 +3,12 @@ import { readFileSync } from "node:fs"
 import { test } from "node:test"
 
 import { careerFaults, careerTable } from "../../../parts/career/index.ts"
+import { readProgress } from "../../../../dynawalla/games/horde/src/game/progress.ts"
 import { clearsOf, WATERS } from "../../../../dynawalla/games/horde/src/game/waters.ts"
 import { career, type Child, like } from "./career.ts"
 import measured from "./measured.json" with { type: "json" }
 import mindless from "./mindless.json" with { type: "json" }
+import { FULL } from "../tools/full-save.ts"
 import { played } from "../tools/played.ts"
 
 test("something new in each of the first ten sessions, and never ten without before the fiftieth, for every child", async () => {
@@ -58,4 +60,9 @@ test("the youngest lasts long enough to learn it, and can clear the first depth;
   assert.ok(first("careful").seconds > first("careless").seconds)
   assert.ok(measured.some((c) => c.child === "careful" && c.cleared < 1))
   assert.ok(like("careful", 5, 14).cleared < 0.6, "the deep is still hard for the careful")
+})
+
+test("the full save is read back whole", () => {
+  const read = readProgress(JSON.parse(JSON.stringify(FULL)))
+  assert.deepEqual(read, FULL)
 })

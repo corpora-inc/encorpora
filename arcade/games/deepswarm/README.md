@@ -106,7 +106,7 @@ the game makes its own sounds as it always has.
 | `src/adapter.test.ts` | The seam's tests: outcomes, rounds, events, stale saves. |
 | `game.json` | The manifest. |
 | `src/career.ts`, `src/measured.json` | A hundred sessions, from dives measured in the real game. |
-| `tools/` | `measure`, `career`, `played`, and `layout`: every screen at every size, in both schemes, with a new save and a full one. |
+| `tools/` | `measure`, `career`, `played`, `full-save` (for the check's `reload`), and `layout`: every screen at every size, in both schemes, with a new save and a full one. |
 | `media/` | The card image and clip, captured from real play. |
 
 The game is built from `horde/src/arcade.ts`, which never imports
