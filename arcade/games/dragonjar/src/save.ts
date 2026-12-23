@@ -42,6 +42,8 @@ export type SaveData = {
   stars: Record<string, number>
   /** Best score, per jar. */
   best: Record<string, number>
+  /** Bests from before version 3, when more was paid for luck: kept to be proud of, and never in the way of a new one. */
+  oldBest: Record<string, number>
   /** Kinds met (dropped or made), as bits: the Book. */
   met: number
   /** How many of each kind were ever made by merging. */
@@ -61,9 +63,10 @@ export type SaveData = {
   hat: string
   glass: string
   trail: string
+  parasol: string
   /** Gifts opened, ever. */
   chests: number
-  /** The jar last played, and in what order the jars were: the highest is the latest. */
+  /** In what order the jars were played, today's among them: the highest is the latest. */
   last: Record<string, number>
   /** What a card has told the child it has: looks, jars, dragons grown. `[TOLD_ALL]` in a save from before this was kept. */
   told: string[]
@@ -95,6 +98,7 @@ export const emptySave = (): SaveData => ({
   v: SAVE_VERSION,
   stars: {},
   best: {},
+  oldBest: {},
   met: 0,
   made: KINDS.map(() => 0),
   dragons: {},
@@ -107,6 +111,7 @@ export const emptySave = (): SaveData => ({
   hat: "none",
   glass: "clear",
   trail: "sparkle",
+  parasol: "stripes",
   chests: 0,
   last: {},
   told: [],
@@ -241,7 +246,10 @@ export function readSave(data: unknown): SaveData {
   save.stars = perJar(d["stars"], STAR_BITS)
   const old = d["v"] !== SAVE_VERSION
   if (old && save.stars["storm"]) save.stars["storm"] = stormMoved(save.stars["storm"])
-  save.best = perJar(d["best"], 1e8)
+  // Bests made before aiming was what paid are kept, and the child plays against new ones.
+  const luck = d["oldBest"] === undefined
+  save.best = luck ? {} : perJar(d["best"], 1e8)
+  save.oldBest = perJar(d[luck ? "best" : "oldBest"], 1e8)
   save.met = int(d["met"], 2 ** KINDS.length - 1)
   const made = Array.isArray(d["made"]) ? (d["made"] as unknown[]) : []
   save.made = KINDS.map((_, i) => int(made[i]))
@@ -249,7 +257,7 @@ export function readSave(data: unknown): SaveData {
   save.merges = int(d["merges"])
   save.runs = int(d["runs"])
   const daily = obj(d["daily"])
-  save.daily = { day: day(daily["day"]), best: int(daily["best"], 1e8), done: daily["done"] === true }
+  save.daily = { day: day(daily["day"]), best: luck ? 0 : int(daily["best"], 1e8), done: daily["done"] === true }
   const streak = obj(d["streak"])
   save.streak = { last: day(streak["last"]), days: int(streak["days"], 1e5) }
   save.own = strs(d["own"])
@@ -257,9 +265,14 @@ export function readSave(data: unknown): SaveData {
   save.hat = str(d["hat"], save.hat)
   save.glass = str(d["glass"], save.glass)
   save.trail = str(d["trail"], save.trail)
+  save.parasol = str(d["parasol"], save.parasol)
   save.chests = int(d["chests"])
   save.jar = str(d["jar"], save.jar)
-  save.last = perJar(d["last"], 1e9)
+  const last = obj(d["last"])
+  for (const key of JAR_KEYS) {
+    const n = int(last[key])
+    if (n > 0) save.last[key] = n
+  }
   save.told = Array.isArray(d["told"]) ? strs(d["told"], 300) : Object.keys(d).length > 0 ? [TOLD_ALL] : []
   save.seen = int(d["seen"], 2 ** 30)
   const nest = obj(d["nest"])
@@ -273,7 +286,10 @@ export function readSave(data: unknown): SaveData {
   const found: Partial<Record<JarKey, Kept>> = {}
   for (const key of JAR_KEYS) {
     const k = readKept(kept[key])
-    if (k) found[key] = old && key === "storm" ? { ...k, stars: stormMoved(k.stars), set: setOf(stormMoved(k.stars)) } : k
+    if (!k) continue
+    // A run begun under the old counting has no best to beat.
+    const now = luck ? { ...k, best: 0 } : k
+    found[key] = old && key === "storm" ? { ...now, stars: stormMoved(k.stars), set: setOf(stormMoved(k.stars)) } : now
   }
   save.kept = live(found, save.turns)
   save.mate = d["mate"] === "home" || JAR_IDS.includes(d["mate"] as JarId) ? (d["mate"] as string) : ""
@@ -298,6 +314,7 @@ export function mergeSaves(mine: SaveData, theirs: SaveData): SaveData {
   for (const [k, v] of Object.entries(mine.stars)) stars[k] = v | (theirs.stars[k] ?? 0)
   out.stars = stars
   out.best = maxPerJar(mine.best, theirs.best)
+  out.oldBest = maxPerJar(mine.oldBest, theirs.oldBest)
   out.met = mine.met | theirs.met
   out.made = mine.made.map((n, i) => Math.max(n, theirs.made[i] ?? 0))
   out.dragons = maxPerJar(mine.dragons, theirs.dragons)
@@ -362,6 +379,9 @@ export function recordDaily(save: SaveData, today: string, score: number, goalMe
   return { firstToday }
 }
 
+/** Merges ever made, those in jars left waiting among them: a child of short visits is on the way to the next look all the time. */
+export const totalMerges = (save: SaveData): number => JAR_KEYS.reduce((n, key) => n + (save.kept[key]?.game.stats.merges ?? 0), save.merges)
+
 /** Days today's goal was met, ever. */
 export const daysMet = (save: SaveData): number => save.streak.days
 
@@ -375,10 +395,16 @@ export function easeOf(save: SaveData): number {
   return Math.min(1, Math.max(0, save.short - 1) / 3)
 }
 
-/** The jar kept under a key, if its run can still be carried on (today's only today). */
-export function keptJar(save: SaveData, key: JarKey, today: string): Kept | null {
+/** The jar kept under a key, if its run can still be carried on. A daily jar is carried on only as its own day's: name the day. */
+export function keptJar(save: SaveData, key: JarKey, day = ""): Kept | null {
   const kept = save.kept[key]
   if (!kept || kept.turn !== (save.turns[key] ?? 0)) return null
-  if (key === "daily" && kept.day !== today) return null
+  if (key === "daily" && kept.day !== day) return null
   return kept
+}
+
+/** The day of a daily jar left in the middle, today's or an earlier one; or null. */
+export function keptDaily(save: SaveData): string | null {
+  const day = save.kept.daily?.day ?? ""
+  return day !== "" && keptJar(save, "daily", day) ? day : null
 }

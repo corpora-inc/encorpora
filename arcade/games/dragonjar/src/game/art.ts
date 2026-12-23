@@ -11,6 +11,8 @@ export const GLASS_IDS = ["clear", "honey", "frost", "starry", "rainbow", "mint"
 export type GlassId = (typeof GLASS_IDS)[number]
 export const TRAIL_IDS = ["sparkle", "hearts", "bubbles", "comet", "rainbow", "petals", "snow", "stars", "confetti", "leaves", "lightning", "dragonfire", "notes", "clovers", "moons", "paws"] as const
 export type TrailId = (typeof TRAIL_IDS)[number]
+export const PARASOL_IDS = ["stripes", "dots", "sunny", "hearts", "melon", "stars", "daisies", "candy", "moons", "waves", "rainbow", "scales"] as const
+export type ParasolId = (typeof PARASOL_IDS)[number]
 
 const TAU = Math.PI * 2
 
@@ -227,6 +229,114 @@ function drawTrick(g: CanvasRenderingContext2D, kind: TrickKind, R: number, t: n
     }
     g.stroke()
   }
+}
+
+// ─── The parasol ──────────────────────────────────────────────────────────────
+
+const GORES = [-1, -0.62, -0.21, 0.21, 0.62, 1] as const
+/** The gores' two colours, left out where they are the dragon's own and cream. */
+const PARASOL_COLORS: Partial<Record<ParasolId, readonly string[]>> = {
+  dots: ["#4cc3ff", "#4cc3ff"],
+  sunny: ["#ffd34a", "#ffb02e"],
+  hearts: ["#ffd6e6", "#ffc2d9"],
+  melon: ["#ff5f6d", "#ff7480"],
+  stars: ["#3b3a8c", "#4b4aa8"],
+  daisies: ["#8fd46a", "#7cc65a"],
+  candy: ["#ff7fb0", "#ffffff"],
+  moons: ["#5a4a92", "#46387a"],
+  waves: ["#2fa7c9", "#bdeeff"],
+  rainbow: ["#ff5f6d", "#ffa94a", "#ffe45c", "#5fe08a", "#4cc3ff"],
+  scales: ["#ff7a3d", "#ff9550"],
+}
+
+/** The parasol, open, its rim's middle at the origin, in units of a jar (its width is 1.9). `body` and `trim` are the jar's dragon's. */
+export function drawParasol(g: CanvasRenderingContext2D, id: ParasolId, body: string, trim: string): void {
+  const half = 0.95
+  g.save()
+  g.lineJoin = "round"
+  g.lineCap = "round"
+  g.strokeStyle = "#6b4226"
+  g.lineWidth = 0.09
+  g.beginPath()
+  g.moveTo(0, 0.2)
+  g.lineTo(0, -0.62)
+  g.stroke()
+  const colors = PARASOL_COLORS[id] ?? [body, "#fff8ea"]
+  for (let i = 0; i + 1 < GORES.length; i++) {
+    const [from, to] = [GORES[i] as number, GORES[i + 1] as number]
+    g.fillStyle = colors[i % colors.length] as string
+    // One gore of the canopy: from the tip down to a scallop at the rim.
+    g.beginPath()
+    g.moveTo(0, -0.66)
+    g.quadraticCurveTo(from * half * 0.95, -0.6, from * half, 0)
+    g.quadraticCurveTo(((from + to) / 2) * half, -0.16, to * half, 0)
+    g.quadraticCurveTo(to * half * 0.95, -0.6, 0, -0.66)
+    g.fill()
+  }
+  // Its pattern: small marks set along the canopy.
+  const spots = [
+    [-0.62, -0.24],
+    [-0.33, -0.42],
+    [0, -0.3],
+    [0.33, -0.42],
+    [0.62, -0.24],
+  ] as const
+  const dot = (x: number, y: number, r: number, color: string) => {
+    g.fillStyle = color
+    g.beginPath()
+    g.arc(x, y, r, 0, TAU)
+    g.fill()
+  }
+  for (const [x, y] of spots) {
+    if (id === "dots") dot(x, y, 0.085, "#ffffff")
+    else if (id === "melon") {
+      g.fillStyle = "#3a1a2a"
+      g.beginPath()
+      g.ellipse(x, y, 0.035, 0.06, x * 0.6, 0, TAU)
+      g.fill()
+    } else if (id === "daisies") {
+      for (let k = 0; k < 5; k++) dot(x + Math.cos((k / 5) * TAU) * 0.07, y + Math.sin((k / 5) * TAU) * 0.07, 0.048, "#ffffff")
+      dot(x, y, 0.045, "#ffcf4a")
+    } else if (id === "hearts") {
+      g.fillStyle = "#ff4f7a"
+      g.beginPath()
+      g.moveTo(x, y + 0.09)
+      g.bezierCurveTo(x - 0.17, y - 0.03, x - 0.06, y - 0.14, x, y - 0.04)
+      g.bezierCurveTo(x + 0.06, y - 0.14, x + 0.17, y - 0.03, x, y + 0.09)
+      g.fill()
+    } else if (id === "stars") {
+      g.fillStyle = "#ffe45c"
+      g.beginPath()
+      for (let k = 0; k < 10; k++) {
+        const a = (k / 10) * TAU - Math.PI / 2
+        const r = k % 2 ? 0.045 : 0.1
+        g.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r)
+      }
+      g.closePath()
+      g.fill()
+    } else if (id === "moons") {
+      g.fillStyle = "#fff6c8"
+      g.beginPath()
+      g.arc(x, y, 0.085, -Math.PI * 0.6, Math.PI * 0.6, false)
+      g.quadraticCurveTo(x + 0.04, y, x + 0.085 * Math.cos(Math.PI * 0.6), y - 0.085 * Math.sin(Math.PI * 0.6))
+      g.fill()
+    } else if (id === "scales") {
+      g.strokeStyle = "#a8361a"
+      g.lineWidth = 0.035
+      g.beginPath()
+      g.arc(x, y, 0.11, 0.1, Math.PI - 0.1)
+      g.stroke()
+    }
+  }
+  g.strokeStyle = "rgba(40, 14, 60, 0.45)"
+  g.lineWidth = 0.05
+  g.beginPath()
+  g.moveTo(-half, 0)
+  g.quadraticCurveTo(-half * 0.95, -0.6, 0, -0.66)
+  g.quadraticCurveTo(half * 0.95, -0.6, half, 0)
+  g.stroke()
+  dot(0, -0.7, 0.09, id === "melon" ? "#3f9a4a" : trim)
+  g.restore()
 }
 
 // ─── The glass ────────────────────────────────────────────────────────────────

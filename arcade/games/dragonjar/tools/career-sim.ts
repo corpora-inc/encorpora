@@ -22,6 +22,8 @@ export type PlayOnly = {
   readonly runs: number
   readonly visits: Readonly<Record<string, number>>
   readonly dragons: number
+  /** The visit in which each jar was first played. */
+  readonly first: Readonly<Record<string, number>>
   /** Every piece of news a card told, once for each telling. */
   readonly told: readonly string[]
   /** Looks and places the child has at the end. */
@@ -37,6 +39,7 @@ const BETWEEN = 8
 /** Play a career. `minutes` a visit; `child` seeds everything. */
 export async function career(style: Style, child: number, sessions: number, minutes: number): Promise<PlayOnly> {
   const visits: Record<string, number> = {}
+  const first: Record<string, number> = {}
   const told: string[] = []
   let runs = 0
   let dragons = 0
@@ -57,12 +60,14 @@ export async function career(style: Style, child: number, sessions: number, minu
       let left = minutes * 60
       while (left > 20) {
         const stop = suggest(seam.save, today)
-        const daily = stop.daily ? today : null
+        const { daily } = stop
         const jar = jarById(stop.jar)
         const key: JarKey = daily ? "daily" : jar.id
         visits[key] = (visits[key] ?? 0) + 1
+        first[key] ??= n
         if (daily) twists.add(daily.twist.name)
-        const kept = keptJar(seam.save, key, today.day)
+        const kept = keptJar(seam.save, key, daily?.day)
+        if (daily) seam.beginDaily(daily.day)
         const mate = kept ? kept.mate : daily ? "" : (seam.mate ?? "")
         const game = new Game({
           jar,
@@ -119,5 +124,5 @@ export async function career(style: Style, child: number, sessions: number, minu
       }
     },
   })
-  return { career: result, runs, visits, dragons, told, has }
+  return { career: result, runs, visits, first, dragons, told, has }
 }
