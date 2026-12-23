@@ -14,7 +14,13 @@ for (const child of ["steady", "learner", "young"] as const) {
     assert.deepEqual(careerProblems(report, "glowvine"), [])
     const gap = longestGap(report.news, 50)
     assert.ok(gap.sessions < 10, `${gap.sessions} sessions with nothing new after ${gap.after}`)
-    for (let session = 1; session <= 8; session++) assert.ok((report.news[String(session)]?.length ?? 0) > 0, `session ${session} brings something`)
+    for (let session = 1; session <= 10; session++) assert.ok((report.news[String(session)]?.length ?? 0) > 0, `session ${session} brings something`)
+    // And not only things on a shelf: gardens with a rule of their own, past the last level.
+    const gardens = Object.entries(report.news).flatMap(([session, what]) => what.filter((w) => w.startsWith("a garden: ")).map(() => Number(session)))
+    assert.equal(gardens.length, 8)
+    assert.ok(gardens.filter((s) => s > 20).length >= 3, gardens.join())
+    const empty = Array.from({ length: 50 }, (_, i) => String(i + 1)).filter((s) => !report.news[s])
+    assert.ok(empty.length <= 12, `${empty.length} of fifty sessions bring nothing new`)
     const late = Object.keys(report.news).filter((s) => Number(s) > 50).length
     assert.ok(late >= 4, `${late} sessions past the fiftieth bring something`)
     if (child === "learner") assert.ok(readFileSync(new URL("../README.md", import.meta.url), "utf8").includes(table(report)), "the README's table is this one: node tools/career.ts --table")
