@@ -14,7 +14,7 @@
 // a tray. Walk over a jelly to stack it. Hold the button to wind up a bonk,
 // let go to dash; a bonk that lands spills jellies off the other tower, more
 // for a bigger wind-up, nearly twice as many when the tower is pinned against
-// a wall, a stump, a bumper or another critter. The tallest tower when the
+// a wall, a stump, a bumper or another critter, and then the bonker keeps them all. The tallest tower when the
 // bell rings wins. A tall tower is slower, heavier and wobblier: worth more,
 // and a bigger target.
 
@@ -32,6 +32,11 @@ export const ACCEL = 15
 export const ICE_ACCEL = 2.4
 /** Ticks of winding up for a full-power bonk. */
 export const CHARGE_FULL = 36
+/** A press this long before the rest after a bonk ends is remembered. */
+export const EARLY_TICKS = 12
+/** Two bonks that hit nothing this close together: the tower is still swinging from the first, and its top slides off. */
+export const SLIP_TICKS = 160
+const SLIP_JELLIES = 2
 /** Speed while winding up. */
 export const CHARGE_SLOW = 0.55
 export const OUT_TICKS = 120
@@ -98,9 +103,11 @@ export type RoundConfig = {
   /**
    * A thumb on the scale nobody can see: a new jelly lands near this critter
    * with this chance while it is not leading. The quiet help a young child
-   * gets (career.ts sets it from how the child has been doing).
+   * gets (career.ts sets it from how the child has been doing). It is for a
+   * child who tries the bonk: it begins with the first that lands, or at once
+   * where `always` is set (the first rounds).
    */
-  readonly favour?: { readonly id: number; readonly chance: number; readonly grip?: number } | null
+  readonly favour?: { readonly id: number; readonly chance: number; readonly grip?: number; readonly always?: boolean } | null
   /** The stress load: no clock. */
   readonly endless?: boolean
   /** Happenings, by second of play. */
@@ -176,6 +183,10 @@ export type Critter = {
   tt: number
   /** The tick it went out of Splash Out for good (0: it has not): the later, the better its place. */
   goneAt: number
+  /** Ticks since a dash of its own hit nothing. */
+  miss: number
+  /** The button was pressed a moment before the rest ended: the bonk comes as soon as it does. */
+  early: boolean
   ghost: boolean
   /** The tower it held when it last splashed, and the jellies that tower became: what a second chance gives back. */
   had: number[]
@@ -310,6 +321,8 @@ export function createRound(cfg: RoundConfig, seed: number): State {
       trick: c.trick === true,
       tt: 0,
       goneAt: 0,
+      miss: 999,
+      early: false,
       ghost: c.ghost === true,
       had: [],
       hadIds: [],
@@ -403,6 +416,29 @@ export function placeOf(state: State, id: number): number {
   return standings(state).findIndex((c) => c.id === id) + 1
 }
 
+/**
+ * Who has the round, for the bell: everyone who came first, or, in the team
+ * modes, their whole side. Teams level at the top have it together.
+ */
+export function winnersOf(state: State): number[] {
+  if (state.cfg.mode === "buddies") {
+    const teams = teamScores(state)
+    const best = Math.max(...teams.values())
+    return state.cs.filter((c) => teams.get(c.team) === best).map((c) => c.id)
+  }
+  if (state.cfg.mode === "boss") {
+    const boss = state.cs.find((c) => c.boss)
+    const side = state.cs.filter((c) => !c.boss)
+    const best = Math.max(...side.map(score))
+    const giant = boss ? score(boss) : 0
+    return [...(best >= giant ? side.filter((c) => score(c) >= giant).map((c) => c.id) : []), ...(boss && giant >= best ? [boss.id] : [])]
+  }
+  return standings(state).slice(0, 1).map((c) => c.id)
+}
+
+/** The number the count-in shows: 3, 2, 1, or 0 once play is on. `step` says each on the tick it changes. */
+export const countOf = (state: Pick<State, "phase" | "count">): number => (state.phase === "count" ? Math.ceil(state.count / (COUNT_TICKS / 3)) : 0)
+
 /** Gusts blow here: the clouds always, any arena on a breezy day. */
 export const windy = (state: State) => arenaOf(state).wind || state.cfg.modifiers.includes("breezy")
 
@@ -468,8 +504,9 @@ export function step(state: State, rawInputs: readonly (Input | undefined)[]): E
   if (state.phase === "done") return events
   state.tick += 1
   if (state.phase === "count") {
+    const was = state.count === COUNT_TICKS ? 0 : countOf(state)
     state.count -= 1
-    if (state.count > 0 && state.count % 40 === 30 && state.count <= 110) events.push({ t: "count", n: Math.ceil((state.count - 30) / 40) + 1 })
+    if (state.count > 0 && countOf(state) !== was) events.push({ t: "count", n: countOf(state) })
     if (state.count <= 0) {
       state.phase = "play"
       events.push({ t: "go" })
@@ -690,12 +727,19 @@ function move(state: State, arena: Arena, c: Critter, input: Input, events: Even
     c.fy = input.y / len
   }
 
-  // The bonk: hold to wind up, let go to dash.
+  // The bonk: hold to wind up, let go to dash. A tap made a moment too soon waits for the rest to end.
+  if (input.charge && !c.held && c.cool > 0 && c.cool <= EARLY_TICKS) c.early = true
+  if (c.early && !control) c.early = false
   if (control && c.dash === 0) {
     if (input.charge && c.cool === 0) {
       if (c.charge === 0) events.push({ t: "charge", c: c.id })
       c.charge += 1
+      c.early = false
     } else if (!input.charge && c.charge > 0) {
+      release(state, c, events)
+    } else if (c.early && c.cool === 0) {
+      c.early = false
+      c.charge = 6
       release(state, c, events)
     }
   } else if (c.charge > 0 && !control) c.charge = 0
@@ -883,13 +927,14 @@ export function spillCount(n: number, pow: number, pinned: boolean, grip: number
   return Math.min(n, k)
 }
 
-/** Of `k` jellies a bonk knocks off, how many land straight on the bonker's tray. */
-export function snatchCount(k: number): number {
-  return k >= 1 ? Math.ceil(k / 2) : 0
+/** Of `k` jellies a bonk knocks off, how many land straight on the bonker's tray: half, and off a pinned tower every one. */
+export function snatchCount(k: number, pinned = false): number {
+  return pinned ? k : k >= 1 ? Math.ceil(k / 2) : 0
 }
 
 function bonk(state: State, a: Critter, v: Critter, nx: number, ny: number, events: Event[]): void {
   const pow = a.pow
+  a.miss = 999
   const ma = massOf(a)
   const mv = massOf(v)
   a.dash = 0
@@ -940,14 +985,14 @@ function bonk(state: State, a: Critter, v: Critter, nx: number, ny: number, even
   v.hitAge = 0
   v.lvx += nx * (2 + 3 * pow)
   v.lvy += ny * (2 + 3 * pow)
-  // The bonker snatches a share straight onto its own tray; the rest fly. Snoot's swipe takes them all.
-  const snatched = a.trick && a.cast === "snoot" ? k : snatchCount(k)
+  // The bonker snatches a share straight onto its own tray; the rest fly. A pin, and Snoot's swipe, take them all.
+  const snatched = a.trick && a.cast === "snoot" ? k : snatchCount(k, pinned)
   for (let i = 0; i < snatched; i++) {
     const kind = v.stack.pop()
     if (kind === undefined) break
     a.stack.push(kind)
     a.st.steals += 1
-    if (kind === GOLD) a.st.golds += 1
+    if (kind === GOLD || kind === STAR) a.st.golds += 1
   }
   a.st.best = Math.max(a.st.best, score(a))
   spill(state, v, k - snatched, nx, ny, 1 + pow)
@@ -1287,7 +1332,7 @@ function pieces(state: State, arena: Arena, events: Event[]): void {
         if (d < reach) {
           c.stack.push(p.k)
           c.st.grabs += 1
-          if (p.k === GOLD) c.st.golds += 1
+          if (p.k === GOLD || p.k === STAR) c.st.golds += 1
           const steal = p.from >= 0 && p.from !== c.id
           if (steal) c.st.steals += 1
           c.st.best = Math.max(c.st.best, score(c))
@@ -1342,7 +1387,7 @@ function spawnPiece(state: State, opening: boolean, anywhere = false): void {
   const favour = state.cfg.favour
   const near = favour && !opening ? (state.cs[favour.id] as Critter | undefined) : undefined
   const leader = standings(state)[0]
-  const help = !anywhere && near && inPlay(near) && leader && leader.id !== near.id && rand(state.rng) < (favour?.chance ?? 0)
+  const help = !anywhere && near && inPlay(near) && (favour?.always || near.st.bonks > 0) && leader && leader.id !== near.id && rand(state.rng) < (favour?.chance ?? 0)
   for (let tries = 0; tries < 30; tries++) {
     if (help && near) {
       const angle = range(state.rng, 0, Math.PI * 2)
@@ -1373,7 +1418,18 @@ function timers(state: State, arena: Arena, events: Event[]): void {
   let top = 0
   for (const c of state.cs) {
     if (c.cool > 0) c.cool -= 1
-    if (c.dash > 0) c.dash -= 1
+    if (c.miss < 999) c.miss += 1
+    if (c.dash > 0) {
+      c.dash -= 1
+      if (c.dash === 0) {
+        // It hit nothing. Once is free; again straight after, and the top slides off.
+        if (c.miss < SLIP_TICKS && c.stack.length > 3 && !c.boss) {
+          spill(state, c, SLIP_JELLIES, -c.fx, -c.fy, 0.8)
+          events.push({ t: "topple", c: c.id })
+        }
+        c.miss = 0
+      }
+    }
     if (c.dizzy > 0) c.dizzy -= 1
     if (c.shield > 0) c.shield -= 1
     if (c.tt > 0) c.tt -= 1
@@ -1470,6 +1526,8 @@ export function restore(text: string): State {
     c.trick ??= false
     c.tt ??= 0
     c.goneAt ??= 0
+    c.miss ??= 999
+    c.early ??= false
     c.ghost ??= false
     c.had ??= []
     c.hadIds ??= []

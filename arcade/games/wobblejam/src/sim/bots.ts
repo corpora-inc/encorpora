@@ -17,7 +17,10 @@
 //     react later to the child, aim worse at the child, wind up longer
 //     against the child, chase the child less and pick jellies less well. No
 //     bot hunts the child in a round's first 20 seconds, or while the child
-//     has almost nothing to lose. Their bodies never change.
+//     has almost nothing to lose (in Splash Out there is always a heart to
+//     lose). The help is for a child who tries the bonk: after forty seconds
+//     without one landed, the rivals come for its tower. Their bodies never
+//     change.
 
 import { type Arena, edgeDistance, edgeNormal, spoonDistance } from "./arenas.ts"
 import { type Personality, RIVALS, type CastId } from "./cast.ts"
@@ -125,6 +128,8 @@ export type BotOptions = {
 
 export type Intent = { readonly target: number; readonly kind: Goal["kind"]; readonly fresh: boolean }
 
+/** Till this tick of play a child who has landed no bonk is let off like any other. */
+const UNFOUGHT = 40 * TICK_HZ
 /** No bot hunts the child before this tick of play. */
 export const SAFE_START = 20 * TICK_HZ
 
@@ -278,10 +283,12 @@ export class Bot implements InputSource {
   private childHuntFactor(state: State, target: Critter, played: number): number {
     const o = this.options
     if (target.id !== o.child) return 1
-    if (played < SAFE_START || target.shield > 0 || score(target) <= 2) return 0
+    if (played < SAFE_START || target.shield > 0 || (score(target) <= 2 && state.cfg.mode !== "splash")) return 0
     if (o.gentle && target.st.bonks === 0 && played < 40 * TICK_HZ) return 0
     // Behind the leader, the child is left alone more.
     const top = standings(state)[0]
+    // A tower nobody fights for is the one to go after: a child who has landed no bonk is not left alone for ever.
+    if (target.st.bonks === 0 && !o.gentle && state.cfg.favour && !state.cfg.favour.always && played > UNFOUGHT) return 1.5
     const behind = top && top.id !== target.id ? Math.min(1, (score(top) - score(target)) / 10) : 0
     return Math.max(0, 1 - 0.75 * o.assist - 0.4 * behind * Math.max(0, o.assist))
   }

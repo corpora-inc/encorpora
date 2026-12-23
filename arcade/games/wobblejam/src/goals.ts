@@ -91,7 +91,7 @@ export function goalText(g: Goal, arena: ArenaId): string {
     case "dry":
       return ARENAS[arena].edge === "cloud" ? "Stay on the clouds" : "Stay dry"
     case "lead":
-      return `Lead ${g.n} seconds`
+      return "Hold the lead"
     case "wob":
       return g.n === 1 ? "Bonk Big Wob" : `Bonk Big Wob ${g.n} times`
     case "star":
@@ -99,6 +99,12 @@ export function goalText(g: Goal, arena: ArenaId): string {
     case "rush":
       return `Grab ${g.n} in the rush`
   }
+}
+
+/** The number a goal's picture carries, or null where the picture says it all. */
+export function goalNumber(g: Goal): number | null {
+  if (g.kind === "carry" || g.kind === "snatch" || g.kind === "rush") return g.n
+  return (g.kind === "bonks" || g.kind === "pins" || g.kind === "golds" || g.kind === "wob") && g.n > 1 ? g.n : null
 }
 
 export type GoalContext = {
@@ -203,5 +209,36 @@ export function goalMet(g: Goal, state: State, log: RoundLog): boolean {
       return log.rushGrabs >= g.n
     case "wob":
       return state.cs.some((c, i) => c.boss && (log.bonksOn[i] ?? 0) >= g.n)
+  }
+}
+
+/** How far along a goal is, 0 to 1, for the ring round its picture. What only the bell can say stays empty till then. */
+export function goalProgress(g: Goal, state: State, log: RoundLog): number {
+  const me = state.cs[log.child] as Critter
+  const done = state.phase === "done"
+  const share = (n: number) => Math.max(0, Math.min(1, n / Math.max(1, g.n)))
+  switch (g.kind) {
+    case "carry":
+      return share(me.st.best)
+    case "bonks":
+      return share(me.st.bonks)
+    case "pins":
+      return share(me.st.pins)
+    case "golds":
+      return share(me.st.golds)
+    case "snatch":
+      return share(me.st.steals)
+    case "rush":
+      return share(log.rushGrabs)
+    case "lead":
+      return share(me.st.lead / TICK_HZ)
+    case "wob":
+      return share(state.cs.reduce((n, c, i) => (c.boss ? n + (log.bonksOn[i] ?? 0) : n), 0))
+    case "top3":
+    case "win":
+    case "dry":
+      return done && goalMet(g, state, log) ? 1 : 0
+    default:
+      return goalMet(g, state, log) ? 1 : 0
   }
 }

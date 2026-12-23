@@ -122,16 +122,19 @@ export const modeOpen = (save: SaveData, id: ModeId) => save.rounds >= MODE_AFTE
 export const perkOpen = (save: SaveData, id: Perk) => save.rounds >= 1 && save.stars >= PERK_AFTER[id]
 export const rivalsMet = (save: SaveData): CastId[] => RIVAL_ORDER.filter((id) => save.rounds >= (RIVAL_AFTER[id] ?? 99))
 
+/** Beats that bring a rival to its second and third rank: slowly, so that getting better pays. */
+const RANK_2 = 7
+const RANK_3 = 25
 /** A rival's rank: it gets smarter as the child beats it. */
 export function rankOf(save: SaveData, id: string): 1 | 2 | 3 {
   const beats = save.rivals[id]?.beats ?? 0
-  return beats >= 10 ? 3 : beats >= 4 ? 2 : 1
+  return beats >= RANK_3 ? 3 : beats >= RANK_2 ? 2 : 1
 }
 
 /** Beats until the next rank, or 0 at the top. */
 export function beatsToRank(save: SaveData, id: string): number {
   const beats = save.rivals[id]?.beats ?? 0
-  return beats >= 10 ? 0 : beats >= 4 ? 10 - beats : 4 - beats
+  return beats >= RANK_3 ? 0 : beats >= RANK_2 ? RANK_3 - beats : RANK_2 - beats
 }
 
 /**
@@ -140,7 +143,7 @@ export function beatsToRank(save: SaveData, id: string): number {
  * react quicker). Never a change to anyone's body.
  */
 export function assistOf(save: SaveData): number {
-  return Math.max(-0.45, Math.min(1, 1 - save.skill / 700))
+  return Math.max(-0.2, Math.min(1, 1 - save.skill / 700))
 }
 
 /** How seasoned the child is, for goals: 0 to 4. */
@@ -240,9 +243,14 @@ export type News = {
   /** How near it was: the best other score (or Big Wob's, or the other team's) beside the child's. */
   readonly rival: number
   readonly mine: number
+  /** Level with the other side at the bell: no win, and a star all the same. */
+  readonly tied: boolean
   readonly dailyBest: boolean
   readonly bestScore: boolean
 }
+
+/** Rounds lost without a bonk bring the quiet difficulty no lower than this. */
+const UNTRIED = 250
 
 /** In `seen`: the child has heard that duels and the cup are there (bits 1 and 2 are the first round's hints). */
 const TOLD_LATE = 4
@@ -285,9 +293,11 @@ export function recordRound(save: SaveData, summary: RoundSummary, owned: Readon
     later: LATER.filter((l) => laterOpen(save, l.id)).map((l) => l.id),
   }
 
-  // Goals and stars: one a goal, one a win.
+  // Goals and stars: one a goal, one a win, and one for a tie with the other side.
+  const gap = gapOf(state, me)
+  const tied = team && !won && gap.mine === gap.rival
   const goals = summary.goals.map((g) => goalMet(g, state, log))
-  const stars = goals.filter(Boolean).length + (won ? 1 : 0)
+  const stars = goals.filter(Boolean).length + (won || tied ? 1 : 0)
   save.stars += stars
   save.rounds += 1
   if (won) {
@@ -300,8 +310,10 @@ export function recordRound(save: SaveData, summary: RoundSummary, owned: Readon
   if (summary.mode !== "first" && summary.mode !== "duel") {
     const last = place === of && !team
     // A win counts for less as the child gets better, so a strong child still wins about half.
-    const delta = won ? Math.round(75 - 45 * (save.skill / 1000)) : last ? -75 : place === 2 && of > 3 ? -35 : -58
-    save.skill = Math.max(0, Math.min(1000, save.skill + delta))
+    const delta = tied ? 0 : won ? Math.round(60 - 35 * (save.skill / 1000)) : last ? -75 : place === 2 && of > 3 ? -35 : -58
+    // Easier rivals are for a child who tries the bonk. One who lost without landing any needs the button shown (app.ts), not less to do.
+    const least = me.st.bonks > 0 ? 0 : Math.min(save.skill, UNTRIED)
+    save.skill = Math.max(least, Math.min(1000, save.skill + delta))
   }
 
   // Rivals beaten, the book, their ranks.
@@ -436,5 +448,5 @@ export function recordRound(save: SaveData, summary: RoundSummary, owned: Readon
   const now = haveKeys(save, owned)
   for (const item of ITEMS) if (now.has(itemKey(item)) && !before.items.has(itemKey(item))) opened.push({ kind: "item", id: itemKey(item) })
 
-  return { place, of, won, score: mine, goals, stars, beaten, stamps, ranks, trophies: got, opened, dailyBest, bestScore, friend, pennant, ...gapOf(state, me) }
+  return { place, of, won, score: mine, goals, stars, beaten, stamps, ranks, trophies: got, opened, dailyBest, bestScore, friend, pennant, tied, ...gap }
 }
