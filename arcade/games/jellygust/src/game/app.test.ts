@@ -120,6 +120,53 @@ test("a second finger turns nothing: the first one's drag goes its own way", asy
   rest()
   assert.equal(board().used, 1)
 })
+test("a finger still down as the screen changes never leaves the next board deaf", async () => {
+  for (const change of ["card", "menu", "home", "lost", "cancel", "outside"] as const) {
+    const { page, settle, rest, board, hook, frames } = open(KNOWN)
+    await settle()
+    hook().start(0)
+    rest()
+    const canvas = page.one("canvas") as FakeElement
+    const event = (type: string, id: number, x: number, y: number) => ({ type, key: "", detail: 0, clientX: x, clientY: y, pointerId: id, pointerType: "touch", button: 0, target: canvas, preventDefault() {}, stopPropagation() {}, stopImmediatePropagation() {} }) as never
+    const send = (type: string, id: number, x: number, y: number) => {
+      for (const l of canvas.listeners.get(type) ?? []) l(event(type, id, x, y))
+    }
+    const p = hook().at(14)
+    if (change === "card") {
+      // Pressed while they cheer, and lifted on the card.
+      hook().win()
+      for (let i = 0; i < 400 && hook().stage.busy; i++) frames(1 / 60)
+      send("pointerdown", 1, p.x, p.y)
+      frames(2)
+      assert.ok(page.one(".level-card"))
+      send("pointerup", 1, p.x, p.y)
+      hook().start(1)
+    } else {
+      send("pointerdown", 1, p.x, p.y)
+      if (change === "menu") {
+        page.one(".menu-btn")?.click()
+        page.press("Escape")
+      } else if (change === "home") {
+        page.one(".menu-btn")?.click()
+        page.all("button").find((b) => b.textContent === "Home")?.click()
+        hook().start(1)
+      } else if (change === "lost") send("lostpointercapture", 1, p.x, p.y)
+      else if (change === "cancel") send("pointercancel", 1, p.x, p.y)
+      // Lifted over something that is not the board.
+      else page.tap(page.root as unknown as FakeElement, { x: 1, y: 1, id: 1 })
+    }
+    rest()
+    frames(0.6)
+    const used = board().used
+    const [a, b] = board().moves()[0] as [number, number]
+    const [q, r] = [hook().at(a), hook().at(b)]
+    send("pointerdown", 7, q.x, q.y)
+    send("pointermove", 7, r.x, r.y)
+    send("pointerup", 7, r.x, r.y)
+    rest()
+    assert.equal(board().used, used + 1, change)
+  }
+})
 test("every cell is a finger wide on the smallest phone, either way up", async () => {
   for (const size of [[320, 568], [568, 276]] as const) {
     const { hook, settle } = open(undefined, size)

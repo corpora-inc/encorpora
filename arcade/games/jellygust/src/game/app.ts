@@ -376,7 +376,15 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
 
   // ─── Screens ───────────────────────────────────────────────────────────────
 
+  /** No finger is on anything. At every change of screen: the lift may be heard by the next one, or by nobody. */
+  function handsOff(): void {
+    from = null
+    pressing = false
+    stage.held = null
+    hands.letGo()
+  }
   function leavePlay(): void {
+    handsOff()
     waits.cancel()
     ending = null
     queued = null
@@ -425,7 +433,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       h("div", { class: "bar" }, shell.button("round-btn menu-btn", { label: "Menu", on: openMenu }, mark("menu", 24)), h("div", { class: "hud-mid" }, h("div", { class: "hud-title" }, h("span", { text: `${now.level.n + 1} ` }), h("span", { class: "where", text: placeName(now.level.n) })), goals, clock)),
       h("div", { class: "strip" }, moves, vane),
     )
-    hands.letGo()
+    handsOff()
     shell.play("play")
     resize()
     stage.kite = kite()
@@ -482,6 +490,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     const [twist, ...rest] = list
     if (!twist) return
     seam.see(bitOf(twist))
+    handsOff()
     const how = howTo({ w: LESSON.w, h: LESSON.h, seconds: LESSON.seconds, label: SAID[twist], stills: [0.1, 0.5, 0.95], calm: calm(), paint: (c, t) => paintTwist(c, twist, kite(), t) })
     moving = how.update
     // With another to show, this one's button leads to it; it cannot be opened until this has closed.
@@ -495,6 +504,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     const { n } = board.level
     const now = board
     moving = null
+    handsOff()
     shell.openSheet(
       menuSheet(
         `${n + 1}  ${placeName(n)}`,
@@ -526,6 +536,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   let cardNews: readonly string[] = []
   function showCard(still: boolean): void {
     if (!last) return
+    handsOff()
     const { won, suns: n, n: played, board: was } = last
     if (!still) {
       cardTitleText = lines.from(won ? doneLines(was.level) : WORDS.out)
@@ -702,6 +713,13 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     pressing = false
     if (act.kind === "release" || act.kind === "cancel") from = null
   })
+  // A finger that lifts off the board, or is taken from it, is up all the same.
+  const lifted = (event: PointerEvent) => {
+    if (from !== null && event.pointerId === from.id) handsOff()
+  }
+  shell.canvas.addEventListener("lostpointercapture", lifted)
+  window.addEventListener("pointerup", lifted)
+  window.addEventListener("pointercancel", lifted)
   const WAYS: Readonly<Record<string, readonly [number, number]>> = { arrowleft: [-1, 0], a: [-1, 0], arrowright: [1, 0], d: [1, 0], arrowup: [0, -1], w: [0, -1], arrowdown: [0, 1], s: [0, 1] }
   shell.keys({
     playing: () => shell.name === "play",
