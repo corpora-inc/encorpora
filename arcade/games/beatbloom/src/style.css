@@ -349,8 +349,17 @@ button:active:not(:disabled) {
   padding: 3px;
   gap: 0;
 }
+/* A phone on its side: one row, as the pots are, so that each wing can be seen. */
 .short .moth-grid {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 7px;
+  max-width: var(--page-max);
+}
+.short .moth-card canvas.icon {
+  --s: min(14cqw, 72px);
+}
+.short .moth-name {
+  line-height: 1.1;
 }
 .hear {
   padding: 8px 10px;
