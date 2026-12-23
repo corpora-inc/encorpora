@@ -20,15 +20,27 @@ The number, the mark and the gold disc stand in the top left corner, which the
 next card never covers, in a hand of any size on any phone
 (`src/game/layout.test.ts`).
 
-## Two ways to play that come later
+## Two ways to play, and the rules of four houses
 
-- **Two cards lie open** beside the stock, from the second place on. When nothing
+- **Two cards lie open** beside the stock, from the first round on. When nothing
   goes, take one you can see, or chance the stock.
-- **Same numbers go together**, from the Meadow on. If one of your fours goes, all
+- **Same numbers go together**, from the Well on. If one of your fours goes, all
   of them do, and the one you touch lies on top: it says what comes next. Owls
   go one at a time.
 
-With them about six turns in ten offer a choice of card; without, three did.
+Half the turns at the first table offer a choice of card, to lay or to take, and
+about six in ten later (`src/core/children.test.ts` holds the first session at
+four in ten and more).
+
+Each of the last four places has a rule of its own. Its picture stands over the
+sign beside the pile, and once known another house borrows it now and then:
+
+| Place | Rule |
+|---|---|
+| The Cave | One number up or down goes too. |
+| The Snowfield | A card laid on its own number throws a snowball: the next takes one. |
+| The Bandstand | A lantern shines on one suit, whose cards go on anything. With every card laid it moves on: moon, acorn, feather, mushroom. |
+| The Bell Tower | An eight cannot be the last card. |
 
 ## Cards that do something
 
@@ -50,8 +62,10 @@ moving before the first round with it, until it is touched, once.
 
 Tap a card, or drag or flick it to the table. What can be laid stands up, has a
 bright edge and is not in shade; when nothing can, what can be taken has the
-edge instead. A card tapped up to a second and a half early is laid when the
-turn comes. The second tap of a
+edge instead. While an owl plays the whole hand lies lower, in a light shade. A
+card tapped then stands up in a broken edge, for up to four seconds of the
+others' play, and is tried when the turn comes: laid if it goes, and if not
+answered as any other, with a shake. The second tap of a
 double tap lays nothing. An eight opens the four suits, each with a small mark
 for every card of it you hold; a tap beside them takes the eight back. Keys:
 left and right along the hand, up for the stock and the open cards, Enter, Escape, H for the eye.
@@ -78,18 +92,31 @@ already, or any card would win.
 Each has a body cut its own way, a face and something it wears, so it is known
 by its outline.
 
-The habit is for a child to learn: it shows in what the owl lays, it is hinted at
-in what it says, and once the owl has been beaten it is drawn beside its name
-among the keepsakes. Each also has its own pace.
+The habit is for a child to learn. An owl never misses its own thing, waits for
+it at times with another card that goes, and takes it from the open cards; it may
+even take a card and lay none, which a child is never asked to. So "Marlow keeps
+to moons" is true, and can be used against him. It says a line of its own only
+over a card that is its own thing. A young owl that passes over a card says "Oh!
+I had one!"; an old one, "I'll wait." Once it has been beaten its sign stands
+beside its name among the keepsakes. Each also has its own pace.
 
-| Owl | Known for | | Owl | Known for |
-|---|---|---|---|---|
-| Pipkin | lowest number first | | Quill | keeps the suit |
-| Bramble | lays its eights at once | | Sorrel | acorns |
-| Dot | mushrooms | | Flint | holds back cards that do something |
-| Marlow | moons, slowly | | Wisp | changes the suit, quickly |
-| Tansy | feathers | | Odette | lays cards that do something at once |
-| Hob | highest number first | | Old Hush | no habit, and misses nothing |
+Of all it lays, how much is its own thing, with the habit and without it (600
+rounds each; `rules.test.ts` holds each at 15 more):
+
+| Owl | Known for | With | Without |
+|---|---|---|---|
+| Pipkin | numbers to 3 | 49% | 32% |
+| Bramble | even numbers | 49% | 33% |
+| Dot | mushrooms | 52% | 25% |
+| Marlow | moons, slowly | 54% | 26% |
+| Tansy | feathers | 53% | 23% |
+| Hob | numbers from 6 | 47% | 30% |
+| Quill | keeps the suit | 82% | 53% |
+| Sorrel | acorns | 54% | 26% |
+| Flint | the same number | 32% | 16% |
+| Wisp | changes the suit, quickly | 68% | 50% |
+| Odette | cards that do something | 56% | 37% |
+| Old Hush | no habit, and misses nothing | | |
 
 How often each simulated child wins (`node tools/owls.ts`, 1,000 rounds each).
 All of them are shown what goes, as a real one is. `enter` only presses Enter;
@@ -98,22 +125,23 @@ is 25%. "Eased most" is after as many losses as the place counts.
 
 | Place | Players | enter | mindless | careless | middling | careful | careful, eased most | Turns each | With a choice |
 |---|---|---|---|---|---|---|---|---|---|
-| The Stump | 2 | 86% | 84% | 85% | 89% | 90% | 94% | 15.0 | 22% |
-| The Hedge | 2 | 77% | 78% | 84% | 92% | 94% | 96% | 12.1 | 51% |
-| The Well | 2 | 70% | 66% | 76% | 87% | 90% | 94% | 16.3 | 53% |
-| The Jetty | 3 | 56% | 57% | 66% | 76% | 82% | 92% | 10.8 | 51% |
-| The Meadow | 2 | 49% | 48% | 59% | 69% | 75% | 89% | 8.2 | 62% |
-| The Forge | 3 | 50% | 47% | 53% | 62% | 67% | 85% | 6.7 | 60% |
-| The Loft | 2 | 40% | 44% | 52% | 65% | 70% | 88% | 6.4 | 60% |
-| The Hives | 4 | 40% | 38% | 44% | 54% | 57% | 80% | 6.2 | 60% |
-| The Cave | 3 | 29% | 28% | 39% | 45% | 50% | 78% | 6.2 | 63% |
-| The Snowfield | 3 | 37% | 34% | 44% | 50% | 53% | 80% | 6.2 | 61% |
-| The Bandstand | 4 | 25% | 26% | 32% | 38% | 39% | 68% | 4.6 | 62% |
-| The Bell Tower | 4 | 22% | 23% | 29% | 35% | 36% | 58% | 4.8 | 63% |
+| The Stump | 2 | 77% | 78% | 81% | 90% | 93% | 96% | 12.2 | 51% |
+| The Hedge | 2 | 82% | 81% | 86% | 93% | 96% | 97% | 18.1 | 53% |
+| The Well | 2 | 61% | 64% | 73% | 80% | 83% | 86% | 9.2 | 60% |
+| The Jetty | 3 | 50% | 50% | 60% | 70% | 73% | 79% | 7.2 | 60% |
+| The Meadow | 2 | 48% | 50% | 58% | 69% | 76% | 85% | 7.7 | 62% |
+| The Forge | 3 | 53% | 55% | 63% | 71% | 74% | 89% | 7.2 | 59% |
+| The Loft | 2 | 38% | 40% | 51% | 64% | 72% | 81% | 8.0 | 65% |
+| The Hives | 4 | 41% | 38% | 46% | 55% | 59% | 78% | 6.6 | 60% |
+| The Cave | 3 | 45% | 44% | 51% | 57% | 57% | 77% | 5.7 | 63% |
+| The Snowfield | 3 | 39% | 33% | 47% | 56% | 56% | 75% | 7.4 | 61% |
+| The Bandstand | 3 | 43% | 48% | 53% | 58% | 60% | 69% | 3.9 | 66% |
+| The Bell Tower | 4 | 26% | 24% | 31% | 37% | 41% | 56% | 5.2 | 63% |
 
-Thinking is worth 14 to 30 points in a hundred over pressing Enter at every place
-after the first, and 13 to 27 over laying anything. At the first place anyone
-wins.
+The arcade's own children (`src/core/children.test.ts`) play every table, the
+first too: thinking beats tapping, Enter alone and every other way of not thinking
+by at least ten in a hundred, and whoever only asks the eye does worse than a child
+who thinks.
 
 ## What is new, and when
 
@@ -130,42 +158,50 @@ loss), three rounds a session, with no points and no problems (`node
 tools/career.ts --table`; `src/game/seam.test.ts` holds it for twenty seeds of
 each child):
 
-**careless**: 49% of rounds won; the longest run without a win 8
+**careless**: 53% of rounds won; the longest run without a win 6
 
-| Session | place | keepsake | look | New since |
-| --- | --- | --- | --- | --- |
-| 1 | 2 | 2 | 3 | 4 |
-| 5 | 6 | 8 | 5 | 12 |
-| 10 | 8 | 15 | 11 | 15 |
-| 20 | 11 | 22 | 13 | 12 |
-| 50 | 12 | 36 | 18 | 20 |
-| 100 | 12 | 36 | 18 | 0 |
+| Session | place | play | keepsake | gold | look | New since |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 2 | 2 | 1 | 0 | 2 | 3 |
+| 5 | 5 | 5 | 5 | 0 | 5 | 13 |
+| 10 | 8 | 7 | 11 | 0 | 11 | 17 |
+| 20 | 11 | 10 | 23 | 1 | 12 | 20 |
+| 50 | 12 | 11 | 36 | 15 | 18 | 35 |
+| 100 | 12 | 11 | 36 | 31 | 18 | 16 |
 
+The longest wait for something new: 9 sessions.
 
-**middling**: 55% of rounds won; the longest run without a win 6
+**middling**: 61% of rounds won; the longest run without a win 4
 
-| Session | place | keepsake | look | New since |
-| --- | --- | --- | --- | --- |
-| 1 | 2 | 2 | 3 | 4 |
-| 5 | 6 | 9 | 5 | 13 |
-| 10 | 9 | 17 | 11 | 17 |
-| 20 | 12 | 26 | 13 | 14 |
-| 50 | 12 | 36 | 18 | 15 |
-| 100 | 12 | 36 | 18 | 0 |
+| Session | place | play | keepsake | gold | look | New since |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 2 | 2 | 1 | 0 | 3 | 4 |
+| 5 | 6 | 6 | 7 | 0 | 5 | 16 |
+| 10 | 8 | 7 | 16 | 0 | 11 | 18 |
+| 20 | 11 | 10 | 26 | 5 | 13 | 23 |
+| 50 | 12 | 11 | 36 | 18 | 18 | 30 |
+| 100 | 12 | 11 | 36 | 31 | 18 | 13 |
 
+The longest wait for something new: 16 sessions.
 
-**careful**: 58% of rounds won; the longest run without a win 4
+**careful**: 64% of rounds won; the longest run without a win 5
 
-| Session | place | keepsake | look | New since |
-| --- | --- | --- | --- | --- |
-| 1 | 2 | 2 | 3 | 4 |
-| 5 | 6 | 9 | 5 | 13 |
-| 10 | 8 | 16 | 11 | 15 |
-| 20 | 12 | 27 | 14 | 18 |
-| 50 | 12 | 36 | 18 | 13 |
-| 100 | 12 | 36 | 18 | 0 |
+| Session | place | play | keepsake | gold | look | New since |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 2 | 2 | 1 | 0 | 3 | 4 |
+| 5 | 6 | 6 | 8 | 0 | 5 | 17 |
+| 10 | 9 | 8 | 15 | 1 | 12 | 20 |
+| 20 | 12 | 11 | 28 | 4 | 14 | 24 |
+| 50 | 12 | 11 | 36 | 18 | 18 | 26 |
+| 100 | 12 | 11 | 36 | 30 | 18 | 12 |
 
-After the fiftieth session only the tables differ: who comes, and with which cards.
+The longest wait for something new: 11 sessions.
+
+`play` is ways to play, rules of a house and cards that do something. `gold`:
+an owl that has given all three keepsakes has three wishes, one after another, at
+its own table: be first down to one card, finish on this suit, lay three at once.
+It asks as the round begins, the wish stands beside its head, and each that comes
+true, won or lost, turns a keepsake to gold.
 
 ## What is kept
 
@@ -180,7 +216,8 @@ card has shown them.
 *Round the Rafters* (`arcade/parts/music/scores/eightowl.ts`): owls passing one tune about, a note each.
 Ptolemy's even diatonic on 244.3 Hz, a bar of ten as 3 2 3 2, and a hollow pipe
 for each player at the table. The child's card is a string of its own, higher for a
-higher number; an owl's is a roof beam on the same ladder. The signature is the
+higher number; an owl's is a roof beam on the same ladder. The slap of the paper
+comes when the card lands. The signature is the
 card owl waking: hoo, hoo-hoo.
 
 ## Files
@@ -193,5 +230,6 @@ card owl waking: hoo, hoo-hoo.
 | `src/game/cards.ts`, `owls.ts`, `scenes.ts` | The drawing. |
 | `src/game/app.ts`, `seam.ts` | The screens; what a round does to the save. |
 | `src/core/children.test.ts` | The arcade's own children at every table: thinking beats every kind of not thinking by ten in a hundred and more, and whoever only asks the eye does worse than a child who thinks. |
+| `src/core/deeds.ts` | What the child did, counted from the moves: the picture on the card after a round, and whether a wish came true. |
 | `src/full.ts` | A child some weeks in, for the checks. |
 | `tools/` | The owls measured, the career, a full save, every screen at every size. |
