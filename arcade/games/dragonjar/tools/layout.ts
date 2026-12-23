@@ -304,7 +304,9 @@ async function main(): Promise<void> {
     await autopilot(null)
     await page.waitForTimeout(3600)
     await sweep("run")
-    // The first power a child wins, with its hint.
+    // The first power a child wins, with its hint: after a drop of its own, which ends the hint about aiming.
+    await page.mouse.click(w0 / 2, h0 / 2)
+    await page.waitForTimeout(SETTLED)
     await autopilot("power")
     await game().waitForSelector(".power-button.ready")
     await sweep("first power")

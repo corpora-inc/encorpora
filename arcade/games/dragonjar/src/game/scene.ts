@@ -278,14 +278,18 @@ export class Scene {
     at.y = jar.depth * (this.titleSmall ? 0.31 : 0.4) + Math.sin(t * 1.4) * 0.35
     if (this.calm()) return
     if (t % 7 > 5.9 && t % 7 < 6.6) this.breath(at.x + at.face * 1.4, at.y - 0.7, dragonOf(jar.id), at.face)
+    // On the title a pop tosses nobody out of the jar, even on the moon.
+    const most = Math.sqrt(2 * this.game.phys.gy * 0.9)
+    for (const b of this.game.phys.bodies) if (b.vy < -most) b.vy = -most
     this.hopIn -= dt
     if (this.hopIn > 0) return
     this.hopIn = 0.9 + Math.random() * 1.6
-    const resting = this.game.phys.bodies.filter((b) => !b.dead && b.touching > 0)
+    // Only the small ones, with nothing on top of the jar's upper half: a jump never leaves the jar, however light things are there.
+    const resting = this.game.phys.bodies.filter((b) => !b.dead && b.touching > 0 && b.tier <= 3 && b.y > jar.depth * 0.5)
     const one = resting[Math.floor(Math.random() * resting.length)]
     if (!one) return
     this.game.phys.wakeAll()
-    one.vy -= 7 / Math.sqrt(one.r)
+    one.vy -= Math.sqrt(2 * this.game.phys.gy * 0.7)
     this.visOf(one).sq = 0.16
   }
 
@@ -406,8 +410,8 @@ export class Scene {
         p.burst(e.x, e.y, pal.body, 8 + e.tier * 2, 4 + e.tier * 0.5, 0.1 + e.tier * 0.012)
         p.burst(e.x, e.y, "#ffffff", 4 + e.tier, 3, 0.07)
         const label = e.mult > 1 ? `+${e.points}  ×${e.mult}` : `+${e.points}`
-        p.text(e.x, e.y - r - 0.2, label, e.mult > 1 ? "#ffe45c" : "#ffffff", 0.55 + Math.min(0.35, e.mult * 0.06))
-        if (e.chain >= 3) {
+        if (!this.attract) p.text(e.x, e.y - r - 0.2, label, e.mult > 1 ? "#ffe45c" : "#ffffff", 0.55 + Math.min(0.35, e.mult * 0.06))
+        if (e.chain >= 3 && !this.attract) {
           const n = Math.min(5, e.chain - 2)
           for (let i = 0; i < n; i++) p.firework(0.8 + Math.random() * (this.game.jar.width - 1.6), -0.4, RAINBOW[(e.chain + i) % RAINBOW.length] as string, 2.6 + Math.random() * 2.4)
         }

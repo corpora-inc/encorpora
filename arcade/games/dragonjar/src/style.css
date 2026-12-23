@@ -926,7 +926,6 @@ button:disabled {
 .jar-card:not(.locked) .jar-art,
 .page:not(.unknown) .page-art,
 .daily-card .jar-art,
-.roost-art,
 .wardrobe-preview,
 .swatch.on .swatch-art {
   animation: breathe 3.2s ease-in-out infinite;
