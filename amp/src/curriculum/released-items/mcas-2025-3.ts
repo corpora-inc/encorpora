@@ -94,10 +94,12 @@ export const mcasGrade3 = defineLedger(
       archetypeIds: ["measure.mass-volume-story", "measure.read-scale"],
       demand:
         "Read a mass from a scale picture and choose the picture that shows the mass after adding a stated amount",
-      status: "partial",
-      templateIds: ["mass-volume-story", "balance-mass"],
+      status: "covered",
+      templateIds: ["mass-volume-story"],
       limitations:
-        "mass-volume-story adds or subtracts stated masses and balance-mass reads a balance; reading a spring scale and choosing among scale pictures are not practiced.",
+        "mass-volume-story solves one-step stories about mass and volume by entry; its additions join two amounts in grams or liters, and kilograms appear only in equal-group stories. The item adds a stated number of kilograms more to a first mass: it prints the first mass on a digital scale and one number of kilograms on each picture, so no scale is read and the choices are plain numbers.",
+      labeledBy: "agent:types-to-date-relabel",
+      labeledAt: "2026-12-22",
     },
     {
       section: "Session 1",

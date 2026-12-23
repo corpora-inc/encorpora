@@ -446,10 +446,12 @@ export const vasolGrade3 = defineLedger(
       archetypeIds: ["data.graph-error"],
       demand:
         "Choose the chart that could show the favorite foods of 14 surveyed students",
-      status: "partial",
+      status: "covered",
       templateIds: ["table-fits-description"],
       limitations:
-        "table-fits-description checks tables written as text lists against a survey total and the number of choices; drawn charts are not shown.",
+        "table-fits-description (one-way) states how many were surveyed and how many choices they had and chooses the table that could show the results; the other tables have the wrong total or the wrong number of choices. Each table is written as a line of names and counts, where the item draws each as a two-column chart.",
+      labeledBy: "agent:types-to-date-relabel",
+      labeledAt: "2026-12-22",
     },
     {
       item: { number: "35", page: "PDF p.41" },

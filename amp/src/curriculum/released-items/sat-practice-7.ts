@@ -366,10 +366,12 @@ export const satPractice7 = defineLedger(
       archetypeIds: ["function.rule"],
       demand:
         "Write a linear cost function when the first unit has a different price than each additional unit",
-      status: "partial",
-      templateIds: ["linear-model-equation"],
+      status: "covered",
+      templateIds: ["fee-rule-choice", "linear-model-equation"],
       limitations:
-        "Template states a separate starting amount; the first-unit-priced-differently structure (n - 1 additional units) is not practiced.",
+        "fee-rule-choice gives a flat charge that covers the first 2 to 4 hours and a rate for each additional hour and chooses the rule, in about half the problems in expanded form; the item's charge covers the first 1 day, and its rule is written C(d) where the type writes C.",
+      labeledBy: "agent:types-to-date-relabel",
+      labeledAt: "2026-12-22",
     },
     {
       section: "Math module 1",

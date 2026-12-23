@@ -400,10 +400,12 @@ export const satPractice5 = defineLedger(
       archetypeIds: ["data.graph-read"],
       demand:
         "Read the output of a graphed relationship at a given input on scaled axes",
-      status: "partial",
-      templateIds: ["coordinate-point-reading"],
+      status: "covered",
+      templateIds: ["trend-line-read", "line-graph-reader"],
       limitations:
-        "coordinate-point-reading reads a labeled lattice point on a unit grid; item reads a curve's value at an input on scaled context axes.",
+        "trend-line-read goes from an input on a scaled axis up to a drawn line and across to the output, by choice, and line-graph-reader reads one value from a line graph; trend-line-read's line is drawn through a scatterplot and its choices are the nearest whole value, where the item's graph is a line alone.",
+      labeledBy: "agent:types-to-date-relabel",
+      labeledAt: "2026-12-22",
     },
     {
       section: "Math module 2",

@@ -95,6 +95,13 @@ A label describes the problem types that existed when it was written, so partial
 - An item that asks for one part of what a type asks, in the same format, is covered: one budget inequality where the type asks for a pair of inequalities.
 - A constructed response that credits the slope, intercept, correlation coefficient and its meaning is covered by structured work that takes those four values, although the type gives the means and exact decimals and the item uses a calculator.
 
+A second reading the same day took the partial rows that a present type might now cover. Each was checked against the item's page in the source and 300 generated problems of every cited type. It applied the same rules:
+
+- A numeric type covers a choice item whose options are pictures that each print one number, such as the readout of a digital scale.
+- A table written as a line of names and counts is the item's two-column chart: nothing is read from a drawing.
+- A type that chooses the reason for every step covers an item only for the equations it solves. With the variable on one side only, it leaves partial an item whose first step moves a variable term, although other types practice that step alone or as structured work.
+- A framework requirement is not a question and has no response format, so it stays partial however much of it is practiced.
+
 ### Adding a source
 
 1. Download the official question and answer PDFs into a scratch directory. Record the URL, edition, retrieval date and SHA-256, and read their extracted text. Render a page when extraction garbles a formula or drops a figure.

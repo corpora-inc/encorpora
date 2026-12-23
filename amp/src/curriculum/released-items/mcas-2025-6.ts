@@ -63,10 +63,12 @@ export const mcasGrade6 = defineLedger(
       standards: ["6.NS.C.6"],
       archetypeIds: ["fractions.number-line"],
       demand: "Choose the number that a labeled point shows on a number line",
-      status: "partial",
+      status: "covered",
       templateIds: ["fraction-line-position"],
       limitations:
-        "fraction-line-position reads a number at a point by entry from a labeled partition; signed positions and choices that are fractions of the item's partition are not established.",
+        "fraction-line-position reads the number at a point on a line cut into equal parts, including fourths past 1 on a line from 0 to 3, by entry; the item's numbers are positive and its choices are plain fractions.",
+      labeledBy: "agent:types-to-date-relabel",
+      labeledAt: "2026-12-22",
     },
     {
       section: "Session 1",
@@ -184,10 +186,12 @@ export const mcasGrade6 = defineLedger(
       standards: ["6.SP.B.5"],
       archetypeIds: ["univariate.displays"],
       demand: "Total the students shown in a histogram",
-      status: "partial",
+      status: "covered",
       templateIds: ["histogram-read"],
       limitations:
-        "histogram-read counts the observations at or above a stated value; totaling every bar of a histogram is not verified.",
+        "histogram-read (total) asks how many are shown in a histogram, so the heights of all the bars are added, by entry; other problems of the type count one bar or the bars from a stated value up or down.",
+      labeledBy: "agent:types-to-date-relabel",
+      labeledAt: "2026-12-22",
     },
     {
       section: "Session 2",

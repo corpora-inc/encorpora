@@ -167,10 +167,15 @@ export const staarGrade7 = defineLedger(
       archetypeIds: ["linear.meaning"],
       demand:
         "Choose the statement that interprets both the rate and the starting amount of a savings equation",
-      status: "partial",
-      templateIds: ["linear-initial-value-meaning"],
+      status: "covered",
+      templateIds: [
+        "interpret-linear-parameters",
+        "linear-initial-value-meaning",
+      ],
       limitations:
-        "linear-initial-value-meaning interprets only the constant term; interpreting a negative rate of change in the same choice is not practiced.",
+        "interpret-linear-parameters (both numbers) chooses the statement that interprets the rate and the starting amount of an equation together, including falling rates; the other choices reverse the direction, swap the two numbers or put the starting amount after one unit. Other problems of the type ask about one of the two numbers.",
+      labeledBy: "agent:types-to-date-relabel",
+      labeledAt: "2026-12-22",
     },
     {
       item: {

@@ -274,10 +274,12 @@ export const staar2024Grade5 = defineLedger(
       archetypeIds: ["coordinate.plane-point"],
       demand:
         "Drag terms such as y-axis, x-coordinate and origin to match descriptions on a coordinate plane",
-      status: "partial",
+      status: "covered",
       templateIds: ["coordinate-terms-slots", "first-quadrant-coordinates"],
       limitations:
-        "STAAR interaction: drag and drop, 2 points. coordinate-terms-slots matches verbal descriptions to the terms axis, origin and coordinate; naming parts of a drawn coordinate plane is not practiced.",
+        "STAAR interaction: drag and drop, 2 points. coordinate-terms-slots matches three or four descriptions to terms such as y-axis, x-coordinate and origin, one picker for each description, the picker form of dragging a term into place; no plane is drawn.",
+      labeledBy: "agent:types-to-date-relabel",
+      labeledAt: "2026-12-22",
     },
     {
       item: { number: "20", page: "rationale PDF p.21" },

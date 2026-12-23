@@ -37,10 +37,12 @@ export const satPractice10 = defineLedger(
       archetypeIds: ["data.graph-read"],
       demand:
         "Read a line graph of percents by category year and name the category with the least value",
-      status: "partial",
+      status: "covered",
       templateIds: ["line-graph-reader"],
       limitations:
-        "line-graph-reader's category variant draws four categories as separate lines over five weeks and asks which has the greatest or least percent at a stated week; this item's times are years, not weeks, so a year-labelled axis is not practiced.",
+        "line-graph-reader draws one quantity as a line graph and chooses the hour, day or week when it was least or greatest; the item's times are years and its values are percents.",
+      labeledBy: "agent:types-to-date-relabel",
+      labeledAt: "2026-12-22",
     },
     {
       section: "Math module 1",

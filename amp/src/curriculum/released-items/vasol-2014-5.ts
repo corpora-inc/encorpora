@@ -378,10 +378,12 @@ export const vasolGrade5 = defineLedger(
       archetypeIds: ["measure.unit-choice"],
       demand:
         "Choose the likely length of a basketball court among inches, feet, centimeters and kilometers",
-      status: "partial",
+      status: "covered",
       templateIds: ["reasonable-measure-choice"],
       limitations:
-        "reasonable-measure-choice picks the reasonable length of a named object among customary and metric units; the item shows a pictured basketball court, which is not drawn.",
+        "reasonable-measure-choice chooses the reasonable length, mass or capacity of a named object, the length of a basketball court among them, when the four choices have the same number and different customary or metric units; the item's picture of the court gives no measurement.",
+      labeledBy: "agent:types-to-date-relabel",
+      labeledAt: "2026-12-22",
     },
     {
       item: { number: "29", page: "PDF p.35" },
