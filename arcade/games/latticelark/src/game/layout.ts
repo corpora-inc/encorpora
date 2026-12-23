@@ -258,3 +258,9 @@ export function homeLayout(w: number, h: number, inset: Insets, n: Size): HomeLa
   y += sizesH + gap
   return { wide: false, logo, board, lark: { x: board.x + size * 0.74, y: board.y - edge + 1, s: perch * 1.22 }, play, sizes, tiles: rect(x, y, colW, tilesH), badge: rect(0, 0, 0, 0) }
 }
+
+/** The room a bird `s` tall takes, standing at x, y: its wings, its tail and the longest beak. */
+export const birdBox = (x: number, y: number, s: number): Rect => rect(x - s * 0.62, y - s * 1.08, s * 1.24, s * 1.1)
+const meet = (a: Rect, b: Rect) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h
+/** Of the places a bird could stand on a shelf, those where it covers no words. */
+export const clearPerches = <T extends { readonly x: number; readonly y: number }>(spots: readonly T[], s: number, words: readonly Rect[]): T[] => spots.filter((p) => !words.some((w) => meet(birdBox(p.x, p.y, s), w)))

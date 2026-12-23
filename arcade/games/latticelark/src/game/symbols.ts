@@ -47,8 +47,9 @@ const SETS: Readonly<Record<string, readonly Draw[]>> = {
     },
     (g) => {
       petals(g, 10, 0.55, 0.3, 0.155, "#ffffff")
-      g.strokeStyle = "#c9d6dc"
-      g.lineWidth = 0.035
+      // White on a white square: its petals have an edge to them.
+      g.strokeStyle = "#8098a6"
+      g.lineWidth = 0.05
       for (let i = 0; i < 10; i++) {
         const t = (i / 10) * Math.PI * 2
         g.beginPath()

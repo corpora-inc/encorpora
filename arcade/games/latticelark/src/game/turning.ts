@@ -25,8 +25,9 @@ export class Turning {
   }
   /** A finger or a mouse goes down: whether this screen may have it. */
   down(x: number, y: number, now: number): boolean {
-    const again = now - this.turnedAt < AGAIN_MS && Math.hypot(x - this.last.x, y - this.last.y) < AGAIN_PX
-    this.last = { x, y, page: this.page }
+    // Only a tap that follows one on the last screen; two on this one are both meant. A third tap of three is still the last screen's.
+    const again = this.last.page !== this.page && now - this.turnedAt < AGAIN_MS && Math.hypot(x - this.last.x, y - this.last.y) < AGAIN_PX
+    this.last = { x, y, page: again ? this.last.page : this.page }
     this.dropped = again
     return !again
   }

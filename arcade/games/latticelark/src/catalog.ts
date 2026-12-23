@@ -4,7 +4,7 @@
 // game.json as skus: the host owns them.
 
 import type { Pattern } from "./core/shape.ts"
-import { BY_DAY, VISITORS } from "./core/visitors.ts"
+import { callOf, VISITORS } from "./core/visitors.ts"
 import { bloomsFound, type SaveData, totalWins } from "./save.ts"
 
 export type Shelf = "bird" | "garden" | "pics" | "pattern" | "visitor"
@@ -38,7 +38,7 @@ export const ITEMS: readonly Item[] = [
   item("pattern", "cross", "Diagonals", { wins: 5 }),
   item("pattern", "patch", "Patches", { wins: 18 }),
   item("pattern", "panes", "Windows", { wins: 45 }),
-  ...VISITORS.map((v, i) => item("visitor", v.id, v.name, i < BY_DAY ? { call: i + 1, seeds: v.seeds } : { seeds: v.seeds })),
+  ...VISITORS.map((v, i) => item("visitor", v.id, v.name, { call: callOf(i), seeds: v.seeds })),
 ]
 
 /** Every sku the game sells: game.json must declare exactly these. */
@@ -70,7 +70,7 @@ export const nearness = (save: SaveData, earn: Earn): number => {
   return Math.min(1, have / need)
 }
 
-export const has = (save: SaveData, i: Item, owned: ReadonlySet<string>): boolean => earned(save, i.earn) || save.gifts.includes(itemKey(i)) || (i.sku !== null && owned.has(i.sku))
+export const has = (save: SaveData, i: Item, owned: ReadonlySet<string>): boolean => earned(save, i.earn) || (i.shelf === "visitor" && save.guests.includes(i.id)) || save.gifts.includes(itemKey(i)) || (i.sku !== null && owned.has(i.sku))
 export const haveKeys = (save: SaveData, owned: ReadonlySet<string>): Set<string> => new Set(ITEMS.filter((i) => has(save, i, owned)).map(itemKey))
 
 export function nextGift(save: SaveData, owned: ReadonlySet<string>): Item | null {
