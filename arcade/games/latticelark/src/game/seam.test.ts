@@ -150,10 +150,16 @@ const playOf = (kind: Kind) => {
   const p = deal(kind, 0, 7)
   return new Play(p.shape, p.givens, p.solution)
 }
+/** The same, every square found by the child. */
+const solved = (kind: Kind) => {
+  const p = playOf(kind)
+  for (const [c, v] of p.solution.entries()) if (!p.val[c]) p.put(c, v)
+  return p
+}
 /** A puzzle of a kind, begun and won, and whether an egg lies on its card. */
 const win = (seam: Seam, kind: Kind = small, date = "") => {
   seam.beginRound()
-  const result = seam.win(`${date ? "d" : ""}${kind.size}` as "4", kind, date, playOf(kind), 9)
+  const result = seam.win(`${date ? "d" : ""}${kind.size}` as "4", kind, date, solved(kind), 9)
   return { ...result, egg: seam.offerEgg() }
 }
 
@@ -446,7 +452,7 @@ test("a child who was leaning on the bird yesterday finds a gentle start today, 
   assert.equal(seam.save.met.n, 4)
 })
 
-test("a puzzle the bird worked out is one they did together, and counts for nothing; one the child did, all of them; and either is worth keeping half done", async () => {
+test("a puzzle the bird worked out plants a clover, and once a day grows its bed; one the child did, all of them; and either is worth keeping half done", async () => {
   const { seam } = await ready()
   const alone = playOf(large)
   const led = playOf(large)
@@ -456,10 +462,11 @@ test("a puzzle the bird worked out is one they did together, and counts for noth
   assert.equal(led.own, 0)
   for (const [c, v] of alone.solution.entries()) if (!alone.val[c]) alone.put(c, v)
   assert.equal(alone.own, 1)
-  const none = seam.win("9", large, "", led, 1)
-  assert.deepEqual([none.together, none.seeds, none.wins, none.fresh], [true, 0, 0, []])
-  assert.deepEqual([seam.save.wins, seam.save.seeds, seam.save.met.n, seam.save.toEgg], [{}, 0, 0, 0], "no bed grows, nobody calls, no egg comes nearer")
-  assert.equal(seam.turn(9), 1, "but the next puzzle is another")
+  const first = seam.win("9", large, "", led, 1)
+  assert.deepEqual([first.together, first.seeds, first.wins, first.clover], [true, 1, 1, 1], "the first of a day grows its bed and brings a seed")
+  const second = seam.win("9", large, "", led, 1)
+  assert.deepEqual([second.seeds, second.wins, second.clover], [0, 1, 2], "after that, a clover each")
+  assert.equal(seam.turn(9), 2, "and the next puzzle is another")
   assert.equal(seam.win("9", large, "", alone, 50).seeds, 10)
 })
 
@@ -636,3 +643,42 @@ for (const wallet of [true, false]) {
     })
   }
 }
+
+test("every puzzle that waits can be reached, and with sixteen the child is asked before another is begun: none goes by itself", async () => {
+  const fake = fakeArcade()
+  const seam = new Seam(fake.arcade, { wait: () => Promise.resolve(), salt: 7 })
+  await seam.load()
+  const back = (n: number) => {
+    const d = new Date()
+    d.setDate(d.getDate() - n)
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`
+  }
+  const wait = (date: string) => {
+    const d = dailyPuzzle(date, slotOf(9))
+    const play = new Play(d.shape, d.givens, d.solution)
+    play.put(play.val.indexOf(0), d.solution[play.val.indexOf(0)] as number)
+    seam.keep("d9", { kind: d.kind, turn: 0, salt: 0, date }, play)
+    seam.setAside("d9")
+  }
+  for (let i = 1; i <= 16; i++) {
+    assert.equal(seam.crowded, false, `${i - 1} wait`)
+    wait(back(i))
+  }
+  assert.equal(seam.crowded, true, "asked before a seventeenth")
+  // One on the board as midnight passes still joins them.
+  wait(back(17))
+  assert.equal(seam.allWaiting().length, 17)
+  assert.deepEqual(new Set(seam.allWaiting().map((o) => o.date)).size, 17)
+  const old = seam.allWaiting().find((o) => o.date === back(16)) as Open
+  const other = readSave(JSON.parse(JSON.stringify(seam.save)))
+  seam.letGo(old)
+  assert.equal(seam.allWaiting().length, 16)
+  assert.equal(mergeSaves(seam.save, other).aside.some((o) => o.date === old.date), false, "let go on one device, gone from both")
+  for (const o of seam.allWaiting()) {
+    seam.takeUp(o)
+    assert.equal(seam.save.open["d9"]?.date, o.date)
+    seam.setAside("d9")
+  }
+  assert.equal(seam.allWaiting().length, 16)
+  await seam.settled()
+})

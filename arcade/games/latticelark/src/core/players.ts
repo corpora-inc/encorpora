@@ -10,6 +10,7 @@ import { Play } from "./play.ts"
 import { Hinting } from "./hinting.ts"
 import { toPlant } from "./planting.ts"
 import { Rng } from "./rng.ts"
+import { bitCount, digitsOf } from "./shape.ts"
 import { deal } from "./scramble.ts"
 import { nextStep, TIER } from "./teach.ts"
 
@@ -30,6 +31,12 @@ export const SOLVERS: readonly Solver[] = [
   { name: "five, just beginning", sees: [0.6, 0.12, 0, 0, 0], look: { 4: 7, 6: 11, 9: 18 }, slip: 0.12, patience: 5 },
   { name: "eight, getting the hang of it", sees: [0.8, 0.45, 0.12, 0, 0], look: { 4: 4, 6: 6, 9: 10 }, slip: 0.05, patience: 8 },
   { name: "twelve, an old hand", sees: [0.95, 0.75, 0.45, 0.16, 0.05], look: { 4: 2, 6: 3, 9: 5 }, slip: 0.02, patience: 12 },
+]
+
+/** Two who need a great deal of help: they see half, and a third, of what the youngest sees, and ask the bird at once. */
+export const LEANING: readonly Solver[] = [
+  { name: "sees half as much, asks after three looks", sees: [0.3, 0.06, 0, 0, 0], look: { 4: 7, 6: 11, 9: 18 }, slip: 0.12, patience: 3 },
+  { name: "sees a third as much, asks after two", sees: [0.2, 0.04, 0, 0, 0], look: { 4: 7, 6: 11, 9: 18 }, slip: 0.12, patience: 2 },
 ]
 
 export type Played = { readonly won: boolean; readonly hints: number; readonly seconds: number; readonly slips: number; readonly play: Play }
@@ -100,20 +107,45 @@ export function playOn(child: Solver, kind: Kind, p: Play, rng: Rng, most: numbe
 export const TAPS_A_SECOND = 3
 export const CARD_SECONDS = 6
 
-export type Trick = "taps the bulb" | "takes every hint" | "sweeps, and the bird sorts" | "sweeps, and rubs out what it marks"
-export const TRICKS: readonly Trick[] = ["taps the bulb", "takes every hint", "sweeps, and the bird sorts", "sweeps, and rubs out what it marks"]
+export const TRICKS = [
+  // Only the bulb.
+  "taps the bulb",
+  // Puts in whatever the bird has just shown.
+  "takes every hint",
+  // One tap for the place, and then every key, or every square, until nothing is marked.
+  "looks, and tries the lit place",
+  // Every key on each square, and keeps the only one that is not marked; the bulb's place when none is.
+  "tries every key on every square",
+  // The same with no bulb at all: when no square has just one, it keeps the first that is not marked, and rubs out when stuck.
+  "tries keys and never asks",
+  // The first key that is not marked, square after square; the bulb sorts it out at the end.
+  "keeps the first key that is not marked",
+  // The switch that fills notes in: puts in the lone ones.
+  "takes the lone notes",
+  // One number in every empty square, the bird sorts them, and on to the next number.
+  "sweeps, and the bird sorts",
+  "sweeps, and rubs out what it marks",
+] as const
+export type Trick = (typeof TRICKS)[number]
 
-/** Players who do not think, and how many taps it takes them. The second puts in whatever the bird has just shown. The sweepers put one number in every empty square, have the bird sort them, and go on to the next number. */
+/** Players who do not think, and how many taps it takes them. */
 export function mindless(how: Trick, kind: Kind, turn: number, seed: number): { readonly play: Play; readonly taps: number } {
   const d = deal(kind, turn, seed)
   const p = new Play(d.shape, d.givens, d.solution)
+  const rng = new Rng(seed)
   const bulb = new Hinting()
+  const auto = how === "takes the lone notes"
   let taps = 0
+  const holes = () => p.val.flatMap((v, c) => (v ? [] : [c]))
+  const marked = (c: number) => p.val[c] !== 0 && (p.shape.peers[c] as readonly number[]).some((q) => p.val[q] === p.val[c])
+  if (auto) {
+    p.fillNotes()
+    taps += 2
+  }
   if (how.startsWith("sweeps")) {
     for (let n = 1; n <= kind.size && !p.won; n++) {
       taps++
-      for (let c = 0; c < p.shape.cells; c++) {
-        if (p.val[c]) continue
+      for (const c of holes()) {
         p.put(c, n)
         taps++
       }
@@ -131,13 +163,124 @@ export function mindless(how: Trick, kind: Kind, turn: number, seed: number): { 
         }
     }
   }
-  for (let i = 0; i < 2000 && !p.won; i++) {
+  /** Every key on a square: those that were not marked. */
+  const probe = (c: number): number[] => {
+    const free: number[] = []
+    taps++
+    for (let n = 1; n <= kind.size; n++) {
+      p.put(c, n)
+      taps++
+      if (!marked(c)) free.push(n)
+    }
+    p.erase(c)
+    taps++
+    return free
+  }
+  const lit = () => {
+    // One tap: where. Then keys on the one square, or the one number on each square, and whatever is not marked stays.
     const told = bulb.tap(p)
     taps++
-    if (how === "taps the bulb" || told?.stage !== "why" || !told.hint.step?.put) continue
-    p.put(told.hint.step.put.cell, told.hint.step.put.digit)
-    bulb.drop()
-    taps++
+    if (!told) return
+    const put = told.hint.step?.put
+    if (told.stage === "look" && put) {
+      const wide = told.hint.tech === "box" || told.hint.tech === "line"
+      if (wide) {
+        taps++
+        for (const c of told.hint.look.cells) {
+          if (p.val[c]) continue
+          p.put(c, put.digit)
+          taps++
+          if (!marked(c) && c === put.cell) break
+          p.erase(c)
+          taps++
+        }
+      } else {
+        taps++
+        for (let n = 1; n <= kind.size; n++) {
+          p.put(put.cell, n)
+          taps++
+          if (!marked(put.cell) && (n === put.digit || told.hint.tech !== "last")) break
+        }
+      }
+      bulb.drop()
+      return
+    }
+    while (bulb.now) {
+      const t = bulb.tap(p)
+      taps++
+      if (t?.stage === "why" && t.hint.step?.put) {
+        p.put(t.hint.step.put.cell, t.hint.step.put.digit)
+        taps++
+        bulb.drop()
+      }
+    }
+  }
+  for (let i = 0; i < 2000 && !p.won; i++) {
+    if (how === "taps the bulb" || how === "takes every hint" || how.startsWith("sweeps")) {
+      const told = bulb.tap(p)
+      taps++
+      if (how === "taps the bulb" || told?.stage !== "why" || !told.hint.step?.put) continue
+      p.put(told.hint.step.put.cell, told.hint.step.put.digit)
+      bulb.drop()
+      taps++
+      continue
+    }
+    if (how === "looks, and tries the lit place") {
+      lit()
+      continue
+    }
+    if (auto) {
+      const lone = holes().find((c) => bitCount(p.note[c] as number) === 1)
+      if (lone === undefined) lit()
+      else {
+        p.put(lone, digitsOf(p.note[lone] as number)[0] as number, true)
+        taps += 2
+      }
+      continue
+    }
+    if (how === "keeps the first key that is not marked") {
+      for (const c of holes()) {
+        taps++
+        for (let n = 1; n <= kind.size; n++) {
+          p.put(c, n)
+          taps++
+          if (!marked(c)) break
+        }
+        if (marked(c)) p.erase(c)
+      }
+      if (!p.won) lit()
+      if (i > 40) break
+      continue
+    }
+    let moved = false
+    for (const c of holes()) {
+      const free = probe(c)
+      if (free.length !== 1) continue
+      p.put(c, free[0] as number)
+      taps++
+      moved = true
+    }
+    if (moved || p.won) continue
+    if (how === "tries every key on every square") {
+      lit()
+      continue
+    }
+    const open = holes()
+    if (open.length === 0 || i % 7 === 6) {
+      // Stuck: rubs a third of it out and begins again there.
+      for (const [c, v] of p.val.entries()) if (v && !p.isGiven(c) && rng.int(3) === 0) {
+        p.erase(c)
+        taps += 2
+      }
+      if (i > 60) break
+      continue
+    }
+    const c = rng.pick(open)
+    const free = probe(c)
+    if (free.length > 0) {
+      p.put(c, rng.pick(free))
+      taps++
+    }
   }
   return { play: p, taps }
 }

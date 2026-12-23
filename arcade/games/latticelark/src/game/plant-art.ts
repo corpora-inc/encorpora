@@ -2,35 +2,45 @@
 // colours, and how far it has grown.
 
 import type { Head, Plant, Stage } from "../core/plants.ts"
-import { mix } from "./themes.ts"
+import { edgeOn, mix } from "./themes.ts"
 
 type G = CanvasRenderingContext2D
 const TAU = Math.PI * 2
 
 /** One flower head, `r` across its middle, facing the reader. */
-export function drawHead(g: G, head: Head, r: number, petal: string, heart: string): void {
+/** `edge`: drawn first, all of one colour and a little larger, where the petals would be lost on what is behind them. */
+export function drawHead(g: G, head: Head, r: number, petal: string, heart: string, edge: string | null = null): void {
+  if (edge) headIn(g, head, r, petal, heart, edge)
+  headIn(g, head, r, petal, heart, null)
+}
+function headIn(g: G, head: Head, r: number, petal: string, heart: string, edge: string | null): void {
+  const more = edge ? 0.055 : 0
   const dark = mix(petal, "#5a2a5a", 0.24)
   const light = mix(petal, "#ffffff", 0.42)
   const ring = (n: number, dist: number, a: number, b: number, c: string, turn = 0) => {
-    g.fillStyle = c
+    g.fillStyle = edge ?? c
     for (let i = 0; i < n; i++) {
       const t = turn + (i / n) * TAU
       g.beginPath()
-      g.ellipse(Math.cos(t) * dist * r, Math.sin(t) * dist * r, a * r, b * r, t, 0, TAU)
+      g.ellipse(Math.cos(t) * dist * r, Math.sin(t) * dist * r, (a + more) * r, (b + more) * r, t, 0, TAU)
       g.fill()
     }
   }
   const dot = (x: number, y: number, s: number, c: string) => {
-    g.fillStyle = c
+    g.fillStyle = edge ?? c
     g.beginPath()
-    g.arc(x * r, y * r, s * r, 0, TAU)
+    g.arc(x * r, y * r, (s + more) * r, 0, TAU)
     g.fill()
   }
   const shape = (c: string, draw: () => void) => {
-    g.fillStyle = c
+    g.fillStyle = edge ?? c
     g.beginPath()
     draw()
     g.fill()
+    if (!edge) return
+    g.strokeStyle = edge
+    g.lineWidth = more * 2 * r
+    g.stroke()
   }
   switch (head) {
     case "daisy":
@@ -129,11 +139,11 @@ export function drawHead(g: G, head: Head, r: number, petal: string, heart: stri
         g.save()
         g.translate(0, 0.4 * r)
         g.rotate(t)
-        g.fillStyle = i % 2 ? petal : dark
+        g.fillStyle = edge ?? (i % 2 ? petal : dark)
         g.beginPath()
-        g.ellipse(0.62 * r, 0, 0.6 * r, 0.19 * r, 0, 0, TAU)
+        g.ellipse(0.62 * r, 0, (0.6 + more) * r, (0.19 + more) * r, 0, 0, TAU)
         g.fill()
-        g.fillStyle = light
+        g.fillStyle = edge ?? light
         g.beginPath()
         g.ellipse(0.98 * r, 0, 0.12 * r, 0.08 * r, 0, 0, TAU)
         g.fill()
@@ -145,7 +155,8 @@ export function drawHead(g: G, head: Head, r: number, petal: string, heart: stri
 }
 
 /** A whole plant standing at x, y (its foot), `h` tall when grand. Stage 0 is a mound with a seed in it. */
-export function drawPlant(g: G, plant: Plant, x: number, y: number, h: number, stage: Stage, t = 0, soil = "#8a6242"): void {
+export function drawPlant(g: G, plant: Plant, x: number, y: number, h: number, stage: Stage, t = 0, soil = "#8a6242", on?: string): void {
+  const edge = on ? edgeOn(on, plant.petal, plant.heart) : null
   g.save()
   g.translate(x, y)
   g.lineCap = "round"
@@ -187,7 +198,7 @@ export function drawPlant(g: G, plant: Plant, x: number, y: number, h: number, s
       g.quadraticCurveTo(headR * 0.2, headR * 0.02, 0, -headR * 0.1)
       g.quadraticCurveTo(-headR * 0.2, headR * 0.02, -headR * 0.56, -headR * 0.5)
       g.fill()
-    } else drawHead(g, plant.head, headR, plant.petal, plant.heart)
+    } else drawHead(g, plant.head, headR, plant.petal, plant.heart, edge)
     g.restore()
   }
   const leaf = (lx: number, ly: number, len: number, a: number) => {
@@ -239,4 +250,34 @@ export function drawPlant(g: G, plant: Plant, x: number, y: number, h: number, s
     }
   }
   g.restore()
+}
+
+/** A patch of clover at a bed's foot, for boards finished with a great deal of help: one, and up to seven, however many there have been. */
+export const CLOVERS_SEEN = 7
+export function drawClover(g: G, x: number, y: number, s: number, count: number, t = 0): void {
+  const n = Math.min(CLOVERS_SEEN, count)
+  for (let i = 0; i < n; i++) {
+    const k = s * (0.8 + ((i * 7) % 5) * 0.08)
+    const px = x + ((i % 2 ? 1 : -1) * Math.ceil(i / 2)) * s * 0.52
+    const sway = Math.sin(t * 1.6 + i) * 0.06
+    g.save()
+    g.translate(px, y)
+    g.rotate(sway)
+    g.strokeStyle = "#2f7d44"
+    g.lineWidth = k * 0.1
+    g.lineCap = "round"
+    g.beginPath()
+    g.moveTo(0, 0)
+    g.lineTo(0, -k * 0.6)
+    g.stroke()
+    for (const [color, r] of [["#1f6b3b", 0.27], ["#4fbf6c", 0.22]] as const) {
+      g.fillStyle = color
+      for (const a of [-Math.PI / 2, Math.PI * 0.12, Math.PI * 0.88]) {
+        g.beginPath()
+        g.arc(Math.cos(a) * k * 0.24, -k * 0.72 + Math.sin(a) * k * 0.24, k * r, 0, TAU)
+        g.fill()
+      }
+    }
+    g.restore()
+  }
 }

@@ -10,7 +10,7 @@
 
 import type { Arcade } from "../../../../kit/src/index.ts"
 import { Music } from "../../../../parts/music/index.ts"
-import { BIRDS, rung, SCORE } from "../../../../parts/music/scores/latticelark.ts"
+import { BIRDS, garden, rung, type SCORE } from "../../../../parts/music/scores/latticelark.ts"
 import type { Note } from "../core/song.ts"
 import { type Mood, ScoreSeam } from "./score.ts"
 
@@ -29,18 +29,19 @@ export class Sound {
   readonly score = new ScoreSeam()
   bird = "lark"
   private band: Band | null = null
-  private readonly make: () => Band
+  private readonly make: (garden: string) => Band
+  private garden = "morning"
   /** Notes the bird has still to sing: how long until each. */
   private song: { wait: number; readonly step: number }[] = []
   private puts: number[] = []
   private turn = 0
 
-  constructor(make: () => Band) {
+  constructor(make: (garden: string) => Band) {
     this.make = make
     this.score.listen({ mood: (now) => this.go(now) })
   }
   static of(arcade: Arcade): Sound {
-    return new Sound(() => Music.of(arcade, SCORE))
+    return new Sound((id) => Music.of(arcade, garden(id)))
   }
 
   private go(mood: Mood): void {
@@ -56,7 +57,16 @@ export class Sound {
   /** The first frame is drawn: the garden begins. */
   begin(): void {
     if (this.band) return
-    this.band = this.make()
+    this.band = this.make(this.garden)
+    this.go(this.score.mood)
+  }
+  /** The garden put on: its own dawn, with a home note, a pace and a scale of its own. */
+  wear(garden: string): void {
+    if (garden === this.garden) return
+    this.garden = garden
+    if (!this.band || this.score.mood === "end") return
+    this.band.stop()
+    this.band = this.make(garden)
     this.go(this.score.mood)
   }
 
@@ -139,6 +149,16 @@ export class Sound {
   bloom(count: number): void {
     this.score.did({ act: "bloom", count })
     this.band?.sound("bloom", { degree: count - 1, weight: Math.min(1, count / 3) })
+  }
+  /** The third tap of the bulb: over to the child. */
+  yours(): void {
+    this.score.did({ act: "yours" })
+    this.band?.sound("yours")
+  }
+  /** The last square, on a board they did together. */
+  together(): void {
+    this.score.did({ act: "together" })
+    this.band?.cue("together")
   }
   /** The last square: the sun is up. */
   won(): void {

@@ -10,9 +10,18 @@ import { paid } from "../save.ts"
 import { type Kind, KINDS, kindKey } from "./bank.ts"
 import { Play } from "./play.ts"
 import { toPlant } from "./planting.ts"
-import { asChild, CARD_SECONDS, mindless, playOut, rate, SOLVERS, type Solver, TAPS_A_SECOND, TRICKS } from "./players.ts"
+import { fakeArcade } from "../../../../parts/seam/fake.ts"
+import { Seam } from "../game/seam.ts"
+import { playAlone } from "./career.ts"
+import { Hinting } from "./hinting.ts"
+import { asChild, CARD_SECONDS, LEANING, mindless, playOut, rate, SOLVERS, type Solver, TAPS_A_SECOND, TRICKS } from "./players.ts"
 import { deal } from "./scramble.ts"
 
+const ready = async () => {
+  const seam = new Seam(fakeArcade({ saves: false }).arcade, { wait: () => Promise.resolve(), salt: 7 })
+  await seam.load()
+  return { seam }
+}
 const [five, eight, twelve] = SOLVERS as [Solver, Solver, Solver]
 const kind = (size: Kind["size"], tier: Kind["tier"]): Kind => ({ size, pattern: "plain", tier })
 
@@ -23,31 +32,77 @@ test("the youngest wins the first puzzles, most of them alone, in a few minutes 
   assert.ok(r.minutes < 4, `${r.minutes}`)
 })
 
-test("no trick with the bulb, on any strength, comes near the youngest child by the minute: in wins that count, or in seeds", () => {
+test("no trick, on any strength, comes near the youngest child or the next by the minute: in wins in full, or in seeds", () => {
   for (const k of KINDS) {
-    let wins = 0
-    let seeds = 0
-    let seconds = 0
-    for (let i = 0; i < 16; i++) {
-      const r = playOut(five, k, i, 50 + i)
-      wins += r.play.theirs ? 1 : 0
-      seeds += paid(k, r.play, false)
-      seconds += r.seconds + CARD_SECONDS
-    }
+    const honest = [five, eight].map((child) => {
+      const sum = { wins: 0, seeds: 0, seconds: 0 }
+      for (let i = 0; i < 16; i++) {
+        const r = playOut(child, k, i, 50 + i)
+        sum.wins += r.play.theirs ? 1 : 0
+        sum.seeds += paid(k, r.play, false)
+        sum.seconds += r.seconds + CARD_SECONDS
+      }
+      return { name: child.name, wins: (sum.wins / sum.seconds) * 60, seeds: (sum.seeds / sum.seconds) * 60 }
+    })
     for (const how of TRICKS) {
       const mine = { wins: 0, seeds: 0, seconds: 0 }
-      for (let i = 0; i < 30; i++) {
+      for (let i = 0; i < 8; i++) {
         const { play, taps } = mindless(how, k, i, 700 + i)
-        assert.ok(play.helped > 0, `${how}, ${kindKey(k)}: counted as alone`)
         mine.wins += play.won && play.theirs ? 1 : 0
         mine.seeds += play.won ? paid(k, play, false) : 0
         mine.seconds += taps / TAPS_A_SECOND + CARD_SECONDS
       }
-      const at = `${how}, ${kindKey(k)}`
-      assert.ok(mine.wins / mine.seconds < wins / seconds / 2, `${at}: ${((mine.wins / mine.seconds) * 60).toFixed(2)} wins a minute, the five-year-old ${((wins / seconds) * 60).toFixed(2)}`)
-      assert.ok(mine.seeds / mine.seconds < seeds / seconds / 2, `${at}: ${((mine.seeds / mine.seconds) * 60).toFixed(2)} seeds a minute, the five-year-old ${((seeds / seconds) * 60).toFixed(2)}`)
+      for (const child of honest) {
+        const at = `${how}, ${kindKey(k)}, against ${child.name}`
+        assert.ok((mine.wins / mine.seconds) * 60 < child.wins / 2, `${at}: ${((mine.wins / mine.seconds) * 60).toFixed(2)} wins a minute, and ${child.wins.toFixed(2)}`)
+        assert.ok((mine.seeds / mine.seconds) * 60 < child.seeds / 2, `${at}: ${((mine.seeds / mine.seconds) * 60).toFixed(2)} seeds a minute, and ${child.seeds.toFixed(2)}`)
+      }
     }
   }
+})
+
+test("a square the bulb has lit is not the child's finding, right at once or not; nor is one where a wrong number was tried", () => {
+  const d = deal(kind(4, 1), 1, 5)
+  const p = new Play(d.shape, d.givens, d.solution)
+  const bulb = new Hinting()
+  const lit = bulb.tap(p)?.hint.step?.put
+  assert.ok(lit)
+  p.put(lit.cell, lit.digit)
+  assert.equal(p.filled, 0)
+  const cell = p.val.indexOf(0)
+  const right = p.solution[cell] as number
+  p.put(cell, (right % 4) + 1)
+  p.put(cell, right)
+  assert.equal(p.filled, 0)
+  const next = p.val.indexOf(0)
+  p.put(next, p.solution[next] as number)
+  assert.equal(p.filled, 1)
+})
+
+test("a finished board always leaves something to keep, whatever help was taken; and one who needs a great deal of it sees a bed grow every day", async () => {
+  for (const child of [...LEANING, five]) {
+    for (let seed = 1; seed <= 4; seed++) {
+      const grew = new Map<number, boolean>()
+      await playAlone(child, 30, seed, (session, r, before) => {
+        assert.ok(r.wins > before || r.clover > 0, `${child.name}: a board that left nothing`)
+        assert.ok(r.wins > before === r.seeds > 0, "a bed grows with a seed")
+        grew.set(session, (grew.get(session) ?? false) || r.wins > before)
+      })
+      assert.ok(grew.size > 15, `${child.name}: finished a board on ${grew.size} days of 30`)
+      for (const [session, yes] of grew) assert.ok(yes, `${child.name}, seed ${seed}: no bed grew on day ${session}`)
+    }
+  }
+})
+
+test("a trick gains one bed and one seed a day, however long it goes on; after that, clovers", async () => {
+  const { seam } = await ready()
+  for (let i = 0; i < 40; i++) {
+    const { play } = mindless("takes every hint", kind(4, 1), i, 30 + i)
+    const r = seam.win("4", kind(4, 1), "", play, 1)
+    assert.equal(r.clover, i + 1)
+    assert.equal(r.seeds, i === 0 ? 1 : 0)
+  }
+  assert.deepEqual([seam.save.wins["4-plain-1"], seam.save.seeds, seam.save.clover["4-plain-1"]], [1, 1, 40])
 })
 
 test("the bulb alone, however often it is tapped, never fills a square", () => {

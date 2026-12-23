@@ -21,7 +21,7 @@ export type Outcome = {
   readonly won: boolean
 }
 
-export type GameData = { readonly v: string; readonly n: string; readonly r: string; readonly b: number[]; readonly h: number; readonly s: number; /** Squares not the child's own finding, and those filled since the bird last sorted them. */ readonly k?: readonly number[]; readonly w?: readonly number[]; /** Seconds, and wrong numbers. */ readonly t?: number; readonly x?: number; /** Squares the bird planted before the start. */ readonly p?: number }
+export type GameData = { readonly v: string; readonly n: string; readonly r: string; readonly b: number[]; readonly h: number; readonly s: number; /** Squares not the child's own finding. */ readonly k?: readonly number[]; /** Seconds, and wrong numbers. */ readonly t?: number; readonly x?: number; /** Squares the bird planted before the start. */ readonly p?: number }
 
 /** What the lark says: words, with {1} to {9} where a number (or its picture) goes. */
 export type Hint = {
@@ -36,8 +36,8 @@ export type Hint = {
   readonly clear: number
 }
 
-/** The least share of the squares a child must have found for the win to grow a bed. */
-export const ownLeast = (n: Size): number => (n === 4 ? 0.5 : 0.35)
+/** The least share of the squares a child must have found for a win in full. Putting anything anywhere finds one in four, in six or in nine. */
+export const ownLeast = (n: Size): number => (n === 4 ? 0.45 : n === 6 ? 0.28 : 0.2)
 const KEEP_UNDO = 400
 const WORD: Readonly<Record<UnitKind, string>> = { row: "row", col: "column", box: "box", diag: "diagonal", pane: "window" }
 
@@ -60,8 +60,6 @@ export class Play {
   planted = 0
   /** Squares that are not the child's own finding: planted, put in by the bird, or guessed and then sorted out by it. */
   private readonly notOwn = new Set<number>()
-  /** Squares filled since the bird last sorted right from wrong. */
-  private readonly since = new Set<number>()
   /** Such squares in a board kept by an earlier version, which counted them and did not say which. */
   private uncounted = 0
   private shown: Hint | null = null
@@ -114,9 +112,9 @@ export class Play {
   fullness(cell: number): number {
     return Math.max(0, ...this.round(cell).map((cells) => cells.filter((c) => this.val[c]).length / this.shape.n))
   }
-  /** Most of the squares are the child's own finding: a win that counts. Otherwise the two of them did it together. */
+  /** Most of the squares are the child's own finding: a win in full. Any other finished board plants a clover (`save.ts`). */
   get theirs(): boolean {
-    return this.helped === 0 || this.own >= ownLeast(this.shape.n)
+    return this.own >= ownLeast(this.shape.n)
   }
   /** Whether anything stands on the board that the bird did not plant before the start: worth keeping. */
   get begun(): boolean {
@@ -190,12 +188,15 @@ export class Play {
     if (this.isGiven(cell) || digit < 1 || digit > this.shape.n) return this.report("none", cell, digit, [])
     if (this.val[cell] === digit) return this.erase(cell, autoNotes)
     const before = this.val[cell] as number
+    // Where notes fill themselves and one is left, the board has said the answer.
+    const noted = this.note[cell] as number
     const out = this.run("put", cell, digit, this.putting(cell, digit))
-    if (digit !== this.solution[cell]) this.wrongs++
+    if (digit !== this.solution[cell]) {
+      // Found is found at the first try. Trying keys until none is marked is not finding.
+      this.wrongs++
+      this.notOwn.add(cell)
+    } else if (autoNotes && bitCount(noted) === 1) this.notOwn.add(cell)
     else if (!this.notOwn.has(cell)) this.rightly.add(cell)
-    // The latest last.
-    this.since.delete(cell)
-    this.since.add(cell)
     if (autoNotes && before !== 0) this.refresh(cell, before)
     return out
   }
@@ -312,11 +313,9 @@ export class Play {
   }
 
   /**
-   * The bird has said why. The square it names is its own finding from then on.
-   * Or it has shown which numbers are wrong: that is help too. If a third or more
-   * of what went in since it last did so was wrong, those were guesses, and
-   * the right ones among them are not the child's finding either. A slip or
-   * two among many good numbers takes nothing from the good ones.
+   * The bird has lit a square: that square is its own finding from then on. Or it
+   * has shown which numbers are wrong: that is help too, and those squares were
+   * not the child's already (`put`). The good numbers round them stay the child's.
    */
   reveal(hint: Hint): void {
     if (hint === this.shown) return
@@ -329,12 +328,6 @@ export class Play {
     }
     if (hint.clear < 0) return
     this.helped++
-    // In the order they went in. A group's worth or more, all right, before the first wrong one: those were found, whatever came after.
-    const order = [...this.since]
-    const first = order.findIndex((c) => this.val[c] !== 0 && this.val[c] !== this.solution[c])
-    const right = order.slice(first >= this.shape.n ? first : 0).filter((c) => this.val[c] !== 0 && this.val[c] === this.solution[c])
-    if (hint.why.targets.length * 2 >= right.length) for (const c of right) this.notOwn.add(c)
-    this.since.clear()
   }
   /** "Point out slips" is on and has marked this one: what goes in there next was not found alone. */
   told(cell: number): void {
@@ -363,7 +356,7 @@ export class Play {
 
   toData(): GameData {
     const pack36 = (list: readonly number[]) => (list.some((x) => x) ? list.map((x) => (x ? x.toString(36) : "")).join(".") : "")
-    return { v: this.val.join(""), n: pack36(this.note), r: pack36(this.removed), b: [...this.bloomed], h: this.helped, s: this.filled, k: [...this.notOwn], w: [...this.since], t: Math.round(this.seconds), x: this.wrongs, ...(this.planted > 0 ? { p: this.planted } : {}) }
+    return { v: this.val.join(""), n: pack36(this.note), r: pack36(this.removed), b: [...this.bloomed], h: this.helped, s: this.filled, k: [...this.notOwn], t: Math.round(this.seconds), x: this.wrongs, ...(this.planted > 0 ? { p: this.planted } : {}) }
   }
 
   /** Put a kept game back. False, and untouched, if it is not this puzzle's. */
@@ -395,11 +388,9 @@ export class Play {
     this.wrongs = count(d["x"])
     const squares = (x: unknown) => (Array.isArray(x) ? x.filter((c): c is number => Number.isInteger(c) && c >= 0 && c < this.shape.cells) : [])
     this.notOwn.clear()
-    this.since.clear()
     this.shown = null
     this.rightly.clear()
     for (const c of squares(d["k"])) this.notOwn.add(c)
-    for (const c of squares(d["w"])) this.since.add(c)
     this.uncounted = Array.isArray(d["k"]) ? 0 : this.helped + this.planted
     this.past = []
     this.future = []

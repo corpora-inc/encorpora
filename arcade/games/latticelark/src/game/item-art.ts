@@ -36,7 +36,7 @@ export function paintItem(g: G, item: Item, s: number, scheme: Scheme, now: Them
     return
   }
   if (item.shelf === "visitor") {
-    drawVisitor(g, item.id, s * CARD.visitor[0], s * CARD.visitor[1], s * CARD.visitor[2], { t: pose.t, look: 0.4 })
+    drawVisitor(g, item.id, s * CARD.visitor[0], s * CARD.visitor[1], s * CARD.visitor[2], { t: pose.t, look: 0.4 }, false, now.ui)
     return
   }
   if (item.shelf === "pics") {

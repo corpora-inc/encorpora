@@ -39,6 +39,8 @@ export function fullSave(): SaveData {
     unnamed: ["bird:owl"],
     toEgg: 5,
     met: { date: "2027-01-05", n: 4 },
+    clover: { "4-plain-1": 2 },
+    shared: "2027-01-05",
     ease: { size: 6, n: 1 },
     lean: 2,
   }

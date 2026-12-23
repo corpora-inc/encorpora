@@ -1007,6 +1007,45 @@ canvas.said {
   font-size: 13px;
 }
 
+/* Every one that waits. */
+.bar .bar-waiting {
+  display: none;
+  flex: none;
+  padding: 0 14px;
+}
+.earlier-day .ic {
+  width: 20px;
+  height: 20px;
+  color: var(--vine);
+}
+.sheet-card.waiting {
+  width: min(520px, 100%);
+}
+.waiting-say {
+  padding: 0 6px;
+  font-size: 15px;
+  line-height: 1.2;
+}
+.waiting-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(86px, 1fr));
+  gap: 7px;
+}
+.waiting-grid .earlier-day {
+  height: auto;
+  min-height: 44px;
+  flex-direction: column;
+  gap: 0;
+  padding: 3px 4px;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.12;
+}
+.fact .clover-pic {
+  width: 20px;
+  height: 20px;
+}
+
 /* The garden */
 .bar .bar-title {
   flex: 0 1 auto;
@@ -1549,21 +1588,12 @@ canvas.said {
     height: clamp(54px, 18vh, 74px);
     --s: 42px;
   }
-  .day-cards:has(.earlier) .day-card {
-    height: 46px;
-    --s: 36px;
+  /* No room for a row of its own: one button beside the title opens them all. */
+  .day-cards .earlier {
+    display: none;
   }
-  .day-cards:has(.earlier) {
-    gap: 6px;
-  }
-  .earlier-day {
-    gap: 4px;
-  }
-  .earlier-size {
-    font-size: 14px;
-  }
-  .earlier-on {
-    font-size: 11.5px;
+  .bar .bar-waiting {
+    display: flex;
   }
   .month {
     padding: 4px 8px 6px;
