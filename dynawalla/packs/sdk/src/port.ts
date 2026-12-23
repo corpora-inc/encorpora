@@ -26,6 +26,8 @@ export type Handshake<C> = {
   readonly timeoutMs: number
   /** The reason given when the document has no parent at all. */
   readonly noHost: string
+  /** See `TapGuardOptions` in `tapzoom.ts`. */
+  readonly refuseTapThrough?: boolean
 }
 
 /**
@@ -38,7 +40,7 @@ export type Handshake<C> = {
  * on its own surface instead of loading forever.
  */
 export function awaitPort<C>(handshake: Handshake<C>): Promise<{ message: C; port: MessagePort }> {
-  installTapZoomGuard()
+  installTapZoomGuard(undefined, { refuseTapThrough: handshake.refuseTapThrough === true })
   return new Promise((resolve, reject) => {
     if (typeof window === "undefined" || window.parent === window) {
       reject(new PackError("no_host", handshake.noHost))

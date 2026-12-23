@@ -93,6 +93,26 @@
 // untrusted, so it cannot resume an `AudioContext` or enter fullscreen. That is
 // why the first tap is left alone rather than cancelled for symmetry — a pack
 // unlocks its audio on the first touch of a session, and that one is real.
+//
+// ── What a script's click reaches that a finger's does not ───────────────────
+//
+// A browser never clicks a disabled button for a finger. It does deliver a
+// constructed `click` to one, and the button's listeners run: the second tap of
+// a double tap opened a locked rival. So the restore asks first who may have
+// the click (`receiver`), and nobody is an answer:
+//
+//   * the finger's own target, while it is still there to be touched;
+//   * where that was taken OUT of the document, what stands in its place
+//     (STACK redraws its chips);
+//   * nobody, where it is still in the document but hidden or covered: the
+//     child never touched what covers it;
+//   * never a disabled control. `aria-disabled` is not that: a browser clicks
+//     such a button, and its handler may be what says why it is locked.
+//
+// And a pack may ask for one thing more, `refuseTapThrough`: a second tap whose
+// FIRST tap brought a new screen does not press the button that came up under
+// it. The arcade asks for it. It is not the default: packs outside the arcade
+// were written with every tap delivered.
 
 /** How long after a tap a second tap can still be read as a double tap. */
 export const DOUBLE_TAP_MS = 350
@@ -127,6 +147,13 @@ export const DRAG_SLOP_PX = 10
 export const LEAK_WINDOW_MS = 500
 
 /**
+ * With `refuseTapThrough`: tapping that goes straight on through a new screen
+ * is refused no longer than this after the tap that brought it. A child whose
+ * button does nothing taps faster, and must be heard.
+ */
+export const TAP_THROUGH_MOST_MS = 1200
+
+/**
  * The tap bookkeeping, with no DOM in it.
  *
  * Split out so the sequences that matter — a rapid chain on one spot, a pinch,
@@ -142,6 +169,11 @@ export class TapZoomGuard {
   private startY = 0
   /** Where the last single-finger sequence ended, tap or drag. */
   private last: { t: number; x: number; y: number } | null = null
+
+  /** The finger that is down has not travelled: lifted now, it is a tap. */
+  get tapping(): boolean {
+    return this.alive
+  }
 
   /**
    * A finger went down. `touchCount` is how many are down INCLUDING this one.
@@ -253,6 +285,8 @@ export type GuardTouchEvent = {
   readonly touches?: ArrayLike<GuardTouch>
   readonly changedTouches?: ArrayLike<GuardTouch>
   readonly cancelable?: boolean
+  /** When the finger did it, on a clock of the page's own. */
+  readonly timeStamp?: number
   preventDefault?: () => void
 }
 
@@ -291,6 +325,14 @@ export type TapGuardOptions = {
    * not shim one, and which must not throw inside a touch handler.
    */
   readonly click?: (target: unknown, x: number, y: number) => void
+  /**
+   * Refuse the second tap of a double tap where the first took away what it
+   * pressed and another control has come up under the finger. "Levels", tapped
+   * twice, opens the levels and does not start the one that appears there. The
+   * same control drawn again (a "+", a page turned, a switch under its other
+   * name) still takes every tap.
+   */
+  readonly refuseTapThrough?: boolean
 }
 
 /** Targets already guarded, so a second `connect()` cannot double-install. */
@@ -329,6 +371,8 @@ export function installTapZoomGuard(
    * flight every 50-100ms while the last one is still inside its leak window.
    */
   const owed: OwedTap[] = []
+  /** The last tap that was let through, for `refuseTapThrough`. */
+  let before: Tapped | null = null
 
   const onStart = (event: GuardTouchEvent) => {
     const touch = first(event.changedTouches)
@@ -346,11 +390,16 @@ export function installTapZoomGuard(
     const touch = first(event.changedTouches)
     if (!touch) return
     const at = now()
-    if (!guard.end(at, touch.clientX, touch.clientY, count(event.touches))) {
+    // When the finger lifted, not when a busy page got round to hearing of it:
+    // on a slow device the second would make two quick taps look like two slow ones.
+    const lifted = event.timeStamp !== undefined && event.timeStamp > 0 ? event.timeStamp : at
+    const tapped = options.refuseTapThrough && guard.tapping ? remember(touch, lifted) : null
+    if (!guard.end(lifted, touch.clientX, touch.clientY, count(event.touches))) {
       // Nothing was cancelled, so nothing is owed and the click that follows is
       // this tap's own. Dropping the records here is what keeps the guard from
       // swallowing it.
       owed.length = 0
+      before = tapped
       return
     }
     if (event.cancelable === false || typeof event.preventDefault !== "function") return
@@ -359,13 +408,8 @@ export function installTapZoomGuard(
     // order it wrote them, and so a compatibility click the engine raised in
     // spite of the cancellation has already been counted.
     //
-    // The target is the touch's OWN — `Touch.target` is where the finger went
-    // down — rather than whatever is under the coordinate when the restore
-    // runs. A tap moves less than 10px so the two agree, except in the one case
-    // where they must not: a game that swaps its DOM inside the `touchend`.
-    // There the platform's click hit-tests afresh and lands on whatever
-    // appeared underneath, which is a tap-through bug MERGE IDLE has already
-    // had to write a guard against.
+    // Who gets it is decided then too, by `receiver`: the page may have changed
+    // since the finger went down.
     const { clientX, clientY } = touch
     const node = touch.target
     const record: OwedTap = {
@@ -381,15 +425,27 @@ export function installTapZoomGuard(
       // Keyed on the record, not on it still being the newest: a tap that has
       // been overtaken is still a tap the child made and is still owed its
       // click.
+      const previous = before
+      before = tapped
       if (record.satisfied) return
+      // Settled even when nobody gets it, so that a platform click that leaks
+      // late is swallowed rather than delivered to what this refused.
       record.restored = true
-      click(node, clientX, clientY)
+      const to = receiver(node, clientX, clientY)
+      if (to === null) return
+      if (options.refuseTapThrough && previous && lifted - previous.t <= TAP_THROUGH_MOST_MS && wentThrough(previous, to)) {
+        // Still the tap that brought the screen: the next one is compared with it too.
+        before = previous
+        return
+      }
+      click(to, clientX, clientY)
     }, 0)
   }
 
   const onCancel = () => {
     guard.cancel()
     owed.length = 0
+    before = null
   }
 
   /**
@@ -482,28 +538,152 @@ function count(list: ArrayLike<GuardTouch> | undefined): number {
   return list ? list.length : 0
 }
 
-function elementAt(x: number, y: number): { dispatchEvent?: (event: object) => boolean } | null {
-  const doc = (globalThis as { document?: { elementFromPoint?: (x: number, y: number) => unknown } }).document
-  if (!doc || typeof doc.elementFromPoint !== "function") return null
-  return (doc.elementFromPoint(x, y) as { dispatchEvent?: (event: object) => boolean } | null) ?? null
+/** An element, as much of it as this module reads. A fake in a test may have none of it. */
+type Place = {
+  readonly isConnected?: boolean
+  readonly tagName?: string
+  readonly className?: unknown
+  readonly textContent?: string | null
+  dispatchEvent?: (event: object) => boolean
+  closest?: (selector: string) => Place | null
+  contains?: (other: never) => boolean
+  getAttribute?: (name: string) => string | null
+  getBoundingClientRect?: () => { left: number; top: number; width: number; height: number }
+}
+
+/** What a child presses, as opposed to what it is drawn on. */
+const CONTROL = `button, a[href], input, select, textarea, label, summary, ${["button", "link", "tab", "checkbox", "radio", "switch", "menuitem", "option"].map((role) => `[role="${role}"]`).join(", ")}`
+
+/** `:disabled` counts a disabled fieldset's controls in, and its legend's out, as the browser does. */
+const DISABLED = 'button:disabled, input:disabled, select:disabled, textarea:disabled'
+
+function controlOf(node: Place | null): Place | null {
+  return node?.closest?.(CONTROL) ?? null
+}
+
+function canHitTest(): boolean {
+  return typeof (globalThis as { document?: { elementFromPoint?: unknown } }).document?.elementFromPoint === "function"
+}
+
+function elementAt(x: number, y: number): Place | null {
+  if (!canHitTest()) return null
+  return (globalThis as unknown as { document: { elementFromPoint(x: number, y: number): Place | null } }).document.elementFromPoint(x, y)
+}
+
+/** A finger at this point touches `node`: it, a part of it, or another part of the same control. */
+function touches(node: Place, x: number, y: number): boolean {
+  const at = elementAt(x, y)
+  if (at === null) return false
+  if (at === node || node.contains?.(at as never) === true) return true
+  const control = controlOf(node)
+  return control !== null && control === controlOf(at)
+}
+
+/**
+ * `node` is there to be touched, at this point or at its middle.
+ *
+ * The middle too, because a button that shrinks while it is pressed slips out
+ * from under a finger on its edge, and that press is still the button's. Where
+ * the page cannot be asked, being in the document is enough.
+ */
+function isThere(node: Place, x: number, y: number): boolean {
+  if (node.isConnected === false) return false
+  if (!canHitTest() || touches(node, x, y)) return true
+  const box = node.getBoundingClientRect?.()
+  if (!box) return true
+  return box.width > 0 && box.height > 0 && touches(node, box.left + box.width / 2, box.top + box.height / 2)
+}
+
+/** Who gets the click a cancelled tap is owed, now; `null` for nobody. The rule is at the top of this file. */
+function receiver(target: unknown, x: number, y: number): Place | null {
+  let node = (target ?? null) as Place | null
+  if (node === null) return null
+  if (node.isConnected === false) node = elementAt(x, y)
+  else if (!isThere(node, x, y)) return null
+  return node?.closest?.(DISABLED) ? null : node
+}
+
+/** A tap, and what it was on as the finger lifted: by the next one that may be gone. */
+type Tapped = {
+  readonly t: number
+  readonly x: number
+  readonly y: number
+  readonly node: Place
+  readonly control: Place | null
+  readonly name: string
+  readonly box: Box | null
+  /** The other controls on screen: by them a screen drawn again is told from a new one. */
+  readonly others: readonly Seen[]
+}
+
+type Box = { readonly left: number; readonly top: number; readonly width: number; readonly height: number }
+type Seen = { readonly name: string; readonly box: Box }
+
+/** The most controls looked at to tell one screen from another. */
+const MOST_CONTROLS = 80
+
+function remember(touch: GuardTouch, t: number): Tapped | null {
+  const node = (touch.target ?? null) as Place | null
+  if (node === null) return null
+  const control = controlOf(node)
+  return { t, x: touch.clientX, y: touch.clientY, node, control, name: control ? nameOf(control) : "", box: control?.getBoundingClientRect?.() ?? null, others: control ? controlsBut(control) : [] }
+}
+
+function controlsBut(control: Place): Seen[] {
+  const doc = (globalThis as { document?: { querySelectorAll?: (selector: string) => Iterable<Place> } }).document
+  const seen: Seen[] = []
+  for (const other of doc?.querySelectorAll?.(CONTROL) ?? []) {
+    if (other === control) continue
+    const box = other.getBoundingClientRect?.()
+    if (box && box.width > 0 && box.height > 0) seen.push({ name: nameOf(other), box })
+    if (seen.length >= MOST_CONTROLS) break
+  }
+  return seen
+}
+
+/**
+ * In the same place: they share half of the larger. Not the same edges, since
+ * other words may be longer, or wrap and make the whole row taller.
+ */
+function samePlace(a: Box, b: Box): boolean {
+  const across = Math.min(a.left + a.width, b.left + b.width) - Math.max(a.left, b.left)
+  const down = Math.min(a.top + a.height, b.top + b.height) - Math.max(a.top, b.top)
+  return across > 0 && down > 0 && across * down * 2 >= Math.max(a.width * a.height, b.width * b.height)
+}
+
+/**
+ * The button that was tapped, drawn again under other words: "Come along" is
+ * "Stay home" now. It stands where it stood, and so do most of the controls
+ * round it. On a new screen something may stand in its place, but not they.
+ */
+function drawnAgain(before: Tapped, control: Place): boolean {
+  const box = control.getBoundingClientRect?.()
+  if (!before.control || !before.box || !box || before.others.length === 0) return false
+  if (before.control.isConnected !== false || before.control.tagName !== control.tagName || !samePlace(before.box, box)) return false
+  const now = controlsBut(control)
+  const kept = before.others.filter((was) => now.some((is) => is.name === was.name || samePlace(is.box, was.box)))
+  return kept.length * 2 > before.others.length
+}
+
+/** What a control is called, whatever number it shows: "Buy 10" drawn again as "Buy 12" is the same button. */
+function nameOf(control: Place): string {
+  const words = control.getAttribute?.("aria-label") || control.textContent?.trim() || String(control.className ?? "")
+  return `${control.tagName ?? ""} ${words.replace(/\d[\d.,]*/g, "#")}`
+}
+
+/** The tap before took away what it pressed, and `to` is part of another control that has come up since. */
+function wentThrough(before: Tapped, to: Place): boolean {
+  const control = controlOf(to)
+  if (control === null || control === before.control) return false
+  if (before.control !== null && (nameOf(control) === before.name || drawnAgain(before, control))) return false
+  // A canvas under a card still has its middle on show, perhaps; what counts is the spot that was tapped.
+  return !(before.control === null ? before.node.isConnected !== false && touches(before.node, before.x, before.y) : isThere(before.node, before.x, before.y))
 }
 
 function dispatchClick(target: unknown, x: number, y: number): void {
   const Ctor = (globalThis as { MouseEvent?: typeof MouseEvent }).MouseEvent
-  if (!Ctor) return
-  let node = target as { dispatchEvent?: (event: object) => boolean; isConnected?: boolean } | null
-  // The touch's own target while it is still in the document — a tap moved less
-  // than 11px, so hit-testing afresh would only find the same element, except
-  // where a game swapped its DOM inside the `touchend` and the platform's own
-  // click would land on whatever appeared underneath. That is a tap-through
-  // MERGE IDLE has already had to write a guard against.
-  //
-  // But when the element is GONE, keeping it drops the child's tap in silence:
-  // STACK rebuilds its answer chips and delegates the handler to the container,
-  // so a click on a replaced button reaches nobody. There the platform's
-  // behaviour is the better of the two, and the guard falls back to it.
-  if (node && node.isConnected === false) node = elementAt(x, y) ?? node
-  if (!node || typeof node.dispatchEvent !== "function") return
+  const node = target as Place
+  if (!Ctor || typeof node.dispatchEvent !== "function") return
   node.dispatchEvent(
     new Ctor("click", {
       bubbles: true,

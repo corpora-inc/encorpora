@@ -17,6 +17,8 @@ export function h<K extends keyof HTMLElementTagNameMap>(tag: K, props: Props = 
     const on = props.on
     el.addEventListener("click", (event) => {
       event.stopPropagation()
+      // A finger never clicks a disabled button; a script's click does reach one.
+      if (el instanceof HTMLButtonElement && el.disabled) return
       on()
     })
   }
