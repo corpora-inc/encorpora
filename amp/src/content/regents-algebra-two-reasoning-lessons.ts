@@ -75,7 +75,7 @@ export const regentsAlgebraTwoReasoningMethods: Record<string, ProblemMethod> =
       "Each solution of $f(x)=g(x)$ is an input where the two graphs have the same height, so counting meeting points counts solutions. Count each point once. No solution can sit on a vertical asymptote, a vertical line the rational graph runs beside where its bottom is 0. The absolute value $|x|$, the distance from 0, makes a graph of two straight pieces that meet at one corner.",
       ["asymptote", "intersection-graphs"],
       [
-        "Draw or read both graphs.",
+        "Read both graphs, or sketch them when only the equation is given. Mark the asymptote and the corner first.",
         "Count the meeting points on each side of the asymptote and of the corner of the absolute value, including points where the graphs only touch.",
         "Check by splitting the absolute value into its two cases.",
       ],

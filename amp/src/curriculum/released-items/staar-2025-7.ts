@@ -105,7 +105,7 @@ export const staarGrade7 = defineLedger(
       status: "partial",
       templateIds: ["composite-face-prism-volume"],
       limitations:
-        "composite-face-prism-volume uses L-, T- or U-shaped faces of right angles; a triangular base is not practiced.",
+        "composite-face-prism-volume finds a prism's volume from a drawn triangular face and its depth; the released item states the base area.",
     },
     {
       item: {

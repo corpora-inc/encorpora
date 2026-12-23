@@ -118,12 +118,12 @@ export const regentsAlgebraTwoAlgebraMethods: Record<string, ProblemMethod> = {
       "Multiplying an equation by its common denominator removes the fractions, but the new equation can have a root that makes an original denominator zero. Such a value cannot be a solution of the original equation.",
     terms: ["excluded-value", "extraneous-solution"],
     method: [
-      "List the excluded values from every denominator.",
+      "Factor any denominator that is written as a trinomial. Then list the excluded values from every denominator.",
       "Multiply both sides by the common denominator and simplify; this may give a quadratic.",
       "Solve, then discard any root that equals an excluded value.",
     ],
     watch:
-      "Check every root of the cleared equation against the excluded values before you finish. One of the two may not solve the original equation.",
+      "Check every root of the cleared equation against the excluded values before you finish. Sometimes both roots solve the original equation, sometimes one does, and sometimes neither does.",
   },
   "trinomial-product": {
     goal: "Multiply two three-term expressions term by term, then combine the terms with the same power of $x$.",

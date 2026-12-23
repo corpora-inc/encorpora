@@ -338,7 +338,11 @@ test("linked parallelogram acceptance case uses alternate interior angles and a 
 
 test("new tasks are reachable, vary answer positions, have lessons, and fall back for old clients", () => {
   for (const [id, entry] of Object.entries(congruenceArcEntries)) {
-    const samples = Array.from({ length: 200 }, (_, i) =>
+    // A task drawn at even odds, or at the odds a later revision gave it.
+    const [other, own] = entry.revised?.weights ?? [1, 1];
+    const share = own! / (other! + own!);
+    const length = Math.ceil(100 / share);
+    const samples = Array.from({ length }, (_, i) =>
       generateProblem(id, `public-gap-${i}`),
     );
     const added = samples.filter((p) => p.variant?.id === entry.task);

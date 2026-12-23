@@ -316,11 +316,11 @@ test("plotting a rectangle accepts any order and rejects a swapped point", () =>
   assert.equal(gradePointPlot(response, missing.pointGrading!, missing.answer, "[[2,-3]]"), false);
 });
 
-test("cone section 60 at height 5 is 15 and the cone volume is 200", () => {
+test("version 1: cone section 60 at height 5 is 15 and the cone volume is 200", () => {
   let section = false;
   let volume = false;
   for (const seed of seeds(80, "cone")) {
-    const g = generateProblem("cone-section-area", seed);
+    const g = generateProblem("cone-section-area", seed, 1);
     if (g.public.prompt.includes("base area 60") && g.public.prompt.includes("height 10")) {
       if (g.public.prompt.includes("cross-section")) {
         section = true;

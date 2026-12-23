@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { polishProblem } from "../math/engine";
+import { generateProblem } from "../math/engine";
 import { radicalPrintCase } from "../math/radical-practice";
 import type { GeneratedProblem } from "../math/contracts";
 
@@ -36,6 +36,7 @@ const quotas: Record<string, Record<string, number>> = {
     "fraction-coefficient": 6,
     "integer-coefficient": 1,
     "reduce-fraction": 3,
+    "binomial-denominator": 3,
   },
 };
 export function radicalWorksheet(
@@ -119,9 +120,10 @@ export function radicalWorksheet(
           .digest("hex");
       // Printed as practice shows it (and as a workbook's results replay it
       // from its seed): the same display polish, e.g. no period after a
-      // closing display equation.
+      // closing display equation, and the version it was drawn at. A sheet
+      // stamped with an older version would replay as that version's draw.
       return chosen
-        .map((c) => polishProblem(c.problem))
+        .map((c) => generateProblem(templateId, c.problem.public.seed))
         .sort((a, b) => order(a).localeCompare(order(b)));
     }
   }

@@ -134,17 +134,17 @@ export const regentsAlgebraOneExpressionMethods: Record<string, ProblemMethod> =
     "complete-square-step-property": {
       goal: "Name the rule of equality that allows a step of completing the square.",
       intuition:
-        "An equation is like a balanced scale: both sides are equal. A step that does the same thing to both sides keeps it balanced. Adding or subtracting the same number on both sides is called the addition property of equality. Multiplying or dividing both sides by the same number (not 0) is called the multiplication property of equality.",
+        "An equation is like a balanced scale: both sides are equal. A step that does the same thing to both sides keeps it balanced. Each rule is named for what was done. Adding the same number to both sides is called the addition property of equality. Subtracting the same number is called the subtraction property of equality. Dividing both sides by the same number (not 0) is called the division property of equality.",
       terms: ["property-of-equality", "balance-scale"],
       senses: { ...r1Senses, opposite: "opposite-number" },
       noLink: r1NoLink.filter((w) => !["opposite"].includes(w)),
       method: [
         "Compare the equation before and after the step.",
-        "Decide what was done to both sides: a number added or subtracted, or both sides multiplied or divided by a number.",
-        "Match it: adding or subtracting is the addition property, and multiplying or dividing is the multiplication property.",
+        "Decide what was done to both sides: a number added, a number subtracted, or both sides divided by a number.",
+        "Name the property for that operation: addition, subtraction or division.",
       ],
       watch:
-        "Subtracting is adding the opposite, and dividing is multiplying by one over the number, so those steps use the same two properties.",
+        "Name the operation done to both sides, not the one it undoes. Moving $+7$ off the left side is subtracting 7, so it uses the subtraction property.",
     },
     "polynomial-structure": {
       goal: "Read the degree, leading coefficient and constant term of a polynomial whose terms are out of order.",
@@ -172,7 +172,7 @@ export const regentsAlgebraOneExpressionPrinciples: Record<string, string> = {
   "complete-square-equation":
     "Since $(x + h)^2 = x^2 + 2hx + h^2$, adding $\\left(\\frac{b}{2}\\right)^2$ to $x^2 + bx$ gives $\\left(x + \\frac{b}{2}\\right)^2$. Adding the same number to both sides of an equation keeps the same solutions.",
   "complete-square-step-property":
-    "Addition property of equality: if $a = b$, then $a + c = b + c$. Multiplication property of equality: if $a = b$, then $ac = bc$, and for $c \\ne 0$ also $\\frac{a}{c} = \\frac{b}{c}$. Adding any number, or multiplying or dividing by a number other than 0, keeps the same solutions, the values that make the equation true.",
+    "Suppose $a = b$. Addition property of equality: $a + c = b + c$. Subtraction property of equality: $a - c = b - c$. Multiplication property of equality: $ac = bc$. Division property of equality: for $c \\ne 0$, $\\frac{a}{c} = \\frac{b}{c}$. Adding or subtracting any number, or multiplying or dividing by a number other than 0, keeps the same solutions, the values that make the equation true.",
   "polynomial-structure":
     "A polynomial in $x$ is a sum of terms, each a number times a whole-number power of $x$. Its degree is the largest power with a coefficient other than 0, its leading coefficient is that coefficient, and its constant term is the term with no $x$.",
 };
@@ -289,14 +289,14 @@ export const regentsAlgebraOneExpressionLessons = [
       ],
       objectives: [
         "Add half the $x$ coefficient, squared, to both sides, and write the left side as a square.",
-        "Name the addition property or the multiplication property of equality for a step.",
+        "Name the property of equality for a step: addition, subtraction or division.",
       ],
       openingTitle: "Make a perfect square, keep the balance",
       opening: [
         "A perfect square is something times itself, like $(x + 3)^2 = (x + 3)(x + 3)$. Multiplying out gives $x^2 + 3x + 3x + 9 = x^2 + 6x + 9$. The 6 is twice 3, and the 9 is 3 squared.",
         "So, given $x^2 + 6x$, take half of 6, which is 3, and square it to get 9. Adding 9 makes the perfect square $(x + 3)^2$.",
         "An equation is like a balanced scale. It stays true when the same thing is done to both sides. So to add 9 on the left, we also add 9 on the right.",
-        "Adding or subtracting the same number on both sides is called the addition property of equality. Multiplying or dividing both sides by the same number (not 0) is called the multiplication property of equality.",
+        "Each rule is named for what was done. Adding the same number to both sides is called the addition property of equality. Subtracting the same number is called the subtraction property of equality. Dividing both sides by the same number (not 0) is called the division property of equality.",
       ],
       example: {
         prompt: "Complete the square for $x^2-6x-5=0$.",
@@ -315,14 +315,14 @@ export const regentsAlgebraOneExpressionLessons = [
       ],
       formalTitle: "The properties of equality",
       formal: [
-        "Addition property: if $a = b$, then $a + c = b + c$. Subtracting is adding the opposite, so it uses the same property.",
-        "Multiplication property: if $a = b$, then $ac = bc$. Dividing by a number $c \\ne 0$ ($c$ not equal to 0) is multiplying by $\\frac{1}{c}$, so it uses the same property.",
+        "Addition property: if $a = b$, then $a + c = b + c$. Subtraction property: if $a = b$, then $a - c = b - c$.",
+        "Division property: if $a = b$ and $c \\ne 0$ ($c$ is not equal to 0), then $\\frac{a}{c} = \\frac{b}{c}$.",
         "$(x + h)^2 = x^2 + 2hx + h^2$. So the $x$ coefficient is $b = 2h$, and the number to add is $h^2 = \\left(\\frac{b}{2}\\right)^2$.",
       ],
       pitfalls: [
         "Add the new number to both sides, not only the left.",
         "Use half the $x$ coefficient, with its sign, inside the bracket.",
-        "Subtracting a number and dividing by a number still use the two named properties.",
+        "Name the operation done to both sides. Taking 7 from both sides is the subtraction property, and dividing both sides by 2 is the division property.",
       ],
       parentGuide:
         "Ask your learner to multiply out the completed square, to see that it gives back the original left side plus the number that was added.",

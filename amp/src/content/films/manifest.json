@@ -1689,27 +1689,25 @@
     "skill": "fraction-addition"
   },
   "benchmark-length-estimate": {
-    "id": "shifted-ruler-length--sr",
-    "version": "02ae117747c02ccbc92395359bccc562038b8fe6215e24d932cf90b72d96eeac",
-    "title": "Length is the spaces between the ends",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/shifted-ruler-length--sr/02ae117747c02ccbc92395359bccc562038b8fe6215e24d932cf90b72d96eeac/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/shifted-ruler-length--sr/02ae117747c02ccbc92395359bccc562038b8fe6215e24d932cf90b72d96eeac/audio.m4a",
-    "duration": 116.52,
+    "id": "benchmark-length-estimate--micro",
+    "version": "a3c29280161614cb504169046c943c6fb604abfce41fc726aeef8684ffe74e1c",
+    "title": "Estimate a length with a benchmark",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/benchmark-length-estimate--micro/a3c29280161614cb504169046c943c6fb604abfce41fc726aeef8684ffe74e1c/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/benchmark-length-estimate--micro/a3c29280161614cb504169046c943c6fb604abfce41fc726aeef8684ffe74e1c/audio.m4a",
+    "duration": 153.18,
     "teacher": "Paul",
     "capability": "lesson-film-v4",
     "editions": [
       {
         "voices": {
-          "teacher": "J3Ei0Lj6fAobhIqY5ySH",
-          "learner": "SYXbTJsLE7zmSjr1DchT"
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
         },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/shifted-ruler-length--sr/02ae117747c02ccbc92395359bccc562038b8fe6215e24d932cf90b72d96eeac/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/shifted-ruler-length--sr/02ae117747c02ccbc92395359bccc562038b8fe6215e24d932cf90b72d96eeac/audio.m4a",
-        "version": "02ae117747c02ccbc92395359bccc562038b8fe6215e24d932cf90b72d96eeac",
-        "duration": 116.52
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/benchmark-length-estimate--micro/a3c29280161614cb504169046c943c6fb604abfce41fc726aeef8684ffe74e1c/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/benchmark-length-estimate--micro/a3c29280161614cb504169046c943c6fb604abfce41fc726aeef8684ffe74e1c/audio.m4a",
+        "version": "a3c29280161614cb504169046c943c6fb604abfce41fc726aeef8684ffe74e1c",
+        "duration": 153.18
       }
-    ],
-    "skill": "ruler-measurement"
+    ]
   },
   "benchmark-percent-estimate": {
     "id": "percent-amounts-blanks",
@@ -10937,26 +10935,25 @@
     "skill": "picture-bar-graphs"
   },
   "frequency-table-center": {
-    "id": "measure-meaning-choice--sm",
-    "version": "2ac11f066cf7f9b5419c50f4a4796dd22eb19ed465752778bbbfef7c528cb106",
-    "title": "What does a typical wait mean?",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/measure-meaning-choice--sm/2ac11f066cf7f9b5419c50f4a4796dd22eb19ed465752778bbbfef7c528cb106/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/measure-meaning-choice--sm/2ac11f066cf7f9b5419c50f4a4796dd22eb19ed465752778bbbfef7c528cb106/audio.m4a",
-    "duration": 455.78,
+    "id": "frequency-table-center--micro",
+    "version": "3656f4bb867e6213a454febf066ac97f6931611d129bf561ede38a670a1d0c42",
+    "title": "Mean and median from a frequency table",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/frequency-table-center--micro/3656f4bb867e6213a454febf066ac97f6931611d129bf561ede38a670a1d0c42/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/frequency-table-center--micro/3656f4bb867e6213a454febf066ac97f6931611d129bf561ede38a670a1d0c42/audio.m4a",
+    "duration": 177.86,
     "teacher": "Paul",
-    "capability": "lesson-film-v4",
+    "capability": "lesson-film-v6",
     "editions": [
       {
         "voices": {
           "teacher": "J3Ei0Lj6fAobhIqY5ySH"
         },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/measure-meaning-choice--sm/2ac11f066cf7f9b5419c50f4a4796dd22eb19ed465752778bbbfef7c528cb106/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/measure-meaning-choice--sm/2ac11f066cf7f9b5419c50f4a4796dd22eb19ed465752778bbbfef7c528cb106/audio.m4a",
-        "version": "2ac11f066cf7f9b5419c50f4a4796dd22eb19ed465752778bbbfef7c528cb106",
-        "duration": 455.78
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/frequency-table-center--micro/3656f4bb867e6213a454febf066ac97f6931611d129bf561ede38a670a1d0c42/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/frequency-table-center--micro/3656f4bb867e6213a454febf066ac97f6931611d129bf561ede38a670a1d0c42/audio.m4a",
+        "version": "3656f4bb867e6213a454febf066ac97f6931611d129bf561ede38a670a1d0c42",
+        "duration": 177.86
       }
-    ],
-    "skill": "mean-median"
+    ]
   },
   "frequency-table-grade4": {
     "id": "scaled-bar-grade4--ss",
@@ -24693,27 +24690,25 @@
     "skill": "arithmetic-sequences"
   },
   "shape-positions": {
-    "id": "name-flat-shape--sn",
-    "version": "69e8eaf51571542e1cf5824642ffdabedd3a82bbc335e8b04184c3b60a2ff3aa",
-    "title": "Shapes: names, flat and solid",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/name-flat-shape--sn/69e8eaf51571542e1cf5824642ffdabedd3a82bbc335e8b04184c3b60a2ff3aa/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/name-flat-shape--sn/69e8eaf51571542e1cf5824642ffdabedd3a82bbc335e8b04184c3b60a2ff3aa/audio.m4a",
-    "duration": 144.59,
+    "id": "shape-positions--micro",
+    "version": "b617dbde43746d06cea35f7c75b0b444440b93ff40c49a4a38f7917213bd404e",
+    "title": "Where is the shape? Above, below, beside, in front of, behind",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/shape-positions--micro/b617dbde43746d06cea35f7c75b0b444440b93ff40c49a4a38f7917213bd404e/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/shape-positions--micro/b617dbde43746d06cea35f7c75b0b444440b93ff40c49a4a38f7917213bd404e/audio.m4a",
+    "duration": 159.5,
     "teacher": "Paul",
-    "capability": "lesson-film-v2",
+    "capability": "lesson-film-v6",
     "editions": [
       {
         "voices": {
-          "teacher": "J3Ei0Lj6fAobhIqY5ySH",
-          "learner": "SYXbTJsLE7zmSjr1DchT"
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
         },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/name-flat-shape--sn/69e8eaf51571542e1cf5824642ffdabedd3a82bbc335e8b04184c3b60a2ff3aa/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/name-flat-shape--sn/69e8eaf51571542e1cf5824642ffdabedd3a82bbc335e8b04184c3b60a2ff3aa/audio.m4a",
-        "version": "69e8eaf51571542e1cf5824642ffdabedd3a82bbc335e8b04184c3b60a2ff3aa",
-        "duration": 144.59
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/shape-positions--micro/b617dbde43746d06cea35f7c75b0b444440b93ff40c49a4a38f7917213bd404e/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/shape-positions--micro/b617dbde43746d06cea35f7c75b0b444440b93ff40c49a4a38f7917213bd404e/audio.m4a",
+        "version": "b617dbde43746d06cea35f7c75b0b444440b93ff40c49a4a38f7917213bd404e",
+        "duration": 159.5
       }
-    ],
-    "skill": "name-shapes"
+    ]
   },
   "shape-sides-select": {
     "id": "shape-sides-select--ps",
@@ -28879,26 +28874,25 @@
     "skill": "congruence-criteria"
   },
   "triangle-construct-plot": {
-    "id": "triangle-conditions--st",
-    "version": "b62eef4999dd638cb180e05c57a5af905caa0a2d9a5853aca6bc2d03a72c35c0",
-    "title": "Build it: one triangle, many, or none",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/triangle-conditions--st/b62eef4999dd638cb180e05c57a5af905caa0a2d9a5853aca6bc2d03a72c35c0/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/triangle-conditions--st/b62eef4999dd638cb180e05c57a5af905caa0a2d9a5853aca6bc2d03a72c35c0/audio.m4a",
-    "duration": 526.7,
-    "teacher": "Paul",
-    "capability": "lesson-film-v4",
+    "id": "triangle-construct-plot--micro",
+    "version": "54951f5ffc6ba0d5be2881942c4d8628a0cdc3e43ade6693fb39fcd4520d115e",
+    "title": "Plot the third vertex of a triangle",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/triangle-construct-plot--micro/54951f5ffc6ba0d5be2881942c4d8628a0cdc3e43ade6693fb39fcd4520d115e/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/triangle-construct-plot--micro/54951f5ffc6ba0d5be2881942c4d8628a0cdc3e43ade6693fb39fcd4520d115e/audio.m4a",
+    "duration": 182.75002267573697,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v6",
     "editions": [
       {
         "voices": {
-          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+          "teacher": "XescS24CsOySAkKrLAO3"
         },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/triangle-conditions--st/b62eef4999dd638cb180e05c57a5af905caa0a2d9a5853aca6bc2d03a72c35c0/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/triangle-conditions--st/b62eef4999dd638cb180e05c57a5af905caa0a2d9a5853aca6bc2d03a72c35c0/audio.m4a",
-        "version": "b62eef4999dd638cb180e05c57a5af905caa0a2d9a5853aca6bc2d03a72c35c0",
-        "duration": 526.7
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/triangle-construct-plot--micro/54951f5ffc6ba0d5be2881942c4d8628a0cdc3e43ade6693fb39fcd4520d115e/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/triangle-construct-plot--micro/54951f5ffc6ba0d5be2881942c4d8628a0cdc3e43ade6693fb39fcd4520d115e/audio.m4a",
+        "version": "54951f5ffc6ba0d5be2881942c4d8628a0cdc3e43ade6693fb39fcd4520d115e",
+        "duration": 182.75002267573697
       }
-    ],
-    "skill": "triangle-construction"
+    ]
   },
   "triangle-exterior-angle": {
     "id": "triangle-angle-sum--st",

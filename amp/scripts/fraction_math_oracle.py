@@ -118,7 +118,7 @@ def solve_fraction_practice(public):
         elif diagram['kind'] == 'scene' and name == 'like-fraction-difference' and prompt.startswith('How much more is shaded'):
             pass
         elif diagram['kind'] == 'scene':
-            require(name == 'unlike-fraction-difference', 'Unexpected fraction representation')
+            require(name in {'unlike-fraction-difference', 'fraction-distance-gap'}, 'Unexpected fraction representation')
         else:
             raise ValueError('Unexpected fraction representation')
     def strip(n, d, unit):
@@ -253,6 +253,17 @@ def solve_fraction_practice(public):
         require(b != d, 'Expected unlike denominators')
         return Fraction(a, b)-Fraction(c, d)
     if name == 'fraction-distance-gap':
+        placed = re.fullmatch(r'On a line marked in meters, \$?A\$? is at \$\\frac\{(\d+)\}\{(\d+)\}\$ meter and \$?B\$? is at \$\\frac\{(\d+)\}\{(\d+)\}\$ meter\. How many meters apart are \$?A\$? and \$?B\$?\?', prompt)
+        if placed:
+            a, b, c, d = map(int, placed.groups())
+            first, second = Fraction(a, b), Fraction(c, d)
+            require(b != d and first < second, 'Unlike denominators, A before B')
+            lines = [e for e in diagram['scene']['elements'] if e['type'] == 'numberLine']
+            require(len(lines) == 1 and lines[0].get('denominator') is None, 'One line, with no steps to count')
+            marks = [(m['label'], m['at']) for m in lines[0]['marks']]
+            require([m[0] for m in marks] == ['A', 'B'] and all(
+                abs(at - float(value)) < 1e-9 for (_, at), value in zip(marks, (first, second))), 'Marks at the stated positions')
+            return second - first
         d, = match(r'How many meters separate A and B\? Each meter has (\d+) equal steps\.', prompt)
         require(diagram['kind'] == 'rational-line' and diagram['unit'] == 'meters' and diagram['denominator'] == d, 'Distance unit mismatch')
         require([p['label'] for p in diagram['points']] == ['A', 'B'], 'Missing distance markers')

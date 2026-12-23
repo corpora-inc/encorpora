@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import type { GeneratedProblem, TemplateMetadata } from "./contracts";
+import { wordingSince } from "./variation/axes";
 
 type Rational = { n: number; d: number };
 function q(n: number, d = 1): Rational {
@@ -42,7 +43,8 @@ function medianSteps(values: number[], label: string): string[] {
 export const descriptiveStatisticsTemplates: readonly TemplateMetadata[] = [
   {
     id: "median-data",
-    version: 1,
+    version: 2,
+    reprintsFrom: 1,
     title: "Median of data",
     skillId: "signed-data-summaries",
     gradeBand: "6–8",
@@ -51,7 +53,8 @@ export const descriptiveStatisticsTemplates: readonly TemplateMetadata[] = [
   },
   {
     id: "range-data",
-    version: 1,
+    version: 2,
+    reprintsFrom: 1,
     title: "Range of data",
     skillId: "signed-data-summaries",
     gradeBand: "6–8",
@@ -60,7 +63,8 @@ export const descriptiveStatisticsTemplates: readonly TemplateMetadata[] = [
   },
   {
     id: "interquartile-range-data",
-    version: 1,
+    version: 2,
+    reprintsFrom: 1,
     title: "Interquartile range",
     skillId: "signed-data-summaries",
     gradeBand: "6–8",
@@ -123,8 +127,11 @@ export function descriptiveStatisticsPrintCase(id: string, seed: string) {
     return whole ? value * 10 : value;
   };
   const values = Array.from({ length }, next);
-  if (mode === 0) values.fill(values[0]!);
+  // Version 1 also printed lists of one repeated value.
+  if (mode === 0 && !wordingSince(2)) values.fill(values[0]!);
   else if (mode < 5) values[1] = values[0]!;
+  while (wordingSince(2) && new Set(values).size === 1)
+    values[length - 1] = next();
   for (let i = values.length - 1; i > 0; i--) {
     const j = r(0, i);
     [values[i], values[j]] = [values[j]!, values[i]!];

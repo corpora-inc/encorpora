@@ -1,0 +1,401 @@
+{
+  "id": "triangle-construct-plot--micro",
+  "title": "Plot the third vertex of a triangle",
+  "cast": { "teacher": {} },
+  "shots": [
+    {
+      "figure": {
+        "view": [-1.5, -1.9, 17, 16.5],
+        "points": {
+          "GT": [0, 16],
+          "A": [0, 0],
+          "B": [14, 0],
+          "C": [5, 12],
+          "H": [5, 0],
+          "Y": [0, 12],
+          "M5": [2.5, 0],
+          "M9": [9.5, 0],
+          "EA": { "on": "arcA", "deg": 74 },
+          "PA": { "on": "arcA", "deg": 74 },
+          "EB": { "on": "arcB", "deg": 85 },
+          "PB": { "on": "arcB", "deg": 85 }
+        },
+        "parts": [
+          { "id": "gr", "grid": [8, 8], "size": 2, "at": "GT", "ink": "muted", "w": 0.4, "start": true },
+          { "id": "ax", "axes": true, "step": 1, "every": 2, "start": true },
+          { "id": "tri", "poly": ["A", "B", "C"], "fill": "gold-fill", "ink": "paper", "w": 0.5, "sheer": true },
+          { "id": "toY", "seg": ["Y", "C"], "ink": "muted", "w": 3, "dash": true },
+          { "id": "hgt", "seg": ["C", "H"], "ink": "muted", "w": 3, "dash": true },
+          { "id": "rt", "angle": ["C", "H", "B"], "right": true, "ink": "muted" },
+          { "id": "arcA", "circle": "A", "r": 13, "arc": ["EA", 74], "ink": "blue", "w": 4 },
+          { "id": "arcB", "circle": "B", "r": 15, "arc": [85, "EB"], "ink": "warm", "w": 4 },
+          { "id": "base", "seg": ["A", "B"], "ink": "ink", "w": 6, "start": true },
+          { "id": "armA", "seg": ["A", "PA"], "ink": "blue", "w": 5 },
+          { "id": "armB", "seg": ["B", "PB"], "ink": "warm", "w": 5 },
+          { "id": "la", "label": "13", "at": "armA", "dir": "nw", "ink": "blue", "size": "l", "halo": true },
+          { "id": "lb", "label": "15", "at": "armB", "dir": "ne", "ink": "warm", "size": "l", "halo": true },
+          { "id": "dA", "dot": "A", "ink": "ink", "start": true },
+          { "id": "dB", "dot": "B", "ink": "ink", "start": true },
+          { "id": "nA", "label": "A", "at": "A", "dir": "sw", "size": "l", "halo": true, "start": true },
+          { "id": "nB", "label": "B", "at": "B", "dir": "ne", "size": "l", "halo": true, "start": true },
+          { "id": "lbase", "label": "14", "at": "base", "dir": "s", "far": 2.2, "size": "l", "halo": true, "start": true },
+          { "id": "dC", "dot": "C", "ink": "accent", "r": 9 },
+          { "id": "nC", "label": "C(5,\\,12)", "at": "C", "dir": "n", "far": 1.4, "ink": "accent", "size": "l", "halo": true },
+          { "id": "x5", "label": "5", "at": "H", "dir": "s", "ink": "accent", "size": "l", "halo": true },
+          { "id": "l5", "label": "5", "at": "M5", "dir": "n", "size": "l", "halo": true },
+          { "id": "l9", "label": "9", "at": "M9", "dir": "n", "size": "l", "halo": true },
+          { "id": "l12", "label": "12", "at": "hgt", "dir": "e", "size": "l", "halo": true }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "*A* and *B* are fixed: the ends of the base. The third corner, vertex *C*, must be thirteen units from *A* and fifteen units from *B*. Where is that?",
+          "pause": 0.6,
+          "do": [
+            { "do": "header", "text": "Where is vertex $C$?" },
+            { "do": "problem", "text": "$A(0,0)$, $B(14,0)$. $AC$ is 13, $BC$ is 15. Plot vertex $C$ above $AB$." },
+            { "do": "highlight", "target": "base", "at": "fixed", "until": "third" },
+            { "do": "highlight", "target": ["dA", "nA"], "at": "thirteen", "until": "fifteen" },
+            { "do": "highlight", "target": ["dB", "nB"], "at": "fifteen", "until": "Where" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Start at *A*. Swing an arm thirteen units long. Every point on this arc is exactly thirteen units from *A*, so *C* is somewhere on it.",
+          "pause": 0.3,
+          "do": [
+            { "do": "show", "target": ["armA", "la", "arcA"], "at": "Start" },
+            { "do": "glide", "point": "PA", "deg": 50, "at": "Swing", "dur": 3.2 },
+            { "do": "glide", "point": "EA", "deg": 50, "at": "Swing", "dur": 3.2 },
+            { "do": "highlight", "target": "arcA", "ink": "own", "at": "Every", "until": "so" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now *B*. Swing an arm fifteen units long. Every point on this arc is fifteen units from *B*.",
+          "pause": 0.3,
+          "do": [
+            { "do": "show", "target": ["armB", "lb", "arcB"], "at": "Now" },
+            { "do": "glide", "point": "PB", "deg": 135, "at": "Swing", "dur": 3.2 },
+            { "do": "glide", "point": "EB", "deg": 135, "at": "Swing", "dur": 3.2 },
+            { "do": "highlight", "target": "arcB", "ink": "own", "at": "Every" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Only one point above the base is on both arcs. That crossing is vertex *C*.",
+          "pause": 1,
+          "do": [
+            { "do": "glide", "point": "PA", "deg": 67.3801, "at": "Only", "dur": 1.8 },
+            { "do": "glide", "point": "PB", "deg": 126.8699, "at": "Only", "dur": 1.8 },
+            { "do": "show", "target": ["dC", "tri"], "at": "crossing" },
+            { "do": "highlight", "target": "dC", "ink": "own", "at": "crossing" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The crossing sits on grid lines: five across, twelve up, the point five, twelve. Check it.",
+          "pause": 0.4,
+          "do": [
+            { "do": "draw", "target": "hgt", "at": "five" },
+            { "do": "show", "target": "x5", "at": "five" },
+            { "do": "draw", "target": "toY", "at": "twelve" },
+            { "do": "show", "target": "nC", "at": "point" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The dashed height makes two right triangles. In a right triangle, the short sides squared add up to the long side squared. Five squared plus twelve squared is one hundred sixty-nine: thirteen squared.",
+          "pause": 0.4,
+          "do": [
+            { "do": "hide", "target": ["toY", "x5"], "at": "dashed" },
+            { "do": "highlight", "target": "hgt", "at": "height", "until": "In" },
+            { "do": "show", "target": "rt", "at": "right" },
+            { "do": "show", "target": ["l5", "l12"], "at": "short" },
+            { "do": "highlight", "target": ["l5", "l12"], "ink": "own", "at": "short", "until": "long" },
+            { "do": "highlight", "target": ["armA", "la"], "ink": "own", "at": "long", "until": "Five" },
+            { "do": "write", "tex": "5^2+12^2=169=13^2", "at": "Five" },
+            { "do": "highlight", "target": ["armA", "la"], "ink": "own", "at": "thirteen", "nth": 1 }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The rest of the base is fourteen minus five: nine. Nine squared plus twelve squared is two hundred twenty-five: fifteen squared. Both fit, so *C* is the point five, twelve.",
+          "pause": 2.6,
+          "do": [
+            { "do": "show", "target": "l9", "at": "rest" },
+            { "do": "highlight", "target": "l9", "ink": "own", "at": "rest", "until": "Nine" },
+            { "do": "write", "tex": "9^2+12^2=225=15^2", "fresh": true, "at": "Nine" },
+            { "do": "highlight", "target": ["armB", "lb"], "ink": "own", "at": "fifteen", "until": "Both" },
+            { "do": "answer", "tex": "C(5,\\,12)", "at": "Both" },
+            { "do": "highlight", "target": ["dC", "nC"], "ink": "own", "at": "Both" }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [-1.5, -1.9, 17, 16.5],
+        "points": {
+          "GT": [0, 16],
+          "A": [0, 0],
+          "B": [14, 0],
+          "C": [5, 12],
+          "RA": [13, 0],
+          "RB": [-1, 0],
+          "QA": [3, 9.8],
+          "QB": [12.6, 8.6],
+          "G1": [6, 0],
+          "G2": [9, 0],
+          "TA": { "on": "cA", "deg": 67.3801 },
+          "TB": { "on": "cB", "deg": 126.8699 }
+        },
+        "parts": [
+          { "id": "gr", "grid": [8, 8], "size": 2, "at": "GT", "ink": "muted", "w": 0.4, "start": true },
+          { "id": "ax", "axes": true, "step": 1, "every": 2, "start": true },
+          { "id": "tri", "poly": ["A", "B", "C"], "fill": "gold-fill", "ink": "paper", "w": 0.5, "sheer": true, "start": true },
+          { "id": "cA", "circle": "A", "through": "RA", "arc": [0, 90], "ink": "blue", "w": 4, "start": true },
+          { "id": "cB", "circle": "B", "through": "RB", "arc": [85, 180], "ink": "warm", "w": 4, "start": true },
+          { "id": "base", "seg": ["A", "B"], "ink": "ink", "w": 6, "start": true },
+          { "id": "armA", "seg": ["A", "TA"], "ink": "blue", "w": 5, "start": true },
+          { "id": "armB", "seg": ["B", "TB"], "ink": "warm", "w": 5, "start": true },
+          { "id": "la", "label": "AC=@r", "at": "QA", "of": "cA", "dir": "c", "ink": "blue", "size": "l", "halo": true, "pin": true },
+          { "id": "lb", "label": "BC=@r", "at": "QB", "of": "cB", "dir": "c", "ink": "warm", "size": "l", "halo": true, "pin": true },
+          { "id": "dA", "dot": "A", "ink": "ink", "start": true },
+          { "id": "dB", "dot": "B", "ink": "ink", "start": true },
+          { "id": "nA", "label": "A", "at": "A", "dir": "sw", "size": "l", "halo": true, "start": true },
+          { "id": "nB", "label": "B", "at": "B", "dir": "ne", "size": "l", "halo": true, "start": true },
+          { "id": "lbase", "label": "14", "at": "base", "dir": "s", "far": 2.2, "size": "l", "halo": true, "start": true },
+          { "id": "dC", "dot": "C", "ink": "accent", "r": 9, "start": true },
+          { "id": "nC", "label": "C(5,\\,12)", "at": "C", "dir": "n", "far": 1.4, "ink": "accent", "size": "l", "halo": true, "start": true },
+          { "id": "gap", "dim": ["G1", "G2"], "side": "n", "tex": "\\text{gap}", "ink": "accent" }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "When do the arcs meet? Keep the base of fourteen, and shrink the sides to eight and six.",
+          "pause": 0.4,
+          "do": [
+            { "do": "clear" },
+            { "do": "header", "text": "When do the arcs meet?" },
+            { "do": "hide", "target": ["dC", "nC", "tri"], "at": "shrink" },
+            { "do": "move", "points": { "RA": [8, 0], "RB": [8, 0] }, "at": "shrink", "dur": 2.4 },
+            { "do": "show", "target": ["la", "lb"], "at": "eight" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Lay both arms flat. Eight plus six is exactly fourteen: the arcs touch only on the base, and the triangle is flat.",
+          "pause": 0.6,
+          "do": [
+            { "do": "glide", "point": "TA", "deg": 0, "at": "Lay", "dur": 1.6 },
+            { "do": "glide", "point": "TB", "deg": 180, "at": "Lay", "dur": 1.6 },
+            { "do": "write", "tex": "8+6=14", "at": "Eight" },
+            { "do": "highlight", "target": ["cA", "cB"], "ink": "own", "at": "touch", "until": "flat", "untilNth": 2 }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now six and five. Six plus five is only eleven. A gap opens: the arcs never meet, so there is no triangle.",
+          "pause": 1,
+          "do": [
+            { "do": "move", "points": { "RA": [6, 0], "RB": [9, 0] }, "at": "Now", "dur": 1.8 },
+            { "do": "write", "tex": "6+5=11<14", "fresh": true, "at": "Six", "nth": 2 },
+            { "do": "highlight", "target": "gap", "ink": "own", "at": "never" },
+            { "do": "show", "target": "gap", "at": "gap" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the arcs cross only if the two sides together are longer than the base, like thirteen and fifteen.",
+          "pause": 1.4,
+          "do": [
+            { "do": "text", "text": "The arcs cross only if the two sides together are longer than the base.", "at": "So" },
+            { "do": "highlight", "target": "base", "at": "longer", "until": "thirteen" },
+            { "do": "hide", "target": "gap", "at": "thirteen" },
+            { "do": "write", "tex": "13+15=28>14", "fresh": true, "at": "thirteen" },
+            { "do": "move", "points": { "RA": [13, 0], "RB": [-1, 0], "QA": [3.5, 14.6], "QB": [13.8, 10.5] }, "at": "thirteen", "dur": 2 },
+            { "do": "glide", "point": "TA", "deg": 67.3801, "at": "thirteen", "dur": 2 },
+            { "do": "glide", "point": "TB", "deg": 126.8699, "at": "thirteen", "dur": 2 },
+            { "do": "show", "target": ["dC", "tri"], "at": "fifteen" }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [-1.5, -1.9, 15.5, 9.5],
+        "points": {
+          "GT": [0, 8],
+          "A": [0, 0],
+          "B": [9, 0],
+          "C": [9, 6],
+          "U": [9, 9],
+          "E3": { "on": "arc3", "deg": 30 },
+          "P3": { "on": "arc3", "deg": 30 }
+        },
+        "parts": [
+          { "id": "gr", "grid": [7, 4], "size": 2, "at": "GT", "ink": "muted", "w": 0.4, "start": true },
+          { "id": "ax", "axes": true, "step": 1, "every": 2, "start": true },
+          { "id": "tri", "poly": ["A", "B", "C"], "fill": "gold-fill", "ink": "paper", "w": 0.5, "sheer": true },
+          { "id": "rtB", "angle": ["A", "B", "U"], "right": true, "ink": "ink" },
+          { "id": "ray","vector": ["B", "U"], "ink": "blue", "w": 4 },
+          { "id": "arc3", "circle": "B", "r": 6, "arc": [30, "E3"], "ink": "warm", "w": 4 },
+          { "id": "base", "seg": ["A", "B"], "ink": "ink", "w": 6, "start": true },
+          { "id": "sideAC", "seg": ["A", "C"], "ink": "ink", "w": 5 },
+          { "id": "arm3", "seg": ["B", "P3"], "ink": "warm", "w": 5 },
+          { "id": "l4", "label": "6", "at": "arm3", "dir": "e", "ink": "warm", "size": "l", "halo": true },
+          { "id": "dA", "dot": "A", "ink": "ink", "start": true },
+          { "id": "dB", "dot": "B", "ink": "ink", "start": true },
+          { "id": "nA", "label": "A", "at": "A", "dir": "sw", "size": "l", "halo": true, "start": true },
+          { "id": "nB", "label": "B", "at": "B", "dir": "ne", "size": "l", "halo": true, "start": true },
+          { "id": "dC", "dot": "C", "ink": "accent", "r": 9 },
+          { "id": "nC", "label": "C(9,\\,6)", "at": "C", "dir": "nw", "far": 1.6, "ink": "accent", "size": "l", "halo": true }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now an angle: angle *B* is ninety degrees, and side *B C* is six.",
+          "pause": 0.4,
+          "do": [
+            { "do": "clear" },
+            { "do": "header", "text": "A right angle draws a ray" },
+            { "do": "problem", "text": "$A(0,0)$, $B(9,0)$. Angle $B$ is $90^\\circ$, $BC$ is 6. Plot vertex $C$ above $AB$." },
+            { "do": "highlight", "target": ["dB", "nB"], "at": "ninety" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Ninety degrees at *B* means side *B C* makes a square corner with the base. So *C* is straight up from *B*, on this ray: a path that starts at *B* and goes on forever one way.",
+          "pause": 0.3,
+          "do": [
+            { "do": "highlight", "target": ["dB", "nB"], "at": "Ninety", "until": "side" },
+            { "do": "highlight", "target": "base", "at": "side", "until": "square" },
+            { "do": "show", "target": "rtB", "at": "square" },
+            { "do": "draw", "target": "ray", "at": "straight" },
+            { "do": "highlight", "target": "ray", "ink": "own", "at": "ray", "until": "goes" },
+            { "do": "text", "text": "$90^\\circ$ at $B$: a ray straight up.", "at": "straight" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "And *B C* is six, so swing a six-unit arm from *B*. The arc crosses the ray at the point nine, six: vertex *C*.",
+          "pause": 2.6,
+          "do": [
+            { "do": "show", "target": ["arm3", "l4", "arc3"], "at": "swing" },
+            { "do": "glide", "point": "P3", "deg": 150, "at": "swing", "dur": 2.2 },
+            { "do": "glide", "point": "E3", "deg": 150, "at": "swing", "dur": 2.2 },
+            { "do": "text", "text": "$BC$ is 6: an arc about $B$.", "at": "arm" },
+            { "do": "glide", "point": "P3", "deg": 90, "at": "crosses", "dur": 1.2 },
+            { "do": "show", "target": ["dC", "nC", "tri"], "at": "nine" },
+            { "do": "draw", "target": "sideAC", "at": "nine" },
+            { "do": "answer", "tex": "C(9,\\,6)", "at": "nine" }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [-1.5, -1.9, 17, 16.5],
+        "points": {
+          "GT": [0, 16],
+          "A": [0, 0],
+          "B": [12, 0],
+          "C": [12, 12],
+          "R": [15, 15],
+          "U": [12, 15.5],
+          "S1": [4, 4],
+          "S2": [5, 4],
+          "S3": [5, 5],
+          "S4": [6, 5],
+          "S5": [6, 6],
+          "S6": [7, 6],
+          "S7": [7, 7],
+          "S8": [8, 7],
+          "S9": [8, 8],
+          "L45": [3.4, 1.4]
+        },
+        "parts": [
+          { "id": "gr", "grid": [8, 8], "size": 2, "at": "GT", "ink": "muted", "w": 0.4, "start": true },
+          { "id": "ax", "axes": true, "step": 1, "every": 2, "start": true },
+          { "id": "tri", "poly": ["A", "B", "C"], "fill": "gold-fill", "ink": "paper", "w": 0.5, "sheer": true },
+          { "id": "a45", "angle": ["B", "A", "R"], "fill": "blue-fill", "ink": "blue" },
+          { "id": "n45", "label": "45^\\circ", "at": "L45", "dir": "c", "ink": "blue", "size": "l", "halo": true },
+          { "id": "rtB", "angle": ["A", "B", "U"], "right": true, "ink": "ink" },
+          { "id": "rayA", "vector": ["A", "R"], "ink": "blue", "w": 4 },
+          { "id": "rayB", "vector": ["B", "U"], "ink": "warm", "w": 4 },
+          { "id": "st1", "seg": ["S1", "S2"], "ink": "accent", "w": 4, "group": "stairs" },
+          { "id": "st2", "seg": ["S2", "S3"], "ink": "accent", "w": 4, "group": "stairs" },
+          { "id": "st3", "seg": ["S3", "S4"], "ink": "accent", "w": 4, "group": "stairs" },
+          { "id": "st4", "seg": ["S4", "S5"], "ink": "accent", "w": 4, "group": "stairs" },
+          { "id": "st5", "seg": ["S5", "S6"], "ink": "accent", "w": 4, "group": "stairs" },
+          { "id": "st6", "seg": ["S6", "S7"], "ink": "accent", "w": 4, "group": "stairs" },
+          { "id": "st7", "seg": ["S7", "S8"], "ink": "accent", "w": 4, "group": "stairs" },
+          { "id": "st8", "seg": ["S8", "S9"], "ink": "accent", "w": 4, "group": "stairs" },
+          { "id": "base", "seg": ["A", "B"], "ink": "ink", "w": 6, "start": true },
+          { "id": "dA", "dot": "A", "ink": "ink", "start": true },
+          { "id": "dB", "dot": "B", "ink": "ink", "start": true },
+          { "id": "nA", "label": "A", "at": "A", "dir": "sw", "size": "l", "halo": true, "start": true },
+          { "id": "nB", "label": "B", "at": "B", "dir": "ne", "size": "l", "halo": true, "start": true },
+          { "id": "dC", "dot": "C", "ink": "accent", "r": 9 },
+          { "id": "nC", "label": "C(12,\\,12)", "at": "C", "dir": "w", "far": 1.4, "ink": "accent", "size": "l", "halo": true }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "One more, with two angles: forty-five degrees at *A*, ninety degrees at *B*.",
+          "pause": 0.4,
+          "do": [
+            { "do": "clear" },
+            { "do": "header", "text": "Two angles draw two rays" },
+            { "do": "problem", "text": "$A(0,0)$, $B(12,0)$. Angle $A$ is $45^\\circ$, angle $B$ is $90^\\circ$. Plot vertex $C$ above $AB$." },
+            { "do": "highlight", "target": ["dA", "nA"], "at": "forty-five", "until": "ninety" },
+            { "do": "highlight", "target": ["dB", "nB"], "at": "ninety" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Forty-five degrees is half a square corner, so the ray from *A* cuts each grid square corner to corner: one up for every one across. The ninety degree ray goes straight up from *B*.",
+          "pause": 0.3,
+          "do": [
+            { "do": "show", "target": ["a45", "n45"], "at": "Forty-five" },
+            { "do": "draw", "target": "rayA", "at": "ray" },
+            { "do": "draw", "target": ["st1", "st2", "st3", "st4", "st5", "st6", "st7", "st8"], "at": "cuts" },
+            { "do": "text", "text": "$45^\\circ$: up 1 for every 1 across.", "at": "one" },
+            { "do": "show", "target": "rtB", "at": "ninety" },
+            { "do": "draw", "target": "rayB", "at": "straight" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Twelve across reaches *B*'s ray, and climbs twelve up. The rays cross at the point twelve, twelve: vertex *C*.",
+          "pause": 2.6,
+          "do": [
+            { "do": "show", "target": ["dC", "nC", "tri"], "at": "cross" },
+            { "do": "answer", "tex": "C(12,\\,12)", "at": "cross" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So a side from a known corner draws an arc, and an angle at a known corner draws a ray. *C* is where they cross, above the base. No crossing, no triangle.",
+          "pause": 1.8,
+          "do": [
+            { "do": "highlight", "target": "rayA", "ink": "own", "at": "angle", "until": "cross" },
+            { "do": "highlight", "target": "rayB", "ink": "own", "at": "angle", "until": "cross" },
+            { "do": "highlight", "target": ["dC", "nC"], "ink": "own", "at": "cross" },
+            { "do": "clear", "at": "So" },
+            { "do": "header", "text": "The vertex is where the two paths cross", "at": "So" },
+            { "do": "text", "text": "A side from a known corner draws an arc.", "at": "side" },
+            { "do": "text", "text": "An angle at a known corner draws a ray.", "at": "angle" },
+            { "do": "text", "text": "$C$ is where they cross, above the base.", "at": "cross" },
+            { "do": "text", "text": "No crossing, no triangle.", "at": "No" }
+          ]
+        }
+      ]
+    }
+  ]
+}

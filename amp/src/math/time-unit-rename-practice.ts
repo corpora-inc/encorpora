@@ -1,16 +1,17 @@
 import type { TemplateMetadata } from "./contracts";
-import { defineAxis } from "./variation/axes";
+import { defineAxis, wordingSince } from "./variation/axes";
 import { chainFamily, dispatch, numberSurface, pick } from "./chain-kit";
 
 export const timeUnitRenameTemplate: TemplateMetadata = {
   id: "rename-time-units",
-  version: 1,
+  version: 2,
+  reprintsFrom: 1,
   title: "Hours, minutes and other time units",
   skillId: "unit-conversion",
   gradeBand: "3–5",
-  difficultyOffset: -0.2,
+  difficultyOffset: 0.3,
   description:
-    "Rename a whole number of hours, days, weeks or years as minutes, hours, days or months, rename minutes as hours or days as weeks, or rename hours and minutes together as minutes.",
+    "Rename a whole number of hours, days, weeks or years as minutes, hours, days or months, rename seconds as minutes, minutes as hours or days as weeks, or rename hours and minutes together as minutes.",
 };
 
 interface Pair {
@@ -89,7 +90,13 @@ const model = (
       count: r(1, 5),
       extra: 5 * r(1, 11),
     };
-  const pair = pick(r, pairs);
+  // Dividing by 24 or 12 is grade 5 work. Groups of 60 are counted in tens.
+  const pair = pick(
+    r,
+    a.ask === "to-larger" && wordingSince(2)
+      ? pairs.filter((p) => p.per === 7 || p.per === 60)
+      : pairs,
+  );
   const count = r(pair.counts[0], pair.counts[1]);
   // In the to-larger form the learner divides, so the answer must not equal
   // the number of small units in one large unit that the hint names.

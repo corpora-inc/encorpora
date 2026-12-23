@@ -17,13 +17,15 @@ export const clauseTemplates: readonly TemplateMetadata[] = [
   },
   {
     id: "triangle-construct-plot",
-    version: 1,
+    // 2: three given sides come with their circles drawn.
+    version: 2,
+    reprintsFrom: 1,
     title: "Construct a triangle on a grid",
     skillId: "triangle-construction",
     gradeBand: "6–8",
     requiredResponseCapability: "point-plot-v1",
     description:
-      "Plot the third vertex above a given base from three sides, two sides and the included right angle, or two angles. Practices construction with technology; freehand and ruler-and-protractor drawing are not assessed.",
+      "Plot the third vertex above a given base from three sides with the circles about each end drawn, two sides and the included right angle, or two angles. Practices construction with technology; freehand and ruler-and-protractor drawing are not assessed.",
   },
   {
     id: "fraction-to-decimal-long-division",
@@ -50,5 +52,11 @@ export function generateClauseProblem(
         : id === "triangle-construct-plot"
           ? constructTriangle(r)
           : decimalDivision(r);
-  return finish(meta, seed, id, item);
+  // Saved ids keep the version they were first issued at.
+  return finish(
+    { ...meta, version: meta.reprintsFrom ?? meta.version },
+    seed,
+    id,
+    item,
+  );
 }

@@ -26,9 +26,16 @@ function collect(
 ) {
   const found = [];
   for (let i = 0; found.length < take && i < 8000; i++) {
-    // These assertions describe the v2 family draw. The v3 task axis has its
-    // own sweep in count-rearranged-set.test.ts and leaves this draw intact.
-    const problem = generateProblem(id, `clause-${i}`, id === "count-objects" ? 2 : undefined);
+    // These assertions describe the v2 family draw. The v3 tasks have their
+    // own tests in count-rearranged-set.test.ts and
+    // curriculum-audit-k5-generators.test.ts, and leave this draw intact.
+    const problem = generateProblem(
+      id,
+      `clause-${i}`,
+      ["count-objects", "pairing-leftover", "skip-count-missing"].includes(id)
+        ? 2
+        : undefined,
+    );
     if (match(problem)) found.push(problem);
   }
   assert.equal(found.length, take, `${id} produced ${found.length} of ${take}`);
