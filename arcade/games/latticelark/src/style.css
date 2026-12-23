@@ -1030,6 +1030,10 @@ canvas.said {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(86px, 1fr));
   gap: 7px;
+  /* Two devices' lists together may be longer than any screen. */
+  max-height: calc(100vh - 116px);
+  overflow-y: auto;
+  padding-bottom: 4px;
 }
 .waiting-grid .earlier-day {
   height: auto;
@@ -1594,6 +1598,17 @@ canvas.said {
   }
   .bar .bar-waiting {
     display: flex;
+  }
+  /* Seven across: three rows hold them all. */
+  .sheet-card.waiting {
+    width: min(560px, 100%);
+  }
+  .waiting-grid {
+    grid-template-columns: repeat(auto-fill, minmax(62px, 1fr));
+    gap: 6px;
+  }
+  .waiting-grid .earlier-day {
+    padding: 3px 2px;
   }
   .month {
     padding: 4px 8px 6px;

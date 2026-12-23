@@ -519,13 +519,13 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
     )
   }
   /** A puzzle of this kind: the one that waits, half done, or (`another`) always a new one. Nothing begun is lost. */
-  const fresh = (kind: Kind, another = false) => {
+  const fresh = (kind: Kind, another = false, asked = false) => {
     const slot = String(kind.size) as Slot
     const now = seam.save.open[slot]
     // Something new, and as many wait as can be kept: the child says which may go, before anything is moved.
     const same = !another && ((now && kindKey(now.kind) === kindKey(kind)) || seam.waiting(kind))
-    if (!same && seam.crowded) {
-      openWaiting(() => fresh(kind, another))
+    if (!same && !asked && seam.crowded) {
+      openWaiting(() => fresh(kind, another, true))
       return
     }
     if (now) {
@@ -585,12 +585,12 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
     if (openAt(n) && carryOn(String(n) as Slot)) return
     fresh(wish(n))
   }
-  const playToday = (n: Size) => {
+  const playToday = (n: Size, asked = false) => {
     const slot = `d${n}` as Slot
     const date = today()
     if (seam.save.open[slot]?.date === date && carryOn(slot)) return
-    if (!seam.waitingToday(n) && seam.crowded) {
-      openWaiting(() => playToday(n))
+    if (!asked && !seam.waitingToday(n) && seam.crowded) {
+      openWaiting(() => playToday(n, true))
       return
     }
     // An earlier day's stands here: it waits again.
