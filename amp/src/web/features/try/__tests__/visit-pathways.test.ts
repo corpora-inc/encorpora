@@ -28,7 +28,7 @@ const result: VisitResultData = {
     },
   },
   next: null,
-  upNext: "Two-step word problems",
+  upNext: "One- and two-step word problems",
   upNextArea: "number",
   answers: [
     { skill: "Adding within 20", area: "number", correct: true },
