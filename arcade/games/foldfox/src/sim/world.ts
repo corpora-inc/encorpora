@@ -80,6 +80,8 @@ export type WorldEvent =
   | { readonly type: "jump" }
   | { readonly type: "land"; readonly hard: boolean }
   | { readonly type: "slide" }
+  /** A slide asked for in the air: down at once, and a slide on landing. */
+  | { readonly type: "dive" }
   | { readonly type: "lane"; readonly dir: -1 | 1 }
   | { readonly type: "star"; readonly streak: number; readonly x: number; readonly y: number; readonly z: number; readonly pulled: boolean }
   | { readonly type: "power"; readonly kind: PowerKind; readonly x: number; readonly y: number; readonly z: number }
@@ -139,6 +141,8 @@ export const POWER_TIME: Record<Timed, number> = { plane: 6.5, boat: 8, hopper: 
 export const SPRING = 1.72
 /** Stars a smash or a boing shakes loose. */
 export const LOOSE = 2
+/** Steps the runner takes a second. */
+export const STEPS = 3
 /** Seconds without a star that end a chain of them. */
 export const CHAIN = 1.1
 export const FLY_Y = 4.3
@@ -275,6 +279,11 @@ export class World {
     return this.landAt(this.runner.z)
   }
 
+  /** Steps run: as many a second for whoever runs, however far a second takes them. */
+  get steps(): number {
+    return Math.floor(this.time * STEPS)
+  }
+
   /** How much of a timed thing is left, 1 to 0. */
   left(kind: Timed): number {
     return this.given[kind] > 0 ? Math.max(0, Math.min(1, this.power[kind] / this.given[kind])) : 0
@@ -295,8 +304,9 @@ export class World {
     // The newest move wins: one still waiting never comes back to undo it. A step off the road's edge is not kept.
     this.buffered = null
     if (this.apply(action)) return
-    this.events.push({ type: "nudge", action })
+    // A jump in the air is kept a moment for the landing: it is answered then, or when the moment has gone.
     if (action === "jump") this.buffered = { action, until: this.time + BUFFER }
+    else this.events.push({ type: "nudge", action })
   }
 
   /** One swipe of a fold: the right one creases the paper, any other is a wobble. */
@@ -364,7 +374,7 @@ export class World {
       this.counts.lanes += 1
       this.events.push({ type: "lane", dir: action === "left" ? -1 : 1 })
     } else if (action === "jump") this.events.push({ type: "jump" })
-    else if (action === "slide") this.events.push(grounded ? { type: "slide" } : { type: "nudge", action })
+    else if (action === "slide") this.events.push({ type: grounded ? "slide" : "dive" })
     this.answerTeaching(action)
     return true
   }
@@ -387,7 +397,10 @@ export class World {
     this.track.extend(r.z + 160)
 
     if (this.buffered) {
-      if (this.time > this.buffered.until) this.buffered = null
+      if (this.time > this.buffered.until) {
+        this.events.push({ type: "nudge", action: this.buffered.action })
+        this.buffered = null
+      }
       else if (this.apply(this.buffered.action)) this.buffered = null
     }
     if (this.held) {

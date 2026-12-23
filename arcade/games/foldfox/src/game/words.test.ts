@@ -32,7 +32,7 @@ test("no line comes back until the others that fit have been said, nor twice run
         last = line
         said.add(line)
       }
-      assert.ok(said.size >= n - 1, `${o}: ${said.size} of ${n}`)
+      assert.equal(said.size, n, o)
     }
   }
 })
@@ -50,7 +50,7 @@ const CLAIMS: readonly (readonly [RegExp, (f: Facts) => boolean])[] = [
   [/over the hedges/i, (f) => f.hops > 1],
   [/under the arches/i, (f) => f.ducks > 1],
   [/rooftops/i, (f) => f.roof > 10],
-  [/new land/i, (f) => f.gates > 0],
+  [/new land/i, (f) => f.newLands > 0],
   [/land to land/i, (f) => f.gates > 1],
   [/pal piece/i, (f) => f.pals > 0],
 ]
@@ -66,7 +66,7 @@ test("a line that says what happened is said only when it did", () => {
   const heard = new Set<string>()
   for (let i = 0; i < 6000; i++) {
     const animal = ANIMALS[Math.floor(chance() * ANIMALS.length)]?.id ?? "fox"
-    const f: Facts = { animal, metres: some(2000), stars: some(200), streak: some(40), folds: some(6), smashes: some(9), boings: some(9), near: some(4), hops: some(9), ducks: some(9), roof: some(90), gates: some(5), pals: some(3), planes: some(3) }
+    const f: Facts = { animal, metres: some(2000), stars: some(200), streak: some(40), folds: some(6), smashes: some(9), boings: some(9), near: some(4), hops: some(9), ducks: some(9), roof: some(90), gates: some(5), newLands: some(2), pals: some(3), planes: some(3) }
     for (const o of ["run", "end"] as const) {
       const text = say(o, f)
       heard.add(text)
@@ -92,5 +92,6 @@ test("a line that names an animal, its paws or its tail is said to one that has 
 })
 
 test("nothing is called a best that the rank could have made, and no line speaks for other people", () => {
+  for (const o of OCCASIONS) for (const text of allLines(o)) assert.ok(!/\bsafe\b|\bsaved\b.*!|\bkept!/i.test(text), `${text}: the host may keep nothing`)
   for (const o of OCCASIONS) for (const text of allLines(o)) assert.ok(!/\bbest\b|\brecord\b|nobody|everyone/i.test(text), text)
 })

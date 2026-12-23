@@ -20,7 +20,7 @@ import { drawPal, drawPowerIcon, drawRunner, type Mood, type PaperLook, paperLoo
 import { gainText, h, mark } from "./dom.ts"
 import { createControls } from "./input.ts"
 import { type Look as SceneLook, Renderer } from "./render.ts"
-import { type OfferAnswer, type RunResult, Seam } from "./seam.ts"
+import { END_ROOM, type OfferAnswer, type RunResult, Seam } from "./seam.ts"
 import { Settle } from "./settle.ts"
 import { type PlayState, Sound } from "./sound.ts"
 import { createWords, type Facts, type Occasion } from "./words.ts"
@@ -42,8 +42,11 @@ const MOMENT = 1.25
 /** The longest Run waits for the save. */
 const PATIENCE_MS = 4000
 /** For lines said of no run in particular. */
-const NOTHING: Omit<Facts, "animal"> = { metres: 0, stars: 0, streak: 0, folds: 0, smashes: 0, boings: 0, near: 0, hops: 0, ducks: 0, roof: 0, gates: 0, pals: 0, planes: 0 }
-const PILOT: Care = { ...CHILDREN.middling, tires: 50 }
+const NOTHING: Omit<Facts, "animal"> = { metres: 0, stars: 0, streak: 0, folds: 0, smashes: 0, boings: 0, near: 0, hops: 0, ducks: 0, roof: 0, gates: 0, newLands: 0, pals: 0, planes: 0 }
+/** The game playing itself: two short runs, so that a watch sees them end, and then every run as long as a middling child's. */
+const PILOT: Care = CHILDREN.middling
+const PILOT_TIRED: Care = { ...PILOT, tires: 25 }
+const SHORT_RUNS = 2
 const FORM_NAMES: Record<Form, string> = { plane: "Paper plane", boat: "Paper boat", hopper: "Hopper" }
 
 /** Where the stress load starts: deep in, at night, at speed. */
@@ -348,8 +351,8 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
   // The wardrobe.
 
   const earnText = (earn: Earn) =>
-    "runs" in earn
-      ? `${Math.min(seam.save.runs, earn.runs)}/${earn.runs}`
+    "steps" in earn
+      ? format(earn.steps)
       : "rank" in earn
       ? `×${earn.rank + 1}`
       : "stars" in earn
@@ -359,11 +362,11 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
           : "folds" in earn
             ? `${Math.min(seam.save.folds, earn.folds)}/${earn.folds}`
             : `${format(earn.total)} m`
-  const earnIcon = (earn: Earn): HTMLElement | SVGSVGElement => ("runs" in earn ? mark("paw") : h("span", { class: `${earnClass(earn)} tiny` }))
+  const earnIcon = (earn: Earn): HTMLElement | SVGSVGElement => ("steps" in earn ? mark("paw") : h("span", { class: `${earnClass(earn)} tiny` }))
   const earnClass = (earn: Earn) => ("stars" in earn ? "i-star" : "pals" in earn ? "i-pal" : "folds" in earn ? "i-sheet" : "lock")
   const earnLabel = (earn: Earn) =>
-    "runs" in earn
-      ? `${Math.min(seam.save.runs, earn.runs)} of ${earn.runs} runs`
+    "steps" in earn
+      ? `${format(Math.min(seam.save.steps, earn.steps))} of ${format(earn.steps)} steps run`
       : "rank" in earn
       ? `reach ×${earn.rank + 1}`
       : "stars" in earn
@@ -637,7 +640,7 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
       ? new World({ seed: 99, stress: true, from: STRESS_FROM, multiplier: start.multiplier })
       : new World({ ...start })
     tension = createTension()
-    hands = pilot ? createChild(world, PILOT, start.seed) : null
+    hands = pilot ? createChild(world, seam.visit.runs < SHORT_RUNS ? PILOT_TIRED : PILOT, start.seed) : null
     for (const [id] of SHELF_NAMES) wornBefore.set(id, lookOf(id))
     controls.release()
     toasts.replaceChildren()
@@ -654,7 +657,7 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
 
   const playing = () => screen === "play" && !arcade.paused && !arcade.over && world.status === "running"
 
-  const controls = createControls(canvas, playing, (action) => world.input(action))
+  const controls = createControls(canvas, playing, (action) => world.input(action), undefined, () => renderer.bounce(0.84))
 
   // The title's scene is a Run button too.
   canvas.addEventListener("pointerdown", (event) => {
@@ -768,7 +771,7 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
     }
     seam.offerAfterRun()
     const c = world.counts
-    lastLine = say(lastResult.furthest ? "furthest" : "run", { metres: lastResult.distance, stars: c.stars, streak: c.bestStreak, folds: c.folds, smashes: c.smashes, boings: c.boings, near: c.near, hops: c.hops, ducks: c.ducks, roof: c.roof, gates: c.gates, pals: c.pals, planes: c.planes })
+    lastLine = say(lastResult.furthest ? "furthest" : "run", { metres: lastResult.distance, stars: c.stars, streak: c.bestStreak, folds: c.folds, smashes: c.smashes, boings: c.boings, near: c.near, hops: c.hops, ducks: c.ducks, roof: c.roof, gates: c.gates, newLands: lastResult.newLands, pals: c.pals, planes: c.planes })
     showResults(false)
   }
 
@@ -781,6 +784,8 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
     const gift = seam.pending
     const answer = lastAnswer?.kind === "chest" ? lastAnswer : null
     const won = r.furthest || r.rankUp !== null || r.prizes.length > 0
+    // Drawn, so told; and what is told may be worn.
+    seam.told(r.prizes)
     const prizes = prizeRow(r.prizes, r.rankUp, true)
     pilotAt = time + 2.4
     sound.report("results")
@@ -824,8 +829,6 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
       ),
     )
     setScreen("results", card)
-    // Drawn, so told.
-    seam.told(r.prizes)
     if (!refresh) {
       if (r.rankUp !== null) sound.rank()
       else if (r.prizes.length > 0) sound.unlock()
@@ -865,7 +868,7 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
     if (v.stars > 0) lines.push(h("p", { class: "end-line" }, h("span", { class: "i-star small" }), h("span", { text: format(v.stars) })))
     if (v.missions > 0) lines.push(h("p", { class: "end-line" }, h("span", { class: "i-flag small" }), h("span", { text: `${v.missions} mission${v.missions === 1 ? "" : "s"}` })))
     // Whatever was won and not shown yet is shown here: the time ending never hides it.
-    const won = seam.prizes()
+    const won = seam.prizes(END_ROOM)
     setScreen("end", h("div", { class: "card end-card" }, portrait("proud", 112, true), h("div", { class: "end-title", text: say("end", { stars: v.stars, folds: v.folds }) }), h("div", { class: "end-lines" }, ...lines), prizeRow(won, null, false)))
     seam.told(won)
   }
@@ -975,6 +978,11 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
           sound.slide()
           renderer.bounce(0.85)
           renderer.puff(r.x, r.support, r.z, 4, "rgba(255,255,255,0.7)")
+          break
+        case "dive":
+          sound.dive()
+          renderer.bounce(1.15)
+          renderer.puff(r.x, r.y + 1.2, r.z, 3, "rgba(255,255,255,0.7)")
           break
         case "lane":
           sound.lane(e.dir)

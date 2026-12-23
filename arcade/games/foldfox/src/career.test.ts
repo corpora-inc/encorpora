@@ -6,8 +6,10 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 
 import { careerFaults } from "../../../parts/career/index.ts"
-import { type Life, life, RUNS_A_SESSION } from "./career.ts"
+import { type Life, life } from "./career.ts"
 import { type Care, CHILDREN } from "./sim/child.ts"
+import { World } from "./sim/world.ts"
+import { PAPERS } from "./wardrobe.ts"
 
 const played = new Map<string, Promise<Life>>()
 const lived = (care: Care, seed = 1) => {
@@ -74,7 +76,52 @@ test("missions stay in reach: every child finishes some in every ten sessions", 
     const { runs } = await lived(care)
     for (let from = 1; from <= 51; from += 10) {
       const n = runs.filter((r) => r.session >= from && r.session < from + 10).reduce((sum, r) => sum + r.missions, 0)
-      assert.ok(n >= 5, `${name}, sessions ${from} on: ${n} missions in ${RUNS_A_SESSION * 10} runs`)
+      assert.ok(n >= 5, `${name}, sessions ${from} on: ${n} missions`)
     }
   }
+})
+
+test("papers come from playing: no run ended at once brings them sooner", async () => {
+  // Whoever presses nothing, with no wait at all between one crash and the next run but the look at a card.
+  let clock = 0
+  let steps = 0
+  const idle: { minute: number; steps: number }[] = []
+  for (let i = 0; i < 2500; i++) {
+    const world = new World({ seed: i + 1, learned: ["jump", "slide", "lane"], ease: 1 })
+    while (world.status === "running" && world.time < 600) world.update(1 / 60)
+    steps += world.steps
+    clock += world.time + 5
+    idle.push({ minute: clock / 60, steps })
+  }
+  const paper = (at: number) => PAPERS.filter((p) => p.earn !== null && "steps" in p.earn)[at] as (typeof PAPERS)[number]
+  const lives = await Promise.all(Object.values(CHILDREN).map((care) => lived(care)))
+  let known = 0
+  for (let i = 0; i < 12; i++) {
+    const p = paper(i)
+    const need = p.earn !== null && "steps" in p.earn ? p.earn.steps : 0
+    const nothing = idle.find((x) => x.steps >= need)?.minute ?? Number.POSITIVE_INFINITY
+    const minutes = lives.map(({ runs }) => {
+      let run = 0
+      // The same short look between runs as the one who does nothing takes.
+      let at = 0
+      for (const r of runs) {
+        // Kept as the run goes: a long one brings its paper on the way.
+        if (run + r.steps >= need) return (at + (r.seconds * (need - run)) / r.steps) / 60
+        run += r.steps
+        at += r.seconds + 5
+      }
+      return null
+    })
+    for (const m of minutes) {
+      if (m === null) continue
+      known++
+      assert.ok(m < nothing, `${p.name}: ${m.toFixed(0)} minutes by playing, ${nothing.toFixed(0)} by doing nothing`)
+    }
+    const [careful, middling, young] = minutes
+    if (careful != null && middling != null && young != null) {
+      // Running well is never the slow way: a sheet folded stands still a moment, and no more than that is between them.
+      assert.ok(careful <= Math.min(middling, young) * 1.1, `${p.name}: ${minutes.map((m) => m?.toFixed(0)).join(", ")} minutes, careful to young`)
+    }
+  }
+  assert.ok(known >= 30, `${known} compared`)
 })

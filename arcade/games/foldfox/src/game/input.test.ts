@@ -17,6 +17,7 @@ function hand(width = 390, height = 844) {
   ;(globalThis as { window?: unknown }).window = { innerWidth: width, innerHeight: height, addEventListener: (type: string, f: Handler) => (keys[type] = f) }
   const target = { addEventListener: (type: string, f: Handler) => (on[type] = f), setPointerCapture: () => {} }
   const sent: Action[] = []
+  const holds: number[] = []
   let now = 1000
   let waiting: { run: () => void; at: number }[] = []
   const later = (run: () => void, ms: number) => void waiting.push({ run, at: now + ms })
@@ -27,10 +28,11 @@ function hand(width = 390, height = 844) {
     waiting = waiting.filter((w) => w.at > now)
     for (const w of due) w.run()
   }
-  createControls(target as unknown as HTMLElement, () => true, (action) => sent.push(action), () => now, later)
+  createControls(target as unknown as HTMLElement, () => true, (action) => sent.push(action), () => now, () => holds.push(now), later)
   const at = (type: string, x: number, y: number) => on[type]?.({ pointerId: 1, pointerType: "touch", button: 0, clientX: x, clientY: y })
   return {
     sent,
+    holds,
     down: (x = 180, y = 500) => at("pointerdown", x, y),
     up: (x: number, y: number) => at("pointerup", x, y),
     /** Move from one place to another over `ms`, easing out. */
@@ -154,12 +156,13 @@ test("keys: one press is one move, and holding a key is not two", () => {
   assert.deepEqual(f.sent, ["left", "right", "jump", "slide"])
 })
 
-test("a press of any length is one jump, and a slow one does not wait for the finger to lift", () => {
+test("a press of any length is one jump when it is lifted, and a slow one is seen before that", () => {
   for (const ms of [30, 60, 100, 170, 200, 350, 400, 600, 1000, 3000]) {
     const f = hand()
     f.down()
     f.wait(ms)
-    if (ms >= 200) assert.deepEqual(f.sent, ["jump"], `${ms} ms, still down`)
+    assert.deepEqual(f.sent, [], "it may yet be a swipe")
+    assert.equal(f.holds.length, ms >= 200 ? 1 : 0, `${ms} ms: wound up`)
     f.up(180, 500)
     f.wait(500)
     assert.deepEqual(f.sent, ["jump"], `${ms} ms`)
@@ -172,11 +175,16 @@ test("a press of any length is one jump, and a slow one does not wait for the fi
   assert.deepEqual(f.sent, ["jump"])
 })
 
-test("a press held, and then a swipe: the jump, and the one move", () => {
-  const f = hand()
-  f.down()
-  f.wait(260)
-  f.move(180, 500, 280, 500, 120)
-  f.up(280, 500)
-  assert.deepEqual(f.sent, ["jump", "right"])
+test("a thumb that rests before it swipes makes the one move, and no jump", () => {
+  for (const rest of [100, 180, 260, 600, 2000]) {
+    for (const [action, dx, dy] of WAYS) {
+      const f = hand()
+      f.down()
+      f.wait(rest)
+      f.move(180, 500, 180 + dx * 100, 500 + dy * 100, 120)
+      f.up(180 + dx * 100, 500 + dy * 100)
+      f.wait(400)
+      assert.deepEqual(f.sent, [action], `${rest} ms, then ${action}`)
+    }
+  }
 })

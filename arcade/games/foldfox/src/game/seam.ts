@@ -66,6 +66,8 @@ export type RunResult = {
   readonly completed: readonly Mission[]
   /** The three missions as they stood in the run, each in its place, with what the run did for it. */
   readonly missions: readonly { readonly mission: Mission; readonly value: number; readonly fresh: boolean }[]
+  /** Lands this run was the first to reach. */
+  readonly newLands: number
   /** The new rank, when it rose. */
   readonly rankUp: number | null
   /** Every prize no card has drawn yet: this run's, and any from a run that had no ending. */
@@ -95,6 +97,13 @@ export type SeamOptions = {
 }
 
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
+
+/**
+ * Prizes on a run's card, beside the rank: one at a time, each its own moment,
+ * so that a rich visit leaves something for the next. And on the end card.
+ */
+export const CARD_ROOM = 1
+export const END_ROOM = 5
 
 export class Seam {
   save: SaveData = emptySave()
@@ -128,7 +137,9 @@ export class Seam {
   private revived = false
   /** The furthest run before this one, metres, and what of this one is kept already. */
   private before = 0
-  private banked = { stars: 0, pals: 0, metres: 0, folds: 0 }
+  /** Lands known before this run, one bit each. */
+  private knew = 0
+  private banked = { stars: 0, pals: 0, metres: 0, folds: 0, steps: 0 }
 
   /** What is worn while a run goes on: a prize opened in it is put on after. */
   private worn: Omit<Look, "pal"> | null = null
@@ -185,7 +196,10 @@ export class Seam {
     // Missions finished here count here, before the other's take their places.
     this.settleMissions()
     this.runCompleted = []
-    if (this.roundOpen && !this.met) this.before = theirs.far
+    if (this.roundOpen && !this.met) {
+      this.before = theirs.far
+      this.knew = theirs.seen
+    }
     this.save = joinSaves(this.base, this.save, theirs)
     this.save.rank = Math.max(this.save.rank, Math.min(MAX_RANK, Math.floor(this.save.done / PER_RANK)))
     this.base = structuredClone(theirs)
@@ -296,9 +310,10 @@ export class Seam {
     this.revived = false
     this.keepEarned()
     this.before = this.save.far
+    this.knew = this.save.seen
     const { animal, paper, trail } = this.look()
     this.worn = { animal, paper, trail }
-    this.banked = { stars: 0, pals: 0, metres: 0, folds: 0 }
+    this.banked = { stars: 0, pals: 0, metres: 0, folds: 0, steps: 0 }
     for (const m of this.save.missions) delete m.b
     const lands = landsAt(this.save.total)
     this.save.from = this.nextLand()
@@ -331,11 +346,12 @@ export class Seam {
     s.pals += c.pals - this.banked.pals
     s.total += metres - this.banked.metres
     s.folds += c.folds - this.banked.folds
+    s.steps += world.steps - this.banked.steps
     s.far = Math.max(s.far, metres)
     s.best = Math.max(s.best, world.score)
     s.seen |= c.seen
     for (const m of s.missions) bankMission(m, c, world.distance)
-    this.banked = { stars: c.stars, pals: c.pals, metres, folds: c.folds }
+    this.banked = { stars: c.stars, pals: c.pals, metres, folds: c.folds, steps: world.steps }
     this.keepEarned()
   }
 
@@ -369,9 +385,9 @@ export class Seam {
     }
   }
 
-  /** Prizes no card has drawn yet, oldest first. */
-  prizes(): Prize[] {
-    return this.save.tell.map(prizeOf).filter((p): p is Prize => p !== null)
+  /** Prizes no card has drawn yet, oldest first: as many as a card has room for. The rest wait for the next. */
+  prizes(room: number): Prize[] {
+    return this.save.tell.map(prizeOf).filter((p): p is Prize => p !== null).slice(0, room)
   }
 
   /** A card has drawn these. */
@@ -433,7 +449,7 @@ export class Seam {
   }
 
   progress(): Progress {
-    return { runs: this.save.runs, rank: this.save.rank, stars: this.save.stars, total: this.save.total, folds: this.save.folds, pals: this.save.pals }
+    return { steps: this.save.steps, rank: this.save.rank, stars: this.save.stars, total: this.save.total, folds: this.save.folds, pals: this.save.pals }
   }
 
   /** The run is over: keep its records, finish its missions, end its round with its score. */
@@ -442,6 +458,8 @@ export class Seam {
     const score = world.score
     const distance = Math.floor(world.distance)
     const furthest = this.goesFurthest(world)
+    let newLands = 0
+    if (this.known) for (let bits = world.counts.seen & ~this.knew; bits > 0; bits &= bits - 1) newLands++
     this.bank(world)
     s.runs += 1
     s.planes += world.counts.planes
@@ -476,7 +494,8 @@ export class Seam {
     }
     this.endRound(score)
     this.sinceGift += 1
-    return { score, distance, stars: world.counts.stars, furthest, completed, missions, rankUp: this.known && s.rank > rankBefore ? s.rank : null, prizes: this.prizes() }
+    const rankUp = this.known && s.rank > rankBefore ? s.rank : null
+    return { score, distance, stars: world.counts.stars, furthest, newLands, completed, missions, rankUp, prizes: this.prizes(CARD_ROOM) }
   }
 
   endRound(score: number): void {
@@ -583,7 +602,8 @@ export class Seam {
       if ((this.save.chose & SHELF_BIT[shelf]) !== 0) return p && this.has(p) ? p : (list[0] as T)
       for (let i = this.save.got.length - 1; i >= 0; i--) {
         const newest = list.find((x) => keyOf(x) === this.save.got[i])
-        if (newest) return newest
+        // What no card has shown yet is not worn yet; a pal has flown in already.
+        if (newest && (shelf === "pals" || !this.save.tell.includes(keyOf(newest)))) return newest
       }
       return list[0] as T
     }

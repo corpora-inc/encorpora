@@ -768,8 +768,6 @@ button:focus-visible {
   min-height: 26px;
   object-fit: contain;
 }
-/* A long name takes a second line before it leaves its tile: "Little dragon" is 95 px in a Linux
-   font and a tile is 93 px on the narrowest phone. The picture above it gives up the room. */
 .swatch-name {
   flex: none;
   max-width: 100%;
@@ -1194,6 +1192,9 @@ button:focus-visible {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
+  /* When the numbers are long the stars go below the score, never off the screen. */
+  flex-wrap: wrap;
+  gap: 4px 8px;
   pointer-events: none;
   font-weight: 900;
   color: #ffffff;
@@ -2144,18 +2145,29 @@ button:focus-visible {
     width: min(100%, 520px);
     gap: 3px;
   }
-  /* The goal alone on a short tile; the price is one tap or one turn of the screen away. */
+  /* The goal alone on a short tile. */
   .swatch .price {
     display: none;
   }
+  /* One the points can buy now: its price over its goal, in the place of its name. */
   .swatch.shop.sale .price {
     display: inline-flex;
   }
-  .swatch.shop.sale .earn {
+  .swatch.shop.sale .swatch-name {
     display: none;
+  }
+  .swatch.shop.sale .deal {
+    flex-direction: column;
+    gap: 0;
   }
 }
 @media (max-width: 380px) and (min-height: 461px) {
+  .hud-score {
+    font-size: 26px;
+  }
+  .hud-stars {
+    font-size: 22px;
+  }
   /* Three across a small phone: the price over the goal, each on its own line. */
   .deal {
     flex-direction: column;

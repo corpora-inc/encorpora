@@ -11,14 +11,15 @@ import { type Care, createChild } from "./sim/child.ts"
 import { World } from "./sim/world.ts"
 import { formsAt, type Shelf, SHELVES } from "./wardrobe.ts"
 
-/** About a six-minute visit: runs of half a minute to a minute, and the looking about between. */
-export const RUNS_A_SESSION = 5
-export const SESSION = "about six minutes, five runs, tapping only Run"
+/** Seconds of a visit in which another run is begun, and the looking about after each: a child who runs far has fewer runs in it. */
+const VISIT = 300
+const BETWEEN = 15
+export const SESSION = "about six minutes, tapping only Run"
 
-export type RunNote = { readonly session: number; readonly metres: number; readonly seconds: number; readonly score: number; readonly land: number; readonly gates: number; readonly missions: number; readonly furthest: boolean; readonly prizes: readonly string[]; readonly before: number }
+export type RunNote = { readonly session: number; /** Minutes ever at the game when its card came up. */ readonly minute: number; readonly metres: number; readonly seconds: number; readonly steps: number; readonly folds: number; readonly pals: number; readonly score: number; readonly land: number; readonly gates: number; readonly missions: number; readonly furthest: boolean; readonly prizes: readonly string[]; readonly before: number }
 export type Life = { readonly career: Career; readonly runs: readonly RunNote[] }
 
-const names = (seam: Seam, shelf: Shelf) => SHELVES[shelf].filter((p) => p.earn !== null && seam.save.got.includes(`${shelf}:${p.id}`)).map((p) => p.name)
+const names = (seam: Seam, shelf: Shelf) => SHELVES[shelf].filter((p) => p.earn !== null && seam.save.got.includes(`${shelf}:${p.id}`) && !seam.save.tell.includes(`${shelf}:${p.id}`)).map((p) => p.name)
 
 /** What the child has met: every one of these was on a card, on the runner or under its feet. */
 const had = (seam: Seam): Had => ({
@@ -33,11 +34,12 @@ const had = (seam: Seam): Had => ({
 export async function life(care: Care, sessions: number, seed = 1): Promise<Life> {
   const runs: RunNote[] = []
   let n = seed * 1000
+  let clock = 0
   const career = await simulateVisits({
     sessions,
     open: (arcade) => new Seam(arcade, { seed: () => ++n }),
     play: (seam, session) => {
-      for (let i = 0; i < RUNS_A_SESSION; i++) {
+      for (const end = clock + VISIT; clock < end; ) {
         const before = seam.save.far
         const start = seam.startRun()
         if (!start) break
@@ -53,7 +55,8 @@ export async function life(care: Care, sessions: number, seed = 1): Promise<Life
         }
         const result = seam.finishRun(world, "crash")
         seam.told(result.prizes)
-        runs.push({ session, metres: result.distance, seconds: t, score: result.score, land: start.startLand, gates: world.counts.gates, missions: result.completed.length, furthest: result.furthest, prizes: result.prizes.map((p) => p.key), before })
+        clock += t + BETWEEN
+        runs.push({ session, minute: clock / 60, metres: result.distance, seconds: t, steps: world.steps, folds: world.counts.folds, pals: world.counts.pals, score: result.score, land: start.startLand, gates: world.counts.gates, missions: result.completed.length, furthest: result.furthest, prizes: result.prizes.map((p) => p.key), before })
       }
     },
     had,

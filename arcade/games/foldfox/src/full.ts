@@ -28,6 +28,7 @@ export function fullSave(): SaveData {
     planes: 31,
     biome: 6,
     pals: 26,
+    steps: 11_800,
     total: 41_300,
     folds: 88,
     typ: 466,
