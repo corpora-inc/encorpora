@@ -552,7 +552,6 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     const p = centre(bite.cell)
     const at = px(p.x, p.y)
     for (let k = bits.many(8, 2); k > 0; k--) bits.add("drop", at.x, at.y, (Math.random() - 0.5) * field.c * 7, -Math.random() * field.c * 6, 0.45, field.c * 0.08)
-    refreshHud()
   }
   function happen(now: Run, events: readonly Happening[]): void {
     for (const e of events) {
@@ -567,7 +566,6 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
           const q = px(p.x, p.y)
           for (let k = bits.many(2, 1); k > 0; k--) bits.add("bit", q.x, q.y, (Math.random() - 0.5) * 150, -90 - Math.random() * 130, 0.8, field.c * 0.18)
         }
-        refreshHud()
       } else if (e.kind === "whirl") {
         sound.whirl()
         for (let k = bits.many(6, 0); k > 0; k--) bits.add("drop", at.x, at.y, (Math.random() - 0.5) * 120, -Math.random() * 120, 0.5, field.c * 0.09)
@@ -640,6 +638,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     const from = now.wish
     const events = stepOf(now)
     if (now === run) {
+      refreshHud()
       if (now.wish !== null && now.wish !== from) wishAge = 0
       quiet += 1
       sound.feel(now.length, now.tide)
@@ -747,6 +746,10 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   })
   function refreshHud(): void {
     if (!run) return
+    const was = Number(count.textContent)
+    if (was === run.length && place.textContent === run.garden.name) return
+    // The number is the wyrm on the soup, at every step; it hops as the wyrm grows.
+    if (run.steps > 0 && run.length > was) count.className = `long-now ${count.className.endsWith("up-a") ? "up-b" : "up-a"}`
     count.textContent = String(run.length)
     count.setAttribute("aria-label", `${run.length} long`)
     // The host's bar shows the time; the lanterns are the run's own.

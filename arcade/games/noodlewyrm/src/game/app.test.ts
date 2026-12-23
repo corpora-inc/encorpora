@@ -255,6 +255,27 @@ test("the ways tools/layout.ts takes lead where it says: the first wish, a card 
   }
 })
 
+test("the number in the bar is the wyrm on the soup, after every step: a dumpling, a wish, a bump", async () => {
+  const { page, settle, frames, run, hook } = open(Promise.resolve(saved({ ...fullSave(), heat: "mild" })))
+  await settle()
+  hook().start(0)
+  const child = new Child(CHILDREN.careful, 4)
+  let [last, grown, wishes] = [-1, 0, 0]
+  for (let k = 0; k < 1600 && !run().over; k++) {
+    const r = run()
+    if (r.steps !== last) {
+      last = r.steps
+      const d = child.press(r)
+      if (d !== null) page.press(["ArrowUp", "ArrowRight", "ArrowDown", "ArrowLeft"][d] as string)
+    }
+    frames(0.05)
+    assert.equal(page.one(".long-now")?.textContent, String(r.length), `step ${r.steps}`)
+    grown = Math.max(grown, r.length)
+    wishes = r.met.length
+  }
+  assert.ok(grown > 20 && wishes > 0, `${grown} long, ${wishes} wishes`)
+})
+
 test("the first lesson never points away from the dumpling, however near it is round the edge", async () => {
   for (let k = 0; k < 6; k++) {
     const { page, settle, frames, hook, run } = open()

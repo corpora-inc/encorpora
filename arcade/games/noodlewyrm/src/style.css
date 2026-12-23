@@ -151,6 +151,12 @@ button,
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
+.up-a {
+  animation: grow-a 260ms cubic-bezier(0.2, 1.6, 0.5, 1);
+}
+.up-b {
+  animation: grow-b 260ms cubic-bezier(0.2, 1.6, 0.5, 1);
+}
 .hud-left {
   color: var(--on-page);
   font-weight: 700;
@@ -589,6 +595,16 @@ button,
 }
 .level:nth-child(even) .garden-art {
   animation-delay: -1.7s;
+}
+@keyframes grow-a {
+  30% {
+    transform: scale(1.22);
+  }
+}
+@keyframes grow-b {
+  30% {
+    transform: scale(1.22);
+  }
 }
 @keyframes surface {
   from {
