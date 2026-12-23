@@ -25,7 +25,11 @@ wings, a chimney, a pagoda top, bunting, gold roofs, a great gate.
   and the slowest station holds up the queue. Dragons wait in a visible line
   in front of it and a "Dragons wait here" tag shows on its card. Levels
   raise what each station adds to a dragon's pay. Otters raise how fast it
-  works. The choice every few seconds is pay or speed, and which station.
+  works. Brushing, fanning and polishing are slow work and need two or three
+  otters where the pool needs one, and every otter costs the same wherever it
+  is hired and makes the next one dearer. So the choice every few seconds is
+  pay or speed, and above all **where**: an otter where the dragons wait
+  hurries the whole line, and the dragons there hop for it.
   Opening a new station never slows the line, and every dragon then pays
   more.
 - **The geysers** (from about a million pearls, or the first move) fill on
@@ -85,19 +89,43 @@ wings, a chimney, a pagoda top, bunting, gold roofs, a great gate.
   how the place looks and nothing else.
 
 There is no text tutorial. A glowing ring and hand point at the Soak Pool,
-then the "Hire otter" button glows. After that a gold arrow floats over
-the best purchase in the scene, its chip pulses, and its button glows. When the
-best is on another tab, that tab pulses.
+then the "Hire" button glows. In those first steps a gold arrow floats over
+the best purchase in the scene, its chip pulses, and its button glows. After
+that what to buy is the child's to work out, and the arrow comes back only when
+a child has bought nothing for a while (`POINT_AFTER`).
+
+Every dragon is built its own way (`shapes.ts`): upright drakes, long wyrms,
+round puffs, tall thin ones, small ones with great wings, low ones on four legs,
+old stooped ones, and Pip. A splash is taken in sixteen ways (`reactions.ts`),
+dealt so none comes twice running, and the first one each dragon answers in the
+way of its kind: Ember Drakes puff smoke, Granny Smoke sneezes.
 
 ## Something to save for
 
 Prices keep pace. Each mountain costs more by as much as the mountain and the
-scales anyone has by then make it pay (`priceScale`). What a child brings
-beyond that (charms, friends, scales from staying longer) is weighed at each
-move (`tollFor`): prices take in part of it (`TOLL_SHARE`) and the rest stays
-in the child's paws, and the charm just picked is a head start on top. A mountain left quickly makes the next ask
-more, one left slowly less, down to a
-fifth (`pace`), so every child stays two or three visits.
+scales anyone has by then make it pay (`priceScale`), and a little more again
+as friends, charms and the garden come (`climb`), the same for every child.
+What a child brings beyond that (charms, friends, scales from staying longer) is
+weighed at each move (`tollFor`): prices take in most of it (`TOLL_SHARE`) and
+the rest stays in the child's paws, and the charm just picked is a head start on
+top. Being quick is never charged for. A child who is long on a mountain is
+helped, quietly: after `HELP_AFTER` seconds there the springs pay more and more,
+and the next mountain asks less (`pace`, never above 1).
+
+Choosing pays. Ten visits, the same taps for every child, only the buying
+differs (`choosing.test.ts`; Rewards are mountains):
+
+| Ten visits, 24 games | Wins | Progress | Rewards | Moves | Never ended |
+| --- | --- | --- | --- | --- | --- |
+| tapper | 0% | 36% | 3.7 | 1689.13 | 0% |
+| key-holder | 0% | 15% | 1.93 | 859.04 | 0% |
+| sweeper | 0% | 40% | 4.06 | 1781 | 0% |
+| always the cheapest | 0% | 10% | 1.38 | 687.67 | 0% |
+| always the dearest | 0% | 16% | 1.63 | 838.58 | 0% |
+| hint-taker | 0% | 37% | 3.85 | 1684.38 | 0% |
+| careless | 0% | 48% | 4.97 | 2129.21 | 0% |
+| careful | 0% | 63% | 6.58 | 2355.21 | 0% |
+
 Levels past the twenty-fifth climb steeply. A full purse buys in bundles of 5,
 10 or 25, so what is short is pearls and never taps.
 
@@ -106,14 +134,14 @@ A hundred visits of a middling child, through the real save
 
 | Visit | Mountain | New so far | New since the last mark | Everything on sale affordable |
 |---|---|---|---|---|
-| 1 | 1 | 23 | 23 | 0% of the time |
-| 5 | 3 | 54 | 31 | 1% of the time |
-| 10 | 6 | 92 | 38 | 1% of the time |
-| 20 | 10 | 124 | 32 | 2% of the time |
-| 50 | 23 | 194 | 70 | 2% of the time |
-| 100 | 44 | 221 | 27 | 1% of the time |
+| 1 | 1 | 24 | 24 | 0% of the time |
+| 5 | 4 | 68 | 44 | 0% of the time |
+| 10 | 6 | 97 | 29 | 0% of the time |
+| 20 | 8 | 120 | 23 | 1% of the time |
+| 50 | 15 | 170 | 50 | 0% of the time |
+| 100 | 26 | 201 | 31 | 0% of the time |
 
-Longest wait for something new: 2 visits, after visit 48.
+Longest wait for something new: 5 visits, after visit 63.
 
 "New" is a place, a kind, a sparkle, a postcard, a look, decor, a part of the
 Sleeper or a picture in the stars. A mountain seen before in another light is
@@ -199,7 +227,8 @@ running, a sound moves a step.
 - `src/game/`: what is seen and heard. `app.ts` the screens and sheets,
   `scene.ts` the canvas (the path and its lines, otters, geysers, nests,
   visitors, fireworks), `stations.ts` the stations' looks, `garden.ts` the
-  garden, `dragon.ts` and `otter.ts` the characters, `backdrop.ts` the
+  garden, `dragon.ts` and `otter.ts` the characters, `shapes.ts` how each kind is
+  built, `reactions.ts` how a splash is taken, `spots.ts` where things stand, `backdrop.ts` the
   mountains, sky and bathhouse, `looks.ts` the places' colours, landmarks and
   the Sleeper, `lines.ts` what is said (a dozen ways each), `hold.ts` a buy
   button's press, `guard.ts` a new card's deaf moment, `pips.ts` the move's
@@ -224,13 +253,20 @@ every visit buys something, that nobody waits a hundred seconds with
 nothing affordable, that everything on sale is affordable less than a sixteenth
 of the time and never most of a visit, that something new comes in each of the
 first ten visits and never ten in a row without to the hundredth, and that the
-Sleeper wakes and the Moon is reached. `save.test.ts` proves that no golden
-scale is lost over sixty mountains, and that a save from the first version
-loads.
+Sleeper wakes and the Moon is reached. `choosing.test.ts` proves that thinking
+goes much further than pressing whatever is lit, and that waiting for the arrow
+does not play the game. `save.test.ts` proves that no golden scale is lost over
+sixty mountains, that a goal half done is still half done at the next visit, and
+that a save from the first version loads. `scene.test.ts` proves that Pip has
+room on every house at every frame, that no two kinds are built alike, and that a
+splash is taken in many ways.
 
 `tools/play.ts` proves in the page that one click or tap buys once.
 
 `tools/layout.ts` walks every screen at seven frame sizes, from 568x276 to
 1280x800, and checks that each control fits, is at least 44 px, is not
 covered and overlaps nothing, and that no text is cut. A card that says one of
-many lines is measured with every one of them.
+many lines is measured with every one of them, and the decor also as a new child
+finds it. It asks the scene too: Pip in full view, no station's number under
+11 px, no two kinds of dragon with the same shadow, twenty splashes with no two
+running taken alike.
