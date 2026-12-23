@@ -2,8 +2,9 @@
 // did in a way that could sting, and never the same line twice in a while.
 
 import { Fresh } from "../../../../parts/rng/index.ts"
+import type { Turned } from "../core/game.ts"
 
-export type Moment = "hello" | "back" | "match" | "streak" | "late" | "near" | "slip" | "again" | "swap" | "gust" | "dark" | "yawn" | "last" | "full" | "tired" | "idle" | "rose" | "errand"
+export type Moment = "hello" | "back" | "match" | "streak" | "late" | "near" | "slip" | "met" | "same" | "swap" | "gust" | "dark" | "yawn" | "last" | "full" | "tired" | "idle" | "rose" | "errand"
 
 const NOD: Record<Moment, readonly string[]> = {
   hello: ["Knock, knock…", "Mm? Visitors?", "Who is in today?", "I will just… rest here.", "Lovely hill, this.", "Mind the step.", "So many doors!", "Morning. Or is it?", "Do knock. They like it.", "Shh. Listen at that one."],
@@ -13,7 +14,9 @@ const NOD: Record<Moment, readonly string[]> = {
   late: ["They were waiting for you.", "There you are!", "Found at last.", "Worth the walk.", "Ah, that door.", "Together again.", "I’d nearly given up. Not you.", "So that’s where.", "The long way round. Pretty.", "They had the tea ready.", "Nobody minds the wait.", "Oh, clever door."],
   near: ["New faces.", "Now we know two more.", "Hello, and hello.", "Good to meet you both.", "Remember that one.", "Oh, who’s that?", "Nice slippers.", "Just looking.", "Noted.", "Not twins. Friends, though.", "Pleased to meet you.", "Hm! Keep that in a pocket.", "Somebody waved.", "A nice hallway, that one."],
   slip: ["They moved in my head too.", "Happens to me daily.", "One door over, maybe?", "Tricky hill.", "All doors look sleepy.", "Hm. Where was it…", "I’d have said the same.", "Someone’s giggling in there.", "Close. I think. Zzz.", "They’ll wait.", "That door again! Hello.", "I dreamt it was there.", "Left, I thought. Or not.", "Even doors forget."],
-  again: ["We’ve met those two.", "Those again! Try a new door?", "They said hello already.", "New doors like a knock too.", "Same two. Same faces.", "Somebody else is waiting.", "They’re still in, those two.", "Round we go. Another door?", "I know them. Who’s next door?", "Twice! They’re flattered.", "Try one we haven’t met.", "There’s a door over there…"],
+  // Each of these is so of the turn it is said after (`afterMiss`), and what it advises is the way on: lines.test.ts.
+  met: ["We’ve met those.", "Old friends! Try a new door?", "They said hello already.", "New doors like a knock too.", "Somebody else is waiting.", "I know them. Who else is in?", "Round we go. Another door?", "Try one we haven’t met.", "There’s a door over there…", "Who haven’t we met yet?", "Some door’s had no knock yet.", "Still at home, I see. Who’s new?"],
+  same: ["Same doors. Same faces.", "Those again! Try a new door?", "Those, together again.", "Back already? They’re flattered.", "Still not twins. A new door?", "They haven’t changed, you know.", "We did those. Who’s new?", "Same knock, same slippers.", "Them again! Somebody else?", "Together again. Not twins.", "I’ve seen this bit. New door?", "They waved last time too."],
   swap: ["Are those doors walking?", "Feet! It has feet!", "Off for a stroll.", "Now that’s not fair on me.", "Watch their feet.", "Swapping gardens.", "Better view there.", "Mind the flowers!", "Left foot, right foot.", "Who taught doors to walk?", "Good morning, door. Off out?", "They like the exercise."],
   gust: ["Brr! Draft!", "Hold your hats!", "Whoo!", "Doors, please!", "The wind’s peeking.", "That woke me.", "Quick, look!", "My blanket!", "Someone left a hill open.", "Peek while it lasts!", "Whoosh. Hello, all.", "That tickled."],
   dark: ["Who blew that out?", "Dark in there.", "Two eyes. Hello?", "Save the candles.", "Shh, night-time.", "The lamp’s asleep too.", "I like it dim.", "Blink. Blink.", "Who was it, now?", "Cozy, isn’t it?", "A good dark for napping.", "Hold on to that face."],
@@ -48,6 +51,9 @@ const OWN: Record<string, Partial<Record<FriendMoment, readonly string[]>>> = {
   russet: { miss: ["Just as I planned.", "I’ll keep that to myself.", "Interesting…", "A small detour."], mine: ["Naturally.", "Clever, no?", "As expected."], theirs: ["Hm! Sharp.", "You’re watching me.", "Well, well."], missYou: ["Thank you kindly.", "How generous."] },
   moonwit: { miss: ["A considered choice.", "Patience.", "The night is long."], mine: ["Indeed.", "Third door, as I recall.", "It was so.", "Whoo else?"], theirs: ["Most wise.", "Remarkable.", "I approve."], lost: ["In all my years… well done!", "Teach me that."] },
 }
+
+/** What a miss alone calls for: a new door only when that is the way on, and "the same" only when they are. */
+export const afterMiss = (t: Turned): "met" | "same" | "slip" | "near" => t.again ?? (t.slip ? "slip" : "near")
 
 /** Picks a line, never one of the last few said. */
 export class Lines {
@@ -95,4 +101,6 @@ const TIED = ["A tie!", "Same for both!", "Level!", "As many as each other!", "H
 /** What is said when something is set out in a garden. */
 const LOVED = ["{who} love it!", "Just what {who} wanted!", "{who} cannot stop smiling.", "Look at {who} go!", "How did you know?"]
 const PLACED = ["{what}. Very nice.", "{what}! Just here.", "{what}. Thank you!", "{what}? Why not!", "{what}. It suits the place."]
+/** The lines that say what doors these were, for the test that holds them to it. */
+export const AGAIN = { met: NOD.met, same: NOD.same }
 export const ALL_LINES: readonly string[] = [...TITLES, ...GOLD, ...WON, ...LOST, ...TIED, ...Object.values(NOD).flat(), ...Object.values(COMMON).flat(), ...Object.values(OWN).flatMap((o) => Object.values(o).flat())]

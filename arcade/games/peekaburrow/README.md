@@ -9,9 +9,9 @@ empty burrow was. A hill is done when everyone is home.
 ## What is counted
 
 A **slip** (a word the child never sees): opening a wrong door when a door
-already opened held the one you wanted. Going round
-doors already looked behind, with none new among them, is a slip as well from the second turn
-running: the first is only told. Looking somewhere new is never a slip,
+already opened held the one you wanted. Opening the very same doors together again,
+once they were seen not to match, is a slip as well, after the first time on a hill, which is
+only told; forgetting where a face was never is. Looking somewhere new is never a slip,
 so luck does not decide the daisies, only memory does. A glimpse (the good
 morning, Nod's yawn, a gust) does not count as having looked. A slip lets a
 petal fall over the door that did it, where the child is looking, from one of
@@ -23,11 +23,12 @@ A child who has won one daisy on each of the last three hills is dealt the next 
 fewer doors, less alike (`gentler` in `src/core/hills.ts`): nobody says so.
 
 **Knocking without thinking** does not pay. `src/core/players.test.ts` plays every hill with
-children who keep nothing in mind (the same two doors, any door, along the rows, one door
-with all the others, each taking the pair the wind holds open; and one who wakes Nod for
+children who keep nothing in mind (the same two doors, a new one each time Nod says so, the
+first few, any door, along the rows, one door with all the others, each taking the pair the wind holds open; and one who wakes Nod for
 every door). They win about one daisy of three, on the first world between one and two; a
 middling child wins 2.7 to 2.9. The first two hills have six doors, and there nearly
-everyone wins three.
+everyone wins three: with no slip let by, one door with all the others would still win 2.8 there,
+and a young child would go from 2.7 to 2.45.
 
 **Going home**: five ways from the start (a hop, two hops, head over heels, with a suitcase,
 with a wave) and sixteen more as families move in, by umbrella to on a warm pie, each told on
