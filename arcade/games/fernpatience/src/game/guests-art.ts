@@ -249,6 +249,128 @@ const DRAW: Readonly<Record<GuestShape, (g: G, t: number) => void>> = {
     line(g, "#d8a040", 5, -9, 0, -9, -4)
     line(g, "#d8a040", 5, 9, 0, 9, -4)
   },
+  squirrel: (g, t) => {
+    const w = Math.sin(t * 3) * 3
+    dot(g, 34, -40 + w, 15, 32, "#b8562a", 0.25)
+    dot(g, 40, -62 + w, 15, 14, "#cf6a34")
+    dot(g, 4, -25, 25, 24, "#b8562a")
+    dot(g, -5, -20, 14, 17, "#f5e6d0")
+    dot(g, -18, -50, 18, 16, "#b8562a")
+    for (const x of [-26, -10]) {
+      line(g, "#b8562a", 7, x, -62, x - 1, -74)
+      line(g, "#7a3418", 3, x - 1, -74, x - 1, -80)
+    }
+    dot(g, -34, -46, 3.6, 3, "#4a2416")
+    eye(g, -23, -53, 4.6)
+    dot(g, -26, -26, 9, 8, "#8a5a2c")
+    line(g, "#b8562a", 7, -8, -30, -20, -26)
+    dot(g, 2, -4, 18, 6, "#a04a22")
+  },
+  caterpillar: (g, t) => {
+    for (let i = 5; i >= 0; i--) {
+      const y = -14 - Math.max(0, Math.sin(t * 3 - i * 0.9)) * 9
+      line(g, "#3d5a1c", 4, -24 + i * 13, y + 6, -24 + i * 13, 0)
+      dot(g, -24 + i * 13, y, 12, 12, i % 2 ? "#7fb53a" : "#a5cf52")
+      dot(g, -24 + i * 13, y - 4, 3, 3, "#f0c23a")
+    }
+    dot(g, -36, -20, 13, 13, "#d8623a")
+    eye(g, -41, -22, 4)
+    line(g, "#5a2a18", 3, -38, -32, -44, -42)
+    line(g, "#5a2a18", 3, -32, -32, -31, -43)
+  },
+  duckling: (g, t) => {
+    const b = Math.sin(t * 5) * 2
+    line(g, "#e08a2c", 5, -4, -10, -4, 0, -12, 0)
+    line(g, "#e08a2c", 5, 12, -10, 12, 0, 4, 0)
+    g.translate(0, b)
+    dot(g, 8, -26, 30, 20, "#f4cf4a")
+    line(g, "#f4cf4a", 9, 32, -32, 42, -40)
+    dot(g, 14, -27, 16, 11, "#dcae2e", 0.2)
+    dot(g, -18, -50, 19, 18, "#f8da62")
+    dot(g, -14, -62, 11, 6, "#8a6a2c", -0.3)
+    g.fillStyle = "#e58a34"
+    g.beginPath()
+    g.moveTo(-34, -54)
+    g.quadraticCurveTo(-52, -52, -52, -46)
+    g.quadraticCurveTo(-42, -42, -33, -45)
+    g.fill()
+    eye(g, -23, -53, 4.6)
+  },
+  grasshopper: (g, t) => {
+    const saw = Math.sin(t * 16) * 3
+    line(g, "#5a8a2c", 4, -14, -16, -20, 0)
+    line(g, "#5a8a2c", 4, 0, -16, -4, 0)
+    dot(g, 6, -22, 38, 10, "#86b944", 0.1)
+    dot(g, 14, -26, 30, 7, "#b4c95a", 0.12)
+    line(g, "#4c7a24", 8, 10, -18, 26 + saw, -50)
+    line(g, "#4c7a24", 4, 26 + saw, -50, 42, 0, 50, 0)
+    dot(g, -32, -26, 13, 14, "#86b944")
+    eye(g, -36, -30, 5)
+    line(g, "#4c7a24", 2.6, -36, -38, -54, -58)
+    line(g, "#4c7a24", 2.6, -31, -39, -42, -62)
+  },
+  leveret: (g, t) => {
+    const e = Math.sin(t * 2) * 0.08
+    dot(g, 8, -22, 32, 21, "#b98f5c")
+    dot(g, 24, -14, 17, 14, "#a67d4c")
+    dot(g, 40, -16, 7, 7, "#f5ecda")
+    dot(g, -22, -38, 19, 16, "#b98f5c")
+    dot(g, -12, -68, 7, 21, "#b98f5c", 0.25 + e)
+    dot(g, -11, -70, 3.4, 15, "#e6b7a0", 0.25 + e)
+    dot(g, -24, -68, 7, 21, "#c79d68", -0.05 - e)
+    dot(g, -24, -70, 3.4, 15, "#e6b7a0", -0.05 - e)
+    dot(g, -30, -31, 9, 7, "#f5ecda")
+    dot(g, -40, -36, 3.4, 2.8, "#6b3f34")
+    eye(g, -26, -42, 5.4)
+    dot(g, -12, -4, 13, 5, "#a67d4c")
+  },
+  woodlouse: (g, t) => {
+    for (let i = 0; i < 6; i++) line(g, "#3c3a44", 3.4, -24 + i * 10, -8, -28 + i * 10 + Math.sin(t * 9 + i) * 3, 0)
+    dot(g, 2, -18, 40, 18, "#6d6c7c")
+    g.strokeStyle = "#4a4956"
+    g.lineWidth = 3
+    for (let i = 0; i < 6; i++) {
+      g.beginPath()
+      g.arc(-34 + i * 12, -18, 17 - Math.abs(i - 2.5) * 1.6, -0.95, 0.95)
+      g.stroke()
+    }
+    dot(g, -34, -15, 10, 10, "#5b5a69")
+    eye(g, -38, -18, 3.6)
+    line(g, "#3c3a44", 3, -41, -20, -52, -28, -58, -22)
+  },
+  jackdaw: (g, t) => {
+    bird(g, t, "#2c3038", "#3a3f4a", "#4a505c", 8)
+    const b = Math.sin(t * 5) * 2
+    dot(g, -4, -56 + b, 11, 13, "#8d95a3", 0.2)
+    dot(g, -20, -60 + b, 5.6, 5.6, "#e8f0f4")
+    dot(g, -21, -60 + b, 2.6, 2.8, "#1c1e24")
+    g.fillStyle = "#1c1e24"
+    g.beginPath()
+    g.moveTo(-32, -61 + b)
+    g.lineTo(-49, -54 + b)
+    g.lineTo(-32, -50 + b)
+    g.fill()
+  },
+  fox: (g, t) => {
+    const w = Math.sin(t * 2.4) * 4
+    line(g, "#d0662c", 15, 26, -16, 44, -22 - w)
+    dot(g, 50, -26 - w, 10, 9, "#fbf3e4", -0.4)
+    dot(g, 8, -22, 26, 19, "#d0662c")
+    for (const x of [-8, 18]) line(g, "#4a2a1e", 8, x, -10, x, -2)
+    for (const [a, b, c] of [[-38, -34, -42], [-14, -18, -6]] as const) {
+      g.fillStyle = "#d0662c"
+      g.beginPath()
+      g.moveTo(a, -56)
+      g.lineTo(c, -80)
+      g.lineTo(b + (b > -26 ? 14 : 12), -58)
+      g.fill()
+    }
+    dot(g, -22, -46, 22, 18, "#d0662c")
+    dot(g, -30, -38, 14, 10, "#fbf3e4")
+    dot(g, -44, -41, 4.4, 3.8, "#2a1a16")
+    eye(g, -30, -50, 4.4)
+    eye(g, -14, -50, 4.4)
+  },
 }
 
 /** A guest `size` wide with its feet at (x, y). */

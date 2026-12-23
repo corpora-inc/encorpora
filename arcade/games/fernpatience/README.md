@@ -4,7 +4,7 @@ Patience on a woodland floor. The cards are pressed plants: berries and maple
 leaves (warm), ferns and mushrooms (cool). The court is three birds whose names
 begin with the letters on their cards: J a jay, Q a quail, K a kingfisher. Burr,
 a hedgehog, keeps you company, watches the card in your hand and ties a ribbon
-round every finished pile. The woods come to see Burr: sixteen guests, one after
+round every finished pile. The woods come to see Burr: twenty-four guests, one after
 another, each for a while on Burr's back. And now and then, after a win, Burr
 rolls over all fifty-two cards and stands up wearing them.
 
@@ -130,15 +130,16 @@ child, with no points and no problems. New things, by visit:
 | Visit | So far | Among them |
 |---|---|---|
 | 1 | 7 | Three Leaves, Toadstool, Acorn cap, Ladybird; 2 finds |
-| 5 | 20 | Autumn, Snail, tricky deals, Cobweb, Robin, Fireflies, Orange tip; 3 finds |
-| 10 | 31 | Windfall, Acorn, Mushroom, Wood mouse, Bumblebee, Garden spider, Stag beetle; 3 finds |
+| 5 | 20 | Autumn, Snail, tricky deals, Cobweb, Robin, Fireflies, Orange tip, Frog; 3 finds |
+| 10 | 31 | Windfall, Acorn, Mushroom, Wood mouse, Bumblebee, Garden spider, Stag beetle, Newt; 3 finds |
 | 20 | 48 | Burrows, Moth, Pond, Scarf, Daisies, Wren, Big flower; 9 finds |
-| 50 | 87 | Tangle, Heather, Dragonfly, Snow, River, Mole, Basket; 26 finds |
-| 100 | 144 | Lantern, Gold leaf, Little owl, Twig crown; 5 finds; 48 gold |
+| 50 | 87 | Tangle, Heather, Dragonfly, Snow, River, Mole, Basket, Flock, Bat; 26 finds |
+| 100 | 101 | Lantern, Little owl, Gold leaf, Red squirrel, Caterpillar, Duckling, Grasshopper, Leveret, Twig crown; 5 finds |
 
-The longest wait is 3 visits. `tools/career.test.ts` holds, for all three
-children: something new in each of the first ten visits, never eight without up to the
-fiftieth, and something still ahead after the hundredth.
+A find turned to gold is not counted. Over twelve careers (three children, four
+seeds each) the longest wait is 7 visits. `tools/career.test.ts` holds them: something
+new in each of the first ten visits, never ten without in the hundred, even with
+every find left out, and something still ahead after the hundredth.
 Points open one thing sooner (`skus`, priced by the host).
 
 ## The seam with AMP

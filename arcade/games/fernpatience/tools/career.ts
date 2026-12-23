@@ -14,6 +14,7 @@ if (process.argv.includes("--table")) {
     console.log(`${child.name.padEnd(9)} ${mood === "kind" ? "tricky" : "gentle"}: first 10 deals ${block(0, 10)}, first 40 ${block(0, 40)}, 40 to 80 ${block(40, 80)}, 80 to 120 ${block(80, 120)}`)
   }
 } else {
+  // A find turned to gold is an old one in a better coat: not counted as new.
   const c = career(CHILDREN[1] as Child)
-  console.log(JSON.stringify(careerReport({ game: "fernpatience", session: "ten minutes, two deals", sessions: 100, news: c.news }), null, 2))
+  console.log(JSON.stringify(careerReport({ game: "fernpatience", session: "ten minutes, two deals", sessions: 100, news: c.news.filter((n) => !n.what.startsWith("gold:")) }), null, 2))
 }
