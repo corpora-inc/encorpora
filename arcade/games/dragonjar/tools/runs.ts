@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-// How long a run lasts, and how far up the chain it gets, for a careful older
-// child and a clumsy young one, in every jar. Through the real physics, at
+// How long a run lasts, how far up the chain it gets and what it scores, for a
+// careful older child, a middling one, a clumsy young one, and for taps
+// scattered with no thought at all, in every jar. Through the real physics, at
 // 60 frames a second, with the pilot's own timing.
 //
 //     node tools/runs.ts [seeds]
@@ -12,7 +13,7 @@ import { nameOf } from "../src/sim/kinds.ts"
 import { hatchedNest, type Nest, nestReady, warmed, warmthOf } from "../src/sim/nest.ts"
 import { Pilot, type Style } from "../src/sim/pilot.ts"
 
-export type RunResult = { seconds: number; highest: number; score: number; drops: number; bestChain: number; dragons: number; nestHatched: boolean }
+export type RunResult = { seconds: number; highest: number; score: number; drops: number; bestChain: number; bestMatch: number; dragons: number; nestHatched: boolean }
 
 /** Play one run to its overflow (or a cap), as a child of this style would. */
 export function playRun(jarIndex: number, style: Style, seed: number, capSeconds = 900, nest = false): RunResult {
@@ -25,7 +26,7 @@ export function playRun(jarIndex: number, style: Style, seed: number, capSeconds
     game.events.length = 0
   }
   const s = game.stats
-  return { seconds: game.seconds, highest: s.highest, score: s.score, drops: s.drops, bestChain: s.bestChain, dragons: s.dragons, nestHatched: game.nestHatched }
+  return { seconds: game.seconds, highest: s.highest, score: s.score, drops: s.drops, bestChain: s.bestChain, bestMatch: s.bestMatch, dragons: s.dragons, nestHatched: game.nestHatched }
 }
 
 /** One child from a new save, run after run in the Pantry Jar, until the first dragon: how many runs, and by which road. */
@@ -66,7 +67,7 @@ function main(): void {
     return
   }
   const seeds = Number(process.argv[2] ?? 7)
-  for (const style of ["careful", "clumsy"] as const) {
+  for (const style of ["careful", "middling", "clumsy", "scatter"] as const) {
     for (let j = 0; j < JARS.length; j++) {
       const results: RunResult[] = []
       for (let seed = 1; seed <= seeds; seed++) results.push(playRun(j, style, seed))
@@ -76,7 +77,7 @@ function main(): void {
       console.log(
         `${style.padEnd(8)} ${(JARS[j] as (typeof JARS)[number]).name.padEnd(15)} run ${fmt(Math.min(...secs))} / ${fmt(median(secs))} / ${fmt(Math.max(...secs))}` +
           `  highest median ${nameOf(median(highs))}, best ${nameOf(Math.max(...highs))}` +
-          `  score ${median(results.map((r) => r.score))}  drops ${median(results.map((r) => r.drops))}  chain ${Math.max(...results.map((r) => r.bestChain))}  dragons ${results.reduce((a, r) => a + r.dragons, 0)}`,
+          `  score ${median(results.map((r) => r.score))}  drops ${median(results.map((r) => r.drops))}  chain ${median(results.map((r) => r.bestChain))}  matches ${median(results.map((r) => r.bestMatch))}  dragons ${results.reduce((a, r) => a + r.dragons, 0)}`,
       )
     }
   }

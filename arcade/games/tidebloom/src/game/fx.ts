@@ -8,7 +8,7 @@ import { drawCreature } from "./creatures-art.ts"
 
 type Ctx = CanvasRenderingContext2D
 
-export type SplashKind = "bubbles" | "sparkle" | "fish" | "petals" | "rainbow"
+export type SplashKind = "bubbles" | "sparkle" | "fish" | "petals" | "snow" | "embers" | "gold" | "rainbow"
 
 const CAP = 700
 const SHARD = 0
@@ -49,6 +49,11 @@ export class Fx {
 
   get busy(): boolean {
     return this.n > 0 || this.floats.length > 0 || this.ripples.length > 0 || this.flyers.length > 0
+  }
+
+  /** Friends swimming off. */
+  get flying(): number {
+    return this.flyers.length
   }
 
   clear(): void {
@@ -100,6 +105,16 @@ export class Fx {
           break
         case "petals":
           this.add(PETAL, x, y, Math.cos(a) * s, Math.sin(a) * s - c, 1 + Math.random() * 0.5, c * (0.1 + Math.random() * 0.07), Math.random() < 0.5 ? "#ffb8d8" : "#ffe0ee")
+          break
+        case "embers":
+          this.add(SPARK, x, y, Math.cos(a) * s * 0.8, Math.sin(a) * s * 0.8 - c * 1.4, 0.8 + Math.random() * 0.6, c * (0.06 + Math.random() * 0.09), Math.random() < 0.5 ? "#7affd8" : "#ff9ad5")
+          break
+        case "gold":
+          if (i % 2 === 0) this.add(SPARK, x, y, Math.cos(a) * s, Math.sin(a) * s, 0.7 + Math.random() * 0.5, c * (0.09 + Math.random() * 0.1), "#ffe27a")
+          else this.add(SHARD, x, y, Math.cos(a) * s * 1.2, Math.sin(a) * s * 1.2 - c, 0.7 + Math.random() * 0.4, c * (0.05 + Math.random() * 0.06), "#ffc83a")
+          break
+        case "snow":
+          this.add(PETAL, x, y, Math.cos(a) * s * 0.7, Math.sin(a) * s * 0.5 - c * 0.6, 1.2 + Math.random() * 0.6, c * (0.05 + Math.random() * 0.06), Math.random() < 0.5 ? "#ffffff" : "#cfeeff")
           break
         case "rainbow":
           this.add(SHARD, x, y, Math.cos(a) * s * 1.3, Math.sin(a) * s * 1.3 - c, 0.7 + Math.random() * 0.4, c * (0.08 + Math.random() * 0.08), RAINBOW[i % RAINBOW.length] as string)

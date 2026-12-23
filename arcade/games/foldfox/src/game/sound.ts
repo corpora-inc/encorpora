@@ -1,359 +1,197 @@
-// Every sound is synthesized: paper taps and swishes, bell stars that climb a
-// scale as a streak grows, and a light marimba tune whose tempo follows the
-// run. No audio files. The kit owns the AudioContext: it is suspended while
-// paused, while sound is off and after time is up.
+// What the game says to its score. The music is `Paper Road`
+// (arcade/parts/music/scores/foldfox.ts), played by the arcade's engine: the
+// kit owns the audio, so it is held while paused, while sound is off and after
+// time is up. Here play is put in the score's words: which state it is in, how
+// quick and how close it is, and what the hand just did. No sound is made here.
 
-const PENTA = [0, 2, 4, 7, 9]
-const noteHz = (midi: number) => 440 * 2 ** ((midi - 69) / 12)
-/** A pentatonic step from a root, climbing octaves. */
-const scale = (root: number, step: number) => root + 12 * Math.floor(step / 5) + (PENTA[((step % 5) + 5) % 5] as number)
+import type { Music } from "../../../../parts/music/index.ts"
+import type { SCORE } from "../../../../parts/music/scores/foldfox.ts"
+import type { Obstacle } from "../sim/physics.ts"
+import type { Form } from "../sim/track.ts"
 
-/** Each land's key and tune: 16 steps, a scale degree or -1 for a rest. */
-const TUNES: readonly { root: number; melody: readonly number[]; bass: readonly number[] }[] = [
-  { root: 67, melody: [0, -1, 2, 4, 5, -1, 4, 2, 0, -1, 2, 4, 7, -1, 5, -1], bass: [0, 0, 3, 3] },
-  { root: 65, melody: [4, -1, 5, 4, 2, -1, 0, 2, 4, -1, 7, 5, 4, -1, 2, -1], bass: [0, 2, 3, 2] },
-  { root: 69, melody: [0, 2, 4, -1, 7, -1, 4, 2, 5, -1, 4, -1, 2, 0, -1, -1], bass: [0, 3, 1, 4] },
-  { root: 72, melody: [7, -1, 5, -1, 4, 5, 7, -1, 9, -1, 7, 5, 4, -1, 2, -1], bass: [0, 0, 2, 3] },
-  { root: 62, melody: [0, -1, 4, -1, 7, -1, 9, 7, 5, -1, 4, -1, 2, -1, 4, -1], bass: [0, 3, 2, 4] },
-]
+type Names<T> = T extends { readonly states: infer S; readonly cues: infer C; readonly sounds: infer E } ? { state: keyof S & string; cue: keyof C & string; sound: keyof E & string } : never
+type Said = Names<typeof SCORE>
+
+/** The part of the engine the game uses; the tests listen in its place. */
+export type Band = Pick<Music<Said["state"], Said["cue"], Said["sound"]>, "to" | "set" | "cue" | "sound">
+
+/** Where play is. */
+export type PlayState = "title" | "lesson" | "fold" | "run" | "flight" | "boat" | "hopper" | "loss" | "choice" | "countdown" | "results" | "shelf"
+
+/** Each land's music, by index: the later lands share with the ones they are most like. */
+const LAND_STATES = ["meadow", "lantern", "sea", "snow", "snow", "meadow", "sea", "lantern"] as const satisfies readonly Said["state"][]
+
+/** The scale step of the nth star in a row: up two octaves, then back and forth over the top one. */
+export function starStep(streak: number): number {
+  const n = Math.max(0, streak - 1)
+  if (n < 12) return n
+  const around = (n - 11) % 10
+  return around <= 5 ? 11 - around : around + 1
+}
 
 export class Sound {
-  private ctx: AudioContext | null = null
-  private master: GainNode | null = null
-  private music: GainNode | null = null
-  private noise: AudioBuffer | null = null
-  private wind: { gain: GainNode; filter: BiquadFilterNode } | null = null
-  private readonly context: () => AudioContext | null
-  private readonly enabled: () => boolean
-  // The tune.
-  private nextStep = 0
-  private step = 0
-  private tune = 0
-  private bpm = 112
-  private musicOn = false
-  private musicLevel = 0.5
+  private readonly band: Band
+  private readonly over: () => boolean
+  private land = 0
+  private at: Said["state"] | null = null
+  private readonly turns = new Map<Said["sound"], number>()
 
-  constructor(context: () => AudioContext | null, enabled: () => boolean) {
-    this.context = context
-    this.enabled = enabled
+  /** `over`: time is up, and nothing may start the music again. */
+  constructor(band: Band, over: () => boolean) {
+    this.band = band
+    this.over = over
   }
 
-  private ready(): AudioContext | null {
-    if (!this.enabled()) return null
-    if (this.ctx) return this.ctx
-    const ctx = this.context()
-    if (!ctx) return null
-    this.ctx = ctx
-    const comp = ctx.createDynamicsCompressor()
-    comp.threshold.value = -16
-    comp.ratio.value = 4
-    const master = ctx.createGain()
-    master.gain.value = 0.75
-    master.connect(comp).connect(ctx.destination)
-    this.master = master
-    const music = ctx.createGain()
-    music.gain.value = 0
-    music.connect(master)
-    this.music = music
-    const buffer = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate)
-    const data = buffer.getChannelData(0)
-    let seed = 12345
-    for (let i = 0; i < data.length; i++) {
-      seed = (seed * 1103515245 + 12345) >>> 0
-      data[i] = (seed / 4294967296) * 2 - 1
+  // ─── The state of play ─────────────────────────────────────────────────────
+
+  /** Called as often as you like: only a change is heard. */
+  report(state: PlayState): void {
+    if (this.over()) return
+    const next = this.stateOf(state)
+    // A crash leads to the quiet of the choice by itself: asking for it would cut the fall short.
+    if (next === this.at || (this.at === "loss" && next === "problem")) return
+    this.at = next
+    if (next !== "loss") this.band.to(next)
+  }
+
+  private stateOf(state: PlayState): Said["state"] {
+    switch (state) {
+      case "run":
+        return LAND_STATES[this.land] ?? "meadow"
+      case "lesson":
+        return "fold"
+      case "choice":
+      case "countdown":
+        return "problem"
+      default:
+        return state
     }
-    this.noise = buffer
-    return ctx
   }
 
-  // ─── Building blocks ───────────────────────────────────────────────────────
-
-  private tone(type: OscillatorType, from: number, to: number, at: number, length: number, level: number, out: AudioNode | null = this.master, pan = 0): void {
-    const ctx = this.ctx
-    if (!ctx || !out) return
-    const osc = ctx.createOscillator()
-    osc.type = type
-    osc.frequency.setValueAtTime(from, at)
-    if (to !== from) osc.frequency.exponentialRampToValueAtTime(Math.max(20, to), at + length)
-    const gain = ctx.createGain()
-    gain.gain.setValueAtTime(0.0001, at)
-    gain.gain.exponentialRampToValueAtTime(level, at + 0.008)
-    gain.gain.exponentialRampToValueAtTime(0.0001, at + length)
-    let node: AudioNode = osc.connect(gain)
-    if (pan !== 0 && ctx.createStereoPanner) {
-      const p = ctx.createStereoPanner()
-      p.pan.value = pan
-      node = node.connect(p)
-    }
-    node.connect(out)
-    osc.start(at)
-    osc.stop(at + length + 0.02)
+  /** How it is going, each 0 to 1: how fast, how close the next thing is, how far into the land. */
+  going(intensity: number, danger: number, progress: number): void {
+    this.band.set({ intensity, danger, progress })
   }
 
-  private hiss(type: BiquadFilterType, from: number, to: number, at: number, length: number, level: number, q = 1, pan = 0, out: AudioNode | null = this.master): void {
-    const ctx = this.ctx
-    if (!ctx || !out || !this.noise) return
-    const src = ctx.createBufferSource()
-    src.buffer = this.noise
-    const filter = ctx.createBiquadFilter()
-    filter.type = type
-    filter.Q.value = q
-    filter.frequency.setValueAtTime(from, at)
-    filter.frequency.exponentialRampToValueAtTime(Math.max(30, to), at + length)
-    const gain = ctx.createGain()
-    gain.gain.setValueAtTime(0.0001, at)
-    gain.gain.exponentialRampToValueAtTime(level, at + 0.01)
-    gain.gain.exponentialRampToValueAtTime(0.0001, at + length)
-    let node: AudioNode = src.connect(filter).connect(gain)
-    if (pan !== 0 && ctx.createStereoPanner) {
-      const p = ctx.createStereoPanner()
-      p.pan.value = pan
-      node = node.connect(p)
-    }
-    node.connect(out)
-    src.start(at, Math.random() * 0.5)
-    src.stop(at + length + 0.02)
+  setLand(land: number): void {
+    this.land = land
   }
 
-  /** A marimba-ish pluck. */
-  private pluck(midi: number, at: number, level: number, out: AudioNode | null = this.master, length = 0.35): void {
-    const hz = noteHz(midi)
-    this.tone("sine", hz, hz, at, length, level, out)
-    this.tone("sine", hz * 4, hz * 4, at, length * 0.25, level * 0.25, out)
+  // ─── The hand ──────────────────────────────────────────────────────────────
+
+  /** One of `n` degrees: never the same twice running. */
+  private turn(sound: Said["sound"], n: number): number {
+    const last = this.turns.get(sound) ?? -1
+    const next = last < 0 ? Math.floor(Math.random() * n) : (last + 1 + Math.floor(Math.random() * (n - 1))) % n
+    this.turns.set(sound, next)
+    return next
   }
 
-  private now(): number | null {
-    const ctx = this.ready()
-    return ctx ? ctx.currentTime + 0.005 : null
+  /** Higher off a roof, and higher still from the hopper's spring. */
+  jump(lift = 0): void {
+    this.band.sound("jump", { degree: this.turn("jump", 4) + Math.round(lift * 4) })
   }
-
-  // ─── Moves ─────────────────────────────────────────────────────────────────
-
-  jump(): void {
-    const t = this.now()
-    if (t === null) return
-    this.hiss("bandpass", 900, 3200, t, 0.16, 0.22, 1.4)
-    this.tone("triangle", 330, 660, t, 0.13, 0.12)
+  landed(hard: boolean): void {
+    this.band.sound("land", { weight: hard ? 1 : 0.4 })
   }
-
-  land(hard: boolean): void {
-    const t = this.now()
-    if (t === null) return
-    this.tone("sine", hard ? 150 : 120, 55, t, 0.1, hard ? 0.35 : 0.22)
-    this.hiss("lowpass", 1400, 300, t, 0.07, 0.15)
-  }
-
   slide(): void {
-    const t = this.now()
-    if (t === null) return
-    this.hiss("bandpass", 2600, 500, t, 0.32, 0.22, 0.9)
+    this.band.sound("slide")
   }
-
+  /** Heard on the side it goes to, higher to the right. */
   lane(dir: -1 | 1): void {
-    const t = this.now()
-    if (t === null) return
-    this.hiss("bandpass", 1800, 3600, t, 0.09, 0.16, 2, dir * 0.6)
+    this.band.sound("lane", { degree: dir < 0 ? 0 : 2, pan: dir * 0.4 })
+  }
+  /** Up the scale as stars come one after another, turning at the top; each tenth rings. */
+  star(streak: number): void {
+    const degree = starStep(streak)
+    this.band.sound("star", { degree })
+    if (streak > 0 && streak % 10 === 0) this.band.sound("ten", { degree })
+  }
+  smash(): void {
+    this.band.sound("smash", { degree: this.turn("smash", 4) })
+  }
+  boing(): void {
+    this.band.sound("boing", { degree: this.turn("boing", 4) })
+  }
+  near(): void {
+    this.band.sound("near", { degree: this.turn("near", 4) })
+  }
+  bump(): void {
+    this.band.sound("bump")
+  }
+  /** Not that way: a rustle, no scolding in it. */
+  wobble(): void {
+    this.band.sound("wobble")
+  }
+  crash(_what: Obstacle["kind"]): void {
+    this.band.cue("crash")
+    this.at = "loss"
   }
 
-  star(streak: number): void {
-    const t = this.now()
-    if (t === null) return
-    // Up the scale as the streak grows, around two octaves, then again.
-    const stepN = Math.min(streak - 1, 60) % 12
-    this.pluck(scale(79, stepN), t, 0.13, this.master, 0.28)
+  // ─── Folding ───────────────────────────────────────────────────────────────
+
+  sheet(): void {
+    this.band.cue("sheet")
   }
+  /** Each crease a step higher. */
+  crease(step: number): void {
+    this.band.sound("fold", { degree: step * 2 })
+  }
+  folded(form: Form): void {
+    this.band.cue(form)
+  }
+
+  // ─── What was found, and what runs out ─────────────────────────────────────
 
   power(): void {
-    const t = this.now()
-    if (t === null) return
-    for (let i = 0; i < 5; i++) this.pluck(scale(72, i * 2), t + i * 0.055, 0.14)
-    this.hiss("highpass", 3000, 8000, t, 0.4, 0.08)
+    this.band.cue("power")
   }
-
-  /** A pal piece: a bright run up and a chime on top. */
-  pal(): void {
-    const t = this.now()
-    if (t === null) return
-    for (const [i, s] of [0, 4, 7, 9, 12].entries()) this.pluck(scale(76, s), t + i * 0.045, 0.12, this.master, 0.4)
-    this.tone("triangle", noteHz(scale(76, 14)), noteHz(scale(76, 14)), t + 0.25, 0.6, 0.08)
-  }
-
-  /** A power-up about to run out: a soft tick, higher as it nears its end. */
+  /** Higher as it nears its end. */
   warn(left: number): void {
-    const t = this.now()
-    if (t === null) return
-    this.pluck(scale(84, left < 1 ? 4 : 2), t, 0.07, this.master, 0.12)
+    this.band.sound("warn", { degree: Math.max(0, Math.round(4 - left * 2)) })
   }
-
   powerEnd(): void {
-    const t = this.now()
-    if (t === null) return
-    this.pluck(scale(72, 4), t, 0.1)
-    this.pluck(scale(72, 1), t + 0.09, 0.1)
+    this.band.sound("powerEnd", { degree: this.turn("powerEnd", 3) })
   }
-
+  pal(): void {
+    this.band.cue("pal")
+  }
   guard(): void {
-    const t = this.now()
-    if (t === null) return
-    this.tone("triangle", 1320, 1320, t, 0.4, 0.14)
-    this.tone("triangle", 1980, 1980, t + 0.03, 0.35, 0.08)
-    this.crunch(t, 0.18)
+    this.band.cue("guard")
   }
-
-  crash(): void {
-    const t = this.now()
-    if (t === null) return
-    this.crunch(t, 0.32)
-    this.tone("sine", 160, 40, t, 0.3, 0.4)
-    this.tone("triangle", 520, 180, t + 0.12, 0.45, 0.12)
-    this.stopMusic()
+  gate(): void {
+    this.band.cue("gate")
   }
-
-  /** Paper crumpling: a quick run of crackles. */
-  private crunch(t: number, level: number): void {
-    for (let i = 0; i < 7; i++) {
-      const at = t + i * 0.035 + Math.random() * 0.02
-      this.hiss("bandpass", 1500 + Math.random() * 3500, 800 + Math.random() * 1200, at, 0.05 + Math.random() * 0.04, level * (1 - i * 0.1), 3)
-    }
-  }
-
-  bump(): void {
-    const t = this.now()
-    if (t === null) return
-    this.tone("sine", 220, 90, t, 0.12, 0.3)
-    this.tone("triangle", 600, 300, t + 0.02, 0.1, 0.08)
-  }
-
-  near(): void {
-    const t = this.now()
-    if (t === null) return
-    this.hiss("bandpass", 600, 2400, t, 0.22, 0.2, 1.6)
-    this.pluck(scale(84, 2), t + 0.05, 0.06)
-  }
-
   mission(): void {
-    const t = this.now()
-    if (t === null) return
-    for (const [i, s] of [0, 2, 4, 7].entries()) this.pluck(scale(72, s), t + i * 0.08, 0.16, this.master, 0.6)
+    this.band.cue("mission")
   }
 
+  // ─── Between runs ──────────────────────────────────────────────────────────
+
+  /** The best run yet: the tune comes home, and goes on into the card's own music. */
+  best(): void {
+    this.band.cue("win")
+  }
   rank(): void {
-    const t = this.now()
-    if (t === null) return
-    for (const [i, s] of [0, 2, 4, 5, 7, 9, 10].entries()) this.pluck(scale(67, s), t + i * 0.07, 0.15, this.master, 0.7)
+    this.band.cue("rank")
   }
-
-  biome(): void {
-    const t = this.now()
-    if (t === null) return
-    for (const s of [0, 2, 4]) this.tone("triangle", noteHz(scale(60, s)), noteHz(scale(60, s)), t, 1.2, 0.07)
-    this.hiss("highpass", 4000, 9000, t, 0.8, 0.05)
+  unlock(): void {
+    this.band.cue("unlock")
   }
-
-  click(): void {
-    const t = this.now()
-    if (t === null) return
-    this.hiss("bandpass", 2500, 2000, t, 0.04, 0.18, 3)
-  }
-
-  count(final: boolean): void {
-    const t = this.now()
-    if (t === null) return
-    this.pluck(final ? 84 : 76, t, 0.2, this.master, final ? 0.6 : 0.25)
-  }
-
   gift(): void {
-    const t = this.now()
-    if (t === null) return
-    for (let i = 0; i < 8; i++) this.pluck(scale(72, i), t + i * 0.05, 0.12)
-    this.hiss("highpass", 5000, 9000, t, 0.7, 0.07)
+    this.band.cue("gift")
   }
-
   gentle(): void {
-    const t = this.now()
-    if (t === null) return
-    this.pluck(scale(67, 2), t, 0.09, this.master, 0.5)
-    this.pluck(scale(67, 0), t + 0.16, 0.08, this.master, 0.6)
+    this.band.sound("gentle", { degree: this.turn("gentle", 3) })
   }
-
-  teach(): void {
-    const t = this.now()
-    if (t === null) return
-    this.pluck(scale(79, 4), t, 0.08, this.master, 0.5)
+  click(): void {
+    this.band.sound("tap")
   }
-
-  // ─── The wind on a plane ───────────────────────────────────────────────────
-
-  flying(on: boolean): void {
-    const ctx = this.ready()
-    if (!ctx || !this.master || !this.noise) return
-    if (!this.wind && on) {
-      const src = ctx.createBufferSource()
-      src.buffer = this.noise
-      src.loop = true
-      const filter = ctx.createBiquadFilter()
-      filter.type = "bandpass"
-      filter.frequency.value = 700
-      filter.Q.value = 0.7
-      const gain = ctx.createGain()
-      gain.gain.value = 0
-      src.connect(filter).connect(gain).connect(this.master)
-      src.start()
-      this.wind = { gain, filter }
-    }
-    if (this.wind) this.wind.gain.gain.setTargetAtTime(on ? 0.12 : 0, ctx.currentTime, 0.15)
+  /** Three, two, one: rising. */
+  count(left: number): void {
+    this.band.sound("count", { degree: 3 - left })
   }
-
-  // ─── The tune ──────────────────────────────────────────────────────────────
-
-  /** Play the tune of a land, at a level (title quieter than a run). */
-  startMusic(biome: number, level = 0.5): void {
-    const ctx = this.ready()
-    if (!ctx || !this.music) return
-    this.tune = biome % TUNES.length
-    this.musicLevel = level
-    if (!this.musicOn) {
-      this.musicOn = true
-      this.nextStep = ctx.currentTime + 0.08
-      this.step = 0
-    }
-    this.music.gain.setTargetAtTime(level * 0.55, ctx.currentTime, 0.3)
-  }
-
-  stopMusic(): void {
-    const ctx = this.ctx
-    if (!ctx || !this.music) return
-    this.musicOn = false
-    this.music.gain.setTargetAtTime(0, ctx.currentTime, 0.12)
-  }
-
-  setLand(biome: number): void {
-    this.tune = biome % TUNES.length
-  }
-
-  /** Called each frame: schedule the next notes a little ahead. `speed` sets the tempo. */
-  tick(speed: number): void {
-    const ctx = this.ctx
-    if (!ctx || !this.musicOn || !this.music || !this.enabled()) return
-    this.bpm = 108 + Math.min(1, Math.max(0, (speed - 10) / 13)) * 28
-    const stepLen = 60 / this.bpm / 4
-    // After a long stall (a pause), do not play a burst of catch-up notes.
-    if (this.nextStep < ctx.currentTime - 0.2) this.nextStep = ctx.currentTime + 0.05
-    while (this.nextStep < ctx.currentTime + 0.12) {
-      const tune = TUNES[this.tune] as (typeof TUNES)[number]
-      const i = this.step % 16
-      const degree = tune.melody[i] as number
-      if (degree >= 0) this.pluck(scale(tune.root, degree), this.nextStep, 0.11, this.music, 0.32)
-      if (i % 4 === 0) {
-        const bassDegree = tune.bass[Math.floor(i / 4)] as number
-        const hz = noteHz(scale(tune.root - 24, bassDegree))
-        this.tone("triangle", hz, hz, this.nextStep, stepLen * 3.2, 0.16, this.music)
-      }
-      if (i % 2 === 1) this.hiss("highpass", 7000, 6000, this.nextStep, 0.03, 0.05, 1, 0, this.music)
-      if (i % 8 === 4) this.hiss("bandpass", 1800, 900, this.nextStep, 0.08, 0.08, 1, 0, this.music)
-      this.nextStep += stepLen
-      this.step += 1
-    }
-    void this.musicLevel
+  teach(up: boolean): void {
+    this.band.sound(up ? "teachUp" : "teachDown")
   }
 }

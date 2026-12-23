@@ -19,7 +19,7 @@ test("the game sells exactly the skus game.json prices, and declares no awards",
 })
 
 test("every item with a price can also be earned by play, and every goal is reachable", () => {
-  const maxStars = JARS.length * 3
+  const maxStars = JARS.length * 12
   for (const item of ITEMS) {
     if (item.sku) assert.ok(item.earn, `${itemKey(item)} is earned by play too`)
     const earn = item.earn

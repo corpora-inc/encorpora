@@ -9,7 +9,7 @@ type Ctx = CanvasRenderingContext2D
 export type IconName =
   | "menu" | "undo" | "hint" | "path" | "puzzle" | "today" | "run" | "jars" | "looks" | "home" | "play" | "again" | "next" | "close" | "lock" | "tick"
   | "clock" | "basket" | "basket-open" | "basket-shut" | "shake" | "blossom" | "blossom-off" | "ladybird" | "you" | "turns" | "them"
-  | "classic" | "cones" | "pull" | "wild" | "wide" | "mix" | "lantern" | "ribbon"
+  | "classic" | "cones" | "pull" | "wild" | "wide" | "mix" | "lantern" | "ribbon" | "ribbon-gold"
 
 const INK = "currentColor"
 
@@ -389,7 +389,9 @@ export function paintIcon(g: Ctx, name: IconName, s: number, color = INK): void 
       break
     }
     case "ribbon":
-      g.fillStyle = "#c9304f"
+    case "ribbon-gold": {
+      const gold = name === "ribbon-gold"
+      g.fillStyle = gold ? "#b9770e" : "#c9304f"
       for (const k of [-1, 1]) {
         g.beginPath()
         g.moveTo(s * (0.5 + k * 0.04), s * 0.5)
@@ -400,14 +402,15 @@ export function paintIcon(g: Ctx, name: IconName, s: number, color = INK): void 
         g.fill()
       }
       star(g, s / 2, s * 0.4, s * 0.37, 12, 0.84)
-      g.fillStyle = "#ef5a73"
+      g.fillStyle = gold ? "#ffcf4a" : "#ef5a73"
       g.fill()
       g.fillStyle = "#fff3dc"
       g.beginPath()
       g.arc(s / 2, s * 0.4, s * 0.2, 0, Math.PI * 2)
       g.fill()
-      blossom(g, s / 2, s * 0.4, s * 0.15, "#ef5a73", "#ffc845")
+      blossom(g, s / 2, s * 0.4, s * 0.15, gold ? "#e09a1c" : "#ef5a73", gold ? "#fff3dc" : "#ffc845")
       break
+    }
   }
   g.restore()
 }

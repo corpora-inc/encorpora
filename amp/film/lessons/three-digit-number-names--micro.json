@@ -1,0 +1,319 @@
+{
+  "id": "three-digit-number-names--micro",
+  "title": "Number names: a digit for every place",
+  "cast": { "teacher": {} },
+  "shots": [
+    {
+      "figure": {
+        "view": [-0.4, -2.2, 15.2, 3.6],
+        "points": {
+          "A": [0, 3],
+          "B": [7.4, 3],
+          "C": [12.8, 3],
+          "P1": [6.7, 1.7],
+          "P2": [12.1, 1.7],
+          "NM": [7.4, -0.9]
+        },
+        "parts": [
+          { "id": "c200", "grid": [3, 1], "at": "A", "size": [2.0, 2.6], "cells": ["$2$", "$0$", "$0$"], "text": "l", "fill": "blue-fill" },
+          { "id": "c40", "grid": [2, 1], "at": "B", "size": [2.0, 2.6], "cells": ["$4$", "$0$"], "text": "l", "fill": "gold-fill" },
+          { "id": "c5", "grid": [1, 1], "at": "C", "size": [2.0, 2.6], "cells": ["$5$"], "text": "l", "fill": "warm-fill" },
+          { "id": "p1", "label": "+", "at": "P1", "dir": "c", "size": "l" },
+          { "id": "p2", "label": "+", "at": "P2", "dir": "c", "size": "l" },
+          { "id": "nm", "label": "\\text{two hundred forty-five}", "at": "NM", "dir": "c", "size": "l", "start": true }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Numbers can be written in words or in digits. Here is one in words: two hundred forty-five. That is its number name.",
+          "do": [
+            { "do": "header", "text": "One number, three ways to write it", "at": "Numbers" },
+            { "do": "highlight", "target": "nm", "at": "two" },
+            { "do": "text", "text": "Number name: two hundred forty-five", "at": "words" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Hear its parts: two hundred, plus forty, plus five. That sum is its expanded form.",
+          "do": [
+            { "do": "show", "target": "c200", "at": "two" },
+            { "do": "show", "target": ["p1", "c40"], "at": "forty" },
+            { "do": "show", "target": ["p2", "c5"], "at": "five" },
+            { "do": "text", "text": "Expanded form: $200+40+5$", "at": "expanded" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Slide the parts together, and you see its numeral, written with digits: two, four, five. Three ways to write one number.",
+          "do": [
+            { "do": "hide", "target": ["p1", "p2"], "at": "Slide", "dur": 0.3 },
+            { "do": "move", "points": { "A": [4.4, 3], "B": [6.4, 3], "C": [8.4, 3] }, "at": "Slide", "dur": 1.8 },
+            { "do": "hide", "target": ["c200.2", "c200.3", "c40.2"], "at": "Slide", "dur": 1.2 },
+            { "do": "text", "text": "Numeral: $245$", "at": "numeral" },
+            { "do": "highlight", "target": "c200.1", "at": "two", "until": "four" },
+            { "do": "highlight", "target": "c40.1", "at": "four", "until": "five" },
+            { "do": "highlight", "target": "c5.1", "at": "five", "until": "Three" }
+          ],
+          "pause": 1.0
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [3.8, -0.3, 14.6, 6.3],
+        "points": {
+          "HA": [4.4, 4.2],
+          "A": [4.4, 3.0],
+          "N": [11.6, 3.0],
+          "W": [9.6, 5.4]
+        },
+        "parts": [
+          { "id": "hdr", "grid": [3, 1], "at": "HA", "size": [2.4, 1.0], "cells": ["hundreds", "tens", "ones"], "text": "s" },
+          { "id": "c600", "grid": [3, 1], "at": "A", "size": [2.4, 2.8], "cells": ["$6$", "$0$", "$0$"], "text": "l", "fill": "blue-fill" },
+          { "id": "c9", "grid": [1, 1], "at": "N", "size": [2.4, 2.8], "cells": ["$9$"], "text": "l", "fill": "warm-fill" },
+          { "id": "w1", "label": "\\text{six hundred}", "at": "W", "dir": "w", "far": 0.4, "size": "l", "ink": "blue", "start": true },
+          { "id": "w2", "label": "\\text{nine}", "at": "W", "dir": "e", "far": 0.4, "size": "l", "ink": "warm", "start": true }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now a problem. Write six hundred nine as a numeral.",
+          "do": [
+            { "do": "clear", "at": "Now" },
+            { "do": "problem", "text": "Write six hundred nine as a numeral.", "at": "Now" },
+            { "do": "highlight", "target": "w1", "at": "six", "until": "nine" },
+            { "do": "highlight", "target": "w2", "at": "nine" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "It is tempting to write just what you hear: six hundred, then nine.",
+          "do": [
+            { "do": "show", "target": "c600", "at": "six" },
+            { "do": "highlight", "target": "w1", "at": "six", "until": "then" },
+            { "do": "show", "target": "c9", "at": "nine" },
+            { "do": "highlight", "target": "w2", "at": "nine" },
+            { "do": "write", "tex": "6009", "id": "slip", "at": "nine" }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "But look: that is four digits. It says six thousand nine.",
+          "do": [
+            { "do": "highlight", "target": ["c600.1", "c600.2", "c600.3", "c9.1"], "at": "four", "until": "It" },
+            { "do": "strike", "target": "slip", "at": "thousand" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A number in the hundreds has exactly three places: hundreds, tens, and ones.",
+          "do": [
+            { "do": "show", "target": "hdr", "at": "three" },
+            { "do": "highlight", "target": "hdr.1", "at": "hundreds", "nth": 2, "until": "tens" },
+            { "do": "highlight", "target": "hdr.2", "at": "tens", "until": "ones" },
+            { "do": "highlight", "target": "hdr.3", "at": "ones" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Nine is nine ones, so it goes in the ones place, right on top of that zero.",
+          "do": [
+            { "do": "move", "points": { "N": [9.2, 3.0] }, "at": "goes", "dur": 1.8 },
+            { "do": "hide", "target": "c600.3", "at": "goes", "dur": 1.4 }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Six hundreds, no tens, nine ones. The zero in the middle holds the tens place.",
+          "do": [
+            { "do": "text", "text": "6 hundreds, 0 tens, 9 ones", "at": "Six" },
+            { "do": "highlight", "target": "c600.1", "at": "Six", "until": "no" },
+            { "do": "highlight", "target": "c600.2", "at": "no", "until": "nine" },
+            { "do": "highlight", "target": "c9.1", "at": "nine", "until": "The" },
+            { "do": "highlight", "target": ["c600.2", "hdr.2"], "at": "zero" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Six hundred nine is written six, zero, nine.",
+          "do": [
+            { "do": "answer", "tex": "609", "at": "written" }
+          ],
+          "pause": 1.8
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [3.8, -3.2, 12.2, 4.5],
+        "points": {
+          "HA": [4.4, 4.2],
+          "A": [4.4, 3.0],
+          "A2": [4.4, -0.3],
+          "L1": [8, 1.2],
+          "L2": [8, -2.1]
+        },
+        "parts": [
+          { "id": "hdr", "grid": [3, 1], "at": "HA", "size": [2.4, 1.0], "cells": ["hundreds", "tens", "ones"], "text": "s", "start": true },
+          { "id": "g", "grid": [3, 1], "at": "A", "size": [2.4, 1.8], "cells": ["$8$", "$6$", "$0$"], "text": "l", "start": true },
+          { "id": "g2", "grid": [3, 1], "at": "A2", "size": [2.4, 1.8], "cells": ["$8$", "$0$", "$6$"], "text": "l", "fills": ["blue-fill", "warm-fill", "warm-fill"] },
+          { "id": "n1", "label": "\\text{eight hundred sixty}", "at": "L1", "dir": "s", "size": "m" },
+          { "id": "n2", "label": "\\text{eight hundred six}", "at": "L2", "dir": "s", "size": "m" }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now the other way. Which number name means the numeral eight, six, zero?",
+          "do": [
+            { "do": "clear", "at": "Now" },
+            { "do": "problem", "text": "Which number name means $860$?", "choices": ["eight hundred six", "eight hundred sixty", "eighty-six", "eight hundred sixteen"], "at": "Now" },
+            { "do": "highlight", "target": "g.1", "at": "eight", "until": "six" },
+            { "do": "highlight", "target": "g.2", "at": "six", "until": "zero" },
+            { "do": "highlight", "target": "g.3", "at": "zero" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The eight is in the hundreds place: eight hundred.",
+          "do": [
+            { "do": "tint", "target": "g.1", "fill": "blue-fill", "at": "eight" },
+            { "do": "highlight", "target": "hdr.1", "at": "hundreds" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Then read the last two digits together. Six tens and zero ones make sixty.",
+          "do": [
+            { "do": "tint", "target": ["g.2", "g.3"], "fill": "warm-fill", "at": "last" },
+            { "do": "highlight", "target": ["g.2", "hdr.2"], "at": "Six", "until": "zero" },
+            { "do": "highlight", "target": ["g.3", "hdr.3"], "at": "zero", "until": "make" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Eight hundred sixty.",
+          "do": [
+            { "do": "show", "target": "n1", "at": "Eight" },
+            { "do": "answer", "tex": "\\text{eight hundred sixty}", "at": "Eight" }
+          ],
+          "pause": 1.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Eight hundred six would be different: the six in the ones place, and a zero holding the tens.",
+          "do": [
+            { "do": "show", "target": ["g2", "n2"], "at": "Eight" },
+            { "do": "highlight", "target": ["g2.3", "hdr.3"], "at": "six", "nth": 2, "until": "and" },
+            { "do": "highlight", "target": ["g2.2", "hdr.2"], "at": "zero" }
+          ],
+          "pause": 1.0
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [3.9, -0.2, 17.1, 6.2],
+        "points": {
+          "HA": [4.4, 4.2],
+          "A": [4.4, 3.0],
+          "N": [11.8, 3.0],
+          "W": [10.2, 5.4]
+        },
+        "parts": [
+          { "id": "hdr", "grid": [3, 1], "at": "HA", "size": [2.4, 1.0], "cells": ["hundreds", "tens", "ones"], "text": "s", "start": true },
+          { "id": "c500", "grid": [3, 1], "at": "A", "size": [2.4, 2.8], "cells": ["$5$", "$0$", "$0$"], "text": "l", "fill": "blue-fill" },
+          { "id": "c13", "grid": [2, 1], "at": "N", "size": [2.4, 2.8], "cells": ["$1$", "$3$"], "text": "l", "fill": "warm-fill" },
+          { "id": "w1", "label": "\\text{five hundred}", "at": "W", "dir": "w", "far": 0.4, "size": "l", "ink": "blue", "start": true },
+          { "id": "w2", "label": "\\text{thirteen}", "at": "W", "dir": "e", "far": 0.4, "size": "l", "ink": "warm", "start": true }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "One more. Write five hundred thirteen as a numeral.",
+          "do": [
+            { "do": "clear", "at": "One" },
+            { "do": "problem", "text": "Write five hundred thirteen as a numeral.", "at": "One" },
+            { "do": "highlight", "target": "w1", "at": "five", "until": "thirteen" },
+            { "do": "highlight", "target": "w2", "at": "thirteen" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Five hundred is five, zero, zero. Thirteen is one ten and three ones.",
+          "do": [
+            { "do": "show", "target": "c500", "at": "Five" },
+            { "do": "highlight", "target": "w1", "at": "Five", "until": "Thirteen" },
+            { "do": "show", "target": "c13", "at": "Thirteen" },
+            { "do": "highlight", "target": "w2", "at": "Thirteen" },
+            { "do": "write", "tex": "500+13", "at": "Thirteen" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So thirteen covers both zeros: the one in the tens place, the three in the ones place.",
+          "do": [
+            { "do": "move", "points": { "N": [6.8, 3.0] }, "at": "covers", "dur": 1.8 },
+            { "do": "hide", "target": ["c500.2", "c500.3"], "at": "covers", "dur": 1.4 },
+            { "do": "highlight", "target": ["c13.1", "hdr.2"], "at": "tens", "until": "three" },
+            { "do": "highlight", "target": ["c13.2", "hdr.3"], "at": "three" }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Five, one, three. Five hundred thirteen.",
+          "do": [
+            { "do": "answer", "tex": "513", "at": "Five", "nth": 2 }
+          ],
+          "pause": 1.8
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [3.8, -0.2, 12.2, 6.2],
+        "points": {
+          "HA": [4.4, 4.2],
+          "A": [4.4, 3.0],
+          "W": [8, 5.4]
+        },
+        "parts": [
+          { "id": "hdr", "grid": [3, 1], "at": "HA", "size": [2.4, 1.0], "cells": ["hundreds", "tens", "ones"], "text": "s", "start": true },
+          { "id": "g", "grid": [3, 1], "at": "A", "size": [2.4, 2.8], "cells": ["$6$", "$0$", "$9$"], "text": "l", "fills": ["blue-fill", "blue-fill", "warm-fill"], "start": true },
+          { "id": "w", "label": "\\text{six hundred nine}", "at": "W", "dir": "c", "size": "l", "start": true }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "So remember: three places, every time. Hundreds, tens, ones.",
+          "do": [
+            { "do": "clear", "at": "So" },
+            { "do": "text", "text": "Three places, every time: hundreds, tens, ones.", "at": "So" },
+            { "do": "highlight", "target": ["g.1", "hdr.1"], "at": "Hundreds", "until": "tens" },
+            { "do": "highlight", "target": ["g.2", "hdr.2"], "at": "tens", "until": "ones" },
+            { "do": "highlight", "target": ["g.3", "hdr.3"], "at": "ones" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Read the hundreds first, then the last two digits together. And when a place is empty, a zero holds it.",
+          "do": [
+            { "do": "text", "text": "Read the hundreds, then the last two digits together.", "at": "Read" },
+            { "do": "highlight", "target": "g.1", "at": "hundreds", "until": "then" },
+            { "do": "highlight", "target": ["g.2", "g.3"], "at": "last", "until": "And" },
+            { "do": "text", "text": "Empty place? A zero holds it.", "at": "empty" },
+            { "do": "highlight", "target": ["g.2", "hdr.2"], "at": "zero" }
+          ],
+          "pause": 2.0
+        }
+      ]
+    }
+  ]
+}

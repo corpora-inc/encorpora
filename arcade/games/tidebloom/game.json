@@ -5,7 +5,7 @@
   "title": "Tidebloom",
   "pitch": {
     "child": "Fill a line in the tide pool to splash it and free sleepy sea friends!",
-    "adult": "A block-placement puzzle in tide pools: fill rows and columns to wash them away. 32 levels in four worlds, endless, a daily pool, a cove of 24 friends."
+    "adult": "A block-placement puzzle in tide pools: fill rows and columns to wash them away. 80 pools in ten places, endless, a daily pool, a cove of 24 friends."
   },
   "play": "levels",
   "categories": [
@@ -81,7 +81,7 @@
       "level": {
         "type": "integer",
         "min": 1,
-        "max": 32
+        "max": 999
       },
       "shells": {
         "type": "integer",
@@ -136,5 +136,7 @@
   "media": {
     "image": "media/card.webp"
   },
-  "burn": "standard"
+  "burn": "standard",
+  "pilot": true,
+  "music": true
 }

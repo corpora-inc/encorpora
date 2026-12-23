@@ -1,14 +1,17 @@
 // Glowvine: the screens, and the kit's events wired to them.
 //
-// Home (Play, Levels, Endless, Wardrobe) → a level → its results → the next.
+// Home (Play, Levels, Endless, Tonight, Wardrobe) → a level → its results → the next.
 // Endless runs until Bobbin falls, with a bubble back up offered for a
 // problem. The save, rounds, offers and the shop live in `seam.ts`, tested
 // against a fake Arcade; this file draws them.
 
 import type { Arcade } from "../../../../kit/src/index.ts"
-import { LEVELS, LEVELS_PER_WORLD, type LevelRef, WORLDS } from "../levels.ts"
-import { bitCount, ENDLESS_AFTER, endlessOpen, levelOpen, nextLevelIndex, totalDrops } from "../save.ts"
+import { Music } from "../../../../parts/music/index.ts"
+import { SCORE } from "../../../../parts/music/scores/glowvine.ts"
+import { LEVELS, LEVELS_PER_WORLD, type LevelRef, waysOf, WORLDS } from "../levels.ts"
+import { ENDLESS_AFTER, endlessOpen, levelOpen, nextLevelIndex, nextPlay, type Place, tonightOpen, TONIGHT_AFTER, totalDrops, totalGold } from "../save.ts"
 import { SWEET_MAX_DEG, SWEET_MIN_DEG, SWEET_MIN_SPEED, TICK_HZ } from "../sim/sim.ts"
+import { dayKey } from "../sim/tonight.ts"
 import { buildWorld } from "../sim/world.ts"
 import { type Earn, type Item, nearness, type Shelf } from "../wardrobe.ts"
 import { type Backdrop, makeBackdrop } from "./backdrop.ts"
@@ -16,12 +19,14 @@ import type { Frame } from "./camera.ts"
 import { dropRow, h, timeText } from "./dom.ts"
 import { drawHero, type HeroLook, restPose } from "./hero.ts"
 import { Hud } from "./hud.ts"
+import { Player } from "./score.ts"
 import { createButton } from "./input.ts"
 import { drawDrop, glowSprite } from "./render.ts"
 import { noHooks, Run, type RunHooks, type RunKind } from "./run.ts"
 import { type OfferAnswer, Seam, type ShopItem } from "./seam.ts"
 import { Sound } from "./sound.ts"
-import { furById, glowById, hatById, type Look, PALETTES } from "./theme.ts"
+import { paintTrail } from "./trails.ts"
+import { furById, glowById, hatById, type Look, PALETTES, trailById } from "./theme.ts"
 
 type Screen = "home" | "map" | "wardrobe" | "play" | "results" | "summary" | "revive" | "moment" | "end"
 
@@ -29,6 +34,7 @@ const SHELVES: readonly (readonly [Shelf, string])[] = [
   ["fur", "Fur"],
   ["hat", "Hats"],
   ["glow", "Glow"],
+  ["trail", "Trail"],
 ]
 
 /** Things shown once: the first-swing finger. */
@@ -48,14 +54,9 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
   if (!context) throw new Error("glowvine needs a 2D canvas")
   const ctx: CanvasRenderingContext2D = context
 
-  const sound = new Sound(
-    () => arcade.audio(),
-    () => arcade.settings.sound,
-  )
-  const silent = new Sound(
-    () => null,
-    () => false,
-  )
+  const music = Music.of(arcade, SCORE)
+  const sound = new Sound(new Player(music, () => arcade.over))
+  const silent = new Sound(null)
   const seam = new Seam(arcade)
   const settings = { calm: () => arcade.settings.reducedMotion }
   const format = (n: number) => new Intl.NumberFormat(arcade.settings.locale).format(n)
@@ -69,11 +70,15 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
   let dpr = 1
   let frame: Frame = { width: 1, height: 1, safeTop: 0, safeBottom: 0 }
   const backdrops = new Map<string, Backdrop>()
-  let lastLevel: { level: LevelRef; drops: number; berries: number; ticks: number; newDrops: number; bestTime: boolean; answer: OfferAnswer | null } | null = null
-  let lastRun: { metres: number; berries: number; best: boolean } | null = null
+  let lastLevel: { level: LevelRef; drops: number; berries: number; ticks: number; bestTime: boolean; gold: boolean; song: Run["song"]; items: Item[]; answer: OfferAnswer | null } | null = null
+  let lastNight: { day: string; drops: number; berries: number; first: boolean; song: Run["song"]; items: Item[]; answer: OfferAnswer | null } | null = null
+  let lastRun: { metres: number; berries: number; best: boolean; items: Item[] } | null = null
 
   const heroLook = (): HeroLook => ({ fur: furById(seam.wearing("fur")), hat: hatById(seam.wearing("hat")) })
   const glowLook = () => glowById(seam.wearing("glow"))
+  const trailLook = () => trailById(seam.wearing("trail"))
+  /** Worlds a child has opened. */
+  const worldsOpen = () => WORLDS.filter((_, i) => levelOpen(seam.save, i * LEVELS_PER_WORLD)).length
 
   // ─── Drawing ───────────────────────────────────────────────────────────────
 
@@ -81,8 +86,12 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
     const key = `${look}:${canvas.width}x${canvas.height}`
     let b = backdrops.get(key)
     if (!b) {
-      if (backdrops.size > 5) backdrops.clear()
+      // The three last used are kept; a place passed is forgotten.
+      while (backdrops.size > 2) backdrops.delete(backdrops.keys().next().value as string)
       b = makeBackdrop(look, canvas.width, canvas.height)
+      backdrops.set(key, b)
+    } else {
+      backdrops.delete(key)
       backdrops.set(key, b)
     }
     return b
@@ -118,20 +127,21 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
       frameTime = 1 / 50
       if (quality > 0.5) {
         quality = Math.max(0.5, quality - 0.25)
-        resize()
+        resize(false)
       } else effects = Math.max(0.35, effects - 0.25)
     } else if (fastFor > 4) {
       fastFor = 0
       if (effects < 1) effects = Math.min(1, effects + 0.25)
       else if (quality < 1) {
         quality = Math.min(1, quality + 0.25)
-        resize()
+        resize(false)
       }
     }
     for (const r of [run, attract]) if (r) r.particles.budget = effects
   }
 
-  const resize = () => {
+  /** `turned`: the screen itself changed, so the camera starts afresh; a change of quality leaves it flying. */
+  const resize = (turned = true) => {
     dpr = Math.max(0.5, Math.min(2, window.devicePixelRatio || 1) * quality)
     const w = canvas.clientWidth || window.innerWidth
     const hh = canvas.clientHeight || window.innerHeight
@@ -139,7 +149,7 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
     canvas.height = Math.max(1, Math.round(hh * dpr))
     const inset = arcade.settings.safeArea
     frame = { width: w, height: hh, safeTop: inset.top + 56, safeBottom: inset.bottom }
-    for (const r of [run, attract]) r?.snapCamera(frame)
+    if (turned) for (const r of [run, attract]) if (r && r.arrival === 0) r.snapCamera(frame)
     still = null
     draw()
   }
@@ -147,14 +157,15 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
   const scene = () => run ?? attract
   /** A scene drawn behind a still screen: drawn once, until the screen or the size changes. */
   let still: Run | null = null
-  const stillScreen = () => screen !== "home" && screen !== "play"
+  const stillScreen = () => screen !== "home" && screen !== "play" && screen !== "results"
 
   function draw(): void {
     const r = scene()
     if (!r) return
     r.scenery = stillScreen()
     if (r.scenery && still === r) return
-    r.draw(ctx, dpr, frame, backdropFor(r.look))
+    const { look, next, mix } = r.scene
+    r.draw(ctx, dpr, frame, backdropFor(look), next ? backdropFor(next) : null, mix)
     still = r.scenery ? r : null
   }
 
@@ -162,7 +173,7 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
 
   const showAttract = (look: Look) => {
     if (attract && attract.look === look) return
-    attract = new Run({ kind: "attract", seed: 7, look }, heroLook(), glowLook(), noHooks, silent, settings)
+    attract = new Run({ kind: "attract", seed: 7, look }, heroLook(), glowLook(), noHooks, silent, settings, trailLook())
     attract.particles.budget = effects
     for (let i = 0; i < 60; i++) attract.update(1 / 60, false, frame)
     attract.snapCamera(frame)
@@ -171,19 +182,61 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
   // ─── Runs ──────────────────────────────────────────────────────────────────
 
   const hooks: RunHooks = {
-    onFinish: () => onLevelFinished(),
+    onArrive: (r) => keepFinish(r),
+    onFinish: () => {
+      if (!arcade.over) showResults()
+    },
     onFall: () => onFell(),
-    onDrop: (drop) => hud.drop(drop.index),
+    onDrop: (drop) => {
+      hud.drop(drop.index)
+      // A drop is the child's as soon as it is taken, however the flight ends.
+      if (run?.kind.kind === "level") seam.drop(run.kind.level, drop.index)
+      else if (run?.kind.kind === "night") seam.nightDrop(run.kind.day, drop.index)
+    },
     onBerry: () => {},
     onCall: (text, big) => hud.shout(text, performance.now(), big),
-    onCheckpoint: () => {},
+    onCheckpoint: (r) => {
+      bankBerries(r)
+      if (r.kind.kind === "level") seam.place(placeOf(r, r.kind.level, r.sim.perch))
+    },
+    onPop: (r) => {
+      bankBerries(r)
+      keepPlace(r)
+    },
   }
 
-  const begin = (kind: RunKind) => {
+  /** Falls from before a level was left, when it is gone on with. */
+  let fallsBefore = 0
+  /** Of the run's berries, how many are in the child's total already. */
+  let berriesBanked = 0
+  /** The run's berries go to the child's total at each pad and fall, and however it ends: closing the page loses none. */
+  const bankBerries = (r: Run) => {
+    const more = r.sim.berriesTaken - berriesBanked
+    if (more <= 0) return
+    berriesBanked = r.sim.berriesTaken
+    seam.bank(more)
+  }
+  const placeOf = (r: Run, level: LevelRef, perch: number): Place => ({ level: level.index, perch, drops: r.sim.dropsTaken, berries: r.sim.berriesTaken, ticks: r.sim.tick - r.sim.startTick, falls: r.sim.falls + fallsBefore, stuck: r.sim.stuck, helped: [...r.sim.helped] })
+  /** The falls and the time since the last pad count too, when the level is gone on with. */
+  const keepPlace = (r: Run) => {
+    if (r.kind.kind !== "level" || r.sim.mode === "done") return
+    const at = placeIn(r.kind.level)
+    if (at) seam.place(placeOf(r, r.kind.level, at.perch))
+  }
+
+  const begin = (kind: RunKind, from: Place | null = null) => {
     if (arcade.over) return
     seam.dropOffer()
     closeMenu()
-    run = new Run(kind, heroLook(), glowLook(), hooks, sound, settings)
+    run = new Run(kind, heroLook(), glowLook(), hooks, sound, settings, trailLook())
+    berriesBanked = from?.berries ?? 0
+    fallsBefore = from?.falls ?? 0
+    if (from) run.sim.resumeAt(from.perch, from.drops, from.berries, from.ticks, from.stuck, from.helped)
+    if (arcade.settings.pilot) {
+      pilotRuns += 1
+      // Seed 12 is a child who catches moon drops on both of the first levels; many of the others fly past them.
+      run.flySelf(12 + Math.floor((pilotRuns - 1) / 3), pilotRuns <= 2)
+    }
     run.particles.budget = effects
     if (kind.kind === "endless") run.best = seam.save.best
     run.snapCamera(frame)
@@ -192,13 +245,30 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
     still = null
     screenEl.replaceChildren()
     screenEl.hidden = true
-    hud.show(kind.kind === "level" ? "level" : "endless", seam.save.best)
+    hud.show(kind.kind === "endless" || kind.kind === "stress" ? "endless" : "level", seam.save.best, run.palette.berry)
+    for (let i = 0; i < 3; i++) if (from && (from.drops >> i) & 1) hud.drop(i)
     button.release()
     seam.beginRound()
   }
 
-  const startLevel = (level: LevelRef) => begin({ kind: "level", level })
-  const startEndless = () => begin({ kind: "endless", seed: (Date.now() % 100000) + 1 })
+  let pilotRuns = 0
+  const placeIn = (level: LevelRef): Place | null => seam.placeIn(level.index)
+  /** Play a level: from the pad it was left at, if it was. */
+  const startLevel = (level: LevelRef) => begin({ kind: "level", level }, placeIn(level))
+  const startAfresh = (level: LevelRef) => {
+    seam.leavePlace(level.index)
+    begin({ kind: "level", level })
+  }
+  /** Endless flies through the places a child has been to, and a glimpse of the next. */
+  const startEndless = () => {
+    const seed = (Date.now() % 100000) + 1
+    const open = worldsOpen()
+    const looks = WORLDS.slice(0, Math.min(WORLDS.length, open + 1)).map((w) => w.look)
+    const first = seed % looks.length
+    begin({ kind: "endless", seed, places: [...looks.slice(first), ...looks.slice(0, first)], ways: waysOf(open) })
+  }
+  const nightLook = (day: string): Look => WORLDS[Number(day.slice(-2)) % WORLDS.length]?.look ?? "comet"
+  const startNight = (day = dayKey(new Date())) => begin({ kind: "night", day, look: nightLook(day), ways: waysOf(worldsOpen()) })
 
   /** Leave a run for a menu: its berries are kept, its round ends with nothing. */
   const leaveRun = (to: "map" | "home") => {
@@ -207,7 +277,8 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
     const r = run
     if (r && !r.banked) {
       r.banked = true
-      seam.bank(r.sim.berriesTaken)
+      bankBerries(r)
+      keepPlace(r)
       if (r.kind.kind === "endless") seam.finishRun(r.metres, 0, r.revives)
       else seam.endRound(0)
     }
@@ -216,32 +287,35 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
     }
     run = null
     hud.hide()
-    sound.hush()
     if (to === "map") showMap()
     else showHome()
   }
 
-  function onLevelFinished(): void {
-    const r = run
-    if (r?.kind.kind !== "level") return
-    const level = r.kind.level
+  /** The lantern is reached: the finish is kept that instant, before the card that shows it. */
+  function keepFinish(r: Run): void {
+    if (r.banked || (r.kind.kind !== "level" && r.kind.kind !== "night")) return
     const s = r.sim
     const drops = s.dropsTaken
     const ticks = s.endTick - s.startTick
     r.banked = true
-    const result = seam.finishLevel(level, drops, s.berriesTaken, ticks)
-    if (level.index === 0) seam.see(SEEN_RELEASE)
-    lastLevel = { level, drops, berries: s.berriesTaken, ticks, newDrops: result.newDrops, bestTime: result.bestTime, answer: null }
-    if (arcade.over) return
-    seam.offerAfterFinish()
-    sound.hush()
-    showResults()
+    bankBerries(r)
+    if (r.kind.kind === "night") {
+      const first = seam.finishNight(r.kind.day, drops, 0, ticks)
+      lastNight = { day: r.kind.day, drops, berries: s.berriesTaken, first, song: r.song, items: seam.news(), answer: null }
+      lastLevel = null
+    } else {
+      const level = r.kind.level
+      const result = seam.finishLevel(level, drops, 0, ticks, s.falls + fallsBefore)
+      if (level.index === 0) seam.see(SEEN_RELEASE)
+      lastLevel = { level, drops, berries: s.berriesTaken, ticks, bestTime: result.bestTime, gold: result.gold, song: r.song, items: seam.news(), answer: null }
+      lastNight = null
+    }
+    if (!arcade.over) seam.offerAfterFinish()
   }
 
   function onFell(): void {
     const r = run
     if (r?.kind.kind !== "endless" || arcade.over) return
-    sound.hush()
     if (seam.canRevive(r.revives)) showRevive()
     else endRun()
   }
@@ -251,21 +325,26 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
     if (!r) return
     const berries = r.sim.berriesTaken
     r.banked = true
-    const best = seam.finishRun(r.metres, berries, r.revives)
-    lastRun = { metres: r.metres, berries, best }
+    bankBerries(r)
+    const best = seam.finishRun(r.metres, 0, r.revives)
+    lastRun = { metres: r.metres, berries, best, items: seam.news() }
     showSummary()
   }
 
   // ─── Offers: a problem at a pause, never mid-swing ─────────────────────────
 
   async function takeChest(): Promise<void> {
+    sound.stage.state("problem")
     const answer = await seam.ask("chest")
     if (!answer || arcade.over) return
+    if (lastNight) lastNight.answer = answer
+    if (answer.gift) seam.know([answer.gift])
     if (lastLevel) lastLevel.answer = answer
     showMoment(answer, () => showResults(true))
   }
 
   async function takeRevive(): Promise<void> {
+    sound.stage.state("problem")
     const answer = await seam.ask("revive")
     if (arcade.over) return
     if (!answer) {
@@ -279,7 +358,7 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
         still = null
         screenEl.replaceChildren()
         screenEl.hidden = true
-        hud.show("endless", seam.save.best)
+        hud.show("endless", seam.save.best, run.palette.berry)
         button.release()
       } else endRun()
     })
@@ -399,9 +478,62 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
 
   // ─── Screens ───────────────────────────────────────────────────────────────
 
+  // A screen that comes up under a tapping finger or a held key is not
+  // answered by them: a tap counts after half a second, a key once every key
+  // has been let go.
+  const FRESH_MS = 500
+  const GUARDED: ReadonlySet<Screen> = new Set<Screen>(["results", "summary", "revive"])
+  let freshAt = 0
+  let keysDown = false
+  const heldKeys = new Set<string>()
+  // The title and the levels too, when a tap led there: the second of a double tap is not a choice.
+  let tappedAt = -1e9
+  let byTap = false
+  window.addEventListener("click", () => (tappedAt = performance.now()), true)
+  const tooSoon = () => (GUARDED.has(screen) || (byTap && (screen === "home" || screen === "map"))) && (keysDown || performance.now() - freshAt < FRESH_MS)
+  window.addEventListener(
+    "keydown",
+    (event) => {
+      heldKeys.add(event.code)
+      // A screen a key brings up was not tapped for: the next tap on it is a choice.
+      tappedAt = -1e9
+      if (tooSoon() && (event.key === " " || event.key === "Enter")) {
+        event.preventDefault()
+        event.stopImmediatePropagation()
+      }
+    },
+    true,
+  )
+  window.addEventListener(
+    "keyup",
+    (event) => {
+      heldKeys.delete(event.code)
+      // The key that was down when the screen came must not press what it now rests on.
+      if (tooSoon()) event.preventDefault()
+      if (heldKeys.size === 0) keysDown = false
+    },
+    true,
+  )
+  window.addEventListener("blur", () => {
+    heldKeys.clear()
+    keysDown = false
+  })
+  screenEl.addEventListener(
+    "click",
+    (event) => {
+      if (!tooSoon()) return
+      event.preventDefault()
+      event.stopImmediatePropagation()
+    },
+    true,
+  )
+
   const setScreen = (next: Screen, ...children: (HTMLElement | null)[]) => {
     screen = next
     still = null
+    freshAt = performance.now()
+    byTap = freshAt - tappedAt < 60
+    keysDown = heldKeys.size > 0
     screenEl.hidden = false
     screenEl.className = `screen ${next}`
     screenEl.replaceChildren(...children.filter((c): c is HTMLElement => c !== null))
@@ -416,11 +548,39 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
   const dropBadge = () => h("div", { class: "badge", label: "Moon drops" }, h("span", { class: "moon on" }), h("span", { text: format(totalDrops(seam.save)) }))
   const berryBadge = () => h("div", { class: "badge", label: "Berries" }, h("span", { class: "berry-mark" }), h("span", { text: format(seam.save.berries) }))
 
+  /** What Play plays: the level left part way, else the next one. */
+  const nextUp = (): LevelRef => LEVELS[nextLevelIndex(seam.save)] as LevelRef
+
+  /** How far round the tour Play has gone this visit, once every level is done. */
+  let tour = 0
+
+  /** Play, from the title: once the child's save is here, so it is the child's own level and Bobbin as dressed. The button glows while it waits. */
+  const playNext = (held: () => void = () => {}) => {
+    screenEl.querySelector(".play")?.classList.add("asked")
+    seam.whenLoaded(() => {
+      if (screen !== "home" || arcade.over) return
+      const next = nextPlay(seam.save, dayKey(new Date()), tour)
+      if (next.play !== "night") tour += 1
+      if (next.play === "night") startNight()
+      else if (next.play === "endless") startEndless()
+      else startLevel(LEVELS[next.index] as LevelRef)
+      held()
+    })
+  }
+
   function showHome(): void {
-    const next = LEVELS[nextLevelIndex(seam.save)] as LevelRef
+    const next = nextUp()
+    sound.stage.state("title")
     showAttract(next.worldData.look)
+    const day = dayKey(new Date())
+    const nightOpen = tonightOpen(seam.save)
+    const coming = nextPlay(seam.save, day, tour)
+    const comingLevel = coming.play === "level" ? (LEVELS[coming.index] as LevelRef) : null
+    const playName = comingLevel ? `${comingLevel.number} · ${comingLevel.data.name}` : coming.play === "night" ? "Tonight’s garden" : "Endless"
+    const flown = seam.save.night.day === day && seam.save.night.done
+    const isNew = seam.news().length > 0
     const openEndless = endlessOpen(seam.save)
-    const play = h("button", { class: "primary play", on: () => startLevel(next) }, h("span", { class: "play-icon" }), h("span", { class: "play-label", text: "Play" }))
+    const play = h("button", { class: "primary play", on: () => playNext() }, h("span", { class: "play-icon" }), h("span", { class: "play-label", text: "Play" }))
     setScreen(
       "home",
       h("div", { class: "home-top" }, dropBadge(), berryBadge()),
@@ -430,23 +590,29 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
         h("span", { class: "logo-word", text: "Glowvine" }),
         h("span", { class: "logo-vine", attrs: { "aria-hidden": "true" } }),
       ),
-      h("div", { class: "home-play" }, play, h("div", { class: "home-level", text: `${next.number} · ${next.data.name}` })),
+      h("div", { class: "home-play" }, play, h("div", { class: "home-level", text: playName })),
       h(
         "div",
         { class: "home-row" },
-        h("button", { class: "tile", label: "Levels", on: () => showMap(next.world) }, h("span", { class: "icon map-icon" }), h("span", { class: "tile-text", text: "Levels" })),
+        h("button", { class: "tile", label: "Levels", on: () => seam.whenLoaded(() => showMap(nextUp().world)) }, h("span", { class: "icon map-icon" }), h("span", { class: "tile-text", text: "Levels" })),
         h(
           "button",
           {
             class: `tile endless${openEndless ? "" : " locked"}`,
             disabled: !openEndless,
             label: openEndless ? "Endless" : `Endless: finish level ${ENDLESS_AFTER}`,
-            on: () => startEndless(),
+            on: () => seam.whenLoaded(startEndless),
           },
           h("span", { class: openEndless ? "icon loop-icon" : "icon lock" }),
           h("span", { class: "tile-text", text: openEndless ? (seam.save.best > 0 ? `${format(seam.save.best)} m` : "Endless") : `Level ${ENDLESS_AFTER}` }),
         ),
-        h("button", { class: "tile", label: "Wardrobe", on: () => showWardrobe() }, h("span", { class: "icon hat-icon" }), h("span", { class: "tile-text", text: "Wardrobe" })),
+        h(
+          "button",
+          { class: `tile night${nightOpen ? "" : " locked"}`, disabled: !nightOpen, label: nightOpen ? "Tonight’s garden" : `Tonight’s garden: finish level ${TONIGHT_AFTER}`, on: () => seam.whenLoaded(() => startNight(day)) },
+          h("span", { class: nightOpen ? `icon night-icon${flown ? " flown" : ""}` : "icon lock" }),
+          h("span", { class: "tile-text", text: nightOpen ? "Tonight" : `Level ${TONIGHT_AFTER}` }),
+        ),
+        h("button", { class: "tile", label: isNew ? "Wardrobe, something new" : "Wardrobe", on: () => seam.whenLoaded(showWardrobe) }, h("span", { class: "icon hat-icon" }), h("span", { class: "tile-text", text: "Dress up" }), isNew ? h("span", { class: "new-dot", attrs: { "aria-hidden": "true" } }) : null),
       ),
     )
   }
@@ -494,8 +660,9 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
     }
     g.globalCompositeOperation = "lighter"
     for (const a of world.anchors) g.drawImage(glowSprite(a.kind === "puff" ? "#ffffff" : p.petal), X(a.x) - 9, Y(a.y) - 9, 18, 18)
+    for (const o of world.hoops) g.drawImage(glowSprite("#ffcf4a"), X(o.x) - 7, Y(o.y) - 12, 14, 24)
     g.globalCompositeOperation = "source-over"
-    for (const d of world.drops) drawDrop(g, null, p, X(d.x), Y(d.y), 5, d.index)
+    for (const d of world.drops) drawDrop(g, null, p, X(d.x), Y(d.y), 7, d.index)
     if (world.finish) {
       g.drawImage(glowSprite("#ffcf7a"), X(world.finish.x + 1.6) - 16, Y(world.finish.y) - 16, 32, 32)
     }
@@ -511,28 +678,20 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
     mapWorld = world
     const save = seam.save
     showAttract(WORLDS[world]?.look ?? "meadow")
+    sound.stage.state("shelf")
+    const here = WORLDS[world] as (typeof WORLDS)[number]
+    const go = (to: number) => () => {
+      sound.click()
+      showMap(to)
+      screenEl.querySelector<HTMLButtonElement>(to > world ? ".step.on-right" : ".step.on-left")?.focus({ preventScroll: true })
+    }
+    const step = (to: number, side: string, label: string) => h("button", { class: `step ${side}`, disabled: to < 0 || to >= WORLDS.length, label, on: go(to) }, h("span", { class: "chevron" }))
     const tabs = h(
       "div",
-      { class: "tabs", attrs: { role: "tablist" } },
-      ...WORLDS.map((w, i) => {
-        const open = levelOpen(save, i * LEVELS_PER_WORLD)
-        return h(
-          "button",
-          {
-            class: `tab ${w.look}${i === world ? " on" : ""}`,
-            on: () => {
-              if (i !== mapWorld) {
-                sound.click()
-                showMap(i)
-              }
-            },
-            label: open ? w.name : `${w.name}: locked`,
-            attrs: { role: "tab", "aria-selected": String(i === world) },
-          },
-          open ? null : h("span", { class: "lock small" }),
-          h("span", { class: "tab-name", text: w.name }),
-        )
-      }),
+      { class: "tabs worlds" },
+      step(world - 1, "on-left", "The world before"),
+      h("div", { class: "world-name" }, levelOpen(save, world * LEVELS_PER_WORLD) ? null : h("span", { class: "lock small" }), h("span", { text: here.name })),
+      step(world + 1, "on-right", "The next world"),
     )
     const grid = h("div", { class: "grid" })
     for (const level of LEVELS.filter((l) => l.world === world)) {
@@ -541,15 +700,16 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
       grid.append(
         h(
           "button",
-          { class: `card${open ? "" : " locked"}${rec?.t ? " done" : ""}`, disabled: !open, on: () => startLevel(level), label: `Level ${level.number}: ${level.data.name}` },
+          { class: `card${open ? "" : " locked"}${rec?.t ? " done" : ""}${rec?.g ? " gold" : ""}`, disabled: !open, on: () => startLevel(level), label: `Level ${level.number}: ${level.data.name}${rec?.g ? ", golden lantern" : ""}` },
           h("span", { class: "card-num", text: String(level.number) }),
           thumbnail(level),
           h("span", { class: "card-name", text: level.data.name }),
           open ? dropRow(rec?.d ?? 0) : h("span", { class: "lock" }),
+          open ? h("span", { class: `lantern-mark${rec?.g ? " on" : ""}`, attrs: { "aria-hidden": "true" } }) : null,
         ),
       )
     }
-    setScreen("map", h("div", { class: "bar" }, dropBadge(), tabs, h("button", { class: "close-x", label: "Close", on: () => showHome() })), grid)
+    setScreen("map", h("div", { class: "bar" }, h("div", { class: "badges" }, dropBadge(), h("div", { class: "badge", label: "Golden lanterns" }, h("span", { class: "lantern-mark on" }), h("span", { text: format(totalGold(save)) }))), tabs, h("button", { class: "close-x", label: "Close", on: () => showHome() })), grid)
     grid.querySelector<HTMLButtonElement>("button:not(:disabled)")?.focus({ preventScroll: true })
   }
 
@@ -580,19 +740,28 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
       }
       return
     }
+    if (item.shelf === "trail") {
+      paintTrail(g, trailById(item.id), glowLook().colors, cx, cy, r)
+      return
+    }
     const fur = item.shelf === "fur" ? furById(item.id) : look.fur
     const hat = item.shelf === "hat" ? hatById(item.id) : look.hat
     drawHero(g, cx, cy + r * 0.18, r * 0.58, pose, { fur, hat })
   }
 
-  const earnText = (earn: Exclude<Earn, null>) => ("drops" in earn ? format(earn.drops) : "berries" in earn ? format(earn.berries) : `${format(earn.metres)} m`)
-  const earnIcon = (earn: Exclude<Earn, null>) => ("drops" in earn ? "moon on" : "berries" in earn ? "berry-mark" : "loop-icon tiny")
-  const earnLabel = (earn: Exclude<Earn, null>) =>
-    "drops" in earn ? `${format(earn.drops)} moon drops` : "berries" in earn ? `${format(earn.berries)} berries` : `${format(earn.metres)} metres in endless`
+  const measure = (earn: Exclude<Earn, null>): { text: string; icon: string; label: string } => {
+    if ("drops" in earn) return { text: format(earn.drops), icon: "moon on", label: `${format(earn.drops)} moon drops` }
+    if ("berries" in earn) return { text: format(earn.berries), icon: "berry-mark", label: `${format(earn.berries)} berries` }
+    if ("gold" in earn) return { text: format(earn.gold), icon: "lantern-mark on", label: `${format(earn.gold)} golden lanterns` }
+    if ("nights" in earn) return { text: format(earn.nights), icon: "night-icon tiny", label: `${format(earn.nights)} nights in tonight’s garden` }
+    return { text: `${format(earn.metres)} m`, icon: "loop-icon tiny", label: `${format(earn.metres)} metres in endless` }
+  }
+  const nameOf = (item: Item): string => (item.shelf === "fur" ? furById(item.id) : item.shelf === "hat" ? hatById(item.id) : item.shelf === "trail" ? trailById(item.id) : glowById(item.id)).name
 
   function swatch(entry: ShopItem, on: boolean): HTMLElement {
     const { item } = entry
-    const name = item.shelf === "fur" ? furById(item.id).name : item.shelf === "hat" ? hatById(item.id).name : glowById(item.id).name
+    const name = nameOf(item)
+    const isNew = shelfNews.has(item)
     const c = document.createElement("canvas")
     c.width = 112
     c.height = 112
@@ -602,7 +771,7 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
       paintItem(g, item, 28, 28, 26)
     }
     const earn = item.earn
-    const label = entry.have ? name : [name, earn ? earnLabel(earn) : null, entry.price !== null ? `${format(entry.price)} points` : null].filter((x) => x !== null).join(", ")
+    const label = entry.have ? name : [name, earn ? measure(earn).label : null, entry.price !== null ? `${format(entry.price)} points` : null].filter((x) => x !== null).join(", ")
     const parts: (HTMLElement | null)[] = [
       c,
       entry.have || entry.price === null ? null : h("span", { class: "price" }, h("span", { class: "coin", attrs: { "aria-hidden": "true" } }), h("span", { text: format(entry.price) })),
@@ -612,11 +781,12 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
             "span",
             { class: "earn" },
             h("span", { class: "earn-bar", attrs: { style: `--fill:${Math.round(nearness(seam.save, earn) * 100)}%` } }),
-            h("span", { class: earnIcon(earn), attrs: { "aria-hidden": "true" } }),
-            h("span", { text: earnText(earn) }),
+            h("span", { class: measure(earn).icon, attrs: { "aria-hidden": "true" } }),
+            h("span", { text: measure(earn).text }),
           ),
+      isNew ? h("span", { class: "new-dot", attrs: { "aria-hidden": "true" } }) : null,
     ]
-    const props = { class: `swatch${on ? " on" : ""}${entry.have ? "" : " shop"}`, label }
+    const props = { class: `swatch${on ? " on" : ""}${entry.have ? "" : " shop"}`, label: isNew ? `${label}, new` : label }
     if (entry.action === null) return h("div", { ...props, attrs: { role: "img" } }, ...parts)
     return h("button", { ...props, on: entry.action === "wear" ? () => wear(item) : () => void buy(item) }, ...parts)
   }
@@ -638,8 +808,23 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
     if (screen === "wardrobe") showWardrobe()
   }
 
+  /** New things on the shelf being looked at: marked until the wardrobe is left. */
+  const shelfNews = new Set<Item>()
+
   function showWardrobe(): void {
     showAttract("meadow")
+    sound.stage.state("shelf")
+    const news = seam.news()
+    if (screen !== "wardrobe") {
+      shelfNews.clear()
+      // Open on the shelf where something is new.
+      const first = news[0]
+      if (first) shelf = first.shelf
+    }
+    const here = news.filter((i) => i.shelf === shelf)
+    for (const i of here) shelfNews.add(i)
+    seam.know(here)
+    const scrolled = screen === "wardrobe" ? (screenEl.querySelector(".shelf")?.scrollTop ?? 0) : 0
     const items = seam.shop(shelf)
     const wearing = seam.wearing(shelf)
     const hero = document.createElement("canvas")
@@ -675,6 +860,7 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
             attrs: { role: "tab", "aria-selected": String(id === shelf) },
           },
           h("span", { class: "tab-name", text: name }),
+          news.some((i) => i.shelf === id && i.shelf !== shelf) ? h("span", { class: "new-dot", attrs: { "aria-hidden": "true" } }) : null,
         ),
       ),
     )
@@ -683,46 +869,97 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
       h("div", { class: "bar" }, wallet() ?? dropBadge(), tabs, h("button", { class: "close-x", label: "Close", on: () => showHome() })),
       h("div", { class: "wardrobe-body" }, h("div", { class: "wardrobe-hero" }, hero), h("div", { class: "shelf" }, ...items.map((entry) => swatch(entry, entry.item.id === wearing)))),
     )
+    const list = screenEl.querySelector(".shelf")
+    if (list) list.scrollTop = scrolled
     screenEl.querySelector<HTMLButtonElement>(".close-x")?.focus({ preventScroll: true })
   }
 
   // ─── Results, summary, revive, end ─────────────────────────────────────────
 
+  /** The flight as it sounded: a light for each catch, as high as its note, brighter where a sweet release rang into it. */
+  function songStrip(song: Run["song"], play: boolean): HTMLElement {
+    const last = song.slice(-24)
+    const strip = h("div", { class: "song", attrs: { "aria-hidden": "true" } })
+    last.forEach((note, i) => {
+      strip.append(h("span", { class: `song-note${note.sweet === 2 ? " perfect" : note.sweet === 1 ? " sweet" : ""}${play ? " sounding" : ""}`, attrs: { style: `--up:${(note.step / 12).toFixed(2)};--i:${i}` } }))
+    })
+    return strip
+  }
+
+  /** Something earned by play: what it is, and a tap to put it on. */
+  function newItem(items: readonly Item[], redraw: () => void): HTMLElement | null {
+    const item = items[0]
+    if (!item) return null
+    const c = document.createElement("canvas")
+    c.width = 104
+    c.height = 104
+    const g = c.getContext("2d")
+    if (g) {
+      g.scale(2, 2)
+      paintItem(g, item, 26, 26, 24)
+    }
+    const on = seam.wearing(item.shelf) === item.id
+    return h(
+      "button",
+      {
+        class: `new-item${on ? " worn" : ""}`,
+        label: on ? `${nameOf(item)}: on` : `New: ${nameOf(item)}. Wear it`,
+        on: () => {
+          if (on || !seam.wear(item.shelf, item.id)) return
+          sound.click()
+          if (run) {
+            run.hero = heroLook()
+            run.glow = glowLook()
+          }
+          redraw()
+        },
+      },
+      c,
+      h("span", { class: "new-words" }, h("span", { class: "new-name", text: nameOf(item) }), h("span", { class: "new-do", text: on ? "On!" : "Wear it" })),
+    )
+  }
+
   function showResults(refresh = false): void {
-    const shown = lastLevel
+    const shown = lastLevel ?? lastNight
     if (!shown) return
     hud.hide()
-    const { level, drops, berries, ticks, answer } = shown
-    const after = level.index + 1 < LEVELS.length ? (LEVELS[level.index + 1] as LevelRef) : null
+    sound.stage.state("results")
+    const { drops, berries, answer, song } = shown
+    const level = lastLevel?.level ?? null
+    const after = level && level.index + 1 < LEVELS.length ? (LEVELS[level.index + 1] as LevelRef) : null
     const offer = seam.pending
     const moons = h("div", { class: `big-moons${refresh ? " still" : ""}` })
     for (let i = 0; i < 3; i++) moons.append(h("span", { class: `big-moon${(drops >> i) & 1 ? " on" : ""}`, attrs: { style: `--i:${i}` } }))
     const gift = answer?.gift ?? null
+    const items = gift ? [gift, ...shown.items] : shown.items
+    seam.know(items.slice(0, 1))
+    const best = lastLevel?.gold ? "Golden lantern!" : lastLevel?.bestTime ? "Fastest yet!" : lastNight?.first ? "Tonight’s light!" : null
     const card = h(
       "div",
       { class: "result-card" },
       h(
         "div",
         { class: "result-main" },
-        h("div", { class: "result-level", text: `${level.number} · ${level.data.name}` }),
+        h("div", { class: "result-level", text: level ? `${level.number} · ${level.data.name}` : "Tonight’s garden" }),
         moons,
+        songStrip(song, !refresh),
         h(
           "div",
           { class: "result-stats" },
           h("span", { class: "chip-stat" }, h("span", { class: "berry-mark" }), h("span", { text: format(berries) })),
-          h("span", { class: "chip-stat", label: "Time" }, h("span", { class: "clock-icon", attrs: { "aria-hidden": "true" } }), h("span", { text: `${timeText(ticks / TICK_HZ)} s` })),
-          shown.bestTime ? h("span", { class: "chip-stat best", text: "Best!" }) : null,
+          lastLevel ? h("span", { class: "chip-stat", label: "Time" }, h("span", { class: "clock-icon", attrs: { "aria-hidden": "true" } }), h("span", { text: `${timeText(lastLevel.ticks / TICK_HZ)} s` })) : null,
+          best ? h("span", { class: "chip-stat best", text: best }) : null,
         ),
       ),
       h(
         "div",
         { class: "result-side" },
-        gift ? h("div", { class: "reward", text: "New in your wardrobe!" }) : answer?.berries ? h("div", { class: "reward" }, h("span", { class: "berry-mark" }), h("span", { text: `+${answer.berries}` })) : null,
+        items.length > 0 ? newItem(items, () => showResults(true)) : answer?.berries ? h("div", { class: "reward" }, h("span", { class: "berry-mark" }), h("span", { text: `+${answer.berries}` })) : null,
         h(
           "div",
           { class: "result-actions" },
-          h("button", { class: "secondary round", on: () => leaveRun("map"), label: "Levels" }, h("span", { class: "icon map-icon small" })),
-          h("button", { class: `again ${after ? "secondary" : "primary"}`, on: () => startLevel(level), label: "Again" }, h("span", { class: "again-icon" })),
+          h("button", { class: "secondary round", on: () => leaveRun(level ? "map" : "home"), label: level ? "Levels" : "Home" }, h("span", { class: `icon ${level ? "map" : "home"}-icon small` })),
+          h("button", { class: `again ${after ? "secondary" : "primary"}`, on: () => (level ? startAfresh(level) : startNight(lastNight?.day)), label: "Again" }, h("span", { class: "again-icon" })),
           after && levelOpen(seam.save, after.index) ? h("button", { class: "primary next", on: () => startLevel(after) }, h("span", { text: "Next" }), h("span", { class: "play-icon small" })) : null,
         ),
         offer === "chest"
@@ -731,15 +968,14 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
       ),
     )
     setScreen("results", card)
-    if (!refresh) {
-      for (let i = 0; i < bitCount(drops); i++) setTimeout(() => sound.star(i), 250 + i * 220)
-    }
   }
 
   function showSummary(): void {
     const shown = lastRun
     if (!shown) return
     hud.hide()
+    sound.stage.state("results")
+    seam.know(shown.items.slice(0, 1))
     const card = h(
       "div",
       { class: "result-card" },
@@ -758,6 +994,7 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
       h(
         "div",
         { class: "result-side" },
+        newItem(shown.items, showSummary),
         h(
           "div",
           { class: "result-actions" },
@@ -767,7 +1004,6 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
       ),
     )
     setScreen("summary", card)
-    if (shown.best && shown.metres > 0) sound.finish()
   }
 
   function showRevive(): void {
@@ -790,7 +1026,8 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
   function showEnd(): void {
     hud.hide()
     closeMenu()
-    const next = LEVELS[nextLevelIndex(seam.save)] as LevelRef
+    const next = nextUp()
+    sound.stage.state("end")
     const v = seam.visit
     const row = (icon: string, label: string, value: string) =>
       h("div", { class: "end-row" }, h("span", { class: icon, attrs: { "aria-hidden": "true" } }), h("span", { class: "end-label", text: label }), h("strong", { text: value }))
@@ -804,9 +1041,9 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
       h(
         "div",
         { class: "result-card end-card" },
-        h("div", { class: "end-title", text: "Time’s up. Lovely swinging!" }),
+        h("div", { class: "end-title", text: ["Lovely swinging!", "What a flight!", "Bobbin loved that!", "Sleep well, Bobbin!", "So many glows!"][(v.finished + v.drops + v.berries) % 5] as string }),
         lines.length > 0 ? h("div", { class: "end-rows" }, ...lines) : null,
-        h("div", { class: "end-next" }, h("span", { text: "Next time:" }), h("strong", { text: `${next.number} · ${next.data.name}` })),
+        h("div", { class: "end-next" }, h("span", { text: placeIn(next) ? "Your place is kept:" : "Next time:" }), h("strong", { text: `${next.number} · ${next.data.name}` })),
       ),
     )
   }
@@ -814,12 +1051,12 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
   // ─── The menu inside a run ─────────────────────────────────────────────────
 
   function openMenu(): void {
-    if (screen !== "play" || !run || arcade.over || menuOpen) return
+    // At the lantern there is nothing to leave: the card is on its way.
+    if (screen !== "play" || !run || run.sim.mode === "done" || arcade.over || menuOpen) return
     menuOpen = true
     button.release()
-    sound.hush()
     menuEl.hidden = false
-    const endless = run.kind.kind === "endless"
+    const endless = run.kind.kind !== "level"
     menuEl.replaceChildren(
       h(
         "div",
@@ -834,13 +1071,14 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
               if (!r) return
               closeMenu()
               r.banked = true
-              seam.bank(r.sim.berriesTaken)
+              bankBerries(r)
               if (r.kind.kind === "endless") {
                 seam.finishRun(r.metres, 0, r.revives)
                 startEndless()
               } else {
                 seam.endRound(0)
-                begin(r.kind)
+                if (r.kind.kind === "level") startAfresh(r.kind.level)
+                else begin(r.kind)
               }
             },
           },
@@ -877,7 +1115,19 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
   canvas.addEventListener("pointerdown", (event) => {
     if (screen !== "home" || arcade.over) return
     if (event.pointerType === "mouse" && event.button !== 0) return
-    startLevel(LEVELS[nextLevelIndex(seam.save)] as LevelRef)
+    if (tooSoon()) return
+    // The same press is the first swing: a child who holds on, and is holding still, is already swinging.
+    let down = true
+    const up = (e: PointerEvent) => {
+      if (e.pointerId === event.pointerId) down = false
+    }
+    window.addEventListener("pointerup", up)
+    window.addEventListener("pointercancel", up)
+    playNext(() => {
+      window.removeEventListener("pointerup", up)
+      window.removeEventListener("pointercancel", up)
+      if (down) button.press(event)
+    })
   })
 
   window.addEventListener("keydown", (event) => {
@@ -891,7 +1141,9 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
     if ((event.key === " " || event.key === "Enter") && !(event.target instanceof HTMLButtonElement)) {
       if (screen === "home") {
         event.preventDefault()
-        startLevel(LEVELS[nextLevelIndex(seam.save)] as LevelRef)
+        playNext(() => {
+          if (heldKeys.has(event.code)) button.pressKey(event.key)
+        })
       } else if (screen === "results" && lastLevel) {
         event.preventDefault()
         const after = LEVELS[lastLevel.level.index + 1]
@@ -928,12 +1180,35 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
       if (!menuOpen) run.update(dt, button.held(), frame)
       hud.update(now, run.sim.berriesTaken, run.metres)
       coach(run)
+    } else if (screen === "results" && run) {
+      run.update(dt, false, frame)
     } else if (attract && !attract.scenery) {
       attract.update(dt, false, frame)
     }
+    if (arcade.settings.pilot) pilotScreens(dt)
     draw()
     govern(now)
   })
+
+  /** The game playing itself (`settings.pilot`): it reads a card as long as a child would, then goes on. */
+  let pilotWait = 0
+  const pilotScreens = (dt: number) => {
+    if (screen === "play" || arcade.over) {
+      pilotWait = 0
+      return
+    }
+    pilotWait += dt
+    if (pilotWait < 2.2) return
+    pilotWait = 0
+    // Two levels, then an endless flight, over and over.
+    if (pilotRuns > 0 && pilotRuns % 3 === 2 && screen !== "home") startEndless()
+    else if (screen === "revive") endRun()
+    else if (screen === "results" && lastLevel) {
+      const after = LEVELS[lastLevel.level.index + 1]
+      if (after) startLevel(after)
+      else startEndless()
+    } else startLevel(nextUp())
+  }
 
   function applySettings(): void {
     const el = document.documentElement
@@ -958,15 +1233,11 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
   arcade.on("problems", () => {
     if (screen === "results") showResults(true)
   })
-  arcade.on("warning", (seconds) => {
-    if (seconds === 60 && screen === "play") hud.say("Almost time!", performance.now(), 3000)
-  })
   arcade.on("clock", () => {
-    if (arcade.clock.grace && screen === "play") hud.say("Last swing, finish it!", performance.now(), 3500)
+    if (arcade.clock.grace && screen === "play") hud.say(run?.kind.kind === "level" && placeIn(run.kind.level) ? "Your place is kept!" : "Lovely flying!", performance.now(), 3500)
   })
   arcade.on("pause", () => {
     button.release()
-    sound.hush()
     document.documentElement.setAttribute("data-paused", "")
   })
   arcade.on("resume", () => {
@@ -976,20 +1247,19 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
     const r = run
     if (r && !r.banked) {
       r.banked = true
-      seam.bank(r.sim.berriesTaken)
-      if (r.kind.kind === "endless" && seam.inRound) {
-        const best = seam.finishRun(r.metres, 0, r.revives)
-        lastRun = { metres: r.metres, berries: r.sim.berriesTaken, best }
-      } else if (r.kind.kind === "level" && r.sim.mode === "done" && seam.inRound) {
-        const s = r.sim
-        seam.finishLevel(r.kind.level, s.dropsTaken, 0, s.endTick - s.startTick)
+      const s = r.sim
+      bankBerries(r)
+      // The drops were kept as they were taken, the pad to go on from as it was reached, a finish as it was made.
+      keepPlace(r)
+      if (r.kind.kind === "endless" && seam.inRound) seam.finishRun(r.metres, 0, r.revives)
+      else if (r.kind.kind === "level" && s.started && !placeIn(r.kind.level)) {
+        seam.place({ level: r.kind.level.index, perch: 0, drops: s.dropsTaken, berries: 0, ticks: 0, falls: 0 })
       }
     }
     seam.endRound(0)
     seam.timeUp()
     closeMenu()
     button.release()
-    sound.hush()
     hud.hide()
     if (r && screen === "play") {
       r.scenery = true
@@ -1000,7 +1270,7 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
 
   // ─── Start ─────────────────────────────────────────────────────────────────
 
-  new ResizeObserver(resize).observe(canvas)
+  new ResizeObserver(() => resize()).observe(canvas)
   applySettings()
   resize()
   if (stress) {
@@ -1008,6 +1278,7 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
     begin({ kind: "stress", seed: 4242 })
     return
   }
+  music.start("title")
   showHome()
 
   void (async () => {

@@ -22,8 +22,32 @@ export type Break =
   | "frame-rate-idle"
   /** Light in script, heavy in drawing: a hundred and twenty blended layers a frame. */
   | "frame-rate-draw"
+  /** Nothing on its title moves. */
+  | "idle-life"
+  /** Any key but Space or Enter ends the round and leaves a screen no tap leaves. */
+  | "monkey"
+  /** Never makes a sound. */
+  | "sound"
+  /** Sends the speaker twice what it can play. */
+  | "sound-clip"
+  /** Keeps everything it ever drew. */
+  | "soak"
+  /** Loads its save over with a new child's hat. */
+  | "reload"
+  /** The same fault in a hat no random play could win: only a full save shows it. */
+  | "reload-full"
+  /** Plays, and stores, before its save has loaded. */
+  | "reload-slow"
+  /** Takes every repeat of a held key for a press; its rounds last a second. */
+  | "held"
+  /** A button 30 px high that no one excused. */
+  | "targets"
+  /** Says it plays itself, and waits for a tap. */
+  | "pilot"
 
 const ROUND_SECONDS = 20
+/** The fixtures whose rounds are shorter. */
+const ROUND: Partial<Record<Break, number>> = { "frame-rate-idle": 1, held: 1, reload: 6, "reload-slow": 6 }
 
 export async function startFixture(broken: Break): Promise<void> {
   const root = document.getElementById("app")
@@ -33,6 +57,8 @@ export async function startFixture(broken: Break): Promise<void> {
   if (broken === "reduced-motion" && arcade.settings.reducedMotion) throw new Error("this game cannot draw without motion")
 
   const canvas = document.createElement("canvas")
+  // Focusable, as a game played with keys may be: still the stage, not a control.
+  canvas.tabIndex = 0
   root.replaceChildren(canvas)
   if (broken === "viewports") {
     const button = document.createElement("button")
@@ -40,6 +66,15 @@ export async function startFixture(broken: Break): Promise<void> {
     button.style.cssText = "position:absolute;left:340px;top:12px;width:120px;height:44px"
     root.append(button)
   }
+  const small = (label: string, left: number) => {
+    const button = document.createElement("button")
+    button.textContent = label
+    button.style.cssText = `position:absolute;left:${left}px;top:calc(var(--arcade-safe-top) + 48px);width:60px;height:30px;padding:0`
+    root.append(button)
+  }
+  // One its game.json excuses, in every fixture that does; one it does not.
+  if (broken === "fine") small("Tiny", 16)
+  if (broken === "targets") small("Hint", 96)
   const context = canvas.getContext("2d")
   if (!context) throw new Error("fixture: no 2D canvas")
   const ctx: CanvasRenderingContext2D = context
@@ -47,6 +82,31 @@ export async function startFixture(broken: Break): Promise<void> {
   let playing = false
   let t = 0
   let started = 0
+  let stuck = false
+  let nextNote = 0
+  const kept: number[][] = []
+
+  // A small save: rounds played, and a hat to win.
+  let save = { rounds: 0, hat: "none" }
+  let revision = 0
+  let loaded = !arcade.saves.available
+  let wanted = false
+  const store = async () => {
+    if (!arcade.saves.available) return
+    let result = await arcade.saves.store(save, revision)
+    // Someone stored first: this one goes over it. Right only for a game that loaded.
+    if (!result.ok && result.code === "stale") result = await arcade.saves.store(save, result.save.revision)
+    if (result.ok) revision = result.revision
+  }
+  const load = async () => {
+    const result = await arcade.saves.load()
+    if (result.ok && result.save && !(broken === "reload-slow" && playing)) {
+      revision = result.save.revision
+      save = { ...save, ...(result.save.data as typeof save), ...(broken === "reload" || broken === "reload-full" ? { hat: "none" } : {}) }
+    }
+    loaded = true
+    if (wanted) begin()
+  }
   let shown = broken !== "first-frame"
   if (!shown) setTimeout(() => (shown = true), 7_000)
 
@@ -61,7 +121,8 @@ export async function startFixture(broken: Break): Promise<void> {
     ctx.fillStyle = arcade.settings.scheme === "dark" ? "#14213d" : "#e5ecf6"
     ctx.fillRect(0, 0, canvas.width, canvas.height)
     ctx.fillStyle = "#fca311"
-    const x = (canvas.width - 40) * (0.5 + 0.5 * Math.sin(t * 2))
+    const moving = broken === "idle-life" && !playing ? 0 : t
+    const x = (canvas.width - 40) * (0.5 + 0.5 * Math.sin(moving * 2))
     ctx.fillRect(x, canvas.height / 2 - 20, 40, 40)
     ctx.fillStyle = "#ffffff"
     ctx.font = "600 18px system-ui, sans-serif"
@@ -71,21 +132,24 @@ export async function startFixture(broken: Break): Promise<void> {
   const endRound = () => {
     if (!playing) return
     playing = false
-    if (broken !== "time-up") arcade.round.end(Math.floor(t))
+    const ran = Math.floor(t - started)
+    started = t
+    if (broken !== "time-up") arcade.round.end(ran)
+    // Five seconds of a round wins the hat; a round cut short wins nothing.
+    save = { rounds: save.rounds + 1, hat: ran >= 5 && broken !== "reload-full" ? "red" : save.hat }
+    void store()
   }
 
   const begin = () => {
-    if (playing || arcade.over) return
+    if (playing || stuck || arcade.over) return
+    if (!loaded && broken !== "reload-slow") {
+      // A tap before the save is in counts, once it is.
+      wanted = true
+      return
+    }
     playing = true
     started = t
     arcade.round.begin()
-    const audio = arcade.audio()
-    if (audio) {
-      const osc = audio.createOscillator()
-      osc.connect(audio.destination)
-      osc.start()
-      osc.stop(audio.currentTime + 0.05)
-    }
     if (broken === "sound-off") {
       // Its own audio, deaf to the sound setting.
       const own = new AudioContext()
@@ -98,9 +162,28 @@ export async function startFixture(broken: Break): Promise<void> {
     }
   }
 
+  /** One soft note of a tune: something sounds as long as play goes on. */
+  const note = () => {
+    const audio = broken === "sound" ? null : arcade.audio()
+    if (!audio) return
+    const osc = audio.createOscillator()
+    const gain = audio.createGain()
+    gain.gain.value = broken === "sound-clip" ? 2 : 0.1
+    osc.frequency.value = 220 * 2 ** ((Math.floor(t * 2) % 5) / 5)
+    osc.connect(gain).connect(audio.destination)
+    osc.start()
+    osc.stop(audio.currentTime + 0.3)
+  }
+
   if (broken !== "inputs") canvas.addEventListener("pointerdown", begin)
   window.addEventListener("keydown", (event) => {
+    // One press is one act: a held key repeats, and only the first counts.
+    if (event.repeat && broken !== "held") return
     if (event.key === " " || event.key === "Enter") begin()
+    else if (broken === "monkey") {
+      endRound()
+      stuck = true
+    }
   })
 
   arcade.on("clock", (clock) => {
@@ -116,10 +199,19 @@ export async function startFixture(broken: Break): Promise<void> {
   const workPerFrame = heavy ? 12 * BASELINE_ROUNDS : 0
   const layers = broken === "frame-rate-draw" ? drawLayers(root) : null
 
+  if (!loaded) void load()
+
   const own = broken === "pause" || broken === "time-up"
   const step = (dt: number) => {
     t += dt
-    if (playing && t - started >= (broken === "frame-rate-idle" ? 1 : ROUND_SECONDS)) endRound()
+    // Playing itself: a new round a second after the last, scored by how long it ran.
+    if (arcade.settings.pilot && broken !== "pilot" && !playing && t - started >= 1) begin()
+    if (playing && t >= nextNote) {
+      nextNote = t + 0.5
+      note()
+    }
+    if (broken === "soak" && playing) kept.push(new Array<number>(Math.ceil(dt * 240_000)).fill(t))
+    if (playing && t - started >= (ROUND[broken] ?? ROUND_SECONDS)) endRound()
     if (heavy && playing) sink = baselineWork(workPerFrame, sink)
     if (layers && playing) layers(t)
     draw()

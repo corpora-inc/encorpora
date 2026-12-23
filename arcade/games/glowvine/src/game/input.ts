@@ -6,6 +6,10 @@ export type Button = {
   held(): boolean
   /** How the child last played, for the first hint. */
   readonly last: "touch" | "mouse" | "key" | null
+  /** Take a press that began before the button was listening (it started the run). */
+  press(event: PointerEvent): void
+  /** The same, for a key. */
+  pressKey(key: string): void
   /** Forget everything held (a screen change, a pause). */
   release(): void
 }
@@ -20,6 +24,9 @@ export function createButton(surface: HTMLElement, active: () => boolean, onPres
 
   const down = (event: PointerEvent) => {
     if (!active()) return
+    take(event)
+  }
+  const take = (event: PointerEvent) => {
     if (event.pointerType === "mouse" && event.button !== 0) return
     event.preventDefault()
     pointers.add(event.pointerId)
@@ -69,6 +76,11 @@ export function createButton(surface: HTMLElement, active: () => boolean, onPres
     },
     get last() {
       return last
+    },
+    press: take,
+    pressKey: (key) => {
+      keys.add(key.toLowerCase())
+      last = "key"
     },
     release: clear,
   }

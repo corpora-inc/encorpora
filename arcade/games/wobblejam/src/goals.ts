@@ -5,7 +5,7 @@
 import { type ArenaId, ARENAS } from "./sim/arenas.ts"
 import { type CastId, RIVALS } from "./sim/cast.ts"
 import { int, type Stream } from "./sim/rng.ts"
-import { type Critter, type Event, type Mode, placeOf, score, type State, standings, TICK_HZ } from "./sim/sim.ts"
+import { type Critter, type Event, type Mode, placeOf, score, STAR, type State, standings, TICK_HZ } from "./sim/sim.ts"
 
 /** What happened in a round that the goals and the career read. */
 export class RoundLog {
@@ -21,6 +21,9 @@ export class RoundLog {
   /** The child's place at the half-way bell. */
   halfPlace = 0
   halfOf = 0
+  /** Big gold jellies the child caught, and jellies grabbed in the last rush. */
+  stars = 0
+  rushGrabs = 0
   private half = -1
 
   constructor(state: State, child: number) {
@@ -46,6 +49,9 @@ export class RoundLog {
           if (top && (top.id === e.v || score(victim) + e.k >= score(top)) && score(victim) + e.k >= 10) this.toppled += 1
         }
         if (e.v === this.child) this.bonkedBy[e.a] = (this.bonkedBy[e.a] ?? 0) + 1
+      } else if (e.t === "grab" && e.c === this.child) {
+        if (e.k === STAR) this.stars += 1
+        if (state.rush) this.rushGrabs += 1
       } else if (e.t === "splash" && e.by === this.child) this.splashedOn[e.c] = (this.splashedOn[e.c] ?? 0) + 1
     }
     if (this.halfPlace === 0 && state.phase === "play" && state.left <= this.half) {
@@ -55,7 +61,7 @@ export class RoundLog {
   }
 }
 
-export type GoalKind = "carry" | "bonks" | "pins" | "golds" | "snatch" | "rival" | "topple" | "top3" | "win" | "splash" | "dry" | "lead" | "wob"
+export type GoalKind = "carry" | "bonks" | "pins" | "golds" | "snatch" | "rival" | "topple" | "top3" | "win" | "splash" | "dry" | "lead" | "wob" | "star" | "rush"
 
 export type Goal = { readonly kind: GoalKind; readonly n: number; readonly target?: CastId }
 
@@ -77,7 +83,7 @@ export function goalText(g: Goal, arena: ArenaId): string {
     case "topple":
       return "Topple the leader"
     case "top3":
-      return "Finish top 3"
+      return `Finish top ${g.n}`
     case "win":
       return "Win the round"
     case "splash":
@@ -87,7 +93,11 @@ export function goalText(g: Goal, arena: ArenaId): string {
     case "lead":
       return `Lead ${g.n} seconds`
     case "wob":
-      return `Bonk Big Wob ${g.n} times`
+      return g.n === 1 ? "Bonk Big Wob" : `Bonk Big Wob ${g.n} times`
+    case "star":
+      return "Catch the big gold"
+    case "rush":
+      return `Grab ${g.n} in the rush`
   }
 }
 
@@ -99,39 +109,56 @@ export type GoalContext = {
   readonly against: readonly CastId[]
   /** 0 (new) to 4 (seasoned). */
   readonly tier: number
+  /** The big gold jelly falls in this round. */
+  readonly star?: boolean
 }
 
-const TIERS = {
-  carry: [8, 12, 16, 22, 28],
-  bonks: [2, 3, 4, 6, 8],
-  snatch: [3, 5, 8, 11, 14],
-  lead: [10, 15, 20, 30, 40],
-  golds: [1, 1, 2, 2, 3],
-  pins: [1, 1, 1, 2, 2],
-  wob: [2, 3, 3, 4, 5],
+/**
+ * What a seasoned child (the fifth tier) is asked for, by the way the round is
+ * played: towers against Big Wob grow twice as tall, and in Splash Out half.
+ * From forty rounds of each, played by the simulated middle child
+ * (tools/players.ts): each is met in a half to four fifths of them.
+ */
+const ASKS = {
+  scramble: { carry: 40, bonks: 7, snatch: 28, golds: 5, lead: 42, rush: 13, pins: 1, wob: 1 },
+  buddies: { carry: 45, bonks: 5, snatch: 23, golds: 4, lead: 42, rush: 15, pins: 1, wob: 1 },
+  boss: { carry: 70, bonks: 2, snatch: 52, golds: 5, lead: 42, rush: 23, pins: 1, wob: 1 },
+  splash: { carry: 23, bonks: 9, snatch: 22, golds: 2, lead: 42, rush: 9, pins: 2, wob: 1 },
 } as const
+/** The least it is ever asked for, and how much of the full ask each tier is. */
+const LEAST = { carry: 8, bonks: 2, snatch: 3, golds: 1, lead: 10, rush: 3, pins: 1, wob: 1 } as const
+const SHARE = [0.18, 0.4, 0.6, 0.8, 1] as const
 
 /** Three goals for a round, of three different kinds, fit for its mode and arena. */
 export function pickGoals(ctx: GoalContext, rng: Stream): Goal[] {
   const t = Math.max(0, Math.min(4, ctx.tier))
   const team = ctx.mode === "buddies" || ctx.mode === "boss"
+  const ask = (k: keyof typeof LEAST) => Math.max(LEAST[k], Math.round(ASKS[ctx.mode === "first" ? "scramble" : ctx.mode][k] * (SHARE[t] as number)))
   const wet = ARENAS[ctx.arena].edge !== "wall"
   const pool: Goal[] = [
-    { kind: "carry", n: TIERS.carry[t] as number },
-    { kind: "bonks", n: TIERS.bonks[t] as number },
-    { kind: "snatch", n: TIERS.snatch[t] as number },
-    { kind: "golds", n: TIERS.golds[t] as number },
+    { kind: "carry", n: ask("carry") },
+    { kind: "bonks", n: ask("bonks") },
+    { kind: "snatch", n: ask("snatch") },
+    { kind: "golds", n: ask("golds") },
   ]
-  if (ARENAS[ctx.arena].edge === "wall" || ARENAS[ctx.arena].obstacles.length > 0) pool.push({ kind: "pins", n: TIERS.pins[t] as number })
-  if (ctx.mode === "boss") pool.push({ kind: "wob", n: TIERS.wob[t] as number }, { kind: "wob", n: TIERS.wob[t] as number })
+  // With friends about, a pin is luck: it is asked for only where the child fights alone.
+  if (!team && (ARENAS[ctx.arena].edge === "wall" || ARENAS[ctx.arena].obstacles.length > 0)) pool.push({ kind: "pins", n: ask("pins") })
+  // Against the giant, whom to bonk is the point.
+  if (ctx.mode === "boss") pool.splice(1, 1)
+  if (ctx.mode === "boss") pool.push({ kind: "wob", n: ask("wob") }, { kind: "wob", n: ask("wob") })
   else if (ctx.against.length > 0) {
     const target = ctx.against[int(rng, ctx.against.length)] as CastId
     pool.push({ kind: "rival", n: 1, target })
   }
-  if (!team && ctx.mode !== "splash") pool.push({ kind: "topple", n: 1 }, { kind: "lead", n: TIERS.lead[t] as number })
-  if (!team && ctx.critters >= 5) pool.push({ kind: "top3", n: 3 })
+  if (!team && ctx.mode !== "splash") pool.push({ kind: "topple", n: 1 }, { kind: "lead", n: ask("lead") })
+  if (!team && ctx.critters >= 5) pool.push({ kind: "top3", n: t >= 3 ? 2 : 3 })
   if (t >= 2 && !team) pool.push({ kind: "win", n: 1 })
-  if (wet) pool.push({ kind: "splash", n: 1 }, { kind: "dry", n: 1 })
+  if (ctx.mode !== "first" && ctx.mode !== "splash") pool.push({ kind: "rush", n: ask("rush") })
+  if (ctx.star) pool.push({ kind: "star", n: 1 })
+  // Staying dry is a feat in Splash Out, and in the first rounds on the ice; later it asks nothing.
+  if (wet && (ctx.mode === "splash" || t <= 1)) pool.push({ kind: "dry", n: 1 })
+  // Knocking someone off takes trying: asked only where that is the game.
+  if (wet && ctx.mode === "splash") pool.push({ kind: "splash", n: 1 })
   const out: Goal[] = []
   while (out.length < 3 && pool.length > 0) {
     const g = pool.splice(int(rng, pool.length), 1)[0] as Goal
@@ -161,7 +188,7 @@ export function goalMet(g: Goal, state: State, log: RoundLog): boolean {
     case "topple":
       return log.toppled > 0
     case "top3":
-      return placeOf(state, log.child) <= 3
+      return placeOf(state, log.child) <= g.n
     case "win":
       return placeOf(state, log.child) === 1
     case "splash":
@@ -170,6 +197,10 @@ export function goalMet(g: Goal, state: State, log: RoundLog): boolean {
       return me.st.splashes === 0
     case "lead":
       return me.st.lead >= g.n * TICK_HZ
+    case "star":
+      return log.stars > 0
+    case "rush":
+      return log.rushGrabs >= g.n
     case "wob":
       return state.cs.some((c, i) => c.boss && (log.bonksOn[i] ?? 0) >= g.n)
   }

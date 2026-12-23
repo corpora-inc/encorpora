@@ -18,12 +18,14 @@
 import type { Arcade, Json, ProblemOutcome } from "../../../../kit/src/index.ts"
 import { GOAL_PEARLS } from "../core/goals.ts"
 import type { LevelRef } from "../core/levels.ts"
-import { addFriend, emptySave, meetGoal, mergeSaves, readSave, recordDaily, recordWin, type Resume, type SaveData, turnGoals } from "../save.ts"
+import type { Mode } from "../core/game.ts"
+import { type Treasure, treasuresAt } from "../core/treasures.ts"
+import { addFriend, ASIDE_MOST, copySave, dropFriend, emptySave, friendsFreed, meetGoal, mergeSaves, readSave, recordDaily, recordWin, type Resume, type SaveData, turnGoals } from "../save.ts"
 import { findItem, has, type Item, ITEMS, itemKey, nextGift, type Shelf } from "../wardrobe.ts"
 
 export type Offer = "chest" | "revive"
 
-/** Wins between offers of a treasure clam. */
+/** Pools won, over however many visits, before a treasure clam comes. It stays on each card until it is answered. */
 export const CHEST_EVERY = 3
 /** A clam with nothing left to give gives pearls instead. */
 export const CHEST_PEARLS = 5
@@ -31,6 +33,8 @@ export const CHEST_PEARLS = 5
 export const POINTS_PER_PEARL = 400
 
 const KEEP_WAITS_MS = [500, 1000, 2000, 4000, 8000, 15000]
+/** A save the host could not take is tried this many times more; one with a purchase in it, until it is kept. */
+const RETRIES = 4
 
 export type ShopItem = {
   readonly item: Item
@@ -61,6 +65,8 @@ export class Seam {
   private readonly arcade: Arcade
   private readonly wait: (ms: number) => Promise<void>
   private revision = 0
+  /** The last save this one and the host had in common: what a merge measures this visit against. */
+  private base: SaveData = emptySave()
   private loaded = false
   private readonly loading: Promise<void>
   private markLoaded: () => void = () => {}
@@ -68,7 +74,6 @@ export class Seam {
   private draining: Promise<void> | null = null
   private readonly unkept = new Set<string>()
   private roundOpen = false
-  private sinceChest = 0
   private asking = false
   private buying = false
   /** The clam on the results card, not yet opened. */
@@ -91,7 +96,7 @@ export class Seam {
       const loaded = await this.arcade.saves.load()
       if (!loaded.ok) console.error(`[tidebloom] the save could not be loaded (${loaded.code})`)
       else if (loaded.save) {
-        this.save = mergeSaves(this.save, readSave(loaded.save.data))
+        this.meet(readSave(loaded.save.data))
         this.revision = Math.max(this.revision, loaded.save.revision)
         changed = true
       }
@@ -102,6 +107,12 @@ export class Seam {
       this.markLoaded()
     }
     return changed
+  }
+
+  /** The host's save, with what this visit has done laid over it. */
+  private meet(theirs: SaveData): void {
+    this.save = mergeSaves(this.save, theirs, this.base)
+    this.base = copySave(theirs)
   }
 
   get isLoaded(): boolean {
@@ -134,7 +145,7 @@ export class Seam {
         tries = 0
         continue
       }
-      if (this.unkept.size === 0) return
+      if (this.unkept.size === 0 && tries >= RETRIES) return
       this.dirty = true
       await this.wait(KEEP_WAITS_MS[Math.min(tries, KEEP_WAITS_MS.length - 1)] as number)
       tries += 1
@@ -148,13 +159,14 @@ export class Seam {
         const result = await this.arcade.saves.store(data as unknown as Json, this.revision)
         if (result.ok) {
           this.revision = Math.max(this.revision, result.revision)
+          this.base = data
           return data
         }
         if (result.code !== "stale") {
           console.error(`[tidebloom] the save was not kept (${result.code})`)
           return null
         }
-        this.save = mergeSaves(this.save, readSave(result.save.data))
+        this.meet(readSave(result.save.data))
         this.revision = Math.max(this.revision, result.save.revision)
       }
       console.error("[tidebloom] the save was not kept (stale three times)")
@@ -167,9 +179,27 @@ export class Seam {
 
   // ─── A puzzle in progress ──────────────────────────────────────────────────
 
-  keepResume(resume: Resume | null): void {
-    this.save.resume = resume
+  /** A pool in progress into the save, or out of it. */
+  keep(mode: Mode, pool: Resume | null): void {
+    const { save } = this
+    const before = save.pools[mode]
+    // Another level part way is put aside, not lost.
+    if (pool?.mode === "level") {
+      if (before?.mode === "level" && before.level !== pool.level) save.aside = [before, ...save.aside]
+      save.aside = save.aside.filter((r) => r.level !== pool.level).slice(0, ASIDE_MOST)
+    }
+    save.pools[mode] = pool
+    if (pool) save.last = mode
+    else if (save.last === mode) save.last = null
     void this.store()
+  }
+
+  /** A level part way is let go, wherever it was kept; the others stay. */
+  forget(level: number): void {
+    const { save } = this
+    save.aside = save.aside.filter((r) => r.level !== level)
+    if (save.pools.level?.mode === "level" && save.pools.level.level === level) this.keep("level", null)
+    else void this.store()
   }
 
   // ─── Rounds ────────────────────────────────────────────────────────────────
@@ -190,12 +220,22 @@ export class Seam {
     return this.roundOpen
   }
 
-  /** Friends freed join the cove at once, and pearls picked up are kept, whatever ends the puzzle. */
-  bank(friends: readonly number[], pearls: number): void {
+  /** Friends freed join the cove at once, and pearls picked up are kept, whatever ends the puzzle. The treasures that brings to the cove. */
+  bank(friends: readonly number[], pearls: number): Treasure[] {
+    const had = treasuresAt(friendsFreed(this.save)).length
     for (const f of friends) addFriend(this.save, f)
     this.visit.friends += friends.length
     if (pearls > 0) this.save.pearls = Math.min(9999, this.save.pearls + pearls)
     if (friends.length > 0 || pearls > 0) void this.store()
+    return treasuresAt(friendsFreed(this.save)).slice(had)
+  }
+
+  /** What a move brought, given back when the move is undone. */
+  unbank(friends: readonly number[], pearls: number): void {
+    for (const f of friends) dropFriend(this.save, f)
+    this.visit.friends = Math.max(0, this.visit.friends - friends.length)
+    this.save.pearls = Math.max(0, this.save.pearls - pearls)
+    void this.store()
   }
 
   spendPearl(): boolean {
@@ -210,32 +250,35 @@ export class Seam {
     const result = recordWin(this.save, level.index, shells, moves)
     const pearls = shells
     this.save.pearls = Math.min(9999, this.save.pearls + pearls)
-    this.save.resume = null
+    this.forget(level.number)
+    this.save.clam = Math.min(99, this.save.clam + 1)
     this.visit.won += 1
     this.visit.shells += result.newShells
     void this.store()
     if (!this.arcade.over) this.arcade.report("level-finished", { level: level.number, shells, moves: Math.min(999, moves) })
     this.endRound(shells)
-    this.sinceChest += 1
     return { newShells: result.newShells, pearls }
   }
 
-  /** A level not won (out of moves, no room, or left): its round ends with nothing. */
-  loseLevel(): void {
-    this.save.resume = null
+  /** An endless run put away for later: its points so far are the round's, and a best is a best. */
+  parkRun(score: number): void {
+    const s = Math.max(0, Math.floor(score))
+    if (s > this.save.best) this.save.best = s
+    this.visit.best = Math.max(this.visit.best, s)
     void this.store()
-    this.endRound(0)
+    this.endRound(s)
   }
 
   /** An endless run is over. Whether it is a new best, and the pearls it earned. */
-  finishRun(score: number): { best: boolean; pearls: number } {
+  finishRun(score: number, carried = false): { best: boolean; pearls: number } {
     const s = Math.max(0, Math.floor(score))
-    const best = s > this.save.best
+    // A run put away and come back to has stored its own best already.
+    const best = s > this.save.best || (carried && s > 0 && s === this.save.best)
     if (best) this.save.best = s
     this.save.runs += 1
     const pearls = Math.floor(s / POINTS_PER_PEARL)
     this.save.pearls = Math.min(9999, this.save.pearls + pearls)
-    this.save.resume = null
+    this.keep("endless", null)
     turnGoals(this.save)
     this.visit.best = Math.max(this.visit.best, s)
     void this.store()
@@ -257,17 +300,19 @@ export class Seam {
     const { first } = recordDaily(this.save, day, shells)
     const pearls = first ? 3 : 0
     this.save.pearls = Math.min(9999, this.save.pearls + pearls)
-    this.save.resume = null
+    this.keep("daily", null)
+    this.save.clam = Math.min(99, this.save.clam + 1)
     this.visit.daily += 1
     void this.store()
     if (!this.arcade.over) this.arcade.report("daily", { shells, moves: Math.min(999, moves) })
     this.endRound(shells)
-    this.sinceChest += 1
     return { first, pearls }
   }
 
+  /** The visit is over: whatever it did is stored, a store that failed before among it. */
   timeUp(): void {
     this.pending = null
+    void this.store()
   }
 
   // ─── Offers ────────────────────────────────────────────────────────────────
@@ -276,11 +321,10 @@ export class Seam {
     return this.arcade.problems.available && !this.arcade.over && !this.arcade.clock.grace && !this.asking
   }
 
-  /** After a win: a treasure clam every few wins, if problems can be asked. */
+  /** After a win: a treasure clam once enough pools are won, if problems can be asked. */
   offerAfterWin(): Offer | null {
     this.pending = null
-    if (!this.canAsk || this.sinceChest < CHEST_EVERY) return null
-    this.sinceChest = 0
+    if (!this.canAsk || this.save.clam < CHEST_EVERY) return null
     this.pending = "chest"
     return "chest"
   }
@@ -312,18 +356,20 @@ export class Seam {
     }
     if (outcome !== "unavailable" && !this.arcade.over) this.arcade.report("offer", { reason: kind, outcome })
     // Answered either way, the clam is spent; declined or unavailable, it stays.
-    if (kind === "chest" && (outcome === "correct" || outcome === "incorrect")) this.pending = null
+    if (kind === "chest" && (outcome === "correct" || outcome === "incorrect")) {
+      this.pending = null
+      this.save.clam = 0
+      void this.store()
+    }
     let gift: Item | null = null
     let pearls = 0
     if (outcome === "correct" && kind === "chest") {
       this.save.chests += 1
       gift = nextGift(this.save, this.owned())
       if (gift) {
-        // Given, and worn at once: the next pool shows it.
+        // Given, not put on: what the child wears is the child's choice (the card offers it).
         this.save.gifts.push(itemKey(gift))
-        this.save[gift.shelf] = gift.id
-      }
-      else {
+      } else {
         pearls = CHEST_PEARLS
         this.save.pearls = Math.min(9999, this.save.pearls + pearls)
       }

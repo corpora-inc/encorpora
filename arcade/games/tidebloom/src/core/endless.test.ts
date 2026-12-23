@@ -4,7 +4,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
-import { friendOf, GLOW, glowChance } from "./creatures.ts"
+import { friendOf, GLOW, GLOW_FROM, glowChance } from "./creatures.ts"
 import { BARNACLES_FROM, driftFor, Game, KELP_FROM } from "./game.ts"
 import { Board, SLEEPER } from "./board.ts"
 import { carefulMove } from "./players.ts"
@@ -45,8 +45,8 @@ test("a careful player's endless run still ends, after a good long while", () =>
 
 test("shimmering friends sleep only in deep endless, and are rare there", () => {
   assert.equal(glowChance(0), 0)
-  assert.equal(glowChance(1499), 0)
-  assert.ok(glowChance(1500) > 0)
+  assert.equal(glowChance(GLOW_FROM - 1), 0)
+  assert.ok(glowChance(GLOW_FROM) > 0)
   assert.ok(glowChance(1e9) <= 0.2)
   let glows = 0
   let friends = 0

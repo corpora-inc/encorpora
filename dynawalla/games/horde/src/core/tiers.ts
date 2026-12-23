@@ -7,7 +7,8 @@
  * ornament, so a child on a cheap tablet plays the same game.
  */
 
-export type TierName = "low" | "mid" | "ultra"
+/** `bare` is the arcade's, under `low`: a plain sea floor and fewer pixels, for a machine that draws without a GPU. */
+export type TierName = "bare" | "low" | "mid" | "ultra"
 
 export type Tier = {
   name: TierName
@@ -36,11 +37,31 @@ export type Tier = {
    * crowded frame costs, and the shapes read without them.
    */
   halos: boolean
+  /** The arcade's sea floor in one flat wash, for a machine that pays dearly for each pixel. */
+  plainFloor?: boolean
   /** Enemy separation neighbour budget per enemy per frame. */
   separationBudget: number
 }
 
 const TIERS: Record<TierName, Tier> = {
+  bare: {
+    name: "bare",
+    maxEnemies: 420,
+    maxBullets: 420,
+    maxParticles: 260,
+    maxNumbers: 60,
+    maxGems: 420,
+    maxInstances: 2600,
+    bloomOctaves: 0,
+    stain: false,
+    aberration: false,
+    renderScale: 0.6,
+    maxDpr: 1,
+    particleScale: 0.2,
+    halos: false,
+    plainFloor: true,
+    separationBudget: 5,
+  },
   low: {
     name: "low",
     maxEnemies: 420,
@@ -125,7 +146,13 @@ const RECOVER_MS = 20_000
 const RELAPSE_MS = 15_000
 const RECOVER_MAX_MS = 160_000
 
-const ORDER: readonly TierName[] = ["low", "mid", "ultra"]
+const ORDER: readonly TierName[] = ["bare", "low", "mid", "ultra"]
+/** A frame this long is not a hitch in the picture but a picture that is not moving. */
+const STUCK_MS = 120
+/** This many of those running, and everything that can go, goes at once. */
+const STUCK_FRAMES = 3
+/** An opening on the lowest tier: this many frames, of which nearly all must be calm, and it takes the device's own. */
+const PROOF_FRAMES = 10
 
 /**
  * A running frame-time judge. It steps down on two kinds of evidence: a slow
@@ -150,20 +177,45 @@ export class TierGovernor {
   private lastUp = Number.NEGATIVE_INFINITY
   current: TierName
   private readonly ceiling: TierName
+  private readonly floor: TierName
+  private stuck = 0
+  private proving: boolean
+  private proof: number[] = []
 
-  constructor(current: TierName) {
-    this.current = current
+  /**
+   * `floor`: the lowest it may go. `prove`: begin there, and take `current`
+   * only once the device has shown it can: a machine that cannot is never asked
+   * for minutes of drawing before anyone finds out.
+   */
+  constructor(current: TierName, floor: TierName = "low", prove = false) {
     this.ceiling = current
+    this.floor = floor
+    this.proving = prove && current !== floor
+    this.current = this.proving ? floor : current
   }
 
   /** @returns the new tier if it changed, else null. */
   sample(dtMs: number): TierName | null {
     this.clock += dtMs
+    this.stuck = dtMs > STUCK_MS ? this.stuck + 1 : 0
+    if (this.floor === "bare" && this.stuck >= STUCK_FRAMES && this.current !== this.floor) {
+      this.stuck = 0
+      return this.to(this.floor)
+    }
+    if (this.proving) {
+      this.proof.push(dtMs)
+      if (this.proof.length < PROOF_FRAMES) return null
+      const calm = this.proof.filter((ms) => ms <= LONG_MS).length
+      this.proof = []
+      if (calm < PROOF_FRAMES - 2) return null
+      this.proving = false
+      return this.to(this.ceiling)
+    }
     if (++this.seen <= WARM_FRAMES) return null
 
     // The burst: long frames add their time, good ones take back twice theirs.
-    this.burst = dtMs > LONG_MS ? this.burst + dtMs : Math.max(0, this.burst - 2 * dtMs)
-    if (this.burst >= BURST_MS && this.current !== "low") return this.step(-1)
+    this.burst = dtMs > LONG_MS ? this.burst + Math.min(250, dtMs) : Math.max(0, this.burst - 2 * dtMs)
+    if (this.burst >= BURST_MS && this.current !== this.floor) return this.step(-1)
 
     // The calm, for coming back up.
     if (dtMs > LONG_MS) this.calm = 0
@@ -187,12 +239,16 @@ export class TierGovernor {
     this.filled = 0
 
     if (p90 > 26 && this.current === "ultra") return this.step(-1)
-    if (p90 > 30 && this.current === "mid") return this.step(-1)
+    if (p90 > 30 && this.current !== "ultra" && this.current !== this.floor) return this.step(-1)
     return null
   }
 
   private step(by: -1 | 1): TierName {
-    const next = ORDER[ORDER.indexOf(this.current) + by] as TierName
+    return this.to(ORDER[ORDER.indexOf(this.current) + by] as TierName)
+  }
+
+  private to(next: TierName): TierName {
+    const by = ORDER.indexOf(next) - ORDER.indexOf(this.current)
     if (by < 0 && this.clock - this.lastUp < RELAPSE_MS) this.recoverMs = Math.min(RECOVER_MAX_MS, this.recoverMs * 2)
     if (by > 0) this.lastUp = this.clock
     this.current = next

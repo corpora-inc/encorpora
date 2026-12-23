@@ -1,377 +1,280 @@
-// Every sound is synthesized: no audio files. Jellies squelch higher as a
-// tower grows, a bonk boings, a pinned bonk thwacks, the bell rings. A small
-// bouncy tune plays under a round and quickens in the last rush. The kit owns
-// the AudioContext: it is suspended while paused, while sound is off and
-// after time is up, so nothing here watches for those.
+// What the game sounds like. The music and every sound of the hand are one
+// score, "The Jelly Nine" (arcade/parts/music/scores/wobblejam.ts): a wobbling
+// band in nine, a key and a front player for each arena, and jellies that
+// squelch in the key of the moment, higher as the tower grows. This file says
+// to the score where the child is (`mood`) and what has just happened (the
+// rest). The kit owns the AudioContext: suspended while paused, while sound is
+// off and after time is up, so nothing here watches for those.
 
-const SCALE = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24]
-const ROOT = 330 // E4
-const hz = (step: number, root = ROOT) => root * 2 ** ((SCALE[Math.max(0, Math.min(SCALE.length - 1, step))] as number) / 12)
-const semi = (n: number, root = ROOT) => root * 2 ** (n / 12)
+import type { Arcade } from "../../../../kit/src/index.ts"
+import { Music } from "../../../../parts/music/index.ts"
+import { SCORE } from "../../../../parts/music/scores/wobblejam.ts"
+import type { ArenaId } from "../sim/arenas.ts"
 
-/** The tune: bass and a hop of a melody, a bar of eight eighths each. */
-const BASS = [0, -5, -3, -5, 0, -5, 2, -1]
-const MELODY: (number | null)[][] = [
-  [4, null, 7, null, 9, 7, null, 4],
-  [2, null, 4, 7, null, 4, 2, null],
-  [4, null, 7, null, 12, 9, null, 7],
-  [9, 7, 4, null, 2, null, 0, null],
-]
+/** Where the child is. `calm` to `danger` are inside a round, by how it is going. */
+export type ScoreState =
+  | "title"
+  | "shelf" // Pick, the book, the wardrobe
+  | "count" // three, two, one
+  | "calm" // play, nothing pressing
+  | "lead" // the child is ahead
+  | "tense" // it is close, late in the round
+  | "danger" // someone is winding up at the child
+  | "rush" // the last seconds
+  | "bubble" // out of Splash Out, floating
+  | "offer" // a card or the menu over the round, or a problem open
+  | "won"
+  | "lost"
+  | "friend" // a duel won: a friend for good
+  | "end"
+
+/** The state for what is on screen. `busy`: a problem is being asked, whatever card it was asked from. */
+export function moodOf(at: { readonly screen: string; readonly busy: boolean; readonly menu: boolean; readonly tension: ScoreState; readonly ending: "won" | "lost" | "friend" }): ScoreState {
+  if (at.busy || at.screen === "revive" || at.screen === "moment") return "offer"
+  if (at.screen === "play") return at.menu ? "offer" : at.tension
+  if (at.screen === "home") return "title"
+  if (at.screen === "results") return at.ending
+  return at.screen === "end" ? "end" : "shelf"
+}
+
+type State = keyof typeof SCORE.states & string
+type Cue = keyof typeof SCORE.cues & string
+type Effect = keyof typeof SCORE.sounds & string
+/** The score, playing: what this file asks of it. */
+export type Band = Pick<Music<State, Cue, Effect>, "to" | "set" | "cue" | "sound" | "stop">
+
+/** How full the band plays, and how the round leans, for each way a round can be going. */
+const GOING: Partial<Record<ScoreState, { readonly intensity: number; readonly danger: number; readonly progress: number }>> = {
+  calm: { intensity: 0.35, danger: 0, progress: 0 },
+  lead: { intensity: 0.6, danger: 0, progress: 1 },
+  tense: { intensity: 0.75, danger: 0.4, progress: 0.5 },
+  danger: { intensity: 0.6, danger: 1, progress: 0 },
+  rush: { intensity: 1, danger: 0.4, progress: 1 },
+}
+/** How a round ended is danced once, by its own flourish, which leads into the state after it. */
+const ENDINGS: Partial<Record<ScoreState, Cue & State>> = { lost: "lost", friend: "friend" }
+/** Rungs of the harmony a sound may climb. */
+const RUNGS = 4
+const TOWER_RUNGS = 14
 
 export class Sound {
-  private ctx: AudioContext | null = null
-  private master: GainNode | null = null
-  private music: GainNode | null = null
-  private noise: AudioBuffer | null = null
-  private readonly context: () => AudioContext | null
-  private readonly enabled: () => boolean
-  private beat = 0
-  private nextBeatAt = 0
-  private playing = false
-  private tempo = 1
-  private last = new Map<string, number>()
+  private readonly band: Band | null
+  private readonly turn = new Map<string, number>()
+  private at: State | null = null
+  private danced = false
+  private readonly now = { intensity: 0.35, danger: 0, progress: 0 }
 
-  constructor(context: () => AudioContext | null, enabled: () => boolean) {
-    this.context = context
-    this.enabled = enabled
+  /** Without a band (the title's own round), nothing is said. */
+  constructor(band: Band | null) {
+    this.band = band
   }
 
-  private ready(): AudioContext | null {
-    if (!this.enabled()) return null
-    if (this.ctx) return this.ctx
-    const ctx = this.context()
-    if (!ctx) return null
-    this.ctx = ctx
-    const compressor = ctx.createDynamicsCompressor()
-    compressor.threshold.value = -14
-    compressor.ratio.value = 4
-    const master = ctx.createGain()
-    master.gain.value = 0.6
-    master.connect(compressor).connect(ctx.destination)
-    this.master = master
-    const music = ctx.createGain()
-    music.gain.value = 0.32
-    music.connect(master)
-    this.music = music
-    const buffer = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate)
-    const data = buffer.getChannelData(0)
-    let seed = 7177
-    for (let i = 0; i < data.length; i++) {
-      seed = (seed * 1103515245 + 12345) >>> 0
-      data[i] = (seed / 4294967296) * 2 - 1
+  static of(arcade: Arcade): Sound {
+    return new Sound(Music.of(arcade, SCORE))
+  }
+
+  private to(state: State): void {
+    if (this.at === state) return
+    this.at = state
+    this.band?.to(state)
+  }
+
+  /** Where the child is now. Called every frame: only a change goes on to the score. */
+  mood(state: ScoreState, arena: ArenaId): void {
+    const going = GOING[state]
+    if (going) {
+      // Leaning, not jumping; danger comes at once and leaves slowly.
+      const ease = (from: number, to: number, k: number) => from + (to - from) * k
+      this.now.intensity = ease(this.now.intensity, going.intensity, 0.05)
+      this.now.danger = ease(this.now.danger, going.danger, going.danger > this.now.danger ? 0.4 : 0.03)
+      this.now.progress = ease(this.now.progress, going.progress, 0.05)
+      this.band?.set(this.now)
+      this.danced = false
     }
-    this.noise = buffer
-    return ctx
+    if (state === "count" || state === "bubble") this.danced = false
+    if (state === "end") {
+      this.at = null
+      this.band?.stop()
+    } else if (state === "won" || state === "lost" || state === "friend") {
+      if (this.danced) this.to(state)
+      else {
+        this.danced = true
+        this.at = state
+        this.band?.cue(state === "won" ? "win" : (ENDINGS[state] ?? "lost"))
+      }
+    } else if (state === "calm" || state === "lead" || state === "tense" || state === "danger") this.to(arena)
+    else this.to(state)
   }
 
-  /** Not more than one of a kind every `gap` seconds: a crowd of jellies stays a patter, not a roar. */
-  private ok(kind: string, gap: number): boolean {
-    const ctx = this.ready()
-    if (!ctx) return false
-    const t = ctx.currentTime
-    if (t - (this.last.get(kind) ?? -1) < gap) return false
-    this.last.set(kind, t)
-    return true
+  /** The next of `n` ways to say a thing said often: never the one just used. */
+  private vary(kind: string, n: number): number {
+    const t = (this.turn.get(kind) ?? -1) + 1
+    this.turn.set(kind, t)
+    return (n % 3 === 0 ? t : t + Math.floor(t / 2)) % n
   }
 
-  private tone(freq: number, length: number, level: number, type: OscillatorType = "sine", when = 0, to?: number, out?: AudioNode | null): void {
-    const ctx = this.ready()
-    const dest = out ?? this.master
-    if (!ctx || !dest) return
-    const t = ctx.currentTime + when
-    const osc = ctx.createOscillator()
-    osc.type = type
-    osc.frequency.setValueAtTime(freq, t)
-    if (to) osc.frequency.exponentialRampToValueAtTime(to, t + length)
-    const env = ctx.createGain()
-    env.gain.setValueAtTime(0.0001, t)
-    env.gain.exponentialRampToValueAtTime(level, t + 0.008)
-    env.gain.exponentialRampToValueAtTime(0.0001, t + length)
-    osc.connect(env).connect(dest)
-    osc.start(t)
-    osc.stop(t + length + 0.05)
+  /** `pitch` 0..1, low to high; `weight` 0..1, how hard or how big. */
+  private play(name: Effect, weight = 0.5, pitch = 0.5, rungs = RUNGS): void {
+    this.band?.sound(name, { degree: Math.round(Math.max(0, Math.min(1, pitch)) * rungs), weight: Math.max(0, Math.min(1, weight)) })
   }
 
-  private hiss(from: number, to: number, length: number, level: number, q = 1, when = 0, type: BiquadFilterType = "bandpass"): void {
-    const ctx = this.ready()
-    if (!ctx || !this.master || !this.noise) return
-    const t = ctx.currentTime + when
-    const src = ctx.createBufferSource()
-    src.buffer = this.noise
-    const filter = ctx.createBiquadFilter()
-    filter.type = type
-    filter.Q.value = q
-    filter.frequency.setValueAtTime(from, t)
-    filter.frequency.exponentialRampToValueAtTime(to, t + length)
-    const env = ctx.createGain()
-    env.gain.setValueAtTime(0.0001, t)
-    env.gain.exponentialRampToValueAtTime(level, t + Math.min(0.02, length / 3))
-    env.gain.exponentialRampToValueAtTime(0.0001, t + length)
-    src.connect(filter).connect(env).connect(this.master)
-    src.start(t, (this.beat * 0.137) % 0.5)
-    src.stop(t + length + 0.05)
+  /** Something a rival did, far from the child's own hand: small. */
+  private far(pitch: number): void {
+    this.play("far", 0.4, pitch, TOWER_RUNGS)
   }
 
   // ─── Play ──────────────────────────────────────────────────────────────────
 
-  /** A jelly lands on a tray: a squelch, higher as the tower grows. */
+  /** A jelly lands on a tray: a squelch, higher as the tower grows; a gold one rings. */
   grab(height: number, mine: boolean, gold: boolean): void {
-    if (!this.ok(mine ? "grab" : "grab-far", mine ? 0.03 : 0.12)) return
-    const level = mine ? 0.2 : 0.05
-    const base = 220 + Math.min(40, height) * 14
-    this.tone(base, 0.11, level, "sine", 0, base * 1.9)
-    this.tone(base * 0.5, 0.08, level * 0.6, "triangle", 0, base * 0.8)
-    if (gold && mine) {
-      this.tone(hz(7, ROOT * 2), 0.5, 0.12, "sine", 0.03)
-      this.tone(hz(9, ROOT * 2), 0.6, 0.1, "sine", 0.09)
-    }
+    const pitch = Math.min(40, height) / 40
+    if (!mine) this.far(pitch)
+    else if (gold) this.play("gold", 1, pitch)
+    // The rung is the tower's; a small step about it keeps a run of grabs from hammering one note.
+    else this.play("grab", 0.4 + this.vary("grab", 3) * 0.12, pitch + (this.vary("grab-step", 3) - 1) / TOWER_RUNGS, TOWER_RUNGS)
   }
 
-  /** A wind-up starts: a rising wobble, the child's own louder. */
+  /** A wind-up starts. */
   charge(mine: boolean): void {
-    if (!this.ok(mine ? "charge" : "charge-far", 0.15)) return
-    this.tone(180, 0.6, mine ? 0.08 : 0.025, "triangle", 0, 420)
+    if (mine) this.play("wind-up", 0.5, this.vary("charge", 4) / 4)
+    else this.far(0.3)
   }
 
   dash(power: number, mine: boolean): void {
-    if (!this.ok(mine ? "dash" : "dash-far", 0.06)) return
-    this.hiss(500, 2400, 0.22, (mine ? 0.12 : 0.04) * (0.5 + power), 1.3)
+    if (mine) this.play("dash", power, power)
+    else this.far(0.15)
   }
 
   /**
-   * A bonk lands: a thump you feel, a boing, and the jellies scattering. A
-   * pin is a thwack on top, a crunch, and the crowd's gasp. Louder near the
-   * child.
+   * A bonk lands: the more jellies fly, the deeper and heavier. A pin the
+   * child is part of, or near, is the band's biggest moment. `near`: 1 is the
+   * child's own, down to 0 far away.
    */
   bonk(spilled: number, pinned: boolean, near: number): void {
-    if (!this.ok("bonk", 0.05)) return
-    const level = 0.12 + 0.18 * near
-    // The thump: a low body hit, felt more than heard.
-    this.tone(110, 0.22, level * 1.4, "sine", 0, 42)
-    this.tone(160, 0.28, level, "sine", 0.01, 520)
-    this.tone(90, 0.12, level * 0.8, "square", 0, 60)
-    this.hiss(3000, 800, 0.12, level * 0.5, 0.8)
-    if (pinned) {
-      this.tone(70, 0.45, level * 1.5, "triangle", 0.02, 32)
-      this.hiss(1500, 200, 0.35, level * 0.9, 0.6, 0.02)
-      this.hiss(5000, 1800, 0.08, level * 0.7, 2, 0)
-      // The crowd: "ooh".
-      this.tone(330, 0.55, level * 0.22, "triangle", 0.12, 250)
-      this.tone(415, 0.55, level * 0.18, "triangle", 0.13, 300)
+    if (pinned && near > 0.4) {
+      this.band?.cue("pin")
+      return
     }
-    // Jellies flying: a little scatter of blips.
-    const n = Math.min(6, spilled)
-    for (let i = 0; i < n; i++) this.tone(600 + i * 120, 0.06, 0.05 * near + 0.02, "sine", 0.04 + i * 0.03, 900 + i * 150)
+    const big = Math.min(1, spilled / 10)
+    this.play("bonk", (0.35 + big * 0.65) * (0.3 + 0.7 * near), (1 - big) * 0.5 + (this.vary("bonk", 3) - 1) * 0.25 + 0.25)
   }
 
-  /** Clank's shell turns a bonk back: a bright clang. */
+  /** Clank's shell turns a bonk back. */
   clang(): void {
-    if (!this.ok("clang", 0.1)) return
-    this.tone(880, 0.35, 0.12, "triangle", 0, 840)
-    this.tone(1320, 0.3, 0.08, "sine", 0, 1300)
-    this.tone(120, 0.15, 0.12, "sine", 0, 60)
+    this.play("block", 0.8, 0.5 + this.vary("clang", 3) * 0.25)
   }
 
-  /** Fizz hops, Zigzag glances off a wall: a quick zip. */
+  /** Fizz hops, Zigzag glances off a wall. */
   zip(up: boolean): void {
-    if (!this.ok("zip", 0.08)) return
-    this.tone(up ? 500 : 900, 0.14, 0.08, "sine", 0, up ? 1400 : 1800)
+    this.play(up ? "hop" : "bank", 0.4, 0.4 + this.vary("zip", 3) * 0.25)
   }
 
-  /** Gloop's jam lands: a splat. */
+  /** Gloop's jam lands. */
   splat(): void {
-    if (!this.ok("splat", 0.1)) return
-    this.hiss(900, 200, 0.25, 0.12, 0.8)
-    this.tone(140, 0.2, 0.1, "sine", 0, 80)
+    this.play("jam", 0.5, this.vary("splat", 3) * 0.25)
   }
 
-  /** Something is about to happen: the big gold jelly's chime, rain's patter, the squeeze's creak. */
+  /** Something is about to happen. */
   soon(kind: "rain" | "star" | "squeeze"): void {
-    if (kind === "star") for (const [i, st] of [0, 4, 7, 12].entries()) this.tone(hz(st, ROOT * 2), 0.5, 0.09, "sine", i * 0.09)
-    else if (kind === "rain") for (let i = 0; i < 8; i++) this.tone(900 + ((i * 377) % 600), 0.05, 0.04, "sine", i * 0.11, 700)
-    else this.tone(140, 0.9, 0.1, "sawtooth", 0, 110)
+    this.band?.cue(`soon-${kind}`)
   }
 
-  /** Big Wob gets cross: a rumble. */
+  /** Big Wob gets cross. */
   growl(): void {
-    this.tone(55, 0.9, 0.3, "sawtooth", 0, 40)
-    this.hiss(400, 120, 0.8, 0.12, 0.6)
+    this.band?.cue("cross")
   }
 
   clash(): void {
-    if (!this.ok("clash", 0.1)) return
-    this.tone(300, 0.15, 0.12, "triangle", 0, 150)
-    this.tone(400, 0.12, 0.08, "triangle", 0.01, 200)
+    this.play("clash", 0.5, this.vary("clash", 4) * 0.25)
   }
 
   shrug(): void {
-    if (!this.ok("shrug", 0.1)) return
-    this.tone(90, 0.25, 0.16, "sine", 0, 70)
+    this.play("shrug", 0.4, this.vary("shrug", 3) * 0.25)
   }
 
+  /** A jelly slides off a tower steered too hard. */
   topple(mine: boolean): void {
-    if (!this.ok("topple", 0.1)) return
-    const level = mine ? 0.14 : 0.05
-    for (let i = 0; i < 4; i++) this.tone(500 - i * 70, 0.09, level, "triangle", i * 0.05, 400 - i * 70)
+    if (mine) this.play("wobble", 0.5, 0.25 + this.vary("topple", 4) * 0.2)
+    else this.far(0.5)
   }
 
   splash(water: boolean, mine: boolean): void {
-    const level = mine ? 0.2 : 0.08
-    if (water) {
-      this.hiss(2000, 300, 0.6, level, 0.7)
-      this.tone(500, 0.4, level * 0.5, "sine", 0, 150)
-    } else {
-      this.hiss(3000, 800, 0.7, level * 0.8, 0.5)
-      this.tone(700, 0.6, level * 0.4, "sine", 0, 250)
-    }
+    this.play(water ? "splash" : "fall", mine ? 1 : 0.4, this.vary("splash", 4) * 0.25)
+  }
+
+  /** A bubble's puff. */
+  puff(power: number): void {
+    this.play("puff", power, 1 - power)
   }
 
   back(mine: boolean): void {
-    this.tone(300, 0.18, mine ? 0.12 : 0.04, "triangle", 0, 700)
+    if (mine) this.play("back", 0.6, 0.4 + this.vary("back", 3) * 0.25)
+    else this.far(0.7)
   }
 
   bump(): void {
-    if (!this.ok("bump", 0.08)) return
-    this.tone(220, 0.22, 0.12, "sine", 0, 500)
+    this.play("bump", 0.5, this.vary("bump", 5) * 0.25)
   }
 
   whomp(): void {
-    if (!this.ok("whomp", 0.12)) return
-    this.tone(120, 0.2, 0.14, "triangle", 0, 70)
+    this.play("whomp", 0.5, 0.2)
   }
 
   stomp(): void {
-    this.tone(60, 0.5, 0.3, "sine", 0, 35)
-    this.hiss(800, 120, 0.5, 0.18, 0.6)
+    this.band?.cue("stomp")
   }
 
   gust(phase: 0 | 1 | 2): void {
-    if (phase === 1) this.hiss(300, 700, 1.5, 0.04, 0.6)
-    else if (phase === 2) this.hiss(500, 1500, 2.4, 0.09, 0.5)
+    if (phase > 0) this.play(phase === 1 ? "wind-soon" : "wind", phase / 2)
   }
 
+  /** The spoon is about to turn the other way. */
   flip(): void {
-    for (let i = 0; i < 5; i++) this.tone(900, 0.03, 0.05, "square", i * 0.06, 700)
+    this.play("spoon-turns", 0.4)
   }
 
+  /** A jelly lands on the floor. */
   land(): void {
-    if (!this.ok("land", 0.09)) return
-    this.tone(380, 0.07, 0.03, "sine", 0, 260)
+    this.play("land", 0.3, this.vary("land", 5) * 0.25)
   }
 
+  /** Three, two, one climb to the go. */
   count(n: number): void {
-    this.tone(n > 0 ? 520 : 1040, n > 0 ? 0.16 : 0.4, 0.14, "triangle")
+    if (n > 0) this.play("count", 0.5, 1 - n / 4)
+    else this.play("go", 0.8, 0.5)
   }
 
+  /** The last stretch: its call, which leads the band into it. */
   rush(): void {
-    ;[0, 4, 7].forEach((s, i) => {
-      this.tone(hz(s, ROOT * 2), 0.18, 0.1, "square", i * 0.08)
-    })
+    this.at = "rush"
+    this.band?.cue("rush")
   }
 
   /** The bell at the end. */
   bell(): void {
-    for (const [f, l] of [
-      [880, 0.18],
-      [1320, 0.08],
-      [1760, 0.05],
-    ] as const) {
-      this.tone(f, 1.6, l, "sine")
-      this.tone(f, 1.6, l, "sine", 0.4)
-    }
+    this.band?.cue("bell")
   }
 
   // ─── Screens ───────────────────────────────────────────────────────────────
 
-  fanfare(): void {
-    ;[0, 2, 4, 5, 7].forEach((s, i) => {
-      this.tone(hz(s), 0.3, 0.16, "triangle", i * 0.09)
-    })
-    this.tone(hz(7), 1.2, 0.16, "triangle", 0.5)
-    this.tone(hz(9), 1.2, 0.1, "sine", 0.5)
-  }
-
+  /** The i-th goal's star. */
   star(i: number): void {
-    this.tone(hz(5 + i * 2), 0.6, 0.16, "sine")
-    this.tone(hz(5 + i * 2) * 2, 0.4, 0.05, "sine", 0.02)
+    this.play("goal", 0.6, i / 3)
   }
 
   stamp(): void {
-    this.tone(140, 0.12, 0.2, "triangle", 0, 90)
-    this.hiss(1400, 500, 0.1, 0.1, 0.8)
+    this.play("stamp", 0.5)
   }
 
   good(): void {
-    ;[0, 4, 7, 12].forEach((s, i) => {
-      this.tone(semi(s), 0.6, 0.16, "sine", i * 0.07)
-    })
+    this.band?.cue("good")
   }
 
   soft(): void {
-    this.tone(semi(4), 0.5, 0.1, "sine")
-    this.tone(semi(2), 0.6, 0.08, "sine", 0.12)
+    this.band?.cue("soft")
   }
 
   click(): void {
-    this.tone(900, 0.05, 0.06, "triangle", 0, 1200)
-  }
-
-  // ─── The tune ──────────────────────────────────────────────────────────────
-
-  startMusic(): void {
-    this.playing = true
-    this.beat = 0
-    this.nextBeatAt = 0
-    this.tempo = 1
-  }
-
-  quicken(): void {
-    this.tempo = 1.18
-  }
-
-  stopMusic(): void {
-    this.playing = false
-  }
-
-  /** Each frame: schedule the tune a little ahead. */
-  tick(): void {
-    if (!this.playing) return
-    const ctx = this.ready()
-    if (!ctx || !this.music) return
-    const eighth = 60 / (118 * this.tempo) / 2
-    if (this.nextBeatAt < ctx.currentTime) this.nextBeatAt = ctx.currentTime + 0.05
-    while (this.nextBeatAt < ctx.currentTime + 0.2) {
-      const when = this.nextBeatAt - ctx.currentTime
-      const bar = Math.floor(this.beat / 8) % MELODY.length
-      const i = this.beat % 8
-      if (i % 2 === 0) this.tone(semi((BASS[(this.beat / 2) % BASS.length | 0] as number) - 12), eighth * 1.6, 0.22, "triangle", when, undefined, this.music)
-      const m = (MELODY[bar] as (number | null)[])[i]
-      if (m !== null && m !== undefined) this.tone(semi(m), eighth * 0.9, 0.1, "square", when, undefined, this.music)
-      if (i % 4 === 2) this.hissTo(when, eighth)
-      this.beat += 1
-      this.nextBeatAt += eighth
-    }
-  }
-
-  private hissTo(when: number, eighth: number): void {
-    const ctx = this.ctx
-    if (!ctx || !this.music || !this.noise) return
-    const t = ctx.currentTime + when
-    const src = ctx.createBufferSource()
-    src.buffer = this.noise
-    const filter = ctx.createBiquadFilter()
-    filter.type = "highpass"
-    filter.frequency.value = 6000
-    const env = ctx.createGain()
-    env.gain.setValueAtTime(0.0001, t)
-    env.gain.exponentialRampToValueAtTime(0.12, t + 0.005)
-    env.gain.exponentialRampToValueAtTime(0.0001, t + eighth * 0.5)
-    src.connect(filter).connect(env).connect(this.music)
-    src.start(t, 0.1)
-    src.stop(t + eighth)
-  }
-
-  hush(): void {
-    this.playing = false
+    this.play("tap", 0.4, this.vary("click", 5) * 0.25)
   }
 }

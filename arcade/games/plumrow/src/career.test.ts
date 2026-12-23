@@ -1,127 +1,19 @@
-// A hundred sessions, simulated: there is something new at every stage, the
-// first sessions are generous, and the far end is still not emptied. Wins come
-// from the measured ladder (src/core/measured.json); what each game was like
-// comes from real games played out here.
+// What a child finds new, and when, and how strong each animal is. The
+// sessions are simulated in tools/sessions.ts.
 
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
-import type { Arcade } from "../../../kit/src/index.ts"
+import { career, type Stage } from "../tools/sessions.ts"
 import { ANIMALS } from "./core/animals.ts"
 import { Position } from "./core/board.ts"
-import { type Facts, factsOf, JARS } from "./core/jars.ts"
+import { JARS } from "./core/jars.ts"
 import measured from "./core/measured.json" with { type: "json" }
-import { CHILDREN, type ChildId, playOut } from "./core/players.ts"
+import { playOut } from "./core/players.ts"
 import { PACK } from "./core/puzzles.ts"
-import { Rng } from "./core/rng.ts"
-import { rulesFor, TWISTS, type TwistId } from "./core/twists.ts"
-import { ALL_BLOSSOMS, ALL_RIBBONS, blossoms, dayBefore, goldLids, jarsFilled, nextAnimal, nextPuzzle, puzzlesSolved, ribbons, runOpen, twistOpen, WON, WON_ALONE, WON_SECOND } from "./save.ts"
+import { rulesFor } from "./core/twists.ts"
+import { ALL_BLOSSOMS, ALL_RIBBONS } from "./save.ts"
 import { ITEMS } from "./wardrobe.ts"
-import { Seam } from "./game/seam.ts"
-
-/** An Arcade with nothing: no points, no problems, no saves. All of it must come from play. */
-const bare = (): Arcade => ({
-  game: "plumrow",
-  settings: { sound: false, reducedMotion: false, scheme: "light", locale: "en-US", safeArea: { top: 0, right: 0, bottom: 0, left: 0 }, stress: false, hostClock: true },
-  avatar: null,
-  clock: { remaining: 600, rate: 1, grace: false },
-  paused: false,
-  over: false,
-  on: () => () => {},
-  round: { begin: () => {}, end: () => {} },
-  problems: { available: false, remaining: null, ask: async () => ({ outcome: "unavailable", secondsAdded: 0 }) },
-  wallet: { balance: null, price: () => null, owned: [], ownedKnown: false, spend: async () => ({ ok: false, code: "unavailable" }), award: async () => ({ ok: false, code: "unavailable" }) },
-  saves: { available: false, load: async () => ({ ok: true, save: null }), store: async () => ({ ok: false, code: "unavailable" }) },
-  report: () => {},
-  rooms: { scopes: [], join: async () => null },
-  end: () => {},
-  loop: () => () => {},
-  audio: () => null,
-})
-
-/** Real games won, by twist: what they were like. */
-function wins(twist: TwistId, count: number): Facts[] {
-  const out: Facts[] = []
-  for (let g = 0; out.length < count; g++) {
-    const p = new Position(rulesFor(twist, g))
-    const side = (g % 2) as 0 | 1
-    const foe = ANIMALS[1 + (g % 3)] as (typeof ANIMALS)[number]
-    const me = CHILDREN.middle
-    const r = side === 0 ? playOut(p, me, foe, g) : playOut(p, foe, me, g)
-    if (r === side) out.push(factsOf(p, side, { who: foe.id, twist, helped: g % 3 !== 0, winsOver: 1 }))
-  }
-  return out
-}
-const POOL = Object.fromEntries(TWISTS.map((t) => [t.id, wins(t.id, 40)])) as Record<TwistId, Facts[]>
-
-type Stage = { looks: number; jars: number; blossoms: number; puzzles: number; run: number; ribbons: number; lids: number; beaten: number }
-
-/** Sessions of five or six things: a game or two with the next animal, a twist, puzzles, the day's, a run. */
-function career(child: ChildId, sessions: number, seed: number): { at: Map<number, Stage>; news: number[] } {
-  const rng = new Rng(seed)
-  const seam = new Seam(bare(), { wait: () => Promise.resolve() })
-  const { save } = seam
-  const rate = measured.children[child] as number[]
-  const at = new Map<number, Stage>()
-  const news: number[] = []
-  let day = "2030-06-01"
-  const days: string[] = []
-  for (let i = 0; i < sessions; i++) {
-    days.unshift(day)
-    day = dayBefore(day)
-  }
-  // Nobody stays exactly as they were: a win a little likelier with each session.
-  const chance = (i: number, s: number) => Math.min(0.97, (rate[i] as number) / 100 + (Math.min(3, save.animals[(ANIMALS[i] as { id: "nodkin" }).id].r) * (i < 4 ? 0.08 : 0)) + s * 0.004)
-  for (let s = 1; s <= sessions; s++) {
-    let fresh = 0
-    const count = (n: { blossoms: number; jars: readonly number[]; looks: readonly unknown[]; twist: unknown; runOpened: boolean; met: unknown; best: boolean; ribbon: unknown; gold: readonly number[] }) => {
-      if (n.ribbon || n.gold.length || n.blossoms || n.jars.length || n.looks.length || n.twist || n.runOpened || n.met || n.best) fresh += 1
-    }
-    const game = (i: number, twist: TwistId, mode: "game" | "run"): boolean => {
-      const animal = ANIMALS[i] as (typeof ANIMALS)[number]
-      const won = rng.next() < chance(i, s)
-      const like = rng.pick(POOL[twist])
-      const facts: Facts = won ? { ...like, who: animal.id, winsOver: save.animals[animal.id].w + 1 } : { ...like, who: animal.id, won: false, shared: rng.next() < 0.04 }
-      count(seam.finishGame(facts, mode))
-      return won
-    }
-    const next = ANIMALS.findIndex((a) => a.id === nextAnimal(save))
-    game(next, "classic", "game")
-    if (rng.next() < 0.6) game(next, "classic", "game")
-    // An old friend, for the blossoms it still has.
-    const old = ANIMALS.findIndex((a, i) => i < next && (save.animals[a.id].b & (WON_SECOND | WON_ALONE)) !== (WON_SECOND | WON_ALONE))
-    if (old >= 0) game(old, "classic", "game")
-    const open = TWISTS.filter((t) => t.id !== "classic" && twistOpen(save, t.id))
-    if (open.length > 0) {
-      // One of the animals met, in a twist, where a ribbon is still to be had if there is one.
-      const pairs = open.flatMap((t) => ANIMALS.slice(0, next + 1).flatMap((_, i) => (save.twists[t.id] & (1 << i) ? [] : [[i, t.id] as const])))
-      const [i, twist] = pairs.length > 0 && rng.next() < 0.7 ? rng.pick(pairs) : [rng.int(next + 1), rng.pick(open).id]
-      game(i, twist, "game")
-    }
-    const index = nextPuzzle(save)
-    if (rng.next() < 0.75) count(seam.finishPuzzle(index, "win", 1))
-    if (s > 1 && rng.next() < 0.7) count(seam.finishDaily(days[s - 1] as string, 1))
-    if (runOpen(save) && s % 3 === 0) {
-      seam.startRun(s)
-      while (game(Math.min(8, save.run.at), "classic", "run") && save.run.at < 60) {
-        // On to the next.
-      }
-      seam.endRun()
-    }
-    news.push(fresh)
-    at.set(s, {
-      looks: ITEMS.filter((i) => seam.has(i)).length,
-      jars: jarsFilled(save),
-      blossoms: blossoms(save),
-      puzzles: puzzlesSolved(save),
-      run: save.run.best,
-      ribbons: ribbons(save),
-      lids: goldLids(save),
-      beaten: ANIMALS.filter((a) => save.animals[a.id].b & WON).length,
-    })
-  }
-  return { at, news }
-}
 
 test("the first sessions bring new things, for every kind of child", () => {
   for (const child of ["careless", "middle", "careful"] as const) {
@@ -138,7 +30,7 @@ test("a middle child still finds new things past session fifty, and the hundredt
   const stages = [1, 5, 10, 20, 50, 100]
   const runs = [1, 2, 3, 4, 5].map((seed) => career("middle", 100, seed))
   const mean = (s: number, key: keyof Stage) => runs.reduce((n, r) => n + (r.at.get(s) as Stage)[key], 0) / runs.length
-  for (const s of stages) console.log(`session ${String(s).padStart(3)}: ${(["beaten", "blossoms", "jars", "looks", "ribbons", "lids", "puzzles", "run"] as const).map((k) => `${k} ${mean(s, k).toFixed(1)}`).join(", ")}`)
+  for (const s of stages) console.log(`session ${String(s).padStart(3)}: ${(["beaten", "blossoms", "jars", "looks", "ribbons", "golds", "lids", "puzzles", "run"] as const).map((k) => `${k} ${mean(s, k).toFixed(1)}`).join(", ")}`)
   for (const key of ["blossoms", "jars", "looks", "puzzles"] as const) for (let i = 1; i < stages.length; i++) assert.ok(mean(stages[i] as number, key) >= mean(stages[i - 1] as number, key))
   assert.ok(mean(100, "looks") > mean(20, "looks"), "looks are still being earned late")
   assert.ok(mean(100, "ribbons") > mean(50, "ribbons"), "and ribbons")
@@ -171,5 +63,26 @@ test("and it still plays so: a short ladder now", () => {
       if (r !== 2 && (r === 0) === first) won += 1
     }
     assert.ok(won >= 22, `${ANIMALS[up]?.name} beat ${ANIMALS[down]?.name} ${won} of 40`)
+  }
+})
+
+test("no ten sessions in a row with nothing new before the fiftieth, for any child", () => {
+  for (const child of ["careless", "middle", "careful"] as const) {
+    for (let seed = 1; seed <= 10; seed++) {
+      let gap = 0
+      let most = 0
+      for (const n of career(child, 50, seed).news) {
+        gap = n > 0 ? 0 : gap + 1
+        most = Math.max(most, gap)
+      }
+      assert.ok(most < 10, `${child} ${seed}: ${most} sessions`)
+    }
+  }
+})
+
+test("a game that takes five is no longer than the plain game's longest", () => {
+  for (let seed = 0; seed < 40; seed++) for (const twist of ["wide", "mix"] as const) {
+    const { w, h, n } = rulesFor(twist, seed)
+    if (n === 5) assert.ok(w * h <= 45, `${w} by ${h}`)
   }
 })

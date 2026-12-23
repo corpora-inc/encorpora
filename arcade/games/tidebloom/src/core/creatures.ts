@@ -89,10 +89,14 @@ export function friendOf(id: number): Species | undefined {
 /** The friend a shimmering one is a form of. */
 export const baseOf = (id: number): number => (id >= GLOW ? id - GLOW : id)
 
+/** The endless score from which a friend may be shimmering, and the share of the day's friends that are. */
+export const GLOW_FROM = 500
+export const DAILY_GLOW = 0.07
+
 /** Endless: how often a friend that washes in is a shimmering one. None early; rarely, then less rarely, deeper in. */
 export function glowChance(score: number): number {
-  if (score < 1500) return 0
-  return Math.min(0.2, 0.04 + ((score - 1500) / 8500) * 0.16)
+  if (score < GLOW_FROM) return 0
+  return Math.min(0.2, 0.04 + ((score - GLOW_FROM) / 9500) * 0.16)
 }
 
 export const speciesByKey = (key: string): Species => {

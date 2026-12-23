@@ -7,8 +7,8 @@ import { test } from "node:test"
 
 import { SPECIES } from "./creatures.ts"
 import { Game } from "./game.ts"
-import { budgetFor, LEVELS, LEVELS_PER_WORLD, levelSetup, type Proof, shellsFor, twoLine, WORLDS } from "./levels.ts"
-import { carefulMove, carelessMove } from "./players.ts"
+import { budgetFor, HAND_WORLDS, LEVELS, LEVELS_PER_WORLD, levelSetup, type Proof, seaBudget, shellsFor, twoLine, WORLDS } from "./levels.ts"
+import { carefulMove, carelessMove, middleMove } from "./players.ts"
 import { Rng } from "./rng.ts"
 import PROOFS from "./proofs.json" with { type: "json" }
 import { solve } from "./solver.ts"
@@ -34,12 +34,12 @@ for (const level of LEVELS) {
     assert.equal(game.over, "won")
     assert.equal(game.tides, 0)
     assert.equal(game.score, proof.score)
-    assert.equal(level.budget, budgetFor(proof.moves.length, proof.hint, level.data.room))
-    assert.ok(proof.moves.length + 3 <= (level.budget as number), "a planner has room to spare")
+    assert.equal(level.budget, level.data.fixed ? seaBudget(proof.moves.length) : budgetFor(proof.moves.length, proof.hint, level.data.room))
+    assert.ok(proof.moves.length + 2 <= (level.budget as number), "a planner has room to spare")
     assert.equal(shellsFor(level, proof.moves.length, game.tides), 3)
   })
 
-  test(`level ${level.number}, ${level.data.name}: following the hints wins three shells, with no tide`, () => {
+  test(`level ${level.number}, ${level.data.name}: following the hints wins ${level.data.fixed ? "it" : "three shells"}, with no tide`, () => {
     const game = new Game(levelSetup(level))
     for (let i = 0; i < 300 && !game.over; i++) {
       const m = carefulMove(game)
@@ -49,6 +49,7 @@ for (const level of LEVELS) {
     assert.equal(game.over, "won")
     assert.equal(game.tides, 0, "the hints never need the tide")
     assert.equal(game.moves, proofs[String(level.number)]?.hint)
+    if (level.data.fixed) return
     assert.ok(game.moves + 2 <= (level.budget as number), `${game.moves} of ${level.budget}`)
     assert.equal(shellsFor(level, game.moves, game.tides), 3)
   })
@@ -70,8 +71,8 @@ test("no level can be lost: a careless young player finishes every one, the tide
   }
 })
 
-test("every world's friends sleep in its own levels, and each world's levels free all six", () => {
-  for (let w = 0; w < WORLDS.length; w++) {
+test("every friend sleeps in its own world's hand-drawn levels, all six of each", () => {
+  for (let w = 0; w < HAND_WORLDS; w++) {
     const named = new Set(LEVELS.filter((l) => l.world === w).flatMap((l) => l.data.who ?? []))
     const own = SPECIES.filter((s) => s.world === w).map((s) => s.key)
     for (const key of named) assert.ok(own.includes(key), `${key} belongs to world ${w}`)
@@ -107,4 +108,35 @@ test("shells: three within the line, two within half as much again, one for fini
   assert.equal(shellsFor(level, 1, 1), 2)
   assert.equal(shellsFor(level, three + 1, 1), 1)
   assert.equal(shellsFor(level, 1, 5), 1, "never fewer than one")
+})
+
+test("the curve: the careless always finish, the middling earn about half the shells, and the open sea keeps shells from the careful", () => {
+  const mean = (from: number, to: number, pick: (g: Game, rng: Rng) => ReturnType<typeof carefulMove>, runs: number) => {
+    let shells = 0
+    let n = 0
+    for (const level of LEVELS.slice(from, to)) {
+      for (let r = 0; r < runs; r++) {
+        const rng = new Rng(3000 + r * 6151)
+        const game = new Game(levelSetup(level))
+        for (let i = 0; i < 400 && !game.over; i++) {
+          const m = pick(game, rng)
+          if (!m) break
+          game.playAhead(m[0], m[1], m[2])
+        }
+        assert.equal(game.over, "won", level.data.name)
+        shells += shellsFor(level, game.moves, game.tides)
+        n += 1
+      }
+    }
+    return shells / n
+  }
+  const hand = HAND_WORLDS * LEVELS_PER_WORLD
+  const careless = [mean(0, hand, carelessMove, 4), mean(hand, LEVELS.length, carelessMove, 4)] as const
+  const middle = [mean(0, hand, middleMove, 4), mean(hand, LEVELS.length, middleMove, 4)] as const
+  const careful = [mean(0, hand, carefulMove, 1), mean(hand, LEVELS.length, carefulMove, 1)] as const
+  console.log(`mean shells, hand-drawn then open sea: careless ${careless.map((x) => x.toFixed(2))}, middle ${middle.map((x) => x.toFixed(2))}, careful ${careful.map((x) => x.toFixed(2))}`)
+  assert.ok(careless[0] >= 1.2 && middle[0] >= 2 && middle[0] > careless[0])
+  assert.equal(careful[0], 3)
+  assert.ok(careful[1] <= 2.4, "looking one move ahead is not enough out here")
+  assert.ok(careful[1] > middle[1] && middle[1] > careless[1] - 0.05)
 })

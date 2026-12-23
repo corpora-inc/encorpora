@@ -86,13 +86,15 @@ export function ellipseAt(g: CanvasRenderingContext2D, x: number, y: number, rx:
 }
 
 /** Names of things a child reads, in one place. */
-export const MODE_NAMES: Record<"first" | "scramble" | "buddies" | "boss" | "splash" | "daily", string> = {
+export const MODE_NAMES: Record<"first" | "scramble" | "buddies" | "boss" | "splash" | "daily" | "duel" | "cup", string> = {
   first: "First round",
   scramble: "Scramble",
   buddies: "Buddies",
   boss: "Big Wob",
   splash: "Splash Out",
   daily: "Daily",
+  duel: "Duel",
+  cup: "Jam Cup",
 }
 
 export const PERK_NAMES: Record<Perk, string> = {
@@ -121,6 +123,8 @@ export const MODIFIER_NAMES: Record<Modifier, string> = {
   quick: "Quick bonks",
   steady: "Steady towers",
   breezy: "Breezy",
+  tiny: "Tiny",
+  moon: "Moon day",
 }
 
 /** Each rival's trick, at rank 3 (rounds 12 to 29), and how to answer it: the rivals book shows this once it is learned. */

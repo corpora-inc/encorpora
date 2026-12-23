@@ -6,10 +6,11 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 
 import type { Arcade, ArcadeEvents, Json, LoadResult, ProblemResult, SpendResult, StoreResult } from "../../../../kit/src/index.ts"
-import { emptySave } from "../save.ts"
-import { dailyFor } from "../sim/daily.ts"
-import type { Stats } from "../sim/game.ts"
-import type { JarId } from "../sim/jars.ts"
+import { emptySave, type Kept, keptJar, mergeSaves, readSave, type SaveData } from "../save.ts"
+import { dailyFor, dayKey } from "../sim/daily.ts"
+import { Game, type Stats } from "../sim/game.ts"
+import { JAR_IDS, type JarId, jarById } from "../sim/jars.ts"
+import { AGES } from "../sim/mates.ts"
 import { DRAGON, KINDS } from "../sim/kinds.ts"
 import { GIFT_ORDER, ITEMS, itemKey, SKUS } from "../wardrobe.ts"
 import { CHEST_EVERY, REVIVES_PER_RUN, Seam } from "./seam.ts"
@@ -129,7 +130,7 @@ async function ready(options: Parameters<typeof fakeArcade>[0] = {}) {
   return { ...fake, seam }
 }
 
-const stats = (over: Partial<Stats> = {}): Stats => ({ score: 0, drops: 10, merges: 4, bestChain: 1, bestStreak: 0, highest: 2, dragons: 0, powersUsed: 0, made: KINDS.map(() => 0), ...over })
+const stats = (over: Partial<Stats> = {}): Stats => ({ score: 0, drops: 10, merges: 4, bestChain: 1, bestStreak: 0, bestMatch: 0, highest: 2, dragons: 0, powersUsed: 0, made: KINDS.map(() => 0), ...over })
 const finish = (seam: Seam, jar: JarId = "pantry", s: Partial<Stats> = {}) => seam.finishRun({ jar, stats: stats(s), seconds: 61.24, daily: null })
 
 // ─── The save ────────────────────────────────────────────────────────────────
@@ -395,10 +396,11 @@ for (const config of [
 ] as const) {
   test(`wallet ${config.wallet ? "on" : "off"}, problems ${config.problems ? "on" : "off"}: everything can be had by play alone`, async () => {
     const { seam } = await ready({ ...config, balance: 0 })
-    seam.save.stars = { pantry: 7, teacup: 7, moon: 7, storm: 7 }
+    for (const id of JAR_IDS) seam.save.stars[id] = 2 ** 12 - 1
+    seam.save.streak.days = 90
     seam.save.met = 2 ** KINDS.length - 1
-    seam.save.dragons = { pantry: 1, teacup: 1, moon: 1, storm: 1 }
-    seam.save.merges = 10_000
+    for (const id of JAR_IDS) seam.save.dragons[id] = 5
+    seam.save.merges = 30_000
     for (const shelf of ["hat", "glass", "trail"] as const) {
       for (const s of seam.shop(shelf)) {
         assert.ok(s.have, `${itemKey(s.item)} earned`)
@@ -482,4 +484,252 @@ test("wearing something not had is refused", async () => {
   assert.equal(seam.wear("hat", "none"), true)
   assert.equal(seam.wearing("hat"), "none")
   assert.ok(SKUS.length > 0)
+})
+
+// ─── What the screen says is won stays won ───────────────────────────────────
+
+const lastStore = (of: (m: string) => { input: unknown }[]) => (of("save.store").at(-1) as { input: { data: SaveData } }).input.data
+
+function inPlay(score = 0): Omit<Kept, "turn"> {
+  const game = new Game({ jar: jarById("pantry"), seed: 5 })
+  game.stats.score = score
+  game.stats.drops = 40
+  return { day: "", stars: 0, best: 0, set: 0, mate: "", game: game.keep() }
+}
+
+test("a star is kept the moment it is won, with the run still going; the run's card still shows it as new", async () => {
+  const { seam, of } = await ready()
+  seam.beginRound()
+  seam.win("pantry", 0b011)
+  await seam.settled()
+  assert.equal(lastStore(of).stars["pantry"], 0b011, "closing the game now loses nothing")
+  assert.equal(seam.visit.stars, 2)
+  const result = seam.finishRun({ jar: "pantry", stats: stats({ highest: 4, bestChain: 3 }), seconds: 9, daily: null, before: { stars: 0, best: 0, set: 0 } })
+  assert.equal(result.newStars, 0b011)
+  assert.equal(seam.visit.stars, 2, "counted once")
+})
+
+test("a jar put away keeps its best and itself; its round ends with its score; finished, it is gone", async () => {
+  const { seam, of } = await ready()
+  seam.beginRound()
+  seam.putAway("pantry", inPlay(812))
+  await seam.settled()
+  assert.deepEqual(of("round.end").map((c) => c.input), [812])
+  assert.equal(of("report").length, 0, "the run has not ended")
+  const kept = lastStore(of)
+  assert.equal(kept.best["pantry"], 812)
+  assert.equal(kept.kept.pantry?.game.stats.score, 812)
+  assert.equal(seam.save.runs, 0)
+  // A new visit finds it.
+  const fake = fakeArcade()
+  fake.answers.load.push({ ok: true, save: { data: kept as unknown as Json, revision: 3 } })
+  const next = new Seam(fake.arcade, { wait: () => Promise.resolve() })
+  await next.load()
+  assert.ok(keptJar(next.save, "pantry", "2027-01-01"))
+  finish(next, "pantry", { score: 900 })
+  await next.settled()
+  assert.equal(keptJar(next.save, "pantry", "2027-01-01"), null)
+  assert.equal(next.save.turns["pantry"], 1)
+})
+
+test("a jar that was full when the game was closed is counted when the child comes back", async () => {
+  const save = emptySave()
+  const full = inPlay(500)
+  save.kept.pantry = { ...full, turn: 0, game: { ...full.game, over: true, stats: { ...full.game.stats, merges: 33, drops: 60, highest: 7 } } }
+  const fake = fakeArcade()
+  fake.answers.load.push({ ok: true, save: { data: JSON.parse(JSON.stringify(save)) as Json, revision: 3 } })
+  const seam = new Seam(fake.arcade, { wait: () => Promise.resolve() })
+  await seam.load()
+  assert.equal(seam.save.runs, 1)
+  assert.equal(seam.save.merges, 33)
+  assert.equal(seam.nestFill(), 4)
+  assert.deepEqual(seam.save.kept, {})
+})
+
+test("today's goal is kept the moment it is met", async () => {
+  const { seam, of } = await ready()
+  const today = dailyFor(new Date(2027, 0, 5))
+  assert.equal(seam.winToday(today.day, 640), true)
+  assert.equal(seam.winToday(today.day, 700), false)
+  await seam.settled()
+  assert.equal(lastStore(of).daily.done, true)
+  assert.equal(lastStore(of).streak.days, 1)
+})
+
+test("a hatched dragon comes along, grows with every run, and says so once an age", async () => {
+  const { seam } = await ready()
+  assert.equal(seam.mate, null)
+  seam.choose("storm")
+  assert.equal(seam.mate, null, "not hatched yet")
+  seam.hatched("teacup")
+  assert.equal(seam.mate, "teacup", "the first comes along by itself")
+  const grew: number[] = []
+  for (let i = 1; i <= 30; i++) {
+    const { news } = seam.finishRun({ jar: "pantry", stats: stats({ drops: 60 }), seconds: 9, daily: null, mate: "teacup" })
+    for (const n of news) if ("mate" in n) grew.push(i)
+  }
+  assert.deepEqual(grew, AGES.slice(1))
+  seam.choose("")
+  assert.equal(seam.mate, null, "it may stay home")
+})
+
+test("a run's card names what is new, once", async () => {
+  const { seam } = await ready()
+  const before = { stars: 0, best: 0, set: 0 }
+  const first = seam.finishRun({ jar: "pantry", stats: stats({ highest: 4, bestChain: 3 }), seconds: 9, daily: null, before })
+  const names = first.news.map((n) => ("item" in n ? n.item.name : "jar" in n ? n.jar : n.mate))
+  assert.deepEqual(names, ["teacup", "Party hats"], "two stars open the Teacup and earn the party hats")
+  assert.deepEqual(seam.finishRun({ jar: "pantry", stats: stats(), seconds: 9, daily: null }).news, [])
+})
+
+test("runs that fill the jar early are counted; one long run, and it starts again", async () => {
+  const { seam } = await ready()
+  const full = (drops: number) => seam.finishRun({ jar: "pantry", stats: stats({ drops }), seconds: 9, daily: null, full: true })
+  full(50)
+  full(60)
+  finish(seam, "pantry", { drops: 5 })
+  assert.equal(seam.save.short, 2, "a jar left early says nothing")
+  full(300)
+  assert.equal(seam.save.short, 0)
+})
+
+test("a power a gift gave is kept with the save until the run it starts has begun", async () => {
+  const { seam, of } = await ready()
+  for (const key of GIFT_ORDER) seam.save.gifts.push(key)
+  for (let i = 0; i < CHEST_EVERY; i++) finish(seam)
+  seam.offerAfterRun()
+  const answer = await seam.ask("chest")
+  await seam.settled()
+  assert.ok(answer?.power)
+  assert.equal(readSave(lastStore(of)).bonus, answer.power, "closing the game now loses nothing")
+  assert.equal(seam.bonusPower, answer.power)
+  seam.spendBonus()
+  await seam.settled()
+  assert.equal(lastStore(of).bonus, "")
+})
+
+test("one full nest lays one egg, and a second hatching takes no warmth", async () => {
+  const { seam } = await ready()
+  seam.save.nest = { warmth: 36, hatched: 0 }
+  assert.equal(seam.nestLays(), true)
+  const waiting = inPlay()
+  void seam.keep("pantry", { ...waiting, game: { ...waiting.game, bodies: [[9, 4, 11, 0]], egg: 0 } })
+  assert.equal(seam.nestLays(), false, "its egg is in the Pantry Jar")
+  assert.equal(seam.nestReady(), true)
+  seam.hatched("pantry", true)
+  finish(seam, "pantry", { drops: 60, highest: 8 })
+  const warm = seam.nestFill()
+  assert.ok(warm > 0)
+  seam.hatched("teacup", true)
+  assert.equal(seam.nestFill(), warm)
+})
+
+test("a dragon told to stay home stays home when another hatches, and on another device", async () => {
+  const { seam } = await ready()
+  seam.hatched("pantry")
+  seam.choose("")
+  seam.hatched("moon")
+  assert.equal(seam.mate, null)
+  const other = emptySave()
+  other.mate = "pantry"
+  assert.equal(mergeSaves(readSave(JSON.parse(JSON.stringify(seam.save))), other).mate, "home")
+})
+
+test("today's jar left overnight still counts what was made in it", async () => {
+  const save = emptySave()
+  const left = inPlay(700)
+  save.kept.daily = { ...left, day: "2020-01-01", turn: 0, game: { ...left.game, stats: { ...left.game.stats, merges: 21 } } }
+  const fake = fakeArcade()
+  fake.answers.load.push({ ok: true, save: { data: JSON.parse(JSON.stringify(save)) as Json, revision: 3 } })
+  const seam = new Seam(fake.arcade, { wait: () => Promise.resolve() })
+  await seam.load()
+  assert.equal(seam.save.merges, 21)
+  assert.deepEqual(seam.save.kept, {})
+  const today = dayKey(new Date())
+  void seam.keep("daily", { ...inPlay(450), day: today })
+  assert.deepEqual(seam.save.daily, { day: today, best: 450, done: false }, "and today's best is kept as it goes")
+})
+
+test("loading loses nothing the child had: every field of a kept save comes back as it was", async () => {
+  const save = emptySave()
+  Object.assign(save, {
+    stars: { pantry: 15 }, best: { pantry: 900 }, met: 255, made: KINDS.map((_, i) => i + 1), dragons: { moon: 2 }, merges: 321, runs: 12,
+    daily: { day: dayKey(new Date()), best: 77, done: true }, streak: { last: "2027-01-02", days: 4 }, own: ["hat-crown"], gifts: ["trail:hearts"],
+    hat: "crown", glass: "honey", trail: "hearts", chests: 3, jar: "moon", seen: 3, nest: { warmth: 50, hatched: 1 }, turns: { pantry: 2 }, mate: "moon", grown: { moon: 5 }, bonus: "pop", sinceGift: 1, short: 2,
+  })
+  save.kept.pantry = { ...inPlay(640), turn: 2 }
+  for (const [field, value] of Object.entries(save)) if (field !== "v") assert.notDeepEqual(value, (emptySave() as Record<string, unknown>)[field], `${field} is set, so that losing it would show`)
+  const fake = fakeArcade()
+  fake.answers.load.push({ ok: true, save: { data: JSON.parse(JSON.stringify(save)) as Json, revision: 9 } })
+  const seam = new Seam(fake.arcade, { wait: () => Promise.resolve() })
+  await seam.load()
+  assert.deepEqual(seam.save, save)
+  await seam.store()
+  assert.deepEqual(lastStore(fake.of), save)
+})
+
+test("the way to a gift is kept: a child who plays one run a visit reaches it, and an unopened one is offered again", async () => {
+  let data: SaveData = emptySave()
+  const visit = async () => {
+    const fake = fakeArcade()
+    fake.answers.load.push({ ok: true, save: { data: JSON.parse(JSON.stringify(data)) as Json, revision: 1 } })
+    const seam = new Seam(fake.arcade, { wait: () => Promise.resolve() })
+    await seam.load()
+    finish(seam)
+    const offer = seam.offerAfterRun()
+    await seam.settled()
+    data = lastStore(fake.of)
+    return { seam, offer }
+  }
+  assert.equal((await visit()).offer, null)
+  assert.equal((await visit()).offer, "chest")
+  const third = await visit()
+  assert.equal(third.offer, "chest", "not opened last time: still there")
+  await third.seam.ask("chest")
+  assert.equal(third.seam.save.sinceGift, 0)
+})
+
+test("a load that fails, then a stale store: every choice and count is the child's own, and this visit's is on top", async () => {
+  const save = emptySave()
+  Object.assign(save, { hat: "crown", glass: "honey", trail: "hearts", jar: "moon", own: ["hat-crown"], gifts: ["trail:hearts"], merges: 500, runs: 9, sinceGift: 1, mate: "moon", dragons: { moon: 2 }, stars: { pantry: 7 }, nest: { warmth: 10, hatched: 0 }, turns: { pantry: 3 } })
+  save.made[4] = 6
+  save.kept.teacup = { ...inPlay(640), turn: 0 }
+  const fake = fakeArcade()
+  fake.answers.load.push({ ok: false, code: "unavailable" } as LoadResult)
+  const seam = new Seam(fake.arcade, { wait: () => Promise.resolve() })
+  await seam.load()
+  const theirs = { data: JSON.parse(JSON.stringify(save)) as Json, revision: 7 }
+  fake.answers.store.push({ ok: false, code: "stale", save: theirs } as StoreResult)
+  finish(seam, "pantry", { score: 50, merges: 40, drops: 60, highest: 7 })
+  seam.save.jar = "pantry"
+  await seam.settled()
+  const kept = lastStore(fake.of)
+  for (const choice of ["hat", "glass", "trail", "mate"] as const) assert.equal(kept[choice], save[choice], choice)
+  assert.equal(kept.merges, 540)
+  assert.equal(kept.runs, 10)
+  assert.equal(kept.sinceGift, 2)
+  assert.equal(kept.made[4], 6)
+  assert.deepEqual(kept.dragons, { moon: 2 })
+  assert.equal(kept.stars["pantry"], 7)
+  assert.equal(kept.nest.warmth, 14)
+  assert.ok(kept.kept.teacup, "the jar left waiting still waits")
+  // From now on it is one save: a second stale store adds nothing twice.
+  fake.answers.store.push({ ok: false, code: "stale", save: { data: JSON.parse(JSON.stringify(kept)) as Json, revision: 9 } } as StoreResult)
+  await seam.store()
+  assert.equal(lastStore(fake.of).merges, 540)
+})
+
+test("a store the host refused is tried again, a few times, for a star as for a purchase", async () => {
+  const { seam, of, answers } = await ready()
+  const refuse = () => answers.store.push({ ok: false, code: "unavailable" } as StoreResult)
+  refuse()
+  refuse()
+  seam.win("pantry", 1)
+  await seam.settled()
+  assert.equal(of("save.store").length, 3)
+  assert.equal(lastStore(of).stars["pantry"], 1)
+  for (let i = 0; i < 50; i++) refuse()
+  seam.win("pantry", 2)
+  await seam.settled()
+  assert.ok(of("save.store").length < 15, "but not for ever")
 })

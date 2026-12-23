@@ -1,15 +1,15 @@
 // Cached pictures: creature sprites, powers, the jars' glass, the backdrops.
 // Each is drawn once for a size and kept, so a frame is mostly drawImage.
 
-import type { PowerKind } from "../sim/game.ts"
+import type { PowerKind, TrickKind } from "../sim/game.ts"
 import type { Jar, JarId } from "../sim/jars.ts"
 import { EGG } from "../sim/kinds.ts"
 import { drawBody, drawHat, drawPortrait, type HatId, SPRITE_SPAN } from "./creatures.ts"
 import { ABOVE, BELOW, type Layout, SIDE } from "./layout.ts"
 
-export const GLASS_IDS = ["clear", "honey", "frost", "starry", "rainbow"] as const
+export const GLASS_IDS = ["clear", "honey", "frost", "starry", "rainbow", "mint", "rose", "sea", "amber", "night", "gold", "dragon", "coral", "lime", "plum", "lagoon", "moonstone", "opal"] as const
 export type GlassId = (typeof GLASS_IDS)[number]
-export const TRAIL_IDS = ["sparkle", "hearts", "bubbles", "comet", "rainbow"] as const
+export const TRAIL_IDS = ["sparkle", "hearts", "bubbles", "comet", "rainbow", "petals", "snow", "stars", "confetti", "leaves", "lightning", "dragonfire", "notes", "clovers", "moons", "paws"] as const
 export type TrailId = (typeof TRAIL_IDS)[number]
 
 const TAU = Math.PI * 2
@@ -68,7 +68,7 @@ export function portrait(tier: number, R: number, hat: HatId = "none", silhouett
 
 // ─── Powers ───────────────────────────────────────────────────────────────────
 
-export const POWER_COLORS: Record<PowerKind, string> = { pop: "#ff5f8f", rainbow: "#ffd34a", shrink: "#62e6ff" }
+export const POWER_COLORS: Record<PowerKind, string> = { pop: "#ff5f8f", rainbow: "#ffd34a", shrink: "#62e6ff", flame: "#ff8a3d", petals: "#8fe08a", moonlight: "#cdd8ff", spark: "#ffe45c", honey: "#ffb93a", snow: "#d6f6ff" }
 
 /** A power's look, centred on 0,0, radius R px. */
 export function drawPower(g: CanvasRenderingContext2D, kind: PowerKind, R: number, t = 0): void {
@@ -120,6 +120,8 @@ export function drawPower(g: CanvasRenderingContext2D, kind: PowerKind, R: numbe
     g.strokeStyle = "rgba(255,255,255,0.9)"
     g.lineWidth = Math.max(1, R * 0.08)
     g.stroke()
+  } else if (kind !== "shrink") {
+    drawTrick(g, kind, R, t)
   } else {
     // A little potion: drink-me blue, a cork, a bubble.
     g.fillStyle = "#d9f6ff"
@@ -146,6 +148,87 @@ export function drawPower(g: CanvasRenderingContext2D, kind: PowerKind, R: numbe
   g.restore()
 }
 
+/** A dragon's trick: its sign on a dark medal with a bright rim, so it is never taken for magic. */
+function drawTrick(g: CanvasRenderingContext2D, kind: TrickKind, R: number, t: number): void {
+  const medal = g.createRadialGradient(-R * 0.3, -R * 0.35, 0, 0, 0, R)
+  medal.addColorStop(0, "#5b3a8c")
+  medal.addColorStop(1, "#24123f")
+  g.fillStyle = medal
+  g.beginPath()
+  g.arc(0, 0, R, 0, TAU)
+  g.fill()
+  g.strokeStyle = POWER_COLORS[kind]
+  g.lineWidth = Math.max(1.5, R * 0.13)
+  g.stroke()
+  g.fillStyle = POWER_COLORS[kind]
+  g.strokeStyle = POWER_COLORS[kind]
+  g.lineCap = "round"
+  g.lineJoin = "round"
+  const pulse = 1 + Math.sin(t * 5) * 0.05
+  g.scale(pulse, pulse)
+  g.beginPath()
+  if (kind === "flame") {
+    g.moveTo(0, -R * 0.68)
+    g.bezierCurveTo(R * 0.12, -R * 0.3, R * 0.56, -R * 0.12, R * 0.44, R * 0.28)
+    g.bezierCurveTo(R * 0.34, R * 0.66, -R * 0.34, R * 0.66, -R * 0.44, R * 0.28)
+    g.bezierCurveTo(-R * 0.5, 0, -R * 0.2, -R * 0.08, -R * 0.16, -R * 0.3)
+    g.bezierCurveTo(-R * 0.06, -R * 0.4, -R * 0.02, -R * 0.52, 0, -R * 0.68)
+    g.fill()
+    g.fillStyle = "#fff0a8"
+    g.beginPath()
+    g.ellipse(0, R * 0.3, R * 0.17, R * 0.23, 0, 0, TAU)
+    g.fill()
+  } else if (kind === "petals") {
+    // Two twins under one leaf.
+    g.arc(-R * 0.27, R * 0.2, R * 0.27, 0, TAU)
+    g.moveTo(R * 0.54, R * 0.2)
+    g.arc(R * 0.27, R * 0.2, R * 0.27, 0, TAU)
+    g.fill()
+    g.fillStyle = "#ffd1e8"
+    g.beginPath()
+    g.moveTo(-R * 0.5, -R * 0.26)
+    g.quadraticCurveTo(0, -R * 0.85, R * 0.5, -R * 0.26)
+    g.quadraticCurveTo(0, -R * 0.12, -R * 0.5, -R * 0.26)
+    g.fill()
+  } else if (kind === "moonlight") {
+    g.arc(0, 0, R * 0.58, -Math.PI * 0.62, Math.PI * 0.62, false)
+    g.quadraticCurveTo(R * 0.3, 0, -R * 0.2, -R * 0.54)
+    g.fill()
+  } else if (kind === "spark") {
+    g.moveTo(R * 0.16, -R * 0.66)
+    g.lineTo(-R * 0.38, R * 0.1)
+    g.lineTo(-R * 0.02, R * 0.1)
+    g.lineTo(-R * 0.16, R * 0.66)
+    g.lineTo(R * 0.4, -R * 0.14)
+    g.lineTo(R * 0.04, -R * 0.14)
+    g.closePath()
+    g.fill()
+  } else if (kind === "honey") {
+    g.moveTo(0, -R * 0.64)
+    g.quadraticCurveTo(R * 0.52, 0, R * 0.42, R * 0.26)
+    g.arc(0, R * 0.2, R * 0.43, 0.15, Math.PI - 0.15, false)
+    g.quadraticCurveTo(-R * 0.52, 0, 0, -R * 0.64)
+    g.fill()
+    g.fillStyle = "rgba(255,255,255,0.8)"
+    g.beginPath()
+    g.ellipse(-R * 0.16, R * 0.16, R * 0.08, R * 0.15, 0.3, 0, TAU)
+    g.fill()
+  } else {
+    g.lineWidth = R * 0.12
+    for (let i = 0; i < 3; i++) {
+      const a = (i / 3) * Math.PI + Math.PI / 6
+      const [c, d] = [Math.cos(a), Math.sin(a)]
+      g.moveTo(-c * R * 0.62, -d * R * 0.62)
+      g.lineTo(c * R * 0.62, d * R * 0.62)
+      for (const side of [-1, 1]) {
+        g.moveTo(side * c * R * 0.36, side * d * R * 0.36)
+        g.lineTo(side * c * R * 0.5 - d * R * 0.18, side * d * R * 0.5 + c * R * 0.18)
+      }
+    }
+    g.stroke()
+  }
+}
+
 // ─── The glass ────────────────────────────────────────────────────────────────
 
 type GlassLook = { tint: string; edge: string; shine: string; rim: string }
@@ -155,6 +238,19 @@ const GLASS: Record<GlassId, GlassLook> = {
   frost: { tint: "rgba(225, 245, 255, 0.3)", edge: "rgba(245, 252, 255, 0.8)", shine: "rgba(255,255,255,0.7)", rim: "rgba(255, 255, 255, 0.95)" },
   starry: { tint: "rgba(40, 40, 140, 0.4)", edge: "rgba(150, 150, 255, 0.65)", shine: "rgba(220,220,255,0.55)", rim: "rgba(190, 190, 255, 0.95)" },
   rainbow: { tint: "rgba(255, 190, 250, 0.18)", edge: "rgba(255, 255, 255, 0.6)", shine: "rgba(255,255,255,0.6)", rim: "rgba(255, 255, 255, 0.95)" },
+  mint: { tint: "rgba(90, 240, 180, 0.24)", edge: "rgba(150, 255, 215, 0.65)", shine: "rgba(235,255,245,0.6)", rim: "rgba(170, 255, 220, 0.95)" },
+  rose: { tint: "rgba(255, 110, 160, 0.24)", edge: "rgba(255, 170, 200, 0.7)", shine: "rgba(255,235,242,0.6)", rim: "rgba(255, 185, 210, 0.95)" },
+  sea: { tint: "rgba(30, 150, 210, 0.34)", edge: "rgba(90, 210, 240, 0.65)", shine: "rgba(215,250,255,0.55)", rim: "rgba(130, 230, 250, 0.95)" },
+  amber: { tint: "rgba(200, 80, 10, 0.32)", edge: "rgba(245, 140, 50, 0.7)", shine: "rgba(255,225,180,0.6)", rim: "rgba(255, 165, 80, 0.95)" },
+  night: { tint: "rgba(20, 10, 60, 0.55)", edge: "rgba(110, 90, 210, 0.75)", shine: "rgba(190,180,255,0.5)", rim: "rgba(150, 130, 245, 0.95)" },
+  gold: { tint: "rgba(255, 205, 60, 0.2)", edge: "rgba(255, 207, 74, 0.95)", shine: "rgba(255,250,215,0.75)", rim: "rgba(255, 225, 120, 1)" },
+  coral: { tint: "rgba(255, 120, 100, 0.26)", edge: "rgba(255, 165, 145, 0.75)", shine: "rgba(255,255,255,0.6)", rim: "rgba(255, 165, 145, 0.95)" },
+  lime: { tint: "rgba(170, 230, 50, 0.26)", edge: "rgba(200, 245, 100, 0.75)", shine: "rgba(255,255,255,0.6)", rim: "rgba(200, 245, 100, 0.95)" },
+  plum: { tint: "rgba(150, 60, 170, 0.26)", edge: "rgba(195, 120, 220, 0.75)", shine: "rgba(255,255,255,0.6)", rim: "rgba(195, 120, 220, 0.95)" },
+  lagoon: { tint: "rgba(20, 190, 180, 0.26)", edge: "rgba(90, 230, 215, 0.75)", shine: "rgba(255,255,255,0.6)", rim: "rgba(90, 230, 215, 0.95)" },
+  moonstone: { tint: "rgba(200, 205, 240, 0.26)", edge: "rgba(225, 230, 255, 0.75)", shine: "rgba(255,255,255,0.6)", rim: "rgba(225, 230, 255, 0.95)" },
+  opal: { tint: "rgba(235, 200, 255, 0.26)", edge: "rgba(255, 240, 255, 0.75)", shine: "rgba(255,255,255,0.6)", rim: "rgba(255, 240, 255, 0.95)" },
+  dragon: { tint: "rgba(255, 90, 60, 0.2)", edge: "rgba(255, 120, 80, 0.8)", shine: "rgba(255,230,190,0.6)", rim: "rgba(255, 180, 90, 0.95)" },
 }
 
 const WALL = 0.32
@@ -216,7 +312,23 @@ export function jarLayers(jar: Jar, glass: GlassId, scale: number): JarLayers {
   tint.addColorStop(1, look.tint)
   b.fillStyle = tint
   b.fill()
-  if (glass === "starry") {
+  if (glass === "dragon") {
+    // Scales, rising from the floor and thinning out.
+    b.save()
+    b.clip()
+    b.strokeStyle = "rgba(255, 170, 110, 0.3)"
+    b.lineWidth = Math.max(1, 0.05 * s)
+    for (let row = 0; row < 7; row++) {
+      b.globalAlpha = 1 - row / 7
+      for (let x = row % 2 ? -0.6 : 0; x < jar.width + 1; x += 1.2) {
+        b.beginPath()
+        b.arc(x * s, (jar.depth - row * 0.62) * s, 0.6 * s, Math.PI, TAU)
+        b.stroke()
+      }
+    }
+    b.restore()
+  }
+  if (glass === "starry" || glass === "night") {
     b.save()
     b.clip()
     b.fillStyle = "rgba(255,255,255,0.7)"
@@ -236,11 +348,11 @@ export function jarLayers(jar: Jar, glass: GlassId, scale: number): JarLayers {
   // A soft dark edge first, so the glass reads on a bright sky as well as a dark room.
   tracePath(f, pts, s, -0.05)
   f.lineWidth = WALL * s + Math.max(2, 0.1 * s)
-  f.strokeStyle = jar.id === "teacup" ? "rgba(150, 70, 120, 0.45)" : "rgba(10, 0, 30, 0.25)"
+  f.strokeStyle = jar.id === "teacup" || jar.id === "honey" || jar.id === "globe" ? "rgba(110, 50, 90, 0.45)" : "rgba(10, 0, 30, 0.25)"
   f.stroke()
   tracePath(f, pts, s, -0.05)
   f.lineWidth = WALL * s
-  if (glass === "rainbow") {
+  if (glass === "rainbow" || glass === "opal") {
     const rb = f.createLinearGradient(0, 0, jar.width * s, jar.depth * s)
     for (const [i, c] of ["#ff8aa0", "#ffd36a", "#8af0a8", "#7ad0ff", "#c69bff"].entries()) rb.addColorStop(i / 4, c)
     f.strokeStyle = rb
@@ -355,9 +467,9 @@ export function backdrop(jarId: JarId, jar: Jar, layout: Layout, dpr: number): H
   }
   if (jarId === "pantry") {
     const sky = g.createLinearGradient(0, 0, 0, h)
-    sky.addColorStop(0, "#2b1640")
-    sky.addColorStop(0.6, "#4a2340")
-    sky.addColorStop(1, "#2a1428")
+    sky.addColorStop(0, "#3b1f5c")
+    sky.addColorStop(0.55, "#7a3a52")
+    sky.addColorStop(1, "#4a2236")
     g.fillStyle = sky
     g.fillRect(0, 0, w, h)
     // Planks.
@@ -372,10 +484,59 @@ export function backdrop(jarId: JarId, jar: Jar, layout: Layout, dpr: number): H
     }
     // Warm candlelight behind the jar.
     const glow = g.createRadialGradient(cx, floorY - jar.depth * s * 0.55, 10, cx, floorY - jar.depth * s * 0.55, Math.max(w, h) * 0.7)
-    glow.addColorStop(0, "rgba(255, 190, 110, 0.38)")
+    glow.addColorStop(0, "rgba(255, 196, 112, 0.55)")
     glow.addColorStop(1, "rgba(255, 190, 110, 0)")
     g.fillStyle = glow
     g.fillRect(0, 0, w, h)
+    // Things on the shelf, in shadow: a crock, a bottle, a stack of bowls, a candle that lights it all.
+    const thing = (x: number, draw: (u: number) => void) => {
+      if (x < -s * 2 || x > w + s * 2) return
+      g.save()
+      g.translate(x, floorY)
+      draw(s)
+      g.restore()
+    }
+    g.fillStyle = "rgba(40, 14, 44, 0.5)"
+    const near = (jar.width / 2 + 2.4) * s
+    thing(cx - near, (u) => {
+      g.beginPath()
+      g.roundRect(-u * 1.3, -u * 3.4, u * 2.6, u * 3.4, u * 0.6)
+      g.roundRect(-u * 1.0, -u * 4.0, u * 2.0, u * 0.8, u * 0.2)
+      g.fill()
+    })
+    thing(cx - near - s * 3.4, (u) => {
+      g.beginPath()
+      g.roundRect(-u * 0.8, -u * 3.6, u * 1.6, u * 3.6, u * 0.5)
+      g.roundRect(-u * 0.32, -u * 5.6, u * 0.64, u * 2.4, u * 0.2)
+      g.fill()
+    })
+    thing(cx + near + s * 3.6, (u) => {
+      for (let i = 0; i < 3; i++) {
+        g.beginPath()
+        g.ellipse(0, -u * (0.5 + i * 0.7), u * (1.7 - i * 0.18), u * 0.55, 0, 0, Math.PI)
+        g.rect(-u * (1.7 - i * 0.18), -u * (0.62 + i * 0.7), u * (3.4 - i * 0.36), u * 0.16)
+        g.fill()
+      }
+    })
+    thing(cx + near, (u) => {
+      const halo = g.createRadialGradient(0, -u * 4.1, 0, 0, -u * 4.1, u * 4.5)
+      halo.addColorStop(0, "rgba(255, 220, 140, 0.75)")
+      halo.addColorStop(1, "rgba(255, 200, 120, 0)")
+      g.save()
+      g.fillStyle = halo
+      g.fillRect(-u * 4.6, -u * 8.7, u * 9.2, u * 9.2)
+      g.fillStyle = "#f6e3c2"
+      g.beginPath()
+      g.roundRect(-u * 0.55, -u * 3.2, u * 1.1, u * 3.2, u * 0.2)
+      g.fill()
+      g.fillStyle = "#ffd34a"
+      g.beginPath()
+      g.moveTo(0, -u * 4.7)
+      g.quadraticCurveTo(u * 0.5, -u * 3.7, 0, -u * 3.35)
+      g.quadraticCurveTo(-u * 0.5, -u * 3.7, 0, -u * 4.7)
+      g.fill()
+      g.restore()
+    })
     // The shelf.
     const shelf = g.createLinearGradient(0, floorY, 0, floorY + s * 1.4)
     shelf.addColorStop(0, "#a8673a")
@@ -466,6 +627,119 @@ export function backdrop(jarId: JarId, jar: Jar, layout: Layout, dpr: number): H
     g.fillRect(0, floorY, w, h - floorY)
     g.fillStyle = "#5a619e"
     g.fillRect(cx - (jar.width / 2 + 1.2) * s, floorY - 0.15 * s, (jar.width + 2.4) * s, 0.5 * s)
+  } else if (jarId === "honey") {
+    // A sunny meadow by the hives.
+    const sky = g.createLinearGradient(0, 0, 0, h)
+    sky.addColorStop(0, "#4b86c9")
+    sky.addColorStop(0.5, "#f7c06a")
+    sky.addColorStop(1, "#f4a63e")
+    g.fillStyle = sky
+    g.fillRect(0, 0, w, h)
+    const sunX = layout.mode === "wide" ? cx + jar.width * 0.95 * s : w * 0.8
+    const sun = g.createRadialGradient(sunX, h * 0.32, 4, sunX, h * 0.32, Math.max(w, h) * 0.45)
+    sun.addColorStop(0, "rgba(255, 250, 215, 0.95)")
+    sun.addColorStop(0.12, "rgba(255, 236, 160, 0.6)")
+    sun.addColorStop(1, "rgba(255, 220, 130, 0)")
+    g.fillStyle = sun
+    g.fillRect(0, 0, w, h)
+    for (const [base, color] of [
+      [0.62, "#b9a24a"],
+      [0.72, "#8f9a3c"],
+      [0.84, "#5f8436"],
+    ] as const) {
+      g.fillStyle = color
+      g.beginPath()
+      g.moveTo(0, floorY)
+      for (let x = 0; x <= w + 20; x += 20) g.lineTo(x, floorY * base + Math.sin(x / (90 + base * 60) + base * 20) * 16)
+      g.lineTo(w, floorY)
+      g.fill()
+    }
+    // Hives of straw.
+    for (const x of [cx - (jar.width / 2 + 3.2) * s, cx + (jar.width / 2 + 3.4) * s]) {
+      for (let i = 0; i < 4; i++) {
+        const rw = s * (1.9 - i * i * 0.13)
+        g.fillStyle = i % 2 ? "#d9983a" : "#e8ad4c"
+        g.beginPath()
+        g.roundRect(x - rw, floorY - s * (0.95 + i * 0.85), rw * 2, s * 0.95, s * 0.45)
+        g.fill()
+      }
+      g.fillStyle = "#5a3212"
+      g.beginPath()
+      g.arc(x, floorY - s * 0.75, s * 0.42, Math.PI, 0)
+      g.fill()
+    }
+    for (let i = 0; i < 40; i++) {
+      const x = rand(i + 11) * w
+      const y = floorY * (0.8 + rand(i + 31) * 0.19)
+      g.fillStyle = ["#fff4e2", "#ff9ac4", "#ffe066"][i % 3] as string
+      g.beginPath()
+      g.arc(x, y, 1.6 + rand(i) * 2.2, 0, TAU)
+      g.fill()
+    }
+    const board = g.createLinearGradient(0, floorY, 0, h)
+    board.addColorStop(0, "#c98a48")
+    board.addColorStop(1, "#7a4622")
+    g.fillStyle = board
+    g.fillRect(0, floorY, w, h - floorY)
+    g.fillStyle = "rgba(255, 240, 200, 0.45)"
+    g.fillRect(0, floorY, w, 2)
+  } else if (jarId === "globe") {
+    // A window on a snowy town at dusk.
+    const sky = g.createLinearGradient(0, 0, 0, h)
+    sky.addColorStop(0, "#1f3f7a")
+    sky.addColorStop(0.55, "#6f8fd0")
+    sky.addColorStop(1, "#e3b9d8")
+    g.fillStyle = sky
+    g.fillRect(0, 0, w, h)
+    for (const [base, color, snow] of [
+      [0.6, "#5a78b8", "#dfeaff"],
+      [0.74, "#46609c", "#eef5ff"],
+    ] as const) {
+      const step = Math.max(110, s * 6)
+      for (let x = -step; x < w + step; x += step) {
+        const top = floorY * (base - 0.12 - rand(x + base) * 0.1)
+        g.fillStyle = color
+        g.beginPath()
+        g.moveTo(x - step * 0.75, floorY)
+        g.lineTo(x, top)
+        g.lineTo(x + step * 0.75, floorY)
+        g.fill()
+        g.fillStyle = snow
+        g.beginPath()
+        g.moveTo(x - step * 0.16, top + (floorY - top) * 0.21)
+        g.lineTo(x, top)
+        g.lineTo(x + step * 0.16, top + (floorY - top) * 0.21)
+        g.quadraticCurveTo(x, top + (floorY - top) * 0.12, x - step * 0.16, top + (floorY - top) * 0.21)
+        g.fill()
+      }
+    }
+    // Little houses with their lights on.
+    for (let i = 0, x = s; x < w; i++, x += s * 3.4) {
+      const hh = s * (1.5 + rand(i + 3) * 1.1)
+      g.fillStyle = "#3a2f63"
+      g.fillRect(x - s * 0.9, floorY - hh, s * 1.8, hh)
+      g.fillStyle = "#f4f9ff"
+      g.beginPath()
+      g.moveTo(x - s * 1.2, floorY - hh)
+      g.lineTo(x, floorY - hh - s * 1.1)
+      g.lineTo(x + s * 1.2, floorY - hh)
+      g.fill()
+      g.fillStyle = "#ffd98a"
+      g.fillRect(x - s * 0.5, floorY - hh * 0.65, s * 0.36, s * 0.42)
+      g.fillRect(x + s * 0.16, floorY - hh * 0.65, s * 0.36, s * 0.42)
+    }
+    g.fillStyle = "rgba(255,255,255,0.85)"
+    for (let i = 0; i < 70; i++) {
+      g.beginPath()
+      g.arc(rand(i + 60) * w, rand(i + 90) * floorY, 0.8 + rand(i + 9) * 1.8, 0, TAU)
+      g.fill()
+    }
+    const sill = g.createLinearGradient(0, floorY, 0, h)
+    sill.addColorStop(0, "#ffffff")
+    sill.addColorStop(0.3, "#c9daf6")
+    sill.addColorStop(1, "#5e74ab")
+    g.fillStyle = sill
+    g.fillRect(0, floorY, w, h - floorY)
   } else {
     const sky = g.createLinearGradient(0, 0, 0, h)
     sky.addColorStop(0, "#1a1033")

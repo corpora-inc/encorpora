@@ -192,6 +192,10 @@ button:disabled {
 .screen > * {
   pointer-events: auto;
 }
+/* A card just up takes no touch for a moment: the finger was for the pool. */
+#app.arriving .screen * {
+  pointer-events: none;
+}
 .screen.map,
 .screen.cove,
 .screen.wardrobe {
@@ -474,12 +478,14 @@ button:disabled {
 
 /* Levels */
 
-.map-head {
+.place {
+  flex: 1;
+  min-width: 0;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 12px;
-  flex: none;
+  line-height: 1.15;
 }
 .world-name {
   font-weight: 900;
@@ -487,7 +493,40 @@ button:disabled {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  min-width: 0;
+  max-width: 100%;
+}
+@media (max-width: 360px) {
+  .world-name {
+    font-size: 16px;
+    line-height: 1.05;
+    white-space: normal;
+    text-align: center;
+    text-wrap: balance;
+  }
+}
+.place-shells {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--soft);
+}
+.turn {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(#e9fdff, #9ff0ff);
+  box-shadow: 0 3px 0 #2f9fb4;
+}
+.turn:disabled {
+  opacity: 0.25;
+}
+.turn:active:not(:disabled) {
+  transform: translateY(3px);
 }
 .fill {
   flex: 1;
@@ -564,63 +603,102 @@ button:disabled {
   place-items: center;
   box-sizing: border-box;
 }
+.level-waiting {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--sun);
+}
 .shells {
   display: flex;
   gap: 2px;
 }
 
-/* The cove */
+/* The cove: one sea from the surface to the moonlit bottom, a quarter of it to each world's friends. */
 
-.cove-grid {
+.screen.cove .bar {
+  z-index: 1;
+}
+.cove-counts {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  gap: 6px;
+}
+.cove-counts .badge {
+  padding: 0 9px 0 6px;
+}
+.cove-scene {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  margin: 0 calc((var(--left) + var(--pad)) * -1) calc((var(--bottom) + var(--pad)) * -1) calc((var(--left) + var(--pad)) * -1);
+  margin-right: calc((var(--right) + var(--pad)) * -1);
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  gap: 0;
-  --p: min(calc(100cqw / 6), calc(100cqh / 4), 96px);
+  overflow: hidden;
 }
-.cove-row {
-  display: flex;
-  justify-content: center;
+.cove-sea {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.cove-band {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  container-type: size;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  padding: 0 calc(var(--right) + 6px) 0 calc(var(--left) + 6px);
+}
+.cove-band:last-child {
+  margin-bottom: var(--bottom);
 }
 .friend {
+  --p: clamp(44px, min(100cqw / 6.6, 72cqh), 116px);
   position: relative;
+  justify-self: center;
   width: var(--p);
   height: var(--p);
+  margin-top: calc((100cqh - var(--p)) * 0.62 * var(--dy));
   display: grid;
   place-items: center;
   border-radius: 50%;
 }
+@container (min-height: 128px) and (max-width: 560px) {
+  /* A tall phone: room for two rows of three, larger. */
+  .friend {
+    --p: min(100cqw / 4.6, 47cqh);
+    margin-top: 0;
+    grid-column: span 2;
+    translate: calc((var(--dy) - 0.5) * 22px) 0;
+  }
+}
 .friend .portrait {
-  --s: calc(var(--p) * 0.92);
+  --s: calc(var(--p) * 0.94);
 }
-.friend.found::before {
-  content: "";
-  position: absolute;
-  inset: 8%;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(140, 240, 255, 0.32), transparent 70%);
+/* The whole button swims, so a finger finds the friend where it is seen. */
+.friend.found {
+  animation: swim calc(5s + var(--k) * 0.45s) ease-in-out calc(var(--k) * -0.8s) infinite;
 }
-.friend.wiggle .portrait {
-  animation: wiggle 420ms ease-out;
-}
-@keyframes wiggle {
+@keyframes swim {
+  0%,
+  100% {
+    transform: translate(-3%, 2%) rotate(-3deg);
+  }
   30% {
-    transform: rotate(-10deg) scale(1.12);
+    transform: translate(3%, -4%) rotate(2deg);
   }
   65% {
-    transform: rotate(8deg) scale(1.06);
+    transform: translate(3%, 2%) rotate(4deg);
   }
-}
-.friend-glow {
-  position: absolute;
-  left: 4%;
-  top: 4%;
-  --s: 20px;
-  filter: drop-shadow(0 0 4px rgba(255, 226, 122, 0.9));
-}
-.friend.shimmer::before {
-  background: radial-gradient(circle, rgba(255, 226, 140, 0.42), transparent 70%);
 }
 .sheet-card.friend-page {
   flex-direction: row;
@@ -737,6 +815,14 @@ button:disabled {
 .wardrobe-preview {
   --s: 96px;
 }
+@media (min-height: 700px) and (max-aspect-ratio: 1/1) {
+  .wardrobe-preview {
+    --s: 150px;
+  }
+  .wardrobe-body {
+    gap: 22px;
+  }
+}
 .worn-name {
   font-weight: 900;
   font-size: 20px;
@@ -744,13 +830,15 @@ button:disabled {
 }
 .shelf {
   display: grid;
-  grid-template-columns: repeat(3, 92px);
+  grid-template-columns: repeat(4, minmax(0, 92px));
+  max-width: 100%;
   gap: 10px;
   justify-content: center;
 }
 .swatch {
   position: relative;
-  height: 100px;
+  height: 116px;
+  min-width: 0;
   border-radius: 18px;
   display: flex;
   flex-direction: column;
@@ -765,6 +853,10 @@ button:disabled {
   box-shadow:
     0 0 0 3px var(--aqua) inset,
     0 0 18px rgba(111, 240, 255, 0.35);
+}
+/* One the child has fills its card: there is no price under it. */
+.swatch:not(.shop) .swatch-art {
+  --s: 64px;
 }
 .swatch.shop .swatch-art {
   filter: saturate(0.7) brightness(0.85);
@@ -815,25 +907,27 @@ button:disabled {
     gap: 6px;
   }
   .swatch {
-    height: 88px;
+    height: 100px;
+    gap: 3px;
   }
   .shelf {
-    grid-template-columns: repeat(3, 84px);
+    grid-template-columns: repeat(4, minmax(0, 84px));
     gap: 8px;
   }
   .swatch-art {
-    --s: 46px;
+    --s: 44px;
   }
 }
 @media (max-height: 300px) {
   .swatch {
-    height: 84px;
+    height: 86px;
+    gap: 2px;
   }
   .shelf {
     gap: 6px;
   }
   .swatch-art {
-    --s: 42px;
+    --s: 34px;
   }
 }
 
@@ -879,6 +973,53 @@ button:disabled {
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+.cheer {
+  font-weight: 800;
+  font-size: 18px;
+  color: var(--sun);
+  text-align: center;
+}
+.treasure-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 16px 6px 8px;
+  border-radius: 18px;
+  background: rgba(255, 226, 122, 0.16);
+}
+.treasure-line > span {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+.treasure-new {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--soft);
+}
+.treasure-name {
+  font-size: 17px;
+  font-weight: 900;
+}
+.new-look {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.wear-gift {
+  min-height: 48px;
+  padding: 4px 18px 4px 10px;
+}
+/* A short screen has room for one piece of news: the look, which has a button. The treasure is in the cove. */
+@media (max-height: 620px) {
+  .treasure-line:has(+ .new-look) {
+    display: none;
+  }
+}
+.wear-gift:disabled {
+  opacity: 0.75;
 }
 .result-stats {
   display: flex;
@@ -1346,6 +1487,61 @@ button:disabled {
 
 /* Wide: a column beside the pool: menu and moves, the goals, the swell and pearls; the tools at its foot. */
 .hud.tight .tide-dots {
+  display: none;
+}
+/* Four goals and a clock on a small phone: everything draws in. */
+.hud.tiny.tall .hud-row2 {
+  gap: 3px;
+}
+.hud.tiny.tall .goals {
+  gap: 2px;
+}
+.hud.tiny.tall .chip {
+  padding: 0 4px 0 1px;
+  gap: 0;
+  font-size: 12px;
+}
+.hud.tiny.tall .chip-icon {
+  --s: 17px;
+}
+.hud.tiny.tall .clock {
+  padding: 0 6px;
+  font-size: 12px;
+}
+.hud.tiny.tall .clock canvas,
+.hud.tiny.tall .swell canvas {
+  display: none;
+}
+.hud.tiny.tall .swell {
+  padding: 0 5px;
+}
+.hud.tiny.tall .swell-num {
+  font-size: 13px;
+  min-width: 0;
+}
+/* The same beside the pool, on a very short screen: lower chips, closer together. */
+.hud.tiny.wide {
+  gap: 4px;
+  row-gap: 4px;
+}
+.hud.tiny.wide .goals {
+  gap: 3px;
+}
+.hud.tiny.wide .chip,
+.hud.tiny.wide .swell,
+.hud.tiny.wide .pearls {
+  height: 26px;
+  font-size: 13px;
+}
+.hud.tiny.wide .chip-icon {
+  --s: 18px;
+}
+.hud.tiny.wide .clock {
+  height: 24px;
+  padding: 0 7px;
+  font-size: 13px;
+}
+.hud.tiny.wide .clock canvas {
   display: none;
 }
 /* A tall phone: a larger bar. */

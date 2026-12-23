@@ -4,10 +4,10 @@
 // its own: the game passes the seconds in, the tests and the simulated
 // players pass them in faster.
 
-import { gainOf } from "./advisor.ts"
 import { commonsAt, friendship, guestsOf, perkPower, raresAt, type Species, SPECIES, sparkleProgress, sparkling, speciesById } from "./dragons.ts"
 import {
   AWAY_HOURS,
+  AWAY_SECONDS,
   charmChoices,
   GEYSER_TAP,
   GEYSERS,
@@ -17,11 +17,13 @@ import {
   HURRY_BONUS,
   HURRY_FALL,
   HURRY_TAP,
+  leastScales,
   levelCost,
   mountainPay,
   moveNeed,
   nestRooms,
   otterCost,
+  priceScale,
   RUSH_CAP,
   RUSH_MULT,
   SCALE_BONUS,
@@ -32,6 +34,8 @@ import {
   TAP_WORK,
 } from "./economy.ts"
 import { emptyCounts, GOAL_SETS, type Goal, goalDone, makeGoals, type SessionCounts } from "./goals.ts"
+import { type Card, cardFor } from "./cards.ts"
+import { placeAt, partsLoose, SCRUBS, SLEEPER_PARTS, type Twist } from "./places.ts"
 import {
   FESTIVAL_SECONDS,
   festivalEvery,
@@ -76,6 +80,11 @@ export type Run = {
   hurry: number
   /** Garden places' levels on this mountain; 0 is not open (or not found). */
   wl: number[]
+  /** What everything costs here on top of the mountain's own prices, weighed when the springs moved in (`tollFor`). */
+  toll: number
+  /** Seconds played on this mountain, and the part of the toll that keeps the mountains to a child's own pace. */
+  played: number
+  pace: number
 }
 
 export type Visitor = { readonly species: string }
@@ -107,6 +116,10 @@ export type State = {
   /** A wish waiting at the Wishing Well, and seconds until the next. */
   wish: boolean
   wishIn: number
+  /** The Great Sleeper: parts scrubbed clean, splashes on the next, and the mountain that is the Moon (0: not yet). */
+  great: number
+  scrub: number
+  moon: number
   goals: Goal[]
   counts: SessionCounts
   /** The random seed. */
@@ -124,6 +137,9 @@ export const newRun = (): Run => ({
   rush: 0,
   hurry: 0,
   wl: WINGS.map(() => 0),
+  toll: 1,
+  played: 0,
+  pace: 1,
 })
 
 export function newState(seed = 1): State {
@@ -145,6 +161,9 @@ export function newState(seed = 1): State {
     fireworks: 0,
     wish: false,
     wishIn: 60,
+    great: 0,
+    scrub: 0,
+    moon: 0,
     goals: [],
     counts: emptyCounts(),
     seed: seed >>> 0 || 1,
@@ -206,18 +225,22 @@ export type Mults = {
   tea: number
 }
 
+/** What is different about the mountain the springs are on. */
+export const twistOf = (s: State): Twist => placeAt(s.mountain, s.moon).twist
+
 export function mults(s: State): Mults {
+  const t = twistOf(s)
   const m: Mults = {
-    all: (1 + SCALE_BONUS * s.scales) * (1 + charm(s, "soap")) * mountainPay(s.mountain),
-    station: [1, 1, 1, 1, 1],
+    all: (1 + SCALE_BONUS * s.scales) * 2 ** charm(s, "soap") * mountainPay(s.mountain) * (t.all ?? 1),
+    station: t.station ? [...t.station] : [1, 1, 1, 1, 1],
     otters: 1.5 ** charm(s, "paws"),
-    geyserSpeed: 1.5 ** charm(s, "rocks"),
-    geyserLump: 2 ** charm(s, "rocks"),
-    rushLength: 1.5 ** charm(s, "rush"),
-    splash: 2 ** charm(s, "splash"),
-    away: 1,
+    geyserSpeed: 1.5 ** charm(s, "rocks") * (t.geyserSpeed ?? 1),
+    geyserLump: 2 ** charm(s, "rocks") * (t.geyserLump ?? 1),
+    rushLength: 1.5 ** charm(s, "rush") * (t.rush ?? 1),
+    splash: 2 ** charm(s, "splash") * (t.splash ?? 1),
+    away: t.away ?? 1,
     awayHours: AWAY_HOURS + 3 * charm(s, "warm"),
-    visitors: 2 ** charm(s, "lantern"),
+    visitors: 2 ** charm(s, "lantern") * (t.visitors ?? 1),
     tea: 1,
   }
   // The garden's places on this mountain.
@@ -346,10 +369,13 @@ export function rates(s: State, m: Mults = mults(s)): Rates {
   return { caps, flow, slowest: flow > 0 ? slowest : -1, perDragon, baths, pools, geysers, rushShare, average, mults: m }
 }
 
+/** How much faster a full splash gauge makes the place: charms and friends lift it, each a little less than the last. */
+export const hurryBonus = (m: Mults): number => HURRY_BONUS * Math.sqrt(m.splash)
+
 /** Pearls a second right now: rush and splash included. */
 export function incomeNow(s: State, rt: Rates = rates(s)): number {
   const r = s.run
-  return rt.baths * (r.rush > 0 ? RUSH_MULT : 1) * (1 + HURRY_BONUS * rt.mults.splash * r.hurry)
+  return rt.baths * (r.rush > 0 ? RUSH_MULT : 1) * (1 + hurryBonus(rt.mults) * r.hurry)
 }
 
 // ─── Moving on ───────────────────────────────────────────────────────────────
@@ -374,12 +400,15 @@ export type TickInput = {
   crates?: boolean
 }
 
+/** Where pearls stop: far past any mountain's, and short of where numbers break. */
+export const MOST_PEARLS = 1e290
+
 function earn(s: State, pearls: number): void {
   if (!(pearls > 0)) return
-  s.run.pearls += pearls
-  s.run.earned += pearls
-  s.life.earned += pearls
-  s.counts.earned += pearls
+  s.run.pearls = Math.min(MOST_PEARLS, s.run.pearls + pearls)
+  s.run.earned = Math.min(MOST_PEARLS, s.run.earned + pearls)
+  s.life.earned = Math.min(MOST_PEARLS, s.life.earned + pearls)
+  s.counts.earned = Math.min(MOST_PEARLS, s.counts.earned + pearls)
 }
 
 /** Move the place on by `dt` seconds of play. Returns what happened worth showing. */
@@ -387,6 +416,8 @@ export function tick(s: State, dt: number, input: TickInput = {}, rt: Rates = ra
   const events: TickEvent[] = []
   const r = s.run
   const taps = input.taps ?? 0
+  // Until the move is ready: staying on costs nothing and earns no easier mountain.
+  if (!canMove(s)) r.played += dt
   const m = rt.mults
 
   // Taps: before the first otter a tap washes; after, it splashes.
@@ -396,7 +427,7 @@ export function tick(s: State, dt: number, input: TickInput = {}, rt: Rates = ra
     if (rt.flow <= 0) dragons += taps * TAP_WORK
     r.hurry = Math.min(1, r.hurry + HURRY_TAP * taps)
   }
-  const now = rt.flow * (r.rush > 0 ? RUSH_MULT : 1) * (1 + HURRY_BONUS * m.splash * r.hurry)
+  const now = rt.flow * (r.rush > 0 ? RUSH_MULT : 1) * (1 + hurryBonus(m) * r.hurry)
   const bathDragons = rt.flow > 0 ? now * dt : dragons
   // The splash lifts the line's speed; a rush brings more dragons.
   earn(s, bathDragons * rt.perDragon)
@@ -554,40 +585,119 @@ export type BuyId =
 
 export const buyKey = (b: BuyId): string => (b.kind === "geyser" ? `geyser:${b.geyser}` : b.kind === "wing" ? `wing:${b.wing}` : `${b.kind}:${b.station}`)
 
-/** The price of a purchase now, or null when it cannot be bought (not open yet, or already open). */
+/**
+ * One tap buys as much as is sensible: one level, or a bundle of five, ten or
+ * twenty-five when that is still a small part of the purse. So a full purse is
+ * spent in a few big taps, and what a child is short of is pearls, not taps:
+ * there is soon a choice again.
+ */
+export const BUNDLES = [5, 10, 25] as const
+export const BUNDLE_SHARE = 0.2
+
+/** How many of it one tap buys now. */
+export function bundleOf(s: State, b: BuyId): number {
+  if (b.kind === "open" || countOf(s, b) <= 0) return 1
+  const most = s.run.pearls * BUNDLE_SHARE
+  let n = 1
+  for (const more of BUNDLES) {
+    if (costOf(s, b, more) > most) break
+    n = more
+  }
+  return n
+}
+
+/** The price of what a tap buys now (`bundleOf`), or null when it cannot be bought (not open yet, or already open). */
 export function priceOf(s: State, b: BuyId): number | null {
+  if (!onSale(s, b)) return null
+  return costOf(s, b, bundleOf(s, b))
+}
+
+/** How many there are of what a purchase adds to. */
+function countOf(s: State, b: BuyId): number {
   const r = s.run
   switch (b.kind) {
-    case "level": {
-      const lv = r.lv[b.station] ?? 0
-      return lv > 0 ? levelCost(STATIONS[b.station] as (typeof STATIONS)[number], lv) : null
-    }
-    case "otter": {
-      const lv = r.lv[b.station] ?? 0
-      return lv > 0 ? otterCost(STATIONS[b.station] as (typeof STATIONS)[number], r.ot[b.station] as number) : null
-    }
-    case "open": {
-      const lv = r.lv[b.station] ?? 1
-      if (lv > 0) return null
-      // In order: a station opens once the one before it is open.
-      if (b.station > 0 && (r.lv[b.station - 1] as number) <= 0) return null
-      return (STATIONS[b.station] as (typeof STATIONS)[number]).open
-    }
-    case "geyser": {
-      const def = GEYSERS[b.geyser]
-      if (!def) return null
-      const lv = r.gl[b.geyser] as number
-      if (lv <= 0) {
-        if (b.geyser > 0 && (r.gl[b.geyser - 1] as number) <= 0) return null
-        return def.open
-      }
-      return geyserLevelCost(def, lv)
-    }
+    case "level":
+    case "open":
+      return r.lv[b.station] ?? 0
+    case "otter":
+      return r.ot[b.station] ?? 0
+    case "geyser":
+      return r.gl[b.geyser] ?? 0
+    case "wing":
+      return r.wl[b.wing] ?? 0
+  }
+}
+
+/** Whether it is for sale: stations and geysers in order, each once the one before is open; garden places once found. */
+function onSale(s: State, b: BuyId): boolean {
+  const r = s.run
+  switch (b.kind) {
+    case "level":
+    case "otter":
+      return (r.lv[b.station] ?? 0) > 0
+    case "open":
+      return r.lv[b.station] === 0 && (b.station === 0 || (r.lv[b.station - 1] as number) > 0)
+    case "geyser":
+      return GEYSERS[b.geyser] !== undefined && ((r.gl[b.geyser] as number) > 0 || b.geyser === 0 || (r.gl[b.geyser - 1] as number) > 0)
     case "wing": {
       const def = WINGS[b.wing]
-      if (!def || !found(def, s.mountain)) return null
-      return wingCost(def, r.wl[b.wing] ?? 0)
+      return def !== undefined && found(def, s.mountain)
     }
+  }
+}
+
+/** The price of the next `n` of it. */
+function costOf(s: State, b: BuyId, n: number): number {
+  const t = twistOf(s)
+  const twist = (b.kind === "level" ? t.levelPrice : b.kind === "otter" ? t.otterPrice : b.kind === "wing" ? t.wingPrice : 1) ?? 1
+  return sumOf(b, countOf(s, b), n, twist) * priceScale(s.mountain) * s.run.toll ** tollShare(b, countOf(s, b))
+}
+
+/** How much of the toll a purchase carries: none for the first of anything, all of it once the place is half grown, so rebuilding is quick. */
+function tollShare(b: BuyId, have: number): number {
+  switch (b.kind) {
+    case "open":
+      return b.station / STATION_COUNT
+    case "otter":
+      return Math.min(1, have / 12)
+    case "level":
+      return Math.min(1, (have + b.station * 8) / 40)
+    case "geyser":
+      return Math.min(1, (have + 5 + b.geyser * 5) / 20)
+    case "wing":
+      return Math.min(1, (have + 8 + b.wing) / 20)
+  }
+}
+
+/** Sums already worked out: a price is asked for many times a second, and never changes. */
+const sums = new Map<string, number>()
+function sumOf(b: BuyId, from: number, n: number, twist: number): number {
+  const key = `${buyKey(b)}:${from}:${n}:${twist}`
+  let sum = sums.get(key)
+  if (sum === undefined) {
+    sum = 0
+    for (let k = 0; k < n; k++) sum += Math.ceil(basePrice(b, from + k) * twist)
+    if (sums.size > 20_000) sums.clear()
+    sums.set(key, sum)
+  }
+  return sum
+}
+
+/** The price of one more, with `have` already there, as it is on the first mountain. */
+function basePrice(b: BuyId, have: number): number {
+  switch (b.kind) {
+    case "level":
+      return levelCost(STATIONS[b.station] as (typeof STATIONS)[number], have)
+    case "otter":
+      return otterCost(STATIONS[b.station] as (typeof STATIONS)[number], have)
+    case "open":
+      return (STATIONS[b.station] as (typeof STATIONS)[number]).open
+    case "geyser": {
+      const def = GEYSERS[b.geyser] as (typeof GEYSERS)[number]
+      return have <= 0 ? def.open : geyserLevelCost(def, have)
+    }
+    case "wing":
+      return wingCost(WINGS[b.wing] as (typeof WINGS)[number], have)
   }
 }
 
@@ -612,17 +722,18 @@ export function purchases(s: State): { id: BuyId; price: number }[] {
 export function buy(s: State, b: BuyId): boolean {
   const price = priceOf(s, b)
   if (price === null || s.run.pearls < price) return false
+  const n = bundleOf(s, b)
   const r = s.run
   r.pearls -= price
   switch (b.kind) {
     case "level":
-      r.lv[b.station] = (r.lv[b.station] as number) + 1
-      s.counts.levels += 1
+      r.lv[b.station] = (r.lv[b.station] as number) + n
+      s.counts.levels += n
       break
     case "otter":
-      r.ot[b.station] = (r.ot[b.station] as number) + 1
-      r.bought[b.station] = (r.bought[b.station] as number) + 1
-      s.counts.otters += 1
+      r.ot[b.station] = (r.ot[b.station] as number) + n
+      r.bought[b.station] = (r.bought[b.station] as number) + n
+      s.counts.otters += n
       break
     case "open":
       openStation(s, b.station)
@@ -630,13 +741,13 @@ export function buy(s: State, b: BuyId): boolean {
       break
     case "geyser":
       if ((r.gl[b.geyser] as number) <= 0) s.counts.opened += 1
-      else s.counts.levels += 1
-      r.gl[b.geyser] = (r.gl[b.geyser] as number) + 1
+      else s.counts.levels += n
+      r.gl[b.geyser] = (r.gl[b.geyser] as number) + n
       break
     case "wing":
       if ((r.wl[b.wing] ?? 0) <= 0) s.counts.opened += 1
-      else s.counts.levels += 1
-      r.wl[b.wing] = (r.wl[b.wing] ?? 0) + 1
+      else s.counts.levels += n
+      r.wl[b.wing] = (r.wl[b.wing] ?? 0) + n
       break
   }
   return true
@@ -664,12 +775,13 @@ export const VISITOR_GIFT_SECONDS = 60
 export const VISITOR_EVERY = [120, 200] as const
 
 /** Greet the visitor at the gate: its gift, into the book. The pearls given. */
-export function greet(s: State): { species: string; pearls: number; first: boolean; sparkled: boolean } | null {
+export function greet(s: State): { species: string; pearls: number; first: boolean; sparkled: boolean; card: Card | null } | null {
   const v = s.visitor
   if (!v) return null
   const rt = rates(s)
   const pearls = Math.max(25, rt.average * VISITOR_GIFT_SECONDS * (1 + charm(s, "lantern")))
-  const first = (s.book[v.species] ?? 0) < 1
+  const greeted = s.book[v.species] ?? 0
+  const first = greeted < 1
   const sp = speciesById(v.species)
   const events: TickEvent[] = []
   if (sp) addVisits(s, sp, 1, events)
@@ -680,7 +792,7 @@ export function greet(s: State): { species: string; pearls: number; first: boole
   s.visitor = null
   const [lo, hi] = VISITOR_EVERY
   s.visitorIn = (lo + random(s) * (hi - lo)) / rt.mults.visitors
-  return { species: v.species, pearls, first, sparkled: events.some((e) => e.kind === "sparkle") }
+  return { species: v.species, pearls, first, sparkled: events.some((e) => e.kind === "sparkle"), card: cardFor(v.species, greeted, s.book[v.species] ?? 0) }
 }
 
 /** Seconds of pearls a crate opened by a right answer holds, and seconds between crates. */
@@ -709,12 +821,13 @@ export const FIREWORK_SECONDS = 6
 export function catchFirework(s: State): number {
   if (s.festival <= 0 || s.fireworks <= 0) return 0
   s.fireworks -= 1
+  s.counts.fireworks += 1
   const pearls = Math.max(10, rates(s).average * FIREWORK_SECONDS)
   earn(s, pearls)
   return pearls
 }
 
-export type Wish = { readonly kind: "sparkle"; readonly species: string; readonly sparkled: boolean } | { readonly kind: "pearls"; readonly pearls: number }
+export type Wish = { readonly kind: "sparkle"; readonly species: string; readonly sparkled: boolean; readonly card: Card | null } | { readonly kind: "pearls"; readonly pearls: number }
 
 /** Seconds of pearls a wish gives when no kind is left to sparkle. */
 export const WISH_SECONDS = 90
@@ -728,6 +841,7 @@ export const WISH_BOOST = 1.2
 export function makeWish(s: State): Wish | null {
   if (!s.wish) return null
   s.wish = false
+  s.counts.wishes += 1
   const well = WINGS.findIndex((w) => w.kind === "well")
   s.wishIn = wishEvery(s.run.wl[well] ?? 1)
   let pick: Species | null = null
@@ -745,11 +859,38 @@ export function makeWish(s: State): Wish | null {
     const events: TickEvent[] = []
     const v = s.book[pick.id] ?? 0
     addVisits(s, pick, Math.max(1, v * (WISH_BOOST - 1)), events)
-    return { kind: "sparkle", species: pick.id, sparkled: events.some((e) => e.kind === "sparkle") }
+    return { kind: "sparkle", species: pick.id, sparkled: events.some((e) => e.kind === "sparkle"), card: cardFor(pick.id, v, s.book[pick.id] ?? 0) }
   }
   const pearls = Math.max(25, rates(s).average * WISH_SECONDS)
   earn(s, pearls)
   return { kind: "pearls", pearls }
+}
+
+// ─── The Great Sleeper ───────────────────────────────────────────────────────
+
+/** The part of the Sleeper whose soot is loose now, or -1: not here yet, scrubbed for now, or awake. */
+export const loosePart = (s: State): number => (s.great < partsLoose(s.mountain) ? s.great : -1)
+
+/** Whether the Sleeper is clean, and awake for good. */
+export const awake = (s: State): boolean => s.great >= SLEEPER_PARTS.length
+
+/** Seconds of pearls a clean part of the Sleeper leaves. */
+export const SLEEPER_SECONDS = 75
+
+/** One splash on the Sleeper's loose soot. When the part is clean: its pearls; and when it was the last, it wakes, and the next move is to the Moon. */
+export function scrubSleeper(s: State): { part: number; clean: boolean; woke: boolean; pearls: number } | null {
+  const part = loosePart(s)
+  if (part < 0) return null
+  s.scrub += 1
+  s.counts.scrubs += 1
+  if (s.scrub < SCRUBS) return { part, clean: false, woke: false, pearls: 0 }
+  s.scrub = 0
+  s.great += 1
+  const pearls = Math.max(25, rates(s).average * SLEEPER_SECONDS)
+  earn(s, pearls)
+  const woke = awake(s)
+  if (woke) s.moon = s.mountain + 1
+  return { part, clean: true, woke, pearls }
 }
 
 // ─── Nests ───────────────────────────────────────────────────────────────────
@@ -776,33 +917,46 @@ export const metSpecies = (s: State): Species[] => SPECIES.filter((sp) => (s.boo
 // ─── Moving to a new mountain ────────────────────────────────────────────────
 
 /** Scales a move now would bring. */
-export const scalesNow = (s: State): number => scalesFor(s.run.earned)
+export const scalesNow = (s: State): number => scalesFor(s.mountain, s.run.earned, s.run.toll)
 
 /** Whether the move can be made now. */
-export const canMove = (s: State): boolean => scalesNow(s) >= moveNeed(s.mountain, s.scales)
+export const canMove = (s: State): boolean => scalesNow(s) >= moveNeed(s.mountain)
 
 export const moveChoices = (s: State) => charmChoices(s.mountain, s.charms)
 
-/**
- * Whether the game points at the move: it would add a good share of golden
- * scales, or the place has grown as far as it easily will here (nothing
- * pays itself back within 20 minutes, or the cheapest thing is over a minute
- * of pearls away) and the move still adds some.
- */
-export function moveReady(s: State, share = 1): boolean {
-  if (!canMove(s)) return false
-  const gain = scalesNow(s)
-  if (gain >= Math.max(moveNeed(s.mountain, s.scales), Math.ceil(s.scales * share))) return true
-  const rt = rates(s)
-  let cheapest = Number.POSITIVE_INFINITY
-  let quickest = Number.POSITIVE_INFINITY
-  for (const p of purchases(s)) {
-    cheapest = Math.min(cheapest, p.price)
-    const gain = gainOf(s, p.id, rt.average)
-    if (gain > 0) quickest = Math.min(quickest, p.price / gain)
-  }
-  return cheapest > s.run.pearls + rt.average * 60 || quickest > 20 * 60
+/** Whether the game points at the move. */
+export function moveReady(s: State): boolean {
+  return canMove(s)
 }
+
+/** A bathhouse half grown, to weigh what a child brings to a mountain. */
+const HALF_GROWN: Partial<Run> = { lv: [40, 30, 20, 10, 1], ot: [12, 11, 10, 9, 8], gl: [8, 3, 0] }
+
+/**
+ * What the springs earn more than plain ones would on the same mountain: from
+ * charms, friends in the nests and scales from staying longer. Prices on the
+ * next mountain take it in, so there is always something to save for, and the
+ * charm picked at the move, weighed only at the one after, is a head start.
+ */
+export function tollFor(s: State): number {
+  const at = (x: State) => {
+    const rt = rates({ ...x, run: { ...newRun(), ...HALF_GROWN } })
+    return rt.average * (1 + hurryBonus(rt.mults) * 0.4)
+  }
+  const mine = at(s)
+  const plain = at({ ...s, charms: {}, nests: [], scales: leastScales(s.mountain) })
+  const toll = mine / plain
+  return Number.isFinite(toll) ? Math.max(1, toll) : 1
+}
+
+/** The least a mountain asks of a child who takes its time: a fifth. */
+export const PACE_LEAST = 0.2
+
+/** Seconds of play a mountain is meant to last: two or three visits. */
+export const MOVE_SECONDS = 1150
+
+/** How much of what a child brings the next mountain's prices take in: the rest stays in the child's paws, mountain after mountain. */
+export const TOLL_SHARE = 0.7
 
 /** Move: a fresh run on the next mountain, keeping scales, charms, the book, friends and records. */
 export function move(s: State, charmId: string): boolean {
@@ -810,14 +964,21 @@ export function move(s: State, charmId: string): boolean {
   const choices = moveChoices(s)
   if (choices.length > 0 ? !choices.some((c) => c.id === charmId) : charmId !== "") return false
   s.scales += scalesNow(s)
-  if (charmId !== "") s.charms[charmId] = charm(s, charmId) + 1
   s.mountain += 1
+  // Quick on this mountain: the next asks more. Slow: it asks less. A few visits each, for every child.
+  const pace = Math.max(PACE_LEAST, Math.min(1e40, s.run.pace * Math.max(1 / 30, Math.min(30, (MOVE_SECONDS / Math.max(60, s.run.played)) ** 1.1))))
   s.run = newRun()
+  s.run.pace = pace
+  // One otter comes along, so the new springs run from the first moment.
+  s.run.ot[0] = 1
+  s.run.toll = tollFor(s) ** TOLL_SHARE * pace
+  if (charmId !== "") s.charms[charmId] = charm(s, charmId) + 1
   s.visitor = null
   s.visitorIn = 40
   s.crateIn = Math.min(s.crateIn, 90)
   s.festival = 0
   s.fireworks = 0
+  s.scrub = 0
   while (s.nests.length < roomCount(s)) s.nests.push("")
   s.goals = makeGoals(s)
   return true
@@ -836,8 +997,10 @@ export function awayEarnings(s: State, then: number, now: number): { seconds: nu
   const seconds = (now - then) / 1000
   const rt = rates(s)
   const counted = Math.min(seconds, rt.mults.awayHours * 3600)
-  const pearls = rt.average * rt.mults.away * counted
-  const dragons = rt.flow * (1 + (RUSH_MULT - 1) * rt.rushShare) * counted
+  // The otters take turns: seconds of the springs' rate, never more than went by.
+  const worth = Math.min(counted, AWAY_SECONDS * Math.sqrt((counted * rt.mults.away) / (AWAY_HOURS * 3600)))
+  const pearls = rt.average * worth
+  const dragons = rt.flow * (1 + (RUSH_MULT - 1) * rt.rushShare) * worth
   return { seconds, counted, pearls, dragons }
 }
 

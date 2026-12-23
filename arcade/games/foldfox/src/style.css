@@ -144,6 +144,19 @@ body {
   clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
   border-radius: 4px;
 }
+.i-sheet {
+  background: linear-gradient(135deg, #ffb066 0 50%, #fff4e0 50%);
+  clip-path: polygon(8% 0, 100% 0, 100% 72%, 72% 100%, 8% 100%);
+}
+.i-boat {
+  background: linear-gradient(180deg, #ffffff 0 52%, #f25f5c 52%);
+  clip-path: polygon(50% 0, 74% 52%, 100% 52%, 78% 96%, 22% 96%, 0 52%, 26% 52%);
+  background-color: #cfe6ff;
+}
+.i-hopper {
+  background: linear-gradient(135deg, #7be08a 50%, #3f9b50 50%);
+  clip-path: polygon(34% 8%, 66% 8%, 80% 46%, 100% 50%, 92% 96%, 70% 72%, 30% 72%, 8% 96%, 0 50%, 20% 46%);
+}
 .i-leaf {
   background: linear-gradient(135deg, #7be08a 50%, #4fb36a 50%);
   clip-path: polygon(50% 0, 90% 40%, 50% 100%, 10% 40%);
@@ -504,9 +517,38 @@ button:focus-visible {
   flex: 1;
   justify-content: center;
 }
+.mission-slot {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+.mission-slot .mission {
+  flex: 1;
+  min-width: 0;
+}
+.swap {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  min-height: 46px;
+  border-radius: 14px;
+  border: 3px solid var(--ink);
+  background: #ffffff;
+  box-shadow: 0 3px 0 var(--ink);
+}
+.tally {
+  grid-column: 3;
+  grid-row: 1 / span 2;
+  justify-self: end;
+  font-weight: 900;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
 .mission {
   display: grid;
-  grid-template-columns: 34px 1fr 30px;
+  grid-template-columns: 34px 1fr minmax(30px, auto);
   grid-template-rows: auto 8px;
   column-gap: 8px;
   row-gap: 4px;
@@ -530,6 +572,23 @@ button:focus-visible {
   height: 8px;
   border-radius: 4px;
   background: linear-gradient(90deg, var(--mint) calc(var(--p) * 100%), rgba(42, 31, 61, 0.15) calc(var(--p) * 100%));
+}
+/* On dark paper the lines are light. */
+:root[data-scheme="dark"] .mission,
+:root[data-scheme="dark"] .swatch,
+:root[data-scheme="dark"] .tab,
+:root[data-scheme="dark"] .bar,
+:root[data-scheme="dark"] .card,
+:root[data-scheme="dark"] .tile,
+:root[data-scheme="dark"] .badge,
+:root[data-scheme="dark"] .toast {
+  border-color: #a99ad6;
+}
+:root[data-scheme="dark"] .mission-bar {
+  background: linear-gradient(90deg, var(--mint) calc(var(--p) * 100%), rgba(255, 255, 255, 0.24) calc(var(--p) * 100%));
+}
+:root[data-scheme="dark"] .mission .i-flag {
+  filter: brightness(1.6);
 }
 .check {
   grid-column: 3;
@@ -617,14 +676,39 @@ button:focus-visible {
   flex: none;
   display: grid;
   place-items: center;
-  width: 120px;
-  height: 120px;
+  width: 136px;
+  height: 136px;
   border-radius: 50%;
-  background: radial-gradient(circle at 50% 60%, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.35) 70%, transparent 71%);
+  background: radial-gradient(circle at 50% 55%, #fffaf0 0 62%, #ffe2b0 63% 70%, transparent 71%);
 }
-.hero canvas {
-  width: 120px;
-  height: 120px;
+.portrait {
+  display: block;
+  flex: none;
+  width: var(--shown, var(--size));
+  height: var(--shown, var(--size));
+}
+.hero-pal,
+.hero-trail {
+  position: absolute;
+  right: -34px;
+  top: 34px;
+  display: flex;
+}
+.hero-pal canvas {
+  width: 68px;
+  height: 68px;
+}
+.hero-trail {
+  right: auto;
+  left: -30px;
+  top: 88px;
+  gap: 3px;
+}
+.hero-trail .trail-chip {
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  border-radius: 50%;
 }
 .shelf {
   flex: 1;
@@ -702,11 +786,16 @@ button:focus-visible {
 .earn {
   color: var(--soft);
 }
+.earn .tiny {
+  width: 13px;
+  height: 13px;
+}
 .paper-chip,
 .trail-chip {
   width: 38px;
   height: 38px;
   flex: 0 1 auto;
+  aspect-ratio: 1;
   min-height: 18px;
   border-radius: 8px;
   border: 2px solid var(--ink);
@@ -757,9 +846,6 @@ button:focus-visible {
 .trail-chip.ribbon {
   background: linear-gradient(90deg, #ff6b6b, #ffd23f, #7be08a, #4fb3ff, #b07bff);
 }
-.hero-trail {
-  display: none;
-}
 
 /* Revive, moments, countdown. */
 .screen.revive,
@@ -775,41 +861,28 @@ button:focus-visible {
   gap: 12px;
   width: min(100%, 380px);
 }
+.revive-top {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
 .revive-score {
   font-weight: 900;
-  font-size: 30px;
+  font-size: 34px;
 }
 .carry {
-  position: relative;
-  min-height: 64px;
+  min-height: 60px;
   width: 100%;
   white-space: normal;
-  font-size: 19px;
-  padding: 8px 16px 15px 14px;
+  font-size: 18px;
+  padding: 8px 16px;
   line-height: 1.15;
+  background: #e8f4ff;
+  color: var(--ink);
 }
 .carry-text {
   text-align: left;
-}
-.ring {
-  position: absolute;
-  left: 12px;
-  right: 12px;
-  bottom: 6px;
-  height: 5px;
-  border-radius: 3px;
-  background: rgba(42, 20, 8, 0.55);
-  transform-origin: left center;
-  pointer-events: none;
-  animation: drain var(--wait) linear forwards;
-}
-@keyframes drain {
-  from {
-    transform: scaleX(1);
-  }
-  to {
-    transform: scaleX(0);
-  }
 }
 .done {
   min-height: 48px;
@@ -836,6 +909,18 @@ button:focus-visible {
 .moment-card.good {
   background: linear-gradient(135deg, #fff6d6 0 50%, #ffe9a8 50%);
   color: #2a1408;
+}
+.moment-top {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+.moment-top .moment-mark {
+  position: absolute;
+  right: -34px;
+  top: -4px;
+  width: 38px;
+  height: 38px;
 }
 .moment-text {
   max-width: 280px;
@@ -879,39 +964,37 @@ button:focus-visible {
 }
 .result-main {
   display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+.result-words {
+  display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
+  min-width: 0;
+}
+.result-line {
+  font-weight: 900;
+  font-size: 16px;
+  text-align: center;
+  line-height: 1.15;
 }
 .result-score {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   font-weight: 900;
-  font-size: 46px;
+  font-size: 42px;
   line-height: 1;
   animation: pop 0.4s cubic-bezier(0.2, 1.6, 0.4, 1) both;
 }
-.result-best .i-crown {
-  background: var(--ink);
-}
-.result-best {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 2px 12px;
-  border-radius: 999px;
-  background: var(--sun);
-  color: var(--ink);
-  font-weight: 900;
-  font-size: 16px;
-  border: 2px solid var(--ink);
-}
-.result-prev {
-  font-weight: 800;
-  color: var(--soft);
-  font-size: 15px;
-}
 .result-stats {
   display: flex;
-  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px 6px;
 }
 .chip-stat {
   display: inline-flex;
@@ -941,7 +1024,7 @@ button:focus-visible {
   font-size: 13px;
   box-shadow: none;
   border-width: 2px;
-  grid-template-columns: 26px 1fr 24px;
+  grid-template-columns: 26px 1fr minmax(24px, auto);
   grid-template-rows: auto 6px;
   row-gap: 3px;
 }
@@ -1081,6 +1164,11 @@ button:focus-visible {
 .hud.out {
   opacity: 0.4;
 }
+.plate {
+  padding: 2px 12px 4px;
+  border-radius: 16px;
+  background: rgba(36, 23, 48, 0.5);
+}
 .hud-score {
   display: flex;
   align-items: baseline;
@@ -1110,7 +1198,7 @@ button:focus-visible {
 .powers {
   position: absolute;
   right: 0;
-  top: 44px;
+  top: 52px;
   display: flex;
   gap: 6px;
 }
@@ -1228,8 +1316,45 @@ button:focus-visible {
     opacity: 0;
   }
 }
+/* On the keyboard there is no finger: the arrow itself is a key, pressed. */
 .hint.keys .hint-arrow::after {
-  border-radius: 8px;
+  inset: -4px;
+  left: auto;
+  top: auto;
+  width: auto;
+  height: auto;
+  margin: 0;
+  border-radius: 18px;
+  background: transparent;
+  border: 5px solid #ffffff;
+  outline: 3px solid var(--ink);
+  animation: key 0.9s ease-in-out infinite;
+}
+@keyframes key {
+  0%,
+  60%,
+  100% {
+    translate: 0 0;
+  }
+  75% {
+    translate: 0 5px;
+  }
+}
+.hint.folding {
+  top: 53%;
+}
+@media (orientation: landscape) {
+  .hint.folding {
+    top: 43%;
+  }
+}
+.hint.nudge {
+  animation: nudge 0.3s ease-out;
+}
+@keyframes nudge {
+  30% {
+    scale: 1.25;
+  }
 }
 
 /* Toasts. */
@@ -1293,6 +1418,7 @@ button:focus-visible {
 :root[data-calm] .mission.fresh,
 :root[data-calm] .moment-card,
 :root[data-calm] .power-chip.ending,
+:root[data-calm] .hint.nudge,
 :root[data-calm] .count,
 :root[data-calm] .result-score,
 :root[data-calm] .reward,
@@ -1356,13 +1482,25 @@ button:focus-visible {
     align-items: stretch;
   }
   .hero {
-    width: 96px;
-    height: 96px;
+    width: 104px;
+    height: 104px;
     align-self: center;
+    margin: 0 20px;
   }
-  .hero canvas {
-    width: 96px;
-    height: 96px;
+  .hero .portrait {
+    --shown: 100px;
+  }
+  .hero-pal {
+    right: -22px;
+    top: 24px;
+  }
+  .hero-pal canvas {
+    width: 50px;
+    height: 50px;
+  }
+  .hero-trail {
+    left: -14px;
+    top: 74px;
   }
   .shelf {
     width: auto;
@@ -1402,6 +1540,14 @@ button:focus-visible {
   }
   .result-main {
     flex: 0 0 34%;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .result-main .portrait {
+    --shown: 76px;
+  }
+  .result-line {
+    font-size: 14px;
   }
   .result-side {
     flex: 1;
@@ -1424,10 +1570,14 @@ button:focus-visible {
     width: min(100%, 560px);
     gap: 10px;
   }
-  .revive-score {
+  .revive-top {
     flex-basis: 100%;
-    text-align: center;
+  }
+  .revive-score {
     font-size: 24px;
+  }
+  .revive-top .portrait {
+    --shown: 60px;
   }
   .carry {
     width: auto;
@@ -1463,6 +1613,12 @@ button:focus-visible {
   }
 }
 @media (max-height: 300px) {
+  .result-line {
+    display: none;
+  }
+  .result-main .portrait {
+    --shown: 60px;
+  }
   .result-card {
     padding: 6px 10px;
     gap: 8px;
@@ -1529,5 +1685,227 @@ button:focus-visible {
   }
   .shelf {
     grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* A tablet, a laptop: the shelf and the runner grow into the room there is. */
+@media (min-width: 700px) and (min-height: 560px) {
+  .screen.wardrobe .wardrobe-body {
+    gap: 22px;
+    justify-content: center;
+  }
+  .hero {
+    width: 232px;
+    height: 232px;
+  }
+  .hero .portrait {
+    --shown: 222px;
+  }
+  .hero-pal {
+    right: -58px;
+    top: 58px;
+  }
+  .hero-pal canvas {
+    width: 112px;
+    height: 112px;
+  }
+  .hero-trail {
+    left: -52px;
+    top: 158px;
+  }
+  .hero-trail .trail-chip {
+    width: 30px;
+    height: 30px;
+  }
+  .shelf {
+    flex: none;
+    max-width: 860px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+  }
+  .swatch {
+    flex: none;
+    width: 112px;
+    height: 132px;
+    font-size: 15px;
+  }
+  .swatch canvas {
+    width: 74px;
+    height: 74px;
+  }
+  .paper-chip,
+  .trail-chip {
+    width: 52px;
+    height: 52px;
+  }
+  .price,
+  .earn {
+    font-size: 14px;
+  }
+  .screen.missions .mission {
+    font-size: 19px;
+    padding: 14px 16px;
+  }
+  .screen.missions .mission-list {
+    width: min(100%, 640px);
+    gap: 14px;
+  }
+  .screen.missions .tally {
+    font-size: 18px;
+  }
+  .result-card {
+    width: min(100%, 560px);
+  }
+  .result-line {
+    font-size: 20px;
+  }
+  .result-score {
+    font-size: 56px;
+  }
+  .mission-list.compact .mission {
+    font-size: 16px;
+    padding: 7px 10px;
+  }
+}
+.paper-chip.map {
+  background: linear-gradient(35deg, transparent 46%, rgba(120, 80, 40, 0.6) 46% 52%, transparent 52%), linear-gradient(-50deg, transparent 60%, #d9534f 60% 65%, transparent 65%), #e8d3a2;
+}
+.paper-chip.marble {
+  background: repeating-radial-gradient(ellipse at 20% 120%, #dfe6ee 0 4px, #7d9bd0 5px 7px, #ffffff 8px 10px, #c58bb8 11px 12px);
+}
+.paper-chip.leaf {
+  background: linear-gradient(90deg, transparent 47%, #ebffd2 47% 53%, transparent 53%), repeating-linear-gradient(60deg, transparent 0 7px, rgba(235, 255, 210, 0.7) 7px 9px), #79b85a;
+}
+.paper-chip.rainbow {
+  background: linear-gradient(#ff6b6b 0 17%, #ffa94d 17% 34%, #ffd23f 34% 50%, #69db7c 50% 67%, #4fb3ff 67% 84%, #9775fa 84%);
+}
+.paper-chip.galaxy {
+  background: radial-gradient(circle at 30% 25%, #ffffff 0 1.5px, transparent 2px), radial-gradient(circle at 75% 60%, #ffffff 0 1.5px, transparent 2px), radial-gradient(circle at 50% 50%, #ff82dc, #6a5cf0 45%, #3b1f5e 75%);
+}
+.trail-chip.leaves {
+  background: radial-gradient(ellipse 5px 3px at 30% 30%, #e8833a 90%, transparent), radial-gradient(ellipse 5px 3px at 70% 55%, #b8452a 90%, transparent), radial-gradient(ellipse 5px 3px at 35% 78%, #f2b01e 90%, transparent), #fff6e6;
+}
+.trail-chip.bubbles {
+  background: radial-gradient(circle at 32% 65%, transparent 0 5px, #5fb8ff 5.5px 7px, transparent 7.5px), radial-gradient(circle at 70% 32%, transparent 0 4px, #d58bff 4.5px 6px, transparent 6.5px), #eafaff;
+}
+.trail-chip.comet {
+  background: radial-gradient(circle at 76% 28%, #fff3b0 0 5px, transparent 6px), linear-gradient(45deg, transparent 30%, #ff965a 45%, #ffd23f 70%, transparent 74%), #2b2d7a;
+}
+
+.page-on {
+  gap: 10px;
+  background: var(--sun);
+}
+:root[data-scheme="dark"] .page-on {
+  background: #6b5320;
+}
+.page-arrow {
+  width: 20px;
+  height: 20px;
+  border-top: 6px solid var(--panel-ink);
+  border-right: 6px solid var(--panel-ink);
+  border-radius: 3px;
+  rotate: 45deg;
+  margin-left: -8px;
+}
+
+/* Room for the whole of a piece's swatch: paging, not squeezing. */
+.paper-chip,
+.trail-chip,
+.swatch canvas {
+  flex-shrink: 0;
+}
+.screen.missions .portrait {
+  align-self: center;
+  --shown: min(128px, 17vh);
+}
+.screen.missions .rank-bar {
+  align-self: center;
+  padding: 5px 16px;
+  border-radius: 999px;
+  border: 3px solid var(--ink);
+  background: var(--panel);
+}
+@media (max-width: 480px) and (min-height: 461px) {
+  .paper-chip,
+  .trail-chip {
+    width: 34px;
+    height: 34px;
+  }
+  .swatch canvas {
+    width: 50px;
+    height: 50px;
+  }
+}
+@media (max-height: 460px) {
+  .screen.missions .portrait {
+    display: none;
+  }
+  .screen.missions .rank-bar {
+    padding: 0 12px;
+    border-width: 2px;
+  }
+}
+
+/* Dark paper on a dark card: the runner stands on a pale disc. */
+:root[data-scheme="dark"] .swatch canvas,
+:root[data-scheme="dark"] .card .portrait,
+:root[data-scheme="dark"] .screen.missions .portrait {
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff6e2 0 68%, transparent 69%);
+}
+
+.trail-chip.snow {
+  background: radial-gradient(circle, #ffffff 0 2.5px, transparent 3px) 0 0 / 13px 13px, radial-gradient(circle, #ffffff 0 1.5px, transparent 2px) 6px 7px / 13px 13px, #5b86c9;
+}
+
+@media (max-height: 460px) {
+  .end-card .portrait,
+  .moment-card .portrait {
+    --shown: 72px;
+  }
+}
+@media (max-height: 300px) {
+  /* The bar above already shows the rank. */
+  .screen.missions .rank-bar {
+    display: none;
+  }
+}
+
+/* The rank is folded: a sheet, half of it over, a star. */
+.step,
+:root[data-scheme="dark"] .step {
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: 0;
+  background: rgba(42, 31, 61, 0.28);
+}
+:root[data-scheme="dark"] .step {
+  background: rgba(255, 255, 255, 0.34);
+}
+.step.crease0 {
+  clip-path: polygon(6% 6%, 94% 6%, 94% 94%, 6% 94%);
+}
+.step.crease1 {
+  clip-path: polygon(6% 94%, 94% 6%, 94% 94%);
+}
+.step.crease2 {
+  clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+}
+.step.on,
+:root[data-scheme="dark"] .step.on {
+  background: linear-gradient(135deg, #ffe066 50%, #f2b01e 50%);
+}
+.mission-list.compact .step {
+  width: 17px;
+  height: 17px;
+}
+@media (max-height: 460px) {
+  .step {
+    width: 14px;
+    height: 14px;
   }
 }

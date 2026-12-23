@@ -77,3 +77,42 @@ test("the low tier drops the halos, and only the low tier", () => {
   assert.equal(tier("mid").halos, true)
   assert.equal(tier("ultra").halos, true)
 })
+
+test("the arcade opens on the barest tier, and takes the device's own after ten calm frames", () => {
+  const gov = new TierGovernor("ultra", "bare", true)
+  assert.equal(gov.current, "bare")
+  assert.deepEqual(feed(gov, frames(10, 16)).map((c) => c.to), ["ultra"])
+})
+
+test("a machine that draws without a GPU is never asked for more than it can do", () => {
+  for (const ms of [45, 90, 400, 2500]) {
+    const gov = new TierGovernor("mid", "bare", true)
+    assert.deepEqual(feed(gov, frames(60, ms)), [], `${ms} ms a frame`)
+    assert.equal(gov.current, "bare")
+  }
+})
+
+test("a picture that stops moving gives up everything it can within three frames", () => {
+  const gov = new TierGovernor("ultra", "bare", true)
+  feed(gov, frames(200, 16))
+  assert.equal(gov.current, "ultra")
+  assert.equal(feed(gov, frames(3, 900)).at(-1)?.to, "bare")
+})
+
+test("one long frame, or a tab that was away, is no evidence", () => {
+  const gov = new TierGovernor("ultra", "bare", true)
+  feed(gov, frames(200, 16))
+  assert.deepEqual(feed(gov, [30_000, ...frames(60, 16)]), [])
+})
+
+test("Dynawalla's governor is as it was: no lower than low, and no proving", () => {
+  const gov = new TierGovernor("mid")
+  assert.equal(gov.current, "mid")
+  feed(gov, frames(400, 300))
+  assert.equal(gov.current, "low")
+})
+
+test("the barest tier draws well under half the pixels of low, and only the arcade's floor is plain", () => {
+  assert.ok((tier("bare").renderScale * tier("bare").maxDpr) ** 2 < 0.5 * (tier("low").renderScale * tier("low").maxDpr) ** 2)
+  for (const name of ["low", "mid", "ultra"] as const) assert.notEqual(tier(name).plainFloor, true)
+})

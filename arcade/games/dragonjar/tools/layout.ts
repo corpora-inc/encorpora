@@ -217,6 +217,8 @@ async function main(): Promise<void> {
     /** The pilot plays for the script: "full" fills the jar to its line at once and overflows it. */
     const autopilot = (style: string | null) => game().evaluate((v: string | null) => ((globalThis as { dragonjarAutopilot?: unknown }).dragonjarAutopilot = v ?? undefined), style)
 
+    /** Cards that come up in the middle of play sleep until the taps stop: wait as a child would. */
+    const awake = () => game().waitForSelector(".screen:not([data-waking]):not([data-offer-waking])", { timeout: 5_000, state: "attached" })
     /** Measure the screen as it is now at every size. */
     const sweep = async (screen: string) => {
       await game().evaluate((css: string) => {
@@ -297,9 +299,13 @@ async function main(): Promise<void> {
     await overflow()
     await game().waitForSelector(".revive-card .offer")
     await sweep("full jar")
+    await awake()
     await host$(`set({ next: "declined" })`)
+    // The card that comes back looks just like the one that asked: mark the old one, and wait for the new.
+    await game().evaluate(() => document.querySelector(".revive-card")?.setAttribute("data-asked", ""))
     await game().click(".revive-card .offer")
-    await game().waitForSelector(".revive-card .offer", { timeout: 5_000 })
+    await game().waitForSelector(".revive-card:not([data-asked]) .offer", { timeout: 5_000 })
+    await awake()
     // Right: the moment, held by the host's pause while it is measured, then the run goes on.
     await host$(`set({ next: "correct" })`)
     await game().click(".revive-card .offer")
@@ -312,18 +318,22 @@ async function main(): Promise<void> {
     // Runs until a card carries the gift.
     for (let i = 0; i < 4; i++) {
       await overflow()
-      if (await game().evaluate(() => document.querySelector(".screen.revive") !== null)) await game().click(".revive-card .secondary, .revive-card .primary")
+      if (await game().evaluate(() => document.querySelector(".screen.revive") !== null)) {
+        await awake()
+        await game().click(".revive-card .secondary, .revive-card .primary")
+      }
       await game().waitForSelector(".screen.summary .result-card")
       if (await game().evaluate(() => document.querySelector(".result-card .offer") !== null)) break
+      await awake()
       await game().click(".result-card .again")
       await game().waitForSelector(".hud:not([hidden])")
     }
     await game().waitForSelector(".result-card .offer")
     await sweep("card, gift offer")
+    await awake()
     await host$(`set({ next: "correct" })`)
     await game().click(".result-card .offer")
     await game().waitForSelector(".moment-card")
-    await game().click(".moment-card")
     await game().waitForSelector(".screen.summary .result-card .reward", { timeout: 5_000 })
     await sweep("card, gift")
 

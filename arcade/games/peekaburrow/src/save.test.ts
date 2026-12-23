@@ -1,15 +1,19 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
+import { saveFaults } from "../../../parts/save/index.ts"
+import { twoVisits } from "../../../parts/seam/fake.ts"
+import { fullSave } from "./full.ts"
+import { Seam } from "./game/seam.ts"
 import { Game } from "./core/game.ts"
 import { HILLS } from "./core/hills.ts"
 import { SETS, sizeOf } from "./core/pictures.ts"
-import { addToBook, bookCount, bookHas, bookTotal, emptySave, friendOpen, hillOpen, KEPT, keepGame, keptGame, mergeSaves, nextHill, readSave, recordDaily, type SaveData, totalDaisies } from "./save.ts"
+import { addToBook, bookCount, bookHas, bookTotal, emptySave, SAVE, friendOpen, hillOpen, KEPT, keepGame, keptGame, mergeSaves, findsItLong, nextHill, nextPlay, totalGold, readSave, recordDaily, type SaveData, totalDaisies } from "./save.ts"
 
 test("a save read back is the save; anything damaged is dropped, never thrown on", () => {
   const s = emptySave()
   s.day[0] = 3
-  s.friends["nibble"] = { w: 2, l: 1, y: 3 }
+  s.friends["nibble"] = { w: 2, l: 1, y: 3, run: 0 }
   addToBook(s, "hats", 35)
   s.garden[26] = 1
   s.kept = [
@@ -34,14 +38,14 @@ test("two devices: the better of each, both books, the later errands", () => {
   a.day[1] = 2
   addToBook(a, "folk", 1)
   addToBook(b, "folk", 19)
-  a.friends["dabble"] = { w: 1, l: 4, y: 1 }
-  b.friends["dabble"] = { w: 2, l: 0, y: 4 }
+  a.friends["dabble"] = { w: 1, l: 4, y: 1, run: 0 }
+  b.friends["dabble"] = { w: 2, l: 0, y: 4, run: 0 }
   b.errandsDone = 5
   b.doors = "oak"
   const m = mergeSaves(a, b)
   assert.deepEqual(m.day.slice(0, 2), [3, 2])
   assert.equal(bookCount(m, "folk"), 2)
-  assert.deepEqual(m.friends["dabble"], { w: 2, l: 4, y: 5 })
+  assert.deepEqual(m.friends["dabble"], { w: 2, l: 4, y: 5, run: 0 })
   assert.equal(m.errandsDone, 5)
   assert.equal(m.doors, "painted", "the choices of mine")
 })
@@ -61,6 +65,11 @@ test("hills open one after another; a world by moonlight after its last hill by 
   s.day.fill(2)
   assert.deepEqual(nextHill(s), { index: 48, moon: true })
   s.moon.fill(3)
+  assert.deepEqual(nextHill(s), { index: 0, moon: false }, "then a hill by day short of a daisy")
+  s.day.fill(3)
+  s.gold.fill(1, 0, 70)
+  assert.deepEqual(nextHill(s), { index: 6, moon: true }, "then one without its golden daisy")
+  s.gold.fill(1)
   assert.equal(nextHill(s).index, HILLS.length - 1)
   assert.ok(friendOpen(s, 0) && !friendOpen(s, 1))
 })
@@ -111,4 +120,57 @@ test("a full save stays far under the host's 32 KB", () => {
   for (let i = 40; i < 48; i++) keepGame(s, { ref: { mode: "hill", index: i, moon: true, seed: 1 }, game: new Game((HILLS[i] as (typeof HILLS)[number]).setup).toData(), mind: null })
   assert.equal(s.kept.length, KEPT)
   assert.ok(JSON.stringify(s).length < 8000, String(JSON.stringify(s).length))
+})
+
+test("a walk kept without its doors is dropped, and never breaks the title", () => {
+  const ref = { mode: "walk", seed: 1, stage: 0, pairs: 3, lanterns: 5, was: 0 }
+  assert.deepEqual(readSave({ kept: [{ ref, game: {}, mind: null }] }).kept, [])
+  assert.deepEqual(readSave({ kept: [{ ref, game: { at: [1, 1, 1] }, mind: null }] }).kept, [])
+})
+
+test("a save from before golden daisies loads whole, with none", () => {
+  const old = JSON.parse(JSON.stringify(emptySave()))
+  for (const k of ["gold", "plays"]) delete old[k]
+  old.day[4] = 2
+  old.friends = { dabble: { w: 3, l: 2, y: 1 } }
+  const s = readSave(old)
+  assert.equal(s.day[4], 2)
+  assert.deepEqual(s.friends["dabble"], { w: 3, l: 2, y: 1, run: 0 })
+  assert.equal(totalGold(s), 0)
+  assert.equal(s.plays, 0)
+})
+
+test("Play leads on: mostly hills, and friends, today's hill and the walk among them", () => {
+  const s = emptySave()
+  for (s.plays = 0; s.plays < 8; s.plays++) assert.equal(nextPlay(s).mode, "hill", "nothing else is open yet")
+  s.day.fill(1, 0, 8)
+  const modes = () => Array.from({ length: 8 }, (_, plays) => nextPlay({ ...s, plays }, "2027-01-01").mode)
+  assert.deepEqual(modes(), ["hill", "friend", "hill", "daily", "hill", "friend", "hill", "daily"])
+  recordDaily(s, "2027-01-01", 3)
+  assert.deepEqual(modes(), ["hill", "friend", "hill", "hill", "hill", "friend", "hill", "walk"])
+  s.friends["dabble"] = { w: 1, l: 0, y: 1, run: 0 }
+  s.plays = 1
+  assert.deepEqual(nextPlay(s), { mode: "friend", who: "velvet", yard: "small" }, "the friend just met")
+})
+
+test("three hills in a row with one daisy, and the next is dealt smaller; it comes back as it was dealt", () => {
+  const s = emptySave()
+  s.day.fill(1, 0, 40)
+  s.day[37] = 2
+  assert.ok(findsItLong(s, 30, false) && !findsItLong(s, 39, false) && !findsItLong(s, 2, false) && !findsItLong(s, 30, true))
+  const ref = { mode: "hill", index: 46, moon: false, seed: 3, gentle: true } as const
+  keepGame(s, { ref, game: new Game((HILLS[3] as (typeof HILLS)[number]).setup).toData(), mind: null })
+  assert.deepEqual(readSave(JSON.parse(JSON.stringify(s))).kept[0]?.ref, ref)
+})
+
+test("the full save has every field away from a new child's, and comes back from the host as it went", () => {
+  const full = JSON.parse(JSON.stringify(fullSave())) as Record<string, unknown>
+  const fresh = JSON.parse(JSON.stringify(emptySave())) as Record<string, unknown>
+  for (const [field, was] of Object.entries(fresh)) if (field !== "v") assert.notDeepEqual(full[field], was, `${field} is as a new child has it`)
+  assert.deepEqual(JSON.parse(JSON.stringify(readSave(full))), full)
+})
+
+test("nothing of a full save is lost: read, merged with a new child's, or through two visits, one of them gone wrong", async () => {
+  assert.deepEqual(saveFaults(SAVE, fullSave()), [])
+  assert.deepEqual(JSON.parse(JSON.stringify(await twoVisits(fullSave(), (arcade) => new Seam(arcade, { wait: () => Promise.resolve() })))), JSON.parse(JSON.stringify(fullSave())))
 })

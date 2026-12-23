@@ -5,117 +5,19 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
-import type { Arcade, ArcadeEvents, Json, LoadResult, ProblemResult, SpendResult, StoreResult } from "../../../../kit/src/index.ts"
+import type { Json, LoadResult } from "../../../../kit/src/index.ts"
+import { type Call, fakeArcade as fakeHost, type FakeOptions, quietly } from "../../../../parts/seam/fake.ts"
 import { gardenOf } from "../core/garden.ts"
-import { type Hill, HILLS, MOON_HILLS } from "../core/hills.ts"
+import { Game } from "../core/game.ts"
+import { type Hill, HILLS, MOON_HILLS, walkSetup } from "../core/hills.ts"
 import type { Pic } from "../core/pictures.ts"
-import { emptySave, type Ref, type SaveData } from "../save.ts"
-import { GIFT_ORDER, SKUS } from "../wardrobe.ts"
+import { emptySave, goldAt, type Ref, type SaveData } from "../save.ts"
+import { ITEMS, SKUS } from "../wardrobe.ts"
 import { PARCEL_EVERY, PARCEL_FLOWERS, Seam } from "./seam.ts"
 
-type Call = { method: string; input: unknown }
+const fakeArcade = (options: FakeOptions = {}) => fakeHost({ game: "peekaburrow", skus: SKUS, ...options })
 
-/** An Arcade that records what it was asked and answers as told. */
-function fakeArcade(options: { wallet?: boolean; problems?: boolean; saves?: boolean; balance?: number } = {}) {
-  const calls: Call[] = []
-  const listeners = new Map<string, ((data: unknown) => void)[]>()
-  const state = {
-    over: false,
-    grace: false,
-    balance: options.wallet === false ? null : (options.balance ?? 1000),
-    problems: options.problems ?? true,
-    saves: options.saves ?? true,
-    owned: null as string[] | null,
-  }
-  const prices: Record<string, number> = {}
-  for (const sku of SKUS) prices[sku] = 100
-  const answers = { load: [] as LoadResult[], store: [] as StoreResult[], spend: [] as SpendResult[], ask: [] as (ProblemResult | Error)[] }
-  let revision = 0
-  const arcade: Arcade = {
-    game: "peekaburrow",
-    settings: { sound: false, reducedMotion: false, scheme: "dark", locale: "en-US", safeArea: { top: 0, right: 0, bottom: 0, left: 0 }, stress: false, hostClock: true },
-    avatar: null,
-    get clock() {
-      return { remaining: 100, rate: 1, grace: state.grace }
-    },
-    paused: false,
-    get over() {
-      return state.over
-    },
-    on<K extends keyof ArcadeEvents>(event: K, listener: (data: ArcadeEvents[K]) => void) {
-      const list = listeners.get(event) ?? []
-      list.push(listener as (data: unknown) => void)
-      listeners.set(event, list)
-      return () => {}
-    },
-    round: {
-      begin: () => calls.push({ method: "round.begin", input: null }),
-      end: (score) => calls.push({ method: "round.end", input: score }),
-    },
-    problems: {
-      get available() {
-        return state.problems && !state.over
-      },
-      remaining: null,
-      ask: async (reason) => {
-        calls.push({ method: "problem.ask", input: reason })
-        const answer = answers.ask.shift() ?? { outcome: "correct", secondsAdded: 30 }
-        if (answer instanceof Error) throw answer
-        return answer
-      },
-    },
-    wallet: {
-      get balance() {
-        return state.balance
-      },
-      price: (sku) => (state.balance === null ? null : (prices[sku] ?? null)),
-      get owned() {
-        return state.owned ?? []
-      },
-      get ownedKnown() {
-        return state.owned !== null
-      },
-      spend: async (sku) => {
-        calls.push({ method: "wallet.spend", input: sku })
-        const answer = answers.spend.shift() ?? ({ ok: true, balance: (state.balance ?? 0) - (prices[sku] ?? 0) } as SpendResult)
-        if (answer.ok) {
-          state.balance = answer.balance
-          if (state.owned && !state.owned.includes(sku)) state.owned.push(sku)
-        }
-        return answer
-      },
-      award: async () => ({ ok: false, code: "unavailable" }),
-    },
-    saves: {
-      get available() {
-        return state.saves
-      },
-      load: async () => {
-        calls.push({ method: "save.load", input: null })
-        return answers.load.shift() ?? { ok: true, save: null }
-      },
-      store: async (data: Json, base: number) => {
-        calls.push({ method: "save.store", input: { data: JSON.parse(JSON.stringify(data)), base } })
-        const answer = answers.store.shift()
-        if (answer) {
-          if (answer.ok) revision = answer.revision
-          return answer
-        }
-        revision += 1
-        return { ok: true, revision }
-      },
-    },
-    report: (name, fields) => calls.push({ method: "report", input: { name, ...fields } }),
-    rooms: { scopes: [], join: async () => null },
-    end: (reason) => calls.push({ method: "end", input: reason }),
-    loop: () => () => {},
-    audio: () => null,
-  }
-  const of = (method: string) => calls.filter((c) => c.method === method)
-  return { arcade, calls, of, state, answers }
-}
-
-async function ready(options: Parameters<typeof fakeArcade>[0] = {}) {
+async function ready(options: FakeOptions = {}) {
   const fake = fakeArcade(options)
   const seam = new Seam(fake.arcade, { wait: () => Promise.resolve() })
   await seam.load()
@@ -125,24 +27,6 @@ async function ready(options: Parameters<typeof fakeArcade>[0] = {}) {
 const hill = (n: number) => HILLS[n - 1] as Hill
 const mole: Pic = { set: "folk", i: 0, tone: 0 }
 const lastStored = (of: (m: string) => Call[]) => (of("save.store").at(-1)?.input as { data: SaveData } | undefined)?.data
-
-/** Silence the logs a test means to cause, and count them. */
-async function quietly<T>(run: () => Promise<T>): Promise<{ value: T; logged: number }> {
-  const before = { error: console.error, warn: console.warn }
-  let logged = 0
-  console.error = () => {
-    logged += 1
-  }
-  console.warn = () => {
-    logged += 1
-  }
-  try {
-    return { value: await run(), logged }
-  } finally {
-    console.error = before.error
-    console.warn = before.warn
-  }
-}
 
 // ─── The save ────────────────────────────────────────────────────────────────
 
@@ -160,6 +44,16 @@ test("a save from the host is read and merged in, looks and all", async () => {
   assert.equal(seam.save.doors, "oak")
   await seam.store()
   assert.equal((fake.of("save.store")[0]?.input as { base: number } | undefined)?.base, 4)
+})
+
+test("a child who comes back before the first errand is met finds it as far along as it was", async () => {
+  const fake = fakeArcade()
+  const old = emptySave()
+  ;(old.errands[0] as SaveData["errands"][number]).have = 4
+  fake.answers.load.push({ ok: true, save: { data: old as unknown as Json, revision: 1 } })
+  const seam = new Seam(fake.arcade, { wait: () => Promise.resolve() })
+  await seam.load()
+  assert.equal(seam.save.errands[0]?.have, 4)
 })
 
 test("nothing is stored before the load answers", async () => {
@@ -281,7 +175,7 @@ test("a match with a friend: won, lost and tied are kept, and the first win is t
   assert.equal(seam.finishMatch("dabble", "large", 9, 6).first, false)
   assert.equal(seam.finishMatch("dabble", "small", 3, 3).result, "tied")
   assert.equal(seam.finishMatch("dabble", "small", 1, 5).result, "lost")
-  assert.deepEqual(seam.save.friends["dabble"], { w: 2, l: 1, y: 5 })
+  assert.deepEqual(seam.save.friends["dabble"], { w: 2, l: 1, y: 5, run: 1 })
   assert.deepEqual(of("round.end").map((c) => c.input), [4])
   assert.deepEqual(of("report").at(-1)?.input, { name: "match", friend: "dabble", result: "lost" })
 })
@@ -339,11 +233,13 @@ const win = (seam: Seam, n = 1) => {
   return seam.offerParcel()
 }
 
-test(`a parcel comes after every ${PARCEL_EVERY} hills, and only then`, async () => {
+test(`a parcel comes after ${PARCEL_EVERY} hills, waits on every card until it is opened, and then not for as many again`, async () => {
   const { seam } = await ready()
   const offers: (string | null)[] = []
-  for (let i = 0; i < PARCEL_EVERY * 2; i++) offers.push(win(seam, i + 1))
-  assert.deepEqual(offers, [null, null, "chest", null, null, "chest"])
+  for (let i = 0; i < PARCEL_EVERY + 1; i++) offers.push(win(seam, i + 1))
+  await seam.ask("chest")
+  for (let i = 0; i < PARCEL_EVERY; i++) offers.push(win(seam, i + 1))
+  assert.deepEqual(offers, [null, null, "chest", "chest", null, null, "chest"])
 })
 
 test("no offer with problems off, in grace, or after time is up", async () => {
@@ -373,7 +269,7 @@ test("a parcel solved gives the next look, put up at once, and says time was add
 
 test("a parcel with every look given plants flowers", async () => {
   const { seam } = await ready()
-  seam.save.gifts.push(...GIFT_ORDER)
+  seam.save.gifts.push(...ITEMS.map((i) => `${i.shelf}:${i.id}`))
   for (let i = 0; i < PARCEL_EVERY; i++) win(seam, i + 1)
   const before = seam.save.flowers
   const answer = await seam.ask("chest")
@@ -494,7 +390,7 @@ for (const wallet of [true, false]) {
       state.owned = wallet ? [] : null
       const offers: (string | null)[] = []
       for (let i = 0; i < 6; i++) offers.push(win(seam, i + 1))
-      assert.deepEqual(offers.filter(Boolean).length, problems ? 2 : 0)
+      assert.deepEqual(offers.filter(Boolean).length, problems ? 4 : 0, "it waits until it is opened")
       if (problems) assert.equal((await seam.ask("chest"))?.outcome, "correct")
       else assert.equal(await seam.ask("chest"), null)
       assert.equal(seam.canRelight(false), problems)
@@ -510,3 +406,99 @@ for (const wallet of [true, false]) {
     })
   }
 }
+
+test("a golden daisy: every petal, and Nod left asleep; once won it stays", async () => {
+  const { seam } = await ready()
+  const hill = MOON_HILLS[3] as Hill
+  assert.equal(seam.finishHill(hill, 3, 0, 1).gold, false, "Nod helped")
+  assert.equal(seam.finishHill(hill, 3, 1, 0).gold, false, "a petal fell")
+  assert.equal(seam.finishHill(hill, 3, 0, 0).gold, true)
+  seam.finishHill(hill, 1, 9, 2)
+  assert.equal(seam.save.gold[goldAt(3, true)], 1)
+  assert.equal(seam.save.gold[goldAt(3, false)], 0)
+})
+
+test("time up as a hill of a walk fills: it counts, and the walk is still there at the next hill", async () => {
+  const { seam, of } = await ready()
+  const on: Ref = { mode: "walk", seed: 4, stage: 3, pairs: 40, lanterns: 4, was: 12 }
+  seam.beginRound()
+  seam.keep({ ref: on, game: new Game(walkSetup(4, 3, 4)).toData(), mind: null })
+  seam.walkWaits(40, false)
+  assert.equal(seam.save.walk.best, 40)
+  assert.deepEqual(seam.save.kept.map((k) => k.ref), [on])
+  assert.deepEqual(of("round.end").map((c) => c.input), [40])
+})
+
+test("what is won is kept as the screen shows it; its round ends after the hill's moment, once", async () => {
+  const { seam, of } = await ready()
+  seam.beginRound()
+  seam.held = true
+  seam.finishHill(MOON_HILLS[0] as Hill, 3, 0)
+  assert.equal(seam.save.moon[0], 3)
+  assert.equal(of("round.end").length, 0)
+  seam.close()
+  seam.close()
+  assert.deepEqual(of("round.end").map((c) => c.input), [3])
+  assert.equal(seam.finishHill(MOON_HILLS[1] as Hill, 3, 0, 0, true).gold, false, "shown every door again: not from memory alone")
+})
+
+test("a child who does one hill a visit comes to a parcel too, and one not opened is there the next time", async () => {
+  let kept: SaveData | null = null
+  const visit = async () => {
+    const fake = fakeArcade()
+    if (kept) fake.answers.load.push({ ok: true, save: { data: kept as unknown as Json, revision: 1 } })
+    const seam = new Seam(fake.arcade, { wait: () => Promise.resolve() })
+    await seam.load()
+    const offered = win(seam, 1)
+    await seam.settled()
+    return { seam, offered, keep: () => (kept = JSON.parse(JSON.stringify(seam.save)) as SaveData), fake }
+  }
+  const offers: (string | null)[] = []
+  for (let i = 0; i < PARCEL_EVERY + 1; i++) {
+    const v = await visit()
+    offers.push(v.offered)
+    v.keep()
+  }
+  assert.deepEqual(offers, [null, null, "chest", "chest"])
+  const v = await visit()
+  await v.seam.ask("chest")
+  v.keep()
+  assert.equal((await visit()).offered, null, "opened, the count begins again")
+})
+
+test("the lanterns are lit on the answer, whatever happens to the card that shows it", async () => {
+  const { seam, state } = await ready()
+  const walk = new Game(walkSetup(4, 0, 1))
+  walk.over = "dark"
+  const answer = await seam.ask("revive", { right: () => walk.relight(3), wrong: () => {} })
+  state.over = true
+  assert.equal(answer?.outcome, "correct")
+  assert.deepEqual([walk.over, walk.lanterns, walk.relit], [null, 3, true])
+})
+
+test("a win takes back one step of a friend's easing, not all of it", async () => {
+  const { seam } = await ready()
+  const run = () => seam.save.friends["clover"]?.run
+  for (let i = 0; i < 6; i++) seam.finishMatch("clover", "small", 1, 5)
+  seam.finishMatch("clover", "small", 4, 2)
+  assert.equal(run(), 3, "however long it was, four is as easy as it gets")
+  seam.finishMatch("clover", "small", 4, 2)
+  assert.equal(run(), 2)
+  for (let i = 0; i < 4; i++) seam.finishMatch("clover", "small", 4, 2)
+  assert.equal(run(), 0)
+})
+
+test("a walk whose lanterns go out is kept as ended there and then; lit again, its round goes on", async () => {
+  const { seam, of } = await ready()
+  seam.save.day.fill(1, 0, 8)
+  seam.save.errands[0] = { k: "walk", need: 8, have: 0, who: 0 }
+  seam.beginRound()
+  seam.held = true
+  seam.finishWalk(9, 0)
+  assert.deepEqual([seam.save.walk, seam.save.plays], [{ best: 9, walks: 1 }, 1], "should the page go away now")
+  assert.equal(of("round.end").length, 0)
+  seam.reopen()
+  assert.equal(seam.inRound, true)
+  seam.finishWalk(14, 0)
+  assert.deepEqual(of("round.end").map((c) => c.input), [14], "one round, with all of it")
+})

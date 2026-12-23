@@ -35,6 +35,7 @@ export type Piece =
   | readonly ["spring", number, number]
   | readonly ["boost", number]
   | readonly ["checkpoint"]
+  | readonly ["flipgate"]
   | readonly ["finish"]
 
 export type LevelData = {
@@ -131,6 +132,8 @@ export type Track = {
   readonly springs: readonly Spring[]
   readonly gates: readonly Gate[]
   readonly checkpoints: readonly { readonly x: number; readonly y: number }[]
+  /** Gates across the road that a flip opens. */
+  readonly flipGates: readonly { readonly x: number; readonly y: number }[]
   readonly features: readonly Feature[]
   readonly start: { readonly x: number; readonly y: number }
   readonly finishX: number
@@ -161,6 +164,7 @@ export function buildTrack(level: LevelData, world: { gravity: number }): Track 
   const springs: Spring[] = []
   const gates: Gate[] = []
   const checkpoints: { x: number; y: number }[] = []
+  const flipGates: { x: number; y: number }[] = []
   const features: Feature[] = []
 
   let x = 0
@@ -257,8 +261,9 @@ export function buildTrack(level: LevelData, world: { gravity: number }): Track 
   }
 
   // The start: a wall behind, a pad to sit on.
-  startChain(-8, 0, false)
-  segment(-8, -60, -8, 40)
+  x = -8
+  startChain(x, 0, false)
+  segment(x, -60, x, 40)
   flatRun(8, SURFACE.ground)
   x = 0
 
@@ -427,6 +432,10 @@ export function buildTrack(level: LevelData, world: { gravity: number }): Track 
         checkpoints.push({ x, y })
         break
       }
+      case "flipgate": {
+        flipGates.push({ x, y })
+        break
+      }
       case "finish": {
         finishX = x + 3
         finishY = y
@@ -466,6 +475,7 @@ export function buildTrack(level: LevelData, world: { gravity: number }): Track 
     springs,
     gates,
     checkpoints,
+    flipGates,
     features,
     start: { x: 0, y: 0 },
     finishX,

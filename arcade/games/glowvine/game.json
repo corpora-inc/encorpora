@@ -5,7 +5,7 @@
   "title": "Glowvine",
   "pitch": {
     "child": "Hold to swing on glowing flowers, let go to fly. Catch moon drops!",
-    "adult": "One-button swinging: hold to catch a glowing bloom, let go to fly. 15 levels in three worlds, an endless mode with a best distance, and a wardrobe."
+    "adult": "One-button swinging: hold to catch a bloom, let go to fly. 40 levels in eight worlds, a new garden every night, an endless mode, and a wardrobe."
   },
   "play": "levels",
   "categories": [
@@ -82,6 +82,54 @@
     },
     "glow-rainbow": {
       "price": 600
+    },
+    "fur-moss": {
+      "price": 180
+    },
+    "fur-coral": {
+      "price": 260
+    },
+    "fur-snow": {
+      "price": 340
+    },
+    "fur-comet": {
+      "price": 800
+    },
+    "hat-mushroom": {
+      "price": 240
+    },
+    "hat-earmuffs": {
+      "price": 280
+    },
+    "hat-snap": {
+      "price": 320
+    },
+    "hat-comet": {
+      "price": 900
+    },
+    "glow-sunset": {
+      "price": 300
+    },
+    "glow-galaxy": {
+      "price": 600
+    },
+    "trail-stars": {
+      "price": 180
+    },
+    "trail-bubbles": {
+      "price": 200
+    },
+    "trail-notes": {
+      "price": 260
+    },
+    "trail-sparks": {
+      "price": 400
+    },
+    "trail-comets": {
+      "price": 600
+    },
+    "trail-rainbow": {
+      "price": 900
     }
   },
   "awards": {},
@@ -90,7 +138,7 @@
       "level": {
         "type": "integer",
         "min": 1,
-        "max": 15
+        "max": 40
       },
       "drops": {
         "type": "integer",
@@ -132,6 +180,18 @@
           "unavailable"
         ]
       }
+    },
+    "tonight": {
+      "drops": {
+        "type": "integer",
+        "min": 0,
+        "max": 3
+      },
+      "seconds": {
+        "type": "number",
+        "min": 0,
+        "max": 3600
+      }
     }
   },
   "stress": true,
@@ -139,5 +199,7 @@
     "image": "media/card.webp",
     "clip": "media/clip.webm"
   },
-  "burn": "standard"
+  "burn": "standard",
+  "pilot": true,
+  "music": true
 }

@@ -292,7 +292,7 @@ button:disabled {
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, #ffc2d8 0 2px, #ff4f8b 3px);
+  background: radial-gradient(circle at 35% 35%, rgba(255, 255, 255, 0.75) 0 2px, transparent 3px), var(--berry, #ff4f8b);
   flex: none;
 }
 .berry-mark::after {
@@ -305,6 +305,67 @@ button:disabled {
   right: -3px;
   top: -3px;
   transform: rotate(-25deg);
+}
+/* A golden lantern: a level flown without a fall. */
+.lantern-mark {
+  display: inline-block;
+  position: relative;
+  width: 14px;
+  height: 16px;
+  border-radius: 45%;
+  background: rgba(255, 255, 255, 0.16);
+  flex: none;
+}
+.lantern-mark.on {
+  background: radial-gradient(ellipse 35% 48% at 50% 50%, #fff6c4 0 60%, #ff9d4d 100%);
+  background-color: #ff9d4d;
+  box-shadow: 0 0 10px rgba(255, 190, 90, 0.9);
+}
+.lantern-mark.on::before,
+.lantern-mark.on::after {
+  content: "";
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  height: 2px;
+  background: #7a3b2a;
+}
+.lantern-mark.on::before {
+  top: -1px;
+}
+.lantern-mark.on::after {
+  bottom: -1px;
+}
+/* Tonight's garden: a star, so it is never taken for a moon drop. */
+.night-icon {
+  clip-path: polygon(50% 2%, 62% 36%, 98% 38%, 69% 59%, 80% 94%, 50% 73%, 20% 94%, 31% 59%, 2% 38%, 38% 36%);
+  background: linear-gradient(#ffffff, #b9ceff);
+}
+.night-icon.flown {
+  background: linear-gradient(#fff3b0, var(--honey-deep));
+}
+.night-icon.tiny {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+}
+/* Something new inside. */
+.new-dot {
+  position: absolute;
+  right: 5px;
+  top: 5px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--rose);
+  box-shadow: 0 0 0 2px #fff6e6, 0 0 12px rgba(255, 127, 176, 0.9);
+  animation: pop 420ms ease-out;
+}
+.tab .new-dot {
+  right: 3px;
+  top: -1px;
+  width: 10px;
+  height: 10px;
 }
 .clock-icon {
   display: inline-block;
@@ -392,6 +453,10 @@ button:disabled {
 .screen:not(.home) {
   background: rgba(10, 6, 30, 0.55);
 }
+/* At the lantern the scene goes on: nothing is laid over it. */
+.screen.results {
+  background: none;
+}
 
 .badge,
 .wallet {
@@ -458,6 +523,10 @@ button:disabled {
   font-size: 28px;
   animation: glow 2.2s ease-in-out infinite;
 }
+.play.asked {
+  transform: scale(0.96);
+  filter: brightness(1.12);
+}
 .home-level {
   font-weight: 800;
   font-size: 15px;
@@ -471,12 +540,13 @@ button:disabled {
   justify-content: center;
 }
 .tile {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 4px;
-  width: clamp(84px, 22vmin, 120px);
+  width: clamp(68px, 20vmin, 120px);
   height: 76px;
   border-radius: 18px;
   background: rgba(20, 12, 48, 0.62);
@@ -484,6 +554,17 @@ button:disabled {
   box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.22) inset, 0 4px 0 rgba(0, 0, 0, 0.35);
   font-weight: 800;
   font-size: 14px;
+}
+.home-row {
+  max-width: 100%;
+}
+@media (max-width: 360px) {
+  .home-row {
+    gap: 6px;
+  }
+  .home-row .tile {
+    font-size: 13px;
+  }
 }
 .tile.locked {
   opacity: 0.6;
@@ -496,11 +577,11 @@ button:disabled {
 @media (max-height: 460px) {
   .screen.home {
     display: grid;
-    grid-template-columns: 1fr auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     grid-template-rows: auto 1fr auto;
     align-items: center;
     justify-items: center;
-    column-gap: 16px;
+    column-gap: clamp(8px, 2vw, 16px);
   }
   .home-top {
     grid-column: 1 / 3;
@@ -512,7 +593,7 @@ button:disabled {
     grid-row: 2 / 4;
   }
   .logo-word {
-    font-size: clamp(40px, 16vh, 78px);
+    font-size: clamp(34px, min(16vh, 6.8vw), 78px);
   }
   .home-play {
     grid-column: 2;
@@ -528,7 +609,7 @@ button:disabled {
     font-size: 24px;
   }
   .tile {
-    width: 84px;
+    width: 76px;
     height: 62px;
   }
 }
@@ -548,7 +629,51 @@ button:disabled {
   gap: 6px;
   min-width: 0;
 }
+.badges {
+  display: flex;
+  gap: 6px;
+}
+.bar .worlds {
+  align-items: center;
+}
+.world-name {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: min(190px, 46vw);
+  font-weight: 900;
+  font-size: 19px;
+  white-space: nowrap;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+.step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.16);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.3) inset;
+  flex: none;
+}
+.step:disabled {
+  opacity: 0.25;
+}
+.chevron {
+  width: 12px;
+  height: 12px;
+  border-right: 5px solid var(--cream);
+  border-top: 5px solid var(--cream);
+  border-radius: 2px;
+  transform: translateX(-3px) rotate(45deg);
+}
+.on-left .chevron {
+  transform: translateX(3px) rotate(-135deg);
+}
 .tab {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -645,13 +770,41 @@ button:disabled {
 .card-name {
   font-weight: 800;
   font-size: 14px;
-  white-space: nowrap;
+  line-height: 1.1;
+  text-align: center;
+  text-wrap: balance;
   max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 .card.locked {
   opacity: 0.55;
+}
+.card.gold {
+  box-shadow: 0 0 0 2px rgba(255, 190, 90, 0.9) inset, 0 0 16px rgba(255, 190, 90, 0.35), 0 4px 0 rgba(0, 0, 0, 0.35);
+}
+.card .lantern-mark {
+  position: absolute;
+  right: 14px;
+  top: 13px;
+}
+/* A phone on its side: the picture and the name side by side, so neither is cut. */
+@media (max-height: 460px) {
+  .card canvas {
+    max-height: 34px;
+    min-height: 20px;
+  }
+  .card {
+    gap: 2px;
+    padding: 6px;
+  }
+  .card-name {
+    font-size: 13px;
+    line-height: 16px;
+    white-space: nowrap;
+    flex: none;
+  }
+  .card .drops {
+    flex: none;
+  }
 }
 .card .drops {
   display: inline-flex;
@@ -691,6 +844,18 @@ button:disabled {
   grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
   gap: 8px;
   align-content: start;
+  box-sizing: border-box;
+  padding: 3px 3px 26px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 30px), transparent);
+  mask-image: linear-gradient(#000 calc(100% - 30px), transparent);
+}
+.shelf .swatch {
+  touch-action: pan-y;
 }
 .swatch {
   position: relative;
@@ -776,7 +941,6 @@ button:disabled {
   }
   .shelf {
     grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
-    align-content: center;
   }
   .swatch {
     min-height: 74px;
@@ -794,6 +958,113 @@ button:disabled {
 .screen.end,
 .screen.moment {
   justify-content: center;
+}
+/* The lantern stays in sight: the card low on an upright screen, to the right on a wide one. */
+@media (orientation: portrait) {
+  .screen.results {
+    justify-content: flex-end;
+    padding-bottom: calc(var(--bottom) + max(var(--pad), 7vh));
+  }
+}
+@media (orientation: landscape) {
+  .screen.results {
+    align-items: flex-end;
+    padding-right: calc(var(--right) + max(var(--pad), 7vw));
+  }
+}
+/* A small upright phone: the card gives the lantern more of the screen. */
+@media (orientation: portrait) and (max-height: 640px) {
+  .screen.results {
+    padding-bottom: calc(var(--bottom) + var(--pad));
+  }
+  .screen.results .result-card {
+    gap: 6px;
+    padding: 10px 14px;
+  }
+  .screen.results .result-main,
+  .screen.results .result-side {
+    gap: 6px;
+  }
+  .screen.results .big-moon {
+    width: 34px;
+    height: 34px;
+  }
+  .screen.results .big-moon::after {
+    width: 28px;
+    height: 28px;
+    left: 13px;
+    top: -8px;
+  }
+}
+/* The flight as a song: a light for each catch, as high as its note. */
+.song {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 3px;
+  height: 40px;
+  padding: 0 4px;
+}
+.song-note {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--soft);
+  margin-bottom: calc(var(--up) * var(--rise, 30px));
+}
+.song-note.sweet {
+  background: var(--honey);
+  box-shadow: 0 0 8px rgba(255, 210, 92, 0.9);
+}
+.song-note.perfect {
+  background: #fffbe0;
+  box-shadow: 0 0 0 2px var(--honey), 0 0 12px rgba(255, 210, 92, 1);
+}
+.song-note.sounding {
+  animation: song-in 360ms ease-out both;
+  animation-delay: calc(var(--i) * 70ms + 200ms);
+}
+@keyframes song-in {
+  from {
+    transform: scale(0);
+  }
+  60% {
+    transform: scale(2);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+.new-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 60px;
+  padding: 4px 20px 4px 8px;
+  border-radius: 20px;
+  background: linear-gradient(rgba(123, 224, 138, 0.34), rgba(123, 224, 138, 0.18));
+  box-shadow: 0 0 0 2px rgba(160, 240, 170, 0.75) inset, 0 0 20px rgba(123, 224, 138, 0.35);
+  color: var(--cream);
+}
+.new-item canvas {
+  width: 52px;
+  height: 52px;
+}
+.new-words {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.15;
+}
+.new-name {
+  font-weight: 800;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.new-do {
+  font-weight: 900;
+  font-size: 18px;
+  color: #d8ffd8;
 }
 .result-card {
   display: flex;
@@ -989,7 +1260,28 @@ button:disabled {
   .result-card:not(.end-card) {
     flex-direction: row;
     max-width: 100%;
-    gap: 20px;
+    gap: 16px;
+    padding: 12px 16px;
+  }
+  .screen.results {
+    padding-right: calc(var(--right) + var(--pad));
+  }
+  .result-main {
+    flex: 0 1 auto;
+    min-width: 0;
+    gap: 6px;
+  }
+  .result-side {
+    flex: none;
+    gap: 8px;
+  }
+  .result-card .chip-stat {
+    padding: 4px 10px;
+    font-size: 14px;
+  }
+  .song {
+    height: 26px;
+    --rise: 18px;
   }
   .end-card {
     gap: 6px;
@@ -1233,48 +1525,64 @@ button:disabled {
   border: 4px solid rgba(255, 255, 255, 0.85);
   box-shadow: 0 0 18px rgba(255, 255, 255, 0.6);
 }
-.coach-dot {
+.coach-hand {
   position: absolute;
-  left: 26px;
-  top: 26px;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: #fff6d6;
-  box-shadow: 0 0 16px rgba(255, 246, 214, 0.9);
+  left: 21px;
+  top: 34px;
+  width: 58px;
+  height: 72px;
+  overflow: visible;
+  filter: drop-shadow(0 4px 6px rgba(20, 10, 40, 0.5));
+}
+.coach-hand path {
+  fill: #fff6e6;
+  stroke: #4a2f6a;
+  stroke-width: 3;
+  stroke-linejoin: round;
 }
 .coach[data-what="hold"] .coach-ring {
-  animation: hold-ring 1.1s ease-in-out infinite;
+  animation: hold-ring 1.6s ease-in-out infinite;
 }
-.coach[data-what="hold"] .coach-dot {
-  animation: hold-dot 1.1s ease-in-out infinite;
+.coach[data-what="hold"] .coach-hand {
+  animation: hold-hand 1.6s ease-in-out infinite;
 }
 .coach[data-what="let-go"] .coach-ring {
   animation: let-ring 0.6s ease-out infinite;
   border-color: var(--honey);
 }
-.coach[data-what="let-go"] .coach-dot {
-  animation: let-dot 0.6s ease-out infinite;
-  background: var(--honey);
+.coach[data-what="let-go"] .coach-hand {
+  animation: let-hand 0.6s ease-out infinite;
+}
+@keyframes hold-hand {
+  0% {
+    transform: translate(10px, 12px) rotate(8deg);
+  }
+  25%,
+  85% {
+    transform: none;
+  }
+  100% {
+    transform: translate(10px, 12px) rotate(8deg);
+  }
+}
+@keyframes let-hand {
+  from {
+    transform: none;
+  }
+  to {
+    transform: translate(16px, 20px) rotate(12deg);
+  }
 }
 @keyframes hold-ring {
   0%,
   100% {
-    transform: scale(1);
-    opacity: 0.6;
+    transform: scale(1.1);
+    opacity: 0.4;
   }
-  50% {
-    transform: scale(0.82);
+  25%,
+  85% {
+    transform: scale(0.8);
     opacity: 1;
-  }
-}
-@keyframes hold-dot {
-  0%,
-  100% {
-    transform: scale(1);
-  }
-  50% {
-    transform: scale(0.75);
   }
 }
 @keyframes let-ring {
@@ -1287,16 +1595,6 @@ button:disabled {
     opacity: 0;
   }
 }
-@keyframes let-dot {
-  from {
-    transform: translateY(0);
-  }
-  to {
-    transform: translateY(-16px);
-    opacity: 0.4;
-  }
-}
-
 /* An upright phone: the world tabs take a row of their own, and the level cards sit together. */
 @media (max-width: 560px) {
   .bar {
@@ -1315,6 +1613,9 @@ button:disabled {
     line-height: 1.05;
     text-align: center;
     white-space: normal;
+  }
+  .bar .worlds {
+    justify-content: space-between;
   }
   .grid {
     grid-auto-rows: auto;

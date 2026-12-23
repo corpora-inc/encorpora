@@ -134,6 +134,34 @@ export function winningMoves(p: Position): number[] {
 
 const SLANT = 4
 
+/** Losses in a row after which an animal is as easy as it gets. */
+export const EASIEST = 8
+
+/**
+ * A mind after so many losses in a row to it. The first four, who miss things
+ * anyway, miss a little more after each of the first three. The deeper ones
+ * are themselves for two games; then they look less far, and begin to miss
+ * things, a little more each time.
+ */
+export function eased(mind: Mind, losses: number): Mind {
+  if (mind.depth <= 1) {
+    const dull = 1 - Math.min(3, losses) * 0.2
+    return { ...mind, win: mind.win * dull, stop: mind.stop * dull }
+  }
+  const k = Math.max(0, Math.min(EASIEST, losses) - 2) / (EASIEST - 2)
+  if (k === 0) return mind
+  return {
+    win: mind.win * (1 - 0.3 * k),
+    stop: mind.stop * (1 - 0.5 * k),
+    slant: mind.slant * (1 - 0.35 * k),
+    care: mind.care * (1 - 0.65 * k),
+    depth: Math.max(1, Math.round(Math.min(mind.depth, 9) * (1 - k))),
+    nodes: Math.max(400, Math.round(Math.min(mind.nodes, 90_000) * (1 - k) ** 2)),
+    loose: mind.loose + 12 * k,
+    farsight: mind.farsight && k < 0.5,
+  }
+}
+
 /** What an animal likes, on top of what is good: small numbers, in the evaluation's own units. */
 function liking(manner: Manner, p: Position, move: number): number {
   const c = colOf(move)
@@ -172,23 +200,25 @@ function reach(p: Position, cell: number): number {
  * One turn of an animal's thought. `step(quota)` weighs up to that many
  * positions and says whether it has made up its mind; then `move` is its move.
  *
- * `ease` (0 to 3) makes the first animals a little sleepier for a child who
- * keeps losing to them.
+ * `ease` (games lost to it in a row) makes any animal a little sleepier for a
+ * child who keeps losing to it: see `eased`.
  */
 export class Thinker {
   move = -1
   private search: Search | null = null
   private readonly p: Position
-  private readonly animal: Animal
+  private readonly manner: Manner
+  private readonly mind: Mind
   private readonly rng: Rng
   private readonly started: number
 
   constructor(position: Position, animal: Animal, seed: number, ease = 0) {
     this.p = position.clone()
-    this.animal = animal
+    this.manner = animal.manner
+    this.mind = eased(animal.mind, ease)
     this.rng = new Rng((seed ^ Math.imul(position.moves.length + 1, 0x9e3779b1)) >>> 0)
     this.started = position.moves.length
-    this.begin(ease)
+    this.begin()
   }
 
   get done(): boolean {
@@ -201,13 +231,11 @@ export class Thinker {
     return this.search ? colOf(this.search.considering) : Math.floor(this.p.w / 2)
   }
 
-  private begin(ease: number): void {
-    const { p, rng } = this
-    const { mind } = this.animal
-    const dull = 1 - Math.min(3, ease) * 0.2 * (mind.depth <= 1 ? 1 : 0)
+  private begin(): void {
+    const { p, rng, mind } = this
     let list = p.legal()
     if (list.length === 0) throw new Error("plumrow: asked to think with no move to make")
-    const notices = (chance: number, slantOnly: boolean) => rng.next() < chance * dull * (slantOnly ? mind.slant : 1)
+    const notices = (chance: number, slantOnly: boolean) => rng.next() < chance * (slantOnly ? mind.slant : 1)
 
     const wins = winningMoves(p)
     if (wins.length > 0) {
@@ -289,8 +317,7 @@ export class Thinker {
   }
 
   private settle(scores: readonly { move: number; score: number }[]): void {
-    const { rng, p } = this
-    const { mind, manner } = this.animal
+    const { rng, p, mind, manner } = this
     // The strongest vary their openings a little, and nothing else.
     const loose = mind.loose + (this.started < 4 && mind.depth > 6 ? 1.5 : 0)
     let best = -Infinity

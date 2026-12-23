@@ -19,9 +19,10 @@ import { LEVELS, type LevelRef } from "../levels.ts"
 import { starsFor, totalStars, vehicleOpen } from "../progress.ts"
 import { emptySave, fitSave, mergeSaves, readSave, recordFinish, recordsOf, type SaveData } from "../save.ts"
 import { TICK_HZ } from "../sim/sim.ts"
-import { PHYSICS_VERSION } from "../sim/tape.ts"
+import { encodeTape, PHYSICS_VERSION, type Tape } from "../sim/tape.ts"
 import { VEHICLES, type Vehicle, vehicleById } from "../sim/vehicles.ts"
 import type { Finish, Stunt } from "./play.ts"
+import { isWild, WILD_OPEN } from "../wild.ts"
 import { type Decal, DECALS, PAINTS, type Paint, WHEELS, type WheelSet } from "./theme.ts"
 
 export type Offer = "chest" | "extend-time"
@@ -35,7 +36,7 @@ export const START_BOOST = 1.5
 const KEEP_WAITS_MS = [500, 1000, 2000, 4000, 8000, 15000]
 
 /** What play earns an item by. */
-export type Earn = { readonly stars: number } | { readonly levels: number } | { readonly stunts: number }
+export type Earn = { readonly stars: number } | { readonly levels: number } | { readonly stunts: number } | { readonly wilds: number }
 
 export type ShopItem = {
   readonly id: string
@@ -60,6 +61,8 @@ export type FinishResult = {
   readonly best: boolean
   /** The best time before this finish, in ticks, when it was driven under the same physics. */
   readonly previous: number | null
+  /** What this finish won, by name, for the card. */
+  readonly won: readonly string[]
 }
 
 export type OfferAnswer = {
@@ -143,6 +146,16 @@ export class Seam {
     return changed
   }
 
+  /** Resolves when the save is in (or cannot be), or after `atMost`: a child is never kept waiting on it for long. */
+  async whenLoaded(atMost = 1500): Promise<void> {
+    if (this.loaded) return
+    await Promise.race([this.loading, this.wait(atMost)])
+  }
+
+  get ready(): boolean {
+    return this.loaded
+  }
+
   /** Store what we hold, after the load. Changes made meanwhile are stored after. */
   store(): Promise<void> {
     if (!this.arcade.saves.available) return Promise.resolve()
@@ -224,6 +237,19 @@ export class Seam {
     return boost
   }
 
+  /** A flag passed: keep the run there, so nothing takes it away. */
+  keepRun(level: LevelRef, tape: Tape, car: string, boost: number, attempts: number): void {
+    this.save.mid = { i: level.index, g: encodeTape(tape), gv: PHYSICS_VERSION, gc: car, gb: boost, n: attempts }
+    void this.store()
+  }
+
+  /** The kept run is over, or the child let it go. */
+  dropRun(): void {
+    if (!this.save.mid) return
+    delete this.save.mid
+    void this.store()
+  }
+
   // ─── Rounds and finishes ───────────────────────────────────────────────────
 
   beginRound(): void {
@@ -241,6 +267,25 @@ export class Seam {
   /** A level crossed its flag: keep it, store it, report it, and end its round with its stars. */
   finish(level: LevelRef, finish: Finish, look: Look): FinishResult {
     const stars = starsFor(level, finish.ticks)
+    const hadBefore = this.haves()
+    delete this.save.mid
+    if (isWild(level)) {
+      // A wild canyon is new each time: no best to beat. Its stars count once; the newest can be driven again for more.
+      if (level.number > this.save.wild) {
+        this.save.wild = level.number
+        this.save.wildLast = 0
+      }
+      if (level.number === this.save.wild && stars > this.save.wildLast) {
+        this.save.wildStars += stars - this.save.wildLast
+        this.save.wildLast = stars
+      }
+      this.visit.finished += 1
+      void this.store()
+      this.arcade.report("canyon-finished", { canyon: Math.min(99999, level.number), seconds: Math.round((finish.ticks / TICK_HZ) * 10) / 10, stars })
+      this.endRound(stars)
+      this.sinceOffer += 1
+      return { stars, best: false, previous: null, won: this.haves().filter((name) => !hadBefore.includes(name)) }
+    }
     const before = this.save.lv[String(level.index)]
     const previous = before && before.tv === PHYSICS_VERSION ? before.t : null
     const starsBefore = totalStars(this.records())
@@ -263,13 +308,30 @@ export class Seam {
     })
     this.endRound(stars)
     this.sinceOffer += 1
-    return { stars, best, previous }
+    return { stars, best, previous, won: this.haves().filter((name) => !hadBefore.includes(name)) }
+  }
+
+  /** Everything play has won so far, by name. */
+  private haves(): string[] {
+    const stars = totalStars(this.records())
+    return [
+      ...(this.wildOpen() ? ["Wild canyons"] : []),
+      ...VEHICLES.filter((v) => v.unlock <= stars).map((v) => v.name),
+      ...PAINTS.filter((p) => this.hasItem(p)).map((p) => `${p.name} paint`),
+      ...WHEELS.filter((w) => this.hasItem(w)).map((w) => `${w.name} wheels`),
+      ...DECALS.filter((d) => this.hasSticker(d)).map((d) => `${d.name} sticker`),
+    ]
+  }
+
+  /** The wild canyons are open: a few levels finished. */
+  wildOpen(): boolean {
+    return this.levelsFinished() >= WILD_OPEN
   }
 
   /** A stunt landed. */
   stunt(stunt: Stunt): void {
     this.visit.flips += stunt.flips
-    if (stunt.perfect) this.visit.perfects += 1
+    if (stunt.perfect && (stunt.flips > 0 || stunt.air >= 1.3)) this.visit.perfects += 1
     this.save.stunts += 1
   }
 
@@ -322,14 +384,14 @@ export class Seam {
     }
     if (outcome === "unavailable") {
       // Not asked: the offer comes back, and more time is still to offer.
-      if (!this.arcade.over) this.pending = kind
+      if (!this.arcade.over && this.arcade.problems.available) this.pending = kind
       if (kind === "extend-time") this.extendUsed = false
       return { kind, outcome, secondsAdded: 0, reward: null }
     }
     if (kind === "extend-time") this.extendUsed = true
     if (!this.arcade.over) this.arcade.report("offer", { reason: kind, outcome })
     // Closed without an answer: nothing happened, and the offer stays on the card to take or leave.
-    if (outcome === "declined" && !this.arcade.over) this.pending = kind
+    if (outcome === "declined" && !this.arcade.over && this.arcade.problems.available) this.pending = kind
     let reward: OfferAnswer["reward"] = null
     if (outcome === "correct" && kind === "chest") {
       this.chests += 1
@@ -363,11 +425,17 @@ export class Seam {
     if (earn === null) return true
     if ("stars" in earn) return totalStars(this.records()) >= earn.stars
     if ("levels" in earn) return this.levelsFinished() >= earn.levels
+    if ("wilds" in earn) return this.save.wildStars >= earn.wilds
     return this.save.stunts >= earn.stunts
   }
 
-  private hasItem(item: { readonly stars: number; readonly sku: string | null }): boolean {
-    return this.earned(item.stars > 0 ? { stars: item.stars } : null) || (item.sku !== null && this.owned().has(item.sku))
+  private earnOf(item: Paint | WheelSet): Earn | null {
+    if ("wilds" in item && item.wilds !== undefined) return { wilds: item.wilds }
+    return item.stars > 0 ? { stars: item.stars } : null
+  }
+
+  private hasItem(item: Paint | WheelSet): boolean {
+    return this.earned(this.earnOf(item)) || (item.sku !== null && this.owned().has(item.sku))
   }
 
   private hasSticker(decal: Decal): boolean {
@@ -381,16 +449,22 @@ export class Seam {
 
   private item(entry: Paint | WheelSet): ShopItem {
     const have = this.hasItem(entry)
-    const earn = entry.stars > 0 ? { stars: entry.stars } : null
+    const earn = this.earnOf(entry)
     const price = !have && entry.sku !== null && this.canSpend() ? this.arcade.wallet.price(entry.sku) : null
     const balance = this.arcade.wallet.balance
     const action = have ? "choose" : price !== null && balance !== null && balance >= price ? "buy" : null
     return { id: entry.id, name: entry.name, have, earn, price, action }
   }
 
+  /** The next paint a wild canyon will win. */
+  nextWildPaint(): Paint | null {
+    return PAINTS.find((p) => p.wilds !== undefined && p.wilds > this.save.wildStars) ?? null
+  }
+
   shop(): Shop {
     return {
-      paints: PAINTS.map((p) => this.item(p)),
+      // Of the wild canyons' paints, those won and the next one: the rest are a surprise.
+      paints: PAINTS.filter((p) => p.wilds === undefined || this.hasItem(p) || p === this.nextWildPaint()).map((p) => this.item(p)),
       wheels: WHEELS.map((w) => this.item(w)),
       stickers: DECALS.map((d) => {
         const have = this.hasSticker(d)

@@ -163,7 +163,7 @@ export class Physics {
         b.r = b.r < b.target ? Math.min(b.target, b.r + step) : Math.max(b.target, b.r - step)
       }
     }
-    const damp = 1 - AIR * h
+    const damp = 1 - (this.jar.air ?? AIR) * h
     for (let s = 0; s < SUBSTEPS; s++) {
       this.releaseContacts()
       for (const b of bodies) {

@@ -94,10 +94,25 @@ export function makeBackdrop(look: Look, scheme: Scheme, width: number, height: 
   glow.addColorStop(1, "rgba(255,255,255,0)")
   s.fillStyle = glow
   s.fillRect(ox - orbR * 3.2, oy - orbR * 3.2, orbR * 6.4, orbR * 6.4)
-  s.fillStyle = p.orb
-  s.beginPath()
-  s.arc(ox, oy, orbR, 0, Math.PI * 2)
-  s.fill()
+  if (scheme === "dark" && look !== "moon") {
+    // A crescent: the disc with a bite cut clean out, so the sky shows through.
+    const [disc, d] = canvasOf(orbR * 2 + 4, orbR * 2 + 4)
+    const m = disc.width / 2
+    d.fillStyle = p.orb
+    d.beginPath()
+    d.arc(m, m, orbR, 0, Math.PI * 2)
+    d.fill()
+    d.globalCompositeOperation = "destination-out"
+    d.beginPath()
+    d.arc(m + orbR * 0.45, m - orbR * 0.2, orbR * 0.9, 0, Math.PI * 2)
+    d.fill()
+    s.drawImage(disc, ox - m, oy - m)
+  } else {
+    s.fillStyle = p.orb
+    s.beginPath()
+    s.arc(ox, oy, orbR, 0, Math.PI * 2)
+    s.fill()
+  }
   if (look === "moon") {
     // Bands and a ring.
     s.save()
@@ -113,12 +128,6 @@ export function makeBackdrop(look: Look, scheme: Scheme, width: number, height: 
     s.beginPath()
     s.ellipse(ox, oy, orbR * 1.7, orbR * 0.38, -0.32, 0, Math.PI * 2)
     s.stroke()
-  } else if (scheme === "dark") {
-    // A crescent shadow on the moon.
-    s.fillStyle = p.sky[1]
-    s.beginPath()
-    s.arc(ox + orbR * 0.45, oy - orbR * 0.2, orbR * 0.9, 0, Math.PI * 2)
-    s.fill()
   }
 
   // ─── Clouds (a strip that drifts slowly) ───

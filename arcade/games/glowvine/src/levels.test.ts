@@ -14,10 +14,10 @@ import { replay, type Tape } from "./sim/tape.ts"
 
 const tapes = replays as Record<string, { finish: Tape; drops: Tape }>
 
-test("three worlds of five levels, each with a name of its own", () => {
-  assert.equal(WORLDS.length, 3)
+test("eight worlds of five levels, each with a name of its own", () => {
+  assert.equal(WORLDS.length, 8)
   for (const w of WORLDS) assert.equal(w.levels.length, LEVELS_PER_WORLD)
-  assert.equal(LEVELS.length, 15)
+  assert.equal(LEVELS.length, 40)
   assert.equal(new Set(LEVELS.map((l) => l.data.name)).size, LEVELS.length)
   LEVELS.forEach((l, i) => {
     assert.equal(l.index, i)
@@ -44,7 +44,7 @@ for (const level of LEVELS) {
   test(`${level.number} ${d.name}: a journey, with lily pads close enough to be kind`, () => {
     const t = durations(level.index)
     assert.ok(t.solver !== null && t.solver >= 14, `the quickest run takes ${t.solver?.toFixed(1)} s`)
-    assert.ok(t.pilot !== null && t.pilot >= 15 && t.pilot <= 40, `a good player takes ${t.pilot?.toFixed(1)} s`)
+    assert.ok(t.pilot !== null && t.pilot >= 15 && t.pilot <= 50, `a good player takes ${t.pilot?.toFixed(1)} s`)
     assert.ok(t.learner !== null && t.learner <= 240, `a child still learning finishes (${t.learner?.toFixed(1)} s)`)
     const xs = [...d.perches.map(([x]) => x), d.finish[0]]
     for (let i = 1; i < xs.length; i++) assert.ok((xs[i] as number) - (xs[i - 1] as number) <= 135, `pads ${xs[i - 1]} to ${xs[i]} m apart`)

@@ -17,12 +17,13 @@ import { type Game, type MoveResult, type Over, SWELL_MAX } from "../core/game.t
 import type { Look } from "../core/levels.ts"
 import { CRUST, SHAPES, type Shape } from "../core/shapes.ts"
 import { bestMove, type Move } from "../core/solver.ts"
-import { drawCreature, drawSleeper } from "./creatures-art.ts"
+import { type Doze, drawCreature, drawSleeper } from "./creatures-art.ts"
 import { Fx, type SplashKind } from "./fx.ts"
 import { computeLayout, type Insets, type Layout, type Rect } from "./layout.ts"
 import { drawBloom, drawBud, drawKelp, drawPearl, paintPool, paintWorld } from "./scenery.ts"
 import type { PieceSkin, PoolSkin } from "./skins.ts"
 import type { Sound } from "./sound.ts"
+import type { Words } from "./words.ts"
 import { DOWN, LEFT, RIGHT, roundRect, SpriteCache, UP } from "./sprites.ts"
 
 type Ctx = CanvasRenderingContext2D
@@ -36,8 +37,8 @@ export type PlayHooks = {
   readonly flyTarget: () => { x: number; y: number }
   /** A friend arrived. */
   readonly onLanded: () => void
-  /** The child started handling a piece (hides a hint, wakes the HUD). */
-  readonly onTouch: () => void
+  /** A friend from the child's cove to swim past the pool, if there is one. */
+  readonly visitor: () => Species | null
 }
 
 export type Looks = { pieces: PieceSkin; pool: PoolSkin; splash: SplashKind }
@@ -64,6 +65,13 @@ type Squash = { cells: { x: number; y: number; mat: number; mask: number }[]; t:
 const GLIDE_LIFE = 0.22
 const SQUASH_LIFE = 0.24
 const POP_LIFE = 0.2
+/** With nothing touched the pool still breathes, at this many frames a second. */
+const LIFE_FPS = 24
+/** Left alone this many seconds, or on a slow device, it breathes at half that: a tablet on a table keeps its battery. */
+const DOZE_AFTER = 20
+const DOZE_FPS = 12
+/** A friend swims past every so many seconds. */
+const VISIT_EVERY = 17
 
 const ease = (t: number) => 1 - (1 - t) ** 3
 const easeBack = (t: number) => {
@@ -129,15 +137,24 @@ export class PlayView {
   private stress = false
   private stressAt = 0
   private onDemoOver: (() => void) | null = null
+  private lifeAt = 0
+  private untouched = 0
+  /** Rows and columns this drop would clear, while a piece is held over the pool. */
+  private lit: Uint16Array | null = null
+  /** A friend of the child's going by. */
+  private visit: { sp: Species; t: number; life: number; left: boolean; lane: number } | null = null
+  private visitIn = 6
+  private tideUntil = 0
+  private readonly words: Words
 
-  constructor(canvas: HTMLCanvasElement, g: Ctx, sound: Sound, hooks: PlayHooks, looks: () => Looks) {
+  constructor(canvas: HTMLCanvasElement, g: Ctx, sound: Sound, hooks: PlayHooks, looks: () => Looks, words: Words) {
+    this.words = words
     this.canvas = canvas
     this.g = g
     this.sound = sound
     this.hooks = hooks
     this.looks = looks
     this.fx.onLand = () => {
-      this.sound.pearl()
       this.hooks.onLanded()
     }
     canvas.addEventListener("pointerdown", (e) => this.pointerDown(e))
@@ -167,6 +184,13 @@ export class PlayView {
     this.demoAt = 1.2
     this.demoFly = null
     this.busyUntil = 0
+    this.tideUntil = 0
+    this.pendingNotes = []
+    this.pendingFlights = []
+    this.pendingSounds = []
+    this.pendingSwell = null
+    this.visit = null
+    this.visitIn = 6
     this.fx.clear()
     this.dealt = [0, 0.06, 0.12]
     this.fitTray()
@@ -245,12 +269,9 @@ export class PlayView {
         if (b.bloom[i]) drawBloom(g, x * cell, y * cell, cell, "#ff7fb0", "#ffe0ee")
         if (b.grid.isSolid(x, y) && !skip.has(i)) continue
         const u = b.under[i]
-        if (u === SLEEPER) {
-          const sp = friendOf((b.who[i] as number) - 1)
-          if (sp) drawSleeper(g, sp, x * cell, y * cell, cell, looks.pool.sand[1], false)
-        } else if (u === BUD) drawBud(g, x * cell, y * cell, cell, "#ff6fa8")
+        // Friends and kelp move: they are drawn each frame (drawLife).
+        if (u === BUD) drawBud(g, x * cell, y * cell, cell, "#ff6fa8")
         else if (u === PEARL) drawPearl(g, x * cell, y * cell, cell)
-        if (b.grid.isKelp(x, y)) drawKelp(g, x * cell, y * cell, cell, 0)
       }
     }
     // Shadows, then tiles.
@@ -345,7 +366,115 @@ export class PlayView {
       else this.idleFor += dt
       if (this.idleFor > 2.4 && !this.hintMove && this.time > this.busyUntil) this.showHint(4.5, false)
     }
+    this.lifeAt += dt
+    this.untouched = this.animating && !this.demo ? 0 : this.untouched + dt
+    const every = 1 / (this.untouched > DOZE_AFTER || this.fx.budget < 1 ? DOZE_FPS : LIFE_FPS)
+    if (!this.calm && this.lifeAt >= every) {
+      this.lifeAt %= every
+      this.dirty = true
+    }
+    this.passBy(dt)
     if (this.animating) this.dirty = true
+  }
+
+  /** Now and then someone from the cove swims past. */
+  private passBy(dt: number): void {
+    if (this.demo || this.stress || this.calm || !this.game) return
+    if (this.visit) {
+      this.visit.t += dt
+      if (this.visit.t >= this.visit.life) {
+        this.visit = null
+        this.visitIn = VISIT_EVERY * (0.7 + Math.random() * 0.6)
+      }
+      return
+    }
+    this.visitIn -= dt
+    if (this.visitIn > 0) return
+    this.visitIn = VISIT_EVERY
+    const sp = this.hooks.visitor()
+    if (sp) this.visit = { sp, t: 0, life: 9 + Math.random() * 4, left: Math.random() < 0.5, lane: Math.random() }
+  }
+
+  /** Friends still on their way to the counter. */
+  get inFlight(): number {
+    return this.pendingFlights.length + this.fx.flying
+  }
+
+  /** The tide is washing in just now. */
+  get tideIn(): boolean {
+    return this.time < this.tideUntil
+  }
+
+  /** How near a cell's row and column are to full: the gaps left in the nearer one. */
+  private gaps(x: number, y: number): number {
+    const grid = (this.game as Game).board.grid
+    let row = 0
+    let col = 0
+    for (let k = 0; k < grid.w; k++) if (!grid.isSolid(k, y)) row++
+    for (let k = 0; k < grid.h; k++) if (!grid.isSolid(x, k)) col++
+    return Math.min(row, col)
+  }
+
+  /** What is alive on the sand: friends breathing, stirring, peeking; kelp swaying. */
+  private drawLife(g: Ctx): void {
+    const game = this.game
+    if (!game) return
+    const b = game.board
+    const { cell, board } = this.layout
+    const t = this.calm ? 0 : this.time
+    const sand = this.looks().pool.sand[1]
+    for (let y = 0; y < b.h; y++) {
+      for (let x = 0; x < b.w; x++) {
+        const i = b.index(x, y)
+        const px = board.x + x * cell
+        const py = board.y + y * cell
+        if (b.grid.isKelp(x, y)) drawKelp(g, px, py, cell, t === 0 ? 0 : Math.sin(t * 1.4 + x * 0.7 + y * 0.5) * 0.07)
+        if (b.under[i] !== SLEEPER || b.grid.isSolid(x, y)) continue
+        const sp = friendOf((b.who[i] as number) - 1)
+        if (!sp) continue
+        const state: Doze["state"] = this.lit && (((this.lit[y] as number) >> x) & 1) === 1 ? "peeking" : this.gaps(x, y) <= 2 ? "stirring" : "asleep"
+        drawSleeper(g, sp, px, py, cell, sand, false, { t, state })
+      }
+    }
+  }
+
+  /** The water around the pool: bubbles rising, and a friend going by, behind the tray. */
+  private drawWater(g: Ctx): void {
+    if (this.calm || this.stress) return
+    const { cell, board, tray, wide } = this.layout
+    const rim = cell * 0.35
+    g.save()
+    // Outside the pool only.
+    g.beginPath()
+    g.rect(0, 0, this.width, this.height)
+    g.rect(board.x - rim, board.y - rim, board.w + rim * 2, board.h + rim * 2)
+    g.clip("evenodd")
+    g.strokeStyle = "rgba(255, 255, 255, 0.45)"
+    for (let k = 0; k < 12; k++) {
+      const speed = 0.045 + (k % 4) * 0.012
+      const p = (this.time * speed + k * 0.37) % 1
+      const x = ((k * 0.618) % 1) * this.width + Math.sin(this.time * 1.2 + k) * cell * 0.14
+      const r = cell * (0.05 + (k % 3) * 0.03)
+      g.globalAlpha = Math.min(1, p * 8, (1 - p) * 4)
+      g.lineWidth = Math.max(1, r * 0.3)
+      g.beginPath()
+      g.arc(x, this.height * (1 - p), r, 0, Math.PI * 2)
+      g.stroke()
+    }
+    const v = this.visit
+    if (v) {
+      const p = v.t / v.life
+      const r = Math.min(cell * 0.62, 30)
+      const go = v.left ? 1 - p : p
+      const x = -r * 2 + go * (this.width + r * 4)
+      const y = (wide ? this.height * (0.78 + v.lane * 0.12) : tray.y + tray.h * (0.12 + v.lane * 0.7)) + Math.sin(this.time * 2) * r * 0.3
+      g.globalAlpha = 0.75
+      g.translate(x, y)
+      g.rotate(Math.sin(this.time * 2.4) * 0.1)
+      drawCreature(g, v.sp, 0, 0, r, "happy", this.time)
+    }
+    g.restore()
+    g.globalAlpha = 1
   }
 
   draw(): void {
@@ -367,6 +496,14 @@ export class PlayView {
     }
     const dipY = this.calm ? 0 : Math.sin((this.dip / 0.25) * Math.PI) * l.cell * 0.05
     const margin = l.cell
+    g.setTransform(dpr, 0, 0, dpr, 0, 0)
+    this.lit = this.litLines()
+    this.drawWater(g)
+    g.save()
+    g.translate(0, dipY)
+    this.drawLife(g)
+    g.restore()
+    g.setTransform(1, 0, 0, 1, 0, 0)
     if (this.layer) g.drawImage(this.layer, Math.round((l.board.x - margin) * dpr), Math.round((l.board.y - margin + dipY) * dpr))
     g.setTransform(dpr, 0, 0, dpr, 0, 0)
     g.save()
@@ -403,22 +540,37 @@ export class PlayView {
     g.globalAlpha = 1
   }
 
+  /** Where the piece in hand would land, if it is over a place it fits. */
+  private landing(): { shape: Shape; target: { x: number; y: number } } | null {
+    const target = this.drag?.target ?? (this.keySlot !== null && this.keyFits() ? this.keyPos : null)
+    const shape = this.drag?.shape ?? (this.keySlot !== null ? SHAPES[this.game?.tray[this.keySlot] ?? -1] : undefined)
+    return target && shape ? { shape, target } : null
+  }
+
+  /** The cells that landing would clear. */
+  private litLines(): Uint16Array | null {
+    const at = this.landing()
+    if (!this.game || !at) return null
+    const grid = this.game.board.grid.clone()
+    grid.place(at.shape, at.target.x, at.target.y)
+    return grid.cleared
+  }
+
   /** The lines a drop here would clear: lit, with the tiles in them shining. */
   private drawPreview(g: Ctx): void {
     const game = this.game
-    const target = this.drag?.target ?? (this.keySlot !== null && this.keyFits() ? this.keyPos : null)
-    const shape = this.drag?.shape ?? (this.keySlot !== null ? SHAPES[game?.tray[this.keySlot] ?? -1] : undefined)
-    if (!game || !target || !shape) return
+    const at = this.landing()
+    const cleared = this.lit
+    if (!game || !at || !cleared) return
+    const { shape, target } = at
     const l = this.layout
-    const grid = game.board.grid.clone()
-    grid.place(shape, target.x, target.y)
     // The lines this drop would wash away glow, so a child sees the splash coming.
     const pulse = 0.7 + 0.3 * Math.sin(this.time * 9)
     g.fillStyle = `rgba(255, 252, 215, ${0.5 * pulse})`
     g.strokeStyle = `rgba(255, 255, 255, ${0.95 * pulse})`
     g.lineWidth = Math.max(2, l.cell * 0.06)
     for (let y = 0; y < game.board.h; y++) {
-      const row = grid.cleared[y] as number
+      const row = cleared[y] as number
       for (let x = 0; x < game.board.w; x++) {
         if (!((row >> x) & 1)) continue
         const r = this.cellRect(x, y)
@@ -732,7 +884,7 @@ export class PlayView {
     this.hintMove = null
     this.idleFor = 0
     this.dip = this.calm ? 0 : 0.25
-    this.sound.place(shape.cells.length)
+    this.sound.place(shape.cells.length, result.x)
     // The new piece squashes as it lands, except tiles that clear at once.
     const removedSet = new Set(out.removed.map((c) => `${c.x},${c.y}`))
     const crackedSet = new Set(out.cracked.map((c) => `${c.x},${c.y}`))
@@ -772,12 +924,12 @@ export class PlayView {
       if (n < 14 || n % 2 === 0) this.pendingNotes.push({ at: this.time + delay, i: n })
     })
     if (lineCount > 0) {
-      this.sound.wash(lineCount, result.swell)
+      this.sound.wash(lineCount)
       const r = this.cellRect(centre.x + 0.5, centre.y)
       const pts = `+${result.clearPoints}`
       this.fx.float(pts, r.x, r.y, "#fff7c2", l.cell * 0.62, false, "points")
       if (lineCount >= 2) {
-        const word = lineCount === 2 ? "Double!" : lineCount === 3 ? "Triple!" : "Tidal wave!"
+        const word = this.words.say(lineCount === 2 ? "double" : lineCount === 3 ? "triple" : "huge")
         this.fx.float(word, l.board.x + l.board.w / 2, l.board.y + l.board.h * 0.42, "#ffffff", Math.min(l.board.w / 6, l.cell * 1.1), true, "word", l.board.w * 0.92)
       }
     }
@@ -786,7 +938,7 @@ export class PlayView {
       if (result.swell >= 3) {
         const top = result.swell >= SWELL_MAX
         const color = top ? "#ffe27a" : result.swell >= 6 ? "#c6f7ff" : "#9ff7ff"
-        this.fx.float(top ? "Big swell!" : `Swell ×${result.swell}`, l.board.x + l.board.w / 2, l.board.y + l.board.h * (lineCount >= 2 ? 0.62 : 0.5), color, Math.min(l.board.w / 9, l.cell * 0.7), true, "swell", l.board.w * 0.92)
+        this.fx.float(top ? this.words.say("crest") : `Swell ×${result.swell}`, l.board.x + l.board.w / 2, l.board.y + l.board.h * (lineCount >= 2 ? 0.62 : 0.5), color, Math.min(l.board.w / 9, l.cell * 0.7), true, "swell", l.board.w * 0.92)
       }
       this.pendingSwell = { at: this.time + last + 0.1, level: result.swell }
     }
@@ -868,7 +1020,7 @@ export class PlayView {
     if (this.pendingFlights.length > 0) {
       for (const f of this.pendingFlights.filter((x) => x.at <= now)) {
         this.fx.fly(f.sp, f.x, f.y, f.tx, f.ty, this.layout.cell * 0.42)
-        this.sound.freed()
+        this.sound.freed(f.sp.id)
       }
       this.pendingFlights = this.pendingFlights.filter((x) => x.at > now)
     }
@@ -889,6 +1041,8 @@ export class PlayView {
     this.pendingOver = null
     this.pendingNotes = []
     this.pendingFlights = []
+    this.pendingSounds = []
+    this.pendingSwell = null
     this.hintMove = null
     this.dealt = [0, 0.06, 0.12]
     this.fitTray()
@@ -926,7 +1080,9 @@ export class PlayView {
     }
     const swept = [...cells, ...out.freed, ...out.bloomed, ...out.pearls]
     this.pendingSounds.push({ at: this.time + at, play: () => this.washNow(swept) })
-    this.pendingSounds.push({ at: this.time + at, play: () => this.fx.float("The tide!", l.board.x + l.board.w / 2, l.board.y + l.board.h * 0.42, "#dffbff", Math.min(l.board.w / 8, l.cell * 0.85), true, "word", l.board.w * 0.92) })
+    const word = this.words.say(this.game?.mode === "endless" ? "wave" : "tide")
+    this.tideUntil = this.time + at + 1.4
+    this.pendingSounds.push({ at: this.time + at, play: () => this.fx.float(word, l.board.x + l.board.w / 2, l.board.y + l.board.h * 0.42, "#dffbff", Math.min(l.board.w / 8, l.cell * 0.85), true, "word", l.board.w * 0.92) })
     const target = this.hooks.flyTarget()
     for (const f of out.freed) {
       const sp = friendOf(f.who)
@@ -950,7 +1106,10 @@ export class PlayView {
     }
     for (const c of out.kelpCut) {
       const r = this.cellRect(c.x + 0.5, c.y + 0.5)
-      this.pendingSounds.push({ at: this.time + at + 0.1, play: () => this.fx.burst(r.x, r.y, l.cell, "#3fae5a", "petals", 0.6) })
+      this.pendingSounds.push({ at: this.time + at + 0.1, play: () => {
+        this.fx.burst(r.x, r.y, l.cell, "#3fae5a", "petals", 0.6)
+        this.sound.kelp()
+      } })
     }
     this.layerDirty = true
     this.dirty = true
@@ -968,7 +1127,7 @@ export class PlayView {
         },
       })
     })
-    this.sound.wash(3, 3)
+    this.sound.tide()
     this.layerDirty = true
     this.dirty = true
   }
@@ -1049,7 +1208,6 @@ export class PlayView {
     }
     this.hintMove = this.teach ? this.hintMove : null
     this.sound.pickup(shape.cells.length)
-    this.hooks.onTouch()
     this.dirty = true
   }
 
@@ -1094,7 +1252,7 @@ export class PlayView {
     if (!d.moved && Math.hypot(p.x - d.startX, p.y - d.startY) > 8) d.moved = true
     const before = d.target
     d.target = d.moved ? this.findTarget(d) : null
-    if (d.target && (!before || before.x !== d.target.x || before.y !== d.target.y) && d.kind === "touch") this.sound.click()
+    if (d.target && (!before || before.x !== d.target.x || before.y !== d.target.y) && d.kind === "touch") this.sound.aim()
     this.dirty = true
   }
 
@@ -1181,13 +1339,14 @@ export class PlayView {
     }
     this.keyPos = { x: best.x, y: best.y }
     this.sound.pickup(shape.cells.length)
-    this.hooks.onTouch()
     this.dirty = true
   }
 
   /** A key in play. Returns true if it was used. */
   key(e: KeyboardEvent): boolean {
     if (!this.canHandle()) return false
+    // Held down, Space or Enter is one press: a key left down must not play the game.
+    if (e.repeat && (e.key === " " || e.key === "Enter")) return true
     const game = this.game as Game
     const firstFree = () => [0, 1, 2].find((i) => game.tray[i] !== null && game.canPlace(i)) ?? [0, 1, 2].find((i) => game.tray[i] !== null) ?? -1
     if (e.key === "1" || e.key === "2" || e.key === "3") {
@@ -1216,7 +1375,7 @@ export class PlayView {
         x: Math.max(0, Math.min(game.board.w - shape.w, this.keyPos.x + move[0])),
         y: Math.max(0, Math.min(game.board.h - shape.h, this.keyPos.y + move[1])),
       }
-      this.sound.click()
+      this.sound.aim()
       this.dirty = true
       return true
     }

@@ -2,7 +2,7 @@
 // trail, confetti at the gate. A fixed pool; nothing allocates while playing.
 // For show only: never part of the simulation.
 
-export const P = { spark: 0, petal: 1, fluff: 2, spray: 3, trail: 4, confetti: 5, ring: 6 } as const
+export const P = { spark: 0, petal: 1, fluff: 2, spray: 3, trail: 4, confetti: 5, ring: 6, star: 7, bubble: 8, note: 9, heart: 10, shard: 11, moonlet: 12 } as const
 export type ParticleKind = (typeof P)[keyof typeof P]
 
 export type Particle = {

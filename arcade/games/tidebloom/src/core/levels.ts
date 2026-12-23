@@ -15,18 +15,24 @@
 //   hint   how many moves the careful player takes, who always plays the
 //          hint's move. Following the hints always wins.
 //
-// The move budget is the larger of par plus slack and the hint's moves plus
-// slack (`budgetFor`), so a child who follows the hints wins, and one who
-// plans wins with room to spare. `levels.test.ts` replays both lines. The
-// first world has no budget at all: its pools end only when nothing fits.
+// In these four the three-shell line is the larger of par plus slack and the
+// hint's moves plus slack (`budgetFor`), so a child who follows the hints has
+// all three, and one who plans has room to spare. `levels.test.ts` replays
+// both lines.
+//
+// Past them lies the open sea: six more places of eight, made and proven by
+// `tools/sea.ts` and kept in `sea.json`. There the line is set by the par
+// alone (`seaBudget`): the hints always finish a pool, but its third shell
+// often asks for more than they see.
 
 import type { Goal, Setup } from "./game.ts"
 import { parsePool } from "./pool.ts"
 import { POOLS, shapeByName } from "./shapes.ts"
+import SEA from "./sea.json" with { type: "json" }
 import PROOFS from "./proofs.json" with { type: "json" }
 
 
-export type Look = "shallows" | "garden" | "bay" | "kelp"
+export type Look = "shallows" | "garden" | "bay" | "kelp" | "sunset" | "wreck" | "ice" | "trench" | "forest" | "open"
 
 export type World = { readonly name: string; readonly look: Look }
 
@@ -35,11 +41,20 @@ export const WORLDS: readonly World[] = [
   { name: "Coral Garden", look: "garden" },
   { name: "Barnacle Bay", look: "bay" },
   { name: "Moonlit Kelp", look: "kelp" },
+  { name: "Sunset Reef", look: "sunset" },
+  { name: "Shipwreck Sound", look: "wreck" },
+  { name: "Icy Inlet", look: "ice" },
+  { name: "Pearl Trench", look: "trench" },
+  { name: "Puffer Forest", look: "forest" },
+  { name: "Whale Road", look: "open" },
 ]
+
+/** The worlds drawn by hand; the rest are the open sea. */
+export const HAND_WORLDS = 4
 
 export const LEVELS_PER_WORLD = 8
 
-type GoalDef = { readonly kind: "free" | "bloom" | "crust" | "kelp" } | { readonly kind: "score" | "lines"; readonly need: number }
+type GoalDef = { readonly kind: "free" | "bloom" | "crust" | "kelp" | "pearl" } | { readonly kind: "score" | "lines"; readonly need: number }
 
 export type LevelDef = {
   readonly name: string
@@ -54,6 +69,8 @@ export type LevelDef = {
   readonly puffer?: number
   /** Moves added to the three-shell line where a child who has the idea needs them (tools/players.ts). */
   readonly room?: number
+  /** An open-sea pool: always the same deal, and its line set by the par. */
+  readonly fixed?: true
 }
 
 const free = { kind: "free" } as const
@@ -63,7 +80,7 @@ const kelp = { kind: "kelp" } as const
 const score = (need: number) => ({ kind: "score", need }) as const
 const lines = (need: number) => ({ kind: "lines", need }) as const
 
-const DEFS: readonly LevelDef[] = [
+const HAND: readonly LevelDef[] = [
   // ─── Sunny Shallows ───────────────────────────────────────────────────────
   {
     name: "First Splash",
@@ -199,7 +216,7 @@ const DEFS: readonly LevelDef[] = [
     who: ["puffer", "manta", "seahorse"],
     goals: [bloom, free],
     pool: "full",
-    seed: 28,
+    seed: 2925,
   },
 
   // ─── Barnacle Bay ─────────────────────────────────────────────────────────
@@ -216,7 +233,7 @@ const DEFS: readonly LevelDef[] = [
     art: ["........", "...XX...", "........", "........", "XX....XX", "........", "...XX...", "........"],
     goals: [crust],
     pool: "easy",
-    seed: 32,
+    seed: 3552,
   },
   {
     name: "Pearl Beds",
@@ -261,7 +278,7 @@ const DEFS: readonly LevelDef[] = [
     who: ["octopus", "eel", "sealion", "sculpin"],
     goals: [crust, bloom, free],
     pool: "full",
-    seed: 38,
+    seed: 4082,
   },
 
   // ─── Moonlit Kelp ─────────────────────────────────────────────────────────
@@ -289,7 +306,7 @@ const DEFS: readonly LevelDef[] = [
     goals: [free, kelp],
     pool: "full",
     puffer: 0.15,
-    seed: 43,
+    seed: 4506,
   },
   {
     name: "Moon Pool",
@@ -305,7 +322,7 @@ const DEFS: readonly LevelDef[] = [
     goals: [lines(10), kelp],
     pool: "full",
     puffer: 0.1,
-    seed: 45,
+    seed: 4799,
   },
   {
     name: "Glow Garden",
@@ -333,9 +350,11 @@ const DEFS: readonly LevelDef[] = [
     goals: [free, bloom, crust, kelp],
     pool: "full",
     puffer: 0.15,
-    seed: 48,
+    seed: 5192,
   },
 ]
+
+const DEFS: readonly LevelDef[] = [...HAND, ...(SEA as unknown as readonly LevelDef[])]
 
 export type LevelRef = {
   readonly index: number
@@ -363,6 +382,11 @@ export function budgetFor(par: number, hint: number, room = 0): number {
   return Math.max(par + slackFor(par), hint + Math.max(2, Math.ceil(hint * 0.15))) + room
 }
 
+/** The open sea's three-shell line: the par and a little, whatever the hints would take. */
+export function seaBudget(par: number): number {
+  return par + Math.max(3, Math.ceil(par * 0.3))
+}
+
 /** The two-shell line: half as much again over the three-shell line. */
 export function twoLine(three: number): number {
   return three + Math.max(4, Math.ceil(three * 0.5))
@@ -379,7 +403,7 @@ export const LEVELS: readonly LevelRef[] = DEFS.map((data, index) => {
   const world = Math.floor(index / LEVELS_PER_WORLD)
   const par = proof ? proof.moves.length : null
   const hint = proof ? proof.hint : null
-  return { index, number: index + 1, world, data, par, hint, budget: par === null || hint === null ? null : budgetFor(par, hint, data.room) }
+  return { index, number: index + 1, world, data, par, hint, budget: par === null || hint === null ? null : data.fixed ? seaBudget(par) : budgetFor(par, hint, data.room) }
 })
 
 export function goalsOf(data: LevelDef, board: ReturnType<typeof parsePool>): Goal[] {
@@ -393,6 +417,8 @@ export function goalsOf(data: LevelDef, board: ReturnType<typeof parsePool>): Go
         return { kind: "crust", need: board.crusts() }
       case "kelp":
         return { kind: "kelp", need: board.kelpCells() }
+      case "pearl":
+        return { kind: "pearl", need: board.count(3) }
       default:
         return { kind: g.kind, need: g.need }
     }

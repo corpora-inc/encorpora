@@ -968,7 +968,14 @@ test(
         }
         const now = (await checkIn(kid, "game:canyon-run", false)).json()
           .balance as number;
-        assert.equal(before - now, 60 * DEFAULT_VALUES["burn.funGame"]);
+        // The server reads its own clock: a real second that ticks while the
+        // loop above asks is play too. Never less than the minute.
+        const spent = before - now;
+        const rate = DEFAULT_VALUES["burn.funGame"];
+        assert.ok(
+          spent >= 60 * rate && spent <= 61 * rate,
+          `the last minute is play: ${spent}`,
+        );
         // Its time up, it no longer refuses the game's next ask.
         assert.equal((await openProblem(kid)).json().ok, true);
       },

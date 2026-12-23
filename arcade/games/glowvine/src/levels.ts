@@ -1,4 +1,4 @@
-// The hand-built levels: three worlds of five. Each world brings in one new
+// The hand-built levels: eight worlds of five. Each world brings in one new
 // thing at a time, and the first levels teach with the shape of the course,
 // never with words: a mushroom under every gap until a child has the rhythm,
 // then fewer.
@@ -8,6 +8,7 @@
 // by levels.test.ts): one that finishes, one that takes all three moon drops.
 
 import type { Look } from "./game/theme.ts"
+import type { Way } from "./sim/endless.ts"
 import type { AnchorSpec, BerrySpec, LevelData, ThornSpec } from "./sim/world.ts"
 
 export type WorldData = { readonly id: string; readonly name: string; readonly look: Look; readonly levels: readonly LevelData[] }
@@ -23,6 +24,12 @@ type Beat =
   | readonly ["bloom", number, number]
   | readonly ["puff", number, number]
   | readonly ["drift", number, number, number, number, number, number?]
+  /** A snapdragon: it throws Bobbin on, some thirteen metres. */
+  | readonly ["fling", number, number]
+  /** From the cursor: an updraft (dx, half width), moonlight (dx, y, half width, half height), a ring of light (dx, y, r). */
+  | readonly ["draft", number, number]
+  | readonly ["moon", number, number, number, number]
+  | readonly ["hoop", number, number, number]
   /** Move the cursor on with no bloom (a cap carries Bobbin over). */
   | readonly ["skip", number]
   /** From the cursor: a cap (dx, y, rx), a bramble ball (dx, y, r), a bar (dx, y, r, dx2, y2), a moving ball. */
@@ -43,6 +50,8 @@ function course(name: string, beats: readonly Beat[], finishGap = 6): LevelData 
   const berries: BerrySpec[] = []
   const drops: [number, number][] = []
   const perches: [number, number][] = [[0, 6]]
+  const zones: ["draft" | "moon", number, number, number, number][] = []
+  const hoops: [number, number, number][] = []
   for (const b of beats) {
     switch (b[0]) {
       case "bloom":
@@ -56,6 +65,19 @@ function course(name: string, beats: readonly Beat[], finishGap = 6): LevelData 
       case "drift":
         x += b[1]
         anchors.push([x, b[2], "drift", b[3], b[4], b[5], b[6] ?? 0])
+        break
+      case "fling":
+        x += b[1]
+        anchors.push([x, b[2], "fling"])
+        break
+      case "draft":
+        zones.push(["draft", x + b[1], 6, b[2], 7])
+        break
+      case "moon":
+        zones.push(["moon", x + b[1], b[2], b[3], b[4]])
+        break
+      case "hoop":
+        hoops.push([x + b[1], b[2], b[3]])
         break
       case "skip":
         x += b[1]
@@ -84,7 +106,7 @@ function course(name: string, beats: readonly Beat[], finishGap = 6): LevelData 
     }
   }
   const last = anchors.at(-1)
-  return { name, anchors, caps, thorns, berries, drops, perches, finish: [x + finishGap, (last?.[1] ?? 12) - 2] }
+  return { name, anchors, caps, thorns, berries, drops, perches, zones, hoops, finish: [x + finishGap, (last?.[1] ?? 12) - 2] }
 }
 
 /** A swing from the cursor to a bloom `gap` on: berries on the flight, the usual line. */
@@ -208,6 +230,46 @@ function spinners(n: number): Beat[] {
   }
   return out
 }
+
+/** Updrafts: a wide gap with a column of rising air in it, berries going up. */
+function breezes(n: number, gap = 13, ys: readonly number[] = [12.5, 13]): Beat[] {
+  const out: Beat[] = []
+  for (let i = 0; i < n; i++) {
+    const mid = gap / 2
+    out.push(["draft", mid, 2.6], ["berries", mid - 0.6, 5.5, mid + 1, 12, 0, 5], ["bloom", gap, ys[i % ys.length] as number])
+  }
+  return out
+}
+
+/** Snapdragons: catch one and it throws Bobbin along an arch of berries. */
+function snaps(n: number, y = 12, land = 14): Beat[] {
+  const out: Beat[] = []
+  for (let i = 0; i < n; i++) out.push(flight(8.5, 3), ["fling", 8.5, y + (i % 2) * 0.5], ["berries", 4, y + 0.5, land - 3, y - 0.5, 2, 5], ["bloom", land, 12.5])
+  return out
+}
+
+/** Rings of light over wide gaps: through one, and Bobbin is carried on. */
+function rings(n: number, gap = 12.5, y = 9.5): Beat[] {
+  const out: Beat[] = []
+  for (let i = 0; i < n; i++) out.push(["hoop", gap * 0.42, y + (i % 2) * 0.8, 2], ["berries", gap * 0.42 + 2, y + 1.5, gap - 2.5, y + 1, 0.8, 3], ["bloom", gap, 12.5 + (i % 2) * 0.5])
+  return out
+}
+
+/** Moonlight: a long, slow float from bloom to bloom. */
+function floats(n: number, gap = 16, y = 11): Beat[] {
+  const out: Beat[] = []
+  for (let i = 0; i < n; i++) out.push(["moon", gap / 2, y, gap * 0.42, 6.5], ["berries", 4, y, gap - 4, y, 1.6, 6], ["bloom", gap, 12.5 + (i % 2)])
+  return out
+}
+
+/** Detour: a moon drop at the top of an updraft. */
+const dropBreeze = (gap = 13): Beat[] => [["draft", gap / 2, 2.6], ["drop", gap / 2 + 1, 14.5], ["bloom", gap, 12.5]]
+/** Detour: a moon drop past a ring, where the push carries. */
+const dropRing = (gap = 13): Beat[] => [["hoop", gap * 0.42, 10, 2], ["drop", gap * 0.42 + 3.4, 12.5], ["bloom", gap, 13]]
+/** Detour: a moon drop high in the moonlight. */
+const dropMoon = (gap = 16, y = 15): Beat[] => [["moon", gap / 2, 12, gap * 0.42, 7.5], ["drop", gap / 2, y], ["bloom", gap, 13]]
+/** Detour: a moon drop on a snapdragon's throw. */
+const dropSnap = (): Beat[] => [["fling", 8.5, 12], ["drop", 7.5, 13.6], ["bloom", 14, 12.5]]
 
 /** The finish: up two blooms and a long glide under an arch of berries into the lantern's light. */
 function finale(top = 15): Beat[] {
@@ -333,7 +395,7 @@ export const WORLDS: readonly WorldData[] = [
           ...dropHigh(9, 16),
           ...pad(),
           ...puffs(4, [12.5, 13, 12.5, 13.5]),
-          ...calm(1),
+          ...calm(2, [12.5, 13.5], { gap: 10.5 }),
           ...dropLow(9, 5),
           ...pad(),
           ...puffs(3, [13, 12.5, 13.5], true),
@@ -521,7 +583,9 @@ export const WORLDS: readonly WorldData[] = [
         "Thorn Gate",
         [
           ...calm(3),
-          ...gates(3, 4.5, 18.5),
+          ...gates(1, 3.5, 19.5),
+          ...calm(1),
+          ...gates(2, 4, 19),
           ...calm(1),
           ...dropHigh(9, 15),
           ...pad(),
@@ -623,6 +687,71 @@ export const WORLDS: readonly WorldData[] = [
       ),
     ],
   },
+  {
+    id: "moor",
+    name: "Breezy Moor",
+    look: "moor",
+    levels: [
+      // Air that lifts: fall into it and rise.
+      course("Up the Breeze", [...calm(3), ...breezes(2), ...calm(2), ...dropBreeze(), ...pad(), ...calm(2), ...breezes(3), ...dropLow(9, 5), ...pad(), ...breezes(2, 13.5), ...calm(3, [12, 13]), ...breezes(2), ...pad(), ...calm(2), ...dropBreeze(), ...breezes(2), ...finale(14)], FINISH_GAP),
+      course("Kite Weather", [...calm(2), ...breezes(2, 13, [13, 14]), ...stairs(3, 14, -0.7), ...dropBreeze(), ...pad(), ...breezes(2, 14), ...drifts(2, 0, 2, 3), ...dropHigh(9, 16), ...pad(), ...breezes(3, 13, [12.5, 14]), ...calm(3, [13, 12]), ...pad(), ...drifts(2, 2, 0, 3.2), ...dropBranch(), ...breezes(2), ...finale(15)], FINISH_GAP),
+      course("Windy Puffs", [...calm(2), ...puffs(2), ...breezes(2), ...puffs(2, [13, 12.5]), ...dropBreeze(), ...pad(), ...puffs(3, [12.5, 13, 13.5]), ...breezes(2, 13.5), ...dropLow(9, 5), ...pad(), ...breezes(2), ...puffs(3, [13, 12.5]), ...pad(), ...calm(1), ...dropBranch(), ...breezes(2), ...puffs(2, [12.5]), ...finale(14)], FINISH_GAP),
+      course("Thistle Down", [...calm(3), ...brambles(2), ...breezes(2), ...brambles(2), ...dropBetween(), ...pad(), ...breezes(2, 13.5), ...brambles(3, true), ...dropBreeze(), ...pad(), ...capHop(3), ...breezes(2), ...brambles(2), ...pad(), ...calm(2), ...breezes(2), ...dropHigh(9, 15.5), ...calm(1), ...finale(14)], FINISH_GAP),
+      course("The Big Blow", [...calm(2, [12, 13], { gap: 9 }), ...breezes(3, 14), ...dropBreeze(), ...pad(), ...drifts(2, 2, 1.5, 3.2), ...breezes(2, 13.5), ...puffs(2), ...dropBetween(), ...pad(), ...gates(2, 4.5, 18.5), ...breezes(3, 13, [12.5, 14]), ...pad(), ...calm(2), ...breezes(2), ...dropBranch(), ...calm(2), ...finale(15)], FINISH_GAP),
+    ],
+  },
+  {
+    id: "dell",
+    name: "Snapdragon Dell",
+    look: "dell",
+    levels: [
+      // A flower that throws: hold on and be flung.
+      course("Snap!", [...calm(3), ...snaps(2), ...calm(2), ...dropSnap(), ...pad(), ...snaps(2), ...calm(3, [12, 13]), ...dropLow(9, 5), ...pad(), ...snaps(3), ...calm(2), ...pad(), ...calm(1), ...dropSnap(), ...snaps(1), ...calm(2), ...finale(14)], FINISH_GAP),
+      course("Snap and Bounce", [...calm(2), ...snaps(1), ...capHop(3), ...snaps(2), ...dropSnap(), ...pad(), ...capHop(3.2), ...snaps(2), ...dropHigh(9, 15.5), ...pad(), ...capHop(2.8), ...snaps(1), ...capHop(3), ...calm(2), ...pad(), ...snaps(2), ...dropBranch(), ...calm(2), ...finale(14)], FINISH_GAP),
+      course("Dragon Row", [...calm(2), ...snaps(3, 12, 13.5), ...dropSnap(), ...pad(), ...drifts(2, 0, 2, 3), ...snaps(2, 12.5), ...dropLow(9, 5), ...pad(), ...snaps(3, 12), ...drifts(2, 2, 0, 3.2), ...pad(), ...snaps(2), ...dropBranch(), ...calm(1), ...finale(15)], FINISH_GAP),
+      course("Thorny Snaps", [...calm(2), ...brambles(2), ...snaps(2), ...brambles(2), ...dropBetween(), ...pad(), ...snaps(2), ...gates(2, 4.5, 18.5), ...dropSnap(), ...pad(), ...brambles(3, true), ...snaps(2), ...pad(), ...calm(2), ...snaps(1), ...dropHigh(9, 15.5), ...brambles(1), ...finale(14)], FINISH_GAP),
+      course("Dell Dash", [...calm(2, [12, 13], { gap: 9 }), ...snaps(2), ...puffs(2), ...dropSnap(), ...pad(), ...breezes(2), ...snaps(2), ...calm(2), ...dropBetween(), ...pad(), ...snaps(2), ...puffs(2, [13, 12.5]), ...breezes(1), ...pad(), ...drifts(2, 2, 1.5, 3), ...snaps(1), ...dropBranch(), ...calm(2), ...finale(15)], FINISH_GAP),
+    ],
+  },
+  {
+    id: "canyon",
+    name: "Ring Canyon",
+    look: "canyon",
+    levels: [
+      // Rings of light: aim the flight.
+      course("Hoop Hop", [...calm(3), ...rings(2, 12), ...calm(2), ...dropRing(), ...pad(), ...rings(3, 12.5), ...calm(2), ...dropLow(9, 5), ...pad(), ...calm(2), ...rings(3, 12.5), ...pad(), ...calm(1), ...dropRing(), ...rings(2), ...calm(2), ...finale(14)], FINISH_GAP),
+      course("Ring Road", [...calm(2), ...rings(3, 13), ...stairs(3, 12.5, 1), ...dropHigh(9, 18.5), ...pad(), ...rings(2, 13), ...capHop(3), ...rings(2), ...dropRing(), ...pad(), ...stairs(3, 12.5, 1.2), ...stairs(3, 16.1, -1.2), ...rings(2), ...pad(), ...rings(2), ...dropBranch(), ...calm(2), ...finale(15)], FINISH_GAP),
+      course("Round the Rocks", [...calm(2), ...drifts(2, 1.8, 1.8, 3.2), ...rings(2), ...dropRing(), ...pad(), ...rings(2, 13), ...drifts(3, 0, 2, 3), ...dropLow(9, 5), ...pad(), ...rings(3, 12.5), ...puffs(2), ...pad(), ...drifts(2, 2, 0, 3.2), ...dropBranch(), ...rings(2), ...finale(14.5)], FINISH_GAP),
+      course("Needle Eyes", [...calm(2), ...gates(2, 4.5, 18.5), ...rings(2), ...gates(2, 4.5, 18.5), ...dropRing(), ...pad(), ...brambles(2), ...rings(3), ...dropBetween(), ...pad(), ...gates(2, 5, 18), ...rings(2), ...brambles(2, true), ...pad(), ...rings(2), ...dropHigh(9, 15.5), ...calm(2), ...finale(14)], FINISH_GAP),
+      course("Golden Mile", [...calm(2, [12, 13], { gap: 9 }), ...rings(2, 13), ...snaps(2), ...dropRing(), ...pad(), ...breezes(2), ...rings(2), ...spinners(2), ...dropBetween(), ...pad(), ...snaps(1), ...rings(3), ...drifts(2, 2, 1.5, 3), ...pad(), ...breezes(1), ...rings(1), ...dropBranch(), ...puffs(2), ...finale(15)], FINISH_GAP),
+    ],
+  },
+  {
+    id: "frost",
+    name: "Frost Hollow",
+    look: "frost",
+    levels: [
+      // Moonlight: Bobbin hardly weighs a thing.
+      course("Soft as Snow", [...calm(3), ...floats(2), ...calm(2), ...dropMoon(), ...pad(), ...floats(2), ...calm(3, [12, 13]), ...dropLow(9, 5), ...pad(), ...calm(1), ...floats(3), ...pad(), ...calm(1), ...dropMoon(), ...calm(2), ...finale(14)], FINISH_GAP),
+      course("Moon Puddles", [...calm(2), ...floats(2, 15), ...capHop(3), ...dropMoon(), ...pad(), ...floats(1), ...capHop(3.2), ...calm(2), ...floats(2), ...dropHigh(9, 15.5), ...pad(), ...capHop(2.8), ...floats(2), ...pad(), ...calm(2), ...floats(1), ...dropBranch(), ...calm(1), ...finale(14)], FINISH_GAP),
+      course("Slow Puffs", [...calm(2), ...puffs(2), ...floats(2), ...dropMoon(16, 16.5), ...pad(), ...puffs(3, [13, 12.5, 13.5]), ...floats(2), ...dropLow(9, 5), ...pad(), ...floats(1), ...puffs(3), ...floats(1), ...pad(), ...calm(1), ...puffs(2), ...dropBranch(), ...calm(2), ...finale(15)], FINISH_GAP),
+      course("Icicle Gate", [...calm(2), ...gates(2, 4.5, 18.5), ...floats(2), ...brambles(2), ...dropBetween(), ...pad(), ...floats(2), ...gates(3, 5, 18), ...dropMoon(), ...pad(), ...spinners(2), ...floats(2), ...pad(), ...brambles(2, true), ...floats(1), ...dropHigh(9, 15.5), ...calm(1), ...finale(14)], FINISH_GAP),
+      course("Floating Home", [...calm(2, [12, 13], { gap: 9 }), ...floats(2, 17), ...snaps(1), ...dropMoon(), ...pad(), ...rings(2), ...floats(2), ...breezes(2), ...dropBetween(), ...pad(), ...drifts(3, 2, 1.5, 3.2), ...floats(2), ...pad(), ...rings(1), ...snaps(1), ...dropBranch(), ...calm(2), ...finale(15)], FINISH_GAP),
+    ],
+  },
+  {
+    id: "comet",
+    name: "Comet Garden",
+    look: "comet",
+    levels: [
+      // Everything at once, and the last lantern.
+      course("Everything Sings", [...calm(2), ...breezes(1), ...snaps(1), ...rings(1), ...floats(1), ...dropMoon(), ...pad(), ...capHop(3), ...puffs(2), ...rings(2), ...dropRing(), ...pad(), ...snaps(2), ...breezes(2), ...pad(), ...floats(1), ...dropBranch(), ...calm(2), ...finale(15)], FINISH_GAP),
+      course("Tail of a Comet", [...calm(2, [12, 13], { gap: 9 }), ...rings(3, 13), ...snaps(2), ...dropSnap(), ...pad(), ...rings(2), ...drifts(3, 1.8, 1.8, 3), ...dropBetween(), ...pad(), ...snaps(2), ...rings(3), ...pad(), ...spinners(2), ...dropBranch(), ...rings(1), ...finale(15)], FINISH_GAP),
+      course("Breeze and Bramble", [...calm(2), ...brambles(2), ...breezes(2), ...gates(2, 4.5, 18.5), ...dropBreeze(), ...pad(), ...spinners(3), ...breezes(2, 13.5), ...dropBetween(), ...pad(), ...gates(3, 5, 18), ...floats(1), ...breezes(1), ...pad(), ...brambles(3, true), ...dropHigh(9, 15.5), ...breezes(1), ...finale(14)], FINISH_GAP),
+      course("Snap to the Moon", [...calm(2), ...snaps(1), ...floats(1), ...snaps(1), ...dropMoon(), ...pad(), ...puffs(3, [13, 14, 13]), ...floats(2), ...snaps(2), ...dropSnap(), ...pad(), ...drifts(2, 2.2, 1.6, 3), ...gates(2, 5, 18), ...floats(1), ...pad(), ...snaps(2), ...dropBranch(), ...puffs(2), ...finale(16)], FINISH_GAP),
+      course("The Last Lantern", [...calm(3, [12, 13], { gap: 9 }), ...breezes(2), ...rings(2), ...dropRing(), ...pad(), ...snaps(2), ...spinners(1), ...floats(2), ...dropMoon(), ...pad(), ...gates(2, 4, 19), ...puffs(2), ...drifts(2, 0, 2.2, 3), ...pad(), ...breezes(1), ...snaps(1), ...rings(1), ...floats(1), ...pad(), ...brambles(2, true), ...dropBranch(), ...calm(2), ...finale(16)], FINISH_GAP),
+    ],
+  },
 ]
 
 export type LevelRef = {
@@ -643,3 +772,8 @@ export const LEVELS: readonly LevelRef[] = WORLDS.flatMap((worldData, world) =>
     return { index, number: index + 1, world, worldData, data }
   }),
 )
+
+/** The way to swing each later world brings: in Endless and tonight's garden once that world is open. */
+export const WORLD_WAYS: Readonly<Record<string, Way>> = { moor: "breezes", dell: "snaps", canyon: "rings", frost: "floats" }
+/** The ways met, with `worlds` worlds open. */
+export const waysOf = (worlds: number): Way[] => WORLDS.slice(0, worlds).flatMap((w) => (WORLD_WAYS[w.id] ? [WORLD_WAYS[w.id] as Way] : []))

@@ -1,6 +1,7 @@
 // Swipes with one thumb (or a mouse), taps, and keys. A swipe fires as soon
-// as the finger has moved far enough, not on lifting it, and a long drag can
-// fire again (two lanes in one stroke). A tap jumps.
+// as the finger has moved far enough, not on lifting it, and then it is spent:
+// one swipe is one move, however long. A thumb that stays down can swipe again
+// once it has rested, or by turning back. A tap jumps.
 
 import type { Action } from "../sim/physics.ts"
 
@@ -11,24 +12,59 @@ export type Controls = {
   readonly lastWasKey: boolean
 }
 
-export function createControls(target: HTMLElement, active: () => boolean, send: (action: Action) => void): Controls {
+/** Milliseconds within `STILL` pixels of one place: the thumb has rested, and may swipe again. */
+const REST = 150
+const STILL = 5
+/** A second swipe without lifting is quick: this far, in screens' thresholds, within this long. A slow drag is still the first. */
+const QUICK = 160
+/** A finger lifted within this long, milliseconds, was a tap or a flick. */
+const TAP = 350
+/** A flick this long, pixels, goes where it points; shorter is a tap. */
+const FLICK = 11
+
+const opposite: Record<Action, Action> = { left: "right", right: "left", jump: "slide", slide: "jump" }
+
+/** The longer axis wins; sideways a little favoured, it is the common move. */
+const pointing = (dx: number, dy: number): Action => (Math.abs(dx) * 1.15 >= Math.abs(dy) ? (dx < 0 ? "left" : "right") : dy < 0 ? "jump" : "slide")
+
+/** How far `dx`, `dy` goes along a move's own direction. */
+const along = (action: Action, dx: number, dy: number): number => (action === "left" ? -dx : action === "right" ? dx : action === "jump" ? -dy : dy)
+
+export function createControls(target: HTMLElement, active: () => boolean, send: (action: Action) => void, clock: () => number = () => performance.now()): Controls {
   let id: number | null = null
+  // Where this swipe began, and when the finger came down.
   let sx = 0
   let sy = 0
   let st = 0
+  // Where the thumb last came to, and when it got there: rest is measured from here.
+  let ax = 0
+  let ay = 0
+  let at = 0
+  /** It has rested since its last move. */
+  let rested = false
+  /** Where it has been in the last moment. */
+  let trail: { x: number; y: number; t: number }[] = []
+  /** What this swipe did, until the finger rests or turns back. */
+  let spent: Action | null = null
+  /** The furthest point along `spent`: turning back is measured from here. */
+  let fx = 0
+  let fy = 0
   let fired = false
   let lastWasKey = false
 
-  const threshold = () => Math.max(18, Math.min(34, Math.min(window.innerWidth, window.innerHeight) * 0.045))
+  const threshold = () => Math.max(18, Math.min(28, Math.min(window.innerWidth, window.innerHeight) * 0.045))
 
   target.addEventListener("pointerdown", (event) => {
     if (!active()) return
     if (event.pointerType === "mouse" && event.button !== 0) return
     lastWasKey = false
     id = event.pointerId
-    sx = event.clientX
-    sy = event.clientY
-    st = performance.now()
+    sx = ax = event.clientX
+    sy = ay = event.clientY
+    st = at = clock()
+    trail = []
+    rested = false
+    spent = null
     fired = false
     try {
       target.setPointerCapture(event.pointerId)
@@ -37,30 +73,56 @@ export function createControls(target: HTMLElement, active: () => boolean, send:
     }
   })
 
-  target.addEventListener("pointermove", (event) => {
-    if (event.pointerId !== id || !active()) return
-    const dx = event.clientX - sx
-    const dy = event.clientY - sy
-    const t = threshold()
-    if (Math.abs(dx) < t && Math.abs(dy) < t) return
-    // The longer axis wins; sideways a little favoured, it is the common move.
-    const action: Action = Math.abs(dx) * 1.15 >= Math.abs(dy) ? (dx < 0 ? "left" : "right") : dy < 0 ? "jump" : "slide"
+  const fire = (action: Action, x: number, y: number) => {
     send(action)
     fired = true
-    // Carry on from here: a long drag sideways changes two lanes.
-    sx = event.clientX
-    sy = event.clientY
+    spent = action
+    rested = false
+    trail = []
+    fx = ax = x
+    fy = ay = y
+    at = clock()
+  }
+
+  target.addEventListener("pointermove", (event) => {
+    if (event.pointerId !== id || !active()) return
+    const x = event.clientX
+    const y = event.clientY
+    const now = clock()
+    const t = threshold()
+    if (!spent) {
+      if (Math.abs(x - sx) >= t || Math.abs(y - sy) >= t) fire(pointing(x - sx, y - sy), x, y)
+      return
+    }
+    // This swipe is spent, however slowly or far it goes on.
+    if (now - at >= REST) rested = true
+    if (Math.hypot(x - ax, y - ay) > STILL) {
+      ax = x
+      ay = y
+      at = now
+    }
+    trail.push({ x, y, t: now })
+    while (trail.length > 1 && now - (trail[0] as { t: number }).t > QUICK) trail.shift()
+    const was = trail[0] as { x: number; y: number }
+    if (rested && (Math.abs(x - was.x) >= t || Math.abs(y - was.y) >= t)) {
+      fire(pointing(x - was.x, y - was.y), x, y)
+      return
+    }
+    // Turning back is a new move: measured from the furthest it went.
+    if (along(spent, x - fx, y - fy) > 0) {
+      fx = x
+      fy = y
+    } else if (along(opposite[spent], x - fx, y - fy) >= t * 1.8) fire(opposite[spent], x, y)
   })
 
-  const end = (event: PointerEvent) => {
+  target.addEventListener("pointerup", (event) => {
     if (event.pointerId !== id) return
     id = null
-    if (!active()) return
+    if (!active() || fired || clock() - st >= TAP) return
     const dx = event.clientX - sx
     const dy = event.clientY - sy
-    if (!fired && performance.now() - st < 350 && Math.hypot(dx, dy) < threshold()) send("jump")
-  }
-  target.addEventListener("pointerup", end)
+    send(Math.hypot(dx, dy) >= FLICK ? pointing(dx, dy) : "jump")
+  })
   target.addEventListener("pointercancel", (event) => {
     if (event.pointerId === id) id = null
   })

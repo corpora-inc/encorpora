@@ -8,7 +8,7 @@ import { Rng } from "../core/rng.ts"
 import { drawAnimal, type Mood, type Pose, RAIL } from "./critters.ts"
 import { drawDrift, Fx } from "./fx.ts"
 import { drawFruit, type FruitSet, type Kind } from "./fruit.ts"
-import { type Box, type Card, type Insets, type Layout, place, type Purpose, upOf } from "./layout.ts"
+import { type Box, type Card, type Insets, type Layout, place, type Purpose, FINGER, touched, upOf } from "./layout.ts"
 import { type OrchardLook, paintOrchard } from "./scenery.ts"
 import { blossom, roundRect } from "./shapes.ts"
 import type { Sound } from "./sound.ts"
@@ -106,6 +106,10 @@ export class PlayView {
   private aiming = false
   private keys = false
   private pointer = -1
+  /** Where columns are narrower than a finger: the column the last touch brought the fruit over. */
+  private over: { readonly col: number; readonly pop: boolean } | null = null
+  private slid = false
+  private downAt = 0
   private grown = 1
   private shake = 0
 
@@ -292,6 +296,7 @@ export class PlayView {
     this.marks = []
     this.hint = null
     this.teach = -1
+    this.over = null
     this.thinking = false
     this.moodLeft = 0
     if (sizeChanged) {
@@ -390,7 +395,7 @@ export class PlayView {
       if (this.calm) {
         p.y = row
         p.dx = 0
-        this.sound.land(row, this.rows, p.kin, by === "mine")
+        this.sound.land(row, p.kin, by === "mine", this.across(col))
       } else this.sound.drop()
       if (kind === "wild") this.sound.dew()
     }
@@ -620,7 +625,7 @@ export class PlayView {
         const x = board.x + (Math.floor(at / this.rows) + 0.5) * cell
         const y = board.y + board.h - ((at % this.rows) + 0.5) * cell
         this.fx.bloom(x, y, cell, f.mine ? fruit.hue[0] : fruit.hue[1])
-        this.sound.place(f.rung, f.mine)
+        this.sound.place(f.rung, at % this.rows, f.cells.every((c) => c % this.rows === at % this.rows), f.mine)
         f.rung += 1
       }
       const done = f.cells.length * STEP + 0.12
@@ -634,12 +639,17 @@ export class PlayView {
     this.fx.update(dt)
   }
 
+  /** Where a column lies, -1 at the left to 1 at the right. */
+  private across(col: number): number {
+    return (2 * (col + 0.5)) / this.cols - 1
+  }
+
   private landed(p: Piece, force: number): void {
     const { cell, board } = this.layout
     p.sv = -7.5 * force
     const { hue } = this.looks().fruit
     this.fx.land(board.x + (p.col + 0.5) * cell, board.y + board.h - (p.row + 0.5) * cell, cell, p.kind === "mine" ? hue[0] : p.kind === "theirs" ? hue[1] : p.kind === "wild" ? "#a9ecf2" : "#9a6b40", force)
-    this.sound.land(p.row, this.rows, p.kin, p.kind === "mine")
+    this.sound.land(p.row, p.kin, p.kind === "mine", this.across(p.col))
     // Those under it feel it.
     for (const q of this.pieces) if (q !== p && q.col === p.col && q.row < p.row && q.resting) q.sv = Math.min(q.sv, -2.6 * force * 0.7 ** (p.row - q.row - 1))
   }
@@ -923,6 +933,15 @@ export class PlayView {
       halo.addColorStop(1, "rgba(255, 230, 160, 0)")
       g.fillStyle = halo
       g.fillRect(-s * 2.3, -s * 2.3, s * 4.6, s * 4.6)
+      // Marked as the fruit are, so no color is needed: yours sits on a blossom, theirs in a ring.
+      if (m.mine) blossom(g, 0, 0, s * 2, "#fff3f8", "#ffe3a1")
+      else {
+        g.strokeStyle = "#fff6dc"
+        g.lineWidth = s * 0.34
+        g.beginPath()
+        g.arc(0, 0, s * 1.78, 0, Math.PI * 2)
+        g.stroke()
+      }
       g.rotate(wob * 0.16 + (m.mine ? 0.3 : -0.3))
       g.strokeStyle = "#2a1a1a"
       g.lineWidth = s * 0.13
@@ -1084,6 +1103,8 @@ export class PlayView {
       if (!to) return
       this.keys = false
       this.pointer = e.pointerId
+      this.slid = false
+      this.downAt = to.col
       try {
         this.canvas.setPointerCapture(e.pointerId)
       } catch (error) {
@@ -1099,6 +1120,8 @@ export class PlayView {
       const to = at(e)
       if (to) {
         this.keys = false
+        // A finger that slides has seen where the fruit would go: letting go drops it.
+        if (down && to.col !== this.downAt) this.slid = true
         this.aim(to.col, to.pop)
       } else if (this.aiming && !this.keys) this.aiming = false
     })
@@ -1106,7 +1129,26 @@ export class PlayView {
       if (this.pointer !== e.pointerId) return
       this.pointer = -1
       const to = at(e)
-      if (e.pointerType !== "mouse") this.aiming = false
+      if (e.pointerType !== "mouse" && to && drop && this.canAim && this.layout.cell < FINGER && !this.slid) {
+        const { board, cell } = this.layout
+        const was = this.over?.pop === to.pop ? this.over.col : null
+        const { col, drop: go } = touched(e.clientX - this.canvas.getBoundingClientRect().left - board.x, cell, this.cols, was)
+        this.over = go ? null : { col, pop: to.pop }
+        this.aim(col, to.pop)
+        this.aiming = !go
+        if (go) this.let(col, to.pop)
+        return
+      }
+      if (e.pointerType !== "mouse") {
+        this.aiming = false
+        this.over = null
+      }
+      if (drop && to && this.interactive && this.holder === "theirs") {
+        // Not their turn yet: the next fruit will hang where they pressed.
+        this.aimCol = to.col
+        this.aimPop = false
+        this.sound.aim(to.col)
+      }
       if (!drop || !to || !this.canAim) return
       this.let(to.col, to.pop)
     }
@@ -1120,6 +1162,7 @@ export class PlayView {
   /** Let go of whatever is held: a pause, a menu. */
   release(): void {
     this.pointer = -1
+    this.over = null
     this.aiming = false
     this.keys = false
   }

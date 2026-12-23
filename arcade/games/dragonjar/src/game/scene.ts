@@ -5,15 +5,17 @@
 // chain of kinds.
 
 import { cast, type Landing } from "../sim/cast.ts"
-import { type Game, type GameEvent, POWER_RADIUS, type PowerKind } from "../sim/game.ts"
+import { type Game, type GameEvent, isTrick, POWER_RADIUS, type PowerKind } from "../sim/game.ts"
 import { DRAGON, KINDS, radiusOf } from "../sim/kinds.ts"
 import type { Body } from "../sim/physics.ts"
 import { backdrop, drawPower, type GlassId, jarLayers, POWER_COLORS, portrait, sprite, type TrailId } from "./art.ts"
-import { dragonOf, drawDragon, drawFace, type FaceState, type HatId, PALETTES, SPRITE_SPAN, shadowOf } from "./creatures.ts"
-import { Hatch, type HatchWorld } from "./hatch.ts"
+import { type DragonLook, dragonOf, drawDragon, drawFace, type FaceState, type HatId, PALETTES, SPRITE_SPAN, shadowOf } from "./creatures.ts"
+import { breathKind, Hatch, type HatchWorld } from "./hatch.ts"
 import type { Layout } from "./layout.ts"
+import { ARRIVALS, HABITS, type Manner } from "./manners.ts"
 import { Kind, Particles } from "./particles.ts"
 import type { Sound } from "./sound.ts"
+import { trailShape } from "./still.ts"
 
 export type Look = { hat: HatId; glass: GlassId; trail: TrailId }
 
@@ -28,11 +30,25 @@ export type SceneHooks = {
   onPowerReady(power: PowerKind): void
   onStreak(streak: number): void
   onGust(dir: number): void
+  /** Drops in a row that each landed on their own twin. */
+  onMatch(run: number): void
 }
 
-export const quietHooks: SceneHooks = { onKind() {}, onMerge() {}, onDragon() {}, onRoar() {}, onOverflow() {}, onPowerReady() {}, onStreak() {}, onGust() {} }
+/** The dragon that came along: who it is, and how old. */
+export type Mate = { readonly look: DragonLook; readonly age: 0 | 1 | 2 | 3 }
 
-type Vis = { sq: number; sqv: number; sqx: number; sqy: number; born: number; seed: number }
+/** Its height on the rim, in jar units, by age. */
+const MATE_SIZE = [1.7, 2, 2.25, 2.45] as const
+/** Seconds between the sounds of landings, at least. */
+const LAND_GAP = 0.12
+/** How long the fly-past of every dragon takes, in seconds. */
+const PARADE = 3.4
+/** How long its trick's flight takes. */
+const FLIGHT = 1.05
+
+export const quietHooks: SceneHooks = { onKind() {}, onMerge() {}, onDragon() {}, onRoar() {}, onOverflow() {}, onPowerReady() {}, onStreak() {}, onGust() {}, onMatch() {} }
+
+type Vis = { manner: Manner | null; since: number; sq: number; sqv: number; sqx: number; sqy: number; born: number; seed: number }
 
 const TAU = Math.PI * 2
 const RAINBOW = ["#ff5f6d", "#ffa94a", "#ffe45c", "#5fe08a", "#4cc3ff", "#9b6bff"]
@@ -65,6 +81,26 @@ export class Scene {
   private readonly hooks: SceneHooks
   private readonly calm: () => boolean
   landing: Landing | null = null
+  /** The dragon on the rim, and where it is: -1 on the left post, 1 on the right. */
+  mate: Mate | null = null
+  private mateAt = 1
+  private mateSide = 1
+  /** Seconds left of its cheer, and of its trick's flight. */
+  private cheer = 0
+  private flight = 0
+  /** Where the title's dragon is. */
+  private readonly titleDragon = { x: 0, y: 0, face: 1 }
+  private hopIn = 1.5
+  /** When a landing last sounded. */
+  private landedAt = -1
+  /** Arrivals not used yet: all of them before any again. */
+  private arrivals: Manner[] = []
+  private habitIn = 2
+  /** Every dragon the child has hatched, and how long until their fly-past is over. */
+  friends: readonly DragonLook[] = []
+  private parade = 0
+  /** A short screen: the title's words leave the dragon less room. */
+  titleSmall = false
 
   constructor(game: Game, look: Look, sound: Sound, hooks: SceneHooks, calm: () => boolean) {
     this.game = game
@@ -101,9 +137,12 @@ export class Scene {
       this.lightning = Math.max(0, this.lightning - dt * 3)
       if (!this.calm() && play && Math.sin(this.time * 0.37) > 0.995 && this.lightning <= 0) this.lightning = 1
     }
+    this.moveMate(dt)
+    this.habits(dt)
+    if (this.attract) this.moveTitle(dt)
     // Warning ticks while the jar is over the line.
     if (play && this.game.overflowing > 0 && !this.game.over && this.time >= this.warnAt) {
-      this.sound.warn()
+      this.sound.warn(this.game.overflowing)
       this.warnAt = this.time + 0.5 - 0.32 * this.game.overflowing
     }
     if (this.vis.size > this.game.phys.bodies.length + 40) {
@@ -111,6 +150,147 @@ export class Scene {
       for (const id of this.vis.keys()) if (!alive.has(id)) this.vis.delete(id)
     }
     if (!this.scenery && !this.attract) this.aimLanding()
+  }
+
+  /** The dragon on the rim keeps clear of the parasol, cheers, and comes back from its trick. */
+  private moveMate(dt: number): void {
+    if (!this.mate) return
+    const along = this.game.aimX / this.game.jar.width
+    if (along > 0.62) this.mateSide = -1
+    else if (along < 0.38) this.mateSide = 1
+    this.mateAt += (this.mateSide - this.mateAt) * Math.min(1, dt * (this.calm() ? 30 : 5))
+    this.cheer = Math.max(0, this.cheer - dt)
+    this.flight = Math.max(0, this.flight - dt)
+    if (this.flight > 0 && !this.calm()) this.breath(this.matePose().x, this.matePose().y, this.mate.look, this.matePose().face)
+  }
+
+  private breath(x: number, y: number, look: DragonLook, face: number): void {
+    for (let i = 0; i < 2; i++) {
+      const a = (Math.random() - 0.3) * 0.9
+      const v = 5 + Math.random() * 4
+      this.particles.add(breathKind(look), x + face * 1.1, y - 0.6, Math.cos(a) * v * face, Math.sin(a) * v, 0.5, 0.2, look.breath[Math.floor(Math.random() * look.breath.length)] ?? "#ffffff", 0)
+    }
+  }
+
+  /** Where the dragon on the rim is now, which way it faces, and how it flaps. */
+  private matePose(): { x: number; y: number; face: number; flap: number } {
+    const jar = this.game.jar
+    const half = jar.width / 2
+    const px = half + this.mateAt * (half - 1.7)
+    // Crossing from post to post it flies a low arc over the mouth.
+    const between = 1 - Math.min(1, Math.abs(this.mateAt))
+    const calm = this.calm()
+    if (this.flight > 0 && !calm) {
+      const k = 1 - this.flight / FLIGHT
+      const phi = k * TAU
+      return { x: half + Math.cos(phi) * (half - 1.6) * Math.sign(this.mateAt || 1), y: -0.9 + Math.sin(k * Math.PI) * jar.depth * 0.5, face: Math.sin(phi) * Math.sign(this.mateAt || 1) > 0 ? -1 : 1, flap: this.time * 20 }
+    }
+    const hop = calm ? 0 : Math.abs(Math.sin(this.cheer * 9)) * Math.min(0.5, this.cheer)
+    const flap = calm ? 0.6 : between > 0.1 || this.cheer > 0 ? this.time * 16 : -1.1 + Math.sin(this.time * 1.7) * 0.25
+    return { x: px, y: -1.0 - between * 0.9 - hop, face: this.mateSide === 1 ? -1 : 1, flap }
+  }
+
+  private drawMate(g: CanvasRenderingContext2D, s: number): void {
+    const mate = this.mate
+    if (!mate) return
+    const pose = this.matePose()
+    const blink = (this.time + 1.3) % 3.7 < 0.14
+    g.save()
+    g.translate(pose.x, pose.y)
+    g.scale(pose.face / s, 1 / s)
+    drawDragon(g, mate.look, (MATE_SIZE[mate.age] as number) * s, pose.flap, this.calm() ? 0 : this.time, { age: mate.age, blink, mouth: this.cheer > 0 || this.flight > 0 ? 0.8 : 0 })
+    g.restore()
+  }
+
+  /** Every dragon hatched so far flies across the sky. */
+  flyPast(): void {
+    if (this.friends.length > 0 && this.parade <= 0 && !this.calm()) this.parade = PARADE
+  }
+
+  private arrival(): Manner {
+    if (this.arrivals.length === 0) {
+      this.arrivals = [...ARRIVALS]
+      for (let i = this.arrivals.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1))
+        ;[this.arrivals[i], this.arrivals[j]] = [this.arrivals[j] as Manner, this.arrivals[i] as Manner]
+      }
+    }
+    return this.arrivals.pop() as Manner
+  }
+
+  /** Every little while a creature at rest does something of its own. */
+  private habits(dt: number): void {
+    this.parade = Math.max(0, this.parade - dt)
+    if (this.calm()) return
+    this.habitIn -= dt
+    if (this.habitIn > 0) return
+    this.habitIn = 0.7 + Math.random() * 1.3
+    const resting = this.game.phys.bodies.filter((b) => !b.dead && b.tier >= 0 && b.age > 200 && Math.abs(b.vx) + Math.abs(b.vy) < 1)
+    const b = resting[Math.floor(Math.random() * resting.length)]
+    if (!b) return
+    const v = this.visOf(b)
+    if (v.manner && this.time - v.since < v.manner.seconds) return
+    v.manner = (HABITS[b.tier] as readonly [Manner, Manner])[Math.random() < 0.6 ? 0 : 1]
+    v.since = this.time
+  }
+
+  /** The dragons in a line across the sky, each at its own height, behind the jar. */
+  private drawParade(g: CanvasRenderingContext2D, layout: Layout, dpr: number): void {
+    if (this.parade <= 0) return
+    const k = 1 - this.parade / PARADE
+    const size = Math.max(40, Math.min(86, layout.scale * 2.6)) * dpr
+    const gap = size * 1.7
+    const w = layout.width * dpr
+    const x0 = -size + (w + gap * this.friends.length + size * 2) * k
+    const y = (layout.oy + layout.scale * 3.4) * dpr
+    this.friends.forEach((look, i) => {
+      const x = x0 - i * gap
+      if (x < -size * 1.5 || x > w + size * 1.5) return
+      g.save()
+      g.translate(x, y + Math.sin(this.time * 4 + i * 1.3) * size * 0.25)
+      drawDragon(g, look, size, this.time * 15 + i, this.time + i, { mouth: (i + Math.floor(this.time * 3)) % 3 === 0 ? 0.8 : 0 })
+      g.restore()
+    })
+  }
+
+  /** The title: a dragon at home in its jar, and the creatures under it, who now and then jump for it. */
+  private moveTitle(dt: number): void {
+    const jar = this.game.jar
+    const t = this.calm() ? 0 : this.time
+    const at = this.titleDragon
+    const x = jar.width * (0.5 + 0.13 * Math.sin(t * 0.55))
+    if (Math.abs(Math.cos(t * 0.55)) > 0.25) at.face = Math.cos(t * 0.55) >= 0 ? 1 : -1
+    at.x = x
+    at.y = jar.depth * (this.titleSmall ? 0.31 : 0.4) + Math.sin(t * 1.4) * 0.35
+    if (this.calm()) return
+    if (t % 7 > 5.9 && t % 7 < 6.6) this.breath(at.x + at.face * 1.4, at.y - 0.7, dragonOf(jar.id), at.face)
+    this.hopIn -= dt
+    if (this.hopIn > 0) return
+    this.hopIn = 0.9 + Math.random() * 1.6
+    const resting = this.game.phys.bodies.filter((b) => !b.dead && b.touching > 0)
+    const one = resting[Math.floor(Math.random() * resting.length)]
+    if (!one) return
+    this.game.phys.wakeAll()
+    one.vy -= 7 / Math.sqrt(one.r)
+    this.visOf(one).sq = 0.16
+  }
+
+  private drawTitleDragon(g: CanvasRenderingContext2D, s: number): void {
+    const jar = this.game.jar
+    const at = this.titleDragon
+    const look = dragonOf(jar.id)
+    const size = jar.width * (this.titleSmall ? 0.34 : 0.4)
+    const roar = this.time % 7 > 5.8 && this.time % 7 < 6.7 && !this.calm()
+    g.save()
+    const glow = g.createRadialGradient(at.x, at.y, size * 0.1, at.x, at.y, size * 1.1)
+    glow.addColorStop(0, "rgba(255, 236, 170, 0.5)")
+    glow.addColorStop(1, "rgba(255, 236, 170, 0)")
+    g.fillStyle = glow
+    g.fillRect(at.x - size * 1.1, at.y - size * 1.1, size * 2.2, size * 2.2)
+    g.translate(at.x, at.y)
+    g.scale(at.face / s, 1 / s)
+    drawDragon(g, look, size * s, this.calm() ? 1.2 : this.time * 5.5, this.calm() ? 0 : this.time, { mouth: roar ? 0.9 : 0, blink: this.time % 4.1 < 0.15 })
+    g.restore()
   }
 
   /** A dragon is hatching: play waits for it (a tap skips it). */
@@ -148,7 +328,7 @@ export class Scene {
   private visOf(b: Body): Vis {
     let v = this.vis.get(b.id)
     if (!v) {
-      v = { sq: 0, sqv: 0, sqx: 0, sqy: 1, born: -10, seed: (b.id * 2654435761) % 1000 }
+      v = { manner: null, since: 0, sq: 0, sqv: 0, sqx: 0, sqy: 1, born: -10, seed: (b.id * 2654435761) % 1000 }
       this.vis.set(b.id, v)
     }
     return v
@@ -172,7 +352,7 @@ export class Scene {
     const p = this.particles
     switch (e.type) {
       case "drop": {
-        this.sound.drop()
+        this.sound.drop("tier" in e.piece ? e.piece.tier : 1)
         if ("tier" in e.piece) this.hooks.onKind(e.piece.tier)
         break
       }
@@ -188,13 +368,24 @@ export class Scene {
             v.sqy = e.ny
           }
         }
-        if (e.speed > 3.2) this.sound.land(Math.max(0, e.tier), e.speed)
+        // A pile settling is a few soft plops, not a rattle: each ends before many more begin.
+        if (e.speed > 3.2 && this.time - this.landedAt >= LAND_GAP) {
+          this.landedAt = this.time
+          this.sound.land(Math.max(0, e.tier), e.speed)
+        }
         if (e.speed > 8 && e.tier >= 4) p.burst(e.x, e.y + radiusOf(e.tier) * 0.8, "rgba(255,255,255,0.8)", 4, 2.5, 0.06)
         break
       }
       case "merge": {
         const b = this.bodyById(e.id)
-        if (b) this.visOf(b).born = this.time
+        if (b) {
+          const v = this.visOf(b)
+          v.born = this.time
+          v.manner = this.arrival()
+          v.since = this.time
+        }
+        // A chain worth stopping for: every dragon hatched so far flies past to see.
+        if (e.chain === 6) this.flyPast()
         const pal = PALETTES[e.tier] as (typeof PALETTES)[number]
         const r = radiusOf(e.tier)
         p.ring(e.x, e.y, r, pal.light, 0.42)
@@ -208,6 +399,7 @@ export class Scene {
         }
         if (e.tier >= 6 && !calm) this.shake = Math.min(1, this.shake + 0.12 * (e.tier - 5))
         this.sound.merge(e.tier, e.chain)
+        if (e.chain >= 3 || e.tier >= 6) this.cheer = 0.9
         this.hooks.onKind(e.tier)
         this.hooks.onMerge(e.tier, e.chain, e.mult)
         break
@@ -232,7 +424,31 @@ export class Scene {
         this.hooks.onPowerReady(e.power)
         break
       }
+      case "match": {
+        // A ring of light where the twins met, and a chime that climbs with each in a row.
+        p.ring(e.x, e.y, 0.9, "#ffe45c", 0.5)
+        for (let i = 0; i < 6; i++) {
+          const a = (i / 6) * TAU
+          p.add(Kind.Star, e.x, e.y, Math.cos(a) * 3, Math.sin(a) * 3, 0.45, 0.12, "#fff3a8", 0)
+        }
+        if (e.run >= 2) p.text(e.x, e.y + 0.8, `+${e.points}`, "#8ff5c8", 0.5)
+        this.sound.match(e.run)
+        this.hooks.onMatch(e.run)
+        break
+      }
+      case "trick": {
+        const color = POWER_COLORS[e.trick]
+        this.flight = FLIGHT
+        this.cheer = FLIGHT + 0.4
+        for (const [x, y] of e.at) {
+          p.ring(x, y, 1, color, 0.6)
+          p.burst(x, y, color, 12, 5, 0.14)
+        }
+        if (this.mate) this.sound.trick(this.mate.look.kind)
+        break
+      }
       case "power": {
+        if (isTrick(e.power)) break
         const color = POWER_COLORS[e.power]
         if (e.power === "pop") {
           p.ring(e.x, e.y, radiusOf(e.tier) + 0.4, color, 0.5)
@@ -252,7 +468,7 @@ export class Scene {
           }
           p.ring(e.x, e.y, radiusOf(e.tier), color, 0.4)
         }
-        this.sound.power(e.power)
+        this.sound.power()
         break
       }
       case "fizzle": {
@@ -268,7 +484,16 @@ export class Scene {
         this.sound.bumper()
         break
       }
+      case "shake-warn":
+        this.sound.shakeWarn()
+        break
+      case "shake":
+        this.sound.shake()
+        if (!calm) this.shake = 0.8
+        for (let i = 0; i < 40; i++) p.add(Kind.Spark, Math.random() * this.game.jar.width, Math.random() * this.game.jar.depth, (Math.random() - 0.5) * 5, -3 - Math.random() * 5, 1.6, 0.09, "#ffffff", 5)
+        break
       case "gust-warn":
+        this.sound.gustWarn()
         this.hooks.onGust(e.dir)
         break
       case "gust":
@@ -307,6 +532,8 @@ export class Scene {
       else if (trail === "bubbles") p.add(Kind.Bubble, x, y, (Math.random() - 0.5) * 0.5, -0.8, 0.7, 0.1 + Math.random() * 0.08, "rgba(200,240,255,0.85)", -2)
       else if (trail === "comet") p.add(Kind.Flame, x, y, (Math.random() - 0.5) * 0.4, -0.4, 0.4, 0.16, Math.random() < 0.5 ? "#ffb347" : "#ff6a3d", 0)
       else if (trail === "rainbow") p.add(Kind.Spark, x, y, 0, -0.3, 0.5, 0.11, RAINBOW[Math.floor(this.time * 12) % RAINBOW.length] as string, 0)
+      else if (trail === "dragonfire") p.add(Kind.Flame, x, y, (Math.random() - 0.5) * 0.4, -0.4, 0.45, 0.18, ["#ff5f3d", "#35c98a", "#9db4ff", "#b48bff"][Math.floor(this.time * 9) % 4] as string, 0)
+      else if (trail !== "sparkle") p.shape(((i) => (g, rot) => trailShape(g, trail, 0, 0, 0.15, i, rot))(Math.floor(Math.random() * 30)), x, y, (Math.random() - 0.5) * 0.9, trail === "lightning" ? 0 : -0.5, trail === "lightning" ? 0.3 : 0.75)
       else p.add(Kind.Glint, x, y, (Math.random() - 0.5) * 0.4, -0.3, 0.45, 0.07, Math.random() < 0.5 ? "#fff6c8" : "#ffffff", 0)
     }
   }
@@ -336,8 +563,11 @@ export class Scene {
       g.fillStyle = `rgba(200, 210, 255, ${(this.lightning * 0.25).toFixed(3)})`
       g.fillRect(0, 0, layout.width * dpr, layout.height * dpr)
     }
+    this.drawParade(g, layout, dpr)
     const s = layout.scale * dpr
-    const shakeX = calm ? 0 : Math.sin(this.time * 61) * this.shake * 0.12 * s
+    // The globe trembles before it is shaken.
+    const tremble = game.shaking && !calm ? Math.sin(this.time * 44) * 0.05 * s : 0
+    const shakeX = calm ? 0 : tremble + Math.sin(this.time * 61) * this.shake * 0.12 * s
     const shakeY = calm ? 0 : Math.cos(this.time * 53) * this.shake * 0.1 * s
     const pivotX = jar.width / 2
     const pivotY = jar.depth + 0.3
@@ -369,8 +599,8 @@ export class Scene {
     const target = this.landing?.body ?? null
     const holding = game.current
     const matchTier = "tier" in holding ? holding.tier : -2
-    const lookAtX = game.aimX
-    const lookAtY = game.dropY()
+    const lookAtX = this.attract ? this.titleDragon.x : game.aimX
+    const lookAtY = this.attract ? this.titleDragon.y : game.dropY()
     if (!this.scenery && !this.attract && target && target.tier === matchTier && game.ready) {
       const pulse = 0.5 + 0.5 * Math.sin(this.time * 9)
       g.save()
@@ -385,9 +615,12 @@ export class Scene {
     const nestEgg = this.scenery ? null : game.nestEggBody()
     const seeking = nestEgg !== null && "power" in holding && holding.power === "rainbow"
     if (nestEgg) this.drawNestGlow(g, nestEgg, seeking)
+    if (this.attract) this.drawTitleDragon(g, s)
     for (const b of bodies) this.drawBody(g, b, s, b === target && target.tier === matchTier, lookAtX, lookAtY)
     if (nestEgg && seeking && game.ready) this.drawSeekPath(g, nestEgg)
+    if (!this.scenery && this.flight <= 0) this.drawMate(g, s)
     if (!this.scenery) this.drawDropper(g, s)
+    if (!this.scenery && this.flight > 0) this.drawMate(g, s)
     this.particles.draw(g, s, calm)
     g.setTransform(1, 0, 0, 1, 0, 0)
     setJar()
@@ -505,7 +738,16 @@ export class Scene {
     let pop = 1
     if (age < 0.4 && !this.calm()) pop = 1 + Math.sin((age / 0.4) * Math.PI) * 0.22 * (1 - age / 0.4)
     const k = (b.r / full) * pop
-    g.rotate(b.angle)
+    // What it is up to: a manner bends it a little, about its foot.
+    const manner = v.manner && this.time - v.since < v.manner.seconds && !this.calm() ? v.manner : null
+    const through = manner ? (this.time - v.since) / manner.seconds : 0
+    const stretch = manner?.stretch?.(through) ?? 0
+    if (stretch !== 0) {
+      g.translate(0, b.r)
+      g.scale(1 - stretch * 0.6, 1 + stretch)
+      g.translate(0, -b.r)
+    }
+    g.rotate(b.angle + (manner?.lean?.(through) ?? 0))
     g.scale(k, k)
     const img = sprite(tier, this.look.hat, full * s)
     const span = SPRITE_SPAN * full
@@ -526,9 +768,11 @@ export class Scene {
       lookY: this.scenery ? 0.2 : ly,
       blink: blinkPhase < 0.12 ? 1 : 0,
       wide,
-      mood: age < 0.7 ? "grin" : speed > 9 ? "oh" : b.y - b.r < this.game.jar.danger + 1.4 && b.age > 120 ? "worried" : wide ? "grin" : "happy",
+      mood: age < 0.7 && !manner ? "grin" : speed > 9 ? "oh" : b.y - b.r < this.game.jar.danger + 1.4 && b.age > 120 ? "worried" : wide ? "grin" : "happy",
     }
-    drawFace(g, tier, full * s, face)
+    // A twin on its way, a fall or the danger line matter more than any habit.
+    const busy = wide || speed > 9 || face.mood === "worried"
+    drawFace(g, tier, full * s, manner && !busy ? { ...face, ...manner.face(through) } : face)
     g.restore()
   }
 
@@ -563,23 +807,44 @@ export class Scene {
       g.stroke()
       g.restore()
     }
-    // The cloud the piece hangs from.
-    const cy = y - r - 0.32 + bob
+    // The parasol the piece hangs from, in the colours of this jar's dragon. It dips as it lets go.
+    const dragon = dragonOf(game.jar.id)
+    const cy = y - r - 0.12 + bob + (ready ? 0 : 0.08)
+    const half = 0.95
     g.save()
-    g.fillStyle = "rgba(255, 255, 255, 0.92)"
-    for (const [dx, dy, rr] of [
-      [-0.55, 0.05, 0.32],
-      [-0.18, -0.12, 0.42],
-      [0.25, -0.05, 0.36],
-      [0.6, 0.08, 0.26],
-    ] as const) {
+    g.translate(x, cy)
+    g.lineJoin = "round"
+    g.lineCap = "round"
+    g.strokeStyle = "#6b4226"
+    g.lineWidth = 0.09
+    g.beginPath()
+    g.moveTo(0, 0.2)
+    g.lineTo(0, -0.62)
+    g.stroke()
+    const panel = (from: number, to: number) => {
+      // One gore of the canopy: from the tip down to a scallop at the rim.
       g.beginPath()
-      g.arc(x + dx, cy + dy, rr, 0, TAU)
+      g.moveTo(0, -0.66)
+      g.quadraticCurveTo(from * half * 0.95, -0.6, from * half, 0)
+      g.quadraticCurveTo(((from + to) / 2) * half, -0.16, to * half, 0)
+      g.quadraticCurveTo(to * half * 0.95, -0.6, 0, -0.66)
       g.fill()
     }
-    g.fillStyle = "rgba(200, 215, 255, 0.55)"
+    const rims = [-1, -0.62, -0.21, 0.21, 0.62, 1]
+    for (let i = 0; i + 1 < rims.length; i++) {
+      g.fillStyle = i % 2 ? "#fff8ea" : dragon.body
+      panel(rims[i] as number, rims[i + 1] as number)
+    }
+    g.strokeStyle = "rgba(40, 14, 60, 0.45)"
+    g.lineWidth = 0.05
     g.beginPath()
-    g.ellipse(x, cy + 0.2, 0.75, 0.12, 0, 0, TAU)
+    g.moveTo(-half, 0)
+    g.quadraticCurveTo(-half * 0.95, -0.6, 0, -0.66)
+    g.quadraticCurveTo(half * 0.95, -0.6, half, 0)
+    g.stroke()
+    g.fillStyle = dragon.trim
+    g.beginPath()
+    g.arc(0, -0.7, 0.09, 0, TAU)
     g.fill()
     g.restore()
     // What it holds.
@@ -705,11 +970,11 @@ export class Scene {
       }
       if (i === DRAGON) {
         g.save()
-        g.translate(cx, cy)
-        if (this.dragonKnown) drawDragon(g, dragonOf(this.game.jar.id), R * 2.2, 1.2, 0, 0)
+        g.translate(cx + R * 0.12, cy + R * 0.12)
+        if (this.dragonKnown) drawDragon(g, dragonOf(this.game.jar.id), R * 1.5, 1.2, 0)
         else {
           g.globalAlpha = 0.55
-          drawDragon(g, shadowOf(this.game.jar.id), R * 2.2, 1.2, 0, 0)
+          drawDragon(g, shadowOf(this.game.jar.id), R * 1.5, 1.2, 0)
         }
         g.restore()
         continue

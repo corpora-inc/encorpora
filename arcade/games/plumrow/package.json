@@ -10,6 +10,7 @@
   },
   "scripts": {
     "dev": "node ../../devhost/bin/devhost.ts --watch .",
+    "career": "node tools/career.ts",
     "build": "vite build",
     "accept": "node ../../check/bin/check.ts . && node tools/layout.ts",
     "layout": "node tools/layout.ts",

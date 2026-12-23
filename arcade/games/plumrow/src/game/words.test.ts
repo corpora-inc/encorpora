@@ -41,3 +41,21 @@ test("a game that goes on is never greeted as a fresh one", () => {
     for (let i = 0; i < 30; i++) assert.doesNotMatch(words.say(id, "back"), /\b(fresh|new|start|begin|another)\b/i)
   }
 })
+
+test("a dozen things to say, or more, at each moment that comes often", () => {
+  for (const { id } of ANIMALS) {
+    for (const moment of ["hello", "again", "ready", "two", "blocked", "stopped", "near", "won", "lost"] as const) {
+      const rng = new Rng(5)
+      const words = new Words(() => rng.next())
+      const seen = new Set(Array.from({ length: 200 }, () => words.say(id, moment)))
+      assert.ok(seen.size >= 12, `${id} ${moment}: ${seen.size}`)
+    }
+  }
+})
+
+test("where five make a row, nobody counts to four", () => {
+  for (const { id } of ANIMALS) {
+    const words = new Words()
+    for (const moment of MOMENTS) for (let i = 0; i < 60; i++) assert.doesNotMatch(words.say(id, moment, 5), /\b(three|four)\b/i)
+  }
+})

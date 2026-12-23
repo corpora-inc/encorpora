@@ -11,8 +11,8 @@ import { h } from "./dom.ts"
 import { ic, type IconName } from "./icons.ts"
 import type { Rect } from "./layout.ts"
 
-const GOAL_ICON: Record<GoalKind, IconName> = { free: "friend", bloom: "bud", crust: "crust", kelp: "kelp", score: "score", lines: "lines" }
-const GOAL_LABEL: Record<GoalKind, string> = { free: "Friends to free", bloom: "Buds to bloom", crust: "Crusts to clear", kelp: "Kelp to cut", score: "Points", lines: "Lines" }
+const GOAL_ICON: Record<GoalKind, IconName> = { free: "friend", bloom: "bud", crust: "crust", kelp: "kelp", pearl: "pearl", score: "score", lines: "lines" }
+const GOAL_LABEL: Record<GoalKind, string> = { free: "Friends to free", bloom: "Buds to bloom", crust: "Crusts to clear", kelp: "Kelp to cut", pearl: "Pearls to find", score: "Points", lines: "Lines" }
 
 export type HudActions = { menu: () => void; hint: () => void; undo: () => void }
 
@@ -134,13 +134,22 @@ export class Hud {
     if (text !== null && this.clockNum.textContent !== text) this.clockNum.textContent = text
   }
 
-  /** When the bar is crowded (endless goals and a clock on a small screen), the goals drop their pictures. */
+  /** When the bar is crowded (four goals and a clock on a small screen), the swell drops its dots and endless goals their pictures; still crowded, everything draws in. */
   private fit(): void {
     if (this.root.hidden) return
-    this.root.classList.remove("tight")
+    this.root.classList.remove("tight", "tiny")
+    if (!this.crowded()) return
+    this.root.classList.add("tight")
+    if (this.crowded()) this.root.classList.add("tiny")
+  }
+
+  /** Whether the goals, the clock and the swell need more room than there is. */
+  private crowded(): boolean {
+    if (this.root.classList.contains("wide")) return this.root.scrollHeight > this.root.clientHeight + 1 || this.crowdedColumn()
+    // Measured chip by chip: a row that squeezes its goals overlaps before it scrolls.
     const row = this.goals.parentElement as HTMLElement
-    const over = this.root.classList.contains("wide") ? this.root.scrollHeight > this.root.clientHeight + 1 || this.crowdedColumn() : row.scrollWidth > row.clientWidth + 1 || this.goals.scrollWidth > this.goals.clientWidth + 1
-    if (over) this.root.classList.add("tight")
+    const chips = [...this.goals.children, this.clockEl, this.swell].filter((el) => !(el as HTMLElement).hidden)
+    return chips.reduce((w, el) => w + el.getBoundingClientRect().width + 5, -5) > row.clientWidth + 0.5
   }
 
   /** Wide: whether the column's chips reach down into the tools at its foot. */
@@ -169,7 +178,8 @@ export class Hud {
     chip.el.classList.add("bump")
   }
 
-  update(game: Game, dt: number, pearls = 0, hintFree = false, teach = false): void {
+  /** `flying`: friends freed and still swimming here: counted when they arrive. */
+  update(game: Game, dt: number, { pearls, teach, canUndo, flying }: { pearls: number; teach: boolean; canUndo: boolean; flying: number } = { pearls: 0, teach: false, canUndo: false, flying: 0 }): void {
     // A level: the moves left before a shell slips away, and the shells still in reach. Endless: the score.
     this.lineRow.hidden = true
     this.movesLabel.hidden = false
@@ -208,11 +218,10 @@ export class Hud {
     for (const goal of game.goals) {
       const chip = this.chips.get(goal.kind)
       if (!chip) continue
-      const have = Math.min(goal.need, game.progress(goal.kind))
-      const shownValue = goal.kind === "score" ? `${have}/${goal.need}` : `${have}/${goal.need}`
+      const have = Math.min(goal.need, game.progress(goal.kind) - (goal.kind === "free" ? Math.min(flying, game.freed) : 0))
       if (have !== chip.shown) {
         chip.shown = have
-        chip.num.textContent = shownValue
+        chip.num.textContent = `${have}/${goal.need}`
         chip.el.classList.toggle("done", have >= goal.need)
       }
     }
@@ -231,11 +240,10 @@ export class Hud {
     this.swell.classList.toggle("high", game.swell >= 3)
     for (let i = 0; i < this.tideDots.length; i++) (this.tideDots[i] as HTMLElement).classList.toggle("on", game.swell > 0 && i < game.tide)
     this.pearlNum.textContent = String(pearls)
-    const canHint = !game.over && (hintFree || pearls >= 1)
-    const canUndo = game.canUndo() && pearls >= 1
+    const canHint = !game.over && (teach || pearls >= 1)
     this.hintButton.disabled = !canHint
     this.undoButton.disabled = !canUndo
-    this.hintCost.hidden = hintFree
+    this.hintCost.hidden = teach
   }
 }
 

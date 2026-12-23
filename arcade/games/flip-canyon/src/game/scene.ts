@@ -3,7 +3,7 @@
 // Reads the simulation; never changes it.
 
 import { groundAt, SURFACE, type Track } from "../sim/track.ts"
-import { moverAt, type Sim } from "../sim/sim.ts"
+import { gateReady, moverAt, plankDelay, type Sim } from "../sim/sim.ts"
 import type { Vehicle } from "../sim/vehicles.ts"
 import { type Art, drawSprite, type PropKind } from "./art.ts"
 import type { Backdrop } from "./backdrop.ts"
@@ -95,7 +95,8 @@ export function propsFor(track: Track, seed: number): Prop[] {
   for (const f of track.features) {
     if (f.kind === "gap" || f.kind === "kicker" || f.kind === "loop" || f.kind === "bridge" || f.kind === "ferry" || f.kind === "lift") {
       const sx = f.x - (f.kind === "gap" ? 14 : 9)
-      if (sx > 6) props.push({ x: sx, y: groundY(track, sx) - 0.1, kind: "sign", variant: 0, scale: 1 })
+      // Only where there is ground to stand it on.
+      if (sx > 6 && groundAt(track, sx) !== null) props.push({ x: sx, y: groundY(track, sx) - 0.1, kind: "sign", variant: 0, scale: 1 })
     }
   }
   props.sort((p, q) => p.x - q.x)
@@ -194,7 +195,7 @@ export function drawScene(input: SceneInput): void {
   // Loops' supports and rings sit behind the ground.
   for (const f of track.features) {
     if (f.kind !== "loop" || f.x < left - 12 || f.x > right + 12) continue
-    drawLoopBack(ctx, f.x, f.y, p)
+    drawLoopBack(ctx, f.x, f.y, loopRadius(track, f.x, f.y), p)
   }
 
   // Chasms: shade the drop between two cliffs so a gap reads as a fall.
@@ -370,7 +371,7 @@ export function drawScene(input: SceneInput): void {
     const plank = track.planks[i] as Track["planks"][number]
     if (plank.bx < left || plank.ax > right) continue
     const touched = sim.planks[i] as number
-    const fallAt = touched >= 0 ? touched + plank.delay * 120 : Number.POSITIVE_INFINITY
+    const fallAt = touched >= 0 ? touched + plankDelay(sim, i) * 120 : Number.POSITIVE_INFINITY
     let dy = 0
     let turn = 0
     let shake = 0
@@ -432,6 +433,11 @@ export function drawScene(input: SceneInput): void {
   track.checkpoints.forEach((point, i) => {
     if (point.x < left - 2 || point.x > right + 2) return
     drawSprite(ctx, art.pickup(sim.checkpoint >= i ? "checkpoint-on" : "checkpoint", p), point.x - 1.5, point.y - 0.1)
+  })
+  // Flip gates: a striped bar between posts, a turning arrow on it; up and out of the way once a flip has opened it.
+  track.flipGates.forEach((gate, i) => {
+    if (gate.x < left - 5 || gate.x > right + 5) return
+    drawFlipGate(ctx, p, gate.x, gate.y, i < sim.gatesOpen, i === sim.gatesOpen && gateReady(sim))
   })
   if (track.finishX > left - 5 && track.finishX < right + 5) {
     drawSprite(ctx, art.pickup("flag", p), track.finishX - 1.86, track.finishY - 0.1)
@@ -534,6 +540,47 @@ function drawJets(ctx: CanvasRenderingContext2D, x: number, y: number, width: nu
   }
 }
 
+function drawFlipGate(ctx: CanvasRenderingContext2D, p: Palette, x: number, y: number, open: boolean, ready: boolean): void {
+  ctx.strokeStyle = p.outline
+  ctx.lineWidth = 0.1
+  // The post and its lamp: a ring with an arrow round it, lit when the way is clear.
+  ctx.fillStyle = "#f4f4f8"
+  ctx.beginPath()
+  ctx.roundRect(x - 0.14, y - 0.1, 0.28, 3.5, 0.1)
+  ctx.fill()
+  ctx.stroke()
+  // The bar: across the road, or straight up.
+  ctx.save()
+  ctx.translate(x, y + (open ? 3.2 : 1.1))
+  if (open) ctx.rotate(Math.PI / 2)
+  for (let k = 0; k < 5; k++) {
+    ctx.fillStyle = k % 2 === 0 ? "#ff4f5e" : "#ffffff"
+    ctx.fillRect(-1.5 + k * 0.6, -0.17, 0.6, 0.34)
+  }
+  ctx.beginPath()
+  ctx.roundRect(-1.5, -0.17, 3, 0.34, 0.1)
+  ctx.stroke()
+  ctx.restore()
+  const lit = open || ready
+  ctx.fillStyle = lit ? "#5ee87a" : "#ffcf3f"
+  ctx.beginPath()
+  ctx.arc(x, y + 4, 0.72, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.stroke()
+  ctx.strokeStyle = "#1f1a2e"
+  ctx.lineWidth = 0.15
+  ctx.beginPath()
+  ctx.arc(x, y + 4, 0.38, 0.5, Math.PI * 1.8)
+  ctx.stroke()
+  ctx.fillStyle = "#1f1a2e"
+  ctx.beginPath()
+  ctx.moveTo(x + 0.55, y + 4)
+  ctx.lineTo(x + 0.12, y + 3.92)
+  ctx.lineTo(x + 0.42, y + 3.55)
+  ctx.closePath()
+  ctx.fill()
+}
+
 function drawIce(ctx: CanvasRenderingContext2D, pts: number[], from: number, to: number, p: Palette): void {
   const trace = (dy: number) => {
     ctx.beginPath()
@@ -591,15 +638,16 @@ function loopRadius(track: Track, cx: number, cy: number): number {
   return ring ? cy - (ring.points[1] as number) : 5
 }
 
-function drawLoopBack(ctx: CanvasRenderingContext2D, cx: number, cy: number, p: Palette): void {
-  // Two legs and a cross-brace behind the ring.
+function drawLoopBack(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number, p: Palette): void {
+  // Two legs behind the ring.
   ctx.strokeStyle = p.outline
   ctx.lineWidth = 0.42
   ctx.beginPath()
-  ctx.moveTo(cx - 2.6, cy - 9)
-  ctx.lineTo(cx - 1.2, cy + 1)
-  ctx.moveTo(cx + 2.6, cy - 9)
-  ctx.lineTo(cx + 1.2, cy + 1)
+  // From the ground up to the ring's shoulders, outside it.
+  for (const side of [-1, 1]) {
+    ctx.moveTo(cx + side * (r + 1.8), cy - r - 1)
+    ctx.lineTo(cx + side * r * 0.75, cy + r * 0.68)
+  }
   ctx.stroke()
   ctx.strokeStyle = p.layerRim[2]
   ctx.lineWidth = 0.26

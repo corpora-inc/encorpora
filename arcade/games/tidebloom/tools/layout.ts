@@ -203,7 +203,12 @@ async function main(): Promise<void> {
       game().evaluate((v: string | null) => {
         ;((globalThis as { tidebloomTest?: Test }).tidebloomTest as Test).pilot = v
       }, who)
-    const click = (selector: string) => game().click(selector, { force: true })
+    // A card that has just come up takes no touch for a moment, on purpose
+    // (`arriving`, in app.ts): wait, as a finger would, until it does.
+    const click = async (selector: string) => {
+      await game().waitForSelector("#app:not(.arriving)")
+      await game().click(selector, { force: true })
+    }
     const insets = (inset: Insets) =>
       game().evaluate((v: Insets) => {
         ;(globalThis as { tidebloomInsets?: Insets }).tidebloomInsets = v
@@ -238,6 +243,9 @@ async function main(): Promise<void> {
     await click(".tile.levels")
     await game().waitForSelector(".screen.map")
     await sweep("levels")
+    // The place with the longest name.
+    for (let i = 0; i < 5; i++) await click(".turn.next")
+    await sweep("levels, far")
     await page.keyboard.press("Escape")
 
     await click(".tile.cove")
@@ -270,6 +278,12 @@ async function main(): Promise<void> {
     await game().waitForSelector(".sheet:not([hidden])")
     await sweep("menu")
     await page.keyboard.press("Escape")
+
+    // Four goals and a clock: the fullest bar there is.
+    await game().evaluate(() => (globalThis as { tidebloomTest?: { level?: (n: number) => void } }).tidebloomTest?.level?.(32))
+    await page.waitForTimeout(300)
+    await sweep("run, four goals")
+    await game().evaluate(() => (globalThis as { tidebloomTest?: { level?: (n: number) => void } }).tidebloomTest?.level?.(1))
 
     // Three pools won by the careful pilot: the third card carries the treasure clam.
     await pilot("careful")

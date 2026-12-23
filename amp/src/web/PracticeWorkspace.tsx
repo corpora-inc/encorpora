@@ -66,7 +66,7 @@ import {
   figureReview,
 } from "./FigureChoiceInput";
 import { figureChoiceName } from "../math/figure-choice";
-import { panelChoice } from "../math/figure-panels";
+import { namesLetter, panelChoice } from "../math/figure-panels";
 import { answerSheetQuery, figureLetterChoices } from "./answer-sheet";
 import { SceneFigure } from "./scene/SceneFigure";
 import { useCompact } from "./scene/useCompact";
@@ -1254,13 +1254,13 @@ export function PracticeWorkspace(props: Props) {
         </Form>
       );
     }
-    // Options that are themselves letters ("A", "B") need no second letter
-    // beside them, which could name a different one.
+    // Options that are themselves letters ("A", "B"), or that name a lettered
+    // thing ("Rectangle B"), need no second letter beside them, which could
+    // name a different one. One such option is enough: beside "A", "B" and
+    // "They are the same", a badge A on the option "B" misleads.
     const letterOptions =
       problem.response.kind === "choice" &&
-      problem.response.options.every((o) =>
-        /^\$?[A-Z]\$?$/.test(o.label.trim()),
-      );
+      problem.response.options.some((o) => namesLetter(o.label));
     if (problem.response.kind === "choice")
       return (
         <Form

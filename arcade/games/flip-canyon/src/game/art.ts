@@ -378,7 +378,68 @@ function drawDecal(ctx: CanvasRenderingContext2D, decal: string, x: number, y: n
   ctx.restore()
 }
 
-function drawHead(ctx: CanvasRenderingContext2D, paint: Paint): void {
+/** Each buggy's driver has their own helmet: ears, eyes, a crest, tusks, an antenna. Drawn behind the shell. */
+function drawCrest(ctx: CanvasRenderingContext2D, shape: Vehicle["look"]["shape"], paint: Paint): void {
+  const fur = "#f4f1ea"
+  switch (shape) {
+    case "scout": // Pip: a fox's pointed ears.
+      for (const x of [-0.17, 0.08]) {
+        blob(ctx, "#ff9a3c", OUT, LINE * 1.3, () => {
+          ctx.moveTo(x - 0.09, 0.16)
+          ctx.lineTo(x - 0.02, 0.45)
+          ctx.lineTo(x + 0.11, 0.18)
+        })
+      }
+      return
+    case "hopper": // Boing: a frog's round eyes on top.
+      for (const x of [-0.13, 0.12]) {
+        blob(ctx, "#7ed957", OUT, LINE * 1.2, () => circle(ctx, x, 0.27, 0.12))
+        ctx.fillStyle = "#1f1a2e"
+        ctx.beginPath()
+        circle(ctx, x + 0.03, 0.29, 0.045)
+        ctx.fill()
+      }
+      return
+    case "boulder": // Bruno: a bear's small round ears.
+      for (const x of [-0.2, 0.14]) blob(ctx, "#8a5a3c", OUT, LINE * 1.3, () => circle(ctx, x, 0.21, 0.11))
+      return
+    case "zip": // Kit: a tall swept feather.
+      blob(ctx, paint.trim, OUT, LINE * 1.3, () => {
+        ctx.moveTo(0.1, 0.2)
+        ctx.quadraticCurveTo(-0.08, 0.5, -0.42, 0.42)
+        ctx.quadraticCurveTo(-0.24, 0.3, -0.2, 0.1)
+      })
+      return
+    case "mammoth": // Moss: a woolly tuft and a tusk.
+      blob(ctx, "#a96d36", OUT, LINE * 1.3, () => {
+        ctx.moveTo(-0.22, 0.14)
+        ctx.lineTo(-0.2, 0.38)
+        ctx.lineTo(-0.07, 0.3)
+        ctx.lineTo(0.02, 0.45)
+        ctx.lineTo(0.09, 0.3)
+        ctx.lineTo(0.2, 0.34)
+        ctx.lineTo(0.2, 0.14)
+      })
+      blob(ctx, fur, OUT, LINE, () => {
+        ctx.moveTo(0.16, -0.14)
+        ctx.quadraticCurveTo(0.42, -0.22, 0.44, 0.02)
+        ctx.quadraticCurveTo(0.34, -0.1, 0.16, -0.05)
+      })
+      return
+    case "comet": // Nova: an antenna with a light.
+      ctx.strokeStyle = OUT
+      ctx.lineWidth = LINE * 1.6
+      ctx.beginPath()
+      ctx.moveTo(-0.04, 0.22)
+      ctx.lineTo(-0.12, 0.44)
+      ctx.stroke()
+      blob(ctx, "#5cf2d0", OUT, LINE * 1.2, () => circle(ctx, -0.12, 0.47, 0.08))
+      return
+  }
+}
+
+function drawHead(ctx: CanvasRenderingContext2D, shape: Vehicle["look"]["shape"], paint: Paint): void {
+  drawCrest(ctx, shape, paint)
   // Helmet, visor, a highlight. Drawn at the origin; placed by the renderer.
   const grad = ctx.createRadialGradient(-0.08, 0.1, 0.02, 0, 0, 0.3)
   grad.addColorStop(0, "#ffffff")
@@ -830,7 +891,7 @@ export class ProceduralArt implements Art {
   }
 
   head(vehicle: Vehicle, paint: Paint): Sprite {
-    return this.memo(`head:${vehicle.look.shape}:${paint.id}`, () => bake(-0.34, -0.34, 0.34, 0.34, (ctx) => drawHead(ctx, paint)))
+    return this.memo(`head:${vehicle.look.shape}:${paint.id}`, () => bake(-0.6, -0.4, 0.6, 0.66, (ctx) => drawHead(ctx, vehicle.look.shape, paint)))
   }
 
   wheel(vehicle: Vehicle, index: 0 | 1, wheels: WheelSet): Sprite {

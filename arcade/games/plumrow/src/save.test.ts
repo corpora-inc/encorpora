@@ -3,14 +3,15 @@ import { readFileSync } from "node:fs"
 import { test } from "node:test"
 
 import { ANIMALS } from "./core/animals.ts"
+import { Match } from "./game/match.ts"
 import { PACK } from "./core/puzzles.ts"
-import { basketOpen, blossoms, dayBefore, emptySave, markSolved, mergeSaves, met, nextAnimal, nextPuzzle, readSave, recordDaily, twistOpen } from "./save.ts"
+import { basketOpen, blossoms, dayBefore, emptySave, markSolved, mergeSaves, met, nextAnimal, nextPuzzle, readSave, recordDaily, type SaveData, takeUp, twistOpen } from "./save.ts"
 import { findItem, GIFT_ORDER, ITEMS, SKUS } from "./wardrobe.ts"
 
 test("a save goes out and comes back the same, and is small", () => {
   const s = emptySave()
   s.animals.mumble = { b: 5, w: 9, l: 3, s: 1, r: 2 }
-  s.resume = { mode: "run", who: "thumpkin", twist: "mix", seed: 12, side: 1, moves: [3, 2, 3], helped: false, revived: true }
+  s.resume = { mode: "run", who: "thumpkin", twist: "mix", seed: 12, side: 1, moves: [3, 2, 3], helped: false, revived: true, boards: 2 }
   const text = JSON.stringify(s)
   assert.deepEqual(readSave(JSON.parse(text)), s)
   assert.ok(text.length < 4000)
@@ -40,7 +41,7 @@ test("merging takes the better of each and loses nothing", () => {
   b.run = { at: 4, seed: 5, best: 9, runs: 2 }
   a.fruit = "apple"
   const m = mergeSaves(a, b)
-  assert.deepEqual(m.animals.nodkin, { b: 7, w: 4, l: 5, s: 0, r: 0 })
+  assert.deepEqual(m.animals.nodkin, { b: 7, w: 4, l: 5, s: 0, r: 3 }, "losses in a row are those of the device that played more")
   assert.equal(m.twists.cones, 7)
   assert.equal(m.run.best, 9)
   assert.equal(m.fruit, "apple")
@@ -87,4 +88,53 @@ test("game.json sells exactly what the wardrobe has, and gifts are real", () => 
     assert.ok(findItem(shelf, id)?.earn, key)
   }
   assert.equal(new Set(ITEMS.map((i) => i.name)).size, ITEMS.length)
+})
+
+test("a game finished here is not brought back by another device's older save, nor a run that ended", () => {
+  const older = emptySave()
+  older.games = 5
+  older.resume = { mode: "game", who: "nodkin", twist: "classic", seed: 1, side: 0, moves: [3], helped: false, revived: false }
+  older.run = { at: 6, seed: 9, best: 6, runs: 2 }
+  const mine = readSave(JSON.parse(JSON.stringify(older)))
+  mine.games = 6
+  mine.resume = null
+  mine.run = { at: 0, seed: 0, best: 6, runs: 3 }
+  const m = mergeSaves(mine, older)
+  assert.equal(m.resume, null)
+  assert.deepEqual(m.run, { at: 0, seed: 0, best: 6, runs: 3 })
+  assert.equal(mergeSaves(emptySave(), older).resume?.who, "nodkin", "one in progress elsewhere still comes")
+})
+
+test("a game of Five in a row kept from before its trellis had five rows is played out on seven", () => {
+  const moves = [4, 4, 4, 4, 4, 4, 4]
+  const old = readSave({ resume: { mode: "game", who: "nodkin", twist: "wide", seed: 3, side: 0, moves, helped: false, revived: false } }).resume
+  assert.equal(old?.boards, 1)
+  const m = new Match(old as NonNullable<typeof old>)
+  assert.deepEqual([m.pos.h, m.pos.moves.length], [7, 7])
+  assert.equal(readSave(JSON.parse(JSON.stringify({ resume: m.resume() }))).resume?.boards, 1, "and still is, kept again")
+  const now = new Match({ mode: "game", who: "nodkin", twist: "wide", seed: 3, side: 0, moves: [4] })
+  assert.equal(now.pos.h, 5)
+  assert.equal(readSave(JSON.parse(JSON.stringify({ resume: now.resume() }))).resume?.boards, 2)
+})
+
+test("everything a child has comes through a load, field by field", () => {
+  const kept = emptySave()
+  for (const [i, a] of ANIMALS.entries()) kept.animals[a.id] = { b: 1 + (i % 7), w: 3 + i, l: 2, s: 1, r: 1 + i }
+  for (const id of ["cones", "pull", "wild", "wide", "mix"] as const) {
+    kept.twists[id] = 7
+    kept.alone[id] = 3
+  }
+  kept.jars = kept.jars.map((_, i) => i + 1)
+  kept.solved = `101${kept.solved.slice(3)}`
+  Object.assign(kept, {
+    more: 4, daily: { date: "2026-12-20", streak: 3, days: 8 }, run: { at: 0, seed: 9, best: 5, runs: 2, lost: true }, lanterns: 2, games: 60, own: ["fruit-apple"], gifts: ["trellis:white"],
+    baskets: 3, since: 2, seen: 1, ladybirds: false, start: "them", fruit: "apple", trellis: "white", orchard: "frost",
+    resume: { mode: "game", who: "mumble", twist: "wide", seed: 3, side: 1, moves: [4], helped: true, revived: true, taken: true, ease: 4, boards: 2 },
+    held: { mode: "run", who: "nodkin", twist: "classic", seed: 9, side: 0, moves: [3, 3], helped: false, revived: false },
+  } satisfies Partial<SaveData>)
+  const fresh = emptySave()
+  for (const key of Object.keys(kept) as (keyof SaveData)[]) if (key !== "v") assert.notDeepEqual(kept[key], fresh[key], `the test sets ${key}`)
+  const read = readSave(JSON.parse(JSON.stringify(kept)))
+  assert.deepEqual(read, kept)
+  assert.deepEqual(takeUp(emptySave(), read), kept)
 })

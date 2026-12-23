@@ -7,8 +7,14 @@ import type { Jar } from "./jars.ts"
 import { type Body, Physics, TICK_HZ } from "./physics.ts"
 import { Rng } from "./rng.ts"
 
-export type PowerKind = "pop" | "rainbow" | "shrink"
-export const POWERS: readonly PowerKind[] = ["pop", "rainbow", "shrink"]
+/** What magic brings. */
+export type MagicKind = "pop" | "rainbow" | "shrink"
+/** What a hatched dragon brings: each its own trick, let go like a power but touching the whole jar. */
+export type TrickKind = "flame" | "petals" | "moonlight" | "spark" | "honey" | "snow"
+export type PowerKind = MagicKind | TrickKind
+export const POWERS: readonly MagicKind[] = ["pop", "rainbow", "shrink"]
+export const TRICKS: readonly TrickKind[] = ["flame", "petals", "moonlight", "spark", "honey", "snow"]
+export const isTrick = (power: PowerKind): power is TrickKind => (TRICKS as readonly PowerKind[]).includes(power)
 const POWER_WEIGHTS = [4, 3.5, 2.5]
 export const POWER_RADIUS = 0.42
 
@@ -23,8 +29,18 @@ export type Twist = {
   readonly drops?: readonly [number, number]
   /** Creatures already in the jar at the start. */
   readonly fill?: number
+  /** How far under the danger line those reach at most; left out, 4. */
+  readonly under?: number
   /** No powers this run. */
   readonly noPowers?: boolean
+  /** How rough everything is, times the jar's. */
+  readonly friction?: number
+  /** The dropper serves everything twice. */
+  readonly pairs?: boolean
+  /** An egg on the floor from the start: a rainbow hatches it. */
+  readonly egg?: boolean
+  /** A power to begin with. */
+  readonly gift?: MagicKind
   /** Bounce, times the jar's. */
   readonly bounce?: number
 }
@@ -37,6 +53,10 @@ export type RunConfig = {
   readonly stress?: boolean
   /** The nest is warm: the run starts with an egg on the floor, and a rainbow flies straight to it. */
   readonly nest?: boolean
+  /** The trick of the dragon that came along, for the start of the run. */
+  readonly trick?: TrickKind | null
+  /** 0..1: how kindly the parasol serves, after a few short runs (`easeOf`). */
+  readonly ease?: number
 }
 
 export type GameEvent =
@@ -55,6 +75,11 @@ export type GameEvent =
   | { readonly type: "gust-warn"; readonly dir: number }
   | { readonly type: "gust"; readonly dir: number }
   | { readonly type: "streak"; readonly streak: number }
+  /** What was let go landed first on its own twin: a match, `run` of them in a row. */
+  | { readonly type: "match"; readonly run: number; readonly points: number; readonly x: number; readonly y: number }
+  | { readonly type: "trick"; readonly trick: TrickKind; readonly at: readonly (readonly [number, number])[] }
+  | { readonly type: "shake-warn" }
+  | { readonly type: "shake" }
   | { readonly type: "swept"; readonly tier: number; readonly x: number; readonly y: number; readonly r: number }
   | { readonly type: "overflow" }
 
@@ -74,6 +99,8 @@ const POWER_LIFE = Math.round(TICK_HZ * 1.6)
 const SWEEP_DEPTH = 3.4
 /** Sim ticks between two eggs meeting and the roar. The screen holds the jar still meanwhile, and roars when its show is ready. */
 export const ROAR_TICKS = Math.round(TICK_HZ * 0.3)
+/** A match is worth its creature's points twice again, and twice more for each step of the child's eye, up to this. */
+export const MATCH_MOST = 6
 /** What a filled jar starts with: mostly small kinds. */
 const FILL_WEIGHTS = [2, 3, 4, 4, 3, 2, 1]
 
@@ -83,12 +110,39 @@ export type Stats = {
   merges: number
   bestChain: number
   bestStreak: number
+  /** The most drops in a row that each landed first on their own twin. */
+  bestMatch: number
   /** The highest kind made this run (by merging), -1 if none. */
   highest: number
   dragons: number
   powersUsed: number
   /** How many of each kind were made this run. */
   made: number[]
+}
+
+/** A jar put away in the middle of a run (`Game.keep`, `Game.resume`). */
+export type KeptJar = {
+  /** Each creature: its kind, where it is, how far it has rolled. */
+  readonly bodies: readonly (readonly [number, number, number, number])[]
+  /** Which of them is the nest's egg, or -1. */
+  readonly egg: number
+  readonly hatched: boolean
+  readonly rng: number
+  readonly gust: number
+  readonly tick: number
+  readonly now: number
+  readonly next: number
+  readonly powers: readonly PowerKind[]
+  readonly magic: number
+  readonly streak: number
+  readonly match: number
+  readonly eye: number
+  readonly merged: boolean
+  /** With pairs: the second of two has been served. */
+  readonly paired: boolean
+  readonly revives: number
+  readonly over: boolean
+  readonly stats: Stats
 }
 
 export class Game {
@@ -98,7 +152,7 @@ export class Game {
   readonly twist: Twist
   readonly stress: boolean
   readonly events: GameEvent[] = []
-  readonly stats: Stats = { score: 0, drops: 0, merges: 0, bestChain: 0, bestStreak: 0, highest: -1, dragons: 0, powersUsed: 0, made: KINDS.map(() => 0) }
+  readonly stats: Stats = { score: 0, drops: 0, merges: 0, bestChain: 0, bestStreak: 0, bestMatch: 0, highest: -1, dragons: 0, powersUsed: 0, made: KINDS.map(() => 0) }
 
   tick = 0
   /** Where the dropper is, in jar units. */
@@ -110,9 +164,21 @@ export class Game {
   armed = false
   magic = 0
   cooldown = 0
+  /** A press made a moment early: where to let go as soon as the next piece is ready. */
+  private early: number | null = null
   chain = 0
   chainTicks = 0
   streak = 0
+  /** Matches in a row, and what was let go last, until it touches something. */
+  match = 0
+  /** How good the child's eye is just now, 0..MATCH_MOST: a match raises it, a miss lowers it by one. It multiplies what a match pays. */
+  eye = 0
+  private fresh: number | null = null
+  /** Powers waiting for the slot to be free. */
+  readonly queue: PowerKind[] = []
+  private readonly ease: number
+  /** Ticks the moon's light still holds the jar up. */
+  floatTicks = 0
   /** Something merged since the last drop. */
   private mergedSinceDrop = false
   private dropsMade = 0
@@ -126,6 +192,8 @@ export class Game {
   lean = 0
   gustDir = 0
   gustWarn = 0
+  /** The globe is about to be shaken. */
+  shaking = false
   private gustSign: number
   private readonly powers = new Map<number, PowerKind>()
   private acc = 0
@@ -140,9 +208,11 @@ export class Game {
     this.rng = new Rng(config.seed)
     this.twist = config.twist ?? {}
     this.stress = config.stress === true
+    this.ease = Math.max(0, Math.min(1, config.ease ?? 0))
     this.phys = new Physics(this.jar)
     this.phys.gy = this.jar.gravity * (this.twist.gravity ?? 1)
     this.phys.bounce = this.jar.bounce * (this.twist.bounce ?? 1)
+    this.phys.friction = this.jar.friction * (this.twist.friction ?? 1)
     this.gustSign = this.rng.next() < 0.5 ? -1 : 1
     this.aimX = this.jar.width / 2
     // The first two are small, so the first merge comes quickly.
@@ -154,7 +224,10 @@ export class Game {
       this.held = "rainbow"
       this.magic = MAGIC_FULL - 2
     }
-    if (config.nest) this.layNestEgg()
+    if (this.twist.gift) this.held = this.twist.gift
+    if (config.nest || this.twist.egg) this.layNestEgg()
+    // The nest's egg waits for a rainbow: no trick takes the slot.
+    else if (config.trick && !this.twist.noPowers && !this.stress) this.held = config.trick
   }
 
   /** The nest's egg, on the floor in the middle, settled before the run starts. */
@@ -180,15 +253,35 @@ export class Game {
 
   // ─── The dropper ───────────────────────────────────────────────────────────
 
+  /** With pairs: the second of two has been served. */
+  private paired = true
+
   private dropRange(): readonly [number, number] {
     return this.twist.drops ?? [0, DROP_WEIGHTS.length - 1]
   }
 
   private serve(): number {
+    if (this.twist.pairs && !this.paired) {
+      this.paired = true
+      return this.next
+    }
+    this.paired = false
     const [lo, hi] = this.dropRange()
     const weights = DROP_WEIGHTS.slice(0, hi - lo + 1)
     while (weights.length < hi - lo + 1) weights.push(1)
-    return lo + this.rng.pick(weights)
+    const drawn = lo + this.rng.pick(weights)
+    if (this.ease <= 0) return drawn
+    // After a few short runs the parasol is kinder: now and then it holds a twin of what lies open on top.
+    const kind = this.rng.next()
+    const pickFrom = this.rng.next()
+    if (kind >= this.ease * 0.6) return drawn
+    const open = this.phys.bodies.filter((b) => !b.dead && b.tier >= lo && b.tier <= hi && this.isOpen(b))
+    return open.length > 0 ? (open[Math.floor(pickFrom * open.length)] as Body).tier : drawn
+  }
+
+  /** Nothing lies above this creature: a drop can reach it. */
+  private isOpen(b: Body): boolean {
+    return !this.phys.bodies.some((o) => o !== b && !o.dead && o.age > 0 && o.y < b.y && Math.abs(o.x - b.x) < (o.r + b.r) * 0.7)
   }
 
   /** The radius of what the dropper holds. */
@@ -226,11 +319,16 @@ export class Game {
     return !this.over && this.cooldown <= 0
   }
 
-  /** Let go of what the dropper holds. Whether it dropped. */
+  /** Let go of what the dropper holds. Whether it dropped. A press while the next piece is still growing is kept, and lets go the moment it is ready. */
   drop(): boolean {
-    if (!this.ready) return false
+    if (!this.ready) {
+      if (!this.over) this.early = this.aimX
+      return false
+    }
+    this.early = null
     this.aim(this.aimX)
     const piece = this.current
+    if ("power" in piece && isTrick(piece.power)) return this.letTrickGo(piece.power)
     const r = this.currentRadius()
     const egg = "power" in piece && piece.power === "rainbow" ? this.nestEggBody() : null
     const body = egg ? null : this.phys.add("tier" in piece ? piece.tier : -1, this.aimX, this.dropY(r), r, 0, 3)
@@ -241,7 +339,9 @@ export class Game {
       // The creature that waited comes back to the dropper.
       this.current = { tier: this.waiting ?? this.serve() }
       this.waiting = null
+      this.nextPower()
     } else {
+      this.fresh = body?.id ?? null
       this.current = { tier: this.next }
       this.next = this.serve()
     }
@@ -272,6 +372,117 @@ export class Game {
     return true
   }
 
+  /** The slot is free: what waited for it comes in. */
+  private nextPower(): void {
+    const next = this.queue.shift()
+    if (next) this.held = next
+  }
+
+  /** A power for the slot now, or as soon as it is free. */
+  give(power: PowerKind): void {
+    if (this.held === null && !this.armed) this.held = power
+    else this.queue.push(power)
+  }
+
+  // ─── A dragon's trick ──────────────────────────────────────────────────────
+
+  /** Creatures in the jar, smallest kind first, then lowest. */
+  private creatures(): Body[] {
+    return this.phys.bodies.filter((b) => !b.dead && b.tier >= 0 && b.id !== this.nestEgg).sort((a, b) => a.tier - b.tier || b.y - a.y || a.id - b.id)
+  }
+
+  /** The nearest pair of each kind that has two, smallest kind first. */
+  private twins(): [Body, Body][] {
+    const out: [Body, Body][] = []
+    const all = this.creatures()
+    for (let tier = 0; tier < EGG; tier++) {
+      const same = all.filter((b) => b.tier === tier)
+      let best: [Body, Body] | null = null
+      let near = Infinity
+      for (let i = 0; i < same.length; i++) {
+        for (let j = i + 1; j < same.length; j++) {
+          const a = same[i] as Body
+          const b = same[j] as Body
+          const d = Math.hypot(a.x - b.x, a.y - b.y)
+          if (d < near) {
+            near = d
+            best = [a, b]
+          }
+        }
+      }
+      if (best) out.push(best)
+    }
+    return out
+  }
+
+  /** Whether a trick would do anything in the jar as it is. */
+  trickHelps(trick: TrickKind): boolean {
+    if (trick === "flame") return this.creatures().some((b) => b.tier <= 1)
+    if (trick === "petals" || trick === "honey") return this.twins().length > 0
+    if (trick === "snow") return this.creatures().some((b) => b.tier >= 2)
+    if (trick === "spark") return this.creatures().some((b) => b.tier < EGG)
+    return this.creatures().length > 0
+  }
+
+  /** The dragon flies through the jar and does its trick. */
+  private letTrickGo(trick: TrickKind): boolean {
+    this.armed = false
+    this.stats.powersUsed += 1
+    this.current = { tier: this.waiting ?? this.serve() }
+    this.waiting = null
+    this.nextPower()
+    this.cooldown = DROP_COOLDOWN
+    // What a trick sets off is one chain of its own.
+    this.chain = 0
+    const at: [number, number][] = []
+    const mark = (b: Body) => at.push([b.x, b.y])
+    if (trick === "flame") {
+      for (const b of this.creatures()) {
+        if (b.tier > 1) continue
+        mark(b)
+        b.dead = true
+        this.stats.score += kindOf(b.tier).points
+      }
+    } else if (trick === "petals") {
+      const pair = this.twins().at(-1)
+      if (pair) this.bring(pair, mark)
+    } else if (trick === "honey") {
+      for (const pair of this.twins().slice(0, 4)) this.bring(pair, mark)
+    } else if (trick === "moonlight") {
+      this.floatTicks = Math.round(TICK_HZ * 1.3)
+      for (const b of this.creatures()) mark(b)
+    } else if (trick === "spark") {
+      for (const b of this.creatures().slice(0, 3)) {
+        if (b.tier >= EGG) continue
+        mark(b)
+        b.tier += 1
+        this.phys.setRadius(b, radiusOf(b.tier))
+      }
+    } else {
+      for (const b of this.creatures().reverse().slice(0, 3)) {
+        if (b.tier < 2) continue
+        mark(b)
+        b.tier = Math.max(0, b.tier - 2)
+        this.phys.setRadius(b, radiusOf(b.tier))
+      }
+    }
+    this.phys.sweep()
+    this.phys.wakeAll()
+    this.events.push({ type: "trick", trick, at })
+    this.aim(this.aimX)
+    return true
+  }
+
+  /** Two alike are carried together: they merge where the lower one is. */
+  private bring([a, b]: [Body, Body], mark: (b: Body) => void): void {
+    mark(a)
+    mark(b)
+    const [low, high] = a.y >= b.y ? [a, b] : [b, a]
+    high.x = low.x
+    high.y = low.y
+    this.merge(low, high)
+  }
+
   /** The creature set aside while a power is in the dropper. */
   waiting: number | null = null
 
@@ -287,6 +498,7 @@ export class Game {
       return true
     }
     if (!this.held) return false
+    if (isTrick(this.held) && !this.trickHelps(this.held)) return false
     const c = this.current
     this.waiting = "tier" in c ? c.tier : null
     this.current = { power: this.held }
@@ -324,7 +536,13 @@ export class Game {
   /** One fixed tick. */
   step(): void {
     this.tick += 1
-    if (this.cooldown > 0) this.cooldown -= 1
+    if (this.cooldown > 0) {
+      this.cooldown -= 1
+      if (this.cooldown === 0 && this.early !== null) {
+        this.aim(this.early)
+        this.drop()
+      }
+    }
     if (this.chainTicks > 0) this.chainTicks -= 1
     this.weather()
     this.phys.step()
@@ -375,12 +593,31 @@ export class Game {
       if (phase < start) this.gustWarn = 0
       if (this.gustDir !== 0) gx += this.gustDir * gust.force
     }
+    const shake = jar.shake
+    if (shake) {
+      const phase = this.tick % Math.round(shake.every * TICK_HZ)
+      const at = Math.round((shake.every - 1) * TICK_HZ)
+      if (phase === at - Math.round(shake.warn * TICK_HZ)) this.events.push({ type: "shake-warn" })
+      this.shaking = phase >= at - Math.round(shake.warn * TICK_HZ) && phase < at
+      if (phase === at) {
+        this.phys.wakeAll()
+        // Every creature hops, the small ones highest: what lay underneath gets a turn on top.
+        for (const b of this.phys.bodies) if (!b.dead) b.vy -= shake.hop / Math.sqrt(b.r)
+        this.events.push({ type: "shake" })
+      }
+    }
     // A rocking jar keeps everything awake; a gust wakes the jar.
-    const sleepy = !jar.tilt && this.gustDir === 0
+    const sleepy = !jar.tilt && this.gustDir === 0 && this.floatTicks <= 0
     if (!sleepy && this.phys.canSleep) this.phys.wakeAll()
     this.phys.canSleep = sleepy
     this.phys.gx = gx
     this.phys.gy = gy
+    if (this.floatTicks > 0) {
+      // The moon's light: everything drifts up, then comes down again somewhere new.
+      this.floatTicks -= 1
+      this.phys.gx = Math.sin(this.tick * 0.05) * 9
+      this.phys.gy = this.floatTicks > TICK_HZ * 0.5 ? -9 : 9
+    }
   }
 
   // ─── Merges and powers ─────────────────────────────────────────────────────
@@ -400,7 +637,22 @@ export class Game {
         this.usePower(power, p, other)
         continue
       }
-      if (a.tier === b.tier && a.tier >= 0) this.merge(a, b)
+      if (a.tier === b.tier && a.tier >= 0) {
+        const matched = a.id === this.fresh || b.id === this.fresh
+        this.merge(a, b)
+        if (matched) this.matched((a.x + b.x) / 2, Math.min(a.y, b.y))
+      }
+    }
+    // What was let go touched another kind first, or came to rest alone: the row of matches starts again.
+    if (this.fresh !== null) {
+      const id = this.fresh
+      const body = this.phys.bodies.find((b) => b.id === id && !b.dead)
+      const missed = !body || body.age > TICK_HZ * 1.5 || this.phys.touches.some((t) => t.a.id === id || t.b.id === id)
+      if (missed) {
+        this.fresh = null
+        this.match = 0
+        this.eye = Math.max(0, this.eye - 1)
+      }
     }
     // Powers that touched nothing alive fizzle.
     for (const b of this.phys.bodies) {
@@ -410,6 +662,19 @@ export class Game {
       this.phys.wakeAll()
       this.events.push({ type: "fizzle", x: b.x, y: b.y })
     }
+  }
+
+  /** What was let go landed first on its twin: points for the aim, more for each in a row. */
+  private matched(x: number, y: number): void {
+    const twin = this.phys.bodies.at(-1)
+    const tier = twin && !twin.dead ? twin.tier : 1
+    this.fresh = null
+    this.match += 1
+    if (this.match > this.stats.bestMatch) this.stats.bestMatch = this.match
+    const points = kindOf(tier).points * 2 * (1 + this.eye)
+    this.eye = Math.min(MATCH_MOST, this.eye + 1)
+    this.stats.score += points
+    this.events.push({ type: "match", run: this.match, points, x, y })
   }
 
   private bump(): number {
@@ -535,6 +800,7 @@ export class Game {
       return
     }
     this.over = true
+    this.early = null
     this.chain = 0
     this.chainTicks = 0
     this.events.push({ type: "overflow" })
@@ -558,6 +824,7 @@ export class Game {
     this.phys.sweep()
     this.phys.wakeAll()
     this.overflowTicks = 0
+    this.fresh = null
   }
 
   /** Carry on after an overflow: the top is swept away. */
@@ -569,6 +836,74 @@ export class Game {
     this.cooldown = DROP_COOLDOWN
   }
 
+  // ─── A jar kept for later ──────────────────────────────────────────────────
+
+  /** The jar as it is, to be put away and carried on with later. Plain numbers and words. */
+  keep(): KeptJar {
+    // Plus zero: JSON has no minus zero.
+    const round = (n: number) => Math.round(n * 1000) / 1000 + 0
+    const bodies = this.phys.bodies.filter((b) => !b.dead && b.tier >= 0)
+    // A power still in the air goes back to its slot.
+    const flying = this.phys.bodies.map((b) => (b.dead ? null : (this.powers.get(b.id) ?? null))).filter((p): p is PowerKind => p !== null)
+    const held = this.armed && "power" in this.current ? this.current.power : this.held
+    const powers = [...(held ? [held] : []), ...flying, ...this.queue]
+    return {
+      bodies: bodies.map((b) => [b.tier, round(b.x), round(b.y), round(b.angle)] as const),
+      egg: bodies.findIndex((b) => b.id === this.nestEgg),
+      hatched: this.nestHatched,
+      rng: this.rng.state,
+      gust: this.gustSign,
+      tick: this.tick,
+      now: "tier" in this.current ? this.current.tier : (this.waiting ?? this.next),
+      next: this.next,
+      powers,
+      magic: this.magic,
+      streak: this.streak,
+      match: this.match,
+      eye: this.eye,
+      merged: this.mergedSinceDrop,
+      paired: this.paired,
+      revives: this.revives,
+      over: this.over,
+      stats: { ...this.stats, made: [...this.stats.made] },
+    }
+  }
+
+  /** Carry on with a jar put away earlier, settled where it was. */
+  resume(kept: KeptJar): void {
+    this.phys.bodies.length = 0
+    this.powers.clear()
+    this.nestEgg = null
+    kept.bodies.forEach(([tier, x, y, angle], i) => {
+      const body = this.phys.add(tier, x, y, radiusOf(tier))
+      body.angle = angle
+      body.age = SETTLE_TICKS
+      if (i === kept.egg) this.nestEgg = body.id
+    })
+    this.nestHatched = kept.hatched
+    this.rng.state = kept.rng
+    this.gustSign = kept.gust < 0 ? -1 : 1
+    this.tick = kept.tick
+    this.current = { tier: kept.now }
+    this.next = kept.next
+    this.armed = false
+    this.waiting = null
+    this.held = kept.powers[0] ?? null
+    this.queue.splice(0, this.queue.length, ...kept.powers.slice(1))
+    this.magic = kept.magic
+    this.streak = kept.streak
+    this.match = kept.match
+    this.eye = kept.eye
+    this.mergedSinceDrop = kept.merged
+    this.paired = kept.paired
+    this.dropsMade = kept.stats.drops
+    this.revives = kept.revives
+    this.over = kept.over
+    Object.assign(this.stats, { ...kept.stats, made: [...kept.stats.made] })
+    this.events.length = 0
+    this.aim(this.jar.width / 2)
+  }
+
   // ─── Setting up ────────────────────────────────────────────────────────────
 
   /**
@@ -578,8 +913,8 @@ export class Game {
   private fill(count: number): void {
     if (count <= 0) return
     // A full stress jar runs close to the line; a half-full daily jar leaves room.
-    this.rain(count, this.jar.danger + (this.stress ? 2.2 : 4))
-    Object.assign(this.stats, { score: 0, merges: 0, bestChain: 0, highest: -1, dragons: 0, made: KINDS.map(() => 0) })
+    this.rain(count, this.jar.danger + (this.stress ? 2.2 : (this.twist.under ?? 4)))
+    Object.assign(this.stats, { score: 0, merges: 0, bestChain: 0, bestMatch: 0, highest: -1, dragons: 0, made: KINDS.map(() => 0) })
     this.chain = 0
     this.chainTicks = 0
     this.magic = 0

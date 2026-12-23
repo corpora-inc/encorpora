@@ -14,7 +14,7 @@ import { canPlaceAll, type DealKind, deal } from "./dealer.ts"
 import { Rng } from "./rng.ts"
 import { CRUST, type Pool, POOLS, SHAPES } from "./shapes.ts"
 
-export type GoalKind = "free" | "bloom" | "crust" | "kelp" | "score" | "lines"
+export type GoalKind = "free" | "bloom" | "crust" | "kelp" | "pearl" | "score" | "lines"
 export type Goal = { readonly kind: GoalKind; readonly need: number }
 
 export type Mode = "level" | "endless" | "daily"
@@ -185,6 +185,8 @@ export class Game {
         return this.crusts
       case "kelp":
         return this.kelp
+      case "pearl":
+        return this.pearls
       case "score":
         return this.score
       case "lines":

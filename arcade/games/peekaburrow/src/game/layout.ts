@@ -1,10 +1,9 @@
-// Where everything goes, for any frame: the bar, the strip Nod sleeps in, and
-// the doors. The doors fill the hill: the arrangement of rows and columns is
-// the one that makes them biggest, and a tall frame stacks what a wide one
-// puts side by side.
+// Where the doors go, for any frame. They fill the hill: the arrangement of
+// rows and columns is the one that makes them biggest. The rooms round them
+// (the bar, the strip Nod sleeps in) are the shell's.
 
-export type Insets = { readonly top: number; readonly right: number; readonly bottom: number; readonly left: number }
-export type Rect = { readonly x: number; readonly y: number; readonly w: number; readonly h: number }
+import { type Insets, playRooms, type Rect, titleRooms } from "../../../../parts/shell/rooms.ts"
+
 export type Layout = {
   readonly w: number
   readonly h: number
@@ -43,28 +42,8 @@ export function arrange(cells: number, area: Rect): Pick<Layout, "cols" | "rows"
   return { cols, rows, cw, ch, dw, dh, board }
 }
 
-/** An upright tablet: the bar, Nod and the title's buttons grow with it (style.css has the same bounds). */
-const tablet = (W: number, H: number) => W >= 700 && H >= 860
-
 export function layoutFor(w: number, h: number, inset: Insets, cells: number): Layout {
-  const x0 = inset.left
-  const y0 = inset.top
-  const W = w - inset.left - inset.right
-  const H = h - inset.top - inset.bottom
-  const wide = W > H * 1.12
-  const pad = Math.max(6, Math.min(16, Math.min(W, H) * 0.018))
-  if (wide) {
-    const side = Math.max(148, Math.min(270, W * 0.2))
-    const bar = { x: x0 + pad, y: y0 + pad, w: side - pad, h: H - pad * 2 }
-    const area = { x: x0 + side + pad, y: y0 + pad * 1.4, w: W - side - pad * 2, h: H - pad * 1.8 }
-    return { w, h, wide, bar, strip: bar, ...arrange(cells, area) }
-  }
-  const barH = tablet(W, H) ? 78 : H > 760 ? 64 : 54
-  const stripH = tablet(W, H) ? 148 : H > 760 ? 104 : 80
-  const bar = { x: x0 + pad, y: y0 + 4, w: W - pad * 2, h: barH }
-  const strip = { x: x0 + pad, y: y0 + H - stripH - 2, w: W - pad * 2, h: stripH }
-  const top = y0 + barH + 14
-  const area = { x: x0 + pad * 0.6, y: top, w: W - pad * 1.2, h: y0 + H - stripH - 6 - top }
+  const { wide, bar, strip, area } = playRooms(w, h, inset)
   return { w, h, wide, bar, strip, ...arrange(cells, area) }
 }
 
@@ -75,23 +54,8 @@ export const cellCenter = (l: Layout, cell: number) => ({
 })
 
 /** The title: its doors in the space the name and the buttons leave. */
-export function titleLayout(w: number, h: number, inset: Insets): Layout & { head: Rect; foot: Rect } {
-  const W = w - inset.left - inset.right
-  const H = h - inset.top - inset.bottom
-  const wide = W > H * 1.12
-  const pad = Math.max(8, Math.min(20, Math.min(W, H) * 0.024))
-  if (wide) {
-    const col = Math.max(262, Math.min(520, W * 0.44))
-    const headH = Math.max(76, H * 0.3)
-    const head = { x: inset.left + pad, y: inset.top + pad * 0.5, w: col - pad, h: headH }
-    const foot = { x: inset.left + pad, y: inset.top + pad * 0.5 + headH, w: col - pad, h: H - headH - pad * 1.3 }
-    const area = { x: inset.left + col + pad * 2.5, y: inset.top + Math.max(24, H * 0.1), w: W - col - pad * 3.5, h: H * 0.86 - pad }
-    return { w, h, wide, bar: head, strip: foot, head, foot, ...arrange(H > 560 ? 9 : 6, area) }
-  }
-  const headH = Math.max(86, Math.min(170, H * 0.16))
-  const footH = Math.max(236, Math.min(tablet(W, H) ? 400 : 330, H * (tablet(W, H) ? 0.4 : 0.36)))
-  const head = { x: inset.left + pad, y: inset.top + 4, w: W - pad * 2, h: headH }
-  const foot = { x: inset.left + pad, y: inset.top + H - footH - pad * 0.6, w: W - pad * 2, h: footH }
-  const area = { x: inset.left + pad, y: head.y + headH + 10, w: W - pad * 2, h: foot.y - head.y - headH - 22 }
-  return { w, h, wide, bar: head, strip: foot, head, foot, ...arrange(area.h > area.w * 0.86 ? 9 : 6, area) }
+export function titleLayout(w: number, h: number, inset: Insets): Layout {
+  const { wide, bar, strip, area } = titleRooms(w, h, inset)
+  const six = wide ? h - inset.top - inset.bottom <= 560 : area.h <= area.w * 0.86
+  return { w, h, wide, bar, strip, ...arrange(six ? 6 : 9, area) }
 }

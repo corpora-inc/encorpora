@@ -4,8 +4,8 @@
   "version": "0.1.0",
   "title": "DEEPSWARM",
   "pitch": {
-    "child": "Steer a glowing diver through the deep and outlast a swarm of sea creatures.",
-    "adult": "Survival action: steer a diver whose light fires by itself; sea creatures burst into light. No reading needed. Caches and one revive are optional."
+    "child": "Dive with a small bright fish and wake a whole sea of sleepy creatures.",
+    "adult": "Survival action: steer a diver whose light shines by itself. Seven waters, guardians, a book of creatures. No reading needed; caches and a revive are optional."
   },
   "play": "rounds",
   "categories": [
@@ -92,5 +92,7 @@
     "clip": "media/clip.webm"
   },
   "burn": "standard",
-  "stress": true
+  "stress": true,
+  "pilot": true,
+  "music": true
 }

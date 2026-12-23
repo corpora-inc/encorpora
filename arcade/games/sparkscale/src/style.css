@@ -372,8 +372,8 @@ button:disabled {
   color: #8ff4ff;
 }
 .rush {
-  position: absolute;
   flex: none;
+  margin-left: auto;
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -1489,6 +1489,8 @@ button:disabled {
   flex-direction: column;
   align-items: center;
   gap: 6px;
+  max-width: 100%;
+  box-sizing: border-box;
   padding: 16px 30px;
   border-radius: 30px;
   background: linear-gradient(#fff9ef, #fbe7d2);
@@ -1509,7 +1511,9 @@ button:disabled {
   gap: 8px;
   font-weight: 900;
   font-size: 26px;
-  white-space: nowrap;
+  line-height: 1.15;
+  text-align: center;
+  text-wrap: balance;
 }
 .moment-sub.soft {
   font-weight: 800;
@@ -1899,4 +1903,430 @@ button:disabled {
   justify-content: center;
   align-content: center;
   gap: 2px 4px;
+}
+
+/* A tab with something waiting pulses, so it is found without reading. */
+.tab.glow {
+  color: var(--ink);
+  animation: tab-glow 0.8s ease-in-out infinite alternate;
+}
+@keyframes tab-glow {
+  from {
+    box-shadow: 0 0 0 2px rgba(255, 207, 74, 0.35) inset;
+  }
+  to {
+    box-shadow: 0 0 0 3px var(--gold) inset;
+    background: #fff3cf;
+  }
+}
+.chips .page-btn {
+  flex: none;
+}
+/* What the move brings: long numbers keep inside their button. */
+.move-bar {
+  width: auto;
+  min-width: 108px;
+}
+.goal-ribbon {
+  flex: 1 1 0;
+}
+.charm {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+.charm-pic {
+  width: 40px;
+  height: 40px;
+  flex: none;
+}
+.charm-words {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.charms {
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+}
+.twist {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--teal-deep);
+}
+.move-left .twist {
+  order: 2;
+}
+.twist-pic {
+  width: 26px;
+  height: 26px;
+  flex: none;
+}
+/* Postcards. */
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 8px;
+  justify-items: center;
+}
+.post {
+  padding: 0;
+  min-width: 96px;
+  min-height: 64px;
+  background: none;
+  border-radius: 6px;
+  box-shadow: 0 2px 6px rgba(60, 30, 40, 0.35);
+  overflow: hidden;
+}
+.post.unknown {
+  box-shadow: 0 0 0 2px var(--paper-deep);
+}
+.post-pic {
+  display: block;
+  width: 96px;
+  height: 64px;
+}
+.post-card {
+  align-items: center;
+  text-align: center;
+  width: min(100%, 400px);
+}
+.sheet-card.post-card h2 {
+  padding: 0;
+}
+.post-big {
+  width: min(100%, 288px);
+  height: auto;
+  border-radius: 8px;
+}
+.post-text {
+  margin: 0;
+  font-weight: 800;
+  font-size: 17px;
+}
+.end-news {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.end-pics {
+  display: flex;
+  gap: 8px;
+}
+.end-pics canvas {
+  width: 56px;
+  height: 56px;
+  border-radius: 12px;
+  background: #fff;
+}
+
+/* The wide panel's picture: only where there is room for it. */
+.panel-art {
+  display: none;
+}
+@media (min-height: 620px) {
+  :root[data-shape="wide"] .panel-art {
+    display: flex;
+    flex: 1 1 0;
+    min-height: 0;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 6px;
+    padding: 8px 20px 14px;
+    border-radius: 18px;
+    background: radial-gradient(circle at 50% 42%, #fffdf6, var(--paper-deep));
+    overflow: hidden;
+  }
+  .panel-art .goal-bar {
+    width: 70%;
+    flex: none;
+  }
+}
+.art-pic {
+  flex: 0 1 auto;
+  min-height: 0;
+  max-width: 100%;
+  object-fit: contain;
+  aspect-ratio: 1;
+}
+.art-word {
+  flex: none;
+  font-weight: 900;
+  font-size: 16px;
+}
+
+/* On a narrow purse the rush is only its ×2 and its bar. */
+@container (max-width: 290px) {
+  .rush {
+    padding: 3px 7px;
+  }
+  .rush-name {
+    display: none;
+  }
+  .rush-bar {
+    width: 26px;
+  }
+}
+
+/* A friend already in another nest: its number sits clear of the name. */
+.friend-at {
+  top: auto;
+  bottom: 6px;
+}
+
+/* Where the cards fill whole rows, the pager has the last row to itself, lying down. */
+@media (min-width: 380px) and (min-height: 500px) {
+  .book-pager {
+    grid-column: 1 / -1;
+    flex-wrap: nowrap;
+  }
+}
+
+.goal-icon {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+}
+.goal-pic {
+  width: 26px;
+  height: 26px;
+  flex: none;
+}
+.goal-pic.big {
+  width: 32px;
+  height: 32px;
+}
+
+/* A phone on its side: a postcard beside its words, and smaller pictures on the move. */
+@media (max-height: 420px) and (min-aspect-ratio: 1/1) {
+  .post-card {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    column-gap: 14px;
+    row-gap: 4px;
+    width: min(100%, 520px);
+  }
+  .post-card > .post-big {
+    grid-column: 1;
+    grid-row: 1 / span 3;
+    width: min(42vw, 230px);
+  }
+  .post-card > :not(.post-big) {
+    grid-column: 2;
+  }
+  .move-cols .charm-pic {
+    width: 30px;
+    height: 30px;
+  }
+  .move-left .move-keep {
+    gap: 2px;
+  }
+  .move-left .keep {
+    font-size: 13px;
+    line-height: 1.2;
+  }
+}
+@media (max-height: 300px) {
+  .sheet-card.move-card {
+    gap: 4px;
+    padding: 6px 12px 8px;
+  }
+  .move-card h2 {
+    min-height: 32px;
+    font-size: 17px;
+  }
+  .move-card .mountain-pic {
+    width: 52px;
+    height: 52px;
+    border-radius: 10px;
+  }
+  .move-left {
+    gap: 5px;
+  }
+  .move-left .keep {
+    font-size: 12px;
+    line-height: 1.1;
+  }
+  .move-left .check {
+    transform: scale(0.75);
+    margin: -3px;
+  }
+  .move-left .keep-pic {
+    width: 16px;
+    height: 16px;
+  }
+  .twist {
+    font-size: 12px;
+  }
+  .twist-pic {
+    width: 18px;
+    height: 18px;
+  }
+  .move-left .move-buttons > button {
+    min-height: 44px;
+    font-size: 16px;
+    padding: 2px 18px;
+  }
+  .move-cols .charm-text {
+    font-size: 11px;
+  }
+}
+
+/* Beads that fill in turn: how near the move is. Only where there is no room for its number. */
+.move-pips {
+  display: none;
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  bottom: 5px;
+  gap: 2px;
+}
+.move-pip {
+  flex: 1 1 0;
+  height: 7px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.24);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35) inset;
+  overflow: hidden;
+}
+.move-pip-fill {
+  display: block;
+  height: 100%;
+  background: #ffe48a;
+}
+.held-line {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+}
+.held {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #b8741a;
+  font-weight: 900;
+}
+/* A small phone on its side: the move shows how near it is in beads, and what it brings once it is ready. */
+@media (max-height: 420px) and (max-width: 760px) {
+  :root[data-shape="wide"] .move-bar {
+    position: relative;
+    min-width: 66px;
+    justify-content: center;
+    padding: 3px 6px 13px;
+  }
+  :root[data-shape="wide"] .move-body {
+    display: none;
+  }
+  :root[data-shape="wide"] .move-pips {
+    display: flex;
+  }
+  /* Ready: what the move brings, its name under its number. */
+  :root[data-shape="wide"] .move-bar.can {
+    padding: 3px 5px;
+  }
+  :root[data-shape="wide"] .move-bar.can .move-pips,
+  :root[data-shape="wide"] .move-bar.can .scale-pic {
+    display: none;
+  }
+  :root[data-shape="wide"] .move-bar.can .move-body {
+    display: flex;
+    align-items: center;
+  }
+  :root[data-shape="wide"] .move-bar.can .move-track {
+    display: none;
+  }
+  :root[data-shape="wide"] .move-bar.can .move-num {
+    width: min-content;
+    white-space: normal;
+    text-align: center;
+    font-size: 11px;
+    line-height: 1.15;
+  }
+  :root[data-shape="wide"] .goal-ribbon {
+    gap: 5px;
+    padding: 3px 9px 3px 7px;
+  }
+  :root[data-shape="wide"] .goal-text {
+    font-size: 12px;
+  }
+}
+/* Four tabs under a book's title: below the close button, so they may use its width too. */
+@media (max-width: 480px) {
+  .book-sheet .sheet-head .tabs {
+    flex-basis: 100%;
+    margin-right: -44px;
+  }
+}
+/* The charms begin below the close button. */
+@media (max-height: 300px) {
+  .move-cols .charms {
+    margin-top: 12px;
+  }
+}
+/* A small phone upright: the whole move card, buttons and all, without scrolling. */
+@media (max-width: 360px) and (min-height: 421px) {
+  .sheet-card.move-card {
+    gap: 6px;
+    padding: 10px 14px 12px;
+  }
+  .move-card .move-cols {
+    gap: 7px;
+  }
+  .move-card .mountain-pic {
+    width: 76px;
+    height: 76px;
+  }
+  .move-card .scale-pic.big {
+    width: 30px;
+    height: 30px;
+  }
+  .move-gain-num {
+    font-size: 20px;
+    line-height: 1.1;
+  }
+  .move-gain-text {
+    font-size: 13px;
+  }
+  .move-card .charm {
+    min-height: 48px;
+    padding: 5px 10px;
+  }
+  .move-card .charm-pic {
+    width: 30px;
+    height: 30px;
+  }
+}
+/* On a narrow purse the rush sits on the lower line, beside the rate, clear of a long number. */
+.purse {
+  position: relative;
+}
+@container (max-width: 290px) {
+  .rush {
+    position: absolute;
+    right: 14px;
+    bottom: 4px;
+    padding: 0 6px;
+    border-radius: 8px;
+    font-size: 11px;
+    line-height: 13px;
+    padding-bottom: 4px;
+  }
+  /* The time left of it, along its foot. */
+  .rush-bar {
+    position: absolute;
+    left: 6px;
+    right: 6px;
+    bottom: 1px;
+    width: auto;
+    height: 3px;
+  }
 }

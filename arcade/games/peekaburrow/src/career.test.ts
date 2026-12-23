@@ -13,6 +13,8 @@ import { THINGS } from "./core/garden.ts"
 import { FOLK } from "./core/pictures.ts"
 import { CHILDREN, playAlone, playMatch } from "./core/players.ts"
 import { TIERS } from "./core/village.ts"
+import { careerFaults } from "../../../parts/career/index.ts"
+import { career as pressing } from "./career.ts"
 import { Seam } from "./game/seam.ts"
 import { bookFound, bookTotal, familiesIn, friendOpen, nextHill, opened, today, totalDaisies } from "./save.ts"
 import { earned, haveKeys, ITEMS, SKUS } from "./wardrobe.ts"
@@ -133,6 +135,24 @@ test("every look can be earned by play, and game.json sells exactly the ones tha
   s.flowers = 400
   s.walk.best = 70
   s.daily.days = 40
-  s.friends["dabble"] = { w: 25, l: 0, y: 1 }
+  s.friends["dabble"] = { w: 25, l: 0, y: 1, run: 0 }
   assert.ok(ITEMS.every((i) => earned(s, i.earn)))
+})
+
+test("a child who only ever presses Play, ten minutes a visit: something new in every one of the first ten, and never a long wait to the fiftieth", async () => {
+  for (const child of ["young", "middle", "keen"] as const)
+    for (const seed of [11, 400, 900]) {
+      const { career: c } = await pressing({ child, seed })
+      assert.deepEqual(careerFaults(c), [], `${child}, ${seed}`)
+      const bare = c.sessions.slice(0, 50).filter((x) => x.new.length === 0).length
+      let dry = 0
+      let most = 0
+      for (const x of c.sessions.slice(0, 50)) {
+        dry = x.new.length > 0 ? 0 : dry + 1
+        most = Math.max(most, dry)
+      }
+      assert.ok(most <= 3, `${child}, ${seed}: ${most} in a row in the first fifty`)
+      assert.ok(c.longestDry <= (child === "keen" ? 9 : 7), `${child}, ${seed}: ${c.longestDry} in a row`)
+      assert.ok(bare <= 9, `${child}, ${seed}: ${bare} of the first fifty with nothing new`)
+    }
 })

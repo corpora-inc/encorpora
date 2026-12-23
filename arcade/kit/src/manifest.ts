@@ -46,6 +46,7 @@ export const MAX_EVENTS = 32
 export const MAX_FIELDS = 8
 export const MAX_SKU_PRICE = 3_600
 export const MAX_AWARD_AMOUNT = 600
+export const MAX_SMALL_TARGETS = 8
 
 const IMAGE = /\.(png|webp|jpg|svg)$/
 const CLIP = /\.(webm|mp4)$/
@@ -86,6 +87,29 @@ export type GameManifest = {
    * Written out either way.
    */
   readonly stress: boolean
+  /**
+   * The game can play itself, when the host's `settings.pilot` is true: real
+   * rounds at the level of a middling child, losing some and trying again.
+   * The acceptance check watches it play. Left out: it cannot.
+   */
+  readonly pilot?: boolean
+  /**
+   * The game is held to the bar: the check's newer rules (`idle-life`,
+   * `monkey`, `sound`, `targets`, `soak`, `reload`, `held`, `pilot`,
+   * `career`) fail it. Left
+   * out: what they find is reported and fails nothing.
+   */
+  readonly bar?: boolean
+  /**
+   * The game has a score that plays through its rounds: the check then holds
+   * its silence in play to a fifth. Left out: only its effects are listened for.
+   */
+  readonly music?: boolean
+  /**
+   * Controls smaller than 44 px on purpose, each with why: `label` is its
+   * words or `aria-label` as the check prints them, or the start of them.
+   */
+  readonly smallTargets?: readonly { readonly label: string; readonly reason: string }[]
   /**
    * Seconds with no input before the host pauses the game as idle, when this
    * game needs longer than the host's own (an idle builder, where watching is
@@ -172,7 +196,7 @@ export function parseManifest(input: unknown): ManifestResult {
   only("", input, [
     "schema", "id", "version", "title", "pitch", "play", "categories", "bands", "math", "contentNotes",
     "roundSeconds", "inputs", "saves", "multiplayer", "stage", "orientation", "problems", "skus", "awards", "events",
-    "media", "burn", "stress", "budget", "idleSeconds", "public",
+    "media", "burn", "stress", "pilot", "bar", "music", "smallTargets", "budget", "idleSeconds", "public",
   ])
 
   if (input["schema"] !== MANIFEST_SCHEMA) fail(`schema must be ${MANIFEST_SCHEMA}`)
@@ -295,6 +319,29 @@ export function parseManifest(input: unknown): ManifestResult {
   // Written out like skus, awards and events: false is a statement too.
   if (input["stress"] === undefined) fail('stress is missing: write "stress": false if the game has no heaviest-load mode')
   else if (typeof input["stress"] !== "boolean") fail("stress must be true or false")
+
+  if (input["pilot"] !== undefined && typeof input["pilot"] !== "boolean") fail("pilot must be true or false")
+
+  if (input["bar"] !== undefined && typeof input["bar"] !== "boolean") fail("bar must be true or false")
+
+  if (input["music"] !== undefined && typeof input["music"] !== "boolean") fail("music must be true or false")
+
+  const excused = input["smallTargets"]
+  if (excused !== undefined) {
+    if (!Array.isArray(excused) || excused.length === 0 || excused.length > MAX_SMALL_TARGETS) {
+      fail(`smallTargets must be a list of { label, reason }, 1 to ${MAX_SMALL_TARGETS}; leave it out for none`)
+    } else {
+      excused.forEach((entry: unknown, i) => {
+        if (!isRecord(entry)) {
+          fail(`smallTargets[${i}] must be { label, reason }`)
+          return
+        }
+        only(`smallTargets[${i}]`, entry, ["label", "reason"])
+        if (!text(entry["label"], 80)) fail(`smallTargets[${i}].label must be the control's words or aria-label`)
+        if (!text(entry["reason"], 200)) fail(`smallTargets[${i}].reason must say why the control is smaller than 44 px`)
+      })
+    }
+  }
 
   const idle = input["idleSeconds"]
   if (idle !== undefined && !isInt(idle, 1, IDLE_MAX_SECONDS)) {

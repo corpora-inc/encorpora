@@ -30,8 +30,8 @@ test("a piece is had when earned or owned, never otherwise", () => {
   assert.equal(has(save, cherry, new Set()), false)
   assert.equal(has(save, cherry, new Set(["roof-cherry"])), true)
   save.state.life.dragons = 2500
-  assert.equal(nearness(save, cherry.earn), 0.5)
+  assert.equal(nearness(save.state, cherry.earn), 0.5)
   save.state.life.dragons = 5000
-  assert.ok(earned(save, cherry.earn))
+  assert.ok(earned(save.state, cherry.earn))
   assert.equal(has(save, cherry, new Set()), true)
 })

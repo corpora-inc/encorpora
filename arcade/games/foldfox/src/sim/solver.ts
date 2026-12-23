@@ -18,6 +18,8 @@ export type SolveOptions = {
   readonly offsetTicks?: number
   /** At most this many states are carried from one moment to the next. */
   readonly width?: number
+  /** The track's own ease. */
+  readonly ease?: number
 }
 
 export type SolveResult = {
@@ -41,9 +43,9 @@ function worth(r: Runner, action: Action | null): boolean {
 }
 
 /** Run ticks; false if it crashed. */
-function advance(r: Runner, near: Near, ticks: number): boolean {
+function advance(r: Runner, near: Near, ticks: number, ease: number): boolean {
   for (let i = 0; i < ticks; i++) {
-    const hit = step(r, near, TICK, speedAt(r.z))
+    const hit = step(r, near, TICK, speedAt(r.z, ease))
     if (hit.crash) return false
   }
   return true
@@ -52,10 +54,11 @@ function advance(r: Runner, near: Near, ticks: number): boolean {
 export function solve(options: SolveOptions): SolveResult {
   const ticks = Math.max(1, Math.round((options.step ?? 0.1) / TICK))
   const width = options.width ?? 600
+  const ease = options.ease ?? 0
   let states: Runner[] = []
   for (const lane of options.lanes ?? [0, 1, 2]) {
     const r = newRunner(options.from, lane)
-    if (options.offsetTicks && !advance(r, options.near, options.offsetTicks)) continue
+    if (options.offsetTicks && !advance(r, options.near, options.offsetTicks, ease)) continue
     states.push(r)
   }
   let reached = options.from
@@ -69,8 +72,8 @@ export function solve(options: SolveOptions): SolveResult {
       for (const action of ACTIONS) {
         if (!worth(s, action)) continue
         const r = cloneRunner(s)
-        if (action && !act(r, action, speedAt(r.z))) continue
-        if (!advance(r, options.near, ticks)) continue
+        if (action && !act(r, action, speedAt(r.z, ease))) continue
+        if (!advance(r, options.near, ticks, ease)) continue
         const k = key(r)
         if (!next.has(k)) next.set(k, r)
       }

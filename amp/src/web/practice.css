@@ -875,6 +875,12 @@ nav button {
 .choice-options[data-measure] .choice-content {
   white-space: nowrap;
 }
+/* Then its narrowest width: the widest word or unbroken formula. */
+.choice-options[data-measure="solid"] .choice-content {
+  width: min-content;
+  white-space: normal;
+  overflow-wrap: normal;
+}
 .answer-dock .choice-option {
   position: relative;
   display: flex;

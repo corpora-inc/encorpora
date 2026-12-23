@@ -1,52 +1,59 @@
-// Three simulated players, run through the real model with a fake clock: many
-// sessions of a few minutes, with hours away between. They prove the
-// economy has no wall: something is always worth buying soon, every session
-// ends having bought something, and a careful player still has goals far on.
+// Three simulated players, run through the real model and the real save with a
+// fake clock: many visits of a few minutes, hours away between, the save
+// written and read back between each as the game does. They prove the economy
+// has no wall and no glut: something is worth buying soon, not everything can
+// be bought at once, and something new keeps coming to the hundredth visit.
 //
-//   careless: a young child. Taps a lot, buys the cheapest thing the moment it
-//             can, greets visitors only now and then, moves mountain as soon
-//             as the button glows, takes the first charm.
-//   middle:   taps in bursts, buys what the game points at when it can afford
-//             it, greets visitors, moves when the button glows.
-//   careful:  buys by payback (waits for the best), greets every visitor, puts
-//             the best friends in the nests, moves when the move would at
-//             least double its golden scales, picks the strongest charm.
+// All three buy as a hand can: one thing at a time, seconds apart.
+//
+//   careless: a young child. Taps a lot, buys the cheapest thing it can, greets
+//             visitors only now and then, takes the first charm.
+//   middle:   taps in bursts, buys what the game points at, or something else
+//             it can afford after waiting a while.
+//   careful:  buys by payback and saves for the best, greets every visitor,
+//             puts the best friends in the nests, picks the strongest charm.
 
 import { advise, best } from "./advisor.ts"
-import { SPECIES } from "./dragons.ts"
+import { cardsOf } from "./cards.ts"
+import { SPECIES, sparkling } from "./dragons.ts"
 import { stationTier } from "./economy.ts"
 import {
   awayEarnings,
   buy,
+  type BuyId,
   catchFirework,
   collectAway,
   greet,
+  loosePart,
   makeWish,
   metSpecies,
   move,
   moveChoices,
   moveReady,
   newState,
-  priceOf,
   purchases,
   rates,
   roomCount,
   type State,
+  scrubSleeper,
   setNest,
-  type TickEvent,
   startSession,
   tick,
 } from "./state.ts"
-import { WINGS } from "./wings.ts"
+import { MOON, PLACES, placeAt, SLEEPER_PARTS, starsUp } from "./places.ts"
+import { emptySave, readSave, writeSave } from "./save.ts"
+import { earned, ITEMS } from "./wardrobe.ts"
+import { foundWings, WING_TIERS, WINGS } from "./wings.ts"
 
 export type Kind = "careless" | "middle" | "careful"
 
 export type SessionReport = {
   session: number
-  /** Longest stretch in the session with nothing affordable, seconds; when it began to end, and what it waited for. */
+  /** Longest stretch in the session with nothing affordable, seconds. */
   longestDry: number
-  dryAt: number
-  dryNext: string
+  /** Share of the session's seconds in which the best purchase could be afforded, and in which everything on sale could. */
+  bestShare: number
+  allShare: number
   bought: number
   mountain: number
   scales: number
@@ -57,7 +64,7 @@ export type SessionReport = {
   book: number
   goalsDone: number
   awaySeconds: number
-  /** Things seen for the first time ever this session: a garden place, a kind, a sparkle, a station's new look. */
+  /** Things seen for the first time ever this session, by name. A mountain seen before in another light is not among them. */
   news: string[]
 }
 
@@ -72,13 +79,43 @@ export type PlayerReport = {
 /** Hours away between sessions: a short break, school, a night. */
 export const AWAY_PATTERN = [2, 5, 3, 14, 1.5, 6, 20, 4] as const
 
-export type SimOptions = { sessions?: number; minutes?: number; step?: number; seed?: number }
+/** Seconds between one purchase and the next: a hand that finds the button, and an eye that reads it. */
+export const HAND: Readonly<Record<Kind, number>> = { careless: 1.5, middle: 2, careful: 1.5 }
+
+export type SimOptions = { sessions?: number; minutes?: number; step?: number; seed?: number; hand?: number }
+
+/** The save written and read back: what a child finds after closing the game. */
+function reopen(s: State, now: number): State {
+  return readSave(JSON.parse(JSON.stringify(writeSave({ ...emptySave(1), state: s }, now)))).state
+}
+
+/** Everything a child has met so far, by name: what a session's news is worked out from. */
+export function haves(s: State): string[] {
+  const out: string[] = []
+  for (let m = 0; m <= s.mountain; m++) {
+    const p = placeAt(m, s.moon)
+    if (m < PLACES.length || p === MOON) out.push(`mountain ${p.name}`)
+  }
+  for (const sp of SPECIES) {
+    const v = s.book[sp.id] ?? 0
+    if (v >= 1) out.push(`dragon ${sp.name}`)
+    if (sparkling(sp, v)) out.push(`sparkling ${sp.name}`)
+  }
+  for (const c of cardsOf(s.book)) out.push(`postcard ${c.id}`)
+  for (const i of ITEMS) if (i.earn && earned(s, i.earn)) out.push(`decor ${i.shelf} ${i.id}`)
+  for (const w of foundWings(s.mountain)) out.push(`garden ${w.name}`)
+  for (const p of SLEEPER_PARTS.slice(0, s.great)) out.push(`the Sleeper's ${p}`)
+  if (s.great >= SLEEPER_PARTS.length) out.push("the Sleeper wakes")
+  for (const c of starsUp(s.mountain, s.moon)) out.push(`stars: ${c.name}`)
+  return out
+}
 
 export function simulate(kind: Kind, options: SimOptions = {}): PlayerReport {
   const sessions = options.sessions ?? 30
   const minutes = options.minutes ?? 8
-  const step = options.step ?? 0.25
-  const s = newState(options.seed ?? 12345)
+  const step = options.step ?? 0.5
+  const hand = options.hand ?? HAND[kind]
+  let s = newState(options.seed ?? 12345)
   const firsts: Record<string, { session: number; minute: number }> = {}
   const reports: SessionReport[] = []
   let clock = 1_000_000_000_000
@@ -87,25 +124,24 @@ export function simulate(kind: Kind, options: SimOptions = {}): PlayerReport {
   const mark = (key: string, session: number) => {
     if (!firsts[key]) firsts[key] = { session, minute: Math.round(playMinute * 10) / 10 }
   }
-  // What has been seen ever, and what was new in each session.
   const ever = new Set<string>()
-  const awaySparkles: string[] = []
   let news: string[] = []
   const saw = (key: string) => {
     if (ever.has(key)) return
     ever.add(key)
     news.push(key)
   }
+  // Looks are of the run, so they are watched as it goes.
   const look = () => {
     s.run.lv.forEach((lv, i) => {
+      if (lv > 0) saw(`station ${i + 1}`)
       const tier = stationTier(lv)
-      if (tier > 0) saw(`station ${i + 1} look ${tier}`)
+      for (let k = 1; k <= tier; k++) saw(`station ${i + 1} look ${k}`)
     })
     s.run.wl.forEach((lv, i) => {
       const w = WINGS[i]
       if (!w || lv <= 0) return
-      saw(`opened ${w.id}`)
-      for (const m of [10, 25, 50, 100]) if (lv >= m) saw(`${w.id} look ${m}`)
+      for (const m of WING_TIERS) if (lv >= m) saw(`${w.name} look ${m}`)
     })
     s.run.gl.forEach((lv, i) => {
       if (lv > 0) saw(`geyser ${i + 1}`)
@@ -114,112 +150,77 @@ export function simulate(kind: Kind, options: SimOptions = {}): PlayerReport {
 
   for (let n = 1; n <= sessions; n++) {
     let awaySeconds = 0
+    news = []
     if (n > 1) {
       const hours = AWAY_PATTERN[(n - 2) % AWAY_PATTERN.length] as number
       const then = clock
+      s = reopen(s, then)
       clock += hours * 3600 * 1000
       const away = awayEarnings(s, then, clock)
       awaySeconds = away.counted
-      const met: TickEvent[] = []
-      collectAway(s, away, 1, met)
-      for (const e of met) if (e.kind === "sparkle") awaySparkles.push(e.species)
+      collectAway(s, away)
     }
     startSession(s)
-    news = []
-    for (const id of awaySparkles.splice(0)) saw(`sparkle ${id}`)
     let dry = 0
     let longestDry = 0
-    let dryAt = 0
-    let dryNext: ReturnType<typeof purchases>[number] | null = null
+    let bestOk = 0
+    let allOk = 0
     let bought = 0
     let goalsDone = 0
-    let since = 0
+    let since = hand
+    let waited = 0
     const steps = Math.round((minutes * 60) / step)
     for (let i = 0; i < steps; i++) {
       const t = i * step
-      // Taps.
       let taps = 0
-      const tapRate = kind === "careless" ? 3 : kind === "middle" ? (t < 60 || t % 60 < 10 ? 2 : 0.3) : t < 30 ? 1.5 : 0.5
+      const tapRate = kind === "careless" ? 2 : kind === "middle" ? (t < 60 || t % 60 < 10 ? 2 : 0.3) : t < 30 ? 1.5 : 0.5
       rngTap += tapRate * step
       while (rngTap >= 1) {
         taps++
         rngTap -= 1
       }
       const geyserTaps = s.run.gl.map((lv) => (lv > 0 && kind !== "careful" ? taps * 0.3 : 0))
-      const events = tick(s, step, { taps, geyserTaps, crates: false })
-      for (const e of events) {
-        if (e.kind === "goal") goalsDone++
-        if (e.kind === "met") saw(`met ${e.species}`)
-        if (e.kind === "sparkle") saw(`sparkle ${e.species}`)
-        if (e.kind === "festival") saw("festival night")
-      }
-      // Fireworks and wishes: the careless child catches some, the others all.
+      for (const e of tick(s, step, { taps, geyserTaps, crates: false })) if (e.kind === "goal") goalsDone++
+      // Fireworks, wishes, the Sleeper and visitors: the careless child is slower to all of them.
       if (s.fireworks > 0 && s.festival > 0 && (kind !== "careless" || i % 3 === 0)) catchFirework(s)
-      if (s.wish && (kind !== "careless" || i % 20 === 0)) {
-        const w = makeWish(s)
-        if (w) saw("a wish")
-        if (w?.kind === "sparkle" && w.sparkled) saw(`sparkle ${w.species}`)
-      }
-      // Visitors.
-      if (s.visitor) {
-        const greetNow = kind === "careless" ? (i % 40 === 0) : kind === "middle" ? i % 12 === 0 : true
-        if (greetNow) {
-          const g = greet(s)
-          if (g?.sparkled) saw(`sparkle ${g.species}`)
-        }
-      }
+      if (s.wish && (kind !== "careless" || i % 20 === 0)) makeWish(s)
+      if (loosePart(s) >= 0 && i % (kind === "careless" ? 12 : 4) === 0) scrubSleeper(s)
+      if (s.visitor && i % (kind === "careless" ? 80 : kind === "middle" ? 24 : 6) === 0) greet(s)
+      if (i === 30) s.counts.pips += 1
       // Buying.
       since += step
-      const affordable = purchases(s).filter((p) => p.price <= s.run.pearls)
+      const sale = purchases(s)
+      const affordable = sale.filter((p) => p.price <= s.run.pearls)
       if (affordable.length === 0) {
         dry += step
-        if (dry > longestDry) {
-          longestDry = dry
-          dryAt = t
-          dryNext = purchases(s).reduce((a, b) => (b.price < a.price ? b : a), { id: { kind: "level", station: 0 }, price: Number.POSITIVE_INFINITY } as ReturnType<typeof purchases>[number])
-        }
+        longestDry = Math.max(longestDry, dry)
       } else dry = 0
-      if (kind === "careless") {
-        if (affordable.length > 0) {
-          const cheapest = affordable.reduce((a, b) => (b.price < a.price ? b : a))
-          if (buy(s, cheapest.id)) bought++
+      if (affordable.length === sale.length) allOk++
+      const top = best(s)
+      const canTop = top !== null && top.price <= s.run.pearls
+      if (canTop) bestOk++
+      if (since >= hand && affordable.length > 0) {
+        let pick: BuyId | null = null
+        if (kind === "careless") pick = affordable.reduce((a, b) => (b.price < a.price ? b : a)).id
+        else if (canTop) pick = top.id
+        else {
+          waited += step
+          // Tired of waiting (middle), or something cheap that pays itself back soon (careful).
+          const other = advise(s).find((a) => a.price <= s.run.pearls && a.gain > 0 && (kind === "middle" ? waited >= 12 : a.price <= 0.2 * s.run.pearls))
+          if (other) pick = other.id
         }
-      } else if (kind === "middle") {
-        if (since >= 2) {
+        if (pick && buy(s, pick)) {
+          bought++
           since = 0
-          for (let k = 0; k < 20; k++) {
-            const top = best(s)
-            if (top && top.price <= s.run.pearls && buy(s, top.id)) bought++
-            else break
-          }
-        }
-      } else if (since >= 1) {
-        since = 0
-        // The best by payback when it can be afforded; meanwhile anything
-        // affordable that pays itself back within ten minutes, best first.
-        for (let k = 0; k < 12; k++) {
-          const top = best(s)
-          if (top && (priceOf(s, top.id) ?? Number.POSITIVE_INFINITY) <= s.run.pearls && buy(s, top.id)) {
-            bought++
-            continue
-          }
-          const quick = advise(s).filter((a) => a.price <= s.run.pearls && a.gain > 0 && a.price / a.gain < 1800 && (!top || a.price <= 0.25 * s.run.pearls + 0.0 || a.price + top.price <= s.run.pearls))
-          const pick = quick[0]
-          if (pick && buy(s, pick.id)) bought++
-          else break
+          waited = 0
         }
       }
-      // Nests: the careful one keeps the best friends there; the others fill empty nests.
       if (roomCount(s) > 0 && i % 40 === 0) fillNests(s, kind)
-      // Moving.
-      const wantsMove = moveReady(s)
-      if (wantsMove) {
+      if (moveReady(s)) {
         const choices = moveChoices(s)
         const pick = kind === "careless" ? choices[0] : (choices.find((c) => c.id === "soap") ?? choices.find((c) => c.id === "paws") ?? choices[0])
-        if (move(s, pick?.id ?? "")) {
-          mark(`move ${s.mountain}`, n)
-          saw(`mountain ${s.mountain}`)
-        }
+        look()
+        if (move(s, pick?.id ?? "")) mark(`move ${s.mountain}`, n)
       }
       if (s.run.gl[0] as number) mark("geysers", n)
       if ((s.run.lv[4] as number) > 0) mark("shine bench", n)
@@ -227,18 +228,17 @@ export function simulate(kind: Kind, options: SimOptions = {}): PlayerReport {
       if (i % 8 === 0) look()
       playMinute += step / 60
     }
-    if (roomCount(s) > 0) mark("nests", n)
+    for (const x of haves(s)) saw(x)
     clock += minutes * 60 * 1000
-    const rt = rates(s)
     reports.push({
       session: n,
       longestDry,
-      dryAt,
-      dryNext: dryNext ? `${dryNext.id.kind} ${"station" in dryNext.id ? dryNext.id.station : "geyser" in dryNext.id ? dryNext.id.geyser : dryNext.id.wing} at ${Math.round(dryNext.price)}` : "",
+      bestShare: bestOk / steps,
+      allShare: allOk / steps,
       bought,
       mountain: s.mountain,
       scales: s.scales,
-      income: rt.average,
+      income: rates(s).average,
       pearls: s.run.pearls,
       stations: s.run.lv.map((lv, i) => (lv > 0 ? `${lv}/${s.run.ot[i]}` : "-")).join(" "),
       geysers: s.run.gl.map((lv) => (lv > 0 ? String(lv) : "-")).join(" "),

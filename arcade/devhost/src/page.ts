@@ -46,6 +46,8 @@ document.body.classList.toggle("play", playMode)
 
 const started = performance.now()
 const log: LogEntry[] = []
+/** How many entries the log has ever had: its oldest are dropped past LOG_MAX. */
+let logged = 0
 let manifest: GameManifest | null = null
 let session: ArcadeSession | null = null
 let mounted: MountedGame | null = null
@@ -98,6 +100,7 @@ let lastClockRow: HTMLElement | null = null
 
 function addEntry(entry: LogEntry): void {
   log.push(entry)
+  logged++
   if (log.length > LOG_MAX) log.shift()
   if (frameOnly) return
   const seconds = ((performance.now() - started) / 1000).toFixed(1)
@@ -241,6 +244,7 @@ function services(): HostServices {
       return result
     },
     async loadSave() {
+      if (config.loadDelay > 0) await new Promise((done) => setTimeout(done, config.loadDelay))
       return pretendSaves?.load() ?? null
     },
     async storeSave(input) {
@@ -335,9 +339,9 @@ function mount(): void {
     manifest,
     services: services(),
     settings: settings(),
-    // The development host is a checking host: `?stress=1` reaches a game
+    // The development host is a checking host: `?stress=1` and `?pilot=1` reach a game
     // that declares it, and then nothing the game does counts.
-    checkOnly: { stress: config.stress },
+    checkOnly: { stress: config.stress, pilot: config.pilot },
     avatar: config.avatar ? AVATAR : null,
     remaining: config.metered ? config.remaining : null,
     rate: rate(),
@@ -498,13 +502,13 @@ function row(label: string, control: HTMLElement): HTMLElement {
   return h("label", { class: "row" }, h("span", {}, label), control)
 }
 
-function numberInput(key: "remaining" | "balance" | "grace" | "cap" | "secondsPerRight" | "bots"): HTMLInputElement {
+function numberInput(key: "remaining" | "balance" | "grace" | "cap" | "secondsPerRight" | "bots" | "loadDelay"): HTMLInputElement {
   const el = h("input", { type: "number", value: String(config[key]), min: "0" })
   el.addEventListener("change", () => set({ [key]: Number(el.value) }))
   return el
 }
 
-function checkbox(key: "metered" | "wallet" | "capped" | "problems" | "sound" | "reducedMotion" | "avatar" | "saves"): HTMLInputElement {
+function checkbox(key: "metered" | "wallet" | "capped" | "problems" | "sound" | "reducedMotion" | "avatar" | "saves" | "pilot"): HTMLInputElement {
   const el = h("input", { type: "checkbox" })
   el.checked = config[key]
   el.addEventListener("change", () => set({ [key]: el.checked }))
@@ -640,6 +644,8 @@ function renderPanel(): void {
       ]),
     ),
     row("Avatar", checkbox("avatar")),
+    // Only for a game that can: a dial that does nothing is no dial.
+    ...(manifest?.pilot === true ? [row("Plays itself", checkbox("pilot"))] : []),
 
     h("h2", {}, "Screen"),
     row("Viewport", select("viewport", [...VIEWPORTS.map((v) => [v.name, v.name] as const), ["fill", "fill the stage"]])),
@@ -655,6 +661,7 @@ function renderPanel(): void {
 
     h("h2", {}, "Saves"),
     row("Saves", checkbox("saves")),
+    row("Loads after (ms)", numberInput("loadDelay")),
     saveBox,
     h(
       "div",
@@ -801,6 +808,8 @@ const devhost = {
   state: () => session?.state() ?? null,
   /** Every message both ways and every host note, oldest first. */
   log: () => log.map((entry) => ({ ...entry })),
+  /** The entries after the first `count` ever logged, and the new count: to follow a long run without missing any. */
+  logSince: (count: number) => ({ entries: log.slice(Math.max(0, log.length - (logged - count))).map((entry) => ({ ...entry })), count: logged }),
   config: () => ({ ...config, rooms: [...config.rooms] }),
   /** Change dials; the ones a session cannot take live restart the game. */
   set,

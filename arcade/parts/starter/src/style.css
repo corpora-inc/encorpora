@@ -1,0 +1,168 @@
+/* The look. Where things go is the shell's (arcade/parts/shell/shell.css);
+   every color, corner, weight and motion is here, plain on purpose. Make it
+   a world of its own: no two games look like sisters. */
+
+:root {
+  --ink: #26303a;
+  --soft: #55626c;
+  --paper: #f4f3ee;
+  --well: rgba(38, 48, 58, 0.1);
+  --main: #26606b;
+  --veil: rgba(38, 48, 58, 0.45);
+  --page: #dfe4e2;
+
+  /* What the shell needs (arcade/parts/shell/tokens.ts). */
+  --font: system-ui, sans-serif;
+  --focus: #b3541e;
+  --edge: #26303a;
+  --edge-w: 2px;
+  --btn-h: 54px;
+  --btn-r: 12px;
+  --btn-size: 19px;
+  --tile-min: 66px;
+  --card-w: 400px;
+  --card-pad: 24px 20px;
+  --card-gap: 18px;
+  --moment-pad: 24px 30px;
+  --sheet-w: 340px;
+  --page-max: 1040px;
+}
+:root[data-scheme="dark"] {
+  --ink: #f2efe6;
+  --soft: #b9c3c4;
+  --paper: #34414d;
+  --well: rgba(242, 239, 230, 0.12);
+  --main: #2f7c89;
+  --page: #26303a;
+  --edge: #11161b;
+  --focus: #ffd08a;
+}
+html,
+body {
+  background: var(--page);
+  color: var(--ink);
+}
+.primary,
+.secondary,
+.offer,
+.badge,
+.chip,
+.tile-name,
+.look-name,
+.look-foot,
+.hud-left,
+.card-title,
+.moment-word,
+.menu-title,
+.bar-title,
+.hud-title,
+.logo {
+  font-weight: 700;
+}
+.primary {
+  background: var(--main);
+  color: #ffffff;
+}
+.secondary,
+.round-btn,
+.tile,
+.card,
+.sheet-card,
+.moment-card,
+.level,
+.look,
+.badge {
+  background: var(--paper);
+  border: var(--edge-w) solid var(--edge);
+}
+.offer {
+  background: #ffe2a8;
+  color: #26303a;
+}
+.round-btn,
+.tile,
+.level,
+.look {
+  border-radius: 12px;
+}
+.card,
+.sheet-card,
+.moment-card {
+  border-radius: 20px;
+}
+.badge,
+.chip {
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 18px;
+}
+.more-time {
+  background: var(--well);
+}
+.coin {
+  background: #d99a12;
+}
+.logo {
+  font-size: min(18cqw, 70cqh, 92px);
+}
+.tiles {
+  grid-template-columns: repeat(2, 1fr);
+  grid-template-rows: 1fr;
+}
+.tile-sub,
+.play-sub {
+  font-weight: 500;
+}
+.stars {
+  display: inline-flex;
+  gap: 4px;
+}
+.row {
+  display: flex;
+  justify-content: flex-end;
+  width: 100%;
+  max-width: var(--page-max);
+  margin: 0 auto;
+}
+.level {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 22px;
+}
+.level.chosen,
+.look.chosen {
+  outline: 4px solid var(--main);
+  outline-offset: -4px;
+}
+.level.locked,
+.look.locked:disabled {
+  background: var(--well);
+  border-color: transparent;
+}
+.screen.result,
+.screen.end,
+.screen.moment,
+.sheet {
+  background: var(--veil);
+}
+.screen.page {
+  background: var(--page);
+}
+.end-row {
+  border-radius: 12px;
+  background: var(--well);
+}
+.card,
+.sheet-card,
+.moment-card {
+  animation: rise 220ms ease-out;
+}
+@keyframes rise {
+  from {
+    transform: translateY(18px);
+    opacity: 0;
+  }
+}

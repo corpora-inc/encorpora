@@ -33,16 +33,20 @@ test("every piece can be run from every lane, mirrored or not, slowest and faste
   const fails: string[] = []
   for (const p of PIECES) {
     for (const from of [TIER_START[p.tiers[0]] as number, TIER_END[p.tiers[1]] as number]) {
-      for (const mirror of [false, true]) {
-        const track = new Track(1, { only: [p], from, noItems: true, mirror })
+      for (const [mirror, ease] of [
+        [false, 0],
+        [true, 0],
+        [false, 1],
+      ] as const) {
+        const track = new Track(1, { only: [p], from, noItems: true, mirror, ease })
         track.extend(from + RUNWAY + 0.5)
         const pieceEnd = track.end
         track.extend(pieceEnd + 100)
         for (const lane of [0, 1, 2]) {
           // Choices a tenth of a second apart, then the same shifted by half: no frame-perfect press.
           for (const offsetTicks of [0, 6]) {
-            const r = solve({ near: track.near, from: from + RUNWAY - 0.5, to: pieceEnd + 2, step: 0.1, offsetTicks, lanes: [lane] })
-            if (!r.ok) fails.push(`${p.id} at ${from} m${mirror ? " mirrored" : ""} from lane ${lane} (offset ${offsetTicks}): stuck ${(r.reached - from - RUNWAY).toFixed(1)} m in`)
+            const r = solve({ near: track.near, from: from + RUNWAY - 0.5, to: pieceEnd + 2, step: 0.1, offsetTicks, lanes: [lane], ease })
+            if (!r.ok) fails.push(`${p.id} at ${from} m${mirror ? " mirrored" : ""}${ease ? " eased" : ""} from lane ${lane} (offset ${offsetTicks}): stuck ${(r.reached - from - RUNWAY).toFixed(1)} m in`)
           }
         }
       }

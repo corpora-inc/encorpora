@@ -58,7 +58,7 @@ export function evaluate(game: Game): number {
       const u = b.under[i] as number
       const near = nearness(x, y, rowFill, colFill)
       if ((u === SLEEPER && (wants.has("free") || game.mode !== "level")) || (u === BUD && wants.has("bloom"))) v += 300 * near * near
-      else if (u === PEARL) v += 20 * near
+      else if (u === PEARL) v += wants.has("pearl") ? 300 * near * near : 20 * near
       if (wants.has("crust") && b.mat[i] === CRUST) v += (b.isHard(x, y) ? 140 : 260) * near * near
       if (wants.has("kelp") && g.isKelp(x, y)) {
         let best = 0

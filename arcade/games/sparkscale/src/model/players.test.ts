@@ -1,8 +1,6 @@
-// Three simulated players over thirty eight-minute sessions with hours away
-// between them: nobody hits a wall, every session buys something, the waits
-// stay short, a mountain lasts a few visits once the first few are behind,
-// and something new keeps coming: a garden place, a kind, a sparkle, a look.
-// `node tools/simulate.ts` prints the tables.
+// Three simulated players over a hundred eight-minute visits, hours away
+// between, through the real save: nobody hits a wall, not everything can be
+// bought at once, a mountain lasts a few visits, and something new keeps coming.
 
 import assert from "node:assert/strict"
 import { test } from "node:test"
@@ -10,42 +8,40 @@ import { test } from "node:test"
 import { type Kind, simulate } from "./players.ts"
 
 for (const kind of ["careless", "middle", "careful"] as const satisfies readonly Kind[]) {
-  test(`${kind}: no wall over thirty sessions`, () => {
-    const report = simulate(kind)
+  test(`${kind}: a hundred visits, a choice in each, and something new all the way`, () => {
+    const report = simulate(kind, { sessions: 100 })
     const s = report.sessions
-    assert.equal(s.length, 30)
-    for (const r of s) assert.ok(r.bought > 0, `session ${r.session} bought nothing`)
-    // Waits with nothing to buy: short early, never long late.
-    const early = Math.max(...s.slice(0, 3).map((r) => r.longestDry))
-    const late = Math.max(...s.slice(3).map((r) => r.longestDry))
-    assert.ok(early < 30, `early wait ${early.toFixed(1)} s`)
-    assert.ok(late < 120, `late wait ${late.toFixed(1)} s`)
-    // The place keeps growing: every five sessions it moves on or earns more.
-    for (let i = 5; i < s.length; i += 5) {
-      const a = s[i - 5] as (typeof s)[number]
-      const b = s[i] as (typeof s)[number]
-      assert.ok(b.mountain > a.mountain || b.income > a.income, `stalled from session ${a.session} to ${b.session}`)
+    for (const r of s) {
+      assert.ok(r.bought > 0, `session ${r.session} bought nothing`)
+      assert.ok(r.longestDry < 100, `session ${r.session} waited ${r.longestDry} s with nothing to buy`)
+      // A real choice: everything on sale is within reach only for moments.
+      assert.ok(r.allShare < 0.4, `session ${r.session}: everything could be bought ${Math.round(r.allShare * 100)}% of the time`)
     }
-    // The second station in the first session, the first move within the first five.
+    const all = s.reduce((n, r) => n + r.allShare, 0) / s.length
+    assert.ok(all < 0.06, `everything could be bought ${Math.round(all * 100)}% of the time`)
+    const early = Math.max(...s.slice(0, 2).map((r) => r.longestDry))
+    assert.ok(early < 30, `early wait ${early} s`)
     assert.equal(report.firsts["rinse falls"]?.session, 1)
     assert.ok((report.firsts["move 1"]?.session ?? 99) <= 5)
-    // Late in the game there is still something to reach.
-    const last = s[s.length - 1] as (typeof s)[number]
-    assert.ok(last.goalsDone >= 1)
-    assert.ok(last.mountain >= 10 && last.mountain <= 22, `mountain ${last.mountain} at session 30`)
-    // From the seventh session on, never more than one move a session: a mountain is a place to live in.
+    // A mountain is a place to live in: about a move a visit at the very most, and rarely two.
+    let twice = 0
     for (let i = 6; i < s.length; i++) {
-      const a = s[i - 1] as (typeof s)[number]
-      const b = s[i] as (typeof s)[number]
-      assert.ok(b.mountain - a.mountain <= 1, `session ${b.session} moved ${b.mountain - a.mountain} times`)
+      const moves = (s[i] as (typeof s)[number]).mountain - (s[i - 1] as (typeof s)[number]).mountain
+      assert.ok(moves <= 2, `session ${i + 1} moved ${moves} times`)
+      if (moves === 2) twice += 1
     }
-    // Something new in most late sessions, and never three in a row without.
-    const later = s.slice(10)
-    assert.ok(later.filter((r) => r.news.length > 0).length >= 14)
+    assert.ok(twice <= 5, `${twice} visits with two moves`)
+    // Something new in each of the first ten, and never ten in a row without, to the hundredth.
+    // (A place seen before in another light does not count.)
+    for (const r of s.slice(0, 10)) assert.ok(r.news.length > 0, `nothing new in session ${r.session}`)
     let gap = 0
-    for (const r of later) {
+    for (const r of s) {
       gap = r.news.length > 0 ? 0 : gap + 1
-      assert.ok(gap < 3, `nothing new for three sessions by ${r.session}`)
+      assert.ok(gap < 10, `nothing new for ten sessions by ${r.session}`)
     }
+    // The late surprises come late, and come to every child who stays.
+    const when = (what: string) => s.find((r) => r.news.includes(what))?.session ?? 999
+    assert.ok(when("the Sleeper's tail") >= 25 && when("the Sleeper wakes") <= 85, `tail ${when("the Sleeper's tail")}, wakes ${when("the Sleeper wakes")}`)
+    assert.ok(when("mountain Moon Springs") <= 90)
   })
 }

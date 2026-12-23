@@ -1,8 +1,11 @@
 // Small pictures for the choices and the book, drawn in code onto canvases:
 // modes, arenas, powers, trophies, the crate.
 
+import { TROPHIES, type TrophyId } from "../career.ts"
+import { pennantOf } from "../cup.ts"
 import { type ArenaId, ARENAS } from "../sim/arenas.ts"
-import type { Perk } from "../sim/sim.ts"
+import type { CastId } from "../sim/cast.ts"
+import { GOLD, type Perk } from "../sim/sim.ts"
 import { drawCritter, drawJelly, drawTopper, drawTray, type Look, restPose, star } from "./art.ts"
 import { ellipseAt, PLACES } from "./theme.ts"
 
@@ -55,6 +58,17 @@ export function modeIcon(mode: string, size = 34): HTMLCanvasElement {
       g.fill()
       break
     }
+    case "duel":
+      drawCritter(g, { cast: "you" }, { ...restPose(), mood: "fierce", face: 1 }, s * 0.28, s * 0.92, s * 0.2, false)
+      drawCritter(g, { cast: "bonko" }, { ...restPose(), mood: "fierce", face: -1 }, s * 0.74, s * 0.92, s * 0.2, false)
+      g.fillStyle = "#ffcf3a"
+      star(g, s / 2, s * 0.26, s * 0.2, s * 0.09, 6)
+      g.fill()
+      break
+    case "cup":
+      paintCup(g, s, "#ffc21f", "#b67b00")
+      drawJelly(g, 0, s / 2, s * 0.46, s * 0.3)
+      break
     case "daily": {
       g.fillStyle = "#ffffff"
       g.beginPath()
@@ -259,13 +273,7 @@ export function arenaIcon(id: ArenaId, w = 52, hgt = 34): HTMLCanvasElement {
   return c
 }
 
-/** A trophy: a cup, gold when won, a shadow when not yet. */
-export function trophyIcon(index: number, won: boolean, size = 40): HTMLCanvasElement {
-  const { c, g } = canvasFor(size)
-  if (!g) return c
-  const s = size
-  const gold = won ? "#ffc21f" : "rgba(60,40,90,0.35)"
-  const deep = won ? "#b67b00" : "rgba(60,40,90,0.25)"
+function paintCup(g: CanvasRenderingContext2D, s: number, gold: string, deep: string): void {
   g.fillStyle = deep
   g.beginPath()
   g.roundRect(s * 0.3, s * 0.78, s * 0.4, s * 0.12, s * 0.04)
@@ -284,11 +292,240 @@ export function trophyIcon(index: number, won: boolean, size = 40): HTMLCanvasEl
   g.arc(s * 0.2, s * 0.3, s * 0.1, Math.PI * 0.5, Math.PI * 1.5)
   g.arc(s * 0.8, s * 0.3, s * 0.1, Math.PI * 1.5, Math.PI * 0.5)
   g.stroke()
-  if (won) {
-    // Each trophy's own mark: a jelly of its colour on the cup.
-    drawJelly(g, index % 6, s / 2, s * 0.46, s * 0.26)
+}
+
+const face = (g: CanvasRenderingContext2D, cast: CastId, x: number, y: number, r: number, mood: "happy" | "fierce" | "proud" = "happy") => drawCritter(g, { cast }, { ...restPose(0.4), mood }, x, y, r, false)
+
+/** Each trophy its own picture, on a plinth: what it was won for. */
+const EMBLEMS: Record<TrophyId, (g: CanvasRenderingContext2D, s: number) => void> = {
+  "first-win": (g, s) => {
+    paintCup(g, s * 0.9, "#ffc21f", "#b67b00")
+  },
+  "hat-trick": (g, s) => {
+    g.fillStyle = "#ffc21f"
+    for (const [x, y] of [
+      [0.25, 0.5],
+      [0.5, 0.26],
+      [0.75, 0.5],
+    ] as const) {
+      star(g, s * x, s * y, s * 0.19, s * 0.085)
+      g.fill()
+    }
+  },
+  pinner: (g, s) => {
+    g.fillStyle = "#b0703c"
+    g.fillRect(s * 0.74, s * 0.12, s * 0.14, s * 0.62)
+    face(g, "fizz", s * 0.55, s * 0.74, s * 0.19)
+    g.fillStyle = "#ff8a3d"
+    star(g, s * 0.24, s * 0.42, s * 0.2, s * 0.09, 7)
+    g.fill()
+  },
+  tall: (g, s) => {
+    stackOf(g, s / 2, s * 0.76, s * 0.34, [0, 2, 4, 3, 5])
+  },
+  "sky-high": (g, s) => {
+    g.fillStyle = "#cfe6ff"
+    for (const [x, y, r] of [
+      [0.3, 0.3, 0.16],
+      [0.5, 0.24, 0.2],
+      [0.7, 0.32, 0.15],
+    ] as const) {
+      ellipseAt(g, s * x, s * y, s * r, s * r * 0.6)
+      g.fill()
+    }
+    stackOf(g, s / 2, s * 0.78, s * 0.24, [1, 0, 4, 3, 5, 2, 0, 1])
+  },
+  "gold-rush": (g, s) => {
+    drawJelly(g, GOLD, s * 0.32, s * 0.72, s * 0.36)
+    drawJelly(g, GOLD, s * 0.68, s * 0.72, s * 0.36)
+    drawJelly(g, GOLD, s * 0.5, s * 0.55, s * 0.36)
+  },
+  "every-arena": (g, s) => {
+    const cols = [PLACES.green.floor, PLACES.bloom.edgeTop, "#7cc4f4", "#c9d6fb", PLACES.factory.edgeTop]
+    for (const [i, c] of cols.entries()) {
+      const a = -Math.PI / 2 + (i / 5) * Math.PI * 2
+      g.fillStyle = c
+      ellipseAt(g, s / 2 + Math.cos(a) * s * 0.24, s * 0.44 + Math.sin(a) * s * 0.24, s * 0.13, s * 0.13)
+      g.fill()
+      g.strokeStyle = "rgba(42,24,64,0.6)"
+      g.lineWidth = 1
+      g.stroke()
+    }
+  },
+  buddies: (g, s) => {
+    face(g, "gobbo", s * 0.26, s * 0.74, s * 0.17)
+    face(g, "clank", s * 0.75, s * 0.74, s * 0.17)
+    face(g, "you", s * 0.5, s * 0.78, s * 0.2, "proud")
+  },
+  wob: (g, s) => {
+    face(g, "wob", s / 2, s * 0.78, s * 0.32, "fierce")
+  },
+  "last-in": (g, s) => {
+    g.fillStyle = "#4aa8ff"
+    ellipseAt(g, s / 2, s * 0.66, s * 0.42, s * 0.14)
+    g.fill()
+    g.fillStyle = "#eaf7ff"
+    ellipseAt(g, s / 2, s * 0.6, s * 0.26, s * 0.09)
+    g.fill()
+    face(g, "you", s / 2, s * 0.6, s * 0.2, "proud")
+  },
+  daily: (g, s) => {
+    g.fillStyle = "#ffffff"
+    g.strokeStyle = "#8a7aa8"
+    g.lineWidth = 1.2
+    g.beginPath()
+    g.roundRect(s * 0.18, s * 0.14, s * 0.64, s * 0.6, s * 0.08)
+    g.fill()
+    g.stroke()
+    g.fillStyle = "#ff5a7a"
+    g.fillRect(s * 0.18, s * 0.17, s * 0.64, s * 0.14)
+    g.fillStyle = "#ffc21f"
+    for (const x of [0.32, 0.5, 0.68]) {
+      star(g, s * x, s * 0.52, s * 0.09, s * 0.04)
+      g.fill()
+    }
+  },
+  "book-half": (g, s) => book(g, s, 0.5),
+  "book-full": (g, s) => book(g, s, 1),
+  smartest: (g, s) => {
+    face(g, "zigzag", s / 2, s * 0.76, s * 0.24)
+    g.fillStyle = "#7b4fd8"
+    for (const x of [0.32, 0.5, 0.68]) {
+      ellipseAt(g, s * x, s * 0.13, s * 0.06, s * 0.06)
+      g.fill()
+    }
+  },
+  comeback: (g, s) => {
+    g.strokeStyle = "#4fb83a"
+    g.lineWidth = s * 0.12
+    g.lineCap = "round"
+    g.lineJoin = "round"
+    g.beginPath()
+    g.moveTo(s * 0.16, s * 0.3)
+    g.lineTo(s * 0.4, s * 0.64)
+    g.lineTo(s * 0.76, s * 0.22)
+    g.moveTo(s * 0.54, s * 0.2)
+    g.lineTo(s * 0.78, s * 0.2)
+    g.lineTo(s * 0.8, s * 0.44)
+    g.stroke()
+  },
+  stars: (g, s) => {
+    g.fillStyle = "#ffc21f"
+    star(g, s / 2, s * 0.44, s * 0.34, s * 0.15)
+    g.fill()
+    g.fillStyle = "#fff4b0"
+    star(g, s / 2, s * 0.44, s * 0.17, s * 0.08)
+    g.fill()
+  },
+  pip: (g, s) => {
+    g.fillStyle = "#2c2a6a"
+    ellipseAt(g, s / 2, s * 0.44, s * 0.36, s * 0.34)
+    g.fill()
+    face(g, "pip", s / 2, s * 0.7, s * 0.17)
+  },
+  friend: (g, s) => {
+    drawCritter(g, { cast: "gobbo", scarf: "#ffd04a" }, { ...restPose(0.4), mood: "proud" }, s * 0.5, s * 0.78, s * 0.24, false)
+    heart(g, s * 0.8, s * 0.24, s * 0.13)
+  },
+  friends: (g, s) => {
+    for (const [i, c] of (["fizz", "bonko", "gloop", "snoot"] as const).entries()) drawCritter(g, { cast: c, scarf: "#ffd04a" }, restPose(0.4), s * (0.17 + i * 0.22), s * 0.78, s * 0.13, false)
+    heart(g, s * 0.5, s * 0.26, s * 0.2)
+  },
+  cup: (g, s) => {
+    paintCup(g, s * 0.9, "#ffc21f", "#b67b00")
+    drawJelly(g, 0, s * 0.45, s * 0.42, s * 0.28)
+  },
+}
+
+export function heart(g: CanvasRenderingContext2D, x: number, y: number, r: number): void {
+  g.fillStyle = "#ff4f7b"
+  g.beginPath()
+  g.moveTo(x, y + r)
+  g.bezierCurveTo(x - r * 1.6, y - r * 0.1, x - r * 0.8, y - r * 1.2, x, y - r * 0.35)
+  g.bezierCurveTo(x + r * 0.8, y - r * 1.2, x + r * 1.6, y - r * 0.1, x, y + r)
+  g.fill()
+}
+
+function book(g: CanvasRenderingContext2D, s: number, full: number): void {
+  g.fillStyle = "#7b4fd8"
+  g.beginPath()
+  g.roundRect(s * 0.14, s * 0.16, s * 0.72, s * 0.56, s * 0.06)
+  g.fill()
+  g.fillStyle = "#fff8ec"
+  g.fillRect(s * 0.19, s * 0.21, s * 0.29, s * 0.46)
+  g.fillRect(s * 0.52, s * 0.21, s * 0.29, s * 0.46)
+  for (let i = 0; i < 8; i++) {
+    const on = i < 8 * full
+    g.fillStyle = on ? "#ffc21f" : "rgba(123,79,216,0.25)"
+    ellipseAt(g, s * ((i < 4 ? 0.26 : 0.59) + (i % 2) * 0.15), s * (0.32 + (Math.floor(i / 2) % 2) * 0.22), s * 0.05, s * 0.05)
+    g.fill()
   }
+}
+
+/** A trophy: its own picture on a plinth; not yet won, the same picture, faint. */
+export function trophyIcon(index: number, won: boolean, size = 40): HTMLCanvasElement {
+  const { c, g } = canvasFor(size)
+  if (!g) return c
+  const id = TROPHIES[index]?.id
+  g.fillStyle = won ? "#b67b00" : "#c9c0d8"
+  g.beginPath()
+  g.roundRect(size * 0.24, size * 0.84, size * 0.52, size * 0.12, size * 0.04)
+  g.fill()
+  if (id) EMBLEMS[id](g, size)
+  // Not yet won: the same picture, pale and without its colours (style.css).
+  if (!won) c.classList.add("unwon")
   return c
+}
+
+const PENNANT_COLORS = ["#ff4f7b", "#ffd04a", "#45a8ff", "#69d84a", "#ff9a2e", "#a874ff"]
+
+/** A Jam Cup pennant, hanging from (x, y): `n` counts from 1. */
+export function drawPennant(g: CanvasRenderingContext2D, n: number, x: number, y: number, w: number, sway = 0): void {
+  const p = pennantOf(n)
+  const h = w * 1.35
+  g.save()
+  g.translate(x, y)
+  g.transform(1, 0, sway, 1, 0, 0)
+  g.beginPath()
+  g.moveTo(-w / 2, 0)
+  g.lineTo(w / 2, 0)
+  if (p.cut === 0) g.lineTo(0, h)
+  else if (p.cut === 1) {
+    g.lineTo(w / 2, h * 0.92)
+    g.lineTo(0, h * 0.68)
+    g.lineTo(-w / 2, h * 0.92)
+  } else {
+    g.lineTo(w / 2, h * 0.55)
+    g.quadraticCurveTo(w * 0.45, h * 0.95, 0, h * 0.95)
+    g.quadraticCurveTo(-w * 0.45, h * 0.95, -w / 2, h * 0.55)
+  }
+  g.closePath()
+  g.fillStyle = PENNANT_COLORS[p.a] as string
+  g.fill()
+  g.strokeStyle = "rgba(42,24,64,0.7)"
+  g.lineWidth = Math.max(1, w * 0.05)
+  g.stroke()
+  g.fillStyle = PENNANT_COLORS[p.b] as string
+  g.fillRect(-w / 2, 0, w, h * 0.13)
+  const my = h * 0.38
+  if (p.mark === 0) star(g, 0, my, w * 0.2, w * 0.09)
+  else if (p.mark === 1) ellipseAt(g, 0, my, w * 0.16, w * 0.16)
+  else if (p.mark === 2) {
+    g.beginPath()
+    g.rect(-w * 0.22, my - w * 0.13, w * 0.44, w * 0.09)
+    g.rect(-w * 0.17, my + w * 0.05, w * 0.34, w * 0.09)
+  } else if (p.mark === 3) star(g, 0, my, w * 0.2, w * 0.12, 4)
+  else {
+    g.beginPath()
+    g.moveTo(-w * 0.2, my + w * 0.13)
+    g.lineTo(0, my - w * 0.17)
+    g.lineTo(w * 0.2, my + w * 0.13)
+    g.closePath()
+  }
+  g.fill()
+  g.strokeStyle = "rgba(42,24,64,0.5)"
+  g.stroke()
+  g.restore()
 }
 
 /** The crate a problem opens. */

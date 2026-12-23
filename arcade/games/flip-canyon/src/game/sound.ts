@@ -1,64 +1,115 @@
-// Every sound is synthesized: an engine whose pitch follows the wheels, tyre
-// hiss from slip, wind from speed, and short one-shots. No audio files.
-// The kit owns the AudioContext: it is suspended while paused, while sound
-// is off and after time is up, so nothing here needs to watch for those.
+// What the canyon sounds like. The music and every sound of the hand are one
+// score, "Red Rock Reel" (arcade/parts/music/scores/flip-canyon.ts): a string
+// band that has more players on board the faster the wheels turn. This file
+// tells it where play is, how fast, and what happened. The engine, the tyres
+// and the wind are the game's own, synthesized here, in the same mix and
+// quiet under the band. The kit owns the AudioContext: suspended while paused,
+// while sound is off and after time is up.
 
+import type { Arcade } from "../../../../kit/src/index.ts"
+import { Music } from "../../../../parts/music/index.ts"
+import { SCORE } from "../../../../parts/music/scores/flip-canyon.ts"
 import { GAS, type Sim, type SimEvent } from "../sim/sim.ts"
 
-type Voice = { osc1: OscillatorNode; osc2: OscillatorNode; filter: BiquadFilterNode; gain: GainNode; putt: OscillatorNode; puttDepth: GainNode }
+type State = keyof typeof SCORE.states & string
+type Cue = keyof typeof SCORE.cues & string
+type Effect = keyof typeof SCORE.sounds & string
 
-const PENTATONIC = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24]
-const note = (base: number, step: number) => base * 2 ** ((PENTATONIC[Math.min(step, PENTATONIC.length - 1)] as number) / 12)
+/** The score, playing: what this file asks of it. */
+export type Band = Pick<Music<State, Cue, Effect>, "to" | "set" | "cue" | "sound"> & {
+  /** Where the engine goes: the mix's place for effects, once there is sound to be had. */
+  desk(): { readonly ctx: BaseAudioContext; readonly effects: AudioNode } | null
+}
+
+/** Where the game is. A run is in one of four places, each with its own music. */
+export type Mood = "title" | "shelf" | "problem" | "results" | "over" | Place
+export type Place = "play" | "frost" | "moon" | "wild"
+
+type Beds = {
+  readonly osc1: OscillatorNode
+  readonly osc2: OscillatorNode
+  readonly putt: OscillatorNode
+  readonly filter: BiquadFilterNode
+  readonly gain: GainNode
+  readonly tyre: GainNode
+  readonly wind: { readonly filter: BiquadFilterNode; readonly gain: GainNode }
+}
+
+/** The engine under the band: a third of what it is alone. */
+const UNDER = 0.35
+/** Idle: half the score's tonic, so the engine is in key. */
+const IDLE = SCORE.tonic / 2
+/** Seconds the band stays on its feet after a boost. */
+const AFTER_BOOST = 3
+
+const unit = (x: number) => (Number.isFinite(x) ? Math.max(0, Math.min(1, x)) : 0)
 
 export class Sound {
-  private ctx: AudioContext | null = null
-  private master: GainNode | null = null
-  private noise: AudioBuffer | null = null
-  private engine: Voice | null = null
-  private tyre: { filter: BiquadFilterNode; gain: GainNode } | null = null
-  private wind: { filter: BiquadFilterNode; gain: GainNode } | null = null
-  private readonly context: () => AudioContext | null
-  private readonly enabled: () => boolean
+  private readonly band: Band | null
+  private at: Mood | null = null
+  private beds: Beds | null = null
+  /** Clean landings in a row: the bell climbs with them. */
+  private streak = 0
+  private turn = 0
+  private intensity = 0.15
+  private danger = 0
+  private work = 0
+  private lastRpm = 0
+  private checkpoints = 0
 
-  constructor(context: () => AudioContext | null, enabled: () => boolean) {
-    this.context = context
-    this.enabled = enabled
+  constructor(band: Band | null) {
+    this.band = band
   }
 
-  /** The context, set up on first use; null with sound off or no Web Audio. */
-  private ready(): AudioContext | null {
-    if (!this.enabled()) return null
-    if (this.ctx) return this.ctx
-    const ctx = this.context()
-    if (!ctx) return null
-    this.ctx = ctx
-    const compressor = ctx.createDynamicsCompressor()
-    compressor.threshold.value = -14
-    compressor.ratio.value = 4
-    const master = ctx.createGain()
-    master.gain.value = 0.7
-    master.connect(compressor).connect(ctx.destination)
-    this.master = master
-    const buffer = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate)
-    const data = buffer.getChannelData(0)
-    let seed = 12345
-    for (let i = 0; i < data.length; i++) {
-      seed = (seed * 1103515245 + 12345) >>> 0
-      data[i] = (seed / 4294967296) * 2 - 1
+  static of(arcade: Arcade): Sound {
+    return new Sound(Music.of(arcade, SCORE))
+  }
+
+  /** Where the game is now: only a change goes on to the score. */
+  state(mood: Mood): void {
+    if (mood === this.at) return
+    this.at = mood
+    this.band?.to(mood)
+  }
+
+  /** For what means no particular height: it turns, so nothing is the same three times running. */
+  private hand(name: Effect, weight: number): void {
+    this.turn = (this.turn + 1) % 5
+    this.band?.sound(name, { degree: [0, 1, 0, 2, 1][this.turn] as number, weight })
+  }
+
+  /** Each frame of a run: `progress` is how far along the track. */
+  frame(sim: Sim, input: number, progress = 0, dt = 1 / 60): void {
+    const band = this.band
+    if (!band) return
+    if (sim.status !== "running" && sim.status !== "ready") {
+      this.hush()
+      return
     }
-    this.noise = buffer
-    return ctx
+    const v = sim.vehicle
+    const ch = sim.chassis
+    const spin = (Math.abs(sim.wheels[0].w) + Math.abs(sim.wheels[1].w)) / 2
+    const spinRpm = (spin * (v.wheelRadius[0] as number)) / v.topSpeed
+    const speed = Math.sqrt(ch.vx * ch.vx + ch.vy * ch.vy)
+    const groundRpm = speed / v.topSpeed
+    const airborne = sim.wheelAir > 4
+    const boosting = sim.boost > 0
+    // In the air the band holds where it was.
+    if (!airborne) this.intensity += (0.15 + 0.85 * unit(groundRpm) - this.intensity) * Math.min(1, dt)
+    this.danger = boosting ? 1 : Math.max(0, this.danger - dt / AFTER_BOOST)
+    band.set({ intensity: unit(this.intensity), danger: this.danger > 0 ? 1 : 0, progress: unit(progress) })
+    const rpm = Math.min(1.5, airborne ? spinRpm : groundRpm + 0.3 * Math.max(0, spinRpm - groundRpm))
+    this.drive(rpm, (input & GAS) !== 0 ? 1 : 0, Math.max(sim.slip[0], sim.slip[1]), speed, airborne, boosting)
   }
 
-  private loopNoise(ctx: AudioContext): AudioBufferSourceNode {
-    const source = ctx.createBufferSource()
-    source.buffer = this.noise
-    source.loop = true
-    return source
-  }
-
-  private ensureBeds(ctx: AudioContext): void {
-    if (this.engine || !this.master) return
+  private ensureBeds(): Beds | null {
+    if (this.beds) return this.beds
+    const desk = this.band?.desk()
+    if (!desk) return null
+    const { ctx, effects } = desk
+    const out = ctx.createGain()
+    out.gain.value = UNDER
+    out.connect(effects)
     // Engine: a saw and a square an octave down, soft-clipped, filtered, with a putt.
     const osc1 = ctx.createOscillator()
     osc1.type = "sawtooth"
@@ -66,10 +117,7 @@ export class Sound {
     osc2.type = "square"
     const shaper = ctx.createWaveShaper()
     const curve = new Float32Array(256)
-    for (let i = 0; i < 256; i++) {
-      const x = (i / 255) * 2 - 1
-      curve[i] = Math.tanh(x * 2.2)
-    }
+    for (let i = 0; i < 256; i++) curve[i] = Math.tanh(((i / 255) * 2 - 1) * 2.2)
     shaper.curve = curve
     const filter = ctx.createBiquadFilter()
     filter.type = "lowpass"
@@ -89,242 +137,130 @@ export class Sound {
     mix2.gain.value = 0.35
     osc1.connect(mix1).connect(shaper)
     osc2.connect(mix2).connect(shaper)
-    shaper.connect(filter).connect(puttGain).connect(gain).connect(this.master)
-    osc1.start()
-    osc2.start()
-    putt.start()
-    this.engine = { osc1, osc2, filter, gain, putt, puttDepth }
+    shaper.connect(filter).connect(puttGain).connect(gain).connect(out)
+    for (const o of [osc1, osc2, putt]) o.start()
 
-    const tyreSource = this.loopNoise(ctx)
-    const tyreFilter = ctx.createBiquadFilter()
-    tyreFilter.type = "bandpass"
-    tyreFilter.frequency.value = 1100
-    tyreFilter.Q.value = 0.9
-    const tyreGain = ctx.createGain()
-    tyreGain.gain.value = 0
-    tyreSource.connect(tyreFilter).connect(tyreGain).connect(this.master)
-    tyreSource.start()
-    this.tyre = { filter: tyreFilter, gain: tyreGain }
-
-    const windSource = this.loopNoise(ctx)
-    const windFilter = ctx.createBiquadFilter()
-    windFilter.type = "lowpass"
-    windFilter.frequency.value = 500
-    const windGain = ctx.createGain()
-    windGain.gain.value = 0
-    windSource.connect(windFilter).connect(windGain).connect(this.master)
-    windSource.start()
-    this.wind = { filter: windFilter, gain: windGain }
+    const buffer = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate)
+    const data = buffer.getChannelData(0)
+    let seed = 12345
+    for (let i = 0; i < data.length; i++) {
+      seed = (seed * 1103515245 + 12345) >>> 0
+      data[i] = (seed / 4294967296) * 2 - 1
+    }
+    const noise = (type: BiquadFilterType, frequency: number, q: number) => {
+      const source = ctx.createBufferSource()
+      source.buffer = buffer
+      source.loop = true
+      const f = ctx.createBiquadFilter()
+      f.type = type
+      f.frequency.value = frequency
+      f.Q.value = q
+      const g = ctx.createGain()
+      g.gain.value = 0
+      source.connect(f).connect(g).connect(out)
+      source.start()
+      return { filter: f, gain: g }
+    }
+    this.beds = { osc1, osc2, putt, filter, gain, tyre: noise("bandpass", 1100, 0.9).gain, wind: noise("lowpass", 500, 0.7) }
+    return this.beds
   }
 
-  /** Each frame while driving. rpm and throttle 0..1; slip and speed in m/s. */
-  drive(rpm: number, throttle: number, slip: number, speed: number, airborne: boolean, boosting: boolean): void {
-    const ctx = this.ready()
-    if (!ctx) return
-    this.ensureBeds(ctx)
-    const at = ctx.currentTime
-    const e = this.engine
-    if (e) {
-      const f = 40 + rpm * 110 + (boosting ? 25 : 0)
-      e.osc1.frequency.setTargetAtTime(f, at, 0.05)
-      e.osc2.frequency.setTargetAtTime(f / 2, at, 0.05)
-      e.putt.frequency.setTargetAtTime(f / 4, at, 0.05)
-      e.filter.frequency.setTargetAtTime(300 + rpm * 1400 + throttle * 600, at, 0.06)
-      e.gain.gain.setTargetAtTime(0.05 + throttle * 0.07 + rpm * 0.04, at, 0.08)
-    }
-    if (this.tyre) {
-      const hiss = airborne ? 0 : Math.min(1, Math.max(0, (slip - 1.5) / 8))
-      this.tyre.gain.gain.setTargetAtTime(hiss * 0.12, at, 0.05)
-    }
-    if (this.wind) {
-      const w = Math.min(1, speed / 26)
-      this.wind.gain.gain.setTargetAtTime(w * w * (airborne ? 0.22 : 0.09), at, 0.1)
-      this.wind.filter.frequency.setTargetAtTime(300 + w * 900, at, 0.1)
-    }
+  /** The engine follows the wheels, tyres hiss with slip, wind rises with speed. rpm and throttle 0 to 1. */
+  private drive(rpm: number, throttle: number, slip: number, speed: number, airborne: boolean, boosting: boolean): void {
+    const b = this.ensureBeds()
+    if (!b) return
+    const at = b.osc1.context.currentTime
+    const f = IDLE * (1 + rpm) + (boosting ? 12 : 0)
+    b.osc1.frequency.setTargetAtTime(f, at, 0.05)
+    b.osc2.frequency.setTargetAtTime(f / 2, at, 0.05)
+    b.putt.frequency.setTargetAtTime(f / 4, at, 0.05)
+    b.filter.frequency.setTargetAtTime(300 + rpm * 1400 + throttle * 600, at, 0.06)
+    // Settled at speed the engine sinks back; it comes up when it works harder.
+    this.work += (Math.abs(rpm - this.lastRpm) * 30 - this.work) * 0.03
+    this.lastRpm = rpm
+    b.gain.gain.setTargetAtTime(0.03 + throttle * 0.04 + rpm * 0.025 + Math.min(1, this.work) * 0.06 + (boosting ? 0.04 : 0), at, 0.12)
+    const hiss = airborne ? 0 : Math.min(1, Math.max(0, (slip - 1.5) / 8))
+    b.tyre.gain.setTargetAtTime(hiss * 0.12, at, 0.05)
+    const w = Math.min(1, speed / 26)
+    b.wind.gain.gain.setTargetAtTime(w * w * (airborne ? 0.22 : 0.09), at, 0.1)
+    b.wind.filter.frequency.setTargetAtTime(300 + w * 900, at, 0.1)
   }
 
-  /**
-   * The beds for this frame of a run. On the ground the engine follows the
-   * buggy's speed, and revs a little higher when the wheels spin faster than
-   * the ground goes by; in the air it follows the free-spinning wheels.
-   * Tyres hiss with slip, wind rises with speed.
-   */
-  frame(sim: Sim, input: number): void {
-    const v = sim.vehicle
-    const ch = sim.chassis
-    if (sim.status !== "running" && sim.status !== "ready") {
-      this.hush()
-      return
-    }
-    const spin = (Math.abs(sim.wheels[0].w) + Math.abs(sim.wheels[1].w)) / 2
-    const spinRpm = (spin * (v.wheelRadius[0] as number)) / v.topSpeed
-    const speed = Math.sqrt(ch.vx * ch.vx + ch.vy * ch.vy)
-    const groundRpm = speed / v.topSpeed
-    const airborne = sim.wheelAir > 4
-    const rpm = Math.min(1.5, airborne ? spinRpm : groundRpm + 0.3 * Math.max(0, spinRpm - groundRpm))
-    this.drive(rpm, (input & GAS) !== 0 ? 1 : 0, Math.max(sim.slip[0], sim.slip[1]), speed, airborne, sim.boost > 0)
+  /** Quiet the engine, the tyres and the wind (menus, results). The band plays on. */
+  hush(): void {
+    const b = this.beds
+    if (!b) return
+    const at = b.osc1.context.currentTime
+    for (const g of [b.gain, b.tyre, b.wind.gain]) g.gain.setTargetAtTime(0, at, 0.08)
   }
 
-  /** The one-shot for something that happened in a run. */
+  /** Something happened in a run. */
   event(event: SimEvent): void {
+    const band = this.band
+    if (!band) return
     switch (event.kind) {
       case "land":
-        if (event.air > 0.25) this.thump(Math.min(1, event.impact / 14))
+        if (event.air > 0.25) band.sound("jump-land", { weight: Math.max(0.1, Math.min(1, event.impact / 14)) })
         break
       case "stunt":
-        this.stunt(event.flips + (event.perfect ? 1 : 0))
-        if (event.perfect) this.perfect()
+        this.streak = event.perfect ? this.streak + 1 : 0
+        if (event.flips > 0) band.cue(event.flips > 1 ? "flip-big" : event.back ? "flip" : "flip-front")
+        if (event.perfect) band.sound("perfect", { degree: (this.streak - 1) % 10, weight: Math.min(1, 0.25 + event.air / 3) })
+        break
+      case "gate":
+        band.cue("chest")
         break
       case "crash":
-        this.crash()
+        if (event.why === "gate") {
+          this.latch()
+          break
+        }
+        this.streak = 0
+        band.cue("crash")
         break
       case "respawn":
         this.respawn()
         break
       case "spring":
-        this.spring()
+        this.hand("spring", 0.8)
         break
       case "boost-pad":
-        this.boostPad()
+        this.hand("boost", 0.8)
         break
       case "plank":
-        this.plank()
+        this.hand("plank", 0.5)
         break
       case "checkpoint":
-        this.checkpoint()
+        band.sound("checkpoint", { degree: this.checkpoints % 4, weight: 0.7 })
+        this.checkpoints += 1
         break
       case "finish":
-        this.finish()
+        // It goes on to the results by itself.
+        this.at = "results"
+        band.cue("finish")
         break
     }
   }
 
-  /** Quiet the beds (menus, results). */
-  hush(): void {
-    if (!this.ctx || !this.engine) return
-    const at = this.ctx.currentTime
-    this.engine.gain.gain.setTargetAtTime(0, at, 0.08)
-    this.tyre?.gain.gain.setTargetAtTime(0, at, 0.08)
-    this.wind?.gain.gain.setTargetAtTime(0, at, 0.08)
+  respawn(): void {
+    this.hand("respawn", 0.6)
   }
 
-  // ─── One-shots ───
-
-  private tone(type: OscillatorType, from: number, to: number, seconds: number, volume: number, delay = 0, attack = 0.005): void {
-    const ctx = this.ready()
-    if (!ctx || !this.master) return
-    const at = ctx.currentTime + delay
-    const osc = ctx.createOscillator()
-    const gain = ctx.createGain()
-    osc.type = type
-    osc.frequency.setValueAtTime(from, at)
-    osc.frequency.exponentialRampToValueAtTime(Math.max(20, to), at + seconds)
-    gain.gain.setValueAtTime(0.0001, at)
-    gain.gain.exponentialRampToValueAtTime(volume, at + attack)
-    gain.gain.exponentialRampToValueAtTime(0.0001, at + seconds)
-    osc.connect(gain).connect(this.master)
-    osc.start(at)
-    osc.stop(at + seconds + 0.05)
+  /** One star of the results card lights: 0, 1 or 2. */
+  star(which: number): void {
+    this.band?.sound("star", { degree: which * 2, weight: 0.7 + which * 0.15 })
   }
 
-  private burst(seconds: number, type: BiquadFilterType, from: number, to: number, volume: number, delay = 0): void {
-    const ctx = this.ready()
-    if (!ctx || !this.master || !this.noise) return
-    const at = ctx.currentTime + delay
-    const source = ctx.createBufferSource()
-    source.buffer = this.noise
-    const filter = ctx.createBiquadFilter()
-    filter.type = type
-    filter.frequency.setValueAtTime(from, at)
-    filter.frequency.exponentialRampToValueAtTime(Math.max(30, to), at + seconds)
-    const gain = ctx.createGain()
-    gain.gain.setValueAtTime(volume, at)
-    gain.gain.exponentialRampToValueAtTime(0.0001, at + seconds)
-    source.connect(filter).connect(gain).connect(this.master)
-    source.start(at, Math.random() * 0.5)
-    source.stop(at + seconds + 0.05)
-  }
-
-  thump(strength: number): void {
-    const s = Math.min(1, Math.max(0.1, strength))
-    this.tone("sine", 120, 42, 0.16 + s * 0.12, 0.25 + s * 0.35)
-    this.burst(0.12 + s * 0.1, "lowpass", 700, 120, 0.15 + s * 0.3)
-  }
-
-  crash(): void {
-    this.burst(0.32, "lowpass", 2400, 200, 0.45)
-    this.tone("triangle", 420, 140, 0.22, 0.3)
-    this.tone("square", 180, 90, 0.18, 0.08, 0.05)
-  }
-
-  spring(): void {
-    this.tone("sine", 160, 620, 0.32, 0.35)
-    this.tone("triangle", 320, 900, 0.24, 0.12, 0.03)
-  }
-
-  boostPad(): void {
-    this.burst(0.4, "bandpass", 500, 3800, 0.3)
-    this.tone("sawtooth", 220, 660, 0.3, 0.06)
-  }
-
-  stunt(size: number): void {
-    const base = 523.25
-    const steps = Math.min(5, 2 + size)
-    for (let i = 0; i < steps; i++) this.tone("triangle", note(base, i * 2), note(base, i * 2), 0.18, 0.16, i * 0.06)
-  }
-
-  perfect(): void {
-    this.tone("sine", 1318.5, 1318.5, 0.5, 0.2)
-    this.tone("sine", 1975.5, 1975.5, 0.35, 0.1, 0.04)
-  }
-
-  finish(): void {
-    const base = 392
-    const steps = [0, 2, 4, 5]
-    for (let i = 0; i < steps.length; i++) {
-      const step = steps[i] as number
-      this.tone("triangle", note(base, step), note(base, step), 0.32, 0.2, i * 0.09)
-    }
-    this.tone("sine", note(base, 7), note(base, 7), 0.7, 0.16, 0.36)
-    this.burst(0.6, "highpass", 4000, 9000, 0.08, 0.36)
-  }
-
-  /** The results card's stars, one after another, scheduled on the audio clock in one call. */
-  stars(count: number): void {
-    for (let i = 0; i < count; i++) {
-      const f = note(659.25, i * 2)
-      const at = 0.26 + i * 0.22
-      this.tone("sine", f, f, 0.4, 0.22, at)
-      this.tone("triangle", f * 2, f * 2, 0.2, 0.06, at + 0.02)
-    }
-  }
-
-  plank(): void {
-    this.burst(0.18, "bandpass", 700, 300, 0.22)
-    this.tone("square", 110, 70, 0.12, 0.05)
-  }
-
-  checkpoint(): void {
-    this.tone("triangle", 784, 784, 0.16, 0.16)
-    this.tone("triangle", 1046.5, 1046.5, 0.26, 0.16, 0.1)
-  }
-
-  click(): void {
-    this.tone("triangle", 880, 660, 0.06, 0.1)
+  choose(): void {
+    this.hand("choose", 0.5)
   }
 
   chest(): void {
-    for (let i = 0; i < 6; i++) this.tone("sine", note(587.33, i), note(587.33, i), 0.25, 0.12, i * 0.05)
-    this.burst(0.5, "highpass", 3000, 8000, 0.06, 0.1)
+    this.band?.cue("chest")
   }
 
   /** The chest stays shut: a soft wooden knock, never a buzzer. */
   latch(): void {
-    this.tone("triangle", 220, 160, 0.12, 0.08)
-    this.burst(0.08, "lowpass", 900, 300, 0.05)
-  }
-
-  respawn(): void {
-    this.tone("sine", 300, 900, 0.18, 0.12)
+    this.hand("latch", 0.4)
   }
 }

@@ -19,6 +19,7 @@
  * `arcade/games/deepswarm` adapts the arcade kit to this. Nothing here knows
  * the kit, and Dynawalla never constructs one, so its pack is untouched.
  */
+import type { Band } from "./core/band.ts"
 import type { Progress } from "./game/progress.ts"
 import type { Insets } from "./shell.ts"
 
@@ -35,6 +36,8 @@ export type PlaySettings = {
    * check. Never true for a child's run. Absent is false.
    */
   readonly stress?: boolean
+  /** The acceptance check asks the game to play itself, as a middling child would. */
+  readonly pilot?: boolean
   /**
    * The host shows the time left in its own bar, so the game draws no play
    * clock of its own. Absent is false.
@@ -94,6 +97,8 @@ export type PlayHost = {
   endRound(score: number): void
   /** The audio context to play through, which the host pauses; `null` for silence. */
   audio(): AudioContext | null
+  /** A band to play the score and every sound; absent, the game makes its own. */
+  readonly band?: Band
   report(event: PlayReport): void
   /**
    * The child's lasting progress: loaded once, stored after every run. A store

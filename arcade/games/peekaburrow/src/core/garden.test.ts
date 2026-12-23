@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
-import { DOINGS, emptyGarden, flowersToThing, gardenOf, isLoved, LOVES, lovedCount, outToday, propKnown, setOut, THINGS, thingsFor, whereIs } from "./garden.ts"
+import { DOINGS, emptyGarden, flowersToThing, gardenOf, isLoved, LOVES, lovedCount, outToday, propKnown, setOut, THINGS, thingsFor, whereIs, LANDMARKS, landmarksBetween } from "./garden.ts"
 import { FOLK } from "./pictures.ts"
 
 test("every family loves one thing, and no two the same: all twenty can be pleased at once", () => {
@@ -53,4 +53,15 @@ test("a few are out each day, others the next, and no one goes in because someon
   }
   assert.ok(seen.size > 24)
   assert.equal(outToday("2027-02-01", FOLK.map(() => 0)).size, 0)
+})
+
+test("places beside the walk: further and further apart, each passed for the first time once", () => {
+  for (const [i, l] of LANDMARKS.entries()) assert.ok(i === 0 || l.at > (LANDMARKS[i - 1]?.at ?? 0), l.name)
+  assert.equal(new Set(LANDMARKS.map((l) => l.thing)).size, LANDMARKS.length)
+  assert.deepEqual(landmarksBetween(5, 12).map((l) => l.at), [12])
+  assert.deepEqual(landmarksBetween(12, 12), [])
+  // Pair by pair, as in play, none is missed and none comes twice.
+  let told = 0
+  for (let pairs = 1; pairs <= 300; pairs++) told += landmarksBetween(pairs - 1, pairs).length
+  assert.equal(told, LANDMARKS.length)
 })

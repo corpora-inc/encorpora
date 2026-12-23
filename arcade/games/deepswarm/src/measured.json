@@ -1,0 +1,797 @@
+[
+ {
+  "child": "careless",
+  "water": 0,
+  "depth": 1,
+  "dives": 4,
+  "cleared": 0.25,
+  "seconds": 78,
+  "wished": 1,
+  "level": 5.75,
+  "lit": {
+   "darter": 54.25,
+   "drifter": 175.25,
+   "husk": 3.25,
+   "queen": 0.25,
+   "snap": 4.25
+  }
+ },
+ {
+  "child": "careless",
+  "water": 0,
+  "depth": 4,
+  "dives": 4,
+  "cleared": 0,
+  "seconds": 70,
+  "wished": 1,
+  "level": 5,
+  "lit": {
+   "darter": 74.25,
+   "drifter": 124,
+   "snap": 7
+  }
+ },
+ {
+  "child": "careless",
+  "water": 1,
+  "depth": 1,
+  "dives": 4,
+  "cleared": 0.75,
+  "seconds": 85,
+  "wished": 0.75,
+  "level": 6.25,
+  "lit": {
+   "captain": 0.75,
+   "darter": 10.75,
+   "drifter": 61.5,
+   "ribbon": 25.25,
+   "sidle": 87.75,
+   "splitter": 1.75,
+   "sporeling": 4.25
+  }
+ },
+ {
+  "child": "careless",
+  "water": 1,
+  "depth": 4,
+  "dives": 4,
+  "cleared": 0,
+  "seconds": 59,
+  "wished": 0.5,
+  "level": 5.5,
+  "lit": {
+   "darter": 7.75,
+   "drifter": 46.5,
+   "ribbon": 17,
+   "sidle": 50.75
+  }
+ },
+ {
+  "child": "careless",
+  "water": 2,
+  "depth": 1,
+  "dives": 4,
+  "cleared": 0,
+  "seconds": 52,
+  "wished": 0.75,
+  "level": 8.25,
+  "lit": {
+   "darter": 136.75,
+   "mimsy": 83.25,
+   "snap": 25.5,
+   "spitter": 0.25
+  }
+ },
+ {
+  "child": "careless",
+  "water": 2,
+  "depth": 4,
+  "dives": 4,
+  "cleared": 0,
+  "seconds": 28,
+  "wished": 0.5,
+  "level": 5,
+  "lit": {
+   "darter": 73.25,
+   "mimsy": 29.75,
+   "snap": 13.75,
+   "spitter": 1.75
+  }
+ },
+ {
+  "child": "careless",
+  "water": 3,
+  "depth": 1,
+  "dives": 4,
+  "cleared": 0.75,
+  "seconds": 58,
+  "wished": 0.25,
+  "level": 6.25,
+  "lit": {
+   "bellows": 0.75,
+   "drifter": 80.75,
+   "husk": 42,
+   "lancer": 1,
+   "prick": 10,
+   "ribbon": 8.5
+  }
+ },
+ {
+  "child": "careless",
+  "water": 3,
+  "depth": 4,
+  "dives": 4,
+  "cleared": 0,
+  "seconds": 27,
+  "wished": 0,
+  "level": 4,
+  "lit": {
+   "drifter": 52.75,
+   "husk": 18.25,
+   "prick": 6.5,
+   "ribbon": 5
+  }
+ },
+ {
+  "child": "careless",
+  "water": 4,
+  "depth": 1,
+  "dives": 4,
+  "cleared": 0.25,
+  "seconds": 68,
+  "wished": 0.75,
+  "level": 6.25,
+  "lit": {
+   "drifter": 95.5,
+   "glide": 35.25,
+   "leech": 31,
+   "prick": 7.25,
+   "sail": 0.25,
+   "sidle": 9,
+   "snap": 1
+  }
+ },
+ {
+  "child": "careless",
+  "water": 4,
+  "depth": 4,
+  "dives": 4,
+  "cleared": 0,
+  "seconds": 49,
+  "wished": 0.5,
+  "level": 5,
+  "lit": {
+   "drifter": 59.25,
+   "glide": 21.25,
+   "leech": 32,
+   "sidle": 12,
+   "snap": 1.25
+  }
+ },
+ {
+  "child": "careless",
+  "water": 5,
+  "depth": 1,
+  "dives": 4,
+  "cleared": 0,
+  "seconds": 48,
+  "wished": 0,
+  "level": 5.75,
+  "lit": {
+   "drifter": 27.25,
+   "glide": 0.25,
+   "glimmer": 35,
+   "mimsy": 27,
+   "prick": 0.5
+  }
+ },
+ {
+  "child": "careless",
+  "water": 5,
+  "depth": 4,
+  "dives": 4,
+  "cleared": 0,
+  "seconds": 28,
+  "wished": 0,
+  "level": 4.25,
+  "lit": {
+   "drifter": 15.75,
+   "glide": 0.75,
+   "glimmer": 23.5,
+   "mimsy": 15.5,
+   "prick": 0.75
+  }
+ },
+ {
+  "child": "careless",
+  "water": 6,
+  "depth": 1,
+  "dives": 4,
+  "cleared": 0.25,
+  "seconds": 66,
+  "wished": 0.25,
+  "level": 7.5,
+  "lit": {
+   "flutter": 99,
+   "glide": 2.75,
+   "leech": 13,
+   "lop": 60.5,
+   "mimsy": 0.5,
+   "mooncalf": 0.25
+  }
+ },
+ {
+  "child": "careless",
+  "water": 6,
+  "depth": 4,
+  "dives": 4,
+  "cleared": 0,
+  "seconds": 34,
+  "wished": 0.25,
+  "level": 4.75,
+  "lit": {
+   "flutter": 50.25,
+   "glide": 2,
+   "leech": 7,
+   "lop": 30.25
+  }
+ },
+ {
+  "child": "middling",
+  "water": 0,
+  "depth": 1,
+  "dives": 4,
+  "cleared": 1,
+  "seconds": 300,
+  "wished": 1,
+  "level": 13.25,
+  "lit": {
+   "bellows": 0.25,
+   "darter": 310.5,
+   "drifter": 733.5,
+   "glimmer": 3,
+   "husk": 66,
+   "oldlamp": 0.25,
+   "prick": 1.75,
+   "queen": 1,
+   "sail": 0.75,
+   "snap": 7,
+   "splitter": 67.75,
+   "sporeling": 201.75
+  }
+ },
+ {
+  "child": "middling",
+  "water": 0,
+  "depth": 4,
+  "dives": 4,
+  "cleared": 1,
+  "seconds": 265,
+  "wished": 1,
+  "level": 12.75,
+  "lit": {
+   "darter": 334.75,
+   "drifter": 585.25,
+   "husk": 59,
+   "queen": 1.25,
+   "sail": 0.25,
+   "snap": 13.75,
+   "splitter": 53.75,
+   "sporeling": 159
+  }
+ },
+ {
+  "child": "middling",
+  "water": 1,
+  "depth": 1,
+  "dives": 4,
+  "cleared": 1,
+  "seconds": 280,
+  "wished": 1,
+  "level": 12.25,
+  "lit": {
+   "bellows": 0.25,
+   "captain": 1,
+   "darter": 136.5,
+   "drifter": 196,
+   "glimmer": 5.75,
+   "inkwell": 0.25,
+   "oldlamp": 0.5,
+   "ribbon": 150.75,
+   "sidle": 327.25,
+   "splitter": 52.75,
+   "sporeling": 154.25
+  }
+ },
+ {
+  "child": "middling",
+  "water": 1,
+  "depth": 4,
+  "dives": 4,
+  "cleared": 0.75,
+  "seconds": 248,
+  "wished": 1,
+  "level": 10.5,
+  "lit": {
+   "bellows": 0.25,
+   "captain": 0.75,
+   "darter": 102.75,
+   "drifter": 165,
+   "prick": 1,
+   "ribbon": 95.5,
+   "sail": 0.25,
+   "sidle": 176.75,
+   "splitter": 30,
+   "sporeling": 88.25
+  }
+ },
+ {
+  "child": "middling",
+  "water": 2,
+  "depth": 1,
+  "dives": 4,
+  "cleared": 0.5,
+  "seconds": 256,
+  "wished": 0.75,
+  "level": 13.25,
+  "lit": {
+   "darter": 461,
+   "drifter": 27.75,
+   "inkwell": 0.5,
+   "leech": 83.5,
+   "mimsy": 377.25,
+   "queen": 0.25,
+   "sidle": 81.5,
+   "snap": 17.25,
+   "spitter": 51
+  }
+ },
+ {
+  "child": "middling",
+  "water": 2,
+  "depth": 4,
+  "dives": 4,
+  "cleared": 0,
+  "seconds": 176,
+  "wished": 1,
+  "level": 9.25,
+  "lit": {
+   "darter": 363.75,
+   "leech": 66.25,
+   "mimsy": 253.5,
+   "sidle": 22.25,
+   "snap": 14.25,
+   "spitter": 15.25
+  }
+ },
+ {
+  "child": "middling",
+  "water": 3,
+  "depth": 1,
+  "dives": 4,
+  "cleared": 1,
+  "seconds": 130,
+  "wished": 1,
+  "level": 9.75,
+  "lit": {
+   "bellows": 1,
+   "captain": 0.25,
+   "drifter": 155.75,
+   "husk": 94.25,
+   "lancer": 20.75,
+   "oldlamp": 0.25,
+   "prick": 27.25,
+   "ribbon": 52.75,
+   "sail": 0.25,
+   "spitter": 2.25
+  }
+ },
+ {
+  "child": "middling",
+  "water": 3,
+  "depth": 4,
+  "dives": 4,
+  "cleared": 0.25,
+  "seconds": 80,
+  "wished": 0.75,
+  "level": 6.25,
+  "lit": {
+   "bellows": 0.25,
+   "drifter": 99.75,
+   "husk": 46.5,
+   "lancer": 12.5,
+   "prick": 17,
+   "ribbon": 37,
+   "spitter": 1.75
+  }
+ },
+ {
+  "child": "middling",
+  "water": 4,
+  "depth": 1,
+  "dives": 4,
+  "cleared": 1,
+  "seconds": 115,
+  "wished": 0.75,
+  "level": 8.5,
+  "lit": {
+   "drifter": 161.5,
+   "glide": 42.25,
+   "lancer": 15.25,
+   "leech": 78,
+   "prick": 10,
+   "sail": 1,
+   "sidle": 34,
+   "snap": 2.25
+  }
+ },
+ {
+  "child": "middling",
+  "water": 4,
+  "depth": 4,
+  "dives": 4,
+  "cleared": 0.25,
+  "seconds": 77,
+  "wished": 0.75,
+  "level": 6.5,
+  "lit": {
+   "drifter": 74,
+   "glide": 24,
+   "lancer": 7.25,
+   "leech": 54.25,
+   "sail": 0.25,
+   "sidle": 23.75,
+   "snap": 1
+  }
+ },
+ {
+  "child": "middling",
+  "water": 5,
+  "depth": 1,
+  "dives": 4,
+  "cleared": 0.75,
+  "seconds": 117,
+  "wished": 0.5,
+  "level": 9,
+  "lit": {
+   "drifter": 76,
+   "glide": 4,
+   "glimmer": 66.75,
+   "mimsy": 79,
+   "oldlamp": 0.75,
+   "prick": 4.75,
+   "sail": 0.25,
+   "spitter": 1.25
+  }
+ },
+ {
+  "child": "middling",
+  "water": 5,
+  "depth": 4,
+  "dives": 4,
+  "cleared": 0.5,
+  "seconds": 103,
+  "wished": 0.5,
+  "level": 7.75,
+  "lit": {
+   "drifter": 51.75,
+   "glide": 4.25,
+   "glimmer": 68.75,
+   "mimsy": 61.75,
+   "oldlamp": 0.5,
+   "prick": 4.25,
+   "spitter": 6.5
+  }
+ },
+ {
+  "child": "middling",
+  "water": 6,
+  "depth": 1,
+  "dives": 4,
+  "cleared": 0.5,
+  "seconds": 221,
+  "wished": 1,
+  "level": 14.75,
+  "lit": {
+   "bellows": 0.25,
+   "drifter": 22.5,
+   "flutter": 357.25,
+   "glide": 31.5,
+   "leech": 126.5,
+   "lop": 333.75,
+   "mimsy": 88,
+   "mooncalf": 0.5,
+   "queen": 0.5
+  }
+ },
+ {
+  "child": "middling",
+  "water": 6,
+  "depth": 4,
+  "dives": 4,
+  "cleared": 0.5,
+  "seconds": 163,
+  "wished": 1,
+  "level": 11.5,
+  "lit": {
+   "flutter": 218.75,
+   "glide": 9.25,
+   "leech": 71,
+   "lop": 146.25,
+   "mimsy": 52.25,
+   "mooncalf": 0.5
+  }
+ },
+ {
+  "child": "careful",
+  "water": 0,
+  "depth": 1,
+  "dives": 4,
+  "cleared": 0.75,
+  "seconds": 300,
+  "wished": 1,
+  "level": 8.5,
+  "lit": {
+   "captain": 0.25,
+   "darter": 266.5,
+   "drifter": 354.25,
+   "husk": 10.25,
+   "queen": 0.75,
+   "sail": 0.25,
+   "snap": 3.5,
+   "splitter": 15.5,
+   "sporeling": 45
+  }
+ },
+ {
+  "child": "careful",
+  "water": 0,
+  "depth": 4,
+  "dives": 4,
+  "cleared": 0.25,
+  "seconds": 300,
+  "wished": 1,
+  "level": 6.75,
+  "lit": {
+   "bellows": 0.25,
+   "darter": 470.25,
+   "drifter": 206.75,
+   "husk": 12.25,
+   "queen": 0.25,
+   "snap": 4.75,
+   "splitter": 11.25,
+   "sporeling": 33
+  }
+ },
+ {
+  "child": "careful",
+  "water": 1,
+  "depth": 1,
+  "dives": 4,
+  "cleared": 1,
+  "seconds": 300,
+  "wished": 1,
+  "level": 9,
+  "lit": {
+   "captain": 1.25,
+   "darter": 88,
+   "drifter": 145.5,
+   "glimmer": 1.75,
+   "oldlamp": 0.5,
+   "ribbon": 80.75,
+   "sail": 0.25,
+   "sidle": 141.5,
+   "splitter": 14.25,
+   "sporeling": 41.5
+  }
+ },
+ {
+  "child": "careful",
+  "water": 1,
+  "depth": 4,
+  "dives": 4,
+  "cleared": 1,
+  "seconds": 291,
+  "wished": 1,
+  "level": 6.75,
+  "lit": {
+   "captain": 1.5,
+   "darter": 150.25,
+   "drifter": 57,
+   "ribbon": 14,
+   "sidle": 70.5,
+   "splitter": 4.75,
+   "sporeling": 12
+  }
+ },
+ {
+  "child": "careful",
+  "water": 2,
+  "depth": 1,
+  "dives": 4,
+  "cleared": 0,
+  "seconds": 300,
+  "wished": 0.75,
+  "level": 7.5,
+  "lit": {
+   "darter": 338.5,
+   "leech": 68.5,
+   "mimsy": 245.25,
+   "sidle": 4.25,
+   "snap": 6.25,
+   "spitter": 1
+  }
+ },
+ {
+  "child": "careful",
+  "water": 2,
+  "depth": 4,
+  "dives": 4,
+  "cleared": 0,
+  "seconds": 300,
+  "wished": 0.75,
+  "level": 5.25,
+  "lit": {
+   "darter": 237,
+   "leech": 49.75,
+   "mimsy": 146.25,
+   "sidle": 2.75,
+   "snap": 6.75,
+   "spitter": 1.75
+  }
+ },
+ {
+  "child": "careful",
+  "water": 3,
+  "depth": 1,
+  "dives": 4,
+  "cleared": 1,
+  "seconds": 247,
+  "wished": 1,
+  "level": 8.5,
+  "lit": {
+   "bellows": 1.25,
+   "captain": 0.25,
+   "drifter": 146.75,
+   "husk": 58.75,
+   "lancer": 38.25,
+   "oldlamp": 0.25,
+   "prick": 12.75,
+   "ribbon": 52,
+   "sail": 0.5,
+   "spitter": 9
+  }
+ },
+ {
+  "child": "careful",
+  "water": 3,
+  "depth": 4,
+  "dives": 4,
+  "cleared": 0.5,
+  "seconds": 108,
+  "wished": 0.75,
+  "level": 4.75,
+  "lit": {
+   "bellows": 0.5,
+   "drifter": 95.75,
+   "husk": 24.75,
+   "lancer": 19.25,
+   "prick": 7.25,
+   "ribbon": 37.75,
+   "spitter": 3.5
+  }
+ },
+ {
+  "child": "careful",
+  "water": 4,
+  "depth": 1,
+  "dives": 4,
+  "cleared": 1,
+  "seconds": 180,
+  "wished": 1,
+  "level": 8,
+  "lit": {
+   "captain": 0.25,
+   "drifter": 124.75,
+   "glide": 39.5,
+   "lancer": 25.5,
+   "leech": 86.75,
+   "prick": 3.75,
+   "queen": 0.25,
+   "sail": 1.25,
+   "sidle": 17.5,
+   "snap": 5.5
+  }
+ },
+ {
+  "child": "careful",
+  "water": 4,
+  "depth": 4,
+  "dives": 4,
+  "cleared": 0.5,
+  "seconds": 109,
+  "wished": 1,
+  "level": 4.5,
+  "lit": {
+   "drifter": 31.5,
+   "glide": 17.5,
+   "lancer": 10.25,
+   "leech": 60.25,
+   "sail": 0.75,
+   "sidle": 3.5,
+   "snap": 1.5
+  }
+ },
+ {
+  "child": "careful",
+  "water": 5,
+  "depth": 1,
+  "dives": 4,
+  "cleared": 0.75,
+  "seconds": 299,
+  "wished": 0.75,
+  "level": 7.75,
+  "lit": {
+   "bellows": 0.25,
+   "drifter": 58.5,
+   "glide": 1.75,
+   "glimmer": 33.25,
+   "mimsy": 200.25,
+   "oldlamp": 0.75,
+   "prick": 3,
+   "spitter": 4
+  }
+ },
+ {
+  "child": "careful",
+  "water": 5,
+  "depth": 4,
+  "dives": 4,
+  "cleared": 0,
+  "seconds": 235,
+  "wished": 0.5,
+  "level": 4.5,
+  "lit": {
+   "drifter": 17.25,
+   "glide": 3.5,
+   "glimmer": 22.75,
+   "mimsy": 106.25,
+   "prick": 1.5,
+   "spitter": 1.25
+  }
+ },
+ {
+  "child": "careful",
+  "water": 6,
+  "depth": 1,
+  "dives": 4,
+  "cleared": 0,
+  "seconds": 300,
+  "wished": 1,
+  "level": 9.25,
+  "lit": {
+   "flutter": 170.75,
+   "glide": 11.5,
+   "leech": 99,
+   "lop": 95,
+   "mimsy": 82.25
+  }
+ },
+ {
+  "child": "careful",
+  "water": 6,
+  "depth": 4,
+  "dives": 4,
+  "cleared": 0,
+  "seconds": 292,
+  "wished": 1,
+  "level": 7.25,
+  "lit": {
+   "flutter": 81,
+   "glide": 5.5,
+   "leech": 73.75,
+   "lop": 43.5,
+   "mimsy": 83.5
+  }
+ }
+]

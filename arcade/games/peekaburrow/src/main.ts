@@ -2,6 +2,7 @@
 
 import { connect } from "../../../kit/src/index.ts"
 import { startPeekaburrow } from "./game/app.ts"
+import "../../../parts/shell/shell.css"
 import "./style.css"
 
 const root = document.getElementById("app")

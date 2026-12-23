@@ -11,6 +11,7 @@
     "test:lesson-film-ui": "tsx scripts/verify-lesson-film-ui.ts",
     "test:film-flag-ui": "tsx scripts/verify-film-flag-ui.ts",
     "test:arcade-ui": "tsx scripts/verify-arcade-ui.ts",
+    "preview:arcade": "scripts/arcade-preview.sh",
     "test:public-arcade-ui": "tsx scripts/verify-public-arcade-ui.ts",
     "test:game-turn-ui": "tsx scripts/verify-game-turn-ui.ts",
     "test:game-idle-ui": "tsx scripts/verify-game-idle-ui.ts",
