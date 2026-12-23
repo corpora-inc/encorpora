@@ -4,15 +4,16 @@
 
 import type { LevelRef } from "../levels.ts"
 import { EndlessGrower, emptyWorld, type Way } from "../sim/endless.ts"
-import { dropAhead, flight, HIT, missOf } from "../sim/aim.ts"
+import { type Moment, momentOf } from "../sim/aim.ts"
 import { learner, pilot, steady } from "../sim/pilot.ts"
-import { DT, GRAVITY, HERO_R, MIST_Y, Sim, type SimEvent } from "../sim/sim.ts"
-import { tonight } from "../sim/tonight.ts"
+import { callOf, DT, GRAVITY, HERO_R, MIST_Y, Sim, type SimEvent } from "../sim/sim.ts"
+import { type Special, tonight } from "../sim/tonight.ts"
 import { buildWorld, type Drop } from "../sim/world.ts"
 import type { Backdrop } from "./backdrop.ts"
 import { Camera, type Frame } from "./camera.ts"
 import { type HeroLook, type Pose, restPose } from "./hero.ts"
 import { Caller } from "./calls.ts"
+import { placeOf } from "./friend.ts"
 import { P, type ParticleKind, Particles } from "./particles.ts"
 import { type HeroDraw, render } from "./render.ts"
 import { type Sound, stepOf } from "./sound.ts"
@@ -22,7 +23,7 @@ export type RunKind =
   | { readonly kind: "level"; readonly level: LevelRef }
   | { readonly kind: "endless"; readonly seed: number; /** The places flown through, in turn, and the ways to swing met so far. */ readonly places: readonly Look[]; readonly ways: readonly Way[] }
   /** Tonight's garden. */
-  | { readonly kind: "night"; readonly day: string; readonly look: Look; readonly ways: readonly Way[] }
+  | { readonly kind: "night"; readonly day: string; readonly special?: Special | null; readonly look: Look; readonly ways: readonly Way[] }
   /** The flight behind the title and menus: the pilot plays, nothing counts. */
   | { readonly kind: "attract"; readonly seed: number; readonly look: Look }
   /** The stress check: endless at its hardest, the pilot flying, particles full. */
@@ -127,17 +128,27 @@ export class Run {
   friend: Friend = FRIENDS[0] as Friend
   private fx = 0
   private fy = 0
-  /** That line, and whether it meets the drop. */
-  aim: { readonly path: readonly { x: number; y: number }[]; readonly hits: boolean } | null = null
+  /** The flight to the drop ahead; `now`: let go. Before that, how near the moment is, 0..1. */
+  aim: { readonly path: readonly { readonly x: number; readonly y: number }[]; readonly now: boolean; readonly near: number; readonly drop: number } | null = null
+  private moment: Moment | null = null
+  private lookAgain = 0
+  private told = 0
+  /** The flight is held still, until a child coming back to it presses. `on`: Bobbin hangs on a vine; `off`: in the air. */
+  waiting: "on" | "off" | null = null
+  /** Seconds a press that woke the flight in the air is not yet a catch. */
+  private waking = 0
   /** Turns of what is seen often, so that it never looks the same twice running. */
-  private catches = 0
-  private spins = 0
-  private spinKind = 0
-  private pops = 0
+  private catchWay = 0
+  private fallWay = 0
+  private spinWay = 0
+  /** Turns, and how much of a wiggle is in it. */
+  private spinTurns = 1
+  private spinRock = 0
   /** Metres the lantern has risen with Bobbin in it. */
   private lift = 0
 
-  constructor(kind: RunKind, hero: HeroLook, glow: Glow, hooks: RunHooks, sound: Sound, settings: Settings, trail: Trail = TRAILS[0] as Trail) {
+  constructor(kind: RunKind, hero: HeroLook, glow: Glow, hooks: RunHooks, sound: Sound, settings: Settings, trail: Trail = TRAILS[0] as Trail, had = 1000) {
+    const call = callOf(had)
     this.trail = trail
     this.kind = kind
     this.hero = hero
@@ -148,10 +159,10 @@ export class Run {
     this.places = kind.kind === "endless" && kind.places.length > 0 ? kind.places : []
     if (kind.kind === "night") {
       this.look = kind.look
-      this.sim = new Sim(tonight(kind.day, kind.ways), { respawn: true })
+      this.sim = new Sim(tonight(kind.day, kind.ways, kind.special ?? null), { respawn: true, call })
     } else if (kind.kind === "level") {
       this.look = kind.level.worldData.look
-      this.sim = new Sim(buildWorld(kind.level.data), { respawn: true })
+      this.sim = new Sim(buildWorld(kind.level.data), { respawn: true, call })
     } else {
       this.look = kind.kind === "attract" ? kind.look : kind.kind === "stress" ? "peaks" : (this.places[0] ?? "falls")
       const start = kind.kind === "stress" ? STRESS_START : kind.kind === "attract" ? 300 : 0
@@ -183,7 +194,7 @@ export class Run {
 
   /** Let a simulated child fly it (`settings.pilot`). */
   flySelf(seed: number, better: boolean): void {
-    this.self = better ? steady(seed, 0.95) : learner(seed, 0.7)
+    this.self = better ? steady(seed, 0.95) : learner(seed, 0.8)
   }
 
   /** The place at `x`, for Endless. */
@@ -220,7 +231,38 @@ export class Run {
     this.sound.respawn()
   }
 
+  /** The lantern on the screen: its middle, and half its height, in pixels. */
+  lanternAt(frame: Frame): [number, number, number] {
+    const f = this.sim.world.finish
+    const { x, y, ppm } = this.camera
+    if (!f) return [0, 0, 0]
+    return [(f.x + 1.6 - x) * ppm + frame.width / 2, frame.height / 2 - (f.y + this.lift - y) * ppm, 1.6 * ppm]
+  }
+
+  /** Coming back from a menu or a pause: in flight, everything stays as it was until the child is ready and presses. */
+  holdStill(): void {
+    if (this.piloted || this.self || autopilot(this.sim) !== null) return
+    const { mode } = this.sim
+    if (mode === "swing") this.waiting = "on"
+    else if (mode === "air") this.waiting = "off"
+  }
+
   update(dt: number, hold: boolean, frame: Frame): void {
+    if (this.waiting !== null) {
+      if (!hold) {
+        // Only Bobbin breathes, and the sky.
+        this.time += dt
+        this.feel(dt, this.drawX, this.drawY)
+        return
+      }
+      // On the vine the press is the hand that held it. In the air it only sets things going, unless it stays down.
+      this.waking = this.waiting === "off" ? 0.14 : 0
+      this.waiting = null
+    }
+    if (this.waking > 0) {
+      this.waking -= dt
+      hold = false
+    }
     const calm = this.settings.calm()
     this.particles.calm = calm
     let scale = 1
@@ -254,7 +296,7 @@ export class Run {
     if (this.sim.mode === "done") {
       this.arrival = Math.min(1, this.arrival + step / 1.2)
       // The lantern where a card will leave it in sight: high on an upright screen, to the left on a wide one.
-      this.camera.stage = frame.height > frame.width ? [0.5, frame.height < 620 ? 0.2 : 0.27] : [0.27, 0.46]
+      this.camera.stage = frame.height > frame.width ? [0.5, frame.height < 620 ? 0.2 : 0.27] : frame.height < 460 ? [0.12, 0.52] : [0.27, 0.46]
       // On a tall screen the lantern carries Bobbin up into the sky, the ground still in sight below.
       const rise = this.camera.liftTo(frame, this.sim.world.finish?.y ?? 0)
       if (calm && this.lift !== rise) {
@@ -271,14 +313,21 @@ export class Run {
     this.aim = this.teachAim ? this.aimNow() : null
     this.camera.follow(frame, dt, hx, hy, this.sim.vx, this.sim.vy, calm)
     this.feel(dt, hx, hy)
-    // The friend keeps a little behind and above, bobbing, and catches up.
-    const bx = hx - 1.7
-    const by = hy + 0.9 + Math.sin(this.time * 3.1) * 0.25
+    // The friend dances round Bobbin in its own way; one that points flies out to a moon drop ahead and circles it.
+    const [ox, oy] = placeOf(this.friend.manner, this.time, Math.hypot(this.sim.vx, this.sim.vy))
+    let bx = hx + ox
+    let by = hy + oy
+    const seen = this.friend.does === "point" ? this.sim.world.drops.find((d) => !d.taken && !d.owned && d.x > hx + 1 && d.x < hx + 13) : undefined
+    if (seen) {
+      bx = seen.x + Math.cos(this.time * 5) * 1.2
+      by = seen.y + Math.sin(this.time * 5) * 1
+    }
+    if (this.friend.kind !== null && this.friend.does === "glow" && !calm && this.particles.rand() < dt * 10) this.particles.spawn(P.star, this.fx, this.fy, 0, -0.4, 0.9, 0.16, this.friend.light, 0)
     if (Math.abs(bx - this.fx) > 14 || this.fx === 0) {
       this.fx = bx
       this.fy = by
     }
-    const near = Math.min(1, step * 5)
+    const near = Math.min(1, step * (this.friend.manner === "ride" && !seen ? 16 : 5))
     this.fx += (bx - this.fx) * near
     this.fy += (by - this.fy) * near
     this.particles.update(step, GRAVITY * 0.25)
@@ -295,13 +344,33 @@ export class Run {
 
   private aimNow(): Run["aim"] {
     const s = this.sim
-    // From the bottom of the swing on, once the vine has carried Bobbin a little.
-    if (s.mode !== "swing" || !s.anchor || this.vineAge < 0.3 || s.vx <= 0 || s.vy < -2) return null
-    const drop = dropAhead(s.world, s.anchor.x)
-    if (!drop) return null
-    const path = flight(s, s.world, 1.4)
-    const at = path.findIndex((p) => Math.hypot(p.x - drop.x, p.y - drop.y) < HIT)
-    return { path: at >= 0 ? path.slice(0, at + 1) : path, hits: at >= 0 && missOf(path, drop) < HIT }
+    if (s.mode !== "swing") {
+      this.moment = null
+      this.told = 0
+      return null
+    }
+    const { moment } = this
+    if (moment && (s.t > moment.to || s.world.drops.find((d) => d.index === moment.drop)?.taken !== false)) {
+      this.moment = null
+      this.told = 0
+    }
+    if (!this.moment && this.time >= this.lookAgain && this.vineAge > 0.08) {
+      this.lookAgain = this.time + 0.1
+      this.moment = momentOf(s)
+    }
+    const m = this.moment
+    if (!m) return null
+    const left = m.from - s.t
+    // Heard as well: a rise into it, and the note itself.
+    if (this.told === 0 && left < 0.42) {
+      this.told = 1
+      this.sound.nearly()
+    }
+    if (this.told === 1 && left <= 0) {
+      this.told = 2
+      this.sound.now()
+    }
+    return { path: m.path, now: left <= 0, near: Math.max(0, Math.min(1, 1 - left / 0.9)), drop: m.drop }
   }
 
   /** What a score should know of the moment. */
@@ -309,7 +378,7 @@ export class Run {
     const s = this.sim
     const { stage } = this.sound
     const length = s.world.finish?.x ?? 1200
-    const where = { look: this.placeAt(s.x), progress: Math.min(1, Math.max(0, (s.x - this.origin) / length)) }
+    const where = { look: this.placeAt(s.x), progress: Math.min(1, Math.max(0, (s.x - this.origin) / length)), ...(this.kind.kind === "night" ? { night: true } : {}) }
     if (s.mode === "done") {
       if (this.finishedAt >= 0) stage.state("lantern", 0, where)
     } else if (s.mode === "popped" || s.mode === "fallen") stage.state("fall", 0, where)
@@ -339,6 +408,10 @@ export class Run {
           this.song.push({ step: stepOf(e.chain), sweet: this.lastQuality })
           this.lastQuality = 0
           this.sound.attach(e.chain)
+          if (this.friend.kind !== null && this.friend.does === "sing") {
+            p.spawn(P.note, this.fx, this.fy + 0.6, 0.4, 1.6, 0.9, 0.3, this.friend.light, 0)
+            this.sound.friend(e.chain)
+          }
           if (e.chain % 10 === 0) this.hooks.onCall(`${e.chain} swings!`, e.chain >= 10)
         }
         break
@@ -347,8 +420,11 @@ export class Run {
         const quality = e.perfect ? 2 : e.sweet ? 1 : 0
         if (e.sweet) {
           this.spin = 1
-          this.spinKind = this.spins++ % 5
-          this.setMood(this.spinKind % 2 === 0 ? "wow" : "happy", 0.5)
+          // Forward, back, half round and back, twice, not at all; with none, a small or a great wiggle in it: fifteen ways.
+          this.spinWay = this.other(this.spinWay, 5)
+          this.spinTurns = [1, -1, 0.5, 2, 0][this.spinWay] as number
+          this.spinRock = this.spinTurns === 0 ? 0.12 + p.rand() * 0.08 : [0, 0.05, 0.1][Math.floor(p.rand() * 3)] as number
+          this.setMood(p.rand() < 0.6 ? "wow" : "happy", 0.5)
           p.burst(P.spark, s.x, s.y, e.perfect ? 18 : 11, e.perfect ? 9 : 7, 0.6, 0.35, this.glow.colors, 0)
           if (e.perfect) p.spawn(P.ring, s.x, s.y, 0, 0, 0.4, 1.8, this.glow.colors[0] as string)
           // Not every time: the first of a run, then every third.
@@ -361,6 +437,8 @@ export class Run {
       case "fling":
         p.burst(P.petal, e.a.x, e.a.y, 12, 8, 0.8, 0.3, [pal.petal, pal.petalDeep], 0.4)
         this.spin = 1
+        this.spinTurns = 2
+        this.spinRock = 0
         this.setMood("wow", 0.7)
         if (!quiet) {
           this.sound.fling()
@@ -474,53 +552,53 @@ export class Run {
     }
   }
 
-  /** A bloom caught opens in one of six ways. */
-  private bloomOpens(x: number, y: number, pal: Palette): void {
-    const p = this.particles
-    const petals = [pal.petal, pal.petalDeep, pal.core]
-    switch (this.catches++ % 6) {
-      case 0:
-        p.burst(P.petal, x, y, 7, 4, 0.9, 0.3, petals, 0.6)
-        p.spawn(P.ring, x, y, 0, 0, 0.35, 1.2, "#ffffff")
-        break
-      case 1:
-        // A crown of petals, evenly.
-        for (let i = 0; i < 8; i++) p.spawn(P.petal, x, y, Math.cos((i / 8) * Math.PI * 2) * 5, Math.sin((i / 8) * Math.PI * 2) * 5, 0.7, 0.28, petals[i % 3] as string, 0.2)
-        break
-      case 2:
-        p.burst(P.star, x, y, 7, 5, 0.7, 0.24, [pal.core, "#ffffff"], 0)
-        p.spawn(P.ring, x, y, 0, 0, 0.5, 0.8, pal.petal)
-        break
-      case 3:
-        // Pollen falling.
-        for (let i = 0; i < 9; i++) p.spawn(P.fluff, x - 0.8 + i * 0.2, y, (i - 4) * 0.25, 1.2, 1.1, 0.16, pal.core, 0.5)
-        break
-      case 4:
-        p.spawn(P.ring, x, y, 0, 0, 0.35, 0.9, pal.core)
-        p.spawn(P.ring, x, y, 0, 0, 0.55, 1.5, pal.petal)
-        p.burst(P.petal, x, y, 4, 3, 0.9, 0.3, petals, 0.5)
-        break
-      default:
-        // A fountain.
-        for (let i = 0; i < 7; i++) p.spawn(P.petal, x, y + 0.3, (i - 3) * 1.1, 5.5 - Math.abs(i - 3), 1, 0.26, petals[i % 3] as string, 1)
-    }
+  /** One of `n`, never the one before. */
+  private other(last: number, n: number): number {
+    return (last + 1 + Math.floor(this.particles.rand() * (n - 1))) % n
   }
 
-  /** And a fall ends in one of four: nothing more, bubbles, stars going round, a ripple. */
+  /**
+   * A bloom caught opens: how its pieces fly (6), what they are (4) and how
+   * many rings go out (3), each chosen anew: seventy-two ways, and never the
+   * same flight twice running.
+   */
+  private bloomOpens(x: number, y: number, pal: Palette): void {
+    const p = this.particles
+    this.catchWay = this.other(this.catchWay, 6)
+    const [kind, size] = ([[P.petal, 0.3], [P.star, 0.24], [P.fluff, 0.18], [P.bubble, 0.16]] as const)[Math.floor(p.rand() * 4)] as readonly [ParticleKind, number]
+    const colors = kind === P.star ? [pal.core, "#ffffff"] : kind === P.bubble ? ["#ffffff", pal.petal] : [pal.petal, pal.petalDeep, pal.core]
+    const piece = (i: number, vx: number, vy: number, life: number, weight: number) => p.spawn(kind, x, y, vx, vy, life, size * (0.8 + p.rand() * 0.4), colors[i % colors.length] as string, weight)
+    const n = 7 + Math.floor(p.rand() * 4)
+    const turn = p.rand() * Math.PI * 2
+    for (let i = 0; i < n; i++) {
+      const a = turn + (i / n) * Math.PI * 2
+      const side = i - (n - 1) / 2
+      if (this.catchWay === 0) piece(i, Math.cos(a) * (2 + p.rand() * 3), Math.sin(a) * (2 + p.rand() * 3), 0.9, 0.6)
+      else if (this.catchWay === 1) piece(i, Math.cos(a) * 5, Math.sin(a) * 5, 0.7, 0.15)
+      else if (this.catchWay === 2) piece(i, side * 1.1, 5.8 - Math.abs(side) * 0.8, 1, 1)
+      else if (this.catchWay === 3) piece(i, side * 0.35, 0.6 + p.rand(), 1.2, 0.5)
+      else if (this.catchWay === 4) piece(i, Math.cos(a) * (1 + i * 0.6), Math.sin(a) * (1 + i * 0.6), 0.9, 0)
+      else piece(i, (i % 2 === 0 ? 1 : -1) * (3 + p.rand() * 2.5), 0.6 + p.rand() * 1.6, 0.8, 0.5)
+    }
+    const rings = Math.floor(p.rand() * 3)
+    for (let i = 0; i <= rings; i++) p.spawn(P.ring, x, y, 0, 0, 0.35 + i * 0.18, 1 + i * 0.6, [pal.core, "#ffffff", pal.petal][i] as string)
+  }
+
+  /** A fall ends in what came off Bobbin (5 ways), with or without rings (3) and to one side or another: fifteen and more. */
   private fallBursts(x: number, y: number, pal: Palette): void {
     const p = this.particles
-    switch (this.pops++ % 4) {
-      case 1:
-        for (let i = 0; i < 6; i++) p.spawn(P.bubble, x - 1 + i * 0.4, y, (i - 2.5) * 0.4, 2 + (i % 3), 1, 0.2 + (i % 3) * 0.08, "#e8fbff", -0.2)
-        break
-      case 2:
-        for (let i = 0; i < 6; i++) p.spawn(P.star, x + Math.cos(i) * 0.9, y + 1 + Math.sin(i) * 0.4, -Math.sin(i) * 2, Math.cos(i) * 1.2 + 1, 0.8, 0.24, "#ffe9a0", 0)
-        break
-      case 3:
-        p.spawn(P.ring, x, y, 0, 0, 0.5, 1.4, pal.mist)
-        p.spawn(P.ring, x, y, 0, 0, 0.8, 2.2, "#ffffff")
-        break
+    this.fallWay = this.other(this.fallWay, 5)
+    const lean = (p.rand() - 0.5) * 2
+    for (let i = 0; i < 7; i++) {
+      const side = i - 3
+      if (this.fallWay === 0) p.spawn(P.bubble, x + side * 0.4, y, side * 0.4 + lean, 2 + p.rand() * 2, 1, 0.18 + p.rand() * 0.16, "#e8fbff", -0.2)
+      else if (this.fallWay === 1) p.spawn(P.star, x + Math.cos(i) * 0.9, y + 1 + Math.sin(i) * 0.4, -Math.sin(i) * 2 + lean, Math.cos(i) * 1.2 + 1, 0.8, 0.24, "#ffe9a0", 0)
+      else if (this.fallWay === 2) p.spawn(P.fluff, x, y, side * 1.2 + lean, 4 - Math.abs(side), 1, 0.26, this.hero.fur.belly, 0.7)
+      else if (this.fallWay === 3) p.spawn(P.petal, x, y + 0.4, side * 0.8 + lean, 3 + p.rand() * 2, 1.2, 0.24, i % 2 ? pal.petal : pal.petalDeep, 0.5)
+      else p.spawn(P.shard, x + side * 0.3, y + 0.3, side * 1.6, 1.5 + p.rand() * 2.5, 0.7, 0.22, "#ffffff", 0.3)
     }
+    const rings = Math.floor(p.rand() * 3)
+    for (let i = 0; i < rings; i++) p.spawn(P.ring, x, y, 0, 0, 0.5 + i * 0.3, 1.4 + i * 0.8, i ? "#ffffff" : pal.mist)
   }
 
   private setMood(mood: Pose["mood"], seconds: number): void {
@@ -553,8 +631,9 @@ export class Run {
       this.spin = Math.max(0, this.spin - dt / 0.5)
       const t = 1 - this.spin
       const eased = t * t * (3 - 2 * t)
-      // A turn forward, one back, two quick ones, a rock to and fro, a slow roll with a wiggle.
-      const turn = [eased, -eased, eased * 2, Math.sin(t * Math.PI * 2) * 0.16, eased + Math.sin(t * Math.PI * 4) * 0.05][this.spinKind] as number
+      // Half a turn goes there and back; the wiggle dies away with it.
+      const round = this.spinTurns === 0.5 ? Math.sin(t * Math.PI) * 0.45 : eased * this.spinTurns
+      const turn = round + Math.sin(t * Math.PI * 4) * this.spinRock * (1 - t)
       tilt += turn * Math.PI * 2
     }
     pose.tilt += (tilt - pose.tilt) * Math.min(1, dt * 14)

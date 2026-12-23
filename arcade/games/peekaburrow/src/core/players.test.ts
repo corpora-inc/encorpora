@@ -6,9 +6,12 @@ import { test } from "node:test"
 
 import { firstIsKind, hintDoesNotPlay, playChildren, type Table, thinkingPays } from "../../../../parts/children/index.ts"
 import { GRACE } from "./game.ts"
-import { daisiesFor, dealt, type Hill, HILLS, MOON_HILLS } from "./hills.ts"
+import { daisiesFor, dealt, gentler, type Hill, HILLS, MOON_HILLS, WORLDS } from "./hills.ts"
 import { hillPlay, TRICKS } from "./mindless.ts"
 import { CHILDREN, playAlone } from "./players.ts"
+import { mindOf } from "../../../../parts/children/index.ts"
+import { stream } from "../../../../parts/rng/index.ts"
+import { findsItLong, emptySave } from "../save.ts"
 
 const over = (name: string, hills: readonly Hill[], games: number): Table =>
   playChildren({
@@ -71,4 +74,80 @@ test("the first hills are kind: a careless child wins most of their daisies, and
   const [first, near] = [young(HILLS.slice(0, 8)), young(HILLS.slice(8, 48))]
   assert.ok(first > 1.64, `${first}`)
   assert.ok(near > 1.09, `${near}`)
+})
+
+/** The daisies of a hand with no memory, on one deal. */
+const trick = (name: string, setup: Hill["setup"], seed: number): number => {
+  const mind = (TRICKS[name] as (typeof TRICKS)[string])(stream(seed, name))
+  const p = hillPlay(setup, seed, CHILDREN.middle)
+  for (let n = 0; p.moves().length > 0 && n < 1500; n++) p.play(mind(p))
+  return p.outcome().rewards
+}
+
+test("a hill dealt gently shows a young child's trying: two daisies on a third of them or more in every world, and hardly ever for a hand that keeps nothing in mind", () => {
+  const youngs: number[] = []
+  const ones: number[] = []
+  const mean = (list: readonly number[]) => list.reduce((a, b) => a + b, 0) / list.length
+  const seeds = Array.from({ length: 30 }, (_, i) => i + 1)
+  for (const [name, hills] of [...WORLDS.map((w, i) => [w.name, HILLS.slice(i * 8, i * 8 + 8)] as const), ["By moonlight", MOON_HILLS] as const]) {
+    const gentle = hills.map((h) => gentler(h.setup)).filter((s) => s.eased)
+    const two = (daisies: (s: Hill["setup"], seed: number) => number) => {
+      const all = gentle.flatMap((s, k) => seeds.slice(0, name === "By moonlight" ? 8 : 30).map((i) => daisies(dealt(s, i * 911 + k * 13 + 7), i * 97 + k)))
+      return { share: all.filter((d) => d > 1).length / all.length, mean: all.reduce((a, b) => a + b, 0) / all.length }
+    }
+    const young = two((s, i) => daisiesFor(s, playAlone(s, CHILDREN.young, i).slips))
+    assert.ok(young.share >= 1 / 3, `${name}: ${young.share}`)
+    youngs.push(young.mean)
+    for (const hand of Object.keys(TRICKS)) {
+      const got = two((s, i) => trick(hand, s, i))
+      // One door with all the others keeps that one in mind and comes nearest: held to it over all the worlds, below.
+      if (hand === "one with all") {
+        ones.push(got.mean)
+        continue
+      }
+      assert.ok(got.mean < young.mean - 0.1, `${name}: ${hand} ${got.mean}, young ${young.mean}`)
+      if (hand === "any door" || hand === "same two doors") assert.ok(got.share < 0.14, `${name}: ${hand} ${got.share}`)
+    }
+  }
+  assert.ok(mean(ones) < mean(youngs) - 0.1, `one with all ${mean(ones)}, young ${mean(youngs)}`)
+})
+
+test("hill after hill as the game deals them, a young child wins more than one daisy on a third of those past the first world; any door stays at one", () => {
+  const climb = (daisies: (s: Hill["setup"], seed: number) => number) => {
+    let n = 0
+    let more = 0
+    for (let child = 1; child <= 16; child++) {
+      const save = emptySave()
+      for (const h of HILLS.slice(0, 48)) {
+        const setup = findsItLong(save, h.index, false) ? gentler(h.setup) : h.setup
+        const got = daisies(dealt(setup, child * 977 + h.index * 13), child * 101 + h.index)
+        save.day[h.index] = got
+        if (h.index >= 8) {
+          n += 1
+          more += Number(got > 1)
+        }
+      }
+    }
+    return more / n
+  }
+  const young = climb((s, i) => daisiesFor(s, playAlone(s, CHILDREN.young, i).slips))
+  // 0.12 before hills were dealt gently for slips as well as doors.
+  assert.ok(young > 0.3, `${young}`)
+  assert.ok(climb((s, i) => trick("any door", s, i)) < 0.08)
+})
+
+test("on the two hills of six doors, who looks at the good morning does as well as one door tried with all the others", () => {
+  let careless = 0
+  let one = 0
+  for (const h of HILLS.slice(0, 2)) {
+    for (let i = 1; i <= 400; i++) {
+      const setup = dealt(h.setup, i * 91 + 7)
+      const mind = mindOf<number>("careless", stream(i, "careless"))
+      const p = hillPlay(setup, i, CHILDREN.middle, false, true)
+      for (let n = 0; p.moves().length > 0 && n < 1500; n++) p.play(mind(p))
+      careless += p.outcome().rewards / 800
+      one += trick("one with all", setup, i) / 800
+    }
+  }
+  assert.ok(careless > one, `careless ${careless}, one with all ${one}`)
 })

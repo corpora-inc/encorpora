@@ -34,7 +34,7 @@ export const ROLL_BEAT = 0.34
 const REACH_TIME = 0.42
 type Show = { readonly reason: Reason; /** Again and again, while it is not understood; or once. */ readonly again: boolean; t: number; beat: number }
 /** Someone who lives here, standing about: feet at x, y. */
-export type Guest = { readonly id: string; readonly x: number; readonly y: number; readonly s: number; readonly flip: boolean }
+export type Guest = { readonly id: string; readonly x: number; readonly y: number; readonly s: number; readonly flip: boolean; /** The colour behind them. */ readonly on?: string }
 
 /** A finger held this long brings up the glass. */
 const GLASS_AFTER = 0.13
@@ -426,7 +426,7 @@ export class Stage {
           g.stroke()
         }
         // Not here: struck out, in a shape and not only a colour.
-        if (e > 0.95 && !play.val[c]) {
+        if (reason.strike && e > 0.95 && !play.val[c]) {
           const k = cell * 0.17
           for (const [w, color] of [[Math.max(4.5, cell * 0.13), t.pane], [Math.max(2.4, cell * 0.075), t.clashInk]] as const) {
             g.strokeStyle = color
@@ -540,7 +540,7 @@ export class Stage {
     for (const [i, v] of this.guests.entries()) {
       const own = this.calm ? 1 : this.t + i * 2.7
       const glad = this.festive || this.perch.happy > 0
-      drawVisitor(g, v.id, v.x, v.y, v.s, { t: own, blink: !this.calm && Math.sin(own * 0.9 + i) > 0.985, hop: glad && !this.calm ? Math.abs(Math.sin(own * 7 + i)) * 0.16 : 0, look: this.calm ? 0 : Math.sin(own * 0.45) }, v.flip)
+      drawVisitor(g, v.id, v.x, v.y, v.s, { t: own, blink: !this.calm && Math.sin(own * 0.9 + i) > 0.985, hop: glad && !this.calm ? Math.abs(Math.sin(own * 7 + i)) * 0.16 : 0, look: this.calm ? 0 : Math.sin(own * 0.45) }, v.flip, v.on)
     }
     if (this.birdShown) {
       const at = this.birdAt()

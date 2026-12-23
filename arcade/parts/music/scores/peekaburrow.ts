@@ -28,7 +28,8 @@
 //   won, lost             cue("win"), cue("rest"); each plays once and goes to "shelf"
 //   dark                  cue("rest")
 //   problem               to("problem")
-// Worlds (`mood.world`): meadow, terrace "down"; bramble, moor "bank"; ridge, crest "breezy"; hollow, fell, and any by night, "night".
+// Worlds (`mood.world`), each its own: meadow "down", bramble "bank", ridge "breezy", hollow, terrace, moor, fell and crest by
+// those names; any by moonlight, "night".
 // Doors:
 //   knock(along, light) sound("knock", { degree: along * 5, weight: light ? 0.3 : 0.6 })
 //   nudge, shut         sound("nudge"), sound("shut")
@@ -38,7 +39,8 @@
 //   lookOut(pic, along) sound("knock", { degree: along * 5, weight: 0.15 }), then peek
 // A turn:
 //   match(found, n, run) sound("match", { degree: (found - 1) % 7, weight: 0.5 + run / 10 }) and cue("below")
-//   hop, walk, wind, yawn, dim    the sounds of those names
+//   walk, wind, yawn, dim    the sounds of those names
+//   home(way)           how it moves: hop, skip, tumble, wave, hang, ride, roll; or what it goes by: ringing, drumming, rocket
 //   miss(along, slip)   sound(slip ? "slip" : "miss", { degree: along * 4 })
 //   puff, light(i)      sound("dark"), sound("light", { degree: i })
 // Cards:
@@ -52,7 +54,7 @@ import { defineScore, meter } from "../score.ts"
 import { air, shaken, skin, string, struck } from "../voices.ts"
 import { sevenEqual } from "../world.ts"
 
-const WORLDS = "down bank breezy night"
+const WORLDS = "down bank breezy hollow terrace moor fell crest night"
 const PLAY = `${WORLDS} friend`
 /** A key change here is only a walk along the keys: this many of the seven equal steps. */
 const along = (steps: number) => (steps * 1200) / 7
@@ -104,6 +106,16 @@ export const SCORE = defineScore({
     twins: "2:3 .:1 2:2 3:2 4:3 .:1 2:4 | 1:3 .:1 1:2 2:2 3:3 .:1 1:4",
     // Breezy Ridge: blown along.
     blown: "7:3 8:1 7:2 5:2 4:4 .:4 | 5:3 6:1 5:2 3:2 2:4 .:4",
+    // Lantern Hollow: a light carried from door to door.
+    wick: "2:4 3:2 4:6 .:4 | 3:4 1:2 2:6 .:4",
+    // Triplet Terrace: three, and three, and three.
+    three: "0:2 2:2 4:2 7:4 .:6 | 6:2 4:2 2:2 1:4 .:6",
+    // Muddle Moor: the same four steps, and never in the same order.
+    muddle: "3:2 1:2 4:2 2:4 .:6 | 1:2 4:2 2:2 3:4 .:6",
+    // Shadow Fell: a shape, and its shadow a step below.
+    shade: "4:4 3~:4 6:6 .:2 | 3:4 2~:4 5:6 .:2",
+    // Kite Crest: up, and up, and held there.
+    loft: "4:2 7:2 9:6 8:2 7:4 | 8:2 7:2 5:4 .:8",
     // By night: slow, and far between.
     moon: "4:6 3~:2 4:8 | 2:6 1~:2 0:8",
     owl: "7:4 .:2 5~:6 .:4 | .:16",
@@ -122,6 +134,11 @@ export const SCORE = defineScore({
     down: { form: "green green lane green burrow", fade: 1.2 },
     bank: { form: "burrow lane burrow green", shift: along(2), fade: 1.2 },
     breezy: { form: "lane green lane burrow", shift: along(-3), tempo: 15 / 14, fade: 1.2 },
+    hollow: { form: "still burrow green burrow", shift: along(3), tempo: 9 / 10, fade: 1.6 },
+    terrace: { form: "green lane green lane", shift: along(-2), tempo: 21 / 20, fade: 1.2 },
+    moor: { form: "lane burrow dusk green", shift: along(-4), fade: 1.2 },
+    fell: { form: "dusk still burrow still", shift: along(-5), tempo: 7 / 8, fade: 1.8 },
+    crest: { form: "green lane feast lane", shift: along(4), tempo: 10 / 9, fade: 1.2 },
     night: { form: "burrow still green still", shift: along(1), tempo: 6 / 7, fade: 2 },
     friend: { form: "lane green", shift: along(-1), fade: 1 },
     party: { form: "feast feast green", tempo: 8 / 7, land: "beat", fade: 0.6, pickup: { voice: "tight", phrase: "0? 0 0 0!", level: -14 } },
@@ -162,6 +179,13 @@ export const SCORE = defineScore({
     twins: { part: "line", voice: "balafon", in: "bank", plan: "twins ... twins+2|twins? . home' ... | ~twins+5 .. who home' ....", octave: 1, level: -12, arc: "78.879" },
     twin: { part: "double", of: "twins", voice: "thumb", in: "bank", after: 8, octave: 0, level: -19, pan: 0.35 },
     blown: { part: "line", voice: "gourd", in: "breezy shelf", plan: "blown ... blown+1|blown? .. home' .. | ~blown+9 . who+2 ....", octave: 1, level: -17, arc: "78.98", pan: -0.05 },
+    wick: { part: "line", voice: "thumb", in: "hollow", plan: "wick ... wick+2|wick? . home' ... | ~wick+6 .. owl who ....", octave: 1, level: -14, arc: "78.879", pan: 0.1 },
+    three: { part: "line", voice: "guitar", in: "terrace", plan: "three .. three+1|three? . home' ... | ~three+7 . who+2 ....", octave: 1, level: -13, arc: "787.98", pan: 0.08 },
+    muddle: { part: "line", voice: "balafon", in: "moor", plan: "muddle ... <muddle+1 . home' .. | ~muddle+5 .. muddle ...", octave: 0, level: -12, arc: "78.879", pan: -0.05 },
+    muddled: { part: "double", of: "muddle", voice: "guitar", in: "moor", after: 6, octave: 1, level: -20, pan: 0.35 },
+    shade: { part: "line", voice: "gourd", in: "fell", plan: "shade ... shade-1 .. | ~shade+6 ... who|shade? ....", octave: 0, level: -16, arc: "787.8", pan: -0.1 },
+    shadow: { part: "double", of: "shade", voice: "thumb", in: "fell", after: 12, octave: 0, level: -20, pan: 0.35 },
+    loft: { part: "line", voice: "gourd", in: "crest", plan: "loft .. loft+2|loft? . home' .. | ~loft+9 . blown+2 ....", octave: 1, level: -17, arc: "78.98", pan: -0.05 },
     moon: { part: "line", voice: "gourd", in: "night", plan: "moon ... owl .. | moon+2 .. ~moon+4 .... owl|glint ..", octave: 1, level: -17, arc: "787.8", pan: 0.1 },
     // The whole village knows the tune by the end.
     also: { part: "double", of: "call", voice: "thumb", in: "down party won friend", octave: 0, level: -18, over: { progress: 0.55 }, pan: 0.25 },
@@ -170,9 +194,9 @@ export const SCORE = defineScore({
     // One lantern, one pair: the ground's own heart, and a door that may or may not have moved.
     heart: { part: "figure", voice: "below", in: PLAY, phrase: "0:3 0?:13", vary: 0, steady: true, octave: -1, level: -17, over: { danger: 0.4 } },
     creak: { part: "drops", voice: "hinge", in: PLAY, every: 30, grid: 4, notes: "0", level: -21, over: { danger: 0.4 }, pan: 0.35 },
-    breath: { part: "figure", voice: "petal", in: "breezy night problem", phrase: "0:7 .:33", vary: 0, steady: true, level: -30, arc: "78.6" },
+    breath: { part: "figure", voice: "petal", in: "breezy crest fell night problem", phrase: "0:7 .:33", vary: 0, steady: true, level: -30, arc: "78.6" },
     ponder: { part: "figure", voice: "thumb", in: "problem lost", phrase: ["c0:6 c2:4 c1:6", "c1:6 c3:10", "c2:4 c0:12"], vary: 0.4, octave: 0, level: -16 },
-    pot: { part: "drops", voice: "pot", in: "title shelf night friend", every: 21, grid: 2, notes: "0 0 2 4", octave: 0, level: -21, pan: -0.3 },
+    pot: { part: "drops", voice: "pot", in: "title shelf hollow night friend", every: 21, grid: 2, notes: "0 0 2 4", octave: 0, level: -21, pan: -0.3 },
   },
 
   cues: {
@@ -227,7 +251,17 @@ export const SCORE = defineScore({
 
     // A pair moves in: the tune's own knock, a step further along for each home, and the ground answers.
     match: { phrase: "0:1 0:1 0:2 2:2 4:4", voice: "balafon", on: "smooth", octave: 1, level: -13, duck: 2 },
+    // The ways home: how each moves, or what it goes by.
     hop: { phrase: "0:1 4~:2", voice: "talking", on: "chord", octave: 0, level: -17 },
+    skip: { phrase: "0:1 2~:2 0:1 4~:2", voice: "talking", on: "chord", octave: 0, level: -17 },
+    tumble: { phrase: "4 3 2 1 0:2", voice: "log", on: "chord", octave: 1, level: -17 },
+    wave: { phrase: "2:1 4:1 2:1 4:3", voice: "thumb", on: "chord", octave: 0, level: -17 },
+    hang: { phrase: "4:3 2~:5", voice: "gourd", on: "chord", octave: 0, level: -20, body: { voice: "petal", level: -26 } },
+    ride: { phrase: "0:2 2~:2 4~:4", voice: "gourd", on: "chord", octave: 1, level: -20 },
+    roll: { phrase: "0 1 0 1 0 1", voice: "pot", on: "chord", octave: 0, level: -18 },
+    ringing: { phrase: "0:2 0:2 0:4", voice: "bell", on: "chord", octave: 1, level: -19 },
+    drumming: { phrase: "0:2 0 0 2:3", voice: "tight", on: "chord", octave: 0, level: -16 },
+    rocket: { phrase: "0:1 2~:1 4~:1 7~:5", voice: "gourd", on: "chord", octave: 1, level: -19, body: { voice: "petal", level: -20 } },
     miss: { phrase: "0:2 1:3", voice: "thumb", on: "scale", octave: 0, level: -15 },
     slip: { phrase: "2:2 0:4", voice: "thumb", on: "scale", octave: 0, level: -15, body: { voice: "petal", level: -26 } },
     dark: { phrase: "4:2 0~:5", voice: "gourd", on: "scale", octave: 0, level: -18, body: { voice: "petal", level: -18 } },

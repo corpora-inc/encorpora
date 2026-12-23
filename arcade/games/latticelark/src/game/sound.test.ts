@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
-import { BIRDS, SCORE } from "../../../../parts/music/scores/latticelark.ts"
+import { BIRDS, garden, SCORE } from "../../../../parts/music/scores/latticelark.ts"
 import { ITEMS } from "../catalog.ts"
 import { makeSong } from "../core/song.ts"
 import type { Act, Mood, Tune } from "./score.ts"
@@ -13,8 +13,9 @@ function listening() {
   const known = (kind: "states" | "cues" | "sounds", name: string) => assert.ok(Object.hasOwn(SCORE[kind], name), `the score has no ${kind} "${name}"`)
   const levels = { intensity: 0, progress: 0 }
   const sound = new Sound(
-    () =>
-      ({
+    (id) => {
+      told.push(`garden ${id}`)
+      return {
         to: (s) => {
           known("states", s)
           told.push(`to ${s}`)
@@ -36,7 +37,11 @@ function listening() {
         stop: () => {
           told.push("stop")
         },
-      }) satisfies Band,
+        dispose: () => {
+          told.push("dispose")
+        },
+      } satisfies Band
+    },
   )
   return { sound, told, levels }
 }
@@ -46,7 +51,7 @@ test("every mood is a state of the score, and time up stops it", () => {
   sound.begin()
   const moods: Mood[] = ["shelf", "lesson", "thinking", "nearly", "last", "hint", "tangled", "won", "card", "problem", "title", "end"]
   for (const m of moods) sound.score.setMood(m)
-  assert.deepEqual(told, ["to title", ...moods.slice(0, -1).map((m) => `to ${m}`), "stop"])
+  assert.deepEqual(told, ["garden morning", "to title", ...moods.slice(0, -1).map((m) => `to ${m}`), "stop"])
 })
 
 test("every action has its sound in the score", () => {
@@ -61,7 +66,29 @@ test("every action has its sound in the score", () => {
   // Nothing under the hand: undo of a note has no number.
   act(() => sound.undo(0))
   act(() => sound.erase(0))
-  for (const run of [() => sound.start(), () => sound.choose(), () => sound.pencil(true), () => sound.pencil(false), () => sound.no(), () => sound.bloom(1), () => sound.bloom(4), () => sound.won(), () => sound.look(), () => sound.why(), () => sound.good(), () => sound.hatched(), () => sound.soft(), () => sound.visitor(), () => sound.click()]) act(run)
+  for (const run of [() => sound.start(), () => sound.choose(), () => sound.pencil(true), () => sound.pencil(false), () => sound.no(), () => sound.bloom(1), () => sound.bloom(4), () => sound.won(), () => sound.look(), () => sound.why(), () => sound.yours(), () => sound.together(), () => sound.good(), () => sound.hatched(), () => sound.soft(), () => sound.visitor(), () => sound.click()]) act(run)
+})
+
+test("every garden there is has a dawn of its own, and putting one on goes on from the same mood", () => {
+  const seen = new Set<string>()
+  for (const item of ITEMS.filter((i) => i.shelf === "garden")) {
+    const s = garden(item.id)
+    seen.add(`${s.tonic} ${s.bpm} ${s.scale.cents.map(Math.round).join()}`)
+    const { sound, told } = listening()
+    sound.begin()
+    sound.score.setMood("shelf")
+    told.length = 0
+    sound.wear(item.id)
+    assert.deepEqual(told, item.id === "morning" ? [] : ["dispose", `garden ${item.id}`, "to shelf"])
+    sound.wear(item.id)
+    assert.equal(told.length, item.id === "morning" ? 0 : 3, "worn already")
+  }
+  assert.equal(seen.size, 6)
+})
+
+test("the bulb's third tap and a board done together do not sound like its first tap and a board found alone", () => {
+  assert.notDeepEqual(SCORE.sounds.yours, SCORE.sounds.look)
+  assert.notDeepEqual(SCORE.cues.together, SCORE.cues.won)
 })
 
 test("the bird sings its tune a note at a time, in its own voice, and stops when it is hushed", () => {

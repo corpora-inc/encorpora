@@ -255,6 +255,9 @@ body {
 .hud-left {
   font-weight: 800;
 }
+.hud-left .part {
+  white-space: nowrap;
+}
 .hud-score {
   padding: 0 8px;
   gap: 1px;
@@ -423,6 +426,25 @@ body {
   min-width: 56px;
   padding: 0 6px;
 }
+/* A phone on its side: both scores share the width of the bar, with room for two figures each in the widest letters. */
+.short.wide .with-friend .hud-score {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 156px;
+}
+.short.wide .tally {
+  flex: 1 1 auto;
+  min-width: 0;
+  gap: 3px;
+  padding: 0 4px;
+  font-size: 12px;
+}
+.short.wide .tally strong {
+  font-size: 16px;
+}
+.short.wide .tally canvas.icon {
+  --s: 22px;
+}
 /* The smallest phone on its side: the name goes up beside the menu, so that what is said above a friend's head, or Nod's, starts below the score. */
 @media (max-height: 345px) {
   .wide.short .bar {
@@ -440,6 +462,16 @@ body {
     font-size: 12px;
     line-height: 1.1;
     white-space: normal;
+  }
+  /* The time on a line of its own, with no dot before it. */
+  .wide.short .hud-left .part {
+    display: block;
+  }
+  .wide.short .hud-left .dot {
+    display: none;
+  }
+  .wide.short .hud-score {
+    padding: 0 6px;
   }
   .wide.short .strip {
     gap: 7px;
@@ -466,6 +498,34 @@ body {
   .tally {
     min-width: 56px;
     padding: 0 7px;
+  }
+}
+
+/* Five lanterns: in a side column as large as its width lets all five be, with room to spare; in a tall frame's bar, small enough to leave the time its place. */
+.wide .bar .lanterns canvas.icon {
+  --s: min(27px, calc((var(--bar-w) - 42px) / 5));
+}
+@media (max-width: 430px) {
+  #app:not(.wide) .lanterns canvas.icon {
+    --s: 21px;
+  }
+}
+@media (max-width: 350px) {
+  #app:not(.wide) .lanterns canvas.icon {
+    --s: 19px;
+  }
+  #app:not(.wide) .bar:has(.lanterns) .hud-title {
+    font-size: 14px;
+  }
+  #app:not(.wide) .bar:has(.lanterns) .hud-left {
+    font-size: 12px;
+    line-height: 1.1;
+  }
+  #app:not(.wide) .bar:has(.lanterns) .part {
+    display: block;
+  }
+  #app:not(.wide) .bar:has(.lanterns) .dot {
+    display: none;
   }
 }
 
@@ -1407,6 +1467,9 @@ body {
   }
   .wide .hud-score canvas.icon {
     --s: 35px;
+  }
+  .wide .bar .lanterns canvas.icon {
+    --s: min(35px, calc((var(--bar-w) - 46px) / 5));
   }
   .wide .with-friend .hud-score {
     padding: 4px;

@@ -5,7 +5,7 @@ import { test } from "node:test"
 import { Deck } from "./deck.ts"
 import { Rng } from "./rng.ts"
 import { makeSong, SING_BACK, singBack } from "./song.ts"
-import { LINES, RULE, START } from "../game/lines.ts"
+import { HINTS, LINES, RULE, START } from "../game/lines.ts"
 
 test("every puzzle's tune is its own, comes home at the end, and stays in every bird's voice", () => {
   const seen = new Set<string>()
@@ -30,7 +30,7 @@ test("the song grows by one note for each group, and the bird sings back the end
   assert.deepEqual(singBack(song, 20), song.slice(20 - SING_BACK, 20))
 })
 
-const SAID: readonly (readonly [string, readonly string[]])[] = [...Object.entries(LINES), ...Object.entries(RULE), ["start", START]]
+const SAID: readonly (readonly [string, readonly string[]])[] = [...Object.entries(LINES), ...Object.entries(RULE), ["start", START], ...Object.entries(HINTS).flatMap(([k, h]) => [[`${k} look`, h.look], [`${k} why`, h.why]] as const)]
 
 test("the bird says everything it has to say before it says any of it again", () => {
   const rng = new Rng(6)
@@ -48,7 +48,11 @@ test("the bird says everything it has to say before it says any of it again", ()
 })
 
 test("a dozen or more ways to say everything the bird says often, each short enough for its bubble", () => {
-  for (const [name, list] of [...Object.entries(LINES), ["start", START] as const]) assert.ok(list.length >= 12, `${name}: ${list.length}`)
+  for (const [name, list] of [...Object.entries(LINES).filter(([k]) => k !== "flew"), ["start", START] as const]) assert.ok(list.length >= 12, `${name}: ${list.length}`)
+  // The plain rule is said for three wins and no more; the others go on being said.
+  for (const [name, list] of Object.entries(RULE)) assert.ok(list.length >= (name === "plain" ? 6 : 12), `${name}: ${list.length}`)
+  for (const [name, h] of Object.entries(HINTS)) assert.ok(Math.min(h.look.length, h.why.length) >= (name === "noted" || name === "alone" ? 6 : 12), name)
+  for (const [name, list] of Object.entries(LINES)) if (name !== "flew") for (const say of list) assert.doesNotMatch(say, /\b(I flew|I fly|I will fly)\b/i, "only where the bird does fly")
   for (const [name, list] of SAID) for (const say of list) assert.ok(say.length <= 50, `${name}, ${say.length}: ${say}`)
 })
 

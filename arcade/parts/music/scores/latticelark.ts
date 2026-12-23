@@ -12,6 +12,12 @@
 // from 16/15 to 9/8; when the last goes in the sixth rises too, 8/5 to 5/3, and
 // the same tunes are in full daylight. They stay there until the next puzzle.
 //
+// Each garden is another dawn: a home, a pace and a scale of its own out of the
+// ten thaats, chosen so that the same thing happens in all of them. One note
+// rises with one square left, and one more when the last goes in: Khamaj to
+// Bilawal to Kalyan, Bhairavi to Asavari to Kafi. garden(id) gives the score as
+// a garden has it.
+//
 // For Latticelark, beside its sound.ts (`sound.score.listen`, src/game/score.ts):
 //   Moods. Each is a state of the same name: to(mood), for title shelf lesson
 //     thinking nearly last hint tangled won card problem hatched asleep. "end": stop().
@@ -26,15 +32,15 @@
 //     undo redo  sound("undo" | "redo", { degree: digit - 1 })
 //     bloom      sound("bloom", { degree: count - 1, weight: count / 3 })
 //     pencil     sound(on ? "pencil" : "rub")                  no        sound("no")
-//     choose look why click crack    the sound of the same name; look and why with { degree: turn % 3 }
-//   Acts, as cues: start good asleep visitor   cue(the same name); the egg opening cue("hatched"); the last square cue("won")
+//     choose look why yours click crack    the sound of the same name; look and why with { degree: turn % 3 }
+//   Acts, as cues: start good asleep visitor   cue(the same name); the egg opening cue("hatched"); the last square cue("won"), or, on a board done together, cue("together")
 //   sing, in place of `chirp`: for each note, when it comes, sound(bird, { degree: rung(bird, note.step), weight: 0.6 })
 //     where bird is the id of the one worn and rung is below: each bird has five
 //     notes of its own out of the raga, and every tune still ends on the tonic.
 //     Give `beat` as one step of the score, 0.25 s (a finished tune: 0.25, or 0.5 when it is short).
 //     Signature: that song, a note longer for each row, column and box.
 
-import { thaatBhairav, thaatBilawal } from "../book/modes.ts"
+import { thaatAsavari, thaatBhairav, thaatBhairavi, thaatBilawal, thaatKafi, thaatKalyan, thaatKhamaj, thaatMarwa, thaatPurvi } from "../book/modes.ts"
 import { defineScore, meter } from "../score.ts"
 import { inShruti, ratios } from "../tuning.ts"
 import { air, shaken, skin, string, struck } from "../voices.ts"
@@ -153,6 +159,8 @@ export const SCORE = defineScore({
   cues: {
     start: { on: "now", parts: [{ voice: "mandal", phrase: "0 2 3 4 6 7:6", level: -17, octave: 1 }], duck: { by: 2, seconds: 0.8 } },
     won: { on: "now", chord: "[0,2,4]", parts: [{ voice: "mandal", phrase: "0 1 2 3 4 5 6 7 8 9 11:1 14!:8", level: -17 }, { voice: "sitar", phrase: ".:3 c0+c1:4 c2+c3:4 c3!:8", level: -19 }, { voice: "bayan", phrase: ".:11 4:4", level: -13, octave: -1 }, { voice: "petal", phrase: "0:8", level: -30 }], duck: { by: 4, seconds: 1.6 } },
+    // Two of them: the flute and the sitar say the end of it by turns, and the sun comes up without a trumpet.
+    together: { on: "now", chord: "[0,2,4]", parts: [{ voice: "bansuri", phrase: "4:3 3:1 2:4 .:8 0:8", level: -17, octave: 1 }, { voice: "sitar", phrase: ".:8 2:3 1:1 0:4 0:8", level: -18, octave: 1 }, { voice: "petal", phrase: ".:16 0:6", level: -31 }], duck: { by: 3, seconds: 1.4 } },
     good: { on: "now", parts: [{ voice: "sitar", phrase: "0 2 4 7:5", level: -15, octave: 1 }, { voice: "mandal", phrase: ".:4 9 11:4", level: -20, octave: 1 }], duck: { by: 3, seconds: 0.9 } },
     hatched: { on: "beat", chord: "[0,2,4]", parts: [{ voice: "mandal", phrase: "0 2 4 7 9 11 14!:9", level: -15, octave: 0 }, { voice: "bansuri", phrase: ".:4 7:2 8~:2 9~:8", level: -17, octave: 1 }, { voice: "petal", phrase: "0:6", level: -30 }], duck: { by: 4, seconds: 1.6 }, next: "hatched" },
     asleep: { on: "now", parts: [{ voice: "veena", phrase: "4:3 3:3 2:8", level: -15 }], duck: { by: 2, seconds: 0.9 }, next: "asleep" },
@@ -174,6 +182,8 @@ export const SCORE = defineScore({
     number: { phrase: "0 2 4 7:4", voice: "mandal", on: "scale", octave: 1, level: -19 },
     look: { phrase: "4:1 7:4", voice: "mandal", on: "scale", octave: 1, level: -18 },
     why: { phrase: "2 4 7:4", voice: "mandal", on: "scale", octave: 1, level: -18 },
+    // Handed over: a step up, and left there, as a question is.
+    yours: { phrase: "4:1 6:1 8:4", voice: "veena", on: "scale", octave: 1, level: -15, body: { voice: "twig", level: -26 } },
     crack: { phrase: "0:2 0?", voice: "twig", on: "drum", level: -16, body: { voice: "paper", level: -17 } },
     lark: { phrase: "0:1", voice: "whistle", on: "scale", octave: 2, level: -17 },
     wren: { phrase: "0:1", voice: "warble", on: "scale", octave: 2, level: -19 },
@@ -185,3 +195,34 @@ export const SCORE = defineScore({
     sunbird: { phrase: "0:2", voice: "bansuri", on: "scale", octave: 2, level: -17 },
   },
 })
+
+/** A garden's home, its pace, and its three lights: before, with one square left, and when it is solved. */
+const GARDENS = {
+  morning: { tonic: 142.4, bpm: 60, night: SCORE.scale, half: halfLight, day: daylight },
+  orchard: { tonic: 159.4, bpm: 64, night: inShruti(thaatKafi), half: inShruti(thaatKhamaj), day: inShruti(thaatBilawal) },
+  glasshouse: { tonic: 168.7, bpm: 58, night: inShruti(thaatKhamaj), half: inShruti(thaatBilawal), day: inShruti(thaatKalyan) },
+  frost: { tonic: 134.6, bpm: 54, night: inShruti(thaatAsavari), half: inShruti(thaatKafi), day: inShruti(thaatKhamaj) },
+  lantern: { tonic: 127.1, bpm: 62, night: inShruti(thaatPurvi), half: inShruti(thaatMarwa), day: inShruti(thaatKalyan) },
+  rose: { tonic: 150.9, bpm: 56, night: inShruti(thaatBhairavi), half: inShruti(thaatAsavari), day: inShruti(thaatKafi) },
+} as const
+type Garden = keyof typeof GARDENS
+
+const inGarden = (id: Garden): typeof SCORE => {
+  const { tonic, bpm, night, half, day } = GARDENS[id]
+  const up = tonic / SCORE.tonic
+  // The drums and the twig are tuned to the home note, and move with it.
+  const { tin, na, bayan, twig } = SCORE.voices
+  const states = Object.fromEntries(Object.entries(SCORE.states).map(([k, s]) => [k, "scale" in s && s.scale === halfLight ? { ...s, scale: half } : "scale" in s && s.scale === daylight ? { ...s, scale: day } : s])) as typeof SCORE.states
+  return defineScore({
+    ...SCORE,
+    tonic,
+    bpm,
+    scale: night,
+    states,
+    voices: { ...SCORE.voices, tin: { ...tin, tune: tin.tune * up }, na: { ...na, tune: na.tune * up }, bayan: { ...bayan, tune: bayan.tune * up }, twig: { ...twig, tune: twig.tune * up } },
+  })
+}
+/** The score as a child's garden has it. An id not known is the morning. */
+export const garden = (id: string): typeof SCORE => (Object.hasOwn(GARDENS, id) && id !== "morning" ? inGarden(id as Garden) : SCORE)
+/** Every garden, for the tests: each is a score of its own. */
+export const ALL: readonly (typeof SCORE)[] = Object.keys(GARDENS).map(garden)

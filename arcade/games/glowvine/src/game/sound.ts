@@ -43,6 +43,17 @@ export class Sound {
   bounce(strength: number): void {
     this.stage.action({ a: "bounce", weight: Math.max(0.3, Math.min(1, strength / 18)) })
   }
+  /** The moment to let go for a moon drop is coming; it is here. */
+  nearly(): void {
+    this.stage.action({ a: "nearly" })
+  }
+  now(): void {
+    this.stage.action({ a: "now" })
+  }
+  /** A friend sings the next note of the tune. */
+  friend(chain: number): void {
+    this.stage.action({ a: "friend", step: stepOf(chain + 1) })
+  }
   bump(): void {
     this.stage.action({ a: "bump" })
   }

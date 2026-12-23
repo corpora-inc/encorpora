@@ -135,7 +135,7 @@ export class PlayView {
   private drawn: number[] = []
   /** Doors the wind is holding open. */
   private holding: readonly number[] = []
-  private loss: { x: number; y: number; t: number; paint: (g: G, t: number) => void } | null = null
+  private loss: { readonly card: number; t: number; readonly paint: (g: G, t: number) => void } | null = null
   private firstOpen = 0
   /** Everyone is home. `t`: seconds since the first home cheered. */
   private party: { readonly homes: readonly number[]; readonly gap: number; t: number; told: number } | null = null
@@ -239,7 +239,6 @@ export class PlayView {
     this.sprites.clear()
     this.back = null
     this.ghost = null
-    this.loss = null
     if (!this.game) return
     // Each stands where it was seen last, or goes on walking: nothing moves while no one could see it.
     this.doors.forEach((d, card) => {
@@ -473,12 +472,13 @@ export class PlayView {
   cellAt(cell: number): { x: number; y: number } {
     return cellCenter(this.layout, cell)
   }
-  /** What a slip cost, shown over the door that did it, where the child is looking. */
+  /** What a slip cost, or nearly, shown over the door that did it, where the child is looking. */
   lose(card: number, paint: (g: G, t: number) => void): void {
-    const d = this.doors[card] as Door
-    const { dw, dh, w } = this.layout
-    const r = Math.max(15, dw * 0.24)
-    this.loss = { x: Math.max(r + 4, Math.min(w - r - 4, d.x)), y: Math.max(this.inset.top + r, d.y - dh * 0.5 - r * 0.35), t: 0, paint }
+    this.loss = { card, t: 0, paint }
+  }
+  /** Whether that is still to be seen. */
+  get telling(): boolean {
+    return this.loss !== null
   }
   /** Every door someone lives behind, or is on the way to. */
   homes(): number[] {
@@ -557,7 +557,7 @@ export class PlayView {
         d.hopTo = home
         d.trip = trip
       }
-      this.sound.hop()
+      this.sound.home(trip)
     }
     for (const s of [...this.stirs]) {
       s.t -= dt
@@ -809,8 +809,11 @@ export class PlayView {
     if (this.paw) this.drawPaw(this.paw)
     if (this.handShown) this.drawHand(this.hand as number)
     if (this.loss) {
-      const { x, y, t, paint } = this.loss
+      const { card, t, paint } = this.loss
+      const d = this.doors[card] as Door
       const r = Math.max(15, l.dw * 0.24)
+      const x = Math.max(r + 4, Math.min(l.w - r - 4, d.x))
+      const y = Math.max(this.inset.top + r, d.y - l.dh * 0.5 - r * 0.35)
       g.save()
       g.translate(x, y - (this.calm ? 0 : Math.min(1, t * 6) * r * 0.2))
       const k = r * (this.calm ? 1 : back(Math.min(1, t * 7)))

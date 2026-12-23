@@ -51,7 +51,7 @@ export type Act =
   | { readonly act: "number"; readonly digit: number }
   /** The bird sings, from now: these notes, a beat of so many seconds, after a wait. `whole`: the finished tune. */
   | { readonly act: "sing"; readonly notes: readonly Note[]; readonly beat: number; readonly wait: number; readonly whole: boolean }
-  | { readonly act: "won" | "look" | "why" | "click" | "no" | "crack" | "good" | "asleep" }
+  | { readonly act: "won" | "together" | "yours" | "look" | "why" | "click" | "no" | "crack" | "good" | "asleep" }
   /** Someone new came to live in the garden. */
   | { readonly act: "visitor" }
 

@@ -19,20 +19,27 @@ the three daisies in the bar; a hill is never lost, and finishing keeps at least
 one daisy. The allowance for each grows with the hill and is tighter by
 moonlight (`allowance` in `src/core/hills.ts`).
 
-A child who has won one daisy on each of the last three hills is dealt the next with
-fewer doors, less alike (`gentler` in `src/core/hills.ts`): nobody says so.
+A child who won one daisy on each of the last three hills, or two on one of them, is dealt
+the next gently: fewer doors where there are 16 or more, less alike, and more slips let by for
+two daisies (`gentler` in `src/core/hills.ts`). Nobody says so. A young child then wins two or
+more on about half of such hills, any door on one in fifteen; hill after hill past the first
+world, on about a third (`src/core/players.test.ts`).
+
+The first time the same doors are opened together again, a petal over the door trembles, slips
+out a little and holds: seen, not only said.
 
 **Knocking without thinking** does not pay. `src/core/players.test.ts` plays every hill with
 children who keep nothing in mind (the same two doors, a new one each time Nod says so, the
 first few, any door, along the rows, one door with all the others, each taking the pair the wind holds open; and one who wakes Nod for
 every door). They win about one daisy of three, on the first world between one and two; a
 middling child wins 2.7 to 2.9. The first two hills have six doors, and there nearly
-everyone wins three: with no slip let by, one door with all the others would still win 2.8 there,
-and a young child would go from 2.7 to 2.45.
+everyone wins three. One door tried with all the others wins 2.9 there: it finds most pairs by
+looking at new doors, which is never a slip. A careless child who looks at the good morning does as well.
+With no slip let by, that hand would still win 2.8, and a young child go from 2.7 to 2.45.
 
 **Going home**: five ways from the start (a hop, two hops, head over heels, with a suitcase,
 with a wave) and sixteen more as families move in, by umbrella to on a warm pie, each told on
-the card (`src/core/ways.ts`).
+the card (`src/core/ways.ts`), and each way of moving has its own sound.
 
 **Coming back** is as fair as starting. A hill left for another day, or for
 another game, is come back to with every door as it was, and nothing looked
@@ -129,11 +136,11 @@ the first fifty.
 | 1 | 3 | 2 | 2 | 2 | 10 | 0 | 5 | 2 | 0 | 0 | 0 | 10 | 18 |
 | 5 | 3 | 4 | 6 | 7 | 14 | 6 | 6 | 6 | 2 | 6 | 0 | 30 | 34 |
 | 10 | 4 | 7 | 6 | 12 | 15 | 6 | 7 | 10 | 8 | 17 | 0 | 53 | 32 |
-| 20 | 4 | 12 | 6 | 21 | 17 | 6 | 9 | 17 | 10 | 33 | 0 | 93 | 43 |
-| 50 | 4 | 16 | 6 | 21 | 20 | 6 | 12 | 37 | 11 | 68 | 0 | 128 | 66 |
-| 100 | 4 | 16 | 6 | 21 | 21 | 6 | 20 | 48 | 11 | 101 | 5 | 128 | 58 |
+| 20 | 4 | 12 | 6 | 21 | 18 | 6 | 9 | 17 | 10 | 32 | 0 | 93 | 43 |
+| 50 | 4 | 16 | 6 | 21 | 20 | 6 | 12 | 38 | 11 | 70 | 1 | 128 | 70 |
+| 100 | 4 | 16 | 6 | 21 | 21 | 6 | 20 | 48 | 11 | 90 | 5 | 128 | 43 |
 
-The longest wait for something new: 4 sessions.
+The longest wait for something new: 6 sessions.
 
 `npm run career` prints it as the acceptance check reads it, `-- --table` as above.
 The same test file also plays a child who does two hills, a match and a walk or today's
@@ -197,7 +204,7 @@ leaves the hill in sight.
 **The score** is Under the Hill (`arcade/parts/music/scores/peekaburrow.ts`): seven equal
 steps, a highlife bell, balafon and thumb piano, and three knocks from under the ground. It
 begins nearly bare, and each home filled brings a player in; the last pair and the last
-lantern thin it. There are four grounds, two worlds to each, and any hill by night has the fourth. Each of the folk is a drum
+lantern thin it. Each of the eight worlds has a ground of its own, and moonlight a ninth. Each of the folk is a drum
 with its own voice, each thing a note of what it is made of, the same behind both of its
 doors. `mood.ts` works out what the play feels like, in one place; `sound.ts` tells the score.
 

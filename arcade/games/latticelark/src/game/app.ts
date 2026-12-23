@@ -12,7 +12,8 @@ import { dailyKinds, dailyPuzzle, slotOf } from "../core/daily.ts"
 import { Deck } from "../core/deck.ts"
 import { toPlant } from "../core/planting.ts"
 import { DAY_PLANT, findPlant, nextStageAt, type Plant, PLANTS, type Stage as Growth, STAGES, stageOf } from "../core/plants.ts"
-import { type Hint, notesToShow, type Outcome, Play } from "../core/play.ts"
+import { Hinting } from "../core/hinting.ts"
+import { notesToShow, type Outcome, Play } from "../core/play.ts"
 import { hashSeed, Rng } from "../core/rng.ts"
 import { type Lesson, lessonNow, reasonFor } from "../core/reason.ts"
 import { deal, firstTurn, type Puzzle } from "../core/scramble.ts"
@@ -24,22 +25,24 @@ import { bloomsFound, doneToday, kindFor, leadOn, type Open, plantedFor, type Sl
 import { h, icon } from "./dom.ts"
 import { ic, type IconName, numeral } from "./icons.ts"
 import { paintEgg, paintItem } from "./item-art.ts"
-import { homeLayout, type Insets, type PlayLayout, playLayout, type Rect } from "./layout.ts"
-import { LINES, RULE, START } from "./lines.ts"
+import { birdBox, clearPerches, homeLayout, type Insets, type PlayLayout, playLayout, type Rect } from "./layout.ts"
+import { HINTS, LINES, RULE, START } from "./lines.ts"
 import { Pilot } from "./pilot.ts"
-import { drawPlant } from "./plant-art.ts"
+import { drawClover, drawPlant } from "./plant-art.ts"
 import type { Mood } from "./score.ts"
 import { type EggAnswer, Seam, type ShopItem, type WinResult } from "./seam.ts"
+import { saidOf } from "./said.ts"
 import { Sound } from "./sound.ts"
+import { Speech } from "./speech.ts"
 import { Stage } from "./stage.ts"
 import { drawSymbol, PICTURE_NAMES } from "./symbols.ts"
-import { type Scheme, theme } from "./themes.ts"
+import { mix, type Scheme, theme } from "./themes.ts"
 import { Turning } from "./turning.ts"
 import { BIRDS, type BirdLook, drawBird } from "./bird.ts"
 import { drawVisitor } from "./visitor-art.ts"
 
 type Screen = "home" | "choose" | "today" | "garden" | "nest" | "play" | "result" | "moment" | "end"
-type Current = { slot: Slot; puzzle: Puzzle; turn: number; salt: number; date: string; play: Play; filledBefore: number; song: Note[] }
+type Current = { slot: Slot; puzzle: Puzzle; turn: number; salt: number; date: string; /** Begun as one of today's, on that day. */ todays: boolean; play: Play; filledBefore: number; song: Note[] }
 
 export const STRENGTH: readonly string[] = ["", "Seed", "Sprout", "Bud", "Bloom", "Briar"]
 const PATTERN_NAME: Readonly<Record<Pattern, string>> = { plain: "Boxes", cross: "Diagonals", patch: "Patches", panes: "Windows" }
@@ -97,6 +100,7 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
   const deck = Object.fromEntries(Object.entries(LINES).map(([k, v]) => [k, new Deck<string>(v)])) as Record<keyof typeof LINES, Deck<string>>
   const rules = Object.fromEntries(Object.entries(RULE).map(([k, v]) => [k, new Deck<string>(v)])) as Record<string, Deck<string>>
   const starts = new Deck<string>(START)
+  const speech = new Speech(rng)
   const turning = new Turning()
 
   let screen: Screen = "home"
@@ -131,6 +135,7 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
     const vars: Record<string, string> = { ui: t.ui, "ui-ink": t.uiInk, accent: t.accent, "on-accent": t.onAccent, wood0: t.wood[0], wood1: t.wood[1], wood2: t.wood[2], vine: t.vine, pane: t.pane, "pane-alt": t.paneAlt, mine: t.mine, sky0: t.sky[0], sky1: t.sky[1], sky2: t.sky[2], hill: t.hills[2], peer: t.peer }
     for (const [k, v] of Object.entries(vars)) s.setProperty(`--${k}`, v)
     sound.bird = seam.wearing("bird")
+    sound.wear(seam.wearing("garden"))
     const n = stage.play?.shape.n ?? 4
     stage.dress(t, picsFor(n), sound.bird)
   }
@@ -194,7 +199,7 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
     if (home) {
       const { board: b, lark } = home
       const s = Math.min(lark.s * 0.72, b.size * 0.24)
-      stage.guests = [0, 1].slice(0, all.length).map((i) => ({ id: who(i), x: b.x + b.size * (0.13 + i * 0.27), y: b.y - b.edge + 1, s: s * (i ? 0.86 : 1), flip: false }))
+      stage.guests = [0, 1].slice(0, all.length).map((i) => ({ id: who(i), x: b.x + b.size * (0.13 + i * 0.27), y: b.y - b.edge + 1, s: s * (i ? 0.86 : 1), flip: false, on: stage.theme.sky[1] }))
       return
     }
     const l = layout
@@ -211,7 +216,7 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
       return
     }
     const seats = Math.min(all.length, l.wide ? 4 : 3, Math.floor((right - left) / (s * 1.15)))
-    stage.guests = Array.from({ length: seats }, (_, i) => ({ id: who(i), x: left + ((i + 0.5) / seats) * (right - left), y: bottom, s: s * (i % 2 ? 0.88 : 1), flip: i % 2 === 1 }))
+    stage.guests = Array.from({ length: seats }, (_, i) => ({ id: who(i), x: left + ((i + 0.5) / seats) * (right - left), y: bottom, s: s * (i % 2 ? 0.88 : 1), flip: i % 2 === 1, on: stage.theme.hills[2] }))
   }
 
   /** The board moves up, and is a little smaller if it must be, so that the card under it hides none of it. */
@@ -265,7 +270,7 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
     hint: quick(h("button", { class: "tool hint", label: "Hint" }, ic("bulb"), h("span", { text: "Hint" })), () => hint()),
   }
   quick(el.bubble, () => {
-    if (hintNow) hint()
+    if (bulb.now) hint()
     else hideBubble()
   })
   hud.append(el.menu, el.clock, el.bubble, el.keys, el.undo, el.notes, el.hint, el.erase)
@@ -284,7 +289,7 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
     keyEls = Array.from({ length: play.shape.n }, (_, i) => {
       const d = i + 1
       const face = set ? icon(64, (g, s) => drawSymbol(g, set, d, s / 2, s / 2, s * 0.94), "key-pic") : numeral(d, "key-num")
-      return quick(h("button", { class: "key", attrs: { "data-digit": String(d) } }, h("span", { class: "face" }, face), h("span", { class: "still" }, h("i", {})), h("span", { class: "home-mark" }, ic("check"))), () => press(d))
+      return quick(h("button", { class: "key", attrs: { "data-digit": String(d) } }, h("span", { class: "face" }, face), h("span", { class: "still" }, h("i", {})), h("span", { class: "home-mark" }, ic("check")), h("span", { class: "note-mark" }, ic("pencil"))), () => press(d))
     })
     el.keys.replaceChildren(...keyEls)
   }
@@ -317,6 +322,8 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
       const d = i + 1
       const need = play.need(d)
       k.classList.toggle("held", stage.hand === d)
+      // The chosen square's own notes, large: on the keys.
+      k.classList.toggle("noted", stage.chosen >= 0 && !play.val[stage.chosen] && ((play.note[stage.chosen] as number) >> (d - 1)) % 2 === 1)
       const home = play.isHome(d)
       k.classList.toggle("home", home)
       k.style.setProperty("--left", String(1 - need / play.shape.n))
@@ -365,7 +372,7 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
     el.bubble.classList.remove("on")
   }
   const line = (from: keyof typeof LINES, chance = 1, gap = 5) => {
-    if (hintNow || sinceLine < gap || rng.next() > chance) return
+    if (bulb.now || sinceLine < gap || rng.next() > chance) return
     say(deck[from].draw(rng))
   }
 
@@ -400,6 +407,8 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
   const begin = (c: Omit<Current, "filledBefore" | "song">, back: boolean) => {
     if (arcade.over) return
     closeSheet()
+    // A hint belongs to its board.
+    dropHint()
     if (current) seam.endRound(Math.max(0, current.play.filled - current.filledBefore))
     seam.endRound(0)
     sound.hush()
@@ -458,10 +467,67 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
     const play = new Play(p.shape, p.givens, p.solution)
     return play.restore(o.game) && (play.begun || (!seam.save.prefs.auto && play.note.some((n) => n !== 0)))
   }
+  /** Go on with one that waits, whichever it is. */
+  const goOn = (o: Open) => {
+    const slot = `${o.date ? "d" : ""}${o.kind.size}` as Slot
+    const now = seam.save.open[slot]
+    if (now) {
+      if (o.date || begun(now)) seam.setAside(slot)
+      else seam.drop(slot)
+    }
+    seam.takeUp(o)
+    if (carryOn(slot)) return
+    seam.drop(slot)
+    showToday()
+  }
+  const dayOf = (o: Open): string => {
+    const [y, m, d] = o.date.split("-").map(Number) as [number, number, number]
+    return new Intl.DateTimeFormat(arcade.settings.locale, { weekday: "short", day: "numeric" }).format(new Date(y, m - 1, d))
+  }
+  /** Every puzzle that waits. `letGo`: there is no room for another, and a touch lets that one go. */
+  function openWaiting(letGo?: () => void): void {
+    const list = seam.allWaiting()
+    openSheet(
+      `waiting${letGo ? " full" : ""}`,
+      h("div", { class: "menu-title" }, h("span", { text: letGo ? "Which one may go?" : "Waiting for you" })),
+      letGo ? h("div", { class: "waiting-say", text: "My nest is full. Touch one to let it go." }) : null,
+      h(
+        "div",
+        { class: "waiting-grid" },
+        ...list.map((o) =>
+          h(
+            "button",
+            {
+              class: "earlier-day",
+              label: `${letGo ? "Let go of" : "Go on with"} ${o.kind.size} by ${o.kind.size}, ${say2(o.kind)}${o.date ? `, ${dayOf(o)}` : ""}`,
+              attrs: { "data-waiting": "" },
+              on: () => {
+                if (!letGo) {
+                  goOn(o)
+                  return
+                }
+                seam.letGo(o)
+                closeSheet()
+                letGo()
+              },
+            },
+            h("span", { class: "earlier-size", text: sizeText(o.kind.size) }),
+            h("span", { class: "earlier-on", text: o.date ? dayOf(o) : (STRENGTH[o.kind.tier] as string) }),
+          ),
+        ),
+      ),
+    )
+  }
   /** A puzzle of this kind: the one that waits, half done, or (`another`) always a new one. Nothing begun is lost. */
-  const fresh = (kind: Kind, another = false) => {
+  const fresh = (kind: Kind, another = false, asked = false) => {
     const slot = String(kind.size) as Slot
     const now = seam.save.open[slot]
+    // Something new, and as many wait as can be kept: the child says which may go, before anything is moved.
+    const same = !another && ((now && kindKey(now.kind) === kindKey(kind)) || seam.waiting(kind))
+    if (!same && !asked && seam.crowded) {
+      openWaiting(() => fresh(kind, another, true))
+      return
+    }
     if (now) {
       if (!another && kindKey(now.kind) === kindKey(kind) && carryOn(slot)) return
       if (begun(now)) seam.setAside(slot, another && kindKey(now.kind) === kindKey(kind))
@@ -483,20 +549,20 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
     const puzzle = deal(kind, turn, salt)
     const play = new Play(puzzle.shape, puzzle.givens, puzzle.solution)
     play.plant(toPlant(puzzle, plantedFor(seam.save, play.left)))
-    begin({ slot, puzzle, turn, salt, date: "", play }, false)
+    begin({ slot, puzzle, turn, salt, date: "", todays: false, play }, false)
     if (play.planted > 0) play.val.forEach((v, c) => {
       if (v && !play.isGiven(c)) stage.popped(c)
     })
   }
-  /** Put an open puzzle back. False if it no longer fits (another day, a changed bank). */
+  /** Put an open puzzle back. False if it no longer fits (a changed bank). */
   const carryOn = (slot: Slot): boolean => {
     const o = seam.save.open[slot]
-    if (!o || (o.date && o.date !== today())) return false
+    if (!o) return false
     const puzzle = o.date ? dailyPuzzle(o.date, slotOf(o.kind.size)) : deal(o.kind, o.turn, o.salt)
     const play = new Play(puzzle.shape, puzzle.givens, puzzle.solution)
     if (kindKey(puzzle.kind) !== kindKey(o.kind) || !play.restore(o.game)) return false
     seam.save.prefs.size = o.kind.size
-    begin({ slot, puzzle, turn: o.turn, salt: o.salt, date: o.date, play }, true)
+    begin({ slot, puzzle, turn: o.turn, salt: o.salt, date: o.date, todays: o.date !== "" && o.date === today(), play }, true)
     return true
   }
   const wish = (n: Size) => kindFor(seam.save, n, (p) => seam.patternOpen(p))
@@ -519,12 +585,24 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
     if (openAt(n) && carryOn(String(n) as Slot)) return
     fresh(wish(n))
   }
-  const playToday = (n: Size) => {
+  const playToday = (n: Size, asked = false) => {
     const slot = `d${n}` as Slot
-    if (seam.save.open[slot] && carryOn(slot)) return
     const date = today()
+    if (seam.save.open[slot]?.date === date && carryOn(slot)) return
+    if (!asked && !seam.waitingToday(n) && seam.crowded) {
+      openWaiting(() => playToday(n, true))
+      return
+    }
+    // An earlier day's stands here: it waits again.
+    if (seam.save.open[slot]) seam.setAside(slot)
+    const waits = seam.waitingToday(n)
+    if (waits) {
+      seam.takeUp(waits)
+      if (carryOn(slot)) return
+      seam.drop(slot)
+    }
     const puzzle = dailyPuzzle(date, slotOf(n))
-    begin({ slot, puzzle, turn: 0, salt: 0, date, play: new Play(puzzle.shape, puzzle.givens, puzzle.solution) }, false)
+    begin({ slot, puzzle, turn: 0, salt: 0, date, todays: true, play: new Play(puzzle.shape, puzzle.givens, puzzle.solution) }, false)
   }
   const leave = (to: () => void) => {
     if (current) {
@@ -540,8 +618,7 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
 
   // ─── In play ───────────────────────────────────────────────────────────────
 
-  let hintNow: Hint | null = null
-  let hintStep = 0
+  const bulb = new Hinting()
   let sinceTouch = 0
   let quietNext = 45
 
@@ -551,7 +628,7 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
     sinceTouch = 0
     handEl.hidden = true
     el.hint.classList.remove("nudge")
-    if (!hintNow) unshow()
+    if (!bulb.now) unshow()
   }
   /** Put away whatever is being shown, on the board and on the keys. */
   function unshow(): void {
@@ -561,9 +638,8 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
     for (const k of keyEls) k.classList.remove("used", "wanted")
   }
   function dropHint(): void {
-    if (!hintNow) return
-    hintNow = null
-    hintStep = 0
+    if (!bulb.now) return
+    bulb.drop()
     stage.hint = null
     unshow()
     el.hint.classList.remove("on")
@@ -659,10 +735,9 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
       if (out.clash.length > 0) {
         sound.clash(out.digit)
         // The two reach for each other, so that it is plain which two.
-        stage.show({ roll: [], beams: out.clash.map((from) => ({ from, to: [out.cell] })), goal: -1, digit: 0 })
+        stage.show({ roll: [], beams: out.clash.map((from) => ({ from, to: [out.cell] })), strike: false, goal: -1, digit: 0 })
         twinsFor = 1.9
         stage.perch.do("tilt")
-        line("clash", 0.6)
       } else sound.put(out.digit, play.fullness(out.cell))
     } else if (out.kind === "erase") sound.erase(out.digit)
     else if (out.kind === "undo" || out.kind === "redo") sound.undo(out.digit, out.kind === "redo")
@@ -674,74 +749,78 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
       const sung = singBack(song, play.bloomed.size)
       stage.perch.sing(sound.sing(sung, false, 0.12))
       stage.perch.rejoice()
-      if (out.bloomed.length > 1) line("double", 1, 2)
-      else if (play.left > 0 && play.left <= 3 && play.shape.n > 4) line("last", 0.7)
-      else line("bloom", play.bloomed.size <= 1 ? 1 : 0.35)
     }
     if (out.digitDone > 0 && !out.won) {
       stage.shineAll(out.digitDone)
       if (stage.hand === out.digitDone) stage.hand = 0
       if (out.bloomed.length === 0) {
         sound.digitDone(out.digitDone)
-        if (play.shape.n > 4 && !hintNow && sinceLine > 4 && !stage.pics) say(deck.number.draw(rng).replace("{d}", `{${out.digitDone}}`))
       }
     }
     if (out.full && !out.won) {
-      say(deck.nearly.draw(rng), 6)
       el.hint.classList.add("nudge")
       stage.perch.do("peek")
     } else el.hint.classList.remove("nudge")
+    // Which list is true of this board is worked out in said.ts.
+    const says = saidOf(play, out)
+    if (says && !bulb.now && !(says.list === "number" && stage.pics) && sinceLine >= says.gap && rng.next() <= says.chance) say(deck[says.list].draw(rng).replace("{d}", `{${out.digitDone}}`), says.gap === 0 ? 6 : 3.2)
     refresh()
     if (out.won) onWon()
     else keep()
   }
 
-  /** Where to look; why; then the bird does it. Any other move puts the hint away. */
+  /** Where to look; why; then it is the child's turn (`hinting.ts`). Any other move puts the hint away. */
   function hint(): void {
     if (!canPlay() || !current) return
     touched()
     const { play } = current
-    if (!hintNow) {
-      const next = play.hint()
-      if (!next) return
-      hintNow = next
-      hintStep = 1
+    const told = bulb.tap(play)
+    if (!told) return
+    const w = told.hint
+    const put = w.step?.put
+    if (told.stage === "look") {
       stage.hand = 0
       stage.choose(-1)
-      stage.hint = { cells: new Set(next.look.cells), because: new Set(), targets: new Set(), notes: new Map(), digits: 0, put: 0 }
-      say(next.look.say, 1e9, 1)
+      stage.hint = { cells: new Set(w.look.cells), because: new Set(), targets: new Set(), notes: new Map(), digits: 0, put: 0 }
+      say(speech.of(w, "look"), 1e9, 1)
       sound.look()
       // Where a number can go: its key says which number.
-      const asks = next.step?.put && (next.step.tech === "box" || next.step.tech === "line") ? next.step.put.digit : 0
-      if (asks) keyEls[asks - 1]?.classList.add("wanted")
+      if (put && (w.tech === "box" || w.tech === "line")) keyEls[put.digit - 1]?.classList.add("wanted")
       stage.perch.do("peek")
       el.hint.classList.add("on")
-      const first = next.look.cells[Math.floor(next.look.cells.length / 2)]
-      if (first !== undefined) stage.perch.look(0, 0.8)
-    } else if (hintStep === 1) {
-      hintStep = 2
-      const w = hintNow
+      if (w.look.cells.length > 0) stage.perch.look(0, 0.8)
+    } else if (told.stage === "why") {
       stage.hint = {
         cells: new Set(w.look.cells),
         because: new Set(w.why.cells.filter((c) => w.clear < 0 || c !== w.clear)),
         targets: new Set(w.why.targets),
         notes: notesToShow(play.shape, play.val, play.removed, w),
         digits: w.why.digits,
-        put: w.step?.put || w.clear >= 0 ? 1 : 0,
+        put: put || w.clear >= 0 ? 1 : 0,
       }
-      play.sorted(w)
       stage.show(reasonFor(play.shape, play.val, w), true)
-      say(w.why.say, 1e9, 2)
+      say(speech.of(w, "why"), 1e9, 2)
       sound.why()
       stage.perch.do("nod")
+      // The square is chosen: the number's key is all that is left to touch.
+      if (put) stage.choose(put.cell)
+      keep()
+    } else if (told.stage === "yours") {
+      // The picture plays on: a child who keeps tapping sees all of it. The bird does not put the number in.
+      if (stage.shown === null) stage.show(reasonFor(play.shape, play.val, w), true)
+      if (put) stage.choose(put.cell)
+      say(deck.yours.draw(rng), 1e9, 3)
+      sound.yours()
+      stage.perch.do("bow")
     } else {
-      const w = hintNow
-      dropHint()
-      const out = play.follow(w)
+      stage.hint = null
+      unshow()
+      el.hint.classList.remove("on")
+      hideBubble()
+      const out = told.out as Outcome
       if (out.kind === "note") sound.pencil(true)
-      const to = w.clear >= 0 ? w.clear : (w.step?.put?.cell ?? w.why.targets[0] ?? -1)
       after(out)
-      if (!out.won) stage.choose(to)
+      if (!out.won) stage.choose(w.clear >= 0 ? w.clear : (w.why.targets[0] ?? -1))
     }
     refresh()
   }
@@ -756,7 +835,7 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
     if (screen !== "play" || !current || sheetOpen) return "shelf"
     const { play } = current
     if (locked) return "won"
-    if (hintNow) return "hint"
+    if (bulb.now) return "hint"
     if (play.left === 0) return "tangled"
     if (play.left === 1) return "last"
     if (lesson) return "lesson"
@@ -775,14 +854,17 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
   function onWon(): void {
     if (!current || locked) return
     locked = true
-    const { play, puzzle, slot, date, song } = current
+    const { play, puzzle, slot, song } = current
+    // One of an earlier day's is won as a puzzle like any other; one begun today and won past midnight is still today's.
+    const date = current.todays ? current.date : ""
     dropHint()
     handEl.hidden = true
     const result = seam.win(slot, puzzle.kind, date, play, Math.max(1, play.filled - current.filledBefore))
-    seam.see(SEEN.taught)
+    if (result.clover === 0) seam.see(SEEN.taught)
     seam.offerEgg()
-    won = { result, kind: puzzle.kind, date, answer: null, up: date ? null : stepUp(seam.save, puzzle.kind), line: deck.won.draw(rng), named: [] }
-    sound.won()
+    won = { result, kind: puzzle.kind, date, answer: null, up: date ? null : stepUp(seam.save, puzzle.kind), line: (result.together ? deck.together : !stage.calm && rng.int(3) === 0 ? deck.flew : deck.won).draw(rng), named: [] }
+    if (result.clover > 0 || result.together) sound.together()
+    else sound.won()
     const seconds = sound.sing(song, true, 0.5)
     stage.finale(arcade.settings.reducedMotion ? 0.6 : 2.1)
     stage.perch.sing(seconds)
@@ -829,20 +911,29 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
   // The bird walks the shelves with the child: from one card's edge to the next.
   type Spot = { x: number; y: number }
   let stroll: { from: Spot; to: Spot; p: number; wait: number; s: number } | null = null
+  /** Everything that is read on a shelf. The bird stands on none of it. */
+  const WORDS = ".bar-title, .badge, .seg-btn, .worn-name, .option-name, .earn, .price, .day-size, .day-kind, .month-head, .date, .earlier-day, .bar .close"
+  const rectOf = (e: Element): Rect => {
+    const b = e.getBoundingClientRect()
+    return { x: b.left, y: b.top, w: b.width, h: b.height }
+  }
   const strollSpots = (): { spots: Spot[]; s: number } => {
-    const on = screen === "today" ? ".day-card" : screen === "choose" ? ".patterns .option" : screen === "garden" ? ".bed" : shelf === "bird" ? "" : ".goods"
+    const on = screen === "today" ? ".day-card" : screen === "choose" ? ".patterns .option" : screen === "garden" ? ".bed" : shelf === "bird" ? "" : ".worn canvas.big"
     if (!on) return { spots: [], s: 0 }
     const boxes = [...screenEl.querySelectorAll<HTMLElement>(on)].map((e) => e.getBoundingClientRect()).filter((b) => b.width > 0)
     const first = boxes[0]
     if (!first) return { spots: [], s: 0 }
-    // In the garden it stands in the beds nobody lives in; elsewhere on the cards' top edges, where there is sky.
+    const words = [...screenEl.querySelectorAll(WORDS)].map(rectOf).filter((r) => r.w > 0)
+    // In the garden it stands in the beds nobody lives in; elsewhere on a top edge, where there is sky: a card's, or, in the Nest, the picture's.
     if (screen === "garden") {
-      const free = boxes.filter((_, i) => !visitorOf(i))
-      return { spots: free.map((b) => ({ x: b.left + b.width * 0.76, y: b.bottom - b.height * 0.07 })), s: first.height * 0.46 }
+      const s = first.height * 0.46
+      return { spots: clearPerches(boxes.flatMap((b, i) => (visitorOf(i) ? [] : [{ x: b.left + b.width * 0.72, y: b.bottom - b.height * 0.07 }])), s, words), s }
     }
     const top = Math.min(...boxes.map((b) => b.top))
     const s = Math.min(76, Math.max(0, top - (screenEl.querySelector(".bar")?.getBoundingClientRect().bottom ?? 0) - 6))
-    return { spots: boxes.filter((b) => b.top < top + 2).flatMap((b) => (screen === "today" ? [0.3, 0.55, 0.8] : [0.5]).map((k) => ({ x: b.left + b.width * k, y: b.top + 1 }))), s: s < 30 ? 0 : s }
+    if (s < 30) return { spots: [], s: 0 }
+    const along = screen === "choose" ? [0.5] : [0.25, 0.5, 0.75]
+    return { spots: clearPerches(boxes.filter((b) => b.top < top + 2).flatMap((b) => along.map((k) => ({ x: b.left + b.width * k, y: b.top + 1 }))), s, words), s }
   }
   const strollStep = (dt: number) => {
     const { spots, s } = strollSpots()
@@ -1053,7 +1144,7 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
     const done = doneToday(seam.save, date)
     const cards = dailyKinds(date).map((kind, i) => {
       const ready = (done & (1 << i)) !== 0
-      const open = seam.save.open[`d${kind.size}` as Slot]?.date === date
+      const open = seam.save.open[`d${kind.size}` as Slot]?.date === date || seam.waitingToday(kind.size) !== undefined
       const pattern = findItem("pattern", kind.pattern) as Item
       return h(
         "button",
@@ -1063,6 +1154,13 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
         h("span", { class: "day-mark" }, ready ? ic("flower") : ic(open ? "next" : "play")),
       )
     })
+    // Begun on an earlier day and not finished: its place is kept, as the bird said. The latest are here; a touch shows every one that waits.
+    const old = seam.earlier()
+    const waits = seam.allWaiting().length
+    const more = waits > old.length || old.length > 3
+    const earlier: HTMLElement[] = old.slice(0, more ? 2 : 3).map((o) => h("button", { class: "earlier-day", label: `Go on with ${o.kind.size} by ${o.kind.size}, ${dayOf(o)}`, attrs: { "data-day": o.date }, on: () => goOn(o) }, h("span", { class: "earlier-size", text: sizeText(o.kind.size) }), h("span", { class: "earlier-on", text: dayOf(o) })))
+    const allOf = (cls: string) => h("button", { class: `earlier-day ${cls}`, label: `All ${waits} that wait`, on: () => openWaiting() }, ic("again"), h("span", { class: "earlier-size", text: format(waits) }))
+    if (more && old.length > 0) earlier.push(allOf("all-waiting"))
     const [y, m, d] = date.split("-").map(Number) as [number, number, number]
     const first = new Date(y, m - 1, 1)
     const length = new Date(y, m, 0).getDate()
@@ -1077,11 +1175,11 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
     const month = new Intl.DateTimeFormat(arcade.settings.locale, { month: "long" }).format(first)
     setScreen(
       "today",
-      h("div", { class: "bar" }, h("div", { class: "bar-title", text: "Today" }), close(() => showHome())),
+      h("div", { class: "bar" }, h("div", { class: "bar-title", text: "Today" }), waits > 0 ? allOf("bar-waiting") : null, close(() => showHome())),
       h(
         "div",
         { class: "today-body" },
-        h("div", { class: "day-cards" }, ...cards),
+        h("div", { class: "day-cards" }, ...cards, earlier.length > 0 ? h("div", { class: "earlier" }, ...earlier) : null),
         h("div", { class: "month", label: `${seam.save.daily.days} days in bloom` }, h("div", { class: "month-head" }, h("span", { text: month }), h("span", { class: "badge small" }, ic("flower"), h("span", { text: format(seam.save.daily.days) }))), h("div", { class: "dates", attrs: { style: `--rows:${cells.length / 7}` } }, ...cells)),
       ),
     )
@@ -1134,13 +1232,17 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
     grid.style.setProperty("--side", `${Math.floor(Math.min(best.side, 164))}px`)
   }
 
+  const cloverPic = (size: number) => icon(size, (g, s) => drawClover(g, s / 2, s * 0.98, s * 0.95, 1, 0, true), "clover-pic")
+  /** What a bed's plant stands before: a golden one is lit from behind (`.bed.s4`). */
+  const bedColor = (growth: Growth) => (growth === 4 ? mix("#ffe27a", stage.theme.ui, 0.28) : stage.theme.ui)
   /** A bed, its plant in the breeze, and who lives by it. */
-  const bedPic = (p: Plant, size: number, growth: Growth, guest: Visitor | undefined, cls = "plant-pic") =>
+  const bedPic = (p: Plant, size: number, growth: Growth, guest: Visitor | undefined, cls = "plant-pic", clovers = seam.save.clover[p.key] ?? 0) =>
     alive(
       size,
       (g, s, t) => {
-        drawPlant(g, p, s * (guest ? 0.42 : 0.5), s * 0.9, s * (guest ? 0.84 : 0.92), growth, stage.calm ? 0 : t)
-        if (guest) drawVisitor(g, guest.id, s * 0.76, s * 0.95, s * 0.4, { t: stage.calm ? 1 : t, blink: !stage.calm && Math.sin(t * 0.9) > 0.985, look: stage.calm ? 0 : Math.sin(t * 0.4) })
+        drawPlant(g, p, s * (guest ? 0.42 : 0.5), s * 0.9, s * (guest ? 0.84 : 0.92), growth, stage.calm ? 0 : t, undefined, bedColor(growth))
+        if (clovers > 0) drawClover(g, s * (guest ? 0.42 : 0.5), s * 0.96, s * 0.24, clovers, stage.calm ? 0 : t)
+        if (guest) drawVisitor(g, guest.id, s * 0.76, s * 0.95, s * 0.4, { t: stage.calm ? 1 : t, blink: !stage.calm && Math.sin(t * 0.9) > 0.985, look: stage.calm ? 0 : Math.sin(t * 0.4) }, false, bedColor(growth))
       },
       cls,
     )
@@ -1159,7 +1261,7 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
       h(
         "div",
         { class: "plant-words" },
-        h("div", { class: "plant-name", text: wins > 0 ? p.name : "Nothing here yet" }),
+        h("div", { class: "plant-name", text: wins > 0 ? p.name : (seam.save.clover[p.key] ?? 0) > 0 ? "Clover" : "Nothing here yet" }),
         h("div", { class: "plant-where", text: where }),
         guest ? h("div", { class: "plant-where", text: `${guest.name} lives here.` }) : null,
         h("div", { class: "grow", label: next === null ? `Golden, ${wins} grown` : `${wins} of ${next}` }, ...STAGES.map((s, i) => h("span", { class: `grow-step${wins >= s ? " on" : ""}` }, h("i", { attrs: { style: `--fill:${Math.round(Math.min(1, Math.max(0, (wins - (STAGES[i - 1] ?? 0)) / (s - (STAGES[i - 1] ?? 0)))) * 100)}%` } }), h("span", { text: String(s) })))),
@@ -1257,7 +1359,21 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
         sound.hush()
         showHome()
       })),
-      h("div", { class: "nest-body" }, h("div", { class: "worn" }, shelf === "bird" ? alive(150, (g, s) => paintItem(g, worn, s, scheme(), stage.theme, stage.perch.pose()), "item-pic big") : itemPic(worn, 150, "item-pic big"), h("div", { class: "worn-name", text: worn.name }), h("div", { class: "worn-badges" }, seeds(), points())), h("div", { class: `goods-grid g${items.length}` }, ...cards)),
+      h("div", { class: "nest-body" }, h("div", { class: "worn" }, shelf === "bird" ? alive(150, (g, s) => paintItem(g, worn, s, scheme(), stage.theme, stage.perch.pose()), "item-pic big") : alive(
+            150,
+            (g, s, t) => {
+              // It breathes a little: nothing on a shelf is quite still.
+              g.save()
+              g.translate(s / 2, s * 0.95)
+              g.rotate(stage.calm ? 0 : Math.sin(t * 1.1) * 0.018)
+              const k = 0.97 + (stage.calm ? 0 : Math.sin(t * 1.7) * 0.008)
+              g.scale(k, k)
+              g.translate(-s / 2, -s * 0.95)
+              paintItem(g, worn, s, scheme(), stage.theme)
+              g.restore()
+            },
+            "item-pic big",
+          ), h("div", { class: "worn-name", text: worn.name }), h("div", { class: "worn-badges" }, seeds(), points())), h("div", { class: `goods-grid g${items.length}` }, ...cards)),
     )
     screenEl.querySelector<HTMLButtonElement>(".close")?.focus({ preventScroll: true })
   }
@@ -1272,11 +1388,12 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
     stage.birdShown = true
     const plant = findPlant(kindKey(kind)) as Plant
     const growth = stageOf(result.wins)
-    const grew = growth > stageOf(result.wins - 1)
+    // A seed comes with every growing of the bed: a clover alone brings none.
+    const grew = result.seeds > 0 && growth > stageOf(result.wins - 1)
     const next = nextStageAt(result.wins)
     const gift = answer?.gift
     const chips = [...won.named.map((i) => ["New", i] as const), ...(gift ? [["Hatched", gift] as const] : [])].slice(-2)
-    const nextDay = date ? SIZES.find((n) => !(doneToday(seam.save, date) & (1 << SIZES.indexOf(n)))) : undefined
+    const nextDay = date ? SIZES.find((n) => n !== kind.size && !(doneToday(seam.save, date) & (1 << SIZES.indexOf(n)))) : undefined
     // Next leads on now and then; what was just played is then the other button.
     const lead = date ? null : leadOn(seam.save, kind, (p) => seam.patternOpen(p))
     const other = lead ? kind : up
@@ -1289,17 +1406,17 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
         h(
           "div",
           { class: "card-top" },
-          h("div", { class: "card-plant" }, bedPic(plant, 92, growth, undefined)),
+          h("div", { class: "card-plant" }, bedPic(plant, 92, growth, undefined, "plant-pic", result.clover)),
           h(
             "div",
             { class: "card-words" },
-            h("div", { class: "card-title", text: grew ? (["", "A sprout!", "In bloom!", "Grand!", "Golden!"][growth] as string) : plant.name }),
+            h("div", { class: "card-title", text: result.seeds === 0 ? "A clover!" : grew ? (["", "A sprout!", "In bloom!", "Grand!", "Golden!"][growth] as string) : plant.name }),
             h("div", { class: "card-sub", text: `${sizeText(kind.size)} · ${say2(kind)}` }),
             h("div", { class: "card-say", text: won.line }),
-            h("div", { class: "card-facts" }, h("span", { class: "fact seeds-won", label: `${result.seeds} seeds` }, ic("seed"), h("span", { text: `+${result.seeds}` })), next === null ? null : h("span", { class: "fact", label: `${result.wins} of ${next} to grow` }, ic("flower"), h("span", { text: `${result.wins}/${next}` }))),
+            h("div", { class: "card-facts" }, result.clover > 0 ? h("span", { class: "fact", label: `Clover, ${result.clover} in this bed` }, cloverPic(20), h("span", { text: format(result.clover) })) : null, result.seeds === 0 ? null : h("span", { class: "fact seeds-won", label: `${result.seeds} seeds` }, ic("seed"), h("span", { text: `+${result.seeds}` })), next === null || result.seeds === 0 ? null : h("span", { class: "fact", label: `${result.wins} of ${next} to grow` }, ic("flower"), h("span", { text: `${result.wins}/${next}` }))),
           ),
         ),
-        chips.length > 0 ? h("div", { class: "chips" }, ...chips.map(([, i]) => h("span", { class: "chip-new", label: `New: ${i.name}` }, itemPic(i, 30, "chip-pic"), h("span", { text: i.name })))) : null,
+        chips.length > 0 ? h("div", { class: "chips" }, ...chips.map(([why, i]) => (why === "Hatched" && i.shelf !== "pattern" && i.shelf !== "visitor" && seam.wearing(i.shelf) !== i.id ? wearChip(i.shelf, i) : h("span", { class: "chip-new", label: `New: ${i.name}` }, itemPic(i, 30, "chip-pic"), h("span", { text: i.name }))))) : null,
         answer && answer.seeds > 0 ? h("div", { class: "chips" }, h("span", { class: "chip-new" }, ic("seed"), h("span", { text: `+${answer.seeds}` }))) : null,
         seam.egg ? h("button", { class: "offer", attrs: seam.canAsk ? {} : { hidden: "" }, on: () => void hatch() }, alive(
               40,
@@ -1329,6 +1446,15 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
     if (!again && won.named.some((i) => i.shelf === "visitor")) sound.visitor()
     if (!again) for (let i = 0; i < 3; i++) stage.fx.petals(stage.board.x + stage.board.size * (0.2 + i * 0.3), stage.board.y + stage.board.size * 0.3, 4, 9, ["#ffc247", "#ff7f9b", "#ffffff"], i * 0.12)
   }
+
+  /** Just hatched, and not what the child has on: a touch puts it on. */
+  const wearChip = (on: Worn, i: Item): HTMLElement =>
+    h("button", { class: "chip-new chip-wear", label: `${i.name}. Put it on`, on: () => {
+      seam.wear(on, i.id)
+      dress()
+      sound.good()
+      showResult(true)
+    } }, itemPic(i, 30, "chip-pic"), h("span", { text: i.name }), ic("next"))
 
   /** Only the egg comes and goes with the host's problems; the card itself stays as it is. */
   const syncOffer = () => {
@@ -1376,7 +1502,7 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
     }, "moment-art")
     setScreen(
       "moment",
-      h("button", { class: `moment-card ${good ? "good" : "soft"}`, on: go }, art, h("span", { class: "moment-word", text: good ? (answer.gift ? answer.gift.name : `+${answer.seeds} seeds`) : "Still asleep. Next time!" }), answer.secondsAdded > 0 ? h("span", { class: "fact time", label: "More time" }, ic("clock"), h("span", { text: `+${clockText(answer.secondsAdded)}` })) : null),
+      h("button", { class: `moment-card ${good ? "good" : "soft"}`, on: go }, art, h("span", { class: "moment-word", text: good ? (answer.gift ? answer.gift.name : `+${answer.seeds} seeds`) : deck.asleep.draw(rng) }), answer.secondsAdded > 0 ? h("span", { class: "fact time", label: "More time" }, ic("clock"), h("span", { text: `+${clockText(answer.secondsAdded)}` })) : null),
     )
     screenEl.querySelector<HTMLButtonElement>(".moment-card")?.focus({ preventScroll: true })
   }
@@ -1470,12 +1596,12 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
   }
   const restart = () => {
     if (!current) return
-    const { slot, puzzle, turn, salt, date } = current
+    const { slot, puzzle, turn, salt, date, todays } = current
     const { planted } = current.play
     seam.endRound(Math.max(0, current.play.filled - current.filledBefore))
     const play = new Play(puzzle.shape, puzzle.givens, puzzle.solution)
     play.plant(toPlant(puzzle, planted))
-    begin({ slot, puzzle, turn, salt, date, play }, false)
+    begin({ slot, puzzle, turn, salt, date, todays, play }, false)
   }
 
   // ─── Touch and mouse on the board ──────────────────────────────────────────
@@ -1529,7 +1655,7 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
     const c = stage.cellAt(p.x, p.y, touch)
     if (c < 0) {
       if (stage.onBird(p.x, p.y)) pet()
-      else if (!hintNow) {
+      else if (!bulb.now) {
         stage.choose(-1)
         refresh()
       }
@@ -1689,9 +1815,9 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
       else if (key === "y") undo(true)
       else if (key === "n" || key === " ") toggleNotes()
       else if (key === "h") hint()
-      else if (key === "enter" && hintNow) hint()
+      else if (key === "enter" && bulb.now) hint()
       else if (key === "escape") {
-        if (hintNow) dropHint()
+        if (bulb.now) dropHint()
         else if (stage.chosen >= 0 || stage.hand) {
           stage.choose(-1)
           stage.hand = 0
@@ -1750,7 +1876,7 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
   }
   function guide(dt: number): void {
     const patience = shownKinds.size >= 3 && lessonsMet > 4 ? 7 : lessonsMet > 0 ? 2.2 : 1.1
-    if (!current || !canPlay() || hintNow || seam.seen(SEEN.taught) || current.play.shape.n > 6 || (sinceTouch < patience && !lesson)) {
+    if (!current || !canPlay() || bulb.now || seam.seen(SEEN.taught) || current.play.shape.n > 6 || (sinceTouch < patience && !lesson)) {
       if (!handEl.hidden) handEl.hidden = true
       return
     }
@@ -1872,10 +1998,11 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
     if (screen === "play" && current) {
       if (twinsFor > 0) {
         twinsFor -= dt
-        if (twinsFor <= 0 && !hintNow) unshow()
+        if (twinsFor <= 0 && !bulb.now) unshow()
       }
       // A long look with nothing found: the bulb stirs. Nothing is said about it.
-      if (sinceTouch > 40 && !locked && !hintNow && !sheetOpen) el.hint.classList.add("nudge")
+      if (sinceTouch > 40 && !locked && !bulb.now && !sheetOpen) el.hint.classList.add("nudge")
+      if (!locked && !sheetOpen) current.play.seconds += dt
       sinceTouch += dt
       sinceLine += dt
       if (bubbleFor > 0 && bubbleFor < 1e8) {
@@ -1902,7 +2029,7 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
     gliding(dt)
     sound.score.setMood(mood())
     sound.step(dt, current ? 1 - current.play.left / current.play.shape.cells : 0)
-    pilot?.step(dt, { screen, play: current?.play ?? null, chosen: stage.chosen, locked, hinting: hintNow !== null, cell: (c) => stage.cellMiddle(c) }, hands)
+    pilot?.step(dt, { screen, play: current?.play ?? null, chosen: stage.chosen, locked, hinting: bulb.now !== null, cell: (c) => stage.cellMiddle(c) }, hands)
     if (stressed) stage.stress(dt)
     stage.update(dt)
     stage.draw()
@@ -1920,7 +2047,7 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
     }
     const step = play.hint()?.step
     if (!step) return
-    const out = play.follow({ tech: "last", look: { say: "", cells: [] }, why: { say: "", cells: [], digits: 0, targets: [] }, step, clear: -1 })
+    const out = play.follow({ tech: "last", look: { say: "", where: "", cells: [] }, why: { say: "", cells: [], digits: 0, targets: [] }, step, size: play.shape.n, clear: -1 })
     if (out.kind === "hint") stage.popped(out.cell)
     if (out.bloomed.length > 0) {
       stage.bloom(out.bloomed, out.cell)
@@ -1965,7 +2092,7 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
     if (screen === "result") syncOffer()
   })
   arcade.on("warning", (seconds) => {
-    if (seconds === 60 && screen === "play" && !hintNow) say(deck.soon.draw(rng), 5)
+    if (seconds === 60 && screen === "play" && !bulb.now) say(deck.soon.draw(rng), 5)
   })
   arcade.on("pause", () => {
     stage.press = null
@@ -2019,7 +2146,7 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
       turning.forget()
     },
     board: (): Probe => ({ x: stage.board.x, y: stage.board.y, cell: stage.board.cell, n: stage.board.n }),
-    state: () => ({ screen, chosen: stage.chosen, hand: stage.hand, pencil, left: current?.play.left ?? -1, val: [...(current?.play.val ?? [])], note: [...(current?.play.note ?? [])], solution: [...(current?.play.solution ?? [])], givens: [...(current?.play.givens ?? [])], hint: hintStep, locked, egg: seam.egg, seeds: seam.save.seeds }),
+    state: () => ({ screen, chosen: stage.chosen, hand: stage.hand, pencil, left: current?.play.left ?? -1, val: [...(current?.play.val ?? [])], note: [...(current?.play.note ?? [])], solution: [...(current?.play.solution ?? [])], givens: [...(current?.play.givens ?? [])], hint: bulb.step, locked, egg: seam.egg, seeds: seam.save.seeds }),
     /** Fill squares rightly, as a child who knows, leaving `leave` empty. */
     fill: (leaving: number) => {
       const play = current?.play
@@ -2027,6 +2154,13 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
       for (let c = 0; c < play.shape.cells && play.left > leaving; c++) if (!play.val[c]) after(play.put(c, play.solution[c] as number))
     },
     lesson: () => (lesson ? { goal: lesson.goal, digit: lesson.digit, kind: lesson.kind } : null),
+    /** Where the bird may stand on this shelf, and the room it takes there. */
+    perches: () => {
+      const { spots, s } = strollSpots()
+      return spots.map((p) => birdBox(p.x, p.y, s))
+    },
+    /** A hint's words, every way there is. */
+    hintLines: (): string[] => Object.values(HINTS).flatMap((h) => [...h.look, ...h.why]).map((l) => l.replaceAll("{d}", "{8}").replaceAll("{w}", "diagonal")),
     /** Everything the bird may say. */
     lines: (): string[] => [...Object.values(LINES).flat(), ...Object.values(RULE).flat(), ...START].map((l) => l.replace("{d}", "{8}")),
     say: (text: string) => say(text, 9),

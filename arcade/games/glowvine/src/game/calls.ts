@@ -35,3 +35,9 @@ export class Caller {
     return this.last
   }
 }
+
+/** The end card's line: only for something flown. */
+export function endLine(v: { readonly finished: number; readonly drops: number; readonly berries: number; readonly best: number }): string | null {
+  if (v.finished + v.drops + v.berries + v.best === 0) return null
+  return ["Lovely swinging!", "What a flight!", "Bobbin loved that!", "Sleep well, Bobbin!", "So many glows!", "See you at the lantern!"][(v.finished + v.drops + v.berries) % 6] as string
+}
