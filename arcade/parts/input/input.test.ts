@@ -183,7 +183,41 @@ test("a held key acts once; tapped again as a screen comes up it falls; on a scr
   assert.equal(s.key(false, 10_050), false)
   s.turned(10_060)
   assert.equal(s.key(false, 10_200), true)
-  assert.equal(s.key(false, 10_060 + SETTLE_MS), false)
+  assert.equal(s.key(false, 10_060 + SETTLE_MS), true, "still tapping: each follows the last")
+  assert.equal(s.key(false, 10_060 + 2 * SETTLE_MS), false, "a child who stops for a moment is heard")
+})
+
+test("someone tapping on and on, by key or by finger, does not get through a new screen until they stop", () => {
+  const s = new Settle()
+  s.key(false, 1000)
+  s.turned(1010)
+  for (let t = 1300; t < 4000; t += 300) assert.equal(s.key(false, t), true, `a key at ${t}`)
+  assert.equal(s.key(false, 4000 + SETTLE_MS), false)
+  s.press(100, 100, 6000)
+  s.release()
+  s.turned(6010)
+  for (let t = 6300; t < 9000; t += 300) {
+    assert.equal(s.press(104, 98, t), true, `a tap at ${t}`)
+    s.release()
+  }
+  assert.equal(s.press(100, 100, 9000 + SETTLE_MS), false)
+})
+
+test("out of play a tap anywhere was meant for the play: every one falls, until there is a pause", () => {
+  const s = new Settle()
+  s.press(60, 60, 1000)
+  s.release()
+  s.turned(1010, true)
+  for (const [x, t] of [[300, 1200], [80, 1500], [240, 1800]] as const) {
+    assert.equal(s.press(x, 500, t), true, `at ${t}`)
+    assert.equal(s.click(), true)
+    s.release()
+  }
+  assert.equal(s.press(300, 500, 1800 + SETTLE_MS), false)
+  s.release()
+  // A card that came by itself, no finger near: still nothing for a moment.
+  s.turned(9000, true)
+  assert.equal(s.press(300, 500, 9200), true)
 })
 
 test("the arrows go to the nearest that way, straight ahead before aside", () => {

@@ -325,7 +325,7 @@ test("a key held, or pressed again as a new screen comes up, does not go through
   assert.equal(page.press("Enter").prevented, true, "tapped again, 100 ms after the card came")
   assert.equal(page.press(" ").prevented, true)
   assert.equal(next, 0)
-  now += 400
+  now += 500
   page.press("Enter", { repeat: true })
   assert.equal(next, 0, "a key still held presses nothing, however long")
   page.press("Enter")
@@ -496,13 +496,35 @@ test("Space presses as it comes up: held long, then tapped again, it does not go
   assert.equal(next, 1)
 })
 
-test("a finger down as a card comes up under it does not press the card", () => {
+test("a finger down as a card comes up under it does not press the card", (t) => {
+  let now = 1000
+  t.mock.method(performance, "now", () => now)
   const { shell, page, button } = setup()
   let next = 0
   shell.play("play")
   const over = button("Next", () => (next += 1), "primary")
   page.tap(el(over), { x: 10, y: 10 }, () => shell.show("result", over))
   assert.equal(next, 0)
+  now += 500
   page.tap(el(over), { x: 300, y: 10 })
   assert.equal(next, 1)
+})
+
+test("a child still tapping about the play as a card comes up presses nothing on it", (t) => {
+  let now = 1000
+  t.mock.method(performance, "now", () => now)
+  const { shell, page, button } = setup()
+  let asked = 0
+  shell.play("play")
+  page.tap(el(shell.canvas), { x: 60, y: 60 })
+  now += 20
+  shell.show("result", h("div", { class: "card" }, button("Light", () => (asked += 1), "offer")))
+  for (const [x, wait] of [[200, 250], [330, 300], [210, 300]] as const) {
+    now += wait
+    page.tap(page.one(".offer") as FakeElement, { x, y: 500 })
+  }
+  assert.equal(asked, 0)
+  now += 600
+  page.tap(page.one(".offer") as FakeElement, { x: 200, y: 500 })
+  assert.equal(asked, 1)
 })

@@ -154,7 +154,7 @@ export class Held {
 
 // ─── A press meant for the screen before ─────────────────────────────────────
 
-/** For this long after a new screen, a second press in the same place was meant for the last one. */
+/** For this long after a new screen, a second press in the same place was meant for the last one; and so is each that follows it as closely. */
 export const SETTLE_MS = 450
 /** How near is the same place. */
 export const SAME_PX = 48
@@ -172,13 +172,22 @@ export class Settle {
   private marks: readonly { readonly x: number; readonly y: number }[] = []
   private recent: { readonly x: number; readonly y: number; readonly at: number }[] = []
   private keyAt = Number.NEGATIVE_INFINITY
+  private pressAt = Number.NEGATIVE_INFINITY
+  /** Tapping went on as the screen came: each tap that follows the last this closely is still for what was there before. */
+  private keysOn = false
+  private tapsOn = false
+  /** Out of play: a tap anywhere was meant for the play, not only one where the last fell. */
+  private anywhere = false
   private readonly down = new Set<number>()
   private readonly fell = new Set<number>()
   private lastId = 0
 
-  /** A screen, a card or a sheet is in front, with something on it to be read. */
-  turned(now: number): void {
+  /** A screen, a card or a sheet is in front, with something on it to be read. `fromPlay`: it covers the play, where a tap may fall anywhere. */
+  turned(now: number, fromPlay = false): void {
     this.came = now
+    this.anywhere = fromPlay
+    this.keysOn = now - this.keyAt < SETTLE_MS
+    this.tapsOn = now - this.pressAt < SETTLE_MS
     // The last press of all, however long ago, and any other of a moment ago.
     this.marks = this.recent.filter((p, i) => i === this.recent.length - 1 || now - p.at < SETTLE_MS)
     this.letGo()
@@ -189,6 +198,7 @@ export class Settle {
    */
   began(): void {
     this.came = Number.NEGATIVE_INFINITY
+    this.keysOn = this.tapsOn = false
     this.letGo()
   }
   /** The fingers that are down pressed the last screen, however late they lift. */
@@ -201,10 +211,14 @@ export class Settle {
     this.fell.delete(id)
     this.down.add(id)
     this.lastId = id
-    if (now - this.came < SETTLE_MS && this.marks.some((p) => Math.hypot(x - p.x, y - p.y) <= SAME_PX)) {
+    const on = this.tapsOn && now - this.pressAt < SETTLE_MS
+    this.pressAt = now
+    if ((on || now - this.came < SETTLE_MS) && (this.anywhere || this.marks.some((p) => Math.hypot(x - p.x, y - p.y) <= SAME_PX))) {
+      this.tapsOn = true
       this.fell.add(id)
       return true
     }
+    this.tapsOn = false
     this.recent = [...this.recent.filter((p) => now - p.at < 2 * SETTLE_MS), { x, y, at: now }]
     return false
   }
@@ -218,13 +232,16 @@ export class Settle {
   /** Space or Enter. A held one never acts again; one tapped again as the screen came up was for the last. */
   key(repeat: boolean, now: number): boolean {
     if (repeat) return true
-    const soon = now - this.came < SETTLE_MS && this.came - this.keyAt < SETTLE_MS
-    if (!soon) this.keyAt = now
-    return soon
+    const falls = this.keysOn && (now - this.came < SETTLE_MS || now - this.keyAt < SETTLE_MS)
+    this.keyAt = now
+    if (!falls) this.keysOn = false
+    return falls
   }
   /** It comes up. A browser presses a button with Space only then. */
   keyUp(now: number): void {
-    if (now - this.came >= SETTLE_MS) this.keyAt = now
+    if (now - this.came < SETTLE_MS || (this.keysOn && now - this.keyAt < SETTLE_MS)) return
+    this.keyAt = now
+    this.keysOn = false
   }
 }
 

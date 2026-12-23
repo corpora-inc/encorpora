@@ -94,10 +94,11 @@ export class Shell<Name extends string> {
 
   /** Put a screen up. The HUD and any sheet go; the main button gets the focus, unseen until a key is used. */
   show(name: Name, ...children: Child[]): void {
+    const fromPlay = this.el.hidden === true
     this.hud.hidden = true
     this.closeSheet()
     // A card that comes in is a new one, whatever its screen is called; one drawn again (`still`) is not.
-    if (name !== this.name || children.some((c) => c instanceof HTMLElement && c.classList.contains("card") && !c.classList.contains("still"))) this.settle.turned(performance.now())
+    if (name !== this.name || children.some((c) => c instanceof HTMLElement && c.classList.contains("card") && !c.classList.contains("still"))) this.settle.turned(performance.now(), fromPlay)
     this.name = name
     this.el.hidden = false
     this.el.className = `screen ${this.covered ? "page " : ""}${name}`
