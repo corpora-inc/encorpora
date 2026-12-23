@@ -8,7 +8,7 @@ import { COLS, ROWS, type Tune } from "./bed.ts"
 
 /** How grown the garden is when the first comes by itself, and from each to the next. */
 const FIRST = 150
-const EVERY = 50
+const EVERY = 60
 export const byThemselves = (grown: number): number => (grown < FIRST ? 0 : 1 + Math.floor((grown - FIRST) / EVERY))
 /**
  * Who has come, the last first of each kind. They come by three roads, and each
@@ -36,16 +36,21 @@ export const TAILS = 3
 export type Moth = { readonly n: number; readonly wing: number; readonly pattern: number; readonly feeler: number; readonly tint: number; readonly tail: number; readonly name: string }
 const FIRSTS = ["Dusk", "Thistle", "Amber", "Ripple", "Clover", "Ember", "Frost", "Pebble", "Willow", "Saffron", "Velvet", "Marble", "Copper", "Honey", "Lichen", "Cinder", "Pollen", "Juniper", "Opal", "Russet"] as const
 const LASTS = ["flit", "wing", "dart", "whisk", "flutter", "hush", "skim", "drift", "glow", "spark", "mantle", "veil", "tumble", "whirl", "plume", "shade", "glint", "bob", "skip"] as const
-/** The nth: every look comes once before any comes again, and one is little like the one before. */
+/**
+ * The nth, which is the kth on one of the three roads (`mothsHere`). Every look
+ * comes once before any comes again, on all of them together; and a child who
+ * meets one road, or all three mixed, sees every wing in the first six and never
+ * two side by side with one wing, one pattern or one color.
+ */
 export function mothAt(n: number): Moth {
-  // A long stride through all there are, so that each differs from the last in most things.
-  let i = (n * 1021) % (WINGS * PATTERNS * FEELERS * TINTS * TAILS)
-  const pick = (of: number) => {
-    const at = i % of
-    i = Math.floor(i / of)
-    return at
-  }
-  return { n, wing: pick(WINGS), pattern: pick(PATTERNS), tint: pick(TINTS), feeler: pick(FEELERS), tail: pick(TAILS), name: `${FIRSTS[(n * 7) % FIRSTS.length]} ${LASTS[(n * 5) % LASTS.length]}` }
+  const road = n % 3
+  const k = Math.floor(n / 3)
+  const wing = (k + road * 5) % WINGS
+  const pattern = (k * 2 + Math.floor(k / 6) + road * 5) % PATTERNS
+  const tint = (k * 3 + Math.floor(k / 36) + road) % TINTS
+  const feeler = (k + Math.floor(k / 288)) % FEELERS
+  const tail = (Math.floor(wing / 2) + pattern + tint + feeler + road) % TAILS
+  return { n, wing, pattern, feeler, tint, tail, name: `${FIRSTS[(n * 7) % FIRSTS.length]} ${LASTS[(n * 5) % LASTS.length]}` }
 }
 /** Its tune: a line of five or six, in the first six columns, so that it fits every bed. */
 export function mothTune(n: number): Tune {

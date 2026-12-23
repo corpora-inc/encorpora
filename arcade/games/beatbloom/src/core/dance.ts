@@ -31,6 +31,8 @@ export function dancesIn(tune: Tune, drums: Tune, bed: number): Dance[] {
   /** One flower to a column: something to sing. */
   const line = heard.every((bits) => rowsIn(bits).length < 2) && n >= 4
   const many = new Set(rows).size > 1
+  /** Not one column over and over, as a hand drawn along the rows leaves. */
+  const varied = new Set(heard.filter((bits) => bits > 0)).size > 1 || heard.includes(0)
   const turn = steps.indexOf(-1)
   const out: Dance[] = []
   const say = (d: Dance, is: boolean) => {
@@ -41,7 +43,7 @@ export function dancesIn(tune: Tune, drums: Tune, bed: number): Dance[] {
   // Low and high by turns.
   say("leap", id === "meadow" && line && n >= 5 && steps.every((s, i) => s !== 0 && (i === 0 || s === -(steps[i - 1] as number))))
   // A great stroke on each beat.
-  say("swing", id === "bronze" && beats.every((b) => rowsIn(heard[b] ?? 0).length >= 3))
+  say("swing", id === "bronze" && beats.every((b) => rowsIn(heard[b] ?? 0).length >= 3) && heard.every((bits, c) => beats.includes(c) || rowsIn(bits).length < 3))
   // Three, two and two: a drum on each beat, and none between.
   say("wade", id === "monsoon" && drums.slice(0, cols).every((bits, c) => bits > 0 === beats.includes(c)))
   // Every flower between the beats.
@@ -49,8 +51,8 @@ export function dancesIn(tune: Tune, drums: Tune, bed: number): Dance[] {
   // One note, said again and again.
   say("hum", id === "cave" && line && !many)
   say("arch", line && turn > 0 && steps.every((s, i) => s === (i < turn ? 1 : -1)))
-  say("echo", n >= 4 && many && comesAgain(heard, cols))
-  say("bow", n >= 4 && many && heard.every((bits, i) => bits === heard[cols - 1 - i]))
+  say("echo", n >= 4 && many && varied && comesAgain(heard, cols))
+  say("bow", n >= 4 && many && varied && heard.every((bits, i) => bits === heard[cols - 1 - i]))
   // A weave: two or three in every column, and none beside another.
   say("shimmy", heard.every((bits, c) => rowsIn(bits).length >= 2 && (c === 0 || (bits & (heard[c - 1] as number)) === 0)))
   // The low drum like steps: three or more, as far apart as each other, and room between.

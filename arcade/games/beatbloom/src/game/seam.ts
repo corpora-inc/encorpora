@@ -16,12 +16,12 @@ export const PACKET_EVERY = 2
 /** What a tune, a groove or a shape the dancer knows adds to the growing when it is left to play a whole round as it is, after it was made: hearing it is part of making it. */
 const FOR_LISTENING = 8
 /** A groove alone, with no tune over it, has fewer dances and no chords to find: it grows the garden by so many times as much. */
-const GROOVE = 2
+const GROOVE = 1.5
 /** What a change adds, and what it adds when there is a tune in the bed, or a groove (core/harmony.ts). */
 const FOR_A_CHANGE = 1
 /** Changes that add so, in a visit, with no tune, groove or shape in the bed: anybody's first flowers bring something, and strewing on and on does not. */
 const STREWN = 5
-const FOR_A_TUNE = 4
+const FOR_A_TUNE = 7
 /** What a shaped dance adds to the growing, the first time in a visit in each bed: making a shape brings more than planting anywhere. */
 const FOR_A_SHAPE = 5
 
@@ -30,6 +30,8 @@ export type PacketAnswer = Granted<Thing | null>
 
 /** What came of a round of the light: what came up; a dance found; a chord heard for the first time in this bed, as its column of flowers; a groove. `listened`: what was just made was left to play. */
 export type Round = { readonly things: readonly Thing[]; readonly dance: Dance | null; readonly chord: number | null; readonly beat: number | null; readonly listened: boolean }
+/** What the rake or the way back did. `left`: the raking that went to the basket. `gone`: the oldest there, that had to leave it: its bed, and the tune. */
+export type Raked = { readonly did: boolean; readonly left: string | null; readonly gone: string | null }
 const NOTHING: Round = { things: [], dance: null, chord: null, beat: null, listened: false }
 
 /** The host as it is, but for each answer to a store, which is noted: the screen says a garden is kept only when it is. */
@@ -112,8 +114,13 @@ export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.j
   }
   /** One more stands on the shelf: the one played longest ago makes room, and is in the cellar. */
   settle(): void {
-    for (const p of this.shelf.slice(POTS)) p.away = true
+    for (const p of this.shelf.slice(POTS)) {
+      p.away = true
+      this.shelved = p
+    }
   }
+  /** The last pot that went to the cellar by itself, until it has been told. */
+  shelved: Pot | null = null
   /** Off the shelf, with all that is in it. The last one stays. */
   putAway(id: number): boolean {
     const pot = this.shelf.find((p) => p.id === id)
@@ -163,19 +170,21 @@ export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.j
     return pot
   }
   /** The rake: one tap clears any bed, and keeps what was in it for the way back. `left`: the oldest raking, that went to the basket for it. */
-  rake(): { readonly did: boolean; readonly left: string | null } {
+  rake(): Raked {
     return this.basketed((pot) => rake(pot))
   }
   /** The way back: what was raked last, then the one made before it, and round. */
-  back(): { readonly did: boolean; readonly left: string | null } {
+  back(): Raked {
     return this.basketed((pot) => bringBack(pot))
   }
-  private basketed(act: (pot: Pot) => { readonly did: boolean; readonly left: string | null }): { readonly did: boolean; readonly left: string | null } {
+  private basketed(act: (pot: Pot) => { readonly did: boolean; readonly left: string | null }): Raked {
     const { pot } = this
-    if (!pot) return { did: false, left: null }
+    if (!pot) return { did: false, left: null, gone: null }
     const done = act(pot)
-    if (done.left) this.save.blown = blown.put(this.save.blown, `${pot.bed}${done.left}`)
-    return done
+    if (!done.left) return { ...done, gone: null }
+    const last = this.save.blown.at(-1) ?? null
+    this.save.blown = blown.put(this.save.blown, `${pot.bed}${done.left}`)
+    return { ...done, gone: last !== null && !this.save.blown.includes(last) ? last : null }
   }
   /** Out of the basket, into a pot of its own. `null`: there is no room for one yet, and it stays where it is. */
   fetch(text: string): Pot | null {

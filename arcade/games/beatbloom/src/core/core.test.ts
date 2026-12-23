@@ -9,7 +9,7 @@ import { type Dance, DANCES, danceOf, dancesFor, dancesIn, example, ownOf, wishO
 import { stream } from "../../../../parts/rng/index.ts"
 import { CENTS, chordsOf, madeOf, sweet } from "./harmony.ts"
 import { hatAt, hatsFor } from "./hats.ts"
-import { dreamedMoth, mothAt, mothsHere, mothTune } from "./moths.ts"
+import { dreamedMoth, type Moth, mothAt, mothsHere, mothTune } from "./moths.ts"
 import { AT, keyOf, nearness, nextOf, ORDER, shed, things, upTo } from "./grow.ts"
 import { gust, WINDS, windOf } from "./winds.ts"
 
@@ -122,11 +122,15 @@ test("what is made: a line, a harmony, a groove; and what is strewn is none of t
   assert.equal(madeOf([1, 0, 4, 0, 8, 16, 2, 0], none, 0).tune, true, "a line with rests")
   assert.equal(madeOf([5, 2, 10, 1, 9, 4, 0, 0], none, 0).tune, true, "twos that ring, and ones between")
   assert.equal(madeOf([31, 31, 31, 31, 0, 0, 0, 0], none, 0).tune, false, "everything at once")
-  assert.equal(madeOf([3, 6, 18, 3, 6, 0, 0, 0], none, 0).tune, false, "sour in every column")
+  assert.equal(madeOf([3, 6, 18, 3, 6, 0, 0, 0], none, 0).tune, true, "any two together, side by side")
+  assert.equal(madeOf([3, 0, 18, 0, 5, 0, 6, 0], none, 0).tune, false, "twos strewn about")
+  assert.equal(madeOf([1, 8, 8, 1, 1, 8, 8, 1], none, 3).tune, true, "two notes, by turns")
+  assert.equal(madeOf([3, 3, 3, 3, 1, 1, 1, 1], none, 0).tune, false, "a hand drawn along the rows")
   assert.equal(madeOf(none, [1, 4, 2, 4, 1, 4, 2, 4], 0).beat, "said twice")
-  assert.equal(madeOf(none, [1, 0, 2, 0, 1, 0, 0, 0], 0).beat, "gourd and mushroom")
-  assert.equal(madeOf(none, [1, 1, 2, 0, 0, 2, 0, 0], 0).beat, null, "on the beat and off it")
-  assert.equal(madeOf([3, 0, 18, 0, 0, 5, 0, 0], [1, 0, 2, 0, 1, 0, 0, 0], 0).beat, null, "a groove under strewn flowers is not heard")
+  assert.equal(madeOf(none, [1, 0, 2, 0, 1, 0, 2, 0], 0).beat, "gourd and mushroom")
+  assert.equal(madeOf(none, [1, 3, 2, 0, 5, 2, 0, 0], 0).beat, null, "several at once")
+  assert.equal(madeOf(none, [1, 1, 1, 1, 0, 0, 0, 0], 0).beat, null, "one drum alone")
+  assert.equal(madeOf([3, 0, 18, 0, 0, 5, 0, 0], [1, 0, 2, 0, 1, 0, 2, 0], 0).beat, null, "a groove under strewn flowers is not heard")
 })
 
 test("hats: none like another for years, each dancer's its own", () => {
@@ -149,9 +153,25 @@ test("what is packed small comes out as it was", () => {
   }
 })
 
-test("no two of five hundred moths look alike, their tunes are lines that fit every bed, and none is called what the last twenty were", () => {
+test("moths as children meet them: on each road every wing in the first six, no two side by side with one wing, pattern or color, on a road or on a page; and no two alike on all of them", () => {
+  const same = (a: Moth, b: Moth) => a.wing === b.wing || a.pattern === b.pattern || a.tint === b.tint
+  for (const road of [0, 1, 2]) {
+    const met = Array.from({ length: 200 }, (_, k) => mothAt(k * 3 + road))
+    assert.equal(new Set(met.slice(0, 6).map((m) => m.wing)).size, 6)
+    assert.ok(new Set(met.slice(0, 12).map((m) => `${m.wing} ${m.tail}`)).size >= 9, "outlines")
+    for (const [k, m] of met.entries()) if (k > 0) assert.ok(!same(m, met[k - 1] as Moth), `road ${road}, moth ${k}`)
+  }
+  // A page of a garden that has had some of each.
+  for (const [grown, called, brought] of [[400, 0, 0], [900, 3, 1], [2000, 9, 4], [9000, 60, 12]] as const) {
+    const page = mothsHere(grown, called, brought).slice(0, 24).map(mothAt)
+    for (const [i, m] of page.entries()) if (i > 0) assert.ok(!same(m, page[i - 1] as Moth), `${grown}: ${i}`)
+  }
+  const all = Array.from({ length: 3456 }, (_, n) => mothAt(n))
+  assert.equal(new Set(all.map(({ n: _n, name: _name, ...look }) => JSON.stringify(look))).size, 3456)
+})
+
+test("a moth's tune is a line that fits every bed, and none is called what the last twenty were", () => {
   const all = Array.from({ length: 500 }, (_, n) => mothAt(n))
-  assert.equal(new Set(all.map(({ n: _n, name: _name, ...look }) => JSON.stringify(look))).size, 500)
   for (const [n, m] of all.entries()) {
     assert.ok(!all.slice(Math.max(0, n - 20), n).some((x) => x.name === m.name), m.name)
     const tune = mothTune(n)

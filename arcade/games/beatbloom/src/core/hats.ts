@@ -5,7 +5,7 @@
 import { BEDS } from "./bed.ts"
 
 const FIRST = 230
-const EVERY = 45
+const EVERY = 55
 /** How many have been given. */
 export const hatsOf = (grown: number): number => (grown < FIRST ? 0 : 1 + Math.floor((grown - FIRST) / EVERY))
 

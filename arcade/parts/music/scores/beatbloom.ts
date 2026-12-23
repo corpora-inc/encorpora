@@ -1,7 +1,10 @@
 // Five Beds: the ground a child's own tune grows in. In every other score here
 // the engine makes the tune. In this one the child does, and the score leaves
 // the middle empty for it: a drone, a slow bass, a hand drum or two, and now
-// and then something far away. The game lays the child's notes on this
+// and then something far away. A bed has tunes of its own only while the
+// child's is short: whoever sings in it (a reed, a flute, a call, a refrain)
+// falls silent as the bed fills (`WHILE_BARE`), and stands under the child's
+// octave or over it, never in it. The game lays the child's notes on this
 // score's own grid (arcade/games/beatbloom/src/game/sequencer.ts), one step to
 // a column of the bed, so nothing here swings and nothing here is quick.
 //
@@ -77,6 +80,8 @@ type Bed = {
   readonly trim?: number
 }
 
+/** `intensity` is how full the bed is (the game's sound.ts): five flowers or so, and the tunes of the bed itself stop. */
+const WHILE_BARE = { intensity: 0.38 }
 const PLAYS = "play slow quick"
 const EVERY = `title ${PLAYS} problem`
 
@@ -228,7 +233,7 @@ export const BRONZE = bed({
     // Two hands at half a step: where one rests the other strikes. Alone neither is a tune.
     left: { part: "figure", voice: "glint", in: PLAYS, phrase: ["/0.5 0 . 2 0 . 2 . 3 0 . 2 . 3 . 2 .", "/0.5 2 . 3 2 . 3 . 4 2 . 3 . 4 . 3 ."], vary: 0.35, level: -34, over: { intensity: 0.22 }, pan: -0.35, arc: "78.678" },
     right: { part: "figure", voice: "glint", in: PLAYS, phrase: ["/0.5 . 3 . . 4 . 3 . . 3 . 4 . 3 . 4", "/0.5 . 4 . . 5 . 4 . . 4 . 5 . 4 . 5"], vary: 0.35, level: -34, over: { intensity: 0.22 }, pan: 0.35, arc: "78.678" },
-    flute: { part: "line", voice: "pipe", in: PLAYS, plan: "mist ... .. | ~mist+1 .... . | mist-1 ... ...", octave: 1, level: -30, fit: "free", pan: -0.1 },
+    flute: { part: "line", voice: "pipe", in: PLAYS, plan: "mist ... .. | ~mist+1 .... . | mist-1 ... ...", octave: 1, level: -30, fit: "free", pan: -0.1, under: WHILE_BARE },
     tune: { part: "line", voice: "one", in: "title", plan: "call .. other . | reply .. ~call .. ", octave: 1, level: -16 },
     // The small one leads the large: each note twice, and early.
     leader: { part: "double", of: "tune", voice: "glint", in: "title", twice: true, octave: 1, level: -27, pan: 0.2 },
@@ -271,13 +276,15 @@ export const MONSOON = bed({
     strings: { part: "figure", voice: "bed", in: EVERY, phrase: "/1.75 -2 0 0 -5", vary: 0, steady: true, level: -26 },
     // Before the drum there is only the first of each round, so that the light still has a floor.
     sam: { part: "groove", groove: { id: "bed-sam", name: "The first of seven", origin: "ours", time: "7/8", beats: 7, div: 1, bpm: 192, lanes: [{ role: "sam", key: true, hits: [80, 0, 0, 0, 0, 0, 0] }] }, in: PLAYS, sections: "alap", kit: { sam: { voice: "low" } }, fills: false, level: -23 },
-    flute: { part: "line", voice: "pipe", in: `title ${PLAYS}`, sections: "alap", plan: "long rise | ~long+1 . rise-1", octave: 1, level: -24, fit: "free" },
-    reply: { part: "line", voice: "pipe", in: PLAYS, sections: "gat", plan: ".. glide ... | reply .. . glide", octave: 1, level: -28, pan: -0.15 },
-    lute: { part: "figure", voice: "bass", in: `title ${PLAYS}`, sections: "gat rain", phrase: ["c0:3 .:2 c1?:2", "c0:3 c1?:4", "c0:2 .:3 c0?:2", "c0:5 c0?:2", "c0:2 .:1 c1:2 c0:2", "c0:3 .:3 c1?:1"], vary: 0.8, bass: true, octave: -1, level: -18 },
+    flute: { part: "line", voice: "pipe", in: `title ${PLAYS}`, sections: "alap", plan: "long rise | ~long+1 . rise-1", octave: 1, level: -24, fit: "free", under: WHILE_BARE },
+    // Under the thinking the low string is touched now and then, never twice the same way.
+    low: { part: "figure", voice: "bass", in: PLAYS, sections: "alap", phrase: ["0:7", ".:3 3:4", "0:4 2?:3", ".:5 -2:2", "0:2 .:3 0?:2", ".:2 0:2 2?:3", "0:1 .:4 1:2"], vary: 0.95, octave: -1, level: -25 },
+    reply: { part: "line", voice: "pipe", in: PLAYS, sections: "gat", plan: ".. glide ... | reply .. . glide", octave: 1, level: -28, pan: -0.15, under: WHILE_BARE },
+    lute: { part: "figure", voice: "bass", in: `title ${PLAYS}`, sections: "gat rain", phrase: ["c0:3 .:2 c1?:2", "c0:3 c1?:4", "c0:2 .:3 c0?:2", "c0:5 c0?:2", "c0:2 .:1 c1:2 c0:2", "c0:3 .:3 c1?:1", "c0:1 .:2 c1:1 .:1 c0:1 c1?:1", "c0:3 c0?:1 .:1 c-1:2"], vary: 0.95, bass: true, octave: -1, level: -18 },
     // The high strings struck again and again, three two two, as it pours.
     pour: { part: "figure", voice: "glint", in: PLAYS, sections: "rain", phrase: ["0! 0? 0? 3 0? 3 0?", "0! 0? 3? 0 0? 4 0?", "3! 0? 0? 0 0? 3 0?", "0! 0? 0? 4 0? 0 3?"], vary: 0.6, octave: 1, level: -31, pan: 0.2 },
     tune: { part: "line", voice: "one", in: "title", sections: "gat", plan: "call . reply . | other . ~call .", octave: 1, level: -16 },
-    drops: { part: "drops", voice: "drop", in: EVERY, every: 8, grid: 1, notes: "5 7 8", octave: 1, level: -31, pan: -0.25, arc: "7.86.68" },
+    drops: { part: "drops", voice: "drop", in: EVERY, every: 7, grid: 1, notes: "5 7 8", octave: 1, level: -31, pan: -0.25, arc: "7686.68" },
   },
   grounds: [
     { groove: rupak, low: "tabla-bass", high: "tabla" },
@@ -312,16 +319,16 @@ export const LANTERNS = bed({
   sections: { verse: { chords: "[0,3] | [0,3] | [0,4] | [0,3]" }, refrain: { chords: "[0,3] | [0,3]" }, high: { chords: "[3,6] | [3,0] | [6,3] | [3,0]" }, lamp: { chords: "[3,0] | [6,3] | [4,0] | [0,3]" } },
   forms: { title: "verse refrain", play: "verse refrain high refrain lamp refrain", slow: "verse refrain high refrain", quick: "refrain high refrain lamp", problem: "verse" },
   layers: {
-    drone: { part: "chords", voice: "bed", in: "title problem", count: 2, between: [112, 257], level: -25 },
+    drone: { part: "chords", voice: "bed", in: EVERY, count: 2, between: [112, 257], level: -27 },
     // The lute carries the ground alone: a turn that is busy where the drum rests.
-    lute: { part: "figure", voice: "bass", in: `title ${PLAYS} problem`, phrase: ["c0:1 .:1 c1:1 c0:1 .:1 c1:1 c2?:1 .:1", "c0:2 c1:1 c2:1 c1:2 c0:2", "c0:1 c0?:1 .:1 c1:1 c2:2 c1:2", "c0:3 c1:1 .:1 c2:1 c1:1 c0:1", "c0:1 .:2 c0:1 c1:1 c2:1 c1?:1 c0?:1"], vary: 0.75, octave: -1, level: -20 },
+    lute: { part: "figure", voice: "bass", in: `title ${PLAYS} problem`, phrase: ["c0:1 .:1 c1:1 c0:1 .:1 c1:1 c2?:1 .:1", "c0:2 c1:1 c2:1 c1:2 c0:2", "c0:1 c0?:1 .:1 c1:1 c2:2 c1:2", "c0:3 c1:1 .:1 c2:1 c1:1 c0:1", "c0:1 .:2 c0:1 c1:1 c2:1 c1?:1 c0?:1", "c0:1 c1?:1 c2:1 .:1 c1:1 c0:1 .:1 c-1?:1", "c0:2 .:1 c2:1 c1:1 .:1 c0:1 c1?:1"], vary: 0.95, octave: -1, level: -20 },
     // One tune in the verses, told by two: the reed says it, and the zither says it after its own fashion, a little behind.
-    reed: { part: "line", voice: "pipe", in: PLAYS, sections: "verse high lamp", plan: "verse . . | turn . . | ~verse+1 . . | reply . .", octave: 0, level: -26, fit: "free", pan: -0.2 },
-    zither: { part: "double", of: "reed", voice: "two", in: PLAYS, sections: "verse high lamp", after: 0.5, twice: true, octave: 1, level: -32, pan: 0.25 },
+    reed: { part: "line", voice: "pipe", in: PLAYS, sections: "verse high lamp", plan: "verse . . | turn . . | ~verse+1 . . | reply . .", octave: 0, level: -26, fit: "free", pan: -0.2, under: WHILE_BARE },
+    zither: { part: "double", of: "reed", voice: "two", in: PLAYS, sections: "verse high lamp", after: 0.5, twice: true, level: -32, pan: 0.25, under: WHILE_BARE },
     // And the refrain, always itself: the lamps are lit again.
-    refrain: { part: "line", voice: "glint", in: PLAYS, sections: "refrain", plan: "refrain ~refrain | refrain refrain%+5 | refrain-1 refrain", octave: 1, level: -29 },
+    refrain: { part: "line", voice: "glint", in: PLAYS, sections: "refrain", plan: "refrain ~refrain | refrain refrain%+5 | refrain-1 refrain", octave: 2, level: -30, under: WHILE_BARE },
     // Moths at the lamps.
-    moths: { part: "drops", voice: "glint", in: `title ${PLAYS}`, every: 23, grid: 1, notes: "8 10 9 6", octave: 1, level: -34, pan: 0.3, arc: "6.8.7" },
+    moths: { part: "drops", voice: "glint", in: `title ${PLAYS}`, every: 9, grid: 1, notes: "8 10 9 13 12", octave: 1, level: -35, pan: 0.3, arc: "6786" },
     tune: { part: "line", voice: "one", in: "title", plan: "call . other . | reply .. ~call .", octave: 1, level: -16 },
   },
   grounds: [
@@ -361,12 +368,12 @@ export const CAVE = bed({
     // The cave breathes: in for five, and out.
     breath: { part: "chords", voice: "bed", in: EVERY, count: 2, between: [84, 190], rhythm: "0:5 .:1", level: -24 },
     // Something large, a long way under, that turns over now and then.
-    under: { part: "figure", voice: "bass", in: `title ${PLAYS}`, phrase: ["0:9 .:15", "0:6 .:6 -1:6 .:12"], vary: 0.2, octave: -1, level: -21 },
+    under: { part: "figure", voice: "bass", in: `title ${PLAYS}`, phrase: ["0:9 .:15", "0:6 .:6 -1:6 .:12", ".:3 1:6 .:9 0:6", "0:12 -2?:6 .:6"], vary: 0.45, octave: -1, level: -21 },
     // A call; and it comes back from the near wall, and from the far one; and then nobody says anything.
-    call: { part: "line", voice: "pipe", in: PLAYS, plan: "hoo ... .. | asks .... . | low ... ..", octave: 1, level: -24, fit: "free" },
-    near: { part: "double", of: "call", voice: "pipe", in: PLAYS, after: 3, level: -30, pan: -0.45 },
-    distant: { part: "double", of: "call", voice: "glint", in: PLAYS, after: 7, level: -35, pan: 0.45 },
-    drips: { part: "drops", voice: "drop", in: EVERY, every: 6, grid: 1, notes: "5 8 6 9", octave: 1, level: -28, pan: 0.3 },
+    call: { part: "line", voice: "pipe", in: PLAYS, plan: "hoo ... .. | asks .... . | low ... ..", octave: 1, level: -24, fit: "free", under: WHILE_BARE },
+    near: { part: "double", of: "call", voice: "pipe", in: PLAYS, after: 3, level: -30, pan: -0.45, under: WHILE_BARE },
+    distant: { part: "double", of: "call", voice: "glint", in: PLAYS, after: 7, level: -35, pan: 0.45, under: WHILE_BARE },
+    drips: { part: "drops", voice: "drop", in: EVERY, every: 5, grid: 1, notes: "5 8 6 9", octave: 1, level: -28, pan: 0.3 },
     tune: { part: "line", voice: "one", in: "title", plan: "call .. other .. | reply ... ~call ..", octave: 1, level: -16 },
   },
   grounds: [

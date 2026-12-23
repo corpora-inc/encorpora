@@ -36,7 +36,7 @@ export function fullSave(): SaveData {
   save.dances = { meadow: "7f", bronze: "2b", monsoon: "5" }
   save.duets = { meadow: "6", cave: "1" }
   save.guest = 2
-  save.seen = 1
+  save.seen = 3
   save.own = ["nothing"]
   return save
 }

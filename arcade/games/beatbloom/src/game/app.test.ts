@@ -19,7 +19,7 @@ import type { Plot } from "./layout.ts"
 import { DANCE_NAMES, GREW, SLEEP } from "./lines.ts"
 import { startGame } from "./app.ts"
 
-type Hook = { square: (kind: Kind, col: number, row: number) => { x: number; y: number } | null; plot: () => Plot | null; news: (t: Thing) => void; visited: () => void; dream: (asked?: boolean) => void; beckons: () => { flip: boolean; wish: string | null; showing: Kind } }
+type Hook = { square: (kind: Kind, col: number, row: number) => { x: number; y: number } | null; plot: () => Plot | null; news: (t: Thing) => void; visited: () => void; dream: (asked?: boolean) => void; rings: () => number; telling: () => string | null; beckons: () => { flip: boolean; wish: string | null; showing: Kind } }
 /** The shell turns a second tap away by the clock on the wall: this moves it on. */
 let ahead = 0
 const real = performance.now.bind(performance)
@@ -608,4 +608,62 @@ test("the clock can be read on its paper, by day and by night", () => {
   assert.equal(inks.length, 2)
   for (const [i, ink] of inks.entries()) assert.ok(contrast(ink, papers[i] as string) >= 7)
   assert.match(css, /\.hud-left \{[^}]*background: var\(--paper\);[^}]*color: var\(--ink\)/)
+})
+
+test("unasked, a dream is only a sign over the dancer's head: no ring stands in the bed, however long the child plays", async () => {
+  const o = await open({ save: fullSave() })
+  o.play()
+  let dreamed = 0
+  for (let i = 0; i < 240; i++) {
+    if (i % 9 === 0) o.draw("tune", [[i % 8, (i * 3) % 5]])
+    o.frames(0.5)
+    if (o.hook.beckons().wish) dreamed++
+    assert.equal(o.hook.rings(), 0, `${i / 2} s`)
+  }
+  assert.ok(dreamed > 0, "it did dream")
+})
+
+test("asked by a touch, the dream stands in the bed and stays while it is planted; asked again, or raked, it is put down", async () => {
+  const save = { ...fullSave(), dances: { meadow: dancesFor(0).reduce((bits, x) => (x === "bow" ? bits : bits | (1 << DANCES.indexOf(x))), 0).toString(16) } }
+  const o = await open({ save: { ...save, pots: save.pots.map((p) => ({ ...p, tune: [16, 0, 0, 0, 0, 0, 0, 0], drums: [0, 0, 0, 0, 0, 0, 0, 0] })) } })
+  o.play()
+  const touch = () => {
+    o.page.press("0")
+    o.frames(0.1)
+  }
+  touch()
+  assert.equal(o.hook.rings(), 8)
+  // A slow hand: a flower every nine seconds is well over the time a dream is shown for the asking alone.
+  for (let c = 0; c < 6; c++) {
+    o.draw("tune", [[c, Math.min(c, 7 - c)]])
+    o.frames(9)
+    assert.equal(o.hook.rings(), 8, `after ${c + 1}`)
+  }
+  touch()
+  assert.equal(o.hook.rings(), 0)
+  touch()
+  assert.equal(o.hook.rings(), 8)
+  o.page.one(".rake")?.click()
+  o.frames(0.1)
+  assert.equal(o.hook.rings(), 0)
+})
+
+test("a raking that must leave the full basket is told, and so is a pot that goes to the cellar by itself", async () => {
+  const save = fullSave()
+  const text = (n: number) => `0${(n + 4096).toString(16).padStart(16, "0")}`
+  const pots = Array.from({ length: 11 }, (_, i) => ({ ...(save.pots[0] as SaveData["pots"][number]), id: 900 + i, away: false, raked: [1, 2, 3, 4].map((n) => text(n).slice(1).replace("0000", "0102")) }))
+  const o = await open({ save: { ...save, pots, blown: Array.from({ length: 96 }, (_, i) => text(i + 9)) } })
+  o.play()
+  o.page.one(".rake")?.click()
+  const told: (string | null)[] = []
+  for (let i = 0; i < 9; i++) {
+    told.push(o.hook.telling())
+    o.frames(1)
+  }
+  assert.ok(told.indexOf("blown") >= 0 && told.indexOf("gone") > told.indexOf("blown"), told.join())
+  o.page.one(".menu-btn")?.click()
+  o.page.one(".tile.pots")?.click()
+  o.page.one(".pot.new")?.click()
+  o.frames(0.1)
+  assert.equal(o.hook.telling(), "shelved")
 })

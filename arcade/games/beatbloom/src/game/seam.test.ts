@@ -12,7 +12,6 @@ import { missingTokens } from "../../../../parts/shell/tokens.ts"
 import { career } from "../career.ts"
 import { BEDS, bedOf, DRUMS, flowers, has, type Kind, move, newPot, pack, type Pot, put, ROWS, rowsIn } from "../core/bed.ts"
 import { CHILDREN } from "../core/children.ts"
-import { rings } from "../core/harmony.ts"
 import { DANCES, dancesFor, example, wishOf } from "../core/dance.ts"
 import { ORDER } from "../core/grow.ts"
 import { dreamedMoth, mothTune } from "../core/moths.ts"
@@ -69,11 +68,11 @@ test("only a bed that has changed and been heard makes the garden grow", async (
   assert.equal(seam.save.grown, grown, "left playing alone it brings nothing more")
   // One flower to a column, a line to sing: it brings more than a heap does.
   change()
-  assert.equal(seam.save.grown, grown + 4)
+  assert.equal(seam.save.grown, grown + 7)
   const pot = seam.goTo()
   pot.tune = [31, 31, 31, 0, 0, 0, 0, 0]
   seam.round()
-  assert.equal(seam.save.grown, grown + 5)
+  assert.equal(seam.save.grown, grown + 8)
 })
 
 test("one flower pulled and planted again and again brings nothing more", async () => {
@@ -353,12 +352,17 @@ test("a garden is said to be kept only when the host has kept it", async () => {
 
 type Square = { readonly kind: Kind; readonly col: number; readonly row: number } | "listens"
 /** A visit of so many taps, and the light goes over the bed after every `per`. `grown`: how far on the garden is. */
-function visit(grown: number, most: number, per: number, think: (pot: Pot, seam: Seam, rng: Rng, n: number, squares: readonly Square[]) => Square): Play<Square> {
+function visit(grown: number, most: number, per: number, think: (pot: Pot, seam: Seam, rng: Rng, n: number, squares: readonly Square[]) => Square, bed = 0): Play<Square> {
   const seam = new Seam(fakeArcade().arcade)
   seam.save.grown = grown
   // Later on there is nothing overnight any more.
   seam.save.nights = grown > 0 ? 12 : 0
   const pot = seam.goTo()
+  // The first bed has two flowers in it; any other is come to bare.
+  if (bed > 0) {
+    move(pot, bed)
+    pot.tune = pot.tune.map(() => 0)
+  }
   const { cols } = bedOf(pot.bed)
   const squares: readonly Square[] = [...(["tune", "drums"] as const).flatMap((kind) => Array.from({ length: cols * (kind === "tune" ? ROWS : DRUMS) }, (_, i): Square => ({ kind, col: i % cols, row: Math.floor(i / cols) }))), "listens"]
   let taps = 0
@@ -402,6 +406,13 @@ test("copying a dream brings much more than planting anywhere, on the first visi
     if (grown === 0) firstIsKind(table, { least: 5, measure: "rewards" })
   }
 })
+/** What a slip of the hand has left, for whoever is making a tune: flowers piled three high, or drums that got in. It is pulled. */
+function mend(pot: Pot): Square | null {
+  const piled = pot.tune.findIndex((bits) => rowsIn(bits).length > 2)
+  if (piled >= 0) return { kind: "tune", col: piled, row: rowsIn(pot.tune[piled] as number)[1] as number }
+  const drum = pot.drums.findIndex((bits) => bits > 0)
+  return flowers(pot.drums, 8) > 2 ? { kind: "drums", col: drum, row: rowsIn(pot.drums[drum] as number)[0] as number } : null
+}
 /** Stacks two flowers on every other column, two rows apart, with one between; and later puts another in place of a single one. */
 const harmonist = (): Parameters<typeof visit>[3] => {
   let at = -1
@@ -414,16 +425,15 @@ const harmonist = (): Parameters<typeof visit>[3] => {
       return one
     }
     if (n % 3 === 2) return "listens"
-    // What a slip of the hand has left: a column that does not ring, a drum too many. It is pulled.
-    const sour = pot.tune.findIndex((bits) => rowsIn(bits).length > 1 && !rings(pot.bed, bits) && rowsIn(bits).length !== 2)
-    if (sour >= 0) return { kind: "tune", col: sour, row: rowsIn(pot.tune[sour] as number)[1] as number }
-    const drum = pot.drums.findIndex((bits) => bits > 0)
-    if (flowers(pot.drums, 8) > 2) return { kind: "drums", col: drum, row: rowsIn(pot.drums[drum] as number)[0] as number }
-    at++
+    const slip = mend(pot)
+    if (slip) return slip
     const { cols } = bedOf(pot.bed)
+    // The first time round, a column that has its two already is left as it is.
+    do at++
+    while (at < cols && rowsIn(pot.tune[at] as number).length > 1)
     const col = at % cols
     const old = rowsIn(pot.tune[col] as number)
-    // What stands there goes first.
+    // Later, what stands there goes first.
     if (old.length > 0 && at >= cols) {
       at--
       return { kind: "tune", col, row: old[0] as number }
@@ -433,25 +443,79 @@ const harmonist = (): Parameters<typeof visit>[3] => {
     return { kind: "tune", col, row }
   }
 }
-/** Only the drums: the gourd on the great beats, the mushroom on the others, the pod between. */
+/** Any two flowers in each column, whatever they are, and then other twos. */
+const pairs = (): Parameters<typeof visit>[3] => {
+  let at = -1
+  let then: Square[] = []
+  return (pot, _seam, rng, n) => {
+    const next = then.shift()
+    if (next) return next
+    if (n % 3 === 2) return "listens"
+    const slip = mend(pot)
+    if (slip) return slip
+    const { cols } = bedOf(pot.bed)
+    const col = ++at % cols
+    const old = rowsIn(pot.tune[col] as number)
+    const low = rng.int(ROWS)
+    const two = [low, (low + 1 + rng.int(ROWS - 1)) % ROWS]
+    // Out goes what is not wanted, in comes what is not there.
+    then = [...old.filter((r) => !two.includes(r)), ...two.filter((r) => !old.includes(r))].map((row) => ({ kind: "tune", col, row }))
+    return then.shift() ?? "listens"
+  }
+}
+/** Two notes, a skip apart, in a pattern that is said again; then one square of the pattern another way. */
+const twoNotes = (): Parameters<typeof visit>[3] => {
+  let plan: number[] | null = null
+  return (pot, _seam, rng, n) => {
+    if (n % 3 === 2) return "listens"
+    const slip = mend(pot)
+    if (slip) return slip
+    const { cols } = bedOf(pot.bed)
+    plan ??= Array.from({ length: cols }, (_, c) => ([0, 3, 3, 0][c % 4] as number))
+    for (let col = 0; col < cols; col++) {
+      const old = rowsIn(pot.tune[col] as number)
+      const wrong = old.find((r) => r !== plan?.[col])
+      if (wrong !== undefined) return { kind: "tune", col, row: wrong }
+      if (old.length === 0) return { kind: "tune", col, row: plan[col] as number }
+    }
+    const col = rng.int(cols)
+    plan[col] = 3 - (plan[col] as number)
+    return { kind: "tune", col, row: rowsIn(pot.tune[col] as number)[0] as number }
+  }
+}
+/** Only the drums: the gourd on each beat, and between them the mushroom and the pod by turns. */
 const drummer: Parameters<typeof visit>[3] = (pot, _seam, rng, n) => {
   if (n % 3 === 2) return "listens"
-  const own = (col: number) => (col % 4 === 0 ? 0 : col % 2 === 0 ? 1 : 2)
+  const { cols, beats } = bedOf(pot.bed)
+  const own = (col: number) => (beats.includes(col) ? 0 : 1 + (col % 2))
   // A stroke out of its place, from a slip of the hand, is pulled; and flowers that have crept in.
-  for (const [col, bits] of pot.drums.entries()) for (const row of rowsIn(bits)) if (row !== own(col)) return { kind: "drums", col, row }
+  for (const [col, bits] of pot.drums.slice(0, cols).entries()) for (const row of rowsIn(bits)) if (row !== own(col)) return { kind: "drums", col, row }
   const flower = pot.tune.findIndex((bits) => bits > 0)
   if (flowers(pot.tune, 8) > 3) return { kind: "tune", col: flower, row: rowsIn(pot.tune[flower] as number)[0] as number }
-  const col = rng.int(8)
+  const col = rng.int(cols)
   return { kind: "drums", col, row: own(col) }
 }
-/** Each at five paces, on a first visit and in a garden long grown. In one row of the test the visits are as long for all, so more in a visit is more in a minute. */
-const PACES = [[30, 1], [30, 2], [72, 2], [24, 1 / 2], [16, 1 / 4]] as const
-for (const [name, think, least] of [["a line", () => maker, 1.2], ["a harmony", harmonist, 2], ["a groove", () => drummer, 2]] as const)
-  test(`making ${name} brings well more than any hand with no thought in it, at every pace, early and late`, () => {
-    for (const grown of [0, 200])
+/** Taps in a visit, and how many to a crossing of the light. In one table all visits are as long, so more in a visit is more in a minute. */
+const PACES = [[30, 1], [30, 2], [24, 1 / 2]] as const
+const MAKERS = [["a line", () => maker], ["a harmony", harmonist], ["any two together", pairs], ["two notes", twoNotes], ["a groove", () => drummer]] as const
+for (const [bed, { name: where }] of BEDS.entries())
+  test(`${where}: a line, a harmony, any two together, a tune on two notes and a groove each bring more than any hand with no thought in it, at a quick pace and a slow one`, () => {
+    for (const [name, think] of MAKERS)
       for (const [taps, per] of PACES) {
-        const table = playChildren({ name: `${name}, ${grown} grown, ${taps} taps, the light after ${per}`, games: 80, most: 80, start: () => visit(grown, taps, per, think()) })
+        const table = playChildren({ name: `${where}, ${name}, ${taps} taps, the light after ${per}`, games: 50, most: 80, start: () => visit(0, taps, per, think(), bed) })
         if (process.env["TABLE"]) console.log(childTable(table))
-        thinkingPays(table, { by: least, measure: "rewards" })
+        thinkingPays(table, { by: 1.5, measure: "rewards" })
       }
   })
+test("and in a garden long grown, in the first bed and the last", () => {
+  for (const bed of [0, 4])
+    for (const [name, think] of MAKERS)
+      for (const [taps, per] of [[72, 2], [16, 1 / 4]] as const) {
+        const table = playChildren({ name: `${BEDS[bed]?.name}, long grown, ${name}, ${taps} taps, the light after ${per}`, games: 50, most: 80, start: () => visit(200, taps, per, think(), bed) })
+        if (process.env["TABLE"]) console.log(childTable(table))
+        // In sixteen taps a child whose hand slips every other time has no time to mend it: there only the careful one is asked for.
+        if (taps > 16) thinkingPays(table, { by: 1, measure: "rewards" })
+        const best = Math.max(...table.rows.filter((r) => r.mindless).map((r) => r.rewards))
+        assert.ok((table.rows.find((r) => r.child === "careful")?.rewards ?? 0) >= best + 0.5, childTable(table))
+      }
+})

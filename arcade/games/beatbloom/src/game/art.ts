@@ -532,7 +532,7 @@ const DRAW: readonly ((g: G, s: number, p: Pose) => void)[] = [
 
 // ─── Signs ───────────────────────────────────────────────────────────────────
 
-export type Mark = "play" | "home" | "close" | "pots" | "friends" | "new" | "packet" | "clock" | "sprout" | "drums" | "flowers" | "rake" | "back" | "next" | "prev" | "hand" | "lock" | "can0" | "can1" | "can2" | "ground0" | "ground1" | "ground2" | "duet" | "chord" | "groove" | "hat" | "compost" | "moths" | "basket" | "putAway" | "cellar" | "full" | `wind-${string}` | `dance-${Dance}`
+export type Mark = "play" | "home" | "close" | "pots" | "friends" | "new" | "packet" | "clock" | "sprout" | "drums" | "flowers" | "rake" | "back" | "next" | "prev" | "hand" | "lock" | "can0" | "can1" | "can2" | "ground0" | "ground1" | "ground2" | "duet" | "chord" | "groove" | "hat" | "compost" | "moths" | "basket" | "crate" | "putAway" | "cellar" | "full" | `wind-${string}` | `dance-${Dance}`
 /** A sign, `s` square, from 0, 0. */
 export function drawMark(g: G, name: Mark, s: number, ink: string, look: Look): void {
   const w = s * 0.095
@@ -755,6 +755,19 @@ export function drawMark(g: G, name: Mark, s: number, ink: string, look: Look): 
       for (const y of [0.63, 0.77]) line(g, "#a8752f", w * 0.45, () => {
         g.moveTo(u(0.2), u(y))
         g.lineTo(u(0.8), u(y))
+      })
+      return
+    case "crate":
+      // The front of the cellar's box: what goes in, goes in behind it.
+      shape(g, "#d8a558", () => {
+        g.moveTo(u(0.06), u(0.52))
+        g.lineTo(u(0.94), u(0.52))
+        g.lineTo(u(0.82), u(0.98))
+        g.lineTo(u(0.18), u(0.98))
+      })
+      for (const y of [0.66, 0.82]) line(g, "#a8752f", w * 0.45, () => {
+        g.moveTo(u(0.16), u(y))
+        g.lineTo(u(0.84), u(y))
       })
       return
     case "putAway":

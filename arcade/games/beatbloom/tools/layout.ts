@@ -81,7 +81,7 @@ await walkGame({ dir: new URL("..", import.meta.url), name: "layout", query: "re
   await w.tap(".screen.home .play")
   await w.see(".hud:not([hidden])")
   await w.tap(".flip")
-  await w.test("T.dream()")
+  await w.test("T.dream(true)")
   await w.see(".flip.fresh")
   await pause(w)
   await w.sweep("a dream of the other bed")

@@ -381,3 +381,23 @@ test("a flourish is the child's own tune, and twenty in a row are twenty differe
       assert.equal(new Set(heard).size, 20, `${name} in ${bed}`)
     }
 })
+
+test("the middle is the child's: as the bed fills, whoever sings in it stops, and what goes on is the ground", () => {
+  /** The layers of each bed that carry a tune of its own in play. */
+  const SING = [[], ["flute"], ["flute", "reply"], ["reed", "zither", "refrain"], ["call", "near", "distant"]] as const
+  for (const [bed, sing] of SING.entries()) {
+    const heard = (share: number) => {
+      const seq = new Sequencer(ALL[bed] as BedScore, 5)
+      // As the game's sound.ts says it.
+      seq.set({ intensity: 0.2 + 0.6 * share })
+      seq.start(0, "play")
+      const notes = seq.advance(120).filter(isNote)
+      return { all: notes.length, sung: notes.filter((n) => (sing as readonly string[]).includes(n.layer)).length }
+    }
+    const { cols } = bedOf(bed)
+    if (sing.length > 0) assert.ok(heard(0).sung > 0, `${bedOf(bed).name}: bare, it sings`)
+    const tune = heard(6 / (cols * 2))
+    assert.equal(tune.sung, 0, `${bedOf(bed).name}: under a tune of six it does not`)
+    assert.ok(tune.all > 60, "the ground goes on")
+  }
+})
