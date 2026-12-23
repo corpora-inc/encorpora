@@ -11,6 +11,7 @@ import type { Kind } from "../core/bank.ts"
 import { Play } from "../core/play.ts"
 import { deal } from "../core/scramble.ts"
 import { dailyPuzzle, slotOf } from "../core/daily.ts"
+import { fullSave } from "../full.ts"
 import { emptySave, mergeSaves, type Open, readSave, recordWin, type SaveData, today } from "../save.ts"
 import { EGG_SEEDS, Seam } from "./seam.ts"
 
@@ -313,14 +314,8 @@ test("a start asked for before the save has come waits for it, and nothing kept 
 })
 
 test("every field of a save survives a load, a store and another load", async () => {
-  const theirs = emptySave(5)
-  for (let i = 0; i < 6; i++) recordWin(theirs, small, i % 2 === 0, i < 2 ? "2027-01-05" : "")
-  Object.assign(theirs, { own: ["bird-owl"], gifts: ["bird:wren"], eggs: 3, seen: 1, bird: "wren", garden: "orchard", pics: "fruit", lean: 2, ease: { size: 6, n: 1 }, toEgg: 5, met: { date: "2027-01-05", n: 4 }, gone: ["9-5-1"], turn: { 4: 6, 9: 2 } })
-  Object.assign(theirs.prefs, { size: 9, tier: { 9: 3 }, pattern: { 9: "cross" }, pics: false, tell: true, auto: true })
-  const board = deal(large, 1, 5)
-  const half = { kind: large, turn: 1, salt: 5, date: "", at: 9, game: new Play(board.shape, board.givens, board.solution).toData() }
-  Object.assign(theirs, { unnamed: ["bird:owl"], open: { 9: half }, aside: [{ ...half, turn: 0, late: true }] })
-  for (const [key, empty] of Object.entries(emptySave(5))) if (key !== "v" && key !== "salt") assert.notDeepEqual((theirs as unknown as Record<string, unknown>)[key], empty, `the test sets ${key}`)
+  const theirs = fullSave()
+  for (const [key, empty] of Object.entries(emptySave(1))) if (key !== "v") assert.notDeepEqual((theirs as unknown as Record<string, unknown>)[key], empty, `the full save sets ${key}`)
   const first = fakeArcade()
   first.answers.load.push({ ok: true, save: { data: JSON.parse(JSON.stringify(theirs)) as Json, revision: 4 } })
   const seam = new Seam(first.arcade, { wait: () => Promise.resolve(), salt: 7 })

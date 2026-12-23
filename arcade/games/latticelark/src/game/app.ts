@@ -406,6 +406,8 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
   const begin = (c: Omit<Current, "filledBefore" | "song">, back: boolean) => {
     if (arcade.over) return
     closeSheet()
+    // A hint belongs to its board.
+    dropHint()
     if (current) seam.endRound(Math.max(0, current.play.filled - current.filledBefore))
     seam.endRound(0)
     sound.hush()
