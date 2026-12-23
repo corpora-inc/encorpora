@@ -3,8 +3,8 @@
 
 export type GuestId = "duck" | "turtle" | "ladybird" | "carp" | "bat" | "otter" | "newt" | "heron" | "hedgehog" | "swan" | "crab" | "owl" | "boat" | "goose" | "beaver" | "butterfly" | "moonfish" | "whale"
 export const GUESTS: readonly { readonly id: GuestId; readonly name: string; /** Games played, however they ended. */ readonly games: number }[] = [
-  { id: "duck", name: "Duck", games: 53 },
-  { id: "turtle", name: "Turtle", games: 68 },
+  { id: "duck", name: "Duck", games: 6 },
+  { id: "turtle", name: "Turtle", games: 53 },
   { id: "ladybird", name: "Ladybird", games: 83 },
   { id: "carp", name: "Carp", games: 103 },
   { id: "bat", name: "Bat", games: 123 },

@@ -160,9 +160,14 @@ export function drawReeds(g: G, r: number, time: number): void {
     g.beginPath()
     g.moveTo(x * r, r * 0.7)
     g.quadraticCurveTo(x * r, 0, x * r + sway, r * (0.6 - tall * 1.3))
-    g.strokeStyle = "#7d9a4a"
+    // A light edge: they stand on brown water and on black.
+    g.strokeStyle = "#f3e7b8"
+    g.lineWidth = r * 0.17
+    g.stroke()
+    g.strokeStyle = "#5f7d2f"
     g.lineWidth = r * 0.09
     g.stroke()
+    oval(g, x * r + sway, r * (0.72 - tall * 1.3), r * 0.155, r * 0.295, "#f3e7b8")
     oval(g, x * r + sway, r * (0.72 - tall * 1.3), r * 0.1, r * 0.24, "#6b4423")
   }
   oval(g, 0, r * 0.72, r * 0.6, r * 0.12, "rgba(255,255,255,0.18)")
@@ -250,7 +255,13 @@ export function drawGuest(g: G, id: GuestId, r: number, time: number): void {
       eye(0.45, -0.08)
       break
     case "bat":
-      for (const s of [-1, 1]) shape("#4b3a5e", [[0, -0.05], [s * 0.5, -0.45 - beat * 0.2], [s * 1.05, -0.1 - beat * 0.3], [s * 0.7, 0.05], [s * 0.45, 0.22], [s * 0.2, 0.12]])
+      for (const s of [-1, 1]) {
+        const wing = [[0, -0.05], [s * 0.5, -0.45 - beat * 0.2], [s * 1.05, -0.1 - beat * 0.3], [s * 0.7, 0.05], [s * 0.45, 0.22], [s * 0.2, 0.12], [0, -0.05]] as const
+        // A moonlit edge, or it is lost on dark water.
+        line("#e6d9f5", 0.12, wing)
+        shape("#4b3a5e", wing)
+      }
+      o(0, 0.02, 0.27, 0.33, "#e6d9f5")
       o(0, 0.02, 0.22, 0.28, "#6a5480")
       shape("#6a5480", [[-0.2, -0.1], [-0.17, -0.42], [0, -0.2], [0.17, -0.42], [0.2, -0.1]])
       eye(-0.08, -0.07, 0.04)
@@ -452,6 +463,12 @@ export const BUILDS: readonly Build[] = [
   // Moonwart, tall, with stalks and lashes.
   { w: 0.66, h: 1.06, top: 0.7, eye: 0.24, apart: 0.46, up: 0.28, legs: 0.66, mouth: 0.32, lids: 0.95 },
 ]
+/** The drawn eyes over the seat, in shares of the toad's size, with the lift of a hop: the top of the lids (or lashes), the foot, and how far out they go. */
+export function eyesOf(who: number): { readonly top: number; readonly foot: number; readonly out: number } {
+  const b = BUILDS[who] as Build
+  const reach = b.eye * (who === 7 ? 1.4 : 1.08)
+  return { top: (b.h + b.up + reach) * 1.16, foot: b.h + b.up - b.eye, out: b.apart + reach }
+}
 /** Where the tongue comes from, as a share of the toad's size over its seat. */
 export const mouthOf = (who: number): number => -(BUILDS[who] as Build).h * 0.58
 
@@ -682,7 +699,7 @@ export function drawHand(g: G, s: number): void {
   g.stroke()
 }
 
-/** A lantern of rushes, with `lit` of five fireflies in it, and silver moths between them. */
+/** A lantern of rushes, with `lit` of five fireflies in it. With silver moths there are two rows: the moths fly above. */
 export function drawLantern(g: G, w: number, h: number, lit: number, half: boolean, moths: number, glow: string, dull: string, ink: string): void {
   g.lineWidth = 2.4
   g.strokeStyle = ink
@@ -690,25 +707,26 @@ export function drawLantern(g: G, w: number, h: number, lit: number, half: boole
   g.beginPath()
   g.roundRect(1.5, 1.5, w - 3, h - 3, h * 0.4)
   g.stroke()
+  const y = moths > 0 ? h * 0.72 : h / 2
   for (let i = 0; i < 5; i++) {
     const x = (w * (i + 0.75)) / 5.5
-    const r = Math.min(h * 0.24, w * 0.075)
-    if (i < lit) dot(g, x, h / 2, r * 1.5, "rgba(255, 214, 74, 0.35)")
-    dot(g, x, h / 2, r, i < lit ? glow : dull)
+    const r = Math.min(h * (moths > 0 ? 0.13 : 0.24), w * 0.075)
+    if (i < lit) dot(g, x, y, r * 1.5, "rgba(255, 214, 74, 0.35)")
+    dot(g, x, y, r, i < lit ? glow : dull)
     // Halfway there: half of it.
     if (half && i === lit) {
       g.beginPath()
-      g.arc(x, h / 2, r, Math.PI / 2, Math.PI * 1.5)
+      g.arc(x, y, r, Math.PI / 2, Math.PI * 1.5)
       g.fillStyle = glow
       g.fill()
     }
     // Lit is a shape too: wings.
-    if (i < lit) for (const s of [-1, 1]) oval(g, x + s * r * 0.9, h / 2 - r * 0.9, r * 0.6, r * 0.32, ink, s * -0.6)
+    if (i < lit) for (const s of [-1, 1]) oval(g, x + s * r * 0.9, y - r * 0.9, r * 0.6, r * 0.32, ink, s * -0.6)
   }
   for (let i = 0; i < moths; i++) {
     g.save()
-    g.translate((w * (i + 1.75)) / 5.5 - w / 11, h * 0.5)
-    drawMoth(g, h * 0.36)
+    g.translate(w / 2 + (i - (moths - 1) / 2) * w * 0.2, h * 0.3)
+    drawMoth(g, h * 0.25)
     g.restore()
   }
 }

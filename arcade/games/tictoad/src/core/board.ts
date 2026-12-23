@@ -74,6 +74,11 @@ export class Board {
   /** How many moves so far, and the last. */
   count = 0
   last = -1
+  /**
+   * How many times running the child has pressed the first free pad, the last
+   * one, or the next one along from its pad before: a hand going pad after pad.
+   */
+  private along = { first: 0, last: 0, next: 0, from: -1 }
   /** Pads each side holds, the oldest first. */
   private held: Record<Side, readonly number[]> = { 1: [], 2: [] }
 
@@ -105,6 +110,11 @@ export class Board {
     b.cells = [...this.cells]
     b.boards = [...this.boards]
     b.held = { ...this.held }
+    if (!dream && this.turn === 1) {
+      const free = this.legal()
+      const { first, last, next, from } = this.along
+      b.along = { first: cell === free[0] ? first + 1 : 0, last: cell === free.at(-1) ? last + 1 : 0, next: from >= 0 && cell === (free.find((c) => c > from) ?? free[0]) ? next + 1 : 0, from: cell }
+    }
     b.put(cell, dream)
     return b
   }
@@ -180,6 +190,15 @@ export class Board {
   finishes(cell: number, side: Side): boolean {
     const sinking = this.sinking(side)
     return (this.shape.through[cell] as readonly number[]).some((l) => (this.shape.lines[l] as readonly number[]).every((c) => c === cell || (this.cells[c] === side && c !== sinking)))
+  }
+  /** The pad a child who goes pad after pad will press next, or -1: twice running is enough to tell. On nine boards the pads move about, and nobody can say. */
+  guess(): number {
+    if (this.rules.nine || this.winner !== 0) return -1
+    const { first, last, next, from } = this.along
+    const free = this.legal()
+    if (first >= 2) return free[0] ?? -1
+    if (last >= 2) return free.at(-1) ?? -1
+    return next >= 2 ? (free.find((c) => c > from) ?? free[0] ?? -1) : -1
   }
   /** Two boards with one key are worth the same. */
   key(): string {

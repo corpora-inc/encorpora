@@ -379,8 +379,75 @@ test("the longest lines and the fullest cards can be asked for, as tools/layout.
   T.press(8)
   frames(3)
   for (const part of [".even", ".half", ".offer", ".new-thing"]) assert.ok(page.one(part), part)
-  assert.equal(page.one(".round-card")?.querySelectorAll("button").length, 4)
+  assert.equal(page.one(".card-side")?.querySelectorAll("button").length, 4)
   assert.equal(page.one(".card-title")?.textContent, "You both held on")
+})
+
+test("a full lantern's trick is seen on the row and again on the card, where it can be tapped, in motion and without", async () => {
+  type Trick = { spin: number; stand: number; card: { spin: number; stand: number } | null }
+  for (const reducedMotion of [false, true]) {
+    const { page, settle, frames, hook } = open(Promise.resolve(saved({ seen: 1023, games: 20, pebbles: 4095, wins: [10, 1, 1, 1, 1, 1, 1, 1] })), { settings: { reducedMotion } })
+    await settle()
+    const trick = () => (hook() as unknown as { trick: () => Trick }).trick()
+    const going = (t: { spin: number; stand: number } | null) => t !== null && (reducedMotion ? t.stand > 0 : t.spin < 1)
+    hook().start(0)
+    hook().win()
+    frames(0.6)
+    assert.ok(going(trick()), "on the row, before any card")
+    frames(1.2)
+    assert.ok(page.one(".round-card"))
+    const button = page.one(".trick") as FakeElement
+    assert.match(button.textContent, /Dollop learned a trick/)
+    frames(3)
+    assert.ok(!going(trick().card))
+    button.click()
+    frames(0.1)
+    assert.ok(going(trick().card), "tapped, it does it again")
+  }
+})
+
+test("a lost Nine Ponds is not covered by the lens when the phone is turned", async () => {
+  // Three small boards for the toad, the top row: the child is a move away from seeing it lost.
+  const { page, settle, frames, hook, state, wait } = open(Promise.resolve(saved({ seen: 1023, games: 20, wins: PONDS.map(() => 2) })))
+  await settle()
+  hook().start(6)
+  for (let k = 0; k < 90 && state().winner === 0; k++) {
+    wait()
+    if (state().winner !== 0) break
+    ;(hook() as unknown as { press: (c: number) => void }).press(state().legal[0] as number)
+    frames(0.5)
+  }
+  assert.equal(state().winner, 2)
+  assert.equal(state().turn, 1)
+  Object.assign(globalThis.window, { innerWidth: 568, innerHeight: 276 })
+  ;(hook() as unknown as { relayout: () => void }).relayout()
+  assert.equal(state().lens, -1)
+  frames(3)
+  assert.ok(page.one(".fact"))
+})
+
+test("every card shows its board and says one thing that was so in its game", async () => {
+  for (const [i] of PONDS.entries()) {
+    const { page, settle, frames, hook, stored } = open(Promise.resolve(saved({ seen: 1023, moons: 127, games: 20, wins: PONDS.map(() => 2) })))
+    await settle()
+    hook().start(i)
+    hook().win()
+    frames(3)
+    assert.ok(page.one(".board-art"))
+    assert.ok((page.one(".fact")?.textContent.length ?? 0) > 5)
+    assert.ok(page.one(".first-here"), "a way not yet won at this pond")
+    await settle()
+    assert.notEqual(stored<SaveData>()?.ways[i], 0)
+  }
+})
+
+test("visitors who have not come are there as shapes", async () => {
+  const { page, settle } = open()
+  await settle()
+  page.one(".pebbles")?.click()
+  page.all(".tab")[1]?.click()
+  assert.equal(page.all(".not-yet").length, 18)
+  assert.equal(page.all(".blank").length, 0)
 })
 
 test("with reduced motion the toad's move is held to be seen", async () => {

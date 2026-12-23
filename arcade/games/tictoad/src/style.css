@@ -247,11 +247,54 @@ body {
 .screen.page {
   background: var(--page);
 }
-.card-said {
-  color: var(--soft);
-}
 .won .card-title {
   font-size: 34px;
+}
+.short .won .card-title {
+  font-size: 26px;
+}
+/* How it ended: the board, and what the child did in it. */
+.ending {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+.ending > canvas {
+  --s: 72px;
+}
+.ending-words {
+  max-width: 158px;
+  text-align: left;
+  font-size: 17px;
+  line-height: 1.15;
+}
+.first-here {
+  margin-top: 3px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--main);
+}
+:root[data-scheme="dark"] .first-here {
+  color: var(--gold);
+}
+.short .ending > canvas {
+  --s: 58px;
+}
+.short .ending-words {
+  font-size: 15px;
+}
+button.new-thing {
+  padding: 4px 8px;
+  border-radius: 16px 16px 16px 5px;
+  background: var(--well);
+}
+button.new-thing > canvas {
+  --s: 60px;
+}
+.pond-long {
+  font-size: 12px;
+  font-weight: 400;
 }
 .lantern-box {
   display: inline-block;
@@ -308,12 +351,25 @@ canvas.lantern {
 .short .new-thing > canvas {
   --s: 34px;
 }
+.short button.new-thing {
+  padding: 2px 8px;
+}
+.short button.new-thing > canvas {
+  --s: 48px;
+}
 @media (max-height: 330px) {
   .short .new-thing {
     font-size: 12px;
   }
   .short .new-thing > canvas {
     --s: 28px;
+  }
+  .short button.new-thing > canvas {
+    --s: 32px;
+  }
+  /* The lantern shows its half. */
+  .short .card .half {
+    display: none;
   }
 }
 @media (max-width: 350px) {
@@ -427,7 +483,7 @@ canvas.lantern {
   border-radius: 20px;
 }
 /* A rule on a phone on its side: the picture as tall as the frame lets it be,
-   its pond's name and Play beside it. Stills stand in a row, with Play under. */
+   its pond's name and Play beside it. */
 .short .sheet-card.lesson {
   --p: min(230px, calc(100vh - var(--top) - var(--bottom) - 62px));
   display: grid;
@@ -446,11 +502,6 @@ canvas.lantern {
 .short .sheet-card.lesson .primary {
   grid-area: 2 / 2;
   align-self: start;
-}
-.short .sheet-card.stills {
-  --p: min(136px, calc(100vh - var(--top) - var(--bottom) - 166px));
-  display: flex;
-  width: min(100%, 480px);
 }
 .short .sheet-card.menu .how-panel {
   flex: none;

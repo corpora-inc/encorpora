@@ -111,12 +111,18 @@ export function lostAlready(board: Board): boolean {
   return (search.scores[0]?.score ?? 0) <= -PROVEN
 }
 
+/** How often a hand that goes pad after pad wakes a toad right up. */
+const WAKES = 0.5
+
 /** One of these at work on a move: a toad, or a simulated child. `rng` is the move's own: the same seed errs the same way. */
 export function mindOf(board: Board, wits: Wits, rng: Rng, manner: Manner = PLAIN): Thinker<number> {
   const side = board.turn
   const legal = board.legal()
-  const sees = rng.chance(wits.see + manner.see)
-  const guards = rng.chance(wits.guard + manner.guard)
+  // A hand that goes pad after pad is easy to read, and as often as not it wakes the sleepiest toad: that one overlooks nothing, and sits where the hand goes next.
+  const guess = side === 2 ? board.guess() : -1
+  const wakes = guess >= 0 && rng.chance(WAKES)
+  const sees = rng.chance(wits.see + manner.see) || wakes
+  const guards = rng.chance(wits.guard + manner.guard) || wakes
   const plans = rng.chance(wits.plan)
   // On nine boards a small one is worth having, and is not the game: one who plans weighs it with the rest.
   const atOnce = !(plans && board.rules.nine)
@@ -128,6 +134,7 @@ export function mindOf(board: Board, wits: Wits, rng: Rng, manner: Manner = PLAI
     if (seen === mine) return rng.pick(mine)
     let pick: number
     if (seen) pick = rng.pick(seen)
+    else if (guess >= 0) pick = guess
     else if (search) pick = pickOf(search.scores, { blur: 0, slip: 0 }, rng)
     else {
       // Where it likes: what it did not see, it does not play by luck.
@@ -165,6 +172,8 @@ export const adviser = (board: Board): Advice<number> => advise(THINK, board, { 
 
 /** Children, simulated. They look as the toads do, and slip as children do. The mindless one only presses pads. */
 export const CHILDREN = {
+  /** Presses the first free pad, every time. */
+  inOrder: { see: 0, guard: 0, plan: 0, depth: 1, gentle: false },
   mindless: { see: 0, guard: 0, plan: 0, depth: 1, gentle: false },
   careless: { see: 0.72, guard: 0.35, plan: 0, depth: 1, gentle: false },
   middling: { see: 0.93, guard: 0.76, plan: 0.3, depth: 2, gentle: false },

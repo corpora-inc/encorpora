@@ -1,12 +1,13 @@
 // What a game earns. The host's rules are arcade/parts/seam's.
 
 import type { Arcade } from "../../../../kit/src/index.ts"
+import { stream } from "../../../../parts/rng/index.ts"
 import { type Granted, type NamesOf, Seam as HostSeam, type SeamOptions } from "../../../../parts/seam/index.ts"
 import { afterMatch, easeOf } from "../../../../parts/turns/index.ts"
 import { type Item, itemKey, Rack } from "../../../../parts/wardrobe/index.ts"
 import { type Pebble, PEBBLES, pebbleBit, pebblesFor } from "../core/pebbles.ts"
 import { guestsAt } from "../core/guests.ts"
-import { FLIES, MOON, moonKind, PondGame, PONDS } from "../core/ponds.ts"
+import { easeFor, FLIES, looked, MOON, MOON_BOARDS, moonKind, PondGame, PONDS } from "../core/ponds.ts"
 import { fliesAt, GAMES, lostTo, mothsAt, pondOpen, SAVE, type SaveData } from "../save.ts"
 import { WARDROBE } from "../wardrobe.ts"
 
@@ -30,6 +31,9 @@ export type Result = {
   readonly newMoth: boolean
   /** Shared, and half of a step toward the next firefly is there. */
   readonly half: boolean
+  /** Every way it was won, and those of them never done at this pond before. */
+  readonly ways: readonly Pebble[]
+  readonly waysHere: readonly Pebble[]
   /** The way it was won, if it is a new one. */
   readonly pebble: Pebble | null
 }
@@ -51,7 +55,23 @@ export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.j
     const kept = this.left(pond)
     const back = kept && PondGame.from(pond, kept.first, flies, kept.match)
     if (back) return back
-    return PondGame.open(pond, s.led[pond] === 1 ? 2 : 1, flies, { seed, ease: easeOf(s.lost, (PONDS[pond] as { id: string }).id) })
+    if (pond === MOON) {
+      const kind = this.dealt()
+      while (moonKind(seed) !== kind) seed = (seed + 1) >>> 0
+    }
+    return PondGame.open(pond, s.led[pond] === 1 ? 2 : 1, flies, { seed, ease: easeFor(pond, flies, easeOf(s.lost, (PONDS[pond] as { id: string }).id), s.blind[pond] !== 1) })
+  }
+  /** The Moon Pond's next board: each of them once before any comes again, and never the same twice running. */
+  private dealt(): number {
+    const s = this.save
+    const [last, ...rest] = s.deal
+    if (rest.length === 0) {
+      rest.push(...stream(s.games, "deal").shuffle([...MOON_BOARDS.keys()]))
+      if (rest[0] === last) rest.push(rest.shift() as number)
+    }
+    s.deal = rest
+    void this.store()
+    return rest[0] as number
   }
   private left(pond: number) {
     return this.save.left.find((k) => k.pond === pond)
@@ -96,11 +116,14 @@ export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.j
     const earned = pebblesFor(m.board, m.match.moves, lostTo(s, pond))
     const pebbles = PEBBLES.map((p) => p.id).filter((p) => earned.includes(p) && (had.pebbles & pebbleBit(p)) === 0).slice(-1)
     for (const p of pebbles) s.pebbles |= pebbleBit(p)
+    const waysHere = earned.filter((p) => ((s.ways[pond] ?? 0) & pebbleBit(p)) === 0)
+    for (const p of waysHere) s.ways[pond] = (s.ways[pond] ?? 0) | pebbleBit(p)
     if (winner === 1) s.wins[pond] = (s.wins[pond] ?? 0) + 1
     if (winner === 3) s.shares[pond] = (s.shares[pond] ?? 0) + 1
     s.ties[pond] = winner === 3 ? Math.min(99, (s.ties[pond] ?? 0) + 1) : 0
     // Two shared in a row ease the toad as a loss does: nobody is getting anywhere.
     afterMatch(s.lost, (PONDS[pond] as { id: string }).id, winner === 1 ? "won" : winner === 2 || (winner === 3 && (s.ties[pond] ?? 0) % 2 === 0) ? "lost" : "draw")
+    s.blind[pond] = looked(m) ? 0 : 1
     s.led[pond] = winner === 1 ? 1 : winner === 2 ? 0 : m.first === 1 ? 1 : 0
     if (pond === MOON) {
       s.run = winner === 2 ? 0 : s.run + 1
@@ -124,7 +147,7 @@ export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.j
     this.rested()
     // A basket with nothing left to give is not offered.
     if (WARDROBE.nextGift(s, this.owned())) this.offer("chest")
-    return { pond, winner, flies, newFly: flies > had.flies, moths: mothsAt(s, pond), newMoth: mothsAt(s, pond) > had.moths, half: winner === 3 && (s.shares[pond] ?? 0) % 2 === 1, pebble: pebbles[0] ?? null }
+    return { pond, winner, ways: earned, waysHere, flies, newFly: flies > had.flies, moths: mothsAt(s, pond), newMoth: mothsAt(s, pond) > had.moths, half: winner === 3 && (s.shares[pond] ?? 0) % 2 === 1, pebble: pebbles[0] ?? null }
   }
 
   /** Open the basket on the card: a problem, and what it gives, given on the answer. */

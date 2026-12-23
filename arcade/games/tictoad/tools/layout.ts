@@ -36,6 +36,24 @@ const sharing = {
   left: [{ pond: 0, first: 1 as const, match: { seed: 1, side: 0 as const, ease: 0, moves: [0, 1, 2, 4, 3, 5, 7, 6], undone: 0, hints: 0 } }],
 }
 
+/** Every bubble and every toad's eyes, at each size the walk looks at. */
+const CLEAR = `(() => {
+  const T = globalThis.arcadeTest
+  if (T.over) return
+  T.over = []
+  const size = T.relayout
+  T.relayout = () => {
+    size()
+    const bubble = document.querySelector(".bubble.on")
+    if (!bubble || document.querySelector(".hud[hidden]")) return
+    const b = bubble.getBoundingClientRect()
+    const e = T.eyes()
+    const w = Math.min(b.right, e.x + e.w) - Math.max(b.left, e.x)
+    const h = Math.min(b.bottom, e.y + e.h) - Math.max(b.top, e.y)
+    T.over.push({ at: innerWidth + "x" + innerHeight, by: w > 0 && h > 0 ? Math.round(w) + "x" + Math.round(h) : "" })
+  }
+})()`
+
 await walkGame({ dir: new URL("..", import.meta.url), name: "layout", query: "remaining=3000&balance=700" }, async (w) => {
   await w.see(".screen.home .play")
   await w.sweep("title, first")
@@ -65,10 +83,19 @@ await walkGame({ dir: new URL("..", import.meta.url), name: "layout", query: "re
   await w.host("set({ reducedMotion: true })")
   await w.see(":root[data-calm]")
   await w.test("T.start(6)")
-  await w.see(".sheet .stills")
+  await w.see(".sheet .how-panel")
+  await w.rest(3200)
   await w.sweep("a rule, still")
   await w.tap(".sheet .primary")
   await w.host("set({ reducedMotion: false })")
+
+  // The toad wants a pad: its eyes shine there.
+  await w.seed({ ...almost, pond: 0, left: [{ pond: 0, first: 1, match: { seed: 7, side: 0, ease: 0, moves: [4, 0, 5, 3], undone: 0, hints: 0 } }] })
+  await w.test("T.start(0)")
+  await w.see(".hud:not([hidden])")
+  await w.rest(1500)
+  w.check("the toad looks at the pad it wants", (await w.read<string>("arcadeTest.state().wants.join()")) === "6")
+  await w.sweep("the toad wants a pad")
 
   await w.seed(almost)
   await w.tap(".tile.ponds")
@@ -94,7 +121,11 @@ await walkGame({ dir: new URL("..", import.meta.url), name: "layout", query: "re
     await w.see(".hud:not([hidden])")
     await w.test("T.wordy()")
     await w.host("pause()")
+    await w.test(`${CLEAR}; T.over.length = 0`)
     await w.sweep(`in play, ${PONDS[i]?.id}`)
+    // What is drawn on the canvas the sweep cannot see: the toad's eyes, which a child is told to watch.
+    const over = await w.read<{ at: string; by: string }[]>("arcadeTest.over")
+    w.check(`the bubble clears ${PONDS[i]?.toad}'s eyes at ${new Set(over.map((o) => o.at)).size} sizes`, new Set(over.map((o) => o.at)).size === 10 && over.every((o) => o.by === ""), JSON.stringify(over.filter((o) => o.by !== "")))
     await w.host("resume()")
     await w.test("T.win()")
     await w.see(".round-card")
@@ -114,6 +145,19 @@ await walkGame({ dir: new URL("..", import.meta.url), name: "layout", query: "re
   await w.see(".round-card.won .offer")
   await w.rest(500)
   await w.sweep("won, fullest")
+  // The trick a full lantern teaches, and the board of every kind, on the card.
+  await w.seed({ ...later, wins: later.wins.with(0, 10), pond: 0 })
+  await w.test("T.start(0); T.win()")
+  await w.rest(800)
+  await w.see(".round-card .trick")
+  await w.tap(".round-card .trick")
+  await w.rest(200)
+  await w.sweep("won, a trick")
+  await w.seed(later)
+  await w.test("T.start(6); T.win()")
+  await w.see(".round-card")
+  await w.rest(500)
+  await w.sweep("won, nine ponds")
   await w.host("set({ next: 'correct' })")
   await w.tap(".card .offer")
   await w.see(".moment-card")

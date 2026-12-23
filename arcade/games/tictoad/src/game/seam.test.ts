@@ -6,14 +6,17 @@ import { careerFaults } from "../../../../parts/career/index.ts"
 import { saveFaults } from "../../../../parts/save/index.ts"
 import { fakeArcade, type FakeOptions, twoVisits } from "../../../../parts/seam/fake.ts"
 import { missingTokens } from "../../../../parts/shell/tokens.ts"
-import { playGame, PondGame, PONDS } from "../core/ponds.ts"
+import type { Board } from "../core/board.ts"
+import { factsOf } from "../core/facts.ts"
+import { MOON, MOON_BOARDS, moonKind, playGame, PondGame, PONDS } from "../core/ponds.ts"
 import { CHILDREN } from "../core/toad.ts"
 import { fullSave } from "../full.ts"
 import { type Kept, lostTo, playPond, SAVE, totalFlies } from "../save.ts"
 import { visits } from "../sim/visits.ts"
 import { WARDROBE } from "../wardrobe.ts"
 import { BASKET_EVERY, Seam } from "./seam.ts"
-import { CARDS, HELLO, TITLES, VOICES, WORDS } from "./words.ts"
+import { lessonFor } from "./lesson.ts"
+import { CARDS, factText, HELLO, TITLES, VOICES, WORDS } from "./words.ts"
 
 async function ready(options: FakeOptions = {}) {
   const fake = fakeArcade({ skus: WARDROBE.skus, ...options })
@@ -59,12 +62,17 @@ test("a win is a firefly, reported, and the toad begins the next; a loss makes i
   assert.deepEqual(of("report")[0]?.input, { name: "game-over", pond: 1, result: "won" })
   assert.equal(of("round.begin").length, of("round.end").length)
   assert.equal(seam.open(0, 3).first, 2)
-  // Three rows for the toad.
-  const beaten = PondGame.from(0, 1, 0, { seed: 1, side: 0, ease: 0, moves: [0, 4, 1, 2, 8, 6], undone: 0, hints: 0 }) as PondGame
+  // Three rows for the toad, against a child who stopped one of them.
+  const game = (moves: number[]) => PondGame.from(0, 1, 0, { seed: 1, side: 0, ease: 0, moves, undone: 0, hints: 0 }) as PondGame
+  const beaten = game([4, 0, 8, 2, 1, 6, 5, 3])
   assert.equal(beaten.match.over, 1)
   for (let i = 0; i < 3; i++) seam.finish(beaten)
   assert.equal(lostTo(seam.save, 0), 3)
   assert.equal(seam.open(0, 3).match.ease, 2)
+  // One who does not look meets the toad it met at first, and no sleepier.
+  seam.finish(game([0, 4, 1, 2, 8, 6]))
+  assert.equal(lostTo(seam.save, 0), 4)
+  assert.equal(seam.open(0, 3).match.ease, 0)
   assert.equal(seam.open(0, 3).first, 1)
 })
 
@@ -120,6 +128,70 @@ test("with points and problems off the game is whole", async () => {
   assert.ok(seam.rack.shop("bloom").some((e) => e.item.earn && e.have), "a look earned by play")
 })
 
+test("sixty visits: a child who looks wins well more than one who only presses pads, and every one of them wins now and then", async () => {
+  const won = async (child: "inOrder" | "mindless" | "careless" | "middling" | "careful") => {
+    const { record } = await visits(child, 60)
+    let dry = 0
+    let longest = 0
+    for (const r of record) {
+      dry = r[0] > 0 ? 0 : dry + 1
+      longest = Math.max(longest, dry)
+    }
+    return { n: record.reduce((sum, r) => sum + r[0], 0), longest }
+  }
+  const [inOrder, mindless, careless, middling, careful] = [await won("inOrder"), await won("mindless"), await won("careless"), await won("middling"), await won("careful")]
+  const all = JSON.stringify({ inOrder, mindless, careless, middling, careful })
+  for (const idle of [inOrder, mindless]) {
+    assert.ok(careless.n >= idle.n + 30, all)
+    assert.ok(idle.longest <= 9, all)
+  }
+  assert.ok(middling.n >= careless.n - 5 && careful.n >= middling.n + 20, all)
+})
+
+test("the Moon Pond deals every board before any comes again, and never the same twice running", async () => {
+  const { seam } = await ready()
+  const kinds: number[] = []
+  for (let i = 0; i < 100; i++) {
+    const m = seam.open(MOON, i * 7)
+    kinds.push(moonKind(m.seed))
+    seam.save.games += 1
+  }
+  for (let i = 1; i < kinds.length; i++) assert.notEqual(kinds[i], kinds[i - 1], String(i))
+  for (let i = 0; i + MOON_BOARDS.length <= kinds.length; i += MOON_BOARDS.length) assert.equal(new Set(kinds.slice(i, i + MOON_BOARDS.length)).size, MOON_BOARDS.length)
+})
+
+test("a rule's picture ends in a row as long as that pond asks for", () => {
+  for (const rules of [...PONDS.filter((p) => !p.rules.nine && !p.rules.sinks).map((p) => p.rules), ...MOON_BOARDS]) {
+    const { boards } = lessonFor(rules)
+    const end = boards.at(-1) as Board
+    assert.equal(end.winner, 1, JSON.stringify(rules))
+    assert.equal(end.wins()[0]?.length, rules.need)
+    if (rules.dragonfly) assert.ok(boards.some((b) => b.fly >= 0) && boards.some((b) => b.count > 2 && b.fly < 0), "and the dragonfly is caught in it")
+  }
+})
+
+test("every game has something true to say of it, and what it says is so", () => {
+  const kinds = new Set<string>()
+  for (const [i] of PONDS.entries())
+    for (let seed = 1; seed <= 30; seed++) {
+      const m = playGame(PondGame.open(i, 1, 2, { seed: seed * 31, ease: 0 }), CHILDREN.careless)
+      const facts = factsOf(m)
+      assert.ok(facts.length > 0)
+      for (const f of facts) {
+        kinds.add(f.kind)
+        if (f.kind === "full") assert.ok(m.board.cells.every((c) => c !== 0))
+        if (f.kind === "boards") assert.equal(f.n, m.board.boards.filter((b) => b === 1).length)
+        if (f.kind === "stopped") assert.ok(f.n >= 1 && f.n <= m.match.moves.length / 2)
+        assert.ok(!/minute|second|point|wrong|bad/i.test(factText(f)) && factText(f).length <= 32, factText(f))
+      }
+    }
+  assert.ok(kinds.size >= 7, [...kinds].join())
+  // A game known by heart: the child has the right side but for one pad, and the toad's column wins.
+  const m = PondGame.from(0, 1, 0, { seed: 1, side: 0, ease: 0, moves: [4, 0, 2, 6, 8, 3], undone: 0, hints: 0 }) as PondGame
+  assert.equal(m.match.over, 1)
+  assert.deepEqual(factsOf(m).map((f) => f.kind), ["near"])
+})
+
 test("thirty visits: every child finds something new, and wins", async () => {
   for (const child of ["careless", "middling", "careful"] as const) {
     const { career, record } = await visits(child, 30)
@@ -133,6 +205,7 @@ test("thirty visits: every child finds something new, and wins", async () => {
 test("a hundred visits: real new things all the way, with wins not counted as any", async () => {
   const { career } = await visits("middling", 100)
   assert.deepEqual(careerFaults(career), [])
+  assert.ok(career.sessions[1]?.new.includes("visitor duck"), "the first visitor comes on the second visit")
   assert.ok(career.longestDry < 7, String(career.longestDry))
   assert.ok(career.sessions.slice(50).reduce((n, s) => n + s.new.length, 0) >= 8)
   assert.ok(career.sessions.every((s) => s.new.every((x) => !/firefly|moth/.test(x))))
@@ -145,6 +218,7 @@ test("the toads name no amount of time or points, and say what comes often in a 
     assert.ok(line.length <= 36, `${line} (${line.length})`)
   }
   assert.equal(new Set(all).size, all.length)
+  for (const v of [TITLES.lost, TITLES.shared, WORDS.again, WORDS.mineAgain, WORDS.guessed, WORDS.blocked]) assert.ok(v.length >= 12, v[0])
   for (const often of ["start", "won", "lost"] as const) assert.ok(WORDS[often].length >= 12, often)
   assert.deepEqual([HELLO.length, VOICES.length], [PONDS.length, PONDS.length])
   for (const v of VOICES) assert.ok(v.start.length + v.won.length + v.lost.length >= 6)

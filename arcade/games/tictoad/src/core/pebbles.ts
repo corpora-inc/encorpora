@@ -27,7 +27,9 @@ export function pebblesFor(b: Board, moves: readonly number[], lost: number): Pe
   const out: Pebble[] = []
   const { rules } = b
   const n = b.shape.across
-  for (const line of b.wins()) {
+  // On nine boards the row that wins is of boards.
+  for (const line of rules.nine ? [b.boardRow() ?? []].map((l) => l.map((k) => k * 9)) : b.wins()) {
+    if (line.length < 2) continue
     const [p, q] = [placeOf(rules, line[0] as number), placeOf(rules, line[1] as number)]
     out.push(p.y === q.y ? "across" : p.x === q.x ? "down" : "slant")
     if (n > 3 && !rules.nine && line.some((c) => c === 0 || c === n - 1 || c === n * (n - 1) || c === n * n - 1)) out.push("corner")

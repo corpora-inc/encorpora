@@ -93,7 +93,32 @@ export const levelFor = (pond: number, flies: number, ease: number): number => {
   const p = pondAt(pond)
   return Math.max(0, Math.min(MOST_WITS, p.wits + flies * p.wakes) - ease * 1.9)
 }
-const toadAt = (pond: number, flies: number): Opponent<Board, number> => ({ pace: [0.6, 0.5], patience: 1.6, mind: (b, { rng, ease }) => mindOf(b, witsOf(levelFor(pond, flies, ease)), rng, pondAt(pond).manner) })
+/**
+ * How much of its ease a toad gives. A child who looks (stops a row, or takes
+ * its own) and still loses meets a toad as sleepy as it takes. One who only
+ * presses pads meets the toad as it was at first, and no sleepier: else not
+ * looking would win as often as looking.
+ */
+export const easeFor = (pond: number, flies: number, ease: number, looks: boolean): number => (looks ? ease : Math.min(ease, Math.floor((Math.min(MOST_WITS, pondAt(pond).wits + flies * pondAt(pond).wakes) - pondAt(pond).wits) / 1.9)))
+/** Whether the child looked, in a game that is over: at a third at least of the turns where a row could be made or stopped, it was. */
+export function looked(m: PondGame): boolean {
+  let could = 0
+  let did = 0
+  for (const [i, move] of m.match.moves.entries()) {
+    const b = m.match.history[i] as Board
+    if (b.turn !== 1) continue
+    const free = b.legal()
+    const mine = free.filter((c) => b.finishes(c, 1))
+    const stops = free.filter((c) => b.finishes(c, 2))
+    if (mine.length + stops.length === 0) continue
+    could += 1
+    if (mine.includes(move) || stops.includes(move)) did += 1
+  }
+  return did * 3 >= could
+}
+/** On nine boards it dawdles less: there are twenty moves of it. */
+export const NINE_PACE = [0.4, 0.3] as const
+const toadAt = (pond: number, flies: number): Opponent<Board, number> => ({ pace: pondAt(pond).rules.nine ? NINE_PACE : [0.6, 0.5], patience: 1.6, mind: (b, { rng, ease }) => mindOf(b, witsOf(levelFor(pond, flies, ease)), rng, pondAt(pond).manner) })
 
 /** One game at a pond: the match, and what it stands on. */
 export class PondGame {
@@ -128,6 +153,7 @@ export class PondGame {
 /** What a simulated child plays now. */
 export function childMove(m: PondGame, child: Wits): number {
   const rng = stream(m.seed, `child ${m.board.count}`)
+  if (child === CHILDREN.inOrder) return m.board.legal()[0] as number
   if (child === CHILDREN.mindless) return rng.pick(m.board.legal())
   const mind = mindOf(m.board, child, rng)
   mind.think(Number.POSITIVE_INFINITY)
