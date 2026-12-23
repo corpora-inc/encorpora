@@ -58,7 +58,9 @@ export const ruleDomainRange = chainFamily({
     task: defineAxis(
       "task",
       ["root-domain", "radicand", "range", "domain", "which-rule"] as const,
-      { legacy: "range", weights: [8, 1, 10, 2, 8] },
+      // No form is rarer than one in fifteen, so a lesson always finds an
+      // example of the learner's own form among its near seeds.
+      { legacy: "range", weights: [8, 2, 10, 2, 8] },
     ),
   },
   model: (r, axes) => {
@@ -159,7 +161,20 @@ export const ruleDomainRange = chainFamily({
     const up = a > 0;
     const sign = up ? "\\ge" : "\\le";
     const least = up ? "least" : "greatest";
-    const reach = `${a === 1 ? "" : `Multiplying by $${a}$ gives a number that is 0 or ${up ? "more" : "less"}. `}${k > 0 ? `Adding ${k}` : `Subtracting ${-k}`} moves every output, so the outputs are $${k}$ or ${up ? "more" : "less"}.`;
+    // A rule such as -(x - 3)^2 + 4 shows a minus sign, not the number -1.
+    const front =
+      a === 1
+        ? ""
+        : a === -1
+          ? "The minus sign in front makes it 0 or less. "
+          : `Multiplying by $${a}$ gives a number that is 0 or ${up ? "more" : "less"}. `;
+    const reach = `${front}${k > 0 ? `Adding ${k}` : `Subtracting ${-k}`} moves every output, so the outputs are $${k}$ or ${up ? "more" : "less"}.`;
+    const opens =
+      a === 1
+        ? "There is no minus sign in front, so the graph opens up"
+        : a === -1
+          ? "There is a minus sign in front, so the graph opens down"
+          : `The number in front, $${a}$, is ${up ? "positive, so the graph opens up" : "negative, so the graph opens down"}`;
     const attained = `The output $${k}$ is reached at $x = ${h}$, where ${part} is 0. Every number ${up ? "above" : "below"} it is reached too, because ${part} can be as large as you like.`;
     if (m.task === "range" || m.task === "domain") {
       const range = m.task === "range";
@@ -168,7 +183,7 @@ export const ruleDomainRange = chainFamily({
             { label: `$y ${sign} ${k}$`, correct: true },
             {
               label: `$y ${up ? "\\le" : "\\ge"} ${k}$`,
-              feedback: `${a === 1 ? "There is no minus sign in front, so the graph opens up" : `The number in front, $${a}$, is ${up ? "positive, so the graph opens up" : "negative, so the graph opens down"}`} and $${k}$ is the ${least} output.`,
+              feedback: `${opens} and $${k}$ is the ${least} output.`,
             },
             {
               label: `$y ${sign} ${h}$`,
@@ -204,7 +219,7 @@ export const ruleDomainRange = chainFamily({
         label: `Choose the ${range ? "range" : "domain"}`,
         options,
         hint: range
-          ? `Ask what values ${part} can have. Then see what ${a === 1 ? "" : `multiplying by $${a}$ and `}${k > 0 ? `adding ${k}` : `subtracting ${-k}`} ${a === 1 ? "does" : "do"} to them.`
+          ? `Ask what values ${part} can have. Then see what ${a === 1 ? "" : a === -1 ? "the minus sign in front and " : `multiplying by $${a}$ and `}${k > 0 ? `adding ${k}` : `subtracting ${-k}`} ${a === 1 ? "does" : "do"} to them.`
           : `The domain is about inputs. Try $x = ${h}$, a number below it and a number above it in the rule. Does any input fail?`,
         explanation: range
           ? [
@@ -227,14 +242,21 @@ export const ruleDomainRange = chainFamily({
       r,
       [1, 2, 3, 4, 5].filter((v) => v !== size),
     );
+    // With no number written in front, the rule shows a minus sign or nothing.
+    const turnedFront =
+      size === 1
+        ? up
+          ? "There is a minus sign in front"
+          : "There is no minus sign in front"
+        : `The number in front is ${up ? "negative" : "positive"}`;
     return choiceSurface(r, {
-      prompt: `The range of a function is $y ${sign} ${k}$. Which rule could be the function's?`,
+      prompt: `The range of a function is $y ${sign} ${k}$. Which rule could the function have?`,
       label: "Choose the rule",
       options: [
         { label: `$f(x) = ${f}$`, correct: true },
         {
           label: `$f(x) = ${ruleTex(shape, -a, h, k)}$`,
-          feedback: `The number in front is ${up ? "negative, so $" + k + "$ is the greatest" : "positive, so $" + k + "$ is the least"} output. The range is $y ${up ? "\\le" : "\\ge"} ${k}$.`,
+          feedback: `${turnedFront}, so $${k}$ is the ${up ? "greatest" : "least"} output. The range is $y ${up ? "\\le" : "\\ge"} ${k}$.`,
         },
         {
           label: `$f(x) = ${ruleTex(shape, up ? other : -other, k, h)}$`,
@@ -251,7 +273,7 @@ export const ruleDomainRange = chainFamily({
         shape === "square"
           ? "A square is never negative. So in each rule, the output when the squared part is 0 is the least or the greatest one."
           : "An absolute value is never negative. So in each rule, the output when the absolute value part is 0 is the least or the greatest one.",
-        `That output is the number added at the end, so it must be $${k}$. It is the ${least} output when the number in front is ${up ? "positive" : "negative"}.`,
+        `That output is the number added at the end, so it must be $${k}$. It is the ${least} output when the number in front is ${up ? "positive" : "negative"}.${size === 1 ? " With no number written, the number in front is $1$, or $-1$ after a minus sign." : ""}`,
         `Only $f(x) = ${f}$ has both.`,
       ],
     });

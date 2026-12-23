@@ -204,6 +204,10 @@ export const circlePointCheck = chainFamily({
     if (m.root) {
       const x = Math.abs(dq[0]);
       const radius = Math.sqrt(first);
+      // The two squares in the order of the point's coordinates.
+      const squares = (m.swap ? [m.under, x * x] : [x * x, m.under])
+        .map((v) => `$${v}$`)
+        .join(" and ");
       // A "yes" with the wrong distance, whichever verdict is right.
       if (first === second)
         add(
@@ -215,7 +219,7 @@ export const circlePointCheck = chainFamily({
         add(
           first,
           first,
-          `$${P}$ is $${radius}$ units from $${C}$, but $${Q}$ is not. The squares of its coordinates are $${x * x}$ and $${m.under}$, which add to $${second}$, not $${first}$.`,
+          `$${P}$ is $${radius}$ units from $${C}$, but $${Q}$ is not. The squares of its coordinates are ${squares}, which add to $${second}$, not $${first}$.`,
         );
       add(
         first,
@@ -235,7 +239,7 @@ export const circlePointCheck = chainFamily({
       add(
         first,
         Math.abs(x * x - m.under),
-        `Add the two squares, $${x * x}$ and $${m.under}$. The distance formula does not subtract them.`,
+        `Add the two squares, ${squares}. The distance formula does not subtract them.`,
       );
     } else {
       const sum = (v: [number, number]) => Math.abs(v[0]) + Math.abs(v[1]);

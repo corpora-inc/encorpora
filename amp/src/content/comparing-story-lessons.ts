@@ -30,7 +30,7 @@ export const comparingStoryMethods: Record<string, ProblemMethod> = {
       "How many more or fewer missing: subtract the smaller group from the larger group. Work with tens and ones.",
     ],
     watch:
-      "Do not choose the operation from the word more or fewer alone. If Ana has 12 fewer than Ben, then Ben has 12 more than Ana.",
+      "Do not choose the operation from the word more or fewer alone. If Ava has 12 fewer than Ben, then Ben has 12 more than Ava.",
   },
 };
 
@@ -55,19 +55,20 @@ export const comparingStoryLessons: Lesson[] = [
     ],
     openingTitle: "Match them up",
     opening: [
-      "Ana has 8 shells. Ben has 5 shells. Put each of Ben's shells next to one of Ana's.",
-      "5 of Ana's shells have a partner. 3 do not. So Ana has 3 more shells than Ben.",
-      "Turn it around. Ben has 3 fewer shells than Ana. It is the same 3.",
+      "Ava has 8 shells. Ben has 5 shells. Put each of Ben's shells next to one of Ava's.",
+      "5 of Ava's shells have a partner. 3 do not. So Ava has 3 more shells than Ben.",
+      "Turn it around. Ben has 3 fewer shells than Ava. It is the same 3.",
       "The word more goes with the larger group. The word fewer goes with the smaller group.",
     ],
     example: {
       prompt:
-        "Ben has 5 shells. Ben has 3 fewer shells than Ana. How many shells does Ana have?",
+        "Ben has 5 shells. Ava has 3 more shells than Ben. How many shells does Ava have?",
       steps: [
-        "Ben has fewer, so Ana has the larger group.",
+        "Ava has more, so Ava has the larger group.",
         "We want the larger group. It has 3 more than 5, so add.",
-        "5 + 3 = 8. Ana has 8 shells.",
-        "Check: 5 is 3 fewer than 8.",
+        "5 + 3 = 8. Ava has 8 shells.",
+        "Check: 8 is 3 more than 5.",
+        "The story can say it the other way: Ben has 3 fewer shells than Ava. Ava still has the larger group, so you still add.",
       ],
       answer: "8 shells",
     },
@@ -109,12 +110,12 @@ export const comparingStoryLessons: Lesson[] = [
     ],
     example: {
       prompt:
-        "Mia has 62 cards. Mia has 28 more cards than Leo. How many cards does Leo have?",
+        "Maya has 62 cards. Maya has 28 more cards than Liam. How many cards does Liam have?",
       steps: [
-        "Mia has more, so Mia has the larger group. We want Leo's smaller group.",
-        "Leo has 28 less than 62, so subtract: 62 − 28.",
+        "Maya has more, so Maya has the larger group. We want Liam's smaller group.",
+        "Liam has 28 less than 62, so subtract: 62 − 28.",
         "Take away 20 to get 42. Then take away 8 to get 34.",
-        "Leo has 34 cards. Check: 34 + 28 = 62.",
+        "Liam has 34 cards. Check: 34 + 28 = 62.",
       ],
       answer: "34 cards",
     },
@@ -131,7 +132,7 @@ export const comparingStoryLessons: Lesson[] = [
     ],
     pitfalls: [
       "Adding because the story says more. Look at which group you need.",
-      "Reading the names in the wrong order. Leo has fewer when Mia has more.",
+      "Reading the names in the wrong order. Liam has fewer when Maya has more.",
     ],
     parentGuide:
       "Compare the page counts of two books. Say the same fact two ways, once with more and once with fewer.",

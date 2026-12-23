@@ -12,7 +12,13 @@ import {
 } from "../src/math/engine";
 import { serializeMultiPart } from "../src/math/multi-part-choice";
 import { cornersFromSides } from "../src/math/polygon-perimeter-practice";
-import { factsOf, shapes } from "../src/math/shape-two-properties-practice";
+import {
+  draw,
+  factsOf,
+  placed,
+  shapes,
+  turns,
+} from "../src/math/shape-two-properties-practice";
 
 /** The types the grade 2 to 8 audit asked for: each id, its skill and the
  * grade its standard names. */
@@ -196,6 +202,60 @@ test("shape properties are read from the corners", () => {
     equal: true,
   });
   assert.equal(facts("right kite").right, 2);
+});
+
+test("a turned or flipped shape keeps every property and every mark", () => {
+  // Corners are rounded after the turn, so equal sides differ in the sixth
+  // decimal place. Every shape, at every turn and flip the type can draw.
+  let drawn = 0;
+  for (const shape of shapes) {
+    const facts = factsOf(shape.corners);
+    for (const degrees of turns)
+      for (const flip of [1, -1] as const) {
+        const corners = placed(shape.corners, degrees, flip);
+        const where = `${shape.name} turned ${degrees}, flip ${flip}`;
+        assert.deepEqual(factsOf(corners), facts, where);
+        const marks = draw(corners).elements.map((e) => e.id ?? "");
+        assert.equal(
+          marks.filter((id) => id.startsWith("equal")).length,
+          facts.equal ? facts.sides : 0,
+          `equal side marks: ${where}`,
+        );
+        assert.equal(
+          marks.filter((id) => id.startsWith("right")).length,
+          facts.right,
+          `right angle marks: ${where}`,
+        );
+        drawn++;
+      }
+  }
+  assert.equal(drawn, shapes.length * turns.length * 2);
+  // A problem that drew the regular pentagon unequal before the fix.
+  const stale = generateProblem("shape-two-properties", "stale-9");
+  assert.ok(stale.public.response.kind === "figure-choice");
+  for (const option of stale.public.response.options) {
+    const polygon = option.scene.elements.find((e) => e.type === "polygon");
+    assert.ok(polygon?.type === "polygon");
+    // Measured here, not by the type's own test for equal sides.
+    const points = polygon.points;
+    const lengths = points.map((p, i) => {
+      const q = points[(i + 1) % points.length]!;
+      return Math.hypot(q[0] - p[0], q[1] - p[1]);
+    });
+    const spread = Math.max(...lengths) - Math.min(...lengths);
+    assert.ok(spread < 1e-4 || spread > 0.05, "never a near miss");
+    const equal = spread < 1e-4;
+    assert.equal(
+      option.label.includes("All its sides are the same length."),
+      equal,
+      option.label,
+    );
+    assert.equal(
+      option.scene.elements.filter((e) => e.id?.startsWith("equal")).length,
+      equal ? points.length : 0,
+      option.label,
+    );
+  }
 });
 
 /** How often a guesser is right who never reads the question: take the choice

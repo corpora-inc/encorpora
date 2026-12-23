@@ -113,9 +113,51 @@ def solve(public):
     return hits[0]
 
 
+def review_work(problem, expected):
+    """What the worked steps and the feedback state, against the stated series."""
+    public, steps = problem["public"], problem["explanation"]
+    prompt = public["prompt"]
+    given = re.search(r"first term \$(\d+)\$, common ratio \$(.+?)\$ and (\w+) terms\.", prompt)
+    a, r, n = F(given[1]), value(parse(given[2])), COUNTS[given[3]]
+    series = [a * r ** k for k in range(n)]
+    total = sum(series)
+    label = next(o["label"] for o in public["response"]["options"] if o["id"] == expected)
+    # The terms said to cancel are the second term of line 1 to its last.
+    span = re.search(r"The terms from \$(.+?)\$ to \$(.+?)\$ are in both lines", steps[2])
+    require(span is not None and [value(parse(span[1])), value(parse(span[2]))] == [series[1], series[-1]],
+            "The terms that cancel")
+    factored = re.search(r"writes the left side as \$(.+?)\$ and the right side as \$(.+?)\$", steps[3])
+    require(factored is not None, "Line 4 is explained")
+    left = value(parse(factored[1].replace("\\left", "").replace("\\right", "")), {"S": total})
+    right = value(parse(factored[2].replace("\\left", "").replace("\\right", "")))
+    require(left == total - r * total == right, "The factored sides of line 3")
+    missing = re.search(r"Line (\d) is missing", prompt)
+    if missing:
+        require(steps[-1] == f"The missing line {missing[1]} is {label}.", "The explanation ends with the missing line")
+    if "common ratio" in prompt and (" be 1" in prompt or "not be 1" in prompt):
+        equal = re.search(r"\$S = (\d+) \\cdot (\d+) = (\d+)\$", steps[-1])
+        require(equal is not None and (int(equal[1]), int(equal[2]), int(equal[3])) == (n, a, n * a),
+                "The sum when the ratio is 1")
+    # A term named in feedback as the last of a line is that term.
+    for option in public["response"]["options"]:
+        if option["id"] == expected:
+            continue
+        said = problem["choiceFeedback"][option["id"]]
+        require(len(said) > 20, "Feedback for a wrong choice")
+        for wording, want in (
+            (r"The last term of line 1(?: is|,) \$(.+?)\$", series[-1]),
+            (r"Line 1 stops at \$(.+?)\$", series[-1]),
+            (r"The term left over in line 2 is \$(.+?)\$", series[-1] * r),
+            (r"It becomes \$(.+?)\$", series[-1] * r),
+        ):
+            for found in re.findall(wording, said):
+                require(value(parse(found)) == want, f"Feedback names the wrong term: {said!r}")
+
+
 def review_problem(problem):
     expected = solve(problem["public"])
     require(problem["answer"] == expected, f"{problem['answer']} != {expected}")
+    review_work(problem, expected)
 
 
 def self_test():

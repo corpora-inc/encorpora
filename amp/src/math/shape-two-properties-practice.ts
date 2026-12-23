@@ -190,7 +190,9 @@ export function factsOf(corners: readonly Pt[]): Facts {
     sides: n,
     parallel,
     right,
-    equal: Math.max(...lengths) - Math.min(...lengths) < 1e-6,
+    // Corners are rounded to six places after a turn, which moves a side
+    // length by a few millionths. Sides that are unequal differ by far more.
+    equal: Math.max(...lengths) - Math.min(...lengths) < 1e-4,
   };
 }
 
@@ -239,7 +241,23 @@ const pairs: readonly (readonly [Property, Property])[] = [
   ["four", "equal"],
 ];
 
-function draw(corners: readonly Pt[]): Scene {
+/** The turns, in degrees, a shape is drawn at. */
+export const turns = [0, 15, 30, 90, 105, 180, 200, 270] as const;
+/** A shape turned and perhaps flipped, as it is drawn: corners to six
+ * decimal places. */
+export function placed(
+  corners: readonly Pt[],
+  degrees: number,
+  flip: 1 | -1,
+): Pt[] {
+  const t = (degrees * Math.PI) / 180;
+  return corners.map(([x, y]): Pt => [
+    Math.round(1e6 * (flip * x * Math.cos(t) - y * Math.sin(t))) / 1e6,
+    Math.round(1e6 * (flip * x * Math.sin(t) + y * Math.cos(t))) / 1e6,
+  ]);
+}
+
+export function draw(corners: readonly Pt[]): Scene {
   const n = corners.length;
   const f = factsOf(corners);
   const elements: Element[] = [
@@ -319,12 +337,11 @@ export const shapeTwoProperties = chainFamily({
           );
         }),
       );
-      const t = (pick(r, [0, 15, 30, 90, 105, 180, 200, 270]) * Math.PI) / 180;
-      const flip = r(0, 1) ? 1 : -1;
-      const corners = shape.corners.map(([x, y]): Pt => [
-        Math.round(1e6 * (flip * x * Math.cos(t) - y * Math.sin(t))) / 1e6,
-        Math.round(1e6 * (flip * x * Math.sin(t) + y * Math.cos(t))) / 1e6,
-      ]);
+      const corners = placed(
+        shape.corners,
+        pick(r, turns),
+        r(0, 1) ? 1 : -1,
+      );
       return { corners, facts: factsOf(corners) };
     };
     return {

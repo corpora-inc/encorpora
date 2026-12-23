@@ -96,8 +96,38 @@ def check_description(option):
     require(len(points) == len(slanted), "A slanted line is named by two points")
     for found, line in zip(points, slanted):
         x1, y1, x2, y2 = (int(v.replace("\u2212", "-")) for v in found)
+        require((x1, y1) != (x2, y2), "Two different points name a line")
         for x, y in ((x1, y1), (x2, y2)):
             require(line["a"] * x + line["b"] * y == line["c"], "Described point is on the line")
+            require(abs(x) <= 6 and abs(y) <= 6, "Described point is in the window")
+    flat = re.findall(r"(vertical|horizontal) line at ([xy]) = (\S+?)[,. ]", option["label"])
+    straight = [i["line"] for i in g["lines"] if not (i["line"]["a"] and i["line"]["b"])]
+    require(len(flat) == len(straight), "A vertical or horizontal line is named by its place")
+    for (kind, letter, place), line in zip(flat, straight):
+        require((kind, letter) == (("vertical", "x") if line["b"] == 0 else ("horizontal", "y")), "Vertical or horizontal")
+        require(F(int(place.replace("\u2212", "-"))) == F(line["c"]) / (line["a"] or line["b"]), "Where the line is")
+    # The words say where the shading is, from the drawn lines alone.
+    sides = re.findall(r"(above|below|right of|left of) the (?:(first|second) )?line", option["label"])
+    require(len(sides) == len(g["lines"]), "A side is named for each line")
+
+    def on_side(word, line, x, y):
+        a, b, c = line["a"], line["b"], line["c"]
+        if word in ("right of", "left of"):
+            require(b == 0, "Left and right are for a vertical line")
+            return (x > c / a) == (word == "right of")
+        require(b != 0, "Above and below are for a line that is not vertical")
+        return (y > (c - a * x) / b) == (word == "above")
+
+    order = {"": 0, "first": 0, "second": 1}
+    union = "Everything " in option["label"]
+    require(union or len(sides) == 1 or "Only the part both " in option["label"], "The overlap or both sides")
+    pieces = [[(p["a"], p["b"], p["c"], p["op"]) for p in region["halfPlanes"]] for region in g["regions"]]
+    for x, y in POINTS:
+        if any(i["line"]["a"] * x + i["line"]["b"] * y == i["line"]["c"] for i in g["lines"]):
+            continue
+        said = [on_side(word, g["lines"][order[which]]["line"], x, y) for word, which in sides]
+        shaded = any(all(passes(p, x, y) for p in piece) for piece in pieces)
+        require(shaded == (any(said) if union else all(said)), "The described shading is the drawn shading")
 
 
 def review_problem(problem):

@@ -58,8 +58,35 @@ def solve(public):
 
 
 def review_problem(problem):
-    expected = solve(problem["public"])
+    public = problem["public"]
+    expected = solve(public)
     require(problem["answer"] == expected, f"{problem['answer']} != {expected}")
+    prompt, steps = public["prompt"], problem["explanation"]
+    options = public["response"]["options"]
+    label = next(o["label"] for o in options if o["id"] == expected)
+    asked = re.search(r"from (shortest|longest|smallest|largest) to (\w+)\?", prompt)
+    require((asked[1], asked[2]) in (("shortest", "longest"), ("longest", "shortest"),
+                                     ("smallest", "largest"), ("largest", "smallest")), "The two ends are opposites")
+    require(f"from {asked[1]} to {asked[2]} are {label}." in steps[-1], "The explanation ends with the order")
+    name = re.search(r"In triangle \$([A-Z]{3})\$", prompt)[1]
+    # Every pair the work calls opposite is a side and the vertex it leaves out.
+    pairs = re.findall(r"\$([A-Z]{2})\$ is opposite \$\\angle ([A-Z])\$", " ".join(steps))
+    require({(frozenset(side), vertex) for side, vertex in pairs}
+            == {(frozenset(set(name) - {vertex}), vertex) for vertex in name}, "The opposite pairs")
+    if "lists the sides" in prompt:
+        given = {v: int(d) for v, d in re.findall(r"\$\\angle ([A-Z]) = (\d+)\^\\circ\$", prompt)}
+        (missing,) = set(name) - set(given)
+        third = 180 - sum(given.values())
+        require(f"$\\angle {missing} = 180^\\circ" in steps[0] and steps[0].endswith(f"= {third}^\\circ$."),
+                "The third angle in the work")
+        require(f"\\angle {missing}" in problem["hint"] and str(third) not in re.findall(r"\d+", problem["hint"]),
+                "The hint leaves the third angle to find")
+    # Every choice is an order of the three names, and each wrong one is told why.
+    for option in options:
+        parts = re.findall(r"\$([^$]+)\$", option["label"])
+        require(len(parts) == 3 and len(set(parts)) == 3, "A choice orders three names")
+        if option["id"] != expected:
+            require(len(problem["choiceFeedback"][option["id"]]) > 20, "Feedback for a wrong order")
 
 
 def self_test():

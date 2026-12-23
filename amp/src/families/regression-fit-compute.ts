@@ -22,7 +22,6 @@ export const family = {
     "regression-fit-compute": [
       "bivariate.regression-compute",
       "bivariate.correlation-coefficient",
-      "bivariate.correlation",
       "bivariate.linear-fit",
     ],
   },

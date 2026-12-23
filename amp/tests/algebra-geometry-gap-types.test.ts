@@ -171,9 +171,17 @@ test("an event inside another is described by a sentence true of it", () => {
 });
 
 test("a range rule with no number in front gets no multiplying step", () => {
+  // A rule such as -(x - 3)^2 + 4 prints a minus sign, not the number -1.
   for (const p of samples.get("rule-domain-range")!)
-    for (const text of [p.hint, ...p.explanation])
-      assert.doesNotMatch(text, /[Mm]ultiplying by \$1\$/);
+    for (const text of [
+      p.hint,
+      ...p.explanation,
+      ...Object.values(p.choiceFeedback ?? {}),
+    ])
+      assert.doesNotMatch(
+        text,
+        /[Mm]ultiplying by \$-?1\$|number in front, \$-?1\$/,
+      );
 });
 
 test("every triangle order has its reverse among the choices", () => {

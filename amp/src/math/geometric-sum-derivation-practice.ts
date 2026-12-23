@@ -103,7 +103,7 @@ export const geometricSumDerivation = chainFamily({
       `Line 1 writes the sum. Each term is $${q}$ times the one before it.`,
       `Line 2 multiplies both sides of line 1 by $${q}$. Every power of $${q}$ goes up by 1, so the terms are the same as before, moved along one place.`,
       `Line 3 subtracts line 2 from line 1. The terms from $${power(1)}$ to $${power(count - 1)}$ are in both lines, so they cancel. Only the first term of line 1 and the last term of line 2 are left.`,
-      `Line 4 writes the left side as $\\left(1 - ${q}\\right)S$ and divides both sides by $1 - ${q}$, which is not 0.`,
+      `Line 4 writes the left side as $\\left(1 - ${q}\\right)S$ and the right side as $${a}\\left(1 - ${base}^{${count}}\\right)$. Then it divides both sides by $1 - ${q}$, which is not 0.`,
     ];
     const missing = (hole: number, options: ChoiceOption[], hint: string) =>
       choiceSurface(r, {

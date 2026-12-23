@@ -105,9 +105,46 @@ def solve(public):
     return hits[0]
 
 
+def listed(text):
+    return {int(v) for v in re.findall(r"\d+", text)}
+
+
+def tex_fraction(text):
+    match = re.fullmatch(r"\\frac\{(\d+)\}\{(\d+)\}|(\d+)", text.strip())
+    require(match is not None, f"Unread fraction {text!r}")
+    return F(int(match[3])) if match[3] else F(int(match[1]), int(match[2]))
+
+
+def review_work(public, steps):
+    """The lists, the shared outcomes and the probabilities in the worked steps."""
+    prompt = public["prompt"]
+    draw = re.search(r"numbered 1 to (\d+)", prompt)
+    if not draw:
+        return
+    n = int(draw[1])
+    a, b = (outcomes(re.search(rf"Event \${e}\$ is that the number is ([^.]+)\.", prompt)[1], n) for e in "AB")
+    lists = re.fullmatch(r"List the outcomes\. \$A\$ has (\d+): ([^.]+)\. \$B\$ has (\d+): ([^.]+)\.", steps[0])
+    require(lists is not None, "The outcomes are listed")
+    require((int(lists[1]), listed(lists[2]), int(lists[3]), listed(lists[4])) == (len(a), a, len(b), b),
+            "The listed outcomes are the events")
+    if a & b:
+        shared = re.fullmatch(r"Both lists contain ([^.]+)\. So \$" + re.escape(BOTH) + r" = ([^$]+)\$\.", steps[1])
+        require(shared is not None and listed(shared[1]) == a & b, "The shared outcomes")
+        for part in shared[2].split(" = "):
+            require(tex_fraction(part) == F(len(a & b), n), "The probability of both")
+    else:
+        require(steps[1].startswith("No number is in both lists"), "No shared outcome")
+    product = re.search(r"\$P\(A\) \\cdot P\(B\) = ([^$=]+) \\cdot ([^$=]+) = ([^$=]+)\$", " ".join(steps))
+    if product:
+        pa, pb, pab = F(len(a), n), F(len(b), n), F(len(a & b), n)
+        require([tex_fraction(product[i]) for i in (1, 2, 3)] == [pa, pb, pa * pb], "The product in the work")
+        require(("which equals" in steps[2]) == (pa * pb == pab), "Whether the product equals the probability of both")
+
+
 def review_problem(problem):
     expected = solve(problem["public"])
     require(problem["answer"] == expected, f"{problem['answer']} != {expected}")
+    review_work(problem["public"], problem["explanation"])
     for option in problem["public"]["response"]["options"]:
         if option["id"] != expected:
             text = problem["choiceFeedback"][option["id"]]

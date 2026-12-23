@@ -32,8 +32,11 @@ export const eventRelationshipTemplate: TemplateMetadata = {
 type Relation = "independent" | "exclusive" | "inside" | "none";
 interface Event {
   text: string;
+  /** The same words for several numbers: "the numbers that are …". */
+  many?: string;
   has: (v: number) => boolean;
 }
+const manyOf = (e: Event) => e.many ?? e.text;
 const drawEvent = (r: Random, n: number): Event => {
   const kind = pick(r, [
     "even",
@@ -48,7 +51,11 @@ const drawEvent = (r: Random, n: number): Event => {
   if (kind === "odd") return { text: "odd", has: (v) => v % 2 === 1 };
   if (kind === "multiple") {
     const m = r(3, 6);
-    return { text: `a multiple of ${m}`, has: (v) => v % m === 0 };
+    return {
+      text: `a multiple of ${m}`,
+      many: `multiples of ${m}`,
+      has: (v) => v % m === 0,
+    };
   }
   if (kind === "above") {
     const k = r(Math.ceil(n / 4), n - 2);
@@ -188,7 +195,7 @@ export const eventRelationship = chainFamily({
         inside:
           z === 0
             ? "The two lists share no number, so neither event is inside the other."
-            : `${a.find((v) => !B.has(v)) ?? ""} is only in $A$ and ${b.find((v) => !A.has(v)) ?? ""} is only in $B$, so neither event is inside the other.`,
+            : `The number ${a.find((v) => !B.has(v)) ?? ""} is only in $A$ and ${b.find((v) => !A.has(v)) ?? ""} is only in $B$, so neither event is inside the other.`,
       };
       if (m.task === "name") {
         const labels: Record<Relation, string> = {
@@ -216,7 +223,7 @@ export const eventRelationship = chainFamily({
           prompt: `${setting} Which describes events $A$ and $B$?`,
           label: "Choose the relationship",
           options,
-          hint: `List the numbers from 1 to ${n} that are ${A.text}, then those that are ${B.text}. Look for numbers in both lists before you compare any probabilities.`,
+          hint: `List the numbers from 1 to ${n} that are ${manyOf(A)}, then those that are ${manyOf(B)}. Look for numbers in both lists before you compare any probabilities.`,
           explanation: [...counts, reason[relation]],
         });
       }
@@ -253,7 +260,7 @@ export const eventRelationship = chainFamily({
         prompt: `${setting} Which equation is true?`,
         label: "Choose the equation",
         options,
-        hint: `List the numbers from 1 to ${n} that are ${A.text} and those that are ${B.text}. How many are in both lists? That count gives $${both}$.`,
+        hint: `List the numbers from 1 to ${n} that are ${manyOf(A)} and those that are ${manyOf(B)}. How many are in both lists? That count gives $${both}$.`,
         explanation: [
           ...counts,
           reason[relation],

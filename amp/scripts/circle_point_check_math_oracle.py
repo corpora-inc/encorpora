@@ -34,12 +34,32 @@ def squared(length):
     return int(root[1]) if root else int(length) ** 2
 
 
-def solve(public):
-    require(public["templateId"] in SUPPORTED, "Wrong family")
-    (c, cx, cy), (p, px, py), (q, qx, qy) = points(public["prompt"])
-    require("has center $" in public["prompt"] and "passes through" in public["prompt"], "The circle is given")
+def squared_distances(prompt):
+    """The names of the center and the two points, then CP^2 and CQ^2."""
+    (c, cx, cy), (p, px, py), (q, qx, qy) = points(prompt)
+    require(len({c, p, q}) == 3, "Three different names")
+    require(re.fullmatch(
+        r"A circle has center \$[A-Z]\([^$]+\)\$ and passes through \$[A-Z]\([^$]+\)\$\. "
+        r"Is the point \$[A-Z]\([^$]+\)\$ on the circle\?", prompt) is not None, "The circle is given")
     cp = square_of_difference(px, cx) + square_of_difference(py, cy)
     cq = square_of_difference(qx, cx) + square_of_difference(qy, cy)
+    require(cp > 0, "The known point is not the center")
+    return c, p, q, cp, cq
+
+
+def length_text(square):
+    """A distance as it is printed: a whole number, or the root of a whole number."""
+    root = int(square ** 0.5)
+    while root * root > square:
+        root -= 1
+    while (root + 1) ** 2 <= square:
+        root += 1
+    return str(root) if root * root == square else f"\\sqrt{{{square}}}"
+
+
+def solve(public):
+    require(public["templateId"] in SUPPORTED, "Wrong family")
+    c, p, q, cp, cq = squared_distances(public["prompt"])
 
     def true(label):
         same = re.fullmatch(rf"Yes, because \${c}{p} = {c}{q} = (.+)\$", label)
@@ -61,8 +81,18 @@ def review_problem(problem):
     options = problem["public"]["response"]["options"]
     require(len({o["label"][:2] for o in options}) == 2, "Both verdicts are offered")
     label = next(o["label"] for o in options if o["id"] == expected)
-    last = problem["explanation"][-1]
-    require(("is not on the circle" in last) == label.startswith("No"), "The explanation's verdict")
+    c, p, q, cp, cq = squared_distances(problem["public"]["prompt"])
+    steps = problem["explanation"]
+    last = steps[-1]
+    require(("is not on the circle" in last) == label.startswith("No") == (cp != cq), "The explanation's verdict")
+    if cp != cq:
+        require(("inside" in last, "outside" in last) == (cq < cp, cq > cp), "Inside or outside")
+    # The worked distances end at the true ones.
+    def ends_at(name, square, text):
+        return re.search(rf"\${c}{name} = (?:[^$]* = )?{re.escape(length_text(square))}\$", text) is not None
+
+    require(ends_at(p, cp, steps[1]), "The radius in the work")
+    require(ends_at(q, cq, steps[2]) and f"\\sqrt{{{cq}}}" in steps[2], "The second distance in the work")
 
 
 def self_test():

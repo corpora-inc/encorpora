@@ -84,6 +84,44 @@ def review_problem(problem):
     values = json.loads(expected)
     require([rules[i][0]["value"] for i in range(3)] == [v[0] for v in values[:3]], "The rule holds the values")
     require(rules[3][0]["accept"] == values[3], "The rule holds the meaning")
+    review_work(problem, *values[:3])
+
+
+def review_work(problem, a, b, r):
+    """The sums and quotients in the worked steps, from the x and y rows alone."""
+    public, steps = problem["public"], problem["explanation"]
+    (table,) = public["figure"]["scene"]["elements"]
+    xs, ys = ([int(v) for v in row[1:]] for row in table["rows"][:2])
+    n = len(xs)
+    mx, my = F(sum(xs), n), F(sum(ys), n)
+    sxy = sum((x - mx) * (y - my) for x, y in zip(xs, ys))
+    sxx = sum((x - mx) ** 2 for x in xs)
+    syy = sum((y - my) ** 2 for y in ys)
+    require(sxy.denominator == sxx.denominator == syy.denominator == 1, "Whole-number sums")
+    sxy, sxx, syy = int(sxy), int(sxx), int(syy)
+    root = int((Decimal(sxx) * Decimal(syy)).sqrt())
+    require(root * root == sxx * syy, "The square root is a whole number")
+    work = " ".join(steps)
+    require(f"The products add to ${sxy}$." in work, "The sum of products in the work")
+    require(f"The squares of the $x$ distances add to ${sxx}$." in work, "The sum of squared x distances")
+    require(f"The squares of the $y$ distances add to ${syy}$." in work, "The sum of squared y distances")
+    require(f"$a = \\frac{{{sxy}}}{{{sxx}}} = {a[0]}$" in work, "The slope in the work")
+    require(f"passes through the means, $({mx}, {my})$" in work, "The means in the work")
+    require(re.search(rf"\$b = {my} - \(?{re.escape(a[0])}\)? \\times {mx} = {re.escape(b[0])}\$", work) is not None,
+            "The intercept in the work")
+    line = f"y = {a[0]}x {'-' if b[0].startswith('-') else '+'} {b[0].lstrip('-')}"
+    require(f"the line is ${line}$" in work, "The line in the work")
+    require(f"$r = \\frac{{{sxy}}}{{\\sqrt{{{sxx} \\times {syy}}}}} = \\frac{{{sxy}}}{{{root}}} = {r[0]}$" in work,
+            "The coefficient in the work")
+    rises, strong = not r[0].startswith("-"), abs(Decimal(r[0])) > Decimal("0.7")
+    last = steps[-1]
+    require((f"The sign of $r$ is {'positive' if rises else 'negative'}" in last)
+            and (f"tends to {'increase' if rises else 'decrease'} as $x$ increases" in last), "The direction in the work")
+    require(("association is strong" in last, "association is weak" in last) == (strong, not strong),
+            "The strength in the work")
+    # The hint's first pair of distances is the first column of the table.
+    dx, dy = xs[0] - mx, ys[0] - my
+    require(f"such as ${dx}$ and ${dy}$ for the first" in problem["hint"], "The hint's pair of distances")
 
 
 def self_test():

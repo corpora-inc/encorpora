@@ -120,6 +120,35 @@ def review_problem(problem):
     for option in problem["public"]["response"]["options"]:
         if option["id"] != expected:
             require(len(problem["choiceFeedback"][option["id"]]) > 20, "Feedback for a wrong choice")
+    # The worked steps end at the key.
+    label = next(o["label"] for o in problem["public"]["response"]["options"] if o["id"] == expected)
+    last = problem["explanation"][-1]
+    if label == "All real numbers":
+        require("is all real numbers." in last, "The explanation ends with the answer")
+    else:
+        require(label in last, "The explanation ends with the answer")
+    review_work(problem["public"]["prompt"], problem["explanation"])
+
+
+def review_work(prompt, steps):
+    """Each inequality in the solving of a root's domain has the same solutions
+    as the one before it, and the turning input of a range gives its end."""
+    spans = re.findall(r"\$([^$]+)\$", prompt)
+    work = " ".join(steps)
+    if "the domain of" in prompt and "\\sqrt" in prompt:
+        body = linear(re.fullmatch(r"f\(x\) = \\sqrt(?:\[4\])?\{(.+)\}", spans[0])[1])
+        chain = re.findall(r"\$(-?\d*x(?: [+-] \d+)?|x) (\\ge|\\le) (-?\d+|-?\\frac\{\d+\}\{\d+\})\$", work)
+        require(len(chain) >= 2, "The inequality is solved in steps")
+        for left, sign, right in chain:
+            side, edge = linear(left), number(right)
+            require(all(COMPARE[sign](side(x), edge) == (body(x) >= 0) for x in INPUTS),
+                    f"A step changes the solutions: {left} {sign} {right}")
+    elif "the range of" in prompt:
+        f = rule(spans[0].removeprefix("f(x) = "))
+        reached = re.search(r"The output \$(-?\d+)\$ is reached at \$x = (-?\d+)\$", work)
+        require(reached is not None and f(F(reached[2])) == F(reached[1]), "The turning input gives the end of the range")
+        outputs = [f(x) for x in INPUTS]
+        require(F(reached[1]) in (min(outputs), max(outputs)), "The end of the range is the least or greatest output")
 
 
 def self_test():
