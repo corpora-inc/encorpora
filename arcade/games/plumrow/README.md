@@ -83,10 +83,26 @@ color.
 is led round the whole orchard. The next animal is most of it until all are
 beaten; a way to play that opens is played there and then, from its own card;
 puzzles, the day's one and a harvest run come in between; and after the ninth
-animal, the ribbons, the blossoms that ask for more, and old friends. After two
-losses running to one animal the big button goes somewhere kinder and new, and
-the animal is sleepier when they meet again. It is worked out from the save
-alone. What was chosen in a menu is stayed with.
+animal, the ribbons, the blossoms that ask for more, and old friends. It is
+worked out from the save alone. What was chosen in a menu is stayed with.
+
+It knows how the child has been doing, with everybody (`form` in the save: how the
+last dozen things ended). After two games without a win, or one by a child who has
+won no more than half of the last eight, what comes next is likely to go well: an
+animal this child usually beats, at something new while there is any. If that is
+not won either, a puzzle. After a win there is something new again. A child who
+has been losing to everybody also meets each animal two losses sleepier (`easeOf`).
+Playing opens a way to play too, for a child who wins seldom: eight things finished
+for each animal it asks for.
+
+"Take it back" is the big button only when the turn it returns to is not already
+lost, looked at eight drops ahead (`backHelps`).
+
+Two simulated children who only tap Play, 50 sessions of six, eight seeds each: the
+careless one wins 47 to 52 games in a hundred, and a younger one, who sees half of
+its own rows and a third of the others', 44 to 49. Neither ever went more than
+three games without a win or a puzzle solved, no session had neither, and the last
+thirty sessions went about as well as the first ten. `tour.test.ts` holds this.
 
 ## What is new, and when
 
@@ -99,17 +115,19 @@ least and so waits longest:
 | Session | animal | way | blossom | jar | ribbon | gold ribbon | look | basket | lids | puzzles | run | New since |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | 3 | 2 | 2 | 7 | 2 | 0 | 5 | 0 | 0 | 0 | 0 | 18 |
-| 5 | 5 | 6 | 7 | 16 | 5 | 2 | 8 | 0 | 0 | 1 | 2 | 28 |
-| 10 | 6 | 7 | 9 | 21 | 8 | 4 | 9 | 0 | 1 | 1 | 2 | 15 |
-| 20 | 9 | 8 | 14 | 24 | 12 | 9 | 10 | 0 | 6 | 2 | 2 | 22 |
-| 50 | 9 | 8 | 16 | 24 | 24 | 16 | 13 | 1 | 13 | 12 | 2 | 25 |
-| 100 | 9 | 8 | 19 | 24 | 35 | 26 | 13 | 1 | 18 | 17 | 2 | 24 |
+| 5 | 6 | 7 | 7 | 18 | 7 | 1 | 8 | 0 | 0 | 1 | 2 | 33 |
+| 10 | 7 | 8 | 11 | 22 | 9 | 9 | 9 | 0 | 4 | 1 | 2 | 21 |
+| 20 | 9 | 8 | 15 | 23 | 15 | 10 | 11 | 0 | 10 | 3 | 2 | 16 |
+| 50 | 9 | 8 | 19 | 24 | 21 | 19 | 12 | 0 | 19 | 9 | 2 | 21 |
+| 100 | 9 | 8 | 21 | 24 | 26 | 24 | 13 | 1 | 20 | 16 | 2 | 14 |
 
-The longest wait for something new: 5 sessions.
+The longest wait for something new: 10 sessions.
 
 Lids, puzzles and the best run are counts, and never counted as new. A test holds
 that a careless, a middle and a careful child each find something new in every
 one of the first ten sessions, and none goes ten without before the fiftieth.
+With other seeds the careless child has now and then one empty session among the
+first ten: 2 of 180 looked at; the younger one 10 of 180.
 
 A child who picks from the menus (`tools/sessions.ts`; the mean of five middle
 children; how often they win is taken from the ladder below):

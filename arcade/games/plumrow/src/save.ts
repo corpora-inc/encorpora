@@ -63,6 +63,8 @@ export type SaveData = {
   baskets: number
   /** Games and puzzles finished since the last basket was offered. Absent from older saves. */
   since: number
+  /** How the last dozen things ended, the newest last: w a win, l a loss, s shared, p a puzzle solved. Play leads by it. Absent from older saves. */
+  form: string
   seen: number
   ladybirds: boolean
   start: StartChoice
@@ -93,6 +95,7 @@ export const emptySave = (): SaveData => ({
   gifts: [],
   baskets: 0,
   since: 0,
+  form: "",
   seen: 0,
   ladybirds: true,
   start: "turns",
@@ -102,6 +105,12 @@ export const emptySave = (): SaveData => ({
   resume: null,
   held: null,
 })
+
+/** How many endings `form` holds. */
+export const FORM = 12
+export const ended = (save: SaveData, how: "w" | "l" | "s" | "p"): void => {
+  save.form = (save.form + how).slice(-FORM)
+}
 
 type Loose = Record<string, unknown>
 const obj = (v: unknown): Loose => (typeof v === "object" && v !== null && !Array.isArray(v) ? (v as Loose) : {})
@@ -157,6 +166,7 @@ export function readSave(data: unknown): SaveData {
   save.gifts = strs(d["gifts"])
   save.baskets = int(d["baskets"])
   save.since = int(d["since"], 99)
+  save.form = typeof d["form"] === "string" && /^[wlsp]*$/.test(d["form"]) ? d["form"].slice(-FORM) : ""
   save.seen = int(d["seen"], 2 ** 30)
   save.ladybirds = d["ladybirds"] !== false
   save.start = d["start"] === "you" || d["start"] === "them" ? d["start"] : "turns"
@@ -198,6 +208,7 @@ export function mergeSaves(mine: SaveData, theirs: SaveData): SaveData {
   out.gifts = [...new Set([...mine.gifts, ...theirs.gifts])]
   out.baskets = Math.max(mine.baskets, theirs.baskets)
   out.seen = mine.seen | theirs.seen
+  out.form = mine.games >= theirs.games ? mine.form : theirs.form
   // Nor is a game finished since: the other save's is taken only if it has not fallen behind.
   const behind = theirs.games < mine.games
   out.resume = mine.resume ?? (behind ? null : theirs.resume)
@@ -216,6 +227,7 @@ export function takeUp(sinceStart: SaveData, loaded: SaveData): SaveData {
   }
   for (const key of CHOICES) keep(key)
   out.since = Math.min(99, sinceStart.since + loaded.since)
+  out.form = (loaded.form + sinceStart.form).slice(-FORM)
   // Lost since the visit began: counted on from last time. Won or shared: begun again.
   for (const { id } of ANIMALS) {
     const now = sinceStart.animals[id]
@@ -246,7 +258,13 @@ export const goldLids = (save: SaveData): number => save.jars.filter((n) => n >=
 
 /** An animal is met when the one before it is beaten. */
 export const met = (save: SaveData, index: number) => index === 0 || (save.animals[(ANIMALS[index - 1] as { id: AnimalId }).id].b & WON) !== 0
-export const twistOpen = (save: SaveData, id: TwistId) => beaten(save) >= (twistOf(id)?.opens ?? 0)
+/** Everything finished, however it was come to and however it ended. */
+export const stepsOf = (save: SaveData): number => save.games + puzzlesSolved(save) + save.daily.days
+/** Playing opens a way to play too, for a child who wins seldom: eight things finished for each animal it asks for. */
+export const twistOpen = (save: SaveData, id: TwistId) => {
+  const { opens } = twistOf(id) ?? { opens: 0 }
+  return beaten(save) >= opens || (beaten(save) > 0 && stepsOf(save) >= opens * 8)
+}
 export const RUN_OPENS = 3
 export const runOpen = (save: SaveData) => beaten(save) >= RUN_OPENS
 

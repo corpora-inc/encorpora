@@ -15,7 +15,7 @@ import { dailyMaker, makerFor, PACK, type Puzzle, type PuzzleMaker, puzzlePositi
 import { Rng } from "../core/rng.ts"
 import { rulesFor, TWISTS, type TwistId, twistOf } from "../core/twists.ts"
 import { ALL_BLOSSOMS, ALL_RIBBONS, BASKET, basketOpen, beaten, blossoms, GOLD_LID, jarsFilled, met, nextAnimal, nextPuzzle, type Resume, ribbons, RUN_OPENS, runOpen, type StartChoice, today, twistOpen, WON, WON_ALONE, WON_SECOND } from "../save.ts"
-import { type Big, bigButton, nextUp, type Plan } from "../tour.ts"
+import { type Big, bigButton, easeOf, nextUp, type Plan } from "../tour.ts"
 import { type EarnKind, type Item, nearness, SHELVES, type Shelf } from "../wardrobe.ts"
 import { drawAnimal, drawUnmet, type Mood, type Pose, STILL } from "./critters.ts"
 import { h, icon } from "./dom.ts"
@@ -311,7 +311,7 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
     const tally = seam.save.animals[who]
     const { start } = seam.save
     const side: Side = start === "you" ? 0 : start === "them" || second ? 1 : (((tally.w + tally.l + tally.s) % 2) as Side)
-    begin(new Match({ mode: "game", who, twist, seed: fresh(), side, ease: tally.r, ...(bare ? { bare: true } : {}) }), again ? "again" : "hello")
+    begin(new Match({ mode: "game", who, twist, seed: fresh(), side, ease: easeOf(seam.save, who), ...(bare ? { bare: true } : {}) }), again ? "again" : "hello")
   }
 
   const begin = (m: Match, greeting: Moment | null) => {
@@ -569,7 +569,7 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
     const result = facts.won ? "won" : facts.shared ? "shared" : "lost"
     const tale = taleOf(pos, side, { who, twist, helped: m.helped })
     const title = titles.pick(result === "won" ? WON_TITLES : result === "shared" ? SHARED_TITLES : LOST_TITLES, tale).replaceAll("~", m.animal.name)
-    const big = bigButton({ result, mode, who, twist, canTakeBack: m.canTakeBack(), touring, opened: news.twist, met: news.met }, seam.save, now())
+    const big = bigButton({ result, mode, who, twist, backHelps: m.backHelps(), touring, opened: news.twist, met: news.met }, seam.save, now())
     ending = { kind: "game", result, news, answer: null, title, big }
     if (result !== "lost") seam.offerAfter()
     view.finished(pos, danceOf(tale))
@@ -1677,7 +1677,7 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
     /** The first game's lesson, so many seconds in. */
     lesson?: (at: number) => void
     /** The card that is up, with this title and leading there. */
-    card?: (title: string, big: Plan, news?: Partial<News>) => void
+    card?: (title: string, big: Big, news?: Partial<News>) => void
   }
   const holder = globalThis as { plumrowTest?: Test }
   const test: Test = holder.plumrowTest ?? {}

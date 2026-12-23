@@ -5,11 +5,13 @@ import { type Animal, Thinker } from "./animals.ts"
 import type { Position } from "./board.ts"
 import { Rng } from "./rng.ts"
 
-export type ChildId = "careless" | "middle" | "careful"
+export type ChildId = "young" | "careless" | "middle" | "careful"
 
 const child = (id: ChildId, mind: Animal["mind"]): Animal => ({ id: "nodkin", name: id, kind: "child", about: "", manner: "patient", mind })
 
 export const CHILDREN: Readonly<Record<ChildId, Animal>> = {
+  // Five, and new to it: sees half of its own rows and a third of the others', and likes the look of a column.
+  young: child("young", { win: 0.55, stop: 0.32, slant: 0.4, tower: 0.4, care: 0.05, depth: 0, nodes: 0, loose: 20, farsight: false }),
   // Six years old, chattering: takes three wins in four, stops half of the other side's, builds near the middle.
   careless: child("careless", { win: 0.75, stop: 0.5, slant: 0.6, tower: 0.5, care: 0.15, depth: 0, nodes: 0, loose: 14, farsight: false }),
   // Ten, has played a while: seldom misses a row, looks at the reply.

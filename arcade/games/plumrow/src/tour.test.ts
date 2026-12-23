@@ -7,12 +7,12 @@ import { test } from "node:test"
 
 import { careerFaults, careerTable } from "../../../parts/career/index.ts"
 import type { ChildId } from "../src/core/players.ts"
-import { rounds, sameAnimal } from "../tools/rounds.ts"
+import { mood, rounds, sameAnimal } from "../tools/rounds.ts"
 import { ANIMALS } from "./core/animals.ts"
 import { PACK } from "./core/puzzles.ts"
 import { TWISTS, type TwistId, twistOf } from "./core/twists.ts"
-import { emptySave, type SaveData, WON } from "./save.ts"
-import { bigButton, nextUp, type Plan } from "./tour.ts"
+import { beaten, emptySave, type SaveData, WON } from "./save.ts"
+import { bigButton, nextUp, type Plan, struggling } from "./tour.ts"
 
 const now = { day: "2030-06-01", daily: true }
 const beatenTo = (n: number): SaveData => {
@@ -32,10 +32,49 @@ test("tapping Play alone: something new in each of the first ten sessions, never
       for (const t of TWISTS) if (sessions >= 20 && t.opens < 6) assert.ok(met.has(t.name), `${child} ${seed}: never led to ${t.name}`)
       for (const what of ["puzzle", "daily", "run"]) assert.ok(met.has(what), `${child} ${seed}: never led to a ${what}`)
       if (sessions === 50) {
-        assert.ok(ANIMALS.every((a) => save.animals[a.id].b & WON), `${child} ${seed}: an animal is a wall`)
+        assert.ok(beaten(save) >= 5, `${child} ${seed}: only ${beaten(save)} beaten`)
         if (seed === 1) console.log(careerTable(career))
       }
     }
+  }
+})
+
+test("Play is kind to the child who wins least: about half of all games, all the way to the fiftieth session", async () => {
+  for (const [child, least, mean] of [["careless", 0.44, 0.47], ["young", 0.41, 0.44]] as const) {
+    const seeds = [1, 2, 11, 12, 13, 14]
+    let sum = 0
+    for (const seed of seeds) {
+      const m = mood((await rounds(child, 50, seed)).told)
+      const said = `${child} ${seed}: ${JSON.stringify({ ...m, all: m.wins(1, 50), early: m.wins(1, 10), late: m.wins(21, 50) })}`
+      assert.ok(m.longest <= 4, `too long with nothing going well. ${said}`)
+      assert.equal(m.bleak, 0, `a session with no win and no puzzle. ${said}`)
+      assert.ok(m.wins(1, 50) >= least, said)
+      assert.ok(m.wins(21, 50) >= m.wins(1, 10) - 0.1, `it sinks. ${said}`)
+      assert.ok(m.backs === 0 || m.backsWon / m.backs >= 0.12, `taking it back only loses again. ${said}`)
+      sum += m.wins(1, 50)
+    }
+    assert.ok(sum / seeds.length >= mean, `${child}: ${sum / seeds.length}`)
+  }
+})
+
+test("after two losses, whoever they were to, Play offers a friend or a puzzle; after a win, something new again", () => {
+  for (let extra = 0; extra < 12; extra++) {
+    const save = beatenTo(6)
+    save.games += extra
+    // The first two are beaten most times, the others were beaten once.
+    for (const [i, a] of ANIMALS.slice(0, 6).entries()) save.animals[a.id] = { b: WON, w: i < 2 ? 9 : 1, l: i < 2 ? 3 : 8, s: 0, r: 0 }
+    save.solved = `1${save.solved.slice(1)}`
+    save.form = "wwwwwwll"
+    assert.equal(struggling(save), true)
+    for (const who of ["hazelnip", "mumble"] as const) {
+      const big = bigButton({ result: "lost", mode: "game", who, twist: "cones", backHelps: false, touring: true, opened: null, met: null }, save, now) as Plan
+      assert.ok(big.kind !== "game" || ["nodkin", "pipwick"].includes(big.who), JSON.stringify(big))
+      assert.notEqual(big.kind, "run")
+    }
+    save.form = "wwwwwlll"
+    assert.ok(["puzzle", "daily"].includes(nextUp(save, now).kind))
+    save.form = "wwwwwllw"
+    assert.equal(struggling(save), false)
   }
 })
 
@@ -78,11 +117,11 @@ test("a child who has beaten nobody is led to the first animal, and one who has 
   save.animals.thumpkin.r = 2
   save.solved = `1${save.solved.slice(1)}`
   save.daily = { date: "2030-05-31", streak: 1, days: 1 }
-  const lost = { result: "lost", mode: "game", who: "thumpkin", twist: "classic", canTakeBack: false, touring: true, opened: null, met: null } as const
+  const lost = { result: "lost", mode: "game", who: "thumpkin", twist: "classic", backHelps: false, touring: true, opened: null, met: null } as const
   assert.deepEqual(bigButton(lost, save, now), { kind: "game", who: "nodkin", twist: "cones" })
   save.animals.thumpkin.r = 1
   assert.equal(bigButton(lost, save, now), "again")
-  assert.equal(bigButton({ ...lost, canTakeBack: true }, save, now), "back", "the free way back comes first")
+  assert.equal(bigButton({ ...lost, backHelps: true }, save, now), "back", "the free way back comes first")
 })
 
 test("when a way to play opens, the big button on that card plays it, chosen in a menu or not", () => {
@@ -90,12 +129,12 @@ test("when a way to play opens, the big button on that card plays it, chosen in 
     for (const t of TWISTS.filter((x) => x.id !== "classic")) {
       const save = beatenTo(t.opens)
       const who = (ANIMALS[t.opens - 1] as (typeof ANIMALS)[number]).id
-      const big = bigButton({ result: "won", mode: "game", who, twist: "classic", canTakeBack: false, touring, opened: t.id, met: "hoolow" }, save, now) as Plan
+      const big = bigButton({ result: "won", mode: "game", who, twist: "classic", backHelps: false, touring, opened: t.id, met: "hoolow" }, save, now) as Plan
       assert.equal(big.kind === "game" && big.twist, t.id as TwistId, twistOf(t.id)?.name)
       assert.ok(big.kind === "game" && save.animals[big.who].b & WON, "with somebody already beaten")
     }
   }
-  const won = { result: "won", mode: "game", who: "pipwick", twist: "classic", canTakeBack: false, opened: null, met: null } as const
+  const won = { result: "won", mode: "game", who: "pipwick", twist: "classic", backHelps: false, opened: null, met: null } as const
   assert.equal(bigButton({ ...won, touring: false }, beatenTo(5), now), "again", "what was chosen in a menu is stayed with")
   assert.notEqual(bigButton({ ...won, touring: true }, beatenTo(5), now), "again")
 })

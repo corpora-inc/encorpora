@@ -305,7 +305,7 @@ async function main(): Promise<void> {
       last?: (move: number) => void
       state?: () => { screen: string; moves: number; mine: boolean }
       lesson?: (at: number) => void
-      card?: (title: string, big: object, news?: object) => void
+      card?: (title: string, big: object | string, news?: object) => void
     }
     const test = <A>(fn: (t: Test, arg: A) => void, arg: A) => game().evaluate(new Function("a", `(${fn.toString()})(globalThis.plumrowTest, a)`) as (arg: A) => void, arg)
     /** A game against `who`, these columns already played, the child to move. */
@@ -460,6 +460,10 @@ async function main(): Promise<void> {
       await game().waitForSelector(".result-card.lost", { timeout: 30_000 })
       if (next === "incorrect") {
         await sweep("lost, chance")
+        // Lost before the last drop: taking it back would only lose it again, so the big button goes on.
+        await test((t) => t.card?.("Russetail came in on the slant", { kind: "game", who: "bristlenub", twist: "wide" }), null)
+        await sweep("lost, on")
+        await test((t) => t.card?.("Russetail's row!", "back"), null)
         // Declined or not to be had: the very same card, not for one frame out of its place.
         for (const no of ["declined", "unavailable"]) {
           await page.waitForTimeout(1000)

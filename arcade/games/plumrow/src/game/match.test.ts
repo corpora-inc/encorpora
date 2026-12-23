@@ -225,6 +225,17 @@ test("the drop that lost comes back once, the child to move, and never in a run"
   assert.equal(won.canTakeBack(), false, "nor is a win")
 })
 
+test("taking it back is worth the while only when the turn it returns to is not lost already", () => {
+  // One row of theirs, and one drop that stops it.
+  const one = new Match({ mode: "game", who: "nodkin", twist: "classic", seed: 1, side: 0, moves: [0, 3, 0, 3, 1, 3, 6, 3] })
+  assert.deepEqual([one.canTakeBack(), one.backHelps()], [true, true])
+  // Theirs along the ground with both ends open: whichever end is stopped, the other is there.
+  const two = new Match({ mode: "game", who: "nodkin", twist: "classic", seed: 1, side: 0, moves: [6, 2, 0, 3, 6, 4, 1, 5] })
+  assert.equal(two.pos.result, 1)
+  assert.deepEqual([two.canTakeBack(), two.backHelps()], [true, false])
+  assert.equal(two.pos.moves.length, 8, "and looking changes nothing")
+})
+
 test("a game picked up again is played by the animal that began it, as sleepy as it was", () => {
   const begun = new Match({ mode: "game", who: "russetail", twist: "classic", seed: 9, side: 0, ease: 8 })
   begun.play(moveOf(3, DROP))

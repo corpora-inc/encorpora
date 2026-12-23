@@ -169,11 +169,23 @@ export class Match {
     return this.helpful && !this.taken && this.pos.result === other(this.side)
   }
 
+  /** Whether taking it back is worth a child's while: the turn it returns to is not lost already, whatever is dropped. */
+  backHelps(): boolean {
+    if (!this.canTakeBack()) return false
+    const p = this.pos.before(this.lastTurn())
+    const best = new Search(p, { depth: 8, nodes: 6_000 }).finish().scores[0]
+    return best !== undefined && best.score > -PROVEN
+  }
+
+  /** Their row, or (pulling) a row of theirs the child's own move finished. */
+  private lastTurn(): number {
+    return (this.pos.moves.length - 1) % 2 === this.side ? 1 : 2
+  }
+
   /** The drop that lost comes back out, and the child is to move. How many moves came out. */
   takeBack(): number {
     if (!this.canTakeBack()) return 0
-    // Their row, or (pulling) a row of theirs the child's own move finished.
-    const count = (this.pos.moves.length - 1) % 2 === this.side ? 1 : 2
+    const count = this.lastTurn()
     this.back(count)
     this.taken = true
     this.helped = true

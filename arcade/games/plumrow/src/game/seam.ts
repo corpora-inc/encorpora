@@ -24,7 +24,7 @@ import { PACK, type PuzzleKind } from "../core/puzzles.ts"
 import { Rng } from "../core/rng.ts"
 import { TWISTS, type TwistId } from "../core/twists.ts"
 import type { Match } from "./match.ts"
-import { beaten, emptySave, GOLD_LID, markSolved, mergeSaves, readSave, recordDaily, type Resume, RUN_OPENS, type SaveData, takeUp, twistOpen, WON, WON_ALONE, WON_SECOND } from "../save.ts"
+import { beaten, emptySave, ended, GOLD_LID, markSolved, mergeSaves, readSave, recordDaily, type Resume, RUN_OPENS, type SaveData, takeUp, twistOpen, WON, WON_ALONE, WON_SECOND } from "../save.ts"
 import { findItem, has, haveKeys, type Item, ITEMS, itemKey, nextGift, type Shelf } from "../wardrobe.ts"
 
 export type Offer = "chest" | "revive"
@@ -285,6 +285,7 @@ export class Seam {
       if (mode === "run") save.held = null
       else if (save.resume?.mode === "run") save.held = save.resume
       save.resume = null
+      ended(save, facts.won ? "w" : facts.shared ? "s" : "l")
       let fresh = 0
       let ribbon: TwistId | null = null
       let goldRibbon: TwistId | null = null
@@ -347,6 +348,7 @@ export class Seam {
     tally.l = Math.max(0, tally.l - 1)
     tally.r = Math.max(0, tally.r - 1)
     this.save.games = Math.max(0, this.save.games - 1)
+    if (this.save.form.endsWith("l")) this.save.form = this.save.form.slice(0, -1)
     this.visit.games = Math.max(0, this.visit.games - 1)
     this.save.since = Math.max(0, this.save.since - 1)
     void this.store()
@@ -386,6 +388,7 @@ export class Seam {
   finishPuzzle(index: number, kind: PuzzleKind, tries: number): News {
     const news = this.news(() => {
       if (!markSolved(this.save, index)) return {}
+      ended(this.save, "p")
       this.visit.puzzles += 1
       const lantern = index >= PACK.length && this.save.more % LANTERN_EVERY === 0
       if (lantern) this.save.lanterns += 1
@@ -402,6 +405,7 @@ export class Seam {
   finishDaily(day: string, tries: number): News {
     const news = this.news(() => {
       if (!recordDaily(this.save, day)) return {}
+      ended(this.save, "p")
       this.visit.puzzles += 1
       const lantern = this.save.daily.days % LANTERN_EVERY === 0
       if (lantern) this.save.lanterns += 1
