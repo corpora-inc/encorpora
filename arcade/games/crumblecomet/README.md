@@ -5,41 +5,57 @@ crumble a wall of biscuits, crackers and sugar ice; what is cut loose falls, and
 she catches it.
 
 It is the old and loved kind of play with a paddle, a ball and a wall. What is
-ours: the paddle is somebody, who watches the comet; and a **piece cut off from
-the rest comes away by itself**. Three blocks or fewer with nothing beside them
-wobble loose and fall, and the hat can catch them for crumbs. So where to aim is a
-question from the first wall. The size never changes, whether a biscuit held it up or a
-piece of ice that slid away, and no wall starts with such a piece standing free.
-The last one falls too, and can be caught, before the wall is over. What the hat
-caught is on the card, and brings two of the looks.
+ours is the paddle: she is somebody, and she is hungry.
+
+- **She wishes.** A gold ring and a heart stand round a biscuit and its neighbours.
+  A comet straight off the hat shines, and if the first thing it meets is the wish,
+  all of it comes away. Met by any other comet it only breaks. So where to send the
+  comet is a question on every bounce.
+- **She catches.** What falls has to be caught. The basket on the bar says how many
+  of the wished-for pieces fill it: more for a bigger wall, and more in later skies.
+- **She throws it all back.** A full basket goes up again as a fan of biscuits, and
+  each knocks a block down.
+- **Some walls hide a tin.** It looks like any biscuit until the comet rings on it,
+  and what the shape is nobody says until the dough is gone. The first is the third
+  wall a child plays.
+
+A piece cut off from the rest comes away by itself too: three blocks or fewer with
+nothing beside them, whether a biscuit held them up or a piece of ice that slid away.
+No wall starts with such a piece standing free. The last ones fall before the wall is
+over, and can be caught, while the comet flies off over the top.
 
 ## The first ten seconds
 
-One tap leaves the title. The comet sits on the hat with a dotted line showing
-where it will go. A hand and two arrows show the one move. A tap, anywhere, throws
-it; if nobody taps, it goes by itself. A child who does nothing sees it fall and a
-bird bring it back, twice; then it waits on the hat, with the hand, for them.
+One tap leaves the title, where the baker is playing the wall that Play leads to. The
+comet rolls from edge to edge of the hat, with a dotted line showing where it will go.
+A hand and two arrows glide to and fro with her (still, with reduced motion). A tap,
+anywhere, throws the comet; if nobody taps, it goes by itself. For a child who does
+nothing a bird brings it back; after two falls, or a quarter of a minute with no hand,
+it waits on the hat, with the hand showing.
 
 ## Playing
 
 - **The hat follows** a finger or a mouse anywhere on the screen, or the arrow
   keys while they are down. A tap, Space or up throws a comet that is riding.
 - **Aiming.** Where the comet meets the hat is where it goes: the middle sends it
-  up, the edges out to the side.
+  up, the edges out to the side. A dotted line shows the way it left. On the hat it
+  rolls, and goes the way it points when it is thrown.
 - **In the first sky**, and for a child who has had a hard time, a ring shows where
   the comet will come down.
 - **Dropping it** costs a moment and never a crumb. A bird
   brings it back. In the first three skies that is all, however often. After that
-  a sky has five or six fetches (the bird and its number on the bar), and one more
+  a sky has five to ten fetches (the bird and its number on the bar), and one more
   drop lets the oven go cold: the wall then waits exactly as it is, the next try is
   gentler, and one tap goes on with it.
-- **Buns**: three if no bird had to fetch the comet, two for one or two fetches, one
-  for more. With two comets up, losing one costs no bun; it is heard, and no line
-  then says that nothing fell.
+- **Buns**, three to a wall, and the card shows what each is for: the wall crumbled;
+  the comet looked after (no more than two fetches in the first three skies, one after
+  them); and a full basket. With two comets up, losing one costs no bun; it is heard,
+  and no line then says that nothing fell.
 - **A treat** from the oven is spent when its wall is first played, not when it is
   looked at, and that wall starts with it again if it is put down.
 - **A hard time** (four drops, or a cold oven) makes the next comet slower, the
-  hat wider and the fetches one more, in up to four steps. A wall with nothing
+  hat wider, the fetches one more and the basket smaller, in up to four steps, and the
+  comet leans to a block sooner. A wall with nothing
   dropped takes back one step. It is there tomorrow.
 
 | Block | Its shape | What it does |
@@ -50,6 +66,7 @@ bird bring it back, twice; then it waits on the hat, with the hand, for them.
 | Jam puff | a dome with a red middle | one, and a sprinkle falls |
 | Popping sugar | a burr that will not sit still | one, and its neighbours feel it |
 | Layer cake | as many layers as it has left | three |
+| Tin | a biscuit, until it is met | never breaks |
 | The oven | a door with a fire, on two small clouds | glides to and fro; a sprinkle for each knock |
 
 Sprinkles, each with a picture of its own: a wider hat, a slow comet, two comets,
@@ -66,11 +83,12 @@ All in `src/core/round.ts`, in equal steps of 1/120 s, from a seed:
 - The comet moves less than half its own width in a step at its quickest, so it
   cannot pass through a block or the hat.
 - One that goes nearly flat is turned, gently, until it does not.
-- Going up, it leans toward the nearest block it could reach, more the longer
-  nothing is met; sooner in the first three skies, and with few blocks left. Coming
-  down under the wall nothing turns it.
-- After 5 s with nothing knocked a bird lifts it over the wall and lets go toward a
-  block. After 6.5 s a bird pecks the nearest block away. Both can be seen.
+- For four seconds after a knock it goes where the hat sent it. Then, going up, it
+  leans toward the nearest block, more the longer nothing is met. That is under a
+  tenth of its rise. For a child who has had a hard time it leans sooner.
+- After 4.8 s with nothing knocked a bird lifts it over the wall and lets go toward a
+  block. After 5.8 s a bird pecks the nearest block away. Both can be seen, and neither
+  comes when no hand is there.
 - It never leaves the hat quite straight up.
 
 The tests play every picture and 24 made walls at about twice the usual speed, and
@@ -85,12 +103,12 @@ block. Between them come walls made from a seed (`src/core/wild.ts`), the same o
 both sides. Later some of those have one rule changed: twin comets, a wall of ice,
 two sprinkles for one, busy birds, popping sugar everywhere, cake along the top.
 
-Two skies come late, a picture at a time, from the sixtieth wall to the six hundred
-and sixty-eighth:
+Two skies are apart from the ten in a row. Their pictures come one at a time, by walls
+cleared:
 
-- **Drifting Sky**: the whole wall goes to and fro.
-- **Cutter Night**: there is tin in the dough. It never breaks, and what it is, nobody
-  says until the dough is gone and the shape is left standing.
+- **Drifting Sky**, from the sixtieth wall: the whole wall goes to and fro.
+- **Cutter Night**, from the third: there is tin in the dough. The first three cutters
+  play as gently as the first sky.
 
 Play goes to the wall put down last, else to what is next. The last four put down
 are kept as they were. After the last picture there are made walls for good,
@@ -103,14 +121,14 @@ A visit is five minutes or so, tapping only Play, with no points and no problems
 
 | Session | picture | sky | turn | look | wall | New since |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 3 | 1 | 0 | 4 | 3 | 4 |
-| 5 | 12 | 3 | 0 | 8 | 19 | 15 |
-| 10 | 20 | 5 | 0 | 10 | 40 | 12 |
-| 20 | 33 | 8 | 2 | 13 | 82 | 21 |
-| 50 | 46 | 10 | 6 | 19 | 240 | 25 |
-| 100 | 54 | 10 | 6 | 21 | 494 | 10 |
+| 1 | 3 | 2 | 0 | 5 | 3 | 6 |
+| 5 | 14 | 4 | 0 | 8 | 21 | 16 |
+| 10 | 23 | 5 | 1 | 11 | 45 | 14 |
+| 20 | 39 | 9 | 2 | 14 | 95 | 24 |
+| 50 | 52 | 10 | 6 | 19 | 254 | 23 |
+| 100 | 59 | 10 | 6 | 21 | 509 | 9 |
 
-The longest wait for something new: 6 sessions.
+The longest wait for something new: 7 sessions.
 
 Walls are counted and are not news. Thirty visits of simulated children
 (`src/core/players.ts`). They see the comet late, guess where it will land, miss by
@@ -118,33 +136,42 @@ some and look away; the better two sometimes aim:
 
 | Child, 30 visits | 3 buns | 2 | 1 | Oven cold | Seconds a wall, middle | Gentlest | Walls | Pictures | Looks |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| careless | 26% | 41% | 31% | 2% | 39 | 3 of 4 | 116 | 42 | 15 |
-| middling | 74% | 26% | 1% | 0% | 33 | 0 of 4 | 137 | 43 | 16 |
-| careful | 94% | 6% | 0% | 0% | 33 | 0 of 4 | 139 | 43 | 16 |
-| a hat left still | 0% | 0% | 100% | 0% | 25 | 4 of 4 | 6 | 6 | 5 |
-| a hat swept to and fro | 0% | 7% | 70% | 23% | 46 | 4 of 4 | 70 | 29 | 12 |
+| careless | 16% | 52% | 30% | 2% | 37 | 3 of 4 | 127 | 48 | 15 |
+| middling | 52% | 43% | 5% | 0% | 31 | 1 of 4 | 150 | 48 | 16 |
+| careful | 62% | 38% | 1% | 0% | 28 | 0 of 4 | 165 | 49 | 17 |
+| a hat left still | 0% | 25% | 75% | 0% | 14 | 4 of 4 | 4 | 4 | 4 |
+| a hat swept to and fro | 0% | 10% | 68% | 21% | 43 | 4 of 4 | 77 | 33 | 12 |
 
-The seconds are of play, for walls that were cleared, over all skies. The first
-three are slower: there a careless child's middle time is 55 to 75 s for most
-pictures (30 to 40 s for the boat, the snowflake and the igloo), and
-the house, the turtle and the mushroom can take 80 to 105 s. In the first sky nineteen walls in twenty
-are under 75 s.
+The seconds are of play, for walls that were cleared. By sky, on its pictures, with no
+easing (`src/core/thinking.test.ts` holds that aiming pays, that each sky asks more,
+and that the hat decides where the comet goes):
 
-The arcade's shared children (`arcade/parts/children`) play it with the keys
-(`src/core/thinking.ts`, held by `thinking.test.ts`). In every sky the careful one
-earns nearly three buns, a careless one between one and two by sky (about half of one in Oven Row and
-Cake Hills), and tapping, sweeping or a held key about one at the very most. In the first three
-skies those finish their walls too, with one bun each: nothing is lost there, on
-purpose. In the first twenty seconds a careless child has crumbled a third of the wall.
+| Three buns, first try | careful | the same, never aiming | careless | swept to and fro | Cleared by a hand far behind |
+| --- | --- | --- | --- | --- | --- |
+| Breakfast Sky | 90% | 67% | 45% | 0% | 100% |
+| Cracker Cliffs | 80% | 46% | 18% | 0% | 100% |
+| Sugar Frost | 76% | 48% | 20% | 2% | 100% |
+| Bird Roads | 68% | 47% | 10% | 0% | 71% |
+| Oven Row | 79% | 41% | 3% | 0% | 73% |
+| Cake Hills | 58% | 26% | 0% | 0% | 29% |
+| Night Kitchen | 63% | 38% | 5% | 0% | 61% |
+| Honey Dawn | 52% | 34% | 5% | 0% | 45% |
+| Drifting Sky | 54% | 31% | 1% | 0% | 61% |
+| Cutter Night | 52% | 27% | 0% | 0% | 68% |
+
+The arcade's shared children (`arcade/parts/children`) play it with the keys too
+(`src/core/thinking.ts`). In every sky the careful one earns a bun and a half more
+than tapping, sweeping or a held key.
 
 A hat nobody touches is given two throws a visit and finds almost nothing. One swept
-to and fro without looking still finishes walls, with many drops: it earns one bun
-and hardly ever three. A careful child earns three nearly every time, late skies too.
+to and fro without looking still finishes the first three skies, where nothing is
+lost, on purpose: one bun, some nine drops a wall. After them it seldom finishes one.
 
 ## What is kept
 
 The most buns for each picture, walls, buns and catches ever, how gentle the comet is, the
-last four walls put down (each block's knocks left), looks and which are worn,
+last four walls put down (each block's knocks left, the basket, what was dropped or missed,
+and the sprinkles still working), looks and which are worn,
 what was won and not yet shown, rounds toward the oven, treats waiting.
 
 ## Sound

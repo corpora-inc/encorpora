@@ -226,6 +226,21 @@ button:active:not(:disabled) {
   border-radius: 13px;
   background: rgba(255, 244, 225, 0.92);
 }
+/* The baker's gold, and how much of it fills the basket. */
+.tally.gold {
+  box-shadow: inset 0 0 0 2px #e0a21c;
+}
+.tally.gold.full {
+  background: #ffe07a;
+}
+/* The name and, where the host does not show it, the time. */
+.hud-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  max-width: 100%;
+}
 .tally:empty {
   display: none;
 }
@@ -248,25 +263,48 @@ button:active:not(:disabled) {
   justify-content: center;
   gap: 5px;
 }
-/* The buns, and beside them what the hat caught. */
+/* Three buns, and under each what it is for. */
 .won-row {
+  gap: 12px;
+}
+.won-bun {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-width: 62px;
+}
+.won-for {
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px 12px;
+  gap: 4px;
+  height: 26px;
+  min-width: 34px;
+  padding: 0 8px;
+  border-radius: 13px;
+  background: var(--well);
+  font-size: 15px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+.won-for .icon {
+  --s: 20px;
+}
+.won-bun.not .won-for {
+  background: none;
 }
 /* A look's picture is as big as its shelf's card on the shelf, and no bigger than its neighbour here. */
 .news-row .icon {
   --s: 58px;
 }
-.round-card:not(.still) .buns .icon {
+.round-card:not(.still) .won-bun > .icon {
   animation: rise 420ms cubic-bezier(0.3, 1.7, 0.6, 1) backwards;
 }
-.round-card .buns .icon:nth-child(2) {
+.round-card .won-bun:nth-child(2) > .icon {
   animation-delay: 130ms;
 }
-.round-card .buns .icon:nth-child(3) {
+.round-card .won-bun:nth-child(3) > .icon {
   animation-delay: 260ms;
 }
 @keyframes rise {
@@ -313,7 +351,7 @@ button:active:not(:disabled) {
     --s: 56px;
   }
   .short .news-row .icon,
-  .short .round-card .buns .icon {
+  .short .round-card .won-bun > .icon {
     --s: 44px;
   }
   .short .news-row {
@@ -322,18 +360,6 @@ button:active:not(:disabled) {
   .short .round-card .card-said {
     font-size: 15px;
   }
-}
-/* What the hat caught. */
-.caught {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  align-self: center;
-  height: 36px;
-  padding: 0 14px;
-  border-radius: 18px 18px 12px 12px;
-  background: var(--well);
-  font-weight: 900;
 }
 .end-row {
   border-radius: 18px 18px 11px 11px;
@@ -358,6 +384,9 @@ button:active:not(:disabled) {
 }
 .shelves .tab {
   max-width: 150px;
+}
+.look > .swatch-art {
+  --s: min(calc(100cqh - 40px), 88cqw, 230px);
 }
 /* On a phone the picture stands over its name: side by side, "Comets" is wider than a third of the bar. */
 @media (max-width: 700px) {
@@ -407,26 +436,42 @@ button:active:not(:disabled) {
 .wall-art {
   max-width: 100%;
 }
-.level .wall-art {
-  flex: 0 1 auto;
-  min-height: 0;
-  object-fit: contain;
+/* As big as the tile lets it be; its square has a fifth of nothing over and under the wall. */
+.level > .wall-art {
+  --s: min(82cqw, calc((100cqh - 42px) * 1.5), 210px);
+  margin-block: calc(var(--s) * -0.17);
+}
+.wall-words {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
 }
 .wall-name {
   font-size: 14px;
   line-height: 1.1;
 }
-.short .level .buns {
-  display: none;
+/* A low tile has them side by side: the picture, and its name over its buns. */
+.short .level {
+  flex-direction: row;
+  gap: 6px;
+  padding: 0 6px;
 }
-.short .wall-art {
-  --s: 56px;
+.short .level > .wall-art {
+  --s: min(42cqw, calc((100cqh - 6px) * 1.5), 120px);
+}
+.short .level .wall-words {
+  flex: 0 1 auto;
+}
+.short .level .wall-name {
+  font-size: 13px;
 }
 .level.chosen,
 .look.chosen {
   background: linear-gradient(#fff3d2, #ffdf98);
-  outline: 4px dashed var(--ink);
-  outline-offset: -10px;
+  outline: 3px dashed var(--ink);
+  outline-offset: 0;
 }
 .level.locked,
 .look.locked:disabled {
