@@ -55,62 +55,51 @@ export function deedsOf(round: Round): Deed[] {
   return list.filter((d) => d !== false)
 }
 /** Which of them to tell: one not told yet, the rarest; or the one told longest ago. `told`: the kinds told so far, the last at the end. */
-export function tellOf(deeds: readonly Deed[], told: readonly Deed["is"][]): Deed | null {
+export function tellOf(deeds: readonly Deed[], told: readonly string[]): Deed | null {
   const when = (d: Deed) => told.lastIndexOf(d.is)
   return deeds.reduce<Deed | null>((best, d) => (best === null || when(d) < when(best) ? d : best), null)
 }
 
 /**
  * What an owl asks for once it has given all three keepsakes: a new way to play
- * its table, and a keepsake turns to gold. `end`: finish on a card of a kind.
- * `run`: lay three of a kind on three turns running. `eight`: keep an eight to
- * the last. Each needs a plan: whoever lays what comes gets it less than half as
- * often as whoever sets out to (`wishes.test.ts`).
+ * its table, and a keepsake turns to gold. `run`: lay `n` of a kind on turns
+ * running. `lay`: lay `n` of a suit in the round, however they go. Each comes to
+ * a child who sets out for it in the plainest way (one of that kind whenever one
+ * goes) more often than not, won or lost; and seldom to one who only presses
+ * Enter (`wishes.test.ts`).
  */
-export type Wish = { readonly is: "end" | "run"; readonly kind: Habit } | { readonly is: "eight" }
-export const RUN = 3
-const suit = (n: number): Habit => ({ is: "suit", suit: n })
-const [MOON, ACORN, FEATHER, MUSHROOM] = [suit(0), suit(1), suit(2), suit(3)]
-const SMALL: Habit = { is: "small" }
-const EVEN: Habit = { is: "even" }
-const BIG: Habit = { is: "big" }
-const TRICK: Habit = { is: "show" }
-const NEW: Habit = { is: "restless" }
-const SAME: Habit = { is: "steady" }
-const end = (kind: Habit): Wish => ({ is: "end", kind })
-const run = (kind: Habit): Wish => ({ is: "run", kind })
-/** By owl, as in `places.ts`: three each, and no two owls ask the same. */
+export type Wish = { readonly is: "run"; readonly kind: Habit; readonly n: 2 | 3 | 4 } | { readonly is: "lay"; readonly suit: number; readonly n: 3 }
+const [ACORN, FEATHER, MUSHROOM] = [1, 2, 3]
+const two = (suit: number): Wish => ({ is: "run", kind: { is: "suit", suit }, n: 2 })
+const three = (suit: number): Wish => ({ is: "lay", suit, n: 3 })
+/** Four turns, each on the same suit, or three where rounds are quick; and three, each on a new one. */
+const SAME: Wish = { is: "run", kind: { is: "steady" }, n: 4 }
+const STAY: Wish = { is: "run", kind: { is: "steady" }, n: 3 }
+const NEW: Wish = { is: "run", kind: { is: "restless" }, n: 3 }
+/** By owl, as in `places.ts`: three each, and no two owls ask the same three. */
 export const WISHES: readonly (readonly [Wish, Wish, Wish])[] = [
-  [end(SMALL), run(NEW), run(MUSHROOM)],
-  [end(EVEN), run(ACORN), run(FEATHER)],
-  [run(MUSHROOM), run(SAME), end(TRICK)],
-  [end(MOON), run(NEW), run(ACORN)],
-  [run(FEATHER), end(MUSHROOM), end(EVEN)],
-  [end(BIG), run(ACORN), end(TRICK)],
-  [end(FEATHER), run(NEW), end(SMALL)],
-  [run(ACORN), end(ACORN), run(SAME)],
-  [end(ACORN), end(SMALL), run(NEW)],
-  [run(NEW), end(MUSHROOM), run(FEATHER)],
-  [end(TRICK), end(MOON), { is: "eight" }],
-  [run(MUSHROOM), run(NEW), run(FEATHER)],
+  [two(MUSHROOM), three(FEATHER), SAME],
+  [three(FEATHER), NEW, two(MUSHROOM)],
+  [three(MUSHROOM), SAME, two(FEATHER)],
+  [NEW, two(FEATHER), two(MUSHROOM)],
+  [two(FEATHER), three(ACORN), three(MUSHROOM)],
+  [three(ACORN), two(MUSHROOM), NEW],
+  [STAY, two(FEATHER), two(MUSHROOM)],
+  [three(ACORN), two(FEATHER), STAY],
+  [NEW, STAY, two(FEATHER)],
+  [NEW, three(FEATHER), three(MUSHROOM)],
+  [two(MUSHROOM), STAY, three(ACORN)],
+  [SAME, two(MUSHROOM), NEW],
 ]
-/** Whether this lay is of the kind asked for. */
-const ofKind = (kind: Habit, { before, e }: Lay): boolean => isOwn(kind, { table: before.table, top: topOf(before), suit: before.suit }, e.card, e.named)
-/** Kinds that are of the suit: an eight counts as the one it names, which is a way to a run. For a number it neither counts nor breaks one. */
-const BY_SUIT: readonly Habit["is"][] = ["suit", "steady", "restless"]
-/** How far along a run is, 0 to 3. Once done it stays done. */
-export function runOf(kind: Habit, states: readonly State[]): number {
+/** How far along a wish is, 0 to `n`. Once done it stays done. An eight counts as the suit it names. */
+export function along(wish: Wish, states: readonly State[]): number {
   let n = 0
-  for (const l of laysOf(states, 0)) {
-    if (isOwl(l.e.card) && !BY_SUIT.includes(kind.is)) continue
-    n = ofKind(kind, l) ? n + 1 : 0
-    if (n >= RUN) return RUN
+  for (const { before, e } of laysOf(states, 0)) {
+    if (wish.is === "lay") n += (e.named ?? DECK.suitOf(e.card)) === wish.suit ? 1 : 0
+    if (wish.is === "lay") n += [...e.mates, ...e.flock].filter((c) => DECK.suitOf(c) === wish.suit).length
+    else n = isOwn(wish.kind, { table: before.table, top: topOf(before), suit: before.suit }, e.card, e.named) ? n + 1 : 0
+    if (n >= wish.n) return wish.n
   }
   return n
 }
-export function granted(wish: Wish, states: readonly State[]): boolean {
-  if (wish.is === "run") return runOf(wish.kind, states) >= RUN
-  const last = laysOf(states, 0).at(-1)
-  if (!last || states.at(-1)?.hands[0]?.length !== 0) return false
-  return wish.is === "eight" ? DECK.rankOf(last.e.card) === 8 : !isOwl(last.e.card) && ofKind(wish.kind, last)
-}
+export const granted = (wish: Wish, states: readonly State[]): boolean => along(wish, states) >= wish.n

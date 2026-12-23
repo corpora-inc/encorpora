@@ -25,6 +25,7 @@ export function fullSave(): SaveData {
     lost: { stump: 2, tower: 4 },
     rests: 3,
     news: ["keep:0-1", "place:2"],
+    told: "woke",
     going: [begunAt(3)],
     seen: 5,
     own: ["back-stars"],

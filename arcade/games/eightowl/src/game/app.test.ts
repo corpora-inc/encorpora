@@ -7,6 +7,7 @@ import { test } from "node:test"
 import type { Json, LoadResult } from "../../../../kit/src/index.ts"
 import { fakeArcade, type FakeOptions } from "../../../../parts/seam/fake.ts"
 import { FakeElement, fakePage } from "../../../../parts/shell/page.ts"
+import { deedsOf } from "../core/deeds.ts"
 import type { Round } from "../core/round.ts"
 import { DECK, isOwl, playable, POWER_LIST, WAYS } from "../core/rules.ts"
 import { begunAt, fullSave } from "../full.ts"
@@ -607,6 +608,27 @@ test("an owl who has given everything asks for something; given it, its keepsake
     golds += gilt
   }
   assert.equal(golds, 1)
+})
+
+test("what the last card told is remembered to the next visit, and the next card tells something else where it can", async () => {
+  let turned = 0
+  for (let i = 0; i < 12; i++) {
+    const first = open()
+    ;(await first.start()).win()
+    first.frames(2)
+    await first.settle()
+    const kept = first.stored<SaveData>() as SaveData
+    assert.notEqual(kept.told, "nothing")
+    const second = open(Promise.resolve({ ok: true, save: { data: kept as unknown as Json, revision: 0 } }))
+    ;(await second.start()).win()
+    second.frames(2)
+    await second.settle()
+    const others = deedsOf(second.hook().round()).filter((d) => d.is !== kept.told)
+    if (others.length === 0) continue
+    turned += 1
+    assert.notEqual(second.stored<SaveData>()?.told, kept.told)
+  }
+  assert.ok(turned > 0)
 })
 
 test("the first time nothing goes, where to take one is shown, and only that once", async () => {

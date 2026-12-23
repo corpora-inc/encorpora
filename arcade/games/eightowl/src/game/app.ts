@@ -105,6 +105,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     table.looks = { back, lamp }
     table.brisk = seam.visit.rounds > 0
     table.wish = wishAt(seam.save, now.sitting)
+    waits.after(0, () => table.remember(), "remember")
     table.wishDone = table.wish !== null && granted(table.wish, now.round.history)
     drawHud(now)
     shell.play("play", { settle: true })
@@ -190,14 +191,17 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   type Last = { readonly result: Result; readonly title: string; readonly deed: { readonly is: Deed; readonly text: string } | null; readonly place: number; readonly left: readonly number[]; readonly owls: readonly number[]; readonly winner: number | "draw"; readonly news: readonly string[] }
   let last: Last | null = null
   /** What the cards of this visit have told, so that no two running tell the same. */
-  const told: Deed["is"][] = []
+  const told: string[] = []
   const voice = new Voice()
   /** The last card is down, and it is kept now; the card comes when that has been seen. */
   function finish(done: Playing): void {
     if (arcade.over) return
     const winner = wonBy(done.round) ?? "draw"
+    if (told.length === 0) told.push(seam.save.told)
     const did = tellOf(deedsOf(done.round), told)
     if (did) told.push(did.is)
+    // Kept with the win itself, just below.
+    if (did) seam.save.told = did.is
     seam.win(
       () => seam.finish(done),
       (result) => {

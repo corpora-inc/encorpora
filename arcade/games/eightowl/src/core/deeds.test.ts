@@ -34,7 +34,7 @@ test("everything that could be told of a round is true of it, at every table", (
           snow: () => lays.some((x) => others(x) >= 1),
           sent: () => lays.some((x) => others(x) >= 2),
           nap: () => lays.some((x) => x.after.happened.some((e) => e.what === "nap")),
-          none: () => total === 5 + (round.history[0]?.hands[0]?.length === 6 ? 1 : 0) - (round.state.hands[0]?.length ?? 0) && mine.every((x) => !x.m.startsWith("take")),
+          none: () => total === (round.history[0]?.hands[0]?.length ?? 0) - (round.state.hands[0]?.length ?? 0) && mine.every((x) => !x.m.startsWith("take")),
         }
         assert.ok(so[deed.is](), `${deed.is} at ${place}, seed ${seed}`)
       }

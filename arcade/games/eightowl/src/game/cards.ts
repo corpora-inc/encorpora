@@ -321,33 +321,27 @@ export function drawHabit(g: G, habit: Habit, z: number): void {
   }
   g.restore()
 }
-/** What an owl wishes for, in an s × s box round 0, 0: a card with a sign on it, to finish on; or the sign, over three pips that fill as they are laid. */
+/** What an owl wishes for, in an s × s box round 0, 0: its sign, over a pip for each to be laid. They fill as they are; on a string where they have to follow one another. */
 export function drawWish(g: G, wish: Wish, s: number, done = 0): void {
   g.save()
   g.scale(s / 24, s / 24)
+  g.save()
+  g.translate(0, -3.4)
+  if (wish.is === "lay") drawSuit(g, wish.suit, 6)
+  else drawHabit(g, wish.kind, 17)
+  g.restore()
+  g.strokeStyle = INK
+  g.lineWidth = 1.5
+  const at = (i: number) => (i - (wish.n - 1) / 2) * (wish.n > 3 ? 5.6 : 7)
   if (wish.is === "run") {
-    g.save()
-    g.translate(0, -3.4)
-    drawHabit(g, wish.kind, 17)
-    g.restore()
-    for (const i of [0, 1, 2]) {
-      dot(g, (i - 1) * 7, 9, 2.6, i < done ? "#2f9e5a" : "#ffffff")
-      g.strokeStyle = INK
-      g.lineWidth = 1.5
-      g.stroke()
-    }
-  } else {
-    slab(g, -8.4, -11.4, 16.8, 22.8, 2.6)
-    g.fillStyle = "#ffffff"
-    g.fill()
-    g.strokeStyle = INK
-    g.lineWidth = 1.8
+    g.beginPath()
+    g.moveTo(at(0), 9)
+    g.lineTo(at(wish.n - 1), 9)
     g.stroke()
-    if (wish.is === "end") drawHabit(g, wish.kind, 15)
-    else {
-      g.translate(0, -3)
-      drawCardOwl(g, 17, null, 1)
-    }
+  }
+  for (let i = 0; i < wish.n; i++) {
+    dot(g, at(i), 9, wish.n > 3 ? 2.2 : 2.6, i < done ? "#2f9e5a" : "#ffffff")
+    g.stroke()
   }
   g.restore()
 }

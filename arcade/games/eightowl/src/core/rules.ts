@@ -117,8 +117,8 @@ export const nextSeat = (s: State, from = s.seat, way = s.way): number => (from 
 const room = (s: State): boolean => (s.hands[s.seat] as readonly Card[]).length < HAND_MOST
 const canTake = (s: State): boolean => room(s) && (s.stock.length > 0 || s.pile.length > 1)
 
-/** Cards dealt to each: one more in the two last houses, where they go fast and a round would be over in a blink. */
-export const handOf = (table: Table): number => HAND + (table.ways.includes("bell") ? 1 : 0)
+/** Cards dealt to each: one fewer at the first table, so that a first round is a short one; one more in the two last houses, where they go fast. */
+export const handOf = (table: Table): number => HAND + (table.ways.includes("light") || table.ways.includes("bell") ? 1 : table.ways.includes("open") && !table.ways.includes("pairs") ? -1 : 0)
 export function start(table: Table, seed: number): State {
   const cards = stream(seed, "deal").shuffle([...DECK.all])
   const { hands, stock } = deal(cards, table.owls + 1, handOf(table))

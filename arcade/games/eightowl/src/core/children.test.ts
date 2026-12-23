@@ -77,7 +77,7 @@ test("in a first session the child has a real choice in four turns of ten and mo
 })
 
 /** How long a round takes a child who looks at each move for three seconds: the owls at their own pace, and half a second for each card to go. */
-function secondsOf(place: number, seed: number): { readonly seconds: number; readonly keeps: Map<number, number> } {
+function secondsOf(place: number, seed: number, child: "careless" | "middling"): { readonly seconds: number; readonly keeps: Map<number, number> } {
   const sitting = homeSitting(place)
   const round = newRound(sitting, seed * 7919, 0)
   const rng = stream(seed, "clock")
@@ -87,7 +87,7 @@ function secondsOf(place: number, seed: number): { readonly seconds: number; rea
   while (round.over === null) {
     const { seat } = round.state
     if (round.mine) {
-      round.play(childMove(round, "middling", rng))
+      round.play(childMove(round, child, rng))
       seconds += 3.5
       continue
     }
@@ -100,9 +100,11 @@ function secondsOf(place: number, seed: number): { readonly seconds: number; rea
 }
 test("at every place nine rounds in ten end within two minutes, and no owl holds back more than once in a round", () => {
   for (const [place, { name }] of PLACES.entries()) {
-    const rounds = Array.from({ length: 400 }, (_, i) => secondsOf(place, i + 1))
-    const long = rounds.map((r) => r.seconds).sort((a, b) => a - b)
-    assert.ok((long[360] as number) <= 120, `${name}: one in ten takes ${long[360]} s`)
-    for (const { keeps } of rounds) for (const n of keeps.values()) assert.ok(n <= 1, name)
+    for (const child of ["careless", "middling"] as const) {
+      const rounds = Array.from({ length: 1000 }, (_, i) => secondsOf(place, i + 1, child))
+      const long = rounds.map((r) => r.seconds).sort((a, b) => a - b)
+      assert.ok((long[900] as number) <= 120, `${name}, ${child}: one in ten takes ${long[900]} s`)
+      for (const { keeps } of rounds) for (const n of keeps.values()) assert.ok(n <= 1, name)
+    }
   }
 })

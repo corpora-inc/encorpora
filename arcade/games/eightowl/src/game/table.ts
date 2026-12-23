@@ -7,7 +7,7 @@ import { Rng, stream } from "../../../../parts/rng/index.ts"
 import { type Box, CardTable, inside, type Spot, touched } from "../card-table/index.ts"
 import { type Advice, advice, bestSuit, EYE, shown } from "../core/mind.ts"
 import { OWLS } from "../core/places.ts"
-import { runOf, type Wish } from "../core/deeds.ts"
+import { along, type Wish } from "../core/deeds.ts"
 import type { Playing } from "./seam.ts"
 import { DECK, type Happened, isHouse, isOwl, matesOf, type Move, moves, OPEN, OWL, playable, type Power, powerOf, POWERS, type State, SUITS, topOf, type Way } from "../core/rules.ts"
 import { sorted } from "../../../../parts/deck/index.ts"
@@ -287,7 +287,7 @@ export class Table {
       if (line === "manner") owl.said = { text: this.voice.manner(owl.owl), t: 0, long: SAID }
       else this.say(seat, line)
     }
-    this.along = this.wish?.is === "run" && this.playing ? runOf(this.wish.kind, this.playing.round.history) : 0
+    this.along = this.wish && this.playing ? along(this.wish, this.playing.round.history) : 0
     this.sync()
     this.refocus()
   }
@@ -344,8 +344,12 @@ export class Table {
     const owl = this.seats[seat - 1]
     if (owl) owl.said = { text: this.voice.say(moment), t: 0, long: SAID }
   }
-  /** How far along a wish for three running is. */
+  /** How far along the wish is. */
   private along = 0
+  /** A round goes on that has some of the wish done already. */
+  remember(): void {
+    this.along = this.wish && this.playing ? along(this.wish, this.playing.round.history) : 0
+  }
   /** The owl of the house says what it would like. */
   ask4(): void {
     const owl = this.seats[0]
@@ -964,7 +968,7 @@ export class Table {
         g.translate(wx, wy)
         if (seat.waits > 0 && habit) {
           drawHabit(g, habit, wr * 1.6)
-        } else if (wish) drawWish(g, wish, wr * 1.42, wish.is === "run" ? this.along : 0)
+        } else if (wish) drawWish(g, wish, wr * 1.42, this.along)
       }
       g.restore()
     })

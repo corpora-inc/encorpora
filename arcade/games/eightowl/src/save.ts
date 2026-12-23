@@ -42,6 +42,8 @@ export const SAVE = defineSave({
     rests: tally(99),
     /** What is new and has not been shown on a card yet: "place:3", "keep:0-1", "gilt:0-1", "back:moss". */
     news: keys(),
+    /** What the last card told of the child's round, so that the next, today or tomorrow, tells something else. */
+    told: choice("nothing"),
     going: GOING,
     seen: flags(),
     own: keys(),
@@ -71,11 +73,9 @@ export function wayOn(s: SaveData, trailed = trail(s)): { readonly place: number
 export const KEEP_AT = [1, 3, 6] as const
 export const keepsOf = (s: SaveData, owl: number): number => KEEP_AT.filter((n) => (s.beat[owl] ?? 0) >= n).length
 /** What an owl asks for at its own table: nothing until it has given all it has, nor after its last wish. */
-export const wishAt = (s: SaveData, { owls, powers }: Sitting): Wish | null => {
+export const wishAt = (s: SaveData, { owls }: Sitting): Wish | null => {
   const owl = owls[0] as number
-  const wish = keepsOf(s, owl) < KEEP_AT.length ? null : (WISHES[owl]?.[s.gilt[owl] ?? 0] ?? null)
-  // It asks for a card that does something only where there are some.
-  return wish && wish.is !== "eight" && wish.kind.is === "show" && powers.length === 0 ? null : wish
+  return keepsOf(s, owl) < KEEP_AT.length ? null : (WISHES[owl]?.[s.gilt[owl] ?? 0] ?? null)
 }
 export const giltKeys = (s: SaveData): string[] => OWLS.flatMap((_, o) => Array.from({ length: s.gilt[o] ?? 0 }, (_, k) => `${o}-${k}`))
 export const keepKeys = (s: SaveData): string[] => OWLS.flatMap((_, o) => Array.from({ length: keepsOf(s, o) }, (_, k) => `${o}-${k}`))

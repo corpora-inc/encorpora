@@ -80,15 +80,12 @@ export const deedLine = (line: string, n: number): string => {
   const count = COUNTS[n] ?? "Many"
   return line.replace(/\bN\b/, line.startsWith("N ") ? count : count.toLowerCase())
 }
-const ONE: Readonly<Record<string, string>> = { small: "a little one", even: "an even one", big: "a big one", show: "a trick" }
-const SUIT_WORDS = [["a moon", "moons"], ["an acorn", "acorns"], ["a feather", "feathers"], ["a mushroom", "mushrooms"]] as const
+const SUIT_WORDS = ["moons", "acorns", "feathers", "mushrooms"] as const
 /** What an owl asks for, in words: its thought shows the same. */
 export function wishLine(wish: Wish): string {
-  if (wish.is === "eight") return "Keep an eight for last?"
-  const { is } = wish.kind
-  if (wish.is === "end") return `Finish on ${wish.kind.is === "suit" ? SUIT_WORDS[wish.kind.suit]?.[0] : ONE[is]}?`
-  if (wish.kind.is === "suit") return `Three ${SUIT_WORDS[wish.kind.suit]?.[1]}, one by one?`
-  return is === "steady" ? "Same suit, three turns?" : "New suit, three turns?"
+  if (wish.is === "lay") return `Lay three ${SUIT_WORDS[wish.suit]}?`
+  if (wish.kind.is === "suit") return `Two ${SUIT_WORDS[wish.kind.suit]} running?`
+  return wish.kind.is === "steady" ? `Same suit, ${wish.n === 4 ? "four" : "three"} turns?` : "New suit, three turns?"
 }
 
 export class Voice {

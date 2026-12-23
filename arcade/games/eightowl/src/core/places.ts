@@ -7,9 +7,9 @@ import { HOUSE, isHouse, type Power, type Table, WAYS, type Way } from "./rules.
 
 export type Owl = { readonly id: string; readonly name: string; readonly mind: Mind; /** What it gives a child who beats it: the first win, the third, the sixth. */ readonly gives: readonly [string, string, string] }
 export const OWLS = [
-  { id: "pipkin", name: "Pipkin", mind: { notice: 0.3, care: 0.2, waits: 0.62, habit: { is: "small" }, tempo: 0.8 }, gives: ["Fluff", "Eggshell", "Button"] },
+  { id: "pipkin", name: "Pipkin", mind: { notice: 0.22, care: 0.2, waits: 1, habit: { is: "small" }, tempo: 0.8 }, gives: ["Fluff", "Eggshell", "Button"] },
   { id: "bramble", name: "Bramble", mind: { notice: 0.55, care: 0.05, waits: 0.55, habit: { is: "even" }, tempo: 0.7 }, gives: ["Thorn", "Berry", "Leaf"] },
-  { id: "dot", name: "Dot", mind: { notice: 0.55, care: 0.2, waits: 0.14, habit: { is: "suit", suit: 3 }, tempo: 0.9 }, gives: ["Spot", "Bead", "Ladybird"] },
+  { id: "dot", name: "Dot", mind: { notice: 0.8, care: 0.1, waits: 0.14, habit: { is: "suit", suit: 3 }, tempo: 0.9 }, gives: ["Spot", "Bead", "Ladybird"] },
   { id: "marlow", name: "Marlow", mind: { notice: 0.6, care: 0.3, waits: 0.14, habit: { is: "suit", suit: 0 }, tempo: 1.3 }, gives: ["Shell", "Knot", "Fish"] },
   { id: "tansy", name: "Tansy", mind: { notice: 0.7, care: 0.45, waits: 0.14, habit: { is: "suit", suit: 2 }, tempo: 1 }, gives: ["Petal", "Seed", "Bell"] },
   { id: "hob", name: "Hob", mind: { notice: 0.95, care: 0.65, waits: 0.7, habit: { is: "big" }, tempo: 1.15 }, gives: ["Cinder", "Nail", "Kettle"] },
