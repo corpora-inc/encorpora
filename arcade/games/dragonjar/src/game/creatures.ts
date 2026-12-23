@@ -780,7 +780,7 @@ export function drawPortrait(g: CanvasRenderingContext2D, tier: number, R: numbe
     g.save()
     drawBody(g, tier, R)
     g.globalCompositeOperation = "source-atop"
-    g.fillStyle = "#3b2a5c"
+    g.fillStyle = "#7a66b0"
     g.fillRect(-R * 2, -R * 2, R * 4, R * 4)
     g.restore()
     return
@@ -822,7 +822,7 @@ export const dragonOf = (jar: string): DragonLook => DRAGONS[jar] ?? (DRAGONS["p
 /** A dragon not yet hatched: its shape, in shadow. */
 export function shadowOf(jar: string): DragonLook {
   const kind = dragonOf(jar).kind
-  return { kind, body: "#3b2a5c", light: "#4b3a6c", dark: "#2b1a4c", belly: "#3b2a5c", wing: "#3b2a5c", trim: "#3b2a5c", breath: [] }
+  return { kind, body: "#7a66b0", light: "#8f7cc4", dark: "#5a4790", belly: "#7a66b0", wing: "#7a66b0", trim: "#7a66b0", breath: [] }
 }
 
 /** A flame, a leaf, a crescent or a bolt, centred at (x, y), pointing along `a`, `r` long. */

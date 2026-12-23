@@ -38,6 +38,7 @@ function busy(): State {
   s.run.ot = [6, 5, 4, 0, 0]
   s.run.pearls = 0
   s.life.goals = 3
+  s.goals = []
   startSession(s)
   return s
 }
@@ -281,6 +282,16 @@ test("nests: rooms come with moves, a friend must be met, and lives in one nest 
   assert.equal(setNest(s, 5, "moss"), false)
 })
 
+test("a mix of friends does more than friends who all help in one way, and a second of a kind still helps", () => {
+  const s = busy()
+  s.mountain = 6
+  for (const id of ["golden", "cloud", "rainbow", "moss", "prince"]) s.book[id] = 3
+  const pay = (...nests: string[]) => rates({ ...s, nests }).average
+  assert.ok(pay("golden", "cloud") > pay("golden"))
+  assert.ok(pay("golden", "moss") > pay("golden", "cloud"))
+  assert.ok(pay("rainbow", "prince") > pay("rainbow", "golden"))
+})
+
 test("the advisor names a purchase that pays, and every goal can be met", () => {
   const s = busy()
   s.run.pearls = 1e6
@@ -302,6 +313,7 @@ test("goals come in many kinds, each said in a few words, and each can be met wh
       s.run.gl = [2, 0, 0]
       s.run.wl = s.run.wl.map((_, w) => (w + 2 <= m && seed % 2 ? 4 : 0))
       s.wish = seed % 3 === 0
+      s.goals = []
       startSession(s)
       assert.equal(s.goals.length, 3)
       for (const g of s.goals) {

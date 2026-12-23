@@ -5,8 +5,10 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 
 import { LEVELS, type LevelRef } from "../levels.ts"
+import { endLine } from "./calls.ts"
 import type { Frame } from "./camera.ts"
 import { noHooks, PLACE_LONG, Run, type RunKind } from "./run.ts"
+import { learner, steady } from "../sim/pilot.ts"
 import type { StageAction, StageState } from "./score.ts"
 import { Sound } from "./sound.ts"
 import { FURS, GLOWS, HATS } from "./theme.ts"
@@ -55,7 +57,7 @@ test("a flight ends at the lantern: told once, its song kept, its card after", (
   assert.equal(arrive.length, 1)
   assert.deepEqual(arrive[0]?.a === "arrive" ? arrive[0].steps : [], run.song.map((n) => n.step))
   assert.equal(run.song.length, actions.filter((a) => a.a === "catch").length, "a note for every catch")
-  assert.ok(run.song.length >= 12)
+  assert.ok(run.song.length >= 15)
   assert.ok(states.includes("calm") && states.includes("streak"))
 })
 
@@ -73,26 +75,126 @@ test("Endless passes from place to place, each in view before it comes", () => {
   assert.ok(looks.size >= 2, [...looks].join())
 })
 
-test("the dotted line is honest: let go when it turns gold and the moon drop is taken", () => {
+/** Fly as a child who looks: let go a quarter of a second after the sign, and touch nothing until the drop is past. */
+function obey(n: number, seed: number, had: number, late = 0.25) {
+  const run = new Run(level(n), { fur: FURS[0] as (typeof FURS)[number], hat: HATS[0] as (typeof HATS)[number] }, GLOWS[0] as (typeof GLOWS)[number], noHooks, new Sound(null), { calm: () => false }, undefined, had)
+  run.teachAim = true
+  const hand = seed % 2 ? steady(seed) : learner(seed)
+  const signs: { length: number; took: boolean }[] = []
   let gold = 0
-  let had = 0
-  for (let flown = 0; flown < 48; flown++) {
-    const n = 1 + (flown % 8)
-    const run = new Run(level(n), { fur: FURS[0] as (typeof FURS)[number], hat: HATS[0] as (typeof HATS)[number] }, GLOWS[0] as (typeof GLOWS)[number], noHooks, new Sound(null), { calm: () => false })
+  let quiet = 0
+  let before = 0
+  let length = 0
+  for (let i = 0; i < 150 * 60 && run.sim.mode !== "done"; i++) {
+    // The hand goes by the sim twice a frame, as it would by the clock.
+    hand(run.sim)
+    let hold = hand(run.sim)
+    if (quiet > 0) {
+      quiet -= 1 / 60
+      hold = run.sim.y < 2.5
+      if (quiet <= 0) signs.push({ length, took: run.sim.dropsTaken !== before })
+    } else if (run.aim) {
+      hold = true
+      if (run.aim.now) gold += 1 / 60
+      if (gold >= late) {
+        hold = false
+        before = run.sim.dropsTaken
+        length = gold
+        gold = 0
+        quiet = 1.4
+      }
+    } else gold = 0
+    run.update(1 / 60, hold, FRAME)
+  }
+  return { signs, drops: run.sim.world.drops.filter((d) => d.taken).length }
+}
+
+test("the gold line can be seen and answered: a quarter of a second late takes the drop, four times in five on levels 1 to 6", () => {
+  for (let n = 1; n <= 6; n++) {
+    let signs = 0
+    let took = 0
+    for (let seed = 1; seed <= 16; seed++) for (const s of obey(n, seed, 0).signs) {
+      signs += 1
+      if (s.took) took += 1
+    }
+    assert.ok(signs >= 8, `level ${n}: ${signs} signs`)
+    assert.ok(took / signs >= 0.8, `level ${n}: ${took} of ${signs}`)
+  }
+})
+
+test("the sign lasts a third of a second and more, when nobody answers it", () => {
+  const lengths: number[] = []
+  for (let n = 1; n <= 6; n++) for (let seed = 1; seed <= 6; seed++) {
+    const run = new Run(level(n), { fur: FURS[0] as (typeof FURS)[number], hat: HATS[0] as (typeof HATS)[number] }, GLOWS[0] as (typeof GLOWS)[number], noHooks, new Sound(null), { calm: () => false }, undefined, 0)
     run.teachAim = true
-    run.flySelf(flown, true)
-    for (let i = 0; i < 60 * 60 && run.sim.mode !== "done"; i++) {
-      run.update(1 / 60, false, FRAME)
-      if (!run.aim?.hits) continue
-      // Let go here, in a copy of the sky, and touch nothing until the drop is past.
-      const kept = run.sim.snapshot()
-      const before = run.sim.dropsTaken
-      for (let t = 0; t < 150; t++) run.sim.step(false)
-      gold += 1
-      if (run.sim.dropsTaken !== before) had += 1
-      run.sim.restore(kept)
+    const hand = steady(seed)
+    let gold = 0
+    for (let i = 0; i < 40 * 60 && run.sim.mode !== "done"; i++) {
+      hand(run.sim)
+      const hold = hand(run.sim) || run.aim !== null
+      run.update(1 / 60, hold, FRAME)
+      if (run.aim?.now) gold += 1 / 60
+      else if (gold > 0) {
+        lengths.push(gold)
+        gold = 0
+      }
     }
   }
-  assert.ok(gold >= 20, `${gold} golden moments`)
-  assert.ok(had / gold > 0.95, `${had} of ${gold}`)
+  assert.ok(lengths.length >= 20)
+  lengths.sort((a, b) => a - b)
+  assert.ok((lengths[Math.floor(lengths.length * 0.1)] as number) >= 0.3, `${lengths.slice(0, 5).map((l) => l.toFixed(2))}`)
+})
+
+test("a child who answers the sign never ends the first five levels with three dark moons", () => {
+  for (let n = 1; n <= 5; n++) for (let seed = 1; seed <= 16; seed++) assert.ok(obey(n, seed, Math.min(8, (n - 1) * 2)).drops > 0, `level ${n}, seed ${seed}`)
+})
+
+test("coming back from a pause in mid-swing, Bobbin waits on the vine for the hand, and the swing goes on", () => {
+  let fell = 0
+  let without = 0
+  for (let n = 1; n <= 20; n++) for (let seed = 1; seed <= 5; seed++) for (const paused of [true, false]) {
+    const run = new Run(level(n), { fur: FURS[0] as (typeof FURS)[number], hat: HATS[0] as (typeof HATS)[number] }, GLOWS[0] as (typeof GLOWS)[number], noHooks, new Sound(null), { calm: () => false })
+    const hand = steady(seed)
+    let i = 0
+    const fly = () => {
+      hand(run.sim)
+      run.update(1 / 60, hand(run.sim), FRAME)
+      i += 1
+    }
+    while (i < 400 + seed * 60 || (run.sim.mode !== "swing" && i < 3000)) fly()
+    if (run.sim.mode !== "swing") continue
+    if (paused) {
+      run.holdStill()
+      const at = [run.sim.x, run.sim.y, run.sim.vx, run.sim.tick]
+      for (let k = 0; k < 180; k++) run.update(1 / 60, false, FRAME)
+      assert.deepEqual([run.sim.x, run.sim.y, run.sim.vx, run.sim.tick], at, "still, for as long as the child likes")
+      assert.equal(run.sim.mode, "swing")
+      run.update(1 / 60, true, FRAME)
+      assert.equal(run.waiting, null)
+    }
+    const falls = run.sim.falls
+    for (let k = 0; k < 210; k++) fly()
+    if (run.sim.falls > falls && paused) fell += 1
+    else if (run.sim.falls > falls) without += 1
+  }
+  assert.ok(fell <= without + 4, `${fell} falls after a pause, ${without} without`)
+})
+
+test("coming back in the air, a tap sets the flight going and is not a catch", () => {
+  const run = new Run(level(1), { fur: FURS[0] as (typeof FURS)[number], hat: HATS[0] as (typeof HATS)[number] }, GLOWS[0] as (typeof GLOWS)[number], noHooks, new Sound(null), { calm: () => false })
+  const hand = steady(2)
+  for (let i = 0; i < 3000 && !(run.sim.mode === "air" && run.sim.chain > 2); i++) run.update(1 / 60, hand(run.sim), FRAME)
+  assert.equal(run.sim.mode, "air")
+  run.holdStill()
+  const x = run.sim.x
+  for (let k = 0; k < 60; k++) run.update(1 / 60, false, FRAME)
+  assert.equal(run.sim.x, x)
+  for (let k = 0; k < 4; k++) run.update(1 / 60, true, FRAME)
+  assert.equal(run.sim.mode, "air")
+  assert.ok(run.sim.x > x)
+})
+
+test("the end card praises a flight, and nothing when nothing was flown", () => {
+  assert.equal(endLine({ finished: 0, drops: 0, berries: 0, best: 0 }), null)
+  assert.equal(typeof endLine({ finished: 0, drops: 0, berries: 3, best: 0 }), "string")
 })

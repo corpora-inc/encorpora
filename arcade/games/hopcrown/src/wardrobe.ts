@@ -4,21 +4,20 @@
 // lotus bud (a problem solved) gives the next one. Prices live in game.json
 // as skus: the host owns them.
 
-import { type Bot, BOTS, type BotId, botOf, botRank } from "./core/bots.ts"
-import { type Kind, KINDS, kindOf } from "./core/kinds.ts"
-import { beaten, flowers, flowersOf, kindOpen, type SaveData } from "./save.ts"
+import { BOTS, type BotId, botRank } from "./core/bots.ts"
+import { beaten, flowers, type SaveData } from "./save.ts"
 
 export type Shelf = "frogs" | "ponds" | "crowns"
 export const SHELVES: readonly Shelf[] = ["frogs", "ponds", "crowns"]
 
 export type Earn =
-  | { readonly by: "flowers" | "wins" | "games" | "puzzles" | "days" | "bends" | "feats"; readonly n: number }
+  | { readonly by: "flowers" | "wins" | "games" | "puzzles" | "days" | "bends" | "feats"; readonly n: number; /** Or this many games played, for a child who goes no other way than Play. */ readonly or?: number }
   | { readonly by: "beat"; readonly bot: BotId }
   | null
 
 export type Item = { readonly shelf: Shelf; readonly id: string; readonly name: string; readonly earn: Earn; readonly sku: string | null; /** For a frog: one true thing about it. */ readonly fact?: string }
 
-const n = (by: "flowers" | "wins" | "games" | "puzzles" | "days" | "bends" | "feats", count: number): Earn => ({ by, n: count })
+const n = (by: "flowers" | "wins" | "games" | "puzzles" | "days" | "bends" | "feats", count: number, or?: number): Earn => ({ by, n: count, ...(or ? { or } : {}) })
 /** Only ever earned: a game may sell at most 32 things, and the last few are better met than bought. */
 const NEVER_SOLD: ReadonlySet<string> = new Set(["frogs:paradox", "frogs:striped", "frogs:pouch", "frogs:pinocchio", "frogs:purple", "crowns:teacup"])
 const item = (shelf: Shelf, id: string, name: string, earn: Earn, fact?: string): Item => ({ shelf, id, name, earn, sku: earn && !NEVER_SOLD.has(`${shelf}:${id}`) ? `${shelf.slice(0, -1)}-${id}` : null, ...(fact ? { fact } : {}) })
@@ -26,15 +25,15 @@ const item = (shelf: Shelf, id: string, name: string, earn: Earn, fact?: string)
 export const ITEMS: readonly Item[] = [
   item("frogs", "leaf", "Green Tree Frog", null, "Sticky toe pads hold it to wet leaves, even upside down."),
   item("frogs", "lemon", "Golden Poison Frog", n("flowers", 4), "Its bright skin is a warning: do not eat me!"),
-  item("frogs", "berry", "Strawberry Frog", n("puzzles", 8), "A mother carries her tadpoles, one by one, to tiny pools in plants."),
+  item("frogs", "berry", "Strawberry Frog", n("puzzles", 8, 8), "A mother carries her tadpoles, one by one, to tiny pools in plants."),
   item("frogs", "tomato", "Tomato Frog", n("wins", 8), "When something bites, it puffs up and oozes sticky goo."),
   item("frogs", "milk", "Milk Frog", n("flowers", 14), "It lives high in rainforest trees, in holes filled with rain."),
-  item("frogs", "sky", "Blue Dart Frog", n("bends", 5), "No two wear the same pattern of spots."),
-  item("frogs", "wood", "Wood Frog", n("days", 5), "It can freeze in winter, thaw in spring, and hop away."),
-  item("frogs", "redeye", "Red-Eyed Tree Frog", n("puzzles", 24), "Startled, it flashes its red eyes, then leaps."),
+  item("frogs", "sky", "Blue Dart Frog", n("bends", 5, 20), "No two wear the same pattern of spots."),
+  item("frogs", "wood", "Wood Frog", n("days", 5, 10), "It can freeze in winter, thaw in spring, and hop away."),
+  item("frogs", "redeye", "Red-Eyed Tree Frog", n("puzzles", 24, 18), "Startled, it flashes its red eyes, then leaps."),
   item("frogs", "moor", "Moor Frog", n("flowers", 30), "For a few days each spring, the males turn blue."),
   item("frogs", "moss", "Mossy Frog", { by: "beat", bot: "mossback" }, "It looks like a clump of moss. Scared, it curls up in a ball."),
-  item("frogs", "glass", "Glass Frog", n("flowers", 60), "Its belly is so clear you can see its heart beat."),
+  item("frogs", "glass", "Glass Frog", n("flowers", 60, 50), "Its belly is so clear you can see its heart beat."),
   item("frogs", "moon", "Moonlit Frog", { by: "beat", bot: "moonfin" }, "Nobody has written about this one yet. You are the first to meet it."),
   item("frogs", "horned", "Horned Frog", n("games", 36), "It sits very still and waits for dinner to walk past."),
   item("frogs", "flyer", "Flying Frog", n("games", 88), "It spreads its big webbed feet and glides from tree to tree."),
@@ -47,7 +46,7 @@ export const ITEMS: readonly Item[] = [
   item("ponds", "morning", "Morning Pond", null),
   item("ponds", "lotus", "Lotus Pond", n("flowers", 8)),
   item("ponds", "rain", "Rainy Pond", n("wins", 14)),
-  item("ponds", "maple", "Maple Pond", n("puzzles", 16)),
+  item("ponds", "maple", "Maple Pond", n("puzzles", 16, 14)),
   item("ponds", "spring", "The Spring", n("bends", 10)),
   item("ponds", "snow", "Snowy Pond", n("flowers", 40)),
   item("ponds", "aurora", "Northern Pond", n("flowers", 96)),
@@ -55,13 +54,13 @@ export const ITEMS: readonly Item[] = [
   item("ponds", "bamboo", "Bamboo Pond", n("games", 162)),
   item("crowns", "gold", "Gold Crown", null),
   item("crowns", "daisy", "Daisy Ring", n("games", 2)),
-  item("crowns", "leafy", "Leaf Crown", n("puzzles", 4)),
-  item("crowns", "acorn", "Acorn Cap", n("days", 3)),
-  item("crowns", "toadstool", "Toadstool", n("bends", 3)),
+  item("crowns", "leafy", "Leaf Crown", n("puzzles", 4, 4)),
+  item("crowns", "acorn", "Acorn Cap", n("days", 3, 6)),
+  item("crowns", "toadstool", "Toadstool", n("bends", 3, 16)),
   item("crowns", "shell", "Shell Crown", n("feats", 8)),
   item("crowns", "star", "Star Crown", n("flowers", 22)),
-  item("crowns", "crescent", "Crescent", n("feats", 18)),
-  item("crowns", "sun", "Sun Crown", n("flowers", 126)),
+  item("crowns", "crescent", "Crescent", n("feats", 18, 76)),
+  item("crowns", "sun", "Sun Crown", n("flowers", 126, 148)),
   item("crowns", "boat", "Paper Boat", n("games", 11)),
   item("crowns", "bluebell", "Bluebell", n("games", 112)),
   item("crowns", "teacup", "Teacup", n("games", 208)),
@@ -82,6 +81,13 @@ export const freeItem = (shelf: Shelf): Item => ITEMS.find((i) => i.shelf === sh
 
 /** How far play has come toward it: [have, need]. */
 export function progress(save: SaveData, earn: Exclude<Earn, null>): [number, number] {
+  const way = firstWay(save, earn)
+  // By games instead, where that is nearer.
+  return "or" in earn && earn.or && save.games / earn.or > way[0] / way[1] ? [save.games, earn.or] : way
+}
+
+/** The way it is named for, without the games. */
+export function firstWay(save: SaveData, earn: Exclude<Earn, null>): [number, number] {
   switch (earn.by) {
     case "flowers":
       return [flowers(save), earn.n]
@@ -129,19 +135,4 @@ export function openRivals(save: SaveData): BotId[] {
   let top = 2
   for (const b of BOTS) if (beaten(save, b.id)) top = Math.max(top, botRank(b.id) + 1)
   return BOTS.slice(0, top + 1).map((b) => b.id)
-}
-
-/** What Play plays: the last pond, against the lowest open rival not yet beaten there. */
-export function nextUp(save: SaveData): { kind: Kind; bot: Bot } {
-  if (save.wins === 0 && save.games === 0) return { kind: KINDS[0] as Kind, bot: BOTS[0] as Bot }
-  const open = openRivals(save)
-  const last = save.last
-  // The pond played last; but once the first game is won, the Big Pond is shown once.
-  const big = !Object.keys(save.fl).some((k) => k.startsWith("classic:")) && save.wins > 0 && last?.kind === "little" && flowersOf(save, "little", last.bot) > 0
-  const kind = big ? (KINDS[1] as Kind) : (kindOf(last?.kind ?? "classic") ?? (KINDS[1] as Kind))
-  const order = [kind, ...KINDS.filter((k) => k !== kind && kindOpen(save, k.id))]
-  if (last && (flowersOf(save, last.kind, last.bot) & 1) === 0) return { kind, bot: botOf(last.bot) as Bot }
-  for (const k of order) for (const id of open) if ((flowersOf(save, k.id, id) & 1) === 0) return { kind: k, bot: botOf(id) as Bot }
-  for (const k of order) for (const id of open) if (flowersOf(save, k.id, id) !== 7) return { kind: k, bot: botOf(id) as Bot }
-  return { kind, bot: botOf(open[open.length - 1] as string) as Bot }
 }

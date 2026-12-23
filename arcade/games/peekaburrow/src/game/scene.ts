@@ -454,8 +454,8 @@ export function drawBed(g: G, w: number, h: number, kind: number, p: Palette): v
   })
 }
 
-/** Bunting over a home, in its owner's color and cut: pointed flags are yours, round ones a friend's. */
-export function drawBunting(g: G, w: number, h: number, c: string, round = false): void {
+/** Bunting over a home, in its owner's color and cut: three cuts are yours, by turns red and white; plain round ones are a friend's. */
+export function drawBunting(g: G, w: number, h: number, c: string, cut: "pennant" | "swallow" | "heart" | "round" = "pennant"): void {
   const line = Math.max(1, w * 0.022)
   const y0 = -h * 0.34
   stroke(g, (q) => {
@@ -466,13 +466,16 @@ export function drawBunting(g: G, w: number, h: number, c: string, round = false
     const t = (i + 0.5) / 5
     const x = -w * 0.56 + t * w * 1.12
     const y = y0 + h * 0.17 * 2 * t * (1 - t)
-    if (round)
+    const mine = i % 2 === 0 ? c : "#fff6e0"
+    if (cut === "swallow") poly(g, [[x - w * 0.075, y], [x + w * 0.075, y], [x + w * 0.075, y + h * 0.13], [x, y + h * 0.085], [x - w * 0.075, y + h * 0.13]], mine, line * 0.8)
+    else if (cut === "heart") heart(g, x, y + h * 0.05, w * 0.075, mine, line * 0.8)
+    else if (cut === "round")
       shape(g, c, (q) => {
         q.arc(x, y + h * 0.03, w * 0.08, 0, Math.PI)
         q.lineTo(x - w * 0.08, y)
         q.lineTo(x + w * 0.08, y)
         q.closePath()
       }, line * 0.8)
-    else poly(g, [[x - w * 0.085, y], [x + w * 0.085, y], [x, y + h * 0.13]], i % 2 === 0 ? c : "#fff6e0", line * 0.8)
+    else poly(g, [[x - w * 0.085, y], [x + w * 0.085, y], [x, y + h * 0.13]], mine, line * 0.8)
   }
 }

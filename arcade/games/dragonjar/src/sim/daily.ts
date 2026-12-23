@@ -84,6 +84,12 @@ const drawJar = (day: string): { seed: number; rng: Rng; jar: number } => {
   return { seed, rng, jar: rng.int(0, JAR_IDS.length - 1) }
 }
 
+/** The daily jar of a day already named. */
+export function dailyOf(day: string): Daily {
+  const [y, m, d] = day.split("-").map(Number) as [number, number, number]
+  return dailyFor(new Date(y, m - 1, d))
+}
+
 export function dailyFor(date: Date): Daily {
   const day = dayKey(date)
   const { seed, rng, jar } = drawJar(day)

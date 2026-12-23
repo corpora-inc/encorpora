@@ -1,8 +1,13 @@
 // Which purchase is best now: the one that pays itself back soonest,
 // counting the wait to afford it. The game points at it (a glow on the button,
-// a bouncing arrow on the station), and the careful simulated player buys by it.
+// a bouncing arrow on the station) in the first steps, and after that only when
+// a child has bought nothing for a while; the choosing is the child's. The
+// careful simulated player buys by it.
 
 import { type BuyId, buy, priceOf, purchases, rates, type Run, type State } from "./state.ts"
+
+/** Seconds with something within reach and nothing bought, after which the game points at the best of it. (On a first visit's first steps it points at once.) */
+export const POINT_AFTER = 25
 
 export type Advice = { id: BuyId; price: number; gain: number; score: number }
 

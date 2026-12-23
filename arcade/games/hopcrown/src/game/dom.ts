@@ -20,7 +20,8 @@ export function h<K extends keyof HTMLElementTagNameMap>(
     const on = props.on
     el.addEventListener("click", (event) => {
       event.stopPropagation()
-      on()
+      // A click a script sends reaches a disabled button too: the second of two quick taps is one (packs/sdk/src/tapzoom.ts).
+      if (!(el instanceof HTMLButtonElement && el.disabled)) on()
     })
   }
   for (const child of children) {

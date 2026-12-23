@@ -410,10 +410,10 @@ for (const wallet of [true, false]) {
 test("a golden daisy: every petal, and Nod left asleep; once won it stays", async () => {
   const { seam } = await ready()
   const hill = MOON_HILLS[3] as Hill
-  assert.equal(seam.finishHill(hill, 3, 0, 1).gold, false, "Nod helped")
-  assert.equal(seam.finishHill(hill, 3, 1, 0).gold, false, "a petal fell")
-  assert.equal(seam.finishHill(hill, 3, 0, 0).gold, true)
-  seam.finishHill(hill, 1, 9, 2)
+  assert.equal(seam.finishHill(hill, 3, 0, { woken: 1 }).gold, false, "Nod helped")
+  assert.equal(seam.finishHill(hill, 3, 1).gold, false, "a petal fell")
+  assert.equal(seam.finishHill(hill, 3, 0, { woken: 0, looked: false, winds: 0 }).gold, true)
+  seam.finishHill(hill, 1, 9, { woken: 2 })
   assert.equal(seam.save.gold[goldAt(3, true)], 1)
   assert.equal(seam.save.gold[goldAt(3, false)], 0)
 })
@@ -439,7 +439,7 @@ test("what is won is kept as the screen shows it; its round ends after the hill'
   seam.close()
   seam.close()
   assert.deepEqual(of("round.end").map((c) => c.input), [3])
-  assert.equal(seam.finishHill(MOON_HILLS[1] as Hill, 3, 0, 0, true).gold, false, "shown every door again: not from memory alone")
+  assert.equal(seam.finishHill(MOON_HILLS[1] as Hill, 3, 0, { looked: true }).gold, false, "shown every door again: not from memory alone")
 })
 
 test("a child who does one hill a visit comes to a parcel too, and one not opened is there the next time", async () => {
@@ -501,4 +501,19 @@ test("a walk whose lanterns go out is kept as ended there and then; lit again, i
   assert.equal(seam.inRound, true)
   seam.finishWalk(14, 0)
   assert.deepEqual(of("round.end").map((c) => c.input), [14], "one round, with all of it")
+})
+
+test("a pair the wind showed is not all from memory: three plain daisies, no gold", async () => {
+  const { seam } = await ready()
+  const g = new Game({ ...(HILLS[12] as Hill).setup, twists: {} })
+  // Look somewhere new each turn, and never find a pair, until the wind blows.
+  const order = Array.from({ length: g.setup.cells / 2 }, (_, k) => k * 2)
+  for (let i = 0; g.winds === 0 && i + 1 < order.length; i += 2) {
+    g.openDoor(order[i] as number)
+    g.openDoor(order[i + 1] as number)
+  }
+  if (g.winds === 0) for (let k = 1; g.winds === 0; k += 4) for (const c of [k, k + 2]) g.openDoor(c % g.setup.cells)
+  assert.ok(g.winds > 0)
+  assert.equal(seam.finishHill(HILLS[12] as Hill, 3, 0, g).gold, false)
+  assert.equal(seam.finishHill(HILLS[12] as Hill, 3, 0, { ...g, winds: 0 }).gold, true)
 })

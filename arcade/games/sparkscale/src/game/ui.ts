@@ -4,11 +4,13 @@
 // art for a problem's moment.
 
 import type { Card, Prop } from "../model/cards.ts"
-import { SPECIES, type Species } from "../model/dragons.ts"
+import { type Perk, SPECIES, type Species } from "../model/dragons.ts"
 import type { GoalKind } from "../model/goals.ts"
 import type { TwistIcon } from "../model/places.ts"
 import { drawDragon, type DragonLook, type Mood } from "./dragon.ts"
 import { drawOtter } from "./otter.ts"
+import { crateGlow, paintBalloon, paintCrateBox, paintZs } from "./crate.ts"
+import { PLAIN, reachOf, shapeOf } from "./shapes.ts"
 import { glow, mix, pearl, withAlpha } from "./sprites.ts"
 import { paintLandmark, paletteOf } from "./looks.ts"
 
@@ -196,7 +198,8 @@ export function paintNest(g: CanvasRenderingContext2D, s: number, species: Speci
   g.beginPath()
   g.ellipse(s / 2, s * 0.72, s * 0.42, s * 0.16, 0, 0, Math.PI * 2)
   g.fill()
-  if (species) drawDragon(g, s / 2, s * 0.74, s * 0.6, species, { f: 1, t: 0, mood: "sleep", soot: 0, flap: 0, shine: 0, squash: 1 })
+  const fit = species ? fitDragon(species, s, 0.6) : null
+  if (species && fit) drawDragon(g, fit.x, s * 0.74, fit.size * 0.86, species, { f: 1, t: 0, mood: "sleep", soot: 0, flap: 0, shine: 0, squash: 1 })
   g.strokeStyle = "#7a5228"
   g.lineWidth = s * 0.05
   g.beginPath()
@@ -218,17 +221,25 @@ export function starShape(g: CanvasRenderingContext2D, x: number, y: number, r: 
 
 // ─── Dragons, otters and places ──────────────────────────────────────────────
 
+/** How big, and with its feet where, a dragon is drawn so all of it is in a picture `s` square, at most `most` of it tall. */
+export function fitDragon(look: DragonLook, s: number, most: number): { size: number; x: number } {
+  const r = reachOf(look.shape ?? (look.id ? shapeOf(look.id) : PLAIN))
+  const size = s * Math.min(most, 0.84 / r.up, 0.97 / (r.back + r.front))
+  return { size, x: s / 2 + ((r.back - r.front) / 2) * size }
+}
+
 export function paintDragon(g: CanvasRenderingContext2D, s: number, look: DragonLook, mood: Mood = "happy", known = true): void {
+  const fit = fitDragon(look, s, 0.72)
   if (known) {
     g.globalAlpha = 0.6
     g.drawImage(glow(look.belly), 0, 0, s, s)
     g.globalAlpha = 1
-    drawDragon(g, s / 2, s * 0.86, s * 0.68, look, { f: 1, t: 0.4, mood, soot: 0, flap: 0, shine: 0, squash: 1 })
+    drawDragon(g, fit.x, s * 0.88, fit.size, look, { f: 1, t: 0.4, mood, soot: 0, flap: 0, shine: 0, squash: 1 })
     return
   }
   // Not met yet: a shadow.
-  const shadow: DragonLook = { body: "#4a3f62", belly: "#5a4f72", wing: "#3a3052", horn: "#5a4f72", feature: look.feature }
-  drawDragon(g, s / 2, s * 0.86, s * 0.68, shadow, { f: 1, t: 0.4, mood: "sleep", soot: 0, flap: 0, shine: 0, squash: 1 })
+  const shadow: DragonLook = { body: "#4a3f62", belly: "#5a4f72", wing: "#3a3052", horn: "#5a4f72", feature: look.feature, shape: look.shape ?? (look.id ? shapeOf(look.id) : PLAIN) }
+  drawDragon(g, fit.x, s * 0.88, fit.size, shadow, { f: 1, t: 0.4, mood: "sleep", soot: 0, flap: 0, shine: 0, squash: 1 })
 }
 
 export function paintOtter(g: CanvasRenderingContext2D, s: number): void {
@@ -329,47 +340,52 @@ export function paintMountain(g: CanvasRenderingContext2D, w: number, hgt: numbe
 
 // ─── A problem's moment ──────────────────────────────────────────────────────
 
-/** The crate opened (pearls spill), or shut and resting. */
-export function paintCrate(g: CanvasRenderingContext2D, s: number, open: boolean): void {
-  g.drawImage(glow(open ? "#ffe9a0" : "#c9d6ff"), 0, 0, s, s)
-  const x = s * 0.5
-  const y = s * 0.66
-  const w = s * 0.42
-  g.fillStyle = "#c98a4a"
-  g.fillRect(x - w / 2, y - w * 0.55, w, w * 0.55)
-  g.strokeStyle = "#8a5a2a"
-  g.lineWidth = s * 0.025
-  g.strokeRect(x - w / 2, y - w * 0.55, w, w * 0.55)
-  if (open) {
-    // The lid tipped back, pearls heaped and spilling.
+/** The crate opened (pearls spill), waiting under its balloon, or shut and fast asleep. */
+export function paintCrate(g: CanvasRenderingContext2D, s: number, how: "open" | "waiting" | "asleep"): void {
+  crateGlow(g, s, how === "open")
+  if (how === "waiting") {
     g.save()
-    g.translate(x - w / 2, y - w * 0.55)
-    g.rotate(-0.7)
-    g.fillStyle = "#d89a5a"
-    g.fillRect(-w * 0.05, -w * 0.18, w, w * 0.18)
+    g.translate(s * 0.5, s * 0.97)
+    paintBalloon(g, s * 0.42, s * 0.74)
+    paintCrateBox(g, s * 0.42, "waiting")
     g.restore()
-    const p = pearl()
-    const spots = [
-      [-0.12, -0.6],
-      [0.05, -0.66],
-      [0.16, -0.58],
-      [-0.02, -0.75],
-      [-0.2, -0.52],
-      [0.24, -0.1],
-      [-0.28, -0.05],
-    ]
-    for (const [dx, dy] of spots) g.drawImage(p, x + (dx as number) * w * 1.4 - s * 0.055, y + (dy as number) * w - s * 0.055, s * 0.11, s * 0.11)
-  } else {
-    g.fillStyle = "#b67a3e"
-    g.fillRect(x - w / 2 - s * 0.01, y - w * 0.6, w + s * 0.02, w * 0.12)
-    g.fillStyle = "#fff4e0"
-    g.font = `900 ${Math.round(s * 0.16)}px ui-rounded, system-ui, sans-serif`
-    g.textAlign = "center"
-    g.textBaseline = "middle"
-    g.fillText("z", x + w * 0.2, y - w * 0.95)
-    g.font = `900 ${Math.round(s * 0.11)}px ui-rounded, system-ui, sans-serif`
-    g.fillText("z", x + w * 0.38, y - w * 1.2)
+    return
   }
+  if (how === "asleep") {
+    g.save()
+    g.translate(s * 0.42, s * 0.95)
+    g.rotate(-0.05)
+    paintCrateBox(g, s * 0.62, "asleep")
+    g.restore()
+    paintZs(g, s * 0.7, s * 0.3, s * 0.5)
+    return
+  }
+  const w = s * 0.56
+  const x = s * 0.5
+  const y = s * 0.93
+  // The lid tipped back, pearls heaped and spilling.
+  g.save()
+  g.translate(x - w / 2, y - w * 0.88)
+  g.rotate(-0.9)
+  g.fillStyle = "#e0a566"
+  g.strokeStyle = "#7d4c22"
+  g.lineWidth = w * 0.06
+  g.beginPath()
+  g.roundRect(0, -w * 0.18, w, w * 0.18, w * 0.04)
+  g.fill()
+  g.stroke()
+  g.restore()
+  const p = pearl()
+  const d = s * 0.15
+  const heap = (spots: readonly (readonly [number, number])[]) => {
+    for (const [dx, dy] of spots) g.drawImage(p, x + dx * w - d / 2, y + dy * w - d / 2, d, d)
+  }
+  heap([[0, -1.18], [-0.16, -1.08], [0.17, -1.08], [-0.3, -0.96], [-0.08, -0.98], [0.12, -0.96], [0.32, -0.94]])
+  g.save()
+  g.translate(x, y)
+  paintCrateBox(g, w, "open")
+  g.restore()
+  heap([[0.62, -0.1], [-0.64, -0.08], [0.78, -0.02]])
 }
 
 /** Pip with a heap of pearls: the away pearls doubled, or taken. */
@@ -552,8 +568,8 @@ function paintDrops(g: CanvasRenderingContext2D, s: number): void {
   }
 }
 
-const EMBER: DragonLook = { body: "#f26a3d", belly: "#ffd08a", wing: "#c8402a", horn: "#fff1c9", feature: "flame" }
-const FROST: DragonLook = { body: "#7fd3f5", belly: "#e9fbff", wing: "#4aa4d6", horn: "#ffffff", feature: "crystal" }
+const EMBER: DragonLook = { id: "ember", body: "#f26a3d", belly: "#ffd08a", wing: "#c8402a", horn: "#fff1c9", feature: "flame" }
+const FROST: DragonLook = { id: "frost", body: "#7fd3f5", belly: "#e9fbff", wing: "#4aa4d6", horn: "#ffffff", feature: "crystal" }
 
 export function paintTwist(g: CanvasRenderingContext2D, s: number, icon: TwistIcon): void {
   if (typeof icon === "number") {
@@ -568,7 +584,7 @@ export function paintTwist(g: CanvasRenderingContext2D, s: number, icon: TwistIc
       paintGeyser(g, s, 0)
       return
     case "visitor":
-      paintDragon(g, s, { body: "#ffcc33", belly: "#fff2b0", wing: "#e6a400", horn: "#ffffff", feature: "gem" }, "wow")
+      paintDragon(g, s, { id: "golden", body: "#ffcc33", belly: "#fff2b0", wing: "#e6a400", horn: "#ffffff", feature: "gem" }, "wow")
       return
     case "rush":
       drawDragon(g, s * 0.34, s * 0.9, s * 0.56, FROST, { f: 1, t: 0.4, mood: "happy", soot: 0, flap: 0, shine: 0, squash: 1 })
@@ -590,6 +606,103 @@ export function paintTwist(g: CanvasRenderingContext2D, s: number, icon: TwistIc
       g.drawImage(p, s * 0.27, s * 0.1, s * 0.46, s * 0.46)
     }
   }
+}
+
+/** What a friend in a nest does, as a picture, so one can be chosen without reading. */
+export function paintPerk(g: CanvasRenderingContext2D, s: number, perk: Perk): void {
+  switch (perk.kind) {
+    case "value": {
+      // The stations it helps, side by side.
+      const n = perk.stations.length
+      const each = n === 1 ? s : s * (n === 2 ? 0.62 : 0.54)
+      perk.stations.forEach((station, k) => {
+        g.save()
+        g.translate(n === 1 ? 0 : (k / (n - 1)) * (s - each), n === 1 ? 0 : k % 2 === 0 ? 0 : s - each)
+        paintStation(g, each, station)
+        g.restore()
+      })
+      return
+    }
+    case "otters":
+      paintOtter(g, s)
+      return
+    case "geyserSpeed": {
+      paintGeyser(g, s, 0)
+      // Two quick arrows up.
+      g.fillStyle = "#ff7a5a"
+      for (const y of [0.1, 0.32]) {
+        g.beginPath()
+        g.moveTo(s * 0.8, s * y)
+        g.lineTo(s * 0.98, s * (y + 0.2))
+        g.lineTo(s * 0.62, s * (y + 0.2))
+        g.closePath()
+        g.fill()
+      }
+      return
+    }
+    case "geyserLump":
+      paintGeyser(g, s, 1)
+      g.fillStyle = "#4fc6e8"
+      for (const [x, y] of [
+        [0.18, 0.22],
+        [0.82, 0.22],
+        [0.12, 0.44],
+        [0.88, 0.44],
+      ] as const) {
+        g.beginPath()
+        g.arc(s * x, s * y, s * 0.08, 0, Math.PI * 2)
+        g.fill()
+      }
+      return
+    case "rush":
+      paintTwist(g, s, "rush")
+      return
+    case "splash":
+      paintDrops(g, s)
+      return
+    case "away":
+      // The moon over a pearl: what comes while the child sleeps.
+      g.fillStyle = "#7f8fd8"
+      g.beginPath()
+      g.arc(s * 0.4, s * 0.4, s * 0.32, 0.25 * Math.PI, 1.45 * Math.PI)
+      g.quadraticCurveTo(s * 0.26, s * 0.44, s * 0.63, s * 0.63)
+      g.fill()
+      g.drawImage(pearl(), s * 0.48, s * 0.48, s * 0.48, s * 0.48)
+      return
+    case "visitors":
+      paintTwist(g, s, "visitor")
+      return
+    case "all":
+      paintTwist(g, s, "pearl")
+      return
+  }
+}
+
+/** What a garden place does, beside its words: tips, guests, a faster line, fireworks. */
+export function paintWingHelp(g: CanvasRenderingContext2D, s: number, kind: string): void {
+  if (kind === "pool") paintTwist(g, s, "rush")
+  else if (kind === "kitchen") paintOtter(g, s)
+  else if (kind === "festival") paintWing(g, s, 5)
+  else if (kind === "well") starShape(g, s / 2, s / 2, s * 0.44, "#f2c03a")
+  else paintTwist(g, s, "pearl")
+}
+
+/** An arrow up: one better. */
+export function paintUp(g: CanvasRenderingContext2D, s: number, color: string): void {
+  g.fillStyle = color
+  g.beginPath()
+  for (const [x, y] of [
+    [0.5, 0.08],
+    [0.9, 0.5],
+    [0.66, 0.5],
+    [0.66, 0.92],
+    [0.34, 0.92],
+    [0.34, 0.5],
+    [0.1, 0.5],
+  ] as const)
+    g.lineTo(x * s, y * s)
+  g.closePath()
+  g.fill()
 }
 
 /** A charm's picture, so it can be chosen without reading. */
@@ -884,24 +997,9 @@ export function paintGoal(g: CanvasRenderingContext2D, s: number, goal: { readon
     case "pip":
       paintDragon(g, s, pip)
       return
-    case "levels": {
-      // An arrow up: anything, one better.
-      g.fillStyle = "#ff7a5a"
-      g.beginPath()
-      for (const [x, y] of [
-        [0.5, 0.08],
-        [0.9, 0.5],
-        [0.66, 0.5],
-        [0.66, 0.92],
-        [0.34, 0.92],
-        [0.34, 0.5],
-        [0.1, 0.5],
-      ] as const)
-        g.lineTo(x * s, y * s)
-      g.closePath()
-      g.fill()
+    case "levels":
+      paintUp(g, s, "#ff7a5a")
       return
-    }
     case "earn":
       paintTwist(g, s, "pearl")
       return
