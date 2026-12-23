@@ -120,7 +120,8 @@ test("a game that takes a held key as one press passes held, though its rounds l
 test("a button drawn again under other words, on a screen that stayed, is tapped fast on purpose and passes double-tap", { timeout: 240_000 }, async () => {
   const report = await runCheck({ gameDir: fixture("double-tap-again"), only: ["double-tap"] })
   assert.deepEqual(report.results[0]?.problems, [])
-  assert.match(report.results[0]?.detail ?? "", /^3 controls tapped twice/)
+  // The three on the title, and the three again behind the first swap, where the button stands at its other height.
+  assert.match(report.results[0]?.detail ?? "", /^6 controls tapped twice/)
   assert.equal(statusOf(report.results[0] as Parameters<typeof statusOf>[0]), "pass")
 })
 
