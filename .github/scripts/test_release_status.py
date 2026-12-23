@@ -19,6 +19,10 @@ HEAD_OF_PUSH = 'b68d85f51ed434349579f3ae3ce983898610c063'
 OLDER = 'c4edc52830ef503d693f98cfceb4bd16e98fa10e'
 # A game fix: it changes arcade/ only, and the api image builds the games.
 GAME = '7cc870192f0e3a1d5b9c4e6f8a0b2d4c6e8f0a1b'
+# Its push run: CI ran the arcade's jobs and `ci-gate`, and no `amp` (GitHub
+# names a skipped `amp` job by its unevaluated expression, so none is listed).
+GAME_PASSED = [('ci-gate', 'success', '2026-12-23T20:58:00Z')]
+GAME_FAILED = [('ci-gate', 'failure', '2026-12-23T20:58:00Z')]
 PROD = 'https://prod.test'
 STAGE = 'https://stage.test'
 
@@ -27,8 +31,8 @@ def commit(sha, subject, date=None):
     return {'sha': sha, 'commit': {'message': subject, 'committer': {'date': date}}}
 
 
-def ci(suite, status='completed'):
-    return {'workflow_runs': [{'name': 'CI', 'check_suite_id': suite, 'status': status}]}
+def ci(suite, status='completed', event='push'):
+    return {'workflow_runs': [{'name': 'CI', 'check_suite_id': suite, 'status': status, 'event': event}]}
 
 
 def checks(*runs):
@@ -54,7 +58,7 @@ def responses(head_run, older_run=None):
         f'repos/corpora-inc/encorpora/commits/{AMP}/pulls': [{'number': 2948, 'merged_at': '2026-12-18T23:02:52Z'}],
         f'repos/corpora-inc/encorpora/commits/{HEAD_OF_PUSH}/pulls': [{'number': 2949, 'merged_at': '2026-12-18T23:02:52Z'}],
         # The queue's run reports `amp-quick`, never `amp`.
-        f'repos/corpora-inc/encorpora/actions/runs?head_sha={AMP}&per_page=20': ci(1),
+        f'repos/corpora-inc/encorpora/actions/runs?head_sha={AMP}&per_page=20': ci(1, event='merge_group'),
         'repos/corpora-inc/encorpora/check-suites/1/check-runs?filter=latest&per_page=100': checks(
             ('amp-quick', 'success', '2026-12-18T22:57:52Z'), ('ci-gate', 'success', '2026-12-18T23:02:38Z')),
         f'repos/corpora-inc/encorpora/actions/runs?head_sha={HEAD_OF_PUSH}&per_page=20': ci(2, head_run[0]),
@@ -115,9 +119,9 @@ def test_a_commit_inside_a_push_is_green_by_the_push_heads_run(tmp_path):
     (('in_progress', checks(('amp', 'in_progress', None))), 'pending: CI running or queued, via b68d85f51ed4, same amp/ arcade/ dynawalla/ trees'),
     (('completed', checks(('amp', 'failure', '2026-12-18T23:30:00Z'), ('ci-gate', 'failure', '2026-12-18T23:31:00Z'))),
      'red: amp failure, ci-gate failure, via b68d85f51ed4, same amp/ arcade/ dynawalla/ trees'),
-    # The head's run passed and skipped `amp`: skipped, never green.
-    (('completed', checks(('amp', 'skipped', None), ('ci-gate', 'success', '2026-12-18T23:31:00Z'))),
-     'skipped: CI skipped amp; the rest passed, via b68d85f51ed4, same amp/ arcade/ dynawalla/ trees'),
+    # The head's run passed and ran no `amp`: skipped, never green.
+    (('completed', checks(('ci-gate', 'success', '2026-12-18T23:31:00Z'))),
+     'skipped: CI ran no amp check; the rest passed, via b68d85f51ed4, same amp/ arcade/ dynawalla/ trees'),
 ])
 def test_the_push_heads_other_verdicts(tmp_path, head_run, verdict):
     status = json.loads(run(tmp_path, responses(head_run), LIVE, '--json'))
@@ -176,31 +180,31 @@ def game_on_top(run_of_game):
 def test_a_commit_that_changes_only_the_arcade_is_a_release(tmp_path):
     # 2026-12-23: three game fixes sat on main behind production, because only
     # commits touching amp/ counted. The images are built from arcade/ too.
-    api = game_on_top(checks(('amp', 'success', '2026-12-23T20:50:00Z'), ('ci-gate', 'success', '2026-12-23T20:58:00Z')))
+    api = game_on_top(checks(*GAME_PASSED))
     status = json.loads(run(tmp_path, api, LIVE, '--json'))
     assert status['main_head'] == GAME
-    assert status['green'] == {'commit': GAME, 'verdict': 'green', 'at': '2026-12-23T20:58:00Z'}
+    assert status['green'] == {'commit': GAME, 'verdict': f'green (amp/ passed in {OLDER[:12]})', 'at': '2026-12-23T20:58:00Z'}
     assert status['prod']['behind_green'] == 1
     text = run(tmp_path, api, LIVE)
     assert 'commits touching amp/ arcade/ dynawalla/' in text
-    assert 'main head     7cc870192f0e  green · Fernpatience: the hint (#3179)' in text
+    assert f'main head     7cc870192f0e  green (amp/ passed in {OLDER[:12]}) · Fernpatience: the hint (#3179)' in text
     assert 'prod is 1 release commits behind main and 1 behind green.' in text
 
 
 def test_a_red_game_on_top_of_a_green_amp_commit_is_not_the_newest_green(tmp_path):
-    api = game_on_top(checks(('amp', 'success', '2026-12-23T20:50:00Z'), ('ci-gate', 'failure', '2026-12-23T20:58:00Z')))
+    api = game_on_top(checks(*GAME_FAILED))
     status = json.loads(run(tmp_path, api, LIVE, '--json'))
     assert status['main_head'] == GAME and status['head_verdict'] == 'red: ci-gate failure'
     assert status['green']['commit'] == OLDER and status['prod']['behind_green'] == 0
 
 
 def test_a_green_game_on_top_of_a_red_amp_commit_is_held(tmp_path):
-    # CI ran no AMP test for the game commit: its `amp` says nothing about the
+    # CI ran no AMP check for the game commit: its run says nothing about the
     # app under it. The poll passes over it, so it is not the newest green.
     older_amp = 'b' * 40
     red = checks(('amp', 'failure', '2026-12-23T20:40:00Z'), ('ci-gate', 'failure', '2026-12-23T20:41:00Z'))
     green = checks(('amp', 'success', '2026-12-02T00:20:00Z'), ('ci-gate', 'success', '2026-12-02T00:30:00Z'))
-    api = game_on_top(checks(('amp', 'success', '2026-12-23T20:50:00Z'), ('ci-gate', 'success', '2026-12-23T20:58:00Z')))
+    api = game_on_top(checks(*GAME_PASSED))
     api['repos/corpora-inc/encorpora/check-suites/3/check-runs?filter=latest&per_page=100'] = red
     api['repos/corpora-inc/encorpora/commits?sha=main&path=amp&per_page=100'] += [commit(older_amp, 'older amp', '2026-12-01T00:00:00Z')]
     api[f'repos/corpora-inc/encorpora/actions/runs?head_sha={older_amp}&per_page=20'] = ci(7)
@@ -213,11 +217,11 @@ def test_a_green_game_on_top_of_a_red_amp_commit_is_held(tmp_path):
 
 def test_a_game_over_an_amp_commit_ci_skipped_is_judged_by_the_amp_commit_before(tmp_path):
     # A film lesson changes amp/ and nothing AMP's checks cover: CI passes and
-    # skips `amp`. It is no release, and it holds no game: the AMP commit
+    # runs no `amp`. It is no release, and it holds no game: the AMP commit
     # before it decides.
     film, older_amp = 'f' * 40, 'b' * 40
     green_game = checks(('amp', 'success', '2026-12-23T20:50:00Z'), ('ci-gate', 'success', '2026-12-23T20:58:00Z'))
-    api = game_on_top(green_game)
+    api = game_on_top(checks(*GAME_PASSED))
     api['repos/corpora-inc/encorpora/commits?sha=main&path=amp&per_page=100'] = [
         commit(film, 'Film: a lesson'), commit(older_amp, 'older amp')]
     api['repos/corpora-inc/encorpora/commits?sha=main&per_page=100'] = [
@@ -225,11 +229,11 @@ def test_a_game_over_an_amp_commit_ci_skipped_is_judged_by_the_amp_commit_before
     api[f'repos/corpora-inc/encorpora/actions/runs?head_sha={film}&per_page=20'] = ci(8)
     api[f'repos/corpora-inc/encorpora/actions/runs?head_sha={film}&event=push&per_page=20'] = ci(8)
     api['repos/corpora-inc/encorpora/check-suites/8/check-runs?filter=latest&per_page=100'] = checks(
-        ('amp', 'skipped', '2026-12-23T20:30:00Z'), ('ci-gate', 'success', '2026-12-23T20:31:00Z'))
+        ('ci-gate', 'success', '2026-12-23T20:31:00Z'))
     api[f'repos/corpora-inc/encorpora/actions/runs?head_sha={older_amp}&per_page=20'] = ci(7)
     api['repos/corpora-inc/encorpora/check-suites/7/check-runs?filter=latest&per_page=100'] = green_game
     status = json.loads(run(tmp_path, api, LIVE, '--json'))
-    assert status['main_head'] == GAME and status['head_verdict'] == 'green'
+    assert status['main_head'] == GAME and status['head_verdict'] == f'green (amp/ passed in {older_amp[:12]})'
     # The AMP commit before the film is red: the game is held by it.
     api['repos/corpora-inc/encorpora/check-suites/7/check-runs?filter=latest&per_page=100'] = checks(
         ('amp', 'failure', '2026-12-23T20:00:00Z'), ('ci-gate', 'failure', '2026-12-23T20:01:00Z'))
@@ -240,7 +244,17 @@ def test_a_game_over_an_amp_commit_ci_skipped_is_judged_by_the_amp_commit_before
     api['repos/corpora-inc/encorpora/commits?sha=main&path=arcade&per_page=100'] = []
     api['repos/corpora-inc/encorpora/commits?sha=main&per_page=100'] = [commit(film, 'Film: a lesson'), commit(older_amp, 'older amp')]
     status = json.loads(run(tmp_path, api, LIVE, '--json'))
-    assert status['main_head'] == film and status['head_verdict'] == 'skipped: CI skipped amp; the rest passed'
+    assert status['main_head'] == film and status['head_verdict'] == 'skipped: CI ran no amp check; the rest passed'
+    assert status['green'] is None
+
+
+def test_the_queues_run_is_never_a_skipped_push(tmp_path):
+    # Every main commit has the queue's run: `amp-quick` and `ci-gate`, no
+    # `amp`. Only a push run that ran no `amp` is skipped; AMP here is inside
+    # a push, and the head's run is still going.
+    api = responses(('in_progress', checks(('amp', 'in_progress', None))))
+    status = json.loads(run(tmp_path, api, LIVE, '--json'))
+    assert status['head_verdict'].startswith('pending: CI running or queued, via b68d85f51ed4')
 
 
 def test_a_game_at_the_head_of_a_push_that_changed_amp_is_green_by_its_own_run(tmp_path):

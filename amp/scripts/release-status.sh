@@ -25,14 +25,16 @@
 # with a push run, if its pull request merged at the same moment and it comes
 # before the next release commit (main's history is linear: same trees):
 #   green (via b68d85f51ed4, same <the listed directories> trees)
-# CI chooses AMP's tests by what a commit changes, so a commit that leaves
-# amp/ alone is green only if the commit that last changed amp/ is green too
-# (by its own run, or by the head of its push, which may be this very commit).
+# CI runs `amp` only for a push that changes what AMP's checks cover. A push
+# run that passed `ci-gate` with no `amp` is `skipped`: CI passed it and said
+# nothing about the app. A commit that leaves amp/ alone (a game) is green
+# when its own run is green or skipped and the commit that last changed amp/
+# is green (by its own run, or by the head of its push):
+#   green (amp/ passed in 5d1c0e77aa01)
 # Otherwise it is held, and the poll passes over it:
 #   held: amp/ last changed in 5d1c0e77aa01, red: amp-core failure
-# An amp/ commit CI passed while skipping `amp` (a film lesson: nothing AMP's
-# checks cover) is `skipped`: no release itself, and it holds nothing. The
-# amp/ commit before it decides.
+# A skipped amp/ commit (a film lesson) is no release itself and holds
+# nothing: the amp/ commit before it decides.
 # A red or pending commit keeps its own verdict.
 set -euo pipefail
 repo=corpora-inc/encorpora
@@ -40,6 +42,8 @@ prod=${AMP_PROD_URL:-https://amp.corpora.inc}
 stage=${AMP_STAGE_URL:-https://amp-stage.corpora.inc}
 scan=${AMP_STATUS_SCAN:-}
 required='["amp", "ci-gate"]'
+# The check CI runs only for a push that changes what AMP's checks cover.
+app_checks='["amp"]'
 format=text
 [ "${1:-}" != --json ] || format=json
 
@@ -109,7 +113,7 @@ later() {
 verdict() {
   local runs suite results collected='[]' skipped=""
   runs=$(api "repos/$repo/actions/runs?head_sha=$1&per_page=20" |
-    jq -c '[.workflow_runs[] | select(.name == "CI") | {suite: .check_suite_id, status}]')
+    jq -c '[.workflow_runs[] | select(.name == "CI") | {suite: .check_suite_id, status, event}]')
   [ "$(jq length <<<"$runs")" -gt 0 ] || { printf 'not run: no CI run\t\n'; return; }
   for suite in $(jq -r '.[].suite' <<<"$runs"); do
     results=$(api "repos/$repo/check-suites/$suite/check-runs?filter=latest&per_page=100" |
@@ -119,21 +123,25 @@ verdict() {
       'map(select(.result == "success") | .name) | unique == ($required | sort)' <<<"$results" > /dev/null; then
       printf 'green\t%s\n' "$(jq -r 'map(.at) | max' <<<"$results")"; return
     fi
-    # CI passed and skipped a required check: it judged that the commit
-    # changes nothing the check covers.
-    [ -n "$skipped" ] || skipped=$(jq -r --argjson required "$required" '
-      if (map(select(.result == "success" or .result == "skipped") | .name) | unique) == ($required | sort) and any(.[]; .result == "success")
-      then map(select(.result == "skipped") | .name) | unique | join(", ") else "" end' <<<"$results")
+    # A finished push run that passed every other required check and ran no
+    # `amp` (GitHub names a skipped `amp` job otherwise, so it is absent): CI
+    # judged that the push changes nothing AMP's checks cover. The queue's run
+    # never counts: it reports `amp-quick`.
+    [ -n "$skipped" ] || [ "$(jq -r --arg s "$suite" '.[] | select((.suite | tostring) == $s) | "\(.event) \(.status)"' <<<"$runs")" != "push completed" ] ||
+      skipped=$(jq -r --argjson required "$required" --argjson app "$app_checks" '
+        if (map(select(.result == "success") | .name) | unique) == ($required - $app | sort)
+          and all(.[]; .result == "success" or .result == "skipped")
+        then map(.at // empty) | max // "-" else "" end' <<<"$results")
     collected=$(jq -c --argjson more "$results" '. + $more' <<<"$collected")
   done
   jq -r --argjson runs "$runs" --arg skipped "$skipped" '
     map(select(.result | IN("failure", "timed_out", "startup_failure", "action_required"))
       | "\(.name) \(.result | gsub("_"; " "))") | unique as $failed
-    | if ($failed | length) > 0 then "red: \($failed | join(", "))"
+    | if ($failed | length) > 0 then "red: \($failed | join(", "))\t"
       elif any($runs[]; .status != "completed") or any(.[]; .result | IN("queued", "in_progress", "pending", "waiting", "requested"))
-        then "pending: CI running or queued"
-      elif $skipped != "" then "skipped: CI skipped \($skipped); the rest passed"
-      else "not run: cancelled, skipped or superseded" end | . + "\t"' <<<"$collected"
+        then "pending: CI running or queued\t"
+      elif $skipped != "" then "skipped: CI ran no amp check; the rest passed\t\($skipped | if . == "-" then "" else . end)"
+      else "not run: cancelled, skipped or superseded\t" end' <<<"$collected"
 }
 # merged <sha>: when its pull request merged. pushed <sha>: CI ran for a push of it.
 merged() { api "repos/$repo/commits/$1/pulls" | jq -r 'map(select(.merged_at))[0].merged_at // empty'; }
@@ -144,17 +152,23 @@ app_under() {
   jq -r --arg s "$1" '([.[].sha] | index($s)) as $i
     | if $i == null then empty else [.[$i:][] | select(.app) | .sha][0:10][] end' <<<"$commits"
 }
-# judge <sha>: judge_own, and a green commit that leaves this directory alone
-# is held unless the commit that last changed it is green (one CI skipped
-# passes the question to the commit before it).
+# judge <sha>: judge_own; and a commit that leaves this directory alone, its
+# own run green or skipped, is green when the commit that last changed this
+# directory is green, and held otherwise (a skipped one passes the question
+# to the commit before it). A commit that changes this directory keeps its
+# own verdict: skipped is no release.
 judge() {
   local own under other
   own=$(judge_own "$1")
-  if [[ $own != green* ]]; then echo "$own"; return; fi
+  if [[ $own != green* && $own != skipped* ]]; then echo "$own"; return; fi
   for under in $(app_under "$1"); do
     if [ "$under" = "$1" ]; then echo "$own"; return; fi
     other=$(judge_own "$under" app)
-    if [[ $other == green* ]]; then echo "$own"; return; fi
+    if [[ $other == green* ]]; then
+      if [[ $own == green* ]]; then echo "$own"
+      else printf 'green (%s/ passed in %s)\t%s\n' "$app" "${under:0:12}" "${own#*$'\t'}"; fi
+      return
+    fi
     [[ $other == skipped* ]] && continue
     printf 'held: %s/ last changed in %s, %s\t\n' "$app" "${under:0:12}" "${other%%$'\t'*}"; return
   done
@@ -174,7 +188,7 @@ judge_own() {
     other=$(verdict "$standin")
     [[ $other == "not run"* ]] && break
     if [[ $other == green$'\t'* ]]; then printf 'green (via %s, %s)\t%s\n' "${standin:0:12}" "$same" "${other#*$'\t'}"
-    else printf '%s, via %s, %s\t\n' "${other%%$'\t'*}" "${standin:0:12}" "$same"; fi
+    else printf '%s, via %s, %s\t%s\n' "${other%%$'\t'*}" "${standin:0:12}" "$same" "${other#*$'\t'}"; fi
     return
   done
   echo "$own"

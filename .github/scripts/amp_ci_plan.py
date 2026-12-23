@@ -80,26 +80,6 @@ ARCADE_TESTS = dict(core=['tests/no-dynawalla.test.ts', 'tests/rewards-shelf.tes
                     database=['tests/rewards-games.integration.ts'])
 
 
-# The directories the release images are built from, one per line. The deploy
-# poll releases the newest green commit that touches any of them, and green
-# needs a successful check named `amp` (amp/docs/deployment.md, "Releases").
-# So a change under one of them outside amp/ (a game in arcade/) makes `amp`
-# report, selecting no AMP check: that directory's own jobs report into
-# ci-gate, which the poll requires too. Without it `amp` is skipped on such a
-# commit, it is never green, and it waits for the next change to amp/.
-RELEASE_INPUTS = 'amp/release-inputs.txt'
-RELEASE_REASON = 'Release image input outside amp/; `amp` reports so the poll can release it'
-
-
-def release_inputs(root=ROOT):
-    """The listed directories, in order. Every reader parses the file this way."""
-    path = Path(root) / RELEASE_INPUTS
-    if not path.is_file():
-        return ()
-    lines = (line.split('#', 1)[0].strip() for line in path.read_text().splitlines())
-    return tuple(line for line in lines if line)
-
-
 FILM_MANIFEST = 'amp/src/content/films/manifest.json'
 FILM_MANIFEST_TEST = 'tests/lesson-films.test.ts'
 # The frontend architecture ratchet (amp/AGENTS.md, "Frontend architecture"):
@@ -396,8 +376,6 @@ def plan(paths, root=ROOT, full=False, quick=False):
     if full:
         broad('Full validation requested or comparison base unavailable')
     entries = browser_entries(root)
-    beside = tuple(name + '/' for name in release_inputs(root) if name != 'amp')
-    rides = False
     for path in paths:
         # Git quotes unusual names. Never mistake an unparsed name for an
         # unrelated file, or interpolate filenames into shell commands.
@@ -416,7 +394,6 @@ def plan(paths, root=ROOT, full=False, quick=False):
                 targeted[lane].extend(names)
             path = ARCADE_COPY + path.removeprefix(ARCADE_KIT).removeprefix(ARCADE_COPY)
         if not path.startswith('amp/'):
-            rides |= path.startswith(beside)
             continue
         # The published lesson films: data that src/content/lesson-films.ts
         # reads, and whose own test checks every entry. The app bundles it
@@ -522,11 +499,6 @@ def plan(paths, root=ROOT, full=False, quick=False):
             reasons.append('Shared runtime or server code')
             continue
         broad('Unknown, shared helper, fixture, configuration, or removed entrypoint: ' + path)
-    # Whether AMP's own code, tests or documents changed: the quick checks
-    # below are for those, not for a game that only rides in the image.
-    amp_changed = bool(reasons)
-    if rides:
-        reasons.append(RELEASE_REASON)
     result['affected'] = bool(reasons)
     # PRs and queue candidates prove compilation, stable contracts and changed
     # tests. Broad regression suites run asynchronously on main; protected
@@ -541,7 +513,7 @@ def plan(paths, root=ROOT, full=False, quick=False):
             changed['core'].append(RATCHET_TEST)
         # Source-artifact completeness is cheap enough for every AMP PR and
         # queue candidate, including oracle-, test- and documentation-only edits.
-        if amp_changed:
+        if result['affected']:
             changed['core'].append(COMPLETENESS_TEST)
         if any(p.startswith('amp/migrations/') for p in paths):
             changed['core'].append(MIGRATION_NAMES_TEST)
@@ -559,7 +531,7 @@ def plan(paths, root=ROOT, full=False, quick=False):
             if missing:
                 raise ValueError('A required quick-check test is missing: ' + ', '.join(missing))
             result[name] = changed[name]
-        if amp_changed:
+        if result['affected']:
             reasons.append('Fast PR/queue checks; broad regression runs on main')
     for name in ('core', 'database', 'browser_scripts'):
         result[name] = sorted(set(result[name]))

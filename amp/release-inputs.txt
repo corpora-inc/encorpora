@@ -4,9 +4,9 @@
 #
 #   - the deploy poll (outside this repository) reads this file from main and
 #     releases the newest green commit that touches one of them;
-#   - CI reports `amp` on such a commit, so it can be green
-#     (.github/scripts/amp_ci_plan.py);
-#   - scripts/release-status.sh counts the same commits.
+#   - scripts/release-status.sh counts the same commits;
+#   - the hosting pipeline refuses to build a commit whose list names a
+#     directory it does not give the build.
 #
 # Add a directory here in the change that first gives it to the image build
 # (docs/deployment.md, "Releases"). tests/release-inputs.test.ts holds the
