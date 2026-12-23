@@ -10,6 +10,7 @@ export type Finding = {
     | "horizontal-overflow"
     | "small-target"
     | "truncated-text"
+    | "cut-formula"
     | "mid-word-wrap"
     | "tiny-text"
     | "covered-control"
@@ -605,6 +606,26 @@ export async function probe(page: Page): Promise<Finding[]> {
           detail: `hint covers the problem: ${Math.round(r.height)}px tall`,
         });
     }
+    // A formula in a choice is whole: a typeset formula breaks only at its
+    // relations, so in a column too narrow for it the option's edge cuts it
+    // (a list of decimals with its last number sliced off).
+    for (const root of roots)
+      for (const option of root.querySelectorAll(".choice-option")) {
+        if (!visible(option)) continue;
+        const box = option.getBoundingClientRect();
+        for (const formula of option.querySelectorAll(".katex-html")) {
+          const r = formula.getBoundingClientRect();
+          if (r.right > box.right + 1 || r.left < box.left - 1) {
+            found.push({
+              kind: "cut-formula",
+              selector: name(option),
+              text: text(option),
+              detail: `formula ${Math.round(r.left)}..${Math.round(r.right)} in option ${Math.round(box.left)}..${Math.round(box.right)}`,
+            });
+            break;
+          }
+        }
+      }
     // Figures fit their column and keep labels legible.
     for (const root of roots)
       for (const svg of root.querySelectorAll("svg")) {

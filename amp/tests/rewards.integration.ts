@@ -2044,6 +2044,33 @@ test(
         client.release();
       }
     };
+    /** Four answers a day for two years, copied from one the learner gave,
+     * and the planner's statistics on them: inside `recording`'s transaction,
+     * so its rollback takes the rows and the column statistics back. A bulk
+     * writer numbers its own answers and skips the rollups (0113). */
+    const yearsOfAnswers = async (
+      client: PoolClient,
+      learnerId: string,
+      attemptId: string,
+    ) => {
+      await client.query("SET LOCAL amp.bulk_answers='deferred'");
+      await client.query(
+        `INSERT INTO amp_instances(id,learner_id,content,created_at)
+         SELECT 'past-'||n||'-'||i.id,i.learner_id,i.content,i.created_at-n*interval '6 hours'
+         FROM amp_attempts a JOIN amp_instances i ON i.id=a.problem_id,generate_series(1,2920) n
+         WHERE a.id=$1 AND a.learner_id=$2`,
+        [attemptId, learnerId],
+      );
+      const { rowCount } = await client.query(
+        `INSERT INTO amp_attempts(id,learner_id,problem_id,request_id,outcome,created_at,evidence_sequence)
+         SELECT 'past-'||n||'-'||id,learner_id,'past-'||n||'-'||problem_id,'past-'||n||'-'||request_id,
+           outcome,created_at-n*interval '6 hours',nextval('amp_attempt_evidence_sequence')
+         FROM amp_attempts,generate_series(1,2920) n WHERE id=$1 AND learner_id=$2`,
+        [attemptId, learnerId],
+      );
+      assert.equal(rowCount, 2920);
+      await client.query("ANALYZE amp_instances,amp_attempts");
+    };
     const afterPractice = (classId: string, answers: number) =>
       db.query(
         "UPDATE amp_reward_class_settings SET market_opens='after-practice',practice_answers=$2 WHERE class_id=$1",
@@ -2076,9 +2103,11 @@ test(
               correct: true,
               source: "app",
             });
-            // A small table: say what the plan is with an index, as a
-            // learner with years of answers gets.
-            await client.query("SET LOCAL enable_seqscan=off");
+            // Plan as for a learner with years of answers. With the test's
+            // few, every index that starts with the learner costs the same,
+            // and the planner's pick changes once autovacuum has analyzed
+            // the table.
+            await yearsOfAnswers(client, ro.learnerId, attempt.id);
             const out: { text: string; plan: unknown }[] = [];
             for (const { text, values } of seen)
               if (text.includes("FROM amp_attempts"))

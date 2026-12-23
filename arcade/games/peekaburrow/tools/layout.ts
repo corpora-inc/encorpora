@@ -17,7 +17,10 @@ const playing = (w: Walk) => w.see(".hud:not([hidden])")
 const carded = (w: Walk, kind: string) => w.see(`.screen.result .card.${kind}`, 120)
 
 await walkGame({ dir: new URL("..", import.meta.url), name: "layout", query: "remaining=3000&balance=700", marks, loose }, async (w) => {
+  // Titles, lines and what is new come by chance: each card is looked at with the longest it can say.
+  const longest = () => w.test("T.longest()")
   await w.see(".screen.home .play")
+  await longest()
   await w.sweep("title, first")
   await w.tap(".screen.home .play")
   await playing(w)
@@ -38,6 +41,7 @@ await walkGame({ dir: new URL("..", import.meta.url), name: "layout", query: "re
 
   // Some twenty visits in.
   await w.seed(twentieth())
+  await longest()
   await w.sweep("title, twentieth")
   await w.tap(".tile.hills")
   await w.see(".screen.hills")

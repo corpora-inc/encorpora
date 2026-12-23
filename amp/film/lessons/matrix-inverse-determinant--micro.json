@@ -1,0 +1,871 @@
+{
+  "id": "matrix-inverse-determinant--micro",
+  "title": "Find the inverse",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "points": {},
+        "parts": [
+          {
+            "id": "A",
+            "matrix": [
+              [
+                "2",
+                "-2"
+              ],
+              [
+                "1",
+                "1"
+              ]
+            ],
+            "name": "A",
+            "start": true
+          },
+          {
+            "id": "X",
+            "matrix": [
+              [
+                "?",
+                "?"
+              ],
+              [
+                "?",
+                "?"
+              ]
+            ],
+            "name": "A^{-1}"
+          },
+          {
+            "id": "I",
+            "matrix": [
+              [
+                "1",
+                "0"
+              ],
+              [
+                "0",
+                "1"
+              ]
+            ],
+            "name": "I",
+            "op": "="
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Find the inverse of matrix *A*: the matrix that undoes *A*.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "problem",
+              "text": "Find the inverse of $A=\\begin{bmatrix}2&-2\\\\1&1\\end{bmatrix}$"
+            },
+            {
+              "do": "highlight",
+              "target": "A",
+              "at": "matrix",
+              "until": "undoes"
+            },
+            {
+              "do": "show",
+              "target": "X",
+              "at": "inverse"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "*A* times its inverse is the identity: ones on the main diagonal, top left to bottom right, and zeros elsewhere.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "show",
+              "target": "I",
+              "at": "identity"
+            },
+            {
+              "do": "highlight",
+              "target": "I.main",
+              "at": "ones",
+              "until": "zeros"
+            },
+            {
+              "do": "highlight",
+              "target": "I.off",
+              "at": "zeros"
+            },
+            {
+              "do": "text",
+              "text": "Identity $I$: 1s on the main diagonal, 0s elsewhere.",
+              "at": "identity"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "*I* is like the number one: one fifth undoes five, since five times one fifth is one.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "write",
+              "tex": "5\\cdot\\tfrac{1}{5}=1",
+              "at": "five",
+              "nth": 2,
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "I",
+              "at": "I",
+              "until": "fifth"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "points": {},
+        "parts": [
+          {
+            "id": "A",
+            "matrix": [
+              [
+                "2",
+                "-2"
+              ],
+              [
+                "1",
+                "1"
+              ]
+            ],
+            "name": "A",
+            "start": true
+          },
+          {
+            "id": "P",
+            "matrix": [
+              [
+                "2",
+                "-2"
+              ],
+              [
+                "1",
+                "1"
+              ]
+            ],
+            "name": "P",
+            "op": "\\to"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Build a partner *P* that, times *A*, gives nearly the identity. Start from a copy.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "A=\\begin{bmatrix}2&-2\\\\1&1\\end{bmatrix}"
+            },
+            {
+              "do": "text",
+              "text": "Build a partner $P$.",
+              "at": "partner"
+            },
+            {
+              "do": "show",
+              "target": "P",
+              "at": "copy"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The two and the one on the main diagonal trade places.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "P.main",
+              "ink": "warm",
+              "at": "two",
+              "until": "trade"
+            },
+            {
+              "do": "swap",
+              "target": "P.main",
+              "at": "trade",
+              "dur": 1.4
+            },
+            {
+              "do": "text",
+              "text": "Main diagonal: swap.",
+              "at": "trade"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The other two stay put and switch signs: negative two becomes two, one becomes negative one.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "P.off",
+              "ink": "blue",
+              "at": "other",
+              "until": "switch"
+            },
+            {
+              "do": "negate",
+              "target": "P.off",
+              "at": "switch",
+              "dur": 1.2
+            },
+            {
+              "do": "text",
+              "text": "Other diagonal: switch signs.",
+              "at": "switch"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "points": {},
+        "parts": [
+          {
+            "id": "A",
+            "matrix": [
+              [
+                "2",
+                "-2"
+              ],
+              [
+                "1",
+                "1"
+              ]
+            ],
+            "name": "A",
+            "start": true
+          },
+          {
+            "id": "P",
+            "matrix": [
+              [
+                "1",
+                "2"
+              ],
+              [
+                "-1",
+                "2"
+              ]
+            ],
+            "name": "P",
+            "start": true
+          },
+          {
+            "id": "AP",
+            "matrix": {
+              "of": [
+                "A",
+                "P"
+              ]
+            },
+            "name": "AP",
+            "cross": true,
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now multiply *A* by *P*: a row times a column, pair by pair, then add. Top row, right column: two times two is four, and negative two times two is negative four. They cancel to zero.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "A=\\begin{bmatrix}2&-2\\\\1&1\\end{bmatrix}"
+            },
+            {
+              "do": "write",
+              "tex": "2\\cdot2+(-2)\\cdot2=0",
+              "at": "cancel"
+            },
+            {
+              "do": "multiply",
+              "target": [
+                "A.row.1",
+                "P.col.2"
+              ],
+              "into": "AP.1.2",
+              "at": "Top",
+              "products": [
+                "four",
+                "four"
+              ],
+              "sum": "zero"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Same size, opposite signs. That is what the swap and the sign switch were for.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "text",
+              "text": "Same size, opposite signs.",
+              "at": "Same"
+            },
+            {
+              "do": "highlight",
+              "target": "P.2.2",
+              "ink": "warm",
+              "at": "swap",
+              "until": "sign"
+            },
+            {
+              "do": "highlight",
+              "target": "P.1.2",
+              "ink": "blue",
+              "at": "sign"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Bottom row, left column: one times one, plus one times negative one. Zero again.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "multiply",
+              "target": [
+                "A.row.2",
+                "P.col.1"
+              ],
+              "into": "AP.2.1",
+              "at": "Bottom",
+              "sum": "Zero"
+            },
+            {
+              "do": "write",
+              "tex": "1\\cdot1+1\\cdot(-1)=0",
+              "at": "Zero",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now the main diagonal. Two times one, plus negative two times negative one, is four.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "multiply",
+              "target": [
+                "A.row.1",
+                "P.col.1"
+              ],
+              "into": "AP.1.1",
+              "at": "Two",
+              "sum": "four"
+            },
+            {
+              "do": "write",
+              "tex": "2\\cdot1+(-2)(-1)=4",
+              "at": "four",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "One times two, plus one times two, is four again.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "multiply",
+              "target": [
+                "A.row.2",
+                "P.col.2"
+              ],
+              "into": "AP.2.2",
+              "at": "One",
+              "sum": "four"
+            },
+            {
+              "do": "write",
+              "tex": "1\\cdot2+1\\cdot2=4",
+              "at": "four",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So *A* times *P* is four times the identity.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear",
+              "at": "identity"
+            },
+            {
+              "do": "write",
+              "tex": "AP=\\begin{bmatrix}4&0\\\\0&4\\end{bmatrix}=4I",
+              "at": "identity"
+            },
+            {
+              "do": "highlight",
+              "target": "AP.main",
+              "ink": "warm",
+              "at": "four",
+              "hold": 1
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "That four is the determinant of *A*: the main diagonal's product minus the other diagonal's. Two times one, minus negative two times one, is four.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\begin{vmatrix}a&b\\\\c&d\\end{vmatrix}=ad-bc",
+              "at": "determinant",
+              "fresh": true
+            },
+            {
+              "do": "multiply",
+              "target": [
+                "A.main",
+                "A.off"
+              ],
+              "at": "Two",
+              "products": [
+                "Two",
+                "negative"
+              ],
+              "sum": "four"
+            },
+            {
+              "do": "write",
+              "tex": "\\det A=2\\cdot1-(-2)\\cdot1=4",
+              "at": "four",
+              "nth": 2,
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So divide *P* by four, and the fours in the product become ones.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "hide",
+              "target": "A.work",
+              "at": "divide"
+            },
+            {
+              "do": "divide",
+              "target": "P",
+              "by": "4",
+              "at": "divide",
+              "dur": 1.2
+            },
+            {
+              "do": "divide",
+              "target": "AP",
+              "by": "4",
+              "at": "ones",
+              "dur": 1.2
+            },
+            {
+              "do": "clear",
+              "at": "ones"
+            },
+            {
+              "do": "write",
+              "tex": "A\\cdot\\tfrac{1}{4}P=I",
+              "at": "ones",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "That is the inverse. Top row: one fourth, one half. Bottom row: negative one fourth, one half.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "answer",
+              "tex": "A^{-1}=\\begin{bmatrix}\\phantom{-}\\frac{1}{4}&\\ \\frac{1}{2}\\,\\\\[8pt]-\\frac{1}{4}&\\ \\frac{1}{2}\\,\\end{bmatrix}",
+              "at": "inverse"
+            },
+            {
+              "do": "highlight",
+              "target": "P",
+              "ink": "warm",
+              "at": "Top"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "points": {},
+        "parts": [
+          {
+            "id": "B",
+            "matrix": [
+              [
+                "-4",
+                "-3"
+              ],
+              [
+                "8",
+                "6"
+              ]
+            ],
+            "name": "B",
+            "start": true
+          },
+          {
+            "id": "Q",
+            "matrix": [
+              [
+                "-4",
+                "-3"
+              ],
+              [
+                "8",
+                "6"
+              ]
+            ],
+            "name": "\\text{partner}",
+            "op": "\\to",
+            "start": true
+          },
+          {
+            "id": "BQ",
+            "matrix": [
+              [
+                "0",
+                "0"
+              ],
+              [
+                "0",
+                "0"
+              ]
+            ],
+            "name": "B\\cdot\\text{partner}",
+            "op": "\\quad",
+            "later": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now *B*. Does it have an inverse? Swap and switch to build its partner.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "Find the inverse of $B=\\begin{bmatrix}-4&-3\\\\8&6\\end{bmatrix}$"
+            },
+            {
+              "do": "text",
+              "text": "Partner: swap, then switch.",
+              "at": "Swap"
+            },
+            {
+              "do": "swap",
+              "target": "Q.main",
+              "at": "Swap",
+              "dur": 1.3
+            },
+            {
+              "do": "negate",
+              "target": "Q.off",
+              "at": "switch",
+              "dur": 1.1
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Any matrix times its partner is its determinant times *I*. For *B*, negative four times six, minus negative three times eight, is negative twenty-four plus twenty-four: zero.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "write",
+              "tex": "B\\cdot\\text{partner}=(\\det B)\\,I",
+              "at": "Any",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "B.main",
+              "ink": "warm",
+              "at": "For",
+              "until": "negative"
+            },
+            {
+              "do": "multiply",
+              "target": [
+                "B.main",
+                "B.off"
+              ],
+              "at": "negative",
+              "products": [
+                "negative",
+                "minus"
+              ],
+              "sum": "zero"
+            },
+            {
+              "do": "write",
+              "tex": "(-4)(6)-(-3)(8)",
+              "at": "negative",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "=-24+24=0",
+              "at": "twenty-four"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So *B* times its partner is all zeros. Undo *B* with an inverse, and the partner itself would be all zeros. It is not, so *B* has no inverse.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "BQ",
+                "BQ.entries"
+              ],
+              "at": "zeros"
+            },
+            {
+              "do": "highlight",
+              "target": "Q",
+              "ink": "warm",
+              "at": "partner",
+              "nth": 2,
+              "until": "It"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{No inverse}",
+              "at": "no"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "points": {},
+        "parts": [
+          {
+            "id": "K",
+            "matrix": [
+              [
+                "k",
+                "-5"
+              ],
+              [
+                "2",
+                "2"
+              ]
+            ],
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "For which *k* is there no inverse? When the determinant is zero: any other can be divided out.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "For which $k$ does $\\begin{bmatrix}k&-5\\\\2&2\\end{bmatrix}$ have no inverse?"
+            },
+            {
+              "do": "text",
+              "text": "No inverse when the determinant is 0.",
+              "at": "when"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "*k* times two, minus negative five times two, is two *k* plus ten.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "multiply",
+              "target": [
+                "K.main",
+                "K.off"
+              ],
+              "at": "times",
+              "products": [
+                "times",
+                "minus"
+              ],
+              "sum": "plus"
+            },
+            {
+              "do": "write",
+              "tex": "2k-(-5)(2)=2k+10",
+              "at": "plus",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Set two *k* plus ten equal to zero. Subtract ten and divide by two: *k* is negative five.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "write",
+              "tex": "2k+10=0",
+              "at": "Set",
+              "fresh": true
+            },
+            {
+              "do": "answer",
+              "tex": "k=-5",
+              "at": "negative"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "points": {},
+        "parts": [
+          {
+            "id": "G",
+            "matrix": [
+              [
+                "a",
+                "b"
+              ],
+              [
+                "c",
+                "d"
+              ]
+            ],
+            "name": "A",
+            "start": true
+          },
+          {
+            "id": "H",
+            "matrix": [
+              [
+                "a",
+                "b"
+              ],
+              [
+                "c",
+                "d"
+              ]
+            ],
+            "name": "\\text{partner}",
+            "op": "\\to",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Three words: swap, switch, divide. Swap the main diagonal, switch the other's signs, and divide by the determinant, *a* times *d* minus *b* times *c*.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Three words: swap, switch, divide.",
+              "at": "Three"
+            },
+            {
+              "do": "clear",
+              "at": "divide",
+              "nth": 2
+            },
+            {
+              "do": "header",
+              "tex": "A^{-1}=\\frac{1}{ad-bc}\\begin{bmatrix}d&-b\\\\-c&a\\end{bmatrix}",
+              "label": "Swap, switch, divide",
+              "at": "divide",
+              "nth": 2
+            },
+            {
+              "do": "swap",
+              "target": "H.main",
+              "at": "Swap",
+              "nth": 2,
+              "dur": 1.3
+            },
+            {
+              "do": "negate",
+              "target": "H.off",
+              "at": "switch",
+              "nth": 2,
+              "dur": 1.1
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "If the determinant is zero, there is no inverse.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "write",
+              "tex": "ad-bc=0\\ \\Rightarrow\\ \\text{no inverse}",
+              "at": "zero",
+              "fresh": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

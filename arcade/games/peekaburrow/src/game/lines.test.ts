@@ -14,3 +14,19 @@ test("lines are many, short enough for a small phone, and do not come back soon"
     last = [...last, l].slice(-8)
   }
 })
+
+test("asked for the longest, a card says it every time; else never the same twice running", () => {
+  const lines = new Lines()
+  const some = Array.from({ length: 40 }, () => lines.title())
+  lines.longest = true
+  const most = lines.title()
+  assert.equal(lines.title(), most)
+  assert.ok(some.every((t) => t.length <= most.length))
+  assert.ok(lines.gold().length > 20 && lines.onCard("moonwit", "lost").length > 20)
+  lines.longest = false
+  for (let i = 0, last = ""; i < 60; i++) {
+    const next = lines.title()
+    assert.notEqual(next, last)
+    last = next
+  }
+})

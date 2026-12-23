@@ -37,7 +37,7 @@ import {
 } from "../math/engine";
 import { skills } from "../curriculum/catalog";
 import { gameContextSchema } from "../rewards/game-context.js";
-import { servableProblem } from "./servable-problem";
+import { servableChoice } from "./servable-problem";
 import {
   ApiError,
   type LearnerTransaction,
@@ -129,6 +129,8 @@ export type BatchInput = z.infer<typeof batchInputSchema>;
 export type ServeOptions = {
   development?: boolean;
   practicePolicy?: PracticePolicy;
+  /** The generator, for a test of a type that throws. Absent, the engine's. */
+  generate?: typeof generateProblemFor;
 };
 
 /** The next problems for a learner (`learnerKey`: their id, or a visit's),
@@ -232,15 +234,21 @@ export async function serveBatch(
   const selectionPolicy =
     sat?.policy ?? options.practicePolicy ?? DEFAULT_PRACTICE_POLICY;
   let levelNow: Frontier | undefined;
-  const selected = focused
-    ? Array.from({ length: count }, () => ({
-        template: focused,
-        reason: "focus",
-        strand:
-          skills.find((skill) => skill.id === focused.skillId)?.strand ??
-          "math",
-      }))
-    : planMixedPractice({
+  const focusChoice = (template: (typeof templates)[number]) => ({
+    template,
+    reason: "focus",
+    strand:
+      skills.find((skill) => skill.id === template.skillId)?.strand ?? "math",
+  });
+  // Everything the planner reads for this request, apart from the pool, the
+  // number of problems and the seed: a type that cannot be served is planned
+  // around from the same state (`another`, below).
+  const planning: Omit<
+    Parameters<typeof planMixedPractice>[0],
+    "templates" | "count" | "seed"
+  > | null = focused
+    ? null
+    : {
         policy: selectionPolicy,
         curriculumGoals: input.recoveryStrand
           ? undefined
@@ -248,14 +256,11 @@ export async function serveBatch(
               satMathFocus,
               focusSkillId: practice.focusSkillId,
             }),
-        templates: practicePool,
         skills,
         attempts: await tx.recentAttempts(),
         evidence: await tx.skillEvidence(),
         frontier: (levelNow = await tx.frontier()),
         skips: await tx.recentSkips(),
-        count,
-        seed: randomUUID(),
         learnerKey: learnerId,
         // A skill someone chose, or SAT practice, is not held to the
         // grades the learner has covered.
@@ -271,23 +276,79 @@ export async function serveBatch(
           (practicePool === mixedPool && !focusedPool.length)
             ? workbookTemplateIds(await tx.recentWorkbooks())
             : undefined,
-      });
+      };
+  const selected: (
+    | ReturnType<typeof planMixedPractice>[number]
+    | ReturnType<typeof focusChoice>
+  )[] = planning
+    ? planMixedPractice({
+        ...planning,
+        templates: practicePool,
+        count,
+        seed: randomUUID(),
+      })
+    : Array.from({ length: count }, () => focusChoice(focused!));
   // The frontier was computed for planning; every learner's level for
   // today is stored from it, with no second replay.
   if (levelNow) await tx.saveLevelDay(levelNow);
   const saved: SavedProblem[] = [];
   const problems: PublicProblem[] = [];
   const hints: Record<string, ProblemHint> = {};
-  for (const choice of selected) {
-    const problem: SavedProblem = servableProblem(choice.template.id, (seed) =>
-      generateProblemFor(
-        choice.template.id,
-        seed,
-        input.figureCapabilities,
-        undefined,
-        input.responseCapabilities,
-      ),
+  const generate = options.generate ?? generateProblemFor;
+  // Types found unservable while filling this request: not drawn again.
+  const unservable = new Set<string>();
+  for (const [index, planned] of selected.entries()) {
+    // A type whose generator throws or breaks the problem contract on every
+    // draw gives way to another: the planner's next choice from the same
+    // state without it, or for a type someone chose, another of its skill.
+    // The learner never sees the fault; the log has the type and the seeds.
+    const { choice, problem: drawn } = servableChoice(
+      planned,
+      (chosen, seed) =>
+        generate(
+          chosen.template.id,
+          seed,
+          input.figureCapabilities,
+          undefined,
+          input.responseCapabilities,
+        ),
+      (broken) => {
+        if (!planning) {
+          const sibling = supported.find(
+            (t) => t.skillId === planned.template.skillId && !broken.has(t.id),
+          );
+          return sibling && focusChoice(sibling);
+        }
+        // The narrowest pool the planner will serve from: this request's
+        // (one area after a skip, a held skill), then the learner's mix (SAT
+        // practice stays SAT), then everything the client can draw: a held
+        // skill may have no other type the planner serves this learner yet.
+        // Each pool first without what the batch already holds.
+        const taken = new Set(selected.map((entry) => entry.template.id));
+        const pools = [practicePool, mixedPool, supported]
+          .filter((pool, i, all) => all.indexOf(pool) === i)
+          .map((pool) => pool.filter((t) => !broken.has(t.id)));
+        for (const pool of pools.flatMap((pool) => [
+          pool.filter((t) => !taken.has(t.id)),
+          pool,
+        ])) {
+          const [next] = pool.length
+            ? planMixedPractice({
+                ...planning,
+                templates: pool,
+                count: 1,
+                seed: randomUUID(),
+              })
+            : [];
+          if (next) return next;
+        }
+        return undefined;
+      },
+      undefined,
+      unservable,
     );
+    selected[index] = choice;
+    const problem: SavedProblem = drawn;
     problem.public = responseForClient(
       problem.public,
       input.responseCapabilities,
@@ -303,7 +364,12 @@ export async function serveBatch(
       practiceFingerprint: selectionPolicy.fingerprint,
       ...("selection" in choice ? { trace: choice.selection } : {}),
       epoch: practice.epoch,
-      focusSkillId: practice.focusSkillId,
+      // A problem served in place of a broken type from outside the held
+      // skill was not chosen by anyone.
+      focusSkillId:
+        choice !== planned && choice.template.skillId !== practice.focusSkillId
+          ? null
+          : practice.focusSkillId,
     };
     saved.push(problem);
     problems.push(problem.public);

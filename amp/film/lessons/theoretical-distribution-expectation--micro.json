@@ -1,0 +1,2260 @@
+{
+  "id": "theoretical-distribution-expectation--micro",
+  "title": "What is this dice game worth?",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -1.1,
+          -6.3,
+          6.3,
+          1.1
+        ],
+        "points": {
+          "T": [
+            0,
+            0
+          ],
+          "C1": [
+            0.5,
+            0.45
+          ],
+          "C2": [
+            1.5,
+            0.45
+          ],
+          "C3": [
+            2.5,
+            0.45
+          ],
+          "C4": [
+            3.5,
+            0.45
+          ],
+          "C5": [
+            4.5,
+            0.45
+          ],
+          "C6": [
+            5.5,
+            0.45
+          ],
+          "R1": [
+            -0.45,
+            -0.5
+          ],
+          "R2": [
+            -0.45,
+            -1.5
+          ],
+          "R3": [
+            -0.45,
+            -2.5
+          ],
+          "R4": [
+            -0.45,
+            -3.5
+          ],
+          "R5": [
+            -0.45,
+            -4.5
+          ],
+          "R6": [
+            -0.45,
+            -5.5
+          ]
+        },
+        "parts": [
+          {
+            "id": "s",
+            "grid": [
+              6,
+              6
+            ],
+            "at": "T",
+            "text": "l",
+            "start": true,
+            "cells": [
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "7",
+              "3",
+              "4",
+              "5",
+              "6",
+              "7",
+              "8",
+              "4",
+              "5",
+              "6",
+              "7",
+              "8",
+              "9",
+              "5",
+              "6",
+              "7",
+              "8",
+              "9",
+              "10",
+              "6",
+              "7",
+              "8",
+              "9",
+              "10",
+              "11",
+              "7",
+              "8",
+              "9",
+              "10",
+              "11",
+              "12"
+            ]
+          },
+          {
+            "id": "c1",
+            "label": "1",
+            "at": "C1",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "group": "cols",
+            "start": true
+          },
+          {
+            "id": "c2",
+            "label": "2",
+            "at": "C2",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "group": "cols",
+            "start": true
+          },
+          {
+            "id": "c3",
+            "label": "3",
+            "at": "C3",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "group": "cols",
+            "start": true
+          },
+          {
+            "id": "c4",
+            "label": "4",
+            "at": "C4",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "group": "cols",
+            "start": true
+          },
+          {
+            "id": "c5",
+            "label": "5",
+            "at": "C5",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "group": "cols",
+            "start": true
+          },
+          {
+            "id": "c6",
+            "label": "6",
+            "at": "C6",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "group": "cols",
+            "start": true
+          },
+          {
+            "id": "r1",
+            "label": "1",
+            "at": "R1",
+            "dir": "c",
+            "size": "l",
+            "ink": "violet",
+            "group": "rows",
+            "start": true
+          },
+          {
+            "id": "r2",
+            "label": "2",
+            "at": "R2",
+            "dir": "c",
+            "size": "l",
+            "ink": "violet",
+            "group": "rows",
+            "start": true
+          },
+          {
+            "id": "r3",
+            "label": "3",
+            "at": "R3",
+            "dir": "c",
+            "size": "l",
+            "ink": "violet",
+            "group": "rows",
+            "start": true
+          },
+          {
+            "id": "r4",
+            "label": "4",
+            "at": "R4",
+            "dir": "c",
+            "size": "l",
+            "ink": "violet",
+            "group": "rows",
+            "start": true
+          },
+          {
+            "id": "r5",
+            "label": "5",
+            "at": "R5",
+            "dir": "c",
+            "size": "l",
+            "ink": "violet",
+            "group": "rows",
+            "start": true
+          },
+          {
+            "id": "r6",
+            "label": "6",
+            "at": "R6",
+            "dir": "c",
+            "size": "l",
+            "ink": "violet",
+            "group": "rows",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Roll two fair dice. One picks a row, the other a column, and the box shows their sum. If the sum is ten or more, you win eighteen dollars. Otherwise, you lose three dollars. Is this game worth playing?",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "header",
+              "label": "The game",
+              "tex": "\\text{Sum}\\ge10:\\ +\\$18,\\ \\text{else }-\\$3"
+            },
+            {
+              "do": "highlight",
+              "target": "rows",
+              "at": "row",
+              "until": "column"
+            },
+            {
+              "do": "highlight",
+              "target": "cols",
+              "at": "column",
+              "until": "box"
+            },
+            {
+              "do": "highlight",
+              "target": "s.9",
+              "ink": "own",
+              "at": "box",
+              "until": "If"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{win: }+\\$18",
+              "at": "win"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{lose: }-\\$3",
+              "fresh": true,
+              "at": "lose"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Your net gain from one game is *X*: plus eighteen or minus three. Its expected value, *E* of *X*, is your average gain per game over many games.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "write",
+              "tex": "X=+18\\ \\text{ or }\\ X=-3",
+              "fresh": true,
+              "at": "net"
+            },
+            {
+              "do": "term",
+              "word": "Expected value $E(X)$",
+              "meaning": "the average gain per game, over many games",
+              "at": "expected"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "That makes thirty-six boxes, all equally likely.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "s",
+              "ink": "own",
+              "at": "thirty-six"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Light the wins. Three boxes make ten, two make eleven, and one makes twelve. That is six winning boxes.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "tint",
+              "target": [
+                "s.24",
+                "s.29",
+                "s.34"
+              ],
+              "fill": "accent-fill",
+              "at": "ten"
+            },
+            {
+              "do": "tint",
+              "target": [
+                "s.30",
+                "s.35"
+              ],
+              "fill": "accent-fill",
+              "at": "eleven"
+            },
+            {
+              "do": "tint",
+              "target": "s.36",
+              "fill": "accent-fill",
+              "at": "twelve"
+            },
+            {
+              "do": "clear",
+              "at": "six"
+            },
+            {
+              "do": "write",
+              "tex": "3+2+1=6\\ \\text{wins}",
+              "at": "six"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The other thirty boxes are losses. You lose five games out of six. Would you play?",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "tint",
+              "target": [
+                "s.1-23",
+                "s.25-28",
+                "s.31-33"
+              ],
+              "fill": "warm-fill",
+              "at": "other"
+            },
+            {
+              "do": "write",
+              "tex": "36-6=30\\ \\text{losses}",
+              "at": "losses"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So averaging eighteen and minus three, to get seven fifty, is wrong: you do not win half the time.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "write",
+              "id": "avg",
+              "tex": "\\frac{18+(-3)}{2}=7.50",
+              "fresh": true,
+              "at": "averaging"
+            },
+            {
+              "do": "strike",
+              "target": "avg",
+              "at": "wrong"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Over many games, each box comes up about equally often. So imagine playing every box once, and settling up. A win brings in eighteen dollars. A loss costs three. So one winning box pays for six losing boxes.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "s",
+              "ink": "own",
+              "at": "each",
+              "until": "So"
+            },
+            {
+              "do": "clear",
+              "at": "imagine"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{Play every box once.}",
+              "fresh": true,
+              "at": "imagine"
+            },
+            {
+              "do": "highlight",
+              "target": "s.24",
+              "ink": "own",
+              "at": "win",
+              "until": "loss"
+            },
+            {
+              "do": "highlight",
+              "target": "s.1",
+              "ink": "own",
+              "at": "loss",
+              "until": "So",
+              "untilNth": 2
+            },
+            {
+              "do": "write",
+              "tex": "18=6\\times3",
+              "fresh": true,
+              "at": "pays"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Watch. The first winner pays for six losses, and those seven boxes are settled.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "s.24",
+                "s.1-6"
+              ],
+              "ink": "own",
+              "at": "first",
+              "until": "settled"
+            },
+            {
+              "do": "tint",
+              "target": [
+                "s.24",
+                "s.1-6"
+              ],
+              "fill": "none",
+              "at": "settled"
+            },
+            {
+              "do": "dim",
+              "target": [
+                "s.24",
+                "s.1-6"
+              ],
+              "at": "settled"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The second winner pays for six more. Then a third. A fourth. A fifth.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "tint",
+              "target": [
+                "s.29",
+                "s.7-12"
+              ],
+              "fill": "none",
+              "at": "second"
+            },
+            {
+              "do": "dim",
+              "target": [
+                "s.29",
+                "s.7-12"
+              ],
+              "at": "second"
+            },
+            {
+              "do": "tint",
+              "target": [
+                "s.30",
+                "s.13-18"
+              ],
+              "fill": "none",
+              "at": "third"
+            },
+            {
+              "do": "dim",
+              "target": [
+                "s.30",
+                "s.13-18"
+              ],
+              "at": "third"
+            },
+            {
+              "do": "tint",
+              "target": [
+                "s.34",
+                "s.19-23",
+                "s.25"
+              ],
+              "fill": "none",
+              "at": "fourth"
+            },
+            {
+              "do": "dim",
+              "target": [
+                "s.34",
+                "s.19-23",
+                "s.25"
+              ],
+              "at": "fourth"
+            },
+            {
+              "do": "tint",
+              "target": [
+                "s.35",
+                "s.26-28",
+                "s.31-33"
+              ],
+              "fill": "none",
+              "at": "fifth"
+            },
+            {
+              "do": "dim",
+              "target": [
+                "s.35",
+                "s.26-28",
+                "s.31-33"
+              ],
+              "at": "fifth"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Five winners have paid for all thirty losses. One winning box is still lit.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "write",
+              "tex": "5\\times6=30\\ \\text{losses paid}",
+              "fresh": true,
+              "at": "Five"
+            },
+            {
+              "do": "highlight",
+              "target": "s.36",
+              "ink": "own",
+              "at": "still"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Its eighteen dollars are all that thirty-six games leave you. Shared out, that is one half of a dollar per game, in your favor.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "s.36",
+              "ink": "own",
+              "at": "eighteen",
+              "until": "Shared"
+            },
+            {
+              "do": "clear",
+              "at": "Shared"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{18}{36}=\\frac12",
+              "fresh": true,
+              "at": "Shared"
+            },
+            {
+              "do": "answer",
+              "tex": "E(X)=\\frac12\\ \\text{dollar}",
+              "at": "half"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "No game pays fifty cents: it is the long-run average. So yes, play. You lose five games in six and still come out ahead.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "s.36",
+              "ink": "own",
+              "at": "No",
+              "until": "So"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{Worth playing? Yes.}",
+              "fresh": true,
+              "at": "yes"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The usual formula says the same thing. Weigh each amount by its probability, its share of the boxes: eighteen times six thirty-sixths, minus three times thirty thirty-sixths.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "show",
+              "target": "s.cells",
+              "at": "formula"
+            },
+            {
+              "do": "tint",
+              "target": [
+                "s.24",
+                "s.29",
+                "s.30",
+                "s.34",
+                "s.35",
+                "s.36"
+              ],
+              "fill": "accent-fill",
+              "at": "formula"
+            },
+            {
+              "do": "tint",
+              "target": [
+                "s.1-23",
+                "s.25-28",
+                "s.31-33"
+              ],
+              "fill": "warm-fill",
+              "at": "formula"
+            },
+            {
+              "do": "clear",
+              "at": "Weigh"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{amount}\\times\\text{probability}",
+              "fresh": true,
+              "at": "Weigh"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "s.24",
+                "s.29",
+                "s.30",
+                "s.34",
+                "s.35",
+                "s.36"
+              ],
+              "ink": "own",
+              "at": "eighteen",
+              "until": "minus"
+            },
+            {
+              "do": "write",
+              "tex": "18\\cdot\\frac{6}{36}-3\\cdot\\frac{30}{36}",
+              "fresh": true,
+              "at": "eighteen"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "s.1-23",
+                "s.25-28",
+                "s.31-33"
+              ],
+              "ink": "own",
+              "at": "minus"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "That is one hundred eight minus ninety, over thirty-six: one half again.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "write",
+              "tex": "=\\frac{108-90}{36}",
+              "at": "hundred"
+            },
+            {
+              "do": "write",
+              "tex": "=\\frac12",
+              "at": "half"
+            },
+            {
+              "do": "highlight",
+              "target": "s.36",
+              "ink": "own",
+              "at": "half"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.1,
+          -6.3,
+          6.3,
+          1.1
+        ],
+        "points": {
+          "T": [
+            0,
+            0
+          ],
+          "C1": [
+            0.5,
+            0.45
+          ],
+          "C2": [
+            1.5,
+            0.45
+          ],
+          "C3": [
+            2.5,
+            0.45
+          ],
+          "C4": [
+            3.5,
+            0.45
+          ],
+          "C5": [
+            4.5,
+            0.45
+          ],
+          "C6": [
+            5.5,
+            0.45
+          ],
+          "R1": [
+            -0.45,
+            -0.5
+          ],
+          "R2": [
+            -0.45,
+            -1.5
+          ],
+          "R3": [
+            -0.45,
+            -2.5
+          ],
+          "R4": [
+            -0.45,
+            -3.5
+          ],
+          "R5": [
+            -0.45,
+            -4.5
+          ],
+          "R6": [
+            -0.45,
+            -5.5
+          ]
+        },
+        "parts": [
+          {
+            "id": "s",
+            "grid": [
+              6,
+              6
+            ],
+            "at": "T",
+            "text": "l",
+            "start": true,
+            "cells": [
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "7",
+              "3",
+              "4",
+              "5",
+              "6",
+              "7",
+              "8",
+              "4",
+              "5",
+              "6",
+              "7",
+              "8",
+              "9",
+              "5",
+              "6",
+              "7",
+              "8",
+              "9",
+              "10",
+              "6",
+              "7",
+              "8",
+              "9",
+              "10",
+              "11",
+              "7",
+              "8",
+              "9",
+              "10",
+              "11",
+              "12"
+            ]
+          },
+          {
+            "id": "c1",
+            "label": "1",
+            "at": "C1",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "group": "cols",
+            "start": true
+          },
+          {
+            "id": "c2",
+            "label": "2",
+            "at": "C2",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "group": "cols",
+            "start": true
+          },
+          {
+            "id": "c3",
+            "label": "3",
+            "at": "C3",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "group": "cols",
+            "start": true
+          },
+          {
+            "id": "c4",
+            "label": "4",
+            "at": "C4",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "group": "cols",
+            "start": true
+          },
+          {
+            "id": "c5",
+            "label": "5",
+            "at": "C5",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "group": "cols",
+            "start": true
+          },
+          {
+            "id": "c6",
+            "label": "6",
+            "at": "C6",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "group": "cols",
+            "start": true
+          },
+          {
+            "id": "r1",
+            "label": "1",
+            "at": "R1",
+            "dir": "c",
+            "size": "l",
+            "ink": "violet",
+            "group": "rows",
+            "start": true
+          },
+          {
+            "id": "r2",
+            "label": "2",
+            "at": "R2",
+            "dir": "c",
+            "size": "l",
+            "ink": "violet",
+            "group": "rows",
+            "start": true
+          },
+          {
+            "id": "r3",
+            "label": "3",
+            "at": "R3",
+            "dir": "c",
+            "size": "l",
+            "ink": "violet",
+            "group": "rows",
+            "start": true
+          },
+          {
+            "id": "r4",
+            "label": "4",
+            "at": "R4",
+            "dir": "c",
+            "size": "l",
+            "ink": "violet",
+            "group": "rows",
+            "start": true
+          },
+          {
+            "id": "r5",
+            "label": "5",
+            "at": "R5",
+            "dir": "c",
+            "size": "l",
+            "ink": "violet",
+            "group": "rows",
+            "start": true
+          },
+          {
+            "id": "r6",
+            "label": "6",
+            "at": "R6",
+            "dir": "c",
+            "size": "l",
+            "ink": "violet",
+            "group": "rows",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A new game: win six dollars on a sum of seven, and lose three otherwise. The sevens run along this diagonal: six boxes win, so thirty lose.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "label": "A new game",
+              "tex": "\\text{Sum}=7:\\ +\\$6,\\ \\text{else }-\\$3"
+            },
+            {
+              "do": "tint",
+              "target": [
+                "s.1-5",
+                "s.7-10",
+                "s.12-15",
+                "s.17-20",
+                "s.22-25",
+                "s.27-30",
+                "s.32-36"
+              ],
+              "fill": "warm-fill",
+              "at": "lose"
+            },
+            {
+              "do": "tint",
+              "target": [
+                "s.6",
+                "s.11",
+                "s.16",
+                "s.21",
+                "s.26",
+                "s.31"
+              ],
+              "fill": "accent-fill",
+              "at": "diagonal"
+            },
+            {
+              "do": "write",
+              "tex": "6\\text{ wins},\\ 30\\text{ losses}",
+              "fresh": true,
+              "at": "thirty"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now a win pays for only two losses, because six is two times three. So the six winners pay for just twelve losses.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "write",
+              "tex": "6=2\\times3",
+              "at": "because"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "s.6",
+                "s.4",
+                "s.5",
+                "s.11",
+                "s.9",
+                "s.10",
+                "s.16",
+                "s.14",
+                "s.15",
+                "s.21",
+                "s.22",
+                "s.23",
+                "s.26",
+                "s.27",
+                "s.28",
+                "s.31",
+                "s.32",
+                "s.33"
+              ],
+              "ink": "own",
+              "at": "winners",
+              "until": "twelve"
+            },
+            {
+              "do": "tint",
+              "target": [
+                "s.6",
+                "s.4",
+                "s.5",
+                "s.11",
+                "s.9",
+                "s.10",
+                "s.16",
+                "s.14",
+                "s.15",
+                "s.21",
+                "s.22",
+                "s.23",
+                "s.26",
+                "s.27",
+                "s.28",
+                "s.31",
+                "s.32",
+                "s.33"
+              ],
+              "fill": "none",
+              "at": "twelve"
+            },
+            {
+              "do": "dim",
+              "target": [
+                "s.6",
+                "s.4",
+                "s.5",
+                "s.11",
+                "s.9",
+                "s.10",
+                "s.16",
+                "s.14",
+                "s.15",
+                "s.21",
+                "s.22",
+                "s.23",
+                "s.26",
+                "s.27",
+                "s.28",
+                "s.31",
+                "s.32",
+                "s.33"
+              ],
+              "at": "twelve"
+            },
+            {
+              "do": "write",
+              "tex": "6\\times2=12\\ \\text{paid}",
+              "at": "twelve"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Eighteen of the thirty losses are still unpaid. At three dollars each, that is fifty-four dollars lost.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "30-12=18\\ \\text{unpaid}",
+              "fresh": true,
+              "at": "Eighteen"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "s.1-3",
+                "s.7-8",
+                "s.12-13",
+                "s.17-20",
+                "s.24-25",
+                "s.29-30",
+                "s.34-36"
+              ],
+              "ink": "own",
+              "at": "unpaid"
+            },
+            {
+              "do": "write",
+              "tex": "18\\times3=54\\ \\text{dollars lost}",
+              "at": "each"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Shared over thirty-six games, that is minus three halves: you lose a dollar fifty per game, on average. So no, do not play: the house wins.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "s.1-3",
+                "s.7-8",
+                "s.12-13",
+                "s.17-20",
+                "s.24-25",
+                "s.29-30",
+                "s.34-36"
+              ],
+              "ink": "own",
+              "at": "Shared",
+              "until": "minus"
+            },
+            {
+              "do": "answer",
+              "tex": "E(X)=-\\frac{54}{36}=-\\$1.50",
+              "at": "minus"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "s.1-3",
+                "s.7-8",
+                "s.12-13",
+                "s.17-20",
+                "s.24-25",
+                "s.29-30",
+                "s.34-36"
+              ],
+              "ink": "own",
+              "at": "lose",
+              "until": "So"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          0.3,
+          0.3,
+          9.0,
+          7.7
+        ],
+        "points": {
+          "Q": [
+            0.9,
+            6.5
+          ],
+          "Qa": [
+            1.65,
+            7.1
+          ],
+          "Qb": [
+            3.15,
+            7.1
+          ],
+          "Qc": [
+            4.65,
+            7.1
+          ],
+          "Qd": [
+            6.15,
+            7.1
+          ],
+          "Qe": [
+            7.65,
+            7.1
+          ]
+        },
+        "parts": [
+          {
+            "id": "q",
+            "grid": [
+              5,
+              4
+            ],
+            "at": "Q",
+            "size": [
+              1.5,
+              1.45
+            ],
+            "text": "l",
+            "start": true,
+            "cells": [
+              "A",
+              "A",
+              "A",
+              "A",
+              "A",
+              "B",
+              "B",
+              "B",
+              "B",
+              "B",
+              "C",
+              "C",
+              "C",
+              "C",
+              "C",
+              "D",
+              "D",
+              "D",
+              "D",
+              "D"
+            ]
+          },
+          {
+            "id": "qa",
+            "label": "\\text{Q1}",
+            "at": "Qa",
+            "dir": "c",
+            "ink": "blue",
+            "group": "qh",
+            "start": true
+          },
+          {
+            "id": "qb",
+            "label": "\\text{Q2}",
+            "at": "Qb",
+            "dir": "c",
+            "ink": "blue",
+            "group": "qh",
+            "start": true
+          },
+          {
+            "id": "qc",
+            "label": "\\text{Q3}",
+            "at": "Qc",
+            "dir": "c",
+            "ink": "blue",
+            "group": "qh",
+            "start": true
+          },
+          {
+            "id": "qd",
+            "label": "\\text{Q4}",
+            "at": "Qd",
+            "dir": "c",
+            "ink": "blue",
+            "group": "qh",
+            "start": true
+          },
+          {
+            "id": "qe",
+            "label": "\\text{Q5}",
+            "at": "Qe",
+            "dir": "c",
+            "ink": "blue",
+            "group": "qh",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "The same idea works for counts. Guess on all five questions of a quiz, each with four choices. How many right answers should you expect?",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "label": "Guessing",
+              "text": "5 questions, 4 choices each"
+            },
+            {
+              "do": "highlight",
+              "target": "qh",
+              "at": "five",
+              "until": "each"
+            },
+            {
+              "do": "highlight",
+              "target": "q.col.1",
+              "ink": "own",
+              "at": "four",
+              "until": "How"
+            },
+            {
+              "do": "write",
+              "tex": "X=\\text{number right}",
+              "fresh": true,
+              "at": "How"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Each question can be answered four ways, so there are four to the fifth, one thousand twenty four, equally likely answer sheets.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "write",
+              "tex": "4\\cdot4\\cdot4\\cdot4\\cdot4",
+              "fresh": true,
+              "at": "four"
+            },
+            {
+              "do": "write",
+              "tex": "=4^5=1024",
+              "at": "fifth"
+            },
+            {
+              "do": "tint",
+              "target": [
+                "q.6",
+                "q.17",
+                "q.3",
+                "q.9",
+                "q.15"
+              ],
+              "fill": "gold-fill",
+              "at": "equally"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.8,
+          -2.6,
+          10.1,
+          7.9
+        ],
+        "points": {
+          "G": [
+            5.6,
+            7.6
+          ],
+          "G2": [
+            4.9,
+            7.6
+          ],
+          "L0": [
+            -0.4,
+            0
+          ],
+          "L1": [
+            9.6,
+            0
+          ],
+          "p0a": [
+            0,
+            0
+          ],
+          "p0b": [
+            1.2,
+            0
+          ],
+          "p0c": [
+            1.2,
+            3.6
+          ],
+          "p0d": [
+            0,
+            3.6
+          ],
+          "p1a": [
+            1.6,
+            0
+          ],
+          "p1b": [
+            2.8,
+            0
+          ],
+          "p1c": [
+            2.8,
+            6.0
+          ],
+          "p1d": [
+            1.6,
+            6.0
+          ],
+          "p2a": [
+            3.2,
+            0
+          ],
+          "p2b": [
+            4.4,
+            0
+          ],
+          "p2c": [
+            4.4,
+            4.0
+          ],
+          "p2d": [
+            3.2,
+            4.0
+          ],
+          "p3a": [
+            4.8,
+            0
+          ],
+          "p3b": [
+            6.0,
+            0
+          ],
+          "p3c": [
+            6.0,
+            1.3333
+          ],
+          "p3d": [
+            4.8,
+            1.3333
+          ],
+          "p4a": [
+            6.4,
+            0
+          ],
+          "p4b": [
+            7.6,
+            0
+          ],
+          "p4c": [
+            7.6,
+            0.2222
+          ],
+          "p4d": [
+            6.4,
+            0.2222
+          ],
+          "p5a": [
+            8.0,
+            0
+          ],
+          "p5b": [
+            9.2,
+            0
+          ],
+          "p5c": [
+            9.2,
+            0.0148
+          ],
+          "p5d": [
+            8.0,
+            0.0148
+          ],
+          "t0": [
+            0.6,
+            3.6
+          ],
+          "t1": [
+            2.2,
+            6.0
+          ],
+          "t2": [
+            3.8,
+            4.0
+          ],
+          "t3": [
+            5.4,
+            1.3333
+          ],
+          "t4": [
+            7.0,
+            0.2222
+          ],
+          "t5": [
+            8.6,
+            0.0148
+          ],
+          "f0": [
+            0.6,
+            0
+          ],
+          "f1": [
+            2.2,
+            0
+          ],
+          "f2": [
+            3.8,
+            0
+          ],
+          "f3": [
+            5.4,
+            0
+          ],
+          "f4": [
+            7.0,
+            0
+          ],
+          "f5": [
+            8.6,
+            0
+          ],
+          "cap": [
+            4.6,
+            -2.0
+          ]
+        },
+        "parts": [
+          {
+            "id": "floor",
+            "seg": [
+              "L0",
+              "L1"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "group": "axis",
+            "start": true
+          },
+          {
+            "id": "n0",
+            "label": "0",
+            "at": "f0",
+            "dir": "s",
+            "group": "axis",
+            "start": true
+          },
+          {
+            "id": "n1",
+            "label": "1",
+            "at": "f1",
+            "dir": "s",
+            "group": "axis",
+            "start": true
+          },
+          {
+            "id": "n2",
+            "label": "2",
+            "at": "f2",
+            "dir": "s",
+            "group": "axis",
+            "start": true
+          },
+          {
+            "id": "n3",
+            "label": "3",
+            "at": "f3",
+            "dir": "s",
+            "group": "axis",
+            "start": true
+          },
+          {
+            "id": "n4",
+            "label": "4",
+            "at": "f4",
+            "dir": "s",
+            "group": "axis",
+            "start": true
+          },
+          {
+            "id": "n5",
+            "label": "5",
+            "at": "f5",
+            "dir": "s",
+            "group": "axis",
+            "start": true
+          },
+          {
+            "id": "capt",
+            "label": "\\text{number right}",
+            "at": "cap",
+            "dir": "c",
+            "ink": "muted",
+            "group": "axis",
+            "start": true
+          },
+          {
+            "id": "pat",
+            "grid": [
+              5,
+              5
+            ],
+            "at": "G",
+            "size": 0.85,
+            "text": "l",
+            "later": true,
+            "cells": [
+              "R",
+              "W",
+              "W",
+              "W",
+              "W",
+              "W",
+              "R",
+              "W",
+              "W",
+              "W",
+              "W",
+              "W",
+              "R",
+              "W",
+              "W",
+              "W",
+              "W",
+              "W",
+              "R",
+              "W",
+              "W",
+              "W",
+              "W",
+              "W",
+              "R"
+            ]
+          },
+          {
+            "id": "pat2",
+            "grid": [
+              5,
+              1
+            ],
+            "at": "G2",
+            "size": [
+              1.0,
+              0.85
+            ],
+            "text": "l",
+            "cells": [
+              "R",
+              "R",
+              "W",
+              "W",
+              "W"
+            ],
+            "fills": [
+              "gold-fill",
+              "gold-fill",
+              "none",
+              "none",
+              "none"
+            ]
+          },
+          {
+            "id": "b0",
+            "poly": [
+              "p0a",
+              "p0b",
+              "p0c",
+              "p0d"
+            ],
+            "fill": "accent-fill",
+            "ink": "ink"
+          },
+          {
+            "id": "b1",
+            "poly": [
+              "p1a",
+              "p1b",
+              "p1c",
+              "p1d"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink"
+          },
+          {
+            "id": "b2",
+            "poly": [
+              "p2a",
+              "p2b",
+              "p2c",
+              "p2d"
+            ],
+            "fill": "accent-fill",
+            "ink": "ink"
+          },
+          {
+            "id": "b3",
+            "poly": [
+              "p3a",
+              "p3b",
+              "p3c",
+              "p3d"
+            ],
+            "fill": "accent-fill",
+            "ink": "ink"
+          },
+          {
+            "id": "b4",
+            "poly": [
+              "p4a",
+              "p4b",
+              "p4c",
+              "p4d"
+            ],
+            "fill": "accent-fill",
+            "ink": "ink"
+          },
+          {
+            "id": "b5",
+            "poly": [
+              "p5a",
+              "p5b",
+              "p5c",
+              "p5d"
+            ],
+            "fill": "accent-fill",
+            "ink": "ink"
+          },
+          {
+            "id": "k0",
+            "label": "243",
+            "at": "t0",
+            "dir": "n"
+          },
+          {
+            "id": "k1",
+            "label": "405",
+            "at": "t1",
+            "dir": "n"
+          },
+          {
+            "id": "k2",
+            "label": "270",
+            "at": "t2",
+            "dir": "n"
+          },
+          {
+            "id": "k3",
+            "label": "90",
+            "at": "t3",
+            "dir": "n"
+          },
+          {
+            "id": "k4",
+            "label": "15",
+            "at": "t4",
+            "dir": "n"
+          },
+          {
+            "id": "k5",
+            "label": "1",
+            "at": "t5",
+            "dir": "n"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Take exactly one right: right, wrong, wrong, wrong, wrong. The right one can be answered one way, each wrong one three ways. That is eighty-one sheets.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "label": "Guessing",
+              "tex": "4^5=1024\\ \\text{answer sheets}"
+            },
+            {
+              "do": "show",
+              "target": [
+                "pat",
+                "pat.row.1"
+              ],
+              "at": "right"
+            },
+            {
+              "do": "tint",
+              "target": "pat.1",
+              "fill": "gold-fill",
+              "at": "right"
+            },
+            {
+              "do": "highlight",
+              "target": "pat.1",
+              "ink": "own",
+              "at": "The",
+              "until": "each"
+            },
+            {
+              "do": "highlight",
+              "target": "pat.2-5",
+              "ink": "own",
+              "at": "each",
+              "until": "That"
+            },
+            {
+              "do": "write",
+              "tex": "1\\cdot3\\cdot3\\cdot3\\cdot3=81",
+              "at": "That"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "But the right answer can sit in any of five places. Five times eighty-one is four hundred five sheets.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "show",
+              "target": "pat.row.2",
+              "at": "sit"
+            },
+            {
+              "do": "tint",
+              "target": "pat.7",
+              "fill": "gold-fill",
+              "at": "sit"
+            },
+            {
+              "do": "show",
+              "target": "pat.row.3",
+              "at": "any"
+            },
+            {
+              "do": "tint",
+              "target": "pat.13",
+              "fill": "gold-fill",
+              "at": "any"
+            },
+            {
+              "do": "show",
+              "target": "pat.row.4",
+              "at": "five"
+            },
+            {
+              "do": "tint",
+              "target": "pat.19",
+              "fill": "gold-fill",
+              "at": "five"
+            },
+            {
+              "do": "show",
+              "target": "pat.row.5",
+              "at": "places"
+            },
+            {
+              "do": "tint",
+              "target": "pat.25",
+              "fill": "gold-fill",
+              "at": "places"
+            },
+            {
+              "do": "write",
+              "tex": "5\\times81=405",
+              "fresh": true,
+              "at": "times"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "b1",
+                "k1"
+              ],
+              "at": "hundred"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now two right: right, right, wrong, wrong, wrong makes twenty-seven sheets. The two right places can be picked ten ways: five times four, halved. That is two hundred seventy sheets.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "hide",
+              "target": "pat",
+              "at": "Now"
+            },
+            {
+              "do": "show",
+              "target": [
+                "pat2",
+                "pat2.cells"
+              ],
+              "at": "two"
+            },
+            {
+              "do": "clear",
+              "at": "twenty-seven"
+            },
+            {
+              "do": "write",
+              "tex": "1\\cdot1\\cdot3\\cdot3\\cdot3=27",
+              "at": "twenty-seven"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{5\\cdot4}{2}=10\\ \\text{ways}",
+              "fresh": true,
+              "at": "ten"
+            },
+            {
+              "do": "write",
+              "tex": "10\\times27=270",
+              "fresh": true,
+              "at": "That"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "b2",
+                "k2"
+              ],
+              "at": "seventy"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Count the rest the same way: none right on two hundred forty three sheets, three on ninety, four on fifteen, five on one. That is the distribution of *X*: all one thousand twenty four sheets.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "hide",
+              "target": "pat2",
+              "at": "Count"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "b0",
+                "k0"
+              ],
+              "at": "none"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "b3",
+                "k3"
+              ],
+              "at": "ninety"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "b4",
+                "k4"
+              ],
+              "at": "fifteen"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "b5",
+                "k5"
+              ],
+              "at": "one"
+            },
+            {
+              "do": "clear",
+              "at": "distribution"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{the distribution of }X",
+              "fresh": true,
+              "at": "distribution"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{six bars, }1024\\text{ sheets}",
+              "fresh": true,
+              "at": "all"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now total the right answers: each bar's sheets times its number right. None right adds nothing. Together, one thousand two hundred eighty right answers.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "b1",
+                "b2",
+                "b3",
+                "b4",
+                "b5"
+              ],
+              "ink": "own",
+              "at": "each",
+              "until": "None"
+            },
+            {
+              "do": "clear",
+              "at": "each"
+            },
+            {
+              "do": "write",
+              "tex": "1\\cdot405+2\\cdot270",
+              "at": "each"
+            },
+            {
+              "do": "highlight",
+              "target": "b0",
+              "ink": "own",
+              "at": "None",
+              "until": "Together"
+            },
+            {
+              "do": "write",
+              "tex": "+3\\cdot90+4\\cdot15+5\\cdot1",
+              "fresh": true,
+              "at": "adds"
+            },
+            {
+              "do": "write",
+              "tex": "=1280\\ \\text{right}",
+              "at": "Together"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Over one thousand twenty four sheets, that is five fourths right per quiz: a long-run average, not a score anyone gets. Quick check: five questions, each worth a quarter of a right answer on average.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "b0",
+                "b1",
+                "b2",
+                "b3",
+                "b4",
+                "b5"
+              ],
+              "ink": "own",
+              "at": "Over",
+              "until": "that"
+            },
+            {
+              "do": "clear",
+              "at": "that"
+            },
+            {
+              "do": "answer",
+              "tex": "E(X)=\\frac{1280}{1024}=\\frac54",
+              "at": "that"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "b0",
+                "b1",
+                "b2",
+                "b3",
+                "b4",
+                "b5"
+              ],
+              "ink": "own",
+              "at": "long-run",
+              "until": "Quick"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{check: }5\\cdot\\frac14=\\frac54",
+              "fresh": true,
+              "at": "check"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.1,
+          -6.3,
+          6.3,
+          1.1
+        ],
+        "points": {
+          "T": [
+            0,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "s",
+            "grid": [
+              6,
+              6
+            ],
+            "at": "T",
+            "text": "l",
+            "start": true,
+            "cells": [
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "7",
+              "3",
+              "4",
+              "5",
+              "6",
+              "7",
+              "8",
+              "4",
+              "5",
+              "6",
+              "7",
+              "8",
+              "9",
+              "5",
+              "6",
+              "7",
+              "8",
+              "9",
+              "10",
+              "6",
+              "7",
+              "8",
+              "9",
+              "10",
+              "11",
+              "7",
+              "8",
+              "9",
+              "10",
+              "11",
+              "12"
+            ],
+            "fills": [
+              "warm-fill",
+              "warm-fill",
+              "warm-fill",
+              "warm-fill",
+              "warm-fill",
+              "warm-fill",
+              "warm-fill",
+              "warm-fill",
+              "warm-fill",
+              "warm-fill",
+              "warm-fill",
+              "warm-fill",
+              "warm-fill",
+              "warm-fill",
+              "warm-fill",
+              "warm-fill",
+              "warm-fill",
+              "warm-fill",
+              "warm-fill",
+              "warm-fill",
+              "warm-fill",
+              "warm-fill",
+              "warm-fill",
+              "accent-fill",
+              "warm-fill",
+              "warm-fill",
+              "warm-fill",
+              "warm-fill",
+              "accent-fill",
+              "accent-fill",
+              "warm-fill",
+              "warm-fill",
+              "warm-fill",
+              "accent-fill",
+              "accent-fill",
+              "accent-fill"
+            ]
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "So, to find an expected value: multiply each result by its probability, its share of all the equally likely cases. Then add them all, losses included. That sum is the long-run average per game.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "label": "Expected value",
+              "text": "the long-run average result"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "s.24",
+                "s.29",
+                "s.30",
+                "s.34",
+                "s.35",
+                "s.36"
+              ],
+              "ink": "own",
+              "at": "multiply",
+              "until": "Then"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{result}\\times\\text{probability}",
+              "fresh": true,
+              "at": "multiply"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{add them all}",
+              "fresh": true,
+              "at": "add"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "s.1-23",
+                "s.25-28",
+                "s.31-33"
+              ],
+              "ink": "own",
+              "at": "losses",
+              "until": "That"
+            },
+            {
+              "do": "answer",
+              "tex": "18\\cdot\\frac{6}{36}-3\\cdot\\frac{30}{36}=\\frac12",
+              "at": "sum"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
