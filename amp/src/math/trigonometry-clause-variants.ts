@@ -12,6 +12,7 @@ import {
 import { graph, scene, triangle } from "./scene/author";
 import { obliqueFigure } from "./geometry-teaching-figures";
 import type { Point } from "./scene/spec";
+import { generatingVersion } from "./variation/axes";
 import { cofunctionProblem } from "./cofunction-test-clauses";
 
 export const trigonometryClauses: Record<string, readonly string[]> = {
@@ -593,17 +594,36 @@ export function trigonometryClause(
       bearing1 = r(0, 17) * 10,
       bearing2 = bearing1 + phi;
     const unit = context === 1 ? "N" : "km";
-    const u: Point = [first, 0],
-      end: Point = [
-        first + second * Math.cos(rad(phi)),
-        second * Math.sin(rad(phi)),
-      ];
-    const g = graph({
-      x: [Math.min(0, end[0]) - 5, Math.max(first, end[0]) + 5],
-      y: [-5, Math.max(5, end[1]) + 5],
-      grid: 10,
-      aspect: 1,
-    })
+    // From version 3 the ship's path is drawn as it is sailed: north up,
+    // each leg on its own bearing. Version 2 laid the first leg along the
+    // x-axis and turned the second the other way, so a ship "on bearing 70°"
+    // sailed due east and its turn to 110° took it north.
+    const compass = context !== 1 && (generatingVersion() ?? 3) >= 3;
+    const leg = (bearing: number, d: number): Point => [
+      d * Math.sin(rad(bearing)),
+      d * Math.cos(rad(bearing)),
+    ];
+    const u: Point = compass ? leg(bearing1, first) : [first, 0],
+      turn = compass ? leg(bearing2, second) : undefined,
+      end: Point = turn
+        ? [u[0] + turn[0], u[1] + turn[1]]
+        : [first + second * Math.cos(rad(phi)), second * Math.sin(rad(phi))];
+    const g = graph(
+      compass
+        ? {
+            x: [Math.min(0, u[0], end[0]) - 5, Math.max(0, u[0], end[0]) + 5],
+            y: [Math.min(0, u[1], end[1]) - 5, Math.max(0, u[1], end[1]) + 5],
+            grid: 10,
+            aspect: 1,
+            axisNames: ["E", "N"],
+          }
+        : {
+            x: [Math.min(0, end[0]) - 5, Math.max(first, end[0]) + 5],
+            y: [-5, Math.max(5, end[1]) + 5],
+            grid: 10,
+            aspect: 1,
+          },
+    )
       .segment([0, 0], u, { arrow: true, color: "accent" })
       .segment(u, end, { arrow: true, color: "warm" })
       .segment([0, 0], end, { color: "gold" })
@@ -613,8 +633,9 @@ export function trigonometryClause(
     const copy = {
       figure: sceneFigure(
         g.scene({
-          note:
-            context === 2
+          note: compass
+            ? "North is up and east is right; each leg is drawn on its bearing, measured clockwise from north. The gold segment runs from harbor to the ship."
+            : context === 2
               ? "Triangle rotated to show the first leg horizontally; bearings are measured clockwise from north."
               : "Vectors placed tail to head; the gold segment is the resultant.",
         }),

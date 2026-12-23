@@ -9,6 +9,8 @@ import { generateProblem, templates } from "../src/math/engine";
  * problems taken from main before the change. A saved problem or a printed
  * workbook comes back exactly as it was. */
 const saved: Readonly<Record<string, string>> = {
+  "oblique-triangle-solve@1": "6a5f1dddeda6a6de",
+  "oblique-triangle-solve@2": "814bc269764e5181",
   "symmetry-line-check@1": "cb215a197aeceae3",
   "symmetry-line-count@1": "6ab966b8193afe12",
   "unit-cube-volume@1": "fc7186c5217822ab",
@@ -89,4 +91,44 @@ test("each dashed line's letter stands clear of the other letters", () => {
   }
   // The shapes are about three units across.
   assert.ok(closest >= 0.9, `closest letters ${closest}`);
+});
+
+test("a ship's legs are drawn on their bearings, north up", () => {
+  // Version 2 laid the first leg along the x-axis whatever its bearing and
+  // turned the second leg the other way: "bearing 70°" sailed due east and
+  // the turn to 110° went north.
+  const bearing = (from: readonly number[], to: readonly number[]) =>
+    ((Math.atan2(to[0]! - from[0]!, to[1]! - from[1]!) * 180) / Math.PI + 360) %
+    360;
+  let ships = 0;
+  for (let i = 0; i < 400; i++) {
+    const problem = generateProblem("oblique-triangle-solve", `ship-${i}`);
+    const said =
+      /on bearing (\d+)° for (\d+) km, then travels (\d+) km on bearing (\d+)°/.exec(
+        problem.public.prompt,
+      );
+    if (!said) continue;
+    ships++;
+    const [b1, d1, d2, b2] = said.slice(1).map(Number) as [
+      number,
+      number,
+      number,
+      number,
+    ];
+    const figure = problem.public.figure;
+    assert.ok(figure?.kind === "scene");
+    const g = figure.scene.elements.find((e) => e.type === "graph");
+    assert.ok(g?.type === "graph");
+    assert.deepEqual(g.axisNames, ["E", "N"]);
+    const [first, second] = g.segments!;
+    const near = (a: number, b: number) =>
+      Math.abs(((a - b + 540) % 360) - 180) < 1e-6;
+    assert.ok(near(bearing(first!.from, first!.to), b1), `${b1}`);
+    assert.ok(near(bearing(second!.from, second!.to), b2 % 360), `${b2}`);
+    const length = (s: { from: readonly number[]; to: readonly number[] }) =>
+      Math.hypot(s.to[0]! - s.from[0]!, s.to[1]! - s.from[1]!);
+    assert.ok(Math.abs(length(first!) - d1) < 1e-6);
+    assert.ok(Math.abs(length(second!) - d2) < 1e-6);
+  }
+  assert.ok(ships >= 20, `ships ${ships}`);
 });
