@@ -75,7 +75,7 @@ wings, a chimney, a pagoda top, bunting, gold roofs, a great gate.
   geysers is breathing. Splashes scrub its soot off, one part on each
   mountain: tail, wing, back, neck, horns, face. Then it wakes, and the next
   move is to the Moon. On every mountain after, one more picture hangs in the
-  stars (twenty-four of them).
+  stars (forty of them; the sky holds the newest twenty-four).
 - **Postcards** (`cards.ts`): a visitor greeted often enough writes home. Four
   cards from each of eight, a small story in pictures, kept in the Dragon Book.
 - **Goals**: three at a time in the ribbon under the purse, sized to the
@@ -103,28 +103,37 @@ way of its kind: Ember Drakes puff smoke, Granny Smoke sneezes.
 ## Something to save for
 
 Prices keep pace. Each mountain costs more by as much as the mountain and the
-scales anyone has by then make it pay (`priceScale`), and a little more again
-as friends, charms and the garden come (`climb`), the same for every child.
-What a child brings beyond that (charms, friends, scales from staying longer) is
-weighed at each move (`tollFor`): prices take in most of it (`TOLL_SHARE`) and
-the rest stays in the child's paws, and the charm just picked is a head start on
-top. Being quick is never charged for. A child who is long on a mountain is
-helped, quietly: after `HELP_AFTER` seconds there the springs pay more and more,
-and the next mountain asks less (`pace`, never above 1).
+scales anyone has by then make it pay (`priceScale`), and by what that mountain
+asks on top (`climb`, one number for each, the same for every child), so that a
+middling child is about twenty minutes on each: the first few are quicker, and
+none is over twenty-five, on the fifth or on the forty-third, for a new child and
+for a save from before (`journey.test.ts`). What a child brings beyond that
+(charms, friends, scales from staying longer) is weighed at each move
+(`tollFor`): prices take in most of it (`TOLL_SHARE`) and the rest stays in the
+child's paws, and the charm just picked is a head start on top. Being quick is
+never charged for. A child who is long on a mountain is helped, quietly: after
+`HELP_AFTER` seconds there the springs pay more and more, and the next mountain
+asks less (`pace`, never above 1).
+
+Friends who help in different ways multiply; a second of one kind helps two
+thirds as much as the first, a third half. So a mix of friends does most.
+
+A visit begins with the goals already begun and new ones for the rest, so a goal
+a child never does is never in the way.
 
 Choosing pays. Ten visits, the same taps for every child, only the buying
 differs (`choosing.test.ts`; Rewards are mountains):
 
 | Ten visits, 24 games | Wins | Progress | Rewards | Moves | Never ended |
 | --- | --- | --- | --- | --- | --- |
-| tapper | 0% | 36% | 3.7 | 1689.13 | 0% |
-| key-holder | 0% | 15% | 1.93 | 859.04 | 0% |
-| sweeper | 0% | 40% | 4.06 | 1781 | 0% |
-| always the cheapest | 0% | 10% | 1.38 | 687.67 | 0% |
-| always the dearest | 0% | 16% | 1.63 | 838.58 | 0% |
-| hint-taker | 0% | 37% | 3.85 | 1684.38 | 0% |
-| careless | 0% | 48% | 4.97 | 2129.21 | 0% |
-| careful | 0% | 63% | 6.58 | 2355.21 | 0% |
+| tapper | 0% | 38% | 4 | 1751.92 | 0% |
+| key-holder | 0% | 17% | 1.9 | 917.25 | 0% |
+| sweeper | 0% | 43% | 4.42 | 1815.63 | 0% |
+| always the cheapest | 0% | 15% | 1.69 | 774.92 | 0% |
+| always the dearest | 0% | 15% | 1.74 | 841.67 | 0% |
+| hint-taker | 0% | 38% | 3.93 | 1733.54 | 0% |
+| careless | 0% | 54% | 5.77 | 2208.46 | 0% |
+| careful | 0% | 66% | 6.8 | 2354.21 | 0% |
 
 Levels past the twenty-fifth climb steeply. A full purse buys in bundles of 5,
 10 or 25, so what is short is pearls and never taps.
@@ -135,13 +144,13 @@ A hundred visits of a middling child, through the real save
 | Visit | Mountain | New so far | New since the last mark | Everything on sale affordable |
 |---|---|---|---|---|
 | 1 | 1 | 24 | 24 | 0% of the time |
-| 5 | 4 | 68 | 44 | 0% of the time |
-| 10 | 6 | 97 | 29 | 0% of the time |
-| 20 | 8 | 120 | 23 | 1% of the time |
-| 50 | 15 | 170 | 50 | 0% of the time |
-| 100 | 26 | 201 | 31 | 0% of the time |
+| 5 | 4 | 68 | 44 | 1% of the time |
+| 10 | 7 | 101 | 33 | 0% of the time |
+| 20 | 11 | 129 | 28 | 3% of the time |
+| 50 | 23 | 193 | 64 | 0% of the time |
+| 100 | 44 | 222 | 29 | 1% of the time |
 
-Longest wait for something new: 5 visits, after visit 63.
+Longest wait for something new: 2 visits, after visit 48.
 
 "New" is a place, a kind, a sparkle, a postcard, a look, decor, a part of the
 Sleeper or a picture in the stars. A mountain seen before in another light is

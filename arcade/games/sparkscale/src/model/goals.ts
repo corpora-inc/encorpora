@@ -22,7 +22,7 @@ export type Goal = {
   target: number
   /** The station or geyser it is about, or -1. */
   at: number
-  /** The session count when it was set, for counted goals. */
+  /** Where it stood when it was set: the session count for a counted goal, the level for one that grows something. */
   from: number
   /** Its gift in pearls, set when the goal is made. */
   reward: number
@@ -64,6 +64,20 @@ export function goalProgress(s: State, g: Goal): { have: number; need: number } 
     default:
       return { have: 0, need: 1 }
   }
+}
+
+/** The level of what a goal grows, for the goals that do. */
+function grown(s: State, kind: GoalKind, at: number): number | null {
+  if (kind === "look" || kind === "milestone") return s.run.lv[at] ?? 0
+  if (kind === "crew") return s.run.ot[at] ?? 0
+  if (kind === "grow") return s.run.wl[at] ?? 0
+  return null
+}
+
+/** Whether a child has begun on a goal: done something toward it since it was set. */
+export function goalBegun(s: State, g: Goal): boolean {
+  const level = grown(s, g.kind, g.at)
+  return g.done || (level === null ? goalProgress(s, g).have > 0 : level > g.from)
 }
 
 export function goalDone(s: State, g: Goal): boolean {
@@ -128,6 +142,18 @@ export function nice(n: number): number {
 /** Sets of goals a session gives: three goals each. */
 export const GOAL_SETS = 3
 
+/** For a new visit: the goals a child has begun go on, and new ones take the place of the rest, so none a child never does is in the way. */
+export function renewGoals(s: State): Goal[] {
+  const kept = s.goals.filter((g) => goalBegun(s, g))
+  if (kept.every((g) => g.done)) return makeGoals(s)
+  const kinds = new Set(kept.map((g) => g.kind))
+  const refused = new Set(s.goals.filter((g) => !kept.includes(g)).map((g) => g.kind))
+  const fresh = makeGoals(s).filter((g) => !kinds.has(g.kind))
+  // One just passed over comes again only when there is nothing else.
+  fresh.sort((a, b) => Number(refused.has(a.kind)) - Number(refused.has(b.kind)))
+  return [...kept, ...fresh].slice(0, 3)
+}
+
 /** Three goals for the place as it is. The first session's teach the first steps. */
 export function makeGoals(s: State): Goal[] {
   const r = s.run
@@ -136,7 +162,7 @@ export function makeGoals(s: State): Goal[] {
   const income = Math.max(1, rt.average)
   const mk = (kind: GoalKind, target: number, at = -1, rewardSeconds = 90): Goal => {
     const counter = COUNTED[kind]
-    return { kind, target, at, from: counter ? c[counter] : 0, reward: Math.max(20, Math.round(income * rewardSeconds)), done: false }
+    return { kind, target, at, from: counter ? c[counter] : (grown(s, kind, at) ?? 0), reward: Math.max(20, Math.round(income * rewardSeconds)), done: false }
   }
   // The very first goals: tap, hire, open.
   if (s.life.goals === 0 && s.mountain === 0 && (r.lv[1] as number) === 0) {

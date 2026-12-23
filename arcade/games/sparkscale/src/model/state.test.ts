@@ -282,6 +282,16 @@ test("nests: rooms come with moves, a friend must be met, and lives in one nest 
   assert.equal(setNest(s, 5, "moss"), false)
 })
 
+test("a mix of friends does more than friends who all help in one way, and a second of a kind still helps", () => {
+  const s = busy()
+  s.mountain = 6
+  for (const id of ["golden", "cloud", "rainbow", "moss", "prince"]) s.book[id] = 3
+  const pay = (...nests: string[]) => rates({ ...s, nests }).average
+  assert.ok(pay("golden", "cloud") > pay("golden"))
+  assert.ok(pay("golden", "moss") > pay("golden", "cloud"))
+  assert.ok(pay("rainbow", "prince") > pay("rainbow", "golden"))
+})
+
 test("the advisor names a purchase that pays, and every goal can be met", () => {
   const s = busy()
   s.run.pearls = 1e6

@@ -167,29 +167,15 @@ export const leastScales = (mountain: number): number => (mountain <= 0 ? 0 : MO
 export const priceScale = (mountain: number): number => mountainPay(mountain) * (1 + SCALE_BONUS * leastScales(mountain))
 
 /**
- * What a mountain asks more than the one before, as friends, charms and the
- * garden come: by mountain, the same for every child. It rises to the
- * fortieth and stays.
+ * What each mountain asks on top of `priceScale`, the same for every child, so
+ * that each is about twenty minutes of play for a middling one (the first few are quicker): more where
+ * friends, a garden place or the mountain's own gift make the springs pay
+ * more, less where they do not. Measured, not guessed: `players.ts` played
+ * each mountain and the numbers were moved until the minutes were even
+ * (`journey.test.ts` holds them). After the last, all alike.
  */
-const CLIMB: readonly (readonly [number, number])[] = [
-  [0, 1],
-  [1, 1.2],
-  [2, 4],
-  [3, 14],
-  [4, 22],
-  [7, 50],
-  [10, 100],
-  [20, 500],
-  [40, 2000],
-]
-export function climb(mountain: number): number {
-  for (let k = 1; k < CLIMB.length; k++) {
-    const [m0, a] = CLIMB[k - 1] as readonly [number, number]
-    const [m1, b] = CLIMB[k] as readonly [number, number]
-    if (mountain <= m1) return a * (b / a) ** ((Math.max(m0, mountain) - m0) / (m1 - m0))
-  }
-  return (CLIMB[CLIMB.length - 1] as readonly [number, number])[1]
-}
+const ASKS: readonly number[] = [1, 1.3, 4.5, 11, 11, 21, 10, 13, 14, 16, 20, 16, 48, 42, 44, 74, 108, 60, 32, 34, 37, 48, 48, 40, 68, 120, 72, 34, 37, 30, 45, 36, 30, 29]
+export const climb = (mountain: number): number => ASKS[Math.max(0, Math.min(ASKS.length - 1, Math.floor(mountain)))] as number
 
 /** Pearls the first mountain must earn before the springs can move. */
 export const MOVE_PEARLS = 1.2e10

@@ -7,7 +7,8 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
-import { childTable, hintDoesNotPlay, type Mind, type Play, playChildren, thinkingPays } from "../../../../parts/children/index.ts"
+import { stream } from "../../../../parts/rng/index.ts"
+import { childTable, hintDoesNotPlay, mindOf, type Mind, type Play, playChildren, thinkingPays } from "../../../../parts/children/index.ts"
 import { best, POINT_AFTER } from "./advisor.ts"
 import { AWAY_PATTERN, fillNests } from "./players.ts"
 import { awayEarnings, buy, type BuyId, buyKey, canMove, collectAway, crewOf, greet, HELP_AFTER, HELP_DOUBLES, helpAfter, move, moveChoices, newState, priceOf, purchases, rates, type State, startSession, tick } from "./state.ts"
@@ -21,7 +22,7 @@ const HAND = 2
 const idOf = (s: State, key: string): BuyId => (purchases(s).find((p) => buyKey(p.id) === key) as { id: BuyId }).id
 
 /** The springs over ten visits. A child who thinks about what to buy thinks about friends and charms too. */
-function springs(seed: number): Play<string> {
+function springs(seed: number, hand = HAND, tapping = false): Play<string> {
   const s = newState(seed)
   startSession(s)
   let visit = 1
@@ -30,9 +31,9 @@ function springs(seed: number): Play<string> {
   let thinks = 0
   let chose = 0
   const step = () => {
-    tick(s, HAND, { taps: t % 6 === 0 ? 2 : 0, crates: false })
-    t += HAND
-    idle += HAND
+    tick(s, hand, { taps: tapping ? 3 * hand : t % 6 === 0 ? 2 : 0, crates: false })
+    t += hand
+    idle += hand
     if (s.visitor && t % 24 === 0) greet(s)
     // As a child buys, so it chooses friends and charms.
     const careful = thinks > chose * 0.8
@@ -95,10 +96,27 @@ const priced = (pick: (a: number, b: number) => boolean) => (): Mind<string> => 
   }
 }
 test("choosing what the springs need goes much further than pressing whatever is lit", () => {
-  const table = playChildren<string>({ name: "Ten visits", games: 24, start: springs, most: 4000, tricks: { "always the cheapest": priced((a, b) => a < b), "always the dearest": priced((a, b) => a > b) } })
+  const table = playChildren<string>({ name: "Ten visits", games: 24, start: (seed) => springs(seed), most: 4000, tricks: { "always the cheapest": priced((a, b) => a < b), "always the dearest": priced((a, b) => a > b) } })
   if (process.env["TABLE"]) console.log(childTable(table))
   thinkingPays(table, { by: 2, measure: "rewards" })
   hintDoesNotPlay(table, { below: 2, measure: "rewards" })
+})
+
+test("the fastest hands with no thought in them stay behind a child who thinks, at twice the pace and tapping all the while", () => {
+  const far = (start: (seed: number) => Play<string>, child: "tapper" | "careful") => {
+    let sum = 0
+    for (let seed = 1; seed <= 12; seed++) {
+      const play = start(seed)
+      const choose = mindOf<string>(child, stream(seed, child))
+      while (play.moves().length > 0) play.play(choose(play))
+      sum += play.outcome().rewards
+    }
+    return sum / 12
+  }
+  const frantic = far((seed) => springs(seed, 1, true), "tapper")
+  const careful = far((seed) => springs(seed), "careful")
+  if (process.env["TABLE"]) console.log(`frantic ${frantic.toFixed(2)}, careful ${careful.toFixed(2)}`)
+  assert.ok(careful - frantic >= 1, `${careful} ${frantic}`)
 })
 
 test("every otter costs the same wherever it works, so the only question is where the dragons wait", () => {

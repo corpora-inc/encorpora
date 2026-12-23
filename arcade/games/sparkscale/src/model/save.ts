@@ -9,7 +9,7 @@ import { CHARMS, GEYSERS, leastScales, STATIONS } from "./economy.ts"
 import { SCRUBS, SLEEPER_AT, SLEEPER_PARTS } from "./places.ts"
 import { emptyCounts, GOAL_KINDS, type Goal, type SessionCounts } from "./goals.ts"
 import { found, WINGS } from "./wings.ts"
-import { MOST_PEARLS, MOVE_SECONDS, newRun, newState, PACE_LEAST, type Run, type State } from "./state.ts"
+import { friendsMultiplied, MOST_PEARLS, MOVE_SECONDS, newRun, newState, PACE_LEAST, type Run, type State } from "./state.ts"
 
 /**
  * 1: the first families' saves. 2: the Great Sleeper and the Moon, and prices
@@ -157,6 +157,8 @@ export function readSave(data: unknown): SaveData {
   s.moon = s.great >= SLEEPER_PARTS.length ? (moon > SLEEPER_AT && moon <= s.mountain + 1 ? moon : s.mountain + 1) : 0
   s.seed = (int(st["seed"], 4294967295) >>> 0) || 1
   readGoals(s, st)
+  // Friends of one kind add up since the third version. What this mountain asks was weighed when they multiplied.
+  if (num(d["v"]) < 3 && s.run.toll > 1) s.run.toll = Math.max(1, s.run.toll / friendsMultiplied(s))
   return save
 }
 
