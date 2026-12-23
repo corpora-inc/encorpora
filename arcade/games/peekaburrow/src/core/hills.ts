@@ -181,6 +181,23 @@ const EASED_TWO: Readonly<Record<number, number>> = { 9: 4, 12: 5, 16: 8 }
 /** The same hill with fewer doors and less alike behind them, and more slips let by, for a child finding hills long. */
 export const gentler = (setup: Setup): Setup => (setup.cells >= 9 ? { ...setup, cells: fewer(setup), near: Math.max(0, setup.near - 1) as Near, eased: true } : setup)
 
+/**
+ * How hills were dealt smaller until 23 December 2026. A hill left half done
+ * then is kept in a save by its seed alone, so it must be dealt so for good:
+ * with other doors it could not be gone on with (kept.test.ts).
+ */
+const gentlerAtFirst = (setup: Setup): Setup => {
+  const { cells, group, near } = setup
+  if (group !== 2 || cells < 20) return setup
+  return { ...setup, cells: cells >= 32 ? 24 : cells >= 26 ? 20 : 16, near: Math.max(0, near - 1) as Near }
+}
+/** The mark a hill dealt gently has in the save: 2 now, `true` for the first way. Another way of dealing needs another mark. */
+export type Gentle = true | 2
+export const GENTLE = 2 satisfies Gentle
+/** A hill as it is to be dealt, from what a save keeps of it. */
+export const setupFor = (hill: Hill, seed: number, gentle?: Gentle): Setup =>
+  dealt(gentle === undefined ? hill.setup : gentle === true ? gentlerAtFirst(hill.setup) : gentler(hill.setup), seed)
+
 export const PETALS = 9
 /** Slips allowed for three daisies and for two. Finishing is always worth one. */
 export function allowance(setup: Setup): { three: number; two: number } {
