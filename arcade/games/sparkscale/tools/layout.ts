@@ -171,6 +171,20 @@ function measure(minTarget: number): string[] {
       problems.push(`spills  ${el.className.toString() || el.tagName.toLowerCase()} out of "${name(owner)}" at ${px(rect.left)},${px(rect.top)} to ${px(rect.right)},${px(rect.bottom)}`)
     }
   }
+  // Nor does a button's picture, or the badge on its corner, lie on its words.
+  for (const el of layer.querySelectorAll("button.buy")) {
+    if (!shown(el) || !inLayer(el)) continue
+    const parts = [...el.querySelectorAll(".buy-pic, .buy-many, .buy-word, .buy-price-num, .buy-unit, .buy-gain")].filter((x) => shown(x) && x.getBoundingClientRect().width > 0)
+    for (let i = 0; i < parts.length; i++) {
+      for (let j = i + 1; j < parts.length; j++) {
+        const a = (parts[i] as Element).getBoundingClientRect()
+        const c = (parts[j] as Element).getBoundingClientRect()
+        const w = Math.min(a.right, c.right) - Math.max(a.left, c.left)
+        const h = Math.min(a.bottom, c.bottom) - Math.max(a.top, c.top)
+        if (w > 1 && h > 3) problems.push(`overlap  ${(parts[i] as Element).className} and ${(parts[j] as Element).className} on "${name(el)}" by ${px(w)}x${px(h)}`)
+      }
+    }
+  }
   probe.remove()
   return problems
 }

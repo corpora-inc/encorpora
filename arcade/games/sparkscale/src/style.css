@@ -797,7 +797,7 @@ button:disabled {
 .buy {
   container-type: inline-size;
 }
-@container (max-width: 270px) {
+@container (max-width: 340px) {
   .buy-gain {
     display: none;
   }
@@ -856,11 +856,11 @@ button:disabled {
   flex: 1 1 auto;
 }
 /* A narrow button is its picture, and the price beside it on two lines: the number, then its name. */
-@container (max-width: 176px) {
-  .buy-text {
+@container (max-width: 270px) {
+  .buy:not(.wide-buy) .buy-text {
     display: none;
   }
-  .buy-pic {
+  .buy:not(.wide-buy) .buy-pic {
     left: 9px;
     right: auto;
     top: 50%;
@@ -869,7 +869,7 @@ button:disabled {
     height: 30px;
     margin-top: -15px;
   }
-  .buy-price {
+  .buy:not(.wide-buy) .buy-price {
     display: grid;
     grid-template-columns: auto 1fr;
     justify-items: start;
@@ -880,33 +880,33 @@ button:disabled {
     align-self: flex-start;
     line-height: 1.15;
   }
-  .buy-price .pearl {
+  .buy:not(.wide-buy) .buy-price .pearl {
     width: 13px;
     height: 13px;
   }
-  .buy-unit {
+  .buy:not(.wide-buy) .buy-unit {
     grid-column: 1 / -1;
     font-size: 12px;
   }
 }
 /* Narrower still, room for the longest name and how many on one button. */
 @container (max-width: 150px) {
-  .buy-pic {
+  .buy:not(.wide-buy) .buy-pic {
     left: 5px;
     width: 26px;
     height: 26px;
   }
-  .buy-price {
+  .buy:not(.wide-buy) .buy-price {
     margin-left: 23px;
-    margin-top: 8px;
+    margin-top: 11px;
     column-gap: 2px;
-    font-size: 14px;
+    font-size: 13px;
   }
-  .buy-price .pearl {
+  .buy:not(.wide-buy) .buy-price .pearl {
     width: 11px;
     height: 11px;
   }
-  .buy-unit {
+  .buy:not(.wide-buy) .buy-unit {
     font-size: 11px;
   }
   .buy-many {
@@ -915,6 +915,22 @@ button:disabled {
     padding: 0 4px;
     font-size: 11px;
     line-height: 15px;
+  }
+}
+/* A long button: its picture at the front, its words and price after, what it adds at the end. */
+@container (min-width: 271px) {
+  .buy:not(.wide-buy) .buy-pic {
+    left: 10px;
+    right: auto;
+    top: 50%;
+    bottom: auto;
+    width: 32px;
+    height: 32px;
+    margin-top: -16px;
+  }
+  .buy:not(.wide-buy) .buy-text,
+  .buy:not(.wide-buy) .buy-price {
+    margin-left: 40px;
   }
 }
 /* The first steps: the button to press glows and bounces. */
