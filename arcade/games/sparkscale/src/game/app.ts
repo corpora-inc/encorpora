@@ -58,6 +58,7 @@ import { Hold } from "./hold.ts"
 import { PressKeys } from "./keys.ts"
 import { say } from "./lines.ts"
 import { type Hit, sameHit, Scene, type SceneInput, type Target } from "./scene.ts"
+import { PIPS_SHOWN, pipFills } from "./pips.ts"
 import { type OfferAnswer, Seam } from "./seam.ts"
 import { type Light, moodOf, Sound } from "./sound.ts"
 import { paintSite } from "./garden.ts"
@@ -347,11 +348,14 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
   )
   const moveScales = h("span", { class: "move-num" })
   const moveFill = h("span", { class: "move-fill" })
+  const pips = Array.from({ length: PIPS_SHOWN }, () => h("span", { class: "move-pip-fill" }))
   const moveBtn = h(
     "button",
     { class: "move-bar", label: "New mountain", on: () => openSheet("move") },
     picture(22, "scale-pic", paintScale),
     h("span", { class: "move-body" }, moveScales, h("span", { class: "move-track" }, moveFill)),
+    // For a phone on its side, where there is no room for the number: beads along the button's foot.
+    h("span", { class: "move-pips" }, ...pips.map((fill) => h("span", { class: "move-pip" }, fill))),
   )
   /** The goal and the move: under the pearls on a tall screen, at the foot of the panel on a wide one. */
   const goalsRow = h("div", { class: "hud-row goals-row" }, goalBtn, moveBtn)
@@ -409,7 +413,14 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
     // The move: scales it would bring, or how near the first three are.
     const gain = scalesNow(s)
     setText(moveScales, canMove(s) ? `+${short(gain)}` : `${short(s.scales)}`)
-    moveFill.style.width = `${Math.round(Math.min(1, s.run.earned / moveEarned(s.mountain, s.run.toll)) * 100)}%`
+    const near = Math.min(1, s.run.earned / moveEarned(s.mountain, s.run.toll))
+    moveFill.style.width = `${Math.round(near * 100)}%`
+    pipFills(near).forEach((k, i) => {
+      const fill = pips[i]
+      const width = `${Math.round(k * 100)}%`
+      if (fill && fill.style.width !== width) fill.style.width = width
+    })
+    toggle(moveBtn, "can", canMove(s))
     toggle(moveBtn, "ready", moveIsReady)
   }
 
@@ -1618,7 +1629,7 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
           newLine ? h("p", { class: "move-line" }, newLine) : null,
           h("p", { class: "move-line" }, h("span", { text: `Earn ${short(need)} pearls here to move.` })),
           h("span", { class: "goal-bar big" }, h("span", { class: "goal-fill", attrs: { style: `width:${Math.round(Math.min(1, s.run.earned / need) * 100)}%` } })),
-          h("p", { class: "move-line small" }, h("span", { text: `${short(s.run.earned)} / ${short(need)}` })),
+          h("p", { class: "move-line small held-line" }, h("span", { text: `${short(s.run.earned)} / ${short(need)}` }), s.scales > 0 ? h("span", { class: "held", label: "Golden scales you have" }, picture(18, "keep-pic", paintScale), h("span", { text: short(s.scales) })) : null),
         ),
       )
       return
@@ -1740,7 +1751,7 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
                 closeSheet()
                 if (got > 0) {
                   toast(`+${short(got)}`, "pearls")
-                  sound.act("right", 0.6)
+                  sound.act("card", 0.6)
                 }
               },
             },

@@ -2176,10 +2176,76 @@ button:disabled {
   }
 }
 
-/* A small phone on its side: the move shows its scale and how near it is; the number is on its card. */
+/* Beads that fill in turn: how near the move is. Only where there is no room for its number. */
+.move-pips {
+  display: none;
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  bottom: 5px;
+  gap: 2px;
+}
+.move-pip {
+  flex: 1 1 0;
+  height: 7px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.24);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35) inset;
+  overflow: hidden;
+}
+.move-pip-fill {
+  display: block;
+  height: 100%;
+  background: #ffe48a;
+}
+.held-line {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+}
+.held {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #b8741a;
+  font-weight: 900;
+}
+/* A small phone on its side: the move shows how near it is in beads, and what it brings once it is ready. */
 @media (max-height: 420px) and (max-width: 760px) {
   :root[data-shape="wide"] .move-bar {
-    min-width: 62px;
+    position: relative;
+    min-width: 66px;
+    justify-content: center;
+    padding: 3px 6px 13px;
+  }
+  :root[data-shape="wide"] .move-body {
+    display: none;
+  }
+  :root[data-shape="wide"] .move-pips {
+    display: flex;
+  }
+  /* Ready: what the move brings, its name under its number. */
+  :root[data-shape="wide"] .move-bar.can {
+    padding: 3px 5px;
+  }
+  :root[data-shape="wide"] .move-bar.can .move-pips,
+  :root[data-shape="wide"] .move-bar.can .scale-pic {
+    display: none;
+  }
+  :root[data-shape="wide"] .move-bar.can .move-body {
+    display: flex;
+    align-items: center;
+  }
+  :root[data-shape="wide"] .move-bar.can .move-track {
+    display: none;
+  }
+  :root[data-shape="wide"] .move-bar.can .move-num {
+    width: min-content;
+    white-space: normal;
+    text-align: center;
+    font-size: 11px;
+    line-height: 1.15;
   }
   :root[data-shape="wide"] .goal-ribbon {
     gap: 5px;
@@ -2188,13 +2254,11 @@ button:disabled {
   :root[data-shape="wide"] .goal-text {
     font-size: 12px;
   }
-  :root[data-shape="wide"] .move-num {
-    display: none;
-  }
 }
 /* Four tabs under a book's title: below the close button, so they may use its width too. */
 @media (max-width: 480px) {
   .book-sheet .sheet-head .tabs {
+    flex-basis: 100%;
     margin-right: -44px;
   }
 }
@@ -2249,9 +2313,16 @@ button:disabled {
     padding: 0 6px;
     border-radius: 8px;
     font-size: 11px;
-    line-height: 14px;
+    line-height: 13px;
+    padding-bottom: 4px;
   }
+  /* The time left of it, along its foot. */
   .rush-bar {
-    display: none;
+    position: absolute;
+    left: 6px;
+    right: 6px;
+    bottom: 1px;
+    width: auto;
+    height: 3px;
   }
 }
