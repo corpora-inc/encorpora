@@ -78,7 +78,8 @@ export function barAngle(show: Show, age: number): number {
 /** At the flag: `x`, `y` the middle of the arch's foot. Everything goes up and stays about the arch. */
 export function finishShow(particles: Particles, show: Show, x: number, y: number, calm: boolean): void {
   const colors = PARTY[show.set] as readonly string[]
-  const n = calm ? 24 : 72
+  // Calm, the particles are thinned again as they are thrown: about half of these are seen.
+  const n = calm ? 48 : 72
   for (let i = 0; i < n; i++) {
     const side = i % 2 === 0 ? -1 : 1
     const u = spread(i, n)

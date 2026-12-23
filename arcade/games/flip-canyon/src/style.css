@@ -1305,11 +1305,19 @@ button:focus-visible {
 .hud-ghost::after {
   background: rgba(255, 255, 255, 0.6);
 }
-.hud-call {
+/* What is called out, and the note under it, however many lines the call takes. */
+.hud-said {
   position: absolute;
   top: calc(var(--top) + 88px);
   left: 4%;
   right: 4%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.hud-call {
+  min-height: 1.05em;
   /* The longest calls take two lines on an upright phone. */
   text-align: center;
   text-wrap: balance;
@@ -1321,20 +1329,11 @@ button:focus-visible {
   paint-order: stroke fill;
   opacity: 0;
 }
-@media (orientation: portrait) {
-  .hud .hud-note {
-    top: calc(var(--top) + 160px);
-  }
-}
 .hud-call.big {
   font-size: 30px;
   color: var(--sun);
 }
 .hud-note {
-  position: absolute;
-  top: calc(var(--top) + 128px);
-  left: 50%;
-  transform: translateX(-50%);
   padding: 6px 14px;
   border-radius: 999px;
   background: rgba(31, 26, 46, 0.78);

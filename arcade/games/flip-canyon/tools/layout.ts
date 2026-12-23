@@ -2,6 +2,8 @@
 // Every screen fits every frame: a phone held either way, a tablet, a laptop.
 //
 //     node tools/layout.ts          (after npm run build)
+//     node tools/layout.ts --wide   in a wide font: a Linux runner's letters
+//                                   are wider than a Mac's
 //
 // Mounts the built game in the development host, as AMP mounts it, in the
 // check's Chromium. Walks the screens a child sees (the title, the levels map,
@@ -57,6 +59,7 @@ type Frame = {
   evaluate<T>(fn: () => T): Promise<T>
   waitForSelector(selector: string, options?: { timeout?: number; state?: "visible" | "attached" }): Promise<unknown>
   click(selector: string): Promise<void>
+  addStyleTag(options: { content: string }): Promise<unknown>
 }
 type Page = {
   goto(url: string): Promise<unknown>
@@ -261,6 +264,7 @@ async function main(): Promise<void> {
       await page.waitForFunction(() => (window as unknown as { devhost?: { state(): { connected: boolean } } }).devhost?.state().connected === true, null, { timeout: 20_000 })
       await page.waitForTimeout(700)
       await game().waitForSelector(".screen.home .play")
+      if (process.argv.includes("--wide")) await game().addStyleTag({ content: "* { font-family: Verdana, 'DejaVu Sans', sans-serif !important; }" })
     }
     /** Come back as a child with this save. */
     const seed = async (save: unknown) => {
@@ -447,6 +451,7 @@ async function main(): Promise<void> {
     await host.close()
   }
   console.log(failures.length === 0 ? `layout: ${checked} screens and sizes, all fit.` : `layout: ${failures.length} of ${checked} do not fit.`)
+  for (const f of failures) console.log(`  ${f}`)
   if (failures.length > 0) process.exit(1)
 }
 

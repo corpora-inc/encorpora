@@ -9,7 +9,9 @@ import { drive } from "../sim/driver.ts"
 import { TICK, TICK_HZ } from "../sim/sim.ts"
 import { VEHICLES, type Vehicle } from "../sim/vehicles.ts"
 import { BUGGY_LONG, BUGGY_PX, type Frame } from "./camera.ts"
+import { Particles } from "./particles.ts"
 import { LevelRun } from "./play.ts"
+import { FINISHES, finishShow } from "./shows.ts"
 import { Sound } from "./sound.ts"
 import { PAINTS, WHEELS } from "./theme.ts"
 
@@ -71,6 +73,18 @@ test("half a second after the flag the arch, the buggy and the confetti are in t
           assert.ok(thrown >= 8, `${where}: ${thrown} bits of confetti`)
         })
       }
+    }
+  }
+})
+
+test("a finish is a finish with reduced motion too: every one of its dozen looks, every time", () => {
+  for (const show of FINISHES) {
+    for (let again = 0; again < 40; again++) {
+      const particles = new Particles()
+      particles.calm = true
+      finishShow(particles, show, 0, 0, true)
+      const thrown = particles.live(() => true)
+      assert.ok(thrown >= 16 && thrown <= 30, `${JSON.stringify(show)}: ${thrown}`)
     }
   }
 })

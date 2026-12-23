@@ -54,8 +54,7 @@ export class Hud {
       { class: "hud", attrs: { hidden: "" } },
       h("div", { class: "hud-top" }, this.menu, h("div", { class: "hud-run" }, this.time, h("span", { class: "hud-stars" }, ...this.stars), this.name), h("span", { class: "hud-spacer" })),
       this.bar,
-      this.call,
-      this.note,
+      h("div", { class: "hud-said" }, this.call, this.note),
       this.padLeft,
       this.padRight,
     )

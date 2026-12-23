@@ -27,6 +27,7 @@ export class Particles {
   private next = 0
   /** Fewer, gentler particles with reduced motion. */
   calm = false
+  private asked = 0
 
   constructor() {
     for (let i = 0; i < CAP; i++) {
@@ -44,7 +45,8 @@ export class Particles {
   }
 
   spawn(kind: ParticleKind, x: number, y: number, vx: number, vy: number, life: number, size: number, color: string): void {
-    if (this.calm && (kind === P.spark || kind === P.confetti) && Math.random() < 0.6) return
+    // Two of every five, by count and not by chance: a calm finish is never an empty one.
+    if (this.calm && (kind === P.spark || kind === P.confetti) && this.asked++ % 5 > 1) return
     const p = this.pool[this.next] as Particle
     this.next = (this.next + 1) % CAP
     p.live = true
