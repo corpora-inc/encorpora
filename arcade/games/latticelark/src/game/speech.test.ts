@@ -39,7 +39,7 @@ test("a hint is said another way each time, names its own number and its own gro
       p.follow(h)
     }
   }
-  for (const key of ["last", "place", "only"]) assert.ok((ways.get(key)?.size ?? 0) >= 5, `${key}: ${ways.get(key)?.size}`)
+  for (const key of ["last", "place", "only"]) assert.ok((ways.get(key)?.size ?? 0) >= 10, `${key}: ${ways.get(key)?.size}`)
 })
 
 test("two alike, one lost and several lost are each called what they are", () => {

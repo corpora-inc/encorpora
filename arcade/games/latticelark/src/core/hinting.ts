@@ -1,6 +1,7 @@
-// The bulb, tap by tap. First where to look, which costs nothing. Then why,
-// drawn on the board; that square is then the bird's finding and not the
-// child's. Then it is the child's turn: the square is ringed and waits. The
+// The bulb, tap by tap. First where to look: help too small to
+// cost a seed, though the square is no longer found unaided, for a place that
+// is lit is half an answer. Then why, drawn on the board: that square is the
+// bird's finding. Then it is the child's turn: the square is ringed and waits. The
 // bird never puts a number in, however often it is asked. Wrong numbers it
 // lifts out, and what it has ruled out it writes in as notes.
 
@@ -24,6 +25,7 @@ export class Hinting {
       if (!hint) return null
       this.now = hint
       this.step = 1
+      play.light(hint)
       return { stage: "look", hint, out: null }
     }
     const hint = this.now

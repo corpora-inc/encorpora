@@ -3,7 +3,7 @@
 // few (the snail, the frog, the moth) are their own. Each stands on its feet
 // at x, y and is about `s` tall.
 
-import { mix } from "./themes.ts"
+import { edgeOn, mix } from "./themes.ts"
 
 type G = CanvasRenderingContext2D
 const TAU = Math.PI * 2
@@ -11,10 +11,14 @@ const INK = "#2a1c22"
 
 export type CritterPose = { readonly t: number; readonly blink?: boolean; readonly hop?: number; readonly look?: number }
 
+/** While this is set, everything is drawn in it and a little larger: the edge, laid down before the drawing itself. */
+let edge: string | null = null
+const EDGE = 0.045
 const oval = (g: G, x: number, y: number, a: number, b: number, turn: number, c: string) => {
-  g.fillStyle = c
+  const more = edge ? EDGE / 2 : 0
+  g.fillStyle = edge ?? c
   g.beginPath()
-  g.ellipse(x, y, a, b, turn, 0, TAU)
+  g.ellipse(x, y, a + more, b + more, turn, 0, TAU)
   g.fill()
 }
 /** The still shapes, read once. */
@@ -25,12 +29,16 @@ const path = (g: G, d: string, c: string) => {
     shape = new Path2D(d)
     shapes.set(d, shape)
   }
-  g.fillStyle = c
+  g.fillStyle = edge ?? c
   g.fill(shape)
+  if (!edge) return
+  g.strokeStyle = edge
+  g.lineWidth = EDGE
+  g.stroke(shape)
 }
 const line = (g: G, d: string, c: string, w: number) => {
-  g.strokeStyle = c
-  g.lineWidth = w
+  g.strokeStyle = edge ?? c
+  g.lineWidth = w + (edge ? EDGE : 0)
   g.stroke(new Path2D(d))
 }
 
@@ -112,8 +120,8 @@ function standing(g: G, c: Critter, p: CritterPose, f: NonNullable<Critter["four
   }
   g.restore()
   const leg = (x: number, color: string) => {
-    g.strokeStyle = color
-    g.lineWidth = f.legs > 0.2 ? 0.065 : 0.1
+    g.strokeStyle = edge ?? color
+    g.lineWidth = (f.legs > 0.2 ? 0.065 : 0.1) + (edge ? EDGE : 0)
     g.beginPath()
     g.moveTo(x, y)
     g.lineTo(x, -0.035)
@@ -127,8 +135,8 @@ function standing(g: G, c: Critter, p: CritterPose, f: NonNullable<Critter["four
   if (c.marks === "wool") for (let i = 0; i < 12; i++) oval(g, Math.cos((i / 12) * TAU) * f.long * 0.42, y + Math.sin((i / 12) * TAU) * f.deep * 0.4, 0.1, 0.1, 0, i % 2 ? c.body : mix(c.body, "#b9a98f", 0.14))
   oval(g, 0, y, f.long / 2, f.deep / 2 + breath, 0, c.body)
   if (f.neck > 0.1) {
-    g.strokeStyle = c.body
-    g.lineWidth = 0.17
+    g.strokeStyle = edge ?? c.body
+    g.lineWidth = 0.17 + (edge ? EDGE : 0)
     g.beginPath()
     g.moveTo(f.long * 0.32, y)
     g.lineTo(f.long * 0.44, y - f.deep * 0.4 - f.neck * 0.7)
@@ -370,6 +378,8 @@ const OWN: Readonly<Record<string, (g: G, p: CritterPose) => void>> = {
     g.translate(0, -0.12 + up)
     const flap = Math.abs(Math.sin(p.t * 24))
     for (const [x, a] of [[-0.1, -0.5], [0.08, 0.3]] as const) oval(g, x, -0.46, 0.1, 0.12 + flap * 0.06, a, "rgba(225,244,252,0.92)")
+    oval(g, 0, -0.22, 0.32, 0.22, 0, "#ffc71f")
+    if (edge) return
     g.save()
     g.beginPath()
     g.ellipse(0, -0.22, 0.32, 0.22, 0, 0, TAU)
@@ -480,18 +490,32 @@ const OWN: Readonly<Record<string, (g: G, p: CritterPose) => void>> = {
 
 export const VISITOR_ART: readonly string[] = [...Object.keys(CRITTERS), ...Object.keys(OWN)]
 
-/** Someone who lives here, standing at x, y. */
-export function drawVisitor(g: G, id: string, x: number, y: number, s: number, p: CritterPose, flip = false): void {
+/** The colours along the outline of each: the coat, and what else of it a pale bed or a dark one could swallow. */
+const COATS: Readonly<Record<string, readonly string[]>> = { snail: ["#e3b283"], hedgehog: ["#9a6b48"], frog: ["#6cc04c"], ladybird: ["#ee3b34", "#2b2430"], tortoise: ["#b0733c", "#a9c66b"], bee: ["#ffc71f", "#ffffff"], duckling: ["#ffd84a"], worm: ["#f09a8f"], caterpillar: ["#7ccf43"], dragonfly: ["#9be8e0"], hen: ["#fbf3e6"], bat: ["#6a4f8f"], moth: ["#c6f2de"] }
+/** Tails, stripes and manes of another colour than the coat. */
+const TRIMS: Readonly<Record<string, readonly string[]>> = { badger: ["#ffffff", "#2b2430"], panda: ["#ffffff", "#2b2430"], unicorn: ["#ffffff"], kid: ["#ffffff"], otter: ["#ffffff", "#5a4030"] }
+const coatOf = (id: string): readonly string[] => COATS[id] ?? [CRITTERS[id]?.body ?? "#888888", ...(TRIMS[id] ?? [])]
+
+/** Someone who lives here, standing at x, y. `on`: the colour they stand before, for an edge where theirs is too near it. */
+export function drawVisitor(g: G, id: string, x: number, y: number, s: number, p: CritterPose, flip = false, on?: string): void {
   g.save()
   g.translate(x, y - (p.hop ?? 0) * s)
   g.scale(flip ? -s : s, s)
   g.lineCap = "round"
   g.lineJoin = "round"
-  const own = OWN[id]
-  if (own) own(g, p)
-  else {
-    const c = CRITTERS[id]
-    if (c) critter(g, c, p)
+  const draw = () => {
+    g.save()
+    const own = OWN[id]
+    if (own) own(g, p)
+    else {
+      const c = CRITTERS[id]
+      if (c) critter(g, c, p)
+    }
+    g.restore()
   }
+  edge = on ? edgeOn(on, ...coatOf(id)) : null
+  if (edge) draw()
+  edge = null
+  draw()
   g.restore()
 }

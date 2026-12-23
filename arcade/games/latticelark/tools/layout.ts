@@ -416,14 +416,17 @@ async function main(): Promise<void> {
     await test$('start(6, "plain", 1)')
     for (let i = 0; i < 3; i++) await click(".tool.hint")
     await sweep("hint, your turn")
-    // A whole board by the bulb: they did it together.
-    await test$('start(4, "plain", 1)')
-    for (let i = 0; i < 40 && (await test$<State>("state()")).screen === "play" && (await test$<State>("state()")).left > 0; i++) {
-      await click(".tool.hint")
-      await putHinted()
+    // Whole boards by the bulb. The first of the day grows its bed; the next leaves a clover.
+    for (const name of ["won, together", "won, a clover"]) {
+      await test$('start(4, "plain", 1)')
+      for (let i = 0; i < 40 && (await test$<State>("state()")).screen === "play" && (await test$<State>("state()")).left > 0; i++) {
+        await click(".tool.hint")
+        await putHinted()
+      }
+      await see(".card.won")
+      if (!(await game().evaluate(() => document.querySelector(".card.won .clover-pic") !== null))) trouble(`${name}: the card shows nothing to keep`)
+      await sweep(name)
     }
-    await see(".card.won")
-    await sweep("won, together")
     await test$('start(9, "plain", 1)')
     await click(".menu-btn")
     await see(".sheet-card.menu")
@@ -467,6 +470,94 @@ async function main(): Promise<void> {
     await see(".card.won .chips")
     await sweep("won, hatched")
 
+    // From the press to the first changed picture: two frames at most, on a square and on a key.
+    await test$('start(6, "plain", 1)')
+    await page.waitForTimeout(1500)
+    const late = await game().evaluate(async () => {
+      const t = (globalThis as unknown as { latticelarkTest: { board(): Board; state(): State } }).latticelarkTest
+      const stage = document.querySelector("canvas.stage, .stage canvas, canvas") as HTMLCanvasElement
+      const frame = () => new Promise<void>((done) => requestAnimationFrame(() => done()))
+      const small = document.createElement("canvas")
+      small.width = 24
+      small.height = 24
+      const g = small.getContext("2d", { willReadFrequently: true }) as CanvasRenderingContext2D
+      const out: string[] = []
+      const b = t.board()
+      const box = stage.getBoundingClientRect()
+      const scale = stage.width / box.width
+      const free = t.state().val.flatMap((v, c) => (v ? [] : [c]))
+      for (const [what, c] of [["square", free[0]], ["square", free[free.length - 1]], ["key", free[free.length - 1]]] as [string, number][]) {
+        const x = b.x + (c % b.n) * b.cell
+        const y = b.y + Math.floor(c / b.n) * b.cell
+        const look = () => {
+          g.drawImage(stage, (x - box.left) * scale, (y - box.top) * scale, b.cell * scale, b.cell * scale, 0, 0, 24, 24)
+          return g.getImageData(0, 0, 24, 24).data
+        }
+        const apart = (p: Uint8ClampedArray, q: Uint8ClampedArray) => p.reduce((n, v, i) => n + (Math.abs(v - (q[i] as number)) > 24 ? 1 : 0), 0)
+        for (let i = 0; i < 40; i++) await frame()
+        const before = look()
+        await frame()
+        const still = apart(before, look())
+        if (what === "square") {
+          const at = { bubbles: true, cancelable: true, pointerId: 7, pointerType: "touch", isPrimary: true, clientX: x + b.cell / 2, clientY: y + b.cell / 2, button: 0, buttons: 1 }
+          stage.dispatchEvent(new PointerEvent("pointerdown", at))
+          stage.dispatchEvent(new PointerEvent("pointerup", { ...at, buttons: 0 }))
+        } else window.dispatchEvent(new KeyboardEvent("keydown", { key: String(t.state().solution[c]), code: `Digit${t.state().solution[c]}`, bubbles: true }))
+        let frames = 1
+        for (; frames < 12; frames++) {
+          await frame()
+          if (apart(before, look()) > still + 20) break
+        }
+        out.push(`${what} ${frames}`)
+      }
+      return out
+    })
+    report(`press to picture     ${late.join(", ")} frames`, late.filter((l) => Number(l.split(" ")[1]) > 2).map((l) => `late     ${l} frames`))
+
+    // One whole visit by the keyboard alone: from the title to a puzzle, solved, its card, the next one, and home again.
+    await page.keyboard.press("Escape")
+    await page.evaluate(() => {
+      ;(window as unknown as { devhost: { seedSave(data: unknown): void } }).devhost.seedSave({ v: 1, salt: 9, wins: { "4-plain-1": 1 }, seeds: 1, seen: 1 })
+    })
+    await page.waitForTimeout(600)
+    await connected()
+    await see(".screen.home .play")
+    await dressed()
+    await page.waitForTimeout(700)
+    await game().evaluate(() => window.focus())
+    const tabTo = async (selector: string) => {
+      for (let i = 0; i < 30; i++) {
+        if (await game().evaluate((q: string) => document.activeElement?.matches(q) === true, selector)) return true
+        await page.keyboard.press("Tab")
+      }
+      trouble(`by keyboard: Tab does not reach ${selector}`)
+      return false
+    }
+    if (await tabTo(".play")) await page.keyboard.press("Enter")
+    await page.waitForTimeout(500)
+    const byKeys: string[] = []
+    for (const round of [1, 2]) {
+      let s = await test$<State>("state()")
+      if (s.screen !== "play") byKeys.push(`keyboard round ${round} did not begin`)
+      const n = Math.sqrt(s.val.length)
+      await page.keyboard.press("ArrowUp")
+      for (let i = 0; i < 400 && s.left > 0; i++) {
+        s = await test$<State>("state()")
+        const goal = s.val.indexOf(0)
+        if (goal < 0) break
+        if (s.chosen === goal) await page.keyboard.press(String(s.solution[goal]))
+        else await page.keyboard.press(Math.floor(s.chosen / n) !== Math.floor(goal / n) ? "ArrowDown" : "ArrowRight")
+      }
+      await see(".card.won")
+      await page.waitForTimeout(500)
+      if (round === 1 && (await tabTo(".card .next"))) await page.keyboard.press("Enter")
+      await page.waitForTimeout(500)
+    }
+    if (await tabTo(".card .home, .card .to-garden, .card button[aria-label='Home']")) await page.keyboard.press("Enter")
+    await page.waitForTimeout(500)
+    if ((await test$<State>("state()")).screen === "result") byKeys.push("keyboard does not leave the card")
+    report("one visit by keyboard alone", byKeys)
+
     // Something hatched over what the child has chosen: offered on the card, not put on.
     await page.evaluate(() => {
       ;(window as unknown as { devhost: { seedSave(data: unknown): void } }).devhost.seedSave({ v: 1, salt: 9, wins: { "6-plain-1": 5 }, seeds: 10, seen: 1, gifts: ["bird:wren", "pics:fruit", "garden:orchard"], bird: "wren", garden: "orchard", pics: "fruit", toEgg: 8 })
@@ -484,8 +575,6 @@ async function main(): Promise<void> {
     await see(".card.won .chip-wear")
     await sweep("won, a gift offered")
 
-    // A twentieth session, seeded: full shelves, a garden in every stage.
-    const month = new Date().toISOString().slice(0, 7)
     // Three days ago and the two before: one of Today's begun on each, and not finished.
     const begunOn = (back: number, size: 4 | 6 | 9) => {
       const on = new Date(Date.now() - back * 86_400_000)
@@ -495,6 +584,38 @@ async function main(): Promise<void> {
       for (let i = 0; i < 3; i++) p.put(p.val.indexOf(0), d.solution[p.val.indexOf(0)] as number)
       return { kind: d.kind, turn: 0, salt: 0, date, at: 1, late: true, game: p.toData() }
     }
+    // Seventeen wait: Today shows the way to every one, each opens, and before another is begun the child says which may go.
+    const crowd = Array.from({ length: 17 }, (_, i) => begunOn(i + 3, i % 2 ? 9 : 6)).map((o, i) => ({ ...o, at: 100 - i }))
+    await page.evaluate((waiting: unknown) => {
+      ;(window as unknown as { devhost: { seedSave(data: unknown): void } }).devhost.seedSave({ v: 1, salt: 9, wins: { "6-plain-1": 5, "9-plain-1": 2 }, seeds: 10, seen: 1, aside: waiting })
+    }, crowd)
+    await page.waitForTimeout(600)
+    await connected()
+    await see(".screen.home .play")
+    await dressed()
+    await page.waitForTimeout(600)
+    await click(".today-tile")
+    await see(".screen.today")
+    await sweep("today, seventeen")
+    const waitButtons = () => game().evaluate(() => document.querySelectorAll("[data-waiting]").length)
+    await click(":is(.all-waiting, .bar-waiting) >> visible=true")
+    await see("[data-waiting]")
+    if ((await waitButtons()) !== 17) trouble(`${await waitButtons()} of 17 waiting puzzles can be reached`)
+    await sweep("waiting")
+    await click("[data-waiting] >> nth=16")
+    await page.waitForTimeout(400)
+    const oldest = await test$<State>("state()")
+    if (oldest.screen !== "play" || oldest.val.filter((v) => v !== 0).length !== oldest.givens.filter((v) => v !== 0).length + 3) trouble("the oldest waiting puzzle did not open with its three squares")
+    await test$('start(4, "plain", 1)')
+    await see(".sheet-card.full [data-waiting]")
+    await sweep("which may go")
+    await click("[data-waiting] >> nth=3")
+    await page.waitForTimeout(400)
+    const begunNow = await test$<State>("state()")
+    if (begunNow.screen !== "play" || begunNow.val.length !== 16) trouble("letting one go did not begin the new puzzle")
+
+    // A twentieth session, seeded: full shelves, a garden in every stage.
+    const month = new Date().toISOString().slice(0, 7)
     const aside = [begunOn(3, 9), begunOn(4, 6), begunOn(5, 9)]
     await page.evaluate(({ m, waiting }: { m: string; waiting: unknown }) => {
       const wins: Record<string, number> = { "4-plain-1": 31, "4-cross-2": 13, "6-plain-1": 12, "6-plain-2": 14, "6-plain-3": 5, "6-cross-3": 4, "6-patch-1": 2, "9-plain-1": 12, "9-plain-2": 4, "9-plain-5": 1, day: 28 }

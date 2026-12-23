@@ -4,7 +4,7 @@
 
 import { type Career, simulateVisits } from "../../../../parts/career/index.ts"
 import { findItem, ITEMS, type Item, itemKey, has } from "../catalog.ts"
-import { Seam } from "../game/seam.ts"
+import { Seam, type WinResult } from "../game/seam.ts"
 import { called, emptySave, kindFor, leadOn, plantedFor, readSave, recordWin, type SaveData, stepUp } from "../save.ts"
 import { type Kind, KINDS, kindKey } from "./bank.ts"
 import { dailyKinds } from "./daily.ts"
@@ -106,7 +106,7 @@ export const SITTING = 600
  * next, and each visit opens the game again from the save the last one stored.
  * `met`: the kinds played, and at which puzzle and visit each came first.
  */
-export async function playAlone(child: Solver, sessions: number, seed: number): Promise<{ readonly career: Career; readonly met: ReadonlyMap<string, { readonly session: number; readonly puzzle: number; readonly minutes: number }> }> {
+export async function playAlone(child: Solver, sessions: number, seed: number, finished: (session: number, r: WinResult, before: number) => void = () => {}): Promise<{ readonly career: Career; readonly met: ReadonlyMap<string, { readonly session: number; readonly puzzle: number; readonly minutes: number }> }> {
   const rng = new Rng(seed)
   const met = new Map<string, { session: number; puzzle: number; minutes: number }>()
   let puzzle = 0
@@ -144,7 +144,8 @@ export async function playAlone(child: Solver, sessions: number, seed: number): 
           seam.endRound(Math.max(0, p.filled - found))
           break
         }
-        seam.win(slot, kind, "", p, Math.max(1, p.filled - found))
+        const before = save.wins[kindKey(kind)] ?? 0
+        finished(n, seam.win(slot, kind, "", p, Math.max(1, p.filled - found)), before)
         const next = leadOn(save, kind, (x) => seam.patternOpen(x))
         if (!next) continue
         save.prefs.size = next.size

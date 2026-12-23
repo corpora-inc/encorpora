@@ -50,6 +50,9 @@ export const contrast = (a: string, b: string): number => {
   return (x + 0.05) / (y + 0.05)
 }
 
+/** The edge to give something of these colours standing before `on`, or null where all of them stand out by themselves: a white lamb on a white bed is lost without one. */
+export const edgeOn = (on: string, ...colors: string[]): string | null => (colors.every((c) => contrast(c, on) >= 2.4) ? null : mix(on, lum(on) > 0.3 ? "#16302a" : "#ffffff", 0.62))
+
 const GARDENS: Readonly<Record<string, Readonly<Record<Scheme, Base>>>> = {
   morning: {
     light: { sky: ["#7fc9ec", "#c5e9f2", "#fdeecb"], sun: "#fff6d0", hills: ["#a9d8c4", "#7fc19a", "#55a274"], wood: ["#ffffff", "#e6efe9", "#a9c4b8"], pane: "#fbfffb", ink: "#1d3b3a", mine: "#08627f", accent: "#ff8a5c", onAccent: "#44150a", vine: "#3f9560", ui: "#f4fbf6", uiInk: "#1d3b3a" },

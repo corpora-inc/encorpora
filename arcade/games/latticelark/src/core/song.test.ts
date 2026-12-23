@@ -48,9 +48,11 @@ test("the bird says everything it has to say before it says any of it again", ()
 })
 
 test("a dozen or more ways to say everything the bird says often, each short enough for its bubble", () => {
-  for (const [name, list] of [...Object.entries(LINES), ["start", START] as const]) assert.ok(list.length >= 12, `${name}: ${list.length}`)
-  for (const [name, list] of Object.entries(RULE)) assert.ok(list.length >= 6, `${name}: ${list.length}`)
-  for (const [name, h] of Object.entries(HINTS)) assert.ok(h.look.length >= 5 && h.why.length >= 5, name)
+  for (const [name, list] of [...Object.entries(LINES).filter(([k]) => k !== "flew"), ["start", START] as const]) assert.ok(list.length >= 12, `${name}: ${list.length}`)
+  // The plain rule is said for three wins and no more; the others go on being said.
+  for (const [name, list] of Object.entries(RULE)) assert.ok(list.length >= (name === "plain" ? 6 : 12), `${name}: ${list.length}`)
+  for (const [name, h] of Object.entries(HINTS)) assert.ok(Math.min(h.look.length, h.why.length) >= (name === "noted" || name === "alone" ? 6 : 12), name)
+  for (const [name, list] of Object.entries(LINES)) if (name !== "flew") for (const say of list) assert.doesNotMatch(say, /\b(I flew|I fly|I will fly)\b/i, "only where the bird does fly")
   for (const [name, list] of SAID) for (const say of list) assert.ok(say.length <= 50, `${name}, ${say.length}: ${say}`)
 })
 
