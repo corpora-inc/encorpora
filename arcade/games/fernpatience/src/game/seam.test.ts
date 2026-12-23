@@ -6,12 +6,12 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 
 import type { Arcade, ArcadeEvents, Json, LoadResult, ProblemResult, SpendResult, StoreResult } from "../../../../kit/src/index.ts"
-import { dailyDeal } from "../core/deals.ts"
+import { dailyDeal, gentleSeeds } from "../core/deals.ts"
 import { type Deal, Game, type Mood } from "../core/game.ts"
 import proofs from "../core/proofs.json" with { type: "json" }
 import { DIG, legalMoves, readMoves } from "../core/rules.ts"
 import { Rng } from "../core/rng.ts"
-import { emptySave, type SaveData } from "../save.ts"
+import { emptySave, readSave, type SaveData } from "../save.ts"
 import { GIFT_ORDER, type Shelf, SKUS } from "../wardrobe.ts"
 import { CHEST_EVERY, Seam } from "./seam.ts"
 
@@ -680,7 +680,52 @@ test("Play deals the child's own patience, each new one as it opens, and now and
   assert.equal(seam.nextDeal("cobweb", "gentle").variant, "cobweb")
   assert.deepEqual(dealt(5), ["cobweb", "cobweb", "cobweb", "cobweb", "cobweb"])
   assert.notEqual(dealt(1)[0], "cobweb")
-  assert.equal(seam.playsNext(), "cobweb", "and what the title says is what is dealt")
+  assert.equal(seam.playsNext().variant, "cobweb", "and what the title says is what is dealt")
+})
+
+test("Play's visit to another patience is gentle whatever the child chose for their own, begins with its kindest deal, and never follows a loss", async () => {
+  const { seam } = await ready()
+  seam.save.cards = 100
+  seam.choose("mood", "kind")
+  const lose = () => {
+    const g = new Game(seam.playDeal())
+    g.play(legalMoves(g.state)[0] as number)
+    seam.finish(g)
+    return g.deal
+  }
+  for (let i = 0; i < 12; i++) assert.deepEqual([lose()].map((d) => [d.variant, d.mood]), [["classic", "kind"]], "one who only loses stays at home")
+  const own = seam.playDeal()
+  assert.equal(own.variant, "classic")
+  seam.save.played.classic++
+  assert.deepEqual(seam.playsNext(), { variant: "three", mood: "gentle" })
+  const visit = seam.playDeal()
+  assert.deepEqual([visit.variant, visit.mood, visit.seed], ["three", "gentle", gentleSeeds("three")[0]])
+  assert.equal(seam.save.mood, "kind", "and the child's own mood stands")
+  // Lost: Play keeps away from it for a good while.
+  const g = new Game(visit)
+  g.play(legalMoves(g.state)[0] as number)
+  seam.finish(g)
+  const next = Array.from({ length: 19 }, () => seam.playDeal().variant)
+  assert.ok(!next.includes("three"), next.join(" "))
+  assert.ok(Array.from({ length: 6 }, () => seam.playDeal().variant).includes("three"), "but not for ever")
+})
+
+test("a deal that waited and has to give way is never dropped in silence", async () => {
+  const { seam } = await ready()
+  seam.keep(played(seam.nextDeal("classic", "gentle"), 12), false)
+  const day = (d: number) => `2027-05-${String(d).padStart(2, "0")}`
+  for (let d = 1; d <= 12; d++) {
+    seam.keep(played({ ...dailyDeal(day(d)) }, 10), true)
+    seam.settleDay(day(d + 1))
+    assert.deepEqual([seam.save.waiting.length, seam.hasSwept], [d, false], "twelve have room")
+  }
+  seam.keep(played({ ...dailyDeal(day(13)) }, 10), true)
+  seam.settleDay(day(14))
+  assert.equal(seam.save.waiting.length, 12)
+  assert.equal(seam.hasSwept, true)
+  assert.equal(readSave(JSON.parse(JSON.stringify(seam.save))).swept, 1, "kept until it has been said")
+  seam.saidSwept()
+  assert.equal(seam.hasSwept, false)
 })
 
 test("a deal taken back brings back what Play was going to do", async () => {

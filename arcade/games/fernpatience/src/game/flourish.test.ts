@@ -30,3 +30,12 @@ test("whatever its form, a finale fills the middle of the screen and stays on it
     assert.ok(Math.max(...p.map((q) => q.x)) - Math.min(...p.map((q) => q.x)) > W * 0.4, `${kind}, ${seed}: small`)
   }
 })
+
+test("birds, stars, petals and leaves lie apart, each to be seen as itself", () => {
+  for (const kind of KINDS) for (let seed = 0; seed < 60; seed++) {
+    const p = at(kind, seed, 1.9)
+    // How near the next one is, for the middling card. What it became is 30 px across or a little more.
+    const near = p.map((a, i) => Math.min(...p.filter((_, j) => j !== i).map((b) => Math.hypot(a.x - b.x, a.y - b.y)))).sort((a, b) => a - b)
+    assert.ok((near[26] as number) >= 11, `${kind}, ${seed}: ${near[26]?.toFixed(1)} px apart`)
+  }
+})

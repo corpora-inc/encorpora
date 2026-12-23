@@ -10,7 +10,7 @@ import { childrenAt } from "./children-sim.ts"
 for (const v of VARIANTS)
   test(`${v.name}, gentle: a child who thinks wins, one who only taps or only follows the hint seldom does`, () => {
     // In Fern Path a hand that only taps wins half of the gentle deals, and in Windfall chance opens much: more games, to see the gap.
-    const table = childrenAt(v.id, "gentle", v.id === "classic" ? 100 : v.id === "windfall" ? 50 : 25)
+    const table = childrenAt(v.id, "gentle", v.id === "classic" ? 100 : v.id === "windfall" ? 60 : 25)
     thinkingPays(table, { by: 0.2, measure: "wins" })
     hintDoesNotPlay(table, { below: 0.15, measure: "wins" })
     if (v.id === "classic") firstIsKind(table, { least: 0.6, measure: "wins" })

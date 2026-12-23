@@ -30,6 +30,8 @@ export type Offer = "chest" | "revive"
 const TRIED = 10
 /** Gentle wins in a row before Burr speaks of a trickier deal. */
 const READY = 4
+/** Deals Play stays away from a patience after a visit that was lost: the longer, the harder it is for a young child. */
+const AWAY: Readonly<Record<VariantId, number>> = { classic: 10, three: 20, cobweb: 20, windfall: 20, burrows: 24, tangle: 40 }
 
 /** Wins between offers of a basket. */
 export const CHEST_EVERY = 2
@@ -219,24 +221,34 @@ export class Seam {
   }
 
   /**
-   * What Play deals next: mostly the child's own patience, and now and then
-   * another that is open, so a child who only ever taps Play sees them all.
-   * One just opened comes first; else the one played least.
+   * What Play deals next: mostly the child's own patience, in the mood they
+   * chose, and now and then another that is open, so a child who only ever taps
+   * Play sees them all. One just opened comes first; else the one played least.
+   * A visit is always gentle, never follows a loss, and after one that was lost
+   * Play stays away from that patience for a good while.
    */
-  playsNext(): VariantId {
-    const { played, tour } = this.save
-    const others = VARIANTS.map((v) => v.id).filter((id) => id !== this.own && this.hasGame(id))
+  playsNext(): { variant: VariantId; mood: Mood } {
+    const own = { variant: this.own, mood: this.save.mood }
+    const other = this.visits()
+    return other ? { variant: other, mood: "gentle" } : own
+  }
+
+  private visits(): VariantId | null {
+    const { played, tour, away } = this.save
+    const others = VARIANTS.map((v) => v.id).filter((id) => id !== this.own && this.hasGame(id) && away[id] === 0)
     const fresh = others.find((id) => played[id] === 0)
     if (fresh && tour < TOUR) return fresh
-    if (others.length === 0 || tour > 0) return this.own
+    if (others.length === 0 || tour > 0) return null
     return others.reduce((a, b) => (played[b] < played[a] ? b : a))
   }
 
   playDeal(): Deal {
     const before = this.standing()
-    const v = this.playsNext()
-    this.save.tour = v === this.own ? Math.max(0, this.save.tour - 1) : TOUR
-    return this.dealt(this.dealOf(v, this.save.mood), before)
+    const { variant, mood } = this.playsNext()
+    const { away } = this.save
+    this.save.tour = variant === this.own ? Math.max(0, this.save.tour - 1) : TOUR
+    for (const v of VARIANTS) away[v.id] = Math.max(0, away[v.id] - 1)
+    return this.dealt(this.dealOf(variant, mood), before)
   }
 
   /** What stood before the last deal was dealt: taking it back puts that back too. */
@@ -391,6 +403,10 @@ export class Seam {
       moved(variant, mood, this.save.climb[mood][variant], won)
       this.save.run[mood] = won ? this.save.run[mood] + 1 : 0
     }
+    if (touched && !won) {
+      this.save.tour = Math.max(TOUR, this.save.tour)
+      if (variant !== this.own) this.save.away[variant] = AWAY[variant]
+    }
     if (won) this.dropAside()
     else if (game.moves.length > 0) {
       game.left = true
@@ -462,6 +478,15 @@ export class Seam {
   goesOn(): Game | null {
     this.nextWaiting()
     return Game.from(this.save.resume)
+  }
+
+  /** Whether a deal that waited had to give way since Burr last said so. */
+  get hasSwept(): boolean {
+    return this.save.swept > 0
+  }
+  saidSwept(): void {
+    this.save.swept = 0
+    void this.store()
   }
 
   timeUp(): void {

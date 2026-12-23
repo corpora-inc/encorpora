@@ -29,6 +29,7 @@ import { join } from "node:path"
 import { fileURLToPath } from "node:url"
 
 import { startDevhost } from "../../../devhost/src/server.ts"
+import { LOST } from "../src/core/lost.ts"
 
 const HERE = fileURLToPath(new URL("..", import.meta.url))
 const PLAYWRIGHT = join(HERE, "..", "..", "check", "node_modules", "playwright", "index.mjs")
@@ -346,6 +347,19 @@ async function main(): Promise<void> {
     await inGame("fernpatienceTest.stuck('full')")
     await game().waitForSelector(".stuck-card")
     await sweep("stuck, full")
+    await page.keyboard.press("Escape")
+
+    // And by play: round and round a lost deal, until Burr speaks up by itself.
+    await inGame(`fernpatienceTest.deal({ variant: "classic", mood: "kind", seed: ${LOST.seed} })`)
+    await page.waitForTimeout(1400)
+    await inGame(`fernpatienceTest.play(${JSON.stringify(LOST.moves)})`)
+    await page.waitForTimeout(900)
+    for (let i = 0; i < 60 && !(await game().evaluate(() => document.querySelector(".stuck-card") !== null)); i++) {
+      await page.keyboard.press("d")
+      await page.waitForTimeout(220)
+    }
+    await game().waitForSelector(".stuck-card", { timeout: 20_000 })
+    await sweep("lost, by play")
     await page.keyboard.press("Escape")
 
     // Nothing left to turn: each answer to Burr's digging.

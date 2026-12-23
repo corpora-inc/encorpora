@@ -152,6 +152,11 @@ test("the fullest save, with three very long games in it, is stored under the ho
   const kept = fitted(save)
   assert.ok(JSON.stringify(kept).length < 32_000, `${JSON.stringify(kept).length} bytes`)
   assert.deepEqual({ ...kept, aside: save.aside }, save)
+  // One that waited and had no room is told of.
+  const crowded = { ...save, aside: null, waiting: [long(), long()] }
+  const left = fitted(crowded)
+  assert.ok(JSON.stringify(left).length < 32_000)
+  assert.deepEqual([left.waiting.length + left.swept, left.resume, left.today], [2, save.resume, save.today])
 })
 
 test("a save of the first kind loads whole: its deals dealt, its deal in progress, its basket", () => {
@@ -223,7 +228,7 @@ function full(): SaveData {
     const g = new Game({ variant: "classic", mood: "kind", seed, ...(day ? { day } : {}) })
     for (let i = 0; i < 4; i++) g.play(DRAW)
     g.undo()
-    Object.assign(g, { id, asked: 3, shown: 2, taught: 1, jammed: true, left })
+    Object.assign(g, { id, asked: 3, shown: 2, taught: 1, led: 5, grown: 1, jammed: true, left })
     return g.toData()
   }
   const rungs = (at: number) => Object.fromEntries(VARIANTS.map((v, i) => [v.id, { at: at + i, dealt: "0102030a" }])) as SaveData["climb"]["gentle"]
@@ -252,6 +257,8 @@ function full(): SaveData {
     game: "cobweb",
     mood: "kind",
     tour: 1,
+    away: each(4),
+    swept: 1,
     resume: begun(5, 51),
     today: begun(6, 52, "2027-02-03"),
     aside: begun(7, 53, undefined, true),

@@ -25,11 +25,11 @@ const ROWS: readonly (readonly [GuestShape, string, string, number, boolean])[] 
   ["squirrel", "Red squirrel", "It hides nuts one by one, and finds many by smell.", 82, false],
   ["caterpillar", "Caterpillar", "It has six true legs. The soft ones behind are extra.", 91, false],
   ["duckling", "Duckling", "Most ducklings can swim the day after they hatch.", 100, false],
-  ["grasshopper", "Grasshopper", "It sings by rubbing its back legs on its wings.", 119, false],
-  ["leveret", "Leveret", "A baby hare is born with fur and with open eyes.", 138, false],
-  ["woodlouse", "Woodlouse", "It is no insect. Its cousins are crabs and shrimps.", 157, false],
-  ["jackdaw", "Jackdaw", "Jackdaws can follow where another bird is looking.", 176, true],
-  ["fox", "Fox cub", "Fox cubs are born dark brown and turn red later.", 195, false],
+  ["grasshopper", "Grasshopper", "It sings by rubbing its back legs on its wings.", 117, false],
+  ["leveret", "Leveret", "A baby hare is born with fur and with open eyes.", 134, false],
+  ["woodlouse", "Woodlouse", "It is no insect. Its cousins are crabs and shrimps.", 151, false],
+  ["jackdaw", "Jackdaw", "Jackdaws can follow where another bird is looking.", 168, true],
+  ["fox", "Fox cub", "Fox cubs are born dark brown and turn red later.", 185, false],
 ]
 
 export const GUESTS: readonly Guest[] = ROWS.map(([shape, name, fact, deals, flies], id) => ({ id, shape, name, fact, flies, deals }))

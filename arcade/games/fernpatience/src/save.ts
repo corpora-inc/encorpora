@@ -50,8 +50,12 @@ export type SaveData = {
   /** The patience Play deals most: the one last chosen by hand. */
   game: VariantId
   mood: Mood
-  /** Deals of it still to come before Play looks in on another. */
+  /** Deals of it still to come before Play looks in on another. A loss starts the count again. */
   tour: number
+  /** Deals still to come before Play visits each patience again, after a visit that was lost. */
+  away: Counts
+  /** Deals that waited and had to give way, and nobody has said so yet. */
+  swept: number
   resume: GameData | null
   /** Today's deal in progress. */
   today: GameData | null
@@ -93,6 +97,8 @@ export const emptySave = (): SaveData => ({
   game: "classic",
   mood: "gentle",
   tour: TOUR,
+  away: counts(),
+  swept: 0,
   resume: null,
   today: null,
   aside: null,
@@ -200,6 +206,9 @@ export function readSave(data: unknown): SaveData {
   if (isVariantId(d["game"])) save.game = d["game"]
   if (MOODS.includes(d["mood"] as Mood)) save.mood = d["mood"] as Mood
   if (typeof d["tour"] === "number") save.tour = int(d["tour"], CHOSEN)
+  const away = readCounts(d["away"])
+  for (const v of VARIANTS) save.away[v.id] = Math.min(99, away[v.id])
+  save.swept = int(d["swept"], 99)
   save.resume = readGame(d["resume"])
   save.today = readGame(d["today"])
   save.aside = readGame(d["aside"])
@@ -219,17 +228,20 @@ export function markOver(save: SaveData, id: number): void {
   if (id !== 0) save.ended = [...save.ended.filter((n) => n !== id), id].slice(-KEEP_ENDED)
 }
 
-const KEEP_WAITING = 3
+const KEEP_WAITING = 12
 /** Text of moves kept in all for deals that wait: the whole save has to fit the host's 32 KB. */
-const WAITING_TEXT = 4000
+const WAITING_TEXT = 8000
 
 /** A deal in progress waits its turn, once. One with no move made has nothing to lose. False where it is too long to wait here. */
-export function wait(save: Pick<SaveData, "waiting" | "ended">, g: GameData | null): boolean {
+export function wait(save: Pick<SaveData, "waiting" | "ended" | "swept">, g: GameData | null): boolean {
   if (!g || g.p === "" || (g.i && (save.ended.includes(g.i) || save.waiting.some((w) => w.i === g.i)))) return true
   if (g.p.length > WAITING_TEXT) return false
-  // With no room for all, the one that has waited longest gives way: never the one just left.
+  // With no room for all, the one that has waited longest gives way, never the one just left; and Burr will say so.
   const queue = [...save.waiting, g]
-  while (queue.length > KEEP_WAITING || queue.reduce((n, w) => n + w.p.length, 0) > WAITING_TEXT) queue.shift()
+  while (queue.length > KEEP_WAITING || queue.reduce((n, w) => n + w.p.length, 0) > WAITING_TEXT) {
+    queue.shift()
+    save.swept++
+  }
   save.waiting = queue
   return true
 }
@@ -264,7 +276,7 @@ export function mergeSaves(mine: SaveData, theirs: SaveData, chose: ReadonlySet<
   // One game kept twice: the later one, by how often it was taken back, then by its moves.
   const further = one && (there.u > here.u || (there.u === here.u && there.p.length > here.p.length)) ? there : here
   const resume = both && untouched ? there : (further ?? there)
-  const queue: Pick<SaveData, "waiting" | "ended"> = { waiting: [], ended }
+  const queue: Pick<SaveData, "waiting" | "ended" | "swept"> = { waiting: [], ended, swept: Math.max(mine.swept, theirs.swept) }
   for (const g of [...mine.waiting, ...theirs.waiting, both && !untouched ? there : null]) if (g && !(g.i && g.i === resume?.i)) wait(queue, g)
   return {
     v: 3,
@@ -296,7 +308,9 @@ export function mergeSaves(mine: SaveData, theirs: SaveData, chose: ReadonlySet<
     hat: pick("hat"),
     game: pick("game"),
     mood: pick("mood"),
-    tour: Math.min(mine.tour, theirs.tour),
+    tour: Math.max(mine.tour, theirs.tour),
+    away: most(mine.away, theirs.away),
+    swept: queue.swept,
     resume,
     today: alive(mine.today) ?? alive(theirs.today),
     aside: alive(mine.aside, -1) ?? alive(theirs.aside, -1),
@@ -325,20 +339,23 @@ export function joinSaves(base: SaveData, mine: SaveData, theirs: SaveData, chos
   out.run = { gentle: count(base.run.gentle, mine.run.gentle, theirs.run.gentle), kind: count(base.run.kind, mine.run.kind, theirs.run.kind) }
   out.since = count(base.since, mine.since, theirs.since)
   out.unseen = list(base.unseen, mine.unseen, theirs.unseen)
-  const { waiting, resume } = out
+  const { waiting, resume, swept } = out
   const both = !same(mine.resume, base.resume) && !same(theirs.resume, base.resume) && !same(mine.resume, theirs.resume)
   for (const k of Object.keys(out) as (keyof SaveData)[]) if (k !== "v") settle(k)
   // Two deals in hand: one of them waits.
-  if (both) Object.assign(out, { waiting, resume })
+  if (both) Object.assign(out, { waiting, resume, swept })
   return out
 }
 
 /** What the host is given: with several endless games in it, the ones least missed are left out, so the rest is always kept. */
 export const fitted = (save: SaveData): SaveData =>
   fitSave(save, (s) => {
-    if (s.waiting.length > 0) s.waiting.shift()
-    else if (s.aside) s.aside = null
-    else return false
+    // First the deal the child gave up: only an undo would have brought it back.
+    if (s.aside) s.aside = null
+    else if (s.waiting.length > 0) {
+      s.waiting.shift()
+      s.swept++
+    } else return false
     return true
   })
 

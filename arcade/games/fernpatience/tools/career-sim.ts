@@ -10,7 +10,7 @@ import { looks } from "../src/core/players.ts"
 import { Rng } from "../src/core/rng.ts"
 import { DRAW, faceDown, homeCount, isWon, legalMoves, type State, WASTE } from "../src/core/rules.ts"
 import { finish, tapMove } from "../src/core/tap.ts"
-import { VARIANTS } from "../src/core/variants.ts"
+import { VARIANTS, type VariantId } from "../src/core/variants.ts"
 import { Seam } from "../src/game/seam.ts"
 import type { SaveData } from "../src/save.ts"
 import { ITEMS, itemKey } from "../src/wardrobe.ts"
@@ -34,6 +34,8 @@ function quietHost(): SeamArcade {
 
 /** How a child plays: how far from the best-looking move, and how often a deal is begun again before it is left. */
 export type Child = { readonly name: string; readonly stray: number; readonly goes: number }
+/** The youngest: a hand that often goes to what it likes, and not to what looks best. */
+export const YOUNG: Child = { name: "young", stray: 8, goes: 1 }
 export const CHILDREN: readonly Child[] = [
   { name: "careless", stray: 5, goes: 1 },
   { name: "simple", stray: 2.4, goes: 1 },
@@ -158,4 +160,18 @@ function tapOut(game: Game, seam: Seam, rng: Rng): void {
     if (m !== null && game.can(m)) game.play(m)
   }
   if (!game.won) seam.keep(game, false)
+}
+
+export type Dealt = { readonly variant: VariantId; readonly mood: Mood; readonly won: boolean }
+/** `deals` deals, always by Play, by a child who chose this mood for Fern Path. `tour` false: as if Play never went anywhere else. */
+export function playCareer(child: Child, mood: Mood, deals: number, seed: number, tour = true): Dealt[] {
+  const rng = new Rng(seed)
+  const seam = new Seam(quietHost(), { wait: () => Promise.resolve(), chance: () => rng.next() })
+  seam.choose("mood", mood)
+  return Array.from({ length: deals }, () => {
+    const game = new Game(tour ? seam.playDeal() : seam.dealOf("classic", mood))
+    playOut(game, seam, rng, child)
+    seam.finish(game)
+    return { variant: game.deal.variant, mood: game.deal.mood, won: game.won }
+  })
 }

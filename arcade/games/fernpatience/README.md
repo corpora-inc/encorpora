@@ -26,13 +26,18 @@ limit, a hint is always there, and a deal that stops keeps the cards it brought 
   loss goes down, and the next deal is the nearest one not dealt before. So a
   child who loses meets deals to win again, and one who wins climbs. Within one
   patience no deal comes back before sixty others have been.
+- **The first deals** of a patience are the kindest: the youngest simulated
+  child, whose hand strays far from what looks best, wins them four times in
+  five or better. The gentle list runs in the order that child finds them.
 - **What Play deals** (`playDeal` in `src/game/seam.ts`): the child's own
-  patience, the one last chosen by hand; each new one as it opens; and every
-  third deal another that is open, the one played least. After a choice by hand
-  five more of it come first. So a child who never opens Games meets all six.
-  After four gentle wins in a row the card offers *A trickier one*.
+  patience, the one last chosen by hand, in the mood they chose; each new one as
+  it opens; and every third deal another that is open, the one played least. A
+  visit is always gentle, never follows a loss, and after one that was lost Play
+  stays away from that patience for 20 deals or more (Tangle, 40). After a
+  choice by hand five more of it come first. So a child who never opens Games
+  meets all six. After four gentle wins in a row the card offers *A trickier one*.
 - `src/core/deals.json` (the seeds) ships. `src/core/proofs.json` does not: it
-  holds a winning line for each of the 1,080 deals, and `npm test` replays every
+  holds a winning line for each of the 1,152 deals, and `npm test` replays every
   one, card by card, under the game's own rules.
 - In two suits next to no plain shuffle is one the simple child wins (one in
   130,000 tried), so Tangle's gentle deals come from a loose shuffle: packets of
@@ -45,11 +50,11 @@ limit, a hint is always there, and a deal that stops keeps the cards it brought 
 | Patience | Traditional name | Gentle | Kind | The simple child wins (gentle, kind) |
 |---|---|---|---|---|
 | Fern Path | Klondike, draw one | 80 | 240 | 92%, 11% |
-| Three Leaves | Klondike, draw three | 70 | 100 | 62%, 0% |
-| Cobweb | Spiderette, one suit | 70 | 80 | 66%, 15% |
-| Windfall | Yukon | 70 | 80 | 47%, 8% |
-| Burrows | FreeCell | 70 | 80 | 43%, 2% |
-| Tangle | Spiderette, two suits | 70 | 80 | 64%, 0% |
+| Three Leaves | Klondike, draw three | 86 | 100 | 69%, 0% |
+| Cobweb | Spiderette, one suit | 86 | 80 | 70%, 15% |
+| Windfall | Yukon | 86 | 80 | 53%, 8% |
+| Burrows | FreeCell | 76 | 80 | 47%, 2% |
+| Tangle | Spiderette, two suits | 78 | 80 | 67%, 0% |
 
 Three simulated children, on real deals through the real save
 (`node tools/career.ts --table`; `tools/career.test.ts` holds them): the careless
@@ -58,12 +63,12 @@ patient one also begins a deal again up to three times.
 
 | Share of deals won | deals 1 to 40 | 41 to 80 | 81 to 120 |
 |---|---|---|---|
-| Careless, gentle | 75% | 55% | 60% |
-| Careless, tricky | 43% | 45% | 40% |
-| Simple, gentle | 85% | 75% | 68% |
-| Simple, tricky | 40% | 58% | 55% |
+| Careless, gentle | 88% | 78% | 73% |
+| Careless, tricky | 43% | 48% | 40% |
+| Simple, gentle | 88% | 88% | 83% |
+| Simple, tricky | 45% | 45% | 58% |
 | Patient, gentle | 98% | 100% | 98% |
-| Patient, tricky | 70% | 73% | 70% |
+| Patient, tricky | 75% | 60% | 68% |
 
 Whether thinking pays, and whether the hint plays the game
 (`node tools/children-sim.ts`; `tools/children.test.ts` and
@@ -71,33 +76,59 @@ Whether thinking pays, and whether the hint plays the game
 1,200 things done in each, a tricky deal begun again up to three times. The
 tapper taps anything at random; the sweeper goes along the row; the hint-taker
 takes every move the paw shows, every way back, and then taps whatever is lit;
-the careless child thinks half the time. Holding Enter wins nothing anywhere.
+the careless child thinks half the time; the careful one always, and takes moves
+back when nothing comes of them. Holding Enter wins nothing anywhere.
 
 | Deals won | Tapper | Sweeper | Hint-taker | Careless | Careful |
 |---|---|---|---|---|---|
-| Fern Path, gentle | 53% | 65% | 73% | 80% | 95% |
-| Fern Path, tricky | 30% | 15% | 40% | 57% | 57% |
-| Three Leaves, gentle | 15% | 5% | 20% | 43% | 57% |
-| Three Leaves, tricky | 3% | 8% | 5% | 30% | 13% |
-| Cobweb, gentle | 0% | 0% | 3% | 25% | 85% |
-| Cobweb, tricky | 0% | 0% | 0% | 35% | 68% |
-| Windfall, gentle | 13% | 20% | 33% | 38% | 50% |
-| Windfall, tricky | 8% | 10% | 23% | 38% | 48% |
-| Burrows, gentle | 0% | 0% | 0% | 55% | 57% |
-| Burrows, tricky | 0% | 3% | 0% | 18% | 23% |
-| Tangle, gentle | 0% | 0% | 0% | 23% | 65% |
-| Tangle, tricky | 0% | 0% | 0% | 3% | 23% |
+| Fern Path, gentle | 60% | 60% | 73% | 90% | 98% |
+| Fern Path, tricky | 23% | 18% | 50% | 60% | 65% |
+| Three Leaves, gentle | 18% | 10% | 28% | 65% | 100% |
+| Three Leaves, tricky | 5% | 8% | 25% | 25% | 65% |
+| Cobweb, gentle | 0% | 3% | 10% | 95% | 98% |
+| Cobweb, tricky | 0% | 0% | 0% | 73% | 88% |
+| Windfall, gentle | 30% | 25% | 45% | 73% | 88% |
+| Windfall, tricky | 8% | 13% | 40% | 57% | 50% |
+| Burrows, gentle | 3% | 3% | 0% | 45% | 83% |
+| Burrows, tricky | 0% | 0% | 3% | 23% | 33% |
+| Tangle, gentle | 0% | 0% | 0% | 85% | 100% |
+| Tangle, tricky | 0% | 0% | 0% | 5% | 35% |
 
 Fern Path's gentle deals are the kindest, and a hand that taps on for a
-thousand taps opens half of them by chance. In three hundred, more than a
-sitting, it wins 1% (the sweeper 7%, the hint-taker 43%), the careless child 90%
-and the careful one 92%, over a hundred deals. So the first deals stay as kind
-as they are.
+thousand taps opens more than half of them by chance. In three hundred, more
+than a sitting, it wins 4% (the sweeper 4%, the hint-taker 45%), the careless
+child 88% and the careful one 97%, over a hundred deals. So the first deals stay
+as kind as they are.
+
+And whether a stuck child gets unstuck (`node tools/lamp-sim.ts`;
+`tools/lamp.test.ts` holds it): the young, the careless and the thinking child
+play their own way, and press the lamp when nothing has come of ten moves. Deals
+won of 24, with Burr's lamp, and in brackets with one that shows every move for
+ever.
+
+| Won of 24 | Young | Careless | Thinking |
+|---|---|---|---|
+| Fern Path, gentle | 24 (24) | 23 (24) | 24 (24) |
+| Fern Path, tricky | 8 (19) | 9 (19) | 10 (19) |
+| Three Leaves, gentle | 18 (20) | 21 (21) | 17 (18) |
+| Three Leaves, tricky | 10 (12) | 10 (12) | 12 (14) |
+| Cobweb, gentle | 19 (19) | 21 (22) | 21 (21) |
+| Cobweb, tricky | 6 (6) | 6 (6) | 7 (7) |
+| Windfall, gentle | 15 (17) | 16 (17) | 19 (19) |
+| Windfall, tricky | 5 (6) | 5 (6) | 7 (9) |
+| Burrows, gentle | 18 (20) | 20 (22) | 22 (22) |
+| Burrows, tricky | 15 (16) | 11 (16) | 15 (18) |
+| Tangle, gentle | 15 (15) | 18 (19) | 20 (20) |
+| Tangle, tricky | 0 (0) | 0 (0) | 2 (2) |
+
+By Play alone, over twenty careers of sixty deals with no hints, the young child
+wins 93% on gentle and never loses more than two in a row.
 
 **Today's deal** is chosen by the date alone, always from the proven lists: the
 gentle ones, and for Fern Path the easiest tricky ones too. The day of the week
 says which patience. One left unfinished at midnight goes on as an ordinary deal, now or
-after the one in hand.
+after the one in hand. Twelve can wait; should one ever have to give way, Burr
+says so.
 
 ## The hand
 
@@ -152,9 +183,12 @@ never claims a deal is lost, only that it has lost the scent.
 
 - The first press lights every card that fits somewhere, good moves and poor
   ones alike. Which to move is the child's to say. It is always there.
-- Pressed again with nothing moved, the paw shows one whole move, from a way
-  that wins. The lamp has three leaves in a gentle deal and two in any other, and each is one such move, or
-  one way back to an open path. They are kept with the deal.
+- Pressed again with nothing moved, the paw leads, a move at a time, along a way
+  that wins, until something new comes: a card home, one turned up. The child
+  makes each move. It takes one of the five leaves on the lamp (two in Windfall, and in Fern Path
+  when it is not gentle); so does a way
+  back to an open path. A leaf grows back for every two new things the child
+  brings about alone. The leaves are kept with the deal.
 - In a child's first two deals, and the first of each patience, the paw shows
   up to four moves unasked (two, if they are not gentle). After them a child who waits sees the cards lit.
 - When the pile has gone round twice with nothing changed, Burr speaks up once:
@@ -244,7 +278,7 @@ Points open one thing sooner (`skus`, priced by the host).
 
 ## Checks
 
-    npm test                rules, 1,080 proofs, solver, layout, save, ladder, hints, careers, seam
+    npm test                rules, 1,152 proofs, solver, layout, save, ladder, hints, careers, seam
     node tools/hand.ts      whole deals dragged by finger and mouse, exact and careless
     node tools/taps.ts      every button tapped twice; a save that comes late; time up in mid-drag
     node tools/steady.ts    nothing flashes or replays; undo, double taps, the menu

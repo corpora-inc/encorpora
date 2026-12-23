@@ -254,15 +254,15 @@ button:disabled {
   bottom: 5px;
   display: flex;
   justify-content: center;
-  gap: 3px;
+  gap: 2px;
 }
 .leaves i {
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
   border-radius: 0 70% 0 70%;
   box-sizing: border-box;
-  border: 1.5px solid currentColor;
-  opacity: 0.4;
+  border: 1px solid currentColor;
+  opacity: 0.45;
 }
 .leaves i[data-on] {
   background: currentColor;

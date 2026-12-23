@@ -65,18 +65,22 @@ export function shuffled(seed: number): number[] {
 
 /** Seeds from here on are shuffled loosely. */
 export const LOOSE = 2_000_000_000
+/** And from here on more loosely still. */
+export const LOOSER = 2_100_000_000
 
 /**
  * A loose shuffle, as an easy hand leaves the cards: small packets of up to
- * four that follow each other in one suit stay together, in any order.
+ * four (of up to ten, from `LOOSER` on) that follow each other in one suit
+ * stay together, in any order.
  */
 export function loose(seed: number): number[] {
-  const rng = new Rng(seed - LOOSE)
+  const most = seed >= LOOSER ? 10 : 4
+  const rng = new Rng(seed - (seed >= LOOSER ? LOOSER : LOOSE))
   const packets: number[][] = []
   for (let quarter = 0; quarter < 4; quarter++) {
     let top = 12
     while (top >= 0) {
-      const n = Math.min(top + 1, 1 + rng.int(4))
+      const n = Math.min(top + 1, 1 + rng.int(most))
       packets.push(Array.from({ length: n }, (_, i) => quarter * 13 + top - i))
       top -= n
     }
@@ -110,6 +114,9 @@ export function clone(s: State): State {
 export const homeCount = (s: State) => (s.home[0] as number) + (s.home[1] as number) + (s.home[2] as number) + (s.home[3] as number)
 export const isWon = (s: State) => homeCount(s) === 52
 export const faceDown = (s: State) => s.down.reduce((n, d) => n + d, 0)
+
+/** How far a deal has come: it goes up when a card comes home or is turned up, or a dealt pile gives its next row. */
+export const reach = (s: State): number => homeCount(s) * 100 - faceDown(s) * 10 - (s.v.draw > 0 ? 0 : s.stock.length)
 
 /** Whether `card` may lie on `on` in a column. */
 export function stacks(v: Variant, card: number, on: number): boolean {

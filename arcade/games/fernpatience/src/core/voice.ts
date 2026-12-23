@@ -25,6 +25,8 @@ export type Moment =
   | "lost"
   | "full"
   | "visit"
+  | "revisit"
+  | "swept"
   | "won"
   | "daily"
   | "leave"
@@ -54,7 +56,9 @@ export const LINES: Readonly<Record<Moment, readonly string[]>> = {
   stuck: ["This path ends here.", "The leaves are jammed.", "Nothing left to turn.", "A dead end. It happens.", "The pile went quiet.", "All the doors are shut.", "A wall of leaves.", "Hm. Roots everywhere.", "The path ran out.", "No way through here.", "That's a thicket.", "It's all knotted up."],
   lost: ["I've lost the scent here.", "The trail went cold.", "My nose finds no way on.", "I can't smell home.", "The path hides from me.", "Shall we try another way?"],
   full: ["No room for more steps.", "My path book is full."],
-  visit: ["Something different!", "Let's visit this one.", "A change of leaves.", "This one, for a change.", "Remember this one?", "Another part of the wood."],
+  swept: ["I swept up an old deal.", "One old deal blew away."],
+  visit: ["Something different!", "Let's visit this one.", "A change of leaves.", "This one, for a change.", "Another part of the wood."],
+  revisit: ["Remember this one?", "We've been here before.", "Back to this one.", "I know this corner.", "These leaves again!", "My paws remember."],
   won: ["All home!", "Every last one!", "The floor is clear!", "What a tidy forest!", "We did it!", "Look at that!", "Not a leaf left!", "Oh, that was good.", "Swept and sorted!", "All tucked in!", "Fifty-two, all snug!", "The moss can breathe.", "Ribbons all round!", "Home, the lot of them!"],
   daily: ["Today's is done!", "One for the calendar.", "Today, pressed.", "A leaf for today."],
   leave: ["I'll sweep these up.", "Next pile, then.", "Fresh leaves it is.", "Plenty more leaves.", "Off we go.", "Shuffle, shuffle."],
@@ -87,6 +91,8 @@ const KEEN: Readonly<Record<Moment, number>> = {
   lost: 1,
   full: 1,
   visit: 1,
+  revisit: 1,
+  swept: 1,
   won: 1,
   daily: 1,
   leave: 1,

@@ -4,20 +4,28 @@
 //   the first press    every card that fits somewhere is lit. Which of them to
 //                      move, and where, is the child's to choose. Always
 //                      there, for every position, without end
-//   pressed again,     Burr's paw shows one whole move, from a way that wins.
-//   nothing moved      three times in a gentle deal, twice in
-//                      another: the leaves on the lamp count them
+//   pressed again,     Burr's paw leads, a move at a time, along a way that
+//   nothing moved      wins, until something new comes: a card home, one turned
+//                      up. The child makes each move. It takes a leaf from the
+//                      lamp, which has five (two in
+//                      Windfall, and in Fern Path when it is not gentle); a leaf grows back for every
+//                      `GROWS` new things the child brings about alone
 //   no way on          when nothing is left to do at once; when the way was
-//                      lost, once the child has gone some way without it
+//                      lost, once the child has gone some way without it. The
+//                      way back to an open path takes a leaf too
 //
 // Pure: the app draws it, and help.test.ts plays a child who does nothing else.
 
-import type { Game, Mood } from "./game.ts"
+import type { Deal, Game, Mood } from "./game.ts"
 import type { Mind } from "./mind.ts"
-import { canMove, countOf, DRAW, faceDown, fromOf, HOME, homeCount, legalMoves, type State, toOf, WASTE } from "./rules.ts"
+import { canMove, countOf, DRAW, fromOf, HOME, legalMoves, reach, type State, toOf, WASTE } from "./rules.ts"
 
-/** Leaves on the lamp in one deal: each is a whole move shown when asked, or a way back to an open path. A tricky deal has fewer: it is for a child who likes to think. */
-export const shows = (mood: Mood): number => (mood === "gentle" ? 3 : 2)
+/** Leaves on the lamp: each is a stretch with the paw when asked, or a way back to an open path. In Windfall nearly all lies open and something new comes at every turn: there two go as far as five elsewhere. So has a Fern Path deal that is not gentle, where chance does half the work. */
+export const leavesOf = ({ variant, mood }: Pick<Deal, "variant" | "mood">): number => (variant === "windfall" || (variant === "classic" && mood !== "gentle") ? 2 : 5)
+/** Moves in a stretch at most, should nothing new come of them. */
+export const STRETCH = 10
+/** New things a child brings about alone, for a leaf to grow back. */
+export const GROWS = 2
 /** Moves the paw shows by itself to a child who waits, in a deal that teaches; after them the cards are only lit. */
 export const teaches = (mood: Mood): number => (mood === "gentle" ? 4 : 2)
 /** Moves made since the way was lost, before Burr says so to one who asks: sooner would be to say which move was wrong. */
@@ -58,11 +66,14 @@ export class Help {
   private asked = ""
   /** Moves made when the way was lost, or -1 while there is one, or none is known to be lost. */
   private since = -1
+  /** Whether the child has been told that the way is lost. */
+  told = false
 
   /** Another game on the table. */
   start(): void {
     this.asked = ""
     this.since = -1
+    this.told = false
   }
 
   private where(game: Game): string {
@@ -72,7 +83,10 @@ export class Help {
   /** Follow what Burr knows. */
   note(game: Game, mind: Mind): void {
     if (mind.thinking) return
-    if (!mind.lost || mind.stuck) this.since = -1
+    if (!mind.lost || mind.stuck) {
+      this.since = -1
+      this.told = false
+    }
     else if (this.since < 0 || this.since > game.moves.length) this.since = game.moves.length
   }
 
@@ -83,19 +97,49 @@ export class Help {
 
   /** Whether Burr can still find the way back to an open path. */
   canFind(game: Game, mind: Mind): boolean {
-    return game.shown < shows(game.deal.mood) && mind.clear !== null && mind.clear >= game.floor && mind.clear < game.moves.length
+    return game.shown < leavesOf(game.deal) && mind.clear !== null && mind.clear >= game.floor && mind.clear < game.moves.length
+  }
+
+  /** After each move of the child's: the stretch goes on or ends, and a leaf may grow back. */
+  moved(game: Game): void {
+    const alone = this.asked !== `${game.moves.length - 1}:${game.undos}` && game.led === 0
+    const far = reach(game.state)
+    const fresh = far > game.far
+    game.far = Math.max(far, game.far)
+    if (game.led > 0) game.led = fresh ? 0 : game.led - 1
+    if (!fresh || !alone || game.shown === 0) return
+    game.grown++
+    if (game.grown < GROWS) return
+    game.grown = 0
+    game.shown--
+  }
+
+  /** The next move of the stretch the paw is leading, or null: there is none, or the child has left the way. */
+  leads(game: Game, mind: Mind): number | null {
+    if (game.led === 0 || mind.thinking) return null
+    const move = mind.line?.[0]
+    if (move === undefined) game.led = 0
+    return move ?? null
   }
 
   /** The child asks. `late`: Burr has thought for long enough, and says what can be said. */
   ask(game: Game, mind: Mind, late = false): Answer {
     this.note(game, mind)
     if (mind.stuck) return { kind: "stuck" }
-    if (!mind.thinking && mind.lost && this.strayed(game) >= STRAYS) return { kind: "lost" }
+    // While the paw leads, asking again only shows the same step again.
+    const step = this.leads(game, mind)
+    if (step !== null) return { kind: "show", move: step }
     const again = this.asked === this.where(game)
-    if (again && game.shown < shows(game.deal.mood)) {
+    // Told once unbidden; after that to one who presses again.
+    if (!mind.thinking && mind.lost && this.strayed(game) >= STRAYS && (again || !this.told)) {
+      this.told = true
+      return { kind: "lost" }
+    }
+    if (again && game.shown < leavesOf(game.deal)) {
       const move = mind.line?.[0]
       if (move !== undefined) {
         game.shown++
+        game.led = STRETCH
         this.asked = ""
         return { kind: "show", move }
       }
@@ -117,7 +161,7 @@ export class Rounds {
 
   start(s: State): void {
     this.table = this.of(s)
-    this.far = this.reach(s)
+    this.far = reach(s)
     this.idle = 0
     this.turns = 0
     this.steps = 0
@@ -127,13 +171,10 @@ export class Rounds {
   private of(s: State): string {
     return JSON.stringify([s.cols, s.cells, s.home])
   }
-  private reach(s: State): number {
-    return homeCount(s) * 100 - faceDown(s) * 10 - (s.v.draw > 0 ? 0 : s.stock.length)
-  }
 
   /** After a move. `turned`: the pile was turned over. */
   note(s: State, turned: boolean): void {
-    const far = this.reach(s)
+    const far = reach(s)
     if (far > this.far) {
       this.start(s)
       return

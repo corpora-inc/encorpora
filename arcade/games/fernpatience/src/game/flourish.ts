@@ -74,15 +74,18 @@ function shape(kind: FlourishKind, form: number, i: number, t: number): readonly
   }
   if (kind === "birds") {
     // One long skein, two short ones, or a crescent.
+    // Each in three ranks, so a bird is a bird and not a line of them.
     const side = i % 2 ? 1 : -1
     if (form === 1) {
-      const flock = i % 4 < 2 ? 0 : 1
-      const k = Math.floor(i / 4) / 13
-      return [side * k * 0.52 + (flock ? 0.44 : -0.44), k * 0.5 - (flock ? 0.62 : 0.02) + Math.sin(t * 5 + k * 7) * 0.05]
+      const right = i % 4 >= 2
+      const n = Math.floor(i / 4)
+      const k = (Math.floor(n / 3) + 0.5) / 5
+      return [side * k * 0.5 + (right ? 0.46 : -0.46), k * 0.42 + (n % 3) * 0.27 - (right ? 0.75 : 0.2) + Math.sin(t * 5 + k * 7) * 0.05]
     }
-    const k = Math.floor(i / 2) / 26
-    if (form === 2) return [side * Math.sin(k * 1.9), 0.5 - Math.cos(k * 1.9) * 0.9 + (i % 3) * 0.07 + Math.sin(t * 5 + k * 7) * 0.04]
-    return [side * k * 0.98, k * 0.8 - 0.42 + Math.sin(t * 5 + k * 7) * 0.05]
+    const n = Math.floor(i / 2)
+    const k = (Math.floor(n / 3) + 0.5) / 9
+    if (form === 2) return [side * Math.sin(k * 1.9), 0.3 - Math.cos(k * 1.9) * 0.9 + (n % 3) * 0.24 + Math.sin(t * 5 + k * 7) * 0.04]
+    return [side * k * 0.98, k * 0.7 - 0.6 + (n % 3) * 0.28 + Math.sin(t * 5 + k * 7) * 0.05]
   }
   if (kind === "stars") {
     // Always the hedgehog: standing, breathing in, or trotting.
