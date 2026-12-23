@@ -139,6 +139,8 @@ const SLANT = 4
 
 /** Losses in a row after which an animal is as easy as it gets. */
 export const EASIEST = 8
+/** More than any count of losses: for one game, when nothing has gone well for a while, one of the first four can hardly keep its eyes open. */
+export const DROWSY = 200
 
 /**
  * A mind after so many losses in a row to it. The first four, who miss things
@@ -149,7 +151,7 @@ export const EASIEST = 8
  */
 export function eased(mind: Mind, losses: number): Mind {
   if (mind.depth <= 1) {
-    const steps = Math.min(3, losses)
+    const steps = losses >= DROWSY ? 4.4 : Math.min(3, losses)
     return { ...mind, win: mind.win * (1 - steps * 0.2), stop: mind.stop * (1 - steps * 0.15), slant: mind.slant * (1 - steps * 0.15) }
   }
   const k = Math.max(0, Math.min(EASIEST, losses) - 2) / (EASIEST - 2)

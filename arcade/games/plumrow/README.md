@@ -35,12 +35,13 @@ color.
 - **Help**: undo is free. The drop that lost a game can be taken back too, once
   a game, from its card, where it is the big button; the loss goes with it, and
   it counts as help. Hints are three a game with two drops between them, the dots
-  under the hand say how many are left, and none of them plays: where there is a
-  row to finish or to stop it lights up the three fruit and says nothing of the
-  place; else it points at a drop that does not lose and is not the best
-  (`hints.ts`). Ladybirds, an option that is on at first, sit where a row would
+  under the hand say how many are left. Where there is a row to finish or to stop,
+  or a win that can be forced, a hint lights up its fruit and says nothing of the
+  place; the same where only one drop will do. Else it points at a good drop
+  (`hints.ts`). It costs nobody a game, and plays for nobody: both sides are held
+  (`tools/taught.test.ts`, `tools/fair.test.ts`). Ladybirds, an option that is on at first, sit where a row would
   be finished next: a red one in a ring for theirs, and in the first games a
-  green one on a blossom for yours, until two are won (`marks.ts`).
+  green one on a blossom for yours, until two are won, and again for a child who has been losing (`marks.ts`).
 - **No help** (`bare`): a game with no ladybirds, no hint and no undo, for the
   third blossom and the gold ribbons. It says so on its sign.
 - **Twists** (`src/core/twists.ts`), each opened by beating animals: *Pine
@@ -92,17 +93,24 @@ won no more than half of the last eight, what comes next is likely to go well: a
 animal this child usually beats, at something new while there is any. If that is
 not won either, a puzzle. After a win there is something new again. A child who
 has been losing to everybody also meets each animal two losses sleepier (`easeOf`).
-Playing opens a way to play too, for a child who wins seldom: eight things finished
-for each animal it asks for.
+
+A puzzle Play led to and that was left counts as an ending (`tryPuzzle`): another
+one comes the next time, not for six endings, and for a dozen after two were left;
+meanwhile the easiest animal, for one game hardly able to keep its eyes open (`DROWSY`).
+
+Something is kept back for a quiet day. A visit that has finished five things and
+found nothing new opens the next way to play, or once all are open gives a look: in
+any of the first dozen visits, and later in one of four.
 
 "Take it back" is the big button only when the turn it returns to is not already
 lost, looked at eight drops ahead (`backHelps`).
 
 Two simulated children who only tap Play, 50 sessions of six, eight seeds each: the
-careless one wins 47 to 52 games in a hundred, and a younger one, who sees half of
+careless one wins 48 to 52 games in a hundred, and a younger one, who sees half of
 its own rows and a third of the others', 44 to 49. Neither ever went more than
-three games without a win or a puzzle solved, no session had neither, and the last
-thirty sessions went about as well as the first ten. `tour.test.ts` holds this.
+three games without a win or a puzzle solved, and no session had neither. One who
+never sees a puzzle through wins as often, and never went more than six endings,
+puzzles left among them, without a win. `tour.test.ts` holds this.
 
 ## What is new, and when
 
@@ -116,18 +124,16 @@ least and so waits longest:
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | 3 | 2 | 2 | 7 | 2 | 0 | 5 | 0 | 0 | 0 | 0 | 18 |
 | 5 | 6 | 7 | 7 | 18 | 7 | 1 | 8 | 0 | 0 | 1 | 2 | 33 |
-| 10 | 7 | 8 | 11 | 22 | 9 | 9 | 9 | 0 | 4 | 1 | 2 | 21 |
-| 20 | 9 | 8 | 15 | 23 | 15 | 10 | 11 | 0 | 10 | 3 | 2 | 16 |
-| 50 | 9 | 8 | 19 | 24 | 21 | 19 | 12 | 0 | 19 | 9 | 2 | 21 |
-| 100 | 9 | 8 | 21 | 24 | 26 | 24 | 13 | 1 | 20 | 16 | 2 | 14 |
+| 10 | 7 | 7 | 11 | 20 | 8 | 8 | 9 | 0 | 4 | 1 | 2 | 16 |
+| 20 | 9 | 8 | 14 | 23 | 13 | 10 | 11 | 0 | 8 | 1 | 2 | 18 |
+| 50 | 9 | 8 | 20 | 24 | 20 | 17 | 15 | 0 | 19 | 9 | 2 | 25 |
+| 100 | 9 | 8 | 21 | 24 | 26 | 23 | 16 | 1 | 21 | 14 | 2 | 15 |
 
-The longest wait for something new: 10 sessions.
+The longest wait for something new: 14 sessions.
 
 Lids, puzzles and the best run are counts, and never counted as new. A test holds
 that a careless, a middle and a careful child each find something new in every
 one of the first ten sessions, and none goes ten without before the fiftieth.
-With other seeds the careless child has now and then one empty session among the
-first ten: 2 of 180 looked at; the younger one 10 of 180.
 
 A child who picks from the menus (`tools/sessions.ts`; the mean of five middle
 children; how often they win is taken from the ladder below):
@@ -187,40 +193,39 @@ The harvest run does not ease.
 Not thinking does not pay (`tools/fair.ts`, held by `tools/fair.test.ts`). Wins in a
 hundred, and in brackets how full the trellis was when it ended, a win counting
 as full. The tapper taps anywhere; the key-holder presses Enter alone; the sweeper
-goes along the columns; the fourth taps the ladybirds and else anywhere; the
-hint-taker takes every hint and every ladybird. The careless child here is the
+goes along the columns; the fourth taps the ladybirds and else anywhere. The careless child here is the
 arcade's: it thinks a little more than half the time. (60 games; 40 against the
 badger and the fox at no losses, 10 against the owl.)
 
-| Animal, losses | tapper | key-holder | sweeper | taps the ladybirds | hint-taker | careless | careful |
-|---|---|---|---|---|---|---|---|
-| Nodkin, 0 | 15 (47) | 48 (66) | 50 (69) | 53 (83) | 56 (83) | 59 (77) | 100 (100) |
-| Pipwick, 0 | 3 (36) | 13 (42) | 20 (49) | 16 (60) | 23 (66) | 41 (69) | 98 (100) |
-| Mumble, 0 | 3 (43) | 13 (55) | 8 (44) | 3 (44) | 7 (52) | 29 (66) | 90 (99) |
-| Bristlenub, 0 | 0 (39) | 2 (45) | 0 (38) | 2 (40) | 3 (47) | 22 (60) | 93 (99) |
-| Thumpkin, 0 | 0 (25) | 0 (36) | 0 (28) | 0 (43) | 2 (51) | 2 (49) | 72 (97) |
-| Hazelnip, 0 | 0 (24) | 0 (35) | 0 (24) | 0 (39) | 0 (48) | 2 (48) | 57 (96) |
-| Brockle, 0 | 0 (25) | 0 (32) | 0 (25) | 0 (39) | 0 (48) | 1 (50) | 23 (88) |
-| Russetail, 0 | 0 (27) | 0 (28) | 0 (32) | 0 (41) | 0 (45) | 0 (57) | 20 (92) |
-| Hoolow, 0 | 0 (23) | 0 (29) | 0 (30) | 0 (39) | 0 (44) | 0 (52) | 10 (78) |
-| Nodkin, 3 | 25 (61) | 60 (77) | 63 (81) | 65 (91) | 70 (91) | 79 (89) | 100 (100) |
-| Pipwick, 3 | 9 (49) | 23 (55) | 25 (60) | 37 (78) | 52 (85) | 63 (83) | 100 (100) |
-| Mumble, 3 | 11 (52) | 35 (66) | 27 (60) | 16 (57) | 23 (70) | 56 (81) | 93 (99) |
-| Bristlenub, 3 | 0 (46) | 18 (57) | 31 (63) | 13 (54) | 28 (69) | 44 (74) | 97 (100) |
-| Thumpkin, 3 | 0 (26) | 0 (34) | 0 (28) | 0 (48) | 5 (53) | 10 (53) | 78 (98) |
-| Hazelnip, 3 | 0 (30) | 0 (45) | 0 (35) | 0 (42) | 0 (47) | 8 (58) | 67 (98) |
-| Brockle, 3 | 0 (28) | 0 (39) | 0 (34) | 0 (38) | 2 (49) | 8 (54) | 34 (93) |
-| Russetail, 3 | 0 (27) | 0 (25) | 2 (36) | 0 (40) | 0 (46) | 3 (49) | 20 (91) |
-| Hoolow, 3 | 0 (25) | 0 (24) | 0 (36) | 0 (39) | 0 (46) | 3 (48) | 20 (91) |
-| Nodkin, 8 | 25 (61) | 60 (77) | 63 (81) | 65 (91) | 70 (91) | 79 (89) | 100 (100) |
-| Pipwick, 8 | 9 (49) | 23 (55) | 25 (60) | 37 (78) | 52 (85) | 63 (83) | 100 (100) |
-| Mumble, 8 | 11 (52) | 35 (66) | 27 (60) | 16 (57) | 23 (70) | 56 (81) | 93 (99) |
-| Bristlenub, 8 | 0 (46) | 18 (57) | 31 (63) | 13 (54) | 28 (69) | 44 (74) | 97 (100) |
-| Thumpkin, 8 | 2 (44) | 8 (53) | 33 (61) | 11 (55) | 13 (57) | 46 (75) | 95 (100) |
-| Hazelnip, 8 | 3 (45) | 13 (55) | 35 (62) | 8 (52) | 13 (57) | 48 (77) | 95 (100) |
-| Brockle, 8 | 2 (46) | 10 (53) | 32 (60) | 13 (55) | 13 (57) | 49 (78) | 98 (100) |
-| Russetail, 8 | 3 (46) | 10 (53) | 32 (60) | 11 (54) | 13 (57) | 49 (78) | 99 (100) |
-| Hoolow, 8 | 3 (45) | 10 (53) | 32 (60) | 11 (53) | 13 (56) | 46 (76) | 99 (100) |
+| Animal, losses | tapper | key-holder | sweeper | taps the ladybirds | careless | careful |
+|---|---|---|---|---|---|---|
+| Nodkin, 0 | 15 (47) | 48 (66) | 50 (69) | 53 (83) | 59 (77) | 100 (100) |
+| Pipwick, 0 | 3 (36) | 13 (42) | 20 (49) | 16 (60) | 41 (69) | 98 (100) |
+| Mumble, 0 | 3 (43) | 13 (55) | 8 (44) | 3 (44) | 29 (66) | 90 (99) |
+| Bristlenub, 0 | 0 (39) | 2 (45) | 0 (38) | 2 (40) | 22 (60) | 93 (99) |
+| Thumpkin, 0 | 0 (25) | 0 (36) | 0 (28) | 0 (43) | 2 (49) | 72 (97) |
+| Hazelnip, 0 | 0 (24) | 0 (35) | 0 (24) | 0 (39) | 2 (48) | 57 (96) |
+| Brockle, 0 | 0 (25) | 0 (32) | 0 (25) | 0 (39) | 1 (50) | 23 (88) |
+| Russetail, 0 | 0 (27) | 0 (28) | 0 (32) | 0 (41) | 0 (57) | 20 (92) |
+| Hoolow, 0 | 0 (23) | 0 (29) | 0 (30) | 0 (39) | 0 (52) | 10 (78) |
+| Nodkin, 3 | 25 (61) | 60 (77) | 63 (81) | 65 (91) | 79 (89) | 100 (100) |
+| Pipwick, 3 | 9 (49) | 23 (55) | 25 (60) | 37 (78) | 63 (83) | 100 (100) |
+| Mumble, 3 | 11 (52) | 35 (66) | 27 (60) | 16 (57) | 56 (81) | 93 (99) |
+| Bristlenub, 3 | 0 (46) | 18 (57) | 31 (63) | 13 (54) | 44 (74) | 97 (100) |
+| Thumpkin, 3 | 0 (26) | 0 (34) | 0 (28) | 0 (48) | 10 (53) | 78 (98) |
+| Hazelnip, 3 | 0 (30) | 0 (45) | 0 (35) | 0 (42) | 8 (58) | 67 (98) |
+| Brockle, 3 | 0 (28) | 0 (39) | 0 (34) | 0 (38) | 8 (54) | 34 (93) |
+| Russetail, 3 | 0 (27) | 0 (25) | 2 (36) | 0 (40) | 3 (49) | 20 (91) |
+| Hoolow, 3 | 0 (25) | 0 (24) | 0 (36) | 0 (39) | 3 (48) | 20 (91) |
+| Nodkin, 8 | 25 (61) | 60 (77) | 63 (81) | 65 (91) | 79 (89) | 100 (100) |
+| Pipwick, 8 | 9 (49) | 23 (55) | 25 (60) | 37 (78) | 63 (83) | 100 (100) |
+| Mumble, 8 | 11 (52) | 35 (66) | 27 (60) | 16 (57) | 56 (81) | 93 (99) |
+| Bristlenub, 8 | 0 (46) | 18 (57) | 31 (63) | 13 (54) | 44 (74) | 97 (100) |
+| Thumpkin, 8 | 2 (44) | 8 (53) | 33 (61) | 11 (55) | 46 (75) | 95 (100) |
+| Hazelnip, 8 | 3 (45) | 13 (55) | 35 (62) | 8 (52) | 48 (77) | 95 (100) |
+| Brockle, 8 | 2 (46) | 10 (53) | 32 (60) | 13 (55) | 49 (78) | 98 (100) |
+| Russetail, 8 | 3 (46) | 10 (53) | 32 (60) | 11 (54) | 49 (78) | 99 (100) |
+| Hoolow, 8 | 3 (45) | 10 (53) | 32 (60) | 11 (53) | 46 (76) | 99 (100) |
 
 In the twists (`--twists`), the share of games in a hundred that a careless, a
 middle and a careful child win. The owl is not measured here.

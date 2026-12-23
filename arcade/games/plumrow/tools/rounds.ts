@@ -10,6 +10,7 @@ import { ANIMALS, type Animal, Thinker } from "../src/core/animals.ts"
 import type { Side } from "../src/core/board.ts"
 import { factsOf, JARS } from "../src/core/jars.ts"
 import { CHILDREN, type ChildId } from "../src/core/players.ts"
+import { Rng } from "../src/core/rng.ts"
 import { PACK } from "../src/core/puzzles.ts"
 import { TWISTS, twistOf } from "../src/core/twists.ts"
 import { basketOpen, dayBefore, goldLids, packSolved, puzzlesSolved, runOpen, type SaveData, twistOpen, WON, WON_ALONE, WON_SECOND } from "../src/save.ts"
@@ -19,6 +20,7 @@ import { runStep, Seam } from "../src/game/seam.ts"
 import { type Big, bigButton, easeOf, nextUp, type Plan } from "../src/tour.ts"
 import { ITEMS } from "../src/wardrobe.ts"
 
+/** `solves`: how often this child sees a puzzle through; it leaves the rest. */
 /** Things finished in a session: about ten minutes. */
 export const A_SESSION = 6
 
@@ -72,10 +74,11 @@ function game(seam: Seam, start: MatchStart, child: Animal, touring: true): { bi
 }
 let NOW = { day: "", daily: true }
 
-export async function rounds(child: ChildId, sessions: number, seed: number): Promise<{ career: Career; told: Told[]; save: SaveData }> {
+export async function rounds(child: ChildId, sessions: number, seed: number, solves = 1): Promise<{ career: Career; told: Told[]; save: SaveData }> {
   const told: Told[] = []
   const dates = days(sessions)
   const me = CHILDREN[child]
+  const luck = new Rng(seed * 31)
   let salt = seed * 100_003
   let kept: SaveData | null = null
   const career = await simulateVisits({
@@ -101,9 +104,12 @@ export async function rounds(child: ChildId, sessions: number, seed: number): Pr
           const t = save.animals[plan.who]
           start = { mode: "game", who: plan.who, twist: plan.twist, seed: s, side: plan.second ? 1 : (((t.w + t.l + t.s) % 2) as Side), ease: easeOf(save, plan.who), ...(plan.bare ? { bare: true } : {}) }
         } else {
-          if (typeof plan === "object" && plan.kind === "daily") seam.finishDaily(NOW.day, 2)
-          else if (typeof plan === "object" && plan.kind === "puzzle") seam.finishPuzzle(plan.index, (PACK[plan.index] ?? PACK[0])?.kind ?? "win", 2)
-          told.push({ session, what: (plan as Plan).kind, who: null, result: "solved", backs: 0 })
+          const index = typeof plan === "object" && plan.kind === "puzzle" ? plan.index : null
+          seam.tryPuzzle(index, NOW.day)
+          const solved = luck.next() < solves
+          if (solved && index === null) seam.finishDaily(NOW.day, 2)
+          else if (solved && index !== null) seam.finishPuzzle(index, (PACK[index] ?? PACK[0])?.kind ?? "win", 2)
+          told.push({ session, what: index === null ? `daily ${NOW.day}` : `puzzle ${index + 1}`, who: null, result: solved ? "solved" : "left", backs: 0 })
           next = null
           continue
         }
@@ -149,17 +155,19 @@ export function mood(told: readonly Told[]) {
     const games = told.filter((t) => t.who !== null && t.session >= from && t.session <= to)
     return games.filter((t) => t.result === "won").length / Math.max(1, games.length)
   }
+  const puzzles = told.filter((t) => t.who === null)
+  const again = puzzles.filter((t, i) => i > 0 && t.what === puzzles[i - 1]?.what).length
   const back = told.filter((t) => t.backs > 0)
-  return { longest, bleak, wins, backs: back.length, backsWon: back.filter((t) => t.result === "won").length }
+  return { longest, bleak, wins, games: told.length - puzzles.length, /** Led to one and the same puzzle twice running. */ again, backs: back.length, backsWon: back.filter((t) => t.result === "won").length }
 }
 
 if (process.argv[1]?.endsWith("rounds.ts")) {
-  const [child = "careless", sessions = "50", seed = "1"] = process.argv.slice(2)
+  const [child = "careless", sessions = "50", seed = "1", solves = "1"] = process.argv.slice(2)
   const started = performance.now()
-  const { career, told, save } = await rounds(child as ChildId, Number(sessions), Number(seed))
+  const { career, told, save } = await rounds(child as ChildId, Number(sessions), Number(seed), Number(solves))
   for (const s of career.sessions) console.log(`${String(s.n).padStart(3)}  ${told.filter((t) => t.session === s.n).map((t) => `${t.who ?? ""} ${t.what}:${t.result}`).join(" | ")}\n       NEW ${s.new.join("; ") || "-"}`)
   const m = mood(told)
   const pct = (n: number) => `${Math.round(n * 100)}%`
-  console.log(`won ${pct(m.wins(1, 999))}: ${pct(m.wins(1, 10))} to session 10, ${pct(m.wins(11, 20))} to 20, ${pct(m.wins(21, 50))} to 50; dry ${m.longest}, bleak ${m.bleak}, taken back ${m.backs}, won ${m.backsWon}`)
+  console.log(`won ${pct(m.wins(1, 999))}: ${pct(m.wins(1, 10))} to session 10, ${pct(m.wins(11, 20))} to 20, ${pct(m.wins(21, 50))} to 50; dry ${m.longest}, bleak ${m.bleak}, games ${m.games}, same puzzle again ${m.again}, taken back ${m.backs}, won ${m.backsWon}`)
   console.log(`longest wait ${career.longestDry}, one animal ${sameAnimal(told)} sessions, green ${greenShows(save)}, ${Math.round((performance.now() - started) / 1000)} s`)
 }

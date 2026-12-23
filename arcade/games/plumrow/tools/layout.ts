@@ -463,7 +463,10 @@ async function main(): Promise<void> {
         // Lost before the last drop: taking it back would only lose it again, so the big button goes on.
         await test((t) => t.card?.("Russetail came in on the slant", { kind: "game", who: "bristlenub", twist: "wide" }), null)
         await sweep("lost, on")
-        await test((t) => t.card?.("Russetail's row!", "back"), null)
+        // A quiet day's present on it: a way to play that has just opened, in the place of the offer.
+        await test((t) => t.card?.("A row for Russetail", "back", { twist: "wide" }), null)
+        await sweep("lost, present")
+        await test((t) => t.card?.("Russetail's row!", "back", { twist: null }), null)
         // Declined or not to be had: the very same card, not for one frame out of its place.
         for (const no of ["declined", "unavailable"]) {
           await page.waitForTimeout(1000)

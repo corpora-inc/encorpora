@@ -8,11 +8,13 @@ import { test } from "node:test"
 import { careerFaults, careerTable } from "../../../parts/career/index.ts"
 import type { ChildId } from "../src/core/players.ts"
 import { mood, rounds, sameAnimal } from "../tools/rounds.ts"
+import { fakeArcade } from "../../../parts/seam/fake.ts"
+import { Seam } from "./game/seam.ts"
 import { ANIMALS } from "./core/animals.ts"
 import { PACK } from "./core/puzzles.ts"
 import { TWISTS, type TwistId, twistOf } from "./core/twists.ts"
-import { beaten, emptySave, type SaveData, WON } from "./save.ts"
-import { bigButton, nextUp, type Plan, struggling } from "./tour.ts"
+import { beaten, emptySave, type SaveData, twistOpen, WON } from "./save.ts"
+import { bigButton, easeOf, nextUp, type Plan, puzzleNext, puzzlesWelcome, struggling } from "./tour.ts"
 
 const now = { day: "2030-06-01", daily: true }
 const beatenTo = (n: number): SaveData => {
@@ -23,14 +25,14 @@ const beatenTo = (n: number): SaveData => {
 }
 
 test("tapping Play alone: something new in each of the first ten sessions, never ten without, and never one animal for days", async () => {
-  for (const [child, sessions, seeds] of [["careless", 50, [1, 2, 3]], ["middle", 20, [1]], ["careful", 10, [2]]] as readonly (readonly [ChildId, number, readonly number[]])[]) {
+  for (const [child, sessions, seeds] of [["careless", 50, [1, 2, 3, 4, 5]], ["young", 12, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]], ["middle", 20, [1]], ["careful", 10, [2]]] as readonly (readonly [ChildId, number, readonly number[]])[]) {
     for (const seed of seeds) {
       const { career, told, save } = await rounds(child, sessions, seed)
       assert.deepEqual(careerFaults(career), [], `${child} ${seed}`)
       assert.ok(sameAnimal(told) < 3, `${child} ${seed}: one animal for ${sameAnimal(told)} sessions`)
       const met = new Set(told.map((t) => t.what.split(",")[0]))
       for (const t of TWISTS) if (sessions >= 20 && t.opens < 6) assert.ok(met.has(t.name), `${child} ${seed}: never led to ${t.name}`)
-      for (const what of ["puzzle", "daily", "run"]) assert.ok(met.has(what), `${child} ${seed}: never led to a ${what}`)
+      for (const what of ["puzzle", "daily", "run"]) assert.ok([...met].some((m) => m?.startsWith(what)), `${child} ${seed}: never led to a ${what}`)
       if (sessions === 50) {
         assert.ok(beaten(save) >= 5, `${child} ${seed}: only ${beaten(save)} beaten`)
         if (seed === 1) console.log(careerTable(career))
@@ -55,6 +57,63 @@ test("Play is kind to the child who wins least: about half of all games, all the
     }
     assert.ok(sum / seeds.length >= mean, `${child}: ${sum / seeds.length}`)
   }
+})
+
+test("a child who does not care for puzzles is not held at one: Play goes on to a game it can win", async () => {
+  for (const [child, solves, dry, games] of [["careless", 0, 6, 240], ["careless", 0.4, 5, 240], ["young", 0, 6, 240]] as const) {
+    for (const seed of [11, 12, 13]) {
+      const { career, told } = await rounds(child, 50, seed, solves)
+      const m = mood(told)
+      const said = `${child} who solves ${solves}, ${seed}: ${JSON.stringify(m)}`
+      assert.equal(m.again, 0, `the same puzzle twice running. ${said}`)
+      assert.ok(m.games >= games, said)
+      assert.ok(m.longest <= dry, said)
+      assert.ok(m.bleak <= 1, said)
+      assert.ok(m.wins(1, 50) >= 0.42, said)
+      assert.deepEqual(careerFaults(career), [], said)
+    }
+  }
+})
+
+test("leaving a puzzle is written down: another comes next time, not soon, and later still after two", async () => {
+  const fake = fakeArcade()
+  const seam = new Seam(fake.arcade, { wait: () => Promise.resolve() })
+  await seam.load()
+  Object.assign(seam.save, beatenTo(3))
+  seam.save.form = "lll"
+  const first = nextUp(seam.save, { ...now, daily: false })
+  assert.equal(first.kind, "puzzle")
+  const index = first.kind === "puzzle" ? first.index : -1
+  // Led there, and the page is closed, or Home is tapped: nothing more is said.
+  seam.tryPuzzle(index, now.day)
+  assert.equal(nextUp(seam.save, now).kind, "game")
+  assert.ok(easeOf(seam.save, "nodkin") >= 3, "and the animal is as sleepy as can be")
+  for (let i = 0; i < 6; i++) seam.save.form += i % 2 ? "w" : "l"
+  assert.equal(puzzlesWelcome(seam.save), true)
+  assert.notEqual(puzzleNext(seam.save), index, "nor is it the same one")
+  seam.tryPuzzle(null, now.day)
+  seam.save.form += "wwwwww"
+  assert.equal(puzzlesWelcome(seam.save), false, "two left: longer")
+  // Solved, it was never left.
+  const before = seam.save.left.n
+  seam.tryPuzzle(7, now.day)
+  seam.finishPuzzle(7, "win", 3)
+  assert.equal(seam.save.left.n, before)
+  assert.ok(seam.save.form.endsWith("p") && !seam.save.left.puzzles.includes(7))
+})
+
+test("a visit well under way with nothing new in it gets something that was kept back", async () => {
+  const fake = fakeArcade()
+  const seam = new Seam(fake.arcade, { wait: () => Promise.resolve() })
+  await seam.load()
+  Object.assign(seam.save, beatenTo(1))
+  seam.save.animals.nodkin.b = 7
+  seam.save.jars = seam.save.jars.map(() => 20)
+  const lost = { who: "pipwick", twist: "classic", won: false, shared: false, dirs: [], rows: 0, longest: 0, mine: 8, total: 16, second: false, helped: true, close: false, trap: false, pulled: false, dewdrop: false, floor: false, top: false, corner: false, winsOver: 0 } as const
+  const news = Array.from({ length: 7 }, () => seam.finishGame(lost, "game"))
+  assert.deepEqual(news.map((n) => n.twist), [null, null, null, null, "cones", null, null], "once, on the fifth card, and said there")
+  assert.equal(twistOpen(seam.save, "cones"), true)
+  assert.equal(twistOpen(seam.save, "pull"), false)
 })
 
 test("after two losses, whoever they were to, Play offers a friend or a puzzle; after a win, something new again", () => {

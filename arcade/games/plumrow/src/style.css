@@ -1654,6 +1654,22 @@ button:not(:disabled):active {
     0 14px 40px var(--shade);
   animation: up 230ms cubic-bezier(0.2, 1.2, 0.4, 1);
 }
+/* Where the card leaves the animal no room beside the trellis, its face stands on the card. */
+.result-head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  max-width: 100%;
+}
+.result-head > .face {
+  display: none;
+}
+@media (max-width: 359px), (max-height: 300px) {
+  .result-head > .face {
+    display: block;
+  }
+}
 .result-title {
   font-weight: 900;
   font-size: 28px;

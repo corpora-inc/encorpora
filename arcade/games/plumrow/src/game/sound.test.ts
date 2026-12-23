@@ -8,6 +8,7 @@ import { type Band, Sound } from "./sound.ts"
 /** A band that writes down what it was asked, and knows the score's names. */
 function listening() {
   const told: string[] = []
+  const heard = new Set<string>()
   const score = orchard("morning")
   const known = (kind: "states" | "cues" | "sounds", name: string) => assert.ok(Object.hasOwn(score[kind], name), `the score has no ${kind} "${name}"`)
   const sound = new Sound((id) => {
@@ -23,7 +24,9 @@ function listening() {
       },
       cue: (c) => {
         known("cues", c)
-        told.push(`cue ${c}`)
+        // Which of its several ways has nothing to say here.
+        heard.add(c)
+        told.push(`cue ${c.replace(/\d$/, "")}`)
       },
       sound: (s, how) => {
         known("sounds", s)
@@ -38,7 +41,7 @@ function listening() {
       desk: () => null,
     } satisfies Band
   })
-  return { sound, told }
+  return { sound, told, heard }
 }
 
 test("a moment that comes often never sounds the same twice running", () => {
@@ -53,6 +56,15 @@ test("a moment that comes often never sounds the same twice running", () => {
     seen.add(way)
   }
   assert.equal(seen.size, 3)
+})
+
+test("a loss has three tunes, as a win has, and what comes at every new game is not one tune either", () => {
+  const { sound, heard } = listening()
+  sound.setTune("morning")
+  sound.setState("calm")
+  for (let i = 0; i < 60; i++) for (const act of ["win", "lose", "shared", "tumble", "gift"] as const) sound[act]()
+  const ways = (name: string) => [...heard].filter((c) => c.replace(/\d$/, "") === name).length
+  assert.deepEqual(["win", "lose", "shared", "tumble", "gift"].map(ways), [3, 3, 2, 3, 2])
 })
 
 test("every action has its sound in the score", () => {

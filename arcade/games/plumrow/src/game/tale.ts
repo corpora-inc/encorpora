@@ -137,5 +137,7 @@ export class Titles {
 }
 
 /** How a win is danced: up in a fountain, round in a swirl, or down in a shower. */
-export type Dance = "shower" | "fountain" | "swirl"
+export type Dance = "shower" | "fountain" | "swirl" | "seeds" | "leaves" | "wave"
 export const danceOf = (t: Tale): Dance => (UP(t) || TOP(t) ? "fountain" : SLANTS(t) || TRAP(t) ? "swirl" : "shower")
+/** And how the animal's row is: seeds float up, leaves blow across, or its fruit nod in turn. Quiet, all three. */
+export const lossOf = (t: Tale): Dance => (UP(t) || TOP(t) ? "seeds" : SLANTS(t) || TRAP(t) ? "leaves" : "wave")

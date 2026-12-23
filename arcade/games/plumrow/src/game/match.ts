@@ -10,7 +10,7 @@ import { isRight, type Puzzle, puzzlePosition, savingKeys, stubborn, wins } from
 import { PROVEN, Search } from "../core/search.ts"
 import { type Boards, rulesFor, type TwistId } from "../core/twists.ts"
 import type { Resume } from "../save.ts"
-import { HINTS, plain, rowOf, type Shown, shown } from "./hints.ts"
+import { CLOSE, HINTS, plain, rowOf, type Shown, shown } from "./hints.ts"
 import type { Moment } from "./words.ts"
 
 export type MatchStart = {
@@ -45,11 +45,9 @@ const PACE: Readonly<Record<AnimalId, readonly [number, number]>> = {
 /** The longest any of them thinks, in seconds of play, however slow the machine. */
 const PATIENCE = 3.2
 /** How far a hint looks, and the longest it takes. */
-export const HINT_NODES = 60_000
-const HINT_DEPTH = 12
-/** Every drop scored exactly. */
-const ALL = 30_000
-const HINT_PATIENCE = 1.5
+export const HINT_NODES = 160_000
+const HINT_DEPTH = 40
+const HINT_PATIENCE = 2
 
 export class Match {
   readonly start: MatchStart
@@ -214,7 +212,7 @@ export class Match {
     this.helped = true
     this.hint = plain(this.pos, this.side)
     if (this.hint) return true
-    this.hinting = new Search(this.pos, { depth: HINT_DEPTH, nodes: HINT_NODES, margin: ALL, farsight: true })
+    this.hinting = new Search(this.pos, { depth: HINT_DEPTH, nodes: HINT_NODES, margin: CLOSE, farsight: true })
     this.hintTime = 0
     return true
   }
