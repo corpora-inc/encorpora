@@ -1870,7 +1870,10 @@ button:disabled {
 }
 /* The narrowest bubble holds the longest line in two rows. */
 @media (max-width: 359px) {
-  .tight .line {
+  .bubble .line {
+    font-size: 15px;
+  }
+  .tight .bubble .line {
     font-size: 14px;
   }
 }
