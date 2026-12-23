@@ -60,7 +60,7 @@ export function AvatarMaker({
   };
   return (
     <div className={game.game} data-avatar-maker>
-      <div className={game.screen}>
+      <div className={game.screen} inert={asking}>
         <div className={game.bar} role="group" aria-label="Avatar maker">
           <strong className={styles.name}>Avatar maker</strong>
           <div className={game.controls}>
@@ -142,20 +142,18 @@ export function AvatarMaker({
               />
             </div>
           </div>
-          {asking && (
-            <Ask
-              page={AVATAR_MAKER}
-              kind="avatar"
-              title="Your avatar is kept in this browser"
-              earns={
-                earns ? "right answers in math earn these pieces to keep" : null
-              }
-              on="Keep styling"
-              onOn={() => setAsking(false)}
-            />
-          )}
         </div>
       </div>
+      {asking && (
+        <Ask
+          page={AVATAR_MAKER}
+          kind="avatar"
+          title="Your avatar is kept in this browser"
+          earns={earns ? "right answers in math earn these pieces to keep" : null}
+          on="Keep styling"
+          onOn={() => setAsking(false)}
+        />
+      )}
     </div>
   );
 }

@@ -20,7 +20,8 @@
 }
 /* The bar and the stage: one screen, turned whole. AMP's own sheets over
    the game (a spend's question) open inside it; practice's problem opens
-   over the page, upright. */
+   over the page, upright, and so do the public arcade's asks to the
+   grown-up (features/public-arcade/Ask.tsx). */
 .screen {
   position: absolute;
   inset: 0;

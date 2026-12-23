@@ -203,6 +203,50 @@ test("with no round open, the end is at once; the same day, no game loads", asyn
   expect(session).toBeUndefined();
 });
 
+/* An ask is for the grown-up, and leads to upright pages: it is the page's
+   own, over the whole player, never inside the screen a landscape game's
+   page turns on an upright phone (features/games/Game.module.css). What it
+   covers is out of reach while it is up. `npm run test:public-arcade-ui`
+   measures it in a browser. */
+test("an ask is outside the screen that turns, which is out of reach under it", async () => {
+  const turns = () => document.querySelector<HTMLElement>("[data-game-screen]")!;
+  const upright = (kind: string) => {
+    const ask = document.querySelector<HTMLElement>(`[data-arcade-ask=${kind}]`)!;
+    expect(ask.closest("[data-game-screen]"), `${kind}: not in the turned screen`).toBeNull();
+    expect(ask.closest("[data-game-page]"), `${kind}: in the player`).not.toBeNull();
+    expect(ask.getAttribute("aria-modal")).toBe("true");
+    expect(turns().hasAttribute("inert"), `${kind}: the bar and the game are out of reach`).toBe(true);
+  };
+  playedFree(ASK_PAUSE_AT_SECONDS - 5);
+  render(
+    <GamePlayer
+      manifest={{ ...manifest, orientation: "landscape" }}
+      entry="/game"
+      picture="/card"
+      earns
+      schedule={SCHEDULES.eachMinute}
+      onClose={() => {}}
+    />,
+  );
+  await act(async () => {
+    session.open({ postMessage() {}, start() {}, close() {} } as unknown as MessagePort);
+  });
+  expect(turns().hasAttribute("inert")).toBe(false);
+  await say("round.begin");
+  await play(10);
+  await say("round.end");
+  await play(4);
+  upright("halfway");
+  act(() => screen.getByRole("button", { name: "Keep playing" }).click());
+  expect(turns().hasAttribute("inert"), "play goes on").toBe(false);
+  await play(FREE_PLAY_SECONDS - ASK_PAUSE_AT_SECONDS);
+  upright("limit");
+  // The same day: the last screen at once, over the game's picture.
+  cleanup();
+  await open();
+  upright("limit");
+});
+
 test("a browser signed in to AMP gets no line and no pause, and its last ask is practice", async () => {
   document.documentElement.setAttribute("data-ask", "member");
   await open();

@@ -19,11 +19,19 @@
  * - Clean arrival (src/web/lib/clean-arrival.ts): every page of AMP's that a
  *   link here opens asks nothing of Google, sends no event and sets no cookie
  *   or visitor id; the same page opened otherwise does.
+ * - An ask is upright (the ladder, in docs/public-arcade.md): on every
+ *   landscape game, and on an upright one presented as landscape, at phones
+ *   held upright and sideways, the last screen (in play, and with the day's
+ *   play spent) and the ask that pauses play read the way the device is held:
+ *   nothing they are in is turned, their lines run left to right, every way
+ *   on is whole on the screen and under a finger, and the bar and the game
+ *   they cover are out of reach. So is every other ask this script meets.
  * - A student's device is offered no way in.
  *
  * `--shots <dir>` (default artifacts/public-arcade); `--shelf <dir>` names a
  * shelf already built (default artifacts/arcade-shelf, built when missing);
- * `--port` moves the web server.
+ * `--port` moves the web server; `--only upright` (or `pages`, `games`,
+ * `bar`, `ladder`, `leads`, `student`, several with commas) narrows the run.
  */
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
@@ -37,6 +45,7 @@ import { resetRecord, settle, shellRecord } from "./app-shell-probe";
 import { publicArcadeSite } from "./lib/public-arcade-site";
 import { timeLimit } from "./lib/time-limit";
 import { arcadePages, avatarPage, publicGames } from "../src/public-arcade/catalog";
+import { SHELF_PATH } from "../src/public-arcade/contracts";
 import { LIMIT_WAYS, lineDue } from "../src/public-arcade/asks";
 import { FROM_GAMES } from "../src/web/lib/clean-arrival";
 import { localDay } from "../src/public-arcade/free-play";
@@ -58,6 +67,9 @@ const argument = (key: string) => {
   return i >= 0 ? process.argv[i + 1] : undefined;
 };
 const shots = argument("shots") ?? "artifacts/public-arcade";
+const only = argument("only")?.split(",");
+/** Whether this part of the check is run. */
+const wants = (part: string) => !only || only.includes(part);
 await mkdir(shots, { recursive: true });
 const shelfDir = resolve(argument("shelf") ?? "artifacts/arcade-shelf");
 if (!existsSync(`${shelfDir}/shelf.json`))
@@ -80,6 +92,9 @@ const errors: string[] = [];
  * (src/analytics/automated-client.ts). */
 const PERSON =
   "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36";
+/** A person's phone. */
+const PHONE =
+  "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Mobile Safari/537.36";
 /** Every address a browser asked of any site but this one. */
 const elsewhere: string[] = [];
 /** What an arcade page asked of AMP's own server, past files and pages. */
@@ -88,11 +103,13 @@ const asked = new Set<string>();
 async function open(
   viewport: { width: number; height: number },
   colorScheme: "light" | "dark" = "light",
+  userAgent = PERSON,
 ): Promise<{ context: BrowserContext; page: Page }> {
   const context = await fixture.context(browser, "guest", {
     viewport,
     colorScheme,
-    userAgent: PERSON,
+    userAgent,
+    isMobile: userAgent === PHONE,
     hasTouch: viewport.width < 1000,
   });
   const page = await context.newPage();
@@ -161,6 +178,85 @@ async function steady(page: Page, label: string) {
   const { cls, shifts } = (await shellRecord(page)) as { cls: number; shifts: string[] };
   assert.equal(cls, 0, `${label}: layout shift ${shifts.join(" ; ")}`);
 }
+/**
+ * An ask is for the grown-up and leads to upright pages, so it reads the way
+ * the device is held, whatever the game under it does (a landscape game's
+ * screen is turned on an upright phone: features/games/Game.module.css).
+ * Nothing it is in is turned, its lines run left to right, it and every way
+ * on are whole on the screen, apart and under a finger, and what it covers
+ * (the bar, the game) is out of reach. `fits`: it does not scroll either.
+ */
+async function upright(page: Page, label: string, fits = true) {
+  const wrong = await page.evaluate((fits) => {
+    const wrong: string[] = [];
+    const ask = document.querySelector<HTMLElement>("[data-arcade-ask]")!;
+    const said = (node: Element) => `"${node.textContent!.trim().slice(0, 28)}"`;
+    for (let node: HTMLElement | null = ask; node; node = node.parentElement) {
+      const { transform, rotate } = getComputedStyle(node);
+      // `matrix(a, b, c, d, x, y)`: turned or skewed when b or c is not 0.
+      const [, b = 0, c = 0] = (/^matrix\(([^)]+)\)$/.exec(transform)?.[1] ?? "").split(",").map(Number);
+      if (transform.startsWith("matrix3d") || Math.abs(b) > 1e-6 || Math.abs(c) > 1e-6 || rotate !== "none")
+        wrong.push(`turned: <${node.tagName.toLowerCase()} class="${node.className}"> ${transform} ${rotate}`);
+    }
+    const box = ask.getBoundingClientRect();
+    // Turned a quarter, a box's sides on the screen are its own, swapped.
+    if (Math.abs(box.width - ask.offsetWidth) > 1 || Math.abs(box.height - ask.offsetHeight) > 1)
+      wrong.push(`the ask is ${ask.offsetWidth}x${ask.offsetHeight} and takes ${box.width}x${box.height} of the screen`);
+    for (const node of ask.querySelectorAll("h2, p, a, button")) {
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      const lines = [...range.getClientRects()].filter((line) => line.width > 0);
+      const long = Math.max(...lines.map((line) => line.width));
+      const high = Math.max(...lines.map((line) => line.height));
+      if (!(long > high)) wrong.push(`${said(node)} runs up the screen: its longest line is ${long} wide and ${high} high`);
+    }
+    const whole = ({ left, top, right, bottom }: DOMRect) =>
+      left >= -0.5 && top >= -0.5 && right <= innerWidth + 0.5 && bottom <= innerHeight + 0.5;
+    if (!whole(box)) wrong.push(`the ask is past the screen: ${box.left},${box.top} to ${box.right},${box.bottom} of ${innerWidth}x${innerHeight}`);
+    if (fits && ask.scrollHeight > ask.clientHeight + 1)
+      wrong.push(`the ask scrolls: ${ask.scrollHeight} px in ${ask.clientHeight}`);
+    const ways = [...ask.querySelectorAll<HTMLElement>("a[href], button")];
+    const boxes = ways.map((way) => way.getBoundingClientRect());
+    ways.forEach((way, i) => {
+      const at = boxes[i]!;
+      if (!whole(at)) wrong.push(`${said(way)} is past the screen`);
+      const under = document.elementFromPoint(at.left + at.width / 2, at.top + at.height / 2);
+      if (fits && !(under && way.contains(under))) wrong.push(`${said(way)} is not under a finger at its middle`);
+      for (const [j, other] of boxes.entries())
+        if (j > i && at.left < other.right - 0.5 && other.left < at.right - 0.5 && at.top < other.bottom - 0.5 && other.top < at.bottom - 0.5)
+          wrong.push(`${said(way)} and ${said(ways[j]!)} overlap`);
+    });
+    // The player's own controls under it: the bar's, the avatar maker's.
+    const player = ask.closest("[data-game-page], [data-avatar-maker]")!;
+    for (const control of player.querySelectorAll<HTMLElement>("button:not(:disabled), a[href]"))
+      if (!ask.contains(control) && !control.closest("[inert]"))
+        wrong.push(`${control.getAttribute("aria-label") ?? said(control)} can be reached under the ask`);
+    return wrong;
+  }, fits);
+  assert.deepEqual(wrong, [], `${label}: the ask is upright, whole and alone`);
+}
+/** Whether the game's screen is turned a quarter (a landscape game on an
+ * upright phone). */
+const turned = (page: Page) =>
+  page.locator("[data-game-screen]").evaluate((screen) => /^matrix\(/.test(getComputedStyle(screen).transform) && new DOMMatrix(getComputedStyle(screen).transform).b !== 0);
+/** Flip Canyon: Play, and with the pedal held a drive ends within half a
+ * minute. */
+async function drive(page: Page, pedal = true) {
+  const game = page.frameLocator("[data-game-page] iframe");
+  await game.getByRole("button", { name: /play/i }).first().dispatchEvent("click");
+  await page.waitForTimeout(500);
+  if (!pedal) return;
+  await game.locator("body").evaluate(() => {
+    const key = (type: string) =>
+      window.dispatchEvent(new KeyboardEvent(type, { key: "ArrowRight", code: "ArrowRight", bubbles: true }));
+    key("keydown");
+  });
+}
+/** How a round is begun and ended in each landscape game, so the ask that
+ * waits for a round's end can be seen on it. */
+const ROUND: Record<string, (page: Page) => Promise<void>> = {
+  "flip-canyon": (page) => drive(page),
+};
 const play = (page: Page) => page.locator(".arcade-play").click();
 const playing = (page: Page) =>
   page.locator("[data-game-page][data-phase=playing]").waitFor();
@@ -180,7 +276,7 @@ async function draws(page: Page, label: string) {
 
 try {
   // ─── The pages ─────────────────────────────────────────────────────────────
-  for (const [width, height] of [[320, 640], [390, 844], [768, 1024], [1440, 900]] as const)
+  for (const [width, height] of wants("pages") ? ([[320, 640], [390, 844], [768, 1024], [1440, 900]] as const) : [])
     for (const scheme of ["light", "dark"] as const) {
       const { context, page } = await open({ width, height }, scheme);
       for (const { id, path } of arcadePages()) {
@@ -195,10 +291,10 @@ try {
       assert.deepEqual(await context.cookies(), [], `${width} ${scheme}: cookies`);
       await context.close();
     }
-  console.log("ok pages");
+  if (wants("pages")) console.log("ok pages");
 
   // ─── Every game, and the avatar maker, signed out ──────────────────────────
-  for (const [width, height] of [[390, 844], [1440, 900]] as const) {
+  for (const [width, height] of wants("games") ? ([[390, 844], [1440, 900]] as const) : []) {
     const { context, page } = await open({ width, height });
     for (const game of publicGames) {
       const label = `${game.id} ${width}`;
@@ -232,6 +328,7 @@ try {
     await ask(page, "avatar").waitFor();
     await settle(page, 300);
     await sound(page, `avatar's ask ${width}`);
+    await upright(page, `avatar's ask ${width}`);
     await shot(page, `ask-avatar-${width}`);
     await page.getByRole("button", { name: "Keep styling" }).click();
     await ask(page, "avatar").waitFor({ state: "detached" });
@@ -248,7 +345,7 @@ try {
     await context.close();
   }
   // The avatar maker's own code does not arrive: the page stays usable.
-  {
+  if (wants("games")) {
     const { context, page } = await open({ width: 390, height: 844 });
     await go(page, "/games/avatar-maker");
     await page.route(/AvatarMaker/, (route) => route.abort());
@@ -257,13 +354,13 @@ try {
     assert.equal(await page.locator("[inert]").count(), 0, "the page is given back");
     await context.close();
   }
-  console.log("ok every game");
+  if (wants("games")) console.log("ok every game");
 
   // ─── The bar's line ────────────────────────────────────────────────────────
   // At the narrowest phone, a common one, a phone held sideways and a laptop;
   // Flip Canyon is a landscape game (its screen is turned on an upright
   // phone), Foldfox an upright one.
-  for (const [width, height, id] of [
+  const barAt = [
     [320, 640, "foldfox"],
     [390, 844, "foldfox"],
     [320, 568, "flip-canyon"],
@@ -271,7 +368,8 @@ try {
     [390, 844, "flip-canyon"],
     [844, 390, "flip-canyon"],
     [1440, 900, "foldfox"],
-  ] as const)
+  ] as const;
+  for (const [width, height, id] of wants("bar") ? barAt : [])
     for (const scheme of ["light", "dark"] as const) {
       const label = `${id} ${width} ${scheme}`;
       const { context, page } = await open({ width, height }, scheme);
@@ -337,24 +435,105 @@ try {
       }
       await context.close();
     }
-  console.log("ok the bar's line");
+  if (wants("bar")) console.log("ok the bar's line");
+
+  // ─── An ask is upright ─────────────────────────────────────────────────────
+  // Every landscape game on the shelf, and an upright one presented as
+  // landscape: the rule is the page's, so the next landscape game has it. At
+  // a small and a large phone upright, where such a game's screen is turned,
+  // the shortest common one, the narrowest, and a phone held sideways, where
+  // it is not.
+  if (wants("upright")) {
+    const landscape = publicGames.filter(({ orientation }) => orientation === "landscape").map(({ id }) => id);
+    const presented = "foldfox";
+    const phone = async (width: number, height: number, id: string) => {
+      const opened = await open({ width, height }, "dark", PHONE);
+      if (id === presented)
+        await opened.page.route(`**${SHELF_PATH}`, async (route) => {
+          const response = await route.fetch();
+          const shelf = (await response.json()) as { games: { manifest: { id: string; orientation: string } }[] };
+          for (const { manifest } of shelf.games) if (manifest.id === id) manifest.orientation = "landscape";
+          await route.fulfill({ response, json: shelf });
+        });
+      await go(opened.page, `/games/${id}`);
+      return opened;
+    };
+    const sizes = [[360, 740], [412, 915], [360, 640], [320, 568], [740, 360]] as const;
+    for (const [width, height] of sizes)
+      // The one presented as landscape: once upright, once sideways.
+      for (const id of [...landscape, ...(height === 740 || width === 740 ? [presented] : [])]) {
+        const label = `${id} ${width}x${height}`;
+        const { context, page } = await phone(width, height, id);
+        // The free play runs out on the title screen: the last screen at once.
+        await played(page, FREE_PLAY_SECONDS - 3);
+        await play(page);
+        await playing(page);
+        assert.equal(await turned(page), height > width, `${label}: the game's screen is turned on an upright phone only`);
+        await ask(page, "limit").waitFor();
+        await settle(page, 300);
+        await shot(page, `upright-limit-${id}-${width}x${height}`);
+        await upright(page, label);
+        await sound(page, label);
+        assert.ok(
+          await page.getByRole("button", { name: "Done" }).evaluate((node) => node === document.activeElement),
+          `${label}: a keyboard starts on the way on`,
+        );
+        // The phone is turned with the ask up: it is laid out for that.
+        await page.setViewportSize({ width: height, height: width });
+        await settle(page, 300);
+        await shot(page, `upright-limit-${id}-${width}x${height}-turned-to-${height}x${width}`);
+        await upright(page, `${label}, the phone turned`);
+        await page.setViewportSize({ width, height });
+        await settle(page, 300);
+        await upright(page, `${label}, the phone turned back`);
+        await page.getByRole("button", { name: "Done" }).click();
+        await page.locator("[data-game-page]").waitFor({ state: "detached" });
+        // The same day: the last screen over the game's picture, with no game.
+        await play(page);
+        await ask(page, "limit").waitFor();
+        await settle(page, 300);
+        assert.equal(await page.locator("iframe").count(), 0, `${label}: no game loads`);
+        await shot(page, `upright-spent-${id}-${width}x${height}`);
+        await upright(page, `${label}, the day's play spent`);
+        await sound(page, `${label}, the day's play spent`);
+        await page.goBack();
+        await page.locator("[data-game-page]").waitFor({ state: "detached" });
+        await context.close();
+      }
+    // The ask that pauses play, after a round, with the game still under it.
+    for (const id of landscape) {
+      const ends = ROUND[id];
+      assert.ok(ends, `${id} is a landscape game: say in ROUND how a round of it is begun and ended`);
+      const label = `${id} 360x740 halfway`;
+      const { context, page } = await phone(360, 740, id);
+      await played(page, ASK_PAUSE_AT_SECONDS - 4);
+      await play(page);
+      await playing(page);
+      await page.waitForFunction(
+        (due) => (JSON.parse(localStorage.getItem("amp.arcade.free")!) as { used: number }).used > due,
+        ASK_PAUSE_AT_SECONDS,
+      );
+      await ends(page);
+      await ask(page, "halfway").waitFor({ timeout: 90_000 });
+      await settle(page, 300);
+      await shot(page, `upright-halfway-${id}-360x740`);
+      await upright(page, label);
+      await sound(page, label);
+      assert.ok(await turned(page), `${label}: the game stays turned under it`);
+      await page.getByRole("button", { name: "Keep playing" }).click();
+      await ask(page, "halfway").waitFor({ state: "detached" });
+      assert.equal(await page.evaluate(() => document.activeElement?.tagName), "IFRAME", `${label}: keys go to the game again`);
+      assert.equal(await page.locator("[data-game-page] [inert]").count(), 0, `${label}: the bar and the game are in reach again`);
+      await context.close();
+    }
+    console.log("ok an ask is upright");
+  }
 
   // ─── The ladder ────────────────────────────────────────────────────────────
   // Flip Canyon: hold the pedal and a drive ends within half a minute.
-  for (const [width, height] of [[390, 844], [1440, 900]] as const) {
+  for (const [width, height] of wants("ladder") ? ([[390, 844], [1440, 900]] as const) : []) {
     const { context, page } = await open({ width, height });
     const before = await counted();
-    const game = page.frameLocator("[data-game-page] iframe");
-    const drive = async (pedal = true) => {
-      await game.getByRole("button", { name: /play/i }).first().dispatchEvent("click");
-      await page.waitForTimeout(500);
-      if (!pedal) return;
-      await game.locator("body").evaluate(() => {
-        const key = (type: string) =>
-          window.dispatchEvent(new KeyboardEvent(type, { key: "ArrowRight", code: "ArrowRight", bubbles: true }));
-        key("keydown");
-      });
-    };
     await go(page, "/games/flip-canyon");
     await played(page, ASK_PAUSE_AT_SECONDS - 4);
     await play(page);
@@ -364,10 +543,11 @@ try {
     // pauses.
     assert.ok((await used(page)) > ASK_PAUSE_AT_SECONDS, `${width}: due`);
     assert.equal(await page.locator("[data-arcade-ask]").count(), 0, `${width}: no ask before a round ends`);
-    await drive();
+    await drive(page);
     await ask(page, "halfway").waitFor({ timeout: 90_000 });
     await settle(page, 300);
     await sound(page, `halfway ${width}`);
+    await upright(page, `halfway ${width}`);
     await shot(page, `ask-halfway-${width}`);
     const held = await used(page);
     await page.waitForTimeout(1_500);
@@ -391,7 +571,7 @@ try {
     await played(page, FREE_PLAY_SECONDS - 6);
     await play(page);
     await playing(page);
-    await drive(false);
+    await drive(page, false);
     await page.locator("[data-game-bar]", { hasText: "Last round" }).waitFor();
     const cut = Date.now();
     assert.equal(await page.locator("[data-arcade-ask]").count(), 0, `${width}: no ask inside the round`);
@@ -405,6 +585,7 @@ try {
       assert.equal(href, (way === "sign-in" ? "/sign-in" : WAYS.find((entry) => entry.way === way)!.href) + FROM_GAMES, link);
     }
     await sound(page, `limit ${width}`);
+    await upright(page, `limit ${width}`);
     await shot(page, `ask-limit-${width}`);
     await page.getByRole("button", { name: "Done" }).click();
     await page.locator("[data-game-page]").waitFor({ state: "detached" });
@@ -434,10 +615,11 @@ try {
       assert.equal(more(key), n, `${width}: ${key}`);
     await context.close();
   }
-  console.log("ok ladder");
+  if (wants("ladder")) console.log("ok ladder");
 
   // ─── What a page directed to children may ask for ──────────────────────────
-  {
+  // Of everything above: judged on a whole run.
+  if (!only) {
     // The sign-up screen is the adult's, and the site's own.
     assert.deepEqual(
       elsewhere.filter((line) => !line.includes("/sign-up ")),
@@ -474,7 +656,7 @@ try {
   // visitor's cookies are set. This fixture answers for that address, and
   // nothing leaves the machine. (corpora.inc's pages are another
   // repository's: here, that each link to one carries the word.)
-  {
+  if (wants("leads")) {
     const SITE = "https://amp.corpora.inc";
     const arrive = async (href: string) => {
       const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, userAgent: PERSON });
@@ -575,10 +757,10 @@ try {
     assert.ok(plain.cookies.includes("amp_analytics_visitor"), "with a visitor's cookie");
     await plain.context.close();
   }
-  console.log("ok where the asks lead");
+  if (wants("leads")) console.log("ok where the asks lead");
 
   // ─── A student's device ────────────────────────────────────────────────────
-  {
+  if (wants("student")) {
     const { context, page } = await open({ width: 768, height: 1024 });
     await go(page, "/games/foldfox");
     // It became a student's while the page was open: Play opens nothing.
