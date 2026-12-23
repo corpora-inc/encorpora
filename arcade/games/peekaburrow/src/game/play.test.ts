@@ -5,7 +5,8 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 
 import { Game, type Setup } from "../core/game.ts"
-import { PlayView, type Stage } from "./play.ts"
+import { type Way, WAYS } from "../core/ways.ts"
+import { CHEER_WAIT, PlayView, type Stage } from "./play.ts"
 import type { Sound } from "./sound.ts"
 
 const quiet = new Proxy({}, { get: () => () => {} }) as Sound
@@ -13,7 +14,7 @@ const setupOf = (more: Partial<Setup> = {}): Setup => ({ cells: 12, group: 2, se
 
 function hill(more: Partial<Setup> = {}, stage: Partial<Stage> = {}, settle = 1) {
   const canvas = { clientWidth: 390, clientHeight: 844, width: 0, height: 0 } as unknown as HTMLCanvasElement
-  const view = new PlayView(canvas, {} as never, quiet, { onTurned() {}, onStir() {}, onDim() {}, onCheer() {} }, () => ({ doors: "painted", hill: "green", welcome: "petals" }))
+  const view = new PlayView(canvas, {} as never, quiet, { onTurned() {}, onStir() {}, onDim() {}, onCheer() {} }, () => ({ doors: "painted", hill: "green", welcome: "petals", trip: () => WAYS[0] as Way }))
   const game = new Game(setupOf(more))
   view.interactive = true
   view.setGame(game, { look: "meadow", host: 0, ...stage })
@@ -184,7 +185,7 @@ test("a full hill has its moment: every home cheers in turn, then all at once, b
   for (const cells of [6, 36]) {
     const told: number[] = []
     const canvas = { clientWidth: 390, clientHeight: 844, width: 0, height: 0 } as unknown as HTMLCanvasElement
-    const view = new PlayView(canvas, {} as never, quiet, { onTurned() {}, onStir() {}, onDim() {}, onCheer: (i) => told.push(i) }, () => ({ doors: "painted", hill: "green", welcome: "petals" }))
+    const view = new PlayView(canvas, {} as never, quiet, { onTurned() {}, onStir() {}, onDim() {}, onCheer: (i) => told.push(i) }, () => ({ doors: "painted", hill: "green", welcome: "petals", trip: () => WAYS[0] as Way }))
     const game = new Game(setupOf({ cells, set: "folk" }))
     view.setGame(game, { look: "meadow", host: 0 })
     for (let c = 0; c < cells; c++) view.open(c)
@@ -204,4 +205,16 @@ test("it is the homes that cheer, whichever door each pair chose to live behind"
   }
   assert.equal(game.over, "done")
   assert.deepEqual([...view.homes()].sort(), [1, 2, 4], "the second door opened is the one they live behind")
+})
+
+test("however a family goes home, it is home before the homes cheer, and the card does not wait longer for it", () => {
+  for (const way of WAYS) {
+    const canvas = { clientWidth: 390, clientHeight: 844, width: 0, height: 0 } as unknown as HTMLCanvasElement
+    const view = new PlayView(canvas, {} as never, quiet, { onTurned() {}, onStir() {}, onDim() {}, onCheer() {} }, () => ({ doors: "painted", hill: "green", welcome: "petals", trip: () => way }))
+    view.setGame(new Game(setupOf()), { look: "meadow", host: 0 })
+    view.open(0)
+    view.open(1)
+    for (let t = 0; t < CHEER_WAIT; t += 1 / 60) view.update(1 / 60)
+    assert.ok(view.settled, way.name)
+  }
 })

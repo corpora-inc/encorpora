@@ -1,0 +1,67 @@
+// Players with no memory at all, for the tests: whatever they do, a child who
+// tries to remember must come out ahead. A hill as the shared children play it
+// (arcade/parts/children).
+
+import type { Mind as Way, Play } from "../../../../parts/children/index.ts"
+import { type Rng, stream } from "../../../../parts/rng/index.ts"
+import { Game, type Setup } from "./game.ts"
+import { daisiesFor } from "./hills.ts"
+import { Mind, type Traits } from "./mind.ts"
+
+/** A hill alone. `careful`: how the thinking child remembers. `asks`: Nod is woken as a door is opened, whenever he can be. */
+export function hillPlay(setup: Setup, seed: number, careful: Traits, asks = false): Play<number> & { readonly game: Game } {
+  const game = new Game(setup)
+  const mind = new Mind(careful, seed)
+  const nod = stream(seed, "nod")
+  return {
+    game,
+    // In the order the arrows come to them: by place, not by picture.
+    moves: () => (game.over ? [] : game.closed().sort((a, b) => (game.at[a] as number) - (game.at[b] as number))),
+    play: (card) => {
+      const t = game.openDoor(card)
+      if (!t) throw new Error("a door that cannot open")
+      mind.saw(card)
+      for (const s of t.stirs) {
+        if (s.kind === "swap") mind.stirred(s.cards)
+        else if (!s.stay) for (const c of s.cards) mind.saw(c)
+      }
+    },
+    outcome: () => ({ wins: Number(game.over === "done"), progress: game.found / game.groups, rewards: game.over === "done" ? daisiesFor(setup, game.slips) : 0 }),
+    think: () => game.held.find((c) => game.canOpen(c)) ?? mind.pick(game),
+    ...(asks
+      ? {
+          // Open a door, wake him, and open the match he shows: with nothing else in mind.
+          hint: () => {
+            const first = game.open[0]
+            if (first === undefined || !game.canWake) return null
+            const shown = game.wake()
+            return shown.find((c) => game.mateOf[c] === game.mateOf[first]) ?? nod.pick(game.closed())
+          },
+        }
+      : {}),
+  }
+}
+
+/** The wind holds a pair open: anyone sees that. */
+const taking = (then: Way<number>): Way<number> => (p) => {
+  const { game } = p as ReturnType<typeof hillPlay>
+  return game.held.find((c) => game.canOpen(c)) ?? then(p)
+}
+/** The cheapest tricks there are: none keeps a picture in mind. */
+export const TRICKS: Readonly<Record<string, (rng: Rng) => Way<number>>> = {
+  "same two doors": () => taking((p) => p.moves()[0] as number),
+  "any door": (rng) => taking((p) => rng.pick(p.moves())),
+  "along the rows": () => {
+    let i = 0
+    return taking((p) => p.moves()[i++ % p.moves().length] as number)
+  },
+  // The first door, with each of the others in turn.
+  "one with all": () => {
+    let i = 0
+    return taking((p) => {
+      const can = p.moves()
+      const { game } = p as ReturnType<typeof hillPlay>
+      return (game.open.length === 0 ? can[0] : can[i++ % can.length]) as number
+    })
+  },
+}

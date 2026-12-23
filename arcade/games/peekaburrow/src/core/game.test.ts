@@ -239,3 +239,22 @@ test("a kept game that is not whole is not read", () => {
   for (const bad of [null, 3, "x", []]) assert.equal(readGame(bad), null)
   assert.equal(readGame({ ...whole, shown: [0, 0] })?.shown, undefined, "an order that is no order is dropped, the game kept")
 })
+
+test("round the same doors again: told once, and after that it costs a petal; something new, and it is forgiven", () => {
+  const g = new Game(setup({ cells: 16 }))
+  const round = () => {
+    g.openDoor(0)
+    return g.openDoor(2)
+  }
+  assert.deepEqual([round()?.again, g.slips], [false, 0], "both were new")
+  assert.deepEqual([round()?.again, g.slips], [true, 0], "told")
+  assert.deepEqual([round()?.slip, g.slips], [true, 1])
+  g.openDoor(0)
+  assert.equal(g.openDoor(4)?.again, false, "one new door is a look")
+  assert.deepEqual([round()?.again, g.slips], [true, 1], "and the count begins again")
+  for (const more of [{ versus: true }, { lanterns: 5 }]) {
+    const other = new Game(setup({ cells: 16, ...more }))
+    for (let i = 0; i < 12; i++) other.openDoor(i % 2 ? 2 : 0)
+    assert.equal(other.slips, 0)
+  }
+})
