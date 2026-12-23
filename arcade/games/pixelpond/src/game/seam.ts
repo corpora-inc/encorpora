@@ -70,8 +70,8 @@ export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.j
     else save.met[picture.id] = Math.max(save.met[picture.id] ?? 0, glow)
     save.rounds += 1
     save.glow += glow
-    // Swiping with no look at a number does not make the next pond easier.
-    if (n > 3) save.ease = round.hard && !round.blind ? Math.min(4, save.ease + 1) : glow === 3 ? Math.max(0, save.ease - 1) : save.ease
+    // Swiping with no look at a number does not make the next pond easier, and takes back a step of what did.
+    if (n > 3) save.ease = round.hard && !round.blind ? Math.min(4, save.ease + 1) : glow === 3 || round.blind ? Math.max(0, save.ease - 1) : save.ease
     // A stranger's pond goes deeper for a child who reads it alone, and comes up again after a hard one.
     if (wild && n > 5) save.deep = round.alone ? Math.min(DEEPEST, save.deep + 1) : glow === 1 ? Math.max(0, save.deep - 1) : save.deep
     if (round.two) save.seen |= PAIRED

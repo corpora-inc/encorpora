@@ -19,8 +19,14 @@
 // petals do. First Ice: rods of glass, high and seldom. Lantern Water: a reed that
 // dances over a slit drum. The Deep End: low bowls at half the pace, and bubbles
 // that rise. Nearly Dawn: a tune that climbs, answered a bar later by another.
+// Each has a form and a harmony of its own as well, and a pace: in Plum Pool the
+// chords come down a step at a time; at First Ice two of them last for eight bars;
+// Lantern Water changes twice in a bar; The Deep End lies a fourth lower and never
+// comes quite home; Nearly Dawn climbs, and then the whole of it a tone higher.
+// When a firefly dozes off, the far reed falls silent and a low breath comes in under
+// what is left; as it wakes, the reed comes back.
 // As a picture fills, a second part joins at a third of the way, and at two thirds
-// a ring of glass over all of it.
+// a ring of glass over it; not at First Ice, which is glass already.
 
 import { thaatKalyan } from "../book/modes.ts"
 import { defineScore, meter } from "../score.ts"
@@ -29,6 +35,8 @@ import { air, drip, shaken, skin, string, struck } from "../voices.ts"
 import { shift } from "../world.ts"
 
 const ALL = "title play problem shelf"
+/** The play of each pond but the first, whose play is `play`. */
+const PONDS = "plum ice lantern deep dawn"
 
 export const SCORE = defineScore({
   id: "counted-water",
@@ -85,39 +93,58 @@ export const SCORE = defineScore({
     turn: { chords: "[5,9,11] | [4,6,8] | [2,4,6] | [0,4,7]" },
     under: { chords: "[0,2,4] | [-1,3,6] | [4,6,8] | [2,6,7]", shift: shift(4, 5) },
     clear: { chords: "[0,4,7] | [0,2,4,7]" },
+    falling: { chords: "[7,11,14] | [6,9,13] | [5,9,12] | [4,8,11] | [2,6,9] | [0,4,7]" },
+    petal: { chords: "[5,9,11] | [2,4,6] | [4,6,8] | [0,2,4]" },
+    frost: { chords: "[0,4,9] | [0,4,7] | [0,4,9] | [0,4,7] | [2,6,11] | [2,6,9] | [2,6,11] | [2,6,9]" },
+    floe: { chords: "[4,8,11] | [4,8,9] | [0,4,7] | [0,2,7]", shift: shift(3, 2) - 1200 },
+    lamps: { chords: "[0,2,4] [5,7,9] | [4,6,8] [2,4,6] | [0,2,4] [6,8,10] | [5,7,9] [4,6,8]" },
+    dark: { chords: "[2,4,6] [6,8,10] | [5,7,9] [2,4,6] | [4,6,8] [4,6,8] | [5,7,9] [0,2,4]", shift: shift(9, 8) },
+    trench: { chords: "[0,4,7] | [6,10,13] | [5,9,12] | [2,6,9] | [4,8,11]" },
+    vent: { chords: "[5,9,12] | [4,8,9] | [2,6,9]", shift: shift(4, 5) },
+    climb: { chords: "[0,4,7] | [2,6,9] | [4,8,11] | [5,9,12] | [6,10,13] | [7,11,14]" },
+    higher: { chords: "[0,4,7] | [2,6,9] | [4,8,11] | [4,6,8]", shift: shift(9, 8) },
   },
   states: {
     title: { form: "still turn", tempo: 15 / 16, fade: 2 },
     play: { form: "still turn still under turn", land: "bar", fade: 1.6 },
+    plum: { form: "falling petal falling turn petal", land: "bar", fade: 1.6 },
+    ice: { form: "frost floe frost turn", tempo: 8 / 9, land: "bar", fade: 1.8 },
+    lantern: { form: "lamps lamps dark lamps still", tempo: 10 / 9, land: "bar", fade: 1.6 },
+    deep: { form: "trench vent trench under", tempo: 5 / 6, shift: shift(3, 4), land: "bar", fade: 2 },
+    dawn: { form: "climb higher climb still turn", land: "bar", fade: 1.6 },
     problem: { form: "under still", tempo: 5 / 6, fade: 2.4 },
     shelf: { form: "turn still", fade: 1.4 },
     win: { form: "clear", tempo: 9 / 8, next: "play", land: "beat", fade: 0.8 },
   },
 
   layers: {
-    breath: { part: "chords", voice: "breath", in: `${ALL} win`, count: 3, between: [150, 420], level: -22 },
-    crock: { part: "figure", voice: "crock", in: "title play shelf win", phrase: ["c0:6 .:3 c1?:2", "c0:3 .:6 c0?:2", "c0:9 c1?:2"], vary: 0.3, octave: -1, bass: true, level: -15, arc: "7868.", push: 5 },
+    breath: { part: "chords", voice: "breath", in: `${ALL} win ${PONDS}`, count: 3, between: [150, 420], level: -22 },
+    crock: { part: "figure", voice: "crock", in: `title play shelf win ${PONDS}`, phrase: ["c0:6 .:3 c1?:2", "c0:3 .:6 c0?:2", "c0:9 c1?:2"], vary: 0.3, octave: -1, bass: true, level: -15, arc: "7868.", push: 5 },
     // Seven against the eleven.
-    wire: { part: "figure", voice: "wire", in: ALL, phrase: ["c1:3 c2:4", "c2:3 c0:4", "c1:2 c3:5"], vary: 0.4, level: -18, arc: "78.6877", pan: -0.2 },
+    wire: { part: "figure", voice: "wire", in: `${ALL} ${PONDS}`, phrase: ["c1:3 c2:4", "c2:3 c0:4", "c1:2 c3:5"], vary: 0.4, level: -18, arc: "78.6877", pan: -0.2 },
     bowls: { part: "line", voice: "bowl", only: "pond:reed", in: "title play shelf win", plan: "threeTwo .. twoTwo . | oneFour .. home' ... | threeTwo+2 . ~twoTwo+1 .. home' . | oneFour%+2 ... twoTwo? . home' ..", octave: 1, level: -14, arc: "787.868", pan: 0.12 },
     second: { part: "figure", voice: "bowl", only: "pond:reed", in: "play win", phrase: ["c2 c3 c2 .:3 c4 c3 . c2:2", "c3 . c2 c4:2 .:3 c3 c2:2", ".:3 c4 c3 c2 .:3 c3 c4"], vary: 0.55, level: -20, over: { progress: 0.35 }, arc: "78.76.8", pan: -0.28 },
-    silk: { part: "line", voice: "silk", only: "pond:plum", in: "title play shelf win", plan: "petals .. lamps? .. | petals+2 . home' ... | ~lark .. petals-2 . | oneFour? ... petals .. home .", octave: 1, level: -13, arc: "78.78.8", pan: 0.1 },
-    falling: { part: "figure", voice: "bowl", only: "pond:plum", in: "play win", phrase: ["c4 . c3 . c2:3 c1:2 .:2", ".:2 c4 c3 .:3 c2 c1 c0:2", "c5 c4 .:4 c3 c2 .:3"], vary: 0.5, level: -21, over: { progress: 0.35 }, arc: "78.76.8", pan: -0.26 },
-    ice: { part: "line", voice: "glass", only: "pond:ice", in: "title play shelf win", plan: "icicle .. far . icicle+2 .. | home*2 . far-1 .. | icicle-2 . twoTwo?*2 .. | far .. icicle ..", octave: 0, level: -14, arc: "78.878", pan: 0.14 },
-    frost: { part: "figure", voice: "silk", only: "pond:ice", in: "play win", phrase: ["c2:3 c4:3 c3:3 .:2", ".:3 c3:3 c2:5", "c4:6 c2:5"], vary: 0.4, level: -21, over: { progress: 0.35 }, octave: 1, arc: "76.87.7", pan: -0.24 },
-    lanterns: { part: "line", voice: "reed", only: "pond:lantern", in: "title play shelf win", plan: "lamps . lamps+1? . | threeTwo .. home .. | lamps+2 . ~petals .. | lamps . twoTwo ... home .", octave: 1, level: -18.5, arc: "787.868", pan: 0.08 },
-    slits: { part: "figure", voice: "slit", only: "pond:lantern", in: "title play win", phrase: ["c0 . c2? c1 . . c0 c2? . c1 .", "c0 c2? . c1 . c0? . c2 . c1 c0?", "c0 . . c1 c2? . c0 . c1 c2 ."], vary: 0.5, level: -19, arc: "8787.", push: 4 },
-    lamplight: { part: "figure", voice: "bowl", only: "pond:lantern", in: "play win", phrase: ["c3 . . c4 . . c2 . . c4 .", ".:3 c3 c4 . c3 c2 .:3", "c4 . c3 c2:3 .:2 c3 c4 ."], vary: 0.5, level: -21, over: { progress: 0.35 }, arc: "78.76.8", pan: -0.28 },
-    tides: { part: "line", voice: "bowl", only: "pond:deep", in: "title play shelf win", plan: "tide . tide+2 . | home*2 .. tide-2 . | oneFour*2 .. tide+4 . | ~tide . home*2 .", octave: 0, level: -14, arc: "78878", pan: 0.06 },
-    rising: { part: "figure", voice: "drop", only: "pond:deep", in: "play win", phrase: ["c0:2 c1:2 c2:2 c3:2 .:3", ".:4 c1 c2 c3 c4 .:3", "c2:3 c3:3 c4:5"], vary: 0.5, level: -20, over: { progress: 0.35 }, octave: 1, arc: "78.76.8", pan: -0.26 },
-    lark: { part: "line", voice: "silk", only: "pond:dawn", in: "title play shelf win", plan: "lark ... lark+2? ... | threeTwo ... home' ... | lark-2 ... far .... | ~petals ... lark ...", octave: 1, level: -14, arc: "787.878", pan: 0.16 },
-    answer: { part: "double", of: "lark", voice: "bowl", only: "pond:dawn", in: "title play shelf win", after: 22, level: -18, pan: -0.24 },
-    waking: { part: "figure", voice: "reed", only: "pond:dawn", in: "play win", phrase: ["c1:6 c2:5", "c2:3 c3:8", ".:3 c1:3 c2:5"], vary: 0.4, level: -26, over: { progress: 0.35 }, octave: 1, arc: "76.87.7", pan: -0.1 },
-    ring: { part: "figure", voice: "glass", in: "play win", phrase: ["c2:3 c3:3 c4:3 c3:2", "c4:3 .:3 c3:3 c2:2", ".:3 c3:3 c4:5"], vary: 0.5, level: -24, over: { progress: 0.68 }, arc: "878.8", pan: 0.3 },
-    reed: { part: "line", voice: "reed", in: "title play", plan: "... far .. home . | .... twoTwo-2 ... far+2 .", octave: 0, level: -20, arc: "76.87", fit: "free", pan: 0.05 },
-    hand: { part: "figure", voice: "hand", in: "play win", phrase: ["0:3 0?:3 .:3 0?:2", "0:6 0?:3 .:2"], vary: 0.4, level: -20, over: { intensity: 0.5 }, arc: "78.67" },
-    crickets: { part: "figure", voice: "crickets", in: `${ALL}`, phrase: "0:1 0?:1 0?:1 .:20", vary: 0, steady: true, level: -31, arc: "67576", pan: 0.32 },
-    drops: { part: "drops", voice: "drop", in: ALL, every: 19, grid: 1, notes: "4 5 7 9", octave: 1, level: -24, pan: -0.3 },
+    silk: { part: "line", voice: "silk", only: "pond:plum", in: "title plum shelf win", plan: "petals .. lamps? .. | petals+2 . home' ... | ~lark .. petals-2 . | oneFour? ... petals .. home .", octave: 1, level: -13, arc: "78.78.8", pan: 0.1 },
+    falling: { part: "figure", voice: "bowl", only: "pond:plum", in: "plum win", phrase: ["c4 . c3 . c2:3 c1:2 .:2", ".:2 c4 c3 .:3 c2 c1 c0:2", "c5 c4 .:4 c3 c2 .:3"], vary: 0.5, level: -21, over: { progress: 0.35 }, arc: "78.76.8", pan: -0.26 },
+    ice: { part: "line", voice: "glass", only: "pond:ice", in: "title ice shelf win", plan: "icicle .. far . icicle+2 .. | home*2 . far-1 .. | icicle-2 . twoTwo?*2 .. | far .. icicle ..", octave: 0, level: -14, arc: "78.878", pan: 0.14 },
+    frost: { part: "figure", voice: "silk", only: "pond:ice", in: "ice win", phrase: ["c2:3 c4:3 c3:3 .:2", ".:3 c3:3 c2:5", "c4:6 c2:5"], vary: 0.4, level: -21, over: { progress: 0.35 }, octave: 1, arc: "76.87.7", pan: -0.24 },
+    lanterns: { part: "line", voice: "reed", only: "pond:lantern", in: "title lantern shelf win", plan: "lamps . lamps+1? . | threeTwo .. home .. | lamps+2 . ~petals .. | lamps . twoTwo ... home .", octave: 1, level: -18.5, arc: "787.868", pan: 0.08 },
+    slits: { part: "figure", voice: "slit", only: "pond:lantern", in: "title lantern win", phrase: ["c0 . c2? c1 . . c0 c2? . c1 .", "c0 c2? . c1 . c0? . c2 . c1 c0?", "c0 . . c1 c2? . c0 . c1 c2 ."], vary: 0.5, level: -19, arc: "8787.", push: 4 },
+    lamplight: { part: "figure", voice: "bowl", only: "pond:lantern", in: "lantern win", phrase: ["c3 . . c4 . . c2 . . c4 .", ".:3 c3 c4 . c3 c2 .:3", "c4 . c3 c2:3 .:2 c3 c4 ."], vary: 0.5, level: -21, over: { progress: 0.35 }, arc: "78.76.8", pan: -0.28 },
+    tides: { part: "line", voice: "bowl", only: "pond:deep", in: "title deep shelf win", plan: "tide . tide+2 . | home*2 .. tide-2 . | oneFour*2 .. tide+4 . | ~tide . home*2 .", octave: 0, level: -14, arc: "78878", pan: 0.06 },
+    rising: { part: "figure", voice: "drop", only: "pond:deep", in: "deep win", phrase: ["c0:2 c1:2 c2:2 c3:2 .:3", ".:4 c1 c2 c3 c4 .:3", "c2:3 c3:3 c4:5"], vary: 0.5, level: -20, over: { progress: 0.35 }, octave: 1, arc: "78.76.8", pan: -0.26 },
+    lark: { part: "line", voice: "silk", only: "pond:dawn", in: "title dawn shelf win", plan: "lark ... lark+2? ... | threeTwo ... home' ... | lark-2 ... far .... | ~petals ... lark ...", octave: 1, level: -14, arc: "787.878", pan: 0.16 },
+    answer: { part: "double", of: "lark", voice: "bowl", only: "pond:dawn", in: "title dawn shelf win", after: 22, level: -18, pan: -0.24 },
+    waking: { part: "figure", voice: "reed", only: "pond:dawn", in: "dawn win", phrase: ["c1:6 c2:5", "c2:3 c3:8", ".:3 c1:3 c2:5"], vary: 0.4, level: -26, over: { progress: 0.35 }, octave: 1, arc: "76.87.7", pan: -0.1 },
+    ring: { part: "figure", voice: "glass", in: "play plum lantern deep dawn win", phrase: ["c2:3 c3:3 c4:3 c3:2", "c4:3 .:3 c3:3 c2:2", ".:3 c3:3 c4:5"], vary: 0.5, level: -24, over: { progress: 0.68 }, arc: "878.8", pan: 0.3 },
+    reed: { part: "line", voice: "reed", under: { danger: 0.4 }, in: "play plum deep", plan: "... far .. home . | .... twoTwo-2 ... far+2 .", octave: 0, level: -20, arc: "76.87", fit: "free", pan: 0.05 },
+    hand: { part: "figure", voice: "hand", in: "play plum lantern dawn win", phrase: ["0:3 0?:3 .:3 0?:2", "0:6 0?:3 .:2"], vary: 0.4, level: -20, over: { intensity: 0.5 }, arc: "78.67" },
+    crickets: { part: "figure", voice: "crickets", only: "pond:reed", in: ALL, phrase: "0:1 0?:1 0?:1 .:20", vary: 0, steady: true, level: -31, arc: "67576", pan: 0.32 },
+    // A firefly has dozed off: low, slow, and a little lost.
+    lull: { part: "figure", voice: "breath", in: `play ${PONDS}`, phrase: ["c1:11", "c2:6 c1:5", "c0:8 .:3"], vary: 0.3, level: -24, over: { danger: 0.4 }, arc: "87878", pan: 0.1 },
+    // The hand is quick: water off the fingers, between the beats.
+    patter: { part: "figure", voice: "stone", in: `play ${PONDS}`, phrase: [".:2 0? .:2 0? .:2 0? .:2", ".:5 0? .:4 0?"], vary: 0.5, level: -27, over: { intensity: 0.55 }, arc: "87.78", pan: -0.34 },
+    drops: { part: "drops", voice: "drop", in: `${ALL} ${PONDS}`, every: 19, grid: 1, notes: "4 5 7 9", octave: 1, level: -24, pan: -0.3 },
   },
 
   cues: {
@@ -135,6 +162,10 @@ export const SCORE = defineScore({
     slip: { phrase: "0:2", voice: "gulp", on: "scale", octave: 0, level: -12 },
     slip2: { phrase: "2:1 0:2", voice: "gulp", on: "scale", octave: 0, level: -13 },
     slip3: { phrase: "0:1 1:1", voice: "gulp", on: "scale", octave: 0, level: -13, body: { voice: "drop", level: -22 } },
+    // One nods: two notes down, on the string, and the water under them.
+    doze: { phrase: "4:2 2:4", voice: "wire", on: "chord", octave: 0, level: -13, body: { voice: "drop", level: -24 } },
+    // It stirs, a little nearer to waking each time.
+    stir: { phrase: "0:1 1:1", voice: "glass", on: "chord", octave: 1, level: -20 },
     // A firefly is awake again: up a fifth and an octave, and a drop off its wing.
     wake: { phrase: "0:1 4:1 7:3", voice: "glass", on: "scale", octave: 1, level: -13, body: { voice: "drop", level: -20 } },
     pebble: { phrase: "0:1", voice: "stone", on: "drum", level: -13, body: { voice: "drop", level: -24 } },

@@ -272,7 +272,7 @@ export function sinksBlind(n: number, kinds: readonly Kind[]): number {
   const sum = (l: Line) => totalOf((l.axis === "row" ? clues.rows : clues.cols)[l.at] ?? [])
   const cell = (l: Line, k: number) => (l.axis === "row" ? l.at * n + k : k * n + l.at)
   const lines = linesOf(n)
-  const run = (axis: Line["axis"], back: boolean) => {
+  const run = (axis: Line["axis"] | "any", back: boolean) => {
     const known = new Array<boolean>(n * n).fill(false)
     const settle = (l: Line) => {
       for (let k = 0; k < n; k++) if (kinds[cell(l, k)] && !known[cell(l, k)]) return
@@ -280,7 +280,7 @@ export function sinksBlind(n: number, kinds: readonly Kind[]): number {
     }
     let sunk = 0
     for (const l of lines) settle(l)
-    for (const l of lines.filter((x) => x.axis === axis).sort((a, b) => sum(b) - sum(a))) for (let k = 0; k < n; k++) {
+    for (const l of lines.filter((x) => axis === "any" || x.axis === axis).sort((a, b) => sum(b) - sum(a))) for (let k = 0; k < n; k++) {
       const i = cell(l, back ? n - 1 - k : k)
       if (known[i]) continue
       if (!kinds[i]) sunk += 1
@@ -290,7 +290,7 @@ export function sinksBlind(n: number, kinds: readonly Kind[]): number {
     }
     return sunk
   }
-  return Math.min(run("row", false), run("col", false), run("row", true), run("col", true))
+  return Math.min(...(["row", "col", "any"] as const).flatMap((axis) => [run(axis, false), run(axis, true)]))
 }
 
 /** Numbers put to sleep or into rings, as many as the proof can spare, up to `most`. */
@@ -353,13 +353,17 @@ export function grow(id: string, seed: number, n: GrownSize, { two = false, veil
     if (hidden && (hidden.size < 2 || veils.some((v) => ![...hidden.values()].includes(v)))) continue
     const { rounds } = solve(hidden ? { ...open, veils: hidden } : open)
     // Deep enough first; and a thumb that only follows the large numbers should sink a few.
-    const most = Math.min(rounds, need) * 2 + n / 2.5
+    const fair = n === 10 ? 4 : 3.5
+    const most = Math.min(rounds, need) * 2 + fair
     if (best && most <= best.worth) continue
-    const worth = most - n / 2.5 + (two ? n / 2.5 : Math.min(n / 2.5, sinksBlind(n, kinds)))
+    const sinks = two ? fair : sinksBlind(n, kinds)
+    // One a thumb gets through with a single slip is taken only when nothing better will come.
+    if (sinks < 2 && tries < TRIES * 4) continue
+    const worth = most - fair + Math.min(fair, sinks)
     if (best && worth <= best.worth) continue
     const colors = two ? COLORS_TWO : COLORS
     best = { worth, picture: { id, name: nameOf(seed + (two ? 77 : 0), plan), colors: colors[(seed * (two ? 3 : 5)) % colors.length] as readonly [string, string], rows, ...(two ? { two: true as const } : {}), ...(hidden ? { veils: hidden } : {}) } }
-    if (worth >= need * 2 + n / 2.5) break
+    if (worth >= need * 2 + (n === 10 ? 4 : 3)) break
   }
   return best.picture
 }

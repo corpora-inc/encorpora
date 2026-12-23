@@ -23,6 +23,14 @@ test("a new way to play comes every ten visits or so until there are four, and a
   assert.equal((await visits(60, CHILDREN.swiper)).deep, 0)
 })
 
+test("a gentler pond comes to a child who tried and had a hard time, and not for swiping", async () => {
+  const share = async (child: (typeof CHILDREN)[keyof typeof CHILDREN]) => ((await visits(80, child, 1)).gentle + (await visits(80, child, 2)).gentle) / 2
+  const [swiper, careless, careful] = [await share(CHILDREN.swiper), await share(CHILDREN.careless), await share(CHILDREN.careful)]
+  assert.ok(swiper < 0.1, `swiping: ${swiper.toFixed(2)}`)
+  assert.ok(careless > swiper, `${careless.toFixed(2)} and ${swiper.toFixed(2)}`)
+  assert.ok(careful < 0.02, `${careful.toFixed(2)}`)
+})
+
 test("thirty visits: the careful keep more fireflies than the careless, and both more than a thumb on the glass", async () => {
   const mean = async (child: (typeof CHILDREN)[keyof typeof CHILDREN]) => {
     const { glows } = await visits(30, child, 3)

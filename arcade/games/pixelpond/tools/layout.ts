@@ -120,6 +120,33 @@ await walkGame({ dir: new URL("..", import.meta.url), name: "layout", query: "re
     await w.sweep(what)
     await w.host("resume()")
   }
+  // One stroke, from the press to rest: laid out, planted as the finger lifts, and lying still.
+  await w.test('T.start("grebe")')
+  await w.see(".tool.hint")
+  await w.rest(600)
+  for (const [cells, up, what] of [[[42], false, "a stroke, pressed"], [[43, 44, 45], false, "a stroke, half way"], [[], true, "a stroke, lifted"]] as const) {
+    await w.test(`T.finger(${JSON.stringify(cells)}, ${up})`)
+    await w.rest(what === "a stroke, lifted" ? 60 : 30)
+    await w.host("pause()")
+    await w.sweep(what)
+    await w.host("resume()")
+  }
+  await w.rest(900)
+  await w.host("pause()")
+  await w.sweep("a stroke, at rest")
+  await w.host("resume()")
+  // A firefly asleep, one that stirs, and one that wakes.
+  await w.test('T.start("koi"); T.doze()')
+  await w.see(".fly.dozed")
+  await w.rest(1000)
+  for (const [cls, what] of [["stirs", "a firefly stirs"], ["woke", "a firefly wakes"]] as const) {
+    await w.test(`T.until("${cls}")`)
+    await w.see(`.fly.${cls}`)
+    await w.rest(260)
+    await w.host("pause()")
+    await w.sweep(what)
+    await w.host("resume()")
+  }
   // Every shore, behind the fullest bar.
   await w.test('T.start("grebe")')
   await w.see(".tool.hint")
@@ -177,6 +204,10 @@ await walkGame({ dir: new URL("..", import.meta.url), name: "layout", query: "re
       for (let i = 0; i < GATHERINGS.length && (await w.text(".swim-name")) !== swim; i++) await w.tap(".turn.nxt")
       w.check(`${swim} is up`, (await w.text(".swim-name")) === swim)
       await w.sweep("the longest gathering")
+      for (let i = 0; i < GATHERINGS.length && (await w.text(".swim-name")) !== "The whole pond"; i++) await w.tap(".turn.nxt")
+      w.check("The whole pond has come", (await w.text(".swim-name")) === "The whole pond")
+      await w.rest(1500)
+      await w.sweep("the whole pond")
       await w.key("Escape")
     }
     await w.test('T.start("minnow")')

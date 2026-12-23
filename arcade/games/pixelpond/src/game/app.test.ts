@@ -17,13 +17,28 @@ import { startGame } from "./app.ts"
 import { Sound } from "./sound.ts"
 import { CLEAN, NEW, UNAIDED, WOKEN } from "./words.ts"
 
-type Hook = { plant: (cell: number) => void; win: () => void; card: (id: string, line: string, news: readonly string[]) => void; start: (id: string) => void; state: () => { told: number; manner: string; glow: number; lesson: readonly number[] | null; shows: number | null; two: boolean; tool: string; troupe: { x: number; y: number; hop: number }[] | null; lit: Line | null; looks: number; leans: number; cells: string; id: string; hint: Hint | null; box: Rect | null; tight: boolean } }
+type Hook = { plant: (cell: number) => void; win: () => void; card: (id: string, line: string, news: readonly string[]) => void; start: (id: string) => void; state: () => { told: number; manner: string; glow: number; stirs: number; asleep: number; lesson: readonly number[] | null; shows: number | null; two: boolean; tool: string; troupe: { x: number; y: number; hop: number }[] | null; lit: Line | null; looks: number; leans: number; cells: string; id: string; hint: Hint | null; box: Rect | null; tight: boolean } }
 
 function open(load?: Promise<LoadResult>, save?: SaveData, settings: Partial<Settings> = {}) {
   const page = fakePage()
   // Drawing goes nowhere; whatever is made of the pen is another pen.
   const pen: unknown = new Proxy(() => {}, { get: (_, k) => (k === "width" ? 10 : () => pen), set: () => true, apply: () => pen })
-  FakeElement.prototype.getContext = () => pen as null
+  /** What the pen on the pond is told, word for word, in the frame that is looked at. */
+  let ink: string[] | null = null
+  const told = (a: unknown) => (typeof a === "number" ? a.toFixed(2) : typeof a === "string" ? a : "")
+  const paper: unknown = new Proxy({}, {
+    get: (_, k) => (...args: unknown[]) => {
+      ink?.push(`${String(k)} ${args.map(told).join(" ")}`)
+      return { addColorStop: () => {} }
+    },
+    set: (_, k, v) => {
+      ink?.push(`${String(k)} ${told(v)}`)
+      return true
+    },
+  })
+  FakeElement.prototype.getContext = function () {
+    return ((this as unknown as FakeElement).className === "stage" ? paper : pen) as null
+  }
   Object.assign(globalThis, { ResizeObserver: class { observe() {} }, getComputedStyle: () => ({ fontSize: "40px" }) })
   const fake = fakeArcade({ settings })
   if (load) fake.arcade.saves.load = () => load
@@ -44,7 +59,20 @@ function open(load?: Promise<LoadResult>, save?: SaveData, settings: Partial<Set
     for (const c of cells.slice(1)) send("pointermove", c)
     send("pointerup", cells[cells.length - 1] as number)
   }
-  return { ...fake, page, settle, hook, drag, canvas }
+  /** The next frame, as it is drawn. */
+  const frame = () => {
+    ink = []
+    fake.frames(1 / 60)
+    const drawn = ink.join("\n")
+    ink = null
+    return drawn
+  }
+  const send = (type: string, cell: number, pointerType = "touch") => {
+    const { box, cells: all } = hook().state()
+    const n = Math.sqrt(all.length)
+    for (const l of canvas.listeners.get(type) ?? []) l({ clientX: (box?.x ?? 0) + ((cell % n) + 0.5) * ((box?.w ?? 0) / n), clientY: (box?.y ?? 0) + (Math.floor(cell / n) + 0.5) * ((box?.h ?? 0) / n), pointerId: 1, pointerType, button: 0, buttons: 1, timeStamp: 0 } as never)
+  }
+  return { ...fake, page, settle, hook, drag, canvas, frame, send }
 }
 const later = (more: Partial<SaveData> = {}): SaveData => ({ ...SAVE.empty(), met: { spark: 3, shell: 3 }, rounds: 2, seen: TAUGHT, ...more })
 
@@ -638,4 +666,135 @@ test("the first pond with a number asleep, and the first with one in a ring, are
     hook().start(id)
     assert.equal(hook().state().lesson, null, id)
   }
+})
+
+test("a press shows in the very next frame: a pad, a slip, a look, a number, a pebble lifted, and each square of a stroke", async () => {
+  /** The same pond, twice, to the same moment: in one of them the hand does something. */
+  const differs = async (id: string, before: (g: ReturnType<typeof open>) => void, hand: (g: ReturnType<typeof open>) => void) => {
+    const drawn: string[] = []
+    for (const does of [false, true]) {
+      const g = open(undefined, later({ seen: 127, rounds: 30 }))
+      await g.settle()
+      g.hook().start(id)
+      before(g)
+      for (let i = 0; i < 5; i++) g.frame()
+      if (does) hand(g)
+      drawn.push(g.frame())
+    }
+    return drawn[0] !== drawn[1]
+  }
+  const none = () => {}
+  assert.equal(await differs("grebe", none, none), false, "the two are the same when nothing is done")
+  assert.ok(await differs("frog", none, (g) => g.send("pointerdown", 5)), "a pad")
+  assert.ok(await differs("frog", none, (g) => g.send("pointerdown", 1)), "a slip")
+  assert.ok(await differs("otter", none, (g) => g.send("pointerdown", 45)), "a look on small squares")
+  assert.ok(await differs("frog", (g) => g.send("pointerdown", 5), (g) => g.send("pointermove", 6)), "the next square of a stroke")
+  assert.ok(await differs("otter", (g) => g.send("pointerdown", 21), (g) => g.send("pointermove", 25)), "a stroke laid out by sliding")
+  assert.ok(await differs("frog", none, (g) => {
+    const { box } = g.hook().state()
+    for (const l of g.canvas.listeners.get("pointerdown") ?? []) l({ clientX: (box?.x ?? 0) - 8, clientY: (box?.y ?? 0) + 5, pointerId: 1, pointerType: "touch", button: 0, buttons: 1, timeStamp: 0 } as never)
+  }), "a number")
+  assert.ok(await differs("frog", (g) => {
+    g.page.one(".tool.pebble")?.click()
+    g.drag([1])
+  }, (g) => g.send("pointerdown", 1)), "a pebble lifted")
+})
+
+test("a sleeping firefly is seen to stir before it wakes", async () => {
+  const { settle, hook, page } = open(undefined, later({ seen: 127, rounds: 30 }))
+  await settle()
+  hook().start("grebe")
+  const water = kindsOf(pictureFor("grebe") as Picture).flatMap((on, i) => (on ? [] : [i]))
+  for (const cell of water) if (hook().state().glow === 3) hook().plant(cell)
+  assert.equal(page.all(".stirs").length, 0)
+  let [stirred, woke] = [0, 0]
+  for (let k = 0; k < 60 && woke === 0; k++) {
+    const h = hook().state().hint
+    if (h?.kind === "pad") hook().plant(h.cell)
+    else if (h) for (let i = 0; i < 3; i++) page.one(".tool.hint")?.click()
+    stirred += page.all(".stirs").length
+    woke = page.all(".woke").length
+  }
+  assert.ok(stirred > 0 && woke === 1, `${stirred}, ${woke}`)
+})
+
+test("a whole visit with nothing but keys: title, a pond with its hint, the card, the next, the book, a stranger's page, the pads, and out", async () => {
+  const g = open(undefined, later({ seen: 127, rounds: 30, glow: 40, met: { spark: 3, shell: 3, minnow: 2, frog: 2 }, wilds: 2, friends: ["v2x5", "v1x5"] }))
+  const { page, settle, hook, frames, stored } = g
+  await settle()
+  /** A key is not taken twice by two screens: as a child does, it waits for the new one. */
+  const wait = () => new Promise((resolve) => setTimeout(resolve, 480))
+  /** With arrows alone, to a button on the screen that is up. The page lays nothing out, so they are put in one row. */
+  const to = (find: (b: FakeElement) => boolean, what: string) => {
+    const list = page.all("button:not(:disabled)").filter((b) => !b.className.startsWith("tool"))
+    list.forEach((b, i) => {
+      b.spot = { left: i * 60, top: 100, width: 50, height: 50 }
+    })
+    const at = list.findIndex(find)
+    assert.ok(at >= 0, `${what} is not on the screen`)
+    for (let k = 0; k < 200 && page.focused !== list[at]; k++) {
+      const now = list.indexOf(page.focused as FakeElement)
+      page.press(now > at ? "ArrowLeft" : "ArrowRight")
+    }
+    assert.equal(page.focused, list[at], `the arrows do not come to ${what}`)
+  }
+  const go = async (find: (b: FakeElement) => boolean, what: string) => {
+    to(find, what)
+    page.press("Enter")
+    await settle()
+    await wait()
+  }
+  const has = (cls: string) => (b: FakeElement) => b.className.split(" ").includes(cls)
+  await wait()
+  page.press("Enter")
+  await settle()
+  const first = hook().state().id
+  assert.notEqual(first, "", "Enter on the title plays")
+  await wait()
+  /** The pond, by arrows, Space, X and H. */
+  const pond = () => {
+    const n = Math.sqrt(hook().state().cells.length)
+    page.press("ArrowRight")
+    let at = 0
+    page.press("h")
+    page.press("h")
+    for (let k = 0; k < 200; k++) {
+      const h = hook().state().hint
+      if (!h) return
+      for (; at % n < h.cell % n; at++) page.press("ArrowRight")
+      for (; at % n > h.cell % n; at--) page.press("ArrowLeft")
+      for (; at < h.cell; at += n) page.press("ArrowDown")
+      for (; at > h.cell; at -= n) page.press("ArrowUp")
+      page.press(h.kind === "still" ? "x" : hook().state().two && kindsOf(pictureFor(hook().state().id) as Picture)[h.cell] === 2 ? "c" : " ")
+    }
+  }
+  pond()
+  frames(4)
+  await settle()
+  assert.ok(page.one(".met-card"), "the pond is done and its card is up")
+  await wait()
+  await go(has("primary"), "Next")
+  assert.notEqual(hook().state().id, first)
+  // The menu, and home from it.
+  page.press("Escape")
+  await wait()
+  await go((b) => b.textContent === "Home", "Home")
+  await go(has("book"), "the Book")
+  assert.ok(page.one(".leaves"))
+  await go((b) => b.getAttribute("aria-label") === "Strangers met", "the strangers' page")
+  assert.equal(page.all(".leafing").length, 2)
+  await go(has("leafing"), "a stranger")
+  assert.match(hook().state().id, /^v[12]x5$/)
+  page.press("Escape")
+  await wait()
+  await go((b) => b.textContent === "Home", "Home")
+  await go(has("looks"), "the pads")
+  await go((b) => /Heart leaf: plant it/.test(b.getAttribute("aria-label") ?? ""), "the heart leaf")
+  await settle()
+  assert.equal(stored<SaveData>()?.pad, "heart")
+  await go(has("close-x"), "the way out")
+  await go(has("swim"), "Together")
+  await go(has("nxt"), "the next gathering")
+  page.press("Escape")
+  assert.ok(page.one(".play"), "home again")
 })

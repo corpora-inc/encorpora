@@ -39,10 +39,12 @@ export type Kept = {
   readonly leans: number
   /** Fireflies asleep now: 0 to 2. */
   readonly asleep: number
-  /** How often one has woken, what that forgave, and good pads in a row toward the next. */
+  /** How often one has woken, what that forgave, and proofs finished toward the next. */
   readonly woken: number
   readonly forgiven: number
   readonly good: number
+  /** Strokes begun where the numbers said nothing yet. */
+  readonly cold: number
   /** The game has shown a square by itself, to say what a pebble is for. 0 or 1. */
   readonly tipped: number
   /** One of a child's first, where a slip is never more than a slip. 0 or 1. */
@@ -63,14 +65,25 @@ export function pictureFor(id: string): Picture | null {
 }
 
 /** What a pond may cost (`Round.cost`) and still leave three fireflies, and two. */
-export const CARE: Readonly<Record<number, readonly [number, number]>> = { 3: [2, 4], 5: [1, 4], 8: [4, 16], 10: [5, 25] }
+export const CARE: Readonly<Record<number, readonly [number, number]>> = { 3: [2, 4], 5: [2, 4], 8: [3, 14], 10: [4, 25] }
 /** The same where two kinds grow: every square asks two questions, so a child who is learning slips more, and a thumb with no thought in it far more. */
-export const CARE_TWO: Readonly<Record<number, readonly [number, number]>> = { 5: [1, 10], 8: [8, 42], 10: [16, 72] }
+export const CARE_TWO: Readonly<Record<number, readonly [number, number]>> = { 5: [2, 12], 8: [6, 42], 10: [12, 72] }
 /** And where numbers are asleep or in rings: there is less to go by. */
-export const CARE_VEILED: Readonly<Record<number, readonly [number, number]>> = { 5: [1, 5], 8: [5, 20], 10: [6, 30] }
-/** So many pads in a row, each one the numbers had proved and nobody had shown, wake a firefly. */
-export const WAKES: Readonly<Record<number, number>> = { 3: 3, 5: 9, 8: 7, 10: 9 }
-const LATE = 0.4
+export const CARE_VEILED: Readonly<Record<number, readonly [number, number]>> = { 5: [2, 5], 8: [4, 20], 10: [5, 30] }
+/**
+ * What wakes a firefly: so many proofs finished. A proof is finished by the last
+ * of all the pads that a line had proved, whether they went down in a stroke or
+ * one by one. A slip or a lucky pad takes one back, and one that was shown is no
+ * part of it.
+ */
+export const WAKES: Readonly<Record<number, number>> = { 3: 2, 5: 2, 8: 3, 10: 3 }
+/** Nor does it count once so little of the pond is unknown, as a share, that there is hardly a square left to be wrong about. */
+export const LATE: Readonly<Record<number, number>> = { 3: 0, 5: 0.25, 8: 0.28, 10: 0.28 }
+export const LATE_TWO: Readonly<Record<number, number>> = { 5: 0.1, 8: 0.1, 10: 0.1 }
+export const LATE_VEILED: Readonly<Record<number, number>> = { 5: 0.15, 8: 0.2, 10: 0.28 }
+/** Of its strokes, how many may begin where the numbers say nothing yet, and how many may sink, and a child still be trying. */
+const SWEPT = 0.25
+const SUNK = 0.38
 /** Squares the hint may show and still leave three fireflies. Past that it leaves two, and never fewer: to ask is not to slip. */
 export const ASKS: Readonly<Record<number, number>> = { 3: 9, 5: 1, 8: 1, 10: 2 }
 
@@ -94,6 +107,9 @@ export class Round {
   woken = 0
   forgiven = 0
   good = 0
+  /** Strokes begun where the numbers said nothing yet. */
+  cold = 0
+  private begins = true
   early = 0
   /** Squares the hint has shown: planting them is not the child's own finding. */
   private readonly told = new Set<number>()
@@ -141,9 +157,13 @@ export class Round {
   get hard(): boolean {
     return this.glow === 1 || (this.glow === 2 && this.slips >= this.n / 2)
   }
-  /** Strokes made with hardly a look: too many of them sank for the pond to have been hard. */
+  /** 0 to 1: how near a sleeper is to waking. */
+  get stirs(): number {
+    return this.asleep > 0 ? this.good / (WAKES[this.n] ?? 3) : 0
+  }
+  /** Swept, and not tried: too many strokes began where the numbers said nothing, or sank. */
   get blind(): boolean {
-    return this.strokes > 0 && this.slips / this.strokes > 0.34
+    return this.strokes > 0 && (this.cold / this.strokes > SWEPT || this.slips / this.strokes > SUNK)
   }
   /** How many fireflies are still lit: 3, 2 or 1. One never goes out. */
   get glow(): 1 | 2 | 3 {
@@ -159,16 +179,20 @@ export class Round {
     const grows = this.answer[i]
     const guess = grows !== as && this.n > 3 && this.early === 0
     // A square the numbers already speak of was read, or misread; one they say nothing of yet was a guess.
-    const spoken = (guess || this.asleep > 0) && stepsFrom(this.clues, this.known).some((s) => s.found.some((f) => f.cell === i))
+    const said = this.n > 3 ? stepsFrom(this.clues, this.known).filter((s) => s.found.some((f) => f.cell === i)) : []
+    const spoken = said.length > 0
+    /** The last of all the pads that a line had proved. */
+    const whole = said.some((s) => s.found.every((f) => f.cell === i || f.is === WATER))
+    if (this.begins && !spoken) this.cold += 1
+    this.begins = false
     this.cells[i] = grows === 1 ? LILY : grows === 2 ? OTHER : STILL
     const lines = grows ? this.settle([{ axis: "row", at: Math.floor(i / this.n) }, { axis: "col", at: i % this.n }]) : []
     const [three, two] = (this.two ? CARE_TWO : this.clues.veils ? CARE_VEILED : CARE)[this.n] as readonly [number, number]
     if (grows === as) {
       if (this.asleep > 0) {
-        // A lucky one starts the count again, and one that was shown is no part of it. Nor is the end of a pond, where
-        // hardly a square is left to be wrong about.
-        if (!this.told.has(i)) this.good = spoken ? this.good + (this.left > LATE ? 1 : 0) : 0
-        if (this.good >= (WAKES[this.n] ?? 9)) {
+        if (spoken && whole && !this.told.has(i) && this.left > ((this.two ? LATE_TWO : this.clues.veils ? LATE_VEILED : LATE)[this.n] ?? 0)) this.good += 1
+        else if (!spoken) this.good = Math.max(0, this.good - 1)
+        if (this.good >= (WAKES[this.n] ?? 3)) {
           this.good = 0
           this.asleep -= 1
           this.woken += 1
@@ -178,8 +202,9 @@ export class Round {
       }
       return { kind: "pad", lines }
     }
-    this.good = 0
+    this.good = Math.max(0, this.good - 1)
     this.slips += 1
+    this.begins = true
     if (guess) this.guessed += (spoken ? 0 : 1) + Math.min(2, this.astray)
     // However much it cost, one slip puts one firefly to sleep.
     this.asleep = Math.max(this.asleep, Math.min(this.asleep + 1, this.cost <= three ? 0 : this.cost <= two ? 1 : 2))
@@ -190,6 +215,7 @@ export class Round {
   }
   /** A stroke that planted something is over, and all of it was right. After three of those the next slip is a first one again. */
   strokeWell(): void {
+    this.begins = true
     this.strokes += 1
     this.well += 1
     if (this.well >= 3) this.astray = 0
@@ -295,8 +321,8 @@ export class Round {
   }
 
   data(): Kept {
-    const { slips, guessed, strokes, looks, leans, asleep, woken, forgiven, good, tipped, early, given } = this
-    return { id: this.picture.id, cells: this.cells.join(""), slips, guessed, strokes, looks, leans, asleep, woken, forgiven, good, tipped, early, given, aside: 0 }
+    const { slips, guessed, strokes, looks, leans, asleep, woken, forgiven, good, cold, tipped, early, given } = this
+    return { id: this.picture.id, cells: this.cells.join(""), slips, guessed, strokes, looks, leans, asleep, woken, forgiven, good, cold, tipped, early, given, aside: 0 }
   }
   /** `null` when it is not a game that can be gone on with. */
   static from(kept: Kept): Round | null {
@@ -310,7 +336,7 @@ export class Round {
       if (round.answer[i] ? c === (round.answer[i] === 1 ? LILY : OTHER) || c === PEBBLE : c === PEBBLE || c === STILL) round.cells[i] = c
     }
     round.settle(linesOf(round.n))
-    for (const k of ["slips", "guessed", "strokes", "looks", "leans", "asleep", "woken", "forgiven", "good", "tipped", "early", "given"] as const) round[k] = kept[k]
+    for (const k of ["slips", "guessed", "strokes", "looks", "leans", "asleep", "woken", "forgiven", "good", "cold", "tipped", "early", "given"] as const) round[k] = kept[k]
     return round.done ? null : round
   }
 }

@@ -1,4 +1,5 @@
 import assert from "node:assert/strict"
+import { createHash } from "node:crypto"
 import { test } from "node:test"
 
 import { Rng } from "../../../../parts/rng/index.ts"
@@ -6,7 +7,7 @@ import { arrangements, countAnswers, cluesOf, type Kind, PAD, prove, runs, SECON
 import { facing, kindsOf, PICTURES } from "./pictures.ts"
 import { grow, PLANS, planOf, together } from "./grow.ts"
 import { CHILDREN, playOut } from "./players.ts"
-import { CARE, EMPTY, WAKES, isPad, LILY, OTHER, PEBBLE, pictureFor, proven, Round, STILL } from "./round.ts"
+import { CARE, EMPTY, isPad, LILY, OTHER, PEBBLE, pictureFor, proven, Round, STILL } from "./round.ts"
 import { readWild, wild, WILD_SIZES, type WildKind, wildId, wildTwo } from "./wild.ts"
 
 const round = (id: string) => new Round(pictureFor(id) as NonNullable<ReturnType<typeof pictureFor>>)
@@ -128,8 +129,8 @@ test("the wrong kind of pad: it goes under, and the kind that grows there comes 
   assert.deepEqual(Round.from(r.data())?.cells, r.cells)
 })
 
-const GROWN = ["..e../#o#o#/.o#o./.o#o./.o.o.","....oo../...####./...oooo./o.######/e#oooooo/########/..##...#/..##...#","#o..##..o#/.#.e##e.#./.########./#.o#oo#o.#/##########/.#o#oo#o#./...o##o.../.########./.#......#./..........",".e##e.../..oo..../..##.#o./##oo##../######../#.###.../...###../....####","...#oo#.../..o#oo#o../..o#oo#o../.#o#oo#o#./.#oeooeo#./..o#oo#o../.##.##.##./##..##..##/....##..../...####..."]
-const GROWN_VEILS = [["col4","ring"],["row7","asleep"],["row2","ring"]]
+const GROWN = [".#e#./..#../#.#.#/oo#oo/.###.","....oo../...####./...oooo./o.######/e#oooooo/########/..##...#/..##...#","#o..##..o#/.#.e##e.#./.########./#.o#oo#o.#/##########/.#o#oo#o#./...o##o.../.########./.#......#./..........",".e##e.../..oo..../..###.../.#####../##oo##../#.###.../...###../....####","...#oo#.../..o#oo#o../..o#oo#o../.#o#oo#o#./.#oeooeo#./..o#oo#o../.##.##.##./##..##..##/....##..../...####..."]
+const GROWN_VEILS = [["col1","ring"],["row5","asleep"],["col4","ring"],["row6","asleep"]]
 const PINNED = [".e#e./.###./#####/#ooo#/#.#.#",".e....e./##.##.##/.#.##.#./#.####.#/#.####.#/.#oooo#./..#oo#../..#..#..","..e....e../####..####/.########./##########/###.##.###/#...##...#/.##.##.##./#..#oo#..#/##.####.##/.#......#."]
 
 test("a wrong pad goes under and shows open water; nothing right is ever undone", () => {
@@ -218,56 +219,69 @@ test("one slip puts one firefly to sleep at the most, whatever it costs, and a s
   assert.equal(r.cost, 1)
 })
 
-test("a new child's two slips in the first real pond leave two fireflies awake, and a third does too", () => {
+test("a new child's two slips in the first real pond put nobody to sleep, and a third and a fourth only one", () => {
   const r = round("minnow")
   r.early = 1
   r.plant(0)
   assert.equal(r.glow, 3)
   r.plant(1)
-  assert.equal(r.glow, 2)
+  assert.equal(r.glow, 3)
   r.plant(4)
+  assert.equal(r.glow, 2)
+  r.plant(6)
   assert.equal(r.glow, 2)
   assert.equal(Round.from(r.data())?.glow, 2)
 })
 
-test("a sleeping firefly wakes after a run of pads the numbers had proved: read, and not swept, shown or lucky", () => {
-  /** Two slips far from a pad, and then every proved pad, until `stop` says so. */
-  const asleep = () => {
-    const r = round("grebe")
-    for (const i of r.answer.flatMap((on, i) => (on ? [] : [i])).slice(0, 2)) r.plant(i)
-    assert.equal(r.glow, 2)
+test("a sleeping firefly stirs with every proof a child finishes, and then wakes; what was shown or lucky does not stir it", () => {
+  const water = (r: Round) => r.answer.flatMap((on, i) => (on ? [] : [i]))
+  /** Guesses until one sleeps, and then every pad the numbers prove. */
+  const asleep = (id: string) => {
+    const r = round(id)
+    for (const i of water(r)) if (r.glow === 3) r.plant(i)
+    assert.deepEqual([r.glow, r.stirs], [2, 0], id)
     return r
   }
   const read = (r: Round, shown: boolean) => {
-    let most: number = r.glow
-    for (let h = r.hint(); h; h = r.hint()) {
+    const stirs: number[] = []
+    for (let h = r.hint(); h && r.asleep > 0; h = r.hint()) {
       if (h.kind === "still") {
         r.take(h)
         continue
       }
       if (shown) r.shown(h)
       r.plant(h.cell)
-      most = Math.max(most, r.glow)
+      if (r.stirs !== stirs.at(-1)) stirs.push(r.stirs)
     }
-    return most
+    return stirs
   }
-  const reader = asleep()
-  assert.equal(read(reader, false), 3)
-  assert.deepEqual([reader.glow, reader.woken, reader.alone], [3, 1, false])
-  const asker = asleep()
-  assert.equal(read(asker, true), 2, "what was shown wakes nobody")
-  // One slip on an eight is forgiven as it is on a ten, and the next puts it to sleep.
-  for (const id of ["grebe", "otter"]) {
-    const r = round(id)
-    r.plant(r.answer.indexOf(0))
-    assert.equal(r.glow, 3, id)
+  for (const id of ["frog", "grebe", "otter", "kingfisher"]) {
+    const reader = asleep(id)
+    const stirs = read(reader, false)
+    assert.deepEqual([reader.glow, reader.woken, reader.alone], [3, 1, false], id)
+    assert.ok(stirs.some((x) => x > 0 && x < 1), `${id}: nothing was seen before it woke`)
+    const asker = asleep(id)
+    assert.ok(read(asker, true).every((x) => x === 0), id)
+    assert.ok(asker.glow <= 2, id)
   }
-  for (const n of [8, 10]) assert.ok((CARE[n]?.[0] ?? 0) >= 2)
-  assert.ok((WAKES[8] ?? 0) >= 6)
-  // Kept in the middle of a run, the run goes on.
-  const half = asleep()
-  for (let k = 0; k < 3; k++) half.plant(half.hint()?.cell as number)
+  // Kept with the sleeper stirring, it is still stirring.
+  const half = asleep("grebe")
+  for (let k = 0; k < 40 && half.stirs === 0; k++) half.plant(half.hint()?.cell as number)
+  assert.ok(half.stirs > 0)
   assert.deepEqual(Round.from(half.data())?.data(), half.data())
+})
+
+test("the first blind slip is free in ponds of every size and way", () => {
+  for (const id of [...PICTURES.map((p) => p.id), ...[3, 4, 5].flatMap((n) => WILD_SIZES.flatMap((size) => (["plain", "two", "asleep", "ring", "both"] as const).map((kind) => wildId(n, size, kind))))]) {
+    const r = round(id)
+    const open = r.answer.flatMap((on, i) => (on || r.cells[i] !== EMPTY ? [] : [i]))
+    for (const i of open) {
+      const fresh = round(id)
+      fresh.plant(i)
+      assert.equal(fresh.glow, 3, `${id}, square ${i}`)
+    }
+  }
+  for (const n of [5, 8, 10]) assert.ok((CARE[n]?.[0] ?? 0) >= 2)
 })
 
 test("to ask is not to slip: every square asked for leaves two fireflies, at every size", () => {
@@ -382,7 +396,7 @@ test("the hint is always there, always right and always enough, from any muddle 
   }
 })
 
-const NEW = { slips: 0, guessed: 0, strokes: 0, looks: 0, leans: 0, asleep: 0, woken: 0, forgiven: 0, good: 0, tipped: 0, early: 0, given: 0, aside: 0 }
+const NEW = { slips: 0, guessed: 0, strokes: 0, looks: 0, leans: 0, asleep: 0, woken: 0, forgiven: 0, good: 0, cold: 0, tipped: 0, early: 0, given: 0, aside: 0 }
 test("put down and picked up it is the same pond; a damaged one is mended or refused", () => {
   const r = round("koi")
   r.looked()
@@ -437,3 +451,20 @@ test("a creature goes the way it looks", () => {
   const way = (id: string) => facing(pictureFor(id) as NonNullable<ReturnType<typeof pictureFor>>)
   assert.deepEqual(["minnow", "koi", "frog", "duckling", "heron"].map(way), [1, 1, 1, -1, -1])
 })
+
+test("no drawing and no seed may change once children have them: a pond half done would lose pads, and a friend its face", () => {
+  // If this fails, put the drawing back, or give the new one a new id. README, "What may never change".
+  const hash = (text: string) => createHash("sha256").update(text).digest("hex").slice(0, 12)
+  const face = (id: string) => {
+    const p = pictureFor(id) as (typeof PICTURES)[number]
+    return `${id} ${p.name} ${p.colors.join()} ${p.two ? 2 : 1} ${p.rows.join("/")} ${[...(p.veils ?? [])].flat().join()}`
+  }
+  assert.deepEqual(Object.fromEntries(PICTURES.map((p) => [p.id, hash(face(p.id))])), DRAWN)
+  const strangers = Object.fromEntries((["plain", "two", "asleep", "ring", "both"] as const).flatMap((kind) => WILD_SIZES.map((n) => [`${kind} ${n}`, hash(Array.from({ length: 40 }, (_, i) => face(wildId(i + 1, n, kind, n > 5 ? i % 4 : 0))).join("|"))])))
+  assert.deepEqual(strangers, STRANGERS)
+  const first = Object.fromEntries((["w", "t"] as const).flatMap((letter) => WILD_SIZES.map((n) => [`${letter} ${n}`, hash(Array.from({ length: 40 }, (_, i) => face(`${letter}${i + 1}x${n}`)).join("|"))])))
+  assert.deepEqual(first, FIRST_SORT)
+})
+const DRAWN = {"spark":"8aae59466474","shell":"907ae4444fac","minnow":"5ebbacc44ee3","frog":"32466fcc0ef5","dragonfly":"0f278a7d8a94","snail":"8808494e2b15","crab":"4b5335d963c0","moth":"478c22122255","beetle":"7cd52cd63b7e","turtle":"07c9a2f233f1","tadpole":"2e6b1430868b","jelly":"b494c542466f","swan":"80280ec098de","clam":"6f05dd407613","duckling":"c84c41461174","shrimp":"94942ae2a07a","treefrog":"e0a5336727fd","koi":"03c3aaaefbb9","darter":"6ba73f0fde4a","crayfish":"bf2dda03a472","pondturtle":"3f88ba8f7f11","ramshorn":"236ef5608230","luna":"ef983ba5824d","stickle":"aa0698708cca","toad":"83442c12e15c","vole":"3575560e53d1","catfish":"29ed1ba803c4","newt":"6fa25d8600d3","duck":"cb18d4007784","grebe":"731fd57f269a","otter":"2d8d1ec949c0","axolotl":"9e0903ef9ba7","emperor":"8b45824a1767","beaver":"76cebb60c738","oldturtle":"ddd0c930d102","carp":"8a43c60a153e","pike":"8d1d74970cff","heron":"7ff5f0de1994","kingcrab":"a7e44fc8646e","mandarin":"819e6b14a026","ladybird":"d487f6305ec8","firefly":"2c959e4a0a53","bee":"c1f48ee22919","kingfisher":"9bf676b0c546","tigerkoi":"8b86ba807497","paintedfrog":"82dbb66eb78c","salamander":"2ed9fa53291c","terrapin":"f06534aae1b1","crested":"8f1c40ce406d","harlequin":"5dfb715def20","mantis":"fec12643e644","dragonkoi":"1d6856fa71f3"}
+const STRANGERS = {"plain 5":"806acf738d90","plain 8":"6445e3ee1596","plain 10":"e233e54732cf","two 5":"b6aa65167a85","two 8":"7df95effd1c5","two 10":"c7b94b2f80ef","asleep 5":"51fd7f69840e","asleep 8":"9e25d6ae2ed8","asleep 10":"a0dafbe93f59","ring 5":"ed593ccda12b","ring 8":"f814854bfa9f","ring 10":"135041594d40","both 5":"5218059ea899","both 8":"85022dace077","both 10":"2728fef5da37"}
+const FIRST_SORT = {"w 5":"c3fb27ce0f62","w 8":"6a8f678bf983","w 10":"62a7c394bb11","t 5":"8b1613c133f0","t 8":"4cbf6f48655f","t 10":"d2ab0ce5c1b0"}

@@ -54,10 +54,10 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   const format = (n: number) => new Intl.NumberFormat(arcade.settings.locale).format(n)
   const calm = () => arcade.settings.reducedMotion
   const mark = (name: Mark, size = 24, color = INK) => icon(size, (c, s) => drawMark(c, name, s, color))
-  const flies = (n: number, size: number, dozed = false, woke = false) => h("span", { class: "flies", label: `${n} of 3 fireflies`, attrs: { role: "img" } }, ...[0, 1, 2].map((i) => icon(size, (c, s) => {
+  const flies = (n: number, size: number, dozed = false, woke = false, stirs = 0) => h("span", { class: "flies", label: `${n} of 3 fireflies${stirs > 0 ? ", one stirring" : ""}`, attrs: { role: "img" } }, ...[0, 1, 2].map((i) => icon(size, (c, s) => {
     c.translate(s / 2, s / 2)
-    drawFirefly(c, s * 0.42, i < n ? 1 : 0, 0.6, 0.98)
-  }, `icon fly${i < n ? (woke && i === n - 1 ? " woke" : " lit") : dozed && i === n ? " dozed" : ""}`)))
+    drawFirefly(c, s * 0.42, i < n ? 1 : i === n ? stirs * 0.6 : 0, 0.6, 0.98)
+  }, `icon fly${i < n ? (woke && i === n - 1 ? " woke" : " lit") : dozed && i === n ? " dozed" : stirs > 0 && i === n ? " stirs" : ""}`)))
   const creatureArt = (p: Picture, size: number, cls = "icon creature") => icon(size, (c, s) => {
     c.translate(s / 2, s / 2)
     drawCreature(c, p, s * 0.92, 0, { bend: 0 })
@@ -930,7 +930,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       bits.update(dt)
       if (shell.name === "together" && troupe && !calm()) for (const i of troupe.update(dt)) if (cast[i]?.met) sound.friend(i)
       if (!round || shell.name !== "play") return
-      sound.feel(round.share, busy)
+      sound.feel(round.share, busy, round.asleep)
       showTime()
       if (!pilot || !live()) return
       act += dt
@@ -1017,15 +1017,24 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     if (hudLeft.textContent !== left) hudLeft.textContent = left
   }
   let lit = 0
+  /** How near the sleeper is to waking, as it is shown. */
+  let stirring = 0
   function refreshHud(): void {
     if (!round) return
     showTime()
+    const { stirs } = round
     if (lit !== round.glow) {
-      const wakes = lit > 0 && lit < round.glow
-      hudFlies.replaceChildren(flies(round.glow, 34, lit > round.glow, wakes))
+      const [wakes, dozes] = [lit > 0 && lit < round.glow, lit > round.glow]
+      hudFlies.replaceChildren(flies(round.glow, 34, dozes, wakes, stirs))
       if (wakes) sound.wake()
+      else if (dozes) sound.doze()
+    } else if (stirs !== stirring) {
+      // Each proof finished shows: a wing, a little light.
+      hudFlies.replaceChildren(flies(round.glow, 34, false, false, stirs))
+      if (stirs > stirring) sound.stir(stirs)
     }
     lit = round.glow
+    stirring = stirs
     // The buttons stay, so the focus does: only what they say changes.
     for (const [t, button] of [["pad", tools?.pad], ["other", tools?.other], ["pebble", tools?.pebble]] as const) {
       button?.classList.toggle("on", tool === t)
@@ -1040,7 +1049,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   let tools: { readonly pad: HTMLButtonElement; readonly other: HTMLButtonElement | null; readonly pebble: HTMLButtonElement; readonly hint: HTMLButtonElement } | null = null
   /** The first two ponds are planted and nothing else: no tools to choose from yet. */
   function layTools(r: Round): void {
-    lit = 0
+    lit = stirring = 0
     if (r.n === 3) {
       tools = null
       strip.replaceChildren()
@@ -1154,6 +1163,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     if (!last) return
     round = null
     const { won, picture, line, news } = last
+    if (!again) sound.to("play")
     shell.show(
       "result",
       resultCard(
@@ -1457,6 +1467,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     },
   })
 
+  let fingerAt: number | null = null
   /** For tools/layout.ts and the tests: what is drawn to be touched, and ways to far places. */
   const test = {
     relayout: resize,
@@ -1469,11 +1480,40 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       last = { won: { glow: 3, first: true }, picture, line, news }
       showCard(false)
     },
-    state: () => ({ manner: reveal >= 0 ? `${manner.entrance} ${manner.exit}` : "", glow: round?.glow ?? 0, two: round?.two ?? false, tool, troupe: troupe?.places.map((p) => ({ ...p })) ?? null, told, shows: pebbling?.cell ?? null, lesson: lesson?.found ?? null, lit: (hint ?? nudge)?.line ?? pointed?.line ?? null, looks: round?.looks ?? 0, leans: round?.leans ?? 0, cells: round?.cells.join("") ?? "", id: round?.picture.id ?? "", hint: round?.hint() ?? null, box: table?.grid.box ?? null, tight: table?.grid.tight ?? false }),
+    state: () => ({ stirs: round?.stirs ?? 0, asleep: round?.asleep ?? 0, manner: reveal >= 0 ? `${manner.entrance} ${manner.exit}` : "", glow: round?.glow ?? 0, two: round?.two ?? false, tool, troupe: troupe?.places.map((p) => ({ ...p })) ?? null, told, shows: pebbling?.cell ?? null, lesson: lesson?.found ?? null, lit: (hint ?? nudge)?.line ?? pointed?.line ?? null, looks: round?.looks ?? 0, leans: round?.leans ?? 0, cells: round?.cells.join("") ?? "", id: round?.picture.id ?? "", hint: round?.hint() ?? null, box: table?.grid.box ?? null, tight: table?.grid.tight ?? false }),
     /** The shore of another pond, for its picture. */
     shore: (id: PondId) => {
       pond = id
       draw()
+    },
+    /** A finger on the pond itself, through these squares, and up again or not. */
+    finger: (cells: readonly number[], up: boolean) => {
+      if (!table || !round) return
+      const { box, cw } = table.grid
+      const { n } = round
+      const at = (cell: number) => ({ clientX: box.x + ((cell % n) + 0.5) * cw, clientY: box.y + (Math.floor(cell / n) + 0.5) * cw })
+      const send = (type: string, cell: number) => shell.canvas.dispatchEvent(new PointerEvent(type, { ...at(cell), pointerId: 1, pointerType: "touch", button: 0, buttons: type === "pointerup" ? 0 : 1, bubbles: true }))
+      for (const cell of cells) {
+        send(fingerAt === null ? "pointerdown" : "pointermove", cell)
+        fingerAt = cell
+      }
+      if (!up || fingerAt === null) return
+      send("pointerup", fingerAt)
+      fingerAt = null
+    },
+    /** Guesses until a firefly sleeps. */
+    doze: () => {
+      const r = round
+      if (r) for (const [i, on] of r.answer.entries()) if (!on && r.glow === 3) test.plant(i)
+    },
+    /** What the numbers prove, planted a pad at a time, until the meter shows this. */
+    until: (cls: string) => {
+      for (let k = 0; k < 90 && round && !round.done && !hudFlies.querySelector(`.${cls}`); k++) {
+        const next = round.hint()
+        if (!next) return
+        if (next.kind === "still") round.take(next)
+        else test.plant(next.cell)
+      }
     },
     /** One square, as a stroke of its own. */
     plant: (cell: number) => {

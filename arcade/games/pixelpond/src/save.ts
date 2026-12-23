@@ -61,7 +61,7 @@ export const SAVE = defineSave({
         const cells = o?.["cells"]
         if (typeof id !== "string" || !/^[a-z0-9]{1,16}$/.test(id) || typeof cells !== "string" || !/^[0-4]{9,100}$/.test(cells)) return null
         const n = (key: string) => readInt(o?.[key], 9999)
-        return { id, cells, slips: n("slips"), guessed: n("guessed"), strokes: n("strokes"), looks: n("looks"), leans: n("leans"), asleep: Math.min(2, n("asleep")), woken: n("woken"), forgiven: n("forgiven"), good: n("good"), tipped: Math.min(1, n("tipped")), early: Math.min(1, n("early")), given: n("given"), aside: Math.min(1, n("aside")) }
+        return { id, cells, slips: n("slips"), guessed: n("guessed"), strokes: n("strokes"), looks: n("looks"), leans: n("leans"), asleep: Math.min(2, n("asleep")), woken: n("woken"), forgiven: n("forgiven"), good: n("good"), cold: n("cold"), tipped: Math.min(1, n("tipped")), early: Math.min(1, n("early")), given: n("given"), aside: Math.min(1, n("aside")) }
       },
     }),
   },

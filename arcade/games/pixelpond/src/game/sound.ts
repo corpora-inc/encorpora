@@ -9,31 +9,45 @@ import { SCORE } from "../../../../parts/music/scores/pixelpond.ts"
 import type { PondId } from "../core/ponds.ts"
 
 type State = "title" | "play" | "problem" | "shelf"
+/** The play of each pond, in the score. */
+const PLAY = { reed: "play", plum: "plum", ice: "ice", lantern: "lantern", deep: "deep", dawn: "dawn" } as const satisfies Record<PondId, keyof typeof SCORE.states>
 
 export class Sound {
   private readonly band: Music<keyof typeof SCORE.states & string, keyof typeof SCORE.cues & string, keyof typeof SCORE.sounds & string>
   private at: State | null = null
+  private pond: PondId = "reed"
   private readonly forms = { line: new Vary(), slip: new Vary(), low: new Vary() }
   constructor(arcade: Arcade) {
     this.band = Music.of(arcade, SCORE)
   }
   to(state: State): void {
     if (state === this.at) return
-    if (this.at === null) this.band.start(state)
-    else this.band.to(state)
+    const name = state === "play" ? PLAY[this.pond] : state
+    if (this.at === null) this.band.start(name)
+    else this.band.to(name)
     this.at = state
   }
   /** Each pond has its own players. */
   place(pond: PondId): void {
+    if (pond !== this.pond && this.at === "play") this.at = "shelf"
+    this.pond = pond
     this.band.choose("pond", pond)
+  }
+  /** One has dozed off. */
+  doze(): void {
+    this.band.sound("doze", { degree: 0, weight: 0.5 })
+  }
+  /** A sleeper stirs: 0 to 1, how near it is. */
+  stir(near: number): void {
+    this.band.sound("stir", { degree: Math.round(near * 3), weight: 0.4 })
   }
   /** A firefly is awake again. */
   wake(): void {
     this.band.sound("wake", { degree: 0, weight: 0.6 })
   }
-  /** How much of the picture is there, and how lively the hand is, 0 to 1. */
-  feel(share: number, busy: number): void {
-    this.band.set({ progress: share, intensity: 0.2 + 0.35 * share + 0.4 * busy })
+  /** How much of the picture is there, and how lively the hand is, 0 to 1; and how many fireflies are asleep. */
+  feel(share: number, busy: number, asleep: number): void {
+    this.band.set({ danger: asleep / 2, progress: share, intensity: 0.2 + 0.35 * share + 0.4 * busy })
   }
   /** The n-th pad of its run: the bowls climb as the run grows. */
   pad(n: number, pan: number): void {
@@ -72,10 +86,10 @@ export class Sound {
   friend(i: number): void {
     this.band.sound("tick", { degree: (i * 2) % 7, weight: 0.5 })
   }
-  /** The flourish leads back to the play by itself. */
   win(): void {
     this.band.cue("win")
-    this.at = "play"
+    // The flourish ends in the first pond's play; the card's own `to` leads back to this one's.
+    this.at = "shelf"
   }
   gift(): void {
     this.band.cue("gift")

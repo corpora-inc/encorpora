@@ -201,6 +201,20 @@ button:active:not(:disabled) {
 .fly.dozed {
   animation: doze 900ms ease-in;
 }
+/* A sleeper stirs: it turns over, and its light comes up a little. */
+.fly.stirs {
+  animation: stir 1.3s ease-in-out, hover 3.6s ease-in-out 1.3s infinite;
+}
+@keyframes stir {
+  15%,
+  55% {
+    transform: rotate(-17deg) scale(1.22);
+  }
+  35%,
+  75% {
+    transform: rotate(15deg) scale(1.22);
+  }
+}
 /* One wakes: up it goes, once round, and glows. */
 .fly.woke {
   animation: wake 900ms ease-out, hover 2.6s ease-in-out 900ms infinite;
@@ -446,11 +460,11 @@ button:active:not(:disabled) {
 /* Five of them on a small phone. */
 @media (max-width: 360px) {
   .sizes .tab {
-    gap: 2px;
-    font-size: 15px;
+    gap: 1px;
+    font-size: 13px;
   }
   .sizes .tab canvas:not(:only-child) {
-    --s: 18px;
+    --s: 16px;
   }
 }
 .tab.on {
