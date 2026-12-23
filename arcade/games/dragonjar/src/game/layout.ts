@@ -130,7 +130,11 @@ export const reachOf = (f: Flight): { l: number; t: number; r: number; b: number
   b: f.y + f.bob + f.size * REACH.down,
 })
 
-/** Where the title's dragon has the most room to itself: in the jar, with none of these boxes (pixels) over any of it. */
+/** Letters drawn wider than here (another machine's font) grow a box by up to this share of its width, half to each side; and a few pixels of air. */
+const WIDER = 0.06
+const AIR = 5
+
+/** Where the title's dragon has the most room to itself: in the jar, with none of these boxes (pixels, as they are measured) over any of it, nor in letters a little wider. */
 export function flightFor(jar: Jar, layout: Layout, boxes: readonly Rect[]): Flight {
   const middle = jar.width / 2
   let l = 0
@@ -138,10 +142,11 @@ export function flightFor(jar: Jar, layout: Layout, boxes: readonly Rect[]): Fli
   let t = 0
   let b = jar.depth * 0.72
   for (const box of boxes) {
-    const bl = (box.x - layout.ox) / layout.scale
-    const bt = (box.y - layout.oy) / layout.scale
-    const br = bl + box.w / layout.scale
-    const bb = bt + box.h / layout.scale
+    const beside = (box.w * WIDER) / 2 + AIR
+    const bl = (box.x - beside - layout.ox) / layout.scale
+    const bt = (box.y - AIR - layout.oy) / layout.scale
+    const br = (box.x + box.w + beside - layout.ox) / layout.scale
+    const bb = (box.y + box.h + AIR - layout.oy) / layout.scale
     if (br <= l || bl >= r || bb <= t || bt >= b) continue
     // Whichever way out of its way costs the least room.
     const ways = [(r - l) * (b - Math.max(t, bb)), (r - l) * (Math.min(b, bt) - t), (r - Math.max(l, br)) * (b - t), (Math.min(r, bl) - l) * (b - t)]
