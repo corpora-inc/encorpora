@@ -40,6 +40,10 @@ export type Break =
   | "reload-slow"
   /** Takes every repeat of a held key for a press; its rounds last a second. */
   | "held"
+  /** "Levels" opens a page whose level starts as a finger comes down, however soon. */
+  | "double-tap"
+  /** "Swap" is drawn again under other words, taller, and the screen with it: fast taps on it are meant. */
+  | "double-tap-again"
   /** A button 30 px high that no one excused. */
   | "targets"
   /** Says it plays itself, and waits for a tap. */
@@ -75,6 +79,41 @@ export async function startFixture(broken: Break): Promise<void> {
   // One its game.json excuses, in every fixture that does; one it does not.
   if (broken === "fine") small("Tiny", 16)
   if (broken === "targets") small("Hint", 96)
+  if (broken === "double-tap-again") {
+    const row = document.createElement("div")
+    root.append(row)
+    const words = ["Jump three hedges", "Slide under two arches", "Run a long way"]
+    let at = 0
+    const drawRow = () => {
+      const make = (label: string, top: number, height: number) => {
+        const button = document.createElement("button")
+        button.textContent = label
+        button.style.cssText = `position:absolute;left:16px;top:calc(var(--arcade-safe-top) + ${top}px);width:160px;height:${height}px`
+        return button
+      }
+      const swap = make(words[at % words.length] as string, 48, at % 2 === 1 ? 69 : 51)
+      swap.addEventListener("click", () => {
+        at += 1
+        drawRow()
+      })
+      row.replaceChildren(swap, make("Looks", 140, 50), make("Close", 210, 50))
+    }
+    drawRow()
+  }
+  if (broken === "double-tap") {
+    const place = "position:absolute;left:16px;top:calc(var(--arcade-safe-top) + 48px);width:160px;height:60px"
+    const levels = document.createElement("button")
+    levels.textContent = "Levels"
+    levels.style.cssText = place
+    levels.addEventListener("click", () => {
+      const level = document.createElement("button")
+      level.textContent = "Level 5"
+      level.style.cssText = place
+      level.addEventListener("pointerdown", begin)
+      levels.replaceWith(level)
+    })
+    root.append(levels)
+  }
   const context = canvas.getContext("2d")
   if (!context) throw new Error("fixture: no 2D canvas")
   const ctx: CanvasRenderingContext2D = context

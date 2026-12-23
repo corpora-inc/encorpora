@@ -17,6 +17,7 @@ import {
   DOUBLE_TAP_SLOP_PX,
   DRAG_SLOP_PX,
   LEAK_WINDOW_MS,
+  TAP_THROUGH_MOST_MS,
   TapZoomGuard,
   installTapZoomGuard,
 } from "./tapzoom.ts"
@@ -172,11 +173,11 @@ type Guarded = {
  * `tap` drives the whole sequence — press, lift — and returns whether the lift
  * was cancelled, which is the thing the zoom hangs on.
  */
-function guarded(): Guarded {
+function guarded(options: { refuseTapThrough?: boolean } = {}): Guarded {
   const doc = new FakeDocument()
   let clock = 1_000
   let leaky = false
-  installTapZoomGuard(doc, { now: () => clock })
+  installTapZoomGuard(doc, { now: () => clock, ...options })
 
   const press = (x: number, y: number, node?: FakeNode, downCount = 1): void => {
     doc.emit("touchstart", touchEvent({ clientX: x, clientY: y, target: node }, { remaining: downCount }))
@@ -459,6 +460,343 @@ test("a correction between two controls 20px apart reaches both controls", async
     [[120, 100]],
     "and the second was re-delivered to the cell it was actually on",
   )
+})
+
+/* ------------------------------------------- who may have the restored click */
+
+/** A page of boxes: the last one shown over a point is what a finger there touches. */
+class FakeScreen {
+  private shown: Box[] = []
+  readonly doc: FakeDocument
+  constructor(doc: FakeDocument) {
+    this.doc = doc
+  }
+  box(name: string, more: Partial<Pick<Box, "control" | "left" | "top" | "width" | "height">> = {}): Box {
+    return Object.assign(new Box(this.doc, name), more)
+  }
+  /** One screen in place of the last. */
+  show(...boxes: Box[]): void {
+    for (const old of this.shown) old.connected = boxes.includes(old)
+    this.shown = boxes
+  }
+  querySelectorAll(): Box[] {
+    return this.shown.filter((b) => b.control)
+  }
+  elementFromPoint(x: number, y: number): Box | null {
+    const over = (b: Box) => !b.hidden && x >= b.left && x < b.left + b.width && y >= b.top && y < b.top + b.height
+    return this.shown.filter(over).at(-1) ?? null
+  }
+}
+
+class Box extends FakeNode {
+  readonly textContent: string
+  readonly tagName = "BUTTON"
+  control = true
+  disabled = false
+  ariaDisabled = false
+  hidden = false
+  left = 0
+  top = 0
+  width = 200
+  height = 100
+  constructor(doc: FakeDocument, name: string) {
+    super(doc)
+    this.textContent = name
+  }
+  closest(selector: string): Box | null {
+    if (selector.includes(":disabled")) return this.disabled || (this.ariaDisabled && selector.includes("aria-disabled")) ? this : null
+    return this.control ? this : null
+  }
+  contains(other: unknown): boolean {
+    return other === this
+  }
+  getBoundingClientRect() {
+    const { left, top, width, height } = this
+    return this.hidden ? { left: 0, top: 0, width: 0, height: 0 } : { left, top, width, height }
+  }
+}
+
+/** A guarded page whose `document` can say what is under a finger. `tap` presses what is there now. */
+async function onScreen(
+  options: { refuseTapThrough?: boolean },
+  run: (page: { screen: FakeScreen; g: Guarded; tap: (x?: number, y?: number) => Promise<void> }) => Promise<void>,
+): Promise<void> {
+  const g = guarded(options)
+  const screen = new FakeScreen(g.doc)
+  const saved = Object.getOwnPropertyDescriptor(globalThis, "document")
+  Object.defineProperty(globalThis, "document", { configurable: true, value: screen })
+  try {
+    await run({
+      screen,
+      g,
+      tap: async (x = 50, y = 50) => {
+        const node = screen.elementFromPoint(x, y)
+        // A browser never clicks a disabled button for a finger.
+        if (node?.disabled) {
+          g.press(x, y, node)
+          g.doc.emit("touchend", touchEvent({ clientX: x, clientY: y, target: node }))
+        } else g.tap(x, y, node ?? undefined)
+        await flush()
+        g.advance(120)
+      },
+    })
+  } finally {
+    if (saved) Object.defineProperty(globalThis, "document", saved)
+    else delete (globalThis as { document?: unknown }).document
+  }
+}
+
+test("a disabled button is not clicked by the second tap of a double tap", async () => {
+  await onScreen({}, async ({ screen, tap }) => {
+    const rivals = screen.box("Rivals")
+    const locked = screen.box("Badger, locked")
+    locked.disabled = true
+    rivals.addEventListener("click", () => screen.show(locked))
+    screen.show(rivals)
+    await tap()
+    await tap()
+    await tap()
+    assert.equal(rivals.clicks.length, 1)
+    assert.equal(locked.clicks.length, 0, "a locked rival opened")
+  })
+})
+
+test("what replaced the button that was touched is not clicked while it is disabled", async () => {
+  await onScreen({}, async ({ screen, g, tap }) => {
+    const chip = screen.box("7")
+    const redrawn = screen.box("7")
+    redrawn.disabled = true
+    screen.show(chip)
+    await tap()
+    g.press(50, 50, chip)
+    screen.show(redrawn)
+    g.lift(50, 50, chip)
+    await flush()
+    assert.deepEqual([chip.clicks.length, redrawn.clicks.length], [1, 0])
+  })
+})
+
+test("a button hidden or covered since the finger went down is not clicked, and neither is what covers it", async () => {
+  for (const how of ["hidden", "covered"] as const) {
+    await onScreen({}, async ({ screen, g, tap }) => {
+      const button = screen.box("Done")
+      const card = screen.box("Next")
+      screen.show(button)
+      await tap()
+      g.press(50, 50, button)
+      if (how === "hidden") button.hidden = true
+      screen.show(button, card)
+      g.lift(50, 50, button)
+      await flush()
+      assert.deepEqual([button.clicks.length, card.clicks.length], [1, 0], how)
+    })
+  }
+})
+
+test("a button that shrinks as it is pressed keeps a double tap on its edge", async () => {
+  await onScreen({}, async ({ screen, tap, g }) => {
+    const button = screen.box("Jump")
+    screen.show(button)
+    await tap(1, 50)
+    g.press(1, 50, button)
+    button.left = 4
+    g.lift(1, 50, button)
+    await flush()
+    assert.equal(button.clicks.length, 2)
+  })
+})
+
+test("a screen the first tap brought is not pressed by the second, nor by the third, where the pack asks", async () => {
+  await onScreen({ refuseTapThrough: true }, async ({ screen, g, tap }) => {
+    const levels = screen.box("Levels")
+    const five = screen.box("5")
+    levels.addEventListener("click", () => screen.show(five))
+    screen.show(levels)
+    await tap()
+    await tap()
+    await tap()
+    assert.deepEqual([levels.clicks.length, five.clicks.length], [1, 0])
+    g.advance(DOUBLE_TAP_MS)
+    await tap()
+    assert.equal(five.clicks.length, 1, "a tap of its own is taken")
+  })
+})
+
+test("a play that was tapped does not press the card that came up over it, where the pack asks", async () => {
+  await onScreen({ refuseTapThrough: true }, async ({ screen, tap }) => {
+    const canvas = screen.box("", { control: false, width: 390, height: 844 })
+    const offer = screen.box("Style, 900")
+    screen.show(canvas)
+    await tap()
+    screen.show(canvas, offer)
+    await tap()
+    assert.equal(offer.clicks.length, 0)
+  })
+})
+
+test("a child who never stops tapping is heard", async () => {
+  await onScreen({ refuseTapThrough: true }, async ({ screen, tap }) => {
+    const levels = screen.box("Levels")
+    const five = screen.box("5")
+    levels.addEventListener("click", () => screen.show(five))
+    screen.show(levels)
+    // 120 ms apart.
+    for (let i = 0; i < 1 + Math.floor(TAP_THROUGH_MOST_MS / 120); i++) await tap()
+    assert.equal(five.clicks.length, 0)
+    await tap()
+    assert.equal(five.clicks.length, 1)
+  })
+})
+
+test("fast taps that are meant are kept, where the pack asks: one button, one drawn again, two side by side, a canvas", async () => {
+  await onScreen({ refuseTapThrough: true }, async ({ screen, tap }) => {
+    const same = screen.box("Jump")
+    screen.show(same)
+    for (let i = 0; i < 4; i++) await tap()
+    assert.equal(same.clicks.length, 4, "one button")
+  })
+  await onScreen({ refuseTapThrough: true }, async ({ screen, tap }) => {
+    let bought = 0
+    const draw = () => {
+      const buy = screen.box(`Buy ${10 + bought}`)
+      buy.addEventListener("click", () => {
+        bought += 1
+        draw()
+      })
+      screen.show(buy)
+    }
+    draw()
+    for (let i = 0; i < 4; i++) await tap()
+    assert.equal(bought, 4, "one drawn again at each tap, with a new number")
+  })
+  await onScreen({ refuseTapThrough: true }, async ({ screen, tap }) => {
+    const left = screen.box("Left", { width: 60 })
+    const right = screen.box("Right", { left: 60, width: 60 })
+    screen.show(left, right)
+    await tap(50)
+    await tap(70)
+    assert.deepEqual([left.clicks.length, right.clicks.length], [1, 1], "two side by side")
+  })
+  await onScreen({ refuseTapThrough: true }, async ({ screen, tap }) => {
+    const play = screen.box("Play")
+    const canvas = screen.box("", { control: false })
+    play.addEventListener("click", () => screen.show(canvas))
+    screen.show(play)
+    await tap()
+    await tap()
+    assert.equal(canvas.clicks.length, 1, "the first move of play is the child's")
+  })
+})
+
+test("a switch drawn again under its other name takes every fast tap, where the pack asks", async () => {
+  await onScreen({ refuseTapThrough: true }, async ({ screen, tap }) => {
+    let along = false
+    let pressed = 0
+    const draw = () => {
+      // Drawn whole, as the arcade's screens are: every control is a new one.
+      const swap = screen.box(along ? "Stay home" : "Come along, now", { width: along ? 160 : 240 })
+      swap.addEventListener("click", () => {
+        pressed += 1
+        along = !along
+        draw()
+      })
+      screen.show(swap, screen.box("Close", { top: 300 }), screen.box("Next", { top: 500 }))
+    }
+    draw()
+    for (let i = 0; i < 10; i++) await tap()
+    assert.equal(pressed, 10)
+  })
+})
+
+test("a button drawn again in a row that grew with its words takes every fast tap, where the pack asks", async () => {
+  await onScreen({ refuseTapThrough: true }, async ({ screen, tap }) => {
+    let pressed = 0
+    // Foldfox's missions: one line of words or two, and the rows below move.
+    const draw = () => {
+      const tall = pressed % 2 === 1
+      const swap = screen.box(`Another mission instead of ${["Jump", "Slide", "Fold"][pressed % 3]}`, { left: 30, top: tall ? 19 : 28, width: 48, height: tall ? 69 : 51 })
+      swap.addEventListener("click", () => {
+        pressed += 1
+        draw()
+      })
+      screen.show(swap, screen.box("Another mission instead of Run", { top: tall ? 96 : 87, left: 30, width: 48, height: 51 }), screen.box("Close", { top: 700 }))
+    }
+    draw()
+    for (let i = 0; i < 10; i++) await tap()
+    assert.equal(pressed, 10)
+  })
+})
+
+test("a new screen is not the old one drawn again, though a button stands in the same place", async () => {
+  await onScreen({ refuseTapThrough: true }, async ({ screen, tap }) => {
+    const levels = screen.box("Levels")
+    const five = screen.box("Level 5")
+    levels.addEventListener("click", () => screen.show(five, screen.box("Level 6", { left: 220 }), screen.box("Close", { top: 700 })))
+    screen.show(levels, screen.box("Play", { top: 300 }), screen.box("Looks", { top: 500 }))
+    await tap()
+    await tap()
+    assert.equal(five.clicks.length, 0)
+  })
+})
+
+test("a button that is only aria-disabled is clicked by a second tap, as a browser does: it may say why it is locked", async () => {
+  await onScreen({}, async ({ screen, tap }) => {
+    const locked = screen.box("Badger, locked")
+    locked.ariaDisabled = true
+    screen.show(locked)
+    await tap()
+    await tap()
+    assert.equal(locked.clicks.length, 2)
+  })
+})
+
+test("taps are timed by when the finger lifted, not by when a slow page heard of it", async () => {
+  await onScreen({ refuseTapThrough: true }, async ({ screen, g }) => {
+    const levels = screen.box("Levels")
+    const five = screen.box("5")
+    levels.addEventListener("click", () => screen.show(five))
+    screen.show(levels)
+    const lift = (node: Box, timeStamp: number) => {
+      g.press(50, 50, node)
+      const event = Object.assign(touchEvent({ clientX: 50, clientY: 50, target: node }), { timeStamp })
+      g.doc.emit("touchend", event)
+      if (!event.prevented) node.dispatchEvent(new NativeClickEvent("click", { clientX: 50, clientY: 50, bubbles: true }))
+      return event.prevented
+    }
+    assert.equal(lift(levels, 5_000), false)
+    // Lifted 150 ms later, heard 600 ms later.
+    g.advance(600)
+    assert.equal(lift(five, 5_150), true, "still a double tap, so the page does not zoom")
+    await flush()
+    assert.equal(five.clicks.length, 0)
+  })
+})
+
+test("a drag just before a tap is not a tap that brought a screen", async () => {
+  await onScreen({ refuseTapThrough: true }, async ({ screen, g, tap }) => {
+    const row = screen.box("Row 1", { width: 100 })
+    const under = screen.box("Next")
+    screen.show(row)
+    g.press(50, 50, row)
+    g.drag(50, 30, row)
+    g.lift(50, 50, row)
+    screen.show(under)
+    g.advance(100)
+    await tap()
+    assert.equal(under.clicks.length, 1)
+  })
+})
+
+test("a pack that does not ask keeps every tap, on whatever comes up", async () => {
+  await onScreen({}, async ({ screen, tap }) => {
+    const seven = screen.box("seven")
+    const eight = screen.box("eight")
+    seven.addEventListener("click", () => screen.show(eight))
+    screen.show(seven)
+    await tap()
+    await tap()
+    assert.equal(eight.clicks.length, 1)
+  })
 })
 
 /* ------------------------------------------------------- what must not zoom */

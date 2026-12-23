@@ -229,6 +229,13 @@ export function fakePage() {
       send(on, "pointerup", where)
       if (!on.disabled) send(on, "click", { ...where, detail: 1 })
     },
+    /** The second tap of a double tap, as the pack SDK's guard makes it: a real press, and a script's click, which a browser takes even to a disabled button. */
+    tapAgain(on: FakeElement, at: { readonly x: number; readonly y: number; readonly id?: number }): void {
+      const where = { clientX: at.x, clientY: at.y, pointerId: at.id ?? 0 }
+      send(on, "pointerdown", where)
+      send(on, "pointerup", where)
+      send(on, "click", { clientX: at.x, clientY: at.y, pointerId: undefined as unknown as number, detail: 1 })
+    },
     all: (selector: string) => root.querySelectorAll(selector),
     one: (selector: string) => root.querySelector(selector),
   }

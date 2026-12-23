@@ -397,6 +397,36 @@ test("a double tap presses one thing: the second falls on the new screen, on a s
   assert.equal(next, 2)
 })
 
+test("a locked button does nothing, however the click came: a script's click reaches a disabled one", () => {
+  const { shell, page, said } = setup()
+  let opened = 0
+  const locked = shell.button("rival", { on: () => (opened += 1), disabled: true })
+  shell.show("result", locked)
+  page.tapAgain(el(locked), { x: 200, y: 400 })
+  assert.deepEqual([opened, said], [0, []])
+  locked.disabled = false
+  page.tapAgain(el(locked), { x: 20, y: 20 })
+  assert.equal(opened, 1, "unlocked, it opens")
+})
+
+test("the click the pack SDK makes of a quick second tap falls on a new screen too", (t) => {
+  let now = 1000
+  t.mock.method(performance, "now", () => now)
+  const { shell, page, button } = setup()
+  const at = { x: 200, y: 400, id: 5 }
+  const front = () => page.one("button.primary") as FakeElement
+  let next = 0
+  shell.show("home", button("Play", () => shell.show("result", button("Next", () => (next += 1), "primary")), "primary"))
+  now += 1000
+  page.tap(front(), at)
+  now += 200
+  page.tapAgain(front(), { ...at, id: 6 })
+  assert.equal(next, 0)
+  now += 1000
+  page.tapAgain(front(), { ...at, id: 7 })
+  assert.equal(next, 1)
+})
+
 test("the first move of play is the child's, wherever and however soon it comes: a finger, a hold, a key", (t) => {
   let now = 1000
   t.mock.method(performance, "now", () => now)
