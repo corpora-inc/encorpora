@@ -29,6 +29,11 @@ await walkGame({ dir: new URL("..", import.meta.url), name: "layout", query: "re
       const now = []
       for (const a of box(".hud:not([hidden]) .bubble.on")) for (const b of box(".hud-score, .menu-btn, .hud-title, .hud-left")) if (cross(a.r, b.r)) now.push("a bubble over the score or the bar")
       for (const a of box(".hud:not([hidden]) .hud-score")) for (const b of box(".hud .bar")) if (a.r.right > b.r.right + 1) now.push("the score out of its bar")
+      for (const e of document.querySelectorAll(".hud:not([hidden]) .tally")) {
+        const t = e.getBoundingClientRect()
+        const inside = (r, o) => r.left >= o.left + 1 && r.right <= o.right - 1
+        if (!inside(t, e.parentElement.getBoundingClientRect()) || [...e.children].some((c) => !inside(c.getBoundingClientRect(), t))) now.push("a score out of its tile")
+      }
       for (const a of box(".card .side")) {
         for (const c of box(".card")) if (a.r.left < c.r.left + 8 || a.r.right > c.r.right - 8 || a.r.top < c.r.top + 4) now.push("a score tile at the edge of its card")
         for (const b of box(".card button")) if (cross(a.r, b.r)) now.push("a score tile on a button")

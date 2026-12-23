@@ -419,9 +419,11 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
       hud.score.classList.toggle("lanterns", what === "lanterns")
       if (what === "versus") {
         const f = c.friend as Friend
+        // For the layout walk: as wide as a score can be.
+        const [mine, theirs] = pinned ? [18, 18] : g.scores
         hud.score.replaceChildren(
-          h("span", { class: `tally you${g.turn === 0 ? " on" : ""}`, label: `You: ${g.scores[0]}`, attrs: { role: "img" } }, h("span", { class: "tally-who", text: "You" }), h("strong", { text: String(g.scores[0]) })),
-          h("span", { class: `tally them${g.turn === 1 ? " on" : ""}`, label: `${f.name}: ${g.scores[1]}`, attrs: { role: "img" } }, face(folkIndex(f), 26), h("strong", { text: String(g.scores[1]) })),
+          h("span", { class: `tally you${g.turn === 0 ? " on" : ""}`, label: `You: ${mine}`, attrs: { role: "img" } }, h("span", { class: "tally-who", text: "You" }), h("strong", { text: String(mine) })),
+          h("span", { class: `tally them${g.turn === 1 ? " on" : ""}`, label: `${f.name}: ${theirs}`, attrs: { role: "img" } }, face(folkIndex(f), 26), h("strong", { text: String(theirs) })),
         )
       } else if (what === "lanterns") {
         hud.score.setAttribute("aria-label", `${g.lanterns} lanterns lit`)
@@ -1645,6 +1647,7 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
     pinned = false
     bubble(ALL_LINES.reduce((a, b) => (b.length > a.length ? b : a)), 600)
     pinned = true
+    refreshHud(true)
   }
   test.knock = (card) => void view.open(card)
   test.walk = () => {
