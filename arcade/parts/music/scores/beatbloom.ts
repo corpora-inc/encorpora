@@ -220,7 +220,7 @@ export const BRONZE = bed({
   forms: { title: "still seat", play: "still wave seat", slow: "still seat", quick: "wave seat still seat", problem: "still" },
   layers: {
     // One stroke closes every four rounds, and everything leans toward it.
-    gong: { part: "figure", voice: "bass", in: EVERY, phrase: "0:32", vary: 0, steady: true, octave: -1, level: -14 },
+    gong: { part: "figure", voice: "bass", in: EVERY, phrase: "0:32", vary: 0, steady: true, octave: -1, level: -17 },
     kettle: { part: "figure", voice: "bass", in: `title ${PLAYS}`, phrase: [".:4 3:4 .:4 2:4", ".:4 2:4 .:4 3:4", ".:4 3:8 0?:4"], vary: 0.3, level: -21 },
     mist: { part: "chords", voice: "bed", in: EVERY, count: 2, between: [130, 290], level: -28, arc: "7687" },
     // The core: a tune so slow that it is a floor.
@@ -332,7 +332,7 @@ export const LANTERNS = bed({
 
 export const CAVE = bed({
   id: "bed-cave",
-  trim: 7,
+  trim: 8.5,
   title: "Five Beds: Echo Cave",
   about: "Six steps to the round, far underground. Harmonics 6 to 11 of one string over their own ground, on glass, stone and a singing pipe: the notes a cave would choose.",
   tonic: 118.9,
@@ -361,7 +361,7 @@ export const CAVE = bed({
     // The cave breathes: in for five, and out.
     breath: { part: "chords", voice: "bed", in: EVERY, count: 2, between: [84, 190], rhythm: "0:5 .:1", level: -24 },
     // Something large, a long way under, that turns over now and then.
-    under: { part: "figure", voice: "bass", in: `title ${PLAYS}`, phrase: ["0:9 .:15", "0:6 .:6 -1:6 .:12"], vary: 0.2, octave: -1, level: -19 },
+    under: { part: "figure", voice: "bass", in: `title ${PLAYS}`, phrase: ["0:9 .:15", "0:6 .:6 -1:6 .:12"], vary: 0.2, octave: -1, level: -21 },
     // A call; and it comes back from the near wall, and from the far one; and then nobody says anything.
     call: { part: "line", voice: "pipe", in: PLAYS, plan: "hoo ... .. | asks .... . | low ... ..", octave: 1, level: -24, fit: "free" },
     near: { part: "double", of: "call", voice: "pipe", in: PLAYS, after: 3, level: -30, pan: -0.45 },
