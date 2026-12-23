@@ -10,9 +10,9 @@
 import type { Arcade } from "../../../../kit/src/index.ts"
 import { BOOK } from "../core/book.ts"
 import { BOTS, type Bot, type BotId, botOf, botRank, Thought } from "../core/bots.ts"
-import { FEATS, type FeatId } from "../core/feats.ts"
+import { FEATS } from "../core/feats.ts"
 import { KINDS, type Kind, type KindId, kindOf, rulesOf } from "../core/kinds.ts"
-import { AWAY, DREW, HOPS, LOST, type Moment, SOLVED, Talk, WON } from "../core/lines.ts"
+import { AWAY, DREW, HOPS, isClose, LOST, type Moment, SOLVED, SOLVED_ALONE, Talk, WON } from "../core/lines.ts"
 import { reasonOf, reasonsFor } from "../core/endings.ts"
 import { Match, QUIET_SAID } from "../core/match.ts"
 import { childPlayer } from "../core/players.ts"
@@ -20,9 +20,11 @@ import { CHAPTER_SIZE, CHAPTERS, type Daily, dailyFinder, type Puzzle, PuzzlePla
 import { AMERICAN, type Board, crowns, type Move, movesFor, play, readBoard, type Side } from "../core/rules.ts"
 import { Rng } from "../core/rng.ts"
 import { Search } from "../core/search.ts"
+import { hintReady, hintSearch, hintsLeft, Lamp, shownOf, spendHint } from "../core/hints.ts"
 import { type Bend, bendAt } from "../core/upstream.ts"
 import { flowerKey, flowers, flowersOf, kindOpen, leftAt, type Resume, resumeKey, today } from "../save.ts"
-import { type Earn, type Item, nextUp, openRivals, progress, SHELVES, type Shelf } from "../wardrobe.ts"
+import { type Earn, firstWay, type Item, itemKey, ITEMS, openRivals, progress, SHELVES, type Shelf } from "../wardrobe.ts"
+import { nextUp } from "../tour.ts"
 import { BoardView, type Looks } from "./board.ts"
 import { drawCaptain, type Mood, STILL } from "./captains.ts"
 import { h, icon, living } from "./dom.ts"
@@ -92,6 +94,7 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
   let current: Current | null = null
   let match: Match | null = null
   let puzzle: PuzzlePlay | null = null
+  let lamp = new Lamp()
   let thought: Thought | null = null
   let thoughtFor = 0
   let hinting: Search | null = null
@@ -124,7 +127,8 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
   const menuBtn = h("button", { class: "tool menu-btn", label: "Menu", on: () => openMenu() }, svg("menu"))
   const shakeBtn = h("button", { class: "tool shake-btn", label: "Shake hands on a draw", on: () => shake() }, svg("hands"))
   const undoBtn = h("button", { class: "tool undo-btn", label: "Take back", on: () => takeBack() }, svg("undo"))
-  const hintBtn = h("button", { class: "tool hint-btn", label: "Hint", on: () => askHint() }, svg("hint"))
+  const hintLeft = h("span", { class: "hint-left", attrs: { "aria-hidden": "true" } })
+  const hintBtn = h("button", { class: "tool hint-btn", label: "Hint", on: () => askHint() }, svg("hint"), hintLeft)
   const clockEl = h("span", { class: "clock" })
   const tools = h("div", { class: "tools" }, menuBtn, clockEl, h("span", { class: "gap" }), shakeBtn, undoBtn, hintBtn)
   const hud = h("div", { class: "hud", attrs: { hidden: "" } }, bubble, tools)
@@ -133,18 +137,28 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
   root.addEventListener(
     "click",
     (event) => {
-      const b = event.target instanceof Element ? event.target.closest("button") : null
-      if (!b || b.disabled || arcade.over || arcade.paused) return
-      // The screen has only just come: this press was meant for what was there before. (A script's own click is let by.)
-      if (event.isTrusted && !guard.takes(performance.now())) {
+      if (arcade.over || arcade.paused) return
+      // The screen has only just come: this press was meant for what was there before. Whether the browser calls it
+      // trusted says nothing: the second of two quick taps comes back as a script's click (packs/sdk/src/tapzoom.ts).
+      if (!own && !guard.takes(performance.now())) {
         event.stopImmediatePropagation()
         event.preventDefault()
         return
       }
+      const b = event.target instanceof Element ? event.target.closest("button") : null
+      if (!b || b.disabled) return
       sound.tap(b.classList.contains("primary") || b.classList.contains("offer") || b.classList.contains("rival") || b.classList.contains("puzzle") ? "go" : b.classList.contains("close-x") || b.classList.contains("prev") ? "off" : "on")
     },
     { capture: true },
   )
+
+  /** The game's own press on a button, for a key or the pilot. */
+  let own = false
+  const press = (b: HTMLButtonElement | null) => {
+    own = true
+    b?.click()
+    own = false
+  }
 
   const place = (el: HTMLElement, r: Rect) => {
     el.style.left = `${r.x}px`
@@ -175,8 +189,8 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
   let layout: Layout = computeLayout(390, 700, { top: 0, right: 0, bottom: 0, left: 0 }, 8)
   let backdrop: HTMLCanvasElement | null = null
   let backdropKey = ""
-  /** The same banks and water with nothing standing on them, for beyond the frame. */
-  let bare: HTMLCanvasElement | null = null
+  /** The same water with no banks: what is round the pond while a card is up. */
+  let open: HTMLCanvasElement | null = null
   let scale = 2
 
   const view = new BoardView(layout, theme(), looks(), fx, sound, AMERICAN, {
@@ -251,10 +265,14 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
         : { top: Math.min(rival.y + rival.h, board.y - cell * 0.5), bottom: height - Math.max(mine.y, board.y + board.h + cell * 0.34), left: 0, right: 0 }
     paintBackdrop(b, width, height, t, banks, dark())
     if (pond) {
-      bare ??= document.createElement("canvas")
-      bare.width = c.width
-      bare.height = c.height
-      bare.getContext("2d", { alpha: false })?.drawImage(c, 0, 0)
+      open ??= document.createElement("canvas")
+      open.width = c.width
+      open.height = c.height
+      const o = open.getContext("2d", { alpha: false })
+      if (o) {
+        o.scale(scale, scale)
+        paintBackdrop(o, width, height, t, { top: 0, bottom: 0, left: 0, right: 0 }, dark())
+      }
       const { rivalTray, mineTray } = l
       paintLog(b, rivalTray.x, rivalTray.y + rivalTray.h * 0.16, rivalTray.w, rivalTray.h * 0.84, dark())
       paintLog(b, mineTray.x, mineTray.y + mineTray.h * 0.16, mineTray.w, mineTray.h * 0.84, dark())
@@ -369,6 +387,8 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
 
   // ─── Drawing the frame ─────────────────────────────────────────────────────
 
+  /** Who Play leads to: looks out beside the frog on the title. */
+  let waiting: BotId = "dabble"
   const homeRects = (): { name: Rect; stage: Rect; bank: number } => {
     const i = insets()
     const w = width - i.left - i.right
@@ -416,40 +436,41 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
   const moveCamera = (dt: number) => {
     if (screen === "result") shotAt = arcade.settings.reducedMotion ? 1 : Math.min(1, shotAt + dt / 0.34)
   }
-  /** The bank and the water go on past the frame: the backdrop, mirrored at each edge. */
+  /** The banks, their logs and who sits there: all here in play, gone when a card has moved the pond aside. */
+  const banksSeen = () => (screen === "play" ? 1 : screen === "end" ? 1 : (1 - shotAt) ** 2)
+  /** Open water to every edge, and over it the banks for as long as they are in the picture. */
   const drawBack = (back: HTMLCanvasElement, c: Shot) => {
-    const w = canvas.width
-    const hh = canvas.height
-    // As many as a pond drawn small needs to reach every edge.
-    for (let ix = -4; ix <= 4; ix++) {
-      for (let iy = -4; iy <= 4; iy++) {
-        const x = c.x * scale + ix * w * c.s
-        const y = c.y * scale + iy * hh * c.s
-        if (x >= w || y >= hh || x + w * c.s <= 0 || y + hh * c.s <= 0) continue
-        const fx2 = ix % 2 === 0 ? 1 : -1
-        const fy2 = iy % 2 === 0 ? 1 : -1
-        g.setTransform(fx2 * c.s, 0, 0, fy2 * c.s, fx2 === 1 ? x : x + w * c.s, fy2 === 1 ? y : y + hh * c.s)
-        g.drawImage(ix === 0 && iy === 0 ? back : (bare ?? back), 0, 0)
-      }
-    }
+    const k = banksSeen()
+    if (k < 1 && open) g.drawImage(open, 0, 0)
+    if (k <= 0) return
+    g.globalAlpha = k
+    g.setTransform(c.s, 0, 0, c.s, c.x * scale, c.y * scale)
+    g.drawImage(back, 0, 0)
+    g.globalAlpha = 1
   }
 
   function draw(): void {
     const cam = onPond() ? (screen === "play" && lean > 0 ? leaning() : camera()) : FULL
     g.setTransform(1, 0, 0, 1, 0, 0)
-    if (cam.s === 1 && cam.x === 0 && cam.y === 0) g.drawImage(paintBack(), 0, 0)
+    if (!onPond() || (cam.s === 1 && cam.x === 0 && cam.y === 0)) g.drawImage(paintBack(), 0, 0)
     else drawBack(paintBack(), cam)
     g.setTransform(scale * cam.s, 0, 0, scale * cam.s, cam.x * scale, cam.y * scale)
     const t = theme()
     if (onPond() && (match || puzzle)) {
       view.draw(g)
-      view.drawDried(g)
-      drawFace()
+      const k = banksSeen()
+      if (k > 0) {
+        g.globalAlpha = k
+        view.drawDried(g)
+        // The card shows a face of its own.
+        if (screen !== "end") drawFace()
+        g.globalAlpha = 1
+      }
       fx.drawBits(g)
       fx.drawWords(g, width)
     } else {
       const r = homeRects()
-      title.draw(g, r.name, r.stage, t, skinOf(seam.wearing("frogs")), seam.wearing("crowns"), nextUp(seam.save).bot.id, scale)
+      title.draw(g, r.name, r.stage, t, skinOf(seam.wearing("frogs")), seam.wearing("crowns"), waiting, scale)
       fx.drawBits(g)
     }
     g.setTransform(scale, 0, 0, scale, 0, 0)
@@ -482,6 +503,8 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
     seam.dropOffer()
     screen = "play"
     guard.played()
+    // The pond takes a move at once (it does not ask the guard); the lamp and the menu, not the second tap of "Next".
+    guard.opened(performance.now())
     screenEl.replaceChildren()
     screenEl.hidden = true
     hud.hidden = false
@@ -515,7 +538,8 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
     lineEl.textContent = ""
     says("hello")
     feel(fresh ? "happy" : "calm", 0.9)
-    if (c.mode === "up" && c.bend.twist !== "plain") say(c.bend.text, 3.4, TWIST_PICTURE[c.bend.twist] ?? null)
+    if (c.mode === "up" && fresh && seam.friendsAt(c.bend.n) > 0) say(c.bend.twist === "dash" ? "First crown wins. Fewer toads this time!" : "A crowned friend comes along!", 3.4, c.bend.twist === "dash" ? "dash" : "crown")
+    else if (c.mode === "up" && c.bend.twist !== "plain") say(c.bend.text, 3.4, TWIST_PICTURE[c.bend.twist] ?? null)
     else if (c.mode === "match" && c.kind.id !== "little" && c.kind.id !== "classic") say(c.kind.rule, 3.4, c.kind.id)
     if (c.mode === "match") seam.choose({ last: { kind: c.kind.id, bot: c.bot.id } })
     keep()
@@ -531,7 +555,7 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
   }
 
   const startBend = (seed: number, n: number) => {
-    const bend = bendAt(seed, n)
+    const bend = bendAt(seed, n, seam.friendsAt(n))
     beginMatch({ mode: "up", seed, bend }, numbered(new Match(bend.rules, 1, bend.start)), true)
   }
   /** The furthest bend passed when this stretch of the river began. */
@@ -552,6 +576,7 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
     clearPlay()
     current = { mode: "puzzle", puzzle: p, book, day }
     puzzle = new PuzzlePlay(p)
+    lamp = new Lamp()
     enterPond()
     nameEl.textContent = day ? "Today" : `Puzzle ${(book ?? 0) + 1}`
     lineEl.textContent = ""
@@ -703,7 +728,7 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
     if (!bot) return
     refreshTools()
     thoughtFor = 0
-    thought = new Thought(bot, match.rules, match.board, -1, match.keys, current?.mode === "match" ? seam.easeOf(bot) : 0)
+    thought = new Thought(bot, match.rules, match.board, -1, match.keys, ease())
   }
 
   const think = (dt: number) => {
@@ -898,38 +923,45 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
     if (screen !== "play" || ending || view.moves.length === 0 || view.busy || hinting) return
     teachStop()
     idle = 0
+    if (puzzle) {
+      const m = view.forked ? bestWay() : puzzle.hint()
+      if (!m) return
+      // The frog first; the pad on a second ask, once in a puzzle.
+      if (lamp.ask(view.forked) === "pad") view.hint(m)
+      else view.point(m.from)
+      sound.hint()
+      return
+    }
+    if (!match || !hintReady(match, losing())) return
     if (view.forked) {
       // Part way through a hop: which of the ways on.
       const m = bestWay()
-      if (m) view.hint(m)
-      if (match) {
-        match.hints += 1
-        keep()
-      }
+      if (!m || !spendHint(match, losing())) return
+      view.hint(m)
       sound.hint()
+      keep()
+      refreshTools()
       return
     }
-    if (puzzle) {
-      const m = puzzle.hint()
-      if (m) view.hint(m)
-      sound.hint()
-      return
-    }
-    if (match) hinting = new Search(match.rules, match.board, 1, { depth: 16, nodes: 60_000, margin: 0 }, undefined, match.keys)
+    hinting = hintSearch(match)
   }
+  /** The rival here has been winning, and eases: the lamp has more in it too. */
+  const losing = () => ease() > 0
+  const ease = (): number => (current?.mode === "match" ? seam.easeOf(current.bot) : current?.mode === "up" ? seam.easeOfBend(current.bend.n) : 0)
   const thinkHint = () => {
     if (!hinting || !match) return
     const until = performance.now() + SLICE
     let done = hinting.done
     while (!done && performance.now() < until) done = hinting.step(400)
     if (!done) return
-    const m = hinting.choice?.move
+    const shown = shownOf(hinting.roots, dice)
     hinting = null
-    if (!m || view.moves.length === 0) return
-    match.hints += 1
-    view.hint(m)
+    if (!shown || view.moves.length === 0 || !spendHint(match, losing())) return
+    if (shown.pad) view.hint(shown.move)
+    else view.point(shown.move.from)
     sound.hint()
     keep()
+    refreshTools()
   }
 
   function takeBack(): void {
@@ -975,7 +1007,10 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
   const refreshTools = () => {
     const live = screen === "play" && !ending
     undoBtn.disabled = !live || (view.forked ? false : match ? !match.canTakeBack : puzzle ? puzzle.left === puzzle.puzzle.n : true)
-    hintBtn.disabled = !live
+    const left = match ? hintsLeft(match, losing()) : 0
+    hintBtn.disabled = !live || (match !== null && !hintReady(match, losing()))
+    hintLeft.textContent = match ? String(left) : ""
+    hintBtn.setAttribute("aria-label", match ? `Hint, ${left} left` : "Hint")
     shakeBtn.classList.toggle("off", !(match?.canShake && live))
     shakeBtn.disabled = !(match?.canShake && live)
   }
@@ -992,6 +1027,7 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
   function puzzleMove(m: Move): void {
     const p = puzzle
     if (!p) return
+    lamp.moved()
     const before = p.board
     const a = p.play(m)
     if (a.kind === "won" || (a.kind === "on" && (p.left === 0 || p.moves().length === 0))) settleNow()
@@ -1049,7 +1085,7 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
 
   /** When the last game ended, on the loop's clock. */
   let endedAt = 0
-  type Card = { words: string; line: string; why: { text: string; picture: Picture; lost: boolean } | null; haul: Haul; answer: OfferAnswer | null }
+  type Card = { words: string; line: string; why: { text: string; picture: Picture; lost: boolean } | null; haul: Haul; answer: OfferAnswer | null; told?: string[] }
   let card: Card | null = null
 
   /** What a finished game or puzzle brought, written to the save. */
@@ -1061,7 +1097,7 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
     const haul = seam.finishBend(match, current.bend.n, current.bend.bot)
     // Between bends the next one is what is saved.
     if (match.over.winner !== -1) {
-      const next = bendAt(current.seed, current.bend.n + 1)
+      const next = bendAt(current.seed, current.bend.n + 1, seam.friendsAt(current.bend.n + 1))
       seam.keepResume({ mode: "up", seed: current.seed, bend: next.n, game: numbered(new Match(next.rules, 1, next.start)).toData() })
     }
     return haul
@@ -1090,7 +1126,8 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
     brought = null
     seam.releaseRound()
     if (puzzle && current.mode === "puzzle") {
-      card = { words: talk.deal("solved", SOLVED), line: talk.say(KEEPER, "wow"), why: null, haul, answer: null }
+      // "You saw it!" only of what the lamp did not show.
+      card = { words: lamp.told ? talk.deal("solved with the lamp", SOLVED) : talk.deal("solved", [...SOLVED, ...SOLVED_ALONE]), line: talk.say(KEEPER, "wow"), why: null, haul, answer: null }
       view.sing(1)
       feel("happy", 9)
       sound.win()
@@ -1099,7 +1136,7 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
       const goal = match.rules.goal
       const bot = current.mode === "match" ? current.bot : current.mode === "up" ? current.bend.bot : null
       const why = { text: talk.deal(`why ${match.over.why} ${goal} ${w}`, reasonsFor(match.over, goal)).replace("@", bot?.name ?? ""), picture: reasonOf(match.over, goal), lost: w === -1 }
-      card = { why, words: w === 1 ? talk.deal("won", WON) : w === -1 ? talk.deal("lost", LOST) : talk.deal("drew", DREW), line: talk.say(captainId(), w === 1 ? "lost" : w === -1 ? "won" : "draw"), haul, answer: null }
+      card = { why, words: w === 1 ? talk.deal("won", WON) : w === -1 ? talk.deal("lost", LOST) : talk.deal("drew", DREW), line: w === -1 && isClose(match) ? talk.close(captainId()) : talk.say(captainId(), w === 1 ? "lost" : w === -1 ? "won" : "draw"), haul, answer: null }
       spoken.textContent = why.text
       const sing = () => {
         view.sing(w)
@@ -1260,9 +1297,15 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
       if (known) drawCaptain(c, id, s / 2, s * 0.53, s * 0.45, { ...STILL, mood: m })
       else {
         // Not met yet: its shape in the mist.
+        const mist = c.createRadialGradient(s / 2, s / 2, s * 0.1, s / 2, s / 2, s * 0.5)
+        mist.addColorStop(0, dark() ? "rgba(178, 228, 226, 0.95)" : "rgba(255, 255, 255, 0.95)")
+        mist.addColorStop(0.6, dark() ? "rgba(178, 228, 226, 0.7)" : "rgba(255, 255, 255, 0.6)")
+        mist.addColorStop(1, "rgba(178, 228, 226, 0)")
+        c.fillStyle = mist
+        c.fillRect(0, 0, s, s)
         c.filter = "brightness(0)"
-        c.globalAlpha = 0.34
-        drawCaptain(c, id, s / 2, s * 0.53, s * 0.45, STILL)
+        c.globalAlpha = 0.72
+        drawCaptain(c, id, s / 2, s * 0.53, s * 0.42, STILL)
         c.filter = "none"
         c.globalAlpha = 1
       }
@@ -1274,6 +1317,7 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
     const save = seam.save
     const r = save.resume
     const n = nextUp(seam.save)
+    waiting = r?.mode === "match" ? r.bot : n.bot.id
     const sub = r ? (r.mode === "up" ? `Upstream, bend ${r.bend}` : `${botOf(r.bot)?.name ?? ""} · ${kindOf(r.kind)?.name ?? ""}`) : `${n.bot.name} · ${n.kind.name}`
     const done = save.daily.date === today()
     const tile = (cls: string, name: IconName, text: string, on: () => void, label = text, enabled = true) => h("button", { class: `tile ${cls}`, label, disabled: !enabled, on }, svg(name, 28), h("span", { class: "tile-text", text }))
@@ -1380,6 +1424,7 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
 
   function openSheet(label: string, ...children: (HTMLElement | null)[]): void {
     sheetOpen = true
+    guard.opened(performance.now())
     sheetEl.hidden = false
     sheetEl.replaceChildren(h("div", { class: "sheet-card", attrs: { role: "dialog", "aria-label": label } }, h("div", { class: "sheet-top" }, h("span", { class: "sheet-title", text: label }), h("button", { class: "tool close-x", label: "Close", on: () => closeSheet() }, svg("close"))), ...children))
     sheetEl.querySelector<HTMLButtonElement>("button.primary, .switch")?.focus({ preventScroll: true })
@@ -1401,7 +1446,7 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
       h(
         "div",
         { class: "sheet-row" },
-        current?.mode === "match" ? h("button", { class: "secondary", on: () => again() }, svg("again", 22), h("span", { text: "Again" })) : null,
+        current?.mode === "match" ? h("button", { class: "secondary", on: () => askAgain() }, svg("again", 22), h("span", { text: "Again" })) : null,
         current?.mode === "match" ? h("button", { class: "secondary", on: () => leave("rivals") }, svg("rivals", 22), h("span", { text: "Rivals" })) : null,
         current?.mode === "puzzle" ? h("button", { class: "secondary", on: () => leave("puzzles") }, svg("puzzle", 22), h("span", { text: "Puzzles" })) : null,
         h("button", { class: "secondary", on: () => leave("home") }, svg("home", 22), h("span", { text: "Home" })),
@@ -1412,6 +1457,18 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
     if (event.target === sheetEl) closeSheet()
   })
 
+  /** A game with moves in it is not thrown away by one tap: asked once, and going on is the big button. */
+  const askAgain = () => {
+    if (!match?.canTakeBack) {
+      again()
+      return
+    }
+    openSheet(
+      "Start over?",
+      h("button", { class: "primary", on: () => closeSheet() }, svg("play", 22), h("span", { text: "Back to the pond" })),
+      h("div", { class: "sheet-row" }, h("button", { class: "secondary over", on: () => again() }, svg("again", 22), h("span", { text: "Start over" }))),
+    )
+  }
   const again = () => {
     const c = current
     if (!c) return
@@ -1594,10 +1651,13 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
   }
 
   const EARN_ICON: Record<string, IconName> = { games: "classic", flowers: "flower", wins: "rivals", puzzles: "puzzle", days: "today", bends: "river", feats: "medal", beat: "lock" }
-  const earnText = (earn: Exclude<Earn, null>): string => {
+  /** What is missing, with how far it has come: "63 of 294 games played". */
+  const earnText = (earn: Exclude<Earn, null>, have: number | null = null): string => {
     if (earn.by === "beat") return `Beat ${botOf(earn.bot)?.name}`
-    const n = format(earn.n)
-    return { flowers: `${n} flowers`, wins: `${n} wins`, games: `${n} games played`, puzzles: `${n} puzzles`, days: `${n} daily puzzles`, bends: `Bend ${n} upstream`, feats: `${n} feats` }[earn.by]
+    const n = have === null ? format(earn.n) : `${format(have)} of ${format(earn.n)}`
+    if (earn.by === "bends" && have !== null) return `${n} bends upstream`
+    const way = { flowers: `${n} flowers`, wins: `${n} wins`, games: `${n} games played`, puzzles: `${n} puzzles`, days: `${n} daily puzzles`, bends: `Bend ${n} upstream`, feats: `${n} feats` }[earn.by]
+    return earn.or ? `${way}, or ${have === null ? format(earn.or) : `${format(Math.min(earn.or, seam.save.games))} of ${format(earn.or)}`} games` : way
   }
 
   function showLooks(): void {
@@ -1618,7 +1678,7 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
         h("div", { class: "look-name", text: item.name }),
         on.have
           ? h("div", { class: "look-fact", text: item.fact ?? (item.shelf === "crowns" ? "Your frogs wear it when they cross." : "Where your next game is played.") })
-          : h("div", { class: "look-earn" }, h("div", { class: "earn-text", text: item.earn ? earnText(item.earn) : "" }), step && step[1] > 1 ? h("div", { class: "meter", label: `${step[0]} of ${step[1]}` }, h("span", { attrs: { style: `width:${Math.round((step[0] / step[1]) * 100)}%` } })) : null),
+          : h("div", { class: "look-earn" }, h("div", { class: "earn-text", text: item.earn ? earnText(item.earn, item.earn.by === "beat" ? null : firstWay(seam.save, item.earn)[0]) : "" }), step && step[1] > 1 ? h("div", { class: "meter", label: `${step[0]} of ${step[1]}` }, h("span", { attrs: { style: `width:${Math.round((step[0] / step[1]) * 100)}%` } })) : null),
         on.action === "buy" && on.price !== null ? h("button", { class: "buy", label: `Buy for ${format(on.price)} points`, on: () => void buy(item) }, coin(), h("span", { text: format(on.price) })) : null,
       ),
     )
@@ -1691,14 +1751,24 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
 
   // ─── Cards ─────────────────────────────────────────────────────────────────
 
-  const NEW = (haul: Haul, answer: OfferAnswer | null) => {
-    const list: HTMLElement[] = []
-    const items = [...haul.items, ...(answer?.gift ? [answer.gift] : [])]
-    for (const i of items.slice(0, 2)) list.push(h("span", { class: "new", label: `New: ${i.name}` }, icon(44, (c, s) => paintItem(c, i, s / 2, s / 2, s * 0.42), "new-art"), h("span", { text: i.name })))
-    for (const f of haul.feats.slice(0, list.length > 0 ? 2 : 3)) {
-      const feat = FEATS.find((x) => x.id === f)
-      if (feat) list.push(h("span", { class: "new feat-new", label: `Feat: ${feat.name}` }, h("span", { class: "medal" }, svg(FEAT_ICONS[f as FeatId], 20)), h("span", { text: feat.name })))
-    }
+  /** What is new, from the list the save keeps: a pond or a rival that has come first. Told once a card has it on. */
+  const NEW = (told: readonly string[], answer: OfferAnswer | null) => {
+    const tag = (label: string, name: string, art: HTMLElement, cls = "") => h("span", { class: `new ${cls}`, label: `${label}: ${name}` }, art, h("span", { text: name }))
+    const look = (i: Item) => tag("New", i.name, icon(44, (c, s) => paintItem(c, i, s / 2, s / 2, s * 0.42), "new-art"))
+    const list = told.map((key) => {
+      const [what, ...rest] = key.split(":")
+      const id = rest.join(":")
+      const kind = kindOf(id)
+      const bot = botOf(id)
+      const item = ITEMS.find((i) => itemKey(i) === id)
+      const feat = FEATS.find((f) => f.id === id)
+      if (what === "pond" && kind) return tag("New pond", kind.name, pictureOf(kind.id, 38), "opened")
+      if (what === "rival" && bot) return tag("New rival", bot.name, icon(44, (c, s) => drawCaptain(c, bot.id, s / 2, s * 0.53, s * 0.45, { ...STILL, mood: "happy" }), "new-art"), "opened")
+      if (what === "look" && item) return look(item)
+      if (what === "feat" && feat) return tag("Feat", feat.name, h("span", { class: "medal" }, svg(FEAT_ICONS[feat.id], 20)), "feat-new")
+      return null
+    })
+    if (answer?.gift) list.unshift(look(answer.gift))
     return list.length > 0 ? h("div", { class: "news" }, ...list) : null
   }
 
@@ -1710,7 +1780,10 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
     queue = []
     const still = !fresh || arcade.settings.reducedMotion
     const offer = seam.pending === "chest" ? h("button", { class: `offer${seam.canAsk ? "" : " off"}`, on: () => void takeBud() }, svg("bud", 30), h("span", { text: "Open the bud" })) : null
-    const news = NEW(shown.haul, shown.answer)
+    // The same card drawn again (after a problem) tells the same things.
+    shown.told ??= seam.news(shown.answer?.gift ? 1 : 2)
+    seam.shown(shown.told)
+    const news = NEW(shown.told, shown.answer)
     const icons = (...list: (HTMLElement | null)[]) => h("div", { class: "actions" }, ...list)
     const roundBtn = (name: IconName, label: string, on: () => void) => h("button", { class: "secondary round", label, on }, svg(name, 24))
     const main = (text: string, name: IconName, on: () => void) => h("button", { class: "primary", on }, h("span", { text }), svg(name, 22))
@@ -1726,8 +1799,9 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
         offer,
         icons(
           roundBtn("rivals", "Rivals", () => leave("rivals")),
-          w === 1 && other ? roundBtn("again", "Again", () => startMatch(c.kind, c.bot)) : null,
-          w === 1 && other ? main("Next", "next", () => openMatch(n.kind, n.bot)) : main("Again", "again", () => startMatch(c.kind, c.bot)),
+          other ? roundBtn("again", "Again", () => startMatch(c.kind, c.bot)) : null,
+          // After two games lost to one rival, Play goes on to somebody else (tour.ts).
+          other ? main("Next", "next", () => openMatch(n.kind, n.bot)) : main("Again", "again", () => startMatch(c.kind, c.bot)),
         ),
       ]
     } else if (c.mode === "up" && match) {
@@ -1876,7 +1950,7 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
       const primary = screenEl.querySelector<HTMLButtonElement>("button.primary, .moment-card")
       if (primary) {
         event.preventDefault()
-        if (guard.takes(performance.now())) primary.click()
+        if (guard.takes(performance.now())) press(primary)
       }
     }
   })
@@ -1949,7 +2023,7 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
       pilotRest += dt
       if (pilotRest > 1.2) {
         pilotRest = 0
-        screenEl.querySelector<HTMLButtonElement>("button.primary, .moment-card")?.click()
+        press(screenEl.querySelector<HTMLButtonElement>("button.primary, .moment-card"))
       }
       return
     }

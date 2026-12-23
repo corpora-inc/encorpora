@@ -30,7 +30,8 @@ import { join } from "node:path"
 import { fileURLToPath } from "node:url"
 
 import { startDevhost } from "../../../devhost/src/server.ts"
-import { LINES } from "../src/core/lines.ts"
+import { BOTS } from "../src/core/bots.ts"
+import { CLOSE, LINES } from "../src/core/lines.ts"
 import { twentieth } from "../src/career.ts"
 
 const HERE = fileURLToPath(new URL("..", import.meta.url))
@@ -176,10 +177,55 @@ function measure(arg: { minTarget: number; inset: Insets }): string[] {
   if (bubble && shown(bubble)) {
     const b = bubble.getBoundingClientRect()
     for (const el of bubble.querySelectorAll(".who, .chip, .line")) {
-      const r = el.getBoundingClientRect()
+      if (!shown(el)) continue
+      // The letters: a line's box may be smaller than what is written in it.
+      const written = document.createRange()
+      written.selectNodeContents(el)
+      const r = written.getBoundingClientRect()
       if (r.top < b.top - 0.5 || r.bottom > b.bottom + 0.5 || r.left < b.left - 0.5 || r.right > b.right + 0.5) problems.push(`spills  "${(el.textContent ?? "").slice(0, 28)}" out of the bubble by ${px(Math.max(b.top - r.top, r.bottom - b.bottom, b.left - r.left, r.right - b.right))} px`)
     }
   }
+  // The rival on a card stands on its top edge, and clear of the headline. It is a picture, so nothing above would see it.
+  const face = document.querySelector(".result .card-face")
+  const words = document.querySelector(".result .card-words")
+  if (face && words && shown(face)) {
+    const headline = document.createRange()
+    headline.selectNodeContents(words)
+    const f = face.getBoundingClientRect()
+    const r = headline.getBoundingClientRect()
+    // Its feet end at 0.98 of the picture.
+    if (f.left < r.right && f.right > r.left && f.top + f.height * 0.98 > r.top + 3 && f.top < r.bottom) problems.push(`covered  the headline "${words.textContent}" by the rival's feet, ${px(f.top + f.height * 0.98 - r.top)} px`)
+  }
+  return problems
+}
+
+/** Runs inside the game's frame: which of these lines run over the name, or out of the bubble. */
+function said(all: { name: string; lines: string[] }[]): string[] {
+  const bubble = document.querySelector(".bubble") as Element
+  const who = document.querySelector(".bubble .who") as HTMLElement
+  const line = document.querySelector(".bubble .line") as HTMLElement
+  const letters = (el: Element) => {
+    const range = document.createRange()
+    range.selectNodeContents(el)
+    return range.getBoundingClientRect()
+  }
+  const was = [who.textContent, line.textContent]
+  const problems: string[] = []
+  for (const { name, lines } of all) {
+    who.textContent = name
+    for (const text of lines) {
+      line.textContent = text
+      const b = bubble.getBoundingClientRect()
+      const l = letters(line)
+      const above = [...bubble.querySelectorAll(".who, .chip")].filter((el) => el.checkVisibility()).map(letters)
+      const over = Math.max(0, ...above.filter((r) => r.left < l.right && r.right > l.left).map((r) => r.bottom - l.top))
+      const out = Math.max(b.top - l.top, l.bottom - b.bottom, b.left - l.left, l.right - b.right)
+      // Boxes of letters have some air above and below: 3 px of it may meet.
+      if (over > 3 || out > 0.5) problems.push(`${name}: "${text}" ${over > 3 ? `over the name by ${Math.round(over)} px ` : ""}${out > 0.5 ? `out of the bubble by ${Math.round(out)} px` : ""}`)
+    }
+  }
+  who.textContent = was[0] ?? ""
+  line.textContent = was[1] ?? ""
   return problems
 }
 
@@ -350,10 +396,33 @@ async function main(): Promise<void> {
       if (line) line.textContent = text
     }, longest)
     await sweep("play, long line")
+    // Every line of every rival, at every size: the walk's stills show only one.
+    const all = BOTS.map((b) => ({ name: b.name, lines: [...Object.values(LINES[b.id]).flat(), ...CLOSE[b.id]] }))
+    for (const size of SIZES) {
+      await insets(size.inset)
+      await page.setViewportSize({ width: size.w, height: size.h })
+      await page.waitForTimeout(300)
+      const problems = await game().evaluate(said, all)
+      checked += 1
+      console.log(`  ${problems.length === 0 ? "ok   " : "FAIL "} every line         ${size.w}x${size.h}`)
+      for (const p of problems.slice(0, 8)) console.log(`          ${p}`)
+      if (problems.length > 0) failures.push(`rivals' lines at ${size.w}x${size.h}: ${problems.length} of ${all.reduce((n, x) => n + x.lines.length, 0)}`)
+    }
+    await insets(first.inset)
+    await page.setViewportSize({ width: first.w, height: first.h })
     await host$("resume()")
     await click(".hud .menu-btn")
     await game().waitForSelector(".sheet:not([hidden])")
     await sweep("menu")
+    await page.keyboard.press("Escape")
+    // With moves made, Again asks first.
+    await call("pilot", "careless")
+    for (let i = 0; i < 100 && (await game().evaluate(() => ((globalThis as unknown as { hopcrownTest: { state(): { moves: number } } }).hopcrownTest.state().moves))) < 3; i++) await page.waitForTimeout(100)
+    await call("pilot", null)
+    await click(".hud .menu-btn")
+    await click(".sheet-row .secondary >> nth=0")
+    await game().waitForSelector(".sheet .over")
+    await sweep("start over")
     await page.keyboard.press("Escape")
 
     // Won, with new flowers; then twice more, for the bud.
@@ -403,6 +472,21 @@ async function main(): Promise<void> {
     await call("run", 3, 26)
     await playOut("lose")
     await sweep("bend lost")
+
+    // A pond and a rival open on one card, with a feat; and a second game lost to one rival, with somebody else next.
+    await host$(`seedSave(${JSON.stringify({ ...twentieth(), unshown: ["pond:puddle", "rival:mossback", "feat:three-crowns", "look:frogs:pinocchio"] })})`)
+    await page.waitForTimeout(400)
+    await connected()
+    await game().waitForSelector(".screen.home .play")
+    await wide()
+    await call("set", ".......r...m.....mm.mMm.........", "classic", "zizz")
+    await playOut("careful")
+    await sweep("won, two open")
+    for (let i = 0; i < 2; i++) {
+      await call("set", "rrrrrRrr................m.......", "classic", "tumble")
+      await playOut("lose")
+    }
+    await sweep("lost twice")
 
     await host$("timeUp()")
     await game().waitForSelector(".end-card")
