@@ -860,7 +860,11 @@ button:disabled {
 .jar-best {
   color: var(--gold);
 }
+/* The room at its sides is what a wider font grows into: a long number goes to a second line before it meets the card's edge. */
 .jar-once {
+  max-width: 100%;
+  box-sizing: border-box;
+  padding-inline: 6px;
   color: var(--soft);
   font-weight: 700;
   font-size: 13px;
