@@ -52,6 +52,9 @@ export type SaveData = {
  * (`knowOld` in wardrobe.ts), so nothing old is called new.
  */
 
+/** Friends who have changed their name since: a child who had one flying along still has a friend there. Each comes sooner than the old one did. */
+export const RENAMED: Readonly<Record<string, string>> = { rosy: "flit", hum: "hoot", reed: "wobble", ash: "trundle", sunny: "pip", fuzz: "fold", glint: "mizzle", velvet: "whirr", jet: "curl", clover: "bristle", star: "twink" }
+
 export const emptySave = (): SaveData => ({ v: 2, lv: {}, berries: 0, best: 0, runs: 0, own: [], gifts: [], fur: "cream", hat: "sprout", glow: "honey", chests: 0, seen: 0, trail: "dust", friend: "none", nights: 0, night: { day: "", d: 0, done: false }, at: {}, tour: 0, pod: 0, known: [] })
 
 const int = (v: unknown, max = 1e9) => (typeof v === "number" && Number.isFinite(v) ? Math.max(0, Math.min(max, Math.floor(v))) : 0)
@@ -84,7 +87,8 @@ export function readSave(data: unknown): SaveData {
   save.chests = int(d["chests"])
   save.seen = int(d["seen"], 2 ** 30)
   save.trail = str(d["trail"], save.trail)
-  save.friend = str(d["friend"], save.friend)
+  const friend = str(d["friend"], save.friend)
+  save.friend = RENAMED[friend] ?? friend
   save.nights = int(d["nights"], 1e5)
   const night = d["night"] as Record<string, unknown> | null | undefined
   if (typeof night === "object" && night !== null && typeof night["day"] === "string" && /^\d{4}-\d\d-\d\d$/.test(night["day"])) save.night = { day: night["day"], d: int(night["d"], 7), done: night["done"] === true, ...readGardenPlace(night["at"]) }

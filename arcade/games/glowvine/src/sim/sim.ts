@@ -50,7 +50,15 @@ export const REEL_SNAP = 0.6
 /** Air drag, a share of speed per second. */
 export const DRAG = 0.04
 /** How near Bobbin comes to a moon drop to have it: it leaps the last bit. */
-export const DROP_REACH = 1.9
+export const DROP_REACH = 1.6
+/** While a child is learning to aim, a drop floats to meet Bobbin from as far as this at first... */
+export const DROP_CALL = 4.6
+/** ...less with each drop the child has, and from this many on not at all. */
+export const CALLS_UNTIL = 12
+/** How fast it comes. */
+const DROP_FLOAT = 27
+/** From how far a drop comes to a child who has `had` of them. */
+export const callOf = (had: number): number => (had >= CALLS_UNTIL ? 0 : DROP_REACH + (DROP_CALL - DROP_REACH) * (1 - (had / CALLS_UNTIL) ** 2))
 /** The hop off a perch. */
 export const HOP_VX = 6
 export const HOP_VY = 8.5
@@ -128,6 +136,8 @@ export type SimOptions = {
   readonly grower?: Grower | null
   /** `false`: no kindness after falls. The solver tries thousands of falls in one world, and must leave it as it is. */
   readonly kind?: boolean
+  /** From how far a moon drop floats to meet Bobbin (`callOf`). 0: it stays where it hangs. */
+  readonly call?: number
 }
 
 export class Sim {
@@ -135,6 +145,7 @@ export class Sim {
   readonly respawns: boolean
   private readonly grower: Grower | null
   private readonly kind: boolean
+  readonly call: number
 
   tick = 0
   /** Seconds of world time: moving things follow it. */
@@ -194,6 +205,7 @@ export class Sim {
     this.world = world
     this.respawns = options.respawn
     this.kind = options.kind ?? true
+    this.call = options.call ?? 0
     this.grower = options.grower ?? null
     const start = world.perches[0]
     this.placeAt(start ? start.x : 0, start ? start.y : 8)
@@ -539,6 +551,14 @@ export class Sim {
       }
     }
     for (const d of this.world.drops) {
+      if (!d.taken && this.call > 0 && this.mode === "air") {
+        const far = Math.hypot(this.x - d.x, this.y - d.y)
+        if (far < this.call && far > 0.1) {
+          const go = Math.min(1, (DROP_FLOAT * DT) / far)
+          d.x += (this.x - d.x) * go
+          d.y += (this.y - d.y) * go
+        }
+      }
       if (d.taken || Math.abs(d.x - this.x) > DROP_REACH) continue
       const dx = d.x - this.x
       const dy = d.y - this.y
@@ -700,7 +720,7 @@ export class Sim {
     ]
     for (const a of this.world.anchors) s.push(a.gone, a.held, a.flare)
     for (const b of this.world.berries) s.push(b.taken ? 1 : 0)
-    for (const d of this.world.drops) s.push(d.taken ? 1 : 0)
+    for (const d of this.world.drops) s.push(d.taken ? 1 : 0, d.x, d.y)
     for (const p of this.world.perches) s.push(p.lit ? 1 : 0)
     for (const h of this.world.hoops) s.push(h.used ? 1 : 0)
     return s
@@ -749,7 +769,11 @@ export class Sim {
       a.flare = n()
     }
     for (const b of this.world.berries) b.taken = n() === 1
-    for (const d of this.world.drops) d.taken = n() === 1
+    for (const d of this.world.drops) {
+      d.taken = n() === 1
+      d.x = n()
+      d.y = n()
+    }
     for (const p of this.world.perches) p.lit = n() === 1
     for (const h of this.world.hoops) h.used = n() === 1
     this.moveThings(0)
