@@ -6,20 +6,21 @@ import { type Item, Rack } from "../../../../parts/wardrobe/index.ts"
 import { GARDENS } from "../core/gardens.ts"
 import { KNOTS } from "../core/knots.ts"
 import { PACES, type Run, type RunSpec } from "../core/run.ts"
-import { gardenOpen, isHot, pepperOpen, SAVE, type SaveData, wishList } from "../save.ts"
+import { gardenOpen, isHot, pairsOpen, pepperOpen, SAVE, type SaveData, wishList } from "../save.ts"
 import { type Shelf, WARDROBE } from "../wardrobe.ts"
 
 /** Runs between offers. */
 export const POT_EVERY = 3
 export type PotAnswer = Granted<Item | null>
 /** What a card says of a run. */
-export type Done = { readonly garden: number; readonly long: number; readonly eaten: number; readonly met: readonly number[]; readonly best: boolean; readonly by: "tide" | "bump"; readonly hot: boolean }
+export type Done = { readonly garden: number; readonly long: number; readonly eaten: number; readonly met: readonly number[]; readonly best: boolean; readonly by: "tide" | "bump"; readonly hot: boolean; readonly bumps: number }
 
 /** Everything open now that a card can show: gardens, looks, guests, the peppers. */
 export const openKeys = (s: SaveData, owned: ReadonlySet<string> = new Set()): string[] => [
   ...GARDENS.flatMap((g, i) => (gardenOpen(s, i) ? [`garden:${g.id}`] : [])),
   ...KNOTS.flatMap((k, i) => ((s.knots[i] ?? 0) > 0 ? [`guest:${k.id}`] : [])),
   ...(pepperOpen(s) ? ["way:peppers"] : []),
+  ...(pairsOpen(s) ? ["way:pairs"] : []),
   ...WARDROBE.keys(s, owned),
 ]
 
@@ -36,7 +37,7 @@ export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.j
 
   /** The run Play leads to, in that garden, for this child. */
   specFor(garden: number, seed: number): RunSpec {
-    return { garden: GARDENS[garden] as (typeof GARDENS)[number], seed, pace: this.save.pace, hot: isHot(this.save), wishes: wishList(this.save) }
+    return { garden: GARDENS[garden] as (typeof GARDENS)[number], seed, pace: this.save.pace, hot: isHot(this.save), wishes: wishList(this.save), pairs: pairsOpen(this.save) }
   }
   /** A new run: nothing of it is kept yet. */
   begin(): void {
@@ -84,15 +85,16 @@ export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.j
     // A long run with few bumps: a little quicker next time. Many bumps, or a short one: slower. It is never said.
     // One cut short by the host says nothing of how the child steers.
     const whole = run.over !== null
-    if (whole && run.longest >= 16 && run.bumps <= 4) save.pace = Math.min(PACES, save.pace + 1)
-    else if (whole && (run.bumps >= 9 || (run.longest < 9 && !run.hot))) save.pace = Math.max(0, save.pace - 1)
+    // Bumps are weighed against what was eaten: a longer wyrm in a longer run has more to bump into.
+    if (whole && run.longest >= 16 && run.bumps <= Math.max(4, run.eaten / 6)) save.pace = Math.min(PACES, save.pace + 1)
+    else if (whole && (run.bumps >= Math.max(9, run.eaten / 3) || (run.longest < 9 && !run.hot))) save.pace = Math.max(0, save.pace - 1)
     this.tell(was)
     void this.store()
     this.report("round-over", { garden: run.garden.id, length: Math.min(200, run.longest), wishes: Math.min(99, run.met.length), peppers: run.hot ? 1 : 0 })
     this.endRound(run.longest)
     this.rested()
     this.offer("chest")
-    return { garden, long: run.longest, eaten: run.eaten, met: [...run.met], best: run.longest > before && before > 0, by: run.over ?? "tide", hot: run.hot }
+    return { garden, long: run.longest, eaten: run.eaten, met: [...run.met], best: run.longest > before && before > 0, by: run.over ?? "tide", hot: run.hot, bumps: run.bumps }
   }
   /** The host's time is up in the middle of a run: it counts as one. */
   cut(run: Run): void {

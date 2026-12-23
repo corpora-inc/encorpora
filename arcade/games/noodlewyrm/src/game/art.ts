@@ -2,6 +2,7 @@
 // round brushed shapes, a brown ink line, flat color with one light on it.
 
 import { pathOf } from "../core/knots.ts"
+import type { Mood } from "./moods.ts"
 
 type G = CanvasRenderingContext2D
 export type P = { readonly x: number; readonly y: number }
@@ -45,6 +46,10 @@ export const SOUPS: Readonly<Record<string, Soup>> = {
   whirl: { broth: "#8ccbc9", pool: "#a5dad7", line: "#69afae", bit: "#3c7f6d" },
   drift: { broth: "#8fbce0", pool: "#a7cdea", line: "#6d9fc7", bit: "#3f7f6d" },
   wall: { broth: "#d99ab0", pool: "#e6b1c3", line: "#bd788f", bit: "#5d8b4a" },
+  ringpot: { broth: "#e9b48f", pool: "#f3c8a8", line: "#cf946b", bit: "#4f7f4a" },
+  clover: { broth: "#b9cf7c", pool: "#cbdd97", line: "#98b05a", bit: "#3d6f3a" },
+  round: { broth: "#c9b3dc", pool: "#d8c6e7", line: "#a78fbd", bit: "#5a7f4a" },
+  twin: { broth: "#9fd0b8", pool: "#b6decb", line: "#7bb096", bit: "#3c7458" },
 }
 
 /** The soup itself, still: pools of oil, scallion rings, herbs. `n` cells of `c` pixels from 0, 0. */
@@ -76,6 +81,33 @@ export function drawSoup(g: G, soup: Soup, n: number, c: number, seed: number): 
     }
     g.globalAlpha = 1
   }
+}
+/** Where the bowl itself comes up through the soup, in one piece: the field has the shape that is left. */
+export function drawClay(g: G, id: string, cells: readonly number[], n: number, c: number): void {
+  const z = GLAZES[id] ?? (GLAZES["clay"] as Glaze)
+  const has = new Set(cells)
+  const layer = (grow: number, down: number, color: string) => {
+    g.fillStyle = color
+    g.beginPath()
+    for (const cell of cells) {
+      const [x, y] = [cell % n, Math.floor(cell / n)]
+      g.roundRect(x * c - grow, y * c - grow + down, c + grow * 2, c + grow * 2, c * 0.3)
+      // No gap between two that touch.
+      if (has.has(cell + 1) && x + 1 < n) g.rect((x + 0.5) * c, y * c - grow + down, c, c + grow * 2)
+      if (has.has(cell + n)) g.rect(x * c - grow, (y + 0.5) * c + down, c + grow * 2, c)
+    }
+    g.fill()
+  }
+  layer(c * 0.02, c * 0.1, INK)
+  layer(c * 0.02, 0, INK)
+  layer(-c * 0.09, 0, z.edge)
+  layer(-c * 0.15, -c * 0.03, z.rim)
+  cells.forEach((cell, i) => {
+    g.save()
+    g.translate(((cell % n) + 0.5) * c, (Math.floor(cell / n) + 0.5) * c)
+    glaze(g, id, c * 0.15, i, z)
+    g.restore()
+  })
 }
 export function drawStone(g: G, x: number, y: number, r: number, soup: Soup): void {
   oval(g, x, y + r * 0.16, r * 0.98, r * 0.86, 0, "rgba(60,30,20,0.28)")
@@ -307,7 +339,7 @@ function star(g: G, x: number, y: number, r: number, turn = 0): void {
   g.closePath()
 }
 
-export type Face = { /** Which way it looks, -1 to 1. */ readonly lookX: number; readonly lookY: number; /** 0 shut to 1 wide. */ readonly mouth: number; readonly mood: "glad" | "dizzy" | "blink"; readonly t: number }
+export type Face = { /** Which way it looks, -1 to 1. */ readonly lookX: number; readonly lookY: number; /** 0 shut to 1 wide. */ readonly mouth: number; readonly mood: "glad" | "blink" | Mood | "cross" | "swirl" | "odd"; readonly t: number }
 /** The head, upright, so its face can always be read; `way` turns what grows from it. */
 export function drawHead(g: G, id: string, hat: string, r: number, way: number, f: Face): void {
   const d = dough(id)
@@ -367,7 +399,26 @@ export function drawHead(g: G, id: string, hat: string, r: number, way: number, 
     const y = -r * 0.14 + f.lookY * r * 0.12
     g.strokeStyle = INK
     g.lineWidth = r * 0.13
-    if (f.mood === "dizzy") {
+    if (f.mood === "swirl") {
+      g.beginPath()
+      for (let k = 0; k < 15; k++) g.lineTo(x + Math.cos(k * 0.75 + f.t * 5) * r * 0.021 * k, y + Math.sin(k * 0.75 + f.t * 5) * r * 0.021 * k)
+      g.lineWidth = r * 0.09
+      g.stroke()
+    } else if (f.mood === "odd") {
+      const q = s < 0 ? 0.36 : 0.2
+      dot(g, x, y, r * (q + 0.07), INK)
+      dot(g, x, y, r * q, white)
+      dot(g, x + s * r * 0.05, y - r * 0.05, r * q * 0.4, INK)
+    } else if (f.mood === "star") {
+      star(g, x, y, r * 0.36, f.t * 1.5)
+      g.stroke()
+      g.fillStyle = "#ffb21f"
+      g.fill()
+    } else if (f.mood === "yum" || (f.mood === "wink" && s > 0)) {
+      g.beginPath()
+      g.arc(x, y + r * 0.12, r * 0.22, Math.PI + 0.25, -0.25)
+      g.stroke()
+    } else if (f.mood === "cross") {
       const q = r * 0.2
       line(g, [[x - q, y - q], [x + q, y + q]])
       g.stroke()
@@ -378,14 +429,29 @@ export function drawHead(g: G, id: string, hat: string, r: number, way: number, 
       g.arc(x, y - r * 0.05, r * 0.2, 0.2, Math.PI - 0.2)
       g.stroke()
     } else {
-      dot(g, x, y, r * 0.33, INK)
-      dot(g, x, y, r * 0.26, white)
+      const wide = f.mood === "wide" ? 1.32 : 1
+      dot(g, x, y, r * (0.26 * wide + 0.07), INK)
+      dot(g, x, y, r * 0.26 * wide, white)
       dot(g, x + f.lookX * r * 0.1, y + f.lookY * r * 0.1, r * 0.16, INK)
       dot(g, x + f.lookX * r * 0.1 - r * 0.06, y + f.lookY * r * 0.1 - r * 0.07, r * 0.055, "#ffffff")
     }
   }
   const my = r * 0.4 + f.lookY * r * 0.1
-  if (f.mouth > 0.1) {
+  if (f.mood === "puff") {
+    // Cheeks full, and a small round mouth.
+    for (const s of [-1, 1]) both(() => oval(g, s * r * 0.7, r * 0.44, r * 0.24, r * 0.2, 0), "#ffc9a8")
+    dot(g, 0, my, r * 0.11, INK)
+  } else if (f.mood === "tongue") {
+    g.beginPath()
+    g.roundRect(-r * 0.02, my - r * 0.02, r * 0.27, r * 0.38, r * 0.13)
+    g.strokeStyle = INK
+    g.lineWidth = r * 0.12
+    g.stroke()
+    g.fillStyle = "#ef6f7c"
+    g.fill()
+    line(g, [[-r * 0.3, my - r * 0.03], [r * 0.32, my - r * 0.03]])
+    g.stroke()
+  } else if (f.mouth > 0.1) {
     oval(g, f.lookX * r * 0.14, my, r * (0.16 + 0.16 * f.mouth), r * (0.08 + 0.3 * f.mouth), 0, INK)
     oval(g, f.lookX * r * 0.14, my + r * 0.1 * f.mouth, r * 0.16 * f.mouth, r * 0.14 * f.mouth, 0, "#e2572b")
   } else {
@@ -504,14 +570,51 @@ export function drawHat(g: G, id: string, r: number): void {
   }
 }
 
-/** A whole wyrm in a small picture: head to the right, its body in one wave behind. */
+/** A wyrm in a small picture: its head large, for that is where the looks differ, and its body in one curl behind. */
 export function drawWyrm(g: G, id: string, hat: string, s: number, t = 0): void {
-  const pts: P[] = Array.from({ length: 21 }, (_, i) => ({ x: s * (0.62 - i * 0.029), y: s * (0.56 + Math.sin(i * 0.42 + 0.2) * 0.13 * Math.min(1, i / 5)) }))
-  drawBody(g, id, pts, 5, s * 0.17, { t, calm: true })
+  const pts: P[] = Array.from({ length: 21 }, (_, i) => ({ x: s * (0.6 - i * 0.027), y: s * (0.68 + Math.sin(i * 0.34 + 0.3) * 0.17 * Math.min(1, i / 6)) }))
+  drawBody(g, id, pts, 5, s * 0.21, { t, calm: true })
   g.save()
-  g.translate(s * 0.68, s * 0.52)
-  drawHead(g, id, hat, s * 0.16, 0, { lookX: 0.5, lookY: 0, mouth: 0, mood: "glad", t })
+  g.translate(s * 0.62, s * 0.54)
+  drawHead(g, id, hat, s * 0.23, 0, { lookX: 0.4, lookY: 0, mouth: 0, mood: "glad", t })
   g.restore()
+}
+
+// ─── What flies ──────────────────────────────────────────────────────────────
+
+/** Small things that fly up or go round a dizzy head, each its own outline. */
+export function drawBit(g: G, kind: "star" | "spark" | "bubble" | "heart" | "note" | "leaf", r: number, color: string): void {
+  g.lineJoin = g.lineCap = "round"
+  g.strokeStyle = INK
+  g.lineWidth = r * 0.45
+  if (kind === "star") star(g, 0, 0, r * 1.25)
+  else if (kind === "spark") {
+    g.beginPath()
+    for (let k = 0; k < 8; k++) g.lineTo(Math.cos((k * TAU) / 8) * r * (k % 2 ? 0.45 : 1.5), Math.sin((k * TAU) / 8) * r * (k % 2 ? 0.45 : 1.5))
+    g.closePath()
+  } else if (kind === "bubble") {
+    dot(g, 0, 0, r)
+    g.lineWidth = r * 0.3
+    g.stroke()
+    g.globalAlpha *= 0.55
+    g.fillStyle = color
+    g.fill()
+    dot(g, -r * 0.35, -r * 0.35, r * 0.22, "#ffffff")
+    return
+  } else if (kind === "heart") {
+    g.beginPath()
+    g.moveTo(0, r * 1.1)
+    g.bezierCurveTo(-r * 1.7, -r * 0.1, -r * 0.9, -r * 1.4, 0, -r * 0.45)
+    g.bezierCurveTo(r * 0.9, -r * 1.4, r * 1.7, -r * 0.1, 0, r * 1.1)
+  } else if (kind === "note") {
+    line(g, [[r * 0.45, r * 0.6], [r * 0.45, -r * 1.2], [r * 1.1, -r * 0.7]])
+    g.lineWidth = r * 0.35
+    g.stroke()
+    oval(g, 0, r * 0.6, r * 0.6, r * 0.45, -0.3)
+  } else oval(g, 0, 0, r * 1.4, r * 0.65, 0.5)
+  g.stroke()
+  g.fillStyle = color
+  g.fill()
 }
 
 // ─── What is eaten ───────────────────────────────────────────────────────────

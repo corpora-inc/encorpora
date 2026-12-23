@@ -363,14 +363,31 @@ button,
 }
 .garden-lock {
   grid-area: 1 / 1 / 3 / 2;
-  place-self: center;
+  place-self: end start;
   position: relative;
   z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin: 0 0 -2px -4px;
+  border-radius: 50%;
+  background: #4a2318;
+}
+/* Bowls of another shape: four, so each is larger. */
+.levels.few {
+  grid-template-rows: repeat(2, 1fr);
+  max-height: 460px;
+}
+@container (min-aspect-ratio: 1/1) {
+  .levels.few {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
 /* A small card: the picture gives way before the words do. */
 @container (max-width: 162px) {
   .garden-art {
-    --s: min(86cqh, 35cqw);
+    --s: min(90cqh, calc(100cqw - 88px));
   }
   .garden-name {
     font-size: 13px;
@@ -382,7 +399,7 @@ button,
 }
 @container (max-width: 130px) {
   .garden-art {
-    --s: min(86cqh, 32cqw);
+    --s: min(94cqh, calc(100cqw - 74px));
   }
   .garden-name {
     font-size: 12px;
@@ -405,7 +422,7 @@ button,
   color: #fff0d6;
 }
 .level.locked .garden-art {
-  opacity: 0.45;
+  opacity: 0.6;
 }
 .look.locked:disabled .swatch-art {
   opacity: 0.55;
@@ -416,17 +433,24 @@ button,
 .tab.on {
   background: var(--sun);
 }
-/* What a goal needs and what the host asks stand one over the other: side by side they do not fit a phone's card. */
+/* The picture fills the card. What a goal needs is under the name; what the host asks is a tag on the corner. */
 .look {
-  --words: 54px;
+  --words: 36px;
 }
 .look-foot {
-  flex-direction: column;
-  height: auto;
-  min-height: 21px;
-  gap: 1px;
+  height: 17px;
+  gap: 0;
   font-size: 13px;
   line-height: 1.1;
+}
+.look-foot .price {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  padding: 2px 6px 2px 4px;
+  border-radius: 10px;
+  background: #4a2318;
+  color: #fff6e2;
 }
 .look-foot canvas.icon {
   --s: 14px;
@@ -485,42 +509,23 @@ button,
 .look-name {
   font-size: 13.5px;
 }
-/* Small cards: names of two words may take two lines. */
-@media (max-width: 350px) {
+@media (max-width: 350px), (max-height: 459px) {
   .look {
-    --words: 46px;
+    --words: 31px;
+    gap: 0;
+    padding: 2px;
   }
   .look-name {
     font-size: 12px;
-    white-space: normal;
   }
   .look-foot {
+    height: 15px;
     font-size: 12px;
-    gap: 0;
   }
-}
-@media (max-width: 350px), (max-height: 459px) {
-  .hat .look,
-  .bowl .look {
-    --words: 62px;
+  .look-foot .earn,
+  .look-foot .price {
+    gap: 2px;
   }
-}
-.short .look-name {
-  font-size: 12px;
-  line-height: 1.05;
-  white-space: normal;
-}
-.short .look-foot,
-.short .look-foot .earn,
-.short .look-foot .price {
-  gap: 2px;
-}
-.short .look-foot {
-  gap: 0;
-  font-size: 12px;
-}
-.short .noodle .look {
-  --words: 48px;
 }
 @media (max-width: 640px) {
   .short .look-foot {

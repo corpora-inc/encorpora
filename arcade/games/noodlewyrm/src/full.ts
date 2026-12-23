@@ -11,7 +11,7 @@ export const fullSave = (): SaveData => ({
   knots: KNOTS.map((_, i) => 12 - i),
   best: GARDENS.map((_, i) => 20 + i),
   hotBest: GARDENS.map((_, i) => 9 + i),
-  plays: GARDENS.map((_, i) => 9 - i),
+  plays: GARDENS.map((_, i) => 14 - i),
   last: "moon",
   heat: "hot",
   pace: 4,

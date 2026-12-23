@@ -89,6 +89,12 @@ export const SCORE = defineScore({
   sounds: {
     // The signature: up it goes, and a drop falls back in. Higher the longer the wyrm.
     slurp: { phrase: "0:1 4~:1", voice: "slurp", on: "scale", level: -12, octave: 1, body: { voice: "plop", level: -13 } },
+    // After the slurp, now and then: a hiccup, a puff of steam, a hum.
+    hic: { phrase: "2:1", voice: "plop", on: "scale", level: -14, octave: 1 },
+    puff: { phrase: "0:2", voice: "pipe", on: "chord", level: -20, octave: 1 },
+    hum: { phrase: "0:1 2:1 1:2", voice: "pipe", on: "chord", level: -18 },
+    // A wish that was nearly drawn: two cups, and the second stays open.
+    nearly: { phrase: "3:1 2:3", voice: "cups", on: "chord", level: -15 },
     turn: { phrase: "0:1", voice: "cups", on: "chord", level: -11 },
     no: { phrase: "0:1", voice: "ladle", on: "drum", level: -18 },
     bump: { phrase: "2:1 0:3", voice: "dough", on: "chord", level: -11, octave: -1, body: { voice: "lid", level: -15 } },

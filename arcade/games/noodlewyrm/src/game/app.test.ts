@@ -14,6 +14,7 @@ import type { Run } from "../core/run.ts"
 import { earlySave, fullSave, widestSave } from "../full.ts"
 import { SAVE, type SaveData } from "../save.ts"
 import { startGame } from "./app.ts"
+import { allTitles } from "./lines.ts"
 import type { View } from "./view.ts"
 
 type Hook = { win: () => void; start: (garden: number) => void; run: () => Run | null; view: () => View; lesson: () => number | null; guide: () => Guide; wish: () => void; long: () => void; fullest: () => void; busy: () => void }
@@ -245,13 +246,13 @@ test("the ways tools/layout.ts takes lead where it says: the first wish, a card 
     assert.equal(page.all(".news-one").length, 3)
     assert.ok(page.one(".offer"))
     hook().fullest()
-    assert.equal(page.one(".card-title")?.textContent, "You go right round the bowl")
+    assert.equal(page.one(".card-title")?.textContent.length, Math.max(...allTitles().map((t) => t.length)))
     assert.ok(page.one(".offer"))
     answers.ask.push({ outcome: "correct", secondsAdded: 60 })
     page.one(".offer")?.click()
     await settle()
     await settle()
-    assert.equal(page.one(".moment-word")?.textContent, "Carrot flower!")
+    assert.equal(page.one(".moment-word")?.textContent, "Carrot!")
   }
 })
 

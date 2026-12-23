@@ -6,7 +6,7 @@ import { Rng } from "../../../../parts/rng/index.ts"
 import { Child, CHILDREN, drawing, playRun } from "./child.ts"
 import { CELLS, type Garden, GARDENS, SIZE } from "./gardens.ts"
 import { Guide } from "./guide.ts"
-import { cellsOf, isKnot, KNOTS } from "./knots.ts"
+import { cellsOf, drawnOf, isKnot, KNOTS } from "./knots.ts"
 import { type Dir, DIZZY, LEAST, opposite, QUEUE, Run, type RunSpec } from "./run.ts"
 
 const home = GARDENS[0] as Garden
@@ -216,13 +216,13 @@ function eager(run: Run, knots: ReadonlySet<number>, seen: (e: { knot: number; s
   let since = 0
   while (!run.over) {
     guide.follow(run, run.wish !== null && knots.has(run.wish) ? run.wish : null)
-    const d = guide.path ? (guide.path.dirs[guide.at] as Dir) : child.press(run)
+    const d = guide.on ? (guide.path?.dirs[guide.at] as Dir) : child.press(run)
     if (d !== null) run.turn(d)
     const { wish, bumps } = run
     if (wish !== asked) since = 0
     asked = wish
     since += 1
-    const laid = guide.path !== null
+    const laid = guide.on
     const met = run.step().find((e) => e.kind === "wish")
     if (laid) assert.equal(run.bumps, bumps, `${run.garden.id} ${run.spec.seed}: the path led to a bump`)
     if (met?.kind === "wish") seen({ knot: met.knot, steps: since, length: run.length })
@@ -254,6 +254,122 @@ test("a child who draws the wish the moment it is asked, by the path, is given i
     }
     assert.ok(quick >= runs - 2, `${knot.id} in ${of.id}: ${quick} of ${runs}`)
   }
+})
+
+test("the first guest's shape does not come by itself to a child who only goes for dumplings; along the path it comes every time", () => {
+  for (const who of ["careless", "middling", "careful"] as const) {
+    let by = 0
+    for (let seed = 1; seed <= 200; seed++) if (playRun({ garden: home, seed, pace: 0, wishes: [0] }, new Child({ ...CHILDREN[who], draws: 0 }, seed + 7)).met.length > 0) by += 1
+    assert.ok(by <= 40, `${who}: ${by} of 200`)
+  }
+  for (let seed = 1; seed <= 60; seed++) {
+    let got = 0
+    eager(new Run({ garden: home, seed, pace: 0, wishes: [0] }), new Set([0]), () => (got += 1))
+    assert.ok(got > 0, `seed ${seed}`)
+  }
+})
+
+test("the path for a guest never met is in one piece, clear of the edge, and does not jump about", () => {
+  let laid = 0
+  let runs = 0
+  for (const of of GARDENS) for (let seed = 1; seed <= 30; seed++) for (const k of [0, seed % KNOTS.length]) {
+    const run = new Run({ garden: of, seed, pace: 0, wishes: [k] })
+    const child = new Child({ ...CHILDREN.careless, draws: 0 }, seed)
+    const guide = new Guide()
+    let last = guide.path
+    while (!run.over && run.met.length === 0) {
+      const d = child.press(run)
+      if (d !== null) run.turn(d)
+      run.step()
+      guide.follow(run, run.wish)
+      if (guide.path === last || guide.path === null) continue
+      last = guide.path
+      laid += 1
+      const cells = [run.head, ...last.cells]
+      for (let i = 1; i < cells.length; i++) {
+        const [a, b] = [cells[i - 1] as number, cells[i] as number]
+        assert.equal(Math.abs((a % SIZE) - (b % SIZE)) + Math.abs(Math.floor(a / SIZE) - Math.floor(b / SIZE)), 1, `${of.id} ${seed}: cut by the edge`)
+      }
+    }
+    runs += 1
+  }
+  assert.ok(laid / runs < 9, `${(laid / runs).toFixed(1)} laid in a run`)
+})
+
+test("a right shape is granted a size or two larger; one that is not that shape never", () => {
+  const bigger: Readonly<Record<string, string>> = { hat: "SBASABS", stairs: "ASBSASBSA", wave: "SSAASSBBSS", fence: "ASABSBASABSB", ring: "SSASASSAS", fold: "SSASASSBSBSS", flash: "SSASBSASBSS", steps: "SASSBSSASSBS", bun: "SSASSASSASA", hoop: "SSSASSASSSASS" }
+  for (const [k, knot] of KNOTS.entries()) {
+    const moves: Dir[] = [1]
+    for (const d of drawing(bigger[knot.id] as string, 1, false)) moves.unshift(d)
+    assert.ok(isKnot(k, moves), knot.id)
+  }
+  // One side longer than the other is no ring.
+  const lame: Dir[] = [1]
+  for (const d of drawing("SASSSASA", 1, false)) lame.unshift(d)
+  assert.ok(!isKnot(KNOTS.findIndex((k) => k.id === "ring"), lame))
+})
+
+test("most of a wish drawn, and then another way: it is said to have been near; and only then", () => {
+  const run = new Run({ garden: home, seed: 8, pace: 0, wishes: [0] })
+  const child = new Child({ ...CHILDREN.careful, draws: 0 }, 8)
+  const guide = new Guide()
+  let near = 0
+  while (!run.over && near === 0) {
+    guide.follow(run, run.wish)
+    const path = guide.path
+    // All of the path but its last turn, and then straight on.
+    const d = guide.on && path ? (path.dirs[Math.min(guide.at, path.dirs.length - 3)] as Dir) : child.press(run)
+    if (d !== null) run.turn(d)
+    const share = run.wish === null ? 0 : drawnOf(run.wish, run.moves).cells / cellsOf(KNOTS[0] as (typeof KNOTS)[number])
+    for (const e of run.step()) if (e.kind === "nearly") {
+      near += 1
+      assert.ok(share >= 0.75, `${share}`)
+    }
+  }
+  assert.equal(near, 1)
+})
+
+test("each guest does something of its own in the soup, and what it leaves can be eaten", () => {
+  assert.equal(new Set(KNOTS.map((k) => k.gift)).size, KNOTS.length)
+  for (const [k, knot] of KNOTS.entries()) {
+    let gifts = 0
+    for (let seed = 1; seed <= 6; seed++) {
+      const run = new Run({ garden: home, seed, pace: 0, wishes: [k] })
+      const child = new Child({ ...CHILDREN.careful, draws: 0.4 }, seed)
+      while (!run.over) {
+        const d = child.press(run)
+        if (d !== null) run.turn(d)
+        for (const e of run.step()) if (e.kind === "wish") {
+          gifts += 1
+          assert.ok(e.gifts.length >= 2 || run.length > 60, `${knot.guest} left ${e.gifts.length}`)
+          for (const c of e.gifts) assert.ok(run.bites.some((b) => b.cell === c))
+          assert.equal(run.ride > 0 || run.call > 0 || run.slow > 0, ["ride", "call", "slow"].includes(knot.gift))
+        }
+      }
+    }
+    assert.ok(gifts > 0, knot.id)
+  }
+})
+
+test("two guests at once: the second wishes straight after the first, and leaves more", () => {
+  let seconds = 0
+  for (let seed = 1; seed <= 12; seed++) {
+    const run = new Run({ garden: home, seed, pace: 0, wishes: ALL, pairs: true })
+    const child = new Child({ ...CHILDREN.careful, draws: 0.4 }, seed)
+    while (!run.over) {
+      const d = child.press(run)
+      if (d !== null) run.turn(d)
+      const { second } = run
+      for (const e of run.step()) if (e.kind === "wish") {
+        assert.equal(run.second, !second)
+        if (second) {
+          seconds += 1
+          assert.ok(e.gifts.length >= 5 || run.length > 60)
+        }
+      }
+    }
+  }
+  assert.ok(seconds > 5, `${seconds}`)
 })
 
 test("the first guest's shape is not had by going straight, nor for nothing", () => {
@@ -289,7 +405,7 @@ test("thinking pays in every garden: no press, one key held, all of them in turn
             guide.follow(run, run.wish !== null && !run.met.includes(run.wish) ? run.wish : null)
           },
           // The path on the soup, for a child who has met no guest: all the help the game gives.
-          hint: () => guide.path?.dirs[guide.at] ?? null,
+          hint: () => (guide.on ? (guide.path?.dirs[guide.at] ?? null) : null),
           think: () => mind.press(run) ?? 4,
           outcome: () => ({ wins: 0, progress: run.longest / CELLS, rewards: run.longest }),
         }

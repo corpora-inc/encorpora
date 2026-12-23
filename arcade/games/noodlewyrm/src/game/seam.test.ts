@@ -38,7 +38,7 @@ test("a run is kept, reported and ended with how long it grew", async () => {
   assert.equal(seam.save.best[0], done.long)
   assert.equal(seam.save.eaten, done.eaten)
   assert.deepEqual(of("round.end").map((c) => c.input), [done.long])
-  assert.deepEqual(of("report")[0]?.input, { name: "round-over", garden: "broth", length: done.long, wishes: 0, peppers: 0 })
+  assert.deepEqual(of("report")[0]?.input, { name: "round-over", garden: "broth", length: done.long, wishes: done.met.length, peppers: 0 })
 })
 
 test("kept at each lantern and again at the end, a dumpling is counted once", async () => {
@@ -77,10 +77,10 @@ test("a longest is said only when it is one, though the run was kept on the way"
 test("Play goes to a garden never seen first, and then round all that are open", async () => {
   const { play } = await ready()
   const been: number[] = []
-  for (let i = 0; i < 60; i++) been.push(play(i + 1, "careless").garden)
+  for (let i = 0; i < 300; i++) been.push(play(i + 1, "careless").garden)
   for (const [i, g] of GARDENS.entries()) assert.equal(been.indexOf(i), g.opens, g.name)
   assert.ok(been.every((g, i) => i === 0 || i === 1 || g !== been[i - 1]), "no garden twice running once there are two")
-  assert.equal(new Set(been.slice(-8)).size, 8)
+  assert.equal(new Set(been.slice(-GARDENS.length)).size, GARDENS.length)
 })
 
 test("never pressing does not open the gardens; steering without care does, on time", async () => {
@@ -103,7 +103,7 @@ test("a guest not met wishes first, and those not met take turns", () => {
   const first = new Set<number>()
   for (s.runs = 20; s.runs < 24; s.runs++) first.add(wishList(s)[0] as number)
   assert.deepEqual([...first].sort(), [1, 2, 3, 4])
-  assert.deepEqual(wishList(SAVE.empty()), [], "nobody wishes in the first run")
+  assert.deepEqual(wishList(SAVE.empty()), [0], "one comes in the first run")
 })
 
 test("a child who bumps and bumps meets a slower wyrm, still slower the next day; a careful one a quicker", async () => {
@@ -116,6 +116,22 @@ test("a child who bumps and bumps meets a slower wyrm, still slower the next day
   assert.ok(slow < quick)
   const next = await twoVisits(seam.save, (arcade) => new Seam(arcade))
   assert.equal(next.pace, slow)
+})
+
+test("a middling child too meets a quicker wyrm in time, and grows no shorter for it", async () => {
+  const { seam, play } = await ready()
+  let [quick, slow, paces] = [0, 0, 0]
+  for (let i = 0; i < 100; i++) {
+    // The same run at the first pace of all.
+    if (i >= 60) {
+      paces += seam.save.pace
+      slow += playRun({ ...seam.specFor(nextGarden(seam.save), i), pace: 0 }, new Child(CHILDREN.middling, i)).longest
+    }
+    const { long } = play(i)
+    if (i >= 60) quick += long
+  }
+  assert.ok(paces / 40 >= 0.5, `pace ${paces / 40}`)
+  assert.ok(quick >= slow * 0.95, `${quick / 40} long, and ${slow / 40} at the first pace`)
 })
 
 test("a pot comes every few runs, and a right answer gives the next look", async () => {

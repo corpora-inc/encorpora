@@ -17,9 +17,10 @@ import { drawnOf, KNOTS } from "../core/knots.ts"
 import { type Bite, type Dir, LANTERNS, LEAST, type Event as Happening, opposite, Run } from "../core/run.ts"
 import { gardenOpen, guestsMet, isHot, nextGarden, pepperOpen, SEEN } from "../save.ts"
 import { type Shelf, WARDROBE } from "../wardrobe.ts"
-import { drawBite, drawBody, drawBowl, drawFriendHead, drawGuest, drawHand, drawHead, drawKnot, drawLantern, drawMark, drawPad, drawSoup, drawStone, drawWhirl, drawWyrm, INK, type Mark, SOUPS, type Soup } from "./art.ts"
+import { drawBit, drawBite, drawBody, drawBowl, drawClay, drawFriendHead, drawGuest, drawHand, drawHead, drawKnot, drawLantern, drawMark, drawPad, drawSoup, drawStone, drawWhirl, drawWyrm, INK, type Mark, SOUPS, type Soup } from "./art.ts"
 import { Steering } from "./input.ts"
-import { goalOf, LINES, nameOf, titleOf } from "./lines.ts"
+import { allTitles, goalOf, nameOf, titleOf, TITLES } from "./lines.ts"
+import { type Bump, BUMPS, CROSSINGS, type Eat, EATS } from "./moods.ts"
 import { type Done, type PotAnswer, Seam } from "./seam.ts"
 import { Sound } from "./sound.ts"
 import { centre, type Field, lineOf, PER, playView, RIM, shifts, titleField, VEC, type View } from "./view.ts"
@@ -32,7 +33,10 @@ const NOTE: PopStyle = { font: "900 {px} ui-rounded, system-ui, sans-serif", fil
 const LOST_STEPS = 16
 /** How long the wyrm waits at a turn of the first wish, and how many times a run it does so for nobody. */
 const HOLD_S = 2.4
-const HOLDS = 3
+const HOLDS = 8
+/** How long a guest takes over the soup when its wish has come true, and its thanks at the rim. */
+const CROSS_S = 2.2
+const THANKS_S = 3.2
 
 export function startGame(arcade: Arcade, root: HTMLElement): void {
   const waits = new Waits()
@@ -49,7 +53,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   const ink = () => (arcade.settings.scheme === "dark" ? "#fff0d6" : INK)
   const mark = (name: Mark, size = 24, color = ink()) => icon(size, (c, s) => drawMark(c, name, s, color))
   const close = () => closeButton(shell, mark("close", 20), showHome)
-  const fresh = new Fresh(8)
+  const fresh = new Fresh(TITLES)
 
   // ─── The run on the screen ────────────────────────────────────────────────
 
@@ -66,6 +70,15 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   let eating: { bite: Bite; what: Bite["kind"] } | null = null
   /** Places along the body, in points, where a dumpling is on its way down. */
   let bulges: number[] = []
+  /** The face it makes at the last dumpling, and what is still to sound of it. */
+  const eats = new Fresh<Eat>(8)
+  const bumps = new Fresh<Bump>(8)
+  let face: { eat: Eat; t: number } | null = null
+  let sore: Bump = BUMPS[0] as Bump
+  /** Rings of steam from a mouth: where, and how old. */
+  let rings: { x: number; y: number; t: number }[] = []
+  /** Where a wish that was nearly drawn went another way. */
+  let nearly: { cell: number; t: number } | null = null
   /** The garden is shown before the wyrm sets off. */
   let ready = 0
   let quiet = 0
@@ -97,6 +110,13 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
         c.lineWidth = b.r * 0.3
         c.stroke()
       } },
+      spark: { colors: ["#ffd75e", "#fff3b0", "#ffb21f"], gravity: 60, drag: { x: 2.4, y: 2 }, draw: (c, b, t) => {
+        c.rotate(b.turn)
+        drawBit(c, "spark", b.r * (1.2 - t * 0.5), b.color)
+      } },
+      bubble: { colors: ["#e6fbff", "#ffffff"], gravity: -70, drag: { x: 2, y: 1.2 }, draw: (c, b, t) => drawBit(c, "bubble", b.r * (0.8 + t * 0.7), b.color) },
+      heart: { colors: ["#ef5f7c", "#ff9bb0"], gravity: -40, drag: { x: 2, y: 1.4 }, draw: (c, b) => drawBit(c, "heart", b.r, b.color) },
+      note: { colors: ["#4a2318", "#8f3f24"], gravity: -50, drag: { x: 1.4, y: 1 }, draw: (c, b) => drawBit(c, "note", b.r * 1.1, b.color) },
       leaf: { colors: ["#ff8a1f", "#ffd75e", "#7cc04f", "#ef6f94"], gravity: 90, drag: { x: 2, y: 1.4 }, draw: (c, b) => {
         c.rotate(b.turn)
         c.beginPath()
@@ -202,13 +222,54 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       drawWhirl(g, p.x * c, p.y * c, c * 0.52 * pulse, calm() ? 0 : time)
     }
     if (soup.dark) drawNight(now)
+    if (now.garden.clay) drawClay(g, seam.rack.wearing("bowl"), now.garden.clay, SIZE, c)
     if (now === run) drawPath()
     if (lost(now) || wantsHand(now)) drawTrail(now)
     if (now.friend) drawFriend(now)
     for (const b of now.bites) drawOne(b, now)
     if (eating) drawOne(eating.bite, now)
+    if (now === run) drawCrossing()
     drawWyrmIn(now)
+    if (now === run) drawAfter()
     if (wave > 0) drawTide(soup)
+  }
+  /** The guest whose wish came true comes over the soup, under the wyrm, in its own manner. */
+  function drawCrossing(): void {
+    if (!thanks || calm()) return
+    const u = (THANKS_S - thanks.t) / CROSS_S
+    if (u >= 1) return
+    const c = field.c
+    const p = (CROSSINGS[thanks.knot] as (typeof CROSSINGS)[number])(u)
+    if (p.size < 0.1) return
+    g.save()
+    g.translate(p.x * SIZE * c, p.y * SIZE * c)
+    g.rotate(p.turn)
+    drawGuest(g, thanks.knot, p.size * c, time, "glad")
+    g.restore()
+  }
+  /** Over the wyrm: rings of steam, and where a wish went another way. */
+  function drawAfter(): void {
+    const c = field.c
+    for (const r of rings) {
+      g.globalAlpha = Math.max(0, 1 - r.t) * 0.9
+      g.beginPath()
+      g.ellipse(r.x * c, (r.y - r.t * 1.6) * c, c * (0.3 + r.t * 0.7), c * (0.16 + r.t * 0.34), 0, 0, 7)
+      g.strokeStyle = "#ffffff"
+      g.lineWidth = c * 0.17 * (1.2 - r.t)
+      g.stroke()
+      g.globalAlpha = 1
+    }
+    if (nearly) {
+      const p = centre(nearly.cell)
+      g.beginPath()
+      g.arc(p.x * c, p.y * c, c * (0.75 + (calm() ? 0 : Math.sin(time * 9) * 0.1)), 0, 7)
+      g.strokeStyle = INK
+      g.lineWidth = c * 0.24
+      g.stroke()
+      g.strokeStyle = "#ff8a1f"
+      g.lineWidth = c * 0.12
+      g.stroke()
+    }
   }
   function drawOne(b: Bite, now: Run): void {
     const c = field.c
@@ -265,7 +326,8 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     if (!path || !run || run.over) return
     const c = field.c
     // From the head, so that it joins the wyrm; in stretches, where it goes round the edge.
-    const from = centre(run.head)
+    // For a child who has left it, it lies where it was.
+    const from = centre(guide.on ? run.head : (path.cells[0] as number))
     g.lineCap = g.lineJoin = "round"
     for (const [color, wide] of [[INK, 0.4], ["#fffdf4", 0.26]] as const) {
       let last = from
@@ -371,9 +433,12 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     g.save()
     g.translate(0, lift)
     // Which part of the wish is on it now.
-    const gilt = mine && thanks && thanks.t > 0.6 ? (KNOTS[thanks.knot]?.draw.length ?? 0) * PER + PER : mine && now.wish !== null ? drawnOf(now.wish, now.moves).cells * PER - PER : 0
+    const gilt = mine && thanks && thanks.t > 0.6 ? (KNOTS[thanks.knot]?.draw.length ?? 0) * PER + PER : mine && now.wish !== null ? drawnOf(now.wish, now.moves).body * PER - PER : 0
     for (const s of line.stretches) {
-      drawBody(g, noodle, s.pts.map((p) => ({ x: p.x * c, y: p.y * c })), PER, c * 0.62, { t: time, calm: calm(), from: s.from, total: line.total, bulges, glow: SOUPS[now.garden.id]?.dark ?? false, gilt: gilt > PER * 2 ? gilt : 0 })
+      // A wave goes down it from the head, for some dumplings.
+      const since = face?.eat.wiggle && mine && !calm() ? face.t : null
+      const wave = (i: number) => (since === null ? 0 : Math.sin((s.from + i) * 0.7 - since * 16) * 0.13 * Math.max(0, 1 - Math.abs((s.from + i) / PER - since * 14) / 4))
+      drawBody(g, noodle, s.pts.map((p, i) => ({ x: (p.x + wave(i)) * c, y: (p.y + wave(i)) * c })), PER, c * 0.62, { t: time, calm: calm(), from: s.from, total: line.total, bulges, glow: SOUPS[now.garden.id]?.dark ?? false, gilt: gilt > PER * 2 ? gilt : 0 })
     }
     const dizzy = now.dizzy > 0 || now.over === "bump"
     const look = VEC[now.heading]
@@ -382,19 +447,18 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     const back = VEC[now.moves[0] as Dir]
     for (const ox of shifts(line.head.x)) for (const oy of shifts(line.head.y)) {
       g.save()
-      g.translate((line.head.x + ox - back.x * bump) * c, (line.head.y + oy - back.y * bump) * c)
+      const up = mine && face?.eat.hop && !calm() ? Math.max(0, Math.sin(Math.min(1, face.t * 3.2) * Math.PI)) * 0.42 : 0
+      g.translate((line.head.x + ox - back.x * bump) * c, (line.head.y + oy - back.y * bump - up) * c)
       g.scale(squash.x, squash.y)
-      drawHead(g, noodle, seam.rack.wearing("hat"), c * 0.47, (now.dir * Math.PI) / 2 - Math.PI / 2, { lookX: look.x, lookY: look.y, mouth: near ? 0.4 + 0.6 * t : 0, mood: dizzy ? "dizzy" : (time % 4.2) < 0.13 ? "blink" : "glad", t: time })
+      drawHead(g, noodle, seam.rack.wearing("hat"), c * 0.47, (now.dir * Math.PI) / 2 - Math.PI / 2, { lookX: look.x, lookY: look.y, mouth: near ? 0.4 + 0.6 * t : 0, mood: dizzy ? sore.eyes : mine && face && !(near && face.t > 0.3) ? face.eat.mood : (time % 4.2) < 0.13 ? "blink" : "glad", t: time })
       g.restore()
       if (dizzy) for (let k = 0; k < 3; k++) {
         const a = (calm() ? 0 : time * 5) + (k * Math.PI * 2) / 3
-        g.beginPath()
-        g.arc((line.head.x + ox) * c + Math.cos(a) * c * 0.7, (line.head.y + oy - 0.55) * c + Math.sin(a) * c * 0.22, c * 0.13, 0, 7)
-        g.fillStyle = "#ffd75e"
-        g.fill()
-        g.strokeStyle = INK
-        g.lineWidth = c * 0.06
-        g.stroke()
+        g.save()
+        g.translate((line.head.x + ox) * c + Math.cos(a) * c * 0.75, (line.head.y + oy - 0.55) * c + Math.sin(a) * c * 0.24)
+        if (sore.orbit === "bite") drawBite(g, "plain", c * 0.22, 0)
+        else drawBit(g, sore.orbit, c * 0.14, { star: "#ffd75e", spark: "#fff3b0", bubble: "#e6fbff", leaf: "#7cc04f", note: "#c2482f" }[sore.orbit])
+        g.restore()
       }
     }
     g.restore()
@@ -454,7 +518,11 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     const [kw, kh] = tall ? [w - 24, hh - r * 2.7 - 14] : [w - r * 2.8 - 12, hh - 16]
     g.translate(tall ? -kw / 2 : -w / 2 + r * 2.8, tall ? hh / 2 - kh - 10 : -kh / 2)
     const drawn = drawnOf(knot, now.moves)
-    drawKnot(g, knot, kw, kh, thanks ? 99 : drawn.cells, !thanks && drawn.fromHead)
+    // Come true, it is drawn once more, slowly, cell by cell: this is what you did.
+    const again = thanks ? Math.floor(((THANKS_S - thanks.t) / 1.7) * ((KNOTS[knot]?.draw.length ?? 0) + 2)) : 0
+    drawKnot(g, knot, kw, kh, thanks ? (calm() ? 99 : again) : drawn.cells, !thanks && drawn.fromHead)
+    // Two guests came: a lantern each.
+    if (now.spec.pairs && !thanks) for (const i of [0, 1]) drawLantern(g, kw - 10, 8 + i * 15, 5.5, now.second && i === 0 ? 1 : 0)
     g.restore()
   }
 
@@ -548,19 +616,29 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     bulges.push(0)
     if (now !== run) return
     squash.hit(-0.32)
+    const eat = eats.from(EATS)
+    face = { eat, t: 0 }
     sound.slurp(now.length, what !== "plain")
     const p = centre(bite.cell)
     const at = px(p.x, p.y)
-    for (let k = bits.many(8, 2); k > 0; k--) bits.add("drop", at.x, at.y, (Math.random() - 0.5) * field.c * 7, -Math.random() * field.c * 6, 0.45, field.c * 0.08)
+    const light = eat.bits === "drop" || eat.bits === "bit"
+    for (let k = bits.many(eat.n, 2); k > 0; k--) bits.add(eat.bits, at.x, at.y, (Math.random() - 0.5) * field.c * 7, -Math.random() * field.c * (light ? 6 : 4), light ? 0.45 : 0.8, field.c * (light ? 0.08 : 0.15))
+    if (eat.ring && !calm()) rings.push({ x: p.x, y: p.y, t: 0 })
+    if (eat.word) pops.add(eat.word, at.x, at.y - field.c, Math.max(15, field.c * 0.62), NOTE)
+    const { after } = eat
+    if (after) waits.after(0.26, () => sound.extra(after, now.length), "extra")
   }
   function happen(now: Run, events: readonly Happening[]): void {
     for (const e of events) {
       const cell = "cell" in e ? centre(e.cell) : centre(now.head)
       const at = px(cell.x, cell.y)
       if (e.kind === "bump") {
-        sound.bump()
-        shake.add(0.6)
-        squash.hit(0.42)
+        sore = bumps.from(BUMPS)
+        face = null
+        sound.bump(now.bumps)
+        shake.add(sore.shake)
+        squash.hit(sore.squash)
+        pops.add(sore.word, at.x, at.y - field.c * 1.1, Math.max(16, field.c * 0.72), NOTE)
         for (const lost of e.lost) {
           const p = centre(lost)
           const q = px(p.x, p.y)
@@ -572,8 +650,18 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       } else if (e.kind === "lantern") {
         if (e.n < LANTERNS) sound.lantern(e.n)
         seam.bank(now)
+      } else if (e.kind === "nearly") {
+        nearly = { cell: e.cell, t: 1.4 }
+        sound.nearly()
+        pops.add("Nearly!", at.x, at.y - field.c, Math.max(16, field.c * 0.7), NOTE)
       } else if (e.kind === "wish") {
-        thanks = { knot: e.knot, t: 2.2 }
+        thanks = { knot: e.knot, t: THANKS_S }
+        nearly = null
+        // Something to eat lands where the guest left it.
+        for (const cell of e.gifts) {
+          const p = px(centre(cell).x, centre(cell).y)
+          for (let i = bits.many(3, 1); i > 0; i--) bits.add("spark", p.x, p.y, (Math.random() - 0.5) * 90, -Math.random() * 90, 0.9, field.c * 0.13)
+        }
         wishAge = 0
         sound.wish()
         seam.bank(now)
@@ -592,6 +680,8 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
 
   const resize = () => {
     const { w, h: hh, inset } = shell.size(governor.scale(window.devicePixelRatio))
+    // A word over the soup was put there for the frame as it was.
+    if (w !== W || hh !== H) pops.clear()
     ;[W, H] = [w, hh]
     view = playView(w, hh, inset)
     if (shell.name === "home") {
@@ -675,6 +765,9 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       }
       bulges = bulges.map((b) => b + dt * PER * 9).filter((b) => b < shown().length * PER)
       for (let i = 0; i < 4; i++) pressed[i] = Math.max(0, (pressed[i] as number) - dt * 6)
+      face = face && face.t < 1.05 ? { ...face, t: face.t + dt } : null
+      nearly = nearly && nearly.t > dt ? { ...nearly, t: nearly.t - dt } : null
+      rings = rings.map((r) => ({ ...r, t: r.t + dt * 1.1 })).filter((r) => r.t < 1)
       squash.update(dt, calm())
       shake.update(dt, calm())
       pops.calm = bits.calm = calm()
@@ -690,7 +783,8 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     moved = grew = false
     eating = null
     bulges = []
-    thanks = null
+    thanks = nearly = face = null
+    rings = []
     wave = 0
     wishAge = 0
     quiet = turned = 0
@@ -712,7 +806,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       "home",
       wordmark("Noodlewyrm"),
       homeFoot(playButton(shell, { art: mark("play", 28, "#fff6e2"), text: "Play", sub: (GARDENS[nextGarden(s)] as Garden).name, on: playNext }), [
-        tile(shell, { id: "gardens", art: mark("gardens", 36), name: "Gardens", on: () => seam.whenLoaded(showGardens) }),
+        tile(shell, { id: "gardens", art: mark("gardens", 36), name: "Gardens", on: () => seam.whenLoaded(() => showGardens()) }),
         tile(shell, { id: "looks", art: mark("looks", 36), name: "Looks", on: () => seam.whenLoaded(() => showLooks()) }),
         tile(shell, { id: "guests", art: mark("guests", 36), name: "Guests", on: () => seam.whenLoaded(showGuests) }),
       ]),
@@ -772,9 +866,9 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     shell.openSheet(
       menuSheet(
         run.garden.name,
-        shell.button("primary", { on: () => shell.closeSheet() }, h("span", { text: "Keep going" })),
-        shell.button("secondary", { on: leave(() => start(again)) }, h("span", { text: "Start again" })),
-        shell.button("secondary", { on: leave(showHome) }, h("span", { text: "Home" })),
+        shell.button("primary", { on: () => shell.closeSheet() }, mark("play", 24, "#fff6e2"), h("span", { text: "Keep going" })),
+        shell.button("secondary", { on: leave(() => start(again)) }, mark("again", 24), h("span", { text: "Start again" })),
+        shell.button("secondary", { on: leave(showHome) }, mark("home", 24), h("span", { text: "Home" })),
       ),
     )
   }
@@ -807,6 +901,11 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       else if (kind === "guest") {
         c.translate(s / 2, s / 2)
         drawGuest(c, KNOTS.findIndex((k) => k.id === id), s * 0.42, 0, "glad")
+      } else if (kind === "way" && id === "pairs") for (const [i, x] of [[1, 0.3], [0, 0.7]] as const) {
+        c.save()
+        c.translate(s * x, s * 0.55)
+        drawGuest(c, i, s * 0.27, 0, "glad")
+        c.restore()
       } else if (kind === "way") drawMark(c, "pepper", s, INK)
       else paintLook(c, kind as Shelf, id, s)
     }, "icon news-art")
@@ -882,6 +981,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     drawBowl(c, "clay", SIZE * cell, cell * 0.5)
     c.fillStyle = soup.broth
     c.fillRect(0, 0, SIZE * cell, SIZE * cell)
+    if (of.clay) drawClay(c, "clay", of.clay, SIZE, cell)
     if (!of.friend && !of.drifts) for (const x of of.stones) drawStone(c, centre(x).x * cell, centre(x).y * cell, cell * 0.8, soup)
     for (const x of of.whirls ?? []) drawWhirl(c, centre(x).x * cell, centre(x).y * cell, cell * 1.3, 0)
     const put = (x: number, y: number, r: number, paint: () => void) => {
@@ -892,7 +992,8 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       c.restore()
     }
     // The one thing it has, large.
-    if (of.hops) put(of.wraps ? 5.5 : 7.8, of.wraps ? 4.6 : 3.4, 1, () => drawBite(c, "hop", cell * (of.wraps ? 3 : 2), 0))
+    if (of.clay) put(of.id === "ringpot" ? 1.9 : 5.5, of.id === "ringpot" ? 1.9 : 5.5, 1, () => (of.friend ? drawFriendHead(c, cell * 1.6, 0, 0, 0) : drawBite(c, of.hops ? "hop" : "plain", cell * (of.id === "ringpot" ? 1.5 : 2.3), 0)))
+    else if (of.hops) put(of.wraps ? 5.5 : 7.8, of.wraps ? 4.6 : 3.4, 1, () => drawBite(c, "hop", cell * (of.wraps ? 3 : 2), 0))
     else if (of.friend) put(5.5, 5.5, 1, () => drawFriendHead(c, cell * 2.6, 0, 0, 0))
     else if (of.dark) put(5.5, 5.5, 1, () => {
       c.beginPath()
@@ -918,17 +1019,22 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     if (of.id === "broth" || of.id === "wall") put(of.wraps ? 1.2 : 0.6, of.wraps ? 1 : 3.4, 1, () => drawWyrm(c, "udon", "none", cell * (of.wraps ? 9 : 6.4)))
     c.restore()
   }
-  function showGardens(): void {
+  /** Eight gardens, and then the bowls of another shape. */
+  const PAGE = 8
+  let book = 0
+  function showGardens(page = Math.floor(nextGarden(seam.save) / PAGE)): void {
+    book = page
     const s = seam.save
     const hot = isHot(s)
-    const cells = GARDENS.map((of, i) => {
+    const cells = GARDENS.slice(page * PAGE, (page + 1) * PAGE).map((of, at) => {
+      const i = page * PAGE + at
       const open = gardenOpen(s, i)
       const best = (hot ? s.hotBest : s.best)[i] ?? 0
       return level(
         shell,
         { cls: "garden", open, chosen: open && i === nextGarden(s), label: open ? `${of.name}${best > 0 ? `, longest ${best}` : ""}` : `${of.name}, opens after ${s.eaten < of.eats ? `${of.eats - s.eaten} more dumplings` : `${of.opens - s.runs} more runs`}`, on: () => start(i) },
         icon(92, (c, size) => paintGarden(c, of, size), "icon garden-art"),
-        open ? null : h("span", { class: "garden-lock" }, mark("lock", 26)),
+        open ? null : h("span", { class: "garden-lock" }, mark("lock", 16, "#fff6e2")),
         h("span", { class: "garden-name", text: of.name }),
         open ? (best > 0 ? h("span", { class: "garden-best" }, mark("long", 18), h("span", { text: format(best) })) : null) : h("span", { class: "garden-best" }, mark(s.eaten < of.eats ? "bite" : "runs", 18), h("span", { text: s.eaten < of.eats ? `${s.eaten}/${of.eats}` : `${s.runs}/${of.opens}` })),
       )
@@ -939,22 +1045,23 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
         void seam.store()
         if (hot) sound.no()
         else sound.gift()
-        shell.again(showGardens, ".heat")
+        shell.again(() => showGardens(book), ".heat")
       } }, mark("pepper", 26), h("span", { text: hot ? "One bump, and out" : "Add peppers" }), hot ? mark("check", 18) : null))
       : null
     sound.to("shelf")
-    shell.show("gardens", topbar("Gardens", close()), peppers, fill("", h("div", { class: "levels" }, ...cells)))
+    const pages = [0, PAGE].map((first, id) => ({ id, label: id === 0 ? "Gardens" : "Bowls of another shape", content: [icon(34, (c, size) => paintGarden(c, GARDENS[first] as Garden, size))] }))
+    shell.show("gardens", topbar(tabs(shell, "books", pages, page, showGardens), close()), peppers, fill("", h("div", { class: `levels${page > 0 ? " few" : ""}` }, ...cells)))
   }
 
   function paintLook(c: CanvasRenderingContext2D, shelf: Shelf, id: string, s: number): void {
     if (shelf === "noodle") drawWyrm(c, id, "none", s)
     else if (shelf === "hat") {
-      c.translate(s / 2, s * 0.64)
-      drawHead(c, seam.rack.wearing("noodle"), id, s * 0.27, 0, { lookX: 0, lookY: 0, mouth: 0, mood: "glad", t: 0 })
+      c.translate(s / 2, s * 0.66)
+      drawHead(c, seam.rack.wearing("noodle"), id, s * 0.31, 0, { lookX: 0, lookY: 0, mouth: 0, mood: "glad", t: 0 })
     } else {
-      const w = s * 0.56
+      const w = s * 0.62
       c.translate((s - w) / 2, (s - w) / 2)
-      drawBowl(c, id, w, s * 0.15)
+      drawBowl(c, id, w, s * 0.17)
       c.fillStyle = "#f2bd57"
       c.fillRect(0, 0, w, w)
       c.translate(w / 2, w / 2)
@@ -1045,7 +1152,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
 
   const redraw = () => {
     if (shell.name === "home") showHome()
-    else if (shell.name === "gardens") showGardens()
+    else if (shell.name === "gardens") showGardens(book)
     else if (shell.name === "looks") showLooks()
     else if (shell.name === "guests") showGuests()
     else if (shell.name === "result") showCard(true)
@@ -1077,6 +1184,12 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   const test = {
     relayout: () => {
       resize()
+      // The pictures on the shelves are what tells one thing from another: large enough to see.
+      for (const el of shell.el.querySelectorAll(".swatch-art, .garden-art")) {
+        const least = el.classList.contains("swatch-art") ? 48 : 40
+        const { width } = el.getBoundingClientRect()
+        if (width < least) console.error(`[noodlewyrm] at ${W}x${H} a picture on ${shell.name} is ${Math.round(width)} px across, and should be ${least}`)
+      }
       // What is drawn round the play, the layout tool cannot see: the words of the bar must be clear of it.
       if (shell.name !== "play") return
       const r = field.c * RIM
@@ -1091,17 +1204,35 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     view: () => view,
     /** The pad the hand is on, if it is there. */
     guide: () => guide,
-    /** A wish at the rim, with its path on the soup, for a picture of it: grown long enough by play. */
+    /** A wish at the rim, and the wyrm at a turn of the path: grown long enough by play. For a guest never met the turn is due; for the first ever the hand is on the pad. */
     wish: () => {
       const child = new Child(CHILDREN.careful, 2)
       if (!run) return
-      for (let i = 0; !run.over && (run.wish === null || !guide.path) && i < 150; i++) {
-        const d = child.press(run)
+      for (let i = 0; !run.over && (run.wish === null || guide.turn(run) === null) && i < 200; i++) {
+        const d = guide.on ? null : child.press(run)
         if (d !== null) run.turn(d)
         run.step()
         guide.follow(run, run.wish)
       }
-      if (run.wish === null || !guide.path) throw new Error("no guest came to the rim: has this child played a run?")
+      moved = false
+      refreshHud()
+      if (run.wish === null || guide.turn(run) === null) throw new Error("no guest came to the rim: has this child played a run?")
+    },
+    /** The wish at the rim comes true now, and `t` seconds later: for pictures of a guest over the soup. */
+    grant: (knot: number, t: number) => {
+      if (!run) return
+      happen(run, [{ kind: "wish", knot, gifts: run.bites.map((b) => b.cell) }])
+      if (thanks) thanks.t = THANKS_S - t
+      pops.clear()
+      draw()
+    },
+    /** The face after a dumpling, or the eyes after a bump. */
+    face: (id: string) => {
+      const eat = EATS.find((e) => e.id === id)
+      const bump = BUMPS.find((b) => b.id === id)
+      if (eat) face = { eat, t: 0.2 }
+      if (bump && run) [sore, run.dizzy] = [bump, 2]
+      draw()
     },
     /** The bar at its widest: a wyrm of three digits. */
     long: () => {
@@ -1110,7 +1241,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     /** The card at its fullest: the longest title, the longest names, every number wide. */
     fullest: () => {
       if (!last) return
-      const title = LINES.map((l) => l.text).reduce((a, b) => (b.length > a.length ? b : a))
+      const title = allTitles().reduce((a, b) => (b.length > a.length ? b : a))
       last = { title, news: ["garden:stones", "hat:shroom", "hat:flower"], done: { ...last.done, long: 121, eaten: 118, met: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] } }
       showCard(true)
     },

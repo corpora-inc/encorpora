@@ -2,7 +2,7 @@
 
 import type { Fresh } from "../../../../parts/rng/index.ts"
 import { GARDENS } from "../core/gardens.ts"
-import { KNOTS } from "../core/knots.ts"
+import { type Knot, KNOTS } from "../core/knots.ts"
 import type { Done } from "./seam.ts"
 
 export type Line = { readonly text: string; readonly when: (d: Done) => boolean }
@@ -25,22 +25,55 @@ export const LINES: readonly Line[] = [
   { text: "Hardly room for the soup", when: (d) => d.long >= 60 },
   { text: "A belly full of dumplings", when: (d) => d.eaten >= 12 },
   { text: "You ate and ate", when: (d) => d.eaten >= 20 },
+  { text: "Not one bump", when: (d) => d.bumps === 0 && d.long >= 10 },
+  { text: "Bump, and on you went", when: (d) => tide(d) && d.bumps >= 1 },
+  { text: "Bumps and all, a fine soup", when: (d) => tide(d) && d.bumps >= 3 },
+  { text: "Round and round the bowl", when: (d) => tide(d) && d.long >= 12 },
+  { text: "The noodle grew and grew", when: (d) => d.long >= 14 },
+  { text: "A good few dumplings gone", when: (d) => d.eaten >= 6 },
+  { text: "Lamps out, soup's up", when: tide },
+  { text: "The steam is rising", when: tide },
   { text: "Two guests are happy", when: (d) => guests(d) === 2 },
   { text: "A rim full of happy guests", when: (d) => guests(d) >= 3 },
 ]
-/** The title of a card: a best, a guest who got a wish, or a line that is true. */
+/** How many of the last titles are not said again. */
+export const TITLES = 8
+/** When it was the longest yet in this garden. */
+export const BESTS: readonly string[] = ["Your longest here!", "Never so long here!", "Longer than ever here", "A new longest noodle", "Look how long it is!", "It was never this long here", "The longest from this bowl", "This bowl's longest yet", "The longest of all, here", "One for the soup book"]
+/** When one guest got its wish: who, and the shape. */
+export const THANKS: readonly ((guest: string, shape: string) => string)[] = [
+  (g) => `${g} got a wish`,
+  (g) => `${g} is so pleased`,
+  (_, s) => `You drew a ${s}`,
+  (g, s) => `A ${s} for ${g}`,
+  (g) => `${g} waves goodbye`,
+  (g) => `${g} tells the others`,
+  (g, s) => `${g} loved the ${s}`,
+  (g) => `${g} hums all the way`,
+  (_, s) => `What a ${s}!`,
+  (g) => `${g} came, and you drew`,
+  (g) => `Soup, and ${g} too`,
+  (g, s) => `${g} dreams of a ${s}`,
+]
+const thanksOf = (k: Knot) => THANKS.map((t) => t(k.guest, k.id === "stairs" ? "stairway" : k.id === "steps" ? "wide stair" : k.id === "flash" ? "flash" : k.name.toLowerCase()))
+/** Every title there is: for the tests, and for the longest. */
+export const allTitles = (): string[] => [...BESTS, ...LINES.map((l) => l.text), ...KNOTS.flatMap(thanksOf)]
+/** The title of a card: a best, a guest who got a wish, or another line that is true of the run. Whatever it is, not one said lately. */
 export function titleOf(d: Done, fresh: Fresh): string {
-  if (d.best) return "Your longest here!"
+  if (d.best) return fresh.from(BESTS)
   const [knot] = d.met
-  if (guests(d) === 1 && knot !== undefined) return `${KNOTS[knot]?.guest} got a wish`
-  return fresh.from(LINES.filter((l) => l.when(d)).map((l) => l.text))
+  const one = guests(d) === 1 && knot !== undefined ? KNOTS[knot] : undefined
+  const thanks = one ? thanksOf(one) : []
+  // A wish is news: it is said about twice as often as the rest.
+  const rest = LINES.filter((l) => l.when(d)).map((l) => l.text)
+  return fresh.from(thanks.length > 0 ? [...thanks, ...rest.slice(-6)] : rest)
 }
 /** What a new thing is called on a card. */
 export function nameOf(key: string, looks: (key: string) => string | null): string {
   const [kind, id] = key.split(":")
   if (kind === "garden") return GARDENS.find((g) => g.id === id)?.name ?? ""
   if (kind === "guest") return KNOTS.find((k) => k.id === id)?.guest ?? ""
-  if (kind === "way") return "Peppers"
+  if (kind === "way") return id === "pairs" ? "Guests in twos" : "Peppers"
   return looks(key) ?? ""
 }
 /** How far along, short enough for a small card: "999/1.4k". Rounded down, so nothing looks done before it is. */

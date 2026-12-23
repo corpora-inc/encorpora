@@ -34,8 +34,15 @@ export class Sound {
   no(): void {
     this.band.sound("no", { weight: 0.3 })
   }
-  bump(): void {
-    this.band.sound("bump", { weight: 0.8 })
+  /** `n`: which bump it was; a few pitches, so two running are not the same. */
+  bump(n: number): void {
+    this.band.sound("bump", { degree: [0, 1, 2, -1][n % 4] ?? 0, weight: 0.8 })
+  }
+  extra(what: "hic" | "puff" | "hum", length: number): void {
+    this.band.sound(what, { degree: Math.min(5, Math.floor((length - 3) / 6)), weight: 0.7 })
+  }
+  nearly(): void {
+    this.band.sound("nearly", { weight: 0.6 })
   }
   lantern(n: number): void {
     this.band.sound("lantern", { degree: n - 1, weight: 0.6 })

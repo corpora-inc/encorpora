@@ -1,7 +1,7 @@
 // What is kept from one visit to the next (arcade/parts/save).
 
 import { choice, defineSave, flags, keys, type SaveOf, tallies, tally } from "../../../parts/save/index.ts"
-import { GARDENS, PEPPER_AT } from "./core/gardens.ts"
+import { GARDENS, PAIRS_AT, PEPPER_AT } from "./core/gardens.ts"
 import { KNOTS } from "./core/knots.ts"
 import { PACES } from "./core/run.ts"
 
@@ -43,6 +43,7 @@ export const wishesMet = (s: SaveData): number => s.knots.reduce((a, b) => a + b
 export const guestsMet = (s: SaveData): number => s.knots.filter((n) => n > 0).length
 export const gardenOpen = (s: SaveData, i: number): boolean => s.runs >= (GARDENS[i]?.opens ?? Number.POSITIVE_INFINITY) && s.eaten >= (GARDENS[i]?.eats ?? 0)
 export const pepperOpen = (s: SaveData): boolean => s.runs >= PEPPER_AT
+export const pairsOpen = (s: SaveData): boolean => s.runs >= PAIRS_AT
 export const isHot = (s: SaveData): boolean => pepperOpen(s) && s.heat === "hot"
 /** Where Play leads: a garden never played; else the one after the last, round and round. */
 export function nextGarden(s: SaveData): number {

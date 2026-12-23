@@ -20,10 +20,10 @@ test("a shape's picture fills in cell by cell as it is drawn, and is full only w
 })
 
 test("a turn the wrong way lets the picture go, and it can be begun again", () => {
-  const bowl = KNOTS.findIndex((k) => k.id === "bowl")
-  // Straight, straight, right, then at once right again: no bowl has that.
-  assert.ok(drawnOf(bowl, [2, 1, 1, 1]).cells > 0)
-  assert.equal(drawnOf(bowl, [3, 2, 1, 1, 1]).cells, 0)
+  const fold = KNOTS.findIndex((k) => k.id === "fold")
+  // Straight, straight, right, right, then right again: no fold has that.
+  assert.ok(drawnOf(fold, [3, 2, 1, 1, 1]).cells > 0)
+  assert.equal(drawnOf(fold, [0, 3, 2, 1, 1, 1]).cells, 0)
 })
 
 test("from either end, turned and mirrored, a shape is the same shape; and its picture fills from the end it is drawn from", () => {
@@ -43,7 +43,22 @@ test("from either end, turned and mirrored, a shape is the same shape; and its p
       assert.equal(last, pathOf(k).length)
     }
   }
-  const hook = KNOTS.findIndex((k) => k.id === "hook")
-  assert.equal(drawnOf(hook, [3, 3, 2, 1, 1]).fromHead, true, "short end first")
-  assert.equal(drawnOf(hook, [3, 2, 1, 1, 1, 1]).fromHead, false)
+  const bun = KNOTS.findIndex((k) => k.id === "bun")
+  // From the middle of the bun outward; and from its outer end in.
+  assert.equal(drawnOf(bun, [0, 0, 3, 2, 1]).fromHead, true, "the inner end first")
+  assert.equal(drawnOf(bun, [2, 2, 1, 1]).fromHead, false)
+})
+
+test("drawn a size larger, the picture still only fills, and is full at the end", () => {
+  for (const [k, knot] of KNOTS.entries()) for (const form of knot.forms) {
+    const moves: number[] = [1]
+    let last = 0
+    for (const d of drawing(form, 1, false)) {
+      moves.unshift(d)
+      const { cells } = drawnOf(k, moves)
+      assert.ok(cells >= last - 1, `${knot.id} ${form}: ${last} to ${cells}`)
+      last = cells
+    }
+    assert.equal(last, pathOf(k).length, `${knot.id} ${form}`)
+  }
 })

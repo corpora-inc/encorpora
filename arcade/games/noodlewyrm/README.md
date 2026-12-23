@@ -20,22 +20,32 @@ the soup rises. The card shows how long the wyrm grew.
   stars. The wyrm then faces a way on by itself, and for a step its own body is
   no wall. What the card counts is the longest it has been, so a bump takes
   nothing back.
-- **Wishes.** Ten guests come over the first eighty runs, each with a shape:
-  a horseshoe, a hook, stairs, a bowl, a ring, a fold, a fence, wide steps, a
-  snail bun, a big hoop. A wish is asked only when the wyrm is long enough to
-  draw all of it; if a bump makes it too short the guest goes, and comes again.
-  The picture has a dot for each cell, and it and the wyrm's own body turn
-  orange as far as it is drawn. A shape counts turned, mirrored and from either
-  end; its size is its own. A guest whose shape is not begun lets another wish;
-  guests not met take turns, run by run.
+- **Wishes.** Ten guests come over the first eighty runs, the first in the very
+  first one, once the child has turned three times and the wyrm is long enough:
+  a little hat, stairs, a wave, a fence, a ring, a fold, lightning, wide steps,
+  a snail bun, a big hoop. A wish is asked only when the wyrm can draw all of
+  it; if a bump makes it too short the guest goes, and comes again. The picture
+  has a dot for each cell, and it and the body turn orange as far as it is
+  drawn. A shape counts turned, mirrored, from either end, and a size larger.
+  Most of one, and then another way: "Nearly!", and a ring where it turned off.
+- **It is drawn on purpose.** The first shape is not one that going for
+  dumplings makes: children who never try get it in 6 (careless) and 12
+  (middling) of 400 runs. A horseshoe came by itself in nearly every one.
 - **How to draw one.** For a guest never met, a pale path lies on the soup with
-  an arrow at each turn, and the pad for the next turn is lit. The path is laid
-  only where all of it is clear, so to follow it is never a bump. For the very
-  first wish a hand is on the pad too, and the wyrm waits at each turn, a few
-  seconds and three times a run at most. Go another way and nothing is lost: a
-  new path is laid from there.
+  an arrow at each turn, and the pad for the next turn is lit. The path is in
+  one piece, never cut by the edge, and clear, so to follow it is never a bump.
+  It stays a while for a child who has left it, and is taken up again. For the
+  very first wish a hand is on the pad too, and the wyrm waits at each turn, a
+  few seconds and eight times a run at most.
+- **Thanks.** The guest's picture draws the shape once more, and the guest comes
+  over the soup, each in its own manner, and leaves something: Stilt drops a
+  row of buns, Honka calls the dumplings to the wyrm, Mossback lets it go over
+  itself for a while, Slo holds the lanterns still.
+- **Many forms.** Fourteen ways to eat a dumpling and twelve to bump
+  (`src/game/moods.ts`), none again before eight others. Every fourth dumpling
+  is gold and feeds for two. The cards have over forty titles.
 - **Pace.** The first step takes 0.43 s, and gets a little quicker with each
-  dumpling. A long run with few bumps makes the next one start quicker, many
+  dumpling. A long run with few bumps for what was eaten makes the next one start quicker, many
   bumps or a short run slower, and it is remembered. Nothing says so.
 - **Peppers**, for a child who wants them, from the eighth run: one bump ends
   the run, with a best of its own for each garden.
@@ -54,6 +64,12 @@ the soup rises. The card shows how long the wyrm grew.
 | Whirl Ponds | 21 and 147 | in at one whirl, out at the other |
 | Slow River | 30 and 210 | dumplings drift |
 | Garden Wall | 42 and 294 | the edge is a wall |
+| Ring Pot | 158 and 1,106 | no soup in the middle |
+| Clover Plate | 194 and 1,358 | four notches in the sides |
+| Round Dish | 218 and 1,526 | no corners |
+| Twin Ponds | 250 and 1,750 | two halves, two ways between, and the friend |
+
+From 275 runs guests come in twos: one wish, and at once another.
 
 A careless child eats 16 dumplings a run, so for any child who steers the runs
 are what counts. One who never presses has two to four gardens after twenty visits.
@@ -66,23 +82,22 @@ Play is on their page too, to go straight off in what was just put on.
 
 ## Simulated children
 
-`src/core/child.ts` plays the game's own rules. 25 runs in each of the eight
+`src/core/child.ts` plays the game's own rules. 25 runs in each of the twelve
 gardens at the slowest pace:
 
 | Child | Longest, mean (by garden) | Dumplings | Bumps | Wishes | Longest with peppers |
 |---|---|---|---|---|---|
-| never presses | 4.4 (4 to 6) | 1 | 2.2 | 0 | 4.3 |
-| presses anything | 5.7 (4 to 10) | 3 | 6.7 | 0.2 | 4.8 |
-| careless | 12.4 (9 to 18) | 16 | 5.9 | 1.2 | 8.9 |
-| middling | 24.5 (18 to 39) | 33 | 7.0 | 2.5 | 13.8 |
-| careful | 53.9 (45 to 77) | 46 | 2.1 | 4.3 | 32.8 |
+| never presses | 4.7 (4 to 7) | 2 | 1.5 | 0 | 4.6 |
+| presses anything | 5.3 (4 to 9) | 3 | 8.1 | 0 | 4.2 |
+| careless | 12.2 (9 to 18) | 16 | 6.6 | 0.1 | 8.6 |
+| middling | 26.3 (21 to 45) | 33 | 7.8 | 0.7 | 13.0 |
+| careful | 62.6 (50 to 86) | 48 | 2.2 | 1.7 | 36.2 |
 
 These children draw a wish by the path from where they are, some strokes
 wrong, and do not know whether the wyrm is long enough. Held keys, keys in
 turn, stairs and going along every row all stay below the careless child in
-every garden (`thinkingPays`); the nearest is 12.5 to 24.4, in Hopping Pot. One
-who only follows the path for new guests, and thinks of nothing else, stays far
-below the careful child (`hintDoesNotPlay`): 5.5 to 51.2 in Broth Garden.
+every garden (`thinkingPays`). One who only follows the path for new guests, and
+thinks of nothing else, stays far below the careful child (`hintDoesNotPlay`).
 
 A career of three runs a visit, tapping only Play, with no points and no
 problems (`node tools/career.ts --table`), the middling child:
@@ -90,22 +105,22 @@ problems (`node tools/career.ts --table`), the middling child:
 | Visit | Gardens | Guests | Peppers | Looks | New since the mark before |
 |---|---|---|---|---|---|
 | 1 | 2 | 1 | | 5 | 4 |
-| 5 | 5 | 4 | yes | 11 | 13 |
-| 10 | 7 | 6 | yes | 16 | 9 |
-| 20 | 8 | 8 | yes | 19 | 6 |
-| 50 | 8 | 10 | yes | 26 | 9 |
-| 100 | 8 | 10 | yes | 29 | 3 |
+| 5 | 5 | 4 | yes | 10 | 12 |
+| 10 | 7 | 6 | yes | 15 | 9 |
+| 20 | 8 | 8 | yes | 18 | 6 |
+| 50 | 8 | 10 | yes | 25 | 9 |
+| 100 | 12 | 10 | yes, and guests in twos | 28 | 8 |
 
 Something is new in each of the first ten visits for all three children. The
-longest wait before the fiftieth is 8 visits (careless 8, middling 5, careful 8).
-After it there are three more, all looks, and one wait of 23 visits.
+longest wait in a hundred visits is 8 (careless 8, middling 8, careful 8).
 
 ## Its sound
 
 *Slow Soup* ([`parts/music/scores/noodlewyrm.ts`](../../parts/music/scores/noodlewyrm.ts)):
 bowls, a ladle and a long gut string, stirred in three, three and two. The
 band fills as the wyrm grows. A dumpling is a slurp, higher the longer the
-wyrm; each way to turn has its own note. The music is calm before a problem.
+wyrm, and now and then a hiccup, a puff or a hum after it; each way to turn has
+its own note. The music is calm before a problem.
 
 ## Problems
 
@@ -126,6 +141,8 @@ a pause, so one left without an ending keeps what it ate.
 | `src/core/run.ts` | A run, step by step, the same for the same seed and presses. |
 | `src/core/knots.ts` | The shapes: read from the turns along the body. |
 | `src/core/guide.ts` | The path for a guest never met. |
+| `src/game/moods.ts` | The ways to eat, to bump and to cross the soup. |
+| `tools/stills.ts` | Stills of all of those, to look at. |
 | `src/core/gardens.ts`, `src/core/child.ts` | The gardens; simulated children, and the pilot. |
 | `src/save.ts`, `src/wardrobe.ts`, `src/game/seam.ts` | What is kept, the looks, what a run earns. |
 | `src/game/view.ts` | Where things go in any frame; the body as one smooth line. |
