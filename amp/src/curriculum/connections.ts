@@ -176,6 +176,14 @@ const authoredConnections: (Omit<SkillConnection, "skillId" | "direction"> & {
       "A root such as (−b + √d) / 2a is a rational number plus a nonzero rational multiple of √d. When √d is irrational, the closure rules make the whole root irrational.",
     templateIds: ["quadratic-irrational-solutions"],
   },
+  {
+    from: "pcx-rate-patterns",
+    to: "pcx-log-models",
+    kind: "related",
+    explanation:
+      "On equal steps a quadratic has equal second differences. An exponential has equal differences only after taking logarithms.",
+    templateIds: ["pcx-rate-table", "pcx-semilog"],
+  },
 ];
 
 // from | to | kind | explanation | evidence template (a problem family of either endpoint)
@@ -183,7 +191,6 @@ const connectionTable = `
 compare-three-digit|large-place-value|extension|The same left-to-right place comparison works for any number of digits.|compare-multidigit
 facts-within-5|addition-facts|extension|Instant recall of small facts is the base for related addition and subtraction facts up to 20.|related-subtraction
 multiple-addends|whole-add-subtract|extension|Adding several numbers by place value is the same regrouping used to add larger multidigit numbers.|add-multidigit
-mental-tens-hundreds|powers-of-ten|extension|Shifting a value by ten or one hundred in place value becomes multiplying and dividing by powers of ten.|multiply-power-of-ten
 addition-facts|multiplication-meaning|application|Repeated addition of equal groups gives a multiplication total, so fluent sums make equal-group totals easier.|equal-tray-total
 money-values|decimal-arithmetic|application|Dollars and cents are hundredths of a dollar. Adding money is adding decimals aligned by place.|decimal-addition
 fraction-model|decimal-fractions|related|A tenths or hundredths grid is a fraction model whose whole is divided into ten or one hundred equal parts.|decimal-grid-read
@@ -195,7 +202,7 @@ ruler-measurement|fractions-number-line|related|A ruler marked in equal parts is
 rectangle-area|whole-multiplication|extension|Splitting a rectangle into parts shows a product as a sum of partial products.|area-model-product
 whole-multiplication|polynomial-arithmetic|extension|The area model that splits 23 × 14 into partial products also multiplies (x + 3)(x + 4) term by term.|polynomial-multiplication
 area-perimeter-models|expression-structure|extension|Writing the area of a rectangle as length times width extends to binomial sides, whose area is a product of sums.|binomial-area-product
-perimeter|variable-expressions|application|Adding side lengths gives a perimeter. With a letter for an unknown side, the same sum is an expression you can evaluate.|substitute-linear-expression
+perimeter|linear-expressions|application|Adding the sides of a rectangle gives L + W + L + W. The same perimeter can be written 2L + 2W or 2(L + W), and each form shows it in a different way.|expression-form-insight
 multiplicative-comparison|ratios|extension|Saying one amount is a number of times another compares two quantities by multiplication, which is a ratio.|ratio-missing
 scaled-graphs|distribution-plots|extension|Reading a scaled graph means using the axis scale. Histograms also need their scale to read frequencies.|histogram-read
 elapsed-time|unit-rates|application|A rate such as miles per hour divides a quantity by elapsed time.|unit-rate
@@ -203,10 +210,9 @@ unit-conversion|powers-of-ten|application|Metric prefixes are powers of ten, so 
 multistep-whole-stories|two-step-equations|application|The steps in a multi-step story can be written as one equation with an unknown, then undone in reverse order.|two-step-word-problem
 whole-add-subtract|decimal-arithmetic|extension|Decimals are added and subtracted with the same place-value alignment and regrouping used for whole numbers.|decimal-addition
 integer-division|polynomial-division|extension|Polynomial long division follows the same divide, multiply, subtract and bring-down steps as whole-number long division.|polynomial-quotient
-integer-division|irrational-numbers|application|Dividing the numerator by the denominator turns a fraction into a decimal. Rational numbers give decimals that end or repeat.|repeating-decimal-to-fraction
+integer-division|signed-multiplication|application|Long division of the numerator by the denominator turns a fraction into a decimal. The sign is decided separately.|fraction-to-decimal-long-division
 shape-hierarchy|parallelogram-proofs|application|If every rectangle is a parallelogram, it inherits the properties of parallelograms. Proofs use this to transfer facts between classes.|inherited-property
 coordinate-polygons|coordinate-measurement|extension|Side lengths found from coordinates extend to the perimeter and area of any polygon given by its vertices.|coordinate-polygon
-coordinate-measurement|geometric-design|application|Designing a figure on a coordinate plane needs its vertices to give the required lengths and areas.|coordinate-polygon
 rational-unit-rates|slope|application|Slope is a unit rate: the change in vertical distance per one unit of horizontal change.|line-slope
 rational-stories|linear-models|application|Signed changes per step describe a rate of change, and a starting amount is the initial value of a linear model.|linear-initial-value-meaning
 complex-fractions|rational-expressions|extension|Dividing one fraction by another extends to dividing one rational expression by another.|rational-expression-simplify
@@ -220,8 +226,6 @@ quadratic-minimum|nonlinear-equation-modeling|application|The vertex of a parabo
 independent-events|probability-multiplication|extension|For independent events the conditional probability equals the ordinary probability, so the joint probability is a product.|multiplication-rule-probability
 radical-equations|inverse-functions|related|Squaring undoes a square root, which is why solving radical equations works and why extraneous solutions must be checked.|inverse-expression
 nonlinear-intersection-count|polynomial-zeros|related|The intersections of two graphs are the zeros of the difference of their equations, and the number of zeros is bounded by the degree.|zero-multiplicity
-exponential-equations|growth-comparison|application|Finding when an exponential quantity overtakes a linear one means solving an exponential equation with logarithms.|exponential-overtakes
-sequence-sums|exponential-equations|application|Finding how many terms are needed to reach a total from a geometric sum requires solving an exponential equation.|exponential-log-solution
 scientific-notation|logarithms|related|Scientific notation writes numbers as powers of ten, and a base-ten logarithm is that exponent.|log-exponential-form
 elimination-proof|matrix-systems|application|Adding multiples of one equation to another in elimination is the row operation used to solve systems with matrices.|elimination-equivalent
 symbolic-linear-constraints|matrix-systems|application|Whether a parameter gives one, none or infinitely many solutions is decided by the same conditions that decide matrix systems.|parameter-solution-count
@@ -230,7 +234,6 @@ growth-comparison|model-validation|application|Choosing between linear and expon
 slope-proofs|tangent-construction|application|A tangent is perpendicular to the radius at the point of tangency, and perpendicular lines have slopes whose product is -1.|perpendicular-slopes
 segment-division|vectors|extension|A point that divides a segment in a ratio is the start point plus that fraction of the vector between the endpoints.|segment-partition
 dilation-properties|solid-volume-models|application|A scale factor k multiplies lengths by k and volumes by k cubed, which models scaled solids.|similar-solid-volume
-complementary-trigonometry|geometric-modeling|application|Complementary angle relations let one trig ratio find a height or distance in a modeling problem.|complementary-trig
 probability-addition|expected-value|application|Mutually exclusive outcomes add, so the probability of a set of outcomes is the sum of their probabilities in an expected value.|expected-value
 probability-multiplication|decision-strategies|application|Along a decision tree, probabilities multiply along each path to find the chance of each payoff.|multiplication-rule-probability
 permutations-combinations|theoretical-distributions|application|Counting arrangements gives the numbers of ways behind binomial and other theoretical probabilities.|combination-probability
@@ -271,11 +274,10 @@ fa-business|fa-pay|application|Include wages in the cost model and test how a co
 fa-mortgage-schedule|fa-housing|related|Compare a change in the mortgage rate with the extra cost of paying points at closing.|fa-mortgage-points
 fa-warranty-risk|aq-risk-decisions|application|Compare a guaranteed payment with the size and likelihood of a potential repair.|aq-cover
 fa-periods|fa-savings|application|Match deposit dates to the interest periods to count how many times each payment earns interest.|fa-deposit-series
-fa-price-levels|fa-retirement|application|Use a price index to estimate how much income would buy the same basket of goods in retirement.|fa-drawdown
 fa-weighted-rates|fa-investment|application|Weight each asset’s return by its share of the portfolio at the beginning of the period.|fa-portfolio
 fa-transaction-tables|fa-reports|related|Check which transactions belong in each denominator before comparing groups in a financial report.|fa-survey-weight
-fa-reports|fa-investment|related|Inspect the sample and time window behind an investment claim before comparing returns.|fa-portfolio
-fa-market-pricing|fa-price-levels|related|Compare a change in one product’s price with the change in an index for a basket of goods.|fa-stock-index
+fa-reports|fa-investment|related|Compare the return an ad promises with the returns the fund earned in each of several years.|fa-claims
+fa-market-pricing|quadratic-minimum|related|As a price rises, profit goes up and then down. The best price is at the vertex of that parabola.|fa-business-optimum
 aq-calibration|aq-study-variables|application|Check the measuring instrument before attributing small changes to a treatment.|aq-precision
 aq-matrix-applications|matrix-transformations|extension|After shifting a collection of points by addition, multiply each coordinate column by a rotation matrix.|aq-coordinate-shift
 aq-event-diagrams|aq-risk-decisions|application|Calculate the chance of a warning and use that group as the denominator when judging an alert.|aq-tree
@@ -283,22 +285,20 @@ aq-evidence-scales|statistical-report-critique|application|Check how the chosen 
 aq-cash-flows|fa-retirement|application|Test how a change in withdrawal timing affects the balance available for later expenses.|aq-drawdown
 fa-insurance|aq-risk-decisions|application|Compare a fixed premium with the size and frequency of a possible loss. Then check whether a family can cover the largest bill.|fa-policy-choice
 aq-composite-ratings|voting-methods|related|Changing a weight can reverse two scores. A voting rule can also change the winner without changing anyone’s ranking.|aq-weighted
-aq-growth-limits|pcx-rate-patterns|related|Compare changes over equal time intervals to see when growth starts to slow as a population approaches its limit.|aq-logistic
+aq-growth-limits|pcx-rate-patterns|related|Compare the gains over equal time intervals. In this model they grow until the population is half its limit, then shrink.|aq-peak
 aq-model-decisions|fa-insurance|application|A deductible changes who pays for each additional dollar of a repair. Write the cost rule on both sides of that threshold.|aq-tier
-aq-risk-decisions|fa-retirement|application|Test how long savings will last if a large unexpected expense forces an extra withdrawal.|aq-cover
 aq-survey-uncertainty|aq-study-variables|related|A narrow margin of error cannot explain why two groups differ. Check which other variables differ between the groups.|aq-margin
 aq-population-claims|aq-survey-uncertainty|extension|After checking whom a sample represents, test whether the interval around the estimate supports the claim.|aq-strata
 aq-study-variables|aq-population-claims|related|A comparison within matched pairs describes the people studied. Check how they were selected before generalizing the result.|aq-pairs
-fa-budget|discrete-feasibility|application|Test which whole numbers of purchases fit both a spending limit and a minimum order size.|fa-cash-flow
-fa-housing|fa-budget|application|Include taxes and insurance with a mortgage payment before checking how much income is left each month.|fa-equity
+fa-budget|discrete-feasibility|application|A budget buys whole lessons, not parts of one. The choices that fit are whole numbers.|fa-budget-limit
+fa-housing|fa-budget|application|Housing takes a share of each month's income. The rest of the budget must fit in what is left.|fa-debt-limit
 fa-investment|aq-composite-ratings|related|The share invested in each asset weights its return just as the importance of each criterion weights its score.|fa-portfolio
-fa-retirement|fa-investment|application|Compare how two mixes of assets change the balance available for retirement withdrawals.|fa-drawdown
-pcx-rate-patterns|pcx-log-models|extension|Equal ratios over equal intervals become equal differences when you take logarithms of the positive outputs.|pcx-rate-table
-pcx-log-models|fa-savings|application|Use logarithms to find how long a deposit growing at a fixed compound rate takes to double.|pcx-log-scale
+fa-retirement|fa-investment|application|The order of gains and losses matters once money is withdrawn. Without withdrawals it does not.|fa-drawdown
+pcx-log-models|fa-periods|application|Multiplying by the growth factor year after year shows when savings reach a goal. A logarithm finds that number of years directly.|fa-goal-year
 pcx-reciprocal-trig|rational-function-behavior|related|A zero denominator excludes an input. Compare what happens nearby for a trigonometric quotient and a quotient of polynomials.|pcx-tangent
 pcx-polar-change|pcx-implicit-curves|related|A point at fixed distance r from the origin lies on the circle x² + y² = r². Compare the two descriptions as the angle changes.|pcx-polar-distance
 pcx-implicit-curves|parametric-models|related|One equation describes a circle as a set of points. Two functions of time describe how a point travels around it.|pcx-circle
-pcx-matrix-models|graph-structure|related|Draw a directed edge for each possible transition in a matrix to see which states can be reached in one step.|pcx-transition
+graph-matrix|pcx-matrix-models|application|A table of links shows which places lead to which. Put a percent on each link and you can follow how many bikes move in each round.|pcx-transition
 aq-indirect-estimates|aq-population-claims|application|A count in a small patch predicts a population only if the patch represents the larger area.|aq-density
 fa-pay|piecewise-functions|application|The extra tax on each dollar changes at a bracket boundary. Earlier dollars keep their lower rate.|fa-deduction
 discrete-symmetry|graph-coloring|related|A rotation preserves which regions touch. A valid coloring therefore stays valid when the entire map turns.|fd-color-ring
