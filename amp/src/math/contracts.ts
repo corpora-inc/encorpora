@@ -379,9 +379,14 @@ export interface TemplateMetadata {
   /** Oldest version this generator still reproduces exactly. Defaults to
    * `version`. A stored version below it cannot be reprinted. */
   reprintsFrom?: number;
-  /** Skill id to stamp when generating below `version`, after `skillId` moved.
-   * Generators stamp the current skill; `generateProblem` restores this one. */
+  /** Skill id to stamp when generating below `skillSince`, after `skillId`
+   * moved. Generators stamp the current skill; `generateProblem` restores
+   * this one. */
   previousSkillId?: string;
+  /** First version on the current skill. Defaults to `version`. Set it when
+   * a type moves: a later version then still replays the versions since the
+   * move on the skill they were answered in. */
+  skillSince?: number;
   title: string;
   skillId: string;
   gradeBand: "K–2" | "3–5" | "6–8" | "9–12";

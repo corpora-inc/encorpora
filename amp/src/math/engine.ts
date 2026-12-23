@@ -969,7 +969,7 @@ export function generateProblem(
     if (
       !meta?.previousSkillId ||
       at == null ||
-      at >= meta.version ||
+      at >= (meta.skillSince ?? meta.version) ||
       problem.public.skillId === meta.previousSkillId
     )
       return problem;
