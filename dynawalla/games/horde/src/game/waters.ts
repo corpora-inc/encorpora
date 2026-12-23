@@ -141,7 +141,7 @@ export type Hour = { readonly says: string; readonly deep: Light; readonly glow:
 
 /** Depths cleared in a water before each of its other hours: a place known by day is met again in another light. */
 export const HOURS_AT = [7, 12] as const
-const SUNSET = { deep: [0.112, 0.046, 0.070], glow: [0.86, 0.38, 0.20] } as const
+const SUNSET = { deep: [0.148, 0.058, 0.108], glow: [0.98, 0.50, 0.28] } as const
 const NIGHT = { deep: [0.018, 0.028, 0.088], glow: [0.24, 0.34, 0.80] } as const
 const DAWN = { deep: [0.074, 0.062, 0.122], glow: [0.74, 0.56, 0.74] } as const
 const GREEN = { deep: [0.010, 0.060, 0.054], glow: [0.14, 0.66, 0.42] } as const
