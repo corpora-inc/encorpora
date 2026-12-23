@@ -8,11 +8,15 @@ export type IconName = "play" | "again" | "menu" | "close" | "home" | "next" | "
 /** A "#rrggbb" ink, thinned: what is not lit, or not won yet, is drawn in the page's own ink. */
 const tint = (ink: string, a: number) => `${ink}${Math.round(a * 255).toString(16).padStart(2, "0")}`
 
-/** A daisy in the -1..1 box with `keep` of its nine petals; `loose`: how far the next one has fallen, 0 to 1. */
-export function drawDaisy(g: G, keep: number, ink: string, loose: number | null = null): void {
+/** A daisy in the -1..1 box with `keep` of its nine petals; `loose`: how far the next one has fallen, 0 to 1; `slack`: how far the last one kept has slipped out, and holds. */
+export function drawDaisy(g: G, keep: number, ink: string, loose: number | null = null, slack = 0): void {
   for (let i = 0; i < 9; i++) {
     g.save()
     g.rotate((i * Math.PI * 2) / 9)
+    if (slack > 0 && i === keep - 1) {
+      g.translate(slack * 0.16, -slack * 0.34)
+      g.rotate(slack * 0.5)
+    }
     if (i < keep) oval(g, 0, -0.62, 0.23, 0.38, "#ffffff", 0.075)
     else oval(g, 0, -0.62, 0.23, 0.38, tint(ink, 0.12), 0.05, 0, tint(ink, 0.25))
     g.restore()

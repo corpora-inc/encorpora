@@ -153,11 +153,18 @@ test("Play leads on: mostly hills, and friends, today's hill and the walk among 
   assert.deepEqual(nextPlay(s), { mode: "friend", who: "velvet", yard: "small" }, "the friend just met")
 })
 
-test("three hills in a row with one daisy, and the next is dealt smaller; it comes back as it was dealt", () => {
+test("three hills in a row with one daisy, or one of them with two, and the next is dealt gently; it comes back as it was dealt", () => {
   const s = emptySave()
   s.day.fill(1, 0, 40)
   s.day[37] = 2
-  assert.ok(findsItLong(s, 30, false) && !findsItLong(s, 39, false) && !findsItLong(s, 2, false) && !findsItLong(s, 30, true))
+  assert.ok(findsItLong(s, 30, false) && findsItLong(s, 39, false) && !findsItLong(s, 2, false) && !findsItLong(s, 30, true))
+  s.day[38] = 2
+  assert.ok(!findsItLong(s, 39, false), "two hills with two: as ever")
+  s.day.fill(1, 0, 40)
+  s.day[37] = 3
+  assert.ok(!findsItLong(s, 39, false), "one with three: as ever")
+  s.day[37] = 0
+  assert.ok(!findsItLong(s, 39, false), "and never by a hill not played")
   const ref = { mode: "hill", index: 46, moon: false, seed: 3, gentle: true } as const
   keepGame(s, { ref, game: new Game((HILLS[3] as (typeof HILLS)[number]).setup).toData(), mind: null })
   assert.deepEqual(readSave(JSON.parse(JSON.stringify(s))).kept[0]?.ref, ref)
