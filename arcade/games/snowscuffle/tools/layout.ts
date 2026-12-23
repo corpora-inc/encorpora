@@ -66,6 +66,8 @@ await walkGame({ dir: new URL("..", import.meta.url), name: "layout", query: "re
   await w.tap(".menu-btn")
   await w.see(".sheet:not([hidden])")
   await w.sweep("menu")
+  // On a phone on its side the lesson stands beside the buttons, and the card is well inside the frame.
+  await w.check("the menu leaves room round it", (await w.read<number>('Math.min(document.querySelector(".sheet-card").getBoundingClientRect().top, innerHeight - document.querySelector(".sheet-card").getBoundingClientRect().bottom)')) >= 8)
   await w.key("Escape")
   await w.test("T.win()")
   await w.see(".round-card")

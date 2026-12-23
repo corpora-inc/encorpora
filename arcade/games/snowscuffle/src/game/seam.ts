@@ -119,6 +119,8 @@ export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.j
   leave(round: Scuffle): void {
     if (round.over !== null) return
     this.bank(round)
+    // Where they were is kept too, with nothing hit.
+    void this.store()
     this.endRound(round.score)
   }
 

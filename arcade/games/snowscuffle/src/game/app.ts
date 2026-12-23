@@ -329,12 +329,12 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     const size = sizeOf(s.packed)
     const back = s.packing ? (aim ? 0.35 + 0.65 * Math.min(1, Math.hypot(aim.x, aim.y) / 90) : 0.3) : 0
     const crouch = 1 - s.up
-    // Down behind the wall, and not below it: the snow in front hides what is under its foot.
+    // Down behind the wall till only the ears show, and not below it: the snow in front hides what is under its foot.
     g.save()
     g.beginPath()
     g.rect(-50, -50, view.w + 100, py(0) + 50)
     g.clip()
-    at(g, view, CHILD_X + Math.sin(empty * 40) * empty * 2, -crouch * 9.5 * big, () => drawChild(g, shape(), hat(), { back, after: threw < 0.22 ? 1 : 0, snowy: Math.min(1, s.snowy * 2), t: time, ball: s.packing && s.pile >= 1 ? RADIUS[size] * (1 + 0.08 * Math.sin(time * 9)) : 0, look: 1, blink: blinks(7) }), big)
+    at(g, view, CHILD_X + Math.sin(empty * 40) * empty * 2, -crouch * (18 * big - 11.5), () => drawChild(g, shape(), hat(), { back, after: threw < 0.22 ? 1 : 0, snowy: Math.min(1, s.snowy * 2), t: time, ball: s.packing && s.pile >= 1 ? RADIUS[size] * (1 + 0.08 * Math.sin(time * 9)) : 0, look: 1, blink: blinks(7) }), big)
     g.restore()
     at(g, view, 15.5, 0, () => {
       drawWall(g, 15, 9, light)
