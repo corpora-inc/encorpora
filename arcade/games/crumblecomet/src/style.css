@@ -295,7 +295,7 @@ button:active:not(:disabled) {
   background: none;
 }
 /* A look's picture is as big as its shelf's card on the shelf, and no bigger than its neighbour here. */
-.news-row .icon {
+.news-row canvas {
   --s: 58px;
 }
 .round-card:not(.still) .won-bun > .icon {
@@ -350,7 +350,7 @@ button:active:not(:disabled) {
   .short .round-card .card-wall {
     --s: 56px;
   }
-  .short .news-row .icon,
+  .short .news-row canvas,
   .short .round-card .won-bun > .icon {
     --s: 44px;
   }
@@ -436,10 +436,11 @@ button:active:not(:disabled) {
 .wall-art {
   max-width: 100%;
 }
-/* As big as the tile lets it be; its square has a fifth of nothing over and under the wall. */
+/* As big as the tile lets it be; its square has a fifth of nothing over and under the wall, which is cut away. */
 .level > .wall-art {
   --s: min(82cqw, calc((100cqh - 42px) * 1.5), 210px);
-  margin-block: calc(var(--s) * -0.17);
+  height: calc(var(--s) * 0.64);
+  object-fit: cover;
 }
 .wall-words {
   display: flex;
