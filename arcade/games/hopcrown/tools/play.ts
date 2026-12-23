@@ -133,33 +133,21 @@ try {
   await inGame("hopcrownTest.pilot = null")
   said("held in the middle of a hop, then on")
 
-  // Every outcome of a problem, for both offers.
+  // Losing on purpose.
   const lose = async () => {
     await inGame("hopcrownTest.quick = true; hopcrownTest.pilot = 'lose'")
     await game().waitForSelector(".result .card", { timeout: 90_000 })
     await inGame("hopcrownTest.quick = false; hopcrownTest.pilot = null")
   }
-  for (const outcome of ["declined", "unavailable", "incorrect", "correct"]) {
-    await inGame("hopcrownTest.run(5, 26)")
-    await lose()
-    await game().waitForSelector(".card .offer")
-    await hostDo(`set({ next: "${outcome}" })`)
-    await mark()
-    await game().click(".card .offer", { force: true })
-    if (outcome === "correct" || outcome === "incorrect") await game().waitForSelector(".moment-card")
-    await page.waitForTimeout(2200)
-    const s = await state()
-    const open = await game().$$eval(".screen:not([hidden]) button:not(:disabled)", (l: Element[]) => l.length)
-    if (outcome === "correct") assert.equal(s.screen, "play")
-    else {
-      assert.equal(s.screen, "result")
-      assert.ok(open > 0)
-      assert.equal(await game().$$eval(".run-end", (l: Element[]) => l.length), outcome === "incorrect" ? 1 : 0)
-      assert.equal(await game().$$eval(".card .offer", (l: Element[]) => l.length), outcome === "incorrect" ? 0 : 1, `${outcome}: the offer`)
-      if (outcome !== "incorrect") assert.ok(await marked(), `${outcome}: the card was not drawn again`)
-    }
-    said(`a second try, ${outcome}`)
-  }
+  // A bend lost is played again, the very same, and nothing is asked for it.
+  await inGame("hopcrownTest.run(5, 26)")
+  await lose()
+  await page.waitForTimeout(500)
+  await game().click(".card .primary", { force: true })
+  assert.equal((await state()).screen, "play")
+  assert.equal(await game().$eval(".chip", (e: Element) => e.textContent), "Bend 26")
+  assert.equal(times(await log(), '"problem.ask"'), 0)
+  said("a lost bend again, free")
   for (const outcome of ["declined", "unavailable", "incorrect", "correct"]) {
     let offered = false
     for (let i = 0; i < 4 && !offered; i++) {

@@ -1794,3 +1794,9 @@ button:disabled {
 .wide.short .coming .portrait {
   --s: 36px;
 }
+
+.furthest {
+  font-weight: 600;
+  font-size: 16px;
+  color: var(--soft);
+}

@@ -3,6 +3,7 @@
 // ways an adult can set points and problems.
 
 import assert from "node:assert/strict"
+import { readFileSync } from "node:fs"
 import { test } from "node:test"
 
 import type { Arcade, ArcadeEvents, Json, LoadResult, ProblemResult, SpendResult, StoreResult } from "../../../../kit/src/index.ts"
@@ -396,8 +397,13 @@ test("an upstream run keeps its furthest bend, and a bend lost does not count", 
   seam.finishRun(2)
   assert.equal(seam.save.up.best, 2)
   assert.equal(seam.save.up.runs, 1)
-  assert.deepEqual(of("round.end").map((c) => c.input), [1, 2, 2])
+  assert.deepEqual(of("round.end").map((c) => c.input), [1, 1, 0], "one for a bend passed")
   assert.deepEqual(of("report").at(-1)?.input, { name: "upstream", bends: 2 })
+})
+
+test("the only problem ever asked is the bud's: playing a bend again, or anything else, needs none", () => {
+  const manifest = JSON.parse(readFileSync(new URL("../../game.json", import.meta.url), "utf8")) as { problems: string[] }
+  assert.deepEqual(manifest.problems, ["chest"])
 })
 
 test("after time is up no round begins and nothing is reported", async () => {
@@ -448,8 +454,7 @@ test("no offer with problems off, in grace, or after time is up", async () => {
     for (let i = 0; i < BUD_EVERY; i++) playOne(seam)
     if (setup === "over") state.over = true
     assert.equal(seam.offerBud(), null, setup)
-    assert.equal(seam.canRevive(false), false, setup)
-    assert.equal(await seam.ask("revive"), null, setup)
+    assert.equal(await seam.ask("chest"), null, setup)
   }
 })
 
@@ -501,22 +506,11 @@ test("a bud missed is spent with no gift; declined or unavailable it stays on of
   )
 })
 
-test("a second try at a bend is offered once a run, and every outcome comes back", async () => {
-  const { seam, answers } = await ready()
-  assert.equal(seam.canRevive(false), true)
-  assert.equal(seam.canRevive(true), false)
-  for (const outcome of ["correct", "incorrect", "declined", "unavailable"] as const) {
-    answers.ask.push({ outcome, secondsAdded: outcome === "correct" ? 30 : 0 })
-    const answer = await seam.ask("revive")
-    assert.equal(answer?.outcome, outcome)
-    assert.equal(answer?.secondsAdded, outcome === "correct" ? 30 : 0)
-  }
-})
-
 test("a problem that throws is logged and read as unavailable", async () => {
   const { seam, answers } = await ready()
+  toBud(seam)
   answers.ask.push(new Error("the host went away"))
-  const { value, logged } = await quietly(() => seam.ask("revive"))
+  const { value, logged } = await quietly(() => seam.ask("chest"))
   assert.equal(value?.outcome, "unavailable")
   assert.equal(logged, 1)
 })
@@ -598,7 +592,6 @@ for (const wallet of [true, false]) {
           assert.equal(offers.filter(Boolean).length, problems ? 4 : 0)
       if (problems) assert.equal((await seam.ask("chest"))?.outcome, "correct")
       else assert.equal(await seam.ask("chest"), null)
-      assert.equal(seam.canRevive(false), problems)
       const prices = seam.shop("crowns").filter((e) => e.price !== null)
       assert.equal(prices.length > 0, wallet)
       if (wallet) assert.equal(await seam.buy("crowns", "sun"), "bought")

@@ -10,7 +10,7 @@ import type { MatchData } from "./core/match.ts"
 
 export type Resume =
   | { mode: "match"; kind: KindId; bot: BotId; game: MatchData }
-  | { mode: "up"; seed: number; bend: number; revived: boolean; game: MatchData }
+  | { mode: "up"; seed: number; bend: number; game: MatchData }
 
 /** The save's shape. 2 added `since`; one written as 1 reads with it at nothing. */
 export const SAVE_VERSION = 2
@@ -153,7 +153,7 @@ function readResume(v: unknown): Resume | null {
   }
   if (r["mode"] === "up") {
     const bend = int(r["bend"], 9999)
-    return bend > 0 ? { mode: "up", seed: int(r["seed"], 0xffffffff), bend, revived: r["revived"] === true, game: game as unknown as MatchData } : null
+    return bend > 0 ? { mode: "up", seed: int(r["seed"], 0xffffffff), bend, game: game as unknown as MatchData } : null
   }
   return null
 }

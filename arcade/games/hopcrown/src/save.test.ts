@@ -59,7 +59,7 @@ test("days in a row, over a month's end", () => {
 })
 
 const left = (bot: BotId, moves = 2): Resume => ({ mode: "match", kind: "classic", bot, game: { f: 1, m: Array.from({ length: moves }, () => [21, 17]), h: 0, t: 0 } as unknown as MatchData })
-const river = (bend: number): Resume => ({ mode: "up", seed: 5, bend, revived: false, game: { f: 1, m: [], h: 0, t: 0 } as unknown as MatchData })
+const river = (bend: number): Resume => ({ mode: "up", seed: 5, bend, game: { f: 1, m: [], h: 0, t: 0 } as unknown as MatchData })
 
 test("a game left part way is never lost by starting another", () => {
   const s = emptySave()

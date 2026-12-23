@@ -371,6 +371,19 @@ async function main(): Promise<void> {
     await call("set", "rrrrrRrr................m.......", "classic", "moonfin")
     await playOut("lose")
     await sweep("lost")
+    // Three more, for a bud that is missed.
+    for (let i = 0; i < 2; i++) {
+      await call("set", "rrrrrRrr................m.......", "classic", "moonfin")
+      await playOut("lose")
+    }
+    await card(".card .offer")
+    await host$(`set({ next: "incorrect" })`)
+    await click(".card .offer")
+    await game().waitForSelector(".moment-card")
+    await host$("pause()")
+    await sweep("moment, missed")
+    await host$("resume()")
+    await card()
     // No pad left to hop to, with frogs still on the pond.
     await call("set", "r..m....r.R.r.rm..", "little", "mossback")
     await card()
@@ -385,16 +398,7 @@ async function main(): Promise<void> {
     await sweep("bend over")
     await call("run", 3, 26)
     await playOut("lose")
-    await card(".card .offer")
     await sweep("bend lost")
-    await host$(`set({ next: "incorrect" })`)
-    await click(".card .offer")
-    await game().waitForSelector(".moment-card")
-    await host$("pause()")
-    await sweep("moment, missed")
-    await host$("resume()")
-    await card(".run-end")
-    await sweep("run over")
 
     await host$("timeUp()")
     await game().waitForSelector(".end-card")

@@ -32,15 +32,6 @@ const TEXT: Record<Twist, string> = {
 /** The bends each rival waits at: up to and including this one. */
 const UNTIL = [1, 3, 5, 7, 9, 12, 16]
 
-/** Where a run begins again after a loss: the first bend of the rival who won it, and every fourth past the last of them. */
-export function campOf(n: number): number {
-  const top = UNTIL[UNTIL.length - 1] as number
-  if (n > top) return n - ((n - top - 1) % 4)
-  let camp = 1
-  for (const u of UNTIL) if (u < n) camp = u + 1
-  return camp
-}
-
 export function bendAt(seed: number, n: number): Bend {
   const at = UNTIL.findIndex((u) => n <= u)
   const bot = BOTS[at < 0 ? BOTS.length - 1 : at] as Bot

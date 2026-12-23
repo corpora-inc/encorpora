@@ -9,7 +9,7 @@ import { Match } from "../src/core/match.ts"
 import { botPlayer, type Child, childPlayer, type Player } from "../src/core/players.ts"
 import { movesFor, play, type Rules, type Side } from "../src/core/rules.ts"
 import { hashSeed, Rng } from "../src/core/rng.ts"
-import { bendAt, campOf } from "../src/core/upstream.ts"
+import { bendAt } from "../src/core/upstream.ts"
 import { Seam } from "../src/game/seam.ts"
 import { flowersOf, kindOpen, type SaveData, today } from "../src/save.ts"
 import { haveKeys, ITEMS, itemKey, nextUp, openRivals } from "../src/wardrobe.ts"
@@ -98,8 +98,8 @@ export function career(child: Child, seed: number, sessions: number): Career {
     const wants = KINDS.filter((k) => kindOpen(save, k.id)).flatMap((kind) => openRivals(save).filter((id) => flowersOf(save, kind.id, id) !== 7).map((id) => ({ kind, bot: botOf(id) as Bot })))
     const pick = rng.pick(wants.length > 0 ? wants : [{ kind: KINDS[1] as Kind, bot: BOTS[0] as Bot }])
     game(pick.kind, pick.bot)
-    // One game up the river, from the camp.
-    const bend = bendAt(seed * 1000 + session, save.up.best % 2 === 0 ? campOf(save.up.best + 1) : save.up.best + 1)
+    // One game up the river, at the first bend not yet passed.
+    const bend = bendAt(seed * 1000 + session, save.up.best + 1)
     seam.finishBend(playOne(bend.rules, bend.bot, 1, 0, me, bend.start), bend.n, bend.bot)
     for (let p = 0; p < 2; p++) {
       const at = Array.from({ length: 64 }, (_, i) => i).find((i) => !save.puz.includes(i))

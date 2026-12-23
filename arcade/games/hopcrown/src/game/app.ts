@@ -20,7 +20,7 @@ import { CHAPTER_SIZE, CHAPTERS, type Daily, dailyFinder, type Puzzle, PuzzlePla
 import { AMERICAN, type Board, crowns, type Move, movesFor, play, readBoard, type Side } from "../core/rules.ts"
 import { Rng } from "../core/rng.ts"
 import { Search } from "../core/search.ts"
-import { type Bend, bendAt, campOf } from "../core/upstream.ts"
+import { type Bend, bendAt } from "../core/upstream.ts"
 import { flowerKey, flowers, flowersOf, kindOpen, leftAt, type Resume, resumeKey, today } from "../save.ts"
 import { type Earn, type Item, nextUp, openRivals, progress, SHELVES, type Shelf } from "../wardrobe.ts"
 import { BoardView, type Looks } from "./board.ts"
@@ -42,7 +42,7 @@ type Screen = "home" | "rivals" | "puzzles" | "looks" | "feats" | "play" | "resu
 
 type Current =
   | { mode: "match"; kind: Kind; bot: Bot }
-  | { mode: "up"; seed: number; bend: Bend; revived: boolean }
+  | { mode: "up"; seed: number; bend: Bend }
   | { mode: "puzzle"; puzzle: Puzzle; book: number | null; day: string | null }
 
 /** Seconds as a clock: 75 → "1:15". */
@@ -519,15 +519,21 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
     beginMatch({ mode: "match", kind, bot }, new Match(rulesOf(kind, seam.save.must), first), true)
   }
 
-  const startBend = (seed: number, n: number, revived: boolean) => {
+  const startBend = (seed: number, n: number) => {
     const bend = bendAt(seed, n)
-    beginMatch({ mode: "up", seed, bend, revived }, new Match(bend.rules, 1, bend.start), true)
+    beginMatch({ mode: "up", seed, bend }, new Match(bend.rules, 1, bend.start), true)
   }
-  /** A new run: from the last camp, where the rival who won waits; or from the furthest camp reached. */
+  /** The furthest bend passed when this stretch of the river began. */
   let furthestBefore = 0
-  const startRun = (from = campOf(seam.save.up.best + 1)) => {
+  /** Up the river again: at the first bend not yet passed. */
+  const startRun = () => {
     furthestBefore = seam.save.up.best
-    startBend((Date.now() % 1_000_000) + 1, from, false)
+    startBend((Date.now() % 1_000_000) + 1, seam.save.up.best + 1)
+  }
+  /** The very bend that was lost, once more: free, always. */
+  const tryBend = (c: Extract<Current, { mode: "up" }>) => {
+    furthestBefore = seam.save.up.best
+    startBend(c.seed, c.bend.n)
   }
 
   const startPuzzle = (p: Puzzle, book: number | null, day: string | null) => {
@@ -573,7 +579,7 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
     const bend = bendAt(r.seed, r.bend)
     const m = Match.from(bend.rules, r.game)
     if (!m || m.over) return false
-    beginMatch({ mode: "up", seed: r.seed, bend, revived: r.revived }, m, false)
+    beginMatch({ mode: "up", seed: r.seed, bend }, m, false)
     return true
   }
 
@@ -581,7 +587,7 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
     if (!match || !current || match.over) return
     const game = match.toData()
     if (current.mode === "match") seam.keepResume({ mode: "match", kind: current.kind.id, bot: current.bot.id, game })
-    else if (current.mode === "up") seam.keepResume({ mode: "up", seed: current.seed, bend: current.bend.n, revived: current.revived, game })
+    else if (current.mode === "up") seam.keepResume({ mode: "up", seed: current.seed, bend: current.bend.n, game })
   }
 
   /** The game left part way against this rival here, or a new one. */
@@ -1046,7 +1052,7 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
     // Between bends the next one is what is saved.
     if (match.over.winner !== -1) {
       const next = bendAt(current.seed, current.bend.n + 1)
-      seam.keepResume({ mode: "up", seed: current.seed, bend: next.n, revived: current.revived, game: new Match(next.rules, 1, next.start).toData() })
+      seam.keepResume({ mode: "up", seed: current.seed, bend: next.n, game: new Match(next.rules, 1, next.start).toData() })
     }
     return haul
   }
@@ -1109,8 +1115,7 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
       const c = [theme().bloom[0], theme().bloom[1], "#ffe24d", "#ffffff"]
       for (const [i, x] of [0.2, 0.8, 0.5].entries()) later(0.1 + i * 0.28, () => fx.burst(i === 2 ? "star" : "petal", b.x + b.w * x, b.y + b.h * 0.45, layout.cell * 1.3, 26, c))
     }
-    // A lost bend has an offer of its own; the bud waits for the next card.
-    if (current.mode !== "up" || match?.over?.winner !== -1) seam.offerBud()
+    seam.offerBud()
     later(SONG + (match?.over?.why === "stuck" ? WHY : 0), () => showCard(true))
   }
 
@@ -1141,36 +1146,12 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
     showMoment(answer, () => showCard(false))
   }
 
-  async function takeTry(): Promise<void> {
-    const c = current
-    if (c?.mode !== "up") return
-    const answer = await seam.ask("revive")
-    if (arcade.over || current !== c) return
-    if (!answer || answer.outcome === "declined" || answer.outcome === "unavailable") {
-      syncOffer()
-      return
-    }
-    if (answer.outcome === "correct") {
-      // Kept at once: time running out on the card that says so does not take the try away.
-      const again = bendAt(c.seed, c.bend.n)
-      seam.keepResume({ mode: "up", seed: c.seed, bend: again.n, revived: true, game: new Match(again.rules, 1, again.start).toData() })
-    }
-    showMoment(answer, () => {
-      if (arcade.over) return
-      if (answer.outcome === "correct") startBend(c.seed, c.bend.n, true)
-      else {
-        c.revived = true
-        showRunEnd()
-      }
-    })
-  }
-
   /** What a problem's answer meant, in the pond's own way: a second, then on. A tap skips it. */
   function showMoment(answer: OfferAnswer, then: () => void): void {
     const good = answer.outcome === "correct"
     if (good) sound.good()
     else sound.soft()
-    const word = answer.kind === "revive" ? (good ? "Hop back in!" : "The river rests.") : good ? "It opened!" : "The bud stays shut."
+    const word = good ? "It opened!" : "The bud stays shut."
     const art = icon(132, (c, s) => {
       if (answer.kind === "chest" && answer.gift) paintItem(c, answer.gift, s / 2, s / 2, s * 0.4)
       else if (answer.kind === "chest") {
@@ -1425,7 +1406,7 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
     if (!c) return
     seam.endRound(0)
     if (c.mode === "match") startMatch(c.kind, c.bot)
-    else if (c.mode === "up") startRun(campOf(c.bend.n))
+    else if (c.mode === "up") tryBend(c)
     else startPuzzle(c.puzzle, c.book, c.day)
   }
 
@@ -1741,11 +1722,15 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
       ]
     } else if (c.mode === "up" && match) {
       if (match.over?.winner === -1) {
-        if (!seam.canRevive(c.revived)) {
-          showRunEnd()
-          return
-        }
-        body = [h("div", { class: "big-n", text: `Bend ${c.bend.n}` }), news, h("button", { class: "offer", on: () => void takeTry() }, svg("again", 28), h("span", { text: "One more try" })), icons(main("Done", "check", () => showRunEnd()))]
+        const { best } = seam.save.up
+        if (fresh) seam.finishRun(c.bend.n - 1)
+        body = [
+          h("div", { class: "big-n", text: `Bend ${c.bend.n}` }),
+          h("div", { class: "furthest", text: best > furthestBefore ? "The furthest you have been!" : best > 0 ? `Furthest passed: bend ${best}` : "The river goes on and on." }),
+          news,
+          offer,
+          icons(roundBtn("home", "Home", () => leave("home")), main("Again", "again", () => tryBend(c))),
+        ]
       } else {
         const next = bendAt(c.seed, c.bend.n + 1)
         body = [
@@ -1755,7 +1740,7 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
           offer,
           icons(
             roundBtn("home", "Home", () => leave("home")),
-            main("Next bend", "next", () => startBend(c.seed, c.bend.n + 1, c.revived)),
+            main("Next bend", "next", () => startBend(c.seed, c.bend.n + 1)),
           ),
         ]
       }
@@ -1775,26 +1760,6 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
     const w = match?.over?.winner ?? 1
     setScreen("result", h("div", { class: `card${still ? " still" : ""}` }, h("div", { class: "card-face" }, portrait(captainId(), 96, w === 1 ? (c.mode === "puzzle" ? "happy" : "wow") : "happy")), h("div", { class: "card-words", text: shown.words }), shown.why ? h("div", { class: "why" }, pictureOf(shown.why.picture, 60, shown.why.lost), h("span", { text: shown.why.text })) : null, h("div", { class: `card-line${shown.why ? " said" : ""}`, text: `“${shown.line}”` }), ...body))
     if (fresh && w === 1 && c.mode === "match") for (const [i, b] of [1, 2, 4].entries()) if (shown.haul.bits & b) later(0.2 + i * 0.2, () => sound.flower(i))
-  }
-
-  function showRunEnd(): void {
-    const c = current
-    if (c?.mode !== "up") return
-    const passed = c.bend.n - 1
-    const best = seam.save.up.best
-    seam.finishRun(passed)
-    setScreen(
-      "result",
-      h(
-        "div",
-        { class: "card still run-end" },
-        h("div", { class: "card-face" }, portrait(c.bend.bot.id, 96, "happy")),
-        h("div", { class: "card-words", text: `Bend ${c.bend.n}` }),
-        h("div", { class: "card-line", text: best > furthestBefore ? "The furthest you have been!" : best > 0 ? `Furthest passed: bend ${best}` : "The river goes on and on." }),
-        card ? NEW(card.haul, null) : null,
-        h("div", { class: "actions" }, h("button", { class: "secondary round", label: "Home", on: () => leave("home") }, svg("home", 24)), h("button", { class: "primary", on: () => startRun(campOf(c.bend.n)) }, h("span", { text: "Again" }), svg("again", 22))),
-      ),
-    )
   }
 
   function showEnd(): void {
@@ -1945,7 +1910,7 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
   holder.hopcrownTest = test
   test.relayout = () => resize()
   test.state = () => ({ screen, turn: match?.turn ?? null, over: match?.over ?? null, moves: match?.log.length ?? 0, busy: view.busy, thinking: thought !== null, ending, mode: current?.mode ?? null, feats: featPage })
-  test.run = (seed, bend) => startBend(seed, bend, false)
+  test.run = (seed, bend) => startBend(seed, bend)
   test.play = (kind, bot) => startMatch(kindOf(kind) as Kind, botOf(bot) as Bot)
   test.set = (board, kind, bot) => {
     const k = kindOf(kind) as Kind

@@ -12,7 +12,7 @@
 //     No spend is offered where saves are not kept.
 //   * Nothing is stored before the load resolves; the revision never goes down.
 //   * Problems are asked only at a pause: a lotus bud on the card after a game
-//     and a second try at a bend that was lost. Playing any game again never
+//     Playing any game again never
 //     needs one. An offer not taken stays; nothing is reported after time-up.
 
 import type { Arcade, Json, ProblemOutcome } from "../../../../kit/src/index.ts"
@@ -24,7 +24,7 @@ import type { Match } from "../core/match.ts"
 import { adopt, emptySave, flowerKey, flowersOf, markEnded, mergeSaves, park, readSave, recordDaily, type Resume, type SaveData, unpark } from "../save.ts"
 import { findItem, freeItem, has, haveKeys, type Item, ITEMS, itemKey, nextGift, type Shelf } from "../wardrobe.ts"
 
-export type Offer = "chest" | "revive"
+export type Offer = "chest"
 
 /** Games (or as many puzzles as `PUZZLES_A_GAME` each) between lotus buds, over as many visits as they take. */
 export const BUD_EVERY = 3
@@ -343,7 +343,7 @@ export class Seam {
     this.visit.games += 1
     if (match.over?.winner === 1) this.visit.wins += 1
     if (passed) this.visit.bends = Math.max(this.visit.bends, n)
-    this.endRound(passed ? n : n - 1)
+    this.endRound(passed ? 1 : 0)
     this.count(PUZZLES_A_GAME)
     return out
   }
@@ -402,11 +402,6 @@ export class Seam {
     if (!this.canAsk || this.save.since < BUD_EVERY * PUZZLES_A_GAME || !nextGift(this.save, this.owned())) return null
     this.pending = "chest"
     return "chest"
-  }
-
-  /** A bend lost: whether another try can be offered (once a run). */
-  canRevive(revived: boolean): boolean {
-    return this.canAsk && !revived
   }
 
   dropOffer(): void {

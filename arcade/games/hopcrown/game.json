@@ -32,8 +32,7 @@
   "stage": "internal",
   "orientation": "any",
   "problems": [
-    "chest",
-    "revive"
+    "chest"
   ],
   "skus": {
     "frog-lemon": {
@@ -192,8 +191,7 @@
       "reason": {
         "type": "enum",
         "values": [
-          "chest",
-          "revive"
+          "chest"
         ]
       },
       "outcome": {
@@ -212,5 +210,6 @@
     "image": "media/card.webp"
   },
   "burn": "standard",
-  "pilot": true
+  "pilot": true,
+  "music": true
 }

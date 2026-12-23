@@ -122,9 +122,8 @@ a win with no hint and no take-back. 216 in all.
 
 - **Upstream**: a run of short games on the Little Pond, each bend with its
   own turn (rocks, four frogs each, a crown to start with, and so on) and
-  rivals that get sharper. It ends when a game is lost. A draw passes. The next
-  run is free and begins from the camp: the first bend of the rival who won,
-  never more than three back.
+  rivals that get sharper. A draw passes. A bend that is lost is played again,
+  the very same one, free; and the river waits at the first bend not yet passed.
 - **Puzzles**: eight chapters of eight. "Win in 2" and the like, each proven:
   whatever the rival answers there is a win in that many moves, no faster
   one, and exactly one first move that does it. Any move that still wins in
@@ -163,14 +162,13 @@ new in the very first. Upstream and the daily puzzle do not run out.
 ## The seam with AMP
 
 - **Rounds**: a game is a round, scored by its flowers (0 to 3). A bend is a
-  round, scored by the furthest bend passed. A puzzle is a round, scored 1. Left
+  round, scored 1 if it is passed. A puzzle is a round, scored 1. Left
   part way, a round ends with 0 and the game stays saved.
 - **Problems**: `chest` is a lotus bud on the card after every third game (won
   or lost; three puzzles count as one): solved, it gives the next look, worn
-  at once. `revive` is one more try at a bend that was lost, once a run; a
-  new run is always free. Each answer gets about a second and a half of the
-  game's own ("It opened!", "The bud stays shut.", "Hop back in!", "The river
-  rests."), which a tap skips. The count of games toward a bud is in the save, so
+  at once. It is the only problem the game asks: playing
+  anything again, a lost bend too, is free. Each answer gets about a second and a half of the
+  game's own ("It opened!", "The bud stays shut."), which a tap skips. The count of games toward a bud is in the save, so
   one game a visit reaches it. Time the host added shows as time. Declined or
   unavailable, the same card is still there, not drawn again, with the offer only
   while it can be taken.
