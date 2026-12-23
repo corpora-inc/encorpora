@@ -591,7 +591,7 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
       const on = nextStage()
       if (on) {
         seam.reached(on.pairs)
-        seam.keep({ ref: on, game: new Game(walkSetup(on.seed, on.stage, on.lanterns)).toData(), mind: null })
+        seam.keep({ ref: on, game: { ...new Game(walkSetup(on.seed, on.stage, on.lanterns)).toData(), relit: game.relit }, mind: null })
       } else record()
       view.interactive = false
       if (!on) nodSays("full")
@@ -599,8 +599,7 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
       waits.after(finishIn, finish, "finish")
     } else if (t.over === "dark") {
       view.interactive = false
-      seam.reached(current.ref.mode === "walk" ? current.ref.pairs + game.found : 0)
-      seam.forget(current.ref)
+      record()
       finishIn = MISS_S + 0.1
       waits.after(finishIn, showDark, "finish")
     } else {
@@ -690,6 +689,13 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
     const c = current
     seam.held = true
     seam.forget(c.ref)
+    if (c.ref.mode === "walk") {
+      const pairs = c.ref.pairs + g.found
+      const r = seam.finishWalk(pairs, c.ref.was)
+      errandsMet.push(...r.errands)
+      won = { kind: "walk", pairs, best: r.best }
+      return
+    }
     if (c.friend && c.ref.mode === "friend") {
       const r = seam.finishMatch(c.friend.id, c.ref.yard, g.scores[0], g.scores[1])
       errandsMet.push(...r.errands)
@@ -887,13 +893,11 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
   const paleLantern = (size = 40) => ic("lantern-off", size)
 
   function endWalk(): void {
-    if (!game || current?.ref.mode !== "walk") return
-    const pairs = current.ref.pairs + game.found
-    const r = seam.finishWalk(pairs, current.ref.was)
-    errandsMet.push(...r.errands)
-    if (r.best) sound.win()
+    if (won?.kind !== "walk") return
+    seam.close()
+    if (won.best) sound.win()
     else sound.rest()
-    showCard({ kind: "walk", pairs, best: r.best })
+    showCard(won)
   }
 
   // ─── After a problem ───────────────────────────────────────────────────────
@@ -904,6 +908,8 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
     const answer = seam.ask(kind, {
       right: () => {
         game?.relight(RELIT)
+        won = null
+        seam.reopen()
         keep()
       },
       wrong: () => {
@@ -971,7 +977,7 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
       if (answer.kind === "revive") for (let i = 0; i < RELIT; i++) sound.light(i)
       else sound.good()
     } else sound.soft()
-    const word = answer.kind === "revive" ? (good ? "Light!" : "Moonlight will do") : good ? (answer.gift ? "A present!" : "Two flowers!") : "It stays wrapped"
+    const word = answer.kind === "revive" ? (good ? "Light!" : "Moonlight will do") : good ? (answer.gift ? "A present!" : "Two flowers!") : "Another will come"
     const art =
       answer.kind === "revive"
         ? h("div", { class: "lantern-row lit" }, ...(good ? Array.from({ length: RELIT }, () => ic("lantern", 64)) : [nightMoon(112)]))
@@ -1735,10 +1741,9 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
         seam.endRound(current.ref.mode === "walk" ? current.ref.pairs + game.found : 0)
       } else if (game?.over && current && shell.name === "play") {
         // Finished as the time ran out: it still counts, and was kept as it was shown.
-        if (current.ref.mode !== "walk") seam.close()
-        else if (game.over === "done") seam.walkWaits(current.ref.pairs + game.found, game.slips > 0)
-        else seam.finishWalk(current.ref.pairs + game.found, current.ref.was)
-      } else if (game?.over === "dark" && current?.ref.mode === "walk" && seam.inRound) seam.finishWalk(current.ref.pairs + game.found, current.ref.was)
+        if (current.ref.mode === "walk" && game.over === "done") seam.walkWaits(current.ref.pairs + game.found, game.slips > 0)
+        else seam.close()
+      } else if (game?.over === "dark" && current?.ref.mode === "walk" && seam.inRound) seam.close()
       else seam.endRound(0)
       view.interactive = false
       view.paw = null

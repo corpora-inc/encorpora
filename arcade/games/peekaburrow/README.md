@@ -140,11 +140,11 @@ How often each simulated child wins against each friend, on the small hill of 12
 - **Rounds**: a hill, today's hill, a match and a whole walk are each one
   round, scored by daisies, daisies, pairs found and pairs found.
 - **Problems**: `chest` is the parcel on the card after three hills,
-  counted over visits; it waits there until it is opened.
+  counted over visits; it waits there until it is asked for, and either answer begins the count again.
   `revive` lights three lanterns again when a walk's are out, once a walk.
   Neither is asked with a door open. Every answer gets about a second of the
   game's own card, which a tap skips, then play goes on: "A present!", "Two
-  flowers!", "It stays wrapped", "Light!", "Moonlight will do". Declined or
+  flowers!", "Another will come", "Light!", "Moonlight will do". Declined or
   unavailable, the card the child chose from comes back, the offer on it only
   while `problems.available` is true.
 - **Clock**: none when `settings.hostClock`; otherwise a small one in the bar.
@@ -183,7 +183,7 @@ leaves the hill in sight.
 **The score** is Under the Hill (`arcade/parts/music/scores/peekaburrow.ts`): seven equal
 steps, a highlife bell, balafon and thumb piano, and three knocks from under the ground. It
 begins nearly bare, and each home filled brings a player in; the last pair and the last
-lantern thin it. Each world has its own ground, and night another. Each of the folk is a drum
+lantern thin it. There are three grounds for the worlds by day, and one for night. Each of the folk is a drum
 with its own voice, each thing a note of what it is made of, the same behind both of its
 doors. `mood.ts` works out what the play feels like, in one place; `sound.ts` tells the score.
 

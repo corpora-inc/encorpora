@@ -487,3 +487,18 @@ test("a win takes back one step of a friend's easing, not all of it", async () =
   for (let i = 0; i < 4; i++) seam.finishMatch("clover", "small", 4, 2)
   assert.equal(run(), 0)
 })
+
+test("a walk whose lanterns go out is kept as ended there and then; lit again, its round goes on", async () => {
+  const { seam, of } = await ready()
+  seam.save.day.fill(1, 0, 8)
+  seam.save.errands[0] = { k: "walk", need: 8, have: 0, who: 0 }
+  seam.beginRound()
+  seam.held = true
+  seam.finishWalk(9, 0)
+  assert.deepEqual([seam.save.walk, seam.save.plays], [{ best: 9, walks: 1 }, 1], "should the page go away now")
+  assert.equal(of("round.end").length, 0)
+  seam.reopen()
+  assert.equal(seam.inRound, true)
+  seam.finishWalk(14, 0)
+  assert.deepEqual(of("round.end").map((c) => c.input), [14], "one round, with all of it")
+})

@@ -134,6 +134,11 @@ export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.j
     this.due = score
     if (!this.held) this.close()
   }
+  /** Lit again: the round that was to end goes on. */
+  reopen(): void {
+    this.held = false
+    this.due = null
+  }
   close(): void {
     this.held = false
     if (this.due !== null) this.endRound(this.due)
@@ -197,7 +202,7 @@ export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.j
     this.save.plays += 1
     this.turn()
     this.report("walk", { pairs: Math.min(100_000, pairs) })
-    this.endRound(pairs)
+    this.ended(pairs)
     return { best, errands }
   }
 
