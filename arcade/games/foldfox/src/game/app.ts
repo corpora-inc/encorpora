@@ -411,20 +411,22 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
     return c
   }
   const pieceFace = (piece: Piece, size = 44): HTMLElement => {
-    const l = seam.look()
-    if (piece.shelf === "animals") return preview(piece.id as SceneLook["animal"], paperLook(piece.id as SceneLook["animal"], l.paper), size)
+    // Each animal in its own colours: a paper over them all would make them one another.
+    if (piece.shelf === "animals") return preview(piece.id as SceneLook["animal"], paperLook(piece.id as SceneLook["animal"], "own"), size)
     return piece.shelf === "papers" ? paperFace(piece.id) : piece.shelf === "trails" ? trailFace(piece.id) : palFace(piece.id)
   }
   const paperFace = (id: string) => h("span", { class: `paper-chip ${id}` })
 
   /** Pieces a shelf shows at once here; the rest are a page away, never a scroll. */
   function shelfRoom(): number {
-    const safe = arcade.settings.safeArea
-    const w = window.innerWidth - safe.left - safe.right - 24
-    const tall = window.innerHeight - safe.top - safe.bottom
+    // The insets the page is laid out with.
+    const css = getComputedStyle(document.documentElement)
+    const inset = (side: string) => Number.parseFloat(css.getPropertyValue(`--arcade-safe-${side}`)) || 0
+    const w = window.innerWidth - inset("left") - inset("right") - 24
+    const tall = window.innerHeight - inset("top") - inset("bottom")
     if (w >= 700 && tall >= 560) return Math.max(6, Math.floor((Math.min(w, 860) + 12) / 124) * Math.max(1, Math.floor((tall - 360) / 144)))
     if (tall <= 460) return Math.max(4, Math.floor((w - 150) / 90) * Math.max(1, Math.floor((tall - 84) / 76)))
-    return Math.max(3, Math.floor((w + 8) / 100) * Math.max(1, Math.floor((tall - 285) / 106)))
+    return Math.max(3, Math.floor((w + 8) / 100) * Math.max(1, Math.floor((tall - 288) / 112)))
   }
   let page = 0
 

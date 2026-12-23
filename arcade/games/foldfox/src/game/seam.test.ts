@@ -724,3 +724,11 @@ test("nothing in a full save is lost over two visits, however the host answers",
   assert.deepEqual(saveFaults(SAVE, full), [])
   assert.deepEqual(await twoVisits(full, (arcade) => new Seam(arcade, { wait: instantWaits().wait })), full)
 })
+
+test("a new animal is first worn in its own colours, and the next paper goes over them", async () => {
+  const { seam } = await ready({ wallet: false, problems: false })
+  seam.save.got = ["papers:sky", "animals:frog"]
+  assert.deepEqual([seam.look().animal, seam.look().paper], ["frog", "own"])
+  seam.save.got.push("papers:mint")
+  assert.deepEqual([seam.look().animal, seam.look().paper], ["frog", "mint"])
+})

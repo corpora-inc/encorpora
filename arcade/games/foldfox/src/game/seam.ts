@@ -589,6 +589,10 @@ export class Seam {
     }
     const pal = pick("pals", PALS, l.l).id
     if (this.worn) return { ...this.worn, pal }
+    // A new animal comes in its own colours, until a newer paper does.
+    const { got, chose } = this.save
+    const at = (shelf: Shelf) => got.findLastIndex((k) => k.startsWith(`${shelf}:`))
+    if ((chose & (SHELF_BIT.animals | SHELF_BIT.papers)) === 0 && at("animals") > at("papers")) return { animal: pick("animals", ANIMALS, l.a).id, paper: "own", trail: pick("trails", TRAILS, l.t).id, pal }
     return { animal: pick("animals", ANIMALS, l.a).id, paper: pick("papers", PAPERS, l.p).id, trail: pick("trails", TRAILS, l.t).id, pal }
   }
 

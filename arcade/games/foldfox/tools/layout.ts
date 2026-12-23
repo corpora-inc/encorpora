@@ -327,10 +327,11 @@ async function main(): Promise<void> {
     /** Measure the screen as it is now at every size. */
     const sweep = async (screen: string) => {
       for (const [width, height, insets] of SIZES) {
-        await page.setViewportSize({ width, height })
+        // The insets first, as a host sends them: the game lays itself out as the size arrives.
         await game().evaluate((i: Insets) => {
           for (const side of ["top", "right", "bottom", "left"] as const) document.documentElement.style.setProperty(`--arcade-safe-${side}`, `${i[side]}px`)
         }, insets)
+        await page.setViewportSize({ width, height })
         await page.waitForTimeout(250)
         const problems = await game().evaluate(measure, { minTarget: MIN_TARGET, insets })
         await page.screenshot({ path: join(SHOTS, `${screen.replace(/[^a-z]+/g, "-")}-${width}x${height}.png`) })
