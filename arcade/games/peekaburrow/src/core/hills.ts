@@ -174,9 +174,29 @@ export const hillAt = (index: number, moon: boolean) => (moon ? MOON_HILLS : HIL
 /** A hill is dealt anew each time it is played; its pictures and doings stay its own. */
 export const dealt = (setup: Setup, seed: number): Setup => ({ ...setup, seed })
 
-const fewer = (cells: number) => (cells >= 32 ? 24 : cells >= 26 ? 20 : cells >= 20 ? 16 : cells)
-/** The same hill with fewer doors and less alike behind them, for a child finding hills long. */
-export const gentler = (setup: Setup): Setup => (setup.group === 2 && setup.cells >= 20 ? { ...setup, cells: fewer(setup.cells), near: Math.max(0, setup.near - 1) as Near } : setup)
+// Where doors trade places, luck does more on a large hill, and those stay smallest.
+const fewer = ({ cells, group, twists }: Setup) => (group === 3 ? 9 : cells >= 24 && !twists.swap ? 16 : cells >= 16 ? 12 : cells)
+/** Slips let by for two daisies on a hill dealt so, by its doors: a young child wins two on a third of them or more, a hand with no thought in it hardly ever (players.test.ts). */
+const EASED_TWO: Readonly<Record<number, number>> = { 9: 4, 12: 5, 16: 8 }
+/** The same hill with fewer doors and less alike behind them, and more slips let by, for a child finding hills long. */
+export const gentler = (setup: Setup): Setup => (setup.cells >= 9 ? { ...setup, cells: fewer(setup), near: Math.max(0, setup.near - 1) as Near, eased: true } : setup)
+
+/**
+ * How hills were dealt smaller until 23 December 2026. A hill left half done
+ * then is kept in a save by its seed alone, so it must be dealt so for good:
+ * with other doors it could not be gone on with (kept.test.ts).
+ */
+const gentlerAtFirst = (setup: Setup): Setup => {
+  const { cells, group, near } = setup
+  if (group !== 2 || cells < 20) return setup
+  return { ...setup, cells: cells >= 32 ? 24 : cells >= 26 ? 20 : 16, near: Math.max(0, near - 1) as Near }
+}
+/** The mark a hill dealt gently has in the save: 2 now, `true` for the first way. Another way of dealing needs another mark. */
+export type Gentle = true | 2
+export const GENTLE = 2 satisfies Gentle
+/** A hill as it is to be dealt, from what a save keeps of it. */
+export const setupFor = (hill: Hill, seed: number, gentle?: Gentle): Setup =>
+  dealt(gentle === undefined ? hill.setup : gentle === true ? gentlerAtFirst(hill.setup) : gentler(hill.setup), seed)
 
 export const PETALS = 9
 /** Slips allowed for three daisies and for two. Finishing is always worth one. */
@@ -186,7 +206,7 @@ export function allowance(setup: Setup): { three: number; two: number } {
   // Small hills are held in mind whole; the count to hold grows faster than the hill.
   // Never more than a daisy has petals to show for it.
   const three = Math.min(PETALS - 1, Math.max(1, Math.round((pairs * pairs * busy) / 55 + pairs * (setup.strict ? 0.04 : 0.1))))
-  return { three, two: Math.max(three + 2, Math.round(three * 2.4)) }
+  return { three, two: Math.max(three + 2, Math.round(three * 2.4), setup.eased ? (EASED_TWO[setup.cells] ?? 0) : 0) }
 }
 /** Petals left on each of the three daisies, of nine: a slip pulls them from the last one still whole. */
 export function petalsLeft(setup: Setup, slips: number): [number, number, number] {

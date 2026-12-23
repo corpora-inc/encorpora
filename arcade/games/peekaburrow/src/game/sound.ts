@@ -12,6 +12,7 @@ import { Vary } from "../../../../parts/audio/index.ts"
 import { Music } from "../../../../parts/music/index.ts"
 import { SCORE } from "../../../../parts/music/scores/peekaburrow.ts"
 import type { Look } from "../core/hills.ts"
+import type { Way } from "../core/ways.ts"
 import { features, familyOf, FOLK, type Pic } from "../core/pictures.ts"
 import { type Mood, sameMood } from "./mood.ts"
 
@@ -21,8 +22,10 @@ type Sounds = keyof typeof SCORE.sounds & string
 /** The score, playing: what this file asks of it. */
 export type Band = Pick<Music<States, Cues, Sounds>, "start" | "to" | "set" | "cue" | "sound">
 
-/** Each world's ground, in the score: four, for two worlds each. Any hill by night has the last. */
-const GROUND: Readonly<Record<Look, States>> = { meadow: "down", terrace: "down", bramble: "bank", moor: "bank", ridge: "breezy", crest: "breezy", hollow: "night", fell: "night" }
+/** Each world's own ground, in the score. Any hill by moonlight has one more, "night". */
+const GROUND: Readonly<Record<Look, States>> = { meadow: "down", bramble: "bank", ridge: "breezy", hollow: "hollow", terrace: "terrace", moor: "moor", fell: "fell", crest: "crest" }
+/** What rings by itself on the way home, over how it moves. */
+const RINGS: Readonly<Record<string, Sounds>> = { bell: "ringing", drum: "drumming", rocket: "rocket" }
 
 export class Sound {
   private readonly band: Band
@@ -123,8 +126,9 @@ export class Sound {
     this.band.sound("match", { degree: (found - 1) % 7, weight: Math.min(1, 0.5 + run / 10) })
     this.band.cue("below")
   }
-  hop(): void {
-    this.band.sound("hop", { degree: this.vary.of(3) })
+  /** One goes home: how it moves is heard, and a bell, a drum or a rocket for what it is. */
+  home(way: Way): void {
+    this.band.sound(RINGS[way.prop ?? ""] ?? way.path, { degree: this.vary.of(3) })
   }
   /** A door never looked behind asks a small question, up; one that was known sighs, down. Both begin where the door stands. */
   miss(along = 0.5, slip = false): void {
