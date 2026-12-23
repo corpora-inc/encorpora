@@ -27,14 +27,17 @@
 #   green (via b68d85f51ed4, same <the listed directories> trees)
 # CI runs `amp` only for a push that changes what AMP's checks cover. A push
 # run that passed `ci-gate` with no `amp` is `skipped`: CI passed it and said
-# nothing about the app. A commit that leaves amp/ alone (a game) is green
-# when its own run is green or skipped and the commit that last changed amp/
-# is green (by its own run, or by the head of its push):
-#   green (amp/ passed in 5d1c0e77aa01)
-# Otherwise it is held, and the poll passes over it:
-#   held: amp/ last changed in 5d1c0e77aa01, red: amp-core failure
-# A skipped amp/ commit (a film lesson) is no release itself and holds
-# nothing: the amp/ commit before it decides.
+# nothing about the app. A skipped commit that leaves this directory alone (a
+# game) is green when `amp` passed the last time it ran. The release commits
+# before it are asked, newest first, each for its push's run (its own, or the
+# head of its push), and the first run that speaks decides:
+#   green (amp passed in 5d1c0e77aa01)
+#   held: amp failed in 5d1c0e77aa01
+# `amp` passed there: green. It failed, is still running, or the run never
+# finished: held, and the poll passes over the game. The run finished with a
+# verdict and ran no `amp`: on another game, green or red, the commit before
+# it is asked; on a commit that changes this directory (a film lesson), held,
+# because CI checked nothing for a change to the app. At most 10 are asked.
 # A red or pending commit keeps its own verdict.
 set -euo pipefail
 repo=corpora-inc/encorpora
@@ -95,103 +98,118 @@ amp_index_of() {
     [.[].sha] | index($s) as $i | if $i == null then empty
     else first(.[$i:][] as $c | $amp | index($c) // empty) end' <<<"$main"
 }
-# later <sha> [app]: the main commits after it up to the next release commit
-# (with `app`: the next that changes this directory), nearest first, at most
-# 10 (a merge queue push holds at most 5).
+# later <sha> [push]: the main commits after it up to the next release commit
+# (with `push`: whatever they change), nearest first, at most 10 (a merge
+# queue push holds at most 5).
 later() {
   local i next=""
   i=$(index_of "$1")
   [ -n "$i" ] || return 0
-  if [ -n "${2:-}" ]; then next=$(jq -r --argjson i "$i" '[.[0:$i][] | select(.app) | .sha] | last // empty' <<<"$commits")
-  elif [ "$i" -gt 0 ]; then next=$(sha_at $((i - 1))); fi
+  if [ -z "${2:-}" ] && [ "$i" -gt 0 ]; then next=$(sha_at $((i - 1))); fi
   api "repos/$repo/compare/$1...main?per_page=10" |
     jq -r --arg next "$next" '[.commits[].sha] | (index($next) // length) as $n | .[0:$n][]'
 }
 
-# verdict <sha>: "green", or "red: …", "pending: …", "skipped: …", "not run: …"; then a tab
-# and, when green, the time it went green (its later required check).
+# verdict <sha>: three fields, tabs between. "green", or "red: …", "pending: …",
+# "skipped: …", "not run: …". When green, the time it went green (its later
+# required check). What its push run said of `amp`: passed, failed, pending,
+# none (the run finished with a verdict and ran no `amp`), not run.
 verdict() {
-  local runs suite results collected='[]' skipped=""
+  local runs suite results suites='[]'
   runs=$(api "repos/$repo/actions/runs?head_sha=$1&per_page=20" |
     jq -c '[.workflow_runs[] | select(.name == "CI") | {suite: .check_suite_id, status, event}]')
-  [ "$(jq length <<<"$runs")" -gt 0 ] || { printf 'not run: no CI run\t\n'; return; }
+  [ "$(jq length <<<"$runs")" -gt 0 ] || { printf 'not run: no CI run\t\tnot run\n'; return; }
   for suite in $(jq -r '.[].suite' <<<"$runs"); do
     results=$(api "repos/$repo/check-suites/$suite/check-runs?filter=latest&per_page=100" |
-      jq --argjson required "$required" '[.check_runs[] | select(.name as $n | $required | index($n))
+      jq -c --argjson required "$required" '[.check_runs[] | select(.name as $n | $required | index($n))
         | {name, result: (.conclusion // .status), at: .completed_at}]')
-    if jq -e --argjson required "$required" \
-      'map(select(.result == "success") | .name) | unique == ($required | sort)' <<<"$results" > /dev/null; then
-      printf 'green\t%s\n' "$(jq -r 'map(.at) | max' <<<"$results")"; return
-    fi
-    # A finished push run that passed every other required check and ran no
-    # `amp` (GitHub names a skipped `amp` job otherwise, so it is absent): CI
-    # judged that the push changes nothing AMP's checks cover. The queue's run
-    # never counts: it reports `amp-quick`.
-    [ -n "$skipped" ] || [ "$(jq -r --arg s "$suite" '.[] | select((.suite | tostring) == $s) | "\(.event) \(.status)"' <<<"$runs")" != "push completed" ] ||
-      skipped=$(jq -r --argjson required "$required" --argjson app "$app_checks" '
-        if (map(select(.result == "success") | .name) | unique) == ($required - $app | sort)
-          and all(.[]; .result == "success" or .result == "skipped")
-        then map(.at // empty) | max // "-" else "" end' <<<"$results")
-    collected=$(jq -c --argjson more "$results" '. + $more' <<<"$collected")
+    suites=$(jq -c --arg s "$suite" --argjson results "$results" --argjson runs "$runs" \
+      '. + [($runs[] | select((.suite | tostring) == $s) | {event, status}) + {results: $results}]' <<<"$suites")
   done
-  jq -r --argjson runs "$runs" --arg skipped "$skipped" '
-    map(select(.result | IN("failure", "timed_out", "startup_failure", "action_required"))
-      | "\(.name) \(.result | gsub("_"; " "))") | unique as $failed
-    | if ($failed | length) > 0 then "red: \($failed | join(", "))\t"
-      elif any($runs[]; .status != "completed") or any(.[]; .result | IN("queued", "in_progress", "pending", "waiting", "requested"))
-        then "pending: CI running or queued\t"
-      elif $skipped != "" then "skipped: CI ran no amp check; the rest passed\t\($skipped | if . == "-" then "" else . end)"
-      else "not run: cancelled, skipped or superseded\t" end' <<<"$collected"
+  # A skipped `amp` job has no check of that name (GitHub leaves a name that is
+  # an expression unevaluated), so `amp` is absent from a run that skipped it.
+  # The queue's run never counts as a push: it reports `amp-quick`.
+  jq -r --argjson required "$required" --argjson app "$app_checks" '
+    ["failure", "timed_out", "startup_failure", "action_required"] as $bad
+    | def has($names; $which): [.results[] | select(.result as $r | $which | index($r)) | .name] as $got
+        | all($names[]; . as $n | $got | index($n));
+      def without($names): all(.results[]; (.name as $n | $names | index($n) | not) or .result == "skipped");
+    [.[] | select(.event == "push")] as $pushes
+    | (if any($pushes[]; has($app; ["success"])) then "passed"
+       elif any($pushes[].results[]; (.name as $n | $app | index($n)) and (.result as $r | $bad | index($r))) then "failed"
+       elif any($pushes[]; .status != "completed") then "pending"
+       elif any($pushes[]; without($app) and has($required - $app; ["success"] + $bad)) then "none"
+       else "not run" end) as $ran
+    | ([.[].results[] | select(.result as $r | $bad | index($r)) | "\(.name) \(.result | gsub("_"; " "))"] | unique) as $failed
+    | ([.[] | select(has($required; ["success"]))][0]) as $green
+    | ([$pushes[] | select(.status == "completed" and without($app) and has($required - $app; ["success"])
+         and all(.results[]; .result == "success" or .result == "skipped"))][0]) as $skipped
+    | (if $green then "green\t\([$green.results[].at] | max)"
+       elif ($failed | length) > 0 then "red: \($failed | join(", "))\t"
+       elif any(.[]; .status != "completed")
+         or any(.[].results[]; .result | IN("queued", "in_progress", "pending", "waiting", "requested"))
+         then "pending: CI running or queued\t"
+       elif $skipped then "skipped: CI ran no \($app | join(", ")) check; the rest passed\t\([$skipped.results[].at // empty] | max // "")"
+       else "not run: cancelled, skipped or superseded\t" end) + "\t" + $ran' <<<"$suites"
 }
 # merged <sha>: when its pull request merged. pushed <sha>: CI ran for a push of it.
 merged() { api "repos/$repo/commits/$1/pulls" | jq -r 'map(select(.merged_at))[0].merged_at // empty'; }
 pushed() { api "repos/$repo/actions/runs?head_sha=$1&event=push&per_page=20" | jq -e 'any(.workflow_runs[]; .name == "CI")' > /dev/null; }
-# app_under <sha>: the commits at or before it that change this directory,
-# newest first, at most 10.
-app_under() {
-  jq -r --arg s "$1" '([.[].sha] | index($s)) as $i
-    | if $i == null then empty else [.[$i:][] | select(.app) | .sha][0:10][] end' <<<"$commits"
-}
-# judge <sha>: judge_own; and a commit that leaves this directory alone, its
-# own run green or skipped, is green when the commit that last changed this
-# directory is green, and held otherwise (a skipped one passes the question
-# to the commit before it). A commit that changes this directory keeps its
-# own verdict: skipped is no release.
+# field <n> <line>: the nth tab-separated field (an empty one counts).
+field() { cut -f "$1" <<<"$2"; }
+# judge <sha>: its verdict and the time it went green. A skipped commit that
+# leaves this directory alone is green when `amp` passed the last time it ran,
+# and held otherwise (the header).
 judge() {
-  local own under other
+  local own text at i under line via names
   own=$(judge_own "$1")
-  if [[ $own != green* && $own != skipped* ]]; then echo "$own"; return; fi
-  for under in $(app_under "$1"); do
-    if [ "$under" = "$1" ]; then echo "$own"; return; fi
-    other=$(judge_own "$under" app)
-    if [[ $other == green* ]]; then
-      if [[ $own == green* ]]; then echo "$own"
-      else printf 'green (%s/ passed in %s)\t%s\n' "$app" "${under:0:12}" "${own#*$'\t'}"; fi
-      return
-    fi
-    [[ $other == skipped* ]] && continue
-    printf 'held: %s/ last changed in %s, %s\t\n' "$app" "${under:0:12}" "${other%%$'\t'*}"; return
+  text=$(field 1 "$own") at=$(field 2 "$own")
+  i=$(index_of "$1")
+  # CI ran no `amp` for a change to this directory: skipped, no release.
+  if [[ $text != skipped* ]] || [ -z "$i" ] || [ "$(jq -r ".[$i].app" <<<"$commits")" = true ]; then
+    printf '%s\t%s\n' "$text" "$at"; return
+  fi
+  names=$(jq -r 'join(", ")' <<<"$app_checks")
+  # The release commits before it, newest first, at most 10.
+  for under in $(jq -r --argjson i "$i" '.[$i + 1:$i + 11][].sha' <<<"$commits"); do
+    line=$(judge_own "$under" push)
+    via=$(field 4 "$line")
+    case "$(field 3 "$line")" in
+      passed) printf 'green (%s passed in %s%s)\t%s\n' "$names" "${under:0:12}" "${via:+ ($via)}" "$at" ;;
+      none)
+        # A game, like this one: the commit before it is asked.
+        [ "$(jq -r --arg s "$under" '.[] | select(.sha == $s) | .app' <<<"$commits")" = true ] || continue
+        printf 'held: %s/ changed in %s, and CI ran no %s check for it\t\n' "$app" "${under:0:12}" "$names" ;;
+      failed) printf 'held: %s failed in %s%s\t\n' "$names" "${under:0:12}" "${via:+, $via}" ;;
+      pending) printf 'held: CI is running for %s\t\n' "${under:0:12}" ;;
+      *) printf 'held: no finished CI run for %s\t\n' "${under:0:12}" ;;
+    esac
+    return
   done
-  printf 'held: no verdict for %s/ under it\t\n' "$app"
+  # No run to ask is no evidence that `amp` passed.
+  printf 'held: no %s run in the release commits before it\t\n' "$names"
 }
-# judge_own <sha> [app]: verdict, or for a commit inside a push, that of the
-# push's head. With `app` the question is only whether this directory's tree
-# passed: the head answers even when it changes another listed directory.
+# judge_own <sha> [push]: four fields: verdict's three, or for a commit inside
+# a push those of the push's head, and then how the head is named. With `push`
+# the question is what its push's run said, not whether this commit may
+# deploy: the head answers whatever else the push changed.
 judge_own() {
-  local own other standin push
+  local own other standin push how=$same
+  [ -z "${2:-}" ] || how="the head of its push"
   own=$(verdict "$1")
-  if [[ $own != "not run"* ]] || pushed "$1"; then echo "$own"; return; fi
+  if [[ $own != "not run"* ]] || pushed "$1"; then printf '%s\t\n' "$own"; return; fi
   push=$(merged "$1")
   for standin in $(later "$1" "${2:-}"); do
     [ -n "$push" ] && [ "$(merged "$standin")" = "$push" ] || break
     pushed "$standin" || continue
     other=$(verdict "$standin")
     [[ $other == "not run"* ]] && break
-    if [[ $other == green$'\t'* ]]; then printf 'green (via %s, %s)\t%s\n' "${standin:0:12}" "$same" "${other#*$'\t'}"
-    else printf '%s, via %s, %s\t%s\n' "${other%%$'\t'*}" "${standin:0:12}" "$same" "${other#*$'\t'}"; fi
+    if [[ $other == green$'\t'* ]]; then printf 'green (via %s, %s)' "${standin:0:12}" "$how"
+    else printf '%s, via %s, %s' "$(field 1 "$other")" "${standin:0:12}" "$how"; fi
+    printf '\t%s\t%s\tvia %s, %s\n' "$(field 2 "$other")" "$(field 3 "$other")" "${standin:0:12}" "$how"
     return
   done
-  echo "$own"
+  printf '%s\t\n' "$own"
 }
 
 # health <base url>: "<commit> <builtAt>", or "- -" when the release reports none.
