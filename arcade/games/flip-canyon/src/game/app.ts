@@ -39,8 +39,8 @@ const GARAGE_SHELVES: readonly (readonly [GarageShelf, string])[] = [
 
 type Screen = "home" | "map" | "garage" | "play" | "results" | "end"
 
-/** How many new things one card names: the rest wait for the next. */
-const CARD_NEWS = 4
+/** How many new things one card has room to name: the rest wait for the next. */
+const cardNews = (height: number) => (height < 300 ? 2 : height < 560 ? 3 : 4)
 const HINT_DRIVE = 1
 const HINT_FLIP = 4
 
@@ -143,6 +143,7 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
   }
 
   const resize = () => {
+    const room = cardNews(frame.height)
     dpr = Math.max(0.5, Math.min(2, window.devicePixelRatio || 1) * quality)
     const w = canvas.clientWidth || window.innerWidth
     const hh = canvas.clientHeight || window.innerHeight
@@ -152,6 +153,8 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
     frame = { width: w, height: hh, safeTop: inset.top, safeBottom: inset.bottom + padSpace() }
     for (const r of [run, attract]) r?.snapCamera(frame)
     still = null
+    // Turned on its side, the card has room for fewer.
+    if (screen === "results" && cardNews(frame.height) !== room) showResults(true)
     draw(performance.now())
   }
 
@@ -627,7 +630,7 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
     const following = seam.after(level)
     // The card renders from the pending offer: a problems event never takes it away.
     const offer = seam.pending
-    const won = shown.result.won.slice(0, CARD_NEWS)
+    const won = shown.result.won.slice(0, cardNews(frame.height))
     if (!refresh) seam.told(won)
     const starsEl = h("div", { class: `big-stars${refresh ? " still" : ""}` })
     for (let i = 0; i < 3; i++) starsEl.append(h("span", { class: `big-star${i < stars ? " on" : ""}`, text: "★", attrs: { style: `--i:${i}` } }))

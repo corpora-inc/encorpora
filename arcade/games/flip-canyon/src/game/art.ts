@@ -93,9 +93,9 @@ const TUBS: Record<Shape, readonly (readonly [number, number])[]> = {
     [-0.8, -0.2],
     [0.74, -0.22],
     [1.08, 0.24],
-    [0.84, 0.74],
-    [0.1, 0.9],
-    [-0.72, 0.8],
+    [0.86, 0.84],
+    [0.1, 1.04],
+    [-0.74, 0.92],
     [-1.06, 0.3],
   ],
   // A block on wheels.
@@ -318,7 +318,7 @@ function drawTub(ctx: CanvasRenderingContext2D, shape: Shape, paint: Paint, deca
     ctx.moveTo(-0.8, 0.7)
     ctx.quadraticCurveTo(-1.25, 1.0, -1.12, 1.42)
     ctx.stroke()
-    blob(ctx, paint.trim, OUT, LINE * 1.2, () => circle(ctx, -1.12, 1.46, 0.13))
+    blob(ctx, paint.trim, OUT, LINE * 1.2, () => circle(ctx, -1.12, 1.46, 0.17))
   } else if (shape === "boulder") {
     // A bar in front that nothing gets past, and plates along the side.
     blob(ctx, paint.trim, OUT, LINE * 1.5, () => {
@@ -628,7 +628,7 @@ export function headAt(shape: Vehicle["look"]["shape"], mood: Mood, age: number,
     case "scout":
       return { x: 0.04, y: 0.04 + glad * Math.abs(Math.sin(age * 13)) * 0.1, tilt: -0.08 + follow + glad * Math.sin(age * 13) * 0.12 }
     case "hopper":
-      return { x: 0, y: 0.34 + air * 0.2 + glad * Math.abs(Math.sin(age * 8)) * 0.34, tilt: follow * 0.6 }
+      return { x: 0, y: 0.46 + air * 0.2 + glad * Math.abs(Math.sin(age * 8)) * 0.34, tilt: follow * 0.6 }
     case "boulder":
       return { x: -0.02, y: 0.02, tilt: follow * 0.25 - glad * Math.max(0, Math.sin(age * 6)) * 0.22 }
     case "zip":
@@ -1067,7 +1067,7 @@ export class ProceduralArt implements Art {
   body(vehicle: Vehicle, paint: Paint, decal: string): Sprite {
     const shape = vehicle.look.shape
     return this.memo(`body:${shape}:${paint.id}:${decal}`, () =>
-      bake(-1.9, -0.5, 1.95, 1.75, (ctx) => {
+      bake(-1.9, -0.5, 1.95, 1.8, (ctx) => {
         drawCage(ctx, shape, paint.trim)
         drawTub(ctx, shape, paint, decal)
       }),

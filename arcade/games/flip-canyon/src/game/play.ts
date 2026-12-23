@@ -69,6 +69,8 @@ const CROSSING_LOOK = 40
 const CROSSING_LOOK_UPRIGHT = 24
 /** How far ahead the guide looks each frame (ticks). */
 const GUIDE_TICKS = 60
+/** And how far ahead of the child it drives (ticks): a length or two in front, in plain sight. */
+const GUIDE_LEAD = 32
 /** Where the arch's middle stands from the finish line, and how far past it the camera rests: the arch, and room to stop. */
 const REST_PAST = 2.8
 
@@ -437,6 +439,7 @@ export class LevelRun {
     const { guide } = this
     // It sets off when the child does.
     if (!guide || (!this.guideOff && input === 0)) return
+    if (!this.guideOff) for (let t = 0; t < GUIDE_LEAD; t++) guide.step()
     this.guideOff = true
     copyPose(this.guideCur, this.guidePrev)
     guide.step()

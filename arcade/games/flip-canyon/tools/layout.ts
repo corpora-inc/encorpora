@@ -129,7 +129,8 @@ function measure(minTarget: number): string[] {
     if (rect.left < clip.l - 0.5 || rect.top < clip.t - 0.5 || rect.right > clip.r + 0.5 || rect.bottom > clip.b + 0.5) {
       problems.push(`text off "${text}" at ${px(rect.left)},${px(rect.top)} to ${px(rect.right)},${px(rect.bottom)}`)
     }
-    if (getComputedStyle(el).overflowX !== "visible" && el.scrollWidth > el.clientWidth + 1) problems.push(`cut text "${text}"`)
+    // Cut short, or run on past its own box.
+    if (getComputedStyle(el).display !== "inline" && el.clientWidth > 0 && el.scrollWidth > el.clientWidth + 1) problems.push(`cut text "${text}" ${el.scrollWidth} in ${el.clientWidth}`)
     const owner = el.closest("button, .pad")
     if (owner && owner !== el) {
       const o = owner.getBoundingClientRect()
@@ -137,6 +138,12 @@ function measure(minTarget: number): string[] {
         problems.push(`spills  "${text}" out of "${name(owner)}" at ${px(rect.left)},${px(rect.top)} to ${px(rect.right)},${px(rect.bottom)}`)
       }
     }
+  }
+  // A card's own edge is on the screen, whatever is on it.
+  for (const el of document.querySelectorAll(".result-card, .menu-card, .garage-hero, .locked-world")) {
+    if (!shown(el)) continue
+    const r = el.getBoundingClientRect()
+    if (r.left < -0.5 || r.top < -0.5 || r.right > W + 0.5 || r.bottom > H + 0.5) problems.push(`card off  ${el.className.toString()} ${px(r.left)},${px(r.top)} to ${px(r.right)},${px(r.bottom)}`)
   }
   // Marks drawn without text (a lock, a star row) must stay inside their control too.
   for (const el of document.querySelectorAll("button .lock, button .stars, button canvas, button .need")) {

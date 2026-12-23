@@ -601,7 +601,6 @@ button:focus-visible {
   min-height: 2.04em;
   display: flex;
   align-items: center;
-  overflow-wrap: anywhere;
 }
 .card .stars,
 .card > .lock {
@@ -1604,7 +1603,7 @@ button:focus-visible {
     margin: 1px 0;
   }
   .card-name {
-    font-size: 12px;
+    font-size: 11px;
   }
   .card .stars {
     font-size: 15px;
