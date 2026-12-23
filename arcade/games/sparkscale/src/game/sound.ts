@@ -27,6 +27,17 @@ export type Band = Pick<Music<State, Cue, Effect>, "to" | "set" | "cue" | "sound
 const LIGHTS: Readonly<Record<Light, number>> = { night: 0, dawn: 0.25, bloom: 0.5, snow: 0.75, moon: 1 }
 /** The big moments have a flourish of their own. */
 const CUES: Partial<Record<Act, Cue>> = { open: "open", sparkle: "sparkle", part: "part", wake: "wake", move: "move", rest: "rest" }
+/** Seconds a flourish and the state it leads to are given before the springs' own mood is told again. */
+export function flourishSeconds(cue: Cue): number {
+  const next = (SCORE.cues[cue] as { next?: State }).next
+  if (next === undefined) return 0
+  const state = SCORE.states[next] as { form: string; tempo?: number; next?: string }
+  // A state that leads on by itself is heard through; one that stays needs only its landing.
+  const bars = state.next === undefined ? 1 : state.form.split(" ").reduce((n, name) => n + (SCORE.sections[name as keyof typeof SCORE.sections]?.chords.split("|").length ?? 0), 0)
+  const [beat = 4] = SCORE.meter.groups
+  return 3 + (bars * SCORE.meter.steps * 60) / (SCORE.bpm * (state.tempo ?? 1) * beat)
+}
+
 /** Their height means nothing, so it turns: no two running are alike. */
 const TURNING: ReadonlySet<Act> = new Set(["splash", "firework", "press"])
 
@@ -62,12 +73,16 @@ export function moodOf(d: Doing): Mood {
 
 export class Sound {
   private readonly band: Band | null
+  private readonly clock: () => number
+  /** When the mood is to be told again: a flourish took the music somewhere of its own. */
+  private again = Number.POSITIVE_INFINITY
   private at: Mood | null = null
   private turn = 0
   private readonly said = new Map<Act, { pitch: number; times: number }>()
 
-  constructor(band: Band | null) {
+  constructor(band: Band | null, clock: () => number = () => performance.now() / 1000) {
     this.band = band
+    this.clock = clock
   }
 
   static of(arcade: Arcade): Sound {
@@ -77,8 +92,9 @@ export class Sound {
   /** What the springs are doing. Called every frame: only a change goes on to the score. */
   state(mood: Mood, light: Light): void {
     this.band?.set({ danger: LIGHTS[light] })
-    if (mood === this.at) return
+    if (mood === this.at && this.clock() < this.again) return
     this.at = mood
+    this.again = Number.POSITIVE_INFINITY
     this.band?.to(mood)
   }
 
@@ -94,6 +110,8 @@ export class Sound {
     const cue = CUES[act]
     if (cue) {
       band.cue(cue)
+      const seconds = flourishSeconds(cue)
+      if (seconds > 0) this.again = this.clock() + seconds
       return
     }
     if (act === "leave") {

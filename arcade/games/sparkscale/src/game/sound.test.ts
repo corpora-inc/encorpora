@@ -4,6 +4,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
+import { Conductor } from "../../../../parts/music/conductor.ts"
 import { SCORE } from "../../../../parts/music/scores/sparkscale.ts"
 import { type Act, type Band, type Doing, type Light, type Mood, moodOf, Sound } from "./sound.ts"
 
@@ -71,4 +72,31 @@ test("only a right answer is a win: asking, and a wrong answer, stay calm", () =
   assert.equal(moodOf({ ...play, festival: false, rush: false }), "busy")
   assert.equal(moodOf({ ...play, festival: false, rush: false, stations: 1 }), "calm")
   assert.equal(moodOf({ ...play, screen: "end", moment: "right" }), "rest")
+})
+
+test("after the Sleeper wakes, the geysers' music comes back by itself: the real conductor, the mood never changing", () => {
+  let now = 0
+  const conductor = new Conductor(SCORE as unknown as ConstructorParameters<typeof Conductor>[0], 7)
+  conductor.start(0, "geysers")
+  const band: Band = {
+    to: (s) => conductor.to(s),
+    set: (l) => conductor.set(l),
+    cue: (c) => {
+      conductor.cue(c, now)
+    },
+    sound: () => {},
+  }
+  const sound = new Sound(band, () => now)
+  const heard: string[] = []
+  const play = (seconds: number) => {
+    for (const end = now + seconds; now < end; now += 0.1) {
+      sound.state("geysers", "night")
+      for (const e of conductor.advance(now + 0.24)) if (e.kind === "state") heard.push(e.state)
+    }
+  }
+  play(5)
+  sound.act("wake", 1)
+  play(120)
+  assert.ok(heard.includes("win"), heard.join())
+  assert.equal(heard.at(-1), "geysers", heard.join())
 })
