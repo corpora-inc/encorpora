@@ -365,10 +365,14 @@ export class Game {
     const name: TierName = detectTier()
     this.T = tier(name)
     this.fx = fxBudget(this.T)
-    this.gov = new TierGovernor(name)
+    // The arcade opens plain and takes the device's own look once ten frames have shown it can hold it.
+    this.gov = play ? new TierGovernor(name, "bare", true) : new TierGovernor(name)
     this.r = made.renderer ?? new Renderer(this.canvas, this.T.maxInstances)
-    this.applyTier(this.T)
+    // The pools are the device's whole size from the start; only the drawing begins small.
     this.allocate(this.T)
+    this.T = tier(this.gov.current)
+    this.fx = fxBudget(this.T)
+    this.applyTier(this.T)
 
     this.input = new Input(this.canvas)
     this.ui = made.ui ?? new Overlay(root, shell, play !== null)
@@ -468,6 +472,7 @@ export class Game {
   private applyTier(T: Tier): void {
     this.r.bloomOctaves = this.reduced ? Math.min(1, T.bloomOctaves) : T.bloomOctaves
     this.r.stainEnabled = T.stain
+    this.r.plainFloor = T.plainFloor === true
   }
 
   private allocate(T: Tier): void {
@@ -674,9 +679,13 @@ export class Game {
   private tick = (now: number) => {
     if (!this.alive || this.held) return
     this.raf = requestAnimationFrame(this.tick)
+    // One frame at a time: the next begins when the last is on the screen, so
+    // `frame` is what drawing really costs, and a pause never waits for a queue.
+    if (this.play && this.r.busy()) return
 
     let frame = (now - this.lastT) / 1000
     this.lastT = now
+    const took = frame * 1000
     if (frame > 0.25) frame = 0.25
     const frameMs = frame * 1000
 
@@ -698,7 +707,7 @@ export class Game {
     // child sees: a device that cannot hold it steps down there, before the
     // first dive. Menus and level-ups pause the swarm and are not judged.
     if (this.mode === "play" || this.mode === "title") {
-      const t = this.gov.sample(frameMs)
+      const t = this.gov.sample(this.play ? took : frameMs)
       if (t) this.retier(t)
     }
 
@@ -758,6 +767,7 @@ export class Game {
 
     this.tellMood()
     this.draw(frame)
+    if (this.play) this.r.send()
   }
 
   /** How far the escalation clock has run: the run's time, at the host's pace. */

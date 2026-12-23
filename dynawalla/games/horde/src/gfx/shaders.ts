@@ -485,6 +485,7 @@ uniform float u_intensity;   // 0..1 how deep the run has gone
 uniform float u_scale;       // world units per pixel
 uniform float u_light;       // 0 the abyss; 1 the sunlit shallows (a light scheme)
 uniform float u_water;       // the arcade's water, 0 to 6; under 0, the lattice
+uniform float u_plain;       // 1: the floor in one wash
 uniform vec3  u_deep;
 uniform vec3  u_glow;
 
@@ -569,6 +570,17 @@ vec3 floorOf(vec2 world, vec2 uv) {
 void main() {
   vec2 frag = v_uv * u_res;
   vec2 world = (frag - u_res * 0.5) * u_scale + u_cam;
+  if (u_water > -0.5 && u_plain > 0.5) {
+    // The same water and the same growth on it, as soft rounds: no noise at all.
+    vec2 at = world * 0.0082;
+    vec2 q = fract(at) - 0.5;
+    float h = hash(floor(at));
+    float r = dot(q, q);
+    vec3 c = mix(u_deep * 0.55, u_deep * 1.3, v_uv.y);
+    float body = h > 0.42 ? smoothstep(0.02 + 0.10 * h, 0.0, r) : 0.0;
+    o_col = vec4((c + u_glow * 0.10 * body) * (1.0 + u_light * 0.8), 1.0);
+    return;
+  }
   if (u_water > -0.5) {
     o_col = vec4(floorOf(world, v_uv), 1.0);
     return;

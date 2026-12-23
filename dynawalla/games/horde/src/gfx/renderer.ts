@@ -89,6 +89,9 @@ export class Renderer {
   private stainB!: Target
 
   private floatOk = false
+  private sent: WebGLSync | null = null
+  /** The arcade's floor as one wash. */
+  plainFloor = false
   bloomOctaves = 2
   stainEnabled = true
 
@@ -245,6 +248,29 @@ void main(){ vec3 c = texture(u_tex, v_uv).rgb; o_col = vec4(c, 1.0); }`)
       gl.clear(gl.COLOR_BUFFER_BIT)
     }
     gl.bindFramebuffer(gl.FRAMEBUFFER, null)
+  }
+
+  /**
+   * Whether the last frame is still being drawn. Without asking, a machine that
+   * draws slower than it is told to queues frame after frame, and everything
+   * after waits for all of them: a pause, a picture, a touch.
+   */
+  busy(): boolean {
+    const gl = this.gl
+    if (!this.sent) return false
+    const s = gl.clientWaitSync(this.sent, 0, 0)
+    if (s === gl.TIMEOUT_EXPIRED) return true
+    gl.deleteSync(this.sent)
+    this.sent = null
+    return false
+  }
+
+  /** Mark the end of a frame, for `busy`. */
+  send(): void {
+    const gl = this.gl
+    if (this.sent) gl.deleteSync(this.sent)
+    this.sent = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0)
+    gl.flush()
   }
 
   /* ------------------------------------------------------------- writing */
@@ -412,6 +438,7 @@ void main(){ vec3 c = texture(u_tex, v_uv).rgb; o_col = vec4(c, 1.0); }`)
     gl.uniform1f(this.u(this.pAbyss, "u_light"), opts.light ?? 0)
     const w = opts.water
     gl.uniform1f(this.u(this.pAbyss, "u_water"), w ? w.index : -1)
+    gl.uniform1f(this.u(this.pAbyss, "u_plain"), this.plainFloor ? 1 : 0)
     if (w) {
       gl.uniform3f(this.u(this.pAbyss, "u_deep"), w.deep[0], w.deep[1], w.deep[2])
       gl.uniform3f(this.u(this.pAbyss, "u_glow"), w.glow[0], w.glow[1], w.glow[2])
