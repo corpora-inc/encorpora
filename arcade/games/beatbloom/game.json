@@ -1,0 +1,81 @@
+{
+  "schema": 1,
+  "id": "beatbloom",
+  "version": "0.1.0",
+  "title": "Beatbloom",
+  "pitch": {
+    "child": "Plant a flower, hear it sing. Plant more and make a tune!",
+    "adult": "A music maker: a garden that loops what a child plants, in five of the world's tuning systems. Nothing to lose."
+  },
+  "play": "endless",
+  "categories": [
+    "building",
+    "calm"
+  ],
+  "bands": [
+    "k-2",
+    "3-5"
+  ],
+  "math": false,
+  "contentNotes": [],
+  "roundSeconds": 120,
+  "inputs": {
+    "touch": true,
+    "mouse": true,
+    "keyboard": true
+  },
+  "saves": true,
+  "multiplayer": "none",
+  "stage": "internal",
+  "orientation": "any",
+  "problems": [
+    "chest"
+  ],
+  "skus": {},
+  "awards": {},
+  "events": {
+    "came-up": {
+      "number": {
+        "type": "integer",
+        "min": 1,
+        "max": 99
+      }
+    },
+    "dance": {
+      "bed": {
+        "type": "integer",
+        "min": 0,
+        "max": 9
+      },
+      "dance": {
+        "type": "integer",
+        "min": 0,
+        "max": 9
+      }
+    },
+    "offer": {
+      "reason": {
+        "type": "enum",
+        "values": [
+          "chest"
+        ]
+      },
+      "outcome": {
+        "type": "enum",
+        "values": [
+          "correct",
+          "incorrect",
+          "declined"
+        ]
+      }
+    }
+  },
+  "media": {
+    "image": "media/card.webp"
+  },
+  "burn": "standard",
+  "stress": false,
+  "pilot": true,
+  "bar": true,
+  "music": true
+}

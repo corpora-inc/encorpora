@@ -1,0 +1,80 @@
+#!/usr/bin/env node
+// Every screen fits every frame (arcade/parts/layout-tool), each at its
+// fullest: `brimSave` has all there is to find, and the end card every row.
+//
+//     node tools/layout.ts [--wide]
+
+import { type Walk, walkGame } from "../../../parts/layout-tool/index.ts"
+import { brimSave, fullSave } from "../src/full.ts"
+
+/** The host's word takes a moment to come: go on once the game has it. */
+const pause = async (w: Walk) => {
+  await w.host("pause()")
+  await w.see(":root[data-paused]")
+}
+const resume = async (w: Walk) => {
+  await w.host("resume()")
+  await w.see(":root:not([data-paused])")
+}
+/** A card grows as it comes in, and may come in under the host's pause: wait until it is its own size, or a small one is measured. */
+const arrived = async (w: Walk, card: string) => {
+  await w.see(card)
+  await w.read(`Promise.all(document.querySelector("${card}").getAnimations().map((a) => a.finished)).then(() => true)`)
+}
+const home = async (w: Walk) => {
+  await w.key("Escape")
+  await w.see(".screen.home .play")
+}
+
+await walkGame({ dir: new URL("..", import.meta.url), name: "layout", query: "remaining=3000&balance=700" }, async (w) => {
+  await w.see(".screen.home .play")
+  await w.sweep("title, first")
+  await w.tap(".screen.home .play")
+  await w.see(".hud:not([hidden])")
+  await pause(w)
+  await w.sweep("the first bed")
+  await resume(w)
+  await home(w)
+
+  // Under way: a full page of pots, a packet, and what each answer brings.
+  for (const [next, what] of [["correct", "it grew"], ["incorrect", "it sleeps on"]] as const) {
+    await w.seed(fullSave())
+    await w.tap(".tile.pots")
+    await w.see(".pot-grid")
+    if (next === "correct") await w.sweep("pots, and a packet")
+    await w.host(`set({ next: "${next}" })`)
+    await w.tap(".offer")
+    await arrived(w, ".moment-card")
+    await pause(w)
+    await w.sweep(what)
+    await resume(w)
+  }
+
+  await w.seed(brimSave())
+  await w.see(".tile.friends")
+  await w.sweep("title, later")
+  await w.tap(".screen.home .play")
+  await w.see(".tool.place.fresh")
+  await pause(w)
+  await w.sweep("a round of six")
+  await resume(w)
+  await w.tap(".tool.place")
+  await w.see(".tool.seed.fresh")
+  await pause(w)
+  await w.sweep("a full bed, every tool")
+  await resume(w)
+  // On a phone the drums are the other side of a button; the walk's own frame is a phone's.
+  await w.tap(".flip")
+  await pause(w)
+  await w.sweep("the bed of drums")
+  await resume(w)
+  await home(w)
+  await w.tap(".tile.friends")
+  await w.see(".friend-grid")
+  await w.sweep("dancers")
+  await home(w)
+  await w.test("T.visited()")
+  await w.host("timeUp()")
+  await arrived(w, ".end-card")
+  await w.sweep("end")
+})

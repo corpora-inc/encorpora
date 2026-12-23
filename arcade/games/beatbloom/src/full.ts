@@ -1,0 +1,46 @@
+// A garden long lived in: for the tests, the layout walk and the stills. Every
+// field of the save is away from its default.
+
+import { BEDS, newPot } from "./core/bed.ts"
+import { DANCES } from "./core/dance.ts"
+import { AT } from "./core/grow.ts"
+import { SAVE, type SaveData } from "./save.ts"
+
+export function fullSave(): SaveData {
+  const save = SAVE.empty()
+  save.pots = Array.from({ length: 9 }, (_, i) => ({
+    ...newPot(101 + i, i % 5),
+    tune: [1, 2, 4, 8, 16, 8, 5, 2].map((b, c) => (c % (1 + (i % 3)) === 0 ? b : 0)),
+    drums: [1, 4, 2, 4, 1, 4, 2, 6],
+    seed: i % 3,
+    ground: (i + 1) % 3,
+    water: (i + 2) % 3,
+    wind: ["mirror", "canon", "slow", "back", "climb", "quick", "ripple", "still", "canon"][i] as string,
+    ways: [8, 1, 0, 4, 2],
+    raked: i === 2 ? [1, 0, 0, 2, 0, 0, 0, 4, 1, 0, 0, 0, 1, 0, 0, 0] : [],
+  }))
+  save.grown = AT[24] as number
+  save.nights = 14
+  save.gifts = 2
+  save.rests = 3
+  save.fresh = ["wind:ripple", "guest:2"]
+  save.dances = { meadow: "7f", bronze: "2b", monsoon: "5" }
+  save.duets = { meadow: "6", cave: "1" }
+  save.guest = 2
+  save.seen = 1
+  save.own = ["nothing"]
+  return save
+}
+
+/** Everything there is has been found, and much of it not yet tried: the most that any screen has to show. Play goes to the cave, whose name is the longest, and from there to a bed of eight. */
+export function brimSave(): SaveData {
+  const save = fullSave()
+  save.pots = save.pots.map((p, i) => ({ ...p, bed: i === 0 ? 4 : p.bed, tune: i === 0 ? p.tune.map(() => 31) : p.tune, drums: i === 0 ? p.drums.map(() => 7) : p.drums }))
+  save.grown = AT.at(-1) as number
+  save.fresh = ["bed:1", "seed:1:1", "ground:1:1", "seed:3:1", "wind:ripple", ...BEDS.map((_, i) => `guest:${i}`)]
+  const every = 2 ** BEDS.length - 1
+  save.dances = Object.fromEntries(BEDS.map((b) => [b.id, (2 ** DANCES.length - 1).toString(16)]))
+  // Each guest has sung in every bed but its own.
+  save.duets = Object.fromEntries(BEDS.map((b, i) => [b.id, (every & ~(1 << i)).toString(16)]))
+  return save
+}

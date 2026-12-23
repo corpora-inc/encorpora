@@ -1,0 +1,435 @@
+/* The look. Where things go is the shell's (arcade/parts/shell/shell.css).
+   A bakery's paper and icing: panels are baking paper with a scalloped foot,
+   buttons are glazed buns, and everything has the plum line of the drawings. */
+
+:root {
+  --ink: #43233a;
+  --soft: #7a5367;
+  --paper: #fff4e1;
+  --paper-2: #ffe6c4;
+  --well: rgba(67, 35, 58, 0.09);
+  --glaze: #ffbf5a;
+  --glaze-2: #f0913c;
+  --icing: #ffd3e1;
+  --page: #f6d3a8;
+  --veil: rgba(40, 18, 36, 0.5);
+
+  /* What the shell needs (arcade/parts/shell/tokens.ts). */
+  --font: ui-rounded, "SF Pro Rounded", Nunito, "Varela Round", system-ui, sans-serif;
+  --focus: #1d6fa5;
+  --edge: #43233a;
+  --edge-w: 3px;
+  --btn-h: 56px;
+  --btn-r: 30px 30px 20px 20px;
+  --btn-size: 20px;
+  --tile-min: 66px;
+  --card-w: 390px;
+  --card-pad: 22px 20px 26px;
+  --card-gap: 14px;
+  --moment-pad: 26px 30px;
+  --sheet-w: 320px;
+  --page-max: 1040px;
+}
+:root[data-scheme="dark"] {
+  --ink: #43233a;
+  --paper: #f7e6cc;
+  --paper-2: #efd2a8;
+  --page: #6a4152;
+}
+html,
+body {
+  background: var(--page);
+  color: var(--ink);
+}
+.primary,
+.secondary,
+.offer,
+.badge,
+.tile-name,
+.look-name,
+.look-foot,
+.card-title,
+.moment-word,
+.menu-title,
+.bar-title,
+.page-name,
+.hud-title,
+.hud-left,
+.tab,
+.news-row,
+.wall-name,
+.logo {
+  font-weight: 900;
+}
+
+/* ─── Glaze and paper ─────────────────────────────────────────────────────── */
+
+.primary {
+  background: linear-gradient(#ffe0a0, var(--glaze) 38%, var(--glaze-2));
+  color: var(--ink);
+  border: var(--edge-w) solid var(--edge);
+  box-shadow: inset 0 5px 0 -1px rgba(255, 255, 255, 0.55), 0 5px 0 rgba(67, 35, 58, 0.35);
+}
+.secondary,
+.round-btn,
+.tile,
+.level,
+.look,
+.badge,
+.tab {
+  background: linear-gradient(#fffaf0, var(--paper) 55%, var(--paper-2));
+  color: var(--ink);
+  border: var(--edge-w) solid var(--edge);
+}
+.secondary,
+.tile,
+.round-btn {
+  box-shadow: 0 4px 0 rgba(67, 35, 58, 0.3);
+}
+.offer {
+  background: linear-gradient(#ffe9f0, var(--icing) 45%, #ff9dc0);
+  color: var(--ink);
+  border: var(--edge-w) solid var(--edge);
+  box-shadow: inset 0 5px 0 -1px rgba(255, 255, 255, 0.6), 0 5px 0 rgba(67, 35, 58, 0.3);
+}
+button:active:not(:disabled) {
+  transform: translateY(3px) scale(0.985);
+}
+.round-btn {
+  border-radius: 24px 24px 17px 17px;
+}
+.tile,
+.level,
+.look {
+  border-radius: 26px 26px 15px 15px;
+}
+.badge {
+  height: 38px;
+  padding: 0 14px;
+  border-radius: 19px 19px 13px 13px;
+}
+.tab {
+  border-radius: 20px 20px 8px 8px;
+  opacity: 0.82;
+}
+.tab.on {
+  background: linear-gradient(#ffe0a0, var(--glaze));
+  opacity: 1;
+  transform: translateY(-3px);
+}
+.card,
+.sheet-card,
+.moment-card {
+  background: radial-gradient(120% 60% at 50% 0%, #fffaf0, var(--paper) 60%, var(--paper-2));
+  border: var(--edge-w) solid var(--edge);
+  box-shadow: 0 10px 0 rgba(67, 35, 58, 0.35);
+  color: var(--ink);
+  border-radius: 40px 40px 22px 22px;
+  animation: prove 320ms cubic-bezier(0.3, 1.5, 0.6, 1);
+}
+.card.still {
+  animation: none;
+}
+/* Dough coming up. */
+@keyframes prove {
+  from {
+    transform: translateY(26px) scale(1.04, 0.7);
+    opacity: 0;
+  }
+}
+.screen.result,
+.screen.end,
+.screen.moment,
+.sheet {
+  background: var(--veil);
+}
+.screen.page {
+  background:
+    radial-gradient(circle at 12px 12px, rgba(255, 255, 255, 0.28) 0 3px, transparent 4px) 0 0 / 34px 34px,
+    var(--page);
+}
+:root[data-scheme="dark"] .bar-title,
+:root[data-scheme="dark"] .page-title {
+  color: #fff1dc;
+}
+
+/* ─── The title ───────────────────────────────────────────────────────────── */
+
+.logo {
+  font-size: min(14.5cqw, 66cqh, 92px);
+  letter-spacing: -0.035em;
+  color: #fff3da;
+  -webkit-text-stroke: 0.09em var(--ink);
+  paint-order: stroke fill;
+  text-shadow: 0 0.08em 0 var(--ink);
+}
+/* The letters crumble toward the comet: each sits a little lower and looser. */
+.logo .l {
+  display: inline-block;
+  animation: settle 5s ease-in-out infinite;
+}
+.logo .l:nth-child(3n) {
+  color: #ffc765;
+  animation-delay: -1.6s;
+}
+.logo .l:nth-child(3n + 1) {
+  color: #ffb3cd;
+  animation-delay: -3.1s;
+}
+@keyframes settle {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(0.05em) rotate(2deg);
+  }
+}
+.play .icon {
+  animation: nudge 1.8s ease-in-out infinite;
+}
+@keyframes nudge {
+  50% {
+    transform: translateX(4px);
+  }
+}
+.tiles {
+  grid-template-columns: repeat(2, 1fr);
+  grid-template-rows: minmax(0, 120px);
+}
+.tile-sub,
+.play-sub {
+  font-weight: 700;
+}
+.tile-sub {
+  color: var(--soft);
+}
+
+/* ─── Round the play ──────────────────────────────────────────────────────── */
+
+.hud-title {
+  color: #fffaf0;
+  text-shadow: 0 2px 0 var(--ink), 0 0 6px rgba(40, 18, 36, 0.8);
+}
+.hud-left {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  justify-content: center;
+  color: var(--ink);
+}
+.tally {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 9px 1px 5px;
+  border-radius: 13px;
+  background: rgba(255, 244, 225, 0.92);
+}
+.tally:empty {
+  display: none;
+}
+.count {
+  min-width: 1.2em;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+/* "Layer on Layer, half crumbled" is wider than the button on a small phone. */
+.play-sub {
+  text-align: left;
+  text-wrap: balance;
+  white-space: normal;
+}
+
+/* ─── Cards ───────────────────────────────────────────────────────────────── */
+
+.buns {
+  display: inline-flex;
+  justify-content: center;
+  gap: 5px;
+}
+/* The buns, and beside them what the hat caught. */
+.won-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 12px;
+}
+/* A look's picture is as big as its shelf's card on the shelf, and no bigger than its neighbour here. */
+.news-row .icon {
+  --s: 58px;
+}
+.round-card:not(.still) .buns .icon {
+  animation: rise 420ms cubic-bezier(0.3, 1.7, 0.6, 1) backwards;
+}
+.round-card .buns .icon:nth-child(2) {
+  animation-delay: 130ms;
+}
+.round-card .buns .icon:nth-child(3) {
+  animation-delay: 260ms;
+}
+@keyframes rise {
+  from {
+    transform: scale(0.2);
+  }
+}
+.card-said,
+.moment-sub {
+  color: var(--soft);
+  font-weight: 700;
+}
+/* Side by side always: a long name takes a second line, never a second row. */
+.news {
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  gap: 10px;
+}
+.news-row {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 8px;
+  font-size: 15px;
+  line-height: 1.15;
+  text-wrap: balance;
+  border-radius: 20px 20px 12px 12px;
+  background: #ffe9a8;
+  border: 2px dashed var(--ink);
+}
+.short .card-wall {
+  --s: 74px;
+}
+/* The buttons keep their width on a card that lies down; the words take a second line. */
+.short .round-card .card-side {
+  flex: none;
+}
+@media (max-height: 330px) {
+  .short .round-card .card-wall {
+    --s: 56px;
+  }
+  .short .news-row .icon,
+  .short .round-card .buns .icon {
+    --s: 44px;
+  }
+  .short .news-row {
+    padding: 4px 8px;
+  }
+  .short .round-card .card-said {
+    font-size: 15px;
+  }
+}
+/* What the hat caught. */
+.caught {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: center;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 18px 18px 12px 12px;
+  background: var(--well);
+  font-weight: 900;
+}
+.end-row {
+  border-radius: 18px 18px 11px 11px;
+  background: var(--well);
+}
+.more-time {
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 17px;
+  background: var(--well);
+}
+.coin {
+  background: #e8a322;
+}
+
+/* ─── The book and the looks ──────────────────────────────────────────────── */
+
+/* The longest sky, "Breakfast Sky", stays on one line between the arrows. */
+.page-name {
+  font-size: 21px;
+  white-space: nowrap;
+}
+.shelves .tab {
+  max-width: 150px;
+}
+/* On a phone the picture stands over its name: side by side, "Comets" is wider than a third of the bar. */
+@media (max-width: 700px) {
+  .shelves .tab {
+    flex-direction: column;
+    gap: 0;
+    font-size: 13px;
+    line-height: 1.1;
+  }
+  .shelves .tab > .icon {
+    --s: 23px;
+  }
+}
+@media (max-width: 350px) {
+  .look-foot {
+    gap: 5px;
+    font-size: 12px;
+  }
+}
+
+.row {
+  display: flex;
+  justify-content: flex-end;
+  width: 100%;
+  max-width: var(--page-max);
+  margin: 0 auto;
+}
+.short .row {
+  display: none;
+}
+.level {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  overflow: hidden;
+}
+.levels.walls {
+  grid-template-columns: repeat(2, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+}
+.wide .levels.walls {
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+}
+.wall-art {
+  max-width: 100%;
+}
+.level .wall-art {
+  flex: 0 1 auto;
+  min-height: 0;
+  object-fit: contain;
+}
+.wall-name {
+  font-size: 14px;
+  line-height: 1.1;
+}
+.short .level .buns {
+  display: none;
+}
+.short .wall-art {
+  --s: 56px;
+}
+.level.chosen,
+.look.chosen {
+  background: linear-gradient(#fff3d2, #ffdf98);
+  outline: 4px dashed var(--ink);
+  outline-offset: -10px;
+}
+.level.locked,
+.look.locked:disabled {
+  background: rgba(255, 250, 240, 0.45);
+  border-style: dashed;
+}

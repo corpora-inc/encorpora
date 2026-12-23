@@ -1,0 +1,9 @@
+{
+  "name": "encorpora/arcade/games/tictoad",
+  "targets": {
+    "build": {
+      "cache": true,
+      "outputs": ["{projectRoot}/dist"]
+    }
+  }
+}

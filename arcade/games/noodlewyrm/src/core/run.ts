@@ -1,0 +1,334 @@
+// One run: the wyrm, its dumplings and the tide, a step at a time. Pure: no
+// screen, no sound, no clock. The same seed and the same turns at the same
+// steps make the same run.
+
+import { stream, type Rng } from "../../../../parts/rng/index.ts"
+import { CELLS, type Garden, SIZE } from "./gardens.ts"
+import { cellsOf, drawnOf, isKnot, KNOTS } from "./knots.ts"
+
+/** 0 up, 1 right, 2 down, 3 left. */
+export type Dir = 0 | 1 | 2 | 3
+export const opposite = (d: Dir): Dir => ((d + 2) % 4) as Dir
+/** Turns that wait their turn. */
+export const QUEUE = 3
+export const LEAST = 3
+/** What a bump costs, and the steps the wyrm sees stars. */
+export const BUMP_COST = 3
+export const DIZZY = 2
+/** A guest whose shape is not begun waits this many steps, then lets another wish. */
+const PATIENCE = 60
+/** The whole of a run, by its own steps. */
+const TIDE = 96
+export const LANTERNS = 8
+export const PACES = 8
+
+export type Bite = { cell: number; readonly kind: "plain" | "hop" | "bun" | "gold"; readonly born: number }
+export type Event =
+  | { readonly kind: "eat"; readonly cell: number; readonly what: Bite["kind"] }
+  | { readonly kind: "bump"; readonly cell: number; readonly lost: readonly number[] }
+  | { readonly kind: "turn" }
+  | { readonly kind: "whirl"; readonly cell: number }
+  | { readonly kind: "wish"; readonly knot: number }
+  | { readonly kind: "lantern"; readonly n: number }
+  | { readonly kind: "over" }
+
+export type RunSpec = {
+  readonly garden: Garden
+  readonly seed: number
+  /** 0 slow to PACES. */
+  readonly pace: number
+  /** Peppers: one bump ends it. */
+  readonly hot?: boolean
+  /** Shapes in the order they may be wished for; none: nobody wishes yet. */
+  readonly wishes?: readonly number[]
+}
+
+export class Run {
+  readonly garden: Garden
+  readonly hot: boolean
+  readonly spec: RunSpec
+  /** The head first. */
+  body: number[] = []
+  /** Which way each cell of the body was entered. */
+  moves: Dir[] = []
+  dir: Dir = 1
+  queue: Dir[] = []
+  bites: Bite[] = []
+  friend: { body: number[]; dir: Dir } | null = null
+  steps = 0
+  /** 0 to 1: at 1 the tide lifts the wyrm out. */
+  tide = 0
+  dizzy = 0
+  /** Just after a bump it may go over itself, until it is clear. */
+  slips = false
+  eaten = 0
+  bumps = 0
+  longest = LEAST
+  /** The shape wished for, and those that came true. */
+  wish: number | null = null
+  readonly met: number[] = []
+  over: "tide" | "bump" | null = null
+  /** The cell the tail has just left. */
+  left: number
+  private grow = 0
+  private readonly food: Rng
+  private readonly mood: Rng
+  private readonly want: Rng
+  private readonly wishes: number[]
+  private wishAt = 6
+  private wished = 0
+
+  constructor(spec: RunSpec) {
+    this.spec = spec
+    this.garden = spec.garden
+    this.hot = spec.hot ?? false
+    this.food = stream(spec.seed, "food")
+    this.mood = stream(spec.seed, "mood")
+    this.want = stream(spec.seed, "want")
+    this.wishes = [...(spec.wishes ?? [])]
+    // The row that no garden has a stone in.
+    const row = 9 * SIZE
+    this.body = [row + 3, row + 2, row + 1]
+    this.moves = [1, 1, 1]
+    this.left = row
+    if (this.garden.friend) this.friend = { body: [38, 37, 36, 35, 34].map((c) => c - SIZE), dir: 1 }
+    // The first one is straight ahead: it is eaten by doing nothing at all.
+    this.bites.push({ cell: row + 6, kind: "plain", born: 0 })
+    if (this.garden.hops) this.put("hop")
+  }
+
+  get head(): number {
+    return this.body[0] as number
+  }
+  get length(): number {
+    return this.body.length
+  }
+  /** How long this step takes, in seconds: slow at first, quicker slowly. */
+  get stepSeconds(): number {
+    const first = 0.43 - 0.026 * Math.max(0, Math.min(PACES, this.spec.pace))
+    return first * Math.max(0.62, 1 - 0.011 * this.eaten)
+  }
+  /** Where the wyrm will be going when every turn that waits is made. */
+  get heading(): Dir {
+    return this.queue.at(-1) ?? this.dir
+  }
+  get lanterns(): number {
+    return Math.min(LANTERNS, Math.floor(this.tide * LANTERNS + 1e-9))
+  }
+
+  /** One press. "kept": it will be made, in its turn. Everything else changes nothing. */
+  turn(d: Dir): "kept" | "same" | "neck" | "full" {
+    if (d === this.heading) return "same"
+    // After a bump it faces a new way and has not gone there yet: its neck is still behind where it came from.
+    if (d === opposite(this.queue.at(-1) ?? (this.moves[0] as Dir))) return "neck"
+    if (this.queue.length >= QUEUE) return "full"
+    this.queue.push(d)
+    return "kept"
+  }
+
+  /** The cell that way; `null`: a wall. */
+  beside(cell: number, d: Dir): number | null {
+    let x = (cell % SIZE) + ([0, 1, 0, -1][d] as number)
+    let y = Math.floor(cell / SIZE) + ([-1, 0, 1, 0][d] as number)
+    if (!this.garden.wraps && (x < 0 || y < 0 || x >= SIZE || y >= SIZE)) return null
+    x = (x + SIZE) % SIZE
+    y = (y + SIZE) % SIZE
+    return y * SIZE + x
+  }
+  /** Where a step that way ends: through a whirl, if there is one. */
+  lands(cell: number, d: Dir): number | null {
+    const to = this.beside(cell, d)
+    const w = this.garden.whirls
+    if (to === null || !w) return to
+    return to === w[0] ? w[1] : to === w[1] ? w[0] : to
+  }
+  isStone(cell: number): boolean {
+    return this.garden.stones.includes(cell)
+  }
+  /** Whether a step that way is a bump. The tail's last cell is leaving, so it is free. */
+  blocked(d: Dir): boolean {
+    const to = this.lands(this.head, d)
+    if (to === null || this.isStone(to)) return true
+    if (this.slips) return false
+    const i = this.body.indexOf(to)
+    return i >= 0 && !(i === this.body.length - 1 && this.grow === 0)
+  }
+
+  step(): Event[] {
+    const events: Event[] = []
+    if (this.over) return events
+    const lit = this.lanterns
+    this.tide = Math.min(1, this.tide + this.stepSeconds / TIDE)
+    this.steps += 1
+    if (this.dizzy > 0) this.dizzy -= 1
+    else this.go(events)
+    if (!this.over) {
+      this.stir()
+      if (this.lanterns > lit) events.push({ kind: "lantern", n: this.lanterns })
+      if (this.tide >= 1 - 1e-9) {
+        this.over = "tide"
+        events.push({ kind: "over" })
+      }
+    }
+    return events
+  }
+
+  private go(events: Event[]): void {
+    const next = this.queue.shift()
+    if (next !== undefined) {
+      this.dir = next
+      events.push({ kind: "turn" })
+    }
+    if (this.blocked(this.dir)) {
+      this.bump(events)
+      return
+    }
+    const through = this.beside(this.head, this.dir) as number
+    const to = this.lands(this.head, this.dir) as number
+    if (through !== to) events.push({ kind: "whirl", cell: through })
+    this.body.unshift(to)
+    this.moves.unshift(this.dir)
+    if (this.grow > 0) this.grow -= 1
+    else {
+      this.left = this.body.pop() as number
+      this.moves.pop()
+    }
+    if (this.slips && new Set(this.body).size === this.body.length) this.slips = false
+    const i = this.bites.findIndex((b) => b.cell === to)
+    if (i >= 0) {
+      const [bite] = this.bites.splice(i, 1) as [Bite]
+      this.eaten += 1
+      this.grow += bite.kind === "hop" ? 2 : 1
+      events.push({ kind: "eat", cell: to, what: bite.kind })
+    }
+    this.longest = Math.max(this.longest, this.body.length)
+    if (this.wish !== null && !this.slips && isKnot(this.wish, this.moves)) {
+      const knot = this.wish
+      this.met.push(knot)
+      this.grow += 2
+      this.wish = null
+      this.wishAt = this.steps + 14
+      events.push({ kind: "wish", knot })
+      for (let k = 0; k < 2; k++) this.put("gold")
+    }
+  }
+
+  private bump(events: Event[]): void {
+    this.bumps += 1
+    const ahead = this.beside(this.head, this.dir) ?? this.head
+    this.queue = []
+    if (this.hot) {
+      this.over = "bump"
+      events.push({ kind: "bump", cell: ahead, lost: [] }, { kind: "over" })
+      return
+    }
+    const lost = this.body.splice(Math.max(LEAST, this.body.length - BUMP_COST))
+    this.moves.length = this.body.length
+    this.grow = 0
+    this.dizzy = DIZZY
+    // Too short now for what is wished for: the guest goes, and comes again when it can be drawn.
+    if (this.wish !== null && !this.fits(this.wish)) {
+      this.wish = null
+      this.wishAt = this.steps + DIZZY + 2
+    }
+    // It looks for a way on by itself: straight, then the side with more room.
+    const way = this.moves[0] as Dir
+    const ways = [way, ((way + 1) % 4) as Dir, ((way + 3) % 4) as Dir]
+    let open = ways.filter((d) => !this.blocked(d))
+    // Then its own body is no wall for a step: a second bump straight after a first would teach nothing.
+    this.slips = true
+    if (open.length === 0) open = ways.filter((d) => !this.blocked(d))
+    this.dir = open.reduce((a, b) => (this.room(b) > this.room(a) ? b : a), open[0] ?? way)
+    events.push({ kind: "bump", cell: ahead, lost })
+  }
+  /** Free cells straight that way, to three. */
+  private room(d: Dir): number {
+    let cell: number | null = this.head
+    for (let n = 0; n < 3; n++) {
+      cell = this.lands(cell, d)
+      if (cell === null || this.isStone(cell) || this.body.includes(cell)) return n
+    }
+    return 3
+  }
+
+  // ─── What else lives here ────────────────────────────────────────────────
+
+  private isFree(cell: number): boolean {
+    return !this.isStone(cell) && !this.body.includes(cell) && !this.garden.whirls?.includes(cell) && !this.bites.some((b) => b.cell === cell)
+  }
+  /** A new one, on a free cell that can be reached and left, not under the wyrm's nose. */
+  private put(kind: Bite["kind"]): void {
+    const nose = new Set<number>()
+    let c: number | null = this.head
+    for (let k = 0; k < 2 && c !== null; k++) {
+      c = this.lands(c, this.dir)
+      if (c !== null) nose.add(c)
+    }
+    const free: number[] = []
+    for (let cell = 0; cell < CELLS; cell++) if (this.isFree(cell) && !nose.has(cell)) free.push(cell)
+    const easy = free.filter((cell) => ([0, 1, 2, 3] as const).filter((d) => {
+      const n = this.beside(cell, d)
+      return n !== null && !this.isStone(n) && !this.body.includes(n)
+    }).length >= 3)
+    const from = easy.length > 0 ? easy : free
+    if (from.length > 0) this.bites.push({ cell: from[this.food.int(from.length)] as number, kind, born: this.steps })
+  }
+  /** Steps between two cells, round the edge where there is none. */
+  far(a: number, b: number): number {
+    const one = (p: number, q: number) => {
+      const d = Math.abs(p - q)
+      return this.garden.wraps ? Math.min(d, SIZE - d) : d
+    }
+    return one(a % SIZE, b % SIZE) + one(Math.floor(a / SIZE), Math.floor(b / SIZE))
+  }
+
+  private stir(): void {
+    const { garden } = this
+    if (!this.bites.some((b) => b.kind === "plain")) this.put("plain")
+    if (garden.hops) {
+      const hopper = this.bites.find((b) => b.kind === "hop")
+      // Near the wyrm it holds its breath and stays: it can always be caught.
+      if (!hopper) {
+        if (this.steps % 9 === 0) this.put("hop")
+      } else if (this.steps % 4 === 0 && this.far(hopper.cell, this.head) > 2) this.shift(hopper, this.mood.int(4) as Dir)
+    }
+    if (garden.drifts && this.steps % 3 === 0) for (const b of this.bites) if (this.far(b.cell, this.head) > 2) this.shift(b, 1)
+    if (this.friend) this.wander(this.friend)
+    if (this.wish !== null && drawnOf(this.wish, this.moves).cells === 0 && this.steps - this.wished > (this.freshFits && this.wish !== this.wishes[0] ? PATIENCE / 3 : PATIENCE) && this.wishes.length > 1) this.ask(this.wish)
+    else if (this.wish === null && this.steps >= this.wishAt) this.ask(this.met.at(-1))
+  }
+  private shift(b: Bite, d: Dir): void {
+    const to = this.beside(b.cell, d)
+    if (to !== null && this.isFree(to)) b.cell = to
+  }
+  private wander(f: { body: number[]; dir: Dir }): void {
+    const ok = (d: Dir) => {
+      const to = this.beside(f.body[0] as number, d)
+      return to !== null && !this.isStone(to) && !f.body.includes(to)
+    }
+    const ways = [f.dir, ((f.dir + 1) % 4) as Dir, ((f.dir + 3) % 4) as Dir].filter(ok)
+    // Shut in by its own tail: it waits a step, and the tail is drawn in.
+    if (ways.length === 0) return
+    if (!ways.includes(f.dir) || this.mood.next() < 0.2) f.dir = ways[this.mood.int(ways.length)] as Dir
+    f.body.unshift(this.beside(f.body[0] as number, f.dir) as number)
+    const tail = f.body.pop() as number
+    // A bun for the child, where its tail was.
+    if (this.steps % 11 === 0 && this.isFree(tail) && this.bites.filter((b) => b.kind === "bun").length < 2) this.bites.push({ cell: tail, kind: "bun", born: this.steps })
+  }
+  /** Whether the wyrm is long enough to draw it now, all of it. */
+  private fits(k: number): boolean {
+    return cellsOf(KNOTS[k] as (typeof KNOTS)[number]) <= this.body.length
+  }
+  /** The first on the list, not yet drawn in this run, could be now. */
+  private get freshFits(): boolean {
+    const [first] = this.wishes
+    return first !== undefined && !this.met.includes(first) && this.fits(first)
+  }
+  /** The next wish: always one that can be drawn at this length, and not `last` again. The first on the list comes before any other until it is drawn. */
+  private ask(last: number | undefined): void {
+    const can = this.wishes.filter((k) => this.fits(k) && (k !== last || this.wishes.length === 1))
+    if (can.length === 0) return
+    this.wished = this.steps
+    this.wish = this.freshFits && this.wishes[0] !== last ? (this.wishes[0] as number) : (can[this.want.int(can.length)] as number)
+  }
+}

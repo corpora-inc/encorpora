@@ -1,0 +1,155 @@
+// The birds on the other side: how each one plays, and three simulated
+// children to measure them by. A manner is a lopsided taste; how well it is
+// carried out is the dial (arcade/parts/search). None of them looks at
+// anything a child cannot see, and each errs as its manner would.
+
+import { choose, PROVEN, rival, Search, type Skill, skillAt } from "../../../../parts/search/index.ts"
+import { Match, type Opponent, type Result, type Side, type Thinker } from "../../../../parts/turns/index.ts"
+import { stream } from "../../../../parts/rng/index.ts"
+import { deal, emptyLeft, type GardenId, place, rulesOf, type State, type Taste, turning, UNIT } from "./board.ts"
+
+export type RivalId = "pud" | "crumb" | "wicket" | "rosehip" | "bossun" | "tansy" | "quill" | "soot"
+export type Rival = {
+  readonly id: RivalId
+  readonly name: string
+  readonly kind: string
+  /** What a child will see it do. */
+  readonly manner: string
+  readonly taste: Taste
+  readonly dial: number
+  /** How often it just hops somewhere, where that is its manner and not the dial's. */
+  readonly slip?: number
+  /** From this many empty perches it counts to the end; 0 never. */
+  readonly counts: number
+  readonly pace: readonly [number, number]
+}
+/** As far as any of them looks: a phone thinks this through while the last bird is still turning. */
+const BEST = { depth: 5, nodes: 2_400 }
+
+export const RIVALS: readonly Rival[] = [
+  { id: "pud", name: "Pud", kind: "duckling", manner: "takes as few as it can, and stays off the corners", taste: { birds: -8, room: 0, safe: -20, beside: 0 }, dial: 0, slip: 0.3, counts: 0, pace: [0.5, 0.5] },
+  { id: "crumb", name: "Crumb", kind: "sparrow", manner: "grabs as many as it can", taste: { birds: 10, room: 0, safe: 0, beside: 0 }, dial: 0.22, counts: 0, pace: [0.35, 0.4] },
+  { id: "wicket", name: "Wicket", kind: "wagtail", manner: "runs for the corners, by any road", taste: { birds: 2, room: 3, safe: 70, beside: 0 }, dial: 0.3, counts: 0, pace: [0.4, 0.4] },
+  { id: "rosehip", name: "Rosehip", kind: "robin", manner: "likes plenty of places to go", taste: { birds: 3, room: 10, safe: 20, beside: 0 }, dial: 0.44, counts: 0, pace: [0.5, 0.5] },
+  { id: "bossun", name: "Bossun", kind: "magpie", manner: "keeps what cannot be taken", taste: { birds: 7, room: 0, safe: 110, beside: 25 }, dial: 0.64, counts: 5, pace: [0.5, 0.6] },
+  { id: "tansy", name: "Tansy", kind: "hen", manner: "takes few, and waits", taste: { birds: -14, room: 6, safe: 45, beside: 20 }, dial: 0.7, counts: 6, pace: [0.7, 0.6] },
+  { id: "quill", name: "Quill", kind: "heron", manner: "waits for the places nobody can take back", taste: { birds: -5, room: 3, safe: 130, beside: 55 }, dial: 0.9, counts: 8, pace: [0.9, 0.7] },
+  { id: "soot", name: "Soot", kind: "raven", manner: "shuts doors, until you have nowhere to land", taste: { birds: -4, room: 26, safe: 55, beside: 12 }, dial: 1, counts: 9, pace: [0.8, 0.6] },
+]
+export const rivalOf = (id: RivalId): Rival => RIVALS.find((r) => r.id === id) as Rival
+
+/** The bird, sitting down to a match in this garden. */
+export function opponent(id: RivalId, garden: GardenId): Opponent<State, number> {
+  const r = rivalOf(id)
+  const rules = rulesOf(garden, r.taste)
+  const dialled = skillAt(r.dial, BEST, UNIT)
+  const skill = r.slip === undefined ? dialled : { ...dialled, slip: r.slip }
+  const usual = rival(rules, { skill, unit: UNIT, pace: r.pace })
+  // Near the end a careful bird counts on its fingers: further, not better behaved.
+  const late = rival(rules, { skill: { ...skill, depth: 12, nodes: BEST.nodes * 2, slip: 0 }, unit: UNIT, pace: r.pace })
+  const sure = rival(rules, { skill: { ...skill, slip: 0, blur: 0 }, unit: UNIT, pace: r.pace })
+  return { ...usual, mind: (s, about) => {
+    // Pud plays to take little. To be easier it does so more surely; a mind that wanders would play it better.
+    if (r.dial === 0) return (about.ease > 1 ? sure : usual).mind(s, { ...about, ease: 0 })
+    return (emptyLeft(s) <= r.counts - about.ease ? late : usual).mind(s, about)
+  } }
+}
+
+// ─── A hint ──────────────────────────────────────────────────────────────────
+
+const LOOK = { depth: 4, nodes: 2_500, margin: Number.POSITIVE_INFINITY } as const
+/** How many a match has: two in a small tower, three in a large one. */
+export const hintsIn = (s: State): number => (s.board.perches.length <= 16 ? 2 : 3)
+/** The last birds are the child's own: no hint for the last third. */
+export const canHint = (s: State, given: number): boolean => given < hintsIn(s) && s.moves.length > 1 && emptyLeft(s) > s.board.perches.length / 3
+/**
+ * A hint teaches; it does not play. It shows a place that is sound, not the
+ * best one: the next after it, where that loses nothing it can see (`arcade/parts/
+ * search`'s `advise` gives only the best, so this asks `Search` itself).
+ */
+export function hintFor(garden: GardenId, s: State): Thinker<number> {
+  const search = new Search(rulesOf(garden), s, LOOK)
+  return {
+    think: (ms, clock) => search.think(ms, clock),
+    decide: () => {
+      const [best] = search.scores
+      if (!best) throw new Error("flipfinch: there is no place to show")
+      const sound = search.scores.filter((x) => x.score > best.score - 8 * UNIT && (x.score > -PROVEN || best.score <= -PROVEN))
+      return (sound[1] ?? best).move
+    },
+  }
+}
+
+/** Every position of a match, from its start: `Match` keeps them to itself. */
+export function replay(match: Match<State, number>, garden: GardenId): State[] {
+  const states = [deal(garden, match.seed)]
+  for (const m of match.moves) states.push(place(states.at(-1) as State, m))
+  return states
+}
+
+// ─── Whether a child is choosing ─────────────────────────────────────────────
+
+/**
+ * How well these moves were chosen, by what a child can see (how many turn, and
+ * whether the place is safe): 0.5 is what tapping anything lit comes to, 1 the
+ * most each time. A bird eases only for a child who is trying: easing is help,
+ * and tapping without looking should not need any to get far.
+ */
+export function care(states: readonly State[], side: Side): number {
+  let sum = 0
+  let n = 0
+  for (const [i, s] of states.entries()) {
+    const deed = states[i + 1]?.last
+    if (!deed || deed.side !== side || s.moves.length < 2) continue
+    const worth = (cell: number) => turning(s, cell).turned.length + (s.board.safe[cell] ? 3 : 0)
+    const mine = worth(deed.at)
+    const all = s.moves.map(worth)
+    sum += all.reduce((t, w) => t + (w < mine ? 1 : w === mine ? 0.5 : 0), -0.5) / (all.length - 1)
+    n += 1
+  }
+  return n === 0 ? 0.5 : sum / n
+}
+/** Above this, over a match, a child is choosing. */
+export const TRYING = 0.62
+
+// ─── Children, simulated ─────────────────────────────────────────────────────
+
+export type ChildId = "mindless" | "careless" | "middle" | "careful"
+type Child = { readonly taste: Taste; readonly skill: Skill }
+export const CHILDREN: Readonly<Record<ChildId, Child>> = {
+  // Taps whatever is lit.
+  mindless: { taste: { birds: 0, room: 0, safe: 0, beside: 0 }, skill: { depth: 1, nodes: 60, blur: 0, slip: 1 } },
+  // Six, chattering: likes to see many turn, and one time in four just taps.
+  careless: { taste: { birds: 10, room: 0, safe: 12, beside: 0 }, skill: { depth: 1, nodes: 60, blur: 14, slip: 0.25 } },
+  // Ten: knows a corner is good, looks at the reply.
+  middle: { taste: { birds: 6, room: 2, safe: 60, beside: 8 }, skill: { depth: 2, nodes: 400, blur: 9, slip: 0.05 } },
+  // Thirteen, and means it.
+  careful: { taste: { birds: 2, room: 8, safe: 90, beside: 28 }, skill: { depth: 3, nodes: 700, blur: 4, slip: 0 } },
+}
+/** The move this child makes; `n` keeps one turn's chance from the next's. */
+export function childMove(who: ChildId, garden: GardenId, s: State, seed: number, n: number): number {
+  const { taste, skill } = CHILDREN[who]
+  const search = new Search(rulesOf(garden, taste), s, { depth: skill.depth, nodes: skill.nodes, margin: skill.blur * 3 }).finish()
+  return choose(search.scores, skill, stream(seed, `child ${n}`))
+}
+/** A match played out, by the game's own rules and clock. */
+export function playOut(of: { readonly rival: RivalId; readonly garden: GardenId; readonly seed: number; readonly side: Side; readonly ease: number; readonly child: ChildId; /** It asks for a hint whenever there is one, and does as it says. */ readonly asks?: boolean }): Match<State, number> {
+  const match = new Match(rulesOf(of.garden), opponent(of.rival, of.garden), of)
+  while (match.over === null) {
+    if (match.mine && of.asks === true && canHint(match.state, match.hints)) {
+      const hint = hintFor(of.garden, match.state)
+      hint.think(60_000)
+      match.hints += 1
+      match.play(hint.decide())
+    } else if (match.mine) match.play(childMove(of.child, of.garden, match.state, of.seed, match.moves.length))
+    else match.tick(10, 60_000)
+  }
+  return match
+}
+/** What a match came to, in eggs: one for winning, one for no help, one for winning by a quarter of the tower. */
+export function eggsOf(match: Match<State, number>): number {
+  const { counts, board } = match.state
+  const by = counts[match.side] - counts[match.side === 0 ? 1 : 0]
+  return wonBy(match.over, match.side) !== "won" ? 0 : 1 + (match.undone + match.hints === 0 ? 1 : 0) + (by >= board.perches.length / 4 ? 1 : 0)
+}
+export const wonBy = (over: Result | null, side: Side): "won" | "lost" | "draw" => (over === side ? "won" : over === "draw" ? "draw" : "lost")

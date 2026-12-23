@@ -1,0 +1,428 @@
+// The game itself, on a page with no browser: what a quick child, a held key,
+// a slow save and a host that runs out of time do to it.
+
+import assert from "node:assert/strict"
+import { test } from "node:test"
+
+import type { Json, LoadResult } from "../../../../kit/src/index.ts"
+import { fakeArcade } from "../../../../parts/seam/fake.ts"
+import { FakeElement, fakePage } from "../../../../parts/shell/page.ts"
+import { flowers, has, type Kind } from "../core/bed.ts"
+import type { Thing } from "../core/grow.ts"
+import { brimSave, fullSave } from "../full.ts"
+import type { SaveData } from "../save.ts"
+import type { Plot } from "./layout.ts"
+import { startGame } from "./app.ts"
+
+type Hook = { square: (kind: Kind, col: number, row: number) => { x: number; y: number } | null; plot: () => Plot | null; news: (t: Thing) => void; visited: () => void }
+/** The shell turns a second tap away by the clock on the wall: this moves it on. */
+let ahead = 0
+const real = performance.now.bind(performance)
+performance.now = () => real() + ahead
+const wait = (ms = 600) => {
+  ahead += ms
+}
+
+type Size = readonly [number, number]
+
+async function open({ load, save, size = [390, 844], calm = false, pilot = false }: { load?: Promise<LoadResult>; save?: SaveData; size?: Size; calm?: boolean; pilot?: boolean } = {}) {
+  const page = fakePage()
+  Object.assign((globalThis as unknown as { window: object }).window, { innerWidth: size[0], innerHeight: size[1] })
+  // Drawing goes nowhere, but every number in it must be one.
+  const g: unknown = new Proxy({}, { get: (_, k) => (...args: unknown[]) => {
+    for (const a of args) assert.ok(typeof a !== "number" || Number.isFinite(a), `${String(k)}(${args.join(", ")})`)
+    return { width: 10, addColorStop: () => {} }
+  }, set: () => true })
+  FakeElement.prototype.getContext = () => g as null
+  Object.assign(globalThis, { ResizeObserver: class { observe() {} }, getComputedStyle: () => ({ fontSize: "40px" }) })
+  const fake = fakeArcade({ settings: { reducedMotion: calm, pilot } })
+  const { saves } = fake.arcade
+  const host = saves.load
+  // Slow, and then the host holds it like any other.
+  if (load) saves.load = async () => {
+    fake.answers.load.push(await load)
+    return host()
+  }
+  else if (save) fake.answers.load.push({ ok: true, save: { data: save as unknown as Json, revision: 1 } })
+  startGame(fake.arcade, page.root)
+  const settle = () => new Promise((resolve) => setImmediate(resolve))
+  if (!load) await settle()
+  const canvas = page.one("canvas") as unknown as FakeElement
+  const hook = (globalThis as unknown as { arcadeTest: Hook }).arcadeTest
+  const at = (type: string, x: number, y: number, id = 1) => {
+    for (const l of canvas.listeners.get(type) ?? []) l({ clientX: x, clientY: y, pointerId: id, pointerType: "touch", button: 0, buttons: 1, timeStamp: 0 } as never)
+  }
+  /** A finger drawn through squares. */
+  const draw = (kind: Kind, squares: readonly (readonly [number, number])[], still = 0) => {
+    const spots = squares.map(([c, r]) => hook.square(kind, c, r) as { x: number; y: number })
+    const first = spots[0] as { x: number; y: number }
+    at("pointerdown", first.x, first.y)
+    for (let i = 0; i < still; i++) at("pointermove", first.x + (i % 3), first.y)
+    for (const s of spots.slice(1)) at("pointermove", s.x, s.y)
+    const last = spots.at(-1) as { x: number; y: number }
+    at("pointerup", last.x, last.y)
+  }
+  const pot = () => fake.stored<SaveData>()?.pots[0]
+  /** Play, and the moment in which a stray second tap is turned away. */
+  const play = () => {
+    page.one(".play")?.click()
+    wait()
+  }
+  return { ...fake, page, settle, hook, draw, at, pot, play }
+}
+
+test("one tap to play, one tap to plant, and it is in the save as the finger lifts", async () => {
+  const o = await open()
+  o.play()
+  assert.equal(o.of("round.begin").length, 1)
+  o.draw("tune", [[2, 3]])
+  await o.settle()
+  assert.ok(has(o.pot()?.tune ?? [], 2, 3))
+  assert.equal(flowers(o.pot()?.tune ?? [], 8), 3, "with the two that were there")
+})
+
+test("a finger held on a square plants it once; drawn along the bed it plants a run", async () => {
+  const o = await open()
+  o.play()
+  o.draw("tune", [[1, 1]], 60)
+  await o.settle()
+  assert.ok(has(o.pot()?.tune ?? [], 1, 1))
+  o.draw("tune", [[5, 4], [6, 4], [7, 4], [6, 4]])
+  await o.settle()
+  assert.deepEqual([5, 6, 7].map((c) => has(o.pot()?.tune ?? [], c, 4)), [true, true, true])
+  o.draw("tune", [[6, 4]])
+  await o.settle()
+  assert.equal(has(o.pot()?.tune ?? [], 6, 4), false, "a tap on a flower pulls it")
+})
+
+test("Play tapped before the save has come opens the child's own pot, once it has", async () => {
+  let release: (r: LoadResult) => void = () => {}
+  const o = await open({ load: new Promise((resolve) => (release = resolve)) })
+  o.play()
+  await o.settle()
+  assert.equal(o.of("round.begin").length, 0)
+  const save = fullSave()
+  release({ ok: true, save: { data: save as unknown as Json, revision: 3 } })
+  await o.settle()
+  assert.equal(o.of("round.begin").length, 1)
+  o.draw("tune", [[1, 4]])
+  await o.settle()
+  assert.equal(o.pot()?.id, save.pots[0]?.id)
+  assert.equal(o.stored<SaveData>()?.pots.length, save.pots.length)
+  assert.equal(o.stored<SaveData>()?.grown, save.grown)
+})
+
+test("time up right after a flower, or in the middle of a stroke: it is kept, and the round is ended", async () => {
+  for (const later of [0, 0.1, 0.8]) {
+    const o = await open()
+    o.play()
+    const { x, y } = o.hook.square("tune", 3, 2) as { x: number; y: number }
+    o.at("pointerdown", x, y)
+    if (later > 0) o.at("pointerup", x, y)
+    o.frames(later)
+    o.emit("time-up")
+    await o.settle()
+    assert.ok(has(o.pot()?.tune ?? [], 3, 2), `${later} s`)
+    assert.equal(o.of("round.end").length, 1)
+    assert.ok(o.page.one(".end-card"))
+  }
+})
+
+test("Enter held from the title starts one round and plants nothing", async () => {
+  const o = await open()
+  o.page.press("Enter")
+  for (let i = 0; i < 30; i++) o.page.press("Enter", { repeat: true })
+  await o.settle()
+  assert.equal(o.of("round.begin").length, 1)
+  assert.equal(flowers(o.stored<SaveData>()?.pots[0]?.tune ?? [1, 0, 0, 0, 4], 8), 2)
+})
+
+test("the keys reach every square of both beds, and every tool", async () => {
+  for (const size of [[320, 568], [568, 276], [1280, 800]] as const) {
+    const o = await open({ size, save: fullSave() })
+    o.play()
+    // From wherever it is: to the lowest note, then over the edge to the drums.
+    const tall = o.hook.plot()?.tall
+    o.page.press("ArrowUp")
+    const lower = tall ? "ArrowLeft" : "ArrowDown"
+    for (let i = 0; i < 7; i++) o.page.press(lower)
+    const before = JSON.stringify(o.pot()?.drums ?? fullSave().pots[0]?.drums)
+    o.page.press(" ")
+    await o.settle()
+    assert.notEqual(JSON.stringify(o.pot()?.drums), before, `${size}: a drum was changed`)
+    const n = o.page.all(".tool").length
+    assert.ok(n >= 5)
+    const was = JSON.stringify(o.pot())
+    for (let i = 1; i <= n; i++) o.page.press(String(i))
+    await o.settle()
+    assert.notEqual(JSON.stringify(o.pot()), was)
+    o.page.press("Escape")
+    assert.ok(o.page.one(".play"), "Escape goes home")
+    assert.equal(o.of("round.end").length, 1)
+  }
+})
+
+test("no square is less than a finger, on any screen, in any bed", async () => {
+  for (const size of [[320, 568], [568, 276], [390, 844], [768, 1024], [1280, 800], [360, 640], [844, 390]] as const)
+    for (let bed = 0; bed < 5; bed++) {
+      const save = fullSave()
+      const o = await open({ size, save: { ...save, pots: save.pots.map((p) => ({ ...p, bed })) } })
+      o.play()
+      for (const grid of [o.hook.plot()?.beds.tune, o.hook.plot()?.beds.drums]) {
+        if (!grid) continue
+        assert.ok(Math.min(grid.cw, grid.ch) >= 44, `${size}, bed ${bed}: ${grid.cw.toFixed(1)}`)
+        assert.ok(grid.box.x >= 0 && grid.box.y >= 0 && grid.box.x + grid.box.w <= size[0] && grid.box.y + grid.box.h <= size[1])
+      }
+      const stage = o.hook.plot()?.stage
+      assert.ok(stage && stage.h >= 44 && stage.w >= 100, `${size}: the dancer has ${stage?.w} by ${stage?.h}`)
+    }
+})
+
+test("sound off, the light still goes round, the garden grows, and something comes up and is said", async () => {
+  const o = await open()
+  o.play()
+  for (let i = 0; i < 14; i++) {
+    o.draw("tune", [[i % 8, (i * 3) % 5]])
+    o.frames(3)
+  }
+  await o.settle()
+  const save = o.stored<SaveData>() as SaveData
+  assert.ok(save.grown >= 8, `${save.grown}`)
+  assert.ok(save.fresh.includes("wind:canon"))
+  assert.ok(o.page.one(".tool.wind"), "its tool is there")
+  o.page.one(".tool.wind")?.click()
+  await o.settle()
+  assert.equal(o.pot()?.wind, "canon")
+  assert.ok(!o.stored<SaveData>()?.fresh.includes("wind:canon"))
+})
+
+test("paused, nothing moves and nothing is planted", async () => {
+  const o = await open()
+  o.play()
+  o.emit("pause")
+  o.draw("tune", [[2, 3]])
+  o.frames(10)
+  o.emit("resume")
+  await o.settle()
+  assert.equal(has(o.pot()?.tune ?? [], 2, 3), false)
+})
+
+test("the rake, and the rake again: the tune is back", async () => {
+  const save = fullSave()
+  const o = await open({ save })
+  o.play()
+  o.page.one(".rake")?.click()
+  await o.settle()
+  assert.equal(flowers(o.pot()?.tune ?? [1], 8), 0)
+  assert.equal(o.page.one(".rake")?.getAttribute("aria-label"), "Bring it back")
+  o.page.one(".rake")?.click()
+  await o.settle()
+  assert.deepEqual(o.pot()?.tune, save.pots[0]?.tune)
+})
+
+test("a new pot leaves the others as they were, and a packet's answer is kept under its card", async () => {
+  const save = fullSave()
+  const o = await open({ save })
+  o.page.one(".tile.pots")?.click()
+  assert.ok(o.page.one(".offer"), "a packet waits")
+  o.page.one(".offer")?.click()
+  await o.settle()
+  assert.equal(o.stored<SaveData>()?.gifts, save.gifts + 1)
+  assert.ok(o.page.one(".moment-card"))
+  o.frames(3)
+  o.page.one(".new")?.click()
+  wait()
+  o.draw("tune", [[0, 0]])
+  await o.settle()
+  const now = o.stored<SaveData>() as SaveData
+  assert.equal(now.pots.length, save.pots.length + 1)
+  assert.deepEqual(now.pots.slice(1), save.pots)
+})
+
+test("every screen draws, in every bed, with and without motion", async () => {
+  for (const calm of [false, true])
+    for (const size of [[320, 568], [1280, 800]] as const) {
+      const o = await open({ save: fullSave(), size, calm })
+      o.frames(1)
+      for (const t of ["friends", "pots"]) {
+        o.page.one(`.tile.${t}`)?.click()
+        o.frames(0.1)
+        o.page.one(".close-x")?.click()
+      }
+      o.play()
+      for (let i = 0; i < 5; i++) {
+        o.frames(6)
+        for (const t of [{ kind: "bed", bed: i }, { kind: "guest", bed: i }, { kind: "seed", bed: i, n: 1 }, { kind: "ground", bed: i, n: 1 }, { kind: "wind", wind: "slow" }] as const) {
+          o.hook.news(t)
+          o.frames(0.1)
+        }
+        o.page.one(".tool.place")?.click()
+      }
+    }
+})
+
+test("something new for another bed puts a bud on the way there, and a tap goes to it", async () => {
+  const save = fullSave()
+  const o = await open({ save: { ...save, pots: save.pots.map((p) => ({ ...p, ways: [0, 0, 0, 0, 0] })), fresh: ["seed:3:1"] } })
+  o.play()
+  assert.ok(o.page.one(".tool.place.fresh"))
+  o.page.one(".tool.place")?.click()
+  await o.settle()
+  assert.equal(o.pot()?.bed, 3)
+  assert.ok(o.page.one(".tool.seed.fresh"), "and there it is on the flower")
+  o.page.one(".tool.seed")?.click()
+  await o.settle()
+  assert.equal(o.pot()?.seed, 1)
+  assert.deepEqual(o.stored<SaveData>()?.fresh, [])
+})
+
+test("a finger left on the bed while another taps Home: the next round hears every touch", async () => {
+  for (const how of ["lifts on the title", "never lifts"]) {
+    const o = await open()
+    o.play()
+    const { x, y } = o.hook.square("tune", 6, 4) as { x: number; y: number }
+    o.at("pointerdown", x, y, 7)
+    o.page.one(".menu-btn")?.click()
+    if (how === "lifts on the title") o.at("pointerup", x, y, 7)
+    o.play()
+    o.draw("tune", [[1, 1]])
+    await o.settle()
+    assert.ok(has(o.pot()?.tune ?? [], 1, 1), `${how}: planted`)
+    o.draw("tune", [[1, 1]])
+    await o.settle()
+    assert.equal(has(o.pot()?.tune ?? [], 1, 1), false, `${how}: and pulled`)
+  }
+})
+
+test("a line carried on from a flower keeps it, and every flower pulled can be brought back", async () => {
+  const o = await open()
+  o.play()
+  // The first bed has a flower at 4, 2.
+  o.draw("tune", [[4, 2], [5, 2], [6, 2]])
+  await o.settle()
+  assert.deepEqual([4, 5, 6].map((c) => has(o.pot()?.tune ?? [], c, 2)), [true, true, true])
+  const was = JSON.stringify(o.pot()?.tune)
+  for (const c of [5, 6, 4]) o.draw("tune", [[c, 2]])
+  await o.settle()
+  assert.equal(flowers(o.pot()?.tune ?? [], 8), 1)
+  assert.equal(o.page.one(".rake")?.getAttribute("aria-label"), "Bring it back")
+  for (let i = 0; i < 3; i++) o.page.one(".rake")?.click()
+  await o.settle()
+  assert.equal(JSON.stringify(o.pot()?.tune), was)
+  assert.equal(o.page.one(".rake")?.getAttribute("aria-label"), "Rake")
+})
+
+test("the second tap of a double tap on Play, or on a pot, changes nothing in the bed", async () => {
+  // A flower of the kept tune, and an empty square, each just where the finger already is.
+  for (const way of [".play", ".pot.chosen"])
+    for (const [c, r] of [[0, 0], [1, 4]] as const) {
+      const save = fullSave()
+      const o = await open({ save })
+      o.play()
+      const spot = o.hook.square("tune", c, r) as { x: number; y: number }
+      o.page.one(".menu-btn")?.click()
+      wait()
+      if (way !== ".play") {
+        o.page.one(".tile.pots")?.click()
+        wait()
+      }
+      o.page.tap(o.page.one(way) as unknown as FakeElement, spot)
+      const canvas = o.page.one("canvas") as unknown as FakeElement
+      o.page.tap(canvas, spot)
+      const tune = async () => {
+        o.page.one(".menu-btn")?.click()
+        await o.settle()
+        return o.pot()?.tune
+      }
+      assert.deepEqual(await tune(), save.pots[0]?.tune, `${way} at ${c}, ${r}`)
+    }
+})
+
+test("a guest's round draws its own tune on the bed, and the duet is kept", async () => {
+  const save = fullSave()
+  const o = await open({ save: { ...save, guest: 5, duets: {} } })
+  o.play()
+  o.draw("tune", [[1, 4]])
+  o.frames(26)
+  await o.settle()
+  assert.equal(o.stored<SaveData>()?.duets["meadow"], "10", "the cave's dancer has sung in the meadow")
+})
+
+test("the game playing itself ends its rounds, each with a score, in about the time game.json says", async () => {
+  const o = await open({ pilot: true })
+  // As long as the check watches: two and a half rounds.
+  o.frames(300)
+  const ends = o.of("round.end").map((c) => c.input as number)
+  assert.ok(ends.length >= 2, `${ends.length} rounds ended`)
+  assert.ok(ends.some((n) => n > 0), `scores ${ends.join(", ")}`)
+  assert.ok(o.of("round.begin").length - ends.length <= 1)
+})
+
+test("a round's score is what was found in it, not in the ones before", async () => {
+  const o = await open()
+  o.play()
+  o.draw("tune", [[2, 3]])
+  o.frames(8)
+  o.page.one(".menu-btn")?.click()
+  wait()
+  o.play()
+  o.frames(8)
+  o.page.one(".menu-btn")?.click()
+  const [first, second] = o.of("round.end").map((c) => c.input as number)
+  assert.ok((first as number) > 0)
+  assert.equal(second, 0, "nothing more was found")
+})
+
+test("a visit that only listens keeps the first pot, or the pot that was chosen, and changes nothing else", async () => {
+  const o = await open()
+  o.play()
+  o.emit("time-up")
+  await o.settle()
+  assert.equal(o.stored<SaveData>()?.pots.length, 1)
+
+  const full = fullSave()
+  const again = await open({ save: full })
+  again.play()
+  again.frames(2.5)
+  again.emit("time-up")
+  await again.settle()
+  assert.deepEqual(again.stored<SaveData>(), full)
+
+  const other = await open({ save: full })
+  other.page.one(".tile.pots")?.click()
+  wait()
+  const pot = other.page.all(".pot").at(-1)
+  pot?.click()
+  await other.settle()
+  assert.notEqual(other.pot()?.id, full.pots[0]?.id)
+  assert.equal(other.stored<SaveData>()?.pots.length, full.pots.length)
+})
+
+test("in a frame too low for a finger's squares the bed stays under the bar, and the first touch only chooses", async () => {
+  const o = await open({ size: [320, 460] })
+  o.play()
+  const bed = o.hook.plot()?.beds.tune
+  assert.ok(bed?.tight && bed.box.y >= 4 + 54, `the bed begins at ${bed?.box.y}`)
+  const planted = () => has(o.pot()?.tune ?? [], 2, 3)
+  o.draw("tune", [[2, 3]])
+  o.frames(0.1)
+  await o.settle()
+  assert.equal(planted(), false)
+  o.draw("tune", [[2, 3]])
+  await o.settle()
+  assert.equal(planted(), true)
+})
+
+test("the layout walk's fullest save has every tool, each with something new, and drums behind a button on its phone", async () => {
+  const o = await open({ size: [832, 384], save: brimSave() })
+  o.play()
+  assert.equal(o.page.one(".flip")?.hidden, false)
+  assert.ok(o.page.one(".tool.place.fresh"))
+  o.page.one(".tool.place")?.click()
+  assert.equal(o.page.all(".tool").length, 6)
+  for (const t of ["seed", "ground", "wind", "place"]) assert.ok(o.page.one(`.tool.${t}.fresh`), t)
+  o.page.one(".menu-btn")?.click()
+  o.hook.visited()
+  o.emit("time-up")
+  assert.equal(o.page.all(".end-row").length, 4)
+})
