@@ -245,36 +245,35 @@ nearly half the time, on the road too, and no child drives like that.
 | Level | Holds gas | Best with no thought | Careless | Learning | Careful |
 |---|---|---|---|---|---|
 | 1 First Flight | 10, 2.0★, 20 s | holds gas: 10, 2.0★, 20 s | 9, 1.8★, 21 s | 10, 2.2★, 18 s | 10, 3.0★, 16 s |
-| 2 Big Drop | 10, 2.0★, 28 s | holds gas: 10, 2.0★, 28 s | 10, 1.8★, 28 s | 10, 2.6★, 25 s | 10, 2.9★, 26 s |
-| 3 Spring Fling | 10, 2.0★, 33 s | holds gas: 10, 2.0★, 33 s | 10, 1.7★, 37 s | 10, 2.1★, 33 s | 10, 2.6★, 31 s |
-| 4 Bounce Bridge | 10, 1.0★, 53 s | holds gas: 10, 1.0★, 53 s | 9, 0.9★, 53 s | 10, 1.9★, 29 s | 10, 2.2★, 26 s |
-| 5 Rocket Road | 10, 1.0★, 50 s | holds gas: 10, 1.0★, 50 s | 9, 0.9★, 47 s | 10, 1.5★, 30 s | 10, 2.8★, 23 s |
-| 6 Flip Flop | 10, 1.0★, 58 s | holds gas: 10, 1.0★, 58 s | 10, 1.0★, 59 s | 10, 1.6★, 34 s | 10, 2.2★, 31 s |
-| 7 Mesa Hopper | 10, 1.0★, 60 s | holds gas: 10, 1.0★, 60 s | 9, 0.9★, 69 s | 10, 1.5★, 41 s | 10, 3.0★, 29 s |
-| 8 Grand Canyon | 10, 1.0★, 82 s | holds gas: 10, 1.0★, 82 s | 9, 0.9★, 83 s | 10, 2.0★, 42 s | 10, 2.3★, 37 s |
-| 9 Slippy Slopes | 10, 1.0★, 61 s | holds gas: 10, 1.0★, 61 s | 10, 1.0★, 52 s | 10, 1.6★, 35 s | 10, 2.7★, 24 s |
-| 10 Ice Rink | 10, 1.0★, 64 s | holds gas: 10, 1.0★, 64 s | 9, 0.9★, 64 s | 10, 1.3★, 40 s | 10, 2.8★, 24 s |
+| 2 Big Drop | 10, 2.0★, 28 s | holds gas, back in every jump to the ground: 9, 2.3★, 24 s | 10, 1.8★, 28 s | 10, 2.6★, 25 s | 10, 2.8★, 26 s |
+| 3 Spring Fling | 10, 2.0★, 33 s | holds gas: 10, 2.0★, 33 s | 10, 1.7★, 37 s | 10, 2.2★, 33 s | 10, 2.5★, 33 s |
+| 4 Bounce Bridge | 10, 1.0★, 53 s | holds gas: 10, 1.0★, 53 s | 9, 0.9★, 53 s | 10, 2.0★, 29 s | 10, 2.5★, 25 s |
+| 5 Rocket Road | 10, 1.0★, 50 s | holds gas: 10, 1.0★, 50 s | 9, 0.9★, 47 s | 10, 1.5★, 33 s | 10, 2.1★, 25 s |
+| 6 Flip Flop | 10, 1.0★, 58 s | holds gas: 10, 1.0★, 58 s | 10, 1.0★, 59 s | 10, 1.8★, 31 s | 10, 2.6★, 26 s |
+| 7 Mesa Hopper | 10, 1.0★, 60 s | holds gas: 10, 1.0★, 60 s | 9, 0.9★, 69 s | 10, 1.5★, 37 s | 10, 2.6★, 29 s |
+| 8 Grand Canyon | 10, 1.0★, 82 s | holds gas: 10, 1.0★, 82 s | 9, 0.9★, 83 s | 10, 2.0★, 42 s | 10, 2.8★, 37 s |
+| 9 Slippy Slopes | 10, 1.0★, 63 s | holds gas: 10, 1.0★, 63 s | 10, 1.0★, 56 s | 10, 1.4★, 36 s | 10, 2.5★, 23 s |
+| 10 Ice Rink | 10, 1.0★, 64 s | holds gas: 10, 1.0★, 64 s | 9, 0.9★, 64 s | 10, 1.4★, 40 s | 10, 2.7★, 26 s |
 | 11 Crumble Crossing | 10, 1.0★, 73 s | holds gas: 10, 1.0★, 73 s | 10, 1.0★, 68 s | 10, 1.6★, 53 s | 10, 3.0★, 34 s |
-| 12 Shaky Planks | 10, 1.0★, 53 s | holds gas: 10, 1.0★, 53 s | 9, 0.9★, 52 s | 10, 1.9★, 28 s | 10, 2.9★, 26 s |
-| 13 Loop-de-Loop | 10, 1.0★, 65 s | holds gas: 10, 1.0★, 65 s | 10, 1.0★, 66 s | 10, 1.6★, 42 s | 10, 2.6★, 37 s |
-| 14 Double Twist | 10, 1.0★, 59 s | holds gas: 10, 1.0★, 59 s | 10, 1.0★, 59 s | 10, 1.7★, 32 s | 10, 2.2★, 30 s |
-| 15 Avalanche Run | 10, 1.0★, 55 s | holds gas: 10, 1.0★, 55 s | 9, 0.9★, 55 s | 10, 1.7★, 31 s | 10, 1.8★, 35 s |
-| 16 Summit | 10, 1.0★, 68 s | holds gas: 10, 1.0★, 68 s | 10, 1.0★, 69 s | 10, 1.7★, 40 s | 10, 2.4★, 36 s |
-| 17 Moonwalk | 10, 1.0★, 57 s | holds gas: 10, 1.0★, 57 s | 10, 1.0★, 58 s | 10, 1.4★, 29 s | 10, 3.0★, 17 s |
-| 18 Crater Hop | 10, 1.0★, 57 s | holds gas: 10, 1.0★, 57 s | 10, 1.0★, 71 s | 10, 1.1★, 41 s | 10, 2.1★, 25 s |
-| 19 Space Ferry | 10, 1.0★, 68 s | holds gas: 10, 1.0★, 68 s | 10, 1.0★, 68 s | 10, 1.4★, 49 s | 10, 3.0★, 33 s |
-| 20 Going Up | 10, 1.0★, 66 s | holds gas: 10, 1.0★, 66 s | 10, 1.0★, 66 s | 10, 1.6★, 42 s | 10, 3.0★, 30 s |
-| 21 Tip Top | 10, 1.0★, 68 s | holds gas: 10, 1.0★, 68 s | 10, 1.0★, 63 s | 10, 1.9★, 32 s | 10, 2.4★, 26 s |
-| 22 Rocket Garden | 10, 1.0★, 57 s | holds gas: 10, 1.0★, 57 s | 10, 1.0★, 57 s | 10, 1.5★, 39 s | 10, 1.8★, 28 s |
+| 12 Shaky Planks | 10, 1.0★, 53 s | holds gas: 10, 1.0★, 53 s | 9, 0.9★, 52 s | 10, 1.7★, 29 s | 10, 2.9★, 26 s |
+| 13 Loop-de-Loop | 10, 1.0★, 65 s | holds gas, back a second on and a second off: 10, 1.2★, 59 s | 10, 1.0★, 66 s | 10, 1.5★, 45 s | 10, 2.5★, 38 s |
+| 14 Double Twist | 10, 1.0★, 61 s | holds gas, back a second on and a second off: 10, 1.4★, 39 s | 10, 1.0★, 61 s | 10, 1.7★, 34 s | 10, 2.2★, 32 s |
+| 15 Avalanche Run | 10, 1.0★, 55 s | holds gas, back a second and a half on and off: 10, 1.1★, 33 s | 9, 0.9★, 55 s | 10, 1.9★, 31 s | 10, 2.4★, 30 s |
+| 16 Summit | 10, 1.0★, 68 s | holds gas: 10, 1.0★, 68 s | 10, 1.0★, 69 s | 10, 1.7★, 40 s | 10, 2.9★, 36 s |
+| 17 Moonwalk | 10, 1.0★, 60 s | holds gas, back a second on and a second off: 9, 1.1★, 34 s | 10, 1.0★, 61 s | 10, 1.4★, 32 s | 10, 2.9★, 19 s |
+| 18 Crater Hop | 10, 1.0★, 61 s | holds gas, back a second on and a second off: 10, 1.1★, 66 s | 10, 1.0★, 72 s | 10, 1.4★, 49 s | 10, 2.4★, 27 s |
+| 19 Space Ferry | 10, 1.0★, 70 s | holds gas: 10, 1.0★, 70 s | 10, 1.0★, 71 s | 10, 1.5★, 47 s | 10, 2.4★, 42 s |
+| 20 Going Up | 10, 1.0★, 67 s | holds gas, back a second and a half on and off: 10, 1.1★, 72 s | 10, 1.0★, 73 s | 10, 1.4★, 44 s | 10, 2.8★, 32 s |
+| 21 Tip Top | 10, 1.0★, 68 s | holds gas, back a second on and a second off: 10, 1.3★, 36 s | 10, 1.0★, 63 s | 10, 2.1★, 32 s | 10, 2.4★, 26 s |
+| 22 Rocket Garden | 10, 1.0★, 58 s | holds gas: 10, 1.0★, 58 s | 10, 1.0★, 58 s | 10, 1.3★, 40 s | 10, 2.3★, 27 s |
 | 23 Star Bridge | 10, 1.0★, 79 s | lets go every two seconds: 10, 1.5★, 52 s | 10, 1.0★, 71 s | 10, 1.9★, 42 s | 10, 2.8★, 35 s |
-| 24 Moon Grand Prix | 10, 1.0★, 71 s | holds gas: 10, 1.0★, 71 s | 10, 1.0★, 72 s | 10, 1.2★, 61 s | 10, 2.2★, 37 s |
-| 1 Rumble Mesa | 10, 1.0★, 44 s | holds gas: 10, 1.0★, 44 s | 9, 0.9★, 44 s | 10, 1.5★, 23 s | 10, 2.0★, 17 s |
-| 2 Thunder Drop | 10, 1.0★, 48 s | holds gas: 10, 1.0★, 48 s | 10, 1.0★, 48 s | 10, 2.0★, 20 s | 10, 3.0★, 18 s |
-| 3 Tumble Run | 10, 1.0★, 65 s | holds gas, taps back: 10, 1.8★, 28 s | 9, 0.9★, 47 s | 10, 1.8★, 27 s | 10, 3.0★, 25 s |
-| 4 Sleepy Pass | 10, 1.0★, 51 s | holds gas: 10, 1.0★, 51 s | 10, 1.0★, 51 s | 10, 1.4★, 30 s | 10, 2.7★, 21 s |
-| 5 Wobbly Bend | 10, 1.0★, 45 s | holds gas, taps back: 9, 1.7★, 18 s | 10, 1.0★, 44 s | 10, 1.8★, 17 s | 10, 3.0★, 15 s |
-| 6 Whistling Lookout | 10, 1.0★, 67 s | holds gas: 10, 1.0★, 67 s | 9, 0.9★, 67 s | 7, 1.1★, 29 s | 10, 2.4★, 28 s |
-### Star times
+| 24 Moon Grand Prix | 10, 1.0★, 71 s | holds gas: 10, 1.0★, 71 s | 10, 1.0★, 72 s | 10, 1.5★, 49 s | 10, 2.7★, 31 s |
+| 1 Rumble Mesa | 10, 1.0★, 46 s | holds gas: 10, 1.0★, 46 s | 9, 0.9★, 44 s | 10, 1.6★, 20 s | 10, 2.2★, 19 s |
+| 2 Thunder Drop | 10, 1.0★, 51 s | holds gas, back a second and a half on and off: 10, 1.1★, 27 s | 10, 1.0★, 51 s | 10, 2.3★, 22 s | 10, 2.9★, 20 s |
+| 3 Tumble Run | 10, 1.0★, 68 s | holds gas, taps back: 10, 1.4★, 45 s | 9, 0.9★, 68 s | 10, 1.7★, 30 s | 9, 2.5★, 28 s |
+| 4 Sleepy Pass | 10, 1.0★, 54 s | holds gas, back a second on and a second off: 10, 1.1★, 41 s | 10, 1.0★, 54 s | 10, 1.8★, 27 s | 10, 3.0★, 23 s |
+| 5 Wobbly Bend | 10, 1.0★, 48 s | lets go every two seconds: 10, 1.2★, 35 s | 10, 1.0★, 48 s | 10, 2.1★, 20 s | 10, 2.6★, 17 s |
+| 6 Whistling Lookout | 10, 1.0★, 70 s | holds gas: 10, 1.0★, 70 s | 9, 0.9★, 70 s | 10, 1.8★, 42 s | 9, 2.3★, 25 s |
 
 Two simulated drivers play each level through the real physics
 (`src/sim/driver.ts`). One only holds gas, with the flip gates standing open. The other holds gas on the ground
@@ -344,38 +343,38 @@ presses anything in the air
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | 3 | 1 | 2 | 1 | 0 | 0 | 0 | 3 | 1 | 3 | 5 | 0 | 8 |
 | 5 | 10 | 2 | 3 | 1 | 0 | 0 | 0 | 4 | 2 | 5 | 12 | 0 | 13 |
-| 10 | 19 | 3 | 3 | 1 | 0 | 0 | 0 | 5 | 3 | 6 | 21 | 0 | 13 |
-| 20 | 24 | 3 | 4 | 1 | 1 | 1 | 0 | 10 | 3 | 6 | 26 | 14 | 13 |
-| 50 | 24 | 3 | 4 | 1 | 4 | 4 | 1 | 15 | 3 | 6 | 26 | 65 | 12 |
-| 100 | 24 | 3 | 4 | 1 | 7 | 6 | 2 | 18 | 3 | 6 | 26 | 137 | 9 |
+| 10 | 20 | 3 | 4 | 1 | 0 | 0 | 0 | 5 | 3 | 6 | 22 | 0 | 15 |
+| 20 | 24 | 3 | 4 | 1 | 1 | 2 | 0 | 10 | 3 | 6 | 26 | 17 | 12 |
+| 50 | 24 | 3 | 4 | 1 | 3 | 4 | 1 | 14 | 3 | 6 | 26 | 62 | 9 |
+| 100 | 24 | 3 | 4 | 1 | 6 | 6 | 2 | 18 | 3 | 6 | 26 | 127 | 10 |
 
-The longest wait for something new: 7 sessions.
+The longest wait for something new: 8 sessions.
 
 tries a flip in one jump in three
 
 | Session | level | world | buggy | wild canyons | place | stretch | gates | paint | wheels | sticker | star | canyon | New since |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | 3 | 1 | 2 | 1 | 0 | 0 | 0 | 3 | 1 | 3 | 7 | 0 | 8 |
-| 5 | 14 | 3 | 4 | 1 | 0 | 0 | 0 | 6 | 3 | 6 | 27 | 0 | 23 |
-| 10 | 24 | 3 | 5 | 1 | 0 | 1 | 0 | 10 | 3 | 6 | 45 | 3 | 16 |
-| 20 | 24 | 3 | 5 | 1 | 1 | 2 | 1 | 15 | 3 | 6 | 45 | 28 | 8 |
-| 50 | 24 | 3 | 5 | 1 | 5 | 5 | 1 | 20 | 3 | 6 | 45 | 89 | 12 |
-| 100 | 24 | 3 | 5 | 1 | 8 | 7 | 2 | 24 | 3 | 6 | 45 | 185 | 10 |
+| 5 | 14 | 3 | 4 | 1 | 0 | 0 | 0 | 6 | 3 | 6 | 28 | 0 | 23 |
+| 10 | 24 | 3 | 5 | 1 | 0 | 1 | 0 | 9 | 3 | 6 | 45 | 3 | 15 |
+| 20 | 24 | 3 | 5 | 1 | 1 | 2 | 1 | 15 | 3 | 6 | 45 | 25 | 9 |
+| 50 | 24 | 3 | 5 | 1 | 4 | 5 | 1 | 20 | 3 | 6 | 45 | 82 | 11 |
+| 100 | 24 | 3 | 5 | 1 | 8 | 7 | 2 | 24 | 3 | 6 | 45 | 166 | 11 |
 
-The longest wait for something new: 10 sessions.
+The longest wait for something new: 9 sessions.
 
 flips wherever there is room
 
 | Session | level | world | buggy | wild canyons | place | stretch | gates | paint | wheels | sticker | star | canyon | New since |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | 4 | 2 | 2 | 1 | 0 | 0 | 0 | 4 | 2 | 4 | 11 | 0 | 13 |
-| 5 | 16 | 3 | 5 | 1 | 0 | 0 | 0 | 7 | 3 | 6 | 37 | 0 | 22 |
-| 10 | 24 | 3 | 6 | 1 | 0 | 1 | 0 | 12 | 4 | 6 | 53 | 8 | 16 |
-| 20 | 24 | 3 | 6 | 1 | 2 | 3 | 1 | 18 | 4 | 6 | 53 | 38 | 11 |
-| 50 | 24 | 3 | 6 | 1 | 6 | 6 | 2 | 25 | 4 | 6 | 53 | 124 | 15 |
-| 100 | 24 | 3 | 6 | 1 | 8 | 7 | 2 | 31 | 4 | 6 | 53 | 265 | 9 |
+| 5 | 16 | 3 | 5 | 1 | 0 | 0 | 0 | 7 | 3 | 6 | 38 | 0 | 22 |
+| 10 | 24 | 3 | 6 | 1 | 0 | 1 | 0 | 12 | 4 | 6 | 56 | 8 | 16 |
+| 20 | 24 | 3 | 6 | 1 | 2 | 3 | 1 | 18 | 4 | 6 | 56 | 38 | 11 |
+| 50 | 24 | 3 | 6 | 1 | 6 | 6 | 2 | 24 | 4 | 6 | 56 | 118 | 14 |
+| 100 | 24 | 3 | 6 | 1 | 8 | 7 | 2 | 30 | 4 | 6 | 56 | 242 | 9 |
 
-The longest wait for something new: 7 sessions.
+The longest wait for something new: 8 sessions.
 
 Something new in each of the first ten sessions, and to the fiftieth never ten in a
 row without, nor ten with nothing but paint, for all three. Held by
