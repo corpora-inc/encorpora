@@ -444,7 +444,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     if (at === 8) {
       // The wall that will not stand still.
       c.save()
-      c.scale(0.5, 0.5)
+      c.scale(0.4, 0.4)
       for (const [x, y] of [[-5, -3.6], [5, -3.6], [0, 3.6]] as const) {
         c.save()
         c.translate(x, y)
