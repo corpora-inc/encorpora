@@ -626,7 +626,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       if (skipped.left <= 0) skipped = null
     }
     // While the birds are still turning the other may think, but no time passes for it.
-    const m = match.tick(flock.busy || skipped?.mine ? 0 : dt, THINK_MS)
+    const m = match.tick(flock.busy || skipped?.mine ? 0 : dt, match.hinting ? THINK_MS * 2 : THINK_MS)
     if (m !== null) {
       played(at)
       return

@@ -59,21 +59,24 @@ export function opponent(id: RivalId, garden: GardenId): Opponent<State, number>
 
 // ─── A hint ──────────────────────────────────────────────────────────────────
 
-/** To the end, where that can be done while a child waits: a tower of sixteen from its second bird, any tower from its last nine. */
-const TO_THE_END = { depth: 20, nodes: 12_000, margin: Number.POSITIVE_INFINITY } as const
-const countable = (s: State) => emptyLeft(s) <= (s.board.perches.length <= 16 ? 12 : 9)
-const LOOK = { depth: 4, nodes: 4_000, margin: Number.POSITIVE_INFINITY } as const
+/** To the end: a hint is given only where the match can be counted out while a child waits. */
+const TO_THE_END = { depth: 20, nodes: 60_000, margin: Number.POSITIVE_INFINITY } as const
+/** Among places that end alike, which is the plainer. */
+const GLANCE = { depth: 4, nodes: 3_000, margin: Number.POSITIVE_INFINITY } as const
+const small = (s: State) => s.board.perches.length <= 16
 /** Places lit at once, at most. */
 const LIT = 3
-/** How many a match has: one in a small tower, where the child lands five times or so, three in a large one. */
-export const hintsIn = (s: State): number => (s.board.perches.length <= 16 ? 1 : 3)
+/** How many a match has: one in a small tower, where the child lands five times or so, two in a large one. */
+export const hintsIn = (s: State): number => (small(s) ? 1 : 2)
 /**
- * In a large tower they open half way: before that no place is plainly better,
- * and a child led by the nose there won less often than alone (tools/hints.ts).
+ * A small tower's are there from the child's first bird. A large one's wait for
+ * its last ten places: from there they are counted and true. Earlier they
+ * were only judged, and on some towers a careful child who asked won less
+ * often than one who did not (tools/hints.ts).
  */
-export const hintsOpen = (s: State): boolean => s.board.perches.length <= 16 || emptyLeft(s) <= s.board.perches.length / 2
-/** The last birds are the child's own: no hint for the last third. */
-const hintsShut = (s: State): boolean => emptyLeft(s) <= s.board.perches.length / 3
+export const hintsOpen = (s: State): boolean => emptyLeft(s) <= (small(s) ? 12 : 10)
+/** The last birds are the child's own. */
+const hintsShut = (s: State): boolean => emptyLeft(s) <= (small(s) ? 5 : 4)
 /** How many are left to ask for, now or later in the match. */
 export const hintsLeft = (s: State, given: number): number => (hintsShut(s) ? 0 : Math.max(0, hintsIn(s) - given))
 export const canHint = (s: State, given: number): boolean => hintsLeft(s, given) > 0 && hintsOpen(s) && s.moves.length > 1
@@ -85,16 +88,16 @@ export type Hint = Thinker<number> & {
 }
 /**
  * A hint teaches; it does not play, and it never leads the wrong way. It lights
- * the good places, up to three, and the child chooses among them: no place is
- * lit that is a bird worse than the best there is, nor, where the match can be
- * counted to its end, one that gives a won match away. Where one place alone is
- * good, that one is lit: anything else would be a trap.
+ * the good places, up to three, and the child chooses among them. The match is
+ * counted to its end: no place is lit that gives a won match away, nor one that
+ * looks a bird worse than the best. Where one place alone is good, that one is
+ * lit: anything else would be a trap.
  */
 export function hintFor(garden: GardenId, s: State): Hint {
-  const end = countable(s) ? new Search(rulesOf(garden), s, TO_THE_END) : null
-  const look = new Search(rulesOf(garden), s, LOOK)
+  const end = new Search(rulesOf(garden), s, TO_THE_END)
+  const look = new Search(rulesOf(garden), s, GLANCE)
   const places = () => {
-    const known = new Map(end?.solved ? end.scores.map((x) => [x.move, ending(x.score)]) : [])
+    const known = new Map(end.solved ? end.scores.map((x) => [x.move, ending(x.score)]) : [])
     const top = Math.max(...known.values())
     const sound = look.scores.filter((x) => known.size === 0 || known.get(x.move) === top)
     const [best] = sound
@@ -102,7 +105,7 @@ export function hintFor(garden: GardenId, s: State): Hint {
     return sound.filter((x) => x.score >= best.score - UNIT).slice(0, LIT).map((x) => x.move)
   }
   return {
-    think: (ms, clock) => (end === null || end.think(ms, clock)) && look.think(ms, clock),
+    think: (ms, clock) => end.think(ms, clock) && look.think(ms, clock),
     decide: () => places()[0] as number,
     places,
   }
