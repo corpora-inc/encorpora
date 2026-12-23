@@ -18,7 +18,16 @@ function hand(width = 390, height = 844) {
   const target = { addEventListener: (type: string, f: Handler) => (on[type] = f), setPointerCapture: () => {} }
   const sent: Action[] = []
   let now = 1000
-  createControls(target as unknown as HTMLElement, () => true, (action) => sent.push(action), () => now)
+  let waiting: { run: () => void; at: number }[] = []
+  const later = (run: () => void, ms: number) => void waiting.push({ run, at: now + ms })
+  /** Time passes, and what was to happen in it happens. */
+  const pass = (ms: number) => {
+    now += ms
+    const due = waiting.filter((w) => w.at <= now)
+    waiting = waiting.filter((w) => w.at > now)
+    for (const w of due) w.run()
+  }
+  createControls(target as unknown as HTMLElement, () => true, (action) => sent.push(action), () => now, later)
   const at = (type: string, x: number, y: number) => on[type]?.({ pointerId: 1, pointerType: "touch", button: 0, clientX: x, clientY: y })
   return {
     sent,
@@ -30,11 +39,11 @@ function hand(width = 390, height = 844) {
       for (let i = 1; i <= n; i++) {
         const u = i / n
         const e = pace === "steady" ? u : pace === "gathering" ? u * u * (3 - 2 * u) : 1 - (1 - u) ** 2
-        now += ms / n
+        pass(ms / n)
         at("pointermove", x0 + (x1 - x0) * e, y0 + (y1 - y0) * e)
       }
     },
-    wait: (ms: number) => (now += ms),
+    wait: pass,
     key: (key: string, repeat = false) => keys["keydown"]?.({ key, repeat, preventDefault: () => {} }),
   }
 }
@@ -122,7 +131,7 @@ test("a thumb that stays down can swipe again: after resting, or by turning back
   assert.deepEqual(back.sent, ["right", "left"])
 })
 
-test("a tap jumps, a short flick goes where it points, a long press does nothing", () => {
+test("a tap jumps, a short flick goes where it points", () => {
   const tap = hand()
   tap.down()
   tap.wait(80)
@@ -133,11 +142,6 @@ test("a tap jumps, a short flick goes where it points, a long press does nothing
   flick.move(180, 500, 195, 501, 60)
   flick.up(195, 501)
   assert.deepEqual(flick.sent, ["right"], "15 px to the right is not a jump")
-  const press = hand()
-  press.down()
-  press.wait(600)
-  press.up(180, 500)
-  assert.deepEqual(press.sent, [])
 })
 
 test("keys: one press is one move, and holding a key is not two", () => {
@@ -148,4 +152,31 @@ test("keys: one press is one move, and holding a key is not two", () => {
   f.key(" ")
   f.key("ArrowDown")
   assert.deepEqual(f.sent, ["left", "right", "jump", "slide"])
+})
+
+test("a press of any length is one jump, and a slow one does not wait for the finger to lift", () => {
+  for (const ms of [30, 60, 100, 170, 200, 350, 400, 600, 1000, 3000]) {
+    const f = hand()
+    f.down()
+    f.wait(ms)
+    if (ms >= 200) assert.deepEqual(f.sent, ["jump"], `${ms} ms, still down`)
+    f.up(180, 500)
+    f.wait(500)
+    assert.deepEqual(f.sent, ["jump"], `${ms} ms`)
+  }
+  // A thumb that trembles is still pressing.
+  const f = hand()
+  f.down()
+  f.move(180, 500, 183, 501, 400)
+  f.up(183, 501)
+  assert.deepEqual(f.sent, ["jump"])
+})
+
+test("a press held, and then a swipe: the jump, and the one move", () => {
+  const f = hand()
+  f.down()
+  f.wait(260)
+  f.move(180, 500, 280, 500, 120)
+  f.up(280, 500)
+  assert.deepEqual(f.sent, ["jump", "right"])
 })
