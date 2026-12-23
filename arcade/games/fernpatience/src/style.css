@@ -1119,8 +1119,11 @@ button:disabled {
   .book .bar {
     gap: 6px;
   }
+  /* Two lines where the letters are wide, never into the badge. */
   .book .bar h1 {
-    font-size: 17px;
+    font-size: 18px;
+    line-height: 1.1;
+    white-space: normal;
   }
   .badge {
     padding: 0 9px 0 7px;
