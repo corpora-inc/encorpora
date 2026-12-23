@@ -445,10 +445,6 @@ body {
 .short.wide .tally canvas.icon {
   --s: 22px;
 }
-/* Five lanterns, and clear of the first door. */
-.short.wide .lanterns canvas.icon {
-  --s: 24px;
-}
 /* The smallest phone on its side: the name goes up beside the menu, so that what is said above a friend's head, or Nod's, starts below the score. */
 @media (max-height: 345px) {
   .wide.short .bar {
@@ -477,9 +473,6 @@ body {
   .wide.short .hud-score {
     padding: 0 6px;
   }
-  .wide.short .lanterns canvas.icon {
-    --s: 21px;
-  }
   .wide.short .strip {
     gap: 7px;
   }
@@ -505,6 +498,34 @@ body {
   .tally {
     min-width: 56px;
     padding: 0 7px;
+  }
+}
+
+/* Five lanterns: in a side column as large as its width lets all five be, with room to spare; in a tall frame's bar, small enough to leave the time its place. */
+.wide .bar .lanterns canvas.icon {
+  --s: min(27px, calc((var(--bar-w) - 42px) / 5));
+}
+@media (max-width: 430px) {
+  #app:not(.wide) .lanterns canvas.icon {
+    --s: 21px;
+  }
+}
+@media (max-width: 350px) {
+  #app:not(.wide) .lanterns canvas.icon {
+    --s: 19px;
+  }
+  #app:not(.wide) .bar:has(.lanterns) .hud-title {
+    font-size: 14px;
+  }
+  #app:not(.wide) .bar:has(.lanterns) .hud-left {
+    font-size: 12px;
+    line-height: 1.1;
+  }
+  #app:not(.wide) .bar:has(.lanterns) .part {
+    display: block;
+  }
+  #app:not(.wide) .bar:has(.lanterns) .dot {
+    display: none;
   }
 }
 
@@ -1446,6 +1467,9 @@ body {
   }
   .wide .hud-score canvas.icon {
     --s: 35px;
+  }
+  .wide .bar .lanterns canvas.icon {
+    --s: min(35px, calc((var(--bar-w) - 46px) / 5));
   }
   .wide .with-friend .hud-score {
     padding: 4px;

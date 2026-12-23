@@ -433,7 +433,7 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
         hud.score.replaceChildren(...petals(g))
       }
     }
-    const pairs = c.ref.mode === "walk" ? `${c.ref.pairs + g.found} found` : g.left === 0 ? "All home" : `${g.left} to find`
+    const pairs = c.ref.mode === "walk" ? `${pinned ? 288 : c.ref.pairs + g.found} found` : g.left === 0 ? "All home" : `${g.left} to find`
     // The host shows the time in its bar; a host that does not, gets it here.
     const line = arcade.settings.hostClock || arcade.clock.remaining === null ? pairs : g.setup.versus ? clockText(arcade.clock.remaining) : `${pairs} · ${clockText(arcade.clock.remaining)}`
     if (hud.left.textContent !== line) hud.left.replaceChildren(...line.split(" · ").flatMap((part, i) => [...(i > 0 ? [h("span", { class: "dot", text: " · " })] : []), h("span", { class: "part", text: part })]))

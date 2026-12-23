@@ -28,7 +28,8 @@ await walkGame({ dir: new URL("..", import.meta.url), name: "layout", query: "re
       const cross = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1
       const now = []
       for (const a of box(".hud:not([hidden]) .bubble.on")) for (const b of box(".hud-score, .menu-btn, .hud-title, .hud-left")) if (cross(a.r, b.r)) now.push("a bubble over the score or the bar")
-      for (const a of box(".hud:not([hidden]) .hud-score")) for (const b of box(".hud .bar")) if (a.r.right > b.r.right + 1) now.push("the score out of its bar")
+      for (const a of box(".hud:not([hidden]) .hud-score")) for (const b of box(".hud .bar")) if (a.r.right > b.r.right) now.push("the score out of its bar")
+      for (const a of box(".hud:not([hidden]) .part")) for (const b of box(".hud-score, .menu-btn")) if (cross({ left: a.r.left - 4, right: a.r.right + 4, top: a.r.top, bottom: a.r.bottom }, b.r)) now.push("the words of the bar against the score or the menu")
       for (const e of document.querySelectorAll(".hud:not([hidden]) .tally")) {
         const t = e.getBoundingClientRect()
         const inside = (r, o) => r.left >= o.left + 1 && r.right <= o.right - 1
@@ -38,11 +39,16 @@ await walkGame({ dir: new URL("..", import.meta.url), name: "layout", query: "re
         for (const c of box(".card")) if (a.r.left < c.r.left + 8 || a.r.right > c.r.right - 8 || a.r.top < c.r.top + 4) now.push("a score tile at the edge of its card")
         for (const b of box(".card button")) if (cross(a.r, b.r)) now.push("a score tile on a button")
       }
-      for (const what of new Set(now)) {
+      // As each size is left: what was there while the frame was still turning, and is gone, is no fault.
+      const here = new Set(now)
+      for (const key of Object.keys(seen)) if (key.endsWith(" at " + size) && !here.has(key.slice(0, -(" at " + size).length))) {
+        delete seen[key]
+        delete globalThis.clashes[key]
+      }
+      for (const what of here) {
         const key = what + " at " + size
         seen[key] = (seen[key] ?? 0) + 1
-        // Not while the frame is still turning.
-        if (seen[key] === 3) globalThis.clashes[key] = true
+        if (seen[key] >= 3) globalThis.clashes[key] = true
       }
     }, 50)
   })()`)
@@ -176,6 +182,7 @@ await walkGame({ dir: new URL("..", import.meta.url), name: "layout", query: "re
   // The walk, until the lanterns are out; lit again by a right answer; out for good.
   await w.test("T.walk()")
   await playing(w)
+  await w.test("T.say()")
   await w.sweep("the walk")
   await clear("the walk")
   await pilot(w, "young")
