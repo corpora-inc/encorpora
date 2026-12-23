@@ -5,6 +5,7 @@
 import type { Rng } from "../../../../parts/rng/index.ts"
 import { bedOf, DRUMS, put, rake, ROWS, type Pot } from "./bed.ts"
 import { example, wishOf } from "./dance.ts"
+import { mothTune } from "./moths.ts"
 
 export type Child = {
   /** Rounds of the light in a visit. */
@@ -20,12 +21,16 @@ export const CHILDREN = {
   careful: { rounds: 48, busy: 0.55, dreams: 0.1 },
 } as const satisfies Record<string, Child>
 
-/** What a child does to a bed in one round. `found`: the dances it has, as bits. */
-export function tend(pot: Pot, child: Child, found: number, rng: Rng): void {
+/** What a child does to a bed in one round. `found`: the dances it has, as bits. `moth`: the next to come. */
+export function tend(pot: Pot, child: Child, found: number, moth: number, rng: Rng): void {
   if (rng.next() > child.busy) return
   const { cols } = bedOf(pot.bed)
   const wish = wishOf(found, pot.bed)
-  if (wish && rng.next() < child.dreams) {
+  if (rng.next() < child.dreams) {
+    if (!wish) {
+      pot.tune = [...mothTune(moth)]
+      return
+    }
     const as = example(wish, pot.bed)
     pot[as.kind] = [...as[as.kind]]
     return

@@ -4,9 +4,10 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 
 import { ALL } from "../../../../parts/music/scores/beatbloom.ts"
-import { BEDS, bringBack, canBring, COLS, DRUMS, flowers, newPot, put, rake, ROWS, Stroke, type Tune } from "./bed.ts"
+import { BACK, BEDS, bringBack, COLS, DRUMS, flowers, newPot, pack, put, rake, ROWS, Stroke, type Tune, unpack } from "./bed.ts"
 import { type Dance, DANCES, danceOf, dancesFor, dancesIn, example, ownOf, wishOf } from "./dance.ts"
 import { stream } from "../../../../parts/rng/index.ts"
+import { mothAt, mothTune } from "./moths.ts"
 import { AT, keyOf, nearness, nextOf, ORDER, shed, things, upTo } from "./grow.ts"
 import { gust, WINDS, windOf } from "./winds.ts"
 
@@ -39,27 +40,51 @@ test("a finger held or dragged back plants a square once; from a flower it plant
   assert.deepEqual(run(7), { planted: [7], pulled: null, again: null }, "what a tap has just planted, its lift does not pull")
 })
 
-test("the rake keeps what it cleared, and brings it back over a bed with less in it, which is kept in turn", () => {
+test("one tap of the rake clears any bed, and the way back goes through the last few rakings and round", () => {
   const pot = newPot(1)
-  pot.tune = [1, 2, 4, 8, 16, 8, 4, 2]
-  const was = [...pot.tune]
-  assert.equal(canBring(pot), false)
-  rake(pot)
+  const tunes = Array.from({ length: 6 }, (_, i) => [1, 2, 4, 8, 16, 1 << (i % 5), 1 + i, 0])
+  const left: (string | null)[] = []
+  for (const t of tunes) {
+    pot.tune = [...t]
+    pot.drums = [1, 0, 0, 7, 0, 0, 0, 2]
+    const { did, left: gone } = rake(pot)
+    assert.ok(did && flowers(pot.tune, COLS) + flowers(pot.drums, COLS) === 0)
+    left.push(gone)
+  }
+  assert.equal(pot.raked.length, BACK)
+  assert.deepEqual(left.map((x) => x && unpack(x).tune), [null, null, null, null, tunes[0], tunes[1]], "the child is told which has gone, and only then")
+  // A few flowers planted and cleared: gone in one tap, and no tune has made room for them.
+  put(pot.tune, 0, 0, true)
+  assert.deepEqual(rake(pot).left, tunes[2] && pack({ tune: tunes[2], drums: [1, 0, 0, 7, 0, 0, 0, 2] }))
   assert.equal(flowers(pot.tune, COLS), 0)
-  assert.ok(canBring(pot))
-  put(pot.tune, 0, 0, true)
-  assert.ok(canBring(pot), "one flower later it is still there to be had")
+  put(pot.tune, 1, 1, true)
+  assert.equal(rake(pot).left, null, "a flower or two takes the place of a flower or two")
+  const heard = Array.from({ length: BACK }, () => (bringBack(pot), pot.tune.join()))
+  assert.equal(new Set(heard).size, BACK, "each comes back in its turn")
   bringBack(pot)
-  assert.deepEqual(pot.tune, was)
-  assert.deepEqual(pot.raked.slice(0, COLS), [1, 0, 0, 0, 0, 0, 0, 0])
-  assert.equal(rake(pot), null, "one flower is no tune to find a place for")
-  put(pot.tune, 0, 0, true)
-  bringBack(pot)
-  assert.deepEqual(pot.tune, was)
-  // As much in the bed as was raked: what was raked is handed over, not written over.
-  pot.raked = [...was].reverse().concat(new Array<number>(COLS).fill(0))
-  assert.deepEqual(rake(pot)?.slice(0, COLS), [...was].reverse())
-  assert.equal(rake(newPot(2)), null)
+  assert.equal(pot.tune.join(), heard[0], "and round")
+  assert.equal(rake(newPot(2)).did, false)
+  assert.equal(bringBack(newPot(2)), false)
+})
+
+test("what is packed small comes out as it was", () => {
+  const rng = stream(1, "pack")
+  for (let i = 0; i < 200; i++) {
+    const pot = { tune: Array.from({ length: COLS }, () => rng.int(32)), drums: Array.from({ length: COLS }, () => rng.int(8)) }
+    assert.deepEqual(unpack(pack(pot)), pot)
+  }
+})
+
+test("no two of five hundred moths look alike, their tunes are lines that fit every bed, and none is called what the last twenty were", () => {
+  const all = Array.from({ length: 500 }, (_, n) => mothAt(n))
+  assert.equal(new Set(all.map(({ n: _n, name: _name, ...look }) => JSON.stringify(look))).size, 500)
+  for (const [n, m] of all.entries()) {
+    assert.ok(!all.slice(Math.max(0, n - 20), n).some((x) => x.name === m.name), m.name)
+    const tune = mothTune(n)
+    assert.ok(tune.slice(0, 6).every((b) => b === 0 || (b & (b - 1)) === 0) && tune.slice(6).every((b) => b === 0))
+    assert.ok(flowers(tune, 6) >= 5)
+  }
+  assert.ok(new Set(all.map((m) => mothTune(m.n).join())).size > 440)
 })
 
 test("each wind is what it says", () => {
@@ -140,7 +165,7 @@ test("everything comes up once, in an order where nothing needs what is not ther
   const beds = new Set([0])
   for (const t of ORDER) {
     if (t.kind === "bed") beds.add(t.bed)
-    else if (t.kind !== "wind") assert.ok(beds.has(t.bed), keyOf(t))
+    else if (t.kind !== "wind" && t.kind !== "moth") assert.ok(beds.has(t.bed), keyOf(t))
   }
   const all = shed(ORDER)
   assert.deepEqual(all.beds, [0, 1, 2, 3, 4])
@@ -148,7 +173,7 @@ test("everything comes up once, in an order where nothing needs what is not ther
   for (const b of all.beds) assert.deepEqual([all.seeds(b), all.grounds(b)], [[0, 1, 2], [0, 1, 2]])
   assert.equal(things(0, 0).length, 0)
   assert.equal(upTo(1e9, 9), ORDER.length)
-  for (let n = 0; n < 2000; n += 7) assert.ok(nearness(n) >= 0 && nearness(n) <= 1)
+  for (let n = 0; n < 9000; n += 7) assert.ok(nearness(n) >= 0 && nearness(n) < 1, "there is always one more")
   assert.equal(nextOf([0, 1, 2], 2), 0)
   assert.equal(nextOf([0, 1, 2], 0, (n) => n === 2), 2, "what is new comes first")
   assert.equal(DRUMS, 3)

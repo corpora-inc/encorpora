@@ -7,6 +7,7 @@ import { CHILDREN, tend } from "./core/children.ts"
 import { danced, dancesFor } from "./core/dance.ts"
 import { keyOf, nextOf, things } from "./core/grow.ts"
 import { Seam } from "./game/seam.ts"
+import { mothAt } from "./core/moths.ts"
 import { VERSE } from "./game/sequencer.ts"
 import { dancesOf, duetsOf } from "./save.ts"
 
@@ -26,12 +27,13 @@ export const career = (who: keyof typeof CHILDREN, sessions: number, seed = 1, o
       }
       if (n % 3 === 0 && !onlyPlay) seam.nextGuest()
       for (let i = 0; i < CHILDREN[who].rounds; i++) {
-        if (seam.pot) tend(seam.pot, CHILDREN[who], dancesOf(seam.save, seam.pot.bed), rng)
+        if (seam.pot) tend(seam.pot, CHILDREN[who], dancesOf(seam.save, seam.pot.bed), seam.moths, rng)
         seam.round()
         if (i % VERSE === VERSE - 1) seam.sang()
       }
     },
-    had: ({ save }) => ({
+    had: ({ save, moths }) => ({
+      moth: Array.from({ length: moths }, (_, n) => { const { name, ...look } = mothAt(n); return `${name}, ${JSON.stringify({ ...look, n: 0 })}` }),
       thing: things(save.grown, save.gifts).map(keyOf),
       duet: BEDS.flatMap((b, i) => BEDS.filter((_, g) => ((duetsOf(save, i) >> g) & 1) === 1).map((g) => `${g.id} in ${b.id}`)),
       // A dance found again by another dancer is not counted: it is the same shape.

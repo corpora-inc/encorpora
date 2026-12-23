@@ -22,7 +22,7 @@ const EDGE = 8
 export function plot(rooms: Rooms, cols: number, showing: Kind, tools: number): Plot {
   const tall = !rooms.wide
   const { area, bar } = rooms
-  // On a tall frame the dancer stands over the bed, between the bar's two buttons, and takes some of the room.
+  // On a tall frame the dancer stands over the bed, between the bar's buttons, and takes some of the room.
   // In a frame too low for squares of a finger it gives up all of its own, and the bed stays under the bar.
   const over = tall ? Math.max(0, Math.min(area.h - EDGE * 2 - cols * FINGER, Math.max(40, area.h * 0.17))) : 0
   const room: Rect = { x: area.x, y: area.y + over, w: area.w, h: area.h - over }
@@ -50,7 +50,7 @@ export function plot(rooms: Rooms, cols: number, showing: Kind, tools: number): 
   // On a wide frame it has the middle of the rail, over the tools.
   const toolRows = Math.ceil(tools / 3)
   const stage = tall
-    ? { x: bar.x + 56, y: bar.y, w: bar.w - 112, h: top - EDGE - bar.y }
+    ? { x: bar.x + 108, y: bar.y, w: bar.w - 164, h: top - EDGE - bar.y }
     : { x: bar.x, y: bar.y + 52, w: bar.w, h: bar.h - 56 - toolRows * (bar.h < 420 ? 48 : 68) }
   return { tall, beds, stage }
 }

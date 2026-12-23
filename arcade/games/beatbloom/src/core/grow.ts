@@ -7,6 +7,7 @@
 // not being good at it.
 
 import { BEDS } from "./bed.ts"
+import { mothTimes } from "./moths.ts"
 import { WINDS } from "./winds.ts"
 
 export type Thing =
@@ -16,8 +17,10 @@ export type Thing =
   | { readonly kind: "wind"; readonly wind: string }
   /** A dancer who will come to other beds too. */
   | { readonly kind: "guest"; readonly bed: number }
+  /** The nth moth: they are not in `ORDER`, and never run out. */
+  | { readonly kind: "moth"; readonly n: number }
 
-export const keyOf = (t: Thing): string => (t.kind === "wind" ? `wind:${t.wind}` : t.kind === "bed" || t.kind === "guest" ? `${t.kind}:${t.bed}` : `${t.kind}:${t.bed}:${t.n}`)
+export const keyOf = (t: Thing): string => (t.kind === "wind" ? `wind:${t.wind}` : t.kind === "moth" ? `moth:${t.n}` : t.kind === "bed" || t.kind === "guest" ? `${t.kind}:${t.bed}` : `${t.kind}:${t.bed}:${t.n}`)
 
 const bed = (n: number): Thing => ({ kind: "bed", bed: n })
 const wind = (id: string): Thing => ({ kind: "wind", wind: id })
@@ -47,12 +50,12 @@ export function overnight(grown: number, nights: number): number {
 /** How many are up. `gifts`: how many of them a right answer brought early. */
 export const upTo = (grown: number, gifts: number): number => Math.min(ORDER.length, AT.filter((at) => grown >= at).length + gifts)
 export const things = (grown: number, gifts: number): readonly Thing[] => ORDER.slice(0, upTo(grown, gifts))
-/** How near the next one is, 0 to 1; 1 when all are up. */
+/** How near the next one is, or the next moth, 0 to 1. There is always one more. */
 export function nearness(grown: number): number {
-  const i = AT.findIndex((at) => at > grown)
-  if (i < 0) return 1
-  const from = AT[i - 1] ?? 0
-  return (grown - from) / ((AT[i] as number) - from)
+  const moth = mothTimes(grown)
+  const next = Math.min(moth.next, AT.find((at) => at > grown) ?? Number.POSITIVE_INFINITY)
+  const from = Math.max(moth.last, AT.findLast((at) => at <= grown) ?? 0)
+  return (grown - from) / (next - from)
 }
 
 /** What a child has to choose from. */

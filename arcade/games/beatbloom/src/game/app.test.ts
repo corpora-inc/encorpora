@@ -2,6 +2,7 @@
 // a slow save and a host that runs out of time do to it.
 
 import assert from "node:assert/strict"
+import { readFileSync } from "node:fs"
 import { test } from "node:test"
 
 import type { Json, LoadResult } from "../../../../kit/src/index.ts"
@@ -18,7 +19,7 @@ import type { Plot } from "./layout.ts"
 import { DANCE_NAMES, GREW, SLEEP } from "./lines.ts"
 import { startGame } from "./app.ts"
 
-type Hook = { square: (kind: Kind, col: number, row: number) => { x: number; y: number } | null; plot: () => Plot | null; news: (t: Thing) => void; visited: () => void; dream: () => void; beckons: () => { flip: boolean; wish: string | null; showing: Kind } }
+type Hook = { square: (kind: Kind, col: number, row: number) => { x: number; y: number } | null; plot: () => Plot | null; news: (t: Thing) => void; visited: () => void; dream: (asked?: boolean) => void; beckons: () => { flip: boolean; wish: string | null; showing: Kind } }
 /** The shell turns a second tap away by the clock on the wall: this moves it on. */
 let ahead = 0
 const real = performance.now.bind(performance)
@@ -211,15 +212,23 @@ test("paused, nothing moves and nothing is planted", async () => {
   assert.equal(has(o.pot()?.tune ?? [], 2, 3), false)
 })
 
-test("the rake, and the rake again: the tune is back", async () => {
+test("one tap of the rake clears any bed, and the button beside home is the way back", async () => {
   const save = fullSave()
-  const o = await open({ save })
+  const o = await open({ save: { ...save, pots: save.pots.map((p) => ({ ...p, raked: [] })) } })
   o.play()
+  const back = () => o.page.one(".way-back")
+  assert.equal(back()?.hidden, true)
   o.page.one(".rake")?.click()
   await o.settle()
   assert.equal(flowers(o.pot()?.tune ?? [1], 8), 0)
-  assert.equal(o.page.one(".rake")?.getAttribute("aria-label"), "Bring it back")
+  assert.equal(back()?.hidden, false)
+  // Four more flowers, and they are gone in one tap too.
+  o.draw("tune", [[0, 4], [1, 4], [2, 4], [3, 4]])
   o.page.one(".rake")?.click()
+  await o.settle()
+  assert.equal(flowers(o.pot()?.tune ?? [1], 8), 0)
+  back()?.click()
+  back()?.click()
   await o.settle()
   assert.deepEqual(o.pot()?.tune, save.pots[0]?.tune)
 })
@@ -309,11 +318,11 @@ test("a line carried on from a flower keeps it, and every flower pulled can be b
   for (const c of [5, 6, 4]) o.draw("tune", [[c, 2]])
   await o.settle()
   assert.equal(flowers(o.pot()?.tune ?? [], 8), 1)
-  assert.equal(o.page.one(".rake")?.getAttribute("aria-label"), "Bring it back")
-  for (let i = 0; i < 3; i++) o.page.one(".rake")?.click()
+  assert.equal(o.page.one(".way-back")?.hidden, false)
+  for (let i = 0; i < 3; i++) o.page.one(".way-back")?.click()
   await o.settle()
   assert.equal(JSON.stringify(o.pot()?.tune), was)
-  assert.equal(o.page.one(".rake")?.getAttribute("aria-label"), "Rake")
+  assert.equal(o.page.one(".way-back")?.hidden, true)
 })
 
 test("the second tap of a double tap on Play, or on a pot, changes nothing in the bed", async () => {
@@ -428,7 +437,7 @@ test("the layout walk's fullest save has every tool, each with something new, an
   o.page.one(".menu-btn")?.click()
   o.hook.visited()
   o.emit("time-up")
-  assert.equal(o.page.all(".end-row").length, 3)
+  assert.equal(o.page.all(".end-row").length, 4)
 })
 
 test("a dream of the bed that is not up makes the way to it beckon, from the flowers and from the drums", async () => {
@@ -529,4 +538,67 @@ test("what is said often has a dozen forms and more, and no two dances have one 
 test("every petal and pod stands out from the earth it is in without its color, struck or not, in every bed by day and by night", () => {
   for (const [bed, { day, night }] of LOOKS.entries())
     for (const l of [day, night]) for (const petal of [...l.petals, l.leaf]) assert.ok(contrast(petal, dugEarth(l)) >= 3, `${petal} in bed ${bed}: ${contrast(petal, dugEarth(l)).toFixed(2)}`)
+})
+
+test("the full pot leads somewhere in every state a garden can be in, and a tap or two later there is a new pot", async () => {
+  const made = (shelf: number, cellar: number) => Array.from({ length: shelf + cellar }, (_, i) => ({ ...(fullSave().pots[0] as SaveData["pots"][number]), id: 1000 + i, raked: [], away: i >= shelf }))
+  for (const [shelf, cellar] of [[11, 0], [11, 5], [1, 35], [11, 25], [36, 0], [20, 30], [1, 70]] as const) {
+    const o = await open({ save: { ...fullSave(), pots: made(shelf, cellar) } })
+    o.page.one(".tile.pots")?.click()
+    let taps = 0
+    for (; !o.page.one(".pot.new"); taps++) {
+      assert.ok(taps < 80, `${shelf} and ${cellar}: no way to a new pot`)
+      const before = o.page.one(".pot.full")
+      assert.ok(before, `${shelf} and ${cellar}: a full pot, or a new one`)
+      before?.click()
+      const one = o.page.one(".pot.going")
+      assert.ok(one, `${shelf} and ${cellar}: a tap on the full pot leads to pots that can go`)
+      one?.click()
+      o.page.one(".tidy")?.click()
+      if (!o.page.one(".pot.full") && !o.page.one(".pot.new")) o.page.one(".cellar")?.click()
+    }
+    o.page.one(".pot.new")?.click()
+    await o.settle()
+    assert.equal(o.of("round.begin").length, 1)
+  }
+})
+
+test("composted by mistake, a pot is one tap away", async () => {
+  const o = await open({ save: brimSave() })
+  o.page.one(".tile.pots")?.click()
+  o.page.one(".cellar")?.click()
+  o.page.one(".compost")?.click()
+  const n = () => o.stored<SaveData>()?.pots.length
+  o.page.one(".pot.going")?.click()
+  await o.settle()
+  assert.equal(n(), brimSave().pots.length - 1)
+  o.page.one(".pot.undo")?.click()
+  await o.settle()
+  assert.equal(n(), brimSave().pots.length)
+})
+
+test("a moth's page plants its tune in a new pot", async () => {
+  const o = await open({ save: { ...fullSave(), pots: fullSave().pots.slice(0, 3) } })
+  o.page.one(".tile.moths")?.click()
+  o.page.one(".moth-card")?.click()
+  o.frames(0.5)
+  o.page.one(".hear")?.click()
+  o.page.one(".come")?.click()
+  await o.settle()
+  assert.equal(o.stored<SaveData>()?.pots.length, 4)
+  assert.ok(flowers(o.pot()?.tune ?? [], 8) >= 5)
+  o.page.press("Escape")
+  o.page.one(".tile.moths")?.click()
+  o.page.one(".moth-card")?.click()
+  o.page.press("Escape")
+  assert.ok(o.page.one(".moth-card"), "Escape goes back a page")
+})
+
+test("the clock can be read on its paper, by day and by night", () => {
+  const css = readFileSync(new URL("../style.css", import.meta.url), "utf8")
+  const inks = [...css.matchAll(/--ink: (#[0-9a-f]{6})/g)].map((m) => m[1] as string)
+  const papers = [...css.matchAll(/--paper: (#[0-9a-f]{6})/g)].map((m) => m[1] as string)
+  assert.equal(inks.length, 2)
+  for (const [i, ink] of inks.entries()) assert.ok(contrast(ink, papers[i] as string) >= 7)
+  assert.match(css, /\.hud-left \{[^}]*background: var\(--paper\);[^}]*color: var\(--ink\)/)
 })

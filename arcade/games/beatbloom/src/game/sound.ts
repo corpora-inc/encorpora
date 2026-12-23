@@ -122,6 +122,14 @@ export class BedSound {
   motif(pot: Pot | null): void {
     if (this.here) this.here.seq.motif = pot && { bed: pot.bed, tune: [...pot.tune] }
   }
+  /** A tune, said once as it is: a moth's. */
+  recite(tune: Tune, bed: number): void {
+    if (!this.here) return
+    this.here.seq.motif = { bed, tune }
+    this.here.seq.recital = tune
+    this.here.band.cue("good")
+    this.here.seq.recital = null
+  }
   /** Where the light is, or `null` when nothing sounds and the picture keeps its own time. */
   light(): { readonly col: number; readonly turn: number; readonly step: number } | null {
     return this.here?.band.beat() ? (this.here.seq.light() ?? null) : null

@@ -56,8 +56,8 @@ export type Pot = {
   wind: string
   /** The instrument and the ground last chosen in each bed, as seed * 3 + ground: going round the beds comes back to them. */
   ways: number[]
-  /** What was in the bed before it was raked, tune then drums, or what stood there when that came back. Empty: nothing. */
-  raked: number[]
+  /** What was raked out of this bed, the last first, each written small (`pack`). They are not pots: a few are kept for the way back, and the oldest leaves. */
+  raked: string[]
   /** Put away off the shelf. Nothing in it is lost, and it can come back. */
   away: boolean
 }
@@ -91,25 +91,38 @@ export const rowsIn = (bits: number): number[] => Array.from({ length: ROWS }, (
 export const flowers = (tune: Tune, cols: number): number => tune.slice(0, cols).reduce((n, bits) => n + rowsIn(bits).length, 0)
 export const isBare = (pot: Pot): boolean => pot.tune.every((b) => b === 0) && pot.drums.every((b) => b === 0)
 
-const all = (bits: readonly number[]): number => bits.reduce((n, b) => n + rowsIn(b).length, 0)
-const now = (pot: Pot) => [...pot.tune, ...pot.drums]
-/** Whether the rake brings back what was raked: to a bed with less in it than that. */
-export const canBring = (pot: Pot): boolean => all(pot.raked) > all(now(pot))
-/** What was raked is in the bed again, and what stood there is kept in its place. */
-export function bringBack(pot: Pot): void {
-  const stood = now(pot)
-  pot.tune = pot.raked.slice(0, COLS)
-  pot.drums = pot.raked.slice(COLS)
-  pot.raked = all(stood) > 0 ? stood : []
+/** Rakings kept for the way back. */
+export const BACK = 4
+/** A column to two signs: the flowers in five bits, the drums in the three above them. */
+export const pack = (pot: Pick<Pot, "tune" | "drums">): string => pot.tune.map((b, c) => (b | ((pot.drums[c] ?? 0) << ROWS)).toString(16).padStart(2, "0")).join("")
+export function unpack(text: string): { readonly tune: number[]; readonly drums: number[] } {
+  const bytes = Array.from({ length: COLS }, (_, c) => Number.parseInt(text.slice(c * 2, c * 2 + 2), 16) || 0)
+  return { tune: bytes.map((b) => b & (2 ** ROWS - 1)), drums: bytes.map((b) => b >> ROWS) }
 }
-/** Clears the bed and keeps what was in it. Returns what it had kept before, if that was a tune of its own: whoever calls must find it a place. */
-export function rake(pot: Pot): number[] | null {
-  if (isBare(pot)) return null
-  const older = pot.raked
-  pot.raked = now(pot)
+export const isPacked = (v: unknown): v is string => typeof v === "string" && v.length === COLS * 2 && /^[0-9a-f]+$/.test(v)
+const sizeOf = (text: string): number => {
+  const { tune, drums } = unpack(text)
+  return flowers(tune, COLS) + flowers(drums, COLS)
+}
+/** Clears the bed, whatever is in it, and keeps that for the way back. Returns the tune that had to leave for it, if one did: the child is told. */
+export function rake(pot: Pot): { readonly did: boolean; readonly left: string | null } {
+  if (isBare(pot)) return { did: false, left: null }
+  const was = pack(pot)
+  // A flower or two takes no tune's place.
+  const others = pot.raked.filter((t) => t !== was && sizeOf(t) >= TUNE)
+  pot.raked = [was, ...others].slice(0, BACK)
   pot.tune = bare()
   pot.drums = bare()
-  return all(older) >= TUNE && older.join() !== pot.raked.join() ? older : null
+  return { did: true, left: others[BACK - 1] ?? null }
+}
+/** The last raked is in the bed again; what stood there goes behind the others. Asked again and again, it goes through them all and round. */
+export function bringBack(pot: Pot): boolean {
+  const [first, ...rest] = pot.raked
+  if (first === undefined) return false
+  const stood = pack(pot)
+  pot.raked = isBare(pot) || rest.includes(stood) || stood === first ? rest : [...rest, stood]
+  Object.assign(pot, unpack(first))
+  return true
 }
 /** So many flowers and drums are a tune: worth a pot, and heard by the garden. */
 export const TUNE = 3

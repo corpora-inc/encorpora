@@ -2,20 +2,24 @@
 // what has come up in the garden.
 
 import { book, defineSave, flags, kept, keys, readInt, readInts, readObject, type SaveOf, tally } from "../../../parts/save/index.ts"
-import { BEDS, COLS, DRUMS, type Pot, ROWS } from "./core/bed.ts"
+import { BACK, BEDS, COLS, DRUMS, isPacked, pack, type Pot, ROWS } from "./core/bed.ts"
 import { DANCES } from "./core/dance.ts"
 import { windOf } from "./core/winds.ts"
 
 /** The shelf takes this many pots before one must be put away for a new one. It may come to hold more: a pot always comes back, and two devices each have their own. */
 export const POTS = 11
-/** With those put away. The last places are for another device's. */
-export const HELD = 48
+/** Pots a child may have in all, on the shelf and in the cellar, before one must be composted for a new one. */
+export const MOST = 36
+/** What a save holds: three devices' full gardens, joined. */
+export const HELD = MOST * 3
 
 export function readPot(v: unknown): Pot | null {
   const o = readObject(v)
   if (!o || typeof o["id"] !== "number" || !Number.isSafeInteger(o["id"]) || o["id"] < 0) return null
   const [rows, drums] = [2 ** ROWS - 1, 2 ** DRUMS - 1]
-  const raked = Array.isArray(o["raked"]) && o["raked"].length === COLS * 2 ? [...readInts(o["raked"].slice(0, COLS), COLS, rows), ...readInts(o["raked"].slice(COLS), COLS, drums)] : []
+  const list = Array.isArray(o["raked"]) ? o["raked"] : []
+  // Before, there was one raking, as sixteen numbers.
+  const raked = list.length === COLS * 2 && list.every((n) => typeof n === "number") ? [pack({ tune: readInts(list.slice(0, COLS), COLS, rows), drums: readInts(list.slice(COLS), COLS, drums) })] : list.filter(isPacked).slice(0, BACK)
   return {
     id: o["id"],
     bed: readInt(o["bed"], BEDS.length - 1),
@@ -45,6 +49,8 @@ export const SAVE = defineSave({
     gifts: tally(99),
     /** Things that have come up since a packet was last opened (the seam's `keepRests`). */
     rests: tally(99),
+    /** Moths that came because a child planted their tune, or for a right answer (core/moths.ts). */
+    called: tally(),
     /** What has come up and has not been tried: its tool has a bud on it. */
     fresh: keys(),
     /** The dances each dancer has found, a bit each. */

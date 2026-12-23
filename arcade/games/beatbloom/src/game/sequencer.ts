@@ -48,12 +48,12 @@ const WAYS: readonly ((rows: readonly number[]) => number[])[] = [
   (rows) => rows.map((r) => ROWS - 1 - r).reverse(),
   (rows) => rows.flatMap((r, i) => (i % 2 ? [r, r] : [r])),
 ]
-/** How each flourish goes: on which voice, when its notes fall, in columns, and the row it comes home to (5 is the lowest again, over the top). */
-const FLOURISH: Readonly<Record<string, { readonly voice: string; readonly level: number; readonly end: number; readonly rhythms: readonly (readonly number[])[] }>> = {
-  open: { voice: "glint", level: -12, end: 5, rhythms: [[0, 1, 2, 3, 4], [0, 0.5, 1, 2, 3], [0, 1.5, 2, 3, 4], [0, 1, 1.5, 2, 4]] },
-  dance: { voice: "pipe", level: -13, end: 4, rhythms: [[0, 1, 2, 3], [0, 0.5, 1, 3], [0, 1.5, 2, 3], [0, 1, 1.5, 2.5]] },
-  good: { voice: "glint", level: -12, end: 5, rhythms: [[0, 1, 2, 3], [0, 0.5, 1.5, 3], [0, 1, 1.5, 3], [0, 1.5, 2, 4]] },
-  soft: { voice: "pipe", level: -17, end: 0, rhythms: [[0, 2], [0, 1, 3], [0, 1.5, 3], [0, 3]] },
+/** How each flourish goes: on which voice, when its notes fall, in columns, and the rows it may come home to (5 is the lowest again, over the top). */
+const FLOURISH: Readonly<Record<string, { readonly voice: string; readonly level: number; readonly ends: readonly number[]; readonly rhythms: readonly (readonly number[])[] }>> = {
+  open: { voice: "glint", level: -12, ends: [5, 7, 8], rhythms: [[0, 1, 2, 3, 4], [0, 0.5, 1, 2, 3], [0, 1.5, 2, 3, 4], [0, 1, 1.5, 2, 4]] },
+  dance: { voice: "pipe", level: -13, ends: [4, 5, 3], rhythms: [[0, 1, 2, 3], [0, 0.5, 1, 3], [0, 1.5, 2, 3], [0, 1, 1.5, 2.5]] },
+  good: { voice: "glint", level: -12, ends: [5, 7], rhythms: [[0, 1, 2, 3], [0, 0.5, 1.5, 3], [0, 1, 1.5, 3], [0, 1.5, 2, 4]] },
+  soft: { voice: "pipe", level: -17, ends: [0, 2], rhythms: [[0, 2], [0, 1, 3], [0, 1.5, 3], [0, 3]] },
 }
 
 type Round = { at: number; readonly step: number; end: number; readonly turn: number; readonly heard: boolean }
@@ -64,6 +64,8 @@ export class Sequencer extends Conductor {
   growing: Growing | null = null
   /** The child's last tune, and its bed: what a flourish is made of. It stays when the bed is still. */
   motif: { readonly bed: number; readonly tune: Tune } | null = null
+  /** Set for one flourish: this tune, just as it is, each note in its column. */
+  recital: Tune | null = null
   private flourishes = 0
   private recent: string[] = []
   /** What the hand did, for the next `sound`. */
@@ -199,6 +201,11 @@ export class Sequencer extends Conductor {
     const { motif } = this
     const how = FLOURISH[name]
     if (!motif || !how) return own
+    if (this.recital) {
+      const tune = this.recital
+      this.recital = null
+      return this.said(name, how, own, tune.flatMap((bits, at) => rowsIn(bits).map((row) => ({ at, row }))))
+    }
     const { cols } = bedOf(motif.bed)
     const sung = motif.tune.slice(0, cols).flatMap((bits) => rowsIn(bits).slice(-1))
     if (sung.length < 3) return own
@@ -208,18 +215,23 @@ export class Sequencer extends Conductor {
       const n = this.flourishes++
       const rows = (WAYS[n % WAYS.length] as (rows: readonly number[]) => number[])(sung)
       const beat = how.rhythms[Math.floor(n / WAYS.length) % how.rhythms.length] as readonly number[]
-      said = beat.map((at, i) => ({ at, row: i === beat.length - 1 ? how.end : (rows[(n + i) % rows.length] as number) }))
+      said = beat.map((at, i) => ({ at, row: i === beat.length - 1 ? (how.ends[n % how.ends.length] as number) : (rows[(n + i) % rows.length] as number) }))
       if (!this.recent.includes(JSON.stringify(said))) break
     }
     this.recent = [...this.recent.slice(-19), JSON.stringify(said)]
+    return this.said(name, how, own, said)
+  }
+  /** Notes in the bed's own tuning, from where the score's phrase would have begun, on the voice of that flourish. */
+  private said(name: string, how: (typeof FLOURISH)[string], own: readonly Event[], notes: readonly { readonly row: number; readonly at: number }[]): Event[] {
     const start = Math.min(...own.flatMap((e) => ("voice" in e ? [e.time] : [])), Number.POSITIVE_INFINITY)
-    if (!Number.isFinite(start)) return own
+    const bed = this.motif?.bed ?? 0
+    if (!Number.isFinite(start)) return [...own]
     const step = this.light()?.step ?? 60 / (this.score.bpm * (this.score.meter.groups[0] as number))
     const long = this.score.scale.cents.length
     const out: Event[] = own.filter((e) => e.kind === "duck")
-    for (const [i, { at, row }] of said.entries()) {
-      const last = i === said.length - 1
-      const x = this.note("one", `cue:${name}`, stepOf(motif.bed, row, long), start + at * step, last ? step * 3 : step, 0, 0.6 + 0.3 * (i / said.length), 0)
+    for (const [i, { at, row }] of notes.entries()) {
+      const last = i === notes.length - 1
+      const x = this.note("one", `cue:${name}`, stepOf(bed, row, long), start + at * step, last ? step * 3 : step, 0, 0.6 + 0.3 * (i / notes.length), 0)
       out.push({ ...x, kind: "cue", voice: how.voice, gain: db(how.level) * x.touch })
     }
     return out.sort((a, b) => a.time - b.time)

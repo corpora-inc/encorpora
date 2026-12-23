@@ -4,6 +4,7 @@
 // told by color alone.
 
 import type { Dance } from "../core/dance.ts"
+import { type Moth, mothAt } from "../core/moths.ts"
 
 type G = CanvasRenderingContext2D
 export type Look = {
@@ -434,7 +435,7 @@ const DRAW: readonly ((g: G, s: number, p: Pose) => void)[] = [
 
 // ─── Signs ───────────────────────────────────────────────────────────────────
 
-export type Mark = "play" | "home" | "close" | "pots" | "friends" | "new" | "packet" | "clock" | "sprout" | "drums" | "flowers" | "rake" | "back" | "next" | "prev" | "hand" | "lock" | "can0" | "can1" | "can2" | "ground0" | "ground1" | "ground2" | "putAway" | "cellar" | "full" | `wind-${string}` | `dance-${Dance}`
+export type Mark = "play" | "home" | "close" | "pots" | "friends" | "new" | "packet" | "clock" | "sprout" | "drums" | "flowers" | "rake" | "back" | "next" | "prev" | "hand" | "lock" | "can0" | "can1" | "can2" | "ground0" | "ground1" | "ground2" | "duet" | "compost" | "moths" | "putAway" | "cellar" | "full" | `wind-${string}` | `dance-${Dance}`
 /** A sign, `s` square, from 0, 0. */
 export function drawMark(g: G, name: Mark, s: number, ink: string, look: Look): void {
   const w = s * 0.095
@@ -496,6 +497,9 @@ export function drawMark(g: G, name: Mark, s: number, ink: string, look: Look): 
     case "friends":
       at(0.34, 0.95, () => drawDancer(g, 0, u(0.76), STILL))
       at(0.74, 0.95, () => drawDancer(g, 4, u(0.62), STILL))
+      return
+    case "moths":
+      at(0.5, 0.5, () => drawMoth(g, mothAt(0), u(0.94)))
       return
     case "new":
       drawPotShape(g, u(0.5), u(0.94), u(0.62), "#c9683f", "#a34f30")
@@ -593,6 +597,33 @@ export function drawMark(g: G, name: Mark, s: number, ink: string, look: Look): 
       return
     case "ground2":
       at(0.5, 0, () => drawMole(g, u(1), 0, false))
+      return
+    case "duet":
+      // Two dancers, and what they sing.
+      at(0.27, 0.97, () => drawDancer(g, 0, u(0.56), UPRIGHT))
+      at(0.72, 0.97, () => drawDancer(g, 1, u(0.56), UPRIGHT))
+      for (const [x, y] of [[0.3, 0.3], [0.62, 0.22]] as const) {
+        dot(g, u(x), u(y), u(0.075), ink)
+        line(g, ink, w * 0.6, () => {
+          g.moveTo(u(x + 0.055), u(y))
+          g.lineTo(u(x + 0.055), u(y - 0.18))
+          g.lineTo(u(x + 0.15), u(y - 0.13))
+        })
+      }
+      return
+    case "compost":
+      // A heap of earth, and something green out of it.
+      shape(g, "#7a4f3c", () => {
+        g.moveTo(u(0.06), u(0.9))
+        g.quadraticCurveTo(u(0.3), u(0.36), u(0.5), u(0.46))
+        g.quadraticCurveTo(u(0.78), u(0.36), u(0.94), u(0.9))
+      })
+      for (const [x, y] of [[0.3, 0.72], [0.52, 0.8], [0.68, 0.66]] as const) dot(g, u(x), u(y), u(0.04), "#c98a5e")
+      line(g, look.leaf, w * 0.8, () => {
+        g.moveTo(u(0.5), u(0.5))
+        g.lineTo(u(0.5), u(0.26))
+      })
+      for (const d of [-1, 1]) egg(g, u(0.5 + d * 0.15), u(0.2), u(0.17), u(0.09), look.leaf, d * -0.5)
       return
     case "putAway":
     case "cellar":
@@ -795,6 +826,92 @@ function danceMark(g: G, d: Dance, s: number, ink: string): void {
     case "hum":
       dot(g, u(0.22), u(0.5), u(0.12), ink)
       for (const r of [0.28, 0.46, 0.64]) line(g, ink, w * 0.9, () => g.arc(u(0.22), u(0.5), u(r), -0.62, 0.62))
+  }
+}
+
+/** Upright and awake: how a dancer stands in a pot, so that its face is seen. */
+export const UPRIGHT: Pose = STILL
+/** Where each dancer's eyes are, as a share of its height. */
+export const EYES = [0.65, 0.47, 0.82, 0.73, 0.47] as const
+
+const TINT: readonly (readonly [string, string, string])[] = [
+  ["#f2b84b", "#fff0c2", "#8c4a2f"], ["#ef7f8f", "#ffe3e6", "#7d2f4e"], ["#7fc8c2", "#e6fff8", "#2d5f73"], ["#b79be8", "#f3eaff", "#533a8a"],
+  ["#f08a4b", "#ffe2c2", "#6e2f2a"], ["#9ccf6b", "#f2ffd9", "#3f6b3a"], ["#e9e3d2", "#ffffff", "#8a7a66"], ["#6fa3ea", "#e2efff", "#2b3f7d"],
+]
+/** A moth, its middle at 0, 0, `s` across. `flap`: 1 open, 0 shut. */
+export function drawMoth(g: G, m: Moth, s: number, flap = 1): void {
+  const [wing, pale, dark] = TINT[m.tint] as readonly [string, string, string]
+  const u = (n: number) => n * s
+  for (const d of [-1, 1]) {
+    g.save()
+    g.scale(d * (0.25 + 0.75 * flap), 1)
+    // The lower wing, and its tail.
+    egg(g, u(0.2), u(0.2), u(0.17), u(0.15), dark, 0.5)
+    if (m.tail > 0) line(g, dark, u(0.05), () => {
+      g.moveTo(u(0.24), u(0.28))
+      g.quadraticCurveTo(u(0.34), u(0.38), u(m.tail === 1 ? 0.2 : 0.4), u(0.48))
+    })
+    shape(g, wing, () => {
+      g.moveTo(u(0.03), u(0.1))
+      g.lineTo(u(0.03), u(-0.1))
+      switch (m.wing) {
+        case 0:
+          g.quadraticCurveTo(u(0.2), u(-0.42), u(0.46), u(-0.34))
+          g.quadraticCurveTo(u(0.52), u(0.02), u(0.2), u(0.14))
+          return
+        case 1:
+          g.quadraticCurveTo(u(0.12), u(-0.5), u(0.3), u(-0.42))
+          g.quadraticCurveTo(u(0.62), u(-0.16), u(0.3), u(0.16))
+          return
+        case 2:
+          g.lineTo(u(0.5), u(-0.38))
+          g.lineTo(u(0.42), u(-0.04))
+          g.lineTo(u(0.28), u(0.18))
+          return
+        case 3:
+          g.quadraticCurveTo(u(0.3), u(-0.24), u(0.5), u(-0.28))
+          g.quadraticCurveTo(u(0.44), u(-0.12), u(0.5), u(0.02))
+          g.quadraticCurveTo(u(0.36), u(0.06), u(0.32), u(0.18))
+          return
+        case 4:
+          g.quadraticCurveTo(u(0.1), u(-0.36), u(0.28), u(-0.36))
+          g.quadraticCurveTo(u(0.32), u(-0.22), u(0.46), u(-0.24))
+          g.quadraticCurveTo(u(0.5), u(0.1), u(0.24), u(0.16))
+          return
+        default:
+          g.quadraticCurveTo(u(0.44), u(-0.52), u(0.46), u(-0.12))
+          g.quadraticCurveTo(u(0.42), u(0.14), u(0.16), u(0.16))
+      }
+    })
+    const [x, y] = [0.29, -0.13]
+    if (m.pattern === 0) {
+      dot(g, u(x), u(y), u(0.095), pale)
+      dot(g, u(x), u(y), u(0.045), dark)
+    } else if (m.pattern === 1) for (const k of [0, 1]) line(g, pale, u(0.035), () => g.arc(u(0.04), u(0), u(0.2 + k * 0.12), -1.05, 0.15))
+    else if (m.pattern === 2) for (const [a, b] of [[0.18, -0.16], [0.31, -0.22], [0.3, -0.05]] as const) dot(g, u(a), u(b), u(0.045), pale)
+    else if (m.pattern === 3) for (const a of [-0.95, -0.55, -0.15]) line(g, pale, u(0.028), () => {
+      g.moveTo(u(0.07), u(-0.02))
+      g.lineTo(u(0.07 + Math.cos(a) * 0.28), u(-0.02 + Math.sin(a) * 0.28))
+    })
+    else if (m.pattern === 4) egg(g, u(x), u(y), u(0.12), u(0.05), pale, -0.6)
+    else line(g, pale, u(0.035), () => {
+      g.moveTo(u(0.14), u(0.02))
+      for (const [a, b] of [[0.2, -0.14], [0.26, -0.02], [0.32, -0.2], [0.38, -0.08]] as const) g.lineTo(u(a), u(b))
+    })
+    g.restore()
+  }
+  egg(g, 0, u(0.03), u(0.06), u(0.19), dark)
+  dot(g, 0, u(-0.17), u(0.075), dark)
+  for (const d of [-1, 1]) {
+    line(g, dark, u(0.022), () => {
+      g.moveTo(d * u(0.03), u(-0.22))
+      if (m.feeler === 0) g.quadraticCurveTo(d * u(0.06), u(-0.38), d * u(0.16), u(-0.4))
+      else if (m.feeler === 1) g.lineTo(d * u(0.12), u(-0.42))
+      else if (m.feeler === 2) g.bezierCurveTo(d * u(0.02), u(-0.36), d * u(0.18), u(-0.32), d * u(0.12), u(-0.44))
+      else g.quadraticCurveTo(d * u(0.14), u(-0.3), d * u(0.08), u(-0.42))
+    })
+    if (m.feeler % 2 === 1) dot(g, d * u(m.feeler === 1 ? 0.12 : 0.08), u(-0.42), u(0.028), pale)
+    dot(g, d * u(0.03), u(-0.18), u(0.022), "#fffdf6")
   }
 }
 

@@ -1,7 +1,7 @@
 // A garden long lived in: for the tests, the layout walk and the stills. Every
 // field of the save is away from its default.
 
-import { BEDS, newPot } from "./core/bed.ts"
+import { BEDS, newPot, pack } from "./core/bed.ts"
 import { DANCES, dancesFor } from "./core/dance.ts"
 import { AT } from "./core/grow.ts"
 import { SAVE, type SaveData } from "./save.ts"
@@ -17,13 +17,14 @@ export function fullSave(): SaveData {
     water: (i + 2) % 3,
     wind: ["mirror", "canon", "slow", "back", "climb", "quick", "ripple", "still", "canon", "slow", "back"][i] as string,
     ways: [8, 1, 0, 4, 2],
-    raked: i === 2 ? [1, 0, 0, 2, 0, 0, 0, 4, 1, 0, 0, 0, 1, 0, 0, 0] : [],
+    raked: i === 2 ? ["2100000220000004", "0102040810080402"] : [],
     // Two of them are put away.
     away: i > 8,
   }))
   save.grown = AT[24] as number
   save.nights = 14
   save.gifts = 2
+  save.called = 3
   save.rests = 3
   save.fresh = ["wind:ripple", "guest:2"]
   save.dances = { meadow: "7f", bronze: "2b", monsoon: "5" }
@@ -37,7 +38,7 @@ export function fullSave(): SaveData {
 /** Everything there is has been found, and much of it not yet tried: the most that any screen has to show. Play goes to the cave, whose name is the longest, and from there to a bed of eight. */
 export function brimSave(): SaveData {
   const save = fullSave()
-  save.pots = [...save.pots, ...save.pots.map((p) => ({ ...p, id: p.id + 50 }))].map((p, i) => ({ ...p, away: i > 11, bed: i === 0 ? 4 : p.bed, tune: i === 0 ? p.tune.map(() => 31) : p.tune, drums: i === 0 ? p.drums.map(() => 7) : p.drums }))
+  save.pots = [...save.pots, ...save.pots.map((p) => ({ ...p, id: p.id + 50 }))].map((p, i) => ({ ...p, away: i > 11, bed: i === 0 ? 4 : p.bed, tune: i === 0 ? p.tune.map(() => 31) : p.tune, drums: i === 0 ? p.drums.map(() => 7) : p.drums, raked: [pack(p)] }))
   save.grown = AT.at(-1) as number
   save.fresh = ["bed:1", "seed:1:1", "ground:1:1", "seed:3:1", "wind:ripple", ...BEDS.map((_, i) => `guest:${i}`)]
   const every = 2 ** BEDS.length - 1
