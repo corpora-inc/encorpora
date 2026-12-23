@@ -66,8 +66,9 @@ buy or run out of.
   mind, Bumble is slow and steady, Clover holds a dozen, Russet the fox plays
   the odds, Moonwit the owl forgets nothing and plays the odds. The odds are
   solved exactly for two perfect memories (`best` in `src/core/mind.ts`):
-  sometimes the best second door is one already known. A friend who has just
-  won plays a little more like Dabble each time, until the child wins (`eased`).
+  sometimes the best second door is one already known. A friend plays a little
+  more like Dabble for each match the child has lost, and takes one step back for each won
+  (`eased`).
 - **Lantern walk**: no end. Five lanterns; a slip puts one out; a hill with no
   slips lights one again. Hills grow from 6 doors to 36. Fourteen places stand
   beside it, from a crooked signpost to a rocket, each told as a walk first comes that far.
@@ -118,7 +119,7 @@ the first fifty.
 | 50 | 4 | 16 | 6 | 21 | 20 | 6 | 37 | 11 | 69 | 0 | 128 | 64 |
 | 100 | 4 | 16 | 6 | 21 | 21 | 6 | 48 | 11 | 101 | 5 | 128 | 49 |
 
-The longest wait for something new: 2 sessions.
+The longest wait for something new: 3 sessions.
 
 `npm run career` prints it as the acceptance check reads it, `-- --table` as above.
 The same test file also plays a child who does two hills, a match and a walk or today's

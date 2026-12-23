@@ -4,7 +4,7 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 
 import { errandText, firstErrands, nextErrand, progress } from "./errands.ts"
-import { eased, FRIENDS, matchSetup, type YardId } from "./friends.ts"
+import { EASED_BY, eased, FRIENDS, matchSetup, type YardId } from "./friends.ts"
 import { allowance, daisiesFor, dailyHill, dealt, gentler, HILLS, LANTERNS, MOON_HILLS, petalsLeft, walkSetup, WORLDS } from "./hills.ts"
 import { Game } from "./game.ts"
 import { best, value } from "./mind.ts"
@@ -181,5 +181,27 @@ test("for a young child who finds hills long, every hill fits a sitting", () => 
   for (const h of [...HILLS, ...MOON_HILLS]) {
     const turns = Array.from({ length: 41 }, (_, i) => playAlone(dealt(gentler(h.setup), i * 91 + 7), CHILDREN.young, i).turns).sort((a, b) => a - b)[20] as number
     assert.ok(turns <= 50, `${h.name}: ${turns} turns`)
+  }
+})
+
+test("the match after a win is one a young child may win too", () => {
+  for (const f of FRIENDS.slice(3)) {
+    let after = 0
+    let won = 0
+    for (let child = 0; child < 40; child++) {
+      let run = 0
+      let last = false
+      for (let m = 0; m < 60; m++) {
+        const { winner } = playMatch(matchSetup(f, "small", child * 977 + m * 13), CHILDREN.young, eased(f, run), child * 60 + m)
+        if (last) {
+          after += 1
+          if (winner === 0) won += 1
+        }
+        last = winner === 0
+        if (winner === 0) run = Math.max(0, Math.min(run, EASED_BY) - 1)
+        else if (winner === 1) run += 1
+      }
+    }
+    assert.ok(won / after > 0.22, `${f.name}: ${won / after} of the matches after a win`)
   }
 })

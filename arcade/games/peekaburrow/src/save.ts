@@ -87,7 +87,7 @@ const SAVE = defineSave({
     village: tallies(FOLK.length, 1e6),
     /** Pictures met, by set. */
     book: book(SETS.map((x) => x.id)),
-    friends: table(FRIENDS.map((f) => f.id), record({ w: tally(1e6), l: tally(1e6), y: flags(7), /** Lost in a row, since the last win. */ run: field<number>({ empty: () => 0, read: (v) => readInt(v, 99), merge: (mine) => mine }) })),
+    friends: table(FRIENDS.map((f) => f.id), record({ w: tally(1e6), l: tally(1e6), y: flags(7), /** How far this friend has eased off: a step for each match lost, one back for each won. */ run: field<number>({ empty: () => 0, read: (v) => readInt(v, 99), merge: (mine) => mine }) })),
     walk: record({ best: tally(1e6), walks: tally(1e6) }),
     daily: streak(3, "daisies"),
     errands: field<Errand[]>({

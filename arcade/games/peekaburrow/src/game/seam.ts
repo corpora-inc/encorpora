@@ -14,7 +14,7 @@ import type { Arcade } from "../../../../kit/src/index.ts"
 import { type Answer, type Grant, type NamesOf, Seam as HostSeam, type SeamOptions } from "../../../../parts/seam/index.ts"
 import { type Bought, Rack, type ShopItem as AnyShopItem } from "../../../../parts/wardrobe/index.ts"
 import { type Deed, type Errand, progress } from "../core/errands.ts"
-import { YARDS, type YardId } from "../core/friends.ts"
+import { EASED_BY, YARDS, type YardId } from "../core/friends.ts"
 import { loves, setOut, thingsFor, whereIs } from "../core/garden.ts"
 import type { Hill } from "../core/hills.ts"
 import { familyOf, type Pic } from "../core/pictures.ts"
@@ -209,7 +209,8 @@ export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.j
       r.w += 1
       r.y |= 1 << YARDS.findIndex((y) => y.id === yard)
       this.visit.wins += 1
-      r.run = 0
+      // One step back, not all: or the match after a win would be as hard as the first.
+      r.run = Math.max(0, Math.min(r.run, EASED_BY) - 1)
     } else if (result === "lost") {
       r.l += 1
       r.run += 1

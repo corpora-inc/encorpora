@@ -27,12 +27,15 @@ export const FRIENDS: readonly Friend[] = [
   { id: "moonwit", name: "Moonwit", folk: "owl", manner: "Never forgets", pace: 0.9, traits: { notice: 1, fade: 0, muddle: 0, hold: 99, wise: true } },
 ]
 
+/** Matches lost until a friend plays just like Dabble. */
+export const EASED_BY = 4
 /**
- * A friend who has just won plays a little more like Dabble each time, until
- * the child wins: nobody says so. After four in a row, just like him.
+ * A friend who has just won plays a little more like Dabble, a step for each
+ * match the child has lost, and takes one step back for each the child wins:
+ * nobody says so.
  */
 export function eased(f: Friend, run: number): Traits {
-  const k = Math.max(0, Math.min(1, run / 4))
+  const k = Math.max(0, Math.min(1, run / EASED_BY))
   if (k === 0) return f.traits
   const soft = (FRIENDS[0] as Friend).traits
   if (k === 1) return soft

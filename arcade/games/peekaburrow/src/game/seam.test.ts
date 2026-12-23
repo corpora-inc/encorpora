@@ -475,3 +475,15 @@ test("the lanterns are lit on the answer, whatever happens to the card that show
   assert.equal(answer?.outcome, "correct")
   assert.deepEqual([walk.over, walk.lanterns, walk.relit], [null, 3, true])
 })
+
+test("a win takes back one step of a friend's easing, not all of it", async () => {
+  const { seam } = await ready()
+  const run = () => seam.save.friends["clover"]?.run
+  for (let i = 0; i < 6; i++) seam.finishMatch("clover", "small", 1, 5)
+  seam.finishMatch("clover", "small", 4, 2)
+  assert.equal(run(), 3, "however long it was, four is as easy as it gets")
+  seam.finishMatch("clover", "small", 4, 2)
+  assert.equal(run(), 2)
+  for (let i = 0; i < 4; i++) seam.finishMatch("clover", "small", 4, 2)
+  assert.equal(run(), 0)
+})
