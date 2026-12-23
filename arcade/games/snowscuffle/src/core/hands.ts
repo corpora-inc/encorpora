@@ -5,7 +5,7 @@
 import type { Mind, Play } from "../../../../parts/children/index.ts"
 import { Rng } from "../../../../parts/rng/index.ts"
 import { standAim } from "./kids.ts"
-import { DT, PACK, Scuffle, type Setup, SPOTS, there, type V } from "./sim.ts"
+import { armed, DT, GIVE, PACK, Scuffle, type Setup, SPOTS, there, type V } from "./sim.ts"
 
 const EACH_S = 0.36
 export const ROUND_MOVES = Math.ceil(64 / EACH_S) + 4
@@ -33,7 +33,7 @@ export function handsOf(setup: Setup, seed: number): Hands {
     if (hand === "space") {
       keyed ??= (s.rivals.find((o) => o.up > 0.5) ?? s.rivals[0])?.spot ?? 0
       s.pack()
-      s.hurl(s.bend(standAim(keyed, s.wind)))
+      s.hurl(s.bend(standAim(keyed, s.wind), GIVE.keys))
       return
     }
     const [how, at] = hand.split(" ") as ["finger" | "mouse" | "big", string]
@@ -44,14 +44,14 @@ export function handsOf(setup: Setup, seed: number): Hands {
     s.toss(stand(Number(at) as Stand, how === "mouse" ? 0 : 4))
   }
   return {
-    arm: () => s.rivals.some((r) => r.doing === "winding"),
+    arm: () => s.rivals.some(armed),
     moves: () => (s.over === null ? HANDS : []),
     play: (hand) => {
       act(hand)
       for (let t = 0; t < EACH_S && s.over === null; t += DT) s.step()
       since += EACH_S
     },
-    outcome: () => ({ wins: s.over === 1 ? 1 : 0, progress: Math.min(1, s.score / s.setup.goal), rewards: s.score }),
+    outcome: () => ({ wins: s.over === 1 ? 1 : s.over === 3 ? 0.5 : 0, progress: Math.min(1, s.score / s.setup.goal), rewards: s.score }),
     // One is on its way: down. Else somebody is there: a throw at them, when the arm has rested. Else nothing.
     think: (rng) => {
       if (s.ducking && s.threatened) return "wait"
@@ -86,5 +86,6 @@ export const TRICKS: Readonly<Record<string, () => Mind<Hand>>> = {
   "in turn, down at an arm, 1.4 s": round(4, "arms"),
   "in turn, down at an arm, 2.2 s": round(6, "arms"),
   "big ones in turn": oneBig,
+  "big at the middle, down at an arm": () => (play) => ((play as Hands).arm() ? "duck" : "big 1"),
   "a mouse left lying": () => () => "mouse 1",
 }

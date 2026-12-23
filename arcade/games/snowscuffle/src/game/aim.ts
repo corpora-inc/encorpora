@@ -29,8 +29,6 @@ export function fromPull(dx: number, dy: number, most: number, push: boolean): V
 }
 /** Which it is, asked once, as the finger leaves the place it came down. Mostly up or down says nothing: that is a pull. */
 export const isPush = (dx: number, dy: number): boolean => dx > 0 && dx > Math.abs(dy) * 0.8
-/** How near an aim may pass and still go to somebody: more where the whole yard is a hand wide, and in the gentler yards. */
-export const giveFor = (k: number, level: number): number => Math.max(3, (k < 4 ? 9 : 5) - 3 * Math.max(0, level))
 /** How much of the way the dots show: all of it at first, never less than half. */
 export const dotsFor = (level: number): number => (level < 0.22 ? 1 : Math.max(0.5, 1.08 - level * 0.6))
 

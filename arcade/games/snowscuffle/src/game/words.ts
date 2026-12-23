@@ -33,14 +33,16 @@ export const LAUGH: Readonly<Record<RivalId, readonly string[]>> = {
   hob: ["HOM HOM HOM!", "WARM SNOW!", "HILL LIKES SNOW!", "RUMBLE-HA!", "MORE! MORE!", "HOB IS TALLER NOW!", "GOOD SNOW!", "TICKLE HILL!", "HOB HAS A HAT!", "BOOM! HA!", "SNOW ON SNOW!", "HOM! COLD NOSE!"],
 }
 
-/** The card, by who filled their row; 3 is nobody, when the bell rang. */
+/** The child's row is full: the whole of it, before the bell. */
+export const FULL = ["A full row!", "Every last one!", "Row filled!", "The whole row!", "Full to the end!", "All of them!", "Not a gap left!", "Brim-full!", "A row of snow!", "Filled it up!", "Right to the end!", "Top to toe!"] as const
+/** The card, by who had more when the bell rang, or when they had filled their row; 3 is as many each. */
 export const ENDING: Readonly<Record<Winner, readonly string[]>> = {
   1: ["You won!", "Snow champion!", "Your yard!", "What an arm!", "You did it!", "Hooray!", "The snow is yours!", "Winner!", "Top of the drift!", "Three cheers!", "Well thrown!", "A win for you!"],
-  2: ["They filled their row!", "Good and snowy!", "What a flurry!", "Snow everywhere!", "Brr, what a round!", "All white now!", "Snowed under!", "Hot cocoa time!", "They won that one!", "Shake off the snow!", "Mittens full!", "A snowy one!"],
-  3: ["Ding dong, the bell!", "The sun is down!", "Bell time!", "That was the bell!", "Home for cocoa!", "Dusk already!", "The bell rang first!", "Lanterns out!", "Time to thaw!", "Sun's gone home!", "The yard is closing!", "Stars are out!"],
+  2: ["They got more!", "Good and snowy!", "What a flurry!", "Snow everywhere!", "Brr, what a round!", "All white now!", "Snowed under!", "Hot cocoa time!", "They won that one!", "Shake off the snow!", "Mittens full!", "A snowy one!"],
+  3: ["Just as many!", "All square!", "Even snow!", "Same and same!", "Nobody ahead!", "A tie!", "Snow for everyone!", "Side by side!", "Level at the bell!", "Matched!", "Equal mittens!", "You and they, the same!"],
 }
 export const TITLES = { yards: "Yards", tree: "The tree", end: "In by the fire", built: "Up it goes!", build: "Build one", shut: "The present stays tied", shutMore: "There will be another.", open: "Yours!" } as const
 export const HOW = { drag: "Pull back, let go", tap: "Or tap: a soft lob", duck: "Tap your wall: duck, and make snowballs", hold: "Hold longer: a bigger ball" } as const
 export const KEYS = "Left and right pick a wall. Space throws; hold it for a bigger ball. C ducks." as const
 /** All of it, for the tests. */
-export const ALL_WORDS: readonly string[] = [...HIT, ...BIG, ...DODGE, ...STRUCK, ...CLASH, ...QUIET, ...COAX, ...HEAP, ...PARCEL, ...Object.values(LAUGH).flat(), ...Object.values(ENDING).flat(), ...Object.values(TITLES), ...Object.values(HOW), KEYS]
+export const ALL_WORDS: readonly string[] = [...HIT, ...BIG, ...DODGE, ...STRUCK, ...CLASH, ...QUIET, ...FULL, ...COAX, ...HEAP, ...PARCEL, ...Object.values(LAUGH).flat(), ...Object.values(ENDING).flat(), ...Object.values(TITLES), ...Object.values(HOW), KEYS]

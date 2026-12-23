@@ -698,6 +698,8 @@ export function drawFort(g: G, built: readonly string[], t: number, wind: number
   }
 }
 /** Where to look to see a piece by itself: the middle, and how much round it. */
+/** All that a whole fort takes up, from its foot: left, right and top. */
+export const FORT = { left: -36, right: 4, top: 61 } as const
 export const CLOSE: Readonly<Record<PieceId, readonly [number, number, number]>> = { bank: [-9, -6, 19], flag: [-8, -13, 17], tower: [-18.4, -16, 40], teeth: [-9, -8, 18], lamp: [-7, -9.6, 19], window: [-18.4, -20.6, 17], berries: [0, -5.6, 14], ice: [-18.4, -27, 19], slide: [-27, -7, 24], bell: [-12, -26.6, 15], stocking: [-9.6, -6, 14], vane: [-3.4, -17, 22], arch: [0, -6, 19], owlbox: [-23, -15.6, 16], drum: [-18.4, -30, 38], ladder: [-13.6, -8, 22], candles: [-9, -12, 17], wreath: [-18.4, -11.6, 15], spire: [-18.4, -36, 28], star: [-18.4, -42.6, 19] }
 /** On the child's own front wall. */
 export function drawFront(g: G, built: readonly string[]): void {

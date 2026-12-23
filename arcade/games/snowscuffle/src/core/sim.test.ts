@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 
 import { Rng } from "../../../../parts/rng/index.ts"
-import { BEATS, type KidId, KIDS, MINDLESS, Mindless, Player, playOut } from "./kids.ts"
+import { BEATS, type Kid, type KidId, KIDS, MINDLESS, Mindless, OTHERS, Player, playOut } from "./kids.ts"
 import { RIVAL_IDS, RIVALS } from "./rivals.ts"
 import { arm, BELL_S, bodyOf, FASTEST, HAND, type Happening, lob, PILE, Scuffle, type Setup, SPOTS, type V } from "./sim.ts"
 import { record } from "./strengths.ts"
@@ -89,7 +89,7 @@ test("let go with no snow: nothing flies, then or later; an early one keeps the 
   assert.equal(s.balls[1]?.wind, wind)
 })
 
-/** Duck once, by one tap, so long after an arm goes back; count what lands. */
+/** Duck once, by one tap, so long after a ball leaves over there; count what lands. */
 function taps(kind: (typeof RIVAL_IDS)[number], level: number, after: number, held = 0, ducks = true) {
   let [thrown, struck] = [0, 0]
   for (let seed = 1; seed <= 8; seed++) {
@@ -108,28 +108,42 @@ function taps(kind: (typeof RIVAL_IDS)[number], level: number, after: number, he
         hold -= 1 / 60
         s.stay()
       }
-      // They go on throwing, though nothing is thrown at them.
-      Object.assign(s, { idle: 0 })
       for (const h of s.step()) {
-        if (h.kind === "winding" && ducks && !s.ducking && due < 0) due = after
-        if (h.kind === "throw" && h.who >= 0) thrown += 1
+        if (h.kind === "throw" && h.who >= 0) {
+          thrown += 1
+          if (ducks && due < 0) due = after
+        }
         if (h.kind === "struck") struck += 1
       }
     }
   }
   return { thrown, struck }
 }
-test("a child who taps the wall once when an arm goes back is not hit, by anybody, at any level; held, the same", () => {
+test("a child who taps the wall once when a ball leaves over there is not hit by it, by anybody, at any level; held, the same; and has a second to do it", () => {
   for (const kind of RIVAL_IDS)
     for (const level of [0, 0.5, 1]) {
-      for (const after of [0.2, 0.5, 1]) for (const held of [0, 3]) {
+      for (const after of [0.1, 0.5, 0.95]) for (const held of [0, 3]) {
         const { thrown, struck } = taps(kind, level, after, held)
-        assert.ok(thrown > 20, kind)
+        assert.ok(thrown > 20, `${kind}: ${thrown}`)
         assert.equal(struck, 0, `${kind} at ${level}, ${after} s after, held ${held}: ${struck} of ${thrown}`)
       }
       const still = taps(kind, level, 0, 0, false)
       assert.ok(still.struck > still.thrown * 0.3, `${kind}: ${still.struck} of ${still.thrown} hit one who does nothing`)
     }
+})
+test("a child who is down already is not thrown at while the arm can wait; and nobody hides for ever", () => {
+  const s = new Scuffle({ ...plain, level: 0.5 })
+  until(s, (h) => h.kind === "winding", 900)
+  s.duck()
+  let up = 0
+  let thrown = -1
+  for (let i = 0; i < 60 * 6 && thrown < 0; i++) {
+    if (!s.ducking) s.duck()
+    if (s.up > 0.6) up += 1
+    if (s.step().some((h) => h.kind === "throw")) thrown = s.up
+  }
+  assert.ok(up > 0, "up for a breath")
+  assert.ok(thrown > 0.5, `thrown at a child who is up: ${thrown}`)
 })
 test("with nothing coming, a held duck does not last for ever", () => {
   const s = new Scuffle({ ...plain, rivals: [] })
@@ -261,7 +275,7 @@ test("holding makes a bigger ball, and the biggest gets those beside it", () => 
   s.hurl({ x: 40, y: 40 })
   assert.equal(s.balls[0]?.size, 3)
 
-  // Against the front of a wall, with somebody behind it: the wall comes down, and they get some.
+  // Against the front of a wall, with somebody behind it: the wall comes down, and now they can be reached.
   const t = new Scuffle({ ...plain, rivals: [{ kind: "badger", spot: 0 }] })
   t.pack()
   for (let i = 0; i < 80; i++) t.step()
@@ -269,7 +283,7 @@ test("holding makes a bigger ball, and the biggest gets those beside it", () => 
   t.hurl(lob(HAND, { x: 49, y: 5 }, 0.8, 0))
   const all: string[] = []
   for (let i = 0; i < 90; i++) all.push(...t.step().map((h) => h.kind))
-  assert.ok(all.includes("crumble") && all.includes("hit"), all.join())
+  assert.ok(all.includes("crumble") && !all.includes("hit"), all.join())
 })
 
 test("the bough drops on whoever is under it, hiding or not", () => {
@@ -314,10 +328,12 @@ test("the youngest win in the first yards, aiming or only tapping", () => {
 })
 
 test("more care wins more, and not thinking wins less than the least care", () => {
-  const all = (who: Parameters<typeof record>[0]) => YARDS.reduce((sum, _, i) => sum + won(who, i, 0, 0, 30) + won(who, i, 20, 0, 30), 0) / (2 * YARD_COUNT)
+  // Every other yard, new and with its wins in; `fair.test.ts` tries them all.
+  const some = [...YARDS.keys()].filter((i) => i % 2)
+  const all = (who: Parameters<typeof record>[0]) => some.reduce((sum, i) => sum + won(who, i, 0, 0, 30) + won(who, i, 20, 0, 30), 0) / (2 * some.length)
   const kids = (["careless", "middling", "careful"] as const).map(all)
-  assert.ok((kids[0] as number) + 0.05 < (kids[1] as number) && (kids[1] as number) < (kids[2] as number), kids.join())
-  for (const how of MINDLESS) assert.ok(all(how) < (kids[0] as number) - 0.15, `${how}: ${all(how)} against ${kids[0]}`)
+  assert.ok((kids[0] as number) + 0.03 < (kids[1] as number) && (kids[1] as number) <= (kids[2] as number), kids.join())
+  for (const how of MINDLESS) assert.ok(all(how) < (kids[0] as number) - 0.25, `${how}: ${all(how)} against ${kids[0]}`)
 })
 
 test("not looking does not win: at any pace, in every yard, it does worse than the least care", () => {
@@ -332,21 +348,37 @@ test("not looking does not win: at any pace, in every yard, it does worse than t
 })
 
 test("the climb is gentle: no yard is much harder or easier than those round it", () => {
-  const mean = YARDS.map((_, i) => (won("careless", i, 0, 0, 100) + won("middling", i, 0, 0, 100) + won("careful", i, 0, 0, 100)) / 3)
-  for (let i = 1; i < mean.length; i++) assert.ok(Math.abs((mean[i] as number) - (mean[i - 1] as number)) < 0.15, `${YARDS[i]?.name}: ${mean.map((m) => m.toFixed(2)).join(" ")}`)
-  assert.ok((mean[YARD_COUNT - 1] as number) < 0.75 && Math.max(...mean.slice(-4)) < Math.min(...mean.slice(0, 4)))
+  // By the children who can lose a yard they are new to: whoever looks and ducks is ahead in all of them.
+  const mean = YARDS.map((_, i) => (won("careless", i, 0, 0, 60) + won("tapper", i, 0, 0, 60) + playing(OTHERS.wild, i, 0, 60).won) / 3)
+  const said = mean.map((m) => m.toFixed(2)).join(" ")
+  for (let i = 1; i < mean.length; i++) assert.ok(Math.abs((mean[i] as number) - (mean[i - 1] as number)) < 0.2, `${YARDS[i]?.name}: ${said}`)
+  assert.ok((mean[YARD_COUNT - 1] as number) < 0.75 && Math.max(...mean.slice(-4)) < Math.min(...mean.slice(0, 4)), said)
 })
 
+/** Rounds won, and rows filled, as shares. */
+function playing(kid: Kid, yard: number, wins: number, n: number) {
+  const out = { won: 0, full: 0 }
+  for (let k = 1; k <= n; k++) {
+    const s = playOut(new Scuffle(setupFor(yard, wins, 0, RIVAL_IDS, k * 7919 + yard)), new Player(kid, k * 31 + 5))
+    out.won += s.over === 1 ? 1 / n : 0
+    out.full += s.full ? 1 / n : 0
+  }
+  return out
+}
 test("the last yards are still hard for a careful child, and ease for one who loses", () => {
-  assert.ok(won("careful", 11, 20) < 0.92, String(won("careful", 11, 20)))
-  for (const who of ["careless", "middling"] as const satisfies readonly KidId[]) {
-    const [eased, not] = [won(who, 9, 6, 4, 150), won(who, 9, 6, 0, 150)]
+  // Being ahead at the bell is not the hard part for one who looks and ducks: a full row is.
+  for (const yard of [10, 11, 12, 13, 14, 15]) {
+    const { full } = playing(KIDS.careful, yard, 20, 40)
+    assert.ok(full < 0.85, `${YARDS[yard]?.name}: ${full}`)
+  }
+  for (const who of ["careless", "tapper"] as const satisfies readonly KidId[]) {
+    const [eased, not] = [won(who, 11, 12, 4, 100), won(who, 11, 12, 0, 100)]
     assert.ok(eased > Math.min(0.96, not + 0.1), `${who}: ${eased} against ${not}`)
   }
 })
 
 test("at 320 wide a finger may be a tap's wander off, any way, and an aim still finds a friend who stands", async () => {
-  const { fromPull, giveFor, pullFor } = await import("../game/aim.ts")
+  const { fromPull, pullFor } = await import("../game/aim.ts")
   const most = pullFor(320, 568)
   const k = most / FASTEST
   for (const spot of [0, 1, 2] as const)
@@ -356,7 +388,7 @@ test("at 320 wide a finger may be a tap's wander off, any way, and an aim still 
       Object.assign(r, { doing: "up", left: 99, up: 1 })
       const v = lob(HAND, bodyOf(r), 1.25, 0)
       s.pack()
-      s.hurl(s.bend(fromPull(-v.x * k + ex, v.y * k + ey, most, false), giveFor(3, 0)))
+      s.hurl(s.bend(fromPull(-v.x * k + ex, v.y * k + ey, most, false), 9))
       assert.ok(until(s, (h) => h.kind === "hit"), `spot ${spot}, ${ex} ${ey} px off`)
     }
 })

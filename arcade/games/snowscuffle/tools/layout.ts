@@ -11,7 +11,7 @@ import { PIECES } from "../src/core/fort.ts"
 import { RIVAL_IDS } from "../src/core/rivals.ts"
 import { TRICKS } from "../src/core/tricks.ts"
 import { YARDS } from "../src/core/yards.ts"
-import { ENDING } from "../src/game/words.ts"
+import { ENDING, FULL } from "../src/game/words.ts"
 import { SAVE } from "../src/save.ts"
 import { WARDROBE } from "../src/wardrobe.ts"
 
@@ -90,7 +90,7 @@ await walkGame({ dir: new URL("..", import.meta.url), name: "layout", query: "re
   await w.rest(500)
   await w.sweep("won, fullest")
   for (const winner of [1, 2, 3] as const)
-    for (const words of worst(ENDING[winner])) {
+    for (const words of worst(winner === 1 ? [...ENDING[1], ...FULL] : ENDING[winner])) {
       await w.test(`T.card(${winner}, ${JSON.stringify(words)})`)
       await w.sweep(`card, ${words}`)
     }
@@ -134,6 +134,10 @@ await walkGame({ dir: new URL("..", import.meta.url), name: "layout", query: "re
     await w.see(".hud:not([hidden])")
     await w.host("pause()")
     await w.sweep(`in play, ${y.id}`)
+    // The fort is whole in the frame, at every size, and clear of the buttons.
+    await w.test("T.fort(true)")
+    await w.sweep(`fort, ${y.id}`)
+    await w.test("T.fort(false)")
     await w.host("resume()")
   }
   // The tallest up on the hill, the smallest on the lawn, and each side one hit from the end.

@@ -18,6 +18,8 @@ export type ParcelAnswer = Granted<Look | null>
 export type Result = {
   readonly yard: number
   readonly winner: Winner
+  /** The child's row was full. */
+  readonly full: boolean
   readonly score: number
   readonly against: number
   /** Snow this round brought. */
@@ -85,7 +87,7 @@ export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.j
     const looks = this.looks()
     const open = YARDS.map((_, i) => yardOpen(s, i))
     this.bank(round)
-    const prize = winner === 1 ? 5 : winner === 3 ? 3 : 1
+    const prize = round.full ? 8 : winner === 1 ? 5 : winner === 3 ? 3 : 1
     const snow = round.score + round.parcels * 3 + prize
     s.rounds[yard] = (s.rounds[yard] ?? 0) + 1
     s.snow += prize
@@ -113,7 +115,7 @@ export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.j
     this.rested()
     // A parcel with nothing in it is not offered.
     if (WARDROBE.nextGift(s, this.owned())) this.offer("chest")
-    return { yard, winner, score: round.score, against: round.against, snow }
+    return { yard, winner, full: round.full, score: round.score, against: round.against, snow }
   }
   /** Left, or cut short by the time: the hits still count, and nobody has lost. */
   leave(round: Scuffle): void {

@@ -16,7 +16,7 @@ import { startGame } from "./app.ts"
 import type { View } from "./scene.ts"
 import { Sound } from "./sound.ts"
 
-type Hook = { hint: () => string | null; win: () => void; start: (i: number) => void; round: () => Scuffle | null; view: () => View; touch: () => readonly { name: string; x: number; y: number; w: number; h: number }[] | null }
+type Hook = { fort: (on: boolean) => void; hint: () => string | null; win: () => void; start: (i: number) => void; round: () => Scuffle | null; view: () => View; touch: () => readonly { name: string; x: number; y: number; w: number; h: number }[] | null }
 
 function open(options: { readonly load?: Promise<LoadResult>; readonly save?: Partial<SaveData>; readonly w?: number; readonly h?: number } = {}) {
   const page = fakePage()
@@ -274,6 +274,13 @@ test("every yard is drawn and played at every size, and what is touched is a fin
         assert.ok(t.x > -8 && t.x + t.w < w + 8 && t.y > 0 && t.y + t.h < h, `${t.name} in ${YARDS[i]?.name} at ${w} by ${h}`)
       }
     }
+    for (const i of [0, 12]) {
+      hook().start(i)
+      hook().fort(true)
+      const [f] = hook().touch() ?? []
+      assert.ok(f && f.x >= 0 && f.y >= 0 && f.x + f.w <= w && f.y + f.h <= h, `the fort in ${YARDS[i]?.name} at ${w} by ${h}: ${JSON.stringify(f)}`)
+      hook().fort(false)
+    }
     const v = viewOf({ x: 0, y: 0, w, h }, w, h)
     assert.ok(v.k > 1.5)
   }
@@ -305,7 +312,7 @@ async function sounded(run: () => Promise<void>): Promise<Record<string, number>
   return heard
 }
 
-test("one pull is one sound; the first lesson goes with the first throw and stays gone; at the first arm back a hand is at the wall", async () => {
+test("one pull is one sound; the first lesson goes with the first throw and stays gone; at the first ball that comes a hand is at the wall", async () => {
   const { s, send, at, frames, hook, settle, stored } = await begun()
   frames(1)
   assert.equal(hook().hint(), "throwing")
@@ -325,7 +332,7 @@ test("one pull is one sound; the first lesson goes with the first throw and stay
     frames(1 / 30)
     assert.notEqual(hook().hint(), "throwing")
     ducking = hook().hint() === "ducking"
-    if (ducking) assert.ok(s.rivals.some((r) => r.doing === "winding"))
+    if (ducking) assert.ok(s.coming)
   }
   assert.ok(ducking, "the wall was shown")
   const wall = at(14, 6)

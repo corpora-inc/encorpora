@@ -26,7 +26,7 @@ export const PIECES: readonly { readonly id: PieceId; readonly name: string; /**
   { id: "star", name: "Star", on: "spire" },
 ]
 /** Snow for the n-th piece, in all: early ones come quickly, the last after months. */
-export const snowFor = (n: number): number => Math.round(5 + n * 17 + n * n * 3.1 + n * n * n * 0.14)
+export const snowFor = (n: number): number => Math.round(5 + n * 17 + n * n * 3.1 + n * n * n * 0.3)
 /** Pieces that the snow gathered so far is enough for. */
 export function piecesDue(snow: number): number {
   let n = 0

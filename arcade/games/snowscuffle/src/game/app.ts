@@ -13,18 +13,18 @@ import { cardActions, cardTitle, clockText, closeButton, collection, endRows, fi
 import { PIECES, type PieceId } from "../core/fort.ts"
 import { KIDS, Player } from "../core/kids.ts"
 import type { RivalId } from "../core/rivals.ts"
-import { ALLY, BELL_S, BOUGH, CHILD_X, type Happening, HAND, PILE, RADIUS, RIDGE_Y, Scuffle, type Setup, type Size, sizeOf, SPOTS, type V, wallOf } from "../core/sim.ts"
+import { ALLY, armed, BELL_S, BOUGH, CHILD_X, GIVE, type Happening, HAND, PILE, RADIUS, RIDGE_Y, Scuffle, type Setup, type Size, sizeOf, SPOTS, type V, wallOf } from "../core/sim.ts"
 import { Tally, TRICKS, trickBit } from "../core/tricks.ts"
 import { YARD_COUNT, YARDS } from "../core/yards.ts"
 import { front, playYard, toBuild, trickCount, winsToGo, yardOpen } from "../save.ts"
 import { type Measure, type Shelf, WARDROBE } from "../wardrobe.ts"
-import { dotsFor, drawnAt, fromPull, giveFor, isLit, isOwn, isPush, keyStand, keyThrow, OWN, pullFor, toYard, viewOf } from "./aim.ts"
+import { dotsFor, drawnAt, fromPull, isLit, isOwn, isPush, keyStand, keyThrow, OWN, pullFor, toYard, viewOf } from "./aim.ts"
 import { type BallId, blob, drawChild, drawHat, drawRival, type G, type HatId, INK, type Pose, REST, type ShapeId } from "./creatures.ts"
 import { drawBauble, drawHand, drawMark, type Mark } from "./marks.ts"
-import { at, CLOSE, drawBehind, drawBough, drawFort, drawFront, drawGround, drawSled, drawSock, drawWall, lantern, lightOf, type View } from "./scene.ts"
+import { at, CLOSE, drawBehind, drawBough, drawFort, drawFront, drawGround, drawSled, drawSock, drawWall, FORT, lantern, lightOf, type View } from "./scene.ts"
 import { type Look, type ParcelAnswer, type Result, Seam } from "./seam.ts"
 import { Sound } from "./sound.ts"
-import { BIG, CLASH, DODGE, ENDING, HEAP, COAX, HIT, HOW, KEYS, LAUGH, PARCEL, QUIET, STRUCK, TITLES } from "./words.ts"
+import { BIG, CLASH, DODGE, ENDING, FULL, HEAP, COAX, HIT, HOW, KEYS, LAUGH, PARCEL, QUIET, STRUCK, TITLES } from "./words.ts"
 
 type Screen = "home" | "yards" | "tree" | "looks" | "play" | "result" | "moment" | "end"
 type Scene = Setup & { readonly dusk: boolean; readonly snowing: boolean }
@@ -224,7 +224,8 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   function coach(s: Scuffle): void {
     if (hint || pilot || pull || !seam.seen(SHOWN.throwing)) return
     if (!seam.seen(SHOWN.ducking)) {
-      if (s.rivals.some((r) => r.doing === "winding")) hint = { what: "ducking", t: 0 }
+      // As it leaves the hand over there: that is when to go down.
+      if (s.balls.some((b) => !b.mine)) hint = { what: "ducking", t: 0 }
     } else if (!packShown && yard > 0 && s.time > (s.setup.split ? 1 : 5) && s.balls.length === 0 && (s.setup.split === true ? seam.save.rounds[yard] === 0 : !seam.seen(SHOWN.packing))) {
       // Once a round, from the second yard on, till a bigger ball has been thrown.
       packShown = true
@@ -290,17 +291,31 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   }
   const HIGH: Readonly<Record<RivalId, number>> = { hare: 27, badger: 18, heron: 23, mole: 13, owl: 18.6, fox: 19.4, moose: 24, hob: 31 }
 
+  /** Where the fort stands in a round: whole in the frame, clear of the child, and of a friend on this side. */
+  const fortAt = (c: Scene) => ({ x: c.ally ? 27 : 14, y: 27, k: 0.4 })
   function drawRound(s: Scuffle, c: Scene): void {
     const light = lightOf(yard, c.dusk)
     const big = drawnAt(view.k)
     drawBehind(g, view, { yard, dusk: c.dusk, t: time, wind: s.wind, through: Math.min(1, s.time / BELL_S), sled: c.sled })
+    // The fort stands on a hill of its own behind, small: the child is what is looked for here.
+    const f = fortAt(c)
+    if (seam.save.fort.length > 0) {
+      g.beginPath()
+      g.ellipse(px(f.x + ((FORT.left + FORT.right) / 2) * f.k), py(f.y - 9), view.k * 13, view.k * 10, 0, 0, 7)
+      g.fillStyle = light.snow
+      g.fill()
+      g.strokeStyle = light.side
+      g.lineWidth = view.k * 0.5
+      g.stroke()
+      at(g, view, f.x, f.y, () => drawFort(g, seam.save.fort, time, s.wind, light), f.k)
+    }
     if (s.sled) at(g, view, s.sled.x, RIDGE_Y, () => drawSled(g, time, s.sled?.parcel ?? false))
     if (c.bough) drawBough(g, view, s.snow, s.heap?.y ?? null)
     // The rivals stand behind the ground they hide in.
     s.rivals.forEach((r, i) => {
       const spot = SPOTS[r.spot]
-      const wound = r.doing === "winding" ? Math.min(1, (1 - r.left / r.whole) * 1.7) : 0
-      const pose: Pose = { back: calm() ? Math.round(wound) : ease.out(wound), after: (rivalThrew[i] ?? 9) < 0.3 ? 1 : 0, snowy: r.doing === "snowy" ? Math.min(1, r.left * 2) : 0, t: time + i * 1.3, ball: r.doing === "winding" ? RADIUS[r.kind.size] : 0, look: -1, blink: blinks(i) }
+      const wound = armed(r) ? Math.min(1, (1 - r.left / r.whole) * 1.7) : 0
+      const pose: Pose = { back: calm() ? Math.round(wound) : ease.out(wound), after: (rivalThrew[i] ?? 9) < 0.3 ? 1 : 0, snowy: r.doing === "snowy" ? Math.min(1, r.left * 2) : 0, t: time + i * 1.3, ball: armed(r) ? RADIUS[r.kind.size] : 0, look: -1, blink: blinks(i) }
       const sink = (1 - r.up) * (HIGH[r.kind.id] - (r.kind.id === "hare" || r.kind.id === "moose" || r.kind.id === "hob" ? 13 : 7))
       at(g, view, spot.x, spot.y - sink * big, () => drawRival(g, r.kind.id, pose), big)
     })
@@ -312,11 +327,9 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
         drawWall(g, 15, b.h, light)
         if (c.dusk) lantern(g, -6, -b.h, time + i)
       })
-      if (r.doing === "winding") warn(spot.x - 9, spot.y + 19 + (r.kind.tall - 12) * 1.4)
+      if (armed(r)) warn(spot.x - 9, spot.y + 19 + (r.kind.tall - 12) * 1.4)
     })
     if (c.weather !== "still") at(g, view, 39, 0, () => drawSock(g, s.wind, time, (s.next?.in ?? 9) < 1.4))
-    // The fort stands a way back, small and to the side: the child is what is looked for here.
-    at(g, view, 5, 3, () => drawFort(g, seam.save.fort, time, s.wind, light), 0.62)
     // The friend on this side, turned the other way.
     if (c.ally) at(g, view, ALLY.x, ALLY.y, () => {
       g.scale(-0.8, 0.8)
@@ -353,6 +366,8 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       g.fill()
       if (part > 0) blob(g, "#ffffff", () => g.arc(x, y + r * (1 - part), r * part, 0, 7), part >= 1 ? view.k * 0.6 : 0)
     }
+    // One is coming, and the child is up: an arrow says down.
+    if (s.up > 0.6 && s.over === null && s.balls.some((b) => !b.mine)) down(CHILD_X, 23 * big)
     for (const b of s.balls) {
       const r = RADIUS[b.size]
       drawBall(b.x, b.y, r, b.mine ? (seam.rack.wearing("ball") as BallId) : "plain", Math.atan2(-b.vy, b.vx))
@@ -371,8 +386,8 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       }
     }
     // No snow in hand, no dots.
-    if (s.packing && aim && s.pile >= 1 && s.over === null) drawDots(s, pilot ? aim : given(s, aim), size)
-    else if (keys && !keys.down && !s.ducking && s.pile >= 1 && s.over === null) drawDots(s, given(s, keyThrow(s, keys)), 1)
+    if (s.packing && aim && s.pile >= 1 && s.over === null) drawDots(s, pilot ? aim : given(s, aim, pull ? GIVE.pull : GIVE.keys), size)
+    else if (keys && !keys.down && !s.ducking && s.pile >= 1 && s.over === null) drawDots(s, given(s, keyThrow(s, keys), GIVE.keys), 1)
     if (look) {
       const [x, y, r] = look.what === "sock" ? [42, 18, 10] : look.what === "bough" ? [SPOTS[1].x, SPOTS[1].y + BOUGH.up, 9] : [s.sled?.x ?? -50, RIDGE_Y + 5, 10]
       g.beginPath()
@@ -387,6 +402,21 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       g.setLineDash?.([])
     }
     if (hint && s.over === null) drawHint(s, hint)
+  }
+  /** Get down: an arrow over the child, bobbing. */
+  function down(x: number, y: number): void {
+    const bob = calm() ? 0 : Math.sin(time * 13) * 3
+    const [X, Y] = [px(x), py(y) - 12 + bob]
+    g.beginPath()
+    for (const [i, [a, b]] of ([[-4, -13], [4, -13], [4, -3], [11, -3], [0, 9], [-11, -3], [-4, -3]] as const).entries()) if (i === 0) g.moveTo(X + a, Y + b)
+    else g.lineTo(X + a, Y + b)
+    g.closePath()
+    g.lineJoin = "round"
+    g.strokeStyle = INK
+    g.lineWidth = 5
+    g.stroke()
+    g.fillStyle = "#ff8a3d"
+    g.fill()
   }
   /** An arm is back: three strokes over it, for who cannot tell by the arm. */
   function warn(x: number, y: number): void {
@@ -463,7 +493,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     g.fillStyle = light.side
     g.fillRect(0, v.y, v.w, Math.max(1.5, v.k * 0.5))
     at(g, v, 34, 0, () => drawWall(g, 16, 9, light))
-    at(g, v, 8, 0, () => drawFort(g, s.fort, time, 4, light))
+    at(g, v, 5.5, 0, () => drawFort(g, s.fort, time, 4, light), 0.72)
     at(g, v, 11, 0, () => drawChild(g, shape(), hat(), { ...REST, t: time, look: 1, blink: blinks(3), ball: 2.2, back: 0.5 + Math.sin(time * 1.6) * 0.12 }))
     at(g, v, 19.5, 0, () => {
       drawWall(g, 8, 7, light)
@@ -738,7 +768,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
         sound.bell()
         waits.after(0.9, () => {
           sound.over(result.winner)
-          title = fresh.from(ENDING[result.winner])
+          title = fresh.from(result.full ? FULL : ENDING[result.winner])
           showCard(false)
           if (pilotKid) waits.after(3, playNext, "pilot")
         }, "finish")
@@ -986,20 +1016,20 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       const far = Math.hypot(act.dx, act.dy)
       if (far > TAP_PX) s.hurl(given(s, fromPull(act.dx, act.dy, pullFor(frame.w, frame.h), was.push ?? isPush(act.dx, act.dy))))
       // A tap near somebody is a tap on them.
-      else s.toss(toYard(view, act.x, act.y), Math.max(9, 26 / view.k))
+      else s.toss(toYard(view, act.x, act.y), Math.max(GIVE.tap, 22 / view.k))
     } else if (act.kind === "cancel") {
       pull = null
       s.drop()
     }
   }, { capture: true })
   /** What is let go is what the dots showed: an aim that passes by somebody goes to them. */
-  const given = (s: Scuffle, v: V): V => s.bend(v, giveFor(view.k, s.setup.level))
+  const given = (s: Scuffle, v: V, give: number = GIVE.pull): V => s.bend(v, give)
   function keyLift(): void {
     if (!keys?.down) return
     keys.down = false
     const s = round
     if (!s || shell.name !== "play" || shell.sheetOpen || s.over !== null) return
-    s.hurl(given(s, keyThrow(s, keys)))
+    s.hurl(given(s, keyThrow(s, keys), GIVE.keys))
   }
   window.addEventListener("keyup", (event) => {
     if (meaning(event.key) === "go") keyLift()
@@ -1080,14 +1110,24 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   })
 
   /** For tools/layout.ts and the stills: what is drawn to be touched, and ways to far places. */
+  let whole = false
   const test = {
     relayout: resize,
     touch: (): readonly Touchable[] | null => {
       if (shell.name !== "play" || !round) return null
       const half = Math.max(22, view.k * 8)
+      if (whole && scene) {
+        // The fort, all of it, as if all of it stood: not to be touched, but in the frame.
+        const f = fortAt(scene)
+        return [{ name: "the fort", x: px(f.x + FORT.left * f.k), y: py(f.y + FORT.top * f.k), w: (FORT.right - FORT.left) * f.k * view.k, h: FORT.top * f.k * view.k }]
+      }
       return [{ name: "your wall", x: Math.max(0, px(-4)), y: py(OWN.up), w: px(OWN.right) - Math.max(0, px(-4)), h: OWN.up * view.k }, ...round.rivals.map((r) => ({ name: r.kind.name, x: px(SPOTS[r.spot].x) - half, y: py(SPOTS[r.spot].y + r.kind.tall) - half, w: half * 2, h: half * 2 }))]
     },
     start,
+    /** Whether `touch` tells of the fort instead. */
+    fort: (on: boolean) => {
+      whole = on
+    },
     /** Hits enough, and the bell. */
     win: () => {
       const s = round

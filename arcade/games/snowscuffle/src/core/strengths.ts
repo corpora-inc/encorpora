@@ -1,10 +1,11 @@
-import { BEATS, type KidId, KIDS, Mindless, MINDLESS, type MindlessId, Player, playOut } from "./kids.ts"
+import { BEATS, type Kid, type KidId, KIDS, Mindless, MINDLESS, type MindlessId, OTHERS, Player, playOut } from "./kids.ts"
 import { type RivalId, RIVAL_IDS } from "./rivals.ts"
 import { Scuffle } from "./sim.ts"
 import { setupFor, YARDS } from "./yards.ts"
 
-export type Who = KidId | MindlessId
-const make = (who: Who, seed: number, beat?: number) => (who in KIDS ? new Player(KIDS[who as KidId], seed) : new Mindless(who as MindlessId, seed, beat))
+const CHILDREN: Readonly<Record<string, Kid>> = { ...KIDS, ...OTHERS }
+export type Who = KidId | keyof typeof OTHERS | MindlessId
+const make = (who: Who, seed: number, beat?: number) => (who in CHILDREN ? new Player(CHILDREN[who] as Kid, seed) : new Mindless(who as MindlessId, seed, beat))
 
 /** Rounds won, shared and lost of `n`, and how long one lasts. */
 export function record(who: Who, yard: number, wins: number, losses: number, n: number, beat?: number) {
@@ -20,11 +21,11 @@ export function record(who: Who, yard: number, wins: number, losses: number, n: 
   return out
 }
 /** Hands that do not look, at the pace that suits them best. */
-export const best = (who: Who, yard: number, wins: number, losses: number, n: number): number => (who in KIDS ? record(who, yard, wins, losses, n).won : Math.max(...BEATS.map((beat) => record(who, yard, wins, losses, n, beat).won)))
+export const best = (who: Who, yard: number, wins: number, losses: number, n: number): number => (who in CHILDREN ? record(who, yard, wins, losses, n).won : Math.max(...BEATS.map((beat) => record(who, yard, wins, losses, n, beat).won)))
 /** The rest of the hands that do not look, whichever does best. */
 const REST = ["taps", "pulls", "one key", "two throws", "one place"] as const satisfies readonly MindlessId[]
 export function strengths(n: number): (string | number)[][] {
-  const kids = Object.keys(KIDS) as KidId[]
+  const kids = Object.keys(CHILDREN) as Who[]
   const blind = MINDLESS.filter((m) => !(REST as readonly string[]).includes(m))
   const pct = (won: number) => Math.round((won / n) * 100)
   return [

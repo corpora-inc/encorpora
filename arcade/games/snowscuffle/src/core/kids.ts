@@ -2,7 +2,7 @@
 // makes. For the tests, the career, and the game playing itself.
 
 import { Rng } from "../../../../parts/rng/index.ts"
-import { bodyOf, CHILD_X, DT, HAND, lob, type Rival, type Scuffle, SPOTS, there, type V, YARD_W } from "./sim.ts"
+import { armed, bodyOf, CHILD_X, DT, GIVE, HAND, lob, type Rival, type Scuffle, SPOTS, there, type V, YARD_W } from "./sim.ts"
 
 export type Kid = {
   /** Seconds from seeing to doing, about. */
@@ -19,6 +19,8 @@ export type Kid = {
   readonly packs: number
   /** The same throw at the same place, every time. Else each goes its own way through the air. */
   readonly habit: boolean
+  /** Throws at anybody in view, laughing under snow or not. */
+  readonly any?: boolean
 }
 export const KIDS = {
   /** Five years old: taps at whoever it sees, and forgets to duck. */
@@ -34,6 +36,16 @@ export const KIDS = {
   keys: { slow: 0.9, off: 0, ducks: 0.4, by: "keys", waits: true, packs: 0, habit: true },
   /** Puts the mouse on somebody, and clicks when they are there. */
   mouse: { slow: 0.9, off: 0, ducks: 0.4, by: "mouse", waits: true, packs: 0, habit: true },
+} as const satisfies Record<string, Kid>
+/** More, for the tests: what ducking is worth, and what a loose arm meets. */
+export const OTHERS = {
+  /** The careful one, who never ducks; and who ducks from every ball. */
+  stands: { ...KIDS.careful, ducks: 0 },
+  ducks: { ...KIDS.careful, ducks: 1 },
+  /** Slow and wide, and never thinks of the wall. */
+  wild: { slow: 1.5, off: 10, ducks: 0, by: "pull", waits: false, packs: 0.2, habit: false },
+  /** A tap a second at anybody who can be seen. */
+  viewer: { slow: 0.75, off: 4, ducks: 0.2, by: "tap", waits: false, packs: 0, habit: false, any: true },
 } as const satisfies Record<string, Kid>
 export type KidId = keyof typeof KIDS
 
@@ -79,7 +91,7 @@ export class Player {
       if (this.hold > 0) return this.aim
       // Gone while the arm was back: a child who sees it lets the snow stay in the mittens.
       if (kid.waits && this.who && !there(this.who)) s.drop()
-      else s.hurl(s.bend(this.aim))
+      else s.hurl(s.bend(this.aim, kid.by === "keys" ? GIVE.keys : GIVE.pull))
       this.aim = this.who = null
       this.wait = 0.25
       return null
@@ -88,7 +100,7 @@ export class Player {
     if (this.wait > 0 || s.ducking || s.over || s.pile < 1) return null
     // First it sees somebody; then, a moment later, the hand goes.
     if (!this.who) {
-      const up = s.rivals.filter((r) => r.up > 0.5 && there(r))
+      const up = s.rivals.filter((r) => r.up > 0.5 && (there(r) || (kid.any === true && r.doing === "snowy")))
       if (up.length === 0) return null
       this.who = rng.pick(up)
       this.wait = kid.slow * rng.range(0.5, 1.3)
@@ -100,7 +112,7 @@ export class Player {
     }
     const { who } = this
     // Gone again: a careful one waits for the next.
-    if (!there(who) && kid.waits) {
+    if (kid.any ? who.up < 0.5 : !there(who) && kid.waits) {
       this.who = null
       return null
     }
@@ -123,9 +135,10 @@ export class Player {
 /**
  * Hands that do not look. `in turn`: a tap at each stand over there, one after
  * the other; `turn and duck`: every third beat behind the wall; `arms`: in
- * turn, and down whenever an arm goes back.
+ * turn, and down whenever an arm goes back; `big at arms`: the same, with big
+ * balls at the middle wall and nowhere else.
  */
-export const MINDLESS = ["taps", "pulls", "one key", "two throws", "one place", "in turn", "turn and duck", "arms", "big ones"] as const
+export const MINDLESS = ["taps", "pulls", "one key", "two throws", "one place", "in turn", "turn and duck", "arms", "big ones", "big at arms"] as const
 export type MindlessId = (typeof MINDLESS)[number]
 /** Seconds from one press to the next: as fast as a hand goes, and at an easy pace. */
 export const BEATS = [0.36, 0.9, 1.15, 1.5, 2.2] as const
@@ -142,9 +155,10 @@ export class Mindless {
   }
   update(s: Scuffle): null {
     const { rng, how } = this
-    if (how === "arms" && !s.ducking && s.rivals.some((r) => r.doing === "winding" && r.whole - r.left > 0.4)) s.duck()
+    const atArms = how === "arms" || how === "big at arms"
+    if (atArms && !s.ducking && s.rivals.some((r) => armed(r) && r.whole - r.left > 0.4)) s.duck()
     this.t -= DT
-    if (this.t > 0 || (how === "arms" && s.ducking)) return null
+    if (this.t > 0 || (atArms && s.ducking)) return null
     this.t = this.beat
     this.n += 1
     if (how === "turn and duck" ? this.n % 3 === 0 : (how === "taps" || how === "pulls") && rng.chance(0.15)) {
@@ -152,12 +166,14 @@ export class Mindless {
       return null
     }
     const stand = (i: number) => ({ x: (SPOTS[i % 3] as V).x + rng.range(-4, 4), y: (SPOTS[i % 3] as V).y + 12 + rng.range(-4, 4) })
-    if (how === "big ones") {
+    if (how === "big ones" || how === "big at arms") {
       if (s.packing && s.packed < 1.15) {
         this.t = 0
         return null
       }
-      if (s.packing) s.toss(stand(this.n))
+      if (s.packing && how === "big ones") s.toss(stand(this.n))
+      // Space, held.
+      else if (s.packing) s.hurl(s.bend(standAim(1, s.wind), GIVE.keys))
       s.pack()
       return null
     }
@@ -169,7 +185,7 @@ export class Mindless {
     else if (how === "pulls") s.hurl(s.bend({ x: rng.range(6, 90), y: rng.range(-20, 80) }))
     // Two lobs in turn, at the lawn and at the first bank, whoever is there.
     else if (how === "two throws") s.hurl(standAim(this.n % 2, 0))
-    else s.hurl(s.bend(standAim(s.setup.rivals[0]?.spot ?? 0, s.wind)))
+    else s.hurl(s.bend(standAim(s.setup.rivals[0]?.spot ?? 0, s.wind), GIVE.keys))
     return null
   }
 }

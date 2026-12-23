@@ -16,7 +16,7 @@ import { easeIn, front, playYard, SAVE, type SaveData, toBuild, yardOpen } from 
 import { visits } from "../visits.ts"
 import { WARDROBE } from "../wardrobe.ts"
 import { PARCEL_EVERY, Seam } from "./seam.ts"
-import { ALL_WORDS, BIG, CLASH, DODGE, ENDING, HEAP, HIT, LAUGH, COAX, QUIET, PARCEL, STRUCK } from "./words.ts"
+import { ALL_WORDS, BIG, CLASH, DODGE, ENDING, FULL, HEAP, HIT, LAUGH, COAX, QUIET, PARCEL, STRUCK } from "./words.ts"
 
 async function ready(options: FakeOptions = {}) {
   const fake = fakeArcade({ skus: WARDROBE.skus, ...options })
@@ -92,7 +92,7 @@ test("a hit is kept as it lands, and counted once however the round ends", async
   s.score = 5
   s.over = 1
   seam.finish(0, s, new Tally())
-  assert.deepEqual([seam.save.hits, seam.save.snow], [5, 10])
+  assert.deepEqual([seam.save.hits, seam.save.snow], [5, 13])
 })
 
 test("leaving a round half played keeps its hits, and is no loss", async () => {
@@ -162,7 +162,7 @@ test("something new in each of the first ten visits, and never ten without after
 })
 
 test("a dozen of whatever is said often; no amount of time or points, no hurry, no blame", () => {
-  for (const list of [HIT, BIG, DODGE, STRUCK, CLASH, COAX, QUIET, HEAP, PARCEL, ENDING[1], ENDING[2], ENDING[3]]) assert.ok(new Set(list).size >= 12)
+  for (const list of [HIT, BIG, DODGE, STRUCK, CLASH, COAX, QUIET, FULL, HEAP, PARCEL, ENDING[1], ENDING[2], ENDING[3]]) assert.ok(new Set(list).size >= 12)
   for (const list of Object.values(LAUGH)) assert.ok(new Set(list).size >= 12)
   for (const line of ALL_WORDS) assert.doesNotMatch(line, /\d|second|minute|point|hurry|quick,|last chance|loser|bad|wrong|should have/i, line)
 })
