@@ -283,6 +283,11 @@ button:disabled {
   background: #d7f6ff;
   box-shadow: 0 0 10px rgba(191, 239, 255, 0.9);
 }
+/* Had already, from another flight. */
+.moon.had:not(.on) {
+  background: rgba(215, 246, 255, 0.42);
+  box-shadow: 0 0 0 2px rgba(215, 246, 255, 0.85);
+}
 .moon.pop {
   animation: pop 420ms ease-out;
 }
@@ -985,6 +990,10 @@ button:disabled {
   .screen.results .result-side {
     gap: 6px;
   }
+  /* With the seed pod there too, the song's lights make room for the lantern. */
+  .screen.results .with-offer .song {
+    display: none;
+  }
   .screen.results .big-moon {
     width: 34px;
     height: 34px;
@@ -1367,7 +1376,7 @@ button:disabled {
   display: flex;
   flex-direction: column;
   gap: 14px;
-  padding: 64px 34px 28px;
+  padding: 28px 34px;
   border-radius: 26px;
   background: var(--panel);
   box-shadow: 0 0 0 2px var(--panel-edge) inset;
@@ -1381,7 +1390,7 @@ button:disabled {
 @media (max-height: 460px) {
   .menu-card {
     flex-direction: row;
-    padding: 20px 76px 20px 24px;
+    padding: 20px 24px;
   }
 }
 

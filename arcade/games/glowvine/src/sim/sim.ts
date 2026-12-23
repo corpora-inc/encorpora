@@ -49,6 +49,8 @@ export const REEL_SPEED = 9
 export const REEL_SNAP = 0.6
 /** Air drag, a share of speed per second. */
 export const DRAG = 0.04
+/** How near Bobbin comes to a moon drop to have it: it leaps the last bit. */
+export const DROP_REACH = 1.9
 /** The hop off a perch. */
 export const HOP_VX = 6
 export const HOP_VY = 8.5
@@ -396,7 +398,8 @@ export class Sim {
           const tx = -dy / d
           const ty = dx / d
           const s = this.vx * tx + this.vy * ty
-          const sign = Math.abs(s) > 0.4 ? Math.sign(s) : 1
+          // Along the swing; from rest, forward at the very bottom only. Pushed forward anywhere, a slow swing came to lean and hang still.
+          const sign = Math.abs(s) > 0.02 ? Math.sign(s) : Math.abs(dx) < d * 0.06 ? 1 : 0
           this.vx += tx * sign * PUMP * below * DT
           this.vy += ty * sign * PUMP * below * DT
         }
@@ -536,10 +539,10 @@ export class Sim {
       }
     }
     for (const d of this.world.drops) {
-      if (d.taken || Math.abs(d.x - this.x) > 2) continue
+      if (d.taken || Math.abs(d.x - this.x) > DROP_REACH) continue
       const dx = d.x - this.x
       const dy = d.y - this.y
-      if (dx * dx + dy * dy < (R + 0.8) ** 2) {
+      if (dx * dx + dy * dy < DROP_REACH ** 2) {
         d.taken = true
         this.events.push({ k: "drop", d })
       }

@@ -5,7 +5,7 @@ import { test } from "node:test"
 
 import { LEVELS } from "./levels.ts"
 import { has, ITEMS, knowOld, fresh } from "./wardrobe.ts"
-import { bitCount, emptySave, ENDLESS_AFTER, endlessOpen, keepDrop, levelOpen, mergeSaves, nextLevelIndex, nextPlay, readSave, recordFinish, totalDrops, totalGold } from "./save.ts"
+import { bitCount, emptySave, ENDLESS_AFTER, endlessOpen, keepDrop, levelOpen, mergeSaves, nextLevelIndex, nextPlay, readSave, recordFinish, type SaveData, totalDrops, totalGold } from "./save.ts"
 
 test("anything unreadable reads as a fresh save, never a throw", () => {
   for (const junk of [null, undefined, 3, "x", [], { lv: 5 }, { lv: { 99: { d: 1 } } }]) {
@@ -121,12 +121,47 @@ test("a level flown without a fall lights its golden lantern, and it stays lit",
   assert.equal(totalGold(save), 1)
 })
 
-test("Play leads on when every level is done: the night's garden, what is still to find, Endless, and never one level for ever", () => {
+/** Follow the tour as a tap on Play or Next does. */
+function follow(save: SaveData, day: string, turns: number): string[] {
+  const out: string[] = []
+  for (let i = 0; i < turns; i++) {
+    const next = nextPlay(save, day)
+    save.tour += 1
+    if (next.play === "level") {
+      out.push(String(next.index + 1))
+      recordFinish(save, next.index, 0b111, 0, 600, 0)
+    } else {
+      out.push(next.play)
+      if (next.play === "night") save.night = { day, d: 0, done: true }
+    }
+  }
+  return out
+}
+
+test("Play goes through the levels, and off to the garden and Endless between them", () => {
   const save = emptySave()
-  assert.deepEqual(nextPlay(save, "2030-01-01", 0), { play: "level", index: 0 })
-  for (let i = 0; i < LEVELS.length; i++) recordFinish(save, i, i === 6 || i === 20 ? 0b001 : 0b111, 0, 600, 0)
-  assert.deepEqual(nextPlay(save, "2030-01-01", 0), { play: "night" })
-  save.night = { day: "2030-01-01", d: 0, done: true }
-  assert.deepEqual([0, 1, 2, 3, 4].map((turn) => nextPlay(save, "2030-01-01", turn)), [{ play: "level", index: 6 }, { play: "endless" }, { play: "level", index: 20 }, { play: "endless" }, { play: "level", index: 6 }])
-  assert.deepEqual(nextPlay(save, "2030-01-02", 3), { play: "night" })
+  assert.deepEqual(follow(save, "2030-01-01", 12), ["1", "2", "3", "endless", "4", "5", "6", "night", "7", "8", "9", "endless"])
+  assert.deepEqual(follow(save, "2030-01-02", 4), ["10", "11", "12", "night"])
+})
+
+test("when every level is done Play goes on: the garden, what is still to find, Endless, and never one place for ever", () => {
+  const save = emptySave()
+  for (let i = 0; i < LEVELS.length; i++) recordFinish(save, i, i === 6 || i === 20 || i === 30 ? 0b001 : 0b111, 0, 600, 0)
+  const seen = new Set<string>()
+  // A visit is one or two turns: the tour goes on from where it was, not from its start.
+  for (let day = 1; day <= 6; day++) {
+    const back = readSave(JSON.parse(JSON.stringify(save)))
+    for (let i = 0; i < 2; i++) {
+      const next = nextPlay(back, `2030-01-0${day}`)
+      back.tour += 1
+      if (next.play === "night") back.night = { day: `2030-01-0${day}`, d: 0, done: true }
+      seen.add(next.play === "level" ? String(next.index + 1) : next.play)
+    }
+    Object.assign(save, back)
+  }
+  assert.ok(seen.has("night") && (seen.has("endless") || seen.size >= 3), [...seen].join())
+  const long = follow(save, "2030-02-01", 9)
+  assert.equal(long[0], "night")
+  assert.equal(long.filter((x) => x === "endless").length, 4)
+  assert.ok(new Set(long).size >= 5, long.join())
 })

@@ -43,6 +43,13 @@ export function flyLevel(index: number, press: (sim: Sim) => boolean, limit = 24
   return { seconds: null, falls: sim.falls }
 }
 
+/** The moon drops a flight takes. */
+export function flyDrops(index: number, press: (sim: Sim) => boolean, limit = 200): number[] {
+  const sim = new Sim(buildWorld((LEVELS[index] as (typeof LEVELS)[number]).data), { respawn: true })
+  for (let i = 0; i < limit * TICK_HZ && sim.mode !== "done"; i++) sim.step(press(sim))
+  return sim.world.drops.filter((d) => d.taken).map((d) => d.index)
+}
+
 export function flyEndless(seed: number, press: (sim: Sim) => boolean, limit = 240): number {
   const sim = new Sim(emptyWorld(), { respawn: false, grower: new EndlessGrower(seed) })
   for (let i = 0; i < limit * TICK_HZ && sim.mode !== "fallen"; i++) sim.step(press(sim))

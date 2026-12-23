@@ -56,7 +56,12 @@ export class Hud {
     this.note.style.opacity = "0"
     this.shownBerries = -1
     this.shownFar = -1
-    for (const m of this.moons) m.classList.remove("on", "pop")
+    for (const m of this.moons) m.classList.remove("on", "pop", "had")
+  }
+
+  /** The moon drops the child has already, from another flight: ringed, so the dark one is the one to look for. */
+  had(bits: number): void {
+    for (const [i, m] of this.moons.entries()) m.classList.toggle("had", ((bits >> i) & 1) === 1)
   }
 
   hide(): void {
