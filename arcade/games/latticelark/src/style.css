@@ -1549,6 +1549,22 @@ canvas.said {
     height: clamp(54px, 18vh, 74px);
     --s: 42px;
   }
+  .day-cards:has(.earlier) .day-card {
+    height: 46px;
+    --s: 36px;
+  }
+  .day-cards:has(.earlier) {
+    gap: 6px;
+  }
+  .earlier-day {
+    gap: 4px;
+  }
+  .earlier-size {
+    font-size: 14px;
+  }
+  .earlier-on {
+    font-size: 11.5px;
+  }
   .month {
     padding: 4px 8px 6px;
   }

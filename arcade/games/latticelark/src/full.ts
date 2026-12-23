@@ -32,7 +32,7 @@ export function fullSave(): SaveData {
     bird: "wren",
     garden: "orchard",
     pics: "fruit",
-    prefs: { size: 9, tier: { 4: 1, 6: 2, 9: 4 }, pattern: { 4: "plain", 6: "cross", 9: "plain" }, pics: false, tell: true, auto: true },
+    prefs: { size: 9, tier: { 4: 2, 6: 2, 9: 4 }, pattern: { 4: "cross", 6: "cross", 9: "plain" }, pics: false, tell: true, auto: true },
     open: { 9: half(2) },
     aside: [{ ...half(1), late: true }],
     gone: ["9-5-0"],

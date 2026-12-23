@@ -1399,7 +1399,7 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
       dress()
       sound.good()
       showResult(true)
-    } }, itemPic(i, 30, "chip-pic"), h("span", { text: i.name }), ic("check"))
+    } }, itemPic(i, 30, "chip-pic"), h("span", { text: i.name }), ic("next"))
 
   /** Only the egg comes and goes with the host's problems; the card itself stays as it is. */
   const syncOffer = () => {
