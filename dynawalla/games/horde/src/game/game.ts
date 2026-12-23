@@ -226,6 +226,7 @@ export class Game {
   private eager = false
   /** This child has swum: the first lesson is over, for good. */
   private swum = false
+  private lastShape = 0
   /** The sea is still dark, while the governor sees what this device can draw. */
   private settling = false
   private readonly shownAt = performance.now()
@@ -2994,7 +2995,7 @@ export class Game {
         const s = this.build.stats
         s.hp = Math.min(s.maxHp, s.hp + 20)
         this.ui.setLife(s.hp, s.maxHp)
-        this.ui.say("TREASURE", "", "#ffd166")
+        this.ui.say(this.words.say("treasure"), "", "#ffd166")
         continue
       }
       this.audio.vent()
@@ -3017,7 +3018,7 @@ export class Game {
         d.wished = true
         this.keepDive(false)
         this.audio.wish()
-        this.ui.say("WISH GRANTED", "", "#ffe08a")
+        this.ui.say(this.words.say("granted"), d.wish.says, "#ffe08a")
       }
     }
   }
@@ -3113,7 +3114,7 @@ export class Game {
     const first = !d.cleared
     d.cleared = true
     d.guardAt = this.runT + GUARD_AGAIN
-    this.ui.say(first ? "THIS DEPTH IS CLEAR" : name, first ? `${name} ${this.words.say("home")}` : this.words.say("home"), "#ffd166")
+    this.ui.say(first ? this.words.say("clear") : name, first ? `${name} ${this.words.say("home")}` : this.words.say("home"), "#ffd166")
     if (first) {
       d.clearT = 6
       this.keepDive(false)
@@ -3970,14 +3971,17 @@ export class Game {
     this.ui.hideMoment()
   }
 
-  /** The arcade's opening: a full ring of drifters, close, all at once. */
+  /** The arcade's opening: a full ring of the water's first creatures, close, all at once. After the first dive, one of five shapes. */
   private shoal(minutes: number): void {
     this.shoaled = true
     const rad = Math.max(this.halfW, this.halfH) * OPENING.reach
     const turn = this.rng() * Math.PI * 2
+    const shape = this.progress.runs === 0 ? 0 : (this.lastShape = (this.lastShape + 1 + Math.floor(this.rng() * 4)) % 5)
     for (let k = 0; k < OPENING.shoal; k++) {
       const a = turn + (k / OPENING.shoal) * Math.PI * 2
-      const i = this.spawnAt(this.px + Math.cos(a) * rad, this.py + Math.sin(a) * rad, E_INDEX[this.dive?.water.cast[0]?.key ?? "drifter"], minutes)
+      // A ring, a flower, two rings, a curl, a star: none reaches past the wave that wakes them.
+      const far = shape === 1 ? 0.86 + 0.14 * Math.cos((a - turn) * 4) : shape === 2 ? (k % 2 ? 0.7 : 1) : shape === 3 ? 0.66 + (0.34 * k) / OPENING.shoal : shape === 4 ? 1 - 0.3 * Math.abs(Math.sin((a - turn) * 2)) : 1
+      const i = this.spawnAt(this.px + Math.cos(a) * rad * far, this.py + Math.sin(a) * rad * far, E_INDEX[this.dive?.water.cast[0]?.key ?? "drifter"], minutes)
       if (i < 0) continue
       // One splinter each: the first thing the light touches bursts.
       this.E.hp[i] = OPENING.shoalHp

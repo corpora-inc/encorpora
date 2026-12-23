@@ -1112,7 +1112,7 @@
 .hz-root[data-hz-host="arcade"] .hz-modal:not(.hz-tapstart) > .hz-big { font-size: clamp(22px, min(8.6vw, 12vh), 76px); letter-spacing: 0.08em; }
 .hz-root[data-hz-host="arcade"] .hz-stats { margin-top: clamp(6px, 2.6vh, 24px); }
 .hz-root[data-hz-host="arcade"] .hz-stat b { font-size: clamp(20px, min(7vw, 9vh), 46px); }
-.hz-root[data-hz-host="arcade"] .hz-stat span { font-size: clamp(9px, 2vw, 12px); }
+.hz-root[data-hz-host="arcade"] .hz-stat span { font-size: clamp(11px, 2vw, 13px); }
 .hz-root[data-hz-host="arcade"] .hz-btn {
   margin-top: clamp(8px, 2.6vh, 24px);
   min-height: 48px;
@@ -1120,6 +1120,11 @@
   border-radius: 999px;
 }
 .hz-root[data-hz-host="arcade"] .hz-overbtns { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 0 14px; }
+
+/* Nothing a child is meant to read is smaller than this. */
+.hz-root[data-hz-host="arcade"] :is(.hz-weps, .hz-hint) { font-size: clamp(11px, 2.2vw, 13px); }
+.hz-root[data-hz-host="arcade"] :is(.hz-tagline, .hz-btn.hz-ghost, .hz-moment-kicker) { font-size: clamp(11px, 2.5vw, 14px); }
+.hz-root[data-hz-host="arcade"] .hz-cache { font-size: 11px; }
 
 /* Three cards or four, never under the sensor housing of a phone on its side. */
 .hz-root[data-hz-host="arcade"] .hz-cards { max-width: 100%; }

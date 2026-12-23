@@ -81,7 +81,7 @@ The longest wait for something new: 11 sessions.
 
 Depths cleared and lanterns lit are in the table and are not counted as new.
 `npm run played` plays a child's first sessions for real, dive after dive, and
-is what the career's easing was set by: a careless child cleared 24 and 26
+is what the career's easing was set by: a careless child cleared 24 and 25
 depths in fifteen sessions, and was never offered one more than six times.
 
 These are simulated children: six dives in each

@@ -41,27 +41,34 @@ async function walk(w: Walk, scheme: "dark" | "light"): Promise<void> {
   const over = (line: string, extras: string) =>
     w.test(`const g = T.game; g.mode = "over"; g.ui.hideCards(); g.ui.showOver([{ label: "AWAKE", value: "1,204" }, { label: "LEVEL", value: "24" }, { label: "MOST AWAKE", value: "4,105" }], ${JSON.stringify(line)}, ${extras}); g.ui.setOverReady(true)`)
 
+  const sweep = async (screen: string) => {
+    await w.sweep(at(screen))
+    // The first size is a phone on its side, where lettering is smallest.
+    const small = await w.read<string>(`[...document.querySelectorAll(".hz-root *")].filter((e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) && e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && parseFloat(getComputedStyle(e).fontSize) < 11).map((e) => e.className + " " + getComputedStyle(e).fontSize).filter((x, i, a) => a.indexOf(x) === i).join(", ")`)
+    w.check(`${at(screen)}: no lettering under 11 px`, small === "", small)
+  }
+
   // A child's first session.
   await w.host(`set({ scheme: ${JSON.stringify(scheme)} })`)
   await w.seed(null)
-  await w.sweep(at("title, first"))
+  await sweep("title, first")
   await dive()
   await w.rest(2600)
   await w.see(".hz-teach.hz-on")
-  await w.sweep(at("the hand"))
+  await sweep("the hand")
   await w.test(`${still} g.swum = true; g.dive.lesson = false; g.deaths = []; g.E.pool.reset(); g.levels.earned(); g.levelUp()`)
   await w.see(".hz-picks.hz-open .hz-card")
   await w.rest(500)
-  await w.sweep(at("cards, first"))
+  await sweep("cards, first")
   await w.test("const g = T.game; g.wallT += 1; g.pickCard(0); g.invuln = 0; g.hurt(1e6)")
   await w.see(".hz-ended .hz-overbtns .hz-btn")
   await w.rest(700)
   await w.check(`${scheme}: the free way on has the keyboard, not the problem`, (await w.read<string>("document.activeElement?.textContent ?? ''")) === "DIVE AGAIN")
-  await w.sweep(at("fallen, first"))
+  await sweep("fallen, first")
 
   // Far along: everything at its longest.
   await w.seed(FULL)
-  await w.sweep(at("title, far"))
+  await sweep("title, far")
   for (const [i, page] of ["map", "divers", "book"].entries()) {
     await w.tap(`.hz-tab >> nth=${i}`)
     await w.see(".hz-sheet.hz-open")
@@ -69,7 +76,7 @@ async function walk(w: Walk, scheme: "dark" | "light"): Promise<void> {
     // A page scrolls. It is looked at from its top to its end, and at each stop what its edge cuts through is left to another.
     for (const [n, stop] of [0, 0.33, 0.67, 1].entries()) {
       await w.test(`T.again?.(); const whole = () => { const b = document.querySelector(".hz-sheetbody"); b.scrollTop = ${stop} * (b.scrollHeight - b.clientHeight); const r = b.getBoundingClientRect(); for (const e of b.querySelectorAll("button, .hz-page, .hz-sheetline")) { const q = e.getBoundingClientRect(); e.style.visibility = q.top < r.top - 0.5 || q.bottom > r.bottom + 0.5 ? "hidden" : "" } }; const later = () => setTimeout(whole, 150); whole(); addEventListener("resize", later); T.again = () => { removeEventListener("resize", later); for (const e of document.querySelectorAll(".hz-sheetbody *")) e.style.visibility = "" }`)
-      await w.sweep(at(`${page} ${n + 1}`))
+      await sweep(`${page} ${n + 1}`)
     }
     await w.test("T.again(); T.again = null; document.querySelector('.hz-sheetbody').scrollTop = 0")
     if (page === "book") {
@@ -83,14 +90,14 @@ async function walk(w: Walk, scheme: "dark" | "light"): Promise<void> {
   await dive()
   const wish = "WAKE 80 CAPTAIN SIDLES"
   await w.test(`${still} g.E.pool.reset(); g.ui.setWish(${JSON.stringify(wish)}, 31, 80); g.waterStep = () => {}; g.ui.setCache(0.6); g.ui.setWeapons(["SPLINTER", "SPLASH", "COMET", "CHIME", "SPORE"]); g.ui.setLife(188, 260); g.ui.setKills(4105); g.kills = g.shownKills = 4105`)
-  await w.sweep(at("a dive, full"))
+  await sweep("a dive, full")
   await w.test(`const g = T.game; g.ui.say(${JSON.stringify(longest(LINES.tide))}, "CAPTAIN SIDLES", "#7fe6ff", 1e6); document.querySelectorAll(".hz-banner, .hz-sub").forEach((e) => { e.style.animation = "none"; e.style.opacity = "1" })`)
-  await w.sweep(at("a banner"))
+  await sweep("a banner")
   await w.test(`document.querySelectorAll(".hz-banner, .hz-sub").forEach((e) => { e.style.animation = ""; e.style.opacity = "" })`)
   for (const kind of ["offer", "carry"]) {
     await w.test(`const g = T.game; g.ui.hideCards(); g.mode = "levelup"; const hue = [1, 0.66, 0.95]; const card = (icon, title, tag, before, badge, rank, max) => ({ kind: "weapon-up", icon, title, tag, before, badge, rank, max, hue, id: icon }); g.ui.showCards([card("splinter", "SPLINTER", "TWICE AS STRONG", "", "stronger", 4, 8), card("pulse", "PULSE", "NEW LIGHT", "a ring that shoves the swarm off you", "new", 0, 1), card("fins", "FINS", "+10% SWIMMING", "", null, 2, 5)], { kind: ${JSON.stringify(kind)} }, 24)`)
     await w.rest(500)
-    await w.sweep(at(`cards, ${kind}`))
+    await sweep(`cards, ${kind}`)
   }
   for (const [name, moment] of Object.entries({
     opened: { tone: "open", kicker: "CACHE OPEN", title: "SPLINTER", sub: "TWICE AS STRONG", time: "+1:00", seconds: 1e6 },
@@ -100,7 +107,7 @@ async function walk(w: Walk, scheme: "dark" | "light"): Promise<void> {
   })) {
     await w.test(`const g = T.game; g.ui.hideCards(); g.ui.showMoment(${JSON.stringify(moment)})`)
     await w.rest(700)
-    await w.sweep(at(`moment ${name}`))
+    await sweep(`moment ${name}`)
   }
   await w.test("T.game.ui.hideMoment()")
 
@@ -115,11 +122,11 @@ async function walk(w: Walk, scheme: "dark" | "light"): Promise<void> {
     // Dealt again at every size, as play deals it: how much fits is asked of the frame it is shown in.
     await w.test(`const deal = () => { const g = T.game; g.mode = "over"; g.ui.showOver([{ label: "AWAKE", value: "1,204" }, { label: "LEVEL", value: "24" }, { label: "MOST AWAKE", value: "4,105" }], ${JSON.stringify(longest([...LINES.fell, ...LINES.surfaced]))}, { news: ${news}, line: "THE GREAT SAIL WAS HALFWAY HOME", ${extras} }); g.ui.setOverReady(true) }; deal(); T.again?.(); addEventListener("resize", deal); T.again = () => removeEventListener("resize", deal)`)
     await w.rest(400)
-    await w.sweep(at(`end, ${name}`))
+    await sweep(`end, ${name}`)
   }
   await w.test("T.again?.(); T.again = null")
   await over(longest(LINES.fell), "{ news: [], line: '', revive: false, again: 'DIVE AGAIN' }")
-  await w.sweep(at("end, no news"))
+  await sweep("end, no news")
 }
 
 await walkGame({ dir: new URL("..", import.meta.url), name: "layout", query: "remaining=3000&hostClock=1" }, async (w) => {
