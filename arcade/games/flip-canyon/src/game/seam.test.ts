@@ -5,6 +5,7 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 
 import type { Arcade, ArcadeEvents, Json, LoadResult, ProblemResult, SpendResult, StoreResult } from "../../../../kit/src/index.ts"
+import { jsonBytes } from "../../../../kit/src/contract.ts"
 import { wildLevel } from "../wild.ts"
 import { LEVELS, type LevelRef } from "../levels.ts"
 import { emptySave, readSave } from "../save.ts"
@@ -100,6 +101,7 @@ function fakeArcade(options: { wallet?: boolean; problems?: boolean; saves?: boo
       },
       store: async (data: Json, base: number) => {
         calls.push({ method: "save.store", input: { data: JSON.parse(JSON.stringify(data)), base } })
+        assert.ok(jsonBytes(data) !== null, "the host takes plain JSON only")
         const answer = answers.store.shift()
         if (answer) {
           if (answer.ok) revision = answer.revision
@@ -302,6 +304,7 @@ test("a wild canyon counts once, reports itself, touches no level, and names wha
   const run = (n: number) => seam.finish(wildLevel(n), { ticks: 6000, tape: [6000, 1], attempts: 1, flips: 0, perfects: 0, bestAir: 1, startBoost: 0 }, { car: "scout", paint: "tomato", wheels: "classic", decal: "none" })
   assert.deepEqual(run(1).won, [])
   assert.deepEqual(run(2).won, ["Sunset paint"])
+  seam.told(["Sunset paint"])
   assert.deepEqual(run(2).won, [], "the same stars do not count twice")
   assert.equal(seam.save.wild, 2)
   assert.equal(seam.save.wildStars, 2)
@@ -332,7 +335,7 @@ test("play waits for the save, and what the child had chosen comes through a loa
   })
   await flush()
   assert.equal(go, false)
-  const kept = { v: 1, lv: { "0": { s: 3, t: 1950, tv: 4 }, "1": { s: 2, t: 3000, tv: 4 } }, car: "hopper", paint: "sky", wheels: "star", decal: "bolt", own: ["wheels-star"], decals: ["none", "bolt"], hint: 7, boost: 1.5, stunts: 31, wild: 3, wildStars: 7, wildLast: 2 }
+  const kept = { v: 1, lv: { "0": { s: 3, t: 1950, tv: 4 }, "1": { s: 2, t: 3000, tv: 4 } }, car: "hopper", paint: "sky", wheels: "star", decal: "bolt", own: ["wheels-star"], decals: ["none", "bolt"], hint: 7, boost: 1.5, stunts: 31, wild: 3, wildStars: 7, wildLast: 2, miss: 2, news: ["Mint paint"], mid: null }
   loaded({ ok: true, save: { data: kept, revision: 5 } })
   await load
   await waiting
@@ -656,4 +659,39 @@ test("stunts landed count toward stickers", async () => {
   for (let i = 0; i < 10; i++) seam.stunt({ flips: 1, back: true, perfect: false, air: 1.2 })
   assert.equal(star()?.have, true)
   assert.equal(seam.visit.flips, 10)
+})
+
+/** The last save the host was given. */
+const kept = (of: (method: string) => Call[]) => readSave((of("save.store").at(-1) as { input: { data: unknown } }).input.data)
+
+test("a sticker won in the air is named on the next card, and once", async () => {
+  const { seam, of } = await ready()
+  seam.save.stunts = 9
+  assert.deepEqual(seam.finish(level(1), finishIn(25), look).won, [])
+  seam.stunt({ flips: 1, back: true, perfect: false, air: 1.2 })
+  await seam.settled()
+  assert.deepEqual(kept(of).news, ["Star sticker"], "kept at once: time may run out first")
+  const { won } = seam.finish(level(1), finishIn(25), look)
+  assert.deepEqual(won, ["Star sticker"])
+  seam.told(won)
+  assert.deepEqual(seam.finish(level(1), finishIn(25), look).won, [])
+})
+
+test("what one card has no room for is news on the next", async () => {
+  const { seam } = await ready()
+  starred(seam, 3, 7)
+  const { won } = seam.finish(level(8), finishIn(20), look)
+  seam.save.news = ["a", "b", "c", "d", "e", ...won]
+  seam.told(["a", "b", "c", "d"])
+  assert.equal(seam.save.news[0], "e")
+})
+
+test("how often a gate has turned a child back is kept for tomorrow, and an old save without news is told nothing old", async () => {
+  const { seam, of } = await ready()
+  seam.misses(3)
+  await seam.settled()
+  assert.equal(kept(of).miss, 3)
+  const old = await ready()
+  starred(old.seam, 2)
+  assert.deepEqual(old.seam.finish(level(1), finishIn(25), look).won, [])
 })

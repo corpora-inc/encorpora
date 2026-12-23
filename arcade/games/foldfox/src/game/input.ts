@@ -6,6 +6,8 @@
 import type { Action } from "../sim/physics.ts"
 
 export type Controls = {
+  /** Every frame of a run: a thumb that rests is answered when it must be. */
+  step(): void
   /** Stop following any finger (a screen changed). */
   release(): void
   /** Last input was a key: hints show keys, not fingers. */
@@ -17,8 +19,16 @@ const REST = 150
 const STILL = 5
 /** A second swipe without lifting is quick: this far, in screens' thresholds, within this long. A slow drag is still the first. */
 const QUICK = 160
-/** A finger down this long, milliseconds, and not moved at all is a jump: a slow press answers without waiting to be lifted. */
+/**
+ * A finger down this long, milliseconds, and still, is a slow press. With a
+ * hedge a jump clears from here it jumps now. With nothing to jump it may yet
+ * be a swipe: it is only seen (`held`), and jumps when lifted.
+ */
 const HOLD = 180
+/** Down this long and still at the last moment the hedge can be cleared: a swipe would come too late. */
+const LAST = 120
+/** Pixels a resting thumb trembles. */
+const TREMBLE = 6
 /** A flick this long, pixels, goes where it points; shorter is a tap. */
 const FLICK = 11
 
@@ -30,15 +40,15 @@ const pointing = (dx: number, dy: number): Action => (Math.abs(dx) * 1.15 >= Mat
 /** How far `dx`, `dy` goes along a move's own direction. */
 const along = (action: Action, dx: number, dy: number): number => (action === "left" ? -dx : action === "right" ? dx : action === "jump" ? -dy : dy)
 
-export function createControls(target: HTMLElement, active: () => boolean, send: (action: Action) => void, clock: () => number = () => performance.now(), later: (run: () => void, ms: number) => void = (run, ms) => void setTimeout(run, ms)): Controls {
+export function createControls(target: HTMLElement, active: () => boolean, send: (action: Action) => void, clock: () => number = () => performance.now(), jump: () => "good" | "last" | null = () => null, held: () => void = () => {}): Controls {
   let id: number | null = null
   // Where this swipe began.
   let sx = 0
   let sy = 0
-  /** Counts the presses, so that a timer knows its own. */
-  let press = 0
-  /** The finger has moved at all since it came down. */
-  let stirred = false
+  /** When it came down, how far it has strayed from there, and whether it has been seen to rest. */
+  let since = 0
+  let strayed = 0
+  let seen = false
   // Where the thumb last came to, and when it got there: rest is measured from here.
   let ax = 0
   let ay = 0
@@ -64,8 +74,9 @@ export function createControls(target: HTMLElement, active: () => boolean, send:
     id = event.pointerId
     sx = ax = event.clientX
     sy = ay = event.clientY
-    at = clock()
-    stirred = false
+    at = since = clock()
+    strayed = 0
+    seen = false
     trail = []
     rested = false
     spent = null
@@ -75,13 +86,6 @@ export function createControls(target: HTMLElement, active: () => boolean, send:
     } catch (error) {
       console.warn("[foldfox] pointer capture refused", error)
     }
-    const mine = ++press
-    later(() => {
-      if (id === null || mine !== press || fired || stirred || !active()) return
-      send("jump")
-      // The press has had its answer. Moving on from here is a swipe of its own.
-      fired = true
-    }, HOLD)
   })
 
   const fire = (action: Action, x: number, y: number) => {
@@ -101,7 +105,7 @@ export function createControls(target: HTMLElement, active: () => boolean, send:
     const y = event.clientY
     const now = clock()
     const t = threshold()
-    if (x !== sx || y !== sy) stirred = true
+    strayed = Math.max(strayed, Math.hypot(x - sx, y - sy))
     if (!spent) {
       if (Math.abs(x - sx) >= t || Math.abs(y - sy) >= t) fire(pointing(x - sx, y - sy), x, y)
       return
@@ -154,6 +158,19 @@ export function createControls(target: HTMLElement, active: () => boolean, send:
   })
 
   return {
+    step() {
+      if (id === null || fired || strayed > TREMBLE || !active()) return
+      const down = clock() - since
+      const now = jump()
+      if ((now === "last" && down >= LAST) || (now !== null && down >= HOLD)) {
+        send("jump")
+        // The press has had its answer, and gets no other: the next jump is another press. A swipe from here is its own.
+        fired = true
+      } else if (down >= HOLD && !seen) {
+        seen = true
+        held()
+      }
+    },
     release() {
       id = null
     },

@@ -196,7 +196,75 @@ export const PALETTES: Record<Look, Record<Scheme, Palette>> = {
   },
 }
 
-export const paletteOf = (look: Look, scheme: Scheme): Palette => PALETTES[look][scheme]
+/** Hue, saturation, lightness. */
+const hsl = (h: number, s: number, l: number) => `hsl(${h} ${s}% ${l}%)`
+type Wash = {
+  /** Hue and saturation of the rock, and of what lies on it. */
+  readonly rock: readonly [number, number]
+  readonly crust: readonly [number, number]
+  /** The sky from top to horizon, by hue. */
+  readonly sky: readonly [number, number, number]
+  readonly plant: number
+  readonly accent: string
+}
+/** A place in its own colours: the light and the dark of it from a few hues, at the same steps as the worlds'. */
+function washed({ rock: [r, rs], crust: [c, cs], sky, plant, accent }: Wash): Record<Scheme, Partial<Palette>> {
+  return {
+    light: {
+      sky: [hsl(sky[0], 72, 66), hsl(sky[1], 78, 80), hsl(sky[2], 92, 87)],
+      layers: [hsl(r, rs * 0.7, 76), hsl(r, rs * 0.75, 65), hsl(r, rs * 0.8, 53)],
+      layerRim: [hsl(r, rs * 0.7, 85), hsl(r, rs * 0.75, 74), hsl(r, rs * 0.8, 62)],
+      ground: hsl(r, rs, 41),
+      strata: [hsl(r, rs, 33), hsl(r, rs, 51)],
+      crust: hsl(c, cs, 72),
+      crustLight: hsl(c, cs, 86),
+      dust: hsl(c, cs, 84),
+      chunk: hsl(r, rs, 36),
+      plant: hsl(plant, 48, 45),
+      plantDark: hsl(plant, 50, 31),
+      rock: hsl(r, rs * 0.8, 37),
+      rockDark: hsl(r, rs * 0.8, 26),
+      accent,
+    },
+    dark: {
+      sky: [hsl(sky[0], 55, 14), hsl(sky[1], 45, 27), hsl(sky[2], 50, 48)],
+      layers: [hsl(r, rs * 0.55, 27), hsl(r, rs * 0.6, 32), hsl(r, rs * 0.65, 38)],
+      layerRim: [hsl(r, rs * 0.55, 39), hsl(r, rs * 0.6, 44), hsl(r, rs * 0.65, 50)],
+      ground: hsl(r, rs * 0.85, 26),
+      strata: [hsl(r, rs * 0.85, 19), hsl(r, rs * 0.85, 35)],
+      crust: hsl(c, cs * 0.8, 64),
+      crustLight: hsl(c, cs * 0.8, 78),
+      dust: hsl(c, cs * 0.6, 72),
+      chunk: hsl(r, rs * 0.85, 24),
+      plant: hsl(plant, 45, 38),
+      plantDark: hsl(plant, 48, 25),
+      rock: hsl(r, rs * 0.7, 29),
+      rockDark: hsl(r, rs * 0.7, 18),
+      accent,
+    },
+  }
+}
+/** The places the wild canyons find (`FINDS` in wild.ts), over the world each belongs to. */
+export const PLACES: Readonly<Record<string, Record<Scheme, Partial<Palette>>>> = {
+  blossom: washed({ rock: [318, 38], crust: [338, 95], sky: [200, 300, 340], plant: 335, accent: "#ff6f9f" }),
+  jungle: washed({ rock: [150, 42], crust: [88, 72], sky: [168, 140, 62], plant: 104, accent: "#ffcf3f" }),
+  lagoon: washed({ rock: [186, 58], crust: [44, 85], sky: [222, 196, 168], plant: 14, accent: "#ff8a5c" }),
+  ember: washed({ rock: [352, 34], crust: [18, 96], sky: [352, 14, 38], plant: 28, accent: "#ff6b2c" }),
+  candy: washed({ rock: [282, 52], crust: [168, 72], sky: [262, 320, 48], plant: 345, accent: "#ffd23f" }),
+  golden: washed({ rock: [32, 62], crust: [50, 96], sky: [212, 40, 46], plant: 22, accent: "#d9483a" }),
+  nightgarden: washed({ rock: [258, 46], crust: [132, 66], sky: [242, 268, 300], plant: 152, accent: "#c6ff6b" }),
+  lavender: washed({ rock: [262, 36], crust: [274, 82], sky: [232, 262, 24], plant: 96, accent: "#ffb347" }),
+}
+const placed = new Map<string, Palette>()
+
+export function paletteOf(look: Look, scheme: Scheme, place?: string): Palette {
+  const base = PALETTES[look][scheme]
+  if (place === undefined || !PLACES[place]) return base
+  const key = `${look}:${scheme}:${place}`
+  const known = placed.get(key) ?? { ...base, ...PLACES[place][scheme] }
+  placed.set(key, known)
+  return known
+}
 
 /**
  * Paints for the buggy. `stripe` is drawn over the body; `trim` on the cage and

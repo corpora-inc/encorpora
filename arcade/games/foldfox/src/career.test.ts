@@ -6,8 +6,9 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 
 import { careerFaults } from "../../../parts/career/index.ts"
-import { type Life, life, RUNS_A_SESSION } from "./career.ts"
-import { type Care, CHILDREN } from "./sim/child.ts"
+import { type Life, life } from "./career.ts"
+import { type Care, CHILDREN, NEWEST } from "./sim/child.ts"
+import { keyOf, PAPERS, prizesAt, type Progress } from "./wardrobe.ts"
 
 const played = new Map<string, Promise<Life>>()
 const lived = (care: Care, seed = 1) => {
@@ -18,9 +19,18 @@ const lived = (care: Care, seed = 1) => {
 }
 const middle = (list: readonly number[]) => [...list].sort((a, b) => a - b)[list.length >> 1] ?? 0
 
-for (const [name, care] of Object.entries(CHILDREN)) {
+const surprises = new Set(PAPERS.filter((p) => p.earn !== null && "surprise" in p.earn).map(keyOf))
+
+for (const [name, care] of Object.entries({ ...CHILDREN, ...NEWEST })) {
   test(`${name}: something new in each of the first ten sessions, and never ten without`, async () => {
-    for (const seed of [1, 2, 3]) assert.deepEqual(careerFaults((await lived(care, seed)).career), [], `seed ${seed}`)
+    for (const seed of [1, 2, 3, 4]) {
+      const { career, runs } = await lived(care, seed)
+      assert.deepEqual(careerFaults(career), [], `seed ${seed}`)
+      // The surprises are on top of what the same runs always brought: nothing else gives way to them.
+      const others = runs.flatMap((r) => r.won).filter((k) => !surprises.has(k))
+      const last = runs.at(-1)?.totals
+      assert.deepEqual([...others].sort(), prizesAt(last as Progress).sort(), `seed ${seed}`)
+    }
   })
 }
 
@@ -74,7 +84,28 @@ test("missions stay in reach: every child finishes some in every ten sessions", 
     const { runs } = await lived(care)
     for (let from = 1; from <= 51; from += 10) {
       const n = runs.filter((r) => r.session >= from && r.session < from + 10).reduce((sum, r) => sum + r.missions, 0)
-      assert.ok(n >= 5, `${name}, sessions ${from} on: ${n} missions in ${RUNS_A_SESSION * 10} runs`)
+      assert.ok(n >= 5, `${name}, sessions ${from} on: ${n} missions`)
     }
+  }
+})
+
+test("whoever presses nothing is never surprised, and every child who plays is, now and then", async () => {
+  assert.deepEqual((await life(null, 60)).runs.flatMap((r) => r.won).filter((k) => surprises.has(k)), [])
+  for (const [name, care] of Object.entries({ ...CHILDREN, ...NEWEST })) {
+    const came = (await lived(care)).runs.flatMap((r, i) => r.won.filter((k) => surprises.has(k)).map(() => i + 1))
+    assert.ok(came.length >= 2 && (came[0] as number) <= 75, `${name}: after ${came.join(", ")} runs`)
+  }
+})
+
+test("nine prizes in ten are on the card of the run that won them, and the rest on the next or the one after", async () => {
+  for (const [name, care] of Object.entries(CHILDREN)) {
+    const waits: number[] = []
+    for (const seed of [1, 2, 3]) {
+      const { runs } = await lived(care, seed)
+      waits.push(...runs.flatMap((r, i) => r.won.map((key) => runs.findIndex((x) => x.prizes.includes(key)) - i)))
+    }
+    assert.ok(waits.every((w) => w >= 0 && w <= 2), `${name}: ${Math.max(...waits)} runs late`)
+    const late = waits.filter((w) => w > 0).length
+    assert.ok(late <= waits.length / 10, `${name}: ${late} of ${waits.length} told late`)
   }
 })

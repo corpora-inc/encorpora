@@ -2,112 +2,112 @@
 // A simulated child's career, for the README and the acceptance check:
 //
 //     node tools/career.ts           JSON for a child who flips
-//     node tools/career.ts --table   three kinds of child, as text
+//     node tools/career.ts --table   three kinds of child, for people
 //
 // A session is two minutes, one a day, with no points and no problems. The
-// child presses Play, then Next, through the game's own rules and save.
+// child presses Play, then Next. Every run is really driven, through the
+// game's own rules; every session opens the game again and loads the save the
+// last one stored (`simulateVisits`, ../../../parts/career).
 
-import { careerReport, type CareerReport } from "../../../kit/src/career.ts"
-import { DECALS, PAINTS, WHEELS } from "../src/game/theme.ts"
-import { LEVELS, type LevelRef, trackOf } from "../src/levels.ts"
-import { nextLevel, starsFor, totalStars } from "../src/progress.ts"
-import { type Drive, drive } from "../src/sim/driver.ts"
-import { TICK_HZ } from "../src/sim/sim.ts"
-import { VEHICLES, type Vehicle } from "../src/sim/vehicles.ts"
-import { wildLevel } from "../src/wild.ts"
+import { type Career, type Had, printCareer, simulateVisits } from "../../../parts/career/index.ts"
+import { Lesson } from "../src/game/lesson.ts"
+import { Seam } from "../src/game/seam.ts"
+import { trackOf, WORLDS } from "../src/levels.ts"
+import { totalStars, vehicleOpen, worldOpen } from "../src/progress.ts"
+import { childHands, driveWith, type Hands, seeded } from "../src/sim/driver.ts"
+import { BACK, GAS, TICK_HZ } from "../src/sim/sim.ts"
+import { VEHICLES } from "../src/sim/vehicles.ts"
+import { FINDS } from "../src/wild.ts"
+
+/** Turns over wherever there is room, as the hand on the pad once showed: a little late, and in some jumps not at all. */
+function shown(skip: number): (random: () => number) => Hands {
+  return (random) => {
+    const lesson = new Lesson()
+    let late = 0
+    let wants = true
+    return (sim) => {
+      if (sim.wheelAir === 1) {
+        late = Math.floor(random() * 18)
+        wants = random() >= skip
+      }
+      const pad = lesson.pad(sim, false, true)
+      if (!wants || sim.wheelAir < 15 + late) return GAS
+      return pad === "left" ? GAS | BACK : GAS
+    }
+  }
+}
 
 export type Child = "careless" | "learner" | "careful"
-export const CHILDREN: Record<Child, { readonly says: string; readonly flips: boolean; readonly error: number; readonly skip: number }> = {
-  careless: { says: "presses anything in the air", flips: false, error: 0, skip: 1 },
-  learner: { says: "tries a flip on one jump in three", flips: true, error: 0.12, skip: 0.67 },
-  careful: { says: "flips wherever one fits", flips: true, error: 0.06, skip: 0 },
+export const CHILDREN: Record<Child, { readonly says: string; readonly hands: (random: () => number) => Hands }> = {
+  careless: { says: "presses anything in the air", hands: (random) => childHands({ flips: false, fumbles: true }, random) },
+  learner: { says: "tries a flip in one jump in three", hands: shown(0.67) },
+  careful: { says: "flips wherever there is room", hands: shown(0) },
 }
 
 const SESSION = 120
-/** The card and the start of the next level. */
+/** The card, and the start of the next level. */
 const BETWEEN = 6
-const scout = VEHICLES[0] as Vehicle
-/** Runs are the slow part, and every canyon past here is driven alike: its length is taken as this. */
-const DRIVEN = 12
-const WILD_SECONDS = 32
+/** A run that went back to the very start took about this long. */
+const FALSE_START = 9
 
-const runs = new Map<string, Drive | null>()
-function run(child: Child, level: LevelRef, attempt: number): Drive | null {
-  // A try that went back to the start makes the next one a little more careful.
-  const key = `${child}:${level.index}:${attempt % 6}`
-  if (!runs.has(key)) {
-    const how = CHILDREN[child]
-    runs.set(key, drive(trackOf(level), scout, { flips: how.flips, fumbles: child === "careless", error: how.error, skip: attempt % 2 === 0 ? how.skip : Math.max(how.skip, 0.5), seed: level.index * 31 + (attempt % 6) + 1 }))
+const had = (seam: Seam): Had => {
+  const records = seam.records()
+  const place = (kind: string) => FINDS.filter((f) => f.kind === kind && f.at <= seam.save.wild + 1).map((f) => f.id)
+  const shop = seam.shop()
+  const mine = (items: readonly { readonly id: string; readonly have: boolean }[]) => items.filter((i) => i.have).map((i) => i.id)
+  return {
+    level: Object.keys(seam.save.lv).map((index) => String(Number(index) + 1)),
+    world: WORLDS.filter((_, i) => worldOpen(records, i)).map((w) => w.id),
+    buggy: VEHICLES.filter((v) => vehicleOpen(records, v)).map((v) => v.id),
+    "wild canyons": seam.wildOpen() ? ["open"] : [],
+    place: place("place"),
+    stretch: place("stretch"),
+    gates: place("gates"),
+    paint: mine(shop.paints),
+    wheels: mine(shop.wheels),
+    sticker: mine(shop.stickers),
+    star: totalStars(records),
+    canyon: seam.save.wild,
   }
-  return runs.get(key) ?? null
 }
+/** Stars and canyons driven are counts going up; a paint is something new, and only a paint. */
+const NOT_NEWS = ["star", "canyon"]
 
-export type Career = { readonly report: CareerReport; readonly stars: number; readonly wild: number; readonly at: ReadonlyMap<number, { stars: number; levels: number; wild: number }> }
-
-export function career(child: Child, sessions = 100): Career {
-  const records: Record<number, { stars: number; ticks: number }> = {}
-  const news: { session: number; what: string }[] = []
-  const at = new Map<number, { stars: number; levels: number; wild: number }>()
-  let wild = 0
-  let wildStars = 0
-  /** Stars in the canyons really driven: the rest are taken to give as many each. */
-  let usual = 0
-  let stunts = 0
+export function career(child: Child, sessions = 100): Promise<Career> {
   let tries = 0
-  for (let session = 1; session <= sessions; session++) {
-    let left = SESSION
-    while (left > 0) {
-      const done = LEVELS.every((l) => (records[l.index]?.stars ?? 0) > 0)
-      if (done && wild >= DRIVEN) {
-        left -= WILD_SECONDS + BETWEEN
-        if (left > -BETWEEN) {
-          wild++
-          wildStars += usual / DRIVEN
-        }
-      } else {
-        const level = done ? wildLevel(wild + 1) : nextLevel(records)
-        const ride = run(child, level, tries++)
-        left -= (ride ? ride.ticks / TICK_HZ : 15) + BETWEEN
-        // Time up in the middle of a run: it is driven again next time.
-        if (left < -BETWEEN || !ride) continue
-        stunts += ride.flips + ride.perfects
-        if (done) {
-          wild++
-          usual += starsFor(level, ride.ticks)
-          wildStars += starsFor(level, ride.ticks)
-        }
-        else {
-          if (level.slot === 0) news.push({ session, what: level.worldData.name })
-          news.push({ session, what: `level ${level.number}` })
-          records[level.index] = { stars: starsFor(level, ride.ticks), ticks: ride.ticks }
-        }
+  return simulateVisits({
+    sessions,
+    open: (arcade) => new Seam(arcade),
+    had,
+    notNews: NOT_NEWS,
+    play: (seam) => {
+      let left = SESSION
+      let next = seam.upNext()
+      while (left > 0) {
+        tries++
+        const vehicle = seam.currentVehicle()
+        const run = driveWith(trackOf(next), vehicle, CHILDREN[child].hands(seeded(tries * 31 + 7)), { gateMisses: seam.save.miss })
+        left -= (run ? run.ticks / TICK_HZ : FALSE_START) + BETWEEN
+        // Time up in the middle of a run: it is driven again tomorrow.
+        if (left < -BETWEEN || !run) continue
+        seam.misses(run.misses)
+        for (let i = 0; i < run.flips + run.perfects; i++) seam.stunt({ flips: 1, back: true, perfect: false, air: 1 })
+        const result = seam.finish(next, { ticks: run.ticks, tape: run.tape, attempts: 1, flips: run.flips, perfects: run.perfects, bestAir: 1, startBoost: 0 }, { car: vehicle.id, paint: "tomato", wheels: "classic", decal: "none" })
+        seam.told(result.won.slice(0, 4))
+        next = seam.after(next) ?? seam.upNext()
       }
-      const stars = totalStars(records)
-      const levels = Object.keys(records).length
-      if (levels >= 3) news.push({ session, what: "wild canyons" })
-      for (const v of VEHICLES) if (v.unlock > 0 && stars >= v.unlock) news.push({ session, what: v.name })
-      for (const w of WHEELS) if (w.stars > 0 && stars >= w.stars) news.push({ session, what: `${w.name} wheels` })
-      for (const p of PAINTS) if (p.wilds !== undefined ? wildStars >= p.wilds : p.stars > 0 && stars >= p.stars) news.push({ session, what: `${p.name} paint` })
-      for (const d of DECALS) if (d.earn && ("levels" in d.earn ? levels >= d.earn.levels : stunts >= d.earn.stunts)) news.push({ session, what: `${d.name} sticker` })
+    },
+  })
+}
+/** What is new and is not only another colour, by session. */
+export const besidesPaint = (c: Career): readonly (readonly string[])[] => c.sessions.map((s) => s.new.filter((what) => !what.startsWith("paint ")))
+
+if (import.meta.main) {
+  const of = { game: "flip-canyon", session: "two minutes, about three levels" }
+  if (!process.argv.includes("--table")) printCareer(await career("careful"), of)
+  else
+    for (const child of Object.keys(CHILDREN) as Child[]) {
+      console.log(`\n${CHILDREN[child].says}\n`)
+      printCareer(await career(child), of)
     }
-    at.set(session, { stars: totalStars(records), levels: Object.keys(records).length, wild })
-  }
-  return { report: careerReport({ game: "flip-canyon", session: "two minutes, about three levels", sessions, news }), stars: totalStars(records), wild, at }
 }
-
-function main(): void {
-  if (!process.argv.includes("--table")) {
-    console.log(JSON.stringify(career("careful").report))
-    return
-  }
-  for (const child of Object.keys(CHILDREN) as Child[]) {
-    const c = career(child)
-    const cells = [1, 5, 10, 20, 50, 100].map((s) => {
-      const a = c.at.get(s) as { stars: number; levels: number; wild: number }
-      return `${s}: ${a.levels} levels, ${a.stars}★, ${a.wild} wild, ${c.report.marks.find((m) => m.session === s)?.total} new`
-    })
-    console.log(`${CHILDREN[child].says}\n  ${cells.join("\n  ")}\n  longest gap ${c.report.longestGap.sessions} sessions, after ${c.report.longestGap.after}`)
-  }
-}
-
-if (import.meta.main) main()

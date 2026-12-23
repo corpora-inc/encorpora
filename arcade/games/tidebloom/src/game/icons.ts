@@ -16,6 +16,8 @@ export type IconName =
   | "kelp"
   | "score"
   | "lines"
+  | "multi"
+  | "star"
   | "pearl"
   | "shell"
   | "shell-off"
@@ -71,6 +73,26 @@ function shell(g: Ctx, s: number, on: boolean): void {
     g.ellipse(cx - r * 0.35, cy - r * 0.45, r * 0.18, r * 0.08, -0.5, 0, Math.PI * 2)
     g.fill()
   }
+}
+
+/** A sea star with round arms. `half`: one not whole yet, pale. */
+export function drawStar(g: Ctx, x: number, y: number, r: number, turn = 0, half = false): void {
+  g.save()
+  g.translate(x, y)
+  g.rotate(turn)
+  g.lineCap = "round"
+  for (const [color, width] of [["#9a4a12", 0.62], [half ? "#ffe9b8" : "#ffb03a", 0.46], ["#ffe9b8", 0.12]] as const) {
+    g.strokeStyle = color
+    g.lineWidth = r * width
+    g.beginPath()
+    for (let k = 0; k < 5; k++) {
+      const a = -Math.PI / 2 + (k * Math.PI * 2) / 5
+      g.moveTo(0, 0)
+      g.lineTo(Math.cos(a) * r * 0.68, Math.sin(a) * r * 0.68)
+    }
+    g.stroke()
+  }
+  g.restore()
 }
 
 function stroke(g: Ctx, s: number, color = "#ffffff", width = 0.11): void {
@@ -152,6 +174,18 @@ export function paintIcon(g: Ctx, name: IconName, s: number, species?: Species):
         g.restore()
       }
       g.restore()
+      break
+    case "multi":
+      // Two lines that cross.
+      for (const [k, x, y] of [[0, 0, 1], [1, 1, 0], [2, 1, 1], [3, 2, 1], [4, 1, 2]] as const) {
+        g.save()
+        g.translate(s * (0.1 + x * 0.27), s * (0.1 + y * 0.27))
+        drawTile(g, s * 0.27, k % 2 ? 2 : 1, (PIECE_SKINS[0]?.tones ?? [])[k % 2 ? 2 : 1] as Tone, 0)
+        g.restore()
+      }
+      break
+    case "star":
+      drawStar(g, s / 2, s * 0.53, s * 0.46)
       break
     case "pearl":
       drawPearl(g, -s * 0.05, -s * 0.12, s * 1.1)

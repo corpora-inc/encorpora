@@ -1,7 +1,12 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
-import { emptySave, fitSave, mergeSaves, readSave, recordFinish, SAVE_LIMIT } from "./save.ts"
+import { saveFaults } from "../../../parts/save/index.ts"
+import { twoVisits } from "../../../parts/seam/fake.ts"
+import { jsonBytes } from "../../../kit/src/contract.ts"
+import { fullSave } from "./full.ts"
+import { Seam } from "./game/seam.ts"
+import { emptySave, fitSave, mergeSaves, readSave, recordFinish, SAVE, SAVE_LIMIT } from "./save.ts"
 import { PHYSICS_VERSION } from "./sim/tape.ts"
 
 const ghost = (n: number) => ({ tape: Array.from({ length: n * 2 }, (_, i) => (i % 2 === 0 ? 3 + (i % 7) : (i / 2) % 3)), car: "scout", paint: "tomato", wheels: "classic", decal: "none", boost: 0 })
@@ -144,9 +149,19 @@ test("a run stopped past a flag goes on exactly where it was; a broken one is le
   assert.equal(again.state.x, still, "it waits for a pedal")
   for (let t = 1; t < 30; t++) again.update(1 / 60, 1, t * 16, frame)
   assert.ok(again.state.x > still + 1)
-  assert.equal(readSave({ ...emptySave(), mid: { i: 1, g: "!!", gv: PHYSICS_VERSION } }).mid, undefined)
-  assert.equal(readSave({ ...emptySave(), mid: { i: 1002, g: kept, gv: PHYSICS_VERSION } }).mid, undefined)
-  assert.equal(readSave({ ...emptySave(), mid: { i: 1, g: kept, gv: PHYSICS_VERSION - 1 } }).mid, undefined)
+  assert.equal(readSave({ ...emptySave(), mid: { i: 1, g: "!!", gv: PHYSICS_VERSION } }).mid, null)
+  assert.equal(readSave({ ...emptySave(), mid: { i: 1002, g: kept, gv: PHYSICS_VERSION } }).mid, null)
+  assert.equal(readSave({ ...emptySave(), mid: { i: 1, g: kept, gv: PHYSICS_VERSION - 2 } }).mid, null)
+  // From the roads before these: the flag is kept where the same drive still ends on one.
+  const before = readSave({ ...emptySave(), mid: { i: 1, g: kept, gv: PHYSICS_VERSION - 1, gc: "scout", gb: 0, n: 2 } }).mid
+  assert.ok(before, "it is still there to be tried")
+  const goOn = (inputs: readonly number[]) => new LevelRun(level, VEHICLES[0] as (typeof VEHICLES)[number], look, 0, null, hooks, quiet, { reducedMotion: () => true }, { tape: inputs, attempts: 2, before: true })
+  const same = goOn(tape)
+  assert.ok(same.held && !same.newRoad && Math.abs(same.state.x - where) < 0.5, "set down at the same flag")
+  // A drive that ended on a flag of the old road, and ends between flags on this one.
+  const moved = goOn([(tape[0] as number) + 90, 1])
+  assert.ok(moved.newRoad && !moved.held && moved.state.x < 1, "at the start, with the sign")
+  assert.equal(moved.missesAtStart, 0)
 })
 
 test("the finish is reported on the tick the flag is crossed, before the flourish and the card", async () => {
@@ -170,4 +185,16 @@ test("the finish is reported on the tick the flag is crossed, before the flouris
   assert.deepEqual([finished, settled], [1, 0])
   for (let t = 0; t < 120; t++) frames(0)
   assert.deepEqual([finished, settled], [1, 1])
+})
+
+test("nothing a child has or chose is lost between two visits, a refused store or a failed load", async () => {
+  assert.deepEqual(saveFaults(SAVE, fullSave()), [])
+  const held = await twoVisits(fullSave(), (arcade) => new Seam(arcade))
+  assert.deepEqual(JSON.parse(JSON.stringify(held)), JSON.parse(JSON.stringify(fullSave())))
+})
+
+test("the host takes every save there is: plain JSON, for a new child, after a finish and with everything set", () => {
+  const finished = emptySave()
+  recordFinish(finished, 0, 2, 2000, ghost(10))
+  for (const save of [emptySave(), readSave({}), readSave({ mid: "nonsense" }), finished, fitSave(finished), fullSave(), mergeSaves(emptySave(), fullSave())]) assert.ok(jsonBytes(save) !== null, JSON.stringify(save).slice(0, 200))
 })

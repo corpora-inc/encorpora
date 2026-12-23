@@ -20,9 +20,9 @@ function nearness(x: number, y: number, rowFill: Float64Array, colFill: Float64A
 }
 
 /** How good a position looks: goals first, then targets close to clearing, then room to play. */
-export function evaluate(game: Game): number {
-  // A tide means nothing fit: as bad as stuck, even if the tide then finished the pool.
-  if (game.tides > 0) return -1e8 * game.tides + (game.over === "won" ? 1e7 - game.moves : 0)
+export function evaluate(game: Game, before = 0): number {
+  // A new tide (`before`: those that had come already) means nothing fit: as bad as stuck, even if the tide then finished the pool.
+  if (game.tides > before) return -1e8 * (game.tides - before) + (game.over === "won" ? 1e7 - game.moves : 0)
   if (game.over === "won") return 1e9 - game.moves
   if (game.over) return -1e9
   const b = game.board
@@ -152,7 +152,7 @@ export function bestMove(game: Game): Move | null {
   for (const m of moves(game)) {
     const child = game.clone()
     child.playAhead(m[0], m[1], m[2])
-    const v = evaluate(child) + (child.over === "won" && child.tides === game.tides ? 1e9 : 0)
+    const v = evaluate(child, game.tides) + (child.over === "won" && child.tides === game.tides ? 1e9 : 0)
     if (v > bestValue) {
       bestValue = v
       best = m

@@ -16,13 +16,14 @@
 
 import type { Arcade, Json, ProblemOutcome, RoomScope } from "../../../../kit/src/index.ts"
 import { LEVELS, type LevelRef } from "../levels.ts"
-import { starsFor, totalStars, vehicleOpen } from "../progress.ts"
-import { emptySave, fitSave, mergeSaves, readSave, recordFinish, recordsOf, type SaveData } from "../save.ts"
+import { levelAfter, nextLevel, starsFor, totalStars, vehicleOpen } from "../progress.ts"
+import { reconcile } from "../../../../parts/save/index.ts"
+import { emptySave, fitSave, readSave, recordFinish, recordsOf, SAVE, type SaveData } from "../save.ts"
 import { TICK_HZ } from "../sim/sim.ts"
 import { encodeTape, PHYSICS_VERSION, type Tape } from "../sim/tape.ts"
 import { VEHICLES, type Vehicle, vehicleById } from "../sim/vehicles.ts"
 import type { Finish, Stunt } from "./play.ts"
-import { isWild, WILD_OPEN } from "../wild.ts"
+import { foundBy, isWild, isWildIndex, WILD_INDEX, WILD_OPEN, wildLevel } from "../wild.ts"
 import { type Decal, DECALS, PAINTS, type Paint, WHEELS, type WheelSet } from "./theme.ts"
 
 export type Offer = "chest" | "extend-time"
@@ -61,7 +62,7 @@ export type FinishResult = {
   readonly best: boolean
   /** The best time before this finish, in ticks, when it was driven under the same physics. */
   readonly previous: number | null
-  /** What this finish won, by name, for the card. */
+  /** What was won and not yet shown, by name, for the card. Say what it drew with `told`. */
   readonly won: readonly string[]
 }
 
@@ -91,6 +92,8 @@ export class Seam {
   private readonly wait: (ms: number) => Promise<void>
 
   // The store.
+  /** The last save this visit and the host both had: what neither has touched since follows the other. */
+  private base: SaveData = emptySave()
   private revision = 0
   private loaded = false
   private loading: Promise<void>
@@ -133,7 +136,7 @@ export class Seam {
       const loaded = await this.arcade.saves.load()
       if (!loaded.ok) console.error(`[flip-canyon] the save could not be loaded (${loaded.code})`)
       else if (loaded.save) {
-        this.save = mergeSaves(readSave(loaded.save.data), this.save)
+        this.join(readSave(loaded.save.data))
         this.revision = Math.max(this.revision, loaded.save.revision)
         changed = true
       }
@@ -144,6 +147,12 @@ export class Seam {
       this.markLoaded()
     }
     return changed
+  }
+
+  /** Take in what another device, or the last visit, kept. */
+  private join(theirs: SaveData): void {
+    this.save = reconcile(SAVE, this.base, this.save, theirs)
+    this.base = structuredClone(theirs)
   }
 
   /** Resolves when the save is in (or cannot be), or after `atMost`: a child is never kept waiting on it for long. */
@@ -197,9 +206,11 @@ export class Seam {
     try {
       for (let attempt = 0; attempt < 3; attempt++) {
         const data = fitSave(this.save)
+        const sent = structuredClone(this.save)
         const result = await this.arcade.saves.store(data as unknown as Json, this.revision)
         if (result.ok) {
           this.revision = Math.max(this.revision, result.revision)
+          this.base = sent
           return data
         }
         if (result.code !== "stale") {
@@ -207,7 +218,7 @@ export class Seam {
           return null
         }
         // Another device saved first: keep the better of each and store over it.
-        this.save = mergeSaves(this.save, readSave(result.save.data))
+        this.join(readSave(result.save.data))
         this.revision = Math.max(this.revision, result.save.revision)
       }
       console.error("[flip-canyon] the save was not kept (stale three times)")
@@ -238,15 +249,22 @@ export class Seam {
   }
 
   /** A flag passed: keep the run there, so nothing takes it away. */
-  keepRun(level: LevelRef, tape: Tape, car: string, boost: number, attempts: number): void {
-    this.save.mid = { i: level.index, g: encodeTape(tape), gv: PHYSICS_VERSION, gc: car, gb: boost, n: attempts }
+  keepRun(level: LevelRef, tape: Tape, car: string, boost: number, attempts: number, misses = 0): void {
+    this.save.mid = { i: level.index, g: encodeTape(tape), gv: PHYSICS_VERSION, gc: car, gb: boost, n: attempts, m: misses }
     void this.store()
   }
 
   /** The kept run is over, or the child let it go. */
   dropRun(): void {
     if (!this.save.mid) return
-    delete this.save.mid
+    this.save.mid = null
+    void this.store()
+  }
+
+  /** Turned back at a gate, or through one: how much help the next try has. Kept, so a child who was stuck has it tomorrow. */
+  misses(count: number): void {
+    if (this.save.miss === count) return
+    this.save.miss = count
     void this.store()
   }
 
@@ -268,7 +286,7 @@ export class Seam {
   finish(level: LevelRef, finish: Finish, look: Look): FinishResult {
     const stars = starsFor(level, finish.ticks)
     const hadBefore = this.haves()
-    delete this.save.mid
+    this.save.mid = null
     if (isWild(level)) {
       // A wild canyon is new each time: no best to beat. Its stars count once; the newest can be driven again for more.
       if (level.number > this.save.wild) {
@@ -280,11 +298,12 @@ export class Seam {
         this.save.wildLast = stars
       }
       this.visit.finished += 1
+      const won = this.wins(hadBefore)
       void this.store()
       this.arcade.report("canyon-finished", { canyon: Math.min(99999, level.number), seconds: Math.round((finish.ticks / TICK_HZ) * 10) / 10, stars })
       this.endRound(stars)
       this.sinceOffer += 1
-      return { stars, best: false, previous: null, won: this.haves().filter((name) => !hadBefore.includes(name)) }
+      return { stars, best: false, previous: null, won }
     }
     const before = this.save.lv[String(level.index)]
     const previous = before && before.tv === PHYSICS_VERSION ? before.t : null
@@ -296,9 +315,11 @@ export class Seam {
       wheels: look.wheels,
       decal: look.decal,
       boost: finish.startBoost,
+      misses: finish.misses ?? 0,
     })
     this.visit.finished += 1
     this.visit.stars += totalStars(this.records()) - starsBefore
+    const won = this.wins(hadBefore)
     void this.store()
     this.arcade.report("level-finished", {
       level: level.number,
@@ -308,19 +329,50 @@ export class Seam {
     })
     this.endRound(stars)
     this.sinceOffer += 1
-    return { stars, best, previous, won: this.haves().filter((name) => !hadBefore.includes(name)) }
+    return { stars, best, previous, won }
+  }
+
+  /** Put down what has been won since `before`, and say all that no card has shown. */
+  private wins(before: readonly string[]): readonly string[] {
+    const fresh = this.haves().filter((name) => !before.includes(name))
+    if (fresh.length > 0) this.save.news = [...new Set([...this.save.news, ...fresh])]
+    return [...this.save.news]
+  }
+
+  /** A card has shown these: they are news no more. */
+  told(names: readonly string[]): void {
+    if (!names.some((name) => this.save.news.includes(name))) return
+    this.save.news = this.save.news.filter((name) => !names.includes(name))
+    void this.store()
   }
 
   /** Everything play has won so far, by name. */
-  private haves(): string[] {
+  haves(): string[] {
     const stars = totalStars(this.records())
     return [
       ...(this.wildOpen() ? ["Wild canyons"] : []),
+      ...foundBy(this.save.wild).map((find) => find.name),
       ...VEHICLES.filter((v) => v.unlock <= stars).map((v) => v.name),
       ...PAINTS.filter((p) => this.hasItem(p)).map((p) => `${p.name} paint`),
       ...WHEELS.filter((w) => this.hasItem(w)).map((w) => `${w.name} wheels`),
       ...DECALS.filter((d) => this.hasSticker(d)).map((d) => `${d.name} sticker`),
     ]
+  }
+
+  // ─── Where the road goes ───────────────────────────────────────────────────
+
+  /** What Play means: the run left at a flag; else the next level; with every level finished, a canyon nobody has driven. */
+  upNext(): LevelRef {
+    const { mid } = this.save
+    if (mid) return isWildIndex(mid.i) ? wildLevel(mid.i - WILD_INDEX) : (LEVELS[mid.i] ?? nextLevel(this.records()))
+    return this.levelsFinished() === LEVELS.length ? this.nextWild() : nextLevel(this.records())
+  }
+  /** What Next means on the card of this level; `null` when nothing after it is open. */
+  after(level: LevelRef): LevelRef | null {
+    return isWild(level) || level.index === LEVELS.length - 1 ? this.nextWild() : levelAfter(this.records(), level)
+  }
+  nextWild(): LevelRef {
+    return wildLevel(this.save.wild + 1)
   }
 
   /** The wild canyons are open: a few levels finished. */
@@ -332,7 +384,11 @@ export class Seam {
   stunt(stunt: Stunt): void {
     this.visit.flips += stunt.flips
     if (stunt.perfect && (stunt.flips > 0 || stunt.air >= 1.3)) this.visit.perfects += 1
+    const before = this.haves()
     this.save.stunts += 1
+    // A sticker won in the air is news for the next card, whenever that comes.
+    const had = this.save.news.length
+    if (this.wins(before).length > had) void this.store()
   }
 
   /** Time is up: an open round ends with nothing (a finish ended its own), and an open offer goes quietly. */

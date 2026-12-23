@@ -5,11 +5,11 @@
 //     npm run --silent career
 //     node tools/career.ts --table      the README's table, all three children
 
-import { careerReport } from "../../../kit/src/career.ts"
-import { type Child, simulateCareer } from "../src/career.ts"
+import { toReport } from "../../../parts/career/index.ts"
+import { type Child, PIECES, simulateChild } from "../src/career.ts"
 
-const SESSION = "ten minutes, about a hundred pieces placed"
-const report = async (child: Child) => careerReport({ game: "tidebloom", session: SESSION, sessions: 100, news: await simulateCareer(child, 100) })
+const SESSION = `a few minutes, ${PIECES} pieces placed, tapping only Play and Next`
+const report = async (child: Child) => toReport((await simulateChild(child, 100)).career, { game: "tidebloom", session: SESSION })
 
 if (process.argv.includes("--table")) {
   console.log("| Session | Careless | Middle | Careful |\n|---:|---|---|---|")

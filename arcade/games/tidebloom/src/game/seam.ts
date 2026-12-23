@@ -238,6 +238,27 @@ export class Seam {
     void this.store()
   }
 
+  /** Play goes elsewhere than to the levels: its turn is taken, however long the child stays. */
+  takeTurn(): void {
+    this.save.since = 0
+    this.save.sides += 1
+    void this.store()
+  }
+
+  /** Something new, to be shown on this card or the next. */
+  tell(things: readonly string[]): void {
+    const fresh = things.filter((x) => !this.save.untold.includes(x))
+    if (fresh.length === 0) return
+    this.save.untold.push(...fresh)
+    void this.store()
+  }
+  /** A card drew these. */
+  told(things: readonly string[]): void {
+    if (things.length === 0) return
+    this.save.untold = this.save.untold.filter((x) => !things.includes(x))
+    void this.store()
+  }
+
   spendPearl(): boolean {
     if (this.save.pearls < 1) return false
     this.save.pearls -= 1
@@ -252,6 +273,8 @@ export class Seam {
     this.save.pearls = Math.min(9999, this.save.pearls + pearls)
     this.forget(level.number)
     this.save.clam = Math.min(99, this.save.clam + 1)
+    this.save.rounds += 1
+    this.save.since = Math.min(99, this.save.since + 1)
     this.visit.won += 1
     this.visit.shells += result.newShells
     void this.store()

@@ -18,8 +18,20 @@ export type Band = Pick<Music<Said["state"], Said["cue"], Said["sound"]>, "to" |
 /** Where play is. */
 export type PlayState = "title" | "lesson" | "fold" | "run" | "flight" | "boat" | "hopper" | "loss" | "choice" | "countdown" | "results" | "shelf"
 
-/** Each land's music, by index: the later lands share with the ones they are most like. */
-const LAND_STATES = ["meadow", "lantern", "sea", "snow", "snow", "meadow", "sea", "lantern"] as const satisfies readonly Said["state"][]
+/** Each land's music, by index: its own tuning, ground, tune and players. */
+export const LAND_STATES = ["meadow", "lantern", "sea", "snow", "stars", "canyon", "coral", "cloud"] as const satisfies readonly Said["state"][]
+
+/** The land's tune as jumps play it, a note each, in steps of its scale: whoever jumps along the road hears it go by. */
+export const JUMP_TUNES: readonly (readonly number[])[] = [
+  [3, 5, 4, 2, 3, 1, 2, 0],
+  [5, 4, 5, 7, 6, 5, 4, 3],
+  [0, 3, 2, 1, 2, 3, 5, 3],
+  [8, 7, 5, 6, 5, 3, 4, 2],
+  [8, 6, 4, 5, 4, 2, 4, 6],
+  [4, 2, 4, 7, 6, 4, 2, 3],
+  [4, 3, 4, 5, 3, 2, 1, 0],
+  [4, 3, 4, 7, 6, 4, 3, 1],
+]
 
 /** The scale step of the nth star in a row: up two octaves, then back and forth over the top one. */
 export function starStep(streak: number): number {
@@ -33,6 +45,8 @@ export class Sound {
   private readonly band: Band
   private readonly over: () => boolean
   private land = 0
+  /** Notes of the land's tune the jumps have played. */
+  private jumps = 0
   private at: Said["state"] | null = null
   private readonly turns = new Map<Said["sound"], number>()
 
@@ -54,12 +68,22 @@ export class Sound {
     if (next !== "loss") this.band.to(next)
   }
 
+  private get landState(): (typeof LAND_STATES)[number] {
+    return LAND_STATES[this.land] ?? "meadow"
+  }
+
   private stateOf(state: PlayState): Said["state"] {
     switch (state) {
       case "run":
-        return LAND_STATES[this.land] ?? "meadow"
+        return this.landState
+      // What is folded keeps the scale and the home note of the land it is in.
       case "lesson":
-        return "fold"
+        return `fold-${this.landState}`
+      case "fold":
+      case "flight":
+      case "boat":
+      case "hopper":
+        return `${state}-${this.landState}`
       case "choice":
       case "countdown":
         return "problem"
@@ -74,6 +98,7 @@ export class Sound {
   }
 
   setLand(land: number): void {
+    if (land !== this.land) this.jumps = 0
     this.land = land
   }
 
@@ -87,15 +112,20 @@ export class Sound {
     return next
   }
 
-  /** Higher off a roof, and higher still from the hopper's spring. */
+  /** The next note of the land's tune: higher off a roof, and higher still from the hopper's spring. */
   jump(lift = 0): void {
-    this.band.sound("jump", { degree: this.turn("jump", 4) + Math.round(lift * 4) })
+    const tune = JUMP_TUNES[this.land] ?? (JUMP_TUNES[0] as readonly number[])
+    this.band.sound("jump", { degree: (tune[this.jumps++ % tune.length] as number) + Math.round(lift * 4) })
   }
   landed(hard: boolean): void {
     this.band.sound("land", { weight: hard ? 1 : 0.4 })
   }
   slide(): void {
     this.band.sound("slide")
+  }
+  /** A slide asked for in the air: down at once. */
+  dive(): void {
+    this.band.sound("dive")
   }
   /** Heard on the side it goes to, higher to the right. */
   lane(dir: -1 | 1): void {
@@ -126,6 +156,7 @@ export class Sound {
   crash(_what: Obstacle["kind"]): void {
     this.band.cue("crash")
     this.at = "loss"
+    this.jumps = 0
   }
 
   // ─── Folding ───────────────────────────────────────────────────────────────
