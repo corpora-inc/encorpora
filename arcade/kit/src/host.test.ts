@@ -5,7 +5,7 @@ import assert from "node:assert/strict"
 import { mock, test } from "node:test"
 
 import type { ArcadeSession } from "./host.ts"
-import { IDLE_MAX_SECONDS, isSettings } from "./contract.ts"
+import { IDLE_MAX_SECONDS, isSettings, withDefaults } from "./contract.ts"
 import { createSession, GAME_SANDBOX, gamePolicy } from "./host.ts"
 import { flush, recordingPort, recordingServices, SETTINGS, sessionOptions, testManifest } from "./testing.ts"
 
@@ -543,6 +543,25 @@ test("stress reaches a game only when it declares it and the host names the chec
   assert.equal(stressOf(declared, { checkOnly: { stress: true } }), true)
 })
 
+test("pilot reaches a game only when it declares it and the host names the check, and a guest hears false from an older host", (t) => {
+  const pilotOf = (manifest: Record<string, unknown>, extra: Record<string, unknown>) => {
+    const session = createSession(
+      sessionOptions({ services: recordingServices().services, manifest: testManifest(manifest), ...extra } as never),
+    )
+    t.after(() => session.dispose())
+    return session.open(recordingPort().port).settings.pilot
+  }
+  assert.equal(pilotOf({ pilot: true }, {}), false)
+  assert.equal(pilotOf({}, { checkOnly: { pilot: true } }), false)
+  assert.equal(pilotOf({ pilot: true }, { settings: { ...SETTINGS, pilot: true } }), false, "a host turned pilot on through settings")
+  assert.equal(pilotOf({ pilot: true, stress: true }, { checkOnly: { stress: true } }), false)
+  assert.equal(pilotOf({ pilot: true }, { checkOnly: { pilot: true } }), true)
+  const { pilot: _, ...older } = SETTINGS
+  assert.equal(isSettings(older), true)
+  assert.equal(withDefaults(older).pilot, false)
+  assert.equal(isSettings({ ...SETTINGS, pilot: "yes" }), false)
+})
+
 test("hostClock is false unless the host says it shows the time, and a host that predates it still connects", (t) => {
   const clockOf = (settings: Record<string, unknown>) => {
     const session = createSession(sessionOptions({ services: recordingServices().services, settings } as never))
@@ -562,9 +581,9 @@ test("a host cannot switch stress with setSettings", (t) => {
   assert.equal(opened.session.state().settings.stress, false)
 })
 
-test("under stress nothing counts: no score, save, award, spend or report reaches the host", async (t) => {
-  const opened = open(t, { manifest: testManifest({ stress: true }), checkOnly: { stress: true } } as never)
-  assert.equal(opened.session.state().settings.stress, true)
+for (const kind of ["stress", "pilot"] as const) test(`under ${kind} nothing counts: no score, save, award, spend or report reaches the host`, async (t) => {
+  const opened = open(t, { manifest: testManifest({ [kind]: true }), checkOnly: { [kind]: true } } as never)
+  assert.equal(opened.session.state().settings[kind], true)
   assert.equal((await opened.ask("round.begin")).ok, true)
   assert.equal((await opened.ask("round.end", { score: 900 })).ok, true)
   assert.equal(opened.session.state().round.lastScore, null)

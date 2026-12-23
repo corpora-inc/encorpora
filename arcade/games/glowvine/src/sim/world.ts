@@ -3,8 +3,8 @@
 // from, and the lantern gate at the end. Units are metres, y up; the mist
 // lies under y = 0. No DOM here.
 
-/** A bloom: `still` hangs in place, `drift` moves on a loop, `puff` pops soon after it is grabbed and grows back. */
-export type AnchorKind = "still" | "drift" | "puff"
+/** A bloom: `still` hangs in place, `drift` moves on a loop, `puff` pops soon after it is grabbed and grows back, `fling` is a snapdragon that throws Bobbin on. */
+export type AnchorKind = "still" | "drift" | "puff" | "fling"
 
 /** A loop of motion: `ax`, `ay` the reach each way, `period` seconds, `phase` 0..1. */
 export type Motion = { readonly ax: number; readonly ay: number; readonly period: number; readonly phase: number }
@@ -38,7 +38,14 @@ export type Thorn = {
   readonly motion: Motion | null
   x: number
   y: number
+  /** Folded up and harmless: a kindness after falls. */
+  asleep: boolean
 }
+
+/** Air that is not plain air: an updraft (a column that lifts) or moonlight (an oval where Bobbin floats). Half-sizes. */
+export type Zone = { readonly kind: "draft" | "moon"; readonly x: number; readonly y: number; readonly rx: number; readonly ry: number }
+/** A ring of light: flying through it gives a push. Once, until a fall. */
+export type Hoop = { readonly x: number; readonly y: number; readonly r: number; used: boolean }
 
 export type Berry = { readonly x: number; readonly y: number; taken: boolean }
 export type Drop = { readonly x: number; readonly y: number; readonly index: number; taken: boolean }
@@ -51,6 +58,8 @@ export type World = {
   readonly berries: Berry[]
   readonly drops: Drop[]
   readonly perches: Perch[]
+  readonly zones: Zone[]
+  readonly hoops: Hoop[]
   /** The lantern gate: crossing x = finish ends the level. `null` in endless. */
   readonly finish: { readonly x: number; readonly y: number } | null
 }
@@ -73,11 +82,14 @@ export type LevelData = {
   /** Perches: the first is the start, the rest checkpoints. */
   readonly perches: readonly (readonly [number, number])[]
   readonly finish: readonly [number, number]
+  readonly zones?: readonly (readonly ["draft" | "moon", number, number, number, number])[]
+  /** [x, y, r]. */
+  readonly hoops?: readonly (readonly [number, number, number])[]
 }
 
 export type AnchorSpec =
   | readonly [number, number]
-  | readonly [number, number, "still" | "puff"]
+  | readonly [number, number, "still" | "puff" | "fling"]
   | readonly [number, number, "drift" | "puff", number, number, number, number?]
 export type ThornSpec = readonly [number, number, number] | readonly [number, number, number, number, number] | readonly [number, number, number, "drift", number, number, number, number?]
 export type BerrySpec = readonly [number, number] | readonly ["arc", number, number, number, number, number, number]
@@ -87,7 +99,7 @@ export function makeAnchor(x: number, y: number, kind: AnchorKind = "still", mot
 }
 
 export function makeThorn(x: number, y: number, r: number, x2: number | null = null, y2: number | null = null, motion: Motion | null = null): Thorn {
-  return { bx: x, by: y, x2, y2, r, motion, x, y }
+  return { bx: x, by: y, x2, y2, r, motion, x, y, asleep: false }
 }
 
 /** Berries along a gentle arc from one point to another, lifted in the middle. */
@@ -130,6 +142,8 @@ export function buildWorld(data: LevelData): World {
     berries,
     drops: data.drops.map(([x, y], index) => ({ x, y, index, taken: false })),
     perches: data.perches.map(([x, y], i) => ({ x, y, lit: i === 0 })),
+    zones: (data.zones ?? []).map(([kind, x, y, rx, ry]) => ({ kind, x, y, rx, ry })),
+    hoops: (data.hoops ?? []).map(([x, y, r]) => ({ x, y, r, used: false })),
     finish: { x: data.finish[0], y: data.finish[1] },
   }
 }

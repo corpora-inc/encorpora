@@ -35,7 +35,7 @@ export class Hud {
     this.far = h("span", { class: "hud-far" }, this.farText, h("span", { class: "hud-unit", text: "m" }), this.bestText)
     this.call = h("div", { class: "hud-call" })
     this.note = h("div", { class: "hud-note" })
-    this.coach = h("div", { class: "coach", attrs: { hidden: "", "aria-hidden": "true" } }, h("span", { class: "coach-ring" }), h("span", { class: "coach-dot" }))
+    this.coach = h("div", { class: "coach", attrs: { hidden: "", "aria-hidden": "true" } }, h("span", { class: "coach-ring" }), hand())
     this.root = h(
       "div",
       { class: "hud", attrs: { hidden: "" } },
@@ -46,8 +46,9 @@ export class Hud {
     )
   }
 
-  show(mode: "level" | "endless", best: number): void {
+  show(mode: "level" | "endless", best: number, berry: string): void {
     this.root.hidden = false
+    this.root.style.setProperty("--berry", berry)
     this.moonRow.hidden = mode !== "level"
     this.far.hidden = mode !== "endless"
     this.bestText.textContent = best > 0 ? `★ ${best}` : ""
@@ -108,4 +109,19 @@ export class Hud {
     this.coach.hidden = what === null
     if (what) this.coach.dataset["what"] = what
   }
+}
+
+/** A pointing hand, drawn: its finger on the ring when it presses, off it when it lets go. */
+function hand(): SVGSVGElement {
+  const NS = "http://www.w3.org/2000/svg"
+  const svg = document.createElementNS(NS, "svg")
+  svg.setAttribute("viewBox", "0 0 64 80")
+  svg.setAttribute("class", "coach-hand")
+  const path = document.createElementNS(NS, "path")
+  path.setAttribute(
+    "d",
+    "M22 8c0-4 3-7 6.500-7s6.500 3 6.500 7v25c1-2 3-3 5.500-3 3 0 5 2 5.500 4.500 1-1.500 3-2.500 5-2.500 3 0 5 2 5.500 5 1-1 2.500-1.500 4-1.500 2.500 0 3.500 2.500 3.500 5V56c0 13-8 22-21 22-10 0-15-4-20-12L8 49c-2-3.500-1-7 1.500-8.500 3-1.700 6-.5 8 2L22 48z",
+  )
+  svg.append(path)
+  return svg
 }

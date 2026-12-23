@@ -7,14 +7,14 @@ little cleaner at each. They leave sparkling and pay in **pearls**: round,
 white and pink, never gold. Otters in towels are the helpers. Each otter
 hired at a station stands there and washes, so the place runs by itself.
 
-A tap on a station splashes it: the dragon there gets a little cleaner, and
-the station hurries for a moment. Before the first otter, taps are all there
-is. After that, taps help and otters carry the place. A tap on the "+" sign
+A tap on a station splashes it: the dragon there wriggles and comes a little
+cleaner, and the line hurries for a moment. Before the first otter, taps are
+all there is. After that, taps help and otters carry the place. A tap on the "+" sign
 of the next station opens it.
 
 The scene is the reward, and it shows what was bought, with no numbers. The
 five stations stand along a path that winds down the whole deck. Each station
-takes a new look at levels 10, 25, 50, 100 and 200 (a bigger basin, new
+takes a new look at levels 10, 25, 40, 55 and 75 (a bigger basin, new
 fittings, steam, gold trim, a canopy, starlight). A crew is a few otters
 at work, a count badge, and a towel rack, bench or hut that grows with it.
 Dragons wait in a tidy line, at most four drawn, with a pennant for the rest.
@@ -43,8 +43,8 @@ wings, a chimney, a pagoda top, bunting, gold roofs, a great gate.
   only from later mountains.
 - **The garden** (from the second mountain): each of the first ten mountains
   finds one new place, and it stays found. On each mountain it is opened again
-  with pearls and grown with levels, and it looks grander at 10, 25, 50 and
-  100. The Tea House (dragons in line hold cups and tip), the Mud Bath (bog
+  with pearls and grown with levels, and it looks grander at 10, 20, 35 and
+  50. The Tea House (dragons in line hold cups and tip), the Mud Bath (bog
   dragons, a line of its own), the Roof Garden (washed dragons sit on the
   bathhouse roof and wave), the Kitchen (an otter chef carries dumplings down
   the line: crews work faster), the Snow Plunge (snow dragons), the Festival
@@ -59,28 +59,65 @@ wings, a chimney, a pagoda top, bunting, gold roofs, a great gate.
   the garden hedge. The book pages, and its third page shows the ladder of
   number names with the springs' place lit.
 - **Moving to a new mountain** (the restart) is one card. It shows the golden
-  scales the move earns, "Dragons pay +X%" (or "×21.6" later), what is kept
-  (friends, book, decor), what the next mountain brings that is new (the
-  nests, a garden place, a new kind of guest), and that the springs start
-  again. A move asks twenty times the scales already held, and each mountain
-  pays forty times more than the last, so after the first few a mountain is a
-  place to live in for two or three visits. Three charms
-  to pick one from (Golden Soap, Quick Paws, Hot Rocks, Big Splash, Cozy Nest
-  and four more; each stacks three times). Each mountain has its own sky:
-  Ember Peak, Frost Peak, Moss Hollow, Cloud Top, Star Summit, then round
-  again, numbered.
+  scales the move earns, what they do to the pay, what is kept (friends, book,
+  decor), what is different there, and what it brings that is new. One otter
+  comes along. Three charms to pick one from, each with its picture; each
+  stacks three times.
+- **Twenty places** (`places.ts`), each with its own colours, a landmark on
+  the ridge, small things about the deck, and one difference that changes what is best to buy: otters cost half at
+  Moss Hollow, the Soak Pool pays triple on Dune Crown. After the twentieth
+  they come round again at dawn, in snow, in bloom, and then numbered.
+- **The Great Sleeper** (from the sixteenth move): the ridge behind the
+  geysers is breathing. Splashes scrub its soot off, one part on each
+  mountain: tail, wing, back, neck, horns, face. Then it wakes, and the next
+  move is to the Moon. On every mountain after, one more picture hangs in the
+  stars (twenty-four of them).
+- **Postcards** (`cards.ts`): a visitor greeted often enough writes home. Four
+  cards from each of eight, a small story in pictures, kept in the Dragon Book.
 - **Goals**: three at a time in the ribbon under the purse, sized to the
-  place as it is (splash, hire, open, reach a level, a crew size, greet a
-  visitor, burst a geyser, earn so much). Each pays pearls. The ribbon then
+  place as it is (nineteen kinds, each with its picture: splash, hire, open,
+  a new look, greet a visitor, catch fireworks, make a wish, say hello to Pip
+  and so on). Each pays pearls. The ribbon then
   shows the nearest decor to earn, and then the move.
-- **Decor** (`skus`): four roofs, four lantern strings and four looks for Pip,
+- **Decor** (`skus`): seven roofs, seven lantern strings and seven looks for Pip,
   the small dragon on the roof. Every piece is earned by play (dragons washed,
-  kinds met, goals, moves, visitors). Points buy them sooner. Decor changes
+  kinds met, goals, moves, visitors). Points buy twelve of them sooner. Decor changes
   how the place looks and nothing else.
 
 There is no text tutorial. A glowing ring and hand point at the Soak Pool,
 then the "Hire otter" button glows. After that a gold arrow floats over
-the best purchase in the scene, its chip pulses, and its button glows.
+the best purchase in the scene, its chip pulses, and its button glows. When the
+best is on another tab, that tab pulses.
+
+## Something to save for
+
+Prices keep pace. Each mountain costs more by as much as the mountain and the
+scales anyone has by then make it pay (`priceScale`). What a child brings
+beyond that (charms, friends, scales from staying longer) is weighed at each
+move (`tollFor`): prices take in part of it (`TOLL_SHARE`) and the rest stays
+in the child's paws, and the charm just picked is a head start on top. A mountain left quickly makes the next ask
+more, one left slowly less, down to a
+fifth (`pace`), so every child stays two or three visits.
+Levels past the twenty-fifth climb steeply. A full purse buys in bundles of 5,
+10 or 25, so what is short is pearls and never taps.
+
+A hundred visits of a middling child, through the real save
+(`node tools/career.ts --table`):
+
+| Visit | Mountain | New so far | New since the last mark | Everything on sale affordable |
+|---|---|---|---|---|
+| 1 | 1 | 23 | 23 | 0% of the time |
+| 5 | 3 | 54 | 31 | 1% of the time |
+| 10 | 6 | 92 | 38 | 1% of the time |
+| 20 | 10 | 124 | 32 | 2% of the time |
+| 50 | 23 | 194 | 70 | 2% of the time |
+| 100 | 44 | 221 | 27 | 1% of the time |
+
+Longest wait for something new: 2 visits, after visit 48.
+
+"New" is a place, a kind, a sparkle, a postcard, a look, decor, a part of the
+Sleeper or a picture in the stars. A mountain seen before in another light is
+not counted.
 
 ## Numbers
 
@@ -94,12 +131,13 @@ shown in scientific notation, which `numbers.test.ts` proves past 10^120.
 
 ## Away time
 
-The save holds the time it was written. On load, the springs earn for the
-time away at the place's average rate, up to two hours (more with the Warm
-Welcome charm and the Night Dragon). A clock set backwards gives nothing and
-takes nothing. A clock set far forward gives the cap and no more. Under a
-minute away, no card. Being away never loses anything: no decay, no streak,
-no timer runs out, visitors and crates wait at the gate.
+The save holds the time it was written. On load, the springs earn for the time
+away, up to a cap (more with the Warm Welcome charm and the Night Dragon). The
+otters take turns, so two hours bring about one visit's pearls and four times
+as long twice as much: a good start, never the whole visit. A clock set
+backwards gives nothing and takes nothing. A clock set far forward gives the
+cap and no more. Under a minute away, no card. Being away never loses
+anything: no decay, no streak, no timer runs out, visitors and crates wait.
 
 The welcome card counts the pearls up and offers "Double them" when a
 problem can be asked. The pearls are given either way.
@@ -113,8 +151,8 @@ problem can be asked. The pearls are given either way.
   nothing: the host pauses the game while a problem is open, so the springs
   stand still, and the away pearls were counted before the card opened. Each outcome ends in a moment
   of about a second with no button, which a tap skips: "+X pearls",
-  "Doubled!", "Collected!" (the away pearls, given anyway), "Next time!"
-  with "The crate stays shut". When time was added, a "+1:00" pill shows.
+  "Doubled!", "Collected!" (the away pearls, given anyway), or a dozen kind
+  ways to say the crate stays shut. When time was added, a "+1:00" pill shows.
   Declined returns to the card with the offer still on it. Unavailable
   returns to the welcome card with only "Collect", or to the springs with
   the crate still on the dock.
@@ -132,7 +170,19 @@ problem can be asked. The pearls are given either way.
   with fireworks, six kinds sparkling, a rush on and the Thunder King at the
   gate.
 - **Clock**: `hostClock` is true, and the game draws none. At time-up the
-  springs close with "Time to rest!" and the save is written.
+  springs close with a card of what was new, and the save is written.
+- **Keys**: Tab for the buttons; the arrow keys move a ring between the things
+  in the scene (visitor, crate, fireworks, stations, geysers, Sleeper, nests,
+  garden), and Space or Enter does what a tap would.
+
+## Sound
+
+The score is "Steam and Bronze" (`arcade/parts/music/scores/sparkscale.ts`), a
+bathhouse that runs like a gamelan. `sound.ts` tells it what the springs are
+doing, how much is built, how near the move is, the light the mountain is in,
+and each thing done with its weight and height. The signature is the kettle
+that rings as a clean dragon pays: deeper the more it pays. The third time
+running, a sound moves a step.
 
 ## The code
 
@@ -144,31 +194,41 @@ problem can be asked. The pearls are given either way.
   - `dragons.ts`: the 30 kinds, their perks and when each sparkles.
     `wings.ts`: the garden's places. `goals.ts`, `advisor.ts` (what is worth
     buying next), `wardrobe.ts`, `save.ts`, `numbers.ts`.
-  - `players.ts`: three simulated players (careless, middle, careful).
+  - `players.ts`: three simulated players (careless, middle, careful), who buy
+    as slowly as a hand does and save and load between visits.
 - `src/game/`: what is seen and heard. `app.ts` the screens and sheets,
   `scene.ts` the canvas (the path and its lines, otters, geysers, nests,
   visitors, fireworks), `stations.ts` the stations' looks, `garden.ts` the
   garden, `dragon.ts` and `otter.ts` the characters, `backdrop.ts` the
-  mountains, sky and bathhouse, `sound.ts` the synthesised sound, `seam.ts` the kit.
+  mountains, sky and bathhouse, `looks.ts` the places' colours, landmarks and
+  the Sleeper, `lines.ts` what is said (a dozen ways each), `hold.ts` a buy
+  button's press, `guard.ts` a new card's deaf moment, `pips.ts` the move's
+  beads, `chips.ts` what fits a row, `sound.ts` what is told to the score, `keys.ts` one act
+  a key press, `seam.ts` the kit.
 - `tools/simulate.ts`: prints the three players' tables.
-- `tools/layout.ts`: the layout test.
+- `tools/career.ts`: a hundred visits, as the check reads them.
+- `tools/layout.ts`: the layout test. `tools/play.ts`: a child's hands, tried in the page.
 
 Commands: [`../README.md`](../README.md#commands).
 
 ## Checks
 
     npm test          numbers, economy, garden, save, decor, the seam in four setups, three players
-    npm run accept    the arcade check's 12 rules, then tools/layout.ts
+    npm run accept    the arcade check's rules, then tools/layout.ts and tools/play.ts
+    npm run career    a hundred visits: what each brought that was new
     node tools/simulate.ts 30    the players' tables for thirty sessions
 
-`players.test.ts` plays each kind of child for thirty eight-minute sessions
-with two to twenty hours away between them. It proves that every session buys
-something, that the longest wait with nothing affordable is under 30 s in the
-first three sessions and under 2 minutes after, that the place keeps growing,
-that from the seventh session no session moves more than once, that the
-careful player still has goals at session 30, and that in sessions 11 to 30
-something new comes (a garden place, a kind, a sparkle, a new look, a
-mountain) in at least 14 of 20, never three in a row without.
+`players.test.ts` plays each kind of child for a hundred eight-minute visits
+with hours away between them, saving and loading each time. It proves that
+every visit buys something, that nobody waits a hundred seconds with
+nothing affordable, that everything on sale is affordable less than a sixteenth
+of the time and never most of a visit, that something new comes in each of the
+first ten visits and never ten in a row without to the hundredth, and that the
+Sleeper wakes and the Moon is reached. `save.test.ts` proves that no golden
+scale is lost over sixty mountains, and that a save from the first version
+loads.
+
+`tools/play.ts` proves in the page that one click or tap buys once.
 
 `tools/layout.ts` walks every screen at seven frame sizes, from 568x276 to
 1280x800, and checks that each control fits, is at least 44 px, is not

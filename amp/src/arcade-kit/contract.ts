@@ -109,6 +109,14 @@ export type Settings = {
    */
   readonly stress: boolean
   /**
+   * Play yourself: the game's own bot, at the level of a middling child,
+   * through real rounds, losing some and trying again. True only when the game
+   * declares `"pilot": true` in game.json and the host session was made with
+   * `checkOnly: { pilot: true }`, as with `stress`; nothing such a session does
+   * counts either. Left out means false.
+   */
+  readonly pilot?: boolean
+  /**
    * The host shows the time left in its own bar (AMP's, the development
    * host's player's page). A game then draws no play clock of its own: two
    * clocks is one too many. A host that does not send it means false, and the
@@ -118,14 +126,14 @@ export type Settings = {
 }
 
 /**
- * Settings as a host gives them. `stress` is not a host's to set: see
+ * Settings as a host gives them. `stress` and `pilot` are not a host's to set: see
  * `SessionOptions.checkOnly`. `hostClock` may be left out: false.
  */
-export type HostSettings = Omit<Settings, "stress" | "hostClock"> & { readonly hostClock?: boolean }
+export type HostSettings = Omit<Settings, "stress" | "pilot" | "hostClock"> & { readonly hostClock?: boolean }
 
-/** Settings with `stress` and `hostClock` booleans, whatever arrived on the wire. */
-export function withDefaults(settings: HostSettings & { readonly stress?: unknown; readonly hostClock?: unknown }): Settings {
-  return { ...settings, stress: settings.stress === true, hostClock: settings.hostClock === true }
+/** Settings with `stress`, `pilot` and `hostClock` booleans, whatever arrived on the wire. */
+export function withDefaults(settings: HostSettings & { readonly stress?: unknown; readonly pilot?: unknown; readonly hostClock?: unknown }): Settings {
+  return { ...settings, stress: settings.stress === true, pilot: settings.pilot === true, hostClock: settings.hostClock === true }
 }
 
 export type Clock = {
@@ -324,6 +332,7 @@ export function isSettings(value: unknown): value is Settings {
     /^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$/.test(value["locale"]) &&
     isInsets(value["safeArea"]) &&
     (value["stress"] === undefined || typeof value["stress"] === "boolean") &&
+    (value["pilot"] === undefined || typeof value["pilot"] === "boolean") &&
     (value["hostClock"] === undefined || typeof value["hostClock"] === "boolean")
   )
 }

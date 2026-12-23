@@ -5,11 +5,19 @@
 // (dragons met, decor bought, records) keep the best of both.
 
 import { SPECIES } from "./dragons.ts"
-import { CHARMS, GEYSERS, STATIONS } from "./economy.ts"
+import { CHARMS, GEYSERS, leastScales, STATIONS } from "./economy.ts"
+import { SCRUBS, SLEEPER_AT, SLEEPER_PARTS } from "./places.ts"
+import { emptyCounts } from "./goals.ts"
 import { found, WINGS } from "./wings.ts"
-import { newRun, newState, type Run, type State } from "./state.ts"
+import { MOST_PEARLS, MOVE_SECONDS, newRun, newState, PACE_LEAST, type Run, type State } from "./state.ts"
 
-export const SAVE_VERSION = 1
+/**
+ * 1: the first families' saves. 2: the Great Sleeper and the Moon, and prices
+ * that keep pace with the mountains. A save from before loads as it is: its
+ * levels, pearls and pearls earned stay, so a place already grown far can move
+ * on at once, to a mountain on the new prices.
+ */
+export const SAVE_VERSION = 2
 
 export type Decor = { roof: string; lantern: string; pip: string }
 
@@ -29,7 +37,7 @@ export const defaultDecor = (): Decor => ({ roof: "cedar", lantern: "paper", pip
 
 export const emptySave = (seed = 1): SaveData => ({ v: SAVE_VERSION, t: 0, state: newState(seed), decor: defaultDecor(), own: [], seen: 0 })
 
-const num = (v: unknown, max = Number.MAX_VALUE) => (typeof v === "number" && Number.isFinite(v) ? Math.max(0, Math.min(max, v)) : 0)
+const num = (v: unknown, max = MOST_PEARLS) => (typeof v === "number" && Number.isFinite(v) ? Math.max(0, Math.min(max, v)) : 0)
 const int = (v: unknown, max = 1e9) => Math.floor(num(v, max))
 const str = (v: unknown, fallback: string) => (typeof v === "string" && /^[a-z0-9-]{0,32}$/.test(v) ? v : fallback)
 const strs = (v: unknown) => (Array.isArray(v) ? [...new Set(v.filter((x): x is string => typeof x === "string" && /^[a-z0-9:-]{1,40}$/.test(x)))].slice(0, 64) : [])
@@ -39,25 +47,32 @@ const nums = (v: unknown, length: number, max: number, round: boolean): number[]
   return Array.from({ length }, (_, i) => (round ? int(a[i], max) : num(a[i], max)))
 }
 
+/** Levels and crews end here: past any a child can reach, short of where numbers break. */
+const MOST_LEVELS = 2000
+
 function readRun(v: unknown): Run {
   const run = newRun()
   const d = obj(v)
   if (!d) return run
   run.pearls = num(d["pearls"])
   run.earned = Math.max(num(d["earned"]), run.pearls)
-  run.lv = nums(d["lv"], STATIONS.length, 100000, true)
+  run.lv = nums(d["lv"], STATIONS.length, MOST_LEVELS, true)
   // The Soak Pool is always open.
   run.lv[0] = Math.max(1, run.lv[0] as number)
   // A station opens only after the one before it.
   for (let i = 1; i < run.lv.length; i++) if ((run.lv[i - 1] as number) <= 0) run.lv[i] = 0
-  run.ot = nums(d["ot"], STATIONS.length, 100000, true).map((n, i) => ((run.lv[i] as number) > 0 ? n : 0))
-  run.bought = nums(d["bought"], STATIONS.length, 100000, true)
-  run.gl = nums(d["gl"], GEYSERS.length, 100000, true)
+  run.ot = nums(d["ot"], STATIONS.length, MOST_LEVELS, true).map((n, i) => ((run.lv[i] as number) > 0 ? n : 0))
+  run.bought = nums(d["bought"], STATIONS.length, MOST_LEVELS, true)
+  run.gl = nums(d["gl"], GEYSERS.length, MOST_LEVELS, true)
   for (let g = 1; g < run.gl.length; g++) if ((run.gl[g - 1] as number) <= 0) run.gl[g] = 0
   run.gf = nums(d["gf"], GEYSERS.length, 0.999, false)
-  run.wl = nums(d["wl"], WINGS.length, 100000, true)
+  run.wl = nums(d["wl"], WINGS.length, MOST_LEVELS, true)
   run.rush = 0
   run.hurry = 0
+  run.toll = d["toll"] === undefined ? 1 : Math.max(PACE_LEAST, num(d["toll"], 1e60))
+  run.pace = d["pace"] === undefined ? 1 : Math.max(PACE_LEAST, num(d["pace"], 1e40))
+  // An older save does not say how long: as long as a mountain should take, so the next asks no more and no less for it.
+  run.played = d["played"] === undefined ? MOVE_SECONDS : num(d["played"], 1e9)
   return run
 }
 
@@ -76,7 +91,11 @@ export function readSave(data: unknown): SaveData {
   const s = save.state
   s.run = readRun(st["run"])
   s.mountain = int(st["mountain"], 100000)
-  s.scales = int(st["scales"], 1e15)
+  // Scales are what the mountains gave and are never lost: no cap a child can reach
+  // (a cap of 1e15 once took them back after the twelfth), and never fewer than
+  // the moves made must have brought.
+  const least = leastScales(s.mountain)
+  s.scales = Math.max(least, Math.min(least * 1e9 + 1e9, Math.floor(num(st["scales"]))))
   const charms = obj(st["charms"])
   if (charms) for (const c of CHARMS) if (int(charms[c.id], 99) > 0) s.charms[c.id] = int(charms[c.id], 99)
   const book = obj(st["book"])
@@ -110,6 +129,11 @@ export function readSave(data: unknown): SaveData {
   s.wishIn = Math.min(600, num(st["wishIn"], 600)) || 60
   s.crate = st["crate"] === true
   s.crateIn = Math.min(600, num(st["crateIn"], 600)) || 120
+  s.great = Math.min(int(st["great"]), Math.max(0, Math.min(SLEEPER_PARTS.length, s.mountain - SLEEPER_AT + 1)))
+  s.scrub = int(st["scrub"], SCRUBS - 1)
+  // The Moon is the move after the Sleeper woke: on a mountain already reached, or the next.
+  const moon = int(st["moon"], 100001)
+  s.moon = s.great >= SLEEPER_PARTS.length ? (moon > SLEEPER_AT && moon <= s.mountain + 1 ? moon : s.mountain + 1) : 0
   s.seed = (int(st["seed"], 4294967295) >>> 0) || 1
   return save
 }
@@ -122,7 +146,7 @@ export function writeSave(save: SaveData, now: number): SaveData {
   const s = copy.state
   // What a session makes fresh is not kept.
   s.goals = []
-  s.counts = { taps: 0, otters: 0, levels: 0, opened: 0, bursts: 0, greeted: 0, nested: 0, earned: 0, dragons: 0, sets: 1 }
+  s.counts = emptyCounts()
   s.run.rush = 0
   s.run.hurry = 0
   for (const [k, v] of Object.entries(s.book)) s.book[k] = v < 1000 ? Math.round(v * 100) / 100 : Math.round(v)

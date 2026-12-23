@@ -10,6 +10,7 @@ The interface reward games are written against, both sides of it.
 | `src/manifest.ts` | both | `parseManifest`: `game.json`, every problem listed. |
 | `src/contract.ts` | both | The wire: method table, events, limits, and the guards both sides run. |
 | `src/wire.ts` | host | The pack SDK's envelope (request, response, error codes, the request limit) with no import. |
+| `src/career.ts` | tooling | `careerReport`: a simulated career in the one shape every game prints ([`../games`](../games/README.md#the-simulated-career)). |
 | `bin/rules.ts` | tooling | The arcade's lint rules. |
 
 A game imports the source by path (`../../../kit/src/index.ts`); there is
@@ -38,7 +39,7 @@ if (arcade) start(arcade)   // null: the card is drawn and the reason logged
 |---|---|
 | `connect(root)` | Handshake with the host. The client, or `null` after drawing "This game can't start here." |
 | `arcade.game` | The manifest id the host started. |
-| `arcade.settings` | `sound`, `reducedMotion`, `scheme` (light, dark), `locale`, `safeArea` insets, `hostClock` (the host's bar shows the time left: draw no clock of your own), `stress` (below). Also applied to the document: `--arcade-safe-top/right/bottom/left`, `data-arcade-scheme`, `data-arcade-motion`, `lang`, `color-scheme`. |
+| `arcade.settings` | `sound`, `reducedMotion`, `scheme` (light, dark), `locale`, `safeArea` insets, `hostClock` (the host's bar shows the time left: draw no clock of your own), `stress` and `pilot` (below). Also applied to the document: `--arcade-safe-top/right/bottom/left`, `data-arcade-scheme`, `data-arcade-motion`, `lang`, `color-scheme`. |
 | `arcade.on("settings")` | Settings changed. |
 | `arcade.avatar` | The child's avatar as opaque catalog ids, or `null`. |
 | `arcade.clock` | `remaining` seconds (`null` when unmetered), `rate` (seconds of time per second of play, any number from 0 to 4: 1 normal, 0.5 half price, 0 free), `grace` (time ran out; the open round may finish). |
@@ -62,7 +63,7 @@ if (arcade) start(arcade)   // null: the card is drawn and the reason logged
 | `room.send(numbers)` | At most 64 finite numbers, at most 10 a second, to every other member. No text. |
 | `room.onMembers` / `onState` / `onClosed`, `room.leave()` | Who is in the room; their state; the room closing. |
 | `arcade.end(reason)` | `finished` or `quit`: the game is done, the host takes over. The clock stops and no round begins after it. Said once: a second call answers ok and changes nothing. |
-| `arcade.loop(step)` | A frame loop that stops while paused and when time is up; `dt` in seconds, at most 0.1. |
+| `arcade.loop(step)` | A frame loop that stops while paused and when time is up; `dt` in seconds, at most 0.1. A frame that throws is logged and the next one still runs. |
 | `arcade.audio()` | The game's `AudioContext`, made on first use: suspended while paused, while sound is off and after time-up, started by the first touch, click or key. `null` where there is no Web Audio. |
 
 Every call a manifest does not declare is refused locally with one logged
@@ -78,6 +79,29 @@ which only the acceptance check and the development host (`?stress=1`) do.
 `settings` or `setSettings`. Under stress nothing the game does counts: the
 session tells it there is no wallet and no saves, refuses spends, awards and
 saves as `unavailable`, keeps no round score, and drops its reports.
+
+`settings.pilot` asks a game that declares `"pilot": true` to play itself, on
+the same terms as `stress`: `checkOnly: { pilot: true }`, set by the acceptance
+check, the play probe and the development host (`?pilot=1`), never by AMP, and
+nothing it does counts. The game leaves its title without being touched and
+plays real rounds through its own rules, with its own bot at the level of a
+middling child: it wins some and loses some, reads its results screen as long
+as a child would, and starts again. It must
+
+- press through the same code a child's touch reaches, so what is watched is
+  the game and not a film of it;
+- take a child's time (a move a second or so, never a move a frame), so its
+  sound, its frames and its memory are those of play;
+- end its rounds, each with a score, in about the time `roundSeconds` says: the
+  check watches for two and a half of them, 90 seconds at least and six minutes
+  at most;
+- keep going for as long as it is left, through whatever opens as it goes;
+- obey `pause`, `time-up`, sound and reduced motion as ever, and give way for
+  nothing else: no choice may wait for a person.
+
+It lets the check and an auditor look deep into a game that random taps cannot
+play: a board half solved, the tenth round, the sound of a win
+([`../check`](../check/README.md)). `games/hello` has one, in a few lines.
 
 After `time-up` a game may still end its open round and report on it; once
 that round has ended, the session drops any further report quietly (answered
@@ -189,6 +213,10 @@ refused.
 | `media` | `image` (png, webp, jpg, svg) and an optional short `clip` (webm, mp4), inside the directory. |
 | `burn` | `standard` (1), `half` (0.5) or `free` (0): how fast play time burns by default. The host may set any rate from 0 to 4. |
 | `stress` | `true` when the game has a heaviest-load mode for `settings.stress` (the check's frame-rate rule then times it too), `false` when not. |
+| `pilot` | Optional. `true` when the game can play itself for `settings.pilot` ([above](#the-interface)); the check's `pilot` rule then watches it. Left out: it cannot. |
+| `bar` | Optional. `true` when the check's newer rules (`idle-life`, `monkey`, `sound`, `targets`, `soak`, `reload`, `held`, `pilot`, `career`) should fail this game. Left out: what they find is reported and fails nothing. |
+| `music` | Optional. `true` when the game has a score that plays through its rounds. The check's `sound` rule then allows a fifth of play to be silent, and not nine tenths. |
+| `smallTargets` | Optional `[{ label, reason }]`, at most 8: controls smaller than 44 px on purpose, by their words or `aria-label` (or how those begin), each with why. |
 | `budget` | Optional `{ initial?, total?, reason }` in compressed bytes, above 1.5 MB and 8 MB. |
 | `idleSeconds` | Optional. Seconds with no input before the host pauses the game and asks "Still playing?", when the game needs longer than the host's own: an idle builder, where watching is play. 1 to 900 (`IDLE_MAX_SECONDS`). The host's own number wins when it is longer. |
 | `public` | Optional. `true` puts the game on the web for anyone to play with no account ([below](#games-on-the-web)). Left out: it is not there, whatever its stage. |

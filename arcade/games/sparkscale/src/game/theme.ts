@@ -1,5 +1,7 @@
 // Colours: each mountain's sky and stone, the roofs, lanterns and Pip.
 
+import { WING_TIERS } from "../model/wings.ts"
+
 export type Palette = {
   readonly skyTop: string
   readonly skyMid: string
@@ -119,6 +121,9 @@ export const ROOFS: Readonly<Record<string, { tile: string; edge: string; trim: 
   jade: { tile: "#3fa88a", edge: "#22705c", trim: "#f4e6a8" },
   midnight: { tile: "#2c3570", edge: "#181e48", trim: "#ffe08a" },
   gold: { tile: "#f2c03a", edge: "#b48416", trim: "#fff6d0" },
+  coral: { tile: "#ff8f7a", edge: "#c85a50", trim: "#fff0d8" },
+  frost: { tile: "#a8dcf4", edge: "#5a94bc", trim: "#ffffff" },
+  scale: { tile: "#4fb890", edge: "#2a7a68", trim: "#f0ffd0" },
 }
 
 export const LANTERNS: Readonly<Record<string, { body: string; glow: string; kind: "paper" | "jar" | "crystal" | "star" | "rainbow" }>> = {
@@ -127,6 +132,9 @@ export const LANTERNS: Readonly<Record<string, { body: string; glow: string; kin
   crystal: { body: "#9ff0ff", glow: "#bff6ff", kind: "crystal" },
   star: { body: "#ffe36a", glow: "#fff0a0", kind: "star" },
   rainbow: { body: "#ff8ab0", glow: "#ffd0f0", kind: "rainbow" },
+  shell: { body: "#ffc8b0", glow: "#ffe0d0", kind: "crystal" },
+  petal: { body: "#ffa0c8", glow: "#ffd0e8", kind: "paper" },
+  moon: { body: "#dfe8ff", glow: "#c8d8ff", kind: "star" },
 }
 
 export const PIPS: Readonly<Record<string, { body: string; belly: string; wing: string }>> = {
@@ -135,11 +143,14 @@ export const PIPS: Readonly<Record<string, { body: string; belly: string; wing: 
   sun: { body: "#ffc23a", belly: "#fff4c8", wing: "#e0901a" },
   galaxy: { body: "#4a3a9a", belly: "#b8a8ff", wing: "#2a1f6a" },
   gold: { body: "#f6d04a", belly: "#fffbe0", wing: "#d4a020" },
+  mint: { body: "#9ae8b8", belly: "#f4fff0", wing: "#5ab888" },
+  snow: { body: "#f0f8ff", belly: "#ffffff", wing: "#b8d4ec" },
+  sunset: { body: "#ff7a5a", belly: "#ffd890", wing: "#a84a9a" },
 }
 
 export const RAINBOW = ["#ff6b6b", "#ffb36b", "#ffe36b", "#7ee08a", "#6bc8ff", "#9a8cff"] as const
 
-/** Station tiers by level (the model's STATION_TIERS): plain wood (0), painted (10), tiled (25), gilded (50), canopied (100), starlit (200). */
+/** Station tiers by level (the model's STATION_TIERS): plain wood, painted, tiled, gilded, canopied, starlit. */
 export { STATION_TIERS, stationTier } from "../model/economy.ts"
 
 export const TIER_TRIM = ["#c9915c", "#e86a5a", "#4fc6b0", "#f2c03a", "#9ff0ff", "#d8b8ff"] as const
@@ -152,9 +163,9 @@ export function crewTier(otters: number): number {
   return n
 }
 
-/** A garden place's tiers by level: 10, 25, 50, 100. */
+/** A garden place's tiers by level. */
 export function wingTier(level: number): number {
   let n = 0
-  for (const m of [10, 25, 50, 100]) if (level >= m) n++
+  for (const m of WING_TIERS) if (level >= m) n++
   return n
 }

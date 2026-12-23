@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 
 import { TALL } from "./critters.ts"
-import { type Insets, place } from "./layout.ts"
+import { FINGER, type Insets, place, touched } from "./layout.ts"
 
 const none: Insets = { top: 0, right: 0, bottom: 0, left: 0 }
 const FRAMES: readonly [number, number, Insets][] = [
@@ -17,7 +17,7 @@ const FRAMES: readonly [number, number, Insets][] = [
   [568, 276, none],
   [800, 760, none],
 ]
-const BOARDS = [[7, 6, false], [7, 6, true], [9, 7, false], [9, 7, true], [6, 7, true]] as const
+const BOARDS = [[7, 6, false], [7, 6, true], [9, 7, false], [9, 7, true], [9, 5, false], [9, 5, true], [6, 7, true]] as const
 
 test("in every frame the trellis, the animal and the buttons are inside and do not meet", () => {
   for (const [w, h, inset] of FRAMES) {
@@ -49,7 +49,7 @@ test("the plain trellis is as big as the frame allows", () => {
 
 test("a card beside the finished trellis covers none of it, at any size a card can have", () => {
   for (const [w, h, inset] of [...FRAMES, [320, 524, none], [390, 800, none], [832, 340, none]] as typeof FRAMES) {
-    for (const [cols, rows] of [[7, 6], [9, 7], [6, 7], [8, 7], [8, 6]] as const) {
+    for (const [cols, rows] of [[7, 6], [9, 7], [9, 5], [6, 7], [8, 7], [8, 6]] as const) {
       const wide = w > h
       const cw = wide ? Math.max(238, Math.min(460, w * 0.34)) : Math.min(w >= 700 ? 460 : 420, w - inset.left - inset.right - 16)
       for (const ch of wide && h < 480 ? [150, 225] : [180, 260]) {
@@ -65,4 +65,23 @@ test("a card beside the finished trellis covers none of it, at any size a card c
       }
     }
   }
+})
+
+test("on a phone no fruit is let go on less than a finger's width, and every column can be reached", () => {
+  for (const [w, h, inset] of [...FRAMES, [320, 524, none], [390, 800, none], [360, 740, none]] as typeof FRAMES) {
+    for (const [cols, rows, pulls] of [...BOARDS, [8, 6, false], [8, 7, true]] as const) {
+      const at = `${w}x${h} ${cols}x${rows}`
+      const { cell } = place(w, h, inset, cols, rows, pulls, "play")
+      for (let col = 0; col < cols; col++) {
+        const middle = (col + 0.5) * cell
+        // Whatever the fruit hangs over, one touch at the middle of a column drops there or brings it there.
+        for (const over of [null, ...Array.from({ length: cols }, (_, c) => c)]) assert.equal(over !== null && over !== col && cell < 22 ? col : touched(middle, cell, cols, over).col, col, `${at}: ${over} to ${col}`)
+        // And from there the drop is a finger wide.
+        const reach = cell >= FINGER ? cell / 2 - 0.01 : FINGER / 2 - 0.01
+        for (const x of [middle - reach, middle, middle + reach]) assert.deepEqual(touched(x, cell, cols, col), { col, drop: true }, `${at}: column ${col}`)
+      }
+      if (cell < FINGER) assert.equal(touched(cell / 2, cell, cols, null).drop, false, `${at}: the first touch only shows`)
+    }
+  }
+  for (const [w, h, inset] of FRAMES.slice(0, 3)) assert.ok(place(w, h, inset, 7, 6, false, "play").cell >= FINGER, `${w}: seven columns are each a finger wide`)
 })

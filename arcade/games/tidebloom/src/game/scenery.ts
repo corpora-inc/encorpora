@@ -35,16 +35,16 @@ export function paintWorld(g: Ctx, look: Look, w: number, h: number, unit: numbe
   g.fillRect(0, 0, w, h)
 
   if (look === "kelp") {
-    // The moon through the water.
-    const mx = w * 0.78
-    const my = h * 0.1
+    // The moon through the water: soft, and low enough in contrast to sit behind the bar and the tray.
+    const mx = w > h ? w * 0.1 : w * 0.32
+    const my = w > h ? h * 0.52 : 0
     const glow = g.createRadialGradient(mx, my, 0, mx, my, unit * 7)
     glow.addColorStop(0, "rgba(230, 235, 255, 0.55)")
     glow.addColorStop(0.2, "rgba(200, 210, 255, 0.22)")
     glow.addColorStop(1, "rgba(200, 210, 255, 0)")
     g.fillStyle = glow
     g.fillRect(0, 0, w, h)
-    g.fillStyle = "rgba(245, 246, 255, 0.9)"
+    g.fillStyle = "rgba(225, 230, 255, 0.3)"
     g.beginPath()
     g.arc(mx, my, unit * 0.9, 0, Math.PI * 2)
     g.fill()
@@ -95,19 +95,38 @@ export function paintWorld(g: Ctx, look: Look, w: number, h: number, unit: numbe
     const side = k % 2 === 0 ? r() * w * 0.22 : w - r() * w * 0.22
     const y = h * (0.15 + r() * 0.8)
     const size = unit * (0.6 + r() * 1.2)
-    switch (look) {
-      case "shallows":
+    switch (s.kind) {
+      case "grass":
         if (k % 3 === 0) starfish(g, side, y, size * 0.6, s.deco)
         else seagrass(g, side, h * (0.86 + r() * 0.1), size * 2, s.deco2)
         break
-      case "garden":
+      case "coral":
         coralFan(g, side, h * (0.75 + r() * 0.2), size * 1.6, k % 2 ? s.deco : s.deco2)
         break
-      case "bay":
+      case "boulders":
         boulder(g, side, h * (0.7 + r() * 0.25), size * 1.3, s.deco, s.deco2)
         break
       case "kelp":
         kelpStrand(g, side, h, size * 0.5, h * (0.5 + r() * 0.4), s.deco)
+        break
+      case "stars":
+        if (k % 2) starfish(g, side, h * (0.84 + r() * 0.12), size * 0.5, s.deco)
+        else coralFan(g, side, h * (0.8 + r() * 0.16), size * 1.4, s.deco2)
+        break
+      case "wreck":
+        if (k < 4) rib(g, side, h * (0.84 + r() * 0.1), size * 2.2, k % 2 === 0, s.deco)
+        else boulder(g, side, h * (0.88 + r() * 0.1), size * 0.6, s.deco2, s.floor)
+        break
+      case "ice":
+        iceberg(g, side, k < 4 ? 0 : h, size * (k < 4 ? 1.8 : 1.1), k < 4, s.deco, s.deco2)
+        break
+      case "vents":
+        if (k % 3 === 0) boulder(g, side, h * (0.86 + r() * 0.12), size, s.deco, "#40608c")
+        else glowDots(g, side, y, size, s.deco2, r)
+        break
+      case "whales":
+        if (k < 3) whale(g, k === 1 ? w * 0.72 : w * (0.2 + k * 0.1), h * (0.13 + k * 0.36), unit * (2.4 - k * 0.5), k === 1, s.deco)
+        else seagrass(g, side, h * (0.9 + r() * 0.08), size * 1.2, "#3f9a7a")
         break
     }
   }
@@ -203,6 +222,86 @@ function kelpStrand(g: Ctx, x: number, bottom: number, w: number, h: number, col
     g.fill()
   }
   g.globalAlpha = 1
+}
+
+/** A rib of an old boat, standing out of the sand. */
+function rib(g: Ctx, x: number, y: number, r: number, left: boolean, color: string): void {
+  const side = left ? 1 : -1
+  g.strokeStyle = color
+  g.globalAlpha = 0.65
+  g.lineCap = "round"
+  for (let k = 0; k < 3; k++) {
+    g.lineWidth = r * (0.16 - k * 0.03)
+    g.beginPath()
+    g.moveTo(x + side * k * r * 0.45, y)
+    g.quadraticCurveTo(x + side * (k * 0.45 - 0.5) * r, y - r * (0.9 - k * 0.15), x + side * (k * 0.45 + 0.25) * r, y - r * (1.5 - k * 0.25))
+    g.stroke()
+  }
+  g.globalAlpha = 1
+}
+
+/** Ice: hanging from above, or standing below. */
+function iceberg(g: Ctx, x: number, y: number, r: number, hangs: boolean, light: string, dark: string): void {
+  const d = hangs ? 1 : -1
+  g.globalAlpha = 0.6
+  g.fillStyle = dark
+  g.beginPath()
+  g.moveTo(x - r, y)
+  g.lineTo(x - r * 0.45, y + d * r * 0.8)
+  g.lineTo(x + r * 0.1, y + d * r * 1.25)
+  g.lineTo(x + r * 0.6, y + d * r * 0.6)
+  g.lineTo(x + r, y)
+  g.closePath()
+  g.fill()
+  g.globalAlpha = 0.7
+  g.fillStyle = light
+  g.beginPath()
+  g.moveTo(x - r, y)
+  g.lineTo(x - r * 0.45, y + d * r * 0.8)
+  g.lineTo(x - r * 0.1, y + d * r * 0.3)
+  g.lineTo(x + r * 0.2, y)
+  g.closePath()
+  g.fill()
+  g.globalAlpha = 1
+}
+
+/** Small living lights in the dark. */
+function glowDots(g: Ctx, x: number, y: number, r: number, color: string, rnd: () => number): void {
+  g.fillStyle = color
+  for (let k = 0; k < 5; k++) {
+    const px = x + (rnd() - 0.5) * r * 3
+    const py = y + (rnd() - 0.5) * r * 3
+    for (const [size, alpha] of [[0.22, 0.12], [0.07, 0.75]] as const) {
+      g.globalAlpha = alpha
+      g.beginPath()
+      g.arc(px, py, r * size, 0, Math.PI * 2)
+      g.fill()
+    }
+  }
+  g.globalAlpha = 1
+}
+
+/** A whale far off: a shape and no more. */
+function whale(g: Ctx, x: number, y: number, r: number, left: boolean, color: string): void {
+  g.save()
+  g.translate(x, y)
+  g.scale(left ? -1 : 1, 1)
+  g.globalAlpha = 0.4
+  g.fillStyle = color
+  g.beginPath()
+  g.moveTo(r * 1.1, 0)
+  g.bezierCurveTo(r * 1, -r * 0.55, -r * 0.2, -r * 0.5, -r * 1, -r * 0.05)
+  g.quadraticCurveTo(-r * 1.25, -r * 0.4, -r * 1.55, -r * 0.35)
+  g.quadraticCurveTo(-r * 1.35, 0, -r * 1.5, r * 0.25)
+  g.quadraticCurveTo(-r * 1.2, r * 0.25, -r * 0.95, r * 0.08)
+  g.bezierCurveTo(-r * 0.2, r * 0.45, r * 0.9, r * 0.5, r * 1.1, 0)
+  g.fill()
+  g.beginPath()
+  g.moveTo(r * 0.35, r * 0.25)
+  g.quadraticCurveTo(r * 0.1, r * 0.75, -r * 0.25, r * 0.7)
+  g.quadraticCurveTo(-r * 0.05, r * 0.4, 0, r * 0.25)
+  g.fill()
+  g.restore()
 }
 
 /** The pool: rim, sand, grooves and rocks, in device pixels. */

@@ -6,11 +6,12 @@
 import type { Arena } from "../sim/arenas.ts"
 import { dashRange, type Intent } from "../sim/bots.ts"
 import { RIVALS } from "../sim/cast.ts"
-import { BASE_SPEED, CHARGE_FULL, type Critter, GOLD, hopping, inPlay, JAM_R, JAM_TICKS, type Piece, STAR, score, type State, standings, windy } from "../sim/sim.ts"
-import { colorsOf, drawCritter, drawTopper, JellySprites, type Layer, layerHeight, layerWidth, type Look, type Pose, shadow, star, towerLayers } from "./art.ts"
+import { BASE_SPEED, CHARGE_FULL, type Critter, GOLD, hopping, inPlay, JAM_R, JAM_TICKS, OUT_TICKS, type Piece, PUFF_R, STAR, score, type State, standings, windy } from "../sim/sim.ts"
+import { colorsOf, drawCritter, drawTopper, JellySprites, type Layer, layerHeight, layerWidth, type Look, type Pose, restPose, shadow, star, towerLayers } from "./art.ts"
 import { Crowd } from "./crowd.ts"
 import type { Fx } from "./fx.ts"
 import { drawFloor, type Floor, makeFloor, outline } from "./scenery.ts"
+import { words } from "./lines.ts"
 import { ellipseAt } from "./theme.ts"
 import { project, TILT, toAxes, type View } from "./view.ts"
 
@@ -198,11 +199,13 @@ export class Renderer {
     for (const [i, o] of arena.obstacles.entries()) items.push({ depth: depth(o.x, o.y), draw: () => this.obstacle(g, scene, o, this.bumped.get(i) ?? 0) })
     for (const p of state.ps) if (p.wash === 0) items.push({ depth: depth(p.x, p.y), draw: () => this.piece(g, scene, p) })
     for (const c of state.cs) if (inPlay(c)) items.push({ depth: depth(c.x, c.y) + 0.01, draw: () => this.critter(g, scene, c) })
+    for (const c of state.cs) if (c.gone && c.ghost && state.tick - c.goneAt >= OUT_TICKS) items.push({ depth: depth(c.x, c.y) + 2, draw: () => this.bubble(g, scene, c) })
     for (const f of this.fallers) items.push({ depth: depth(f.x + f.nx * 2, f.y + f.ny * 2), draw: () => this.faller(g, scene, f) })
     crowd.items(view, scene.time, scene.calm, (d, draw) => items.push({ depth: d, draw }))
     items.sort((a, b) => a.depth - b.depth)
     for (const it of items) it.draw()
 
+    this.showThrough(g, scene)
     if (arena.spoon > 0) this.spoon(g, view, state, arena)
     crowd.air(view, scene.time, scene.calm)
     this.starBeam(g, scene)
@@ -212,9 +215,10 @@ export class Renderer {
       crowd.darkness(view, lights, scene.time, scene.calm, this.ratio)
     }
     this.drawFlyers(g, scene)
+    // The faces at the edge go under the names and numbers: a number is never covered.
+    if (scene.hasChild) this.pointers(g, scene, leader?.id ?? -1)
     this.overheads(g, scene)
     fx.drawAir(g, view)
-    if (scene.hasChild) this.pointers(g, scene, leader?.id ?? -1)
   }
 
   /** How high a critter's tower stood last frame, in metres: where to put a word over it. */
@@ -544,6 +548,64 @@ export class Renderer {
     g.lineTo(px - s * 1.05, py)
     g.closePath()
     g.fill()
+  }
+
+  /** In a crowd, the child's critter shows faintly through whoever stands in front of it: it is never lost. */
+  private showThrough(g: CanvasRenderingContext2D, scene: Scene): void {
+    const { state, view } = scene
+    const me = scene.hasChild ? state.cs[scene.child] : undefined
+    if (!me || !inPlay(me)) return
+    const [mx, my] = project(view, me.x, me.y)
+    const r = me.r * view.scale
+    const hidden = state.cs.some((c) => {
+      if (c === me || !inPlay(c)) return false
+      const [px, py] = project(view, c.x, c.y)
+      const tall = (2.4 * c.r + c.stack.length * 0.12) * view.scale
+      return py > my && Math.abs(px - mx) < r + c.r * view.scale * 0.6 && py - tall < my - r * 0.4
+    })
+    if (!hidden) return
+    g.save()
+    g.globalAlpha = 0.5
+    const look = scene.looks[me.id] as Look
+    drawCritter(g, look, { ...restPose(scene.time), mood: me.dizzy > 0 ? "dizzy" : me.charge > 0 ? "fierce" : "happy", face: toAxes(view.turned, me.fx, me.fy)[0], charge: Math.min(1, me.charge / CHARGE_FULL) }, mx, my, r)
+    g.restore()
+  }
+
+  /** The child, out of Splash Out: afloat in a bubble, swelling as it draws breath. */
+  private bubble(g: CanvasRenderingContext2D, scene: Scene, c: Critter): void {
+    const { view, time } = scene
+    const s = view.scale
+    const bob = scene.calm ? 0 : Math.sin(time * 2.4) * 0.12
+    const [px, py] = project(view, c.x, c.y, 1.3 + bob)
+    const [sx, sy] = project(view, c.x, c.y)
+    const t = Math.min(1, c.charge / CHARGE_FULL)
+    const r = c.r * s
+    shadow(g, sx, sy, r * 0.9, 0.16)
+    g.save()
+    g.globalAlpha = 0.85
+    drawCritter(g, scene.looks[c.id] as Look, { ...restPose(time), mood: c.cool > 25 ? "proud" : "happy", squash: -t * 0.12, lookX: toAxes(view.turned, c.vx, c.vy)[0] / 6 }, px, py + r * 0.8, r * 0.8, false)
+    g.restore()
+    const rr = r * (1.35 + t * 0.3)
+    g.fillStyle = "rgba(200,238,255,0.22)"
+    ellipseAt(g, px, py, rr, rr * (scene.calm ? 1 : 1 + Math.sin(time * 5) * 0.03))
+    g.fill()
+    g.strokeStyle = "rgba(255,255,255,0.95)"
+    g.lineWidth = Math.max(2.5, s * 0.07)
+    g.stroke()
+    g.strokeStyle = "rgba(60,120,180,0.55)"
+    g.lineWidth = Math.max(1, s * 0.025)
+    ellipseAt(g, px, py, rr * 1.05, rr * 1.05)
+    g.stroke()
+    g.fillStyle = "rgba(255,255,255,0.8)"
+    ellipseAt(g, px - rr * 0.42, py - rr * 0.48, rr * 0.2, rr * 0.11, -0.7)
+    g.fill()
+    if (t > 0.15) {
+      // How far the puff will reach.
+      g.strokeStyle = `rgba(216,243,255,${0.4 + 0.5 * t})`
+      g.lineWidth = Math.max(2, s * 0.08)
+      ellipseAt(g, sx, sy, PUFF_R * s * t, PUFF_R * s * t * TILT)
+      g.stroke()
+    }
   }
 
   // ─── Things that stand ─────────────────────────────────────────────────────
@@ -946,10 +1008,10 @@ export class Renderer {
           fx.burst("drop", ex, ey, 0.2, 30, ["#bfe6ff", "#ffffff", "#5fb6ff"], 4.5, 7.5)
           fx.ring(ex, ey, 0.4, 5, "#ffffff", 0.7, 3)
           fx.ring(ex, ey, 0.2, 3, "#bfe6ff", 1, 2)
-          fx.word("SPLASH!", ex, ey, 1.8, "#ffffff", true, 1.1)
+          fx.word(words.draw("splash"), ex, ey, 1.8, "#ffffff", true, 1.1)
         } else {
           fx.burst("dust", ex, ey, -0.5, 16, ["#ffffff", "#e6eeff"], 3, 1)
-          fx.word("WHOOSH!", ex, ey, 1.2, "#ffffff", true, 1)
+          fx.word(words.draw("fall"), ex, ey, 1.2, "#ffffff", true, 1)
         }
       }
       this.crowd?.react(ex, ey, 1, 10)
@@ -1149,12 +1211,22 @@ export class Renderer {
   private pointers(g: CanvasRenderingContext2D, scene: Scene, lead: number): void {
     const { state, view } = scene
     const pad = 24
+    const put: [number, number][] = []
     for (const c of state.cs) {
       if (!inPlay(c) || c.id === scene.child) continue
       const [px, py] = project(view, c.x, c.y, 0.6)
-      if (px > 0 && px < view.width && py > scene.ceiling && py < view.height) continue
-      const x = Math.max(pad, Math.min(view.width - pad, px))
-      const y = Math.max(scene.ceiling + pad + 6, Math.min(view.height - pad, py))
+      // Its feet in view (its name and number with them): no need to point at it.
+      const feet = project(view, c.x, c.y)[1]
+      if (px > 0 && px < view.width && feet > scene.ceiling && py < view.height) continue
+      let x = Math.max(pad, Math.min(view.width - pad, px))
+      let y = Math.max(scene.ceiling + pad + 6, Math.min(view.height - pad, py))
+      // Two the same way stand side by side, along the edge they are on.
+      const side = x <= pad || x >= view.width - pad
+      for (let tries = 0; tries < 6 && put.some(([qx, qy]) => Math.hypot(qx - x, qy - y) < 29); tries++) {
+        if (side) y = y > view.height / 2 ? y - 15 : y + 15
+        else x = x > view.width / 2 ? x - 15 : x + 15
+      }
+      put.push([x, y])
       const ang = Math.atan2(py - y, px - x)
       const col = colorsOf(scene.looks[c.id] as Look)
       const r = 13

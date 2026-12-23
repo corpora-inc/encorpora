@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "id": "starter",
+  "version": "0.1.0",
+  "title": "Starter",
+  "pitch": {
+    "child": "A light comes on. Press it before it goes out.",
+    "adult": "Short rounds of looking and pressing."
+  },
+  "play": "levels",
+  "categories": ["action"],
+  "bands": ["k-2", "3-5"],
+  "math": false,
+  "contentNotes": [],
+  "roundSeconds": 30,
+  "inputs": { "touch": true, "mouse": true, "keyboard": true },
+  "saves": true,
+  "multiplayer": "none",
+  "stage": "internal",
+  "orientation": "any",
+  "problems": ["chest"],
+  "skus": {
+    "lamp-moon": { "price": 60 },
+    "lamp-ember": { "price": 90 },
+    "lamp-comet": { "price": 120 }
+  },
+  "awards": {},
+  "events": {
+    "round-over": {
+      "level": { "type": "integer", "min": 1, "max": 99 },
+      "stars": { "type": "integer", "min": 0, "max": 3 }
+    },
+    "offer": {
+      "reason": { "type": "enum", "values": ["chest"] },
+      "outcome": { "type": "enum", "values": ["correct", "incorrect", "declined"] }
+    }
+  },
+  "media": { "image": "media/card.svg" },
+  "burn": "standard",
+  "stress": false,
+  "pilot": true,
+  "bar": true
+}

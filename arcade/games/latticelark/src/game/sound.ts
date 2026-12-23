@@ -1,0 +1,189 @@
+// What the game sounds like. The music and every sound of the hand are a
+// score, First Light (arcade/parts/music/scores/latticelark.ts): a garden
+// before sunrise, and solving lets the sun up. A number put in is a string,
+// its pitch the number's, so filling a board plays a tune under the fingers.
+// Finished groups are sung by the bird, each bird in five notes of its own out
+// of the raga; the tune grows by a note for each. This file says to the score
+// what has happened, and `score` (score.ts) tells anyone else who listens. The
+// kit owns the AudioContext: suspended while paused, while sound is off, and
+// after time is up.
+
+import type { Arcade } from "../../../../kit/src/index.ts"
+import { Music } from "../../../../parts/music/index.ts"
+import { BIRDS, rung, SCORE } from "../../../../parts/music/scores/latticelark.ts"
+import type { Note } from "../core/song.ts"
+import { type Mood, ScoreSeam } from "./score.ts"
+
+type States = keyof typeof SCORE.states & string
+type Cues = keyof typeof SCORE.cues & string
+type Sounds = keyof typeof SCORE.sounds & string
+/** The score, playing: what this file asks of it. */
+export type Band = Pick<Music<States, Cues, Sounds>, "to" | "set" | "cue" | "sound" | "stop">
+
+/** One step of the score, in seconds: the bird sings on the music's own grid. */
+export const STEP = 0.25
+/** Numbers put in over this many seconds say how much is going on. */
+const LATELY = 30
+
+export class Sound {
+  readonly score = new ScoreSeam()
+  bird = "lark"
+  private band: Band | null = null
+  private readonly make: () => Band
+  /** Notes the bird has still to sing: how long until each. */
+  private song: { wait: number; readonly step: number }[] = []
+  private puts: number[] = []
+  private turn = 0
+
+  constructor(make: () => Band) {
+    this.make = make
+    this.score.listen({ mood: (now) => this.go(now) })
+  }
+  static of(arcade: Arcade): Sound {
+    return new Sound(() => Music.of(arcade, SCORE))
+  }
+
+  private go(mood: Mood): void {
+    if (mood === "end") {
+      this.song = []
+      this.band?.stop()
+      return
+    }
+    // The egg's own two moods come with their flourish, and go on to the card by themselves.
+    if (mood === "hatched" || mood === "asleep") return
+    this.band?.to(mood)
+  }
+  /** The first frame is drawn: the garden begins. */
+  begin(): void {
+    if (this.band) return
+    this.band = this.make()
+    this.go(this.score.mood)
+  }
+
+  /** Each frame: the bird's next note, and how the puzzle is going. `progress`: how full the board is, 0 to 1. */
+  step(dt: number, progress: number): void {
+    for (const n of this.song) n.wait -= dt
+    while (this.song[0] && this.song[0].wait <= 0) {
+      const n = this.song.shift() as { step: number }
+      this.band?.sound(this.voice, { degree: rung(this.voice, n.step), weight: 0.6 })
+    }
+    this.puts = this.puts.map((t) => t + dt).filter((t) => t < LATELY)
+    const glad = this.score.mood === "won" || this.score.mood === "hatched"
+    this.band?.set(glad ? { intensity: 1, progress: 1 } : { intensity: Math.min(1, this.puts.length / 8), progress })
+  }
+
+  private get voice(): Sounds {
+    return (Object.hasOwn(BIRDS, this.bird) ? this.bird : "lark") as Sounds
+  }
+
+  hush(): void {
+    this.song = []
+  }
+  /** The bird sings. Returns how long it takes, in seconds, sound on or off, so its beak keeps time. */
+  sing(notes: readonly Note[], whole: boolean, wait = 0): number {
+    const beats = notes.reduce((n, x) => n + x.beats, 0)
+    // A short tune, when it is a whole one, is given its time.
+    const beat = whole && beats <= 10 ? STEP * 2 : STEP
+    this.score.did({ act: "sing", notes, beat, wait, whole })
+    let at = wait
+    this.song = notes.map((n) => {
+      const note = { wait: at, step: n.step }
+      at += n.beats * beat
+      return note
+    })
+    return at
+  }
+  /** The puzzle's tune, for whoever listens: what there is of it, and how much is earned. */
+  grow(notes: readonly Note[] | null, sung: number): void {
+    this.score.setTune(notes ? { notes, sung, bird: this.bird } : null)
+    if (!notes) this.puts = []
+  }
+
+  /** A number put in: the number is the note. `weight`, 0 to 1: how full its fullest group now is. */
+  put(d: number, weight = 0): void {
+    this.score.did({ act: "put", digit: d, weight })
+    this.puts.push(0)
+    this.band?.sound("put", { degree: d - 1, weight: 0.5 + weight * 0.5 })
+  }
+  /** Shown how: one of a group steps forward. */
+  roll(d: number, at: number): void {
+    this.score.did({ act: "roll", digit: d, at })
+    this.band?.sound("roll", { degree: d - 1 })
+  }
+  pencil(on: boolean): void {
+    this.score.did({ act: "pencil", on })
+    this.band?.sound(on ? "pencil" : "rub")
+  }
+  choose(): void {
+    this.score.did({ act: "choose" })
+    this.band?.sound("choose")
+  }
+  erase(d = 1): void {
+    this.score.did({ act: "erase", digit: d })
+    this.band?.sound("erase", { degree: Math.max(0, d - 1) })
+  }
+  undo(d = 1, redo = false): void {
+    this.score.did({ act: redo ? "redo" : "undo", digit: d })
+    this.band?.sound(redo ? "redo" : "undo", { degree: Math.max(0, d - 1) })
+  }
+  /** Two of a number meet. */
+  clash(d = 1): void {
+    this.score.did({ act: "clash", digit: d })
+    this.band?.sound("clash", { degree: d - 1 })
+  }
+  no(): void {
+    this.score.did({ act: "no" })
+    this.band?.sound("no")
+  }
+  /** Petals open. */
+  bloom(count: number): void {
+    this.score.did({ act: "bloom", count })
+    this.band?.sound("bloom", { degree: count - 1, weight: Math.min(1, count / 3) })
+  }
+  /** The last square: the sun is up. */
+  won(): void {
+    this.score.did({ act: "won" })
+    this.band?.cue("won")
+  }
+  digitDone(d: number): void {
+    this.score.did({ act: "number", digit: d })
+    this.band?.sound("number", { degree: d - 1 })
+  }
+  look(): void {
+    this.score.did({ act: "look" })
+    this.band?.sound("look", { degree: this.turn++ % 3 })
+  }
+  why(): void {
+    this.score.did({ act: "why" })
+    this.band?.sound("why", { degree: this.turn++ % 3 })
+  }
+  /** Something bought and worn. */
+  good(): void {
+    this.score.did({ act: "good" })
+    this.band?.cue("good")
+  }
+  /** The egg opens. */
+  hatched(): void {
+    this.score.did({ act: "crack" })
+    this.band?.sound("crack")
+    this.band?.cue("hatched")
+  }
+  /** The egg sleeps on. */
+  soft(): void {
+    this.score.did({ act: "asleep" })
+    this.band?.cue("asleep")
+  }
+  /** Someone new in the garden. */
+  visitor(): void {
+    this.score.did({ act: "visitor" })
+    this.band?.cue("visitor")
+  }
+  click(): void {
+    this.score.did({ act: "click" })
+    this.band?.sound("click")
+  }
+  start(): void {
+    this.score.did({ act: "start" })
+    this.band?.cue("start")
+  }
+}

@@ -37,6 +37,7 @@ const PIECE_ARITY: Record<Piece[0], [number, number]> = {
   spring: [2, 2],
   boost: [1, 1],
   checkpoint: [0, 0],
+  flipgate: [0, 0],
   finish: [0, 0],
 }
 
@@ -92,6 +93,11 @@ export function trackOf(level: LevelRef): Track {
     tracks.set(level.index, track)
   }
   return track
+}
+
+/** Let go of a track built for a level that is over (the wild canyons never end). */
+export function forgetTrack(level: LevelRef): void {
+  tracks.delete(level.index)
 }
 
 export function levelAt(index: number): LevelRef {

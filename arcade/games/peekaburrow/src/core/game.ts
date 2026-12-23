@@ -7,8 +7,8 @@
 // is never a slip, so luck does not decide the daisies. A glimpse (the good
 // morning at the start, Nod's yawn, a gust) does not count as having looked.
 
-import { choose, type Near, type Pic, type SetId, shuffle } from "./pictures.ts"
-import { Rng } from "./rng.ts"
+import { choose, type Near, type Pic, type SetId } from "./pictures.ts"
+import { Rng } from "../../../../parts/rng/index.ts"
 
 export type Twists = {
   /** After every so many turns, doors trade places: two of them, or three in a ring. */
@@ -36,6 +36,8 @@ export type Setup = {
   readonly versus: boolean
   /** By moonlight daisies ask for more: fewer slips are let by. */
   readonly strict?: boolean
+  /** The picture this hill is named for, by its place in the set: always one of those dealt. */
+  readonly star?: number
 }
 
 /** What the hill does after a turn. */
@@ -74,6 +76,24 @@ export type GameData = {
   dry: number
   helped: number
   rng: number
+  /** Times Nod was woken. */
+  woken?: number
+  /** Every door was shown again, on coming back. */
+  looked?: boolean
+  /** Which card the child last saw at each cell, where a trade of places was not yet shown. */
+  shown?: number[]
+}
+
+/** A kept game, if it is whole: every door somewhere, each in play or home. Whether it fits its hill, `restore` says. */
+export function readGame(v: unknown): GameData | null {
+  if (typeof v !== "object" || v === null || Array.isArray(v)) return null
+  const d = v as Record<string, unknown>
+  const at = d["at"]
+  const n = Array.isArray(at) ? at.length : 0
+  const whole = (x: unknown, max: number): x is number[] => Array.isArray(x) && x.length === n && x.every((i) => Number.isInteger(i) && i >= 0 && i <= max)
+  if (n === 0 || !whole(at, n - 1) || !whole(d["done"], 2) || !whole(d["seen"], 1)) return null
+  const { shown, ...game } = d
+  return { ...game, ...(whole(shown, n - 1) && new Set(shown).size === n ? { shown } : {}) } as GameData
 }
 
 /** Matches Nod sleeps through before he can be woken again. */
@@ -101,6 +121,10 @@ export class Game {
   relit = false
   /** Matches until Nod can be woken: 0 is awake enough. */
   naps = 0
+  /** Times Nod was woken on this hill. */
+  woken = 0
+  /** Come back to on another day, when every door is shown again: fair, and not from memory alone. */
+  looked = false
   /** Turns since the last match. */
   dry = 0
   /** How much the wind helps: up with each kind gust, down with each match. More, and it comes sooner, then holds the doors open. */
@@ -116,9 +140,10 @@ export class Game {
     this.rng = new Rng(setup.seed)
     const kinds = setup.cells / setup.group
     const pics = choose(setup.set, kinds, setup.near, this.rng, setup.twists.shadow === true)
+    if (setup.star !== undefined && !pics.some((p) => p.i === setup.star)) pics[0] = { ...(pics[0] as Pic), i: setup.star }
     this.pics = Array.from({ length: setup.cells }, (_, c) => pics[Math.floor(c / setup.group)] as Pic)
     this.mateOf = Array.from({ length: setup.cells }, (_, c) => Math.floor(c / setup.group))
-    this.cardAt = shuffle(Array.from({ length: setup.cells }, (_, c) => c), this.rng)
+    this.cardAt = this.rng.shuffle(Array.from({ length: setup.cells }, (_, c) => c))
     this.at = new Array<number>(setup.cells).fill(0)
     this.cardAt.forEach((card, cell) => {
       this.at[card] = cell
@@ -202,7 +227,7 @@ export class Game {
     const free = () => this.closed().filter((c) => !just.includes(c))
     if (swap && this.turns % swap.every === 0) {
       // Doors already looked behind, if there are any: a swap no one could notice is no fun.
-      const list = shuffle(free(), this.rng).sort((a, b) => Number(this.seen[b]) - Number(this.seen[a]))
+      const list = this.rng.shuffle(free()).sort((a, b) => Number(this.seen[b]) - Number(this.seen[a]))
       if (list.length > swap.size) {
         const ring = list.slice(0, swap.size)
         const cells = ring.map((c) => this.at[c] as number)
@@ -224,7 +249,7 @@ export class Game {
       if (stay) this.held = cards
       out.push(stay ? { kind: "gust", cards, stay } : { kind: "gust", cards })
     } else if (gust && this.turns % gust === 0) {
-      const list = shuffle(free(), this.rng)
+      const list = this.rng.shuffle(free())
       if (list.length > 3) out.push({ kind: "gust", cards: list.slice(0, 2) })
     }
     return out
@@ -237,7 +262,7 @@ export class Game {
   /** Nod yawns and four doors blow open: always a whole pair among them, the open door's mate first. */
   wake(): number[] {
     if (!this.canWake) return []
-    const closed = shuffle(this.closed(), this.rng)
+    const closed = this.rng.shuffle(this.closed())
     const first = this.open[0]
     const kind = first !== undefined ? (this.mateOf[first] as number) : (this.mateOf[closed[0] as number] as number)
     const show = closed.filter((c) => this.mateOf[c] === kind)
@@ -246,7 +271,8 @@ export class Game {
       if (!show.includes(c)) show.push(c)
     }
     this.naps = NAP
-    return shuffle(show, this.rng)
+    this.woken += 1
+    return this.rng.shuffle(show)
   }
 
   /** Lanterns out, and then lit again: the walk goes on. */
@@ -274,7 +300,14 @@ export class Game {
       dry: this.dry,
       helped: this.helped,
       rng: this.rng.state,
+      woken: this.woken,
+      looked: this.looked,
     }
+  }
+
+  /** Another day, or another game since: what was seen then is not held against anyone now. */
+  forget(): void {
+    this.seen.fill(false)
   }
 
   /** Put a kept game back. False, and nothing changed, if it does not fit this hill. */
@@ -310,6 +343,8 @@ export class Game {
     this.dry = int(d["dry"])
     this.helped = Math.min(3, int(d["helped"]))
     this.held = []
+    this.woken = int(d["woken"])
+    this.looked = d["looked"] === true
     this.rng.state = int(d["rng"]) >>> 0
     this.open = []
     this.over = null

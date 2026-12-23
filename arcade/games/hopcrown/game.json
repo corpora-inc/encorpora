@@ -1,0 +1,215 @@
+{
+  "schema": 1,
+  "id": "hopcrown",
+  "version": "0.1.0",
+  "title": "Hopcrown",
+  "pitch": {
+    "child": "Hop your frogs over theirs and cross the pond to win a crown!",
+    "adult": "Checkers with frogs on lily pads: eight rivals from gentle to very strong, nine ponds with their own rules, 64 puzzles, a daily one, and an endless river run."
+  },
+  "play": "rounds",
+  "categories": [
+    "strategy",
+    "puzzle",
+    "calm"
+  ],
+  "bands": [
+    "k-2",
+    "3-5",
+    "6-8",
+    "9-12"
+  ],
+  "math": false,
+  "contentNotes": [],
+  "roundSeconds": 180,
+  "inputs": {
+    "touch": true,
+    "mouse": true,
+    "keyboard": true
+  },
+  "saves": true,
+  "multiplayer": "none",
+  "stage": "internal",
+  "orientation": "any",
+  "problems": [
+    "chest"
+  ],
+  "skus": {
+    "frog-lemon": {
+      "price": 150
+    },
+    "frog-berry": {
+      "price": 180
+    },
+    "frog-tomato": {
+      "price": 200
+    },
+    "frog-milk": {
+      "price": 250
+    },
+    "frog-sky": {
+      "price": 250
+    },
+    "frog-wood": {
+      "price": 250
+    },
+    "frog-redeye": {
+      "price": 300
+    },
+    "frog-moor": {
+      "price": 400
+    },
+    "frog-moss": {
+      "price": 450
+    },
+    "frog-glass": {
+      "price": 600
+    },
+    "frog-moon": {
+      "price": 1200
+    },
+    "pond-lotus": {
+      "price": 200
+    },
+    "pond-rain": {
+      "price": 250
+    },
+    "pond-maple": {
+      "price": 300
+    },
+    "pond-spring": {
+      "price": 400
+    },
+    "pond-snow": {
+      "price": 500
+    },
+    "pond-aurora": {
+      "price": 1000
+    },
+    "crown-daisy": {
+      "price": 100
+    },
+    "crown-leafy": {
+      "price": 100
+    },
+    "crown-acorn": {
+      "price": 120
+    },
+    "crown-toadstool": {
+      "price": 120
+    },
+    "crown-shell": {
+      "price": 200
+    },
+    "crown-star": {
+      "price": 250
+    },
+    "crown-crescent": {
+      "price": 500
+    },
+    "crown-sun": {
+      "price": 1200
+    },
+    "frog-horned": {
+      "price": 300
+    },
+    "frog-flyer": {
+      "price": 350
+    },
+    "frog-rainy": {
+      "price": 350
+    },
+    "pond-dusk": {
+      "price": 350
+    },
+    "pond-bamboo": {
+      "price": 400
+    },
+    "crown-boat": {
+      "price": 120
+    },
+    "crown-bluebell": {
+      "price": 200
+    }
+  },
+  "awards": {},
+  "events": {
+    "game": {
+      "pond": {
+        "type": "enum",
+        "values": [
+          "little",
+          "classic",
+          "dash",
+          "leaps",
+          "topsy",
+          "boulder",
+          "whirl",
+          "puddle",
+          "islets"
+        ]
+      },
+      "rival": {
+        "type": "integer",
+        "min": 1,
+        "max": 8
+      },
+      "result": {
+        "type": "enum",
+        "values": [
+          "won",
+          "drawn",
+          "lost"
+        ]
+      },
+      "moves": {
+        "type": "integer",
+        "min": 0,
+        "max": 999
+      }
+    },
+    "upstream": {
+      "bends": {
+        "type": "integer",
+        "min": 0,
+        "max": 9999
+      }
+    },
+    "puzzle": {
+      "place": {
+        "type": "integer",
+        "min": 0,
+        "max": 64
+      },
+      "misses": {
+        "type": "integer",
+        "min": 0,
+        "max": 99
+      }
+    },
+    "offer": {
+      "reason": {
+        "type": "enum",
+        "values": [
+          "chest"
+        ]
+      },
+      "outcome": {
+        "type": "enum",
+        "values": [
+          "correct",
+          "incorrect",
+          "declined",
+          "unavailable"
+        ]
+      }
+    }
+  },
+  "stress": true,
+  "media": {
+    "image": "media/card.webp"
+  },
+  "burn": "standard",
+  "pilot": true,
+  "music": true
+}

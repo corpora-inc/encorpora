@@ -1,0 +1,99 @@
+// No dead ends: wherever a child stops, the pedals move the buggy or it goes
+// back by itself. And the ground is built once, left to right.
+
+import assert from "node:assert/strict"
+import { test } from "node:test"
+
+import { Camera } from "./game/camera.ts"
+import { LEVELS, type LevelRef, trackOf } from "./levels.ts"
+import { BACK, createSim, GAS, type Sim, step, TICK_HZ } from "./sim/sim.ts"
+import { VEHICLES, type Vehicle } from "./sim/vehicles.ts"
+
+const scout = VEHICLES[0] as Vehicle
+
+/** Hold gas to `x`, then roll on at `speed` with no pedal until the buggy settles. */
+function rest(level: LevelRef, x: number, speed: number): Sim | null {
+  const sim = createSim(trackOf(level), scout, { openGates: true })
+  while (sim.status !== "finished" && sim.chassis.x < x) step(sim, GAS)
+  if (sim.status !== "running" || sim.wheelAir > 0) return null
+  const now = Math.sqrt(sim.chassis.vx ** 2 + sim.chassis.vy ** 2) || 1
+  for (const b of [sim.chassis, ...sim.wheels]) {
+    b.vx *= speed / now
+    b.vy *= speed / now
+    b.w *= speed / now
+  }
+  sim.boost = 0
+  for (let t = 0; t < 3 * TICK_HZ; t++) step(sim, 0)
+  return sim.status === "running" ? sim : null
+}
+
+/** Whether these pedals move the buggy on from where it rests, or send it back. */
+function leaves(sim: Sim, pedal: (tick: number) => number, seconds: number, metres: number): boolean {
+  const from = sim.chassis.x
+  const crashes = sim.stats.crashes
+  for (let t = 0; t < seconds * TICK_HZ; t++) {
+    step(sim, pedal(t))
+    if (sim.status !== "running" || sim.stats.crashes > crashes || Math.abs(sim.chassis.x - from) > metres) return true
+  }
+  return false
+}
+
+test("a buggy stopped on the edge of a jump is never stuck there", () => {
+  let rested = 0
+  for (const level of LEVELS) {
+    for (const f of trackOf(level).features) {
+      if (f.kind !== "gap") continue
+      for (let speed = 7; speed <= 9; speed++) {
+        const sim = rest(level, f.x - 6, speed)
+        if (!sim) continue
+        rested++
+        assert.ok(leaves(sim, () => GAS, 3, 1), `level ${level.number}, gap at ${f.x}, rolled at ${speed} m/s: stuck at ${sim.chassis.x.toFixed(1)}`)
+      }
+    }
+  }
+  assert.ok(rested > 40, `only ${rested} buggies came to rest near an edge`)
+})
+
+test("a buggy stopped anywhere on the ice gets on, or goes back", () => {
+  for (const level of LEVELS.filter((l) => l.number === 9 || l.number === 10)) {
+    const end = trackOf(level).finishX
+    for (let x = 20; x < end; x += 12) {
+      const sim = rest(level, x, 0)
+      if (!sim) continue
+      assert.ok(leaves(sim, (t) => (t % 300 < 90 ? BACK : GAS), 40, 25), `level ${level.number}: stopped at ${x}, still at ${sim.chassis.x.toFixed(1)}`)
+    }
+  }
+})
+
+test("the ground never doubles back", () => {
+  for (const level of LEVELS) {
+    for (const chain of trackOf(level).chains) {
+      if (chain.kind !== "ground") continue
+      for (let i = 2; i < chain.points.length; i += 2) assert.ok((chain.points[i] as number) >= (chain.points[i - 2] as number), `level ${level.number} at ${chain.points[i]}`)
+    }
+  }
+})
+
+test("the buggy stays in the frame, with or without reduced motion", () => {
+  for (const calm of [false, true]) {
+    for (const [width, height] of [[390, 844], [320, 568], [768, 1024], [1280, 800], [832, 340]] as const) {
+      const frame = { width, height, safeTop: 0, safeBottom: height > width ? Math.min(110, height * 0.13) : 70 }
+      for (const level of LEVELS.filter((l) => l.slot % 4 === 1)) {
+        const track = trackOf(level)
+        const sim = createSim(track, scout, { openGates: true })
+        const camera = new Camera()
+        camera.calm = calm
+        camera.snap(sim.chassis.x, sim.chassis.y, frame)
+        while (sim.status !== "finished") {
+          step(sim, GAS)
+          step(sim, GAS)
+          const ch = sim.chassis
+          const next = track.features.find((f) => f.to && f.to.x >= ch.x)
+          camera.update(1 / 60, ch.x, ch.y, ch.vx, ch.vy, frame, sim.wheelAir > 10, next?.to && next.x - ch.x < 40 ? next.to : null)
+          const left = width / 2 / camera.ppm + (ch.x - camera.x)
+          assert.ok(left > 1.4, `level ${level.number} at ${width}x${height}: ${left.toFixed(2)} m from the edge`)
+        }
+      }
+    }
+  }
+})

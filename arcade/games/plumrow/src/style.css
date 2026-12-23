@@ -138,6 +138,15 @@ button:disabled {
 .primary:disabled {
   opacity: 0.5;
 }
+/* A press heard before the save has come. */
+#app.waiting .play {
+  animation: wait 700ms ease-in-out infinite alternate;
+}
+@keyframes wait {
+  to {
+    opacity: 0.55;
+  }
+}
 .secondary {
   background: var(--well);
   box-shadow:
@@ -398,11 +407,21 @@ button:not(:disabled):active {
 }
 .pips {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   gap: 4px;
   margin-top: 4px;
 }
+:root[data-scheme="dark"] .number-ask:not(:empty),
+:root[data-scheme="dark"] .sign .pips {
+  background: rgba(255, 243, 225, 0.24);
+  border-radius: 9px;
+  padding: 0 3px;
+}
 .sign.no {
+  animation: no 360ms ease-out;
+}
+.shut {
   animation: no 360ms ease-out;
 }
 @keyframes no {
@@ -522,7 +541,7 @@ button:not(:disabled):active {
   padding: 0 clamp(10px, 2.6vmin, 22px);
   font-size: 16px;
 }
-.tab:disabled {
+.tab[aria-disabled="true"] {
   opacity: 0.6;
 }
 .tab.on {
@@ -964,7 +983,7 @@ button:not(:disabled):active {
   background: var(--well);
   box-shadow: 0 0 0 2px var(--edge) inset;
 }
-.twist:disabled > canvas {
+.twist[aria-disabled="true"] > canvas {
   opacity: 0.35;
 }
 .twist.on {
@@ -986,6 +1005,9 @@ button:not(:disabled):active {
   display: grid;
   place-items: center;
   background: #4f9b3f;
+}
+.twist-won.gold {
+  background: #b9770e;
 }
 .twist-about {
   min-height: 2.4em;
@@ -1130,6 +1152,10 @@ button:not(:disabled):active {
 .number-ask {
   font-size: 13px;
   line-height: 16px;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   color: var(--soft);
 }
 .number.got {

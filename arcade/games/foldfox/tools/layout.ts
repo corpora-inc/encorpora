@@ -271,6 +271,8 @@ async function main(): Promise<void> {
     await game().waitForSelector(".screen.missions")
     await sweep("missions")
     await page.keyboard.press("Escape")
+    // A card just up takes no press for a moment: that is the end of a double tap.
+    await page.waitForTimeout(400)
 
     await game().click(".title-row .tile:nth-child(2)")
     await game().waitForSelector(".screen.wardrobe")
@@ -281,6 +283,26 @@ async function main(): Promise<void> {
       await sweep(`wardrobe ${label.toLowerCase()}`)
     }
     await page.keyboard.press("Escape")
+    // A card just up takes no press for a moment: that is the end of a double tap.
+    await page.waitForTimeout(400)
+
+    /**
+     * Let the run go on until a screen comes. A sheet across the road waits for
+     * the child for as long as they like, so it is folded the way the hint shows.
+     */
+    const runTo = async (selector: string) => {
+      for (const end = Date.now() + 60_000; Date.now() < end; ) {
+        const there = await game().evaluate((wanted: string) => {
+          const way = document.querySelector(".hint.folding:not([hidden])")?.classList
+          const key = way?.contains("left") ? "ArrowLeft" : way?.contains("right") ? "ArrowRight" : way?.contains("up") ? "ArrowUp" : way?.contains("down") ? "ArrowDown" : null
+          if (key) window.dispatchEvent(new KeyboardEvent("keydown", { key }))
+          return document.querySelector(wanted) !== null
+        }, selector)
+        if (there) break
+        await page.waitForTimeout(200)
+      }
+      await game().waitForSelector(selector, { timeout: 5_000 })
+    }
 
     // A run, not steered: the first thing in the way ends it.
     await game().click(".screen.title .play")
@@ -289,7 +311,7 @@ async function main(): Promise<void> {
     await host$("pause()")
     await sweep("run, paused")
     await host$("resume()")
-    await game().waitForSelector(".screen.revive .carry", { timeout: 60_000 })
+    await runTo(".screen.revive .carry")
     await host$("pause()")
     await sweep("carry on?")
     await host$("resume()")
@@ -303,7 +325,7 @@ async function main(): Promise<void> {
     await sweep("countdown")
     await host$("resume()")
 
-    await game().waitForSelector(".result-card .offer", { timeout: 60_000 })
+    await runTo(".result-card .offer")
     await sweep("results, gift")
 
     await host$("timeUp()")

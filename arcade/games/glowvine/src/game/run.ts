@@ -3,37 +3,47 @@
 // sparks, squash, a shake, a note), keeps the camera, and draws.
 
 import type { LevelRef } from "../levels.ts"
-import { EndlessGrower, emptyWorld } from "../sim/endless.ts"
-import { pilot, steady } from "../sim/pilot.ts"
+import { EndlessGrower, emptyWorld, type Way } from "../sim/endless.ts"
+import { learner, pilot, steady } from "../sim/pilot.ts"
 import { DT, GRAVITY, HERO_R, MIST_Y, Sim, type SimEvent } from "../sim/sim.ts"
+import { tonight } from "../sim/tonight.ts"
 import { buildWorld, type Drop } from "../sim/world.ts"
 import type { Backdrop } from "./backdrop.ts"
 import { Camera, type Frame } from "./camera.ts"
 import { type HeroLook, type Pose, restPose } from "./hero.ts"
-import { P, Particles } from "./particles.ts"
+import { Caller } from "./calls.ts"
+import { P, type ParticleKind, Particles } from "./particles.ts"
 import { type HeroDraw, render } from "./render.ts"
-import type { Sound } from "./sound.ts"
-import { type Glow, type Look, PALETTES, type Palette } from "./theme.ts"
+import { type Sound, stepOf } from "./sound.ts"
+import { type Glow, type Look, PALETTES, type Palette, type Trail, TRAILS } from "./theme.ts"
 
 export type RunKind =
   | { readonly kind: "level"; readonly level: LevelRef }
-  | { readonly kind: "endless"; readonly seed: number }
+  | { readonly kind: "endless"; readonly seed: number; /** The places flown through, in turn, and the ways to swing met so far. */ readonly places: readonly Look[]; readonly ways: readonly Way[] }
+  /** Tonight's garden. */
+  | { readonly kind: "night"; readonly day: string; readonly look: Look; readonly ways: readonly Way[] }
   /** The flight behind the title and menus: the pilot plays, nothing counts. */
   | { readonly kind: "attract"; readonly seed: number; readonly look: Look }
   /** The stress check: endless at its hardest, the pilot flying, particles full. */
   | { readonly kind: "stress"; readonly seed: number }
 
 export type RunHooks = {
+  /** The lantern is reached. */
+  onArrive(run: Run): void
+  /** The arrival has been seen: time for the card. */
   onFinish(run: Run): void
   /** Endless: Bobbin fell; the run waits for `revive()` or its end. */
   onFall(run: Run): void
   onDrop(drop: Drop): void
   onBerry(count: number): void
   onCall(text: string, big: boolean): void
-  onCheckpoint(): void
+  /** Bobbin fell. */
+  onPop(run: Run): void
+  /** A lily pad reached. */
+  onCheckpoint(run: Run): void
 }
 
-export const noHooks: RunHooks = { onFinish() {}, onFall() {}, onDrop() {}, onBerry() {}, onCall() {}, onCheckpoint() {} }
+export const noHooks: RunHooks = { onArrive() {}, onFinish() {}, onFall() {}, onDrop() {}, onBerry() {}, onCall() {}, onCheckpoint() {}, onPop() {} }
 
 export type Settings = { readonly calm: () => boolean }
 
@@ -60,6 +70,11 @@ function autopilot(sim: Sim): boolean | null {
 const STRESS_START = 1500
 /** Endless: a signpost, and a cheer, every this many metres. */
 const MILESTONE = 100
+/** Endless: metres of each place, and over how many the next comes into view. */
+export const PLACE_LONG = 300
+const PLACE_BLEND = 26
+
+const TRAIL_KIND: Record<Trail["shape"], ParticleKind> = { dust: P.trail, petal: P.petal, leaf: P.petal, star: P.star, bubble: P.bubble, note: P.note, snow: P.shard, heart: P.heart, spark: P.spark, comet: P.star, moon: P.moonlet }
 
 export class Run {
   readonly sim: Sim
@@ -96,23 +111,39 @@ export class Run {
   private finishedAt = -1
   private bubble = 0
   private trailColor = 0
+  private readonly trail: Trail
+  private readonly caller = new Caller()
+  private readonly places: readonly Look[]
+  /** The step of the tune each catch played: the flight, as a song. `sweet`: it answered a sweet release. */
+  readonly song: { step: number; sweet: number }[] = []
+  private lastQuality: 0 | 1 | 2 = 0
+  private self: ((sim: Sim) => boolean) | null = null
+  /** At the lantern: how far the arrival has played, 0..1. */
+  arrival = 0
+  /** Metres the lantern has risen with Bobbin in it. */
+  private lift = 0
 
-  constructor(kind: RunKind, hero: HeroLook, glow: Glow, hooks: RunHooks, sound: Sound, settings: Settings) {
+  constructor(kind: RunKind, hero: HeroLook, glow: Glow, hooks: RunHooks, sound: Sound, settings: Settings, trail: Trail = TRAILS[0] as Trail) {
+    this.trail = trail
     this.kind = kind
     this.hero = hero
     this.glow = glow
     this.hooks = hooks
     this.sound = sound
     this.settings = settings
-    if (kind.kind === "level") {
+    this.places = kind.kind === "endless" && kind.places.length > 0 ? kind.places : []
+    if (kind.kind === "night") {
+      this.look = kind.look
+      this.sim = new Sim(tonight(kind.day, kind.ways), { respawn: true })
+    } else if (kind.kind === "level") {
       this.look = kind.level.worldData.look
       this.sim = new Sim(buildWorld(kind.level.data), { respawn: true })
     } else {
-      this.look = kind.kind === "attract" ? kind.look : kind.kind === "stress" ? "peaks" : "falls"
+      this.look = kind.kind === "attract" ? kind.look : kind.kind === "stress" ? "peaks" : (this.places[0] ?? "falls")
       const start = kind.kind === "stress" ? STRESS_START : kind.kind === "attract" ? 300 : 0
       const world = emptyWorld()
       if (start > 0) (world.perches[0] as { x: number }).x = start
-      const grower = new EndlessGrower(kind.seed, { startAt: start })
+      const grower = new EndlessGrower(kind.seed, { startAt: start, ...(kind.kind === "endless" ? { ways: kind.ways } : kind.kind === "stress" ? { ways: ["breezes", "snaps", "rings", "floats"] as const } : {}) })
       this.sim = new Sim(world, { respawn: false, grower })
     }
     this.origin = this.sim.world.perches[0]?.x ?? 0
@@ -134,6 +165,31 @@ export class Run {
   get status(): "ready" | "flying" | "fallen" | "done" {
     const m = this.sim.mode
     return m === "perch" && !this.sim.started ? "ready" : m === "fallen" ? "fallen" : m === "done" ? "done" : "flying"
+  }
+
+  /** Let a simulated child fly it (`settings.pilot`). */
+  flySelf(seed: number, better: boolean): void {
+    this.self = better ? steady(seed) : learner(seed)
+  }
+
+  /** The place at `x`, for Endless. */
+  private placeAt(x: number): Look {
+    const n = this.places.length
+    if (n === 0) return this.look
+    return this.places[Math.max(0, Math.floor((x - this.origin) / PLACE_LONG)) % n] as Look
+  }
+
+  private readonly paletteAt = (x: number): Palette => PALETTES[this.placeAt(x)]
+
+  /** The place Bobbin is in, and the one coming into view with how much of it is here. */
+  get scene(): { look: Look; next: Look | null; mix: number } {
+    const look = this.placeAt(this.sim.x)
+    if (this.places.length < 2) return { look, next: null, mix: 0 }
+    const into = (this.sim.x - this.origin) % PLACE_LONG
+    const left = PLACE_LONG - into
+    // Its picture is made a little before it shows, so the change never stutters.
+    if (left < PLACE_BLEND * 3) return { look, next: this.placeAt(this.sim.x + PLACE_BLEND * 3), mix: Math.max(0, 1 - left / PLACE_BLEND) }
+    return { look, next: null, mix: 0 }
   }
 
   snapCamera(frame: Frame): void {
@@ -167,7 +223,7 @@ export class Run {
       steps++
       this.px = this.sim.x
       this.py = this.sim.y
-      const press = this.piloted ? pilot(this.sim) : (autopilot(this.sim) ?? hold)
+      const press = this.piloted ? pilot(this.sim) : (autopilot(this.sim) ?? (this.self ? this.self(this.sim) : hold))
       this.sim.step(press)
       for (const e of this.sim.events) this.react(e)
       if (this.piloted && this.sim.mode === "fallen") {
@@ -180,12 +236,28 @@ export class Run {
     this.milestones()
     const k = this.acc / DT
     const hx = this.px + (this.sim.x - this.px) * k
-    const hy = this.py + (this.sim.y - this.py) * k
+    const hy = this.py + (this.sim.y - this.py) * k + this.lift
+    if (this.sim.mode === "done") {
+      this.arrival = Math.min(1, this.arrival + step / 1.2)
+      // The lantern where a card will leave it in sight: high on an upright screen, to the left on a wide one.
+      this.camera.stage = frame.height > frame.width ? [0.5, 0.27] : [0.27, 0.46]
+      // On a tall screen the lantern carries Bobbin up into the sky, the ground still in sight below.
+      const rise = this.camera.liftTo(frame, this.sim.world.finish?.y ?? 0)
+      if (calm && this.lift !== rise) {
+        // Less motion: the lantern is simply there.
+        this.lift = rise
+        this.camera.snap(frame, this.sim.x, this.sim.y + rise)
+      } else this.lift += (rise - this.lift) * Math.min(1, step * 2.4 * this.arrival)
+      if (!calm && this.particles.rand() < dt * 9) {
+        const f = this.sim.world.finish
+        if (f) this.particles.spawn(P.star, f.x + 1.6 + (this.particles.rand() - 0.5) * 7, f.y + this.lift - 3 + this.particles.rand() * 3, 0, 1.6, 1.8, 0.2, "#ffe9a0", 0)
+      }
+    }
+    if (!this.piloted) this.tellStage()
     this.camera.follow(frame, dt, hx, hy, this.sim.vx, this.sim.vy, calm)
     this.feel(dt, hx, hy)
     this.particles.update(step, GRAVITY * 0.25)
-    if (!this.piloted) this.sound.wind(this.sim.mode === "air" || this.sim.mode === "swing" ? Math.hypot(this.sim.vx, this.sim.vy) : 0)
-    if (this.finishedAt >= 0 && this.time - this.finishedAt > 1.1) {
+    if (this.finishedAt >= 0 && this.time - this.finishedAt > 1.7) {
       this.finishedAt = -1
       this.hooks.onFinish(this)
     }
@@ -196,36 +268,92 @@ export class Run {
   private drawX = 0
   private drawY = 0
 
+  /** What a score should know of the moment. */
+  private tellStage(): void {
+    const s = this.sim
+    const { stage } = this.sound
+    const length = s.world.finish?.x ?? 1200
+    const where = { look: this.placeAt(s.x), progress: Math.min(1, Math.max(0, (s.x - this.origin) / length)) }
+    if (s.mode === "done") {
+      if (this.finishedAt >= 0) stage.state("lantern", 0, where)
+    } else if (s.mode === "popped" || s.mode === "fallen") stage.state("fall", 0, where)
+    else if (s.mode === "air" && s.y < 3.5 && s.vy < -3 && s.target() === null) stage.state("danger", 0, where)
+    else if (s.sweetRun >= 3 || s.chain >= 8) stage.state("streak", Math.min(1, Math.max(s.sweetRun / 10, s.chain / 30)), where)
+    else if (this.kind.kind === "endless" && this.metres > 300) stage.state("rush", Math.min(1, this.metres / 1200), where)
+    else stage.state("calm", 0, where)
+  }
+
   /** Turn one thing that happened into feel. */
   private react(e: SimEvent): void {
     const s = this.sim
     const p = this.particles
-    const pal = this.palette
+    const pal = this.places.length > 0 ? this.paletteAt(this.sim.x) : this.palette
     const quiet = this.piloted
     switch (e.k) {
       case "hop":
         p.burst(P.fluff, s.x, s.y - HERO_R, 6, 3, 0.5, 0.25, [this.hero.fur.belly], 0.2)
         this.squash = 0.7
         this.squashAngle = Math.PI / 2
+        if (!quiet) this.sound.hop()
         break
       case "attach": {
         this.vineAge = 0
         p.burst(P.petal, e.a.x, e.a.y, 7, 4, 0.9, 0.3, [pal.petal, pal.petalDeep, pal.core], 0.6)
         p.spawn(P.ring, e.a.x, e.a.y, 0, 0, 0.35, 1.2, "#ffffff")
         if (!quiet) {
+          this.song.push({ step: stepOf(e.chain), sweet: this.lastQuality })
+          this.lastQuality = 0
           this.sound.attach(e.chain)
-          if (e.chain >= 3 && e.chain % 5 === 0) this.hooks.onCall(`${e.chain} swings!`, e.chain >= 10)
+          if (e.chain % 10 === 0) this.hooks.onCall(`${e.chain} swings!`, e.chain >= 10)
         }
         break
       }
-      case "release":
+      case "release": {
+        const quality = e.perfect ? 2 : e.sweet ? 1 : 0
         if (e.sweet) {
           this.spin = 1
           this.setMood("wow", 0.5)
-          p.burst(P.spark, s.x, s.y, 12, 7, 0.6, 0.35, this.glow.colors, 0)
-          if (!quiet) this.hooks.onCall("Sweet!", false)
+          p.burst(P.spark, s.x, s.y, e.perfect ? 18 : 11, e.perfect ? 9 : 7, 0.6, 0.35, this.glow.colors, 0)
+          if (e.perfect) p.spawn(P.ring, s.x, s.y, 0, 0, 0.4, 1.8, this.glow.colors[0] as string)
+          // Not every time: the first of a run, then every third.
+          if (!quiet && e.run % 3 === 1) this.hooks.onCall(this.caller.say(e.perfect ? "perfect" : "sweet"), e.run >= 10)
         }
-        if (!quiet) this.sound.release(e.sweet)
+        this.lastQuality = quality
+        if (!quiet) this.sound.release(quality, e.run, s.chain)
+        break
+      }
+      case "fling":
+        p.burst(P.petal, e.a.x, e.a.y, 12, 8, 0.8, 0.3, [pal.petal, pal.petalDeep], 0.4)
+        this.spin = 1
+        this.setMood("wow", 0.7)
+        if (!quiet) {
+          this.sound.fling()
+          if (this.particles.rand() < 0.5) this.hooks.onCall(this.caller.say("fling"), false)
+        }
+        break
+      case "hoop":
+        p.burst(P.star, e.h.x, e.h.y, 16, 9, 0.7, 0.3, ["#ffd25c", "#fff7cf", "#ffffff"], 0)
+        p.spawn(P.ring, e.h.x, e.h.y, 0, 0, 0.45, 2.4, "#ffe9a0")
+        this.setMood("happy", 0.8)
+        if (!quiet) {
+          this.sound.hoop()
+          if (this.particles.rand() < 0.4) this.hooks.onCall(this.caller.say("hoop"), false)
+        }
+        break
+      case "draft":
+        p.burst(P.petal, s.x, s.y - 1, 8, 5, 0.9, 0.22, ["#b8ec9a", "#ffffff"], -0.8)
+        if (!quiet) this.sound.draft()
+        break
+      case "moon":
+        p.burst(P.star, s.x, s.y, 8, 4, 1, 0.22, ["#ffffff", "#dff2ff"], 0)
+        if (!quiet) this.sound.moonlight()
+        break
+      case "help":
+        p.burst(P.star, e.x, e.y + 1, 20, 6, 1.1, 0.3, [pal.cap, "#ffffff", "#ffe9a0"], -0.2)
+        if (!quiet) {
+          this.sound.help()
+          this.hooks.onCall(this.caller.say(e.what === "cap" ? "help" : "sleep"), false)
+        }
         break
       case "bounce":
         this.squash = Math.min(1, e.speed / 14)
@@ -251,9 +379,10 @@ export class Run {
         p.spawn(P.ring, e.d.x, e.d.y, 0, 0, 0.5, 2.2, pal.drop)
         this.setMood("wow", 0.8)
         if (!quiet) {
-          this.sound.drop()
+          this.sound.drop(e.d.index)
           this.slow = this.settings.calm() ? 0 : 0.16
           this.hooks.onDrop(e.d)
+          this.hooks.onCall(this.caller.say("drop"), false)
         }
         break
       case "puff":
@@ -264,14 +393,17 @@ export class Run {
         if (e.why === "thorn") p.burst(P.fluff, e.x, e.y, 18, 7, 0.8, 0.35, [this.hero.fur.body, this.hero.fur.belly, this.hero.fur.ear], 0.3)
         else p.burst(P.spray, e.x, Math.max(e.y, MIST_Y + 0.3), 16, 7, 0.8, 0.22, [pal.mist, "#ffffff"], 1.2)
         if (!this.settings.calm()) this.camera.shake = 0.5
-        if (!quiet) this.sound.pop(e.why)
+        if (!quiet) {
+          this.sound.pop(e.why)
+          this.hooks.onPop(this)
+        }
         this.setMood("oops", 1.2)
         break
       case "checkpoint":
         p.burst(P.spark, e.p.x + 1.4, e.p.y + 1.4, 14, 5, 0.8, 0.3, ["#ffd27a", "#ffffff"], 0)
         if (!quiet) {
           this.sound.checkpoint()
-          this.hooks.onCheckpoint()
+          this.hooks.onCheckpoint(this)
         }
         break
       case "respawn":
@@ -280,7 +412,10 @@ export class Run {
         this.squash = 0.8
         this.squashAngle = Math.PI / 2
         p.burst(P.spark, s.x, s.y, 10, 4, 0.5, 0.3, this.glow.colors, 0)
-        if (!quiet) this.sound.respawn()
+        if (!quiet) {
+          this.sound.respawn()
+          if (s.falls % 2 === 1) this.hooks.onCall(this.caller.say("back"), false)
+        }
         this.setMood("calm", 0)
         break
       case "fallen":
@@ -291,7 +426,10 @@ export class Run {
         if (f) p.burst(P.confetti, f.x + 1.6, f.y, 40, 10, 1.6, 0.35, ["#ffd25c", "#ff7fb0", "#6ff3ff", "#b48cff", "#7cf5c4"], 0.5)
         this.setMood("happy", 9)
         this.finishedAt = this.time
-        if (!quiet) this.sound.finish()
+        if (!quiet) {
+          this.hooks.onArrive(this)
+          this.sound.arrive(this.song.map((n) => n.step))
+        }
         break
       }
     }
@@ -368,18 +506,23 @@ export class Run {
       this.moodTime -= dt
       pose.mood = this.mood
     } else pose.mood = s.mode === "swing" && speed > 12 ? "happy" : "calm"
-    // A trail in the vine's colour when flying fast.
+    // The trail Bobbin wears, when flying fast: always a thread of glow, and the trail's own shapes along it.
     if ((s.mode === "air" || s.mode === "swing") && speed > 9) {
-      const colors = this.glow.colors
-      this.trailColor = (this.trailColor + 1) % (colors.length * 3)
+      const colors = this.trail.colors && this.trail.shape === "dust" ? this.trail.colors : this.glow.colors
+      this.trailColor = (this.trailColor + 1) % 3600
       const n = this.kind.kind === "stress" ? 3 : 1
       for (let i = 0; i < n; i++) {
-        this.particles.spawn(P.trail, hx - s.vx * 0.012 * i, hy - s.vy * 0.012 * i, 0, 0, 0.35, 0.42, colors[Math.floor(this.trailColor / 3)] as string, 0)
+        this.particles.spawn(P.trail, hx - s.vx * 0.012 * i, hy - s.vy * 0.012 * i, 0, 0, 0.35, 0.42, colors[Math.floor(this.trailColor / 3) % colors.length] as string, 0)
+      }
+      const own = this.trail.colors
+      if (own && this.trail.shape !== "dust" && this.trailColor % 5 === 0) {
+        const r = this.particles.rand()
+        this.particles.spawn(TRAIL_KIND[this.trail.shape], hx - 0.3 + r * 0.6, hy - 0.4 + this.particles.rand() * 0.8, -s.vx * 0.05, 0.4 - r, 0.9, this.trail.shape === "moon" || this.trail.shape === "comet" ? 0.34 : 0.26, own[Math.floor(r * own.length)] as string, this.trail.shape === "bubble" ? -0.3 : 0.15)
       }
     }
   }
 
-  draw(ctx: CanvasRenderingContext2D, dpr: number, frame: Frame, backdrop: Backdrop): void {
+  draw(ctx: CanvasRenderingContext2D, dpr: number, frame: Frame, backdrop: Backdrop, next: Backdrop | null = null, mix = 0): void {
     const s = this.sim
     const hero: HeroDraw = {
       x: this.drawX || s.x,
@@ -391,13 +534,12 @@ export class Run {
       hidden: s.mode === "popped" || s.mode === "fallen",
       bubble: this.bubble,
     }
-    const endless = this.kind.kind !== "level"
-    render(
-      { ctx, dpr, frame, camera: this.camera, backdrop, palette: this.palette, time: this.time, calm: this.settings.calm() },
+        render(
+      { ctx, dpr, frame, camera: this.camera, backdrop, palette: PALETTES[backdrop.look], next: next ? { backdrop: next, palette: PALETTES[next.look], mix } : null, at: this.paletteAt, time: this.time, calm: this.settings.calm() },
       s,
       hero,
       this.particles,
-      { every: endless && this.kind.kind === "endless" ? MILESTONE : null, best: this.best, origin: this.origin, reached: this.metres, glow: this.glow.colors[0] as string },
+      { every: this.kind.kind === "endless" ? MILESTONE : null, best: this.best, origin: this.origin, reached: this.metres, glow: this.glow.colors[0] as string, lift: this.lift },
       s.mode === "air" || s.mode === "perch" ? s.target() : null,
     )
   }
@@ -418,14 +560,14 @@ export class Run {
       this.nextMilestone += MILESTONE
       const big = at % 500 === 0
       this.hooks.onCall(`${at} m`, big)
-      this.sound.star(big ? 3 : 1)
+      this.sound.milestone(big)
       p.spawn(P.ring, s.x, s.y, 0, 0, 0.5, 2.2, "#ffe9a0")
       p.burst(P.spark, s.x, s.y, big ? 26 : 14, 7, 0.8, 0.35, ["#ffe9a0", "#ffd25c", "#ffffff"], 0.3)
     }
     if (!this.passedBest && this.best !== null && this.best > 0 && m > this.best) {
       this.passedBest = true
       this.hooks.onCall("New best!", true)
-      this.sound.finish()
+      this.sound.best()
       p.burst(P.confetti, s.x, s.y + 1, 40, 9, 1.4, 0.32, ["#ffd25c", "#ff7fb0", "#6ff3ff", "#b58cff", "#7be08a"], 1)
     }
   }

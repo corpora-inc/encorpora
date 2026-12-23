@@ -3,15 +3,17 @@
 // from the place as it is (the next station within reach, the next milestone),
 // so there is always a short goal in view. Nothing expires.
 
-import { GEYSERS, nextLevelMilestone, nextOtterMilestone, STATIONS } from "./economy.ts"
+import { GEYSERS, nextLevelMilestone, nextOtterMilestone, STATION_TIERS, STATIONS } from "./economy.ts"
 import { short } from "./numbers.ts"
-import { rates, roomCount, type State } from "./state.ts"
+import { SCRUBS } from "./places.ts"
+import { loosePart, priceOf, rates, roomCount, type State } from "./state.ts"
+import { WINGS } from "./wings.ts"
 
-export type SessionCounts = { taps: number; otters: number; levels: number; opened: number; bursts: number; greeted: number; nested: number; earned: number; dragons: number; sets: number }
+export type SessionCounts = { taps: number; otters: number; levels: number; opened: number; bursts: number; greeted: number; nested: number; earned: number; dragons: number; fireworks: number; wishes: number; scrubs: number; pips: number; sets: number }
 
-export const emptyCounts = (): SessionCounts => ({ taps: 0, otters: 0, levels: 0, opened: 0, bursts: 0, greeted: 0, nested: 0, earned: 0, dragons: 0, sets: 1 })
+export const emptyCounts = (): SessionCounts => ({ taps: 0, otters: 0, levels: 0, opened: 0, bursts: 0, greeted: 0, nested: 0, earned: 0, dragons: 0, fireworks: 0, wishes: 0, scrubs: 0, pips: 0, sets: 1 })
 
-export type GoalKind = "splash" | "otters" | "levels" | "earn" | "open" | "milestone" | "crew" | "bursts" | "greet" | "nest" | "geyser"
+export type GoalKind = "splash" | "otters" | "levels" | "earn" | "open" | "milestone" | "crew" | "bursts" | "greet" | "nest" | "geyser" | "wash" | "fireworks" | "wish" | "scrub" | "pip" | "look" | "garden" | "grow"
 
 export type Goal = {
   kind: GoalKind
@@ -34,6 +36,11 @@ const COUNTED: Partial<Record<GoalKind, keyof SessionCounts>> = {
   bursts: "bursts",
   greet: "greeted",
   nest: "nested",
+  wash: "dragons",
+  fireworks: "fireworks",
+  wish: "wishes",
+  scrub: "scrubs",
+  pip: "pips",
 }
 
 /** How far along a goal is, 0..1, and the numbers to show. */
@@ -45,10 +52,14 @@ export function goalProgress(s: State, g: Goal): { have: number; need: number } 
       return { have: (s.run.lv[g.at] ?? 0) > 0 ? 1 : 0, need: 1 }
     case "geyser":
       return { have: (s.run.gl[g.at] ?? 0) > 0 ? 1 : 0, need: 1 }
+    case "look":
     case "milestone":
       return { have: Math.min(g.target, s.run.lv[g.at] ?? 0), need: g.target }
     case "crew":
       return { have: Math.min(g.target, s.run.ot[g.at] ?? 0), need: g.target }
+    case "garden":
+    case "grow":
+      return { have: Math.min(g.target, s.run.wl[g.at] ?? 0), need: g.target }
     default:
       return { have: 0, need: 1 }
   }
@@ -86,6 +97,22 @@ export function goalText(g: Goal): string {
       return "Greet a visitor"
     case "nest":
       return "Give a friend a nest"
+    case "wash":
+      return `Wash ${short(g.target)} dragons`
+    case "fireworks":
+      return `Catch ${g.target} fireworks`
+    case "wish":
+      return "Make a wish"
+    case "scrub":
+      return "Scrub the sleepy ridge"
+    case "pip":
+      return "Say hello to Pip"
+    case "look":
+      return `${firstWord(g.at)}: a new look`
+    case "garden":
+      return `Open the ${(WINGS[g.at] as { name: string }).name}`
+    case "grow":
+      return `${(WINGS[g.at] as { name: string }).name} to Lv ${g.target}`
   }
 }
 
@@ -117,9 +144,9 @@ export function makeGoals(s: State): Goal[] {
   const options: Goal[] = []
   // The next thing to open, if a few minutes away.
   const nextStation = r.lv.indexOf(0)
-  if (nextStation > 0 && (STATIONS[nextStation] as { open: number }).open <= r.pearls + income * 360) options.push(mk("open", 1, nextStation, 60))
+  if (nextStation > 0 && (priceOf(s, { kind: "open", station: nextStation }) ?? Infinity) <= r.pearls + income * 360) options.push(mk("open", 1, nextStation, 60))
   const nextGeyser = r.gl.indexOf(0)
-  if (nextGeyser >= 0 && (nextGeyser === 0 || (r.gl[nextGeyser - 1] as number) > 0) && (GEYSERS[nextGeyser] as { open: number }).open <= r.pearls + income * 360) options.push(mk("geyser", 1, nextGeyser, 60))
+  if (nextGeyser >= 0 && (priceOf(s, { kind: "geyser", geyser: nextGeyser }) ?? Infinity) <= r.pearls + income * 360) options.push(mk("geyser", 1, nextGeyser, 60))
   // The nearest level milestone among the open stations.
   let best = -1
   let gap = Number.POSITIVE_INFINITY
@@ -146,6 +173,19 @@ export function makeGoals(s: State): Goal[] {
   options.push(mk("greet", 1, -1, 60))
   if (roomCount(s) > 0 && s.nests.some((n) => n === "") && Object.keys(s.book).length > 0) options.push(mk("nest", 1, -1, 60))
   options.push(mk("splash", 50, -1, 45))
+  if (rt.flow > 0) options.push(mk("wash", nice(rt.flow * 150), -1, 60))
+  options.push(mk("pip", 1, -1, 30))
+  // The next look of a station that is near one.
+  const nearLook = r.lv.findIndex((lv) => lv > 0 && STATION_TIERS.some((m) => m > lv && m - lv <= 10))
+  if (nearLook >= 0) options.push(mk("look", STATION_TIERS.find((m) => m > (r.lv[nearLook] as number)) as number, nearLook))
+  // The garden: a place to open that can be paid for soon, or one to grow; a wish, fireworks and the Sleeper when they are about.
+  const shut = r.wl.findIndex((lv, w) => lv <= 0 && (priceOf(s, { kind: "wing", wing: w }) ?? Infinity) <= r.pearls + income * 240)
+  if (shut >= 0) options.push(mk("garden", 1, shut))
+  const open = r.wl.findIndex((lv) => lv > 0 && lv < 45)
+  if (open >= 0) options.push(mk("grow", (Math.floor((r.wl[open] as number) / 5) + 1) * 5, open))
+  if (s.wish) options.push(mk("wish", 1, -1, 60))
+  if (r.wl.some((lv, w) => lv > 0 && WINGS[w]?.kind === "festival")) options.push(mk("fireworks", 3))
+  if (loosePart(s) >= 0) options.push(mk("scrub", SCRUBS - s.scrub))
   // Three different kinds, chosen by the place's own dice, nearest first.
   const out: Goal[] = []
   const seen = new Set<GoalKind>()

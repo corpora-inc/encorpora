@@ -2,23 +2,24 @@
 // AMP mounts it, and tries every rule a game must meet. Each rule reports
 // what it saw; nothing here passes a rule it did not try.
 
-import { spawnSync } from "node:child_process"
-import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs"
+import { copyFileSync, existsSync, mkdirSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs"
 import { basename, join, resolve } from "node:path"
-import { fileURLToPath } from "node:url"
 
-import { type Browser, type BrowserContext, chromium, type Frame, type Page } from "playwright"
-
-import type { Insets } from "../../kit/src/contract.ts"
+import type { Insets, Json } from "../../kit/src/contract.ts"
 import { budgetOf, type GameManifest } from "../../kit/src/manifest.ts"
-// For window.devhost's type: the page declares it.
-import type {} from "../../devhost/src/page.ts"
-import { startDevhost } from "../../devhost/src/server.ts"
 import { VIEWPORTS, type Viewport, viewportNamed } from "../../devhost/src/viewports.ts"
 import { type Finding, gzipBytes, isFile, kb, readManifest, safeArea, totalSize } from "./files.ts"
 import { colours, decodePng, difference } from "./png.ts"
 import { BASELINE_ROUNDS } from "./baseline.ts"
-import { clippingInFrame, drawLoadInFrame, frameTimesInFrame, type Probe, PROBE_SCRIPT, workInFrame } from "./probe.ts"
+import { clippingInFrame, drawLoadInFrame, frameTimesInFrame, workInFrame } from "./probe.ts"
+import { career } from "./career.ts"
+import { controlsInFrame } from "./controls.ts"
+import { type Hands, handsOn } from "./hands.ts"
+import { judgeMonkey, judgePilot, judgeSoak, judgeSound, judgeTargets, PLAY_LIMITS, pilotSeconds } from "./judge.ts"
+import { type Mode, type Played, type PlayOptions, play, rejoin } from "./play.ts"
+import { seeded } from "./random.ts"
+import { changed, fieldsOf, fullSave, lost, untried } from "./reload.ts"
+import { buildAside, type Session, sleep, type Stand, startStand, until } from "./stand.ts"
 
 export const RULES = [
   "manifest",
@@ -33,8 +34,23 @@ export const RULES = [
   "inputs",
   "frame-rate",
   "safe-area",
+  "idle-life",
+  "monkey",
+  "sound",
+  "targets",
+  "soak",
+  "reload",
+  "held",
+  "pilot",
+  "career",
 ] as const
 export type Rule = (typeof RULES)[number]
+
+/**
+ * The rules newer than most games. They fail a game that says `"bar": true` in
+ * its game.json; for any other, what they find is reported and fails nothing.
+ */
+export const BAR_RULES: ReadonlySet<Rule> = new Set<Rule>(["idle-life", "monkey", "sound", "targets", "soak", "reload", "held", "pilot", "career"])
 
 export const LIMITS = {
   /** From the page starting to load to the game's first drawn frame. */
@@ -76,50 +92,8 @@ export type Result = {
 }
 export type Report = { readonly game: string; readonly results: readonly Result[]; readonly out: string }
 
-const CHECK_DIR = fileURLToPath(new URL("..", import.meta.url))
-const VITE = join(CHECK_DIR, "node_modules", "vite", "bin", "vite.js")
-
-type GameFrame = {
-  frame: Frame
-  probe: () => Promise<{ violations: string[]; rtc: number; sounding: number }>
-  /** Draw calls the game has made so far. */
-  draws: () => Promise<number>
-}
-
-type Session = {
-  context: BrowserContext
-  page: Page
-  game: GameFrame
-  /** Errors the game threw or logged, and requests it made off its directory. */
-  errors: string[]
-  /** Paths under /game/ the frame fetched, with when. */
-  fetched: { path: string; at: number }[]
-  startedAt: number
-}
-
-/** Build the game: its own `npm run build`, or the check's Vite for a bare directory. */
-export function build(gameDir: string): string[] {
-  const pkg = join(gameDir, "package.json")
-  const own = isFile(pkg) && typeof (JSON.parse(readFileSync(pkg, "utf8")) as { scripts?: { build?: unknown } }).scripts?.build === "string"
-  const run = own
-    ? spawnSync("npm", ["run", "build"], { cwd: gameDir, encoding: "utf8" })
-    : spawnSync(process.execPath, [VITE, "build", "--base", "./", "--outDir", "dist", "--emptyOutDir", "--logLevel", "warn"], {
-        cwd: gameDir,
-        encoding: "utf8",
-      })
-  if (run.error) {
-    console.error("[check] the build did not start", run.error)
-    return [`the build did not start: ${run.error.message}`]
-  }
-  if (run.status !== 0) return [`the build failed:\n${`${run.stdout}\n${run.stderr}`.trim().split("\n").slice(-15).join("\n")}`]
-  if (!isFile(join(gameDir, "dist", "index.html"))) return ["the build wrote no dist/index.html"]
-  return []
-}
-
 /** What a part's trace records: tasks on every thread, the GPU, compositing and frames. */
 const TRACE_CATEGORIES = ["toplevel", "gpu", "viz", "cc", "benchmark", "devtools.timeline", "disabled-by-default-devtools.timeline.frame"]
-
-const sleep = (ms: number) => new Promise((done) => setTimeout(done, ms))
 
 /** A screenshot that did not come: it fails the rule that needed it, and no other. */
 class ShotError extends Error {
@@ -132,38 +106,43 @@ class ShotError extends Error {
   }
 }
 
-async function until<T>(ms: number, read: () => Promise<T | null | undefined | false>, every = 100): Promise<T | null> {
-  const end = Date.now() + ms
-  for (;;) {
-    const value = await read()
-    if (value) return value
-    if (Date.now() >= end) return null
-    await sleep(every)
-  }
-}
-
 export async function runCheck(options: {
   gameDir: string
   only?: readonly Rule[]
   log?: (line: string) => void
   /** For the check's own tests: the calibration scene's rate, instead of running it. */
   calibration?: { readonly fps: number }
+  /** For the check's own tests: a shorter random play and pilot. */
+  playSeconds?: { readonly monkey: number; readonly pilot: number }
 }): Promise<Report> {
   const gameDir = resolve(options.gameDir)
   const say = options.log ?? (() => {})
   const wanted = new Set<Rule>(options.only && options.only.length > 0 ? options.only : RULES)
   const out = join(gameDir, ".check")
-  rmSync(out, { recursive: true, force: true })
   mkdirSync(out, { recursive: true })
+  // The play probe's own evidence (`play/`) is not this run's to clear.
+  for (const entry of readdirSync(out)) if (entry !== "play") rmSync(join(out, entry), { recursive: true, force: true })
 
+  say("reading game.json")
+  const read = readManifest(gameDir)
+  const playSeconds = options.playSeconds ?? { monkey: PLAY_LIMITS.monkeySeconds, pilot: pilotSeconds(read.manifest?.roundSeconds ?? 0) }
   const results = new Map<Rule, Result>()
-  const record = (rule: Rule, finding: Finding & { partial?: string }) => {
+  const record = (rule: Rule, finding: Finding & { partial?: string }, blocked = false) => {
     if (!wanted.has(rule)) return
-    const ok = finding.ok && finding.problems.length === 0
+    const met = finding.ok && finding.problems.length === 0
+    // A game that has not taken on the bar yet hears what it would fail. One
+    // that does not build has met nothing: that fails whatever was asked.
+    const reported = !met && !blocked && BAR_RULES.has(rule) && read.manifest?.bar !== true
+    if (reported) {
+      const count = finding.problems.length
+      results.set(rule, { rule, ok: true, detail: finding.detail, problems: finding.problems, partial: `${rule}: ${count} problem${count === 1 ? "" : "s"} reported, not failed: ${finding.problems[0]?.split("\n")[0] ?? "see the detail"} (game.json has no "bar": true)` })
+      return
+    }
+    const ok = met
     results.set(rule, { rule, ok, detail: finding.detail, problems: finding.problems, ...(finding.partial ? { partial: finding.partial } : {}) })
   }
   const blockAll = (why: string) => {
-    for (const rule of wanted) if (!results.has(rule)) record(rule, { ok: false, detail: "", problems: [why] })
+    for (const rule of wanted) if (!results.has(rule)) record(rule, { ok: false, detail: "", problems: [why] }, true)
   }
   const finish = (): Report => ({
     game: gameDir,
@@ -173,8 +152,6 @@ export async function runCheck(options: {
 
   // ─── Files ─────────────────────────────────────────────────────────────────
 
-  say("reading game.json")
-  const read = readManifest(gameDir)
   record("manifest", read.finding)
   const manifest = read.manifest
   if (!manifest) {
@@ -183,95 +160,34 @@ export async function runCheck(options: {
   }
 
   say("building")
-  const buildProblems = build(gameDir)
-  if (buildProblems.length > 0) {
-    blockAll(buildProblems.join("\n"))
+  const built = await buildAside(gameDir)
+  if (built.problems.length > 0) {
+    blockAll(built.problems.join("\n"))
+    built.remove()
     return finish()
   }
-  const dist = join(gameDir, "dist")
+  const { dist } = built
   const budget = budgetOf(manifest)
   const total = totalSize(dist, budget.total)
   record("safe-area", safeArea(gameDir))
+  if (wanted.has("career")) record("career", career(gameDir, manifest.id))
 
-  const browserRules = RULES.filter((rule) => rule !== "manifest" && rule !== "safe-area" && wanted.has(rule))
-  if (browserRules.length === 0) return finish()
+  const browserRules = RULES.filter((rule) => rule !== "manifest" && rule !== "safe-area" && rule !== "career" && wanted.has(rule))
+  if (browserRules.length === 0) {
+    built.remove()
+    return finish()
+  }
 
   // ─── The browser ───────────────────────────────────────────────────────────
 
-  const host = await startDevhost({ gameDir, port: 0 })
-  const origin = new URL(host.url).origin
-  let browser: Browser | null = null
-  /** Off-directory requests and policy violations, from every session. */
-  const network: string[] = []
-  /** The contexts a part opened and has not closed yet. */
-  const contexts = new Set<BrowserContext>()
   /** Parts of the check that stopped early, for the network rule to say. */
   const stopped: string[] = []
 
+  let stand: Stand | null = null
   try {
     say("starting a browser")
-    browser = await chromium.launch({ args: ["--autoplay-policy=user-gesture-required"] })
-
-    const open = async (params: Record<string, string>, viewport: Viewport, extra: { hasTouch?: boolean; video?: boolean } = {}): Promise<Session> => {
-      if (!browser) throw new Error("no browser")
-      const context = await browser.newContext({
-        viewport: { width: viewport.width, height: viewport.height },
-        ...(extra.hasTouch ? { hasTouch: true } : {}),
-        ...(extra.video ? { recordVideo: { dir: out, size: { width: viewport.width, height: viewport.height } } } : {}),
-      })
-      contexts.add(context)
-      await context.addInitScript({ content: PROBE_SCRIPT })
-      const page = await context.newPage()
-      const errors: string[] = []
-      const fetched: { path: string; at: number }[] = []
-      const startedAt = Date.now()
-      const inGame = (url: string) => url.startsWith(`${origin}/game/`)
-      page.on("pageerror", (error) => errors.push(`the game threw: ${error.message}`))
-      page.on("console", (message) => {
-        if (message.type() === "error" && inGame(message.location().url)) errors.push(`the game logged an error: ${message.text().slice(0, 300)}`)
-      })
-      page.on("request", (request) => {
-        const frame = request.frame()
-        const fromGame = frame !== page.mainFrame() || inGame(request.url())
-        if (!fromGame) return
-        const url = request.url()
-        if (inGame(url)) fetched.push({ path: new URL(url).pathname.slice("/game/".length) || "index.html", at: Date.now() })
-        else if (!url.startsWith("data:") && !url.startsWith("blob:")) network.push(`the game requested ${url}`)
-      })
-      const query = new URLSearchParams({ layout: "frame", viewport: viewport.name, ...params })
-      await page.goto(`${host.url}?${query}`)
-      const connected = await until(15_000, () => page.evaluate(() => window.devhost?.state()?.connected === true))
-      if (!connected) throw new Error("the game did not connect to the host within 15 s")
-      const frame = page.frames().find((candidate) => candidate.url().startsWith(`${origin}/game/`))
-      if (!frame) throw new Error("the game's frame is missing")
-      const game: GameFrame = {
-        frame,
-        probe: async () => {
-          const read = await frame.evaluate(() => {
-            const probe = (window as unknown as { __arcadeProbe?: Probe }).__arcadeProbe
-            return probe ? { violations: [...probe.violations], rtc: probe.rtc, sounding: probe.sounding() } : null
-          })
-          // Without the probe, the sound and network rules would pass on nothing.
-          if (!read) throw new Error("the check's probe did not run in the game's frame")
-          return read
-        },
-        draws: () => frame.evaluate(() => (window as unknown as { __arcadeProbe?: Probe }).__arcadeProbe?.draws ?? 0),
-      }
-      return { context, page, game, errors, fetched, startedAt }
-    }
-
-    const close = async (session: Session) => {
-      const probe = await session.game.probe().catch((error: unknown) => {
-        console.error("[check] could not read the probe", error)
-        return null
-      })
-      if (probe) {
-        for (const violation of probe.violations) network.push(`the frame's policy blocked: ${violation}`)
-        if (probe.rtc > 0) network.push("the game opened a peer connection (RTCPeerConnection)")
-      }
-      await session.context.close()
-      contexts.delete(session.context)
-    }
+    stand = await startStand(built.dir)
+    const { browser, network, contexts, open, close } = stand
 
     /**
      * A screenshot, as the frame is now. For rules whose stillness is the
@@ -365,12 +281,12 @@ export async function runCheck(options: {
     const part = async (rules: readonly Rule[], run: () => Promise<void>, trace = true) => {
       // A trace of the part, kept only if a screenshot does not come: what
       // the page and the GPU were doing instead.
-      const tracing = trace && browser ? await browser.startTracing(undefined, { categories: TRACE_CATEGORIES }).then(() => true, (error: unknown) => {
+      const tracing = trace ? await browser.startTracing(undefined, { categories: TRACE_CATEGORIES }).then(() => true, (error: unknown) => {
         console.error("[check] tracing did not start", error)
         return false
       }) : false
       const stopTracing = async (keep: boolean) => {
-        if (!tracing || !browser) return null
+        if (!tracing) return null
         const buffer = await browser.stopTracing()
         if (!keep) return null
         const file = join(out, `trace-${rules.join("-")}.json`)
@@ -410,7 +326,7 @@ export async function runCheck(options: {
     if (wanted.has("first-frame") || wanted.has("size") || wanted.has("network")) {
       await part(["first-frame", "size"], async () => {
         say("loading the game: first frame and size")
-        const session = await open({}, phone, { video: true })
+        const session = await open({}, phone, { videoDir: out })
         const first = await until(10_000, () => drawnAt(session), 50)
         const firstMs = first === null ? null : first - session.startedAt
         await sleep(500)
@@ -748,6 +664,217 @@ export async function runCheck(options: {
       }, false)
     }
 
+    // ─── The title's life ────────────────────────────────────────────────────
+
+    if (wanted.has("idle-life")) {
+      await part(["idle-life"], async () => {
+        say("watching the title")
+        const session = await open({}, phone)
+        const problems: string[] = []
+        if (!(await until(5_000, () => drawn(session)))) problems.push("nothing was drawn")
+        // Past an opening that plays once and stops.
+        await sleep(3_000)
+        const first = decodePng(await shot(session))
+        const from = Date.now()
+        const moved = await until(PLAY_LIMITS.idleMs, async () => difference(first, decodePng(await shot(session))) > 0, 200)
+        if (!moved) problems.push(`nothing on the title moved in ${PLAY_LIMITS.idleMs / 1000} s with no one touching it`)
+        const took = Date.now() - from
+        problems.push(...session.errors)
+        await close(session)
+        record("idle-life", { ok: problems.length === 0, detail: moved ? `something moved within ${(took / 1000).toFixed(1)} s` : "", problems })
+      })
+    }
+
+    // ─── Played by itself ────────────────────────────────────────────────────
+
+    const probe = (mode: Mode, name: string, options: Partial<PlayOptions>) =>
+      play({ stand: stand as Stand, game: manifest.id, mode, seconds: playSeconds.monkey, seed: 1, viewport: phone, record: false, every: 2, out: join(out, name), ...options })
+    /** A game that plays itself is heard and soaked deep in play; any other, under the monkey. */
+    let piloted: Played | null = null
+    if (wanted.has("pilot") || (manifest.pilot === true && (wanted.has("sound") || wanted.has("soak")))) {
+      if (manifest.pilot !== true) record("pilot", { ok: true, detail: "not declared: this game cannot play itself yet", problems: [] })
+      else
+        await part(["pilot"], async () => {
+          say("letting the game play itself")
+          // Its own first tap is never made: a gesture is what lets sound start.
+          piloted = await probe("pilot", "pilot", { seconds: playSeconds.pilot, record: true, memoryAt: [PLAY_LIMITS.soakFromSeconds] })
+          record("pilot", judgePilot(piloted.summary, manifest.roundSeconds, playSeconds.pilot))
+        }, false)
+    }
+
+    // ─── Random play: a monkey, its sound, its buttons and its memory ─────────
+
+    const byMonkey = (["monkey", "sound", "targets", "soak", "reload"] as const).filter((rule) => wanted.has(rule) && !(piloted && (rule === "sound" || rule === "soak")))
+    let kept: Json | null = null
+    if (byMonkey.length > 0) {
+      await part(byMonkey, async () => {
+        say(`playing at random for ${playSeconds.monkey} s`)
+        let after: string | null = null
+        const played = await probe("monkey", "monkey", {
+          record: true,
+          memoryAt: [PLAY_LIMITS.soakFromSeconds],
+          atEnd: async (session, hands) => {
+            kept = (await session.page.evaluate(() => window.devhost.save()))?.data ?? null
+            after = await roundAfter(session, hands, phone)
+          },
+        })
+        record("monkey", judgeMonkey(played.summary, after))
+        if (!piloted) {
+          record("sound", judgeSound(played, manifest))
+          record("soak", judgeSoak(played.summary))
+        }
+        if (wanted.has("targets")) {
+          const smaller = viewportNamed("320x568")
+          say(`playing at random at ${smaller.name}`)
+          const small = await probe("monkey", "monkey-320", { seconds: PLAY_LIMITS.smallSeconds, seed: 2, viewport: smaller, interruptions: [] })
+          const named = [played, small].some((run) => run.summary.smallestControl !== null)
+          record("targets", judgeTargets([...played.summary.smallControls, ...small.summary.smallControls], [phone.name, smaller.name], manifest, named))
+        }
+      }, false)
+    }
+    const heard: Played | null = piloted
+    if (heard) {
+      record("sound", judgeSound(heard, manifest))
+      record("soak", judgeSoak((heard as Played).summary))
+    }
+    // ─── The save, saved again ───────────────────────────────────────────────
+
+    if (wanted.has("reload") && !results.has("reload")) {
+      await part(["reload"], async () => {
+        if (!manifest.saves) return record("reload", { ok: true, detail: "the game keeps no save", problems: [] })
+        const declared = fullSave(gameDir)
+        const full = declared.full
+        const first: Json | null = full?.save ?? kept
+        if (first === null || declared.problems.length > 0) {
+          const why = "the random play brought about no save to try, and the game prints no full one"
+          return record("reload", { ok: true, detail: "", problems: declared.problems, partial: `reload: not judged, ${why}` })
+        }
+        say(`saving, starting again and saving again${full ? ", with the game's full save" : ""}`)
+        /** Start with `save` (none for a new child), do the least that makes the game store, and read what it stored. */
+        const again = async (save: Json | null, slow: boolean): Promise<{ stored: Json | null; played: boolean; errors: string[] }> => {
+          const session = await open(slow ? { loadDelay: String(PLAY_LIMITS.slowLoadMs) } : {}, phone)
+          const stores = () => gameCalls(session, "save.store")
+          if (save !== null) {
+            // As text: the save's own shape is no business of the page's types.
+            await session.page.evaluate((text) => void window.devhost.seedSave(JSON.parse(text)), JSON.stringify(save))
+            await rejoin(session)
+          }
+          const before = await stores()
+          const stored = async () => (await stores()) > before
+          if (slow) {
+            // Play, before the host has answered: the title may not listen at once, so again and again.
+            const answered = Date.now() + PLAY_LIMITS.slowLoadMs
+            while (Date.now() < answered && (await begun(session)) === 0) {
+              await press(session, "mouse", phone)
+              await sleep(150)
+            }
+            await sleep(Math.max(0, answered - Date.now()) + 1_500)
+          } else {
+            await sleep(1_500)
+            if (!(await stored())) await startPlay(session, phone)
+            await sleep(1_000)
+          }
+          const played = (await begun(session)) > 0
+          await session.page.evaluate(() => window.devhost.timeUp())
+          await until(3_000, stored)
+          await sleep(500)
+          const text = await session.page.evaluate(() => JSON.stringify(window.devhost.save()?.data ?? null))
+          const did = await stored()
+          const errors = [...session.errors]
+          await close(session)
+          return { stored: did ? (JSON.parse(text) as Json) : null, played, errors }
+        }
+        const fresh = (await again(null, false)).stored
+        const problems: string[] = []
+        const notJudged: string[] = []
+        for (const [name, slow] of [["started again", false], [`played before a load that took ${PLAY_LIMITS.slowLoadMs / 1000} s`, true]] as const) {
+          const { stored, played, errors } = await again(first, slow)
+          problems.push(...errors.map((error) => `${name}: ${error}`))
+          if (stored === null) notJudged.push(`${name}: ${played ? "a round was played and nothing stored" : "no round began and nothing was stored"}`)
+          else {
+            const gone = full ? changed(full, stored) : lost(first, stored, fresh)
+            problems.push(...gone.slice(0, 8).map((field) => `${name}: ${field}`), ...(gone.length > 8 ? [`${name}: and ${gone.length - 8} fields more`] : []))
+          }
+        }
+        const all = fieldsOf(first)
+        const blank = fieldsOf(fresh)
+        /** Null with no new child's save to compare with. */
+        const differ = fresh === null ? null : [...all].filter(([path, value]) => JSON.stringify(value) !== JSON.stringify(blank.get(path))).length
+        if (fresh === null) notJudged.push("a new child's visit stored nothing to compare with")
+        const same = full && fresh !== null ? untried(full, fresh) : []
+        if (same.length > 0) notJudged.push(`the full save holds a new child's value in ${same.slice(0, 6).join(", ")}${same.length > 6 ? ` and ${same.length - 6} more` : ""}`)
+        if (!full) notJudged.push(differ === null ? "print a full save" : `only ${differ} of ${all.size} fields differed from a new child's (random play chose them): print a full save`)
+        record("reload", {
+          ok: problems.length === 0,
+          detail: `${full ? "the game's full save" : "the random play's save"}: ${differ === null ? `${all.size} fields` : `${differ} of ${all.size} fields differ from a new child's`}`,
+          problems,
+          ...(notJudged.length > 0 ? { partial: `reload: ${notJudged.join("; ")}` } : {}),
+        })
+      })
+    }
+
+    // ─── A key held down ─────────────────────────────────────────────────────
+
+    if (wanted.has("held") && !manifest.inputs.keyboard) record("held", { ok: true, detail: "keyboard not offered", problems: [] })
+    else if (wanted.has("held")) {
+      await part(["held"], async () => {
+        const problems: string[] = []
+        const seen: string[] = []
+        for (const key of ["Space", "Enter"] as const) {
+          say(`holding ${key} down`)
+          /** What one press brings about: rounds begun, things asked for, screens gone through with no round open. */
+          const steps = async (held: boolean) => {
+            const session = await open({ next: "correct", confirm: "yes" }, desktop)
+            await until(5_000, () => drawn(session))
+            const hands = await handsOn(session, false)
+            const read = async () => ({
+              asked: (await begun(session)) + (await gameCalls(session, "wallet.spend")) + (await gameCalls(session, "problem.ask")),
+              open: await session.page.evaluate(() => window.devhost.state()?.round.open === true),
+              screen: (await session.game.frame.evaluate(controlsInFrame)).map((control) => control.label.replace(/\d+/g, "#")).join("|"),
+            })
+            let last = await read()
+            let before = last.screen
+            let count = 0
+            let pressing = true
+            const pressed = (held ? hands.hold(key, PLAY_LIMITS.heldMs) : hands.key(key).then(() => sleep(PLAY_LIMITS.heldMs))).finally(() => {
+              pressing = false
+            })
+            while (pressing) {
+              await sleep(150)
+              const now = await read()
+              if (now.asked > last.asked) count += now.asked - last.asked
+              else if (!now.open && !last.open && now.screen !== last.screen) {
+                // Buttons may arrive one by one: a screen counts once it has held still for two looks.
+                const settled = now.screen === before
+                before = now.screen
+                if (!settled) continue
+                count++
+              }
+              before = now.screen
+              last = now
+            }
+            await pressed
+            problems.push(...session.errors)
+            await close(session)
+            return count
+          }
+          const tapped = await steps(false)
+          const held = await steps(true)
+          seen.push(`${key} tapped ${tapped}, held ${held}`)
+          if (held > Math.max(1, tapped)) problems.push(`${key} held for ${PLAY_LIMITS.heldMs / 1000} s from the title did ${held} things; one press is one act (tapped, it did ${tapped})`)
+        }
+        record("held", { ok: problems.length === 0, detail: seen.join("; "), problems })
+      })
+    }
+
+    // One place for every game, for `npm run sounds` to compare.
+    for (const name of ["pilot", "monkey"]) {
+      const from = join(out, name, "sound.json")
+      if (!existsSync(from)) continue
+      copyFileSync(from, join(out, "sound.json"))
+      break
+    }
+
     // Every session's requests, from every part that ran.
     record("network", {
       ok: network.length === 0,
@@ -758,10 +885,42 @@ export async function runCheck(options: {
     console.error("[check] the browser check stopped", error)
     blockAll(`the check stopped: ${error instanceof Error ? error.message : String(error)}`)
   } finally {
-    await browser?.close()
-    await host.close()
+    await stand?.shut()
+    built.remove()
   }
   return finish()
+}
+
+/**
+ * After the monkey: whether a child can still play. A new round begun by a tap
+ * says so; so does a round still open whose picture answers a tap. Null when
+ * one of them came, or what is wrong.
+ */
+async function roundAfter(session: Session, hands: Hands, viewport: Viewport): Promise<string | null> {
+  const random = seeded(99)
+  await session.page.evaluate(() => window.devhost.resume())
+  const begun = () => session.page.evaluate(() => window.devhost.state()?.round.begun ?? 0)
+  let before = await begun()
+  const end = Date.now() + PLAY_LIMITS.afterSeconds * 1000
+  const middle = { x: viewport.width / 2, y: viewport.height / 2 }
+  while (Date.now() < end) {
+    const state = await session.page.evaluate(() => window.devhost.state())
+    if (state?.over || state?.ended) {
+      await session.page.evaluate(() => window.devhost.reload())
+      await rejoin(session)
+      before = 0
+    }
+    const controls = (await session.game.frame.evaluate(controlsInFrame)).filter((control) => !control.disabled && !control.covered)
+    const control = controls[Math.floor(random() * controls.length)]
+    const picture = async () => decodePng(await session.page.screenshot({ animations: "allow", timeout: LIMITS.screenshotMs }))
+    const open = state?.round.open === true
+    const was = open ? await picture() : null
+    await hands.tap(control && random() < 0.75 ? control.press : middle)
+    await sleep(400)
+    if ((await begun()) > before) return null
+    if (was && difference(was, await picture()) > 0) return null
+  }
+  return `a dead end: after the random play, ${PLAY_LIMITS.afterSeconds} s of taps began no round and changed nothing in an open one`
 }
 
 /** `part` when a rule passed only what this machine could judge: never shown as a pass. */

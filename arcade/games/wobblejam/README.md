@@ -15,7 +15,8 @@ and the top jellies wobble off. Being the leader is a target on your back.
 Losing is quick and funny: a splash into the pond, a dizzy wobble, the
 jellies wash back onto the ice, and the critter pops back in a bubble a
 second later. Nobody is ever out of a round except in Splash Out, and there
-only after three splashes.
+only after three splashes; then the child floats on as a bubble that can puff
+the others about, and the round has at most 25 seconds left.
 
 ## The first 60 seconds
 
@@ -28,7 +29,8 @@ ahead, and most new jellies drop near the child. Every simulated player
 wins it; so does a child who only pushes the stick round in circles, in 13
 of 20 rounds (`bots.test.ts` requires 11).
 The results card then opens Scramble, and the next rounds bring in Fizz,
-then Bonko, one new rival at a time.
+then Bonko, one new rival at a time. On a laptop the pictures are keys: the
+arrows, then the space bar.
 
 ## The rivals
 
@@ -94,7 +96,8 @@ gives the child's feet a little grip once the knock of
 a bonk has passed (more in Splash Out, where a slip ends a life), so a
 child who keeps losing on the ice is not swept off by momentum alone. In
 the first four rounds after the lesson, a child with at most one win meets
-two rivals instead of three or four. Assist never changes anyone's body, speed or
+two rivals instead of three or four. Later, a child who keeps losing meets
+one or two rivals fewer. Assist never changes anyone's body, speed or
 the rules, and nothing on screen shows it.
 
 ## Depth
@@ -108,7 +111,9 @@ the rules, and nothing on screen shows it.
   arena, a twist and five rivals from the day's date, the same for every
   child, no network; 2), Buddies (two bot buddies on the child's team, team
   totals win; 3), Big Wob (the child and two buddies against the giant;
-  6), Splash Out (three hearts, last one on the ice wins; 9).
+  6), Splash Out (three hearts, last one on the ice wins; those who are out
+  are placed by who stayed on longest; 9), Duels (one rival alone; from 30)
+  and the Jam Cup (rung after rung, no end; 51).
 - **Powers**, picked before a round (open with stars): Sticky tray (spill
   less), Zoomies (run faster), Big bonk (bonk harder; 5), Magnet (pull
   jellies in; 12), Quick paws (bonk again sooner; 22), Bouncy (bounce back;
@@ -116,12 +121,13 @@ the rules, and nothing on screen shows it.
 - **Goals**: three a round, picked to fit the mode and arena ("Pin a tower",
   "Bonk Gobbo", "Stay dry", "Carry 16"); a star each, and a star for a win.
   Their numbers grow with the career.
-- **Career**: 17 trophies, the rivals book (7 rivals x 5 arenas: a stamp for
+- **Career**: 20 trophies, each with its own picture, the rivals book (7 rivals x 5 arenas: a stamp for
   beating a rival in an arena, gold for winning the round with it in), a
   nemesis rematch (the rival that beat the child last comes back next), and
   a crate every third round.
-- **Wardrobe**: 6 coats, 5 trays and 4 toppers to earn by stars, wins or
-  trophies; points buy them sooner (`skus`); a crate gives the next one.
+- **Wardrobe**: 7 coats, 7 trays and 6 toppers to earn (beside what every
+  child starts with); points buy most of them sooner (`skus`); a crate gives
+  the next one. Five are only ever earned, by friends and pennants.
   Nothing bought or earned makes a critter stronger.
 
 ### Rounds 11 to 30
@@ -150,20 +156,87 @@ shows it):
 | 30 | Snoot's swipe |
 
 Pip, a moon moth, is in the daily on about half the days from round 3, and
-nowhere else; beating it is the 17th trophy.
+nowhere else; beating it is a trophy.
 
-**Does a ten-year-old want round 30?** More than before, and honestly not
-all of them. Every round from 11 to 30 now meets something it has not seen
-within three rounds, and the tricks give the rivals a second life: a child
-who has beaten Bonko has to learn Bonko again. What still carries the most
-weight is the book, the ranks and the daily. The risk that is left is that
-the happenings and variants are random picks a round (rain 40%, the gold
-jelly 40%, the squeeze 35%, night 25%, a second layout 40%), so they read as
-weather rather than goals; after round 30 nothing new opens. In the
-simulation the help fades to almost nothing by round 30 and the skilled
-player wins about a third of rounds 21 to 30, so the rivals still push.
-Next for depth: goals tied to the new things ("Catch the gold jelly",
-"Answer Fizz's hop"), seasonal arenas, and a second daily-only rival.
+### Rounds 31 on: friends, twists and the cup
+
+**Friends.** From round 31 each rival in turn asks for a duel: the two of
+them alone, in its own place, at its smartest. Win, and it is a friend for
+good: from then on, in every round, it wears a scarf in the colour of the
+child's coat, plays on the title, and comes over to the child's side first in
+Buddies. Lose, and it asks again a few rounds later, a little less sharp each
+time, with a few jellies already on the child's tray. The last to ask is Big
+Wob. A duel never touches the quiet difficulty.
+
+**The Jam Cup** (from round 52) has no end. Each rung is one round made from
+its number, the same for every child: an arena in one of its three layouts, a
+way to play, one or two twists, more and smarter rivals. A win goes up; a loss
+is another try at the same rung, a little kinder. Every third rung hangs a new
+pennant on the title.
+
+| Round | New | Round | New |
+|---|---|---|---|
+| 31 | Gobbo's duel | 67 | Snoot's duel |
+| 34 | Giants | 70 | Big Wob's golden tower |
+| 37 | Fizz's duel | 73 | Quick bonks |
+| 40 | Third layouts | 76 | Full house: all seven rivals |
+| 43 | Bonko's duel | 79 | Jelly storm |
+| 46 | Moon day: everything flies further | 82 | Gold shower: three big golds |
+| 49 | Clank's duel | 85 | Gold rain |
+| 52 | The Jam Cup | 88 | Big Wob's duel |
+| 55 | Zigzag's duel | 91 | Tiny day |
+| 58 | Slippery day | 94 | Two twists at once |
+| 61 | Gloop's duel | 97 | The first golden rival |
+| 64 | Head start: ten on every tray | 100 | Steady towers |
+
+A golden rival is all gold, at its smartest, with gold on its tray for
+whoever bonks it. The other six follow at rounds 105, 113, 123, 135, 149 and
+165.
+
+### What Play plays
+
+A child who only ever taps Play sees all of it (`src/tour.ts`). Whatever has
+just opened comes in the next round. In between, a scramble in the open arena
+played least, then one of the other ways to play, turn about; a duel when a
+rival is waiting. A choice made in Pick holds for the visit, except that
+something new still gets its one round. The results card says what Play will
+play, and Same again repeats the last.
+
+`src/tour.test.ts` plays a hundred rounds as such a child, twice, and holds
+it: every arena, every way to play, every duel, never two scrambles running in
+one arena, and never ten rounds with nothing new.
+
+### A career, simulated
+
+`npm run --silent career` (what the acceptance check reads) or
+`node tools/career.ts --table`: the middle child, tapping only Play, no points
+and no problems, about four rounds a session. The first 120 rounds are played
+out; after that who wins is drawn at the rate that child had been winning.
+
+| Session | Things met or won so far | New since the row above |
+|---|---|---|
+| 1 | 21 | way first, arena green, rival gobbo, perk sticky, perk zoomies, item topper:candle, trophy first-win, way scramble, rival fizz, perk bigbonk, item coat:mint, trophy tall, arena bloom, rival bonko and 7 more |
+| 5 | 62 | arena pond, rival clank, item topper:star, way daily, rival snoot, rival pip, twist slick, item coat:sky, item coat:night, item tray:shell, trophy hat-trick, trophy pip, way boss, rival zigzag and 27 more |
+| 10 | 79 | happening squeeze, trick clank, Big Wob cross, trick zigzag, item coat:gold, twist breezy, twist giant, trick gloop, trick snoot, way duel, duel gobbo, item topper:sprout, trophy friend, friend gobbo and 3 more |
+| 20 | 101 | duel bonko, twist moon, two twists, duel clank, friend fizz, way cup, duel zigzag, item coat:jam, friend zigzag, duel gloop, friend clank, head start, item tray:drum, friend bonko and 8 more |
+| 50 | 124 | gold shower, twist gold, duel wob, item topper:flag, trophy last-in, pennant 1, twist tiny, golden gobbo, twist steady, pennant 2, golden fizz, trophy friends, friend wob, golden bonko and 9 more |
+| 100 | 129 | pennant 6, pennant 7, pennant 8, pennant 9, pennant 10 |
+
+The longest wait for something new: 18 sessions, after session 82.
+
+### Who wins
+
+Rounds won by three simulated children who only tap Play, four careers each of
+a hundred rounds (`node tools/players.ts 100 4`), against one to seven rivals:
+
+| Child | 1 | 2-4 | 5-10 | 11-20 | 21-30 | 31-50 | 51-100 |
+|---|---|---|---|---|---|---|---|
+| Clumsy | 100% | 67% | 38% | 43% | 38% | 34% | 35% |
+| Middle | 100% | 58% | 54% | 58% | 38% | 41% | 46% |
+| Skilled | 100% | 92% | 58% | 40% | 45% | 45% | 44% |
+
+`src/tour.test.ts` holds the hundred-round rate between 18% and 70%, and at
+least one friend made.
 
 ## The feel
 
@@ -203,7 +276,8 @@ Next for depth: goals tied to the new things ("Catch the gold jelly",
   round. The round freezes completely while the card is up. `chest` is the
   crate on every third results card. After a problem: about a second of the
   game's own card, which a tap skips ("Tower saved!", "Back in!", "A gift!",
-  "Next time!"), and a "More time!" chip when the host added time. After a
+  "Next time!" and a dozen others of each), and a "More time!" chip when the host added time. A kept
+  tower is the whole tower, jelly for jelly (`fair.test.ts`). After a
   second chance the round counts back in over 1.8 s, and the critter comes
   back in a bubble. Declined or unavailable: the same card again, with the
   offer still there while problems are available. A missed crate is gone
@@ -213,9 +287,23 @@ Next for depth: goals tied to the new things ("Catch the gold jelly",
   with no wallet each item shows how play earns it.
 - **Clock**: the game draws no session clock. The round's own timer is a
   bell with a filling ring, not a number. When the host's grace begins, a
-  round with more than 15 s left is cut to 15 s ("Last rush!").
+  round with more than 15 s left is cut to 15 s ("Last rush!"), and a menu or
+  an offer left open closes, so the round reaches its bell. A round cut off by
+  time-up is kept, and ends with the tower the child had.
 - **Saves**: one small JSON document, read defensively, merged field by
-  field when another device saved first (`src/save.ts`).
+  field when another device saved first (`src/save.ts`). Version 2; a version
+  1 save loads whole. A round left part-way (closed, reloaded, out of time) is
+  in it too, stored on a pause and every 30 s of play (`src/game/held.ts`):
+  the title then says Keep playing.
+- **Cards**: a key or a thumb still playing never answers a card
+  (`src/game/guard.ts`): it waits for a moment of quiet.
+- **Words**: a dozen or more of everything said often, none back until the
+  rest have been (`src/game/lines.ts`). "So close!" only when it was.
+- **The score**: "The Jelly Nine" (`arcade/parts/music/scores/wobblejam.ts`):
+  a lopsided dance in nine, in quarter-comma meantone, with a key and a lead
+  for each arena. `src/game/sound.ts` tells it where the child is and what has
+  just happened; every sound of the hand is played in the key of the moment.
+  How a round ends is danced once. A pin is the signature.
 - **Reports**: `round-finished` (mode, arena, place, score, bonks) and
   `offer`.
 - **Stress**: `settings.stress` plays the fullest round: Jam Factory, eight
@@ -238,12 +326,12 @@ Next for depth: goals tied to the new things ("Catch the gold jelly",
 - `src/game/`: what is seen and heard. Rendering reads the state and never
   writes it. `app.ts` the screens, `play.ts` a round on screen, `render.ts`
   the canvas, `art.ts` the critters and jellies, `scenery.ts` the floors,
-  `input.ts` the stick and button, `hud.ts`, `sound.ts` (synthesised),
+  `input.ts` the stick and button, `hud.ts`, `sound.ts` (what play says to the score),
   `seam.ts` the kit (tested against a fake `Arcade`), `crowd.ts` the
   spectators and the arena's life, `fx.ts` particles and words, `stage.ts`
   moments set up for the frame strips (test hooks only).
 - `tools/players.ts`: three simulated children over a career.
-  `tools/layout.ts`: the layout test.
+  `tools/layout.ts`: the layout test. `tools/career.ts`: the hundred sessions.
 
 Commands: [`../README.md`](../README.md#commands).
 `node tools/players.ts [rounds] [careers] [clumsy|middle|skilled]` prints the career table.

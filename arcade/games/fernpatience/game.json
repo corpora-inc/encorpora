@@ -1,0 +1,185 @@
+{
+  "schema": 1,
+  "id": "fernpatience",
+  "version": "0.1.0",
+  "title": "Fernpatience",
+  "pitch": {
+    "child": "Tidy the forest floor! Sort the leaf cards and Burr the hedgehog will help.",
+    "adult": "Patience on a woodland floor: Klondike and five more traditional games, deals proven winnable, free undo and hints, a daily deal, a book of 48 finds."
+  },
+  "play": "rounds",
+  "categories": [
+    "puzzle",
+    "calm",
+    "strategy"
+  ],
+  "bands": [
+    "k-2",
+    "3-5",
+    "6-8"
+  ],
+  "math": false,
+  "contentNotes": [],
+  "roundSeconds": 300,
+  "inputs": {
+    "touch": true,
+    "mouse": true,
+    "keyboard": true
+  },
+  "saves": true,
+  "multiplayer": "none",
+  "stage": "internal",
+  "orientation": "any",
+  "problems": [
+    "chest",
+    "revive"
+  ],
+  "skus": {
+    "game-three": {
+      "price": 150
+    },
+    "game-cobweb": {
+      "price": 200
+    },
+    "game-windfall": {
+      "price": 300
+    },
+    "game-burrows": {
+      "price": 400
+    },
+    "game-tangle": {
+      "price": 500
+    },
+    "back-toadstool": {
+      "price": 100
+    },
+    "back-acorn": {
+      "price": 150
+    },
+    "back-moth": {
+      "price": 200
+    },
+    "back-river": {
+      "price": 350
+    },
+    "back-weave": {
+      "price": 400
+    },
+    "back-night": {
+      "price": 450
+    },
+    "back-gold": {
+      "price": 900
+    },
+    "table-autumn": {
+      "price": 150
+    },
+    "table-pond": {
+      "price": 250
+    },
+    "table-heather": {
+      "price": 350
+    },
+    "table-snow": {
+      "price": 450
+    },
+    "table-meadow": {
+      "price": 900
+    },
+    "flourish-fireflies": {
+      "price": 150
+    },
+    "flourish-petals": {
+      "price": 250
+    },
+    "flourish-birds": {
+      "price": 450
+    },
+    "flourish-stars": {
+      "price": 900
+    },
+    "hat-acorn": {
+      "price": 60
+    },
+    "hat-scarf": {
+      "price": 100
+    },
+    "hat-mushroom": {
+      "price": 120
+    },
+    "hat-flowers": {
+      "price": 200
+    },
+    "hat-lantern": {
+      "price": 500
+    },
+    "hat-crown": {
+      "price": 900
+    }
+  },
+  "awards": {},
+  "events": {
+    "game-over": {
+      "patience": {
+        "type": "enum",
+        "values": [
+          "classic",
+          "three",
+          "cobweb",
+          "windfall",
+          "burrows",
+          "tangle"
+        ]
+      },
+      "deal": {
+        "type": "enum",
+        "values": [
+          "gentle",
+          "kind",
+          "wild",
+          "today"
+        ]
+      },
+      "won": {
+        "type": "integer",
+        "min": 0,
+        "max": 1
+      },
+      "cards": {
+        "type": "integer",
+        "min": 0,
+        "max": 52
+      },
+      "moves": {
+        "type": "integer",
+        "min": 0,
+        "max": 9999
+      }
+    },
+    "offer": {
+      "reason": {
+        "type": "enum",
+        "values": [
+          "chest",
+          "revive"
+        ]
+      },
+      "outcome": {
+        "type": "enum",
+        "values": [
+          "correct",
+          "incorrect",
+          "declined",
+          "unavailable"
+        ]
+      }
+    }
+  },
+  "stress": true,
+  "pilot": true,
+  "music": true,
+  "media": {
+    "image": "media/card.webp"
+  },
+  "burn": "standard"
+}

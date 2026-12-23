@@ -86,6 +86,11 @@ def test_a_job_that_needs_another_gated_job_selects_both_areas():
     assert affected(WORKFLOW, edited) == ({'dja', 'lambda'}, False)
 
 
+def test_a_job_that_reads_which_games_changed_is_the_arcades_not_amps():
+    edited = edit_job(WORKFLOW, 'arcade-accept', '    timeout-minutes: 60\n', '    timeout-minutes: 61\n')
+    assert affected(WORKFLOW, edited) == ({'arcade'}, False)
+
+
 def test_removing_a_planner_output_keeps_amp_policy():
     line = '      amp_core: ${{ steps.filter.outputs.amp_core }}\n'
     assert WORKFLOW.count(line) == 1

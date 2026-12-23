@@ -36,6 +36,7 @@ export type IconName =
   | "wave"
   | "close"
   | "next"
+  | "prev"
   | "bloom"
   | "clock"
 
@@ -276,6 +277,15 @@ export function paintIcon(g: Ctx, name: IconName, s: number, species?: Species):
       g.moveTo(s * 0.32, s * 0.2)
       g.lineTo(s * 0.82, s * 0.5)
       g.lineTo(s * 0.32, s * 0.8)
+      g.closePath()
+      g.fill()
+      break
+    case "prev":
+      g.fillStyle = INK
+      g.beginPath()
+      g.moveTo(s * 0.7, s * 0.22)
+      g.lineTo(s * 0.26, s * 0.5)
+      g.lineTo(s * 0.7, s * 0.78)
       g.closePath()
       g.fill()
       break

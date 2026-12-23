@@ -3,11 +3,14 @@
 // icons, dragon portraits for the book, a mountain for the move card, and the
 // art for a problem's moment.
 
-import type { Species } from "../model/dragons.ts"
+import type { Card, Prop } from "../model/cards.ts"
+import { SPECIES, type Species } from "../model/dragons.ts"
+import type { GoalKind } from "../model/goals.ts"
+import type { TwistIcon } from "../model/places.ts"
 import { drawDragon, type DragonLook, type Mood } from "./dragon.ts"
 import { drawOtter } from "./otter.ts"
 import { glow, mix, pearl, withAlpha } from "./sprites.ts"
-import { PALETTES, type Palette } from "./theme.ts"
+import { paintLandmark, paletteOf } from "./looks.ts"
 
 type Child = Node | string | null | undefined | false
 
@@ -52,10 +55,10 @@ export function pearlIcon(cls = "pearl"): HTMLElement {
 }
 
 /** A canvas `size` CSS px square, painted once at 2× by `paint`. */
-export function picture(size: number, cls: string, paint: (g: CanvasRenderingContext2D, s: number) => void): HTMLCanvasElement {
+export function picture(size: number, cls: string, paint: (g: CanvasRenderingContext2D, s: number) => void, height = size): HTMLCanvasElement {
   const c = h("canvas", { class: cls, attrs: { "aria-hidden": "true" } })
   c.width = size * 2
-  c.height = size * 2
+  c.height = height * 2
   const g = c.getContext("2d")
   if (g) {
     g.scale(2, 2)
@@ -260,7 +263,7 @@ export function paintScale(g: CanvasRenderingContext2D, s: number): void {
 
 /** A mountain with its springs, in a mountain's colours. */
 export function paintMountain(g: CanvasRenderingContext2D, w: number, hgt: number, look: string): void {
-  const pal = PALETTES[look] ?? (PALETTES["ember"] as Palette)
+  const pal = paletteOf(look)
   const sky = g.createLinearGradient(0, 0, 0, hgt)
   sky.addColorStop(0, pal.skyTop)
   sky.addColorStop(0.6, pal.skyMid)
@@ -284,6 +287,7 @@ export function paintMountain(g: CanvasRenderingContext2D, w: number, hgt: numbe
   g.lineTo(w, hgt)
   g.closePath()
   g.fill()
+  paintLandmark(g, look.split(":")[0] as string, w * 0.24, hgt * 0.64, hgt * 0.4, pal)
   if (pal.snow) {
     g.fillStyle = pal.snow
     g.beginPath()
@@ -523,5 +527,383 @@ export function paintWing(g: CanvasRenderingContext2D, s: number, i: number): vo
       g.fillRect(s * 0.14, s * 0.12, s * 0.72, s * 0.06)
       starShape(g, c, s * 0.32, s * 0.08, "#ffe36a")
     }
+  }
+}
+
+// ─── Charms, what is different about a mountain, and postcards ───────────────
+
+/** Water drops, for splashes. */
+function paintDrops(g: CanvasRenderingContext2D, s: number): void {
+  for (const [x, y, r] of [
+    [0.5, 0.5, 0.2],
+    [0.24, 0.36, 0.11],
+    [0.77, 0.3, 0.13],
+  ] as const) {
+    g.fillStyle = "#4fc6e8"
+    g.beginPath()
+    g.moveTo(x * s, (y - r * 1.5) * s)
+    g.quadraticCurveTo((x + r * 1.4) * s, (y + r * 0.3) * s, x * s, (y + r) * s)
+    g.quadraticCurveTo((x - r * 1.4) * s, (y + r * 0.3) * s, x * s, (y - r * 1.5) * s)
+    g.fill()
+    g.fillStyle = "rgba(255,255,255,0.7)"
+    g.beginPath()
+    g.ellipse((x - r * 0.3) * s, (y + r * 0.1) * s, r * 0.18 * s, r * 0.3 * s, 0.4, 0, Math.PI * 2)
+    g.fill()
+  }
+}
+
+const EMBER: DragonLook = { body: "#f26a3d", belly: "#ffd08a", wing: "#c8402a", horn: "#fff1c9", feature: "flame" }
+const FROST: DragonLook = { body: "#7fd3f5", belly: "#e9fbff", wing: "#4aa4d6", horn: "#ffffff", feature: "crystal" }
+
+export function paintTwist(g: CanvasRenderingContext2D, s: number, icon: TwistIcon): void {
+  if (typeof icon === "number") {
+    paintStation(g, s, icon)
+    return
+  }
+  switch (icon) {
+    case "otter":
+      paintOtter(g, s)
+      return
+    case "geyser":
+      paintGeyser(g, s, 0)
+      return
+    case "visitor":
+      paintDragon(g, s, { body: "#ffcc33", belly: "#fff2b0", wing: "#e6a400", horn: "#ffffff", feature: "gem" }, "wow")
+      return
+    case "rush":
+      drawDragon(g, s * 0.34, s * 0.9, s * 0.56, FROST, { f: 1, t: 0.4, mood: "happy", soot: 0, flap: 0, shine: 0, squash: 1 })
+      drawDragon(g, s * 0.68, s * 0.9, s * 0.56, EMBER, { f: 1, t: 0.4, mood: "happy", soot: 0, flap: 0, shine: 0, squash: 1 })
+      return
+    case "splash":
+      paintDrops(g, s)
+      return
+    case "away":
+      paintNest(g, s, null)
+      return
+    case "garden":
+      paintWing(g, s, 0)
+      return
+    default: {
+      const p = pearl()
+      g.drawImage(p, s * 0.08, s * 0.4, s * 0.46, s * 0.46)
+      g.drawImage(p, s * 0.46, s * 0.4, s * 0.46, s * 0.46)
+      g.drawImage(p, s * 0.27, s * 0.1, s * 0.46, s * 0.46)
+    }
+  }
+}
+
+/** A charm's picture, so it can be chosen without reading. */
+export function paintCharm(g: CanvasRenderingContext2D, s: number, id: string): void {
+  switch (id) {
+    case "soap":
+      g.drawImage(glow("#ffe36a"), 0, 0, s, s)
+      g.fillStyle = "#f2c03a"
+      g.beginPath()
+      g.roundRect(s * 0.16, s * 0.42, s * 0.68, s * 0.36, s * 0.12)
+      g.fill()
+      g.fillStyle = "#fff0a0"
+      g.beginPath()
+      g.roundRect(s * 0.24, s * 0.48, s * 0.52, s * 0.14, s * 0.07)
+      g.fill()
+      g.fillStyle = "rgba(255,255,255,0.9)"
+      for (const [x, y, r] of [
+        [0.3, 0.28, 0.1],
+        [0.52, 0.2, 0.07],
+        [0.68, 0.32, 0.08],
+      ] as const) {
+        g.beginPath()
+        g.arc(x * s, y * s, r * s, 0, Math.PI * 2)
+        g.fill()
+      }
+      return
+    case "otters":
+      drawOtter(g, s * 0.24, s * 0.94, s * 0.6, { f: 1, t: 0.3, working: false, towel: "#e86a5a", cheer: 0 })
+      drawOtter(g, s * 0.76, s * 0.94, s * 0.6, { f: -1, t: 0.3, working: false, towel: "#4fc6b0", cheer: 0 })
+      drawOtter(g, s * 0.5, s * 0.98, s * 0.66, { f: 1, t: 0.3, working: false, towel: "#f2c03a", cheer: 0 })
+      return
+    case "rocks":
+      paintGeyser(g, s, 1)
+      return
+    case "lantern":
+      g.drawImage(glow("#ffb04a"), 0, 0, s, s)
+      g.fillStyle = "#ff7a4a"
+      g.beginPath()
+      g.ellipse(s * 0.5, s * 0.52, s * 0.24, s * 0.3, 0, 0, Math.PI * 2)
+      g.fill()
+      g.fillStyle = "#6a3018"
+      g.fillRect(s * 0.36, s * 0.18, s * 0.28, s * 0.07)
+      g.fillRect(s * 0.36, s * 0.78, s * 0.28, s * 0.07)
+      return
+    case "rush":
+      paintTwist(g, s, "rush")
+      return
+    case "paws":
+      g.strokeStyle = "#4fc6b0"
+      g.lineWidth = s * 0.05
+      for (const y of [0.35, 0.55, 0.75]) {
+        g.beginPath()
+        g.moveTo(s * 0.04, y * s)
+        g.lineTo(s * 0.26, y * s)
+        g.stroke()
+      }
+      drawOtter(g, s * 0.62, s * 0.94, s * 0.8, { f: 1, t: 0.3, working: true, towel: "#4fc6b0", cheer: 0.5 })
+      return
+    case "warm":
+      paintNest(g, s, { ...EMBER, id: "ember" } as unknown as Species)
+      return
+    case "nest":
+      paintNest(g, s, null)
+      return
+    default:
+      paintDrops(g, s)
+      return
+  }
+}
+
+/** A postcard: a mountain, the visitor, and what it found there. None yet: its back, with a stamp's outline and the visitor's shadow. */
+export function paintCard(g: CanvasRenderingContext2D, w: number, hgt: number, card: Card | null, from?: Species): void {
+  const e = Math.min(w, hgt) * 0.05
+  g.fillStyle = "#fffaf0"
+  g.fillRect(0, 0, w, hgt)
+  if (!card) {
+    g.strokeStyle = "#d8c0a0"
+    g.lineWidth = Math.max(1, e * 0.4)
+    g.setLineDash([e, e * 0.7])
+    g.strokeRect(w - hgt * 0.42, hgt * 0.1, hgt * 0.32, hgt * 0.38)
+    g.setLineDash([])
+    for (const y of [0.62, 0.76]) {
+      g.beginPath()
+      g.moveTo(w * 0.52, hgt * y)
+      g.lineTo(w * 0.92, hgt * y)
+      g.stroke()
+    }
+    if (from) {
+      g.save()
+      g.translate(w * 0.02, hgt * 0.12)
+      g.globalAlpha = 0.35
+      paintDragon(g, hgt * 0.8, from, "sleep", false)
+      g.restore()
+    }
+    return
+  }
+  const sp = SPECIES.find((x) => x.id === card.from)
+  g.save()
+  g.beginPath()
+  g.rect(e, e, w - e * 2, hgt - e * 2)
+  g.clip()
+  paintMountain(g, w, hgt, card.look)
+  const pal = paletteOf(card.look)
+  g.fillStyle = mix(pal.stone, "#ffffff", 0.15)
+  g.beginPath()
+  g.ellipse(w * 0.5, hgt * 1.02, w * 0.7, hgt * 0.26, 0, 0, Math.PI * 2)
+  g.fill()
+  const s = hgt * 0.62
+  if (sp) drawDragon(g, w * 0.4, hgt * 0.92, s, sp, { f: 1, t: 0.4 + card.n, mood: card.n === 3 ? "wow" : "happy", soot: 0, flap: 0, shine: 0, squash: 1 })
+  paintFind(g, card.prop, w * 0.74, hgt * 0.9, s * 0.72)
+  g.restore()
+}
+
+/** What a visitor found, its foot at (x, y). */
+function paintFind(g: CanvasRenderingContext2D, prop: Prop, x: number, y: number, s: number): void {
+  g.save()
+  g.translate(x, y)
+  const rect = (c: string, a: number, b: number, w: number, h2: number, r = 0.04) => {
+    g.fillStyle = c
+    g.beginPath()
+    g.roundRect(a * s, b * s, w * s, h2 * s, r * s)
+    g.fill()
+  }
+  const dot = (c: string, a: number, b: number, rx: number, ry = rx) => {
+    g.fillStyle = c
+    g.beginPath()
+    g.ellipse(a * s, b * s, rx * s, ry * s, 0, 0, Math.PI * 2)
+    g.fill()
+  }
+  const tri = (c: string, ...p: number[]) => {
+    g.fillStyle = c
+    g.beginPath()
+    for (let i = 0; i < p.length; i += 2) g.lineTo((p[i] as number) * s, (p[i + 1] as number) * s)
+    g.closePath()
+    g.fill()
+  }
+  switch (prop) {
+    case "bag":
+      rect("#a8603a", -0.26, -0.36, 0.52, 0.36, 0.06)
+      rect("#7a4028", -0.1, -0.46, 0.2, 0.06)
+      rect("#ffd890", -0.04, -0.24, 0.08, 0.08)
+      break
+    case "boat":
+      tri("#c8503a", -0.36, -0.18, 0.36, -0.18, 0.22, 0, -0.22, 0)
+      rect("#7a4028", -0.02, -0.7, 0.04, 0.54, 0)
+      tri("#fff6ea", 0.04, -0.68, 0.34, -0.26, 0.04, -0.26)
+      break
+    case "cake":
+      rect("#ffd0dc", -0.3, -0.3, 0.6, 0.3)
+      rect("#fff6ea", -0.2, -0.52, 0.4, 0.22)
+      for (const a of [-0.1, 0, 0.1]) {
+        rect("#6bc8ff", a - 0.015, -0.66, 0.03, 0.14, 0)
+        dot("#ffb04a", a, -0.69, 0.03, 0.045)
+      }
+      break
+    case "kite":
+      tri("#ff7a5a", 0, -1, 0.2, -0.76, 0, -0.44, -0.2, -0.76)
+      tri("#ffd23a", 0, -1, 0.2, -0.76, 0, -0.76)
+      g.strokeStyle = "#ffffff"
+      g.lineWidth = s * 0.015
+      g.beginPath()
+      g.moveTo(0, -0.44 * s)
+      g.quadraticCurveTo(s * 0.12, -0.2 * s, -0.3 * s, 0)
+      g.stroke()
+      break
+    case "snowman":
+      dot("#f4faff", 0, -0.18, 0.22, 0.2)
+      dot("#ffffff", 0, -0.48, 0.16)
+      dot("#2a1d3a", -0.05, -0.52, 0.02)
+      dot("#2a1d3a", 0.06, -0.52, 0.02)
+      tri("#ff8a3a", 0, -0.48, 0.14, -0.46, 0, -0.44)
+      break
+    case "tea":
+      rect("#fff6ea", -0.18, -0.26, 0.36, 0.26, 0.1)
+      dot("#8fbf5a", 0, -0.25, 0.17, 0.04)
+      g.strokeStyle = "#fff6ea"
+      g.lineWidth = s * 0.05
+      g.beginPath()
+      g.arc(s * 0.2, -s * 0.13, s * 0.08, -1.4, 1.4)
+      g.stroke()
+      break
+    case "book":
+      rect("#4a6ac8", -0.3, -0.26, 0.6, 0.26, 0.03)
+      rect("#fff6ea", -0.26, -0.3, 0.25, 0.26, 0.02)
+      rect("#fff6ea", 0.01, -0.3, 0.25, 0.26, 0.02)
+      break
+    case "star":
+      g.drawImage(glow("#fff3a0"), -s * 0.5, -s, s, s)
+      starShape(g, 0, -s * 0.5, s * 0.26, "#ffe36a")
+      break
+    case "tent":
+      tri("#ff9a5a", -0.4, 0, 0, -0.6, 0.4, 0)
+      tri("#6a3a2a", -0.12, 0, 0, -0.34, 0.12, 0)
+      break
+    case "drum":
+      rect("#d8402a", -0.26, -0.4, 0.52, 0.36, 0.03)
+      dot("#fff0dc", 0, -0.4, 0.26, 0.08)
+      dot("#ffd23a", 0, -0.2, 0.05)
+      break
+    case "flower":
+      rect("#4a8a3a", -0.015, -0.5, 0.03, 0.5, 0)
+      for (let k = 0; k < 8; k++) dot("#ffd23a", Math.cos(k * 0.785) * 0.13, -0.56 + Math.sin(k * 0.785) * 0.13, 0.075)
+      dot("#7a4a2a", 0, -0.56, 0.09)
+      break
+    case "umbrella":
+      rect("#7a4028", -0.015, -0.64, 0.03, 0.64, 0)
+      g.fillStyle = "#e85a7a"
+      g.beginPath()
+      g.ellipse(0, -s * 0.6, s * 0.36, s * 0.3, 0, Math.PI, 0)
+      g.fill()
+      g.fillStyle = "#ffb0c0"
+      g.beginPath()
+      g.ellipse(0, -s * 0.6, s * 0.12, s * 0.3, 0, Math.PI, 0)
+      g.fill()
+      break
+    case "crown":
+      tri("#ffd23a", -0.26, -0.06, -0.3, -0.42, -0.14, -0.24, 0, -0.48, 0.14, -0.24, 0.3, -0.42, 0.26, -0.06)
+      dot("#e85a7a", 0, -0.16, 0.05)
+      break
+    case "shell":
+      g.fillStyle = "#ffc0a8"
+      g.beginPath()
+      g.arc(0, 0, s * 0.3, Math.PI, 0)
+      g.fill()
+      g.strokeStyle = "#e88a7a"
+      g.lineWidth = s * 0.02
+      for (const a of [-0.2, -0.1, 0, 0.1, 0.2]) {
+        g.beginPath()
+        g.moveTo(0, 0)
+        g.lineTo(a * 1.2 * s, -s * 0.27)
+        g.stroke()
+      }
+      break
+    case "lantern":
+      g.drawImage(glow("#ffb04a"), -s * 0.45, -s * 0.8, s * 0.9, s * 0.9)
+      dot("#ff8a4a", 0, -0.34, 0.17, 0.21)
+      rect("#6a3018", -0.09, -0.58, 0.18, 0.05, 0)
+      rect("#6a3018", -0.09, -0.15, 0.18, 0.05, 0)
+      break
+    case "gift":
+      rect("#5ac8b0", -0.24, -0.4, 0.48, 0.4)
+      rect("#ffd23a", -0.04, -0.4, 0.08, 0.4, 0)
+      tri("#ffd23a", 0, -0.4, -0.18, -0.54, -0.04, -0.4)
+      tri("#ffd23a", 0, -0.4, 0.18, -0.54, 0.04, -0.4)
+      break
+  }
+  g.restore()
+}
+
+/** What a goal is about, as a picture, so it can be followed without reading. */
+export function paintGoal(g: CanvasRenderingContext2D, s: number, goal: { readonly kind: GoalKind; readonly at: number }, pip: DragonLook): void {
+  const at = Math.max(0, goal.at)
+  switch (goal.kind) {
+    case "splash":
+    case "scrub":
+      paintDrops(g, s)
+      return
+    case "otters":
+    case "crew":
+      paintOtter(g, s)
+      return
+    case "open":
+    case "milestone":
+    case "look":
+      paintStation(g, s, at)
+      return
+    case "geyser":
+      paintGeyser(g, s, at)
+      return
+    case "bursts":
+      paintGeyser(g, s, 0)
+      return
+    case "greet":
+      paintTwist(g, s, "visitor")
+      return
+    case "wash":
+      paintTwist(g, s, "rush")
+      return
+    case "nest":
+      paintNest(g, s, null)
+      return
+    case "fireworks":
+      paintWing(g, s, 5)
+      return
+    case "wish":
+      paintWing(g, s, 8)
+      return
+    case "garden":
+    case "grow":
+      paintWing(g, s, at)
+      return
+    case "pip":
+      paintDragon(g, s, pip)
+      return
+    case "levels": {
+      // An arrow up: anything, one better.
+      g.fillStyle = "#ff7a5a"
+      g.beginPath()
+      for (const [x, y] of [
+        [0.5, 0.08],
+        [0.9, 0.5],
+        [0.66, 0.5],
+        [0.66, 0.92],
+        [0.34, 0.92],
+        [0.34, 0.5],
+        [0.1, 0.5],
+      ] as const)
+        g.lineTo(x * s, y * s)
+      g.closePath()
+      g.fill()
+      return
+    }
+    case "earn":
+      paintTwist(g, s, "pearl")
+      return
   }
 }

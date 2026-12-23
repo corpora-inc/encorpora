@@ -22,6 +22,7 @@ import type { Facts } from "../core/jars.ts"
 import { jarsFrom } from "../core/jars.ts"
 import { PACK, type PuzzleKind } from "../core/puzzles.ts"
 import { TWISTS, type TwistId } from "../core/twists.ts"
+import type { Match } from "./match.ts"
 import { beaten, emptySave, GOLD_LID, markSolved, mergeSaves, readSave, recordDaily, type Resume, RUN_OPENS, type SaveData, takeUp, twistOpen, WON, WON_ALONE, WON_SECOND } from "../save.ts"
 import { findItem, has, haveKeys, type Item, ITEMS, itemKey, nextGift, type Shelf } from "../wardrobe.ts"
 
@@ -30,7 +31,7 @@ export type Offer = "chest" | "revive"
 /** Games and puzzles finished between picnic baskets. */
 export const BASKET_EVERY = 3
 
-/** Puzzles past the pack between lanterns. */
+/** Puzzles past the pack between lanterns, and days of today's puzzle, in a row or not. */
 export const LANTERN_EVERY = 10
 
 const KEEP_WAITS_MS = [500, 1000, 2000, 4000, 8000, 15000]
@@ -63,6 +64,8 @@ export type News = {
   readonly gold: readonly number[]
   /** This animal beaten in this twist for the first time. */
   readonly ribbon: TwistId | null
+  /** And with no help for the first time. */
+  readonly goldRibbon: TwistId | null
   readonly looks: readonly Item[]
   readonly met: AnimalId | null
   readonly twist: TwistId | null
@@ -85,13 +88,16 @@ export class Seam {
   private readonly wait: (ms: number) => Promise<void>
   private revision = 0
   private loaded = false
+  /** The child's own save has been read, or this device has made it. */
+  private met = false
+  /** Told when that save comes late, by way of a store: what is put on may have changed. */
+  onMet: () => void = () => {}
   private readonly loading: Promise<void>
   private markLoaded: () => void = () => {}
   private dirty = false
   private draining: Promise<void> | null = null
   private readonly unkept = new Set<string>()
   private roundOpen = false
-  private sinceBasket = 0
   private asking = false
   private buying = false
   /** The basket on the card, not yet opened. */
@@ -115,6 +121,7 @@ export class Seam {
       if (!loaded.ok) console.error(`[plumrow] the save could not be loaded (${loaded.code})`)
       else if (loaded.save) {
         this.save = takeUp(this.save, readSave(loaded.save.data))
+        this.met = true
         this.revision = Math.max(this.revision, loaded.save.revision)
         changed = true
       }
@@ -157,7 +164,8 @@ export class Seam {
         tries = 0
         continue
       }
-      if (this.unkept.size === 0) return
+      // Whatever it was is tried again; a purchase, until it is kept.
+      if (this.unkept.size === 0 && tries >= KEEP_WAITS_MS.length) return
       this.dirty = true
       await this.wait(KEEP_WAITS_MS[Math.min(tries, KEEP_WAITS_MS.length - 1)] as number)
       tries += 1
@@ -170,6 +178,7 @@ export class Seam {
         const data = JSON.parse(JSON.stringify(this.save)) as SaveData
         const result = await this.arcade.saves.store(data as unknown as Json, this.revision)
         if (result.ok) {
+          this.met = true
           this.revision = Math.max(this.revision, result.revision)
           return data
         }
@@ -177,8 +186,13 @@ export class Seam {
           console.error(`[plumrow] the save was not kept (${result.code})`)
           return null
         }
-        this.save = mergeSaves(this.save, readSave(result.save.data))
+        // Another device saved first; or ours never came at the load, and this is it: an empty save chooses nothing.
+        const late = !this.met
+        const theirs = readSave(result.save.data)
+        this.save = late ? takeUp(this.save, theirs) : mergeSaves(this.save, theirs)
+        this.met = true
         this.revision = Math.max(this.revision, result.save.revision)
+        if (late) this.onMet()
       }
       console.error("[plumrow] the save was not kept (stale three times)")
       return null
@@ -191,8 +205,18 @@ export class Seam {
   // ─── A game in progress ──────────────────────────────────────────────────
 
   keepResume(resume: Resume | null): void {
+    // A harvest game is not lost, nor got out of, by playing something else: it waits.
+    const { resume: before } = this.save
+    if (resume?.mode === "run") this.save.held = null
+    else if (before?.mode === "run") this.save.held = before
     this.save.resume = resume
     void this.store()
+  }
+
+  /** Keep the game being played, once there is a move in it: one only looked in on does not take the place of the one kept. */
+  keepGame(match: Pick<Match, "resume">): void {
+    const resume = match.resume()
+    if (resume) this.keepResume(resume)
   }
 
   // ─── Rounds ────────────────────────────────────────────────────────────────
@@ -214,7 +238,7 @@ export class Seam {
   }
 
   /** Do something to the save and say what it opened. */
-  private news(change: () => { blossoms?: number; jars?: number[]; gold?: number[]; ribbon?: TwistId | null; best?: boolean; lantern?: boolean }): News {
+  private news(change: () => { blossoms?: number; jars?: number[]; gold?: number[]; ribbon?: TwistId | null; goldRibbon?: TwistId | null; best?: boolean; lantern?: boolean }): News {
     const { save } = this
     const owned = this.owned()
     const looks = haveKeys(save, owned)
@@ -227,6 +251,7 @@ export class Seam {
       jars: did.jars ?? [],
       gold: did.gold ?? [],
       ribbon: did.ribbon ?? null,
+      goldRibbon: did.goldRibbon ?? null,
       looks: ITEMS.filter((i) => !looks.has(itemKey(i)) && has(save, i, owned)),
       met: now > wasBeaten ? (ANIMALS.find((a) => (save.animals[a.id].b & WON) === 0)?.id ?? null) : null,
       twist: TWISTS.find((t) => !twists.has(t.id) && twistOpen(save, t.id))?.id ?? null,
@@ -246,9 +271,12 @@ export class Seam {
       const tally = save.animals[facts.who]
       save.games += 1
       visit.games += 1
+      if (mode === "run") save.held = null
+      else if (save.resume?.mode === "run") save.held = save.resume
       save.resume = null
       let fresh = 0
       let ribbon: TwistId | null = null
+      let goldRibbon: TwistId | null = null
       const gold: number[] = []
       if (facts.won) {
         tally.w += 1
@@ -263,6 +291,10 @@ export class Seam {
         const bit = 1 << ANIMALS.findIndex((a) => a.id === facts.who)
         if (facts.twist !== "classic" && (save.twists[facts.twist] & bit) === 0) ribbon = facts.twist
         save.twists[facts.twist] |= bit
+        if (facts.twist !== "classic" && !facts.helped) {
+          if ((save.alone[facts.twist] & bit) === 0) goldRibbon = facts.twist
+          save.alone[facts.twist] |= bit
+        }
       } else if (facts.shared) {
         tally.s += 1
         tally.r = 0
@@ -286,14 +318,15 @@ export class Seam {
             save.run.best = save.run.at
             best = true
           }
-        }
+        } else save.run.lost = true
       }
-      return { blossoms: fresh, jars, gold, ribbon, best }
+      return { blossoms: fresh, jars, gold, ribbon, goldRibbon, best }
     })
     const result = facts.won ? "won" : facts.shared ? "shared" : "lost"
     if (!this.arcade.over) this.arcade.report("game", { who: facts.who, twist: facts.twist, result, moves: Math.min(200, facts.total) })
     this.endRound(facts.won ? 3 : facts.shared ? 1 : 0)
-    this.sinceBasket += 1
+    this.save.since += 1
+    void this.store()
     return news
   }
 
@@ -304,14 +337,24 @@ export class Seam {
     tally.r = Math.max(0, tally.r - 1)
     this.save.games = Math.max(0, this.save.games - 1)
     this.visit.games = Math.max(0, this.visit.games - 1)
-    this.sinceBasket = Math.max(0, this.sinceBasket - 1)
+    this.save.since = Math.max(0, this.save.since - 1)
     void this.store()
+  }
+
+  /** A second chance won: the loss is taken back, the last turns come out, and the game is kept, all before anything is shown. */
+  carryOn(match: Pick<Match, "start" | "secondChance" | "resume">): void {
+    this.takeBackLoss(match.start.who)
+    match.secondChance()
+    delete this.save.run.lost
+    this.keepResume(match.resume())
   }
 
   /** Begin a new harvest run. */
   startRun(seed: number): void {
     this.save.run.at = 0
     this.save.run.seed = seed
+    delete this.save.run.lost
+    this.save.held = null
     void this.store()
   }
 
@@ -321,6 +364,7 @@ export class Seam {
     if (this.save.run.seed === 0) return at
     this.save.run.at = 0
     this.save.run.seed = 0
+    delete this.save.run.lost
     this.save.run.runs += 1
     if (!this.arcade.over) this.arcade.report("run", { length: Math.min(9999, at) })
     void this.store()
@@ -338,19 +382,24 @@ export class Seam {
     })
     if (!this.arcade.over) this.arcade.report("puzzle", { kind, number: Math.min(1_000_000, index + 1), tries: Math.min(99, tries) })
     this.endRound(1)
-    this.sinceBasket += 1
+    this.save.since += 1
+    void this.store()
     return news
   }
 
   /** The day's puzzle solved. */
   finishDaily(day: string, tries: number): News {
     const news = this.news(() => {
-      if (recordDaily(this.save, day)) this.visit.puzzles += 1
-      return {}
+      if (!recordDaily(this.save, day)) return {}
+      this.visit.puzzles += 1
+      const lantern = this.save.daily.days % LANTERN_EVERY === 0
+      if (lantern) this.save.lanterns += 1
+      return { lantern }
     })
     if (!this.arcade.over) this.arcade.report("daily", { tries: Math.min(99, tries), streak: Math.max(1, Math.min(9999, this.save.daily.streak)) })
     this.endRound(1)
-    this.sinceBasket += 1
+    this.save.since += 1
+    void this.store()
     return news
   }
 
@@ -367,8 +416,9 @@ export class Seam {
   /** After a game or a puzzle: a picnic basket every few, if problems can be asked. */
   offerAfter(): Offer | null {
     this.pending = null
-    if (!this.canAsk || this.sinceBasket < BASKET_EVERY) return null
-    this.sinceBasket = 0
+    if (!this.canAsk || this.save.since < BASKET_EVERY) return null
+    this.save.since = 0
+    void this.store()
     this.pending = "chest"
     return "chest"
   }

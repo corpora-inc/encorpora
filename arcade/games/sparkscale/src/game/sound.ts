@@ -1,129 +1,134 @@
-// Sounds made in Web Audio, nothing loaded: a splash, a bubbly pop, a pearl's
-// chime, a purchase's little run of notes, a geyser's whoosh, a visitor's bell.
-// Through the host's sound setting (`arcade.audio()` is suspended while sound
-// is off or the game is paused), and quiet: this plays over a child's room.
+// What the springs sound like. The music and every sound of the hand are one
+// score, "Steam and Bronze" (arcade/parts/music/scores/sparkscale.ts): a
+// bathhouse that runs like a gamelan, one gong every eight bars, and one more
+// player for all that is built. This file says to it what the springs are
+// doing (`state`), how far along they are (`levels`) and each thing done
+// (`act`, with its weight and its height). The kit owns the AudioContext:
+// suspended while paused, while sound is off and after time is up.
+
+import type { Arcade } from "../../../../kit/src/index.ts"
+import { Music } from "../../../../parts/music/index.ts"
+import { SCORE } from "../../../../parts/music/scores/sparkscale.ts"
+
+/** What the springs are doing now. */
+export type Mood = "title" | "calm" | "busy" | "rush" | "festival" | "geysers" | "nests" | "garden" | "shelf" | "problem" | "win" | "rest"
+/** The light the mountain is in: each brings one more player. */
+export type Light = "night" | "dawn" | "snow" | "bloom" | "moon"
+
+/** Each thing done. `weight` 0 to 1: how much it matters. `pitch`: a step, where it means something. */
+export type Act = "splash" | "wash" | "buy" | "open" | "leave" | "burst" | "visitor" | "greet" | "goal" | "sparkle" | "firework" | "wish" | "scrub" | "part" | "wake" | "crate" | "card" | "press" | "short" | "move" | "right" | "wrong" | "rest"
+
+type State = keyof typeof SCORE.states & string
+type Cue = keyof typeof SCORE.cues & string
+type Effect = keyof typeof SCORE.sounds & string
+/** The score, playing: what this file asks of it. */
+export type Band = Pick<Music<State, Cue, Effect>, "to" | "set" | "cue" | "sound">
+
+const LIGHTS: Readonly<Record<Light, number>> = { night: 0, dawn: 0.25, bloom: 0.5, snow: 0.75, moon: 1 }
+/** The big moments have a flourish of their own. */
+const CUES: Partial<Record<Act, Cue>> = { open: "open", sparkle: "sparkle", part: "part", wake: "wake", move: "move", rest: "rest" }
+/** Seconds a flourish and the state it leads to are given before the springs' own mood is told again. */
+export function flourishSeconds(cue: Cue): number {
+  const next = (SCORE.cues[cue] as { next?: State }).next
+  if (next === undefined) return 0
+  const state = SCORE.states[next] as { form: string; tempo?: number; next?: string }
+  // A state that leads on by itself is heard through; one that stays needs only its landing.
+  const bars = state.next === undefined ? 1 : state.form.split(" ").reduce((n, name) => n + (SCORE.sections[name as keyof typeof SCORE.sections]?.chords.split("|").length ?? 0), 0)
+  const [beat = 4] = SCORE.meter.groups
+  return 3 + (bars * SCORE.meter.steps * 60) / (SCORE.bpm * (state.tempo ?? 1) * beat)
+}
+
+/** Their height means nothing, so it turns: no two running are alike. */
+const TURNING: ReadonlySet<Act> = new Set(["splash", "firework", "press"])
+
+/** What decides the mood. */
+export type Doing = {
+  readonly screen: "title" | "play" | "end"
+  /** A problem has been asked and its answer has not come back. */
+  readonly asking: boolean
+  /** An answer's moment is showing: whether it was right. */
+  readonly moment: "right" | "wrong" | null
+  readonly sheet: boolean
+  readonly festival: boolean
+  /** Baths, geysers, nests, garden. */
+  readonly area: number
+  readonly rush: boolean
+  readonly stations: number
+}
+
+/** The mood the springs are in. Only a right answer is a win: a wrong one keeps the problem's calm. */
+export function moodOf(d: Doing): Mood {
+  if (d.screen === "title") return "title"
+  if (d.screen === "end") return "rest"
+  if (d.moment === "right") return "win"
+  if (d.asking || d.moment === "wrong") return "problem"
+  if (d.sheet) return "shelf"
+  if (d.festival) return "festival"
+  if (d.area === 1) return "geysers"
+  if (d.area === 2) return "nests"
+  if (d.area === 3) return "garden"
+  if (d.rush) return "rush"
+  return d.stations >= 3 ? "busy" : "calm"
+}
 
 export class Sound {
-  private readonly get: () => AudioContext | null
-  private readonly on: () => boolean
-  private master: GainNode | null = null
-  private noise: AudioBuffer | null = null
-  private lastChime = 0
+  private readonly band: Band | null
+  private readonly clock: () => number
+  /** When the mood is to be told again: a flourish took the music somewhere of its own. */
+  private again = Number.POSITIVE_INFINITY
+  private at: Mood | null = null
+  private turn = 0
+  private readonly said = new Map<Act, { pitch: number; times: number }>()
 
-  constructor(get: () => AudioContext | null, on: () => boolean) {
-    this.get = get
-    this.on = on
+  constructor(band: Band | null, clock: () => number = () => performance.now() / 1000) {
+    this.band = band
+    this.clock = clock
   }
 
-  private ctx(): AudioContext | null {
-    if (!this.on()) return null
-    const ctx = this.get()
-    if (ctx?.state !== "running") return null
-    if (!this.master) {
-      this.master = ctx.createGain()
-      this.master.gain.value = 0.32
-      this.master.connect(ctx.destination)
+  static of(arcade: Arcade): Sound {
+    return new Sound(Music.of(arcade, SCORE))
+  }
+
+  /** What the springs are doing. Called every frame: only a change goes on to the score. */
+  state(mood: Mood, light: Light): void {
+    this.band?.set({ danger: LIGHTS[light] })
+    if (mood === this.at && this.clock() < this.again) return
+    this.at = mood
+    this.again = Number.POSITIVE_INFINITY
+    this.band?.to(mood)
+  }
+
+  /** How much is built and busy, and how near the move is, each 0 to 1. */
+  levels(intensity: number, progress: number): void {
+    const unit = (x: number) => (Number.isFinite(x) ? Math.max(0, Math.min(1, x)) : 0)
+    this.band?.set({ intensity: unit(intensity), progress: unit(progress) })
+  }
+
+  act(act: Act, weight = 0.5, pitch = 0): void {
+    const band = this.band
+    if (!band) return
+    const cue = CUES[act]
+    if (cue) {
+      band.cue(cue)
+      const seconds = flourishSeconds(cue)
+      if (seconds > 0) this.again = this.clock() + seconds
+      return
     }
-    return ctx
-  }
-
-  private tone(freq: number, at: number, length: number, type: OscillatorType, gain: number, slide = 0): void {
-    const ctx = this.ctx()
-    if (!ctx || !this.master) return
-    const t = ctx.currentTime + at
-    const o = ctx.createOscillator()
-    const g = ctx.createGain()
-    o.type = type
-    o.frequency.setValueAtTime(freq, t)
-    if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(40, freq * slide), t + length)
-    g.gain.setValueAtTime(0.0001, t)
-    g.gain.exponentialRampToValueAtTime(gain, t + 0.012)
-    g.gain.exponentialRampToValueAtTime(0.0001, t + length)
-    o.connect(g)
-    g.connect(this.master)
-    o.start(t)
-    o.stop(t + length + 0.02)
-  }
-
-  private hiss(at: number, length: number, gain: number, from: number, to: number): void {
-    const ctx = this.ctx()
-    if (!ctx || !this.master) return
-    if (!this.noise) {
-      this.noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate)
-      const d = this.noise.getChannelData(0)
-      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1
+    if (act === "leave") {
+      // The springs' own sound: a dragon pays and its kettle rings, deeper the more it pays.
+      band.sound("payout", { degree: this.vary(act, -pitch), weight })
+      return
     }
-    const t = ctx.currentTime + at
-    const src = ctx.createBufferSource()
-    src.buffer = this.noise
-    const f = ctx.createBiquadFilter()
-    f.type = "bandpass"
-    f.Q.value = 1.2
-    f.frequency.setValueAtTime(from, t)
-    f.frequency.exponentialRampToValueAtTime(to, t + length)
-    const g = ctx.createGain()
-    g.gain.setValueAtTime(0.0001, t)
-    g.gain.exponentialRampToValueAtTime(gain, t + 0.02)
-    g.gain.exponentialRampToValueAtTime(0.0001, t + length)
-    src.connect(f)
-    f.connect(g)
-    g.connect(this.master)
-    src.start(t)
-    src.stop(t + length + 0.02)
+    this.turn = (this.turn + 1) % 5
+    band.sound(act as Effect, { degree: TURNING.has(act) ? this.turn : this.vary(act, pitch), weight })
+    if (act === "buy" && weight >= 1) band.cue("grand")
   }
 
-  splash(): void {
-    this.hiss(0, 0.18, 0.25, 1800, 600)
-    this.tone(520 + Math.random() * 140, 0, 0.09, "sine", 0.08, 1.8)
-  }
-
-  pop(): void {
-    this.tone(700 + Math.random() * 200, 0, 0.08, "sine", 0.1, 1.6)
-  }
-
-  /** A pearl's chime, at most a few a second. */
-  chime(): void {
-    const ctx = this.ctx()
-    if (!ctx) return
-    if (ctx.currentTime - this.lastChime < 0.3) return
-    this.lastChime = ctx.currentTime
-    const base = [1046, 1175, 1318, 1568][Math.floor(Math.random() * 4)] as number
-    this.tone(base, 0, 0.25, "triangle", 0.05)
-    this.tone(base * 1.5, 0.04, 0.2, "sine", 0.03)
-  }
-
-  buy(step = 0): void {
-    const notes = [523, 659, 784, 1046]
-    const k = Math.min(4, step)
-    for (let i = 0; i < 3; i++) this.tone((notes[i] as number) * 2 ** (k / 12), i * 0.05, 0.16, "triangle", 0.08)
-  }
-
-  open(): void {
-    const notes = [523, 659, 784, 1046, 1318]
-    for (const [i, n] of notes.entries()) this.tone(n, i * 0.07, 0.3, "triangle", 0.09)
-    this.hiss(0.1, 0.5, 0.08, 3000, 6000)
-  }
-
-  burst(): void {
-    this.hiss(0, 0.9, 0.3, 300, 2400)
-    this.tone(110, 0, 0.5, "sine", 0.18, 0.5)
-  }
-
-  bell(): void {
-    this.tone(1318, 0, 0.6, "sine", 0.08)
-    this.tone(1976, 0.08, 0.5, "sine", 0.05)
-  }
-
-  good(): void {
-    for (const [i, n] of [784, 988, 1175, 1568].entries()) this.tone(n, i * 0.08, 0.3, "triangle", 0.09)
-  }
-
-  soft(): void {
-    this.tone(523, 0, 0.25, "sine", 0.07)
-    this.tone(440, 0.12, 0.3, "sine", 0.06)
-  }
-
-  move(): void {
-    for (const [i, n] of [392, 523, 659, 784, 1046, 1318].entries()) this.tone(n, i * 0.09, 0.4, "triangle", 0.08)
+  /** The height given; but said twice running, the third moves a step aside. */
+  private vary(act: Act, pitch: number): number {
+    const last = this.said.get(act)
+    const times = last?.pitch === pitch ? last.times + 1 : 0
+    this.said.set(act, { pitch, times })
+    return pitch + ([0, 1, 0, 2, 1][times % 5] as number)
   }
 }

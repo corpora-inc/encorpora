@@ -20,6 +20,8 @@ export function h<K extends keyof HTMLElementTagNameMap>(
     const on = props.on
     el.addEventListener("click", (event) => {
       event.stopPropagation()
+      // Pressed by hand, it lets go of the keyboard: Space is for the pool, not this button again.
+      if ((event as MouseEvent).detail > 0) el.blur()
       on()
     })
   }

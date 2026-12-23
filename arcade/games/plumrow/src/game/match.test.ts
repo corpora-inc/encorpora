@@ -120,3 +120,56 @@ test("puzzles: a wrong drop comes back out, right ones are answered, and the las
     if (puzzle.kind === "win") assert.equal(p.pos.result, p.side)
   }
 })
+
+test("a child who follows every hint can beat the fox", () => {
+  let won = 0
+  for (let seed = 1; seed <= 4; seed++) {
+    const m = new Match({ mode: "game", who: "russetail", twist: "classic", seed, side: 0 })
+    while (!m.over) {
+      if (!m.mine) {
+        until(m)
+        continue
+      }
+      m.askHint()
+      let move: number | null = null
+      for (let i = 0; move === null && i < 5000; i++) {
+        m.tick(0.0001, 50)
+        move = m.hinted()
+      }
+      assert.ok(move !== null && m.play(move))
+    }
+    if (m.pos.result === 0) won += 1
+  }
+  assert.ok(won >= 3, `${won} of 4`)
+})
+
+test("the drop that lost comes back once, the child to move, and never in a run", () => {
+  const lose = (mode: "game" | "run") => new Match({ mode, who: "nodkin", twist: "classic", seed: 1, side: 0, moves: [0, 3, 0, 3, 1, 3, 6, 3] })
+  const m = lose("game")
+  assert.equal(m.pos.result, 1)
+  assert.equal(m.canTakeBack(), true)
+  assert.equal(m.takeBack(), 2)
+  assert.equal(m.mine, true)
+  assert.equal(m.helped, true)
+  const kept = readSave(JSON.parse(JSON.stringify({ resume: m.resume() }))).resume
+  assert.equal(kept?.taken, true, "leaving and coming back does not give another")
+  const back = new Match(kept as NonNullable<typeof kept>)
+  back.play(moveOf(6, DROP))
+  back.pos.play(moveOf(3, DROP))
+  assert.equal(back.pos.result, 1)
+  assert.equal(back.canTakeBack(), false)
+  assert.equal(back.takeBack(), 0)
+  assert.equal(lose("run").canTakeBack(), false)
+  const won = new Match({ mode: "game", who: "nodkin", twist: "classic", seed: 1, side: 1, moves: [0, 3, 0, 3, 1, 3, 6, 3] })
+  assert.equal(won.canTakeBack(), false, "nor is a win")
+})
+
+test("a game picked up again is played by the animal that began it, as sleepy as it was", () => {
+  const begun = new Match({ mode: "game", who: "russetail", twist: "classic", seed: 9, side: 0, ease: 8 })
+  begun.play(moveOf(3, DROP))
+  const kept = readSave(JSON.parse(JSON.stringify({ resume: begun.resume() }))).resume
+  assert.equal(kept?.ease, 8)
+  const back = new Match(kept as NonNullable<typeof kept>)
+  assert.equal(back.start.ease, 8)
+  assert.equal(until(back), until(begun), "and thinks the same thought")
+})

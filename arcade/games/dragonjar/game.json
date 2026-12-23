@@ -29,6 +29,7 @@
   "multiplayer": "none",
   "stage": "internal",
   "public": true,
+  "pilot": true,
   "orientation": "any",
   "problems": [
     "chest",
@@ -85,6 +86,8 @@
           "teacup",
           "moon",
           "storm",
+          "honey",
+          "globe",
           "daily"
         ]
       },

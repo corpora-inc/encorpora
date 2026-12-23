@@ -1,0 +1,30 @@
+{
+  "name": "@corpora/arcade-fernpatience",
+  "version": "0.1.0",
+  "private": true,
+  "license": "BUSL-1.1",
+  "type": "module",
+  "description": "Fernpatience: a patience card game on a woodland floor, for the arcade.",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "dev": "node ../../devhost/bin/devhost.ts --watch .",
+    "build": "vite build",
+    "career": "node tools/career.ts",
+    "accept": "node ../../check/bin/check.ts . && node tools/layout.ts",
+    "layout": "node tools/layout.ts",
+    "lint": "biome lint . && node ../../kit/bin/rules.ts .",
+    "test": "node --test \"src/**/*.test.ts\" \"tools/**/*.test.ts\"",
+    "typecheck": "tsc --noEmit"
+  },
+  "nx": {
+    "includedScripts": []
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.11",
+    "@types/node": "26.6.12",
+    "typescript": "7.1.2",
+    "vite": "8.4.4"
+  }
+}

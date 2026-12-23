@@ -36,7 +36,7 @@ export const FACES: readonly Face[] = [
   { ex: 0.2, ey: -0.02, er: 0.11, my: 0.4, mw: 0 },
 ]
 
-export const HAT_IDS = ["none", "party", "flowers", "beanie", "wizard", "crown"] as const
+export const HAT_IDS = ["none", "party", "flowers", "beanie", "wizard", "crown", "bow", "chef", "pirate", "mushroom", "space", "horns"] as const
 export type HatId = (typeof HAT_IDS)[number]
 
 /** Sprites are drawn into a square this many radii across (room for wings and hats). */
@@ -536,6 +536,138 @@ export function drawHat(g: CanvasRenderingContext2D, tier: number, R: number, ha
       }
       break
     }
+    case "bow": {
+      g.fillStyle = "#ff5f7e"
+      g.strokeStyle = "#a82448"
+      g.lineWidth = s * 0.07
+      for (const side of [-1, 1]) {
+        g.beginPath()
+        g.moveTo(0, -s * 0.05)
+        g.quadraticCurveTo(side * s * 0.45, -s * 0.75, side * s * 0.95, -s * 0.42)
+        g.quadraticCurveTo(side * s * 0.8, 0, side * s * 0.92, s * 0.3)
+        g.quadraticCurveTo(side * s * 0.4, s * 0.42, 0, -s * 0.05)
+        g.fill()
+        g.stroke()
+      }
+      g.fillStyle = "#ffb3c4"
+      g.beginPath()
+      g.arc(0, -s * 0.05, s * 0.2, 0, TAU)
+      g.fill()
+      g.stroke()
+      break
+    }
+    case "chef": {
+      g.fillStyle = "#ffffff"
+      g.strokeStyle = "#c9c2dc"
+      g.lineWidth = s * 0.06
+      for (const [x, y, rr] of [
+        [-0.42, -0.62, 0.4],
+        [0.42, -0.62, 0.4],
+        [0, -0.86, 0.48],
+      ] as const) {
+        g.beginPath()
+        g.arc(x * s, y * s, rr * s, 0, TAU)
+        g.stroke()
+        g.fill()
+      }
+      g.beginPath()
+      g.roundRect(-s * 0.56, -s * 0.6, s * 1.12, s * 0.8, s * 0.1)
+      g.fill()
+      g.fillStyle = "#ece7f6"
+      g.fillRect(-s * 0.6, s * 0.0, s * 1.2, s * 0.24)
+      break
+    }
+    case "pirate": {
+      g.fillStyle = "#33264f"
+      g.strokeStyle = "#ffd34a"
+      g.lineWidth = s * 0.09
+      g.beginPath()
+      g.moveTo(-s * 1.08, s * 0.16)
+      g.quadraticCurveTo(-s * 0.72, -s * 0.5, -s * 0.36, -s * 0.52)
+      g.quadraticCurveTo(0, -s * 1.12, s * 0.36, -s * 0.52)
+      g.quadraticCurveTo(s * 0.72, -s * 0.5, s * 1.08, s * 0.16)
+      g.quadraticCurveTo(0, -s * 0.22, -s * 1.08, s * 0.16)
+      g.closePath()
+      g.fill()
+      g.stroke()
+      // A little star where the skull would be.
+      g.fillStyle = "#fff6c8"
+      g.beginPath()
+      for (let k = 0; k < 10; k++) {
+        const a = (k / 10) * TAU - Math.PI / 2
+        const rr = (k % 2 ? 0.1 : 0.23) * s
+        g.lineTo(Math.cos(a) * rr, -s * 0.46 + Math.sin(a) * rr)
+      }
+      g.closePath()
+      g.fill()
+      break
+    }
+    case "mushroom": {
+      const cap = g.createLinearGradient(0, -s, 0, s * 0.3)
+      cap.addColorStop(0, "#ff7a6a")
+      cap.addColorStop(1, "#d8344a")
+      g.fillStyle = cap
+      g.beginPath()
+      g.moveTo(-s * 1.05, s * 0.2)
+      g.bezierCurveTo(-s * 1.0, -s * 1.15, s * 1.0, -s * 1.15, s * 1.05, s * 0.2)
+      g.quadraticCurveTo(0, s * 0.42, -s * 1.05, s * 0.2)
+      g.fill()
+      g.fillStyle = "#fff4e2"
+      for (const [x, y, rr] of [
+        [-0.5, -0.2, 0.2],
+        [0.12, -0.5, 0.22],
+        [0.6, -0.08, 0.15],
+        [0.02, 0.06, 0.12],
+      ] as const) {
+        g.beginPath()
+        g.ellipse(x * s, y * s, rr * s, rr * s * 0.85, 0, 0, TAU)
+        g.fill()
+      }
+      break
+    }
+    case "space": {
+      // A clear dome over the whole head, on a white collar, with a red lamp.
+      g.fillStyle = "rgba(200, 235, 255, 0.28)"
+      g.strokeStyle = "rgba(240, 250, 255, 0.95)"
+      g.lineWidth = s * 0.1
+      g.beginPath()
+      g.arc(0, s * 0.62, s * 1.12, Math.PI * 1.04, Math.PI * 1.96)
+      g.stroke()
+      g.fill()
+      g.lineWidth = s * 0.09
+      g.beginPath()
+      g.moveTo(0, -s * 0.5)
+      g.lineTo(0, -s * 0.92)
+      g.stroke()
+      g.fillStyle = "#ff5f6d"
+      g.beginPath()
+      g.arc(0, -s * 1.0, s * 0.17, 0, TAU)
+      g.fill()
+      g.strokeStyle = "rgba(255,255,255,0.85)"
+      g.lineWidth = s * 0.12
+      g.beginPath()
+      g.arc(0, s * 0.62, s * 0.86, Math.PI * 1.14, Math.PI * 1.36)
+      g.stroke()
+      break
+    }
+    case "horns": {
+      g.strokeStyle = "#b8762a"
+      g.lineWidth = s * 0.06
+      const horn = g.createLinearGradient(0, -s * 1.1, 0, s * 0.2)
+      horn.addColorStop(0, "#fff3b0")
+      horn.addColorStop(1, "#ffb347")
+      g.fillStyle = horn
+      for (const side of [-1, 1]) {
+        g.beginPath()
+        g.moveTo(side * s * 0.22, s * 0.18)
+        g.quadraticCurveTo(side * s * 0.4, -s * 0.5, side * s * 1.0, -s * 1.02)
+        g.quadraticCurveTo(side * s * 1.0, -s * 0.25, side * s * 0.72, s * 0.22)
+        g.closePath()
+        g.fill()
+        g.stroke()
+      }
+      break
+    }
   }
   g.restore()
 }
@@ -548,7 +680,9 @@ export type FaceState = {
   blink: number
   /** Eyes wide (a match is coming). */
   wide: boolean
-  mood: "happy" | "oh" | "worried" | "grin"
+  mood: "happy" | "oh" | "worried" | "grin" | "tongue" | "smirk"
+  /** One eye shut: -1 the left, 1 the right. */
+  wink?: number
 }
 
 /** Eyes and mouth, live. Drawn in the body's frame. */
@@ -559,7 +693,7 @@ export function drawFace(g: CanvasRenderingContext2D, tier: number, R: number, f
   for (const s of [-1, 1]) {
     const x = s * face.ex * R
     const y = face.ey * R
-    if (f.blink > 0.6) {
+    if (f.blink > 0.6 || f.wink === s) {
       g.strokeStyle = "#2a1640"
       g.lineWidth = Math.max(1, er * 0.32)
       g.lineCap = "round"
@@ -617,6 +751,18 @@ export function drawFace(g: CanvasRenderingContext2D, tier: number, R: number, f
     g.closePath()
     g.fill()
     g.stroke()
+  } else if (f.mood === "tongue") {
+    g.moveTo(-mw * 0.9, my)
+    g.quadraticCurveTo(0, my + mw * 0.5, mw * 0.9, my)
+    g.stroke()
+    g.fillStyle = "#ff7fa0"
+    g.beginPath()
+    g.ellipse(mw * 0.25, my + mw * 0.45, mw * 0.3, mw * 0.36, 0, 0, TAU)
+    g.fill()
+  } else if (f.mood === "smirk") {
+    g.moveTo(-mw * 0.6, my + mw * 0.25)
+    g.quadraticCurveTo(mw * 0.3, my + mw * 0.5, mw * 0.85, my - mw * 0.2)
+    g.stroke()
   } else if (f.mood === "worried") {
     g.moveTo(-mw * 0.7, my + mw * 0.3)
     g.quadraticCurveTo(0, my - mw * 0.3, mw * 0.7, my + mw * 0.3)
@@ -647,7 +793,7 @@ export function drawPortrait(g: CanvasRenderingContext2D, tier: number, R: numbe
 // ─── Dragons ──────────────────────────────────────────────────────────────────
 
 /** Each jar's dragon has its own make: fire, leaves, moonlight or lightning. */
-export type DragonKind = "ember" | "jade" | "moon" | "storm"
+export type DragonKind = "ember" | "jade" | "moon" | "storm" | "honey" | "frost"
 
 export type DragonLook = {
   readonly kind: DragonKind
@@ -667,6 +813,8 @@ export const DRAGONS: Readonly<Record<string, DragonLook>> = {
   teacup: { kind: "jade", body: "#35c98a", light: "#c9ffe6", dark: "#13865a", belly: "#f1ffd0", wing: "#1fa3a0", trim: "#9be86a", breath: ["#9be86a", "#ffd1e8", "#ffffff"] },
   moon: { kind: "moon", body: "#9db4ff", light: "#f0f4ff", dark: "#5068c8", belly: "#ffffff", wing: "#c7a8ff", trim: "#fff6c8", breath: ["#fff6c8", "#dfe6ff", "#c7a8ff"] },
   storm: { kind: "storm", body: "#8f5bff", light: "#e2d2ff", dark: "#4b23b8", belly: "#ffe45c", wing: "#ffcf3a", trim: "#ffe45c", breath: ["#ffffff", "#ffe45c", "#8fd8ff"] },
+  honey: { kind: "honey", body: "#f2a51e", light: "#fff0b8", dark: "#a4560e", belly: "#fff3cf", wing: "#ffd97a", trim: "#7a3d12", breath: ["#ffd34a", "#ffb01e", "#fff0b8"] },
+  globe: { kind: "frost", body: "#58c4ea", light: "#f0fdff", dark: "#1f6fae", belly: "#ffffff", wing: "#bdeeff", trim: "#ffffff", breath: ["#ffffff", "#d6f6ff", "#8fdcff"] },
 }
 
 export const dragonOf = (jar: string): DragonLook => DRAGONS[jar] ?? (DRAGONS["pantry"] as DragonLook)
@@ -714,6 +862,33 @@ function charm(g: CanvasRenderingContext2D, kind: DragonKind, x: number, y: numb
     g.ellipse(0, 0, r * 0.28, r * 0.62, 0, Math.PI / 2, -Math.PI / 2, true)
     g.closePath()
     g.fill()
+  } else if (kind === "honey") {
+    // A drop of honey, fat at the root, with a light in it.
+    g.moveTo(r, 0)
+    g.quadraticCurveTo(r * 0.2, -r * 0.18, -r * 0.05, -r * 0.42)
+    g.arc(-r * 0.15, 0, r * 0.42, -Math.PI * 0.42, Math.PI * 0.42, true)
+    g.quadraticCurveTo(r * 0.2, r * 0.18, r, 0)
+    g.fill()
+    g.fillStyle = "rgba(255, 226, 150, 0.75)"
+    g.beginPath()
+    g.ellipse(-r * 0.25, -r * 0.12, r * 0.16, r * 0.1, 0.5, 0, TAU)
+    g.fill()
+  } else if (kind === "frost") {
+    // A long crystal, one side in shade.
+    g.moveTo(-r * 0.5, -r * 0.18)
+    g.lineTo(r * 0.45, -r * 0.3)
+    g.lineTo(r, 0)
+    g.lineTo(r * 0.45, r * 0.3)
+    g.lineTo(-r * 0.5, r * 0.18)
+    g.closePath()
+    g.fill()
+    g.strokeStyle = edge
+    g.lineWidth = Math.max(0.6, r * 0.06)
+    g.stroke()
+    g.beginPath()
+    g.moveTo(-r * 0.45, 0)
+    g.lineTo(r * 0.95, 0)
+    g.stroke()
   } else {
     // A bolt.
     g.moveTo(-r * 0.5, -r * 0.2)
@@ -743,34 +918,82 @@ function twinkle(g: CanvasRenderingContext2D, x: number, y: number, r: number): 
   g.fill()
 }
 
+/** How a dragon is just now: how open its mouth, its eye shut, and its age (0 a hatchling … 3 crowned). */
+export type DragonMood = { readonly mouth?: number; readonly blink?: boolean; readonly age?: 0 | 1 | 2 | 3 }
+
 /**
  * A dragon, facing right, centred on its body, `size` about its height in px.
- * `flap` is the wing's phase (radians); `t` seconds for the tail's sway.
+ * `flap` is the wing's phase (radians); `t` seconds for the tail's sway. Glossy
+ * and edged like the creatures in the jar: the same light falls on both.
  */
-export function drawDragon(g: CanvasRenderingContext2D, look: DragonLook, size: number, flap: number, t: number, mouthOpen = 0): void {
+export function drawDragon(g: CanvasRenderingContext2D, look: DragonLook, size: number, flap: number, t: number, mood: DragonMood = {}): void {
   const S = size / 2
   const kind = look.kind
+  const mouthOpen = mood.mouth ?? 0
+  const age = mood.age ?? 2
+  // A dragon not met yet is a shape: no light on it, no eye.
+  const shadow = look.breath.length === 0
   g.save()
   g.lineJoin = "round"
   g.lineCap = "round"
-  // Wings beat by folding: from a sliver to full spread. The storm's are jagged, the jade's leafy.
-  const spread = 0.28 + 0.72 * (0.5 + 0.5 * Math.sin(flap))
+  /** A limb: its dark edge, its colour, and a light along its upper side. */
+  const limb = (path: () => void, width: number) => {
+    for (const [w, color] of [
+      [width + S * 0.08, look.dark],
+      [width, look.body],
+    ] as const) {
+      g.strokeStyle = color
+      g.lineWidth = w
+      g.beginPath()
+      path()
+      g.stroke()
+    }
+    if (shadow) return
+    g.save()
+    g.translate(-S * 0.03, -width * 0.24)
+    g.globalAlpha *= 0.55
+    g.strokeStyle = look.light
+    g.lineWidth = width * 0.2
+    g.beginPath()
+    path()
+    g.stroke()
+    g.restore()
+  }
+  /** The shine on a round part. */
+  const shine = (x: number, y: number, rx: number, ry: number, a: number) => {
+    if (shadow) return
+    g.fillStyle = "rgba(255, 255, 255, 0.5)"
+    g.beginPath()
+    g.ellipse(x, y, rx, ry, a, 0, TAU)
+    g.fill()
+  }
+  const edge = () => {
+    g.strokeStyle = look.dark
+    g.lineWidth = S * 0.045
+    g.stroke()
+  }
+  // Wings beat by folding: from a sliver to full spread. The storm's are jagged, the jade's leafy, the frost's cut like ice.
+  const spread = (0.28 + 0.72 * (0.5 + 0.5 * Math.sin(flap))) * ([0.72, 0.88, 1, 1.06][age] as number)
   const wing = (dx: number, alpha: number) => {
     g.save()
     g.globalAlpha *= alpha
     g.translate(-S * 0.1 + dx * S, -S * 0.35)
-    g.scale(1, spread)
-    g.fillStyle = look.wing
+    g.scale([0.74, 0.9, 1, 1.05][age] as number, spread)
+    const skin = g.createLinearGradient(-S * 1.1, -S * 1.1, 0, 0)
+    skin.addColorStop(0, look.wing)
+    skin.addColorStop(0.6, look.wing)
+    skin.addColorStop(1, look.dark)
+    g.fillStyle = skin
     g.beginPath()
     g.moveTo(0, 0)
     g.quadraticCurveTo(-S * 0.5, -S * 1.25, -S * 1.25, -S * 1.15)
-    if (kind === "storm") {
+    if (kind === "storm" || kind === "frost") {
       g.lineTo(-S * 1.0, -S * 0.86)
       g.lineTo(-S * 1.18, -S * 0.62)
       g.lineTo(-S * 0.86, -S * 0.48)
       g.lineTo(-S * 0.9, -S * 0.2)
       g.lineTo(-S * 0.5, -S * 0.22)
-    } else if (kind === "jade") {
+    } else if (kind === "jade" || kind === "honey") {
       g.quadraticCurveTo(-S * 1.25, -S * 0.82, -S * 1.02, -S * 0.7)
       g.quadraticCurveTo(-S * 1.12, -S * 0.42, -S * 0.82, -S * 0.36)
       g.quadraticCurveTo(-S * 0.82, -S * 0.08, -S * 0.5, -S * 0.12)
@@ -784,6 +1007,20 @@ export function drawDragon(g: CanvasRenderingContext2D, look: DragonLook, size: 
     g.strokeStyle = look.dark
     g.lineWidth = S * 0.05
     g.stroke()
+    // The fingers of the wing.
+    g.save()
+    g.globalAlpha *= 0.45
+    g.lineWidth = S * 0.035
+    for (const [x, y] of [
+      [-0.98, -0.78],
+      [-0.8, -0.42],
+    ] as const) {
+      g.beginPath()
+      g.moveTo(-S * 0.08, -S * 0.12)
+      g.quadraticCurveTo(-S * 0.45, y * S - S * 0.12, x * S, y * S)
+      g.stroke()
+    }
+    g.restore()
     if (kind === "moon") {
       g.fillStyle = "rgba(255, 255, 255, 0.85)"
       twinkle(g, -S * 0.78, -S * 0.78, S * 0.09)
@@ -796,43 +1033,77 @@ export function drawDragon(g: CanvasRenderingContext2D, look: DragonLook, size: 
   const sway = Math.sin(t * 3 + 1) * 0.2
   const tx = -S * 1.5
   const ty = S * (0.05 + sway)
-  g.strokeStyle = look.body
-  g.lineWidth = S * 0.32
-  g.beginPath()
-  g.moveTo(-S * 0.5, S * 0.2)
-  g.quadraticCurveTo(-S * 1.2, S * (0.4 + Math.sin(t * 3) * 0.15), tx, ty)
-  g.stroke()
+  limb(() => {
+    g.moveTo(-S * 0.5, S * 0.2)
+    g.quadraticCurveTo(-S * 1.2, S * (0.4 + Math.sin(t * 3) * 0.15), tx, ty)
+  }, S * 0.3)
   charm(g, kind, tx - S * 0.12, ty, S * 0.42, Math.PI + sway * 0.6, look.trim, look.dark)
+  // Legs, behind the body.
+  g.fillStyle = look.dark
+  for (const x of [-0.3, 0.25]) {
+    g.beginPath()
+    g.ellipse(x * S, S * 0.66, S * 0.16, S * 0.11, 0, 0, TAU)
+    g.fill()
+  }
   // Body.
-  const grad = g.createRadialGradient(-S * 0.2, -S * 0.3, S * 0.1, 0, 0, S * 0.95)
+  const grad = g.createRadialGradient(-S * 0.25, -S * 0.3, S * 0.05, 0, S * 0.05, S * 0.95)
   grad.addColorStop(0, look.light)
-  grad.addColorStop(0.45, look.body)
+  grad.addColorStop(0.4, look.body)
+  grad.addColorStop(0.75, look.body)
   grad.addColorStop(1, look.dark)
   g.fillStyle = grad
   g.beginPath()
   g.ellipse(0, S * 0.1, S * 0.72, S * 0.6, -0.15, 0, TAU)
   g.fill()
+  edge()
   g.fillStyle = look.belly
   g.beginPath()
   g.ellipse(S * 0.18, S * 0.3, S * 0.38, S * 0.36, -0.3, 0, TAU)
   g.fill()
+  if (!shadow) {
+    // Its belly's plates.
+    g.save()
+    g.globalAlpha *= 0.28
+    g.strokeStyle = look.dark
+    g.lineWidth = S * 0.035
+    for (const y of [0.16, 0.32, 0.48]) {
+      g.beginPath()
+      g.moveTo(-S * 0.1, y * S)
+      g.quadraticCurveTo(S * 0.2, (y + 0.1) * S, S * 0.5, (y - 0.05) * S)
+      g.stroke()
+    }
+    g.restore()
+  }
+  shine(-S * 0.32, -S * 0.2, S * 0.2, S * 0.09, -0.6)
   // Marks of its own.
   if (kind === "moon") {
-    g.fillStyle = "rgba(255, 255, 255, 0.9)"
-    twinkle(g, -S * 0.35, -S * 0.05, S * 0.08)
-    twinkle(g, -S * 0.12, -S * 0.25, S * 0.05)
-    twinkle(g, -S * 0.5, S * 0.25, S * 0.05)
-  } else if (kind === "jade") {
-    g.fillStyle = "rgba(220, 255, 200, 0.45)"
+    g.fillStyle = shadow ? look.light : "rgba(255, 255, 255, 0.9)"
+    twinkle(g, -S * 0.35, S * 0.1, S * 0.08)
+    twinkle(g, -S * 0.5, S * 0.28, S * 0.05)
+  } else if (kind === "jade" || kind === "frost") {
+    g.fillStyle = kind === "jade" ? "rgba(220, 255, 200, 0.45)" : "rgba(255, 255, 255, 0.55)"
     for (const [x, y, r] of [
-      [-0.38, 0.0, 0.09],
-      [-0.18, -0.2, 0.07],
-      [-0.48, 0.28, 0.06],
+      [-0.38, 0.06, 0.09],
+      [-0.52, 0.22, 0.06],
+      [-0.34, 0.34, 0.06],
     ] as const) {
       g.beginPath()
       g.arc(x * S, y * S, r * S, 0, TAU)
       g.fill()
     }
+  } else if (kind === "honey") {
+    // Stripes, like the bees it stole from.
+    g.save()
+    g.globalAlpha *= 0.55
+    g.strokeStyle = look.trim
+    g.lineWidth = S * 0.1
+    for (const x of [-0.5, -0.28]) {
+      g.beginPath()
+      g.moveTo(x * S, -S * 0.2)
+      g.quadraticCurveTo((x - 0.1) * S, S * 0.12, x * S, S * 0.42)
+      g.stroke()
+    }
+    g.restore()
   } else if (kind === "storm") {
     g.strokeStyle = look.dark
     g.lineWidth = S * 0.05
@@ -842,7 +1113,7 @@ export function drawDragon(g: CanvasRenderingContext2D, look: DragonLook, size: 
     g.lineTo(S * 0.06, S * 0.32)
     g.lineTo(S * 0.22, S * 0.52)
     g.stroke()
-  } else {
+  } else if (!shadow) {
     g.save()
     g.globalCompositeOperation = "lighter"
     const ember = g.createRadialGradient(S * 0.18, S * 0.3, 0, S * 0.18, S * 0.3, S * 0.38)
@@ -852,25 +1123,42 @@ export function drawDragon(g: CanvasRenderingContext2D, look: DragonLook, size: 
     g.fillRect(-S * 0.25, -S * 0.1, S * 0.9, S * 0.8)
     g.restore()
   }
-  // Legs.
-  g.fillStyle = look.dark
-  for (const x of [-0.3, 0.25]) {
-    g.beginPath()
-    g.ellipse(x * S, S * 0.66, S * 0.14, S * 0.1, 0, 0, TAU)
-    g.fill()
+  // The crest along its back: a hatchling has none yet.
+  if (age > 0) {
+    for (let i = 0; i < 4; i++) {
+      const x = -S * 0.45 + i * S * 0.22
+      const y = -S * 0.42 + Math.abs(i - 1.5) * S * 0.06
+      if (kind === "moon") {
+        g.fillStyle = look.trim
+        twinkle(g, x, y - S * 0.04, S * 0.1)
+      } else if (kind === "storm") {
+        g.fillStyle = look.trim
+        tri(g, x - S * 0.08, y + S * 0.08, x + S * 0.03, y - S * 0.16, x + S * 0.02, y + S * 0.02)
+        tri(g, x - S * 0.02, y - S * 0.02, x + S * 0.08, y + S * 0.08, x - S * 0.04, y + S * 0.1)
+      } else charm(g, kind, x, y - S * 0.05, S * (kind === "frost" ? 0.24 : 0.2), -Math.PI / 2 - 0.3, look.trim, look.dark)
+    }
   }
   // Neck and head.
-  g.strokeStyle = look.body
-  g.lineWidth = S * 0.36
-  g.beginPath()
-  g.moveTo(S * 0.35, -S * 0.15)
-  g.quadraticCurveTo(S * 0.62, -S * 0.5, S * 0.68, -S * 0.78)
-  g.stroke()
+  limb(() => {
+    g.moveTo(S * 0.35, -S * 0.15)
+    g.quadraticCurveTo(S * 0.62, -S * 0.5, S * 0.68, -S * 0.78)
+  }, S * 0.34)
   const hx = S * 0.78
   const hy = -S * 0.9
-  // Horns: the ember's short and curved, the jade's antlers, the moon's long crescents, the storm's straight spikes.
+  g.save()
+  // The young have big heads.
+  const big = [1.28, 1.12, 1, 1][age] as number
+  g.translate(hx, hy)
+  g.scale(big, big)
+  g.translate(-hx, -hy)
+  // Horns: the ember's short and curved, the jade's antlers, the moon's long crescents, the storm's spikes, the honey's feelers, the frost's crystals.
   g.fillStyle = look.trim
   g.strokeStyle = look.trim
+  const horn = [0.55, 0.8, 1, 1.1][age] as number
+  g.save()
+  g.translate(hx, hy - S * 0.08)
+  g.scale(horn, horn)
+  g.translate(-hx, -(hy - S * 0.08))
   if (kind === "jade") {
     g.lineWidth = S * 0.07
     for (const dx of [-0.16, 0.04]) {
@@ -895,6 +1183,19 @@ export function drawDragon(g: CanvasRenderingContext2D, look: DragonLook, size: 
     }
   } else if (kind === "storm") {
     for (const dx of [-0.18, 0.02]) tri(g, hx + (dx - 0.06) * S, hy - S * 0.1, hx + (dx - 0.16) * S, hy - S * 0.62, hx + (dx + 0.08) * S, hy - S * 0.12)
+  } else if (kind === "honey") {
+    g.lineWidth = S * 0.055
+    for (const dx of [-0.14, 0.08]) {
+      g.beginPath()
+      g.moveTo(hx + dx * S, hy - S * 0.15)
+      g.quadraticCurveTo(hx + (dx - 0.04) * S, hy - S * 0.45, hx + (dx - 0.18) * S, hy - S * 0.54)
+      g.stroke()
+      g.beginPath()
+      g.arc(hx + (dx - 0.2) * S, hy - S * 0.55, S * 0.075, 0, TAU)
+      g.fill()
+    }
+  } else if (kind === "frost") {
+    for (const dx of [-0.2, 0.0]) charm(g, "frost", hx + dx * S, hy - S * 0.3, S * 0.3, -Math.PI / 2 - 0.4, look.trim, look.dark)
   } else {
     for (const [dx, dy] of [
       [-0.18, -0.3],
@@ -907,64 +1208,101 @@ export function drawDragon(g: CanvasRenderingContext2D, look: DragonLook, size: 
       g.fill()
     }
   }
-  const hg = g.createRadialGradient(hx - S * 0.1, hy - S * 0.12, S * 0.05, hx, hy, S * 0.42)
+  g.restore()
+  const hg = g.createRadialGradient(hx - S * 0.1, hy - S * 0.12, S * 0.05, hx, hy, S * 0.46)
   hg.addColorStop(0, look.light)
-  hg.addColorStop(0.5, look.body)
+  hg.addColorStop(0.45, look.body)
   hg.addColorStop(1, look.dark)
+  // Snout, open to roar; then the head over it, so they are one shape.
   g.fillStyle = hg
-  g.beginPath()
-  g.ellipse(hx, hy, S * 0.36, S * 0.3, 0.1, 0, TAU)
-  g.fill()
-  // Snout, open to roar.
   g.beginPath()
   g.ellipse(hx + S * 0.32, hy + S * 0.08 + mouthOpen * S * 0.05, S * 0.22, S * 0.15 + mouthOpen * S * 0.05, 0.15, 0, TAU)
   g.fill()
-  if (mouthOpen > 0.05) {
-    g.fillStyle = "#5a1430"
-    g.beginPath()
-    g.ellipse(hx + S * 0.4, hy + S * 0.17, S * 0.13, S * 0.09 * mouthOpen + S * 0.01, 0.2, 0, TAU)
-    g.fill()
-    g.fillStyle = "#ffffff"
-    tri(g, hx + S * 0.33, hy + S * 0.1, hx + S * 0.37, hy + S * 0.17, hx + S * 0.41, hy + S * 0.1)
-  }
-  g.fillStyle = look.dark
+  edge()
   g.beginPath()
-  g.arc(hx + S * 0.46, hy + S * 0.03, S * 0.035, 0, TAU)
+  g.ellipse(hx, hy, S * 0.36, S * 0.3, 0.1, 0, TAU)
   g.fill()
-  // Eye: wide while it roars.
-  const eyeH = S * (0.13 + mouthOpen * 0.02)
-  g.fillStyle = "#ffffff"
+  edge()
+  // The seam between them, painted over.
+  g.fillStyle = look.body
   g.beginPath()
-  g.ellipse(hx + S * 0.05, hy - S * 0.06, S * 0.12, eyeH, 0, 0, TAU)
+  g.ellipse(hx + S * 0.22, hy + S * 0.05, S * 0.16, S * 0.12, 0.15, 0, TAU)
   g.fill()
-  g.fillStyle = "#2a1640"
-  g.beginPath()
-  g.ellipse(hx + S * 0.09, hy - S * 0.05, S * 0.07, S * 0.09, 0, 0, TAU)
-  g.fill()
-  g.fillStyle = "#ffffff"
-  g.beginPath()
-  g.arc(hx + S * 0.06, hy - S * 0.09, S * 0.03, 0, TAU)
-  g.fill()
-  // Cheek.
-  g.fillStyle = "rgba(255, 120, 160, 0.4)"
-  g.beginPath()
-  g.ellipse(hx + S * 0.12, hy + S * 0.14, S * 0.08, S * 0.05, 0, 0, TAU)
-  g.fill()
-  // The crest along its back.
-  for (let i = 0; i < 4; i++) {
-    const x = -S * 0.45 + i * S * 0.22
-    const y = -S * 0.42 + Math.abs(i - 1.5) * S * 0.06
-    if (kind === "ember") charm(g, "ember", x, y - S * 0.05, S * 0.2, -Math.PI / 2 - 0.25, look.trim, look.dark)
-    else if (kind === "jade") charm(g, "jade", x, y - S * 0.04, S * 0.18, -Math.PI / 2 - 0.35, look.trim, look.dark)
-    else if (kind === "moon") {
-      g.fillStyle = look.trim
-      twinkle(g, x, y - S * 0.04, S * 0.1)
+  shine(hx - S * 0.12, hy - S * 0.17, S * 0.11, S * 0.055, -0.4)
+  if (!shadow) {
+    if (mouthOpen > 0.05) {
+      g.fillStyle = "#5a1430"
+      g.beginPath()
+      g.ellipse(hx + S * 0.4, hy + S * 0.17, S * 0.13, S * 0.09 * mouthOpen + S * 0.01, 0.2, 0, TAU)
+      g.fill()
+      g.fillStyle = "#ffffff"
+      tri(g, hx + S * 0.33, hy + S * 0.1, hx + S * 0.37, hy + S * 0.17, hx + S * 0.41, hy + S * 0.1)
     } else {
-      g.fillStyle = look.trim
-      tri(g, x - S * 0.08, y + S * 0.08, x + S * 0.03, y - S * 0.16, x + S * 0.02, y + S * 0.02)
-      tri(g, x - S * 0.02, y - S * 0.02, x + S * 0.08, y + S * 0.08, x - S * 0.04, y + S * 0.1)
+      // A small smile.
+      g.strokeStyle = look.dark
+      g.lineWidth = S * 0.035
+      g.beginPath()
+      g.moveTo(hx + S * 0.2, hy + S * 0.15)
+      g.quadraticCurveTo(hx + S * 0.34, hy + S * 0.21, hx + S * 0.47, hy + S * 0.12)
+      g.stroke()
     }
+    g.fillStyle = look.dark
+    g.beginPath()
+    g.arc(hx + S * 0.46, hy + S * 0.03, S * 0.035, 0, TAU)
+    g.fill()
+    if (mood.blink) {
+      g.strokeStyle = "#2a1640"
+      g.lineWidth = S * 0.045
+      g.beginPath()
+      g.arc(hx + S * 0.05, hy - S * 0.09, S * 0.1, Math.PI * 0.15, Math.PI * 0.85)
+      g.stroke()
+    } else {
+      // Eye: wide while it roars.
+      g.fillStyle = "#ffffff"
+      g.beginPath()
+      g.ellipse(hx + S * 0.05, hy - S * 0.06, S * 0.12, S * (0.13 + mouthOpen * 0.02), 0, 0, TAU)
+      g.fill()
+      g.fillStyle = "#2a1640"
+      g.beginPath()
+      g.ellipse(hx + S * 0.09, hy - S * 0.05, S * 0.07, S * 0.09, 0, 0, TAU)
+      g.fill()
+      g.fillStyle = "#ffffff"
+      g.beginPath()
+      g.arc(hx + S * 0.06, hy - S * 0.09, S * 0.03, 0, TAU)
+      g.fill()
+    }
+    // Cheek.
+    g.fillStyle = "rgba(255, 120, 160, 0.4)"
+    g.beginPath()
+    g.ellipse(hx + S * 0.12, hy + S * 0.14, S * 0.08, S * 0.05, 0, 0, TAU)
+    g.fill()
   }
+  if (age === 3) {
+    // Fully grown: a crown.
+    g.save()
+    g.translate(hx - S * 0.04, hy - S * 0.27)
+    g.rotate(-0.12)
+    g.fillStyle = "#ffcf3a"
+    g.strokeStyle = "#a4660e"
+    g.lineWidth = S * 0.03
+    g.beginPath()
+    g.moveTo(-S * 0.2, S * 0.05)
+    g.lineTo(-S * 0.23, -S * 0.2)
+    g.lineTo(-S * 0.1, -S * 0.07)
+    g.lineTo(0, -S * 0.27)
+    g.lineTo(S * 0.1, -S * 0.07)
+    g.lineTo(S * 0.23, -S * 0.2)
+    g.lineTo(S * 0.2, S * 0.05)
+    g.closePath()
+    g.fill()
+    g.stroke()
+    g.fillStyle = "#ff4f7a"
+    g.beginPath()
+    g.arc(0, -S * 0.03, S * 0.045, 0, TAU)
+    g.fill()
+    g.restore()
+  }
+  g.restore()
   wing(0, 1)
   g.restore()
 }

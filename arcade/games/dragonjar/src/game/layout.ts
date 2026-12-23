@@ -94,7 +94,7 @@ export function layoutFor(width: number, height: number, safe: Insets, jar: Jar)
   const tallW = jar.width + SIDE_TALL * 2
   const scale = Math.min(tw / tallW, availH / unitsH)
   const ox = (width - jar.width * scale) / 2
-  // What is left over goes mostly under the jar: the cloud stays just below the band.
+  // What is left over goes mostly under the jar: the parasol stays just below the band.
   const slack = availH - unitsH * scale
   const oy = top + band + slack * 0.3 + ABOVE * scale
   const ladderW = Math.min(innerW, ladderH * 11)

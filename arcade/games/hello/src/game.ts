@@ -4,9 +4,11 @@
 // settings and safe area (draw, theme), avatar (the basket's colour), clock
 // (the HUD, warnings, grace, time-up), rounds, problems (revive, chest),
 // wallet (magnet, award), saves (best score), events (round-over), rooms
-// (other players' scores) and end (Escape).
+// (other players' scores), end (Escape) and the pilot (the game playing itself
+// for the acceptance check).
 
 import type { Arcade, Room, Save } from "../../../kit/src/index.ts"
+import { createPilot } from "./pilot.ts"
 import { BASKET_Y, type World, basketWidth, newWorld, revive, seeded, step } from "./world.ts"
 
 type Phase = "ready" | "playing" | "down" | "over" | "ended"
@@ -51,6 +53,10 @@ export function startStarCatch(arcade: Arcade, root: HTMLElement, options: { rou
   const others = new Map<string, { score: number; label: string | null; hue: number }>()
   let room: Room | null = null
   let lastSent = 0
+  /** Seconds the loop has run: what drifts behind the menus drifts by it. */
+  let drift = 0
+  const pilot = arcade.settings.pilot ? createPilot(seeded(Date.now())) : null
+  let pilotWait = 0
 
   // ─── Saves ───────────────────────────────────────────────────────────────
 
@@ -111,7 +117,8 @@ export function startStarCatch(arcade: Arcade, root: HTMLElement, options: { rou
     best = Math.max(best, score)
     arcade.round.end(score)
     arcade.report("round-over", { stars: Math.min(score, 9999), ending })
-    if (score >= BIG_CATCH) {
+    // No wallet, no award: an adult trying the game, or the check watching it.
+    if (score >= BIG_CATCH && arcade.wallet.balance !== null) {
       void arcade.wallet.award("big-catch").then((result) => {
         // Paid before, or the day's awards are used up: expected, not errors.
         if (!result.ok && result.code !== "repeat" && result.code !== "capped") {
@@ -276,6 +283,18 @@ export function startStarCatch(arcade: Arcade, root: HTMLElement, options: { rou
     ctx.fillStyle = sky
     ctx.fillRect(0, 0, w, h)
 
+    // Behind the title and the results a few faint stars fall, so no screen is
+    // dead. With reduced motion they hang where they are.
+    if (phase !== "playing" && phase !== "ended") {
+      ctx.globalAlpha = 0.35
+      for (let i = 0; i < 9; i++) {
+        const x = ((i * 0.618) % 1) * w
+        const y = (((i * 0.381 + drift * (0.03 + (i % 3) * 0.012)) % 1.1) - 0.05) * h
+        drawStar(ctx, x, y, unit * (0.018 + (i % 3) * 0.006), drift * 0.6 + i, colors.star)
+      }
+      ctx.globalAlpha = 1
+    }
+
     // The play area sits inside the safe area.
     const area = { x: inset.left, y: inset.top, w: w - inset.left - inset.right, h: h - inset.top - inset.bottom }
     const turn = arcade.settings.reducedMotion ? 0 : now / 900
@@ -349,8 +368,30 @@ export function startStarCatch(arcade: Arcade, root: HTMLElement, options: { rou
 
   // ─── The loop: runs only while play runs ─────────────────────────────────
 
+  /**
+   * The pilot's hand on the menus: it reads for as long as a child would, then
+   * presses the button a child would, through the button itself.
+   */
+  const pilotPress = (dt: number) => {
+    pilotWait += dt
+    if (phase === "playing" || phase === "ended" || pilotWait < (phase === "ready" ? 1 : 2.5)) {
+      if (phase === "playing") pilotWait = 0
+      return
+    }
+    pilotWait = 0
+    const buttons = panel.querySelectorAll<HTMLButtonElement>("button:enabled")
+    // After three misses it lets the round go: the last button. A problem waits for a person.
+    ;(phase === "down" ? buttons[buttons.length - 1] : panel.querySelector<HTMLButtonElement>("button.primary"))?.click()
+  }
+
   arcade.loop((dt) => {
+    if (pilot) pilotPress(dt)
+    if (!arcade.settings.reducedMotion && phase !== "playing") {
+      drift += dt
+      dirty = true
+    }
     if (phase === "playing") {
+      if (pilot) world.target = pilot.steer(world, dt)
       world.target = Math.min(1, Math.max(0, world.target + (Number(held.right) - Number(held.left)) * KEY_SPEED * dt))
       const happened = step(world, dt)
       if (happened.caught > 0) blip(880, 1320, 0.09)
@@ -412,6 +453,12 @@ export function startStarCatch(arcade: Arcade, root: HTMLElement, options: { rou
     if (phase === "playing") steer(event)
   })
   window.addEventListener("keydown", (event) => {
+    // One press is one act: a key held down repeats, and each repeat would
+    // press whatever button has the focus by then, on a card just come up too.
+    if (event.repeat && (event.key === " " || event.key === "Enter")) {
+      event.preventDefault()
+      return
+    }
     if (event.key === "Escape") {
       arcade.end("quit")
       return

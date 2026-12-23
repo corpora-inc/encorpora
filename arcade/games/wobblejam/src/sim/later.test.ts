@@ -311,7 +311,7 @@ test("happenings, tricks and a second layout keep the round a pure function of s
 
 // ─── The schedule ────────────────────────────────────────────────────────────
 
-test("from round 11 to round 30 there is something new at least every three rounds", () => {
+test("from round 11 to round 100 there is something new at least every three rounds", () => {
   // The round in which each thing is first there to meet (after N finished: round N + 1).
   const rounds = [
     ...Object.values(ARENA_AFTER),
@@ -320,10 +320,10 @@ test("from round 11 to round 30 there is something new at least every three roun
     ...LATER.map((l) => l.after),
   ]
     .map((n) => n + 1)
-    .filter((r) => r >= 11 && r <= 30)
+    .filter((r) => r >= 11 && r <= 100)
   const uniq = [...new Set(rounds)].sort((a, b) => a - b)
   let last = 10
-  for (const r of [...uniq, 31]) {
+  for (const r of [...uniq, 101]) {
     assert.ok(r - last <= 3, `a gap from round ${last} to ${r}`)
     last = r
   }

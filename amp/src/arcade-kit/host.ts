@@ -162,10 +162,11 @@ export type SessionOptions = {
   /**
    * For the acceptance check and the development host only; AMP never sets
    * it. `stress` puts a game that declares `"stress": true` under its
-   * heaviest load, and then nothing it does counts: no score, save, award,
-   * spend or report reaches the services.
+   * heaviest load; `pilot` has a game that declares `"pilot": true` play
+   * itself. Then nothing it does counts: no score, save, award, spend or
+   * report reaches the services.
    */
-  readonly checkOnly?: { readonly stress?: boolean }
+  readonly checkOnly?: { readonly stress?: boolean; readonly pilot?: boolean }
   readonly now?: () => number
 }
 
@@ -265,11 +266,15 @@ export function createSession(options: SessionOptions): ArcadeSession {
   let disposed = false
   /** Stress: the game declares it and the host named the check. Fixed for the session. */
   const stress = options.checkOnly?.stress === true && manifest.stress === true
+  /** The game plays itself, on the same terms. */
+  const pilot = options.checkOnly?.pilot === true && manifest.pilot === true
+  /** Nothing this session does counts. */
+  const rehearsal = stress || pilot
   /**
-   * The host's settings, with `stress` the session's own whatever a host wrote
+   * The host's settings, with `stress` and `pilot` the session's own whatever a host wrote
    * into them, and `hostClock` false unless the host says it shows the time.
    */
-  const gameSettings = (given: HostSettings): Settings => ({ ...given, stress, hostClock: given.hostClock === true })
+  const gameSettings = (given: HostSettings): Settings => ({ ...given, stress, pilot, hostClock: given.hostClock === true })
   let settings = gameSettings(options.settings)
   let rate: BurnRate = checkedRate(options.rate ?? burnRateOf(manifest))
   /** Exact seconds left; the game is told the whole seconds, rounded up. */
@@ -476,8 +481,8 @@ export function createSession(options: SessionOptions): ArcadeSession {
         }
         round.open = false
         round.ended += 1
-        // A stress run's score is not a score.
-        round.lastScore = score === undefined || stress ? null : (score as number)
+        // A stress or pilot run's score is not a score.
+        round.lastScore = score === undefined || rehearsal ? null : (score as number)
         // A round that ends in its grace is the kind ending the grace was for.
         if (graceLeft !== null) timeUp()
         changed()
@@ -540,7 +545,7 @@ export function createSession(options: SessionOptions): ArcadeSession {
         const sku = params["sku"]
         const declared = typeof sku === "string" && Object.hasOwn(manifest.skus, sku) ? manifest.skus[sku] : undefined
         if (typeof sku !== "string" || !declared) return err(id, "invalid_params", "sku must be one game.json declares")
-        if (balance === null || stress || over || busy !== null) return ok(id, { ok: false, code: "unavailable" })
+        if (balance === null || rehearsal || over || busy !== null) return ok(id, { ok: false, code: "unavailable" })
         const price = points(declared.price)
         // Never ask a child to confirm something that cannot go through.
         if (balance < price) return ok(id, { ok: false, code: "insufficient" })
@@ -566,7 +571,7 @@ export function createSession(options: SessionOptions): ArcadeSession {
         const name = params["name"]
         const declared = typeof name === "string" && Object.hasOwn(manifest.awards, name) ? manifest.awards[name] : undefined
         if (typeof name !== "string" || !declared) return err(id, "invalid_params", "name must be an award game.json declares")
-        if (balance === null || stress) return ok(id, { ok: false, code: "unavailable" })
+        if (balance === null || rehearsal) return ok(id, { ok: false, code: "unavailable" })
         const result = await services.award({ name, seconds: declared.amount, repeat: declared.repeat })
         if (!result.ok) {
           if (AWARD_REFUSALS.includes(result.code)) return ok(id, { ok: false, code: result.code })
@@ -578,7 +583,7 @@ export function createSession(options: SessionOptions): ArcadeSession {
       }
 
       case "save.load": {
-        if (!options.saves || stress) return ok(id, { ok: false, code: "unavailable" })
+        if (!options.saves || rehearsal) return ok(id, { ok: false, code: "unavailable" })
         return ok(id, { ok: true, save: await services.loadSave() })
       }
 
@@ -590,7 +595,7 @@ export function createSession(options: SessionOptions): ArcadeSession {
         const bytes = jsonBytes(params["data"])
         if (bytes === null) return err(id, "invalid_params", "data must be plain JSON")
         if (bytes > SAVE_MAX_BYTES) return ok(id, { ok: false, code: "too-large" })
-        if (!options.saves || stress) return ok(id, { ok: false, code: "unavailable" })
+        if (!options.saves || rehearsal) return ok(id, { ok: false, code: "unavailable" })
         const result = await services.storeSave({ data: params["data"] as Json, base: base as number })
         return ok(id, result.ok ? result : { ok: false, code: "stale", save: result.save })
       }
@@ -625,10 +630,10 @@ export function createSession(options: SessionOptions): ArcadeSession {
           }
           clean[key] = value
         }
-        // Dropped quietly, answered ok: a stress run's events, and anything said
+        // Dropped quietly, answered ok: a stress or pilot run's events, and anything said
         // after time-up once its last round has ended. Until then a game may
         // still report the round time-up cut short.
-        if (stress || (over && !round.open)) return ok(id, null)
+        if (rehearsal || (over && !round.open)) return ok(id, null)
         services.report({ name, fields: clean })
         return ok(id, null)
       }
@@ -740,7 +745,7 @@ export function createSession(options: SessionOptions): ArcadeSession {
     if (value === balance && sameOwned(skus, owned)) return
     balance = value
     owned = skus
-    if (value !== null && !stress && features.includes("wallet")) emit({ event: "wallet", data: { balance: value, ...ownership() } })
+    if (value !== null && !rehearsal && features.includes("wallet")) emit({ event: "wallet", data: { balance: value, ...ownership() } })
     changed()
   }
   const setBalance = (value: number | null) => setWallet(value, owned)
@@ -776,7 +781,7 @@ export function createSession(options: SessionOptions): ArcadeSession {
         paused: paused.size > 0,
         over,
         wallet:
-          balance === null || stress || !features.includes("wallet")
+          balance === null || rehearsal || !features.includes("wallet")
             ? null
             : {
                 balance,
@@ -784,7 +789,7 @@ export function createSession(options: SessionOptions): ArcadeSession {
                 ...ownership(),
               },
         problems: problemsState(),
-        saves: options.saves && !stress && features.includes("saves"),
+        saves: options.saves && !rehearsal && features.includes("saves"),
         rooms: features.includes("rooms") ? [...options.rooms] : [],
         idle: options.idleSeconds != null,
       }

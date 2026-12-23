@@ -1,170 +1,122 @@
 {
  "0": {
-  "physics": 3,
-  "finish": "7jl",
-  "three": "up.40.1e.1d.1e.9d.1c.1d.2o.1e.g1.2o.5d.88.16.6o.42.1c.6p.2o.1d.pc.1d.1c.at.18.1d.2o.2p.aq.1d.5e.c1.38",
-  "finishSeconds": 20.37,
-  "threeSeconds": 14.23
+  "physics": 6,
+  "finish": "7j5",
+  "three": "1ch.bi.a4.1gl.de.3s.12h.ou.s.ct"
  },
  "1": {
-  "physics": 3,
-  "finish": "a99",
-  "three": "hd.1e.1c.ap.2q.c1.1c.g1.1c.81.80.1e.1c.42.1d.1c.1d.5c.ep.1e.1d.1c.1d.1c.1e.6p.6q.hd.io.1d.7w.2h.1q.1d.2q.1d.1c.1e.2p.5c.1e.1d.1c.2q.41.2o.41.c2.2p.2q.1d.1e.81.2o.2p.40",
-  "finishSeconds": 27.69,
-  "threeSeconds": 18.89
+  "physics": 6,
+  "finish": "a7l",
+  "three": "17d.fe.kt.oi.5s.hh.oi.2o.bh.62.1g.7p.oi.2s.g5.gq.bo.at"
  },
  "2": {
-  "physics": 3,
-  "finish": "bth",
-  "three": "w1.1e.5c.6p.2q.ap.80.2p.80.2q.2p.1e.dd.1c.5d.1c.1e.1c.1d.2o.42.2o.1e.2o.1d.1c.c1.1c.81.5e.ep.2o.ap.1c.1d.40.41.ao.1e.2p.1c.ep.1c.41.1c.2p.1c.1e.81.2o.5d.1c.6p.1c.6p.1e.1c.1d.1c.1d.5c.2p.4.t.4g.dd.1e.2p.2o.9d.2o.9d.1c.1d.1c.1d.40.1d.2o.2p.c0",
-  "finishSeconds": 31.91,
-  "threeSeconds": 26.59
+  "physics": 6,
+  "finish": "brx",
+  "three": "289.be.7c.el.76.50.pp.e2.2g.14t.3i.28.69.ae.8w.1il.g.12t.3c.1sx"
  },
  "3": {
-  "physics": 3,
-  "finish": "b35",
-  "three": "11d.2o.mp.2o.2q.41.ao.ap.1e.2p.2o.41.1c.1e.1c.1e.2o.1e.w1.1c.81.1c.2p.1e.ap.5e.5d.2o.2p.6o.1e.1c.5d.1c.2q.2p.6q.6p.2o.1d.2o.pd.3c.3d.2o.2p.7w.5t.3o.9d.2o.41.hw",
-  "finishSeconds": 29.93,
-  "threeSeconds": 23.73
+  "physics": 6,
+  "finish": "12t.h8.b5.58.gt.a0.ix.ho.71.ig.95.40.2l.5c.4h.4y.a1.ho.1lp.dc.1hd.1m.g4.nd.ec.59.40.el.as.dp.5c.l5.c.8p.5q.c0.29.2w.12l",
+  "three": "12t.c2.50.oh.gi.4k.f5.3g.6d.5q.iw.d9.gy.3c.gt.du.54.3l.42.ic.ld.cq.58.th"
  },
  "4": {
-  "physics": 3,
-  "finish": "azp",
-  "three": "xd.40.2p.2o.dd.40.1d.9c.6q.2p.40.hd.2o.1d.dc.5e.1c.1d.1e.2o.2p.1e.5d.40.1d.xc.1d.1e.1d.42.1c.dd.1e.5d.1c.1d.1c.ap.80.1d.1c.6p.1e.6p.1c.2p.6c.7i.28.2q.1c.1e.1d.42.6p.ao.2p.7s",
-  "finishSeconds": 29.68,
-  "threeSeconds": 22.98
+  "physics": 6,
+  "finish": "z5.j0.nd.28.id.m8.22x.7u.f8.13l.3y.g8.1m1.bg.eh.5m.rw.ax.m0.x1.2e.kh.e4.kt.nc.o9",
+  "three": "xt.e2.68.gl.oi.4w.n1.oi.94.od.oi.8g.al.gq.6w.8t.oi.98.g5"
  },
  "5": {
-  "physics": 3,
-  "finish": "c15",
-  "three": "15d.1c.1e.1c.1e.9c.41.1c.2p.2o.c1.1c.cx.1o.5.1c.1e.k1.2o.2p.dc.1e.1c.2q.1d.5c.1d.6o.1d.1c.g1.2o.1d.2q.2o.1e.81.9c.1e.1d.2o.1d.2q.1c.1e.1c.1d.1c.1d.1e.hd.2o.hd.5c.ap.1c.41.2o.5d.1c.c2.1h.c8",
-  "finishSeconds": 32.48,
-  "threeSeconds": 23.62
+  "physics": 6,
+  "finish": "19t.xk.lt.ng.zh.11k.141.e.6p.3y.kg.1sd.c.6p.5m.oo.11p.5s.w1.2m.gh.fc.1ep.es.13l.bg.7l.5c.1x.k.id",
+  "three": "18h.jm.fc.kt.km.9g.ed.om.i0.u1.c2.q8.9p.oi.4o.bl.4w.5h.b6.4p"
  },
  "6": {
-  "physics": 3,
-  "finish": "9h9",
-  "three": "101.1c.81.1e.1c.xd.ao.1d.1e.1c.1d.1e.1d.1e.1d.1c.2p.1e.ap.1e.6o.hd.1c.dd.6q.2o.1d.2o.6p.1c.81.1c.1e.1c.41.1e.6p.2o.5d.2q.ep.1c.6p.1c.6q.20.22.1c.1e.1d.42.5d.80.1d.40.2p.74",
-  "finishSeconds": 25.59,
-  "threeSeconds": 21.43
+  "physics": 6,
+  "finish": "12t.b8.dd.g8.jp.98.4p.18.ct.fw.el.go.gh.z0.mh.62.j0.h5.m8.13t.s.75.1m.3c.8l.ec.nh.ug.11p.3c.7l.p4.1kl.5q.f0.25.24.vd",
+  "three": "2mp.do.il.ei.1k.12t.oi.c0.bx.2o.up.km.90.sl.dy.q4.kl.dm.go"
  },
  "7": {
-  "physics": 3,
-  "finish": "fzl",
-  "three": "up.io.41.1c.1e.dd.2o.41.80.ap.1c.ap.2q.1c.42.40.c1.1e.41.1c.1e.2p.1c.1e.2p.1c.42.2p.1c.2p.1e.6p.1e.1c.2q.41.1e.g1.1c.2q.1c.1e.1c.42.1c.1e.1c.82.1d.5e.41.1c.9d.1e.9d.5e.1c.2q.1c.42.1c.9d.1c.1d.40.1d.6o.2p.2o.dd.2q.1c.1d.1c.1d.aq.hd.1e.1d.6o.aq.1d.2q.5d.2o.9d.5c.6q.1c.1e.2p.2o.dd.1e.41.1c.5d.9w",
-  "finishSeconds": 43.17,
-  "threeSeconds": 33.04
+  "physics": 6,
+  "finish": "1f5.hs.qx.b4.e9.tk.8h.7u.94.1qt.3y.dg.7p.i8.lx.22.85.qo.2sh.7q.lk.21t.jo.1g9.hs.6l.as.41.lc.b1.lo.od.54.fx.a8.1bx.ok.tx",
+  "three": "1dt.bm.7s.kd.4m.18.61.1c.ap.oi.40.cd.8i.lg.pt.k2.8w.x1.nq.1w.8d.5s.5h.ea.9o.6t.g2.6g.qd.du.80.p1.c2.is.lx"
  },
  "8": {
-  "physics": 3,
-  "finish": "aml",
-  "three": "up.dc.2p.mo.1e.dd.1c.81.1e.6p.40.6p.80.42.1c.6q.1d.1c.6p.2o.1d.5c.2p.1c.1d.80.1d.io.41.1c.81.ds.6i.89.3k.6p.1c.1d.ao.1d.iw",
-  "finishSeconds": 28.69,
-  "threeSeconds": 20.21
+  "physics": 6,
+  "finish": "17d.3c.15x.gs.xt.50.7p.6g.e1.5w.7p.is.21l.40.9l.62.dw.1ch.40.dx.c8.x1.1m.3g.4t.14.9h.44.71.5c.jh.34.ed.1c.8h.5q.h8.1bh",
+  "three": "2gl.dm.38.m5.hu.14.hp.di.as.fl.k.qd.7s.i5.ny.ul"
  },
  "9": {
-  "physics": 3,
-  "finish": "cwt",
-  "three": "ld.1c.5d.1c.1e.6p.1c.1e.ap.2q.1c.ep.2o.1d.1c.5d.9c.c1.1e.2o.2q.1c.42.2p.1c.5e.1c.1e.5d.w0.1d.1e.2o.1e.g1.80.5e.1d.1c.hd.1c.45.1a.2p.5e.1c.6p.2o.1d.s0.1d.dc.1d.40.85",
-  "finishSeconds": 34.86,
-  "threeSeconds": 22.6
+  "physics": 6,
+  "finish": "1j9.i0.lh.60.ap.30.bd.2c.3p.2g.cl.6g.mp.ls.1x5.62.ik.179.lo.12h.68.6t.1m.2o.7d.3o.5h.2s.bt.fc.ht.54.wh.5q.8.99.lg.z9.5c.jp.2q.jx",
+  "three": "1j9.dm.48.x9.d6.2g.ld.ny.6s.bx.k.et.gy.5w.91.6e.8d.pm.w.ot.3q.30.7p.c6"
  },
  "10": {
-  "physics": 3,
-  "finish": "9tl",
-  "three": "1k1.r8.a5.1e.dd.1e.1d.2o.6p.80.1e.6o.2p.80.11.cc.2p.o0.41.9c.1d.eo.2p.6o.1d.pw",
-  "finishSeconds": 26.52,
-  "threeSeconds": 18.93
+  "physics": 6,
+  "finish": "1m1.3a.x9.go.145.5g.q1.4s.49.6k.1s1.58.1cx.44.1bp.8.7l.3q.lk.299.24.8l.6i.lo.1bt.22.b9.l8.131.34.i9.k0.wd",
+  "three": "2md.dy.2o.11p.1s.qx.5q.8.18x.4.3p1.ou.c.w9.14.59.d6.h8.9"
  },
  "11": {
-  "physics": 3,
-  "finish": "bi5",
-  "three": "ld.1c.c1.1c.2p.1e.2p.1e.2p.1e.6p.1c.1d.1e.ep.2o.81.ao.1d.1e.ep.2o.6p.6o.6q.1c.1d.2o.ep.1e.2o.41.5c.42.g1.40.1d.c4.5h.1q.7h.1c.2q.ep.2o.5d.io.2p.gs",
-  "finishSeconds": 31.06,
-  "threeSeconds": 21.35
+  "physics": 6,
+  "finish": "1it.3m.cg.119.4s.ox.50.ih.bs.h1.3w.yx.7s.px.40.119.n0.20d.hs.21x.3q.hc.1kt.3w.up",
+  "three": "1it.fy.1w5.e2.3s.199.6o.1v1.my.23t"
  },
  "12": {
-  "physics": 3,
-  "finish": "9y9",
-  "three": "181.2o.2p.1c.1d.6o.1e.5d.1c.1d.80.41.1c.1e.1c.2p.1c.1e.41.2o.41.1c.1d.1c.1d.9c.1d.g0.1e.1d.80.5d.1e.6p.1c.1e.40.1e.1c.1d.6o.1e.ao.1e.9c.1t.16.15.6o.1d.1e.ad.c.6p.1c.1d.1c.2p.1c.1d.5c.1e.40.2m.45.2c.72.59.2s.1d.1e.81.2o.41.74.2t.2g",
-  "finishSeconds": 26.87,
-  "threeSeconds": 22.52
+  "physics": 6,
+  "finish": "1nd.4s.4d.jo.171.e0.oh.rc.r5.5w.8p.d4.4l.6k.5x.62.hc.1wt.kw.269.gk.21x.1m.jc.1fl.34.i9.k4.1e5.38.7l.p8.1kl.5q.jw.25.30.vh",
+  "three": "1wh.bq.80.12p.ia.ah.8u.14t.oy.40.ol.3y.24.89.96.s8.1ol.ce.7k.1dp.ou.c.ut.ea.og.59"
  },
  "13": {
-  "physics": 3,
-  "finish": "a5x",
-  "three": "1ep.6o.1d.5c.1d.1c.1d.1e.5c.1e.ao.2q.1c.1d.1e.1d.1e.1d.1c.2q.dd.1e.5d.1e.2o.5e.1c.1e.6p.6o.41.2o.1d.40.1e.1c.1e.1c.1d.1e.1d.1c.1d.2o.2p.1c.42.1d.2q.1c.1e.1c.81.1e.35.2a.6l.5g.1d.1c.25.a0.u.10g.d.k4",
-  "finishSeconds": 27.44,
-  "threeSeconds": 21.63
+  "physics": 6,
+  "finish": "2px.iw.x1.4s.17t.5c.71.7u.iw.xl.3y.js.1xd.44.1qh.56.ex.110.1d5.7q.ts.1m1.ts.9x",
+  "three": "2ol.c2.88.13p.gq.9c.fd.oi.aw.3l.a.35l.k2.hw.81"
  },
  "14": {
-  "physics": 3,
-  "finish": "ccp",
-  "three": "41.1c.hd.1c.1d.1c.1d.1c.1d.1c.41.c0.2p.1e.2p.1e.g1.40.5d.1c.1d.1c.1e.1c.1d.1e.mo.1e.6o.1d.6o.ep.40.1d.ao.5e.1c.7x.46.o1.40.9d.s.p.18.1d.hw.4t.1e.81.1e.1d.1e.6p.1e.1c.g1.7m.1h.32.2p.1e.1d.42.1c.1d.1c.2p.1e.p.2m.2x.3c.19.1c.1d.ks",
-  "finishSeconds": 33.35,
-  "threeSeconds": 25.85
+  "physics": 6,
+  "finish": "1k9.k4.1s9.iw.7l.k.q5.lk.1ft.lo.7x.vg.cp.64.8d.62.k0.13d.kw.26t.gk.22h.1m.jc.231",
+  "three": "1k9.bi.8w.1h1.ce.6w.5x.4.j5.j6.a0.tt.ou.7c.3h.82.1c.st.ny.40.19l"
  },
  "15": {
-  "physics": 3,
-  "finish": "f8d",
-  "three": "181.1c.1e.2o.2p.c0.1e.1d.1e.1d.1e.dd.80.1d.1c.1d.1c.2p.1e.1c.1e.1d.2o.1e.41.c0.2q.1c.2p.1c.1e.2o.1d.80.1e.6o.1e.1c.1e.1c.2q.2o.42.6p.2o.1d.6o.1d.1c.1e.40.1e.hc.1d.2o.2q.1c.5d.9c.1d.2o.2q.41.1e.2o.2q.9d.1c.6p.40.1e.41.2o.81.c0.1e.2o.g1.40.1e.5d.1c.1e.1c.1e.2p.2q.1d.1c.2q.6o.2p.2o.5d.5c.1e.7w.5h.1c.1d.1e.90.e.c1.1e.1d.40.41.ec",
-  "finishSeconds": 41.13,
-  "threeSeconds": 32.77
+  "physics": 6,
+  "finish": "1tx.3m.7k.5l.ko.129.48.1il.9g.4l.8o.zd.2o.9d.q8.1uh.r4.1l9.i8.1xt.3q.hs.18x.40.1dl.6a.51.42.j4.19l",
+  "three": "23h.1k.51.cm.a8.np.66.g.17l.fa.151.20.8p.c2.f0.1fh.1k.5d.oy.1s.1vh.30.51.du.90.xx"
  },
  "16": {
-  "physics": 3,
-  "finish": "9c5",
-  "three": "1ap.1c.1d.2o.1d.2o.1e.1d.1c.41.1e.5d.1e.6p.2o.81.eo.1d.1e.1c.1d.g.69.1e.1c.1d.1c.1d.2o.1e.1c.2p.1e.1c.1d.1c.1d.2o.g1.34.3l.1c.9t.78.31.de.1c.2p.40.1d.2o.h6",
-  "finishSeconds": 25.21,
-  "threeSeconds": 16.98
+  "physics": 6,
+  "finish": "1bt.ug.23d.7u.r0.1ah.66.sk.1ah.4e.rg.119.o4.a1.138.y5.7k.4t.6o.8l.4c.4d.14s.121",
+  "three": "1ah.ji.cg.r1.ke.13o.ld.7y.z4"
  },
  "17": {
-  "physics": 3,
-  "finish": "bit",
-  "three": "s1.1e.1d.1c.41.1c.1d.1c.pd.1c.1e.2p.1c.2q.41.1e.6p.2q.41.2o.2p.1e.5d.5c.1d.1c.5d.1c.1e.1c.1e.1d.1c.41.1e.41.1e.2p.1e.1d.aq.5c.41.1e.dd.2o.1d.2o.d.64.1m.eo.1e.1c.1d.1c.1d.1e.o1.1c.5e.1c.1d.5e.41.1c.1d.5c.1d.s0",
-  "finishSeconds": 31.11,
-  "threeSeconds": 22.09
+  "physics": 6,
+  "finish": "145.1m.4s.71.ag.5p.uk.1g9.ls.1tl.2q.j8.13h.2s.c5.68.4t.8w.9x.lw.79.w0.mx.84.ad.6k.ht.og.91.1e.78.75.158.wh",
+  "three": "1vx.ei.bc.1et.ka.6s.ah.82.1kk.95.4s.4x.jm.lc.n5"
  },
  "18": {
-  "physics": 3,
-  "finish": "g35",
-  "three": "s1.1e.ap.1c.2p.40.41.40.1e.c1.1e.2p.1e.41.1e.k1.1c.c1.1c.1e.2p.40.1d.2o.1d.2o.1d.1e.1d.1e.1d.1e.ld.1c.1d.1c.41.1e.5d.42.hd.1c.ip.1c.2p.1e.1c.1d.1e.1c.1d.1e.1d.1c.1e.ep.1c.2p.1e.1d.2q.1c.41.1e.2p.1e.k1.1c.ip.1c.2p.1e.1c.1d.1e.1d.1e.1d.1e.1c.ep.1c.41.1e.1c.s1.1c.ld.1c.81.1e.1d.1e.2p.2q.2p.1c.pd.8s",
-  "finishSeconds": 43.43,
-  "threeSeconds": 34.06
+  "physics": 6,
+  "finish": "141.uo.1e5.7u.rg.12p.66.ss.12p.4e.ro.2ix.v0.2kx.vw.2al.ts.2cd.110.rp",
+  "three": "12p.k2.c4.1et.ki.e4.13p.1s.6p.je.gs.1sp.k2.94.12l.3k.65.jm.l8.ep"
  },
  "19": {
-  "physics": 3,
-  "finish": "es5",
-  "three": "mp.1e.9d.9c.2p.s.q.2l.1e.2o.1d.1c.1d.1e.1c.2p.1e.5d.1e.81.1c.19d.5c.c1.1c.1e.9d.1c.81.1e.1d.2q.2p.1e.41.1c.1e.8t.m.ep.1c.h.6i.ah.1c.ld.2q.1c.1d.1c.5d.1c.2p.2o.1d.1e.1c.6p.1c.1e.6p.1e.1up.1c.6p.80.1d.2o.1d.5c.1d.1c.5.10.9.40.1d.40.1e.ep.1e.c1.54",
-  "finishSeconds": 39.91,
-  "threeSeconds": 31.98
+  "physics": 6,
+  "finish": "1at.vc.1hh.7u.s0.19h.66.tg.19h.4e.sc.2dl.28.gx.10o.2k1.1g.e9.to.2dl.48.i1.12c.t9",
+  "three": "19h.ji.dg.1hl.1c.7x.kq.ig.1qd.ki.ag.1rt.hu.kw.kx"
  },
  "20": {
-  "physics": 3,
-  "finish": "9cl",
-  "three": "up.1e.6p.5c.41.1e.ap.80.1e.5d.1c.1d.1e.1d.1c.1d.2q.1d.42.1d.2o.ap.1e.1d.1c.81.6o.41.2o.2p.80.1e.1c.42.41.2q.2p.1e.1d.42.1d.1c.81.1e.81.2o.41.eo.1d.5c.1d.40.1d.1c.1d.lc",
-  "finishSeconds": 25.24,
-  "threeSeconds": 18.2
+  "physics": 6,
+  "finish": "191.3i.7s.bh.5g.89.rw.sl.44.45.1q.gp.14.4h.v4.141.3g.b1.c8.cl.v0.yh.2y.7g.al.19s.19l.22.17s.19l.6q.108",
+  "three": "1pt.3m.d5.jy.98.nh.9k.3x.24.ld.i0.95.oq.6s.1h5.n8"
  },
  "21": {
-  "physics": 3,
-  "finish": "ar5",
-  "three": "1ld.1c.ep.40.2p.1e.1c.2q.c0.1d.2o.5e.1c.1e.ap.1c.6p.9c.1e.1d.1c.5d.1c.ap.1c.1d.2o.2p.1e.41.1c.6q.1c.6q.1c.1d.1e.81.1e.1d.tc.9h.2k.1d.1c.5d.80.1d.k0",
-  "finishSeconds": 29.03,
-  "threeSeconds": 21.09
+  "physics": 6,
+  "finish": "ud.6i.10g.3x.6w.rx.o4.1u1.sg.1u1.5u.pg.i9.sg.1gh.ks.91.32.30.n1.1i.5d.lw.e9.32.a0.cd.3i.10o.14l.36.bk.85.yc.vd",
+  "three": "ud.k2.mo.bp.oe.a0.ut.oa.2k.8x.7e.2s.2t.5q.ow.j5.oa.ag.h5"
  },
  "22": {
-  "physics": 3,
-  "finish": "dbx",
-  "three": "td.1e.1c.9d.1e.1d.1e.41.1c.1e.2p.1c.ep.2o.1d.2o.1d.40.2p.1c.1d.2o.ap.1e.2p.1e.5d.1c.1d.2o.ep.1e.1c.c1.1e.1d.1e.1c.1d.1c.2m.4.1d.1e.1d.1e.1d.1c.1d.1c.2q.2o.2p.9e.5c.1e.40.3l.6s.4e.k1.5c.1e.1d.2q.2p.1c.41.1c.1e.1c.41.42.c1.1c.81.2m.4.5e.6o.1e.40.75.5w.49",
-  "finishSeconds": 35.99,
-  "threeSeconds": 23.98
+  "physics": 6,
+  "finish": "1kt.4g.75.wc.2ep.y8.2w9.7u.8k.1n5.3y.n0.h9.13w.zl.5m.4c.3l.2w.5p.7q.15w.1gl.zw",
+  "three": "1ox.c.75.jq.cw.yt.4q.1o.91.k6.gg.1t1.dk.w5.ka.co.8x.4m.1ag.bd.12s"
  },
  "23": {
-  "physics": 3,
-  "finish": "fth",
-  "three": "1k1.1c.1d.2o.1d.1c.1e.dd.1e.9d.1e.41.1c.2p.2o.mp.2q.1d.42.1c.2p.1c.6p.1c.5d.5c.1e.1c.1d.2o.41.5c.5d.2q.41.1c.1e.40.1d.1e.2o.42.6p.1c.1e.2o.6p.1c.1e.1c.1e.40.6p.1e.9d.40.1e.5c.42.1c.42.40.1d.2q.1d.2o.9d.1e.1c.1e.1c.1d.1e.k.6h.14.el.hk.q.1s.9q.11.2q.24.32.9.1e.1d.1e.1d.1c.1d.2o.9x",
-  "finishSeconds": 42.71,
-  "threeSeconds": 28.23
+  "physics": 6,
+  "finish": "19l.wo.1pd.7u.u8.189.66.uw.189.4e.ts.2l9.2s.vh.3s.45.zg.20p.og.69.c8.6l.10w.2yl.6q.16w.15x.1b0.ct",
+  "three": "189.jm.ek.1et.4q.101.k2.e8.185.oi.4.kd.7a.1xo.179"
  }
 }

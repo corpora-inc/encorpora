@@ -48,6 +48,7 @@ function lowOrHigh(w: World, lane: number, ahead: number): boolean {
 }
 
 export function autopilot(w: World, chaseStars = true): Action | null {
+  if (w.folding) return w.folding.want
   const r = w.runner
   const speed = w.speed
   if (w.flying) {

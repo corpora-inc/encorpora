@@ -22,14 +22,24 @@ const OUT = fileURLToPath(new URL("../src/levels/replays.json", import.meta.url)
 const WAITS = [1, 4, 8, 12, 17, 23, 30, 38, 48, 60, 75]
 /** Ticks held: from a quick catch to a long swing. */
 const HOLDS = [6, 10, 14, 18, 22, 26, 30, 35, 40, 46, 52, 59, 66, 74, 83, 93, 104, 116, 130, 150]
-const BEAM = 200
+/** Runs kept at each step: few first, more only for a level that needs them. */
+const BEAMS = [16, 60, 200]
 const MAX_DEPTH = 120
 
 type Node = { readonly snap: number[]; readonly tape: number[]; readonly score: number }
 type Goal = "finish" | "drops"
 
 export function solve(level: LevelData, goal: Goal): Tape | null {
-  const sim = new Sim(buildWorld(level), { respawn: true })
+  for (const beam of BEAMS) {
+    const tape = search(level, goal, beam)
+    if (tape) return tape
+  }
+  return null
+}
+
+function search(level: LevelData, goal: Goal, width: number): Tape | null {
+  // Berries change nothing about a flight, and leaving them out makes the search several times quicker.
+  const sim = new Sim(buildWorld({ ...level, berries: [] }), { respawn: true, kind: false })
   const drops = sim.world.drops
   const scoreOf = () => {
     let s = sim.x + sim.vx * 0.3
@@ -119,7 +129,7 @@ export function solve(level: LevelData, goal: Goal): Tape | null {
       if (seen.has(key)) continue
       seen.add(key)
       beam.push(c)
-      if (beam.length >= BEAM) break
+      if (beam.length >= width) break
     }
   }
   if (solutions.length === 0) return null
@@ -155,15 +165,17 @@ function main(): void {
     const a = replay(level.data, finish)
     const b = drops ? replay(level.data, drops) : null
     replays[String(level.index)] = { finish, drops }
+    // Kept as it goes: a run stopped half way has not lost the levels it proved.
+    const sorted: Replays = {}
+    for (const key of Object.keys(replays).sort((x, y) => Number(x) - Number(y))) sorted[key] = replays[key] as Replays[string]
+    writeFileSync(OUT, `${JSON.stringify(sorted)}\n`)
+    if (!a.finished || !b || b.drops < 3) failed++
     if (!quiet) {
       console.log(
         `level ${String(level.number).padStart(2)} ${level.data.name.padEnd(18)} finish ${a.seconds.toFixed(1)}s (${a.berries} berries)  drops ${b ? `${b.drops}/3 in ${b.seconds.toFixed(1)}s` : "NOT ALL"}  ${ms} ms`,
       )
     }
   }
-  const sorted: Replays = {}
-  for (const key of Object.keys(replays).sort((x, y) => Number(x) - Number(y))) sorted[key] = replays[key] as Replays[string]
-  writeFileSync(OUT, `${JSON.stringify(sorted)}\n`)
   if (failed > 0) process.exit(1)
 }
 

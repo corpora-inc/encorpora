@@ -15,8 +15,15 @@
 //     on is never a dead end: the swing grows until Bobbin lets go.
 //   * A sweet release. Letting go on the rise, heading up and forward, adds a
 //     little push and a sparkle: the rhythm a child learns.
+//
+// And one thing makes it a swing rather than a button to hammer: a vine let go
+// of before it has swung (`QUICK`) needs a moment to grow again (`REGROW`).
+//
+// A level is quietly kinder to a child who keeps falling from the same pad:
+// every third fall, a mushroom grows where Bobbin sank, or the bramble that
+// caught Bobbin falls asleep.
 
-import { type Anchor, type Berry, type Cap, type Drop, moveX, moveY, type Perch, type Thorn, type World } from "./world.ts"
+import { type Anchor, type Berry, type Cap, type Drop, type Hoop, moveX, moveY, type Perch, type Thorn, type World } from "./world.ts"
 
 export const TICK_HZ = 120
 export const DT = 1 / TICK_HZ
@@ -50,6 +57,28 @@ export const SWEET_PUSH = 2.2
 export const SWEET_MIN_DEG = 12
 export const SWEET_MAX_DEG = 68
 export const SWEET_MIN_SPEED = 8
+/** The best of sweet releases: near the middle of the window, at speed. */
+export const PERFECT_MIN_DEG = 26
+export const PERFECT_MAX_DEG = 52
+export const PERFECT_SPEED = 11
+/** A vine let go of sooner than this never swung... */
+export const QUICK = 0.24
+/** ...and takes this long to grow again. */
+export const REGROW = 0.5
+/** A snapdragon: reels the vine in this long, then throws Bobbin on. */
+export const FLING_HOLD = 0.3
+export const FLING_VX = 13
+export const FLING_VY = 11
+/** An updraft: how hard it lifts, and the most it lifts to. */
+export const DRAFT_LIFT = 46
+export const DRAFT_TOP = 9.5
+/** In moonlight, the share of gravity left. */
+export const MOON_GRAVITY = 0.36
+/** A ring of light: speed added along the way Bobbin flies, and the least forward speed after it. */
+export const HOOP_PUSH = 3.5
+export const HOOP_VX = 10
+/** Falls from one pad between kindnesses. */
+export const HELP_EVERY = 3
 /** The mist: below this Bobbin is lost to it. */
 export const MIST_Y = -0.5
 /** A popped puff: held this long, then gone this long. */
@@ -66,12 +95,17 @@ export type Mode = "perch" | "air" | "swing" | "popped" | "fallen" | "done"
 export type SimEvent =
   | { readonly k: "hop" }
   | { readonly k: "attach"; readonly a: Anchor; readonly chain: number }
-  | { readonly k: "release"; readonly sweet: boolean }
+  | { readonly k: "release"; readonly sweet: boolean; readonly perfect: boolean; /** Sweet releases in a row. */ readonly run: number; /** Degrees above level Bobbin flew off at. */ readonly deg: number }
   | { readonly k: "bounce"; readonly cap: Cap; readonly speed: number }
   | { readonly k: "bump" }
   | { readonly k: "berry"; readonly b: Berry; readonly combo: number }
   | { readonly k: "drop"; readonly d: Drop }
   | { readonly k: "puff"; readonly a: Anchor }
+  | { readonly k: "fling"; readonly a: Anchor }
+  | { readonly k: "hoop"; readonly h: Hoop }
+  | { readonly k: "draft"; readonly x: number; readonly y: number }
+  | { readonly k: "moon"; readonly x: number; readonly y: number }
+  | { readonly k: "help"; readonly what: "cap" | "sleep"; readonly x: number; readonly y: number }
   | { readonly k: "pop"; readonly why: "thorn" | "mist"; readonly x: number; readonly y: number }
   | { readonly k: "checkpoint"; readonly p: Perch }
   | { readonly k: "respawn" }
@@ -90,12 +124,15 @@ export type SimOptions = {
   /** Levels respawn at the last perch; endless stops at `fallen` and lets the game decide. */
   readonly respawn: boolean
   readonly grower?: Grower | null
+  /** `false`: no kindness after falls. The solver tries thousands of falls in one world, and must leave it as it is. */
+  readonly kind?: boolean
 }
 
 export class Sim {
   readonly world: World
   readonly respawns: boolean
   private readonly grower: Grower | null
+  private readonly kind: boolean
 
   tick = 0
   /** Seconds of world time: moving things follow it. */
@@ -120,6 +157,23 @@ export class Sim {
   combo = 0
   private comboTime = 0
   sweets = 0
+  /** Sweet releases in a row: a plain release or a fall ends it. */
+  sweetRun = 0
+  /** Berries gathered: only ever more. The course behind may be forgotten; what was gathered is not. */
+  berriesTaken = 0
+  /** Seconds until a vine let go of too soon has grown again. */
+  regrow = 0
+  /** Seconds since the vine caught. */
+  private heldFor = 0
+  /** The last vine was let go of before it swung: the next catch is no new swing. */
+  private slipped = false
+  /** Falls since the last new pad. */
+  stuck = 0
+  /** What was done to be kind, where: a mushroom grown at x, a bramble put to sleep at -x. Kept with the child's place. */
+  readonly helped: number[] = []
+  /** In an updraft, or in moonlight, now. */
+  inDraft = false
+  inMoon = false
   falls = 0
   perch = 0
   started = false
@@ -137,6 +191,7 @@ export class Sim {
   constructor(world: World, options: SimOptions) {
     this.world = world
     this.respawns = options.respawn
+    this.kind = options.kind ?? true
     this.grower = options.grower ?? null
     const start = world.perches[0]
     this.placeAt(start ? start.x : 0, start ? start.y : 8)
@@ -160,20 +215,39 @@ export class Sim {
     return ((this.mode === "done" ? this.endTick : this.tick) - this.startTick) / TICK_HZ
   }
 
-  get berriesTaken(): number {
-    let n = 0
-    for (const b of this.world.berries) if (b.taken) n++
-    return n
-  }
-
   get dropsTaken(): number {
     let bits = 0
     for (const d of this.world.drops) if (d.taken) bits |= 1 << d.index
     return bits
   }
 
+  /** Go on from a pad reached before, with what was taken on the way there. */
+  resumeAt(perch: number, drops: number, berries: number, ticks: number, stuck = 0, helped: readonly number[] = []): void {
+    const p = this.world.perches[perch]
+    if (!p) return
+    this.stuck = stuck
+    for (const x of helped) {
+      if (x > 0) this.grow(x)
+      else this.lull(-x, 0.5)
+    }
+    for (let i = 0; i <= perch; i++) (this.world.perches[i] as Perch).lit = true
+    this.perch = perch
+    for (const d of this.world.drops) if ((drops >> d.index) & 1) d.taken = true
+    for (const b of this.world.berries) if (b.x < p.x) b.taken = true
+    this.berriesTaken = berries
+    this.placeAt(p.x, p.y)
+    this.maxX = this.x
+    this.started = true
+    this.startTick = this.tick - ticks
+  }
+
   /** The bloom the vine would catch now, or `null`. */
   target(): Anchor | null {
+    return this.regrow > 0 ? null : this.reachable()
+  }
+
+  /** The bloom in reach, whether or not the vine has grown again. */
+  reachable(): Anchor | null {
     return pickAnchor(this.world.anchors, this.x, this.y, this.last, this.airTime)
   }
 
@@ -186,6 +260,7 @@ export class Sim {
     this.moveThings(DT)
     if (!hold) this.needFresh = false
     this.wasHolding = hold
+    if (this.regrow > 0) this.regrow = Math.max(0, this.regrow - DT)
 
     switch (this.mode) {
       case "fallen":
@@ -229,6 +304,7 @@ export class Sim {
     this.collide()
     if (this.popped()) return
     this.collect()
+    this.fly()
     this.progress()
   }
 
@@ -244,7 +320,9 @@ export class Sim {
     this.len = Math.min(RANGE, Math.max(LEN_MIN, d))
     this.reelTo = Math.max(LEN_MIN, Math.min(this.len - REEL_SNAP, REEL_TO))
     if (d >= this.len - 1e-6) this.turn(dx / d, dy / d)
-    if (this.airTime > 0.12 || this.chain === 0) this.chain += 1
+    if (!this.slipped || this.chain === 0) this.chain += 1
+    this.slipped = false
+    this.heldFor = 0
     this.mode = "swing"
     this.anchor = a
     this.last = a
@@ -271,30 +349,43 @@ export class Sim {
     this.vy += ty * sign * vr * KEEP
   }
 
-  private release(puff = false): void {
+  /** Let go. `thrown`: a puff, a cap or a snapdragon let go, not the child. */
+  private release(thrown = false): void {
     const a = this.anchor
     if (a) a.held = 0
     this.anchor = null
     this.mode = "air"
     this.airTime = 0
     let sweet = false
+    let perfect = false
+    const quick = !thrown && this.heldFor < QUICK
+    if (quick) {
+      this.regrow = REGROW
+      this.slipped = true
+    }
+    const deg = (Math.atan2(this.vy, this.vx) * 180) / Math.PI
     const speed = Math.hypot(this.vx, this.vy)
-    if (!puff && this.vx > 0 && this.vy > 0 && speed >= SWEET_MIN_SPEED) {
-      const deg = (Math.atan2(this.vy, this.vx) * 180) / Math.PI
+    if (!thrown && !quick && this.vx > 0 && this.vy > 0 && speed >= SWEET_MIN_SPEED) {
       if (deg >= SWEET_MIN_DEG && deg <= SWEET_MAX_DEG) {
         sweet = true
+        perfect = deg >= PERFECT_MIN_DEG && deg <= PERFECT_MAX_DEG && speed >= PERFECT_SPEED
         this.sweets += 1
         this.vx += (this.vx / speed) * SWEET_PUSH
         this.vy += (this.vy / speed) * SWEET_PUSH
       }
     }
-    this.events.push({ k: "release", sweet })
+    if (sweet) this.sweetRun += 1
+    else if (!thrown) this.sweetRun = 0
+    this.events.push({ k: "release", sweet, perfect, run: this.sweetRun, deg })
   }
 
   private integrate(): void {
     const a = this.anchor
     this.airTime += DT
-    this.vy -= GRAVITY * DT
+    this.heldFor += DT
+    this.weather()
+    this.vy -= GRAVITY * (this.inMoon ? MOON_GRAVITY : 1) * DT
+    if (this.inDraft && this.mode === "air" && this.vy < DRAFT_TOP) this.vy = Math.min(DRAFT_TOP, this.vy + DRAFT_LIFT * DT)
     if (a && this.mode === "swing") {
       const dx = this.x - a.x
       const dy = this.y - a.y
@@ -347,11 +438,35 @@ export class Sim {
           this.events.push({ k: "puff", a })
           this.release(true)
         }
+      } else if (a.kind === "fling") {
+        this.len = Math.max(LEN_MIN, this.len - REEL_SPEED * 1.6 * DT)
+        a.held += DT
+        if (a.held >= FLING_HOLD) {
+          this.vx = FLING_VX
+          this.vy = FLING_VY
+          this.events.push({ k: "fling", a })
+          this.release(true)
+        }
       }
     }
     this.x = px
     this.y = py
     if (this.y < MIST_Y) this.pop("mist")
+  }
+
+  /** Which air Bobbin is in: an updraft, moonlight. */
+  private weather(): void {
+    let draft = false
+    let moon = false
+    for (const z of this.world.zones) {
+      if (Math.abs(z.x - this.x) > z.rx || Math.abs(z.y - this.y) > z.ry) continue
+      if (z.kind === "draft") draft = true
+      else if (((z.x - this.x) / z.rx) ** 2 + ((z.y - this.y) / z.ry) ** 2 < 1) moon = true
+    }
+    if (draft && !this.inDraft) this.events.push({ k: "draft", x: this.x, y: this.y })
+    if (moon && !this.inMoon) this.events.push({ k: "moon", x: this.x, y: this.y })
+    this.inDraft = draft
+    this.inMoon = moon
   }
 
   private collide(): void {
@@ -396,8 +511,9 @@ export class Sim {
       }
     }
     for (const th of this.world.thorns) {
+      if (th.asleep) continue
       if (touchesThorn(th, this.x, this.y, R * 0.78)) {
-        this.pop("thorn")
+        this.pop("thorn", th)
         return
       }
     }
@@ -413,6 +529,7 @@ export class Sim {
       const dy = b.y - this.y
       if (dx * dx + dy * dy < (R + 0.55) ** 2) {
         b.taken = true
+        this.berriesTaken += 1
         this.combo += 1
         this.comboTime = 0
         this.events.push({ k: "berry", b, combo: this.combo })
@@ -429,6 +546,20 @@ export class Sim {
     }
   }
 
+  private fly(): void {
+    for (const h of this.world.hoops) {
+      if (h.used || Math.abs(h.x - this.x) > h.r || this.vx <= 0) continue
+      const dx = h.x - this.x
+      const dy = h.y - this.y
+      if (dx * dx + dy * dy > h.r * h.r) continue
+      h.used = true
+      const speed = Math.hypot(this.vx, this.vy) || 1
+      this.vx = Math.max(HOOP_VX, this.vx + (this.vx / speed) * HOOP_PUSH)
+      this.vy = Math.max(this.vy + (this.vy / speed) * HOOP_PUSH, 3) + 2
+      this.events.push({ k: "hoop", h })
+    }
+  }
+
   private progress(): void {
     if (this.x > this.maxX) this.maxX = this.x
     const perches = this.world.perches
@@ -437,6 +568,7 @@ export class Sim {
       if (this.x < p.x) break
       p.lit = true
       this.perch = i
+      this.stuck = 0
       this.events.push({ k: "checkpoint", p })
     }
     const finish = this.world.finish
@@ -452,15 +584,45 @@ export class Sim {
     }
   }
 
-  private pop(why: "thorn" | "mist"): void {
+  private lull(x: number, near: number): void {
+    for (const o of this.world.thorns) if (Math.abs(o.bx - x) < near) o.asleep = true
+    this.helped.push(-x)
+  }
+
+  private grow(x: number): void {
+    this.world.caps.push({ x, y: 2.4, rx: 2.8, ry: 1.5, squash: 1 })
+    this.helped.push(x)
+  }
+
+  /** Every third fall from one pad, the place that keeps catching Bobbin turns kind. */
+  private help(why: "thorn" | "mist", th: Thorn | null): void {
+    this.stuck += 1
+    if (!this.kind || !this.respawns || this.stuck % HELP_EVERY !== 0) return
+    if (why === "thorn" && th) {
+      this.lull(th.bx, 0.5)
+      this.events.push({ k: "help", what: "sleep", x: this.x, y: this.y })
+      return
+    }
+    const p = this.world.perches[this.perch]
+    const x = Math.max(this.x, (p?.x ?? 0) + 3)
+    for (const o of [...this.world.thorns]) if (!o.asleep && Math.abs(o.bx - x) < 4 && o.by < 8) this.lull(o.bx, 0.5)
+    if (this.world.caps.some((c) => Math.abs(c.x - x) < 2.6)) return
+    this.grow(x)
+    this.events.push({ k: "help", what: "cap", x, y: 2.4 })
+  }
+
+  private pop(why: "thorn" | "mist", th: Thorn | null = null): void {
     if (this.mode === "swing" && this.anchor) this.anchor.held = 0
     this.anchor = null
     this.mode = "popped"
     this.popTime = 0
     this.chain = 0
     this.combo = 0
+    this.sweetRun = 0
+    this.regrow = 0
     this.falls += 1
     this.events.push({ k: "pop", why, x: this.x, y: Math.max(this.y, MIST_Y) })
+    this.help(why, th)
   }
 
   private respawn(hold: boolean): void {
@@ -469,6 +631,7 @@ export class Sim {
     this.last = null
     this.needFresh = hold
     for (const a of this.world.anchors) a.gone = 0
+    for (const h of this.world.hoops) h.used = false
     this.events.push({ k: "respawn" })
   }
 
@@ -530,11 +693,13 @@ export class Sim {
       this.tick, this.t, modeIndex(this.mode), this.x, this.y, this.vx, this.vy, this.world.anchors.indexOf(this.anchor as Anchor), this.len, this.reelTo, this.airTime,
       this.popTime, this.chain, this.combo, this.comboTime, this.sweets, this.falls, this.perch, this.started ? 1 : 0, this.startTick, this.endTick, this.maxX,
       this.world.anchors.indexOf(this.last as Anchor), this.wasHolding ? 1 : 0, this.needFresh ? 1 : 0,
+      this.berriesTaken, this.sweetRun, this.regrow, this.heldFor, this.slipped ? 1 : 0, this.inDraft ? 1 : 0, this.inMoon ? 1 : 0,
     ]
     for (const a of this.world.anchors) s.push(a.gone, a.held, a.flare)
     for (const b of this.world.berries) s.push(b.taken ? 1 : 0)
     for (const d of this.world.drops) s.push(d.taken ? 1 : 0)
     for (const p of this.world.perches) s.push(p.lit ? 1 : 0)
+    for (const h of this.world.hoops) s.push(h.used ? 1 : 0)
     return s
   }
 
@@ -568,6 +733,13 @@ export class Sim {
     this.last = li >= 0 ? (this.world.anchors[li] as Anchor) : null
     this.wasHolding = n() === 1
     this.needFresh = n() === 1
+    this.berriesTaken = n()
+    this.sweetRun = n()
+    this.regrow = n()
+    this.heldFor = n()
+    this.slipped = n() === 1
+    this.inDraft = n() === 1
+    this.inMoon = n() === 1
     for (const a of this.world.anchors) {
       a.gone = n()
       a.held = n()
@@ -576,6 +748,7 @@ export class Sim {
     for (const b of this.world.berries) b.taken = n() === 1
     for (const d of this.world.drops) d.taken = n() === 1
     for (const p of this.world.perches) p.lit = n() === 1
+    for (const h of this.world.hoops) h.used = n() === 1
     this.moveThings(0)
   }
 }

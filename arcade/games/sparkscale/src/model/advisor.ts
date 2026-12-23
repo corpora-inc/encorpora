@@ -2,7 +2,7 @@
 // counting the wait to afford it. The game points at it (a glow on the button,
 // a bouncing arrow on the station), and the careful simulated player buys by it.
 
-import { type BuyId, buy, purchases, rates, type Run, type State } from "./state.ts"
+import { type BuyId, buy, priceOf, purchases, rates, type Run, type State } from "./state.ts"
 
 export type Advice = { id: BuyId; price: number; gain: number; score: number }
 
@@ -15,7 +15,9 @@ export function gainOf(s: State, id: BuyId, before = rates(s).average): number {
   const saved = s.run
   const counts = { ...s.counts }
   s.run = copyRun(saved)
-  s.run.pearls = Number.MAX_VALUE
+  s.run.pearls = saved.pearls
+  const price = priceOf(s, id)
+  if (price !== null && saved.pearls < price) s.run.pearls = price
   let after = before
   if (buy(s, id)) after = rates(s).average
   s.run = saved

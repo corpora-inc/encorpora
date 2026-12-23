@@ -8,16 +8,18 @@
 import { COMMONS, commonsAt, friendship, guestsOf, SPECIES, type Species, sparkling, speciesById } from "../model/dragons.ts"
 import { GEYSERS, STATIONS } from "../model/economy.ts"
 import { short } from "../model/numbers.ts"
-import type { Rates, State } from "../model/state.ts"
+import { SCRUBS, SLEEPER_AT, starsUp } from "../model/places.ts"
+import { awake, loosePart, type Rates, type State } from "../model/state.ts"
 import { found, nextWing, roofSeats, WINGS } from "../model/wings.ts"
 import { type Eave, type Rect, drawBathhouse, drawCliff, drawGarden, drawSky } from "./backdrop.ts"
 import { type DragonLook, drawDragon, type Mood, star } from "./dragon.ts"
 import { drawGardenGround, drawPoolGuests, paintFlag, paintShut, paintSite, SITE_BOX, type SiteMode } from "./garden.ts"
 import { drawOtter } from "./otter.ts"
 import { Particles } from "./particles.ts"
-import { glow, mix, pearl, withAlpha } from "./sprites.ts"
+import { glow, mix, pearl, soot as sootPuff, withAlpha } from "./sprites.ts"
 import { animStation, deckRadius, guestSpot, paintStationBack, paintStationFront, STATION_BOX } from "./stations.ts"
-import { crewTier, LANTERNS, PALETTES, type Palette, PIPS, RAINBOW, stationTier, TIER_TRIM, wingTier } from "./theme.ts"
+import { paintSleeper, paletteOf, SLEEPER_SPOTS } from "./looks.ts"
+import { crewTier, LANTERNS, type Palette, PIPS, RAINBOW, stationTier, TIER_TRIM, wingTier } from "./theme.ts"
 
 export type { Rect }
 
@@ -30,7 +32,11 @@ export type Hit =
   | { kind: "pip" }
   | { kind: "wing"; index: number }
   | { kind: "firework"; index: number }
+  | { kind: "sleeper" }
   | { kind: "ground" }
+
+/** Whether two hits are the same thing. */
+export const sameHit = (a: Hit, b: Hit): boolean => a.kind === b.kind && ("index" in a ? a.index : 0) === ("index" in b ? b.index : 0)
 
 export type Target = { area: number; index: number } | null
 
@@ -50,6 +56,8 @@ export type SceneInput = {
   /** A ring that says "tap here", for the first steps. */
   teach: Target
   selected: Target
+  /** What the keyboard points at now, or null. */
+  cursor: Hit | null
   calm: boolean
 }
 
@@ -76,6 +84,10 @@ type VD = {
   vy: number
   /** Its place in its station's line (0 is next), or -1. */
   qk: number
+  /** A wriggle after a splash, 1 to 0. */
+  wriggle: number
+  /** How it takes off: straight, in a loop, in a swoop, or spinning. */
+  exit: number
 }
 
 /** A firework to catch in a festival night: it rises, blooms, and hangs a while. */
@@ -149,6 +161,8 @@ export class Scene {
   private geyserBump: number[] = [0, 0, 0]
   private bursting: number[] = [0, 0, 0]
   private pipCheer = 0
+  /** How Pip is glad this time: a hop, a spin, a wiggle, a leap. */
+  private pipWay = 0
   private visitorPop = 0
   private drift: { x: number; y: number; v: number; s: number; p: number }[] = []
   private flock: { x: number; y: number; v: number; s: number; sp: Species }[] = []
@@ -334,19 +348,24 @@ export class Scene {
     if (pearls > 0) this.pending += pearls
   }
 
-  /** A tap washes the dragon in a station with no otters yet (the first steps). */
-  manualTap(): void {
+  /** A tap washes the dragon at a station: a scrub nearer clean, a wriggle, suds. Without a station named, the first one that waits for a hand. */
+  washTap(at = -1): boolean {
     for (let i = 0; i < 5; i++) {
+      if (at >= 0 && i !== at) continue
       const id = this.occupant[i]
       const d = id === null ? undefined : this.dragons.find((x) => x.id === id)
-      if (d && d.state === "serve" && (this.lastInput?.state.run.ot[i] ?? 0) <= 0) {
+      const handed = (this.lastInput?.state.run.ot[i] ?? 0) <= 0
+      if (d && d.state === "serve" && (at >= 0 || handed)) {
         d.timer += d.dur * 0.25 + 0.001
+        d.wriggle = 1
         const p = this.stationPos(i)
         this.particles.burst("bubble", p.x, p.y - this.stationSize * 0.25, 5, this.stationSize * 0.9, this.stationSize * 0.16)
         this.particles.burst("drop", p.x, p.y - this.stationSize * 0.2, 4, this.stationSize * 1.5, this.stationSize * 0.08, "#bff6ff")
-        return
+        if (d.soot > 0.3) this.particles.add("soot", p.x, p.y - this.stationSize * 0.4, 0, -this.stationSize * 0.6, 0.8, this.stationSize * 0.3)
+        return true
       }
     }
+    return false
   }
 
   /** A splash where the child tapped. */
@@ -447,8 +466,13 @@ export class Scene {
 
   cheerPip(): void {
     this.pipCheer = 1.2
+    this.pipWay = (this.pipWay + 1 + Math.floor(Math.random() * 3)) % 4
     const p = this.pipPos()
-    this.particles.burst("heart", p.x, p.y - this.dragonSize * 0.8, 5, this.dragonSize * 1.5, this.dragonSize * 0.35, "#ff7aa0")
+    const s = this.dragonSize
+    if (this.pipWay === 0) this.particles.burst("heart", p.x, p.y - s * 0.8, 5, s * 1.5, s * 0.35, "#ff7aa0")
+    else if (this.pipWay === 1) this.particles.burst("sparkle", p.x, p.y - s * 0.8, 9, s * 1.8, s * 0.35, "#fff3a0")
+    else if (this.pipWay === 2) this.particles.burst("bubble", p.x, p.y - s * 0.8, 8, s * 1.4, s * 0.3)
+    else this.particles.burst("confetti", p.x, p.y - s * 0.8, 12, s * 2, s * 0.14, "#ffd23a", 1.2)
   }
 
   greeted(): void {
@@ -515,7 +539,7 @@ export class Scene {
   }
 
   private makeDragon(sp: Species, x: number, y: number): VD {
-    const d: VD = { id: this.nextId++, sp, x, y, tx: x, ty: y, state: "walk", goal: "queue", station: 0, timer: 0, dur: 1, soot: 1, mood: "wait", f: 1, t: Math.random() * 10, shine: 0, vx: 0, vy: 0, qk: -1 }
+    const d: VD = { id: this.nextId++, sp, x, y, tx: x, ty: y, state: "walk", goal: "queue", station: 0, timer: 0, dur: 1, soot: 1, mood: "wait", f: 1, t: Math.random() * 10, shine: 0, vx: 0, vy: 0, qk: -1, wriggle: 0, exit: Math.floor(Math.random() * 4) }
     this.dragons.push(d)
     return d
   }
@@ -608,6 +632,7 @@ export class Scene {
       const d = this.dragons[k] as VD
       d.t += dt
       d.shine = Math.max(0, d.shine - dt * 0.6)
+      d.wriggle = Math.max(0, d.wriggle - dt * 3)
       if (this.sparkSet.has(d.sp.id) && !(d.state === "queue" && d.qk >= QUEUE_SHOWN) && Math.random() < dt * 1.2 * this.effects && this.onArea(0)) {
         this.particles.add("sparkle", d.x + (Math.random() - 0.5) * s * 0.6, d.y - s * (0.3 + Math.random() * 0.6), 0, -s * 0.3, 0.6, s * 0.22, "#fff3a0")
       }
@@ -687,6 +712,9 @@ export class Scene {
         }
         case "leave": {
           d.vy -= s * 2 * dt
+          if (d.exit === 1) d.x += Math.cos(d.t * 7) * s * 5 * dt
+          else if (d.exit === 2) d.y += Math.sin(d.t * 5) * s * 3 * dt
+          else if (d.exit === 3) d.f = Math.sin(d.t * 9) >= 0 ? 1 : -1
           d.x += d.vx * dt
           d.y += d.vy * dt
           if (d.y < this.rect.y - s * 3 || d.x < -s * 3 || d.x > this.full.w + s * 3) this.dragons.splice(k, 1)
@@ -723,7 +751,7 @@ export class Scene {
     this.popups = this.popups.filter((p) => p.life > 0)
     for (const f of this.flock) f.x += f.v * dt
     this.flock = this.flock.filter((f) => f.x < this.full.w + f.s * 4)
-    this.updateDrift(dt, PALETTES[input.look] ?? (PALETTES["ember"] as Palette))
+    this.updateDrift(dt, paletteOf(input.look))
     this.particles.update(dt)
   }
 
@@ -853,7 +881,10 @@ export class Scene {
     const s = this.dragonSize
     if (!this.onArea(0)) return
     this.onLeave()
-    this.particles.burst("heart", d.x, d.y - s, 3, s * 1.6, s * 0.3, "#ff7aa0", 1)
+    if (d.exit === 0) this.particles.burst("heart", d.x, d.y - s, 3, s * 1.6, s * 0.3, "#ff7aa0", 1)
+    else if (d.exit === 1) this.particles.burst("bubble", d.x, d.y - s, 6, s * 1.8, s * 0.3)
+    else if (d.exit === 2) this.particles.burst("confetti", d.x, d.y - s, 7, s * 2, s * 0.16, d.sp.belly, 1)
+    else this.particles.add("ring", d.x, d.y - s * 0.5, 0, 0, 0.5, s * 0.8, "#fff3a0")
     this.particles.burst("sparkle", d.x, d.y - s * 0.6, 4, s * 1.6, s * 0.3, "#fff3a0", 0.8)
     if (this.pending > 0) {
       this.pop(d.x, d.y - s * 1.4, `+${short(this.pending)}`)
@@ -931,12 +962,12 @@ export class Scene {
 
   draw(g: CanvasRenderingContext2D, input: SceneInput): void {
     const dpr = this.dpr
-    const pal = PALETTES[input.look] ?? (PALETTES["ember"] as Palette)
+    const pal = paletteOf(input.look)
     const W = this.full.w
     const H = this.full.h
     g.setTransform(1, 0, 0, 1, 0, 0)
     const flags = input.state.mountain
-    g.drawImage(this.cached(`sky:${input.look}:${flags}`, () => drawSky(pal, W * dpr, H * dpr, flags)), 0, 0)
+    g.drawImage(this.cached(`sky:${input.look}:${flags}:${input.state.moon}`, () => drawSky(pal, W * dpr, H * dpr, flags, input.look, starsUp(flags, input.state.moon))), 0, 0)
     g.setTransform(dpr, 0, 0, dpr, 0, 0)
     this.drawDrift(g, pal)
     for (let a = 0; a < 4; a++) {
@@ -953,6 +984,7 @@ export class Scene {
     // Flock of a rush, over everything.
     for (const f of this.flock) drawDragon(g, f.x, f.y, f.s, f.sp, { f: 1, t: this.time + f.x * 0.01, mood: "happy", soot: 0.8, flap: 1, shine: 0, squash: 1 })
     this.drawFireworks(g)
+    if (input.cursor) this.drawCursor(g, input.cursor)
     this.particles.draw(g)
     this.drawMoment(g)
     this.drawPopups(g)
@@ -1064,7 +1096,7 @@ export class Scene {
     const grand = Math.min(10, state.mountain)
     const key = `bath:${input.look}:${input.roof}:${grand}:${r.x}:${r.w}x${r.h}`
     const house = this.cached(key, () => {
-      const out = drawBathhouse(pal, input.roof, this.full.w * dpr, this.full.h * dpr, top * dpr, deckTop * dpr, deckTop * dpr, grand, r.x * dpr, (r.x + r.w) * dpr)
+      const out = drawBathhouse(pal, input.roof, this.full.w * dpr, this.full.h * dpr, top * dpr, deckTop * dpr, deckTop * dpr, grand, r.x * dpr, (r.x + r.w) * dpr, input.look, (r.y + r.h) * dpr)
       this.ridgeY = out.ridgeY / dpr
       this.seats = { x0: out.seats.x0 / dpr, x1: out.seats.x1 / dpr, y: out.seats.y / dpr }
       this.eaves = out.eaves.map((e) => ({ x0: e.x0 / dpr, x1: e.x1 / dpr, y: e.y / dpr }))
@@ -1125,6 +1157,7 @@ export class Scene {
       drawDragon(g, d.x, d.y, size, d.sp, { f: d.f, t: d.t, mood: d.mood, soot: d.soot, flap: flying ? 1 : 0, shine, squash: d.state === "walk" ? 1 + Math.sin(d.t * 14) * 0.03 : 1 })
       if (tea && d.state === "queue") this.drawTeaCup(g, d.x + d.f * size * 0.3, d.y - size * 0.3, size, d.t)
     }
+    for (let i = 0; i < open; i++) this.drawSign(g, i, input, pal)
     for (let i = 0; i < 5; i++) {
       const n = (this.queues[i] as number[]).length - QUEUE_SHOWN
       if (n > 0) this.drawPennant(g, i, n)
@@ -1311,9 +1344,12 @@ export class Scene {
     const look = PIPS[input.pip] ?? (PIPS["teal"] as (typeof PIPS)[string])
     const p = this.pipPos()
     const s = this.dragonSize * 0.75
-    const hop = this.pipCheer > 0 ? Math.abs(Math.sin(this.time * 9)) * s * 0.3 : 0
+    const glad = this.pipCheer > 0
+    const hop = !glad ? 0 : this.pipWay === 3 ? Math.sin((this.pipCheer / 1.2) * Math.PI) * s * 0.9 : this.pipWay === 1 ? 0 : Math.abs(Math.sin(this.time * 9)) * s * 0.3
+    const face = glad && this.pipWay === 1 ? Math.sin(this.time * 14) : Math.sin(this.time * 0.25)
+    const squash = glad && this.pipWay === 2 ? 1 + Math.sin(this.time * 18) * 0.12 : 1
     const wave = Math.sin(this.time * 0.6) > 0.9
-    drawDragon(g, p.x, p.y + s * 0.05 - hop, s, { body: look.body, belly: look.belly, wing: look.wing, horn: "#fff6e0", feature: input.pip === "galaxy" ? "stars" : input.pip === "gold" ? "gem" : "fin" }, { f: Math.sin(this.time * 0.25) > 0 ? 1 : -1, t: this.time, mood: this.pipCheer > 0 || wave ? "happy" : "calm", soot: 0, flap: this.pipCheer > 0 ? 1 : 0, shine: 0, squash: 1 })
+    drawDragon(g, p.x, p.y + s * 0.05 - hop, s, { body: look.body, belly: look.belly, wing: look.wing, horn: "#fff6e0", feature: input.pip === "galaxy" ? "stars" : input.pip === "gold" ? "gem" : "fin" }, { f: face > 0 ? 1 : -1, t: this.time, mood: this.pipCheer > 0 || wave ? "happy" : "calm", soot: 0, flap: this.pipCheer > 0 ? 1 : 0, shine: 0, squash })
   }
 
   private drawStation(g: CanvasRenderingContext2D, i: number, input: SceneInput, pal: Palette, open: boolean): void {
@@ -1384,6 +1420,22 @@ export class Scene {
     }
     if (crew > 0) this.drawCrewBadge(g, p.x + S * 0.34, p.y + S * 0.2, S, crew)
 
+    if (input.selected && input.selected.area === 0 && input.selected.index === i) {
+      const { rx, ry } = deckRadius(tier)
+      g.strokeStyle = withAlpha("#ffffff", 0.7 + Math.sin(t * 5) * 0.2)
+      g.lineWidth = Math.max(2, S * 0.025)
+      g.beginPath()
+      g.ellipse(p.x, p.y, S * (rx + 0.04), S * (ry + 0.02), 0, 0, Math.PI * 2)
+      g.stroke()
+    }
+  }
+
+  /** A station's sign: its level, in the tier's colours. Drawn over the line, so it can always be read. */
+  private drawSign(g: CanvasRenderingContext2D, i: number, input: SceneInput, pal: Palette): void {
+    const p = this.stationPos(i)
+    const S = this.stationSize
+    const lv = input.state.run.lv[i] as number
+    const towel = TIER_TRIM[stationTier(lv)] as string
     // The station's sign: its level, in the tier's colours.
     const sx = p.x - S * 0.42
     const sy = p.y - S * 0.62
@@ -1401,14 +1453,6 @@ export class Scene {
     g.textAlign = "center"
     g.textBaseline = "middle"
     g.fillText(String(lv), sx, sy - S * 0.03)
-    if (input.selected && input.selected.area === 0 && input.selected.index === i) {
-      const { rx, ry } = deckRadius(tier)
-      g.strokeStyle = withAlpha("#ffffff", 0.7 + Math.sin(t * 5) * 0.2)
-      g.lineWidth = Math.max(2, S * 0.025)
-      g.beginPath()
-      g.ellipse(p.x, p.y, S * (rx + 0.04), S * (ry + 0.02), 0, 0, Math.PI * 2)
-      g.stroke()
-    }
   }
 
   /** The still parts of a station at a tier, painted once: behind the guest, or in front. */
@@ -1473,7 +1517,7 @@ export class Scene {
 
   private drawServed(g: CanvasRenderingContext2D, d: VD, x: number, y: number, s: number, input: SceneInput): void {
     const shine = this.sparkSet.has(d.sp.id) ? Math.max(d.shine, 0.45 + Math.sin(this.time * 3 + d.id) * 0.2) : d.shine
-    drawDragon(g, x, y, s, d.sp, { f: d.f, t: d.t, mood: d.station === 4 || d.station === 0 ? "happy" : "calm", soot: d.soot, flap: d.station === 3 && (input.state.run.ot[3] ?? 0) > 0 ? 0.6 : 0, shine, squash: 1 + Math.sin(d.t * 6) * 0.02 })
+    drawDragon(g, x, y, s, d.sp, { f: d.f, t: d.t, mood: d.station === 4 || d.station === 0 ? "happy" : "calm", soot: d.soot, flap: d.station === 3 && (input.state.run.ot[3] ?? 0) > 0 ? 0.6 : 0, shine, squash: 1 + Math.sin(d.t * 6) * 0.02 + Math.sin(d.wriggle * 14) * d.wriggle * 0.14 })
   }
 
   private drawBubble(g: CanvasRenderingContext2D, x: number, y: number, r: number): void {
@@ -1540,6 +1584,7 @@ export class Scene {
   private drawGeysers(g: CanvasRenderingContext2D, input: SceneInput, pal: Palette): void {
     const r = this.rect
     const groundTop = r.y + r.h * (this.wide ? 0.62 : 0.58)
+    if (input.state.mountain >= SLEEPER_AT) this.drawSleeper(g, input, pal)
     const key = `garden:${input.look}:${r.w}x${r.h}`
     g.drawImage(
       this.cached(key, () => drawGarden(pal, this.full.w * this.dpr, this.full.h * this.dpr, groundTop * this.dpr)),
@@ -1931,6 +1976,116 @@ export class Scene {
   }
 
   /** The arrow over the best purchase, and the "tap here" ring for the first steps. */
+  private sleeperAt(): { x: number; y: number; s: number } {
+    const r = this.rect
+    const s = Math.min(r.w * 0.47, r.h * 0.55)
+    return { x: r.x + r.w * 0.5, y: r.y + r.h * (this.wide ? 0.62 : 0.57), s }
+  }
+
+  /** Where the Sleeper's loose soot is, or null. */
+  private sootSpot(state: State): { x: number; y: number; s: number } | null {
+    const part = loosePart(state)
+    const spot = SLEEPER_SPOTS[part]
+    if (!spot) return null
+    const a = this.sleeperAt()
+    return { x: a.x + spot[0] * a.s, y: a.y + spot[1] * a.s, s: a.s * 0.3 }
+  }
+
+  /** The Great Sleeper across the ridge; its loose soot bubbles, and wears away as it is scrubbed. */
+  private drawSleeper(g: CanvasRenderingContext2D, input: SceneInput, pal: Palette): void {
+    const a = this.sleeperAt()
+    const st = input.state
+    const up = awake(st)
+    paintSleeper(g, a.x, a.y, a.s * 2, st.great, input.calm ? 0 : Math.sin(this.time * (up ? 1.4 : 0.8)), pal)
+    if (!up && Math.random() < 0.02 * this.effects && this.onArea(1)) this.particles.add("bubble", a.x + a.s * 0.95, a.y - a.s * 0.12, a.s * 0.05, -a.s * 0.12, 2.4, a.s * 0.14)
+    const p = this.sootSpot(st)
+    if (!p) return
+    const left = 1 - st.scrub / SCRUBS
+    g.globalAlpha = 0.5 + left * 0.4
+    for (let k = 0; k < 6; k++) {
+      const q = k * 1.05
+      g.drawImage(sootPuff(), p.x + Math.cos(q) * p.s * 0.28 * left - p.s * 0.35, p.y + Math.sin(q) * p.s * 0.18 * left - p.s * 0.35, p.s * 0.7, p.s * 0.7)
+    }
+    g.globalAlpha = 1
+    // A ring that says "scrub here", filling as it comes clean.
+    g.lineWidth = Math.max(2, p.s * 0.06)
+    g.strokeStyle = "rgba(255,255,255,0.35)"
+    g.beginPath()
+    g.arc(p.x, p.y, p.s * 0.5, 0, Math.PI * 2)
+    g.stroke()
+    g.strokeStyle = "#ffe36a"
+    g.beginPath()
+    g.arc(p.x, p.y, p.s * 0.5, -Math.PI / 2, -Math.PI / 2 + (st.scrub / SCRUBS) * Math.PI * 2)
+    g.stroke()
+  }
+
+  /** The Sleeper splashed: suds, and when a part comes clean a shower; when it wakes, all the sky. */
+  scrubbed(clean: boolean, woke: boolean, x: number, y: number): void {
+    const s = this.dragonSize
+    this.particles.burst("bubble", x, y, clean ? 24 : 6, s * 2.4, s * 0.35)
+    this.particles.burst("drop", x, y, 6, s * 2.4, s * 0.12, "#bff6ff")
+    if (clean) {
+      this.particles.burst("sparkle", x, y, 26, s * 4, s * 0.45, "#fff3a0", 1.4)
+      this.particles.add("ring", x, y, 0, 0, 0.8, s * 2.4, "#ffffff")
+    }
+    if (woke) for (let k = 0; k < 7; k++) this.skyBurst()
+  }
+
+  /** What the keyboard can point at on the area shown, in reading order, and where each is. */
+  targets(): { hit: Hit; x: number; y: number }[] {
+    const st = this.lastInput?.state
+    if (!st) return []
+    const out: { hit: Hit; x: number; y: number }[] = []
+    if (st.festival > 0) for (const [index, f] of this.fireworks.entries()) if (f.live && f.age >= 0) out.push({ hit: { kind: "firework", index }, x: f.x, y: f.y })
+    if (this.area === 0) {
+      if (st.visitor) out.push({ hit: { kind: "visitor" }, x: this.visitorPos().x, y: this.visitorPos().y - this.dragonSize * 0.6 })
+      if (st.crate && this.lastInput?.crate) out.push({ hit: { kind: "crate" }, x: this.cratePos().x, y: this.cratePos().y - this.cratePos().s })
+      for (let index = 0; index <= Math.min(4, this.openCount(st)); index++) {
+        const p = this.stationPos(index)
+        out.push({ hit: { kind: "station", index }, x: p.x, y: p.y - this.stationSize * 0.3 })
+      }
+      const p = this.pipPos()
+      out.push({ hit: { kind: "pip" }, x: p.x, y: p.y - this.dragonSize * 0.4 })
+    } else if (this.area === 1) {
+      const p = this.sootSpot(st)
+      if (p) out.push({ hit: { kind: "sleeper" }, x: p.x, y: p.y })
+      for (let index = 0; index < 3; index++) {
+        const q = this.geyserPos(index)
+        out.push({ hit: { kind: "geyser", index }, x: q.x, y: q.y - q.s * 0.2 })
+      }
+    } else if (this.area === 2) {
+      const slots = this.nestSlots(this.lastInput?.rooms ?? 0)
+      for (let index = 0; index < (this.lastInput?.rooms ?? 0); index++) {
+        const p = this.nestPos(index, slots)
+        out.push({ hit: { kind: "nest", index }, x: p.x, y: p.y - p.s * 0.2 })
+      }
+    } else {
+      WINGS.forEach((w, index) => {
+        if (!found(w, st.mountain)) return
+        const p = this.sitePos(index)
+        out.push({ hit: { kind: "wing", index }, x: p.x, y: p.y - p.s * 0.3 })
+      })
+    }
+    return out
+  }
+
+  /** The keyboard's ring. */
+  private drawCursor(g: CanvasRenderingContext2D, cursor: Hit): void {
+    const at = this.targets().find((t) => sameHit(t.hit, cursor))
+    if (!at) return
+    const R = this.stationSize * 0.42
+    for (const [w, c] of [
+      [6, "#1c1430"],
+      [3, "#4fd8ff"],
+    ] as const) {
+      g.lineWidth = w
+      g.strokeStyle = c
+      g.beginPath()
+      g.arc(at.x, at.y, R, 0, Math.PI * 2)
+      g.stroke()
+    }
+  }
+
   private drawMarks(g: CanvasRenderingContext2D, input: SceneInput, area: number, at: (i: number) => { x: number; y: number; s: number }): void {
     const t = this.time
     if (input.arrow && input.arrow.area === area) {
@@ -1986,12 +2141,14 @@ export class Scene {
       g.globalAlpha = Math.min(1, k * 2.5)
       g.font = `900 ${size}px ui-rounded, "SF Pro Rounded", system-ui, sans-serif`
       const w = g.measureText(p.text).width
-      g.drawImage(pearl(), p.x - w / 2 - size * 1.05, p.y - size * 0.5, size, size)
+      // Whole on the screen, however near the edge it happens.
+      const x = Math.max(this.rect.x + w / 2 + size * 1.2, Math.min(this.rect.x + this.rect.w - w / 2 - size * 0.4, p.x))
+      g.drawImage(pearl(), x - w / 2 - size * 1.05, p.y - size * 0.5, size, size)
       g.lineWidth = Math.max(2, size * 0.18)
       g.strokeStyle = "rgba(42,20,40,0.85)"
-      g.strokeText(p.text, p.x + size * 0.1, p.y)
+      g.strokeText(p.text, x + size * 0.1, p.y)
       g.fillStyle = p.color
-      g.fillText(p.text, p.x + size * 0.1, p.y)
+      g.fillText(p.text, x + size * 0.1, p.y)
     }
     g.globalAlpha = 1
   }
@@ -2026,6 +2183,8 @@ export class Scene {
         if (Math.abs(x - p.x) < S * 0.55 && y > p.y - S * 0.95 && y < p.y + S * 0.25) return { kind: "station", index: i }
       }
     } else if (this.area === 1) {
+      const soot = state ? this.sootSpot(state) : null
+      if (soot && Math.hypot(x - soot.x, y - soot.y) < Math.max(30, soot.s * 0.6)) return { kind: "sleeper" }
       for (let i = 0; i < 3; i++) {
         const p = this.geyserPos(i)
         if (Math.abs(x - p.x) < p.s * 0.6 && y > p.y - p.s * 0.9 && y < p.y + p.s * 0.45) return { kind: "geyser", index: i }

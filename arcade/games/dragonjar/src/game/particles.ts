@@ -14,6 +14,8 @@ export const Kind = {
   Glint: 8,
   Rocket: 9,
   Flame: 10,
+  /** Drawn by whoever made it (`shape`). */
+  Shape: 11,
 } as const
 export type Kind = (typeof Kind)[keyof typeof Kind]
 
@@ -31,6 +33,7 @@ type P = {
   vr: number
   grav: number
   text: string
+  paint: ((g: CanvasRenderingContext2D, rot: number) => void) | null
   alive: boolean
 }
 
@@ -46,7 +49,7 @@ export class Particles {
 
   constructor() {
     for (let i = 0; i < MAX; i++) {
-      this.pool.push({ kind: Kind.Spark, x: 0, y: 0, vx: 0, vy: 0, life: 0, max: 1, size: 1, color: "#fff", rot: 0, vr: 0, grav: 0, text: "", alive: false })
+      this.pool.push({ kind: Kind.Spark, x: 0, y: 0, vx: 0, vy: 0, life: 0, max: 1, size: 1, color: "#fff", rot: 0, vr: 0, grav: 0, text: "", paint: null, alive: false })
     }
   }
 
@@ -60,7 +63,7 @@ export class Particles {
   }
 
   /** One particle, or none when the budget says so. Always makes text and rings. */
-  add(kind: Kind, x: number, y: number, vx: number, vy: number, life: number, size: number, color: string, grav = 0, text = ""): void {
+  add(kind: Kind, x: number, y: number, vx: number, vy: number, life: number, size: number, color: string, grav = 0, text = "", paint: P["paint"] = null): void {
     if (kind !== Kind.Text && kind !== Kind.Ring && this.budget < 1) {
       this.skip += 1 - this.budget
       if (this.skip >= 1) {
@@ -91,11 +94,17 @@ export class Particles {
     slot.vr = (Math.random() - 0.5) * 10
     slot.grav = grav
     slot.text = text
+    slot.paint = paint
     slot.alive = true
     this.live++
   }
 
   private cursor = 0
+
+  /** Something with a drawing of its own, falling and turning. */
+  shape(paint: NonNullable<P["paint"]>, x: number, y: number, vx: number, vy: number, life: number): void {
+    this.add(Kind.Shape, x, y, vx, vy, life, 1, "", 2, "", paint)
+  }
 
   /** A burst of sparks and stars in a colour, from a point. */
   burst(x: number, y: number, color: string, n: number, speed: number, size = 0.12): void {
@@ -225,6 +234,13 @@ export class Particles {
           g.beginPath()
           g.arc(p.x - p.size * 0.35, p.y - p.size * 0.35, p.size * 0.22, 0, TAU)
           g.fill()
+          break
+        }
+        case Kind.Shape: {
+          g.save()
+          g.translate(p.x, p.y)
+          p.paint?.(g, p.rot)
+          g.restore()
           break
         }
         case Kind.Flame: {

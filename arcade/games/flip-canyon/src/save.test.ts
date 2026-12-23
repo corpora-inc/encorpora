@@ -102,3 +102,72 @@ test("stunts landed are kept and merged", () => {
   other.stunts = 30
   assert.equal(mergeSaves(save, other).stunts, 30)
 })
+
+test("a save from before the wild canyons still loads, whole", () => {
+  const old = { v: 1, lv: { "0": { s: 3, t: 1950, tv: 3, g: "6o9", gv: 3, gc: "hopper" }, "7": { s: 2, t: 5000, tv: 3 } }, car: "hopper", paint: "lime", wheels: "star", decal: "bolt", own: ["paint-lime"], decals: ["none", "bolt"], hint: 3, boost: 1.5, stunts: 31 }
+  const save = readSave(old)
+  assert.equal(save.wild, 0)
+  assert.equal(save.lv["0"]?.s, 3)
+  assert.equal(save.lv["7"]?.s, 2)
+  assert.equal(save.lv["0"]?.g, undefined, "a ghost from older physics is let go")
+  assert.deepEqual([save.car, save.paint, save.wheels, save.decal, save.stunts], ["hopper", "lime", "star", "bolt", 31])
+  assert.equal(mergeSaves({ ...save, wild: 4 }, save).wild, 4)
+})
+
+test("a run stopped past a flag goes on exactly where it was; a broken one is let go", async () => {
+  const { LevelRun } = await import("./game/play.ts")
+  const { Sound } = await import("./game/sound.ts")
+  const { LEVELS } = await import("./levels.ts")
+  const { VEHICLES } = await import("./sim/vehicles.ts")
+  const { PAINTS, WHEELS } = await import("./game/theme.ts")
+  const { decodeTape, encodeTape } = await import("./sim/tape.ts")
+  const quiet = new Sound(null)
+  const look = { paint: PAINTS[0] as (typeof PAINTS)[number], wheels: WHEELS[0] as (typeof WHEELS)[number], decal: "none" }
+  const frame = { width: 390, height: 844, safeTop: 0, safeBottom: 0 }
+  const level = LEVELS[1] as (typeof LEVELS)[number]
+  let kept = ""
+  let where = 0
+  const hooks = { onFinish: () => {}, onStunt: () => {}, onCrash: () => {}, onStart: () => {}, onGate: () => {}, onSettled: () => {}, others: () => [], onCheckpoint: () => {} }
+  const first: InstanceType<typeof LevelRun> = new LevelRun(level, VEHICLES[0] as (typeof VEHICLES)[number], look, 0, null, { ...hooks, onCheckpoint: () => {
+    kept ||= encodeTape(first.tape)
+    where ||= first.state.x
+  } }, quiet, { reducedMotion: () => true })
+  for (let t = 0; t < 60 * 60 && !kept; t++) first.update(1 / 60, 1, t * 16, frame)
+  assert.ok(kept)
+  const save = readSave({ ...emptySave(), mid: { i: 1, g: kept, gv: PHYSICS_VERSION, gc: "scout", gb: 0, n: 2 } })
+  const tape = decodeTape(save.mid?.g ?? "")
+  assert.ok(tape)
+  const again = new LevelRun(level, VEHICLES[0] as (typeof VEHICLES)[number], look, 0, null, hooks, quiet, { reducedMotion: () => true }, { tape, attempts: 2 })
+  assert.ok(Math.abs(again.state.x - where) < 0.5, `at ${again.state.x}, was at ${where}`)
+  const still = again.state.x
+  again.update(1 / 60, 0, 0, frame)
+  assert.equal(again.state.x, still, "it waits for a pedal")
+  for (let t = 1; t < 30; t++) again.update(1 / 60, 1, t * 16, frame)
+  assert.ok(again.state.x > still + 1)
+  assert.equal(readSave({ ...emptySave(), mid: { i: 1, g: "!!", gv: PHYSICS_VERSION } }).mid, undefined)
+  assert.equal(readSave({ ...emptySave(), mid: { i: 1002, g: kept, gv: PHYSICS_VERSION } }).mid, undefined)
+  assert.equal(readSave({ ...emptySave(), mid: { i: 1, g: kept, gv: PHYSICS_VERSION - 1 } }).mid, undefined)
+})
+
+test("the finish is reported on the tick the flag is crossed, before the flourish and the card", async () => {
+  const { LevelRun } = await import("./game/play.ts")
+  const { Sound } = await import("./game/sound.ts")
+  const { LEVELS } = await import("./levels.ts")
+  const { VEHICLES } = await import("./sim/vehicles.ts")
+  const { PAINTS, WHEELS } = await import("./game/theme.ts")
+  const look = { paint: PAINTS[0] as (typeof PAINTS)[number], wheels: WHEELS[0] as (typeof WHEELS)[number], decal: "none" }
+  let finished = 0
+  let settled = 0
+  const run = new LevelRun(LEVELS[0] as (typeof LEVELS)[number], VEHICLES[0] as (typeof VEHICLES)[number], look, 0, null, { onFinish: () => finished++, onSettled: () => settled++, onStunt: () => {}, onCrash: () => {}, onStart: () => {}, onGate: () => {}, onCheckpoint: () => {}, others: () => [] }, new Sound(null), { reducedMotion: () => true })
+  const frame = { width: 390, height: 844, safeTop: 0, safeBottom: 0 }
+  let now = 1000
+  const frames = (input: number) => {
+    now += 1000 / 60
+    run.update(1 / 60, input, now, frame)
+  }
+  while (run.status !== "finished" && now < 90_000) frames(1)
+  // The page closes here, or the child taps away: the win is already in hand.
+  assert.deepEqual([finished, settled], [1, 0])
+  for (let t = 0; t < 120; t++) frames(0)
+  assert.deepEqual([finished, settled], [1, 1])
+})

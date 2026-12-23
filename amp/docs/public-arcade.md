@@ -102,6 +102,23 @@ Any other cookie, or a longer one, is wrong. The notice must name exactly what i
 
 **The notice** at [corpora.inc/legal/privacy](https://corpora.inc/legal/privacy/) covers these pages, under "Free games without an account" ([above](#what-the-law-requires)). It says what is counted, what the pages load and which cookie comes with them: change it when any of these changes, and before the switch goes on.
 
+### Trying every game
+
+    npm run preview:arcade -- start      # then http://localhost:4500/games
+    npm run preview:arcade -- refresh    # after a commit
+    npm run preview:arcade -- restart | stop | status
+
+This is for QA: the arcade alone, on this machine and its Tailscale address, with every game a shelf may carry, whether or not its `game.json` says `"public": true`. `scripts/arcade-preview.sh` copies the last commit, changes the copy (`scripts/lib/arcade-preview-copy.ts`) and builds that, with the pages, headers, player and game files production uses. A refresh rebuilds only the games that changed; uncommitted work is not in it, and a game that does not build keeps its last good build. Logs are in `~/.local/state/corpora/arcade-aplus/preview/`. Where its `preview.env` names a queue to build under, `AMP_ARCADE_PREVIEW_UNDER= npm run preview:arcade -- refresh` builds at once.
+
+Two words change the copy. Nothing a release builds or runs reads them:
+
+- `AMP_PUBLIC_ARCADE_SHELF`: `all` (the default here), or `public` for what production would list.
+- `AMP_PUBLIC_ARCADE_FREE_SECONDS`: free play a day, 14400 by default so a session is not cut off. `40` shows the asks soon; `real` is production's. The pages go on saying the real amount.
+
+The same server has the music's listening room (`arcade/parts/music`) at `/music/`, built with each refresh.
+
+It has no database and no app: counts are dropped, and a link to the rest of AMP opens a page that says so.
+
 ## Load
 
 A visit is the page, about 90 KB of player (gzip), one game's 3 to 5 files (110 to 195 KB before compression) and a few counts. A game's files are read from disk once per server and kept in memory (`rememberedFiles`, `src/rewards/shelf.ts`), carry no credential, and are cached for good by a browser; no request in play touches the database. Counts take at most 2 connections at once and are dropped past that. The files are served by the API: before sending the arcade a crowd, put a CDN in front of `/api/arcade/`.

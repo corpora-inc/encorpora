@@ -27,6 +27,8 @@ export const CRATE_EVERY = 3
 /** A crate with nothing left to give gives stars instead. */
 export const CRATE_STARS = 3
 
+/** Tries at keeping a save the host could not take, before it waits for the next thing worth keeping. */
+const KEEP_TRIES = 4
 const KEEP_WAITS_MS = [500, 1000, 2000, 4000, 8000, 15000]
 
 export type ShopItem = {
@@ -61,6 +63,8 @@ export class Seam {
   private readonly wait: (ms: number) => Promise<void>
   private revision = 0
   private loaded = false
+  /** The child's own save has been read, or this device has made it. */
+  private met = false
   private readonly loading: Promise<void>
   private markLoaded: () => void = () => {}
   private dirty = false
@@ -70,6 +74,8 @@ export class Seam {
   private asking = false
   private buying = false
   private revived = false
+  /** Said just before a problem is asked: the host pauses the game once it is up. */
+  beforeAsk: (() => void) | null = null
   /** The crate on the results card, not yet opened. */
   pending: Offer | null = null
 
@@ -90,7 +96,8 @@ export class Seam {
       const loaded = await this.arcade.saves.load()
       if (!loaded.ok) console.error(`[wobblejam] the save could not be loaded (${loaded.code})`)
       else if (loaded.save) {
-        this.save = mergeSaves(this.save, readSave(loaded.save.data))
+        this.save = this.welcome(readSave(loaded.save.data))
+        this.met = true
         this.revision = Math.max(this.revision, loaded.save.revision)
         changed = true
       }
@@ -101,6 +108,20 @@ export class Seam {
       this.markLoaded()
     }
     return changed
+  }
+
+  /**
+   * The child's save has come: it is what counts. A new page starts from an
+   * empty save, and an empty save chooses nothing: only what the child has
+   * really changed while waiting (a round played, a power picked) goes on top.
+   */
+  private welcome(kept: SaveData): SaveData {
+    const fresh = emptySave()
+    const { save } = this
+    const out = mergeSaves(kept, save)
+    for (const k of ["mode", "arena", "perk", "coat", "tray", "topper"] as const) if (save[k] !== fresh[k]) out[k] = save[k]
+    if (save.held) out.held = save.held
+    return out
   }
 
   store(): Promise<void> {
@@ -129,7 +150,8 @@ export class Seam {
         tries = 0
         continue
       }
-      if (this.unkept.size === 0) return
+      // A win, a crate or a coat is not left to the next round to save.
+      if (this.unkept.size === 0 && tries >= KEEP_TRIES - 1) return
       this.dirty = true
       await this.wait(KEEP_WAITS_MS[Math.min(tries, KEEP_WAITS_MS.length - 1)] as number)
       tries += 1
@@ -142,14 +164,24 @@ export class Seam {
         const data = JSON.parse(JSON.stringify(this.save)) as SaveData
         const result = await this.arcade.saves.store(data as unknown as Json, this.revision)
         if (result.ok) {
+          this.met = true
           this.revision = Math.max(this.revision, result.revision)
           return data
+        }
+        if (result.code === "too-large" && this.save.held !== null) {
+          // The round left part-way is the one thing that can go: the career never is.
+          console.warn("[wobblejam] the save was too large: the round under way is not kept in it")
+          this.save.held = null
+          continue
         }
         if (result.code !== "stale") {
           console.error(`[wobblejam] the save was not kept (${result.code})`)
           return null
         }
-        this.save = mergeSaves(this.save, readSave(result.save.data))
+        // Another device saved first; or ours never came at the load, and this is it.
+        const theirs = readSave(result.save.data)
+        this.save = this.met ? mergeSaves(this.save, theirs) : this.welcome(theirs)
+        this.met = true
         this.revision = Math.max(this.revision, result.save.revision)
       }
       console.error("[wobblejam] the save was not kept (stale three times)")
@@ -180,8 +212,14 @@ export class Seam {
     return this.roundOpen
   }
 
-  /** A round reached its bell: keep it in the career, report it, end it with the child's score. */
-  finishRound(summary: RoundSummary): News {
+  /**
+   * A round reached its bell: keep it in the career, report it, end it with
+   * the child's score. `open` leaves the ending to `endRound`: in the host's
+   * grace the end of the round is the end of play, and the child should see
+   * who won first.
+   */
+  finishRound(summary: RoundSummary, open = false): News {
+    this.save.held = null
     const news = recordRound(this.save, summary, this.owned())
     if (summary.mode !== "first") this.save.mode = summary.mode
     this.save.arena = summary.arena
@@ -200,8 +238,25 @@ export class Seam {
         bonks: Math.min(999, me?.st.bonks ?? 0),
       })
     }
-    this.endRound(news.score)
+    if (!open) this.endRound(news.score)
     return news
+  }
+
+  /** The child's save is in, or is known not to come: play may start on it. */
+  get ready(): boolean {
+    return this.loaded
+  }
+
+  /** Keep the round under way, to come back to; `null` lets it go. Stored only when that changes something. */
+  hold(round: unknown): void {
+    if (round === null && this.save.held === null) return
+    this.save.held = round
+    void this.store()
+  }
+
+  /** A problem is on screen now. */
+  get busy(): boolean {
+    return this.asking
   }
 
   /** The bell rang after time ran out: keep what happened, quietly. */
@@ -243,6 +298,7 @@ export class Seam {
     if (kind === "revive" && (this.revived || !this.roundOpen)) return null
     if (this.asking || this.arcade.over) return null
     this.asking = true
+    this.beforeAsk?.()
     let outcome: ProblemOutcome = "unavailable"
     let moreTime = false
     try {

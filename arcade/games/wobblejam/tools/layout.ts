@@ -52,6 +52,26 @@ export const SIZES: readonly { readonly w: number; readonly h: number; readonly 
 ]
 
 const MIN_TARGET = 44
+/** A child ninety rounds in, with one friend short of all and everything about to be won at once. */
+const LATE = {
+  v: 2,
+  rounds: 92,
+  wins: 39,
+  stars: 59,
+  skill: 500,
+  streak: 2,
+  rivals: Object.fromEntries(["gobbo", "fizz", "bonko", "clank", "zigzag", "gloop", "snoot"].map((id) => [id, { beats: 3, lost: 3, met: 9 }])),
+  book: { gobbo: 0x1f1f, fizz: 0x71f },
+  trophies: 1,
+  arenas: Object.fromEntries(["green", "bloom", "pond", "clouds", "factory"].map((a) => [a, { r: 18, w: 6, best: 12 }])),
+  modes: Object.fromEntries(["scramble", "buddies", "boss", "splash", "daily", "duel", "cup"].map((m) => [m, { r: 9, w: 3 }])),
+  totals: { bonks: 200, pins: 30, golds: 50, steals: 90, splashed: 9, best: 30 },
+  mode: "scramble",
+  arena: "green",
+  friends: 0b00111111,
+  cup: 26,
+  seen: 3,
+}
 const SHOTS = join(HERE, ".check", "layout")
 
 type Frame = {
@@ -214,6 +234,9 @@ async function main(): Promise<void> {
         ;(globalThis as { wobblejamTest?: Test }).wobblejamTest?.relayout?.()
       }, inset)
 
+    // Cards answer at once here, and every line is the longest it can be.
+    await game().evaluate(() => (globalThis as { wobblejamTest?: { still?: () => void } }).wobblejamTest?.still?.())
+
     /** Measure the screen as it is now at every size. */
     const sweep = async (screen: string) => {
       for (const size of SIZES) {
@@ -366,6 +389,46 @@ async function main(): Promise<void> {
     await host$("timeUp()")
     await game().waitForSelector(".end-card")
     await sweep("end")
+
+    // A long career, all at once: friends, pennants, a duel waiting, a full card of news, a round left part-way.
+    await host$(`set({ remaining: 900 })`)
+    await host$(`seedSave(${JSON.stringify(LATE)})`)
+    await page.waitForTimeout(1500)
+    await game().addStyleTag({ content: "* { font-family: Verdana, 'DejaVu Sans', sans-serif !important; }" })
+    await game().evaluate(() => (globalThis as { wobblejamTest?: { still?: () => void } }).wobblejamTest?.still?.())
+    await game().waitForSelector(".screen.home .tile")
+    await sweep("title, late")
+    await click(".pick-tile")
+    await click(".screen.pick .pick-row:first-child .chip >> nth=5")
+    await sweep("pick, cup")
+    await page.keyboard.press("Escape")
+    await click(".book-tile")
+    await click(".screen.book .rival >> nth=6")
+    await game().waitForSelector(".book-caption .duel")
+    await sweep("book, a duel")
+    await click(".screen.book .rival >> nth=7")
+    await sweep("book, big wob")
+    await click(".book-caption .duel")
+    await game().waitForSelector(".hud:not([hidden])")
+    await page.waitForTimeout(3200)
+    await sweep("play, duel")
+    await game().evaluate(() => (globalThis as { wobblejamTest?: { win?: () => void } }).wobblejamTest?.win?.())
+    await finishRound()
+    await game().waitForSelector(".news-box.more")
+    await sweep("results, a friend")
+    await click(".result-card .next")
+    await page.waitForTimeout(3600)
+    await finishRound()
+    await sweep("results, late")
+    await click(".result-card .next")
+    await page.waitForTimeout(4000)
+    await host$("pause()")
+    await host$("resume()")
+    await host$("reload()")
+    await page.waitForTimeout(1500)
+    await game().addStyleTag({ content: "* { font-family: Verdana, 'DejaVu Sans', sans-serif !important; }" })
+    await game().waitForSelector(".screen.home .tile")
+    await sweep("title, keep playing")
   } finally {
     await browser.close()
     await host.close()

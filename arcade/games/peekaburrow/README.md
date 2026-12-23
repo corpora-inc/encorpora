@@ -17,6 +17,21 @@ the three daisies in the bar; a hill is never lost, and finishing keeps at least
 one daisy. The allowance for each grows with the hill and is tighter by
 moonlight (`allowance` in `src/core/hills.ts`).
 
+A child who has won one daisy on each of the last three hills is dealt the next with
+fewer doors, less alike (`gentler` in `src/core/hills.ts`): nobody says so.
+
+**Coming back** is as fair as starting. A hill left for another day, or for
+another game, is come back to with every door as it was, and nothing looked
+behind before counts against anyone: a friend has forgotten too. On another day
+every door still shut opens for a moment first, to look again. Doors that traded
+places before the child could see it are where they were seen last, and then
+walk.
+
+**A double tap** does one thing. For under half a second after a hill begins, a
+menu closes, a friend's turn ends or a miss, a second tap on the same place
+opens nothing; a new screen takes no second tap either. The first hill's good
+morning is seen to its end.
+
 A miss stays open 1.8 seconds; the next tap closes it at once. A child who is
 a long while without a match gets a kind gust: it blows a whole pair open for a
 moment. It comes sooner each time, and the third holds the doors open until
@@ -40,18 +55,25 @@ buy or run out of.
   doors, nearer twins, one more thing going on, fewer petals to spare. Past the
   last moonlit hill are two more worlds. Shadow Fell: one of each pair stands
   with the light behind, and only its outline shows (no hill holds two outlines
-  alike). Kite Crest: a set of kites, and all the rest.
+  alike). Kite Crest: a set of kites, and all the rest. A hill with every petal kept,
+  Nod left asleep and no second look on another day wins its three daisies in gold: a middling child on a quarter of the
+  day's hills, one who forgets little on seven in ten.
+- **Play** leads to the next hill, and one round in four to a friend not yet beaten,
+  and one in four to today's hill or, every other time, a walk (`nextPlay` in `src/save.ts`).
 - **Friends**: seven, met one after another, each a memory with its own
   numbers (`src/core/friends.ts`): Dabble the duckling forgets most of what he
   sees, Velvet the mole points next door, Nibble is quick with four doors in
   mind, Bumble is slow and steady, Clover holds a dozen, Russet the fox plays
   the odds, Moonwit the owl forgets nothing and plays the odds. The odds are
   solved exactly for two perfect memories (`best` in `src/core/mind.ts`):
-  sometimes the best second door is one already known.
+  sometimes the best second door is one already known. A friend plays a little
+  more like Dabble for each match the child has lost, and takes one step back for each won
+  (`eased`).
 - **Lantern walk**: no end. Five lanterns; a slip puts one out; a hill with no
-  slips lights one again. Hills grow from 6 doors to 36.
+  slips lights one again. Hills grow from 6 doors to 36. Fourteen places stand
+  beside it, from a crooked signpost to a rocket, each told as a walk first comes that far.
 - **Today's hill**: one for everyone on that date, made on the device; the day
-  of the week sets what it is about. Days in a row are counted.
+  of the week sets what it is about. The days played are counted, and a missed one takes nothing away.
 
 Eleven picture sets (238 pictures): the hill's twenty folk, a pantry, an attic,
 hats, snails, moths, odd socks, toadstools, teacups, one mole's moods, and kites.
@@ -82,36 +104,47 @@ differ in a feature, never in color alone.
 - **Looks**: eight kinds of door, seven hills by season, six welcomes. Each is
   earned by play; points buy one sooner; a parcel gives the next one.
 
-What is new, and when (a middling eight-year-old playing two hills, a match,
-and a walk or today's hill each visit). `src/career.test.ts` plays a hundred
-visits with eleven such children. It fails if one of the first fifty brings
-nothing, if nothing is left at the end, or if from the fiftieth on more than one
-stretch of four visits in a hundred, or any of five, has no new hill, thing, look,
-picture, friend or longest walk; flowers and rooms on houses are not counted:
+What is new, and when, for a middling eight-year-old who only ever presses Play, ten
+minutes a visit (`src/career.ts`, at 3.2 seconds a turn, every visit opening the save the last one stored). Hills and daisies are not
+counted as news; `house` counts a family's garden and all that is built after it. `src/career.test.ts` fails if a young, a middling
+or a keen child has a visit with nothing new in the first ten, or more than nine such in
+the first fifty.
 
-| Visit | New |
-|---|---|
-| 1 | The first families, friends to play against, a look, the first errands, the first thing for a garden |
-| 2 to 5 | Today's hill, the walk, near twins, the second and third friends |
-| 10 | Doors that walk, moonlit hills, the third door, a dozen upstairs |
-| 20 | Lantern Hollow and Triplet Terrace, the fourth friend, most pictures |
-| 49 | Shadow Fell: a new rule |
-| 53 | Kite Crest: a new picture set |
-| 49 to 64 | Thirty-two hills in the two far worlds, by day and by moonlight |
-| 50 to 100 | A thing for the gardens every two or three visits, the last at about the hundredth |
-| 100 | Flags, a look or two, the last daisies, weathervanes still ahead |
+| Session | way | world | friend | beaten | look | place | thing | book | house | golden | hills | New since |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 3 | 2 | 2 | 2 | 10 | 0 | 2 | 0 | 0 | 0 | 10 | 18 |
+| 5 | 3 | 4 | 6 | 7 | 14 | 6 | 6 | 2 | 6 | 0 | 30 | 33 |
+| 10 | 4 | 7 | 6 | 12 | 15 | 6 | 10 | 8 | 17 | 0 | 53 | 31 |
+| 20 | 4 | 12 | 6 | 21 | 17 | 6 | 17 | 10 | 33 | 0 | 93 | 41 |
+| 50 | 4 | 16 | 6 | 21 | 20 | 6 | 37 | 11 | 69 | 0 | 128 | 64 |
+| 100 | 4 | 16 | 6 | 21 | 21 | 6 | 48 | 11 | 101 | 5 | 128 | 49 |
 
-Run `CAREER=1 npm test` to print each visit.
+The longest wait for something new: 3 sessions.
+
+`npm run career` prints it as the acceptance check reads it, `-- --table` as above.
+The same test file also plays a child who does two hills, a match and a walk or today's
+hill each visit, for a hundred visits, with eleven such children.
+
+How often each simulated child wins against each friend, on the small hill of 12 doors
+(the first match; one just lost gets easier):
+
+| Child | Dabble | Velvet | Nibble | Bumble | Clover | Russet | Moonwit |
+|---|---|---|---|---|---|---|---|
+| Young: holds about two doors | 70% | 34% | 19% | 8% | 8% | 5% | 2% |
+| Middling | 92% | 79% | 62% | 51% | 39% | 30% | 22% |
+| Keen: forgets little | 97% | 88% | 76% | 66% | 55% | 49% | 34% |
+| Forgets nothing | 97% | 88% | 77% | 71% | 59% | 50% | 35% |
 
 ## The seam with AMP
 
 - **Rounds**: a hill, today's hill, a match and a whole walk are each one
   round, scored by daisies, daisies, pairs found and pairs found.
-- **Problems**: `chest` is the parcel on the card after every third hill.
+- **Problems**: `chest` is the parcel on the card after three hills,
+  counted over visits; it waits there until it is asked for, and either answer begins the count again.
   `revive` lights three lanterns again when a walk's are out, once a walk.
   Neither is asked with a door open. Every answer gets about a second of the
   game's own card, which a tap skips, then play goes on: "A present!", "Two
-  flowers!", "It stays wrapped", "Light!", "Moonlight will do". Declined or
+  flowers!", "Another will come", "Light!", "Moonlight will do". Declined or
   unavailable, the card the child chose from comes back, the offer on it only
   while `problems.available` is true.
 - **Clock**: none when `settings.hostClock`; otherwise a small one in the bar.
@@ -126,6 +159,9 @@ Run `CAREER=1 npm test` to print each visit.
 
 ## The code
 
+Built on the [arcade parts](../../parts/README.md): chance, the save, the looks,
+the host's rules, the loop, sound, effects, screens and their layout.
+
 - `src/core/`: the rules, pure and deterministic, with no DOM. `game.ts` (doors,
   turns, slips, stirs), `pictures.ts` (the sets, and how near a deal is),
   `hills.ts`, `friends.ts`, `mind.ts` (a memory and how it plays), `players.ts`
@@ -134,10 +170,22 @@ Run `CAREER=1 npm test` to print each visit.
 - `src/art/`: every picture, drawn in code. `folk.ts`, `things.ts`, `house.ts`, `garden.ts`,
   `icons.ts`, `pen.ts`.
 - `src/game/`: `play.ts` (the hill on the canvas), `scene.ts` (the hill, the
-  doors), `layout.ts`, `fx.ts`, `sound.ts` (synthesized: a knock and a creak, a
-  voice for each of the folk, five tunes that a hill plays as it fills),
-  `lines.ts` (over 180 things said, none again soon), `app.ts` (the screens),
+  doors), `worlds.ts` (what makes each of the eight worlds its own place), `layout.ts`, `fx.ts`, `sound.ts` (says to the score what has happened), `mood.ts` (what the play
+  feels like, for the score),
+  `lines.ts` (over 340 things said, none again soon), `app.ts` (the screens),
   `seam.ts` (the kit, tested against a fake `Arcade`).
+
+**A full hill** has its own moment (`celebrate` in `play.ts`): lamps along every row
+light as one home after another cheers, a note from each, then all of
+them at once; two to four seconds, which a tap cuts short. The card comes up after it and
+leaves the hill in sight.
+
+**The score** is Under the Hill (`arcade/parts/music/scores/peekaburrow.ts`): seven equal
+steps, a highlife bell, balafon and thumb piano, and three knocks from under the ground. It
+begins nearly bare, and each home filled brings a player in; the last pair and the last
+lantern thin it. There are four grounds, two worlds to each, and any hill by night has the fourth. Each of the folk is a drum
+with its own voice, each thing a note of what it is made of, the same behind both of its
+doors. `mood.ts` works out what the play feels like, in one place; `sound.ts` tells the score.
 
 The rules answer a tap at once and the view only shows what they said, so a
 fast child never waits: a door opens while the last pair is still hopping,
@@ -149,13 +197,14 @@ opens the menu.
 ## Checks
 
     npm test          rules, hills and friends with simulated children, a hundred visits, save, seam, layout, lines
-    npm run accept    the arcade check's 12 rules, then tools/layout.ts and tools/play.ts
+    npm run full-save a save with every field away from a new child's, for the check's `reload` rule
+    npm run accept    the arcade check's rules, then tools/layout.ts and tools/play.ts
 
-`tools/layout.ts` walks every screen at eight frame sizes, each with that
+`tools/layout.ts` walks every screen at ten frame sizes, each with that
 device's safe-area insets, and checks that each control and each door fits
 outside the insets, is at least 44 px and overlaps nothing, and that no text
 is cut or covered. `tools/play.ts` goes in and out of the menus
-and cards and leaves games half done. In the game's frame, `peekaburrowTest.pilot = "perfect"` or
-`"young"` plays for a script, and `peekaburrowInsets` sets the insets.
+and cards and leaves games half done. In the game's frame, `arcadeTest.pilot = "perfect"` or
+`"young"` plays for a script; `settings.pilot` plays as a middling child, and `arcadeInsets` sets the insets.
 
 Commands: [`../README.md`](../README.md#commands).

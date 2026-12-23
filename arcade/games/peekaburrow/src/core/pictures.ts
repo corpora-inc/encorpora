@@ -7,7 +7,7 @@
 // colors differently plays the same game. How close the pictures are to each
 // other (`near`) is most of what makes a hill hard.
 
-import type { Rng } from "./rng.ts"
+import type { Rng } from "../../../../parts/rng/index.ts"
 
 export const FOLK = ["mole", "rabbit", "hedgehog", "fox", "badger", "mouse", "frog", "owl", "squirrel", "bear", "duckling", "skunk", "raccoon", "turtle", "bat", "beaver", "robin", "newt", "ladybird", "lamb"] as const
 export type Folk = (typeof FOLK)[number]
@@ -86,16 +86,6 @@ export function familyOf(p: Pic): number | null {
   return null
 }
 
-export function shuffle<T>(list: T[], rng: Rng): T[] {
-  for (let i = list.length - 1; i > 0; i--) {
-    const j = rng.int(i + 1)
-    const t = list[i] as T
-    list[i] = list[j] as T
-    list[j] = t
-  }
-  return list
-}
-
 /** 0: as unlike as can be. 1: any. 2: many share a feature. 3: near twins, all one color. */
 export type Near = 0 | 1 | 2 | 3
 
@@ -121,7 +111,7 @@ export function choose(id: SetId, count: number, near: Near, rng: Rng, shadow = 
   const B = set.b.length
   if (count > A * B) throw new Error(`${id} has ${A * B} pictures, not ${count}`)
   if (set.things) {
-    const all = shuffle(Array.from({ length: A }, (_, i) => i), rng)
+    const all = rng.shuffle(Array.from({ length: A }, (_, i) => i))
     if (shadow) {
       const used = new Set<number>()
       const apart = all.filter((i) => {
@@ -136,8 +126,8 @@ export function choose(id: SetId, count: number, near: Near, rng: Rng, shadow = 
     }
     return all.slice(0, count).map((i) => ({ set: id, i, tone: 0 }))
   }
-  const tones = shuffle(Array.from({ length: set.tones }, (_, i) => i), rng)
-  const pool = shuffle(Array.from({ length: A * B }, (_, i) => i), rng)
+  const tones = rng.shuffle(Array.from({ length: set.tones }, (_, i) => i))
+  const pool = rng.shuffle(Array.from({ length: A * B }, (_, i) => i))
   const out: number[] = []
   if (near === 0) {
     // Spread over both features: each time, the picture whose features are used least.
@@ -161,7 +151,7 @@ export function choose(id: SetId, count: number, near: Near, rng: Rng, shadow = 
   } else if (near === 1) out.push(...pool.slice(0, count))
   else {
     // As few values of the first feature as hold them: every picture has near twins.
-    const rows = shuffle(Array.from({ length: A }, (_, i) => i), rng).slice(0, Math.min(A, Math.ceil(count / B) + (near === 2 ? 1 : 0)))
+    const rows = rng.shuffle(Array.from({ length: A }, (_, i) => i)).slice(0, Math.min(A, Math.ceil(count / B) + (near === 2 ? 1 : 0)))
     out.push(...pool.filter((i) => rows.includes(Math.floor(i / B))).slice(0, count))
   }
   return out.map((i, n) => {

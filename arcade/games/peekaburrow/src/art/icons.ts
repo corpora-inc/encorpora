@@ -3,7 +3,7 @@
 import { drawHat } from "./folk.ts"
 import { blob, box, type G, heart, INK, leaf, oval, poly, seg, shape, star, stroke } from "./pen.ts"
 
-export type IconName = "play" | "again" | "menu" | "close" | "home" | "next" | "lock" | "daisy" | "daisy-off" | "lantern" | "lantern-off" | "flower" | "hills" | "friends" | "walk" | "today" | "village" | "looks" | "book" | "clock" | "parcel" | "check" | "moon" | "sun" | "door" | "pair" | "streak" | "nap" | "star" | "heart" | "ajar"
+export type IconName = "play" | "again" | "menu" | "close" | "home" | "next" | "lock" | "daisy" | "daisy-off" | "daisy-gold" | "lantern" | "lantern-off" | "flower" | "hills" | "friends" | "walk" | "today" | "village" | "looks" | "book" | "clock" | "parcel" | "check" | "moon" | "sun" | "door" | "pair" | "streak" | "nap" | "star" | "heart" | "ajar"
 
 /** A "#rrggbb" ink, thinned: what is not lit, or not won yet, is drawn in the page's own ink. */
 const tint = (ink: string, a: number) => `${ink}${Math.round(a * 255).toString(16).padStart(2, "0")}`
@@ -79,6 +79,23 @@ export function paintIcon(g: G, name: IconName, s: number, ink = "#fff6e0"): voi
       box(g, -0.6, -0.16, 1.2, 0.92, 0.18, ink, 0)
       oval(g, 0, 0.24, 0.13, 0.17, "rgba(0,0,0,0.45)", 0)
       break
+    case "daisy-gold": {
+      // Double-petaled, so it is another flower without its color.
+      for (let i = 0; i < 9; i++) {
+        g.save()
+        g.rotate((i * Math.PI * 2) / 9)
+        oval(g, 0, -0.64, 0.24, 0.38, "#ffc62e", 0.075)
+        g.restore()
+      }
+      for (let i = 0; i < 6; i++) {
+        g.save()
+        g.rotate(((i + 0.5) * Math.PI) / 3)
+        oval(g, 0, -0.36, 0.17, 0.25, "#fff0a8", 0.06)
+        g.restore()
+      }
+      oval(g, 0, 0, 0.26, 0.26, "#d9702b", 0.07)
+      break
+    }
     case "daisy":
     case "daisy-off": {
       const on = name === "daisy"

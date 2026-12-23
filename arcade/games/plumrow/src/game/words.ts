@@ -64,7 +64,7 @@ const OWN: Readonly<Record<AnimalId, Lines>> = {
   },
   bristlenub: {
     hello: ["Nothing gets past me. Hello.", "I've checked the fence twice.", "Careful of the prickles.", "I brought a leaf. It's lucky."],
-    again: ["Back to my post.", "The fence is mended. Go on."],
+    again: ["Back to my post.", "The fence is mended. Go on.", "I counted my prickles. All here."],
     back: ["I guarded it while you were out."],
     ready: ["I see that. I see everything.", "Halt! Who goes there?"],
     two: ["I can't guard two gates!", "Oh, thistles. There are two."],
@@ -138,23 +138,25 @@ const OWN: Readonly<Record<AnimalId, Lines>> = {
 
 /** Anybody's lines. */
 const ANY: Record<Moment, readonly string[]> = {
-  hello: ["Nice day for plums.", "You first, or me?", "I saved you the good side."],
-  again: ["Again? Again!", "Shake the branches!", "Fresh trellis, fresh start."],
+  hello: ["Nice day for plums.", "You first, or me?", "I saved you the good side.", "The branches are full today.", "Mind the ladder!", "Pick a place, any place.", "Shall we?", "Smells like jam already.", "Let's fill it up."],
+  again: ["All swept up. Ready?", "I hoped you would stay.", "Here come the plums!", "There's always room for more.", "Round we go.", "The ladder's still up.", "The basket's full again.", "Again? Again!", "Shake the branches!", "Fresh trellis, fresh start."],
   back: ["Now, where were we?", "All just as you left it.", "On we go, then.", "I saved your place."],
-  ready: ["Oh! Look at that.", "Hmm. That's a good place.", "I'd better look closely."],
-  two: ["Oh dear, oh dear.", "Both at once!", "Now that's a pickle."],
-  blocked: ["Oh! You saw it.", "I wanted that place!", "Good eyes.", "So close!", "You were watching!", "Rats. I mean, no offense to rats.", "Nicely stopped.", "And I'd told nobody!"],
-  stopped: ["Mine now.", "Excuse me, just squeezing in.", "Plop!"],
-  near: ["Ooh. Ooh!", "I like how this is going.", "Don't look up there."],
+  ready: ["Oh! Look at that.", "Hmm. That's a good place.", "I'd better look closely.", "What are those doing together?", "My, that's tidy.", "You're up to something.", "Is it warm, or is it me?", "I see a little gap there.", "That's coming along nicely.", "Well, well, well.", "Hm! I felt a breeze."],
+  two: ["Oh dear, oh dear.", "Both at once!", "Now that's a pickle.", "This way? No, that way!", "I need more paws.", "Which one? WHICH one?", "Oh, that's crafty.", "Next time I'll bring a friend.", "They're everywhere!", "Left and right at once?", "Somebody planned that."],
+  blocked: ["Oh! You saw it.", "I wanted that place!", "Good eyes.", "So close!", "You were watching!", "Rats. I mean, no offense to rats.", "Nicely stopped.", "And I'd told nobody!", "Right on top of it!", "That was my best spot.", "Snug as a cork.", "Oh, you don't miss much."],
+  stopped: ["Mine now.", "Excuse me, just squeezing in.", "Plop!", "I'll just sit here.", "Pardon my plum.", "This place is taken.", "I had a feeling.", "Tucked right in.", "There. Cozy.", "Just in time!", "Shuffle over, please."],
+  near: ["Ooh. Ooh!", "I like how this is going.", "Don't look up there.", "Oh, this is exciting.", "Is that mine? It is!", "Look at them all lined up.", "One little gap left.", "My tummy's fluttering.", "Shh. I'm counting.", "They do look nice together.", "I can nearly taste the jam."],
   undo: ["Whoops, back up it goes.", "That never happened.", "Up, up, up.", "I saw nothing.", "Plums can fly?"],
   wait: ["Whenever you like.", "Lovely breeze.", "I'm not going anywhere.", "Hum de dum."],
   pull: ["Hey! They all moved!", "Rumble, rumble.", "Careful under there!", "Everything's shuffled!"],
   dew: ["Ooh, shiny.", "That one's mine too, you know.", "Sparkly!"],
-  won: ["That was a close one.", "What a game!", "Want another go?"],
-  lost: ["Hooray for you!", "What a row!", "You did it!"],
+  won: ["That made my day.", "I'll put these in a pie.", "You kept me guessing.", "What fun that was.", "I had to look twice.", "The plums liked me today.", "Ooh, a whole row!", "That was a close one.", "What a game!", "Want another go?"],
+  lost: ["Hooray for you!", "What a row!", "You did it!", "I didn't see that coming.", "That one goes in the cellar.", "Look at it bloom!", "Oh, well picked!", "The whole orchard saw that."],
   shared: ["Not a place left! Let's share.", "Nobody wins, everybody has jam.", "Full to the top! Well, well.", "A whole trellis, and not one row. Wow."],
   second: ["Shake the branch! Let's see…", "Look, they're coming back out!", "Go on, then. Let's try that bit again."],
 }
+
+const COUNTS = /\b(three|four)\b/i
 
 /** Said in quick succession, or many lines apart: never the same one soon. */
 export class Words {
@@ -166,10 +168,12 @@ export class Words {
     this.random = random
   }
 
-  say(who: AnimalId, moment: Moment): string {
-    const own = OWN[who][moment] ?? []
+  /** `n` is how many make a row: a line that counts to four is not said where it takes five. */
+  say(who: AnimalId, moment: Moment, n = 4): string {
+    const fits = (line: string) => n === 4 || !COUNTS.test(line)
+    const own = (OWN[who][moment] ?? []).filter(fits)
     // Its own lines twice as likely as anybody's.
-    const all = [...own, ...own, ...ANY[moment]]
+    const all = [...own, ...own, ...ANY[moment].filter(fits)]
     const oldest = (line: string) => this.said.get(line) ?? -1
     const waiting = all.filter((line) => oldest(line) < 0)
     let line: string

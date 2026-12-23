@@ -108,6 +108,36 @@ export const PIECE_SKINS: readonly PieceSkin[] = [
       CRUST_TONE,
     ],
   },
+  {
+    id: "opal",
+    name: "Opal",
+    tones: [
+      CRUST_TONE,
+      T("#e6fff8", "#a8ece0", "#5a9fae", "#ffffff"),
+      T("#ffe4ee", "#ffb0cc", "#b86a98", "#ffffff"),
+      T("#fffdf6", "#f4ecdc", "#b4a4b8", "#ffffff"),
+      T("#fff0d2", "#ffce94", "#b88a6a", "#ffffff"),
+      T("#ecffd8", "#bfe8a0", "#6a9f7a", "#ffffff"),
+      T("#ece4ff", "#bcaaf6", "#6f62b0", "#ffffff"),
+      T("#f8fdff", "#d2f0ff", "#8ab4d8", "#ffffff"),
+      CRUST_TONE,
+    ],
+  },
+  {
+    id: "nightsea",
+    name: "Night sea",
+    tones: [
+      CRUST_TONE,
+      T("#4af0e8", "#0f8f9c", "#06404e", "#d8fffc"),
+      T("#ff7a9a", "#a8264e", "#520f2c", "#ffe0e8"),
+      T("#c8d4f0", "#7484b0", "#36426a", "#ffffff"),
+      T("#ffc45a", "#b06a12", "#5a3206", "#fff2d0"),
+      T("#7af09a", "#1f8a4a", "#0c4426", "#e0ffe8"),
+      T("#a48cff", "#4c34b8", "#221460", "#ece6ff"),
+      T("#b8f0ff", "#4a9ccc", "#1c5280", "#ffffff"),
+      CRUST_TONE,
+    ],
+  },
 ]
 
 export type PoolSkin = {
@@ -126,6 +156,9 @@ export const POOL_SKINS: readonly PoolSkin[] = [
   { id: "twilight", name: "Twilight", sand: ["#e7d8f2", "#c6add8"], water: "rgba(120, 90, 220, 0.22)", groove: "rgba(90, 60, 130, 0.2)", rim: ["#b4a6c8", "#7d6d96", "#4a3d5e"], speck: "rgba(255,240,255,0.6)" },
   { id: "lagoon", name: "Lagoon", sand: ["#fbf7ea", "#ece0c0"], water: "rgba(30, 220, 230, 0.3)", groove: "rgba(60, 140, 150, 0.16)", rim: ["#e0d6c0", "#a89c80", "#6a604c"], speck: "rgba(255,255,255,0.7)" },
   { id: "frost", name: "Frost", sand: ["#eef8ff", "#c8e2f4"], water: "rgba(120, 190, 255, 0.24)", groove: "rgba(80, 130, 180, 0.18)", rim: ["#d0e4f2", "#8fb0c8", "#557088"], speck: "rgba(255,255,255,0.8)" },
+  { id: "rosy", name: "Rosy", sand: ["#ffe6e2", "#f7bfc4"], water: "rgba(255, 140, 170, 0.16)", groove: "rgba(170, 70, 90, 0.16)", rim: ["#f0c4b8", "#b87a78", "#744a54"], speck: "rgba(255,255,255,0.75)" },
+  { id: "mossy", name: "Mossy", sand: ["#e6efc0", "#b9cf8a"], water: "rgba(60, 170, 110, 0.18)", groove: "rgba(70, 100, 40, 0.18)", rim: ["#a8b88a", "#6a7d52", "#3c4a30"], speck: "rgba(255,255,230,0.6)" },
+  { id: "amber", name: "Amber", sand: ["#ffe2a8", "#f2b865"], water: "rgba(255, 170, 60, 0.16)", groove: "rgba(140, 80, 20, 0.18)", rim: ["#d8a868", "#96683a", "#5a3a20"], speck: "rgba(255,250,220,0.7)" },
   { id: "starry", name: "Starry", sand: ["#2c3566", "#1c2148"], water: "rgba(80, 120, 255, 0.18)", groove: "rgba(0, 0, 20, 0.3)", rim: ["#5a6494", "#3a4270", "#1e2448"], speck: "rgba(255,250,210,0.9)" },
 ]
 
@@ -135,11 +168,18 @@ export const SPLASH_SKINS: readonly SplashSkin[] = [
   { id: "bubbles", name: "Bubbles" },
   { id: "sparkle", name: "Sparkle" },
   { id: "fish", name: "Fish school" },
+  { id: "snow", name: "Sea snow" },
+  { id: "embers", name: "Glow sparks" },
+  { id: "gold", name: "Gold dust" },
   { id: "petals", name: "Petals" },
   { id: "rainbow", name: "Rainbow" },
 ]
 
+/** What stands along the edges of a place. */
+export type Deco = "grass" | "coral" | "boulders" | "kelp" | "stars" | "wreck" | "ice" | "vents" | "whales"
+
 export type Scenery = {
+  readonly kind: Deco
   /** Sky-to-floor gradient of the water around the pool. */
   readonly water: readonly [string, string, string]
   /** Light shafts and their strength. */
@@ -151,10 +191,16 @@ export type Scenery = {
 }
 
 export const SCENERY: Record<Look, Scenery> = {
-  shallows: { water: ["#7fe8ef", "#2fb5c9", "#127c9c"], rays: "rgba(255, 255, 230, 0.16)", floor: "#e9cf98", deco: "#ff9a7a", deco2: "#3fc08a", ink: "#0d3b52" },
-  garden: { water: ["#8fd8ff", "#3a8fe0", "#1c4fa8"], rays: "rgba(255, 220, 255, 0.14)", floor: "#e8c8d0", deco: "#ff6fa8", deco2: "#ffb347", ink: "#14234f" },
-  bay: { water: ["#9cc4cc", "#4d7f94", "#24485e"], rays: "rgba(230, 245, 255, 0.12)", floor: "#a89c88", deco: "#6d665a", deco2: "#d8d2c4", ink: "#152a36" },
-  kelp: { water: ["#3a3f8f", "#1f2366", "#0c0f38"], rays: "rgba(200, 210, 255, 0.10)", floor: "#2a2a58", deco: "#2f8a5a", deco2: "#7affd8", ink: "#070a24" },
+  shallows: { kind: "grass", water: ["#7fe8ef", "#2fb5c9", "#127c9c"], rays: "rgba(255, 255, 230, 0.16)", floor: "#e9cf98", deco: "#ff9a7a", deco2: "#3fc08a", ink: "#0d3b52" },
+  garden: { kind: "coral", water: ["#8fd8ff", "#3a8fe0", "#1c4fa8"], rays: "rgba(255, 220, 255, 0.14)", floor: "#e8c8d0", deco: "#ff6fa8", deco2: "#ffb347", ink: "#14234f" },
+  bay: { kind: "boulders", water: ["#9cc4cc", "#4d7f94", "#24485e"], rays: "rgba(230, 245, 255, 0.12)", floor: "#a89c88", deco: "#6d665a", deco2: "#d8d2c4", ink: "#152a36" },
+  kelp: { kind: "kelp", water: ["#3a3f8f", "#1f2366", "#0c0f38"], rays: "rgba(200, 210, 255, 0.10)", floor: "#2a2a58", deco: "#2f8a5a", deco2: "#7affd8", ink: "#070a24" },
+  sunset: { kind: "stars", water: ["#ffc48a", "#e8788a", "#7a3f8f"], rays: "rgba(255, 240, 200, 0.16)", floor: "#e8a878", deco: "#ffe08a", deco2: "#c2477a", ink: "#3a1738" },
+  wreck: { kind: "wreck", water: ["#8fc9b0", "#3c8378", "#173f48"], rays: "rgba(240, 255, 220, 0.12)", floor: "#a8936a", deco: "#6b4a30", deco2: "#a87a4a", ink: "#142a2a" },
+  ice: { kind: "ice", water: ["#e2f6ff", "#8cc8ec", "#3f7fc0"], rays: "rgba(255, 255, 255, 0.18)", floor: "#dcecf6", deco: "#ffffff", deco2: "#b4e2fa", ink: "#17385e" },
+  trench: { kind: "vents", water: ["#1d4a78", "#12284f", "#060d24"], rays: "rgba(140, 200, 255, 0.07)", floor: "#1f2f4a", deco: "#2c3d5c", deco2: "#7fe8ff", ink: "#040816" },
+  forest: { kind: "kelp", water: ["#c6ec9a", "#4fae6e", "#14584c"], rays: "rgba(255, 255, 210, 0.16)", floor: "#8fa860", deco: "#1f7a46", deco2: "#c8f08a", ink: "#0c3226" },
+  open: { kind: "whales", water: ["#a8e2ff", "#2f86d8", "#123f94"], rays: "rgba(255, 255, 255, 0.15)", floor: "#c8b890", deco: "#1d5fb0", deco2: "#ffffff", ink: "#0c2452" },
 }
 
 export const pieceSkin = (id: string): PieceSkin => PIECE_SKINS.find((s) => s.id === id) ?? (PIECE_SKINS[0] as PieceSkin)

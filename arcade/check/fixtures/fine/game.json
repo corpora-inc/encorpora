@@ -22,7 +22,7 @@
     "mouse": true,
     "keyboard": true
   },
-  "saves": false,
+  "saves": true,
   "multiplayer": "none",
   "stage": "internal",
   "orientation": "any",
@@ -34,5 +34,13 @@
     "image": "card.svg"
   },
   "burn": "standard",
-  "stress": true
+  "stress": true,
+  "pilot": true,
+  "smallTargets": [
+    {
+      "label": "Tiny",
+      "reason": "A test of the excuse: small on purpose."
+    }
+  ],
+  "bar": true
 }

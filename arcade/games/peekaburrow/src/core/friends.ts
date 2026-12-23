@@ -4,7 +4,7 @@
 import type { Setup } from "./game.ts"
 import type { Traits } from "./mind.ts"
 import { FOLK, type Folk, type SetId } from "./pictures.ts"
-import { Rng } from "./rng.ts"
+import { Rng } from "../../../../parts/rng/index.ts"
 
 export type Friend = {
   readonly id: string
@@ -26,6 +26,23 @@ export const FRIENDS: readonly Friend[] = [
   { id: "russet", name: "Russet", folk: "fox", manner: "Keeps new doors secret", pace: 0.8, traits: { notice: 0.93, fade: 0.008, muddle: 0.02, hold: 18, wise: true } },
   { id: "moonwit", name: "Moonwit", folk: "owl", manner: "Never forgets", pace: 0.9, traits: { notice: 1, fade: 0, muddle: 0, hold: 99, wise: true } },
 ]
+
+/** Matches lost until a friend plays just like Dabble. */
+export const EASED_BY = 4
+/**
+ * A friend who has just won plays a little more like Dabble, a step for each
+ * match the child has lost, and takes one step back for each the child wins:
+ * nobody says so.
+ */
+export function eased(f: Friend, run: number): Traits {
+  const k = Math.max(0, Math.min(1, run / EASED_BY))
+  if (k === 0) return f.traits
+  const soft = (FRIENDS[0] as Friend).traits
+  if (k === 1) return soft
+  const to = (a: number, b: number) => a + (b - a) * k
+  const hard = f.traits
+  return { notice: to(hard.notice, soft.notice), fade: to(hard.fade, soft.fade), muddle: to(hard.muddle, soft.muddle), hold: Math.max(soft.hold, Math.round(to(Math.min(18, hard.hold), soft.hold))), wise: hard.wise && k < 0.4 }
+}
 
 export const friendById = (id: string): Friend | null => FRIENDS.find((f) => f.id === id) ?? null
 export const folkIndex = (f: Friend) => FOLK.indexOf(f.folk)

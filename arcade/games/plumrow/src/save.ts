@@ -7,7 +7,7 @@ import { ANIMALS, type AnimalId, animalOf } from "./core/animals.ts"
 import { Position, type Side } from "./core/board.ts"
 import { JARS } from "./core/jars.ts"
 import { PACK } from "./core/puzzles.ts"
-import { rulesFor, TWISTS, type TwistId, twistOf } from "./core/twists.ts"
+import { type Boards, rulesFor, TWISTS, type TwistId, twistOf } from "./core/twists.ts"
 
 /** Blossoms an animal gives: a win; a win when it started; a win with no help. */
 export const WON = 1
@@ -27,6 +27,12 @@ export type Resume = {
   moves: number[]
   helped: boolean
   revived: boolean
+  /** The losing drop was taken back, once. Absent from older saves. */
+  taken?: boolean
+  /** Losses in a row the animal had eased for when the game began. Absent from older saves. */
+  ease?: number
+  /** The trellises of its day (see `rulesFor`), where that matters. */
+  boards?: Boards
 }
 
 export type StartChoice = "you" | "turns" | "them"
@@ -36,6 +42,8 @@ export type SaveData = {
   animals: Record<AnimalId, Tally>
   /** For each twist, the animals beaten in it, a bit each. */
   twists: Record<TwistId, number>
+  /** The same, with no help: a gold ribbon each. Absent from older saves. */
+  alone: Record<TwistId, number>
   jars: number[]
   /** The pack: "1" solved. */
   solved: string
@@ -43,12 +51,14 @@ export type SaveData = {
   more: number
   daily: { date: string; streak: number; days: number }
   /** The harvest run: how far this one has come, its seed, the best, how many played. */
-  run: { at: number; seed: number; best: number; runs: number }
+  run: { at: number; seed: number; best: number; runs: number; /** Its last game was lost: it is over, though its card may still be up. */ lost?: boolean }
   lanterns: number
   games: number
   own: string[]
   gifts: string[]
   baskets: number
+  /** Games and puzzles finished since the last basket was offered. Absent from older saves. */
+  since: number
   seen: number
   ladybirds: boolean
   start: StartChoice
@@ -56,6 +66,8 @@ export type SaveData = {
   trellis: string
   orchard: string
   resume: Resume | null
+  /** A harvest game in progress, put by while another is played. Absent from older saves. */
+  held: Resume | null
 }
 
 const fromAnimals = <T>(make: () => T) => Object.fromEntries(ANIMALS.map((a) => [a.id, make()])) as Record<AnimalId, T>
@@ -65,6 +77,7 @@ export const emptySave = (): SaveData => ({
   v: 1,
   animals: fromAnimals(() => ({ b: 0, w: 0, l: 0, s: 0, r: 0 })),
   twists: fromTwists(),
+  alone: fromTwists(),
   jars: JARS.map(() => 0),
   solved: "0".repeat(PACK.length),
   more: 0,
@@ -75,6 +88,7 @@ export const emptySave = (): SaveData => ({
   own: [],
   gifts: [],
   baskets: 0,
+  since: 0,
   seen: 0,
   ladybirds: true,
   start: "turns",
@@ -82,6 +96,7 @@ export const emptySave = (): SaveData => ({
   trellis: "oak",
   orchard: "morning",
   resume: null,
+  held: null,
 })
 
 type Loose = Record<string, unknown>
@@ -99,10 +114,12 @@ function readResume(v: unknown): Resume | null {
   const moves = r["moves"]
   if ((mode !== "game" && mode !== "run") || !who || !twist || !Array.isArray(moves) || moves.length > 200) return null
   const seed = int(r["seed"], 0x7fffffff)
+  const ease = int(r["ease"], 99)
   if (!moves.every((m): m is number => Number.isInteger(m))) return null
-  const p = Position.replay(rulesFor(twist.id, seed), moves)
+  const boards: Boards = r["boards"] === 2 ? 2 : 1
+  const p = Position.replay(rulesFor(twist.id, seed, boards), moves)
   if (!p || p.result !== -1) return null
-  return { mode, who: who.id, twist: twist.id, seed, side: r["side"] === 1 ? 1 : 0, moves, helped: r["helped"] === true, revived: r["revived"] === true }
+  return { mode, who: who.id, twist: twist.id, seed, side: r["side"] === 1 ? 1 : 0, moves, helped: r["helped"] === true, revived: r["revived"] === true, ...(r["taken"] === true ? { taken: true } : {}), ...(ease > 0 ? { ease } : {}), ...(twist.id === "wide" || twist.id === "mix" ? { boards } : {}) }
 }
 
 /** Whatever came back from the host, as a save. Anything unreadable is dropped, never thrown on. */
@@ -116,6 +133,9 @@ export function readSave(data: unknown): SaveData {
   }
   const twists = obj(d["twists"])
   for (const t of TWISTS) save.twists[t.id] = int(twists[t.id], (1 << ANIMALS.length) - 1)
+  const alone = obj(d["alone"])
+  // No gold one without the ribbon itself.
+  for (const t of TWISTS) save.alone[t.id] = int(alone[t.id], (1 << ANIMALS.length) - 1) & save.twists[t.id]
   const jars = d["jars"]
   if (Array.isArray(jars)) save.jars = JARS.map((_, i) => int(jars[i], 1e6))
   const solved = d["solved"]
@@ -124,12 +144,13 @@ export function readSave(data: unknown): SaveData {
   const daily = obj(d["daily"])
   save.daily = { date: date(daily["date"]), streak: int(daily["streak"], 9999), days: int(daily["days"], 99999) }
   const run = obj(d["run"])
-  save.run = { at: int(run["at"], 9999), seed: int(run["seed"], 0x7fffffff), best: int(run["best"], 9999), runs: int(run["runs"]) }
+  save.run = { at: int(run["at"], 9999), seed: int(run["seed"], 0x7fffffff), best: int(run["best"], 9999), runs: int(run["runs"]), ...(run["lost"] === true ? { lost: true } : {}) }
   save.lanterns = int(d["lanterns"], 9999)
   save.games = int(d["games"])
   save.own = strs(d["own"])
   save.gifts = strs(d["gifts"])
   save.baskets = int(d["baskets"])
+  save.since = int(d["since"], 99)
   save.seen = int(d["seen"], 2 ** 30)
   save.ladybirds = d["ladybirds"] !== false
   save.start = d["start"] === "you" || d["start"] === "them" ? d["start"] : "turns"
@@ -137,8 +158,12 @@ export function readSave(data: unknown): SaveData {
   save.trellis = str(d["trellis"], save.trellis)
   save.orchard = str(d["orchard"], save.orchard)
   save.resume = readResume(d["resume"])
+  const held = readResume(d["held"])
+  save.held = held?.mode === "run" ? held : null
   return save
 }
+
+const played = (t: Tally) => t.w + t.l + t.s
 
 /** Two saves of one child (another device saved first): the better of each, the choices of `mine`. */
 export function mergeSaves(mine: SaveData, theirs: SaveData): SaveData {
@@ -147,24 +172,30 @@ export function mergeSaves(mine: SaveData, theirs: SaveData): SaveData {
   for (const { id } of ANIMALS) {
     const a = mine.animals[id]
     const b = theirs.animals[id]
-    out.animals[id] = { b: a.b | b.b, w: Math.max(a.w, b.w), l: Math.max(a.l, b.l), s: Math.max(a.s, b.s), r: Math.min(a.r, b.r) }
+    out.animals[id] = { b: a.b | b.b, w: Math.max(a.w, b.w), l: Math.max(a.l, b.l), s: Math.max(a.s, b.s), r: played(a) >= played(b) ? a.r : b.r }
   }
   out.twists = fromTwists()
   for (const { id } of TWISTS) out.twists[id] = mine.twists[id] | theirs.twists[id]
+  out.alone = fromTwists()
+  for (const { id } of TWISTS) out.alone[id] = mine.alone[id] | theirs.alone[id]
   out.jars = mine.jars.map((n, i) => Math.max(n, theirs.jars[i] ?? 0))
   out.solved = [...mine.solved].map((x, i) => (x === "1" || theirs.solved[i] === "1" ? "1" : "0")).join("")
   out.more = Math.max(mine.more, theirs.more)
   const days = Math.max(mine.daily.days, theirs.daily.days)
   out.daily = mine.daily.date >= theirs.daily.date ? { ...mine.daily, days } : { ...theirs.daily, days }
-  const further = mine.run.at >= theirs.run.at ? mine.run : theirs.run
-  out.run = { at: further.at, seed: further.seed, best: Math.max(mine.run.best, theirs.run.best), runs: Math.max(mine.run.runs, theirs.run.runs) }
+  // A run that has ended since is not brought back by the older save.
+  const further = mine.run.runs !== theirs.run.runs ? (mine.run.runs > theirs.run.runs ? mine.run : theirs.run) : mine.run.at !== theirs.run.at ? (mine.run.at > theirs.run.at ? mine.run : theirs.run) : mine.run.seed !== 0 ? mine.run : theirs.run
+  out.run = { at: further.at, seed: further.seed, best: Math.max(mine.run.best, theirs.run.best), runs: Math.max(mine.run.runs, theirs.run.runs), ...(further.lost ? { lost: true } : {}) }
   out.lanterns = Math.max(mine.lanterns, theirs.lanterns)
   out.games = Math.max(mine.games, theirs.games)
   out.own = [...new Set([...mine.own, ...theirs.own])]
   out.gifts = [...new Set([...mine.gifts, ...theirs.gifts])]
   out.baskets = Math.max(mine.baskets, theirs.baskets)
   out.seen = mine.seen | theirs.seen
-  out.resume = mine.resume ?? theirs.resume
+  // Nor is a game finished since: the other save's is taken only if it has not fallen behind.
+  const behind = theirs.games < mine.games
+  out.resume = mine.resume ?? (behind ? null : theirs.resume)
+  out.held = mine.held ?? (behind ? null : theirs.held)
   return out
 }
 
@@ -178,6 +209,12 @@ export function takeUp(sinceStart: SaveData, loaded: SaveData): SaveData {
     if (sinceStart[key] === fresh[key]) out[key] = loaded[key]
   }
   for (const key of CHOICES) keep(key)
+  out.since = Math.min(99, sinceStart.since + loaded.since)
+  // Lost since the visit began: counted on from last time. Won or shared: begun again.
+  for (const { id } of ANIMALS) {
+    const now = sinceStart.animals[id]
+    out.animals[id].r = now.w + now.s > 0 ? now.r : Math.min(99, loaded.animals[id].r + now.r)
+  }
   return out
 }
 
@@ -194,6 +231,8 @@ export const twistWins = (save: SaveData, id: TwistId): number => ANIMALS.filter
 
 /** A ribbon for each animal beaten in each twist. */
 export const ribbons = (save: SaveData): number => TWISTS.reduce((n, t) => n + (t.id === "classic" ? 0 : twistWins(save, t.id)), 0)
+/** Gold ribbons: the same wins with no hint, no undo and no ladybirds. */
+export const goldRibbons = (save: SaveData): number => TWISTS.reduce((n, t) => n + (t.id === "classic" ? 0 : ANIMALS.filter((_, i) => (save.alone[t.id] & (1 << i)) !== 0).length), 0)
 export const ALL_RIBBONS = ANIMALS.length * (TWISTS.length - 1)
 /** A jar filled this many times gets a gold lid. */
 export const GOLD_LID = 10

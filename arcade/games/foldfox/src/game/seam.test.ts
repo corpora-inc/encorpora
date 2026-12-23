@@ -162,10 +162,10 @@ for (const config of CONFIGS) {
     assert.equal(all().length, ALL_PIECES.length)
     for (const item of all()) assert.ok(item.have || item.earn !== null, `${item.id} shows what play earns it`)
     for (const item of seam.shop("pals")) assert.equal(item.price, null, `${item.id}: a pal is found, never sold`)
-    seam.save.rank = 15
-    seam.save.stars = 6000
-    seam.save.far = 3500
-    seam.save.pals = 35
+    seam.save.rank = 30
+    seam.save.stars = 64_000
+    seam.save.folds = 620
+    seam.save.pals = 500
     for (const item of all()) {
       assert.ok(item.have, `${item.id} is earned`)
       assert.equal(item.action, "choose")
@@ -390,7 +390,7 @@ test("choosing needs the piece; the look falls back to what is owned", async () 
   assert.equal(seam.choose("animals", "dragon"), false)
   seam.save.look.a = "dragon"
   assert.equal(seam.look().animal, "fox")
-  seam.save.rank = 15
+  seam.save.rank = 30
   assert.equal(seam.look().animal, "dragon")
   assert.equal(seam.choose("trails", "none"), true)
 })
@@ -407,4 +407,228 @@ test("pal pieces found in a run are kept, and a pal is folded when enough are fo
   assert.equal(seam.choose("pals", "butterfly"), true)
   assert.equal(seam.look().pal, "butterfly")
   assert.equal(seam.choose("pals", "bird"), false, "not found yet")
+})
+
+test("a run left without an ending loses nothing: what it gathered is banked once", async () => {
+  const { seam, of } = await ready()
+  seam.startRun()
+  const world = ranWorld(4)
+  const { stars } = world.counts
+  assert.ok(stars > 0)
+  seam.keep(world)
+  seam.keep(world)
+  await seam.settled()
+  const stored = of("save.store").at(-1)?.input as { data: { stars: number } } | undefined
+  assert.equal(stored?.data.stars, stars)
+  const result = seam.finishRun(world, "crash")
+  assert.equal(seam.save.stars, stars, "not twice")
+  assert.equal(result.stars, stars)
+  assert.equal(seam.save.total, Math.floor(world.distance))
+})
+
+test("a mission finished in a run that never ended counts when the child comes back", async () => {
+  const fake = fakeArcade()
+  const save = emptySave()
+  save.runs = 1
+  save.missions[0] = { k: "hops", t: 3, p: 0, d: true }
+  fake.answers.load.push({ ok: true, save: { data: save as unknown as Json, revision: 1 } })
+  const seam = new Seam(fake.arcade, { wait: instantWaits().wait })
+  await seam.load()
+  assert.equal(seam.save.done, 1)
+  assert.ok(seam.save.missions.every((m) => !m.d))
+})
+
+test("each run begins in the next land the child has reached, and a land just opened comes first", async () => {
+  const { seam } = await ready()
+  const starts = () => {
+    const start = seam.startRun()
+    seam.endRound(0)
+    return start?.startLand
+  }
+  assert.equal(starts(), 0)
+  assert.equal(starts(), 0, "only one is known")
+  seam.save.seen = 0b111
+  assert.deepEqual([starts(), starts(), starts(), starts()], [1, 2, 0, 1])
+  seam.save.total = 15_000
+  assert.equal(starts(), 5)
+})
+
+test("short runs bring help, long ones take it away", async () => {
+  const { seam } = await ready()
+  seam.save.ease = 0.5
+  const run = (metres: number) => {
+    seam.startRun()
+    const world = ranWorld(1)
+    world.runner.z = metres
+    seam.finishRun(world, "crash")
+    return seam.save.ease
+  }
+  assert.ok(run(120) > 0.5)
+  for (let i = 0; i < 9; i++) run(100)
+  assert.equal(seam.save.ease, 1)
+  for (let i = 0; i < 9; i++) run(1200)
+  assert.equal(seam.save.ease, 0)
+})
+
+test("a mission can be changed for another, free, and not for the same one", async () => {
+  const { seam } = await ready({ wallet: false, problems: false })
+  const before = seam.save.missions[1]?.k
+  assert.equal(seam.swapMission(1), true)
+  assert.notEqual(seam.save.missions[1]?.k, before)
+  assert.equal(new Set(seam.save.missions.map((m) => m.k)).size, 3)
+})
+
+test("a pal piece found after a gate is counted once", async () => {
+  const { seam } = await ready()
+  seam.startRun()
+  const world = ranWorld(1)
+  world.counts.pals = 1
+  assert.equal(seam.palsWith(world), 1)
+  seam.keep(world)
+  assert.equal(seam.palsWith(world), 1)
+  world.counts.pals = 2
+  assert.equal(seam.palsWith(world), 2)
+})
+
+test("the run's card shows the three missions of that run, as they stood", async () => {
+  const { seam } = await ready()
+  seam.save.missions = [
+    { k: "runs", t: 1, p: 0, d: false },
+    { k: "hops", t: 10, p: 0, d: false, r: 4 },
+    { k: "starsTotal", t: 500, p: 0, d: false },
+  ]
+  seam.startRun()
+  const world = ranWorld(3)
+  world.counts.hops = 8
+  const { missions } = seam.finishRun(world, "crash")
+  assert.deepEqual(
+    missions.map((m) => [m.mission.k, m.mission.d, m.fresh]),
+    [
+      ["runs", true, true],
+      ["hops", false, false],
+      ["starsTotal", false, false],
+    ],
+  )
+  assert.equal(missions[1]?.mission.t, 10, "the target is the one it ran at")
+  assert.equal(missions[1]?.value, 8, "and is not full")
+  assert.ok((seam.save.missions[1]?.t ?? 10) < 10, "it asks less from the next run")
+})
+
+test("missions counted over many runs keep what a run left without an ending gave them, once", async () => {
+  const { seam, of } = await ready()
+  seam.save.missions[1] = { k: "starsTotal", t: 500, p: 10, d: false }
+  seam.startRun()
+  const world = ranWorld(4)
+  const { stars } = world.counts
+  seam.keep(world)
+  seam.keep(world)
+  await seam.settled()
+  const stored = of("save.store").at(-1)?.input as { data: { missions: { p: number; b?: number }[] } } | undefined
+  assert.equal(stored?.data.missions[1]?.p, 10 + stars)
+  assert.equal(stored?.data.missions[1]?.b, undefined)
+  seam.finishRun(world, "crash")
+  assert.equal(seam.save.missions[1]?.p, 10 + stars)
+})
+
+test("coming back changes nothing: every field of a save survives a load, a run begun and another load", async () => {
+  const save = emptySave()
+  Object.assign(save, { best: 4321, far: 987, stars: 3210, runs: 33, rank: 4, done: 14, ms: 40, heads: 2, learned: 7, planes: 12, biome: 3, pals: 21, total: 20_500, folds: 44, typ: 512, ease: 0.35, seen: 0b111011, from: 3, got: ["animals:frog", "papers:sky"], own: ["trail-comet"] })
+  save.missions = [
+    { k: "hops", t: 7, p: 0, d: false, r: 3, h: 5 },
+    { k: "starsTotal", t: 210, p: 120, d: false },
+    { k: "folds", t: 4, p: 1, d: false },
+  ]
+  save.look = { a: "frog", p: "sky", t: "comet", l: "butterfly" }
+  const fake = fakeArcade()
+  fake.answers.load.push({ ok: true, save: { data: save as unknown as Json, revision: 9 } })
+  const seam = new Seam(fake.arcade, { wait: instantWaits().wait })
+  assert.equal(seam.ready, false, "no run begins on a save that is not the child's")
+  await seam.load()
+  assert.equal(seam.ready, true)
+  await seam.store()
+  const stored = fake.of("save.store").at(-1)?.input as { data: Record<string, unknown> } | undefined
+  assert.deepEqual(stored?.data, JSON.parse(JSON.stringify(save)))
+})
+
+/** A child of long standing, as the host keeps them. */
+function veteran() {
+  const save = emptySave()
+  Object.assign(save, { best: 5000, far: 900, stars: 3000, runs: 30, rank: 4, done: 13, total: 20_000, folds: 40, pals: 23, learned: 7, seen: 0b11111, ease: 0, typ: 600, got: ["animals:frog", "papers:sky"] })
+  save.look = { a: "frog", p: "sky", t: "confetti", l: "bird" }
+  save.missions = [
+    { k: "hops", t: 30, p: 0, d: false },
+    { k: "starsTotal", t: 900, p: 500, d: false },
+    { k: "folds", t: 20, p: 4, d: false },
+  ]
+  return save
+}
+
+test("a save that comes in the middle of the first run: nothing old is called new, and the run is added to it whole", async () => {
+  const fake = fakeArcade()
+  let release: (v: LoadResult) => void = () => {}
+  fake.answers.load.push(new Promise<LoadResult>((r) => (release = r)))
+  const seam = new Seam(fake.arcade, { wait: instantWaits().wait })
+  const loading = seam.load()
+  seam.giveUp()
+  seam.startRun()
+  const world = ranWorld(4)
+  seam.keep(world)
+  release({ ok: true, save: { data: veteran() as unknown as Json, revision: 6 } })
+  await loading
+  const { stars } = world.counts
+  const result = seam.finishRun(world, "crash")
+  assert.equal(result.best, false)
+  assert.deepEqual([result.unlocked, result.newForm, result.newLand, result.rankUp], [[], null, null, null])
+  assert.equal(seam.save.stars, 3000 + stars)
+  assert.equal(seam.save.total, 20_000 + Math.floor(world.distance))
+  assert.equal(seam.save.runs, 31)
+  assert.equal(seam.save.missions[1]?.p, 500 + stars)
+  assert.equal(seam.look().animal, "frog")
+})
+
+test("while the child's save is not known, nothing is called new or best", async () => {
+  const fake = fakeArcade()
+  fake.answers.load.push({ ok: false, code: "unavailable" } as LoadResult)
+  for (let i = 0; i < 40; i++) fake.answers.store.push({ ok: false, code: "unavailable" } as StoreResult)
+  const seam = new Seam(fake.arcade, { wait: instantWaits().wait })
+  await seam.load()
+  for (let i = 0; i < 3; i++) {
+    seam.startRun()
+    const world = ranWorld(4)
+    world.counts.stars = 400
+    world.counts.folds = 6
+    const result = seam.finishRun(world, "crash")
+    assert.deepEqual([result.best, result.unlocked, result.newForm, result.newLand, result.rankUp], [false, [], null, null, null])
+  }
+})
+
+test("a load that failed, then a stale store: the child's look, missions and help are as they were", async () => {
+  const fake = fakeArcade()
+  fake.answers.load.push({ ok: false, code: "unavailable" } as LoadResult)
+  const seam = new Seam(fake.arcade, { wait: instantWaits().wait })
+  await seam.load()
+  const kept = veteran()
+  fake.answers.store.push({ ok: false, code: "stale", save: { data: kept as unknown as Json, revision: 8 } } as StoreResult)
+  seam.learned("jump")
+  await seam.settled()
+  const stored = fake.of("save.store").at(-1)?.input as { data: ReturnType<typeof veteran>; base: number } | undefined
+  assert.equal(stored?.base, 8)
+  assert.deepEqual(stored?.data.look, kept.look)
+  assert.deepEqual(stored?.data.missions, kept.missions)
+  assert.deepEqual([stored?.data.ease, stored?.data.typ, stored?.data.stars, stored?.data.best], [0, 600, 3000, 5000])
+})
+
+test("a store that fails is tried again, a few times, and then waits for the next change", async () => {
+  const { seam, answers, of } = await ready()
+  const before = of("save.store").length
+  answers.store.push({ ok: false, code: "unavailable" } as StoreResult, { ok: false, code: "unavailable" } as StoreResult)
+  seam.learned("jump")
+  await seam.settled()
+  assert.equal(of("save.store").length - before, 3)
+  const stored = of("save.store").at(-1)?.input as { data: { learned: number } } | undefined
+  assert.equal(stored?.data.learned, 1)
+  for (let i = 0; i < 30; i++) answers.store.push({ ok: false, code: "unavailable" } as StoreResult)
+  seam.learned("slide")
+  await seam.settled()
+  assert.ok(of("save.store").length - before < 12, "not for ever")
 })

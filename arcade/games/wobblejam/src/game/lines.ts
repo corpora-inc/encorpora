@@ -1,0 +1,102 @@
+// Every word a child sees often, in many forms, dealt like cards: none comes
+// back until the rest of its pile has been seen. Kind, short, true: what a
+// line says is decided by what happened (`resultLine`), never by the pile.
+
+import type { News } from "../career.ts"
+import { type FriendId, FRIEND_ORDER } from "../save.ts"
+import { RIVALS } from "../sim/cast.ts"
+
+export const PILES = {
+  bonk: ["BONK!", "BOP!", "BOINK!", "DONK!", "WHAP!", "BIFF!", "THWUP!", "BLOP!", "PLONK!", "BUMP!", "TONK!", "WHUMP!", "FWAP!", "DOINK!"],
+  bigBonk: ["KA-BONK!", "BA-DOINK!", "KER-WHAP!", "SPLA-DONK!", "BONKAROO!", "WHA-BAM!", "BIG BOP!", "KA-BLOOP!", "MEGA BONK!", "JELLY-QUAKE!", "KA-BOINGO!", "WHOPPER!"],
+  pin: ["PINNED!", "SQUISHED!", "FLAT AS JAM!", "STUCK!", "SANDWICHED!", "SQUASHED!", "WEDGED!", "NAILED IT!", "SPLAT-PINNED!", "PRESSED!", "SMOOSHED!", "PANCAKED!"],
+  clash: ["CLONK!", "KNOCK!", "NOGGINS!", "BONK-BONK!", "TIE!", "OOF OOF!", "HEADS!", "CLACK!", "DOUBLE BONK!", "SNAP!", "BOING BOING!", "KLUNK!"],
+  topple: ["Wobble!", "Whoa!", "Too fast!", "Steady!", "Teeter!", "Oopsie!", "Wibble!", "Tippy!", "Leany!", "Slither!", "Easy!", "Jiggle!"],
+  splash: ["SPLASH!", "SPLOOSH!", "KER-SPLASH!", "PLOP!", "GLUG!", "SPLISH!", "DUNK!", "BLUB!", "CANNONBALL!", "SPLOSH!", "PLUNK!", "BRRR!"],
+  fall: ["WHOOSH!", "WHEEE!", "POOF!", "WHOOPS!", "FLOOF!", "ZOOP!", "DOWN!", "BYE-BYE!", "FWOOSH!", "PUFF!", "AIRY!", "FLOP!"],
+  shrug: ["Hmph!", "Tickles!", "Nope!", "Ha!", "Pfft!", "Harder!", "Hm?", "Cute!", "Bigger!", "Wind up!", "Nuh-uh!", "Not yet!"],
+  puff: ["Puff!", "Fwoo!", "Whoo!", "Pffff!", "Blow!", "Hooo!", "Fwip!", "Phew!", "Breeze!", "Wheeze!", "Huff!", "Gust!"],
+  rush: ["Gold rush!", "Last stretch!", "Gold's falling!", "Grab the gold!", "Final jam!", "Quick, gold!", "Golden finish!", "All that glitters!", "Shiny time!", "Going for gold!", "Bell's coming!", "Gold everywhere!"],
+  rain: ["Jelly rain!", "Look up!", "It's raining jelly!", "Jelly shower!", "Here they come!", "Trays out!", "Splat weather!", "Jelly drizzle!", "Wobbly weather!", "Sky's full!", "Downpour!", "Catch them!"],
+  star: ["Big gold jelly!", "A big one!", "Golden giant!", "Worth five!", "Watch the light!", "Race for it!", "The big gold!", "Here comes gold!", "One huge jelly!", "Golden drop!", "Who'll get it?", "Shining bright!"],
+  squeeze: ["Squeeze!", "Budge up!", "Closing in!", "Getting cosy!", "Shuffle in!", "Tight fit!", "Snug!", "Smaller now!", "Mind the fence!", "Huddle up!", "Less room!", "Cosy corner!"],
+  wind: ["Wind!", "Hold on!", "Here it blows!", "Gusty!", "Blowy!", "Hold your tower!", "A big breath!", "Lean in!", "Whistling wind!", "Breezy!", "Brace!", "Whoosh coming!"],
+  stomp: ["STOMP!", "BOOM!", "THUD!", "WHAM!", "KA-THUMP!", "BA-DOOM!", "QUAKE!", "RUMBLE!", "KER-THUD!", "GADONG!", "STAMP!", "DOOF!"],
+  whomp: ["WHOMP!", "SPOONED!", "WHACK!", "SWISH!", "SWOOP!", "STIRRED!", "SWIPE!", "SCOOPED!", "THWOP!", "SWAT!", "FLUMP!", "SPOON!"],
+  clang: ["CLANG!", "DING!", "TWANG!", "CLUNK!", "TONNNG!", "KLANG!", "BLOCKED!", "DONG!", "PLINK!", "SHELL!", "CLINK!", "GONG!"],
+  go: ["Go!", "Jam on!", "Wobble!", "Stack!", "Off we go!", "Jelly time!", "Ready, jam!", "Get stacking!", "Here we go!", "Wobble on!", "Trays up!", "Grab!"],
+  won: ["You won!", "Top tower!", "Tallest of all!", "What a tower!", "Jelly champ!", "Winner!", "You did it!", "Tower power!", "First place!", "Wobbly winner!", "Best in the bowl!", "On top!"],
+  wonTeam: ["Your team won!", "Team jam!", "What a team!", "You all won!", "Better together!", "Team tower!", "High paws!", "Team winners!", "Buddies win!", "Jam squad!", "Three cheers!", "Great teamwork!"],
+  wonWob: ["Big Wob is beaten!", "You beat the giant!", "Taller than Wob!", "Giant toppled!", "Wob went wobble!", "Too tall for Wob!", "You out-wobbled Wob!", "Wob tips his tray!", "Giant win!", "Down came Wob!", "A giant of a win!", "Wob says wow!"],
+  wonSplash: ["Last one on!", "Still standing!", "Nobody left but you!", "Last paws standing!", "You outlasted all!", "All alone up here!", "All in but you!", "One left: you!", "They all fell!", "Not you, though!", "The last of them all!", "Only you!"],
+  wonBalance: ["You won!", "Winner!", "First place!", "You did it!", "Best balance!", "Sure-footed!", "Splash champ!", "Champion paws!", "Steady feet!", "What balance!", "Top of the ledge!", "Hooray for you!"],
+  tie: ["A tie!", "Dead level!", "Same height!", "Even towers!", "All square!", "Just the same!", "Neck and neck!", "Side by side!", "Level at the bell!", "A perfect tie!", "Matched!", "Equal jellies!"],
+  hair: ["Just a jelly short!", "By a whisker!", "One jelly!", "One tiny jelly!", "So, so close!", "By a crumb!", "A single jelly!", "By a wobble!", "Photo finish!", "One more and yes!", "By a hair!", "Closest ever!"],
+  closeSplash: ["So close!", "Nearly!", "So near!", "Almost had it!", "What a finish!", "Ooh, close one!", "Near thing!", "Just one ahead!", "Only one beat you!", "Almost the last!", "One place away!", "Next to the top!"],
+  close: ["So close!", "Nearly!", "A few jellies!", "Almost had it!", "Very near!", "What a finish!", "Neck and neck!", "One more bonk!", "Just behind!", "Ooh, close one!", "Down to the bell!", "Near thing!"],
+  lost: ["Good jam!", "What a round!", "That was wobbly!", "Fun one!", "Well played!", "What a jumble!", "Jelly everywhere!", "Well jammed!", "Splendid mess!", "All good fun!", "Good round!", "Wobbly times!"],
+  saved: ["Tower saved!", "All back on!", "Every jelly back!", "Good as new!", "Tray's full again!", "Not one lost!", "The whole tower!", "Stacked again!", "Phew, all there!", "Rescued!", "Back on the tray!", "Tower's back!"],
+  backIn: ["Back in!", "You're back!", "One more heart!", "In you hop!", "Up again!", "Back you go!", "Dried off!", "Ready again!", "Hop hop!", "Not done yet!", "Here you are!", "Welcome back!"],
+  notYet: ["Next time!", "On we go!", "Back to it!", "Never mind!", "Off we go!", "Onward!", "Let's play!", "Here we go!", "Jam on!", "Good try!", "And on!", "Carry on!"],
+  gift: ["A gift!", "Ooh, a gift!", "For you!", "Look what's inside!", "Something new!", "Surprise!", "Ta-da!", "Open sesame!", "A treat!", "Lucky crate!", "Just your size!", "Fancy!"],
+} as const
+export type Pile = keyof typeof PILES
+
+/** Deals a pile's lines in a shuffled order, and never the last one first after a reshuffle. */
+export class Dealer {
+  private readonly left = new Map<Pile, string[]>()
+  private readonly last = new Map<Pile, string>()
+  private seed: number
+  constructor(seed = Date.now()) {
+    this.seed = seed >>> 0 || 1
+  }
+  private rand(): number {
+    this.seed = (Math.imul(this.seed, 1664525) + 1013904223) >>> 0
+    return this.seed / 4294967296
+  }
+  /** The layout check's: always the longest, so what fits then fits always. */
+  longest = false
+  draw(pile: Pile): string {
+    if (this.longest) return [...PILES[pile]].sort((a, b) => b.length - a.length)[0] as string
+    let left = this.left.get(pile)
+    if (!left || left.length === 0) {
+      left = [...PILES[pile]]
+      for (let i = left.length - 1; i > 0; i--) {
+        const j = Math.floor(this.rand() * (i + 1))
+        ;[left[i], left[j]] = [left[j] as string, left[i] as string]
+      }
+      if (left[left.length - 1] === this.last.get(pile)) left.reverse()
+      this.left.set(pile, left)
+    }
+    const line = left.pop() as string
+    this.last.set(pile, line)
+    return line
+  }
+}
+
+/** The game's one dealer: what was said last round still counts this round. */
+export const words = new Dealer()
+
+const ordinal = (n: number) => (n === 1 ? "1st" : n === 2 ? "2nd" : n === 3 ? "3rd" : `${n}th`)
+
+/** Near enough to call close: within a sixth of the winner, or two jellies. */
+export const isClose = (mine: number, rival: number) => rival - mine <= Math.max(2, rival / 6)
+
+export type ResultLine = { readonly pile: Pile | null; readonly place: string | null; readonly friend: FriendId | null }
+
+/**
+ * What a result card may say, from what happened: the pile its title is drawn
+ * from, and the place beside it (every round with places says the true one).
+ * `alone`: everyone else is out of Splash Out.
+ */
+export function resultLine(news: Pick<News, "won" | "place" | "of" | "mine" | "rival" | "friend">, mode: "scramble" | "buddies" | "boss" | "splash" | "first", alone = false): ResultLine {
+  const place = mode === "buddies" || mode === "boss" || news.of <= 2 ? null : ordinal(news.place)
+  if (news.friend) return { pile: null, place: null, friend: news.friend }
+  if (news.won) return { pile: mode === "buddies" ? "wonTeam" : mode === "boss" ? "wonWob" : mode === "splash" ? (alone ? "wonSplash" : "wonBalance") : "won", place, friend: null }
+  // In Splash Out jellies do not decide: second place is the close one.
+  if (mode === "splash") return { pile: news.place === 2 ? "closeSplash" : "lost", place, friend: null }
+  return { pile: news.rival === news.mine ? "tie" : news.rival - news.mine === 1 ? "hair" : isClose(news.mine, news.rival) ? "close" : "lost", place, friend: null }
+}
+
+export const friendLine = (id: FriendId) => `${RIVALS[id].name} is your friend!`
+export const FRIENDS = FRIEND_ORDER

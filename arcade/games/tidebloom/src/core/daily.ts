@@ -12,6 +12,7 @@
 // into steps so it can run between frames.
 
 import { Board, BUD, SLEEPER } from "./board.ts"
+import { DAILY_GLOW, GLOW } from "./creatures.ts"
 import { Game, type Goal, type Setup, wildSpecies } from "./game.ts"
 import { shellsByLines } from "./levels.ts"
 import { carefulMove } from "./players.ts"
@@ -54,9 +55,12 @@ export function dailySetup(date: string, seed: number): Setup {
   }
   const extras = WEEK[dayOfWeek(date)] ?? []
   const friends = 3
+  // Now and then a day's friend shimmers. Drawn apart, so the pool itself is as it always was for its seed.
+  const glows = new Rng(hashSeed(`tidebloom:shimmer:${seed}`))
   for (let k = 0; k < friends; k++) {
     const c = take()
-    board.setUnder(c.x, c.y, SLEEPER, wildSpecies(rng))
+    const who = wildSpecies(rng)
+    board.setUnder(c.x, c.y, SLEEPER, glows.next() < DAILY_GLOW ? who + GLOW : who)
   }
   if (extras.includes("bloom")) for (let k = 0; k < 2; k++) {
     const c = take()
@@ -81,6 +85,11 @@ export function dailySetup(date: string, seed: number): Setup {
   if (board.crusts() > 0) goals.push({ kind: "crust", need: board.crusts() })
   if (board.kelpCells() > 0) goals.push({ kind: "kelp", need: board.kelpCells() })
   return { mode: "daily", board, goals, budget: null, pool: POOLS.full, seed: seed ^ 0x5bd1e995, puffer: 0.08 }
+}
+
+/** A day's pool from what was found for it: a pool kept for later opens whatever today is. */
+export function dailyFrom(date: string, seed: number, par: number): Daily {
+  return { date, seed, par, setup: () => ({ ...dailySetup(date, seed), budget: dailyLine(par) }) }
 }
 
 /** The steps of finding today's pool: call `step()` until it returns a Daily. */
@@ -113,7 +122,7 @@ export function dailyMaker(date: string): { step: () => Daily | null } {
       } else if (!m || game.over || game.moves >= MAX_MOVES) next()
       if (best && (proven >= 3 || attempt >= 16)) {
         const { seed: chosen, par } = best
-        return { date, seed: chosen, par, setup: () => ({ ...dailySetup(date, chosen), budget: dailyLine(par) }) }
+        return dailyFrom(date, chosen, par)
       }
       return null
     },

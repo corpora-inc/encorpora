@@ -4,9 +4,9 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 
 import { autopilot } from "./autopilot.ts"
-import { type Action, HALF_D } from "./physics.ts"
-import { BIOME_LEN } from "./track.ts"
-import { FLY_Y, NEAR_BONUS, World, type WorldEvent } from "./world.ts"
+import { type Action, HALF_D, type Obstacle } from "./physics.ts"
+import { BIOME_LEN, type Form, FORMS } from "./track.ts"
+import { CHAIN, FLY_Y, FOLDS, LONG_FROM, NEAR_BONUS, waysOf, World, type WorldEvent } from "./world.ts"
 
 const FRAME = 1 / 60
 const ALL = ["jump", "slide", "lane"] as const
@@ -208,7 +208,7 @@ test("gold doubles stars; the fan pulls them in", () => {
   assert.ok(pulled > 0, "stars from another lane came to it")
 })
 
-test("a new land every 650 m", () => {
+test("a new land every 400 m", () => {
   const world = new World({ seed: 7, learned: [...ALL], invincible: true })
   const seen = until(world, (w) => w.distance > BIOME_LEN + 10, 200)
   const lands = seen.filter((e) => e.type === "biome")
@@ -230,7 +230,7 @@ test("the same seed and the same moves make the same run", () => {
 })
 
 test("the stress load cannot end, keeps every effect on, and starts deep in", () => {
-  const world = new World({ seed: 99, stress: true, from: BIOME_LEN * 4 + 40 })
+  const world = new World({ seed: 99, stress: true, from: BIOME_LEN * 9 + 40 })
   assert.equal(world.biomeIndex, 4)
   for (let i = 0; i < 60 * 30; i++) {
     const a = autopilot(world)
@@ -241,4 +241,183 @@ test("the stress load cannot end, keeps every effect on, and starts deep in", ()
   assert.equal(world.status, "running")
   assert.ok(world.power.fan > 0 && world.power.gold > 0)
   assert.ok(world.speed > 18)
+})
+
+/** Run to a sheet, steering by the autopilot. */
+function toSheet(form: Form, seed = 5): World {
+  const world = new World({ seed, learned: [...ALL], forms: [form] })
+  for (let i = 0; i < 60 * 60 && !world.folding; i++) {
+    const a = autopilot(world)
+    if (a) world.input(a)
+    world.update(FRAME)
+  }
+  assert.equal(world.folding?.form, form)
+  world.drain()
+  return world
+}
+
+test("a sheet across the road waits to be folded: wrong swipes do nothing, the right ones make the shape", () => {
+  for (const form of FORMS) {
+    const world = toSheet(form)
+    const at = world.distance
+    frames(world, 20)
+    assert.equal(world.distance, at, "no hurry")
+    for (const want of world.folding?.ways ?? []) {
+      for (const wrong of ["left", "right", "jump", "slide"] as const) if (wrong !== want) world.input(wrong)
+      assert.equal(world.folding?.want, want)
+      world.input(want)
+    }
+    assert.equal(world.folding, null)
+    assert.equal(world.form, form)
+    assert.equal(world.counts.folds, 1)
+    const seen = frames(world, 0.5)
+    assert.equal(world.status, "running")
+    assert.ok(!seen.some((e) => e.type === "crash"))
+  }
+})
+
+test("nobody can miss a sheet: it hangs across every lane", () => {
+  for (const move of [null, "left", "right"] as const) {
+    const world = new World({ seed: 3, learned: [...ALL], forms: ["plane"] })
+    world.track.extend(400)
+    const sheet = world.track.sheets[0]
+    assert.ok(sheet)
+    world.runner.z = sheet.z - 4
+    if (move) world.input(move)
+    frames(world, 0.6)
+    assert.ok(world.folding, String(move))
+  }
+})
+
+test("the boat sails through what is low, the hopper springs off anything, and either takes a knock for the runner", () => {
+  const at = (form: "boat" | "hopper", kind: Obstacle["kind"], up: boolean) => {
+    const world = new World({ seed: 1, learned: [...ALL] })
+    world.track.extend(600)
+    const o = world.track.obstacles.find((x) => x.kind === kind && x.z > 60)
+    assert.ok(o, kind)
+    world.power[form] = 5
+    const r = world.runner
+    r.lane = o.lane
+    r.x = (o.lane - 1) * 2
+    r.z = o.z - 1.2
+    if (up) {
+      r.y = 2
+      r.grounded = false
+    }
+    return { world, seen: frames(world, 0.35) }
+  }
+  const boat = at("boat", "hedge", false)
+  assert.ok(boat.seen.some((e) => e.type === "smash"))
+  assert.ok(boat.world.power.boat > 0)
+  const hopper = at("hopper", "wall", true)
+  assert.ok(hopper.seen.some((e) => e.type === "boing"))
+  const knock = at("boat", "wall", false)
+  assert.equal(knock.world.status, "running")
+  assert.equal(knock.world.power.boat, 0)
+  assert.ok(knock.world.ghost > 0.5)
+})
+
+test("a hopper's leap clears the tallest wall", () => {
+  const world = new World({ seed: 1, learned: [...ALL] })
+  world.power.hopper = 9
+  world.input("jump")
+  let top = 0
+  for (let i = 0; i < 90; i++) {
+    world.update(FRAME)
+    top = Math.max(top, world.runner.y)
+  }
+  assert.ok(top > 3.2, `${top.toFixed(2)} m`)
+})
+
+test("safety never runs out inside something", () => {
+  let inside = 0
+  for (let seed = 1; seed <= 150; seed++) {
+    const world = new World({ seed, learned: [...ALL] })
+    until(world, (w) => w.status === "crashed", 60)
+    world.revive()
+    until(world, (w) => w.ghost === 0, 12)
+    frames(world, 0.1)
+    if (world.status === "crashed") inside++
+  }
+  assert.equal(inside, 0)
+})
+
+test("a row of stars is one with no gap: a pause between begins it again", () => {
+  const world = new World({ seed: 2, learned: [...ALL] })
+  frames(world, 4)
+  const first = world.counts.streak
+  assert.ok(first > 5)
+  frames(world, CHAIN + 0.2)
+  world.track.stars.length = 0
+  world.runner.z += 0
+  world.track.stars.push({ z: world.runner.z + 1, lane: world.runner.lane, y: world.runner.y + 0.9, taken: false })
+  frames(world, 0.05)
+  assert.ok(world.counts.streak <= first + 1)
+})
+
+test("lands: the road begins where it is told, goes on in order, and comes round", () => {
+  const world = new World({ seed: 7, learned: [...ALL], invincible: true, lands: [0, 1, 2, 3, 4, 5], startLand: 4 })
+  assert.equal(world.biomeIndex, 4)
+  const seen = until(world, (w) => w.counts.gates === 3, 300).filter((e) => e.type === "biome")
+  assert.deepEqual(
+    seen.map((e) => e.type === "biome" && e.index),
+    [5, 0, 1],
+  )
+  assert.equal(world.counts.seen, 0b110011)
+})
+
+test("after the host's pause time comes back over most of a second", () => {
+  const world = new World({ seed: 2, learned: [...ALL] })
+  frames(world, 1)
+  world.wake()
+  const at = world.distance
+  frames(world, 0.4)
+  assert.ok(world.distance - at < world.speed * 0.25, "gently at first")
+  frames(world, 1.6)
+  assert.equal(world.timeScale, 1)
+})
+
+test("flying over walls and rolling things is not slipping past them", () => {
+  const world = new World({ seed: 6, headStart: true, learned: [...ALL] })
+  for (let i = 0; i < 60 * 7 && world.flying; i++) {
+    if (i % 14 === 0) world.input(i % 28 === 0 ? "left" : "right")
+    world.update(FRAME)
+  }
+  assert.equal(world.counts.near, 0)
+  assert.equal(world.counts.carts, 0)
+})
+
+test("sheets fold in many ways, two swipes at first and three as well once a child has folded many", () => {
+  const met = (folded: number) => {
+    const ways = new Set<string>()
+    for (const form of FORMS) for (let i = 0; i < 300; i++) ways.add(`${form}: ${waysOf({ z: 150 + i * 1.7, form, taken: false }, folded).join(" ")}`)
+    return ways
+  }
+  const first = met(0)
+  assert.ok([...first].every((w) => w.split(" ").length === 3), "a shape and two swipes")
+  const count = (kind: "short" | "long") => FORMS.reduce((n, form) => n + FOLDS[form][kind].length, 0)
+  assert.equal(first.size, count("short"))
+  assert.equal(met(LONG_FROM).size, count("short") + count("long"))
+  // No crease follows itself: each swipe is a new one to look for.
+  for (const w of met(LONG_FROM)) {
+    const ways = w.split(" ").slice(1)
+    for (let i = 1; i < ways.length; i++) assert.notEqual(ways[i], ways[i - 1])
+  }
+})
+
+test("the newest move wins: one that could not happen never comes back to undo it", () => {
+  const edge = new World({ seed: 1, learned: [...ALL] })
+  edge.input("right")
+  frames(edge, 0.3)
+  edge.input("right")
+  edge.input("left")
+  frames(edge, 0.5)
+  assert.equal(edge.runner.lane, 1, "right at the edge, then left: it stays left")
+  const air = new World({ seed: 1, learned: [...ALL] })
+  air.input("jump")
+  until(air, (w) => w.runner.vy < 0 && w.runner.y < 0.4)
+  air.input("jump")
+  air.input("slide")
+  const seen = frames(air, 0.3)
+  assert.equal(seen.filter((e) => e.type === "jump").length, 0, "the slide stands")
 })

@@ -2,10 +2,11 @@
 // and the quiet difficulty. Pure: a save in, a save and its news out.
 
 import { type Goal, goalMet, type RoundLog } from "./goals.ts"
-import type { ModeId, RivalRecord, SaveData } from "./save.ts"
+import { CUP_PENNANT, pennants } from "./cup.ts"
+import { FRIEND_ORDER, type FriendId, type ModeId, type RivalRecord, type SaveData } from "./save.ts"
 import { ARENA_ORDER, type ArenaId } from "./sim/arenas.ts"
-import { type CastId, RIVAL_ORDER } from "./sim/cast.ts"
-import { type Critter, PERKS, type Perk, placeOf, score, type State } from "./sim/sim.ts"
+import { type CastId, RIVAL_ORDER, RIVALS } from "./sim/cast.ts"
+import { type Critter, PERKS, type Perk, placeOf, score, type State, teamScores } from "./sim/sim.ts"
 import { bitCount, haveKeys, ITEMS, itemKey } from "./wardrobe.ts"
 
 // ─── What opens when ─────────────────────────────────────────────────────────
@@ -13,7 +14,7 @@ import { bitCount, haveKeys, ITEMS, itemKey } from "./wardrobe.ts"
 /** Rounds finished before each arena opens. */
 export const ARENA_AFTER: Record<ArenaId, number> = { green: 0, bloom: 2, pond: 4, clouds: 7, factory: 10 }
 /** Rounds finished before each mode opens. */
-export const MODE_AFTER: Record<ModeId, number> = { scramble: 1, daily: 2, buddies: 3, boss: 6, splash: 9 }
+export const MODE_AFTER: Record<ModeId, number> = { scramble: 1, daily: 2, buddies: 3, boss: 6, splash: 9, duel: 30, cup: 51 }
 /** Rounds finished before each rival joins. */
 export const RIVAL_AFTER: Record<string, number> = { gobbo: 0, fizz: 1, bonko: 2, clank: 4, zigzag: 6, gloop: 9, snoot: 13 }
 /** Stars before each perk opens. */
@@ -21,8 +22,11 @@ export const PERK_AFTER: Record<Perk, number> = { sticky: 0, zoomies: 0, bigbonk
 
 /**
  * After the last arena opens (round 11), the rounds keep changing: something
- * new to meet at least every three rounds through round 30. Rounds finished
- * before each opens; the round after is the first to have it.
+ * new to meet at least every three rounds through round 100. Rounds finished
+ * before each opens; the round after is the first to have it. To round 30 the
+ * rivals learn tricks and the rounds get happenings; from round 31 each rival
+ * in turn asks for a duel, and between the duels come twists, new layouts and
+ * the Jam Cup, which has no end.
  */
 export type LaterId =
   | "rain"
@@ -39,7 +43,20 @@ export type LaterId =
   | "breezy"
   | "trick-gloop"
   | "trick-snoot"
+  | `duel-${FriendId}`
+  | `twist-${TwistId}`
+  | `golden-${string}`
+  | "layouts3"
+  | "head"
+  | "wob3"
+  | "full"
+  | "shower"
+  | "pairs"
 
+/** Twists that come to ordinary rounds one by one. */
+export type TwistId = "giant" | "moon" | "slick" | "quick" | "rain" | "tiny" | "gold" | "steady"
+
+const GOLDEN_AFTER = [96, 104, 112, 122, 134, 148, 164]
 export const LATER: readonly { readonly id: LaterId; readonly after: number; readonly name: string }[] = [
   { id: "rain", after: 11, name: "Jelly rain" },
   { id: "trick-gobbo", after: 12, name: "Gobbo's slurp" },
@@ -56,7 +73,42 @@ export const LATER: readonly { readonly id: LaterId; readonly after: number; rea
   { id: "breezy", after: 25, name: "Breezy days" },
   { id: "trick-gloop", after: 27, name: "Gloop's jam" },
   { id: "trick-snoot", after: 29, name: "Snoot's swipe" },
+  { id: "duel-gobbo", after: 30, name: "Gobbo's duel" },
+  { id: "twist-giant", after: 33, name: "Giants" },
+  { id: "duel-fizz", after: 36, name: "Fizz's duel" },
+  { id: "layouts3", after: 39, name: "Third layouts" },
+  { id: "duel-bonko", after: 42, name: "Bonko's duel" },
+  { id: "twist-moon", after: 45, name: "Moon day" },
+  { id: "duel-clank", after: 48, name: "Clank's duel" },
+  // After 51: the Jam Cup (MODE_AFTER).
+  { id: "duel-zigzag", after: 54, name: "Zigzag's duel" },
+  { id: "twist-slick", after: 57, name: "Slippery day" },
+  { id: "duel-gloop", after: 60, name: "Gloop's duel" },
+  { id: "head", after: 63, name: "Head start" },
+  { id: "duel-snoot", after: 66, name: "Snoot's duel" },
+  { id: "wob3", after: 69, name: "Big Wob's gold tower" },
+  { id: "twist-quick", after: 72, name: "Quick bonks" },
+  { id: "full", after: 75, name: "Full house" },
+  { id: "twist-rain", after: 78, name: "Jelly storm" },
+  { id: "shower", after: 81, name: "Gold shower" },
+  { id: "twist-gold", after: 84, name: "Gold rain" },
+  { id: "duel-wob", after: 87, name: "Big Wob's duel" },
+  { id: "twist-tiny", after: 90, name: "Tiny day" },
+  { id: "pairs", after: 93, name: "Two twists at once" },
+  { id: "twist-steady", after: 99, name: "Steady towers" },
+  // And a golden day for each rival in turn, further and further apart.
+  ...RIVAL_ORDER.map((id, i) => ({ id: `golden-${id}` as const, after: GOLDEN_AFTER[i] ?? 999, name: `Golden ${RIVALS[id].name}` })),
 ]
+
+/** The twists open to this child, oldest first. */
+export const twistsOpen = (save: SaveData): TwistId[] => LATER.filter((l) => l.id.startsWith("twist-") && laterOpen(save, l.id)).map((l) => l.id.slice(6) as TwistId)
+
+// ─── Friends ─────────────────────────────────────────────────────────────────
+
+export const isFriend = (save: SaveData, id: string) => (save.friends & (1 << (FRIEND_ORDER as readonly string[]).indexOf(id))) !== 0 && (FRIEND_ORDER as readonly string[]).includes(id)
+export const friendCount = (save: SaveData) => bitCount(save.friends)
+/** Rivals whose duel is open and not yet won. */
+export const duelsOpen = (save: SaveData): FriendId[] => FRIEND_ORDER.filter((id) => laterOpen(save, `duel-${id}`) && !isFriend(save, id))
 
 const LATER_AFTER = new Map(LATER.map((l) => [l.id, l.after]))
 export const laterOpen = (save: SaveData, id: LaterId) => save.rounds >= (LATER_AFTER.get(id) ?? 99)
@@ -116,13 +168,16 @@ export type TrophyId =
   | "comeback"
   | "stars"
   | "pip"
+  | "friend"
+  | "friends"
+  | "cup"
 
 export const TROPHIES: readonly { readonly id: TrophyId; readonly name: string; readonly how: string }[] = [
   { id: "first-win", name: "First win", how: "Win a round" },
   { id: "hat-trick", name: "Hat trick", how: "Win 3 rounds in a row" },
   { id: "pinner", name: "Pinner", how: "Pin 10 towers" },
   { id: "tall", name: "Tall order", how: "Carry 25 at once" },
-  { id: "sky-high", name: "Sky high", how: "Carry 40 at once" },
+  { id: "sky-high", name: "Sky high", how: "Carry 75 at once" },
   { id: "gold-rush", name: "Gold rush", how: "Grab 20 gold jellies" },
   { id: "every-arena", name: "Globetrotter", how: "Win in every arena" },
   { id: "buddies", name: "Team jam", how: "Win a Buddies round" },
@@ -135,6 +190,9 @@ export const TROPHIES: readonly { readonly id: TrophyId; readonly name: string; 
   { id: "comeback", name: "Comeback", how: "Win from last at half time" },
   { id: "stars", name: "Starry", how: "Earn 60 stars" },
   { id: "pip", name: "Moonlit", how: "Beat Pip in the daily" },
+  { id: "friend", name: "New friend", how: "Win a rival's duel" },
+  { id: "friends", name: "Friends with all", how: "Win every duel" },
+  { id: "cup", name: "Cup hero", how: "Win 9 Jam Cup rounds" },
 ]
 
 export const trophyBit = (id: TrophyId) => 1 << TROPHIES.findIndex((t) => t.id === id)
@@ -175,15 +233,43 @@ export type News = {
   readonly ranks: readonly { readonly rival: CastId; readonly rank: number }[]
   readonly trophies: readonly TrophyId[]
   readonly opened: readonly { readonly kind: "arena" | "mode" | "rival" | "perk" | "item" | "later"; readonly id: string }[]
+  /** The rival who became a friend this round. */
+  readonly friend: FriendId | null
+  /** A new pennant from the Jam Cup: its number, or 0. */
+  readonly pennant: number
+  /** How near it was: the best other score (or Big Wob's, or the other team's) beside the child's. */
+  readonly rival: number
+  readonly mine: number
   readonly dailyBest: boolean
   readonly bestScore: boolean
+}
+
+/** In `seen`: the child has heard that duels and the cup are there (bits 1 and 2 are the first round's hints). */
+const TOLD_LATE = 4
+
+/** Modes in the order they open (a duel is announced by its rival, not as a mode). */
+const MODES_IN_ORDER = ["scramble", "daily", "buddies", "boss", "splash", "cup"] as const
+
+/** The best score against the child: a rival's, Big Wob's or the other team's; and the child's side's own. */
+function gapOf(state: State, me: Critter): { rival: number; mine: number } {
+  if (state.cfg.mode === "buddies") {
+    let rival = 0
+    let mine = 0
+    for (const [team, s] of teamScores(state)) {
+      if (team === me.team) mine = s
+      else rival = Math.max(rival, s)
+    }
+    return { rival, mine }
+  }
+  const foes = state.cs.filter((c) => c.team !== me.team && (state.cfg.mode !== "boss" || c.boss))
+  return { rival: foes.reduce((n, c) => Math.max(n, score(c)), 0), mine: score(me) }
 }
 
 /** Keep a finished round in the save. Returns what is new, for the results card. */
 export function recordRound(save: SaveData, summary: RoundSummary, owned: ReadonlySet<string> = new Set()): News {
   const { state, log, child } = summary
   const me = state.cs[child] as Critter
-  const team = summary.mode === "buddies" || summary.mode === "boss" || (summary.mode === "daily" && state.cfg.mode === "buddies")
+  const team = state.cfg.mode === "buddies" || state.cfg.mode === "boss"
   const place = placeOf(state, child)
   const of = team ? 2 : state.cs.length
   const won = place === 1
@@ -191,7 +277,7 @@ export function recordRound(save: SaveData, summary: RoundSummary, owned: Readon
 
   const before = {
     arenas: ARENA_ORDER.filter((a) => arenaOpen(save, a)),
-    modes: (["scramble", "daily", "buddies", "boss", "splash"] as const).filter((m) => modeOpen(save, m)),
+    modes: MODES_IN_ORDER.filter((m) => modeOpen(save, m)),
     rivals: rivalsMet(save),
     perks: PERKS.filter((p) => perkOpen(save, p)),
     items: haveKeys(save, owned),
@@ -211,10 +297,10 @@ export function recordRound(save: SaveData, summary: RoundSummary, owned: Readon
   } else save.streak = 0
 
   // The quiet difficulty: up after a win, down after a loss, a little either way in between.
-  if (summary.mode !== "first") {
+  if (summary.mode !== "first" && summary.mode !== "duel") {
     const last = place === of && !team
     // A win counts for less as the child gets better, so a strong child still wins about half.
-    const delta = won ? Math.round(85 - 45 * (save.skill / 1000)) : last ? -55 : place === 2 && of > 3 ? -20 : -40
+    const delta = won ? Math.round(75 - 45 * (save.skill / 1000)) : last ? -75 : place === 2 && of > 3 ? -35 : -58
     save.skill = Math.max(0, Math.min(1000, save.skill + delta))
   }
 
@@ -266,7 +352,8 @@ export function recordRound(save: SaveData, summary: RoundSummary, owned: Readon
   t.golds += me.st.golds
   t.steals += me.st.steals
   t.splashed += me.st.splashed
-  t.best = Math.max(t.best, me.st.best)
+  // The lesson is made for a tall tower: records start after it.
+  if (summary.mode !== "first") t.best = Math.max(t.best, me.st.best)
   let dailyBest = false
   if (summary.mode === "daily" && summary.day) {
     if (save.daily.day !== summary.day) {
@@ -281,6 +368,27 @@ export function recordRound(save: SaveData, summary: RoundSummary, owned: Readon
   }
   save.sinceCrate += 1
 
+  // A duel: won, a friend for good; lost, the rival waits and the next is a little kinder.
+  let friend: FriendId | null = null
+  if (summary.mode === "duel") {
+    const foe = state.cs.find((c) => c.id !== child)?.cast as FriendId | undefined
+    if (foe && (FRIEND_ORDER as readonly string[]).includes(foe)) {
+      if (won && !isFriend(save, foe)) {
+        save.friends |= 1 << FRIEND_ORDER.indexOf(foe)
+        friend = foe
+      } else if (!won) save.duels[foe] = { t: (save.duels[foe]?.t ?? 0) + 1, at: save.rounds }
+    }
+  }
+  // The Jam Cup: a rung up, or the same rung again.
+  let pennant = 0
+  if (summary.mode === "cup") {
+    if (won) {
+      save.cup += 1
+      save.cupTry = 0
+      if (save.cup % CUP_PENNANT === 0) pennant = pennants(save)
+    } else save.cupTry += 1
+  }
+
   // Trophies.
   const got: TrophyId[] = []
   const award = (id: TrophyId, yes: boolean) => {
@@ -293,12 +401,12 @@ export function recordRound(save: SaveData, summary: RoundSummary, owned: Readon
   award("hat-trick", save.streak >= 3)
   award("pinner", t.pins >= 10)
   award("tall", t.best >= 25)
-  award("sky-high", t.best >= 40)
+  award("sky-high", t.best >= 75)
   award("gold-rush", t.golds >= 20)
   award("every-arena", ARENA_ORDER.every((id) => (save.arenas[id]?.w ?? 0) > 0))
-  award("buddies", won && (summary.mode === "buddies" || (summary.mode === "daily" && state.cfg.mode === "buddies")))
-  award("wob", won && summary.mode === "boss")
-  award("last-in", won && summary.mode === "splash")
+  award("buddies", won && state.cfg.mode === "buddies")
+  award("wob", won && state.cfg.mode === "boss")
+  award("last-in", won && state.cfg.mode === "splash")
   award("daily", save.daily.days.length >= 3)
   award("book-half", bookStamps(save) * 2 >= BOOK_SIZE)
   award("book-full", bookStamps(save) >= BOOK_SIZE)
@@ -306,17 +414,27 @@ export function recordRound(save: SaveData, summary: RoundSummary, owned: Readon
   award("comeback", won && log.halfPlace > 0 && log.halfPlace === log.halfOf && log.halfOf > 1)
   award("stars", save.stars >= 60)
   const pip = state.cs.find((c) => c.cast === "pip")
+  award("friend", friendCount(save) >= 1)
+  award("friends", friendCount(save) >= FRIEND_ORDER.length)
+  award("cup", save.cup >= 9)
   award("pip", pip !== undefined && pip.team !== me.team && (team ? won : placeOf(state, pip.id) > place))
 
   // What opened.
   const opened: { kind: "arena" | "mode" | "rival" | "perk" | "item" | "later"; id: string }[] = []
   for (const l of LATER) if (laterOpen(save, l.id) && !before.later.includes(l.id)) opened.push({ kind: "later", id: l.id })
   for (const id of ARENA_ORDER) if (arenaOpen(save, id) && !before.arenas.includes(id)) opened.push({ kind: "arena", id })
-  for (const id of ["scramble", "daily", "buddies", "boss", "splash"] as const) if (modeOpen(save, id) && !before.modes.includes(id)) opened.push({ kind: "mode", id })
+  for (const id of MODES_IN_ORDER) if (modeOpen(save, id) && !before.modes.includes(id)) opened.push({ kind: "mode", id })
   for (const id of rivalsMet(save)) if (!before.rivals.includes(id)) opened.push({ kind: "rival", id })
   for (const id of PERKS) if (perkOpen(save, id) && !before.perks.includes(id)) opened.push({ kind: "perk", id })
+  // A save from before friends and the cup, already past where they open: told once, on its next card.
+  if (laterOpen(save, "duel-gobbo") && (save.seen & TOLD_LATE) === 0) {
+    save.seen |= TOLD_LATE
+    const waiting = duelsOpen(save)[0]
+    if (waiting && !opened.some((o) => o.id.startsWith("duel-"))) opened.unshift({ kind: "later", id: `duel-${waiting}` })
+    if (before.modes.includes("cup") && save.cup === 0) opened.unshift({ kind: "mode", id: "cup" })
+  }
   const now = haveKeys(save, owned)
   for (const item of ITEMS) if (now.has(itemKey(item)) && !before.items.has(itemKey(item))) opened.push({ kind: "item", id: itemKey(item) })
 
-  return { place, of, won, score: mine, goals, stars, beaten, stamps, ranks, trophies: got, opened, dailyBest, bestScore }
+  return { place, of, won, score: mine, goals, stars, beaten, stamps, ranks, trophies: got, opened, dailyBest, bestScore, friend, pennant, ...gapOf(state, me) }
 }

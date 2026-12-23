@@ -89,6 +89,9 @@ export class Renderer {
   private stainB!: Target
 
   private floatOk = false
+  private sent: WebGLSync | null = null
+  /** The arcade's floor as one wash. */
+  plainFloor = false
   bloomOctaves = 2
   stainEnabled = true
 
@@ -247,6 +250,29 @@ void main(){ vec3 c = texture(u_tex, v_uv).rgb; o_col = vec4(c, 1.0); }`)
     gl.bindFramebuffer(gl.FRAMEBUFFER, null)
   }
 
+  /**
+   * Whether the last frame is still being drawn. Without asking, a machine that
+   * draws slower than it is told to queues frame after frame, and everything
+   * after waits for all of them: a pause, a picture, a touch.
+   */
+  busy(): boolean {
+    const gl = this.gl
+    if (!this.sent) return false
+    const s = gl.clientWaitSync(this.sent, 0, 0)
+    if (s === gl.TIMEOUT_EXPIRED) return true
+    gl.deleteSync(this.sent)
+    this.sent = null
+    return false
+  }
+
+  /** Mark the end of a frame, for `busy`. */
+  send(): void {
+    const gl = this.gl
+    if (this.sent) gl.deleteSync(this.sent)
+    this.sent = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0)
+    gl.flush()
+  }
+
   /* ------------------------------------------------------------- writing */
 
   beginFrame(camX: number, camY: number, halfW: number, halfH: number): void {
@@ -367,6 +393,10 @@ void main(){ vec3 c = texture(u_tex, v_uv).rgb; o_col = vec4(c, 1.0); }`)
     bloom: number
     /** 0 the abyss, 1 the shallows. Omitted: the abyss. */
     light?: number
+    /** The arcade's water: which one, and its two colours. Omitted: the lattice. */
+    water?: { readonly index: number; readonly deep: readonly [number, number, number]; readonly glow: readonly [number, number, number] }
+    /** 1: dark but for the light in the middle of the view. */
+    dark?: number
   }): void {
     const gl = this.gl
     const camVec = [this.camX, this.camY, 1 / this.halfW, 1 / this.halfH] as const
@@ -406,6 +436,13 @@ void main(){ vec3 c = texture(u_tex, v_uv).rgb; o_col = vec4(c, 1.0); }`)
     gl.uniform1f(this.u(this.pAbyss, "u_intensity"), opts.intensity)
     gl.uniform1f(this.u(this.pAbyss, "u_scale"), (this.halfW * 2) / this.w)
     gl.uniform1f(this.u(this.pAbyss, "u_light"), opts.light ?? 0)
+    const w = opts.water
+    gl.uniform1f(this.u(this.pAbyss, "u_water"), w ? w.index : -1)
+    gl.uniform1f(this.u(this.pAbyss, "u_plain"), this.plainFloor ? 1 : 0)
+    if (w) {
+      gl.uniform3f(this.u(this.pAbyss, "u_deep"), w.deep[0], w.deep[1], w.deep[2])
+      gl.uniform3f(this.u(this.pAbyss, "u_glow"), w.glow[0], w.glow[1], w.glow[2])
+    }
     this.fsPass(this.pAbyss, this.scene)
 
     /* --- 3. stain into the scene ---------------------------------------- */
@@ -418,8 +455,9 @@ void main(){ vec3 c = texture(u_tex, v_uv).rgb; o_col = vec4(c, 1.0); }`)
     }
 
     /* --- 4. sprites ------------------------------------------------------ */
+    // Light adds and says so with an alpha of 0; a creature covers what is behind it.
     gl.enable(gl.BLEND)
-    gl.blendFunc(gl.ONE, gl.ONE)
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.scene.fb)
     gl.viewport(0, 0, this.scene.w, this.scene.h)
     if (this.spriteN > 0) {
@@ -432,6 +470,7 @@ void main(){ vec3 c = texture(u_tex, v_uv).rgb; o_col = vec4(c, 1.0); }`)
     }
 
     /* --- 5. glyphs ------------------------------------------------------- */
+    gl.blendFunc(gl.ONE, gl.ONE)
     if (this.glyphN > 0) {
       gl.useProgram(this.pGlyph)
       gl.uniform4f(this.u(this.pGlyph, "u_cam"), camVec[0], camVec[1], camVec[2], camVec[3])
@@ -449,7 +488,8 @@ void main(){ vec3 c = texture(u_tex, v_uv).rgb; o_col = vec4(c, 1.0); }`)
     if (this.bloomOctaves >= 1) {
       gl.useProgram(this.pBright)
       this.bindTex(this.pBright, "u_tex", this.scene.tex, 0)
-      gl.uniform1f(this.u(this.pBright, "u_threshold"), 0.42)
+      // The arcade's creatures are painted, not lit: only its lights bloom, or faces wash out.
+      gl.uniform1f(this.u(this.pBright, "u_threshold"), opts.water ? 0.95 : 0.42)
       this.fsPass(this.pBright, this.b0)
 
       gl.useProgram(this.pBlur)
@@ -489,8 +529,57 @@ void main(){ vec3 c = texture(u_tex, v_uv).rgb; o_col = vec4(c, 1.0); }`)
     gl.uniform4f(this.u(P, "u_flash"), opts.flashR, opts.flashG, opts.flashB, opts.flashA)
     gl.uniform1f(this.u(P, "u_time"), opts.time)
     gl.uniform1f(this.u(P, "u_desat"), opts.desat)
+    gl.uniform2f(this.u(P, "u_dark"), opts.dark ?? 0, this.halfW / this.halfH)
     this.fsPass(P, null)
     gl.bindVertexArray(null)
+  }
+
+  /**
+   * One creature on its own small canvas, for a page to show. Drawn by the
+   * sprite shader itself, so the book and the sea can never disagree.
+   */
+  portrait(shape: number, col: readonly [number, number, number] | readonly number[], px: number): HTMLCanvasElement | null {
+    const gl = this.gl
+    const canvas = document.createElement("canvas")
+    canvas.width = px
+    canvas.height = px
+    const page = canvas.getContext("2d")
+    if (!page) return null
+    const tex = gl.createTexture()!
+    gl.activeTexture(gl.TEXTURE0)
+    gl.bindTexture(gl.TEXTURE_2D, tex)
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, px, px, 0, gl.RGBA, gl.UNSIGNED_BYTE, null)
+    const fb = gl.createFramebuffer()!
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fb)
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0)
+    gl.viewport(0, 0, px, px)
+    gl.disable(gl.BLEND)
+    gl.clearColor(0, 0, 0, 0)
+    gl.clear(gl.COLOR_BUFFER_BIT)
+    gl.useProgram(this.pSprite)
+    gl.uniform4f(this.u(this.pSprite, "u_cam"), 0, 0, 1, 1)
+    gl.bindVertexArray(this.vaoSprite)
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.vboSprite)
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, new Float32Array([0, 0, 0.94, 0.94, 0, col[0] as number, col[1] as number, col[2] as number, 1, shape, 0.6, 0]))
+    gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, 1)
+    const data = new Uint8Array(px * px * 4)
+    gl.readPixels(0, 0, px, px, gl.RGBA, gl.UNSIGNED_BYTE, data)
+    gl.bindVertexArray(null)
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null)
+    gl.deleteFramebuffer(fb)
+    gl.deleteTexture(tex)
+    const image = page.createImageData(px, px)
+    for (let y = 0; y < px; y++) {
+      for (let x = 0; x < px; x++) {
+        const from = ((px - 1 - y) * px + x) * 4
+        const to = (y * px + x) * 4
+        const a = data[from + 3] as number
+        for (let k = 0; k < 3; k++) image.data[to + k] = a === 0 ? 0 : Math.min(255, ((data[from + k] as number) * 255) / a)
+        image.data[to + 3] = a
+      }
+    }
+    page.putImageData(image, 0, 0)
+    return canvas
   }
 
   clearStain(): void {

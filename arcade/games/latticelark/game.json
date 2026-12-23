@@ -1,0 +1,147 @@
+{
+  "schema": 1,
+  "id": "latticelark",
+  "version": "0.1.0",
+  "title": "Latticelark",
+  "pitch": {
+    "child": "Fill the garden lattice and teach a lark its song, one flower at a time!",
+    "adult": "Sudoku in 4x4, 6x6 and 9x9. Every puzzle has one solution and an honest strength; hints teach the next step. Daily puzzles, four patterns, a garden to grow."
+  },
+  "play": "endless",
+  "categories": [
+    "puzzle",
+    "calm",
+    "strategy"
+  ],
+  "bands": [
+    "k-2",
+    "3-5",
+    "6-8",
+    "9-12"
+  ],
+  "math": false,
+  "contentNotes": [],
+  "roundSeconds": 300,
+  "inputs": {
+    "touch": true,
+    "mouse": true,
+    "keyboard": true
+  },
+  "saves": true,
+  "multiplayer": "none",
+  "stage": "internal",
+  "orientation": "any",
+  "problems": [
+    "chest"
+  ],
+  "skus": {
+    "bird-wren": {
+      "price": 120
+    },
+    "bird-finch": {
+      "price": 200
+    },
+    "bird-kingfisher": {
+      "price": 300
+    },
+    "bird-owl": {
+      "price": 350
+    },
+    "bird-hummingbird": {
+      "price": 450
+    },
+    "bird-nightingale": {
+      "price": 600
+    },
+    "bird-sunbird": {
+      "price": 900
+    },
+    "garden-orchard": {
+      "price": 150
+    },
+    "garden-glasshouse": {
+      "price": 200
+    },
+    "garden-frost": {
+      "price": 300
+    },
+    "garden-lantern": {
+      "price": 450
+    },
+    "garden-rose": {
+      "price": 600
+    },
+    "pics-fruit": {
+      "price": 100
+    },
+    "pics-bugs": {
+      "price": 180
+    },
+    "pics-night": {
+      "price": 250
+    },
+    "pattern-cross": {
+      "price": 150
+    },
+    "pattern-patch": {
+      "price": 250
+    },
+    "pattern-panes": {
+      "price": 400
+    }
+  },
+  "awards": {},
+  "events": {
+    "puzzle-finished": {
+      "size": {
+        "type": "integer",
+        "min": 4,
+        "max": 9
+      },
+      "pattern": {
+        "type": "enum",
+        "values": [
+          "plain",
+          "cross",
+          "patch",
+          "panes"
+        ]
+      },
+      "strength": {
+        "type": "integer",
+        "min": 1,
+        "max": 5
+      },
+      "helped": {
+        "type": "integer",
+        "min": 0,
+        "max": 81
+      },
+      "daily": {
+        "type": "enum",
+        "values": [
+          "yes",
+          "no"
+        ]
+      }
+    },
+    "offer": {
+      "outcome": {
+        "type": "enum",
+        "values": [
+          "correct",
+          "incorrect",
+          "declined"
+        ]
+      }
+    }
+  },
+  "stress": true,
+  "pilot": true,
+  "music": true,
+  "idleSeconds": 240,
+  "media": {
+    "image": "media/card.webp"
+  },
+  "burn": "standard"
+}

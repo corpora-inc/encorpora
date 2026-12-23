@@ -124,5 +124,6 @@
     "image": "media/card.webp",
     "clip": "media/clip.webm"
   },
+  "music": true,
   "burn": "standard"
 }

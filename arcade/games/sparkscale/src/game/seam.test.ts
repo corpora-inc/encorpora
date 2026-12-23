@@ -360,7 +360,7 @@ test("the move is reported and kept", async () => {
   const fake = fakeArcade()
   const seam = new Seam(fake.arcade, clock())
   await seam.load()
-  seam.state.run.earned = earnedForScales(4)
+  seam.state.run.earned = earnedForScales(0, 4)
   assert.ok(seam.move("soap"))
   await seam.settled()
   assert.ok(fake.of("report").some((c) => (c.input as { name: string; mountain: number }).name === "move" && (c.input as { mountain: number }).mountain === 1))

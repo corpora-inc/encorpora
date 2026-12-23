@@ -19,12 +19,12 @@ export const CHILDREN: Readonly<Record<ChildId, Animal>> = {
 }
 
 /** Play a game out: 0 or 1 for the winner's side, 2 for shared. */
-export function playOut(position: Position, first: Animal, second: Animal, seed: number): number {
+export function playOut(position: Position, first: Animal, second: Animal, seed: number, losses: readonly [number, number] = [0, 0]): number {
   const rng = new Rng(seed)
   const a = rng.int(1 << 30)
   const b = rng.int(1 << 30)
   while (position.result === -1) {
-    const t = position.turn === 0 ? new Thinker(position, first, a) : new Thinker(position, second, b)
+    const t = position.turn === 0 ? new Thinker(position, first, a, losses[0]) : new Thinker(position, second, b, losses[1])
     if (!position.play(t.finish())) throw new Error("plumrow: an animal made a move that is not allowed")
   }
   return position.result

@@ -48,9 +48,13 @@ export type Config = {
   locale: string
   /** The game's heaviest representative load (`settings.stress`), for the frame-rate rule. */
   stress: boolean
+  /** The game plays itself (`settings.pilot`), when it declares it can. */
+  pilot: boolean
 
   avatar: boolean
   saves: boolean
+  /** Milliseconds before the host answers a game's `save.load`: a slow network. */
+  loadDelay: number
   rooms: RoomScope[]
   bots: number
 }
@@ -76,8 +80,10 @@ export const DEFAULTS: Config = {
   scheme: "dark",
   locale: "en",
   stress: false,
+  pilot: false,
   avatar: true,
   saves: true,
+  loadDelay: 0,
   rooms: ["class"],
   bots: 3,
 }
@@ -98,6 +104,7 @@ const LIMITS: Partial<Record<keyof Config, readonly [number, number]>> = {
   cap: [0, 100],
   secondsPerRight: [0, 3600],
   bots: [0, 5],
+  loadDelay: [0, 30_000],
 }
 
 /** One value from text, as a page address or a stored panel gives it, or undefined when it does not fit. */

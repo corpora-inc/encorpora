@@ -146,7 +146,8 @@ export type Arcade = {
   /**
    * Run `step` once a frame while play runs: never while paused or after time
    * is up. `dt` is in seconds, at most 0.1, and 0 on the first frame after a
-   * pause. Returns a stop function.
+   * pause. Returns a stop function. A frame that throws is logged and the next
+   * one still runs: one bad moment is not the end of a child's game.
    */
   loop(step: (dt: number) => void): () => void
 
@@ -593,6 +594,9 @@ function makeClient(connect: Connect, port: MessagePort): Arcade {
     loop(step) {
       let stopped = false
       let last: number | null = null
+      let thrown = 0
+      /** The errors already said, by their words: a few, since words can hold a number that never repeats. */
+      const said = new Set<string>()
       const frame = (at: number) => {
         if (stopped || over) return
         if (paused) last = null
@@ -602,9 +606,12 @@ function makeClient(connect: Connect, port: MessagePort): Arcade {
           try {
             step(dt)
           } catch (error) {
-            console.error("[arcade] the game's frame threw; the loop stopped", error)
-            stopped = true
-            return
+            const what = String(error)
+            thrown++
+            const first = !said.has(what) && said.size < 10
+            if (first) said.add(what)
+            // A frame that throws every time would fill the console sixty times a second.
+            if (first || Number.isInteger(Math.log2(thrown))) console.error(`[arcade] the game's frame threw (${thrown === 1 ? "the first time" : `${thrown} times now`}); the loop goes on`, error)
           }
         }
         requestAnimationFrame(frame)

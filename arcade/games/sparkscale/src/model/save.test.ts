@@ -4,9 +4,9 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
-import { earnedForScales } from "./economy.ts"
+import { earnedForScales, leastScales, moveEarned } from "./economy.ts"
 import { emptySave, mergeSaves, readSave, SAVE_VERSION, writeSave } from "./save.ts"
-import { move, rates, tick } from "./state.ts"
+import { canMove, move, moveChoices, rates, tick } from "./state.ts"
 
 const LIMIT = 32 * 1024
 
@@ -18,7 +18,7 @@ test("a save is written and read back the same", () => {
   s.run.gl = [3, 0, 0]
   s.run.gf = [0.4567, 0, 0]
   s.run.pearls = 123_456
-  s.run.earned = earnedForScales(5)
+  s.run.earned = earnedForScales(0, 5)
   s.book["ember"] = 12.345
   s.book["golden"] = 1
   move(s, "soap")
@@ -45,7 +45,7 @@ test("a save stays far under the host's limit, even late in the game", () => {
   const save = emptySave(1)
   const s = save.state
   for (let i = 0; i < 40; i++) {
-    s.run.earned = earnedForScales(Math.max(3, s.scales * 2))
+    s.run.earned = moveEarned(s.mountain, s.run.toll) * 1.01
     move(s, "")
   }
   for (const id of ["ember", "moss", "sand", "coral", "frost", "storm", "night", "bloom", "cloud", "star", "golden", "granny", "snowball", "moon", "prince", "crystal", "rainbow", "thunder"]) s.book[id] = 1e12 / 7
@@ -127,4 +127,46 @@ test("two devices' saves merge to the further place with both collections", () =
   assert.equal(m.seen, 4)
   assert.equal(m.decor.pip, "rose")
   assert.equal(m.t, 99)
+})
+
+test("golden scales are never lost: a place saved on any of the first sixty mountains pays the same when it is opened again", () => {
+  const save = emptySave(3)
+  let s = save.state
+  for (let m = 1; m <= 60; m++) {
+    s.run.earned = moveEarned(s.mountain, s.run.toll) * 1.01
+    assert.ok(canMove(s), `mountain ${m}`)
+    assert.ok(move(s, moveChoices(s)[0]?.id ?? ""))
+    s.run.ot[0] = 3
+    const before = rates(s)
+    const back = readSave(JSON.parse(JSON.stringify(writeSave(save, 1)))).state
+    assert.equal(back.scales, s.scales, `scales on mountain ${m}`)
+    assert.ok(Math.abs(rates(back).perDragon / before.perDragon - 1) < 1e-9, `pay on mountain ${m}`)
+    assert.ok(Math.abs(back.run.toll / s.run.toll - 1) < 1e-9)
+    save.state = back
+    s = back
+  }
+})
+
+test("a save from the first version loads whole: scales an old cap took are given back, and a place grown far can move on", () => {
+  // As version 1 wrote it after the twelfth mountain: scales cut to 1e15, no toll, no Sleeper.
+  const old = { v: 1, t: 5, state: { v: 1, mountain: 15, scales: 1e15, charms: { soap: 3 }, book: { ember: 9e7 }, nests: ["ember"], run: { pearls: 1e40, earned: 1e62, lv: [311, 292, 283, 270, 263], ot: [72, 72, 72, 72, 72], gl: [5, 0, 0], wl: [40, 30, 0, 0, 0, 0, 0, 0, 0] } } }
+  const s = readSave(old).state
+  assert.equal(s.mountain, 15)
+  assert.equal(s.scales, leastScales(15))
+  assert.deepEqual(s.run.lv, [311, 292, 283, 270, 263])
+  assert.equal(s.run.pearls, 1e40)
+  assert.equal(s.great, 0)
+  assert.ok(canMove(s), "a mountain already lived in for long is ready to leave")
+  assert.ok(move(s, moveChoices(s)[0]?.id ?? ""))
+  // And the next is on the new prices: a first level within reach, not all of them.
+  tick(s, 30)
+  assert.ok(s.run.pearls > 0)
+})
+
+test("a save with absurd numbers never breaks the sums", () => {
+  for (const state of [{ mountain: 100_000 }, { mountain: 300, scales: 1e300, run: { ot: [9], pearls: 1e308 } }, { mountain: 80, run: { lv: [99_999, 99_999], ot: [99_999, 99_999] } }]) {
+    const s = readSave({ v: 2, t: 1, state }).state
+    for (let i = 0; i < 40; i++) tick(s, 0.5, { taps: 1 })
+    assert.ok(Number.isFinite(s.run.pearls) && Number.isFinite(rates(s).average), JSON.stringify(state))
+  }
 })
