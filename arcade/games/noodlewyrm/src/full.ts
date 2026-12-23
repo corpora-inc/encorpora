@@ -37,7 +37,7 @@ export const widestSave = (): SaveData => ({
   hotBest: GARDENS.map(() => 121),
   last: "broth",
   rests: 2,
-  news: ["garden:stones", "hat:shroom", "guest:bowl"],
+  news: ["garden:stones", "hat:shroom", "guest:fence"],
   own: [],
   gifts: [],
 })
