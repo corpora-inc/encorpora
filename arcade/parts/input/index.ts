@@ -154,8 +154,10 @@ export class Held {
 
 // ─── A press meant for the screen before ─────────────────────────────────────
 
-/** For this long after a new screen, a second press in the same place was meant for the last one; and so is each that follows it as closely. */
+/** For this long after a new screen, a second press in the same place was meant for the last one; and so is each that follows it as closely, up to `SETTLE_MOST_MS`. */
 export const SETTLE_MS = 450
+/** Tapping that goes on through a new screen is refused no longer than this after it came: a child whose button does nothing taps faster. */
+export const SETTLE_MOST_MS = 1200
 /** How near is the same place. */
 export const SAME_PX = 48
 
@@ -178,6 +180,8 @@ export class Settle {
   private tapsOn = false
   /** Out of play: a tap anywhere was meant for the play, not only one where the last fell. */
   private anywhere = false
+  /** How long after the screen came tapping that goes on is refused. */
+  private most = SETTLE_MOST_MS
   private readonly down = new Set<number>()
   private readonly fell = new Set<number>()
   private lastId = 0
@@ -185,6 +189,7 @@ export class Settle {
   /** A screen, a card or a sheet is in front, with something on it to be read. `fromPlay`: it covers the play, where a tap may fall anywhere. */
   turned(now: number, fromPlay = false): void {
     this.came = now
+    this.most = SETTLE_MOST_MS
     this.anywhere = fromPlay
     this.keysOn = now - this.keyAt < SETTLE_MS
     this.tapsOn = now - this.pressAt < SETTLE_MS
@@ -201,6 +206,11 @@ export class Settle {
     this.keysOn = this.tapsOn = false
     this.letGo()
   }
+  /** Play is in front, and the game asked for the wait: a second press in the same place falls for `SETTLE_MS`, and not a moment more. */
+  beganSettled(now: number): void {
+    this.turned(now)
+    this.most = SETTLE_MS
+  }
   /** The fingers that are down pressed the last screen, however late they lift. */
   private letGo(): void {
     for (const id of this.down) this.fell.add(id)
@@ -211,10 +221,9 @@ export class Settle {
     this.fell.delete(id)
     this.down.add(id)
     this.lastId = id
-    const on = this.tapsOn && now - this.pressAt < SETTLE_MS
+    const on = this.tapsOn && now - this.came < this.most && now - this.pressAt < SETTLE_MS
     this.pressAt = now
     if ((on || now - this.came < SETTLE_MS) && (this.anywhere || this.marks.some((p) => Math.hypot(x - p.x, y - p.y) <= SAME_PX))) {
-      this.tapsOn = true
       this.fell.add(id)
       return true
     }
@@ -232,14 +241,14 @@ export class Settle {
   /** Space or Enter. A held one never acts again; one tapped again as the screen came up was for the last. */
   key(repeat: boolean, now: number): boolean {
     if (repeat) return true
-    const falls = this.keysOn && (now - this.came < SETTLE_MS || now - this.keyAt < SETTLE_MS)
+    const falls = this.keysOn && now - this.came < this.most && (now - this.came < SETTLE_MS || now - this.keyAt < SETTLE_MS)
     this.keyAt = now
     if (!falls) this.keysOn = false
     return falls
   }
   /** It comes up. A browser presses a button with Space only then. */
   keyUp(now: number): void {
-    if (now - this.came < SETTLE_MS || (this.keysOn && now - this.keyAt < SETTLE_MS)) return
+    if (now - this.came < SETTLE_MS || (this.keysOn && now - this.came < this.most && now - this.keyAt < SETTLE_MS)) return
     this.keyAt = now
     this.keysOn = false
   }

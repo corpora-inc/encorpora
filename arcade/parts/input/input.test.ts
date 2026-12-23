@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 
 import { fakeArcade } from "../seam/fake.ts"
-import { type Act, Gestures, Grace, Held, HOLD_S, listen, meaning, nearest, SAME_PX, Settle, SETTLE_MS, type Spot } from "./index.ts"
+import { type Act, Gestures, Grace, Held, HOLD_S, listen, meaning, nearest, SAME_PX, Settle, SETTLE_MOST_MS, SETTLE_MS, type Spot } from "./index.ts"
 
 function hands() {
   const acts: Act[] = []
@@ -187,20 +187,46 @@ test("a held key acts once; tapped again as a screen comes up it falls; on a scr
   assert.equal(s.key(false, 10_060 + 2 * SETTLE_MS), false, "a child who stops for a moment is heard")
 })
 
-test("someone tapping on and on, by key or by finger, does not get through a new screen until they stop", () => {
-  const s = new Settle()
-  s.key(false, 1000)
-  s.turned(1010)
-  for (let t = 1300; t < 4000; t += 300) assert.equal(s.key(false, t), true, `a key at ${t}`)
-  assert.equal(s.key(false, 4000 + SETTLE_MS), false)
-  s.press(100, 100, 6000)
-  s.release()
-  s.turned(6010)
-  for (let t = 6300; t < 9000; t += 300) {
-    assert.equal(s.press(104, 98, t), true, `a tap at ${t}`)
-    s.release()
+test("someone tapping on and on, by key or finger, is refused for a moment and never for long", () => {
+  for (const every of [100, 250, 430]) {
+    const first = (press: (s: Settle, t: number) => boolean, fromPlay: boolean) => {
+      const s = new Settle()
+      press(s, 1000)
+      s.turned(1010, fromPlay)
+      for (let t = 1000 + every; t < 9000; t += every) if (!press(s, t)) return t - 1010
+      return Number.POSITIVE_INFINITY
+    }
+    const tap = (s: Settle, t: number) => {
+      const fell = s.press(100, 100, t)
+      s.release()
+      return fell
+    }
+    for (const heard of [first(tap, false), first(tap, true), first((s, t) => s.key(false, t), false)]) assert.ok(heard >= SETTLE_MS && heard < SETTLE_MOST_MS + every, `every ${every} ms: heard after ${heard}`)
   }
-  assert.equal(s.press(100, 100, 9000 + SETTLE_MS), false)
+})
+
+test("a first tap after a pause may fall as a card comes up; the next is heard, however quick", () => {
+  const s = new Settle()
+  s.press(60, 60, 1000)
+  s.release()
+  s.turned(10_000, true)
+  assert.equal(s.press(300, 500, 10_440), true)
+  s.release()
+  assert.equal(s.press(300, 500, 10_840), false)
+})
+
+test("play that asked for the wait has it once: quick taps in one place are then all the child's", () => {
+  const s = new Settle()
+  s.press(100, 100, 1000)
+  s.release()
+  s.beganSettled(1010)
+  assert.equal(s.press(100, 100, 1200), true)
+  s.release()
+  for (let t = 1010 + SETTLE_MS; t < 6000; t += 150) {
+    assert.equal(s.press(100, 100, t), false, `a tap at ${t}`)
+    s.release()
+    assert.equal(s.key(false, t), false)
+  }
 })
 
 test("out of play a tap anywhere was meant for the play: every one falls, until there is a pause", () => {

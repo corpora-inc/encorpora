@@ -222,7 +222,8 @@ should be, the arrows walking from button to button, Escape going back, and
 the moment after a problem. One press is one act: a held key acts once (only a
 way repeats), and on a new screen a finger or key that was already down does
 nothing, nor does a second press in the same place, or of the same key, for
-450 ms, and for as long as each press follows the last that closely. A screen
+450 ms, and while each press follows the last that closely, for 1.2 s at most:
+someone who never stops tapping is heard then. A screen
 that covers the play refuses a tap anywhere, since in play a tap may fall
 anywhere. A script that taps must wait as long. Play is different: only what was
 already down is refused, so a hold, a pull or a jump begun at once is the

@@ -109,7 +109,7 @@ export class Shell<Name extends string> {
   play(name: Name, options: { readonly settle?: boolean } = {}): void {
     this.closeSheet()
     // A finger or a key already down is not a move; the next one is, at once.
-    if (options.settle) this.settle.turned(performance.now())
+    if (options.settle) this.settle.beganSettled(performance.now())
     else this.settle.began()
     this.name = name
     this.el.replaceChildren()
