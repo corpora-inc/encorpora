@@ -140,6 +140,8 @@ export type OpenOptions = {
   videoDir?: string
   /** Record everything the game sends to its audio destination (`recorder.ts`). */
   record?: boolean
+  /** The game's `Math.random` gives the same numbers in every session. */
+  sameChance?: boolean
 }
 
 export type Stand = {
@@ -199,6 +201,15 @@ export async function startStand(dir: string): Promise<Stand> {
       contexts.add(context)
       await context.addInitScript({ content: PROBE_SCRIPT })
       if (extra.record) await context.addInitScript({ content: RECORDER_SCRIPT })
+      if (extra.sameChance) {
+        await context.addInitScript(() => {
+          let state = 1
+          Math.random = () => {
+            state = (Math.imul(state, 1_664_525) + 1_013_904_223) >>> 0
+            return state / 4_294_967_296
+          }
+        })
+      }
       const page = await context.newPage()
       const errors: string[] = []
       const entries: ConsoleEntry[] = []

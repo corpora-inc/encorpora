@@ -18,13 +18,13 @@ const failures = (results: readonly { rule: Rule; ok: boolean; problems: readonl
   results.filter((result) => !result.ok).map((result) => `${result.rule}: ${result.problems.join(" | ")}`)
 
 // The sample game's acceptance, in one place: CI's per-game loop skips hello for this.
-test("the sample game passes every rule", { timeout: 600_000 }, async () => {
+test("the sample game passes every rule", { timeout: 900_000 }, async () => {
   const report = await runCheck({ gameDir: hello })
   assert.deepEqual(report.results.map((result) => result.rule), [...RULES])
   assert.deepEqual(failures(report.results), [])
 })
 
-test("the unbroken fixture passes every rule", { timeout: 600_000 }, async () => {
+test("the unbroken fixture passes every rule", { timeout: 900_000 }, async () => {
   const report = await runCheck({ gameDir: fixture("fine") })
   assert.deepEqual(failures(report.results), [])
   // The slowdown reaches the game's own frame, measured there, in play and under stress.

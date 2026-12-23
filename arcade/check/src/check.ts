@@ -878,7 +878,7 @@ export async function runCheck(options: {
         record("double-tap", await doubleTaps({
           close,
           open: async () => {
-            const session = await open({ next: "correct", confirm: "yes" }, phone, { hasTouch: true })
+            const session = await open({ next: "correct", confirm: "yes" }, phone, { hasTouch: true, sameChance: true })
             await until(5_000, () => drawn(session))
             return session
           },

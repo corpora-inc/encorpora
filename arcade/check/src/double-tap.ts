@@ -15,13 +15,22 @@ export const DOUBLE_TAP = {
   gapMs: 120,
   /** How long a screen has to come up and be read: longer than any guard against a stray tap. */
   settleMs: 1_000,
+  /** Lifts further apart than this, on a slow machine, were no double tap: the kit's guard ends at 350. */
+  mostMs: 300,
+  /** How often a double tap that came out too slow is tried again. */
+  tries: 3,
   /** The most controls tried on the title, and on all the screens behind it together. */
   title: 8,
   deeper: 10,
 } as const
 
 /** What a second finger came down on. `name` is null for the stage. */
-export type Second = { readonly name: string | null; readonly locked: boolean }
+export type Second = {
+  readonly name: string | null
+  readonly locked: boolean
+  /** The very element the first finger came down on. */
+  readonly same: boolean
+}
 export type Outcome = {
   /** Rounds begun, problems and spends asked for. */
   readonly asked: number
@@ -37,8 +46,8 @@ export const plain = (label: string) => label.replace(/\d[\d.,]*/g, "#").replace
 export function judgeDoubleTap(label: string, once: Outcome, twice: Outcome): string | null {
   if (once.asked === twice.asked && once.screen === twice.screen) return null
   const { second } = twice
-  // The same button, still there or drawn again: a page turned twice, two bought. Meant.
-  if (second && !second.locked && second.name !== null && plain(second.name) === plain(label)) return null
+  // The same button, still there or drawn again: a page turned twice, a switch put back. Meant.
+  if (second && !second.locked && second.name !== null && (second.same || plain(second.name) === plain(label))) return null
   // The first tap began play, and the second is the child's first move in it.
   if (once.begun > 0 && second?.name === null) return null
   const on = second?.name == null ? "the stage behind it" : `"${second.name}"${second.locked ? ", which is locked" : ""}`
@@ -53,31 +62,51 @@ export function toTry(controls: readonly Control[], most: number): string[] {
   return [...names.values()].slice(0, most)
 }
 
+/**
+ * What several sessions of each say together. A finding stands only if every
+ * double tap did it, one tap always came out the same, and no double tap came
+ * out as one tap did. Otherwise the screen changes by itself: "unsteady".
+ */
+export function judgeAll(label: string, once: readonly Outcome[], twice: readonly Outcome[]): string | "unsteady" | null {
+  const [first] = once
+  if (!first) return null
+  if (once.some((o) => o.asked !== first.asked || o.screen !== first.screen)) return "unsteady"
+  const said = twice.map((t) => judgeDoubleTap(label, first, t))
+  if (said.every((s) => s === null)) return null
+  return said.includes(null) ? "unsteady" : (said[0] ?? null)
+}
+
+type Visit = { readonly outcome: Outcome; readonly controls: Control[] }
+
 export async function doubleTaps(tools: {
   readonly open: () => Promise<Session>
   readonly close: (session: Session) => Promise<void>
   /** Rounds begun, problems and spends asked for so far. */
   readonly asked: (session: Session) => Promise<{ readonly begun: number; readonly asked: number }>
-}): Promise<Finding> {
+}): Promise<Finding & { partial?: string }> {
   const problems: string[] = []
 
   /** A fresh child taps through `path`, resting on each screen, the last of it `times` times. Null: a control was not there. */
-  const visit = async (path: readonly string[], times: number): Promise<{ outcome: Outcome; controls: Control[] } | null> => {
+  const visit = async (path: readonly string[], times: number): Promise<Visit | "slow" | null> => {
     const session = await tools.open()
     try {
       const { frame } = session.game
       await sleep(DOUBLE_TAP.settleMs)
       const hands = await handsOn(session, true)
       await frame.evaluate(() => {
-        const page = window as unknown as { __presses?: Second[] }
         const presses: Second[] = []
-        page.__presses = presses
+        const lifts: number[] = []
+        let last: Element | null = null
+        Object.assign(window, { __presses: presses, __lifts: lifts })
+        window.addEventListener("pointerup", (event) => lifts.push(event.timeStamp), true)
         window.addEventListener("pointerdown", (event) => {
           const on = event.target instanceof Element ? event.target.closest("button, a[href], input, select, textarea, summary, [role=button], [role=link], [role=tab]") : null
           presses.push({
             name: on ? ((on.getAttribute("aria-label") ?? "").trim() || (on.textContent ?? "").replace(/\s+/g, " ").trim()).slice(0, 80) : null,
+            same: on !== null && on === last,
             locked: on !== null && (on.matches(":disabled") || on.getAttribute("aria-disabled") === "true"),
           })
+          last = on
         }, true)
       })
       const look = () => frame.evaluate(controlsInFrame)
@@ -92,34 +121,58 @@ export async function doubleTaps(tools: {
         await sleep(DOUBLE_TAP.settleMs)
       }
       const controls = await look()
-      const second = times === 2 ? await frame.evaluate(() => (window as unknown as { __presses: Second[] }).__presses.at(-1) ?? null) : null
       problems.push(...session.errors)
-      return { outcome: { ...(await tools.asked(session)), screen: controls.map((c) => plain(c.label)).join("|"), second }, controls }
+      const { second, apart } = await frame.evaluate(() => {
+        const { __presses, __lifts } = window as unknown as { __presses: Second[]; __lifts: number[] }
+        return { second: __presses.at(-1) ?? null, apart: (__lifts.at(-1) ?? 0) - (__lifts.at(-2) ?? 0) }
+      })
+      if (times === 2 && apart > DOUBLE_TAP.mostMs) return "slow"
+      return { outcome: { ...(await tools.asked(session)), screen: controls.map((c) => plain(c.label)).join("|"), second: times === 2 ? second : null }, controls }
     } finally {
       await tools.close(session)
     }
   }
 
   let tried = 0
-  let lively = 0
+  let unsteady = 0
+  let slow = 0
+  const one = async (path: readonly string[]) => {
+    const seen = await visit(path, 1)
+    return seen === "slow" ? null : seen
+  }
+  const two = async (path: readonly string[]) => {
+    let seen = await visit(path, 2)
+    for (let i = 1; seen === "slow" && i < DOUBLE_TAP.tries; i++) seen = await visit(path, 2)
+    return seen
+  }
   /** Returns what one tap led to. */
-  const attempt = async (path: readonly string[]) => {
-    const once = await visit(path, 1)
-    const twice = once && (await visit(path, 2))
-    if (!once || !twice) return null
-    tried++
+  const attempt = async (path: readonly string[]): Promise<Visit | null> => {
     const label = path.at(-1) as string
-    if (judgeDoubleTap(label, once.outcome, twice.outcome) !== null) {
-      // Again, before it is said: a title that changes by itself is not a second tap's doing.
-      const [one, two] = [await visit(path, 1), await visit(path, 2)]
-      const wrong = one && two ? judgeDoubleTap(label, one.outcome, two.outcome) : null
-      if (one && one.outcome.screen !== once.outcome.screen) lively++
-      else if (wrong !== null) problems.push(path.length > 1 ? `behind "${path[0]}", ${wrong}` : wrong)
+    const once = await one(path)
+    const twice = once && (await two(path))
+    if (!once || !twice) return once
+    if (twice === "slow") {
+      slow++
+      return once
     }
+    tried++
+    if (judgeDoubleTap(label, once.outcome, twice.outcome) === null) return once
+    // Twice more of each, before it is said.
+    const ones = [once]
+    const twos = [twice]
+    for (let i = 0; i < 2; i++) {
+      const [a, b] = [await one(path), await two(path)]
+      if (a) ones.push(a)
+      if (b && b !== "slow") twos.push(b)
+    }
+    const enough = ones.length === 3 && twos.length === 3
+    const wrong = enough ? judgeAll(label, ones.map((v) => v.outcome), twos.map((v) => v.outcome)) : "unsteady"
+    if (wrong === "unsteady") unsteady++
+    else if (wrong !== null) problems.push(path.length > 1 ? `behind "${path[0]}", ${wrong}` : wrong)
     return once
   }
 
-  const title = await visit([], 1)
+  const title = await one([])
   const behind: { readonly first: string; readonly labels: string[] }[] = []
   for (const first of toTry(title?.controls ?? [], DOUBLE_TAP.title)) {
     const once = await attempt([first])
@@ -130,9 +183,14 @@ export async function doubleTaps(tools: {
   for (const path of deeper.slice(0, DOUBLE_TAP.deeper)) await attempt(path)
 
   const unique = [...new Set(problems)]
+  const notJudged = [
+    ...(slow > 0 ? [`${slow} because this machine taps too slowly`] : []),
+    ...(unsteady > 0 ? [`${unsteady} because the screens change by themselves`] : []),
+  ]
   return {
     ok: unique.length === 0,
-    detail: tried === 0 ? "no control on the title for a finger" : `${tried} control${tried === 1 ? "" : "s"} tapped twice, on the title and one screen deeper${lively > 0 ? `; ${lively} not judged, their screens change by themselves` : ""}`,
+    detail: tried + slow === 0 ? "no control on the title for a finger" : `${tried} control${tried === 1 ? "" : "s"} tapped twice, on the title and one screen deeper`,
     problems: unique,
+    ...(notJudged.length > 0 ? { partial: `double-tap: controls not judged: ${notJudged.join(", ")}` } : {}),
   }
 }
