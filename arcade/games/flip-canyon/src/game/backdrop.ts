@@ -39,8 +39,8 @@ const smooth = (a: number, b: number, x: number) => {
   return t * t * (3 - 2 * t)
 }
 
-export function makeBackdrop(look: Look, scheme: Scheme, width: number, height: number): Backdrop {
-  const p = paletteOf(look, scheme)
+export function makeBackdrop(look: Look, scheme: Scheme, width: number, height: number, place?: string): Backdrop {
+  const p = paletteOf(look, scheme, place)
   const W = Math.max(64, Math.round(width))
   const H = Math.max(64, Math.round(height))
   const unit = Math.min(W, H)

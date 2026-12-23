@@ -4,6 +4,19 @@
 // clock: the host's bar always shows the time left.
 
 import { h, timeText } from "./dom.ts"
+import type { Pad } from "./lesson.ts"
+
+/** A pointing hand that presses; for a child on the keyboard, the key instead. */
+function hand(key: string): HTMLElement {
+  const NS = "http://www.w3.org/2000/svg"
+  const svg = document.createElementNS(NS, "svg")
+  svg.setAttribute("viewBox", "0 0 48 56")
+  const path = document.createElementNS(NS, "path")
+  // One finger up, three folded, a thumb.
+  path.setAttribute("d", "M17 30V9a5 5 0 0 1 10 0v15a5 5 0 0 1 8 2 5 5 0 0 1 8 3v11c0 8-6 13-14 13h-4c-6 0-9-3-12-8L5 35c-2-4 3-8 7-4z")
+  svg.append(path)
+  return h("span", { class: "hand", attrs: { "aria-hidden": "true" } }, svg as unknown as Node, h("span", { class: "key", text: key }))
+}
 
 export class Hud {
   readonly root: HTMLElement
@@ -34,8 +47,8 @@ export class Hud {
     this.bar = h("div", { class: "hud-bar" }, this.ghost, this.me)
     this.call = h("div", { class: "hud-call" })
     this.note = h("div", { class: "hud-note" })
-    this.padLeft = h("div", { class: "pad left" }, h("span", { class: "pad-icon" }))
-    this.padRight = h("div", { class: "pad right" }, h("span", { class: "pad-icon" }))
+    this.padLeft = h("div", { class: "pad left" }, h("span", { class: "pad-icon" }), hand("←"))
+    this.padRight = h("div", { class: "pad right" }, h("span", { class: "pad-icon" }), hand("→"))
     this.root = h(
       "div",
       { class: "hud", attrs: { hidden: "" } },
@@ -99,14 +112,18 @@ export class Hud {
     this.noteUntil = now + ms
   }
 
+  /** A hand presses this pad, for the child to do the same; `null`: none. The other pad goes quiet. */
+  hand(pad: Pad | null): void {
+    this.root.classList.toggle("show-left", pad === "left")
+    this.root.classList.toggle("show-right", pad === "right")
+  }
 
-  /** The pads: drive icons on the ground, flip icons in the air. `teach` makes them bigger, the first time. */
-  pads(left: boolean, right: boolean, airborne: boolean, teach: boolean, keys: boolean): void {
-    const mode = `${airborne ? "air" : "ground"}:${teach ? "teach" : ""}:${keys ? "keys" : ""}`
+  /** The pads: drive icons on the ground, flip icons in the air. */
+  pads(left: boolean, right: boolean, airborne: boolean, keys: boolean): void {
+    const mode = `${airborne ? "air" : "ground"}:${keys ? "keys" : ""}`
     if (mode !== this.padsMode) {
       this.padsMode = mode
       this.root.classList.toggle("airborne", airborne)
-      this.root.classList.toggle("teach", teach)
       this.root.classList.toggle("keys", keys)
     }
     this.padLeft.classList.toggle("held", left)

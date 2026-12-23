@@ -1,7 +1,10 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
-import { emptySave, fitSave, mergeSaves, readSave, recordFinish, SAVE_LIMIT } from "./save.ts"
+import { saveFaults } from "../../../parts/save/index.ts"
+import { twoVisits } from "../../../parts/seam/fake.ts"
+import { Seam } from "./game/seam.ts"
+import { emptySave, fitSave, mergeSaves, readSave, recordFinish, SAVE, type SaveData, SAVE_LIMIT } from "./save.ts"
 import { PHYSICS_VERSION } from "./sim/tape.ts"
 
 const ghost = (n: number) => ({ tape: Array.from({ length: n * 2 }, (_, i) => (i % 2 === 0 ? 3 + (i % 7) : (i / 2) % 3)), car: "scout", paint: "tomato", wheels: "classic", decal: "none", boost: 0 })
@@ -170,4 +173,31 @@ test("the finish is reported on the tick the flag is crossed, before the flouris
   assert.deepEqual([finished, settled], [1, 0])
   for (let t = 0; t < 120; t++) frames(0)
   assert.deepEqual([finished, settled], [1, 1])
+})
+
+/** Every field away from where a new child's stands. */
+const full = (): SaveData => ({
+  ...emptySave(),
+  lv: { "0": { s: 3, t: 1950, tv: PHYSICS_VERSION, g: "6o9", gv: PHYSICS_VERSION, gc: "hopper", gp: "sky", gw: "star", gd: "bolt", gb: 1.5, gm: 2 }, "7": { s: 2, t: 5000, tv: PHYSICS_VERSION } },
+  car: "hopper",
+  paint: "sky",
+  wheels: "star",
+  decal: "bolt",
+  own: ["wheels-star"],
+  decals: ["none", "bolt"],
+  hint: 5,
+  boost: 1.5,
+  stunts: 31,
+  wild: 3,
+  wildStars: 7,
+  wildLast: 2,
+  miss: 3,
+  news: ["Star sticker"],
+  mid: { i: 4, g: "6o9", gv: PHYSICS_VERSION, gc: "hopper", gb: 0.5, n: 3, m: 1 },
+})
+
+test("nothing a child has or chose is lost between two visits, a refused store or a failed load", async () => {
+  assert.deepEqual(saveFaults(SAVE, full()), [])
+  const held = await twoVisits(full(), (arcade) => new Seam(arcade))
+  assert.deepEqual(JSON.parse(JSON.stringify(held)), JSON.parse(JSON.stringify(full())))
 })

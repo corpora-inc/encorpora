@@ -17,6 +17,8 @@ export type LevelRef = {
   readonly slot: number
   readonly data: LevelData
   readonly worldData: WorldData
+  /** A wild canyon in a place of its own: which colours (`PLACES` in game/theme.ts). */
+  readonly place?: string
 }
 
 const PIECE_ARITY: Record<Piece[0], [number, number]> = {

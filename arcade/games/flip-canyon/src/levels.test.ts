@@ -42,9 +42,9 @@ for (const level of LEVELS) {
     const b = runTape(track, scout, three)
     assert.equal(b.status, "finished", "the three-star run finishes")
     assert.equal(starsFor(level, b.ticks), 3, `three stars: ${(b.ticks / TICK_HZ).toFixed(2)} s against ${level.data.stars[0]} s`)
-    // A quarter of a minute to a minute and a half, turned back at a gate and all.
+    // A quarter of a minute to three quarters: two or three roads to a round of two minutes.
     const seconds = a.ticks / TICK_HZ
-    assert.ok(seconds >= 14 && seconds <= 90, `the finishing run takes ${seconds.toFixed(1)} s`)
+    assert.ok(seconds >= 14 && seconds <= 45, `the finishing run takes ${seconds.toFixed(1)} s`)
   })
 }
 

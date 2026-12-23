@@ -2,7 +2,7 @@
 // flame, sparks, confetti at the finish. A fixed pool; nothing allocates
 // while driving. Purely for show: never part of the simulation.
 
-export const P = { dust: 0, chunk: 1, flame: 2, spark: 3, confetti: 4, puff: 5 } as const
+export const P = { dust: 0, chunk: 1, flame: 2, spark: 3, confetti: 4, puff: 5, star: 6 } as const
 export type ParticleKind = (typeof P)[keyof typeof P]
 
 type Particle = {
@@ -36,6 +36,11 @@ export class Particles {
 
   clear(): void {
     for (const p of this.pool) p.live = false
+  }
+
+  /** How many are in the air, of those that `count`. */
+  live(count: (p: { readonly x: number; readonly y: number; readonly kind: ParticleKind }) => boolean): number {
+    return this.pool.filter((p) => p.live && count(p)).length
   }
 
   spawn(kind: ParticleKind, x: number, y: number, vx: number, vy: number, life: number, size: number, color: string): void {
@@ -78,6 +83,7 @@ export class Particles {
           p.vx *= 1 - 5 * dt
           p.vy *= 1 - 5 * dt
           break
+        case P.star:
         case P.confetti:
           p.vy -= gravity * 0.18 * dt
           p.vx *= 1 - 1.5 * dt
@@ -123,6 +129,17 @@ export class Particles {
         case P.spark: {
           ctx.globalAlpha = t
           ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size)
+          break
+        }
+        case P.star: {
+          ctx.globalAlpha = Math.min(1, t * 3)
+          ctx.beginPath()
+          for (let k = 0; k < 10; k++) {
+            const a = p.spin + (k * Math.PI) / 5
+            const r = (k % 2 === 0 ? 0.6 : 0.26) * p.size
+            ctx.lineTo(p.x + Math.cos(a) * r, p.y + Math.sin(a) * r)
+          }
+          ctx.fill()
           break
         }
         case P.confetti: {

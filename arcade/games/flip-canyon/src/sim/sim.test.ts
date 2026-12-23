@@ -3,7 +3,8 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
-import { BACK, cloneSim, createSim, GAS, type Sim, step, TICK_HZ } from "./sim.ts"
+import { BACK, cloneSim, createSim, GAS, leanCaught, type Sim, step, TICK_HZ } from "./sim.ts"
+import { LEVELS, trackOf } from "../levels.ts"
 import { decodeTape, encodeTape, Recorder, runTape } from "./tape.ts"
 import { buildTrack, LIP_RUN, type LevelData, type WorldData } from "./track.ts"
 import { VEHICLES, type Vehicle } from "./vehicles.ts"
@@ -193,4 +194,37 @@ test("a short landing rolls up over the lip or drops into the gap; it is never t
     }
   }
   assert.ok(overs > 150, `only ${overs} runs got over`)
+})
+
+test("one press of back is one flip, however long it is held; a second press is a second flip", () => {
+  const track = buildTrack(level([["flat", 6], ["down", 30, 9], ["kicker", 9, 3, 34], ["gap", 40, -40, -40], ["down", 70, 24], ["flat", 30], ["finish"]]), world())
+  for (const vehicle of VEHICLES) {
+    const turns = (hands: (sim: Sim, ticks: number) => number) => {
+      const sim = createSim(track, vehicle)
+      let most = 0
+      for (let t = 0; t < 20 * TICK_HZ && sim.status !== "finished"; t++) {
+        step(sim, sim.wheelAir > 14 && sim.chassis.x > 44 ? GAS | hands(sim, sim.wheelAir - 15) : GAS)
+        most = Math.max(most, sim.airTurn)
+        if (sim.wheelAir > 0 && sim.chassis.x > 100) break
+      }
+      return Math.round(most / (Math.PI * 2))
+    }
+    for (const held of [100, 160, 400]) assert.equal(turns((_, ticks) => (ticks < held ? BACK : 0)), 1, `${vehicle.name}, held ${held} ticks`)
+    assert.ok(turns((sim) => (leanCaught(sim) ? 0 : BACK)) >= 2, `${vehicle.name}, let go and pressed again`)
+  }
+})
+
+test("with a flip made, a thumb that comes back to the gas before the landing upsets nothing", () => {
+  const track = trackOf(LEVELS[0] as (typeof LEVELS)[number])
+  for (const vehicle of VEHICLES) {
+    const sim = createSim(track, vehicle)
+    let made = false
+    for (let t = 0; t < 30 * TICK_HZ && sim.stats.flips === 0 && sim.status !== "crashed"; t++) {
+      made ||= leanCaught(sim)
+      // One finger: off the gas, onto back, and to the gas again.
+      const jump = sim.wheelAir > 14 && sim.chassis.x > 44
+      step(sim, jump && !made ? BACK : GAS)
+    }
+    assert.equal(sim.stats.flips, 1, `${vehicle.name}: ${sim.status}`)
+  }
 })
