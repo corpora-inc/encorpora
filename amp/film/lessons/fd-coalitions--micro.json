@@ -1,0 +1,826 @@
+{
+  "id": "fd-coalitions--micro",
+  "title": "Who can block the vote?",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "points": {
+          "O": [
+            0,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "m",
+            "tape": "O",
+            "w": 14,
+            "totals": true,
+            "start": true,
+            "rows": [
+              {
+                "id": "vote",
+                "name": "Coalition",
+                "pieces": [
+                  {
+                    "id": "big",
+                    "n": 8,
+                    "name": "first",
+                    "ink": "warm"
+                  }
+                ]
+              },
+              {
+                "id": "pool",
+                "name": "Waiting",
+                "pieces": [
+                  {
+                    "id": "g1",
+                    "n": 4,
+                    "ink": "blue"
+                  },
+                  {
+                    "id": "g2",
+                    "n": 4,
+                    "ink": "blue"
+                  },
+                  {
+                    "id": "g3",
+                    "n": 4,
+                    "ink": "blue"
+                  },
+                  {
+                    "id": "g4",
+                    "n": 4,
+                    "ink": "blue"
+                  },
+                  {
+                    "id": "g5",
+                    "n": 4,
+                    "ink": "blue"
+                  },
+                  {
+                    "id": "g6",
+                    "n": 4,
+                    "ink": "blue"
+                  }
+                ]
+              },
+              {
+                "id": "out",
+                "name": "Left out",
+                "start": false,
+                "pieces": []
+              }
+            ],
+            "limits": [
+              {
+                "id": "quota",
+                "n": 25,
+                "name": "quota",
+                "rows": [
+                  "vote"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A motion needs twenty-five votes to pass. One group has eight votes, and six other groups have four each. At minimum, how many others must join the first to pass it?",
+          "do": [
+            {
+              "do": "header",
+              "text": "Needs 25 votes. One group has 8 votes; 6 others have 4 each."
+            },
+            {
+              "do": "problem",
+              "text": "At minimum, how many other groups must join the first to pass it?"
+            },
+            {
+              "do": "show",
+              "target": "m.quota",
+              "at": "needs"
+            },
+            {
+              "do": "highlight",
+              "target": "m.vote.big",
+              "at": "One",
+              "until": "six"
+            },
+            {
+              "do": "highlight",
+              "target": "m.pool",
+              "at": "six",
+              "until": "minimum"
+            },
+            {
+              "do": "highlight",
+              "target": "m.vote",
+              "at": "minimum"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "The quota is the votes needed to pass: twenty-five or more, this dashed line.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "m.quota",
+              "at": "quota"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "Each group casts all of its votes, or none. Groups that join forces form a coalition. This bar adds up our votes.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "m.pool.g1",
+              "at": "Each",
+              "until": "none"
+            },
+            {
+              "do": "highlight",
+              "target": "m.pool",
+              "at": "none",
+              "until": "Groups"
+            },
+            {
+              "do": "highlight",
+              "target": "m.vote",
+              "at": "coalition"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "Ours starts with the first group's eight. Now the groups of four join, one at a time. Twelve. Sixteen. Twenty. Twenty four.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "m.vote.big",
+              "at": "starts",
+              "until": "Now"
+            },
+            {
+              "do": "highlight",
+              "target": "m.pool",
+              "at": "Now",
+              "until": "Twelve"
+            },
+            {
+              "do": "send",
+              "target": "m.pool.g1",
+              "to": "m.vote",
+              "at": "Twelve"
+            },
+            {
+              "do": "send",
+              "target": "m.pool.g2",
+              "to": "m.vote",
+              "at": "Sixteen"
+            },
+            {
+              "do": "send",
+              "target": "m.pool.g3",
+              "to": "m.vote",
+              "at": "Twenty"
+            },
+            {
+              "do": "send",
+              "target": "m.pool.g4",
+              "to": "m.vote",
+              "at": "four",
+              "nth": 2
+            },
+            {
+              "do": "write",
+              "tex": "8 + 4 \\times 4 = 24 < 25",
+              "fresh": true,
+              "at": "four",
+              "nth": 2
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "One vote short. A single vote would do it, but each group brings all four votes or none.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "m.vote",
+              "at": "One",
+              "until": "short"
+            },
+            {
+              "do": "highlight",
+              "target": "m.quota",
+              "at": "short",
+              "until": "each"
+            },
+            {
+              "do": "highlight",
+              "target": "m.pool.g5",
+              "at": "each"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "So a fifth group joins, and it runs past the line: twenty-eight. Four groups fell short, and five pass. The answer is five groups.",
+          "do": [
+            {
+              "do": "send",
+              "target": "m.pool.g5",
+              "to": "m.vote",
+              "at": "fifth"
+            },
+            {
+              "do": "answer",
+              "tex": "5 \\text{ groups} \\;\\; (28 \\ge 25)",
+              "at": "past"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "m.pool.g1",
+                "m.pool.g2",
+                "m.pool.g3",
+                "m.pool.g4"
+              ],
+              "at": "Four",
+              "until": "five"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "m.pool.g1",
+                "m.pool.g2",
+                "m.pool.g3",
+                "m.pool.g4",
+                "m.pool.g5"
+              ],
+              "at": "five"
+            }
+          ],
+          "pause": 1.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "The quick way: the gap is twenty-five minus eight, seventeen. Seventeen divided by four is four and a quarter. Four groups fall short, and a group cannot split, so go up to the next whole group: five.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "25 - 8 = 17",
+              "at": "gap"
+            },
+            {
+              "do": "write",
+              "tex": "17 \\div 4 = 4.25",
+              "at": "divided"
+            },
+            {
+              "do": "highlight",
+              "target": "m.vote",
+              "at": "Four",
+              "until": "split"
+            },
+            {
+              "do": "text",
+              "text": "Groups can't split: go up to the next whole group.",
+              "at": "split"
+            },
+            {
+              "do": "write",
+              "tex": "4.25 \\to 5 \\text{ groups}",
+              "fresh": true,
+              "at": "next"
+            },
+            {
+              "do": "highlight",
+              "target": "m.pool.g5",
+              "at": "five"
+            }
+          ],
+          "pause": 1.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "Second question: can the others pass it without the first group? How many votes short of the quota are they?",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "Without the first group, how many votes short of the quota are all the others together?"
+            },
+            {
+              "do": "highlight",
+              "target": "m.pool",
+              "at": "others",
+              "until": "without"
+            },
+            {
+              "do": "highlight",
+              "target": "m.vote.big",
+              "at": "without",
+              "until": "short"
+            },
+            {
+              "do": "highlight",
+              "target": "m.quota",
+              "at": "short"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Take the eight out. The five groups slide back to the start, and the sixth, the last one there is, joins them.",
+          "do": [
+            {
+              "do": "show",
+              "target": "m.out",
+              "at": "Take"
+            },
+            {
+              "do": "send",
+              "target": "m.vote.big",
+              "to": "m.out",
+              "at": "out"
+            },
+            {
+              "do": "send",
+              "target": "m.pool.g6",
+              "to": "m.vote",
+              "at": "sixth"
+            },
+            {
+              "do": "hide",
+              "target": "m.pool",
+              "at": "joins"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Twenty-four. Every other vote in the room is on the bar, and it still stops one vote short.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "6 \\times 4 = 24 < 25"
+            },
+            {
+              "do": "highlight",
+              "target": "m.vote",
+              "at": "Every",
+              "until": "stops"
+            },
+            {
+              "do": "highlight",
+              "target": "m.quota",
+              "at": "short"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the first group can never win alone, yet nothing passes without it. That power to stop any vote is called a veto.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "m.vote.big",
+              "at": "alone",
+              "until": "power"
+            },
+            {
+              "do": "answer",
+              "tex": "1 \\text{ vote short: a veto}",
+              "at": "veto"
+            }
+          ],
+          "pause": 1.81
+        }
+      ]
+    },
+    {
+      "figure": {
+        "points": {
+          "O": [
+            0,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "m",
+            "tape": "O",
+            "w": 14,
+            "totals": true,
+            "start": true,
+            "rows": [
+              {
+                "id": "vote",
+                "name": "Coalition",
+                "pieces": [
+                  {
+                    "id": "g1",
+                    "n": 4,
+                    "ink": "blue"
+                  },
+                  {
+                    "id": "g2",
+                    "n": 4,
+                    "ink": "blue"
+                  },
+                  {
+                    "id": "g3",
+                    "n": 4,
+                    "ink": "blue"
+                  },
+                  {
+                    "id": "g4",
+                    "n": 4,
+                    "ink": "blue"
+                  },
+                  {
+                    "id": "g5",
+                    "n": 4,
+                    "ink": "blue"
+                  },
+                  {
+                    "id": "g6",
+                    "n": 4,
+                    "ink": "blue"
+                  }
+                ]
+              },
+              {
+                "id": "pool",
+                "name": "New",
+                "pieces": [
+                  {
+                    "id": "g7",
+                    "n": 4,
+                    "ink": "blue"
+                  }
+                ]
+              },
+              {
+                "id": "out",
+                "name": "Left out",
+                "pieces": [
+                  {
+                    "id": "big",
+                    "n": 8,
+                    "name": "first",
+                    "ink": "warm"
+                  }
+                ]
+              }
+            ],
+            "limits": [
+              {
+                "id": "quota",
+                "n": 25,
+                "name": "quota",
+                "rows": [
+                  "vote"
+                ],
+                "start": true
+              }
+            ]
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now one more group of four walks into the room. Without the first group, how many votes short are the others now?",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "Quota 25. One group has 8 votes; now 7 others have 4 each. Without the first group, how many votes short are the others?"
+            },
+            {
+              "do": "highlight",
+              "target": "m.pool.g7",
+              "at": "one",
+              "until": "Without"
+            },
+            {
+              "do": "highlight",
+              "target": "m.out.big",
+              "at": "Without",
+              "until": "short"
+            },
+            {
+              "do": "highlight",
+              "target": "m.vote",
+              "at": "short"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "The six groups had twenty-four. The new group joins them: twenty-eight, past the line.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "m.vote",
+              "at": "six",
+              "until": "new"
+            },
+            {
+              "do": "send",
+              "target": "m.pool.g7",
+              "to": "m.vote",
+              "at": "joins"
+            },
+            {
+              "do": "write",
+              "tex": "7 \\times 4 = 28 \\ge 25",
+              "at": "twenty-eight"
+            },
+            {
+              "do": "hide",
+              "target": "m.pool",
+              "at": "past"
+            },
+            {
+              "do": "highlight",
+              "target": "m.quota",
+              "at": "past"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "They are not short at all: the others reach twenty-five by themselves. One small group of four, and the veto is gone.",
+          "do": [
+            {
+              "do": "answer",
+              "tex": "0 \\text{ short: no veto}",
+              "at": "short"
+            },
+            {
+              "do": "highlight",
+              "target": "m.pool.g7",
+              "at": "One",
+              "until": "gone"
+            }
+          ],
+          "pause": 2
+        }
+      ]
+    },
+    {
+      "figure": {
+        "points": {
+          "O": [
+            0,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "m",
+            "tape": "O",
+            "w": 14,
+            "totals": true,
+            "start": true,
+            "rows": [
+              {
+                "id": "vote",
+                "name": "Coalition",
+                "pieces": [
+                  {
+                    "id": "big",
+                    "n": 8,
+                    "name": "first",
+                    "ink": "warm"
+                  }
+                ]
+              },
+              {
+                "id": "pool",
+                "name": "Waiting",
+                "pieces": [
+                  {
+                    "id": "g1",
+                    "n": 3,
+                    "ink": "violet"
+                  },
+                  {
+                    "id": "g2",
+                    "n": 3,
+                    "ink": "violet"
+                  },
+                  {
+                    "id": "g3",
+                    "n": 3,
+                    "ink": "violet"
+                  },
+                  {
+                    "id": "g4",
+                    "n": 3,
+                    "ink": "violet"
+                  },
+                  {
+                    "id": "g5",
+                    "n": 3,
+                    "ink": "violet"
+                  },
+                  {
+                    "id": "g6",
+                    "n": 3,
+                    "ink": "violet"
+                  },
+                  {
+                    "id": "g7",
+                    "n": 3,
+                    "ink": "violet"
+                  },
+                  {
+                    "id": "g8",
+                    "n": 3,
+                    "ink": "violet"
+                  }
+                ]
+              }
+            ],
+            "limits": [
+              {
+                "id": "quota",
+                "n": 32,
+                "name": "quota",
+                "rows": [
+                  "vote"
+                ],
+                "start": true
+              }
+            ]
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "One more. The quota is thirty-two. One group has eight votes, and eight others have three each. At minimum, how many others must join the first?",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "Quota 32. One group has 8 votes; 8 others have 3 each. At minimum, how many others must join the first?"
+            },
+            {
+              "do": "highlight",
+              "target": "m.quota",
+              "at": "quota",
+              "until": "One",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "m.vote.big",
+              "at": "One",
+              "nth": 2,
+              "until": "eight",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "m.pool",
+              "at": "eight",
+              "nth": 2
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "The gap is thirty-two minus eight, twenty-four. Twenty-four divided by three is exactly eight.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "32 - 8 = 24",
+              "at": "gap"
+            },
+            {
+              "do": "write",
+              "tex": "24 \\div 3 = 8",
+              "fresh": true,
+              "at": "divided"
+            },
+            {
+              "do": "send",
+              "target": "m.pool",
+              "to": "m.vote",
+              "at": "exactly"
+            },
+            {
+              "do": "hide",
+              "target": "m.pool",
+              "at": "eight",
+              "nth": 2
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "It divides evenly, and reaching the quota is enough to pass, so no extra group is needed. The answer is eight.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "8 + 8 \\times 3 = 32",
+              "fresh": true,
+              "at": "evenly"
+            },
+            {
+              "do": "highlight",
+              "target": "m.quota",
+              "at": "reaching",
+              "until": "answer"
+            },
+            {
+              "do": "answer",
+              "tex": "8 \\text{ groups}",
+              "at": "answer"
+            }
+          ],
+          "pause": 1.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "So: to win, add whole groups until you reach the line, going up when it does not divide evenly. A veto is a group every winning coalition needs: take it out, and see if the rest can still get there.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "To win: add whole groups until you reach the line. Not even? Go up to the next whole group.",
+              "at": "win"
+            },
+            {
+              "do": "highlight",
+              "target": "m.quota",
+              "at": "reach",
+              "until": "going"
+            },
+            {
+              "do": "highlight",
+              "target": "m.vote",
+              "at": "going",
+              "until": "veto"
+            },
+            {
+              "do": "text",
+              "text": "A veto: a group every winning coalition needs. Take it out: can the rest still reach the line?",
+              "at": "veto"
+            },
+            {
+              "do": "highlight",
+              "target": "m.vote.big",
+              "at": "veto",
+              "until": "rest"
+            },
+            {
+              "do": "highlight",
+              "target": "m.vote",
+              "at": "rest"
+            }
+          ],
+          "pause": 2
+        }
+      ]
+    }
+  ]
+}

@@ -24,6 +24,13 @@ export const family = {
   methods: kBuildRepresentMethods,
   principles: kBuildRepresentPrinciples,
   facetMappings: kBuildRepresentFacetMappings,
+  archetypeLinks: {
+    "sticks-and-balls-needed": ["shape.attributes", "shape.solid-parts"],
+    "check-the-drawing": ["shape.attributes"],
+    "drawing-mistake": ["shape.attributes"],
+    "picture-to-number-sentence": ["early.picture-equation"],
+    "number-sentence-to-picture": ["early.picture-equation"],
+  },
   connections: [
     {
       from: "build-and-draw-shapes",

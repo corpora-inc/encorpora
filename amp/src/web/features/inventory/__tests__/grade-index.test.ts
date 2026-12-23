@@ -157,7 +157,9 @@ test("fourth grade reads as it is taught", () => {
   expect(at("Adding and subtracting mixed numbers")).toBeLessThan(
     at("Tenths and hundredths as decimals"),
   );
-  expect(at("Money with decimals")).toBeLessThan(at("Measuring angles"));
+  expect(at("Adding and subtracting decimals and money")).toBeLessThan(
+    at("Measuring angles"),
+  );
 });
 
 test("standing is the dashboard's own rule, word for word", () => {

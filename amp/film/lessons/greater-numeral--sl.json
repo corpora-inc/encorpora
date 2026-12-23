@@ -774,6 +774,7 @@
     {
      "speaker": "teacher",
      "say": "Six has blocks left over, so six is greater.",
+     "pause": 2.34,
      "do": [
       {
        "do": "highlight",
@@ -1583,6 +1584,7 @@
     {
      "speaker": "teacher",
      "say": "Eight is the next number, so eight is greater.",
+     "pause": 2.69,
      "do": [
       {
        "do": "highlight",
@@ -1599,14 +1601,15 @@
     },
     {
      "speaker": "teacher",
-     "say": "Eight is older than seven.",
+     "say": "Eight comes after seven.",
+     "pause": 0.97,
      "do": [
       {
        "do": "clear"
       },
       {
        "do": "text",
-       "text": "Eight is older than seven.",
+       "text": "Eight comes after seven.",
        "id": "age"
       },
       {
@@ -1792,6 +1795,7 @@
     {
      "speaker": "teacher",
      "say": "One is the least. One is less.",
+     "pause": 2.71,
      "do": [
       {
        "do": "highlight",
