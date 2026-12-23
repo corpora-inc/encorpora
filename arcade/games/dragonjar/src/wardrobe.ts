@@ -1,12 +1,12 @@
-// The wardrobe: hats the creatures wear, glass for the jars, and trails for
-// what falls. Every item is earned by play (stars, pages of the Book,
+// The wardrobe: hats the creatures wear, glass for the jars, trails for what
+// falls, and the parasol it falls from. Every item is earned by play (stars, pages of the Book,
 // dragons hatched, merges made); points can buy most of them sooner, and a
 // gift (a problem solved) gives the next one. Prices live in game.json as
 // skus: the host owns them.
 
-import { bookCount, daysMet, type SaveData, totalDragons, totalStars } from "./save.ts"
+import { bookCount, daysMet, type SaveData, totalDragons, totalMerges, totalStars } from "./save.ts"
 
-export type Shelf = "hat" | "glass" | "trail"
+export type Shelf = "hat" | "glass" | "trail" | "parasol"
 
 /** What play earns an item by. `null`: every child starts with it. */
 export type Earn = { readonly stars: number } | { readonly book: number } | { readonly dragons: number } | { readonly merges: number } | { readonly days: number } | null
@@ -61,6 +61,19 @@ export const ITEMS: readonly Item[] = [
   { shelf: "trail", id: "clovers", name: "Clovers", earn: { days: 36 }, sku: null },
   { shelf: "trail", id: "moons", name: "Moons", earn: { days: 50 }, sku: null },
   { shelf: "trail", id: "paws", name: "Paw prints", earn: { days: 64 }, sku: null },
+  // The parasol the creatures come down under: something new every visit or so in the first weeks, however short the visits.
+  { shelf: "parasol", id: "stripes", name: "Striped parasol", earn: null, sku: null },
+  { shelf: "parasol", id: "dots", name: "Dotted parasol", earn: { merges: 230 }, sku: null },
+  { shelf: "parasol", id: "sunny", name: "Sunny parasol", earn: { merges: 310 }, sku: null },
+  { shelf: "parasol", id: "hearts", name: "Heart parasol", earn: { merges: 480 }, sku: null },
+  { shelf: "parasol", id: "melon", name: "Melon parasol", earn: { merges: 560 }, sku: null },
+  { shelf: "parasol", id: "stars", name: "Starry parasol", earn: { merges: 640 }, sku: null },
+  { shelf: "parasol", id: "daisies", name: "Daisy parasol", earn: { merges: 720 }, sku: null },
+  { shelf: "parasol", id: "candy", name: "Candy parasol", earn: { merges: 800 }, sku: null },
+  { shelf: "parasol", id: "moons", name: "Moon parasol", earn: { merges: 880 }, sku: null },
+  { shelf: "parasol", id: "waves", name: "Sea parasol", earn: { merges: 960 }, sku: null },
+  { shelf: "parasol", id: "rainbow", name: "Rainbow parasol", earn: { merges: 1060 }, sku: null },
+  { shelf: "parasol", id: "scales", name: "Dragon parasol", earn: { merges: 14800 }, sku: null },
 ]
 
 /** Every sku the game sells: game.json must declare exactly these. */
@@ -80,7 +93,7 @@ function progress(save: SaveData, earn: Exclude<Earn, null>): [number, number] {
   if ("book" in earn) return [bookCount(save), earn.book]
   if ("dragons" in earn) return [totalDragons(save), earn.dragons]
   if ("days" in earn) return [daysMet(save), earn.days]
-  return [save.merges, earn.merges]
+  return [totalMerges(save), earn.merges]
 }
 
 /** Whether play alone has earned it. */

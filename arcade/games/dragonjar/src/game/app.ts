@@ -18,7 +18,7 @@ import { dailyDue, suggest, type Stop } from "../tour.ts"
 import { NEST_FULL } from "../sim/nest.ts"
 import { Pilot, type Style } from "../sim/pilot.ts"
 import { type Earn, type Item, nearness, type Shelf } from "../wardrobe.ts"
-import { drawPower, type GlassId, portrait, type TrailId } from "./art.ts"
+import { drawParasol, drawPower, type GlassId, type ParasolId, portrait, type TrailId } from "./art.ts"
 import { dragonOf, drawDragon, type HatId, SPRITE_SPAN, shadowOf } from "./creatures.ts"
 import { h, onPress, picture, starRow } from "./dom.ts"
 import { Guard } from "./guard.ts"
@@ -40,6 +40,7 @@ const SHELVES: readonly (readonly [Shelf, string])[] = [
   ["hat", "Hats"],
   ["glass", "Glass"],
   ["trail", "Trails"],
+  ["parasol", "Parasols"],
 ]
 
 /** Things shown once. */
@@ -143,7 +144,7 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
   let summary: Summary | null = null
   let today: Daily = dailyFor(new Date())
 
-  const look = (): Look => ({ hat: seam.wearing("hat") as HatId, glass: seam.wearing("glass") as GlassId, trail: seam.wearing("trail") as TrailId })
+  const look = (): Look => ({ hat: seam.wearing("hat") as HatId, glass: seam.wearing("glass") as GlassId, trail: seam.wearing("trail") as TrailId, parasol: seam.wearing("parasol") as ParasolId })
   const openJar = (id: JarId) => jarOpen(seam.save, id)
   /** Where Play leads now (tour.ts). */
   const next = (): Stop => suggest(seam.save, today)
@@ -1097,6 +1098,10 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
       g.save()
       g.translate(90, 190 / 2 - (jar.depth / 2) * sc + 2.6 * sc)
       paintTrail(g, l.trail, 3.4 * sc)
+      const { body, trim } = dragonOf(jar.id)
+      g.translate(0, -2.1 * sc)
+      g.scale(sc * 1.5, sc * 1.5)
+      drawParasol(g, l.parasol, body, trim)
       g.restore()
     })
     const tabs = h(

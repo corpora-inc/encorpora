@@ -389,7 +389,7 @@ async function main(): Promise<void> {
       await game().click(`.screen.wardrobe [role=tab] >> nth=${shelf}`)
       for (let at = 2; await game().evaluate(() => document.querySelector(".turn.on:not(:disabled)") !== null); at++) {
         await game().click(".turn.on")
-        await sweep(`wardrobe ${"abc"[shelf]} page ${"abcd"[at - 1]}`)
+        await sweep(`wardrobe ${"abcd"[shelf]} page ${"abcd"[at - 1]}`)
       }
     }
     await back()

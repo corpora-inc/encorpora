@@ -130,10 +130,10 @@ the jar during a run is the same chain, with the run's biggest ringed.
 
 ## Wardrobe
 
-Eleven hats the creatures wear, seventeen glasses and fifteen trails behind a falling
-creature, besides the ones every child starts with. Every one is earned by
+Eleven hats the creatures wear, seventeen glasses, fifteen trails behind a falling
+creature and eleven parasols to come down under, besides the ones every child starts with. Every one is earned by
 play: stars, merges, pages of the Book, days won, or dragons hatched. Points
-buy the first thirteen sooner (`skus`, priced by the host); the other thirty are
+buy the first thirteen sooner (`skus`, priced by the host); the other forty-one are
 never sold. Nothing worn changes how the jar plays. A gift on the run's card
 every second run gives the next one when its problem is solved; once all are
 given, it gives a power for the next run. The run's card names what is new.
@@ -191,12 +191,13 @@ none comes again until the others have been. None judges, hurries or counts.
 
 ## Where Play leads
 
-A child who only ever taps Play sees the whole game (`src/tour.ts`): first a jar
-left in the middle, then one that has just opened, today's jar once a day after
-the first three runs (before a jar left waiting, in the first weeks: its twist is
-still new), then the open jars in turn, the one not played for longest
-first, those with stars to win before the rest. A run's card offers the next jar
-by its picture, and the same jar again beside it.
+A child who only ever taps Play sees the whole game (`src/tour.ts`): first,
+always, a jar left in the middle, a daily one too, on another day still as its
+own; then one that has just opened; today's jar once a day after the first three
+runs, never two daily ones running; then the open jars in turn, the one not
+played for longest first, those with stars to win before the rest. While today's
+jar has not been played its tile on the title glows, whatever Play leads to. A
+run's card offers the next jar by its picture, and the same jar again beside it.
 
 Everything a child wins is named on a card, once. A card has room for two
 pieces of news, or one on a phone held sideways; the rest waits in the save for
@@ -246,9 +247,10 @@ of each it has met by then:
 The longest wait for something new: 8 sessions.
 
 `tools/career.test.ts` holds it for a middling and a clumsy child over sixty
-days: all six jars played, no one jar more than its share, something new in each
+days, at five minutes a day and at two: all six jars played, the first four within
+two weeks, none of them more than its share, jars finished, something new in each
 of the first ten visits and never ten in a row with nothing, and every look and
-jar told of, once.
+jar told of, once. Merges in a jar left waiting count toward the next look.
 
 ## Sound
 

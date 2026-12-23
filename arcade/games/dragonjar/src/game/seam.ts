@@ -169,7 +169,7 @@ export class Seam {
     const mine = this.save
     const start = emptySave()
     const out = mergeSaves(theirs, mine)
-    for (const choice of ["hat", "glass", "trail", "jar", "mate"] as const) if (mine[choice] !== start[choice]) out[choice] = mine[choice]
+    for (const choice of ["hat", "glass", "trail", "parasol", "jar", "mate"] as const) if (mine[choice] !== start[choice]) out[choice] = mine[choice]
     // Counted from nothing this visit, so they add.
     out.merges = theirs.merges + mine.merges
     out.runs = theirs.runs + mine.runs

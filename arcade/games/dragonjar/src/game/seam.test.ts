@@ -401,7 +401,7 @@ for (const config of [
     seam.save.met = 2 ** KINDS.length - 1
     for (const id of JAR_IDS) seam.save.dragons[id] = 5
     seam.save.merges = 30_000
-    for (const shelf of ["hat", "glass", "trail"] as const) {
+    for (const shelf of ["hat", "glass", "trail", "parasol"] as const) {
       for (const s of seam.shop(shelf)) {
         assert.ok(s.have, `${itemKey(s.item)} earned`)
         assert.equal(s.action, "wear")
@@ -662,7 +662,7 @@ test("loading loses nothing the child had: every field of a kept save comes back
   Object.assign(save, {
     stars: { pantry: 15 }, best: { pantry: 900 }, met: 255, made: KINDS.map((_, i) => i + 1), dragons: { moon: 2 }, merges: 321, runs: 12,
     daily: { day: dayKey(new Date()), best: 77, done: true }, streak: { last: "2027-01-02", days: 4 }, own: ["hat-crown"], gifts: ["trail:hearts"],
-    hat: "crown", glass: "honey", trail: "hearts", chests: 3, jar: "moon", seen: 3, nest: { warmth: 50, hatched: 1 }, turns: { pantry: 2 }, mate: "moon", chose: true, grown: { moon: 5 }, bonus: "pop", sinceGift: 1, short: 2, last: { pantry: 2, moon: 3 }, told: ["jar:teacup", "hat:party"],
+    hat: "crown", glass: "honey", trail: "hearts", parasol: "dots", chests: 3, jar: "moon", seen: 3, nest: { warmth: 50, hatched: 1 }, turns: { pantry: 2 }, mate: "moon", chose: true, grown: { moon: 5 }, bonus: "pop", sinceGift: 1, short: 2, last: { pantry: 2, moon: 3 }, told: ["jar:teacup", "hat:party"],
   })
   save.kept.pantry = { ...inPlay(640), turn: 2 }
   for (const [field, value] of Object.entries(save)) if (field !== "v") assert.notDeepEqual(value, (emptySave() as Record<string, unknown>)[field], `${field} is set, so that losing it would show`)
@@ -698,7 +698,7 @@ test("the way to a gift is kept: a child who plays one run a visit reaches it, a
 
 test("a load that fails, then a stale store: every choice and count is the child's own, and this visit's is on top", async () => {
   const save = emptySave()
-  Object.assign(save, { hat: "crown", glass: "honey", trail: "hearts", jar: "moon", own: ["hat-crown"], gifts: ["trail:hearts"], merges: 500, runs: 9, sinceGift: 1, mate: "moon", dragons: { moon: 2 }, stars: { pantry: 7 }, nest: { warmth: 10, hatched: 0 }, turns: { pantry: 3 } })
+  Object.assign(save, { hat: "crown", glass: "honey", trail: "hearts", parasol: "dots", jar: "moon", own: ["hat-crown"], gifts: ["trail:hearts"], merges: 500, runs: 9, sinceGift: 1, mate: "moon", dragons: { moon: 2 }, stars: { pantry: 7 }, nest: { warmth: 10, hatched: 0 }, turns: { pantry: 3 } })
   save.made[4] = 6
   save.kept.teacup = { ...inPlay(640), turn: 0 }
   const fake = fakeArcade()
@@ -711,7 +711,7 @@ test("a load that fails, then a stale store: every choice and count is the child
   seam.save.jar = "pantry"
   await seam.settled()
   const kept = lastStore(fake.of)
-  for (const choice of ["hat", "glass", "trail", "mate"] as const) assert.equal(kept[choice], save[choice], choice)
+  for (const choice of ["hat", "glass", "trail", "parasol", "mate"] as const) assert.equal(kept[choice], save[choice], choice)
   assert.equal(kept.merges, 540)
   assert.equal(kept.runs, 10)
   assert.equal(kept.sinceGift, 2)

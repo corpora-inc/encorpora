@@ -34,6 +34,7 @@ export function fullSave(): SaveData {
     hat: "crown",
     glass: "honey",
     trail: "hearts",
+    parasol: "candy",
     chests: 2,
     jar: "moon",
     last: { pantry: 30, teacup: 31, moon: 33, storm: 32 },

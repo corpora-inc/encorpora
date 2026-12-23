@@ -8,7 +8,7 @@ import { cast, type Landing } from "../sim/cast.ts"
 import { type Game, type GameEvent, isTrick, POWER_RADIUS, type PowerKind } from "../sim/game.ts"
 import { DRAGON, KINDS, radiusOf } from "../sim/kinds.ts"
 import type { Body } from "../sim/physics.ts"
-import { backdrop, drawPower, type GlassId, jarLayers, POWER_COLORS, portrait, sprite, type TrailId } from "./art.ts"
+import { backdrop, drawParasol, drawPower, type GlassId, jarLayers, type ParasolId, POWER_COLORS, portrait, sprite, type TrailId } from "./art.ts"
 import { type DragonLook, dragonOf, drawDragon, drawFace, type FaceState, type HatId, PALETTES, SPRITE_SPAN, shadowOf } from "./creatures.ts"
 import { breathKind, Hatch, WAYS, type HatchWorld } from "./hatch.ts"
 import { AIM, AIM_TWIN, css, EDGE, line } from "./ink.ts"
@@ -18,7 +18,7 @@ import { Kind, Particles } from "./particles.ts"
 import type { Sound } from "./sound.ts"
 import { trailShape } from "./still.ts"
 
-export type Look = { hat: HatId; glass: GlassId; trail: TrailId }
+export type Look = { hat: HatId; glass: GlassId; trail: TrailId; parasol: ParasolId }
 
 export type SceneHooks = {
   /** A kind appeared in the jar (dropped or made). */
@@ -842,42 +842,9 @@ export class Scene {
     // The parasol the piece hangs from, in the colours of this jar's dragon. It dips as it lets go.
     const dragon = dragonOf(game.jar.id)
     const cy = y - r - 0.12 + bob + (ready ? 0 : 0.08)
-    const half = 0.95
     g.save()
     g.translate(x, cy)
-    g.lineJoin = "round"
-    g.lineCap = "round"
-    g.strokeStyle = "#6b4226"
-    g.lineWidth = 0.09
-    g.beginPath()
-    g.moveTo(0, 0.2)
-    g.lineTo(0, -0.62)
-    g.stroke()
-    const panel = (from: number, to: number) => {
-      // One gore of the canopy: from the tip down to a scallop at the rim.
-      g.beginPath()
-      g.moveTo(0, -0.66)
-      g.quadraticCurveTo(from * half * 0.95, -0.6, from * half, 0)
-      g.quadraticCurveTo(((from + to) / 2) * half, -0.16, to * half, 0)
-      g.quadraticCurveTo(to * half * 0.95, -0.6, 0, -0.66)
-      g.fill()
-    }
-    const rims = [-1, -0.62, -0.21, 0.21, 0.62, 1]
-    for (let i = 0; i + 1 < rims.length; i++) {
-      g.fillStyle = i % 2 ? "#fff8ea" : dragon.body
-      panel(rims[i] as number, rims[i + 1] as number)
-    }
-    g.strokeStyle = "rgba(40, 14, 60, 0.45)"
-    g.lineWidth = 0.05
-    g.beginPath()
-    g.moveTo(-half, 0)
-    g.quadraticCurveTo(-half * 0.95, -0.6, 0, -0.66)
-    g.quadraticCurveTo(half * 0.95, -0.6, half, 0)
-    g.stroke()
-    g.fillStyle = dragon.trim
-    g.beginPath()
-    g.arc(0, -0.7, 0.09, 0, TAU)
-    g.fill()
+    drawParasol(g, this.look.parasol, dragon.body, dragon.trim)
     g.restore()
     // What it holds.
     const piece = game.current

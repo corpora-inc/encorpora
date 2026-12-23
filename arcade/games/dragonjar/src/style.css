@@ -2099,9 +2099,14 @@ button.page.along {
     flex: 1 0 100%;
   }
   .bar .tab {
-    flex: 1 1 0;
+    /* As wide as its word asks: four fit the narrowest phone. */
+    flex: 1 1 auto;
     min-width: 0;
-    padding: 4px 8px;
+    padding: 4px 6px;
+    font-size: 13px;
+  }
+  .bar .tabs {
+    gap: 4px;
   }
 }
 

@@ -61,6 +61,7 @@ export type SaveData = {
   hat: string
   glass: string
   trail: string
+  parasol: string
   /** Gifts opened, ever. */
   chests: number
   /** In what order the jars were played, today's among them: the highest is the latest. */
@@ -107,6 +108,7 @@ export const emptySave = (): SaveData => ({
   hat: "none",
   glass: "clear",
   trail: "sparkle",
+  parasol: "stripes",
   chests: 0,
   last: {},
   told: [],
@@ -257,6 +259,7 @@ export function readSave(data: unknown): SaveData {
   save.hat = str(d["hat"], save.hat)
   save.glass = str(d["glass"], save.glass)
   save.trail = str(d["trail"], save.trail)
+  save.parasol = str(d["parasol"], save.parasol)
   save.chests = int(d["chests"])
   save.jar = str(d["jar"], save.jar)
   const last = obj(d["last"])
@@ -365,6 +368,9 @@ export function recordDaily(save: SaveData, today: string, score: number, goalMe
   }
   return { firstToday }
 }
+
+/** Merges ever made, those in jars left waiting among them: a child of short visits is on the way to the next look all the time. */
+export const totalMerges = (save: SaveData): number => JAR_KEYS.reduce((n, key) => n + (save.kept[key]?.game.stats.merges ?? 0), save.merges)
 
 /** Days today's goal was met, ever. */
 export const daysMet = (save: SaveData): number => save.streak.days
