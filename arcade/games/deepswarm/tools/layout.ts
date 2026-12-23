@@ -73,23 +73,27 @@ async function walk(w: Walk, scheme: "dark" | "light"): Promise<void> {
     await w.tap(`.hz-tab >> nth=${i}`)
     await w.see(".hz-sheet.hz-open")
     await w.rest(300)
-    // A page scrolls. It is looked at from its top to its end, and at each stop what its edge cuts through is left to another.
+    // A page scrolls. It is looked at from its top to its end, and at each stop what its edge or the home bar cuts through is left to another.
     for (const [n, stop] of [0, 0.33, 0.67, 1].entries()) {
-      await w.test(`T.again?.(); const whole = () => { const b = document.querySelector(".hz-sheetbody"); b.scrollTop = ${stop} * (b.scrollHeight - b.clientHeight); const r = b.getBoundingClientRect(); for (const e of b.querySelectorAll("button, .hz-page, .hz-sheetline")) { const q = e.getBoundingClientRect(); e.style.visibility = q.top < r.top - 0.5 || q.bottom > r.bottom + 0.5 ? "hidden" : "" } }; const later = () => setTimeout(whole, 150); whole(); addEventListener("resize", later); T.again = () => { removeEventListener("resize", later); for (const e of document.querySelectorAll(".hz-sheetbody *")) e.style.visibility = "" }`)
+      await w.test(`T.again?.(); const whole = () => { const b = document.querySelector(".hz-sheetbody"); b.scrollTop = ${stop} * (b.scrollHeight - b.clientHeight); const r = b.getBoundingClientRect(); for (const e of b.querySelectorAll("button, .hz-page, .hz-sheetline")) { const q = e.getBoundingClientRect(); e.style.visibility = q.top < r.top - 0.5 || q.bottom > Math.min(r.bottom, innerHeight - (globalThis.arcadeInsets?.bottom ?? 0)) + 0.5 ? "hidden" : "" } }; const later = () => setTimeout(whole, 150); whole(); addEventListener("resize", later); T.again = () => { removeEventListener("resize", later); for (const e of document.querySelectorAll(".hz-sheetbody *")) e.style.visibility = "" }`)
       await sweep(`${page} ${n + 1}`)
     }
-    await w.test("T.again(); T.again = null; document.querySelector('.hz-sheetbody').scrollTop = 0")
+    await w.test("T.again?.(); T.again = null; document.querySelector('.hz-sheetbody').scrollTop = 0")
     if (page === "book") {
+      await w.rest(300)
+      await w.test("document.querySelector('.hz-sheetbody').scrollTop = 0")
       const top = await w.read<number>("document.querySelector('.hz-sheetbody').scrollTop")
       await w.key("ArrowDown")
       await w.check(`${scheme}: the arrow turns the book`, (await w.read<number>("document.querySelector('.hz-sheetbody').scrollTop")) > top)
     }
-    await w.key("Escape")
+    await w.tap(".hz-close")
     await w.rest(200)
   }
   await dive()
   const wish = "WAKE 80 CAPTAIN SIDLES"
   await w.test(`${still} g.E.pool.reset(); g.ui.setWish(${JSON.stringify(wish)}, 31, 80); g.waterStep = () => {}; g.ui.setCache(0.6); g.ui.setWeapons(["SPLINTER", "SPLASH", "COMET", "CHIME", "SPORE"]); g.ui.setLife(188, 260); g.ui.setKills(4105); g.kills = g.shownKills = 4105`)
+  // The opening's own words come up large and settle: they are looked at below.
+  await w.rest(2600)
   await sweep("a dive, full")
   await w.test(`const g = T.game; g.ui.say(${JSON.stringify(longest(LINES.tide))}, "CAPTAIN SIDLES", "#7fe6ff", 1e6); document.querySelectorAll(".hz-banner, .hz-sub").forEach((e) => { e.style.animation = "none"; e.style.opacity = "1" })`)
   await sweep("a banner")

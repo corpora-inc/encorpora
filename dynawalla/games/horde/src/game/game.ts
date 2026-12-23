@@ -59,7 +59,7 @@ const GUARD_AGAIN = 58
  * The check watches for a minute and a half and wants dives that end. Its child
  * plays well for this many seconds, then swims to meet the nearest creature.
  */
-const PILOT_TIRES = 22
+const PILOT_TIRES = 20
 const PILOT_HARM = 6
 /** A child steering has a finger down when cards arrive: they take no press this soon. */
 const CARD_GUARD_SECONDS = 0.4
@@ -2901,7 +2901,8 @@ export class Game {
     if (!d) return 1
     // A deep dive lets a child find their feet: half the harm at first, all of it by twenty seconds.
     const settling = d.stage.depth > 1 ? Math.min(1, 0.5 + this.runT / 40) : 1
-    return d.tough.harm * d.mercy.harm * settling * (this.pilot ? PILOT_HARM : 1)
+    // The check's own child is not eased: every dive of its is as short as the first.
+    return d.tough.harm * settling * (this.pilot ? PILOT_HARM : d.mercy.harm)
   }
 
   private get deep(): Deep {

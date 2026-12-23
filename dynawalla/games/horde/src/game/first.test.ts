@@ -182,3 +182,13 @@ test("in the light scheme the title keeps its sea, and every mark on a card can 
     assert.ok(contrast(colour, paper) >= least, `${sel}: ${contrast(colour, paper).toFixed(1)} to 1`)
   }
 })
+
+test("in the light scheme a moment after a problem is dark words on a pale middle", () => {
+  const L = '.hz-root[data-hz-scheme="light"] '
+  for (const tone of ["open", "sealed", "rise", "dark"]) {
+    const c = /rgba\((\d+), (\d+), (\d+)/.exec(rule(`${L}.hz-moment-${tone}`, "--tone-deep"))
+    assert.ok(c, tone)
+    const middle = `#${c.slice(1, 4).map((v) => Number(v).toString(16).padStart(2, "0")).join("")}`
+    for (const part of ["title", "sub", "kicker"]) assert.ok(contrast(rule(`${L}.hz-moment-${part}`, "color"), middle) >= 4.5, `${part} on ${tone}`)
+  }
+})

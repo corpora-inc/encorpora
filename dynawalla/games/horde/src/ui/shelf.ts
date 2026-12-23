@@ -67,6 +67,8 @@ export class Shelf {
     this.sheet = el("div", "hz-sheet")
     this.sheet.setAttribute("role", "region")
     this.sheet.setAttribute("data-modal", "")
+    // A press between two buttons keeps the keyboard on the page.
+    this.sheet.tabIndex = -1
     const head = el("div", "hz-sheethead")
     this.heading = el("div", "hz-sheettitle")
     const close = el("button", "hz-close")

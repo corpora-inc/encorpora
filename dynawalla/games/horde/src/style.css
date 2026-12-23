@@ -924,7 +924,7 @@
   mask: radial-gradient(circle, #000 18%, transparent 62%);
   opacity: 0;
 }
-.hz-moment-ring { inset: 0; border: 2px solid var(--tone); opacity: 0; }
+.hz-moment-ring { inset: 0; pointer-events: none; border: 2px solid var(--tone); opacity: 0; }
 .hz-moment-core {
   width: 46%;
   height: 46%;
@@ -1080,7 +1080,7 @@
 .hz-root[data-hz-scheme="light"] .hz-newsline { color: #8a5a00; text-shadow: none; }
 .hz-root[data-hz-scheme="light"] .hz-stat b { color: #0b3550; text-shadow: none; }
 .hz-root[data-hz-scheme="light"] .hz-stat span { color: #3d6684; }
-.hz-root[data-hz-scheme="light"] .hz-chipbtn:not(.hz-chosen) { background: rgba(255, 255, 255, 0.7); color: #0b3550; border-color: rgba(11, 53, 80, 0.3); }
+.hz-root[data-hz-scheme="light"] .hz-modal .hz-chipbtn:not(.hz-chosen) { background: rgba(255, 255, 255, 0.7); color: #0b3550; border-color: rgba(11, 53, 80, 0.3); }
 .hz-root[data-hz-scheme="light"] .hz-card:not(.hz-sealed) {
   background: linear-gradient(170deg, rgba(255, 255, 255, 0.96), rgba(232, 244, 250, 0.96));
   border-color: rgba(11, 53, 80, 0.2);
@@ -1096,7 +1096,12 @@
   background: radial-gradient(70% 55% at 50% 44%, var(--tone-deep), rgba(176, 210, 228, 0.9) 72%);
 }
 .hz-root[data-hz-scheme="light"] .hz-moment-title { color: #0b3550; text-shadow: 0 0 24px rgba(255, 255, 255, 0.95); }
-.hz-root[data-hz-scheme="light"] .hz-moment-sub { color: #2c5470; }
+.hz-root[data-hz-scheme="light"] .hz-moment-sub { color: #1f4660; }
+/* In the light scheme the middle of a moment is its palest part: dark lettering stands on it. */
+.hz-root[data-hz-scheme="light"] .hz-moment-open { --tone-deep: rgba(255, 243, 208, 0.96); }
+.hz-root[data-hz-scheme="light"] .hz-moment-sealed { --tone-deep: rgba(243, 237, 224, 0.96); }
+.hz-root[data-hz-scheme="light"] .hz-moment-rise { --tone-deep: rgba(240, 253, 255, 0.96); }
+.hz-root[data-hz-scheme="light"] .hz-moment-dark { --tone-deep: rgba(222, 234, 244, 0.96); }
 .hz-root[data-hz-scheme="light"] .hz-moment-kicker { color: #7a4f00; }
 .hz-root[data-hz-scheme="light"] .hz-moment-time { color: #00513a; background: rgba(220, 255, 242, 0.85); border-color: #12a878; text-shadow: none; }
 
@@ -1214,6 +1219,7 @@
   cursor: default;
 }
 .hz-sheet.hz-open { display: flex; }
+.hz-sheet:focus { outline: none; }
 .hz-sheethead { display: flex; align-items: center; justify-content: space-between; min-height: 52px; }
 .hz-sheettitle { font-size: clamp(18px, 5vw, 26px); font-weight: 900; letter-spacing: 0.14em; }
 .hz-close { width: 48px; height: 48px; padding: 13px; border: 0; border-radius: 50%; background: rgba(160, 220, 255, 0.16); color: #fff; cursor: pointer; }
@@ -1363,7 +1369,8 @@
 .hz-pic .hz-card-tag { padding: 0; font-size: clamp(12px, 3.4vw, 16px); letter-spacing: 0.03em; }
 .hz-pic-line { font-size: clamp(11px, 3vw, 14px); font-weight: 700; color: #a9cbe2; }
 .hz-pips { display: flex; gap: 5px; }
-.hz-pips i { width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--hue); opacity: 0.55; }
+.hz-pips { max-width: 100%; }
+.hz-pips i { flex: 0 1 11px; min-width: 0; height: auto; aspect-ratio: 1; border-radius: 50%; border: 2px solid var(--hue); opacity: 0.55; }
 .hz-pips i.hz-lit { background: var(--hue); opacity: 1; }
 .hz-pips i.hz-next { background: #fff; border-color: #fff; opacity: 1; }
 .hz-pic .hz-seal-note { font-size: clamp(11px, 3vw, 14px); letter-spacing: 0.04em; text-align: left; }
