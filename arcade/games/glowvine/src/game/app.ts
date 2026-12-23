@@ -232,7 +232,11 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
     berriesBanked = from?.berries ?? 0
     fallsBefore = from?.falls ?? 0
     if (from) run.sim.resumeAt(from.perch, from.drops, from.berries, from.ticks, from.stuck, from.helped)
-    if (arcade.settings.pilot) run.flySelf(++pilotRuns * 7, pilotRuns <= 2)
+    if (arcade.settings.pilot) {
+      pilotRuns += 1
+      // Seed 12 is a child who catches moon drops on both of the first levels; many of the others fly past them.
+      run.flySelf(12 + Math.floor((pilotRuns - 1) / 3), pilotRuns <= 2)
+    }
     run.particles.budget = effects
     if (kind.kind === "endless") run.best = seam.save.best
     run.snapCamera(frame)
@@ -491,6 +495,8 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
     "keydown",
     (event) => {
       heldKeys.add(event.code)
+      // A screen a key brings up was not tapped for: the next tap on it is a choice.
+      tappedAt = -1e9
       if (tooSoon() && (event.key === " " || event.key === "Enter")) {
         event.preventDefault()
         event.stopImmediatePropagation()
