@@ -291,6 +291,41 @@ button:disabled {
 .wide.short .bubble-top {
   line-height: 1.12;
 }
+/* A phone on its side has room for who speaks and what is said, and the pond is in sight. A puzzle's moves stay. */
+.wide.short .chip:not(:has(.pips)) {
+  display: none;
+}
+.wide.short .bubble {
+  padding: 5px 7px;
+}
+.wide.short .bubble .line {
+  min-height: 0;
+  font-size: 14.5px;
+  line-height: 1.12;
+}
+.hint-btn {
+  position: relative;
+}
+/* How many the lamp has left in this game. */
+.hint-left {
+  position: absolute;
+  right: 1px;
+  top: 1px;
+  box-sizing: border-box;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 3px;
+  border-radius: 17px;
+  background: var(--ink);
+  color: var(--panel-solid);
+  font-weight: 900;
+  font-size: 12px;
+  line-height: 17px;
+  text-align: center;
+}
+.hint-left:empty {
+  display: none;
+}
 .line {
   /* Room for two lines always, so nothing moves when a line is short. */
   min-height: 2.4em;
@@ -1736,7 +1771,11 @@ button:disabled {
 /* On the smallest phones the card gives the pond more room. */
 @media (orientation: portrait) and (max-height: 640px) {
   .result .card {
-    padding: 40px 14px 12px;
+    padding: 44px 14px 12px;
+  }
+  /* Its feet stand clear of the headline. */
+  .result .card-face {
+    top: -54px;
   }
   .result .flowers.big .ic {
     --s: 36px;
@@ -1799,4 +1838,42 @@ button:disabled {
   font-weight: 600;
   font-size: 16px;
   color: var(--soft);
+}
+/* On a phone on its side what is new is told in one line, and medals without their names. */
+.wide.short .new {
+  min-height: 30px;
+  gap: 5px;
+  padding: 0 9px 0 3px;
+  font-size: 12.5px;
+}
+.wide.short .new :is(.new-art, .picture) {
+  --s: 26px;
+}
+.wide.short .new .medal {
+  width: 26px;
+  height: 26px;
+}
+.wide.short .new .medal .ic {
+  --s: 16px;
+}
+.wide.short .news {
+  gap: 4px;
+}
+.wide.short .news:has(.new:nth-child(2)) .feat-new {
+  padding: 0 2px;
+}
+.wide.short .news:has(.new:nth-child(2)) .feat-new > span:last-child {
+  display: none;
+}
+.new .picture {
+  border-radius: 12px;
+}
+/* The narrowest bubble holds the longest line in two rows. */
+@media (max-width: 359px) {
+  .bubble .line {
+    font-size: 15px;
+  }
+  .tight .bubble .line {
+    font-size: 14px;
+  }
 }

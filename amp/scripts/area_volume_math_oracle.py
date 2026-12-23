@@ -508,6 +508,41 @@ def solve_extruded(public):
     unit = figure['unit']
     asked = 'volume' if template == 'composite-face-prism-volume' else 'surface area'
     tail = 'cubic' if asked == 'volume' else 'square'
+    slanted = re.fullmatch(
+        r'A right prism has the (triangular|trapezoid) front face shown and is (\d+) (\w+) deep\. '
+        r'(?:The face has (?:a right angle at its bottom left corner|right angles at its two left corners)\. Lengths are in (\w+)\.'
+        r"|The triangle's base is (\d+) \w+ and its height is (\d+) \w+\."
+        r"|The trapezoid's parallel sides are (\d+) \w+ and (\d+) \w+, and its height is (\d+) \w+\.) "
+        r'What is the volume of the prism, in cubic (\w+)\?', prompt)
+    if slanted:
+        require(template == 'composite-face-prism-volume', 'Slanted faces belong to the volume family')
+        depth = exact(figure['depth'])
+        require(Fraction(int(slanted[2])) == depth, 'Prompt depth disagrees with the figure')
+        require_unit(slanted[3], unit, depth, 'depth')
+        require_plural(slanted[10], unit, 'prism')
+        face = [point(p) for p in figure['face']]
+        require(len(set(face)) == len(face) == (3 if slanted[1] == 'triangular' else 4), 'Wrong number of corners')
+        require(len(figure['sides']) == len(face), 'One label slot per edge')
+        for i, s in enumerate(figure['sides']):
+            require(s is None or exact(s) ** 2 == dist2(face[i], face[(i + 1) % len(face)]), f'Face label {s} disagrees with edge {i}')
+        width = face[1][0] - face[0][0]
+        high = face[2][1] - face[0][1]
+        require(face[0][1] == face[1][1], 'The bottom side is level')
+        if 'The face has' in prompt:
+            require(face[-1][0] == face[0][0], 'The left side is upright')
+            require(exact(figure['sides'][0]) == width and exact(figure['sides'][-1]) == high, 'Base and height are labeled')
+        if slanted[1] == 'triangular':
+            if slanted[5]:
+                require((Fraction(int(slanted[5])), Fraction(int(slanted[6]))) == (width, high), 'Stated base and height disagree with the figure')
+        else:
+            upper = face[2][0] - face[3][0]
+            require(face[2][1] == face[3][1] and 0 < upper < width, 'One pair of parallel sides')
+            require(exact(figure['sides'][2]) == upper, 'The upper side is labeled')
+            if slanted[7]:
+                require(tuple(Fraction(int(slanted[i])) for i in (7, 8, 9)) == (width, upper, high), 'Stated sides disagree with the figure')
+        size = shoelace(face)
+        require(size > 0, 'Face must run counterclockwise')
+        return size * depth
     m = re.fullmatch(r'A right prism has the ([LTU])-shaped front face shown and is (\d+) (\w+) deep\. All angles are right angles\. '
                      r'Lengths are in (\w+)\. What is the ' + asked + r' of the prism, in ' + tail + r' (\w+)\?', prompt)
     require(m is not None, 'Unrecognized prism prompt')
@@ -1460,9 +1495,11 @@ def worksheet_tags(problem):
         if prompt.startswith('Two cubes are stacked'):
             tags.add('stacked-cubes')
         else:
-            name = shape_name([point(p) for p in f['face']])
-            require(name is not None, 'Prism face is not an L, T or U')
-            tags.add(name + '-shape')
+            corners = [point(p) for p in f['face']]
+            slanted = {3: 'triangle-face', 4: 'trapezoid-face'}.get(len(corners))
+            name = shape_name(corners) if slanted is None else None
+            require(slanted or name is not None, 'Prism face is not a triangle, trapezoid, L, T or U')
+            tags.add(slanted or name + '-shape')
     else:
         if template == 'cone-sphere-volume':
             tags.add(f['solid'])
@@ -1486,7 +1523,7 @@ WORKSHEET_BREADTH = {
     'unit-fraction-cube-packing': {'count', 'volume', 'edge-1/2', 'edge-1/3', 'edge-1/4', 'fraction-volume'},
     'fraction-edge-volume': {'volume', 'missing-length', 'missing-width', 'missing-height'},
     'composite-area': {'L-shape', 'T-shape', 'U-shape', 'cut-corner', 'two-hidden'},
-    'composite-face-prism-volume': {'L-shape', 'T-shape'},
+    'composite-face-prism-volume': {'L-shape', 'T-shape', 'triangle-face', 'trapezoid-face'},
     'composite-face-prism-surface-area': {'L-shape', 'T-shape'},
     'cylinder-volume': {'exact', 'approximate', 'missing-height', 'diameter', 'fraction-coefficient'},
     'cone-sphere-volume': {'cone', 'sphere', 'hemisphere', 'approximate', 'diameter'},

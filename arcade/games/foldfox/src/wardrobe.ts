@@ -7,8 +7,8 @@ import type { Form } from "./sim/track.ts"
 
 export type Shelf = "animals" | "papers" | "trails" | "pals"
 
-/** How play earns a piece: fold rank, stars ever grabbed, metres ever run, sheets ever folded, or pal pieces found. */
-export type Earn = { readonly rank: number } | { readonly stars: number } | { readonly total: number } | { readonly folds: number } | { readonly pals: number }
+/** How play earns a piece: runs run, fold rank, stars ever grabbed, metres ever run, sheets ever folded, or pal pieces found. */
+export type Earn = { readonly runs: number } | { readonly rank: number } | { readonly stars: number } | { readonly total: number } | { readonly folds: number } | { readonly pals: number }
 
 export type Piece = {
   readonly id: string
@@ -20,7 +20,7 @@ export type Piece = {
 }
 
 export type AnimalId = "fox" | "frog" | "bunny" | "penguin" | "tiger" | "dragon" | "bear" | "raccoon"
-export type PaperId = "own" | "sky" | "mint" | "dots" | "stripes" | "washi" | "news" | "night" | "gold" | "map" | "marble" | "leaf" | "rainbow" | "galaxy"
+export type PaperId = "own" | "sky" | "mint" | "dots" | "stripes" | "washi" | "news" | "night" | "gold" | "map" | "marble" | "leaf" | "rainbow" | "galaxy" | "comic"
 export type TrailId = "none" | "confetti" | "petals" | "sparkle" | "ribbon" | "leaves" | "bubbles" | "comet" | "snow"
 export type PalId = "none" | "butterfly" | "bird" | "fish" | "owl" | "whale" | "bee" | "jelly" | "dragonlet" | "kit"
 
@@ -39,17 +39,18 @@ export const PAPERS: readonly (Piece & { readonly id: PaperId })[] = [
   { id: "own", shelf: "papers", name: "Classic", sku: null, earn: null },
   { id: "sky", shelf: "papers", name: "Sky", sku: "paper-sky", earn: { stars: 120 } },
   { id: "mint", shelf: "papers", name: "Mint", sku: "paper-mint", earn: { stars: 500 } },
-  { id: "dots", shelf: "papers", name: "Dots", sku: "paper-dots", earn: { stars: 1200 } },
-  { id: "stripes", shelf: "papers", name: "Stripes", sku: "paper-stripes", earn: { stars: 2400 } },
-  { id: "washi", shelf: "papers", name: "Blossom", sku: "paper-washi", earn: { stars: 4200 } },
-  { id: "news", shelf: "papers", name: "Newsprint", sku: "paper-news", earn: { stars: 6500 } },
-  { id: "leaf", shelf: "papers", name: "Leaf", sku: "paper-leaf", earn: { stars: 9500 } },
-  { id: "map", shelf: "papers", name: "Old map", sku: "paper-map", earn: { stars: 13000 } },
-  { id: "night", shelf: "papers", name: "Night", sku: "paper-night", earn: { stars: 17500 } },
-  { id: "marble", shelf: "papers", name: "Marble", sku: "paper-marble", earn: { stars: 23000 } },
-  { id: "rainbow", shelf: "papers", name: "Rainbow", sku: "paper-rainbow", earn: { stars: 30000 } },
-  { id: "gold", shelf: "papers", name: "Gold", sku: "paper-gold", earn: { stars: 40000 } },
-  { id: "galaxy", shelf: "papers", name: "Galaxy", sku: "paper-galaxy", earn: { stars: 58000 } },
+  { id: "dots", shelf: "papers", name: "Dots", sku: "paper-dots", earn: { runs: 13 } },
+  { id: "stripes", shelf: "papers", name: "Stripes", sku: "paper-stripes", earn: { runs: 18 } },
+  { id: "washi", shelf: "papers", name: "Blossom", sku: "paper-washi", earn: { runs: 23 } },
+  { id: "news", shelf: "papers", name: "Newsprint", sku: "paper-news", earn: { runs: 28 } },
+  { id: "leaf", shelf: "papers", name: "Leaf", sku: "paper-leaf", earn: { runs: 33 } },
+  { id: "map", shelf: "papers", name: "Old map", sku: "paper-map", earn: { runs: 38 } },
+  { id: "night", shelf: "papers", name: "Night", sku: "paper-night", earn: { runs: 43 } },
+  { id: "marble", shelf: "papers", name: "Marble", sku: "paper-marble", earn: { runs: 48 } },
+  { id: "comic", shelf: "papers", name: "Comic", sku: "paper-comic", earn: { runs: 104 } },
+  { id: "rainbow", shelf: "papers", name: "Rainbow", sku: "paper-rainbow", earn: { runs: 140 } },
+  { id: "gold", shelf: "papers", name: "Gold", sku: "paper-gold", earn: { runs: 195 } },
+  { id: "galaxy", shelf: "papers", name: "Galaxy", sku: "paper-galaxy", earn: { runs: 240 } },
 ]
 
 export const TRAILS: readonly (Piece & { readonly id: TrailId })[] = [
@@ -148,10 +149,35 @@ export function earnedBefore(old: { readonly rank: number; readonly stars: numbe
 /** Every sku the game sells, as in game.json. */
 export const SKUS: readonly string[] = ALL_PIECES.flatMap((p) => (p.sku ? [p.sku] : []))
 
-export type Progress = { readonly rank: number; readonly stars: number; readonly total: number; readonly folds: number; readonly pals: number }
+// ─── Prizes: everything play opens, by one name each ─────────────────────────
+
+export type Prize = { readonly kind: "piece"; readonly key: string; readonly piece: Piece } | { readonly kind: "land"; readonly key: string; readonly land: number } | { readonly kind: "form"; readonly key: string; readonly form: Form }
+
+const PRIZES: ReadonlyMap<string, Prize> = new Map<string, Prize>([
+  ...ALL_PIECES.filter((p) => p.earn !== null).map((piece): [string, Prize] => [keyOf(piece), { kind: "piece", key: keyOf(piece), piece }]),
+  ...LANDS_AT.map(({ land }): [string, Prize] => [`land:${land}`, { kind: "land", key: `land:${land}`, land }]),
+  ...FORMS_AT.filter((f) => f.folds > 0).map(({ form }): [string, Prize] => [`form:${form}`, { kind: "form", key: `form:${form}`, form }]),
+])
+export const PRIZE_KEYS: ReadonlySet<string> = new Set(PRIZES.keys())
+export const prizeOf = (key: string): Prize | null => PRIZES.get(key) ?? null
+
+/** Every prize this much play has opened. */
+export function prizesAt(p: Progress): string[] {
+  return [
+    ...ALL_PIECES.filter((x) => x.earn !== null && earned(x.earn, p)).map(keyOf),
+    ...LANDS_AT.filter((l) => p.total >= l.total).map((l) => `land:${l.land}`),
+    ...FORMS_AT.filter((f) => f.folds > 0 && p.folds >= f.folds).map((f) => `form:${f.form}`),
+  ]
+}
+
+/** Each shelf's bit in a save's `chose`. */
+export const SHELF_BIT: Record<Shelf, number> = { animals: 1, papers: 2, trails: 4, pals: 8 }
+
+export type Progress = { readonly runs: number; readonly rank: number; readonly stars: number; readonly total: number; readonly folds: number; readonly pals: number }
 
 export function earned(earn: Earn | null, p: Progress): boolean {
   if (earn === null) return true
+  if ("runs" in earn) return p.runs >= earn.runs
   if ("rank" in earn) return p.rank >= earn.rank
   if ("stars" in earn) return p.stars >= earn.stars
   if ("pals" in earn) return p.pals >= earn.pals

@@ -21,6 +21,7 @@ from math import gcd, isqrt
 CURVES = frozenset({"graph-quadratic-points", "graph-absolute-value-points", "graph-exponential-points", "graph-sqrt-points"})
 SUPPORTED = frozenset({"plot-points", "graph-linear-equation", "place-transformed-image"}) | CURVES
 GRID = {"xMin": -6, "xMax": 6, "yMin": -6, "yMax": 6, "step": 1, "xLabel": "x", "yLabel": "y"}
+HALF_GRID = {**GRID, "xMin": -3, "xMax": 3, "yMin": -3, "yMax": 3, "step": 0.5}
 EXP_GRID = {"xMin": -4, "xMax": 4, "yMin": -2, "yMax": 12, "step": 1, "xLabel": "x", "yLabel": "y"}
 PRIME = "\u2032"
 NUM = r"-?\(?-?\d+(?:/\d+)?\)?"
@@ -229,6 +230,46 @@ def read_plot_points(prompt):
     p = axis_description(first, f"{first} {match[2]}")
     q = axis_description(second, f"{second} {match[4]}")
     return "described", [(first, p), (second, q)], [p, q]
+
+
+def half_value(text):
+    """A signed whole number, decimal half or (mixed) fraction half, as an exact number."""
+    match = re.fullmatch(r"(-?)(\d*)(?:\\frac\{1\}\{2\}|\.5)?", text)
+    require(match is not None and text not in ("", "-"), f"Not a whole number or a half: {text}")
+    value = F(match[2] or 0) + (F(1, 2) if text.endswith(("}", ".5")) else 0)
+    value = -value if match[1] else value
+    return int(value) if value.denominator == 1 else float(value)
+
+
+def half_points(text):
+    pairs = re.findall(r"\$([A-Z])\(([^,$]+), ([^)$]+)\)\$", text)
+    return [(name, (half_value(x), half_value(y))) for name, x, y in pairs]
+
+
+def is_half_item(public):
+    return public["prompt"].startswith("The gridlines are $\\frac{1}{2}$ unit apart. ")
+
+
+def review_half_points(problem):
+    """Three points on a half-unit lattice, each with a half in it."""
+    public = problem["public"]
+    points = half_points(public["prompt"])
+    require(len(points) == 3 and public["prompt"].endswith("."), "Three named half-unit points")
+    tail = public["prompt"].split("Plot the points ")[1]
+    require(re.sub(r"\$[^$]+\$", "P", tail) == "P, P and P.", "Unread wording")
+    require(all(any(v != int(v) for v in p) for _, p in points), "Every point uses a half")
+    common_response(public["response"], 3, False, "none", HALF_GRID)
+    require(all(in_grid(p, HALF_GRID) for _, p in points), "Points on the lattice")
+    require(problem["pointGrading"] == {"mode": "exact"}, "Exact grading")
+    steps = problem["explanation"][1:]
+    require(len(steps) == 3, "One worked line per point")
+    for (name, (x, y)), line in zip(points, steps):
+        require(half_points(line) == [(name, (x, y))], "Worked point")
+        for value, words in ((x, ("right", "left")), (y, ("up", "down"))):
+            if value:
+                n = int(abs(value) * 2)
+                require(f"move {n} space{'' if n == 1 else 's'} {words[0] if value > 0 else words[1]}" in line, "Worked move")
+    return wire(sorted(p for _, p in points))
 
 
 def read_line(prompt):
@@ -689,6 +730,8 @@ def solve(public):
         return "curve:" + wire(accepted) + ("|" + wire([feature]) if feature else "")
     prompt = normalized(public["prompt"])
     if template == "plot-points":
+        if is_half_item(public):
+            return wire(sorted(p for _, p in half_points(public["prompt"])))
         _, _, points = read_plot_points(prompt)
         return wire(sorted(points))
     if template == "graph-linear-equation":
@@ -948,7 +991,9 @@ def review_problem(problem):
             require(reviewed == expected, "Answer disagrees with the description")
             return reviewed
         return review_curve(problem)
-    if template == "plot-points":
+    if template == "plot-points" and is_half_item(problem["public"]):
+        reviewed = review_half_points(problem)
+    elif template == "plot-points":
         reviewed = review_plot_points(problem)
     elif template == "graph-linear-equation":
         reviewed = review_line(problem)

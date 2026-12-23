@@ -1,6 +1,7 @@
 import { withArticle } from "./agreement";
 import { article } from "./agreement";
 import { createHash } from "node:crypto";
+import { wordingSince } from "./variation/axes";
 import type {
   GeneratedProblem,
   ProblemResponse,
@@ -23,7 +24,8 @@ const choice = { requiredResponseCapability: "single-choice-v1" as const };
 export const angleTriangleTemplates: readonly TemplateMetadata[] = [
   {
     id: "angle-pair-measure",
-    version: 1,
+    version: 3,
+    reprintsFrom: 1,
     title: "Find an unknown angle",
     skillId: "angle-relationships",
     gradeBand: "6–8",
@@ -32,7 +34,8 @@ export const angleTriangleTemplates: readonly TemplateMetadata[] = [
   },
   {
     id: "angle-equation",
-    version: 1,
+    version: 3,
+    reprintsFrom: 1,
     title: "Write and solve an angle equation",
     skillId: "angle-relationships",
     gradeBand: "6–8",
@@ -41,12 +44,13 @@ export const angleTriangleTemplates: readonly TemplateMetadata[] = [
   },
   {
     id: "triangle-angle-sum",
-    version: 1,
+    version: 2,
+    reprintsFrom: 1,
     title: "Angles of a triangle",
     skillId: "triangle-angle-theorems",
     gradeBand: "6–8",
     description:
-      "Use the 180° angle sum of a triangle to find an unknown angle or the value of $x$.",
+      "Use the 180° angle sum of a triangle to find an unknown angle, the value of $x$, or the greatest measure an angle can have.",
   },
   {
     id: "triangle-exterior-angle",
@@ -78,7 +82,8 @@ export const angleTriangleTemplates: readonly TemplateMetadata[] = [
   },
   {
     id: "triangle-third-side",
-    version: 1,
+    version: 2,
+    reprintsFrom: 1,
     title: "Possible third sides",
     skillId: "triangle-construction",
     gradeBand: "6–8",
@@ -352,6 +357,43 @@ function anglePairCase(r: Random): Case {
   };
 }
 
+/** Vertical angles, one given as a number: a two-step equation. */
+function verticalEquationCase(r: Random, x: number, v: number): Case {
+  let e = expressionFor(r, x, v);
+  while (e.a === 1 || e.b === 0) {
+    x = r(3, 30);
+    e = expressionFor(r, x, v);
+  }
+  const s = rays(r, [0, v, 180, v + 180]);
+  const [P, Q, R, S] = s.letters as [string, string, string, string];
+  // The expression and the number may be named in either order.
+  const first = r(0, 1) * 2,
+    second = (first + 2) % 4;
+  const name = (i: number) => s.name(i, (i + 1) % 4);
+  const named = [angleLabel(e.a, e.b), angleLabel(0, v)];
+  if (r(0, 1)) named.reverse();
+  return {
+    prompt: `Lines $${P}${R}$ and $${Q}${S}$ cross at $${s.O}$. ${name(first)} measures ${named[0]} and ${name(second)} measures ${named[1]}. What is the value of $x$?`,
+    answer: String(x),
+    figure: {
+      ...s.figure,
+      marks: [
+        { from: first, to: (first + 1) % 4, label: named[0]! },
+        { from: second, to: (second + 1) % 4, label: named[1]! },
+      ],
+    },
+    response: { kind: "number", label: "Value of $x$" },
+    explanation: [
+      `Vertical angles are the pair of opposite angles where two lines cross. They are always equal.`,
+      `${name(first)} and ${name(second)} are vertical angles, so they are equal: ${linear(e.a, e.b)} = ${v}.`,
+      `${e.b > 0 ? "Subtract" : "Add"} ${Math.abs(e.b)} ${e.b > 0 ? "from" : "to"} both sides: ${linear(e.a, 0)} = ${v - e.b}.`,
+      `Divide both sides by ${e.a}: x = ${x}.`,
+      `Check: ${substitute(e.a, e.b, x)}.`,
+    ],
+    tags: ["vertical", "ask-x"],
+  };
+}
+
 function angleEquationCase(r: Random): Case {
   const mode = r(0, 3),
     x = r(3, 30),
@@ -360,6 +402,8 @@ function angleEquationCase(r: Random): Case {
     // Vertical angles: equal expressions.
     const v = r(40, 140);
     if (v === 90) return angleEquationCase(r);
+    // From version 3 one angle is a number, so the equation has $x$ on one side.
+    if (wordingSince(3)) return verticalEquationCase(r, x, v);
     const e1 = expressionFor(r, x, v),
       e2 = expressionFor(r, x, v, e1.a);
     if (e1.a === e2.a) return angleEquationCase(r);
@@ -490,7 +534,31 @@ function triangleAngles(
   }
 }
 
+/** The angle sum as a limit: the greatest whole-number measure one angle can
+ * have when another is known. */
+function triangleBoundCase(r: Random): Case {
+  const names = [...pick(r, triangleNames)] as [string, string, string];
+  const [A, B, C] = names;
+  const known = r(35, 145),
+    left = 180 - known;
+  const [k, asked] = shuffle(r, [0, 1, 2]) as [number, number, number];
+  const third = names[3 - k - asked]!;
+  return {
+    prompt: `In triangle $${A}${B}${C}$, $\\angle ${names[k]}$ measures ${known}°. All three angle measures are whole numbers of degrees. What is the greatest possible measure of $\\angle ${names[asked]}$, in degrees?`,
+    answer: String(left - 1),
+    response: { kind: "number", label: "Angle measure in degrees" },
+    explanation: [
+      `The three angles of every triangle add to 180°. So $\\angle ${names[asked]}$ and $\\angle ${third}$ share 180° − ${known}° = ${left}°.`,
+      `Every angle of a triangle is more than 0°, so $\\angle ${third}$ takes at least 1° of the ${left}°.`,
+      `That leaves at most ${left}° − 1° = ${left - 1}° for $\\angle ${names[asked]}$.`,
+      `Check: ${known}° + ${left - 1}° + 1° = 180°. The greatest possible measure is ${left - 1}°.`,
+    ],
+    tags: ["bound"],
+  };
+}
+
 function triangleSumCase(r: Random): Case {
+  if (wordingSince(2) && r(0, 5) === 0) return triangleBoundCase(r);
   const names = [...pick(r, triangleNames)] as [string, string, string];
   const [A, B, C] = names;
   const algebra = r(0, 2) === 0;
@@ -1377,6 +1445,13 @@ const builders: Record<string, (r: Random) => Case> = {
   "cross-section-area": sectionAreaCase,
 };
 
+/** The version whose hints stand alone: they never open with "So". */
+const hintRevision: Readonly<Record<string, number>> = {
+  "angle-pair-measure": 3,
+  "angle-equation": 3,
+  "triangle-angle-sum": 2,
+  "triangle-third-side": 2,
+};
 /** The first explanation step that works from this problem's stated numbers
  * without stating the answer; otherwise the template's teaching step with the givens. */
 function instanceHint(id: string, c: Case): string {
@@ -1385,12 +1460,44 @@ function instanceHint(id: string, c: Case): string {
   const given = new Set(values(c.prompt));
   const list = (v: string[]) =>
     v.length > 1 ? `${v.slice(0, -1).join(", ")} and ${v.at(-1)}` : v[0]!;
+  if (wordingSince(2) && id === "triangle-third-side") {
+    const [, first, unit, other] = /measure (\d+) (\w+) and (\d+) /.exec(
+      c.prompt,
+    )!;
+    const [a, b] = [Number(first), Number(other)];
+    const long = Math.max(a, b),
+      short = Math.min(a, b);
+    const below = `$s$ must be shorter than the other two sides together, ${a} + ${b}`,
+      above = `the ${long} ${unit} side must be shorter than ${short} + $s$, so $s$ must be longer than ${long} − ${short}`;
+    return c.tags.includes("greatest")
+      ? `Call the third side $s$. To close the triangle, ${below}. Which is the greatest whole number that is still shorter?`
+      : c.tags.includes("least")
+        ? `Call the third side $s$. To close the triangle, ${above}. Which is the least whole number that is still longer?`
+        : `Call the third side $s$. To close the triangle, ${below}. Also, ${above}. Count the whole numbers between those two limits, leaving out the limits.`;
+  }
+  if (wordingSince(2) && id === "triangle-angle-sum")
+    return c.tags.includes("bound")
+      ? `The three angles of every triangle add to 180°, and every angle is more than 0°. Take the ${given.values().next().value}° angle away from 180°. How much of what is left can one angle take?`
+      : c.tags.includes("algebra")
+        ? `The three angles of every triangle add to 180°. Add the expressions ${/measures (.+?), .+? measures (.+?) and .+? measures (.+?)\. What/
+            .exec(c.prompt)!
+            .slice(1)
+            .join(", ")} and set the sum equal to 180.`
+        : `The three angles of every triangle add to 180°. Two of them are ${list([...given].filter((v) => v !== "180").map((v) => `${v}°`))}. How much of the 180° is left for the third?`;
+  if (
+    wordingSince(3) &&
+    id === "angle-pair-measure" &&
+    c.tags[0] === "vertical"
+  )
+    return `The ${list([...given])}° angle and the angle you want sit across the crossing from each other. How do two angles in those positions compare?`;
   switch (id) {
     case "parallel-lines-angle": {
       const pairs =
         "Matching positions, across from each other, or opposite sides of the crossing line (both inside or both outside the parallel lines): equal. Side by side on a line, or inside on the same side: they add to 180°.";
       // Two expressions: name them whole. Their coefficients are not angle measures.
-      const marked = /The marked angles measure (.+) and (.+)\. What/.exec(c.prompt);
+      const marked = /The marked angles measure (.+) and (.+)\. What/.exec(
+        c.prompt,
+      );
       return marked
         ? `Compare where the angles marked ${marked[1]} and ${marked[2]} sit. ${pairs} Write that as an equation, then solve it.`
         : `Compare where the ${list([...given])}° angle and the angle marked $x$° sit. ${pairs}`;
@@ -1407,6 +1514,13 @@ function instanceHint(id: string, c: Case): string {
   const answer: string | null = c.response.kind === "choice" ? null : c.answer;
   for (const step of c.explanation) {
     const named = values(step);
+    // A step that starts with "So" finishes a thought the hint leaves out.
+    if (
+      hintRevision[id] &&
+      wordingSince(hintRevision[id]) &&
+      step.startsWith("So ")
+    )
+      continue;
     if (
       named.some((v) => given.has(v)) &&
       !(answer !== null && named.includes(answer) && !given.has(answer))

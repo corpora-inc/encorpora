@@ -11,13 +11,21 @@ export function spreadComparison(a: number[], b: number[]) {
   for (const [i, xs] of rows.entries()) {
     const label = i ? "B" : "A";
     const y = i === 0 ? 0.55 : 0;
+    // Equal values stand on each other, so all five can be counted.
+    const height = xs.map(
+      (x, j) => 0.08 * xs.slice(0, j).filter((v) => v === x).length,
+    );
+    const top = Math.max(
+      0,
+      ...height.filter((_, j) => Math.abs(xs[j]!) < outer / 2),
+    );
     parts.push(
       { type: "segment", from: [-1.05, y], to: [1.05, y], stroke: "axis" },
       {
         type: "text",
         font: "sans",
         text: `${label}    Mean ${mean(i ? b : a)}`,
-        at: [0, y],
+        at: [0, y + top],
         offset: [0, -22],
         bold: true,
       },
@@ -38,7 +46,7 @@ export function spreadComparison(a: number[], b: number[]) {
       ...xs.map((x, j): Element => ({
         type: "point",
         id: label + j,
-        at: [x / outer, y],
+        at: [x / outer, y + height[j]!],
         r: 4,
         color: x === 0 ? "warm" : "accent",
       })),
@@ -64,8 +72,10 @@ export function spreadComparison(a: number[], b: number[]) {
   });
 }
 
-export function surveyMargins(n: number, factor: number) {
-  const width = 1 / Math.sqrt(factor);
+/** The larger survey is B, or A when `largerFirst`. */
+export function surveyMargins(n: number, factor: number, largerFirst = false) {
+  const narrow = 1 / Math.sqrt(factor);
+  const [above, below] = largerFirst ? [narrow, 1] : [1, narrow];
   return scene(
     {
       type: "segment",
@@ -79,28 +89,28 @@ export function surveyMargins(n: number, factor: number) {
       font: "sans",
       at: [0, 0.6],
       offset: [0, -23],
-      text: `A    ${n} people`,
+      text: `A    ${largerFirst ? n * factor : n} people`,
     },
     {
       type: "text",
       font: "sans",
       at: [0, 0],
       offset: [0, 23],
-      text: `B    ${n * factor} people`,
+      text: `B    ${largerFirst ? n : n * factor} people`,
     },
     {
       type: "segment",
       id: "a",
-      from: [-1, 0.6],
-      to: [1, 0.6],
+      from: [-above, 0.6],
+      to: [above, 0.6],
       stroke: "accent",
       width: 4,
     },
     {
       type: "segment",
       id: "b",
-      from: [-width, 0],
-      to: [width, 0],
+      from: [-below, 0],
+      to: [below, 0],
       stroke: "warm",
       width: 4,
     },
@@ -117,11 +127,13 @@ export function surveyMargins(n: number, factor: number) {
     steps: [
       lessonStep(
         "Hold the estimated proportion and confidence level fixed.",
-        act.highlight("a"),
+        act.highlight(largerFirst ? "b" : "a"),
       ),
       lessonStep(
-        `With ${factor} times the sample size, the usual margin of error is about ${Math.round(width * 100)}% as large.`,
-        act.highlight("b"),
+        factor === 1
+          ? "With the same sample size, the usual margins of error are about the same."
+          : `With ${factor} times the sample size, the usual margin of error is about ${Math.round(narrow * 100)}% as large.`,
+        act.highlight(largerFirst ? "a" : "b"),
       ),
     ],
   });

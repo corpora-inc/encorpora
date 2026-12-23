@@ -255,7 +255,9 @@ export const texas38Templates: readonly TemplateMetadata[] = [
     "Summarize categorical data",
     "categorical-data",
     "6–8",
-    0.3,
+    // A grade up. Not 1: the planner would then open most sessions with it.
+    // It goes to 1 when the planner is fixed (curriculum-audit-levels.test.ts).
+    0.95,
     "mixed",
     true,
     "Find the mode of a frequency table, the relative frequency of a category as a percent, and a category count from a percent bar.",

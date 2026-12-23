@@ -13,6 +13,7 @@ import {
   type MultiPartChoiceResponse,
 } from "./multi-part-choice";
 import { graph } from "./scene/author";
+import { wordingSince } from "./variation/axes";
 import type { Point } from "./scene/spec";
 
 /**
@@ -78,7 +79,8 @@ export const algebraFormReasoningTemplates: readonly TemplateMetadata[] = [
   },
   {
     id: "percent-rewrite-reasoning",
-    version: 1,
+    version: 2,
+    reprintsFrom: 1,
     title: "Why a percent rewrite works",
     skillId: "linear-expressions",
     gradeBand: band,
@@ -216,7 +218,7 @@ function finish(
   return {
     public: {
       id: createHash("sha256")
-        .update(JSON.stringify([id, meta.version, seed]))
+        .update(JSON.stringify([id, meta.reprintsFrom ?? meta.version, seed]))
         .digest("hex"),
       templateId: id,
       templateVersion: 1,
@@ -1024,7 +1026,7 @@ function rewriteReasoning(seed: string, r: Random): GeneratedProblem {
           },
     ];
     return finish("percent-rewrite-reasoning", seed, r, {
-      prompt: `${s.setup(pct)} ${cap(s.result)} can be written as $${form}$ or as $${k}${v}$. Why are these two expressions equal?`,
+      prompt: `${s.setup(pct)} ${cap(s.result)} can be written as $${form}$ or as $${k}${v}$. ${wordingSince(2) ? "Which choice explains fully why these two expressions are equal?" : "Why are these two expressions equal?"}`,
       choices,
       hint: `Look at the two terms of $${form}$. The first term $${v}$ is $1 \\cdot ${v}$. What do the two terms have in common?`,
       explanation: [

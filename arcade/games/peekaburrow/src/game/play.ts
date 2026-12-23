@@ -15,6 +15,8 @@ import type { Game, Stir, Turned } from "../core/game.ts"
 import type { Look } from "../core/hills.ts"
 import { type Folk, FOLK, type Pic, picKey } from "../core/pictures.ts"
 import { Rng } from "../../../../parts/rng/index.ts"
+import { type Path, WAYS, type Way as Trip } from "../core/ways.ts"
+import { drawTrip } from "../art/garden.ts"
 import { Fx, type Welcome } from "./fx.ts"
 import { cellCenter, type Layout, layoutFor, titleLayout } from "./layout.ts"
 import { arch, drawBed, drawBunting, drawDoor, drawRoom, type Palette, paintHill, paletteOf, type Scheme } from "./scene.ts"
@@ -40,6 +42,8 @@ type Door = {
   state: "door" | "hop" | "home" | "bed"
   hop: number
   hopTo: number
+  /** How this one goes there. */
+  trip: Trip
   walk: number
   fromX: number
   fromY: number
@@ -62,7 +66,7 @@ export type Hooks = {
   /** Everyone is home: one home after another is glad (`i` of `n`), then all of them at once (`i` = `n`). */
   readonly onCheer: (i: number, n: number, pic: Pic | null) => void
 }
-export type Looks = { readonly doors: string; readonly hill: string; readonly welcome: Welcome }
+export type Looks = { readonly doors: string; readonly hill: string; readonly welcome: Welcome; /** The way the next family goes home. */ readonly trip: () => Trip }
 export type Stage = { readonly look: Look; readonly host: number; readonly demo?: boolean; readonly stress?: boolean
   /** The very first hill: its good morning is seen to the end. */
   readonly teach?: boolean
@@ -79,10 +83,15 @@ export const MISS_S = 1.8
 const LOSS_S = 1.5
 const HOP_WAIT = 0.36
 const HOP_S = 0.46
+/** The longest way home (core/ways.ts), and how long each takes. */
+const HOME_S = 0.72
+/** What rolls as it goes. */
+const ROUND = new Set(["pumpkin", "cheese", "drum", "top"])
+const TRIP_S: Readonly<Record<Path, number>> = { hop: HOP_S, skip: 0.58, tumble: 0.56, wave: 0.7, hang: HOME_S, ride: 0.68, roll: 0.66 }
 const WALK_S = 1.05
 const DIM_AFTER = 1.5
 /** The last pair is in: this long until the homes begin to cheer, and all of them cheering at the end. */
-export const CHEER_WAIT = HOP_WAIT + HOP_S + 0.14
+export const CHEER_WAIT = HOP_WAIT + HOME_S + 0.1
 const CHEER_ALL_S = 1.05
 /** A second tap this soon belongs to the first: it opens nothing. */
 const TWICE_S = 0.45
@@ -178,7 +187,7 @@ export class PlayView {
     this.doors = game.at.map((_, card) => {
       const cell = this.drawn.indexOf(card)
       const p = cellCenter(this.layout, cell)
-      const d: Door = { x: p.x, y: p.y, o: 0, want: 0, glimpse: 0, mood: "open", dark: 0, up: this.calm ? 1 : -0.035 * cell * Math.min(1, 14 / game.at.length), state: "door", hop: 0, hopTo: card, walk: 0, fromX: p.x, fromY: p.y, toX: p.x, toY: p.y, way: null, bounce: 0, shake: 0, tone: (paints[card] as number) % 4, blink: Math.random() * 4 }
+      const d: Door = { x: p.x, y: p.y, o: 0, want: 0, glimpse: 0, mood: "open", dark: 0, up: this.calm ? 1 : -0.035 * cell * Math.min(1, 14 / game.at.length), state: "door", hop: 0, hopTo: card, trip: WAYS[0] as Trip, walk: 0, fromX: p.x, fromY: p.y, toX: p.x, toY: p.y, way: null, bounce: 0, shake: 0, tone: (paints[card] as number) % 4, blink: Math.random() * 4 }
       return d
     })
     // Pairs already home: the last of each group is the home, the others are gardens.
@@ -299,7 +308,7 @@ export class PlayView {
         m.dark = 0
       }
     } else if (t.kind === "miss") this.miss = { cards: t.cards, t: 0 }
-    const wait = t.kind === "miss" ? MISS_S + 0.25 : HOP_WAIT + HOP_S + 0.15
+    const wait = t.kind === "miss" ? MISS_S + 0.25 : HOP_WAIT + HOME_S + 0.1
     for (const stir of t.stirs) this.stirs.push({ stir, t: wait })
     this.hooks.onTurned(t)
     return true
@@ -484,7 +493,7 @@ export class PlayView {
   celebrate(short = false): number {
     const g = this.game as Game
     const homes = this.homes().sort((a, b) => (g.at[a] as number) - (g.at[b] as number))
-    const gap = short ? 0 : Math.max(0.075, Math.min(0.2, 1.5 / homes.length))
+    const gap = short ? 0 : Math.max(0.075, Math.min(0.2, 1.4 / homes.length))
     this.party = { homes, gap, t: -CHEER_WAIT, told: 0 }
     return CHEER_WAIT + homes.length * gap + CHEER_ALL_S * (short ? 0.7 : 1)
   }
@@ -539,12 +548,14 @@ export class PlayView {
       if (m.t < HOP_WAIT) continue
       this.matches.splice(this.matches.indexOf(m), 1)
       const home = m.cards.at(-1) as number
+      const trip = this.looks().trip()
       for (const c of m.cards) {
         const d = this.doors[c] as Door
         if (c === home) continue
         d.state = "hop"
         d.hop = 0
         d.hopTo = home
+        d.trip = trip
       }
       this.sound.hop()
     }
@@ -595,7 +606,7 @@ export class PlayView {
         if (d.walk === 0) this.fx.dust(d.x, d.y + dh / 2, dw)
       }
       if (d.state === "hop") {
-        d.hop += dt / (this.calm ? 0.3 : HOP_S)
+        d.hop += dt / (this.calm ? 0.3 : TRIP_S[d.trip.path])
         if (d.hop < 1) continue
         d.state = "bed"
         const home = this.doors[d.hopTo] as Door
@@ -1071,7 +1082,7 @@ export class PlayView {
     const by = game.done[card] as number
     const w = dw * 1.3
     const h = dh * 1.24
-    const s = this.sprite(`home ${picKey(pic)} ${by === 2 ? `with ${this.stage.host}` : "mine"} ${n}`, w, h, (q) => {
+    const s = this.sprite(`home ${picKey(pic)} ${by === 2 ? `with ${this.stage.host}` : `mine ${card % 3}`} ${n}`, w, h, (q) => {
       drawRoom(q, dw, dh, this.night)
       q.save()
       q.beginPath()
@@ -1093,7 +1104,7 @@ export class PlayView {
       q.lineWidth = Math.max(1.4, dw * 0.035)
       q.strokeStyle = "#3b2420"
       q.stroke()
-      drawBunting(q, dw, dh, by === 2 ? THEIRS : YOURS, by === 2)
+      drawBunting(q, dw, dh, by === 2 ? THEIRS : YOURS, by === 2 ? "round" : (["pennant", "swallow", "heart"] as const)[card % 3])
       if (by !== 2) return
       // Over a home the friend found, the friend: no color or cloth to tell apart on a small door.
       const badge = Math.max(7, dw * 0.17)
@@ -1118,24 +1129,61 @@ export class PlayView {
     g.restore()
   }
 
-  /** On the way to the neighbor's, in one big hop. */
+  /** On the way to the neighbor's, in this family's own way. */
   private drawHop(d: Door, card: number): void {
     const g = this.g
     const { dw, dh } = this.layout
     const home = this.doors[d.hopTo] as Door
     const pic = (this.game as Game).pics[card] as Pic
-    const t = Math.min(1, d.hop)
+    const { path, prop } = d.trip
+    const calm = this.calm
+    const all = Math.min(1, d.hop)
+    // A wave from the door first, then over.
+    const t = path === "wave" && !calm ? Math.max(0, (all - 0.42) / 0.58) : path === "hang" || path === "ride" ? ease.inOut(all) : all
+    const way = Math.sign(home.x - d.x || 1)
     const dist = Math.hypot(home.x - d.x, home.y - d.y)
-    const x = d.x + (home.x - d.x) * t
     const r = dw * 0.44
-    // Never out of the top of the frame: a hop along the first row is a low one.
-    const sky = Math.max(dh * 0.1, Math.min(d.y, home.y) - this.inset.top - r * 1.05)
-    const y = d.y + (home.y - d.y) * t - Math.sin(t * Math.PI) * Math.min(dh * 1.1, dist * 0.34 + dh * 0.25, sky)
+    const p = r * 0.92
+    // Never out of the top of the frame: over the first row it is a low one, and what they hang from comes lower still.
+    const above = path === "hang" ? r * 0.9 + p * 1.7 : r * 1.05
+    const sky = Math.max(dh * 0.1, Math.min(d.y, home.y) - this.inset.top - above)
+    const high = Math.min(dh * 1.1, dist * 0.34 + dh * 0.25, sky)
+    const arc = path === "skip" ? Math.abs(Math.sin(t * Math.PI * 2)) * high * 0.6 : path === "roll" ? Math.abs(Math.sin(t * Math.PI * 3)) * dh * 0.09 : Math.sin(t * Math.PI) * high
+    const x = d.x + (home.x - d.x) * t
+    let y = d.y + (home.y - d.y) * t - arc
+    if (path === "hang") y = Math.max(y, this.inset.top + above)
+    // It lands as it always did: small enough for the doorway, with nothing in hand.
+    const k = 1 - t * 0.25
+    const kept = calm ? 0 : Math.min(1, Math.max(0, (0.98 - all) / 0.12)) * Math.min(1, all / 0.08)
     g.save()
     g.translate(x, y)
-    if (!this.calm) g.rotate(Math.sin(t * Math.PI * 2) * 0.22 * Math.sign(home.x - d.x || 1))
-    const k = 1 - t * 0.25
-    g.scale(k * (1 - Math.sin(t * Math.PI) * 0.06), k * (1 + Math.sin(t * Math.PI) * 0.08))
+    g.scale(k, k)
+    if (prop && kept > 0) {
+      g.save()
+      g.globalAlpha = kept
+      if (path === "hang") g.translate(Math.sin(all * Math.PI * 3) * r * 0.08, -r * 0.62 - p * 0.75)
+      else if (path === "hop") g.translate(way * r * 0.95, r * 0.5)
+      else g.translate(0, r * 0.95)
+      // What is round rolls; what flies leans into it.
+      if (path === "roll" && ROUND.has(prop)) g.rotate((way * t * dist) / p)
+      else if (path === "ride") g.rotate(way * 0.12 * Math.cos(t * Math.PI))
+      g.drawImage(this.sprite(`trip ${prop} ${p.toFixed(1)}`, p * 2.5, p * 2.5, (q) => {
+        q.scale(p, p)
+        drawTrip(q, prop)
+      }), -p * 1.25, -p * 1.25, p * 2.5, p * 2.5)
+      g.restore()
+    }
+    if (prop && (path === "ride" || path === "roll")) g.translate(0, -r * 0.3 * kept)
+    if (!calm) {
+      if (path === "tumble") g.rotate(way * t * Math.PI * 2)
+      else if (path === "wave" && t === 0) {
+        g.rotate(Math.sin(all * Math.PI * 9) * 0.2)
+      } else if (path === "hang") g.rotate(Math.sin(all * Math.PI * 3) * 0.14)
+      else if (path === "skip") g.rotate(Math.sin(t * Math.PI * 4) * 0.18 * way)
+      else if (path === "hop" || path === "wave") g.rotate(Math.sin(t * Math.PI * 2) * 0.22 * way)
+    }
+    const s = path === "hang" || path === "ride" || path === "roll" ? 0 : Math.sin(t * Math.PI * (path === "skip" ? 2 : 1))
+    g.scale(1 - Math.abs(s) * 0.06, 1 + Math.abs(s) * 0.08)
     g.drawImage(this.pic(pic, "happy", r), -r * 1.25, -r * 1.25, r * 2.5, r * 2.5)
     g.restore()
   }

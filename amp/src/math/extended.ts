@@ -8,7 +8,12 @@ import type {
 import { nonlinearRule } from "./nonlinear-evaluation";
 import { exactDecimal, sweepChoose, sweepVariant } from "./number-domain-axes";
 import { count, isAre } from "./agreement.js";
-import { chooseAxes, defineAxis, versionGatedAxes } from "./variation/axes.js";
+import {
+  chooseAxes,
+  defineAxis,
+  versionGatedAxes,
+  wordingSince,
+} from "./variation/axes.js";
 import { clauseProblem } from "./fraction-clause-variants.js";
 import { areaRectangleProblem } from "./fraction-area-rectangle.js";
 export const generatorVersion = 1 as const;
@@ -113,10 +118,10 @@ export const extendedTemplates: readonly TemplateMetadata[] = [
   ],
   [
     "decimal-multiplication",
-    "Multiply decimals",
+    "Multiply and divide decimals",
     "decimal-arithmetic",
     "3–5",
-    "Multiply two positive amounts expressed in tenths.",
+    "Multiply two decimals, or divide one by the other.",
   ],
   [
     "operation-order",
@@ -133,11 +138,14 @@ export const extendedTemplates: readonly TemplateMetadata[] = [
     id === "multiply-fractions" ||
     id === "function-evaluation"
       ? 2
-      : 1,
+      : id === "integer-addition"
+        ? 3
+        : 1,
   ...(id === "simple-probability" ||
   id === "divide-fractions" ||
   id === "multiply-fractions" ||
-  id === "function-evaluation"
+  id === "function-evaluation" ||
+  id === "integer-addition"
     ? { reprintsFrom: 1 }
     : {}),
   ...(id === "multiply-fractions"
@@ -480,8 +488,13 @@ export function generateExtendedProblemLegacy(
       break;
     }
     case "integer-addition": {
-      const a = r(-20, 20),
+      let a = r(-20, 20),
         b = r(-20, 20);
+      // From version 3 at least one addend is negative, and neither is 0.
+      while (wordingSince(3) && (!a || !b || (a > 0 && b > 0))) {
+        a = r(-20, 20);
+        b = r(-20, 20);
+      }
       prompt = `What is (${a}) + (${b})?`;
       answer = `${a + b}`;
       hint = b

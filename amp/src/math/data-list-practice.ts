@@ -8,7 +8,8 @@ import { draw } from "./elementary-gap-kit";
 
 export const dataListTemplate: TemplateMetadata = {
   id: "data-list-for-display",
-  version: 1,
+  version: 2,
+  reprintsFrom: 1,
   requiredFigureCapability: "scenes-v1",
   requiredResponseCapability: "single-choice-v1",
   title: "Which list of data matches the display?",
@@ -16,16 +17,17 @@ export const dataListTemplate: TemplateMetadata = {
   gradeBand: "3–5",
   difficultyOffset: 0.2,
   description:
-    "Choose the list of whole numbers that matches a dot plot, a table of counts or a table of counts in ranges, against lists with one value changed or moved across a range boundary.",
+    "Choose the list of whole numbers that matches a dot plot or a table of counts, against lists with one value changed.",
 };
 
 type R = (lo: number, hi: number) => number;
 const axes = {
-  display: defineAxis("display", [
-    "dot-plot",
-    "count-table",
-    "range-table",
-  ] as const),
+  // Counting in ranges is grade 4 work. Version 1 still draws it.
+  display: defineAxis(
+    "display",
+    ["dot-plot", "count-table", "range-table"] as const,
+    { revised: { since: 2, weights: [1, 1, 0] } },
+  ),
 };
 const contexts = [
   { what: "the number of pets each student in a class has", unit: "pets" },

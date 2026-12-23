@@ -6,14 +6,18 @@ import type {
   TemplateMetadata,
 } from "./contracts.js";
 import { clauseFamily } from "./clause-family.js";
+import { wordingSince } from "./variation/axes.js";
 export const graphicalTemplates: readonly TemplateMetadata[] = [
   {
     id: "coordinate-point-reading",
-    version: 1,
+    // 2: some points sit halfway between gridlines.
+    version: 2,
+    reprintsFrom: 1,
     title: "Read a coordinate",
     skillId: "coordinate-four-quadrants",
     gradeBand: "6–8",
-    description: "Read one coordinate of a labeled point on a unit grid.",
+    description:
+      "Read one coordinate of a labeled point on a unit grid, a whole number or a half.",
   },
   {
     id: "graphed-line-slope",
@@ -34,15 +38,18 @@ export const graphicalTemplates: readonly TemplateMetadata[] = [
   },
   {
     id: "bar-chart-difference",
-    version: 1,
+    version: 2,
+    reprintsFrom: 1,
     title: "Compare chart categories",
     skillId: "picture-bar-graphs",
     gradeBand: "K–2",
-    description: "Find how many more items one category contains than another.",
+    description:
+      "Find how many more, or how many fewer, items one category contains than another, in a graph of three or four categories.",
   },
   {
     id: "clock-elapsed-minutes",
-    version: 2,
+    // 3: a trip of two parts asks for those two parts.
+    version: 3,
     reprintsFrom: 1,
     title: "Elapsed minutes",
     skillId: "elapsed-time",
@@ -85,6 +92,103 @@ function fraction(numerator: number, denominator: number) {
 const time = (total: number) =>
   `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`;
 const PETS = ["dog", "cat", "fish", "bird"] as const;
+
+/** Subjects for comparing two bars. A name sits under its bar in type sized
+ * for reading, so a subject with four categories keeps to short names. */
+const COMPARISONS: readonly {
+  categories: readonly string[];
+  valueLabel: string;
+  /** "How many more ...?" for two category names. */
+  ask: (word: "more" | "fewer", a: string, b: string) => string;
+  /** The count of one category, for the worked steps. */
+  said: (n: number, name: string) => string;
+}[] = [
+  {
+    categories: ["Oak", "Pine", "Elm", "Fir"],
+    valueLabel: "Trees",
+    ask: (word, a, b) =>
+      `How many ${word} ${a} trees than ${b} trees are shown?`,
+    said: (n, name) => `${n} ${name} ${n === 1 ? "tree" : "trees"}`,
+  },
+  {
+    categories: ["cat", "dog", "fish", "bird"],
+    valueLabel: "Votes",
+    ask: (word, a, b) =>
+      `Each child voted for a favorite pet. How many ${word} children chose a ${a} than a ${b}?`,
+    said: (n, name) => `${n} ${n === 1 ? "vote" : "votes"} for ${name}`,
+  },
+  {
+    categories: ["Mon", "Tue", "Wed", "Fri"],
+    valueLabel: "Books",
+    ask: (word, a, b) =>
+      `The graph shows books read each day. How many ${word} books were read on ${DAYS[a]} than on ${DAYS[b]}?`,
+    said: (n, name) => `${n} ${n === 1 ? "book" : "books"} on ${DAYS[name]}`,
+  },
+  {
+    categories: ["Red", "Blue", "Green"],
+    valueLabel: "Beads",
+    ask: (word, a, b) =>
+      `How many ${word} ${a} beads than ${b} beads are shown?`,
+    said: (n, name) => `${n} ${name} ${n === 1 ? "bead" : "beads"}`,
+  },
+  {
+    categories: ["sun", "rain", "snow"],
+    valueLabel: "Days",
+    ask: (word, a, b) =>
+      `The graph shows the weather over several weeks. How many ${word} days had ${a} than ${b}?`,
+    said: (n, name) => `${n} ${n === 1 ? "day" : "days"} of ${name}`,
+  },
+];
+const DAYS: Readonly<Record<string, string>> = {
+  Mon: "Monday",
+  Tue: "Tuesday",
+  Wed: "Wednesday",
+  Fri: "Friday",
+};
+
+function barComparison(templateId: string, seed: string): GeneratedProblem {
+  const template = graphicalTemplates.find((t) => t.id === templateId)!;
+  const r = random(`${templateId}#subjects`, seed);
+  const subject = COMPARISONS[r(0, COMPARISONS.length - 1)]!;
+  const size = r(3, subject.categories.length);
+  const categories = subject.categories.slice(0, size);
+  const values = categories.map(() => r(2, 12));
+  const first = r(0, size - 1);
+  const second = (first + r(1, size - 1)) % size;
+  if (values[first] === values[second])
+    values[second] = values[first]! === 12 ? 11 : values[first]! + 1;
+  const more = values[first]! > values[second]!;
+  const [a, b] = [categories[first]!, categories[second]!];
+  const [high, low] = more ? [first, second] : [second, first];
+  const answer = values[high]! - values[low]!;
+  const word = more ? "more" : "fewer";
+  return {
+    public: {
+      id: createHash("sha256")
+        .update(JSON.stringify([templateId, 2, seed]))
+        .digest("hex"),
+      templateId,
+      templateVersion: 1,
+      seed,
+      prompt: subject.ask(word, a, b),
+      skillId: template.skillId,
+      response: { kind: "number", label: "Answer" },
+      figure: {
+        kind: "bar-chart",
+        categories: [...categories],
+        values,
+        valueLabel: subject.valueLabel,
+      },
+    },
+    answer: String(answer),
+    hint: `Only two bars matter: ${a} and ${b}. Read where the top of each one meets the scale, then subtract the shorter bar from the taller one.`,
+    explanation: [
+      `Read each bar where its top meets the scale, the numbers up the side.`,
+      `The graph shows ${subject.said(values[first]!, a)} and ${subject.said(values[second]!, b)}.`,
+      `"How many ${word}" asks for the difference, so subtract the smaller count from the larger: ${values[high]} − ${values[low]} = ${answer}.`,
+    ],
+  };
+}
 
 function clauseGraphical(
   templateId: string,
@@ -174,7 +278,10 @@ function clauseGraphical(
       public: {
         ...base,
         id: "",
-        prompt: `Jo walks to the pool in ${clipped[0]} minutes, swims for ${clipped[1]} minutes${clipped[2] ? ` and walks home in ${clipped[2]} minutes` : ""}. How many minutes does the whole trip take?`,
+        prompt:
+          !clipped[2] && wordingSince(3)
+            ? `Jo walks to the pool in ${clipped[0]} minutes, then swims for ${clipped[1]} minutes. How many minutes is that in all?`
+            : `Jo walks to the pool in ${clipped[0]} minutes, swims for ${clipped[1]} minutes${clipped[2] ? ` and walks home in ${clipped[2]} minutes` : ""}. How many minutes does the whole trip take?`,
         response: { kind: "number", label: "Minutes" },
         figure: { kind: "number-line", min: 0, max: 180, points: [0] },
       },
@@ -231,6 +338,8 @@ export function generateGraphicalProblem(
   if (!template) throw new Error(`Unknown graphical template: ${templateId}`);
   if (typeof seed !== "string" || seed.length < 1 || seed.length > 128)
     throw new Error("Seed must contain 1–128 characters");
+  if (templateId === "bar-chart-difference" && wordingSince(2))
+    return barComparison(templateId, seed);
   const family =
     templateId === "bar-chart-total" || templateId === "clock-elapsed-minutes"
       ? clauseFamily(
@@ -273,9 +382,17 @@ export function generateGraphicalProblem(
   let responseKind: "number" | "fraction" = "number";
   switch (templateId) {
     case "coordinate-point-reading": {
-      const x = r(-4, 4),
-        y = r(-4, 4),
-        coordinate = r(0, 1) ? "x" : "y";
+      let x = r(-4, 4),
+        y = r(-4, 4);
+      const coordinate = r(0, 1) ? "x" : "y";
+      const half = wordingSince(2) && r(0, 2) === 0;
+      if (half) {
+        // The coordinate asked for is a half; the other one may be too.
+        const both = r(0, 1) === 1;
+        if (coordinate === "x" || both) x += 0.5;
+        if (coordinate === "y" || both) y += 0.5;
+        responseKind = "fraction";
+      }
       figure = {
         kind: "coordinate-plane",
         xMin: -5,
@@ -298,6 +415,13 @@ export function generateGraphicalProblem(
         `Point $P$ is at (${x}, ${y}).`,
         `Its $${coordinate}$-coordinate is ${answer}.`,
       ];
+      if (half) {
+        const value = Number(answer),
+          below = Math.floor(value);
+        hint = `${hint} $P$ is halfway between two gridlines, so its last step is half a unit.`;
+        explanation[1] = `${coordinate === "x" ? "Across" : "Up and down"}, $P$ is halfway between the gridlines for ${below} and ${below + 1}.`;
+        explanation[2] = `Halfway between ${below} and ${below + 1} is ${answer}. Point $P$ is at (${x}, ${y}).`;
+      }
       break;
     }
     case "graphed-line-slope": {

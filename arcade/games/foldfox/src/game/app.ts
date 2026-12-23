@@ -7,7 +7,7 @@
 import type { Arcade } from "../../../../kit/src/index.ts"
 import { Music } from "../../../../parts/music/index.ts"
 import { SCORE } from "../../../../parts/music/scores/foldfox.ts"
-import { BIOME_NAMES } from "../biomes.ts"
+import { BIOME_NAMES, paletteOf } from "../biomes.ts"
 import { MAX_RANK, type Mission, missionIcon, missionText, PER_RANK, progressOf } from "../missions.ts"
 import { autopilot } from "../sim/autopilot.ts"
 import { type Care, CHILDREN, createChild } from "../sim/child.ts"
@@ -15,15 +15,15 @@ import { type Action, laneX, type Move } from "../sim/physics.ts"
 import { BIOME_LEN, type Form } from "../sim/track.ts"
 import { createTension } from "../sim/tension.ts"
 import { emptyCounts, isForm, TIMED, type Timed, World } from "../sim/world.ts"
-import { type Earn, landsAt, nextPal, type PalId, type Piece, type Shelf, SHELVES } from "../wardrobe.ts"
-import { drawPal, drawRunner, type Mood, type PaperLook, paperLook } from "./art.ts"
-import { gainText, h } from "./dom.ts"
+import { type Earn, landsAt, nextPal, type PalId, type Piece, type Prize, type Shelf, SHELVES } from "../wardrobe.ts"
+import { drawPal, drawPowerIcon, drawRunner, type Mood, type PaperLook, paperLook } from "./art.ts"
+import { gainText, h, mark } from "./dom.ts"
 import { createControls } from "./input.ts"
 import { type Look as SceneLook, Renderer } from "./render.ts"
 import { type OfferAnswer, type RunResult, Seam } from "./seam.ts"
 import { Settle } from "./settle.ts"
 import { type PlayState, Sound } from "./sound.ts"
-import { createWords } from "./words.ts"
+import { createWords, type Facts, type Occasion } from "./words.ts"
 
 type Screen = "title" | "play" | "revive" | "moment" | "countdown" | "results" | "wardrobe" | "missions" | "end"
 
@@ -41,7 +41,9 @@ const MOMENT = 1.25
 
 /** The longest Run waits for the save. */
 const PATIENCE_MS = 4000
-const PILOT: Care = CHILDREN.middling
+/** For lines said of no run in particular. */
+const NOTHING: Omit<Facts, "animal"> = { metres: 0, stars: 0, streak: 0, folds: 0, smashes: 0, boings: 0, near: 0, hops: 0, ducks: 0, roof: 0, gates: 0, pals: 0, planes: 0 }
+const PILOT: Care = { ...CHILDREN.middling, tires: 50 }
 const FORM_NAMES: Record<Form, string> = { plane: "Paper plane", boat: "Paper boat", hopper: "Hopper" }
 
 /** Where the stress load starts: deep in, at night, at speed. */
@@ -64,7 +66,8 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
   const pilot = !stress && arcade.settings.pilot === true
   let hands: { step(dt: number): void } | null = null
   let pilotAt = 0
-  const say = createWords()
+  const words = createWords()
+  const say = (occasion: Occasion, facts: Partial<Facts> = {}) => words(occasion, { ...NOTHING, ...facts, animal: seam.look().animal })
 
   let screen: Screen = "title"
   let attractSeed = 0
@@ -77,7 +80,7 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
   let lastAnswer: OfferAnswer | null = null
   let shelf: Shelf = "animals"
   let liveCheck = 0
-  let bestShown = false
+  let furthestShown = false
   let grace = false
   /** The run on screen has been finished (its card shown, its round ended). */
   let runOver = true
@@ -138,6 +141,10 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
     renderer.resize(w, hh, dpr)
     still = false
     draw(0)
+    const box = renderer.runnerBox(world, w)
+    // A shelf holds as many as the screen has room for: laid out again when it is turned.
+    if (screen === "wardrobe") showWardrobe(true)
+    canvas.dataset.runner = [box.x, box.top, box.feet].map(Math.round).join(" ")
   }
 
   const dimmed = () => screen === "results" || screen === "wardrobe" || screen === "missions" || screen === "end" || screen === "revive" || screen === "moment"
@@ -257,13 +264,13 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
       crashAt = -1
     }
     hud.hidden = true
-    const best = seam.save.best
+    const { far } = seam.save
     const heads = seam.save.heads
     pilotAt = time + 1
     sound.report("title")
     setScreen(
       "title",
-      h("div", { class: "top-row" }, best > 0 ? h("div", { class: "badge best", label: "Best" }, h("span", { class: "i-crown" }), h("span", { text: format(best) })) : h("span"), rankBadge()),
+      h("div", { class: "top-row" }, far > 0 && seam.save.runs > 0 ? h("div", { class: "badge best", label: "Your furthest run" }, h("span", { class: "i-crown" }), h("span", { text: `${format(far)} m` })) : h("span"), rankBadge()),
       h(
         "div",
         { class: "logo", attrs: { role: "img", "aria-label": "Foldfox" } },
@@ -285,10 +292,13 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
         "div",
         { class: "title-row" },
         h("button", { class: "tile", on: () => showMissions() }, h("span", { class: "icon i-flag" }), h("span", { text: "Missions" }), missionDots()),
-        h("button", { class: "tile", on: () => showWardrobe() }, h("span", { class: "icon i-shirt" }), h("span", { text: "Wardrobe" })),
+        h("button", { class: "tile", on: () => showWardrobe(), label: seam.save.fresh.length > 0 ? "Wardrobe, something new" : "Wardrobe" }, h("span", { class: "icon i-shirt" }), h("span", { text: "Wardrobe" }), newMark(seam.save.fresh.length > 0)),
       ),
     )
   }
+
+  /** A twinkle on whatever holds something the child has not looked at. */
+  const newMark = (yes: boolean) => (yes ? h("span", { class: "new-mark", attrs: { "aria-hidden": "true" } }, mark("twinkle")) : null)
 
   /** Three dots: which missions are done. */
   const missionDots = () => h("span", { class: "dots", attrs: { "aria-hidden": "true" } }, ...seam.save.missions.map((m) => h("span", { class: m.d ? "dot on" : "dot" })))
@@ -296,7 +306,7 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
   const missionRow = (m: Mission, value: number, fresh: boolean) =>
     h(
       "div",
-      { class: `mission${m.d ? " done" : ""}${fresh ? " fresh" : ""}` },
+      { class: `mission${m.d ? " done" : ""}${fresh ? " fresh" : ""}`, label: missionText(m), attrs: { role: "group" } },
       h("span", { class: `icon ${missionIcon(m.k)}` }),
       h("span", { class: "mission-text", text: missionText(m) }),
       h("span", { class: "mission-bar", attrs: { style: `--p:${Math.min(1, value / m.t)}` } }),
@@ -328,7 +338,7 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
             "div",
             { class: "mission-slot" },
             missionRow(m, progressOf(m, emptyCounts(), 0), false),
-            m.d ? null : h("button", { class: "swap", label: `Another mission instead of ${missionText(m)}`, on: () => { if (seam.swapMission(i)) showMissions() } }, h("span", { class: "again-icon" })),
+            m.d ? null : h("button", { class: "swap", label: `Another mission instead of ${missionText(m)}`, on: () => { if (seam.swapMission(i)) showMissions() } }, mark("again")),
           ),
         ), rankBar()),
     )
@@ -338,7 +348,9 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
   // The wardrobe.
 
   const earnText = (earn: Earn) =>
-    "rank" in earn
+    "runs" in earn
+      ? `${Math.min(seam.save.runs, earn.runs)}/${earn.runs}`
+      : "rank" in earn
       ? `×${earn.rank + 1}`
       : "stars" in earn
         ? format(earn.stars)
@@ -347,9 +359,12 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
           : "folds" in earn
             ? `${Math.min(seam.save.folds, earn.folds)}/${earn.folds}`
             : `${format(earn.total)} m`
-  const earnIcon = (earn: Earn) => ("stars" in earn ? "i-star" : "pals" in earn ? "i-pal" : "folds" in earn ? "i-sheet" : "lock")
+  const earnIcon = (earn: Earn): HTMLElement | SVGSVGElement => ("runs" in earn ? mark("paw") : h("span", { class: `${earnClass(earn)} tiny` }))
+  const earnClass = (earn: Earn) => ("stars" in earn ? "i-star" : "pals" in earn ? "i-pal" : "folds" in earn ? "i-sheet" : "lock")
   const earnLabel = (earn: Earn) =>
-    "rank" in earn
+    "runs" in earn
+      ? `${Math.min(seam.save.runs, earn.runs)} of ${earn.runs} runs`
+      : "rank" in earn
       ? `reach ×${earn.rank + 1}`
       : "stars" in earn
         ? `${format(earn.stars)} stars grabbed`
@@ -371,7 +386,7 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
     if (g) {
       if (known) g.drawImage(known, 0, 0)
       else {
-        drawRunner(g, size, size * 1.86, (size * 2) / 2.3, animal, paper, { phase: 0.7, slide: 0, air: false, lean: 0, squash: 1, crumple: 0, plane: false, time: 0 })
+        drawRunner(g, size, size * 1.9, (size * 2) / 2.2, animal, paper, { phase: Math.PI, slide: 0, air: false, lean: 0, squash: 1, crumple: 0, plane: false, time: 0.5, face: "happy" })
         const keep = document.createElement("canvas")
         keep.width = c.width
         keep.height = c.height
@@ -395,23 +410,29 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
     }
     return c
   }
+  const pieceFace = (piece: Piece, size = 44): HTMLElement => {
+    // Each animal in its own colours: a paper over them all would make them one another.
+    if (piece.shelf === "animals") return preview(piece.id as SceneLook["animal"], paperLook(piece.id as SceneLook["animal"], "own"), size)
+    return piece.shelf === "papers" ? paperFace(piece.id) : piece.shelf === "trails" ? trailFace(piece.id) : palFace(piece.id)
+  }
   const paperFace = (id: string) => h("span", { class: `paper-chip ${id}` })
 
   /** Pieces a shelf shows at once here; the rest are a page away, never a scroll. */
   function shelfRoom(): number {
-    const safe = arcade.settings.safeArea
-    const w = window.innerWidth - safe.left - safe.right - 24
-    const tall = window.innerHeight - safe.top - safe.bottom
+    // The insets the page is laid out with.
+    const css = getComputedStyle(document.documentElement)
+    const inset = (side: string) => Number.parseFloat(css.getPropertyValue(`--arcade-safe-${side}`)) || 0
+    const w = window.innerWidth - inset("left") - inset("right") - 24
+    const tall = window.innerHeight - inset("top") - inset("bottom")
     if (w >= 700 && tall >= 560) return Math.max(6, Math.floor((Math.min(w, 860) + 12) / 124) * Math.max(1, Math.floor((tall - 360) / 144)))
     if (tall <= 460) return Math.max(4, Math.floor((w - 150) / 90) * Math.max(1, Math.floor((tall - 84) / 76)))
-    return Math.max(3, Math.floor((w + 8) / 100) * Math.max(1, Math.floor((tall - 285) / 106)))
+    return Math.max(3, Math.floor((w + 8) / 100) * Math.max(1, Math.floor((tall - 288) / 112)))
   }
   let page = 0
 
-  function showWardrobe(): void {
-    sound.click()
+  function showWardrobe(quiet = false): void {
+    if (!quiet) sound.click()
     sound.report("shelf")
-    const l = seam.look()
     const items = seam.shop(shelf)
     const pieces = SHELVES[shelf]
     const buy = async (id: string) => {
@@ -424,28 +445,22 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
     }
     const swatches = items.map((item, i) => {
       const piece = pieces[i] as Piece
-      const face =
-        shelf === "animals"
-          ? preview(piece.id as SceneLook["animal"], paperLook(piece.id as SceneLook["animal"], l.paper), 44)
-          : shelf === "papers"
-            ? paperFace(piece.id)
-            : shelf === "trails"
-              ? trailFace(piece.id)
-              : palFace(piece.id)
+      const face = pieceFace(piece)
       const label = item.have ? item.name : [item.name, item.earn ? earnLabel(item.earn) : null, item.price !== null ? `${format(item.price)} points` : null].filter((x) => x !== null).join(", ")
       const parts = [
         face,
         h("span", { class: "swatch-name", text: item.name }),
+        newMark(seam.isFresh(piece)),
         item.have
           ? null
           : h(
               "span",
               { class: "deal" },
               item.price === null ? null : h("span", { class: "price" }, h("span", { class: "coin", attrs: { "aria-hidden": "true" } }), h("span", { text: format(item.price) })),
-              item.earn ? h("span", { class: "earn" }, h("span", { class: `${earnIcon(item.earn)} tiny` }), h("span", { text: earnText(item.earn) })) : null,
+              item.earn ? h("span", { class: "earn" }, earnIcon(item.earn), h("span", { text: earnText(item.earn) })) : null,
             ),
       ]
-      const props = { class: `swatch${item.chosen ? " on" : ""}${item.have ? "" : " shop"}`, label }
+      const props = { class: `swatch${item.chosen ? " on" : ""}${item.have ? "" : " shop"}${item.action === "buy" ? " sale" : ""}`, label }
       if (item.action === null) return h("div", { ...props, attrs: { role: "img" } }, ...parts)
       return h(
         "button",
@@ -491,6 +506,7 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
             attrs: { role: "tab", "aria-selected": String(id === shelf) },
           },
           h("span", { class: "tab-name", text: name }),
+          newMark(id !== shelf && SHELVES[id].some((p) => seam.isFresh(p))),
         ),
       ),
     )
@@ -506,6 +522,95 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
       ),
     )
     screenEl.querySelector<HTMLButtonElement>(".close-x")?.focus({ preventScroll: true })
+    // What this page drew has been looked at: its marks are gone the next time.
+    seam.lookedAt(pages === 1 ? pieces : pieces.slice(page * (room - 1), (page + 1) * (room - 1)))
+  }
+
+  // ─── Prizes ────────────────────────────────────────────────────────────────
+
+  /** A prize, drawn as it is: the animal, the paper, the pal, the shape, or a window on the land. */
+  function prizeFace(prize: Prize): HTMLElement {
+    if (prize.kind === "piece") return pieceFace(prize.piece)
+    const c = h("canvas", {})
+    c.width = 88
+    c.height = 88
+    const g = c.getContext("2d")
+    if (!g) return c
+    g.translate(44, 44)
+    if (prize.kind === "form") {
+      drawPowerIcon(g, prize.form, 34)
+      return c
+    }
+    // A land: its sky, its hills, its road.
+    const p = paletteOf(prize.land, "light")
+    g.beginPath()
+    g.arc(0, 0, 42, 0, Math.PI * 2)
+    g.clip()
+    const at = (color: string, points: readonly (readonly [number, number])[]) => {
+      g.fillStyle = color
+      g.beginPath()
+      for (const [i, [x, y]] of points.entries()) {
+        if (i === 0) g.moveTo(x, y)
+        else g.lineTo(x, y)
+      }
+      g.fill()
+    }
+    at(p.sky[0], [[-44, -44], [44, -44], [44, 0], [-44, 0]])
+    at(p.sky[1], [[-44, -20], [44, -20], [44, 4], [-44, 4]])
+    g.fillStyle = p.sun
+    g.beginPath()
+    g.arc(16, -20, 10, 0, Math.PI * 2)
+    g.fill()
+    at(p.far[1], [[-44, 4], [-26, -14], [-8, 4], [10, -10], [30, 4], [44, -4], [44, 8], [-44, 8]])
+    at(p.side[0], [[-44, 4], [44, 4], [44, 44], [-44, 44]])
+    at(p.ground[0], [[-6, 4], [6, 4], [30, 44], [-30, 44]])
+    return c
+  }
+  const prizeName = (prize: Prize) => (prize.kind === "piece" ? prize.piece.name : prize.kind === "land" ? (BIOME_NAMES[prize.land] ?? "") : FORM_NAMES[prize.form])
+
+  /** What was worn before a prize was put on, to go back to. */
+  const wornBefore = new Map<Shelf, string>()
+  const wearing = (piece: Piece) => {
+    const l = seam.look()
+    return (piece.shelf === "animals" ? l.animal : piece.shelf === "papers" ? l.paper : piece.shelf === "trails" ? l.trail : l.pal) === piece.id
+  }
+
+  /** The prizes on a card, each a picture. One that can be worn is a button: on, or off again. */
+  function prizeRow(prizes: readonly Prize[], rankUp: number | null, live: boolean): HTMLElement | null {
+    if (prizes.length === 0 && rankUp === null) return null
+    const tiles = prizes.map((prize) => {
+      const name = prizeName(prize)
+      const inside = [prizeFace(prize), h("span", { class: "prize-name", text: name })]
+      if (!live || prize.kind !== "piece") return h("div", { class: "prize", label: `New: ${name}`, attrs: { role: "img" } }, ...inside)
+      const { piece } = prize
+      const on = wearing(piece)
+      return h(
+        "button",
+        {
+          class: `prize${on ? " on" : ""}`,
+          label: on ? `${name}, worn` : `Wear ${name}`,
+          attrs: { "aria-pressed": String(on) },
+          on: () => {
+            const { shelf } = piece
+            if (!on) wornBefore.set(shelf, lookOf(shelf))
+            const back = wornBefore.get(shelf) ?? SHELVES[shelf][0]?.id ?? ""
+            if (!seam.choose(shelf, on ? back : piece.id)) return
+            sound.click()
+            showResults(true)
+            screenEl.querySelector<HTMLButtonElement>(`.prize[data-key="${prize.key}"]`)?.focus({ preventScroll: true })
+          },
+        },
+        ...inside,
+        h("span", { class: on ? "check on" : "check", attrs: { "aria-hidden": "true" } }),
+      )
+    })
+    for (const [i, tile] of tiles.entries()) tile.dataset.key = prizes[i]?.key ?? ""
+    if (rankUp !== null) tiles.unshift(h("div", { class: "prize", label: `Rank ×${rankUp + 1}`, attrs: { role: "img" } }, h("span", { class: "prize-rank" }, h("span", { text: `×${rankUp + 1}` })), h("span", { class: "prize-name", text: "Rank" })))
+    return h("div", { class: "prizes" }, ...tiles)
+  }
+  const lookOf = (shelf: Shelf) => {
+    const l = seam.look()
+    return shelf === "animals" ? l.animal : shelf === "papers" ? l.paper : shelf === "trails" ? l.trail : l.pal
   }
 
   // ─── A run ─────────────────────────────────────────────────────────────────
@@ -525,7 +630,7 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
     attract = false
     runOver = false
     crashAt = -1
-    bestShown = false
+    furthestShown = false
     lastAnswer = null
     renderer.particles.clear()
     world = stress
@@ -533,6 +638,7 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
       : new World({ ...start })
     tension = createTension()
     hands = pilot ? createChild(world, PILOT, start.seed) : null
+    for (const [id] of SHELF_NAMES) wornBefore.set(id, lookOf(id))
     controls.release()
     toasts.replaceChildren()
     setScreen("play")
@@ -661,7 +767,8 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
       return
     }
     seam.offerAfterRun()
-    lastLine = say(lastResult.best ? "best" : "run")
+    const c = world.counts
+    lastLine = say(lastResult.furthest ? "furthest" : "run", { metres: lastResult.distance, stars: c.stars, streak: c.bestStreak, folds: c.folds, smashes: c.smashes, boings: c.boings, near: c.near, hops: c.hops, ducks: c.ducks, roof: c.roof, gates: c.gates, pals: c.pals, planes: c.planes })
     showResults(false)
   }
 
@@ -673,12 +780,13 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
     hud.hidden = true
     const gift = seam.pending
     const answer = lastAnswer?.kind === "chest" ? lastAnswer : null
-    const won = r.best || r.rankUp !== null || r.unlocked.length > 0 || r.newForm !== null || r.newLand !== null
+    const won = r.furthest || r.rankUp !== null || r.prizes.length > 0
+    const prizes = prizeRow(r.prizes, r.rankUp, true)
     pilotAt = time + 2.4
     sound.report("results")
     const card = h(
       "div",
-      { class: "card result-card" },
+      { class: `card result-card${prizes ? " tight" : ""}` },
       h(
         "div",
         { class: "result-main" },
@@ -687,13 +795,13 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
           "div",
           { class: "result-words" },
           h("div", { class: "result-line", text: lastLine }),
-          h("div", { class: "result-score" }, r.best ? h("span", { class: "i-crown" }) : null, h("span", { text: format(r.score) })),
+          h("div", { class: "result-score", text: format(r.score) }),
           h(
             "div",
             { class: "result-stats" },
-            h("span", { class: "chip-stat" }, h("span", { class: "i-run small" }), h("span", { text: `${format(r.distance)} m` })),
+            h("span", { class: `chip-stat${r.furthest ? " crowned" : ""}` }, r.furthest ? h("span", { class: "i-crown small" }) : mark("paw"), h("span", { text: `${format(r.distance)} m` })),
             h("span", { class: "chip-stat" }, h("span", { class: "i-star small" }), h("span", { text: format(r.stars) })),
-            r.best || seam.save.best <= r.score ? null : h("span", { class: "chip-stat", label: `Best ${format(seam.save.best)}` }, h("span", { class: "i-crown small" }), h("span", { text: format(seam.save.best) })),
+            r.furthest || seam.save.far <= r.distance ? null : h("span", { class: "chip-stat", label: `Your furthest: ${format(seam.save.far)} m` }, h("span", { class: "i-crown small" }), h("span", { text: `${format(seam.save.far)} m` })),
           ),
         ),
       ),
@@ -701,7 +809,7 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
         "div",
         { class: "result-side" },
         h("div", { class: "mission-list compact" }, ...r.missions.map(({ mission, value, fresh }) => missionRow(mission, value, fresh && !refresh)), rankBar()),
-        rewards(r, refresh),
+        prizes,
         answer?.gift ? h("div", { class: "reward gift-won" }, h("span", { class: "i-plane small" }), h("span", { text: giftLine })) : null,
         answer && answer.outcome === "incorrect" ? h("div", { class: "reward stayed" }, h("span", { class: "gift-icon" }), h("span", { text: giftLine })) : null,
         answer && answer.seconds > 0 ? h("div", { class: "reward time" }, h("span", { class: "clock-icon" }), h("span", { text: `${gainText(answer.seconds)} more time` })) : null,
@@ -710,32 +818,22 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
           { class: "result-actions" },
           h("button", { class: "secondary round", on: () => showTitle(), label: "Home" }, h("span", { class: "i-home" })),
           h("button", { class: "secondary round", on: () => showWardrobe(), label: "Wardrobe" }, h("span", { class: "i-shirt" })),
-          h("button", { class: "primary again", on: () => startRun() }, h("span", { class: "again-icon" }), h("span", { text: "Again" })),
+          h("button", { class: "primary again", on: () => startRun() }, mark("again"), h("span", { text: "Again" })),
         ),
         gift ? h("button", { class: "offer", on: () => void openGift() }, h("span", { class: "gift-icon" }), h("span", { text: "Solve one to open the gift" })) : null,
       ),
     )
     setScreen("results", card)
+    // Drawn, so told.
+    seam.told(r.prizes)
     if (!refresh) {
       if (r.rankUp !== null) sound.rank()
-      else if (r.unlocked.length > 0 || r.newForm !== null || r.newLand !== null) sound.unlock()
-      else if (r.best) sound.best()
+      else if (r.prizes.length > 0) sound.unlock()
+      else if (r.furthest) sound.best()
     }
   }
 
   let giftLine = ""
-
-  /** What the run brought, in one line: the biggest thing first, a count of the rest. */
-  function rewards(r: RunResult, refresh: boolean): HTMLElement | null {
-    const list: string[] = []
-    if (r.newLand !== null) list.push(BIOME_NAMES[r.newLand] ?? "")
-    if (r.newForm !== null) list.push(FORM_NAMES[r.newForm])
-    for (const p of r.unlocked) list.push(p.name)
-    if (r.rankUp !== null && !refresh) list.push(`×${r.rankUp + 1}`)
-    if (list.length === 0) return null
-    const shown = list.slice(0, 2).join(", ")
-    return h("div", { class: "reward unlock" }, h("span", { class: "i-unfold small" }), h("span", { text: `New: ${shown}${list.length > 2 ? ` and ${list.length - 2} more` : ""}` }))
-  }
 
   async function openGift(): Promise<void> {
     if (screen !== "results") return
@@ -763,10 +861,13 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
     hint.hidden = true
     const v = seam.visit
     const lines: HTMLElement[] = []
-    if (v.runs > 0) lines.push(h("p", { class: "end-line" }, h("span", { class: "i-run small" }), h("span", { text: `${format(v.far)} m furthest` })))
+    if (v.runs > 0) lines.push(h("p", { class: "end-line" }, mark("paw"), h("span", { text: `${format(v.far)} m` })))
     if (v.stars > 0) lines.push(h("p", { class: "end-line" }, h("span", { class: "i-star small" }), h("span", { text: format(v.stars) })))
     if (v.missions > 0) lines.push(h("p", { class: "end-line" }, h("span", { class: "i-flag small" }), h("span", { text: `${v.missions} mission${v.missions === 1 ? "" : "s"}` })))
-    setScreen("end", h("div", { class: "card end-card" }, portrait("proud", 112, true), h("div", { class: "end-title", text: say("end") }), ...lines))
+    // Whatever was won and not shown yet is shown here: the time ending never hides it.
+    const won = seam.prizes()
+    setScreen("end", h("div", { class: "card end-card" }, portrait("proud", 112, true), h("div", { class: "end-title", text: say("end", { stars: v.stars, folds: v.folds }) }), h("div", { class: "end-lines" }, ...lines), prizeRow(won, null, false)))
+    seam.told(won)
   }
 
   // ─── The HUD ───────────────────────────────────────────────────────────────
@@ -804,7 +905,7 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
         ...active.map((kind) => {
           let chip = powerChips.get(kind)
           if (!chip) {
-            chip = h("span", { class: `power-chip ${kind}` }, h("span", { class: `i-${kind}` }))
+            chip = h("span", { class: `power-chip ${kind}` }, h("span", { class: `i-${kind}` }), h("span", { class: "chip-count" }))
             powerChips.set(kind, chip)
           }
           return chip
@@ -813,15 +914,18 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
     }
     for (const kind of active) {
       if (kind === "crane") continue
-      const total = kind === "plane" || kind === "boat" ? 8.5 : kind === "gold" ? 10 : 9
       const left = world.power[kind]
       const chip = powerChips.get(kind)
-      chip?.style.setProperty("--t", String(Math.min(1, left / total).toFixed(2)))
+      chip?.style.setProperty("--t", world.left(kind).toFixed(2))
+      // The last three are counted, so the ring has its number when it matters.
+      const count = chip?.querySelector(".chip-count")
+      const n = left <= 3 ? String(Math.ceil(left)) : ""
+      if (count && count.textContent !== n) count.textContent = n
       chip?.classList.toggle("ending", left < 2)
     }
-    if (!bestShown && seam.beats(score)) {
-      bestShown = true
-      toast("New best!", "crown")
+    if (!furthestShown && seam.goesFurthest(world)) {
+      furthestShown = true
+      toast(say("furthest"), "crown")
     }
   }
 
@@ -911,6 +1015,13 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
           void hint.offsetWidth
           hint.classList.add("nudge")
           break
+        case "nudge": {
+          const dir = e.action === "left" ? -1 : e.action === "right" ? 1 : 0
+          renderer.nudge(dir)
+          renderer.puff(r.x + dir * 0.4, r.y + (dir === 0 ? 0.9 : 0.1), r.z, 2, "rgba(255,255,255,0.7)")
+          sound.wobble()
+          break
+        }
         case "smash":
         case "boing": {
           const o = e.obstacle
@@ -957,7 +1068,12 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
           renderer.burst(e.x, e.y, e.z, 16, ["#b46cff", "#ff5fa2", "#ffffff"], 4)
           const found = seam.palsWith(world)
           const next = nextPal(found - 1)
-          toast(next ? `${next.pal.name} ${Math.min(found, next.need)}/${next.need}` : "Pal piece!", "pal")
+          // The last piece: it is folded, and flies in to run along.
+          seam.keep(world)
+          if (next && found >= next.need && wearing(next.pal)) {
+            toast(`${next.pal.name} joins you!`, "pal")
+            sound.unlock()
+          } else toast(next ? `${next.pal.name} ${Math.min(found, next.need)}/${next.need}` : "Pal piece!", "pal")
           break
         }
         case "biome":
@@ -1112,10 +1228,10 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
     if (screen === "wardrobe") showWardrobe()
   })
   arcade.on("wallet", () => {
-    if (screen === "wardrobe") showWardrobe()
+    if (screen === "wardrobe") showWardrobe(true)
   })
   arcade.on("owned", () => {
-    if (screen === "wardrobe") showWardrobe()
+    if (screen === "wardrobe") showWardrobe(true)
   })
   arcade.on("problems", () => {
     if (screen === "results") showResults(true)

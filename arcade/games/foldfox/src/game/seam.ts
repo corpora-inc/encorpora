@@ -17,11 +17,11 @@
 
 import type { Arcade, Json, ProblemOutcome } from "../../../../kit/src/index.ts"
 import { bankMission, checkLive, endRun, MAX_RANK, type Mission, multiplierOf, newMission, PER_RANK, type Reach, shownAfterRun, tire } from "../missions.ts"
-import { emptySave, fitSave, learn, learnedMoves, MAX_HEADS, mergeSaves, readSave, type SaveData, welcomeSave } from "../save.ts"
+import { emptySave, fitSave, joinSaves, learn, learnedMoves, MAX_HEADS, readSave, type SaveData } from "../save.ts"
 import type { Move } from "../sim/physics.ts"
 import type { Form } from "../sim/track.ts"
 import type { World } from "../sim/world.ts"
-import { ALL_PIECES, ANIMALS, type AnimalId, type Earn, earned, formsAt, keyOf, landsAt, PALS, type PalId, PAPERS, type PaperId, type Piece, type Progress, type Shelf, SHELVES, TRAILS, type TrailId } from "../wardrobe.ts"
+import { ANIMALS, type AnimalId, type Earn, earned, formsAt, keyOf, landsAt, type Prize, prizeOf, prizesAt, SHELF_BIT, PALS, type PalId, PAPERS, type PaperId, type Piece, type Progress, type Shelf, SHELVES, TRAILS, type TrailId } from "../wardrobe.ts"
 
 export type Offer = "revive" | "chest"
 
@@ -61,19 +61,15 @@ export type RunResult = {
   readonly score: number
   readonly distance: number
   readonly stars: number
-  /** A new best score (not the very first run). */
-  readonly best: boolean
-  readonly previous: number
+  /** Further than any run before it (not the very first). The rank's multiplier has no part in it. */
+  readonly furthest: boolean
   readonly completed: readonly Mission[]
   /** The three missions as they stood in the run, each in its place, with what the run did for it. */
   readonly missions: readonly { readonly mission: Mission; readonly value: number; readonly fresh: boolean }[]
   /** The new rank, when it rose. */
   readonly rankUp: number | null
-  /** Pieces of the wardrobe this run earned. */
-  readonly unlocked: readonly Piece[]
-  /** A shape or a land this run opened. */
-  readonly newForm: Form | null
-  readonly newLand: number | null
+  /** Every prize no card has drawn yet: this run's, and any from a run that had no ending. */
+  readonly prizes: readonly Prize[]
 }
 
 export type RunStart = {
@@ -103,7 +99,7 @@ const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve,
 export class Seam {
   save: SaveData = emptySave()
   /** This visit, for the end card. */
-  readonly visit = { runs: 0, stars: 0, far: 0, missions: 0, best: false }
+  readonly visit = { runs: 0, stars: 0, far: 0, missions: 0, folds: 0, furthest: false }
 
   private readonly arcade: Arcade
   private readonly wait: (ms: number) => Promise<void>
@@ -114,6 +110,8 @@ export class Seam {
   private loaded = false
   /** The child's own save has been read here once: from then on two saves are two devices. */
   private met = false
+  /** The last save this visit and the host both had. */
+  private base: SaveData = emptySave()
   /** What the child had is known: only then can anything be called new, or best. */
   private known = false
   /** The host took too long: play began without the save. */
@@ -128,9 +126,12 @@ export class Seam {
   private roundOpen = false
   private runCompleted: Mission[] = []
   private revived = false
-  /** Where the child stood when the run began, and what of the run is kept already. */
-  private atStart: { readonly progress: Progress; readonly best: number; readonly got: ReadonlySet<string> } | null = null
+  /** The furthest run before this one, metres, and what of this one is kept already. */
+  private before = 0
   private banked = { stars: 0, pals: 0, metres: 0, folds: 0 }
+
+  /** What is worn while a run goes on: a prize opened in it is put on after. */
+  private worn: Omit<Look, "pal"> | null = null
 
   // Offers.
   /** Runs since the last gift: the first run of a visit ends with one. */
@@ -179,22 +180,17 @@ export class Seam {
     return changed
   }
 
-  /** A save from the host: the child's own, the first time; another device's, after. */
+  /** A save from the host: the child's own, or another device's. What this visit did since the last one both had is laid over it. */
   private meet(theirs: SaveData): void {
-    if (this.met) {
-      this.save = mergeSaves(this.save, theirs)
-      return
-    }
+    // Missions finished here count here, before the other's take their places.
+    this.settleMissions()
+    this.runCompleted = []
+    if (this.roundOpen && !this.met) this.before = theirs.far
+    this.save = joinSaves(this.base, this.save, theirs)
+    this.save.rank = Math.max(this.save.rank, Math.min(MAX_RANK, Math.floor(this.save.done / PER_RANK)))
+    this.base = structuredClone(theirs)
     this.met = true
     this.known = true
-    if (this.roundOpen) {
-      // The run under way began from nothing: it is judged against what the child really had.
-      const { rank, stars, total, folds, pals } = theirs
-      const p = { rank, stars, total, folds, pals }
-      this.atStart = { progress: p, best: theirs.best, got: new Set([...theirs.got, ...ALL_PIECES.filter((x) => earned(x.earn, p)).map(keyOf)]) }
-      this.runCompleted = []
-    }
-    this.save = welcomeSave(theirs, this.save)
   }
 
   /** Store what we hold, after the load. Changes made meanwhile are stored after. */
@@ -242,6 +238,7 @@ export class Seam {
         if (result.ok) {
           this.revision = Math.max(this.revision, result.revision)
           // The host had nothing newer: what we hold is all there is.
+          this.base = structuredClone(data)
           this.met = true
           this.known = true
           return data
@@ -267,10 +264,9 @@ export class Seam {
     this.waited = true
   }
 
-  /** Whether a score in the run under way beats the best before it. */
-  beats(score: number): boolean {
-    const best = this.atStart?.best ?? this.save.best
-    return this.known && this.save.runs > 0 && best > 0 && score > best
+  /** Whether the run under way is already further than any before it. */
+  goesFurthest(world: World): boolean {
+    return this.known && this.save.runs > 0 && this.before > 0 && Math.floor(world.distance) > this.before
   }
 
   /** The save has come back, or there is none to come. */
@@ -299,7 +295,9 @@ export class Seam {
     this.runCompleted = []
     this.revived = false
     this.keepEarned()
-    this.atStart = { progress: this.progress(), best: this.save.best, got: new Set(this.save.got) }
+    this.before = this.save.far
+    const { animal, paper, trail } = this.look()
+    this.worn = { animal, paper, trail }
     this.banked = { stars: 0, pals: 0, metres: 0, folds: 0 }
     for (const m of this.save.missions) delete m.b
     const lands = landsAt(this.save.total)
@@ -353,13 +351,47 @@ export class Seam {
     void this.store()
   }
 
-  /** Pieces play has earned are kept by name, whatever the terms become. */
+  /**
+   * Prizes play has opened are kept by name, whatever the terms become, and
+   * wait to be shown. Until the child's own save is known nothing is a prize.
+   */
   private keepEarned(): void {
-    const p = this.progress()
-    for (const piece of ALL_PIECES) {
-      const key = keyOf(piece)
-      if (piece.earn !== null && earned(piece.earn, p) && !this.save.got.includes(key)) this.save.got.push(key)
+    if (!this.known) return
+    const s = this.save
+    const owned = this.owned()
+    for (const key of prizesAt(this.progress())) {
+      if (s.got.includes(key)) continue
+      s.got.push(key)
+      const prize = prizeOf(key)
+      if (prize?.kind === "piece" && prize.piece.sku && owned.has(prize.piece.sku)) continue
+      s.tell.push(key)
+      if (prize?.kind === "piece") s.fresh.push(key)
     }
+  }
+
+  /** Prizes no card has drawn yet, oldest first. */
+  prizes(): Prize[] {
+    return this.save.tell.map(prizeOf).filter((p): p is Prize => p !== null)
+  }
+
+  /** A card has drawn these. */
+  told(prizes: readonly Prize[]): void {
+    if (prizes.length === 0) return
+    const drawn = new Set(prizes.map((p) => p.key))
+    this.save.tell = this.save.tell.filter((k) => !drawn.has(k))
+    void this.store()
+  }
+
+  /** The child has looked at these pieces on their shelf. */
+  lookedAt(pieces: readonly Piece[]): void {
+    const seen = new Set(pieces.map(keyOf))
+    if (!this.save.fresh.some((k) => seen.has(k))) return
+    this.save.fresh = this.save.fresh.filter((k) => !seen.has(k))
+    void this.store()
+  }
+
+  isFresh(piece: Piece): boolean {
+    return this.save.fresh.includes(keyOf(piece))
   }
 
   private reach(): Reach {
@@ -401,20 +433,15 @@ export class Seam {
   }
 
   progress(): Progress {
-    return { rank: this.save.rank, stars: this.save.stars, total: this.save.total, folds: this.save.folds, pals: this.save.pals }
+    return { runs: this.save.runs, rank: this.save.rank, stars: this.save.stars, total: this.save.total, folds: this.save.folds, pals: this.save.pals }
   }
 
   /** The run is over: keep its records, finish its missions, end its round with its score. */
   finishRun(world: World, ending: "crash" | "time-up"): RunResult {
     const s = this.save
-    const before = this.atStart?.progress ?? this.progress()
-    const formsBefore = formsAt(before.folds)
-    const landsBefore = landsAt(before.total)
     const score = world.score
     const distance = Math.floor(world.distance)
-    const previous = this.atStart?.best ?? s.best
-    const { known } = this
-    const best = known && score > previous && s.runs > 0
+    const furthest = this.goesFurthest(world)
     this.bank(world)
     s.runs += 1
     s.planes += world.counts.planes
@@ -430,15 +457,13 @@ export class Seam {
     const rankBefore = s.rank
     this.settleMissions(s.missions.filter((m) => tire(m)))
     this.keepEarned()
-    const after = this.progress()
-    const unlocked = ALL_PIECES.filter((p) => known && p.earn !== null && !earned(p.earn, before) && earned(p.earn, after) && !(this.atStart?.got.has(keyOf(p)) ?? false) && !(p.sku && this.owned().has(p.sku)))
-    const newForm = formsAt(after.folds).find((f) => known && !formsBefore.includes(f)) ?? null
-    const newLand = landsAt(after.total).find((l) => known && !landsBefore.includes(l)) ?? null
+    this.worn = null
     this.visit.runs += 1
     this.visit.stars += world.counts.stars
     this.visit.far = Math.max(this.visit.far, distance)
     this.visit.missions += completed.length
-    this.visit.best ||= best
+    this.visit.folds += world.counts.folds
+    this.visit.furthest ||= furthest
     void this.store()
     if (!this.arcade.over || ending === "time-up") {
       this.arcade.report("run-ended", {
@@ -451,7 +476,7 @@ export class Seam {
     }
     this.endRound(score)
     this.sinceGift += 1
-    return { score, distance, stars: world.counts.stars, best, previous, completed, missions, rankUp: known && s.rank > rankBefore ? s.rank : null, unlocked, newForm, newLand }
+    return { score, distance, stars: world.counts.stars, furthest, completed, missions, rankUp: this.known && s.rank > rankBefore ? s.rank : null, prizes: this.prizes() }
   }
 
   endRound(score: number): void {
@@ -546,13 +571,29 @@ export class Seam {
     return this.arcade.wallet.balance !== null && this.arcade.saves.available && this.loaded && !this.arcade.over && !this.buying && this.unkept.size === 0
   }
 
+  /**
+   * What the runner wears. A shelf the child has chosen from keeps the choice;
+   * on the others the newest piece is worn, so whoever only taps Run still sees
+   * what they won. In a run only a pal changes: it flies in as it is finished.
+   */
   look(): Look {
     const l = this.save.look
-    const pick = <T extends Piece>(list: readonly T[], id: string): T => {
+    const pick = <T extends Piece>(shelf: Shelf, list: readonly T[], id: string): T => {
       const p = list.find((x) => x.id === id)
-      return p && this.has(p) ? p : (list[0] as T)
+      if ((this.save.chose & SHELF_BIT[shelf]) !== 0) return p && this.has(p) ? p : (list[0] as T)
+      for (let i = this.save.got.length - 1; i >= 0; i--) {
+        const newest = list.find((x) => keyOf(x) === this.save.got[i])
+        if (newest) return newest
+      }
+      return list[0] as T
     }
-    return { animal: pick(ANIMALS, l.a).id, paper: pick(PAPERS, l.p).id, trail: pick(TRAILS, l.t).id, pal: pick(PALS, l.l).id }
+    const pal = pick("pals", PALS, l.l).id
+    if (this.worn) return { ...this.worn, pal }
+    // A new animal comes in its own colours, until a newer paper does.
+    const { got, chose } = this.save
+    const at = (shelf: Shelf) => got.findLastIndex((k) => k.startsWith(`${shelf}:`))
+    if ((chose & (SHELF_BIT.animals | SHELF_BIT.papers)) === 0 && at("animals") > at("papers")) return { animal: pick("animals", ANIMALS, l.a).id, paper: "own", trail: pick("trails", TRAILS, l.t).id, pal }
+    return { animal: pick("animals", ANIMALS, l.a).id, paper: pick("papers", PAPERS, l.p).id, trail: pick("trails", TRAILS, l.t).id, pal }
   }
 
   shop(shelf: Shelf): ShopItem[] {
@@ -576,6 +617,7 @@ export class Seam {
     else if (shelf === "papers") this.save.look.p = id as PaperId
     else if (shelf === "trails") this.save.look.t = id as TrailId
     else this.save.look.l = id as PalId
+    this.save.chose |= SHELF_BIT[shelf]
     void this.store()
     return true
   }

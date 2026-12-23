@@ -95,11 +95,21 @@ export function paintLandmark(g: CanvasRenderingContext2D, id: string, x: number
       poly(g, dark, s * 0.02, s * 0.1, s * 0.04, -s * 0.76, s * 0.12, -s * 0.8, s * 0.75, s * 0.1)
       ell(g, 0, -s * 0.8, s * 0.12, s * 0.026, "#ffd07a")
       const long = id === "lava" ? 1 : 0.55
-      for (const [dx, h] of [
-        [-0.05, 0.5],
-        [0.05, 0.34],
-      ] as const)
-        poly(g, "#ff7a2a", (dx - 0.02) * s, -s * 0.79, (dx + 0.02) * s, -s * 0.79, (dx * (1 + 3 * h) + 0.015) * s, -s * (0.79 - h * long), (dx * (1 + 3 * h) - 0.015) * s, -s * (0.79 - h * long))
+      // One stream winding down, and two that ran over the lip and stopped.
+      g.strokeStyle = "#ff7a2a"
+      g.lineCap = "round"
+      g.lineWidth = s * 0.045
+      g.beginPath()
+      g.moveTo(0, -s * 0.79)
+      g.bezierCurveTo(-s * 0.09, -s * (0.79 - 0.2 * long), s * 0.1, -s * (0.79 - 0.36 * long), -s * 0.02, -s * (0.79 - 0.62 * long))
+      g.stroke()
+      g.lineWidth = s * 0.03
+      g.beginPath()
+      g.moveTo(-s * 0.08, -s * 0.78)
+      g.lineTo(-s * 0.11, -s * 0.68)
+      g.moveTo(s * 0.08, -s * 0.78)
+      g.lineTo(s * 0.1, -s * 0.71)
+      g.stroke()
       break
     }
     case "glacier": {

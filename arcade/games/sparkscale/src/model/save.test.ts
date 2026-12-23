@@ -6,7 +6,8 @@ import { test } from "node:test"
 
 import { earnedForScales, leastScales, moveEarned } from "./economy.ts"
 import { emptySave, mergeSaves, readSave, SAVE_VERSION, writeSave } from "./save.ts"
-import { canMove, move, moveChoices, rates, tick } from "./state.ts"
+import { goalProgress, goalText } from "./goals.ts"
+import { canMove, move, moveChoices, rates, startSession, tick } from "./state.ts"
 
 const LIMIT = 32 * 1024
 
@@ -78,7 +79,8 @@ test("a damaged save is mended: stations in order, friends only once and only me
   })
   const s = save.state
   assert.deepEqual(s.run.lv, [1, 5, 0, 0, 0])
-  assert.deepEqual(s.run.ot, [2, 3, 0, 0, 0])
+  // The brushes are slower work since the third version: a line from before is given the otters it needs.
+  assert.deepEqual(s.run.ot, [2, 6, 0, 0, 0])
   assert.deepEqual(s.run.gl, [0, 0, 0])
   assert.ok((s.run.gf[0] as number) < 1)
   assert.equal(s.run.pearls, 0)
@@ -86,6 +88,30 @@ test("a damaged save is mended: stations in order, friends only once and only me
   assert.equal(s.book["nope"], undefined)
   assert.equal(s.visitor, null, "a common dragon is not a visitor")
   assert.deepEqual(s.charms, { soap: 2 })
+})
+
+test("a goal half done is still half done at the next visit, and goals all done make way for new ones", () => {
+  const save = emptySave(8)
+  startSession(save.state)
+  tick(save.state, 0.1, { taps: 12 })
+  const goal = save.state.goals[0]
+  assert.ok(goal)
+  assert.equal(goalText(goal), "Splash 20 times")
+  const back = readSave(JSON.parse(JSON.stringify(writeSave(save, 1))))
+  startSession(back.state)
+  assert.deepEqual(back.state.goals, save.state.goals)
+  assert.deepEqual(goalProgress(back.state, back.state.goals[0] as typeof goal), { have: 12, need: 20 })
+  // Eight more, and it is done.
+  tick(back.state, 0.1, { taps: 8 })
+  assert.ok(back.state.goals[0]?.done)
+  for (const g of back.state.goals) g.done = true
+  const fresh = readSave(JSON.parse(JSON.stringify(writeSave(back, 1))))
+  startSession(fresh.state)
+  assert.equal(fresh.state.goals.length, 3)
+  assert.ok(fresh.state.goals.every((g) => !g.done))
+  // Goals that make no sense are dropped, never thrown on.
+  const odd = readSave({ v: 3, state: { counts: { taps: "x" }, goals: [{ kind: "open", at: 99, target: 1 }, null, 7] } })
+  assert.deepEqual(odd.state.goals, [])
 })
 
 test("a save from another version reads what it knows and plays on", () => {

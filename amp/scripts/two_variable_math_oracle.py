@@ -127,8 +127,44 @@ def _inequality(text):
     return a, b, Fraction(int(m[3])) - const, m[2]
 
 
+def solve_system_description(public):
+    """Each choice is read as a set of points and as line styles, then compared
+    with the stated system at every lattice point."""
+    body = re.search(r'solution set of the system (.+) and (.+)\?$', public['prompt'])
+    require(body is not None, 'Missing described system')
+    stated = [_inequality(part) for part in body.groups()]
+    true_at = lambda x, y: all(OPS[op](a * x + b * y, c) for a, b, c, op in stated)
+    dashed = sorted((-Fraction(a, b), Fraction(c, b), op in '<>') for a, b, c, op in stated)
+    side = r'(below|above) the (dashed|solid) line \$?y = (.+?)\$?'
+
+    def truth(label):
+        label = untex(label)
+        both = re.fullmatch(r'The points that are both ' + side + ' and ' + side + r'\.', label)
+        either = re.fullmatch(r'All the points ' + side + ', together with all the points ' + side + r'\.', label)
+        require(both or either, 'Unreadable description: ' + label)
+        g = (both or either).groups()
+        parts = []
+        for where, style, text in (g[:3], g[3:]):
+            slope, _, start = linear2(text)
+            parts.append((where, style, slope, start))
+        if sorted((slope, start, style == 'dashed') for _, style, slope, start in parts) != dashed:
+            return False
+
+        def inside(x, y):
+            found = []
+            for where, style, slope, start in parts:
+                edge = slope * x + start
+                strict = y < edge if where == 'below' else y > edge
+                found.append(strict or (style == 'solid' and y == edge))
+            return all(found) if both else any(found)
+        return all(inside(x, y) == true_at(x, y) for x, y in LATTICE)
+    return only(public, truth)
+
+
 def solve_description(public):
-    body = re.search(r'of (.+)\? Use \(0, 0\)', public['prompt'])
+    if 'solution set of the system' in public['prompt']:
+        return solve_system_description(public)
+    body =re.search(r'of (.+)\? Use \(0, 0\)', public['prompt'])
     require(body is not None, 'Missing described inequality')
     pieces = [_inequality(part) for part in body[1].split(' and ')]
     if len(pieces) == 2:

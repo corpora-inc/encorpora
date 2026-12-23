@@ -55,6 +55,9 @@ export type SeamOptions = { readonly wait?: (ms: number) => Promise<void> }
 
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
 
+/** A flight's score: its moon drops, one for the lantern, and one more without a fall. */
+export const scoreOf = (drops: number, falls: number): number => bitCount(drops) + 1 + (falls === 0 ? 1 : 0)
+
 export class Seam {
   save: SaveData = emptySave()
   /** This visit, for the end card. */
@@ -295,7 +298,7 @@ export class Seam {
   }
 
   /** Tonight's garden reached its lantern. Whether it is the first time this night. */
-  finishNight(day: string, drops: number, berries: number, ticks: number): boolean {
+  finishNight(day: string, drops: number, berries: number, ticks: number, falls = 1): boolean {
     const night = this.save.night
     const first = night.day !== day || !night.done
     if (first) this.save.nights += 1
@@ -305,7 +308,7 @@ export class Seam {
     this.save.pod += 1
     void this.store()
     if (!this.arcade.over) this.arcade.report("tonight", { drops: bitCount(drops), seconds: Math.min(3600, Math.round((ticks / TICK_HZ) * 10) / 10) })
-    this.endRound(bitCount(drops))
+    this.endRound(scoreOf(drops, falls))
     return first
   }
 
@@ -322,7 +325,7 @@ export class Seam {
     if (!this.arcade.over) {
       this.arcade.report("level-finished", { level: level.number, drops: bitCount(drops), seconds: Math.min(3600, Math.round((ticks / TICK_HZ) * 10) / 10) })
     }
-    this.endRound(bitCount(drops))
+    this.endRound(scoreOf(drops, falls))
     return { newDrops: result.newDrops, bestTime: result.bestTime, firstFinish, gold: result.gold }
   }
 

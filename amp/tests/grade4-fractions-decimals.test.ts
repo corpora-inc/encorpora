@@ -227,6 +227,8 @@ test("grade-4 denominator axis reaches 5, 10, 12, 100 and 16", () => {
         if (!expanded) assert.ok([2, 3, 4].includes(b));
         continue;
       }
+      // A clause draw has its own prompt and no denominator axis.
+      if (problem.variant?.axes?.clause) continue;
       let denominator = 0;
       if (id === "like-fraction-missing-part") {
         const m = prompt.match(/^(\d+)\/(\d+) \+ □ = (\d+)\/(\d+)\. /);

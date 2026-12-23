@@ -166,12 +166,14 @@ test("generation is deterministic, reaches the engine and every axis value and v
       for (const [axis, v] of Object.entries(c.problem.variant!.axes ?? {}))
         (reached.get(axis) ?? reached.set(axis, new Set()).get(axis)!).add(v);
     }
-    for (const [axis, def] of Object.entries<{ values: string[] }>(
-      g.family.axes,
-    ))
+    for (const [axis, def] of Object.entries<{
+      values: string[];
+      revised?: { weights: readonly number[] };
+    }>(g.family.axes))
       assert.deepEqual(
         [...(reached.get(axis) ?? [])].sort(),
-        [...def.values].sort(),
+        // A value a later version stopped drawing has weight 0 there.
+        def.values.filter((_, i) => def.revised?.weights[i] !== 0).sort(),
         `${id} axis ${axis}`,
       );
     assert.ok(variants.size >= 2, `${id} variants`);

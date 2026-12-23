@@ -18,6 +18,11 @@ export class Guard {
     this.front = screen
   }
 
+  /** A sheet has come over it; what is under stays as it was. */
+  opened(now: number): void {
+    this.came = now
+  }
+
   /** The pond is in front: the next press is the child's move. */
   played(): void {
     this.front = "play"

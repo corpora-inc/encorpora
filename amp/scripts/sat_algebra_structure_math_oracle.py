@@ -195,6 +195,20 @@ def quad_coeffs(poly):
 
 def solve_root_relations(public):
     prompt = plain(public['prompt'])
+    asked = re.fullmatch(r'The two real solutions of a quadratic equation add to (\S+) and multiply to (\S+)\. Which equation is it\?', prompt)
+    if asked:
+        total, prod = (ev(text.strip('$')) for text in asked.groups())
+        require(total * total - 4 * prod > 0, 'Two real solutions must exist')
+        seen, hits = [], []
+        for option in choice_ids(public):
+            left, right = maths(plain(option['label']))[0].split('=')
+            require(right.strip() == '0', 'Equation must equal zero')
+            a, b, c = quad_coeffs(left)
+            seen.append((-b / a, c / a))
+            if seen[-1] == (total, prod):
+                hits.append(option['id'])
+        require(len(set(seen)) == 4 and len(hits) == 1, 'One equation has the stated sum and product')
+        return hits[0]
     segs = maths(prompt)
     poly = segs[0].split('=')[0]
     require(segs[0].split('=')[1].strip() == '0', 'Equation must equal zero')

@@ -85,12 +85,18 @@ test("independent answers follow displayed givens over varied deterministic seed
             expected = missing ? Number(missing[1]) - drawn : drawn;
           }
           else {
-            const names = /more (\w+) trees than (\w+) trees/.exec(
-              problem.public.prompt,
-            )!;
+            const { prompt } = problem.public;
+            const [first, second, ...others] = figure.categories
+              .map((name, i) => ({
+                at: prompt.indexOf(name),
+                value: figure.values[i]!,
+              }))
+              .filter((c) => c.at >= 0)
+              .sort((x, y) => x.at - y.at);
+            assert.equal(others.length, 0, prompt);
             expected =
-              figure.values[figure.categories.indexOf(names[1]!)]! -
-              figure.values[figure.categories.indexOf(names[2]!)]!;
+              (first!.value - second!.value) *
+              (prompt.includes("How many fewer") ? -1 : 1);
             assert.ok(expected > 0);
           }
           break;
@@ -113,7 +119,7 @@ test("independent answers follow displayed givens over varied deterministic seed
         case "number-line":
           if (figure.points.length >= 2)
             expected = Math.abs(figure.points[1]! - figure.points[0]!);
-          else if (problem.public.prompt.includes("whole trip"))
+          else if (/whole trip|that in all\?/.test(problem.public.prompt))
             expected = [...problem.public.prompt.matchAll(/(\d+) minutes/g)]
               .map((m) => Number(m[1]))
               .reduce((a, b) => a + b, 0);

@@ -9,8 +9,11 @@
 // where dragons a second is the slowest station's speed (otters make a
 // station faster: the line queues in front of the slowest) and pearls a
 // dragon is the sum of the stations' prices (levels make a station pay more).
-// Hiring at the station with the queue, or levelling where the price is
-// best, is the decision a child makes every few seconds.
+//
+// Which one to buy is the game. Some work is slow (brushing, drying) and needs
+// two or three otters where the pool needs one, and every otter hired makes
+// the next one dearer wherever it works: an otter where the dragons wait
+// speeds the whole line, and one where nobody waits does little.
 
 export type StationDef = {
   readonly id: string
@@ -23,16 +26,18 @@ export type StationDef = {
   readonly levelCost: number
   /** Dragons a second one otter washes. */
   readonly cap: number
-  /** Pearls for the first otter bought; each after costs OTTER_GROWTH times the last. */
+  /** Pearls for the first otter bought; each after costs more (`OTTER_GROWTH`), wherever it works. */
   readonly otterCost: number
+  /** How slow its work is: a line that keeps pace has this many otters here for each at the Soak Pool. */
+  readonly need: number
 }
 
 export const STATIONS: readonly StationDef[] = [
-  { id: "soak", name: "Soak Pool", open: 0, value: 1, levelCost: 6, cap: 0.4, otterCost: 10 },
-  { id: "scrub", name: "Scrub Brushes", open: 400, value: 8, levelCost: 480, cap: 0.4, otterCost: 10 },
-  { id: "rinse", name: "Rinse Falls", open: 40e3, value: 90, levelCost: 22e3, cap: 0.4, otterCost: 10 },
-  { id: "fluff", name: "Fluff Fans", open: 8e6, value: 1100, levelCost: 1e6, cap: 0.4, otterCost: 10 },
-  { id: "shine", name: "Shine Bench", open: 1.2e9, value: 15e3, levelCost: 45e6, cap: 0.4, otterCost: 10 },
+  { id: "soak", name: "Soak Pool", open: 0, value: 1, levelCost: 6, cap: 0.4, otterCost: 10, need: 1 },
+  { id: "scrub", name: "Scrub Brushes", open: 400, value: 8, levelCost: 480, cap: 0.4 / 2, otterCost: 10, need: 2 },
+  { id: "rinse", name: "Rinse Falls", open: 40e3, value: 90, levelCost: 22e3, cap: 0.4, otterCost: 10, need: 1 },
+  { id: "fluff", name: "Fluff Fans", open: 8e6, value: 1100, levelCost: 1e6, cap: 0.4 / 3, otterCost: 10, need: 3 },
+  { id: "shine", name: "Shine Bench", open: 1.2e9, value: 15e3, levelCost: 45e6, cap: 0.4 / 2, otterCost: 10, need: 2 },
 ]
 
 export const LEVEL_GROWTH = 1.17
@@ -161,6 +166,16 @@ export const leastScales = (mountain: number): number => (mountain <= 0 ? 0 : MO
  */
 export const priceScale = (mountain: number): number => mountainPay(mountain) * (1 + SCALE_BONUS * leastScales(mountain))
 
+/**
+ * What each mountain asks on top of `priceScale`, the same for every child, so
+ * that each is about twenty minutes of play for a middling one (the first few are quicker): more where
+ * friends, a garden place or the mountain's own gift make the springs pay
+ * more, less where they do not. Measured, not guessed: `players.ts` played
+ * each mountain and the numbers were moved until the minutes were even
+ * (`journey.test.ts` holds them). After the last, all alike.
+ */
+const ASKS: readonly number[] = [1, 1.3, 4.5, 11, 11, 14, 10, 13, 14, 16, 20, 16, 44, 42, 44, 68, 92, 46, 32, 34, 37, 48, 48, 40, 68, 120, 72, 34, 37, 30, 45, 36, 30, 29]
+export const climb = (mountain: number): number => ASKS[Math.max(0, Math.min(ASKS.length - 1, Math.floor(mountain)))] as number
 
 /** Pearls the first mountain must earn before the springs can move. */
 export const MOVE_PEARLS = 1.2e10
