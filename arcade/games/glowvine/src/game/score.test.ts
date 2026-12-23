@@ -5,7 +5,7 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 
 import { SCORE } from "../../../../parts/music/scores/glowvine.ts"
-import { type Band, Player } from "./score.ts"
+import { type Band, PLACE_STATES, Player } from "./score.ts"
 import { Sound } from "./sound.ts"
 import { PALETTES, type Look } from "./theme.ts"
 
@@ -47,6 +47,20 @@ test("a sweet release asks and the next catch answers; a plain one does not", ()
   sound.release(2, 1, 3)
   sound.attach(4)
   assert.deepEqual(said, ["catch 0", "sweet", "catch 2", "answer", "release", "catch 4", "perfect", "catch 3", "answer"])
+})
+
+test("no two places share a music, and tonight's garden has its own", () => {
+  const states = Object.values(PLACE_STATES).map((p) => p.state)
+  assert.equal(new Set(states).size, 9)
+  for (const { state, octave } of Object.values(PLACE_STATES)) {
+    const own = SCORE.states[state]
+    assert.equal(("scale" in own ? own.scale : SCORE.scale).cents.length, octave, state)
+  }
+  const systems = states.map((state) => {
+    const own = SCORE.states[state]
+    return `${("scale" in own ? own.scale : SCORE.scale).name} ${"tempo" in own ? own.tempo : 1}`
+  })
+  assert.equal(new Set(systems).size, 9, "a system and a pace of its own")
 })
 
 test("every place has its music, asked for once however often play reports", () => {

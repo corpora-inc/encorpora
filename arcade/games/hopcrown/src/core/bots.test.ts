@@ -7,9 +7,10 @@ import { test } from "node:test"
 
 import { BOTS, type Bot, Thought } from "./bots.ts"
 import { kindOf } from "./kinds.ts"
-import { AWAY, DREW, HOPS, LINES, LOST, type Moment, SOLVED, Talk, WON } from "./lines.ts"
+import { AWAY, CLOSE, DREW, HOPS, isClose, LINES, LOST, type Moment, SOLVED, SOLVED_ALONE, Talk, WON } from "./lines.ts"
 import { botPlayer, childPlayer, series } from "./players.ts"
-import { type Rules, startBoard } from "./rules.ts"
+import { Match } from "./match.ts"
+import { readBoard, type Rules, startBoard } from "./rules.ts"
 import { Rng } from "./rng.ts"
 
 const little = kindOf("little")?.rules as Rules
@@ -80,4 +81,31 @@ test("a line does not come back until the rest have been heard", () => {
     assert.notEqual(line, last)
     last = line
   }
+})
+
+/** Words that say a game or a try was close. */
+const CLOSE_WORDS = /\bclose\b|nearly|near thing|\bnear\b|almost|whisker|only just|photo finish|had me|one more (hop|push)|by (a|one|the) (wing|tip|bite)/i
+
+test("only a close game is called close: the lines that say so are in a list of their own, dealt when one or two frogs were between them", () => {
+  for (const b of BOTS) {
+    for (const [moment, list] of Object.entries(LINES[b.id])) for (const line of list) if (moment === "won") assert.doesNotMatch(line, CLOSE_WORDS, `${b.name}, ${moment}`)
+    assert.ok(CLOSE[b.id].length >= 3)
+    for (const line of CLOSE[b.id]) assert.ok(line.length <= 34, line)
+  }
+  for (const list of [LOST, AWAY, SOLVED]) for (const line of list) assert.doesNotMatch(line, CLOSE_WORDS)
+  // Of a puzzle the lamp has shown, nothing says the child saw it.
+  for (const line of SOLVED) assert.doesNotMatch(line, /you saw|yourself|sharp/i)
+  assert.ok(SOLVED_ALONE.length > 0)
+  const big = kindOf("classic")?.rules as Rules
+  const over = (text: string, rules = big) => {
+    const m = new Match(rules, 1, readBoard(text.padEnd(32, "."), 32) as never)
+    m.over = { winner: -1, why: "stuck" }
+    return isClose(m)
+  }
+  assert.equal(over("rrrrr"), false, "five toads left and no frogs")
+  assert.equal(over("rr"), true)
+  assert.equal(over("rrrr.......................mm"), true)
+  assert.equal(over("rrrrrr.....................mm"), false)
+  assert.equal(over("rr", kindOf("topsy")?.rules as Rules), false, "where frogs left are not what counts")
+  assert.equal(over("rr", kindOf("dash")?.rules as Rules), false)
 })

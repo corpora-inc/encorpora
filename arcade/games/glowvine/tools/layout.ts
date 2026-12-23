@@ -256,11 +256,21 @@ async function main(): Promise<void> {
     await autopilot(false)
     await game().waitForSelector(".result-card .offer")
     await sweep("results, offer")
-    // On the smallest phone the lantern stands in the upper third, and the card stays below it.
-    await page.setViewportSize({ width: 320, height: 568 })
-    await page.waitForTimeout(900)
-    expect("the lantern is in sight over the card at 320x568", await game().evaluate(() => (document.querySelector(".result-card")?.getBoundingClientRect().top ?? 0) >= window.innerHeight * 0.33))
-    await page.screenshot({ path: join(SHOTS, "lantern-over-card-320x568.png") })
+    // At every size Bobbin's lantern stands clear of the card.
+    for (const [width, height] of SIZES) {
+      await page.setViewportSize({ width, height })
+      await page.waitForTimeout(1500)
+      const clear = await game().evaluate(() => {
+        const card = document.querySelector(".result-card")?.getBoundingClientRect()
+        const at = (document.querySelector("canvas.stage") as HTMLCanvasElement).dataset["lantern"] ?? ""
+        const [x, y, r] = at.split(",").map(Number) as [number, number, number]
+        if (!card) return false
+        const w = r * 0.8
+        return x - w > 0 && y - r > 0 && (x + w < card.left || x - w > card.right || y + r < card.top || y - r > card.bottom)
+      })
+      expect(`the lantern stands clear of the card at ${width}x${height}`, clear)
+      await page.screenshot({ path: join(SHOTS, `lantern-and-card-${width}x${height}.png`) })
+    }
     await page.setViewportSize({ width: w0, height: h0 })
     await page.waitForTimeout(300)
 
@@ -309,6 +319,44 @@ async function main(): Promise<void> {
     await game().waitForSelector(".screen.summary .result-card", { timeout: 10_000 })
     await sweep("summary")
     expect("a first flight is told no record", !(await game().evaluate(() => document.body.textContent ?? "")).includes("New best"))
+
+    // A new child's first flights: the way to a moon drop, coming and there, held by the host's pause to be looked at.
+    await host$("clearSave()")
+    await host$("reload()")
+    await page.waitForTimeout(2500)
+    await page.setViewportSize({ width: 390, height: 844 })
+    await game().waitForSelector(".screen.home .play")
+    await game().evaluate(() => ((globalThis as { glowvineAutopilot?: number }).glowvineAutopilot = 3))
+    await game().click(".screen.home .play")
+    const line = (what: string) =>
+      game().evaluate(
+        (want: string) =>
+          new Promise<boolean>((done) => {
+            const until = performance.now() + 45_000
+            const look = () => {
+              if ((document.querySelector("canvas.stage") as HTMLCanvasElement).dataset["aim"] === want) done(true)
+              else if (performance.now() > until) done(false)
+              else requestAnimationFrame(look)
+            }
+            look()
+          }),
+        what,
+      )
+    for (let i = 0; i < 3; i++) {
+      for (const [what, name] of [
+        ["soon", "coming"],
+        ["now", "gold"],
+      ] as const) {
+        const seen = await line(what)
+        await host$("pause()")
+        if (i === 0) expect(`the way to a moon drop, ${name}`, seen)
+        await page.screenshot({ path: join(SHOTS, `aim-${i + 1}-${name}-390x844.png`) })
+        await host$("resume()")
+      }
+      await line("")
+    }
+    await autopilot(false)
+    await page.setViewportSize({ width: w0, height: h0 })
 
     // A child some weeks in: everything had, and a friend that flies along.
     await page.evaluate((text: string) => void (window as unknown as { devhost: { seedSave(data: unknown): void } }).devhost.seedSave(JSON.parse(text)), JSON.stringify(fullSave()))

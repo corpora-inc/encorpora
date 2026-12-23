@@ -14,20 +14,32 @@ export type BirdLook = {
   readonly beak: string
   readonly beakLong: number
   readonly cheek: string
-  readonly tail: "short" | "up" | "long" | "fan" | "stream"
+  readonly tail: "short" | "up" | "long" | "fan" | "stream" | "fork" | "stub" | "none"
   readonly marks: "specks" | "none" | "bib" | "discs" | "glow"
   readonly round: number
+  /** Its own outline: how large it is, how wide and how tall in the body, how long in the leg, how high its head and how large, and how it leans (a little below 0 is upright). */
+  readonly size: number
+  readonly wide: number
+  readonly tall: number
+  readonly legs: number
+  readonly neck: number
+  readonly head: number
+  readonly lean: number
+  /** How its wings are carried when it does nothing with them: below 0 folded along the body, 0 a little out, 1 up. */
+  readonly carry: number
+  /** What it does that no other does, all the time. */
+  readonly habit: "sway" | "flick" | "bounce" | "plunge" | "turn" | "hover" | "swell" | "stream"
 }
 
 export const BIRDS: Readonly<Record<string, BirdLook>> = {
-  lark: { body: "#e3a35f", belly: "#fff0d6", wing: "#b97439", tip: "#7d4a24", crest: "#b97439", crestKind: "tuft", beak: "#ffb42e", beakLong: 1, cheek: "#ff9b7d", tail: "short", marks: "specks", round: 1 },
-  wren: { body: "#b86f45", belly: "#f6dcc0", wing: "#8d4c2b", tip: "#5f301b", crest: "#8d4c2b", crestKind: "none", beak: "#f3b04a", beakLong: 1.1, cheek: "#f28d6d", tail: "up", marks: "specks", round: 1.08 },
-  finch: { body: "#ffd12f", belly: "#fff3b8", wing: "#3b3340", tip: "#fff7de", crest: "#e23c3c", crestKind: "cap", beak: "#ff9b52", beakLong: 0.8, cheek: "#ff9b52", tail: "short", marks: "none", round: 1 },
-  kingfisher: { body: "#1f9ed1", belly: "#ff9a4a", wing: "#0e6fa8", tip: "#7be3ff", crest: "#0e6fa8", crestKind: "shaggy", beak: "#40352f", beakLong: 2.3, cheek: "#ffffff", tail: "short", marks: "bib", round: 0.96 },
-  owl: { body: "#9a7a5e", belly: "#f3e2c8", wing: "#745642", tip: "#4f3a2c", crest: "#745642", crestKind: "ears", beak: "#f2b23a", beakLong: 0.7, cheek: "#e8b79a", tail: "short", marks: "discs", round: 1.14 },
-  hummingbird: { body: "#17b487", belly: "#e9fff2", wing: "#5bdcc0", tip: "#0c7f6d", crest: "#17b487", crestKind: "none", beak: "#3a3440", beakLong: 2.6, cheek: "#ff4f8b", tail: "fan", marks: "bib", round: 0.88 },
-  nightingale: { body: "#7a6bd6", belly: "#efe9ff", wing: "#5346ab", tip: "#2f2873", crest: "#b9acff", crestKind: "plume", beak: "#ffc65a", beakLong: 1, cheek: "#ff9ed2", tail: "long", marks: "specks", round: 1 },
-  sunbird: { body: "#ff8a1f", belly: "#fff0a3", wing: "#e6463a", tip: "#ffd23f", crest: "#ffd23f", crestKind: "plume", beak: "#7a2f1d", beakLong: 1.5, cheek: "#ffe06b", tail: "stream", marks: "glow", round: 1 },
+  lark: { body: "#e3a35f", belly: "#fff0d6", wing: "#b97439", tip: "#7d4a24", crest: "#b97439", crestKind: "tuft", beak: "#ffb42e", beakLong: 1, cheek: "#ff9b7d", tail: "short", marks: "specks", round: 1, size: 1, wide: 1, tall: 1, legs: 0, neck: 0, head: 1, lean: 0, carry: 0, habit: "sway" },
+  wren: { body: "#b86f45", belly: "#f6dcc0", wing: "#8d4c2b", tip: "#5f301b", crest: "#8d4c2b", crestKind: "none", beak: "#f3b04a", beakLong: 1.3, cheek: "#f28d6d", tail: "up", marks: "specks", round: 1.08, size: 0.74, wide: 1.2, tall: 1, legs: 0.03, neck: -0.13, head: 1.02, lean: 0.06, carry: -0.55, habit: "flick" },
+  finch: { body: "#ffd12f", belly: "#fff3b8", wing: "#3b3340", tip: "#fff7de", crest: "#e23c3c", crestKind: "cap", beak: "#ff9b52", beakLong: 1, cheek: "#ff9b52", tail: "fork", marks: "none", round: 1, size: 0.88, wide: 0.92, tall: 0.94, legs: 0, neck: -0.05, head: 1.02, lean: 0.3, carry: -0.42, habit: "bounce" },
+  kingfisher: { body: "#1f9ed1", belly: "#ff9a4a", wing: "#0e6fa8", tip: "#7be3ff", crest: "#0e6fa8", crestKind: "shaggy", beak: "#40352f", beakLong: 2.3, cheek: "#ffffff", tail: "stub", marks: "bib", round: 0.96, size: 0.92, wide: 0.9, tall: 0.96, legs: -0.02, neck: -0.02, head: 1.34, lean: -0.1, carry: -0.48, habit: "plunge" },
+  owl: { body: "#9a7a5e", belly: "#f3e2c8", wing: "#745642", tip: "#4f3a2c", crest: "#745642", crestKind: "ears", beak: "#f2b23a", beakLong: 0.7, cheek: "#e8b79a", tail: "none", marks: "discs", round: 1.14, size: 0.88, wide: 1.06, tall: 1.16, legs: 0.03, neck: 0.03, head: 1.26, lean: -0.22, carry: -0.46, habit: "turn" },
+  hummingbird: { body: "#17b487", belly: "#e9fff2", wing: "#5bdcc0", tip: "#0c7f6d", crest: "#17b487", crestKind: "none", beak: "#3a3440", beakLong: 2.6, cheek: "#ff4f8b", tail: "fan", marks: "bib", round: 0.88, size: 0.76, wide: 0.72, tall: 1.12, legs: 0, neck: 0.06, head: 0.92, lean: -0.35, carry: 1, habit: "hover" },
+  nightingale: { body: "#7a6bd6", belly: "#efe9ff", wing: "#5346ab", tip: "#2f2873", crest: "#b9acff", crestKind: "plume", beak: "#ffc65a", beakLong: 1, cheek: "#ff9ed2", tail: "long", marks: "specks", round: 1, size: 0.88, wide: 0.82, tall: 0.92, legs: 0.1, neck: 0.06, head: 0.88, lean: 0.24, carry: -0.52, habit: "swell" },
+  sunbird: { body: "#ff8a1f", belly: "#fff0a3", wing: "#e6463a", tip: "#ffd23f", crest: "#ffd23f", crestKind: "plume", beak: "#7a2f1d", beakLong: 1.5, cheek: "#ffe06b", tail: "stream", marks: "glow", round: 1, size: 0.84, wide: 0.9, tall: 0.94, legs: 0.09, neck: 0.1, head: 0.86, lean: -0.05, carry: 0.35, habit: "stream" },
 }
 
 export type Pose = {
@@ -55,32 +67,43 @@ export type Pose = {
 }
 
 export function drawBird(g: CanvasRenderingContext2D, look: BirdLook, x: number, y: number, s: number, p: Pose): void {
-  const wing = p.wing ?? 0
+  const wing = look.habit === "hover" ? (p.t > 0 ? 0.55 + 0.45 * Math.sin(p.t * 40) : 0.7) : look.carry + (1 - look.carry) * (p.wing ?? 0)
   const sing = p.sing ?? 0
   const eye = p.eye ?? 1
   const up = p.up ?? 0
-  const breath = Math.sin(p.t * 2.2) * 0.012
+  const t = p.t
+  const breath = Math.sin(t * 2.2) * (look.habit === "swell" ? 0.03 : 0.012)
   const sq = (p.squash ?? 0) + breath
+  // Each has a habit of its own, over whatever else it is doing.
+  const now = (every: number, long: number) => Math.max(0, 1 - Math.abs(((t % every) - long) / long))
+  const bounce = look.habit === "bounce" && up === 0 ? Math.abs(Math.sin(t * 5.2)) * 0.05 * now(3.1, 0.9) : 0
+  const hover = look.habit === "hover" ? 0.13 + Math.sin(t * 3.1) * 0.02 : 0
+  const plunge = look.habit === "plunge" ? now(4.7, 0.45) * 0.45 : 0
+  const turn = look.habit === "turn" ? Math.sin(t * 0.7) * 0.22 : 0
+  const flick = look.habit === "flick" ? now(2.3, 0.16) * 0.5 : 0
   g.save()
-  g.translate(x, y - up * s)
-  g.scale(p.flip ? -s : s, s)
+  g.translate(x, y - (up + bounce + hover) * s)
+  g.scale((p.flip ? -s : s) * look.size, s * look.size)
   g.lineCap = "round"
   g.lineJoin = "round"
 
   if (look.marks === "glow") {
-    const glow = g.createRadialGradient(0, -0.45, 0.1, 0, -0.45, 0.85)
+    // Gone before the edge of any picture it stands in.
+    const glow = g.createRadialGradient(0, -0.5, 0.1, 0, -0.5, 0.54)
     glow.addColorStop(0, "rgba(255,220,110,0.55)")
     glow.addColorStop(1, "rgba(255,220,110,0)")
     g.fillStyle = glow
-    g.fillRect(-0.9, -1.35, 1.8, 1.8)
+    g.beginPath()
+    g.arc(0, -0.5, 0.54, 0, Math.PI * 2)
+    g.fill()
   }
 
   // Legs, which stay on the perch while the body squashes.
   g.strokeStyle = mix(look.beak, "#5a3a20", 0.35)
   g.lineWidth = 0.028
-  for (const lx of [-0.06, 0.08]) {
+  if (look.habit !== "hover") for (const lx of [-0.06, 0.08]) {
     g.beginPath()
-    g.moveTo(lx, -0.14)
+    g.moveTo(lx, -0.14 - look.legs)
     g.lineTo(lx + (up > 0.02 ? -0.03 : 0), up > 0.02 ? -0.02 : -0.02)
     if (up <= 0.02) {
       g.moveTo(lx - 0.05, -0.008)
@@ -90,7 +113,14 @@ export function drawBird(g: CanvasRenderingContext2D, look: BirdLook, x: number,
     g.stroke()
   }
 
+  g.translate(0, -look.legs)
   g.scale(1 - sq * 0.6, 1 + sq)
+  // The body leans about its feet; the head stays level on it.
+  g.save()
+  g.translate(0, -0.3)
+  g.rotate(look.lean)
+  g.scale(look.wide, look.tall)
+  g.translate(0, 0.3)
   const R = 0.3 * look.round
 
   // Tail, behind.
@@ -99,7 +129,7 @@ export function drawBird(g: CanvasRenderingContext2D, look: BirdLook, x: number,
   const sway = Math.sin(p.t * 1.7) * 0.05
   const tail = (len: number, w: number, angle: number, color: string) => {
     g.save()
-    g.rotate(angle + sway)
+    g.rotate(angle + sway + flick)
     g.fillStyle = color
     g.beginPath()
     g.moveTo(0.06, -w)
@@ -113,15 +143,22 @@ export function drawBird(g: CanvasRenderingContext2D, look: BirdLook, x: number,
     tail(0.3, 0.065, -0.32, look.tip)
     tail(0.27, 0.055, -0.12, look.wing)
   } else if (look.tail === "up") {
-    tail(0.32, 0.06, 0.95, look.tip)
-    tail(0.29, 0.05, 1.12, look.wing)
+    tail(0.62, 0.085, 1.3, look.tip)
+    tail(0.56, 0.07, 1.46, look.wing)
+  } else if (look.tail === "fork") {
+    tail(0.38, 0.045, -0.5, look.tip)
+    tail(0.38, 0.045, -0.12, look.wing)
+  } else if (look.tail === "stub") {
+    tail(0.17, 0.07, -0.2, look.tip)
+  } else if (look.tail === "none") {
+    // Nothing shows behind it.
   } else if (look.tail === "long") {
-    tail(0.5, 0.06, -0.36, look.tip)
-    tail(0.44, 0.05, -0.2, look.wing)
+    tail(0.62, 0.07, -0.3, look.tip)
+    tail(0.54, 0.055, -0.18, look.wing)
   } else if (look.tail === "fan") {
     for (const [i, a] of [-0.55, -0.3, -0.05, 0.2].entries()) tail(0.27, 0.05, a, i % 2 ? look.wing : look.tip)
   } else {
-    for (const [i, a] of [-0.62, -0.42, -0.2].entries()) tail(0.66 - i * 0.09, 0.045, a, [look.wing, look.body, look.tip][i] as string)
+    for (const [i, a] of [-0.62, -0.42, -0.2].entries()) tail(0.72 - i * 0.12, 0.035, a - 0.1 + Math.sin(t * 1.3 + i) * 0.08, [look.wing, look.body, look.tip][i] as string)
   }
   g.restore()
 
@@ -163,11 +200,14 @@ export function drawBird(g: CanvasRenderingContext2D, look: BirdLook, x: number,
   feather(g, look, -R * 0.42, -0.46, R, wing, false)
 
   // Head, which turns.
+  g.restore()
+
   g.save()
-  g.translate(headX, headY + 0.06)
-  g.rotate(tilt)
+  g.translate(headX + plunge * 0.12, headY + 0.06 - look.neck + plunge * 0.16)
+  g.rotate(tilt + turn + plunge)
   g.translate(0, -0.06)
-  const HR = 0.225 * (look.crestKind === "ears" ? 1.16 : 1)
+  g.scale(look.head, look.head)
+  const HR = 0.225
   crest(g, look, HR, p.t, sing)
   const skull = g.createRadialGradient(-0.07, -0.1, 0.03, 0, 0, HR * 1.25)
   skull.addColorStop(0, mix(look.body, "#ffffff", 0.28))

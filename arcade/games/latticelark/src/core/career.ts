@@ -2,12 +2,18 @@
 // at which session. `npm run career` prints the nine-year-old's;
 // career.test.ts holds all three to the bar. The game never loads it.
 
-import { ITEMS, itemKey, has } from "../catalog.ts"
-import { called, emptySave, kindFor, leadOn, readSave, recordWin, type SaveData, stepUp } from "../save.ts"
+import { type Career, simulateVisits } from "../../../../parts/career/index.ts"
+import { findItem, ITEMS, type Item, itemKey, has } from "../catalog.ts"
+import { Seam, type WinResult } from "../game/seam.ts"
+import { called, emptySave, kindFor, leadOn, plantedFor, readSave, recordWin, type SaveData, stepUp } from "../save.ts"
 import { type Kind, KINDS, kindKey } from "./bank.ts"
 import { dailyKinds } from "./daily.ts"
 import { PLANTS, stageOf } from "./plants.ts"
+import { Play } from "./play.ts"
+import { toPlant } from "./planting.ts"
+import { CARD_SECONDS, playOn, type Solver } from "./players.ts"
 import { Rng } from "./rng.ts"
+import { deal } from "./scramble.ts"
 import type { Size } from "./shape.ts"
 
 export type Child = { readonly name: string; readonly sizes: readonly Size[]; /** Puzzles in a session. */ readonly rate: Readonly<Record<Size, number>>; readonly top: number; readonly daily: number; readonly solo: number }
@@ -89,4 +95,73 @@ export function nextOnly(sessions: number, rate: number, seed: number, solo: num
     news.push(all().filter((x) => !before.has(x)))
   }
   return { news, kinds }
+}
+
+/** Seconds of play in a visit. */
+export const SITTING = 600
+
+/**
+ * A child who only ever taps Play and Next, and really plays: every square is
+ * looked for, the clock runs, a puzzle not finished in a visit waits for the
+ * next, and each visit opens the game again from the save the last one stored.
+ * `met`: the kinds played, and at which puzzle and visit each came first.
+ */
+export async function playAlone(child: Solver, sessions: number, seed: number, finished: (session: number, r: WinResult, before: number) => void = () => {}): Promise<{ readonly career: Career; readonly met: ReadonlyMap<string, { readonly session: number; readonly puzzle: number; readonly minutes: number }> }> {
+  const rng = new Rng(seed)
+  const met = new Map<string, { session: number; puzzle: number; minutes: number }>()
+  let puzzle = 0
+  let all = 0
+  let day = 1
+  const date = () => new Date(Date.UTC(2027, 0, day)).toISOString().slice(0, 10)
+  const names = (seam: Seam, shelf: Item["shelf"]) => ITEMS.filter((i) => i.shelf === shelf && i.earn !== null && seam.has(findItem(i.shelf, i.id) as Item)).map((i) => i.name)
+  const career = await simulateVisits({
+    sessions,
+    open: (arcade) => new Seam(arcade, { salt: seed, wait: () => Promise.resolve(), today: date }),
+    play: (seam, n) => {
+      day = n
+      let left = SITTING
+      while (left > 0) {
+        const { save } = seam
+        const size = save.prefs.size
+        const slot = String(size) as "4" | "6" | "9"
+        const kept = save.open[slot]
+        const kind = kept?.kind ?? kindFor(save, size, (p) => seam.patternOpen(p))
+        const turn = kept?.turn ?? seam.turn(size)
+        const d = deal(kind, turn, save.salt)
+        const p = new Play(d.shape, d.givens, d.solution)
+        if (!kept || !p.restore(kept.game)) {
+          p.plant(toPlant(d, plantedFor(save, p.left)))
+          puzzle++
+        }
+        if (!met.has(kindKey(kind))) met.set(kindKey(kind), { session: n, puzzle, minutes: all / 60 })
+        const found = p.filled
+        seam.beginRound()
+        const r = playOn(child, kind, p, rng, left)
+        left -= r.seconds + (r.won ? CARD_SECONDS : 0)
+        all += r.seconds + (r.won ? CARD_SECONDS : 0)
+        if (!r.won) {
+          seam.keep(slot, { kind, turn, salt: save.salt, date: "" }, p)
+          seam.endRound(Math.max(0, p.filled - found))
+          break
+        }
+        const before = save.wins[kindKey(kind)] ?? 0
+        finished(n, seam.win(slot, kind, "", p, Math.max(1, p.filled - found)), before)
+        const next = leadOn(save, kind, (x) => seam.patternOpen(x))
+        if (!next) continue
+        save.prefs.size = next.size
+        save.prefs.pattern[next.size] = next.pattern
+        save.prefs.tier[next.size] = next.tier
+      }
+      void seam.store()
+    },
+    had: (seam) => ({
+      bird: names(seam, "bird"),
+      garden: names(seam, "garden"),
+      pictures: names(seam, "pics"),
+      pattern: names(seam, "pattern"),
+      visitor: names(seam, "visitor"),
+      bed: PLANTS.flatMap((p) => ["sprouts", "blooms", "is grand", "turns golden"].slice(0, stageOf(seam.save.wins[p.key] ?? 0)).map((s) => `${p.name} ${s}`)),
+    }),
+  })
+  return { career, met }
 }

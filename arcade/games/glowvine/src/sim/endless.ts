@@ -71,17 +71,19 @@ export class EndlessGrower implements Grower {
   private readonly only: Pattern | null
   private readonly ways: ReadonlySet<Pattern>
   private readonly even: number | null
+  private readonly mix: readonly Pattern[] | null
   private lastPattern: Pattern | null = null
   /** Patterns laid, for tests. */
   readonly laid: Pattern[] = []
   /** Where each pattern began, for tests. */
   readonly laidAt: number[] = []
 
-  constructor(seed: number, options: { only?: Pattern; startAt?: number; /** Ways of the later worlds that may be laid. */ ways?: readonly Way[]; /** One difficulty all the way. */ even?: number } = {}) {
+  constructor(seed: number, options: { only?: Pattern; startAt?: number; /** Ways of the later worlds that may be laid. */ ways?: readonly Way[]; /** One difficulty all the way. */ even?: number; /** Only these patterns, by turns of chance. */ mix?: readonly Pattern[] } = {}) {
     this.rand = rng(seed)
     this.only = options.only ?? null
     this.ways = new Set(options.ways ?? [])
     this.even = options.even ?? null
+    this.mix = options.mix ?? null
     if (options.startAt !== undefined) this.x = options.startAt + 5
   }
 
@@ -121,6 +123,7 @@ export class EndlessGrower implements Grower {
 
   private pick(d: number): Pattern {
     if (this.only) return this.only
+    if (this.mix) return this.mix[Math.floor(this.rand() * this.mix.length)] as Pattern
     const open = PATTERNS.filter(([p, from]) => d >= from && p !== this.lastPattern && (!WAYS.has(p) || this.ways.has(p))).map(([p, from, w]) => [p, from, RESTS.has(p) ? w * (1 - 0.8 * this.wild()) : w] as const)
     const total = open.reduce((s, [, , w]) => s + w, 0)
     const r = this.rand() * total

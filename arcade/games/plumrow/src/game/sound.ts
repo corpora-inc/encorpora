@@ -32,6 +32,10 @@ export type ScoreState = "title" | "shelf" | "calm" | "rising" | "danger" | "won
 export type Band = Pick<Music<keyof typeof SCORE.states & string, keyof typeof SCORE.cues & string, keyof typeof SCORE.sounds & string>, "to" | "set" | "cue" | "sound" | "stop" | "dispose" | "desk">
 
 const WINS = ["win", "win2", "win3"] as const
+const LOSSES = ["lose", "lose2", "lose3"] as const
+const SHARES = ["shared", "shared2"] as const
+const TUMBLES = ["tumble", "tumble2", "tumble3"] as const
+const GIFTS = ["gift", "gift2"] as const
 
 export class Sound {
   /** Where the game stands. */
@@ -157,20 +161,20 @@ export class Sound {
   lose(): void {
     if (this.state === "title") return
     this.state = "lost"
-    this.band?.cue("lose")
+    this.band?.cue(this.way("lose", LOSSES))
   }
 
   shared(): void {
     this.state = "shared"
-    this.band?.cue("shared")
+    this.band?.cue(this.way("shared", SHARES))
   }
 
   tumble(): void {
-    this.band?.cue("tumble")
+    this.band?.cue(this.way("tumble", TUMBLES))
   }
 
   gift(): void {
-    this.band?.cue("gift")
+    this.band?.cue(this.way("gift", GIFTS))
   }
 
   soft(): void {

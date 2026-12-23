@@ -3,14 +3,17 @@
 // position and told what just happened; it never decides anything.
 
 import { ANIMALS, type AnimalId } from "../core/animals.ts"
-import { colOf, CONE, DROP, DROP_WILD, EMPTY, kindOf, moveOf, other, POP, type Position, type Side, WILD } from "../core/board.ts"
+import { colOf, CONE, DROP, DROP_WILD, EMPTY, kindOf, moveOf, POP, type Position, type Side, WILD } from "../core/board.ts"
 import { Rng } from "../core/rng.ts"
 import { drawAnimal, type Mood, type Pose, RAIL } from "./critters.ts"
 import { drawDrift, Fx } from "./fx.ts"
 import { drawFruit, type FruitSet, type Kind } from "./fruit.ts"
 import { type Box, type Card, type Insets, type Layout, place, type Purpose, FINGER, touched, upOf } from "./layout.ts"
+import { steers } from "./keys.ts"
+import type { Mark } from "./marks.ts"
+import type { Dance } from "./tale.ts"
 import { type OrchardLook, paintOrchard } from "./scenery.ts"
-import { blossom, roundRect } from "./shapes.ts"
+import { blossom, hand, roundRect } from "./shapes.ts"
 import type { Sound } from "./sound.ts"
 import { drawBack, drawFence, drawFront, FRAME, type TrellisLook } from "./trellis.ts"
 
@@ -49,13 +52,17 @@ type Piece = {
 
 type Gone = { kind: Kind; x: number; y: number; vx: number; vy: number; turn: number; spin: number; age: number; wait: number; up: boolean; cell: number }
 
-type Finish = { readonly cells: readonly number[]; readonly mine: boolean; clock: number; rung: number }
+type Finish = { readonly cells: readonly number[]; readonly mine: boolean; readonly dance: Dance; clock: number; rung: number }
 
 /** Seconds between one place of a finished row flowering and the next, and what each takes. */
 const STEP = 0.13
 const FLOWER = 0.34
 /** Seconds the trellis takes to make room for the card, or to come back. */
 const GLIDE = 0.36
+
+/** The first game's lesson, over and over until the first drop: a row flowers, then a hand shows where to touch. Seconds. */
+export const GOAL = 3.6
+const LESSON = GOAL + 4.4
 
 const smooth = (t: number) => t * t * (3 - 2 * t)
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v))
@@ -71,10 +78,14 @@ export class PlayView {
   /** Whose fruit hangs over the trellis. */
   holder: "mine" | "theirs" | null = null
   /** Places where a row would be finished next: ladybirds sit there. */
-  marks: readonly { readonly cell: number; readonly mine: boolean }[] = []
+  marks: readonly Mark[] = []
   hint: { readonly col: number; readonly pop: boolean } | null = null
+  /** Fruit a hint has lit up, to be looked at. */
+  glow: { readonly cells: readonly number[]; readonly mine: boolean } | null = null
   /** The teaching hand over a column, or -1. */
   teach = -1
+  /** How far into the lesson. */
+  lesson = 0
   /** The share of drifting things, by how fast the machine is. */
   richness = 1
 
@@ -295,7 +306,9 @@ export class PlayView {
     this.finish = null
     this.marks = []
     this.hint = null
+    this.glow = null
     this.teach = -1
+    this.lesson = 0
     this.over = null
     this.thinking = false
     this.moodLeft = 0
@@ -356,6 +369,7 @@ export class PlayView {
   played(pos: Position, move: number, by: "mine" | "theirs"): void {
     this.pos = pos
     this.hint = null
+    this.glow = null
     this.teach = -1
     const col = colOf(move)
     const { cell, board } = this.layout
@@ -423,6 +437,7 @@ export class PlayView {
     const { board, cell } = this.layout
     this.finish = null
     this.hint = null
+    this.glow = null
     this.waiting = []
     // Pulled fruit goes back under a column, so with pulling the whole trellis is set again.
     const keep: Piece[] = []
@@ -453,9 +468,10 @@ export class PlayView {
   }
 
   /** The game is decided: the row flowers, place by place. */
-  finished(pos: Position): void {
+  finished(pos: Position, dance: Dance = "shower"): void {
     this.marks = []
     this.hint = null
+    this.glow = null
     this.thinking = false
     this.holder = null
     if (pos.result !== 0 && pos.result !== 1) {
@@ -469,7 +485,7 @@ export class PlayView {
     // Along the row, starting at the end nearest the fruit that finished it.
     const list = [...cells].sort((a, b) => a - b)
     if (Math.abs((list.at(-1) as number) - from) < Math.abs((list[0] as number) - from)) list.reverse()
-    this.finish = { cells: list, mine: winner === this.side, clock: -0.04, rung: 0 }
+    this.finish = { cells: list, mine: winner === this.side, dance, clock: -0.04, rung: 0 }
   }
 
   /** Whether every fruit has come down (it may still be bouncing). */
@@ -534,6 +550,7 @@ export class PlayView {
 
   update(dt: number): void {
     this.t += dt
+    if (this.teach >= 0) this.lesson = (this.lesson + dt) % LESSON
     if (this.glide < 1) {
       this.glide = Math.min(1, this.glide + dt / GLIDE)
       if (this.glide === 1) this.from = null
@@ -632,8 +649,17 @@ export class PlayView {
       if (before < done && f.clock >= done) {
         if (f.mine) {
           this.sound.win()
-          this.fx.shower(this.w, Math.min(cell, 70), ["#ffd3e4", "#fff3e8", fruit.hue[0], fruit.hue[1]])
-        } else this.sound.lose()
+          const colors = ["#ffd3e4", "#fff3e8", fruit.hue[0], fruit.hue[1]]
+          const at = f.cells.map((c) => this.center(Math.floor(c / this.rows), c % this.rows))
+          if (f.dance === "fountain") this.fx.fountain(at, Math.min(cell, 70), colors)
+          else if (f.dance === "swirl") this.fx.swirl(at, Math.min(cell, 70), colors)
+          else this.fx.shower(this.w, Math.min(cell, 70), colors)
+        } else {
+          this.sound.lose()
+          const at = f.cells.map((c) => this.center(Math.floor(c / this.rows), c % this.rows))
+          if (f.dance === "seeds") this.fx.seeds(at, Math.min(cell, 70))
+          else if (f.dance === "leaves") this.fx.leaves(this.w, board.y, Math.min(cell, 70))
+        }
       }
     }
     this.fx.update(dt)
@@ -672,6 +698,8 @@ export class PlayView {
     this.drawAim()
     for (const p of this.pieces) if (p.wait <= 0 || p.y < this.rows) this.drawPiece(p)
     this.drawMarks()
+    if (this.teach >= 0 && this.lesson < GOAL && !this.aiming) this.drawGoal()
+    if (this.glow) this.drawGlow(this.glow)
     this.onTrellis(this.front)
     if (l.pull) this.drawPulls()
     if (this.purpose === "home" && lanterns > 0) this.drawLanterns(Math.min(21, lanterns))
@@ -686,7 +714,7 @@ export class PlayView {
       g.restore()
     }
     this.fx.draw(g)
-    if (this.teach >= 0 || this.hint) this.drawPointer()
+    if (this.hint || (this.teach >= 0 && this.lesson >= GOAL)) this.drawPointer()
   }
 
   /** Lay a painted layer of the trellis, and leave the pen where the trellis is now: it may be on its way. */
@@ -815,6 +843,8 @@ export class PlayView {
         if (t > 0) {
           if (!this.calm) lift = (t < 0.34 ? Math.sin((t / 0.34) * Math.PI) * 0.22 : Math.max(0, Math.sin(t * 3.4)) * 0.045) * cell
           swell = 1.05
+          // Its fruit nod, one after another.
+          if (!this.calm && f.dance === "wave" && t > 0.34) lift += Math.max(0, Math.sin(f.clock * 5 - i * 0.9)) * 0.13 * cell
         }
       }
     }
@@ -1010,23 +1040,79 @@ export class PlayView {
     }
   }
 
+  /** What the game is about, with no words: four of yours, side by side, and they flower. */
+  private drawGoal(): void {
+    const { g, pos } = this
+    if (!pos) return
+    const { n } = pos.rules
+    const { cell } = this.layout
+    const { hue } = this.looks().fruit
+    // Still, for a child who asked for less motion: the row as it ends.
+    const t = this.calm ? 2.6 : this.lesson
+    const gone = this.calm ? 1 : 1 - smooth(clamp((t - GOAL + 0.45) / 0.45, 0, 1))
+    const from = Math.floor((this.cols - n) / 2)
+    for (let i = 0; i < n; i++) {
+      const since = t - 0.2 - i * 0.32
+      if (since <= 0) continue
+      const down = smooth(clamp(since / 0.26, 0, 1))
+      const [x, y] = this.center(from + i, 0)
+      const bloom = smooth(clamp((t - 1.65 - i * STEP) / 0.3, 0, 1))
+      const lift = this.calm ? 0 : Math.sin(bloom * Math.PI) * 0.2 * cell
+      g.globalAlpha = gone * down * (0.62 + bloom * 0.2)
+      this.sprite("mine", x, y - (1 - down) * cell * 1.1 - lift, 0.96)
+      if (bloom <= 0) continue
+      g.globalAlpha = gone
+      for (const [color, width] of [["#fffbe8", 0.08], [hue[0], 0.036]] as const) {
+        g.strokeStyle = color
+        g.lineWidth = cell * width
+        g.beginPath()
+        g.arc(x, y, cell * 0.45, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * bloom)
+        g.stroke()
+      }
+      blossom(g, x + cell * 0.31, y - cell * 0.31, cell * 0.19 * bloom, "#fff3f8", "#ffc845", i)
+    }
+    g.globalAlpha = 1
+  }
+
+  /** The fruit a hint has lit: yours in a round light, theirs in a ring of points. Nothing is said of where to go. */
+  private drawGlow(glow: { readonly cells: readonly number[]; readonly mine: boolean }): void {
+    const { g } = this
+    const { cell } = this.layout
+    const beat = this.calm ? 0.5 : (Math.sin(this.t * 4.2) + 1) / 2
+    for (const at of glow.cells) {
+      const [x, y] = this.center(Math.floor(at / this.rows), at % this.rows)
+      const r = cell * (0.46 + beat * 0.05)
+      const halo = g.createRadialGradient(x, y, r * 0.92, x, y, r * 1.35)
+      // Round the fruit, and never over it.
+      halo.addColorStop(0, "rgba(255, 240, 190, 0)")
+      halo.addColorStop(0.02, glow.mine ? "rgba(210, 255, 190, 0.8)" : "rgba(255, 214, 120, 0.8)")
+      halo.addColorStop(1, "rgba(255, 240, 190, 0)")
+      g.fillStyle = halo
+      g.fillRect(x - r * 1.4, y - r * 1.4, r * 2.8, r * 2.8)
+      g.setLineDash(glow.mine ? [] : [cell * 0.13, cell * 0.1])
+      for (const [color, width] of [["#43264f", 0.12], ["#fffbe8", 0.066]] as const) {
+        g.strokeStyle = color
+        g.lineWidth = cell * width
+        g.beginPath()
+        g.arc(x, y, r, 0, Math.PI * 2)
+        g.stroke()
+      }
+      g.setLineDash([])
+    }
+  }
+
   private drawPointer(): void {
     const { g } = this
-    const { cell, laneY, board } = this.layout
+    const { cell, board } = this.layout
     const pop = this.hint?.pop === true
     const col = this.hint ? this.hint.col : this.teach
     const tap = this.calm ? 0 : Math.max(0, Math.sin(this.t * 3.4))
-    const x = board.x + (col + 0.5) * cell
-    if (this.hint) {
-      // A blossom arrow hanging over the column.
-      const y = pop ? board.y + board.h + cell * 0.1 : laneY - cell * 0.75 + tap * cell * 0.12
-      blossom(g, x, y, cell * 0.22, "#fff3f8", "#ffc845", this.calm ? 0 : this.t)
-      return
-    }
-    // The hand of someone showing how.
     const s = clamp(cell * 0.9, 38, 74)
+    const lands = this.hint && !pop ? (this.pos?.landing(col) ?? -1) : -1
+    // The hand of someone showing how: on the place a hint speaks of, or half way up.
+    const y = pop ? board.y + board.h - cell * 0.4 : lands >= 0 ? this.center(col, lands % this.rows)[1] : board.y + board.h * 0.55
     g.save()
-    g.translate(x + s * 0.12, board.y + board.h * 0.55 - tap * s * 0.12)
+    g.translate(board.x + (col + 0.5) * cell + s * 0.12, y - tap * s * 0.12)
     g.rotate(-0.24)
     if (tap > 0.8) {
       g.strokeStyle = `rgba(255, 255, 255, ${(1 - tap) * 4})`
@@ -1035,28 +1121,7 @@ export class PlayView {
       g.arc(-s * 0.05, -s * 0.08, s * (0.2 + (1 - tap)), 0, Math.PI * 2)
       g.stroke()
     }
-    g.fillStyle = "#fffdf6"
-    g.strokeStyle = "#4a2a5e"
-    g.lineWidth = s * 0.055
-    g.lineJoin = "round"
-    g.beginPath()
-    g.moveTo(-s * 0.1, s * 0.5)
-    g.lineTo(-s * 0.1, 0)
-    g.quadraticCurveTo(-s * 0.1, -s * 0.1, 0, -s * 0.1)
-    g.quadraticCurveTo(s * 0.1, -s * 0.1, s * 0.1, 0)
-    g.lineTo(s * 0.1, s * 0.34)
-    g.quadraticCurveTo(s * 0.2, s * 0.26, s * 0.27, s * 0.38)
-    g.quadraticCurveTo(s * 0.38, s * 0.31, s * 0.44, s * 0.44)
-    g.quadraticCurveTo(s * 0.58, s * 0.4, s * 0.58, s * 0.56)
-    g.lineTo(s * 0.55, s * 0.86)
-    g.quadraticCurveTo(s * 0.5, s * 1.08, s * 0.28, s * 1.08)
-    g.lineTo(s * 0.08, s * 1.08)
-    g.quadraticCurveTo(-s * 0.06, s * 1.06, -s * 0.16, s * 0.9)
-    g.lineTo(-s * 0.36, s * 0.62)
-    g.quadraticCurveTo(-s * 0.32, s * 0.46, -s * 0.1, s * 0.64)
-    g.closePath()
-    g.fill()
-    g.stroke()
+    hand(g, s, "#fffdf6", "#4a2a5e")
     g.restore()
   }
 
@@ -1171,6 +1236,8 @@ export class PlayView {
   key(event: KeyboardEvent): boolean {
     if (!this.interactive || !this.pos) return false
     const k = event.key
+    // Held, a key steers and does nothing else: one press is one drop.
+    if (event.repeat && !steers(k)) return this.uses(k)
     const go = (col: number, pop = false) => {
       this.keys = true
       this.aim(clamp(col, 0, this.cols - 1), pop)
@@ -1183,12 +1250,16 @@ export class PlayView {
       go(Number(k) - 1)
       if (this.canAim) this.let(this.aimCol, false)
     } else if (k === "Enter" || k === " " || k === "ArrowDown") {
-      if (event.repeat) return true
       const pop = this.aimPop
       go(this.aimCol, pop)
       if (this.canAim) this.let(this.aimCol, pop)
     } else return false
     return true
+  }
+
+  /** Whether a key means anything over the trellis. */
+  private uses(k: string): boolean {
+    return k === "Enter" || k === " " || k === "ArrowDown" || (/^[1-9]$/.test(k) && Number(k) <= this.cols)
   }
 
   /** Where to tap for a move, on the page: for the checks' scripts. */
@@ -1197,13 +1268,5 @@ export class PlayView {
     const r = this.canvas.getBoundingClientRect()
     const x = r.left + board.x + (colOf(move) + 0.5) * cell
     return kindOf(move) === POP && pull ? { x, y: r.top + pull.y + pull.h * 0.5 } : { x, y: r.top + board.y + board.h * 0.5 }
-  }
-
-  /** Every place where the next drop would finish a row. */
-  static marksOf(pos: Position, side: Side): { cell: number; mine: boolean }[] {
-    if (pos.result !== -1) return []
-    const mine = pos.winsNow(side).map((c) => ({ cell: pos.landing(c), mine: true }))
-    const foes = pos.winsNow(other(side)).map((c) => ({ cell: pos.landing(c), mine: false }))
-    return [...mine, ...foes.filter((f) => !mine.some((m) => m.cell === f.cell))]
   }
 }

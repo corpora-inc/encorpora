@@ -91,6 +91,85 @@ try {
     }
   }
 
+  // Each tile of the title, tapped twice as fast as a hand can: the second tap opens nothing on what has come, and nothing that is locked.
+  const seedTwentieth = async () => {
+    await hostDo(`seedSave(${JSON.stringify(twentieth())})`)
+    await page.waitForTimeout(500)
+    await connected()
+    await game().waitForSelector(".home .play")
+    await page.waitForTimeout(500)
+  }
+  const doubleTap = async (selector: string, gap: number) => {
+    const b = (await (await game().$(selector)).boundingBox()) as { x: number; y: number; width: number; height: number }
+    for (const at of [0, 1]) {
+      await page.touchscreen.tap(b.x + 20, b.y + b.height / 2)
+      if (at === 0) await page.waitForTimeout(gap)
+    }
+    await page.waitForTimeout(600)
+  }
+  for (const [tile, want] of [["rivals", "rivals"], ["river", "play up"], ["puzzles", "puzzles"], ["today", "play puzzle"], ["looks", "looks"], ["feats", "feats"]] as const) {
+    for (const gap of [40, 120, 250]) {
+      await seedTwentieth()
+      const wearing = JSON.stringify(((await hostDo("save()")) as { data?: unknown } | null) ?? null)
+      await doubleTap(`.tile.${tile}`, gap)
+      const s = await state()
+      assert.equal(s.screen === "play" ? `play ${s.mode}` : s.screen, want, `${tile}, twice in ${gap} ms`)
+      if (tile === "looks") assert.equal(JSON.stringify(((await hostDo("save()")) as { data?: unknown } | null) ?? null), wearing, "no look was put on")
+    }
+  }
+  // Nor does a click that reaches a locked rival open it, however late it comes.
+  await seedTwentieth()
+  await game().click(".tile.rivals", { force: true })
+  await page.waitForTimeout(600)
+  assert.ok(await inGame("document.querySelectorAll('.rival:disabled').length > 0"))
+  await inGame("document.querySelectorAll('.rival:disabled').forEach((b) => b.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })))")
+  assert.equal((await state()).screen, "rivals")
+  said("every tile tapped twice: one screen, and nothing locked opens")
+
+  // The menu tapped twice, and Again with moves made: the game is still there until the child says so.
+  await inGame("hopcrownTest.play('classic', 'dozer')")
+  await until("hopcrownTest.state().turn === 1 && hopcrownTest.moves().length > 0")
+  await move("tap")
+  await until("hopcrownTest.state().turn === 1 && hopcrownTest.moves().length > 0")
+  const under = (await state()).moves
+  await doubleTap(".menu-btn", 70)
+  assert.equal(await inGame("document.querySelector('.sheet').hidden"), false, "the menu is still open")
+  await game().click(".sheet-row .secondary:has-text('Again')", { force: true })
+  await page.waitForTimeout(600)
+  assert.equal((await state()).moves, under, "one tap on Again keeps the game")
+  await game().click(".sheet .primary", { force: true })
+  assert.equal((await state()).moves, under)
+  await page.waitForTimeout(300)
+  await game().click(".menu-btn", { force: true })
+  await page.waitForTimeout(600)
+  await game().click(".sheet-row .secondary:has-text('Again')", { force: true })
+  await page.waitForTimeout(600)
+  await game().click(".sheet .over", { force: true })
+  assert.ok((await state()).moves < under, "said twice, it starts over")
+  // "Next" sits over the lamp on a phone: tapped twice it begins a game, and spends no hint.
+  await inGame("hopcrownTest.set('.......r...m.....mm.mMm.........', 'classic', 'dabble'); hopcrownTest.quick = true; hopcrownTest.pilot = 'careful'")
+  await game().waitForSelector(".result .card")
+  await inGame("hopcrownTest.pilot = null; hopcrownTest.quick = false")
+  await page.waitForTimeout(600)
+  await doubleTap(".card .primary", 90)
+  assert.equal((await state()).screen, "play")
+  assert.equal(await inGame("document.querySelector('.hint-left').textContent"), "3", "no hint spent")
+  assert.equal(await inGame("document.querySelector('.sheet').hidden"), true)
+  said("Again in the menu asks before it throws a game away")
+  // The lamp has an end.
+  await inGame("hopcrownTest.play('little', 'dabble')")
+  await until("hopcrownTest.state().turn === 1 && hopcrownTest.moves().length > 0")
+  await game().click(".hint-btn", { force: true })
+  await until("document.querySelector('.hint-left').textContent === '2'")
+  assert.equal(await inGame("document.querySelector('.hint-btn').disabled"), true, "a rest before the next")
+  said("a hint is counted, and the lamp rests")
+  await hostDo("clearSave()")
+  await hostDo("reload()")
+  await page.waitForTimeout(500)
+  await connected()
+  await game().waitForSelector(".home .play")
+  await page.waitForTimeout(500)
+
   // The first game, from the title, by touch.
   await page.touchscreen.tap(195, 420)
   await until("hopcrownTest.state().screen === 'play'")

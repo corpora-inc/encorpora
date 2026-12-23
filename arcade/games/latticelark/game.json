@@ -139,6 +139,7 @@
   "stress": true,
   "pilot": true,
   "music": true,
+  "bar": true,
   "idleSeconds": 240,
   "media": {
     "image": "media/card.webp"
