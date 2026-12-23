@@ -57,7 +57,7 @@ const SLACK = { px: 2, grow: 0.06 }
  */
 const WIDE_FONT = `*, *::before, *::after { font-family: Verdana, "DejaVu Sans", sans-serif !important; }`
 /** Everything won, in every jar: the most a screen has to show. */
-const LATE = { ...fullSave(), stars: { pantry: 4095, teacup: 4095, moon: 511, storm: 511, honey: 63, globe: 7 }, best: { pantry: 128_400, teacup: 90_200, moon: 71_000, storm: 65_300, honey: 41_000, globe: 39_900 }, dragons: { pantry: 21, teacup: 9, moon: 12, storm: 4, honey: 3, globe: 2 }, merges: 18_000, streak: { last: "2026-12-20", days: 60 }, told: [] }
+const LATE = { ...fullSave(), stars: { pantry: 4095, teacup: 4095, moon: 511, storm: 511, honey: 63, globe: 7 }, best: { pantry: 128_400, teacup: 90_200, moon: 71_000, storm: 65_300, honey: 41_000, globe: 39_900 }, oldBest: { pantry: 151_200, teacup: 104_800, moon: 88_300, storm: 80_100, honey: 52_600, globe: 47_700 }, dragons: { pantry: 21, teacup: 9, moon: 12, storm: 4, honey: 3, globe: 2 }, merges: 18_000, streak: { last: "2026-12-20", days: 60 }, told: [] }
 const SHOTS = join(HERE, ".check", "layout")
 
 type Frame = {

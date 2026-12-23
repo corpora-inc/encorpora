@@ -28,7 +28,7 @@ export function suggest(save: SaveData, today: Daily): Stop {
   const left = open.filter((id) => keptJar(save, id)).sort((a, b) => lastPlayed(save, b) - lastPlayed(save, a))
   if (left[0]) return { jar: left[0], daily: null }
   // Never played: it has just opened.
-  const fresh = open.find((id) => lastPlayed(save, id) === 0 && (save.turns[id] ?? 0) === 0 && (save.best[id] ?? 0) === 0)
+  const fresh = open.find((id) => lastPlayed(save, id) === 0 && (save.turns[id] ?? 0) === 0 && (save.best[id] ?? 0) === 0 && (save.oldBest[id] ?? 0) === 0)
   if (fresh) return { jar: fresh, daily: null }
   // Once a day, and not straight after another daily one: a child of short visits finishes jars of its own between.
   if (dailyDue(save, today) && (lastPlayed(save, "daily") < latest(save) || save.last["daily"] === undefined)) return { jar: today.jar, daily: today }

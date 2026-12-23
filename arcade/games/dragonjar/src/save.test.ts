@@ -132,7 +132,10 @@ const OLD = {
 test("a version 1 save loads with everything the child had, and the next set of goals out", () => {
   const save = readSave(OLD)
   const { v: _, ...had } = OLD
-  const { v, ...now } = save
+  // Its scores were made when luck paid more: kept, and not to be beaten.
+  assert.deepEqual(save.oldBest, OLD.best)
+  assert.deepEqual(save.best, {})
+  const { v, ...now } = { ...save, best: save.oldBest, daily: { ...save.daily, best: OLD.daily.best } }
   assert.equal(v, SAVE_VERSION)
   for (const [key, value] of Object.entries(had)) assert.deepEqual((now as Record<string, unknown>)[key], value, key)
   assert.equal(totalStars(save), 9)
@@ -146,6 +149,21 @@ test("a version 1 save loads with everything the child had, and the next set of 
     const item = findItem(shelf, id)
     assert.ok(item && has(save, item, none), id)
   }
+})
+
+test("a save from the live game (version 2): its bests become old bests, once, and a new run has a new best to make", () => {
+  const live = { ...OLD, v: 2, trail: "stars", turns: { pantry: 6 }, last: { pantry: 40 }, kept: { pantry: { ...jarInPlay(), turn: 6, best: 5200 } } }
+  const save = readSave(JSON.parse(JSON.stringify(live)))
+  assert.deepEqual(save.oldBest, OLD.best)
+  assert.deepEqual([save.best, save.daily.best, save.kept.pantry?.best], [{}, 0, 0], "nothing under the old counting is in the way")
+  assert.deepEqual([save.stars, save.runs, save.merges, save.daily.done], [OLD.stars, OLD.runs, OLD.merges, true], "and nothing else is lost")
+  // Written, read again and played on: the old number stays as it was.
+  save.best = { pantry: 4100 }
+  const again = readSave(JSON.parse(JSON.stringify(save)))
+  assert.deepEqual(again, save)
+  // The same child on a second device that still holds the live save.
+  const both = mergeSaves(again, readSave(JSON.parse(JSON.stringify(live))))
+  assert.deepEqual([both.best, both.oldBest], [{ pantry: 4100 }, OLD.best])
 })
 
 /** A jar in the middle of a run. */

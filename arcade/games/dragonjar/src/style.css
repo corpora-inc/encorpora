@@ -860,6 +860,13 @@ button:disabled {
 .jar-best {
   color: var(--gold);
 }
+.jar-once {
+  color: var(--soft);
+  font-weight: 700;
+  font-size: 13px;
+  line-height: 1.15;
+  text-align: center;
+}
 .lock-need {
   color: var(--soft);
 }

@@ -826,6 +826,8 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
     const cards = JARS.map((jar) => {
       const open = openJar(jar.id)
       const best = save.best[jar.id] ?? 0
+      // From before aiming was what paid: shown until the child has done better.
+      const once = save.oldBest[jar.id] ?? 0
       const kept = open ? keptJar(save, jar.id) : null
       return h(
         "button",
@@ -835,6 +837,7 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
         open
           ? h("span", { class: "jar-meta" }, jarStars(jar.id), best > 0 ? h("span", { class: "jar-best", text: format(best) }) : null)
           : h("span", { class: "jar-meta lock-need" }, h("span", { class: "lock" }), h("span", { class: "star on" }), h("span", { text: format(jar.opensAt) })),
+        open && once > best ? h("span", { class: "jar-once", text: `Old best ${format(once)}` }) : null,
       )
     })
     setScreen("jars", h("div", { class: "bar" }, starBadge(), h("div", { class: "bar-title", text: "Jars" }), h("button", { class: "close-x", label: "Close", on: () => showHome() })), h("div", { class: "jar-grid" }, ...cards))

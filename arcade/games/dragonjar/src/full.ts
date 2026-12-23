@@ -22,6 +22,7 @@ export function fullSave(): SaveData {
     ...emptySave(),
     stars: { pantry: 0b111_111, teacup: 0b111, moon: 0b11, storm: 1 },
     best: { pantry: 9100, teacup: 4200, moon: 5300, storm: 2700 },
+    oldBest: { pantry: 12_400, teacup: 6100, moon: 5000 },
     met: 2 ** KINDS.length - 1,
     made: KINDS.map((_, i) => 500 - i * 40),
     dragons: { pantry: 2, moon: 1 },

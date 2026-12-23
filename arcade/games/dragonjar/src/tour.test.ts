@@ -105,3 +105,15 @@ test("two daily jars never come one after the other: a jar of the child's own is
   })
   assert.deepEqual(went, ["daily", "own", "daily", "own", "daily", "own"])
 })
+
+test("a jar with an old best has been played: it is not taken for one that has just opened", () => {
+  const save = emptySave()
+  save.stars = { pantry: 0b111 }
+  save.oldBest = { teacup: 3100 }
+  played(save, "pantry")
+  save.daily = { day: today.day, best: 10, done: false }
+  save.last["daily"] = 9
+  save.last["teacup"] = 5
+  save.last["pantry"] = 1
+  assert.equal(suggest(save, today).jar, "pantry", "the one not played for longest, not the Teacup as new")
+})
