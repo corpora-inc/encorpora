@@ -1718,6 +1718,12 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
     wallet: () => {
       if (shell.name === "looks") showLooks()
     },
+    // The save came late, after a load that failed: every lock and count on screen is out of date.
+    save: () => {
+      if (shell.name === "play") return
+      view.repaint()
+      redraw()
+    },
     problems: () => {
       // An offer shows only while it can be taken.
       if (shell.name !== "result" || !game) return

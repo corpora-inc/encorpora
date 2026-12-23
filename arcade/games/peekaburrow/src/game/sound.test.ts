@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 
 import { SCORE } from "../../../../parts/music/scores/peekaburrow.ts"
-import type { Look } from "../core/hills.ts"
+import { WORLDS } from "../core/hills.ts"
 import { FOLK, SETS, sizeOf } from "../core/pictures.ts"
 import type { Mood, MoodState } from "./mood.ts"
 import { type Band, Sound } from "./sound.ts"
@@ -38,16 +38,17 @@ function listening() {
 }
 const mood = (state: MoodState, more: Partial<Mood> = {}): Mood => ({ state, world: "meadow", night: false, full: 0, run: 0, ...more })
 
-test("every mood is a state of the score, and each world has its own ground", () => {
+test("every mood is a state of the score; the eight worlds have four grounds, two to each", () => {
   const { sound, told } = listening()
   for (const s of ["title", "shelf", "calm", "last", "danger", "friend", "party", "problem", "moment", "end"] as const) sound.tell(mood(s))
   assert.deepEqual(told, ["start title", "to shelf", "to down", "to friend", "to party", "to problem", "to shelf", "to title"])
-  const grounds = (["meadow", "bramble", "ridge", "hollow"] as Look[]).map((world) => {
+  const grounds = WORLDS.map(({ look: world }) => {
     const w = listening()
     w.sound.tell(mood("calm", { world }))
     return w.told[0]
   })
-  assert.equal(new Set(grounds).size, 4)
+  assert.equal(grounds.length, 8)
+  for (const g of new Set(grounds)) assert.equal(grounds.filter((x) => x === g).length, 2, g)
   const night = listening()
   night.sound.tell(mood("calm", { world: "ridge", night: true }))
   assert.deepEqual(night.told, ["start night"])

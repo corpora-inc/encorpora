@@ -27,6 +27,7 @@
   },
   "saves": true,
   "pilot": true,
+  "music": true,
   "multiplayer": "none",
   "stage": "internal",
   "orientation": "any",

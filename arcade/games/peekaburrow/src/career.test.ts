@@ -145,6 +145,14 @@ test("a child who only ever presses Play, ten minutes a visit: something new in 
       const { career: c } = await pressing({ child, seed })
       assert.deepEqual(careerFaults(c), [], `${child}, ${seed}`)
       const bare = c.sessions.slice(0, 50).filter((x) => x.new.length === 0).length
+      let dry = 0
+      let most = 0
+      for (const x of c.sessions.slice(0, 50)) {
+        dry = x.new.length > 0 ? 0 : dry + 1
+        most = Math.max(most, dry)
+      }
+      assert.ok(most <= 3, `${child}, ${seed}: ${most} in a row in the first fifty`)
+      assert.ok(c.longestDry <= (child === "keen" ? 9 : 7), `${child}, ${seed}: ${c.longestDry} in a row`)
       assert.ok(bare <= 9, `${child}, ${seed}: ${bare} of the first fifty with nothing new`)
     }
 })

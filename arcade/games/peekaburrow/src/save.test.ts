@@ -1,11 +1,14 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
+import { saveFaults } from "../../../parts/save/index.ts"
+import { twoVisits } from "../../../parts/seam/fake.ts"
 import { fullSave } from "./full.ts"
+import { Seam } from "./game/seam.ts"
 import { Game } from "./core/game.ts"
 import { HILLS } from "./core/hills.ts"
 import { SETS, sizeOf } from "./core/pictures.ts"
-import { addToBook, bookCount, bookHas, bookTotal, emptySave, friendOpen, hillOpen, KEPT, keepGame, keptGame, mergeSaves, findsItLong, nextHill, nextPlay, totalGold, readSave, recordDaily, type SaveData, totalDaisies } from "./save.ts"
+import { addToBook, bookCount, bookHas, bookTotal, emptySave, SAVE, friendOpen, hillOpen, KEPT, keepGame, keptGame, mergeSaves, findsItLong, nextHill, nextPlay, totalGold, readSave, recordDaily, type SaveData, totalDaisies } from "./save.ts"
 
 test("a save read back is the save; anything damaged is dropped, never thrown on", () => {
   const s = emptySave()
@@ -165,5 +168,9 @@ test("the full save has every field away from a new child's, and comes back from
   const fresh = JSON.parse(JSON.stringify(emptySave())) as Record<string, unknown>
   for (const [field, was] of Object.entries(fresh)) if (field !== "v") assert.notDeepEqual(full[field], was, `${field} is as a new child has it`)
   assert.deepEqual(JSON.parse(JSON.stringify(readSave(full))), full)
-  assert.deepEqual(JSON.parse(JSON.stringify(mergeSaves(emptySave(), readSave(full)))).day, full["day"])
+})
+
+test("nothing of a full save is lost: read, merged with a new child's, or through two visits, one of them gone wrong", async () => {
+  assert.deepEqual(saveFaults(SAVE, fullSave()), [])
+  assert.deepEqual(JSON.parse(JSON.stringify(await twoVisits(fullSave(), (arcade) => new Seam(arcade, { wait: () => Promise.resolve() })))), JSON.parse(JSON.stringify(fullSave())))
 })

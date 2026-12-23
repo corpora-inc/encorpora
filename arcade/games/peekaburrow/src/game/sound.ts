@@ -21,7 +21,7 @@ type Sounds = keyof typeof SCORE.sounds & string
 /** The score, playing: what this file asks of it. */
 export type Band = Pick<Music<States, Cues, Sounds>, "start" | "to" | "set" | "cue" | "sound">
 
-/** Each world's ground, in the score. By night they all have the night's. */
+/** Each world's ground, in the score: four, for two worlds each. Any hill by night has the last. */
 const GROUND: Readonly<Record<Look, States>> = { meadow: "down", terrace: "down", bramble: "bank", moor: "bank", ridge: "breezy", crest: "breezy", hollow: "night", fell: "night" }
 
 export class Sound {
