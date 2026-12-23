@@ -121,6 +121,22 @@ const canTake = (s: State): boolean => room(s) && (s.stock.length > 0 || s.pile.
 const isFirst = (table: Table): boolean => table.ways.includes("open") && !table.ways.includes("pairs")
 /** Cards dealt to a seat: at the first table four to the child and five to the owl, so that a first round is a short one and kind; one more to each in the two last houses, where they go fast. */
 export const handOf = (table: Table, seat: number): number => HAND + (table.ways.includes("light") || table.ways.includes("bell") ? 1 : isFirst(table) && seat === 0 ? -1 : 0)
+/**
+ * The owl of the first table has a wing with at least three little ones, of its
+ * five: what it is known for shows from the first round. It gains nothing by it,
+ * and its number of cards stands beside it.
+ */
+function fondOfLittle(hand: Card[], stock: Card[]): void {
+  const little = (c: Card) => DECK.rankOf(c) <= 3
+  while (hand.filter(little).length < 3) {
+    const out = hand.findIndex((c) => !little(c) && !isOwl(c))
+    const from = stock.findIndex(little)
+    if (out < 0 || from < 0) return
+    const [has, gets] = [hand[out] as Card, stock[from] as Card]
+    hand[out] = gets
+    stock[from] = has
+  }
+}
 export function start(table: Table, seed: number): State {
   const cards = stream(seed, "deal").shuffle([...DECK.all])
   const { hands: dealt, stock: under } = deal(cards, table.owls + 1, handOf(table, 1))
@@ -128,6 +144,7 @@ export function start(table: Table, seed: number): State {
   const spare = (dealt[0] as readonly Card[]).slice(handOf(table, 0))
   const hands = dealt.map((h, seat) => h.slice(0, handOf(table, seat)))
   const stock = [...spare, ...under]
+  if (isFirst(table)) fondOfLittle(hands[1] as Card[], stock)
   // The first card up is a plain one: nobody is met by a trick.
   // With every power on and four at the table the plain ones may all be dealt: then one that does nothing by lying here.
   const plain = stock.findLastIndex((c) => !isOwl(c) && powerOf(table, c) === null)

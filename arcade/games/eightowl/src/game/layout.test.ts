@@ -7,7 +7,7 @@ import { WISHES } from "../core/deeds.ts"
 import { HAND_MOST } from "../core/rules.ts"
 import { IN_CORNER, wishSuits, wishWide } from "./cards.ts"
 import { MANNERS, WORDS, wishLine } from "./words.ts"
-import { introRoom, layout, type Room, sayAt, sayHalf, sayPx, spotBox, wishCard } from "./layout.ts"
+import { fitsPlace, introRoom, layout, type Room, sayAt, sayHalf, sayPx, spotBox, wishCard } from "./layout.ts"
 
 const LONGEST = Math.max(...[...Object.values(WORDS).flat(), ...MANNERS.flat()].map((x) => x.length))
 const NONE = { top: 0, right: 0, bottom: 0, left: 0 }
@@ -73,16 +73,27 @@ test("what an owl says is clear of its face, of the bar and of the edge, at ever
       const px = sayPx(room)
       // The longest line of all, as wide as a wide serif draws it; and every wish, its cards beside its words.
       const wide = (text: string) => text.length * px * 0.56
-      const bubbles = [{ half: (LONGEST * px * 0.56) / 2 + px, tall: sayHalf(px, false) }, ...WISHES.flat().map((w) => ({ half: (wishWide(w, wishCard(px)) + wide(wishLine(w)) + px * 0.6) / 2 + px * 0.55, tall: sayHalf(px, true) }))]
+      const bubbles = [
+        { half: (LONGEST * px * 0.56) / 2 + px, tall: sayHalf(px, false), within: false },
+        ...WISHES.flat().flatMap((w) => {
+          const bare = wishWide(w, wishCard(px)) / 2 + px * 0.4
+          const said = bare + (wide(wishLine(w)) + px * 0.6) / 2
+          // Its cards always stand inside its own place; its words beside them only where they do too.
+          assert.ok(fitsPlace(at, bare), `${room.w}x${room.h}, ${owls} owls: ${wishLine(w)} is wider than its place`)
+          return [{ half: bare, tall: sayHalf(px, true), within: true }, ...(fitsPlace(at, said) ? [{ half: said, tall: sayHalf(px, true), within: true }] : [])]
+        }),
+      ]
       // A suit's mark on a wish's card can be made out on the smallest phone.
       assert.ok(wishCard(px) * 0.72 >= 11, `${room.w}x${room.h}: a mark ${wishCard(px) * 0.72} px wide`)
-      for (const { half, tall } of bubbles)
+      for (const { half, tall, within } of bubbles)
         at.owls.forEach((o, i) => {
-          const p = sayAt(at, room, i, half, tall)
+          const p = sayAt(at, room, i, half, tall, within)
           const where = `${room.w}x${room.h}, owl ${i} of ${owls}`
           assert.ok(p.y + tall <= o.y - o.r * 0.7, `${where}: over its face`)
           assert.ok(p.y - tall >= room.inset.top - 1, `${where}: off the top`)
           assert.ok(p.x - half >= room.inset.left && p.x + half <= room.w - room.inset.right, `${where}: off the side`)
+          // A wish reaches over nobody else's head.
+          for (const [k, other] of at.owls.entries()) assert.ok(!within || k === i || Math.abs(other.x - p.x) >= half + other.r * 0.62, `${where}: over the next one's head`)
           const { bar } = at
           assert.ok(p.x - half >= bar.x + bar.w || p.y - tall >= bar.y + bar.h - 1, `${where}: over the bar`)
         })
@@ -91,17 +102,17 @@ test("what an owl says is clear of its face, of the bar and of the edge, at ever
 
 test("a wish shows what to lay: the suit on the pile again for the same, one unlike the last for a new one, and every suit for each", () => {
   const now = { suit: 2, lit: 3, laid: [] }
-  assert.deepEqual(wishSuits({ is: "run", kind: { is: "steady" }, n: 3 }, now), [2, 2, 2])
+  assert.deepEqual(wishSuits({ is: "run", kind: { is: "steady" }, n: 3 }, now), [[2], [2], [2]])
+  // Any suit but the one on the pile, and no one suit more than another; after that, any.
   for (const laid of [[], [1], [1, 2]]) {
     const row = wishSuits({ is: "run", kind: { is: "restless" }, n: 3 }, { ...now, laid })
-    assert.deepEqual(row.slice(0, laid.length), laid)
     row.forEach((x, i) => {
-      if (i >= laid.length) assert.notEqual(x, i === 0 || i === laid.length ? now.suit : row[i - 1])
+      assert.deepEqual(x, i < laid.length ? [laid[i]] : i === laid.length ? [0, 1, 3] : [0, 1, 2, 3])
     })
   }
-  assert.deepEqual(wishSuits({ is: "each", n: 4 }, now), [0, 1, 2, 3])
-  assert.deepEqual(wishSuits({ is: "lit", n: 4 }, now), [3, 3, 3, 3])
-  assert.deepEqual(wishSuits({ is: "lay", suit: 1, n: 3 }, now), [1, 1, 1])
+  assert.deepEqual(wishSuits({ is: "each", n: 4 }, now), [[0], [1], [2], [3]])
+  assert.deepEqual(wishSuits({ is: "lit", n: 4 }, now), [[3], [3], [3], [3]])
+  assert.deepEqual(wishSuits({ is: "lay", suit: 1, n: 3 }, now), [[1], [1], [1]])
 })
 
 test("something new is shown whole at every size: the picture, the words under it, the button under them", () => {

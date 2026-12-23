@@ -11,6 +11,8 @@ export type Layout = {
   readonly bar: Box
   readonly table: Box
   readonly owls: readonly { readonly x: number; readonly y: number; readonly r: number }[]
+  /** How wide a place each owl has at the table: what stands over one stays inside it. */
+  readonly place: number
   readonly stock: Spot
   readonly pile: Spot
   /** The cards face up beside the stock. */
@@ -44,7 +46,7 @@ export function layout({ w, h, inset }: Room, owls: number, cards: number, open 
   const short = wide && H < 440
   const r = Math.min(owlH * (short ? 0.32 : 0.36), each * 0.3)
   const mid = owlX + owlW / 2
-  const seats = Array.from({ length: owls }, (_, i) => ({ x: mid + (i - (owls - 1) / 2) * each, y: short ? top + owlH - r * 1.02 : top + owlH * 0.58, r }))
+  const seats = Array.from({ length: owls }, (_, i) => ({ x: mid + (i - (owls - 1) / 2) * each, y: short ? top + owlH - r * 1.02 : top + owlH * 0.63, r }))
 
   const table: Box = { x: x + W / 2 - Math.min(W, 720) / 2, y: top + owlH, w: Math.min(W, 720), h: midH }
   const cy = table.y + midH / 2
@@ -69,6 +71,7 @@ export function layout({ w, h, inset }: Room, owls: number, cards: number, open 
     bar,
     table,
     owls: seats,
+    place: each,
     stock,
     pile,
     open: lies,
@@ -99,10 +102,23 @@ export const sayPx = (room: Room): number => (room.h - room.inset.top - room.ins
 /** Half the height of its words, and of a wish, whose cards are `wishCard` wide. */
 export const sayHalf = (px: number, wish: boolean): number => (wish ? (wishCard(px) * RATIO + 7) / 2 : px * 0.95)
 export const wishCard = (px: number): number => px * 1.25
-/** The middle of its words, `half` as wide as they are and `tall` as high: over its head, clear of its face and of the bar. */
-export function sayAt(at: Layout, room: Room, i: number, half: number, tall: number): { readonly x: number; readonly y: number } {
+/** The tail of a wish, that points to who is asking. */
+export const TAIL = 7
+/**
+ * The middle of what stands over an owl, `half` as wide and `tall` as high: clear
+ * of its hat where there is room, of its face always, and of the bar. `within`: it
+ * keeps to its own place, and reaches over nobody else.
+ */
+export function sayAt(at: Layout, room: Room, i: number, half: number, tall: number, within = false): { readonly x: number; readonly y: number } {
   const o = at.owls[i] as Layout["owls"][number]
   const left = room.inset.left + 3 + (at.wide ? at.bar.x - room.inset.left + at.bar.w : 0)
-  return { x: Math.max(left + half, Math.min(room.w - room.inset.right - half - 3, o.x)), y: Math.max(room.inset.top + tall + 1, o.y - o.r * 0.76 - tall) }
+  const right = room.w - room.inset.right - 3
+  const x = Math.max(left + half, Math.min(right - half, o.x))
+  const top = (at.wide ? room.inset.top : at.bar.y + at.bar.h) + tall + 1
+  // Over the hat, or as high as there is room for, and never lower than its brow.
+  const y = Math.min(o.y - o.r * 0.76 - tall, Math.max(top, o.y - o.r * 1.34 - tall - (within ? TAIL : 0)))
+  return { x, y }
 }
+/** Whether a wish's words fit beside its cards, over its own owl alone. */
+export const fitsPlace = (at: Layout, half: number): boolean => half * 2 <= at.place - 2
 export const spotBox = (s: Spot): Box => ({ x: s.x - s.w / 2, y: s.y - (s.w * RATIO) / 2, w: s.w, h: s.w * RATIO })

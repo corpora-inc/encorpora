@@ -109,12 +109,17 @@ every line of every owl against the table, over thousands of turns. Once an owl
 has been beaten its sign stands beside its name among the keepsakes. Each also
 has its own pace.
 
+The sign stands beside its head for a moment, too, each time it lays its own
+kind. Pipkin, the first owl, is dealt at least three little ones of his five for as
+long as the child knows no other table, so that two in three of the cards he lays
+are little; it gains him nothing.
+
 Of all it lays, how much is its own thing, with the habit and without it (600
 rounds each; `rules.test.ts` holds each at 15 more):
 
 | Owl | Known for | With | Without |
 |---|---|---|---|
-| Pipkin | numbers to 3 | 49% | 32% |
+| Pipkin | numbers to 3 | 67% | 45% |
 | Bramble | even numbers | 50% | 31% |
 | Dot | mushrooms | 51% | 25% |
 | Marlow | moons, slowly | 55% | 26% |
@@ -134,14 +139,14 @@ is 25%. "Eased most" is after as many losses as the place counts.
 
 | Place | Players | enter | mindless | careless | middling | careful | careful, eased most | Turns each | With a choice |
 |---|---|---|---|---|---|---|---|---|---|
-| The Stump | 2 | 74% | 75% | 81% | 89% | 94% | 95% | 9.7 | 48% |
+| The Stump | 2 | 71% | 73% | 80% | 88% | 92% | 93% | 9.5 | 48% |
 | The Hedge | 2 | 71% | 73% | 82% | 87% | 89% | 89% | 8.4 | 58% |
 | The Well | 2 | 58% | 55% | 64% | 75% | 80% | 83% | 9.5 | 61% |
-| The Jetty | 3 | 50% | 53% | 61% | 69% | 72% | 77% | 7.0 | 60% |
+| The Jetty | 3 | 51% | 53% | 61% | 70% | 72% | 78% | 7.1 | 60% |
 | The Meadow | 2 | 48% | 49% | 57% | 69% | 75% | 85% | 7.6 | 62% |
 | The Forge | 3 | 55% | 55% | 64% | 74% | 77% | 82% | 7.0 | 59% |
 | The Loft | 2 | 38% | 40% | 51% | 64% | 72% | 82% | 7.9 | 64% |
-| The Hives | 4 | 42% | 37% | 44% | 56% | 56% | 73% | 6.1 | 59% |
+| The Hives | 4 | 42% | 38% | 45% | 55% | 57% | 73% | 6.1 | 59% |
 | The Cave | 3 | 43% | 44% | 48% | 56% | 56% | 75% | 5.7 | 63% |
 | The Snowfield | 3 | 39% | 33% | 46% | 55% | 57% | 74% | 7.3 | 61% |
 | The Bandstand | 3 | 43% | 48% | 56% | 62% | 63% | 75% | 5.2 | 71% |
@@ -168,7 +173,7 @@ loss), three rounds a session, with no points and no problems (`node
 tools/career.ts --table`; `src/game/seam.test.ts` holds it for twenty seeds of
 each child):
 
-**careless**: 54% of rounds won; the longest run without a win 9
+**careless**: 55% of rounds won; the longest run without a win 9
 
 | Session | place | play | keepsake | gold | look | New since |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -177,33 +182,33 @@ each child):
 | 10 | 8 | 7 | 15 | 0 | 11 | 17 |
 | 20 | 11 | 10 | 27 | 3 | 13 | 23 |
 | 50 | 12 | 11 | 36 | 22 | 18 | 35 |
-| 100 | 12 | 11 | 36 | 26 | 18 | 4 |
+| 100 | 12 | 11 | 36 | 28 | 18 | 6 |
 
 The longest wait for something new: 15 sessions.
 
-**middling**: 62% of rounds won; the longest run without a win 4
+**middling**: 63% of rounds won; the longest run without a win 4
 
 | Session | place | play | keepsake | gold | look | New since |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | 2 | 2 | 1 | 0 | 3 | 4 |
-| 5 | 6 | 6 | 7 | 0 | 6 | 17 |
-| 10 | 8 | 7 | 13 | 0 | 11 | 14 |
-| 20 | 11 | 10 | 26 | 3 | 13 | 24 |
-| 50 | 12 | 11 | 36 | 14 | 18 | 28 |
-| 100 | 12 | 11 | 36 | 32 | 18 | 18 |
+| 5 | 6 | 6 | 8 | 0 | 6 | 18 |
+| 10 | 8 | 7 | 13 | 0 | 11 | 13 |
+| 20 | 12 | 11 | 26 | 1 | 13 | 24 |
+| 50 | 12 | 11 | 36 | 16 | 18 | 30 |
+| 100 | 12 | 11 | 36 | 31 | 18 | 15 |
 
 The longest wait for something new: 19 sessions.
 
-**careful**: 64% of rounds won; the longest run without a win 6
+**careful**: 63% of rounds won; the longest run without a win 6
 
 | Session | place | play | keepsake | gold | look | New since |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 2 | 2 | 1 | 0 | 3 | 4 |
-| 5 | 6 | 6 | 10 | 0 | 6 | 20 |
-| 10 | 9 | 8 | 18 | 0 | 12 | 19 |
-| 20 | 12 | 11 | 28 | 1 | 14 | 19 |
-| 50 | 12 | 11 | 36 | 13 | 18 | 24 |
-| 100 | 12 | 11 | 36 | 30 | 18 | 17 |
+| 1 | 2 | 2 | 1 | 0 | 2 | 3 |
+| 5 | 6 | 6 | 10 | 0 | 6 | 21 |
+| 10 | 9 | 8 | 17 | 0 | 11 | 17 |
+| 20 | 12 | 11 | 26 | 1 | 13 | 18 |
+| 50 | 12 | 11 | 36 | 13 | 18 | 27 |
+| 100 | 12 | 11 | 36 | 31 | 18 | 18 |
 
 The longest wait for something new: 8 sessions.
 
@@ -214,7 +219,8 @@ two of a suit on turns running, three of a suit in the round, an eight laid to c
 a suit, one of every suit, four with the lantern's light, or the same suit or a new
 one turn after turn. The wish stands over its head as the cards themselves, each with
 its suit and gold once it is laid: for the same suit the one on the pile, for a new
-one a row in which each is unlike the last. A child who sets out for it in the
+one the three that are not on it. It keeps to its owl's own place, and a tail points
+to who is asking; where the words have no room beside the cards the bar says them. A child who sets out for it in the
 plainest way has it more often than not; Enter alone in under a third of rounds, and
 less than half as often (`src/core/wishes.test.ts`). Won or lost, a wish
 that comes true turns a keepsake to gold.
@@ -238,7 +244,11 @@ for each player at the table. The child's card is a string of its own, higher fo
 higher number; an owl's is a roof beam on the same ladder. The slap of the paper
 comes when the card lands. In play there are as many pipes as players, and none that
 is nobody's: the first two hold every other note of the tune, and the third and the
-fourth answer in what they leave. On the title and the shelves a psaltery tells the
+fourth answer in what they leave. Each has its own steps of the bar, so that
+whatever they choose no two strike together, and chooses afresh from several forms:
+in twenty minutes no passage of eight seconds comes back note for note
+(`src/game/sound.test.ts`). `src/game/loudness.test.ts` mixes the score with no
+browser and holds two, three and four players between -26 and -16 LUFS. On the title and the shelves a psaltery tells the
 tune whole. The signature is the
 card owl waking: hoo, hoo-hoo.
 

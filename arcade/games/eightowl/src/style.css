@@ -185,6 +185,11 @@ body {
   text-shadow: 0 1px 3px #0e0f22;
 }
 /* The most there is to show: five discs and the time, between two buttons. */
+/* An owl's wish, where its own place has no room for the words. */
+.hud-title.asks {
+  font-size: 15px;
+  color: #ffe08a;
+}
 .hud-left {
   display: flex;
   align-items: center;
@@ -599,6 +604,9 @@ button.gave {
     gap: 1px;
     font-size: 10.5px;
   }
+}
+.short .hud-mid .hud-title.asks {
+  font-size: 13px;
 }
 /* A phone on its side: the name and five discs fit beside two buttons. */
 .wide.short .hud-title {

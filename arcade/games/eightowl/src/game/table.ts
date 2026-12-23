@@ -13,7 +13,7 @@ import { DECK, type Happened, isHouse, isOwl, matesOf, type Move, moves, OPEN, O
 import { sorted } from "../../../../parts/deck/index.ts"
 import { Hints } from "../../../../parts/search/teach.ts"
 import { CREAM, CardPrinter, dot, drawBack, drawFace, drawHabit, drawHouse, drawPower, drawWish, wishWide, drawSuit, type G, INK, SERIF, slab, SUIT_INK } from "./cards.ts"
-import { introRoom, type Layout, layout, type Room, sayAt, sayHalf, sayPx, spotBox, wishCard } from "./layout.ts"
+import { fitsPlace, introRoom, type Layout, layout, type Room, sayAt, sayHalf, sayPx, spotBox, TAIL, wishCard } from "./layout.ts"
 import { drawOwl, drawSaid, REST } from "./owls.ts"
 import { drawDrift, drawLight, drawPlace } from "./scenes.ts"
 import type { Sound } from "./sound.ts"
@@ -24,7 +24,7 @@ import { type Moment, Voice, wishLine } from "./words.ts"
 export type Asked = { readonly card: number; readonly named: number | null } | { readonly take: Move }
 export type Looks = { readonly back: string; readonly lamp: string }
 
-type Seat = { readonly owl: number; readonly hop: Spring; readonly wing: Spring; blink: number; nap: number; /** It holds back for its own kind: the thought beside its head shows which, so many seconds. */ waits: number; look: [number, number]; said: { text: string; t: number; readonly long: number; /** Its wish. */ readonly asks?: boolean } | null; readonly tempo: number }
+type Seat = { readonly owl: number; readonly hop: Spring; readonly wing: Spring; blink: number; nap: number; /** It holds back for its own kind: the thought beside its head shows which, so many seconds. */ waits: number; /** The same, as it lays one of its own kind. */ shows: number; look: [number, number]; said: { text: string; t: number; readonly long: number; /** Its wish. */ readonly asks?: boolean } | null; readonly tempo: number }
 type Sign = { readonly power: Power | "rest" | "ball" | "wish"; readonly x: number; readonly y: number; t: number }
 
 /** The words beside what is new: the picture says the same. */
@@ -38,6 +38,8 @@ const SAID = 1.9
 const ASKED = 3.6
 /** How long the thought of an owl that holds back stays. */
 const WAITS = 2.6
+/** And of one that lays its own. */
+const SHOWS = 1.3
 
 export class Table {
   calm = false
@@ -143,7 +145,7 @@ export class Table {
     this.spin = this.spinTo = playing.round.state.way === 1 ? 0 : Math.PI
     this.bits.clear()
     this.cards.clear()
-    this.seats = playing.sitting.owls.map((owl) => ({ owl, hop: new Spring(0, 240, 0.35), wing: new Spring(0, 130, 0.6), blink: 1 + Math.random() * 3, nap: 0, waits: 0, look: [0, 0.4], said: null, tempo: OWLS[owl]?.mind.tempo ?? 1 }))
+    this.seats = playing.sitting.owls.map((owl) => ({ owl, hop: new Spring(0, 240, 0.35), wing: new Spring(0, 130, 0.6), blink: 1 + Math.random() * 3, nap: 0, waits: 0, shows: 0, look: [0, 0.4], said: null, tempo: OWLS[owl]?.mind.tempo ?? 1 }))
     this.place()
     this.refocus()
     if (dealt) {
@@ -250,6 +252,8 @@ export class Table {
           this.puff("mote", this.at.pile.x, this.at.pile.y, 14)
         }
         if (owl && about.overlooked) owl.wing.value = 0.9
+        // What it is known for stands beside its head each time it does it, so that a child who cannot read sees it too.
+        if (owl && about.own) owl.shows = SHOWS
         if (e.flock.length > 0) {
           this.sound.power("flock")
           this.sign("flock", this.at.pile.x, this.at.pile.y)
@@ -354,6 +358,14 @@ export class Table {
   /** A round goes on that has some of the wish done already. */
   remember(): void {
     this.along = this.wish && this.playing ? toward(this.wish, this.playing.round.history) : []
+  }
+  /** What the owl of the house is asking just now, where its words do not fit over its own head: the bar says it. */
+  get asking(): string | null {
+    const said = this.seats[0]?.said
+    if (!said?.asks || !this.wish) return null
+    const px = sayPx(this.room)
+    // As wide as a wide letter makes it: the bar may say it twice, and never not at all.
+    return fitsPlace(this.at, wishWide(this.wish, wishCard(px)) / 2 + px * 0.7 + said.text.length * px * 0.3) ? null : said.text
   }
   /** The owl of the house says what it would like. */
   ask4(): void {
@@ -720,6 +732,7 @@ export class Table {
       seat.wing.update(dt, this.calm)
       seat.nap = Math.max(0, seat.nap - dt)
       seat.waits = Math.max(0, seat.waits - dt)
+      seat.shows = Math.max(0, seat.shows - dt)
       seat.blink -= dt
       if (seat.blink < -0.14) seat.blink = 1.6 + Math.random() * 3.6
       if (seat.said) {
@@ -959,13 +972,13 @@ export class Table {
       g.fillText(String(n), bx, r * 0.65)
       // A thought beside its head while it holds back: the kind it waits for.
       const habit = OWLS[seat.owl]?.mind.habit
-      if (seat.waits > 0 && habit) {
+      if ((seat.waits > 0 || seat.shows > 0) && habit && habit.is !== "plain") {
         const wr = Math.max(r < 26 ? 15 : 17, r * 0.42)
         // Clear of its eyes, and of the bar and the edge.
         const wx = Math.max(-(r * 0.62 + wr), wr + 3 - o.x + (this.at.wide ? this.at.bar.x + this.at.bar.w : 0))
         const wy = -r * 0.2
         for (const [dx, dy, dr] of [[0.8, 0.86, 0.17], [1.02, 1.16, 0.1]] as const) dot(g, wx + wr * dx, wy + wr * dy, wr * dr, CREAM)
-        dot(g, wx, wy, wr, CREAM)
+        dot(g, wx, wy, wr, seat.shows > 0 ? "#ffe9a8" : CREAM)
         g.strokeStyle = INK
         g.lineWidth = 2
         g.stroke()
@@ -1129,23 +1142,39 @@ export class Table {
     const cards = wishWide(wish, w)
     g.save()
     g.font = `800 ${px}px ${SERIF}`
-    const words = said ? g.measureText(said.text).width + px * 0.6 : 0
-    const half = (cards + words) / 2 + px * 0.55
-    const at = sayAt(this.at, this.room, 0, half, tall)
-    g.translate(at.x, at.y)
+    const bare = cards / 2 + px * 0.4
+    const wide = said ? g.measureText(said.text).width + px * 0.6 : 0
+    // Beside its cards where its own place is wide enough; else the bar has them.
+    const words = said && fitsPlace(this.at, bare + wide / 2) ? wide : 0
+    const half = bare + words / 2
+    const at = sayAt(this.at, this.room, 0, half, tall, true)
+    const o = this.at.owls[0] as Layout["owls"][number]
+    // While it asks, the row beats like a heart; and a tail points to who it is.
+    const beat = said && !this.calm ? 1 + 0.05 * Math.max(0, Math.sin(said.t * 7)) : 1
+    g.translate(at.x, at.y + tall)
+    g.scale(beat, beat)
+    g.translate(0, -tall)
+    const tip = Math.max(-half + 14, Math.min(half - 14, o.x - at.x))
     slab(g, -half, -tall, half * 2, tall * 2, tall * 0.5)
     g.fillStyle = this.wishDone ? "#fff0b0" : CREAM
     g.fill()
     g.strokeStyle = this.wishDone ? "#a96f0c" : INK
     g.lineWidth = 2
     g.stroke()
-    if (said) {
+    g.beginPath()
+    g.moveTo(tip - 6, tall - 1)
+    g.lineTo(tip, tall + TAIL)
+    g.lineTo(tip + 6, tall - 1)
+    g.fillStyle = this.wishDone ? "#fff0b0" : CREAM
+    g.fill()
+    g.stroke()
+    if (words > 0 && said) {
       g.fillStyle = INK
       g.textAlign = "center"
       g.textBaseline = "middle"
-      g.fillText(said.text, half - px * 0.55 - (words - px * 0.6) / 2, px * 0.05)
+      g.fillText(said.text, half - px * 0.4 - (words - px * 0.6) / 2, px * 0.05)
     }
-    g.translate(-half + px * 0.55 + cards / 2, 0)
+    g.translate(-half + px * 0.4 + cards / 2, 0)
     drawWish(g, wish, w, { suit: s.suit, lit: s.lit, laid: this.along })
     g.restore()
   }

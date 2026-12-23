@@ -89,7 +89,7 @@ const STAY: Wish = { is: "run", kind: { is: "steady" }, n: 3 }
 const NEW: Wish = { is: "run", kind: { is: "restless" }, n: 3 }
 /** By owl, as in `places.ts`: three each, and no two owls ask the same three. */
 export const WISHES: readonly (readonly [Wish, Wish, Wish])[] = [
-  [two(MUSHROOM), wake(FEATHER), EACH],
+  [two(MUSHROOM), wake(FEATHER), SAME],
   [three(FEATHER), wake(MUSHROOM), NEW],
   [three(MUSHROOM), EACH, two(FEATHER)],
   [NEW, wake(ACORN), three(FEATHER)],

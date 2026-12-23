@@ -44,6 +44,38 @@ test("no pipe is nobody's: as many pipe lines sound as there are players, and in
   assert.ok(Math.max(...levels) - Math.min(...levels) <= 2, String(levels))
 })
 
+test("nothing the pipes play comes back: in twenty minutes no passage of eight seconds returns note for note, and no eight notes are heard more than a handful of times", () => {
+  for (const players of [2, 3, 4])
+    for (const seed of [1, 2]) {
+      const c = new Conductor(s, seed)
+      c.set(feelOf(players, 4))
+      c.start(0, "play")
+      const pipes = c.advance(1200).flatMap((e) => ("voice" in e && PIPES.includes(e.layer) ? [e] : [])).sort((a, b) => a.time - b.time)
+      // Who, which note, and how long after the one before, to the half step of the bar.
+      const said = pipes.map((e, i) => `${e.layer} ${Math.round(1200 * Math.log2((e.freq ?? 1) / s.tonic))} ${Math.round((e.time - (pipes[i - 1]?.time ?? 0)) / 0.135)}`)
+      let longest = 0
+      // The same run of notes at two places: how far each pair of places goes on alike.
+      let before = new Int32Array(said.length + 1)
+      for (let i = 1; i <= said.length; i++) {
+        const now = new Int32Array(said.length + 1)
+        for (let j = i + 1; j <= said.length; j++)
+          if (said[i - 1] === said[j - 1]) {
+            const run = (before[j - 1] as number) + 1
+            now[j] = run
+            longest = Math.max(longest, (pipes[i - 1]?.time ?? 0) - (pipes[i - run]?.time ?? 0))
+          }
+        before = now
+      }
+      assert.ok(longest <= 8, `${players} play, seed ${seed}: ${longest.toFixed(1)} s come back exactly`)
+      const heard = new Map<string, number>()
+      for (let i = 0; i + 8 <= said.length; i++) {
+        const passage = said.slice(i, i + 8).join()
+        heard.set(passage, (heard.get(passage) ?? 0) + 1)
+      }
+      assert.ok(Math.max(...heard.values()) <= 6, `${players} play, seed ${seed}: eight notes heard ${Math.max(...heard.values())} times`)
+    }
+})
+
 test("the child's string is nobody else's", () => {
   const voice = s.sounds["lay"]?.voice
   assert.ok(Object.values(s.layers).every((l) => l.part === "groove" || l.voice !== voice))

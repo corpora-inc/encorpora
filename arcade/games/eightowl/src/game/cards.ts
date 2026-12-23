@@ -329,17 +329,24 @@ export type Along = { readonly suit: number; readonly lit: number; readonly laid
 const WISH_GAP = 0.16
 /** How wide a wish is drawn, its cards `w` wide. */
 export const wishWide = (wish: Wish, w: number): number => (wish.is === "wake" ? w * 2.1 : wish.n * w + (wish.n - 1) * w * WISH_GAP)
-/** The suit on each card of a wish: what to lay, as it stands now. For the same suit, the one on the pile; for a new one, each unlike the last. */
-export function wishSuits(wish: Wish, { suit, lit, laid }: Along): number[] {
+/**
+ * The suits on each card of a wish: what to lay, as it stands now. For the same
+ * suit, the one on the pile. For a new one, any of the three that are not on the
+ * pile; and on the cards after it all four, since any may come.
+ */
+export function wishSuits(wish: Wish, { suit, lit, laid }: Along): readonly (readonly number[])[] {
   return Array.from({ length: wish.n }, (_, i) => {
-    if (wish.is === "each") return i
-    if (i < laid.length) return laid[i] as number
-    if (wish.is === "lit") return Math.max(0, lit)
-    if (wish.is !== "run") return wish.suit
-    if (wish.kind.is === "suit") return wish.kind.suit
-    return wish.kind.is === "steady" ? suit : (suit + 1 + i - laid.length) % 4
+    if (wish.is === "each") return [i]
+    if (i < laid.length) return [laid[i] as number]
+    if (wish.is === "lit") return [Math.max(0, lit)]
+    if (wish.is !== "run") return [wish.suit]
+    if (wish.kind.is === "suit") return [wish.kind.suit]
+    if (wish.kind.is === "steady") return [suit]
+    return [0, 1, 2, 3].filter((x) => i > laid.length || x !== suit)
   })
 }
+/** Where one, three or four marks stand on a small card, in shares of its width. */
+const FEW: Readonly<Record<number, readonly (readonly [x: number, y: number])[]>> = { 1: [[0, 0]], 3: [[0, -0.32], [-0.24, 0.2], [0.24, 0.2]], 4: [[-0.24, -0.3], [0.24, -0.3], [-0.24, 0.26], [0.24, 0.26]] }
 /**
  * What an owl wishes for, round 0, 0: the cards themselves, in a row, each with
  * its suit, and gold once it is laid. A string runs behind those that must follow
@@ -388,8 +395,8 @@ export function drawWish(g: G, wish: Wish, w: number, along: Along): void {
     g.lineWidth = 3
     g.stroke()
   }
-  wishSuits(wish, along).forEach((suit, i) => {
-    const done = wish.is === "each" ? along.laid.includes(suit) : i < along.laid.length
+  wishSuits(wish, along).forEach((suits, i) => {
+    const done = wish.is === "each" ? along.laid.includes(i) : i < along.laid.length
     g.save()
     g.translate(-wide / 2 + w / 2 + i * w * (1 + WISH_GAP), 0)
     slab(g, -w / 2, -h / 2, w, h, w * 0.16)
@@ -404,7 +411,16 @@ export function drawWish(g: G, wish: Wish, w: number, along: Along): void {
       g.stroke()
       g.translate(0, h * 0.12)
     }
-    drawSuit(g, suit, w * 0.36, SUIT_INK[suit], done ? "#ffd046" : "#ffffff")
+    const places = FEW[suits.length] ?? []
+    for (const [k, [x, y]] of places.entries()) {
+      const suit = suits[k] as number
+      g.save()
+      g.translate(x * w, y * w)
+      // The next card is what to look at; those after it wait, fainter.
+      if (suits.length === 4) g.globalAlpha *= 0.45
+      drawSuit(g, suit, w * (suits.length === 1 ? 0.36 : 0.21), SUIT_INK[suit], done ? "#ffd046" : "#ffffff")
+      g.restore()
+    }
     g.restore()
   })
 }

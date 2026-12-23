@@ -139,6 +139,12 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   /** The host's bar shows the time; a host that does not, gets it here. */
   function tellTime(): void {
     shell.hud.classList.toggle("hushed", table.intro !== null)
+    const name = shell.hud.querySelector(".hud-title")
+    const says = table.asking ?? (playing ? (PLACES[playing.sitting.place] as (typeof PLACES)[number]).name : "")
+    if (name && name.textContent !== says) {
+      name.textContent = says
+      name.classList.toggle("asks", table.asking !== null)
+    }
     shell.hud.querySelector(".hint-btn")?.classList.toggle("spent", !table.sees)
     const text = arcade.settings.hostClock || arcade.clock.remaining === null ? "" : clockText(arcade.clock.remaining)
     if (clock.textContent !== text) clock.textContent = text
